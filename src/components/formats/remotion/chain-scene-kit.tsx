@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import * as Drawing from "@/components/ui/Drawing";
 
 const STAMP = {
   stampPlate: { x: -110, y: -17, width: 220, height: 30, rx: "8", fill: "rgba(15,23,42,0.75)", strokeWidth: "2.5" },
@@ -19,11 +20,11 @@ interface StampProps {
 export function Stamp({ x, y, text, color, progress }: StampProps) {
   const stampTransform = `translate(${x}, ${y}) rotate(-4)`;
   return (
-    <g opacity={progress} transform={stampTransform}>
-      <rect {...STAMP.stampPlate} stroke={color} />
-      <text {...STAMP.stampText} fill={color}>
+    <Drawing.Group opacity={progress} transform={stampTransform}>
+      <Drawing.Rectangle {...STAMP.stampPlate} stroke={color} />
+      <Drawing.Text {...STAMP.stampText} fill={color}>
         {text}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }

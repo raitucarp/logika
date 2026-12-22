@@ -5,6 +5,7 @@ import { constant, map, range, round, size, split, join } from "lodash-es";
 import { match } from "ts-pattern";
 import { parseBeats, type Bit, type Book } from "../labs/diagonal-math";
 import type { StageLabels } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const DIAGONAL_VIEW = "0 0 880 330";
 
@@ -73,12 +74,12 @@ export function Bar({ x, y, bit, tone = "plain", opacity = 1 }: BarProps) {
   const markFill = bit === 1 ? HUE.dark : "#C9AB82";
   const bitText = { x: round(x + GRID.width / 2, 2), y: y + 17 };
   return (
-    <g opacity={opacity}>
-      <rect x={x} y={y} {...BAR.barBox} fill={barFill} stroke={barStroke} strokeWidth={barStrokeWidth} />
-      <text {...bitText} {...BAR.bitText} fill={markFill}>
+    <Drawing.Group opacity={opacity}>
+      <Drawing.Rectangle x={x} y={y} {...BAR.barBox} fill={barFill} stroke={barStroke} strokeWidth={barStrokeWidth} />
+      <Drawing.Text {...bitText} {...BAR.bitText} fill={markFill}>
         {bit}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }
 
@@ -107,15 +108,15 @@ export function BeatHeads({ rows }: BeatHeadsProps) {
   const rowDotsY = cellY(Math.ceil(rows / 2)) + 17;
   const columnDotsY = cellY(rows + 1) - 2;
   return (
-    <g>
+    <Drawing.Group>
       {beatNumbers}
-      <text {...BEAT_HEADS.rowDots} y={rowDotsY}>
+      <Drawing.Text {...BEAT_HEADS.rowDots} y={rowDotsY}>
         …
-      </text>
-      <text {...BEAT_HEADS.columnDots} y={columnDotsY}>
+      </Drawing.Text>
+      <Drawing.Text {...BEAT_HEADS.columnDots} y={columnDotsY}>
         ⋮
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }
 
@@ -131,9 +132,9 @@ interface RowNameProps {
 export function RowName({ y, label, color = HUE.ink }: RowNameProps) {
   const nameTextY = y + 17;
   return (
-    <text {...ROW_NAME_NAME_TEXT} y={nameTextY} fill={color}>
+    <Drawing.Text {...ROW_NAME_NAME_TEXT} y={nameTextY} fill={color}>
       {label}
-    </text>
+    </Drawing.Text>
   );
 }
 

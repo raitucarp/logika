@@ -6,6 +6,7 @@ import { grow } from "./prop-scene-kit-parts";
 import { MiniChain, list } from "./chain-scene-kit-parts";
 import { CHAIN_VIEW, HUE, pairsOf, rowY } from "./chain-scene-mini-chain";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const X = 120;
 const Y = 92;
@@ -38,7 +39,7 @@ export function ChainScene({ frame, labels }: ActionProps) {
       d: `M${X + 15} ${y1} C${X + SPAN * 0.7} ${y1 - 50} ${X + SPAN * 1.3} ${y2 - 50} ${X + 2 * SPAN - 19} ${y2}`,
       strokeDashoffset: 1 - direct,
     };
-    return <path key={directArrowKey} {...directArrow} {...CHAIN_SCENE.directArrow} markerEnd={arrowHead} />;
+    return <Drawing.Path key={directArrowKey} {...directArrow} {...CHAIN_SCENE.directArrow} markerEnd={arrowHead} />;
   };
 
   const directArrows = map(first, renderDirectArrow);
@@ -46,16 +47,16 @@ export function ChainScene({ frame, labels }: ActionProps) {
     const assignmentKey = `w-${x}`;
     const assignment = { y: 110 + index * 34, opacity: grow(frame, 62 + index * 6, 70 + index * 6) };
     return (
-      <text key={assignmentKey} {...CHAIN_SCENE.assignment} {...assignment}>
+      <Drawing.Text key={assignmentKey} {...CHAIN_SCENE.assignment} {...assignment}>
         {`${x} → ${find(firstPairs, { x })?.y ?? ""} → ${zOf(x)}`}
-      </text>
+      </Drawing.Text>
     );
   };
   const assignmentLines = map(first, renderAssignmentLine);
   const chain = { firstProgress: grow(frame, 6, 30), secondProgress: grow(frame, 30, 54), fade: 1 - direct * 0.7 };
   const listingTextOpacity = grow(frame, 88, 100);
   return (
-    <svg viewBox={CHAIN_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={CHAIN_VIEW} style={FULL_SIZE}>
       <MiniChain
         {...CHAIN_SCENE.chain}
         first={first}
@@ -67,13 +68,13 @@ export function ChainScene({ frame, labels }: ActionProps) {
         {...chain}
       />
       {directArrows}
-      <text {...CHAIN_SCENE.compositeText} opacity={direct}>
+      <Drawing.Text {...CHAIN_SCENE.compositeText} opacity={direct}>
         {labels.gfTag}
-      </text>
+      </Drawing.Text>
       {assignmentLines}
-      <text {...CHAIN_SCENE.listingText} opacity={listingTextOpacity}>
+      <Drawing.Text {...CHAIN_SCENE.listingText} opacity={listingTextOpacity}>
         {labels.listing}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

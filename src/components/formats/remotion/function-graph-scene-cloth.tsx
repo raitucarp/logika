@@ -4,6 +4,7 @@ import { indexOf, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { HUE, type SceneDot } from "./function-graph-scene-kit-parts";
 import type { ClothSvgProps, ColumnTagsProps, RowTagsProps } from "./function-graph-scene-cloth-types";
+import * as Drawing from "@/components/ui/Drawing";
 
 /** Fill, outline and size of a dot by its tone: wax, a warning red, or a dashed ghost left by a restriction. */
 const dotLook = ({ tone, progress }: SceneDot) => {
@@ -75,21 +76,35 @@ export function ClothSvg({ x, y, cell, columns, rows, dots, title, columnFill, r
   const centerY = (row: string) => y + height - indexOf(rows, row) * cell - cell / 2;
   const titleText = { x: x + width / 2, y: y - 12 };
   const clothTitle = title ? (
-    <text {...titleText} {...CLOTH_SVG.titleText}>
+    <Drawing.Text {...titleText} {...CLOTH_SVG.titleText}>
       {title}
-    </text>
+    </Drawing.Text>
   ) : null;
   const renderColumnLine = (column: string, index: number) => {
     const columnLineKey = `v${column}`;
     return (
-      <line key={columnLineKey} x1={x + index * cell} y1={y} x2={x + index * cell} y2={y + height} stroke={HUE.line} />
+      <Drawing.Line
+        key={columnLineKey}
+        x1={x + index * cell}
+        y1={y}
+        x2={x + index * cell}
+        y2={y + height}
+        stroke={HUE.line}
+      />
     );
   };
   const columnLines = map(columns, renderColumnLine);
   const renderRowLine = (row: string, index: number) => {
     const rowLineKey = `h${row}`;
     return (
-      <line key={rowLineKey} x1={x} y1={y + index * cell} x2={x + width} y2={y + index * cell} stroke={HUE.line} />
+      <Drawing.Line
+        key={rowLineKey}
+        x1={x}
+        y1={y + index * cell}
+        x2={x + width}
+        y2={y + index * cell}
+        stroke={HUE.line}
+      />
     );
   };
   const rowLines = map(rows, renderRowLine);
@@ -98,7 +113,7 @@ export function ClothSvg({ x, y, cell, columns, rows, dots, title, columnFill, r
     const waxDotKey = `${dot.x}-${dot.y}`;
     const waxDotRadius = cell * 0.24 * look.scale;
     return (
-      <circle
+      <Drawing.Circle
         key={waxDotKey}
         cx={centerX(dot.x)}
         cy={centerY(dot.y)}
@@ -115,15 +130,15 @@ export function ClothSvg({ x, y, cell, columns, rows, dots, title, columnFill, r
   const clothDots = map(dots, renderClothDot);
   const cloth = { x: x - 6, y: y - 6, width: width + 12, height: height + 12 };
   return (
-    <g>
+    <Drawing.Group>
       {clothTitle}
-      <rect {...cloth} {...CLOTH_SVG.cloth} />
+      <Drawing.Rectangle {...cloth} {...CLOTH_SVG.cloth} />
       {columnLines}
       {rowLines}
-      <rect x={x} y={y} width={width} height={height} {...CLOTH_SVG.border} />
+      <Drawing.Rectangle x={x} y={y} width={width} height={height} {...CLOTH_SVG.border} />
       <ColumnTags columns={columns} centerX={centerX} y={y} height={height} columnFill={columnFill} />
       <RowTags rows={rows} x={x} centerY={centerY} rowFill={rowFill} />
       {clothDots}
-    </g>
+    </Drawing.Group>
   );
 }

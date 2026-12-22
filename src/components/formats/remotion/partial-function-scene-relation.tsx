@@ -8,6 +8,7 @@ import { Stamp } from "./function-graph-scene-kit";
 import { WallSvg } from "./partial-function-scene-wall";
 import { HUE, PARTIAL_FUNCTION_VIEW, exampleOf, list } from "./partial-function-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderWallPanelInput {
   entries: { x: string; y: string }[];
@@ -84,7 +85,7 @@ export function RelationScene({ frame, labels }: ActionProps) {
     const verdict = { x: X[index] + (signals.length * CELL) / 2, progress: grow(frame, at, at + 8) };
     const panelKey = title ?? index;
     return (
-      <g key={panelKey}>
+      <Drawing.Group key={panelKey}>
         <WallSvg
           x={X[index]}
           y={Y}
@@ -98,14 +99,14 @@ export function RelationScene({ frame, labels }: ActionProps) {
           columnMark={markOf}
         />
         <Stamp {...verdict} {...RELATION_SCENE_VERDICT} text={stamp} color={color} />
-      </g>
+      </Drawing.Group>
     );
   };
 
   const wallPanels = map(walls, renderWallPanel);
   return (
-    <svg viewBox={PARTIAL_FUNCTION_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={PARTIAL_FUNCTION_VIEW} style={FULL_SIZE}>
       {wallPanels}
-    </svg>
+    </Drawing.Canvas>
   );
 }

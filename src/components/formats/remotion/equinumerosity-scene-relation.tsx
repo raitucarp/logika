@@ -10,6 +10,7 @@ import type {
   SymmetricPanelProps,
   TransitivePanelProps,
 } from "./equinumerosity-scene-relation-types";
+import * as Drawing from "@/components/ui/Drawing";
 
 const RELATION_SCENE = {
   arrowhead: {
@@ -131,11 +132,11 @@ export function RelationScene({ frame, labels }: ActionProps) {
   );
 
   return (
-    <svg viewBox={EQUINUMEROSITY_VIEW} style={FULL_SIZE}>
-      <defs>{arrowHeads}</defs>
+    <Drawing.Canvas viewBox={EQUINUMEROSITY_VIEW} style={FULL_SIZE}>
+      <Drawing.Definitions>{arrowHeads}</Drawing.Definitions>
       <ReflexivePanel frame={frame} guestPrefix={type} labels={labels} />
       <SymmetricPanel frame={frame} guestPrefix={type} platePrefix={platePrefix} labels={labels} />
       <TransitivePanel frame={frame} guestPrefix={type} platePrefix={platePrefix} labels={labels} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

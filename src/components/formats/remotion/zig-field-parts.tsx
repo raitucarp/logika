@@ -1,4 +1,5 @@
 import { HUE } from "./zig-scene-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const TITLE_LOOK = { textAnchor: "middle", fill: HUE.gold, fontSize: "17", fontWeight: "bold" } as const;
 
@@ -33,8 +34,8 @@ interface FieldTitleProps {
 export function FieldTitle({ x, y, title }: FieldTitleProps) {
   if (!title) return null;
   return (
-    <text x={x} y={y} {...TITLE_LOOK}>
+    <Drawing.Text x={x} y={y} {...TITLE_LOOK}>
       {title}
-    </text>
+    </Drawing.Text>
   );
 }

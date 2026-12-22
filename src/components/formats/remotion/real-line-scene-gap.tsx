@@ -6,6 +6,7 @@ import { CLAMP, grow } from "./prop-scene-kit-parts";
 import { HUE, REAL_LINE_VIEW, Tag } from "./real-line-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { AxisTicksProps, FractionMarksProps, RenderFractionMarkInput } from "./real-line-scene-gap-types";
+import * as Drawing from "@/components/ui/Drawing";
 
 const LINE_Y = 168;
 const X0 = 50;
@@ -110,19 +111,19 @@ export function GapScene({ frame, labels }: ActionProps) {
   const closingGroupOpacity = round(grow(frame, 94, 100), 2);
   const noLeastUpperBoundTextText = labels.noLubLine ?? "";
   return (
-    <svg viewBox={REAL_LINE_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={REAL_LINE_VIEW} style={FULL_SIZE}>
       <Tag {...GAP_SCENE.setText} text={setTextText} />
-      <line {...GAP_SCENE.axis} />
-      <line {...GAP_SCENE.belowBand} x2={belowBandX2} />
-      <line {...GAP_SCENE.aboveBand} x2={aboveBandX2} />
+      <Drawing.Line {...GAP_SCENE.axis} />
+      <Drawing.Line {...GAP_SCENE.belowBand} x2={belowBandX2} />
+      <Drawing.Line {...GAP_SCENE.aboveBand} x2={aboveBandX2} />
       <AxisTicks xOf={xOf} high={high} low={low} />
-      <circle cx={gapX} {...GAP_SCENE.gapRing} />
+      <Drawing.Circle cx={gapX} {...GAP_SCENE.gapRing} />
       <Tag x={gapX} {...GAP_SCENE.gapText} text={gapTextText} />
       {negativeTag}
       <FractionMarks frame={frame} low={low} high={high} xOf={xOf} />
-      <g opacity={closingGroupOpacity}>
+      <Drawing.Group opacity={closingGroupOpacity}>
         <Tag {...GAP_SCENE.noLeastUpperBoundText} text={noLeastUpperBoundTextText} />
-      </g>
-    </svg>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

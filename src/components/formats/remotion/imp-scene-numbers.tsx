@@ -4,6 +4,7 @@ import React from "react";
 import { map } from "lodash-es";
 import { ActionCaption, DRAWN_ACTION_VIEW, type SceneActionProps } from "./drawn-act-kit";
 import { FULL_SIZE, STAGE_INK } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const INTEGER_GREEN = "#68B88A";
 
@@ -86,17 +87,17 @@ export function NestedNumbersAction({ frame, active, labels }: SceneActionProps)
   const createOuterLayer = ({ label, order, box, name }: NumberLayer) =>
     litLayers >= order ? (
       <React.Fragment key={label}>
-        <rect {...box} />
-        <text {...name}>{labels[label]}</text>
+        <Drawing.Rectangle {...box} />
+        <Drawing.Text {...name}>{labels[label]}</Drawing.Text>
       </React.Fragment>
     ) : null;
   const outerLayers = map(LAYERS, createOuterLayer);
   return (
-    <svg viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
       {outerLayers}
-      <rect {...NATURAL.box} />
-      <text {...NATURAL.name}>{labels.naturalLayer}</text>
+      <Drawing.Rectangle {...NATURAL.box} />
+      <Drawing.Text {...NATURAL.name}>{labels.naturalLayer}</Drawing.Text>
       <ActionCaption {...NESTED_CAPTION} text={active.caption} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

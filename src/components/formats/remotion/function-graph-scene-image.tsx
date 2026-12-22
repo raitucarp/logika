@@ -7,6 +7,7 @@ import { grow } from "./prop-scene-kit-parts";
 import { ClothSvg } from "./function-graph-scene-cloth";
 import { FUNCTION_GRAPH_VIEW, HUE, exampleOf, list } from "./function-graph-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface IsInSubsetCandidateInput {
   x: string;
@@ -90,14 +91,21 @@ export function ImageScene({ frame, labels }: ActionProps) {
     const guideKey = `ray-${x}`;
     const guideOpacity = light * 0.85;
     return (
-      <line key={guideKey} x1={columnX(x)} y1={rowY(y)} {...IMAGE_SCENE_GUIDE} y2={rowY(y)} opacity={guideOpacity} />
+      <Drawing.Line
+        key={guideKey}
+        x1={columnX(x)}
+        y1={rowY(y)}
+        {...IMAGE_SCENE_GUIDE}
+        y2={rowY(y)}
+        opacity={guideOpacity}
+      />
     );
   };
   const keptGuides = map(kept, renderKeptGuide);
   const resultLines = map(lines, renderResultLine);
   const rowFill = (row: string) => (light > 0.5 && includes(hit, row) ? HUE.gold : HUE.brown);
   return (
-    <svg viewBox={FUNCTION_GRAPH_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={FUNCTION_GRAPH_VIEW} style={FULL_SIZE}>
       <ClothSvg
         x={X}
         y={Y}
@@ -111,6 +119,6 @@ export function ImageScene({ frame, labels }: ActionProps) {
       />
       {keptGuides}
       {resultLines}
-    </svg>
+    </Drawing.Canvas>
   );
 }

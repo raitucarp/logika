@@ -1,4 +1,5 @@
 import React from "react";
+import * as Drawing from "@/components/ui/Drawing";
 
 const BACKDROP_STYLE: React.CSSProperties = {
   position: "absolute",
@@ -44,17 +45,17 @@ function AuraGradient({ gradient, core, edge }: typeof CORAL_AURA | typeof TEAL_
 /** Behind every act: a faint grid under a coral and a teal glow. */
 export function StageBackdropSvg() {
   return (
-    <svg viewBox={BACKDROP_VIEW} style={BACKDROP_STYLE}>
-      <defs>
-        <pattern {...GRID.pattern}>
-          <path {...GRID.lines} />
-        </pattern>
+    <Drawing.Canvas viewBox={BACKDROP_VIEW} style={BACKDROP_STYLE}>
+      <Drawing.Definitions>
+        <Drawing.Pattern {...GRID.pattern}>
+          <Drawing.Path {...GRID.lines} />
+        </Drawing.Pattern>
         <AuraGradient {...CORAL_AURA} />
         <AuraGradient {...TEAL_AURA} />
-      </defs>
-      <rect {...SHEETS.grid} />
-      <rect {...SHEETS.coralAura} />
-      <rect {...SHEETS.tealAura} />
-    </svg>
+      </Drawing.Definitions>
+      <Drawing.Rectangle {...SHEETS.grid} />
+      <Drawing.Rectangle {...SHEETS.coralAura} />
+      <Drawing.Rectangle {...SHEETS.tealAura} />
+    </Drawing.Canvas>
   );
 }

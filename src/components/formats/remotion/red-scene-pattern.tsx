@@ -7,6 +7,7 @@ import { patternOf } from "../labs/red-math";
 import { BitSvg, CannonSvg, HUE, RED_VIEW, pulse } from "./red-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { Bit } from "../labs/red-math";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface PatternRow {
   key: string;
@@ -77,28 +78,28 @@ export function PatternScene({ frame, labels }: ActionProps) {
     const rowTextY = y + 19;
     const moreTextY = y + 19;
     return (
-      <g key={key} opacity={shown}>
-        <text {...PATTERN_SCENE.rowText} y={rowTextY}>
+      <Drawing.Group key={key} opacity={shown}>
+        <Drawing.Text {...PATTERN_SCENE.rowText} y={rowTextY}>
           {labels[key]}
-        </text>
+        </Drawing.Text>
         {patternBits}
-        <text {...PATTERN_SCENE.moreText} y={moreTextY}>
+        <Drawing.Text {...PATTERN_SCENE.moreText} y={moreTextY}>
           …
-        </text>
-      </g>
+        </Drawing.Text>
+      </Drawing.Group>
     );
   };
   const patternRows = map(rows, renderPatternRow);
   const functionTextOpacity = grow(frame, 94, 102);
   return (
-    <svg viewBox={RED_VIEW} style={FULL_SIZE}>
-      <text {...PATTERN_SCENE.titleText}>{labels.patternTitle}</text>
-      <text {...PATTERN_SCENE.captionText}>{labels.cannonsCaption}</text>
+    <Drawing.Canvas viewBox={RED_VIEW} style={FULL_SIZE}>
+      <Drawing.Text {...PATTERN_SCENE.titleText}>{labels.patternTitle}</Drawing.Text>
+      <Drawing.Text {...PATTERN_SCENE.captionText}>{labels.cannonsCaption}</Drawing.Text>
       {cannons}
       {patternRows}
-      <text {...PATTERN_SCENE.functionText} opacity={functionTextOpacity}>
+      <Drawing.Text {...PATTERN_SCENE.functionText} opacity={functionTextOpacity}>
         {labels.functionLine}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

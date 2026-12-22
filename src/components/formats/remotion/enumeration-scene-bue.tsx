@@ -8,6 +8,7 @@ import { GallerySvg } from "./enumeration-scene-gallery";
 import { ENUMERATION_VIEW, HUE, doorX, type DoorState } from "./enumeration-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import { replace } from "lodash-es";
+import * as Drawing from "@/components/ui/Drawing";
 
 const CELL = 56;
 const FROM = 0;
@@ -68,19 +69,19 @@ export function BueScene({ frame, labels }: ActionProps) {
   const noFirstStampProgress = grow(frame, 50, 58);
   const lateStampProgress = grow(frame, 98, 106);
   return (
-    <svg viewBox={ENUMERATION_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={ENUMERATION_VIEW} style={FULL_SIZE}>
       <MistDefinitions />
       <GallerySvg x={X} y={ROWS[0]} cell={CELL} from={FROM} to={TO} stateOf={countdown} title={labels.rowCountdown} />
       <GallerySvg x={X} y={ROWS[1]} cell={CELL} from={FROM} to={TO} stateOf={oddsEvens} title={labels.rowOddsEvens} />
-      <g opacity={seekerGroupOpacity}>
+      <Drawing.Group opacity={seekerGroupOpacity}>
         <RunnerSvg x={seekX} y={ROWS[0]} />
-      </g>
+      </Drawing.Group>
       {oddRunner}
-      <text {...BUE_SCENE.countdownText} opacity={countdownTextOpacity}>
+      <Drawing.Text {...BUE_SCENE.countdownText} opacity={countdownTextOpacity}>
         {labels.countdownList}
-      </text>
+      </Drawing.Text>
       <Stamp {...BUE_SCENE.noFirstStamp} text={labels.noFirstStamp} progress={noFirstStampProgress} />
       <Stamp {...BUE_SCENE.lateStamp} text={labels.lateStamp} progress={lateStampProgress} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

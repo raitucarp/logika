@@ -6,6 +6,7 @@ import { TONE_HEX, type SceneTone } from "./prop-scene-kit-parts";
 import { type OvalMapProps, spots, SIDE, OvalDot } from "./function-basics-scene-kit-parts";
 import type { OvalArrow } from "./function-basics-scene-kit-parts";
 import type { GrowingArrowProps, OvalIndex } from "./function-basics-scene-kit-types";
+import * as Drawing from "@/components/ui/Drawing";
 
 const GROWING_ARROW_ARROW_LINE = { pathLength: 1, fill: "none", strokeDasharray: "1" } as const;
 
@@ -72,12 +73,12 @@ export function OvalMap({
     const ovalLabel = ovalIndex === 0 ? leftLabel : rightLabel;
     const ovalTextY = y - 4;
     return (
-      <g key={ovalX}>
-        <ellipse cx={ovalX} cy={centerY} rx={ovalRadiusX} ry={ovalRadiusY} {...OVAL_MAP.oval} />
-        <text x={ovalX} y={ovalTextY} {...OVAL_MAP.ovalText}>
+      <Drawing.Group key={ovalX}>
+        <Drawing.Ellipse cx={ovalX} cy={centerY} rx={ovalRadiusX} ry={ovalRadiusY} {...OVAL_MAP.oval} />
+        <Drawing.Text x={ovalX} y={ovalTextY} {...OVAL_MAP.ovalText}>
           {ovalLabel}
-        </text>
-      </g>
+        </Drawing.Text>
+      </Drawing.Group>
     );
   };
   const ovals = map([labelX, radiusX], renderOval);
@@ -127,12 +128,12 @@ export function OvalMap({
   );
   const rightDots = map(right, renderRightDot);
   return (
-    <g>
-      <defs>{arrowHeads}</defs>
+    <Drawing.Group>
+      <Drawing.Definitions>{arrowHeads}</Drawing.Definitions>
       {ovals}
       {mapArrows}
       {leftDots}
       {rightDots}
-    </g>
+    </Drawing.Group>
   );
 }

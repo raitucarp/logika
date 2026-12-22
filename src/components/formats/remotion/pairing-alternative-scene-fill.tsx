@@ -15,6 +15,7 @@ import {
 } from "./pairing-alternative-scene-kit";
 import { FULL_SIZE, type ActionProps, type StageLabels } from "./stage-kit";
 import { COLUMNS, FILL_SCENE, GRID, ROWS, SeatCells } from "./pairing-alternative-scene-fill-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const HULL = { x: 100, y: 20, cell: 44 };
 const START = 6;
@@ -93,30 +94,33 @@ export function FillScene({ frame, labels }: ActionProps) {
   const columnNumbers = map(range(COLUMNS), renderColumnNumber);
 
   const placeLine = last ? (
-    <text {...FILL_SCENE.placeText}>
+    <Drawing.Text {...FILL_SCENE.placeText}>
       {fill(labels.placeLine ?? "⟨{{n}}, {{m}}⟩ → {{seat}}", {
         n: last.first,
         m: last.second,
         seat: last.seat,
         clan: last.first,
       })}
-    </text>
+    </Drawing.Text>
   ) : null;
-  const nextLine = clan !== null ? <text {...FILL_SCENE.nextText}>{fill(labels.nextLine ?? "", { clan })}</text> : null;
+  const nextLine =
+    clan !== null ? (
+      <Drawing.Text {...FILL_SCENE.nextText}>{fill(labels.nextLine ?? "", { clan })}</Drawing.Text>
+    ) : null;
   const doneTextOpacity = grow(frame, START + plan.length * PER + 2, START + plan.length * PER + 10);
   return (
-    <svg viewBox={PAIRING_ALTERNATIVE_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={PAIRING_ALTERNATIVE_VIEW} style={FULL_SIZE}>
       <HullSvg {...HULL} seats={seats} cellOf={cellOf} bowLabel={labels.bowLabel} />
-      <text {...FILL_SCENE.captionText}>{labels.rowsCaption}</text>
+      <Drawing.Text {...FILL_SCENE.captionText}>{labels.rowsCaption}</Drawing.Text>
       {columnNumbers}
       <RowLabels last={last} labels={labels} />
       <SeatCells at={at} seatedCount={seatedCount} />
-      <text {...FILL_SCENE.titleText}>{labels.fillTitle}</text>
+      <Drawing.Text {...FILL_SCENE.titleText}>{labels.fillTitle}</Drawing.Text>
       {placeLine}
       {nextLine}
-      <text {...FILL_SCENE.doneText} opacity={doneTextOpacity}>
+      <Drawing.Text {...FILL_SCENE.doneText} opacity={doneTextOpacity}>
         {fill(labels.doneLine ?? "", { seats })}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

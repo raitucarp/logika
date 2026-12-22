@@ -6,6 +6,7 @@ import { RichMathText } from "@/components/RichMathText";
 import type { CssVariableStyle } from "@/lib/css-variables";
 import type { SceneActionProps } from "./drawn-act-kit";
 import { DARK_STAGE, STAGE_INK } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const POWER_SET_STYLE: CssVariableStyle = {
   width: "100%",
@@ -53,21 +54,21 @@ export function PowerSetAction({ frame, active }: SceneActionProps) {
   const renderSubsetCard = (label: string, index: number) => {
     const cardStyle = index < shown ? SHOWN_CARD_STYLE : WAITING_CARD_STYLE;
     return (
-      <div key={label} style={cardStyle}>
+      <Drawing.Panel key={label} style={cardStyle}>
         {label}
-      </div>
+      </Drawing.Panel>
     );
   };
   const subsetCards = map(active.items, renderSubsetCard);
   return (
-    <div className={DARK_STAGE} style={POWER_SET_STYLE}>
-      <div style={TITLE_STYLE}>
+    <Drawing.Panel className={DARK_STAGE} style={POWER_SET_STYLE}>
+      <Drawing.Panel style={TITLE_STYLE}>
         <RichMathText text={title} />
-      </div>
-      <div style={GRID_STYLE}>{subsetCards}</div>
-      <div style={CAPTION_STYLE}>
+      </Drawing.Panel>
+      <Drawing.Panel style={GRID_STYLE}>{subsetCards}</Drawing.Panel>
+      <Drawing.Panel style={CAPTION_STYLE}>
         <RichMathText text={active.caption} />
-      </div>
-    </div>
+      </Drawing.Panel>
+    </Drawing.Panel>
   );
 }

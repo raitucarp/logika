@@ -11,6 +11,7 @@ import { Stamp } from "./tree-scene-kit";
 import { FUNCTION_KIND_VIEW } from "./function-kind-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { NatValue } from "@/components/formats/labs/function-kind-nat-math";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderStripArrowInput {
   isInside: boolean;
@@ -125,8 +126,8 @@ export function NaturalScene({ frame, labels }: ActionProps) {
   const renderStripRow = (strip: Omit<StripProps, "frame">) => <NatStrip key={strip.id} {...strip} frame={frame} />;
   const stripRows = map(strips, renderStripRow);
   return (
-    <svg viewBox={FUNCTION_KIND_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={FUNCTION_KIND_VIEW} style={FULL_SIZE}>
       {stripRows}
-    </svg>
+    </Drawing.Canvas>
   );
 }

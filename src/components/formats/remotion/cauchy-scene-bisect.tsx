@@ -8,6 +8,7 @@ import { bisect } from "@/components/formats/labs/cauchy-bisect";
 import { fractionText, toNumber } from "@/components/formats/labs/cauchy-rational";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import { BISECT_SCENE, Mark, WIDE, X0, X1 } from "./cauchy-scene-bisect-mark";
+import * as Drawing from "@/components/ui/Drawing";
 
 /** S = {x : x² < 2}, tuned from p = 2 above and q = 1 below (the topic's worked example). */
 const SET = {
@@ -54,13 +55,13 @@ export function BisectScene({ frame, labels }: ActionProps) {
   const midpointOpacity = round(1 - slide, 2);
   const midpointMark =
     stepIndex < STEPS ? (
-      <g opacity={midpointOpacity}>
+      <Drawing.Group opacity={midpointOpacity}>
         <Mark
           x={zoomX(toNumber(row.midpoint))}
           {...BISECT_SCENE.midMark}
           tag={fillLabel(labels.midTag, { n: stepIndex, v: fractionText(row.midpoint) })}
         />
-      </g>
+      </Drawing.Group>
     ) : null;
   const sasandoAmplitude = 7 * (firstValue - secondValue) + 0.3;
   const gapBand = {
@@ -75,17 +76,17 @@ export function BisectScene({ frame, labels }: ActionProps) {
   const leastUpperBoundGroupOpacity = round(leastUpperBound, 2);
   const leastUpperBoundTextText = labels.lubLine ?? "";
   return (
-    <svg viewBox={CAUCHY_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={CAUCHY_VIEW} style={FULL_SIZE}>
       <SasandoString {...BISECT_SCENE.sasando} amplitude={sasandoAmplitude} frame={frame} />
-      <line {...BISECT_SCENE.wideLine} />
-      <rect {...gapBand} {...BISECT_SCENE.gapBand} />
-      <line {...rootLine} {...BISECT_SCENE.rootLine} />
-      <circle cx={upperDotCenterX} {...BISECT_SCENE.upperDot} />
-      <circle cx={lowerDotCenterX} {...BISECT_SCENE.lowerDot} />
+      <Drawing.Line {...BISECT_SCENE.wideLine} />
+      <Drawing.Rectangle {...gapBand} {...BISECT_SCENE.gapBand} />
+      <Drawing.Line {...rootLine} {...BISECT_SCENE.rootLine} />
+      <Drawing.Circle cx={upperDotCenterX} {...BISECT_SCENE.upperDot} />
+      <Drawing.Circle cx={lowerDotCenterX} {...BISECT_SCENE.lowerDot} />
       <Tag {...BISECT_SCENE.oneTag} />
       <Tag x={twoTagX} {...BISECT_SCENE.twoTag} />
 
-      <line {...BISECT_SCENE.zoomLine} />
+      <Drawing.Line {...BISECT_SCENE.zoomLine} />
       <Tag {...BISECT_SCENE.zoomText} text={zoomTextText} />
       {midpointMark}
       <Mark
@@ -99,9 +100,9 @@ export function BisectScene({ frame, labels }: ActionProps) {
         tag={fillLabel(labels.lowerTag, { n: shownStep, v: fractionText(shown.lower) })}
       />
       <Tag {...BISECT_SCENE.gapText} text={fillLabel(labels.gapTag, { gap: fractionText(shown.gap) })} />
-      <g opacity={leastUpperBoundGroupOpacity}>
+      <Drawing.Group opacity={leastUpperBoundGroupOpacity}>
         <Tag {...BISECT_SCENE.leastUpperBoundText} text={leastUpperBoundTextText} />
-      </g>
-    </svg>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

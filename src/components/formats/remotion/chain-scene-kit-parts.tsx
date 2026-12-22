@@ -3,6 +3,7 @@
 import { find, includes, map, max, some, split, trim } from "lodash-es";
 import { ArrowheadMarker } from "./ArrowheadMarker";
 import { HUE, MINI_CHAIN, MiniChainProps, Pair, rowY } from "./chain-scene-mini-chain";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const list = (raw: string | undefined, fallback: string) => map(split(raw ?? fallback, ","), trim);
 
@@ -40,7 +41,14 @@ export function MiniChain(props: MiniChainProps) {
       strokeDashoffset: 1 - progress,
     };
     return (
-      <path key={key} {...arrowLine} {...MINI_CHAIN.arrowLine} stroke={color} opacity={fade} markerEnd={arrowHead} />
+      <Drawing.Path
+        key={key}
+        {...arrowLine}
+        {...MINI_CHAIN.arrowLine}
+        stroke={color}
+        opacity={fade}
+        markerEnd={arrowHead}
+      />
     );
   };
   const firstImageOf = (id: string) => find(firstPairs, { x: id })?.y ?? "";
@@ -49,12 +57,12 @@ export function MiniChain(props: MiniChainProps) {
     const columnTitleY = y - 36;
     const columnOval = { cx: centerX, cy: y + ((rows - 1) * gap) / 2, ry: (column.length * gap) / 2 + 6 };
     return (
-      <g key={columnKey}>
-        <text x={centerX} y={columnTitleY} {...MINI_CHAIN.columnTitle}>
+      <Drawing.Group key={columnKey}>
+        <Drawing.Text x={centerX} y={columnTitleY} {...MINI_CHAIN.columnTitle}>
           {titles[index]}
-        </text>
-        <ellipse {...columnOval} {...MINI_CHAIN.columnOval} />
-      </g>
+        </Drawing.Text>
+        <Drawing.Ellipse {...columnOval} {...MINI_CHAIN.columnOval} />
+      </Drawing.Group>
     );
   };
   const columns = map(otherColumns, renderColumn);
@@ -90,18 +98,18 @@ export function MiniChain(props: MiniChainProps) {
       const memberKey = `n-${index}-${id}`;
       const memberTextY = centerY(column, id) + 5;
       return (
-        <g key={memberKey}>
-          <circle
+        <Drawing.Group key={memberKey}>
+          <Drawing.Circle
             cx={centerX}
             cy={centerY(column, id)}
             {...MINI_CHAIN.memberDot}
             fill={dotFill}
             stroke={[HUE.firstFunction, HUE.ink, HUE.secondFunction][index]}
           />
-          <text x={centerX} y={memberTextY} {...MINI_CHAIN.memberText} fill={dotTextFill}>
+          <Drawing.Text x={centerX} y={memberTextY} {...MINI_CHAIN.memberText} fill={dotTextFill}>
             {id}
-          </text>
-        </g>
+          </Drawing.Text>
+        </Drawing.Group>
       );
     };
     return map(column, renderChainMember);
@@ -110,15 +118,15 @@ export function MiniChain(props: MiniChainProps) {
   const whiteHeadId = `${uniqueIdentifier}-head`;
   const goldHeadId = `${uniqueIdentifier}-gold`;
   return (
-    <g>
-      <defs>
+    <Drawing.Group>
+      <Drawing.Definitions>
         <ArrowheadMarker id={whiteHeadId} color={HUE.ink} />
         <ArrowheadMarker id={goldHeadId} color={HUE.gold} />
-      </defs>
+      </Drawing.Definitions>
       {columns}
       {firstArrows}
       {secondArrows}
       {dots}
-    </g>
+    </Drawing.Group>
   );
 }

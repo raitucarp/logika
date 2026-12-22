@@ -6,6 +6,7 @@ import { CAUCHY_VIEW, PlotFrame, Tag } from "./cauchy-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { GapBarsProps } from "./cauchy-scene-same-types";
 import { appear, BARS, LAST, PLOT, SAME_SCENE, SeriesRows } from "./cauchy-scene-same-series";
+import * as Drawing from "@/components/ui/Drawing";
 const CLASS_AT = 80;
 
 /** The gap between the two sequences at every n, shrinking tenfold. */
@@ -46,19 +47,19 @@ export function SameScene({ frame, labels }: ActionProps) {
   const classGroupOpacity = round(classProgress, 2);
   const classTextText = labels.classLine ?? "";
   return (
-    <svg viewBox={CAUCHY_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={CAUCHY_VIEW} style={FULL_SIZE}>
       <PlotFrame x0={PLOT.x0} x1={PLOT.x1} y0={PLOT.y0} y1={PLOT.y1} last={LAST} />
-      <line {...SAME_SCENE.rootLine} />
+      <Drawing.Line {...SAME_SCENE.rootLine} />
       <SeriesRows frame={frame} labels={labels} />
 
       <Tag {...SAME_SCENE.differenceText} text={differenceTextText} />
-      <line {...SAME_SCENE.baseLine} />
+      <Drawing.Line {...SAME_SCENE.baseLine} />
       <GapBars frame={frame} />
 
-      <g opacity={classGroupOpacity}>
-        <rect {...SAME_SCENE.classFrame} />
+      <Drawing.Group opacity={classGroupOpacity}>
+        <Drawing.Rectangle {...SAME_SCENE.classFrame} />
         <Tag {...SAME_SCENE.classText} text={classTextText} />
-      </g>
-    </svg>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

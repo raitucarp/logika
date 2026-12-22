@@ -6,6 +6,7 @@ import { clamp, times, map } from "lodash-es";
 import type { AnimationSceneData } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 import type { StageLabels } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 export interface RussellSceneProps {
   readonly frame: number;
@@ -41,9 +42,9 @@ export function Chip({ text, x, y, color, opacity = 1 }: ChipProps) {
     whiteSpace: "nowrap",
   };
   return (
-    <div style={chipStyle}>
+    <Drawing.Panel style={chipStyle}>
       <RichMathText text={text} />
-    </div>
+    </Drawing.Panel>
   );
 }
 
@@ -67,9 +68,9 @@ export function Label({ text, x, y, color = "#F6F0E4", size = 22 }: LabelProps) 
     whiteSpace: "nowrap",
   };
   return (
-    <div style={labelStyle}>
+    <Drawing.Panel style={labelStyle}>
       <RichMathText text={text} />
-    </div>
+    </Drawing.Panel>
   );
 }
 
@@ -115,20 +116,20 @@ export function NestedMirrorScene({ frame, active, labels }: RussellSceneProps) 
       strokeWidth: 3 - index * 0.3,
       opacity: interpolate(frame, [30 + index * 6, 44 + index * 6], [0, 1 - index * 0.1], CLAMP),
     };
-    return <circle key={index} {...mirrorRing} {...NESTED_MIRROR_SCENE.mirrorRing} stroke={ringStroke} />;
+    return <Drawing.Circle key={index} {...mirrorRing} {...NESTED_MIRROR_SCENE.mirrorRing} stroke={ringStroke} />;
   };
   const mirrorRings = times(7, renderMirrorRing);
   const nestedTextText = labels.nestedTitle ?? "";
   const mirrorTextText = labels.mirrorSet ?? "";
   const questionTextText = labels.selfQuestion ?? "";
   return (
-    <div style={STAGE}>
-      <div style={FRAME_STYLE} />
+    <Drawing.Panel style={STAGE}>
+      <Drawing.Panel style={FRAME_STYLE} />
       <Label text={nestedTextText} {...NESTED_MIRROR_SCENE.nestedText} />
       {mirrorChips}
-      <svg {...NESTED_MIRROR_SCENE.mirrorCanvas}>{mirrorRings}</svg>
+      <Drawing.Canvas {...NESTED_MIRROR_SCENE.mirrorCanvas}>{mirrorRings}</Drawing.Canvas>
       <Label text={mirrorTextText} {...NESTED_MIRROR_SCENE.mirrorText} />
       <Label text={questionTextText} {...NESTED_MIRROR_SCENE.questionText} />
-    </div>
+    </Drawing.Panel>
   );
 }

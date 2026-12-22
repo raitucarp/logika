@@ -3,6 +3,7 @@
 import React from "react";
 import { map, round, startsWith, split } from "lodash-es";
 import { HUE } from "./integer-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const CARD = {
   plate: { height: 40, rx: 10, fill: "rgba(246,240,228,0.06)", strokeWidth: "2" },
@@ -36,12 +37,12 @@ export function Card({
   const plate = { x: x - width / 2, y: y - 20, width };
   const labelY = y + 6;
   return (
-    <g opacity={cardOpacity}>
-      <rect {...plate} {...CARD.plate} stroke={border} />
-      <text x={x} y={labelY} {...CARD.label} fontSize={size} fill={color}>
+    <Drawing.Group opacity={cardOpacity}>
+      <Drawing.Rectangle {...plate} {...CARD.plate} stroke={border} />
+      <Drawing.Text x={x} y={labelY} {...CARD.label} fontSize={size} fill={color}>
         {subSpans(text)}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }
 
@@ -78,8 +79,8 @@ export function Line({ x, y, text, size = 17, color = HUE.ink, anchor = "middle"
   if (opacity <= 0) return null;
   const lineOpacity = round(opacity, 2);
   return (
-    <text x={x} y={y} textAnchor={anchor} fontSize={size} {...LINE_SHAPE} fill={color} opacity={lineOpacity}>
+    <Drawing.Text x={x} y={y} textAnchor={anchor} fontSize={size} {...LINE_SHAPE} fill={color} opacity={lineOpacity}>
       {subSpans(text)}
-    </text>
+    </Drawing.Text>
   );
 }

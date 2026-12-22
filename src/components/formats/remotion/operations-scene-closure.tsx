@@ -6,6 +6,7 @@ import { MiniGraph } from "./prop-scene-graph";
 import { TONE_HEX, grow, type SceneArrow, type SceneTone } from "./prop-scene-kit-parts";
 import { OPERATIONS_VIEW, memberIds } from "./operations-scene-unary";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const CLOSURE_SCENE = {
   rowBox: { x: -14, y: -26, width: 410, height: 36, rx: 12, fill: "rgba(15,23,42,0.6)", strokeOpacity: 0.5 },
@@ -44,18 +45,18 @@ export function ClosureScene({ frame, labels }: ActionProps) {
     const rowBoxStroke = TONE_HEX[tones[index] ?? "base"];
     const rowTextFill = TONE_HEX[tones[index] ?? "base"];
     return (
-      <g key={line} opacity={shown(index)} transform={rowTransform}>
-        <rect {...CLOSURE_SCENE.rowBox} stroke={rowBoxStroke} />
-        <text fill={rowTextFill} {...CLOSURE_SCENE.rowText}>
+      <Drawing.Group key={line} opacity={shown(index)} transform={rowTransform}>
+        <Drawing.Rectangle {...CLOSURE_SCENE.rowBox} stroke={rowBoxStroke} />
+        <Drawing.Text fill={rowTextFill} {...CLOSURE_SCENE.rowText}>
           {line}
-        </text>
-      </g>
+        </Drawing.Text>
+      </Drawing.Group>
     );
   };
   const closureLines = map(lines, renderClosureLine);
   const closureMapStampOpacity = grow(frame, 70, 80);
   return (
-    <svg viewBox={OPERATIONS_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={OPERATIONS_VIEW} style={FULL_SIZE}>
       <MiniGraph
         {...CLOSURE_SCENE.closureMap}
         ids={ids}
@@ -65,6 +66,6 @@ export function ClosureScene({ frame, labels }: ActionProps) {
         stampOpacity={closureMapStampOpacity}
       />
       {closureLines}
-    </svg>
+    </Drawing.Canvas>
   );
 }

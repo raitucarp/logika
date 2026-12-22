@@ -5,6 +5,7 @@ import { round } from "lodash-es";
 import { grow } from "./prop-scene-kit-parts";
 import { CUT_VIEW, HUE, PostSvg, postY, type PostSpecification } from "./cut-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const ROOT2 = Math.SQRT2;
 const MAIN: Omit<PostSpecification, "level"> = {
@@ -74,26 +75,26 @@ export function GaugeScene({ frame, labels }: ActionProps) {
   const nearGroupOpacity = round(1 - deeper, 2);
   const nearerGroupOpacity = round(deeper, 2);
   return (
-    <svg viewBox={CUT_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={CUT_VIEW} style={FULL_SIZE}>
       <PostSvg {...MAIN} level={level} />
-      <text {...GAUGE_SCENE.waterTag} {...waterTag}>
+      <Drawing.Text {...GAUGE_SCENE.waterTag} {...waterTag}>
         {labels.waterTag}
-      </text>
-      <text {...GAUGE_SCENE.titleText} opacity={titleTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...GAUGE_SCENE.titleText} opacity={titleTextOpacity}>
         {labels.cutTitle}
-      </text>
-      <g opacity={lensGroupOpacity}>
-        <line {...GAUGE_SCENE.leaderLine} y1={waterY} />
+      </Drawing.Text>
+      <Drawing.Group opacity={lensGroupOpacity}>
+        <Drawing.Line {...GAUGE_SCENE.leaderLine} y1={waterY} />
         <Lens {...GAUGE_SCENE.fullLens} />
-        <g opacity={nearGroupOpacity}>
+        <Drawing.Group opacity={nearGroupOpacity}>
           <PostSvg {...NEAR} level={ROOT2} />
-          <text {...GAUGE_SCENE.zoomText}>{labels.zoomLine1}</text>
-        </g>
-        <g opacity={nearerGroupOpacity}>
+          <Drawing.Text {...GAUGE_SCENE.zoomText}>{labels.zoomLine1}</Drawing.Text>
+        </Drawing.Group>
+        <Drawing.Group opacity={nearerGroupOpacity}>
           <PostSvg {...NEARER} level={ROOT2} />
-          <text {...GAUGE_SCENE.zoomText}>{labels.zoomLine2}</text>
-        </g>
-      </g>
-    </svg>
+          <Drawing.Text {...GAUGE_SCENE.zoomText}>{labels.zoomLine2}</Drawing.Text>
+        </Drawing.Group>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

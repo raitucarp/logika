@@ -1,3 +1,4 @@
+import * as Drawing from "@/components/ui/Drawing";
 const ARROWHEAD = {
   marker: {
     viewBox: "0 0 10 10",
@@ -18,8 +19,8 @@ interface ArrowheadMarkerProps {
 /** The arrowhead every mapping picture of the stage ends its arrows with, in the arrow's own colour. */
 export function ArrowheadMarker({ id, color }: ArrowheadMarkerProps) {
   return (
-    <marker id={id} {...ARROWHEAD.marker}>
-      <path {...ARROWHEAD.tip} fill={color} />
-    </marker>
+    <Drawing.Marker id={id} {...ARROWHEAD.marker}>
+      <Drawing.Path {...ARROWHEAD.tip} fill={color} />
+    </Drawing.Marker>
   );
 }

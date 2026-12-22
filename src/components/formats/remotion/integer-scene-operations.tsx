@@ -7,6 +7,7 @@ import { INTEGER_VIEW } from "./integer-scene-kit-parts";
 import { addSlips, balanceOf, boxText, embed, multiplySlips, signed } from "../labs/integer-math";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import { ADD, MULTIPLY, OPERATIONS_SCENE } from "./integer-scene-operations-parts";
+import * as Drawing from "@/components/ui/Drawing";
 const NATS = range(0, 6);
 const natX = (naturalNumber: number) => 150 + naturalNumber * 120;
 /** The same sum read as balances: (+3) + (−3) = 0 and (−3) × (+2) = −6. */
@@ -94,16 +95,16 @@ function NaturalSeats({ frame, labels }: ActionProps) {
 export function OperationsScene({ frame, labels }: ActionProps) {
   const embedText = { text: labels.embedLine ?? "", opacity: grow(frame, 88, 98) } as const;
   return (
-    <svg viewBox={INTEGER_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={INTEGER_VIEW} style={FULL_SIZE}>
       <SumLines frame={frame} labels={labels} />
       <ProductLines frame={frame} labels={labels} />
       <NaturalSeats frame={frame} labels={labels} />
-      <defs>
-        <marker {...OPERATIONS_SCENE.arrowhead}>
-          <path {...OPERATIONS_SCENE.arrowTip} />
-        </marker>
-      </defs>
+      <Drawing.Definitions>
+        <Drawing.Marker {...OPERATIONS_SCENE.arrowhead}>
+          <Drawing.Path {...OPERATIONS_SCENE.arrowTip} />
+        </Drawing.Marker>
+      </Drawing.Definitions>
       <Line {...OPERATIONS_SCENE.embedText} {...embedText} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

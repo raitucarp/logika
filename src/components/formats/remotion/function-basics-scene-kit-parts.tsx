@@ -4,6 +4,7 @@ import React from "react";
 import { split, times, zipObject } from "lodash-es";
 import { TONE_HEX, type SceneTone } from "./prop-scene-kit-parts";
 import type { StageLabels } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const FUNCTION_BASICS_VIEW = "0 0 880 330";
 
@@ -89,29 +90,29 @@ export function OvalDot({
 }: OvalDotProps) {
   const ringRadius = radius + 7;
   const ringedMark = isRinged ? (
-    <circle cx={spot.x} cy={spot.y} r={ringRadius} {...OVAL_DOT.ring} opacity={ringProgress} />
+    <Drawing.Circle cx={spot.x} cy={spot.y} r={ringRadius} {...OVAL_DOT.ring} opacity={ringProgress} />
   ) : null;
   const glow = { cx: spot.x, cy: spot.y, r: radius + 6, opacity: 0.35 * litProgress };
-  const litHalo = isLit ? <circle {...glow} fill={TONE_HEX.teal} /> : null;
+  const litHalo = isLit ? <Drawing.Circle {...glow} fill={TONE_HEX.teal} /> : null;
   const dotFontSize = radius > 12 ? 15 : 13;
   const nameX = side === "l" ? spot.x - radius - 8 : spot.x + radius + 8;
   const nameAnchor = side === "l" ? "end" : "start";
   const nameTextY = spot.y + 5;
   const nameLabel = name ? (
-    <text x={nameX} y={nameTextY} textAnchor={nameAnchor} {...OVAL_DOT.nameText}>
+    <Drawing.Text x={nameX} y={nameTextY} textAnchor={nameAnchor} {...OVAL_DOT.nameText}>
       {name}
-    </text>
+    </Drawing.Text>
   ) : null;
   const idTextY = spot.y + 5;
   return (
-    <g>
+    <Drawing.Group>
       {ringedMark}
       {litHalo}
-      <circle cx={spot.x} cy={spot.y} r={radius} {...OVAL_DOT.disc} />
-      <text x={spot.x} y={idTextY} {...OVAL_DOT.idText} fontSize={dotFontSize}>
+      <Drawing.Circle cx={spot.x} cy={spot.y} r={radius} {...OVAL_DOT.disc} />
+      <Drawing.Text x={spot.x} y={idTextY} {...OVAL_DOT.idText} fontSize={dotFontSize}>
         {id}
-      </text>
+      </Drawing.Text>
       {nameLabel}
-    </g>
+    </Drawing.Group>
   );
 }

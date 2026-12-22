@@ -4,6 +4,7 @@ import React from "react";
 import { constant, map, range, round } from "lodash-es";
 import { match } from "ts-pattern";
 import { HUE, type DoorState, doorX } from "./enumeration-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface GallerySvgProps {
   /** Left edge of the first door, the floor line, and the width of one bilik. */
@@ -114,33 +115,33 @@ export function GallerySvg({
   const doorHeight = round(cell * 1.05, 2);
   const titleTextY = y - doorHeight - 34;
   const galleryTitle = title ? (
-    <text x={x} y={titleTextY} {...GALLERY_SVG.titleText}>
+    <Drawing.Text x={x} y={titleTextY} {...GALLERY_SVG.titleText}>
       {title}
-    </text>
+    </Drawing.Text>
   ) : null;
   const leftFade = { x: x - 16, y: y - doorHeight - 30, width: cell * 1.2, height: doorHeight + 60 };
-  const leftMist = hasMist ? <rect {...leftFade} {...GALLERY_SVG.leftFade} /> : null;
+  const leftMist = hasMist ? <Drawing.Rectangle {...leftFade} {...GALLERY_SVG.leftFade} /> : null;
   const rightFade = {
     x: x + galleryWidth + 16 - cell * 1.2,
     y: y - doorHeight - 30,
     width: cell * 1.2,
     height: doorHeight + 60,
   };
-  const rightMist = hasMist ? <rect {...rightFade} {...GALLERY_SVG.rightFade} /> : null;
+  const rightMist = hasMist ? <Drawing.Rectangle {...rightFade} {...GALLERY_SVG.rightFade} /> : null;
 
   const railsPath = `M${doorX(x, cell, from, 0) - 8} ${y + 6} l-10 34 M${doorX(x, cell, from, 0) + 8} ${y + 6} l10 34 M${doorX(x, cell, from, 0) - 12} ${y + 18} h24 M${doorX(x, cell, from, 0) - 15} ${y + 30} h30`;
-  const stairRails = hasStair ? <path d={railsPath} {...GALLERY_SVG.rails} /> : null;
+  const stairRails = hasStair ? <Drawing.Path d={railsPath} {...GALLERY_SVG.rails} /> : null;
   const wallBoard = { x: x - 10, y: y - doorHeight - 8, width: galleryWidth + 20, height: doorHeight + 8 };
   const floorBoard = { x: x - 14, y, width: galleryWidth + 28 };
   return (
-    <g>
+    <Drawing.Group>
       {galleryTitle}
-      <rect {...wallBoard} {...GALLERY_SVG.wallBoard} />
-      <rect {...floorBoard} {...GALLERY_SVG.floorBoard} />
+      <Drawing.Rectangle {...wallBoard} {...GALLERY_SVG.wallBoard} />
+      <Drawing.Rectangle {...floorBoard} {...GALLERY_SVG.floorBoard} />
       {leftMist}
       {rightMist}
       <DoorCells doors={doors} x={x} cell={cell} from={from} stateOf={stateOf} y={y} doorHeight={doorHeight} />
       {stairRails}
-    </g>
+    </Drawing.Group>
   );
 }

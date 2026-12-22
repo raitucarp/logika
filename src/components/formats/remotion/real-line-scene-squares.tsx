@@ -17,6 +17,7 @@ import {
   Mini,
 } from "./real-line-scene-squares-parts";
 import { SQUARES_SCENE } from "./real-line-scene-squares-helpers";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderLadderStepInput {
   floorSide: number;
@@ -46,7 +47,7 @@ export function SquaresScene({ frame, labels }: ActionProps) {
       fillOpacity: round(0.18 * bare, 2),
       opacity: round(bare, 2),
     };
-    return <rect key={x} {...openSquare} {...SQUARES_SCENE.openSquare} />;
+    return <Drawing.Rectangle key={x} {...openSquare} {...SQUARES_SCENE.openSquare} />;
   };
 
   const openSquares = map(
@@ -73,12 +74,12 @@ export function SquaresScene({ frame, labels }: ActionProps) {
       }),
     };
     return (
-      <g key={index} opacity={ladderGroupOpacity}>
+      <Drawing.Group key={index} opacity={ladderGroupOpacity}>
         {ladderArrow}
         <Mini floorSide={floorSide} panelSide={panelSide} x={x} {...SQUARES_SCENE.miniFloor} />
         <Tag {...pairText} {...SQUARES_SCENE.pairText} />
         <Tag {...gapText} {...SQUARES_SCENE.gapText} />
-      </g>
+      </Drawing.Group>
     );
   };
   const ladderSteps = map(LADDER, renderLadderStep);
@@ -102,7 +103,7 @@ export function SquaresScene({ frame, labels }: ActionProps) {
   const stopGroupOpacity = round(grow(frame, 96, 102), 2);
   const stopTextText = labels.stopLine ?? "";
   return (
-    <svg viewBox={REAL_LINE_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={REAL_LINE_VIEW} style={FULL_SIZE}>
       <PlankFloor x={FLOOR_BOX.x} y={FLOOR_BOX.y} width={FLOOR_BOX.width} plankCount={FLOOR_SIDE} />
       <CarvedSquare
         x={FLOOR_BOX.x - firstSlide}
@@ -116,27 +117,27 @@ export function SquaresScene({ frame, labels }: ActionProps) {
         width={panelWidth}
         {...SQUARES_SCENE.secondPanel}
       />
-      <rect {...overlapBox} {...SQUARES_SCENE.overlapBox} />
+      <Drawing.Rectangle {...overlapBox} {...SQUARES_SCENE.overlapBox} />
       {openSquares}
-      <g opacity={overlapGroupOpacity}>
+      <Drawing.Group opacity={overlapGroupOpacity}>
         <Tag {...SQUARES_SCENE.overlapText} text={fillLabel(labels.overlapTag, slots)} />
-      </g>
-      <g opacity={cornerGroupOpacity}>
+      </Drawing.Group>
+      <Drawing.Group opacity={cornerGroupOpacity}>
         <Tag {...firstCorner} text={fillLabel(labels.cornerTag, slots)} {...SQUARES_SCENE.firstCorner} />
         <Tag {...secondCorner} text={fillLabel(labels.cornerTag, slots)} {...SQUARES_SCENE.secondCorner} />
-      </g>
+      </Drawing.Group>
       <Tag {...SQUARES_SCENE.floorText} text={fillLabel(labels.floorTag, slots)} />
 
-      <g opacity={areasGroupOpacity}>
+      <Drawing.Group opacity={areasGroupOpacity}>
         <Tag {...SQUARES_SCENE.areasText} text={fillLabel(labels.areasLine, slots)} />
-      </g>
-      <g opacity={partsGroupOpacity}>
+      </Drawing.Group>
+      <Drawing.Group opacity={partsGroupOpacity}>
         <Tag {...SQUARES_SCENE.partsText} text={fillLabel(labels.partsLine, slots)} />
-      </g>
+      </Drawing.Group>
       {ladderSteps}
-      <g opacity={stopGroupOpacity}>
+      <Drawing.Group opacity={stopGroupOpacity}>
         <Tag {...SQUARES_SCENE.stopText} text={stopTextText} />
-      </g>
-    </svg>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

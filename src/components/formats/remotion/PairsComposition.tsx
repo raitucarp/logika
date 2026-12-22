@@ -11,6 +11,7 @@ import { PairsGridScene } from "./PairsGridScene";
 import { PairsWordsScene } from "./PairsWordsScene";
 import type { CssVariableStyle } from "@/lib/css-variables";
 import { DARK_STAGE, FRAMES_PER_ACTION, HEADER_TONES, actionNumberAt } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const STAGE_STYLE: React.CSSProperties = {
   backgroundColor: "#0d161f",
@@ -50,9 +51,9 @@ export function PairsComposition({ scenes, sceneLabels, stageLabels: labels = {}
   const active = pickScene(scenes, sceneLabels, sceneIndex);
 
   const headingBlock = active.heading ? (
-    <div style={HEADING_STYLE}>
+    <Drawing.Panel style={HEADING_STYLE}>
       <RichMathText text={active.heading} />
-    </div>
+    </Drawing.Panel>
   ) : null;
   const whenZero = () => <PairsOrderScene frame={local} labels={labels} />;
   const whenOne = () => <PairsGridScene frame={local} labels={labels} />;
@@ -65,14 +66,14 @@ export function PairsComposition({ scenes, sceneLabels, stageLabels: labels = {}
       <StageBackdropSvg />
       <StageHeader badge={active.badge} formulaTag={active.formulaTag} {...HEADER_TONES.coral} />
 
-      <div style={ACTION_STYLE}>
+      <Drawing.Panel style={ACTION_STYLE}>
         {match(sceneIndex).with(0, whenZero).with(1, whenOne).otherwise(otherwiseWordsScene)}
-      </div>
+      </Drawing.Panel>
 
-      <div className={DARK_STAGE} style={CAPTION_STYLE}>
+      <Drawing.Panel className={DARK_STAGE} style={CAPTION_STYLE}>
         {headingBlock}
         <RichMathText text={active.caption} />
-      </div>
+      </Drawing.Panel>
     </AbsoluteFill>
   );
 }

@@ -7,6 +7,7 @@ import { Stamp } from "./chain-scene-kit";
 import { MiniChain, list } from "./chain-scene-kit-parts";
 import { CHAIN_VIEW, HUE, pairsOf } from "./chain-scene-mini-chain";
 import { FULL_SIZE, type ActionProps, type StageLabels } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const SPAN = 120;
 const GAP = 46;
@@ -86,12 +87,12 @@ function SurjectionsPanel({ frame, labels }: ActionProps) {
 export function CarryScene({ frame, labels }: ActionProps) {
   const noteTextOpacity = grow(frame, 94, 104);
   return (
-    <svg viewBox={CHAIN_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={CHAIN_VIEW} style={FULL_SIZE}>
       <InjectionsPanel frame={frame} labels={labels} />
       <SurjectionsPanel frame={frame} labels={labels} />
-      <text {...CARRY_SCENE.noteText} opacity={noteTextOpacity}>
+      <Drawing.Text {...CARRY_SCENE.noteText} opacity={noteTextOpacity}>
         {labels.carryNote}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

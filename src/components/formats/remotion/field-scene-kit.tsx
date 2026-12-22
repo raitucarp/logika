@@ -2,6 +2,7 @@
 
 import React from "react";
 import { round } from "lodash-es";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const FIELD_VIEW = "0 0 880 330";
 
@@ -36,9 +37,17 @@ export function Line({ x, y, text, color = HUE.ink, size = 17, opacity = 1, anch
   if (opacity <= 0) return null;
   const lineTextOpacity = round(opacity, 2);
   return (
-    <text x={x} y={y} textAnchor={anchor} fill={color} fontSize={size} {...LINE_LINE_TEXT} opacity={lineTextOpacity}>
+    <Drawing.Text
+      x={x}
+      y={y}
+      textAnchor={anchor}
+      fill={color}
+      fontSize={size}
+      {...LINE_LINE_TEXT}
+      opacity={lineTextOpacity}
+    >
       {text}
-    </text>
+    </Drawing.Text>
   );
 }
 
@@ -64,16 +73,24 @@ export function Mark({ x, y, isMet, show, size = 22 }: MarkProps) {
   const checkPath = `M${-halfSize * 0.5} 0 L${-halfSize * 0.1} ${halfSize * 0.45} L${halfSize * 0.55} ${-halfSize * 0.45}`;
   const crossPath = `M${-halfSize * 0.45} ${-halfSize * 0.45} L${halfSize * 0.45} ${halfSize * 0.45} M${halfSize * 0.45} ${-halfSize * 0.45} L${-halfSize * 0.45} ${halfSize * 0.45}`;
   const markShape = isMet ? (
-    <path d={checkPath} stroke={color} {...MARK.check} />
+    <Drawing.Path d={checkPath} stroke={color} {...MARK.check} />
   ) : (
-    <path d={crossPath} stroke={color} {...MARK.cross} />
+    <Drawing.Path d={crossPath} stroke={color} {...MARK.cross} />
   );
   const mark = { opacity: round(show, 2), transform: `translate(${x} ${y}) scale(${round(0.6 + 0.4 * show, 2)})` };
   return (
-    <g {...mark}>
-      <rect x={-halfSize} y={-halfSize} width={size} height={size} {...MARK.box} fill={color} stroke={color} />
+    <Drawing.Group {...mark}>
+      <Drawing.Rectangle
+        x={-halfSize}
+        y={-halfSize}
+        width={size}
+        height={size}
+        {...MARK.box}
+        fill={color}
+        stroke={color}
+      />
       {markShape}
-    </g>
+    </Drawing.Group>
   );
 }
 
@@ -94,9 +111,9 @@ export function Pennant({ x, y, height, raise, color }: PennantProps) {
   const flagFill = raise > 0.9 ? color : HUE.muted;
   const clothPath = `M${x} ${clothY - 10} L${x + 26} ${clothY - 4} L${x} ${clothY + 4} Z`;
   return (
-    <g>
-      <line x1={x} y1={y} x2={x} y2={top} {...PENNANT_POLE} />
-      <path d={clothPath} fill={flagFill} />
-    </g>
+    <Drawing.Group>
+      <Drawing.Line x1={x} y1={y} x2={x} y2={top} {...PENNANT_POLE} />
+      <Drawing.Path d={clothPath} fill={flagFill} />
+    </Drawing.Group>
   );
 }

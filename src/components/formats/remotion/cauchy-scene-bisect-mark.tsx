@@ -2,6 +2,7 @@
 
 import { round } from "lodash-es";
 import { HUE, Tag } from "./cauchy-scene-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const X0 = 70;
 
@@ -31,11 +32,11 @@ export function Mark({ x, y, color, tag, isUp }: MarkProps) {
   const tick = { x1: round(x, 2), x2: round(x, 2), y1: y - 12, y2: y + 12 };
   const dotCenterX = round(x, 2);
   return (
-    <g>
-      <line {...tick} stroke={color} {...MARK.tick} />
-      <circle cx={dotCenterX} cy={y} {...MARK.dot} fill={color} />
+    <Drawing.Group>
+      <Drawing.Line {...tick} stroke={color} {...MARK.tick} />
+      <Drawing.Circle cx={dotCenterX} cy={y} {...MARK.dot} fill={color} />
       <Tag x={x} y={tagY} text={tag} {...MARK.tagText} color={color} />
-    </g>
+    </Drawing.Group>
   );
 }
 

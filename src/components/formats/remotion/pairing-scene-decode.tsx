@@ -9,6 +9,7 @@ import { decodeSteps, ladder, zigzag } from "../labs/pairing-math";
 import { CabinetSvg } from "./pairing-scene-cabinet";
 import { HUE, PAIRING_VIEW, exampleOf, type DrawerCell } from "./pairing-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface Candidate {
   first: number;
@@ -114,7 +115,7 @@ export function DecodeScene({ frame, labels }: ActionProps) {
   const clashTextOpacity = grow(frame, 80, 88);
   const uniqueTextOpacity = grow(frame, 90, 98);
   return (
-    <svg viewBox={PAIRING_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={PAIRING_VIEW} style={FULL_SIZE}>
       <CabinetSvg
         {...GRID}
         size={size}
@@ -122,26 +123,26 @@ export function DecodeScene({ frame, labels }: ActionProps) {
         rowsCaption={labels.rowsCaption}
         columnsCaption={labels.colsCaption}
       />
-      <text {...DECODE_SCENE.titleText}>{fill(labels.decodeTitle ?? "", slots)}</text>
+      <Drawing.Text {...DECODE_SCENE.titleText}>{fill(labels.decodeTitle ?? "", slots)}</Drawing.Text>
       <LadderRungs frame={frame} diagonalIndex={otherAisle} pick={pick} ask={ask} />
-      <text {...DECODE_SCENE.headText} opacity={pick}>
+      <Drawing.Text {...DECODE_SCENE.headText} opacity={pick}>
         {fill(labels.ladderLine ?? "", slots)}
-      </text>
-      <text {...DECODE_SCENE.rowText} opacity={rowTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...DECODE_SCENE.rowText} opacity={rowTextOpacity}>
         {fill(labels.rowLine ?? "", slots)}
-      </text>
-      <text {...DECODE_SCENE.columnText} opacity={columnTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...DECODE_SCENE.columnText} opacity={columnTextOpacity}>
         {fill(labels.colLine ?? "", slots)}
-      </text>
-      <text {...DECODE_SCENE.decodedText} opacity={found}>
+      </Drawing.Text>
+      <Drawing.Text {...DECODE_SCENE.decodedText} opacity={found}>
         {fill(labels.decodeStamp ?? "", slots)}
-      </text>
-      <text {...DECODE_SCENE.clashText} opacity={clashTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...DECODE_SCENE.clashText} opacity={clashTextOpacity}>
         {fill(labels.clashLine ?? "", clash)}
-      </text>
-      <text {...DECODE_SCENE.uniqueText} opacity={uniqueTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...DECODE_SCENE.uniqueText} opacity={uniqueTextOpacity}>
         {labels.uniqueLine}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

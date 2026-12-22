@@ -5,6 +5,7 @@ import { fromPairs, map, split } from "lodash-es";
 import { TONE_HEX, grow } from "./prop-scene-kit-parts";
 import { GraphSceneGraph } from "./graph-scene-graph";
 import { FULL_SIZE, type ActionProps, type StageLabels } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const VIEW = "0 0 880 330";
 
@@ -53,9 +54,9 @@ export function DotsAndArrowsScene({ frame, labels }: ActionProps) {
       opacity: grow(frame, drawAt(index)[1] - 4, drawAt(index)[1] + 4),
     };
     return (
-      <text key={pairTextKey} {...pairText} fill={TONE_HEX.teal}>
+      <Drawing.Text key={pairTextKey} {...pairText} fill={TONE_HEX.teal}>
         {`⟨${x}, ${y}⟩`}
-      </text>
+      </Drawing.Text>
     );
   };
   const pairLabels = map(edges, renderPairLabel);
@@ -67,7 +68,7 @@ export function DotsAndArrowsScene({ frame, labels }: ActionProps) {
   };
   const ifAndOnlyIfTextOpacity = grow(frame, 92, 104);
   return (
-    <svg viewBox={VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={VIEW} style={FULL_SIZE}>
       <GraphSceneGraph
         {...DOTS_AND_ARROWS_SCENE.dotsMap}
         ids={ids}
@@ -75,21 +76,21 @@ export function DotsAndArrowsScene({ frame, labels }: ActionProps) {
         title={labels.mapTitle}
         nodeOpacity={nodeOpacity}
       />
-      <g {...DOTS_AND_ARROWS_SCENE.legend}>
-        <text {...DOTS_AND_ARROWS_SCENE.vertexText} opacity={vertexTextOpacity}>
+      <Drawing.Group {...DOTS_AND_ARROWS_SCENE.legend}>
+        <Drawing.Text {...DOTS_AND_ARROWS_SCENE.vertexText} opacity={vertexTextOpacity}>
           {labels.vertexLine}
-        </text>
-        <text {...DOTS_AND_ARROWS_SCENE.edgeOpenText} opacity={edgeOpenTextOpacity}>
+        </Drawing.Text>
+        <Drawing.Text {...DOTS_AND_ARROWS_SCENE.edgeOpenText} opacity={edgeOpenTextOpacity}>
           {labels.edgeOpen}
-        </text>
+        </Drawing.Text>
         {pairLabels}
-        <text {...DOTS_AND_ARROWS_SCENE.edgeCloseText} {...edgeCloseText}>
+        <Drawing.Text {...DOTS_AND_ARROWS_SCENE.edgeCloseText} {...edgeCloseText}>
           {labels.edgeClose}
-        </text>
-        <text {...DOTS_AND_ARROWS_SCENE.ifAndOnlyIfText} opacity={ifAndOnlyIfTextOpacity}>
+        </Drawing.Text>
+        <Drawing.Text {...DOTS_AND_ARROWS_SCENE.ifAndOnlyIfText} opacity={ifAndOnlyIfTextOpacity}>
           {labels.iffLine}
-        </text>
-      </g>
-    </svg>
+        </Drawing.Text>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

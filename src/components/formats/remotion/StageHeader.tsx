@@ -6,6 +6,7 @@ import { RichMathText } from "@/components/RichMathText";
 import type { CssVariableStyle } from "@/lib/css-variables";
 import { DARK_STAGE } from "./stage-kit";
 import { split, map } from "lodash-es";
+import * as Drawing from "@/components/ui/Drawing";
 
 export interface CompositionProps extends Record<string, unknown> {
   readonly scenes: AnimationSceneData[];
@@ -71,12 +72,12 @@ export function StageHeader({
     border: `1px solid ${tagBorder}`,
   };
   return (
-    <div className={DARK_STAGE} style={HEADER_STYLE}>
-      <div style={badgeStyle}>{badge}</div>
-      <div style={tagStyle}>
+    <Drawing.Panel className={DARK_STAGE} style={HEADER_STYLE}>
+      <Drawing.Panel style={badgeStyle}>{badge}</Drawing.Panel>
+      <Drawing.Panel style={tagStyle}>
         <RichMathText text={formulaTag} />
-      </div>
-    </div>
+      </Drawing.Panel>
+    </Drawing.Panel>
   );
 }
 

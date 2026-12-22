@@ -5,6 +5,7 @@ import { map, split } from "lodash-es";
 import { TONE_HEX, grow } from "./prop-scene-kit-parts";
 import { ORDER_VIEW } from "./order-scenes";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderDiamondNodeInput {
   x: number;
@@ -121,7 +122,7 @@ export function HasseScene({ frame, labels }: ActionProps) {
   const subsetDiamondLabels = split(labels.subsetNodes ?? "", ";");
   const divideDiamondLabels = split(labels.divideNodes ?? "", ";");
   return (
-    <svg viewBox={ORDER_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={ORDER_VIEW} style={FULL_SIZE}>
       <Diamond
         frame={frame}
         {...HASSE_SCENE.subsetDiamond}
@@ -138,6 +139,6 @@ export function HasseScene({ frame, labels }: ActionProps) {
         note={labels.divideNote}
         tag={labels.incomparableTag}
       />
-    </svg>
+    </Drawing.Canvas>
   );
 }

@@ -10,6 +10,7 @@ import { depthOf, integerNumber, naturalNumber, rationalNumber } from "../labs/a
 import { number } from "../labs/arithmetization-keys";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { ArithmetizationNode } from "../labs/arithmetization-set-types";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderZeroCardInput {
   text: string;
@@ -55,10 +56,10 @@ export function ZerosScene({ frame, labels }: ActionProps) {
     const cardColor = index === 0 ? HUE.teal : HUE.gold;
     const depthTextText = `${labels.depthWord ?? ""} ${depthOf(node, "kuratowski")}`;
     return (
-      <g key={text}>
+      <Drawing.Group key={text}>
         <Card x={x} {...ZEROS_SCENE.zeroCard} width={cardWidth} text={text} color={cardColor} opacity={progress} />
         <Line x={x} {...ZEROS_SCENE.depthText} text={depthTextText} opacity={progress} />
-      </g>
+      </Drawing.Group>
     );
   };
   const zeroCards = map(ZEROS, renderZeroCard);
@@ -74,12 +75,12 @@ export function ZerosScene({ frame, labels }: ActionProps) {
     const tipPath = `M${columnX(index) - 6} ${ROW.rational - 26} L${columnX(index)} ${ROW.rational - 18} L${columnX(index) + 6} ${ROW.rational - 26}`;
     const rationalTextText = `${nat}_ℚ`;
     return (
-      <g key={nat} opacity={columnOpacity}>
+      <Drawing.Group key={nat} opacity={columnOpacity}>
         <Line x={columnX(index)} {...ZEROS_SCENE.natText} text={String(nat)} />
-        <line x1={columnX(index)} {...ZEROS_SCENE.shaft} x2={columnX(index)} y2={shaftY2} />
-        <path d={tipPath} {...ZEROS_SCENE.tip} />
+        <Drawing.Line x1={columnX(index)} {...ZEROS_SCENE.shaft} x2={columnX(index)} y2={shaftY2} />
+        <Drawing.Path d={tipPath} {...ZEROS_SCENE.tip} />
         <Line x={columnX(index)} {...ZEROS_SCENE.rationalText} text={rationalTextText} />
-      </g>
+      </Drawing.Group>
     );
   };
   const naturalRows = map(NATS, renderNaturalRow);
@@ -88,17 +89,17 @@ export function ZerosScene({ frame, labels }: ActionProps) {
   const subsetTextText = labels.subsetWord ?? "";
   const embedText = { text: labels.embedLine ?? "", opacity: grow(frame, 86, 96) } as const;
   return (
-    <svg viewBox={INTEGER_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={INTEGER_VIEW} style={FULL_SIZE}>
       {zeroCards}
       {unequalSigns}
       <Line {...ZEROS_SCENE.noNatText} {...noNatText} />
-      <g opacity={claimGroupOpacity}>
-        <text {...ZEROS_SCENE.claimText}>ℕ ⊆ ℚ</text>
+      <Drawing.Group opacity={claimGroupOpacity}>
+        <Drawing.Text {...ZEROS_SCENE.claimText}>ℕ ⊆ ℚ</Drawing.Text>
         <Cross {...ZEROS_SCENE.strike} progress={cross} />
         <Line {...ZEROS_SCENE.subsetText} text={subsetTextText} />
-      </g>
+      </Drawing.Group>
       {naturalRows}
       <Line {...ZEROS_SCENE.embedText} {...embedText} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

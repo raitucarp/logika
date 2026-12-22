@@ -6,6 +6,7 @@ import { interpolate } from "remotion";
 import { CLAMP, grow } from "./prop-scene-kit-parts";
 import { BowlSvg, EQUINUMEROSITY_VIEW, GuestSvg, HUE, PlateSvg } from "./equinumerosity-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const GUESTS = 8;
 const X0 = 120;
@@ -89,16 +90,16 @@ export function FregeScene({ frame, labels }: ActionProps) {
 
   const pairTextOpacity = grow(frame, 92, 100);
   return (
-    <svg viewBox={EQUINUMEROSITY_VIEW} style={FULL_SIZE}>
-      <text {...FREGE_SCENE.titleText}>{labels.fregeTitle}</text>
-      <rect {...FREGE_SCENE.material} />
+    <Drawing.Canvas viewBox={EQUINUMEROSITY_VIEW} style={FULL_SIZE}>
+      <Drawing.Text {...FREGE_SCENE.titleText}>{labels.fregeTitle}</Drawing.Text>
+      <Drawing.Rectangle {...FREGE_SCENE.material} />
       <GuestPlaces frame={frame} />
       <WalkingServer frame={frame} labels={labels} />
-      <text {...FREGE_SCENE.countText}>{labels.countLabel}</text>
-      <text {...FREGE_SCENE.numbersText}>{countedNumbers}</text>
-      <text {...FREGE_SCENE.pairText} opacity={pairTextOpacity}>
+      <Drawing.Text {...FREGE_SCENE.countText}>{labels.countLabel}</Drawing.Text>
+      <Drawing.Text {...FREGE_SCENE.numbersText}>{countedNumbers}</Drawing.Text>
+      <Drawing.Text {...FREGE_SCENE.pairText} opacity={pairTextOpacity}>
         {labels.pairLine}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

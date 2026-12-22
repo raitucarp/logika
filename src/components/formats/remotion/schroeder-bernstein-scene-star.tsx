@@ -21,6 +21,7 @@ import {
 } from "./schroeder-bernstein-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { StarProps } from "./schroeder-bernstein-scene-star-types";
+import * as Drawing from "@/components/ui/Drawing";
 
 const CROSS = 30;
 const STAR = { x: 70, y: 172 };
@@ -124,22 +125,22 @@ export function StarScene({ frame, labels }: ActionProps) {
   const theoremTextOpacity = grow(frame, 64, 76);
   const trustTextOpacity = grow(frame, 80, 92);
   return (
-    <svg viewBox={SCHROEDER_BERNSTEIN_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={SCHROEDER_BERNSTEIN_VIEW} style={FULL_SIZE}>
       <Harbours labels={labels} emptyTernate={EMPTY_TERNATE} emptyTidore={EMPTY_TIDORE} fade={marks} />
       {ternateFleet}
       {tidoreFleet}
       {ternateTags}
       {tidoreTags}
       <Star radius={starRadius} opacity={rise} />
-      <text {...STAR_SCENE.yusufText} opacity={rise}>
+      <Drawing.Text {...STAR_SCENE.yusufText} opacity={rise}>
         {labels.yusuf}
-      </text>
-      <text {...STAR_SCENE.theoremText} opacity={theoremTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...STAR_SCENE.theoremText} opacity={theoremTextOpacity}>
         {labels.theoremLine}
-      </text>
-      <text {...STAR_SCENE.trustText} opacity={trustTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...STAR_SCENE.trustText} opacity={trustTextOpacity}>
         {labels.trustLine}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

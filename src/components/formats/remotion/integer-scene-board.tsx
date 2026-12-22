@@ -7,6 +7,7 @@ import { Line } from "./integer-scene-kit";
 import { HUE, INTEGER_VIEW, LINE_HUES } from "./integer-scene-kit-parts";
 import { boxInWindow, boxText, pairText, signed, slip } from "../labs/integer-math";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderBoxDotInput {
   incoming: number;
@@ -83,10 +84,10 @@ export function BoardScene({ frame, labels }: ActionProps) {
       y2: round(centerY(first.keluar) + (endY - centerY(first.keluar)) * progress, 2),
     };
     return (
-      <g key={balance}>
-        <line {...band} stroke={color} {...BOARD_SCENE.band} />
-        <circle cx={centerX(first.masuk)} cy={centerY(first.keluar)} {...BOARD_SCENE.origin} stroke={color} />
-      </g>
+      <Drawing.Group key={balance}>
+        <Drawing.Line {...band} stroke={color} {...BOARD_SCENE.band} />
+        <Drawing.Circle cx={centerX(first.masuk)} cy={centerY(first.keluar)} {...BOARD_SCENE.origin} stroke={color} />
+      </Drawing.Group>
     );
   };
   const differenceBands = map(ORDER, renderDifferenceBand);
@@ -102,11 +103,11 @@ export function BoardScene({ frame, labels }: ActionProps) {
     const listText = { y: 60 + index * 30, text: `${boxText(otherSlip)} = {${list}}` };
     const balanceText = { y: 60 + index * 30, text: `${labels.saldoWord ?? ""} ${signed(balance, true)}` } as const;
     return (
-      <g key={legendRowKey} opacity={legendRowOpacity}>
-        <rect {...BOARD_SCENE.swatch} y={swatchY} fill={color} />
+      <Drawing.Group key={legendRowKey} opacity={legendRowOpacity}>
+        <Drawing.Rectangle {...BOARD_SCENE.swatch} y={swatchY} fill={color} />
         <Line {...BOARD_SCENE.listText} {...listText} />
         <Line {...BOARD_SCENE.balanceText} {...balanceText} />
-      </g>
+      </Drawing.Group>
     );
   };
   const differenceLabels = map(ORDER, renderDifferenceLabel);
@@ -115,7 +116,7 @@ export function BoardScene({ frame, labels }: ActionProps) {
   const keluarTextText = labels.keluarAxis ?? "";
   const quotientTextText = labels.quotient ?? "";
   return (
-    <svg viewBox={INTEGER_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={INTEGER_VIEW} style={FULL_SIZE}>
       <Line {...BOARD_SCENE.boardTitle} {...boardTitle} />
       {axisNumbers}
       <Line {...BOARD_SCENE.masukText} text={masukTextText} />
@@ -124,6 +125,6 @@ export function BoardScene({ frame, labels }: ActionProps) {
       {boxDots}
       {differenceLabels}
       <Line {...BOARD_SCENE.quotientText} text={quotientTextText} opacity={quotient} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

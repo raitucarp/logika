@@ -4,6 +4,7 @@ import React from "react";
 import { map, range, round } from "lodash-es";
 import { teaHex } from "@/components/formats/labs/rational-tea";
 import type { KerinciPair } from "@/components/assembly3d/sculpt-kerinci-example";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const RATIONAL_VIEW = "0 0 880 330";
 
@@ -35,15 +36,15 @@ export function GlassSvg({ x, y, pair, fill = 1, scale = 1 }: GlassSvgProps) {
   const height = 70 * scale;
   const level = round(height * 0.82 * Math.max(0, Math.min(1, fill)), 2);
   const juicePath = `M${round(x - width * 0.42 - (width * 0.08 * level) / height, 2)} ${round(y - level, 2)} L${round(x + width * 0.42 + (width * 0.08 * level) / height, 2)} ${round(y - level, 2)} L${x + width * 0.4} ${y - 2} L${x - width * 0.4} ${y - 2} Z`;
-  const juiceFill = level > 0 ? <path d={juicePath} fill={teaHex(pair)} /> : null;
+  const juiceFill = level > 0 ? <Drawing.Path d={juicePath} fill={teaHex(pair)} /> : null;
   const shadow = { cx: x, cy: y + 3, rx: width * 0.75, ry: 6 * scale };
   const glassPath = `M${x - width / 2} ${y - height} L${x + width / 2} ${y - height} L${x + width * 0.42} ${y} L${x - width * 0.42} ${y} Z`;
   return (
-    <g>
-      <ellipse {...shadow} fill={HUE.faint} />
-      <path d={glassPath} {...GLASS_SVG_GLASS} />
+    <Drawing.Group>
+      <Drawing.Ellipse {...shadow} fill={HUE.faint} />
+      <Drawing.Path d={glassPath} {...GLASS_SVG_GLASS} />
       {juiceFill}
-    </g>
+    </Drawing.Group>
   );
 }
 
@@ -76,13 +77,13 @@ export function MeasureRow({ x, y, measureCount, kind, show = 1 }: MeasureRowPro
     const leafTransform = `translate(${centerX} ${y}) scale(${scale})`;
     const dropTransform = `translate(${centerX} ${y}) scale(${scale})`;
     return kind === "leaf" ? (
-      <path key={index} transform={leafTransform} {...MEASURE_ROW.leaf} />
+      <Drawing.Path key={index} transform={leafTransform} {...MEASURE_ROW.leaf} />
     ) : (
-      <path key={index} transform={dropTransform} {...MEASURE_ROW.drop} />
+      <Drawing.Path key={index} transform={dropTransform} {...MEASURE_ROW.drop} />
     );
   };
   const measures = map(range(measureCount), renderMeasure);
-  return <g>{measures}</g>;
+  return <Drawing.Group>{measures}</Drawing.Group>;
 }
 
 const LINE_LINE_TEXT = { fontWeight: "bold" } as const;
@@ -102,8 +103,16 @@ export function Line({ x, y, text, color = HUE.ink, size = 17, opacity = 1, anch
   if (opacity <= 0) return null;
   const lineTextOpacity = round(opacity, 2);
   return (
-    <text x={x} y={y} textAnchor={anchor} fill={color} fontSize={size} {...LINE_LINE_TEXT} opacity={lineTextOpacity}>
+    <Drawing.Text
+      x={x}
+      y={y}
+      textAnchor={anchor}
+      fill={color}
+      fontSize={size}
+      {...LINE_LINE_TEXT}
+      opacity={lineTextOpacity}
+    >
       {text}
-    </text>
+    </Drawing.Text>
   );
 }

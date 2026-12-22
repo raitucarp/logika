@@ -5,6 +5,7 @@ import { map, slice, join } from "lodash-es";
 import type { PairingDrawer } from "@/data/schema/pairing-lab";
 import { zigzag } from "../labs/pairing-math";
 import { HUE, centreOf } from "./pairing-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 type Centre = ReturnType<typeof centreOf>;
 
@@ -33,7 +34,7 @@ export function ThreadSvg({ x, y, cell, path, progress }: ThreadSvgProps) {
   const createPoint = (drawer: PairingDrawer) => centreOf(x, y, cell, drawer);
   const points = map(slice(path, 0, shown), createPoint);
   const threadPath = join(map(points, toThreadCommand), " ");
-  return <path d={threadPath} {...THREAD_SVG_THREAD} />;
+  return <Drawing.Path d={threadPath} {...THREAD_SVG_THREAD} />;
 }
 
 /** Codes are written along the zig-zag; a drawer shows its code once the count has reached it. */

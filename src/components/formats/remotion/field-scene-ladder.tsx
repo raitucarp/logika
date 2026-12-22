@@ -9,6 +9,7 @@ import { SQUARE_ROOT_LADDER } from "@/components/assembly3d/sculpt-sandeq-exampl
 import { FIELD_VIEW, HUE, Line } from "./field-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { BigFraction } from "@/components/formats/labs/field-square-root";
+import * as Drawing from "@/components/ui/Drawing";
 
 const MAST_X = 210;
 const RUNG_Y = (rung: number) => 292 - rung * 44;
@@ -60,11 +61,11 @@ export function LadderScene({ frame, labels }: ActionProps) {
       text: fill(labels.gapRow ?? "", { gap: writeBig(sub(TWO, square(fraction))) }),
     } as const;
     return (
-      <g key={index} opacity={progress}>
-        <line {...LADDER_SCENE.rung} y1={y} y2={y} />
+      <Drawing.Group key={index} opacity={progress}>
+        <Drawing.Line {...LADDER_SCENE.rung} y1={y} y2={y} />
         <Line {...LADDER_SCENE.rungText} y={rungTextY} text={writeBig(fraction)} />
         <Line {...LADDER_SCENE.gapText} {...gapText} />
-      </g>
+      </Drawing.Group>
     );
   };
   const rungs = map(SQUARE_ROOT_LADDER, renderRung);
@@ -77,21 +78,21 @@ export function LadderScene({ frame, labels }: ActionProps) {
   const checkTextText = fill(labels.checkLine ?? "", slots);
   const noTopText = { text: labels.noTop ?? "", opacity: grow(frame, 90, 100) } as const;
   return (
-    <svg viewBox={FIELD_VIEW} style={FULL_SIZE}>
-      <g opacity={mastGroupOpacity}>
-        <line {...LADDER_SCENE.mast} />
-        <line {...LADDER_SCENE.rope} />
-        <circle {...LADDER_SCENE.ring} />
+    <Drawing.Canvas viewBox={FIELD_VIEW} style={FULL_SIZE}>
+      <Drawing.Group opacity={mastGroupOpacity}>
+        <Drawing.Line {...LADDER_SCENE.mast} />
+        <Drawing.Line {...LADDER_SCENE.rope} />
+        <Drawing.Circle {...LADDER_SCENE.ring} />
         <Line {...LADDER_SCENE.topText} text={topTextText} />
-      </g>
+      </Drawing.Group>
       {rungs}
-      <g opacity={sideGroupOpacity}>
+      <Drawing.Group opacity={sideGroupOpacity}>
         <Line {...LADDER_SCENE.setText} text={setTextText} />
         <Line {...LADDER_SCENE.nextText} text={nextTextText} />
         <Line {...LADDER_SCENE.stepText} text={stepTextText} />
         <Line {...LADDER_SCENE.checkText} text={checkTextText} />
-      </g>
+      </Drawing.Group>
       <Line {...LADDER_SCENE.noTopText} {...noTopText} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

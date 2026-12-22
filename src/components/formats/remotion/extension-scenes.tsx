@@ -6,6 +6,7 @@ import { interpolate, spring, useVideoConfig } from "remotion";
 import { SvgMathText } from "./StageHeader";
 import { ActionCaption, DRAWN_ACTION_VIEW, type SceneActionProps } from "./drawn-act-kit";
 import { FULL_SIZE, STAGE_INK } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const CENTERED = { textAnchor: "middle" } as const;
@@ -66,18 +67,18 @@ export function SieveAction({ frame, active, labels }: SceneActionProps) {
   const ringPlace = `translate(490, 260) scale(${0.7 + ringPulse * 0.3})`;
   const title = active.heading ?? "";
   return (
-    <svg viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
-      <polygon {...SIEVE.funnel} />
-      <text {...SIEVE.title}>
+    <Drawing.Canvas viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
+      <Drawing.Polygon {...SIEVE.funnel} />
+      <Drawing.Text {...SIEVE.title}>
         <SvgMathText text={title} />
-      </text>
+      </Drawing.Text>
       <SievedNumbers drop={drop} />
-      <g transform={ringPlace}>
-        <circle {...SIEVE.ring} />
-        <text {...SIEVE.sum}>{labels.perfectSum}</text>
-      </g>
+      <Drawing.Group transform={ringPlace}>
+        <Drawing.Circle {...SIEVE.ring} />
+        <Drawing.Text {...SIEVE.sum}>{labels.perfectSum}</Drawing.Text>
+      </Drawing.Group>
       <ActionCaption {...SIEVE.caption} text={active.caption} />
-    </svg>
+    </Drawing.Canvas>
   );
 }
 
@@ -100,18 +101,18 @@ export function EmptySetsAction({ frame, active, labels }: SceneActionProps) {
   const firstPlace = `translate(${430 - distance}, 170)`;
   const secondPlace = `translate(${430 + distance}, 170)`;
   return (
-    <svg viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
-      <circle {...HALO} r={haloRadius} />
-      <g transform={firstPlace}>
-        <circle {...EMPTY_SETS.firstRing} />
-        <text {...EMPTY_SETS.firstName}>{labels.emptyA}</text>
-      </g>
-      <g transform={secondPlace}>
-        <circle {...EMPTY_SETS.secondRing} />
-        <text {...EMPTY_SETS.secondName}>{labels.emptyB}</text>
-      </g>
-      <text {...EMPTY_SETS.sign}>∅</text>
+    <Drawing.Canvas viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
+      <Drawing.Circle {...HALO} r={haloRadius} />
+      <Drawing.Group transform={firstPlace}>
+        <Drawing.Circle {...EMPTY_SETS.firstRing} />
+        <Drawing.Text {...EMPTY_SETS.firstName}>{labels.emptyA}</Drawing.Text>
+      </Drawing.Group>
+      <Drawing.Group transform={secondPlace}>
+        <Drawing.Circle {...EMPTY_SETS.secondRing} />
+        <Drawing.Text {...EMPTY_SETS.secondName}>{labels.emptyB}</Drawing.Text>
+      </Drawing.Group>
+      <Drawing.Text {...EMPTY_SETS.sign}>∅</Drawing.Text>
       <ActionCaption {...EMPTY_SETS.caption} text={active.caption} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

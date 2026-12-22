@@ -2,6 +2,7 @@
 
 import React from "react";
 import { TONE_HEX, type SceneTone } from "./prop-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const INVERSE_VIEW = "0 0 880 330";
 
@@ -79,7 +80,7 @@ export function WayCurve({
     strokeDashoffset: 1 - progress,
   };
   return (
-    <path
+    <Drawing.Path
       {...curveLine}
       {...WAY_CURVE_CURVE_LINE}
       stroke={TONE_HEX[tone]}
@@ -113,17 +114,17 @@ export function WayNodeSvg({ node, centerX, centerY, look }: WayNodeSvgProps) {
   const { id, ring, ringOpacity = 1, opacity = 1 } = node;
   const ringBox = { x: centerX - NODE.width / 2 - 6, y: centerY - NODE.height / 2 - 6, rx: look.ringRadius };
   const nodeRing = ring ? (
-    <rect {...ringBox} {...WAY_NODE_SVG.ringBox} stroke={TONE_HEX[ring]} opacity={ringOpacity} />
+    <Drawing.Rectangle {...ringBox} {...WAY_NODE_SVG.ringBox} stroke={TONE_HEX[ring]} opacity={ringOpacity} />
   ) : null;
   const box = { x: centerX - NODE.width / 2, y: centerY - NODE.height / 2 };
   const nodeTextY = centerY + 6;
   return (
-    <g opacity={opacity}>
+    <Drawing.Group opacity={opacity}>
       {nodeRing}
-      <rect {...box} {...WAY_NODE_SVG.box} {...look.box} />
-      <text x={centerX} y={nodeTextY} {...WAY_NODE_SVG.nodeText} fontStyle={look.fontStyle}>
+      <Drawing.Rectangle {...box} {...WAY_NODE_SVG.box} {...look.box} />
+      <Drawing.Text x={centerX} y={nodeTextY} {...WAY_NODE_SVG.nodeText} fontStyle={look.fontStyle}>
         {id}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }

@@ -14,6 +14,7 @@ import {
   TEAL,
   type ReflexiveSceneProps,
 } from "./reflexive-scene-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const PAIR_BOX = {
   pairFrame: { x: "0", y: "0", width: "240", height: "118", rx: "22", fill: "rgba(15,23,42,0.6)", strokeWidth: "3" },
@@ -79,19 +80,19 @@ export function TwoEncodingsScene({ frame, labels }: ReflexiveSceneProps) {
   const readingChipText = labels.reading ?? "";
   const verdictStampText = labels.verdict ?? "";
   return (
-    <div style={STAGE}>
-      <svg {...TWO_ENCODINGS_SCENE.overlay}>
+    <Drawing.Panel style={STAGE}>
+      <Drawing.Canvas {...TWO_ENCODINGS_SCENE.overlay}>
         <PairBox {...TWO_ENCODINGS_SCENE.firstBox} lone={first} both={both} reveal={boxes} />
         <PairBox {...TWO_ENCODINGS_SCENE.secondBox} lone={second} both={both} reveal={boxes} />
-        <path {...TWO_ENCODINGS_SCENE.firstArrow} strokeDashoffset={dash} />
-        <path {...TWO_ENCODINGS_SCENE.secondArrow} strokeDashoffset={dash} />
-      </svg>
+        <Drawing.Path {...TWO_ENCODINGS_SCENE.firstArrow} strokeDashoffset={dash} />
+        <Drawing.Path {...TWO_ENCODINGS_SCENE.secondArrow} strokeDashoffset={dash} />
+      </Drawing.Canvas>
       <Chip text={firstChipText} {...TWO_ENCODINGS_SCENE.firstChip} opacity={boxes} />
       <Chip text={secondChipText} {...TWO_ENCODINGS_SCENE.secondChip} opacity={boxes} />
       <Label text={firstRuleText} {...TWO_ENCODINGS_SCENE.firstRule} />
       <Label text={secondRuleText} {...TWO_ENCODINGS_SCENE.secondRule} />
       <Chip text={readingChipText} {...TWO_ENCODINGS_SCENE.readingChip} opacity={reading} />
       <Stamp text={verdictStampText} {...TWO_ENCODINGS_SCENE.verdictStamp} amount={stamp} />
-    </div>
+    </Drawing.Panel>
   );
 }

@@ -4,6 +4,7 @@ import React from "react";
 import { interpolate } from "remotion";
 import { ActionCaption, DRAWN_ACTION_VIEW, type SceneActionProps } from "./drawn-act-kit";
 import { FULL_SIZE, STAGE_INK } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const BOLD = { fontWeight: "bold" } as const;
@@ -61,18 +62,18 @@ export function NestedSubsetAction({ frame, active, labels }: SceneActionProps) 
   const pulse = interpolate(frame, [0, 50, 100], [1, 1.06, 1], CLAMP);
   const firstPlacement = `translate(390, 170) scale(${pulse})`;
   return (
-    <svg viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
-      <circle {...NESTED.secondOval} />
-      <text {...NESTED.secondName}>{labels.setB}</text>
-      <g transform={firstPlacement}>
-        <circle {...NESTED.firstOval} />
+    <Drawing.Canvas viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
+      <Drawing.Circle {...NESTED.secondOval} />
+      <Drawing.Text {...NESTED.secondName}>{labels.setB}</Drawing.Text>
+      <Drawing.Group transform={firstPlacement}>
+        <Drawing.Circle {...NESTED.firstOval} />
         <LetterDisc {...MEMBERS.first} />
         <LetterDisc {...MEMBERS.second} />
-        <text {...NESTED.firstName}>{labels.setA}</text>
-      </g>
+        <Drawing.Text {...NESTED.firstName}>{labels.setA}</Drawing.Text>
+      </Drawing.Group>
       <LetterDisc {...MEMBERS.third} />
       <ActionCaption {...NESTED.caption} text={active.caption} />
-    </svg>
+    </Drawing.Canvas>
   );
 }
 
@@ -92,11 +93,11 @@ export function MutualSubsetAction({ frame, active, labels }: SceneActionProps) 
   const secondCenterX = MEETING_X + distance;
   const relationText = distance < NEARLY_ALIGNED ? labels.equality : labels.mutualSubset;
   return (
-    <svg viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
-      <circle {...MUTUAL.firstOval} cx={firstCenterX} />
-      <circle {...MUTUAL.secondOval} cx={secondCenterX} />
-      <text {...MUTUAL.relation}>{relationText}</text>
+    <Drawing.Canvas viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
+      <Drawing.Circle {...MUTUAL.firstOval} cx={firstCenterX} />
+      <Drawing.Circle {...MUTUAL.secondOval} cx={secondCenterX} />
+      <Drawing.Text {...MUTUAL.relation}>{relationText}</Drawing.Text>
       <ActionCaption {...MUTUAL.caption} text={active.caption} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

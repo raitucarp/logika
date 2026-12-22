@@ -5,6 +5,7 @@ import { MiniGraph } from "./prop-scene-graph";
 import { grow, type SceneArrow } from "./prop-scene-kit-parts";
 import { FULL_SIZE, type ActionProps, type StageLabels } from "./stage-kit";
 import { at, loops, STRICT_SCENE, TAXONOMY_SCENE_TAXONOMY_PANEL } from "./order-scenes-helpers";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderTaxonomyPanelInput {
   title: string;
@@ -77,9 +78,9 @@ export function TaxonomyScene({ frame, labels }: ActionProps) {
   };
   const taxonomyPanels = map(panels, renderTaxonomyPanel);
   return (
-    <svg viewBox={ORDER_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={ORDER_VIEW} style={FULL_SIZE}>
       {taxonomyPanels}
-    </svg>
+    </Drawing.Canvas>
   );
 }
 
@@ -102,7 +103,7 @@ export function StrictScene({ frame, labels }: ActionProps) {
   const addGroupTransform = `translate(440, ${120 - 10 * (1 - addProgress)})`;
   const removeGroupTransform = `translate(440, ${200 + 10 * (1 - removeProgress)})`;
   return (
-    <svg viewBox={ORDER_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={ORDER_VIEW} style={FULL_SIZE}>
       <MiniGraph
         {...STRICT_SCENE.strictMap}
         ids={ids}
@@ -118,14 +119,14 @@ export function StrictScene({ frame, labels }: ActionProps) {
         title={labels.nonStrictTitle}
         stamp={labels.nonStrictStamp}
       />
-      <g opacity={addProgress} transform={addGroupTransform}>
-        <path {...STRICT_SCENE.addArrow} />
-        <text {...STRICT_SCENE.addText}>{labels.addIdTag}</text>
-      </g>
-      <g opacity={removeProgress} transform={removeGroupTransform}>
-        <path {...STRICT_SCENE.removeArrow} />
-        <text {...STRICT_SCENE.removeText}>{labels.removeIdTag}</text>
-      </g>
-    </svg>
+      <Drawing.Group opacity={addProgress} transform={addGroupTransform}>
+        <Drawing.Path {...STRICT_SCENE.addArrow} />
+        <Drawing.Text {...STRICT_SCENE.addText}>{labels.addIdTag}</Drawing.Text>
+      </Drawing.Group>
+      <Drawing.Group opacity={removeProgress} transform={removeGroupTransform}>
+        <Drawing.Path {...STRICT_SCENE.removeArrow} />
+        <Drawing.Text {...STRICT_SCENE.removeText}>{labels.removeIdTag}</Drawing.Text>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

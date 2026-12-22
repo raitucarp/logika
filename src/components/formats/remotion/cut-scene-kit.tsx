@@ -3,6 +3,7 @@
 import { map, range, round } from "lodash-es";
 import { fractionText, fraction } from "@/components/formats/labs/cut-fraction";
 import type { FloodRibbonProps, FloodWaterBodyProps, FloodWaterSurfaceProps } from "./cut-scene-kit-types";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const CUT_VIEW = "0 0 880 330";
 
@@ -91,28 +92,28 @@ export function PostSvg(otherPost: PostSpecification) {
         : fractionText(fraction(notchIndex, otherPost.denominator));
     const tickText = { x: otherPost.x + side * 16, y: y + 5 };
     const tickLabel = isLabelled ? (
-      <text {...tickText} textAnchor={labelAnchor} {...POST_SVG.tickText} fill={labelFill}>
+      <Drawing.Text {...tickText} textAnchor={labelAnchor} {...POST_SVG.tickText} fill={labelFill}>
         {labelText}
-      </text>
+      </Drawing.Text>
     ) : null;
     const notchX1 = otherPost.x - 8;
     return (
-      <g key={notchIndex}>
-        <line x1={notchX1} y1={y} x2={tickEnd} y2={y} stroke={tickStroke} strokeWidth={tickWidth} />
+      <Drawing.Group key={notchIndex}>
+        <Drawing.Line x1={notchX1} y1={y} x2={tickEnd} y2={y} stroke={tickStroke} strokeWidth={tickWidth} />
         {tickLabel}
-      </g>
+      </Drawing.Group>
     );
   };
   const gradations = map(indices, renderGradation);
   const waterLine = waterY !== null ? <FloodWaterSurface x={otherPost.x} surfaceY={waterY} /> : null;
   const post = { x: otherPost.x - 9, y: otherPost.yHigh - 16, height: otherPost.yLow - otherPost.yHigh + 32 };
   return (
-    <g>
+    <Drawing.Group>
       {waterBody}
-      <rect {...post} {...POST_SVG.post} />
+      <Drawing.Rectangle {...post} {...POST_SVG.post} />
       {gradations}
       {waterLine}
-    </g>
+    </Drawing.Group>
   );
 }
 
@@ -130,12 +131,12 @@ export function FloodRibbon({ x, y, labelY, text, tone, opacity = 1 }: FloodRibb
   const leaderPath = `M${x + 14} ${y} L${x + 40} ${y} L${x + 60} ${at}`;
   const ribbonName = { x: x + 66, y: at + 5 };
   return (
-    <g opacity={ribbonOpacity}>
-      <rect {...band} {...FLOOD_RIBBON.band} fill={tone} />
-      <path d={leaderPath} {...FLOOD_RIBBON.leader} stroke={tone} />
-      <text {...ribbonName} {...FLOOD_RIBBON.ribbonName} fill={tone}>
+    <Drawing.Group opacity={ribbonOpacity}>
+      <Drawing.Rectangle {...band} {...FLOOD_RIBBON.band} fill={tone} />
+      <Drawing.Path d={leaderPath} {...FLOOD_RIBBON.leader} stroke={tone} />
+      <Drawing.Text {...ribbonName} {...FLOOD_RIBBON.ribbonName} fill={tone}>
         {text}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }

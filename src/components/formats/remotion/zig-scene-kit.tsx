@@ -2,6 +2,7 @@
 
 import React from "react";
 import { map, range, round, slice, join } from "lodash-es";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const ZIG_VIEW = "0 0 880 330";
 
@@ -59,7 +60,7 @@ export function TrailSvg({ x, y, cell, points, drawnLegs, color = HUE.gold }: Tr
   const createTrailPoint = ({ column, row }: PanAddress) =>
     `${round(x + column * cell + cell / 2, 2)},${round(y + row * cell + cell / 2, 2)}`;
   const trailPoints = join(map([...reachedPans, ...partWay], createTrailPoint), " ");
-  return <polyline points={trailPoints} stroke={color} {...TRAIL_LINE} />;
+  return <Drawing.Polyline points={trailPoints} stroke={color} {...TRAIL_LINE} />;
 }
 
 const RAKE = {
@@ -86,10 +87,10 @@ export function RakeSvg({ x, y }: RakeSvgProps) {
   const rakePlace = `translate(${round(x, 2)} ${round(y, 2)})`;
   const rakeTeeth = map(range(RAKE_TOOTH_COUNT), renderToothIndex);
   return (
-    <g transform={rakePlace}>
-      <line {...RAKE.handle} />
-      <rect {...RAKE.head} />
+    <Drawing.Group transform={rakePlace}>
+      <Drawing.Line {...RAKE.handle} />
+      <Drawing.Rectangle {...RAKE.head} />
       {rakeTeeth}
-    </g>
+    </Drawing.Group>
   );
 }

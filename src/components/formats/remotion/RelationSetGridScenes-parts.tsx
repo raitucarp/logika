@@ -3,6 +3,7 @@
 import React from "react";
 import { flatMap, map, range, split, trim } from "lodash-es";
 import { STAGE_INK } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderMatrixCellInput {
   row: number;
@@ -116,19 +117,19 @@ export function PairMatrix({ baseSet, corner, look }: PairMatrixProps) {
   const moreDownY = Y0 + length * CELL_HEIGHT + 22;
   const moreDiagonal = { x: X0 + length * CELL_WIDTH + 18, y: Y0 + length * CELL_HEIGHT + 22 };
   return (
-    <g>
-      <text {...PAIR_MATRIX.cornerText}>{corner}</text>
+    <Drawing.Group>
+      <Drawing.Text {...PAIR_MATRIX.cornerText}>{corner}</Drawing.Text>
       <AxisHeads baseSet={baseSet} />
       <MatrixCells look={look} baseSet={baseSet} memberCount={length} />
-      <text x={moreRightX} {...PAIR_MATRIX.moreRight}>
+      <Drawing.Text x={moreRightX} {...PAIR_MATRIX.moreRight}>
         …
-      </text>
-      <text {...PAIR_MATRIX.moreDown} y={moreDownY}>
+      </Drawing.Text>
+      <Drawing.Text {...PAIR_MATRIX.moreDown} y={moreDownY}>
         ⋮
-      </text>
-      <text {...moreDiagonal} {...PAIR_MATRIX.moreDiagonal}>
+      </Drawing.Text>
+      <Drawing.Text {...moreDiagonal} {...PAIR_MATRIX.moreDiagonal}>
         ⋱
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }

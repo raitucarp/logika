@@ -2,6 +2,7 @@
 
 import React from "react";
 import { TONE_HEX, type SceneTone } from "./prop-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const FUNCTION_KIND_VIEW = "0 0 880 330";
 
@@ -63,7 +64,7 @@ const PANEL_OVAL_OVAL_SHAPE = { rx: 36, strokeWidth: "2.5", fill: "none", opacit
 /** The oval around one side of the picture, tall enough for `span` rows. */
 export function PanelOval({ centerX, span, gap, rowY, stroke }: PanelOvalProps) {
   const ovalShape = { cx: centerX, cy: rowY((span - 1) / 2), ry: (Math.max(0, span - 1) * gap) / 2 + 28 };
-  return <ellipse {...ovalShape} {...PANEL_OVAL_OVAL_SHAPE} stroke={stroke} />;
+  return <Drawing.Ellipse {...ovalShape} {...PANEL_OVAL_OVAL_SHAPE} stroke={stroke} />;
 }
 
 interface GrowingArrowProps {
@@ -87,7 +88,7 @@ export function GrowingArrow({ uniqueIdentifier, startX, endX, startY, endY, pro
     strokeDashoffset: 1 - progress,
   };
   return (
-    <path
+    <Drawing.Path
       {...arrowLine}
       {...GROWING_ARROW_ARROW_LINE}
       stroke={TONE_HEX[tone]}

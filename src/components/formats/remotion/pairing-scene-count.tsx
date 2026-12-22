@@ -10,6 +10,7 @@ import { ThreadSvg } from "./pairing-scene-kit";
 import { CabinetSvg } from "./pairing-scene-cabinet";
 import { HUE, PAIRING_VIEW, exampleOf, type DrawerCell } from "./pairing-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const GRID = { x: 110, y: 44, cell: 52 };
 const START = 8;
@@ -60,14 +61,14 @@ export function CountScene({ frame, labels }: ActionProps) {
   const countedPath = map(range(currentCode + 1), decode);
   const countThread = currentCode >= 0 ? <ThreadSvg {...GRID} path={countedPath} {...COUNT_SCENE.thread} /> : null;
   const countLine = here ? (
-    <text {...COUNT_SCENE.countText}>
+    <Drawing.Text {...COUNT_SCENE.countText}>
       {fill(labels.countLine ?? "{{k}}: ⟨{{n}}, {{m}}⟩", { k: currentCode, n: here.first, m: here.second })}
-    </text>
+    </Drawing.Text>
   ) : null;
   const triangleTextOpacity = grow(frame, 84, 92);
   const foundTextOpacity = grow(frame, 92, 100);
   return (
-    <svg viewBox={PAIRING_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={PAIRING_VIEW} style={FULL_SIZE}>
       <CabinetSvg
         {...GRID}
         size={size}
@@ -76,14 +77,14 @@ export function CountScene({ frame, labels }: ActionProps) {
         columnsCaption={labels.colsCaption}
       />
       {countThread}
-      <text {...COUNT_SCENE.titleText}>{labels.countTitle}</text>
+      <Drawing.Text {...COUNT_SCENE.titleText}>{labels.countTitle}</Drawing.Text>
       {countLine}
-      <text {...COUNT_SCENE.triangleText} opacity={triangleTextOpacity}>
+      <Drawing.Text {...COUNT_SCENE.triangleText} opacity={triangleTextOpacity}>
         {labels.triangleLine}
-      </text>
-      <text {...COUNT_SCENE.foundText} opacity={foundTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...COUNT_SCENE.foundText} opacity={foundTextOpacity}>
         {fill(labels.foundStamp ?? "⟨{{n}}, {{m}}⟩ ↦ {{code}}", { n: target.first, m: target.second, code: goal })}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

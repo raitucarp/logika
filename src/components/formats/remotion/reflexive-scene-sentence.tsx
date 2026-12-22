@@ -4,6 +4,7 @@ import React from "react";
 import { interpolate } from "remotion";
 import { map } from "lodash-es";
 import { Chip, CLAMP, GOLD, Label, Stamp, STAGE, TEAL, type ReflexiveSceneProps } from "./reflexive-scene-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const ROW_X = [250, 430, 610];
 
@@ -72,18 +73,18 @@ export function SentenceScene({ frame, active, labels }: ReflexiveSceneProps) {
   const nonsenseTextText = labels.nonsenseTag ?? "";
   const sentenceStampText = labels.sentence ?? "";
   return (
-    <div style={STAGE}>
-      <svg {...SENTENCE_SCENE.overlay}>
-        <path {...SENTENCE_SCENE.arcLine} strokeDashoffset={arcLineStrokeDashoffset} />
-        <line {...SENTENCE_SCENE.lampCord} />
-        <circle {...SENTENCE_SCENE.lampDisc} fill={lampDiscFill} />
-        <circle {...SENTENCE_SCENE.lampHalo} {...lampHalo} />
-      </svg>
+    <Drawing.Panel style={STAGE}>
+      <Drawing.Canvas {...SENTENCE_SCENE.overlay}>
+        <Drawing.Path {...SENTENCE_SCENE.arcLine} strokeDashoffset={arcLineStrokeDashoffset} />
+        <Drawing.Line {...SENTENCE_SCENE.lampCord} />
+        <Drawing.Circle {...SENTENCE_SCENE.lampDisc} fill={lampDiscFill} />
+        <Drawing.Circle {...SENTENCE_SCENE.lampHalo} {...lampHalo} />
+      </Drawing.Canvas>
       {nonsenseChips}
       <Label text={nonsenseTextText} {...SENTENCE_SCENE.nonsenseText} />
       {nameChips}
       <Label text={tagText} {...SENTENCE_SCENE.tagLabel} color={tagColor} />
       <Stamp text={sentenceStampText} {...SENTENCE_SCENE.sentenceStamp} amount={stamp} />
-    </div>
+    </Drawing.Panel>
   );
 }

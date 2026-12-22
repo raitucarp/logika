@@ -5,6 +5,7 @@ import { interpolate } from "remotion";
 import { RichMathText } from "@/components/RichMathText";
 import { type RussellSceneProps, STAGE, CLAMP, Chip, Label } from "./russell-scenes-parts";
 import { map } from "lodash-es";
+import * as Drawing from "@/components/ui/Drawing";
 
 const OVERLAY_STYLE: React.CSSProperties = { position: "absolute", inset: 0, width: 860, height: 330 };
 
@@ -54,16 +55,16 @@ export function GateScene({ frame, active, labels }: RussellSceneProps) {
   const bagTextText = labels.bagLabel ?? "";
   const bouncedChipText = labels.bounced ?? "";
   return (
-    <div style={STAGE}>
-      <svg {...GATE_SCENE.gateCanvas}>
-        <rect x={gateBarX} {...GATE_SCENE.gateBar} />
-        <ellipse {...GATE_SCENE.bagOval} />
-      </svg>
+    <Drawing.Panel style={STAGE}>
+      <Drawing.Canvas {...GATE_SCENE.gateCanvas}>
+        <Drawing.Rectangle x={gateBarX} {...GATE_SCENE.gateBar} />
+        <Drawing.Ellipse {...GATE_SCENE.bagOval} />
+      </Drawing.Canvas>
       <Label text={gateTextText} x={gateX} {...GATE_SCENE.gateText} />
       <Label text={bagTextText} {...GATE_SCENE.bagText} />
       {passerChips}
       <Chip text={bouncedChipText} x={bouncedX} {...GATE_SCENE.bouncedChip} opacity={bouncedOpacity} />
-    </div>
+    </Drawing.Panel>
   );
 }
 
@@ -109,18 +110,18 @@ export function TwoBranchScene({ frame, active, labels }: RussellSceneProps) {
   const askTextText = labels.question ?? "";
   const verdictTextText = labels.conclusion ?? "";
   return (
-    <div style={STAGE}>
-      <svg {...TWO_BRANCH_SCENE.orbitCanvas}>
-        <ellipse {...TWO_BRANCH_SCENE.orbitPath} />
-        <path {...TWO_BRANCH_SCENE.branchLines} />
-        <circle cx={orbX} cy={orbY} {...TWO_BRANCH_SCENE.orb} />
-      </svg>
+    <Drawing.Panel style={STAGE}>
+      <Drawing.Canvas {...TWO_BRANCH_SCENE.orbitCanvas}>
+        <Drawing.Ellipse {...TWO_BRANCH_SCENE.orbitPath} />
+        <Drawing.Path {...TWO_BRANCH_SCENE.branchLines} />
+        <Drawing.Circle cx={orbX} cy={orbY} {...TWO_BRANCH_SCENE.orb} />
+      </Drawing.Canvas>
       <Label text={askTextText} {...TWO_BRANCH_SCENE.askText} />
       <Chip text={left} {...TWO_BRANCH_SCENE.leftChip} />
       <Chip text={right} {...TWO_BRANCH_SCENE.rightChip} />
-      <div style={verdictStyle}>
+      <Drawing.Panel style={verdictStyle}>
         <RichMathText text={verdictTextText} />
-      </div>
-    </div>
+      </Drawing.Panel>
+    </Drawing.Panel>
   );
 }

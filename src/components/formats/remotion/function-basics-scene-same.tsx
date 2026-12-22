@@ -7,6 +7,7 @@ import { TONE_HEX, grow, type SceneTone } from "./prop-scene-kit-parts";
 import { Stamp } from "./tree-scene-kit";
 import { FUNCTION_BASICS_VIEW } from "./function-basics-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderLegendLineInput {
   y: number;
@@ -105,34 +106,34 @@ export function SameScene({ frame, labels }: ActionProps) {
     const forwardHop = { to: index + 2, progress: grow(frame, 40 + index * 5, 50 + index * 5) };
     const backHop = { from: index + 2, to: index + 1, progress: grow(frame, 46 + index * 5, 56 + index * 5) };
     return (
-      <g key={doubleHopKey}>
+      <Drawing.Group key={doubleHopKey}>
         <Hop from={index} {...forwardHop} {...SAME_SCENE.forwardHop} />
         <Hop {...backHop} {...SAME_SCENE.backHop} />
-      </g>
+      </Drawing.Group>
     );
   };
   const doubleHops = map(range(0, 5), renderDoubleHop);
   const numberDots = map(range(0, 8), renderNumberDot);
   const renderLegendLine = ({ y, tone, progress, text }: RenderLegendLineInput) => (
-    <text key={y} {...SAME_SCENE.legendText} y={y} fill={TONE_HEX[tone]} opacity={progress}>
+    <Drawing.Text key={y} {...SAME_SCENE.legendText} y={y} fill={TONE_HEX[tone]} opacity={progress}>
       {text}
-    </text>
+    </Drawing.Text>
   );
   const legendLines = map(legend, renderLegendLine);
   const sameStampProgress = grow(frame, 92, 102);
   return (
-    <svg viewBox={FUNCTION_BASICS_VIEW} style={FULL_SIZE}>
-      <defs>{arrowHeads}</defs>
-      <path {...SAME_SCENE.numberLine} />
+    <Drawing.Canvas viewBox={FUNCTION_BASICS_VIEW} style={FULL_SIZE}>
+      <Drawing.Definitions>{arrowHeads}</Drawing.Definitions>
+      <Drawing.Path {...SAME_SCENE.numberLine} />
       {successorHops}
       {doubleHops}
       {numberDots}
-      <circle {...SAME_SCENE.zeroRing} opacity={zeroProgress} />
-      <text {...SAME_SCENE.zeroText} opacity={zeroProgress}>
+      <Drawing.Circle {...SAME_SCENE.zeroRing} opacity={zeroProgress} />
+      <Drawing.Text {...SAME_SCENE.zeroText} opacity={zeroProgress}>
         {labels.zeroNote}
-      </text>
+      </Drawing.Text>
       {legendLines}
       <Stamp {...SAME_SCENE.sameStamp} text={labels.sameStamp} progress={sameStampProgress} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

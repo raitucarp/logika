@@ -4,6 +4,7 @@ import React from "react";
 import { interpolate } from "remotion";
 import { map, times } from "lodash-es";
 import { Chip, CLAMP, CORAL, GOLD, Label, Stamp, STAGE, TEAL, type ReflexiveSceneProps } from "./reflexive-scene-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const BAG = { cx: 610, cy: 178, rx: 190, ry: 118 };
 const SLOTS = [
@@ -49,7 +50,7 @@ export function MembershipBagScene({ frame, active, labels }: ReflexiveSceneProp
       strokeWidth: 2.6 - index * 0.35,
       opacity: echoes * (1 - index * 0.15),
     };
-    return <ellipse key={index} {...MEMBERSHIP_BAG_SCENE.bagRing} {...bagRing} stroke={ringStroke} />;
+    return <Drawing.Ellipse key={index} {...MEMBERSHIP_BAG_SCENE.bagRing} {...bagRing} stroke={ringStroke} />;
   };
 
   const bagRings = times(5, renderBagRing);
@@ -66,16 +67,16 @@ export function MembershipBagScene({ frame, active, labels }: ReflexiveSceneProp
   const selfChipText = labels.selfPair ?? "";
   const verdictStampText = labels.verdict2 ?? "";
   return (
-    <div style={STAGE}>
-      <svg {...MEMBERSHIP_BAG_SCENE.overlay}>
-        <ellipse {...MEMBERSHIP_BAG_SCENE.bagOval} />
+    <Drawing.Panel style={STAGE}>
+      <Drawing.Canvas {...MEMBERSHIP_BAG_SCENE.overlay}>
+        <Drawing.Ellipse {...MEMBERSHIP_BAG_SCENE.bagOval} />
         {bagRings}
-      </svg>
+      </Drawing.Canvas>
       <Label text={bagTextText} {...MEMBERSHIP_BAG_SCENE.bagText} />
       <Label text={ruleTextText} {...MEMBERSHIP_BAG_SCENE.ruleText} />
       {itemChips}
       <Chip text={selfChipText} x={selfX} {...MEMBERSHIP_BAG_SCENE.selfChip} opacity={selfOpacity} />
       <Stamp text={verdictStampText} {...MEMBERSHIP_BAG_SCENE.verdictStamp} amount={stamp} />
-    </div>
+    </Drawing.Panel>
   );
 }

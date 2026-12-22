@@ -1,5 +1,6 @@
 import { round } from "lodash-es";
 import { type KerinciPair } from "@/components/assembly3d/sculpt-kerinci-example";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const FIRST_LIMIT = 6;
 
@@ -42,5 +43,5 @@ export function ClassLine({ pair, color, progress }: ClassLineProps) {
     denominator: -pair.denominator * stretch * progress,
   });
   const classStroke = { x1: round(start.x, 2), y1: round(start.y, 2), x2: round(end.x, 2), y2: round(end.y, 2) };
-  return <line {...classStroke} stroke={color} {...CLASS_LINE_CLASS_STROKE} />;
+  return <Drawing.Line {...classStroke} stroke={color} {...CLASS_LINE_CLASS_STROKE} />;
 }

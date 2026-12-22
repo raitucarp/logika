@@ -7,6 +7,7 @@ import { match } from "ts-pattern";
 import { CLAMP, grow } from "./prop-scene-kit-parts";
 import { HUE, PARTIAL_FUNCTION_VIEW } from "./partial-function-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const LEFT = 80;
 const RIGHT = 800;
@@ -124,18 +125,18 @@ export function ReciprocalScene({ frame, labels }: ActionProps) {
   const formulaFill = isDefined ? HUE.ink : HUE.warn;
   const domainTextOpacity = grow(frame, 88, 100);
   return (
-    <svg viewBox={PARTIAL_FUNCTION_VIEW} style={FULL_SIZE}>
-      <text {...RECIPROCAL_SCENE.argumentText}>{labels.argLine}</text>
-      <text {...RECIPROCAL_SCENE.resultText}>{labels.valueLine}</text>
+    <Drawing.Canvas viewBox={PARTIAL_FUNCTION_VIEW} style={FULL_SIZE}>
+      <Drawing.Text {...RECIPROCAL_SCENE.argumentText}>{labels.argLine}</Drawing.Text>
+      <Drawing.Text {...RECIPROCAL_SCENE.resultText}>{labels.valueLine}</Drawing.Text>
       <NumberLines />
       <ReciprocalMarks isDefined={isDefined} x={x} y={y} />
 
-      <text {...RECIPROCAL_SCENE.formulaText} fill={formulaFill}>
+      <Drawing.Text {...RECIPROCAL_SCENE.formulaText} fill={formulaFill}>
         {valueText}
-      </text>
-      <text {...RECIPROCAL_SCENE.domainText} opacity={domainTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...RECIPROCAL_SCENE.domainText} opacity={domainTextOpacity}>
         {labels.domTag}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

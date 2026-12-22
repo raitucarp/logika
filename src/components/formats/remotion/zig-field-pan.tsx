@@ -1,6 +1,7 @@
 "use client";
 
 import { BRINE_LOOK, NO_RING, PAN_MARGIN, PAN_TEXT_LOOK, RING_WIDTH, SALT_LOOK } from "./zig-field-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 /** One pan's look in a scene: its salt (0 = brine, 1 = white crust), its text, and an optional ring. */
 export interface PanLook {
@@ -45,10 +46,10 @@ export function PanSvg(panProps: PanSvgProps) {
   const ringColor = ring ?? NO_RING;
   const ringWidth = ring ? RING_WIDTH : 0;
   return (
-    <g>
-      <rect {...panBox} {...BRINE_LOOK} />
-      <rect {...panBox} {...SALT_LOOK} opacity={salt} stroke={ringColor} strokeWidth={ringWidth} />
+    <Drawing.Group>
+      <Drawing.Rectangle {...panBox} {...BRINE_LOOK} />
+      <Drawing.Rectangle {...panBox} {...SALT_LOOK} opacity={salt} stroke={ringColor} strokeWidth={ringWidth} />
       <PanText {...panProps} />
-    </g>
+    </Drawing.Group>
   );
 }

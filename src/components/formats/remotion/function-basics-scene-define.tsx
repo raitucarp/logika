@@ -7,6 +7,7 @@ import { OvalMap } from "./function-basics-scene-kit";
 import { FUNCTION_BASICS_VIEW, listOf, type OvalArrow } from "./function-basics-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { RenderPanelStampInput, RenderPanelTitleInput } from "./function-basics-scene-define-types";
+import * as Drawing from "@/components/ui/Drawing";
 
 const PANEL = { width: 400, height: 214, y: 62 };
 const panelX = (index: number) => 20 + index * 440;
@@ -108,7 +109,7 @@ export function DefineScene({ frame, labels }: ActionProps) {
   };
   const rangeTextOpacity = grow(frame, 44, 56);
   return (
-    <svg viewBox={FUNCTION_BASICS_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={FUNCTION_BASICS_VIEW} style={FULL_SIZE}>
       {panelTitles}
       <OvalMap
         {...DEFINE_SCENE.gradeMap}
@@ -130,10 +131,10 @@ export function DefineScene({ frame, labels }: ActionProps) {
         rightLabel={labels.codomainLabel}
         ringed={[kids[2]]}
       />
-      <text {...DEFINE_SCENE.rangeText} opacity={rangeTextOpacity}>
+      <Drawing.Text {...DEFINE_SCENE.rangeText} opacity={rangeTextOpacity}>
         {labels.rangeLabel}
-      </text>
+      </Drawing.Text>
       {panelStamps}
-    </svg>
+    </Drawing.Canvas>
   );
 }

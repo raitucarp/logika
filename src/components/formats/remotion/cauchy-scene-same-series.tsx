@@ -7,6 +7,7 @@ import { term } from "@/components/formats/labs/cauchy-sequence";
 import { toNumber } from "@/components/formats/labs/cauchy-rational";
 import { type ActionProps } from "./stage-kit";
 import type { RenderSeriesRowInput } from "./cauchy-scene-same-types";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const LAST = 6;
 
@@ -73,26 +74,30 @@ export function SeriesRows({ frame, labels }: ActionProps) {
       const dotRadius = key === "g" ? 4 : 6;
       const offscreenMarkPath = `M${round(xOf(index) + deltaY - 7, 2)} ${PLOT.y0 + 6} L${round(xOf(index) + deltaY + 7, 2)} ${PLOT.y0 + 6} L${round(xOf(index) + deltaY, 2)} ${PLOT.y0 - 6} Z`;
       const termDot = { cx: round(xOf(index) + deltaY, 2), cy: round(yOf(termValue), 2), r: dotRadius };
-      const termMark = isOffscreen ? <path d={offscreenMarkPath} fill={color} /> : <circle {...termDot} fill={color} />;
+      const termMark = isOffscreen ? (
+        <Drawing.Path d={offscreenMarkPath} fill={color} />
+      ) : (
+        <Drawing.Circle {...termDot} fill={color} />
+      );
       const overflowTextX = xOf(index) + deltaY + 18;
       const overflowTag = isOffscreen ? (
         <Tag x={overflowTextX} {...SAME_SCENE.overflowText} text={String(termValue)} color={color} />
       ) : null;
       const termGroupOpacity = round(on, 2);
       return (
-        <g key={index} opacity={termGroupOpacity}>
+        <Drawing.Group key={index} opacity={termGroupOpacity}>
           {termMark}
           {overflowTag}
-        </g>
+        </Drawing.Group>
       );
     };
     const terms = map(range(0, LAST + 1), renderTerm);
     const nameTag = { x: PLOT.x0 + 10 + index * 150, text: labels[name] ?? "" } as const;
     return (
-      <g key={key}>
+      <Drawing.Group key={key}>
         <Tag {...nameTag} {...SAME_SCENE.nameTag} color={color} />
         {terms}
-      </g>
+      </Drawing.Group>
     );
   };
   const seriesRows = map(SERIES, renderSeriesRow);

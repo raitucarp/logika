@@ -10,6 +10,7 @@ import { GateScene, TwoBranchScene } from "./russell-scenes";
 import { NestedMirrorScene } from "./russell-scenes-parts";
 import type { CssVariableStyle } from "@/lib/css-variables";
 import { DARK_STAGE, FRAMES_PER_ACTION, HEADER_TONES, actionNumberAt } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const STAGE_STYLE: React.CSSProperties = {
   backgroundColor: "#0c121c",
@@ -47,21 +48,21 @@ export function RussellComposition({ scenes, sceneLabels, stageLabels: labels = 
   const body = match(sceneIndex).with(0, whenZero).with(1, whenOne).otherwise(otherwiseBody);
 
   const headingBlock = active.heading ? (
-    <div style={HEADING_STYLE}>
+    <Drawing.Panel style={HEADING_STYLE}>
       <RichMathText text={active.heading} />
-    </div>
+    </Drawing.Panel>
   ) : null;
   return (
     <AbsoluteFill style={STAGE_STYLE}>
       <StageBackdropSvg />
       <StageHeader badge={active.badge} formulaTag={active.formulaTag} {...HEADER_TONES.coral} />
-      <div className={DARK_STAGE} style={ACTION_STYLE}>
+      <Drawing.Panel className={DARK_STAGE} style={ACTION_STYLE}>
         {headingBlock}
         {body}
-        <div style={CAPTION_STYLE}>
+        <Drawing.Panel style={CAPTION_STYLE}>
           <RichMathText text={active.caption} />
-        </div>
-      </div>
+        </Drawing.Panel>
+      </Drawing.Panel>
     </AbsoluteFill>
   );
 }

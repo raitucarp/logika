@@ -7,6 +7,7 @@ import { TONE_HEX, grow, type SceneTone } from "./prop-scene-kit-parts";
 import { OPERATIONS_VIEW } from "./operations-scene-unary";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import { Hop, LINE_Y, xOf } from "./operations-scene-successor-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderLegendLineInput {
   y: number;
@@ -98,31 +99,31 @@ export function SuccessorScene({ frame, labels }: ActionProps) {
       .otherwise(constant(0));
     const dotStroke = includes(imageSet, number) && imageProgress > 0.5 ? TONE_HEX.gold : TONE_HEX.teal;
     return (
-      <g key={number}>
-        <circle cx={xOf(number)} {...SUCCESSOR_SCENE.disc} stroke={dotStroke} />
-        <circle cx={xOf(number)} {...SUCCESSOR_SCENE.ringCircle} opacity={ring} />
-        <text x={xOf(number)} {...SUCCESSOR_SCENE.numberText}>
+      <Drawing.Group key={number}>
+        <Drawing.Circle cx={xOf(number)} {...SUCCESSOR_SCENE.disc} stroke={dotStroke} />
+        <Drawing.Circle cx={xOf(number)} {...SUCCESSOR_SCENE.ringCircle} opacity={ring} />
+        <Drawing.Text x={xOf(number)} {...SUCCESSOR_SCENE.numberText}>
           {number}
-        </text>
-      </g>
+        </Drawing.Text>
+      </Drawing.Group>
     );
   };
   const numberDots = map(NUMBERS, renderNumberDot);
   const renderLegendLine = ({ y, tone, progress, text }: RenderLegendLineInput) => (
-    <text key={y} {...SUCCESSOR_SCENE.legendText} y={y} fill={TONE_HEX[tone]} opacity={progress}>
+    <Drawing.Text key={y} {...SUCCESSOR_SCENE.legendText} y={y} fill={TONE_HEX[tone]} opacity={progress}>
       {text}
-    </text>
+    </Drawing.Text>
   );
   const legendLines = map(legend, renderLegendLine);
   return (
-    <svg viewBox={OPERATIONS_VIEW} style={FULL_SIZE}>
-      <defs>{arrowHeads}</defs>
-      <path {...SUCCESSOR_SCENE.numberLine} />
+    <Drawing.Canvas viewBox={OPERATIONS_VIEW} style={FULL_SIZE}>
+      <Drawing.Definitions>{arrowHeads}</Drawing.Definitions>
+      <Drawing.Path {...SUCCESSOR_SCENE.numberLine} />
       {successorHops}
       {predecessorHops}
       {doubleHops}
       {numberDots}
       {legendLines}
-    </svg>
+    </Drawing.Canvas>
   );
 }

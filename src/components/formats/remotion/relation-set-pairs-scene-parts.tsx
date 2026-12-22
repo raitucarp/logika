@@ -1,6 +1,7 @@
 import { match } from "ts-pattern";
 import { constant, map } from "lodash-es";
 import { FULL_SIZE, STAGE_INK, type StageLabels } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderPairCardInput {
   index: number;
@@ -78,15 +79,15 @@ export function PairCards({ pairs, cursor, memberCount, baseSet, labels }: PairC
     const verdictMark = isPassing ? labels.passMark : labels.failMark;
     const verdictText = { x: x + chipWidth - 14, y: y + 12 };
     const cardVerdict = isDone ? (
-      <text {...verdictText} {...RELATION_SET_PAIRS_SCENE.verdictText} fill={verdictFill}>
+      <Drawing.Text {...verdictText} {...RELATION_SET_PAIRS_SCENE.verdictText} fill={verdictFill}>
         {verdictMark}
-      </text>
+      </Drawing.Text>
     ) : null;
     const cardBoxWidth = chipWidth - 6;
     const pairText = { x: x + (chipWidth - 6) / 2, y: y + 28 };
     return (
-      <g key={pairIndex} opacity={cardOpacity}>
-        <rect
+      <Drawing.Group key={pairIndex} opacity={cardOpacity}>
+        <Drawing.Rectangle
           x={x}
           y={y}
           width={cardBoxWidth}
@@ -95,11 +96,11 @@ export function PairCards({ pairs, cursor, memberCount, baseSet, labels }: PairC
           fill={fill}
           stroke={cardStroke}
         />
-        <text {...pairText} {...RELATION_SET_PAIRS_SCENE.pairText}>
+        <Drawing.Text {...pairText} {...RELATION_SET_PAIRS_SCENE.pairText}>
           {`⟨${baseSet[row]}, ${baseSet[column]}⟩`}
-        </text>
+        </Drawing.Text>
         {cardVerdict}
-      </g>
+      </Drawing.Group>
     );
   };
   const pairCards = map(pairs, renderPairCard);

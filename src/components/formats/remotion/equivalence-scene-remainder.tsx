@@ -7,6 +7,7 @@ import { classHex } from "@/components/formats/labs/equivalence-palette";
 import { CLAMP, TONE_HEX, grow } from "./prop-scene-kit-parts";
 import { EQUIVALENCE_VIEW } from "./equivalence-scene-axioms";
 import { FULL_SIZE, type ActionProps, type StageLabels } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const BIN = { left: 40, width: 800, gap: 24, top: 200, height: 96 };
 const ROW_Y = 70;
@@ -106,13 +107,13 @@ export function RemainderScene({ frame, labels }: ActionProps) {
 
   const stampOpacity = grow(frame, 96, 106);
   return (
-    <svg viewBox={EQUIVALENCE_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={EQUIVALENCE_VIEW} style={FULL_SIZE}>
       <RemainderBins modulus={modulus} binWidth={binWidth} labels={labels} />
       <FallingNumbers frame={frame} modulus={modulus} binWidth={binWidth} labels={labels} />
-      <g opacity={stampOpacity} {...REMAINDER_SCENE.stamp}>
-        <rect {...REMAINDER_SCENE.stampPlate} />
-        <text {...REMAINDER_SCENE.stampText}>{labels.remainderStamp}</text>
-      </g>
-    </svg>
+      <Drawing.Group opacity={stampOpacity} {...REMAINDER_SCENE.stamp}>
+        <Drawing.Rectangle {...REMAINDER_SCENE.stampPlate} />
+        <Drawing.Text {...REMAINDER_SCENE.stampText}>{labels.remainderStamp}</Drawing.Text>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

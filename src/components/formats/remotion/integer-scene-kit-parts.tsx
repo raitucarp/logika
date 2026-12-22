@@ -2,6 +2,7 @@
 
 import React from "react";
 import { map, range } from "lodash-es";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const INTEGER_VIEW = "0 0 880 330";
 
@@ -47,18 +48,18 @@ export function CrateColumn({ x, y, crateCount, kind, growth = 1 }: CrateColumnP
     const crate = { x: x - CRATE_WIDTH / 2, y: y - (index + 1) * (CRATE_HEIGHT + 2) };
     const shine = { x: x - CRATE_WIDTH / 2 + 4, y: y - (index + 1) * (CRATE_HEIGHT + 2) + 3 };
     return (
-      <g key={index}>
-        <rect {...crate} {...CRATE_COLUMN.crate} fill={fill} />
-        <rect {...shine} {...CRATE_COLUMN.shine} />
-      </g>
+      <Drawing.Group key={index}>
+        <Drawing.Rectangle {...crate} {...CRATE_COLUMN.crate} fill={fill} />
+        <Drawing.Rectangle {...shine} {...CRATE_COLUMN.shine} />
+      </Drawing.Group>
     );
   };
   const crates = map(range(shown), renderCrate);
   const ground = { x1: x - 24, y1: y + 1, x2: x + 24, y2: y + 1 };
   return (
-    <g>
-      <line {...ground} {...CRATE_COLUMN.ground} />
+    <Drawing.Group>
+      <Drawing.Line {...ground} {...CRATE_COLUMN.ground} />
       {crates}
-    </g>
+    </Drawing.Group>
   );
 }

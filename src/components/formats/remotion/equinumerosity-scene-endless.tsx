@@ -5,6 +5,7 @@ import { map, range, round } from "lodash-es";
 import { grow } from "./prop-scene-kit-parts";
 import { CellSvg, EQUINUMEROSITY_VIEW, HUE, signed } from "./equinumerosity-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const X0 = 150;
 const STEP = 62;
@@ -131,9 +132,9 @@ function IntegersRow({ frame, labels }: ActionProps) {
  */
 export function EndlessScene({ frame, labels }: ActionProps) {
   return (
-    <svg viewBox={EQUINUMEROSITY_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={EQUINUMEROSITY_VIEW} style={FULL_SIZE}>
       <EvenNumbersRow frame={frame} labels={labels} />
       <IntegersRow frame={frame} labels={labels} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

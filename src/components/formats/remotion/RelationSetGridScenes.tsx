@@ -5,6 +5,7 @@ import { match } from "ts-pattern";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import { CORAL, TEAL, GOLD, CELL_WIDTH, X0, parseList, type CellLook, PairMatrix } from "./RelationSetGridScenes-parts";
 import { constant } from "lodash-es";
+import * as Drawing from "@/components/ui/Drawing";
 
 const TAG = {
   tagPlate: { x: "0", y: "-26", width: "236", height: "44", rx: "16", fill: "rgba(15,23,42,0.75)", strokeWidth: "2" },
@@ -61,11 +62,11 @@ export function RelationSetMatrixScene({ frame, labels }: ActionProps) {
   const diagonalTag = isDiagonalDyed ? <Tag text={labels.idLabel} {...RELATION_SET_MATRIX_SCENE.idTag} /> : null;
   const matrixCorner = labels.cornerLabel ?? "";
   return (
-    <svg {...RELATION_SET_MATRIX_SCENE.canvas}>
+    <Drawing.Canvas {...RELATION_SET_MATRIX_SCENE.canvas}>
       <PairMatrix baseSet={baseSet} corner={matrixCorner} look={look} />
       <Tag text={labels.gridTag} {...RELATION_SET_MATRIX_SCENE.gridTag} />
       {diagonalTag}
-    </svg>
+    </Drawing.Canvas>
   );
 }
 
@@ -119,9 +120,9 @@ export function RelationSetRegionScene({ frame, labels }: ActionProps) {
   };
   const matrixCorner = labels.cornerLabel ?? "";
   return (
-    <svg {...RELATION_SET_REGION_SCENE.canvas}>
+    <Drawing.Canvas {...RELATION_SET_REGION_SCENE.canvas}>
       <PairMatrix baseSet={baseSet} corner={matrixCorner} look={look} />
       <Tag text={view.label} color={view.color} {...RELATION_SET_REGION_SCENE.regionTag} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

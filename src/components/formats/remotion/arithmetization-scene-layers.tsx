@@ -6,6 +6,7 @@ import { grow } from "./prop-scene-kit-parts";
 import { Line } from "./arithmetization-scene-kit";
 import { INTEGER_VIEW, HUE } from "./arithmetization-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 /** ½_ℝ ∋ ⅓ ∋ ⟨1_ℤ, 3_ℤ⟩ ∋ {1_ℤ} ∋ 1_ℤ ∋ ⟨1, 0⟩ ∋ {1} ∋ 1: seven braces, then a natural number (stage label `coreNat`). */
 const DEPTH = 7;
@@ -57,7 +58,7 @@ export function LayersScene({ frame, labels }: ActionProps) {
       opacity: round(progress, 2),
     };
     return (
-      <rect
+      <Drawing.Rectangle
         key={index}
         {...layerBox}
         {...LAYERS_SCENE.layerBox}
@@ -84,18 +85,18 @@ export function LayersScene({ frame, labels }: ActionProps) {
   const coreText = labels.coreNat ?? "";
   const stampText = labels.forgetStamp ?? "";
   return (
-    <svg viewBox={INTEGER_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={INTEGER_VIEW} style={FULL_SIZE}>
       {nestedLayers}
-      <g opacity={coreOpacity}>
-        <circle {...LAYERS_SCENE.coreDot} />
-        <text {...LAYERS_SCENE.coreText}>{coreText}</text>
-      </g>
+      <Drawing.Group opacity={coreOpacity}>
+        <Drawing.Circle {...LAYERS_SCENE.coreDot} />
+        <Drawing.Text {...LAYERS_SCENE.coreText}>{coreText}</Drawing.Text>
+      </Drawing.Group>
       {layerLines}
       <Line {...LAYERS_SCENE.depthText} {...depthText} />
-      <g opacity={stampGroupOpacity} {...LAYERS_SCENE.stampGroup}>
-        <rect {...LAYERS_SCENE.stampPlate} />
-        <text {...LAYERS_SCENE.stampText}>{stampText}</text>
-      </g>
-    </svg>
+      <Drawing.Group opacity={stampGroupOpacity} {...LAYERS_SCENE.stampGroup}>
+        <Drawing.Rectangle {...LAYERS_SCENE.stampPlate} />
+        <Drawing.Text {...LAYERS_SCENE.stampText}>{stampText}</Drawing.Text>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

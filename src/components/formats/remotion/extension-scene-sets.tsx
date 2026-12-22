@@ -5,6 +5,7 @@ import { map } from "lodash-es";
 import { interpolate, spring, useVideoConfig } from "remotion";
 import { ActionCaption, DRAWN_ACTION_VIEW, type SceneActionProps } from "./drawn-act-kit";
 import { FULL_SIZE, STAGE_INK } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const WHITE = "#FFF";
@@ -105,21 +106,21 @@ export function TwoSetsAction({ frame, active, labels }: SceneActionProps) {
   const glow = interpolate(frame, [52, 85], [0, 1], CLAMP);
   const otherMembers = map(OTHER_MEMBERS, renderOtherMember);
   return (
-    <svg viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
-      <circle {...SETS.firstOval} />
-      <text {...SETS.firstName}>{labels.containerA}</text>
-      <circle {...SETS.secondOval} />
-      <text {...SETS.secondName}>{labels.containerB}</text>
-      <path {...ARCS.upper} opacity={glow} />
-      <path {...ARCS.lower} opacity={glow} />
+    <Drawing.Canvas viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
+      <Drawing.Circle {...SETS.firstOval} />
+      <Drawing.Text {...SETS.firstName}>{labels.containerA}</Drawing.Text>
+      <Drawing.Circle {...SETS.secondOval} />
+      <Drawing.Text {...SETS.secondName}>{labels.containerB}</Drawing.Text>
+      <Drawing.Path {...ARCS.upper} opacity={glow} />
+      <Drawing.Path {...ARCS.lower} opacity={glow} />
       <MemberDisc {...FIRST_MEMBER} />
       <TwinMember frame={frame} />
       {otherMembers}
-      <g {...VERDICT.place} opacity={glow}>
-        <rect {...VERDICT.plate} />
-        <text {...VERDICT.text}>{labels.equality}</text>
-      </g>
+      <Drawing.Group {...VERDICT.place} opacity={glow}>
+        <Drawing.Rectangle {...VERDICT.plate} />
+        <Drawing.Text {...VERDICT.text}>{labels.equality}</Drawing.Text>
+      </Drawing.Group>
       <ActionCaption {...SETS.caption} text={active.caption} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

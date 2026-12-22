@@ -1,11 +1,12 @@
 "use client";
 
 import React from "react";
-import { map, range } from "lodash-es";
+import { isFinite, map, range } from "lodash-es";
 import { interpolate } from "remotion";
 import { CLAMP, grow } from "./prop-scene-kit-parts";
 import { CHAIN_VIEW, HUE } from "./chain-scene-mini-chain";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const STOPS = [150, 330, 520, 700];
 const MACHINE_X = [240, 430];
@@ -103,11 +104,11 @@ const ORDER_SCENE = {
 export function OrderScene({ frame, labels }: ActionProps) {
   const successorFirst = Number(labels.gfx ?? "8");
   const foreground = Number(labels.fgx ?? "7");
-  const successorFirstBowls = Number.isFinite(successorFirst) ? successorFirst : 0;
-  const foregroundBowls = Number.isFinite(foreground) ? foreground : 0;
+  const successorFirstBowls = isFinite(successorFirst) ? successorFirst : 0;
+  const foregroundBowls = isFinite(foreground) ? foreground : 0;
   const noteTextOpacity = grow(frame, 96, 106);
   return (
-    <svg viewBox={CHAIN_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={CHAIN_VIEW} style={FULL_SIZE}>
       <OrderRow
         {...ORDER_SCENE.firstThenSecondRow}
         frame={frame}
@@ -124,9 +125,9 @@ export function OrderScene({ frame, labels }: ActionProps) {
         values={[labels.x, labels.gx, labels.fgx]}
         bowls={foregroundBowls}
       />
-      <text {...ORDER_SCENE.noteText} opacity={noteTextOpacity}>
+      <Drawing.Text {...ORDER_SCENE.noteText} opacity={noteTextOpacity}>
         {labels.orderNote}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

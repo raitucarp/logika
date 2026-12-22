@@ -5,6 +5,7 @@ import { map, split, take } from "lodash-es";
 import { MiniGraph } from "./prop-scene-graph";
 import { TONE_HEX, grow, type SceneArrow, type SceneTone } from "./prop-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderAxiomRowInput {
   at: number;
@@ -60,16 +61,16 @@ export function AxiomsScene({ frame, labels }: ActionProps) {
     const on = grow(frame, at - 4, at + 6);
     const boxStrokeWidth = on > 0.5 ? 2.5 : 1;
     const checkFill = on > 0.5 ? TONE_HEX[tone] : "none";
-    const checkMark = on > 0.5 ? <path {...AXIOMS_SCENE.check} /> : null;
+    const checkMark = on > 0.5 ? <Drawing.Path {...AXIOMS_SCENE.check} /> : null;
     const row = { transform: `translate(470, ${70 + index * 66})`, opacity: 0.35 + on * 0.65 };
     const rowKey = label ?? index;
     return (
-      <g key={rowKey} {...row}>
-        <rect {...AXIOMS_SCENE.rowBox} stroke={TONE_HEX[tone]} strokeWidth={boxStrokeWidth} />
-        <circle {...AXIOMS_SCENE.checkCircle} fill={checkFill} stroke={TONE_HEX[tone]} />
+      <Drawing.Group key={rowKey} {...row}>
+        <Drawing.Rectangle {...AXIOMS_SCENE.rowBox} stroke={TONE_HEX[tone]} strokeWidth={boxStrokeWidth} />
+        <Drawing.Circle {...AXIOMS_SCENE.checkCircle} fill={checkFill} stroke={TONE_HEX[tone]} />
         {checkMark}
-        <text {...AXIOMS_SCENE.rowText}>{label}</text>
-      </g>
+        <Drawing.Text {...AXIOMS_SCENE.rowText}>{label}</Drawing.Text>
+      </Drawing.Group>
     );
   };
 
@@ -77,13 +78,13 @@ export function AxiomsScene({ frame, labels }: ActionProps) {
   const graphArrows = [arrow(first, second, 1), arrow(second, third, 1), ...loops, ...returns, ...shortcuts] as const;
   const stampOpacity = grow(frame, 86, 98);
   return (
-    <svg viewBox={EQUIVALENCE_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={EQUIVALENCE_VIEW} style={FULL_SIZE}>
       <MiniGraph {...AXIOMS_SCENE.graph} ids={ids} arrows={graphArrows} title={labels.cluesTitle} />
       {axiomRows}
-      <g opacity={stampOpacity} {...AXIOMS_SCENE.stamp}>
-        <rect {...AXIOMS_SCENE.stampPlate} />
-        <text {...AXIOMS_SCENE.stampText}>{labels.equivalenceStamp}</text>
-      </g>
-    </svg>
+      <Drawing.Group opacity={stampOpacity} {...AXIOMS_SCENE.stamp}>
+        <Drawing.Rectangle {...AXIOMS_SCENE.stampPlate} />
+        <Drawing.Text {...AXIOMS_SCENE.stampText}>{labels.equivalenceStamp}</Drawing.Text>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

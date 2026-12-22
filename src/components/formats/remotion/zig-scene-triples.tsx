@@ -9,6 +9,7 @@ import { HUE, TrailSvg, ZIG_VIEW } from "./zig-scene-kit";
 import { panText, walkOf, zigCode, zigPan } from "@/components/formats/labs/zig-math";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { Pan } from "@/components/formats/labs/zig-math";
+import * as Drawing from "@/components/ui/Drawing";
 
 const X = 140;
 const Y = 74;
@@ -45,7 +46,7 @@ export function TriplesScene({ frame, labels }: ActionProps) {
     const lineWeight = index === 0 ? "bold" : "normal";
     const tripleText = { y: 110 + index * 40, opacity: grow(frame, 4 + index * 10, 14 + index * 10) };
     return (
-      <text
+      <Drawing.Text
         key={index}
         {...TRIPLES_SCENE.tripleText}
         {...tripleText}
@@ -54,7 +55,7 @@ export function TriplesScene({ frame, labels }: ActionProps) {
         fontWeight={lineWeight}
       >
         {line}
-      </text>
+      </Drawing.Text>
     );
   };
   const tripleLines = map(lines, renderTripleLine);
@@ -69,13 +70,13 @@ export function TriplesScene({ frame, labels }: ActionProps) {
       : { salt, text: `⟨${pair.row},${pair.column},${column}⟩`, textOpacity: grow(frame, 6 + row * 5, 14 + row * 5) };
   };
   return (
-    <svg viewBox={ZIG_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={ZIG_VIEW} style={FULL_SIZE}>
       <FieldSvg {...TRIPLES_SCENE.field} title={labels.triplesTitle} rowLabels={rowLabels} look={panLook} />
       <TrailSvg x={X} y={Y} cell={CELL} points={WALK} drawnLegs={trailLegs} />
       {tripleLines}
-      <text {...TRIPLES_SCENE.closingText} opacity={closingTextOpacity}>
+      <Drawing.Text {...TRIPLES_SCENE.closingText} opacity={closingTextOpacity}>
         {labels.nnLine}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

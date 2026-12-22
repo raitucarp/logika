@@ -2,6 +2,7 @@
 
 import React from "react";
 import { round } from "lodash-es";
+import * as Drawing from "@/components/ui/Drawing";
 
 const MIST_DEFINITIONS = {
   leftGradient: { id: "enm-mist-l", x1: "0", x2: "1", y1: "0", y2: "0" },
@@ -15,16 +16,16 @@ const MIST_DEFINITIONS = {
 /** Gradients for the misty ends of a gallery (put once per svg). */
 export function MistDefinitions() {
   return (
-    <defs>
-      <linearGradient {...MIST_DEFINITIONS.leftGradient}>
-        <stop {...MIST_DEFINITIONS.solidStart} />
-        <stop {...MIST_DEFINITIONS.clearEnd} />
-      </linearGradient>
-      <linearGradient {...MIST_DEFINITIONS.rightGradient}>
-        <stop {...MIST_DEFINITIONS.clearStart} />
-        <stop {...MIST_DEFINITIONS.solidEnd} />
-      </linearGradient>
-    </defs>
+    <Drawing.Definitions>
+      <Drawing.LinearGradient {...MIST_DEFINITIONS.leftGradient}>
+        <Drawing.GradientStop {...MIST_DEFINITIONS.solidStart} />
+        <Drawing.GradientStop {...MIST_DEFINITIONS.clearEnd} />
+      </Drawing.LinearGradient>
+      <Drawing.LinearGradient {...MIST_DEFINITIONS.rightGradient}>
+        <Drawing.GradientStop {...MIST_DEFINITIONS.clearStart} />
+        <Drawing.GradientStop {...MIST_DEFINITIONS.solidEnd} />
+      </Drawing.LinearGradient>
+    </Drawing.Definitions>
   );
 }
 
@@ -43,10 +44,10 @@ interface RunnerSvgProps {
 export function RunnerSvg({ x, y }: RunnerSvgProps) {
   const runnerTransform = `translate(${round(x, 2)}, ${round(y, 2)})`;
   return (
-    <g transform={runnerTransform}>
-      <circle {...RUNNER_SVG.head} />
-      <rect {...RUNNER_SVG.body} />
-      <path {...RUNNER_SVG.legs} />
-    </g>
+    <Drawing.Group transform={runnerTransform}>
+      <Drawing.Circle {...RUNNER_SVG.head} />
+      <Drawing.Rectangle {...RUNNER_SVG.body} />
+      <Drawing.Path {...RUNNER_SVG.legs} />
+    </Drawing.Group>
   );
 }

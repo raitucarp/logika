@@ -20,6 +20,7 @@ import {
 } from "./diagonal-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { Bit } from "../labs/diagonal-math";
+import * as Drawing from "@/components/ui/Drawing";
 
 const START = 8;
 const PER = 14;
@@ -62,10 +63,10 @@ export function FlipScene({ frame, labels }: ActionProps) {
       label: fill(labels.rowName ?? "s{{k}}", { k: subscript(index + 1) }),
     } as const;
     return (
-      <g key={index}>
+      <Drawing.Group key={index}>
         <RowName {...songName} />
         {rowBars}
-      </g>
+      </Drawing.Group>
     );
   };
 
@@ -80,34 +81,34 @@ export function FlipScene({ frame, labels }: ActionProps) {
   const tuneBars = map(range(1, rows + 1), renderTuneBar);
   const readingLine =
     at > 0 ? (
-      <text {...FLIP_SCENE.readText}>
+      <Drawing.Text {...FLIP_SCENE.readText}>
         {fill(labels.readLine ?? "{{k}}: {{b}} → {{f}}", {
           k: subscript(at),
           n: at,
           b: otherDiagonal[at - 1] ?? 0,
           f: tune[at - 1] ?? 0,
         })}
-      </text>
+      </Drawing.Text>
     ) : null;
   const tuneNameOpacity = isDone ? grow(frame, START + rows * PER, START + rows * PER + 8) : 0;
   const tuneNoteOpacity = isDone ? grow(frame, START + rows * PER + 4, START + rows * PER + 12) : 0;
   const rule = { x2: cellX(rows) + 34, y1: tuneY(rows) - 8, y2: tuneY(rows) - 8 };
   const tuneNameLabel = labels.tuneName ?? "s̄";
   return (
-    <svg viewBox={DIAGONAL_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={DIAGONAL_VIEW} style={FULL_SIZE}>
       <BeatHeads rows={rows} />
       {bookRows}
-      <line {...FLIP_SCENE.rule} {...rule} />
+      <Drawing.Line {...FLIP_SCENE.rule} {...rule} />
       <RowName y={tuneY(rows)} label={tuneNameLabel} color={HUE.teal} />
       {tuneBars}
-      <text {...FLIP_SCENE.readTitle}>{labels.readTitle}</text>
+      <Drawing.Text {...FLIP_SCENE.readTitle}>{labels.readTitle}</Drawing.Text>
       {readingLine}
-      <text {...FLIP_SCENE.tuneText} opacity={tuneNameOpacity}>
+      <Drawing.Text {...FLIP_SCENE.tuneText} opacity={tuneNameOpacity}>
         {fill(labels.tuneLine ?? "{{list}}", { list: join(tune, " ") })}
-      </text>
-      <text {...FLIP_SCENE.noteText} opacity={tuneNoteOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...FLIP_SCENE.noteText} opacity={tuneNoteOpacity}>
         {labels.flipNote}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

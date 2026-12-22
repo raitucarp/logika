@@ -5,6 +5,7 @@ import { map, zipObject } from "lodash-es";
 import { GRAPH, arrowPath, nodePositions } from "@/components/formats/labs/prop-graph-geometry";
 import { ArrowheadMarker } from "./ArrowheadMarker";
 import { TONE_HEX, type SceneArrow, type SceneTone } from "./prop-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface GraphSceneGraphProps {
   readonly uniqueIdentifier: string;
@@ -78,9 +79,9 @@ export function GraphSceneGraph({
 
   const titleText = { x: x + width / 2, y: y - 6 };
   const graphTitle = title ? (
-    <text {...titleText} {...GRAPH_SCENE_GRAPH.titleText}>
+    <Drawing.Text {...titleText} {...GRAPH_SCENE_GRAPH.titleText}>
       {title}
-    </text>
+    </Drawing.Text>
   ) : null;
   const renderArrowHead = (tone: SceneTone) => {
     const arrowheadId = `${uniqueIdentifier}-${tone}`;
@@ -94,7 +95,7 @@ export function GraphSceneGraph({
     const arrowLineKey = `${arrow.x}-${arrow.y}`;
     const arrowLineStrokeDashoffset = 1 - arrow.progress;
     return (
-      <path
+      <Drawing.Path
         key={arrowLineKey}
         d={arrowPath(at[arrow.x], at[arrow.y], arrow.x === arrow.y)}
         {...GRAPH_SCENE_GRAPH.arrowLine}
@@ -112,27 +113,27 @@ export function GraphSceneGraph({
     const ghostOpacity = 1 - harborOpacity;
     const nodeTextY = at[id].y + 7;
     return (
-      <g key={id}>
-        <circle cx={at[id].x} cy={at[id].y} {...GRAPH_SCENE_GRAPH.ghost} opacity={ghostOpacity} />
-        <g opacity={harborOpacity}>
-          <circle cx={at[id].x} cy={at[id].y} {...GRAPH_SCENE_GRAPH.disc} />
-          <text x={at[id].x} y={nodeTextY} {...GRAPH_SCENE_GRAPH.nodeText}>
+      <Drawing.Group key={id}>
+        <Drawing.Circle cx={at[id].x} cy={at[id].y} {...GRAPH_SCENE_GRAPH.ghost} opacity={ghostOpacity} />
+        <Drawing.Group opacity={harborOpacity}>
+          <Drawing.Circle cx={at[id].x} cy={at[id].y} {...GRAPH_SCENE_GRAPH.disc} />
+          <Drawing.Text x={at[id].x} y={nodeTextY} {...GRAPH_SCENE_GRAPH.nodeText}>
             {id}
-          </text>
-        </g>
-      </g>
+          </Drawing.Text>
+        </Drawing.Group>
+      </Drawing.Group>
     );
   };
   const graphNodes = map(ids, renderGraphNode);
   return (
-    <g>
+    <Drawing.Group>
       {graphTitle}
-      <svg x={x} y={y} width={width} height={height} {...GRAPH_SCENE_GRAPH.canvas}>
-        <defs>{arrowHeads}</defs>
+      <Drawing.Canvas x={x} y={y} width={width} height={height} {...GRAPH_SCENE_GRAPH.canvas}>
+        <Drawing.Definitions>{arrowHeads}</Drawing.Definitions>
         {graphArrows}
         {haloRing}
         {graphNodes}
-      </svg>
-    </g>
+      </Drawing.Canvas>
+    </Drawing.Group>
   );
 }

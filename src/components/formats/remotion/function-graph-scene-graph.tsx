@@ -7,6 +7,7 @@ import { grow } from "./prop-scene-kit-parts";
 import { ClothSvg } from "./function-graph-scene-cloth";
 import { FUNCTION_GRAPH_VIEW, HUE, exampleOf } from "./function-graph-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderPairArrowInput {
   x: string;
@@ -96,7 +97,7 @@ export function GraphScene({ frame, labels }: ActionProps) {
       d: `M${LEFT + 16} ${y1} C${LEFT + 80} ${y1} ${RIGHT - 80} ${y2} ${RIGHT - 18} ${y2}`,
       strokeDashoffset: 1 - progress,
     };
-    return <path key={arrowLineKey} {...arrowLine} {...GRAPH_SCENE.arrowLine} markerEnd={arrowHead} />;
+    return <Drawing.Path key={arrowLineKey} {...arrowLine} {...GRAPH_SCENE.arrowLine} markerEnd={arrowHead} />;
   };
   const pairArrows = map(dots, renderPairArrow);
   const createClothDot = (dot: RenderPairArrowInput, index: number) => ({
@@ -108,23 +109,23 @@ export function GraphScene({ frame, labels }: ActionProps) {
   const leadsToOpacity = grow(frame, 10, 20);
   const graphTextOpacity = grow(frame, 80, 94);
   return (
-    <svg viewBox={FUNCTION_GRAPH_VIEW} style={FULL_SIZE}>
-      <defs>
+    <Drawing.Canvas viewBox={FUNCTION_GRAPH_VIEW} style={FULL_SIZE}>
+      <Drawing.Definitions>
         <ArrowheadMarker {...GRAPH_SCENE.arrowhead} />
-      </defs>
-      <text {...GRAPH_SCENE.titleText}>{labels.arrowTitle}</text>
-      <ellipse {...GRAPH_SCENE.leftOval} cy={node(mid)} ry={radiusY(columns.length)} />
-      <ellipse {...GRAPH_SCENE.rightOval} cy={node(mid)} ry={radiusY(rows.length)} />
+      </Drawing.Definitions>
+      <Drawing.Text {...GRAPH_SCENE.titleText}>{labels.arrowTitle}</Drawing.Text>
+      <Drawing.Ellipse {...GRAPH_SCENE.leftOval} cy={node(mid)} ry={radiusY(columns.length)} />
+      <Drawing.Ellipse {...GRAPH_SCENE.rightOval} cy={node(mid)} ry={radiusY(rows.length)} />
       {pairArrows}
       <DomainNodes columns={columns} />
       <CodomainNodes rows={rows} rightAt={rightAt} />
-      <text {...GRAPH_SCENE.leadsTo} opacity={leadsToOpacity}>
+      <Drawing.Text {...GRAPH_SCENE.leadsTo} opacity={leadsToOpacity}>
         ⇒
-      </text>
+      </Drawing.Text>
       <ClothSvg {...GRAPH_SCENE.cloth} columns={columns} rows={rows} title={labels.clothTitle} dots={clothDots} />
-      <text {...GRAPH_SCENE.graphText} opacity={graphTextOpacity}>
+      <Drawing.Text {...GRAPH_SCENE.graphText} opacity={graphTextOpacity}>
         {labels.graphLine}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

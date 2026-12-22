@@ -3,6 +3,7 @@
 import { interpolate } from "remotion";
 import { type ActionProps, type StageLabels } from "./stage-kit";
 import { CORAL, PAIRS_ORDER_SCENE, TEAL } from "./pairs-order-scene-layout";
+import * as Drawing from "@/components/ui/Drawing";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 const TOKEN = {
@@ -98,12 +99,12 @@ export function PairsOrderScene({ frame, labels }: ActionProps) {
   const leftX = (from: number, to: number) => from + (to - from) * swap;
 
   return (
-    <svg {...PAIRS_ORDER_SCENE.canvas}>
+    <Drawing.Canvas {...PAIRS_ORDER_SCENE.canvas}>
       <UnorderedPair leftX={leftX} lift={lift} first={first} second={second} labels={labels} />
 
-      <line {...PAIRS_ORDER_SCENE.divider} />
+      <Drawing.Line {...PAIRS_ORDER_SCENE.divider} />
 
       <OrderedPair leftX={leftX} lift={lift} swap={swap} first={first} second={second} labels={labels} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

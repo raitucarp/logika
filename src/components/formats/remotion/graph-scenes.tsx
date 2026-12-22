@@ -6,6 +6,7 @@ import { TONE_HEX, grow } from "./prop-scene-kit-parts";
 import { GraphSceneGraph } from "./graph-scene-graph";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import { VIEW, idsOf, edgesOf, drawAt } from "./graph-scenes-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const GRID_AND_GRAPH_SCENE = {
   heading: { fill: "#49B6C6", fontSize: "18", fontWeight: "bold", textAnchor: "middle" },
@@ -34,10 +35,10 @@ export function GridAndGraphScene({ frame, labels }: ActionProps) {
     const columnText = { x: gridLeft + index * cell + cell / 2, y: gridTop - 10 };
     const rowText = { x: gridLeft - 18, y: gridTop + index * cell + cell / 2 + 6 };
     return (
-      <g key={headingKey} {...GRID_AND_GRAPH_SCENE.heading}>
-        <text {...columnText}>{id}</text>
-        <text {...rowText}>{id}</text>
-      </g>
+      <Drawing.Group key={headingKey} {...GRID_AND_GRAPH_SCENE.heading}>
+        <Drawing.Text {...columnText}>{id}</Drawing.Text>
+        <Drawing.Text {...rowText}>{id}</Drawing.Text>
+      </Drawing.Group>
     );
   };
   const harborHeadings = map(ids, renderHarborHeading);
@@ -60,10 +61,10 @@ export function GridAndGraphScene({ frame, labels }: ActionProps) {
         opacity: lit * 0.9,
       };
       return (
-        <g key={cellGroupKey}>
-          <rect {...cellBox} {...GRID_AND_GRAPH_SCENE.cellBox} stroke={cellStroke} />
-          <rect {...litBox} {...GRID_AND_GRAPH_SCENE.litBox} />
-        </g>
+        <Drawing.Group key={cellGroupKey}>
+          <Drawing.Rectangle {...cellBox} {...GRID_AND_GRAPH_SCENE.cellBox} stroke={cellStroke} />
+          <Drawing.Rectangle {...litBox} {...GRID_AND_GRAPH_SCENE.litBox} />
+        </Drawing.Group>
       );
     };
     return map(ids, renderId);
@@ -79,17 +80,17 @@ export function GridAndGraphScene({ frame, labels }: ActionProps) {
   const gridTitle = { x: gridLeft + cell * 2, y: gridTop - 40 };
   const twoWayOpacity = grow(frame, 10, 24);
   return (
-    <svg viewBox={VIEW} style={FULL_SIZE}>
-      <text {...gridTitle} {...GRID_AND_GRAPH_SCENE.gridTitle}>
+    <Drawing.Canvas viewBox={VIEW} style={FULL_SIZE}>
+      <Drawing.Text {...gridTitle} {...GRID_AND_GRAPH_SCENE.gridTitle}>
         {labels.gridTitle}
-      </text>
+      </Drawing.Text>
       {harborHeadings}
       {gridCells}
-      <text {...GRID_AND_GRAPH_SCENE.twoWay} opacity={twoWayOpacity}>
+      <Drawing.Text {...GRID_AND_GRAPH_SCENE.twoWay} opacity={twoWayOpacity}>
         ⇄
-      </text>
+      </Drawing.Text>
       <GraphSceneGraph {...GRID_AND_GRAPH_SCENE.graphMap} ids={ids} arrows={drawnArrows} title={labels.graphTitle} />
-    </svg>
+    </Drawing.Canvas>
   );
 }
 
@@ -122,7 +123,7 @@ export function VertexSetScene({ frame, labels }: ActionProps) {
   const nodeOpacity = { [lone]: 1 - grow(frame, 24, 50) };
   const stampGroupOpacity = grow(frame, 70, 82);
   return (
-    <svg viewBox={VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={VIEW} style={FULL_SIZE}>
       <GraphSceneGraph
         {...VERTEX_SET_SCENE.withLone}
         ids={ids}
@@ -137,10 +138,10 @@ export function VertexSetScene({ frame, labels }: ActionProps) {
         title={labels.rightTitle}
         nodeOpacity={nodeOpacity}
       />
-      <g opacity={stampGroupOpacity} {...VERTEX_SET_SCENE.stampGroup}>
-        <rect {...VERTEX_SET_SCENE.stampPlate} />
-        <text {...VERTEX_SET_SCENE.stampText}>{labels.stamp}</text>
-      </g>
-    </svg>
+      <Drawing.Group opacity={stampGroupOpacity} {...VERTEX_SET_SCENE.stampGroup}>
+        <Drawing.Rectangle {...VERTEX_SET_SCENE.stampPlate} />
+        <Drawing.Text {...VERTEX_SET_SCENE.stampText}>{labels.stamp}</Drawing.Text>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

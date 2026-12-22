@@ -6,6 +6,7 @@ import { match } from "ts-pattern";
 import { grow } from "./prop-scene-kit-parts";
 import { SKETCH_HEX, Stamp, TreeSketch, type SketchEdge, type SketchNode, type SketchTone } from "./tree-scene-kit";
 import { FULL_SIZE, type ActionProps, type StageLabels } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface CreateSketchNodeInput {
   x: number;
@@ -98,14 +99,14 @@ export function DefinitionScene({ frame, labels: otherLabels }: ActionProps) {
   const rootStampProgress = grow(frame, 72, 82);
   const chainStampProgress = grow(frame, 84, 94);
   return (
-    <svg viewBox={TREE_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={TREE_VIEW} style={FULL_SIZE}>
       <TreeSketch nodes={nodes} edges={edges} />
-      <text {...DEFINITION_SCENE.chainText} opacity={chainTextOpacity}>
+      <Drawing.Text {...DEFINITION_SCENE.chainText} opacity={chainTextOpacity}>
         {otherLabels.chainTag}
-      </text>
+      </Drawing.Text>
       <Stamp {...DEFINITION_SCENE.partialStamp} text={otherLabels.partialStamp} progress={partialStampProgress} />
       <Stamp {...DEFINITION_SCENE.rootStamp} text={otherLabels.rootStamp} progress={rootStampProgress} />
       <Stamp {...DEFINITION_SCENE.chainStamp} text={otherLabels.chainStamp} progress={chainStampProgress} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

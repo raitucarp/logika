@@ -3,6 +3,7 @@
 import { flatMap, map, split, trim } from "lodash-es";
 import { FULL_SIZE, type ActionProps, STAGE_INK } from "./stage-kit";
 import type { ColumnTagsProps, RenderPairCellInput, RowTagsProps } from "./pairs-grid-scene-types";
+import * as Drawing from "@/components/ui/Drawing";
 
 const CORAL = STAGE_INK.coral;
 const TEAL = STAGE_INK.teal;
@@ -105,12 +106,12 @@ export function PairsGridScene({ frame, labels }: ActionProps) {
     };
     const pairText = { x: x0 + column * cellWidth + cellWidth / 2, y: y0 + row * cellHeight + cellHeight / 2 + 8 };
     return (
-      <g key={cellKey} opacity={cellOpacity}>
-        <rect {...cellBox} {...PAIRS_GRID_SCENE.cellBox} fill={cellFill} stroke={cellStroke} />
-        <text {...pairText} {...PAIRS_GRID_SCENE.pairText}>
+      <Drawing.Group key={cellKey} opacity={cellOpacity}>
+        <Drawing.Rectangle {...cellBox} {...PAIRS_GRID_SCENE.cellBox} fill={cellFill} stroke={cellStroke} />
+        <Drawing.Text {...pairText} {...PAIRS_GRID_SCENE.pairText}>
           {`⟨${x}, ${y}⟩`}
-        </text>
-      </g>
+        </Drawing.Text>
+      </Drawing.Group>
     );
   };
 
@@ -118,19 +119,19 @@ export function PairsGridScene({ frame, labels }: ActionProps) {
   const cornerText = { x: x0 - 66, y: y0 - 22 };
   const counterTransform = `translate(430, ${y0 + firstSet.length * cellHeight + 46})`;
   return (
-    <svg {...PAIRS_GRID_SCENE.canvas}>
-      <text {...cornerText} {...PAIRS_GRID_SCENE.cornerText}>
+    <Drawing.Canvas {...PAIRS_GRID_SCENE.canvas}>
+      <Drawing.Text {...cornerText} {...PAIRS_GRID_SCENE.cornerText}>
         {labels.cornerLabel}
-      </text>
+      </Drawing.Text>
       <ColumnTags secondSet={secondSet} x0={x0} cellWidth={cellWidth} y0={y0} />
       <RowTags firstSet={firstSet} x0={x0} y0={y0} cellHeight={cellHeight} labels={labels} />
       {pairCells}
-      <g transform={counterTransform}>
-        <rect {...PAIRS_GRID_SCENE.counterPlate} />
-        <text
+      <Drawing.Group transform={counterTransform}>
+        <Drawing.Rectangle {...PAIRS_GRID_SCENE.counterPlate} />
+        <Drawing.Text
           {...PAIRS_GRID_SCENE.counterText}
-        >{`${labels.countPrefix ?? ""} ${firstSet.length} · ${secondSet.length} = ${shown}`}</text>
-      </g>
-    </svg>
+        >{`${labels.countPrefix ?? ""} ${firstSet.length} · ${secondSet.length} = ${shown}`}</Drawing.Text>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

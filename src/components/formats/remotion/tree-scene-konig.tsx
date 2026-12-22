@@ -10,6 +10,7 @@ import { TREE_VIEW } from "./tree-scenes-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import { STRINGS, PATH, PANEL, SHAPE, Fan } from "./tree-scene-konig-parts";
 import type { TreesLink } from "@/data/schema/trees-lab";
+import * as Drawing from "@/components/ui/Drawing";
 
 const KONIG_SCENE = {
   finiteText: { textAnchor: "middle", fill: SKETCH_HEX.dim, fontSize: "12", fontWeight: "bold" },
@@ -63,9 +64,9 @@ export function KonigScene({ frame, labels }: ActionProps) {
     const finiteTextKey = `mark-${id}`;
     const finiteTextY = y - 22;
     return (
-      <text key={finiteTextKey} x={x} y={finiteTextY} {...KONIG_SCENE.finiteText} opacity={deadProgress}>
+      <Drawing.Text key={finiteTextKey} x={x} y={finiteTextY} {...KONIG_SCENE.finiteText} opacity={deadProgress}>
         {labels.finiteMark}
-      </text>
+      </Drawing.Text>
     );
   };
   const sideLabels = map(filter(nodes, isOffPathNode), renderSideLabel);
@@ -76,21 +77,21 @@ export function KonigScene({ frame, labels }: ActionProps) {
   const infiniteText = { x: tip.x + 26, y: tip.y - 30, opacity: grow(frame, 92, 100) };
   const konigStampProgress = grow(frame, 98, 108);
   return (
-    <svg viewBox={TREE_VIEW} style={FULL_SIZE}>
-      <text {...KONIG_SCENE.binaryText} opacity={binaryTextOpacity}>
+    <Drawing.Canvas viewBox={TREE_VIEW} style={FULL_SIZE}>
+      <Drawing.Text {...KONIG_SCENE.binaryText} opacity={binaryTextOpacity}>
         {labels.binaryTitle}
-      </text>
+      </Drawing.Text>
       <TreeSketch nodes={nodes} edges={edges} {...KONIG_SCENE.binaryTree} />
-      <g opacity={continuationOpacity} {...KONIG_SCENE.continuation}>
-        <line {...leftStub} />
-        <line {...rightStub} />
-      </g>
-      <text {...infiniteText} {...KONIG_SCENE.infiniteText}>
+      <Drawing.Group opacity={continuationOpacity} {...KONIG_SCENE.continuation}>
+        <Drawing.Line {...leftStub} />
+        <Drawing.Line {...rightStub} />
+      </Drawing.Group>
+      <Drawing.Text {...infiniteText} {...KONIG_SCENE.infiniteText}>
         {labels.infiniteMark}
-      </text>
+      </Drawing.Text>
       {sideLabels}
       <Fan frame={frame} labels={labels} />
       <Stamp {...KONIG_SCENE.konigStamp} text={labels.konigStamp} progress={konigStampProgress} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

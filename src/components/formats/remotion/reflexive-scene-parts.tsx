@@ -5,6 +5,7 @@ import type { AnimationSceneData } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 import type { StageLabels } from "./stage-kit";
 import { STAGE_INK } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 export interface ReflexiveSceneProps {
   readonly frame: number;
@@ -46,9 +47,9 @@ export function Chip({ text, x, y, color, opacity = 1, fill = "rgba(15,23,42,0.8
     whiteSpace: "nowrap",
   };
   return (
-    <div style={chipStyle}>
+    <Drawing.Panel style={chipStyle}>
       <RichMathText text={text} />
-    </div>
+    </Drawing.Panel>
   );
 }
 
@@ -72,9 +73,9 @@ export function Label({ text, x, y, color = CREAM, size = 20 }: LabelProps) {
     whiteSpace: "nowrap",
   };
   return (
-    <div style={labelStyle}>
+    <Drawing.Panel style={labelStyle}>
       <RichMathText text={text} />
-    </div>
+    </Drawing.Panel>
   );
 }
 
@@ -104,8 +105,8 @@ export function Stamp({ text, x, y, amount, color = CORAL }: StampProps) {
     whiteSpace: "nowrap",
   };
   return (
-    <div style={stampStyle}>
+    <Drawing.Panel style={stampStyle}>
       <RichMathText text={text} />
-    </div>
+    </Drawing.Panel>
   );
 }

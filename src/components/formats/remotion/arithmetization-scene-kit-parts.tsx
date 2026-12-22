@@ -3,6 +3,7 @@
 import React from "react";
 import { map, range, round, join } from "lodash-es";
 import { HUE } from "./integer-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 export { HUE, INTEGER_VIEW } from "./integer-scene-kit-parts";
 
@@ -35,10 +36,10 @@ export function River({ y, frame, width = 880 }: RiverProps) {
   const waterPoints = `0,330 ${join(wave, " ")} ${width},330`;
   const foamPoints = join(wave, " ");
   return (
-    <g>
-      <polygon points={waterPoints} {...RIVER.water} />
-      <polyline points={foamPoints} {...RIVER.foam} />
-    </g>
+    <Drawing.Group>
+      <Drawing.Polygon points={waterPoints} {...RIVER.water} />
+      <Drawing.Polyline points={foamPoints} {...RIVER.foam} />
+    </Drawing.Group>
   );
 }
 
@@ -66,27 +67,27 @@ export function RaftSvg({ x, y, who, glow = 0 }: RaftSvgProps) {
   const roof = who === "ulu" ? MUSI.ulu : MUSI.ilir;
   const renderBambooEnd = (index: number) => {
     const bambooEnd = { cx: x - 64 + index * 32, cy: y + 10 };
-    return <circle key={index} {...bambooEnd} {...RAFT_SVG.bambooEnd} />;
+    return <Drawing.Circle key={index} {...bambooEnd} {...RAFT_SVG.bambooEnd} />;
   };
   const renderLogEnd = (index: number) => {
     const logEnd = { x: x - 77 + index * 32, y: y + 1 };
-    return <rect key={index} {...logEnd} {...RAFT_SVG.logEnd} />;
+    return <Drawing.Rectangle key={index} {...logEnd} {...RAFT_SVG.logEnd} />;
   };
   const base = who === "ulu" ? map(range(5), renderBambooEnd) : map(range(5), renderLogEnd);
   const halo = { x: x - 92, y: y - 84, opacity: round(glow, 2) };
-  const glowFrame = glow > 0 ? <rect {...halo} {...RAFT_SVG.halo} /> : null;
+  const glowFrame = glow > 0 ? <Drawing.Rectangle {...halo} {...RAFT_SVG.halo} /> : null;
   const deck = { x: x - 80, y: y - 4 };
   const wall = { x: x - 40, y: y - 50 };
   const door = { x: x + 8, y: y - 30 };
   const houseRoofPath = `M${x - 50} ${y - 50} L${x} ${y - 78} L${x + 50} ${y - 50} Z`;
   return (
-    <g>
+    <Drawing.Group>
       {glowFrame}
       {base}
-      <rect {...deck} {...RAFT_SVG.deck} />
-      <rect {...wall} {...RAFT_SVG.wall} />
-      <rect {...door} {...RAFT_SVG.door} />
-      <path d={houseRoofPath} fill={roof} />
-    </g>
+      <Drawing.Rectangle {...deck} {...RAFT_SVG.deck} />
+      <Drawing.Rectangle {...wall} {...RAFT_SVG.wall} />
+      <Drawing.Rectangle {...door} {...RAFT_SVG.door} />
+      <Drawing.Path d={houseRoofPath} fill={roof} />
+    </Drawing.Group>
   );
 }

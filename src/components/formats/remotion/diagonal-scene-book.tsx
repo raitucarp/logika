@@ -18,6 +18,7 @@ import {
 } from "./diagonal-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { Bit } from "../labs/diagonal-math";
+import * as Drawing from "@/components/ui/Drawing";
 
 const START = 6;
 const PER_ROW = 9;
@@ -49,25 +50,25 @@ export function BookScene({ frame, labels }: ActionProps) {
     const songTitleY = cellY(songNumber) + 17;
     const songTitle = titles[index] ?? "";
     return (
-      <g key={songNumber} opacity={songRowOpacity}>
+      <Drawing.Group key={songNumber} opacity={songRowOpacity}>
         <RowName y={cellY(songNumber)} label={songNameLabel} />
         {rowBars}
-        <text {...BOOK_SCENE.songTitle} y={songTitleY}>
+        <Drawing.Text {...BOOK_SCENE.songTitle} y={songTitleY}>
           {songTitle}
-        </text>
-      </g>
+        </Drawing.Text>
+      </Drawing.Group>
     );
   };
 
   const bookRows = map(book, renderBookRow);
   const claimTextOpacity = grow(frame, rowsDone, rowsDone + 8);
   return (
-    <svg viewBox={DIAGONAL_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={DIAGONAL_VIEW} style={FULL_SIZE}>
       <BeatHeads rows={rows} />
       {bookRows}
-      <text {...BOOK_SCENE.claimText} opacity={claimTextOpacity}>
+      <Drawing.Text {...BOOK_SCENE.claimText} opacity={claimTextOpacity}>
         {labels.claimLine}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

@@ -12,6 +12,7 @@ import { type ArithmetizationNode } from "../labs/arithmetization-set-types";
 import type { ArithmetizationPairDefinition } from "@/data/schema/arithmetic-reflections-lab";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { ArithmetizationNumber } from "../labs/arithmetization-set-types";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface WhenNumberInput {
   number: ArithmetizationNumber;
@@ -87,7 +88,7 @@ export function TwinsScene({ frame, labels }: ActionProps) {
   const levelLine = { y1: deck - 4, y2: deck - 4 };
   const levelText = { y: deck - 14, text: labels.sameLevel ?? "" } as const;
   return (
-    <svg viewBox={INTEGER_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={INTEGER_VIEW} style={FULL_SIZE}>
       <River {...TWINS_SCENE.river} frame={frame} />
       <Line {...TWINS_SCENE.uluName} {...uluName} />
       <Line {...TWINS_SCENE.ilirName} {...ilirName} />
@@ -102,10 +103,10 @@ export function TwinsScene({ frame, labels }: ActionProps) {
       <Card {...TWINS_SCENE.ilirSum} text={ilirSumText} opacity={sum} />
       <RaftSvg {...TWINS_SCENE.uluRaft} y={deck} glow={level} />
       <RaftSvg {...TWINS_SCENE.ilirRaft} y={deck} glow={level} />
-      <g opacity={levelMarkOpacity}>
-        <line {...TWINS_SCENE.levelLine} {...levelLine} />
+      <Drawing.Group opacity={levelMarkOpacity}>
+        <Drawing.Line {...TWINS_SCENE.levelLine} {...levelLine} />
         <Line {...TWINS_SCENE.levelText} {...levelText} />
-      </g>
-    </svg>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

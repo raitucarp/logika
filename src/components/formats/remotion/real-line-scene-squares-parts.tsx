@@ -4,6 +4,7 @@ import React from "react";
 import { round } from "lodash-es";
 import { descent, squares } from "@/components/formats/labs/real-line-math";
 import { HUE, PlankFloor } from "./real-line-scene-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 /** The running example: a floor of side 7 with panels of side 5, drawn W px wide. */
 export const FLOOR_SIDE = 7;
@@ -43,7 +44,8 @@ export function Mini({ floorSide, panelSide, x, y }: MiniProps) {
     width: round(otherSquares.overlapSide * unitPixels, 2),
     height: round(otherSquares.overlapSide * unitPixels, 2),
   };
-  const overlapSquare = otherSquares.overlapSide > 0 ? <rect {...overlapPatch} {...MINI_SHAPES.overlapPatch} /> : null;
+  const overlapSquare =
+    otherSquares.overlapSide > 0 ? <Drawing.Rectangle {...overlapPatch} {...MINI_SHAPES.overlapPatch} /> : null;
   const firstPanel = {
     x,
     y: round(y + MINI - panelSide * unitPixels, 2),
@@ -57,11 +59,11 @@ export function Mini({ floorSide, panelSide, x, y }: MiniProps) {
     height: round(panelSide * unitPixels, 2),
   };
   return (
-    <g>
+    <Drawing.Group>
       <PlankFloor x={x} y={y} width={MINI} plankCount={floorSide} />
-      <rect {...firstPanel} {...MINI_SHAPES.firstPanel} />
-      <rect {...secondPanel} {...MINI_SHAPES.secondPanel} />
+      <Drawing.Rectangle {...firstPanel} {...MINI_SHAPES.firstPanel} />
+      <Drawing.Rectangle {...secondPanel} {...MINI_SHAPES.secondPanel} />
       {overlapSquare}
-    </g>
+    </Drawing.Group>
   );
 }

@@ -3,6 +3,7 @@
 import React from "react";
 import { round } from "lodash-es";
 import { HUE } from "./integer-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const SLIP_SVG = {
   paper: { width: 92, height: 34, rx: 6, fill: HUE.paper, strokeWidth: "3" },
@@ -24,12 +25,12 @@ export function SlipSvg({ x, y, text, opacity = 1, isGlowing = false }: SlipSvgP
   const paper = { x: x - 46, y: y - 17 };
   const slipTextY = y + 7;
   return (
-    <g opacity={slipOpacity}>
-      <rect {...paper} {...SLIP_SVG.paper} stroke={slipStroke} />
-      <text x={x} y={slipTextY} {...SLIP_SVG.slipText}>
+    <Drawing.Group opacity={slipOpacity}>
+      <Drawing.Rectangle {...paper} {...SLIP_SVG.paper} stroke={slipStroke} />
+      <Drawing.Text x={x} y={slipTextY} {...SLIP_SVG.slipText}>
         {text}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }
 
@@ -49,19 +50,19 @@ interface BoxSvgProps {
 /** One of Mbah Sumi's balance boxes: an open wooden box with its name painted on the front. */
 export function BoxSvg({ x, y, label, glow = 0 }: BoxSvgProps) {
   const halo = { x: x - 66, y: y - 36, opacity: round(glow, 2) };
-  const glowFrame = glow > 0 ? <rect {...halo} {...BOX_SVG.halo} /> : null;
+  const glowFrame = glow > 0 ? <Drawing.Rectangle {...halo} {...BOX_SVG.halo} /> : null;
   const bodyPath = `M${x - 58} ${y - 24} L${x + 58} ${y - 24} L${x + 52} ${y + 34} L${x - 52} ${y + 34} Z`;
   const plate = { x: x - 46, y: y - 2 };
   const labelTextY = y + 16;
   return (
-    <g>
+    <Drawing.Group>
       {glowFrame}
-      <path d={bodyPath} fill={HUE.wood} />
-      <rect {...plate} {...BOX_SVG.plate} />
-      <text x={x} y={labelTextY} {...BOX_SVG.labelText}>
+      <Drawing.Path d={bodyPath} fill={HUE.wood} />
+      <Drawing.Rectangle {...plate} {...BOX_SVG.plate} />
+      <Drawing.Text x={x} y={labelTextY} {...BOX_SVG.labelText}>
         {label}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }
 
@@ -82,8 +83,16 @@ export function Line({ x, y, text, size = 17, color = HUE.ink, anchor = "middle"
   if (opacity <= 0) return null;
   const lineTextOpacity = round(opacity, 2);
   return (
-    <text x={x} y={y} textAnchor={anchor} fontSize={size} {...LINE_LINE_TEXT} fill={color} opacity={lineTextOpacity}>
+    <Drawing.Text
+      x={x}
+      y={y}
+      textAnchor={anchor}
+      fontSize={size}
+      {...LINE_LINE_TEXT}
+      fill={color}
+      opacity={lineTextOpacity}
+    >
       {text}
-    </text>
+    </Drawing.Text>
   );
 }

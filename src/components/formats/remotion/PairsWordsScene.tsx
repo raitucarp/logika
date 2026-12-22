@@ -4,6 +4,7 @@ import React from "react";
 import { interpolate } from "remotion";
 import { map, split } from "lodash-es";
 import { FULL_SIZE, type StageLabels, STAGE_INK } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const CORAL = STAGE_INK.coral;
 const TEAL = STAGE_INK.teal;
@@ -86,22 +87,26 @@ export function PairsWordsScene({ frame, labels, ladder }: PairsWordsSceneProps)
 
   const innerFrame = { x: tileX(0) - 46, width: tileX(1) - tileX(0) + 92 };
   const pairFrame =
-    letters.length >= 2 ? <rect {...innerFrame} {...PAIRS_WORDS_SCENE.innerFrame} opacity={inner} /> : null;
+    letters.length >= 2 ? (
+      <Drawing.Rectangle {...innerFrame} {...PAIRS_WORDS_SCENE.innerFrame} opacity={inner} />
+    ) : null;
   const outerFrame = { x: tileX(0) - 58, width: tileX(2) - tileX(0) + 116 };
   const tripleFrame =
-    letters.length >= 3 ? <rect {...outerFrame} {...PAIRS_WORDS_SCENE.outerFrame} opacity={outer} /> : null;
+    letters.length >= 3 ? (
+      <Drawing.Rectangle {...outerFrame} {...PAIRS_WORDS_SCENE.outerFrame} opacity={outer} />
+    ) : null;
 
   return (
-    <svg {...PAIRS_WORDS_SCENE.canvas}>
-      <text {...PAIRS_WORDS_SCENE.titleText}>{labels.wordTitle}</text>
+    <Drawing.Canvas {...PAIRS_WORDS_SCENE.canvas}>
+      <Drawing.Text {...PAIRS_WORDS_SCENE.titleText}>{labels.wordTitle}</Drawing.Text>
       <LetterTiles letters={letters} tileX={tileX} />
       {pairFrame}
       {tripleFrame}
-      <text {...PAIRS_WORDS_SCENE.nestedText} opacity={outer}>
+      <Drawing.Text {...PAIRS_WORDS_SCENE.nestedText} opacity={outer}>
         {labels.nestedReading}
-      </text>
+      </Drawing.Text>
 
       <LengthRows frame={frame} ladder={ladder} labels={labels} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

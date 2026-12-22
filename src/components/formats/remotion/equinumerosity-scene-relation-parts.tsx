@@ -3,6 +3,7 @@
 import React from "react";
 import { join, map, range, round, split, toNumber } from "lodash-es";
 import { HUE } from "./equinumerosity-scene-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const ROWS = 4;
 
@@ -34,23 +35,23 @@ export function Column({ x, prefix, caption, opacity = 1 }: ColumnProps) {
     const slot = { x: x - 22, y: rowY(row) - 14 };
     const slotTextY = rowY(row) + 6;
     return (
-      <g key={row}>
-        <rect {...slot} {...COLUMN.slot} />
-        <text x={x} y={slotTextY} {...COLUMN.slotText}>
+      <Drawing.Group key={row}>
+        <Drawing.Rectangle {...slot} {...COLUMN.slot} />
+        <Drawing.Text x={x} y={slotTextY} {...COLUMN.slotText}>
           {named(prefix, row + 1)}
-        </text>
-      </g>
+        </Drawing.Text>
+      </Drawing.Group>
     );
   };
   const slots = map(range(ROWS), renderSlot);
   const columnOpacity = round(opacity, 2);
   return (
-    <g opacity={columnOpacity}>
-      <text x={x} {...COLUMN.captionText}>
+    <Drawing.Group opacity={columnOpacity}>
+      <Drawing.Text x={x} {...COLUMN.captionText}>
         {caption}
-      </text>
+      </Drawing.Text>
       {slots}
-    </g>
+    </Drawing.Group>
   );
 }
 
@@ -71,9 +72,9 @@ export function Cords({ x1, x2, opacity, isGold = false }: CordsProps) {
     const cordColor = isGold ? HUE.gold : HUE.teal;
     const cordHead = `url(#${isGold ? "equArrowGold" : "equArrow"})`;
     const cord = { x1: x1 + direction * 24, y1: rowY(row), x2: x2 - direction * 28, y2: rowY(row) };
-    return <line key={row} {...cord} stroke={cordColor} {...CORDS_CORD} markerEnd={cordHead} />;
+    return <Drawing.Line key={row} {...cord} stroke={cordColor} {...CORDS_CORD} markerEnd={cordHead} />;
   };
   const cords = map(range(ROWS), renderCord);
   const cordGroupOpacity = round(opacity, 2);
-  return <g opacity={cordGroupOpacity}>{cords}</g>;
+  return <Drawing.Group opacity={cordGroupOpacity}>{cords}</Drawing.Group>;
 }

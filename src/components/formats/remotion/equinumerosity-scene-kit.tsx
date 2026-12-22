@@ -2,6 +2,7 @@
 
 import React from "react";
 import { round } from "lodash-es";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const EQUINUMEROSITY_VIEW = "0 0 880 330";
 
@@ -39,19 +40,19 @@ interface GuestSvgProps {
 /** A seated guest seen from the front: folded legs, shirt, head and a head cloth; `glow` (0 … 1) rings the guest in gold. */
 export function GuestSvg({ x, y, glow = 0, tone = HUE.shirt }: GuestSvgProps) {
   const halo = { cx: x, cy: y - 14, opacity: round(glow, 2) };
-  const glowRing = glow > 0 ? <circle {...halo} {...GUEST_SVG.halo} /> : null;
+  const glowRing = glow > 0 ? <Drawing.Circle {...halo} {...GUEST_SVG.halo} /> : null;
   const lapCenterY = y + 4;
   const body = { x: x - 10, y: y - 22 };
   const headCenterY = y - 30;
   const cloth = { x: x - 8, y: y - 40 };
   return (
-    <g>
+    <Drawing.Group>
       {glowRing}
-      <ellipse cx={x} cy={lapCenterY} {...GUEST_SVG.lap} />
-      <rect {...body} {...GUEST_SVG.body} fill={tone} />
-      <circle cx={x} cy={headCenterY} {...GUEST_SVG.head} />
-      <rect {...cloth} {...GUEST_SVG.cloth} />
-    </g>
+      <Drawing.Ellipse cx={x} cy={lapCenterY} {...GUEST_SVG.lap} />
+      <Drawing.Rectangle {...body} {...GUEST_SVG.body} fill={tone} />
+      <Drawing.Circle cx={x} cy={headCenterY} {...GUEST_SVG.head} />
+      <Drawing.Rectangle {...cloth} {...GUEST_SVG.cloth} />
+    </Drawing.Group>
   );
 }
 
@@ -68,10 +69,10 @@ interface PlateSvgProps {
 /** A plate on the mat. */
 export function PlateSvg({ x, y }: PlateSvgProps) {
   return (
-    <g>
-      <ellipse cx={x} cy={y} {...PLATE_SVG.glaze} />
-      <ellipse cx={x} cy={y} {...PLATE_SVG.rim} />
-    </g>
+    <Drawing.Group>
+      <Drawing.Ellipse cx={x} cy={y} {...PLATE_SVG.glaze} />
+      <Drawing.Ellipse cx={x} cy={y} {...PLATE_SVG.rim} />
+    </Drawing.Group>
   );
 }
 
@@ -91,10 +92,10 @@ export function BowlSvg({ x, y, progress = 1 }: BowlSvgProps) {
   const clayPath = `M${x - 8} ${y - 6} L${x + 8} ${y - 6} L${x + 5} ${y + 2} L${x - 5} ${y + 2} Z`;
   const waterCenterY = y - 6;
   return (
-    <g transform={bowlTransform}>
-      <path d={clayPath} fill={HUE.clay} />
-      <ellipse cx={x} cy={waterCenterY} {...BOWL_SVG_WATER} />
-    </g>
+    <Drawing.Group transform={bowlTransform}>
+      <Drawing.Path d={clayPath} fill={HUE.clay} />
+      <Drawing.Ellipse cx={x} cy={waterCenterY} {...BOWL_SVG_WATER} />
+    </Drawing.Group>
   );
 }
 
@@ -119,12 +120,12 @@ export function CellSvg({ x, y, label, tone = "plain", opacity = 1 }: CellSvgPro
   const box = { x: x - 17, y: y - 14 };
   const valueTextY = y + 6;
   return (
-    <g opacity={cellOpacity}>
-      <rect {...box} {...CELL_SVG.box} fill={fill} />
-      <text x={x} y={valueTextY} {...CELL_SVG.valueText} fill={valueFill}>
+    <Drawing.Group opacity={cellOpacity}>
+      <Drawing.Rectangle {...box} {...CELL_SVG.box} fill={fill} />
+      <Drawing.Text x={x} y={valueTextY} {...CELL_SVG.valueText} fill={valueFill}>
         {label}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }
 

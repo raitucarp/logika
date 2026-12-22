@@ -2,6 +2,7 @@
 
 import React from "react";
 import { HUE } from "./partial-function-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const LIGHTHOUSE_SVG = {
   gallery: { width: 34, height: 6, fill: "#2f343c" },
@@ -22,7 +23,7 @@ export function LighthouseSvg({ x, y, color, glow }: LighthouseSvgProps) {
   const isLit = color !== null && glow > 0.05;
   const beam = { d: `M${x} ${y + 16} L${x + 150} ${y - 20} L${x + 150} ${y + 52} Z`, opacity: 0.28 * glow };
   const beamColor = color ?? HUE.gold;
-  const lightBeam = isLit ? <path {...beam} fill={beamColor} /> : null;
+  const lightBeam = isLit ? <Drawing.Path {...beam} fill={beamColor} /> : null;
   const lampFill = isLit ? (color ?? HUE.gold) : "#1e293b";
   const lampOpacity = isLit ? 0.5 + 0.5 * glow : 1;
   const towerPath = `M${x - 20} ${y + 150} L${x - 12} ${y + 30} L${x + 12} ${y + 30} L${x + 20} ${y + 150} Z`;
@@ -31,13 +32,13 @@ export function LighthouseSvg({ x, y, color, glow }: LighthouseSvgProps) {
   const domePath = `M${x - 14} ${y + 4} Q${x} ${y - 14} ${x + 14} ${y + 4} Z`;
   const rocksCenterY = y + 154;
   return (
-    <g>
+    <Drawing.Group>
       {lightBeam}
-      <path d={towerPath} fill={HUE.white} />
-      <rect {...gallery} {...LIGHTHOUSE_SVG.gallery} />
-      <rect {...lamp} {...LIGHTHOUSE_SVG.lamp} fill={lampFill} opacity={lampOpacity} />
-      <path d={domePath} {...LIGHTHOUSE_SVG.dome} />
-      <ellipse cx={x} cy={rocksCenterY} {...LIGHTHOUSE_SVG.rocks} />
-    </g>
+      <Drawing.Path d={towerPath} fill={HUE.white} />
+      <Drawing.Rectangle {...gallery} {...LIGHTHOUSE_SVG.gallery} />
+      <Drawing.Rectangle {...lamp} {...LIGHTHOUSE_SVG.lamp} fill={lampFill} opacity={lampOpacity} />
+      <Drawing.Path d={domePath} {...LIGHTHOUSE_SVG.dome} />
+      <Drawing.Ellipse cx={x} cy={rocksCenterY} {...LIGHTHOUSE_SVG.rocks} />
+    </Drawing.Group>
   );
 }

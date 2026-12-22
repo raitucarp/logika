@@ -1,4 +1,5 @@
 import { TONE_HEX, type SceneTone } from "./prop-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const LINE_Y = 178;
 
@@ -25,7 +26,7 @@ export function Hop({ from, to, lift, tone, progress, uniqueIdentifier }: HopPro
   const hopHead = progress > 0.96 ? `url(#${uniqueIdentifier}-${tone})` : undefined;
   const hopLineStrokeDashoffset = 1 - progress;
   return (
-    <path
+    <Drawing.Path
       d={hopPath}
       {...HOP_HOP_LINE}
       stroke={TONE_HEX[tone]}

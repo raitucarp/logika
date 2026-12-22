@@ -6,6 +6,7 @@ import { match } from "ts-pattern";
 import type { RedSetKind, RedSetRule } from "@/data/schema/reduction-lab";
 import type { Bit } from "../labs/red-math";
 import type { StageLabels } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const RED_VIEW = "0 0 880 330";
 
@@ -70,11 +71,11 @@ interface CannonSvgProps {
 /** One log cannon seen from the bank, pointing up over the river; `fire` (0 … 1) is the light, smoke and sound ring of a blast. */
 export function CannonSvg({ x, y, cannonNumber, fire }: CannonSvgProps) {
   const blast = { cx: x + 10, cy: y - 22, r: round(8 + (1 - fire) * 18, 2), opacity: round(fire * 0.8, 2) };
-  const blastRing = fire > 0 ? <circle {...blast} {...CANNON_SVG.blast} /> : null;
+  const blastRing = fire > 0 ? <Drawing.Circle {...blast} {...CANNON_SVG.blast} /> : null;
   const blaze = { cx: x + 10, cy: y - 22, r: round(6 + fire * 6, 2), opacity: round(fire, 2) };
-  const flame = fire > 0 ? <circle {...blaze} fill={HUE.fire} /> : null;
+  const flame = fire > 0 ? <Drawing.Circle {...blaze} fill={HUE.fire} /> : null;
   const smoke = { cx: x + 16, cy: y - 36 + fire * 8, r: round(5 + (1 - fire) * 6, 2), opacity: round(fire * 0.5, 2) };
-  const smokePuff = fire > 0 ? <circle {...smoke} {...CANNON_SVG.smoke} /> : null;
+  const smokePuff = fire > 0 ? <Drawing.Circle {...smoke} {...CANNON_SVG.smoke} /> : null;
   const muzzleStroke = fire > 0 ? HUE.fire : "#4A3A2A";
   const numberFill = fire > 0 ? HUE.gold : HUE.muted;
   const barrelTransform = `rotate(-28 ${x} ${y})`;
@@ -83,19 +84,19 @@ export function CannonSvg({ x, y, cannonNumber, fire }: CannonSvgProps) {
   const frontBand = { x: x + 7, y: y - 7 };
   const numberTextY = y + 24;
   return (
-    <g>
+    <Drawing.Group>
       {blastRing}
       {flame}
       {smokePuff}
-      <g transform={barrelTransform}>
-        <rect {...log} {...CANNON_SVG.log} stroke={muzzleStroke} />
-        <rect {...backBand} {...CANNON_SVG.band} />
-        <rect {...frontBand} {...CANNON_SVG.band} />
-      </g>
-      <text x={x} y={numberTextY} {...CANNON_SVG.numberText} fill={numberFill}>
+      <Drawing.Group transform={barrelTransform}>
+        <Drawing.Rectangle {...log} {...CANNON_SVG.log} stroke={muzzleStroke} />
+        <Drawing.Rectangle {...backBand} {...CANNON_SVG.band} />
+        <Drawing.Rectangle {...frontBand} {...CANNON_SVG.band} />
+      </Drawing.Group>
+      <Drawing.Text x={x} y={numberTextY} {...CANNON_SVG.numberText} fill={numberFill}>
         {cannonNumber}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }
 
@@ -124,12 +125,12 @@ export function BitSvg({ x, y, bit, tone = "plain", opacity = 1, width = 36 }: B
   const placeOpacity = round(opacity, 2);
   const bitText = { x: x + width / 2, y: y + 18 };
   return (
-    <g opacity={placeOpacity}>
-      <rect x={x} y={y} width={width} {...BIT_SVG.box} fill={fill} />
-      <text {...bitText} {...BIT_SVG.bitText} fill={bitTextFill}>
+    <Drawing.Group opacity={placeOpacity}>
+      <Drawing.Rectangle x={x} y={y} width={width} {...BIT_SVG.box} fill={fill} />
+      <Drawing.Text {...bitText} {...BIT_SVG.bitText} fill={bitTextFill}>
         {bit}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }
 

@@ -8,6 +8,7 @@ import { TwoWayPanel, arrowsOf, listOf, rows } from "./inverse-scene-kit";
 import { INVERSE_VIEW } from "./inverse-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { WayNode } from "./inverse-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface SidePanel {
   readonly key: string;
@@ -89,7 +90,7 @@ export function SidesScene({ frame, labels }: ActionProps) {
     };
     const verdict = { x: panel.x + 20, progress: grow(frame, 78 + index * 8, 90 + index * 8) };
     return (
-      <g key={panel.key}>
+      <Drawing.Group key={panel.key}>
         <TwoWayPanel
           {...sidePanel}
           {...SIDES_SCENE.sidePanel}
@@ -100,13 +101,13 @@ export function SidesScene({ frame, labels }: ActionProps) {
           rightLabel={labels.spellingsLabel}
         />
         <Stamp {...verdict} {...SIDES_SCENE.verdict} text={panel.stamp} tone={stampTone} />
-      </g>
+      </Drawing.Group>
     );
   };
   const sidePanels = map(panels, renderSidePanel);
   return (
-    <svg viewBox={INVERSE_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={INVERSE_VIEW} style={FULL_SIZE}>
       {sidePanels}
-    </svg>
+    </Drawing.Canvas>
   );
 }

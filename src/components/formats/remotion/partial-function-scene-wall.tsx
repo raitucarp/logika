@@ -4,6 +4,7 @@ import React from "react";
 import { constant, indexOf, map, round } from "lodash-es";
 import { match } from "ts-pattern";
 import { HUE, type SceneEntry } from "./partial-function-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface WallSvgProps {
   readonly x: number;
@@ -91,54 +92,52 @@ export function WallSvg({
   const centerY = (reply: string) => round(y + height - indexOf(replies, reply) * cell - cell / 2, 2);
   const titleText = { x: x + width / 2, y: y - 14 };
   const wallTitle = title ? (
-    <text {...titleText} {...WALL_SVG.titleText}>
+    <Drawing.Text {...titleText} {...WALL_SVG.titleText}>
       {title}
-    </text>
+    </Drawing.Text>
   ) : null;
   const sweepBand = { x: x + sweep * cell, y: y - 6, width: cell, height: height + 12 };
-  const sweepBeam = sweep >= 0 ? <rect {...sweepBand} {...WALL_SVG.sweepBand} /> : null;
+  const sweepBeam = sweep >= 0 ? <Drawing.Rectangle {...sweepBand} {...WALL_SVG.sweepBand} /> : null;
   const renderColumnLine = (signal: string, index: number) => {
     const columnLineKey = `v${signal}`;
-    return (
-      <line key={columnLineKey} x1={x + index * cell} y1={y} x2={x + index * cell} y2={y + height} stroke={HUE.line} />
-    );
+    const columnLine = { x1: x + index * cell, y1: y, x2: x + index * cell, y2: y + height, stroke: HUE.line };
+    return <Drawing.Line key={columnLineKey} {...columnLine} />;
   };
   const columnLines = map(signals, renderColumnLine);
   const renderRowLine = (reply: string, index: number) => {
     const rowLineKey = `h${reply}`;
-    return (
-      <line key={rowLineKey} x1={x} y1={y + index * cell} x2={x + width} y2={y + index * cell} stroke={HUE.line} />
-    );
+    const rowLine = { x1: x, y1: y + index * cell, x2: x + width, y2: y + index * cell, stroke: HUE.line };
+    return <Drawing.Line key={rowLineKey} {...rowLine} />;
   };
   const rowLines = map(replies, renderRowLine);
   const renderReplyName = (reply: string) => {
     const replyTextKey = `r${reply}`;
     const replyText = { x: x - 20, y: centerY(reply) + 5 };
     return (
-      <text key={replyTextKey} {...replyText} {...WALL_SVG.replyText}>
+      <Drawing.Text key={replyTextKey} {...replyText} {...WALL_SVG.replyText}>
         {reply}
-      </text>
+      </Drawing.Text>
     );
   };
   const replyNames = map(replies, renderReplyName);
   const renderEntryDot = ({ x, y, progress, tone }: SceneEntry) => {
     const entryDotKey = `${x}-${y}`;
     const entryDotRadius = round(cell * 0.24 * progress, 2);
-    return <circle key={entryDotKey} cx={centerX(x)} cy={centerY(y)} r={entryDotRadius} fill={dotFill(tone)} />;
+    return <Drawing.Circle key={entryDotKey} cx={centerX(x)} cy={centerY(y)} r={entryDotRadius} fill={dotFill(tone)} />;
   };
 
   const entryDots = map(entries, renderEntryDot);
   const wall = { x: x - 6, y: y - 6, width: width + 12, height: height + 12 };
   return (
-    <g>
+    <Drawing.Group>
       {wallTitle}
-      <rect {...wall} {...WALL_SVG.wall} />
+      <Drawing.Rectangle {...wall} {...WALL_SVG.wall} />
       {sweepBeam}
       {columnLines}
       {rowLines}
       {replyNames}
       <SignalTags signals={signals} columnMark={columnMark} y={y} height={height} centerX={centerX} colorOf={colorOf} />
       {entryDots}
-    </g>
+    </Drawing.Group>
   );
 }

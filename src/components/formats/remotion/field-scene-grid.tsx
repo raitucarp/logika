@@ -10,6 +10,7 @@ import { conclusionOf, inspectAll } from "@/components/formats/labs/field-verdic
 import { FIELD_VIEW, HUE, Line, Mark } from "./field-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { FieldConclusions } from "@/data/schema/ordered-fields-lab-beach";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderVerdictRowInput {
   marks: boolean[];
@@ -102,25 +103,25 @@ export function GridScene({ frame, labels }: ActionProps) {
     } as const;
     const conclusionColor = TAG_HUE[conclusion] ?? HUE.gold;
     return (
-      <g key={id}>
+      <Drawing.Group key={id}>
         {verdictMarks}
         <Line {...GRID_SCENE.endText} {...endText} color={conclusionColor} />
         <Line {...GRID_SCENE.whyText} {...whyText} />
-      </g>
+      </Drawing.Group>
     );
   };
   const verdictRows = map(VERDICTS, renderVerdictRow);
   const headGroupOpacity = grow(frame, 0, 8);
   const noteText = { text: labels.gridNote ?? "", opacity: grow(frame, 88, 98) } as const;
   return (
-    <svg viewBox={FIELD_VIEW} style={FULL_SIZE}>
-      <g opacity={headGroupOpacity}>
+    <Drawing.Canvas viewBox={FIELD_VIEW} style={FULL_SIZE}>
+      <Drawing.Group opacity={headGroupOpacity}>
         {lawHeadings}
         {systemNames}
-        <line {...GRID_SCENE.headRule} />
-      </g>
+        <Drawing.Line {...GRID_SCENE.headRule} />
+      </Drawing.Group>
       {verdictRows}
       <Line {...GRID_SCENE.noteText} {...noteText} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

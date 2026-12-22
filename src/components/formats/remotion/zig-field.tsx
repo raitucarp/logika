@@ -3,6 +3,7 @@
 import { flatMap, map, range } from "lodash-es";
 import { COLUMN_HEAD_LOOK, DIKE_LOOK, DIKE_MARGIN, FieldTitle, ROW_HEAD_LOOK } from "./zig-field-parts";
 import { PanLook, PanSvg } from "./zig-field-pan";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderPanCellInput {
   row: number;
@@ -55,9 +56,9 @@ export function FieldSvg({
   const renderColumnHead = (columnText: string, index: number) => {
     const headX = x + index * cell + cell / 2;
     return (
-      <text key={index} x={headX} y={columnHeadY} {...COLUMN_HEAD_LOOK}>
+      <Drawing.Text key={index} x={headX} y={columnHeadY} {...COLUMN_HEAD_LOOK}>
         {columnText}
-      </text>
+      </Drawing.Text>
     );
   };
 
@@ -65,9 +66,9 @@ export function FieldSvg({
   const renderRowHead = (rowText: string, index: number) => {
     const headY = y + index * cell + cell / 2 + 5;
     return (
-      <text key={index} x={rowHeadX} y={headY} {...ROW_HEAD_LOOK}>
+      <Drawing.Text key={index} x={rowHeadX} y={headY} {...ROW_HEAD_LOOK}>
         {rowText}
-      </text>
+      </Drawing.Text>
     );
   };
   const rowHeads = map(rowTexts, renderRowHead);
@@ -79,12 +80,12 @@ export function FieldSvg({
   };
   const panCells = map(pans, renderPanCell);
   return (
-    <g>
+    <Drawing.Group>
       <FieldTitle x={titleX} y={titleY} title={title} />
-      <rect {...dikeBox} {...DIKE_LOOK} />
+      <Drawing.Rectangle {...dikeBox} {...DIKE_LOOK} />
       {columnHeads}
       {rowHeads}
       {panCells}
-    </g>
+    </Drawing.Group>
   );
 }

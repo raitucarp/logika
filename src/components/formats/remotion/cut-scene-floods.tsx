@@ -7,6 +7,7 @@ import { grow } from "./prop-scene-kit-parts";
 import { CUT_VIEW, FloodRibbon, HUE, PostSvg, postY, type PostSpecification } from "./cut-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { Fraction } from "@/components/formats/labs/cut-fraction";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface HasFloodAppearedInput {
   floodLevel: number;
@@ -96,23 +97,23 @@ export function FloodsScene({ frame, labels }: ActionProps) {
   const limitGroupOpacity = round(limit, 2);
   const limitTextY = SQUARE_ROOT_OF_TWO - 10;
   return (
-    <svg viewBox={CUT_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={CUT_VIEW} style={FULL_SIZE}>
       <PostSvg {...LEFT} level={leftLevel} />
       {leftFloods}
-      <text {...FLOODS_SCENE.unionText} opacity={unionTextOpacity}>
+      <Drawing.Text {...FLOODS_SCENE.unionText} opacity={unionTextOpacity}>
         {labels.unionLine}
-      </text>
-      <g opacity={rightGroupOpacity}>
+      </Drawing.Text>
+      <Drawing.Group opacity={rightGroupOpacity}>
         <PostSvg {...RIGHT} level={fillLevel} />
         {stepFloods}
-        <g opacity={limitGroupOpacity}>
-          <line {...FLOODS_SCENE.limitMark} y1={SQUARE_ROOT_OF_TWO} y2={SQUARE_ROOT_OF_TWO} />
-          <text {...FLOODS_SCENE.limitText} y={limitTextY}>
+        <Drawing.Group opacity={limitGroupOpacity}>
+          <Drawing.Line {...FLOODS_SCENE.limitMark} y1={SQUARE_ROOT_OF_TWO} y2={SQUARE_ROOT_OF_TWO} />
+          <Drawing.Text {...FLOODS_SCENE.limitText} y={limitTextY}>
             {labels.limitLine}
-          </text>
-          <text {...FLOODS_SCENE.endlessText}>{labels.endlessLine}</text>
-        </g>
-      </g>
-    </svg>
+          </Drawing.Text>
+          <Drawing.Text {...FLOODS_SCENE.endlessText}>{labels.endlessLine}</Drawing.Text>
+        </Drawing.Group>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

@@ -8,6 +8,7 @@ import { MappingPanel, column } from "./function-kind-scene-kit";
 import { FUNCTION_KIND_VIEW, type PanelArrow, type PanelNode } from "./function-kind-scene-kit-parts";
 import { ROW_GAP, dancersOf, seatsOf } from "./function-kind-scene-kinds";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface CreateArrowResult {
   from: string;
@@ -104,13 +105,13 @@ export function RollupScene({ frame, labels }: ActionProps) {
     const mappingUniqueIdentifier = `fnk-roll-${index}`;
     const verdict = { x: panel.x + 30, progress: grow(frame, 72 + index * 10, 84 + index * 10) };
     return (
-      <g key={panel.x}>
-        <text x={tagX} {...ROLLUP_SCENE.beforeText} opacity={beforeTextOpacity}>
+      <Drawing.Group key={panel.x}>
+        <Drawing.Text x={tagX} {...ROLLUP_SCENE.beforeText} opacity={beforeTextOpacity}>
           {panel.before}
-        </text>
-        <text x={tagX} {...ROLLUP_SCENE.afterText} opacity={roll}>
+        </Drawing.Text>
+        <Drawing.Text x={tagX} {...ROLLUP_SCENE.afterText} opacity={roll}>
           {panel.after}
-        </text>
+        </Drawing.Text>
         <MappingPanel
           uniqueIdentifier={mappingUniqueIdentifier}
           x={panel.x}
@@ -125,17 +126,17 @@ export function RollupScene({ frame, labels }: ActionProps) {
           gap={ROW_GAP}
         />
         <Stamp {...verdict} {...ROLLUP_SCENE.verdict} text={panel.stamp} tone={panel.stampTone} />
-      </g>
+      </Drawing.Group>
     );
   };
   const rollPanels = map(panels, renderPanel);
   const rolledTextOpacity = grow(frame, 30, 40) * (1 - grow(frame, 60, 70));
   return (
-    <svg viewBox={FUNCTION_KIND_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={FUNCTION_KIND_VIEW} style={FULL_SIZE}>
       {rollPanels}
-      <text {...ROLLUP_SCENE.rolledText} opacity={rolledTextOpacity}>
+      <Drawing.Text {...ROLLUP_SCENE.rolledText} opacity={rolledTextOpacity}>
         {labels.rolledTag}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

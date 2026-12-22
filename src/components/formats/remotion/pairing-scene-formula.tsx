@@ -8,6 +8,7 @@ import { encodeSteps } from "../labs/pairing-math";
 import { CabinetSvg } from "./pairing-scene-cabinet";
 import { HUE, PAIRING_VIEW, centreOf, exampleOf, type DrawerCell } from "./pairing-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface IsTargetDrawerInput {
   first: number;
@@ -56,7 +57,7 @@ export function FormulaScene({ frame, labels }: ActionProps) {
   const dropOpacity = down > 0 ? 0.9 : 0;
   const formulaTextOpacity = grow(frame, 82, 94);
   return (
-    <svg viewBox={PAIRING_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={PAIRING_VIEW} style={FULL_SIZE}>
       <CabinetSvg
         {...GRID}
         size={size}
@@ -64,7 +65,7 @@ export function FormulaScene({ frame, labels }: ActionProps) {
         rowsCaption={labels.rowsCaption}
         columnsCaption={labels.colsCaption}
       />
-      <line
+      <Drawing.Line
         x1={from.centerX}
         y1={from.centerY}
         x2={from.centerX + (to.centerX - from.centerX) * down}
@@ -72,19 +73,19 @@ export function FormulaScene({ frame, labels }: ActionProps) {
         {...FORMULA_SCENE.drop}
         opacity={dropOpacity}
       />
-      <text {...FORMULA_SCENE.titleText}>{labels.formulaTitle}</text>
-      <text {...FORMULA_SCENE.aisleText} opacity={aisle}>
+      <Drawing.Text {...FORMULA_SCENE.titleText}>{labels.formulaTitle}</Drawing.Text>
+      <Drawing.Text {...FORMULA_SCENE.aisleText} opacity={aisle}>
         {fill(labels.aisleLine ?? "", slots)}
-      </text>
-      <text {...FORMULA_SCENE.headText} opacity={top}>
+      </Drawing.Text>
+      <Drawing.Text {...FORMULA_SCENE.headText} opacity={top}>
         {fill(labels.headLine ?? "", slots)}
-      </text>
-      <text {...FORMULA_SCENE.shiftText} opacity={down}>
+      </Drawing.Text>
+      <Drawing.Text {...FORMULA_SCENE.shiftText} opacity={down}>
         {fill(labels.shiftLine ?? "", slots)}
-      </text>
-      <text {...FORMULA_SCENE.formulaText} opacity={formulaTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...FORMULA_SCENE.formulaText} opacity={formulaTextOpacity}>
         {fill(labels.formulaLine ?? "", slots)}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

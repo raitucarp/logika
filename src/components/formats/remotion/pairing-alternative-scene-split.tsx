@@ -7,6 +7,7 @@ import { fill } from "../labs/inverse-math-text";
 import { injectiveInverse, injectiveSeating, splitSteps } from "../labs/pairing-alternative-math";
 import { HUE, HullSvg, PAIRING_ALTERNATIVE_VIEW, exampleOf, type SeatCell } from "./pairing-alternative-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const BAR = { x: 70, y: 22, height: 30, gap: 40, width: 340 };
 const ROW = { x: 110, y: 214, cell: 38 };
@@ -79,25 +80,25 @@ export function SplitScene({ frame, labels }: ActionProps) {
   const stampTextOpacity = grow(frame, 50, 56);
   const emptyTextOpacity = grow(frame, 82, 90);
   return (
-    <svg viewBox={PAIRING_ALTERNATIVE_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={PAIRING_ALTERNATIVE_VIEW} style={FULL_SIZE}>
       <HalvingBars frame={frame} chain={chain} askSeat={askSeat} />
-      <text {...SPLIT_SCENE.titleText}>{fill(labels.splitTitle ?? "", slots)}</text>
-      <text {...SPLIT_SCENE.clanText} opacity={clanTextOpacity}>
+      <Drawing.Text {...SPLIT_SCENE.titleText}>{fill(labels.splitTitle ?? "", slots)}</Drawing.Text>
+      <Drawing.Text {...SPLIT_SCENE.clanText} opacity={clanTextOpacity}>
         {fill(labels.clanLine ?? "", slots)}
-      </text>
-      <text {...SPLIT_SCENE.rowerText} opacity={rowerTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...SPLIT_SCENE.rowerText} opacity={rowerTextOpacity}>
         {fill(labels.rowerLine ?? "", slots)}
-      </text>
-      <text {...SPLIT_SCENE.stampText} opacity={stampTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...SPLIT_SCENE.stampText} opacity={stampTextOpacity}>
         {fill(labels.splitStamp ?? "", slots)}
-      </text>
-      <g opacity={row}>
-        <text {...SPLIT_SCENE.powerHeading}>{labels.jTitle}</text>
+      </Drawing.Text>
+      <Drawing.Group opacity={row}>
+        <Drawing.Text {...SPLIT_SCENE.powerHeading}>{labels.jTitle}</Drawing.Text>
         <HullSvg {...ROW} seats={powerSeats} cellOf={cellOf} />
-      </g>
-      <text {...SPLIT_SCENE.emptyText} opacity={emptyTextOpacity}>
+      </Drawing.Group>
+      <Drawing.Text {...SPLIT_SCENE.emptyText} opacity={emptyTextOpacity}>
         {fill(labels.jEmptyLine ?? "", { list: join(empty, ", ") })}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

@@ -8,6 +8,7 @@ import { MistDefinitions, RunnerSvg } from "./enumeration-scene-kit";
 import { GallerySvg } from "./enumeration-scene-gallery";
 import { ENUMERATION_VIEW, HUE, doorX, type DoorState } from "./enumeration-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const CELL = 52;
 const FROM = -2;
@@ -48,7 +49,7 @@ export function RollScene({ frame, labels }: ActionProps) {
   const naturalRunner = turn >= 1 ? <RunnerSvg x={naturalStandX} y={ROWS[1]} /> : null;
   const rollStampProgress = grow(frame, 96, 104);
   return (
-    <svg viewBox={ENUMERATION_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={ENUMERATION_VIEW} style={FULL_SIZE}>
       <MistDefinitions />
       <GallerySvg
         x={X}
@@ -63,6 +64,6 @@ export function RollScene({ frame, labels }: ActionProps) {
       {positiveRunner}
       {naturalRunner}
       <Stamp {...ROLL_SCENE.rollStamp} text={labels.rollStamp} progress={rollStampProgress} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

@@ -8,6 +8,7 @@ import { Stamp } from "./tree-scene-kit";
 import { INVERSE_VIEW } from "./inverse-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import { SIDE_X, xOf, Hop, Strip } from "./inverse-scene-undo-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const UNDO_SCENE = {
   integerForth: { isUnder: false },
@@ -87,7 +88,7 @@ export function UndoScene({ frame, labels }: ActionProps) {
   const integerStamp = { y: zY + 4, progress: grow(frame, 56, 66) };
   const naturalStamp = { y: naturalY + 4, progress: grow(frame, 80, 90) };
   return (
-    <svg viewBox={INVERSE_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={INVERSE_VIEW} style={FULL_SIZE}>
       <Strip {...UNDO_SCENE.integerStrip} y={zY} label={integerStripLabel} />
       <Strip {...UNDO_SCENE.naturalStrip} y={naturalY} label={naturalStripLabel} />
       {integerForthHops}
@@ -95,21 +96,21 @@ export function UndoScene({ frame, labels }: ActionProps) {
       {naturalForthHops}
       {naturalBackHops}
       <Hop {...UNDO_SCENE.lostHop} y={naturalY} progress={fall} />
-      <g opacity={fall}>
-        <circle {...UNDO_SCENE.lostRing} cy={naturalY} />
-        <text {...UNDO_SCENE.lostText} y={lostTextY}>
+      <Drawing.Group opacity={fall}>
+        <Drawing.Circle {...UNDO_SCENE.lostRing} cy={naturalY} />
+        <Drawing.Text {...UNDO_SCENE.lostText} y={lostTextY}>
           −1
-        </text>
-      </g>
+        </Drawing.Text>
+      </Drawing.Group>
       <Cross {...UNDO_SCENE.lostCross} centerY={naturalY} progress={lostCrossProgress} />
-      <text {...UNDO_SCENE.forthText} {...forthText}>
+      <Drawing.Text {...UNDO_SCENE.forthText} {...forthText}>
         {labels.fTag}
-      </text>
-      <text {...UNDO_SCENE.backText} {...backText}>
+      </Drawing.Text>
+      <Drawing.Text {...UNDO_SCENE.backText} {...backText}>
         {labels.gTag}
-      </text>
+      </Drawing.Text>
       <Stamp {...UNDO_SCENE.integerStamp} {...integerStamp} text={labels.zStamp} />
       <Stamp {...UNDO_SCENE.naturalStamp} {...naturalStamp} text={labels.nStamp} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

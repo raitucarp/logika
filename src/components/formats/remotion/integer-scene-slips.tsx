@@ -7,6 +7,7 @@ import { BoxSvg, Line, SlipSvg } from "./integer-scene-kit";
 import { CrateColumn, HUE, INTEGER_VIEW } from "./integer-scene-kit-parts";
 import { balanceOf, boxText, checkTex, pairText, signed, slip } from "../labs/integer-math";
 import { FULL_SIZE, type ActionProps, type StageLabels } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 /** Juragan Haris's two slips: no crate in and two out, four in and six out. */
 const FIRST_SLIP = slip(0, 2);
@@ -99,22 +100,22 @@ export function SlipsScene({ frame, labels }: ActionProps) {
   const firstSlip = { x: first.x, y: first.y, opacity: left * (1 - into * 0.35), isGlowing: into >= 1 };
   const secondSlip = { x: second.x, y: second.y + into * 8, opacity: right * (1 - into * 0.35), isGlowing: into >= 1 };
   return (
-    <svg viewBox={INTEGER_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={INTEGER_VIEW} style={FULL_SIZE}>
       <Line {...SLIPS_SCENE.claimText} text={claimTextText} opacity={claim} />
       <SlipStack x={LEFT} slip={FIRST_SLIP} grown={left} labels={labels} />
       <SlipStack x={RIGHT} slip={SECOND_SLIP} grown={right} labels={labels} />
-      <g opacity={crossGroupOpacity}>
-        <line {...SLIPS_SCENE.crossDown} />
-        <line {...SLIPS_SCENE.crossUp} />
+      <Drawing.Group opacity={crossGroupOpacity}>
+        <Drawing.Line {...SLIPS_SCENE.crossDown} />
+        <Drawing.Line {...SLIPS_SCENE.crossUp} />
         <Line {...SLIPS_SCENE.crossTitle} text={crossTitleText} />
         <Line {...SLIPS_SCENE.checkText} />
-      </g>
-      <g opacity={boxGroupOpacity}>
+      </Drawing.Group>
+      <Drawing.Group opacity={boxGroupOpacity}>
         <BoxSvg x={BOX.x} y={BOX.y} label={boxText(FIRST_SLIP)} glow={glow} />
         <Line {...SLIPS_SCENE.sameText} text={sameTextText} opacity={glow} />
-      </g>
+      </Drawing.Group>
       <SlipSvg {...firstSlip} text={pairText(FIRST_SLIP)} />
       <SlipSvg {...secondSlip} text={pairText(SECOND_SLIP)} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

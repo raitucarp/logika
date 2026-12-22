@@ -8,6 +8,7 @@ import { MappingPanel, column } from "./function-kind-scene-kit";
 import { FUNCTION_KIND_VIEW, type PanelArrow } from "./function-kind-scene-kit-parts";
 import { FULL_SIZE, type ActionProps, type StageLabels } from "./stage-kit";
 import type { PanelNode } from "./function-kind-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface CreateArrowResult {
   from: string;
@@ -75,7 +76,7 @@ export function KindsScene({ frame, labels }: ActionProps) {
     const verdict = { x: panelX(index) + 25, progress: grow(frame, 76 + index * 8, 88 + index * 8) };
     const panelKey = panel.title ?? index;
     return (
-      <g key={panelKey}>
+      <Drawing.Group key={panelKey}>
         <MappingPanel
           uniqueIdentifier={mappingUniqueIdentifier}
           x={panelX(index)}
@@ -91,13 +92,13 @@ export function KindsScene({ frame, labels }: ActionProps) {
           gap={ROW_GAP}
         />
         <Stamp {...verdict} {...KINDS_SCENE_VERDICT} text={panel.stamp} tone={panel.tone} />
-      </g>
+      </Drawing.Group>
     );
   };
   const kindPanels = map(panels, renderKindPanel);
   return (
-    <svg viewBox={FUNCTION_KIND_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={FUNCTION_KIND_VIEW} style={FULL_SIZE}>
       {kindPanels}
-    </svg>
+    </Drawing.Canvas>
   );
 }

@@ -4,6 +4,7 @@ import { map, split, take } from "lodash-es";
 import { MiniGraph } from "./prop-scene-graph";
 import { grow, type SceneArrow } from "./prop-scene-kit-parts";
 import { FULL_SIZE, type ActionProps, type StageLabels } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderLoopPanelInput {
   title: string;
@@ -73,8 +74,8 @@ export function LoopsScene({ frame, labels }: ActionProps) {
   };
   const loopPanels = map(panels, renderLoopPanel);
   return (
-    <svg viewBox={VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={VIEW} style={FULL_SIZE}>
       {loopPanels}
-    </svg>
+    </Drawing.Canvas>
   );
 }

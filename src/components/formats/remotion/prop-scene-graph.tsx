@@ -5,6 +5,7 @@ import { map, zipObject } from "lodash-es";
 import { GRAPH, arrowPath, nodePositions, type Point } from "@/components/formats/labs/prop-graph-geometry";
 import { ArrowheadMarker } from "./ArrowheadMarker";
 import { type SceneTone, type SceneArrow, TONE_HEX } from "./prop-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface MiniGraphProps {
   readonly uniqueIdentifier: string;
@@ -72,9 +73,9 @@ export function MiniGraph({
 
   const titleText = { x: x + width / 2, y: y - 6 };
   const graphTitle = title ? (
-    <text {...titleText} {...MINI_GRAPH.titleText} fill={titleColor}>
+    <Drawing.Text {...titleText} {...MINI_GRAPH.titleText} fill={titleColor}>
       {title}
-    </text>
+    </Drawing.Text>
   ) : null;
   const renderArrowHead = (tone: SceneTone) => {
     const arrowheadId = `${uniqueIdentifier}-${tone}`;
@@ -90,7 +91,7 @@ export function MiniGraph({
     const arrowHead = arrow.progress > 0.96 ? `url(#${uniqueIdentifier}-${tone})` : undefined;
     const arrowLineKey = `${arrow.x}-${arrow.y}`;
     return (
-      <path
+      <Drawing.Path
         key={arrowLineKey}
         d={arrowPath(at[arrow.x], at[arrow.y], arrow.x === arrow.y)}
         {...MINI_GRAPH.arrowLine}
@@ -108,22 +109,22 @@ export function MiniGraph({
   const stampGroupTransform = `translate(${x + width / 2}, ${y + height + 34})`;
   const stampPlate = { x: -width / 2 + 24, width: width - 48 };
   const graphStamp = stamp ? (
-    <g opacity={stampOpacity} transform={stampGroupTransform}>
-      <rect {...stampPlate} {...MINI_GRAPH.stampPlate} stroke={TONE_HEX[stampTone]} />
-      <text {...MINI_GRAPH.stampText} fill={TONE_HEX[stampTone]}>
+    <Drawing.Group opacity={stampOpacity} transform={stampGroupTransform}>
+      <Drawing.Rectangle {...stampPlate} {...MINI_GRAPH.stampPlate} stroke={TONE_HEX[stampTone]} />
+      <Drawing.Text {...MINI_GRAPH.stampText} fill={TONE_HEX[stampTone]}>
         {stamp}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   ) : null;
   return (
-    <g>
+    <Drawing.Group>
       {graphTitle}
-      <svg x={x} y={y} width={width} height={height} {...MINI_GRAPH.canvas}>
-        <defs>{arrowHeads}</defs>
+      <Drawing.Canvas x={x} y={y} width={width} height={height} {...MINI_GRAPH.canvas}>
+        <Drawing.Definitions>{arrowHeads}</Drawing.Definitions>
         {graphArrows}
         <GraphNodes ids={ids} at={at} />
-      </svg>
+      </Drawing.Canvas>
       {graphStamp}
-    </g>
+    </Drawing.Group>
   );
 }

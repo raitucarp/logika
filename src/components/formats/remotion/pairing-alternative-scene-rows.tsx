@@ -7,6 +7,7 @@ import { codeOf, seatOf } from "../labs/pairing-alternative-math";
 import { HUE, MarkSvg, PAIRING_ALTERNATIVE_VIEW } from "./pairing-alternative-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import { ColumnHeadsProps, Pair, pairOf } from "./pairing-alternative-scene-rows-types";
+import * as Drawing from "@/components/ui/Drawing";
 
 const GRID = { x: 120, y: 84, width: 52, height: 34 };
 const ROWS = 5;
@@ -85,12 +86,12 @@ export function RowsScene({ frame, labels }: ActionProps) {
       const cellBox = { x: GRID.x + index * GRID.width + 2, y: GRID.y + row * GRID.height + 2 };
       const cellText = { x: GRID.x + index * GRID.width + GRID.width / 2, y: GRID.y + row * GRID.height + 23 };
       return (
-        <g key={cellGroupKey} opacity={cellGroupOpacity}>
-          <rect {...cellBox} {...ROWS_SCENE.cellBox} />
-          <text {...cellText} {...ROWS_SCENE.cellText}>
+        <Drawing.Group key={cellGroupKey} opacity={cellGroupOpacity}>
+          <Drawing.Rectangle {...cellBox} {...ROWS_SCENE.cellBox} />
+          <Drawing.Text {...cellText} {...ROWS_SCENE.cellText}>
             {seatOf({ first: row, second: index })}
-          </text>
-        </g>
+          </Drawing.Text>
+        </Drawing.Group>
       );
     };
     return map(range(COLUMNS), renderIndex);
@@ -100,7 +101,7 @@ export function RowsScene({ frame, labels }: ActionProps) {
   const renderExampleLine = (example: Pair, index: number) => {
     const exampleText = { y: 190 + index * 34, opacity: grow(frame, 78 + index * 8, 84 + index * 8) };
     return (
-      <text key={index} {...ROWS_SCENE.exampleText} {...exampleText}>
+      <Drawing.Text key={index} {...ROWS_SCENE.exampleText} {...exampleText}>
         {fill(labels.exampleLine ?? "", {
           n: example.first,
           m: example.second,
@@ -108,7 +109,7 @@ export function RowsScene({ frame, labels }: ActionProps) {
           odd: 2 * example.second + 1,
           code: codeOf(example),
         })}
-      </text>
+      </Drawing.Text>
     );
   };
   const exampleLines = map(examples, renderExampleLine);
@@ -116,23 +117,23 @@ export function RowsScene({ frame, labels }: ActionProps) {
   const seatTextOpacity = grow(frame, 60, 66);
   const codeTextOpacity = grow(frame, 68, 74);
   return (
-    <svg viewBox={PAIRING_ALTERNATIVE_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={PAIRING_ALTERNATIVE_VIEW} style={FULL_SIZE}>
       <ColumnHeads odds={odds} />
-      <text {...ROWS_SCENE.oddHeading} opacity={odds}>
+      <Drawing.Text {...ROWS_SCENE.oddHeading} opacity={odds}>
         {labels.oddHeader}
-      </text>
+      </Drawing.Text>
       <RowHeads frame={frame} labels={labels} />
       {productCells}
-      <text {...ROWS_SCENE.titleText} opacity={titleTextOpacity}>
+      <Drawing.Text {...ROWS_SCENE.titleText} opacity={titleTextOpacity}>
         {labels.rowsTitle}
-      </text>
-      <text {...ROWS_SCENE.seatText} opacity={seatTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...ROWS_SCENE.seatText} opacity={seatTextOpacity}>
         {labels.seatFormula}
-      </text>
-      <text {...ROWS_SCENE.codeText} opacity={codeTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...ROWS_SCENE.codeText} opacity={codeTextOpacity}>
         {labels.codeFormula}
-      </text>
+      </Drawing.Text>
       {exampleLines}
-    </svg>
+    </Drawing.Canvas>
   );
 }

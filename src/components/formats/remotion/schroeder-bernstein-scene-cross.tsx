@@ -21,6 +21,7 @@ import {
   writeNumber,
 } from "./schroeder-bernstein-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderBoatInput {
   from: { x: number; y: number };
@@ -87,16 +88,16 @@ export function CrossScene({ frame, labels, direction }: CrossSceneProps) {
   const titleTextOpacity = grow(frame, 0, 10);
   const resultTextOpacity = grow(frame, 86, 96);
   return (
-    <svg viewBox={SCHROEDER_BERNSTEIN_VIEW} style={FULL_SIZE}>
-      <text {...CROSS_SCENE.titleText} opacity={titleTextOpacity}>
+    <Drawing.Canvas viewBox={SCHROEDER_BERNSTEIN_VIEW} style={FULL_SIZE}>
+      <Drawing.Text {...CROSS_SCENE.titleText} opacity={titleTextOpacity}>
         {sceneTitle}
-      </text>
+      </Drawing.Text>
       <Harbours labels={labels} emptyTernate={emptyTernate} emptyTidore={emptyTidore} fade={tag} />
       {fleet}
       {emptyTags}
-      <text {...CROSS_SCENE.resultText} opacity={resultTextOpacity}>
+      <Drawing.Text {...CROSS_SCENE.resultText} opacity={resultTextOpacity}>
         {sceneResult}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

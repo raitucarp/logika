@@ -1,6 +1,7 @@
 "use client";
 
 import { HUE } from "./count-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const JALI_Y = 282;
 
@@ -26,14 +27,14 @@ export function JaliSvg({ x }: JaliSvgProps) {
   const peciX = x - 7;
   const scrollRollX = x + 12;
   return (
-    <g>
-      <rect x={bodyX} {...JALI_SVG.body} />
-      <rect x={sashX} {...JALI_SVG.sash} />
-      <rect x={leftLegX} {...JALI_SVG.leg} />
-      <rect x={rightLegX} {...JALI_SVG.leg} />
-      <circle cx={x} {...JALI_SVG.head} />
-      <rect x={peciX} {...JALI_SVG.peci} />
-      <rect x={scrollRollX} {...JALI_SVG.scrollRoll} />
-    </g>
+    <Drawing.Group>
+      <Drawing.Rectangle x={bodyX} {...JALI_SVG.body} />
+      <Drawing.Rectangle x={sashX} {...JALI_SVG.sash} />
+      <Drawing.Rectangle x={leftLegX} {...JALI_SVG.leg} />
+      <Drawing.Rectangle x={rightLegX} {...JALI_SVG.leg} />
+      <Drawing.Circle cx={x} {...JALI_SVG.head} />
+      <Drawing.Rectangle x={peciX} {...JALI_SVG.peci} />
+      <Drawing.Rectangle x={scrollRollX} {...JALI_SVG.scrollRoll} />
+    </Drawing.Group>
   );
 }

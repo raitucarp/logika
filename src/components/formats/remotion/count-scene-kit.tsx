@@ -4,6 +4,7 @@ import React from "react";
 import { match } from "ts-pattern";
 import { constant, round } from "lodash-es";
 import { HUE } from "./count-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const SCROLL_SVG = {
   sheet: { height: 24, rx: 5 },
@@ -32,14 +33,14 @@ export function ScrollSvg({ x, y, text, tone = "plain", width = 72, opacity = 1 
   const rightRoll = { x: x + width / 2 - 2, y: y - 14 };
   const groupTextY = y + 5;
   return (
-    <g opacity={scrollOpacity}>
-      <rect {...sheet} {...SCROLL_SVG.sheet} fill={paper} />
-      <rect {...leftRoll} {...SCROLL_SVG.roll} />
-      <rect {...rightRoll} {...SCROLL_SVG.roll} />
-      <text x={x} y={groupTextY} {...SCROLL_SVG.groupText}>
+    <Drawing.Group opacity={scrollOpacity}>
+      <Drawing.Rectangle {...sheet} {...SCROLL_SVG.sheet} fill={paper} />
+      <Drawing.Rectangle {...leftRoll} {...SCROLL_SVG.roll} />
+      <Drawing.Rectangle {...rightRoll} {...SCROLL_SVG.roll} />
+      <Drawing.Text x={x} y={groupTextY} {...SCROLL_SVG.groupText}>
         {text}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }
 
@@ -65,15 +66,15 @@ export function CellSvg({ x, y, isOn, ring = 0, tone = "green", opacity = 1 }: C
     .with({ tone: "coral" }, constant(HUE.coral))
     .otherwise(constant(HUE.green));
   const checkMarkPath = `M${x + 10} ${y + 13} l5 5 l9 -10`;
-  const tick = isOn ? <path d={checkMarkPath} {...CELL_SVG.checkMark} /> : null;
+  const tick = isOn ? <Drawing.Path d={checkMarkPath} {...CELL_SVG.checkMark} /> : null;
   const ringFrame = { x: x - 3, y: y - 3, opacity: round(ring, 2) };
-  const diagonalRing = ring > 0 ? <rect {...ringFrame} {...CELL_SVG.ringFrame} /> : null;
+  const diagonalRing = ring > 0 ? <Drawing.Rectangle {...ringFrame} {...CELL_SVG.ringFrame} /> : null;
   const cellOpacity = round(opacity, 2);
   return (
-    <g opacity={cellOpacity}>
-      <rect x={x} y={y} {...CELL_SVG.box} fill={fill} />
+    <Drawing.Group opacity={cellOpacity}>
+      <Drawing.Rectangle x={x} y={y} {...CELL_SVG.box} fill={fill} />
       {tick}
       {diagonalRing}
-    </g>
+    </Drawing.Group>
   );
 }

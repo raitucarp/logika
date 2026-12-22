@@ -4,6 +4,7 @@ import React from "react";
 import { filter, join, map, round, split, trim, includes } from "lodash-es";
 import { RUNNING_KAMPUNG, RUNNING_SHORTS, type Grid, type Members } from "../labs/count-math";
 import type { StageLabels } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const COUNT_VIEW = "0 0 880 330";
 
@@ -66,9 +67,9 @@ interface HouseSvgProps {
 /** A small Betawi house seen from the front: plinth, wall, green door, red gable roof with a white fringe, and its mark. */
 export function HouseSvg({ x, y, mark, isLit = false, glow = 0 }: HouseSvgProps) {
   const halo = { cx: x, cy: y - 18, r: round(30 + glow * 6, 2), opacity: round(glow * 0.25, 2) };
-  const glowHalo = glow > 0 ? <circle {...halo} fill={HUE.gold} /> : null;
+  const glowHalo = glow > 0 ? <Drawing.Circle {...halo} fill={HUE.gold} /> : null;
   const lamp = { cx: x + 13, cy: y - 21 };
-  const doorLamp = isLit ? <circle {...lamp} {...HOUSE_SVG.lamp} /> : null;
+  const doorLamp = isLit ? <Drawing.Circle {...lamp} {...HOUSE_SVG.lamp} /> : null;
   const plinth = { x: x - 22, y: y - 4 };
   const wall = { x: x - 18, y: y - 30 };
   const door = { x: x - 5, y: y - 22 };
@@ -76,17 +77,17 @@ export function HouseSvg({ x, y, mark, isLit = false, glow = 0 }: HouseSvgProps)
   const fringePath = `M${x - 24} ${y - 28} h48`;
   const markTextY = y + 20;
   return (
-    <g>
+    <Drawing.Group>
       {glowHalo}
-      <rect {...plinth} {...HOUSE_SVG.plinth} />
-      <rect {...wall} {...HOUSE_SVG.wall} />
-      <rect {...door} {...HOUSE_SVG.door} />
-      <path d={roofPath} fill={HUE.roof} />
-      <path d={fringePath} {...HOUSE_SVG.fringe} />
+      <Drawing.Rectangle {...plinth} {...HOUSE_SVG.plinth} />
+      <Drawing.Rectangle {...wall} {...HOUSE_SVG.wall} />
+      <Drawing.Rectangle {...door} {...HOUSE_SVG.door} />
+      <Drawing.Path d={roofPath} fill={HUE.roof} />
+      <Drawing.Path d={fringePath} {...HOUSE_SVG.fringe} />
       {doorLamp}
-      <text x={x} y={markTextY} {...HOUSE_SVG.markText}>
+      <Drawing.Text x={x} y={markTextY} {...HOUSE_SVG.markText}>
         {mark}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }

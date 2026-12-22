@@ -16,6 +16,7 @@ import {
 } from "./function-kind-scene-kit-parts";
 import type { SceneTone } from "./prop-scene-kit-parts";
 import type { PanelArrow } from "./function-kind-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const PANEL_DOT = {
   ringCircle: { r: DOT_RADIUS + 7, fill: "none", strokeWidth: "3", strokeDasharray: "6 4" },
@@ -81,21 +82,21 @@ export function MappingPanel({
   const arrowHeads = map(ARROW_TONES, renderArrowHead);
   const titleText = { x: x + width / 2, y: y - 12 };
   const panelTitle = title ? (
-    <text {...titleText} {...MAPPING_PANEL.titleText}>
+    <Drawing.Text {...titleText} {...MAPPING_PANEL.titleText}>
       {title}
-    </text>
+    </Drawing.Text>
   ) : null;
   const leftTextY = y + 14;
   const leftCaption = leftLabel ? (
-    <text x={labelX} y={leftTextY} {...MAPPING_PANEL.leftText}>
+    <Drawing.Text x={labelX} y={leftTextY} {...MAPPING_PANEL.leftText}>
       {leftLabel}
-    </text>
+    </Drawing.Text>
   ) : null;
   const rightTextY = y + 14;
   const rightCaption = rightLabel ? (
-    <text x={radiusX} y={rightTextY} {...MAPPING_PANEL.rightText}>
+    <Drawing.Text x={radiusX} y={rightTextY} {...MAPPING_PANEL.rightText}>
       {rightLabel}
-    </text>
+    </Drawing.Text>
   ) : null;
   const renderPanelArrow = (arrow: PanelArrow) => {
     const from = find(left, { id: arrow.from });
@@ -126,8 +127,8 @@ export function MappingPanel({
   );
   const materials = map(right, renderMaterial);
   return (
-    <g>
-      <defs>{arrowHeads}</defs>
+    <Drawing.Group>
+      <Drawing.Definitions>{arrowHeads}</Drawing.Definitions>
       {panelTitle}
       {leftCaption}
       {rightCaption}
@@ -136,7 +137,7 @@ export function MappingPanel({
       {panelArrows}
       {dancers}
       {materials}
-    </g>
+    </Drawing.Group>
   );
 }
 

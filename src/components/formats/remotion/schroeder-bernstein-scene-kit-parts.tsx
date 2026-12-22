@@ -3,6 +3,7 @@
 import React from "react";
 import { filter, map, range, round, some } from "lodash-es";
 import { ade, hamid, writeNumber } from "@/components/assembly3d/sculpt-korakora-example";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const SCHROEDER_BERNSTEIN_VIEW = "0 0 880 330";
 
@@ -92,11 +93,11 @@ export function BerthSvg({ x, y, label, isUp, empty = 0 }: BerthSvgProps) {
   const labelY = isUp ? y - 24 : y + 38;
   const plank = { x: x - 30, y: y - 15 };
   return (
-    <g>
-      <rect {...plank} {...BERTH_SVG.plank} stroke={berthStroke} strokeDasharray={berthDash} />
-      <text x={x} y={labelY} {...BERTH_SVG.berthText}>
+    <Drawing.Group>
+      <Drawing.Rectangle {...plank} {...BERTH_SVG.plank} stroke={berthStroke} strokeDasharray={berthDash} />
+      <Drawing.Text x={x} y={labelY} {...BERTH_SVG.berthText}>
         {label}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }

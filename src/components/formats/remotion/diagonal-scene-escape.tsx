@@ -20,6 +20,7 @@ import {
 import { TEXT_X } from "./diagonal-scene-flip";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { Bit } from "../labs/diagonal-math";
+import * as Drawing from "@/components/ui/Drawing";
 
 const START = 6;
 const PER = 12;
@@ -61,10 +62,10 @@ export function EscapeScene({ frame, labels }: ActionProps) {
       label: fill(labels.rowName ?? "s{{k}}", { k: subscript(index + 1) }),
     } as const;
     return (
-      <g key={index} opacity={rowOpacity}>
+      <Drawing.Group key={index} opacity={rowOpacity}>
         <RowName {...songName} color={rowColor} />
         {rowBars}
-      </g>
+      </Drawing.Group>
     );
   };
 
@@ -77,14 +78,14 @@ export function EscapeScene({ frame, labels }: ActionProps) {
   const tuneBars = map(range(1, rows + 1), renderTuneBar);
   const checkLine =
     songNumber > 0 && !isDone ? (
-      <text {...ESCAPE_SCENE.checkText}>
+      <Drawing.Text {...ESCAPE_SCENE.checkText}>
         {fill(labels.checkLine ?? "{{k}}", {
           k: subscript(songNumber),
           n: songNumber,
           b: book[songNumber - 1]?.[songNumber - 1] ?? 0,
           f: tune[songNumber - 1] ?? 0,
         })}
-      </text>
+      </Drawing.Text>
     ) : null;
   const verdictOpacity = isDone ? grow(frame, end, end + 8) : 0;
   const reasonOpacity = isDone ? grow(frame, end + 8, end + 16) : 0;
@@ -92,23 +93,23 @@ export function EscapeScene({ frame, labels }: ActionProps) {
   const rule = { x2: cellX(rows) + 34, y1: tuneY(rows) - 8, y2: tuneY(rows) - 8 };
   const tuneNameLabel = labels.tuneName ?? "s̄";
   return (
-    <svg viewBox={DIAGONAL_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={DIAGONAL_VIEW} style={FULL_SIZE}>
       <BeatHeads rows={rows} />
       {bookRows}
-      <line {...ESCAPE_SCENE.rule} {...rule} />
+      <Drawing.Line {...ESCAPE_SCENE.rule} {...rule} />
       <RowName y={tuneY(rows)} label={tuneNameLabel} color={HUE.teal} />
       {tuneBars}
-      <text {...ESCAPE_SCENE.checkTitle}>{labels.checkTitle}</text>
+      <Drawing.Text {...ESCAPE_SCENE.checkTitle}>{labels.checkTitle}</Drawing.Text>
       {checkLine}
-      <text {...ESCAPE_SCENE.verdictText} opacity={verdictOpacity}>
+      <Drawing.Text {...ESCAPE_SCENE.verdictText} opacity={verdictOpacity}>
         {labels.escapeStamp}
-      </text>
-      <text {...ESCAPE_SCENE.setText} opacity={reasonOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...ESCAPE_SCENE.setText} opacity={reasonOpacity}>
         {fill(labels.setLine ?? "{{list}}", { list: join(members, ", ") })}
-      </text>
-      <text {...ESCAPE_SCENE.noteText} opacity={resultOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...ESCAPE_SCENE.noteText} opacity={resultOpacity}>
         {labels.setNote}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

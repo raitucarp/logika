@@ -8,6 +8,7 @@ import { Stamp } from "./function-graph-scene-kit";
 import { ClothSvg } from "./function-graph-scene-cloth";
 import { FUNCTION_GRAPH_VIEW, HUE, exampleOf } from "./function-graph-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface IsNotEmptyColumnInput {
   x: string;
@@ -74,7 +75,7 @@ export function LightScene({ frame, labels }: ActionProps) {
     };
     const panelKey = title ?? index;
     return (
-      <g key={panelKey}>
+      <Drawing.Group key={panelKey}>
         <ClothSvg
           x={X[index]}
           y={Y}
@@ -85,16 +86,16 @@ export function LightScene({ frame, labels }: ActionProps) {
           dots={clothDots}
           columnFill={columnFill}
         />
-        <rect {...beam} {...LIGHT_SCENE.beam} />
+        <Drawing.Rectangle {...beam} {...LIGHT_SCENE.beam} />
         <Stamp {...verdict} {...LIGHT_SCENE.verdict} text={stamp} color={stampColor} />
-      </g>
+      </Drawing.Group>
     );
   };
 
   const clothPanels = map(cloths, renderClothPanel);
   return (
-    <svg viewBox={FUNCTION_GRAPH_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={FUNCTION_GRAPH_VIEW} style={FULL_SIZE}>
       {clothPanels}
-    </svg>
+    </Drawing.Canvas>
   );
 }

@@ -1,10 +1,11 @@
 "use client";
 
 import React from "react";
-import { constant, map, range, round, toNumber, trim } from "lodash-es";
+import { constant, isNaN, map, range, round, toNumber, trim } from "lodash-es";
 import { match } from "ts-pattern";
 import { clanHue, clanShape, markPath } from "../labs/pairing-alternative-clans";
 import type { StageLabels } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const PAIRING_ALTERNATIVE_VIEW = "0 0 880 330";
 
@@ -24,7 +25,7 @@ export const HUE = {
 
 const number = (raw: string | undefined, fallback: number) => {
   const parsedNumber = toNumber(trim(raw ?? ""));
-  return raw === undefined || Number.isNaN(parsedNumber) ? fallback : parsedNumber;
+  return raw === undefined || isNaN(parsedNumber) ? fallback : parsedNumber;
 };
 
 /** The running example from the stage labels: seats shown, the seat read back, and the seats of the j row. */
@@ -49,7 +50,12 @@ interface MarkSvgProps {
 export function MarkSvg({ x, y, clan, radius = 9 }: MarkSvgProps) {
   const emblemTransform = `translate(${round(x, 2)} ${round(y, 2)})`;
   return (
-    <path d={markPath(clanShape(clan), radius)} transform={emblemTransform} fill={clanHue(clan)} {...MARK_SVG_EMBLEM} />
+    <Drawing.Path
+      d={markPath(clanShape(clan), radius)}
+      transform={emblemTransform}
+      fill={clanHue(clan)}
+      {...MARK_SVG_EMBLEM}
+    />
   );
 }
 
@@ -92,9 +98,9 @@ export function HullSvg({ x, y, cell, seats, cellOf, bowLabel }: HullSvgProps) {
   const height = cell + 22;
   const bowText = { x: x - 30, y: y - 8 };
   const bowCaption = bowLabel ? (
-    <text {...bowText} {...HULL_SVG.bowText}>
+    <Drawing.Text {...bowText} {...HULL_SVG.bowText}>
       {bowLabel}
-    </text>
+    </Drawing.Text>
   ) : null;
   const renderSeatCell = (seat: number) => {
     const otherCell = cellOf(seat);
@@ -107,28 +113,28 @@ export function HullSvg({ x, y, cell, seats, cellOf, bowLabel }: HullSvgProps) {
     const seatBox = { x: centerX + 2, y: y + 11, width: cell - 4, height: cell };
     const seatText = { x: centerX + cell / 2, y: y + 27 };
     return (
-      <g key={seat}>
-        <rect
+      <Drawing.Group key={seat}>
+        <Drawing.Rectangle
           {...seatBox}
           {...HULL_SVG.seatBox}
           fill={seatFill(otherCell.tone)}
           stroke={seatStroke}
           strokeDasharray={seatDash}
         />
-        <text {...seatText} {...HULL_SVG.seatText}>
+        <Drawing.Text {...seatText} {...HULL_SVG.seatText}>
           {seat}
-        </text>
+        </Drawing.Text>
         {clanMark}
-      </g>
+      </Drawing.Group>
     );
   };
   const seatCells = map(range(1, seats + 1), renderSeatCell);
   const hullPath = `M${x - 34} ${y + height / 2} Q${x} ${y - 6} ${x + 20} ${y} H${x + width - 20} Q${x + width} ${y - 6} ${x + width + 26} ${y + height / 2} Q${x + width} ${y + height + 6} ${x + width - 20} ${y + height} H${x + 20} Q${x} ${y + height + 6} ${x - 34} ${y + height / 2} Z`;
   return (
-    <g>
-      <path d={hullPath} {...HULL_SVG.hull} />
+    <Drawing.Group>
+      <Drawing.Path d={hullPath} {...HULL_SVG.hull} />
       {bowCaption}
       {seatCells}
-    </g>
+    </Drawing.Group>
   );
 }

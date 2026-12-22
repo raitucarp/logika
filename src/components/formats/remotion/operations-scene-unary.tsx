@@ -6,6 +6,7 @@ import { MiniGraph } from "./prop-scene-graph";
 import { TONE_HEX, grow, type SceneArrow } from "./prop-scene-kit-parts";
 import { FULL_SIZE, type ActionProps, type StageLabels } from "./stage-kit";
 import type { NodeRingsProps, RenderOperationPanelInput } from "./operations-scene-unary-types";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const OPERATIONS_VIEW = "0 0 880 330";
 const PANEL_WIDTH = 240;
@@ -23,7 +24,7 @@ export function NodeRings({ ids, ringed, left, top, width, tone, progress }: Nod
   const renderNodeRing = (id: string) => {
     const ringCircleRadius = (GRAPH.node + 9) * scale;
     return (
-      <circle
+      <Drawing.Circle
         key={id}
         cx={left + at[id].x * scale}
         cy={top + at[id].y * scale}
@@ -34,7 +35,7 @@ export function NodeRings({ ids, ringed, left, top, width, tone, progress }: Nod
     );
   };
   const nodeRings = map(ringed, renderNodeRing);
-  return <g opacity={progress}>{nodeRings}</g>;
+  return <Drawing.Group opacity={progress}>{nodeRings}</Drawing.Group>;
 }
 
 const UNARY_SCENE = {
@@ -125,17 +126,17 @@ export function UnaryScene({ frame, labels }: ActionProps) {
   const restrictTextOpacity = grow(frame, 44, 56);
   const resultTextOpacity = grow(frame, 74, 86);
   return (
-    <svg viewBox={OPERATIONS_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={OPERATIONS_VIEW} style={FULL_SIZE}>
       {operationPanels}
       <NodeRings ids={ids} ringed={keptMembers} {...UNARY_SCENE.restrictRings} progress={restrictRingsProgress} />
       <NodeRings ids={ids} ringed={appliedMembers} {...UNARY_SCENE.applyRings} progress={applyRingsProgress} />
       <NodeRings ids={ids} ringed={[innerFirst, second]} {...UNARY_SCENE.resultRings} progress={resultRingsProgress} />
-      <text {...UNARY_SCENE.restrictText} opacity={restrictTextOpacity}>
+      <Drawing.Text {...UNARY_SCENE.restrictText} opacity={restrictTextOpacity}>
         {labels.restrictSet}
-      </text>
-      <text {...UNARY_SCENE.resultText} opacity={resultTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...UNARY_SCENE.resultText} opacity={resultTextOpacity}>
         {labels.imageResult}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

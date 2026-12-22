@@ -5,6 +5,7 @@ import { map, round, includes } from "lodash-es";
 import { writeNumber } from "@/components/assembly3d/sculpt-korakora-example";
 import type { StageLabels } from "./stage-kit";
 import { HUE, TERNATE, TIDORE, ROW, slotX, MORE_X, BerthSvg } from "./schroeder-bernstein-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const BOAT_SVG = {
   booms: { stroke: HUE.muted, strokeWidth: "2" },
@@ -27,13 +28,13 @@ export function BoatSvg({ x, y, label, color, opacity = 1 }: BoatSvgProps) {
   const hullPath = `M${x - 28} ${y} Q ${x} ${y - 16} ${x + 28} ${y} Q ${x} ${y + 16} ${x - 28} ${y} Z`;
   const boatTextY = y + 6;
   return (
-    <g opacity={boatOpacity}>
-      <line {...booms} {...BOAT_SVG.booms} />
-      <path d={hullPath} fill={color} {...BOAT_SVG.hull} />
-      <text x={x} y={boatTextY} {...BOAT_SVG.boatText}>
+    <Drawing.Group opacity={boatOpacity}>
+      <Drawing.Line {...booms} {...BOAT_SVG.booms} />
+      <Drawing.Path d={hullPath} fill={color} {...BOAT_SVG.hull} />
+      <Drawing.Text x={x} y={boatTextY} {...BOAT_SVG.boatText}>
         {label}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }
 
@@ -51,9 +52,9 @@ interface TagSvgProps {
 export function TagSvg({ x, y, text, color, opacity }: TagSvgProps) {
   const tagTextOpacity = round(opacity, 2);
   return (
-    <text x={x} y={y} {...TAG_SVG_TAG_TEXT} fill={color} opacity={tagTextOpacity}>
+    <Drawing.Text x={x} y={y} {...TAG_SVG_TAG_TEXT} fill={color} opacity={tagTextOpacity}>
       {text}
-    </text>
+    </Drawing.Text>
   );
 }
 
@@ -118,13 +119,13 @@ export function Harbours({ labels, emptyTernate = [], emptyTidore = [], fade = 1
   };
   const tidoreBerths = map(TIDORE, renderTidoreBerth);
   return (
-    <g>
-      <text {...HARBOURS.ternateName}>{labels.ternateRow}</text>
-      <text {...HARBOURS.tidoreName}>{labels.tidoreRow}</text>
+    <Drawing.Group>
+      <Drawing.Text {...HARBOURS.ternateName}>{labels.ternateRow}</Drawing.Text>
+      <Drawing.Text {...HARBOURS.tidoreName}>{labels.tidoreRow}</Drawing.Text>
       {ternateBerths}
       {tidoreBerths}
-      <text {...HARBOURS.ternateMore}>…</text>
-      <text {...HARBOURS.tidoreMore}>…</text>
-    </g>
+      <Drawing.Text {...HARBOURS.ternateMore}>…</Drawing.Text>
+      <Drawing.Text {...HARBOURS.tidoreMore}>…</Drawing.Text>
+    </Drawing.Group>
   );
 }

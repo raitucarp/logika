@@ -3,6 +3,7 @@
 import { filter, flatMap, map, range, split, trim } from "lodash-es";
 import { type ActionProps } from "./stage-kit";
 import { PairCards, RELATION_SET_PAIRS_SCENE } from "./relation-set-pairs-scene-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface CheckPassingAndIndexBelowCursorInput {
   isPassing: boolean;
@@ -59,26 +60,26 @@ export function RelationSetPairsScene({ frame, labels }: ActionProps) {
 
   const summaryBadge =
     cursor >= pairs.length ? (
-      <g {...RELATION_SET_PAIRS_SCENE.summary}>
-        <rect {...RELATION_SET_PAIRS_SCENE.summaryPlate} />
-        <text {...RELATION_SET_PAIRS_SCENE.summaryText}>{labels.iffLine}</text>
-      </g>
+      <Drawing.Group {...RELATION_SET_PAIRS_SCENE.summary}>
+        <Drawing.Rectangle {...RELATION_SET_PAIRS_SCENE.summaryPlate} />
+        <Drawing.Text {...RELATION_SET_PAIRS_SCENE.summaryText}>{labels.iffLine}</Drawing.Text>
+      </Drawing.Group>
     ) : null;
   return (
-    <svg {...RELATION_SET_PAIRS_SCENE.canvas}>
-      <text {...RELATION_SET_PAIRS_SCENE.poolTitle}>{labels.poolTitle}</text>
+    <Drawing.Canvas {...RELATION_SET_PAIRS_SCENE.canvas}>
+      <Drawing.Text {...RELATION_SET_PAIRS_SCENE.poolTitle}>{labels.poolTitle}</Drawing.Text>
       <PairCards pairs={pairs} cursor={cursor} memberCount={length} baseSet={baseSet} labels={labels} />
 
-      <g {...RELATION_SET_PAIRS_SCENE.rule}>
-        <path {...RELATION_SET_PAIRS_SCENE.ruleArrow} />
-        <text {...RELATION_SET_PAIRS_SCENE.ruleText}>{labels.ruleText}</text>
-      </g>
+      <Drawing.Group {...RELATION_SET_PAIRS_SCENE.rule}>
+        <Drawing.Path {...RELATION_SET_PAIRS_SCENE.ruleArrow} />
+        <Drawing.Text {...RELATION_SET_PAIRS_SCENE.ruleText}>{labels.ruleText}</Drawing.Text>
+      </Drawing.Group>
 
-      <rect {...RELATION_SET_PAIRS_SCENE.bag} />
-      <text {...RELATION_SET_PAIRS_SCENE.bagTitle}>{labels.bagTitle}</text>
+      <Drawing.Rectangle {...RELATION_SET_PAIRS_SCENE.bag} />
+      <Drawing.Text {...RELATION_SET_PAIRS_SCENE.bagTitle}>{labels.bagTitle}</Drawing.Text>
       <PassedCards baseSet={baseSet} pairs={pairs} cursor={cursor} />
 
       {summaryBadge}
-    </svg>
+    </Drawing.Canvas>
   );
 }

@@ -22,6 +22,7 @@ import {
 } from "@/components/assembly3d/sculpt-kerinci-example";
 import { GlassSvg, HUE, Line, RATIONAL_VIEW } from "./rational-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const X = 40;
 const rowY = (index: number) => 46 + index * 58;
@@ -104,7 +105,7 @@ export function BlendScene({ frame, labels }: ActionProps) {
   const orderRowShow = grow(frame, 68, 80);
   const wholeRowShow = grow(frame, 86, 98);
   return (
-    <svg viewBox={RATIONAL_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={RATIONAL_VIEW} style={FULL_SIZE}>
       <Row
         {...BLEND_SCENE.sumRow}
         text={fill(labels.sumRow, sum)}
@@ -126,6 +127,6 @@ export function BlendScene({ frame, labels }: ActionProps) {
       />
       <Row {...BLEND_SCENE.orderRow} text={fill(labels.orderRow, order)} show={orderRowShow} />
       <Row {...BLEND_SCENE.wholeRow} text={whole} show={wholeRowShow} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

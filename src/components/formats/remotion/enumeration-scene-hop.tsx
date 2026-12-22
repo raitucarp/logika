@@ -9,6 +9,7 @@ import { MistDefinitions, RunnerSvg } from "./enumeration-scene-kit";
 import { GallerySvg } from "./enumeration-scene-gallery";
 import { ENUMERATION_VIEW, HUE, doorX, type DoorState } from "./enumeration-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderHopArcInput {
   progress: number;
@@ -81,35 +82,35 @@ export function HopScene({ frame, labels }: ActionProps) {
     const numberTextX = 90 + (column - 1) * 52;
     const valueTextX = 90 + (column - 1) * 52;
     return (
-      <g key={column} opacity={reached(frame, column)}>
-        <text x={numberTextX} {...HOP_SCENE.numberText}>
+      <Drawing.Group key={column} opacity={reached(frame, column)}>
+        <Drawing.Text x={numberTextX} {...HOP_SCENE.numberText}>
           {column}
-        </text>
-        <text x={valueTextX} {...HOP_SCENE.valueText}>
+        </Drawing.Text>
+        <Drawing.Text x={valueTextX} {...HOP_SCENE.valueText}>
           {hop(column)}
-        </text>
-      </g>
+        </Drawing.Text>
+      </Drawing.Group>
     );
   };
   const countColumns = map(columns, renderColumn);
   const moreTextOpacity = reached(frame, 10);
   const hopStampProgress = grow(frame, 100, 106);
   return (
-    <svg viewBox={ENUMERATION_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={ENUMERATION_VIEW} style={FULL_SIZE}>
       <MistDefinitions />
       <GallerySvg {...HOP_SCENE.gallery} stateOf={stateOf} />
-      <text {...HOP_SCENE.titleText}>{labels.rowHop}</text>
+      <Drawing.Text {...HOP_SCENE.titleText}>{labels.rowHop}</Drawing.Text>
       {hopArcs}
       {hopRunner}
-      <g {...HOP_SCENE.table}>
-        <text {...HOP_SCENE.turnHead}>{labels.turnRow}</text>
-        <text {...HOP_SCENE.valueHead}>{labels.valueRow}</text>
+      <Drawing.Group {...HOP_SCENE.table}>
+        <Drawing.Text {...HOP_SCENE.turnHead}>{labels.turnRow}</Drawing.Text>
+        <Drawing.Text {...HOP_SCENE.valueHead}>{labels.valueRow}</Drawing.Text>
         {countColumns}
-        <text {...HOP_SCENE.moreText} opacity={moreTextOpacity}>
+        <Drawing.Text {...HOP_SCENE.moreText} opacity={moreTextOpacity}>
           …
-        </text>
-      </g>
+        </Drawing.Text>
+      </Drawing.Group>
       <Stamp {...HOP_SCENE.hopStamp} text={labels.hopStamp} progress={hopStampProgress} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

@@ -8,6 +8,7 @@ import { nobodysList, type Grid, type Members } from "../labs/count-math";
 import { CellSvg } from "./count-scene-kit";
 import { COUNT_VIEW, HUE, exampleOf, plainGroup } from "./count-scene-kit-parts";
 import { FULL_SIZE, type ActionProps, type StageLabels } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const X0 = 250;
 const Y0 = 44;
@@ -115,34 +116,33 @@ export function TableScene({ frame, labels }: ActionProps) {
     const columnMarkKey = `h${y}`;
     const columnMarkX = X0 + y * STEP + 17;
     return (
-      <text key={columnMarkKey} x={columnMarkX} {...TABLE_SCENE.columnMark}>
+      <Drawing.Text key={columnMarkKey} x={columnMarkX} {...TABLE_SCENE.columnMark}>
         {shorts[y]}
-      </text>
+      </Drawing.Text>
     );
   };
-
   const columnMarks = map(range(length), renderColumnMark);
 
   const flipTextOpacity = grow(frame, FLIP_AT, FLIP_AT + 6);
   const barLineText = { x: textX, y: barY + 18, opacity: grow(frame, flipAt(length), flipAt(length) + 6) };
   const noteText = { x: textX, y: barY + 46, opacity: grow(frame, flipAt(length) + 10, flipAt(length) + 16) };
   return (
-    <svg viewBox={COUNT_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={COUNT_VIEW} style={FULL_SIZE}>
       {columnMarks}
       <ListRows frame={frame} grid={grid} ring={ring} shorts={shorts} labels={labels} />
       <FlippedBar frame={frame} bar={bar} flipAt={flipAt} barY={barY} labels={labels} />
-      <text x={textX} {...TABLE_SCENE.diagonalText} opacity={ring}>
+      <Drawing.Text x={textX} {...TABLE_SCENE.diagonalText} opacity={ring}>
         {labels.diagTitle}
-      </text>
-      <text x={textX} {...TABLE_SCENE.flipText} opacity={flipTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text x={textX} {...TABLE_SCENE.flipText} opacity={flipTextOpacity}>
         {labels.flipLine}
-      </text>
-      <text {...barLineText} {...TABLE_SCENE.barLineText}>
+      </Drawing.Text>
+      <Drawing.Text {...barLineText} {...TABLE_SCENE.barLineText}>
         {fill(labels.barLine ?? "", { bar: plainGroup(shorts, bar) })}
-      </text>
-      <text {...noteText} {...TABLE_SCENE.noteText}>
+      </Drawing.Text>
+      <Drawing.Text {...noteText} {...TABLE_SCENE.noteText}>
         {labels.barNote}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

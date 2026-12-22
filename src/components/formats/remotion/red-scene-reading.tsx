@@ -8,6 +8,7 @@ import { patternOf } from "../labs/red-math";
 import { BitSvg, CannonSvg, HUE, RED_VIEW, exampleOf, plainSet, pulse } from "./red-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { Bit } from "../labs/red-math";
+import * as Drawing from "@/components/ui/Drawing";
 
 const COUNT = 12;
 const X0 = 270;
@@ -45,13 +46,13 @@ export function ReadingScene({ frame, labels }: ActionProps) {
   const renderBit = (bit: Bit, index: number) => {
     const ringCircleCenterX = X0 + index * STEP + 18;
     const setRing =
-      bit === 1 ? <circle cx={ringCircleCenterX} {...READING_SCENE.ringCircle} opacity={circled} /> : null;
+      bit === 1 ? <Drawing.Circle cx={ringCircleCenterX} {...READING_SCENE.ringCircle} opacity={circled} /> : null;
     const readBitOpacity = grow(frame, FIRE_AT + index * GAP, FIRE_AT + index * GAP + 4);
     return (
-      <g key={index}>
+      <Drawing.Group key={index}>
         <BitSvg x={X0 + index * STEP} {...READING_SCENE.readBit} bit={bit} opacity={readBitOpacity} />
         {setRing}
-      </g>
+      </Drawing.Group>
     );
   };
   const readBits = map(bits, renderBit);
@@ -59,21 +60,21 @@ export function ReadingScene({ frame, labels }: ActionProps) {
   const matchTextOpacity = grow(frame, 74, 82);
   const ontoTextOpacity = grow(frame, 88, 96);
   return (
-    <svg viewBox={RED_VIEW} style={FULL_SIZE}>
-      <text {...READING_SCENE.titleText}>{labels.readTitle}</text>
+    <Drawing.Canvas viewBox={RED_VIEW} style={FULL_SIZE}>
+      <Drawing.Text {...READING_SCENE.titleText}>{labels.readTitle}</Drawing.Text>
       {cannons}
-      <text {...READING_SCENE.sheetText}>{labels.sheetLabel}</text>
+      <Drawing.Text {...READING_SCENE.sheetText}>{labels.sheetLabel}</Drawing.Text>
       {readBits}
-      <text {...READING_SCENE.moreText}>…</text>
-      <text {...READING_SCENE.readText} opacity={readTextOpacity}>
+      <Drawing.Text {...READING_SCENE.moreText}>…</Drawing.Text>
+      <Drawing.Text {...READING_SCENE.readText} opacity={readTextOpacity}>
         {fill(labels.readLine ?? "", { set })}
-      </text>
-      <text {...READING_SCENE.matchText} opacity={matchTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...READING_SCENE.matchText} opacity={matchTextOpacity}>
         {labels.matchLine}
-      </text>
-      <text {...READING_SCENE.ontoText} opacity={ontoTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...READING_SCENE.ontoText} opacity={ontoTextOpacity}>
         {labels.ontoLine}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

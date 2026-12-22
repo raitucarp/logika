@@ -7,6 +7,7 @@ import { classHex } from "@/components/formats/labs/equivalence-palette";
 import { CLAMP, grow } from "./prop-scene-kit-parts";
 import { EQUIVALENCE_VIEW } from "./equivalence-scene-axioms";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderHouseMarkInput {
   groupIndex: number;
@@ -87,15 +88,20 @@ export function ClassesScene({ frame, labels }: ActionProps) {
     const clusterOpacity = grow(frame, 40, 58);
     const classTextOpacity = grow(frame, 58, 72);
     return (
-      <g key={clusterKey} opacity={clusterOpacity}>
-        <ellipse cx={centreX(index)} {...CLASSES_SCENE.clusterOval} fill={classHex(index)} stroke={classHex(index)} />
-        <text x={centreX(index)} {...CLASSES_SCENE.clusterName} fill={classHex(index)}>
+      <Drawing.Group key={clusterKey} opacity={clusterOpacity}>
+        <Drawing.Ellipse
+          cx={centreX(index)}
+          {...CLASSES_SCENE.clusterOval}
+          fill={classHex(index)}
+          stroke={classHex(index)}
+        />
+        <Drawing.Text x={centreX(index)} {...CLASSES_SCENE.clusterName} fill={classHex(index)}>
           {groupNames[index]}
-        </text>
-        <text x={centreX(index)} {...CLASSES_SCENE.classText} fill={classHex(index)} opacity={classTextOpacity}>
-          [{group[0]}]<tspan {...CLASSES_SCENE.subscript}>R</tspan> = {setText(group)}
-        </text>
-      </g>
+        </Drawing.Text>
+        <Drawing.Text x={centreX(index)} {...CLASSES_SCENE.classText} fill={classHex(index)} opacity={classTextOpacity}>
+          [{group[0]}]<Drawing.TextRun {...CLASSES_SCENE.subscript}>R</Drawing.TextRun> = {setText(group)}
+        </Drawing.Text>
+      </Drawing.Group>
     );
   };
 
@@ -107,12 +113,12 @@ export function ClassesScene({ frame, labels }: ActionProps) {
   const houseMarks = map(houses, renderHouseMark);
   const quotientTextOpacity = grow(frame, 80, 94);
   return (
-    <svg viewBox={EQUIVALENCE_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={EQUIVALENCE_VIEW} style={FULL_SIZE}>
       {classClusters}
       {houseMarks}
-      <text {...CLASSES_SCENE.quotientText} opacity={quotientTextOpacity}>
+      <Drawing.Text {...CLASSES_SCENE.quotientText} opacity={quotientTextOpacity}>
         A/R = {`{ ${join(map(groups, setText), ", ")} }`}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

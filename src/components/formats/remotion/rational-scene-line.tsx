@@ -14,6 +14,7 @@ import { HUE, Line, RATIONAL_VIEW } from "./rational-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import { at, ClassLine, FIRST_LIMIT, SECOND_LIMIT } from "./rational-scene-line-parts";
 import { LINE_SCENE } from "./rational-scene-line-looks";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface IsInsideWindowInput {
   numerator: number;
@@ -61,7 +62,13 @@ export function LineScene({ frame, labels }: ActionProps) {
     const lightDotKey = `l${index}`;
     const lightDotOpacity = round(litLight(index), 2);
     return (
-      <circle key={lightDotKey} cx={at(pair).x} cy={at(pair).y} {...LINE_SCENE.lightDot} opacity={lightDotOpacity} />
+      <Drawing.Circle
+        key={lightDotKey}
+        cx={at(pair).x}
+        cy={at(pair).y}
+        {...LINE_SCENE.lightDot}
+        opacity={lightDotOpacity}
+      />
     );
   };
   const lightDots = map(light, renderPair);
@@ -75,10 +82,10 @@ export function LineScene({ frame, labels }: ActionProps) {
     const strongGroupOpacity = round(brightness, 2);
     const strongTextY = y - 10;
     return (
-      <g key={strongGroupKey} opacity={strongGroupOpacity}>
-        <circle cx={x} cy={y} {...LINE_SCENE.strongDot} />
+      <Drawing.Group key={strongGroupKey} opacity={strongGroupOpacity}>
+        <Drawing.Circle cx={x} cy={y} {...LINE_SCENE.strongDot} />
         <Line x={labelX} y={strongTextY} text={writePair(pair)} {...LINE_SCENE.strongText} anchor={labelAnchor} />
-      </g>
+      </Drawing.Group>
     );
   };
   const strongDots = map(strong, renderStrongDot);
@@ -88,15 +95,15 @@ export function LineScene({ frame, labels }: ActionProps) {
   const strongTagOpacity = grow(frame, 40, 50);
   const lightTagOpacity = grow(frame, 80, 90);
   return (
-    <svg viewBox={RATIONAL_VIEW} style={FULL_SIZE}>
-      <g opacity={boardOpacity}>
-        <rect {...LINE_SCENE.zeroBand} />
-        <line {...LINE_SCENE.axis} />
+    <Drawing.Canvas viewBox={RATIONAL_VIEW} style={FULL_SIZE}>
+      <Drawing.Group opacity={boardOpacity}>
+        <Drawing.Rectangle {...LINE_SCENE.zeroBand} />
+        <Drawing.Line {...LINE_SCENE.axis} />
         {gridMarks}
         <Line {...LINE_SCENE.axisText} text={labels.axisA} />
         <Line {...LINE_SCENE.zeroText} text={labels.zeroRow} />
         <Line {...LINE_SCENE.verticalText} text={labels.axisB} />
-      </g>
+      </Drawing.Group>
       <ClassLine pair={STRONG} color={HUE.gold} progress={strongLineProgress} />
       <ClassLine pair={LIGHT} color={HUE.teal} progress={lightLineProgress} />
       {lightDots}
@@ -111,6 +118,6 @@ export function LineScene({ frame, labels }: ActionProps) {
         text={fill(labels.lightTag, { a: writeNumber(LIGHT.numerator), b: writeNumber(LIGHT.denominator) })}
         opacity={lightTagOpacity}
       />
-    </svg>
+    </Drawing.Canvas>
   );
 }

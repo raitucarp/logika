@@ -8,6 +8,7 @@ import { TwoWayPanel, arrowsOf, listOf, rows } from "./inverse-scene-kit";
 import { INVERSE_VIEW } from "./inverse-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { WayArrow } from "./inverse-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderResultLineInput {
   at: number;
@@ -52,14 +53,14 @@ export function MeetScene({ frame, labels }: ActionProps) {
     const resultTextY = 112 + index * 76;
     const whyTextY = 140 + index * 76;
     return (
-      <g key={index} opacity={resultRowOpacity}>
-        <text {...MEET_SCENE.resultText} y={resultTextY}>
+      <Drawing.Group key={index} opacity={resultRowOpacity}>
+        <Drawing.Text {...MEET_SCENE.resultText} y={resultTextY}>
           {text}
-        </text>
-        <text {...MEET_SCENE.whyText} y={whyTextY}>
+        </Drawing.Text>
+        <Drawing.Text {...MEET_SCENE.whyText} y={whyTextY}>
           {why}
-        </text>
-      </g>
+        </Drawing.Text>
+      </Drawing.Group>
     );
   };
   const resultLines = map(lines, renderResultLine);
@@ -68,7 +69,7 @@ export function MeetScene({ frame, labels }: ActionProps) {
   const heightGroupOpacity = grow(frame, 42, 50);
   const verdictProgress = grow(frame, 90, 100);
   return (
-    <svg viewBox={INVERSE_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={INVERSE_VIEW} style={FULL_SIZE}>
       <TwoWayPanel
         {...MEET_SCENE.panel}
         left={rows(signs)}
@@ -79,16 +80,16 @@ export function MeetScene({ frame, labels }: ActionProps) {
         leftLabel={labels.signsLabel}
         rightLabel={labels.spellingsLabel}
       />
-      <g opacity={firstInverseOpacity}>
-        <rect {...MEET_SCENE.secondSwatch} />
-        <text {...MEET_SCENE.secondText}>{labels.gLegend}</text>
-      </g>
-      <g opacity={heightGroupOpacity}>
-        <rect {...MEET_SCENE.thirdSwatch} />
-        <text {...MEET_SCENE.thirdText}>{labels.hLegend}</text>
-      </g>
+      <Drawing.Group opacity={firstInverseOpacity}>
+        <Drawing.Rectangle {...MEET_SCENE.secondSwatch} />
+        <Drawing.Text {...MEET_SCENE.secondText}>{labels.gLegend}</Drawing.Text>
+      </Drawing.Group>
+      <Drawing.Group opacity={heightGroupOpacity}>
+        <Drawing.Rectangle {...MEET_SCENE.thirdSwatch} />
+        <Drawing.Text {...MEET_SCENE.thirdText}>{labels.hLegend}</Drawing.Text>
+      </Drawing.Group>
       {resultLines}
       <Stamp {...MEET_SCENE.verdict} text={labels.meetStamp} progress={verdictProgress} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

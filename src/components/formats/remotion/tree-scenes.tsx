@@ -7,6 +7,7 @@ import { grow } from "./prop-scene-kit-parts";
 import { SKETCH_HEX, Stamp, TreeSketch, type SketchEdge, type SketchTone } from "./tree-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import { TREE_VIEW, EDGES, BRANCHES, labelsOf, sketch } from "./tree-scenes-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const BRANCH_SCENE = {
   successorText: { x: 260, y: 36, textAnchor: "middle", fill: SKETCH_HEX.coral, fontSize: "20", fontWeight: "bold" },
@@ -54,18 +55,18 @@ export function BranchScene({ frame, labels: otherLabels }: ActionProps) {
   const branchStampProgress = grow(frame, 96, 106);
   const readKnotLabel = (knotIndex: number) => labels[knotIndex];
   return (
-    <svg viewBox={TREE_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={TREE_VIEW} style={FULL_SIZE}>
       <TreeSketch nodes={nodes} edges={edges} />
-      <text {...BRANCH_SCENE.successorText} opacity={successorTextOpacity}>
+      <Drawing.Text {...BRANCH_SCENE.successorText} opacity={successorTextOpacity}>
         {otherLabels.successorTag}
-      </text>
-      <text {...BRANCH_SCENE.countText} opacity={countTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...BRANCH_SCENE.countText} opacity={countTextOpacity}>
         {`${otherLabels.branchCountPrefix ?? ""} ${current + 1}`}
-      </text>
-      <text {...BRANCH_SCENE.branchText} opacity={branchTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...BRANCH_SCENE.branchText} opacity={branchTextOpacity}>
         {join(map(branch, readKnotLabel), " – ")}
-      </text>
+      </Drawing.Text>
       <Stamp {...BRANCH_SCENE.branchStamp} text={otherLabels.branchStamp} progress={branchStampProgress} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

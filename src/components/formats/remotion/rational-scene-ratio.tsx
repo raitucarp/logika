@@ -7,6 +7,7 @@ import { fill } from "@/components/formats/labs/inverse-math-text";
 import { NO_WATER, STRONG, STRONG_TWIN, writeNumber, writePair } from "@/components/assembly3d/sculpt-kerinci-example";
 import { GlassSvg, HUE, Line, MeasureRow, RATIONAL_VIEW } from "./rational-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const LEFT = 170;
 const RIGHT = 520;
@@ -92,22 +93,22 @@ export function RatioScene({ frame, labels }: ActionProps) {
   const crossGroupOpacity = round(cross, 2);
   const forbidGroupOpacity = round(forbid, 2);
   return (
-    <svg viewBox={RATIONAL_VIEW} style={FULL_SIZE}>
-      <g opacity={firstGroupOpacity}>
+    <Drawing.Canvas viewBox={RATIONAL_VIEW} style={FULL_SIZE}>
+      <Drawing.Group opacity={firstGroupOpacity}>
         <Line {...RATIO_SCENE.firstTitle} text={fill(labels.blenderOne, { pair: writePair(firstPair) })} />
         <MeasureRow {...RATIO_SCENE.firstLeaves} measureCount={firstPair.numerator} show={firstLeavesShow} />
         <MeasureRow {...RATIO_SCENE.firstWater} measureCount={firstPair.denominator} show={firstWaterShow} />
         <GlassSvg {...RATIO_SCENE.firstGlass} pair={firstPair} fill={pour} />
-      </g>
-      <g opacity={secondGroupOpacity}>
+      </Drawing.Group>
+      <Drawing.Group opacity={secondGroupOpacity}>
         <Line {...RATIO_SCENE.secondTitle} text={fill(labels.blenderTwo, { pair: writePair(secondPair) })} />
         <MeasureRow {...RATIO_SCENE.secondLeaves} measureCount={secondPair.numerator} show={secondLeavesShow} />
         <MeasureRow {...RATIO_SCENE.secondWater} measureCount={secondPair.denominator} show={secondWaterShow} />
         <GlassSvg {...RATIO_SCENE.secondGlass} pair={secondPair} fill={pour} />
-      </g>
-      <g opacity={crossGroupOpacity}>
-        <line {...RATIO_SCENE.crossDown} />
-        <line {...RATIO_SCENE.crossUp} />
+      </Drawing.Group>
+      <Drawing.Group opacity={crossGroupOpacity}>
+        <Drawing.Line {...RATIO_SCENE.crossDown} />
+        <Drawing.Line {...RATIO_SCENE.crossUp} />
         <Line
           {...RATIO_SCENE.crossTop}
           text={fill(labels.crossLine, {
@@ -124,13 +125,13 @@ export function RatioScene({ frame, labels }: ActionProps) {
             ad: writeNumber(firstPair.denominator * secondPair.numerator),
           })}
         />
-      </g>
+      </Drawing.Group>
       <Line
         {...RATIO_SCENE.sameText}
         text={fill(labels.sameLine, { p: writePair(firstPair), q: writePair(secondPair) })}
         opacity={same}
       />
       <ForbiddenBlend opacity={forbidGroupOpacity} zeroLine={labels.zeroLine} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

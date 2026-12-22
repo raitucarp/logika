@@ -6,6 +6,7 @@ import { MiniGraph } from "./prop-scene-graph";
 import { grow } from "./prop-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import { at, stallIds, VIEW } from "./prop-loops-scene";
+import * as Drawing from "@/components/ui/Drawing";
 
 const BACK_AND_FORTH_SCENE = {
   symmetricMap: { uniqueIdentifier: "sym", x: 70, y: 30, width: 280 },
@@ -37,7 +38,7 @@ export function BackAndForthScene({ frame, labels }: ActionProps) {
   } as const;
   const refusedCrossProgress = grow(frame, 56, 64);
   return (
-    <svg viewBox={VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={VIEW} style={FULL_SIZE}>
       <MiniGraph
         {...BACK_AND_FORTH_SCENE.symmetricMap}
         ids={ids}
@@ -53,7 +54,7 @@ export function BackAndForthScene({ frame, labels }: ActionProps) {
         stamp={labels.antisymmetricStamp}
       />
       <Cross centerX={cross.cx} centerY={cross.cy} progress={refusedCrossProgress} />
-    </svg>
+    </Drawing.Canvas>
   );
 }
 
@@ -87,7 +88,7 @@ export function ChainsScene({ frame, labels }: ActionProps) {
   } as const;
   const linkMapStampOpacity = grow(frame, 80, 92);
   return (
-    <svg viewBox={VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={VIEW} style={FULL_SIZE}>
       <MiniGraph
         {...CHAINS_SCENE.chainMap}
         ids={[first, second, third]}
@@ -103,6 +104,6 @@ export function ChainsScene({ frame, labels }: ActionProps) {
         stamp={labels.connectedStamp}
         stampOpacity={linkMapStampOpacity}
       />
-    </svg>
+    </Drawing.Canvas>
   );
 }

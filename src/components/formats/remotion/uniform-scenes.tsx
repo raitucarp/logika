@@ -3,6 +3,7 @@
 import React from "react";
 import { ActionCaption, DRAWN_ACTION_VIEW, type SceneActionProps } from "./drawn-act-kit";
 import { FULL_SIZE, STAGE_INK } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const UNIFORM_BACKGROUND = "#0d161f";
 
@@ -24,14 +25,14 @@ export function UnionAction({ frame, active, labels }: SceneActionProps) {
   const firstCenterX = 330 + approach;
   const secondCenterX = 530 - approach;
   return (
-    <svg viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
-      <circle {...UNION.firstOval} cx={firstCenterX} />
-      <circle {...UNION.secondOval} cx={secondCenterX} />
-      <text {...UNION.onlyFirst}>{labels.unionOnlyA}</text>
-      <text {...UNION.shared}>a</text>
-      <text {...UNION.onlySecond}>{labels.unionOnlyB}</text>
+    <Drawing.Canvas viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
+      <Drawing.Circle {...UNION.firstOval} cx={firstCenterX} />
+      <Drawing.Circle {...UNION.secondOval} cx={secondCenterX} />
+      <Drawing.Text {...UNION.onlyFirst}>{labels.unionOnlyA}</Drawing.Text>
+      <Drawing.Text {...UNION.shared}>a</Drawing.Text>
+      <Drawing.Text {...UNION.onlySecond}>{labels.unionOnlyB}</Drawing.Text>
       <ActionCaption {...UNION.caption} text={active.caption} />
-    </svg>
+    </Drawing.Canvas>
   );
 }
 
@@ -49,13 +50,13 @@ export function IntersectionAction({ frame, active, labels }: SceneActionProps) 
   const firstCenterX = 365 - sway;
   const secondCenterX = 495 + sway;
   return (
-    <svg viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
-      <circle {...INTERSECTION.firstOval} cx={firstCenterX} />
-      <circle {...INTERSECTION.secondOval} cx={secondCenterX} />
-      <circle {...INTERSECTION.core} />
-      <text {...INTERSECTION.coreText}>{labels.intersection}</text>
+    <Drawing.Canvas viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
+      <Drawing.Circle {...INTERSECTION.firstOval} cx={firstCenterX} />
+      <Drawing.Circle {...INTERSECTION.secondOval} cx={secondCenterX} />
+      <Drawing.Circle {...INTERSECTION.core} />
+      <Drawing.Text {...INTERSECTION.coreText}>{labels.intersection}</Drawing.Text>
       <ActionCaption {...INTERSECTION.caption} text={active.caption} />
-    </svg>
+    </Drawing.Canvas>
   );
 }
 
@@ -86,13 +87,13 @@ const DIFFERENCE = {
 /** Act 3: B is cut out of A like a hole; only the part of A outside it is left. */
 export function DifferenceAction({ active, labels }: SceneActionProps) {
   return (
-    <svg viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
-      <circle {...DIFFERENCE.firstOval} />
-      <circle {...DIFFERENCE.secondOval} />
-      <text {...DIFFERENCE.kept}>a</text>
-      <text {...DIFFERENCE.removed}>{labels.differenceRemoved}</text>
-      <text {...DIFFERENCE.outside}>d</text>
+    <Drawing.Canvas viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
+      <Drawing.Circle {...DIFFERENCE.firstOval} />
+      <Drawing.Circle {...DIFFERENCE.secondOval} />
+      <Drawing.Text {...DIFFERENCE.kept}>a</Drawing.Text>
+      <Drawing.Text {...DIFFERENCE.removed}>{labels.differenceRemoved}</Drawing.Text>
+      <Drawing.Text {...DIFFERENCE.outside}>d</Drawing.Text>
       <ActionCaption {...DIFFERENCE.caption} text={active.caption} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

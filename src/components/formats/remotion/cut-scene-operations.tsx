@@ -5,6 +5,7 @@ import { map, round } from "lodash-es";
 import { grow } from "./prop-scene-kit-parts";
 import { CUT_VIEW, HUE, PostSvg, postY, type PostSpecification } from "./cut-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface RenderWaterPostInput {
   level: number;
@@ -104,22 +105,22 @@ export function OperationsScene({ frame, labels }: ActionProps) {
   const mirrorMark = { y: negativeY(-2), opacity: grow(frame, 76, 84) };
   const mirrorTextOpacity = round(grow(frame, 80, 90), 2);
   return (
-    <svg viewBox={CUT_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={CUT_VIEW} style={FULL_SIZE}>
       {posts}
       <Dot x={xValues.first} {...alphaMark} text={labels.pMark} tone={HUE.gold} />
       <Dot x={xValues.second} {...betaMark} text={labels.qMark} tone={HUE.gold} />
       <Dot x={xValues.sum} y={sumMarkY} text={labels.tMark} tone={HUE.gold} opacity={sum} />
-      <text {...OPERATIONS_SCENE.sumText} opacity={sumTextOpacity}>
+      <Drawing.Text {...OPERATIONS_SCENE.sumText} opacity={sumTextOpacity}>
         {labels.sumLine}
-      </text>
-      <g opacity={mirrorGroupOpacity}>
+      </Drawing.Text>
+      <Drawing.Group opacity={mirrorGroupOpacity}>
         <PostSvg {...NEGATIVE} x={xValues.mirror} level={-ROOT2} />
-        <text {...OPERATIONS_SCENE.mirrorName}>{labels.negName}</text>
+        <Drawing.Text {...OPERATIONS_SCENE.mirrorName}>{labels.negName}</Drawing.Text>
         <Dot x={xValues.mirror} {...mirrorMark} text={labels.negMark} tone={HUE.coral} />
-        <text {...OPERATIONS_SCENE.mirrorText} opacity={mirrorTextOpacity}>
+        <Drawing.Text {...OPERATIONS_SCENE.mirrorText} opacity={mirrorTextOpacity}>
           {labels.negLine}
-        </text>
-      </g>
-    </svg>
+        </Drawing.Text>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

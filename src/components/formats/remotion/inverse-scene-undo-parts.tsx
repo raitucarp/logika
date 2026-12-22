@@ -3,6 +3,7 @@
 import React from "react";
 import { map, range } from "lodash-es";
 import { TONE_HEX } from "./prop-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const STEP = 70;
 
@@ -33,7 +34,7 @@ export function Hop({ first, second, y, progress, isUnder }: HopProps) {
     d: `M${x1} ${y + bowDirection * 18} Q${(x1 + x2) / 2} ${y + bowDirection * 58} ${x2} ${y + bowDirection * 20}`,
     strokeDashoffset: 1 - progress,
   };
-  return <path {...hopLine} {...HOP_HOP_LINE} stroke={hopColor} />;
+  return <Drawing.Path {...hopLine} {...HOP_HOP_LINE} stroke={hopColor} />;
 }
 
 const STRIP = {
@@ -54,22 +55,22 @@ export function Strip({ from, to, y, label }: StripProps) {
   const renderStripDot = (index: number) => {
     const numberTextY = y + 6;
     return (
-      <g key={index}>
-        <circle cx={xOf(index)} cy={y} {...STRIP.disc} />
-        <text x={xOf(index)} y={numberTextY} {...STRIP.numberText}>
+      <Drawing.Group key={index}>
+        <Drawing.Circle cx={xOf(index)} cy={y} {...STRIP.disc} />
+        <Drawing.Text x={xOf(index)} y={numberTextY} {...STRIP.numberText}>
           {index}
-        </text>
-      </g>
+        </Drawing.Text>
+      </Drawing.Group>
     );
   };
   const stripDots = map(range(from, to + 1), renderStripDot);
   const stripTextY = y + 8;
   return (
-    <g>
-      <text {...STRIP.stripText} y={stripTextY}>
+    <Drawing.Group>
+      <Drawing.Text {...STRIP.stripText} y={stripTextY}>
         {label}
-      </text>
+      </Drawing.Text>
       {stripDots}
-    </g>
+    </Drawing.Group>
   );
 }

@@ -88,6 +88,7 @@ export const STRICT_PLACES = [
   "src/components/formats/landing",
   "src/components/formats/lazy-formats.tsx",
   "src/components/formats/literary",
+  "src/components/formats/remotion",
   "src/components/formats/topic-compositions.tsx",
   "src/components/formats/topic-module-types.ts",
   "src/components/glossary",

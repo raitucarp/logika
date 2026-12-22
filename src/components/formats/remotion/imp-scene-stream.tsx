@@ -5,6 +5,7 @@ import { map, range } from "lodash-es";
 import { SvgMathText } from "./StageHeader";
 import { ActionCaption, DRAWN_ACTION_VIEW, type SceneActionProps } from "./drawn-act-kit";
 import { FULL_SIZE, STAGE_INK } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const STREAM = {
   title: { x: "430", y: "76", textAnchor: "middle", fill: STAGE_INK.gold, fontSize: "24", fontWeight: "bold" },
@@ -53,13 +54,13 @@ function StreamBits({ frame }: Pick<SceneActionProps, "frame">) {
 export function StreamAction({ frame, active }: SceneActionProps) {
   const title = active.heading ?? "";
   return (
-    <svg viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
-      <text {...STREAM.title}>
+    <Drawing.Canvas viewBox={DRAWN_ACTION_VIEW} style={FULL_SIZE}>
+      <Drawing.Text {...STREAM.title}>
         <SvgMathText text={title} />
-      </text>
-      <rect {...STREAM.band} />
+      </Drawing.Text>
+      <Drawing.Rectangle {...STREAM.band} />
       <StreamBits frame={frame} />
       <ActionCaption {...STREAM.caption} text={active.caption} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

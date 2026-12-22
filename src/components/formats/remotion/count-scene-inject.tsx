@@ -8,6 +8,7 @@ import { allLists, hasHouse } from "../labs/count-trap-math";
 import { ScrollSvg } from "./count-scene-kit";
 import { COUNT_VIEW, HUE, HouseSvg, exampleOf, plainGroup } from "./count-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const HOUSE = { x: 70, step: 82, y: 228 };
 const SHELF = { x: 440, step: 105, y: 62, row: 56, width: 92 };
@@ -95,10 +96,10 @@ export function InjectScene({ frame, labels }: ActionProps) {
     const houseGlow = grow(frame, at, at + 6) * (1 - grow(frame, at + 8, at + 14));
     const invitationStrokeDashoffset = round(1 - grow(frame, at, at + ARROW_FRAMES), 3);
     return (
-      <g key={x}>
+      <Drawing.Group key={x}>
         <HouseSvg x={houseX} y={HOUSE.y} mark={shorts[x]} isLit={frame >= at} glow={houseGlow} />
-        <path d={invitationPath} {...INJECT_SCENE.invitation} strokeDashoffset={invitationStrokeDashoffset} />
-      </g>
+        <Drawing.Path d={invitationPath} {...INJECT_SCENE.invitation} strokeDashoffset={invitationStrokeDashoffset} />
+      </Drawing.Group>
     );
   };
   const invitations = map(range(length), renderInvitation);
@@ -107,21 +108,21 @@ export function InjectScene({ frame, labels }: ActionProps) {
   const countText = { x: HOUSE.x + ((length - 1) * HOUSE.step) / 2, opacity: grow(frame, 78, 86) };
   const injectTextOpacity = grow(frame, 88, 96);
   return (
-    <svg viewBox={COUNT_VIEW} style={FULL_SIZE}>
-      <text {...housesText} {...INJECT_SCENE.housesText}>
+    <Drawing.Canvas viewBox={COUNT_VIEW} style={FULL_SIZE}>
+      <Drawing.Text {...housesText} {...INJECT_SCENE.housesText}>
         {labels.housesTitle}
-      </text>
-      <text {...INJECT_SCENE.powerText} opacity={powerTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...INJECT_SCENE.powerText} opacity={powerTextOpacity}>
         {labels.powerTitle}
-      </text>
+      </Drawing.Text>
       {listScrolls}
       {invitations}
-      <text {...countText} {...INJECT_SCENE.countText}>
+      <Drawing.Text {...countText} {...INJECT_SCENE.countText}>
         {fill(labels.countLine ?? "", { n: length, lists: 2 ** length })}
-      </text>
-      <text {...INJECT_SCENE.injectText} opacity={injectTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...INJECT_SCENE.injectText} opacity={injectTextOpacity}>
         {labels.injectLine}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

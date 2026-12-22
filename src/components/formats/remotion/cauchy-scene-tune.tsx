@@ -7,6 +7,7 @@ import { CAUCHY_VIEW, HUE, PlotFrame, SasandoString, Tag, decimalText } from "./
 import { decimalsOf } from "@/components/formats/labs/cauchy-sequence";
 import { toNumber } from "@/components/formats/labs/cauchy-rational";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface PanelShape {
   x0: number;
@@ -75,10 +76,10 @@ export function TuneScene({ frame, labels }: ActionProps) {
   const renderPanel = (panel: PanelShape | PanelShape) => {
     const cutTextText = labels.ellTag ?? "";
     return (
-      <g key={panel.x0}>
-        <line x1={cut(panel)} x2={cut(panel)} {...TUNE_SCENE.cutLine} />
+      <Drawing.Group key={panel.x0}>
+        <Drawing.Line x1={cut(panel)} x2={cut(panel)} {...TUNE_SCENE.cutLine} />
         <Tag x={cut(panel)} {...TUNE_SCENE.cutText} text={cutTextText} />
-      </g>
+      </Drawing.Group>
     );
   };
 
@@ -94,11 +95,11 @@ export function TuneScene({ frame, labels }: ActionProps) {
     const leftDot = { cx: round(xOf(LEFT, index), 2), cy: round(yOf(LEFT, values[index]), 2) };
     const rightDot = { cx: round(xOf(RIGHT, index), 2), cy: round(yOf(RIGHT, wobble[index]), 2) };
     return (
-      <g key={index} opacity={termGroupOpacity}>
-        <circle {...leftDot} {...TUNE_SCENE.leftDot} />
+      <Drawing.Group key={index} opacity={termGroupOpacity}>
+        <Drawing.Circle {...leftDot} {...TUNE_SCENE.leftDot} />
         {decimalTag}
-        <circle {...rightDot} {...TUNE_SCENE.rightDot} stroke={dotStroke} />
-      </g>
+        <Drawing.Circle {...rightDot} {...TUNE_SCENE.rightDot} stroke={dotStroke} />
+      </Drawing.Group>
     );
   };
   const termDots = map(range(0, LAST + 1), renderTermDot);
@@ -112,7 +113,7 @@ export function TuneScene({ frame, labels }: ActionProps) {
   const bandTextText = labels.bandTag ?? "";
   const wobbleBandTextText = labels.wobbleTag ?? "";
   return (
-    <svg viewBox={CAUCHY_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={CAUCHY_VIEW} style={FULL_SIZE}>
       <PlotFrame x0={LEFT.x0} x1={LEFT.x1} y0={Y0} y1={Y1} last={LAST} />
       <PlotFrame x0={RIGHT.x0} x1={RIGHT.x1} y0={Y0} y1={Y1} last={LAST} />
       <Tag {...TUNE_SCENE.stevinText} text={stevinTextText} />
@@ -120,18 +121,18 @@ export function TuneScene({ frame, labels }: ActionProps) {
       <SasandoString {...TUNE_SCENE.settlingString} amplitude={settlingStringAmplitude} frame={frame} />
       <SasandoString {...TUNE_SCENE.shakingString} frame={frame} />
 
-      <g opacity={bandGroupOpacity}>
-        <rect x={cut(LEFT)} width={leftBandWidth} {...TUNE_SCENE.leftBand} />
-        <rect x={cut(RIGHT)} width={rightBandWidth} {...TUNE_SCENE.rightBand} />
+      <Drawing.Group opacity={bandGroupOpacity}>
+        <Drawing.Rectangle x={cut(LEFT)} width={leftBandWidth} {...TUNE_SCENE.leftBand} />
+        <Drawing.Rectangle x={cut(RIGHT)} width={rightBandWidth} {...TUNE_SCENE.rightBand} />
         {cutLines}
-      </g>
+      </Drawing.Group>
 
       {termDots}
 
-      <g opacity={tagGroupOpacity}>
+      <Drawing.Group opacity={tagGroupOpacity}>
         <Tag {...TUNE_SCENE.bandText} text={bandTextText} />
         <Tag {...TUNE_SCENE.wobbleBandText} text={wobbleBandTextText} />
-      </g>
-    </svg>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

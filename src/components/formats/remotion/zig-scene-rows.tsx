@@ -7,6 +7,7 @@ import { FieldSvg } from "./zig-field";
 import { type PanLook } from "./zig-field-pan";
 import { HUE, RakeSvg, TrailSvg, ZIG_VIEW } from "./zig-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 /** The salt field: where it starts, how big its pans are and how many it has. */
 const FIELD = { x: 70, y: 74, cell: 44, rows: 5, columns: 8 } as const;
@@ -116,13 +117,13 @@ export function RowsScene({ frame, labels }: ActionProps) {
   const rakeY = FIRST_ROW_MIDDLE + 6;
   const panLook = panLookAt(frame);
   return (
-    <svg viewBox={ZIG_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={ZIG_VIEW} style={FULL_SIZE}>
       <FieldSvg {...FIELD} title={labels.hasanTitle} look={panLook} />
       <TrailSvg x={FIELD_X} y={FIELD_Y} cell={CELL} points={FIRST_ROW_TRAIL} drawnLegs={trailLegs} />
       <RakeSvg x={rakeX} y={rakeY} />
       <RunOffArrow frame={frame} />
       <CountNotes frame={frame} labels={labels} />
       <UnreachedRowMarks frame={frame} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

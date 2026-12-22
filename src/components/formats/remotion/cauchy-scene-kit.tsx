@@ -4,6 +4,7 @@ import React from "react";
 import { map, range, round, replace, join } from "lodash-es";
 import { decimalsOf } from "@/components/formats/labs/cauchy-sequence";
 import { showRational } from "@/components/formats/labs/cauchy-rational";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const CAUCHY_VIEW = "0 0 880 330";
 
@@ -50,9 +51,9 @@ interface TagProps {
 export function Tag({ x, y, text, color = HUE.ink, size = 17, anchor = "middle" }: TagProps) {
   const tagText = { x: round(x, 2), y: round(y, 2) };
   return (
-    <text {...tagText} textAnchor={anchor} {...TAG_TAG_TEXT} fontSize={size} fill={color}>
+    <Drawing.Text {...tagText} textAnchor={anchor} {...TAG_TAG_TEXT} fontSize={size} fill={color}>
       {text}
-    </text>
+    </Drawing.Text>
   );
 }
 
@@ -75,18 +76,18 @@ export function PlotFrame({ x0, x1, y0, y1, last }: PlotFrameProps) {
   const renderIndex = (index: number) => {
     const tickLabel = { x: round(x0 + index * step, 2), y: y1 + 26 };
     return (
-      <text key={index} {...tickLabel} {...PLOT_FRAME.tickLabel}>
+      <Drawing.Text key={index} {...tickLabel} {...PLOT_FRAME.tickLabel}>
         {index}
-      </text>
+      </Drawing.Text>
     );
   };
   const tickLabels = map(range(0, last + 1), renderIndex);
   const panel = { x: x0 - 14, y: y0 - 10, width: x1 - x0 + 28, height: y1 - y0 + 20 };
   return (
-    <g>
-      <rect {...panel} {...PLOT_FRAME.panel} />
+    <Drawing.Group>
+      <Drawing.Rectangle {...panel} {...PLOT_FRAME.panel} />
       {tickLabels}
-    </g>
+    </Drawing.Group>
   );
 }
 
@@ -110,5 +111,5 @@ export function SasandoString({ x0, x1, y, amplitude, frame, color = HUE.gold }:
   };
   const points = map(range(0, 41), createPoint);
   const stringLinePoints = join(points, " ");
-  return <polyline points={stringLinePoints} {...SASANDO_STRING_STRING_LINE} stroke={color} />;
+  return <Drawing.Polyline points={stringLinePoints} {...SASANDO_STRING_STRING_LINE} stroke={color} />;
 }

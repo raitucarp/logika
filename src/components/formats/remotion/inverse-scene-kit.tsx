@@ -3,7 +3,7 @@
 import React from "react";
 import { find, map, split } from "lodash-es";
 import { ArrowheadMarker } from "./ArrowheadMarker";
-import { TONE_HEX, grow } from "./prop-scene-kit-parts";
+import { TONE_HEX, grow, type SceneTone } from "./prop-scene-kit-parts";
 import type { StageLabels } from "./stage-kit";
 import {
   type WayNode,
@@ -16,7 +16,7 @@ import {
   NODE_LOOKS,
   WayNodeSvg,
 } from "./inverse-scene-kit-parts";
-import type { SceneTone } from "./prop-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const TWO_WAY_PANEL = {
   titleText: { textAnchor: "middle", fill: TONE_HEX.gold, fontSize: "19", fontWeight: "bold" },
@@ -49,21 +49,21 @@ export function TwoWayPanel({
   const arrowHeads = map(TONES, renderArrowHead);
   const titleText = { x: x + width / 2, y: y - 10 };
   const panelTitle = title ? (
-    <text {...titleText} {...TWO_WAY_PANEL.titleText}>
+    <Drawing.Text {...titleText} {...TWO_WAY_PANEL.titleText}>
       {title}
-    </text>
+    </Drawing.Text>
   ) : null;
   const leftTextY = y + 16;
   const leftCaption = leftLabel ? (
-    <text x={labelX} y={leftTextY} {...TWO_WAY_PANEL.leftText}>
+    <Drawing.Text x={labelX} y={leftTextY} {...TWO_WAY_PANEL.leftText}>
       {leftLabel}
-    </text>
+    </Drawing.Text>
   ) : null;
   const rightTextY = y + 16;
   const rightCaption = rightLabel ? (
-    <text x={radiusX} y={rightTextY} {...TWO_WAY_PANEL.rightText}>
+    <Drawing.Text x={radiusX} y={rightTextY} {...TWO_WAY_PANEL.rightText}>
       {rightLabel}
-    </text>
+    </Drawing.Text>
   ) : null;
   const renderForthArrow = ({ from, to, progress, tone = "base" }: WayArrow) => {
     const sign = find(left, { id: from });
@@ -117,8 +117,8 @@ export function TwoWayPanel({
   );
   const rightNodes = map(right, renderRightNode);
   return (
-    <g>
-      <defs>{arrowHeads}</defs>
+    <Drawing.Group>
+      <Drawing.Definitions>{arrowHeads}</Drawing.Definitions>
       {panelTitle}
       {leftCaption}
       {rightCaption}
@@ -126,7 +126,7 @@ export function TwoWayPanel({
       {backArrows}
       {leftNodes}
       {rightNodes}
-    </g>
+    </Drawing.Group>
   );
 }
 

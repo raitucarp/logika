@@ -7,6 +7,7 @@ import { RichMathText } from "@/components/RichMathText";
 import { StageBackdropSvg } from "./StageBackdropSvg";
 import { StageHeader, pickScene, type CompositionProps } from "./StageHeader";
 import { DARK_STAGE, FRAMES_PER_ACTION, actionNumberAt, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const HEADING_STYLE: CSSProperties = { fontSize: 19, color: "#EBC163" };
 const ACTION_STYLE: CSSProperties = { width: "100%", flex: 1, minHeight: 0 };
@@ -89,13 +90,13 @@ export function ThreeActionStage({ scenes, sceneLabels, stageLabels = {}, palett
         tagColor={tag}
         tagBorder={tagBorder}
       />
-      <div className={DARK_STAGE} style={actionAreaStyleOf(palette)}>
+      <Drawing.Panel className={DARK_STAGE} style={actionAreaStyleOf(palette)}>
         <ActionHeading heading={heading} />
-        <div style={ACTION_STYLE}>{action}</div>
-        <div style={captionStyle}>
+        <Drawing.Panel style={ACTION_STYLE}>{action}</Drawing.Panel>
+        <Drawing.Panel style={captionStyle}>
           <RichMathText text={caption} />
-        </div>
-      </div>
+        </Drawing.Panel>
+      </Drawing.Panel>
     </AbsoluteFill>
   );
 }

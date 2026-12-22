@@ -2,6 +2,7 @@
 
 import React from "react";
 import { map, range, round, replace } from "lodash-es";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const REAL_LINE_VIEW = "0 0 880 330";
 
@@ -55,11 +56,11 @@ export function CarvedSquare({ x, y, width, ground, accent, opacity = 1 }: Carve
   };
   const sun = { cx: round(x + width / 2, 2), cy: round(y + width / 2, 2), r: radius };
   return (
-    <g opacity={panelOpacity}>
-      <rect {...panelGround} fill={ground} {...CARVED_SQUARE.panelGround} />
-      <rect {...panelBorder} {...CARVED_SQUARE.panelBorder} stroke={accent} />
-      <circle {...sun} {...CARVED_SQUARE.sun} stroke={accent} />
-    </g>
+    <Drawing.Group opacity={panelOpacity}>
+      <Drawing.Rectangle {...panelGround} fill={ground} {...CARVED_SQUARE.panelGround} />
+      <Drawing.Rectangle {...panelBorder} {...CARVED_SQUARE.panelBorder} stroke={accent} />
+      <Drawing.Circle {...sun} {...CARVED_SQUARE.sun} stroke={accent} />
+    </Drawing.Group>
   );
 }
 
@@ -84,9 +85,9 @@ interface TagProps {
 export function Tag({ x, y, text, color = HUE.ink, size = 17, anchor = "middle" }: TagProps) {
   const tagText = { x: round(x, 2), y: round(y, 2) };
   return (
-    <text {...tagText} textAnchor={anchor} {...TAG_TAG_TEXT} fontSize={size} fill={color}>
+    <Drawing.Text {...tagText} textAnchor={anchor} {...TAG_TAG_TEXT} fontSize={size} fill={color}>
       {text}
-    </text>
+    </Drawing.Text>
   );
 }
 
@@ -119,17 +120,17 @@ export function PlankFloor({ x, y, width, plankCount }: PlankFloorProps) {
       y2: round(y + index * plankWidth, 2),
     };
     return (
-      <g key={index} {...PLANK_FLOOR.seam}>
-        <line {...acrossSeam} />
-        <line {...downSeam} />
-      </g>
+      <Drawing.Group key={index} {...PLANK_FLOOR.seam}>
+        <Drawing.Line {...acrossSeam} />
+        <Drawing.Line {...downSeam} />
+      </Drawing.Group>
     );
   };
   const seamLines = map(range(1, plankCount), renderSeamLine);
   return (
-    <g>
-      <rect x={x} y={y} width={width} height={width} {...PLANK_FLOOR.floor} />
+    <Drawing.Group>
+      <Drawing.Rectangle x={x} y={y} width={width} height={width} {...PLANK_FLOOR.floor} />
       {seamLines}
-    </g>
+    </Drawing.Group>
   );
 }

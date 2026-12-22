@@ -18,6 +18,7 @@ import {
 import { FIELD_VIEW, HUE, Line, Mark } from "./field-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { RenderResultLineInput } from "./field-scene-checklist-types";
+import * as Drawing from "@/components/ui/Drawing";
 
 const LIST_X = 44;
 const RIGHT_X = 440;
@@ -105,11 +106,11 @@ export function ChecklistScene({ frame, labels }: ActionProps) {
     const lawMark = { y: ROW_Y(index) + 9, show: grow(frame, 64 + index * 4, 70 + index * 4) };
     const lawText = { y: ROW_Y(index) + 15, text: labels[`l${index + 1}`] ?? "" } as const;
     return (
-      <g key={index}>
-        <rect {...CHECKLIST_SCENE.lawBox} y={lawBoxY} />
+      <Drawing.Group key={index}>
+        <Drawing.Rectangle {...CHECKLIST_SCENE.lawBox} y={lawBoxY} />
         <Mark {...CHECKLIST_SCENE.lawMark} {...lawMark} />
         <Line {...CHECKLIST_SCENE.lawText} {...lawText} />
-      </g>
+      </Drawing.Group>
     );
   };
   const lawBoxes = map(range(8), renderLawBox);
@@ -130,15 +131,15 @@ export function ChecklistScene({ frame, labels }: ActionProps) {
   } as const;
   const provedText = { text: labels.provedStamp ?? "", opacity: grow(frame, 96, 106) } as const;
   return (
-    <svg viewBox={FIELD_VIEW} style={FULL_SIZE}>
-      <g opacity={listGroupOpacity}>
-        <rect {...CHECKLIST_SCENE.listPaper} />
+    <Drawing.Canvas viewBox={FIELD_VIEW} style={FULL_SIZE}>
+      <Drawing.Group opacity={listGroupOpacity}>
+        <Drawing.Rectangle {...CHECKLIST_SCENE.listPaper} />
         <Line {...CHECKLIST_SCENE.listTitle} text={listTitleText} />
         {lawBoxes}
-      </g>
+      </Drawing.Group>
       <Line {...CHECKLIST_SCENE.slipsText} {...slipsText} />
       {resultLines}
       <Line {...CHECKLIST_SCENE.provedText} {...provedText} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

@@ -3,6 +3,7 @@
 import React from "react";
 import { find, map } from "lodash-es";
 import { TONE_HEX, type SceneTone } from "./prop-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 export type SketchTone = SceneTone | "dim";
 
@@ -52,7 +53,7 @@ export function TreeSketch({ nodes, edges, radius = 20, fontSize = 20 }: TreeSke
     const edgeWidth = tone === "gold" || tone === "coral" ? 5 : 3.5;
     const edgeLineKey = `${edge.from}-${edge.to}`;
     return (
-      <line
+      <Drawing.Line
         key={edgeLineKey}
         x1={parent.x}
         y1={parent.y - radius}
@@ -70,15 +71,15 @@ export function TreeSketch({ nodes, edges, radius = 20, fontSize = 20 }: TreeSke
     const glowRingRadius = radius + 9;
     const nodeGlow =
       (node.glow ?? 0) > 0 ? (
-        <circle cx={node.x} cy={node.y} r={glowRingRadius} {...TREE_SKETCH.glowRing} opacity={node.glow} />
+        <Drawing.Circle cx={node.x} cy={node.y} r={glowRingRadius} {...TREE_SKETCH.glowRing} opacity={node.glow} />
       ) : null;
     const nodeStrokeWidth = tone === "teal" ? 3 : 4;
     const nodeTextFill = tone === "dim" ? SKETCH_HEX.dim : TONE_HEX.base;
     const knotTextY = node.y + fontSize * 0.35;
     return (
-      <g key={node.id} opacity={node.progress}>
+      <Drawing.Group key={node.id} opacity={node.progress}>
         {nodeGlow}
-        <circle
+        <Drawing.Circle
           cx={node.x}
           cy={node.y}
           r={radius}
@@ -86,18 +87,18 @@ export function TreeSketch({ nodes, edges, radius = 20, fontSize = 20 }: TreeSke
           stroke={SKETCH_HEX[tone]}
           strokeWidth={nodeStrokeWidth}
         />
-        <text x={node.x} y={knotTextY} {...TREE_SKETCH.knotText} fill={nodeTextFill} fontSize={fontSize}>
+        <Drawing.Text x={node.x} y={knotTextY} {...TREE_SKETCH.knotText} fill={nodeTextFill} fontSize={fontSize}>
           {node.label}
-        </text>
-      </g>
+        </Drawing.Text>
+      </Drawing.Group>
     );
   };
   const sketchNodes = map(nodes, renderSketchNode);
   return (
-    <g>
+    <Drawing.Group>
       {sketchEdges}
       {sketchNodes}
-    </g>
+    </Drawing.Group>
   );
 }
 
@@ -120,11 +121,11 @@ export function Stamp({ x, y, width, text, tone, progress }: StampProps) {
   const stampTransform = `translate(${x + 14 * (1 - progress)}, ${y})`;
   const stampTextX = width / 2;
   return (
-    <g opacity={progress} transform={stampTransform}>
-      <rect {...STAMP.stampPlate} width={width} stroke={TONE_HEX[tone]} />
-      <text x={stampTextX} {...STAMP.stampText} fill={TONE_HEX[tone]}>
+    <Drawing.Group opacity={progress} transform={stampTransform}>
+      <Drawing.Rectangle {...STAMP.stampPlate} width={width} stroke={TONE_HEX[tone]} />
+      <Drawing.Text x={stampTextX} {...STAMP.stampText} fill={TONE_HEX[tone]}>
         {text}
-      </text>
-    </g>
+      </Drawing.Text>
+    </Drawing.Group>
   );
 }

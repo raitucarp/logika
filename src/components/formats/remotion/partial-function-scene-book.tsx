@@ -8,6 +8,7 @@ import { LighthouseSvg } from "./partial-function-scene-kit";
 import { WallSvg } from "./partial-function-scene-wall";
 import { HUE, PARTIAL_FUNCTION_VIEW, exampleOf, list } from "./partial-function-scene-kit-parts";
 import { FULL_SIZE, type ActionProps, type StageLabels } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface Entry {
   x: string;
@@ -62,22 +63,24 @@ export function BookScene({ frame, labels }: ActionProps) {
   const lampColor = reply ? WARM : null;
   const replyFill = reply ? HUE.gold : HUE.warn;
   const replyText = reply ? `${asking} → ${reply}` : `${asking} → ${labels.darkWord ?? "…"}`;
-  const replyName = reply ? <text {...BOOK_SCENE.nameText}>{names[indexOf(replies, reply)]}</text> : null;
+  const replyName = reply ? (
+    <Drawing.Text {...BOOK_SCENE.nameText}>{names[indexOf(replies, reply)]}</Drawing.Text>
+  ) : null;
   const askingBoat = asking ? (
-    <g>
-      <path {...BOOK_SCENE.hull} />
-      <line {...BOOK_SCENE.mast} />
-      <circle {...BOOK_SCENE.lantern} fill={colorOf(asking)} />
-      <text {...BOOK_SCENE.answerText} fill={replyFill}>
+    <Drawing.Group>
+      <Drawing.Path {...BOOK_SCENE.hull} />
+      <Drawing.Line {...BOOK_SCENE.mast} />
+      <Drawing.Circle {...BOOK_SCENE.lantern} fill={colorOf(asking)} />
+      <Drawing.Text {...BOOK_SCENE.answerText} fill={replyFill}>
         {replyText}
-      </text>
+      </Drawing.Text>
       {replyName}
-    </g>
+    </Drawing.Group>
   ) : null;
   const domainTextOpacity = grow(frame, 82, 92);
   const darkTextOpacity = grow(frame, 90, 100);
   return (
-    <svg viewBox={PARTIAL_FUNCTION_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={PARTIAL_FUNCTION_VIEW} style={FULL_SIZE}>
       <WallSvg
         {...BOOK_SCENE.wall}
         signals={signals}
@@ -90,12 +93,12 @@ export function BookScene({ frame, labels }: ActionProps) {
       />
       <LighthouseSvg {...BOOK_SCENE.lighthouse} color={lampColor} glow={glow} />
       {askingBoat}
-      <text {...BOOK_SCENE.domainText} opacity={domainTextOpacity}>
+      <Drawing.Text {...BOOK_SCENE.domainText} opacity={domainTextOpacity}>
         {labels.domLine}
-      </text>
-      <text {...BOOK_SCENE.darkText} opacity={darkTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...BOOK_SCENE.darkText} opacity={darkTextOpacity}>
         {labels.darkLine}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

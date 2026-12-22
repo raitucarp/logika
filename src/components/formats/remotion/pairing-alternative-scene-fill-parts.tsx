@@ -1,6 +1,7 @@
 import { flatMap, map, range } from "lodash-es";
 import { seatOf, type PairingAlternativePlacement } from "../labs/pairing-alternative-math";
 import { HUE } from "./pairing-alternative-scene-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 export const GRID = { x: 128, y: 136, width: 40, height: 30 };
 
@@ -36,17 +37,17 @@ export function SeatCells({ at, seatedCount }: SeatCellsProps) {
       const cellFill = placement?.order === seatedCount - 1 ? HUE.teal : "rgba(246,240,228,0.08)";
       const seatText = { x: GRID.x + index * GRID.width + GRID.width / 2, y: GRID.y + row * GRID.height + 20 };
       const seatNumber = isShown ? (
-        <text {...seatText} {...FILL_SCENE.seatText}>
+        <Drawing.Text {...seatText} {...FILL_SCENE.seatText}>
           {seat}
-        </text>
+        </Drawing.Text>
       ) : null;
       const cellGroupKey = `${row}-${index}`;
       const cellBox = { x: GRID.x + index * GRID.width + 1, y: GRID.y + row * GRID.height + 1 };
       return (
-        <g key={cellGroupKey}>
-          <rect {...cellBox} {...FILL_SCENE.cellBox} fill={cellFill} />
+        <Drawing.Group key={cellGroupKey}>
+          <Drawing.Rectangle {...cellBox} {...FILL_SCENE.cellBox} fill={cellFill} />
           {seatNumber}
-        </g>
+        </Drawing.Group>
       );
     };
     return map(range(COLUMNS), renderIndex);

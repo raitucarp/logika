@@ -6,6 +6,7 @@ import { grow } from "./prop-scene-kit-parts";
 import { rulerSlots } from "@/components/formats/labs/real-line-math";
 import { CarvedSquare, HUE, REAL_LINE_VIEW, Tag, fillLabel } from "./real-line-scene-kit";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 /** The panel (side 1 = SIDE px), the ruler below it (U px per side), and the four rulers Ambe Tandi tries. */
 const SIDE = 150;
@@ -75,7 +76,7 @@ export function RulerScene({ frame, labels }: ActionProps) {
     const tickWidth = isHot ? 3 : plainWidth;
     const tickLineKey = `${denominator}-${index}`;
     return (
-      <line
+      <Drawing.Line
         key={tickLineKey}
         x1={radiusX(index / denominator)}
         {...RULER_SCENE.tickLine}
@@ -100,10 +101,10 @@ export function RulerScene({ frame, labels }: ActionProps) {
     const rowGroupOpacity = round(on, 2);
     const squaresTextY = y + 22;
     return (
-      <g key={rowDenominator} opacity={rowGroupOpacity}>
+      <Drawing.Group key={rowDenominator} opacity={rowGroupOpacity}>
         <Tag {...RULER_SCENE.betweenText} y={y} text={fillLabel(labels.betweenLine, rowSlots)} />
         <Tag {...RULER_SCENE.squaresText} y={squaresTextY} text={fillLabel(labels.squaresLine, rowSlots)} />
-      </g>
+      </Drawing.Group>
     );
   };
   const denominatorRows = map(filter(DENOMS, isIndexBelowPhase), renderDenominatorRow);
@@ -118,23 +119,23 @@ export function RulerScene({ frame, labels }: ActionProps) {
   const closingGroupOpacity = round(grow(frame, 100, 106), 2);
   const missTextText = labels.missLine ?? "";
   return (
-    <svg viewBox={REAL_LINE_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={REAL_LINE_VIEW} style={FULL_SIZE}>
       <CarvedSquare x={PANEL_CORNER.x} y={PANEL_CORNER.y} width={SIDE} ground={HUE.red} accent={HUE.yellow} />
-      <line {...RULER_SCENE.diagonal} {...diagonal} />
+      <Drawing.Line {...RULER_SCENE.diagonal} {...diagonal} />
       <Tag {...RULER_SCENE.sideText} text={sideTextText} />
       <Tag {...RULER_SCENE.diagonalText} text={diagonalTextText} />
 
-      <rect {...RULER_SCENE.rulerBody} />
+      <Drawing.Rectangle {...RULER_SCENE.rulerBody} />
       <Tag {...RULER_SCENE.rulerText} text={rulerTextText} />
       {rulerTicks}
-      <line {...RULER_SCENE.laidDiagonal} x2={laidDiagonalX2} />
+      <Drawing.Line {...RULER_SCENE.laidDiagonal} x2={laidDiagonalX2} />
       {lowerTag}
       {upperTag}
 
       {denominatorRows}
-      <g opacity={closingGroupOpacity}>
+      <Drawing.Group opacity={closingGroupOpacity}>
         <Tag {...RULER_SCENE.missText} text={missTextText} />
-      </g>
-    </svg>
+      </Drawing.Group>
+    </Drawing.Canvas>
   );
 }

@@ -8,6 +8,7 @@ import { ScrollSvg } from "./count-scene-kit";
 import { COUNT_VIEW, HUE, HouseSvg, exampleOf, plainGroup } from "./count-scene-kit-parts";
 import { FULL_SIZE, type ActionProps, type StageLabels } from "./stage-kit";
 import { JALI_Y, JaliSvg } from "./count-scene-jali";
+import * as Drawing from "@/components/ui/Drawing";
 
 const HOUSE = { x: 80, step: 140, y: 112 };
 const START = 8;
@@ -91,8 +92,8 @@ export function KnockScene({ frame, labels }: ActionProps) {
   const cantorText = { x: panelX + 80, opacity: grow(frame, endAt + 6, endAt + 12) };
   const russellText = { x: panelX + 80, opacity: grow(frame, endAt + 12, endAt + 18) };
   return (
-    <svg viewBox={COUNT_VIEW} style={FULL_SIZE}>
-      <path d={streetPath} {...KNOCK_SCENE.street} />
+    <Drawing.Canvas viewBox={COUNT_VIEW} style={FULL_SIZE}>
+      <Drawing.Path d={streetPath} {...KNOCK_SCENE.street} />
       <AnsweringHouses
         frame={frame}
         houseCount={length}
@@ -104,19 +105,19 @@ export function KnockScene({ frame, labels }: ActionProps) {
         labels={labels}
       />
       <JaliSvg x={walkerX} />
-      <text x={barTitleX} {...KNOCK_SCENE.barTitle}>
+      <Drawing.Text x={barTitleX} {...KNOCK_SCENE.barTitle}>
         {labels.barTitle}
-      </text>
+      </Drawing.Text>
       <ScrollSvg x={barScrollX} {...KNOCK_SCENE.barScroll} text={plainGroup(shorts, bar)} />
-      <text {...noneText} {...KNOCK_SCENE.noneText}>
+      <Drawing.Text {...noneText} {...KNOCK_SCENE.noneText}>
         {labels.noneLine}
-      </text>
-      <text {...cantorText} {...KNOCK_SCENE.cantorText}>
+      </Drawing.Text>
+      <Drawing.Text {...cantorText} {...KNOCK_SCENE.cantorText}>
         {labels.cantorLine}
-      </text>
-      <text {...russellText} {...KNOCK_SCENE.russellText}>
+      </Drawing.Text>
+      <Drawing.Text {...russellText} {...KNOCK_SCENE.russellText}>
         {labels.russellLine}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

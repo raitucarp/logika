@@ -5,6 +5,7 @@ import { constant, flatMap, map, range } from "lodash-es";
 import { match } from "ts-pattern";
 import type { PairingDrawer } from "@/data/schema/pairing-lab";
 import { HUE, type DrawerTone, type DrawerCell, centreOf } from "./pairing-scene-kit-parts";
+import * as Drawing from "@/components/ui/Drawing";
 
 const fillOf = (tone: DrawerTone) =>
   match(tone)
@@ -107,25 +108,25 @@ export function CabinetSvg({ x, y, cell, size, cellOf, rowsCaption, columnsCapti
   const width = size * cell;
   const rowsText = { x: x - 30, y: y - 18 };
   const rowsHeading = rowsCaption ? (
-    <text {...rowsText} {...CABINET_SVG.rowsText}>
+    <Drawing.Text {...rowsText} {...CABINET_SVG.rowsText}>
       {rowsCaption}
-    </text>
+    </Drawing.Text>
   ) : null;
   const columnsTextY = y - 18;
   const columnsHeading = columnsCaption ? (
-    <text x={x + width} y={columnsTextY} {...CABINET_SVG.columnsText}>
+    <Drawing.Text x={x + width} y={columnsTextY} {...CABINET_SVG.columnsText}>
       {columnsCaption}
-    </text>
+    </Drawing.Text>
   ) : null;
 
   const cabinet = { x: x - 8, y: y - 8, width: width + 16, height: width + 16 };
   return (
-    <g>
-      <rect {...cabinet} {...CABINET_SVG.cabinet} />
+    <Drawing.Group>
+      <Drawing.Rectangle {...cabinet} {...CABINET_SVG.cabinet} />
       {rowsHeading}
       {columnsHeading}
       <EdgeNumbers size={size} x={x} y={y} cell={cell} />
       <Drawers size={size} cellOf={cellOf} x={x} y={y} cell={cell} />
-    </g>
+    </Drawing.Group>
   );
 }

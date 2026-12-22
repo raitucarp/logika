@@ -6,6 +6,7 @@ import { StageBackdropSvg } from "./StageBackdropSvg";
 import { StageHeader, pickScene, type CompositionProps } from "./StageHeader";
 import type { SceneActionProps } from "./drawn-act-kit";
 import { FRAMES_PER_ACTION, STAGE_INK, actionNumberAt } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const ACTION_AREA_STYLE: CSSProperties = {
   position: "relative",
@@ -64,7 +65,7 @@ export function DrawnActionStage({
     <AbsoluteFill style={stageStyleOf(background)}>
       <StageBackdropSvg />
       <StageHeader badge={active.badge} formulaTag={active.formulaTag} {...headerTone} />
-      <div style={ACTION_AREA_STYLE}>{action}</div>
+      <Drawing.Panel style={ACTION_AREA_STYLE}>{action}</Drawing.Panel>
     </AbsoluteFill>
   );
 }

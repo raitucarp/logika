@@ -7,6 +7,7 @@ import { Stamp } from "./tree-scene-kit";
 import { OvalMap } from "./function-basics-scene-kit";
 import { FUNCTION_BASICS_VIEW, type OvalArrow } from "./function-basics-scene-kit-parts";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 interface CreatePositiveArrowResult {
   from: string;
@@ -70,13 +71,13 @@ export function SquareRootScene({ frame, labels }: ActionProps) {
   const oneTitleOpacity = grow(frame, 68, 76);
   const rootMapLitProgress = grow(frame, 80, 92);
   return (
-    <svg viewBox={FUNCTION_BASICS_VIEW} style={FULL_SIZE}>
-      <text {...SQUARE_ROOT_SCENE.twoTitle} opacity={twoTitleOpacity}>
+    <Drawing.Canvas viewBox={FUNCTION_BASICS_VIEW} style={FULL_SIZE}>
+      <Drawing.Text {...SQUARE_ROOT_SCENE.twoTitle} opacity={twoTitleOpacity}>
         {labels.sqrtTwoTitle}
-      </text>
-      <text {...SQUARE_ROOT_SCENE.oneTitle} opacity={oneTitleOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...SQUARE_ROOT_SCENE.oneTitle} opacity={oneTitleOpacity}>
         {labels.sqrtOneTitle}
-      </text>
+      </Drawing.Text>
       <OvalMap
         {...SQUARE_ROOT_SCENE.rootMap}
         arrows={[...positive, ...negative]}
@@ -86,6 +87,6 @@ export function SquareRootScene({ frame, labels }: ActionProps) {
       />
       <Stamp {...SQUARE_ROOT_SCENE.twoStamp} text={labels.sqrtTwoStamp} progress={twoStampProgress} />
       <Stamp {...SQUARE_ROOT_SCENE.oneStamp} text={labels.sqrtOneStamp} progress={oneStampProgress} />
-    </svg>
+    </Drawing.Canvas>
   );
 }

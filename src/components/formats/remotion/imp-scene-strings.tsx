@@ -6,6 +6,7 @@ import { RichMathText } from "@/components/RichMathText";
 import type { CssVariableStyle } from "@/lib/css-variables";
 import type { SceneActionProps } from "./drawn-act-kit";
 import { DARK_STAGE, STAGE_INK } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 const AREA_STYLE: CssVariableStyle = {
   width: "100%",
@@ -49,25 +50,25 @@ export function StringsAction({ frame, active, labels }: SceneActionProps) {
     const cardStyle = index < shown ? SHOWN_CARD_STYLE : WAITING_CARD_STYLE;
     const stringLength = string === EMPTY_STRING ? 0 : string.length;
     return (
-      <div key={string} style={cardStyle}>
-        <div style={STRING_STYLE}>{string}</div>
-        <div style={LENGTH_STYLE}>
+      <Drawing.Panel key={string} style={cardStyle}>
+        <Drawing.Panel style={STRING_STYLE}>{string}</Drawing.Panel>
+        <Drawing.Panel style={LENGTH_STYLE}>
           {labels.lengthPrefix}
           {stringLength}
-        </div>
-      </div>
+        </Drawing.Panel>
+      </Drawing.Panel>
     );
   };
   const stringCards = map(active.items, renderStringCard);
   return (
-    <div className={DARK_STAGE} style={AREA_STYLE}>
-      <div style={TITLE_STYLE}>
+    <Drawing.Panel className={DARK_STAGE} style={AREA_STYLE}>
+      <Drawing.Panel style={TITLE_STYLE}>
         <RichMathText text={title} />
-      </div>
-      <div style={ROW_STYLE}>{stringCards}</div>
-      <div style={CAPTION_STYLE}>
+      </Drawing.Panel>
+      <Drawing.Panel style={ROW_STYLE}>{stringCards}</Drawing.Panel>
+      <Drawing.Panel style={CAPTION_STYLE}>
         <RichMathText text={active.caption} />
-      </div>
-    </div>
+      </Drawing.Panel>
+    </Drawing.Panel>
   );
 }

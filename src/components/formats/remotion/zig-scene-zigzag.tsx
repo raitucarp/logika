@@ -9,6 +9,7 @@ import { HUE, RakeSvg, TrailSvg, ZIG_VIEW } from "./zig-scene-kit";
 import { panText, triangle, walkOf, zigCode } from "@/components/formats/labs/zig-math";
 import { FULL_SIZE, type ActionProps } from "./stage-kit";
 import type { Pan } from "@/components/formats/labs/zig-math";
+import * as Drawing from "@/components/ui/Drawing";
 
 const X = 80;
 const Y = 62;
@@ -35,12 +36,15 @@ export function ZigzagScene({ frame, labels }: ActionProps) {
     const diagonalTextY = Y + 18 + index * 40;
     const panListTextY = Y + 18 + index * 40;
     return (
-      <g key={index} opacity={lit(triangle(index))}>
-        <text {...ZIGZAG_SCENE.diagonalText} y={diagonalTextY}>{`${labels.diagonalWord ?? "d"} ${index}`}</text>
-        <text {...ZIGZAG_SCENE.panListText} y={panListTextY}>
+      <Drawing.Group key={index} opacity={lit(triangle(index))}>
+        <Drawing.Text
+          {...ZIGZAG_SCENE.diagonalText}
+          y={diagonalTextY}
+        >{`${labels.diagonalWord ?? "d"} ${index}`}</Drawing.Text>
+        <Drawing.Text {...ZIGZAG_SCENE.panListText} y={panListTextY}>
           {join(map(pans, panText), "  ")}
-        </text>
-      </g>
+        </Drawing.Text>
+      </Drawing.Group>
     );
   };
 
@@ -51,14 +55,14 @@ export function ZigzagScene({ frame, labels }: ActionProps) {
   const panLook = (row: number, column: number): PanLook =>
     row + column < SIDE ? { salt: lit(zigCode({ row, column })), text: String(zigCode({ row, column })) } : { salt: 0 };
   return (
-    <svg viewBox={ZIG_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={ZIG_VIEW} style={FULL_SIZE}>
       <FieldSvg x={X} y={Y} cell={CELL} rows={SIDE} columns={SIDE} title={labels.zigTitle} look={panLook} />
       <TrailSvg x={X} y={Y} cell={CELL} points={WALK} drawnLegs={trailLegs} />
       <RakeSvg {...rake} />
       {triangleRows}
-      <text {...ZIGZAG_SCENE.triangleText} opacity={triangleTextOpacity}>
+      <Drawing.Text {...ZIGZAG_SCENE.triangleText} opacity={triangleTextOpacity}>
         {labels.triangleLine}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

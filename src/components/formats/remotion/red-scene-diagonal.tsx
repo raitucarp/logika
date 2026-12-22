@@ -9,6 +9,7 @@ import { diagonalBits, patternOf } from "../labs/red-math";
 import { BitSvg, HUE, RED_VIEW, exampleOf, zName } from "./red-scene-kit";
 import { FULL_SIZE, type ActionProps, type StageLabels } from "./stage-kit";
 import type { Bit } from "../labs/red-math";
+import * as Drawing from "@/components/ui/Drawing";
 
 const X0 = 300;
 const Y0 = 34;
@@ -118,27 +119,27 @@ export function DiagonalScene({ frame, labels }: ActionProps) {
   const missingText = { x: X0 + count * STEP + 34, opacity: grow(frame, flipAt + 14, flipAt + 20) };
   const reduceTextOpacity = grow(frame, 96, 104);
   return (
-    <svg viewBox={RED_VIEW} style={FULL_SIZE}>
+    <Drawing.Canvas viewBox={RED_VIEW} style={FULL_SIZE}>
       {columnNumbers}
       <PatternRows frame={frame} yOf={yOf} count={count} names={names} ring={ring} list={list} labels={labels} />
-      <g opacity={diagonalRowOpacity}>
-        <text {...DIAGONAL_SCENE.diagonalText} y={diagonalTextY}>
+      <Drawing.Group opacity={diagonalRowOpacity}>
+        <Drawing.Text {...DIAGONAL_SCENE.diagonalText} y={diagonalTextY}>
           {labels.diagLabel}
-        </text>
+        </Drawing.Text>
         {diagonalCells}
-      </g>
-      <text x={ringTextX} {...DIAGONAL_SCENE.ringText} opacity={ring}>
+      </Drawing.Group>
+      <Drawing.Text x={ringTextX} {...DIAGONAL_SCENE.ringText} opacity={ring}>
         {labels.diagTitle}
-      </text>
-      <text {...flipText} {...DIAGONAL_SCENE.flipText}>
+      </Drawing.Text>
+      <Drawing.Text {...flipText} {...DIAGONAL_SCENE.flipText}>
         {labels.flipLine}
-      </text>
-      <text {...missingText} {...DIAGONAL_SCENE.missingText}>
+      </Drawing.Text>
+      <Drawing.Text {...missingText} {...DIAGONAL_SCENE.missingText}>
         {labels.notInList}
-      </text>
-      <text {...DIAGONAL_SCENE.reduceText} opacity={reduceTextOpacity}>
+      </Drawing.Text>
+      <Drawing.Text {...DIAGONAL_SCENE.reduceText} opacity={reduceTextOpacity}>
         {labels.reduceLine}
-      </text>
-    </svg>
+      </Drawing.Text>
+    </Drawing.Canvas>
   );
 }

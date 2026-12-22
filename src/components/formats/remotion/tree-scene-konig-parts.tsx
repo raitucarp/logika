@@ -6,6 +6,7 @@ import { type TreeShape } from "@/components/formats/labs/tree-tree-math";
 import { grow } from "./prop-scene-kit-parts";
 import { SKETCH_HEX, Stamp } from "./tree-scene-kit";
 import { type ActionProps } from "./stage-kit";
+import * as Drawing from "@/components/ui/Drawing";
 
 /** A piece of an infinite subtree of the 0/1 strings: the dead strings stop, the golden path never does. */
 export const STRINGS = ["", "0", "1", "00", "01", "10", "11", "010", "011", "0100", "0101"];
@@ -41,18 +42,18 @@ export function Fan({ frame, labels }: ActionProps) {
     const progress = grow(frame, 20 + index * 5, 30 + index * 5);
     const renderBranchDot = (index: number) => {
       const branchDotCenterY = 250 - index * 30;
-      return <circle key={index} cx={x} cy={branchDotCenterY} {...FAN.branchDot} />;
+      return <Drawing.Circle key={index} cx={x} cy={branchDotCenterY} {...FAN.branchDot} />;
     };
     const branchDots = map(range(index + 1), renderBranchDot);
     const branchStemY2 = 250 - index * 30 + 6;
-    const branchLine = index > 0 ? <line x1={x} {...FAN.branchStem} x2={x} y2={branchStemY2} /> : null;
+    const branchLine = index > 0 ? <Drawing.Line x1={x} {...FAN.branchStem} x2={x} y2={branchStemY2} /> : null;
     const rootLineY1 = root.y - 8;
     return (
-      <g key={index} opacity={progress}>
-        <line x1={root.x} y1={rootLineY1} x2={x} {...FAN.rootLine} />
+      <Drawing.Group key={index} opacity={progress}>
+        <Drawing.Line x1={root.x} y1={rootLineY1} x2={x} {...FAN.rootLine} />
         {branchDots}
         {branchLine}
-      </g>
+      </Drawing.Group>
     );
   };
   const fanBranches = times(6, renderFanBranch);
@@ -61,16 +62,16 @@ export function Fan({ frame, labels }: ActionProps) {
   const rootDotOpacity = grow(frame, 16, 22);
   const fanStampProgress = grow(frame, 80, 90);
   return (
-    <g>
-      <text {...FAN.fanText} opacity={fanTextOpacity}>
+    <Drawing.Group>
+      <Drawing.Text {...FAN.fanText} opacity={fanTextOpacity}>
         {labels.fanTitle}
-      </text>
+      </Drawing.Text>
       {fanBranches}
-      <text {...FAN.moreText} opacity={moreTextOpacity}>
+      <Drawing.Text {...FAN.moreText} opacity={moreTextOpacity}>
         …
-      </text>
-      <circle cx={root.x} cy={root.y} {...FAN.rootDot} opacity={rootDotOpacity} />
+      </Drawing.Text>
+      <Drawing.Circle cx={root.x} cy={root.y} {...FAN.rootDot} opacity={rootDotOpacity} />
       <Stamp {...FAN.fanStamp} text={labels.fanStamp} progress={fanStampProgress} />
-    </g>
+    </Drawing.Group>
   );
 }
