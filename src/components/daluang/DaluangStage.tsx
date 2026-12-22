@@ -12,12 +12,17 @@ import { QUALITY_SETTINGS, canDrawWebGl, lighterQuality, type GraphicsQuality } 
 import { RevealWhenCompiled } from "./RevealWhenCompiled";
 
 type Position = readonly [number, number, number];
+/** Perspective for close looks; isometric (orthographic, no vanishing point) for dioramas and game boards. */
+type StageView = "perspective" | "isometric";
 
 interface DaluangStageProps extends React.PropsWithChildren {
   readonly label: string;
   /** What shows instead of the scene in a browser that cannot draw WebGL. */
   readonly stillPicture: React.ReactNode;
   readonly cameraPosition: Position;
+  readonly view?: StageView;
+  /** Pixels per metre in the isometric view. */
+  readonly zoom?: number;
   /** The visitor's own choice; without it the stage starts strong and steps down when frames come too slowly. */
   readonly quality?: GraphicsQuality;
   readonly className?: string;
@@ -28,6 +33,8 @@ const SHADOW_KIND = "soft";
 const IS_TONED_BY_FINISH = true;
 const GRAPHICS_OPTIONS = { antialias: false, powerPreference: "high-performance" } as const;
 const FIELD_OF_VIEW = 35;
+const ISOMETRIC_ZOOM = 60;
+const ISOMETRIC_DEPTH = { near: 0.1, far: 200 } as const;
 const SCENE_ROLE = "img";
 const FRAME_CLASS_NAMES = { shown: "transition-opacity duration-500", hidden: "opacity-0" } as const;
 const isDrawableOnce = once(canDrawWebGl);
@@ -41,14 +48,18 @@ const useCanDrawWebGl = () => useSyncExternalStore(ignoreChanges, isDrawableOnce
  * The one way to draw a 3D scene on the site: Realisme Daluang light, air and finish around the scene's own
  * objects, a quality that fits the device, and a still picture for browsers without WebGL.
  */
-export function DaluangStage({ label, stillPicture, cameraPosition, quality, className, children }: DaluangStageProps) {
+export function DaluangStage(props: DaluangStageProps) {
+  const { label, stillPicture, cameraPosition, view, zoom, quality, className, children } = props;
   const isDrawable = useCanDrawWebGl();
   const [automaticQuality, setAutomaticQuality] = useState<GraphicsQuality>("strong");
   const [isRevealed, setIsRevealed] = useState(false);
   const stepDown = () => setAutomaticQuality(lighterQuality);
   if (!isDrawable) return stillPicture;
   const settings = QUALITY_SETTINGS[quality ?? automaticQuality];
-  const camera = { position: cameraPosition, fov: FIELD_OF_VIEW };
+  const isIsometric = view === "isometric";
+  const isometricCamera = { position: cameraPosition, zoom: zoom ?? ISOMETRIC_ZOOM, ...ISOMETRIC_DEPTH };
+  const camera = isIsometric ? isometricCamera : { position: cameraPosition, fov: FIELD_OF_VIEW };
+  const viewDistance = Math.hypot(...cameraPosition);
   const frameClassName = `${className ?? ""} ${isRevealed ? FRAME_CLASS_NAMES.shown : FRAME_CLASS_NAMES.hidden}`;
   return (
     <SceneFrame role={SCENE_ROLE} label={label} className={frameClassName}>
@@ -56,11 +67,12 @@ export function DaluangStage({ label, stillPicture, cameraPosition, quality, cla
         dpr={settings.pixelRatio}
         shadows={SHADOW_KIND}
         flat={IS_TONED_BY_FINISH}
+        orthographic={isIsometric}
         camera={camera}
         gl={GRAPHICS_OPTIONS}
       >
         <PerformanceMonitor onDecline={stepDown} />
-        <DaluangAtmosphere />
+        <DaluangAtmosphere viewDistance={viewDistance} />
         <DaluangLight shadowMapSize={settings.shadowMapSize} />
         <Suspense>
           {children}

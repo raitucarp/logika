@@ -1,0 +1,79 @@
+import { replace } from "lodash-es";
+import { ShaderChunk } from "three";
+
+/**
+ * Tinta Daluang, the material layer: sunlight falls on a form in three painted bands (lit, half, shade) instead of a
+ * smooth gradient, and the edge between them wavers with the grain of the material so it reads as a brush stroke.
+ * Sun shadows step the same way. Shade is left to the sky light, which leans nila, so it turns blue, never grey.
+ * Roughness, metalness and relief stay physical, so bronze still shines and teak still reads as wood.
+ */
+
+/** Ties each point of a surface to the world, so the painted edge stays put as the camera moves. */
+export const INK_VERTEX_SHADER = /* glsl */ `
+  varying vec3 vDaluangWorld;
+  uniform float windStrength;
+  uniform float windTime;
+
+  void main() {
+    vec3 swayed = position;
+    float reach = max(position.y, 0.0);
+    swayed.x += sin(windTime * 1.7 + position.y * 2.3) * windStrength * reach;
+    swayed.z += sin(windTime * 1.3 + position.x * 3.1) * windStrength * 0.6 * reach;
+    csm_Position = swayed;
+    vDaluangWorld = (modelMatrix * vec4(swayed, 1.0)).xyz;
+  }
+`;
+
+const BAND_FUNCTIONS = /* glsl */ `
+  varying vec3 vDaluangWorld;
+
+  float daluangGrain(vec3 place) {
+    vec3 cell = floor(place * 7.0);
+    vec3 within = fract(place * 7.0);
+    vec3 smoothed = within * within * (3.0 - 2.0 * within);
+    float corner = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+    float across = fract(sin(dot(cell + vec3(1.0, 0.0, 0.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+    float up = fract(sin(dot(cell + vec3(0.0, 1.0, 0.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+    return mix(mix(corner, across, smoothed.x), up, smoothed.y * 0.5);
+  }
+
+  /* Lit, half and shade, with an edge that wavers like a brush. */
+  float daluangInkBand(float light) {
+    float waver = (daluangGrain(vDaluangWorld) - 0.5) * 0.09;
+    float halfLit = smoothstep(0.08 + waver, 0.11 + waver, light);
+    float lit = smoothstep(0.42 + waver, 0.46 + waver, light);
+    return halfLit * mix(0.36, 1.0, lit);
+  }
+`;
+
+const SHADOW_FUNCTION = /* glsl */ `
+  #ifdef USE_SHADOWMAP
+  float daluangInkShadow(sampler2D map, vec2 size, float intensity, float bias, float radius, vec4 coord) {
+    float shadow = getShadow(map, size, intensity, bias, radius, coord);
+    float waver = (daluangGrain(vDaluangWorld) - 0.5) * 0.16;
+    return mix(0.22, 1.0, smoothstep(0.3 + waver, 0.6 + waver, shadow));
+  }
+  #endif
+`;
+
+const SMOOTH_SUNLIGHT = "vec3 irradiance = dotNL * directLight.color;";
+const BANDED_SUNLIGHT = "vec3 irradiance = daluangInkBand( dotNL ) * directLight.color;";
+const SMOOTH_SHADOW = "? getShadow( directionalShadowMap";
+const BANDED_SHADOW = "? daluangInkShadow( directionalShadowMap";
+
+/** The keyword that switches the patches on: it appears in the ink vertex shader. */
+const INK_KEYWORD = "vDaluangWorld";
+
+/** Where the ink layer enters three's own standard material, without copying the rest of it. */
+export const INK_PATCHES = {
+  [INK_KEYWORD]: {
+    "#include <lights_pars_begin>": `${ShaderChunk.lights_pars_begin}\n${BAND_FUNCTIONS}`,
+    "#include <lights_physical_pars_fragment>": replace(
+      ShaderChunk.lights_physical_pars_fragment,
+      SMOOTH_SUNLIGHT,
+      BANDED_SUNLIGHT
+    ),
+    "#include <shadowmap_pars_fragment>": `${ShaderChunk.shadowmap_pars_fragment}\n${SHADOW_FUNCTION}`,
+    "#include <lights_fragment_begin>": replace(ShaderChunk.lights_fragment_begin, SMOOTH_SHADOW, BANDED_SHADOW),
+  },
+};

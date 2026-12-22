@@ -3,7 +3,7 @@ import { map } from "lodash-es";
 import { Cylinder, Plane, Sphere, Torus } from "@react-three/drei";
 import { DALUANG_MATERIALS } from "@/components/daluang/materials";
 import * as Scene from "@/components/ui/Scene";
-import { DaluangSurface, DaluangWindSurface } from "@/components/daluang/DaluangSurface";
+import { DaluangSurface } from "@/components/daluang/DaluangSurface";
 import type { DaluangTexture } from "@/components/daluang/useDaluangMaps";
 import type { Position } from "./Pedestal";
 import { CASTS_AND_RECEIVES_SHADOW, CASTS_SHADOW, RECEIVES_SHADOW } from "@/components/daluang/shadows";
@@ -17,10 +17,10 @@ const BASIN_TEXTURE: DaluangTexture = "papan-kayu-aus";
 const CLOTH_ARGUMENTS: [number, number, number, number] = [1.2, 1.5, 32, 32];
 const CLOTH_POSITION: Position = [0, 0.95, 0];
 /** Wind: a slow, shallow ripple, never a flag in a storm. */
-const CLOTH_WIND = { factor: 0.22, speed: 1.1 } as const;
+const CLOTH_WIND = 0.12;
 const LEAF_ARGUMENTS: [number, number, number] = [0.32, 24, 16];
 const LEAF_SCALE: Position = [1, 0.22, 0.55];
-const LEAF_WIND = { factor: 0.08, speed: 1.6 } as const;
+const LEAF_WIND = 0.06;
 const LEAF_PLACES: readonly { readonly position: Position; readonly rotation: Rotation }[] = [
   { position: [0, 0.55, 0], rotation: [0.2, 0, 0.3] },
   { position: [0.28, 0.75, 0.1], rotation: [-0.3, 0.8, -0.4] },
@@ -41,7 +41,7 @@ interface LeafProps {
 /** One leaf, swaying a little in the wind. */
 const Leaf = ({ position, rotation }: LeafProps) => (
   <Sphere args={LEAF_ARGUMENTS} position={position} rotation={rotation} scale={LEAF_SCALE} {...CASTS_SHADOW}>
-    <DaluangWindSurface look={DALUANG_MATERIALS.leaf} texture={LEAF_TEXTURE} wind={LEAF_WIND} />
+    <DaluangSurface look={DALUANG_MATERIALS.leaf} texture={LEAF_TEXTURE} wind={LEAF_WIND} />
   </Sphere>
 );
 
@@ -51,7 +51,7 @@ const LEAVES = map(LEAF_PLACES, renderLeaf);
 /** A woven soga cloth hanging in a soft breeze; its sheen shows the weave catching light. */
 export const ClothSpecimen = () => (
   <Plane args={CLOTH_ARGUMENTS} position={CLOTH_POSITION} {...CASTS_SHADOW}>
-    <DaluangWindSurface look={DALUANG_MATERIALS.wovenCloth} texture={CLOTH_TEXTURE} wind={CLOTH_WIND} />
+    <DaluangSurface look={DALUANG_MATERIALS.wovenCloth} texture={CLOTH_TEXTURE} wind={CLOTH_WIND} />
   </Plane>
 );
 

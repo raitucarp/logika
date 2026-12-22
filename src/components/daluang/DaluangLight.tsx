@@ -7,12 +7,14 @@ interface SunLightProps {
 }
 
 const SUN_POSITION = [6, 10, 4] as const;
-const SUN_INTENSITY = 2.3;
-const SHADOW_BIAS = -0.0004;
-const SHADOW_NORMAL_BIAS = 0.02;
+/** The sun outweighs sky and reflections, so forms have a lit side, a shade side and a shadow on the ground. */
+const SUN_INTENSITY = 3.4;
+/** Generous biases: the banded shadow turns the faint speckle of self-shadowing (acne) into solid patches. */
+const SHADOW_BIAS = -0.0012;
+const SHADOW_NORMAL_BIAS = 0.06;
 const SHADOW_REACH = 9;
 const SHADOW_FAR_EDGE = -SHADOW_REACH;
-const SKY_ARGUMENTS = [DALUANG_LIGHT.sky, DALUANG_LIGHT.shade, 1.5] as const;
+const SKY_ARGUMENTS = [DALUANG_LIGHT.sky, DALUANG_LIGHT.shade, 0.85] as const;
 const FILL_POSITION = [-6, 4, -5] as const;
 const FILL_INTENSITY = 0.35;
 

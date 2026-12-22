@@ -20,3 +20,7 @@ export const StandardMaterial = (props: StandardMaterialProps) => <meshStandardM
 type PhysicalMaterialProps = ThreeElements["meshPhysicalMaterial"];
 /** A surface that also knows sheen, clear coat and light passing through. */
 export const PhysicalMaterial = (props: PhysicalMaterialProps) => <meshPhysicalMaterial {...props} />;
+
+type PrimitiveProps = ThreeElements["primitive"];
+/** An object made outside React (a post-processing effect, a loaded model) placed into the scene as it is. */
+export const Primitive = (props: PrimitiveProps) => <primitive {...props} />;

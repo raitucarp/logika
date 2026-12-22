@@ -1,5 +1,8 @@
+import { useMemo } from "react";
+import { forEach, head, isArray, mapValues, values } from "lodash-es";
 import { useTexture } from "@react-three/drei";
-import { RepeatWrapping, SRGBColorSpace } from "three";
+import type { Texture } from "three";
+import { ThreeSetup } from "./three-setup";
 
 /** The painted textures in public/images/tekstur/, each with tile, normal and roughness maps from derive-maps. */
 export type DaluangTexture =
@@ -28,8 +31,15 @@ export type DaluangTexture =
   | "terazo-pasar";
 
 const MAP_FOLDER = "/images/tekstur/peta";
-/** The texture carries the colour; a tinted material would muddy it. */
+/** The texture carries the colour; a tinted material would muddy it unless a tint is asked for. */
 const UNTINTED = "#ffffff";
+const ONCE = 1;
+
+interface TextureSet {
+  readonly map: Texture;
+  readonly normalMap: Texture;
+  readonly roughnessMap: Texture;
+}
 
 const mapPathsOf = (texture: DaluangTexture) => ({
   map: `${MAP_FOLDER}/${texture}-ubin.webp`,
@@ -37,29 +47,39 @@ const mapPathsOf = (texture: DaluangTexture) => ({
   roughnessMap: `${MAP_FOLDER}/${texture}-kasar.webp`,
 });
 
+const wrapAround = (loaded: Texture) => ThreeSetup.repeatEverywhere(loaded);
+
+/**
+ * Settings live on the textures themselves: shader materials take no dashed props, so this works for every material.
+ * drei hands the loaded set over as an array in the order of its paths (colour first), not as the object.
+ */
+const prepareSet = (loaded: TextureSet | readonly Texture[]) => {
+  const textures = isArray(loaded) ? loaded : values(loaded);
+  const colour = head(textures);
+  if (colour) ThreeSetup.holdsPaintedColour(colour);
+  forEach(textures, wrapAround);
+};
+
+/** A copy that repeats on its own, so other surfaces using the same texture keep theirs. */
+const repeatedCopy = (repeat: number) => (shared: Texture) => {
+  const copy = shared.clone();
+  copy.repeat.set(repeat, repeat);
+  return copy;
+};
+
 /**
  * Material props for one painted texture, repeated `repeat` times across a surface: spread them onto any standard,
- * physical or drei material after its look. Tiling is set through R3F's dashed props, never by changing the loaded
- * texture in place. A texture is loaded once and shared, so every surface using it shares one repeat.
+ * physical or shader material after its look. The texture carries the colour, so the surface is untinted unless a
+ * `tint` is given (to calm or warm a texture in one scene).
  */
-export function useDaluangMaps(texture: DaluangTexture, repeat = 1) {
-  const maps = useTexture(mapPathsOf(texture));
-  const tiling: [number, number] = [repeat, repeat];
+export function useDaluangMaps(texture: DaluangTexture, repeat = ONCE, tint = UNTINTED) {
+  const loaded = useTexture(mapPathsOf(texture), prepareSet);
+  const maps = useMemo(() => (repeat === ONCE ? loaded : mapValues(loaded, repeatedCopy(repeat))), [loaded, repeat]);
   return {
     ...maps,
     /* The painted texture also decides where a glowing look glows (prada: the gold, not the lacquer); a look that
        does not glow keeps a black emissive, so it changes nothing there. */
     emissiveMap: maps.map,
-    color: UNTINTED,
-    "map-colorSpace": SRGBColorSpace,
-    "map-wrapS": RepeatWrapping,
-    "map-wrapT": RepeatWrapping,
-    "map-repeat": tiling,
-    "normalMap-wrapS": RepeatWrapping,
-    "normalMap-wrapT": RepeatWrapping,
-    "normalMap-repeat": tiling,
-    "roughnessMap-wrapS": RepeatWrapping,
-    "roughnessMap-wrapT": RepeatWrapping,
-    "roughnessMap-repeat": tiling,
+    color: tint,
   };
 }

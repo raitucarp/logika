@@ -41,8 +41,8 @@ const SPECIMEN_PLACES: readonly SpecimenPlace[] = [
   { key: "prada", position: [SPACING, 0, SPACING], Specimen: PradaSpecimen },
 ];
 const CAMERA_POSITION: Position = [0, 6.8, 11.5];
-const GROUND_TEXTURE: DaluangTexture = "anyaman-rotan";
-const GROUND_REPEAT = 14;
+const GROUND_TEXTURE: DaluangTexture = "serat-daluang";
+const GROUND_REPEAT = 10;
 const GROUND_ARGUMENTS: [number, number] = [60, 60];
 const GROUND_ROTATION: Position = [-Math.PI / 2, 0, 0];
 const STAGE_CLASS_NAME = "h-[70vh] min-h-[420px] w-full overflow-hidden rounded-3xl";

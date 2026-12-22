@@ -9,6 +9,7 @@ import {
   ToneMapping,
 } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
+import { DaluangInk } from "./DaluangInk";
 import { DALUANG_COLORS } from "./palette";
 import type { QualitySettings } from "./quality";
 
@@ -20,10 +21,18 @@ interface DaluangFinishProps {
 const SHADE_OCCLUSION = { aoRadius: 1.6, distanceFalloff: 1, intensity: 3.2, color: DALUANG_COLORS.nila } as const;
 /** Only what is brighter than white glows: gilded playable pieces and light sources, nothing else. */
 const GILDED_GLOW = { luminanceThreshold: 1, luminanceSmoothing: 0.2, intensity: 0.7, mipmapBlur: true } as const;
-const WARM_GRADE = { saturation: 0.06, hue: 0 } as const;
+/** AgX greys warm colours a little; this gives the paper and the dyes their warmth back. */
+const WARM_GRADE = { saturation: 0.16, hue: 0 } as const;
 const GENTLE_CONTRAST = { brightness: 0.01, contrast: 0.06 } as const;
 const AGX = ToneMappingMode.AGX;
-const PASS_KEYS = { occlusion: "occlusion", glow: "glow", grade: "grade", contrast: "contrast", tone: "tone" } as const;
+const PASS_KEYS = {
+  occlusion: "occlusion",
+  glow: "glow",
+  grade: "grade",
+  contrast: "contrast",
+  tone: "tone",
+  ink: "ink",
+} as const;
 
 const IndigoOcclusion = () => <N8AO {...SHADE_OCCLUSION} />;
 const GildedGlow = () => <Bloom {...GILDED_GLOW} />;
@@ -31,16 +40,26 @@ const WarmGrade = () => <HueSaturation {...WARM_GRADE} />;
 const GentleContrast = () => <BrightnessContrast {...GENTLE_CONTRAST} />;
 const FilmTone = () => <ToneMapping mode={AGX} />;
 
-/** The finishing passes of a scene, lighter on weaker devices: occlusion and glow drop out first. */
-export function DaluangFinish({ settings: { hasAmbientOcclusion, hasBloom, multisampling } }: DaluangFinishProps) {
+/** The finishing passes of a scene, ending in Tinta Daluang ink; lighter on weaker devices: occlusion, glow, crease
+ * lines and hatching drop out first. */
+export function DaluangFinish({ settings }: DaluangFinishProps) {
+  const { hasAmbientOcclusion, hasBloom, multisampling, hasCreaseLines, hasHatching } = settings;
+  const inkDetail = { hasCreases: hasCreaseLines, hasHatching };
   const occlusion = hasAmbientOcclusion ? <IndigoOcclusion key={PASS_KEYS.occlusion} /> : null;
   const glow = hasBloom ? <GildedGlow key={PASS_KEYS.glow} /> : null;
   const passes = compact([
     occlusion,
     glow,
+    /* Grade after the film tone: before it, a stronger saturation pushes vivid dyes below zero and AgX turns them
+       black. */
+    <FilmTone key={PASS_KEYS.tone} />,
     <WarmGrade key={PASS_KEYS.grade} />,
     <GentleContrast key={PASS_KEYS.contrast} />,
-    <FilmTone key={PASS_KEYS.tone} />,
+    <DaluangInk key={PASS_KEYS.ink} detail={inkDetail} />,
   ]);
-  return <EffectComposer multisampling={multisampling}>{passes}</EffectComposer>;
+  return (
+    <EffectComposer multisampling={multisampling} enableNormalPass={hasCreaseLines}>
+      {passes}
+    </EffectComposer>
+  );
 }

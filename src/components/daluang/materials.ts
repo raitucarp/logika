@@ -22,7 +22,7 @@ export const DALUANG_MATERIALS = {
   },
   glass: { color: "#e3f0ea", thickness: 0.7, roughness: 0.04, ior: 1.45, chromaticAberration: 0.04, backside: true },
   /** Brighter than white, so the finishing glow picks it up. */
-  energy: { color: "#3fc4d2", emissive: "#17aebf", emissiveIntensity: 2.5, toneMapped: false },
+  energy: { color: "#3fc4d2", emissive: "#17aebf", emissiveIntensity: 4, toneMapped: false },
   /** Thin gold leaf, kept for pieces a player can use; it glows faintly. */
   prada: {
     color: DALUANG_COLORS.gold,
@@ -33,4 +33,12 @@ export const DALUANG_MATERIALS = {
     toneMapped: false,
   },
   ground: { color: "#d8c6a2", roughness: 0.96, metalness: 0 },
+  /** Kampung things: glazed cement tile, painted zinc sheet, fired clay, banana stem and bare earth. */
+  glazedTile: { roughness: 0.38, metalness: 0 },
+  paintedZinc: { roughness: 0.55, metalness: 0.35 },
+  firedClay: { color: "#b4583a", roughness: 0.82, metalness: 0 },
+  bananaStem: { color: "#7c8a45", roughness: 0.7, metalness: 0 },
+  earth: { roughness: 0.97, metalness: 0 },
+  /** The cut face of the ground under a diorama: dark, cool soil that frames the scene instead of competing. */
+  soil: { color: "#4f3b33", roughness: 1, metalness: 0 },
 } as const;

@@ -10,12 +10,39 @@ export interface QualitySettings {
   readonly hasAmbientOcclusion: boolean;
   readonly hasBloom: boolean;
   readonly multisampling: number;
+  /** Ink lines where surfaces fold, drawn from a normal buffer; silhouettes are always drawn. */
+  readonly hasCreaseLines: boolean;
+  readonly hasHatching: boolean;
 }
 
 export const QUALITY_SETTINGS: Readonly<Record<GraphicsQuality, QualitySettings>> = {
-  strong: { pixelRatio: [1, 2], shadowMapSize: 2048, hasAmbientOcclusion: true, hasBloom: true, multisampling: 4 },
-  medium: { pixelRatio: [1, 1.5], shadowMapSize: 1024, hasAmbientOcclusion: true, hasBloom: true, multisampling: 0 },
-  weak: { pixelRatio: [0.75, 1], shadowMapSize: 512, hasAmbientOcclusion: false, hasBloom: false, multisampling: 0 },
+  strong: {
+    pixelRatio: [1, 2],
+    shadowMapSize: 2048,
+    hasAmbientOcclusion: true,
+    hasBloom: true,
+    multisampling: 4,
+    hasCreaseLines: true,
+    hasHatching: true,
+  },
+  medium: {
+    pixelRatio: [1, 1.5],
+    shadowMapSize: 1024,
+    hasAmbientOcclusion: true,
+    hasBloom: true,
+    multisampling: 0,
+    hasCreaseLines: true,
+    hasHatching: false,
+  },
+  weak: {
+    pixelRatio: [0.75, 1],
+    shadowMapSize: 512,
+    hasAmbientOcclusion: false,
+    hasBloom: false,
+    multisampling: 0,
+    hasCreaseLines: false,
+    hasHatching: false,
+  },
 };
 
 /** From the lightest to the richest. */
