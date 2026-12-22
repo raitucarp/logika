@@ -4,6 +4,7 @@ import { map } from "lodash-es";
 import { DoubleSide } from "three";
 import { DaluangPaint, DaluangSurface } from "@/components/daluang/DaluangSurface";
 import { DALUANG_MATERIALS } from "@/components/daluang/materials";
+import { DALUANG_COLORS } from "@/components/daluang/palette";
 import { CASTS_AND_RECEIVES_SHADOW } from "@/components/daluang/shadows";
 import type { DaluangTexture } from "@/components/daluang/useDaluangMaps";
 import * as Scene from "@/components/ui/Scene";
@@ -16,8 +17,11 @@ type PlaneArguments = [number, number, number, number];
 /** The evening breeze lifts the hanging cloths a little. */
 const CLOTH_WIND = 0.1;
 const CLOTH_LOOK = { ...DALUANG_MATERIALS.wovenCloth, side: DoubleSide };
+/** The one colour of the yard that calls the eye: the soga cloth still glows while the rest settles into dusk. */
+const ACCENT_CLOTH_LOOK = { ...CLOTH_LOOK, emissive: DALUANG_COLORS.soga, emissiveIntensity: 0.5 };
 const BAMBOO_LOOK = { color: "#b89a5a", roughness: 0.6 };
-const CLAY_LOOK = DALUANG_MATERIALS.firedClay;
+/** Smoke-darkened clay: the lit stove is told by its smoke, not by a bright colour. */
+const CLAY_LOOK = { ...DALUANG_MATERIALS.firedClay, color: "#94604c" };
 const { carvedWood: BASKET_LOOK, wovenCloth: FOLDED_LOOK } = DALUANG_MATERIALS;
 const STOVE_TEXTURE: DaluangTexture = "bata-terakota";
 const BASKET_TEXTURE: DaluangTexture = "anyaman-rotan";
@@ -39,12 +43,25 @@ interface HangingCloth {
   readonly size: PlaneArguments;
   readonly place: Place;
   readonly texture: DaluangTexture;
+  readonly look: typeof CLOTH_LOOK;
 }
 
 /** Two cloths still hang; the third is already in the basket. */
 const CLOTHS: readonly HangingCloth[] = [
-  { key: "batik", size: [0.8, 1, 8, 8], place: [-2.45, LINE_HEIGHT - 0.54, 1.5], texture: "batik-nila" },
-  { key: "tenun", size: [0.6, 0.8, 8, 8], place: [-1.65, LINE_HEIGHT - 0.44, 1.5], texture: "tenun-soga" },
+  {
+    key: "batik",
+    size: [0.8, 1, 8, 8],
+    place: [-2.45, LINE_HEIGHT - 0.54, 1.5],
+    texture: "batik-nila",
+    look: CLOTH_LOOK,
+  },
+  {
+    key: "tenun",
+    size: [0.6, 0.8, 8, 8],
+    place: [-1.65, LINE_HEIGHT - 0.44, 1.5],
+    texture: "tenun-soga",
+    look: ACCENT_CLOTH_LOOK,
+  },
 ];
 
 const BASKET_ARGUMENTS: CylinderArguments = [0.32, 0.24, 0.28, 16];
@@ -71,9 +88,9 @@ const Post = ({ place }: PostProps) => (
 const renderPost = (place: Place, index: number) => <Post key={index} place={place} />;
 const POSTS = map(POST_PLACES, renderPost);
 
-const Cloth = ({ size, place, texture }: HangingCloth) => (
+const Cloth = ({ size, place, texture, look }: HangingCloth) => (
   <Plane args={size} position={place} {...CASTS_AND_RECEIVES_SHADOW}>
-    <DaluangSurface look={CLOTH_LOOK} texture={texture} wind={CLOTH_WIND} />
+    <DaluangSurface look={look} texture={texture} wind={CLOTH_WIND} />
   </Plane>
 );
 const renderCloth = ({ key, ...cloth }: HangingCloth) => <Cloth key={key} {...cloth} />;

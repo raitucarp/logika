@@ -17,6 +17,8 @@ interface PotProps {
 }
 
 const { bananaStem, firedClay, leaf } = DALUANG_MATERIALS;
+/** Clay weathered by sun and water, so it does not compete with the soga cloth for the eye. */
+const WEATHERED_CLAY = { ...firedClay, color: "#8f6a58" };
 const BUSH_LEAF_TEXTURE: DaluangTexture = "daun-pisang";
 /** The banana's leaves are torn by the wind; its oldest, lowest leaves have dried, as on any kampung banana. */
 const GREEN_LEAF_TEXTURE: DaluangTexture = "daun-pisang-1";
@@ -68,7 +70,7 @@ const LEAF_WIND = 0.05;
 const Jar = () => (
   <Scene.Mesh position={JAR_PLACE} {...CASTS_AND_RECEIVES_SHADOW}>
     <latheGeometry args={JAR_ARGUMENTS} />
-    <DaluangPaint look={firedClay} />
+    <DaluangPaint look={WEATHERED_CLAY} />
   </Scene.Mesh>
 );
 
@@ -76,7 +78,7 @@ const Pot = ({ position }: PotProps) => (
   <Scene.Group position={position}>
     <Scene.Mesh {...CASTS_AND_RECEIVES_SHADOW}>
       <latheGeometry args={POT_ARGUMENTS} />
-      <DaluangPaint look={firedClay} />
+      <DaluangPaint look={WEATHERED_CLAY} />
     </Scene.Mesh>
     <Sphere args={BUSH_ARGUMENTS} position={BUSH_PLACE} scale={BUSH_SCALE} {...CASTS_AND_RECEIVES_SHADOW}>
       <DaluangSurface look={leaf} texture={BUSH_LEAF_TEXTURE} wind={BUSH_WIND} />

@@ -26,7 +26,17 @@ interface NamedSheet extends ZincSheetProps {
 }
 
 /** Seen from both faces: the roof from above, its underside from the terrace. */
-const ZINC_LOOK = { ...DALUANG_MATERIALS.paintedZinc, side: DoubleSide };
+/**
+ * Weathered paint, not bare metal: matte zinc stays a quiet, light mass instead of the darkest thing in the yard. A
+ * grey-green glaze dulls the rust to brown, so the soga cloth keeps the only warm colour that calls the eye.
+ */
+const ZINC_LOOK = {
+  ...DALUANG_MATERIALS.paintedZinc,
+  color: "#b3c2ba",
+  metalness: 0.05,
+  roughness: 0.85,
+  side: DoubleSide,
+};
 /** Matches the tilt of the lean-to in DioramaHouse. */
 const ROOF_TILT = 0.2;
 

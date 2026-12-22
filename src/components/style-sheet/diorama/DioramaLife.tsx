@@ -17,20 +17,31 @@ interface BirdProps {
   readonly offset: number;
 }
 
-const PUFF_COUNT = 7;
+/** Enough puffs that each overlaps the next, so the column reads as one cloud of rounded lobes. */
+const PUFF_COUNT = 12;
 /** When the scene must hold still, it holds the pose it has this many seconds in. */
 const STILL_SECONDS = 3;
 const timeOf = (clockSeconds: number, isMoving: boolean) => (isMoving ? clockSeconds : STILL_SECONDS);
 /** The mouth of the stove, where the smoke leaves it. */
 const CHIMNEY: Place = [2.2, 0.75, -2.3];
-const PUFF_ARGUMENTS: [number, number, number] = [1, 12, 10];
+const PUFF_ARGUMENTS: [number, number, number] = [1, 18, 12];
 /** Seconds for one puff to rise and fade. */
 const RISE_SECONDS = 7;
-const RISE_HEIGHT = 2.6;
+const RISE_HEIGHT = 2;
 /** The evening breeze leans the smoke away from the low sun. */
-const DRIFT: Place = [-1.1, 0, 0.5];
-/** Wood smoke against the paper: a grey wash leaning to nila, dark enough to read on daluang. */
-const SMOKE_LOOK = { color: "#a9bcc4", roughness: 1, transparent: true, depthWrite: false, opacity: 0.7 };
+const DRIFT: Place = [-0.6, 0, 0.3];
+/** Pale as the page, so the smoke reads as a wisp drawn on the paper, not as a bush. */
+/*
+ * Lit mostly by its own pale glow and fully opaque, so neither its shadowed side nor the leaves behind it tint a puff
+ * olive; a puff fades by shrinking away, not by turning see-through.
+ */
+const SMOKE_LOOK = {
+  color: "#6f6a60",
+  emissive: "#efe8d8",
+  /* Bright enough that every part of a puff lands on the paper ink of the ramp, not on its gold or olive. */
+  emissiveIntensity: 1.6,
+  roughness: 1,
+};
 
 const BIRD_COUNT = 2;
 /** High over the side wall, where the birds show dark against the paper instead of the dark roof. */
@@ -62,9 +73,18 @@ function Puff({ offset }: PuffProps) {
     const along = (timeOf(clock.elapsedTime, isMoving) / RISE_SECONDS + offset) % 1;
     const [x, y, z] = CHIMNEY;
     const [driftX, , driftZ] = DRIFT;
-    current.position.set(x + driftX * along * along, y + RISE_HEIGHT * along, z + driftZ * along * along);
+    /* Each puff wanders a little off the column and turns its own way, so the smoke never stacks into even rings. */
+    const wander = Math.sin(offset * 17 + along * 3) * 0.08;
+    current.position.set(
+      x + driftX * along * along + wander,
+      y + RISE_HEIGHT * along,
+      z + driftZ * along * along - wander
+    );
+    current.rotation.set(Math.sin(offset * 11) * 0.5, offset * 5, Math.sin(offset * 7) * 0.45);
     /* Swells as it rises, then thins away to nothing near the top. */
-    current.scale.setScalar((0.12 + 0.45 * along) * Math.min(along * 8, 1) * Math.min((1 - along) * 4, 1));
+    const size = (0.12 + 0.45 * along) * Math.min(along * 8, 1) * Math.min((1 - along) * 4, 1);
+    /* Rounded lobes, a little wider as the wind combs them out higher up, as smoke in a drawn page is. */
+    current.scale.set(size * (1 + 0.5 * along), size * 0.8, size * 0.9);
   };
   useFrame(rise);
   return (

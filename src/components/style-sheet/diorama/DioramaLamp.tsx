@@ -21,7 +21,9 @@ const BULB_PLACE: Place = [0, 2.55, 0];
 /** The lamp lights its own corner of the yard after dusk; by day it only glows. */
 const LAMP_LIGHT_PLACE: Place = [0, 2.45, 0];
 const LAMP_LIGHT_COLOR = "#5fd3dc";
-const LAMP_LIGHT_INTENSITY = 2.6;
+const LAMP_LIGHT_INTENSITY = 1.2;
+/** Only just lit at dusk: the soga cloth on the line, not the bulb, is the one colour that calls the eye. */
+const DUSK_BULB = { ...energy, emissiveIntensity: 1.6 };
 const LAMP_LIGHT_REACH = 4.5;
 
 const LINE_ARGUMENTS: [number, number, number, number] = [0.012, 0.012, 1.75, 6];
@@ -43,7 +45,7 @@ const StreetLamp = () => (
       <DaluangSurface look={bronze} texture={BRONZE_TEXTURE} />
     </Cylinder>
     <Sphere args={BULB_ARGUMENTS} position={BULB_PLACE}>
-      <Scene.StandardMaterial {...energy} />
+      <Scene.StandardMaterial {...DUSK_BULB} />
     </Sphere>
     <pointLight
       position={LAMP_LIGHT_PLACE}
