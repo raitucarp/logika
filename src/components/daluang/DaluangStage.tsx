@@ -4,13 +4,16 @@ import React, { Suspense, useState, useSyncExternalStore } from "react";
 import { once } from "lodash-es";
 import { Canvas } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
+import { useReducedMotion } from "motion/react";
 import { SceneFrame } from "@/components/ui/SceneFrame";
 import { CameraAim } from "./CameraAim";
 import { DaluangAtmosphere } from "./DaluangAtmosphere";
 import { DaluangFinish } from "./DaluangFinish";
 import { DaluangLight } from "./DaluangLight";
+import { InkSeep } from "./InkSeep";
 import { QUALITY_SETTINGS, canDrawWebGl, lighterQuality, type GraphicsQuality } from "./quality";
 import { RevealWhenCompiled } from "./RevealWhenCompiled";
+import { StageMotionContext } from "./stage-motion";
 import { useStyleTrial } from "./style-trial";
 
 type Position = readonly [number, number, number];
@@ -76,9 +79,11 @@ export function DaluangStage(props: DaluangStageProps) {
   const { hasPaperEdge } = useStyleTrial();
   const [automaticQuality, setAutomaticQuality] = useState<GraphicsQuality>("strong");
   const [isRevealed, setIsRevealed] = useState(false);
+  const isReducedMotion = useReducedMotion() ?? false;
   const stepDown = () => setAutomaticQuality(lighterQuality);
   if (!isDrawable) return stillPicture;
   const settings = QUALITY_SETTINGS[quality ?? automaticQuality];
+  const isMoving = settings.hasMotion && !isReducedMotion;
   const isIsometric = view === "isometric";
   const [targetX, targetY, targetZ] = cameraTarget;
   const [offsetX, offsetY, offsetZ] = cameraPosition;
@@ -100,14 +105,17 @@ export function DaluangStage(props: DaluangStageProps) {
         gl={GRAPHICS_OPTIONS}
       >
         <CameraAim target={cameraTarget} />
-        <PerformanceMonitor onDecline={stepDown} />
-        <DaluangAtmosphere viewDistance={viewDistance} />
-        <DaluangLight shadowMapSize={settings.shadowMapSize} />
-        <Suspense>
-          {children}
-          <RevealWhenCompiled onReady={setIsRevealed} />
-        </Suspense>
-        <DaluangFinish settings={settings} />
+        <StageMotionContext.Provider value={isMoving}>
+          <PerformanceMonitor onDecline={stepDown} />
+          <InkSeep isRevealed={isRevealed} />
+          <DaluangAtmosphere viewDistance={viewDistance} />
+          <DaluangLight shadowMapSize={settings.shadowMapSize} />
+          <Suspense>
+            {children}
+            <RevealWhenCompiled onReady={setIsRevealed} />
+          </Suspense>
+          <DaluangFinish settings={settings} />
+        </StageMotionContext.Provider>
       </Canvas>
     </SceneFrame>
   );

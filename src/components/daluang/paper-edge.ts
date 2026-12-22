@@ -7,11 +7,18 @@ import { Uniform } from "three";
  */
 export const PAPER_EDGE_UNIFORM = new Uniform(0);
 
+/** How far the world has seeped into the page, from 0 (bare paper) to 1 (all of it); see InkSeep. */
+export const INK_SEEP_UNIFORM = new Uniform(1);
+
+/** Metres the seeping front travels at full spread: past every corner of the page, so it leaves no trace. */
+const SEEP_REACH = 7;
+
 /** Half the width of the square of world the edge frames, in metres. Nothing below the ground is drawn. */
 export const PAPER_EDGE_REACH = 3.5;
 
 export const PAPER_EDGE_FUNCTIONS = /* glsl */ `
   uniform float daluangPaperEdge;
+  uniform float daluangSeep;
 
   float daluangEdgeNoise(vec2 place) {
     vec2 cell = floor(place);
@@ -27,13 +34,15 @@ export const PAPER_EDGE_FUNCTIONS = /* glsl */ `
   /* How far inside the ragged edge a point lies, in metres: negative past it. Only the ground tears: what stands on
      it, walls and roofs, is drawn whole. */
   float daluangInsideEdge(vec3 world) {
-    if (world.y > 0.1) return 1.0;
+    /* While the ink seeps in, everything, standing or lying, waits behind a ragged front spreading from the middle. */
+    float front = daluangSeep * ${SEEP_REACH.toFixed(1)} - length(world.xz) - daluangEdgeNoise(world.xz * 2.3) * 0.6;
+    if (world.y > 0.1) return min(1.0, front);
     /* Nothing under the ground is drawn: the world is as thin as the paper it is drawn on. */
     if (world.y < -0.02) return -1.0;
     vec2 place = world.xz;
     float torn = daluangEdgeNoise(place * 1.3) * 0.55 + daluangEdgeNoise(place * 4.1) * 0.25;
     float reach = ${PAPER_EDGE_REACH.toFixed(2)} - 0.2 - torn;
-    return reach - max(abs(place.x), abs(place.y));
+    return min(reach - max(abs(place.x), abs(place.y)), front);
   }
 `;
 
