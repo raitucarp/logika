@@ -1,11 +1,12 @@
-import { floor } from "lodash-es";
+import { floor, has, replace } from "lodash-es";
 import { BoxGeometry, BufferAttribute } from "three";
-import type { DaluangTexture } from "./useDaluangMaps";
+import { TEXTURE_FAMILIES, isFamily } from "./texture-families";
+import type { DaluangTexture, PaintedTexture } from "./useDaluangMaps";
 
 export type BoxSize = [number, number, number];
 
 /** How many metres of the world one copy of each painted texture covers, so a tile is a tile on every wall. */
-export const METRES_PER_TILE: Readonly<Record<DaluangTexture, number>> = {
+export const METRES_PER_TILE: Readonly<Record<PaintedTexture, number>> = {
   "anyaman-rotan": 1,
   "atap-ijuk": 1.6,
   "bata-terakota": 1.6,
@@ -30,6 +31,18 @@ export const METRES_PER_TILE: Readonly<Record<DaluangTexture, number>> = {
   "tenun-soga": 0.8,
   "terazo-pasar": 1.5,
 };
+
+const VARIANT_NUMBER = /-\d+$/;
+const ONE_METRE = 1;
+
+const isPainted = (texture: DaluangTexture): texture is PaintedTexture => has(METRES_PER_TILE, texture);
+
+/** The metres one copy covers, for a first painted texture or a variant (which shares its family's scale). */
+export function metresPerTileOf(texture: DaluangTexture): number {
+  if (isPainted(texture)) return METRES_PER_TILE[texture];
+  const family = replace(texture, VARIANT_NUMBER, "");
+  return isFamily(family) ? TEXTURE_FAMILIES[family].metresPerTile : ONE_METRE;
+}
 
 const CORNERS_PER_FACE = 4;
 const COORDINATE_PARTS = 2;

@@ -3,8 +3,11 @@ import { useFrame, type RootState } from "@react-three/fiber";
 import CustomShaderMaterial from "three-custom-shader-material";
 import { MeshPhysicalMaterial, type MeshPhysicalMaterialParameters } from "three";
 import { INK_PATCHES, INK_VERTEX_SHADER } from "./ink-shading";
+import type { ScatteredFamily } from "./texture-families";
 import { ThreeSetup, type NumberUniform } from "./three-setup";
 import { useDaluangMaps, type DaluangTexture } from "./useDaluangMaps";
+import { useVariantMaps, type VariantUniforms } from "./useVariantMaps";
+import { VARIANT_FRAGMENT_SHADER, VARIANT_PATCHES } from "./variant-shading";
 
 /** The look of a surface, as three's physical material takes it (sheen and clearcoat switch on only where used). */
 type StandardLook = MeshPhysicalMaterialParameters;
@@ -24,10 +27,19 @@ interface DaluangSurfaceProps extends DaluangPaintProps {
   readonly tint?: string;
 }
 
+interface DaluangScatteredSurfaceProps extends DaluangPaintProps {
+  /** A family whose variants scatter over the surface in patches, so its tile never repeats in a grid. */
+  readonly family: ScatteredFamily;
+  readonly repeat?: number;
+  readonly tint?: string;
+}
+
 interface InkMaterialProps {
   readonly look: StandardLook;
   readonly wind: number;
   readonly surface?: TextureSurface;
+  /** The stacked variants of a family; leave it out for a surface with one texture or none. */
+  readonly variants?: VariantUniforms;
 }
 
 /** A type, not an interface, so it fits the indexed uniform map the shader material expects. */
@@ -48,15 +60,21 @@ function useWindClock(uniforms: InkUniforms, wind: number) {
   useFrame(advance);
 }
 
+const INK_AND_VARIANT_PATCHES = { ...INK_PATCHES, ...VARIANT_PATCHES };
+
 /** Three's standard material drawn in Tinta Daluang: sunlight in brushed bands, shade leaning nila, wind. */
-function InkMaterial({ look, wind, surface }: InkMaterialProps) {
-  const uniforms = useMemo(() => createUniforms(wind), [wind]);
-  useWindClock(uniforms, wind);
+function InkMaterial({ look, wind, surface, variants }: InkMaterialProps) {
+  const windUniforms = useMemo(() => createUniforms(wind), [wind]);
+  useWindClock(windUniforms, wind);
+  const uniforms = useMemo(() => ({ ...windUniforms, ...variants }), [windUniforms, variants]);
+  const fragmentShader = variants ? VARIANT_FRAGMENT_SHADER : undefined;
+  const patchMap = variants ? INK_AND_VARIANT_PATCHES : INK_PATCHES;
   return (
     <CustomShaderMaterial
       baseMaterial={MeshPhysicalMaterial}
       vertexShader={INK_VERTEX_SHADER}
-      patchMap={INK_PATCHES}
+      fragmentShader={fragmentShader}
+      patchMap={patchMap}
       uniforms={uniforms}
       {...look}
       {...surface}
@@ -68,6 +86,12 @@ function InkMaterial({ look, wind, surface }: InkMaterialProps) {
 export function DaluangSurface({ look, texture, repeat, tint, wind = STILL }: DaluangSurfaceProps) {
   const surface = useDaluangMaps(texture, repeat, tint);
   return <InkMaterial look={look} wind={wind} surface={surface} />;
+}
+
+/** A painted surface whose family's variants scatter in patches: earth, stone and sand that never tile in a grid. */
+export function DaluangScatteredSurface({ look, family, repeat, tint, wind = STILL }: DaluangScatteredSurfaceProps) {
+  const { surface, uniforms } = useVariantMaps(family, repeat, tint);
+  return <InkMaterial look={look} wind={wind} surface={surface} variants={uniforms} />;
 }
 
 /** A plain surface in one colour, for glazed clay, plaster and other things without a painted texture. */

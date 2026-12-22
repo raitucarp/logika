@@ -6,7 +6,7 @@ import { DaluangSurface } from "@/components/daluang/DaluangSurface";
 import { DALUANG_MATERIALS } from "@/components/daluang/materials";
 import { CASTS_AND_RECEIVES_SHADOW } from "@/components/daluang/shadows";
 import type { DaluangTexture } from "@/components/daluang/useDaluangMaps";
-import { METRES_PER_TILE } from "@/components/daluang/world-scaled-box";
+import { metresPerTileOf } from "@/components/daluang/world-scaled-box";
 import * as Scene from "@/components/ui/Scene";
 import type { Place } from "./DioramaBlock";
 
@@ -35,7 +35,7 @@ const ZINC_SHEETS: readonly NamedSheet[] = [
 ];
 
 function ZincSheet({ width, height, position, rotation }: ZincSheetProps) {
-  const geometry = useMemo(() => createCorrugatedSheet(width, height, METRES_PER_TILE[ZINC_TEXTURE]), [width, height]);
+  const geometry = useMemo(() => createCorrugatedSheet(width, height, metresPerTileOf(ZINC_TEXTURE)), [width, height]);
   return (
     <Scene.Mesh geometry={geometry} position={position} rotation={rotation} {...CASTS_AND_RECEIVES_SHADOW}>
       <DaluangSurface look={ZINC_LOOK} texture={ZINC_TEXTURE} />

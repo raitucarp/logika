@@ -9,24 +9,17 @@ interface NamedBlock extends DioramaBlockProps {
 
 const { carvedWood, earth, glazedTile, riverStone, soil } = DALUANG_MATERIALS;
 /**
- * The banana bed is sand darkened to garden earth: a tint multiplies, so it can darken a pale texture but cannot calm
- * a vivid one such as the red tanah-rumput.
- */
-const DARK_EARTH = "#5a4536";
-
-/**
- * The corner of a kampung kota house, in metres: a yard of patterned concrete with a bed of earth for the banana, a
+ * The corner of a kampung kota house, in metres: a yard of worn concrete with a bed of kampung earth for the banana, a
  * terrace of tegel kunci, brick footings, a carved teak door and wooden shutters, a bench, and stepping stones.
  */
 const HOUSE_BLOCKS: readonly NamedBlock[] = [
   { key: "soil", size: [7, 0.4, 7], position: [0, -0.5, 0], look: soil },
-  { key: "yard", size: [7, 0.3, 7], position: [0, -0.15, 0], texture: "beton-anyam", look: earth },
+  { key: "yard", size: [7, 0.3, 7], position: [0, -0.15, 0], family: "beton", look: earth },
   {
     key: "banana-bed",
     size: [1.6, 0.05, 1.5],
     position: [2.2, 0.025, -2.1],
-    texture: "pasir-pantai",
-    tint: DARK_EARTH,
+    family: "tanah-kampung",
     look: earth,
   },
   { key: "terrace", size: [3.8, 0.12, 3], position: [-1.3, 0.06, -1.6], texture: "tegel-kunci", look: glazedTile },

@@ -2,10 +2,11 @@ import { useMemo } from "react";
 import { forEach, head, isArray, mapValues, values } from "lodash-es";
 import { useTexture } from "@react-three/drei";
 import type { Texture } from "three";
+import type { DaluangVariant } from "./texture-families";
 import { ThreeSetup } from "./three-setup";
 
-/** The painted textures in public/images/tekstur/, each with tile, normal and roughness maps from derive-maps. */
-export type DaluangTexture =
+/** The first painted textures, one per material, before the variant families. */
+export type PaintedTexture =
   | "anyaman-rotan"
   | "atap-ijuk"
   | "bata-terakota"
@@ -30,6 +31,9 @@ export type DaluangTexture =
   | "tenun-soga"
   | "terazo-pasar";
 
+/** Every painted texture in public/images/tekstur/, each with tile, normal and roughness maps from derive-maps. */
+export type DaluangTexture = PaintedTexture | DaluangVariant;
+
 const MAP_FOLDER = "/images/tekstur/peta";
 /** The texture carries the colour; a tinted material would muddy it unless a tint is asked for. */
 const UNTINTED = "#ffffff";
@@ -41,7 +45,7 @@ interface TextureSet {
   readonly roughnessMap: Texture;
 }
 
-const mapPathsOf = (texture: DaluangTexture) => ({
+export const mapPathsOf = (texture: DaluangTexture) => ({
   map: `${MAP_FOLDER}/${texture}-ubin.webp`,
   normalMap: `${MAP_FOLDER}/${texture}-normal.webp`,
   roughnessMap: `${MAP_FOLDER}/${texture}-kasar.webp`,
