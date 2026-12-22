@@ -67,7 +67,8 @@ const INK_FRAGMENT_SHADER = /* glsl */ `
         float weightAcross = offset.x * (row == 0 ? 2.0 : 1.0);
         float weightDown = offset.y * (column == 0 ? 2.0 : 1.0);
         float sampledDistance = distanceAt(place);
-        vec3 sampledNormal = normalAt(place);
+        /* Folds read from the nearest pixels, steady: wide, jittered samples see a small round thing's curve as a fold. */
+        vec3 sampledNormal = normalAt(uv + offset * texelSize);
         depthAcross += sampledDistance * weightAcross;
         depthDown += sampledDistance * weightDown;
         normalAcross += sampledNormal * weightAcross;
