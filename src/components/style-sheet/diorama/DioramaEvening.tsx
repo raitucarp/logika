@@ -13,6 +13,8 @@ type CylinderArguments = [number, number, number, number];
 type PlaneArguments = [number, number, number, number];
 
 /** Cloth on a line is seen from both sides. */
+/** The evening breeze lifts the hanging cloths a little. */
+const CLOTH_WIND = 0.1;
 const CLOTH_LOOK = { ...DALUANG_MATERIALS.wovenCloth, side: DoubleSide };
 const BAMBOO_LOOK = { color: "#b89a5a", roughness: 0.6 };
 const CLAY_LOOK = DALUANG_MATERIALS.firedClay;
@@ -71,7 +73,7 @@ const POSTS = map(POST_PLACES, renderPost);
 
 const Cloth = ({ size, place, texture }: HangingCloth) => (
   <Plane args={size} position={place} {...CASTS_AND_RECEIVES_SHADOW}>
-    <DaluangSurface look={CLOTH_LOOK} texture={texture} />
+    <DaluangSurface look={CLOTH_LOOK} texture={texture} wind={CLOTH_WIND} />
   </Plane>
 );
 const renderCloth = ({ key, ...cloth }: HangingCloth) => <Cloth key={key} {...cloth} />;

@@ -8,6 +8,7 @@ import styleSheetCopy from "@/data/copy/style-sheet.json";
 import type { Place } from "./DioramaBlock";
 import { DioramaEvening } from "./DioramaEvening";
 import { DioramaFigure } from "./DioramaFigure";
+import { DioramaLife } from "./DioramaLife";
 import { DioramaGarden } from "./DioramaGarden";
 import { DioramaHouse } from "./DioramaHouse";
 import { DioramaLamp } from "./DioramaLamp";
@@ -54,5 +55,6 @@ export const KampungDiorama = ({ quality }: KampungDioramaProps) => (
     <DioramaProps />
     <DioramaEvening />
     <DioramaFigure />
+    <DioramaLife />
   </DaluangStage>
 );
