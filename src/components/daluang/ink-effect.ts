@@ -49,8 +49,8 @@ const INK_FRAGMENT_SHADER = /* glsl */ `
     vec2 pixel = uv * resolution;
     /* Living lines: redrawn ten times a second, each time a little elsewhere, swelling and thinning along a stroke. */
     float boil = floor(boilTime * 10.0) * lineStyleWeight;
-    vec2 cell = floor(pixel / 5.0);
-    vec2 jitter = vec2(inkHash(cell + boil * 7.31), inkHash(cell + 17.0 + boil * 3.17)) - 0.5;
+    /* Smooth noise, not one random step per block of pixels: a stepped jitter breaks thin lines into stairs. */
+    vec2 jitter = vec2(inkNoise(pixel / 5.0 + boil * 7.31), inkNoise(pixel / 5.0 + 17.0 + boil * 3.17)) - 0.5;
     vec2 waver = vec2(sin(pixel.y * 0.07 + boil), cos(pixel.x * 0.07 - boil)) * 0.5 + jitter;
     float swell = mix(1.0, 0.55 + 1.3 * inkNoise(pixel / 70.0 + boil * 0.37), lineStyleWeight);
     float thickness = mix(1.5, 0.75, smoothstep(12.0, 45.0, viewDistance)) * swell * mix(1.0, 1.4, lineStyleWeight);
@@ -79,7 +79,7 @@ const INK_FRAGMENT_SHADER = /* glsl */ `
     float crease = smoothstep(0.7, 1.4, length(normalAcross) + length(normalDown)) * creaseWeight;
     /* On a see-through page the depth and normal buffers still hold the whole slab: ink only what was drawn. */
     float drawn = mix(1.0, step(0.5, inputColor.a), paperEdgeWeight);
-    float line = drawn * max(silhouette, crease) * (0.75 + 0.25 * inkHash(floor(pixel / 3.0)));
+    float line = drawn * max(silhouette, crease) * (0.75 + 0.25 * inkNoise(pixel / 6.0));
     vec3 plainLine = mix(inkColor, distantInkColor, smoothstep(10.0, 40.0, viewDistance));
     /* A living line takes the dark of the colour it outlines, leaning nila, instead of one flat ink. */
     vec3 dyedLine = mix(inputColor.rgb * 0.3, distantInkColor, 0.3);
