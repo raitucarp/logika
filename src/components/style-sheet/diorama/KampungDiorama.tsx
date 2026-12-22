@@ -7,6 +7,7 @@ import { Paragraph } from "@/components/ui/Blocks";
 import styleSheetCopy from "@/data/copy/style-sheet.json";
 import type { Place } from "./DioramaBlock";
 import { DioramaEvening } from "./DioramaEvening";
+import { DioramaFigure } from "./DioramaFigure";
 import { DioramaGarden } from "./DioramaGarden";
 import { DioramaHouse } from "./DioramaHouse";
 import { DioramaLamp } from "./DioramaLamp";
@@ -52,5 +53,6 @@ export const KampungDiorama = ({ quality }: KampungDioramaProps) => (
     <DioramaLamp />
     <DioramaProps />
     <DioramaEvening />
+    <DioramaFigure />
   </DaluangStage>
 );

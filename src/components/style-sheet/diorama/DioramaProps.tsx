@@ -19,14 +19,14 @@ const RUBBER_LOOK = { color: "#b8423a", roughness: 0.8 };
 const CABLE_LOOK = { color: "#22242c", roughness: 0.6 };
 
 /** A half-pipe gutter along the eave, open to the sky, and the pipe that takes the rain down past the banana. */
-const GUTTER_ARGUMENTS: CylinderArguments = [0.07, 0.07, 4.8, 12, 1, true, Math.PI / 2, Math.PI];
-const GUTTER_PLACE: Place = [-1, 2.27, -1.32];
+const GUTTER_ARGUMENTS: CylinderArguments = [0.07, 0.07, 5.3, 12, 1, true, Math.PI / 2, Math.PI];
+const GUTTER_PLACE: Place = [-1, 2.2, -0.9];
 const GUTTER_TURN: Place = [0, 0, Math.PI / 2];
-const DOWNPIPE_ARGUMENTS: CylinderArguments = [0.035, 0.035, 2.25, 10];
-const DOWNPIPE_PLACE: Place = [1.36, 1.14, -1.32];
+const DOWNPIPE_ARGUMENTS: CylinderArguments = [0.035, 0.035, 2.18, 10];
+const DOWNPIPE_PLACE: Place = [1.6, 1.1, -0.9];
 
 const BUCKET_ARGUMENTS: CylinderArguments = [0.19, 0.15, 0.3, 18];
-const BUCKET_PLACE: Place = [1.05, 0.15, -0.95];
+const BUCKET_PLACE: Place = [1.35, 0.15, -0.6];
 const SANDAL_SIZE: [number, number, number] = [0.1, 0.025, 0.26];
 const SANDAL_PLACES: readonly Place[] = [
   [-0.62, 0.135, -0.38],
@@ -36,7 +36,7 @@ const SANDAL_TURN: Place = [0, 0.15, 0];
 
 /** The kampung's power line: it leaves the eave and sags to the street lamp. */
 const CABLE_POINTS: readonly Place[] = [
-  [0.9, 2.3, -1.38],
+  [0.9, 2.22, -0.98],
   [1.6, 1.95, 0.2],
   [2.3, 2.25, 1.6],
   [2.65, 2.62, 2.15],

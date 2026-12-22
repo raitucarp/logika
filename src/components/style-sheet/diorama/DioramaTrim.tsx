@@ -36,8 +36,8 @@ const TRIM_BLOCKS: readonly NamedBlock[] = [
   },
   {
     key: "eave-board",
-    size: [4.8, 0.14, 0.05],
-    position: [-1, 2.34, -1.4],
+    size: [5.3, 0.16, 0.05],
+    position: [-1, 2.25, -0.96],
     texture: "papan-kayu-aus",
     look: carvedWood,
   },

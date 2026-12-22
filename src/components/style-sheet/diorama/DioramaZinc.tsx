@@ -17,6 +17,8 @@ interface ZincSheetProps {
   readonly height: number;
   readonly position: Place;
   readonly rotation: Place;
+  /** How far the middle has sunk between its supports, in metres. */
+  readonly sag?: number;
 }
 
 interface NamedSheet extends ZincSheetProps {
@@ -28,7 +30,10 @@ const ZINC_LOOK = { ...DALUANG_MATERIALS.paintedZinc, side: DoubleSide };
 /** Matches the tilt of the lean-to in DioramaHouse. */
 const ROOF_TILT = 0.2;
 
-/** Corrugated zinc over the walls and the lean-to, a little proud of the walls so the waves catch the light. */
+/**
+ * Corrugated zinc over the walls and the lean-to, a little proud of the walls so the waves catch the light. The roof
+ * reaches well past the posts, as a kampung eave does against the rain, and has sagged with the years.
+ */
 const ZINC_SHEETS: readonly NamedSheet[] = [
   { key: "back", texture: "seng-2", width: 4.4, height: 1.9, position: [-1.1, 1.65, -3.12], rotation: [0, 0, 0] },
   {
@@ -42,17 +47,18 @@ const ZINC_SHEETS: readonly NamedSheet[] = [
   {
     key: "roof",
     texture: "seng-bercat",
-    width: 4.8,
-    height: 1.9,
-    position: [-1, 2.58, -2.35],
+    width: 5.3,
+    height: 2.35,
+    position: [-1, 2.535, -2.13],
+    sag: 0.09,
     rotation: [-Math.PI / 2 + ROOF_TILT, 0, 0],
   },
 ];
 
-function ZincSheet({ texture, width, height, position, rotation }: ZincSheetProps) {
+function ZincSheet({ texture, width, height, position, rotation, sag }: ZincSheetProps) {
   const geometry = useMemo(
-    () => createCorrugatedSheet(width, height, metresPerTileOf(texture)),
-    [width, height, texture]
+    () => createCorrugatedSheet(width, height, metresPerTileOf(texture), sag),
+    [width, height, texture, sag]
   );
   return (
     <Scene.Mesh geometry={geometry} position={position} rotation={rotation} {...CASTS_AND_RECEIVES_SHADOW}>

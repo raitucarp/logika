@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Capsule, Cylinder, Plane, Sphere } from "@react-three/drei";
+import { Box, Cylinder, Plane } from "@react-three/drei";
 import { map } from "lodash-es";
 import { DoubleSide } from "three";
 import { DaluangPaint, DaluangSurface } from "@/components/daluang/DaluangSurface";
@@ -15,8 +15,6 @@ type PlaneArguments = [number, number, number, number];
 /** Cloth on a line is seen from both sides. */
 const CLOTH_LOOK = { ...DALUANG_MATERIALS.wovenCloth, side: DoubleSide };
 const BAMBOO_LOOK = { color: "#b89a5a", roughness: 0.6 };
-const SKIN_LOOK = { color: "#9a6440", roughness: 0.7 };
-const SARONG_LOOK = { color: "#2f4f6e", roughness: 0.85 };
 const CLAY_LOOK = DALUANG_MATERIALS.firedClay;
 const { carvedWood: BASKET_LOOK, wovenCloth: FOLDED_LOOK } = DALUANG_MATERIALS;
 const STOVE_TEXTURE: DaluangTexture = "bata-terakota";
@@ -52,16 +50,6 @@ const BASKET_PLACE: Place = [-0.75, 0.14, 2.25];
 const FOLDED_SIZE: Place = [0.4, 0.08, 0.3];
 const FOLDED_PLACE: Place = [-0.75, 0.3, 2.25];
 
-/** Someone taking the washing in, reaching up to the line: a rough figure until the forms are modelled. */
-const FIGURE_PLACE: Place = [-1.15, 0, 1.9];
-const BODY_ARGUMENTS: [number, number, number, number] = [0.17, 0.7, 6, 12];
-const BODY_PLACE: Place = [0, 0.55, 0];
-const HEAD_ARGUMENTS: [number, number, number] = [0.13, 16, 12];
-const HEAD_PLACE: Place = [0, 1.22, 0];
-const ARM_ARGUMENTS: [number, number, number, number] = [0.05, 0.55, 4, 8];
-const ARM_PLACE: Place = [-0.12, 1.25, -0.15];
-const ARM_TURN: Place = [-0.5, 0, 0.35];
-
 /** A clay stove by the house, lit for the evening meal. */
 const STOVE_PLACE: Place = [2.2, 0, -2.3];
 const STOVE_SIZE: Place = [0.6, 0.45, 0.5];
@@ -88,20 +76,6 @@ const Cloth = ({ size, place, texture }: HangingCloth) => (
 );
 const renderCloth = ({ key, ...cloth }: HangingCloth) => <Cloth key={key} {...cloth} />;
 const HUNG_CLOTHS = map(CLOTHS, renderCloth);
-
-const Figure = () => (
-  <Scene.Group position={FIGURE_PLACE}>
-    <Capsule args={BODY_ARGUMENTS} position={BODY_PLACE} {...CASTS_AND_RECEIVES_SHADOW}>
-      <DaluangPaint look={SARONG_LOOK} />
-    </Capsule>
-    <Sphere args={HEAD_ARGUMENTS} position={HEAD_PLACE} {...CASTS_AND_RECEIVES_SHADOW}>
-      <DaluangPaint look={SKIN_LOOK} />
-    </Sphere>
-    <Capsule args={ARM_ARGUMENTS} position={ARM_PLACE} rotation={ARM_TURN} {...CASTS_AND_RECEIVES_SHADOW}>
-      <DaluangPaint look={SKIN_LOOK} />
-    </Capsule>
-  </Scene.Group>
-);
 
 const Stove = () => (
   <Scene.Group position={STOVE_PLACE}>
@@ -131,7 +105,6 @@ export const DioramaEvening = () => (
     <Box args={FOLDED_SIZE} position={FOLDED_PLACE} {...CASTS_AND_RECEIVES_SHADOW}>
       <DaluangSurface look={FOLDED_LOOK} texture={FOLDED_TEXTURE} />
     </Box>
-    <Figure />
     <Stove />
   </>
 );
