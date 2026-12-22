@@ -5,11 +5,13 @@
  *   <name>-tinggi.webp  height, from brightness: light parts stand up, dark grooves sink
  *   <name>-normal.webp  the slope of that height, as an OpenGL normal map (green points up, as three.js expects)
  *   <name>-kasar.webp   roughness: grooves rougher than worn high points; a material's roughness scales it
- * Run with `node scripts/textures/derive-maps.mjs` after adding or replacing a texture.
+ * Run with `node scripts/textures/derive-maps.mjs` after adding or replacing a texture. Name textures to derive
+ * only those (`node scripts/textures/derive-maps.mjs pasir-4 aspal-4`); textures are derived one after another so
+ * the machine stays responsive.
  */
 import { mkdirSync, readdirSync } from "node:fs";
 import sharp from "sharp";
-import { clamp, endsWith, filter, floor, map, min, round } from "lodash-es";
+import { clamp, endsWith, filter, floor, includes, isEmpty, min, reduce, round } from "lodash-es";
 
 const SOURCE = "public/images/tekstur";
 const OUTPUT = "public/images/tekstur/peta";
@@ -98,9 +100,12 @@ async function deriveMaps(fileName) {
   return name;
 }
 
-const isTexture = (fileName) => endsWith(fileName, ".webp");
+const requestedNames = process.argv.slice(2);
+const isRequested = (fileName) => isEmpty(requestedNames) || includes(requestedNames, fileName.replace(".webp", ""));
+const isTexture = (fileName) => endsWith(fileName, ".webp") && isRequested(fileName);
+const deriveAfter = async (previous, fileName) => [...(await previous), await deriveMaps(fileName)];
 
 mkdirSync(OUTPUT, { recursive: true });
 const textures = filter(readdirSync(SOURCE), isTexture);
-const derived = await Promise.all(map(textures, deriveMaps));
+const derived = await reduce(textures, deriveAfter, Promise.resolve([]));
 console.log(`${derived.length} tekstur: ${derived.join(", ")}`);
