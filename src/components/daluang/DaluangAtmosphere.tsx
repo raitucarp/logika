@@ -1,6 +1,9 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Environment, Lightformer } from "@react-three/drei";
 import { DALUANG_COLORS, DALUANG_LIGHT } from "./palette";
+import { PAPER_EDGE_UNIFORM } from "./paper-edge";
+import { useStyleTrial } from "./style-trial";
+import { ThreeSetup } from "./three-setup";
 
 type LightPanel = React.ComponentProps<typeof Lightformer>;
 type Turn = [number, number, number];
@@ -74,11 +77,24 @@ const MoodReflections = () => (
   </Environment>
 );
 
-/** The air of every Realisme Daluang scene: paper sky, paper fog and reflections drawn from the scene's light. */
-export const DaluangAtmosphere = ({ viewDistance }: DaluangAtmosphereProps) => (
-  <>
-    <PaperSky />
-    <PaperFog viewDistance={viewDistance} />
-    <MoodReflections />
-  </>
-);
+const tearNoPaper = () => ThreeSetup.setUniform(PAPER_EDGE_UNIFORM, 0);
+
+/** The air of every Realisme Daluang scene: paper sky, paper fog and reflections drawn from the scene's light. With
+ * the paper edge on, there is no sky and no fog: the page itself shows around a world that dissolves into it. */
+export function DaluangAtmosphere({ viewDistance }: DaluangAtmosphereProps) {
+  const { hasPaperEdge } = useStyleTrial();
+  const switchPaperEdge = () => {
+    ThreeSetup.setUniform(PAPER_EDGE_UNIFORM, Number(hasPaperEdge));
+    return tearNoPaper;
+  };
+  useEffect(switchPaperEdge, [hasPaperEdge]);
+  const sky = hasPaperEdge ? null : <PaperSky />;
+  const fog = hasPaperEdge ? null : <PaperFog viewDistance={viewDistance} />;
+  return (
+    <>
+      {sky}
+      {fog}
+      <MoodReflections />
+    </>
+  );
+}

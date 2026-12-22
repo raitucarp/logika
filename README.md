@@ -145,7 +145,7 @@ src/
     chapter/        Halaman bab: kemajuan dan rasi bintang
     three/          Kanvas three.js bersama dan penyiapan shader sebelum gambar pertama
     daluang/        Panggung 3D Realisme Daluang (React Three Fiber): cahaya, suasana, bahan bertekstur lukis, keluarga varian tekstur yang ditebar acak per petak, shader Tinta Daluang, kamera isometrik, pascaproses, tingkat mutu
-    style-sheet/    Lembar gaya di /lembar-gaya: logo dalam semua versinya, diorama uji sudut kampung kota, dan contoh bahan, untuk dinilai sebelum permainan dibangun ulang
+    style-sheet/    Lembar gaya di /lembar-gaya: logo dalam semua versinya, diorama uji sudut kampung kota dengan saklar uji gaya per pilar (ramp tinta, tepi kertas, cahaya cerita, garis tinta, bayangan nila), dan contoh bahan, untuk dinilai sebelum permainan dibangun ulang
     profile/        Profil: lencana, gelar, kalender belajar, dan pohon kemahiran
     document/       Halaman bacaan biasa: Bantuan, Privasi, Ketentuan, Sumber & Lisensi
     privacy/        Izin mencatat aktivitas: kartu kecil dan pilihan di halaman Privasi

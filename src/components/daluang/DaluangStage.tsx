@@ -10,6 +10,7 @@ import { DaluangFinish } from "./DaluangFinish";
 import { DaluangLight } from "./DaluangLight";
 import { QUALITY_SETTINGS, canDrawWebGl, lighterQuality, type GraphicsQuality } from "./quality";
 import { RevealWhenCompiled } from "./RevealWhenCompiled";
+import { useStyleTrial } from "./style-trial";
 
 type Position = readonly [number, number, number];
 /** Perspective for close looks; isometric (orthographic, no vanishing point) for dioramas and game boards. */
@@ -36,7 +37,13 @@ const FIELD_OF_VIEW = 35;
 const ISOMETRIC_ZOOM = 60;
 const ISOMETRIC_DEPTH = { near: 0.1, far: 200 } as const;
 const SCENE_ROLE = "img";
-const FRAME_CLASS_NAMES = { shown: "transition-opacity duration-500", hidden: "opacity-0" } as const;
+const FRAME_CLASS_NAMES = {
+  shown: "transition-opacity duration-500",
+  hidden: "opacity-0",
+  /** With the paper edge on, the scene is drawn on its own sheet of daluang rather than on the page behind it. */
+  paper:
+    "bg-[#f6f0e4] bg-[linear-gradient(rgb(246_240_228/0.86),rgb(246_240_228/0.86)),url(/images/tekstur/serat-daluang.webp)] bg-size-[1400px]",
+} as const;
 const isDrawableOnce = once(canDrawWebGl);
 const ignoreChanges = () => () => undefined;
 const assumeDrawable = () => true;
@@ -51,6 +58,7 @@ const useCanDrawWebGl = () => useSyncExternalStore(ignoreChanges, isDrawableOnce
 export function DaluangStage(props: DaluangStageProps) {
   const { label, stillPicture, cameraPosition, view, zoom, quality, className, children } = props;
   const isDrawable = useCanDrawWebGl();
+  const { hasPaperEdge } = useStyleTrial();
   const [automaticQuality, setAutomaticQuality] = useState<GraphicsQuality>("strong");
   const [isRevealed, setIsRevealed] = useState(false);
   const stepDown = () => setAutomaticQuality(lighterQuality);
@@ -60,7 +68,9 @@ export function DaluangStage(props: DaluangStageProps) {
   const isometricCamera = { position: cameraPosition, zoom: zoom ?? ISOMETRIC_ZOOM, ...ISOMETRIC_DEPTH };
   const camera = isIsometric ? isometricCamera : { position: cameraPosition, fov: FIELD_OF_VIEW };
   const viewDistance = Math.hypot(...cameraPosition);
-  const frameClassName = `${className ?? ""} ${isRevealed ? FRAME_CLASS_NAMES.shown : FRAME_CLASS_NAMES.hidden}`;
+  const revealClassName = isRevealed ? FRAME_CLASS_NAMES.shown : FRAME_CLASS_NAMES.hidden;
+  const paperClassName = hasPaperEdge ? FRAME_CLASS_NAMES.paper : "";
+  const frameClassName = `${className ?? ""} ${revealClassName} ${paperClassName}`;
   return (
     <SceneFrame role={SCENE_ROLE} label={label} className={frameClassName}>
       <Canvas

@@ -10,8 +10,10 @@ import {
 } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import { DaluangInk } from "./DaluangInk";
+import { DaluangInkRamp } from "./DaluangInkRamp";
 import { DALUANG_COLORS } from "./palette";
 import type { QualitySettings } from "./quality";
+import { useStyleTrial } from "./style-trial";
 
 interface DaluangFinishProps {
   readonly settings: QualitySettings;
@@ -32,6 +34,7 @@ const PASS_KEYS = {
   contrast: "contrast",
   tone: "tone",
   ink: "ink",
+  ramp: "ramp",
 } as const;
 
 const IndigoOcclusion = () => <N8AO {...SHADE_OCCLUSION} />;
@@ -44,9 +47,12 @@ const FilmTone = () => <ToneMapping mode={AGX} />;
  * lines and hatching drop out first. */
 export function DaluangFinish({ settings }: DaluangFinishProps) {
   const { hasAmbientOcclusion, hasBloom, multisampling, hasCreaseLines, hasHatching } = settings;
-  const inkDetail = { hasCreases: hasCreaseLines, hasHatching };
+  const { hasInkRamp, hasPaperEdge, hasInkLines } = useStyleTrial();
+  const inkDetail = { hasCreases: hasCreaseLines, hasHatching, hasPaperEdge, hasInkLines };
   const occlusion = hasAmbientOcclusion ? <IndigoOcclusion key={PASS_KEYS.occlusion} /> : null;
-  const glow = hasBloom ? <GildedGlow key={PASS_KEYS.glow} /> : null;
+  /* Glow spreads far past what is drawn; on the see-through paper of a style trial it would ring the scene. */
+  const glow = hasBloom && !hasPaperEdge ? <GildedGlow key={PASS_KEYS.glow} /> : null;
+  const ramp = hasInkRamp ? <DaluangInkRamp key={PASS_KEYS.ramp} /> : null;
   const passes = compact([
     occlusion,
     glow,
@@ -55,6 +61,7 @@ export function DaluangFinish({ settings }: DaluangFinishProps) {
     <FilmTone key={PASS_KEYS.tone} />,
     <WarmGrade key={PASS_KEYS.grade} />,
     <GentleContrast key={PASS_KEYS.contrast} />,
+    ramp,
     <DaluangInk key={PASS_KEYS.ink} detail={inkDetail} />,
   ]);
   return (

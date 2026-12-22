@@ -1,4 +1,6 @@
 import { replace } from "lodash-es";
+import { NILA_SHADE_FUNCTIONS, NILA_SHADE_WASH } from "./nila-shade";
+import { PAPER_EDGE_BLEED, PAPER_EDGE_CLIP, PAPER_EDGE_FUNCTIONS } from "./paper-edge";
 import { ShaderChunk } from "three";
 
 /**
@@ -51,7 +53,10 @@ const SHADOW_FUNCTION = /* glsl */ `
   float daluangInkShadow(sampler2D map, vec2 size, float intensity, float bias, float radius, vec4 coord) {
     float shadow = getShadow(map, size, intensity, bias, radius, coord);
     float waver = (daluangGrain(vDaluangWorld) - 0.5) * 0.16;
-    return mix(0.22, 1.0, smoothstep(0.3 + waver, 0.6 + waver, shadow));
+    float lit = smoothstep(0.3 + waver, 0.6 + waver, shadow);
+    daluangRecordShade(lit);
+    /* Painted in nila, the shade may sink deeper: the dye, not black, carries it. */
+    return mix(mix(0.22, 0.1, daluangNilaShade), 1.0, lit);
   }
   #endif
 `;
@@ -67,7 +72,10 @@ const INK_KEYWORD = "vDaluangWorld";
 /** Where the ink layer enters three's own standard material, without copying the rest of it. */
 export const INK_PATCHES = {
   [INK_KEYWORD]: {
-    "#include <lights_pars_begin>": `${ShaderChunk.lights_pars_begin}\n${BAND_FUNCTIONS}`,
+    "#include <lights_pars_begin>": `${ShaderChunk.lights_pars_begin}\n${BAND_FUNCTIONS}\n${NILA_SHADE_FUNCTIONS}\n${PAPER_EDGE_FUNCTIONS}`,
+    "#include <clipping_planes_fragment>": `${ShaderChunk.clipping_planes_fragment}\n${PAPER_EDGE_CLIP}`,
+    "#include <opaque_fragment>": `${NILA_SHADE_WASH}\n${ShaderChunk.opaque_fragment}`,
+    "#include <dithering_fragment>": `${ShaderChunk.dithering_fragment}\n${PAPER_EDGE_BLEED}`,
     "#include <lights_physical_pars_fragment>": replace(
       ShaderChunk.lights_physical_pars_fragment,
       SMOOTH_SUNLIGHT,

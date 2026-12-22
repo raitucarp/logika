@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { map } from "lodash-es";
 import type { GraphicsQuality } from "@/components/daluang/quality";
+import { CHOSEN_STYLE, StyleTrialContext, type StylePillar, type StyleTrial } from "@/components/daluang/style-trial";
 import { Box, DefinitionList, Paragraph, SectionHeading, Span } from "@/components/ui/Blocks";
 import { ChoiceButton } from "@/components/ui/ChoiceButton";
 import styleSheetCopy from "@/data/copy/style-sheet.json";
@@ -10,6 +11,7 @@ import { SpecimenNote, type SpecimenNoteProps } from "./SpecimenNote";
 import { KampungDiorama } from "./diorama/KampungDiorama";
 import { LogoVersions } from "./LogoVersions";
 import { StyleSheetScene } from "./StyleSheetScene";
+import { StyleTrialPicker } from "./StyleTrialPicker";
 
 type QualityChoice = GraphicsQuality | "auto";
 
@@ -64,14 +66,20 @@ const SPECIMEN_NOTES = map(specimens, renderSpecimenNote);
 export function StyleSheetView() {
   const [chosen, setChosen] = useState<QualityChoice>("auto");
   const quality = chosen === "auto" ? undefined : chosen;
+  const [trial, setTrial] = useState<StyleTrial>(CHOSEN_STYLE);
+  const flip = (pillar: StylePillar) => (current: StyleTrial) => ({ ...current, [pillar]: !current[pillar] });
+  const togglePillar = (pillar: StylePillar) => setTrial(flip(pillar));
   return (
     <Box className={CLASS_NAMES.view}>
       <LogoVersions />
       <QualityPicker chosen={chosen} onChoose={setChosen} />
+      <StyleTrialPicker trial={trial} onToggle={togglePillar} />
       <SectionHeading className={CLASS_NAMES.legendHeading}>{dioramaHeading}</SectionHeading>
       <Paragraph className={CLASS_NAMES.dioramaLead}>{dioramaLead}</Paragraph>
-      <KampungDiorama quality={quality} />
-      <StyleSheetScene quality={quality} />
+      <StyleTrialContext.Provider value={trial}>
+        <KampungDiorama quality={quality} />
+        <StyleSheetScene quality={quality} />
+      </StyleTrialContext.Provider>
       <SectionHeading className={CLASS_NAMES.legendHeading}>{specimensHeading}</SectionHeading>
       <DefinitionList className={CLASS_NAMES.legend}>{SPECIMEN_NOTES}</DefinitionList>
     </Box>

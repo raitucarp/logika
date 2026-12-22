@@ -1,5 +1,6 @@
 import { Effect, EffectAttribute } from "postprocessing";
-import { Color, Uniform, type Texture } from "three";
+import { Color, Uniform, type Texture, type WebGLRenderer, type WebGLRenderTarget } from "three";
+import { ThreeSetup } from "./three-setup";
 import { DALUANG_COLORS } from "./palette";
 
 /**
@@ -16,11 +17,23 @@ const INK_FRAGMENT_SHADER = /* glsl */ `
   uniform float creaseWeight;
   uniform float hatchWeight;
   uniform float fibreWeight;
+  uniform float paperEdgeWeight;
+  uniform float lineStyleWeight;
+  uniform float boilTime;
 
   float inkHash(vec2 place) {
     vec3 mixed = fract(vec3(place.xyx) * 0.1031);
     mixed += dot(mixed, mixed.yzx + 33.33);
     return fract((mixed.x + mixed.y) * mixed.z);
+  }
+
+  float inkNoise(vec2 place) {
+    vec2 cell = floor(place);
+    vec2 within = fract(place);
+    vec2 smoothed = within * within * (3.0 - 2.0 * within);
+    float lower = mix(inkHash(cell), inkHash(cell + vec2(1.0, 0.0)), smoothed.x);
+    float upper = mix(inkHash(cell + vec2(0.0, 1.0)), inkHash(cell + vec2(1.0)), smoothed.x);
+    return mix(lower, upper, smoothed.y);
   }
 
   float distanceAt(vec2 place) {
@@ -34,9 +47,14 @@ const INK_FRAGMENT_SHADER = /* glsl */ `
   void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor) {
     float viewDistance = -getViewZ(depth);
     vec2 pixel = uv * resolution;
-    vec2 jitter = vec2(inkHash(floor(pixel / 5.0)), inkHash(floor(pixel / 5.0) + 17.0)) - 0.5;
-    vec2 waver = vec2(sin(pixel.y * 0.07), cos(pixel.x * 0.07)) * 0.5 + jitter;
-    float thickness = mix(1.5, 0.75, smoothstep(12.0, 45.0, viewDistance));
+    /* Living lines: redrawn ten times a second, each time a little elsewhere, swelling and thinning along a stroke. */
+    float boil = floor(boilTime * 10.0) * lineStyleWeight;
+    vec2 cell = floor(pixel / 5.0);
+    vec2 jitter = vec2(inkHash(cell + boil * 7.31), inkHash(cell + 17.0 + boil * 3.17)) - 0.5;
+    vec2 waver = vec2(sin(pixel.y * 0.07 + boil), cos(pixel.x * 0.07 - boil)) * 0.5 + jitter;
+    float swell = mix(1.0, 0.55 + 1.3 * inkNoise(pixel / 70.0 + boil * 0.37), lineStyleWeight);
+    float thickness = mix(1.5, 0.75, smoothstep(12.0, 45.0, viewDistance)) * swell;
+    float reach = mix(0.35, 0.7, lineStyleWeight);
 
     float depthAcross = 0.0;
     float depthDown = 0.0;
@@ -45,7 +63,7 @@ const INK_FRAGMENT_SHADER = /* glsl */ `
     for (int column = -1; column <= 1; column++) {
       for (int row = -1; row <= 1; row++) {
         vec2 offset = vec2(float(column), float(row));
-        vec2 place = uv + (offset + waver * 0.35) * texelSize * thickness;
+        vec2 place = uv + (offset + waver * reach) * texelSize * thickness;
         float weightAcross = offset.x * (row == 0 ? 2.0 : 1.0);
         float weightDown = offset.y * (column == 0 ? 2.0 : 1.0);
         float sampledDistance = distanceAt(place);
@@ -58,8 +76,13 @@ const INK_FRAGMENT_SHADER = /* glsl */ `
     }
     float silhouette = smoothstep(0.06, 0.16, length(vec2(depthAcross, depthDown)) / max(viewDistance, 0.001));
     float crease = smoothstep(0.7, 1.4, length(normalAcross) + length(normalDown)) * creaseWeight;
-    float line = max(silhouette, crease) * (0.75 + 0.25 * inkHash(floor(pixel / 3.0)));
-    vec3 lineColor = mix(inkColor, distantInkColor, smoothstep(10.0, 40.0, viewDistance));
+    /* On a see-through page the depth and normal buffers still hold the whole slab: ink only what was drawn. */
+    float drawn = mix(1.0, step(0.5, inputColor.a), paperEdgeWeight);
+    float line = drawn * max(silhouette, crease) * (0.75 + 0.25 * inkHash(floor(pixel / 3.0)));
+    vec3 plainLine = mix(inkColor, distantInkColor, smoothstep(10.0, 40.0, viewDistance));
+    /* A living line takes the dark of the colour it outlines, leaning nila, instead of one flat ink. */
+    vec3 dyedLine = mix(inputColor.rgb * 0.3, distantInkColor, 0.3);
+    vec3 lineColor = mix(plainLine, dyedLine, lineStyleWeight * 0.75);
 
     float brightness = dot(inputColor.rgb, vec3(0.2126, 0.7152, 0.0722));
     float darkness = 1.0 - smoothstep(0.012, 0.04, brightness);
@@ -69,7 +92,11 @@ const INK_FRAGMENT_SHADER = /* glsl */ `
     float fibre = texture2D(paperFibre, pixel / 900.0).r;
     vec3 papered = inputColor.rgb * mix(1.0, 0.9 + 0.2 * fibre, fibreWeight);
     vec3 hatched = mix(papered, distantInkColor, hatch * 0.45);
-    outputColor = vec4(mix(hatched, lineColor, line * 0.85), inputColor.a);
+    vec3 inked = mix(hatched, lineColor, line * 0.85);
+    /* On a see-through page only drawn surfaces may add colour: glow spilling onto the page would brighten it, as the
+       canvas is premultiplied. */
+    float coverage = mix(inputColor.a, smoothstep(0.3, 0.7, inputColor.a), paperEdgeWeight);
+    outputColor = vec4(mix(inked, min(inked, vec3(coverage)), paperEdgeWeight), coverage);
   }
 `;
 
@@ -77,13 +104,21 @@ export interface InkDetail {
   /** Lines where surfaces fold, not only around silhouettes; needs the normal buffer. */
   readonly hasCreases: boolean;
   readonly hasHatching: boolean;
+  /** The scene is drawn on a see-through page whose edge dissolves; see paper-edge.ts. */
+  readonly hasPaperEdge: boolean;
+  /** Lines that boil, swell and take the colour they outline. */
+  readonly hasInkLines: boolean;
 }
 
 const weightOf = (isOn: boolean) => Number(isOn);
 
 /** The Tinta Daluang screen pass; give it the scene's normals and a paper fibre texture. */
 export class DaluangInkEffect extends Effect {
-  constructor(normals: Texture | null, paperFibre: Texture, { hasCreases, hasHatching }: InkDetail) {
+  constructor(
+    normals: Texture | null,
+    paperFibre: Texture,
+    { hasCreases, hasHatching, hasPaperEdge, hasInkLines }: InkDetail
+  ) {
     const uniforms = new Map<string, Uniform>([
       ["normalBuffer", new Uniform(normals)],
       ["paperFibre", new Uniform(paperFibre)],
@@ -92,10 +127,19 @@ export class DaluangInkEffect extends Effect {
       ["creaseWeight", new Uniform(weightOf(hasCreases && normals !== null))],
       ["hatchWeight", new Uniform(weightOf(hasHatching))],
       ["fibreWeight", new Uniform(1)],
+      ["paperEdgeWeight", new Uniform(weightOf(hasPaperEdge))],
+      ["lineStyleWeight", new Uniform(weightOf(hasInkLines))],
+      ["boilTime", new Uniform(0)],
     ]);
     super("DaluangInkEffect", INK_FRAGMENT_SHADER, {
       attributes: EffectAttribute.CONVOLUTION | EffectAttribute.DEPTH,
       uniforms,
     });
+  }
+
+  /** Moves the lines' clock on; the shader redraws them ten times a second. */
+  override update(renderer: WebGLRenderer, inputBuffer: WebGLRenderTarget, deltaTime = 0): void {
+    const boil = this.uniforms.get("boilTime");
+    if (boil) ThreeSetup.setUniform(boil, boil.value + deltaTime);
   }
 }

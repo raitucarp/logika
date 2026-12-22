@@ -22,10 +22,10 @@ export function DaluangInk({ detail }: DaluangInkProps) {
   const { normalPass } = useContext(EffectComposerContext);
   const fibre = useTexture(PAPER_FIBRE, repeatAcrossScreen);
   const normals = normalPass?.texture ?? null;
-  const { hasCreases, hasHatching } = detail;
+  const { hasCreases, hasHatching, hasPaperEdge, hasInkLines } = detail;
   const effect = useMemo(
-    () => new DaluangInkEffect(normals, fibre, { hasCreases, hasHatching }),
-    [normals, fibre, hasCreases, hasHatching]
+    () => new DaluangInkEffect(normals, fibre, { hasCreases, hasHatching, hasPaperEdge, hasInkLines }),
+    [normals, fibre, hasCreases, hasHatching, hasPaperEdge, hasInkLines]
   );
   const disposeLater = () => () => effect.dispose();
   useEffect(disposeLater, [effect]);
