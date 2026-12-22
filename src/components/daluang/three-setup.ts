@@ -1,4 +1,4 @@
-import { RepeatWrapping, SRGBColorSpace, type Texture } from "three";
+import { RepeatWrapping, SRGBColorSpace, type LightShadow, type Texture } from "three";
 
 /** A shader uniform: three reads its `value` each frame. */
 export interface NumberUniform {
@@ -23,5 +23,11 @@ export class ThreeSetup {
 
   static setUniform(uniform: NumberUniform, value: number): void {
     uniform.value = value;
+  }
+
+  /** Throws away a shadow's depth picture so three draws a new one at the shadow's current map size. */
+  static redrawShadowMap(shadow: LightShadow): void {
+    shadow.map?.dispose();
+    shadow.map = null;
   }
 }
