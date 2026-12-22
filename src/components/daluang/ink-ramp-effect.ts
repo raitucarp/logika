@@ -39,7 +39,11 @@ const INK_RAMP_FRAGMENT_SHADER = /* glsl */ `
     float ownLightness = lightnessOf(inputColor.rgb);
     float inkLightness = max(lightnessOf(inked), 0.04);
     vec3 relit = inked * pow(ownLightness / inkLightness, 2.0);
-    vec3 painted = mix(inked, relit, 0.7);
+    /* A grey has no hue of its own to keep: it stays on the paper's grey scale instead of borrowing gold or leaf green,
+       which turned the soft seams of smoke and plaster khaki. */
+    float chroma = max(seen.r, max(seen.g, seen.b)) - min(seen.r, min(seen.g, seen.b));
+    vec3 paperGrey = inks[4] * pow(ownLightness / lightnessOf(inks[4]), 2.0);
+    vec3 painted = mix(mix(inked, relit, 0.7), paperGrey, 1.0 - smoothstep(0.03, 0.1, chroma));
     outputColor = vec4(mix(inputColor.rgb, painted, strength), inputColor.a);
   }
 `;
