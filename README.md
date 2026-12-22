@@ -148,6 +148,7 @@ src/
     three/          Kanvas three.js bersama dan penyiapan shader sebelum gambar pertama
     daluang/        Panggung 3D Realisme Daluang (React Three Fiber): cahaya, suasana, bahan bertekstur lukis, keluarga varian tekstur yang ditebar acak per petak, shader Tinta Daluang, kamera isometrik, pascaproses, tingkat mutu, tekstur yang tajam bertahap (warna rata-rata → salinan ringan → peta penuh di mutu Kuat, baru diminta setelah semua salinan ringan tiba; semua peta dimuat sebagai AVIF)
     style-sheet/    Lembar gaya di /lembar-gaya: logo dalam semua versinya, diorama uji sudut kampung kota dengan saklar uji gaya per pilar (ramp tinta, tepi kertas, cahaya cerita, garis tinta, bayangan nila), dan contoh bahan, untuk dinilai sebelum permainan dibangun ulang
+    games/harbour/  Diorama Dermaga Rempah di /lembar-gaya/dermaga: perahu, dermaga bersabuk rol, dan tiga gudang berpapan nama, untuk dinilai sebelum permainannya disambungkan
     profile/        Profil: lencana, gelar, kalender belajar, dan pohon kemahiran
     document/       Halaman bacaan biasa: Bantuan, Privasi, Ketentuan, Sumber & Lisensi
     privacy/        Izin mencatat aktivitas: kartu kecil dan pilihan di halaman Privasi

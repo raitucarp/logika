@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { DaluangPaint, DaluangScatteredSurface, DaluangSurface } from "@/components/daluang/DaluangSurface";
-import type { DALUANG_MATERIALS } from "@/components/daluang/materials";
+import type { StandardLook } from "@/components/daluang/InkMaterial";
 import { CASTS_AND_RECEIVES_SHADOW } from "@/components/daluang/shadows";
 import { TEXTURE_FAMILIES, type ScatteredFamily } from "@/components/daluang/texture-families";
 import type { DaluangTexture } from "@/components/daluang/useDaluangMaps";
@@ -12,7 +12,7 @@ export type Place = [number, number, number];
 const PLAIN_TILE = 1;
 
 interface BlockSurfaceProps {
-  readonly look: (typeof DALUANG_MATERIALS)[keyof typeof DALUANG_MATERIALS];
+  readonly look: StandardLook;
   /** Leave both texture and family out for a plain block in the look's own colour. */
   readonly texture?: DaluangTexture;
   /** A family scatters its variants over the block instead of repeating one texture; it wins over a texture. */

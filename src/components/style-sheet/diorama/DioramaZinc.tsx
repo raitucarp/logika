@@ -10,7 +10,7 @@ import { metresPerTileOf } from "@/components/daluang/world-scaled-box";
 import * as Scene from "@/components/ui/Scene";
 import type { Place } from "./DioramaBlock";
 
-interface ZincSheetProps {
+export interface ZincSheetProps {
   /** Each sheet came from a different shop or year, as on any kampung house. */
   readonly texture: DaluangTexture;
   readonly width: number;
@@ -65,7 +65,7 @@ const ZINC_SHEETS: readonly NamedSheet[] = [
   },
 ];
 
-function ZincSheet({ texture, width, height, position, rotation, sag }: ZincSheetProps) {
+export function ZincSheet({ texture, width, height, position, rotation, sag }: ZincSheetProps) {
   const geometry = useMemo(
     () => createCorrugatedSheet(width, height, metresPerTileOf(texture), sag),
     [width, height, texture, sag]
