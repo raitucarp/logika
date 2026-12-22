@@ -19,7 +19,8 @@ interface Arm {
 }
 
 const SKIN_LOOK = { color: "#9a6440", roughness: 0.7 };
-const SHIRT_LOOK = { color: "#d9cdb4", roughness: 0.85 };
+/** Nila-dark, so the figure stands as one clear shape on the pale yard instead of melting into it. */
+const SHIRT_LOOK = { color: "#3a4560", roughness: 0.85 };
 const HAT_LOOK = { color: "#c9a764", roughness: 0.75 };
 const SARONG_LOOK = DALUANG_MATERIALS.wovenCloth;
 const SARONG_TEXTURE: DaluangTexture = "batik-nila";
@@ -54,8 +55,10 @@ const SHIRT_GEOMETRY = turnOutline([
 const HEAD_ARGUMENTS: [number, number, number] = [0.13, 16, 12];
 const HEAD_PLACE: Place = [0, 1.38, -0.02];
 /** A caping, the broad cone of woven bamboo: the shape that says who this is from any distance. */
-const HAT_ARGUMENTS: [number, number, number] = [0.4, 0.15, 24];
-const HAT_PLACE: Place = [0, 1.53, -0.02];
+const HAT_ARGUMENTS: [number, number, number] = [0.33, 0.14, 24];
+const HAT_PLACE: Place = [0, 1.56, -0.06];
+/** Tipped back, as when looking up at the line, so the face shows under the brim. */
+const HAT_TURN: Place = [-0.35, 0, 0];
 /** Raised high and wide, from the shoulders past the hat's brim, so both arms read clearly reaching for the line. */
 const ARM_ARGUMENTS: CapsuleArguments = [0.05, 0.72, 4, 8];
 const ARMS: readonly Arm[] = [
@@ -83,7 +86,7 @@ export const DioramaFigure = () => (
     <Sphere args={HEAD_ARGUMENTS} position={HEAD_PLACE} {...CASTS_AND_RECEIVES_SHADOW}>
       <DaluangPaint look={SKIN_LOOK} />
     </Sphere>
-    <Cone args={HAT_ARGUMENTS} position={HAT_PLACE} {...CASTS_AND_RECEIVES_SHADOW}>
+    <Cone args={HAT_ARGUMENTS} position={HAT_PLACE} rotation={HAT_TURN} {...CASTS_AND_RECEIVES_SHADOW}>
       <DaluangPaint look={HAT_LOOK} />
     </Cone>
     {ARMS_REACHING}
