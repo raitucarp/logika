@@ -56,6 +56,13 @@ jobs:
       - name: Build static site
         run: npm run build
 
+      - name: Install Chromium for the 3D scene checks
+        run: npx playwright install --with-deps chromium
+
+      # A scene must show its world at once, and fetch light texture copies before full maps (drawn in software here).
+      - name: 3D scenes show at once and fetch light maps first
+        run: npx playwright test tests/e2e/scenes.spec.ts --project=webgl
+
       - name: Ensure .nojekyll and CNAME
         run: |
           touch out/.nojekyll

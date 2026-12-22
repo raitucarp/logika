@@ -1,4 +1,5 @@
 import type { Request } from "@playwright/test";
+import styleSheetCopy from "@/data/copy/style-sheet.json";
 import { shownMeshCount, watchSceneGraphs } from "./support/scene-graph";
 import { expect, test } from "./support/test";
 
@@ -10,6 +11,8 @@ const LIGHT_COPY = "/tekstur/peta-kecil/";
 const FULL_MAP = "/tekstur/peta/";
 /** Once a scene is shown its objects must be drawn at once, not after some download finishes. */
 const DRAWN_SOON = { timeout: 3_000 };
+/** Strong quality is the only one that fetches full maps; a slow machine would otherwise step down and never ask. */
+const STRONG_QUALITY = { name: styleSheetCopy.qualityLabels.strong, exact: true };
 /** Full maps follow the light copies; on a slow machine the light copies alone take a while. */
 const FULL_MAPS_SOON = { timeout: 60_000 };
 
@@ -48,6 +51,7 @@ test.describe("panggung 3D", () => {
     page.on("request", noteRequest);
     page.on("requestfinished", noteArrival);
     await page.goto(STYLE_SHEET_PATH);
+    await page.getByRole("button", STRONG_QUALITY).click();
     await page.locator(SHOWN_STAGE).first().waitFor();
     const countFullRequests = () => fullRequests.length;
     await expect.poll(countFullRequests, FULL_MAPS_SOON).toBeGreaterThan(0);
