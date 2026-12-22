@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Hash } from "lucide-react";
+import { PiHashBold } from "react-icons/pi";
 import type { PairingAlternativeNames, PairingAlternativeSplitConfiguration } from "@/data/schema/pairing-alt-lab";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
@@ -41,7 +41,7 @@ export function PairingAlternativeSplitCard({ configuration, names }: PairingAlt
   const codeSwitchLabel = split.isCodeUsed ? configuration.seatSwitchLabel : configuration.codeSwitchLabel;
   const codeButtonClassName = lab.toggle({ active: split.isCodeUsed, outlined: true });
   const codeSwitch = isDecoding ? (
-    <LabAction icon={Hash} label={codeSwitchLabel} onClick={split.toggleCode} className={codeButtonClassName} />
+    <LabAction icon={PiHashBold} label={codeSwitchLabel} onClick={split.toggleCode} className={codeButtonClassName} />
   ) : null;
   const modePanel = isDecoding ? (
     <PairingAlternativeSplitDecode

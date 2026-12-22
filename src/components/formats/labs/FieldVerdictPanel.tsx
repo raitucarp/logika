@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, CircleHelp, XCircle } from "lucide-react";
+import { PiCheckCircleBold, PiQuestionBold, PiXCircleBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import { match } from "ts-pattern";
 import { RichMathText } from "@/components/RichMathText";
@@ -31,9 +31,9 @@ const FIELD_VERDICT_PANEL = {
   formulaLine: { className: field.line({ className: "mb-2" }) },
 } as const;
 
-const whenOk = () => <CheckCircle2 {...FIELD_VERDICT_PANEL.verdictIcon} />;
-const whenBad = () => <XCircle {...FIELD_VERDICT_PANEL.verdictIcon} />;
-const otherwiseIcon = () => <CircleHelp {...FIELD_VERDICT_PANEL.verdictIcon} />;
+const whenOk = () => <PiCheckCircleBold {...FIELD_VERDICT_PANEL.verdictIcon} />;
+const whenBad = () => <PiXCircleBold {...FIELD_VERDICT_PANEL.verdictIcon} />;
+const otherwiseIcon = () => <PiQuestionBold {...FIELD_VERDICT_PANEL.verdictIcon} />;
 const renderVerdictLine = (line: string, index: number) => (
   <span key={index} className={field.line()}>
     <RichMathText text={line} />

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { PiCheckCircleBold, PiXCircleBold } from "react-icons/pi";
 import { find, map } from "lodash-es";
 import type {
   EquivalenceGraphCopy,
@@ -44,9 +44,9 @@ export function EquivalenceClosurePanel({
     const isOk = witness === null;
     const toggleFocus = () => onFocus(focused === id ? null : id);
     const stateIcon = isOk ? (
-      <CheckCircle2 {...EQUIVALENCE_CLOSURE_PANEL.okCheckMark} />
+      <PiCheckCircleBold {...EQUIVALENCE_CLOSURE_PANEL.okCheckMark} />
     ) : (
-      <XCircle className={equivalence.checkMark()} />
+      <PiXCircleBold className={equivalence.checkMark()} />
     );
     const stateTag = isOk ? copy.holdsTag : copy.breaksTag;
     const definitionNote = focused === id ? <RichLine className={equivalence.checkNote()} text={definition} /> : null;

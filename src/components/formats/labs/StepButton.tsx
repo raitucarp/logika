@@ -1,10 +1,10 @@
 import React from "react";
-import type { LucideIcon } from "lucide-react";
+import type { IconType } from "react-icons";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { LAB_BUTTONS, LAB_LOOKS } from "./lab-looks";
 
 interface StepButtonProps extends Pick<React.ButtonHTMLAttributes<HTMLButtonElement>, "onClick" | "disabled"> {
-  readonly icon: LucideIcon;
+  readonly icon: IconType;
   /** What the button does, for readers who cannot see the icon. */
   readonly label: string;
 }

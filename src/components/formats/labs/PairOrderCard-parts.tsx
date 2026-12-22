@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowLeftRight } from "lucide-react";
+import { PiArrowsLeftRightBold } from "react-icons/pi";
 import { uniq } from "lodash-es";
 import type { PairsLabPairConfiguration } from "@/data/schema/pairs-lab";
 import { surface } from "@/components/ui/recipes";
@@ -122,7 +122,7 @@ export function ElementPickers({
         onPick={setSecond}
       />
       <button type={BUTTON_TYPE} onClick={swapElements} className={pairOrderStyles.swap()}>
-        <ArrowLeftRight className={ICON_SIZES.sm} /> {configuration.swapLabel}
+        <PiArrowsLeftRightBold className={ICON_SIZES.sm} /> {configuration.swapLabel}
       </button>
     </div>
   );

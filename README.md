@@ -86,7 +86,7 @@ Halaman [Ulang Ingat](https://logika.raitucarp.name/ulang-ingat/) adalah latihan
 - [Dexie](https://dexie.org/) (IndexedDB) dan [Jotai](https://jotai.org/) untuk menyimpan kemajuan belajar di peramban
 - Layanan statistik kunjungan, lewat satu adaptor, untuk mencatat aktivitas belajar; hanya aktif di alamat situs yang terbit, dan hanya setelah pengunjung memberi izin
 - [lodash-es](https://lodash.com/) dan [ts-pattern](https://github.com/gvergnaud/ts-pattern) untuk gaya pemrograman fungsional
-- [Radix UI](https://www.radix-ui.com/), [Motion](https://motion.dev/), ikon dari [Game Icons](https://game-icons.net/), [Phosphor](https://phosphoricons.com/), dan [Lucide](https://lucide.dev/)
+- [Radix UI](https://www.radix-ui.com/), [Motion](https://motion.dev/), ikon dari [Game Icons](https://game-icons.net/) dan [Phosphor](https://phosphoricons.com/)
 
 ## Menjalankan secara lokal
 
@@ -139,7 +139,7 @@ src/
   app/              Halaman dan rute (beranda, peta, jelajah, kamus, ulang ingat, profil, tentang, bantuan, privasi, ketentuan, lisensi, bab, materi)
   components/
     formats/        Tampilan ke-17 bentuk materi
-    games/          Permainan isometrik; engine/ berisi mesin three.js bersama
+    games/          Permainan isometrik; engine/ berisi mesin three.js bersama, scene-games.ts menandai permainan yang sudah pindah ke adegan React Three Fiber
     assembly3d/     Diorama Panduan Rakit (three.js)
     home/           Beranda: panorama dan penjelajah topik
     glossary/       Kamus Simbol: pencarian dan kartu entri
@@ -148,7 +148,7 @@ src/
     three/          Kanvas three.js bersama dan penyiapan shader sebelum gambar pertama
     daluang/        Panggung 3D Realisme Daluang (React Three Fiber): cahaya, suasana, bahan bertekstur lukis, keluarga varian tekstur yang ditebar acak per petak, shader Tinta Daluang, kamera isometrik, pascaproses, tingkat mutu, tekstur yang tajam bertahap (warna rata-rata → salinan ringan → peta penuh di mutu Kuat, baru diminta setelah semua salinan ringan tiba; semua peta dimuat sebagai AVIF)
     style-sheet/    Lembar gaya di /lembar-gaya: logo dalam semua versinya, diorama uji sudut kampung kota dengan saklar uji gaya per pilar (ramp tinta, tepi kertas, cahaya cerita, garis tinta, bayangan nila), dan contoh bahan, untuk dinilai sebelum permainan dibangun ulang
-    games/harbour/  Diorama Dermaga Rempah di /lembar-gaya/dermaga: perahu, dermaga bersabuk rol, dan tiga gudang berpapan nama, untuk dinilai sebelum permainannya disambungkan
+    games/harbour/  Dermaga Rempah dalam React Three Fiber: diorama yang sama dengan /lembar-gaya/dermaga melebar untuk dua sampai enam gudang; peti melompat di sabuk, terbang melengkung ke pintu gudang atau kapal, terpental saat salah, tercebur bila sampai di ujung sabuk; papan dan label peti berupa teks halaman yang tetap tajam. play/ berisi logika murni (antrean tenang, sabuk bergerak, kirim, kembalikan, satukan gudang kembar, tombol)
     profile/        Profil: lencana, gelar, kalender belajar, dan pohon kemahiran
     document/       Halaman bacaan biasa: Bantuan, Privasi, Ketentuan, Sumber & Lisensi
     privacy/        Izin mencatat aktivitas: kartu kecil dan pilihan di halaman Privasi

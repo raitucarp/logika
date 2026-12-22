@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Pause, Play, RotateCcw, StepForward } from "lucide-react";
+import { PiPauseBold, PiPlayBold, PiArrowCounterClockwiseBold, PiSkipForwardBold } from "react-icons/pi";
 import { find, map } from "lodash-es";
 import type { ZigBenchConfiguration, ZigOrderId, ZigOrderCopy } from "@/data/schema/zigzag-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -56,9 +56,9 @@ interface StepControlsProps {
 /** Play the walk, take one step, or start again. */
 function StepControls({ play, configuration, stepOnce, restartSteps }: StepControlsProps) {
   const playIcon = play.isRunning ? (
-    <Pause className={LAB_LOOKS.leadingIcon} />
+    <PiPauseBold className={LAB_LOOKS.leadingIcon} />
   ) : (
-    <Play className={LAB_LOOKS.leadingIcon} />
+    <PiPlayBold className={LAB_LOOKS.leadingIcon} />
   );
   const playLabel = play.isRunning ? configuration.pauseLabel : configuration.playLabel;
   const playButtonClassName = lab.toggle({ active: play.isRunning, outlined: true });
@@ -69,12 +69,12 @@ function StepControls({ play, configuration, stepOnce, restartSteps }: StepContr
         {playLabel}
       </button>
       <LabAction
-        icon={StepForward}
+        icon={PiSkipForwardBold}
         label={configuration.stepLabel}
         onClick={stepOnce}
         disabled={play.steps >= configuration.maxSteps}
       />
-      <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={restartSteps} />
+      <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={restartSteps} />
       <span className={LAB_BADGES.selection}>{fillSlots(configuration.stepsTemplate, { k: play.steps })}</span>
     </div>
   );

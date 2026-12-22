@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, RotateCcw } from "lucide-react";
+import { PiArrowUpRightBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { map, size, zip } from "lodash-es";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
@@ -127,10 +127,10 @@ export function FieldSquareRootPanel({ words, state }: FieldSquareRootPanelProps
 
       <div className={field.row()}>
         <button {...FIELD_SQUARE_ROOT_PANEL.climbButton} disabled={isClimbDisabled} onClick={state.climb}>
-          <ArrowUpRight className={LAB_LOOKS.leadingIcon} />
+          <PiArrowUpRightBold className={LAB_LOOKS.leadingIcon} />
           {words.stepLabel}
         </button>
-        <LabAction icon={RotateCcw} label={words.resetLabel} onClick={state.reset} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={words.resetLabel} onClick={state.reset} />
       </div>
 
       <LabelledRow className={field.ladder()} label={words.ladderLabel} labelClassName={field.label()}>

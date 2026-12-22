@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Plus, Scale, X } from "lucide-react";
+import { PiPlusBold, PiScalesBold, PiXBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { RationalBlendConfiguration } from "@/data/schema/rationals-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -68,21 +68,21 @@ function EmbedResults({ blend, configuration, slots }: EmbedResultsProps) {
     <div {...RATIONAL_EMBED_PANEL.results}>
       <div className={rational.result()}>
         <span className={rational.resultHead()}>
-          <Plus className={ICON_SIZES.sm} />
+          <PiPlusBold className={ICON_SIZES.sm} />
           {configuration.sumHead}
         </span>
         <RichMathText text={fill(configuration.embedSumLine, slots.sum)} />
       </div>
       <div className={rational.result()}>
         <span className={rational.resultHead()}>
-          <X className={ICON_SIZES.sm} />
+          <PiXBold className={ICON_SIZES.sm} />
           {configuration.productHead}
         </span>
         <RichMathText text={fill(configuration.embedProductLine, slots.product)} />
       </div>
       <div className={rational.result()}>
         <span className={rational.resultHead()}>
-          <Scale className={ICON_SIZES.sm} />
+          <PiScalesBold className={ICON_SIZES.sm} />
           {configuration.orderHead}
         </span>
         <RichMathText text={orderText} />

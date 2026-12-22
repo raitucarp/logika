@@ -3,7 +3,7 @@
 import React from "react";
 import { motion } from "motion/react";
 import { difference } from "lodash-es";
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { PiWarningCircleBold, PiCheckCircleBold } from "react-icons/pi";
 import type { ExtensionLabConfiguration } from "@/data/topic-schema";
 import { surface } from "@/components/ui/recipes";
 import { lab } from "./lab.styles";
@@ -39,9 +39,9 @@ export function EqualityVerdict({
   const onlyInFirst = difference(firstSet, secondSet);
   const onlyInSecond = difference(secondSet, firstSet);
   const resultIcon = isEqual ? (
-    <CheckCircle2 className={lab.resultIcon({ isEqual })} />
+    <PiCheckCircleBold className={lab.resultIcon({ isEqual })} />
   ) : (
-    <AlertCircle className={lab.resultIcon({ isEqual })} />
+    <PiWarningCircleBold className={lab.resultIcon({ isEqual })} />
   );
   const resultMessage = isEqual ? configuration.equalMessage : configuration.differentMessage;
   const onlyInFirstText =

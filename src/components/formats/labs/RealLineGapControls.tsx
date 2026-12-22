@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Crosshair, RotateCcw, Sparkles } from "lucide-react";
+import { PiCrosshairBold, PiArrowCounterClockwiseBold, PiSparkleBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { RealLineGapConfiguration, RealLineFraction } from "@/data/schema/real-line-lab";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
@@ -91,15 +91,15 @@ export function GapActions({
   return (
     <div className={realLine.row()}>
       <button type={BUTTON_TYPE} onClick={step} disabled={isStepDisabled} className={improveClassName}>
-        <Sparkles className={CLASS_NAMES.buttonIcon} />
+        <PiSparkleBold className={CLASS_NAMES.buttonIcon} />
         {improveLabel}
       </button>
       <button type={BUTTON_TYPE} onClick={fit} disabled={isFitDisabled} className={CLASS_NAMES.plainButton}>
-        <Crosshair className={CLASS_NAMES.buttonIcon} />
+        <PiCrosshairBold className={CLASS_NAMES.buttonIcon} />
         {fitLabel}
       </button>
       <button type={BUTTON_TYPE} onClick={reset} className={CLASS_NAMES.plainButton}>
-        <RotateCcw className={CLASS_NAMES.buttonIcon} />
+        <PiArrowCounterClockwiseBold className={CLASS_NAMES.buttonIcon} />
         {resetLabel}
       </button>
     </div>

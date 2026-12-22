@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Layers, Shuffle } from "lucide-react";
+import { PiStackBold, PiShuffleBold } from "react-icons/pi";
 import { map, size } from "lodash-es";
 import type { RationalBenchConfiguration, RationalBenchSet } from "@/data/schema/rationals-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -51,9 +51,9 @@ export function RationalBench3DCard({ configuration, writers }: RationalBench3DC
   const setButtons = map(configuration.sets, renderSet);
   const setNote = bench.set ? <RichLine className={rational.note()} text={bench.set.note} /> : null;
   const sortIcon = bench.isSorted ? (
-    <Shuffle className={LAB_LOOKS.leadingIcon} />
+    <PiShuffleBold className={LAB_LOOKS.leadingIcon} />
   ) : (
-    <Layers className={LAB_LOOKS.leadingIcon} />
+    <PiStackBold className={LAB_LOOKS.leadingIcon} />
   );
   const sortLabel = bench.isSorted ? configuration.unsortLabel : configuration.sortLabel;
   const benchView = { isSorted: bench.isSorted, picked: bench.picked };

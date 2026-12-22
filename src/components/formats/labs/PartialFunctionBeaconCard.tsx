@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Lightbulb, LightbulbOff, Play, RotateCcw } from "lucide-react";
+import { PiLightbulbFilamentBold, PiLightbulbBold, PiPlayBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { find, map, uniq } from "lodash-es";
 import type {
   PartialFunctionBeaconConfiguration,
@@ -88,9 +88,9 @@ export function PartialFunctionBeaconCard({ configuration, signals, replies, nam
   const bookButtons = map(configuration.books, renderBookButton);
   const bookNote = book ? <RichLine className={partialFunction.note()} text={book.note} /> : null;
   const serialIcon = isSerial ? (
-    <LightbulbOff className={LAB_LOOKS.leadingIcon} />
+    <PiLightbulbBold className={LAB_LOOKS.leadingIcon} />
   ) : (
-    <Lightbulb className={LAB_LOOKS.leadingIcon} />
+    <PiLightbulbFilamentBold className={LAB_LOOKS.leadingIcon} />
   );
   const serialLabel = isSerial ? configuration.serialOffLabel : configuration.serialOnLabel;
   const askAll = () => ask(signalIds);
@@ -108,8 +108,8 @@ export function PartialFunctionBeaconCard({ configuration, signals, replies, nam
           {serialIcon}
           <RichMathText text={serialLabel} />
         </button>
-        <LabAction icon={Play} label={configuration.askAllLabel} onClick={askAll} />
-        <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={restart} />
+        <LabAction icon={PiPlayBold} label={configuration.askAllLabel} onClick={askAll} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={restart} />
       </div>
 
       <PartialFunctionBeacon3D

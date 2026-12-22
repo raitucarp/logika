@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { RotateCcw } from "lucide-react";
+import { PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { RedBenchConfiguration, RedBinId } from "@/data/schema/reduction-lab";
 import { FormulaBox } from "./FormulaBox";
@@ -129,7 +129,7 @@ export function RedBenchCard({ configuration }: RedBenchCardProps) {
 
       <div className={red.row()}>
         <RichLine className={scoreVerdictClassName} text={scoreText} />
-        <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={bench.reset} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={bench.reset} />
       </div>
     </LabCard>
   );

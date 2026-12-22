@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { FastForward, RotateCcw, StepForward } from "lucide-react";
+import { PiFastForwardBold, PiArrowCounterClockwiseBold, PiSkipForwardBold } from "react-icons/pi";
 import { join, map, take } from "lodash-es";
 import { match } from "ts-pattern";
 import type { EquinumerosityTraysConfiguration } from "@/data/schema/equinumerosity-lab";
@@ -89,14 +89,14 @@ function NatButtons({ words, bench, done, steps }: NatButtonsProps) {
   return (
     <div className={equinumerosity.row()}>
       <LabAction
-        icon={StepForward}
+        icon={PiSkipForwardBold}
         label={words.stepLabel}
         onClick={bench.natStep}
         disabled={done >= steps.length}
         className={lab.toggle({ active: done < steps.length })}
       />
-      <LabAction icon={FastForward} label={words.runLabel} onClick={bench.natRun} />
-      <LabAction icon={RotateCcw} label={words.resetLabel} onClick={bench.natReset} />
+      <LabAction icon={PiFastForwardBold} label={words.runLabel} onClick={bench.natRun} />
+      <LabAction icon={PiArrowCounterClockwiseBold} label={words.resetLabel} onClick={bench.natReset} />
     </div>
   );
 }

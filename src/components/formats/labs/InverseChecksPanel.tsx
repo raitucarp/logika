@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { PiCheckCircleBold, PiXCircleBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { InverseChecksCopy, InverseMember } from "@/data/schema/inverses-lab";
 import { MathTex } from "@/components/MathTex";
@@ -73,7 +73,7 @@ export function InverseChecksPanel({ report, copy, signs, spellings }: InverseCh
     { key: "inverse", name: copy.inverseName, law: null, lit: report.isInverse, line: lines.inverse },
   ];
   const mark = (isOk: boolean) => {
-    const Icon = isOk ? CheckCircle2 : XCircle;
+    const Icon = isOk ? PiCheckCircleBold : PiXCircleBold;
     return <Icon className={inverse.tripMark({ ok: isOk })} />;
   };
   const renderLampCard = ({ law, lit, key, name, line }: RenderLampCardInput) => (

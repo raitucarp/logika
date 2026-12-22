@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Gamepad2 } from "lucide-react";
+import { PiGameControllerBold } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
@@ -25,7 +25,7 @@ interface LabsHeaderProps {
 const LabsHeader = ({ topic: { title, interactive } }: LabsHeaderProps) => (
   <header className={CLASS_NAMES.header}>
     <span className={CLASS_NAMES.eyebrow}>
-      <Gamepad2 className={ICON_SIZES.md} /> {ui.eyebrow}
+      <PiGameControllerBold className={ICON_SIZES.md} /> {ui.eyebrow}
     </span>
     <h1 className={CLASS_NAMES.title}>
       {title} {ui.titleSuffix}

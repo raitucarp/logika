@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { FastForward, RotateCcw, StepForward } from "lucide-react";
+import { PiFastForwardBold, PiArrowCounterClockwiseBold, PiSkipForwardBold } from "react-icons/pi";
 import { find, map, size } from "lodash-es";
 import type { DiagonalNames, DiagonalSetsConfiguration, DiagonalSetsModeId } from "@/data/schema/diagonal-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -94,11 +94,11 @@ export function DiagonalSetsCard({ configuration, names }: DiagonalSetsCardProps
           />
           <div className={diagonal.row()}>
             <button type={BUTTON_TYPE} onClick={ask} disabled={state.asked >= rows} className={LAB_BUTTONS.main}>
-              <StepForward className={LAB_LOOKS.leadingIcon} />
+              <PiSkipForwardBold className={LAB_LOOKS.leadingIcon} />
               <RichMathText text={configuration.askLabel} />
             </button>
-            <LabAction icon={FastForward} label={configuration.askAllLabel} onClick={askAll} />
-            <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={reset} />
+            <LabAction icon={PiFastForwardBold} label={configuration.askAllLabel} onClick={askAll} />
+            <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={reset} />
           </div>
         </div>
         <DiagonalSetsReadout

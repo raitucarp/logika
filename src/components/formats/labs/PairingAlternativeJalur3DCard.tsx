@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Drum, Minus, Plus, RotateCcw } from "lucide-react";
+import { GiDrum } from "react-icons/gi";
+import { PiMinusBold, PiPlusBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import type { PairingAlternativeJalurConfiguration, PairingAlternativeNames } from "@/data/schema/pairing-alt-lab";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
@@ -41,7 +42,7 @@ function SeatControls({ configuration, previousSeat, state, changeSeat, nextSeat
       labelClassName={LAB_LOOKS.smallCapsLabel}
     >
       <div className={pairingAlternative.sliderRow()}>
-        <StepButton icon={Minus} label={configuration.stepBackLabel} onClick={previousSeat} />
+        <StepButton icon={PiMinusBold} label={configuration.stepBackLabel} onClick={previousSeat} />
         <input
           {...PAIRING_ALTERNATIVE_JALUR_3D_CARD_SEAT_SLIDER}
           max={configuration.seats}
@@ -49,12 +50,12 @@ function SeatControls({ configuration, previousSeat, state, changeSeat, nextSeat
           onChange={changeSeat}
           aria-label={configuration.seatLabel}
         />
-        <StepButton icon={Plus} label={configuration.stepForwardLabel} onClick={nextSeat} />
+        <StepButton icon={PiPlusBold} label={configuration.stepForwardLabel} onClick={nextSeat} />
       </div>
       <div className={pairingAlternative.row()}>
         <span className={pairingAlternative.value()}>{state.seat}</span>
-        <LabAction icon={Drum} label={configuration.callLabel} onClick={jalur.call} className={LAB_BUTTONS.main} />
-        <LabAction icon={RotateCcw} label={configuration.sitLabel} onClick={jalur.sitAll} />
+        <LabAction icon={GiDrum} label={configuration.callLabel} onClick={jalur.call} className={LAB_BUTTONS.main} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.sitLabel} onClick={jalur.sitAll} />
       </div>
     </LabelledRow>
   );

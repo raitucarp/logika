@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { BookOpenCheck, RotateCcw } from "lucide-react";
+import { PiBookOpenTextBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { match } from "ts-pattern";
 import type { OrderedFieldsLabConfiguration } from "@/data/schema/ordered-fields-lab";
 import { LabAction } from "./LabAction";
@@ -47,7 +47,12 @@ export function FieldBeach3DCard({ configuration }: FieldBeach3DCardProps) {
     .otherwise(otherwiseConclusionTone);
 
   const proveButton = beach.isWaiting ? (
-    <LabAction icon={BookOpenCheck} label={otherBeach.proveLabel} onClick={beach.prove} className={LAB_BUTTONS.main} />
+    <LabAction
+      icon={PiBookOpenTextBold}
+      label={otherBeach.proveLabel}
+      onClick={beach.prove}
+      className={LAB_BUTTONS.main}
+    />
   ) : null;
   const beachView = { tones: beach.tones, run: beach.run, picked: beach.pickedIndex };
   const systemNote = beach.system.note ? <RichLine className={field.note()} text={beach.system.note} /> : null;
@@ -79,7 +84,7 @@ export function FieldBeach3DCard({ configuration }: FieldBeach3DCardProps) {
       />
 
       <div className={field.row()}>
-        <LabAction icon={RotateCcw} label={otherBeach.inspectLabel} onClick={beach.reinspect} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={otherBeach.inspectLabel} onClick={beach.reinspect} />
         {proveButton}
       </div>
 

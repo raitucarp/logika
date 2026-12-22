@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { PiCheckCircleBold, PiXCircleBold } from "react-icons/pi";
 import { find, isEmpty, join, map } from "lodash-es";
 import type { FunctionGraphClothConfiguration, FunctionGraphMember } from "@/data/schema/function-graphs-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -22,7 +22,7 @@ interface CheckProps {
 
 /** One condition of the proposition with its live status; a broken one names every witness column. */
 function Check({ isOk, label, detail }: CheckProps) {
-  const Icon = isOk ? CheckCircle2 : XCircle;
+  const Icon = isOk ? PiCheckCircleBold : PiXCircleBold;
   return (
     <li className={functionGraph.check({ ok: isOk })}>
       <Icon className={functionGraph.checkIcon({ ok: isOk })} />

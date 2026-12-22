@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { PiCheckCircleBold } from "react-icons/pi";
 import { filter, find, includes, map, size } from "lodash-es";
 import type {
   GraphDrawCopy,
@@ -53,7 +53,7 @@ export function GraphMissionCard({ configuration, harbors, draw }: GraphMissionC
   };
   const renderMissionButton = ({ id, label }: GraphMission) => {
     const pickMission = () => pick(id);
-    const solvedMark = includes(solvedIds, id) ? <CheckCircle2 className={LAB_LOOKS.leadingIcon} /> : null;
+    const solvedMark = includes(solvedIds, id) ? <PiCheckCircleBold className={LAB_LOOKS.leadingIcon} /> : null;
     const missionButtonClassName = lab.toggle({ active: id === mission.id, shape: "pill" });
     return (
       <button key={id} type={BUTTON_TYPE} onClick={pickMission} className={missionButtonClassName}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { Eraser, HandPlatter } from "lucide-react";
+import { PiEraserBold, PiBowlFoodBold } from "react-icons/pi";
 import { find, map } from "lodash-es";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
@@ -21,6 +21,8 @@ import { equinumerosity } from "./EquinumerosityLabs.styles";
 import type { EquinumerosityRule } from "@/data/schema/equinumerosity-lab-match";
 import type { EquinumerosityMatchCardProps, RenderPresetButtonInput } from "./equinumerosity-match-card-types";
 import { createLeftItem, EQUINUMEROSITY_MATCH_CARD_CHOSEN_LABEL } from "./equinumerosity-match-card-helpers";
+
+const EQUINUMEROSITY_MATCH_CARD_LAY_BUTTON = { icon: PiBowlFoodBold, className: LAB_BUTTONS.main } as const;
 
 /**
  * Lab 1 · the matching bench: lay cords between diners and plates (or pick a rule between endless rows); the
@@ -103,8 +105,8 @@ export function EquinumerosityMatchCard({ configuration }: EquinumerosityMatchCa
   const chosenRow = isFinite ? (
     <div className={equinumerosity.row()}>
       <RichLine className={EQUINUMEROSITY_MATCH_CARD_CHOSEN_LABEL.className} text={chosenText} />
-      <LabAction icon={HandPlatter} label={configuration.layLabel} onClick={bench.lay} className={LAB_BUTTONS.main} />
-      <LabAction icon={Eraser} label={configuration.clearLabel} onClick={bench.clear} />
+      <LabAction {...EQUINUMEROSITY_MATCH_CARD_LAY_BUTTON} label={configuration.layLabel} onClick={bench.lay} />
+      <LabAction icon={PiEraserBold} label={configuration.clearLabel} onClick={bench.clear} />
     </div>
   ) : null;
   return (

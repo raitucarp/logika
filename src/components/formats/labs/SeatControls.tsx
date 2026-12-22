@@ -1,6 +1,6 @@
 "use client";
 
-import { FastForward, Hash, Minus, Plus, RotateCcw } from "lucide-react";
+import { PiFastForwardBold, PiHashBold, PiMinusBold, PiPlusBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { LabAction } from "./LabAction";
 import { LabelledRow } from "./LabelledRow";
 import { StepButton } from "./StepButton";
@@ -35,7 +35,7 @@ export function SeatControls({
       labelClassName={LAB_LOOKS.smallCapsLabel}
     >
       <div className={pairingAlternative.sliderRow()}>
-        <StepButton icon={Minus} label={configuration.stepBackLabel} onClick={countLess} />
+        <StepButton icon={PiMinusBold} label={configuration.stepBackLabel} onClick={countLess} />
         <input
           {...PAIRING_ALTERNATIVE_BENCH_CARD_COUNT_SLIDER}
           max={total}
@@ -43,19 +43,19 @@ export function SeatControls({
           onChange={changeCount}
           aria-label={configuration.countLabel}
         />
-        <StepButton icon={Plus} label={configuration.stepForwardLabel} onClick={countMore} />
+        <StepButton icon={PiPlusBold} label={configuration.stepForwardLabel} onClick={countMore} />
       </div>
       <div className={pairingAlternative.row()}>
         <span className={pairingAlternative.value()}>{count}</span>
         <LabAction
-          icon={FastForward}
+          icon={PiFastForwardBold}
           label={configuration.clanLabel}
           onClick={bench.nextClan}
           disabled={count >= total}
           className={LAB_BUTTONS.main}
         />
-        <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={resetCount} />
-        <LabAction icon={Hash} label={codeModeLabel} onClick={bench.toggleCode} className={codeButtonClassName} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={resetCount} />
+        <LabAction icon={PiHashBold} label={codeModeLabel} onClick={bench.toggleCode} className={codeButtonClassName} />
       </div>
     </LabelledRow>
   );

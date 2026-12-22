@@ -1,6 +1,6 @@
 "use client";
 
-import { Repeat, Shuffle } from "lucide-react";
+import { PiRepeatBold, PiShuffleBold } from "react-icons/pi";
 import { map, take } from "lodash-es";
 import type { FieldProofConfiguration } from "@/data/schema/ordered-fields-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -99,8 +99,8 @@ export function FieldProofZ({ configuration, state }: FieldProofZProps) {
       <span className={field.label()}>{configuration.representativesLabel}</span>
       <div {...FIELD_PROOF_Z.slipGrid}>{slipBoxes}</div>
       <div className={field.row()}>
-        <LabAction icon={Shuffle} label={configuration.shuffleLabel} onClick={state.shuffle} />
-        <LabAction icon={Repeat} label={configuration.shiftLabel} onClick={state.shift} />
+        <LabAction icon={PiShuffleBold} label={configuration.shuffleLabel} onClick={state.shuffle} />
+        <LabAction icon={PiRepeatBold} label={configuration.shiftLabel} onClick={state.shift} />
       </div>
       {shiftNote}
 

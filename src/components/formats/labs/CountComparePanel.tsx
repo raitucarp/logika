@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Eraser } from "lucide-react";
+import { PiArrowsLeftRightBold, PiEraserBold } from "react-icons/pi";
 import { join, map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { CountCompareConfiguration } from "@/data/schema/cantor-lab";
@@ -115,13 +115,13 @@ export function CountComparePanel({ configuration, bench }: CountComparePanelPro
       </LabelledRow>
       <div className={count.row()}>
         <LabAction
-          icon={ArrowLeftRight}
+          icon={PiArrowsLeftRightBold}
           label={configuration.swapLabel}
           onClick={bench.swap}
           disabled={isFixed}
           className={swapButtonClassName}
         />
-        <LabAction icon={Eraser} label={configuration.clearLabel} onClick={bench.clear} disabled={isFixed} />
+        <LabAction icon={PiEraserBold} label={configuration.clearLabel} onClick={bench.clear} disabled={isFixed} />
       </div>
       <div className={count.layout()}>
         <ArrowBoard state={state} preset={preset} isFixed={isFixed} configuration={configuration} bench={bench} />

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { PiCheckCircleBold, PiXCircleBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { InverseMember, InverseProofConfiguration } from "@/data/schema/inverses-lab";
 import { MathTex } from "@/components/MathTex";
@@ -47,7 +47,7 @@ export function InverseProofChain({ configuration, facts, steps, shown, signs, s
   const renderStepItem = ({ key, isOk }: ChainStep, index: number) => {
     const copy = configuration.steps[key];
     const isOpen = index < shown;
-    const Icon = isOk ? CheckCircle2 : XCircle;
+    const Icon = isOk ? PiCheckCircleBold : PiXCircleBold;
     const judgedState = isOk ? "ok" : "broken";
     const stepClassName = inverse.step({ state: isOpen ? judgedState : "hidden" });
     const stepMark = isOpen ? <Icon className={inverse.tripMark({ ok: isOk })} /> : null;

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Eraser } from "lucide-react";
+import { PiEraserBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { RedConverterConfiguration, RedNames, RedSetPreset } from "@/data/schema/reduction-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -83,7 +83,7 @@ export function RedConverterCard({ configuration, names }: RedConverterCardProps
       <LabelledRow className={red.row()} label={presetsLabel}>
         {presetButtons}
         <span className={customTagClassName}>{configuration.customLabel}</span>
-        <LabAction icon={Eraser} label={configuration.clearLabel} onClick={conversion.clear} />
+        <LabAction icon={PiEraserBold} label={configuration.clearLabel} onClick={conversion.clear} />
       </LabelledRow>
 
       <RedCannonRow

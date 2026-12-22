@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { PiCheckCircleBold, PiXCircleBold } from "react-icons/pi";
 import { match } from "ts-pattern";
 import type { RedArgument } from "@/data/schema/reduction-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -36,7 +36,7 @@ export function RedBenchSlip({ argument, isChosen, isRight, onChoose }: RedBench
     .with({ isRight: null }, whenWithoutIsRight)
     .with({ isRight: true }, whenRight)
     .otherwise(otherwiseTone);
-  const Mark = isRight ? CheckCircle2 : XCircle;
+  const Mark = isRight ? PiCheckCircleBold : PiXCircleBold;
   const startDrag = ({ dataTransfer }: React.DragEvent<HTMLButtonElement>) =>
     dataTransfer.setData(SLIP_MIME, argument.id);
   const chooseSlip = () => onChoose(argument.id);

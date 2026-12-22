@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { CheckCircle2 } from "lucide-react";
+import { PiCheckCircleBold } from "react-icons/pi";
 import { constant, find, includes, map, size, union } from "lodash-es";
 import { match } from "ts-pattern";
 import type { PropertiesArrow, PropertiesTarget } from "@/data/schema/properties-lab";
@@ -75,7 +75,7 @@ export function PropTargetCard({ configuration, stalls, badges, copy }: PropTarg
     .otherwise(constant(null));
   const renderTargetButton = ({ id, label }: PropertiesTarget, index: number) => {
     const pickThisTarget = () => pickTarget(id);
-    const solvedMark = includes(solved, id) ? <CheckCircle2 className={prop.tabMark()} /> : null;
+    const solvedMark = includes(solved, id) ? <PiCheckCircleBold className={prop.tabMark()} /> : null;
     const targetButtonClassName = lab.toggle({ active: id === target.id, shape: "pill" });
     return (
       <button key={id} type={BUTTON_TYPE} onClick={pickThisTarget} className={targetButtonClassName}>

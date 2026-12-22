@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, CircleDashed, XCircle } from "lucide-react";
+import { PiCheckCircleBold, PiCircleDashedBold, PiXCircleBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import { match } from "ts-pattern";
 import { RichMathText } from "@/components/RichMathText";
@@ -14,9 +14,9 @@ interface IconProps {
 }
 
 const Icon = ({ tone }: IconProps) => {
-  const whenOk = () => <CheckCircle2 className={equinumerosity.checkIcon({ tone })} />;
-  const whenFail = () => <XCircle className={equinumerosity.checkIcon({ tone })} />;
-  const whenSkip = () => <CircleDashed className={equinumerosity.checkIcon({ tone })} />;
+  const whenOk = () => <PiCheckCircleBold className={equinumerosity.checkIcon({ tone })} />;
+  const whenFail = () => <PiXCircleBold className={equinumerosity.checkIcon({ tone })} />;
+  const whenSkip = () => <PiCircleDashedBold className={equinumerosity.checkIcon({ tone })} />;
   return match(tone).with("ok", whenOk).with("fail", whenFail).with("skip", whenSkip).exhaustive();
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleOff } from "lucide-react";
+import { PiProhibitBold } from "react-icons/pi";
 import { difference, find, map } from "lodash-es";
 import type { EquinumerosityTraysConfiguration } from "@/data/schema/equinumerosity-lab";
 import { match, P } from "ts-pattern";
@@ -89,7 +89,7 @@ export function EquinumerosityEnumPanel({ configuration, bench }: Equinumerosity
       <div className={equinumerosity.row()}>
         {presetButtons}
         <LabAction
-          icon={CircleOff}
+          icon={PiProhibitBold}
           label={configuration.emptyLabel}
           onClick={bench.toggleEmpty}
           className={emptyButtonClassName}

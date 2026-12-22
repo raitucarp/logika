@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, Info, XCircle } from "lucide-react";
+import { PiCheckCircleBold, PiInfoBold, PiXCircleBold } from "react-icons/pi";
 import { constant, head, join } from "lodash-es";
 import { match } from "ts-pattern";
 import type { EnumerationChecksCopy } from "@/data/schema/enumeration-lab";
@@ -24,7 +24,7 @@ interface WhenLateInput {
 
 type Tone = "ok" | "bad" | "info";
 
-const ICONS = { ok: CheckCircle2, bad: XCircle, info: Info } as const;
+const ICONS = { ok: PiCheckCircleBold, bad: PiXCircleBold, info: PiInfoBold } as const;
 
 const CHECK_CHECK_WORDS = { className: "space-y-0.5" } as const;
 

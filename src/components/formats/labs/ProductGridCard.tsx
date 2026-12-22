@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeftRight } from "lucide-react";
+import { PiArrowsLeftRightBold } from "react-icons/pi";
 import { flatMap, isEmpty } from "lodash-es";
 import type { PairsLabProductConfiguration } from "@/data/schema/pairs-lab";
 import { MathTex } from "@/components/MathTex";
@@ -91,7 +91,7 @@ export function ProductGridCard({ configuration }: ProductGridCardProps) {
           hint={configuration.hint}
         />
         <button type={BUTTON_TYPE} onClick={toggleSwapped} className={pairOrder.swap()}>
-          <ArrowLeftRight className={ICON_SIZES.sm} /> {configuration.swapLabel}
+          <PiArrowsLeftRightBold className={ICON_SIZES.sm} /> {configuration.swapLabel}
         </button>
       </div>
 

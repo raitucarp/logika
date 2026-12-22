@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Package, LifeBuoy, Plus, RotateCcw } from "lucide-react";
+import { PiPackageBold, PiLifebuoyBold, PiPlusBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import type { ArithmetizationRiverConfiguration } from "@/data/schema/arithmetic-reflections-lab";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { LabAction } from "./LabAction";
@@ -36,18 +36,18 @@ function LoadButtons({ state, configuration }: LoadButtonsProps) {
   return (
     <div className={arithmetization.row()}>
       <button {...ARITHMETIZATION_RIVER_3D_CARD.crateButton} onClick={state.addCrate} disabled={state.isCrateFull}>
-        <Package className={LAB_LOOKS.leadingIcon} />
+        <PiPackageBold className={LAB_LOOKS.leadingIcon} />
         {configuration.crateLabel}
       </button>
       <button {...ARITHMETIZATION_RIVER_3D_CARD.floatButton} onClick={state.addFloat} disabled={state.isFloatFull}>
-        <LifeBuoy className={LAB_LOOKS.leadingIcon} />
+        <PiLifebuoyBold className={LAB_LOOKS.leadingIcon} />
         {configuration.floatLabel}
       </button>
       <button {...ARITHMETIZATION_RIVER_3D_CARD.pairButton} onClick={state.addPair} disabled={state.isPairFull}>
-        <Plus className={LAB_LOOKS.leadingIcon} />
+        <PiPlusBold className={LAB_LOOKS.leadingIcon} />
         {configuration.pairLabel}
       </button>
-      <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={state.reset} />
+      <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={state.reset} />
     </div>
   );
 }

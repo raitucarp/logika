@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Eraser } from "lucide-react";
+import { PiEraserBold } from "react-icons/pi";
 import { find, map } from "lodash-es";
 import type {
   PartialFunctionBookConfiguration,
@@ -79,7 +79,7 @@ export function PartialFunctionBookCard({
         <button type={BUTTON_TYPE} onClick={chooseCustom} className={customButtonClassName}>
           {configuration.customLabel}
         </button>
-        <LabAction icon={Eraser} label={configuration.clearLabel} onClick={clear} />
+        <LabAction icon={PiEraserBold} label={configuration.clearLabel} onClick={clear} />
       </LabelledRow>
       <RichLine className={partialFunction.note()} text={modeNote} />
 

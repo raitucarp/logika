@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion, type Transition } from "motion/react";
-import { Shuffle, CopyPlus, Trash2 } from "lucide-react";
+import { PiShuffleBold, PiCopyBold, PiTrashBold } from "react-icons/pi";
 import type { ExtensionLabConfiguration } from "@/data/topic-schema";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { extensionVessel as otherExtensionVessel } from "./ExtensionVesselCard.styles";
@@ -49,7 +49,7 @@ export function VesselActions({ onShuffle, configuration, onDuplicate, onClear }
         onClick={onShuffle}
         className={otherExtensionVessel.action()}
       >
-        <Shuffle className={ICON_SIZES.xs} /> {configuration.shuffleLabel}
+        <PiShuffleBold className={ICON_SIZES.xs} /> {configuration.shuffleLabel}
       </motion.button>
       <motion.button
         type={BUTTON_TYPE}
@@ -57,10 +57,10 @@ export function VesselActions({ onShuffle, configuration, onDuplicate, onClear }
         onClick={onDuplicate}
         className={otherExtensionVessel.action()}
       >
-        <CopyPlus className={ICON_SIZES.xs} /> {configuration.duplicateLabel}
+        <PiCopyBold className={ICON_SIZES.xs} /> {configuration.duplicateLabel}
       </motion.button>
       <motion.button {...EXTENSION_VESSEL_CARD.clearButton} onClick={onClear} title={configuration.clearTitle}>
-        <Trash2 className={ICON_SIZES.xs} />
+        <PiTrashBold className={ICON_SIZES.xs} />
       </motion.button>
     </div>
   );

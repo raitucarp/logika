@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { FastForward, RotateCcw, StepForward } from "lucide-react";
+import { PiFastForwardBold, PiArrowCounterClockwiseBold, PiSkipForwardBold } from "react-icons/pi";
 import { constant, filter, find, map, size } from "lodash-es";
 import { match } from "ts-pattern";
 import type { EnumerationDeduplicateConfiguration, EnumerationNames } from "@/data/schema/enumeration-lab";
@@ -115,11 +115,11 @@ export function EnumerationDeduplicateCard({ configuration, names }: Enumeration
 
       <div className={enumeration.row()}>
         <button {...ENUMERATION_DEDUPLICATE_CARD.stepButton} disabled={isFinished} onClick={doNext}>
-          <StepForward className={LAB_LOOKS.leadingIcon} />
+          <PiSkipForwardBold className={LAB_LOOKS.leadingIcon} />
           {configuration.stepLabel}
         </button>
-        <LabAction icon={FastForward} label={configuration.runLabel} onClick={doAll} />
-        <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={restartSteps} />
+        <LabAction icon={PiFastForwardBold} label={configuration.runLabel} onClick={doAll} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={restartSteps} />
         <button type={BUTTON_TYPE} onClick={toggleShift} className={shiftButtonClassName}>
           <RichMathText text={shiftLabel} />
         </button>

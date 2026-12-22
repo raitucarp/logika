@@ -1,4 +1,4 @@
-import { CheckCircle2, XCircle } from "lucide-react";
+import { PiCheckCircleBold, PiXCircleBold } from "react-icons/pi";
 import type { ReflexiveEncodingConfiguration } from "@/data/schema/reflections-lab";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
@@ -20,9 +20,9 @@ export function EqualityBanner({ configuration, kuratowskiCodes, swappedCodes }:
   const isEqual = sameFamily(kuratowskiCodes, swappedCodes);
   const verdictTex = `R ${isEqual ? "=" : "\\neq"} S`;
   const equalityIcon = isEqual ? (
-    <CheckCircle2 {...REFLEXIVE_ENCODING_CARD.equalIcon} />
+    <PiCheckCircleBold {...REFLEXIVE_ENCODING_CARD.equalIcon} />
   ) : (
-    <XCircle className={lab.resultIcon()} />
+    <PiXCircleBold className={lab.resultIcon()} />
   );
   const equalityBanner = isEqual ? configuration.equalBanner : configuration.differentBanner;
   return (

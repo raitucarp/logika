@@ -1,4 +1,4 @@
-import { CheckCircle2, XCircle } from "lucide-react";
+import { PiCheckCircleBold, PiXCircleBold } from "react-icons/pi";
 import { constant, map } from "lodash-es";
 import { match, P } from "ts-pattern";
 import type { EquivalenceVillageConfiguration } from "@/data/schema/equivalence-lab";
@@ -34,9 +34,9 @@ interface RelationChecksProps {
 
 const renderCheck = ({ isOk, id, label }: RenderCheckInput) => {
   const checkIcon = isOk ? (
-    <CheckCircle2 {...EQUIVALENCE_VILLAGE_3D_CARD_OK_CHECK_MARK} />
+    <PiCheckCircleBold {...EQUIVALENCE_VILLAGE_3D_CARD_OK_CHECK_MARK} />
   ) : (
-    <XCircle className={equivalence.checkMark()} />
+    <PiXCircleBold className={equivalence.checkMark()} />
   );
   return (
     <li key={id} className={equivalence.checkItem({ ok: isOk })}>

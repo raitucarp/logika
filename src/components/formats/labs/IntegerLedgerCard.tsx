@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Eraser } from "lucide-react";
+import { PiEraserBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { IntegerLedgerConfiguration, IntegerLedgerPreset } from "@/data/schema/integers-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -95,7 +95,7 @@ export function IntegerLedgerCard({ configuration }: IntegerLedgerCardProps) {
     <LabCard tone={LAB_TONES.primary} heading={configuration}>
       <LabelledRow className={integer.row()} label={configuration.presetsLabel}>
         {presetButtons}
-        <LabAction icon={Eraser} label={configuration.clearLabel} onClick={state.clear} />
+        <LabAction icon={PiEraserBold} label={configuration.clearLabel} onClick={state.clear} />
       </LabelledRow>
       {presetNote}
 

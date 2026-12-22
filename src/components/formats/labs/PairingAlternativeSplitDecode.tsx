@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Minus, Plus } from "lucide-react";
+import { PiMinusBold, PiPlusBold } from "react-icons/pi";
 import type { PairingAlternativeNames, PairingAlternativeSplitConfiguration } from "@/data/schema/pairing-alt-lab";
 import { RichMathText } from "@/components/RichMathText";
 import { LabelledRow } from "./LabelledRow";
@@ -51,7 +51,7 @@ function SeatPicker({ isCodeUsed, code, seat, configuration, onSeat }: SeatPicke
   return (
     <LabelledRow className={LAB_STACKS.regular} label={label} labelClassName={LAB_LOOKS.smallCapsLabel}>
       <div className={pairingAlternative.sliderRow()}>
-        <StepButton icon={Minus} label={configuration.stepBackLabel} onClick={previousSeat} />
+        <StepButton icon={PiMinusBold} label={configuration.stepBackLabel} onClick={previousSeat} />
         <input
           type={RANGE_TYPE}
           min={configuration.seat.min - offset}
@@ -61,7 +61,7 @@ function SeatPicker({ isCodeUsed, code, seat, configuration, onSeat }: SeatPicke
           className={pairingAlternative.slider()}
           aria-label={label}
         />
-        <StepButton icon={Plus} label={configuration.stepForwardLabel} onClick={nextSeat} />
+        <StepButton icon={PiPlusBold} label={configuration.stepForwardLabel} onClick={nextSeat} />
       </div>
       <div {...PAIRING_ALTERNATIVE_SPLIT_DECODE.seatRow}>
         <span className={pairingAlternative.value()}>{shown}</span>

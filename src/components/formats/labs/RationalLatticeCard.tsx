@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Eraser } from "lucide-react";
+import { PiEraserBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { RationalLatticeConfiguration, RationalLatticePreset } from "@/data/schema/rationals-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -54,7 +54,7 @@ export function RationalLatticeCard({ configuration, writers }: RationalLatticeC
     <LabCard tone={LAB_TONES.secondary} heading={configuration}>
       <LabelledRow className={rational.row()} label={configuration.presetsLabel}>
         {presetButtons}
-        <LabAction icon={Eraser} label={configuration.clearLabel} onClick={lattice.clear} />
+        <LabAction icon={PiEraserBold} label={configuration.clearLabel} onClick={lattice.clear} />
       </LabelledRow>
       {presetNote}
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { PiCheckCircleBold, PiXCircleBold } from "react-icons/pi";
 import { find, join, map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { PartialFunctionBookConfiguration, PartialFunctionMember } from "@/data/schema/partial-lab";
@@ -23,7 +23,7 @@ interface CheckProps {
 
 /** One test of the book with its live status; a failed one names every witness signal. */
 function Check({ isOk, label, detail }: CheckProps) {
-  const Icon = isOk ? CheckCircle2 : XCircle;
+  const Icon = isOk ? PiCheckCircleBold : PiXCircleBold;
   return (
     <li className={partialFunction.check({ ok: isOk })}>
       <Icon className={partialFunction.checkIcon({ ok: isOk })} />

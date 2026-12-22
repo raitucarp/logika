@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, Undo2 } from "lucide-react";
+import { PiArrowRightBold, PiArrowUUpLeftBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { RedArgument, RedBenchConfiguration, RedBinId } from "@/data/schema/reduction-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -48,7 +48,7 @@ function MapArrow({ configuration, argument }: MapArrowProps) {
       <span className={red.fact()}>
         {configuration.fromLabel} <RichMathText text={argument.fromTex} />
       </span>
-      <ArrowRight {...RED_BENCH_DETAIL.arrowIcon} />
+      <PiArrowRightBold {...RED_BENCH_DETAIL.arrowIcon} />
       <span className={red.fact()}>
         {configuration.toLabel} <RichMathText text={argument.toTex} />
       </span>
@@ -92,7 +92,7 @@ export function RedBenchDetail({ configuration, argument, bin, isRight, onPlace,
         </div>
         <RichLine className={flawClassName} text={configuration.flaws[flawOf(argument)]} />
         <RichLine className={red.note()} text={argument.why} />
-        <LabAction icon={Undo2} label={configuration.returnLabel} onClick={returnSlip} />
+        <LabAction icon={PiArrowUUpLeftBold} label={configuration.returnLabel} onClick={returnSlip} />
       </>
     );
   return (

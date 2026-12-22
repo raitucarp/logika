@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, Circle } from "lucide-react";
+import { PiCheckCircleBold, PiCircleBold } from "react-icons/pi";
 import { find, map } from "lodash-es";
 import type { PropertiesBadgeCopy, PropertiesTargetConfiguration } from "@/data/schema/properties-lab";
 import type { TargetCheck } from "./prop-witness";
@@ -19,9 +19,9 @@ const PROP_TARGET_CHECKLIST_OK_CHECK_MARK = { className: prop.checkMark({ ok: tr
 export function PropTargetChecklist({ checks, badges, configuration }: PropTargetChecklistProps) {
   const renderCheck = ({ isOk, isWanted, id }: TargetCheck) => {
     const checkIcon = isOk ? (
-      <CheckCircle2 {...PROP_TARGET_CHECKLIST_OK_CHECK_MARK} />
+      <PiCheckCircleBold {...PROP_TARGET_CHECKLIST_OK_CHECK_MARK} />
     ) : (
-      <Circle className={prop.checkMark()} />
+      <PiCircleBold className={prop.checkMark()} />
     );
     const wantLabel = isWanted ? configuration.mustLabel : configuration.mustNotLabel;
     const checkKey = `${id}-${isWanted}`;

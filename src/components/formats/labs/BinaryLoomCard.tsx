@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { PiTrashBold } from "react-icons/pi";
 import type { ImportantSetsLabConfiguration } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
@@ -53,7 +53,7 @@ export function BinaryLoomCard({ configuration }: BinaryLoomCardProps) {
           {configuration.popLabel}
         </button>
         <button type={BUTTON_TYPE} onClick={clearBits} className={binaryLoomStyles.button()}>
-          <Trash2 className={ICON_SIZES.sm} /> {configuration.clearLabel}
+          <PiTrashBold className={ICON_SIZES.sm} /> {configuration.clearLabel}
         </button>
       </div>
 

@@ -5,6 +5,8 @@ import functional from "eslint-plugin-functional";
 import { readableCode } from "./eslint/readable-code/index.mjs";
 import { BRANCHING_SELECTORS, basePrimitives, strictFolders } from "./eslint/strict-folders.mjs";
 
+const ICON_FAMILIES = "Pakai ikon Phosphor (react-icons/pi) atau Game Icons (react-icons/gi).";
+
 const lintConfiguration = defineConfig([
   ...nextCoreWebVitals,
   ...nextTypescript,
@@ -37,6 +39,18 @@ const lintConfiguration = defineConfig([
       "functional/no-loop-statements": "error",
       "no-nested-ternary": "error",
       "no-restricted-syntax": ["error", ...BRANCHING_SELECTORS],
+    },
+  },
+  {
+    /* One icon family per look: Phosphor for controls, Game Icons for things in the world, both through react-icons. */
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [{ name: "lucide-react", message: ICON_FAMILIES }],
+          patterns: [{ group: ["react-icons/*", "!react-icons/pi", "!react-icons/gi"], message: ICON_FAMILIES }],
+        },
+      ],
     },
   },
   strictFolders,

@@ -1,6 +1,6 @@
 "use client";
 
-import { Flame, Play, RotateCcw, Sparkles } from "lucide-react";
+import { PiFireBold, PiPlayBold, PiArrowCounterClockwiseBold, PiSparkleBold } from "react-icons/pi";
 import type { RedBankConfiguration } from "@/data/schema/reduction-lab";
 import { LabAction } from "./LabAction";
 import { useRedBank } from "./use-red-bank";
@@ -20,26 +20,26 @@ export function FireButtons({ state, count, configuration, bank }: FireButtonsPr
   return (
     <div className={red.row()}>
       <LabAction
-        icon={Flame}
+        icon={PiFireBold}
         label={configuration.fireNextLabel}
         onClick={bank.fireNext}
         disabled={state.recorded >= count}
         className={lab.toggle({ active: state.recorded < count })}
       />
       <LabAction
-        icon={Play}
+        icon={PiPlayBold}
         label={configuration.fireAllLabel}
         onClick={bank.fireAll}
         disabled={state.recorded >= count}
       />
       <LabAction
-        icon={Sparkles}
+        icon={PiSparkleBold}
         label={configuration.diagonalLabel}
         onClick={bank.playDiagonal}
         disabled={state.recorded < count}
         className={diagonalButtonClassName}
       />
-      <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={bank.reset} />
+      <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={bank.reset} />
     </div>
   );
 }

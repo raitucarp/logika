@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsDown, RotateCcw } from "lucide-react";
+import { PiCaretDoubleDownBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { constant, find, map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { ArithmetizationStart, ArithmetizationPairWords } from "@/data/schema/arithmetic-reflections-lab";
@@ -126,12 +126,12 @@ export function ArithmetizationUnwrapCard({ configuration, tex }: Arithmetizatio
 
       <div className={arithmetization.row()}>
         <LabAction
-          icon={ChevronsDown}
+          icon={PiCaretDoubleDownBold}
           label={configuration.deepLabel}
           onClick={state.deep}
           className={LAB_BUTTONS.main}
         />
-        <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={state.reset} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={state.reset} />
       </div>
       <RichLine className={arithmetization.note()} text={configuration.forgetNote} />
     </LabCard>

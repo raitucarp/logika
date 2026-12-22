@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, RotateCcw } from "lucide-react";
+import { PiArrowsLeftRightBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { LabAction } from "./LabAction";
 import { EquinumerosityTrayDiagram } from "./EquinumerosityTrayDiagram";
@@ -83,9 +83,14 @@ export function EquinumerositySymmetricPanel({ configuration, bench }: PanelProp
         onPick={bench.setFirstLink}
       />
       <div className={equinumerosity.row()}>
-        <LabAction icon={ArrowLeftRight} label={flipLabel} onClick={bench.toggleFlip} className={LAB_BUTTONS.main} />
+        <LabAction
+          icon={PiArrowsLeftRightBold}
+          label={flipLabel}
+          onClick={bench.toggleFlip}
+          className={LAB_BUTTONS.main}
+        />
         <button type={BUTTON_TYPE} onClick={bench.resetMaps} className={LAB_BUTTONS.outlined}>
-          <RotateCcw className={ICON_SIZES.sm} />
+          <PiArrowCounterClockwiseBold className={ICON_SIZES.sm} />
         </button>
       </div>
       <EquinumerosityTrayDiagram columns={flippedTrayColumns} arrows={flipArrows} />

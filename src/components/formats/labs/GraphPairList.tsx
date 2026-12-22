@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X } from "lucide-react";
+import { PiXBold } from "react-icons/pi";
 import { head, includes, isEmpty, map } from "lodash-es";
 import type { GraphEdge, GraphViewsConfiguration } from "@/data/schema/graphs-lab";
 import { MathTex } from "@/components/MathTex";
@@ -77,7 +77,7 @@ export function GraphPairList({ configuration, vertices, edges, focus, onFocus, 
         className={pairChipClassName}
       >
         <MathTex tex={pairTex(edge)} />
-        <X className={graph.chipX()} />
+        <PiXBold className={graph.chipX()} />
       </button>
     );
   };

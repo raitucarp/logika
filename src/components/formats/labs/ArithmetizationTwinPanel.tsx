@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Repeat } from "lucide-react";
+import { PiRepeatBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { ArithmetizationTex, ArithmetizationTwinConfiguration } from "@/data/schema/arithmetic-reflections-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -88,7 +88,7 @@ export function ArithmetizationTwinPanel({ configuration, tex, state }: Arithmet
           max={configuration.max}
           onChange={state.setY}
         />
-        <LabAction icon={Repeat} label={configuration.shiftLabel} onClick={state.nextShift} />
+        <LabAction icon={PiRepeatBold} label={configuration.shiftLabel} onClick={state.nextShift} />
       </div>
       <div className={arithmetization.row()}>{operationButtons}</div>
       <LabelledRow

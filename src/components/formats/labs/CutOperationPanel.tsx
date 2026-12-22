@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Shuffle } from "lucide-react";
+import { PiShuffleBold } from "react-icons/pi";
 import { filter, find, includes } from "lodash-es";
 import type { CutLegend, CutLevel, CutOperationWords } from "@/data/schema/cuts-lab";
 import { LabAction } from "./LabAction";
@@ -82,7 +82,7 @@ export function CutOperationPanel({ kind, words, levels, legend }: CutOperationP
       <CutLegendRow legend={legend} />
       <RichLine className={CUT_OPERATION_PANEL.waterStep.className} text={view.result} />
       {sampleNote}
-      <LabAction icon={Shuffle} label={words.nextLabel} onClick={nextSample} disabled={isOnlySample} />
+      <LabAction icon={PiShuffleBold} label={words.nextLabel} onClick={nextSample} disabled={isOnlySample} />
       {edgeNote}
       <RichLine className={cut.note()} text={words.note} />
     </div>

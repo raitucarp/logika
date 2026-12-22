@@ -1,5 +1,13 @@
 import React from "react";
-import { Boxes, DoorOpen, Eye, EyeOff, Minus, Plus, RotateCcw } from "lucide-react";
+import {
+  PiSquaresFourBold,
+  PiDoorOpenBold,
+  PiEyeBold,
+  PiEyeSlashBold,
+  PiMinusBold,
+  PiPlusBold,
+  PiArrowCounterClockwiseBold,
+} from "react-icons/pi";
 import { map, range } from "lodash-es";
 import type { PairingCabinetConfiguration } from "@/data/schema/pairing-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -26,9 +34,9 @@ interface CodeControlsProps {
 /** Choose a code, open its drawer, and add a third number. */
 export function CodeControls({ state, configuration, cab, previousCode, changeCode, nextCode }: CodeControlsProps) {
   const showAllIcon = state.shouldShowAll ? (
-    <EyeOff className={LAB_LOOKS.leadingIcon} />
+    <PiEyeSlashBold className={LAB_LOOKS.leadingIcon} />
   ) : (
-    <Eye className={LAB_LOOKS.leadingIcon} />
+    <PiEyeBold className={LAB_LOOKS.leadingIcon} />
   );
   const showAllLabel = state.shouldShowAll ? configuration.hideAllLabel : configuration.showAllLabel;
   const tripleLabel = state.isTriple ? configuration.tripleOffLabel : configuration.tripleOnLabel;
@@ -68,7 +76,7 @@ export function CodeControls({ state, configuration, cab, previousCode, changeCo
       labelClassName={LAB_LOOKS.smallCapsLabel}
     >
       <div className={pairing.sliderRow()}>
-        <StepButton icon={Minus} label={configuration.stepBackLabel} onClick={previousCode} />
+        <StepButton icon={PiMinusBold} label={configuration.stepBackLabel} onClick={previousCode} />
         <input
           {...PAIRING_CABINET_3D_CARD_CODE_SLIDER}
           max={configuration.maxCode}
@@ -76,12 +84,12 @@ export function CodeControls({ state, configuration, cab, previousCode, changeCo
           onChange={changeCode}
           aria-label={configuration.codeLabel}
         />
-        <StepButton icon={Plus} label={configuration.stepForwardLabel} onClick={nextCode} />
+        <StepButton icon={PiPlusBold} label={configuration.stepForwardLabel} onClick={nextCode} />
       </div>
       <div className={pairing.row()}>
         <span className={pairing.value()}>{state.code}</span>
         <LabAction
-          icon={DoorOpen}
+          icon={PiDoorOpenBold}
           label={configuration.openLabel}
           onClick={cab.openCode}
           className={LAB_BUTTONS.main}
@@ -90,11 +98,11 @@ export function CodeControls({ state, configuration, cab, previousCode, changeCo
           {showAllIcon}
           {showAllLabel}
         </button>
-        <LabAction icon={RotateCcw} label={configuration.closeAllLabel} onClick={cab.closeAll} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.closeAllLabel} onClick={cab.closeAll} />
       </div>
       <div className={pairing.row()}>
         <button type={BUTTON_TYPE} onClick={cab.toggleTriple} className={tripleButtonClassName}>
-          <Boxes className={LAB_LOOKS.leadingIcon} />
+          <PiSquaresFourBold className={LAB_LOOKS.leadingIcon} />
           <RichMathText text={tripleLabel} />
         </button>
         {compartmentRow}

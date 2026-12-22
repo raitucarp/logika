@@ -1,7 +1,13 @@
 "use client";
 
 import React from "react";
-import { BookPlus, Dices, FastForward, RotateCcw, StepForward } from "lucide-react";
+import {
+  PiBookBookmarkBold,
+  PiDiceFiveBold,
+  PiFastForwardBold,
+  PiArrowCounterClockwiseBold,
+  PiSkipForwardBold,
+} from "react-icons/pi";
 import { map, size } from "lodash-es";
 import type { DiagonalBenchConfiguration, DiagonalNames, DiagonalPreset } from "@/data/schema/diagonal-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -52,16 +58,16 @@ function SongBoard({ state, bench, configuration, names, tune }: SongBoardProps)
       <p className={LAB_LOOKS.centredLabel}>{configuration.editHint}</p>
       <div className={diagonal.row()}>
         <LabAction
-          icon={StepForward}
+          icon={PiSkipForwardBold}
           label={configuration.nextBeatLabel}
           onClick={bench.nextBeat}
           disabled={state.built >= rows}
           className={LAB_BUTTONS.main}
         />
-        <LabAction icon={FastForward} label={configuration.playAllLabel} onClick={bench.playAll} />
-        <LabAction icon={RotateCcw} label={configuration.resetTuneLabel} onClick={bench.resetTune} />
+        <LabAction icon={PiFastForwardBold} label={configuration.playAllLabel} onClick={bench.playAll} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetTuneLabel} onClick={bench.resetTune} />
         <button type={BUTTON_TYPE} onClick={bench.addTune} disabled={!bench.canAdd} className={addClassName}>
-          <BookPlus className={LAB_LOOKS.leadingIcon} />
+          <PiBookBookmarkBold className={LAB_LOOKS.leadingIcon} />
           <RichMathText text={configuration.addLabel} />
         </button>
       </div>
@@ -97,7 +103,7 @@ export function DiagonalBenchCard({ configuration, names, presets }: DiagonalBen
     <LabCard tone={LAB_TONES.secondary} heading={configuration}>
       <LabelledRow className={diagonal.row()} label={configuration.presetsLabel}>
         {presetButtons}
-        <LabAction icon={Dices} label={configuration.randomLabel} onClick={bench.shuffle} />
+        <LabAction icon={PiDiceFiveBold} label={configuration.randomLabel} onClick={bench.shuffle} />
       </LabelledRow>
       <FormulaBox className={diagonal.texBox()} tex={names.ruleTex} />
 

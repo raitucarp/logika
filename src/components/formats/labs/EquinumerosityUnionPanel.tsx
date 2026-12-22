@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { UserRoundPlus, CopyPlus } from "lucide-react";
+import { PiUserPlusBold, PiCopyBold } from "react-icons/pi";
 import { includes, map, uniqBy } from "lodash-es";
 import { match, P } from "ts-pattern";
 import type { EquinumerosityTraysConfiguration } from "@/data/schema/equinumerosity-lab";
@@ -84,11 +84,11 @@ export function EquinumerosityUnionPanel({ configuration, bench }: Equinumerosit
     <div className={equinumerosity.panel()}>
       <div className={equinumerosity.row()}>
         <button type={BUTTON_TYPE} onClick={bench.toggleSharedDiner} className={dinerButtonClassName}>
-          <UserRoundPlus className={LAB_LOOKS.leadingIcon} />
+          <PiUserPlusBold className={LAB_LOOKS.leadingIcon} />
           <RichMathText text={words.sharedDinerLabel} />
         </button>
         <button type={BUTTON_TYPE} onClick={bench.toggleSharedPlate} className={plateButtonClassName}>
-          <CopyPlus className={LAB_LOOKS.leadingIcon} />
+          <PiCopyBold className={LAB_LOOKS.leadingIcon} />
           <RichMathText text={words.sharedPlateLabel} />
         </button>
       </div>

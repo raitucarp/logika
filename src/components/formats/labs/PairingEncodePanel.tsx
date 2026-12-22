@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Minus, Plus, RotateCcw } from "lucide-react";
+import { PiMinusBold, PiPlusBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { match } from "ts-pattern";
 import type { PairingBenchConfiguration, PairingDrawer, PairingNames } from "@/data/schema/pairing-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -66,7 +66,7 @@ export function PairingEncodePanel({ configuration, names, target, count, limit,
         labelClassName={LAB_LOOKS.smallCapsLabel}
       >
         <div className={pairing.sliderRow()}>
-          <StepButton icon={Minus} label={configuration.stepBackLabel} onClick={countLess} />
+          <StepButton icon={PiMinusBold} label={configuration.stepBackLabel} onClick={countLess} />
           <input
             {...PAIRING_ENCODE_PANEL.countSlider}
             max={limit}
@@ -74,10 +74,10 @@ export function PairingEncodePanel({ configuration, names, target, count, limit,
             onChange={changeCount}
             aria-label={configuration.countLabel}
           />
-          <StepButton icon={Plus} label={configuration.stepForwardLabel} onClick={countMore} />
+          <StepButton icon={PiPlusBold} label={configuration.stepForwardLabel} onClick={countMore} />
         </div>
         <div className={pairing.row()}>
-          <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={resetCount} />
+          <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={resetCount} />
         </div>
         {countLine}
         <div className={pairing.verdict({ ok: last === code })}>

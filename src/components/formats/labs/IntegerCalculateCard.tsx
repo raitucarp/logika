@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Eraser, Repeat } from "lucide-react";
+import { PiEraserBold, PiRepeatBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { IntegerCalculateConfiguration, IntegerSlip, IntegerTex } from "@/data/schema/integers-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -32,7 +32,7 @@ interface PickerProps {
 /** One slip on the table: its masuk and keluar, its box, and a button that swaps it for another slip of that box. */
 function SlipPicker({ configuration, side, value, setField, swap }: PickerProps) {
   const caption = side === "x" ? configuration.xCaption : configuration.yCaption;
-  const swapThisSide = () => swap(side);
+  const swapSide = () => swap(side);
   const changeIn = (amount: number) => setField(side, "masuk", amount);
   const changeOut = (amount: number) => setField(side, "keluar", amount);
   return (
@@ -41,7 +41,7 @@ function SlipPicker({ configuration, side, value, setField, swap }: PickerProps)
         <span>
           {caption} {pairText(value)} · {boxText(value)}
         </span>
-        <LabAction icon={Repeat} label={fill(configuration.swapLabel, { name: caption })} onClick={swapThisSide} />
+        <LabAction icon={PiRepeatBold} label={fill(configuration.swapLabel, { name: caption })} onClick={swapSide} />
       </div>
       <div className={integer.row()}>
         <ZigStepper label={configuration.masukLabel} value={value.masuk} max={configuration.max} onChange={changeIn} />
@@ -133,7 +133,7 @@ export function IntegerCalculateCard({ configuration, tex }: IntegerCalculateCar
         </div>
         <div className={integer.panel()}>
           <IntegerCalculateLog configuration={configuration} log={state.log} steady={state.steady} />
-          <LabAction icon={Eraser} label={configuration.clearLabel} onClick={state.clearLog} />
+          <LabAction icon={PiEraserBold} label={configuration.clearLabel} onClick={state.clearLog} />
         </div>
       </div>
     );

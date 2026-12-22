@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowDown, ArrowUp, ZoomIn, ZoomOut } from "lucide-react";
+import { PiArrowDownBold, PiArrowUpBold, PiMagnifyingGlassPlusBold, PiMagnifyingGlassMinusBold } from "react-icons/pi";
 import type { CutGaugeConfiguration } from "@/data/schema/cuts-lab";
 import { RichMathText } from "@/components/RichMathText";
 import { LabAction } from "./LabAction";
@@ -30,11 +30,21 @@ export function GaugeButtons({ gauge, configuration, zoomOut, zoomIn }: GaugeBut
   const isWidest = gauge.zoomIndex === 0;
   return (
     <div className={cut.row()}>
-      <LabAction icon={ArrowDown} label={configuration.fallLabel} onClick={gauge.fall} disabled={!gauge.canFall} />
-      <LabAction icon={ArrowUp} label={configuration.riseLabel} onClick={gauge.rise} disabled={!gauge.canRise} />
-      <LabAction icon={ZoomOut} label={configuration.zoomOutLabel} onClick={zoomOut} disabled={isWidest} />
       <LabAction
-        icon={ZoomIn}
+        icon={PiArrowDownBold}
+        label={configuration.fallLabel}
+        onClick={gauge.fall}
+        disabled={!gauge.canFall}
+      />
+      <LabAction icon={PiArrowUpBold} label={configuration.riseLabel} onClick={gauge.rise} disabled={!gauge.canRise} />
+      <LabAction
+        icon={PiMagnifyingGlassMinusBold}
+        label={configuration.zoomOutLabel}
+        onClick={zoomOut}
+        disabled={isWidest}
+      />
+      <LabAction
+        icon={PiMagnifyingGlassPlusBold}
         label={configuration.zoomInLabel}
         onClick={zoomIn}
         disabled={gauge.isDeepest}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Link2, RotateCcw } from "lucide-react";
+import { PiLinkSimpleHorizontalBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { LabAction } from "./LabAction";
 import { EquinumerosityTrayDiagram } from "./EquinumerosityTrayDiagram";
@@ -86,9 +86,14 @@ export function EquinumerosityTransitivePanel({ configuration, bench }: PanelPro
         onPick={bench.setSecondLink}
       />
       <div className={equinumerosity.row()}>
-        <LabAction icon={Link2} label={composeLabel} onClick={bench.toggleCompose} className={LAB_BUTTONS.main} />
+        <LabAction
+          icon={PiLinkSimpleHorizontalBold}
+          label={composeLabel}
+          onClick={bench.toggleCompose}
+          className={LAB_BUTTONS.main}
+        />
         <button type={BUTTON_TYPE} onClick={bench.resetMaps} className={LAB_BUTTONS.outlined}>
-          <RotateCcw className={ICON_SIZES.sm} />
+          <PiArrowCounterClockwiseBold className={ICON_SIZES.sm} />
         </button>
       </div>
       <EquinumerosityTrayDiagram columns={composeColumns} arrows={composeArrows} />

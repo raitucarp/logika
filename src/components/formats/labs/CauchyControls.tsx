@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Search, ZoomIn } from "lucide-react";
+import { PiMagnifyingGlassBold, PiMagnifyingGlassPlusBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { CauchyFraction } from "@/data/schema/cauchy-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -103,9 +103,14 @@ export function CauchyLimitRow(props: CauchyLimitRowProps) {
         <span className={cauchy.value()}>{props.limit}</span>
       </LabelledRow>
       <div className={cauchy.row()}>
-        <LabAction icon={Search} label={props.findLabel} onClick={props.onFind} className={LAB_BUTTONS.main} />
         <LabAction
-          icon={ZoomIn}
+          icon={PiMagnifyingGlassBold}
+          label={props.findLabel}
+          onClick={props.onFind}
+          className={LAB_BUTTONS.main}
+        />
+        <LabAction
+          icon={PiMagnifyingGlassPlusBold}
           label={props.zoomLabel}
           onClick={props.onZoom}
           aria-pressed={props.isZoomed}

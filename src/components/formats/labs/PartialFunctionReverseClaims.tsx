@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { PiCheckCircleBold, PiXCircleBold } from "react-icons/pi";
 import { every, filter, isEmpty, join, map } from "lodash-es";
 import type { PartialFunctionNames, PartialFunctionReverseConfiguration } from "@/data/schema/partial-lab";
 import { MathTex } from "@/components/MathTex";
@@ -48,7 +48,7 @@ interface ClaimProps {
 }
 
 function Claim({ isOk, label, lines, detail }: ClaimProps) {
-  const Icon = isOk ? CheckCircle2 : XCircle;
+  const Icon = isOk ? PiCheckCircleBold : PiXCircleBold;
   const claimLines = map(lines, renderClaimLine);
   return (
     <li className={partialFunction.check({ ok: isOk })}>

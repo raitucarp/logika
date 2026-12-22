@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Play, RotateCcw } from "lucide-react";
+import { PiPlayBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { find, map } from "lodash-es";
 import type { ChainLineConfiguration } from "@/data/schema/chains-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -107,8 +107,8 @@ export function ChainLine3DCard({ configuration }: ChainLine3DCardProps) {
       </LabelledRow>
       <p className={otherChain.hint()}>{pickReadout}</p>
       <div className={otherChain.row()}>
-        <LabAction icon={Play} label={configuration.runLabel} onClick={go} className={LAB_BUTTONS.main} />
-        <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={reset} />
+        <LabAction icon={PiPlayBold} label={configuration.runLabel} onClick={go} className={LAB_BUTTONS.main} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={reset} />
       </div>
 
       <ChainLine3D

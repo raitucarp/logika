@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { PiCheckCircleBold, PiXCircleBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { CutCheckConfiguration } from "@/data/schema/cuts-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -33,7 +33,7 @@ export function CutCheckList({ configuration, result, focus, onFocus }: CutCheck
   ];
   const renderRow = ({ id, label }: RenderRowInput) => {
     const line = lines[id];
-    const Icon = line.tone === "ok" ? CheckCircle2 : XCircle;
+    const Icon = line.tone === "ok" ? PiCheckCircleBold : PiXCircleBold;
     const focusRow = () => onFocus(id);
     const checkClassName = cut.check({
       tone: line.tone,

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Minus, Plus } from "lucide-react";
+import { PiMinusBold, PiPlusBold } from "react-icons/pi";
 import { clamp } from "lodash-es";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
@@ -33,11 +33,11 @@ export function ZigStepper({ label, value, min = 0, max, onChange }: ZigStepperP
       </span>
       <div className={zig.stepper()}>
         <button {...ZIG_STEPPER.decreaseButton} disabled={value <= min} onClick={decrease}>
-          <Minus className={ICON_SIZES.sm} />
+          <PiMinusBold className={ICON_SIZES.sm} />
         </button>
         <span className={zig.stepValue()}>{value}</span>
         <button {...ZIG_STEPPER.increaseButton} disabled={value >= max} onClick={increase}>
-          <Plus className={ICON_SIZES.sm} />
+          <PiPlusBold className={ICON_SIZES.sm} />
         </button>
       </div>
     </div>

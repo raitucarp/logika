@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Lightbulb, LightbulbOff } from "lucide-react";
+import { PiLightbulbFilamentBold, PiLightbulbBold } from "react-icons/pi";
 import { constant, find, fromPairs, map, split } from "lodash-es";
 import { match } from "ts-pattern";
 import type { FunctionGraphClothPreset } from "@/data/schema/function-graphs-lab";
@@ -80,9 +80,9 @@ export function FunctionGraphFrame3DCard({ configuration, domain, codomain }: Fu
   const patternButtons = map(configuration.patterns, renderPatternButton);
   const toggleLight = () => setLight(toggleLightForToggleLight);
   const lightIcon = isLightOn ? (
-    <LightbulbOff className={LAB_LOOKS.leadingIcon} />
+    <PiLightbulbBold className={LAB_LOOKS.leadingIcon} />
   ) : (
-    <Lightbulb className={LAB_LOOKS.leadingIcon} />
+    <PiLightbulbFilamentBold className={LAB_LOOKS.leadingIcon} />
   );
   const lightLabel = isLightOn ? configuration.lightOffLabel : configuration.lightOnLabel;
   const patternNote = pattern ? <RichLine className={functionGraph.note()} text={pattern.note} /> : null;

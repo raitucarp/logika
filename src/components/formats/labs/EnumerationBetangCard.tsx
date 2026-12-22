@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Play, RotateCcw } from "lucide-react";
+import { PiPlayBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { filter, find, groupBy, includes, join, map, mapValues } from "lodash-es";
 import type {
   EnumerationAnswersCopy,
@@ -114,8 +114,8 @@ export function EnumerationBetangCard({ configuration, rules, answers, doorMin, 
         {ruleButtons}
       </LabelledRow>
       <div className={enumeration.row()}>
-        <LabAction icon={Play} label={configuration.playLabel} onClick={runOnce} />
-        <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={resetRun} />
+        <LabAction icon={PiPlayBold} label={configuration.playLabel} onClick={runOnce} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={resetRun} />
       </div>
 
       <EnumerationBetang3D

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Footprints, Play, RotateCcw } from "lucide-react";
+import { PiFootprintsBold, PiPlayBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { filter, join, map, range } from "lodash-es";
 import type { CountLaneConfiguration, CountNames, CountListPreset } from "@/data/schema/cantor-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -99,14 +99,14 @@ export function CountLane3DCard({ configuration, names }: CountLane3DCardProps) 
       </LabelledRow>
       <div className={count.row()}>
         <LabAction
-          icon={Footprints}
+          icon={PiFootprintsBold}
           label={configuration.walkNextLabel}
           onClick={lane.walkNext}
           disabled={isDone}
           className={lab.toggle({ active: !isDone })}
         />
-        <LabAction icon={Play} label={configuration.walkAllLabel} onClick={lane.walkAll} disabled={isDone} />
-        <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={lane.reset} />
+        <LabAction icon={PiPlayBold} label={configuration.walkAllLabel} onClick={lane.walkAll} disabled={isDone} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={lane.reset} />
       </div>
 
       <CountLane3D

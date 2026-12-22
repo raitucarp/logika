@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Dices, RotateCcw } from "lucide-react";
+import { PiDiceFiveBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { filter, join, map, range, take } from "lodash-es";
 import { match } from "ts-pattern";
 import type { CountHouse, CountTrapConfiguration } from "@/data/schema/cantor-lab";
@@ -61,7 +61,7 @@ export function CountTrapPanel({ configuration, bench, houses }: CountTrapPanelP
   const sizeButtons = map(configuration.sizes, renderSizeButton);
   const resetSize = () => bench.setSize(houseCount);
   const resetButton = bench.hasExample ? (
-    <LabAction icon={RotateCcw} label={configuration.exampleLabel} onClick={resetSize} />
+    <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.exampleLabel} onClick={resetSize} />
   ) : null;
   const renderListMask = (listMask: number) => (
     <ListCard
@@ -85,7 +85,7 @@ export function CountTrapPanel({ configuration, bench, houses }: CountTrapPanelP
       <RichLine className={lab.label()} text={configuration.hint} />
       <div className={count.row()}>
         {sizeButtons}
-        <LabAction icon={Dices} label={configuration.randomLabel} onClick={bench.shuffle} />
+        <LabAction icon={PiDiceFiveBold} label={configuration.randomLabel} onClick={bench.shuffle} />
         {resetButton}
       </div>
       <RichLine className={COUNT_TRAP_PANEL.plainStep.className} text={countText} />

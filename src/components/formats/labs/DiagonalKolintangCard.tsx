@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Dices, Play, RotateCcw } from "lucide-react";
+import { PiDiceFiveBold, PiPlayBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { find, join, map, range } from "lodash-es";
 import type { DiagonalKolintangConfiguration, DiagonalNames, DiagonalPreset } from "@/data/schema/diagonal-lab";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
@@ -94,11 +94,11 @@ export function DiagonalKolintangCard({ configuration, names, presets }: Diagona
     <LabCard tone={LAB_TONES.primary} heading={configuration}>
       <LabelledRow className={diagonal.row()} label={configuration.presetsLabel}>
         {presetButtons}
-        <LabAction icon={Dices} label={configuration.shuffleLabel} onClick={shuffleBook} />
+        <LabAction icon={PiDiceFiveBold} label={configuration.shuffleLabel} onClick={shuffleBook} />
       </LabelledRow>
       <div className={diagonal.row()}>
-        <LabAction icon={Play} label={configuration.playLabel} onClick={playNext} className={LAB_BUTTONS.main} />
-        <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={stopPlaying} />
+        <LabAction icon={PiPlayBold} label={configuration.playLabel} onClick={playNext} className={LAB_BUTTONS.main} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={stopPlaying} />
       </div>
 
       <DiagonalKolintang3D

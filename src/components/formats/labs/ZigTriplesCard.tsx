@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Pause, Play, RotateCcw } from "lucide-react";
+import { PiPauseBold, PiPlayBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import type { ZigTriplesConfiguration } from "@/data/schema/zigzag-lab";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { LabAction } from "./LabAction";
@@ -51,9 +51,9 @@ export function ZigTriplesCard({ configuration }: ZigTriplesCardProps) {
   const changeColumn = (pairColumn: number) => setTriple({ ...triple, pair: { ...triple.pair, column: pairColumn } });
   const changeLayer = (layer: number) => setTriple({ ...triple, third: layer });
   const playIcon = play.isRunning ? (
-    <Pause className={LAB_LOOKS.leadingIcon} />
+    <PiPauseBold className={LAB_LOOKS.leadingIcon} />
   ) : (
-    <Play className={LAB_LOOKS.leadingIcon} />
+    <PiPlayBold className={LAB_LOOKS.leadingIcon} />
   );
   const restartSteps = () => play.setSteps(0);
   const changeSteps = ({ target }: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) =>
@@ -77,7 +77,7 @@ export function ZigTriplesCard({ configuration }: ZigTriplesCardProps) {
           {playIcon}
           {configuration.playLabel}
         </button>
-        <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={restartSteps} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={restartSteps} />
         <span className={lab.label()}>{configuration.heapsLabel}</span>
         <input
           {...ZIG_TRIPLES_CARD_STEP_SLIDER}

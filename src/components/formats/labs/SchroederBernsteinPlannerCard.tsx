@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
+import { PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { SchroederBernsteinPairPreset } from "@/data/schema/schroder-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -65,7 +65,7 @@ function RulePickers({ pair, plan, isSmall, configuration }: RulePickersProps) {
   const chooseBack = (id: string) => plan.choose("back", id);
   const editRow = isSmall ? (
     <LabelledRow className={schroederBernstein.row()} label={configuration.editHint}>
-      <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={plan.reset} />
+      <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={plan.reset} />
     </LabelledRow>
   ) : null;
   return (

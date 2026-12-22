@@ -3,7 +3,7 @@
 import React, { useRef, useState } from "react";
 import { useAtom, useSetAtom } from "jotai";
 import { motion } from "motion/react";
-import { CheckCircle2 } from "lucide-react";
+import { PiCheckCircleBold } from "react-icons/pi";
 import { RichMathText } from "@/components/RichMathText";
 import { gamificationAtom, xpToastAtom } from "@/store/atoms";
 import { trackActivity } from "@/lib/analytics/activity";
@@ -100,7 +100,7 @@ export function LabChallengeCard({
   const successPanel =
     correctOption && answer === correctOption.id ? (
       <div className={labChallengeStyles.success()}>
-        <CheckCircle2 {...LAB_CHALLENGE_CARD.solvedIcon} />
+        <PiCheckCircleBold {...LAB_CHALLENGE_CARD.solvedIcon} />
         <div>{renderRich(successNote)}</div>
       </div>
     ) : null;

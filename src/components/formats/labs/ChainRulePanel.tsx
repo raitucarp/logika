@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, CircleDashed } from "lucide-react";
+import { PiCheckCircleBold, PiCircleDashedBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { ChainPropertyConfiguration, ChainTheoremCopy } from "@/data/schema/chains-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -41,9 +41,9 @@ export function ChainRulePanel({ configuration, kinds }: ChainRulePanelProps) {
   const renderRuleRow = ({ key, copy }: RenderRuleRowInput) => {
     const isActive = status[key].isActive;
     const ruleIcon = isActive ? (
-      <CheckCircle2 {...CHAIN_RULE_PANEL.heldIcon} />
+      <PiCheckCircleBold {...CHAIN_RULE_PANEL.heldIcon} />
     ) : (
-      <CircleDashed {...CHAIN_RULE_PANEL.openIcon} />
+      <PiCircleDashedBold {...CHAIN_RULE_PANEL.openIcon} />
     );
     const ruleText = isActive ? copy.active : copy.idle;
     return (

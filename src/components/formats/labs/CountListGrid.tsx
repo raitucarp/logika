@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { PiCheckBold } from "react-icons/pi";
 import { includes, map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { CountHouse } from "@/data/schema/cantor-lab";
@@ -25,7 +25,7 @@ const barTone = (y: number, built: number, isOn: boolean) =>
 /** The new list, built by changing every entry on the diagonal. */
 function BarRow({ bar, built, barName }: BarRowProps) {
   const renderBarCell = (isOn: boolean, y: number) => {
-    const barMark = y < built && isOn ? <Check className={ICON_SIZES.md} /> : null;
+    const barMark = y < built && isOn ? <PiCheckBold className={ICON_SIZES.md} /> : null;
     return (
       <td key={y}>
         <span className={count.barCell({ tone: barTone(y, built, isOn), next: y === built })}>{barMark}</span>
@@ -58,7 +58,7 @@ function ListRow({ onPickRow, x, row, onToggle, houses, compare, differ, listNam
           onClick={toggleCell}
           className={count.cell({ on: isOn, diagonal: x === y, differ: compare === x && includes(differ, y) })}
         >
-          <Check className={ICON_SIZES.md} />
+          <PiCheckBold className={ICON_SIZES.md} />
         </button>
       </td>
     );

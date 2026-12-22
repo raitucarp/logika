@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Minus, Plus } from "lucide-react";
+import { PiMinusBold, PiPlusBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import { match } from "ts-pattern";
 import { RichMathText } from "@/components/RichMathText";
@@ -60,7 +60,7 @@ function CodePicker({ onCode, code, configuration }: CodePickerProps) {
       labelClassName={LAB_LOOKS.smallCapsLabel}
     >
       <div className={pairing.sliderRow()}>
-        <StepButton icon={Minus} label={configuration.stepBackLabel} onClick={previousCode} />
+        <StepButton icon={PiMinusBold} label={configuration.stepBackLabel} onClick={previousCode} />
         <input
           type={RANGE_TYPE}
           min={configuration.code.min}
@@ -70,7 +70,7 @@ function CodePicker({ onCode, code, configuration }: CodePickerProps) {
           className={pairing.slider()}
           aria-label={configuration.codeLabel}
         />
-        <StepButton icon={Plus} label={configuration.stepForwardLabel} onClick={nextCode} />
+        <StepButton icon={PiPlusBold} label={configuration.stepForwardLabel} onClick={nextCode} />
       </div>
       <div {...PAIRING_DECODE_PANEL.codeRow}>
         <span className={pairing.value()}>{code}</span>

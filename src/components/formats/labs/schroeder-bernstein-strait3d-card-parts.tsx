@@ -1,4 +1,4 @@
-import { Anchor, Sailboat } from "lucide-react";
+import { PiAnchorBold, PiSailboatBold } from "react-icons/pi";
 import type { SchroederBernsteinStraitConfiguration } from "@/data/schema/schroder-lab";
 import { LabAction } from "./LabAction";
 import { useSchroederBernsteinStrait } from "./use-schroeder-bernstein-strait";
@@ -25,13 +25,18 @@ export function SailButtons({ configuration, strait }: SailButtonsProps) {
   return (
     <div className={schroederBernstein.row()}>
       <LabAction
-        icon={Sailboat}
+        icon={PiSailboatBold}
         label={configuration.sailLabel}
         onClick={strait.sail}
         disabled={strait.hasSailed}
         className={lab.toggle({ active: !strait.hasSailed })}
       />
-      <LabAction icon={Anchor} label={configuration.homeLabel} onClick={strait.home} disabled={!strait.hasSailed} />
+      <LabAction
+        icon={PiAnchorBold}
+        label={configuration.homeLabel}
+        onClick={strait.home}
+        disabled={!strait.hasSailed}
+      />
     </div>
   );
 }

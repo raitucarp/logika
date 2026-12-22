@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Eraser } from "lucide-react";
+import { PiEraserBold } from "react-icons/pi";
 import { map, size as countOf } from "lodash-es";
 import type {
   RelationSetGridConfiguration,
@@ -85,7 +85,7 @@ export function GridPresets({ configuration, setMode, mode, chooseCustom, clear 
         <button type={BUTTON_TYPE} onClick={chooseCustom} className={customButtonClassName}>
           {configuration.customLabel}
         </button>
-        <LabAction icon={Eraser} label={configuration.clearLabel} onClick={clear} />
+        <LabAction icon={PiEraserBold} label={configuration.clearLabel} onClick={clear} />
       </div>
     </div>
   );

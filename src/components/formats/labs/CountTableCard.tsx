@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Dices, Eraser, ListChecks, Play, UserRound } from "lucide-react";
+import { PiDiceFiveBold, PiEraserBold, PiListChecksBold, PiPlayBold, PiUserBold } from "react-icons/pi";
 import { map, take } from "lodash-es";
 import type { CountNames, CountTableConfiguration, CountListPreset } from "@/data/schema/cantor-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -47,13 +47,18 @@ function TableBoard({ names, state, configuration, table }: TableBoardProps) {
       <RichLine className={lab.label()} text={gridHintText} />
       <div className={count.row()}>
         <LabAction
-          icon={ListChecks}
+          icon={PiListChecksBold}
           label={configuration.buildNextLabel}
           onClick={table.buildNext}
           disabled={table.isDone}
           className={lab.toggle({ active: !table.isDone })}
         />
-        <LabAction icon={Play} label={configuration.buildAllLabel} onClick={table.buildAll} disabled={table.isDone} />
+        <LabAction
+          icon={PiPlayBold}
+          label={configuration.buildAllLabel}
+          onClick={table.buildAll}
+          disabled={table.isDone}
+        />
       </div>
     </div>
   );
@@ -105,14 +110,14 @@ export function CountTableCard({ configuration, names }: CountTableCardProps) {
       <div className={count.row()}>{sizeButtons}</div>
       <LabelledRow className={count.row()} label={configuration.presetsLabel}>
         {presetButtons}
-        <LabAction icon={Dices} label={configuration.randomLabel} onClick={table.random} />
+        <LabAction icon={PiDiceFiveBold} label={configuration.randomLabel} onClick={table.random} />
         <LabAction
-          icon={UserRound}
+          icon={PiUserBold}
           label={configuration.selfLabel}
           onClick={table.onlySelf}
           className={selfButtonClassName}
         />
-        <LabAction icon={Eraser} label={configuration.clearLabel} onClick={table.clear} />
+        <LabAction icon={PiEraserBold} label={configuration.clearLabel} onClick={table.clear} />
       </LabelledRow>
       <FormulaBox className={count.texBox()} tex={namesTex} />
 

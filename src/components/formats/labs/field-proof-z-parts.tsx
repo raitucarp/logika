@@ -1,4 +1,4 @@
-import { Minus, Plus } from "lucide-react";
+import { PiMinusBold, PiPlusBold } from "react-icons/pi";
 import type { FieldProofConfiguration } from "@/data/schema/ordered-fields-lab";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
@@ -30,7 +30,7 @@ function Stepper({ value, max, onSet, less, more }: StepperProps) {
         onClick={decrease}
         className={field.stepButton()}
       >
-        <Minus {...STEPPER_STEP_ICON} />
+        <PiMinusBold {...STEPPER_STEP_ICON} />
       </button>
       <span className={field.stepValue()}>{value}</span>
       <button
@@ -40,7 +40,7 @@ function Stepper({ value, max, onSet, less, more }: StepperProps) {
         onClick={increase}
         className={field.stepButton()}
       >
-        <Plus {...STEPPER_STEP_ICON} />
+        <PiPlusBold {...STEPPER_STEP_ICON} />
       </button>
     </span>
   );

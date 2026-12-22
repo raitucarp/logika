@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsDown, RotateCcw } from "lucide-react";
+import { PiCaretDoubleDownBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { map } from "lodash-es";
 import type { RealLineFloor } from "@/data/schema/real-line-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -113,13 +113,13 @@ export function RealLineSquaresCard({ configuration }: RealLineSquaresCardProps)
 
       <div className={realLine.row()}>
         <LabAction
-          icon={ChevronsDown}
+          icon={PiCaretDoubleDownBold}
           label={configuration.stepLabel}
           onClick={board.step}
           disabled={!board.canStep}
           className={lab.toggle({ active: board.canStep })}
         />
-        <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={board.reset} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={board.reset} />
       </div>
 
       <div className={realLine.layout()}>

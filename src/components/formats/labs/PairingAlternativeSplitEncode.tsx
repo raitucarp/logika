@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Minus, Plus } from "lucide-react";
+import { PiMinusBold, PiPlusBold } from "react-icons/pi";
 import type {
   PairingAlternativeNames,
   PairingAlternativeRange,
@@ -34,9 +34,9 @@ function Stepper({ label, range, value, onChange, back, forward, mark }: Stepper
       <span className={lab.label()}>
         <RichMathText text={label} />
       </span>
-      <StepButton icon={Minus} label={back} onClick={decrease} disabled={value <= range.min} />
+      <StepButton icon={PiMinusBold} label={back} onClick={decrease} disabled={value <= range.min} />
       <span className={pairingAlternative.value()}>{value}</span>
-      <StepButton icon={Plus} label={forward} onClick={increase} disabled={value >= range.max} />
+      <StepButton icon={PiPlusBold} label={forward} onClick={increase} disabled={value >= range.max} />
       {mark}
     </div>
   );

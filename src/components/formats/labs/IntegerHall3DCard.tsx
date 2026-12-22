@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Archive, RotateCcw } from "lucide-react";
+import { PiArchiveBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import type { IntegerHallConfiguration } from "@/data/schema/integers-lab";
 import { LabAction } from "./LabAction";
 import { LabLegend } from "./LabLegend";
@@ -73,8 +73,13 @@ export function IntegerHall3DCard({ configuration }: IntegerHall3DCardProps) {
           max={configuration.max}
           onChange={changeOut}
         />
-        <LabAction icon={Archive} label={configuration.fileLabel} onClick={state.file} className={LAB_BUTTONS.main} />
-        <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={state.reset} />
+        <LabAction
+          icon={PiArchiveBold}
+          label={configuration.fileLabel}
+          onClick={state.file}
+          className={LAB_BUTTONS.main}
+        />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={state.reset} />
       </div>
 
       <IntegerHall3D

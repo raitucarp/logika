@@ -3,7 +3,7 @@
 import { times } from "lodash-es";
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Layers } from "lucide-react";
+import { PiStackBold } from "react-icons/pi";
 import type { SubsetsLabConfiguration } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
@@ -96,7 +96,7 @@ export function SubsetsPowerCard({ configuration }: SubsetsPowerCardProps) {
         <div>
           <span className={LAB_EYEBROWS.secondary}>{configuration.powerEyebrow}</span>
           <h2 {...SUBSETS_POWER_CARD.powerTitle}>
-            <Layers {...SUBSETS_POWER_CARD.titleIcon} />
+            <PiStackBold {...SUBSETS_POWER_CARD.titleIcon} />
             <RichMathText text={configuration.powerTitle} />
           </h2>
         </div>

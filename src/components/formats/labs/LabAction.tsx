@@ -1,5 +1,5 @@
 import React from "react";
-import type { LucideIcon } from "lucide-react";
+import type { IconType } from "react-icons";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { LAB_BUTTONS, LAB_LOOKS } from "./lab-looks";
 
@@ -9,7 +9,7 @@ type NativeProps = Pick<
 >;
 
 interface LabActionProps extends NativeProps {
-  readonly icon: LucideIcon;
+  readonly icon: IconType;
   readonly label: React.ReactNode;
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FastForward, HandPlatter, RotateCcw } from "lucide-react";
+import { PiFastForwardBold, PiBowlFoodBold, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { constant, map } from "lodash-es";
 import { match } from "ts-pattern";
 import type { EquinumerosityFeastConfiguration } from "@/data/schema/equinumerosity-lab";
@@ -93,19 +93,19 @@ export function EquinumerosityFeast3DCard({ configuration }: EquinumerosityFeast
 
       <div className={equinumerosity.row()}>
         <LabAction
-          icon={HandPlatter}
+          icon={PiBowlFoodBold}
           label={configuration.layNextLabel}
           onClick={feast.layNext}
           disabled={state.laid >= max}
           className={lab.toggle({ active: state.laid < max })}
         />
         <LabAction
-          icon={FastForward}
+          icon={PiFastForwardBold}
           label={configuration.layAllLabel}
           onClick={feast.layAll}
           disabled={state.laid >= max}
         />
-        <LabAction icon={RotateCcw} label={configuration.resetLabel} onClick={feast.reset} />
+        <LabAction icon={PiArrowCounterClockwiseBold} label={configuration.resetLabel} onClick={feast.reset} />
       </div>
 
       <EquinumerosityFeast3D

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowLeftRight } from "lucide-react";
+import { PiArrowsLeftRightBold } from "react-icons/pi";
 import { match } from "ts-pattern";
 import type { ChainChainConfiguration, ChainMember, ChainNames } from "@/data/schema/chains-lab";
 import { RichMathText } from "@/components/RichMathText";
@@ -84,7 +84,7 @@ export function ChainSwapPanel({ configuration, state, members, names }: ChainSw
   return (
     <div className={otherChain.panel()}>
       <button type={BUTTON_TYPE} onClick={toggleOpen} className={openButtonClassName}>
-        <ArrowLeftRight {...CHAIN_SWAP_PANEL_SWAP_ICON} />
+        <PiArrowsLeftRightBold {...CHAIN_SWAP_PANEL_SWAP_ICON} />
         <RichMathText text={toggleLabel} />
       </button>
       {swapBody}
