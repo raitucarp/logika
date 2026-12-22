@@ -3,6 +3,7 @@ import { forEach, head, isArray, mapValues, values } from "lodash-es";
 import { useTexture } from "@react-three/drei";
 import type { Texture } from "three";
 import type { DaluangVariant } from "./texture-families";
+import { TEXTURE_FOLDERS, type TextureDetail } from "./texture-detail";
 import { ThreeSetup } from "./three-setup";
 
 /** The first painted textures, one per material, before the variant families. */
@@ -34,7 +35,6 @@ export type PaintedTexture =
 /** Every painted texture in public/images/tekstur/, each with tile, normal and roughness maps from derive-maps. */
 export type DaluangTexture = PaintedTexture | DaluangVariant;
 
-const MAP_FOLDER = "/images/tekstur/peta";
 /** The texture carries the colour; a tinted material would muddy it unless a tint is asked for. */
 const UNTINTED = "#ffffff";
 const ONCE = 1;
@@ -45,10 +45,10 @@ interface TextureSet {
   readonly roughnessMap: Texture;
 }
 
-export const mapPathsOf = (texture: DaluangTexture) => ({
-  map: `${MAP_FOLDER}/${texture}-ubin.webp`,
-  normalMap: `${MAP_FOLDER}/${texture}-normal.webp`,
-  roughnessMap: `${MAP_FOLDER}/${texture}-kasar.webp`,
+export const mapPathsOf = (texture: DaluangTexture, detail: TextureDetail = "full") => ({
+  map: `${TEXTURE_FOLDERS[detail]}/${texture}-ubin.webp`,
+  normalMap: `${TEXTURE_FOLDERS[detail]}/${texture}-normal.webp`,
+  roughnessMap: `${TEXTURE_FOLDERS[detail]}/${texture}-kasar.webp`,
 });
 
 const wrapAround = (loaded: Texture) => ThreeSetup.repeatEverywhere(loaded);
@@ -76,8 +76,13 @@ const repeatedCopy = (repeat: number) => (shared: Texture) => {
  * physical or shader material after its look. The texture carries the colour, so the surface is untinted unless a
  * `tint` is given (to calm or warm a texture in one scene).
  */
-export function useDaluangMaps(texture: DaluangTexture, repeat = ONCE, tint = UNTINTED) {
-  const loaded = useTexture(mapPathsOf(texture), prepareSet);
+export function useDaluangMaps(
+  texture: DaluangTexture,
+  repeat = ONCE,
+  tint = UNTINTED,
+  detail: TextureDetail = "full"
+) {
+  const loaded = useTexture(mapPathsOf(texture, detail), prepareSet);
   const maps = useMemo(() => (repeat === ONCE ? loaded : mapValues(loaded, repeatedCopy(repeat))), [loaded, repeat]);
   return {
     ...maps,

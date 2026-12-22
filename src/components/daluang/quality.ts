@@ -1,4 +1,5 @@
 import { indexOf, max } from "lodash-es";
+import type { TextureDetail } from "./texture-detail";
 
 /** How much a device can draw: strong and medium differ in sharpness and shadows, weak drops the soft extras. */
 export type GraphicsQuality = "strong" | "medium" | "weak";
@@ -15,6 +16,8 @@ export interface QualitySettings {
   readonly hasHatching: boolean;
   /** Wind, smoke, birds and seeping ink; at the weakest quality the scene holds still. */
   readonly hasMotion: boolean;
+  /** Full maps only where a device can afford them; the light copy shows first everywhere. */
+  readonly textureDetail: TextureDetail;
 }
 
 export const QUALITY_SETTINGS: Readonly<Record<GraphicsQuality, QualitySettings>> = {
@@ -27,6 +30,7 @@ export const QUALITY_SETTINGS: Readonly<Record<GraphicsQuality, QualitySettings>
     hasCreaseLines: true,
     hasHatching: true,
     hasMotion: true,
+    textureDetail: "full",
   },
   medium: {
     pixelRatio: [1, 1.5],
@@ -37,6 +41,7 @@ export const QUALITY_SETTINGS: Readonly<Record<GraphicsQuality, QualitySettings>
     hasCreaseLines: true,
     hasHatching: false,
     hasMotion: true,
+    textureDetail: "small",
   },
   weak: {
     pixelRatio: [0.75, 1],
@@ -47,6 +52,7 @@ export const QUALITY_SETTINGS: Readonly<Record<GraphicsQuality, QualitySettings>
     hasCreaseLines: false,
     hasHatching: false,
     hasMotion: false,
+    textureDetail: "small",
   },
 };
 

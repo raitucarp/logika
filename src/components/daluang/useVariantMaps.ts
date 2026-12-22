@@ -4,6 +4,7 @@ import { useTexture } from "@react-three/drei";
 import type { DataArrayTexture } from "three";
 import { LayerStack } from "./layer-stack";
 import { TEXTURE_FAMILIES, variantsOf, type ScatteredFamily } from "./texture-families";
+import type { TextureDetail } from "./texture-detail";
 import { mapPathsOf, useDaluangMaps, type DaluangTexture } from "./useDaluangMaps";
 
 /** Only reached if a family lost all its variants; every family in the catalogue has at least one. */
@@ -26,9 +27,10 @@ export type VariantUniforms = {
   daluangVariantTurn: { value: number };
 };
 
-const colourPathOf = (texture: DaluangTexture) => mapPathsOf(texture).map;
-const normalPathOf = (texture: DaluangTexture) => mapPathsOf(texture).normalMap;
-const roughnessPathOf = (texture: DaluangTexture) => mapPathsOf(texture).roughnessMap;
+const colourPathOf = (detail: TextureDetail) => (texture: DaluangTexture) => mapPathsOf(texture, detail).map;
+const normalPathOf = (detail: TextureDetail) => (texture: DaluangTexture) => mapPathsOf(texture, detail).normalMap;
+const roughnessPathOf = (detail: TextureDetail) => (texture: DaluangTexture) =>
+  mapPathsOf(texture, detail).roughnessMap;
 
 /**
  * Every variant of a family, stacked for the scattering shader, plus the first variant's own maps: three needs one
@@ -36,12 +38,17 @@ const roughnessPathOf = (texture: DaluangTexture) => mapPathsOf(texture).roughne
  * decides how large a tile is. The scattering shader then reads the stacks in their place. The stacks are shared
  * by every surface of the family and stay for the visit, as loaded textures do.
  */
-export function useVariantMaps(family: ScatteredFamily, repeat?: number, tint?: string) {
+export function useVariantMaps(
+  family: ScatteredFamily,
+  repeat?: number,
+  tint?: string,
+  detail: TextureDetail = "full"
+) {
   const variants = useMemo(() => variantsOf(family), [family]);
-  const surface = useDaluangMaps(head(variants) ?? SAFE_TEXTURE, repeat, tint);
-  const colours = useTexture(map(variants, colourPathOf));
-  const normals = useTexture(map(variants, normalPathOf));
-  const roughness = useTexture(map(variants, roughnessPathOf));
+  const surface = useDaluangMaps(head(variants) ?? SAFE_TEXTURE, repeat, tint, detail);
+  const colours = useTexture(map(variants, colourPathOf(detail)));
+  const normals = useTexture(map(variants, normalPathOf(detail)));
+  const roughness = useTexture(map(variants, roughnessPathOf(detail)));
   const stacks: Stacks = useMemo(
     () => ({
       colours: LayerStack.colour(colours),

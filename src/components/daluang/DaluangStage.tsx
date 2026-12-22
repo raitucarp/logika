@@ -14,6 +14,7 @@ import { InkSeep } from "./InkSeep";
 import { QUALITY_SETTINGS, canDrawWebGl, lighterQuality, type GraphicsQuality } from "./quality";
 import { RevealWhenCompiled } from "./RevealWhenCompiled";
 import { StageMotionContext } from "./stage-motion";
+import { TextureDetailContext } from "./texture-detail";
 import { useStyleTrial } from "./style-trial";
 
 type Position = readonly [number, number, number];
@@ -85,6 +86,7 @@ export function DaluangStage(props: DaluangStageProps) {
   if (!isDrawable) return stillPicture;
   const settings = QUALITY_SETTINGS[quality ?? automaticQuality];
   const isMoving = settings.hasMotion && !isReducedMotion;
+  const { textureDetail } = settings;
   const isIsometric = view === "isometric";
   const [targetX, targetY, targetZ] = cameraTarget;
   const [offsetX, offsetY, offsetZ] = cameraPosition;
@@ -107,15 +109,17 @@ export function DaluangStage(props: DaluangStageProps) {
       >
         <CameraAim target={cameraTarget} />
         <StageMotionContext.Provider value={isMoving}>
-          <PerformanceMonitor onDecline={stepDown} />
-          <InkSeep isRevealed={isRevealed} />
-          <DaluangAtmosphere viewDistance={viewDistance} />
-          <DaluangLight shadowMapSize={settings.shadowMapSize} />
-          <Suspense>
-            {children}
-            <RevealWhenCompiled onReady={setIsRevealed} />
-          </Suspense>
-          <DaluangFinish settings={settings} />
+          <TextureDetailContext.Provider value={textureDetail}>
+            <PerformanceMonitor onDecline={stepDown} />
+            <InkSeep isRevealed={isRevealed} />
+            <DaluangAtmosphere viewDistance={viewDistance} />
+            <DaluangLight shadowMapSize={settings.shadowMapSize} />
+            <Suspense>
+              {children}
+              <RevealWhenCompiled onReady={setIsRevealed} />
+            </Suspense>
+            <DaluangFinish settings={settings} />
+          </TextureDetailContext.Provider>
         </StageMotionContext.Provider>
       </Canvas>
     </SceneFrame>

@@ -1,21 +1,10 @@
-import React, { useMemo } from "react";
-import { useFrame, type RootState } from "@react-three/fiber";
-import CustomShaderMaterial from "three-custom-shader-material";
-import { MeshPhysicalMaterial, type MeshPhysicalMaterialParameters } from "three";
-import { INK_PATCHES, INK_VERTEX_SHADER } from "./ink-shading";
-import type { ScatteredFamily } from "./texture-families";
-import { ThreeSetup, type NumberUniform } from "./three-setup";
+import React, { Suspense } from "react";
+import { head } from "lodash-es";
+import { InkMaterial, STILL, type StandardLook } from "./InkMaterial";
+import { averageColourOf, useTextureDetail, type TextureDetail } from "./texture-detail";
+import { variantsOf, type ScatteredFamily } from "./texture-families";
 import { useDaluangMaps, type DaluangTexture } from "./useDaluangMaps";
-import { useVariantMaps, type VariantUniforms } from "./useVariantMaps";
-import { VARIANT_FRAGMENT_SHADER, VARIANT_PATCHES } from "./variant-shading";
-import { NILA_SHADE_UNIFORM } from "./nila-shade";
-import { FLAT_WASH_UNIFORM } from "./flat-wash";
-import { INK_SEEP_UNIFORM, PAPER_EDGE_UNIFORM } from "./paper-edge";
-import { useStageMotion } from "./stage-motion";
-
-/** The look of a surface, as three's physical material takes it (sheen and clearcoat switch on only where used). */
-type StandardLook = MeshPhysicalMaterialParameters;
-type TextureSurface = ReturnType<typeof useDaluangMaps>;
+import { useVariantMaps } from "./useVariantMaps";
 
 interface DaluangPaintProps {
   /** Colour, roughness, metalness and glow from DALUANG_MATERIALS. */
@@ -38,77 +27,68 @@ interface DaluangScatteredSurfaceProps extends DaluangPaintProps {
   readonly tint?: string;
 }
 
-interface InkMaterialProps {
-  readonly look: StandardLook;
-  readonly wind: number;
-  readonly surface?: TextureSurface;
-  /** The stacked variants of a family; leave it out for a surface with one texture or none. */
-  readonly variants?: VariantUniforms;
+interface DetailProps {
+  readonly detail: TextureDetail;
 }
 
-/** A type, not an interface, so it fits the indexed uniform map the shader material expects. */
-type InkUniforms = {
-  windStrength: NumberUniform;
-  windTime: NumberUniform;
-  daluangPaperEdge: NumberUniform;
-  daluangSeep: NumberUniform;
-  daluangNilaShade: NumberUniform;
-  daluangFlatWash: NumberUniform;
-};
+type TexturedSurfaceProps = DaluangSurfaceProps & DetailProps;
+type ScatteredSurfaceProps = DaluangScatteredSurfaceProps & DetailProps;
 
-const STILL = 0;
-/** Every surface shares the paper-edge and nila-shade switches, so a style trial turns them on everywhere at once. */
-const createUniforms = (wind: number): InkUniforms => ({
-  windStrength: { value: wind },
-  windTime: { value: 0 },
-  daluangPaperEdge: PAPER_EDGE_UNIFORM,
-  daluangSeep: INK_SEEP_UNIFORM,
-  daluangNilaShade: NILA_SHADE_UNIFORM,
-  daluangFlatWash: FLAT_WASH_UNIFORM,
-});
+const SMALL: TextureDetail = "small";
+const FULL: TextureDetail = "full";
 
-/** Keeps the wind moving: the time is the clock of the scene, shared by every swaying surface. */
-function useWindClock(uniforms: InkUniforms, wind: number) {
-  const isMoving = useStageMotion();
-  const advance = ({ clock }: RootState) => {
-    if (wind === STILL || !isMoving) return;
-    ThreeSetup.setUniform(uniforms.windTime, clock.elapsedTime);
-  };
-  useFrame(advance);
-}
-
-const INK_AND_VARIANT_PATCHES = { ...INK_PATCHES, ...VARIANT_PATCHES };
-
-/** Three's standard material drawn in Tinta Daluang: sunlight in brushed bands, shade leaning nila, wind. */
-function InkMaterial({ look, wind, surface, variants }: InkMaterialProps) {
-  const windUniforms = useMemo(() => createUniforms(wind), [wind]);
-  useWindClock(windUniforms, wind);
-  const uniforms = useMemo(() => ({ ...windUniforms, ...variants }), [windUniforms, variants]);
-  const fragmentShader = variants ? VARIANT_FRAGMENT_SHADER : undefined;
-  const patchMap = variants ? INK_AND_VARIANT_PATCHES : INK_PATCHES;
-  return (
-    <CustomShaderMaterial
-      baseMaterial={MeshPhysicalMaterial}
-      vertexShader={INK_VERTEX_SHADER}
-      fragmentShader={fragmentShader}
-      patchMap={patchMap}
-      uniforms={uniforms}
-      {...look}
-      {...surface}
-    />
-  );
-}
-
-/** A painted Realisme Daluang surface: colour, carving depth and wear from one texture set. */
-export function DaluangSurface({ look, texture, repeat, tint, wind = STILL }: DaluangSurfaceProps) {
-  const surface = useDaluangMaps(texture, repeat, tint);
+/** One texture set at one detail; suspends until its maps have loaded. */
+function TexturedSurface({ look, texture, repeat, tint, wind = STILL, detail }: TexturedSurfaceProps) {
+  const surface = useDaluangMaps(texture, repeat, tint, detail);
   return <InkMaterial look={look} wind={wind} surface={surface} />;
 }
 
-/** A painted surface whose family's variants scatter in patches: earth, stone and sand that never tile in a grid. */
-export function DaluangScatteredSurface({ look, family, repeat, tint, wind = STILL }: DaluangScatteredSurfaceProps) {
-  const { surface, uniforms } = useVariantMaps(family, repeat, tint);
+/** One family's stacked variants at one detail; suspends until every variant has loaded. */
+function ScatteredSurface({ look, family, repeat, tint, wind = STILL, detail }: ScatteredSurfaceProps) {
+  const { surface, uniforms } = useVariantMaps(family, repeat, tint, detail);
   return <InkMaterial look={look} wind={wind} surface={surface} variants={uniforms} />;
+}
+
+interface StagedProps {
+  /** The surface in a texture's average colour, shown while nothing of the texture has arrived. */
+  readonly plain: React.ReactNode;
+  readonly small: React.ReactNode;
+  readonly full: React.ReactNode;
+}
+
+/**
+ * Shows a surface at once and sharpens it as its maps arrive: first the texture's average colour, then the light
+ * copy, then (only where the stage asks for full detail) the full maps. The scene never waits for a texture to show.
+ */
+function StagedSurface({ plain, small, full }: StagedProps) {
+  const isFullDetail = useTextureDetail() === "full";
+  const sharpest = isFullDetail ? <Suspense fallback={small}>{full}</Suspense> : small;
+  return <Suspense fallback={plain}>{sharpest}</Suspense>;
+}
+
+const paintedIn = (look: StandardLook, texture: string): StandardLook => ({
+  ...look,
+  color: averageColourOf(texture) ?? look.color,
+});
+
+/** A painted Realisme Daluang surface: colour, carving depth and wear from one texture set. */
+export function DaluangSurface(props: DaluangSurfaceProps) {
+  const { look, texture, wind = STILL } = props;
+  const plainLook = paintedIn(look, texture);
+  const plain = <InkMaterial look={plainLook} wind={wind} />;
+  const small = <TexturedSurface {...props} detail={SMALL} />;
+  const full = <TexturedSurface {...props} detail={FULL} />;
+  return <StagedSurface plain={plain} small={small} full={full} />;
+}
+
+/** A painted surface whose family's variants scatter in patches: earth, stone and sand that never tile in a grid. */
+export function DaluangScatteredSurface(props: DaluangScatteredSurfaceProps) {
+  const { look, family, wind = STILL } = props;
+  const plainLook = paintedIn(look, head(variantsOf(family)) ?? family);
+  const plain = <InkMaterial look={plainLook} wind={wind} />;
+  const small = <ScatteredSurface {...props} detail={SMALL} />;
+  const full = <ScatteredSurface {...props} detail={FULL} />;
+  return <StagedSurface plain={plain} small={small} full={full} />;
 }
 
 /** A plain surface in one colour, for glazed clay, plaster and other things without a painted texture. */
