@@ -4,7 +4,7 @@ import { match } from "ts-pattern";
 import type { IsometricStage } from "../engine";
 
 interface RestoreLightInput {
-  light: THREE.Light<THREE.LightShadow<THREE.Camera> | undefined>;
+  light: THREE.Light;
   color: THREE.Color;
   intensity: number;
   ground: THREE.Color | null;
@@ -20,30 +20,29 @@ interface RestoreLightInput {
 const SKY = "#101827";
 
 const isLight = (child: THREE.Object3D): child is THREE.Light => child instanceof THREE.Light;
-const rememberLight = (light: THREE.Light<THREE.LightShadow<THREE.Camera> | undefined>) => ({
+const rememberLight = (light: THREE.Light) => ({
   light,
   color: light.color.clone(),
   intensity: light.intensity,
   ground: light instanceof THREE.HemisphereLight ? light.groundColor.clone() : null,
 });
-const isHemisphereLight = (
-  otherLight: THREE.Light<THREE.LightShadow<THREE.Camera> | undefined>
-): otherLight is THREE.HemisphereLight => otherLight instanceof THREE.HemisphereLight;
+const isHemisphereLight = (otherLight: THREE.Light): otherLight is THREE.HemisphereLight =>
+  otherLight instanceof THREE.HemisphereLight;
 const whenHemisphereLight = (hemisphereLight: THREE.HemisphereLight) => {
   hemisphereLight.color.set("#b9c8e6");
   hemisphereLight.groundColor.set("#5a4a52");
   hemisphereLight.intensity = 0.95;
 };
-const isShadowLight = (otherLight: THREE.Light<THREE.LightShadow<THREE.Camera> | undefined>) =>
+const isShadowLight = (otherLight: THREE.Light) =>
   otherLight instanceof THREE.DirectionalLight && otherLight.castShadow;
-const whenShadowLight = (otherLight: THREE.Light<THREE.LightShadow<THREE.Camera> | undefined>) => {
+const whenShadowLight = (otherLight: THREE.Light) => {
   otherLight.color.set("#dfe6ff");
   otherLight.intensity = 1.7;
 };
-const otherwiseFillLight = (otherLight: THREE.Light<THREE.LightShadow<THREE.Camera> | undefined>) => {
+const otherwiseFillLight = (otherLight: THREE.Light) => {
   otherLight.intensity = 0.9;
 };
-const softenLight = (light: THREE.Light<THREE.LightShadow<THREE.Camera> | undefined>) =>
+const softenLight = (light: THREE.Light) =>
   match(light)
     .when(isHemisphereLight, whenHemisphereLight)
     .when(isShadowLight, whenShadowLight)

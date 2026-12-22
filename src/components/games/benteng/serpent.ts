@@ -10,7 +10,7 @@ import { streamPreview } from "./unit-letters";
 import type { Unit } from "./simulation-types";
 
 interface UpdateLetterBodyInput {
-  mesh: THREE.InstancedMesh<THREE.BufferGeometry, THREE.Material, THREE.InstancedMeshEventMap>;
+  mesh: THREE.InstancedMesh<THREE.BufferGeometry, THREE.Material, THREE.Object3DEventMap>;
   indices: number[];
 }
 

@@ -50,7 +50,13 @@ const BAND_FUNCTIONS = /* glsl */ `
 
 const SHADOW_FUNCTION = /* glsl */ `
   #ifdef USE_SHADOWMAP
-  float daluangInkShadow(sampler2D map, vec2 size, float intensity, float bias, float radius, vec4 coord) {
+  /* Since three r182 a PCF shadow map is sampled with hardware comparison; the ink shadow takes whichever it is. */
+  #if defined( SHADOWMAP_TYPE_PCF )
+    #define DALUANG_SHADOW_SAMPLER sampler2DShadow
+  #else
+    #define DALUANG_SHADOW_SAMPLER sampler2D
+  #endif
+  float daluangInkShadow(DALUANG_SHADOW_SAMPLER map, vec2 size, float intensity, float bias, float radius, vec4 coord) {
     float shadow = getShadow(map, size, intensity, bias, radius, coord);
     float waver = (daluangGrain(vDaluangWorld) - 0.5) * 0.16;
     float lit = smoothstep(0.3 + waver, 0.6 + waver, shadow);

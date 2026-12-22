@@ -20,6 +20,10 @@ interface LayerSize {
 }
 
 /** The pixel size of a loaded texture's picture, whatever kind of picture the loader handed over. */
+/** Since three r182 a texture's picture is typed unknown; only a loaded image, bitmap or canvas can be copied. */
+const isDrawable = (picture: unknown): picture is CanvasImageSource =>
+  picture instanceof HTMLImageElement || picture instanceof ImageBitmap || picture instanceof HTMLCanvasElement;
+
 function sizeOf(texture: Texture | undefined): LayerSize {
   const picture: unknown = texture?.image;
   if (picture instanceof HTMLImageElement) return { width: picture.naturalWidth, height: picture.naturalHeight };
@@ -67,9 +71,10 @@ export class LayerStack {
     canvas.height = height;
     const painter = canvas.getContext("2d", { willReadFrequently: true });
     const copyLayer = (variant: Texture, index: number) => {
-      if (!painter) return;
+      const { image: picture } = variant;
+      if (!painter || !isDrawable(picture)) return;
       painter.setTransform(1, 0, 0, -1, 0, height);
-      painter.drawImage(variant.image, 0, 0, width, height);
+      painter.drawImage(picture, 0, 0, width, height);
       pixels.set(painter.getImageData(0, 0, width, height).data, index * layerLength);
     };
     forEach(variants, copyLayer);

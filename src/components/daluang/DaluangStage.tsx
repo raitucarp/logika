@@ -36,7 +36,8 @@ interface DaluangStageProps extends React.PropsWithChildren {
   readonly className?: string;
 }
 
-const SHADOW_KIND = "soft";
+/** Percentage-closer filtering: three r182 dropped the soft variant and falls back to this one anyway. */
+const SHADOW_KIND = "percentage";
 /** The finishing passes tone the picture, so the renderer itself leaves colours untouched. */
 const IS_TONED_BY_FINISH = true;
 const GRAPHICS_OPTIONS = { antialias: false, powerPreference: "high-performance" } as const;

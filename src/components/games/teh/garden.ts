@@ -78,7 +78,7 @@ function terraces(specification: Specification, palette: GamePalette) {
 }
 
 const setNeedsUpdate = (
-  mesh: THREE.InstancedMesh<THREE.BufferGeometry, THREE.MeshStandardMaterial, THREE.InstancedMeshEventMap>
+  mesh: THREE.InstancedMesh<THREE.BufferGeometry, THREE.MeshStandardMaterial, THREE.Object3DEventMap>
 ) => {
   mesh.instanceMatrix.needsUpdate = true;
 };
