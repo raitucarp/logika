@@ -58,11 +58,12 @@ interface StagedProps {
 
 /**
  * Shows a surface at once and sharpens it as its maps arrive: first the texture's average colour, then the light
- * copy, then (only where the stage asks for full detail) the full maps. The scene never waits for a texture to show.
+ * copy, then the full maps once the stage hands out full detail (see TextureSharpening, which switches in a
+ * transition, so the light copy stays on screen meanwhile). The scene never waits for a texture to show.
  */
 function StagedSurface({ plain, small, full }: StagedProps) {
   const isFullDetail = useTextureDetail() === "full";
-  const sharpest = isFullDetail ? <Suspense fallback={small}>{full}</Suspense> : small;
+  const sharpest = isFullDetail ? full : small;
   return <Suspense fallback={plain}>{sharpest}</Suspense>;
 }
 

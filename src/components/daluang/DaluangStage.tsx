@@ -14,7 +14,7 @@ import { InkSeep } from "./InkSeep";
 import { QUALITY_SETTINGS, canDrawWebGl, lighterQuality, type GraphicsQuality } from "./quality";
 import { RevealWhenCompiled } from "./RevealWhenCompiled";
 import { StageMotionContext } from "./stage-motion";
-import { TextureDetailContext } from "./texture-detail";
+import { TextureSharpening } from "./TextureSharpening";
 import { useStyleTrial } from "./style-trial";
 
 type Position = readonly [number, number, number];
@@ -109,7 +109,7 @@ export function DaluangStage(props: DaluangStageProps) {
       >
         <CameraAim target={cameraTarget} />
         <StageMotionContext.Provider value={isMoving}>
-          <TextureDetailContext.Provider value={textureDetail}>
+          <TextureSharpening sharpest={textureDetail} isRevealed={isRevealed}>
             <PerformanceMonitor onDecline={stepDown} />
             <InkSeep isRevealed={isRevealed} />
             <DaluangAtmosphere viewDistance={viewDistance} />
@@ -119,7 +119,7 @@ export function DaluangStage(props: DaluangStageProps) {
               <RevealWhenCompiled onReady={setIsRevealed} />
             </Suspense>
             <DaluangFinish settings={settings} />
-          </TextureDetailContext.Provider>
+          </TextureSharpening>
         </StageMotionContext.Provider>
       </Canvas>
     </SceneFrame>
