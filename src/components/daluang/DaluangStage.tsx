@@ -5,6 +5,7 @@ import { once } from "lodash-es";
 import { Canvas } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { SceneFrame } from "@/components/ui/SceneFrame";
+import { CameraAim } from "./CameraAim";
 import { DaluangAtmosphere } from "./DaluangAtmosphere";
 import { DaluangFinish } from "./DaluangFinish";
 import { DaluangLight } from "./DaluangLight";
@@ -20,7 +21,10 @@ interface DaluangStageProps extends React.PropsWithChildren {
   readonly label: string;
   /** What shows instead of the scene in a browser that cannot draw WebGL. */
   readonly stillPicture: React.ReactNode;
+  /** Where the camera stands, measured from the point it looks at. */
   readonly cameraPosition: Position;
+  /** The point the camera looks at; the origin unless given. */
+  readonly cameraTarget?: Position;
   readonly view?: StageView;
   /** Pixels per metre in the isometric view. */
   readonly zoom?: number;
@@ -37,6 +41,7 @@ const FIELD_OF_VIEW = 35;
 const ISOMETRIC_ZOOM = 60;
 const ISOMETRIC_DEPTH = { near: 0.1, far: 200 } as const;
 const SCENE_ROLE = "img";
+const ORIGIN: Position = [0, 0, 0];
 const FRAME_CLASS_NAMES = {
   shown: "transition-opacity duration-500",
   hidden: "opacity-0",
@@ -56,7 +61,17 @@ const useCanDrawWebGl = () => useSyncExternalStore(ignoreChanges, isDrawableOnce
  * objects, a quality that fits the device, and a still picture for browsers without WebGL.
  */
 export function DaluangStage(props: DaluangStageProps) {
-  const { label, stillPicture, cameraPosition, view, zoom, quality, className, children } = props;
+  const {
+    label,
+    stillPicture,
+    cameraPosition,
+    cameraTarget = ORIGIN,
+    view,
+    zoom,
+    quality,
+    className,
+    children,
+  } = props;
   const isDrawable = useCanDrawWebGl();
   const { hasPaperEdge } = useStyleTrial();
   const [automaticQuality, setAutomaticQuality] = useState<GraphicsQuality>("strong");
@@ -65,8 +80,11 @@ export function DaluangStage(props: DaluangStageProps) {
   if (!isDrawable) return stillPicture;
   const settings = QUALITY_SETTINGS[quality ?? automaticQuality];
   const isIsometric = view === "isometric";
-  const isometricCamera = { position: cameraPosition, zoom: zoom ?? ISOMETRIC_ZOOM, ...ISOMETRIC_DEPTH };
-  const camera = isIsometric ? isometricCamera : { position: cameraPosition, fov: FIELD_OF_VIEW };
+  const [targetX, targetY, targetZ] = cameraTarget;
+  const [offsetX, offsetY, offsetZ] = cameraPosition;
+  const standing: Position = [targetX + offsetX, targetY + offsetY, targetZ + offsetZ];
+  const isometricCamera = { position: standing, zoom: zoom ?? ISOMETRIC_ZOOM, ...ISOMETRIC_DEPTH };
+  const camera = isIsometric ? isometricCamera : { position: standing, fov: FIELD_OF_VIEW };
   const viewDistance = Math.hypot(...cameraPosition);
   const revealClassName = isRevealed ? FRAME_CLASS_NAMES.shown : FRAME_CLASS_NAMES.hidden;
   const paperClassName = hasPaperEdge ? FRAME_CLASS_NAMES.paper : "";
@@ -81,6 +99,7 @@ export function DaluangStage(props: DaluangStageProps) {
         camera={camera}
         gl={GRAPHICS_OPTIONS}
       >
+        <CameraAim target={cameraTarget} />
         <PerformanceMonitor onDecline={stepDown} />
         <DaluangAtmosphere viewDistance={viewDistance} />
         <DaluangLight shadowMapSize={settings.shadowMapSize} />
