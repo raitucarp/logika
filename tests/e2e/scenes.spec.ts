@@ -12,8 +12,12 @@ const TEXTURES = "/images/tekstur/";
 const FULL_MAP = "/tekstur/peta/";
 /** What one scene may download before it is whole at light detail: textures for every surface and the paper. */
 const LIGHT_BUDGET_BYTES = 3 * 1024 * 1024;
-/** Once a scene is shown its objects must be drawn at once, not after some download finishes. */
-const DRAWN_SOON = { timeout: 3_000 };
+/**
+ * Once a scene is shown its objects must be drawn, not left waiting on a download. The fibre is held back for good,
+ * so a scene that waits for it never draws at all; the time only has to cover one slow read of the scene on a runner
+ * that draws in software, where a busy page answers in seconds.
+ */
+const DRAWN_SOON = { timeout: 30_000 };
 /** Strong quality is the only one that fetches full maps; a slow machine would otherwise step down and never ask. */
 const STRONG_QUALITY = { name: styleSheetCopy.qualityLabels.strong, exact: true };
 /** Full maps follow the light copies; on a slow machine the light copies alone take a while. */
