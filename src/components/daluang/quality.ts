@@ -13,6 +13,8 @@ export interface QualitySettings {
   /** Ink lines where surfaces fold, drawn from a normal buffer; silhouettes are always drawn. */
   readonly hasCreaseLines: boolean;
   readonly hasHatching: boolean;
+  /** Wind, smoke, birds and seeping ink; at the weakest quality the scene holds still. */
+  readonly hasMotion: boolean;
 }
 
 export const QUALITY_SETTINGS: Readonly<Record<GraphicsQuality, QualitySettings>> = {
@@ -24,6 +26,7 @@ export const QUALITY_SETTINGS: Readonly<Record<GraphicsQuality, QualitySettings>
     multisampling: 4,
     hasCreaseLines: true,
     hasHatching: true,
+    hasMotion: true,
   },
   medium: {
     pixelRatio: [1, 1.5],
@@ -33,6 +36,7 @@ export const QUALITY_SETTINGS: Readonly<Record<GraphicsQuality, QualitySettings>
     multisampling: 0,
     hasCreaseLines: true,
     hasHatching: false,
+    hasMotion: true,
   },
   weak: {
     pixelRatio: [0.75, 1],
@@ -42,6 +46,7 @@ export const QUALITY_SETTINGS: Readonly<Record<GraphicsQuality, QualitySettings>
     multisampling: 0,
     hasCreaseLines: false,
     hasHatching: false,
+    hasMotion: false,
   },
 };
 

@@ -4,6 +4,7 @@ import { useFrame, type RootState } from "@react-three/fiber";
 import { map, range } from "lodash-es";
 import type { Group, Mesh } from "three";
 import { DaluangPaint } from "@/components/daluang/DaluangSurface";
+import { useStageMotion } from "@/components/daluang/stage-motion";
 import * as Scene from "@/components/ui/Scene";
 import type { Place } from "./DioramaBlock";
 
@@ -17,6 +18,9 @@ interface BirdProps {
 }
 
 const PUFF_COUNT = 7;
+/** When the scene must hold still, it holds the pose it has this many seconds in. */
+const STILL_SECONDS = 3;
+const timeOf = (clockSeconds: number, isMoving: boolean) => (isMoving ? clockSeconds : STILL_SECONDS);
 /** The mouth of the stove, where the smoke leaves it. */
 const CHIMNEY: Place = [2.2, 0.75, -2.3];
 const PUFF_ARGUMENTS: [number, number, number] = [1, 12, 10];
@@ -26,7 +30,7 @@ const RISE_HEIGHT = 2.6;
 /** The evening breeze leans the smoke away from the low sun. */
 const DRIFT: Place = [-1.1, 0, 0.5];
 /** Wood smoke against the paper: a grey wash leaning to nila, dark enough to read on daluang. */
-const SMOKE_LOOK = { color: "#7d8796", roughness: 1, transparent: true, depthWrite: false, opacity: 0.7 };
+const SMOKE_LOOK = { color: "#a9bcc4", roughness: 1, transparent: true, depthWrite: false, opacity: 0.7 };
 
 const BIRD_COUNT = 2;
 /** High over the side wall, where the birds show dark against the paper instead of the dark roof. */
@@ -51,10 +55,11 @@ const BIRD_LOOK = { color: "#2b2f3a", roughness: 0.9 };
 /** One puff of smoke: rising, swelling, leaning in the breeze and thinning until it is gone. */
 function Puff({ offset }: PuffProps) {
   const puff = useRef<Mesh>(null);
+  const isMoving = useStageMotion();
   const rise = ({ clock }: RootState) => {
     const current = puff.current;
     if (!current) return;
-    const along = (clock.elapsedTime / RISE_SECONDS + offset) % 1;
+    const along = (timeOf(clock.elapsedTime, isMoving) / RISE_SECONDS + offset) % 1;
     const [x, y, z] = CHIMNEY;
     const [driftX, , driftZ] = DRIFT;
     current.position.set(x + driftX * along * along, y + RISE_HEIGHT * along, z + driftZ * along * along);
@@ -79,19 +84,21 @@ const WINGS = map(WINGS_SPREAD, renderWing);
 /** A swallow circling slowly over the yard, as they do when the evening insects rise. */
 function Bird({ offset }: BirdProps) {
   const bird = useRef<Group>(null);
+  const isMoving = useStageMotion();
   const fly = ({ clock }: RootState) => {
     const current = bird.current;
     if (!current) return;
-    const angle = (clock.elapsedTime / CIRCLE_SECONDS + offset) * Math.PI * 2;
+    const seconds = timeOf(clock.elapsedTime, isMoving);
+    const angle = (seconds / CIRCLE_SECONDS + offset) * Math.PI * 2;
     const [x, y, z] = FLOCK_CENTRE;
     current.position.set(
       x + Math.cos(angle) * FLOCK_RADIUS,
       y + Math.sin(angle * 3) * 0.2,
       z + Math.sin(angle) * FLOCK_RADIUS
     );
-    current.rotation.set(Math.sin(clock.elapsedTime * FLAP_SPEED + offset) * 0.15, -angle, 0);
+    current.rotation.set(Math.sin(seconds * FLAP_SPEED + offset) * 0.15, -angle, 0);
     /* Seen from above, a wingbeat is the wings drawing in and spreading out again. */
-    current.scale.x = 0.55 + 0.45 * Math.abs(Math.sin(clock.elapsedTime * FLAP_SPEED + offset * 5));
+    current.scale.x = 0.55 + 0.45 * Math.abs(Math.sin(seconds * FLAP_SPEED + offset * 5));
   };
   useFrame(fly);
   return <Scene.Group ref={bird}>{WINGS}</Scene.Group>;

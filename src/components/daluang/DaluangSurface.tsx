@@ -9,7 +9,8 @@ import { useDaluangMaps, type DaluangTexture } from "./useDaluangMaps";
 import { useVariantMaps, type VariantUniforms } from "./useVariantMaps";
 import { VARIANT_FRAGMENT_SHADER, VARIANT_PATCHES } from "./variant-shading";
 import { NILA_SHADE_UNIFORM } from "./nila-shade";
-import { PAPER_EDGE_UNIFORM } from "./paper-edge";
+import { INK_SEEP_UNIFORM, PAPER_EDGE_UNIFORM } from "./paper-edge";
+import { useStageMotion } from "./stage-motion";
 
 /** The look of a surface, as three's physical material takes it (sheen and clearcoat switch on only where used). */
 type StandardLook = MeshPhysicalMaterialParameters;
@@ -49,6 +50,7 @@ type InkUniforms = {
   windStrength: NumberUniform;
   windTime: NumberUniform;
   daluangPaperEdge: NumberUniform;
+  daluangSeep: NumberUniform;
   daluangNilaShade: NumberUniform;
 };
 
@@ -58,13 +60,15 @@ const createUniforms = (wind: number): InkUniforms => ({
   windStrength: { value: wind },
   windTime: { value: 0 },
   daluangPaperEdge: PAPER_EDGE_UNIFORM,
+  daluangSeep: INK_SEEP_UNIFORM,
   daluangNilaShade: NILA_SHADE_UNIFORM,
 });
 
 /** Keeps the wind moving: the time is the clock of the scene, shared by every swaying surface. */
 function useWindClock(uniforms: InkUniforms, wind: number) {
+  const isMoving = useStageMotion();
   const advance = ({ clock }: RootState) => {
-    if (wind === STILL) return;
+    if (wind === STILL || !isMoving) return;
     ThreeSetup.setUniform(uniforms.windTime, clock.elapsedTime);
   };
   useFrame(advance);
