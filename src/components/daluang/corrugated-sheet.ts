@@ -10,15 +10,17 @@ const STEPS_PER_WAVE = 6;
 
 /**
  * A corrugated zinc sheet facing +z: waves run along its height, as on a kampung wall or a roof sloping to its
- * eave. Its texture coordinates are in tiles of `metresPerTile`, so the paint keeps one size on every sheet.
+ * eave. An old sheet sags: `sag` metres lower at the middle of its width than at its sides. Its texture coordinates are in tiles of `metresPerTile`, so the paint keeps one size on every sheet.
  */
-export function createCorrugatedSheet(width: number, height: number, metresPerTile: number): PlaneGeometry {
+export function createCorrugatedSheet(width: number, height: number, metresPerTile: number, sag = 0): PlaneGeometry {
   const geometry = new PlaneGeometry(width, height, ceil((width / WAVE_LENGTH) * STEPS_PER_WAVE), 1);
   const flat = geometry.getAttribute("position").array;
   const wavedPart = (value: number, index: number) => {
     if (index % AXES !== 2) return value;
     const across = flat[floor(index / AXES) * AXES];
-    return Math.sin((across / WAVE_LENGTH) * Math.PI * 2) * WAVE_DEPTH;
+    const fromMiddle = (across * 2) / width;
+    const droop = sag * (1 - fromMiddle * fromMiddle);
+    return Math.sin((across / WAVE_LENGTH) * Math.PI * 2) * WAVE_DEPTH - droop;
   };
   const spans = [width, height];
   const scaledCoordinate = (value: number, index: number) => (value * spans[index % COORDINATE_PARTS]) / metresPerTile;
