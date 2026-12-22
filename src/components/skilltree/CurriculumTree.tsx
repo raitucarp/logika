@@ -5,7 +5,6 @@ import { GiOakLeaf } from "react-icons/gi";
 import { match } from "ts-pattern";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { text } from "@/components/ui/recipes";
-import { CURRICULUM_SOURCE } from "@/lib/curriculum/graph";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { PathPicker } from "./PathPicker";
 import { TreeCanvas } from "./TreeCanvas";
@@ -17,14 +16,13 @@ import { constant, map } from "lodash-es";
 
 type Option = "list" | "tree";
 
-const { view, source } = skilltreeCopy;
+const { view } = skilltreeCopy;
 const MODES = ["tree", "list"] as const;
 type Mode = (typeof MODES)[number];
 const CLASS_NAMES = {
   titleIcon: "h-5 w-5 text-primary",
   title: "font-display text-2xl font-bold",
   subtitle: text({ size: "md" }),
-  source: text({ size: "sm", tone: "muted", className: "mt-1" }),
 } as const;
 
 const modeLabelOf = (mode: Mode) =>
@@ -50,9 +48,8 @@ function ModeOption({ option, isActive, choose }: ModeOptionProps) {
   );
 }
 
-/** What the tree shows, and which textbook it was drawn from. */
+/** What the tree shows: abilities to reach, and how they hold each other up. */
 function TreeIntro() {
-  const { chapters, sections, references } = CURRICULUM_SOURCE;
   return (
     <div className={curriculumTreeStyles.intro()}>
       <div className={curriculumTreeStyles.titleRow()}>
@@ -60,9 +57,6 @@ function TreeIntro() {
         <h2 className={CLASS_NAMES.title}>{view.heading}</h2>
       </div>
       <p className={CLASS_NAMES.subtitle}>{view.subtitle}</p>
-      <p className={CLASS_NAMES.source}>
-        {source.lead} {chapters} {source.chapters}, {sections} {source.sections}, {references} {source.references}.
-      </p>
     </div>
   );
 }
