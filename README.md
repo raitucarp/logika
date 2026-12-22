@@ -78,6 +78,7 @@ Halaman [Ulang Ingat](https://logika.raitucarp.name/ulang-ingat/) adalah latihan
 - [Next.js](https://nextjs.org/) (App Router) dengan ekspor statis, di-host di GitHub Pages
 - [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [Tailwind CSS v4](https://tailwindcss.com/)
 - [three.js](https://threejs.org/) untuk permainan isometrik dan simulasi 3D
+- [React Three Fiber](https://r3f.docs.pmnd.rs/), [drei](https://drei.docs.pmnd.rs/), dan [postprocessing](https://react-postprocessing.docs.pmnd.rs/) untuk adegan 3D baru bergaya Realisme Daluang (cahaya emas, bayangan nila, mutu menyesuaikan perangkat); adegan lama dipindahkan ke sini bertahap
 - [Remotion](https://www.remotion.dev/) untuk animasi visual
 - [KaTeX](https://katex.org/) untuk notasi matematika
 - [Dexie](https://dexie.org/) (IndexedDB) dan [Jotai](https://jotai.org/) untuk menyimpan kemajuan belajar di peramban
@@ -140,6 +141,8 @@ src/
     review/         Ulang Ingat: sesi harian dan kartu
     chapter/        Halaman bab: kemajuan dan rasi bintang
     three/          Kanvas three.js bersama dan penyiapan shader sebelum gambar pertama
+    daluang/        Panggung 3D Realisme Daluang (React Three Fiber): cahaya, suasana, bahan, pascaproses, tingkat mutu
+    style-sheet/    Lembar gaya 3D di /lembar-gaya: contoh bahan untuk dinilai sebelum permainan dibangun ulang
     profile/        Profil: lencana, gelar, kalender belajar, dan pohon kemahiran
     document/       Halaman bacaan biasa: Bantuan, Privasi, Ketentuan, Sumber & Lisensi
     privacy/        Izin mencatat aktivitas: kartu kecil dan pilihan di halaman Privasi
