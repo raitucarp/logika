@@ -23,7 +23,7 @@ const webGlChrome = {
   ...desktopChrome,
   launchOptions: { args: graphicsCardArguments ?? SOFTWARE_WEBGL_ARGUMENTS },
 };
-const WEBGL_SPECIFICATIONS = /games\.spec\.ts$/;
+const WEBGL_SPECIFICATIONS = /(games|scenes)\.spec\.ts$/;
 /**
  * Page checks are light and run side by side. They need no WebGL, and drawing pages in software can freeze the
  * browser for twenty seconds or more, so they run without those arguments.
