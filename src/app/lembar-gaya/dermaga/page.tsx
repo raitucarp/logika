@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/PageFrame";
-import { HarbourDiorama } from "@/components/games/harbour/HarbourDiorama";
+import { HarbourStyleTrial } from "@/components/games/harbour/HarbourStyleTrial";
 import { Header, Heading, Paragraph, Span } from "@/components/ui/Blocks";
 import { PageMain } from "@/components/ui/PageMain";
 import { container, eyebrow, heading, text } from "@/components/ui/recipes";
@@ -36,7 +36,7 @@ export default function HarbourDioramaPage() {
     <PageFrame>
       <PageMain className={CLASS_NAMES.main}>
         <HarbourIntro />
-        <HarbourDiorama />
+        <HarbourStyleTrial />
       </PageMain>
     </PageFrame>
   );

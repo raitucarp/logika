@@ -51,26 +51,34 @@ const FilmTone = () => <ToneMapping mode={AGX} />;
  * lines and hatching drop out first. */
 export function DaluangFinish({ settings }: DaluangFinishProps) {
   const { hasAmbientOcclusion, hasBloom, multisampling, hasCreaseLines, hasHatching } = settings;
-  const { hasInkRamp, hasPaperEdge, hasInkLines } = useStyleTrial();
+  const { hasInkRamp, hasPaperEdge, hasInkLines, hasFoundation } = useStyleTrial();
   /* The ramp disciplines colour; with it, every surface settles its brightness into flat washes. */
   const switchFlatWash = () => {
     ThreeSetup.setUniform(FLAT_WASH_UNIFORM, Number(hasInkRamp));
     return washNoFlat;
   };
   useEffect(switchFlatWash, [hasInkRamp]);
-  const inkDetail = { hasCreases: hasCreaseLines, hasHatching, hasPaperEdge, hasInkLines };
-  const occlusion = hasAmbientOcclusion ? <IndigoOcclusion key={PASS_KEYS.occlusion} /> : null;
+  const inkDetail = { hasCreases: hasCreaseLines, hasHatching, hasPaperEdge, hasInkLines, hasFoundation };
+  /* The foundation paints final colours itself: occlusion would smudge its flat fields, and film tone and grading
+     would pull its locked palette off. */
+  const isGraded = !hasFoundation;
+  const occlusion = hasAmbientOcclusion && isGraded ? <IndigoOcclusion key={PASS_KEYS.occlusion} /> : null;
+  const grading = isGraded
+    ? [
+        <FilmTone key={PASS_KEYS.tone} />,
+        <WarmGrade key={PASS_KEYS.grade} />,
+        <GentleContrast key={PASS_KEYS.contrast} />,
+      ]
+    : [];
   /* Glow spreads far past what is drawn; on the see-through paper of a style trial it would ring the scene. */
   const glow = hasBloom && !hasPaperEdge ? <GildedGlow key={PASS_KEYS.glow} /> : null;
-  const ramp = hasInkRamp ? <DaluangInkRamp key={PASS_KEYS.ramp} /> : null;
+  const ramp = hasInkRamp && isGraded ? <DaluangInkRamp key={PASS_KEYS.ramp} /> : null;
   const passes = compact([
     occlusion,
     glow,
     /* Grade after the film tone: before it, a stronger saturation pushes vivid dyes below zero and AgX turns them
        black. */
-    <FilmTone key={PASS_KEYS.tone} />,
-    <WarmGrade key={PASS_KEYS.grade} />,
-    <GentleContrast key={PASS_KEYS.contrast} />,
+    ...grading,
     ramp,
     <DaluangInk key={PASS_KEYS.ink} detail={inkDetail} />,
   ]);

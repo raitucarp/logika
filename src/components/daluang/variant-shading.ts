@@ -67,8 +67,9 @@ export const VARIANT_FRAGMENT_SHADER = /* glsl */ `
   }
 
   vec4 daluangSample(sampler2DArray maps, DaluangPatch piece) {
-    /* With the flat wash on, each variant is read as if from further away: its fine detail blurs into broad areas. */
-    float blur = 1.0 + daluangFlatWash * 5.0;
+    /* With the flat wash on, each variant is read as if from further away: its fine detail blurs into broad areas.
+       With the foundation on, from so far that only its average colour is left. */
+    float blur = 1.0 + daluangFlatWash * 5.0 + daluangFoundation * 4000.0;
     return textureGrad(maps, vec3(piece.place, piece.layer), piece.acrossStep * blur, piece.downStep * blur);
   }
 

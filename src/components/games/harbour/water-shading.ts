@@ -1,3 +1,5 @@
+import { WATER_ORNAMENT_FUNCTIONS } from "./water-ornament";
+
 /**
  * The harbour's water, painted: a nila wash that breathes with small waves, pale ink ripple strokes that drift and fade
  * as a hand would add them, and at night a broken streak of moonlight and the warm glints of lanterns. The waves are a
@@ -64,6 +66,8 @@ export const WATER_FRAGMENT_SHADER = /* glsl */ `
     return isDrawn * life * taper * line;
   }
 
+  ${WATER_ORNAMENT_FUNCTIONS}
+
   /* A reflection drawn toward the viewer: long on screen, narrow, broken into shimmering bands. */
   float reflectionStreak(vec2 point, vec2 centre, float length, float width, float time) {
     vec2 offset = point - centre;
@@ -80,14 +84,38 @@ export const WATER_FRAGMENT_SHADER = /* glsl */ `
     float strokes = rippleStrokes(point, waterTime);
     vec3 ripple = mix(rippleColor, vec3(0.55, 0.62, 0.85), nightAmount);
     vec3 colour = mix(waterColor, ripple, strokes * mix(0.82, 0.4, nightAmount));
+    colour = mix(colour, ornamentedWater(point, waterTime, waterColor, ripple), waterOrnament);
+    /* Fondasi at night: deep nila water whose ornament waves stay as lighter nila lines. */
+    float waterLight = dot(colour, vec3(0.2126, 0.7152, 0.0722));
+    vec3 nilaWater = vec3(0.0103, 0.0497, 0.0685) * (0.8 + 2.5 * waterLight);
+    colour = mix(colour, nilaWater, nightAmount * waterOrnament);
     csm_DiffuseColor = vec4(colour, 1.0);
-    vec3 glow = vec3(0.62, 0.7, 0.95) * reflectionStreak(point, moonSpot, 1.1, 0.24, waterTime) * 0.8;
+    float moonStreak = reflectionStreak(point, moonSpot, 1.1, 0.24, waterTime);
+    vec3 glow = vec3(0.62, 0.7, 0.95) * moonStreak * 0.8;
+    /* The print's reflections: broken bands in two flat steps, paper for the moon and oker for the lanterns. */
+    /* The print's moon path: dashes of paper at two thirds, each row its own length and sway, shorter, narrower and
+       further apart toward the viewer, some rows left out. */
+    vec2 fromMoon = point - moonSpot;
+    float towardViewer = (fromMoon.x + fromMoon.y) * 0.7071;
+    float down = clamp((towardViewer + 0.5) / 1.7, 0.0, 1.0);
+    float rowSize = mix(0.08, 0.14, down);
+    float moonRow = floor(towardViewer / rowSize);
+    float rowSeed = waterHash(vec2(moonRow, 7.3));
+    float sway = (rowSeed - 0.5) * 0.14 + sin(moonRow * 3.1 + waterTime * 0.8) * 0.03;
+    float halfLength = mix(0.3, 0.05, down) * (0.5 + rowSeed);
+    float rowDrawn = step(fract(towardViewer / rowSize), 0.3 + 0.25 * waterHash(vec2(moonRow, 1.7))) * step(0.22, rowSeed);
+    float inPath = step(-0.5, towardViewer) * step(towardViewer, 1.2);
+    float moonDash = step(abs((fromMoon.x - fromMoon.y) * 0.7071 - sway), halfLength) * rowDrawn * inPath;
+    vec3 printedGlow = vec3(0.7, 0.66, 0.52) * 0.65 * moonDash;
     for (int index = 0; index < ${MOST_LANTERNS}; index++) {
       if (index >= lanternCount) break;
       vec3 lantern = lanternGlints[index];
       float streak = reflectionStreak(point, lantern.xz, 0.16 + lantern.y * 0.22, 0.05, waterTime + float(index));
       glow += vec3(1.0, 0.6, 0.26) * streak * 1.4;
+      /* The printed glint is cut wider than the light one, or its steps would vanish into a hairline. */
+      float wideStreak = reflectionStreak(point, lantern.xz, 0.4 + lantern.y * 0.3, 0.22, waterTime + float(index));
+      printedGlow += vec3(0.58, 0.28, 0.03) * step(0.18, wideStreak) * 0.9;
     }
-    csm_Emissive = glow * nightAmount;
+    csm_Emissive = mix(glow, printedGlow, waterOrnament) * nightAmount;
   }
 `;

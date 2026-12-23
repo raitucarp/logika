@@ -1,18 +1,20 @@
 import React, { useMemo } from "react";
-import { constant, map, take, times } from "lodash-es";
+import { constant, flatMap, map, range, take, times } from "lodash-es";
 import { useFrame, type RootState } from "@react-three/fiber";
 import CustomShaderMaterial from "three-custom-shader-material";
-import { Color, MeshPhysicalMaterial, Vector2, Vector3 } from "three";
-import { FLAT_WASH_UNIFORM } from "@/components/daluang/flat-wash";
+import { Color, MeshPhysicalMaterial, Vector2, Vector3, Vector4 } from "three";
+import { FOUNDATION_UNIFORM } from "@/components/daluang/foundation";
 import { INK_PATCHES } from "@/components/daluang/ink-shading";
-import { NILA_SHADE_UNIFORM } from "@/components/daluang/nila-shade";
 import { useNightFade } from "@/components/daluang/night-fade";
-import { INK_SEEP_UNIFORM, PAPER_EDGE_UNIFORM } from "@/components/daluang/paper-edge";
 import { RECEIVES_SHADOW } from "@/components/daluang/shadows";
+import { SHARED_INK_UNIFORMS } from "@/components/daluang/shared-uniforms";
 import { useStageMotion } from "@/components/daluang/stage-motion";
 import { ThreeSetup } from "@/components/daluang/three-setup";
 import type { Place } from "@/components/style-sheet/diorama/DioramaBlock";
-import { spanMiddle, spanWidth, type HarbourLayout } from "./harbour-layout";
+import { BOAT_PLACE } from "./HarbourBoat";
+import { PIER } from "./HarbourPier";
+import { spanMiddle, spanWidth, type HarbourLayout, type Span } from "./harbour-layout";
+import { MOST_PILES } from "./water-ornament";
 import { MOST_LANTERNS, WATER_FRAGMENT_SHADER, WATER_VERTEX_SHADER } from "./water-shading";
 
 interface HarbourWaterProps {
@@ -36,6 +38,19 @@ const LOOK = { roughness: 0.6, metalness: 0, envMapIntensity: 0.25 } as const;
 /** The moon's streak falls on open water in front of the pier, a little right of its middle. */
 const MOON_SPOT = { aside: 1.4, z: 2.3 } as const;
 const UNUSED_GLINT = new Vector3(0, 0, -100);
+const UNUSED_PILE = new Vector2(0, -100);
+const [boatX, , boatZ] = BOAT_PLACE;
+/** The hull's waterline as the boat floats: about 1.55 m half length and 0.52 m half width. */
+const HULL_LINE = new Vector4(boatX, boatZ, 1.55, 0.52);
+/** The two rows of piles under the deck, as the pier stands them: every 1.2 m, under its middle and its front beam. */
+const PILE_ROWS = [0.45, PIER.front - 0.1];
+const pileSpotsOf = ({ left, right }: Span) => {
+  const pairAt = (x: number) => {
+    const spotAt = (z: number) => new Vector2(x, z);
+    return map(PILE_ROWS, spotAt);
+  };
+  return flatMap(range(left + 0.2, right, 1.2), pairAt);
+};
 
 /**
  * Where a lantern's glint shows on the water, for the site's isometric camera: the lantern mirrored in the surface,
@@ -51,12 +66,14 @@ const glintOf = ([x, y, z]: Place) => {
  * the style switches of every inked surface (paper edge, seep, nila shade, flat wash).
  */
 export function HarbourWater({ layout, lanterns }: HarbourWaterProps) {
-  const { ground } = layout;
+  const { ground, pier } = layout;
   const isMoving = useStageMotion();
   const night = useNightFade();
   const uniforms = useMemo(() => {
     const glints = map(take(lanterns, MOST_LANTERNS), glintOf);
     const padding = times(MOST_LANTERNS - glints.length, constant(UNUSED_GLINT));
+    const piles = take(pileSpotsOf(pier), MOST_PILES);
+    const pilePadding = times(MOST_PILES - piles.length, constant(UNUSED_PILE));
     return {
       waterTime: { value: 0 },
       nightAmount: { value: 0 },
@@ -65,12 +82,14 @@ export function HarbourWater({ layout, lanterns }: HarbourWaterProps) {
       moonSpot: { value: new Vector2(spanMiddle(ground) + MOON_SPOT.aside, MOON_SPOT.z) },
       lanternGlints: { value: [...glints, ...padding] },
       lanternCount: { value: glints.length },
-      daluangPaperEdge: PAPER_EDGE_UNIFORM,
-      daluangSeep: INK_SEEP_UNIFORM,
-      daluangNilaShade: NILA_SHADE_UNIFORM,
-      daluangFlatWash: FLAT_WASH_UNIFORM,
+      ...SHARED_INK_UNIFORMS,
+      waterOrnament: FOUNDATION_UNIFORM,
+      shoreZ: { value: SURFACE.z - SURFACE.depth / 2 },
+      pileSpots: { value: [...piles, ...pilePadding] },
+      pileCount: { value: piles.length },
+      hullLine: { value: HULL_LINE },
     };
-  }, [ground, lanterns]);
+  }, [ground, lanterns, pier]);
   const flow = ({ clock }: RootState) => {
     if (isMoving) ThreeSetup.setUniform(uniforms.waterTime, clock.elapsedTime);
     ThreeSetup.setUniform(uniforms.nightAmount, night.current ?? 0);

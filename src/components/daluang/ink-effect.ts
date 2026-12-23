@@ -2,6 +2,7 @@ import { Effect, EffectAttribute } from "postprocessing";
 import { Color, Uniform, type Texture, type WebGLRenderer, type WebGLRenderTarget } from "three";
 import { ThreeSetup } from "./three-setup";
 import { DALUANG_COLORS } from "./palette";
+import type { InkDetail } from "./ink-detail";
 
 /**
  * Tinta Daluang, the screen layer: ink contours where depth jumps (silhouettes) and where surfaces fold (creases),
@@ -20,6 +21,7 @@ const INK_FRAGMENT_SHADER = /* glsl */ `
   uniform float paperEdgeWeight;
   uniform float lineStyleWeight;
   uniform float boilTime;
+  uniform float foundationWeight;
 
   float inkHash(vec2 place) {
     vec3 mixed = fract(vec3(place.xyx) * 0.1031);
@@ -52,9 +54,11 @@ const INK_FRAGMENT_SHADER = /* glsl */ `
     /* Smooth noise, not one random step per block of pixels: a stepped jitter breaks thin lines into stairs. */
     vec2 jitter = vec2(inkNoise(pixel / 5.0 + boil * 7.31), inkNoise(pixel / 5.0 + 17.0 + boil * 3.17)) - 0.5;
     vec2 waver = vec2(sin(pixel.y * 0.07 + boil), cos(pixel.x * 0.07 - boil)) * 0.5 + jitter;
-    float swell = mix(1.0, 0.55 + 1.3 * inkNoise(pixel / 70.0 + boil * 0.37), lineStyleWeight);
+    float swell = mix(1.0, 0.55 + 1.3 * inkNoise(pixel / 70.0 + boil * 0.37), lineStyleWeight * (1.0 - foundationWeight));
     float thickness = mix(1.5, 0.75, smoothstep(12.0, 45.0, viewDistance)) * swell * mix(1.0, 1.4, lineStyleWeight);
-    float reach = mix(0.35, 0.7, lineStyleWeight);
+    /* The foundation's line is one steady width on screen, near or far: about 3 px on a wide screen, 2 on a phone. */
+    thickness = mix(thickness, clamp(resolution.x / 1440.0 * 1.9, 1.15, 2.1), foundationWeight);
+    float reach = mix(0.35, 0.7, lineStyleWeight) * mix(1.0, 0.5, foundationWeight);
 
     float depthAcross = 0.0;
     float depthDown = 0.0;
@@ -79,38 +83,33 @@ const INK_FRAGMENT_SHADER = /* glsl */ `
     float crease = smoothstep(0.7, 1.4, length(normalAcross) + length(normalDown)) * creaseWeight;
     /* On a see-through page the depth and normal buffers still hold the whole slab: ink only what was drawn. */
     float drawn = mix(1.0, step(0.5, inputColor.a), paperEdgeWeight);
-    float line = drawn * max(silhouette, crease) * (0.75 + 0.25 * inkNoise(pixel / 6.0));
+    float line = drawn * max(silhouette, crease) * mix(0.75 + 0.25 * inkNoise(pixel / 6.0), 1.0, foundationWeight);
     vec3 plainLine = mix(inkColor, distantInkColor, smoothstep(10.0, 40.0, viewDistance));
     /* A living line takes the dark of the colour it outlines, leaning nila, instead of one flat ink. */
     vec3 dyedLine = mix(inputColor.rgb * 0.3, distantInkColor, 0.3);
     /* Outlines stay dark ink, as in a drawn page; only the folds inside take the colour they outline. */
     vec3 lineColor = mix(mix(plainLine, dyedLine, lineStyleWeight * 0.75), inkColor, silhouette * lineStyleWeight * 0.8);
+    /* The foundation draws every line, outline and fold, in the same black ink. */
+    lineColor = mix(lineColor, inkColor, foundationWeight);
 
     float brightness = dot(inputColor.rgb, vec3(0.2126, 0.7152, 0.0722));
     float darkness = 1.0 - smoothstep(0.012, 0.04, brightness);
     float stroke = smoothstep(0.86, 0.97, fract((pixel.x + pixel.y) / 6.0));
-    float hatch = darkness * stroke * hatchWeight;
+    float hatch = darkness * stroke * hatchWeight * (1.0 - foundationWeight);
 
     float fibre = texture2D(paperFibre, pixel / 900.0).r;
-    vec3 papered = inputColor.rgb * mix(1.0, 0.9 + 0.2 * fibre, fibreWeight);
+    vec3 papered = inputColor.rgb * mix(1.0, 0.9 + 0.2 * fibre, fibreWeight * (1.0 - foundationWeight));
     vec3 hatched = mix(papered, distantInkColor, hatch * 0.45);
     vec3 inked = mix(hatched, lineColor, line * mix(0.85, 1.0, silhouette));
     /* On a see-through page only drawn surfaces may add colour: glow spilling onto the page would brighten it, as the
        canvas is premultiplied. */
     float coverage = mix(inputColor.a, smoothstep(0.3, 0.7, inputColor.a), paperEdgeWeight);
-    outputColor = vec4(mix(inked, min(inked, vec3(coverage)), paperEdgeWeight), coverage);
+    /* Premultiplied for the see-through page; the foundation multiplies exactly, so a fading edge never turns whiter
+       than the paper under it. */
+    vec3 premultiplied = mix(min(inked, vec3(coverage)), inked * coverage, foundationWeight);
+    outputColor = vec4(mix(inked, premultiplied, paperEdgeWeight), coverage);
   }
 `;
-
-export interface InkDetail {
-  /** Lines where surfaces fold, not only around silhouettes; needs the normal buffer. */
-  readonly hasCreases: boolean;
-  readonly hasHatching: boolean;
-  /** The scene is drawn on a see-through page whose edge dissolves; see paper-edge.ts. */
-  readonly hasPaperEdge: boolean;
-  /** Lines that boil, swell and take the colour they outline. */
-  readonly hasInkLines: boolean;
-}
 
 const weightOf = (isOn: boolean) => Number(isOn);
 
@@ -119,7 +118,7 @@ export class DaluangInkEffect extends Effect {
   constructor(
     normals: Texture | null,
     paperFibre: Texture,
-    { hasCreases, hasHatching, hasPaperEdge, hasInkLines }: InkDetail
+    { hasCreases, hasHatching, hasPaperEdge, hasInkLines, hasFoundation }: InkDetail
   ) {
     const uniforms = new Map<string, Uniform>([
       ["normalBuffer", new Uniform(normals)],
@@ -132,6 +131,7 @@ export class DaluangInkEffect extends Effect {
       ["paperEdgeWeight", new Uniform(weightOf(hasPaperEdge))],
       ["lineStyleWeight", new Uniform(weightOf(hasInkLines))],
       ["boilTime", new Uniform(0)],
+      ["foundationWeight", new Uniform(weightOf(hasFoundation))],
     ]);
     super("DaluangInkEffect", INK_FRAGMENT_SHADER, {
       attributes: EffectAttribute.CONVOLUTION | EffectAttribute.DEPTH,

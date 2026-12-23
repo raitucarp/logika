@@ -9,6 +9,7 @@ import type { DaluangTexture } from "@/components/daluang/useDaluangMaps";
 import * as Scene from "@/components/ui/Scene";
 import { createBananaLeaf } from "./banana-leaf";
 import type { Place } from "./DioramaBlock";
+import { SilhouetteCaster } from "@/components/daluang/SilhouetteCaster";
 
 type LatheArguments = [Vector2[], number];
 
@@ -122,6 +123,8 @@ export const DioramaGarden = () => (
   <>
     <Jar />
     {POTS}
-    <BananaTree />
+    <SilhouetteCaster>
+      <BananaTree />
+    </SilhouetteCaster>
   </>
 );

@@ -9,6 +9,7 @@ import { CASTS_AND_RECEIVES_SHADOW } from "@/components/daluang/shadows";
 import type { DaluangTexture } from "@/components/daluang/useDaluangMaps";
 import * as Scene from "@/components/ui/Scene";
 import type { Place } from "./DioramaBlock";
+import { DioramaStoveFire } from "./DioramaStoveFire";
 
 type CylinderArguments = [number, number, number, number];
 type PlaneArguments = [number, number, number, number];
@@ -104,6 +105,7 @@ const Stove = () => (
     <Cylinder args={POT_ARGUMENTS} position={POT_PLACE} {...CASTS_AND_RECEIVES_SHADOW}>
       <DaluangPaint look={CLAY_LOOK} />
     </Cylinder>
+    <DioramaStoveFire />
   </Scene.Group>
 );
 

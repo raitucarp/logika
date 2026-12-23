@@ -1,7 +1,8 @@
 import React, { useContext, useEffect, useMemo } from "react";
 import { EffectComposerContext } from "@react-three/postprocessing";
 import * as Scene from "@/components/ui/Scene";
-import { DaluangInkEffect, type InkDetail } from "./ink-effect";
+import type { InkDetail } from "./ink-detail";
+import { DaluangInkEffect } from "./ink-effect";
 import { SMOOTH_PAPER, usePaperFibre } from "./paper-fibre";
 import { ThreeSetup } from "./three-setup";
 
@@ -20,10 +21,17 @@ export function DaluangInk({ detail }: DaluangInkProps) {
   const { normalPass } = useContext(EffectComposerContext);
   const fibre = usePaperFibre();
   const normals = normalPass?.texture ?? null;
-  const { hasCreases, hasHatching, hasPaperEdge, hasInkLines } = detail;
+  const { hasCreases, hasHatching, hasPaperEdge, hasInkLines, hasFoundation } = detail;
   const effect = useMemo(
-    () => new DaluangInkEffect(normals, SMOOTH_PAPER, { hasCreases, hasHatching, hasPaperEdge, hasInkLines }),
-    [normals, hasCreases, hasHatching, hasPaperEdge, hasInkLines]
+    () =>
+      new DaluangInkEffect(normals, SMOOTH_PAPER, {
+        hasCreases,
+        hasHatching,
+        hasPaperEdge,
+        hasInkLines,
+        hasFoundation,
+      }),
+    [normals, hasCreases, hasHatching, hasPaperEdge, hasInkLines, hasFoundation]
   );
   const showFibre = () => {
     const fibreUniform = effect.uniforms.get("paperFibre");

@@ -3,8 +3,10 @@ import { Box, Sphere } from "@react-three/drei";
 import { useFrame, type RootState } from "@react-three/fiber";
 import { map, range } from "lodash-es";
 import type { Group, Mesh } from "three";
+import { CurlSmoke } from "@/components/daluang/CurlSmoke";
 import { DaluangPaint } from "@/components/daluang/DaluangSurface";
 import { useStageMotion } from "@/components/daluang/stage-motion";
+import { useStyleTrial } from "@/components/daluang/style-trial";
 import * as Scene from "@/components/ui/Scene";
 import type { Place } from "./DioramaBlock";
 
@@ -31,10 +33,7 @@ const RISE_HEIGHT = 2;
 /** The evening breeze leans the smoke away from the low sun. */
 const DRIFT: Place = [-0.6, 0, 0.3];
 /** Pale as the page, so the smoke reads as a wisp drawn on the paper, not as a bush. */
-/*
- * Lit mostly by its own pale glow and fully opaque, so neither its shadowed side nor the leaves behind it tint a puff
- * olive; a puff fades by shrinking away, not by turning see-through.
- */
+/* Lit by its own pale glow and opaque, so no shade or leaf tints a puff olive; a puff fades by shrinking away. */
 const SMOKE_LOOK = {
   color: "#6f6a60",
   emissive: "#efe8d8",
@@ -135,10 +134,14 @@ const renderBird = (index: number) => {
 };
 const BIRDS = map(range(BIRD_COUNT), renderBird);
 
-/** What moves in the diorama besides the wind in the cloth and leaves: smoke from the stove, and two swallows. */
-export const DioramaLife = () => (
-  <>
-    {PUFFS}
-    {BIRDS}
-  </>
-);
+/** What moves besides the wind: stove smoke (a carved cloud scroll under the foundation) and two swallows. */
+export function DioramaLife() {
+  const { hasFoundation } = useStyleTrial();
+  const smoke = hasFoundation ? <CurlSmoke mouth={CHIMNEY} /> : PUFFS;
+  return (
+    <>
+      {smoke}
+      {BIRDS}
+    </>
+  );
+}

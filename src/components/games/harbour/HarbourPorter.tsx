@@ -13,6 +13,7 @@ import type { Place } from "@/components/style-sheet/diorama/DioramaBlock";
 import * as Scene from "@/components/ui/Scene";
 import { HarbourSetup } from "./harbour-setup";
 import { porterPoseAt, type PorterCue } from "./porter-motion";
+import { useStyleTrial } from "@/components/daluang/style-trial";
 
 export type CueReader = () => PorterCue | null;
 export type ClockReader = () => number;
@@ -62,6 +63,8 @@ const SHOULDER_WIDTH = 0.105;
 const ARM_HANG: Place = [0, -0.105, 0];
 /** A little larger than life beside the crates, as diorama figures are, so he reads from the camera's distance. */
 const FIGURE_SCALE = 1.15;
+/** The foundation draws people larger so they read on a phone, but a porter's head stays under the 0.92 m doorway. */
+const FOUNDATION_FIGURE_SCALE = 1.2;
 const LEFT = -1;
 const RIGHT = 1;
 
@@ -83,6 +86,7 @@ const Arm = ({ side, armRef }: ArmProps) => {
 export const HarbourPorter = ({ spot, cueOf, clockOf }: PorterProps) => {
   const isMoving = useStageMotion();
   const bodyRef = useRef<Group>(null);
+  const { hasFoundation } = useStyleTrial();
   const leftArmRef = useRef<Group>(null);
   const rightArmRef = useRef<Group>(null);
   const move = ({ clock }: RootState) => {
@@ -97,8 +101,9 @@ export const HarbourPorter = ({ spot, cueOf, clockOf }: PorterProps) => {
     HarbourSetup.swing(rightArm, pose.rightArm);
   };
   useFrame(move);
+  const figureScale = hasFoundation ? FOUNDATION_FIGURE_SCALE : FIGURE_SCALE;
   return (
-    <Scene.Group ref={bodyRef} position={spot} scale={FIGURE_SCALE}>
+    <Scene.Group ref={bodyRef} position={spot} scale={figureScale}>
       <Cylinder args={LEG} position={LEFT_LEG} {...CASTS_SHADOW}>
         <DaluangPaint look={TROUSERS} />
       </Cylinder>

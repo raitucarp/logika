@@ -1,7 +1,9 @@
-import { useRef } from "react";
+import React, { useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Color, DirectionalLight, Fog, HemisphereLight, PointLight, type Object3D, type Scene } from "three";
+import { NightInk } from "./NightInk";
 import { useNightFade } from "./night-fade";
+import { PaperMoon } from "./PaperMoon";
 import { DALUANG_COLORS } from "./palette";
 
 /** The colours of a Realisme Daluang night: indigo paper for the sky, cold moonlight, a deep nila ground. */
@@ -67,7 +69,7 @@ class NightPainter {
  * lantern lights up. Only light values change, never the number of lights, so no paint has to be rebuilt; between
  * switches it does nothing at all.
  */
-export function DaluangNight() {
+function NightLights() {
   const night = useNightFade();
   const { scene } = useThree();
   const shown = useRef(UNSET);
@@ -85,3 +87,12 @@ export function DaluangNight() {
   useFrame(apply);
   return null;
 }
+
+/** Night on the stage: three's lights dimmed, the foundation's night ink, and its paper moon. */
+export const DaluangNight = () => (
+  <>
+    <NightLights />
+    <NightInk />
+    <PaperMoon />
+  </>
+);

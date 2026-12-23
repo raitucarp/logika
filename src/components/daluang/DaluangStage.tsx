@@ -11,7 +11,9 @@ import { DaluangAtmosphere } from "./DaluangAtmosphere";
 import { DaluangFinish } from "./DaluangFinish";
 import { DaluangLight } from "./DaluangLight";
 import { DaluangNight } from "./DaluangNight";
+import { FrameFit, type FrameExtent } from "./FrameFit";
 import { InkSeep } from "./InkSeep";
+import { PaperFootprint } from "./PaperFootprint";
 import { QUALITY_SETTINGS, canDrawWebGl, lighterQuality, type GraphicsQuality } from "./quality";
 import { RevealWhenCompiled } from "./RevealWhenCompiled";
 import { StageMotionContext } from "./stage-motion";
@@ -38,6 +40,10 @@ interface DaluangStageProps extends React.PropsWithChildren {
   readonly className?: string;
   /** "img" unless the stage sits inside a frame that names it and takes its keys, such as a game board. */
   readonly role?: SceneRole;
+  /** The lowest height of the world in metres, for the foundation's paper edge: a sea below the ground needs it. */
+  readonly floor?: number;
+  /** The drawing's size and rise on screen at zoom 1; with it, the foundation fits the world to its frame. */
+  readonly extent?: FrameExtent;
 }
 
 /** Percentage-closer filtering: three r182 dropped the soft variant and falls back to this one anyway. */
@@ -50,12 +56,17 @@ const ISOMETRIC_ZOOM = 60;
 const ISOMETRIC_DEPTH = { near: 0.1, far: 200 } as const;
 const SCENE_ROLE: SceneRole = "img";
 const ORIGIN: Position = [0, 0, 0];
+/** Where a world without a sea ends below: just under its ground. */
+const GROUND_FLOOR = -0.02;
 const FRAME_CLASS_NAMES = {
   shown: "transition-opacity duration-500",
   hidden: "opacity-0",
   /** With the paper edge on, the scene is drawn on its own sheet of daluang rather than on the page behind it. */
   paper:
     "bg-[#f6f0e4] bg-[linear-gradient(rgb(246_240_228/0.86),rgb(246_240_228/0.86)),url(/images/tekstur/serat-daluang.webp)] bg-size-[1400px]",
+  /** Fondasi: the same sheet, its fibres quieter, so the drawing's flat fields stand out; nila paper at night. */
+  quietPaper:
+    "bg-[#f6f0e4] bg-[linear-gradient(rgb(246_240_228/0.94),rgb(246_240_228/0.94)),url(/images/tekstur/serat-daluang.webp)] bg-size-[1400px] dark:bg-[#1b2236] dark:bg-[linear-gradient(rgb(27_34_54/0.96),rgb(27_34_54/0.96)),url(/images/tekstur/serat-daluang.webp)]",
 } as const;
 const isDrawableOnce = once(canDrawWebGl);
 const ignoreChanges = () => () => undefined;
@@ -64,10 +75,7 @@ const assumeDrawable = () => true;
 /** Whether this browser draws WebGL; the page is built on a server, which assumes it does. */
 const useCanDrawWebGl = () => useSyncExternalStore(ignoreChanges, isDrawableOnce, assumeDrawable);
 
-/**
- * The one way to draw a 3D scene on the site: Realisme Daluang light, air and finish around the scene's own
- * objects, a quality that fits the device, and a still picture for browsers without WebGL.
- */
+/** The one way to draw a 3D scene: Daluang light, air and finish, a quality that fits the device, a still fallback. */
 export function DaluangStage(props: DaluangStageProps) {
   const {
     label,
@@ -79,10 +87,13 @@ export function DaluangStage(props: DaluangStageProps) {
     quality,
     className,
     role = SCENE_ROLE,
+    floor = GROUND_FLOOR,
+    extent,
     children,
   } = props;
   const isDrawable = useCanDrawWebGl();
-  const { hasPaperEdge } = useStyleTrial();
+  const { hasPaperEdge, hasFoundation } = useStyleTrial();
+  const isFootprintOn = hasPaperEdge && hasFoundation;
   const [automaticQuality, setAutomaticQuality] = useState<GraphicsQuality>("strong");
   const [isRevealed, setIsRevealed] = useState(false);
   const isReducedMotion = useReducedMotion() ?? false;
@@ -99,7 +110,9 @@ export function DaluangStage(props: DaluangStageProps) {
   const camera = isIsometric ? isometricCamera : { position: standing, fov: FIELD_OF_VIEW };
   const viewDistance = Math.hypot(...cameraPosition);
   const revealClassName = isRevealed ? FRAME_CLASS_NAMES.shown : FRAME_CLASS_NAMES.hidden;
-  const paperClassName = hasPaperEdge ? FRAME_CLASS_NAMES.paper : "";
+  const sheetClassName = hasFoundation ? FRAME_CLASS_NAMES.quietPaper : FRAME_CLASS_NAMES.paper;
+  const paperClassName = hasPaperEdge ? sheetClassName : "";
+  const fitted = hasFoundation && isIsometric && extent ? <FrameFit extent={extent} /> : null;
   const frameClassName = `${className ?? ""} ${revealClassName} ${paperClassName}`;
   return (
     <SceneFrame role={role} label={label} className={frameClassName}>
@@ -112,10 +125,12 @@ export function DaluangStage(props: DaluangStageProps) {
         gl={GRAPHICS_OPTIONS}
       >
         <CameraAim target={cameraTarget} />
+        {fitted}
         <StageMotionContext.Provider value={isMoving}>
           <TextureSharpening sharpest={textureDetail} isRevealed={isRevealed}>
             <PerformanceMonitor onDecline={stepDown} />
             <InkSeep isRevealed={isRevealed} />
+            <PaperFootprint isOn={isFootprintOn} floor={floor} />
             <DaluangAtmosphere viewDistance={viewDistance} />
             <DaluangLight shadowMapSize={settings.shadowMapSize} />
             <DaluangNight />

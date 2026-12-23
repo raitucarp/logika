@@ -3,6 +3,7 @@ import { head } from "lodash-es";
 import { InkMaterial, STILL, type StandardLook } from "./InkMaterial";
 import { averageColourOf, useTextureDetail, type TextureDetail } from "./texture-detail";
 import { variantsOf, type ScatteredFamily } from "./texture-families";
+import { treatmentOf } from "./texture-treatment";
 import { useDaluangMaps, type DaluangTexture } from "./useDaluangMaps";
 import { useVariantMaps } from "./useVariantMaps";
 
@@ -40,7 +41,8 @@ const FULL: TextureDetail = "full";
 /** One texture set at one detail; suspends until its maps have loaded. */
 function TexturedSurface({ look, texture, repeat, tint, wind = STILL, detail }: TexturedSurfaceProps) {
   const surface = useDaluangMaps(texture, repeat, tint, detail);
-  return <InkMaterial look={look} wind={wind} surface={surface} />;
+  const treatment = treatmentOf(texture);
+  return <InkMaterial look={look} wind={wind} surface={surface} treatment={treatment} />;
 }
 
 /** One family's stacked variants at one detail; suspends until every variant has loaded. */
@@ -76,7 +78,9 @@ const paintedIn = (look: StandardLook, texture: string): StandardLook => ({
 export function DaluangSurface(props: DaluangSurfaceProps) {
   const { look, texture, wind = STILL } = props;
   const plainLook = paintedIn(look, texture);
-  const plain = <InkMaterial look={plainLook} wind={wind} />;
+  /* The plain copy is treated as the texture will be, so a zinc roof is grey from the first frame, not blue. */
+  const treatment = treatmentOf(texture);
+  const plain = <InkMaterial look={plainLook} wind={wind} treatment={treatment} />;
   const small = <TexturedSurface {...props} detail={SMALL} />;
   const full = <TexturedSurface {...props} detail={FULL} />;
   return <StagedSurface plain={plain} small={small} full={full} />;

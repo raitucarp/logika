@@ -1,7 +1,12 @@
 import { replace } from "lodash-es";
 import { FLAT_WASH, FLAT_WASH_FUNCTIONS, FLAT_WASH_RESAMPLE } from "./flat-wash";
+import { FOUNDATION_FIELD, FOUNDATION_FLAT_NORMAL, FOUNDATION_FUNCTIONS, FOUNDATION_RESAMPLE } from "./foundation";
+import { FOUNDATION_SHADE } from "./foundation-shade";
+import { GLAZE_FUNCTIONS } from "./foundation-glaze";
+import { FOUNDATION_NIGHT, NIGHT_FUNCTIONS } from "./foundation-night";
 import { NILA_SHADE_FUNCTIONS, NILA_SHADE_WASH } from "./nila-shade";
 import { PAPER_EDGE_BLEED, PAPER_EDGE_CLIP, PAPER_EDGE_FUNCTIONS } from "./paper-edge";
+import { SILHOUETTE_FUNCTIONS } from "./silhouette";
 import { ShaderChunk } from "three";
 
 /**
@@ -77,6 +82,11 @@ const SHADOW_FUNCTION = /* glsl */ `
     float shadow = getShadow(map, size, intensity, bias, radius, coord);
     float waver = (daluangGrain(vDaluangWorld) - 0.5) * 0.16;
     float lit = smoothstep(0.3 + waver, 0.6 + waver, shadow);
+    /* The silhouette sun gives no light: it only says which shadows are thrown by a shape of their own. */
+    if (daluangIsSilhouetteSun(intensity)) {
+      daluangSilhouetteDepth = max(daluangSilhouetteDepth, 1.0 - lit);
+      return 1.0;
+    }
     daluangRecordShade(lit);
     /* Painted in nila, the shade may sink deeper: the dye, not black, carries it. */
     return mix(mix(0.22, 0.1, daluangNilaShade), 1.0, lit);
@@ -95,12 +105,12 @@ const INK_KEYWORD = "vDaluangWorld";
 /** Where the ink layer enters three's own standard material, without copying the rest of it. */
 export const INK_PATCHES = {
   [INK_KEYWORD]: {
-    "#include <lights_pars_begin>": `${ShaderChunk.lights_pars_begin}\n${BAND_FUNCTIONS}\n${NILA_SHADE_FUNCTIONS}\n${PAPER_EDGE_FUNCTIONS}`,
+    "#include <lights_pars_begin>": `${ShaderChunk.lights_pars_begin}\n${BAND_FUNCTIONS}\n${NILA_SHADE_FUNCTIONS}\n${SILHOUETTE_FUNCTIONS}\n${PAPER_EDGE_FUNCTIONS}`,
     "#include <clipping_planes_fragment>": `${ShaderChunk.clipping_planes_fragment}\n${PAPER_EDGE_CLIP}`,
     /* Declared first of all, so the scattered-variant code, which comes before three's lights, can read it too. */
-    "#include <common>": `${ShaderChunk.common}\n${FLAT_WASH_FUNCTIONS}`,
-    "#include <color_fragment>": `${FLAT_WASH_RESAMPLE}\n${ShaderChunk.color_fragment}\n${FLAT_WASH}`,
-    "#include <opaque_fragment>": `${NILA_SHADE_WASH}\n${ShaderChunk.opaque_fragment}`,
+    "#include <common>": `${ShaderChunk.common}\n${FLAT_WASH_FUNCTIONS}\n${FOUNDATION_FUNCTIONS}\n${GLAZE_FUNCTIONS}\n${NIGHT_FUNCTIONS}`,
+    "#include <color_fragment>": `${FLAT_WASH_RESAMPLE}\n${FOUNDATION_RESAMPLE}\n${ShaderChunk.color_fragment}\n${FLAT_WASH}\n${FOUNDATION_FIELD}`,
+    "#include <opaque_fragment>": `${NILA_SHADE_WASH}\n${FOUNDATION_SHADE}\n${FOUNDATION_NIGHT}\n${ShaderChunk.opaque_fragment}`,
     "#include <dithering_fragment>": `${ShaderChunk.dithering_fragment}\n${PAPER_EDGE_BLEED}`,
     "#include <lights_physical_pars_fragment>": replace(
       ShaderChunk.lights_physical_pars_fragment,
@@ -108,6 +118,6 @@ export const INK_PATCHES = {
       BANDED_SUNLIGHT
     ),
     "#include <shadowmap_pars_fragment>": `${ShaderChunk.shadowmap_pars_fragment}\n${SHADOW_FUNCTION}`,
-    "#include <lights_fragment_begin>": replace(ShaderChunk.lights_fragment_begin, SMOOTH_SHADOW, BANDED_SHADOW),
+    "#include <lights_fragment_begin>": `${FOUNDATION_FLAT_NORMAL}\n${replace(ShaderChunk.lights_fragment_begin, SMOOTH_SHADOW, BANDED_SHADOW)}`,
   },
 };

@@ -4,6 +4,7 @@ import { DaluangSurface } from "@/components/daluang/DaluangSurface";
 import { DALUANG_MATERIALS } from "@/components/daluang/materials";
 import { CASTS_AND_RECEIVES_SHADOW, CASTS_SHADOW } from "@/components/daluang/shadows";
 import type { DaluangTexture } from "@/components/daluang/useDaluangMaps";
+import { useStyleTrial } from "@/components/daluang/style-trial";
 import * as Scene from "@/components/ui/Scene";
 import type { Place } from "./DioramaBlock";
 
@@ -25,6 +26,12 @@ const LAMP_LIGHT_INTENSITY = 1.2;
 /** Only just lit at dusk: the soga cloth on the line, not the bulb, is the one colour that calls the eye. */
 const DUSK_BULB = { ...energy, emissiveIntensity: 1.6 };
 const LAMP_LIGHT_REACH = 4.5;
+/** Fondasi: an oil lamp in the print's oker, its pool small and a step quieter than the stove's fire. */
+const OIL_BULB = { color: "#e9b25a", emissive: "#e0a050", emissiveIntensity: 1.3, roughness: 0.6, metalness: 0 };
+const OIL_LIGHT_COLOR = "#e0a050";
+const OIL_LIGHT_REACH = 4;
+const ELECTRIC_LAMP = { bulb: DUSK_BULB, color: LAMP_LIGHT_COLOR, reach: LAMP_LIGHT_REACH };
+const OIL_LAMP = { bulb: OIL_BULB, color: OIL_LIGHT_COLOR, reach: OIL_LIGHT_REACH };
 
 const LINE_ARGUMENTS: [number, number, number, number] = [0.012, 0.012, 1.75, 6];
 const LINE_PLACE: Place = [-0.33, 2.12, -1.42];
@@ -36,25 +43,24 @@ const CLOTH_TURN: Place = [0, 0, Math.PI];
 const CLOTH_WIND = 0.12;
 
 /** A bronze street lamp whose bulb is the scene's one source of light energy. */
-const StreetLamp = () => (
-  <Scene.Group position={LAMP_PLACE}>
-    <Cylinder args={POLE_ARGUMENTS} position={POLE_PLACE} {...CASTS_AND_RECEIVES_SHADOW}>
-      <DaluangSurface look={bronze} texture={BRONZE_TEXTURE} />
-    </Cylinder>
-    <Cylinder args={CAP_ARGUMENTS} position={CAP_PLACE} {...CASTS_SHADOW}>
-      <DaluangSurface look={bronze} texture={BRONZE_TEXTURE} />
-    </Cylinder>
-    <Sphere args={BULB_ARGUMENTS} position={BULB_PLACE}>
-      <Scene.StandardMaterial {...DUSK_BULB} />
-    </Sphere>
-    <pointLight
-      position={LAMP_LIGHT_PLACE}
-      color={LAMP_LIGHT_COLOR}
-      intensity={LAMP_LIGHT_INTENSITY}
-      distance={LAMP_LIGHT_REACH}
-    />
-  </Scene.Group>
-);
+function StreetLamp() {
+  const { hasFoundation } = useStyleTrial();
+  const { bulb, color, reach } = hasFoundation ? OIL_LAMP : ELECTRIC_LAMP;
+  return (
+    <Scene.Group position={LAMP_PLACE}>
+      <Cylinder args={POLE_ARGUMENTS} position={POLE_PLACE} {...CASTS_AND_RECEIVES_SHADOW}>
+        <DaluangSurface look={bronze} texture={BRONZE_TEXTURE} />
+      </Cylinder>
+      <Cylinder args={CAP_ARGUMENTS} position={CAP_PLACE} {...CASTS_SHADOW}>
+        <DaluangSurface look={bronze} texture={BRONZE_TEXTURE} />
+      </Cylinder>
+      <Sphere args={BULB_ARGUMENTS} position={BULB_PLACE}>
+        <Scene.StandardMaterial {...bulb} />
+      </Sphere>
+      <pointLight position={LAMP_LIGHT_PLACE} color={color} intensity={LAMP_LIGHT_INTENSITY} distance={reach} />
+    </Scene.Group>
+  );
+}
 
 /** A soga-dyed cloth drying on a line strung between the terrace posts. */
 const DryingCloth = () => (

@@ -8,6 +8,7 @@ import { CASTS_AND_RECEIVES_SHADOW } from "@/components/daluang/shadows";
 import type { DaluangTexture } from "@/components/daluang/useDaluangMaps";
 import * as Scene from "@/components/ui/Scene";
 import type { Place } from "./DioramaBlock";
+import { useStyleTrial } from "@/components/daluang/style-trial";
 
 /** A point of a turned outline: how far from the middle, at what height. */
 type OutlinePoint = readonly [number, number];
@@ -27,6 +28,7 @@ const SARONG_TEXTURE: DaluangTexture = "batik-nila";
 
 /** Standing just in front of the line, turned to it, reaching up to unpeg the batik. */
 const FIGURE_PLACE: Place = [-1.95, 0, 1.9];
+const FOUNDATION_FIGURE_SCALE = 1.3;
 const FIGURE_TURN: Place = [0, 0.35, 0];
 /** Turned outlines, so the body reads as one drawn shape rather than stacked tubes. */
 const OUTLINE_SEGMENTS = 20;
@@ -75,20 +77,25 @@ const renderArm = (arm: Arm, index: number) => <ArmReaching key={index} {...arm}
 const ARMS_REACHING = map(ARMS, renderArm);
 
 /** The one person of the diorama, taking the washing in because the shadows have grown long. */
-export const DioramaFigure = () => (
-  <Scene.Group position={FIGURE_PLACE} rotation={FIGURE_TURN}>
-    <Scene.Mesh geometry={SARONG_GEOMETRY} {...CASTS_AND_RECEIVES_SHADOW}>
-      <DaluangSurface look={SARONG_LOOK} texture={SARONG_TEXTURE} />
-    </Scene.Mesh>
-    <Scene.Mesh geometry={SHIRT_GEOMETRY} {...CASTS_AND_RECEIVES_SHADOW}>
-      <DaluangPaint look={SHIRT_LOOK} />
-    </Scene.Mesh>
-    <Sphere args={HEAD_ARGUMENTS} position={HEAD_PLACE} {...CASTS_AND_RECEIVES_SHADOW}>
-      <DaluangPaint look={SKIN_LOOK} />
-    </Sphere>
-    <Cone args={HAT_ARGUMENTS} position={HAT_PLACE} rotation={HAT_TURN} {...CASTS_AND_RECEIVES_SHADOW}>
-      <DaluangPaint look={HAT_LOOK} />
-    </Cone>
-    {ARMS_REACHING}
-  </Scene.Group>
-);
+export function DioramaFigure() {
+  const { hasFoundation } = useStyleTrial();
+  /* The foundation draws people larger, as a drawn page does, so they read on a phone; the hat stays under the door. */
+  const scale = hasFoundation ? FOUNDATION_FIGURE_SCALE : 1;
+  return (
+    <Scene.Group position={FIGURE_PLACE} rotation={FIGURE_TURN} scale={scale}>
+      <Scene.Mesh geometry={SARONG_GEOMETRY} {...CASTS_AND_RECEIVES_SHADOW}>
+        <DaluangSurface look={SARONG_LOOK} texture={SARONG_TEXTURE} />
+      </Scene.Mesh>
+      <Scene.Mesh geometry={SHIRT_GEOMETRY} {...CASTS_AND_RECEIVES_SHADOW}>
+        <DaluangPaint look={SHIRT_LOOK} />
+      </Scene.Mesh>
+      <Sphere args={HEAD_ARGUMENTS} position={HEAD_PLACE} {...CASTS_AND_RECEIVES_SHADOW}>
+        <DaluangPaint look={SKIN_LOOK} />
+      </Sphere>
+      <Cone args={HAT_ARGUMENTS} position={HAT_PLACE} rotation={HAT_TURN} {...CASTS_AND_RECEIVES_SHADOW}>
+        <DaluangPaint look={HAT_LOOK} />
+      </Cone>
+      {ARMS_REACHING}
+    </Scene.Group>
+  );
+}
