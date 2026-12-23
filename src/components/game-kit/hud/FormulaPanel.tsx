@@ -59,13 +59,26 @@ const renderRow = ({ number, members, formula, properties, isClosed }: FormulaRo
   );
 };
 
+/** Folded, the board still shows every place's set in a line, so a phone never hides what goes where. */
+const renderSummary = ({ number, members, properties, isClosed }: FormulaRow) => {
+  const set = members ? <FormulaMembers members={members} /> : map(properties, renderProperty);
+  const summaryClassName = formulaPanel.summaryItem({ state: isClosed ? "closed" : "open" });
+  return (
+    <Blocks.Span key={number} className={summaryClassName}>
+      <Blocks.Span className={formulaPanel.number()}>{number}</Blocks.Span>
+      {set}
+    </Blocks.Span>
+  );
+};
+
+/** Labels floating over the scene keep clear of the panel. */
+const IS_LABEL_OBSTACLE = true;
+const SHEET_CLASS_NAME = formulaPanel.sheet();
+
 /**
  * The formulas of a board, kept off the scene: every numbered place with its set, and what the player holds. The
  * numbers match the small badges in the world; a switch brings the floating labels back for whoever wants them.
  */
-/** Labels floating over the scene keep clear of the panel. */
-const IS_LABEL_OBSTACLE = true;
-const SHEET_CLASS_NAME = formulaPanel.sheet();
 
 export const FormulaPanel = ({ rows, chosen, chosenNote = null, isLabelled, onToggleLabels }: FormulaPanelProps) => {
   const toggleClassName = formulaPanel.toggle({ state: isLabelled ? "on" : "off" });
@@ -75,7 +88,9 @@ export const FormulaPanel = ({ rows, chosen, chosenNote = null, isLabelled, onTo
   const toggleOpen = () => setOpen(!isOpen);
   const drawnRows = map(rows, renderRow);
   const note = chosenNote ? <Blocks.Span className={formulaPanel.chosenNote()}>{chosenNote}</Blocks.Span> : null;
-  const list = isOpen ? <Blocks.Box className={formulaPanel.rows()}>{drawnRows}</Blocks.Box> : null;
+  const summaries = map(rows, renderSummary);
+  const summary = <Blocks.Box className={formulaPanel.summary()}>{summaries}</Blocks.Box>;
+  const list = isOpen ? <Blocks.Box className={formulaPanel.rows()}>{drawnRows}</Blocks.Box> : summary;
   return (
     <section className={SHEET_CLASS_NAME} data-label-obstacle={IS_LABEL_OBSTACLE}>
       <Blocks.Box className={formulaPanel.header()}>

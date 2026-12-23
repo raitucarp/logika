@@ -7,9 +7,9 @@ import { GameIntro } from "./GameIntro";
 import { GameOverlay } from "./GameOverlay";
 import { GameViewport } from "./GameViewport";
 import { useGamePlay } from "./use-game-play";
+import { scrollToBoard } from "./scroll-to-board";
 
 const ROOT_CLASS_NAME = "space-y-6";
-const SCROLL_TO_BOARD = { behavior: "smooth", block: "start" } as const;
 /** Room for the sticky site header, so the board's own top bar (level, crates, lives, time) stays in view. */
 const BOARD_CLASS_NAME = "scroll-mt-20";
 const SCROLL_TO_TOP = { top: 0, behavior: "smooth" } as const;
@@ -28,7 +28,7 @@ export function IsometricGameShell({ game }: IsometricGameShellProps) {
 
   const selectLevel = (nextIndex: number) => {
     chooseLevel(nextIndex);
-    boardRef.current?.scrollIntoView(SCROLL_TO_BOARD);
+    scrollToBoard(boardRef.current);
   };
   const selectNextLevel = () => selectLevel(levelIndex + 1);
   const returnToMenu = () => {
@@ -38,7 +38,11 @@ export function IsometricGameShell({ game }: IsometricGameShellProps) {
 
   const hudProps = { objective: level.objective, levelNumber, levelCount, items: hudItems, toast };
   const viewportProps = { game, levelIndex, runId, isActive: isPlaying, onEvent: handleEvent };
-  const overlayActions = { onPlay: startLevel, onNext: selectNextLevel, onMenu: returnToMenu };
+  const playLevel = () => {
+    startLevel();
+    scrollToBoard(boardRef.current);
+  };
+  const overlayActions = { onPlay: playLevel, onNext: selectNextLevel, onMenu: returnToMenu };
   const boardCover = isPlaying ? (
     <GameHud {...hudProps} onRestart={startLevel} onMenu={returnToMenu} />
   ) : (

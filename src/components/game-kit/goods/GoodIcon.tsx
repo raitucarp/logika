@@ -23,7 +23,9 @@ interface PropertyIconProps {
 }
 
 const VIEW_BOX = "0 0 24 24";
-const ICON_CLASS_NAME = "inline-block size-[1.15em] shrink-0 align-[-0.2em] drop-shadow-[0_1px_0_rgb(255_255_255/0.5)]";
+/** At night each picture sits on a small plate of pale paper, so dark goods stay clear of the dark chips (3:1 at least). */
+const NIGHT_PLATE = "dark:rounded-full dark:bg-[#efe4cb] dark:p-[0.08em]";
+const ICON_CLASS_NAME = `inline-block size-[1.15em] shrink-0 align-[-0.2em] drop-shadow-[0_1px_0_rgb(255_255_255/0.5)] ${NIGHT_PLATE}`;
 const NUMERAL_CLASS_NAME =
   "inline-flex h-[1.15em] min-w-[1.15em] shrink-0 items-center justify-center rounded-[0.2em] border border-line-strong bg-[#f3e8cf] px-[0.15em] align-[-0.2em] font-mono-code text-[0.72em] font-bold text-[#2b2620] tabular-nums";
 /** The name always stands beside the picture, so readers of the screen skip it. */
@@ -43,7 +45,7 @@ const Pictogram = ({ shapes }: PictogramProps) => {
   );
 };
 
-const PAINTED_CLASS_NAME = "inline-block size-[1.25em] shrink-0 bg-no-repeat align-[-0.25em]";
+const PAINTED_CLASS_NAME = `inline-block size-[1.25em] shrink-0 bg-no-repeat align-[-0.25em] ${NIGHT_PLATE}`;
 
 /** A painted cell of the icon sheet when there is one; until then, the drawn stand-in. */
 const PaintedIcon = ({ entry, stand }: PaintedIconProps) => {

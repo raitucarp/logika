@@ -42,7 +42,7 @@ export const hud = {
     "cursor-pointer rounded-full border border-line-strong bg-surface/90 px-3.5 py-1.5 text-xs font-semibold text-ink backdrop-blur transition hover:bg-surface"
   ),
   toast: cva(
-    "pointer-events-none absolute bottom-16 left-1/2 z-10 max-w-[90%] -translate-x-1/2 rounded-2xl px-4 py-2 sm:bottom-4 sm:max-w-[80%] sm:rounded-full text-center text-xs font-bold shadow-lg sm:text-sm",
+    "pointer-events-none absolute top-28 left-1/2 z-10 max-w-[90%] -translate-x-1/2 rounded-2xl px-4 py-2 sm:top-16 sm:max-w-[80%] sm:rounded-full text-center text-xs font-bold shadow-lg sm:text-sm",
     {
       variants: {
         tone: { good: "bg-secondary text-on-accent", bad: "bg-primary text-on-accent", info: "bg-ink text-canvas" },

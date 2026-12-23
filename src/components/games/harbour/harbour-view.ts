@@ -1,6 +1,6 @@
 import { flatMap, map, max, min } from "lodash-es";
 import type { Place } from "@/components/style-sheet/diorama/DioramaBlock";
-import { BELT_LINE, type HarbourLayout } from "./harbour-layout";
+import { BELT_LINE, PARAPET, WAREHOUSE_FRONT, type HarbourLayout } from "./harbour-layout";
 
 /**
  * Framing the harbour in the game board. The camera keeps the site's one isometric direction, from [10, 10, 10], and
@@ -88,7 +88,10 @@ interface Extent {
   readonly right: number;
 }
 
-/** A phone's view: close in on the crate belt, framed between the chips and the panel, sliding along the harbour. */
+/**
+ * A phone's view: close in on the crate belt and the warehouse signs above it, both framed between the chips and the
+ * panel, sliding along the harbour.
+ */
 function phoneViewFor({ belt }: HarbourLayout, { left, right }: Extent, usableWidth: number, pan: number): HarbourView {
   const focus: Place = [(belt.left + belt.right) / 2, BELT_LINE.top, BELT_LINE.z];
   const focusAcross = dot(focus, RIGHT);
@@ -98,7 +101,9 @@ function phoneViewFor({ belt }: HarbourLayout, { left, right }: Extent, usableWi
     highest: Math.max(0, right - halfView - focusAcross),
   };
   const across = focusAcross + Math.min(slide.highest, Math.max(slide.lowest, pan));
-  const centreUp = dot(focus, UP) + (PHONE_MARGIN.top - PHONE_MARGIN.bottom) / 2 / PHONE_ZOOM;
+  const sign: Place = [focus[0], PARAPET.signHeight, WAREHOUSE_FRONT];
+  const middleUp = (dot(focus, UP) + dot(sign, UP)) / 2;
+  const centreUp = middleUp + (PHONE_MARGIN.top - PHONE_MARGIN.bottom) / 2 / PHONE_ZOOM;
   const target = added(scaled(RIGHT, across), scaled(UP, centreUp));
   return { target, position: added(target, CAMERA_OFFSET), zoom: PHONE_ZOOM, slide };
 }

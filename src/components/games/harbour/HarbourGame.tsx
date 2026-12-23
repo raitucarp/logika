@@ -6,6 +6,7 @@ import { FormulaPanel } from "@/components/game-kit/hud/FormulaPanel";
 import type { Place } from "@/components/style-sheet/diorama/DioramaBlock";
 import { Paragraph } from "@/components/ui/Blocks";
 import gamesCopy from "@/data/copy/games.json";
+import type { GameEvent } from "../engine/types";
 import type { SceneGameProps } from "../scene-game";
 import { HarbourBoat } from "./HarbourBoat";
 import { HarbourCamera } from "./HarbourCamera";
@@ -15,6 +16,7 @@ import { HarbourLanterns } from "./HarbourLanterns";
 import { harbourLayoutFor, type HarbourLayout } from "./harbour-layout";
 import { HarbourPier } from "./HarbourPier";
 import { HarbourPlay } from "./HarbourPlay";
+import { touchWorded } from "./touch-words";
 import { CAMERA_OFFSET } from "./harbour-view";
 import { HarbourWarehouses } from "./HarbourWarehouses";
 import { isHarbourLabels, isHarbourSpecification } from "./play/harbour-guards";
@@ -68,13 +70,14 @@ export function HarbourGame({ game, levelIndex, runId, isActive, onEvent, contro
   const [isLabelled, setLabelled] = useState(true);
   const toggleLabels = () => setLabelled(!isLabelled);
   const runKey = `${levelIndex}-${runId}`;
+  const tellWorded = (event: GameEvent) => onEvent(touchWorded(event));
   const play = rules ? (
     <HarbourPlay
       key={runKey}
       rules={rules}
       layout={layout}
       isActive={isActive}
-      onEvent={onEvent}
+      onEvent={tellWorded}
       controlsRef={controlsRef}
       isLabelled={isLabelled}
       onBoard={setBoard}

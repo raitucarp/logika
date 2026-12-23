@@ -18,6 +18,11 @@ export const formulaPanel = {
       },
     },
   }),
+  /** The folded board's one line: each place's number and its set in pictures. */
+  summary: cva("flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-sm"),
+  summaryItem: cva("inline-flex items-center gap-1", {
+    variants: { state: { open: "", closed: "opacity-45 line-through" } },
+  }),
   chosen: cva(
     "mt-2 flex flex-wrap items-center gap-x-1.5 rounded-xl border border-line bg-surface/80 px-2.5 py-1.5 text-[clamp(0.8rem,1.1vw,0.9rem)]"
   ),

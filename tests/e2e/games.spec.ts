@@ -80,3 +80,38 @@ test.describe("diorama yang masih disiapkan", () => {
     expect(problems).toEqual(NO_PROBLEMS);
   });
 });
+
+/*
+ * Dermaga on a phone, as a player starts it: load, press play, touch nothing else. Both warehouses' sets must be
+ * readable on screen, and the board's goal must sit below the site's sticky header, not under it.
+ */
+const PHONE = { width: 375, height: 812 } as const;
+const HARBOUR_SLUG = "ekstensionalitas";
+const WAREHOUSE_GOODS = ["cengkih", "pala", "kayu manis", "lada"] as const;
+const isHarbour = ({ slug }: SectionNode) => slug === HARBOUR_SLUG;
+
+test.describe("dermaga di ponsel", () => {
+  test.use({ viewport: PHONE });
+
+  test("isi gudang terbaca dan tujuan babak tidak tertutup header", async ({ page }) => {
+    test.slow();
+    const section = GAME_SECTIONS.find(isHarbour);
+    expect(section).toBeDefined();
+    if (!section) return;
+    await page.goto(pageUrlOf(section, "permainan"));
+    await page.getByRole("button", { name: playLevelButton }).click();
+    await expect(page.getByRole("application", { name: canvasLabel }).locator("canvas").first()).toBeVisible();
+    const panel = page.locator("[data-label-obstacle] >> visible=true").filter({ hasText: WAREHOUSE_GOODS[0] }).first();
+    const isShown = (good: string) => expect(panel.getByText(good, { exact: true }).first()).toBeInViewport();
+    await Promise.all(WAREHOUSE_GOODS.map(isShown));
+    await page.waitForTimeout(1200);
+    const headerBox = await page.locator("header").first().boundingBox();
+    const goalBox = await page
+      .getByText(/^Babak/i)
+      .first()
+      .boundingBox();
+    expect(headerBox).not.toBeNull();
+    expect(goalBox).not.toBeNull();
+    expect(goalBox?.y ?? 0).toBeGreaterThanOrEqual((headerBox?.y ?? 0) + (headerBox?.height ?? 0) - 1);
+  });
+});
