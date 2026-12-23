@@ -8,6 +8,7 @@ import { CASTS_AND_RECEIVES_SHADOW } from "@/components/daluang/shadows";
 import type { DaluangTexture } from "@/components/daluang/useDaluangMaps";
 import type { Place } from "@/components/style-sheet/diorama/DioramaBlock";
 import * as Scene from "@/components/ui/Scene";
+import { BoatSway } from "./BoatSway";
 import { DIORAMA_LAYOUT, type HarbourLayout } from "./harbour-layout";
 
 type SphereArguments = [number, number, number, number, number, number, number];
@@ -81,28 +82,30 @@ const CARGO = map(CARGO_PLACES, renderCrate);
 const MooredBoat = () => (
   <>
     <Scene.Group position={BOAT_PLACE}>
-      <Sphere args={HULL_ARGUMENTS} scale={HULL_SCALE} {...CASTS_AND_RECEIVES_SHADOW}>
-        <DaluangSurface look={HULL_LOOK} texture={HULL_TEXTURE} tint={HULL_TINT} />
-      </Sphere>
-      <Cylinder args={BAND_ARGUMENTS} position={BAND_PLACE} scale={BAND_SCALE} {...CASTS_AND_RECEIVES_SHADOW}>
-        <DaluangPaint look={BAND_LOOK} />
-      </Cylinder>
-      <Box args={FLOOR_SIZE} position={FLOOR_PLACE} {...CASTS_AND_RECEIVES_SHADOW}>
-        <DaluangSurface look={carvedWood} texture={FLOOR_TEXTURE} />
-      </Box>
-      <Box args={POST_SIZE} position={BOW_PLACE} rotation={BOW_TURN} {...CASTS_AND_RECEIVES_SHADOW}>
-        <DaluangSurface look={carvedWood} texture={HULL_TEXTURE} />
-      </Box>
-      <Box args={POST_SIZE} position={STERN_PLACE} rotation={STERN_TURN} {...CASTS_AND_RECEIVES_SHADOW}>
-        <DaluangSurface look={carvedWood} texture={HULL_TEXTURE} />
-      </Box>
-      <Cylinder args={MAST_ARGUMENTS} position={MAST_PLACE} {...CASTS_AND_RECEIVES_SHADOW}>
-        <DaluangSurface look={carvedWood} texture={BAMBOO_TEXTURE} />
-      </Cylinder>
-      <Cylinder args={SAIL_ARGUMENTS} position={SAIL_PLACE} rotation={SAIL_TURN} {...CASTS_AND_RECEIVES_SHADOW}>
-        <DaluangSurface look={wovenCloth} texture={SAIL_TEXTURE} />
-      </Cylinder>
-      {CARGO}
+      <BoatSway>
+        <Sphere args={HULL_ARGUMENTS} scale={HULL_SCALE} {...CASTS_AND_RECEIVES_SHADOW}>
+          <DaluangSurface look={HULL_LOOK} texture={HULL_TEXTURE} tint={HULL_TINT} />
+        </Sphere>
+        <Cylinder args={BAND_ARGUMENTS} position={BAND_PLACE} scale={BAND_SCALE} {...CASTS_AND_RECEIVES_SHADOW}>
+          <DaluangPaint look={BAND_LOOK} />
+        </Cylinder>
+        <Box args={FLOOR_SIZE} position={FLOOR_PLACE} {...CASTS_AND_RECEIVES_SHADOW}>
+          <DaluangSurface look={carvedWood} texture={FLOOR_TEXTURE} />
+        </Box>
+        <Box args={POST_SIZE} position={BOW_PLACE} rotation={BOW_TURN} {...CASTS_AND_RECEIVES_SHADOW}>
+          <DaluangSurface look={carvedWood} texture={HULL_TEXTURE} />
+        </Box>
+        <Box args={POST_SIZE} position={STERN_PLACE} rotation={STERN_TURN} {...CASTS_AND_RECEIVES_SHADOW}>
+          <DaluangSurface look={carvedWood} texture={HULL_TEXTURE} />
+        </Box>
+        <Cylinder args={MAST_ARGUMENTS} position={MAST_PLACE} {...CASTS_AND_RECEIVES_SHADOW}>
+          <DaluangSurface look={carvedWood} texture={BAMBOO_TEXTURE} />
+        </Cylinder>
+        <Cylinder args={SAIL_ARGUMENTS} position={SAIL_PLACE} rotation={SAIL_TURN} {...CASTS_AND_RECEIVES_SHADOW}>
+          <DaluangSurface look={wovenCloth} texture={SAIL_TEXTURE} />
+        </Cylinder>
+        {CARGO}
+      </BoatSway>
     </Scene.Group>
     <Scene.Mesh geometry={ROPE_GEOMETRY} {...CASTS_AND_RECEIVES_SHADOW}>
       <DaluangPaint look={ROPE_LOOK} />

@@ -17,6 +17,7 @@ import { PIER_HEIGHTS, spanMiddle, spanWidth, type HarbourLayout } from "./harbo
 import { labelSizeOf } from "./harbour-view";
 import type { HarbourCrate, HarbourRules } from "./play/harbour-types";
 import { membersIn, useBoardReport, type BoardReader } from "./use-board-report";
+import { useHarbourSounds } from "./use-harbour-sounds";
 import { useHarbourPlay } from "./use-harbour-play";
 
 interface HarbourPlayProps {
@@ -28,6 +29,8 @@ interface HarbourPlayProps {
   /** Floating labels over crates and signs; the formula panel shows them either way. */
   readonly isLabelled: boolean;
   readonly onBoard: BoardReader;
+  /** The player lets the games knock on wood. */
+  readonly isSoundOn: boolean;
 }
 
 /** The whole harbour floor at deck height: a click that lands on no crate, warehouse or boat lets the crate go. */
@@ -41,7 +44,16 @@ const NARROW_STAGE = 480;
  * One run of a level on the harbour: the crates the play has put on the belt, the signs and doors of the warehouses,
  * the boat, and the marks of what just happened.
  */
-export function HarbourPlay({ rules, layout, isActive, onEvent, controlsRef, isLabelled, onBoard }: HarbourPlayProps) {
+export function HarbourPlay({
+  rules,
+  layout,
+  isActive,
+  onEvent,
+  controlsRef,
+  isLabelled,
+  onBoard,
+  isSoundOn,
+}: HarbourPlayProps) {
   const { latest, shown, presses } = useHarbourPlay({ rules, isActive, onEvent, controlsRef });
   const view = useHarbourView(layout);
   const { size: canvasSize } = useThree();
@@ -49,6 +61,7 @@ export function HarbourPlay({ rules, layout, isActive, onEvent, controlsRef, isL
   const isWide = canvasSize.width >= NARROW_STAGE;
   const labelSize = labelSizeOf(view);
   useBoardReport(rules, shown, onBoard);
+  useHarbourSounds(shown, isSoundOn);
   const { labels } = rules;
   const membersOf = membersIn(labels);
   const isOtherChosen = ({ id }: HarbourCrate) => shown.selected !== null && shown.selected !== id;

@@ -33,6 +33,12 @@ export class HarbourSetup {
     object.rotation.set(lean, turn, 0, "YXZ");
   }
 
+  /** Rocks a floating thing on the water: lifted by the swell, rolled and pitched a little. */
+  static sway(object: Object3D, lift: number, roll: number, pitch: number): void {
+    object.position.setY(lift);
+    object.rotation.set(pitch, 0, roll);
+  }
+
   /** Swings a limb out sideways about its shoulder. */
   static swing(object: Object3D, angle: number): void {
     object.rotation.set(0, 0, angle);

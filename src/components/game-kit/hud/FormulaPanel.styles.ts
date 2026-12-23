@@ -6,11 +6,20 @@ export const formulaPanel = {
   sheet: cva(
     "pointer-events-auto absolute bottom-14 left-3 z-10 sm:bottom-3 w-[min(21rem,calc(100%-1.5rem))] rounded-2xl border border-line-strong bg-elevated/88 p-3 text-ink shadow-[0_6px_20px_rgb(24_28_38/0.18)] backdrop-blur-md sm:w-[min(21rem,46%)]"
   ),
-  header: cva("flex items-center justify-between gap-2"),
+  header: cva("flex flex-wrap items-center gap-2 [&>button:first-child]:mr-auto"),
   title: cva(
     "font-display text-[clamp(0.95rem,1.3vw,1.1rem)] font-semibold after:ml-1.5 after:text-xs after:text-ink-muted after:content-['▾'] aria-[expanded=false]:after:content-['▸']"
   ),
   toggle: cva("rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors", {
+    variants: {
+      state: {
+        on: "border-primary bg-primary text-on-accent",
+        off: "border-line-strong bg-surface text-ink-soft hover:text-ink",
+      },
+    },
+  }),
+  /** A round switch with only a speaker on it, so the header keeps to one row. */
+  soundToggle: cva("grid size-7 place-items-center rounded-full border text-sm transition-colors", {
     variants: {
       state: {
         on: "border-primary bg-primary text-on-accent",

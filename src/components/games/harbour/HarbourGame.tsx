@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { DaluangStage } from "@/components/daluang/DaluangStage";
 import { FormulaPanel } from "@/components/game-kit/hud/FormulaPanel";
+import { useGameSound } from "@/components/game-kit/sound/sound-setting";
 import type { Place } from "@/components/style-sheet/diorama/DioramaBlock";
 import { Paragraph } from "@/components/ui/Blocks";
 import gamesCopy from "@/data/copy/games.json";
@@ -12,7 +13,7 @@ import { HarbourBoat } from "./HarbourBoat";
 import { HarbourCamera } from "./HarbourCamera";
 import { HarbourCargo } from "./HarbourCargo";
 import { HarbourGround } from "./HarbourGround";
-import { HarbourLanterns } from "./HarbourLanterns";
+import { HarbourLanterns, waterLanternsOf } from "./HarbourLanterns";
 import { harbourLayoutFor, type HarbourLayout } from "./harbour-layout";
 import { HarbourPier } from "./HarbourPier";
 import { HarbourPlay } from "./HarbourPlay";
@@ -40,17 +41,20 @@ const ORIGIN: Place = [0, 0, 0];
 const EMPTY_BOARD: BoardReport = { rows: [], chosen: null, chosenNote: null };
 
 /** The approved diorama, sized for the level's row of warehouses, with the belt left empty for play. */
-const HarbourScenery = ({ layout }: HarbourSceneryProps) => (
-  <>
-    <HarbourCamera layout={layout} />
-    <HarbourGround layout={layout} />
-    <HarbourPier layout={layout} />
-    <HarbourWarehouses layout={layout} />
-    <HarbourBoat layout={layout} />
-    <HarbourCargo layout={layout} hasBeltCrates={HAS_BELT_CRATES} />
-    <HarbourLanterns layout={layout} />
-  </>
-);
+const HarbourScenery = ({ layout }: HarbourSceneryProps) => {
+  const waterLanterns = useMemo(() => waterLanternsOf(layout), [layout]);
+  return (
+    <>
+      <HarbourCamera layout={layout} />
+      <HarbourGround layout={layout} lanterns={waterLanterns} />
+      <HarbourPier layout={layout} />
+      <HarbourWarehouses layout={layout} />
+      <HarbourBoat layout={layout} />
+      <HarbourCargo layout={layout} hasBeltCrates={HAS_BELT_CRATES} />
+      <HarbourLanterns layout={layout} />
+    </>
+  );
+};
 
 /**
  * Dermaga Rempah on the Realisme Daluang stage. Crates of spices (or numbers) come ashore on the belt; the harbour
@@ -69,6 +73,7 @@ export function HarbourGame({ game, levelIndex, runId, isActive, onEvent, contro
   const [board, setBoard] = useState(EMPTY_BOARD);
   const [isLabelled, setLabelled] = useState(true);
   const toggleLabels = () => setLabelled(!isLabelled);
+  const [isSoundOn, toggleSound] = useGameSound();
   const runKey = `${levelIndex}-${runId}`;
   const tellWorded = (event: GameEvent) => onEvent(touchWorded(event));
   const play = rules ? (
@@ -81,6 +86,7 @@ export function HarbourGame({ game, levelIndex, runId, isActive, onEvent, contro
       controlsRef={controlsRef}
       isLabelled={isLabelled}
       onBoard={setBoard}
+      isSoundOn={isSoundOn}
     />
   ) : null;
   const panel =
@@ -91,6 +97,8 @@ export function HarbourGame({ game, levelIndex, runId, isActive, onEvent, contro
         chosenNote={board.chosenNote}
         isLabelled={isLabelled}
         onToggleLabels={toggleLabels}
+        isSoundOn={isSoundOn}
+        onToggleSound={toggleSound}
       />
     ) : null;
   return (

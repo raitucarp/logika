@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { GiSpeaker, GiSpeakerOff } from "react-icons/gi";
 import { map } from "lodash-es";
 import { PropertyIcon } from "@/components/game-kit/goods/GoodIcon";
 import { RichMathText } from "@/components/RichMathText";
@@ -26,9 +27,12 @@ export interface FormulaPanelProps {
   readonly chosenNote?: string | null;
   readonly isLabelled: boolean;
   readonly onToggleLabels: () => void;
+  /** Whether the game may make its sounds, and the switch for it. */
+  readonly isSoundOn: boolean;
+  readonly onToggleSound: () => void;
 }
 
-const { title, chosen: chosenName, nothingChosen, showLabels, closed } = kitCopy.formulaPanel;
+const { title, chosen: chosenName, nothingChosen, showLabels, sound, closed } = kitCopy.formulaPanel;
 const BUTTON = "button";
 
 type RowFormulaProps = Pick<FormulaRow, "members" | "formula" | "properties">;
@@ -71,6 +75,8 @@ const renderSummary = ({ number, members, properties, isClosed }: FormulaRow) =>
   );
 };
 
+/** The speaker only pictures the switch; its name is read out. */
+const IS_DECORATIVE = true;
 /** Labels floating over the scene keep clear of the panel. */
 const IS_LABEL_OBSTACLE = true;
 const SHEET_CLASS_NAME = formulaPanel.sheet();
@@ -80,8 +86,22 @@ const SHEET_CLASS_NAME = formulaPanel.sheet();
  * numbers match the small badges in the world; a switch brings the floating labels back for whoever wants them.
  */
 
-export const FormulaPanel = ({ rows, chosen, chosenNote = null, isLabelled, onToggleLabels }: FormulaPanelProps) => {
+export const FormulaPanel = ({
+  rows,
+  chosen,
+  chosenNote = null,
+  isLabelled,
+  onToggleLabels,
+  isSoundOn,
+  onToggleSound,
+}: FormulaPanelProps) => {
   const toggleClassName = formulaPanel.toggle({ state: isLabelled ? "on" : "off" });
+  const soundClassName = formulaPanel.soundToggle({ state: isSoundOn ? "on" : "off" });
+  const soundIcon = isSoundOn ? (
+    <GiSpeaker aria-hidden={IS_DECORATIVE} />
+  ) : (
+    <GiSpeakerOff aria-hidden={IS_DECORATIVE} />
+  );
   const nothing = <Blocks.Span className={formulaPanel.note()}>{nothingChosen}</Blocks.Span>;
   const chosenFormula = chosen ? <FormulaMembers members={chosen} /> : nothing;
   const [isOpen, setOpen] = useState(false);
@@ -99,6 +119,16 @@ export const FormulaPanel = ({ rows, chosen, chosenNote = null, isLabelled, onTo
         </button>
         <button type={BUTTON} className={toggleClassName} aria-pressed={isLabelled} onClick={onToggleLabels}>
           {showLabels}
+        </button>
+        <button
+          type={BUTTON}
+          className={soundClassName}
+          aria-pressed={isSoundOn}
+          aria-label={sound}
+          title={sound}
+          onClick={onToggleSound}
+        >
+          {soundIcon}
         </button>
       </Blocks.Box>
       <Blocks.Box className={formulaPanel.chosen()}>

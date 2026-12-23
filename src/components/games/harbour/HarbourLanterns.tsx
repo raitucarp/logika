@@ -67,19 +67,30 @@ const doorLanternOf = ({ x, width }: Warehouse): Place => [
   WAREHOUSE_FRONT + DOOR_LANTERN.out,
 ];
 
+const POLE_LANTERN_HEIGHT = PIER_HEIGHTS.top + 0.95;
+const poleLanternsOf = ({ pier }: HarbourLayout): readonly Place[] => [
+  [pier.left + 0.25, POLE_LANTERN_HEIGHT, PIER_HEIGHTS.front - 0.12],
+  [pier.right - 0.25, POLE_LANTERN_HEIGHT, PIER_HEIGHTS.front - 0.12],
+];
+const boatLanternOf = ({ shift }: HarbourLayout): Place => {
+  const [boatX, boatY, boatZ] = BOAT_PLACE;
+  return [boatX + shift, boatY + 1.25, boatZ];
+};
+
+/** The lanterns that hang over the water, and so show in it: the two at the pier's ends and the one on the mast. */
+export const waterLanternsOf = (layout: HarbourLayout): readonly Place[] => [
+  ...poleLanternsOf(layout),
+  boatLanternOf(layout),
+];
+
 /**
  * Oil lanterns at every warehouse door, at both ends of the pier and on the boat's mast. By day they hang dark; at night
  * (the site's dark mode) the stage lights them, and their warm pools show on the boards and in the water.
  */
 export const HarbourLanterns = ({ layout }: HarbourLanternsProps) => {
-  const { pier, warehouses, shift } = layout;
-  const [boatX, boatY, boatZ] = BOAT_PLACE;
-  const poleY = PIER_HEIGHTS.top + 0.95;
-  const onPoles: readonly Place[] = [
-    [pier.left + 0.25, poleY, PIER_HEIGHTS.front - 0.12],
-    [pier.right - 0.25, poleY, PIER_HEIGHTS.front - 0.12],
-  ];
-  const hung: readonly Place[] = [...map(warehouses, doorLanternOf), [boatX + shift, boatY + 1.25, boatZ]];
+  const { warehouses } = layout;
+  const onPoles = poleLanternsOf(layout);
+  const hung: readonly Place[] = [...map(warehouses, doorLanternOf), boatLanternOf(layout)];
   const renderOnPole = (place: Place, index: number) => {
     const key = `pole-${index}`;
     return <Lantern key={key} place={place} hasPole={ON_POLE} />;
