@@ -3,9 +3,13 @@ import { cva } from "class-variance-authority";
 export const viewport = {
   /** Wide on desktop, taller on phones so the board stays readable. */
   frame: cva(
-    "relative w-full overflow-hidden rounded-[28px] border-[1.5px] border-line-strong bg-canvas shadow-[0_24px_60px_-30px_rgba(24,28,38,0.45)] aspect-[2/3] sm:aspect-[4/5] sm:landscape:aspect-[16/10] xl:landscape:aspect-[16/9]"
+    "relative w-full overflow-hidden rounded-[28px] border-[1.5px] border-line-strong bg-canvas shadow-[0_24px_60px_-30px_rgba(24,28,38,0.45)] max-h-[calc(100dvh-6rem)] aspect-[2/3] sm:aspect-[4/5] sm:landscape:aspect-[16/10] xl:landscape:aspect-[16/9]"
   ),
   host: cva("absolute inset-0 cursor-crosshair outline-none focus-visible:ring-4 focus-visible:ring-primary/40"),
+  /** A scene game sets its own pointer over what can be clicked. */
+  sceneHost: cva(
+    "absolute inset-0 outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-primary/40"
+  ),
   notice: cva("absolute inset-0 flex items-center justify-center p-8 text-center text-sm font-semibold text-ink-muted"),
 };
 

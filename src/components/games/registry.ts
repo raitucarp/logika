@@ -1,6 +1,6 @@
 import { match } from "ts-pattern";
-import type { GameDefinition } from "@/data/games/types";
 import type { GameModule } from "./engine/types";
+import type { StageEngine } from "./scene-games";
 
 export type AnyModule = GameModule<unknown, Record<string, string>>;
 
@@ -8,7 +8,6 @@ export type AnyModule = GameModule<unknown, Record<string, string>>;
 const toAnyModule = <LevelSpecification, Labels>(gameModule: GameModule<LevelSpecification, Labels>) =>
   gameModule as unknown as AnyModule;
 
-const loadDermaga = async () => toAnyModule((await import("./dermaga")).dermagaGame);
 const loadCandi = async () => toAnyModule((await import("./candi")).candiGame);
 const loadBenteng = async () => toAnyModule((await import("./benteng")).bentengGame);
 const loadSubak = async () => toAnyModule((await import("./subak")).subakGame);
@@ -47,11 +46,10 @@ const loadLimboto = async () => toAnyModule((await import("./limboto")).limbotoG
 
 /**
  * Lazy game modules, one per engine key, so each game's code is only
- * downloaded on its own page.
+ * downloaded on its own page. Scene games (see scene-games.ts) are not here.
  */
-export function loadGameModule(engine: GameDefinition["engine"]): Promise<AnyModule> {
+export function loadGameModule(engine: StageEngine): Promise<AnyModule> {
   return match(engine)
-    .with("dermaga", loadDermaga)
     .with("candi", loadCandi)
     .with("benteng", loadBenteng)
     .with("subak", loadSubak)

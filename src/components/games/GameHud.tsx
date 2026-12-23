@@ -38,6 +38,9 @@ const ToastBanner = ({ text, tone }: GameToast) => (
   </div>
 );
 
+/** Labels floating over a scene keep clear of the goal and the chips. */
+const IS_LABEL_OBSTACLE = true;
+
 type GoalBarProps = Pick<GameHudProps, "objective" | "levelNumber" | "levelCount" | "items">;
 
 /** The level's goal, and what the game counts while it is played. */
@@ -46,13 +49,13 @@ function GoalBar({ objective, levelNumber, levelCount, items }: GoalBarProps) {
   const hudChips = items.map(renderHudChip);
   return (
     <div className={hudStyles.bar()}>
-      <div className={hudStyles.objective()}>
+      <div className={hudStyles.objective()} data-label-obstacle={IS_LABEL_OBSTACLE}>
         <span className={hudStyles.objectiveLabel()}>
           {levelLabel} {levelNumber}/{levelCount}
         </span>
         <RichMathText text={objective} />
       </div>
-      <div className={hudStyles.chips()} aria-live={POLITE_UPDATES}>
+      <div className={hudStyles.chips()} aria-live={POLITE_UPDATES} data-label-obstacle={IS_LABEL_OBSTACLE}>
         {hudChips}
       </div>
     </div>

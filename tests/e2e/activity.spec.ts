@@ -87,6 +87,9 @@ test("lagu punya event putar dan jeda sendiri", async ({ page }) => {
 });
 
 test("permainan melaporkan tingkat yang dimulai dan klik di papan 3D", async ({ page }) => {
+  // Page checks run without a graphics card, so the harbour board draws in software and keeps the page busy for
+  // most of a minute: it gets the longer time of a slow test.
+  test.slow();
   await openLesson(page, "permainan");
   await buttonStarting(page, gamesCopy.playLevelButton).click();
   const board = page.getByRole("application", { name: gamesCopy.canvasLabel });

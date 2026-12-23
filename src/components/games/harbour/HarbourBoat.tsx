@@ -8,6 +8,7 @@ import { CASTS_AND_RECEIVES_SHADOW } from "@/components/daluang/shadows";
 import type { DaluangTexture } from "@/components/daluang/useDaluangMaps";
 import type { Place } from "@/components/style-sheet/diorama/DioramaBlock";
 import * as Scene from "@/components/ui/Scene";
+import { DIORAMA_LAYOUT, type HarbourLayout } from "./harbour-layout";
 
 type SphereArguments = [number, number, number, number, number, number, number];
 type CylinderArguments = [number, number, number, number];
@@ -77,8 +78,7 @@ const Crate = ({ place }: PlacedProps) => (
 const renderCrate = (place: Place, index: number) => <Crate key={index} place={place} />;
 const CARGO = map(CARGO_PLACES, renderCrate);
 
-/** A wooden perahu with its sail furled and two crates aboard, tied to the pier. */
-export const HarbourBoat = () => (
+const MooredBoat = () => (
   <>
     <Scene.Group position={BOAT_PLACE}>
       <Sphere args={HULL_ARGUMENTS} scale={HULL_SCALE} {...CASTS_AND_RECEIVES_SHADOW}>
@@ -109,3 +109,17 @@ export const HarbourBoat = () => (
     </Scene.Mesh>
   </>
 );
+
+interface HarbourBoatProps {
+  readonly layout?: HarbourLayout;
+}
+
+/** A wooden perahu with its sail furled and two crates aboard, tied to the pier beside the start of the belt. */
+export const HarbourBoat = ({ layout = DIORAMA_LAYOUT }: HarbourBoatProps) => {
+  const moored: Place = [layout.shift, 0, 0];
+  return (
+    <Scene.Group position={moored}>
+      <MooredBoat />
+    </Scene.Group>
+  );
+};

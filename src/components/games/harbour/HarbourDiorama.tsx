@@ -10,6 +10,7 @@ import { HarbourBoat } from "./HarbourBoat";
 import { HarbourCargo } from "./HarbourCargo";
 import { HarbourGround } from "./HarbourGround";
 import { HarbourPier } from "./HarbourPier";
+import { HarbourPorters } from "./HarbourPorters";
 import { HarbourWarehouses } from "./HarbourWarehouses";
 
 interface HarbourDioramaProps {
@@ -30,7 +31,7 @@ const STILL_PICTURE = <Paragraph className={STILL_CLASS_NAME}>{still}</Paragraph
 
 /**
  * The stage of Dermaga Rempah before any play: a perahu tied up with crates aboard, the roller belt along the pier,
- * and a row of warehouses whose blank signs will name the set each one keeps.
+ * a row of warehouses whose blank signs will name the set each one keeps, and two porters at work.
  */
 export const HarbourDiorama = ({ quality }: HarbourDioramaProps) => (
   <DaluangStage
@@ -48,5 +49,6 @@ export const HarbourDiorama = ({ quality }: HarbourDioramaProps) => (
     <HarbourWarehouses />
     <HarbourBoat />
     <HarbourCargo />
+    <HarbourPorters />
   </DaluangStage>
 );

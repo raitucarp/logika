@@ -1,8 +1,3 @@
-import type * as THREE from "three";
-import type { GameEvent, IsometricStage, Tweener } from "../engine";
-import type { Scene } from "./lane";
-import type { Plan } from "./plan";
-
 /** Number properties a set-builder sign may use. */
 export type NumberTest = "sempurna" | "genap" | "ganjil" | "prima" | "semua";
 
@@ -72,60 +67,4 @@ export interface Labels extends Record<string, string> {
   readonly loseLives: string;
   readonly winNote: string;
   readonly boat: string;
-}
-
-export interface Depot {
-  readonly index: number;
-  readonly specification: DepotSpecification;
-  /** Canonical extension: sorted, without repeats. */
-  readonly set: string[];
-  readonly sign: string;
-  readonly group: THREE.Group;
-  /** Its lines on the sign board (more than one once others join it). */
-  signs: THREE.Sprite[];
-  readonly body: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
-  /** Number tag on the roof ridge. */
-  readonly badge: THREE.Sprite;
-  /** Index of the warehouse this one was joined into (itself if not joined). */
-  host: number;
-}
-
-export interface Crate {
-  readonly id: number;
-  readonly items: string[];
-  readonly group: THREE.Group;
-  x: number;
-  isBusy: boolean;
-  /** The numbers of a crate of numbers, as large rows over the lid. */
-  readonly rows: THREE.Object3D | null;
-}
-
-export interface PlayState {
-  time: number;
-  lives: number;
-  mistakes: number;
-  resolved: number;
-  spawned: number;
-  clock: number;
-  selected: number | null;
-  pickedDepot: number | null;
-  hovered: THREE.Object3D | null;
-  isOver: boolean;
-}
-
-export interface World {
-  readonly stage: IsometricStage;
-  readonly tween: Tweener;
-  readonly specification: Specification;
-  readonly labels: Labels;
-  readonly emit: (event: GameEvent) => void;
-  readonly depots: Depot[];
-  crates: Crate[];
-  readonly boat: THREE.Group;
-  /** Layout in use for the canvas (see `plan.ts`). */
-  plan: Plan;
-  readonly scene: Scene;
-  readonly state: PlayState;
-  readonly markers: { readonly hover: THREE.Mesh; readonly select: THREE.Mesh; readonly depot: THREE.Mesh };
-  readonly tag: { sprite: THREE.Sprite | null; owner: number | null };
 }

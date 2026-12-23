@@ -13,7 +13,7 @@ import {
   xor,
 } from "lodash-es";
 import { match, P } from "ts-pattern";
-import { toStars } from "../engine";
+import { toStars } from "../engine/stars";
 import { hasTags, numbersWith } from "./facts";
 import type { DepotSpecification, Labels, NumberTest, Where } from "./types";
 

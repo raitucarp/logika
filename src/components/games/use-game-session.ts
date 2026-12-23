@@ -5,6 +5,7 @@ import type { GameDefinition } from "@/data/games/types";
 import { createIsometricStage } from "./engine/isometric-stage";
 import type { GameEvent, GameSession, IsometricStage } from "./engine/types";
 import { loadGameModule } from "./registry";
+import { isSceneEngine } from "./scene-games";
 import { supportsWebGl } from "./webgl-support";
 import type { AnyModule } from "./registry";
 
@@ -48,9 +49,9 @@ export function useGameSession({ game, levelIndex, runId, isActive, onEvent }: G
     [endSession]
   );
   const startGameSession = () => {
-    if (!stage || !isActive) return;
-    const loading = { isCancelled: false };
     const { engine, labels, levels } = game;
+    if (!stage || !isActive || isSceneEngine(engine)) return;
+    const loading = { isCancelled: false };
     const { [levelIndex]: level } = levels;
     const emit = (event: GameEvent) => onEventRef.current(event);
     const showLevel = () => {

@@ -9,7 +9,9 @@ import { GameViewport } from "./GameViewport";
 import { useGamePlay } from "./use-game-play";
 
 const ROOT_CLASS_NAME = "space-y-6";
-const SCROLL_TO_BOARD = { behavior: "smooth", block: "center" } as const;
+const SCROLL_TO_BOARD = { behavior: "smooth", block: "start" } as const;
+/** Room for the sticky site header, so the board's own top bar (level, crates, lives, time) stays in view. */
+const BOARD_CLASS_NAME = "scroll-mt-20";
 const SCROLL_TO_TOP = { top: 0, behavior: "smooth" } as const;
 
 interface IsometricGameShellProps {
@@ -46,7 +48,7 @@ export function IsometricGameShell({ game }: IsometricGameShellProps) {
   return (
     <div className={ROOT_CLASS_NAME}>
       <GameIntro game={game} progress={progress} currentIndex={levelIndex} onSelect={selectLevel} />
-      <div ref={boardRef}>
+      <div ref={boardRef} className={BOARD_CLASS_NAME}>
         <GameViewport {...viewportProps}>{boardCover}</GameViewport>
       </div>
     </div>

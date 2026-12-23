@@ -1,48 +1,28 @@
 "use client";
 
 import React, { useSyncExternalStore } from "react";
-import { match } from "ts-pattern";
-import { IN_TAB_ORDER } from "@/components/ui/attributes";
-import type { GameDefinition } from "@/data/games/types";
-import gamesCopy from "@/data/copy/games.json";
-import type { GameEvent, StagePointer } from "./engine/types";
-import { viewport as viewportStyles } from "./IsometricGameShell.styles";
-import { useGameSession } from "./use-game-session";
-import { supportsWebGl } from "./webgl-support";
 import { constant } from "lodash-es";
+import { match } from "ts-pattern";
+import gamesCopy from "@/data/copy/games.json";
+import type { StagePointer } from "./engine/types";
+import { viewport as viewportStyles } from "./IsometricGameShell.styles";
+import { SceneGameViewport } from "./SceneGameViewport";
+import { isSceneEngine } from "./scene-games";
+import { useGameSession } from "./use-game-session";
+import { CANVAS_HOST, ViewportNotice, isKeyUsed, type GameViewportProps } from "./viewport-parts";
+import { supportsWebGl } from "./webgl-support";
 
-const { canvasLabel, loading: loadingText, noWebgl: noWebGlText } = gamesCopy;
-/** Keys that confirm a move: holding them down must not confirm again and again. */
-const CONFIRM_KEYS: readonly string[] = [" ", "Enter"];
-
-/** The canvas reads the keyboard itself, so screen readers hand every key to it. */
-const CANVAS_HOST = { tabIndex: IN_TAB_ORDER, role: "application", "aria-label": canvasLabel } as const;
-
-interface GameViewportProps {
-  readonly game: GameDefinition;
-  readonly levelIndex: number;
-  /** Bump to restart the current level. */
-  readonly runId: number;
-  /** Only an active viewport mounts a session (briefings/results pause play). */
-  readonly isActive: boolean;
-  readonly onEvent: (event: GameEvent) => void;
-  readonly children?: React.ReactNode;
-}
+const { loading: loadingText, noWebgl: noWebGlText } = gamesCopy;
 
 const unsubscribeNothing = () => undefined;
 const subscribeNever = () => unsubscribeNothing;
 const assumeWebGl = () => true;
 
-interface ViewportNoticeProps {
-  readonly text: string;
-}
-
-const ViewportNotice = ({ text }: ViewportNoticeProps) => <div className={viewportStyles.notice()}>{text}</div>;
-
 const whenNotWebGl = () => <ViewportNotice text={noWebGlText} />;
 const whenNotStageReady = () => <ViewportNotice text={loadingText} />;
 
-export function GameViewport({ game, levelIndex, runId, isActive, onEvent, children }: GameViewportProps) {
+/** A board of the old imperative engine: one stage per board, one session per level and run. */
+function StageGameViewport({ game, levelIndex, runId, isActive, onEvent, children }: GameViewportProps) {
   const { hostRef, sessionRef, isStageReady } = useGameSession({ game, levelIndex, runId, isActive, onEvent });
   const hasWebGl = useSyncExternalStore(subscribeNever, supportsWebGl, assumeWebGl);
 
@@ -56,10 +36,8 @@ export function GameViewport({ game, levelIndex, runId, isActive, onEvent, child
   const handlePointerMove = (pointerEvent: React.PointerEvent) => sendPointer("move", pointerEvent);
   const handlePointerUp = (pointerEvent: React.PointerEvent) => sendPointer("up", pointerEvent);
   const handleKeyDown = (keyEvent: React.KeyboardEvent) => {
-    const { key, repeat: isRepeated } = keyEvent;
-    const isHeldConfirm = isRepeated && CONFIRM_KEYS.includes(key);
-    const isHandled = isHeldConfirm || sessionRef.current?.onKey?.(key);
-    if (isHandled) keyEvent.preventDefault();
+    const readKey = (key: string) => sessionRef.current?.onKey?.(key);
+    if (isKeyUsed(keyEvent, readKey)) keyEvent.preventDefault();
   };
 
   const notice = match({ hasWebGl, isStageReady })
@@ -82,4 +60,11 @@ export function GameViewport({ game, levelIndex, runId, isActive, onEvent, child
       {children}
     </div>
   );
+}
+
+/** The game board: a scene game on the Realisme Daluang stage, or a board of the old engine. */
+export function GameViewport(props: GameViewportProps) {
+  const { engine } = props.game;
+  if (isSceneEngine(engine)) return <SceneGameViewport {...props} engine={engine} />;
+  return <StageGameViewport {...props} />;
 }
