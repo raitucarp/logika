@@ -1,6 +1,7 @@
 import React from "react";
 
-type SceneRole = "img" | "application";
+/** A scene inside a frame that already names it and takes its keys (a game board) is only "presentation". */
+export type SceneRole = "img" | "application" | "presentation";
 
 interface SceneFrameProps extends React.PropsWithChildren {
   /** "img" for a scene to look at, "application" for one that takes keys and pointer, like a game board. */

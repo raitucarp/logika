@@ -5,11 +5,12 @@ import { once } from "lodash-es";
 import { Canvas } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { useReducedMotion } from "motion/react";
-import { SceneFrame } from "@/components/ui/SceneFrame";
+import { SceneFrame, type SceneRole } from "@/components/ui/SceneFrame";
 import { CameraAim } from "./CameraAim";
 import { DaluangAtmosphere } from "./DaluangAtmosphere";
 import { DaluangFinish } from "./DaluangFinish";
 import { DaluangLight } from "./DaluangLight";
+import { DaluangNight } from "./DaluangNight";
 import { InkSeep } from "./InkSeep";
 import { QUALITY_SETTINGS, canDrawWebGl, lighterQuality, type GraphicsQuality } from "./quality";
 import { RevealWhenCompiled } from "./RevealWhenCompiled";
@@ -35,6 +36,8 @@ interface DaluangStageProps extends React.PropsWithChildren {
   /** The visitor's own choice; without it the stage starts strong and steps down when frames come too slowly. */
   readonly quality?: GraphicsQuality;
   readonly className?: string;
+  /** "img" unless the stage sits inside a frame that names it and takes its keys, such as a game board. */
+  readonly role?: SceneRole;
 }
 
 /** Percentage-closer filtering: three r182 dropped the soft variant and falls back to this one anyway. */
@@ -45,7 +48,7 @@ const GRAPHICS_OPTIONS = { antialias: false, powerPreference: "high-performance"
 const FIELD_OF_VIEW = 35;
 const ISOMETRIC_ZOOM = 60;
 const ISOMETRIC_DEPTH = { near: 0.1, far: 200 } as const;
-const SCENE_ROLE = "img";
+const SCENE_ROLE: SceneRole = "img";
 const ORIGIN: Position = [0, 0, 0];
 const FRAME_CLASS_NAMES = {
   shown: "transition-opacity duration-500",
@@ -75,6 +78,7 @@ export function DaluangStage(props: DaluangStageProps) {
     zoom,
     quality,
     className,
+    role = SCENE_ROLE,
     children,
   } = props;
   const isDrawable = useCanDrawWebGl();
@@ -98,7 +102,7 @@ export function DaluangStage(props: DaluangStageProps) {
   const paperClassName = hasPaperEdge ? FRAME_CLASS_NAMES.paper : "";
   const frameClassName = `${className ?? ""} ${revealClassName} ${paperClassName}`;
   return (
-    <SceneFrame role={SCENE_ROLE} label={label} className={frameClassName}>
+    <SceneFrame role={role} label={label} className={frameClassName}>
       <Canvas
         dpr={settings.pixelRatio}
         shadows={SHADOW_KIND}
@@ -114,6 +118,7 @@ export function DaluangStage(props: DaluangStageProps) {
             <InkSeep isRevealed={isRevealed} />
             <DaluangAtmosphere viewDistance={viewDistance} />
             <DaluangLight shadowMapSize={settings.shadowMapSize} />
+            <DaluangNight />
             <Suspense>
               {children}
               <RevealWhenCompiled onReady={setIsRevealed} />

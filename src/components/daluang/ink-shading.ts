@@ -30,14 +30,30 @@ export const INK_VERTEX_SHADER = /* glsl */ `
 const BAND_FUNCTIONS = /* glsl */ `
   varying vec3 vDaluangWorld;
 
+  float daluangCellRandom(vec3 cell) {
+    return fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+  }
+
+  /*
+   * Smooth along all three axes. Blending only along x and y left a step at every cell along z, which painted a
+   * level surface (the sea, a floor) with a grid of little squares wherever its light sat near a band's edge.
+   */
   float daluangGrain(vec3 place) {
     vec3 cell = floor(place * 7.0);
     vec3 within = fract(place * 7.0);
     vec3 smoothed = within * within * (3.0 - 2.0 * within);
-    float corner = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-    float across = fract(sin(dot(cell + vec3(1.0, 0.0, 0.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-    float up = fract(sin(dot(cell + vec3(0.0, 1.0, 0.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-    return mix(mix(corner, across, smoothed.x), up, smoothed.y * 0.5);
+    vec2 offset = vec2(1.0, 0.0);
+    float near = mix(
+      mix(daluangCellRandom(cell), daluangCellRandom(cell + offset.xyy), smoothed.x),
+      mix(daluangCellRandom(cell + offset.yxy), daluangCellRandom(cell + offset.xxy), smoothed.x),
+      smoothed.y
+    );
+    float far = mix(
+      mix(daluangCellRandom(cell + offset.yyx), daluangCellRandom(cell + offset.xyx), smoothed.x),
+      mix(daluangCellRandom(cell + offset.yxx), daluangCellRandom(cell + offset.xxx), smoothed.x),
+      smoothed.y
+    );
+    return mix(near, far, smoothed.z);
   }
 
   /* Lit, half and shade, with an edge that wavers like a brush. */
