@@ -36,12 +36,23 @@ export function hudItems(rules: HarbourRules, state: HarbourState): HudItem[] {
   const { lives, resolved, time } = state;
   const twins = twinsLeft(depotsOf(rules, state));
   const twinItems: HudItem[] = specification.merge
-    ? [{ label: labels.hudTwins, value: String(twins), tone: twins > 0 ? "warn" : "good" }]
+    ? [{ label: labels.hudTwins, value: String(twins), tone: twins > 0 ? "warn" : "good", icon: "twins" }]
     : [];
   return [
-    { label: labels.hudCrates, value: `${resolved}/${specification.crates.length}` },
-    { label: labels.hudLives, value: String(Math.max(0, lives)), tone: lives <= 1 ? "bad" : "default" },
-    { label: labels.hudTime, value: formatTime(time), tone: time > specification.targetSeconds ? "warn" : "default" },
+    { label: labels.hudCrates, value: `${resolved}/${specification.crates.length}`, icon: "crate" },
+    {
+      label: labels.hudLives,
+      value: String(Math.max(0, lives)),
+      tone: lives <= 1 ? "bad" : "default",
+      icon: "lives",
+      total: specification.lives,
+    },
+    {
+      label: labels.hudTime,
+      value: formatTime(time),
+      tone: time > specification.targetSeconds ? "warn" : "default",
+      icon: "time",
+    },
     ...twinItems,
   ];
 }

@@ -11,7 +11,8 @@
   background-color: color-mix(in srgb, --value(--color-*) calc(--modifier(integer) * 1%), var(--bg-canvas));
 }
 
-@custom-variant dark (&:where(.dark, .dark *, [data-mode="dark"], [data-mode="dark"] *));
+/* A game stage lit by day stays in daylight on a dark site, HUD and all (see games/stage-tone.ts). */
+@custom-variant dark (&:where(.dark, .dark *, [data-mode="dark"], [data-mode="dark"] *):not(:where([data-stage-tone="day"], [data-stage-tone="day"] *)));
 @import "katex/dist/katex.min.css";
 
 /* =========================================================
@@ -242,6 +243,94 @@
   --gold-ink: var(--accent-gold);
 }
 
+/*
+ * HUD daluang: a game's lettering sits on see-through sheets of bark paper over the scene, never on flat web pills.
+ * Three tiers by weight (1 the warehouse board, 2 the goal and the counters, 3 the tags in the world); the scene shows
+ * faintly through all of them. Short bark fibres lying every way (pale by day, faint shadows at night), a pale rim
+ * by day and a lamp-warm one at night, a soft shadow. tests/e2e/hud-surface.spec.ts reads the alpha of each tier back.
+ */
+:root {
+  --hud-paper: var(--bg-surface);
+  --hud-rim: rgb(255 255 255 / 0.6);
+  --hud-fibre-day: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45 0.12' numOctaves='2' seed='3' stitchTiles='stitch' result='a'/%3E%3CfeColorMatrix in='a' values='0 0 0 0 0.35 0 0 0 0 0.24 0 0 0 0 0.12 0 0 0 0.9 -0.48' result='b'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.12 0.45' numOctaves='2' seed='11' stitchTiles='stitch' result='c'/%3E%3CfeColorMatrix in='c' values='0 0 0 0 0.35 0 0 0 0 0.24 0 0 0 0 0.12 0 0 0 0.9 -0.48' result='d'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='d'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --hud-fibre-night: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45 0.12' numOctaves='2' seed='3' stitchTiles='stitch' result='a'/%3E%3CfeColorMatrix in='a' values='0 0 0 0 0.02 0 0 0 0 0.03 0 0 0 0 0.08 0 0 0 0.35 -0.19' result='b'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.12 0.45' numOctaves='2' seed='11' stitchTiles='stitch' result='c'/%3E%3CfeColorMatrix in='c' values='0 0 0 0 0.02 0 0 0 0 0.03 0 0 0 0 0.08 0 0 0 0.35 -0.19' result='d'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='d'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --hud-fibre: var(--hud-fibre-day);
+  --hud-torn-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='6'%3E%3Cpath d='M0 6V3l3-1.5 2 1 4-2.5 3 2 2-.5 4 1.5 3-2 4 1 2-1.5 3 2 2-1 4 1.5V6z'/%3E%3C/svg%3E");
+}
+
+.dark,
+[data-mode="dark"] {
+  --hud-paper: color-mix(in srgb, var(--bg-elevated) 72%, #1b2c5c);
+  --hud-rim: rgb(255 217 160 / 0.25);
+  --hud-fibre: var(--hud-fibre-night);
+}
+
+[data-stage-tone="day"] {
+  --hud-paper: var(--bg-surface);
+  --hud-rim: rgb(255 255 255 / 0.6);
+  --hud-fibre: var(--hud-fibre-day);
+  --on-accent: #ffffff;
+}
+
+@utility hud-paper {
+  background-color: color-mix(in srgb, var(--hud-paper) calc(var(--hud-alpha, 0.62) * 100%), transparent);
+  background-image: var(--hud-fibre);
+  background-size: 180px 180px;
+  backdrop-filter: blur(var(--hud-blur, 16px)) saturate(1.2);
+  /* Through Tailwind's shadow slot, so a ring on a pointed-at tag adds to the rim and the shadow instead of replacing them. */
+  --tw-shadow: inset 0 1px 0 var(--hud-rim), 0 10px 28px -14px rgb(0 0 0 / 0.45);
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  /*
+   * A halo of the same paper hugs every letter and picture, so the sheet stays see-through between the words while the
+   * ground right under each stroke is full paper: contrast holds over sunlit sand and lantern glow alike.
+   * Solid stamps and badges inside opt out with hud-solid.
+   */
+  text-shadow:
+    0 0 1px var(--hud-paper),
+    0 0 2px var(--hud-paper),
+    0 0 4px var(--hud-paper);
+  & svg {
+    filter: drop-shadow(0 0 1px var(--hud-paper));
+  }
+  transition: background-color 150ms ease;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+@utility hud-tier-1 {
+  --hud-alpha: 0.72;
+  --hud-blur: 20px;
+}
+@utility hud-tier-2 {
+  --hud-alpha: 0.62;
+  --hud-blur: 16px;
+}
+/* A tag in the world stays faint until it is pointed at or chosen; hud-raised lifts it. */
+@utility hud-tier-3 {
+  --hud-alpha: var(--hud-lift, 0.58);
+  --hud-blur: 10px;
+}
+@utility hud-raised {
+  --hud-lift: 0.88;
+}
+@utility hud-solid {
+  text-shadow: none;
+}
+/* The top of a sheet torn from the roll: a ragged strip of the same paper above its edge. */
+@utility hud-torn {
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 12px;
+    top: -5px;
+    height: 6px;
+    background-color: inherit;
+    mask: var(--hud-torn-edge) repeat-x bottom / 36px 6px;
+  }
+}
+
 /* Words inside figures take the readable gold too; their shapes and lines keep the bright one. */
 svg text[fill="var(--accent-gold)"] {
   fill: var(--gold-ink);
@@ -295,7 +384,9 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   position: relative;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
 /* Visible, living ambient gradient backdrop across EVERY page */
@@ -314,13 +405,25 @@ body::before {
 
 /* Distinct harmonious atmospheric tints per format page */
 .format-bg-landing {
-  background-image: radial-gradient(ellipse 80% 45% at 20% 0%, color-mix(in srgb, var(--accent-primary) 12%, transparent), transparent 70%);
+  background-image: radial-gradient(
+    ellipse 80% 45% at 20% 0%,
+    color-mix(in srgb, var(--accent-primary) 12%, transparent),
+    transparent 70%
+  );
 }
 .format-bg-interaktif {
-  background-image: radial-gradient(ellipse 80% 50% at 80% 10%, color-mix(in srgb, var(--accent-secondary) 16%, transparent), transparent 72%);
+  background-image: radial-gradient(
+    ellipse 80% 50% at 80% 10%,
+    color-mix(in srgb, var(--accent-secondary) 16%, transparent),
+    transparent 72%
+  );
 }
 .format-bg-cerpen {
-  background-image: radial-gradient(ellipse 75% 50% at 50% 0%, color-mix(in srgb, var(--accent-gold) 14%, transparent), transparent 70%);
+  background-image: radial-gradient(
+    ellipse 75% 50% at 50% 0%,
+    color-mix(in srgb, var(--accent-gold) 14%, transparent),
+    transparent 70%
+  );
 }
 .format-bg-fabel {
   background-image: radial-gradient(ellipse 85% 55% at 50% 8%, rgba(235, 193, 99, 0.16), transparent 72%);
@@ -332,7 +435,11 @@ body::before {
   background-image: radial-gradient(ellipse 65% 50% at 50% 5%, rgba(217, 155, 38, 0.16), transparent 68%);
 }
 .format-bg-sokrates {
-  background-image: radial-gradient(ellipse 75% 50% at 25% 12%, color-mix(in srgb, var(--accent-primary) 15%, transparent), transparent 70%);
+  background-image: radial-gradient(
+    ellipse 75% 50% at 25% 12%,
+    color-mix(in srgb, var(--accent-primary) 15%, transparent),
+    transparent 70%
+  );
 }
 .format-bg-utas {
   background-image: radial-gradient(ellipse 75% 50% at 75% 8%, rgba(56, 189, 248, 0.12), transparent 70%);
@@ -356,13 +463,25 @@ body::before {
   background-image: radial-gradient(ellipse 80% 50% at 50% 6%, rgba(99, 102, 241, 0.16), transparent 72%);
 }
 .format-bg-faq {
-  background-image: radial-gradient(ellipse 75% 50% at 15% 12%, color-mix(in srgb, var(--accent-secondary) 13%, transparent), transparent 70%);
+  background-image: radial-gradient(
+    ellipse 75% 50% at 15% 12%,
+    color-mix(in srgb, var(--accent-secondary) 13%, transparent),
+    transparent 70%
+  );
 }
 .format-bg-pelajari {
-  background-image: radial-gradient(ellipse 75% 50% at 50% 4%, color-mix(in srgb, var(--accent-gold) 10%, transparent), transparent 70%);
+  background-image: radial-gradient(
+    ellipse 75% 50% at 50% 4%,
+    color-mix(in srgb, var(--accent-gold) 10%, transparent),
+    transparent 70%
+  );
 }
 .format-bg-permainan {
-  background-image: radial-gradient(ellipse 85% 50% at 50% 0%, color-mix(in srgb, var(--accent-primary) 13%, transparent), transparent 72%);
+  background-image: radial-gradient(
+    ellipse 85% 50% at 50% 0%,
+    color-mix(in srgb, var(--accent-primary) 13%, transparent),
+    transparent 72%
+  );
 }
 
 .font-display {
@@ -423,7 +542,10 @@ body::before {
   );
   border: 1px solid var(--border-hairline);
   box-shadow: var(--shadow-tactile);
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
 .paper-card-interactive:hover {
@@ -520,11 +642,31 @@ body::before {
   transform-origin: 50% 100%;
 }
 
-.hero-layer[data-layer="sky"] { --sway: 12px; --bob: 0px; --idle: 28s; }
-.hero-layer[data-layer="far"] { --sway: -6px; --bob: -3px; --idle: 15s; }
-.hero-layer[data-layer="mid"] { --sway: 8px; --bob: -2px; --idle: 12s; }
-.hero-layer[data-layer="village"] { --sway: -5px; --bob: -4px; --idle: 9s; }
-.hero-layer[data-layer="front"] { --sway: 4px; --bob: 3px; --idle: 7s; }
+.hero-layer[data-layer="sky"] {
+  --sway: 12px;
+  --bob: 0px;
+  --idle: 28s;
+}
+.hero-layer[data-layer="far"] {
+  --sway: -6px;
+  --bob: -3px;
+  --idle: 15s;
+}
+.hero-layer[data-layer="mid"] {
+  --sway: 8px;
+  --bob: -2px;
+  --idle: 12s;
+}
+.hero-layer[data-layer="village"] {
+  --sway: -5px;
+  --bob: -4px;
+  --idle: 9s;
+}
+.hero-layer[data-layer="front"] {
+  --sway: 4px;
+  --bob: 3px;
+  --idle: 7s;
+}
 
 @keyframes hero-idle {
   from {
@@ -709,7 +851,9 @@ body::before {
   }
 }
 .story-para {
-  transition: opacity 0.24s ease, background-color 0.24s ease;
+  transition:
+    opacity 0.24s ease,
+    background-color 0.24s ease;
   padding: 0.45rem 0.75rem;
   margin-left: -0.75rem;
   margin-right: -0.75rem;
@@ -733,7 +877,8 @@ h3 .katex {
 }
 
 @keyframes floatSlow {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {

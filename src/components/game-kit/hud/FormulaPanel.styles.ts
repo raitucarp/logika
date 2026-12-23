@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority";
 export const formulaPanel = {
   chosenNote: cva("px-1 text-xs font-semibold leading-snug text-ink-soft sm:hidden"),
   sheet: cva(
-    "pointer-events-auto absolute bottom-14 left-3 z-10 sm:bottom-3 w-[min(21rem,calc(100%-1.5rem))] rounded-2xl border border-line-strong bg-elevated/88 p-3 text-ink shadow-[0_6px_20px_rgb(24_28_38/0.18)] backdrop-blur-md sm:w-[min(21rem,46%)]"
+    "pointer-events-auto absolute bottom-14 left-3 z-10 sm:bottom-3 w-[min(21rem,calc(100%-1.5rem))] hud-paper hud-tier-1 hud-torn rounded-2xl border border-line-strong p-3 text-ink sm:w-[min(21rem,46%)]"
   ),
   header: cva("flex flex-wrap items-center gap-2 [&>button:first-child]:mr-auto"),
   title: cva(
@@ -13,8 +13,8 @@ export const formulaPanel = {
   toggle: cva("rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors", {
     variants: {
       state: {
-        on: "border-primary bg-primary text-on-accent",
-        off: "border-line-strong bg-surface text-ink-soft hover:text-ink",
+        on: "hud-solid border-primary bg-primary text-on-accent",
+        off: "border-line-strong bg-transparent text-ink-soft hover:text-ink",
       },
     },
   }),
@@ -22,8 +22,8 @@ export const formulaPanel = {
   soundToggle: cva("grid size-7 place-items-center rounded-full border text-sm transition-colors", {
     variants: {
       state: {
-        on: "border-primary bg-primary text-on-accent",
-        off: "border-line-strong bg-surface text-ink-soft hover:text-ink",
+        on: "hud-solid border-primary bg-primary text-on-accent",
+        off: "border-line-strong bg-transparent text-ink-soft hover:text-ink",
       },
     },
   }),
@@ -33,7 +33,7 @@ export const formulaPanel = {
     variants: { state: { open: "", closed: "opacity-45 line-through" } },
   }),
   chosen: cva(
-    "mt-2 flex flex-wrap items-center gap-x-1.5 rounded-xl border border-line bg-surface/80 px-2.5 py-1.5 text-[clamp(0.8rem,1.1vw,0.9rem)]"
+    "mt-2 flex flex-wrap items-center gap-x-1.5 rounded-xl border border-line bg-surface/55 px-2.5 py-1.5 text-[clamp(0.8rem,1.1vw,0.9rem)]"
   ),
   chosenName: cva("mr-1.5 text-xs font-semibold uppercase tracking-wide text-ink-muted"),
   rows: cva("mt-2 grid max-h-[38vh] gap-1.5 overflow-y-auto py-0.5 pr-1"),
@@ -41,7 +41,7 @@ export const formulaPanel = {
     variants: { state: { open: "", closed: "opacity-55" } },
   }),
   number: cva(
-    "inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-[0.7rem] font-bold text-canvas tabular-nums"
+    "hud-solid inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-[0.7rem] font-bold text-canvas tabular-nums"
   ),
   formula: cva("font-mono-code"),
   builder: cva("inline-flex flex-wrap items-center gap-[0.3em]"),

@@ -53,10 +53,16 @@ export interface StagePointer {
   readonly clientY: number;
 }
 
+/** The picture a counter wears over the board: a crate, a lamp per life, an hourglass, a pair of warehouses. */
+export type HudIcon = "crate" | "lives" | "time" | "twins";
+
 export interface HudItem {
   readonly label: string;
   readonly value: string;
   readonly tone?: "default" | "good" | "warn" | "bad";
+  readonly icon?: HudIcon;
+  /** For lives: how many the level began with, so the spent ones show as lamps gone out. */
+  readonly total?: number;
 }
 
 export type ToastTone = "good" | "bad" | "info";

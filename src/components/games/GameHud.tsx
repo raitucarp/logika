@@ -5,6 +5,7 @@ import gamesCopy from "@/data/copy/games.json";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE, POLITE_UPDATES, STATUS_ROLE } from "@/components/ui/attributes";
 import type { HudItem, ToastTone } from "./engine/types";
+import { HudChip } from "./HudChip";
 import { hud as hudStyles } from "./IsometricGameShell.styles";
 
 const { levelLabel, menuButton, restartButton } = gamesCopy;
@@ -24,13 +25,6 @@ interface GameHudProps {
   readonly onRestart: () => void;
   readonly onMenu: () => void;
 }
-
-const HudChip = ({ label, value, tone = "default" }: HudItem) => (
-  <span className={hudStyles.chip({ tone })}>
-    <span className={hudStyles.chipLabel()}>{label}</span>
-    {value}
-  </span>
-);
 
 const ToastBanner = ({ text, tone }: GameToast) => (
   <div className={hudStyles.toast({ tone })} role={STATUS_ROLE}>

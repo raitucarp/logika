@@ -139,7 +139,7 @@ src/
   app/              Halaman dan rute (beranda, peta, jelajah, kamus, ulang ingat, profil, tentang, bantuan, privasi, ketentuan, lisensi, bab, materi)
   components/
     formats/        Tampilan ke-17 bentuk materi
-    games/          Permainan isometrik; engine/ berisi mesin three.js bersama, scene-games.ts menandai permainan yang sudah pindah ke adegan React Three Fiber
+    games/          Permainan isometrik; engine/ berisi mesin three.js bersama, scene-games.ts menandai permainan yang sudah pindah ke adegan React Three Fiber; HUD di atas permainan berupa kertas daluang tembus pandang tiga tingkat dengan halo huruf dan chip berikon, bernada siang atau malam mengikuti panggungnya (stage-tone.ts), bukan tema situs
     assembly3d/     Diorama Panduan Rakit (three.js)
     home/           Beranda: panorama dan penjelajah topik
     glossary/       Kamus Simbol: pencarian dan kartu entri

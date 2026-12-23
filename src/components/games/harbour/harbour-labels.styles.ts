@@ -4,9 +4,9 @@ import { cva } from "class-variance-authority";
  * Lettering laid over the harbour: crisp page text, never drawn into the scene, so the ink pass cannot smear it. It
  * follows the site's theme, so the coloured formulas keep their contrast by day and by night.
  */
-/** A small sheet of daluang pinned over the scene: see-through and blurred behind, with the site's own inks. */
+/** A small sheet of daluang pinned over the scene, the faintest tier of the HUD until pointed at or chosen. */
 const TAG =
-  "pointer-events-none flex select-none whitespace-nowrap rounded-[0.5em] border bg-elevated/90 px-[0.5em] py-[0.3em] leading-tight text-ink shadow-[0_0.15em_0.6em_rgb(24_28_38/0.25)] backdrop-blur-sm transition-[border-color,box-shadow,opacity] duration-150";
+  "hud-paper hud-tier-3 pointer-events-none flex select-none whitespace-nowrap rounded-[0.5em] border px-[0.5em] py-[0.3em] leading-tight text-ink transition-[border-color,box-shadow,opacity,background-color] duration-150 motion-reduce:transition-none";
 
 export const harbourLabels = {
   /** The set written on a warehouse's signboard, with the number key that sends a crate there. */
@@ -14,8 +14,8 @@ export const harbourLabels = {
     variants: {
       state: {
         open: "border-line-strong",
-        hovered: "border-gold ring-[0.18em] ring-gold/45",
-        picked: "border-secondary ring-[0.2em] ring-secondary/40",
+        hovered: "hud-raised border-gold ring-[0.18em] ring-gold/45",
+        picked: "hud-raised border-secondary ring-[0.2em] ring-secondary/40",
         closed: "border-line opacity-60",
       },
     },
@@ -28,7 +28,7 @@ export const harbourLabels = {
     defaultVariants: { rank: "own" },
   }),
   badge: cva(
-    "inline-flex h-[1.45em] min-w-[1.45em] shrink-0 items-center justify-center rounded-full font-mono-code text-[0.82em] font-bold tabular-nums",
+    "hud-solid inline-flex h-[1.45em] min-w-[1.45em] shrink-0 items-center justify-center rounded-full font-mono-code text-[0.82em] font-bold tabular-nums",
     {
       variants: { state: { open: "bg-ink text-canvas", closed: "bg-ink-muted text-canvas" } },
       defaultVariants: { state: "open" },
@@ -39,8 +39,8 @@ export const harbourLabels = {
     variants: {
       state: {
         idle: "border-line-strong",
-        hovered: "border-gold ring-[0.18em] ring-gold/45",
-        chosen: "border-primary ring-[0.22em] ring-primary/40",
+        hovered: "hud-raised border-gold ring-[0.18em] ring-gold/45",
+        chosen: "hud-raised border-primary ring-[0.22em] ring-primary/40",
       },
     },
     defaultVariants: { state: "idle" },
@@ -52,7 +52,9 @@ export const harbourLabels = {
   detailLead: cva("font-bold text-ink"),
   boatTitle: cva("inline-flex items-center gap-[0.35em] [&>svg]:size-[1.25em] [&>svg]:text-primary"),
   boat: cva(`${TAG} flex-col items-start font-semibold`, {
-    variants: { state: { idle: "border-secondary/60", hovered: "border-secondary ring-[0.18em] ring-secondary/40" } },
+    variants: {
+      state: { idle: "border-secondary/60", hovered: "hud-raised border-secondary ring-[0.18em] ring-secondary/40" },
+    },
     defaultVariants: { state: "idle" },
   }),
   /** A cross for a mistake, +1 for a crate home: it rises and fades where it happened. */

@@ -55,7 +55,7 @@ describe("pointer and opening", () => {
     const { events } = begin(tipped, createState(tipped));
     expect(eventsOfType(events, "hud")).toHaveLength(1);
     expect(toastTexts(events)).toEqual(["Klik peti."]);
-    expect(eventsOfType(events, "hud")[0].items[0]).toEqual({ label: LABELS.hudCrates, value: "0/3" });
+    expect(eventsOfType(events, "hud")[0].items[0]).toEqual({ label: LABELS.hudCrates, value: "0/3", icon: "crate" });
   });
 
   it("accepts every level of the game as harbour data", () => {
