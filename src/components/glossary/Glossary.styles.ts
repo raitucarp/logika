@@ -36,6 +36,16 @@ export const glossary = {
 /** One entry: the symbol on its own line, then its name, reading, meaning and topic. */
 export const glossaryCard = {
   root: cva("paper-card flex scroll-mt-24 flex-col gap-3 rounded-2xl p-5 target:ring-2 target:ring-primary"),
+  /** Holds the picture in its own flow, so the text wraps beside it and the topic line stays below. */
+  body: cva("flow-root space-y-3"),
+  /**
+   * A small paper card pinned in the corner: the text flows around it, never under it. The shadow follows the torn
+   * edge, and at night the paper is dimmed a little so it reads as pasted on, not as a light.
+   */
+  picture: cva(
+    "float-right mb-1 ml-3 size-24 drop-shadow-[0_6px_6px_rgba(24,28,38,0.22)] sm:size-26 dark:brightness-90 dark:drop-shadow-[0_8px_10px_rgba(0,0,0,0.7)]",
+    { variants: { tilt: { left: "-rotate-2", right: "rotate-[1.5deg]" } } }
+  ),
   symbol: cva("overflow-x-auto py-1 text-2xl leading-none"),
   name: cva("font-display text-lg font-bold leading-snug"),
   english: cva("mt-0.5 block font-sans text-xs font-normal italic text-ink-muted"),

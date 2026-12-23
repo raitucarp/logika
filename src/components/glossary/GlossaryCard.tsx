@@ -1,17 +1,34 @@
 import React from "react";
+import { replace, size } from "lodash-es";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
+import { LAZY_LOADING } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import pagesCopy from "@/data/copy/pages.json";
 import type { GlossaryEntry } from "@/data/glossary";
+import { glossaryPictureSource } from "@/data/glossary-pictures";
 import { glossaryCard as glossaryCardStyles } from "./Glossary.styles";
-import type { GlossaryCardData } from "./glossaryData";
+import { plainMeaning, type GlossaryCardData } from "./glossaryData";
 
-const { readingPrefix, topicPrefix } = pagesCopy.kamus;
+const { readingPrefix, topicPrefix, pictureDescription } = pagesCopy.kamus;
 const ENGLISH = "en";
+/** The width and height are fixed, so the card keeps its shape while the picture loads. */
+const PICTURE_FRAME = { width: 104, height: 104, loading: LAZY_LOADING, decoding: "async" } as const;
 
 interface EntryPartProps {
   readonly entry: GlossaryEntry;
+}
+
+/** The entry's small paper-card picture in the top corner; an entry without one shows nothing here. */
+function EntryPicture({ entry }: EntryPartProps) {
+  const { id } = entry;
+  const source = glossaryPictureSource(id);
+  if (!source) return null;
+  const description = replace(pictureDescription, "{meaning}", plainMeaning(entry));
+  const isEvenLength = size(id) % 2 === 0;
+  const tilt = isEvenLength ? "left" : "right";
+  const pictureClassName = glossaryCardStyles.picture({ tilt });
+  return <img src={source} alt={description} {...PICTURE_FRAME} className={pictureClassName} />;
 }
 
 /** The symbol itself, large; a term has none. */
@@ -73,6 +90,13 @@ const CardArticle = ({ id, children }: CardArticleProps) => (
   </article>
 );
 
+interface CardBodyProps {
+  readonly children: React.ReactNode;
+}
+
+/** Everything above the topic line, which wraps around the picture. */
+const CardBody = ({ children }: CardBodyProps) => <div className={glossaryCardStyles.body()}>{children}</div>;
+
 interface GlossaryCardProps {
   readonly card: GlossaryCardData;
 }
@@ -82,10 +106,13 @@ export function GlossaryCard({ card: { entry, topicTitle, topicHref } }: Glossar
   const { id, meaning } = entry;
   return (
     <CardArticle id={id}>
-      <EntrySymbol entry={entry} />
-      <EntryName entry={entry} />
-      <EntryReading entry={entry} />
-      <EntryMeaning meaning={meaning} />
+      <CardBody>
+        <EntryPicture entry={entry} />
+        <EntrySymbol entry={entry} />
+        <EntryName entry={entry} />
+        <EntryReading entry={entry} />
+        <EntryMeaning meaning={meaning} />
+      </CardBody>
       <TopicLine topicTitle={topicTitle} topicHref={topicHref} />
     </CardArticle>
   );

@@ -51,7 +51,7 @@ Setiap bentuk materi diunduh hanya saat dibuka. Simulasi, animasi, diorama, dan 
 
 ## Kamus Simbol
 
-Halaman [Kamus Simbol](https://logika.raitucarp.name/kamus/) mengumpulkan 58 simbol dan 47 istilah dari kelima bab yang sudah terbuka. Setiap simbol disertai cara baca, arti singkat, dan padanan Inggrisnya, dan setiap entri menunjuk ke bagian yang memperkenalkannya. Pencariannya menerima nama Indonesia, nama Inggris, atau simbolnya langsung (misalnya `∩`).
+Halaman [Kamus Simbol](https://logika.raitucarp.name/kamus/) mengumpulkan 58 simbol dan 47 istilah dari kelima bab yang sudah terbuka. Setiap simbol disertai cara baca, arti singkat, dan padanan Inggrisnya, dan setiap entri menunjuk ke bagian yang memperkenalkannya. Pencariannya menerima nama Indonesia, nama Inggris, atau simbolnya langsung (misalnya `∩`). Kartunya kini berilustrasi: hampir setiap entri memuat gambar tinta kecil di atas kertas daluang bertepi sobek, ditempel di pojok kanan atas kartu (`public/images/kamus/<id entri>.webp`). Tes memastikan setiap entri punya gambarnya, kecuali entri yang gambarnya sedang dibuat ulang dan tercatat di `src/data/glossary-pictures.ts`.
 
 ## Ulang Ingat
 
