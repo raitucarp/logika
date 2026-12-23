@@ -1,5 +1,5 @@
 import React from "react";
-import { replace, size } from "lodash-es";
+import { replace } from "lodash-es";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
 import { LAZY_LOADING } from "@/components/ui/attributes";
@@ -19,15 +19,13 @@ interface EntryPartProps {
   readonly entry: GlossaryEntry;
 }
 
-/** The entry's small paper-card picture in the top corner; an entry without one shows nothing here. */
+/** The entry's small ink picture in the top corner; an entry without one shows nothing here. */
 function EntryPicture({ entry }: EntryPartProps) {
   const { id } = entry;
   const source = glossaryPictureSource(id);
   if (!source) return null;
   const description = replace(pictureDescription, "{meaning}", plainMeaning(entry));
-  const isEvenLength = size(id) % 2 === 0;
-  const tilt = isEvenLength ? "left" : "right";
-  const pictureClassName = glossaryCardStyles.picture({ tilt });
+  const pictureClassName = glossaryCardStyles.picture();
   return <img src={source} alt={description} {...PICTURE_FRAME} className={pictureClassName} />;
 }
 

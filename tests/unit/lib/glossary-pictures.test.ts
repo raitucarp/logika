@@ -13,6 +13,11 @@ import {
 /** Every entry has its picture on disk, except the ones listed as pending; no picture is left without an entry. */
 const PICTURE_FOLDER = path.join("public", GLOSSARY_PICTURE_FOLDER);
 const PICTURE_EXTENSION = ".webp";
+/**
+ * The pending list may only shrink. Lower this number every time a redrawn picture goes in, so an entry from a new
+ * chapter cannot pass without its picture by being added to the pending list.
+ */
+const MOST_PENDING_PICTURES = 3;
 
 const readEntryId = ({ id }: GlossaryEntry) => id;
 const ENTRY_IDS = map(GLOSSARY_ENTRIES, readEntryId);
@@ -24,6 +29,10 @@ const isEntryId = (id: string) => includes(ENTRY_IDS, id);
 const pictureFileIds = () => map(readdirSync(PICTURE_FOLDER).filter(isPictureFile), idOfPictureFile);
 
 describe("glossary pictures", () => {
+  it("never lets the pending list grow", () => {
+    expect(PENDING_GLOSSARY_PICTURE_IDS.length).toBeLessThanOrEqual(MOST_PENDING_PICTURES);
+  });
+
   it("lists only real entries as pending, each once", () => {
     expect(PENDING_GLOSSARY_PICTURE_IDS.filter(isEntryId)).toEqual(PENDING_GLOSSARY_PICTURE_IDS);
     expect(uniq(PENDING_GLOSSARY_PICTURE_IDS)).toHaveLength(PENDING_GLOSSARY_PICTURE_IDS.length);

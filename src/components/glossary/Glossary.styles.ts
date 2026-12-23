@@ -39,13 +39,13 @@ export const glossaryCard = {
   /** Holds the picture in its own flow, so the text wraps beside it and the topic line stays below. */
   body: cva("flow-root space-y-3"),
   /**
-   * A small paper card pinned in the corner: the text flows around it, never under it. The shadow follows the torn
-   * edge, and at night the paper is dimmed a little so it reads as pasted on, not as a light.
+   * The picture sits straight on the card, the text flowing around it, never under it. At night the brown ink would
+   * sink into the dark card, so a thin paper-coloured halo traces it, slightly dimmed.
    */
-  picture: cva(
-    "float-right mb-1 ml-3 size-24 drop-shadow-[0_6px_6px_rgba(24,28,38,0.22)] sm:size-26 dark:brightness-90 dark:drop-shadow-[0_8px_10px_rgba(0,0,0,0.7)]",
-    { variants: { tilt: { left: "-rotate-2", right: "rotate-[1.5deg]" } } }
-  ),
+  picture: cva([
+    "float-right mb-1 ml-3 size-24 sm:size-26",
+    "dark:[filter:brightness(0.92)_drop-shadow(0_0_1px_rgba(246,240,228,0.55))_drop-shadow(0_0_6px_rgba(246,240,228,0.12))]",
+  ]),
   symbol: cva("overflow-x-auto py-1 text-2xl leading-none"),
   name: cva("font-display text-lg font-bold leading-snug"),
   english: cva("mt-0.5 block font-sans text-xs font-normal italic text-ink-muted"),

@@ -8,15 +8,7 @@ export const GLOSSARY_PICTURE_FOLDER = "/images/kamus";
  * Entries whose picture is being redrawn: they show no picture until the new one is in place.
  * `tests/unit/lib/glossary-pictures.test.ts` checks that every other entry has its file.
  */
-export const PENDING_GLOSSARY_PICTURE_IDS: readonly string[] = [
-  "jika-dan-hanya-jika",
-  "jika-maka",
-  "bilangan-asli",
-  "bilangan-bulat-positif",
-  "dan",
-  "atau",
-  "komposisi",
-];
+export const PENDING_GLOSSARY_PICTURE_IDS: readonly string[] = ["jika-dan-hanya-jika", "dan", "atau"];
 
 const isPendingPicture = ({ id }: GlossaryEntry) => includes(PENDING_GLOSSARY_PICTURE_IDS, id);
 const readEntryId = ({ id }: GlossaryEntry) => id;
