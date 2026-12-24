@@ -17,7 +17,7 @@ const PICTURE_EXTENSION = ".webp";
  * The pending list may only shrink. Drop an id here every time its redrawn picture goes in, so an entry from a new
  * chapter cannot pass without its picture, not even by taking the place of one that was drawn.
  */
-const EVER_PENDING_IDS: readonly string[] = ["jika-dan-hanya-jika", "dan", "atau"];
+const EVER_PENDING_IDS: readonly string[] = [];
 
 const readEntryId = ({ id }: GlossaryEntry) => id;
 const ENTRY_IDS = map(GLOSSARY_ENTRIES, readEntryId);
