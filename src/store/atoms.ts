@@ -52,6 +52,8 @@ export interface XpToast {
 }
 
 export const themeSettingsAtom = atom<ThemeSettings>(DEFAULT_THEME_SETTINGS);
+/** Whether the saved appearance was read back: until then the page keeps what the early script put on it. */
+export const themeRestoredAtom = atom(false);
 export const gamificationAtom = atom<GamificationSnapshot>(DEFAULT_GAMIFICATION);
 export const xpToastAtom = atom<XpToast | null>(null);
 export const settingsDrawerOpenAtom = atom<boolean>(false);

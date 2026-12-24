@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
+import { useAtomValue, useSetAtom } from "jotai";
 import { forEach } from "lodash-es";
-import { DEFAULT_GAMIFICATION, DEFAULT_THEME_SETTINGS, type ThemeSettings, type TextScaleId } from "@/store/atoms";
+import { DEFAULT_GAMIFICATION, DEFAULT_THEME_SETTINGS, themeRestoredAtom } from "@/store/atoms";
+import type { ThemeSettings, TextScaleId } from "@/store/atoms";
 import { PROGRESS_ATTRIBUTE, PROGRESS_OFF } from "@/lib/analytics/early-scripts";
 import { useConsent } from "@/lib/analytics/hooks";
 import { loadGamificationSnapshot } from "@/lib/gamification";
@@ -16,6 +18,7 @@ type SetThemeFunction = (theme: ThemeSettings) => void;
 
 /** Restores the reader's saved appearance once, on the first visit of the session. */
 export function useStoredTheme(setTheme: SetThemeFunction) {
+  const setThemeRestored = useSetAtom(themeRestoredAtom);
   const restoreStoredTheme = () => {
     try {
       const storedJson = localStorage.getItem(THEME_STORAGE_KEY);
@@ -24,14 +27,21 @@ export function useStoredTheme(setTheme: SetThemeFunction) {
       setTheme({ ...DEFAULT_THEME_SETTINGS, ...storedTheme });
     } catch {
       // A broken or blocked store leaves the default appearance.
+    } finally {
+      setThemeRestored(true);
     }
   };
-  useEffect(restoreStoredTheme, [setTheme]);
+  useEffect(restoreStoredTheme, [setTheme, setThemeRestored]);
 }
 
-/** Puts the appearance on the document (mode, palette, font, text size) and saves it for the next visit. */
+/**
+ * Puts the appearance on the document (mode, palette, font, text size) and saves it for the next visit. Nothing is put
+ * or saved before the saved appearance is read back, or the default would replace the reader's choice.
+ */
 export function useThemeOnDocument(theme: ThemeSettings) {
+  const isThemeRestored = useAtomValue(themeRestoredAtom);
   const applyThemeToDocument = () => {
+    if (!isThemeRestored) return;
     const { documentElement: root } = document;
     const { mode, palette, font, textScale } = theme;
     const isDark = mode === "dark";
@@ -50,7 +60,7 @@ export function useThemeOnDocument(theme: ThemeSettings) {
       // A blocked store only means the choice is not remembered.
     }
   };
-  useEffect(applyThemeToDocument, [theme]);
+  useEffect(applyThemeToDocument, [theme, isThemeRestored]);
 }
 
 type SetGamificationFunction = (snapshot: GamificationSnapshot) => void;
