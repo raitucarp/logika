@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Player, type PlayerRef } from "@remotion/player";
 import { GiFilmProjector } from "react-icons/gi";
-import type { TopicContent } from "@/data/topic-schema";
+import type { TopicAnimation, TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
@@ -59,7 +59,11 @@ function usePlaybackReport(playerRef: React.RefObject<PlayerRef | null>) {
   useEffect(listenForPlayback, [playerRef]);
 }
 
-const AnimationHeader = ({ animation: { title, subtitle } }: Pick<TopicContent, "animation">) => (
+interface AnimationHeaderProps {
+  readonly animation: TopicAnimation;
+}
+
+const AnimationHeader = ({ animation: { title, subtitle } }: AnimationHeaderProps) => (
   <header className={CLASS_NAMES.header}>
     <span className={CLASS_NAMES.eyebrow}>
       <GiFilmProjector className={ICON_SIZES.md} /> {ui.eyebrow}
@@ -96,8 +100,17 @@ interface RemotionMathFormatProps {
   readonly topic: TopicContent;
 }
 
-export function RemotionMathFormat({ topic }: RemotionMathFormatProps) {
-  const { slug, animation } = topic;
+export function RemotionMathFormat({ topic: { slug, animation } }: RemotionMathFormatProps) {
+  if (!animation) return null;
+  return <AnimationStage slug={slug} animation={animation} />;
+}
+
+interface AnimationStageProps extends AnimationHeaderProps {
+  readonly slug: string;
+}
+
+/** The topic's scenes in a player, with a button to jump to each. */
+function AnimationStage({ slug, animation }: AnimationStageProps) {
   const { scenes, sceneLabels, stageLabels } = animation;
   const playerRef = useRef<PlayerRef>(null);
   const [selectedScene, setSelectedScene] = useState(0);
@@ -124,12 +137,10 @@ export function RemotionMathFormat({ topic }: RemotionMathFormatProps) {
   return (
     <Article className={CLASS_NAMES.root}>
       <AnimationHeader animation={animation} />
-
       <Box className={CLASS_NAMES.stage}>
         <Box className={CLASS_NAMES.player}>
           <Player ref={playerRef} component={CompositionComponent} inputProps={inputProps} {...PLAYER_SETTINGS} />
         </Box>
-
         <Box className={CLASS_NAMES.scenes}>{sceneButtons}</Box>
       </Box>
     </Article>

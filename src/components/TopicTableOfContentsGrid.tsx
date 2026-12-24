@@ -4,7 +4,14 @@ import React from "react";
 import { useAtomValue } from "jotai";
 import { compact, map, includes, startsWith, filter } from "lodash-es";
 import { PiArrowRightBold } from "react-icons/pi";
-import { FORMAT_SEQUENCE, PATHWAY_GROUPS, getSectionUrl, type SectionNode } from "@/data/catalog";
+import {
+  FORMAT_SEQUENCE,
+  PATHWAY_GROUPS,
+  getSectionFormats,
+  getSectionUrl,
+  isFormatPending,
+  type SectionNode,
+} from "@/data/catalog";
 import { gamificationAtom } from "@/store/atoms";
 import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
@@ -12,6 +19,7 @@ import { joinClassNames } from "@/lib/class-names";
 import pagesCopy from "@/data/copy/pages.json";
 import { topicCardsFor, type TopicCards } from "@/data/topic-cards";
 import { FormatCard } from "./topic/FormatCard";
+import { PendingFormatCard } from "./topic/PendingFormatCard";
 import { topicTableOfContentsGrid as otherTopicTableOfContentsGrid } from "./TopicTableOfContentsGrid.styles";
 import type { FormatDefinition, FormatSlug } from "@/data/catalog/types";
 
@@ -45,6 +53,9 @@ function FormatGroup({ group, section, completedKeys, themedCards }: FormatGroup
   const groupSubtitle = themedCards?.groups[key] ?? subtitle;
   const groupFormats = compact(map(slugs, createGroupFormat));
   const renderFormat = (format: FormatDefinition): React.JSX.Element => {
+    if (isFormatPending(section, format.slug)) {
+      return <PendingFormatCard key={format.slug} section={section} format={format} />;
+    }
     const isDone = includes(completedKeys, `${section.id}:${format.slug}`);
     const ownCard = themedCards?.cards[format.slug];
     return <FormatCard key={format.slug} section={section} format={format} isDone={isDone} ownCard={ownCard} />;
@@ -71,7 +82,7 @@ function TopicProgress({ section, completedKeys }: TopicProgressProps) {
   const sectionKeyPrefix = `${section.id}:`;
   const isKeyOfSection = (completionKey: string) => startsWith(completionKey, sectionKeyPrefix);
   const doneCount = filter(completedKeys, isKeyOfSection).length;
-  const progressCount = `${doneCount} ${progressMiddle} ${FORMAT_SEQUENCE.length} ${progressSuffix}`;
+  const progressCount = `${doneCount} ${progressMiddle} ${getSectionFormats(section).length} ${progressSuffix}`;
   const landingUrl = getSectionUrl(section, "landing");
   return (
     <div className={otherTopicTableOfContentsGrid.progressBar()}>

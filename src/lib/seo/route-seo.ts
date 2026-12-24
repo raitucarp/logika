@@ -2,7 +2,7 @@ import { map } from "lodash-es";
 import type { Metadata } from "next";
 import type { FormatDefinition, PartNode, SectionNode } from "@/data/catalog/types";
 import type { TopicContent } from "@/data/topic-schema";
-import { FORMAT_SEQUENCE, getSectionUrl } from "@/data/catalog";
+import { getSectionFormats, getSectionUrl } from "@/data/catalog";
 import seoCopy from "@/data/copy/seo.json";
 import { buildPageMetadata, type PageType } from "./page-metadata";
 import { breadcrumbJsonLinkedData, faqJsonLinkedData, learningResourceJsonLinkedData } from "./json-linked-data";
@@ -69,7 +69,7 @@ export function sectionSeo(part: PartNode, section: SectionNode, topic?: TopicCo
   const name = sectionTitle;
   const teaches = conceptLabelsOf(topic);
   const isPartOf = partLink;
-  const hasPart = map(FORMAT_SEQUENCE, formatLinkOf(section));
+  const hasPart = map(getSectionFormats(section), formatLinkOf(section));
   const sourceUrl = topic?.githubUrl;
   const learningResourceInput = { name, description, path, imageKey, teaches, isPartOf, hasPart, sourceUrl };
   const breadcrumbLinkedData = breadcrumbJsonLinkedData(crumbs);

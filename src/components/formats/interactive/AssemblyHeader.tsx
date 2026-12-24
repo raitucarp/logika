@@ -1,6 +1,6 @@
 import React from "react";
 import { GiWrench } from "react-icons/gi";
-import type { TopicContent } from "@/data/topic-schema";
+import type { TopicAssembly } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { AlmanacProgress } from "@/components/ui/primitives";
@@ -20,7 +20,7 @@ const CLASS_NAMES = {
   progressLine: "flex justify-between text-xs font-semibold",
 } as const;
 
-type Assembly = TopicContent["assembly"];
+type Assembly = TopicAssembly;
 
 interface ProductTitleProps {
   readonly assembly: Assembly;

@@ -4,6 +4,7 @@ import React from "react";
 import { PiBookBookmarkDuotone } from "react-icons/pi";
 import {
   FORMAT_SEQUENCE,
+  getSectionFormats,
   getSectionUrl,
   type FormatDefinition,
   type FormatSlug,
@@ -26,7 +27,7 @@ import { READING_END } from "@/lib/analytics/watch-reading";
 import { joinClassNames } from "@/lib/class-names";
 import { conceptFootnote as conceptFootnoteStyles } from "./ConceptFootnote.styles";
 import { useClaimFormatPoints } from "./use-claim-format-points";
-import { find, map } from "lodash-es";
+import { find, findIndex, map } from "lodash-es";
 
 export type { TexConceptItem } from "./footnote/ConceptCard";
 
@@ -123,11 +124,15 @@ export function ConceptFootnote({ section, formatSlug, concepts }: ConceptFootno
   const { isCompleted, claimPoints } = useClaimFormatPoints(section, currentFormat);
   const formatPointValue = formatPoints(section.id, formatSlug);
   const studyUrl = getSectionUrl(section, "pelajari");
+  const offeredFormats = getSectionFormats(section);
+  const formatNumber = findIndex(offeredFormats, { slug: formatSlug }) + 1;
 
   return (
     <FootnoteSection>
       <CompletionBanner
         currentFormat={currentFormat}
+        formatNumber={formatNumber}
+        formatCount={offeredFormats.length}
         points={formatPointValue}
         isCompleted={isCompleted}
         onClaimPoints={claimPoints}

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FORMAT_SEQUENCE, getSectionUrl } from "@/data/catalog";
+import { getSectionUrl } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { chapterConstellation as constellationStyles } from "./ChapterConstellation.styles";
 import type { TopicProgress } from "./chapter-progress";
@@ -23,7 +23,6 @@ const HALO_RADIUS = 17;
 const NUMBER_GAP = 30;
 const LINE_WIDTH = 1.5;
 const TEXT_MIDDLE = "middle";
-const FORMATS_PER_TOPIC = FORMAT_SEQUENCE.length;
 /** The stars are links, so the sky is a group of them rather than one picture. */
 const SKY_ROLE = "group";
 
@@ -48,10 +47,10 @@ interface StarProps {
 
 /** A topic as a star: brighter with every finished format, gold with a halo once the topic is complete. */
 function Star({ star }: StarProps) {
-  const { section, x, y, number, share, doneFormats, isComplete } = star;
+  const { section, x, y, number, share, doneFormats, formatCount, isComplete } = star;
   const radius = between(DIMMEST_STAR.radius, BRIGHTEST_STAR.radius, share);
   const opacity = between(DIMMEST_STAR.opacity, BRIGHTEST_STAR.opacity, share);
-  const starLabel = `${number}. ${section.title}: ${doneFormats} ${progressMiddle} ${FORMATS_PER_TOPIC} ${starFormatsSuffix}`;
+  const starLabel = `${number}. ${section.title}: ${doneFormats} ${progressMiddle} ${formatCount} ${starFormatsSuffix}`;
   const halo = isComplete ? <circle cx={x} cy={y} r={HALO_RADIUS} className={constellationStyles.halo()} /> : null;
   const numberY = y + NUMBER_GAP;
   return (

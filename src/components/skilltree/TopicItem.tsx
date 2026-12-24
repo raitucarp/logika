@@ -2,9 +2,9 @@
 
 import React from "react";
 import { AppLink } from "@/components/ui/primitives";
-import { FORMAT_SEQUENCE, getSectionUrl, type SectionNode } from "@/data/catalog";
+import { getSectionFormats, getSectionUrl, type SectionNode } from "@/data/catalog";
 import type { CurriculumNode } from "@/lib/curriculum/graph";
-import { topicLevel } from "@/lib/curriculum/mastery";
+import { sectionTopicLevel } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import type { CurriculumModel } from "./useCurriculumModel";
 import { MasteryPips } from "./MasteryPips";
@@ -43,14 +43,14 @@ export function TopicItem({ section, liveSection, model }: TopicItemProps) {
   const { id, shortTitle, title } = liveSection;
   const topicName = shortTitle || title;
   const doneFormats = model.progress.done[id];
-  const formatsLine = `${(doneFormats ?? []).length}/${FORMAT_SEQUENCE.length} ${formatsSuffix}`;
+  const formatsLine = `${(doneFormats ?? []).length}/${getSectionFormats(liveSection).length} ${formatsSuffix}`;
   return (
     <ListItem>
       <AppLink href={getSectionUrl(liveSection)} className={CLASS_NAMES.publishedTopic}>
         <ClassSpan className={CLASS_NAMES.name}>{topicName}</ClassSpan>
         <ClassSpan className={CLASS_NAMES.progress}>
           <ClassSpan className={chapterDetailStyles.topicMeta()}>{formatsLine}</ClassSpan>
-          <MasteryPips level={topicLevel(doneFormats)} />
+          <MasteryPips level={sectionTopicLevel(liveSection, model.progress.done)} />
         </ClassSpan>
       </AppLink>
     </ListItem>

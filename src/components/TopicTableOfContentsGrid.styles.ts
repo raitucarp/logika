@@ -12,6 +12,12 @@ export const topicTableOfContentsGrid = {
     variants: { done: { true: "border-secondary!", false: "" } },
     defaultVariants: { done: false },
   }),
+  /** A format the topic does not offer yet: same shape as a card, quieter, and not clickable. */
+  pendingCard: cva("paper-card flex h-full cursor-default flex-col overflow-hidden rounded-3xl opacity-75"),
+  pendingImage: cva("object-center grayscale"),
+  pendingBadge: cva(
+    "absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[12px] font-semibold text-white backdrop-blur-xs"
+  ),
   media: cva("relative h-36 overflow-hidden"),
   scrim: cva("absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"),
   indexBadge: cva(

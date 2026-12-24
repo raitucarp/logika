@@ -3,7 +3,7 @@
  * or mastered. The per-topic rates live in point-rates.ts.
  */
 import { flatMap, keyBy, sumBy, toPairs } from "lodash-es";
-import { FORMAT_SEQUENCE, OPENLOGIC_PARTS, type ChapterNode, type PartNode, type SectionNode } from "@/data/catalog";
+import { getSectionFormats, OPENLOGIC_PARTS, type ChapterNode, type PartNode, type SectionNode } from "@/data/catalog";
 import { MASTERED_LEVEL, type MasteryLevel } from "@/lib/curriculum/mastery-level";
 import {
   POINT_BONUS_RATES,
@@ -38,12 +38,12 @@ export const liveSectionsOfPart = (part: PartNode) => {
   return flatMap(chapters, liveSectionsOf);
 };
 
-/** Everything one topic can pay: all formats, its lab challenge and every star of its game. */
+/** Everything one topic can pay: every format it offers, its lab challenge and every star of its game. */
 export const sectionPotential = (section: SectionNode) => {
   const { id } = section;
   const hasChallenge = Boolean(WEIGHTS[id]?.challenge);
   const readFormatPoints = ({ slug }: FormatDefinition) => formatPoints(id, slug);
-  const formatsPotential = sumBy(FORMAT_SEQUENCE, readFormatPoints);
+  const formatsPotential = sumBy(getSectionFormats(section), readFormatPoints);
   const challengePotential = hasChallenge ? challengePoints(id) : 0;
   const starsPotential = maxStars(id) * starPoints(id);
   return formatsPotential + challengePotential + starsPotential;

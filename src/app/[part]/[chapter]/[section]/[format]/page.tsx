@@ -6,7 +6,7 @@ import { PageFrame } from "@/components/PageFrame";
 import { PageMain } from "@/components/ui/PageMain";
 import { ConceptFootnote } from "@/components/ConceptFootnote";
 import { FormatRenderer } from "@/components/formats/FormatRenderer";
-import { FORMAT_SEQUENCE, getFormatBySlug, getLiveSections, getSectionBySlugs } from "@/data/catalog";
+import { getFormatBySlug, getLiveSections, getSectionBySlugs, getSectionFormats, isFormatPending } from "@/data/catalog";
 import { getTopicContentBySlug } from "@/data/topics";
 import { JsonLinkedData } from "@/components/seo/JsonLinkedData";
 import { formatSeo } from "@/lib/seo/route-seo";
@@ -19,9 +19,10 @@ interface FormatRouteProps {
   readonly params: Promise<{ part: string; chapter: string; section: string; format: string }>;
 }
 
-const listSectionFormats = ({ partSlug: part, chapterSlug: chapter, slug: section }: SectionNode) => {
+const listSectionFormats = (sectionNode: SectionNode) => {
+  const { partSlug: part, chapterSlug: chapter, slug: section } = sectionNode;
   const createFormatParameters = ({ slug: format }: FormatDefinition) => ({ part, chapter, section, format });
-  return map(FORMAT_SEQUENCE, createFormatParameters);
+  return map(getSectionFormats(sectionNode), createFormatParameters);
 };
 
 export function generateStaticParams() {
@@ -43,7 +44,7 @@ export default async function FormatPage({ params }: FormatRouteProps) {
   const found = getSectionBySlugs(partSlug, chapterSlug, sectionSlug);
   const format = getFormatBySlug(formatSlug);
   const topic = getTopicContentBySlug(sectionSlug);
-  if (!found || !format || !topic) notFound();
+  if (!found || !format || !topic || isFormatPending(found.section, format.slug)) notFound();
 
   const { part, section } = found;
   const { jsonLinkedData } = formatSeo(part, section, format, topic);

@@ -25,6 +25,36 @@ import type {
 } from "./interactive-items";
 import type { TopicLabConfigs } from "./topic-labs";
 
+/** The labs of the "interaktif" format. */
+export type TopicInteractive = TopicLabConfigs & {
+  intro: string;
+  guideSummary: string;
+  challenge?: LabChallengeConfiguration;
+};
+
+/** The model of the "rakit" format. */
+export interface TopicAssembly {
+  productName: string;
+  productSubtitle: string;
+  serialCode: string;
+  difficulty: string;
+  estimatedMinutes: number;
+  stageVariant?: AssemblyStageVariant;
+  stageTitle?: string;
+  parts3d?: AssemblyPart3D[];
+  partsList: { code: string; name: string; quantity: string; conceptMatch: string }[];
+  steps: AssemblyStep[];
+}
+
+/** The scenes of the "animasi" format. */
+export interface TopicAnimation {
+  title: string;
+  subtitle: string;
+  sceneLabels: string[];
+  scenes: AnimationSceneData[];
+  stageLabels?: Record<string, string>;
+}
+
 export interface TopicContent {
   sectionId: string;
   slug: string;
@@ -45,11 +75,8 @@ export interface TopicContent {
     quickDemo?: QuickDemoData;
     sections: LandingSectionBlock[];
   };
-  interactive: TopicLabConfigs & {
-    intro: string;
-    guideSummary: string;
-    challenge?: LabChallengeConfiguration;
-  };
+  /** Absent while the topic's "interaktif" format is pending (see `pendingFormats` in the catalog). */
+  interactive?: TopicInteractive;
   shortStory: {
     title: string;
     subtitle: string;
@@ -102,26 +129,11 @@ export interface TopicContent {
     sections: SongSection[];
     musicalNote: string;
   };
-  assembly: {
-    productName: string;
-    productSubtitle: string;
-    serialCode: string;
-    difficulty: string;
-    estimatedMinutes: number;
-    stageVariant?: AssemblyStageVariant;
-    stageTitle?: string;
-    parts3d?: AssemblyPart3D[];
-    partsList: { code: string; name: string; quantity: string; conceptMatch: string }[];
-    steps: AssemblyStep[];
-  };
+  /** Absent while the topic's "rakit" format is pending. */
+  assembly?: TopicAssembly;
   guidedImagery: { title: string; intro: string; steps: GuidedImageryStep[] };
-  animation: {
-    title: string;
-    subtitle: string;
-    sceneLabels: string[];
-    scenes: AnimationSceneData[];
-    stageLabels?: Record<string, string>;
-  };
+  /** Absent while the topic's "animasi" format is pending. */
+  animation?: TopicAnimation;
   faq: { intro: string; items: FaqItem[] };
   learnMore: {
     introNote: string;

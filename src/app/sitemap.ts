@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { flatMap, map, filter } from "lodash-es";
-import { FORMAT_SEQUENCE, getChapterUrl, getLiveSections, getSectionUrl, OPENLOGIC_PARTS } from "@/data/catalog";
+import { getChapterUrl, getLiveSections, getSectionFormats, getSectionUrl, OPENLOGIC_PARTS } from "@/data/catalog";
 import siteCopy from "@/data/copy/site.json";
 import type { ChapterNode, FormatDefinition, PartNode, SectionNode } from "@/data/catalog/types";
 
@@ -60,7 +60,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const createTopicEntry = (section: SectionNode) => {
     const createFormatEntry = ({ slug }: FormatDefinition) =>
       entry(`${getSectionUrl(section, slug)}/`, "monthly", FORMAT_PRIORITY);
-    return [entry(`${getSectionUrl(section)}/`, "weekly", TOPIC_PRIORITY), ...map(FORMAT_SEQUENCE, createFormatEntry)];
+    return [entry(`${getSectionUrl(section)}/`, "weekly", TOPIC_PRIORITY), ...map(getSectionFormats(section), createFormatEntry)];
   };
   const topicEntries = flatMap(getLiveSections(), createTopicEntry);
   return [...staticEntries, ...partEntries, ...chapterEntries, ...topicEntries];

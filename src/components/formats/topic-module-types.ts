@@ -1,9 +1,9 @@
 "use client";
 
 import type { ComponentType } from "react";
-import type { TopicContent } from "@/data/topic-schema";
+import type { TopicInteractive } from "@/data/topic-schema";
 
-export type Interactive = TopicContent["interactive"];
+export type Interactive = TopicInteractive;
 
 export interface TopicLabsProps {
   readonly interactive: Interactive;

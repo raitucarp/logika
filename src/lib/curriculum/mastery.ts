@@ -4,7 +4,7 @@
  */
 import { constant, countBy, every, fromPairs, groupBy, map, mapValues, max, min, some } from "lodash-es";
 import { match } from "ts-pattern";
-import { FORMAT_SEQUENCE, PATHWAY_GROUPS, type SectionNode } from "@/data/catalog";
+import { FORMAT_SEQUENCE, getSectionFormats, PATHWAY_GROUPS, type SectionNode } from "@/data/catalog";
 import { parseCompletionKey } from "@/lib/completion-key";
 import {
   CURRICULUM_NODES,
@@ -59,14 +59,14 @@ export const formatsBySection = (completedKeys: readonly string[]): FormatsBySec
 
 const readFormatGroup = (formatSlug: string) => GROUP_OF_FORMAT[formatSlug];
 
-export const topicLevel = (formats: readonly string[] = NO_FORMATS): MasteryLevel => {
+/** A topic's level from the formats done; `formatCount` is how many it offers, every format unless some are pending. */
+export const topicLevel = (formats: readonly string[] = NO_FORMATS, formatCount = FORMAT_COUNT): MasteryLevel => {
   const { length: formatsDone } = formats;
   const groupCounts = countBy(formats, readFormatGroup);
-  const isComplete = formatsDone >= FORMAT_COUNT;
+  const isComplete = formatsDone >= formatCount;
   const isGroupTouched = ({ key }: PathwayGroup) => groupCounts[key] > 0;
   const isEveryGroupTouched = every(PATHWAY_GROUPS, isGroupTouched);
-  const isTouched = formatsDone > 0;
-  const topicProgress = { isComplete, isEveryGroupTouched, isTouched };
+  const topicProgress = { isComplete, isEveryGroupTouched, isTouched: formatsDone > 0 };
   return match(topicProgress)
     .returnType<MasteryLevel>()
     .with({ isComplete: true }, constant(MASTERED_LEVEL))
@@ -75,9 +75,13 @@ export const topicLevel = (formats: readonly string[] = NO_FORMATS): MasteryLeve
     .otherwise(constant(UNTOUCHED_LEVEL));
 };
 
+/** One published topic's level, measured against the formats it offers. */
+export const sectionTopicLevel = (section: SectionNode, done: FormatsBySection): MasteryLevel =>
+  topicLevel(done[section.id], getSectionFormats(section).length);
+
 /** A chapter is as far along as its least-studied published topic; touching any topic counts as level 1. */
 export const chapterLevel = (sections: readonly SectionNode[], done: FormatsBySection): MasteryLevel => {
-  const createTopicLevel = ({ id }: SectionNode) => topicLevel(done[id]);
+  const createTopicLevel = (section: SectionNode) => sectionTopicLevel(section, done);
   const topicLevels = sections.map(createTopicLevel);
   const lowestLevel = min(topicLevels) ?? UNTOUCHED_LEVEL;
   const isLevelAboveUntouchedLevel = (level: MasteryLevel) => level > UNTOUCHED_LEVEL;
@@ -99,12 +103,10 @@ export const buildProgress = (completedKeys: readonly string[]): LearnerProgress
 };
 
 /** Level of one OpenLogic section; 0 while it is unpublished. */
-export const sectionLevel = (openLogicSectionId: string, progress: LearnerProgress): MasteryLevel => {
+export const sectionLevel = (openLogicSectionId: string, { done }: LearnerProgress): MasteryLevel => {
   const section = PUBLISHED_SECTION_BY_OPEN_LOGIC_ID[openLogicSectionId];
   if (!section) return UNTOUCHED_LEVEL;
-  const { id } = section;
-  const { done } = progress;
-  return topicLevel(done[id]);
+  return sectionTopicLevel(section, done);
 };
 
 const isUnpublished = (chapterId: string) => (PUBLISHED_SECTIONS[chapterId]?.length ?? 0) === 0;

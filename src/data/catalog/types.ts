@@ -51,6 +51,8 @@ export interface SectionNode {
   /** Per-format overrides for TOC card illustrations (falls back to conventions). */
   cardImages?: Partial<Record<FormatSlug, string>>;
   questName: string;
+  /** Formats this topic does not offer yet: shown as "segera hadir", given no page, and left out of every count. */
+  pendingFormats?: FormatSlug[];
 }
 
 export interface ChapterNode {

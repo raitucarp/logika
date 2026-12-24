@@ -87,7 +87,7 @@ const NavigationGrid = ({ children }: NavigationGridProps) => (
 );
 
 export function FormatNavigationBar({ section, formatSlug }: FormatNavigationBarProps) {
-  const { previous, next } = getAdjacentFormats(formatSlug);
+  const { previous, next } = getAdjacentFormats(formatSlug, section);
   const { shortTitle } = section;
   const topicUrl = getSectionUrl(section);
   const whenPreviousCard = ({ slug, title }: FormatDefinition) => ({

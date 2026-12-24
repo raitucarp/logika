@@ -2,7 +2,7 @@
 
 import React from "react";
 import { PiGameControllerBold } from "react-icons/pi";
-import type { TopicContent } from "@/data/topic-schema";
+import type { TopicContent, TopicInteractive } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
 import { ICON_SIZES } from "@/components/ui/attributes";
@@ -19,10 +19,11 @@ const CLASS_NAMES = {
 } as const;
 
 interface LabsHeaderProps {
-  readonly topic: TopicContent;
+  readonly title: string;
+  readonly interactive: TopicInteractive;
 }
 
-const LabsHeader = ({ topic: { title, interactive } }: LabsHeaderProps) => (
+const LabsHeader = ({ title, interactive }: LabsHeaderProps) => (
   <header className={CLASS_NAMES.header}>
     <span className={CLASS_NAMES.eyebrow}>
       <PiGameControllerBold className={ICON_SIZES.md} /> {ui.eyebrow}
@@ -36,17 +37,19 @@ const LabsHeader = ({ topic: { title, interactive } }: LabsHeaderProps) => (
   </header>
 );
 
-interface InteractiveLabFormatProps extends LabsHeaderProps {
+interface InteractiveLabFormatProps {
+  readonly topic: TopicContent;
   /** The chapter of the topic: labs are downloaded a chapter at a time. */
   readonly chapterSlug: string;
 }
 
 export function InteractiveLabFormat({ topic, chapterSlug }: InteractiveLabFormatProps) {
-  const { slug, interactive } = topic;
+  const { slug, title, interactive } = topic;
+  if (!interactive) return null;
 
   return (
     <article className={CLASS_NAMES.root}>
-      <LabsHeader topic={topic} />
+      <LabsHeader title={title} interactive={interactive} />
       <TopicLabs chapterSlug={chapterSlug} slug={slug} interactive={interactive} />
     </article>
   );

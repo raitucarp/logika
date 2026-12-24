@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { map, xor } from "lodash-es";
-import type { AssemblyStageVariant, TopicContent } from "@/data/topic-schema";
+import type { AssemblyStageVariant, TopicAssembly, TopicContent } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { Assembly3DStage } from "@/components/Assembly3DStage";
 import { container, surface } from "@/components/ui/recipes";
@@ -32,7 +32,7 @@ const CLASS_NAMES = {
 const renderPartCard = (part: Part) => <PartCard key={part.code} part={part} />;
 
 /** Everything the model is made of. */
-function PartsList({ partsList }: Pick<TopicContent["assembly"], "partsList">) {
+function PartsList({ partsList }: Pick<TopicAssembly, "partsList">) {
   const partCards = partsList.map(renderPartCard);
   return (
     <section className={CLASS_NAMES.parts}>
@@ -46,8 +46,17 @@ interface AssemblyFormatProps {
   readonly topic: TopicContent;
 }
 
+interface AssemblyBuildProps {
+  readonly assembly: TopicAssembly;
+}
+
 /** The topic as a model to build: a 3D stage, its parts, and steps to tick off one by one. */
 export function AssemblyFormat({ topic: { assembly } }: AssemblyFormatProps) {
+  if (!assembly) return null;
+  return <AssemblyBuild assembly={assembly} />;
+}
+
+function AssemblyBuild({ assembly }: AssemblyBuildProps) {
   const { steps, partsList, stageTitle, parts3d, stageVariant = DEFAULT_STAGE_VARIANT } = assembly;
   const [checkedSteps, setCheckedSteps] = useState<number[]>([]);
   const doneCount = checkedSteps.length;

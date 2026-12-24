@@ -1,7 +1,7 @@
 import React from "react";
 import { GiSparkles } from "react-icons/gi";
 import { PiCheckCircleFill } from "react-icons/pi";
-import { FORMAT_SEQUENCE, getSectionUrl, type SectionNode } from "@/data/catalog";
+import { getSectionFormats, getSectionUrl, type SectionNode } from "@/data/catalog";
 import { DECORATIVE_ALT, GAMIFIED, ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { imageScrim, pill } from "@/components/ui/recipes";
@@ -17,7 +17,6 @@ const QUEST_TAG_CLASS_NAME = joinClassNames(
   realmQuestStyles.tag()
 );
 const FORMATS_DONE_CLASS_NAME = "inline-flex items-center gap-1";
-const FORMAT_TOTAL = FORMAT_SEQUENCE.length;
 
 interface RealmQuestCardProps {
   readonly section: SectionNode;
@@ -39,9 +38,10 @@ function QuestMedia({ section: { heroImage, questName }, fallbackImage }: Omit<R
   );
 }
 
-/** A bar for the formats done so far. */
-function QuestTrack({ done }: Pick<RealmQuestCardProps, "done">) {
-  const fillStyle = { width: `${(done / FORMAT_TOTAL) * 100}%` };
+/** A bar for the formats done so far, out of the formats the topic offers. */
+function QuestTrack({ section, done }: Omit<RealmQuestCardProps, "fallbackImage">) {
+  const formatTotal = getSectionFormats(section).length;
+  const fillStyle = { width: `${(done / formatTotal) * 100}%` };
   return (
     <span className={realmQuestStyles.track({ className: GAMIFIED })}>
       <span className={realmQuestStyles.fill()} style={fillStyle} />
@@ -51,13 +51,14 @@ function QuestTrack({ done }: Pick<RealmQuestCardProps, "done">) {
 
 /** The formats done, in words, beside the points the quest can give. */
 function QuestMeta({ section, done }: Omit<RealmQuestCardProps, "fallbackImage">) {
-  const isComplete = done >= FORMAT_TOTAL;
+  const formatTotal = getSectionFormats(section).length;
+  const isComplete = done >= formatTotal;
   const pointsLine = `${copy.pointsPrefix} ${formatPointCount(sectionPotential(section))} ${copy.pointsUnit}`;
   return (
     <span className={realmQuestStyles.meta({ className: GAMIFIED })}>
       <span className={FORMATS_DONE_CLASS_NAME}>
         <PiCheckCircleFill className={realmQuestStyles.check({ complete: isComplete })} /> {done} {copy.doneMiddle}{" "}
-        {FORMAT_TOTAL} {copy.doneSuffix}
+        {formatTotal} {copy.doneSuffix}
       </span>
       <span>{pointsLine}</span>
     </span>
@@ -70,7 +71,7 @@ const QuestBody = ({ section, done }: QuestBodyProps) => (
   <span className={realmQuestStyles.body()}>
     <span className={realmQuestStyles.title()}>{section.title}</span>
     <span className={realmQuestStyles.summary()}>{section.summary}</span>
-    <QuestTrack done={done} />
+    <QuestTrack section={section} done={done} />
     <QuestMeta section={section} done={done} />
   </span>
 );

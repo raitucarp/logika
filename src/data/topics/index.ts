@@ -35,6 +35,11 @@ import { POTONGAN_DEDEKIND_TOPIC } from "./potongan-dedekind";
 import { BARISAN_CAUCHY_TOPIC } from "./barisan-cauchy";
 import { RENUNGAN_ARITMETISASI_TOPIC } from "./renungan-aritmetisasi";
 import { GELANGGANG_DAN_MEDAN_TOPIC } from "./gelanggang-dan-medan";
+import { HOTEL_HILBERT_TOPIC } from "./hotel-hilbert";
+import { ALJABAR_DEDEKIND_TOPIC } from "./aljabar-dedekind";
+import { INDUKSI_DEDEKIND_TOPIC } from "./induksi-dedekind";
+import { BUKTI_DEDEKIND_TOPIC } from "./bukti-dedekind";
+import { BUKTI_SCHRODER_BERNSTEIN_TOPIC } from "./bukti-schroder-bernstein";
 
 export const PILOT_TOPICS: Record<string, TopicContent> = {
   ekstensionalitas: EKSTENSIONALITAS_TOPIC,
@@ -73,6 +78,11 @@ export const PILOT_TOPICS: Record<string, TopicContent> = {
   "barisan-cauchy": BARISAN_CAUCHY_TOPIC,
   "renungan-aritmetisasi": RENUNGAN_ARITMETISASI_TOPIC,
   "gelanggang-dan-medan": GELANGGANG_DAN_MEDAN_TOPIC,
+  "hotel-hilbert": HOTEL_HILBERT_TOPIC,
+  "aljabar-dedekind": ALJABAR_DEDEKIND_TOPIC,
+  "induksi-dedekind": INDUKSI_DEDEKIND_TOPIC,
+  "bukti-dedekind": BUKTI_DEDEKIND_TOPIC,
+  "bukti-schroder-bernstein": BUKTI_SCHRODER_BERNSTEIN_TOPIC,
 };
 
 export function getTopicContentBySlug(slug: string): TopicContent | undefined {

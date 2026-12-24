@@ -1,6 +1,6 @@
 import { flatMap, last, map, take } from "lodash-es";
 import { describe, expect, it } from "vitest";
-import { FORMAT_SEQUENCE, getLiveSections, getPartBySlug, getSectionUrl } from "@/data/catalog";
+import { getLiveSections, getPartBySlug, getSectionFormats, getSectionUrl } from "@/data/catalog";
 import type { FormatDefinition, PartNode, SectionNode } from "@/data/catalog/types";
 import { topicCardsFor } from "@/data/topic-cards";
 import { formatCrumbs, sectionCrumbs } from "@/lib/seo/page-crumbs";
@@ -15,13 +15,13 @@ interface FormatPage {
 const partOf = (section: SectionNode) => getPartBySlug(section.partSlug)!;
 const formatPagesOf = (section: SectionNode): FormatPage[] => {
   const formatPageOf = (formatDefinition: FormatDefinition) => ({ part: partOf(section), section, formatDefinition });
-  return map(FORMAT_SEQUENCE, formatPageOf);
+  return map(getSectionFormats(section), formatPageOf);
 };
 const FORMAT_PAGES = flatMap(getLiveSections(), formatPagesOf);
 
 describe("jejak halaman", () => {
-  it("mencakup ke-612 halaman bentuk materi", () => {
-    expect(FORMAT_PAGES).toHaveLength(612);
+  it("mencakup ke-677 halaman bentuk materi", () => {
+    expect(FORMAT_PAGES).toHaveLength(677);
   });
 
   it("berakhir dengan judul asli halaman, bukan nama bentuk materinya", () => {

@@ -1,6 +1,6 @@
 import { flatMap } from "lodash-es";
 import { describe, expect, it } from "vitest";
-import { FORMAT_SEQUENCE, OPENLOGIC_PARTS } from "@/data/catalog";
+import { FORMAT_SEQUENCE, getSectionFormats, OPENLOGIC_PARTS } from "@/data/catalog";
 import { getTopicContentBySlug } from "@/data/topics";
 import { WEBSITE_JSON_LINKED_DATA } from "@/lib/seo/json-linked-data";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
@@ -35,7 +35,7 @@ const createTopicPage = ({ part, section }: CreateTopicPageInput) => sectionSeo(
 const createFormatPages = ({ part, section }: CreateTopicPageInput) => {
   const formatSeoFormatDefinition = (formatDefinition: FormatDefinition) =>
     formatSeo(part, section, formatDefinition, topicOf(section.slug));
-  return FORMAT_SEQUENCE.map(formatSeoFormatDefinition);
+  return getSectionFormats(section).map(formatSeoFormatDefinition);
 };
 
 describe("search metadata and structured data", () => {

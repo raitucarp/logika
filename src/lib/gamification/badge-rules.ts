@@ -1,5 +1,6 @@
 import { match } from "ts-pattern";
-import { FORMAT_SEQUENCE } from "@/data/catalog";
+import { find } from "lodash-es";
+import { FORMAT_SEQUENCE, getLiveSections, getSectionFormats } from "@/data/catalog";
 import { isKeyOfFormat, isKeyOfSection } from "@/lib/completion-key";
 import { CURRICULUM_NODES, membersOfEntry } from "@/lib/curriculum/graph";
 import {
@@ -34,6 +35,12 @@ export * from "./badge-rule-types";
 export * from "./badge-chapters";
 
 const FORMAT_COUNT = FORMAT_SEQUENCE.length;
+
+/** How many formats a topic offers; a topic not yet published counts every format. */
+const offeredFormatCount = (sectionId: string): number => {
+  const section = find(getLiveSections(), { id: sectionId });
+  return section ? getSectionFormats(section).length : FORMAT_COUNT;
+};
 
 const countSectionCompletions = (completedKeys: readonly string[], sectionId: string): number => {
   const isKeyOfSectionCompletionKey = (completionKey: string) => isKeyOfSection(completionKey, sectionId);
@@ -73,7 +80,7 @@ export function evaluateBadgeRule(rule: BadgeRule, badgeContext: BadgeContext): 
   const whenSectionFormats = ({ sectionId, min }: WhenSectionFormatsInput) =>
     countSectionCompletions(completedKeys, sectionId) >= min;
   const whenSectionComplete = ({ sectionId }: WhenSectionCompleteInput) =>
-    countSectionCompletions(completedKeys, sectionId) >= FORMAT_COUNT;
+    countSectionCompletions(completedKeys, sectionId) >= offeredFormatCount(sectionId);
   const whenFormatsAll = ({ formats }: WhenFormatsAllInput) => formats.every(isCompletedFormat);
   const whenSectionsLevel = ({ sections, level }: WhenSectionsLevelInput) => {
     const isSectionLevelAboveLevel = (sectionId: string) => sectionLevel(sectionId, progress) >= level;

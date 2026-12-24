@@ -1,6 +1,6 @@
 /** The generated world geometry joined with the catalogue: one entry per realm, plus routes and seas. */
-import { flatMap, keyBy, uniq, filter, map, find, split, sortBy } from "lodash-es";
-import { FORMAT_SEQUENCE, OPENLOGIC_PARTS, type PartNode, type SectionNode } from "@/data/catalog";
+import { flatMap, keyBy, uniq, filter, map, find, split, sortBy, sumBy } from "lodash-es";
+import { getSectionFormats, OPENLOGIC_PARTS, type PartNode, type SectionNode } from "@/data/catalog";
 import worldMap from "@/data/catalog/world-map.json";
 import worldSpecification from "@/data/catalog/world.json";
 import type { ChapterNode } from "@/data/catalog/types";
@@ -66,9 +66,11 @@ export const liveSectionsOf = ({ chapters }: PartNode): SectionNode[] => {
 
 /** Share of all formats finished across a realm's open topics, from 0 to 1. */
 export const realmProgress = (part: PartNode, completedKeys: readonly string[]) => {
+  const liveSections = liveSectionsOf(part);
   const readId = ({ id }: SectionNode) => id;
-  const liveSectionIds = new Set(map(liveSectionsOf(part), readId));
-  const formatTotal = liveSectionIds.size * FORMAT_SEQUENCE.length;
+  const liveSectionIds = new Set(map(liveSections, readId));
+  const countOfferedFormats = (section: SectionNode) => getSectionFormats(section).length;
+  const formatTotal = sumBy(liveSections, countOfferedFormats);
   const isInLiveSectionIds = (completionKey: string) => liveSectionIds.has(split(completionKey, ":")[0]);
   const doneCount = filter(completedKeys, isInLiveSectionIds).length;
   return formatTotal ? Math.min(1, doneCount / formatTotal) : 0;

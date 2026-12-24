@@ -1,6 +1,6 @@
 import React from "react";
 import { PiCheckCircleFill, PiCheckSquareFill, PiSquareDuotone } from "react-icons/pi";
-import type { AssemblyStageVariant, TopicContent } from "@/data/topic-schema";
+import type { AssemblyStageVariant, TopicAssembly } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
@@ -21,7 +21,7 @@ const CLASS_NAMES = {
   stepTitle: "font-display text-xl font-bold",
 } as const;
 
-type Assembly = TopicContent["assembly"];
+type Assembly = TopicAssembly;
 type AssemblyPart = Assembly["partsList"][number];
 type AssemblyStep = Assembly["steps"][number];
 

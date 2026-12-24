@@ -85,21 +85,38 @@ export function getFormatBySlug(slug: string): FormatDefinition | undefined {
   return FORMAT_SEQUENCE.find(isFormatSlugOfSlug);
 }
 
+type SectionFormatSource = Pick<SectionNode, "pendingFormats">;
+
+/** Whether this topic still shows the format as "segera hadir" instead of offering it. */
+export function isFormatPending({ pendingFormats = [] }: SectionFormatSource, slug: FormatSlug): boolean {
+  return pendingFormats.includes(slug);
+}
+
+/** The formats this topic offers, in reading order: every format except the ones still pending. */
+export function getSectionFormats(section: SectionFormatSource): FormatDefinition[] {
+  const isOffered = ({ slug }: FormatDefinition) => !isFormatPending(section, slug);
+  return FORMAT_SEQUENCE.filter(isOffered);
+}
+
 export interface AdjacentFormats {
   previous: FormatDefinition | null;
   next: FormatDefinition | null;
 }
 
-/** The formats before and after this one in reading order; null past either end or for an unknown slug. */
-export function getAdjacentFormats(slug: FormatSlug): AdjacentFormats {
+/**
+ * The formats before and after this one in reading order, among the formats the topic offers;
+ * null past either end or for an unknown slug. Without a topic, every format counts.
+ */
+export function getAdjacentFormats(slug: FormatSlug, section: SectionFormatSource = {}): AdjacentFormats {
+  const formats = getSectionFormats(section);
   const isFormatSlugOfSlug = ({ slug: formatSlug }: FormatDefinition) => formatSlug === slug;
-  const formatIndex = FORMAT_SEQUENCE.findIndex(isFormatSlugOfSlug);
+  const formatIndex = formats.findIndex(isFormatSlugOfSlug);
   const isKnown = formatIndex >= 0;
   const hasPrevious = formatIndex > 0;
-  const hasNext = isKnown && formatIndex < FORMAT_SEQUENCE.length - 1;
+  const hasNext = isKnown && formatIndex < formats.length - 1;
   return {
-    previous: hasPrevious ? FORMAT_SEQUENCE[formatIndex - 1] : null,
-    next: hasNext ? FORMAT_SEQUENCE[formatIndex + 1] : null,
+    previous: hasPrevious ? formats[formatIndex - 1] : null,
+    next: hasNext ? formats[formatIndex + 1] : null,
   };
 }
 

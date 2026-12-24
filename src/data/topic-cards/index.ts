@@ -34,6 +34,11 @@ import garisReal from "./garis-real.json";
 import potonganDedekind from "./potongan-dedekind.json";
 import barisanCauchy from "./barisan-cauchy.json";
 import renunganAritmetisasi from "./renungan-aritmetisasi.json";
+import hotelHilbert from "./hotel-hilbert.json";
+import aljabarDedekind from "./aljabar-dedekind.json";
+import induksiDedekind from "./induksi-dedekind.json";
+import buktiDedekind from "./bukti-dedekind.json";
+import buktiSchroderBernstein from "./bukti-schroder-bernstein.json";
 import gelanggangDanMedan from "./gelanggang-dan-medan.json";
 
 /** A card's own title and blurb on one topic's contents page. */
@@ -91,6 +96,11 @@ const TOPIC_CARDS: Record<string, TopicCards> = {
   "potongan-dedekind": potonganDedekind,
   "barisan-cauchy": barisanCauchy,
   "renungan-aritmetisasi": renunganAritmetisasi,
+  "hotel-hilbert": hotelHilbert,
+  "aljabar-dedekind": aljabarDedekind,
+  "induksi-dedekind": induksiDedekind,
+  "bukti-dedekind": buktiDedekind,
+  "bukti-schroder-bernstein": buktiSchroderBernstein,
   "gelanggang-dan-medan": gelanggangDanMedan,
 };
 

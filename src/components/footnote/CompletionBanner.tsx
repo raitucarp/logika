@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import { PiCheckCircleFill } from "react-icons/pi";
 import { GiSparkles } from "react-icons/gi";
 import { match } from "ts-pattern";
-import { FORMAT_SEQUENCE, type FormatDefinition } from "@/data/catalog";
+import type { FormatDefinition } from "@/data/catalog";
 import { BUTTON_TYPE, GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { pill, surface, text } from "@/components/ui/recipes";
 import { joinClassNames } from "@/lib/class-names";
@@ -25,6 +25,10 @@ const DETAIL_CLASS_NAME = text({ leading: "none", className: "mt-1" });
 
 interface CompletionBannerProps {
   readonly currentFormat: FormatDefinition;
+  /** Where the format sits among the formats this topic offers, counted from one. */
+  readonly formatNumber: number;
+  /** How many formats this topic offers. */
+  readonly formatCount: number;
   /** What this format pays in this topic. */
   readonly points: number;
   readonly isCompleted: boolean;
@@ -98,10 +102,11 @@ interface BannerFrameProps {
 
 const BannerFrame = ({ children }: BannerFrameProps) => <div className={BANNER_CLASS_NAME}>{children}</div>;
 
-export function CompletionBanner({ currentFormat, points, isCompleted, onClaimPoints }: CompletionBannerProps) {
-  const { index: formatNumber, title: formatTitle } = currentFormat;
+export function CompletionBanner(props: CompletionBannerProps) {
+  const { currentFormat, formatNumber, formatCount, points, isCompleted, onClaimPoints } = props;
+  const { title: formatTitle } = currentFormat;
   const { heading, detail, buttonLabel } = bannerWordingOf(isCompleted, points);
-  const badgeLabel = `${footnote.badgePrefix} ${formatNumber} ${footnote.badgeMiddle} ${FORMAT_SEQUENCE.length} · ${formatTitle}`;
+  const badgeLabel = `${footnote.badgePrefix} ${formatNumber} ${footnote.badgeMiddle} ${formatCount} · ${formatTitle}`;
   return (
     <BannerFrame>
       <BannerMessage badgeLabel={badgeLabel} heading={heading} detail={detail} />

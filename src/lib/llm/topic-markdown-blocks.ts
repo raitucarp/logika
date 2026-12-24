@@ -1,6 +1,6 @@
 /** Markdown lines for each part of a topic; topic-markdown.ts puts them in order. */
 import { flatMap } from "lodash-es";
-import { FORMAT_SEQUENCE, getSectionUrl, type FormatSlug } from "@/data/catalog";
+import { FORMAT_SEQUENCE, getSectionFormats, getSectionUrl, type FormatSlug } from "@/data/catalog";
 import type { SectionNode } from "@/data/catalog/types";
 import seoCopy from "@/data/copy/seo.json";
 import type { FaqItem, LandingSectionBlock, LearnMoreBlock, TexConceptItem } from "@/data/topic-schema";
@@ -78,5 +78,5 @@ export const formatLinkLines = (section: SectionNode) => {
     const formatUrl = pageUrlOf(section, slug);
     return `- [${title}](${formatUrl}): ${oneLine(description)}`;
   };
-  return FORMAT_SEQUENCE.map(createFormatLinkLine);
+  return getSectionFormats(section).map(createFormatLinkLine);
 };
