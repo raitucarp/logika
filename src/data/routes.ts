@@ -11,4 +11,5 @@ export const SITE_ROUTES = {
   privacy: "/privasi/",
   terms: "/ketentuan/",
   licences: "/lisensi/",
+  releaseNotes: "/catatan-rilis/",
 } as const;

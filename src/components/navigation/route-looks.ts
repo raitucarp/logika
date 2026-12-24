@@ -13,6 +13,7 @@ import {
   GiLifeBuoy,
   GiOpenBook,
   GiPadlock,
+  GiQuillInk,
   GiScrollUnfurled,
   GiSpellBook,
   GiTreasureMap,
@@ -39,6 +40,7 @@ const ROUTE_LOOKS: Readonly<Record<string, RouteLook>> = {
   [SITE_ROUTES.privacy]: { icon: GiPadlock, tone: "muted" },
   [SITE_ROUTES.terms]: { icon: GiScrollUnfurled, tone: "muted" },
   [SITE_ROUTES.licences]: { icon: GiBookshelf, tone: "muted" },
+  [SITE_ROUTES.releaseNotes]: { icon: GiQuillInk, tone: "muted" },
 };
 
 /** Any other address is a page of the book: a part, a chapter, a topic or one of its formats. */

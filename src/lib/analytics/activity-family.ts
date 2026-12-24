@@ -43,6 +43,7 @@ const PAGE_FAMILIES: Readonly<Record<string, Omit<ActivityFamily, "place">>> = {
   privasi: { prefix: "privacy", category: "privasi" },
   ketentuan: { prefix: "terms", category: "ketentuan" },
   lisensi: { prefix: "licence", category: "lisensi" },
+  "catatan-rilis": { prefix: "releases", category: "catatan_rilis" },
 };
 const HOME_FAMILY: ActivityFamily = {
   prefix: "home",

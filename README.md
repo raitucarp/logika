@@ -57,6 +57,10 @@ Halaman [Kamus Simbol](https://logika.raitucarp.name/kamus/) mengumpulkan 58 sim
 
 Halaman [Ulang Ingat](https://logika.raitucarp.name/ulang-ingat/) adalah latihan harian lima kartu. Setiap kartu adalah simbol atau istilah Kamus Simbol dari topik yang sudah kamu mulai. Ingat artinya dulu, buka jawabannya, lalu nilai sendiri. Jadwalnya mengikuti kotak Leitner: kartu yang kamu ingat kembali 3, 7, 14, lalu 30 hari kemudian, sedangkan kartu yang terlupa kembali besok. Menuntaskan latihan hari itu memberi 15 poin sekali sehari dan ikut menjaga rangkaian hari. Jadwal kartu tersimpan di perangkat, seperti kemajuan lainnya.
 
+## Catatan Rilis
+
+Halaman [Catatan Rilis](https://logika.raitucarp.name/catatan-rilis/) mencatat apa yang baru pada setiap hari rilis, dimulai dari yang terbaru: bab, permainan, alat belajar, dan tampilan, beserta apa yang sekarang bisa kamu lakukan. Isinya ditulis tangan di `src/data/copy/release-notes.json`, dan setiap entri menyebut hash pendek commit utamanya. Tes memeriksa urutan tanggal, tautan ke halaman yang memang ada, dan, pada salinan repositori yang lengkap, bahwa setiap commit memang dibuat pada hari rilisnya. Umpan RSS tersedia di [`/catatan-rilis/feed.xml`](https://logika.raitucarp.name/catatan-rilis/feed.xml).
+
 ## Gamifikasi
 
 - **Poin yang dinamis**: nilai setiap bagian dihitung dari naskah `.tex`-nya (banyaknya definisi, teorema, bukti, contoh, rumus, dan kata) dan dari kedalaman babnya di pohon prasyarat. Bagian yang padat dan letaknya jauh di pohon bernilai lebih tinggi, tetapi setiap format tetap bernilai paling sedikit sebesar nilai dasarnya. Halaman tahap menampilkan nilai seluruh tahap dan setiap bab, sedangkan kartu bagian dan kartu format menampilkan nilainya sendiri.
@@ -136,7 +140,7 @@ Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub 
 
 ```
 src/
-  app/              Halaman dan rute (beranda, peta, jelajah, kamus, ulang ingat, profil, tentang, bantuan, privasi, ketentuan, lisensi, bab, materi)
+  app/              Halaman dan rute (beranda, peta, jelajah, kamus, ulang ingat, profil, tentang, bantuan, privasi, ketentuan, lisensi, catatan rilis dan umpan RSS-nya, bab, materi)
   components/
     formats/        Tampilan ke-17 bentuk materi
     games/          Permainan isometrik; engine/ berisi mesin three.js bersama, scene-games.ts menandai permainan yang sudah pindah ke adegan React Three Fiber; HUD di atas permainan berupa kertas daluang tembus pandang tiga tingkat dengan halo huruf dan chip berikon, bernada siang atau malam mengikuti panggungnya (stage-tone.ts), bukan tema situs
