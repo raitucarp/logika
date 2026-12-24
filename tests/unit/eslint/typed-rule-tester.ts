@@ -3,8 +3,18 @@ import { RuleTester } from "eslint";
 import { describe, it } from "vitest";
 import typescriptParser from "@typescript-eslint/parser";
 
+/**
+ * Every case parses a small TypeScript project with types, which takes seconds while the other test files run beside
+ * it: the default five seconds failed one case or another on a busy machine.
+ */
+const TYPED_CASE_TIMEOUT = 30_000;
+
+type CaseRun = () => void;
+
+const itWithTypeChecking = (caseName: string, runCase: CaseRun) => it(caseName, runCase, TYPED_CASE_TIMEOUT);
+
 RuleTester.describe = describe;
-RuleTester.it = it;
+RuleTester.it = itWithTypeChecking;
 
 const FIXTURE_DIRECTORY = path.join(import.meta.dirname, "typed-fixture");
 
