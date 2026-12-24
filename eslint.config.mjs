@@ -6,6 +6,8 @@ import { readableCode } from "./eslint/readable-code/index.mjs";
 import { BRANCHING_SELECTORS, basePrimitives, strictFolders } from "./eslint/strict-folders.mjs";
 
 const ICON_FAMILIES = "Pakai ikon Phosphor (react-icons/pi) atau Game Icons (react-icons/gi).";
+const SOFT_SHADOWS_REMOVED =
+  "PCFSoftShadowMap sudah dihapus three.js dan diganti PCFShadowMap saat bayangan pertama digambar, sesudah shader disiapkan. Pakai PCFShadowMap.";
 
 const lintConfiguration = defineConfig([
   ...nextCoreWebVitals,
@@ -50,6 +52,15 @@ const lintConfiguration = defineConfig([
           paths: [{ name: "lucide-react", message: ICON_FAMILIES }],
           patterns: [{ group: ["react-icons/*", "!react-icons/pi", "!react-icons/gi"], message: ICON_FAMILIES }],
         },
+      ],
+    },
+  },
+  {
+    /* A shadow kind three.js swaps at the first shadow pass makes every prepared shader compile again on screen. */
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        { object: "THREE", property: "PCFSoftShadowMap", message: SOFT_SHADOWS_REMOVED },
       ],
     },
   },

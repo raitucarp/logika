@@ -25,7 +25,8 @@ function createRenderer({ width, height }: StageSize) {
   renderer.setSize(width, height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   shadowMap.enabled = true;
-  shadowMap.type = THREE.PCFSoftShadowMap;
+  // three.js swaps the removed soft kind for this one at the first shadow pass, after the shaders were prepared.
+  shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   canvasElement.style.cssText = `width:100%;height:${STAGE_HEIGHT}px;display:block;touch-action:none;`;
