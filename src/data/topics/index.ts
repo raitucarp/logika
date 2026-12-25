@@ -40,6 +40,12 @@ import { ALJABAR_DEDEKIND_TOPIC } from "./aljabar-dedekind";
 import { INDUKSI_DEDEKIND_TOPIC } from "./induksi-dedekind";
 import { BUKTI_DEDEKIND_TOPIC } from "./bukti-dedekind";
 import { BUKTI_SCHRODER_BERNSTEIN_TOPIC } from "./bukti-schroder-bernstein";
+import { BAHASA_PROPOSISI_TOPIC } from "./bahasa-proposisi";
+import { FORMULA_PROPOSISI_TOPIC } from "./formula-proposisi";
+import { PRASYARAT_FORMULA_TOPIC } from "./prasyarat-formula";
+import { BARISAN_PEMBENTUKAN_TOPIC } from "./barisan-pembentukan";
+import { VALUASI_DAN_KETERPENUHAN_TOPIC } from "./valuasi-dan-keterpenuhan";
+import { GAGASAN_SEMANTIK_TOPIC } from "./gagasan-semantik";
 
 export const PILOT_TOPICS: Record<string, TopicContent> = {
   ekstensionalitas: EKSTENSIONALITAS_TOPIC,
@@ -83,6 +89,12 @@ export const PILOT_TOPICS: Record<string, TopicContent> = {
   "induksi-dedekind": INDUKSI_DEDEKIND_TOPIC,
   "bukti-dedekind": BUKTI_DEDEKIND_TOPIC,
   "bukti-schroder-bernstein": BUKTI_SCHRODER_BERNSTEIN_TOPIC,
+  "bahasa-proposisi": BAHASA_PROPOSISI_TOPIC,
+  "formula-proposisi": FORMULA_PROPOSISI_TOPIC,
+  "prasyarat-formula": PRASYARAT_FORMULA_TOPIC,
+  "barisan-pembentukan": BARISAN_PEMBENTUKAN_TOPIC,
+  "valuasi-dan-keterpenuhan": VALUASI_DAN_KETERPENUHAN_TOPIC,
+  "gagasan-semantik": GAGASAN_SEMANTIK_TOPIC,
 };
 
 export function getTopicContentBySlug(slug: string): TopicContent | undefined {

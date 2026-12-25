@@ -1,0 +1,1536 @@
+{
+  "sectionId": "prop-syn-val",
+  "slug": "valuasi-dan-keterpenuhan",
+  "partSlug": "logika-proposisional",
+  "chapterSlug": "sintaks-dan-semantik",
+  "title": "Dari Pintu Air ke Petak Terjauh",
+  "originalTitle": "Valuations and Satisfaction",
+  "texPath": "content/propositional-logic/syntax-and-semantics/valuations-sat.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/propositional-logic/syntax-and-semantics/valuations-sat.tex",
+  "concepts": [
+    {
+      "id": "val-two-values",
+      "kind": "Penjelasan",
+      "label": "Dua Nilai Kebenaran",
+      "formula": "\\{\\mathbb{T}, \\mathbb{F}\\}",
+      "summary": "Logika proposisional hanya mengenal dua nilai kebenaran: benar, ditulis $\\mathbb{T}$, dan salah, ditulis $\\mathbb{F}$. Tak ada setengah benar, tak ada \"belum tahu\". Himpunan $\\{\\mathbb{T}, \\mathbb{F}\\}$ inilah tempat semua nilai jatuh.",
+      "connectionNote": "Papan di tembuku subak Jatiluwih hanya punya dua keadaan dalam cerita ini: terangkat, sehingga air lewat, atau turun, sehingga air tertahan."
+    },
+    {
+      "id": "val-defn-valuation",
+      "kind": "Definisi",
+      "label": "Valuasi",
+      "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}",
+      "summary": "Sebuah valuasi untuk bahasa $\\mathcal{L}_0$ adalah fungsi $\\mathfrak{v}$ yang memberi $\\mathbb{T}$ atau $\\mathbb{F}$ kepada setiap variabel proposisi. Jadi valuasi adalah fungsi dari himpunan variabel proposisi $\\mathrm{PVar}$ ke himpunan $\\{\\mathbb{T}, \\mathbb{F}\\}$.",
+      "connectionNote": "Satu halaman di buku catatan Pekak Wayan, yang mencatat setiap papan tembuku hari itu terangkat atau turun, adalah satu valuasi."
+    },
+    {
+      "id": "val-all-variables",
+      "kind": "Penjelasan",
+      "label": "Semua Variabel Sekaligus",
+      "formula": "\\mathfrak{v}(p_0), \\; \\mathfrak{v}(p_1), \\; \\mathfrak{v}(p_2), \\; \\dots \\in \\{\\mathbb{T}, \\mathbb{F}\\}",
+      "summary": "Karena valuasi adalah fungsi dengan daerah asal $\\mathrm{PVar} = \\{p_0, p_1, p_2, \\dots\\}$, ia memberi nilai kepada setiap variabel, tak terhingga banyaknya, termasuk variabel yang tidak muncul dalam formula yang sedang kita pikirkan. Valuasi berbeda bila nilai satu variabel saja berbeda.",
+      "connectionNote": "Halaman catatan Pekak mencatat semua papan di seluruh subak, termasuk papan di cabang yang jauh dari petak yang sedang ditanyakan."
+    },
+    {
+      "id": "val-defn-eval-atoms",
+      "kind": "Definisi",
+      "label": "Fungsi Evaluasi: Formula Atomik",
+      "formula": "\\overline{\\mathfrak{v}}(\\bot) = \\mathbb{F}, \\qquad \\overline{\\mathfrak{v}}(\\top) = \\mathbb{T}, \\qquad \\overline{\\mathfrak{v}}(p_n) = \\mathfrak{v}(p_n)",
+      "summary": "Dari valuasi $\\mathfrak{v}$, kita mendefinisikan secara induktif fungsi evaluasi $\\overline{\\mathfrak{v}} \\colon \\mathrm{Frm}(\\mathcal{L}_0) \\to \\{\\mathbb{T}, \\mathbb{F}\\}$ yang memberi nilai kepada setiap formula. Untuk formula atomik: $\\bot$ selalu salah, $\\top$ selalu benar, dan variabel $p_n$ mendapat nilai yang diberikan valuasi.",
+      "connectionNote": "Saluran buntu tak pernah berair, pancuran mata air Batukaru selalu mengalir, dan papan tembuku mengikuti setelan hari itu."
+    },
+    {
+      "id": "val-defn-not",
+      "kind": "Definisi",
+      "label": "Klausa Negasi",
+      "formula": "\\overline{\\mathfrak{v}}(\\lnot \\varphi) = \\begin{cases} \\mathbb{T} & \\text{jika } \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F} \\\\ \\mathbb{F} & \\text{selainnya} \\end{cases}",
+      "summary": "Negasi membalik nilai: $\\lnot \\varphi$ benar tepat ketika $\\varphi$ salah, dan salah dalam keadaan lainnya.",
+      "connectionNote": "Bila papan menutup cabang kanan, air berbelok ke cabang kiri: cabang kiri berair tepat ketika cabang kanan kering."
+    },
+    {
+      "id": "val-defn-and",
+      "kind": "Definisi",
+      "label": "Klausa Konjungsi",
+      "formula": "\\overline{\\mathfrak{v}}(\\varphi \\land \\psi) = \\begin{cases} \\mathbb{T} & \\text{jika } \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T} \\text{ dan } \\overline{\\mathfrak{v}}(\\psi) = \\mathbb{T} \\\\ \\mathbb{F} & \\text{jika } \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F} \\text{ atau } \\overline{\\mathfrak{v}}(\\psi) = \\mathbb{F} \\end{cases}",
+      "summary": "Konjungsi $\\varphi \\land \\psi$ benar hanya bila kedua bagiannya benar; cukup satu bagian salah, seluruhnya salah.",
+      "connectionNote": "Dua papan berderet di satu telabah: air sampai ke petak hanya bila keduanya terangkat."
+    },
+    {
+      "id": "val-defn-or",
+      "kind": "Definisi",
+      "label": "Klausa Disjungsi",
+      "formula": "\\overline{\\mathfrak{v}}(\\varphi \\lor \\psi) = \\begin{cases} \\mathbb{T} & \\text{jika } \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T} \\text{ atau } \\overline{\\mathfrak{v}}(\\psi) = \\mathbb{T} \\\\ \\mathbb{F} & \\text{jika } \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F} \\text{ dan } \\overline{\\mathfrak{v}}(\\psi) = \\mathbb{F} \\end{cases}",
+      "summary": "Disjungsi $\\varphi \\lor \\psi$ benar bila paling sedikit satu bagiannya benar, termasuk bila keduanya benar. Ia salah hanya bila kedua bagiannya salah.",
+      "connectionNote": "Petak yang mendapat air dari dua jalan: cukup satu jalan terbuka, petak sudah berair."
+    },
+    {
+      "id": "val-defn-if",
+      "kind": "Definisi",
+      "label": "Klausa Kondisional",
+      "formula": "\\overline{\\mathfrak{v}}(\\varphi \\to \\psi) = \\begin{cases} \\mathbb{T} & \\text{jika } \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F} \\text{ atau } \\overline{\\mathfrak{v}}(\\psi) = \\mathbb{T} \\\\ \\mathbb{F} & \\text{jika } \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T} \\text{ dan } \\overline{\\mathfrak{v}}(\\psi) = \\mathbb{F} \\end{cases}",
+      "summary": "Kondisional $\\varphi \\to \\psi$ salah hanya dalam satu keadaan: bagian depannya benar dan bagian belakangnya salah. Dalam tiga keadaan lain ia benar, termasuk ketika bagian depannya salah.",
+      "connectionNote": "Aturan awig \"jika papan hulu diangkat, petak teben harus berair\" hanya dilanggar bila papan hulu terangkat tetapi petak teben kering."
+    },
+    {
+      "id": "val-defn-iff",
+      "kind": "Definisi",
+      "label": "Klausa Bikondisional",
+      "formula": "\\overline{\\mathfrak{v}}(\\varphi \\leftrightarrow \\psi) = \\begin{cases} \\mathbb{T} & \\text{jika } \\overline{\\mathfrak{v}}(\\varphi) = \\overline{\\mathfrak{v}}(\\psi) \\\\ \\mathbb{F} & \\text{jika } \\overline{\\mathfrak{v}}(\\varphi) \\neq \\overline{\\mathfrak{v}}(\\psi) \\end{cases}",
+      "summary": "Bikondisional $\\varphi \\leftrightarrow \\psi$ benar tepat ketika kedua bagiannya bernilai sama: sama-sama benar atau sama-sama salah.",
+      "connectionNote": "Dua papan kembar yang menurut kesepakatan subak harus selalu seirama: aturan ditaati bila keduanya terangkat atau keduanya turun."
+    },
+    {
+      "id": "val-truth-tables",
+      "kind": "Penjelasan",
+      "label": "Tabel Kebenaran",
+      "formula": "\\begin{array}{cc|c|c|c|c} \\varphi & \\psi & \\varphi \\land \\psi & \\varphi \\lor \\psi & \\varphi \\to \\psi & \\varphi \\leftrightarrow \\psi \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{F} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} \\end{array}",
+      "summary": "Klausa-klausa definisi itu sesuai dengan tabel kebenaran. Setiap baris tabel memuat satu kemungkinan nilai bagian-bagiannya, dan kolom kanan memuat nilai formula gabungannya. Negasi punya tabel dua baris: $\\mathbb{T}$ menjadi $\\mathbb{F}$, $\\mathbb{F}$ menjadi $\\mathbb{T}$.",
+      "connectionNote": "Lima papan kecil di dinding bale subak, masing-masing menunjukkan kapan petak berair untuk satu cara menyambung saluran."
+    },
+    {
+      "id": "val-unique-reading",
+      "kind": "Penjelasan",
+      "label": "Mengapa Definisi Induktif Ini Sah",
+      "formula": "\\varphi \\equiv (\\psi \\land \\chi) \\text{ dengan satu cara saja} \\;\\Longrightarrow\\; \\overline{\\mathfrak{v}}(\\varphi) \\text{ tunggal}",
+      "summary": "Fungsi evaluasi didefinisikan dengan induksi pada susunan formula, mengikuti definisi induktif formula. Pengantar bab ini menegaskan bahwa cara ini berhasil karena setiap formula terbaca dengan satu cara saja, sesuai sifat keterbacaan tunggal di topik prasyarat. Seandainya sebuah formula bisa dipotong dengan dua cara, ia bisa mendapat dua nilai yang berbeda.",
+      "connectionNote": "Setiap petak hanya punya satu jalur saluran yang tercatat, jadi hanya ada satu cara menelusuri dari mana airnya datang."
+    },
+    {
+      "id": "val-ex-compute",
+      "kind": "Contoh",
+      "label": "Menghitung dari Dalam ke Luar",
+      "formula": "\\mathfrak{v}(p_0) = \\mathbb{T},\\; \\mathfrak{v}(p_1) = \\mathbb{T},\\; \\mathfrak{v}(p_2) = \\mathbb{F}: \\quad \\overline{\\mathfrak{v}}\\big((p_0 \\land \\lnot p_1) \\lor p_2\\big) = \\mathbb{F}",
+      "summary": "Contoh di luar naskah. Untuk menghitung nilai $(p_0 \\land \\lnot p_1) \\lor p_2$, mulailah dari subformula terkecil. Dengan valuasi di atas: $\\overline{\\mathfrak{v}}(\\lnot p_1) = \\mathbb{F}$, jadi $\\overline{\\mathfrak{v}}(p_0 \\land \\lnot p_1) = \\mathbb{F}$, dan karena $\\overline{\\mathfrak{v}}(p_2) = \\mathbb{F}$ juga, seluruh formula bernilai $\\mathbb{F}$. Bila papan $p_1$ diturunkan, nilainya menjadi $\\mathbb{T}$.",
+      "connectionNote": "Petak Teben milik keluarga Komang berair bila air dari hulu lolos lewat tembuku tengah yang ditutup, atau pancuran barat dibuka."
+    },
+    {
+      "id": "val-prob-diamond",
+      "kind": "Latihan",
+      "label": "Latihan: Perakit Tiga Tempat",
+      "formula": "\\overline{\\mathfrak{v}}(\\diamondsuit(\\varphi, \\psi, \\chi)) = \\begin{cases} \\overline{\\mathfrak{v}}(\\psi) & \\text{jika } \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T} \\\\ \\overline{\\mathfrak{v}}(\\chi) & \\text{jika } \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F} \\end{cases}",
+      "summary": "Latihan dari naskah. Tambahkan pada $\\mathcal{L}_0$ sebuah perakit tiga tempat $\\diamondsuit$ dengan evaluasi seperti di atas, lalu tuliskan tabel kebenarannya. Tabelnya punya delapan baris, satu untuk setiap cara memberi nilai kepada $\\varphi$, $\\psi$, dan $\\chi$: hasilnya mengikuti $\\psi$ pada empat baris pertama dan mengikuti $\\chi$ pada empat baris terakhir.",
+      "connectionNote": "Tembuku pemilih: bila papan pemilih terangkat, petak diairi dari telabah timur; bila turun, dari telabah barat."
+    },
+    {
+      "id": "val-thm-local",
+      "kind": "Proposisi",
+      "label": "Teorema: Penentuan Lokal",
+      "formula": "\\mathfrak{v}_1(p_n) = \\mathfrak{v}_2(p_n) \\text{ untuk setiap } p_n \\text{ di } \\varphi \\;\\Longrightarrow\\; \\overline{\\mathfrak{v}_1}(\\varphi) = \\overline{\\mathfrak{v}_2}(\\varphi)",
+      "summary": "Misalkan valuasi $\\mathfrak{v}_1$ dan $\\mathfrak{v}_2$ sepakat pada semua variabel proposisi yang muncul di $\\varphi$. Maka $\\overline{\\mathfrak{v}_1}$ dan $\\overline{\\mathfrak{v}_2}$ juga sepakat pada $\\varphi$. Nilai sebuah formula hanya bergantung pada variabel yang benar-benar muncul di dalamnya.",
+      "connectionNote": "Apakah Petak Teben berair hanya bergantung pada papan-papan di jalur airnya. Papan di subak tetangga boleh diatur bagaimana saja."
+    },
+    {
+      "id": "val-thm-local-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti Penentuan Lokal dengan Induksi",
+      "formula": "\\varphi \\equiv \\lnot \\psi: \\quad \\overline{\\mathfrak{v}_1}(\\psi) = \\overline{\\mathfrak{v}_2}(\\psi) \\;\\Longrightarrow\\; \\overline{\\mathfrak{v}_1}(\\lnot \\psi) = \\overline{\\mathfrak{v}_2}(\\lnot \\psi)",
+      "summary": "Naskah hanya berkata \"dengan induksi pada $\\varphi$\"; ini penjabarannya. Untuk formula atomik, $\\bot$ dan $\\top$ bernilai tetap, dan $p_n$ muncul di dirinya sendiri, jadi kedua valuasi sepakat. Untuk $\\lnot \\psi$ dan $(\\psi \\ast \\chi)$, setiap variabel di $\\psi$ atau $\\chi$ juga muncul di formula gabungannya, jadi hipotesis induksi berlaku untuk bagian-bagiannya, dan klausa evaluasi hanya memakai nilai bagian-bagian itu.",
+      "connectionNote": "Komang menelusuri dari papan-papan terkecil ke petak terjauh: bila setiap cabang kecil berair sama, petak di ujungnya pun berair sama."
+    },
+    {
+      "id": "val-defn-sat",
+      "kind": "Definisi",
+      "label": "Keterpenuhan",
+      "formula": "\\mathfrak{v} \\vDash \\varphi \\qquad\\qquad \\mathfrak{v} \\nvDash \\varphi \\;:\\Longleftrightarrow\\; \\text{tidak } \\mathfrak{v} \\vDash \\varphi",
+      "summary": "Relasi keterpenuhan $\\mathfrak{v} \\vDash \\varphi$, dibaca \"$\\mathfrak{v}$ memenuhi $\\varphi$\", didefinisikan secara induktif: $\\mathfrak{v} \\nvDash \\bot$; $\\mathfrak{v} \\vDash \\top$; $\\mathfrak{v} \\vDash p_i$ jika dan hanya jika $\\mathfrak{v}(p_i) = \\mathbb{T}$; $\\mathfrak{v} \\vDash \\lnot \\psi$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\psi$; $\\mathfrak{v} \\vDash (\\psi \\land \\chi)$ jika dan hanya jika keduanya terpenuhi; $\\mathfrak{v} \\vDash (\\psi \\lor \\chi)$ jika dan hanya jika salah satunya atau keduanya terpenuhi; $\\mathfrak{v} \\vDash (\\psi \\to \\chi)$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\psi$ atau $\\mathfrak{v} \\vDash \\chi$; dan $\\mathfrak{v} \\vDash (\\psi \\leftrightarrow \\chi)$ jika dan hanya jika keduanya terpenuhi atau keduanya tidak.",
+      "connectionNote": "Setelan papan hari ini memenuhi \"Petak Teben berair\" bila lampu di Petak Teben menyala."
+    },
+    {
+      "id": "val-defn-sat-set",
+      "kind": "Definisi",
+      "label": "Memenuhi Sebuah Himpunan Formula",
+      "formula": "\\mathfrak{v} \\vDash \\Gamma \\;:\\Longleftrightarrow\\; \\mathfrak{v} \\vDash \\varphi \\text{ untuk setiap } \\varphi \\in \\Gamma",
+      "summary": "Bila $\\Gamma$ himpunan formula, $\\mathfrak{v} \\vDash \\Gamma$ berarti $\\mathfrak{v}$ memenuhi setiap formula di $\\Gamma$ sekaligus. Satu formula saja yang tak terpenuhi sudah cukup untuk $\\mathfrak{v} \\nvDash \\Gamma$.",
+      "connectionNote": "Setelan hari ini menaati awig-awig subak bila ia menaati setiap butir aturan dalam daftar, bukan sebagian."
+    },
+    {
+      "id": "val-prop-sat-value",
+      "kind": "Proposisi",
+      "label": "Terpenuhi Berarti Bernilai Benar",
+      "formula": "\\mathfrak{v} \\vDash \\varphi \\iff \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}",
+      "summary": "Proposisi dalam naskah: $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$. Buktinya dengan induksi pada $\\varphi$, dan naskah menjadikannya latihan. Dua definisi yang dibangun terpisah, satu sebagai fungsi dan satu sebagai relasi, ternyata selalu sepakat.",
+      "connectionNote": "Pekak Wayan menelusuri saluran dengan kaki, Kak Nadia membaca lampu di panel; jawaban keduanya tentang setiap petak selalu sama."
+    },
+    {
+      "id": "val-prob-sat-value",
+      "kind": "Latihan",
+      "label": "Latihan: Membuktikan Proposisi Itu",
+      "formula": "\\mathfrak{v} \\vDash \\lnot \\psi \\iff \\mathfrak{v} \\nvDash \\psi \\iff \\overline{\\mathfrak{v}}(\\psi) = \\mathbb{F} \\iff \\overline{\\mathfrak{v}}(\\lnot \\psi) = \\mathbb{T}",
+      "summary": "Latihan dari naskah: buktikan proposisi di atas. Kerjakan kasus demi kasus. Kasus $\\bot$: kedua sisi salah. Kasus $p_i$: kedua sisi berarti $\\mathfrak{v}(p_i) = \\mathbb{T}$. Kasus $\\lnot \\psi$: pakai hipotesis induksi dan kenyataan bahwa nilai yang bukan $\\mathbb{T}$ pasti $\\mathbb{F}$. Kasus perakit dua tempat dikerjakan dengan cara serupa.",
+      "connectionNote": "Komang memeriksa tujuh macam sambungan saluran satu per satu sampai yakin bahwa cara Pekak dan cara panel tak pernah berselisih."
+    },
+    {
+      "id": "val-rows",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Valuasi Tak Terbilang, Baris Tabel Terhingga",
+      "formula": "\\{\\mathfrak{v} \\mid \\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}\\} \\text{ tak terbilang}; \\qquad n \\text{ variabel di } \\varphi \\;\\Rightarrow\\; 2^n \\text{ baris}",
+      "summary": "Pengayaan di luar naskah. Valuasi berpadanan dengan barisan biner tak hingga, jadi menurut argumen diagonal Cantor dari bab Ukuran Himpunan, banyaknya valuasi tak terbilang. Namun berkat penentuan lokal, untuk formula dengan $n$ variabel berbeda kita cukup memeriksa $2^n$ pola nilai, yaitu $2^n$ baris tabel kebenaran.",
+      "connectionNote": "Subak di sepanjang lereng boleh punya papan tak berujung, tetapi untuk satu petak Komang cukup mencoba setelan papan di jalur airnya."
+    },
+    {
+      "id": "val-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Gagasan Semantik",
+      "formula": "\\mathfrak{v} \\vDash \\varphi \\quad \\leadsto \\quad \\text{terpenuhkan, tautologi, } \\Gamma \\vDash \\varphi",
+      "summary": "Dengan relasi $\\mathfrak{v} \\vDash \\varphi$ di tangan, topik berikutnya mendefinisikan gagasan semantik pokok: formula yang terpenuhkan oleh suatu valuasi, tautologi yang terpenuhi oleh semua valuasi, dan konsekuensi semantik $\\Gamma \\vDash \\varphi$.",
+      "connectionNote": "Komang mulai bertanya: adakah petak yang berair apa pun setelan papannya, dan adakah petak yang tak mungkin berair?"
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Proposisional · Bab 7 · Topik 05",
+    "headline": "Buka-Tutup Pintu, Benar-Salah Formula",
+    "subheadline": "Di sawah berundak Jatiluwih, di lereng Gunung Batukaru, setiap papan di tembuku subak hanya punya dua keadaan: terangkat atau turun. Begitu setelan semua papan diketahui, setiap petak, sejauh apa pun di hilir, sudah pasti berair atau kering. Logika proposisional bekerja persis begitu. Sebuah valuasi memberi benar atau salah kepada setiap variabel proposisi, dan dari situ nilai setiap formula bisa dihitung, langkah demi langkah, dengan tabel kebenaran. Di topik ini kamu belajar menghitung nilai itu, menyusun tabel untuk perakit buatan sendiri, menyisihkan variabel yang tak berpengaruh, dan membaca 𝔳 ⊨ φ.",
+    "heroImage": "/images/valuasi-dan-keterpenuhan/hero.webp",
+    "takeaways": [
+      {
+        "title": "Valuasi: satu setelan untuk semua variabel",
+        "detail": "Valuasi adalah fungsi $\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}$ yang memberi benar atau salah kepada setiap variabel proposisi."
+      },
+      {
+        "title": "Dari variabel ke formula, dengan induksi",
+        "detail": "Fungsi evaluasi $\\overline{\\mathfrak{v}}$ memperluas valuasi ke semua formula: $\\bot$ salah, $\\top$ benar, $p_n$ mengikuti $\\mathfrak{v}$, dan setiap perakit punya klausanya sendiri."
+      },
+      {
+        "title": "Tabel kebenaran merangkum klausa-klausa itu",
+        "detail": "$\\lnot$ membalik nilai; $\\land$ butuh keduanya benar; $\\lor$ cukup satu benar; $\\to$ hanya salah bila depan benar dan belakang salah; $\\leftrightarrow$ benar bila keduanya sama."
+      },
+      {
+        "title": "Penentuan lokal",
+        "detail": "Bila dua valuasi sepakat pada semua variabel yang muncul di $\\varphi$, keduanya memberi $\\varphi$ nilai yang sama. Variabel lain tak berpengaruh."
+      },
+      {
+        "title": "Keterpenuhan",
+        "detail": "$\\mathfrak{v} \\vDash \\varphi$ didefinisikan secara induktif, dan $\\mathfrak{v} \\vDash \\Gamma$ berarti $\\mathfrak{v}$ memenuhi setiap formula di $\\Gamma$."
+      },
+      {
+        "title": "Dua jalan, satu jawaban",
+        "detail": "$\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$, dan ini dibuktikan dengan induksi pada $\\varphi$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Saklar di Lorong Rumah",
+      "body": "Di banyak rumah, lampu lorong bisa dinyalakan dari dua saklar: satu di ujung dekat pintu, satu lagi di ujung dekat kamar. Kamu menyalakannya dari pintu, berjalan ke kamar, lalu mematikannya dari sana. Esok paginya, adikmu menyalakannya lagi dari kamar.\nCoba tanyakan: kapan lampu itu menyala? Kamu tidak perlu tahu siapa yang terakhir menekan, jam berapa, atau sudah berapa kali saklar dipencet. Cukup lihat posisi kedua saklar sekarang. Dua saklar, masing-masing hanya dua posisi, jadi hanya ada empat keadaan. Untuk setiap keadaan, nyala-padamnya lampu sudah pasti.\nLalu tanyakan sesuatu yang lebih aneh: apakah saklar kipas di dapur memengaruhi lampu lorong? Tentu tidak. Lampu lorong hanya bergantung pada dua saklar yang tersambung ke kabelnya.\nDua pengamatan sederhana ini, bahwa posisi saklar menentukan nyala lampu dan bahwa hanya saklar yang tersambung yang berpengaruh, adalah inti topik ini. Dalam logika, saklar disebut variabel proposisi, posisinya disebut valuasi, dan nyala-padam lampu adalah nilai kebenaran sebuah formula."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: setelan papan tembuku ↔ valuasi dan nilai formula",
+      "initialTex": "\\text{hulu: terangkat}, \\;\\; \\text{tengah: terangkat}, \\;\\; \\text{pancuran barat: tertutup} \\qquad \\Longrightarrow \\qquad \\text{Petak Teben: kering}",
+      "swappedTex": "\\mathfrak{v}(p_0) = \\mathbb{T}, \\;\\; \\mathfrak{v}(p_1) = \\mathbb{T}, \\;\\; \\mathfrak{v}(p_2) = \\mathbb{F} \\qquad \\Longrightarrow \\qquad \\overline{\\mathfrak{v}}\\big((p_0 \\land \\lnot p_1) \\lor p_2\\big) = \\mathbb{F}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Subak Jatiluwih",
+        "title": "Sawah Berundak di Lereng Batukaru",
+        "analogy": "Jatiluwih adalah desa di Kecamatan Penebel, Tabanan, Bali, di lereng selatan Gunung Batukaru. Sawahnya berundak-undak mengikuti kontur bukit, dan airnya diatur oleh subak, perkumpulan petani yang membagi air dari empelan, yaitu bendung di sungai, lewat telabah, yaitu saluran, ke setiap petak. Lanskap subak Bali tercatat sebagai Warisan Dunia UNESCO sejak 2012. Pekak Wayan, mantan pekaseh, ketua subak, hafal setiap tembuku, bangunan pembagi air tempat papan diangkat atau diturunkan. Cucunya, Komang Sekar, kelas delapan di Penebel, membantunya mencatat setelan papan setiap pagi. Musim ini subak memasang sesuatu yang baru: lampu-lampu kecil bertenaga surya di setiap tembuku dan setiap petak, rancangan Kak Nadia, insinyur muda koperasi energi desa. Lampu menyala keemasan bila air mengalir, padam bila tidak. Malam hari, lereng Jatiluwih tampak seperti kota gerbang yang menyala dan padam.",
+        "explanation": "Bab ini, Sintaks dan Semantik, adalah pintu masuk Bagian 2, Logika Proposisional. Topik-topik sebelumnya membahas sintaks: bagaimana formula dirakit dari variabel proposisi $p_0, p_1, p_2, \\dots$, konstanta $\\bot$ dan $\\top$, dan perakit $\\lnot, \\land, \\lor, \\to, \\leftrightarrow$, dan mengapa setiap formula hanya bisa dibaca dengan satu cara.\nSintaks hanya mengurus bentuk. Sebuah formula seperti $(p_0 \\land \\lnot p_1) \\lor p_2$ belum benar atau salah; ia hanya deretan lambang yang tersusun rapi. Topik ini memberinya makna. Gagasannya sederhana: bila kita sudah memutuskan benar atau salahnya setiap variabel, benar atau salahnya setiap formula ikut ditentukan.\nDi akhir topik ini kamu akan bisa menghitung nilai kebenaran formula apa pun dari sebuah valuasi, menyusun tabel kebenaran, termasuk untuk perakit yang kamu karang sendiri, menunjukkan bahwa variabel yang tak muncul dalam formula tidak berpengaruh, dan memakai lambang $\\mathfrak{v} \\vDash \\varphi$ dengan tepat.",
+        "formula": "\\text{sintaks: } (p_0 \\land \\lnot p_1) \\lor p_2 \\qquad \\leadsto \\qquad \\text{semantik: benar atau salah?}",
+        "formulaCaption": "Sintaks memberi bentuk; semantik memberi nilai kebenaran.",
+        "image": "/images/valuasi-dan-keterpenuhan/hero.webp",
+        "imageCaption": "Senja di Jatiluwih: sawah berundak menaiki lereng Batukaru, dan lampu-lampu kecil di tembuku mulai menyala satu per satu mengikuti aliran air."
+      },
+      {
+        "id": "sec-two-values",
+        "badge": "Gagasan · Hanya Dua Nilai",
+        "title": "Terangkat atau Turun, Tak Ada Setengah",
+        "analogy": "Pagi pertama Kak Nadia di Jatiluwih, ia bertanya kepada Pekak Wayan, “Pak, papan tembuku bisa diangkat setengah?” Pekak tertawa. “Di sawah sungguhan, air kami bagi menurut takaran, Nak, dan papan memang bisa diatur. Tapi lampu-lampumu itu hanya tahu dua hal: ada air yang lewat atau tidak.” Kak Nadia mengangguk. “Justru itu yang saya mau, Pak. Lampu tidak perlu tahu berapa liter. Cukup: mengalir atau tidak.”",
+        "explanation": "Logika proposisional hanya memakai dua nilai kebenaran: benar, ditulis $\\mathbb{T}$, dan salah, ditulis $\\mathbb{F}$. Kita menghimpunnya dalam $\\{\\mathbb{T}, \\mathbb{F}\\}$.\nPengantar bab ini menjelaskan apa yang sengaja ditinggalkan. Kita tidak membedakan yang benar karena terpaksa dari yang benar secara kebetulan, yang diketahui benar dari yang sekadar benar, atau yang benar sekarang dari yang dulu atau kelak benar. Kita juga tidak memberi tempat bagi pernyataan yang tidak benar dan tidak salah, atau yang setengah benar.\nPenyederhanaan ini bukan klaim bahwa dunia memang sesederhana itu. Ia adalah pilihan: dengan hanya dua nilai, kita mendapat logika yang bisa dihitung dengan pasti. Logika lain yang lebih halus dibangun di atas atau di samping logika ini.",
+        "formula": "\\{\\mathbb{T}, \\mathbb{F}\\} \\qquad \\mathbb{T} = \\text{benar}, \\;\\; \\mathbb{F} = \\text{salah}",
+        "formulaCaption": "Hanya dua nilai kebenaran, tanpa setengah benar."
+      },
+      {
+        "id": "sec-valuation",
+        "badge": "Definisi · Valuasi",
+        "title": "Satu Halaman, Semua Papan",
+        "analogy": "Setiap pagi, sebelum matahari melewati punggung Batukaru, Komang membuka buku catatan Pekak yang bersampul kain endek. Satu halaman untuk satu hari. Di halaman itu tercatat semua papan tembuku di subak mereka, satu baris satu papan, dengan tanda bulat bila terangkat dan tanda silang bila turun. Tak ada papan yang dilewatkan. “Kalau ada satu papan saja yang beda,” kata Pekak, “itu sudah hari yang lain.”",
+        "explanation": "Definisi. Sebuah valuasi untuk $\\mathcal{L}_0$ adalah fungsi $\\mathfrak{v}$ yang memberi $\\mathbb{T}$ atau $\\mathbb{F}$ kepada variabel-variabel proposisi bahasa itu. Jadi $\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}$.\nHuruf $\\mathfrak{v}$ adalah v dalam huruf Fraktur, gaya huruf Jerman lama yang sering dipakai untuk menandai benda semantik. $\\mathrm{PVar}$ adalah himpunan semua variabel proposisi, $\\{p_0, p_1, p_2, \\dots\\}$, dan $\\mathcal{L}_0$ adalah bahasa logika proposisional yang dirakit di topik-topik sebelumnya.\nKarena valuasi adalah fungsi, kita tinggal memakai yang sudah kita pelajari di bab Fungsi: setiap anggota daerah asal mendapat tepat satu nilai. Setiap variabel $p_n$ mendapat tepat satu dari $\\mathbb{T}$ atau $\\mathbb{F}$, tidak dua-duanya, dan tidak ada yang kosong.\nContoh. Misalkan $\\mathfrak{v}(p_0) = \\mathbb{T}$, $\\mathfrak{v}(p_1) = \\mathbb{T}$, dan $\\mathfrak{v}(p_n) = \\mathbb{F}$ untuk semua $n \\geq 2$. Itu satu valuasi. Bila nilai $p_1$ saja diganti menjadi $\\mathbb{F}$, kita mendapat valuasi lain.",
+        "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}, \\qquad \\mathrm{PVar} = \\{p_0, p_1, p_2, \\dots\\}",
+        "formulaCaption": "Valuasi adalah fungsi yang memberi setiap variabel proposisi satu nilai kebenaran.",
+        "image": "/images/valuasi-dan-keterpenuhan/section-pintu.webp",
+        "imageCaption": "Tembuku batu berlumut di Jatiluwih: papan kayu terangkat di satu cabang dan turun di cabang lain, dengan lampu surya kecil berbingkai bambu yang menyala di cabang yang berair."
+      },
+      {
+        "id": "sec-all-variables",
+        "badge": "Penjelasan · Semua Variabel Sekaligus",
+        "title": "Papan yang Jauh Pun Tercatat",
+        "analogy": "Komang pernah protes. “Pekak, Petak Teben kita cuma diairi dari tembuku hulu, tembuku tengah, dan pancuran barat. Kenapa aku harus mencatat papan-papan di ujung timur juga?” Pekak menunjuk ke lereng yang jauh, tempat petak-petak berundak menghilang di balik kabut. “Buku ini bukan buku Petak Teben, Mang. Ini buku subak. Setiap pagi, setiap papan punya keadaan, entah kau perlukan atau tidak.”",
+        "explanation": "Valuasi memberi nilai kepada semua variabel proposisi, bukan hanya kepada variabel dalam formula yang sedang kita bahas. Daerah asalnya adalah seluruh $\\mathrm{PVar}$, dan $\\mathrm{PVar}$ tak hingga: ada $p_0$, $p_1$, $p_2$, dan seterusnya tanpa akhir.\nIni membuat definisi menjadi rapi. Satu valuasi cukup untuk menilai formula apa pun, sebab setiap variabel yang mungkin muncul sudah mendapat nilai. Kita tidak perlu membuat valuasi baru untuk setiap formula.\nTetapi ini juga menimbulkan pertanyaan wajar: apakah nilai $p_{100}$ bisa memengaruhi nilai formula $p_0 \\land p_1$? Jawabannya tidak, dan kita akan membuktikannya nanti sebagai Teorema Penentuan Lokal. Pertanyaan Komang tentang papan di ujung timur adalah pertanyaan yang sama.",
+        "formula": "\\mathfrak{v}(p_0), \\; \\mathfrak{v}(p_1), \\; \\mathfrak{v}(p_2), \\; \\dots, \\; \\mathfrak{v}(p_{100}), \\; \\dots \\in \\{\\mathbb{T}, \\mathbb{F}\\}",
+        "formulaCaption": "Satu valuasi sudah menetapkan nilai setiap variabel, tak terhingga banyaknya."
+      },
+      {
+        "id": "sec-extend",
+        "badge": "Definisi · Fungsi Evaluasi",
+        "title": "Dari Papan ke Petak",
+        "analogy": "Kak Nadia membentangkan gambar rancangannya di bale subak. “Lampu di tembuku hanya melaporkan papannya sendiri,” jelasnya. “Tapi lampu di petak harus tahu apakah air benar-benar sampai. Jadi saya tidak memasang sensor baru di setiap petak. Saya menghitungnya dari papan-papan di jalurnya.” Pekak Wayan mengangkat alis. “Seperti aku menelusuri saluran dari atas ke bawah.” “Persis, Pak. Mulai dari papan, lalu sambungan demi sambungan, sampai ke petak.”",
+        "explanation": "Valuasi hanya menilai variabel. Untuk menilai formula, naskah mendefinisikan fungsi evaluasi $\\overline{\\mathfrak{v}} \\colon \\mathrm{Frm}(\\mathcal{L}_0) \\to \\{\\mathbb{T}, \\mathbb{F}\\}$, dibaca \"v garis atas\". $\\mathrm{Frm}(\\mathcal{L}_0)$ adalah himpunan semua formula.\nDefinisinya induktif, mengikuti definisi induktif formula. Untuk formula atomik:\n$\\overline{\\mathfrak{v}}(\\bot) = \\mathbb{F}$: konstanta $\\bot$, falsum, selalu salah.\n$\\overline{\\mathfrak{v}}(\\top) = \\mathbb{T}$: konstanta $\\top$, verum, selalu benar.\n$\\overline{\\mathfrak{v}}(p_n) = \\mathfrak{v}(p_n)$: variabel mendapat nilai yang diberikan valuasi.\nLalu, untuk setiap perakit, ada satu klausa yang menghitung nilai formula gabungan dari nilai bagian-bagiannya. Kelima klausa itu kita bahas satu per satu di bawah. Perhatikan bahwa $\\overline{\\mathfrak{v}}$ dan $\\mathfrak{v}$ sepakat pada variabel; $\\overline{\\mathfrak{v}}$ hanyalah perluasan $\\mathfrak{v}$ ke semua formula.",
+        "formula": "\\overline{\\mathfrak{v}}(\\bot) = \\mathbb{F}, \\qquad \\overline{\\mathfrak{v}}(\\top) = \\mathbb{T}, \\qquad \\overline{\\mathfrak{v}}(p_n) = \\mathfrak{v}(p_n)",
+        "formulaCaption": "Klausa untuk formula atomik. Klausa perakit menyusul."
+      },
+      {
+        "id": "sec-not",
+        "badge": "Klausa · Negasi",
+        "title": "Air yang Berbelok",
+        "analogy": "Di tembuku tengah, air dari hulu dibagi ke dua arah. Papan tengah hanya menutup satu cabang, yaitu cabang ke Petak Duur milik Pak Made, pekaseh yang sekarang. “Kalau papan ini diangkat,” kata Pekak, “air masuk ke Petak Duur. Kalau diturunkan, cabang itu tertutup dan air berbelok, terus turun ke arah petak kita.” Komang memandangi lampu kecil di mulut cabang yang turun ke Petak Teben. Lampu itu menyala tepat ketika lampu di cabang Petak Duur padam.",
+        "explanation": "Klausa negasi: $\\overline{\\mathfrak{v}}(\\lnot \\varphi) = \\mathbb{T}$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F}$, dan $\\mathbb{F}$ dalam keadaan lainnya.\nJadi negasi membalik nilai. Karena hanya ada dua nilai, \"keadaan lainnya\" berarti $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$. Tabel kebenarannya hanya dua baris.\nDalam subak Komang, misalkan $p_1$ berarti \"papan tengah terangkat\". Cabang ke arah Petak Teben menerima air dari tembuku tengah tepat ketika papan itu turun, jadi keadaannya diwakili $\\lnot p_1$. Air yang berbelok bukan sihir; ia hanya mengikuti satu-satunya jalan yang terbuka.",
+        "formula": "\\begin{array}{c|c} \\varphi & \\lnot \\varphi \\\\ \\hline \\mathbb{T} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{T} \\end{array}",
+        "formulaCaption": "Negasi membalik nilai kebenaran."
+      },
+      {
+        "id": "sec-and",
+        "badge": "Klausa · Konjungsi",
+        "title": "Dua Papan Berderet",
+        "analogy": "Untuk sampai ke cabang belok itu, air harus lebih dulu melewati tembuku hulu. Jadi di jalur menuju Petak Teben ada dua penghalang berderet: papan hulu harus terangkat, dan papan tengah harus turun. “Satu saja tidak beres,” kata Pekak sambil mengetuk dua papan bergantian dengan tongkatnya, “air berhenti di situ. Tidak ada air yang bisa melompati papan.”",
+        "explanation": "Klausa konjungsi: $\\overline{\\mathfrak{v}}(\\varphi \\land \\psi) = \\mathbb{T}$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$ dan $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{T}$; dan $\\mathbb{F}$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F}$ atau $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{F}$.\nKedua syarat dalam klausa itu saling melengkapi: tepat satu yang berlaku untuk setiap pasangan nilai. Hanya baris teratas tabel, ketika keduanya benar, yang menghasilkan $\\mathbb{T}$.\nAir yang lolos dari tembuku hulu lalu berbelok di tembuku tengah diwakili $p_0 \\land \\lnot p_1$, dengan $p_0$ berarti \"papan hulu terangkat\". Seperti dua papan berderet, konjungsi menuntut keduanya.",
+        "formula": "\\begin{array}{cc|c} \\varphi & \\psi & \\varphi \\land \\psi \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{F} \\end{array}",
+        "formulaCaption": "Konjungsi benar hanya bila kedua bagiannya benar."
+      },
+      {
+        "id": "sec-or",
+        "badge": "Klausa · Disjungsi",
+        "title": "Dua Jalan Menuju Satu Petak",
+        "analogy": "Petak Teben punya keistimewaan. Selain air dari telabah, ia bisa diairi pancuran bambu dari mata air kecil di tepi hutan, di sebelah barat. Pancuran itu punya sumbat sendiri. “Kalau air telabah tak sampai, buka pancuran barat,” kata Pekak. “Kalau dua-duanya mengalir, ya petak dapat dari dua arah. Tidak apa-apa. Petak tidak menolak air.” Komang tertawa. “Jadi petak kita kering hanya kalau dua jalan itu sama-sama tertutup.”",
+        "explanation": "Klausa disjungsi: $\\overline{\\mathfrak{v}}(\\varphi \\lor \\psi) = \\mathbb{T}$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$ atau $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{T}$; dan $\\mathbb{F}$ jika keduanya $\\mathbb{F}$.\nKata \"atau\" di sini inklusif: bila keduanya benar, disjungsinya juga benar. Ini berbeda dari \"atau\" dalam kalimat seperti \"kopi atau teh?\" yang biasanya meminta kita memilih satu saja.\nDengan $p_2$ berarti \"sumbat pancuran barat dibuka\", Petak Teben berair tepat ketika $(p_0 \\land \\lnot p_1) \\lor p_2$ benar. Inilah formula yang akan kita hitung berkali-kali di topik ini.",
+        "formula": "\\begin{array}{cc|c} \\varphi & \\psi & \\varphi \\lor \\psi \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{F} \\end{array}",
+        "formulaCaption": "Disjungsi salah hanya bila kedua bagiannya salah."
+      },
+      {
+        "id": "sec-if",
+        "badge": "Klausa · Kondisional",
+        "title": "Aturan yang Hanya Bisa Dilanggar dengan Satu Cara",
+        "analogy": "Subak punya awig-awig, aturan yang disepakati bersama dalam sangkep, rapat anggota. Salah satu butirnya, kata Pekak: pada hari giliran, jika papan hulu diangkat, Petak Teben harus berair. Komang bertanya, “Kalau papan hulu tidak diangkat, lalu petak kita kering, apa itu melanggar?” “Tidak,” jawab Pekak. “Aturannya bicara tentang hari papan hulu diangkat. Kalau papan hulu turun, aturan itu tidak menuntut apa-apa.” “Dan kalau papan hulu turun tapi petak kita berair dari pancuran?” “Juga tidak melanggar. Yang melanggar hanya satu: papan hulu terangkat, tapi petak kita kering.”",
+        "explanation": "Klausa kondisional: $\\overline{\\mathfrak{v}}(\\varphi \\to \\psi) = \\mathbb{T}$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F}$ atau $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{T}$; dan $\\mathbb{F}$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$ dan $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{F}$.\nKondisional seperti janji atau aturan: ia hanya dilanggar bila syaratnya terjadi tetapi akibatnya tidak. Bila syaratnya, $\\varphi$, salah, kondisional itu benar dengan sendirinya. Ini sering terasa janggal pada awalnya, tetapi jawaban Pekak menunjukkan alasannya.\nPengantar bab ini mengingatkan bahwa $\\to$ adalah kondisional material: nilainya sepenuhnya ditentukan oleh nilai bagian-bagiannya. Apakah kata \"jika\" dalam bahasa sehari-hari selalu bekerja seperti ini masih diperdebatkan, dan ada logika lain yang memakai kondisional yang tidak bersifat fungsi kebenaran.",
+        "formula": "\\begin{array}{cc|c} \\varphi & \\psi & \\varphi \\to \\psi \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{T} \\end{array}",
+        "formulaCaption": "Kondisional salah hanya bila bagian depannya benar dan bagian belakangnya salah."
+      },
+      {
+        "id": "sec-iff",
+        "badge": "Klausa · Bikondisional",
+        "title": "Papan Kembar yang Seirama",
+        "analogy": "Di bagian timur subak ada tembuku kembar: dua papan yang membagi air ke dua petak bersaudara, milik dua keluarga yang mewarisi sawah dari kakek yang sama. Kesepakatannya, kedua papan harus selalu seirama, diangkat bersama atau diturunkan bersama, supaya tak ada yang merasa dirugikan. “Yang penting bukan diangkat atau diturunkan,” kata Pekak. “Yang penting sama.”",
+        "explanation": "Klausa bikondisional: $\\overline{\\mathfrak{v}}(\\varphi \\leftrightarrow \\psi) = \\mathbb{T}$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\overline{\\mathfrak{v}}(\\psi)$; dan $\\mathbb{F}$ jika $\\overline{\\mathfrak{v}}(\\varphi) \\neq \\overline{\\mathfrak{v}}(\\psi)$.\nJadi $\\varphi \\leftrightarrow \\psi$ benar pada baris pertama dan terakhir tabel, ketika keduanya benar atau keduanya salah. Bila $p_3$ dan $p_4$ mewakili kedua papan kembar, kesepakatan itu ditaati tepat ketika $p_3 \\leftrightarrow p_4$ benar.\nDalam lambang himpunan di Bab 1, kita sudah bertemu $\\iff$, \"jika dan hanya jika\". Perakit $\\leftrightarrow$ adalah versinya di dalam bahasa formal.",
+        "formula": "\\begin{array}{cc|c} \\varphi & \\psi & \\varphi \\leftrightarrow \\psi \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{T} \\end{array}",
+        "formulaCaption": "Bikondisional benar bila kedua bagiannya bernilai sama."
+      },
+      {
+        "id": "sec-tables",
+        "badge": "Penjelasan · Tabel Kebenaran",
+        "title": "Papan Tabel di Dinding Bale Subak",
+        "analogy": "Supaya anggota subak mudah memahami lampu-lampu barunya, Kak Nadia dan Komang memahat lima papan kecil dan menggantungnya di dinding bale subak. Setiap papan menunjukkan satu cara menyambung saluran: belokan, dua papan berderet, dua jalan, aturan awig, dan papan kembar. Di setiap papan, deretan lubang kecil berisi kelereng kaca: kelereng bening untuk mengalir, kelereng gelap untuk tidak. Anak-anak yang datang ke bale suka menunjuk satu baris dan menebak lampu mana yang menyala.",
+        "explanation": "Naskah menyatakan bahwa klausa-klausa definisi $\\overline{\\mathfrak{v}}$ berpadanan dengan tabel kebenaran. Sebuah tabel kebenaran mendaftar semua kemungkinan nilai bagian-bagian di kolom kiri, satu kemungkinan per baris, dan nilai formula gabungan di kolom kanan.\nUntuk perakit dua tempat ada empat baris, karena $\\varphi$ dan $\\psi$ masing-masing punya dua kemungkinan: $2 \\times 2 = 4$. Urutan baris yang lazim, juga dipakai naskah, adalah $\\mathbb{T}\\mathbb{T}$, $\\mathbb{T}\\mathbb{F}$, $\\mathbb{F}\\mathbb{T}$, $\\mathbb{F}\\mathbb{F}$.\nTabel di samping menggabungkan keempat tabel perakit dua tempat. Bacalah per kolom: $\\land$ hanya punya satu $\\mathbb{T}$, $\\lor$ hanya punya satu $\\mathbb{F}$, $\\to$ hanya punya satu $\\mathbb{F}$ di baris kedua, dan $\\leftrightarrow$ benar di baris pertama dan terakhir. Hafal empat ciri ini, dan seluruh tabel bisa kamu bangun kembali kapan saja.",
+        "formula": "\\begin{array}{cc|c|c|c|c} \\varphi & \\psi & \\varphi \\land \\psi & \\varphi \\lor \\psi & \\varphi \\to \\psi & \\varphi \\leftrightarrow \\psi \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{F} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} \\end{array}",
+        "formulaCaption": "Empat perakit dua tempat dalam satu tabel.",
+        "image": "/images/valuasi-dan-keterpenuhan/section-tembuku.webp",
+        "imageCaption": "Lima papan kayu berpahat di dinding bale subak, masing-masing dengan deretan lubang berisi kelereng kaca bening dan gelap, diterangi cahaya pagi dari sela tiang."
+      },
+      {
+        "id": "sec-unique",
+        "badge": "Penjelasan · Mengapa Definisinya Sah",
+        "title": "Satu Jalur, Satu Jawaban",
+        "analogy": "Komang bertanya kepada Kak Nadia, “Bagaimana kalau ada petak yang bisa dianggap disambung dengan dua cara? Lampunya ikut cara yang mana?” Kak Nadia berpikir sebentar. “Itulah sebabnya saya meminta peta saluran dari Pekak sebelum memasang apa pun. Setiap petak harus punya satu susunan saluran yang jelas. Kalau tidak, satu lampu bisa punya dua jawaban.”",
+        "explanation": "Fungsi evaluasi didefinisikan dengan induksi pada susunan formula. Nilai $\\psi \\land \\chi$ dihitung dari nilai $\\psi$ dan $\\chi$, nilai $\\lnot \\psi$ dari nilai $\\psi$, dan seterusnya.\nDefinisi semacam ini hanya sah bila setiap formula bisa diurai dengan satu cara saja. Seandainya sebuah untaian lambang bisa dibaca sebagai $(\\psi \\land \\chi)$ dan juga sebagai $(\\psi' \\lor \\chi')$, kita bisa mendapat dua nilai yang berbeda untuknya, dan $\\overline{\\mathfrak{v}}$ tidak lagi fungsi.\nUntunglah, di topik prasyarat kita sudah membuktikan keterbacaan tunggal: setiap formula adalah tepat satu dari $\\bot$, $\\top$, $p_n$, $\\lnot \\psi$, atau $(\\psi \\ast \\chi)$ untuk perakit dua tempat $\\ast$, dan bagian-bagiannya tertentu dengan tunggal. Pengantar bab ini menyebut hal ini dengan tegas: karena formula terbaca dengan tunggal, kita bisa memberinya makna dengan cara yang sama seperti kita merakitnya, yaitu dengan definisi induktif.",
+        "formula": "\\varphi \\equiv (\\psi \\land \\chi) \\text{ dan } \\varphi \\equiv (\\psi' \\land \\chi') \\;\\Longrightarrow\\; \\psi \\equiv \\psi', \\; \\chi \\equiv \\chi'",
+        "formulaCaption": "Keterbacaan tunggal menjamin bahwa setiap formula mendapat tepat satu nilai."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh · Menghitung dari Dalam ke Luar",
+        "title": "Mengapa Petak Teben Kering Pagi Ini",
+        "analogy": "Pagi itu lampu di Petak Teben padam. Komang membuka buku catatan. Papan hulu terangkat, papan tengah terangkat karena hari ini giliran Petak Duur, dan sumbat pancuran barat tertutup karena mata airnya sedang dipakai untuk upacara di pura subak. “Jadi air dari hulu masuk semuanya ke Petak Duur,” gumam Komang, “dan pancuran tertutup. Wajar petak kita kering.” Siangnya, Pak Made menurunkan papan tengah. Lampu Petak Teben menyala.",
+        "explanation": "Contoh di luar naskah. Ambil $\\varphi = (p_0 \\land \\lnot p_1) \\lor p_2$ dan valuasi $\\mathfrak{v}$ dengan $\\mathfrak{v}(p_0) = \\mathbb{T}$, $\\mathfrak{v}(p_1) = \\mathbb{T}$, $\\mathfrak{v}(p_2) = \\mathbb{F}$. Nilai variabel lain tidak kita perlukan.\nHitung dari subformula terkecil ke luar, seperti air yang ditelusuri dari papan ke petak:\n1. $\\overline{\\mathfrak{v}}(p_1) = \\mathbb{T}$, jadi $\\overline{\\mathfrak{v}}(\\lnot p_1) = \\mathbb{F}$.\n2. $\\overline{\\mathfrak{v}}(p_0) = \\mathbb{T}$ dan $\\overline{\\mathfrak{v}}(\\lnot p_1) = \\mathbb{F}$, jadi $\\overline{\\mathfrak{v}}(p_0 \\land \\lnot p_1) = \\mathbb{F}$.\n3. $\\overline{\\mathfrak{v}}(p_0 \\land \\lnot p_1) = \\mathbb{F}$ dan $\\overline{\\mathfrak{v}}(p_2) = \\mathbb{F}$, jadi $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F}$.\nSekarang ambil valuasi $\\mathfrak{v}'$ yang sama dengan $\\mathfrak{v}$ kecuali $\\mathfrak{v}'(p_1) = \\mathbb{F}$. Maka $\\overline{\\mathfrak{v}'}(\\lnot p_1) = \\mathbb{T}$, $\\overline{\\mathfrak{v}'}(p_0 \\land \\lnot p_1) = \\mathbb{T}$, dan $\\overline{\\mathfrak{v}'}(\\varphi) = \\mathbb{T}$.\nSatu contoh kecil lagi, untuk kondisional. Bila $p$ berarti \"lampu dermaga menyala\" dan $q$ berarti \"kapal tiba\", dan valuasi membuat $p$ benar dan $q$ salah, maka $p \\to q$ bernilai $\\mathbb{F}$ sedangkan $q \\to p$ bernilai $\\mathbb{T}$. Urutan bagian kondisional penting.",
+        "formula": "\\begin{array}{c|c|c|c|c|c} p_0 & p_1 & p_2 & \\lnot p_1 & p_0 \\land \\lnot p_1 & (p_0 \\land \\lnot p_1) \\lor p_2 \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\end{array}",
+        "formulaCaption": "Dua valuasi yang hanya berbeda pada p₁ memberi formula Petak Teben nilai yang berbeda."
+      },
+      {
+        "id": "sec-full-table",
+        "badge": "Contoh · Tabel Lengkap",
+        "title": "Delapan Pagi yang Mungkin",
+        "analogy": "Malamnya, Komang menggambar tabel di halaman belakang buku catatan. “Tiga papan, masing-masing dua keadaan. Berapa pagi yang mungkin, Kak?” Kak Nadia menjawab, “Coba tulis semua.” Komang menulis delapan baris, lalu mengisi kolom-kolom belokan, sambungan, dan petak. Di lima baris, Petak Teben berair; di tiga baris, kering. “Sekarang aku tahu,” katanya, “kalau pancuran barat dibuka, petak kita pasti berair, apa pun yang terjadi di hulu.”",
+        "explanation": "Contoh di luar naskah. Formula $(p_0 \\land \\lnot p_1) \\lor p_2$ memuat tiga variabel. Setiap variabel bisa $\\mathbb{T}$ atau $\\mathbb{F}$, jadi ada $2 \\times 2 \\times 2 = 8$ pola nilai, delapan baris tabel.\nIsilah kolom subformula dari yang terkecil: $\\lnot p_1$, lalu $p_0 \\land \\lnot p_1$, lalu seluruh formula. Hasilnya: formula itu benar pada kelima baris di mana $p_2$ benar atau ($p_0$ benar dan $p_1$ salah), dan salah pada tiga baris lainnya.\nMengapa delapan baris cukup, padahal ada tak terhingga banyak valuasi? Karena nilai formula hanya bergantung pada $p_0$, $p_1$, dan $p_2$. Itulah isi Teorema Penentuan Lokal, yang kita bahas sebentar lagi.",
+        "formula": "\\begin{array}{ccc|c|c|c} p_0 & p_1 & p_2 & \\lnot p_1 & p_0 \\land \\lnot p_1 & \\varphi \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{F} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{F} & \\mathbb{F} \\end{array}",
+        "formulaCaption": "Tabel kebenaran lengkap untuk φ = (p₀ ∧ ¬p₁) ∨ p₂: delapan baris untuk tiga variabel."
+      },
+      {
+        "id": "sec-diamond",
+        "badge": "Latihan · Perakit Tiga Tempat",
+        "title": "Tembuku Pemilih",
+        "analogy": "Kak Nadia punya rancangan untuk musim depan: tembuku pemilih di ujung bawah subak. Petak di bawahnya bisa diairi dari telabah timur atau dari telabah barat, tetapi tidak dari keduanya sekaligus. Sebuah papan pemilih menentukan sumbernya. “Kalau papan pemilih terangkat,” jelasnya, “petak itu berair tepat ketika telabah timur berair. Kalau turun, petak itu berair tepat ketika telabah barat berair.” Komang langsung bertanya, “Berarti lampunya bergantung pada tiga hal. Tabelnya delapan baris, ya?”",
+        "explanation": "Latihan dari naskah. Tambahkan pada $\\mathcal{L}_0$ sebuah perakit tiga tempat $\\diamondsuit$, dengan evaluasi: $\\overline{\\mathfrak{v}}(\\diamondsuit(\\varphi, \\psi, \\chi)) = \\overline{\\mathfrak{v}}(\\psi)$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$, dan $\\overline{\\mathfrak{v}}(\\chi)$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F}$. Tuliskan tabel kebenarannya.\nCobalah dulu sendiri. Ada tiga bagian, jadi $2^3 = 8$ baris.\nJawaban: pada empat baris di mana $\\varphi$ benar, salin nilai $\\psi$; pada empat baris di mana $\\varphi$ salah, salin nilai $\\chi$. Hasil kolom kanan, dari atas ke bawah dengan urutan baris yang lazim: $\\mathbb{T}, \\mathbb{T}, \\mathbb{F}, \\mathbb{F}, \\mathbb{T}, \\mathbb{F}, \\mathbb{T}, \\mathbb{F}$.\nPelajaran dari latihan ini: perakit apa pun yang nilainya ditentukan oleh nilai bagian-bagiannya bisa diberi tabel kebenaran, dan klausa evaluasinya bisa ditambahkan ke definisi $\\overline{\\mathfrak{v}}$ seperti klausa perakit lain. Perakit ini dikenal sebagai \"jika-maka-selainnya\", seperti percabangan dalam pemrograman; nama itu pengayaan di luar naskah.",
+        "formula": "\\begin{array}{ccc|c} \\varphi & \\psi & \\chi & \\diamondsuit(\\varphi, \\psi, \\chi) \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{T} & \\mathbb{F} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{T} & \\mathbb{F} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{F} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} \\end{array}",
+        "formulaCaption": "Bila φ benar, ◇ mengikuti ψ; bila φ salah, ◇ mengikuti χ."
+      },
+      {
+        "id": "sec-local",
+        "badge": "Teorema · Penentuan Lokal",
+        "title": "Papan di Subak Tetangga",
+        "analogy": "Suatu pagi, Komang dan Kak Nadia membandingkan buku catatan Pekak dengan buku catatan subak tetangga di seberang sungai. Dua buku itu mencatat papan yang sama di bagian hulu, tetapi berbeda jauh di bagian lain. “Buku kita bilang Petak Teben berair hari ini,” kata Komang. “Buku mereka dimulai dari setelan yang sama untuk hulu, tembuku tengah, dan pancuran barat. Berarti kalau dihitung dari buku mereka, Petak Teben juga berair.” Kak Nadia tersenyum. “Karena lampu Petak Teben tidak tersambung ke papan-papan lain. Apa pun yang terjadi di sana, petak kita tak terpengaruh.”",
+        "explanation": "Teorema (Penentuan Lokal). Misalkan $\\mathfrak{v}_1$ dan $\\mathfrak{v}_2$ adalah valuasi yang sepakat pada variabel-variabel proposisi yang muncul di $\\varphi$, yaitu $\\mathfrak{v}_1(p_n) = \\mathfrak{v}_2(p_n)$ setiap kali $p_n$ muncul di $\\varphi$. Maka $\\overline{\\mathfrak{v}_1}$ dan $\\overline{\\mathfrak{v}_2}$ juga sepakat pada $\\varphi$: $\\overline{\\mathfrak{v}_1}(\\varphi) = \\overline{\\mathfrak{v}_2}(\\varphi)$.\nArtinya, nilai sebuah formula hanya ditentukan oleh nilai variabel yang benar-benar muncul di dalamnya. Valuasi boleh berbeda sesukanya pada variabel lain.\nContoh. Formula $p_0 \\land p_1$. Misalkan $\\mathfrak{v}_1(p_0) = \\mathfrak{v}_2(p_0) = \\mathbb{T}$ dan $\\mathfrak{v}_1(p_1) = \\mathfrak{v}_2(p_1) = \\mathbb{F}$, tetapi $\\mathfrak{v}_1(p_2) = \\mathbb{T}$ dan $\\mathfrak{v}_2(p_2) = \\mathbb{F}$. Keduanya memberi $p_0 \\land p_1$ nilai $\\mathbb{F}$. Perbedaan pada $p_2$ tidak berpengaruh karena $p_2$ tidak muncul.\nTeorema ini tidak mengatakan bahwa valuasi yang berbeda pada variabel di $\\varphi$ pasti memberi nilai berbeda. Bila $\\mathfrak{v}_1(p_0) = \\mathbb{T}$ dan $\\mathfrak{v}_2(p_0) = \\mathbb{F}$ sedangkan keduanya membuat $p_1$ salah, keduanya tetap memberi $p_0 \\land p_1$ nilai $\\mathbb{F}$. Teorema hanya menjamin satu arah: sepakat pada variabel yang muncul, maka sepakat pada formula.",
+        "formula": "\\big(\\forall p_n \\text{ di } \\varphi\\big)\\; \\mathfrak{v}_1(p_n) = \\mathfrak{v}_2(p_n) \\;\\Longrightarrow\\; \\overline{\\mathfrak{v}_1}(\\varphi) = \\overline{\\mathfrak{v}_2}(\\varphi)",
+        "formulaCaption": "Nilai sebuah formula hanya ditentukan oleh variabel-variabel yang muncul di dalamnya.",
+        "image": "/images/valuasi-dan-keterpenuhan/section-petak.webp",
+        "imageCaption": "Dua deret petak sawah dipisahkan sungai kecil di Jatiluwih: di sisi sini lampu-lampu petak menyala keemasan, di seberang lampu-lampu lain menyala dan padam dengan pola berbeda, tanpa memengaruhi sisi ini."
+      },
+      {
+        "id": "sec-local-proof",
+        "badge": "Bukti · Induksi pada Formula",
+        "title": "Dari Papan Terkecil ke Petak Terjauh",
+        "analogy": "Komang ingin yakin, bukan hanya untuk Petak Teben, tetapi untuk setiap petak di subak, bahkan petak yang kelak dibangun. Kak Nadia menyarankan cara yang sama dengan memeriksa saluran: mulai dari yang paling sederhana. “Untuk lampu papan, jelas: ia hanya melihat papannya sendiri. Lalu setiap sambungan, belokan, deret, dua jalan, hanya melihat apa yang masuk ke sambungan itu. Kalau yang masuk sama, yang keluar pun sama.”",
+        "explanation": "Naskah hanya menulis \"dengan induksi pada $\\varphi$\". Berikut penjabarannya. Sifat yang dibuktikan untuk setiap formula $\\varphi$ adalah: untuk setiap dua valuasi $\\mathfrak{v}_1, \\mathfrak{v}_2$ yang sepakat pada variabel-variabel di $\\varphi$, berlaku $\\overline{\\mathfrak{v}_1}(\\varphi) = \\overline{\\mathfrak{v}_2}(\\varphi)$. Perhatikan bahwa \"untuk setiap dua valuasi\" ada di dalam sifat itu.\nFormula atomik. $\\overline{\\mathfrak{v}_1}(\\bot) = \\mathbb{F} = \\overline{\\mathfrak{v}_2}(\\bot)$, dan $\\overline{\\mathfrak{v}_1}(\\top) = \\mathbb{T} = \\overline{\\mathfrak{v}_2}(\\top)$. Untuk $p_n$: variabel $p_n$ muncul di $p_n$, jadi $\\overline{\\mathfrak{v}_1}(p_n) = \\mathfrak{v}_1(p_n) = \\mathfrak{v}_2(p_n) = \\overline{\\mathfrak{v}_2}(p_n)$.\nNegasi. Misalkan $\\varphi \\equiv \\lnot \\psi$ dan kedua valuasi sepakat pada variabel di $\\lnot \\psi$. Variabel di $\\psi$ sama dengan variabel di $\\lnot \\psi$, jadi menurut hipotesis induksi $\\overline{\\mathfrak{v}_1}(\\psi) = \\overline{\\mathfrak{v}_2}(\\psi)$. Klausa negasi menghitung nilai $\\lnot \\psi$ hanya dari nilai $\\psi$, jadi $\\overline{\\mathfrak{v}_1}(\\lnot \\psi) = \\overline{\\mathfrak{v}_2}(\\lnot \\psi)$.\nPerakit dua tempat. Misalkan $\\varphi \\equiv (\\psi \\ast \\chi)$, dengan $\\ast$ salah satu dari $\\land, \\lor, \\to, \\leftrightarrow$. Setiap variabel di $\\psi$ dan setiap variabel di $\\chi$ juga muncul di $\\varphi$, jadi kedua valuasi sepakat pada variabel di $\\psi$, dan juga pada variabel di $\\chi$. Menurut hipotesis induksi, $\\overline{\\mathfrak{v}_1}(\\psi) = \\overline{\\mathfrak{v}_2}(\\psi)$ dan $\\overline{\\mathfrak{v}_1}(\\chi) = \\overline{\\mathfrak{v}_2}(\\chi)$. Klausa untuk $\\ast$ hanya memakai dua nilai itu, jadi $\\overline{\\mathfrak{v}_1}(\\varphi) = \\overline{\\mathfrak{v}_2}(\\varphi)$.\nMenurut prinsip induksi pada formula dari topik prasyarat, sifat itu berlaku untuk semua formula.",
+        "formula": "\\overline{\\mathfrak{v}_1}(\\psi) = \\overline{\\mathfrak{v}_2}(\\psi), \\;\\; \\overline{\\mathfrak{v}_1}(\\chi) = \\overline{\\mathfrak{v}_2}(\\chi) \\;\\Longrightarrow\\; \\overline{\\mathfrak{v}_1}(\\psi \\ast \\chi) = \\overline{\\mathfrak{v}_2}(\\psi \\ast \\chi)",
+        "formulaCaption": "Langkah induksi: bila bagian-bagiannya sepakat, formula gabungannya sepakat."
+      },
+      {
+        "id": "sec-sat",
+        "badge": "Definisi · Keterpenuhan",
+        "title": "Setelan Ini Membuat Petak Itu Berair",
+        "analogy": "Di bale subak, Pekak Wayan memakai bahasa yang berbeda dengan Kak Nadia. Kak Nadia berkata, “Nilai lampu Petak Teben hari ini: menyala.” Pekak berkata, “Setelan papan hari ini mengairi Petak Teben.” Komang memperhatikan bahwa Pekak tak pernah menyebut lampu. Ia menelusuri jalur dari papan ke petak, sambungan demi sambungan, dan memutuskan apakah setelan hari itu memenuhi kebutuhan petak.",
+        "explanation": "Definisi (Keterpenuhan). Relasi \"$\\varphi$ terpenuhi oleh valuasi $\\mathfrak{v}$\", ditulis $\\mathfrak{v} \\vDash \\varphi$, didefinisikan secara induktif. Kita menulis $\\mathfrak{v} \\nvDash \\varphi$ untuk \"tidak $\\mathfrak{v} \\vDash \\varphi$\".\n1. $\\varphi \\equiv \\bot$: $\\mathfrak{v} \\nvDash \\varphi$.\n2. $\\varphi \\equiv \\top$: $\\mathfrak{v} \\vDash \\varphi$.\n3. $\\varphi \\equiv p_i$: $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{v}(p_i) = \\mathbb{T}$.\n4. $\\varphi \\equiv \\lnot \\psi$: $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\psi$.\n5. $\\varphi \\equiv (\\psi \\land \\chi)$: $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{v} \\vDash \\psi$ dan $\\mathfrak{v} \\vDash \\chi$.\n6. $\\varphi \\equiv (\\psi \\lor \\chi)$: $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{v} \\vDash \\psi$ atau $\\mathfrak{v} \\vDash \\chi$ (atau keduanya).\n7. $\\varphi \\equiv (\\psi \\to \\chi)$: $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\psi$ atau $\\mathfrak{v} \\vDash \\chi$ (atau keduanya).\n8. $\\varphi \\equiv (\\psi \\leftrightarrow \\chi)$: $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{v} \\vDash \\psi$ dan $\\mathfrak{v} \\vDash \\chi$ keduanya, atau tidak satu pun dari keduanya.\nLambang $\\vDash$ dibaca \"memenuhi\". Kita juga bisa mengatakan \"$\\varphi$ benar dalam $\\mathfrak{v}$\". Perhatikan perbedaannya dengan $\\overline{\\mathfrak{v}}$: $\\overline{\\mathfrak{v}}$ adalah fungsi yang menghasilkan nilai, sedangkan $\\vDash$ adalah relasi antara valuasi dan formula yang berlaku atau tidak berlaku.",
+        "formula": "\\mathfrak{v} \\vDash (\\psi \\to \\chi) \\iff \\mathfrak{v} \\nvDash \\psi \\text{ atau } \\mathfrak{v} \\vDash \\chi",
+        "formulaCaption": "Keterpenuhan didefinisikan langsung lewat keterpenuhan bagian-bagiannya, tanpa menyebut 𝕋 dan 𝔽 kecuali untuk variabel."
+      },
+      {
+        "id": "sec-sat-set",
+        "badge": "Definisi · Memenuhi Himpunan Formula",
+        "title": "Semua Butir Awig, Bukan Sebagian",
+        "analogy": "Pada sangkep bulanan, Pak Made membacakan daftar butir awig yang berkaitan dengan pembagian air musim ini. Komang mencatat: butir pertama tentang Petak Teben, butir kedua tentang papan kembar, butir ketiga tentang hari giliran Petak Duur. “Setelan papan yang baik,” kata Pak Made, “adalah setelan yang menaati semua butir sekaligus. Menaati dua dari tiga tidak cukup.”",
+        "explanation": "Naskah menutup definisi keterpenuhan dengan satu tambahan. Bila $\\Gamma$ adalah himpunan formula, maka $\\mathfrak{v} \\vDash \\Gamma$ jika dan hanya jika $\\mathfrak{v} \\vDash \\varphi$ untuk setiap $\\varphi \\in \\Gamma$.\nContoh di luar naskah. Misalkan $\\Gamma = \\{p_0 \\to ((p_0 \\land \\lnot p_1) \\lor p_2), \\; p_3 \\leftrightarrow p_4\\}$: butir awig tentang Petak Teben dan butir papan kembar. Valuasi yang membuat $p_0, p_1$ benar, $p_2$ salah, dan $p_3, p_4$ sama-sama benar memenuhi butir kedua, tetapi tidak memenuhi butir pertama, karena papan hulu terangkat sedangkan Petak Teben kering. Jadi valuasi itu tidak memenuhi $\\Gamma$.\nBila $\\Gamma$ kosong, syarat \"untuk setiap $\\varphi \\in \\Gamma$\" tidak menuntut apa-apa, jadi setiap valuasi memenuhi $\\emptyset$. Kenyataan kecil ini, yang mengikuti logika \"untuk semua\" pada himpunan kosong dari Bab 1, akan berguna di topik berikutnya.",
+        "formula": "\\mathfrak{v} \\vDash \\Gamma \\iff \\text{untuk setiap } \\varphi \\in \\Gamma, \\; \\mathfrak{v} \\vDash \\varphi",
+        "formulaCaption": "Memenuhi sebuah himpunan berarti memenuhi setiap anggotanya sekaligus."
+      },
+      {
+        "id": "sec-sat-value",
+        "badge": "Proposisi · Dua Jalan, Satu Jawaban",
+        "title": "Kaki Pekak dan Lampu Panel Selalu Sepakat",
+        "analogy": "Selama sebulan, Komang menguji sesuatu. Setiap pagi, Pekak berjalan menyusuri saluran dan berkata petak mana yang terairi oleh setelan hari itu. Setiap pagi pula, Komang mencatat lampu mana yang menyala di panel bale subak, yang menghitung dari papan-papan. Tiga puluh pagi, ratusan petak, tak satu pun berselisih. “Tentu saja,” kata Kak Nadia ketika Komang melaporkannya. “Tapi tiga puluh pagi belum bukti. Mari kita buktikan untuk semua setelan dan semua petak.”",
+        "explanation": "Proposisi. $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$.\nNaskah membuktikannya dengan induksi pada $\\varphi$ dan menjadikan rinciannya latihan. Inilah penjabarannya.\nKasus $\\bot$: $\\mathfrak{v} \\nvDash \\bot$, dan $\\overline{\\mathfrak{v}}(\\bot) = \\mathbb{F} \\neq \\mathbb{T}$. Kedua sisi salah, jadi setara. Kasus $\\top$: kedua sisi benar.\nKasus $p_i$: $\\mathfrak{v} \\vDash p_i$ jika dan hanya jika $\\mathfrak{v}(p_i) = \\mathbb{T}$, dan $\\overline{\\mathfrak{v}}(p_i) = \\mathfrak{v}(p_i)$.\nKasus $\\lnot \\psi$: $\\mathfrak{v} \\vDash \\lnot \\psi$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\psi$, jika dan hanya jika (hipotesis induksi) $\\overline{\\mathfrak{v}}(\\psi) \\neq \\mathbb{T}$, yaitu $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{F}$ karena hanya ada dua nilai, jika dan hanya jika $\\overline{\\mathfrak{v}}(\\lnot \\psi) = \\mathbb{T}$.\nKasus $(\\psi \\land \\chi)$: $\\mathfrak{v} \\vDash (\\psi \\land \\chi)$ jika dan hanya jika $\\mathfrak{v} \\vDash \\psi$ dan $\\mathfrak{v} \\vDash \\chi$, jika dan hanya jika (hipotesis induksi) $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{T}$ dan $\\overline{\\mathfrak{v}}(\\chi) = \\mathbb{T}$, jika dan hanya jika $\\overline{\\mathfrak{v}}(\\psi \\land \\chi) = \\mathbb{T}$.\nKasus $\\lor$, $\\to$, dan $\\leftrightarrow$ dikerjakan dengan pola yang sama: terjemahkan setiap \"$\\vDash$\" menjadi \"bernilai $\\mathbb{T}$\" dan setiap \"$\\nvDash$\" menjadi \"bernilai $\\mathbb{F}$\" lewat hipotesis induksi, lalu cocokkan dengan klausa $\\overline{\\mathfrak{v}}$. Cobalah sendiri sebagai latihan.",
+        "formula": "\\mathfrak{v} \\vDash \\varphi \\iff \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}",
+        "formulaCaption": "Relasi keterpenuhan dan fungsi evaluasi selalu sepakat."
+      },
+      {
+        "id": "sec-why-both",
+        "badge": "Penjelasan · Mengapa Dua Definisi",
+        "title": "Bahasa Pekak dan Bahasa Panel",
+        "analogy": "Komang bertanya, “Kalau keduanya selalu sama, kenapa tidak pakai satu saja?” Pekak menjawab dengan caranya sendiri. “Kalau kau mau menghitung untuk ratusan petak sekaligus, pakai panel Nadia. Kalau kau mau berdebat di sangkep apakah suatu setelan menaati awig, pakai bahasaku: setelan ini mengairi petak itu atau tidak. Dua-duanya berguna. Yang penting, kau tahu mereka tak pernah berselisih.”",
+        "explanation": "Pengantar bab ini menyebut keduanya. Setiap valuasi menentukan nilai $\\overline{\\mathfrak{v}}(\\varphi)$ untuk setiap formula, dan $\\varphi$ terpenuhi dalam $\\mathfrak{v}$ jika dan hanya jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$. Relasi itu juga bisa didefinisikan langsung dengan induksi, memakai fungsi kebenaran perakit.\nFungsi $\\overline{\\mathfrak{v}}$ cocok untuk menghitung: ia menghasilkan sebuah nilai, dan tabel kebenaran adalah cara mencatat hitungan itu. Relasi $\\vDash$ cocok untuk bernalar: klausa-klausanya berbunyi seperti kalimat biasa, \"dan\", \"atau\", \"tidak\", sehingga mudah dipakai dalam bukti.\nDi topik berikutnya, gagasan-gagasan semantik seperti tautologi, keterpenuhan himpunan, dan konsekuensi semantik dirumuskan dengan $\\vDash$. Proposisi tadi menjamin bahwa kapan pun kita perlu, kita boleh berpindah ke hitungan $\\overline{\\mathfrak{v}}$ dan tabel kebenaran.",
+        "formula": "\\underbrace{\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}}_{\\text{menghitung}} \\quad \\iff \\quad \\underbrace{\\mathfrak{v} \\vDash \\varphi}_{\\text{bernalar}}",
+        "formulaCaption": "Dua cara memandang hal yang sama: menghitung nilai, atau menyatakan keterpenuhan."
+      },
+      {
+        "id": "sec-rows",
+        "badge": "Pengayaan · Berapa Banyak Valuasi",
+        "title": "Lereng Tak Berujung, Tabel Tetap Pendek",
+        "analogy": "Dadong Nyoman, nenek Komang, punya dongeng tentang Subak Awan: sawah berundak yang terus naik melewati puncak Batukaru, menembus awan, dengan tembuku yang tak habis-habis. “Di sana,” kata Dadong, “setiap pagi ada setelan papan yang belum pernah ada sebelumnya, dan tak seorang pun bisa mencatat semuanya.” Komang menimpali, “Tapi untuk satu petak, Dong, aku cuma perlu papan di jalurnya. Tiga papan, delapan pagi. Sisanya urusan awan.”",
+        "explanation": "Pengayaan di luar naskah. Berapa banyak valuasi yang ada? Sebuah valuasi memberi $\\mathbb{T}$ atau $\\mathbb{F}$ kepada $p_0, p_1, p_2, \\dots$, jadi ia berpadanan dengan barisan biner tak hingga: tulis 1 untuk $\\mathbb{T}$ dan 0 untuk $\\mathbb{F}$. Di bab Ukuran Himpunan, argumen diagonal Cantor menunjukkan bahwa himpunan semua barisan biner tak hingga tak terbilang. Jadi valuasi pun tak terbilang banyaknya.\nKalau begitu, bagaimana kita bisa memeriksa semua valuasi untuk sebuah formula? Teorema Penentuan Lokal menyelamatkan kita. Bila $\\varphi$ memuat $n$ variabel berbeda, nilai $\\varphi$ hanya bergantung pada nilai $n$ variabel itu, dan hanya ada $2^n$ cara memberi nilai kepada mereka. Semua valuasi yang sepakat pada $n$ variabel itu jatuh ke baris tabel yang sama.\nJadi tabel kebenaran dengan $2^n$ baris sudah mewakili semua valuasi yang tak terbilang itu. Inilah sebabnya pertanyaan semantik dalam logika proposisional selalu bisa dijawab dengan hitungan terhingga, walaupun hitungannya bisa panjang: 10 variabel sudah memberi 1024 baris.",
+        "formula": "\\{\\mathfrak{v} \\mid \\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}\\} \\text{ tak terbilang}, \\qquad \\varphi \\text{ dengan } n \\text{ variabel} \\;\\Rightarrow\\; 2^n \\text{ baris}",
+        "formulaCaption": "Valuasi tak terbilang banyaknya, tetapi untuk satu formula cukup 2ⁿ baris."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Petak yang Selalu Berair, Petak yang Tak Pernah",
+        "analogy": "Malam itu, dari teras rumah, Komang memandangi lereng Jatiluwih. Ratusan lampu kecil menyala dan padam mengikuti air, seperti kota gerbang yang bernapas. Ia teringat dua hal yang belum ia temukan jawabannya. Adakah petak yang lampunya menyala apa pun setelan papannya, entah karena ia diairi dari dua arah yang saling melengkapi? Dan adakah petak yang lampunya tak mungkin menyala, sebab jalurnya meminta satu papan terangkat dan turun sekaligus? Ia menulis kedua pertanyaan itu di halaman terakhir buku catatan Pekak.",
+        "explanation": "Ringkasnya. Valuasi $\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}$ memberi nilai kepada setiap variabel. Fungsi evaluasi $\\overline{\\mathfrak{v}}$ memperluasnya ke semua formula lewat klausa-klausa yang sesuai dengan tabel kebenaran. Penentuan lokal menjamin bahwa hanya variabel yang muncul dalam formula yang berpengaruh. Keterpenuhan $\\mathfrak{v} \\vDash \\varphi$ didefinisikan secara induktif, diperluas ke himpunan $\\Gamma$, dan terbukti setara dengan $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$.\nPertanyaan Komang adalah bahan topik terakhir bab ini. Formula yang dipenuhi oleh suatu valuasi disebut terpenuhkan; yang dipenuhi oleh semua valuasi disebut tautologi; dan $\\Gamma \\vDash \\varphi$, konsekuensi semantik, berarti setiap valuasi yang memenuhi $\\Gamma$ juga memenuhi $\\varphi$. Semuanya dibangun di atas relasi $\\mathfrak{v} \\vDash \\varphi$ yang baru saja kita pelajari.",
+        "formula": "\\text{ada } \\mathfrak{v} \\text{ dengan } \\mathfrak{v} \\vDash \\varphi \\;(\\text{terpenuhkan}), \\qquad \\text{semua } \\mathfrak{v} \\vDash \\varphi \\;(\\text{tautologi})",
+        "formulaCaption": "Dari satu valuasi ke semua valuasi: gagasan semantik di topik berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Lampu-Lampu di Lereng Batukaru",
+    "subtitle": "Sebuah cerpen tentang seorang mantan pekaseh yang hafal setiap tembuku, cucunya yang mencatat setelan papan setiap pagi, dan seorang insinyur muda yang memasang lampu-lampu air di sawah berundak Jatiluwih, sampai mereka menemukan bahwa setelan papan menentukan nasib setiap petak",
+    "setting": "Desa Jatiluwih, Kecamatan Penebel, Tabanan, Bali, di lereng selatan Gunung Batukaru pada masa kini: sawah berundak padi beras merah yang diairi subak, empelan di sungai, telabah yang berkelok di pematang, tembuku batu berlumut dengan papan kayu yang diangkat dan diturunkan, pelinggih kecil dan canang di dekat tembuku, bale subak beratap ijuk, pindekan yang berputar ditiup angin, kulkul di ujung bale, dan musim ini, lampu-lampu kecil bertenaga surya berbingkai bambu di setiap tembuku dan petak yang menyala keemasan bila air mengalir",
+    "backgroundImage": "/images/valuasi-dan-keterpenuhan/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Jatiluwih, pagi datang dari balik Batukaru. Kabut turun dari hutan di lereng atas, menyelimuti undakan sawah sampai ke jalan desa, lalu pelan-pelan terangkat ketika matahari menyentuh pematang. Komang Sekar, kelas delapan di Penebel, sudah duduk di bale subak sebelum kabut habis. Di pangkuannya ada buku catatan Pekak Wayan, kakeknya, bersampul kain endek yang warnanya sudah pudar. Satu halaman untuk satu hari. Di setiap halaman, setiap papan tembuku di subak mereka punya satu baris, dengan tanda bulat bila terangkat dan tanda silang bila turun. Pekak Wayan dulu pekaseh, ketua subak, selama dua puluh tahun. Sekarang jabatan itu dipegang Pak Made Sutama, tetapi semua orang masih bertanya kepada Pekak bila ada air yang tak sampai.",
+      "Musim ini ada yang baru di Jatiluwih. Koperasi energi desa memasang lampu-lampu kecil bertenaga surya di setiap tembuku dan di mulut setiap petak. Lampu-lampu itu berbingkai bambu, kacanya dari botol bekas yang dilebur ulang, dan di dalamnya ada sensor sederhana. Bila air mengalir, lampu menyala keemasan. Bila tidak, ia padam. Perancangnya Kak Nadia, insinyur muda dari Surabaya yang sudah tiga bulan menumpang di rumah keluarga Komang. Pada malam pertama lampu-lampu itu dinyalakan, seluruh desa keluar rumah. Lereng Jatiluwih tampak seperti kota gerbang yang bernapas: ratusan cahaya kecil menyala dan padam mengikuti air, dari tembuku hulu di tepi hutan sampai ke petak-petak terbawah di dekat jalan.",
+      "“Lampu di petak itu yang paling sulit,” kata Kak Nadia suatu pagi, sambil membentangkan gambar rancangannya di lantai bale. “Kalau saya pasang sensor di setiap petak, biayanya mahal dan sensornya cepat rusak kena lumpur. Jadi lampu petak tidak mengukur air. Ia menghitung.” Komang mengerutkan dahi. “Menghitung dari apa, Kak?” “Dari papan-papan di jalurnya. Kalau saya tahu setiap papan terangkat atau turun, dan saya tahu bagaimana salurannya bersambung, saya tahu apakah air sampai ke petak itu.” Pekak Wayan, yang sedang mengikat ujung tali kulkul, tertawa kecil. “Itu yang kulakukan dengan kaki selama dua puluh tahun, Nak. Kau melakukannya dengan kabel.”",
+      "Komang mengambil Petak Teben sebagai contoh, petak keluarganya sendiri di undakan bawah. Ia menulis di halaman belakang buku catatan. Air untuk Petak Teben datang dari dua arah. Arah pertama: dari empelan di sungai, air masuk lewat tembuku hulu. Bila papan hulu terangkat, air mengalir ke telabah timur dan turun sampai ke tembuku tengah. Di tembuku tengah, papan hanya menutup cabang ke Petak Duur milik Pak Made. Bila papan itu terangkat, air masuk ke Petak Duur. Bila papan itu turun, cabang Petak Duur tertutup dan air berbelok, terus turun ke Petak Teben. Arah kedua: pancuran bambu dari mata air kecil di tepi hutan sebelah barat, yang punya sumbat sendiri. Bila sumbatnya dibuka, air langsung jatuh ke Petak Teben.",
+      "Kak Nadia membaca catatan itu dan menulis di bawahnya dengan huruf kecil. “Kita beri nama. p₀: papan hulu terangkat. p₁: papan tengah terangkat. p₂: sumbat pancuran barat dibuka.” Lalu ia menulis satu baris lagi: (p₀ ∧ ¬p₁) ∨ p₂. “Ini Petak Teben,” katanya. “Air dari hulu lolos dan papan tengah turun, atau pancuran barat dibuka.” Komang memandangi lambang-lambang itu lama. “Yang seperti atap itu ‘dan’, yang seperti mangkuk itu ‘atau’, dan yang seperti kait itu ‘tidak’?” “Betul. Di sekolahmu nanti, ini disebut formula.”",
+      "Sejak hari itu Komang punya permainan pagi. Ia membaca setelan papan di buku catatan, menghitung formula Petak Teben di kepalanya, lalu berjalan ke ujung pematang untuk melihat apakah lampunya cocok. Pagi itu papan hulu terangkat, papan tengah terangkat karena hari giliran Petak Duur, dan sumbat pancuran tertutup karena mata airnya sedang dipakai untuk upacara di pura subak. Papan tengah terangkat, jadi ‘tidak p₁’ salah. Maka ‘p₀ dan tidak p₁’ salah. Pancuran tertutup, jadi p₂ salah. Salah atau salah, tetap salah. Komang berlari ke ujung pematang. Lampu Petak Teben padam. Siangnya Pak Made menurunkan papan tengah, dan Komang melihat lampu itu menyala dari kejauhan, kecil dan keemasan di antara batang padi.",
+      "Malamnya, Komang bertanya kepada Kak Nadia di teras. “Kak, buku Pekak mencatat semua papan di subak. Puluhan. Padahal untuk Petak Teben aku cuma butuh tiga. Kenapa Pekak repot-repot mencatat semuanya?” Kak Nadia menuangkan teh beras merah dari teko tanah liat. “Karena buku Pekak bukan buku Petak Teben, Mang. Satu halaman itu menjawab pertanyaan tentang petak mana pun. Di buku logika, halaman seperti itu disebut valuasi. Ia memberi benar atau salah kepada setiap variabel, tak terhingga banyaknya, entah kita butuh atau tidak.” “Tak terhingga? Subak kita kan tidak sebesar itu.” Kak Nadia tertawa. “Subak tidak. Tapi buku logika tidak mau dibatasi ukuran subak.”",
+      "Pertanyaan berikutnya datang dari arah yang tak terduga. Suatu siang, Komang dan Kak Nadia diundang ke subak tetangga di seberang sungai, yang belum memasang lampu. Pekasehnya ingin tahu cara kerjanya. Ia menunjukkan buku catatan subaknya sendiri. Ternyata dua subak itu berbagi tembuku hulu dan tembuku tengah yang sama, dan pada hari itu, setelan kedua papan itu dan pancuran barat di kedua buku persis sama. Papan-papan lain berbeda jauh. “Petak Teben berair hari ini,” kata Komang, “menurut buku kami. Kalau dihitung dari buku mereka, pasti berair juga, kan? Tiga papannya sama.” Kak Nadia mengangguk. “Lampu Petak Teben tidak tersambung ke papan-papan lain. Apa pun yang mereka atur di sana, petak kita tak terpengaruh.”",
+      "Dalam perjalanan pulang, Komang tak berhenti memikirkannya. Petak Teben memang hanya bergantung pada tiga papan, ia bisa melihat salurannya. Tapi bagaimana dengan petak yang belum dibangun, atau petak dengan jalur yang panjang dan berbelit? Kak Nadia menjawab sambil melangkah hati-hati di pematang yang licin. “Mulailah dari yang paling kecil. Lampu papan hanya melihat papannya sendiri. Setiap sambungan, entah belokan, dua papan berderet, atau dua jalan bertemu, hanya melihat air yang masuk ke sambungan itu. Kalau dua buku sepakat tentang semua papan di jalur sebuah petak, setiap sambungan kecil di jalur itu menerima air yang sama, jadi sambungan berikutnya juga, sampai ke petak terjauh.” “Seperti air yang turun undakan demi undakan,” kata Komang. “Seperti induksi,” kata Kak Nadia.",
+      "Seminggu kemudian, Kak Nadia dan Komang memahat lima papan kecil dari kayu bekas dan menggantungnya di dinding bale subak. Setiap papan menunjukkan satu cara menyambung saluran. Papan belokan: dua baris, karena hanya satu papan yang menentukan. Papan dua papan berderet, papan dua jalan, papan aturan awig, dan papan kembar: masing-masing empat baris. Di setiap baris, lubang-lubang kecil diisi kelereng kaca bening untuk mengalir dan kelereng gelap untuk tidak. Pada papan dua papan berderet, hanya baris teratas yang berujung kelereng bening. Pada papan dua jalan, hanya baris terbawah yang berujung kelereng gelap. Anak-anak yang datang ke bale suka menunjuk satu baris dan menebak sebelum menengok ujungnya.",
+      "Papan aturan awig yang paling sering diperdebatkan. Butir awig itu berbunyi: pada hari giliran, jika papan hulu diangkat, Petak Teben harus berair. Pada sangkep bulanan, seorang petani muda bertanya kepada Pekak Wayan, “Kalau papan hulu tidak diangkat, lalu Petak Teben kering, keluarga Komang boleh menuntut?” Pekak menggeleng. “Aturannya bicara tentang hari papan hulu diangkat. Hari lain, aturan itu tidak menuntut apa-apa.” “Kalau papan hulu turun tapi petak mereka berair dari pancuran?” “Juga tidak melanggar. Yang melanggar hanya satu keadaan: papan hulu terangkat, tapi Petak Teben kering.” Kak Nadia menunjuk papan awig di dinding. Dari empat baris, hanya baris kedua yang berujung kelereng gelap.",
+      "Pada sangkep itu juga, Pak Made membacakan semua butir awig tentang pembagian air musim ini: butir Petak Teben, butir papan kembar di bagian timur yang harus selalu seirama, dan butir hari giliran Petak Duur. “Setelan yang baik,” katanya, “adalah setelan yang menaati semua butir sekaligus. Menaati dua dari tiga belum cukup.” Komang mencatatnya. Di buku logika Kak Nadia, katanya kemudian, itu ditulis dengan huruf Yunani besar, Γ, untuk himpunan butir aturan, dan sebuah lambang seperti huruf T yang berbaring dengan dua garis: setelan hari ini memenuhi Γ.",
+      "Lalu Komang melakukan sesuatu yang tak diminta siapa pun. Selama tiga puluh pagi, ia mencatat dua hal. Pertama, jawaban Pekak Wayan, yang setiap pagi berjalan menyusuri saluran dengan tongkat dan berkata petak mana yang terairi setelan hari itu. Kedua, lampu mana yang menyala di panel kayu di bale subak, yang menghitung dari papan-papan. Pekak tak pernah melihat panel. Panel tak pernah melihat Pekak. Tiga puluh pagi, ratusan petak, tak satu pun berselisih. Komang melaporkannya kepada Kak Nadia dengan bangga. Kak Nadia memeluknya, lalu berkata, “Bagus sekali. Tapi tiga puluh pagi belum bukti. Bagaimana kalau pagi ke-31 berbeda?”",
+      "Mereka membuktikannya bersama di lantai bale, dengan kapur di atas papan tulis kecil. Petak yang diairi langsung oleh papan: Pekak bilang terairi tepat ketika papannya terangkat, dan panel menyala tepat ketika papannya terangkat. Sama. Cabang belokan: Pekak bilang terairi tepat ketika cabang yang ditutup papan tidak terairi; panel menyala tepat ketika lampu cabang itu padam. Bila untuk cabang itu Pekak dan panel sudah sepakat, untuk belokannya pun sepakat. Dua papan berderet, dua jalan, aturan awig, papan kembar: satu per satu, dengan alasan yang sama. “Kalau mereka sepakat tentang bagian-bagiannya,” tulis Komang di bawah, “mereka sepakat tentang gabungannya.” Kak Nadia menambahkan: itu cukup untuk semua petak, sekarang dan kelak.",
+      "Ada satu rancangan lagi yang membuat Kak Nadia bersemangat: tembuku pemilih untuk petak paling bawah, yang bisa diairi dari telabah timur atau telabah barat, tetapi tidak dari keduanya sekaligus. Papan pemilih menentukan sumbernya. Bila terangkat, petak itu berair tepat ketika telabah timur berair. Bila turun, petak itu berair tepat ketika telabah barat berair. Komang langsung menghitung. “Tiga hal: papan pemilih, telabah timur, telabah barat. Delapan baris.” Ia mengisi tabelnya di buku catatan dalam lima menit. Empat baris pertama menyalin telabah timur, empat baris terakhir menyalin telabah barat. “Sambungan baru,” kata Kak Nadia, “tabel baru. Selama nilainya hanya ditentukan oleh yang masuk, kita selalu bisa membuat tabelnya.”",
+      "Pada malam Purnama, Dadong Nyoman, nenek Komang, bercerita tentang Subak Awan. Dahulu kala, kata Dadong, sawah berundak Jatiluwih tidak berhenti di hutan, tetapi terus naik melewati puncak Batukaru dan menembus awan. Tembukunya tak habis-habis, dan setiap pagi para dewi menyetel papannya dengan cara yang belum pernah ada sebelumnya. “Tak seorang pun bisa mencatat semua setelan di Subak Awan,” kata Dadong. Komang, yang sedang mengupas jeruk, menjawab, “Tapi untuk satu petak di sana pun, Dong, orang cukup melihat papan di jalurnya. Tiga papan, delapan kemungkinan. Sisanya urusan awan.” Dadong tertawa sampai bahunya bergoyang. Kak Nadia, di sudut teras, diam-diam menulis sesuatu tentang barisan biner tak hingga dan argumen diagonal.",
+      "Malam terakhir sebelum Kak Nadia kembali ke Surabaya, Komang duduk di teras dan memandangi lereng. Ratusan lampu kecil menyala dan padam mengikuti air, dan di bawahnya, di antara batang padi yang mulai menguning, pindekan berputar pelan ditiup angin gunung. Di halaman terakhir buku catatan Pekak, Komang menulis dua pertanyaan yang belum bisa ia jawab. Adakah petak yang lampunya menyala apa pun setelan papannya? Dan adakah petak yang lampunya tak mungkin menyala, karena jalurnya meminta satu papan terangkat dan turun sekaligus? Kak Nadia membacanya dari balik bahu Komang dan tersenyum. “Itu pelajaran berikutnya,” katanya. “Kamu sudah siap.”"
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/valuasi-dan-keterpenuhan/cerpen-intermezzo-1.webp",
+        "caption": "Di lantai bale subak, Kak Nadia dan Komang membungkuk di atas gambar saluran, sementara Pekak Wayan mengikat tali kulkul dan pagi menembus kabut di belakang mereka.",
+        "quote": "Lampu petak tidak mengukur air. Ia menghitung."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/valuasi-dan-keterpenuhan/cerpen-intermezzo-2.webp",
+        "caption": "Pagi buta di pematang: Pekak Wayan menyusuri telabah dengan tongkatnya, Komang mencatat di buku bersampul endek, dan lampu-lampu petak di undakan bawah menyala sebagian.",
+        "quote": "Tiga puluh pagi belum bukti."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Papan tembuku yang hanya terangkat atau turun",
+        "texConcept": "Dua nilai kebenaran",
+        "formula": "\\{\\mathbb{T}, \\mathbb{F}\\}",
+        "explanation": "Logika proposisional hanya memakai benar dan salah, tanpa setengah benar."
+      },
+      {
+        "storyElement": "Papan hulu, papan tengah, sumbat pancuran barat",
+        "texConcept": "Variabel proposisi",
+        "formula": "p_0, \\; p_1, \\; p_2",
+        "explanation": "Setiap variabel mewakili satu pernyataan yang bisa benar atau salah."
+      },
+      {
+        "storyElement": "Satu halaman buku catatan Pekak yang mencatat semua papan",
+        "texConcept": "Valuasi",
+        "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}",
+        "explanation": "Fungsi yang memberi nilai kepada setiap variabel, termasuk yang tak dibutuhkan formula tertentu."
+      },
+      {
+        "storyElement": "Lampu petak yang menghitung dari papan-papan di jalurnya",
+        "texConcept": "Fungsi evaluasi",
+        "formula": "\\overline{\\mathfrak{v}} \\colon \\mathrm{Frm}(\\mathcal{L}_0) \\to \\{\\mathbb{T}, \\mathbb{F}\\}",
+        "explanation": "Perluasan valuasi ke semua formula, didefinisikan secara induktif."
+      },
+      {
+        "storyElement": "Air yang berbelok ke Petak Teben ketika papan tengah turun",
+        "texConcept": "Klausa negasi",
+        "formula": "\\overline{\\mathfrak{v}}(\\lnot p_1) = \\mathbb{T} \\iff \\overline{\\mathfrak{v}}(p_1) = \\mathbb{F}",
+        "explanation": "Negasi membalik nilai."
+      },
+      {
+        "storyElement": "Air harus lolos dari papan hulu lalu berbelok di tembuku tengah",
+        "texConcept": "Klausa konjungsi",
+        "formula": "p_0 \\land \\lnot p_1",
+        "explanation": "Konjungsi benar hanya bila kedua bagiannya benar, seperti dua papan berderet."
+      },
+      {
+        "storyElement": "Petak Teben bisa diairi dari telabah atau dari pancuran barat",
+        "texConcept": "Klausa disjungsi",
+        "formula": "(p_0 \\land \\lnot p_1) \\lor p_2",
+        "explanation": "Disjungsi benar bila paling sedikit satu bagiannya benar."
+      },
+      {
+        "storyElement": "Butir awig: jika papan hulu diangkat, Petak Teben harus berair",
+        "texConcept": "Klausa kondisional",
+        "formula": "p_0 \\to ((p_0 \\land \\lnot p_1) \\lor p_2)",
+        "explanation": "Kondisional hanya salah bila bagian depan benar dan bagian belakang salah."
+      },
+      {
+        "storyElement": "Papan kembar di bagian timur yang harus seirama",
+        "texConcept": "Klausa bikondisional",
+        "formula": "p_3 \\leftrightarrow p_4",
+        "explanation": "Bikondisional benar bila kedua bagiannya bernilai sama."
+      },
+      {
+        "storyElement": "Lima papan berkelereng di dinding bale subak",
+        "texConcept": "Tabel kebenaran",
+        "explanation": "Setiap baris satu kemungkinan nilai bagian-bagian, kolom kanan nilai formula gabungan."
+      },
+      {
+        "storyElement": "Tembuku pemilih: papan pemilih, telabah timur, telabah barat",
+        "texConcept": "Latihan: perakit tiga tempat",
+        "formula": "\\diamondsuit(\\varphi, \\psi, \\chi)",
+        "explanation": "Bila bagian pertama benar, ikuti bagian kedua; bila salah, ikuti bagian ketiga. Delapan baris."
+      },
+      {
+        "storyElement": "Buku subak tetangga yang sama pada tiga papan, berbeda pada yang lain",
+        "texConcept": "Teorema Penentuan Lokal",
+        "formula": "\\overline{\\mathfrak{v}_1}(\\varphi) = \\overline{\\mathfrak{v}_2}(\\varphi)",
+        "explanation": "Valuasi yang sepakat pada variabel di dalam formula memberi formula itu nilai yang sama."
+      },
+      {
+        "storyElement": "Dari lampu papan ke setiap sambungan, sampai ke petak terjauh",
+        "texConcept": "Bukti dengan induksi pada formula",
+        "explanation": "Sifatnya berlaku untuk formula atomik dan terjaga oleh setiap perakit."
+      },
+      {
+        "storyElement": "Bahasa Pekak: setelan hari ini mengairi Petak Teben",
+        "texConcept": "Keterpenuhan",
+        "formula": "\\mathfrak{v} \\vDash \\varphi",
+        "explanation": "Relasi antara valuasi dan formula, didefinisikan langsung secara induktif."
+      },
+      {
+        "storyElement": "Setelan yang menaati semua butir awig sekaligus",
+        "texConcept": "Memenuhi himpunan formula",
+        "formula": "\\mathfrak{v} \\vDash \\Gamma",
+        "explanation": "Valuasi memenuhi setiap formula di Γ."
+      },
+      {
+        "storyElement": "Tiga puluh pagi: jawaban Pekak dan lampu panel tak pernah berselisih",
+        "texConcept": "Proposisi: terpenuhi jika dan hanya jika bernilai benar",
+        "formula": "\\mathfrak{v} \\vDash \\varphi \\iff \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}",
+        "explanation": "Dibuktikan dengan induksi pada formula, bukan dengan mencoba banyak contoh."
+      },
+      {
+        "storyElement": "Subak Awan yang tembukunya tak habis-habis",
+        "texConcept": "Pengayaan: valuasi tak terbilang, tabel tetap 2ⁿ baris",
+        "explanation": "Banyaknya valuasi tak terbilang, tetapi untuk satu formula cukup memeriksa pola nilai variabel-variabelnya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Bebek Kecil dan Lampu-Lampu Petak",
+    "subtitle": "Dongeng ceria tentang seekor bebek kecil yang ingin berenang di petak bawah, katak yang suka membuka pintu air, kunang-kunang yang menyala bila air mengalir, dan kokokan tua yang tahu jalan air di sawah berundak",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Untuk tahu apakah sebuah petak akan berair, lihatlah pintu-pintu di jalannya: terbuka atau tertutup. Pintu-pintu yang tidak ada di jalannya tidak perlu dipikirkan.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Sawah Bertangga",
+        "text": "Di lereng gunung Batukaru, sawah bertangga-tangga seperti tangga raksasa. Di setiap anak tangga ada petak berair, dan di setiap petak tinggal kunang-kunang. Kalau air mengalir masuk, kunang-kunang menyala kuning. Kalau air berhenti, kunang-kunang tidur dan padam. Bebek Kecil suka sekali berenang di petak yang paling bawah.",
+        "image": "/images/valuasi-dan-keterpenuhan/fabel-1.webp",
+        "parentTip": "Setiap petak hanya punya dua keadaan: berair atau kering, menyala atau padam. Dalam logika, ini seperti benar dan salah."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Petak Bawah Kering",
+        "text": "Pagi ini petak paling bawah kering. Kunang-kunangnya tidur. “Kenapa tak ada air?” tanya Bebek Kecil sedih. Katak Hijau melompat ke pematang. “Ada dua pintu bambu di jalan air ke petakmu,” katanya. “Satu di atas, satu di tengah. Air harus lewat dua-duanya.”",
+        "image": "/images/valuasi-dan-keterpenuhan/fabel-2.webp",
+        "parentTip": "Dua pintu berderet: air sampai hanya kalau dua-duanya terbuka. Ini seperti kata ‘dan’."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Satu Pintu Saja Belum Cukup",
+        "text": "Katak membuka pintu atas. Byur! Air mengalir, kunang-kunang di jalur atas menyala. Tapi air berhenti di pintu tengah, yang masih tertutup. Petak Bebek tetap kering. “Satu pintu saja belum cukup,” kata Katak, lalu melompat ke pintu tengah dan membukanya. Kunang-kunang di petak bawah bangun dan menyala!",
+        "image": "/images/valuasi-dan-keterpenuhan/fabel-3.webp",
+        "parentTip": "Tanyakan kepada anak: kalau pintu atas terbuka tapi pintu tengah tertutup, apakah air sampai? Ajak menghitung semua kemungkinan: empat cara buka-tutup, hanya satu yang membuat petak berair."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Jalan Kedua dari Hutan",
+        "text": "Besoknya pintu atas macet. Bebek Kecil hampir menangis. Kokokan Tua, burung putih berkaki panjang, menunjuk ke hutan dengan paruhnya. “Ada pancuran bambu dari mata air,” katanya. “Kalau pancuran dibuka, petakmu berair juga. Cukup satu jalan yang terbuka.” Katak membuka pancuran, dan kunang-kunang menyala lagi.",
+        "image": "/images/valuasi-dan-keterpenuhan/fabel-4.webp",
+        "parentTip": "Dua jalan menuju satu petak: cukup satu terbuka, petak sudah berair. Ini seperti kata ‘atau’."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Pintu yang Jauh",
+        "text": "Tupai berlari dari ujung sawah. “Pintu di sawah seberang sungai ditutup!” serunya cemas. Kokokan Tua tersenyum. “Pintu itu tidak ada di jalan air petak Bebek. Buka atau tutup, petaknya tetap sama.” Bebek Kecil berenang berputar-putar sambil tertawa, dan malam itu seluruh sawah bertangga berkelip oleh kunang-kunang.",
+        "image": "/images/valuasi-dan-keterpenuhan/fabel-5.webp",
+        "parentTip": "Hanya pintu di jalan air yang berpengaruh. Dalam logika, ini disebut penentuan lokal: nilai sebuah formula hanya bergantung pada variabel yang ada di dalamnya."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Tembang Papan dan Petak",
+    "subtitle": "Sepuluh bait tentang papan yang terangkat dan turun, air yang berbelok, lampu yang menyala dan padam, dan nilai kebenaran yang mengalir dari variabel ke formula, dari sawah berundak Jatiluwih",
+    "image": "/images/valuasi-dan-keterpenuhan/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kabut turun dari Batukaru,",
+          "Menyelimuti undakan pagi;",
+          "Papan diangkat, papan diturunkan,",
+          "Dua saja yang boleh terjadi."
+        ]
+      },
+      {
+        "lines": [
+          "Satu halaman, setiap papan,",
+          "Tak satu baris pun dilewatkan;",
+          "Begitulah valuasi diberikan,",
+          "Benar atau salah ditetapkan."
+        ]
+      },
+      {
+        "lines": [
+          "Papan tengah menutup satu cabang,",
+          "Air berbelok ke jalan yang lain;",
+          "Yang satu kering, yang satu tergenang,",
+          "Negasi membalik, tak bisa lain."
+        ]
+      },
+      {
+        "lines": [
+          "Dua papan berderet di telabah,",
+          "Satu tertutup, air pun berhenti;",
+          "Konjungsi hanya membawa berkah",
+          "Bila keduanya terbuka pasti."
+        ]
+      },
+      {
+        "lines": [
+          "Dari telabah, dari pancuran,",
+          "Petak menerima dari dua arah;",
+          "Disjungsi cukup satu jalan,",
+          "Kering hanya bila dua tertutup sudah."
+        ]
+      },
+      {
+        "lines": [
+          "Awig berbunyi dalam sangkep,",
+          "Jika hulu dibuka, petak harus basah;",
+          "Hanya satu keadaan yang tersangkut:",
+          "Hulu terbuka, petak tetap resah."
+        ]
+      },
+      {
+        "lines": [
+          "Papan kembar di sisi timur,",
+          "Naik bersama, turun bersama;",
+          "Bikondisional tak pernah luntur",
+          "Selama nilai keduanya sama."
+        ]
+      },
+      {
+        "lines": [
+          "Papan di seberang sungai bergoyang,",
+          "Petak kita tetap seperti semula;",
+          "Yang tak di jalur tak berbayang,",
+          "Penentuan lokal namanya."
+        ]
+      },
+      {
+        "lines": [
+          "Pekak berjalan dengan tongkatnya,",
+          "Panel menyala dengan kabelnya;",
+          "Terpenuhi sama dengan benar nilainya,",
+          "Induksi menjadi saksinya."
+        ]
+      },
+      {
+        "lines": [
+          "Malam di lereng, lampu berkelip,",
+          "Seperti kota gerbang di lereng sawah;",
+          "Dari papan kecil, nilai tersingkap,",
+          "Sampai ke petak yang paling bawah."
+        ]
+      }
+    ],
+    "literaryNote": "Bait-bait ini berirama a-b-a-b, terilhami suasana tembang yang dinyanyikan di Bali, tetapi tidak mengikuti aturan pupuh yang ketat seperti jumlah suku kata dan bunyi akhir tiap baris yang ditetapkan. Setiap bait membawa satu gagasan topik, berturut-turut: dua nilai kebenaran; valuasi yang menetapkan setiap variabel; klausa negasi; klausa konjungsi; klausa disjungsi yang inklusif; klausa kondisional yang hanya salah bila depan benar dan belakang salah; klausa bikondisional; Teorema Penentuan Lokal; proposisi $\\mathfrak{v} \\vDash \\varphi \\iff \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$ yang dibuktikan dengan induksi; dan perluasan nilai dari variabel ke formula. Latarnya diambil dari kehidupan subak Jatiluwih: kabut Batukaru, telabah, pancuran, sangkep, dan awig-awig."
+  },
+  "verse": {
+    "surahTitle": "Papan dan Petak",
+    "subtitle": "Sembilan ayat alegoris tentang dua keadaan, setelan yang menetapkan segalanya, air yang mengalir menurut aturan, dan kebenaran yang hanya ditentukan oleh yang benar-benar terlibat",
+    "invocation": "Dengan kesabaran petani yang menunggu air turun undakan demi undakan, dan ketelitian pencatat yang tak melewatkan satu papan pun.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah papan di tembuku. Ia hanya mengenal dua keadaan: terangkat atau turun. Tak ada yang setengah di antara keduanya.",
+        "gloss": "Dua nilai kebenaran, $\\mathbb{T}$ dan $\\mathbb{F}$; logika proposisional tidak mengenal setengah benar."
+      },
+      {
+        "number": 2,
+        "text": "Tetapkanlah keadaan setiap papan, yang dekat maupun yang jauh, yang kau perlukan maupun yang tidak. Itulah setelan satu hari.",
+        "gloss": "Valuasi $\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}$ memberi nilai kepada setiap variabel proposisi."
+      },
+      {
+        "number": 3,
+        "text": "Maka air akan mengalir menurut sambungan-sambungannya, dan setiap petak, sejauh apa pun, telah ditentukan nasibnya sejak papan-papan ditetapkan.",
+        "gloss": "Fungsi evaluasi $\\overline{\\mathfrak{v}}$ memperluas valuasi ke semua formula secara induktif."
+      },
+      {
+        "number": 4,
+        "text": "Yang ditutup di satu cabang akan mengalir di cabang yang lain. Dua papan berderet menuntut keduanya. Dua jalan menuju satu petak cukup dengan salah satunya.",
+        "gloss": "Klausa negasi, konjungsi, dan disjungsi, sesuai dengan tabel kebenarannya."
+      },
+      {
+        "number": 5,
+        "text": "Aturan yang bersyarat hanya dilanggar ketika syaratnya terjadi dan tuntutannya tidak. Dan dua yang dijanjikan seirama hanya ingkar ketika keduanya berbeda.",
+        "gloss": "Kondisional salah hanya bila depan benar dan belakang salah; bikondisional benar bila kedua bagiannya sama."
+      },
+      {
+        "number": 6,
+        "text": "Satu jalur, satu jawaban. Petak yang bisa ditelusuri dengan dua cara akan menimbulkan sengketa, maka susunlah saluran sehingga jalannya hanya satu.",
+        "gloss": "Definisi induktif fungsi evaluasi sah karena setiap formula terbaca dengan satu cara saja."
+      },
+      {
+        "number": 7,
+        "text": "Janganlah cemas akan papan di seberang sungai. Ia tidak berada di jalan airmu, dan keadaannya tidak mengubah nasib petakmu.",
+        "gloss": "Teorema Penentuan Lokal: valuasi yang sepakat pada variabel di $\\varphi$ memberi $\\varphi$ nilai yang sama."
+      },
+      {
+        "number": 8,
+        "text": "Ada yang menelusuri dengan kaki, ada yang membaca dengan cahaya. Bila keduanya jujur pada setiap sambungan, keduanya tak akan pernah berselisih.",
+        "gloss": "Proposisi: $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$, dibuktikan dengan induksi pada $\\varphi$."
+      },
+      {
+        "number": 9,
+        "text": "Dan setelan yang baik adalah yang menaati semua aturan sekaligus, bukan sebagian. Barang siapa menaati sebagian saja, ia belum menaati.",
+        "gloss": "$\\mathfrak{v} \\vDash \\Gamma$ berarti $\\mathfrak{v} \\vDash \\varphi$ untuk setiap $\\varphi \\in \\Gamma$."
+      }
+    ],
+    "closingReflection": "Ada hal yang tampak rumit karena kita melihat semuanya sekaligus: ratusan petak, puluhan papan, aturan bertumpuk. Tetapi setiap petak hanya mendengarkan papan di jalannya, dan setiap sambungan hanya mendengarkan air yang masuk kepadanya. Barangkali begitu pula kebenaran: ditentukan sedikit demi sedikit, dari yang terkecil, oleh yang benar-benar terlibat."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Sebuah Formula Mendapat Nilainya?",
+    "setting": "Di bale subak Jatiluwih pada pagi berkabut, ketika papan-papan tembuku baru saja disetel, buku catatan bersampul endek terbuka di lantai, dan lampu-lampu kecil di undakan bawah mulai menyala satu per satu",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, formula $(p_0 \\land \\lnot p_1) \\lor p_2$ hanyalah deretan lambang. Apa yang kita butuhkan sebelum bisa berkata ia benar atau salah?",
+        "choices": [
+          {
+            "label": "Keputusan tentang benar atau salahnya setiap variabel, yaitu sebuah valuasi.",
+            "nextId": "t2",
+            "insight": "Tepat. Sebuah valuasi $\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}$ memberi nilai kepada setiap variabel, dan dari situ nilai formula bisa dihitung."
+          },
+          {
+            "label": "Tidak ada; formula itu benar atau salah dengan sendirinya.",
+            "nextId": "t2",
+            "insight": "Formula itu memuat $p_0$, $p_1$, dan $p_2$, yang bisa benar atau bisa salah. Tanpa keputusan tentang mereka, nilai formulanya belum tertentu, seperti lampu petak yang menunggu setelan papan."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Sebuah valuasi memberi nilai kepada variabel mana saja?",
+        "choices": [
+          {
+            "label": "Kepada setiap variabel proposisi $p_0, p_1, p_2, \\dots$, tanpa kecuali.",
+            "nextId": "t3",
+            "insight": "Benar. Valuasi adalah fungsi dengan daerah asal seluruh $\\mathrm{PVar}$, jadi setiap variabel, tak terhingga banyaknya, mendapat tepat satu nilai."
+          },
+          {
+            "label": "Hanya kepada variabel yang muncul dalam formula yang sedang dibahas.",
+            "nextId": "t3",
+            "insight": "Definisinya lebih luas: $\\mathfrak{v}$ adalah fungsi dari seluruh $\\mathrm{PVar}$. Seperti buku catatan subak yang mencatat semua papan, bukan hanya papan untuk satu petak. Nanti kita lihat mengapa itu tidak merugikan."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Lalu bagaimana nilai sebuah formula ditentukan dari valuasi?",
+        "choices": [
+          {
+            "label": "Dengan fungsi evaluasi $\\overline{\\mathfrak{v}}$, yang didefinisikan secara induktif: formula atomik dulu, lalu satu klausa untuk setiap perakit.",
+            "nextId": "t4",
+            "insight": "Tepat. $\\overline{\\mathfrak{v}}(\\bot) = \\mathbb{F}$, $\\overline{\\mathfrak{v}}(\\top) = \\mathbb{T}$, $\\overline{\\mathfrak{v}}(p_n) = \\mathfrak{v}(p_n)$, lalu nilai formula gabungan dihitung dari nilai bagian-bagiannya."
+          },
+          {
+            "label": "Dengan menebak dari arti kalimatnya dalam bahasa sehari-hari.",
+            "nextId": "t4",
+            "insight": "Logika proposisional bersifat fungsi kebenaran: nilai formula ditentukan sepenuhnya oleh nilai bagian-bagiannya, lewat aturan yang pasti, bukan oleh arti kalimatnya."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Misalkan $\\mathfrak{v}(p_0) = \\mathbb{T}$ dan $\\mathfrak{v}(p_1) = \\mathbb{F}$. Berapa nilai $p_0 \\to p_1$, dan berapa nilai $p_1 \\to p_0$?",
+        "choices": [
+          {
+            "label": "$p_0 \\to p_1$ bernilai $\\mathbb{F}$, dan $p_1 \\to p_0$ bernilai $\\mathbb{T}$.",
+            "nextId": "t5",
+            "insight": "Benar. Kondisional hanya salah bila bagian depannya benar dan bagian belakangnya salah. Pada $p_1 \\to p_0$, bagian depannya salah, jadi kondisional itu benar."
+          },
+          {
+            "label": "Keduanya $\\mathbb{F}$, karena salah satu variabelnya salah.",
+            "nextId": "t5",
+            "insight": "Itu berlaku untuk konjungsi, bukan kondisional. $p_1 \\to p_0$ punya bagian depan $p_1$ yang salah, dan kondisional dengan bagian depan salah selalu benar. Seperti butir awig yang tidak menuntut apa pun pada hari syaratnya tidak terjadi."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Mengapa kita boleh mendefinisikan $\\overline{\\mathfrak{v}}$ dengan induksi pada susunan formula? Apa yang menjamin setiap formula mendapat tepat satu nilai?",
+        "choices": [
+          {
+            "label": "Keterbacaan tunggal: setiap formula hanya bisa diurai dengan satu cara menjadi bagian-bagiannya.",
+            "nextId": "t6",
+            "insight": "Tepat. Seandainya satu formula bisa dibaca sebagai $(\\psi \\land \\chi)$ dan juga sebagai sesuatu yang lain, ia bisa mendapat dua nilai. Keterbacaan tunggal dari topik prasyarat mencegah hal itu."
+          },
+          {
+            "label": "Tidak perlu jaminan apa pun; setiap definisi induktif pasti sah.",
+            "nextId": "t6",
+            "insight": "Tidak begitu. Definisi lewat susunan hanya sah bila susunan itu tunggal. Karena itulah keterbacaan tunggal dibuktikan lebih dulu, sebelum semantik dibangun."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Perhatikan perakit tiga tempat $\\diamondsuit(\\varphi, \\psi, \\chi)$ yang mengikuti nilai $\\psi$ bila $\\varphi$ benar dan nilai $\\chi$ bila $\\varphi$ salah. Berapa baris tabel kebenarannya, dan berapa nilai $\\diamondsuit$ ketika $\\varphi$ salah, $\\psi$ benar, $\\chi$ salah?",
+        "choices": [
+          {
+            "label": "Delapan baris; dan nilainya $\\mathbb{F}$, karena $\\varphi$ salah sehingga $\\diamondsuit$ mengikuti $\\chi$.",
+            "nextId": "t7",
+            "insight": "Benar. Tiga bagian memberi $2^3 = 8$ baris. Kolom kanannya, dari atas: $\\mathbb{T}, \\mathbb{T}, \\mathbb{F}, \\mathbb{F}, \\mathbb{T}, \\mathbb{F}, \\mathbb{T}, \\mathbb{F}$."
+          },
+          {
+            "label": "Enam baris; dan nilainya $\\mathbb{T}$, karena $\\psi$ benar.",
+            "nextId": "t7",
+            "insight": "Setiap bagian punya dua kemungkinan, jadi $2 \\times 2 \\times 2 = 8$ baris. Dan karena $\\varphi$ salah, $\\diamondsuit$ mengikuti $\\chi$, bukan $\\psi$: nilainya $\\mathbb{F}$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Dua valuasi $\\mathfrak{v}_1$ dan $\\mathfrak{v}_2$ sepakat tentang $p_0$ dan $p_1$, tetapi berbeda tentang $p_7$. Apa yang bisa kita katakan tentang nilai $p_0 \\land \\lnot p_1$ di bawah keduanya?",
+        "choices": [
+          {
+            "label": "Nilainya sama, karena $p_7$ tidak muncul dalam formula itu.",
+            "nextId": "t8",
+            "insight": "Tepat. Itulah Teorema Penentuan Lokal: valuasi yang sepakat pada semua variabel yang muncul di $\\varphi$ memberi $\\varphi$ nilai yang sama."
+          },
+          {
+            "label": "Belum tentu sama, karena valuasinya berbeda.",
+            "nextId": "t8",
+            "insight": "Valuasinya memang berbeda, tetapi hanya pada $p_7$, yang tidak muncul dalam formula. Teorema Penentuan Lokal menjamin nilainya sama, seperti papan di subak tetangga yang tak memengaruhi Petak Teben."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Bagaimana teorema itu dibuktikan?",
+        "choices": [
+          {
+            "label": "Dengan induksi pada $\\varphi$: benar untuk formula atomik, dan bila benar untuk bagian-bagian, benar pula untuk gabungannya, karena setiap variabel bagian juga muncul di gabungan.",
+            "nextId": "t9",
+            "insight": "Benar. Langkah induksinya memakai dua hal: variabel bagian adalah variabel gabungan, dan klausa evaluasi hanya memakai nilai bagian-bagian."
+          },
+          {
+            "label": "Dengan mencoba semua valuasi satu per satu.",
+            "nextId": "t9",
+            "insight": "Valuasi tak terbilang banyaknya, jadi mencoba semuanya mustahil. Induksi pada susunan formula membuktikannya untuk semua valuasi dan semua formula sekaligus."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Sekarang ada cara kedua: relasi $\\mathfrak{v} \\vDash \\varphi$, didefinisikan langsung secara induktif. Kapan $\\mathfrak{v} \\vDash (\\psi \\to \\chi)$?",
+        "choices": [
+          {
+            "label": "Ketika $\\mathfrak{v} \\nvDash \\psi$ atau $\\mathfrak{v} \\vDash \\chi$, atau keduanya.",
+            "nextId": "t10",
+            "insight": "Tepat, persis bunyi klausa ketujuh dalam definisi. Perhatikan bahwa klausa ini tidak menyebut $\\mathbb{T}$ atau $\\mathbb{F}$; ia memakai keterpenuhan bagian-bagiannya."
+          },
+          {
+            "label": "Ketika $\\mathfrak{v} \\vDash \\psi$ dan $\\mathfrak{v} \\vDash \\chi$.",
+            "nextId": "t10",
+            "insight": "Itu syarat untuk $\\land$. Untuk $\\to$, cukup $\\mathfrak{v} \\nvDash \\psi$ atau $\\mathfrak{v} \\vDash \\chi$. Bila $\\psi$ tidak terpenuhi, kondisionalnya sudah terpenuhi."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bila $\\Gamma$ himpunan formula, apa arti $\\mathfrak{v} \\vDash \\Gamma$?",
+        "choices": [
+          {
+            "label": "$\\mathfrak{v}$ memenuhi setiap formula di $\\Gamma$.",
+            "nextId": "t11",
+            "insight": "Benar. Satu formula saja yang tidak terpenuhi sudah membuat $\\mathfrak{v} \\nvDash \\Gamma$, seperti setelan papan yang menaati dua dari tiga butir awig belum menaati awig."
+          },
+          {
+            "label": "$\\mathfrak{v}$ memenuhi paling sedikit satu formula di $\\Gamma$.",
+            "nextId": "t11",
+            "insight": "Definisinya menuntut semua: $\\mathfrak{v} \\vDash \\varphi$ untuk setiap $\\varphi \\in \\Gamma$. Memenuhi sebagian saja belum cukup."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Kita punya dua definisi: fungsi $\\overline{\\mathfrak{v}}$ dan relasi $\\vDash$. Apa hubungan keduanya?",
+        "choices": [
+          {
+            "label": "$\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$, dan ini dibuktikan dengan induksi pada $\\varphi$.",
+            "nextId": "t12",
+            "insight": "Tepat. Pada kasus negasi, kita memakai kenyataan bahwa nilai yang bukan $\\mathbb{T}$ pasti $\\mathbb{F}$, karena hanya ada dua nilai."
+          },
+          {
+            "label": "Tidak ada hubungannya; keduanya mengukur hal yang berbeda.",
+            "nextId": "t12",
+            "insight": "Keduanya ternyata selalu sepakat: $\\mathfrak{v} \\vDash \\varphi$ tepat ketika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$. Seperti Pekak yang menelusuri dengan kaki dan panel yang menghitung dengan kabel, mereka tak pernah berselisih."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Berapa banyak valuasi yang ada, dan mengapa tabel kebenaran tetap cukup untuk sebuah formula?",
+        "choices": [
+          {
+            "label": "Valuasi tak terbilang banyaknya, tetapi formula dengan $n$ variabel hanya bergantung pada $2^n$ pola nilai, jadi $2^n$ baris cukup.",
+            "nextId": "t13",
+            "insight": "Benar. Ini pengayaan di luar naskah: valuasi berpadanan dengan barisan biner tak hingga, dan penentuan lokal membuat semua valuasi yang sepakat pada variabel formula jatuh ke baris yang sama."
+          },
+          {
+            "label": "Valuasi hanya ada $2^n$, jadi tabel memuat semuanya.",
+            "nextId": "t13",
+            "insight": "Valuasi memberi nilai kepada semua variabel, tak terhingga banyaknya, jadi jumlahnya tak terbilang. Yang hanya $2^n$ adalah pola nilai pada $n$ variabel yang muncul di formula, berkat penentuan lokal."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang semantik logika proposisional. Sebuah valuasi $\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}$ menetapkan setiap variabel. Fungsi evaluasi $\\overline{\\mathfrak{v}}$ memperluasnya ke semua formula dengan klausa-klausa yang sesuai dengan tabel kebenaran, dan definisi itu sah karena setiap formula terbaca dengan tunggal. Nilai sebuah formula hanya bergantung pada variabel yang muncul di dalamnya. Relasi $\\mathfrak{v} \\vDash \\varphi$, didefinisikan langsung secara induktif dan diperluas ke himpunan $\\Gamma$, selalu sepakat dengan $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$. Esok, kita akan bertanya bukan tentang satu valuasi, tetapi tentang semuanya: formula mana yang dipenuhi semua valuasi, dan mana yang tak dipenuhi satu pun. Malam ini, bila engkau melihat lampu-lampu di lereng menyala dan padam, ingatlah bahwa setiap cahaya itu hanya mendengarkan papan-papan di jalannya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Komang · Papan & Petak",
+    "authorHandle": "@komangsekar_jatiluwih",
+    "authorBio": "Kelas delapan di Penebel. Pencatat setelan papan di subak Pekak. Suka teh beras merah, lampu sawah, dan tabel kebenaran.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Subak kami di Jatiluwih baru pasang lampu kecil di setiap tembuku dan petak: nyala kalau air mengalir, padam kalau nggak. Ternyata cara lampu petak ‘menghitung’ itu persis cara logika ngasih nilai ke formula. Utas soal VALUASI dan KETERPENUHAN:",
+        "likes": "612",
+        "reposts": "141"
+      },
+      {
+        "index": 2,
+        "text": "1/ Tiap papan cuma dua keadaan: terangkat atau turun. Di logika: BENAR atau SALAH, ditulis 𝕋 dan 𝔽. Nggak ada setengah benar. Satu halaman buku catatan Pekak yang nyatet SEMUA papan = satu VALUASI.",
+        "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}",
+        "likes": "344",
+        "reposts": "62",
+        "reply": {
+          "handle": "@pekak_wayan_subak",
+          "displayName": "Pekak Wayan",
+          "time": "2 jam lalu",
+          "text": "Dua puluh tahun Pekak nyatet. Baru sekarang tahu namanya valuasi."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Petak Teben (petak keluargaku) dapat air kalau: air lolos papan hulu DAN papan tengah turun (air belok), ATAU pancuran barat dibuka. Kak Nadia nulisnya begini:",
+        "formula": "(p_0 \\land \\lnot p_1) \\lor p_2",
+        "likes": "502",
+        "reposts": "97"
+      },
+      {
+        "index": 4,
+        "text": "3/ Cara hitungnya dari dalam ke luar. Tadi pagi: hulu naik, tengah naik, pancuran tutup. ¬p₁ = 𝔽, jadi (p₀ ∧ ¬p₁) = 𝔽, p₂ = 𝔽, total 𝔽. Lampu Petak Teben PADAM. Aku cek ke pematang, beneran padam",
+        "formula": "\\overline{\\mathfrak{v}}\\big((p_0 \\land \\lnot p_1) \\lor p_2\\big) = \\mathbb{F}",
+        "likes": "431",
+        "reposts": "74",
+        "reply": {
+          "handle": "@nadia_lampusawah",
+          "displayName": "Nadia",
+          "time": "2 jam lalu",
+          "text": "Fungsi evaluasi v-garis-atas, kerja manual. Panelnya bangga punya saingan."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Tabel ringkas yang kami pahat di bale subak: ∧ cuma benar kalau dua-duanya benar. ∨ cuma salah kalau dua-duanya salah. → cuma salah kalau depan benar & belakang salah (kayak butir awig: cuma dilanggar kalau papan hulu naik tapi petak kering). ↔ benar kalau sama.",
+        "likes": "687",
+        "reposts": "203"
+      },
+      {
+        "index": 6,
+        "text": "5/ Bagian favoritku: PENENTUAN LOKAL. Buku subak tetangga beda jauh dari buku kami, TAPI tiga papan di jalur Petak Teben sama. Jadi lampu Petak Teben pasti sama. Nilai formula cuma bergantung ke variabel yang MUNCUL di dalamnya.",
+        "formula": "\\mathfrak{v}_1 = \\mathfrak{v}_2 \\text{ pada variabel di } \\varphi \\;\\Rightarrow\\; \\overline{\\mathfrak{v}_1}(\\varphi) = \\overline{\\mathfrak{v}_2}(\\varphi)",
+        "likes": "559",
+        "reposts": "118"
+      },
+      {
+        "index": 7,
+        "text": "6/ Terus ada cara kedua: KETERPENUHAN. Bukan ‘nilainya berapa’ tapi ‘setelan ini memenuhi formula itu’. Ditulis pakai lambang kayak T tidur. Aku nyatet 30 pagi: jawaban Pekak (jalan kaki) dan lampu panel SELALU sama. Kak Nadia: ‘30 pagi belum bukti.’ Jadi kami buktiin pakai induksi.",
+        "formula": "\\mathfrak{v} \\vDash \\varphi \\iff \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}",
+        "likes": "498",
+        "reposts": "109",
+        "reply": {
+          "handle": "@dadong_nyoman",
+          "displayName": "Dadong Nyoman",
+          "time": "1 jam lalu",
+          "text": "Cucu Dadong kalau sudah ketemu kapur dan papan tulis, lupa makan.",
+          "nestedReply": {
+            "handle": "@komangsekar_jatiluwih",
+            "displayName": "Komang · Papan & Petak",
+            "time": "55 menit lalu",
+            "text": "Habis ini makan, Dong. Habis kasus bikondisional."
+          }
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus (di luar naskah): valuasi itu jumlahnya TAK TERBILANG, kayak barisan biner tak hingga. Tapi formula dengan 3 variabel cukup dicek 8 baris. Penentuan lokal yang nyelametin. Next: petak yang SELALU berair dan yang NGGAK MUNGKIN berair. Tunggu utas berikutnya!",
+        "formula": "n \\text{ variabel} \\;\\Rightarrow\\; 2^n \\text{ baris}",
+        "likes": "605",
+        "reposts": "152"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari sawah berundak Jatiluwih.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Sebelum ada setelan, tak ada petak yang berair atau kering.",
+        "resonance": "Formula belum bernilai sebelum ada valuasi $\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}$."
+      },
+      {
+        "number": "02",
+        "text": "Setelan yang baik mencatat setiap papan, juga yang belum kau perlukan.",
+        "resonance": "Valuasi memberi nilai kepada setiap variabel proposisi, tak terhingga banyaknya."
+      },
+      {
+        "number": "03",
+        "text": "Nilai yang besar dihitung dari nilai-nilai yang kecil.",
+        "resonance": "Fungsi evaluasi $\\overline{\\mathfrak{v}}$ didefinisikan secara induktif: nilai formula gabungan ditentukan oleh nilai bagian-bagiannya."
+      },
+      {
+        "number": "04",
+        "text": "Aturan bersyarat tak pernah dilanggar pada hari syaratnya tak terjadi.",
+        "resonance": "$\\overline{\\mathfrak{v}}(\\varphi \\to \\psi) = \\mathbb{T}$ bila $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F}$."
+      },
+      {
+        "number": "05",
+        "text": "Satu jalan yang jelas melahirkan satu jawaban yang jelas.",
+        "resonance": "Keterbacaan tunggal menjamin bahwa definisi induktif fungsi evaluasi memberi setiap formula tepat satu nilai."
+      },
+      {
+        "number": "06",
+        "text": "Yang tak berada di jalanmu tak menentukan nasibmu.",
+        "resonance": "Penentuan lokal: valuasi yang sepakat pada variabel di $\\varphi$ memberi $\\varphi$ nilai yang sama."
+      },
+      {
+        "number": "07",
+        "text": "Menaati sebagian aturan belum berarti menaati aturan.",
+        "resonance": "$\\mathfrak{v} \\vDash \\Gamma$ menuntut $\\mathfrak{v} \\vDash \\varphi$ untuk setiap $\\varphi \\in \\Gamma$."
+      },
+      {
+        "number": "08",
+        "text": "Tiga puluh pagi yang cocok adalah alasan untuk membuktikan, bukan pengganti bukti.",
+        "resonance": "Kesetaraan $\\mathfrak{v} \\vDash \\varphi \\iff \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$ dibuktikan dengan induksi pada $\\varphi$, untuk semua valuasi sekaligus."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Papan-Papan yang Kuhafal dengan Kaki",
+    "subtitle": "Catatan batin seorang mantan pekaseh di Jatiluwih, dari pagi berkabut ketika lampu-lampu baru dipasang sampai malam ketika cucunya menulis dua pertanyaan di halaman terakhir bukunya",
+    "paragraphs": [
+      "Kabut lagi, selalu kabut dari Batukaru, dan kakiku sudah tahu di mana pematang licin sebelum mataku melihatnya, tembuku hulu di dekat hutan, papan kayu nangka yang sudah tiga kali kuganti, tembuku tengah yang batunya berlumut, pancuran barat yang airnya dingin seperti es, dua puluh tahun aku menyusuri jalan yang sama setiap pagi, mengangkat dan menurunkan, mencatat bulat atau silang di buku bersampul endek, dan tak pernah sekali pun terpikir bahwa di halaman-halaman itu ada sesuatu yang lebih dari catatan, sampai anak dari Surabaya itu datang membawa kabel dan kaca botol, dan sekarang di setiap tembuku ada lampu kecil yang menyala kalau air lewat, padam kalau tidak, seolah sawah ini punya mata sendiri.",
+      "Komang menulis lambang-lambang aneh di belakang bukuku, p nol, p satu, p dua, atap kecil untuk dan, mangkuk untuk atau, kait untuk tidak, dan katanya Petak Teben bisa ditulis dalam satu baris, papan hulu terangkat dan papan tengah turun, atau pancuran dibuka, dan aku tertawa karena itu memang jalan airnya, sudah begitu sejak bapakku, tapi aku tak pernah menuliskannya, aku menyimpannya di kaki, dan kemarin anak itu bertanya kenapa aku mencatat papan-papan di ujung timur yang tak ada hubungannya dengan petak kita, dan aku bilang buku ini buku subak, bukan buku satu petak, dan Nadia tersenyum seperti aku baru saja mengatakan sesuatu yang pintar, padahal itu cuma kebiasaan, kebiasaan orang yang tahu bahwa besok pasti ada yang bertanya tentang petak lain.",
+      "Tiga puluh pagi Komang mengikutiku dengan buku, lalu berlari ke bale untuk melihat panel, dan setiap pagi jawabanku sama dengan lampu-lampu itu, dan aku sedikit bangga, kaki tua ini masih sepintar kabel, tapi Nadia bilang tiga puluh pagi belum bukti, dan mereka berdua berjongkok di lantai bale dengan kapur sampai sore, papan, belokan, deret, dua jalan, aturan, kembar, satu per satu, dan aku mengerti sebagian, bahwa kalau aku dan panel sepakat tentang setiap cabang kecil, kami pasti sepakat tentang petak di ujungnya, seperti air yang turun undakan demi undakan tak pernah melompat, dan malam ini dari teras aku melihat lereng penuh cahaya kecil yang menyala dan padam, dan Komang menulis sesuatu di halaman terakhir bukuku, dua pertanyaan, katanya, tentang petak yang selalu berair dan petak yang tak mungkin berair, dan aku tahu jawaban yang pertama, ada petak di bawah mata air yang tak pernah kering seumur hidupku, tapi aku diam saja, biar ia menemukannya sendiri."
+    ]
+  },
+  "song": {
+    "title": "Menyala, Padam",
+    "artist": "Sekaa Rindik Lereng Batukaru",
+    "album": "Almanak Sintaks dan Semantik · Lagu Kelima",
+    "tempo": "92 BPM · Irama rindik riang",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/valuasi-dan-keterpenuhan/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kabut turun dari Batukaru,",
+          "Papan disetel, satu-satu,",
+          "Terangkat atau turun ke bawah,",
+          "Dua saja, tak ada setengah."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Menyala, padam, lampu di petak,",
+          "Benar dan salah tak pernah retak,",
+          "Dari papan kecil ke sawah jauh,",
+          "Nilai mengalir, pasti dan utuh."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tutup satu, air berbelok,",
+          "Dua berderet, keduanya cocok,",
+          "Dua jalan, satu pun cukup,",
+          "Awig dilanggar hanya bila hulu terbuka, petak redup."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Papan seberang boleh bergoyang,",
+          "Petak kita tetap tenang,",
+          "Hanya yang di jalur yang menentukan,",
+          "Sisanya biarlah angin bertiupan."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Kaki Pekak dan kabel panel,",
+          "Tiga puluh pagi tetap sejajar,",
+          "Bukan hitungan yang membuat kekal,",
+          "Tapi induksi yang memberi dasar."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Menyala, padam, di lereng malam,", "Setiap cahaya tahu jalannya dalam."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan dengan rindik, gamelan bilah bambu Bali yang sering terdengar di bale dan penginapan, bersama suling bambu. Bait 1 dibuka rindik sendirian dengan dua nada yang bergantian, seperti papan yang hanya punya dua keadaan. Reff menambahkan kendang ringan: setiap ketukan kuat menyalakan satu nada tinggi dan setiap ketukan lemah membiarkannya diam, seperti lampu yang menyala dan padam. Bait 3 dimainkan lebih lirih di satu sisi bilah saja, seolah papan di seberang sungai tak terdengar sampai ke sini. Bridge memperlambat irama, rindik dan suling saling menjawab sampai keduanya memainkan frasa yang sama, seperti Pekak dan panel yang tak pernah berselisih. Outro kembali ke dua nada rindik, lalu berhenti pada nada yang menyala."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Jalan Air di Jatiluwih",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari tembuku di tepi hutan, menyusuri telabah, sampai ke petak di undakan bawah, dan merasakan bagaimana setelan beberapa papan menentukan cahaya di sebuah petak yang jauh.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pagi Berkabut di Lereng",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di bale subak beratap ijuk di Jatiluwih. Kabut turun dari hutan Batukaru, menyelimuti undakan sawah hijau di bawahmu. Dengarkan pindekan yang berputar pelan ditiup angin, dan gemericik air di telabah yang tak kelihatan. Di pangkuanmu, sebuah buku catatan bersampul kain terbuka pada halaman pagi ini.",
+        "sensoryCue": "Rasakan dinginnya kabut di pipimu dan lembaran kertas di ujung jarimu.",
+        "image": "/images/valuasi-dan-keterpenuhan/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana sebuah formula mendapat nilai kebenarannya?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Papan-Papan di Tembuku",
+        "durationSeconds": 35,
+        "prompt": "Berjalanlah ke tembuku hulu di tepi hutan. Sebuah papan kayu berdiri di mulut saluran. Angkatlah dengan kedua tanganmu, dan rasakan airnya mendesak lewat. Lampu kecil berbingkai bambu di sisinya menyala keemasan. Di buku catatanmu, tandai papan ini: terangkat. Lalu bayangkan semua papan lain di lereng, masing-masing terangkat atau turun, tak ada yang setengah.",
+        "sensoryCue": "Satu halaman menetapkan setiap papan. Dua keadaan saja, untuk semuanya.",
+        "image": "/images/valuasi-dan-keterpenuhan/section-pintu.webp",
+        "conceptAnchor": "Valuasi $\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Air yang Mengikuti Aturan",
+        "durationSeconds": 40,
+        "prompt": "Ikuti air turun di telabah. Di tembuku tengah, papan menutup cabang ke petak atas, dan air berbelok ke arah bawah. Di tempat lain, dua papan berderet, dan air hanya lewat bila keduanya terangkat. Di dekat hutan, sebuah pancuran bambu menunggu dibuka. Perhatikan: di setiap sambungan, air tidak ragu. Ia hanya mengikuti apa yang terbuka.",
+        "sensoryCue": "Setiap sambungan hanya mendengarkan air yang masuk kepadanya.",
+        "image": "/images/valuasi-dan-keterpenuhan/section-tembuku.webp",
+        "conceptAnchor": "Klausa evaluasi untuk ¬, ∧, ∨, →, ↔ dan tabel kebenarannya"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Sungai Kecil di Antara Dua Subak",
+        "durationSeconds": 40,
+        "prompt": "Sampailah di tepi sungai kecil yang memisahkan subakmu dari subak tetangga. Di seberang, papan-papan diangkat dan diturunkan dengan cara yang berbeda, dan lampu-lampu di sana menyala dan padam dengan pola lain. Tengoklah petak di sisimu. Cahayanya tetap. Biarkan rasa tenang itu mengendap: yang tak berada di jalannya tak mengubah apa pun.",
+        "sensoryCue": "Petakmu hanya mendengarkan papan-papan di jalurnya sendiri.",
+        "image": "/images/valuasi-dan-keterpenuhan/section-petak.webp",
+        "conceptAnchor": "Penentuan lokal: sepakat pada variabel di $\\varphi$, sepakat pada nilai $\\varphi$"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Lereng yang Bernapas",
+        "durationSeconds": 40,
+        "prompt": "Malam turun. Dari teras, pandanglah seluruh lereng. Ratusan lampu kecil menyala dan padam mengikuti air, seperti kota gerbang yang bernapas pelan. Seseorang menyusuri pematang dengan tongkat dan berkata petak mana yang berair; panel di bale menyalakan lampu yang sama. Tarik napas panjang. Dua cara melihat, satu jawaban.",
+        "sensoryCue": "Yang terpenuhi selalu yang bernilai benar.",
+        "image": "/images/valuasi-dan-keterpenuhan/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "$\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang valuasi dan keterpenuhan: dari apa itu valuasi dan bagaimana menghitung nilai formula, cara membaca $\\overline{\\mathfrak{v}}$ dan $\\vDash$, jebakan pada kondisional dan disjungsi, perakit tiga tempat, sampai Teorema Penentuan Lokal, bukti dengan induksi, dan banyaknya valuasi.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu valuasi?",
+        "answer": "Valuasi untuk bahasa $\\mathcal{L}_0$ adalah fungsi $\\mathfrak{v}$ yang memberi setiap variabel proposisi salah satu dari dua nilai kebenaran, $\\mathbb{T}$ (benar) atau $\\mathbb{F}$ (salah). Jadi $\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}$.",
+        "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa bedanya valuasi dan fungsi evaluasi?",
+        "answer": "Valuasi $\\mathfrak{v}$ hanya memberi nilai kepada variabel proposisi. Fungsi evaluasi $\\overline{\\mathfrak{v}}$ memperluasnya ke semua formula, didefinisikan secara induktif dari $\\mathfrak{v}$. Pada variabel keduanya sepakat: $\\overline{\\mathfrak{v}}(p_n) = \\mathfrak{v}(p_n)$.",
+        "formula": "\\overline{\\mathfrak{v}} \\colon \\mathrm{Frm}(\\mathcal{L}_0) \\to \\{\\mathbb{T}, \\mathbb{F}\\}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Bagaimana cara menghitung nilai sebuah formula?",
+        "answer": "Mulailah dari subformula terkecil, lalu bergerak ke luar memakai klausa setiap perakit. Untuk $(p_0 \\land \\lnot p_1) \\lor p_2$ dengan $\\mathfrak{v}(p_0) = \\mathfrak{v}(p_1) = \\mathbb{T}$ dan $\\mathfrak{v}(p_2) = \\mathbb{F}$: $\\lnot p_1$ bernilai $\\mathbb{F}$, $p_0 \\land \\lnot p_1$ bernilai $\\mathbb{F}$, dan seluruh formula bernilai $\\mathbb{F}$.",
+        "formula": "\\overline{\\mathfrak{v}}\\big((p_0 \\land \\lnot p_1) \\lor p_2\\big) = \\mathbb{F}"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa arti $\\mathfrak{v} \\vDash \\varphi$?",
+        "answer": "Dibaca \"$\\mathfrak{v}$ memenuhi $\\varphi$\" atau \"$\\varphi$ terpenuhi oleh $\\mathfrak{v}$\". Relasi ini didefinisikan secara induktif: $\\mathfrak{v} \\nvDash \\bot$, $\\mathfrak{v} \\vDash \\top$, $\\mathfrak{v} \\vDash p_i$ jika dan hanya jika $\\mathfrak{v}(p_i) = \\mathbb{T}$, dan klausa untuk setiap perakit memakai keterpenuhan bagian-bagiannya. Ternyata $\\mathfrak{v} \\vDash \\varphi$ tepat ketika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$.",
+        "formula": "\\mathfrak{v} \\vDash \\varphi \\iff \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa valuasi ditulis dengan huruf aneh $\\mathfrak{v}$, dan apa arti garis di atasnya?",
+        "answer": "$\\mathfrak{v}$ adalah huruf v dalam gaya Fraktur, gaya huruf Jerman lama yang di buku Open Logic dipakai untuk benda semantik seperti valuasi. Garis atas pada $\\overline{\\mathfrak{v}}$ menandai perluasan $\\mathfrak{v}$ dari variabel ke semua formula. Bacalah $\\overline{\\mathfrak{v}}(\\varphi)$ sebagai \"nilai $\\varphi$ di bawah $\\mathfrak{v}$\"."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu $\\mathbb{T}$ dan $\\mathbb{F}$?",
+        "answer": "Dua nilai kebenaran: $\\mathbb{T}$ untuk benar (true) dan $\\mathbb{F}$ untuk salah (false). Buku lain kadang memakai 1 dan 0, atau B dan S. Yang penting, hanya ada dua, dan setiap formula di bawah setiap valuasi mendapat tepat satu dari keduanya."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\mathfrak{v} \\nvDash \\varphi$ dan $\\mathfrak{v} \\vDash \\Gamma$?",
+        "answer": "$\\mathfrak{v} \\nvDash \\varphi$ berarti tidak benar bahwa $\\mathfrak{v} \\vDash \\varphi$: valuasi itu tidak memenuhi $\\varphi$. $\\mathfrak{v} \\vDash \\Gamma$, dengan $\\Gamma$ himpunan formula, berarti $\\mathfrak{v} \\vDash \\varphi$ untuk setiap $\\varphi \\in \\Gamma$.",
+        "formula": "\\mathfrak{v} \\vDash \\Gamma \\iff \\text{untuk setiap } \\varphi \\in \\Gamma, \\; \\mathfrak{v} \\vDash \\varphi"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Berapa baris tabel kebenaran untuk sebuah formula?",
+        "answer": "Bila formula itu memuat $n$ variabel berbeda, tabelnya punya $2^n$ baris: satu variabel 2 baris, dua variabel 4 baris, tiga variabel 8 baris. Urutan baris yang lazim dimulai dari semua $\\mathbb{T}$ dan berakhir di semua $\\mathbb{F}$.",
+        "formula": "n \\text{ variabel} \\;\\Rightarrow\\; 2^n \\text{ baris}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Mengapa $\\varphi \\to \\psi$ benar bila $\\varphi$ salah? Bukankah itu aneh?",
+        "answer": "Kondisional material hanya salah dalam satu keadaan: bagian depan benar dan bagian belakang salah. Bayangkan sebagai aturan: \"jika papan hulu diangkat, Petak Teben harus berair\" tidak dilanggar pada hari papan hulu tidak diangkat. Pengantar bab ini mengakui bahwa apakah \"jika\" dalam bahasa sehari-hari bekerja persis seperti ini masih diperdebatkan; ada logika lain dengan kondisional yang bukan fungsi kebenaran.",
+        "formula": "\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F} \\;\\Rightarrow\\; \\overline{\\mathfrak{v}}(\\varphi \\to \\psi) = \\mathbb{T}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\lor$ berarti salah satu saja, tidak boleh keduanya?",
+        "answer": "Tidak. Disjungsi dalam logika ini inklusif: $\\varphi \\lor \\psi$ benar bila paling sedikit satu bagiannya benar, termasuk bila keduanya benar. Naskah menegaskannya dengan \"(atau keduanya)\". \"Atau\" yang eksklusif, salah satu saja, justru bernilai sama dengan $\\lnot(\\varphi \\leftrightarrow \\psi)$.",
+        "formula": "\\overline{\\mathfrak{v}}(\\varphi) = \\overline{\\mathfrak{v}}(\\psi) = \\mathbb{T} \\;\\Rightarrow\\; \\overline{\\mathfrak{v}}(\\varphi \\lor \\psi) = \\mathbb{T}"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah $p_0 \\to p_1$ dan $p_1 \\to p_0$ selalu bernilai sama?",
+        "answer": "Tidak. Bila $\\mathfrak{v}(p_0) = \\mathbb{T}$ dan $\\mathfrak{v}(p_1) = \\mathbb{F}$, maka $p_0 \\to p_1$ bernilai $\\mathbb{F}$, sedangkan $p_1 \\to p_0$ bernilai $\\mathbb{T}$. Urutan bagian kondisional penting; berbeda dengan $\\land$, $\\lor$, dan $\\leftrightarrow$, yang nilainya tidak berubah bila bagian-bagiannya ditukar."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Penentuan lokal berarti valuasi yang berbeda pada variabel di $\\varphi$ pasti memberi nilai berbeda?",
+        "answer": "Bukan. Teorema hanya berkata: bila sepakat pada semua variabel di $\\varphi$, maka sepakat pada $\\varphi$. Arah sebaliknya tidak berlaku. Misalnya $\\mathfrak{v}_1(p_0) = \\mathbb{T}$, $\\mathfrak{v}_2(p_0) = \\mathbb{F}$, dan keduanya membuat $p_1$ salah; keduanya tetap memberi $p_0 \\land p_1$ nilai $\\mathbb{F}$."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah sebuah valuasi memberi $p_0$ nilai $\\mathbb{T}$ dan $\\mathbb{F}$ sekaligus?",
+        "answer": "Tidak. Valuasi adalah fungsi, jadi setiap variabel mendapat tepat satu nilai. Itulah yang kita pelajari di bab Fungsi: setiap anggota daerah asal punya tepat satu pasangan. Karena itu pula $\\overline{\\mathfrak{v}}(\\varphi)$ dan $\\overline{\\mathfrak{v}}(\\lnot \\varphi)$ tidak pernah sama."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Bagaimana subak Jatiluwih menggambarkan topik ini, dan di mana analogi itu berhenti?",
+        "answer": "Papan tembuku yang terangkat atau turun adalah variabel yang benar atau salah; satu halaman buku catatan Pekak adalah valuasi; lampu petak yang menghitung dari papan di jalurnya adalah $\\overline{\\mathfrak{v}}$; papan di subak tetangga yang tak berpengaruh adalah penentuan lokal. Analogi berhenti di beberapa tempat. Air sungguhan dibagi menurut takaran, bukan sekadar ada atau tidak. Kondisional dan bikondisional bukan sambungan saluran, melainkan aturan tentang saluran. Dan lampu-lampu surya itu tambahan cerita, bukan perlengkapan subak yang sesungguhnya."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Adakah contoh sehari-hari yang lain?",
+        "answer": "Lampu lorong dengan dua saklar. Posisi kedua saklar adalah valuasi untuk dua variabel, dan nyala lampu adalah nilai sebuah formula dari keduanya. Pada sambungan saklar tangga yang umum, lampu menyala tepat ketika posisi kedua saklar berbeda, jadi nilainya seperti $\\lnot(p_0 \\leftrightarrow p_1)$. Saklar kipas di dapur tidak memengaruhi lampu lorong: itulah penentuan lokal.",
+        "formula": "\\text{lampu lorong} \\;\\approx\\; \\lnot(p_0 \\leftrightarrow p_1)"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa definisi induktif $\\overline{\\mathfrak{v}}$ sah?",
+        "answer": "Karena setiap formula hanya bisa diurai dengan satu cara, sesuai keterbacaan tunggal di topik prasyarat. Bila sebuah formula bisa dibaca sebagai $(\\psi \\land \\chi)$ dan juga sebagai $(\\psi' \\lor \\chi')$, definisi bisa memberinya dua nilai. Pengantar bab ini menyebutnya: karena formula terbaca dengan tunggal, maknanya bisa diberikan dengan definisi induktif juga."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan Teorema Penentuan Lokal?",
+        "answer": "Dengan induksi pada $\\varphi$, untuk sifat \"setiap dua valuasi yang sepakat pada variabel di $\\varphi$ memberi $\\varphi$ nilai sama\". Untuk $\\bot$ dan $\\top$ nilainya tetap; untuk $p_n$, variabel itu muncul di dirinya sendiri. Untuk $\\lnot \\psi$ dan $(\\psi \\ast \\chi)$, variabel bagian-bagian juga muncul di gabungan, jadi hipotesis induksi berlaku, dan klausa evaluasi hanya memakai nilai bagian-bagian."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan bahwa $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$?",
+        "answer": "Dengan induksi pada $\\varphi$, dan naskah menjadikannya latihan. Kasus $\\bot$: kedua sisi salah. Kasus $p_i$: kedua sisi berarti $\\mathfrak{v}(p_i) = \\mathbb{T}$. Kasus $\\lnot \\psi$: $\\mathfrak{v} \\vDash \\lnot \\psi$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\psi$, jika dan hanya jika $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{F}$ menurut hipotesis induksi dan karena hanya ada dua nilai, jika dan hanya jika $\\overline{\\mathfrak{v}}(\\lnot \\psi) = \\mathbb{T}$. Perakit dua tempat dikerjakan serupa."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Berapa banyak valuasi yang ada?",
+        "answer": "Pengayaan di luar naskah. Valuasi berpadanan dengan barisan biner tak hingga $\\mathfrak{v}(p_0), \\mathfrak{v}(p_1), \\dots$, dan menurut argumen diagonal Cantor dari bab Ukuran Himpunan, himpunan semua barisan itu tak terbilang. Namun untuk satu formula dengan $n$ variabel, berkat penentuan lokal, cukup memeriksa $2^n$ pola nilai."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Untuk apa keterpenuhan dipakai sesudah ini?",
+        "answer": "Untuk gagasan semantik di topik berikutnya. Formula $\\varphi$ terpenuhkan bila ada valuasi yang memenuhinya, tautologi bila semua valuasi memenuhinya, dan $\\Gamma \\vDash \\varphi$, konsekuensi semantik, bila setiap valuasi yang memenuhi $\\Gamma$ juga memenuhi $\\varphi$.",
+        "formula": "\\Gamma \\vDash \\varphi \\iff \\text{setiap } \\mathfrak{v} \\text{ dengan } \\mathfrak{v} \\vDash \\Gamma \\text{ juga } \\mathfrak{v} \\vDash \\varphi"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang valuasi dan keterpenuhan: definisi valuasi, definisi induktif fungsi evaluasi dengan klausa untuk setiap perakit, tabel-tabel kebenaran yang sesuai, latihan perakit tiga tempat, Teorema Penentuan Lokal, definisi keterpenuhan untuk formula dan himpunan formula, serta proposisi yang menyetarakan keterpenuhan dengan nilai benar. Bab aslinya diambil dari buku Open Logic tentang logika proposisional. Sesudahnya ada catatan tambahan yang ditandai: penjabaran kedua bukti induksi, contoh hitungan, jawaban latihan, kaitan dengan keterbacaan tunggal, dan banyaknya valuasi.",
+    "blocks": [
+      {
+        "kind": "defn",
+        "title": "Definisi: Valuasi",
+        "body": "Misalkan $\\{\\mathbb{T}, \\mathbb{F}\\}$ himpunan dua nilai kebenaran, \"benar\" dan \"salah\". Sebuah valuasi untuk $\\mathcal{L}_0$ adalah fungsi $\\mathfrak{v}$ yang memberi $\\mathbb{T}$ atau $\\mathbb{F}$ kepada variabel-variabel proposisi bahasa itu, yaitu $\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}$.",
+        "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Fungsi Evaluasi",
+        "body": "Diberikan sebuah valuasi $\\mathfrak{v}$, definisikan fungsi evaluasi $\\overline{\\mathfrak{v}} \\colon \\mathrm{Frm}(\\mathcal{L}_0) \\to \\{\\mathbb{T}, \\mathbb{F}\\}$ secara induktif:\n$\\overline{\\mathfrak{v}}(\\bot) = \\mathbb{F}$; $\\overline{\\mathfrak{v}}(\\top) = \\mathbb{T}$; $\\overline{\\mathfrak{v}}(p_n) = \\mathfrak{v}(p_n)$;\n$\\overline{\\mathfrak{v}}(\\lnot \\varphi) = \\mathbb{T}$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F}$, dan $\\mathbb{F}$ selainnya;\n$\\overline{\\mathfrak{v}}(\\varphi \\land \\psi) = \\mathbb{T}$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$ dan $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{T}$; $\\mathbb{F}$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F}$ atau $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{F}$;\n$\\overline{\\mathfrak{v}}(\\varphi \\lor \\psi) = \\mathbb{T}$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$ atau $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{T}$; $\\mathbb{F}$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F}$ dan $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{F}$;\n$\\overline{\\mathfrak{v}}(\\varphi \\to \\psi) = \\mathbb{T}$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F}$ atau $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{T}$; $\\mathbb{F}$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$ dan $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{F}$;\n$\\overline{\\mathfrak{v}}(\\varphi \\leftrightarrow \\psi) = \\mathbb{T}$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\overline{\\mathfrak{v}}(\\psi)$; $\\mathbb{F}$ jika $\\overline{\\mathfrak{v}}(\\varphi) \\neq \\overline{\\mathfrak{v}}(\\psi)$.",
+        "formula": "\\overline{\\mathfrak{v}}(\\varphi \\to \\psi) = \\begin{cases} \\mathbb{T} & \\text{jika } \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F} \\text{ atau } \\overline{\\mathfrak{v}}(\\psi) = \\mathbb{T} \\\\ \\mathbb{F} & \\text{jika } \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T} \\text{ dan } \\overline{\\mathfrak{v}}(\\psi) = \\mathbb{F} \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Tabel Kebenaran",
+        "body": "Klausa-klausa itu sesuai dengan tabel-tabel kebenaran berikut: satu tabel dua baris untuk negasi, dan satu tabel empat baris untuk setiap perakit dua tempat. Di sini keempat tabel perakit dua tempat digabung menjadi satu.",
+        "formula": "\\begin{array}{c|c} \\varphi & \\lnot \\varphi \\\\ \\hline \\mathbb{T} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{T} \\end{array} \\qquad \\begin{array}{cc|c|c|c|c} \\varphi & \\psi & \\varphi \\land \\psi & \\varphi \\lor \\psi & \\varphi \\to \\psi & \\varphi \\leftrightarrow \\psi \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{F} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} \\end{array}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan: Perakit Tiga Tempat",
+        "body": "Pertimbangkan menambahkan pada $\\mathcal{L}_0$ sebuah perakit tiga tempat $\\diamondsuit$ dengan evaluasi $\\overline{\\mathfrak{v}}(\\diamondsuit(\\varphi, \\psi, \\chi)) = \\overline{\\mathfrak{v}}(\\psi)$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$, dan $\\overline{\\mathfrak{v}}(\\chi)$ jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F}$. Tuliskan tabel kebenaran untuk perakit ini.\nJawaban (tambahan, bukan bagian naskah): dengan urutan baris dari $\\mathbb{T}\\mathbb{T}\\mathbb{T}$ sampai $\\mathbb{F}\\mathbb{F}\\mathbb{F}$, kolom $\\diamondsuit$ berbunyi $\\mathbb{T}, \\mathbb{T}, \\mathbb{F}, \\mathbb{F}, \\mathbb{T}, \\mathbb{F}, \\mathbb{T}, \\mathbb{F}$.",
+        "formula": "\\begin{array}{ccc|c} \\varphi & \\psi & \\chi & \\diamondsuit(\\varphi, \\psi, \\chi) \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{T} & \\mathbb{F} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{T} & \\mathbb{F} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{F} & \\mathbb{F} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} \\end{array}"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema (Penentuan Lokal)",
+        "body": "Misalkan $\\mathfrak{v}_1$ dan $\\mathfrak{v}_2$ valuasi yang sepakat pada variabel-variabel proposisi yang muncul di $\\varphi$, yaitu $\\mathfrak{v}_1(p_n) = \\mathfrak{v}_2(p_n)$ setiap kali $p_n$ muncul di $\\varphi$. Maka $\\overline{\\mathfrak{v}_1}$ dan $\\overline{\\mathfrak{v}_2}$ juga sepakat pada $\\varphi$, yaitu $\\overline{\\mathfrak{v}_1}(\\varphi) = \\overline{\\mathfrak{v}_2}(\\varphi)$.\nBukti. Dengan induksi pada $\\varphi$.",
+        "formula": "\\overline{\\mathfrak{v}_1}(\\varphi) = \\overline{\\mathfrak{v}_2}(\\varphi)"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Keterpenuhan",
+        "body": "Kita bisa mendefinisikan secara induktif pengertian keterpenuhan formula $\\varphi$ oleh valuasi $\\mathfrak{v}$, ditulis $\\mathfrak{v} \\vDash \\varphi$, sebagai berikut. (Kita menulis $\\mathfrak{v} \\nvDash \\varphi$ untuk \"tidak $\\mathfrak{v} \\vDash \\varphi$\".)\n1. $\\varphi \\equiv \\bot$: $\\mathfrak{v} \\nvDash \\varphi$.\n2. $\\varphi \\equiv \\top$: $\\mathfrak{v} \\vDash \\varphi$.\n3. $\\varphi \\equiv p_i$: $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{v}(p_i) = \\mathbb{T}$.\n4. $\\varphi \\equiv \\lnot \\psi$: $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\psi$.\n5. $\\varphi \\equiv (\\psi \\land \\chi)$: $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{v} \\vDash \\psi$ dan $\\mathfrak{v} \\vDash \\chi$.\n6. $\\varphi \\equiv (\\psi \\lor \\chi)$: $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{v} \\vDash \\psi$ atau $\\mathfrak{v} \\vDash \\chi$ (atau keduanya).\n7. $\\varphi \\equiv (\\psi \\to \\chi)$: $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\psi$ atau $\\mathfrak{v} \\vDash \\chi$ (atau keduanya).\n8. $\\varphi \\equiv (\\psi \\leftrightarrow \\chi)$: $\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{v} \\vDash \\psi$ dan $\\mathfrak{v} \\vDash \\chi$ keduanya, atau tidak $\\mathfrak{v} \\vDash \\psi$ dan tidak $\\mathfrak{v} \\vDash \\chi$.\nBila $\\Gamma$ himpunan formula, $\\mathfrak{v} \\vDash \\Gamma$ jika dan hanya jika $\\mathfrak{v} \\vDash \\varphi$ untuk setiap $\\varphi \\in \\Gamma$.",
+        "formula": "\\mathfrak{v} \\vDash \\Gamma \\iff \\mathfrak{v} \\vDash \\varphi \\text{ untuk setiap } \\varphi \\in \\Gamma"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi",
+        "body": "$\\mathfrak{v} \\vDash \\varphi$ jika dan hanya jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$.\nBukti. Dengan induksi pada $\\varphi$.",
+        "formula": "\\mathfrak{v} \\vDash \\varphi \\iff \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Buktikan proposisi di atas."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dari Pengantar Bab",
+        "body": "Pengantar bab ini merangkum gagasan topik ini. Valuasi $\\mathfrak{v}$ memberi nilai kebenaran $\\mathbb{T}$, $\\mathbb{F}$ kepada variabel proposisi, dan setiap valuasi menentukan nilai kebenaran $\\overline{\\mathfrak{v}}(\\varphi)$ untuk setiap formula. Formula terpenuhi dalam $\\mathfrak{v}$ jika dan hanya jika $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$, ditulis $\\mathfrak{v} \\vDash \\varphi$; relasi ini juga bisa didefinisikan dengan induksi pada susunan $\\varphi$, memakai fungsi kebenaran perakit. Karena formula terbaca dengan tunggal, maknanya bisa diberikan dengan definisi induktif."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Definisi Induktif Ini Sah",
+        "body": "Tambahan di luar naskah, menyambung topik prasyarat. Definisi $\\overline{\\mathfrak{v}}$ menghitung nilai sebuah formula dari bentuknya: $\\lnot \\psi$, $(\\psi \\land \\chi)$, dan seterusnya. Agar setiap formula mendapat tepat satu nilai, setiap formula harus punya tepat satu bentuk semacam itu dengan bagian-bagian yang tertentu. Itulah isi keterbacaan tunggal. Tanpanya, $\\overline{\\mathfrak{v}}$ bisa memberi satu formula dua nilai dan tidak lagi menjadi fungsi."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Menghitung Nilai Langkah demi Langkah",
+        "body": "Contoh di luar naskah. Untuk $\\varphi = (p_0 \\land \\lnot p_1) \\lor p_2$ dan $\\mathfrak{v}$ dengan $\\mathfrak{v}(p_0) = \\mathbb{T}$, $\\mathfrak{v}(p_1) = \\mathbb{T}$, $\\mathfrak{v}(p_2) = \\mathbb{F}$: $\\overline{\\mathfrak{v}}(\\lnot p_1) = \\mathbb{F}$; $\\overline{\\mathfrak{v}}(p_0 \\land \\lnot p_1) = \\mathbb{F}$; $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F}$. Bila $\\mathfrak{v}'$ sama kecuali $\\mathfrak{v}'(p_1) = \\mathbb{F}$, maka $\\overline{\\mathfrak{v}'}(\\varphi) = \\mathbb{T}$. Contoh kondisional: bila $p$ benar dan $q$ salah, $p \\to q$ bernilai $\\mathbb{F}$ dan $q \\to p$ bernilai $\\mathbb{T}$.",
+        "formula": "\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F}, \\qquad \\overline{\\mathfrak{v}'}(\\varphi) = \\mathbb{T}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Tabel Lengkap Tiga Variabel",
+        "body": "Contoh di luar naskah. Formula $(p_0 \\land \\lnot p_1) \\lor p_2$ memuat tiga variabel, jadi tabelnya delapan baris. Ia benar pada lima baris, yaitu ketika $p_2$ benar atau ketika $p_0$ benar dan $p_1$ salah, dan salah pada tiga baris lainnya: $\\mathbb{T}\\mathbb{T}\\mathbb{F}$, $\\mathbb{F}\\mathbb{T}\\mathbb{F}$, dan $\\mathbb{F}\\mathbb{F}\\mathbb{F}$ untuk $p_0 p_1 p_2$.",
+        "formula": "\\varphi \\text{ salah tepat pada } (p_0, p_1, p_2) \\in \\{(\\mathbb{T}, \\mathbb{T}, \\mathbb{F}), (\\mathbb{F}, \\mathbb{T}, \\mathbb{F}), (\\mathbb{F}, \\mathbb{F}, \\mathbb{F})\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Penjabaran: Bukti Penentuan Lokal",
+        "body": "Naskah hanya menulis \"dengan induksi pada $\\varphi$\". Sifat yang dibuktikan: untuk setiap dua valuasi yang sepakat pada variabel di $\\varphi$, keduanya memberi $\\varphi$ nilai yang sama.\nAtomik: $\\bot$ dan $\\top$ bernilai tetap; untuk $p_n$, $\\overline{\\mathfrak{v}_1}(p_n) = \\mathfrak{v}_1(p_n) = \\mathfrak{v}_2(p_n) = \\overline{\\mathfrak{v}_2}(p_n)$ karena $p_n$ muncul di $p_n$.\nNegasi: variabel di $\\psi$ sama dengan variabel di $\\lnot \\psi$, jadi hipotesis induksi memberi $\\overline{\\mathfrak{v}_1}(\\psi) = \\overline{\\mathfrak{v}_2}(\\psi)$, dan klausa negasi hanya memakai nilai itu.\nPerakit dua tempat $\\ast$: variabel di $\\psi$ dan di $\\chi$ muncul di $(\\psi \\ast \\chi)$, jadi hipotesis induksi berlaku untuk keduanya, dan klausa $\\ast$ hanya memakai $\\overline{\\mathfrak{v}}(\\psi)$ dan $\\overline{\\mathfrak{v}}(\\chi)$.",
+        "formula": "\\overline{\\mathfrak{v}_1}(\\psi) = \\overline{\\mathfrak{v}_2}(\\psi), \\; \\overline{\\mathfrak{v}_1}(\\chi) = \\overline{\\mathfrak{v}_2}(\\chi) \\;\\Rightarrow\\; \\overline{\\mathfrak{v}_1}(\\psi \\ast \\chi) = \\overline{\\mathfrak{v}_2}(\\psi \\ast \\chi)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Penjabaran: Bukti Proposisi Keterpenuhan",
+        "body": "Jawaban latihan naskah, dengan induksi pada $\\varphi$.\n$\\bot$: $\\mathfrak{v} \\nvDash \\bot$ dan $\\overline{\\mathfrak{v}}(\\bot) = \\mathbb{F} \\neq \\mathbb{T}$; kedua sisi salah. $\\top$: kedua sisi benar. $p_i$: kedua sisi berarti $\\mathfrak{v}(p_i) = \\mathbb{T}$.\n$\\lnot \\psi$: $\\mathfrak{v} \\vDash \\lnot \\psi$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\psi$, jika dan hanya jika $\\overline{\\mathfrak{v}}(\\psi) \\neq \\mathbb{T}$ (hipotesis induksi), yaitu $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{F}$, jika dan hanya jika $\\overline{\\mathfrak{v}}(\\lnot \\psi) = \\mathbb{T}$.\n$(\\psi \\land \\chi)$: terpenuhi jika dan hanya jika keduanya terpenuhi, jika dan hanya jika keduanya bernilai $\\mathbb{T}$, jika dan hanya jika $\\overline{\\mathfrak{v}}(\\psi \\land \\chi) = \\mathbb{T}$.\n$(\\psi \\lor \\chi)$: terpenuhi jika dan hanya jika salah satu terpenuhi, jika dan hanya jika salah satu bernilai $\\mathbb{T}$, jika dan hanya jika $\\overline{\\mathfrak{v}}(\\psi \\lor \\chi) = \\mathbb{T}$.\n$(\\psi \\to \\chi)$: terpenuhi jika dan hanya jika $\\mathfrak{v} \\nvDash \\psi$ atau $\\mathfrak{v} \\vDash \\chi$, jika dan hanya jika $\\overline{\\mathfrak{v}}(\\psi) = \\mathbb{F}$ atau $\\overline{\\mathfrak{v}}(\\chi) = \\mathbb{T}$, jika dan hanya jika $\\overline{\\mathfrak{v}}(\\psi \\to \\chi) = \\mathbb{T}$.\n$(\\psi \\leftrightarrow \\chi)$: terpenuhi jika dan hanya jika keduanya terpenuhi atau keduanya tidak, jika dan hanya jika keduanya bernilai $\\mathbb{T}$ atau keduanya bernilai $\\mathbb{F}$, yaitu $\\overline{\\mathfrak{v}}(\\psi) = \\overline{\\mathfrak{v}}(\\chi)$, jika dan hanya jika $\\overline{\\mathfrak{v}}(\\psi \\leftrightarrow \\chi) = \\mathbb{T}$.",
+        "formula": "\\mathfrak{v} \\vDash \\varphi \\iff \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Fungsi dan Relasi",
+        "body": "$\\overline{\\mathfrak{v}}$ adalah fungsi: ia menghasilkan nilai, dan cocok untuk menghitung serta menyusun tabel. $\\vDash$ adalah relasi antara valuasi dan formula: klausa-klausanya berbunyi seperti kalimat biasa, sehingga cocok untuk bernalar. Proposisi di atas menjamin keduanya bisa dipertukarkan. Topik berikutnya merumuskan tautologi, keterpenuhan, dan konsekuensi semantik dengan $\\vDash$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Banyaknya Valuasi",
+        "body": "Di luar naskah. Valuasi berpadanan satu-satu dengan barisan biner tak hingga, jadi menurut argumen diagonal Cantor dari bab Ukuran Himpunan, banyaknya valuasi tak terbilang. Berkat penentuan lokal, untuk formula dengan $n$ variabel berbeda cukup memeriksa $2^n$ pola nilai, sehingga tabel kebenarannya selalu terhingga.",
+        "formula": "\\varphi \\text{ dengan } n \\text{ variabel} \\;\\Rightarrow\\; 2^n \\text{ baris}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Atau yang Eksklusif",
+        "body": "Di luar naskah. \"Atau\" dalam $\\lor$ inklusif. \"Atau\" yang eksklusif, benar tepat ketika satu dan hanya satu bagian benar, tidak termasuk perakit $\\mathcal{L}_0$, tetapi nilainya selalu sama dengan $\\lnot(\\varphi \\leftrightarrow \\psi)$. Periksalah dengan tabel kebenaran.",
+        "formula": "\\lnot(\\varphi \\leftrightarrow \\psi): \\; \\mathbb{F}, \\mathbb{T}, \\mathbb{T}, \\mathbb{F}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Menghitung",
+        "body": "Latihan di luar naskah. Misalkan $\\mathfrak{v}(p_0) = \\mathbb{F}$, $\\mathfrak{v}(p_1) = \\mathbb{T}$, $\\mathfrak{v}(p_2) = \\mathbb{T}$. Hitung $\\overline{\\mathfrak{v}}\\big((p_0 \\to p_1) \\land \\lnot(p_2 \\leftrightarrow p_1)\\big)$.\nJawaban: $p_0 \\to p_1$ bernilai $\\mathbb{T}$ karena $p_0$ salah. $p_2 \\leftrightarrow p_1$ bernilai $\\mathbb{T}$ karena keduanya benar, jadi $\\lnot(p_2 \\leftrightarrow p_1)$ bernilai $\\mathbb{F}$. Konjungsinya bernilai $\\mathbb{F}$.",
+        "formula": "\\overline{\\mathfrak{v}}\\big((p_0 \\to p_1) \\land \\lnot(p_2 \\leftrightarrow p_1)\\big) = \\mathbb{F}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Penentuan Lokal",
+        "body": "Latihan di luar naskah. Formula $\\varphi = p_3 \\lor \\lnot p_3$. Tunjukkan dengan penentuan lokal bahwa cukup memeriksa dua valuasi untuk mengetahui nilai $\\varphi$ di bawah semua valuasi, lalu periksalah.\nJawaban: hanya $p_3$ yang muncul, jadi setiap valuasi sepakat dengan salah satu dari dua valuasi: yang membuat $p_3$ benar atau yang membuatnya salah. Pada keduanya, $\\varphi$ bernilai $\\mathbb{T}$. Jadi $\\varphi$ benar di bawah semua valuasi; formula seperti ini disebut tautologi di topik berikutnya.",
+        "formula": "\\overline{\\mathfrak{v}}(p_3 \\lor \\lnot p_3) = \\mathbb{T} \\text{ untuk setiap } \\mathfrak{v}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Memenuhi Himpunan",
+        "body": "Latihan di luar naskah. Adakah valuasi yang memenuhi $\\Gamma = \\{p_0 \\to p_1, \\; p_0, \\; \\lnot p_1\\}$?\nJawaban: tidak. Untuk memenuhi $p_0$ dan $\\lnot p_1$, valuasi harus membuat $p_0$ benar dan $p_1$ salah. Tetapi valuasi semacam itu membuat $p_0 \\to p_1$ salah. Jadi tak ada $\\mathfrak{v}$ dengan $\\mathfrak{v} \\vDash \\Gamma$.",
+        "formula": "\\text{tidak ada } \\mathfrak{v} \\text{ dengan } \\mathfrak{v} \\vDash \\{p_0 \\to p_1, \\; p_0, \\; \\lnot p_1\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Subak di Lereng Batukaru",
+        "body": "Di Jatiluwih, Tabanan, Pekak Wayan mencatat setiap pagi apakah setiap papan tembuku terangkat atau turun: satu halaman adalah satu valuasi. Dengan $p_0$ papan hulu terangkat, $p_1$ papan tengah terangkat, dan $p_2$ pancuran barat dibuka, Petak Teben berair tepat ketika $(p_0 \\land \\lnot p_1) \\lor p_2$ benar. Lampu petak rancangan Kak Nadia menghitung nilai itu dari papan-papan, seperti $\\overline{\\mathfrak{v}}$; Pekak menelusuri saluran dengan kaki, seperti $\\vDash$; keduanya tak pernah berselisih. Papan di subak tetangga tak memengaruhi Petak Teben: itulah penentuan lokal.",
+        "formula": "\\text{Petak Teben berair} \\iff \\mathfrak{v} \\vDash (p_0 \\land \\lnot p_1) \\lor p_2"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\usetoken{P}{valuation} and Satisfaction}\n\n\\begin{defn}[!!^{valuation}s]\nLet $\\{\\True, \\False\\}$ be the set of the two truth values, ``true''\nand ``false.'' A \\emph{!!{valuation}} for $\\Lang{L_0}$ is a\nfunction~$\\pAssign{v}$ assigning either $\\True$ or $\\False$ to the\n!!{propositional variable}s of the language, i.e., $\\pAssign{v} \\colon\n\\PVar \\to \\{\\True, \\False \\}$.\n\\end{defn}\n\n\\begin{defn}\n  Given !!a{valuation}~$\\pAssign{v}$, define the evaluation function\n  $\\pValue{v} \\colon \\Frm[L_0] \\to \\{\\True, \\False \\}$ inductively by:\n  \\begin{align*}\n    \\iftag{prvFalse}{\\pValue{v}(\\lfalse) & = \\False; \\\\}{}\n    \\iftag{prvTrue}{\\pValue{v}(\\ltrue) & = \\True; \\\\}{}\n    \\pValue{v}(\\Obj p_n) & = \\pAssign{v}(\\Obj p_n); \\\\\n    \\iftag{prvNot}{\\pValue{v}(\\lnot !A) & = \\begin{cases}\n        \\True & \\text{if } \\pValue{v}(!A) = \\False;\\\\\n        \\False & \\text{otherwise.}\n      \\end{cases} \\\\ }{}\n    \\iftag{prvAnd}{\\pValue{v}(!A \\land !B) & = \\begin{cases}\n        \\True &\n        \\text{if $\\pValue{v}(!A) = \\True$ and $\\pValue{v}(!B) = \\True$;}\\\\\n        \\False &\n        \\text{if $\\pValue{v}(!A) = \\False$ or $\\pValue{v}(!B) = \\False$}.\n      \\end{cases}\\\\}{}\n    \\iftag{prvOr}{\\pValue{v}(!A \\lor !B) & = \\begin{cases}\n        \\True &\n        \\text{if $\\pValue{v}(!A) = \\True$ or $\\pValue{v}(!B) = \\True$;}\\\\\n        \\False &\n        \\text{if $\\pValue{v}(!A) = \\False$ and $\\pValue{v}(!B) = \\False$}.\n      \\end{cases}\\\\}{}\n    \\iftag{prvIf}{\\pValue{v}(!A \\lif !B) & = \\begin{cases}\n        \\True &\n        \\text{if $\\pValue{v}(!A) = \\False$ or $\\pValue{v}(!B) = \\True$;}\\\\\n        \\False &\n        \\text{if $\\pValue{v}(!A) = \\True$ and $\\pValue{v}(!B) = \\False$}.\n      \\end{cases}\\\\}{}\n    \\iftag{prvIff}{\\pValue{v}(!A \\liff !B) & = \\begin{cases}\n        \\True &\n        \\text{if $\\pValue{v}(!A) = \\pValue{v}(!B)$;}\\\\\n        \\False &\n        \\text{if $\\pValue{v}(!A) \\neq \\pValue{v}(!B)$}.\n      \\end{cases}}{}\n\\end{align*}\n\\end{defn}\n\n\\begin{explain}\nThe clauses correspond to the following truth tables:\n\\begin{center}\n\\iftag{prvNot}{\n  \\begin{tabular}{|c||c|} \\hline\n    $!A$ & $ \\lnot !A$ \\\\\n    \\hline \\hline\n    $\\True$ & $\\False$ \\\\\n    $\\False$ & $\\True$ \\\\\n    \\hline\n  \\end{tabular}\n}{}\n\\iftag{prvAnd}{\n  \\begin{tabular}{|cc||c|} \\hline\n    $!A$ & $!B$ & $!A \\land !B$ \\\\\n    \\hline \\hline\n    $\\True$ & $\\True$ & $\\True$ \\\\\n    $\\True$ & $\\False$ & $\\False$ \\\\\n    $\\False$ & $\\True$ & $\\False$ \\\\\n    $\\False$ & $\\False$ & $\\False$ \\\\\n    \\hline\n  \\end{tabular}\n}{}\n\\iftag{prvOr}{\n  \\begin{tabular}{|cc||c|} \\hline\n    $!A$ & $!B$ & $!A \\lor !B$ \\\\\n    \\hline \\hline\n    $\\True$ & $\\True$ & $\\True$ \\\\\n    $\\True$ & $\\False$ & $\\True$ \\\\\n    $\\False$ & $\\True$ & $\\True$ \\\\\n    $\\False$ & $\\False$ & $\\False$ \\\\\n    \\hline\n  \\end{tabular}\n}{}%\n\\iftag{notprvNot,notprvAnd,notprvOr,notprvIf}{}{\\\\[1em]}\n\\iftag{prvIf}{\n  \\begin{tabular}{|cc||c|} \\hline\n    $!A$ & $!B$ & $!A \\lif !B$ \\\\\n    \\hline \\hline\n    $\\True$ & $\\True$ & $\\True$ \\\\\n    $\\True$ & $\\False$ & $\\False$ \\\\\n    $\\False$ & $\\True$ & $\\True$ \\\\\n    $\\False$ & $\\False$ & $\\True$ \\\\\n    \\hline\n  \\end{tabular}\n}{}\n\\iftag{prvIff}{\n  \\begin{tabular}{|cc||c|} \\hline\n    $!A$ & $!B$ & $!A \\liff !B$ \\\\\n    \\hline \\hline\n    $\\True$ & $\\True$ & $\\True$ \\\\\n    $\\True$ & $\\False$ & $\\False$ \\\\\n    $\\False$ & $\\True$ & $\\False$ \\\\\n    $\\False$ & $\\False$ & $\\True$ \\\\\n    \\hline\n  \\end{tabular}\n}{}\n\\end{center}\n\\end{explain}\n\n\\begin{prob}\nConsider adding to $\\Lang{L_0}$ a ternary connective $\\diamondsuit$\nwith evaluation given by\n\\begin{gather*}\n  \\pValue{v}(\\diamondsuit( !A , !B , !C ) ) = \\begin{cases}\n    \\pValue{v}( !B ) &\n    \\text{if $\\pValue{v}(!A) = \\True$;}\\\\\n    \\pValue{v}( !C ) &\n    \\text{if $\\pValue{v}(!A) = \\False $}.\n  \\end{cases}\n\\end{gather*}\nWrite down the truth table for this connective.\n\\end{prob}\n\n\\begin{thm}[Local Determination]\n\\ollabel{thm:LocalDetermination} Suppose that $\\pAssign{v_1}$ and\n$\\pAssign{v_2}$ are !!{valuation}s that agree on the !!{propositional\nvariable}s occurring in $!A$, i.e., $\\pAssign{v_1}(\\Obj p_n) =\n\\pAssign{v_2}(\\Obj p_n)$ whenever $\\Obj p_n$ occurs in~$!A$. Then $\\pValue{v_1}$ and $\\pValue{v_2}$ also agree\non~$!A$, i.e., $\\pValue{v_1}(!A) = \\pValue{v_2}(!A)$.\n\\end{thm}\n\n\\begin{proof}\nBy induction on $!A$.\n\\end{proof}\n\n\\begin{defn}[Satisfaction]\n\\ollabel{defn:satisfaction} We can inductively define the notion of\n  \\emph{satisfaction of !!a{formula}~$!A$ by\n  !!a{valuation}~$\\pAssign{v}$}, $\\pSat{v}{!A}$, as follows.\n  (We write $\\pSat/{v}{!A}$ to mean ``not $\\pSat{v}{!A}$.'')\n\\begin{enumerate}\n\\tagitem{prvFalse}{%\n  \\indcase{!A}{\\lfalse}{$\\pSat/{v}{\\indfrm}$.}}{}\n\n\\tagitem{prvTrue}{%\n  \\indcase{!A}{\\ltrue}{$\\pSat{v}{\\indfrm}$.}}{}\n\n\\item \\indcase{!A}{\\Obj p_i}{$\\pSat{v}{\\indfrm}$\n  iff $\\pAssign{v}(\\Obj p_i) = \\True$.}\n\n\\tagitem{prvNot}{%\n  \\indcase{!A}{\\lnot !B}{$\\pSat{v}{\\indfrm}$ iff\n    $\\pSat/{v}{!B}$.}}{}\n\n\\tagitem{prvAnd}{%\n  \\indcase{!A}{(!B \\land !C)}{$\\pSat{v}{\\indfrm}$ iff $\\pSat{v}{!B}$\n    and $\\pSat{v}{!C}$.}}{}\n\n\\tagitem{prvOr}{%\n  \\indcase{!A}{(!B \\lor !C)}{$\\pSat{v}{\\indfrm}$ iff\n    $\\pSat{v}{!B}$ or $\\pSat{v}{!C}$ (or both).}}{}\n\n\\tagitem{prvIf}{%\n  \\indcase{!A}{(!B \\lif !C)}{$\\pSat{v}{\\indfrm}$ iff $\\pSat/{v}{!B}$\n    or $\\pSat{v}{!C}$ (or both).}}{}\n\n\\tagitem{prvIff}{%\n  \\indcase{!A}{(!B \\liff !C)}{$\\pSat{v}{\\indfrm}$ iff either both\n    $\\pSat{v}{!B}$ and $\\pSat{v}{!C}$, or neither $\\pSat{v}{!B}$\n    nor $\\pSat{v}{!C}$.}}{}\n\\end{enumerate}\nIf $\\Gamma$ is a set of !!{formula}s, $\\pSat{v}{\\Gamma}$ iff\n$\\pSat{v}{!A}$ for every~$!A \\in \\Gamma$.\n\\end{defn}\n\n\\begin{prop}\\ollabel{prop:sat-value}\n  $\\pSat{v}{!A}$ iff $\\pValue{v}(!A) = \\True$.\n\\end{prop}\n\n\\begin{proof}\n  By induction on~$!A$.\n\\end{proof}\n\n\\begin{prob}\n  Prove \\olref[pl][syn][val]{prop:sat-value}\n\\end{prob}",
+    "sourceExcerpts": [
+      {
+        "heading": "Valuations",
+        "text": "A valuation for $\\mathcal{L}_0$ is a function assigning either $\\mathbb{T}$ or $\\mathbb{F}$ to the propositional variables of the language.",
+        "formula": "\\mathfrak{v} \\colon \\mathrm{PVar} \\to \\{\\mathbb{T}, \\mathbb{F}\\}"
+      },
+      {
+        "heading": "The Evaluation Function",
+        "text": "Given a valuation, the evaluation function $\\overline{\\mathfrak{v}}$ is defined inductively on all formulas: $\\bot$ is false, $\\top$ is true, variables get their assigned value, and each connective gets a clause matching its truth table.",
+        "formula": "\\overline{\\mathfrak{v}}(\\lnot \\varphi) = \\mathbb{T} \\iff \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F}"
+      },
+      {
+        "heading": "Local Determination",
+        "text": "If two valuations agree on the propositional variables occurring in a formula, they agree on the formula. Proof by induction on the formula.",
+        "formula": "\\overline{\\mathfrak{v}_1}(\\varphi) = \\overline{\\mathfrak{v}_2}(\\varphi)"
+      },
+      {
+        "heading": "Satisfaction",
+        "text": "Satisfaction $\\mathfrak{v} \\vDash \\varphi$ is defined by induction on $\\varphi$, and extended to sets: $\\mathfrak{v} \\vDash \\Gamma$ iff $\\mathfrak{v} \\vDash \\varphi$ for every $\\varphi \\in \\Gamma$.",
+        "formula": "\\mathfrak{v} \\vDash (\\psi \\to \\chi) \\iff \\mathfrak{v} \\nvDash \\psi \\text{ or } \\mathfrak{v} \\vDash \\chi"
+      },
+      {
+        "heading": "Satisfaction and Value",
+        "text": "$\\mathfrak{v} \\vDash \\varphi$ iff $\\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}$; proved by induction on $\\varphi$, left as an exercise.",
+        "formula": "\\mathfrak{v} \\vDash \\varphi \\iff \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{T}"
+      }
+    ]
+  }
+}

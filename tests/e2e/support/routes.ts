@@ -3,6 +3,7 @@ import {
   OPENLOGIC_PARTS,
   getChapterUrl,
   getLiveSections,
+  getSectionFormats,
   getSectionUrl,
   type FormatSlug,
 } from "@/data/catalog";
@@ -50,15 +51,19 @@ const FORMAT_SLUGS = FORMAT_SEQUENCE.map(readSlug);
 const shouldVisitAllFormats = process.env.E2E_ALL_FORMATS === "1";
 
 const createFormatPaths = (section: SectionNode, sectionIndex: number) => {
+  const offeredFormats = getSectionFormats(section).map(readSlug);
   const rotatingFormat = FORMAT_SLUGS[sectionIndex % FORMAT_SLUGS.length];
-  const formatsToVisit = shouldVisitAllFormats ? FORMAT_SLUGS : [rotatingFormat];
+  const isRotatingFormatOffered = offeredFormats.includes(rotatingFormat);
+  const visitedFormat = isRotatingFormatOffered ? rotatingFormat : offeredFormats[sectionIndex % offeredFormats.length];
+  const formatsToVisit = shouldVisitAllFormats ? offeredFormats : [visitedFormat];
   const readPageUrl = (formatSlug: FormatSlug) => pageUrlOf(section, formatSlug);
   return formatsToVisit.map(readPageUrl);
 };
 
 /**
- * One format per topic, rotating through the formats so every format is seen on some topic; with
- * E2E_ALL_FORMATS=1, every format of every topic.
+ * One format per topic, rotating through the formats so every format is seen on some topic; a topic whose turn falls
+ * on a format it does not offer yet (pendingFormats) gets one it does. With E2E_ALL_FORMATS=1, every format each
+ * topic offers.
  */
 export const FORMAT_PATHS = LIVE_SECTIONS.flatMap(createFormatPaths);
 

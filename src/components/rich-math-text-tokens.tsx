@@ -19,7 +19,7 @@ const SCRIPT_LOOKS = {
 
 const BIG_OPERATOR_INDEX = /^([⋃⋂])_\{([^}]+)\}$/;
 
-const SUBSCRIPTED = /^(Id|\d+|[A-Za-z\])≡≢])_([A-Za-z0-9]+|[ℕℤℚℝ∼∽≎])$/u;
+const SUBSCRIPTED = /^(Id|\d+|[A-Za-z\])≡≢φψχθστΓΔ𝔳]\u0304?)_([A-Za-z0-9]+|[ℕℤℚℝ∼∽≎])$/u;
 
 const SUPERSCRIPTED = /^([A-Za-zℕℤℚℝ𝔹]|\d+)\^([ωnkm+\d-]+)$/u;
 
@@ -29,11 +29,11 @@ const NUMBER_TOKEN = /^(?:√\d+|\d+[ⁿ⁰¹²³⁴]?)$/;
 
 const BRACKET_TOKEN = /^[\{\}\(\)\|⟨⟩‖⌈⌉]$/;
 
-const OPERATOR_TOKEN = /^[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×·≤≥<¬∤≼⊑⋢≮↾∘≈≉≺⋠⪯↦∼≁∽≎]$/;
+const OPERATOR_TOKEN = /^[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×·≤≥<¬∤≼⊑⋢≮↾∘≈≉≺⋠⪯↦∼≁∽≎≡≢⊨⊭⊢⊬∗⊃⊇♢&]$/;
 
-const SYMBOL_TOKEN = /^[∀∃℘φ∅Λℕℤℚℝ𝔹π∞]$/u;
+const SYMBOL_TOKEN = /^(?:[∀∃℘∅Λℕℤℚℝ𝔹𝕋𝔽⊥⊤π∞]|[φψχθστΓΔ]'*)$/u;
 
-const VARIABLE_TOKEN = /^(?:[A-Za-z]\u0304?|[αβγλεδℓ])$/u;
+const VARIABLE_TOKEN = /^(?:[A-Za-z𝔳]\u0304?'*|[αβγλεδℓ])$/u;
 
 const LENGTH_FUNCTION = "len";
 

@@ -40,6 +40,12 @@ import induksiDedekind from "./induksi-dedekind.json";
 import buktiDedekind from "./bukti-dedekind.json";
 import buktiSchroderBernstein from "./bukti-schroder-bernstein.json";
 import gelanggangDanMedan from "./gelanggang-dan-medan.json";
+import bahasaProposisi from "./bahasa-proposisi.json";
+import formulaProposisi from "./formula-proposisi.json";
+import prasyaratFormula from "./prasyarat-formula.json";
+import barisanPembentukan from "./barisan-pembentukan.json";
+import valuasiDanKeterpenuhan from "./valuasi-dan-keterpenuhan.json";
+import gagasanSemantik from "./gagasan-semantik.json";
 
 /** A card's own title and blurb on one topic's contents page. */
 export interface TopicCard {
@@ -102,6 +108,12 @@ const TOPIC_CARDS: Record<string, TopicCards> = {
   "bukti-dedekind": buktiDedekind,
   "bukti-schroder-bernstein": buktiSchroderBernstein,
   "gelanggang-dan-medan": gelanggangDanMedan,
+  "bahasa-proposisi": bahasaProposisi,
+  "formula-proposisi": formulaProposisi,
+  "prasyarat-formula": prasyaratFormula,
+  "barisan-pembentukan": barisanPembentukan,
+  "valuasi-dan-keterpenuhan": valuasiDanKeterpenuhan,
+  "gagasan-semantik": gagasanSemantik,
 };
 
 export const topicCardsFor = (sectionSlug: string): TopicCards | undefined => TOPIC_CARDS[sectionSlug];
