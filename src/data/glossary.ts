@@ -4,6 +4,7 @@ import fungsiEntries from "./glossary/fungsi.json";
 import ukuranHimpunanEntries from "./glossary/ukuran-himpunan.json";
 import aritmetisasiEntries from "./glossary/aritmetisasi.json";
 import ketakhinggaanEntries from "./glossary/ketakhinggaan.json";
+import sintaksDanSemantikEntries from "./glossary/sintaks-dan-semantik.json";
 
 interface EntryBasics {
   /** Also the entry's anchor on the glossary page. */
@@ -40,6 +41,7 @@ const ENTRY_FILES = [
   ukuranHimpunanEntries,
   aritmetisasiEntries,
   ketakhinggaanEntries,
+  sintaksDanSemantikEntries,
 ];
 
 /** Every symbol and term, in the order the topics introduce them. */
