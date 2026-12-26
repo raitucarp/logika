@@ -1,0 +1,1470 @@
+{
+  "sectionId": "prop-prf-int",
+  "slug": "mengapa-derivasi",
+  "partSlug": "logika-proposisional",
+  "chapterSlug": "sistem-derivasi",
+  "title": "Memeriksa Muatan Tanpa Membuka Palka",
+  "originalTitle": "Introduction",
+  "texPath": "content/first-order-logic/proof-systems/introduction.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/main/content/first-order-logic/proof-systems/introduction.tex",
+  "concepts": [
+    {
+      "id": "md-two-sides",
+      "kind": "Penjelasan",
+      "label": "Dua Wajah Sebuah Logika",
+      "formula": "\\text{semantik: } \\Gamma \\vDash \\varphi \\qquad \\text{sistem derivasi: } \\Gamma \\vdash \\varphi",
+      "summary": "Sebuah logika biasanya punya dua wajah. Wajah pertama adalah semantik, yang berbicara tentang kebenaran: valuasi, formula yang terpenuhi, tautologi, dan konsekuensi semantik. Wajah kedua adalah sistem derivasi, yang berbicara tentang tulisan: deretan formula yang disusun menurut aturan. Bab ini memperkenalkan wajah kedua dan bertanya kapan keduanya sepakat.",
+      "connectionNote": "Engkong Mursid memeriksa muatan dengan turun ke palka membawa lentera. Bu Hasnah memeriksanya dengan membaca surat muatan baris demi baris."
+    },
+    {
+      "id": "md-semantic-notions",
+      "kind": "Penjelasan",
+      "label": "Gagasan Semantik yang Sudah Kita Kenal",
+      "formula": "\\Gamma \\vDash \\varphi \\iff \\text{setiap valuasi } \\mathfrak{v} \\text{ yang memenuhi semua anggota } \\Gamma \\text{ juga memenuhi } \\varphi",
+      "summary": "Semantik menyangkut kebenaran, keterpenuhan, validitas, dan konsekuensi semantik. Di bab Sintaks dan Semantik kita sudah mendefinisikannya untuk logika proposisional: formula valid bila benar di setiap valuasi (disebut tautologi), himpunan formula terpenuhkan bila ada valuasi yang membenarkan semua anggotanya, dan $\\Gamma \\vDash \\varphi$ bila setiap valuasi yang memenuhi $\\Gamma$ juga memenuhi $\\varphi$.",
+      "connectionNote": "Valuasi adalah keadaan nyata isi palka. Konsekuensi semantik berarti: dalam keadaan apa pun yang cocok dengan surat, kesimpulannya pasti benar."
+    },
+    {
+      "id": "md-purpose",
+      "kind": "Penjelasan",
+      "label": "Tujuan Sistem Derivasi",
+      "summary": "Tujuan sistem derivasi adalah memberi cara yang murni sintaktis untuk menegakkan konsekuensi semantik dan validitas. Murni sintaktis berarti kita hanya bekerja dengan bentuk tulisan, tanpa perlu menelusuri semua valuasi satu per satu.",
+      "connectionNote": "Gerbang Lentera milik Kak Wulan tak pernah membuka palka. Ia hanya membaca bentuk setiap baris surat muatan."
+    },
+    {
+      "id": "md-finite-object",
+      "kind": "Definisi",
+      "label": "Derivasi sebagai Benda Tulisan yang Berhingga",
+      "formula": "\\langle \\varphi_1, \\varphi_2, \\dots, \\varphi_n \\rangle \\quad \\text{atau pohon berhingga berisi formula}",
+      "summary": "Sebuah derivasi adalah objek sintaktis yang berhingga, biasanya sebuah barisan, atau susunan berhingga lain, dari formula. Ia bisa ditulis habis di selembar kertas, berbeda dengan keadaan semua valuasi yang harus dibayangkan sekaligus.",
+      "connectionNote": "Surat muatan selalu selesai di baris terakhir. Bu Hasnah bisa memegangnya, membacanya, dan menandatanganinya."
+    },
+    {
+      "id": "md-mechanical",
+      "kind": "Penjelasan",
+      "label": "Bisa Diperiksa secara Mekanis",
+      "summary": "Sistem derivasi yang baik punya sifat berikut: barisan atau susunan formula apa pun bisa diperiksa secara mekanis untuk menentukan apakah ia sebuah derivasi yang “benar”. Pemeriksanya tak perlu memahami isi formula; cukup mencocokkan bentuk dengan aturan.",
+      "connectionNote": "Lampu Gerbang Lentera menyala emas untuk setiap baris yang bentuknya sesuai aturan, dan tetap padam untuk baris yang tak punya dasar."
+    },
+    {
+      "id": "md-axiomatic",
+      "kind": "Definisi",
+      "label": "Sistem Derivasi Aksiomatik",
+      "formula": "\\text{setiap } \\varphi_i \\text{ adalah aksioma, atau mengikuti dari formula sebelumnya lewat aturan inferensi}",
+      "summary": "Sistem derivasi yang paling sederhana, dan yang pertama dalam sejarah, adalah sistem aksiomatik. Sebuah barisan formula terhitung derivasi bila setiap formula di dalamnya termasuk himpunan tetap “aksioma”, atau mengikuti dari formula-formula sebelumnya lewat salah satu dari sejumlah tetap “aturan inferensi”. Apakah sebuah formula aksioma, dan apakah ia mengikuti dengan benar, bisa diperiksa secara mekanis.",
+      "connectionNote": "Setiap baris surat muatan harus berupa baris baku dari buku pedoman, atau menyusul dari baris-baris di atasnya menurut aturan."
+    },
+    {
+      "id": "md-axiomatic-tradeoff",
+      "kind": "Penjelasan",
+      "label": "Mudah Dijelaskan, Sulit Dipakai",
+      "summary": "Sistem aksiomatik mudah dideskripsikan dan juga mudah ditangani secara metateoretis, yaitu ketika kita membuktikan sesuatu tentang sistem itu. Tetapi derivasi di dalamnya sulit dibaca, sulit dipahami, dan juga sulit dibuat.",
+      "connectionNote": "Engkong Mursid tertawa melihat surat muatan model lama: aturannya cuma dua, tetapi suratnya sepanjang tali tambat."
+    },
+    {
+      "id": "md-other-systems",
+      "kind": "Penjelasan",
+      "label": "Sistem Lain yang Lebih Ramah",
+      "summary": "Sistem derivasi lain dikembangkan supaya derivasi lebih mudah dibuat, atau lebih mudah dipahami sesudah selesai. Contohnya deduksi alami, pohon kebenaran yang juga dikenal sebagai tablo, dan kalkulus sekuen. Empat topik berikutnya dalam bab ini memperkenalkan kalkulus sekuen, deduksi alami, tablo, dan derivasi aksiomatik secara sekilas.",
+      "connectionNote": "Di kantor syahbandar ada beberapa macam formulir untuk tujuan yang sama. Semuanya sah, tetapi ada yang lebih mudah diisi dan ada yang lebih mudah dibaca."
+    },
+    {
+      "id": "md-resolution",
+      "kind": "Penjelasan",
+      "label": "Metode Resolusi",
+      "summary": "Ada sistem derivasi yang dirancang khusus dengan mesin dalam pikiran. Contohnya metode resolusi: mudah diterapkan dalam perangkat lunak, tetapi derivasinya pada dasarnya mustahil dipahami manusia.",
+      "connectionNote": "Kak Wulan mengakui bahwa jejak kerja mesin pemeriksanya cepat dan tepat, tetapi tak ada petugas yang sanggup membacanya."
+    },
+    {
+      "id": "md-trees",
+      "kind": "Penjelasan",
+      "label": "Pohon, Bukan Hanya Barisan",
+      "summary": "Kebanyakan sistem derivasi selain sistem aksiomatik menyajikan derivasi sebagai pohon formula, bukan barisan. Bentuk pohon memudahkan kita melihat bagian derivasi mana yang bergantung pada bagian mana.",
+      "connectionNote": "Bu Hasnah menggambar garis dari setiap kesimpulan ke baris-baris yang menjadi dasarnya, sehingga suratnya bercabang seperti tali-temali tiang kapal."
+    },
+    {
+      "id": "md-turnstile",
+      "kind": "Definisi",
+      "label": "Teorema dan Keterturunan",
+      "formula": "\\vdash \\varphi \\;:\\; \\varphi \\text{ teorema} \\qquad \\Gamma \\vdash \\varphi \\;:\\; \\varphi \\text{ terturunkan dari } \\Gamma",
+      "summary": "Sistem derivasi yang berbeda memberi penjelasan berbeda tentang apa artinya sebuah formula menjadi teorema dan apa artinya sebuah formula terturunkan dari formula lain. Bagaimanapun caranya, kita menulis $\\vdash \\varphi$ untuk “$\\varphi$ adalah teorema” dan $\\Gamma \\vdash \\varphi$ untuk “$\\varphi$ terturunkan dari $\\Gamma$”.",
+      "connectionNote": "Cap “sah” Bu Hasnah tanpa lampiran apa pun adalah teorema; cap “sah berdasarkan dokumen terlampir” adalah keterturunan dari $\\Gamma$."
+    },
+    {
+      "id": "md-match",
+      "kind": "Penjelasan",
+      "label": "Yang Kita Inginkan: Keduanya Cocok",
+      "formula": "\\vdash \\varphi \\iff\\; \\vDash \\varphi \\qquad\\qquad \\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi",
+      "summary": "Apa pun definisi $\\vdash$, kita ingin ia cocok dengan $\\vDash$. Pertama, $\\vdash \\varphi$ jika dan hanya jika $\\vDash \\varphi$. Kedua, $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\vDash \\varphi$. Teorema harus tepat sama dengan formula valid, dan keterturunan harus tepat sama dengan konsekuensi semantik.",
+      "connectionNote": "Engkong dan Bu Hasnah ingin cap di surat dan isi palka selalu bercerita hal yang sama."
+    },
+    {
+      "id": "md-soundness",
+      "kind": "Definisi",
+      "label": "Kesehatan (Soundness)",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi \\qquad \\vdash \\varphi \\;\\Longrightarrow\\; \\vDash \\varphi",
+      "summary": "Arah “hanya jika” dari kedua kecocokan disebut kesehatan, juga dikenal sebagai kesahihan. Sistem derivasi sehat bila keterturunan menjamin konsekuensi semantik (atau validitas). Setiap sistem derivasi yang layak harus sehat; sistem yang tidak sehat sama sekali tak berguna, sebab seluruh tujuan derivasi adalah memberi jaminan sintaktis atas validitas atau konsekuensi semantik. Kesehatan akan dibuktikan untuk setiap sistem yang disajikan.",
+      "connectionNote": "Gerbang yang jujur: setiap surat yang diberi lampu emas pasti cocok dengan isi palkanya."
+    },
+    {
+      "id": "md-completeness",
+      "kind": "Definisi",
+      "label": "Kelengkapan (Completeness)",
+      "formula": "\\Gamma \\vDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi \\qquad \\vDash \\varphi \\;\\Longrightarrow\\; \\vdash \\varphi",
+      "summary": "Arah sebaliknya, arah “jika”, juga penting dan disebut kelengkapan. Sistem derivasi yang lengkap cukup kuat untuk menunjukkan bahwa $\\varphi$ teorema setiap kali $\\varphi$ valid, dan bahwa $\\Gamma \\vdash \\varphi$ setiap kali $\\Gamma \\vDash \\varphi$. Kelengkapan lebih sulit dibuktikan, dan ada logika yang sama sekali tak punya sistem derivasi lengkap. Logika orde pertama punya; Kurt Gödel yang pertama membuktikan kelengkapan sebuah sistem derivasi untuk logika orde pertama, dalam disertasinya tahun 1929.",
+      "connectionNote": "Gerbang yang tuntas: setiap muatan yang memang beres selalu bisa dibuatkan surat yang diberi lampu emas."
+    },
+    {
+      "id": "md-consistency",
+      "kind": "Definisi",
+      "label": "Konsisten dan Tak Konsisten",
+      "formula": "\\Gamma \\text{ tak konsisten} \\iff \\Gamma \\vdash \\psi \\text{ untuk setiap formula } \\psi",
+      "summary": "Gagasan lain yang terkait dengan sistem derivasi adalah konsistensi. Sebuah himpunan formula disebut tak konsisten bila apa pun bisa diturunkan darinya, dan konsisten bila tidak demikian. Ketakkonsistenan adalah padanan sintaktis dari ketakterpenuhan. Seperti himpunan yang tak terpenuhkan, himpunan yang tak konsisten bukan teori yang baik: ia cacat secara mendasar. Himpunan yang konsisten belum tentu benar atau berguna, tetapi setidaknya lolos ambang minimal kebergunaan logis.",
+      "connectionNote": "Aturan bongkar-muat koperasi yang saling bertentangan membuat mandor bisa “membuktikan” perintah apa saja. Aturan seperti itu rusak dari dasarnya."
+    },
+    {
+      "id": "md-consistent-satisfiable",
+      "kind": "Penjelasan",
+      "label": "Konsisten Tepat Bila Terpenuhkan",
+      "formula": "\\Gamma \\text{ konsisten} \\iff \\Gamma \\text{ terpenuhkan}",
+      "summary": "Definisi konsistensi bisa sedikit berbeda dari satu sistem derivasi ke sistem lain, tetapi seperti $\\vdash$, kita ingin konsistensi tepat sama dengan padanan semantiknya, yaitu keterpenuhan: $\\Gamma$ konsisten jika dan hanya jika $\\Gamma$ terpenuhkan. Arah “hanya jika” (konsistensi menjamin keterpenuhan) adalah wujud kelengkapan. Arah “jika” (keterpenuhan menjamin konsistensi) adalah wujud kesehatan.",
+      "connectionNote": "Bila ada satu keadaan palka yang cocok dengan semua aturan koperasi, aturan itu tak mungkin rusak, dan sebaliknya."
+    },
+    {
+      "id": "md-two-versions",
+      "kind": "Penjelasan",
+      "label": "Dua Versi yang Setara",
+      "summary": "Kesehatan dan kelengkapan masing-masing punya dua versi: versi tentang $\\vdash$ dan $\\vDash$, dan versi tentang konsistensi dan keterpenuhan. Naskah mencatat bahwa untuk logika orde pertama klasik, kedua versi ini setara. Hal yang sama berlaku untuk logika proposisional klasik yang kita pelajari; buktinya muncul di bab-bab sistem derivasi dan bab Kelengkapan.",
+      "connectionNote": "Bu Hasnah bisa menguji gerbang lewat dua pertanyaan: apakah setiap surat berlampu emas cocok dengan palkanya, dan apakah setiap aturan yang tak rusak punya palka yang cocok."
+    },
+    {
+      "id": "md-ex-theorem",
+      "kind": "Contoh",
+      "label": "Contoh Berjalan: Semen dan Papan",
+      "formula": "\\vDash (p_0 \\land p_1) \\to p_0 \\qquad \\text{dan di setiap sistem bab ini: } \\vdash (p_0 \\land p_1) \\to p_0",
+      "summary": "Contoh yang dipakai keempat topik sekilas di bab ini adalah formula $(\\varphi \\land \\psi) \\to \\varphi$; di sini kita pakai wujud sederhananya $(p_0 \\land p_1) \\to p_0$. Secara semantik, tabel kebenaran empat baris menunjukkan formula itu benar di setiap valuasi, jadi tautologi. Secara sintaktis, kalkulus sekuen, deduksi alami, dan tablo masing-masing memberi derivasi pendek yang menunjukkan $\\vdash (p_0 \\land p_1) \\to p_0$.",
+      "connectionNote": "$p_0$: palka depan berisi semen; $p_1$: palka belakang berisi papan kayu. Bila keduanya benar, palka depan berisi semen. Engkong membuktikannya dengan lentera, Bu Hasnah dengan surat."
+    },
+    {
+      "id": "md-ex-unsound",
+      "kind": "Contoh",
+      "label": "Pengayaan: Aturan yang Berbohong",
+      "formula": "\\dfrac{\\varphi \\lor \\psi}{\\varphi} \\;\\;(\\text{aturan cacat}) \\qquad p_0 \\lor p_1 \\vdash p_0 \\;\\;\\text{tetapi}\\;\\; p_0 \\lor p_1 \\nvDash p_0",
+      "summary": "Contoh di luar naskah. Andaikan sebuah sistem punya aturan “dari $\\varphi \\lor \\psi$ boleh disimpulkan $\\varphi$”. Maka $p_0 \\lor p_1 \\vdash p_0$. Tetapi valuasi yang membuat $p_0$ salah dan $p_1$ benar memenuhi $p_0 \\lor p_1$ tanpa memenuhi $p_0$. Jadi sistem ini tidak sehat, dan cap “terturunkan”-nya tak bisa dipercaya sama sekali.",
+      "connectionNote": "Surat yang berbunyi “semen atau papan, jadi semen” lolos di gerbang yang rusak, padahal palkanya hanya berisi papan."
+    },
+    {
+      "id": "md-ex-incomplete",
+      "kind": "Contoh",
+      "label": "Pengayaan: Sistem yang Kurang Kuat",
+      "formula": "\\vDash p_0 \\to p_0 \\quad \\text{tetapi tanpa aturan untuk } \\to: \\;\\; \\nvdash p_0 \\to p_0",
+      "summary": "Contoh di luar naskah. Andaikan sebuah sistem aksiomatik tak punya aksioma dan hanya punya satu aturan: dari $\\varphi \\land \\psi$ boleh disimpulkan $\\varphi$. Sistem ini sehat, sebab aturan itu tak pernah membawa dari benar ke salah. Tetapi tanpa premis apa pun, ia tak bisa menurunkan apa-apa, termasuk tautologi $p_0 \\to p_0$. Jadi sistem ini sehat tetapi tidak lengkap.",
+      "connectionNote": "Gerbang yang terlalu hemat aturan tak pernah salah memberi lampu, tetapi banyak muatan yang beres tak pernah mendapat lampu emas."
+    },
+    {
+      "id": "md-why-pl",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Mengapa Derivasi bila Ada Tabel Kebenaran",
+      "formula": "n \\text{ variabel proposisi} \\;\\Longrightarrow\\; 2^n \\text{ baris tabel}",
+      "summary": "Catatan di luar naskah. Dalam logika proposisional, tabel kebenaran sudah memberi cara mekanis untuk memeriksa validitas, tetapi banyaknya baris berlipat dua untuk setiap variabel proposisi baru: 20 variabel berarti lebih dari sejuta baris. Derivasi meniru cara orang bernalar, sering jauh lebih pendek, dan gagasannya terbawa ke logika orde pertama, tempat tabel kebenaran tak lagi tersedia.",
+      "connectionNote": "Engkong bisa memeriksa dua palka dengan lentera. Untuk kapal dengan dua puluh palka dan semua kemungkinan isinya, ia akan butuh lebih dari sejuta malam."
+    },
+    {
+      "id": "md-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Empat Sistem Sekilas",
+      "summary": "Topik ini adalah pintu bab Sistem Derivasi. Empat topik berikutnya memperlihatkan empat cara menulis derivasi: kalkulus sekuen yang memakai sekuen $\\Gamma \\Rightarrow \\Delta$, deduksi alami yang memakai andaian yang bisa digugurkan, tablo yang memakai formula bertanda, dan derivasi aksiomatik yang memakai aksioma dan modus ponens. Bab-bab sesudahnya membahas tiap sistem secara lengkap, termasuk bukti kesehatannya.",
+      "connectionNote": "Besok pagi Raka akan melihat empat formulir berbeda di meja Bu Hasnah, semuanya untuk memeriksa muatan yang sama."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Proposisional · Bab 8 · Topik 01",
+    "headline": "Kebenaran yang Bisa Diperiksa Baris demi Baris",
+    "subheadline": "Ada dua cara memastikan sebuah kesimpulan benar. Cara pertama: turun ke palka dan memeriksa setiap kemungkinan keadaan, seperti yang kita lakukan dengan valuasi dan tabel kebenaran. Cara kedua: membaca selembar tulisan berhingga yang setiap barisnya bisa dicocokkan dengan aturan, tanpa membuka palka sama sekali. Di Pelabuhan Sunda Kelapa, tempat kapal layar motor bertambat di samping gerbang lentera yang menyala baris demi baris, kita belajar apa itu sistem derivasi, membedakan Γ ⊢ φ dari Γ ⊨ φ, dan menuntut dua janji dari setiap sistem yang baik: kesehatan, supaya ia tak pernah mengesahkan yang salah, dan kelengkapan, supaya setiap kebenaran bisa disahkan.",
+    "heroImage": "/images/mengapa-derivasi/hero.webp",
+    "takeaways": [
+      {
+        "title": "Dua wajah sebuah logika",
+        "detail": "Semantik berbicara tentang kebenaran: valuasi, tautologi, $\\Gamma \\vDash \\varphi$. Sistem derivasi berbicara tentang tulisan: deretan formula yang disusun menurut aturan, ditulis $\\Gamma \\vdash \\varphi$."
+      },
+      {
+        "title": "Derivasi adalah benda tulisan berhingga",
+        "detail": "Sebuah derivasi adalah barisan atau susunan berhingga dari formula. Sistem yang baik membuat setiap derivasi bisa diperiksa secara mekanis: cocok dengan aturan atau tidak."
+      },
+      {
+        "title": "Banyak sistem, satu tujuan",
+        "detail": "Sistem aksiomatik paling sederhana dan paling tua, tetapi derivasinya sulit dibaca dan dibuat. Deduksi alami, tablo, dan kalkulus sekuen dibuat supaya derivasi lebih mudah disusun atau dipahami."
+      },
+      {
+        "title": "Kesehatan: yang terturunkan pasti benar",
+        "detail": "Bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$. Sistem yang tidak sehat sama sekali tak berguna, sebab derivasi dibuat justru untuk menjamin kebenaran."
+      },
+      {
+        "title": "Kelengkapan: yang benar pasti terturunkan",
+        "detail": "Bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$. Arah ini lebih sulit dibuktikan, dan ada logika yang tak punya sistem derivasi lengkap sama sekali."
+      },
+      {
+        "title": "Konsisten berpadanan dengan terpenuhkan",
+        "detail": "Himpunan tak konsisten bila apa pun bisa diturunkan darinya. Kita ingin $\\Gamma$ konsisten tepat ketika $\\Gamma$ terpenuhkan; satu arahnya wujud kesehatan, arah lainnya wujud kelengkapan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Guru yang Tak Mengukur Ulang Segitiga",
+      "body": "Bayangkan seorang guru matematika yang harus memeriksa tiga puluh lembar jawaban. Soalnya meminta siswa membuktikan bahwa dua sudut sebuah segitiga sama besar. Guru itu tidak mengambil busur derajat lalu mengukur segitiga di setiap lembar. Ia juga tidak membayangkan semua segitiga yang mungkin di dunia. Ia membaca jawaban baris demi baris dan bertanya pada setiap baris: apakah ini diketahui dari soal, apakah ini dalil yang sudah disepakati, atau apakah ini menyusul dari baris-baris sebelumnya menurut aturan yang sah?\nCara kerja itu punya keuntungan besar. Lembar jawaban selalu selesai di baris terakhir, jadi pemeriksaannya juga selalu selesai. Pemeriksa tak perlu jenius; ia cukup teliti mencocokkan bentuk dengan aturan. Bahkan sebuah mesin bisa melakukannya.\nTetapi cara itu juga menyimpan pertanyaan yang dalam. Apakah setiap jawaban yang lolos pemeriksaan benar-benar membuktikan sesuatu yang benar? Dan apakah setiap hal yang benar selalu punya jawaban yang bisa lolos? Kedua pertanyaan itu, tentang kejujuran dan ketuntasan aturan, adalah inti topik ini."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: memeriksa semua keadaan palka ↔ memeriksa surat baris demi baris",
+      "initialTex": "\\vDash (p_0 \\land p_1) \\to p_0: \\quad \\text{periksa keempat valuasi } \\mathbb{TT}, \\; \\mathbb{TF}, \\; \\mathbb{FT}, \\; \\mathbb{FF} \\qquad (\\text{semuanya benar})",
+      "swappedTex": "\\vdash (p_0 \\land p_1) \\to p_0: \\quad p_0 \\Rightarrow p_0 \\;\\leadsto\\; p_0 \\land p_1 \\Rightarrow p_0 \\;\\leadsto\\; \\;\\Rightarrow (p_0 \\land p_1) \\to p_0 \\qquad (\\text{tiga baris, tiap baris sah})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Dermaga Sunda Kelapa",
+        "title": "Kapal Kayu di Samping Gerbang Lentera",
+        "analogy": "Di Pelabuhan Sunda Kelapa, di ujung utara Jakarta, kapal-kapal layar motor bertiang dua masih bertambat berjajar, haluannya yang tinggi dicat merah, hijau, dan biru. Buruh angkut memanggul karung semen menaiki papan titian yang melentur, sementara papan-papan kayu dari Kalimantan diturunkan dengan tali. Raka, lima belas tahun, anak kampung Luar Batang, membantu tantenya, Bu Hasnah, di kantor syahbandar sepulang sekolah. Tahun ini dermaga itu punya sesuatu yang baru: sederet tiang kayu ulin berlentera kuningan di sepanjang tepi dermaga, Gerbang Lentera rakitan Kak Wulan dari politeknik pelayaran. Setiap kali surat muatan dimasukkan, lentera-lenteranya menyala satu per satu.",
+        "explanation": "Bab ini, Sistem Derivasi, membuka sisi kedua logika proposisional.\nDi bab Sintaks dan Semantik kita belajar sisi pertama. Kita merakit formula dari variabel proposisi $p_0, p_1, \\dots$ dan perakit $\\lnot, \\land, \\lor, \\to, \\leftrightarrow$, lalu menilai kebenarannya dengan valuasi. Kita mendefinisikan tautologi, himpunan yang terpenuhkan, dan konsekuensi semantik $\\Gamma \\vDash \\varphi$.\nSisi kedua sama sekali tidak menyentuh kebenaran. Ia hanya berurusan dengan tulisan: formula yang disusun berderet atau bercabang menurut aturan yang tetap. Susunan seperti itu disebut derivasi, dan sekumpulan aturan untuk membuatnya disebut sistem derivasi.\nTopik ini menjawab tiga pertanyaan. Untuk apa sistem derivasi dibuat? Apa saja macamnya? Dan apa yang kita tuntut darinya supaya ia sepakat dengan semantik?",
+        "formula": "\\text{semantik: } \\Gamma \\vDash \\varphi \\qquad \\text{sistem derivasi: } \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Dua lambang yang mirip untuk dua cara yang sangat berbeda dalam menegakkan kesimpulan.",
+        "image": "/images/mengapa-derivasi/hero.webp",
+        "imageCaption": "Senja di Sunda Kelapa: kapal layar motor bertiang dua bertambat berjajar, buruh memanggul karung di papan titian, dan sederet lentera kuningan di tiang ulin menyala satu per satu di sepanjang dermaga."
+      },
+      {
+        "id": "sec-semantics",
+        "badge": "Semantik · Turun ke Palka",
+        "title": "Lentera Engkong Mursid",
+        "analogy": "Engkong Mursid dulu juru tally, penghitung muatan, di dermaga ini selama empat puluh tahun. Ia tak pernah percaya kertas. “Kertas bisa bohong,” katanya. Setiap kapal yang hendak berangkat ia datangi, lalu ia turun ke palka dengan lentera minyak, meraba karung, mengetuk papan, mencium bau semen. Bila surat bilang palka depan berisi semen dan palka belakang berisi papan, ia memastikan sendiri kedua palka itu. Kalau kapalnya bertanya, “Bila kedua palka sesuai surat, apakah palka depan pasti berisi semen?”, Engkong akan menjawab setelah membayangkan semua kemungkinan isi kedua palka, satu per satu.",
+        "explanation": "Semantik menyangkut gagasan seperti kebenaran, keterpenuhan, validitas, dan konsekuensi semantik. Kita sudah mengenal semuanya untuk logika proposisional.\nSebuah valuasi $\\mathfrak{v}$ memberi nilai benar ($\\mathbb{T}$) atau salah ($\\mathbb{F}$) pada setiap variabel proposisi, dan nilai itu merambat ke semua formula. Formula $\\varphi$ valid, atau tautologi, bila $\\mathfrak{v} \\vDash \\varphi$ untuk setiap valuasi $\\mathfrak{v}$. Himpunan $\\Gamma$ terpenuhkan bila ada valuasi yang membenarkan semua anggotanya. Dan $\\Gamma \\vDash \\varphi$ bila setiap valuasi yang memenuhi semua anggota $\\Gamma$ juga memenuhi $\\varphi$.\nPerhatikan cara memeriksanya. Untuk tahu bahwa $\\Gamma \\vDash \\varphi$, kita harus menengok setiap valuasi, persis seperti Engkong yang membayangkan setiap kemungkinan isi palka. Kata kuncinya adalah “setiap”: kebenaran semantik adalah pernyataan tentang semua keadaan sekaligus.",
+        "formula": "\\Gamma \\vDash \\varphi \\iff \\text{untuk setiap } \\mathfrak{v}: \\; \\big(\\mathfrak{v} \\vDash \\psi \\text{ untuk semua } \\psi \\in \\Gamma\\big) \\Rightarrow \\mathfrak{v} \\vDash \\varphi",
+        "formulaCaption": "Konsekuensi semantik berbicara tentang semua valuasi: semua keadaan isi palka yang mungkin.",
+        "image": "/images/mengapa-derivasi/section-palka.webp",
+        "imageCaption": "Di dalam palka kapal kayu yang gelap, seorang kakek mengangkat lentera minyak di antara tumpukan karung semen dan papan kayu, cahaya emasnya jatuh pada serat karung."
+      },
+      {
+        "id": "sec-purpose",
+        "badge": "Gagasan · Cara Murni Sintaktis",
+        "title": "Surat yang Tak Perlu Membuka Palka",
+        "analogy": "Bu Hasnah tak pernah turun ke palka. Mejanya di lantai dua kantor syahbandar menghadap dermaga, penuh map surat muatan. Ia membaca setiap surat dari atas ke bawah. Raka pernah bertanya, “Tante tak takut suratnya bohong?” Bu Hasnah menunjuk sebuah buku tebal bersampul hijau di rak. “Tante tak memeriksa palkanya, Rak. Tante memeriksa apakah setiap baris surat ditulis menurut buku pedoman. Kalau pedomannya baik, surat yang lolos tak akan bohong.” Raka mengernyit. Bagaimana bisa tahu isi palka hanya dengan membaca bentuk tulisan?",
+        "explanation": "Tujuan sistem derivasi adalah menyediakan cara yang murni sintaktis untuk menegakkan konsekuensi semantik dan validitas.\nKata sintaktis berarti berkaitan dengan bentuk tulisan, bukan dengan makna atau kebenaran. Kita sudah bekerja sintaktis di bab sebelumnya ketika merakit formula dan mengurai bentuknya. Sistem derivasi memperluas kerja itu: bukan hanya memeriksa apakah sesuatu adalah formula, tetapi apakah sebuah susunan formula adalah derivasi yang sah.\nIdenya begini. Daripada menelusuri semua valuasi untuk memastikan $\\Gamma \\vDash \\varphi$, kita mencari sebuah derivasi yang berawal dari anggota-anggota $\\Gamma$ dan berakhir di $\\varphi$, dan setiap langkahnya sah menurut aturan. Bila derivasi itu ada, kita menulis $\\Gamma \\vdash \\varphi$ dan berkata $\\varphi$ terturunkan dari $\\Gamma$.\nPertanyaan Raka adalah pertanyaan yang tepat. Mengapa bentuk tulisan bisa menjamin kebenaran? Jawabannya bergantung pada aturan yang dipilih, dan itulah yang akan kita tuntut dari sistem yang baik.",
+        "formula": "\\text{daripada memeriksa semua } \\mathfrak{v}, \\text{ tunjukkan satu derivasi: } \\; \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Sistem derivasi mengganti pemeriksaan semua keadaan dengan satu tulisan yang bisa diperiksa."
+      },
+      {
+        "id": "sec-finite",
+        "badge": "Definisi · Benda Tulisan Berhingga",
+        "title": "Surat Selalu Selesai di Baris Terakhir",
+        "analogy": "Raka membuka salah satu map. Surat muatan kapal Cahaya Selayar, nakhodanya Daeng Baso, berisi sebelas baris. Baris pertama: palka depan berisi semen. Baris kedua: palka belakang berisi papan kayu. Baris-baris berikutnya ditulis dengan rujukan ke baris sebelumnya, seperti “dari baris 1 dan baris 2”. Di bawah baris kesebelas ada tanda tangan nakhoda. “Lihat,” kata Bu Hasnah, “surat ini bisa Tante pegang, bisa Tante baca habis, bisa Tante salin. Coba bayangkan kalau Tante harus memegang semua kemungkinan isi kapal sekaligus.”",
+        "explanation": "Sistem derivasi disebut murni sintaktis karena sebuah derivasi di dalamnya adalah objek sintaktis yang berhingga. Biasanya derivasi berupa barisan formula, atau susunan berhingga lain dari formula, misalnya pohon.\nBandingkan dengan semantik. Pernyataan $\\Gamma \\vDash \\varphi$ berbicara tentang semua valuasi. Dalam logika proposisional ada tak hingga banyak variabel proposisi, jadi ada tak hingga banyak valuasi, bahkan tak terbilang banyaknya. Kita bisa bernalar tentang semuanya, tetapi kita tak bisa menuliskannya satu per satu.\nSebuah derivasi sebaliknya. Panjangnya berhingga, setiap formulanya berhingga, dan seluruhnya bisa ditulis di selembar kertas. Bila seseorang mengklaim $\\Gamma \\vdash \\varphi$, ia bisa menyerahkan derivasinya, dan kita bisa memeriksanya sampai selesai.",
+        "formula": "\\text{derivasi: } \\langle \\varphi_1, \\varphi_2, \\dots, \\varphi_n \\rangle, \\;\\; n \\text{ berhingga}, \\;\\; \\varphi_n = \\varphi",
+        "formulaCaption": "Derivasi adalah benda tulisan yang selesai. Formula terakhirnya adalah yang diturunkan."
+      },
+      {
+        "id": "sec-mechanical",
+        "badge": "Gagasan · Diperiksa secara Mekanis",
+        "title": "Lentera yang Menyala Baris demi Baris",
+        "analogy": "Sore itu Kak Wulan memasukkan surat Cahaya Selayar ke celah di tiang pertama Gerbang Lentera. Mesin itu tak punya mata untuk melihat palka. Ia hanya membaca baris pertama, mencocokkannya dengan daftar aturan, lalu lentera pertama menyala keemasan. Baris kedua, lentera kedua menyala. Begitu seterusnya sampai sebelas lentera menyala dan gapura kayu di ujung deretan ikut bercahaya. “Mesin ini tak tahu apa itu semen,” kata Kak Wulan sambil tersenyum. “Ia hanya tahu bentuk. Justru karena itu ia tak pernah lelah dan tak pernah ragu.”",
+        "explanation": "Sistem derivasi yang baik punya sifat ini: barisan atau susunan formula apa pun bisa diperiksa secara mekanis untuk menentukan apakah ia “benar”, yaitu apakah ia sungguh sebuah derivasi.\nMekanis berarti pemeriksaannya bisa dikerjakan tanpa kecerdikan dan tanpa memahami arti formula. Untuk setiap formula dalam susunan itu, pemeriksa cukup bertanya: apakah bentuknya cocok dengan salah satu bentuk yang diizinkan, dan apakah ia tersambung dengan benar ke formula-formula yang menjadi dasarnya? Pertanyaan-pertanyaan itu selalu bisa dijawab dalam waktu berhingga, sehingga sebuah mesin pun bisa melakukannya.\nPerhatikan apa yang tidak dijanjikan. Memeriksa derivasi yang sudah ada itu mekanis. Menemukan derivasi untuk sebuah formula adalah soal lain, dan bisa jauh lebih sulit. Kata “benar” dalam kalimat naskah ditulis dalam tanda kutip karena maksudnya sah menurut aturan, bukan benar menurut valuasi.",
+        "formula": "\\text{untuk setiap } \\varphi_i: \\quad \\varphi_i \\text{ cocok dengan sebuah aturan?} \\quad \\text{ya} \\Rightarrow \\text{lentera menyala}",
+        "formulaCaption": "Memeriksa derivasi adalah mencocokkan bentuk, langkah demi langkah, sampai selesai.",
+        "image": "/images/mengapa-derivasi/section-gerbang.webp",
+        "imageCaption": "Deretan tiang kayu ulin di tepi dermaga, masing-masing bermahkota lentera kuningan; lentera-lentera menyala emas satu demi satu menuju sebuah gapura kayu berukir di ujung deretan."
+      },
+      {
+        "id": "sec-axiomatic",
+        "badge": "Sejarah · Sistem Aksiomatik",
+        "title": "Buku Pedoman Bersampul Hijau",
+        "analogy": "Buku pedoman di rak Bu Hasnah adalah warisan syahbandar-syahbandar sebelumnya. Isinya pendek sekali: beberapa pola baris yang selalu boleh ditulis, dan satu aturan untuk menulis baris baru dari dua baris yang sudah ada. “Dulu semua surat ditulis dengan buku ini,” kata Bu Hasnah. “Setiap baris harus salah satu pola baku, atau dokumen yang dilampirkan, atau hasil aturan dari baris di atasnya. Sederhana, kan?” Raka mengangguk. Lalu Bu Hasnah membuka surat lama dari tahun-tahun dulu, dan Raka melihat surat itu panjangnya tiga halaman untuk muatan yang sederhana.",
+        "explanation": "Sistem derivasi yang paling sederhana, dan secara sejarah yang pertama, untuk logika adalah sistem aksiomatik.\nDalam sistem seperti ini, sebuah barisan formula terhitung derivasi bila setiap formula di dalamnya memenuhi salah satu syarat: ia termasuk sebuah himpunan tetap yang disebut aksioma, atau ia mengikuti dari formula-formula sebelumnya dalam barisan itu lewat salah satu dari sejumlah tetap aturan inferensi.\nKedua syarat bisa diperiksa secara mekanis. Apakah sebuah formula adalah aksioma? Cocokkan bentuknya dengan daftar aksioma. Apakah ia mengikuti dengan benar dari formula lain? Cocokkan dengan aturan inferensinya. Aturan yang paling terkenal adalah modus ponens: dari $\\varphi$ dan $\\varphi \\to \\psi$ boleh ditulis $\\psi$.\nTopik Derivasi Aksiomatik Sekilas nanti memperlihatkan contohnya. Untuk sekarang, cukup diingat bahwa derivasi aksiomatik adalah barisan, dan setiap barisnya punya alasan yang bisa dicek.",
+        "formula": "\\varphi_i \\text{ sah} \\iff \\varphi_i \\text{ aksioma} \\;\\text{ atau }\\; \\varphi_i \\text{ mengikuti dari } \\varphi_j, \\varphi_k \\; (j, k < i) \\text{ lewat aturan inferensi}",
+        "formulaCaption": "Dalam sistem aksiomatik, setiap baris adalah aksioma atau hasil aturan dari baris sebelumnya."
+      },
+      {
+        "id": "sec-axiomatic-cost",
+        "badge": "Penjelasan · Mudah Dijelaskan, Sulit Dipakai",
+        "title": "Aturannya Dua, Suratnya Sepanjang Tali Tambat",
+        "analogy": "Engkong Mursid yang kebetulan mampir tertawa melihat surat lama itu. “Ini dia surat zaman saya muda. Aturannya cuma dua, tapi suratnya sepanjang tali tambat!” Ia menunjuk baris ketujuh. “Dulu saya tanya ke syahbandar, baris ini untuk apa? Dia sendiri lupa. Katanya, pokoknya cocok dengan pola nomor dua.” Bu Hasnah membela buku itu. “Tapi justru karena aturannya sedikit, kami gampang memastikan buku ini tak pernah salah. Tinggal periksa dua aturan, bukan dua puluh.”",
+        "explanation": "Naskah memberi penilaian yang seimbang. Sistem derivasi aksiomatik mudah dideskripsikan, dan juga mudah ditangani secara metateoretis.\nMetateoretis berarti ketika kita membuktikan sesuatu tentang sistem itu sendiri, misalnya bahwa setiap derivasinya hanya menghasilkan formula valid. Karena aturannya sedikit dan bentuk derivasinya sederhana, bukti seperti itu cukup memeriksa beberapa kasus. Bu Hasnah benar: memastikan dua aturan tak pernah salah lebih mudah daripada memastikan dua puluh aturan.\nTetapi derivasi di dalam sistem aksiomatik sulit dibaca dan sulit dipahami, dan juga sulit dibuat. Barisnya panjang, alasannya tersembunyi, dan untuk membuktikan hal yang sederhana sering kita perlu memilih contoh aksioma yang tampak aneh. Engkong juga benar: bentuk yang paling mudah dijelaskan belum tentu bentuk yang paling mudah dipakai.",
+        "formula": "\\text{sistem aksiomatik: } \\underbrace{\\text{mudah dijelaskan, mudah diteliti}}_{\\text{tentang sistem}} \\;\\big|\\; \\underbrace{\\text{sulit dibaca, sulit dibuat}}_{\\text{di dalam sistem}}",
+        "formulaCaption": "Kesederhanaan aturan memudahkan kita bernalar tentang sistem, tetapi menyulitkan kita bernalar di dalamnya."
+      },
+      {
+        "id": "sec-other",
+        "badge": "Ragam · Deduksi Alami, Tablo, Sekuen",
+        "title": "Formulir yang Lebih Ramah",
+        "analogy": "Di laci Bu Hasnah ada tiga formulir lain yang lebih baru. Formulir pertama ditulis seperti orang bernalar: “andaikan palka depan berisi semen, maka ...”. Formulir kedua berupa bagan yang bercabang, dimulai dengan dugaan bahwa surat itu salah lalu mencari di mana dugaan itu runtuh. Formulir ketiga berupa tabel dua kolom, kolom kiri untuk yang dianggap ada dan kolom kanan untuk yang hendak ditunjukkan. “Semuanya sah,” kata Bu Hasnah. “Petugas muda suka formulir pertama karena mirip cara mereka berpikir. Kak Wulan suka yang kedua karena gampang diajarkan ke mesin.”",
+        "explanation": "Sistem derivasi lain dikembangkan dengan tujuan membuat derivasi lebih mudah disusun, atau lebih mudah dipahami setelah selesai. Naskah menyebut tiga contoh.\nPertama, deduksi alami. Sistem ini meniru penalaran yang sebenarnya: andaikan sesuatu untuk sementara, turunkan akibatnya, lalu lepaskan andaian itu.\nKedua, pohon kebenaran, yang juga dikenal sebagai tablo. Sistem ini bekerja dengan formula yang ditandai benar atau salah, lalu memecahnya ke bagian-bagiannya sampai setiap cabang menemukan pertentangan.\nKetiga, kalkulus sekuen. Sistem ini bekerja dengan sekuen, pasangan dua deret formula yang dipisahkan tanda $\\Rightarrow$, dan aturan yang menambah perakit di sisi kiri atau kanan.\nKetiganya, ditambah sistem aksiomatik, akan kita lihat sekilas di empat topik berikutnya dalam bab ini. Masing-masing punya kekuatan dan kelemahan, tetapi semuanya mengejar tujuan yang sama: menegakkan konsekuensi semantik lewat tulisan.",
+        "formula": "\\text{aksiomatik} \\quad \\text{deduksi alami} \\quad \\text{tablo (pohon kebenaran)} \\quad \\text{kalkulus sekuen}",
+        "formulaCaption": "Empat cara menulis derivasi yang akan kita temui sekilas dalam bab ini."
+      },
+      {
+        "id": "sec-resolution",
+        "badge": "Ragam · Resolusi dan Mesin",
+        "title": "Jejak Kerja yang Tak Terbaca Manusia",
+        "analogy": "Raka melongok ke layar kecil di kaki tiang pertama Gerbang Lentera. Di sana mesin menuliskan jejak kerjanya: deret panjang potongan formula yang dipotong, dicocokkan, dan dibuang dalam urutan yang tak bisa ia ikuti. “Ini cara mesin mencari sendiri derivasinya,” kata Kak Wulan. “Cepat sekali, dan tak pernah salah. Tapi jujur saja, Kakak sendiri tak sanggup membaca jejak ini dari awal sampai akhir.” Raka tertawa. Jadi ada derivasi yang sah tetapi tak bisa dipahami siapa pun.",
+        "explanation": "Sebagian sistem derivasi dirancang khusus dengan mesin dalam pikiran. Naskah memberi contoh metode resolusi. Metode ini mudah diterapkan dalam perangkat lunak, tetapi derivasinya pada dasarnya mustahil dipahami.\nContoh ini menunjukkan bahwa sistem derivasi bisa melayani tujuan yang berbeda-beda. Ada yang ditulis untuk manusia yang ingin mengerti mengapa sesuatu benar. Ada yang ditulis untuk mesin yang hanya perlu tahu bahwa sesuatu benar. Keduanya sah sebagai sistem derivasi, asalkan derivasinya berhingga dan bisa diperiksa.\nMetode resolusi tidak dibahas lebih lanjut dalam buku ini. Yang perlu diingat dari topik ini hanyalah pelajarannya: derivasi yang bisa diperiksa mesin belum tentu derivasi yang bisa dibaca manusia, dan sebaliknya.",
+        "formula": "\\text{resolusi: mudah bagi mesin, nyaris mustahil dibaca} \\qquad \\text{deduksi alami: mirip penalaran manusia}",
+        "formulaCaption": "Setiap sistem derivasi menimbang kemudahan bagi mesin dan kemudahan bagi pembaca."
+      },
+      {
+        "id": "sec-trees",
+        "badge": "Penjelasan · Pohon dan Barisan",
+        "title": "Garis dari Kesimpulan ke Dasarnya",
+        "analogy": "Bu Hasnah punya kebiasaan yang membuat Raka heran. Setiap kali membaca surat model lama, ia mengambil pensil merah dan menarik garis dari setiap baris ke baris-baris yang menjadi dasarnya. Lama-lama surat yang tadinya lurus itu tampak bercabang, seperti tali-temali yang turun dari puncak tiang kapal ke geladak. “Kalau tidak begini, Tante tak tahu baris ketujuh bergantung pada baris mana,” katanya. “Formulir yang baru sudah berbentuk pohon dari awalnya, jadi Tante tak perlu pensil merah lagi.”",
+        "explanation": "Kebanyakan sistem derivasi selain sistem aksiomatik menyajikan derivasi sebagai pohon formula, bukan barisan.\nDalam sebuah barisan, setiap formula boleh bersandar pada formula mana pun di atasnya, dan dari bentuk barisannya saja kita tak bisa melihat sandarannya. Dalam sebuah pohon, setiap formula berdiri tepat di bawah formula-formula yang menjadi dasarnya, dan sebuah garis memisahkan keduanya. Akar pohon adalah kesimpulan, dan daun-daunnya adalah titik awal.\nNaskah menyebut keuntungannya: bentuk pohon memudahkan kita melihat bagian derivasi mana yang bergantung pada bagian mana. Pensil merah Bu Hasnah sebenarnya mengubah barisan menjadi pohon.\nDi bab Teori Himpunan Naif kita sudah bertemu pohon sebagai graf yang bercabang tanpa siklus. Derivasi berbentuk pohon memakai gagasan yang sama, hanya saja setiap simpulnya adalah sebuah formula.",
+        "formula": "\\dfrac{\\dfrac{p_0 \\Rightarrow p_0}{p_0 \\land p_1 \\Rightarrow p_0}}{\\Rightarrow (p_0 \\land p_1) \\to p_0} \\qquad \\text{akar di bawah, daun di atas}",
+        "formulaCaption": "Sebuah derivasi berbentuk pohon dalam kalkulus sekuen: setiap baris berdiri di bawah dasarnya."
+      },
+      {
+        "id": "sec-turnstile",
+        "badge": "Notasi · Teorema dan Keterturunan",
+        "title": "Dua Macam Cap di Surat",
+        "analogy": "Bu Hasnah punya dua cap. Cap pertama berbunyi “sah tanpa lampiran”: dipakai untuk pernyataan yang lolos pemeriksaan tanpa bergantung pada dokumen apa pun, misalnya “bila palka depan berisi semen, maka palka depan berisi semen”. Cap kedua berbunyi “sah berdasarkan dokumen terlampir”: dipakai untuk pernyataan yang lolos dengan bersandar pada dokumen tertentu, misalnya surat pemuatan dari gudang. “Cap pertama jarang dipakai,” katanya, “tapi itu cap yang paling kuat. Pernyataannya tak butuh sandaran apa pun.”",
+        "explanation": "Untuk sebuah logika, misalnya logika proposisional, sistem derivasi yang berbeda memberi penjelasan berbeda tentang apa artinya sebuah formula menjadi teorema dan apa artinya sebuah formula terturunkan dari formula-formula lain. Ada yang menjelaskannya lewat derivasi aksiomatik, ada yang lewat deduksi alami, derivasi sekuen, atau pohon kebenaran.\nBagaimanapun penjelasannya, kita memakai notasi yang sama. Kita menulis $\\vdash \\varphi$ untuk “$\\varphi$ adalah teorema”, artinya $\\varphi$ punya derivasi yang tidak bersandar pada premis apa pun. Kita menulis $\\Gamma \\vdash \\varphi$ untuk “$\\varphi$ terturunkan dari $\\Gamma$”, artinya ada derivasi $\\varphi$ yang hanya bersandar pada anggota-anggota $\\Gamma$.\nLambang $\\vdash$ sering disebut turnstile, dari bentuknya yang mirip palang pintu putar. Bandingkan dengan $\\vDash$ yang bergaris dua. Satu garis untuk tulisan, dua garis untuk kebenaran.",
+        "formula": "\\vdash \\varphi \\;\\;(\\varphi \\text{ teorema}) \\qquad \\Gamma \\vdash \\varphi \\;\\;(\\varphi \\text{ terturunkan dari } \\Gamma)",
+        "formulaCaption": "Satu garis mendatar: keterturunan. Dua garis: konsekuensi semantik."
+      },
+      {
+        "id": "sec-match",
+        "badge": "Gagasan · Dua Kecocokan",
+        "title": "Cap dan Isi Palka Harus Sepakat",
+        "analogy": "Malam itu Raka duduk di tepi dermaga bersama Engkong Mursid dan Kak Wulan. Lentera di tiang-tiang ulin menyala dan padam mengikuti surat yang sedang diperiksa. Di bawah sana, di dalam palka Cahaya Selayar, lentera Engkong yang lain masih tergantung. “Jadi ada dua lentera,” kata Raka pelan. “Lentera di tiang menyala kalau suratnya sah. Lentera di palka menyala kalau isinya benar.” Engkong mengangguk. “Dan kau ingin keduanya selalu sepakat, kan?” Kak Wulan menambahkan, “Sepakat ke dua arah. Itu yang paling susah.”",
+        "explanation": "Bagaimanapun $\\vdash$ didefinisikan, kita ingin ia cocok dengan $\\vDash$. Naskah merumuskan dua kecocokan.\nPertama, $\\vdash \\varphi$ jika dan hanya jika $\\vDash \\varphi$. Formula yang menjadi teorema harus tepat sama dengan formula yang valid.\nKedua, $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\vDash \\varphi$. Formula yang terturunkan dari $\\Gamma$ harus tepat sama dengan formula yang menjadi konsekuensi semantik $\\Gamma$.\nKecocokan pertama adalah kasus khusus kecocokan kedua, yaitu ketika $\\Gamma$ himpunan kosong. Setiap “jika dan hanya jika” terdiri dari dua arah, dan kedua arah itu punya nama sendiri. Arah dari $\\vdash$ ke $\\vDash$ disebut kesehatan. Arah dari $\\vDash$ ke $\\vdash$ disebut kelengkapan. Dua lentera Raka sepakat ke dua arah tepat ketika sistemnya sehat dan lengkap.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\; \\underset{\\text{kelengkapan}}{\\overset{\\text{kesehatan}}{\\rightleftarrows}} \\;\\; \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Kesehatan membawa dari tulisan ke kebenaran; kelengkapan membawa dari kebenaran ke tulisan.",
+        "image": "/images/mengapa-derivasi/section-jembatan.webp",
+        "imageCaption": "Dari atas dermaga pada malam hari: deretan lentera emas di tiang ulin di atas, dan pantulan lentera minyak dari dalam palka kapal di bawah, keduanya bersambung oleh papan titian kayu."
+      },
+      {
+        "id": "sec-soundness",
+        "badge": "Definisi · Kesehatan",
+        "title": "Gerbang yang Tak Pernah Berbohong",
+        "analogy": "Raka mendengar cerita yang membuat Kak Wulan malu. Pada minggu pertama, gerbang rakitannya memuat satu aturan yang keliru: dari “palka depan berisi semen atau palka belakang berisi papan” mesin boleh menyimpulkan “palka depan berisi semen”. Sebuah surat lolos dengan aturan itu, semua lentera menyala, dan gapura bercahaya. Malamnya Engkong Mursid turun ke palka kapal itu. Palka depan kosong; hanya palka belakang yang berisi papan. “Gerbang yang sekali bohong,” kata Engkong, “tak bisa dipercaya untuk surat mana pun.” Kak Wulan mencabut aturan itu malam itu juga.",
+        "explanation": "Arah “hanya jika” dari kedua kecocokan disebut kesehatan, dalam bahasa Inggris soundness, dan sebagian buku menyebutnya kesahihan. Sebuah sistem derivasi sehat bila keterturunan menjamin konsekuensi semantik, atau validitas: bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$, dan bila $\\vdash \\varphi$ maka $\\vDash \\varphi$.\nNaskah tegas: setiap sistem derivasi yang layak harus sehat. Sistem yang tidak sehat sama sekali tidak berguna. Alasannya sederhana. Seluruh tujuan sebuah derivasi adalah memberi jaminan sintaktis atas validitas atau konsekuensi semantik. Bila sistemnya bisa menurunkan sesuatu yang tidak menjadi konsekuensi semantik, cap “terturunkan” tak lagi menjamin apa pun, dan kita harus kembali memeriksa semua valuasi.\nAturan Kak Wulan yang keliru adalah contoh nyata, pengayaan di luar naskah: $p_0 \\lor p_1$ tidak membawa ke $p_0$, sebab valuasi dengan $p_0$ salah dan $p_1$ benar memenuhi yang satu tetapi tidak yang lain. Untuk sistem-sistem yang disajikan di bab-bab berikutnya, kesehatan akan dibuktikan.",
+        "formula": "\\text{sehat:} \\quad \\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Sistem yang sehat hanya mengesahkan kesimpulan yang memang benar di setiap valuasi yang memenuhi premisnya."
+      },
+      {
+        "id": "sec-completeness",
+        "badge": "Definisi · Kelengkapan",
+        "title": "Gerbang yang Tak Melewatkan Muatan Beres",
+        "analogy": "Setelah aturan keliru dicabut, gerbang Kak Wulan menjadi terlalu hemat. Suatu sore Daeng Baso datang dengan surat yang barisnya berbunyi, “bila palka depan berisi semen, maka palka depan berisi semen.” Semua orang tahu kalimat itu pasti benar, apa pun isi palkanya. Tetapi lentera tetap padam: mesin tak punya satu pun aturan untuk kalimat jika-maka. Daeng Baso menggaruk kepala. “Muatan saya beres, Bu. Mengapa gerbangnya tak mau menyala?” Kak Wulan mencatat di bukunya: gerbang ini jujur, tetapi belum tuntas.",
+        "explanation": "Arah sebaliknya, arah “jika”, juga penting. Arah ini disebut kelengkapan, dalam bahasa Inggris completeness. Sebuah sistem derivasi yang lengkap cukup kuat untuk menunjukkan bahwa $\\varphi$ teorema setiap kali $\\varphi$ valid, dan bahwa $\\Gamma \\vdash \\varphi$ setiap kali $\\Gamma \\vDash \\varphi$.\nNaskah mencatat tiga hal. Kelengkapan lebih sulit dibuktikan daripada kesehatan. Ada logika yang sama sekali tidak punya sistem derivasi lengkap. Dan logika orde pertama punya; Kurt Gödel adalah orang pertama yang membuktikan kelengkapan sebuah sistem derivasi untuk logika orde pertama, dalam disertasinya tahun 1929. Logika proposisional, yang lebih sederhana, juga punya sistem derivasi lengkap; buktinya akan kita kerjakan di bab Kelengkapan.\nGerbang Kak Wulan yang terlalu hemat adalah contoh di luar naskah tentang sistem yang sehat tetapi tidak lengkap. Formula $p_0 \\to p_0$ valid, tetapi tanpa aturan apa pun untuk $\\to$, ia tak pernah terturunkan.",
+        "formula": "\\text{lengkap:} \\quad \\Gamma \\vDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Sistem yang lengkap cukup kuat untuk mengesahkan setiap konsekuensi semantik."
+      },
+      {
+        "id": "sec-consistency",
+        "badge": "Definisi · Konsistensi",
+        "title": "Aturan Koperasi yang Rusak",
+        "analogy": "Koperasi buruh bongkar-muat di dermaga punya papan pengumuman berisi aturan kerja. Suatu pagi Raka membaca tiga aturan yang ditempel berdampingan oleh pengurus yang berbeda: “Karung semen naik lewat papan titian kiri.” “Tak ada muatan yang lewat papan titian kiri.” “Hari ini ada karung semen yang dimuat.” Mandor yang licik memakai papan itu untuk membenarkan perintah apa saja. “Aturannya sendiri saling bertabrakan,” keluh seorang buruh, “jadi dari situ apa pun bisa disimpulkan.” Engkong Mursid menyahut, “Dan tak ada satu pagi pun di dermaga ini yang bisa membuat ketiganya benar.”",
+        "explanation": "Gagasan lain yang terkait dengan sistem derivasi adalah konsistensi. Sebuah himpunan formula disebut tak konsisten bila apa pun bisa diturunkan darinya, dan disebut konsisten bila tidak demikian.\nKetakkonsistenan adalah padanan sintaktis dari ketakterpenuhan. Himpunan yang tak terpenuhkan tak punya satu valuasi pun yang membenarkan semua anggotanya. Himpunan yang tak konsisten membiarkan setiap formula terturunkan. Seperti himpunan yang tak terpenuhkan, himpunan yang tak konsisten bukan teori yang baik: ia cacat secara mendasar.\nHimpunan yang konsisten belum tentu benar dan belum tentu berguna. Tetapi setidaknya ia lolos ambang minimal kebergunaan logis.\nDefinisi persis konsistensi bisa sedikit berbeda dari satu sistem derivasi ke sistem lain. Dalam deduksi alami dan sistem aksiomatik, misalnya, $\\Gamma$ tak konsisten bila $\\Gamma \\vdash \\bot$; dalam kalkulus sekuen dan tablo bentuknya lain lagi. Topik-topik sekilas berikutnya menunjukkannya satu per satu.",
+        "formula": "\\Gamma \\text{ tak konsisten} \\iff \\Gamma \\vdash \\psi \\text{ untuk setiap } \\psi \\qquad \\Gamma \\text{ konsisten} \\iff \\text{ada } \\psi \\text{ dengan } \\Gamma \\nvdash \\psi",
+        "formulaCaption": "Himpunan yang darinya apa pun bisa diturunkan adalah himpunan yang rusak dari dasarnya."
+      },
+      {
+        "id": "sec-cons-sat",
+        "badge": "Penjelasan · Konsisten dan Terpenuhkan",
+        "title": "Ada Pagi yang Cocok, Maka Aturannya Tak Rusak",
+        "analogy": "Raka mencoba menyusun aturan koperasi yang lebih baik. Ia menulis: “Karung semen naik lewat papan titian kiri. Papan kayu turun lewat papan titian kanan. Hari ini ada karung semen.” Lalu ia bertanya kepada Engkong, “Bagaimana saya tahu aturan ini tak rusak?” Engkong menunjuk ke dermaga. “Gampang. Lihat pagi ini. Karung semen memang naik lewat kiri, papan memang turun lewat kanan, dan semen memang ada. Kalau ada satu pagi yang membuat semua aturanmu benar, aturanmu tak mungkin saling bertabrakan.” Kak Wulan menambahkan, “Arah sebaliknya lebih sulit. Kalau aturannya tak bertabrakan, apakah pasti ada pagi yang cocok?”",
+        "explanation": "Seperti $\\vdash$, kita ingin konsistensi tepat sama dengan padanan semantiknya, yaitu keterpenuhan. Kita ingin selalu berlaku: $\\Gamma$ konsisten jika dan hanya jika $\\Gamma$ terpenuhkan.\nNaskah memetakan kedua arahnya. Arah “hanya jika”, bahwa konsistensi menjamin keterpenuhan, adalah wujud kelengkapan. Arah “jika”, bahwa keterpenuhan menjamin konsistensi, adalah wujud kesehatan.\nPengayaan di luar naskah: mengapa arah “jika” adalah soal kesehatan? Andaikan $\\Gamma$ terpenuhkan oleh valuasi $\\mathfrak{v}$, tetapi tak konsisten. Maka apa pun terturunkan dari $\\Gamma$, termasuk $p_0$ dan $\\lnot p_0$. Bila sistemnya sehat, $\\Gamma \\vDash p_0$ dan $\\Gamma \\vDash \\lnot p_0$, jadi $\\mathfrak{v}$ membenarkan $p_0$ sekaligus $\\lnot p_0$. Itu mustahil. Jadi dalam sistem yang sehat, himpunan yang terpenuhkan pasti konsisten. Itulah alasan Engkong: satu pagi yang cocok sudah membuktikan aturannya tak rusak.\nArah sebaliknya, pertanyaan Kak Wulan, jauh lebih dalam. Membuktikannya untuk logika proposisional adalah pekerjaan utama bab Kelengkapan.",
+        "formula": "\\Gamma \\text{ konsisten} \\;\\underset{\\text{kesehatan}}{\\overset{\\text{kelengkapan}}{\\rightleftarrows}}\\; \\Gamma \\text{ terpenuhkan}",
+        "formulaCaption": "Dari konsisten ke terpenuhkan perlu kelengkapan; dari terpenuhkan ke konsisten cukup kesehatan."
+      },
+      {
+        "id": "sec-two-versions",
+        "badge": "Penjelasan · Dua Versi Satu Janji",
+        "title": "Dua Pertanyaan untuk Menguji Gerbang",
+        "analogy": "Kak Wulan menulis dua pertanyaan di papan tulis kecil di pos jaga. Pertanyaan pertama: apakah setiap surat yang membuat gapura menyala cocok dengan isi palkanya? Pertanyaan kedua: apakah setiap kumpulan aturan yang tak membuat gerbang menyalakan apa saja punya satu pagi yang cocok dengannya? “Yang pertama soal surat,” katanya kepada Raka, “yang kedua soal aturan. Kedengarannya beda. Tapi untuk gerbang seperti ini, kalau kau bisa menjawab satu, sebenarnya kau sudah dekat dengan jawaban yang lain.”",
+        "explanation": "Sekarang kesehatan dan kelengkapan masing-masing punya dua versi.\nVersi pertama memakai $\\vdash$ dan $\\vDash$. Kesehatan: bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$. Kelengkapan: bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$.\nVersi kedua memakai konsistensi dan keterpenuhan. Kesehatan: bila $\\Gamma$ terpenuhkan maka $\\Gamma$ konsisten. Kelengkapan: bila $\\Gamma$ konsisten maka $\\Gamma$ terpenuhkan.\nNaskah menutup dengan catatan bahwa untuk logika orde pertama klasik, kedua versi kesehatan dan kelengkapan ini sebenarnya setara. Logika proposisional klasik yang kita pelajari berperilaku sama. Bab-bab sistem derivasi dan bab Kelengkapan nanti akan memperlihatkan jembatannya, misalnya lewat kenyataan bahwa $\\Gamma \\vdash \\varphi$ tepat ketika $\\Gamma \\cup \\{\\lnot \\varphi\\}$ tak konsisten, mirip dengan hasil di bab sebelumnya bahwa $\\Gamma \\vDash \\varphi$ tepat ketika $\\Gamma \\cup \\{\\lnot \\varphi\\}$ tak terpenuhkan.",
+        "formula": "\\Gamma \\vDash \\varphi \\iff \\Gamma \\cup \\{\\lnot \\varphi\\} \\text{ tak terpenuhkan} \\qquad \\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot \\varphi\\} \\text{ tak konsisten}",
+        "formulaCaption": "Dua kesetaraan sejajar inilah yang menghubungkan kedua versi kesehatan dan kelengkapan."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh · Semen dan Papan",
+        "title": "Satu Kalimat, Dua Cara Memastikan",
+        "analogy": "Untuk menutup hari, Bu Hasnah memberi Raka sebuah kalimat: “Bila palka depan berisi semen dan palka belakang berisi papan, maka palka depan berisi semen.” Engkong Mursid memastikannya dengan caranya: ia membayangkan keempat kemungkinan isi kedua palka, dan di setiap kemungkinan kalimat itu benar. Kak Wulan memastikannya dengan caranya: ia memasukkan tiga baris ke gerbang, dan tiga lentera menyala. Raka memandang keduanya bergantian. Dua cara yang sama sekali berbeda, dan keduanya berkata ya.",
+        "explanation": "Mari pakai $p_0$ untuk “palka depan berisi semen” dan $p_1$ untuk “palka belakang berisi papan kayu”. Kalimat Bu Hasnah adalah $(p_0 \\land p_1) \\to p_0$, wujud sederhana dari formula $(\\varphi \\land \\psi) \\to \\varphi$ yang dipakai sebagai contoh di semua topik sekilas bab ini.\nCara Engkong adalah cara semantik. Hanya $p_0$ dan $p_1$ yang muncul, jadi cukup memeriksa empat kemungkinan nilai keduanya. Bila $p_0 \\land p_1$ benar, maka $p_0$ benar, jadi implikasinya benar. Bila $p_0 \\land p_1$ salah, implikasinya benar dengan sendirinya. Keempat baris benar, jadi $\\vDash (p_0 \\land p_1) \\to p_0$.\nCara Kak Wulan adalah cara sintaktis. Dalam kalkulus sekuen, misalnya, derivasinya tiga baris: sekuen awal $p_0 \\Rightarrow p_0$, lalu aturan kiri-dan memberi $p_0 \\land p_1 \\Rightarrow p_0$, lalu aturan kanan-jika memberi $\\Rightarrow (p_0 \\land p_1) \\to p_0$. Jadi $\\vdash (p_0 \\land p_1) \\to p_0$. Deduksi alami dan tablo juga punya derivasi pendek untuk formula yang sama, dan topik-topik berikutnya menampilkannya.",
+        "formula": "\\begin{array}{cc|c|c} p_0 & p_1 & p_0 \\land p_1 & (p_0 \\land p_1) \\to p_0 \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{F} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} \\end{array}",
+        "formulaCaption": "Tabel kebenaran menunjukkan $(p_0 \\land p_1) \\to p_0$ benar di keempat valuasi: tautologi."
+      },
+      {
+        "id": "sec-why-pl",
+        "badge": "Pengayaan · Mengapa Tak Cukup Tabel",
+        "title": "Kapal Berpalka Dua Puluh",
+        "analogy": "Raka masih penasaran. “Engkong, kalau cara lentera di palka sudah pasti benar, buat apa gerbang?” Engkong tertawa dan menunjuk kapal kargo besi yang lewat jauh di luar dermaga. “Untuk kapal kayu dua palka, saya cukup membayangkan empat kemungkinan. Kapal itu punya dua puluh palka. Kalau saya harus membayangkan semua kemungkinan isi dua puluh palka, umur saya habis sebelum kapalnya berangkat.” Kak Wulan menimpali, “Dan nanti, di dunia yang lebih luas dari palka-palka ini, lentera Engkong tak bisa dibawa masuk sama sekali.”",
+        "explanation": "Catatan pengayaan di luar naskah, untuk menjawab pertanyaan yang wajar.\nDalam logika proposisional, tabel kebenaran sudah memberi cara mekanis untuk memeriksa validitas sebuah formula: hanya variabel yang muncul di formula itu yang menentukan nilainya, jadi tabelnya berhingga. Tetapi banyaknya baris berlipat dua setiap kali ada satu variabel proposisi baru. Formula dengan 20 variabel butuh $2^{20}$, lebih dari sejuta baris. Sebuah derivasi untuk formula yang sama sering jauh lebih pendek.\nAlasan kedua lebih penting. Derivasi meniru cara orang bernalar, dan gagasan sistem derivasi terbawa ke logika orde pertama. Di sana kebenaran ditentukan oleh struktur yang bisa tak hingga besarnya, dan tidak ada tabel kebenaran yang bisa memeriksa semuanya. Naskah ini sendiri ditulis untuk keduanya; kesehatan, kelengkapan, dan konsistensi yang kita pelajari di sini akan muncul lagi di sana.",
+        "formula": "n \\text{ variabel proposisi} \\;\\Longrightarrow\\; 2^n \\text{ baris}; \\qquad 2^{20} = 1\\,048\\,576",
+        "formulaCaption": "Tabel kebenaran selalu selesai, tetapi bisa sangat panjang; derivasi sering jauh lebih pendek."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Empat Formulir di Meja Syahbandar",
+        "analogy": "Esok paginya Raka datang lebih awal. Di meja Bu Hasnah tergeletak empat formulir berdampingan, semuanya untuk kalimat yang sama tentang semen dan papan. Satu berbentuk tabel dua kolom dengan tanda panah ganda. Satu berupa penalaran berandai-andai dengan nomor-nomor kecil. Satu berupa bagan bercabang yang dimulai dengan tanda salah. Satu berupa deretan baris dari buku pedoman hijau. Di luar jendela, lentera Gerbang Lentera padam satu per satu ditimpa matahari pagi, dan Engkong Mursid sudah turun ke palka kapal pertama.",
+        "explanation": "Topik ini adalah pintu bab Sistem Derivasi. Ringkasnya: sebuah logika punya semantik dan sistem derivasi. Sistem derivasi menegakkan konsekuensi semantik dan validitas secara murni sintaktis, lewat derivasi yang berhingga dan bisa diperiksa secara mekanis. Kita menulis $\\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi$, dan kita menuntut kesehatan, yang wajib, serta kelengkapan, yang lebih sulit. Konsistensi adalah padanan sintaktis dari keterpenuhan.\nEmpat topik berikutnya menampilkan empat cara menulis derivasi secara sekilas, masing-masing dengan contoh $(\\varphi \\land \\psi) \\to \\varphi$ atau yang semisal: kalkulus sekuen dengan sekuennya, deduksi alami dengan andaian yang digugurkan, tablo dengan formula bertandanya, dan derivasi aksiomatik dengan aksioma dan modus ponens.\nSesudah itu, bab-bab berikutnya membahas tiap sistem secara lengkap, termasuk bukti kesehatannya, dan bab Kelengkapan membuktikan arah yang lebih sulit.",
+        "formula": "\\text{sehat: } \\vdash \\;\\Rightarrow\\; \\vDash \\qquad \\text{lengkap: } \\vDash \\;\\Rightarrow\\; \\vdash \\qquad \\text{konsisten} \\iff \\text{terpenuhkan}",
+        "formulaCaption": "Tiga janji yang akan diuji pada setiap sistem derivasi di bagian ini."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Lentera di Palka, Lentera di Tiang",
+    "subtitle": "Sebuah cerpen tentang seorang juru tally tua yang hanya percaya pada isi palka, seorang petugas syahbandar yang hanya membaca surat, sebuah gerbang lentera yang menyala baris demi baris, dan seorang anak Luar Batang yang belajar kapan tulisan bisa dipercaya, di Pelabuhan Sunda Kelapa",
+    "setting": "Pelabuhan Sunda Kelapa di Jakarta Utara pada masa kini yang sedikit melampaui hari ini: kapal layar motor bertiang dua dengan haluan tinggi bercat terang bertambat berjajar, buruh angkut memanggul karung semen di papan titian yang melentur, papan kayu dari Kalimantan diturunkan dengan tali, kantor syahbandar berlantai dua yang menghadap dermaga, kampung Luar Batang dan masjidnya di seberang, menara syahbandar tua dari abad ke-19 di kejauhan, dan sederet tiang kayu ulin berlentera kuningan, Gerbang Lentera, yang menyala emas setiap kali sebuah surat muatan diperiksa",
+    "backgroundImage": "/images/mengapa-derivasi/cerpen-latar.webp",
+    "paragraphs": [
+      "Sore di Sunda Kelapa selalu berbau tiga hal: solar, semen, dan laut. Kapal-kapal layar motor bertambat berderet seperti gigi sisir, haluannya yang tinggi dicat merah, hijau, dan biru, tiang-tiangnya bersilang di langit yang mulai jingga. Di atas papan titian yang melentur, buruh-buruh angkut memanggul karung semen dengan langkah yang sudah hafal irama papan. Raka, lima belas tahun, anak kampung Luar Batang, berjalan menyusuri dermaga dengan seragam sekolah yang belum diganti. Setiap sore ia membantu tantenya, Bu Hasnah, yang bekerja sebagai pemeriksa dokumen di kantor syahbandar. Pekerjaannya sederhana: mengantar map, menyalin nomor kapal, dan, yang paling ia suka, mendengarkan orang-orang dewasa berdebat tentang apa yang benar dan apa yang hanya tertulis.",
+      "Meja Bu Hasnah ada di lantai dua, menghadap ke dermaga. Di atasnya bertumpuk map surat muatan, dan di rak belakangnya berdiri sebuah buku tebal bersampul hijau yang punggungnya sudah mengelupas. “Buku pedoman,” kata Bu Hasnah suatu kali. “Warisan syahbandar-syahbandar dulu. Isinya cuma beberapa pola baris yang selalu boleh ditulis, dan satu aturan untuk menulis baris baru dari dua baris yang sudah ada.” Setiap surat yang masuk ia baca dari atas ke bawah. Ia tak pernah bertanya apakah isi palkanya cocok. Ia hanya bertanya, untuk setiap baris: apakah ini pola baku, apakah ini dokumen yang dilampirkan, atau apakah ini menyusul dari baris di atasnya menurut aturan? Bila semua baris lolos, ia membubuhkan cap.",
+      "Engkong Mursid, tetangga Raka di Luar Batang, adalah kebalikannya. Empat puluh tahun ia menjadi juru tally, penghitung muatan, di dermaga ini, dan ia tak pernah percaya kertas. “Kertas bisa bohong,” katanya sambil menyalakan lentera minyak yang kacanya sudah menguning. Setiap kapal yang hendak berangkat ia datangi, dan ia turun ke palka. Ia meraba karung, mengetuk papan, mencium bau semen yang menempel di udara lembap. Bila ditanya apakah sebuah pernyataan tentang muatan pasti benar, ia akan diam lama, membayangkan setiap kemungkinan isi setiap palka, satu per satu, sebelum menjawab. Ia sudah pensiun, tetapi para nakhoda masih suka memanggilnya, terutama nakhoda tua dari Sulawesi seperti Daeng Baso.",
+      "Tahun ini dermaga punya sesuatu yang baru. Di sepanjang tepi dermaga berdiri sederet tiang kayu ulin, masing-masing bermahkota lentera kuningan dengan kaca tebal, dan di ujung deretan berdiri sebuah gapura kayu berukir. Itulah Gerbang Lentera, rakitan Kak Wulan, insinyur muda dari politeknik pelayaran. Ia bercerita bahwa ide tiang-tiangnya ia ambil dari tiang tambat kapal kayu, dan sambungannya dipasak, bukan dipaku, seperti cara tukang perahu. Setiap surat muatan dimasukkan ke celah di tiang pertama. Mesin di dalamnya membaca baris demi baris dan mencocokkan setiap baris dengan daftar aturan. Bila sebuah baris cocok, lenteranya menyala emas. Bila semua baris cocok, gapura di ujung ikut bercahaya. Mesin itu tak punya mata untuk melihat palka.",
+      "“Jadi mesin itu sama dengan Tante,” kata Raka ketika pertama kali melihat gerbang itu menyala. Bu Hasnah tertawa. “Lebih teliti dari Tante, dan tak pernah mengantuk.” Kak Wulan, yang sedang menyetel lentera ketujuh, menoleh. “Dan lebih bodoh,” katanya. “Ia tak tahu apa itu semen, apa itu papan. Ia hanya tahu bentuk. Kalau baris ini bentuknya begini dan baris sebelumnya bentuknya begitu, maka lentera menyala. Itu saja.” Raka memandangi deretan cahaya keemasan di atas air yang mulai gelap. Ada sesuatu yang mengganggunya. Bagaimana mungkin mesin yang tak tahu apa-apa tentang muatan bisa mengatakan sesuatu yang benar tentang muatan?",
+      "Jawabannya datang dengan cara yang memalukan. Pada minggu pertama, cerita Bu Hasnah, gerbang Kak Wulan memuat satu aturan yang keliru: dari baris “palka depan berisi semen atau palka belakang berisi papan” mesin boleh menulis “palka depan berisi semen”. Sebuah kapal bernama Kurnia Bahari memasukkan surat yang memakai aturan itu. Semua lentera menyala, gapura bercahaya, dan kapal itu mendapat izin. Malamnya Engkong Mursid turun ke palka Kurnia Bahari karena nakhodanya kebetulan kawan lama. Palka depan kosong melompong. Hanya palka belakang yang berisi papan. Engkong naik ke dermaga dengan lentera di tangan dan wajah yang tak tersenyum.",
+      "“Gerbang yang sekali bohong,” kata Engkong kepada Kak Wulan keesokan harinya, “tak bisa dipercaya untuk surat mana pun. Buat apa lentera di tiang kalau saya tetap harus turun ke setiap palka?” Kak Wulan tidak membela diri. Ia membuka daftar aturannya, menemukan aturan yang keliru, dan mencabutnya di depan Engkong. “Engkong benar,” katanya. “Satu-satunya alasan gerbang ini ada adalah supaya orang bisa percaya pada lampunya tanpa membuka palka. Kalau ada satu saja aturan yang bisa membawa dari kalimat benar ke kalimat salah, seluruh gerbang tak berguna.” Raka mencatat kalimat itu di buku tulisnya, di bawah judul yang ia buat sendiri: gerbang harus jujur.",
+      "Setelah aturan itu dicabut, gerbang menjadi terlalu hemat. Suatu sore Daeng Baso, nakhoda Cahaya Selayar, datang membawa surat yang salah satu barisnya berbunyi, “Bila palka depan berisi semen, maka palka depan berisi semen.” Semua orang di pos jaga tertawa mendengarnya; kalimat itu pasti benar, apa pun isi palkanya. Tetapi lentera di tiang itu tetap padam. Mesin Kak Wulan belum punya satu pun aturan untuk kalimat jika-maka. Daeng Baso menggaruk kepalanya yang bertopi. “Muatan saya beres, Nak. Kalimat saya benar. Mengapa gerbangmu tak mau menyala?” Kak Wulan menuliskan sesuatu di buku kecilnya, lalu memperlihatkannya kepada Raka: jujur, tetapi belum tuntas.",
+      "Malam itu Raka duduk di tepi dermaga, kakinya menjuntai di atas air hitam yang memantulkan lentera-lentera. Di bawah sana, dari celah palka Cahaya Selayar, cahaya lentera minyak Engkong masih tampak samar. Dua lentera, pikir Raka. Lentera di tiang menyala kalau suratnya sah menurut aturan. Lentera di palka menyala kalau isinya benar. Kurnia Bahari adalah saat lentera tiang menyala padahal lentera palka tak setuju. Cahaya Selayar adalah saat lentera palka setuju padahal lentera tiang padam. Ia ingin keduanya selalu sepakat, ke dua arah. Ia menulis di bukunya dengan huruf besar: yang lolos gerbang harus benar, dan yang benar harus bisa lolos gerbang.",
+      "Pagi berikutnya ada keributan kecil di papan pengumuman koperasi buruh bongkar-muat. Tiga aturan kerja tertempel berdampingan, ditulis oleh pengurus yang berbeda pada hari yang berbeda. “Karung semen naik lewat papan titian kiri.” “Tak ada muatan yang lewat papan titian kiri.” “Hari ini ada karung semen yang dimuat.” Seorang mandor memakai papan itu untuk membenarkan perintah yang aneh-aneh, dan setiap kali dibantah ia menunjuk papan pengumuman. “Aturannya sendiri saling bertabrakan,” keluh Bang Jali, salah seorang buruh, “jadi dari situ apa saja bisa disimpulkan. Mau suruh kami libur, bisa. Mau suruh kami lembur, bisa juga.”",
+      "Engkong Mursid membaca ketiga aturan itu lama sekali, lalu menggeleng. “Tak ada satu pagi pun di dermaga ini yang bisa membuat ketiganya benar,” katanya. “Kalau ada semen dan semen naik lewat kiri, berarti ada muatan yang lewat kiri. Itu bertabrakan dengan aturan kedua.” Raka tersentak. Ia melihat dua hal yang ternyata sejajar. Dari sisi gerbang, aturan-aturan itu rusak karena dari situ apa pun bisa diturunkan. Dari sisi lentera Engkong, aturan-aturan itu rusak karena tak ada satu keadaan pun yang membenarkan semuanya. Satu cacat, dilihat dari dua sisi. Pengurus koperasi mencabut aturan kedua siang itu juga.",
+      "Seminggu kemudian Kak Wulan menambahkan aturan untuk jika-maka. Tetapi kali ini ia tidak langsung memasangnya. Ia memanggil Engkong dan Raka ke pos jaga dan menunjukkan setiap aturan baru satu per satu. “Untuk setiap aturan,” katanya, “saya tanya satu hal saja: kalau semua baris yang dipakai aturan ini benar tentang palka, apakah baris yang dihasilkannya pasti benar juga?” Engkong memeriksa setiap aturan dengan membayangkan palka-palka, seperti biasa. Untuk setiap aturan jawabannya ya. “Kalau setiap aturan tak pernah membawa dari benar ke salah,” kata Kak Wulan, “maka surat sepanjang apa pun yang lolos gerbang juga tak akan membawa dari benar ke salah.” Engkong mengangguk pelan, untuk pertama kalinya.",
+      "Untuk menguji, Bu Hasnah memberi satu kalimat: “Bila palka depan berisi semen dan palka belakang berisi papan, maka palka depan berisi semen.” Engkong menjawab lebih dulu, dengan caranya. Ia membayangkan empat kemungkinan: dua palka sama-sama sesuai, hanya palka depan yang sesuai, hanya palka belakang yang sesuai, keduanya tidak. Di keempat kemungkinan kalimat itu benar. Lalu Kak Wulan memasukkan tiga baris ke gerbang. Lentera pertama menyala, lentera kedua menyala, lentera ketiga menyala, dan gapura bercahaya. Raka memandang keduanya bergantian. Yang satu memeriksa semua keadaan dunia. Yang lain memeriksa tiga baris tulisan. Dan keduanya berkata ya.",
+      "Tetapi tidak semua tulisan sama enaknya dibaca. Ketika Raka melongok layar di kaki tiang pertama, ia melihat jejak kerja mesin saat mencari sendiri sebuah derivasi: potongan-potongan formula yang dipotong dan dicocokkan dalam urutan yang tak bisa ia ikuti. Kak Wulan mengaku tak sanggup membacanya. Di meja Bu Hasnah, surat-surat model lama yang lurus seperti tali dicoreti pensil merah, garis-garis dari setiap baris ke baris yang menjadi dasarnya, sampai surat itu tampak bercabang seperti tali-temali tiang kapal. “Formulir baru sudah berbentuk pohon dari awalnya,” kata Bu Hasnah. “Kau bisa langsung melihat apa bersandar pada apa.” Raka mulai mengerti bahwa ada banyak cara menulis surat yang sama-sama sah.",
+      "Pada malam terakhir liburan sekolah, Raka bertanya kepada Kak Wulan apakah gerbangnya sekarang sudah tuntas. Kak Wulan menatap deretan lentera lama sekali. “Membuktikan gerbang ini jujur itu mudah,” katanya, “cukup periksa aturannya satu per satu. Membuktikan gerbang ini tuntas, bahwa setiap kalimat yang benar pasti bisa lolos, jauh lebih sulit. Ada dunia yang tak punya gerbang tuntas sama sekali. Untuk dunia seperti palka-palka ini, orang sudah membuktikan bahwa gerbang yang tuntas bisa dibuat. Seorang ahli logika bernama Gödel membuktikannya untuk logika yang lebih luas, tahun 1929.” Pagi harinya, di meja Bu Hasnah tergeletak empat formulir berbeda untuk kalimat yang sama, dan Engkong Mursid, seperti biasa, sudah turun ke palka kapal pertama. Bukan karena ia tak percaya gerbang, katanya, tetapi karena seseorang harus terus memastikan bahwa lentera di tiang dan lentera di palka masih sepakat."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/mengapa-derivasi/cerpen-intermezzo-1.webp",
+        "caption": "Engkong Mursid naik dari palka Kurnia Bahari pada malam hari dengan lentera minyak di tangan, sementara deretan lentera emas di tiang ulin masih menyala di atas dermaga.",
+        "quote": "Gerbang yang sekali bohong tak bisa dipercaya untuk surat mana pun."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/mengapa-derivasi/cerpen-intermezzo-2.webp",
+        "caption": "Raka berdiri di depan papan pengumuman koperasi buruh bongkar-muat, menatap tiga lembar aturan yang tertempel berdampingan, dengan papan titian dan karung semen di belakangnya.",
+        "quote": "Satu cacat, dilihat dari dua sisi: apa pun bisa diturunkan, dan tak ada satu pagi pun yang membenarkan semuanya."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Engkong Mursid turun ke palka dan membayangkan setiap kemungkinan isinya",
+        "texConcept": "Semantik: kebenaran di setiap valuasi",
+        "formula": "\\Gamma \\vDash \\varphi",
+        "explanation": "Konsekuensi semantik ditegakkan dengan menengok semua valuasi, semua keadaan dunia yang mungkin."
+      },
+      {
+        "storyElement": "Bu Hasnah membaca surat muatan baris demi baris tanpa membuka palka",
+        "texConcept": "Sistem derivasi: cara murni sintaktis",
+        "formula": "\\Gamma \\vdash \\varphi",
+        "explanation": "Keterturunan ditegakkan dengan sebuah tulisan yang setiap langkahnya sah menurut aturan."
+      },
+      {
+        "storyElement": "Surat muatan sebelas baris yang selesai dengan tanda tangan nakhoda",
+        "texConcept": "Derivasi sebagai objek sintaktis berhingga",
+        "formula": "\\langle \\varphi_1, \\dots, \\varphi_n \\rangle",
+        "explanation": "Sebuah derivasi adalah barisan atau susunan berhingga dari formula yang bisa ditulis habis."
+      },
+      {
+        "storyElement": "Gerbang Lentera yang menyala untuk setiap baris yang cocok dengan aturan",
+        "texConcept": "Derivasi bisa diperiksa secara mekanis",
+        "explanation": "Pemeriksa tak perlu memahami isi formula; cukup mencocokkan bentuk dengan aturan, langkah demi langkah."
+      },
+      {
+        "storyElement": "Buku pedoman bersampul hijau: pola baku dan satu aturan dari dua baris",
+        "texConcept": "Sistem aksiomatik: aksioma dan aturan inferensi",
+        "formula": "\\varphi, \\; \\varphi \\to \\psi \\;\\leadsto\\; \\psi",
+        "explanation": "Setiap baris adalah aksioma, premis, atau hasil aturan inferensi seperti modus ponens dari baris sebelumnya."
+      },
+      {
+        "storyElement": "Surat model lama yang aturannya dua tetapi panjangnya tiga halaman",
+        "texConcept": "Sistem aksiomatik mudah diteliti, sulit dipakai",
+        "explanation": "Sedikitnya aturan memudahkan bukti tentang sistem, tetapi derivasi di dalamnya sulit dibaca dan dibuat."
+      },
+      {
+        "storyElement": "Formulir berandai-andai, bagan bercabang, dan tabel dua kolom di laci",
+        "texConcept": "Deduksi alami, tablo, dan kalkulus sekuen",
+        "explanation": "Sistem-sistem lain yang dibuat supaya derivasi lebih mudah disusun atau dipahami."
+      },
+      {
+        "storyElement": "Jejak kerja mesin di layar kaki tiang yang tak sanggup dibaca Kak Wulan",
+        "texConcept": "Metode resolusi",
+        "explanation": "Mudah diterapkan dalam perangkat lunak, tetapi derivasinya pada dasarnya mustahil dipahami."
+      },
+      {
+        "storyElement": "Garis pensil merah dari setiap baris ke dasarnya",
+        "texConcept": "Derivasi berbentuk pohon",
+        "explanation": "Pohon formula memperlihatkan bagian derivasi mana yang bergantung pada bagian mana."
+      },
+      {
+        "storyElement": "Aturan keliru yang meloloskan Kurnia Bahari padahal palka depannya kosong",
+        "texConcept": "Sistem yang tidak sehat",
+        "formula": "p_0 \\lor p_1 \\vdash p_0 \\;\\text{ tetapi }\\; p_0 \\lor p_1 \\nvDash p_0",
+        "explanation": "Satu aturan yang membawa dari benar ke salah membuat seluruh sistem tak berguna. Contoh di luar naskah."
+      },
+      {
+        "storyElement": "Gerbang harus jujur",
+        "texConcept": "Kesehatan",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi",
+        "explanation": "Keterturunan harus menjamin konsekuensi semantik. Setiap sistem derivasi yang layak harus sehat."
+      },
+      {
+        "storyElement": "Surat Daeng Baso yang benar tetapi lenteranya tetap padam",
+        "texConcept": "Sistem yang sehat tetapi tidak lengkap",
+        "formula": "\\vDash p_0 \\to p_0, \\quad \\nvdash p_0 \\to p_0",
+        "explanation": "Tanpa aturan untuk $\\to$, sebuah tautologi tak bisa diturunkan. Contoh di luar naskah."
+      },
+      {
+        "storyElement": "Yang benar harus bisa lolos gerbang",
+        "texConcept": "Kelengkapan",
+        "formula": "\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi",
+        "explanation": "Sistem yang lengkap cukup kuat untuk menurunkan setiap konsekuensi semantik. Lebih sulit dibuktikan."
+      },
+      {
+        "storyElement": "Tiga aturan koperasi yang saling bertabrakan, dipakai mandor untuk membenarkan apa saja",
+        "texConcept": "Himpunan tak konsisten",
+        "explanation": "Himpunan yang darinya apa pun bisa diturunkan; cacat secara mendasar."
+      },
+      {
+        "storyElement": "Tak ada satu pagi pun yang membuat ketiga aturan benar",
+        "texConcept": "Konsisten tepat bila terpenuhkan",
+        "formula": "\\Gamma \\text{ konsisten} \\iff \\Gamma \\text{ terpenuhkan}",
+        "explanation": "Ketakkonsistenan adalah padanan sintaktis dari ketakterpenuhan."
+      },
+      {
+        "storyElement": "Kak Wulan memeriksa setiap aturan baru: dari benar tak pernah ke salah",
+        "texConcept": "Gagasan di balik bukti kesehatan",
+        "explanation": "Bila setiap aturan menjaga kebenaran, setiap derivasi juga menjaganya. Bukti lengkapnya ada di bab-bab sistem derivasi."
+      },
+      {
+        "storyElement": "Gödel dan dunia yang lebih luas dari palka",
+        "texConcept": "Kelengkapan logika orde pertama, 1929",
+        "explanation": "Gödel yang pertama membuktikan kelengkapan sebuah sistem derivasi untuk logika orde pertama dalam disertasinya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Kuntul dan Daun Catatan",
+    "subtitle": "Dongeng ceria tentang pelabuhan hewan di muara, kura-kura tua yang membuka setiap keranjang, kuntul kecil yang menulis daun catatan, dan tikus cerdik yang mencoba aturan yang berbohong",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Aturan yang baik tidak pernah berbohong: kalau awalnya benar, hasilnya pasti benar. Satu aturan yang berbohong membuat semua catatan tak bisa dipercaya. Dan aturan yang baik perlu cukup banyak, supaya setiap hal yang benar bisa dicatat.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Pelabuhan di Muara",
+        "text": "Di muara sungai ada pelabuhan kecil milik para hewan. Perahu-perahu daun datang membawa keranjang ikan dan keranjang udang. Nek Kura, kura-kura tua, bertugas memeriksa muatan. Setiap keranjang ia buka, ia intip, lalu ia tutup lagi. “Satu, dua, tiga,” gumamnya pelan-pelan. Antrean perahu jadi panjang sekali.",
+        "image": "/images/mengapa-derivasi/fabel-1.webp",
+        "parentTip": "Nek Kura memeriksa dengan melihat langsung isi setiap keranjang. Ini seperti memeriksa kebenaran dengan menengok semua keadaan. Pasti benar, tetapi lambat."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Ide Si Putih",
+        "text": "Si Putih, kuntul kecil berkaki panjang, punya ide. “Bagaimana kalau setiap perahu membawa daun catatan?” katanya. “Di daun itu, setiap baris harus ditulis menurut aturan yang baik. Aku tinggal membaca daunnya, baris demi baris. Kalau semua baris mengikuti aturan, perahu boleh lewat!” Nek Kura mengangguk. “Coba saja, Putih.”",
+        "image": "/images/mengapa-derivasi/fabel-2.webp",
+        "parentTip": "Daun catatan adalah derivasi: tulisan pendek yang setiap barisnya mengikuti aturan. Memeriksanya cukup dengan mencocokkan, tanpa membuka keranjang."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Aturan Si Cerdik",
+        "text": "Si Cerdik, tikus pelabuhan, ingin cepat lewat. “Aku punya aturan baru!” katanya. “Kalau di perahu ada ikan atau ada udang, berarti pasti ada ikan.” Si Putih menulis aturan itu. Daun catatan Si Cerdik berbunyi: ada ikan atau udang, jadi ada ikan. Semua baris mengikuti aturan. “Silakan lewat!” kata Si Putih.",
+        "image": "/images/mengapa-derivasi/fabel-3.webp",
+        "parentTip": "Aturan Si Cerdik keliru. Ikan atau udang belum tentu berarti ikan, sebab bisa saja hanya ada udang. Tanyakan kepada anak: bagaimana kalau keranjangnya hanya berisi udang?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Hanya Udang!",
+        "text": "Nek Kura merangkak pelan ke perahu Si Cerdik dan membuka keranjangnya. Isinya hanya udang! Tak ada ikan sama sekali. “Daunmu bilang ada ikan,” kata Nek Kura. Si Cerdik tersipu. Si Putih menunduk sedih. “Aturan itu berbohong,” katanya. Ia mencoret aturan Si Cerdik dari daftar. “Aturan yang berbohong tidak boleh dipakai lagi.”",
+        "image": "/images/mengapa-derivasi/fabel-4.webp",
+        "parentTip": "Satu aturan yang berbohong membuat semua daun catatan tak bisa dipercaya. Para ahli logika menuntut setiap sistem bukti harus sehat: yang lolos pemeriksaan pasti benar."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Aturan yang Jujur",
+        "text": "Sejak hari itu, Si Putih hanya memakai aturan yang jujur: kalau awalnya benar, hasilnya pasti benar. Ia juga menambah aturan baru, supaya setiap muatan yang benar bisa dicatat. Antrean perahu jadi pendek. Nek Kura bisa beristirahat di batu hangat, tapi sesekali ia tetap mengintip satu keranjang, sambil tersenyum. Semua isinya selalu cocok dengan daunnya!",
+        "image": "/images/mengapa-derivasi/fabel-5.webp",
+        "parentTip": "Aturan yang jujur membuat sistem sehat. Aturan yang cukup banyak membuat sistem lengkap: setiap hal yang benar bisa dibuktikan. Dua sifat inilah yang kita minta dari setiap cara membuktikan."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Lentera Dermaga",
+    "subtitle": "Sepuluh bait pantun Betawi tentang dua wajah logika, surat yang berhingga, lentera yang menyala baris demi baris, dan dua janji sistem derivasi, dari Pelabuhan Sunda Kelapa",
+    "image": "/images/mengapa-derivasi/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Jembatan Kota Intan dari kayu,",
+          "Dahulu diangkat bila kapal lewat;",
+          "Logika berwajah dua begitu,",
+          "Kebenaran dan tulisan yang cermat."
+        ]
+      },
+      {
+        "lines": [
+          "Kerak telor dibakar di tungku,",
+          "Wajan dibalik menghadap bara;",
+          "Lentera palka memeriksa satu-satu,",
+          "Semua keadaan dijenguk segera."
+        ]
+      },
+      {
+        "lines": [
+          "Museum Bahari gudang tua,",
+          "Rempah disimpan di masa silam;",
+          "Derivasi berhingga, terbaca semua,",
+          "Habis diperiksa dalam semalam."
+        ]
+      },
+      {
+        "lines": [
+          "Ondel-ondel menari di jalan,",
+          "Diiringi tanjidor dan gendang;",
+          "Mesin memeriksa tanpa pikiran,",
+          "Cocok bentuknya, lentera terang."
+        ]
+      },
+      {
+        "lines": [
+          "Pasar Ikan ramai pagi hari,",
+          "Tongkol dan kembung di atas meja;",
+          "Aksioma sedikit, mudah diteliti,",
+          "Tapi suratnya panjang belaka."
+        ]
+      },
+      {
+        "lines": [
+          "Tali tambat diikat ke tonggak,",
+          "Menahan perahu dari gelombang;",
+          "Pohon derivasi bercabang tegak,",
+          "Tampak sandaran di setiap ruang."
+        ]
+      },
+      {
+        "lines": [
+          "Roti buaya dibawa berpasangan,",
+          "Tanda setia sehidup semati;",
+          "Sistem sehat tak beri kebohongan,",
+          "Yang terturunkan benar sejati."
+        ]
+      },
+      {
+        "lines": [
+          "Gambang kromong dipukul pelan,",
+          "Suling mengalun di malam sepi;",
+          "Sistem lengkap tak melewatkan,",
+          "Tiap yang benar diturunkan pasti."
+        ]
+      },
+      {
+        "lines": [
+          "Bir pletok hangat dan merah,",
+          "Diminum malam di beranda;",
+          "Aturan bertabrakan, rusaklah sudah,",
+          "Tak ada pagi yang membenarkannya."
+        ]
+      },
+      {
+        "lines": [
+          "Menara syahbandar tegak di tepi,",
+          "Mengawasi kapal dari ketinggian;",
+          "Lentera tiang dan palka sehati,",
+          "Sehat dan lengkap, itu tujuan."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun hidup dalam keseharian Betawi, dari palang pintu dalam arak-arakan pengantin sampai lenong dan gambang kromong. Setiap bait di sini bersajak a-b-a-b: dua baris sampiran dari sekitar Sunda Kelapa dan Kota Tua, seperti Jembatan Kota Intan yang dulu bisa diangkat, kerak telor, Museum Bahari yang dulu gudang rempah, ondel-ondel dan tanjidor, Pasar Ikan, tali tambat, roti buaya, gambang kromong, bir pletok, dan menara syahbandar, lalu dua baris isi yang membawa satu gagasan. Berturut-turut: semantik dan sistem derivasi sebagai dua wajah logika; pemeriksaan semantik yang menengok semua valuasi; derivasi sebagai objek berhingga; pemeriksaan mekanis yang hanya mencocokkan bentuk; sistem aksiomatik yang mudah diteliti tetapi derivasinya panjang; derivasi berbentuk pohon yang memperlihatkan sandaran; kesehatan, $\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$; kelengkapan, $\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi$; himpunan tak konsisten yang tak terpenuhkan; dan tujuan akhir, sistem yang sehat sekaligus lengkap."
+  },
+  "verse": {
+    "surahTitle": "Dua Lentera",
+    "subtitle": "Sembilan ayat alegoris tentang kebenaran yang diperiksa di semua keadaan, tulisan yang diperiksa baris demi baris, aturan yang jujur, dan aturan yang tuntas",
+    "invocation": "Dengan ketelitian seorang penghitung muatan yang turun ke setiap palka, dan kesabaran seorang pembaca surat yang memeriksa setiap baris tanpa lelah.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Ketahuilah, ada dua jalan menuju keyakinan. Yang satu turun ke kegelapan palka membawa lentera. Yang lain duduk di depan selembar surat dan membacanya sampai habis.",
+        "gloss": "Sebuah logika punya semantik dan sistem derivasi: kebenaran di semua valuasi, dan tulisan yang disusun menurut aturan."
+      },
+      {
+        "number": 2,
+        "text": "Jalan pertama menjenguk setiap keadaan yang mungkin, tak satu pun terlewat. Sesungguhnya ia pasti, tetapi ia panjang seperti malam yang tak selesai.",
+        "gloss": "Konsekuensi semantik $\\Gamma \\vDash \\varphi$: setiap valuasi yang memenuhi $\\Gamma$ juga memenuhi $\\varphi$."
+      },
+      {
+        "number": 3,
+        "text": "Jalan kedua berjalan di atas baris-baris yang berhingga. Setiap baris menunjuk dasarnya, dan siapa pun yang teliti dapat memeriksanya sampai akhir, bahkan yang tak memahami isinya.",
+        "gloss": "Derivasi adalah objek sintaktis berhingga yang bisa diperiksa secara mekanis: cara murni sintaktis menegakkan konsekuensi semantik."
+      },
+      {
+        "number": 4,
+        "text": "Ada aturan yang sedikit dan sederhana, mudah ditimbang oleh para bijak, tetapi berat dijalani oleh para pejalan. Dan ada aturan yang lebih ramah, yang bercabang seperti pohon, memperlihatkan sandaran setiap dahan.",
+        "gloss": "Sistem aksiomatik mudah diteliti tetapi derivasinya sulit dibaca dan dibuat; deduksi alami, tablo, dan kalkulus sekuen menyajikan derivasi sebagai pohon."
+      },
+      {
+        "number": 5,
+        "text": "Sebutlah yang terturunkan dengan satu garis, dan yang benar dengan dua garis. Lalu bertanyalah: apakah keduanya menunjuk hal yang sama?",
+        "gloss": "Notasi $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\vDash \\varphi$, dan harapan agar keduanya cocok."
+      },
+      {
+        "number": 6,
+        "text": "Celakalah lentera yang menyala bagi palka yang kosong. Sekali ia berbohong, cahayanya tak lagi berarti, dan para pemeriksa harus kembali turun ke setiap kegelapan.",
+        "gloss": "Kesehatan: bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$. Sistem yang tidak sehat sama sekali tak berguna."
+      },
+      {
+        "number": 7,
+        "text": "Dan sayang sekali lentera yang padam bagi palka yang penuh dan benar. Ia tidak berdusta, tetapi ia belum menunaikan seluruh amanahnya.",
+        "gloss": "Kelengkapan: bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$. Lebih sulit dibuktikan, dan tidak setiap logika memilikinya."
+      },
+      {
+        "number": 8,
+        "text": "Perhatikanlah kumpulan aturan yang saling menabrak. Darinya segala perintah dapat diturunkan, dan tak satu pagi pun di dunia membenarkannya. Itulah cacat yang sama, dilihat dari dua jendela.",
+        "gloss": "Himpunan tak konsisten adalah padanan sintaktis dari himpunan tak terpenuhkan; kita ingin konsisten tepat bila terpenuhkan."
+      },
+      {
+        "number": 9,
+        "text": "Maka berbahagialah pemeriksa yang lenteranya sepakat ke dua arah: tak ada surat sah yang berdusta, dan tak ada kebenaran yang tak bisa disuratkan.",
+        "gloss": "Tujuan setiap sistem derivasi: sehat dan lengkap, $\\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi$."
+      }
+    ],
+    "closingReflection": "Kita sering harus memilih antara memeriksa segala sesuatu sendiri dan memercayai tulisan orang lain. Logika menawarkan jalan tengah yang jernih: percayalah pada tulisan bila aturannya terbukti jujur, dan tuntutlah aturan yang cukup kuat supaya tak ada kebenaran yang tertinggal. Kepercayaan yang baik bukan kepercayaan buta, melainkan kepercayaan yang alasannya bisa diperiksa."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Tulisan Menjamin Kebenaran?",
+    "setting": "Di tepi dermaga Sunda Kelapa pada malam hari, ketika deretan lentera kuningan di tiang ulin menyala dan padam mengikuti surat muatan yang diperiksa, kapal-kapal layar motor bergoyang pelan di tambatannya, dan cahaya lentera minyak masih tampak dari dalam satu palka",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, untuk mengetahui bahwa $\\Gamma \\vDash \\varphi$, apa yang harus kita periksa menurut semantik yang telah kita pelajari?",
+        "choices": [
+          {
+            "label": "Setiap valuasi: setiap valuasi yang memenuhi semua anggota $\\Gamma$ harus juga memenuhi $\\varphi$.",
+            "nextId": "t2",
+            "insight": "Tepat. Konsekuensi semantik adalah pernyataan tentang semua valuasi sekaligus, seperti Engkong yang membayangkan setiap kemungkinan isi palka."
+          },
+          {
+            "label": "Cukup satu valuasi yang membuat $\\Gamma$ dan $\\varphi$ sama-sama benar.",
+            "nextId": "t2",
+            "insight": "Satu valuasi hanya menunjukkan bahwa $\\Gamma \\cup \\{\\varphi\\}$ terpenuhkan. Konsekuensi semantik menuntut setiap valuasi yang memenuhi $\\Gamma$ juga memenuhi $\\varphi$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Lalu apa yang ditawarkan sebuah sistem derivasi sebagai gantinya?",
+        "choices": [
+          {
+            "label": "Cara yang murni sintaktis: sebuah tulisan berhingga yang setiap langkahnya sah menurut aturan, berakhir di $\\varphi$, dan hanya bersandar pada $\\Gamma$.",
+            "nextId": "t3",
+            "insight": "Benar. Itulah tujuan sistem derivasi menurut naskah: menegakkan konsekuensi semantik dan validitas secara murni sintaktis. Bila tulisan itu ada, kita menulis $\\Gamma \\vdash \\varphi$."
+          },
+          {
+            "label": "Cara yang lebih cepat untuk menghitung semua valuasi.",
+            "nextId": "t3",
+            "insight": "Sistem derivasi sama sekali tidak menghitung valuasi. Ia bekerja dengan bentuk tulisan saja. Itulah mengapa ia disebut murni sintaktis."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Mengapa penting bahwa sebuah derivasi adalah benda yang berhingga?",
+        "choices": [
+          {
+            "label": "Karena benda berhingga bisa ditulis habis, diserahkan, dan diperiksa sampai selesai.",
+            "nextId": "t4",
+            "insight": "Tepat. Valuasi jumlahnya tak hingga, tetapi sebuah derivasi adalah barisan atau susunan berhingga dari formula. Seseorang yang mengklaim $\\Gamma \\vdash \\varphi$ bisa menyerahkannya untuk diperiksa."
+          },
+          {
+            "label": "Karena formula yang berhingga pasti benar.",
+            "nextId": "t4",
+            "insight": "Panjang tulisan tidak ada hubungannya dengan kebenaran. Keberhinggaan penting karena memungkinkan pemeriksaan yang selesai."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Gerbang Lentera tak tahu apa itu semen, tetapi ia bisa memeriksa surat. Apa yang dimaksud naskah dengan derivasi yang bisa diperiksa secara mekanis?",
+        "choices": [
+          {
+            "label": "Setiap langkahnya bisa dicocokkan dengan aturan tanpa kecerdikan dan tanpa memahami arti formula.",
+            "nextId": "t5",
+            "insight": "Benar. Sistem derivasi yang baik membuat setiap susunan formula bisa diperiksa “benar” atau tidak secara mekanis. Kata benar di sini berarti sah menurut aturan."
+          },
+          {
+            "label": "Mesin bisa menemukan derivasi untuk formula apa pun dengan cepat.",
+            "nextId": "t5",
+            "insight": "Itu klaim yang jauh lebih kuat. Yang dijamin naskah adalah memeriksa derivasi yang sudah ada. Menemukan derivasi bisa jauh lebih sulit."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sistem derivasi tertua adalah sistem aksiomatik. Apa kelebihan dan kekurangannya menurut naskah?",
+        "choices": [
+          {
+            "label": "Mudah dideskripsikan dan mudah ditangani secara metateoretis, tetapi derivasinya sulit dibaca, sulit dipahami, dan sulit dibuat.",
+            "nextId": "t6",
+            "insight": "Tepat. Aturan yang sedikit memudahkan kita membuktikan sesuatu tentang sistem itu, tetapi menyulitkan kita bekerja di dalamnya."
+          },
+          {
+            "label": "Derivasinya paling mudah dibaca, karena aturannya paling sedikit.",
+            "nextId": "t6",
+            "insight": "Justru sebaliknya. Karena aturannya sedikit, derivasinya panjang dan alasannya tersembunyi. Sistem lain seperti deduksi alami dibuat untuk mengatasi itu."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Kebanyakan sistem lain menyajikan derivasi sebagai pohon, bukan barisan. Apa untungnya?",
+        "choices": [
+          {
+            "label": "Pohon memperlihatkan bagian derivasi mana yang bergantung pada bagian mana.",
+            "nextId": "t7",
+            "insight": "Benar. Setiap formula berdiri di bawah dasarnya, seperti garis pensil merah Bu Hasnah yang mengubah surat lurus menjadi bercabang."
+          },
+          {
+            "label": "Pohon selalu lebih pendek daripada barisan.",
+            "nextId": "t7",
+            "insight": "Naskah tidak menjanjikan itu. Keuntungan yang disebut adalah kejelasan ketergantungan antarbagian."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kita menulis $\\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi$. Apa yang kita harapkan dari hubungan keduanya dengan $\\vDash$?",
+        "choices": [
+          {
+            "label": "Bahwa $\\vdash \\varphi$ jika dan hanya jika $\\vDash \\varphi$, dan $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\vDash \\varphi$.",
+            "nextId": "t8",
+            "insight": "Tepat. Apa pun definisi $\\vdash$, kita ingin ia cocok dengan $\\vDash$: teorema sama dengan formula valid, dan keterturunan sama dengan konsekuensi semantik."
+          },
+          {
+            "label": "Bahwa keduanya sama sekali tak berhubungan, karena yang satu tentang tulisan dan yang lain tentang kebenaran.",
+            "nextId": "t8",
+            "insight": "Keduanya memang berbeda asalnya, tetapi justru karena itu kita menuntut keduanya cocok. Tanpa kecocokan, derivasi tak punya gunanya."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Gerbang Kak Wulan pernah meloloskan surat “semen atau papan, jadi semen”, padahal palka depan kosong. Arah mana dari kecocokan itu yang dilanggar?",
+        "choices": [
+          {
+            "label": "Kesehatan: ada sesuatu yang terturunkan tetapi bukan konsekuensi semantik, $p_0 \\lor p_1 \\vdash p_0$ padahal $p_0 \\lor p_1 \\nvDash p_0$.",
+            "nextId": "t9",
+            "insight": "Benar. Arah “hanya jika” disebut kesehatan. Naskah tegas bahwa sistem yang tidak sehat sama sekali tak berguna, sebab tujuan derivasi justru menjamin kebenaran."
+          },
+          {
+            "label": "Kelengkapan, karena gerbangnya kurang aturan.",
+            "nextId": "t9",
+            "insight": "Gerbang itu justru punya aturan yang berlebihan dan keliru. Yang dilanggar adalah kesehatan: yang terturunkan harus benar di setiap valuasi yang memenuhi premisnya."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Kemudian gerbang itu menolak surat Daeng Baso yang berbunyi “bila semen, maka semen”. Apa nama sifat yang kurang di sini, dan apa kata naskah tentangnya?",
+        "choices": [
+          {
+            "label": "Kelengkapan: $\\vDash p_0 \\to p_0$ tetapi tak terturunkan. Naskah berkata kelengkapan lebih sulit dibuktikan, dan ada logika yang tak punya sistem derivasi lengkap.",
+            "nextId": "t10",
+            "insight": "Tepat. Logika orde pertama punya sistem lengkap, dibuktikan pertama kali oleh Gödel tahun 1929; logika proposisional juga punya, dan buktinya menunggu di bab Kelengkapan."
+          },
+          {
+            "label": "Kesehatan, karena gerbangnya salah.",
+            "nextId": "t10",
+            "insight": "Gerbang itu tidak mengesahkan sesuatu yang salah; ia hanya gagal mengesahkan sesuatu yang benar. Itu kekurangan kelengkapan, bukan kesehatan."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Tiga aturan koperasi yang saling bertabrakan dipakai mandor untuk membenarkan perintah apa saja. Apa nama himpunan seperti itu?",
+        "choices": [
+          {
+            "label": "Tak konsisten: apa pun bisa diturunkan darinya. Ia padanan sintaktis dari himpunan yang tak terpenuhkan.",
+            "nextId": "t11",
+            "insight": "Benar. Himpunan tak konsisten, seperti himpunan tak terpenuhkan, cacat secara mendasar dan bukan teori yang baik."
+          },
+          {
+            "label": "Konsisten, karena setiap aturannya masuk akal kalau dibaca sendiri-sendiri.",
+            "nextId": "t11",
+            "insight": "Setiap aturan memang masuk akal sendirian. Tetapi konsistensi adalah sifat seluruh himpunan, dan bersama-sama ketiganya membuat apa pun terturunkan."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Kita ingin $\\Gamma$ konsisten tepat ketika $\\Gamma$ terpenuhkan. Arah mana yang merupakan wujud kesehatan?",
+        "choices": [
+          {
+            "label": "Arah “jika”: bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten. Arah sebaliknya wujud kelengkapan.",
+            "nextId": "t12",
+            "insight": "Tepat. Bila ada valuasi yang membenarkan $\\Gamma$ dan sistemnya sehat, $\\Gamma$ tak mungkin menurunkan sesuatu sekaligus ingkarannya. Satu pagi yang cocok sudah membuktikan aturan koperasi tak rusak."
+          },
+          {
+            "label": "Arah “hanya jika”: bila $\\Gamma$ konsisten, maka $\\Gamma$ terpenuhkan.",
+            "nextId": "t12",
+            "insight": "Arah itu adalah wujud kelengkapan, dan itulah yang sulit. Naskah memetakan: konsistensi menjamin keterpenuhan adalah kelengkapan; keterpenuhan menjamin konsistensi adalah kesehatan."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang pintu bab ini. Sebuah logika punya dua wajah: semantik, yang menegakkan $\\Gamma \\vDash \\varphi$ dengan menengok semua valuasi, dan sistem derivasi, yang menegakkan $\\Gamma \\vdash \\varphi$ lewat tulisan berhingga yang bisa diperiksa secara mekanis. Sistem aksiomatik paling tua dan paling sederhana; deduksi alami, tablo, dan kalkulus sekuen dibuat supaya derivasi lebih mudah disusun dan dibaca, kebanyakan dalam bentuk pohon. Dari setiap sistem kita menuntut kesehatan, yang wajib, dan kelengkapan, yang lebih sulit; dan kita ingin konsistensi tepat sama dengan keterpenuhan. Malam ini, bila engkau melihat lentera menyala di tiang dermaga, tanyakan dua hal: apakah cahaya ini jujur, dan apakah ia tuntas."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Raka · Catatan Dermaga",
+    "authorHandle": "@raka_luarbatang",
+    "authorBio": "Kelas sepuluh, anak Luar Batang. Bantu-bantu Tante di kantor syahbandar sepulang sekolah. Suka kapal kayu, lentera, dan aturan yang tidak bohong.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Seminggu ini aku lihat dua cara memeriksa muatan kapal di Sunda Kelapa. Engkong tetanggaku turun ke palka bawa lentera. Tanteku cuma baca surat baris demi baris. Ternyata dua cara itu persis dua wajah LOGIKA. Utas soal SISTEM DERIVASI:",
+        "likes": "612",
+        "reposts": "147"
+      },
+      {
+        "index": 2,
+        "text": "1/ Cara Engkong = SEMANTIK. Mau tahu kalimat tentang muatan pasti benar? Bayangkan SEMUA kemungkinan isi palka, cek satu-satu. Di logika: $\\Gamma \\vDash \\varphi$ artinya setiap valuasi yang bikin semua $\\Gamma$ benar juga bikin $\\varphi$ benar.",
+        "formula": "\\Gamma \\vDash \\varphi",
+        "likes": "341",
+        "reposts": "62",
+        "reply": {
+          "handle": "@engkong_mursid",
+          "displayName": "Engkong Mursid",
+          "time": "2 jam lalu",
+          "text": "Lentera saya belum pernah bohong. Lutut saya yang sering bohong."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Cara Tante = SISTEM DERIVASI. Nggak buka palka sama sekali. Suratnya cuma tulisan BERHINGGA, tiap baris harus pola baku, lampiran, atau hasil aturan dari baris atas. Kalau ada tulisan kayak gitu yang berakhir di $\\varphi$, ditulis $\\Gamma \\vdash \\varphi$.",
+        "formula": "\\Gamma \\vdash \\varphi",
+        "likes": "298",
+        "reposts": "51"
+      },
+      {
+        "index": 4,
+        "text": "3/ Yang keren: periksanya MEKANIS. Gerbang Lentera di dermaga nggak ngerti semen itu apa, tapi tiap baris yang cocok aturan bikin satu lentera nyala. Semua nyala = gapura nyala. Nyusun derivasi bisa susah, tapi MEMERIKSA-nya selalu bisa selesai.",
+        "likes": "276",
+        "reposts": "44",
+        "reply": {
+          "handle": "@wulan_gerbanglentera",
+          "displayName": "Kak Wulan",
+          "time": "2 jam lalu",
+          "text": "Koreksi kecil: mesinnya nggak bodoh, cuma rendah hati. Dia tahu dia cuma tahu bentuk."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Ada banyak sistem. Yang paling tua: AKSIOMATIK, aturannya dikit tapi suratnya panjaaang dan susah dibaca. Yang lebih ramah: deduksi alami, tablo (pohon kebenaran), kalkulus sekuen. Kebanyakan bentuknya POHON, jadi kelihatan baris mana nyandar ke baris mana.",
+        "likes": "233",
+        "reposts": "39"
+      },
+      {
+        "index": 6,
+        "text": "5/ Minggu pertama gerbangnya pernah lolosin surat “semen ATAU papan, jadi semen”. Palka depannya KOSONG. Itu namanya sistem TIDAK SEHAT. Sistem yang nggak sehat itu nggak berguna sama sekali, soalnya derivasi dibuat justru biar kita percaya tanpa buka palka.",
+        "formula": "p_0 \\lor p_1 \\vdash p_0 \\;\\text{ tapi }\\; p_0 \\lor p_1 \\nvDash p_0",
+        "likes": "402",
+        "reposts": "88",
+        "reply": {
+          "handle": "@hasnah_syahbandar",
+          "displayName": "Bu Hasnah",
+          "time": "1 jam lalu",
+          "text": "Itu sebabnya Tante masih simpan nomor telepon Engkong."
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Habis aturannya dicabut, gerbangnya malah nolak “kalau semen, maka semen”, kalimat yang PASTI benar. Itu sistem sehat tapi TIDAK LENGKAP. Yang kita mau dua-duanya: SEHAT (yang lolos pasti benar) dan LENGKAP (yang benar pasti bisa lolos).",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi",
+        "likes": "365",
+        "reposts": "71"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus: aturan koperasi yang saling tabrakan bikin mandor bisa “buktiin” perintah apa aja. Itu TAK KONSISTEN. Dan nggak ada satu pagi pun yang bikin aturan itu benar semua, alias TAK TERPENUHKAN. Satu cacat, dua sisi. Besok aku belajar empat formulir yang beda. Sampai jumpa!",
+        "likes": "289",
+        "reposts": "57",
+        "reply": {
+          "handle": "@bangjali_tkbm",
+          "displayName": "Bang Jali",
+          "time": "40 menit lalu",
+          "text": "Aturan kedua udah dicabut. Mandornya sekarang cuma bisa nyuruh kami lewat papan kiri.",
+          "nestedReply": {
+            "handle": "@raka_luarbatang",
+            "displayName": "Raka",
+            "time": "35 menit lalu",
+            "text": "Berarti sekarang ada pagi yang cocok sama semua aturannya, Bang. Aturannya sehat lagi."
+          }
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari dermaga Sunda Kelapa.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Kebenaran menengok semua keadaan; derivasi cukup membaca satu tulisan.",
+        "resonance": "Semantik menegakkan $\\Gamma \\vDash \\varphi$ lewat semua valuasi; sistem derivasi menegakkan $\\Gamma \\vdash \\varphi$ lewat satu derivasi berhingga."
+      },
+      {
+        "number": "02",
+        "text": "Surat yang baik bisa diperiksa oleh pemeriksa yang tak memahami isinya.",
+        "resonance": "Derivasi dalam sistem yang baik bisa diperiksa secara mekanis: cukup mencocokkan bentuk dengan aturan."
+      },
+      {
+        "number": "03",
+        "text": "Aturan yang paling sedikit tidak selalu melahirkan surat yang paling pendek.",
+        "resonance": "Sistem aksiomatik mudah dideskripsikan dan diteliti, tetapi derivasinya sulit dibaca, dipahami, dan dibuat."
+      },
+      {
+        "number": "04",
+        "text": "Pohon memperlihatkan apa yang disembunyikan oleh barisan: siapa bersandar pada siapa.",
+        "resonance": "Kebanyakan sistem selain aksiomatik menyajikan derivasi sebagai pohon formula."
+      },
+      {
+        "number": "05",
+        "text": "Lentera yang sekali berbohong memadamkan arti semua cahayanya.",
+        "resonance": "Kesehatan: $\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$. Sistem yang tidak sehat sama sekali tak berguna."
+      },
+      {
+        "number": "06",
+        "text": "Jujur itu wajib; tuntas itu perjuangan.",
+        "resonance": "Kesehatan harus dimiliki setiap sistem; kelengkapan lebih sulit dibuktikan, dan ada logika yang tak punya sistem lengkap."
+      },
+      {
+        "number": "07",
+        "text": "Aturan yang membenarkan segalanya sebenarnya tidak membenarkan apa-apa.",
+        "resonance": "Himpunan tak konsisten menurunkan setiap formula; ia cacat secara mendasar, padanan sintaktis dari tak terpenuhkan."
+      },
+      {
+        "number": "08",
+        "text": "Satu pagi yang cocok sudah cukup untuk membebaskan aturan dari tuduhan rusak.",
+        "resonance": "Bila $\\Gamma$ terpenuhkan dan sistemnya sehat, maka $\\Gamma$ konsisten: arah “jika” dari konsisten tepat bila terpenuhkan."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Empat Puluh Tahun di Dalam Palka",
+    "subtitle": "Catatan batin seorang juru tally tua di Sunda Kelapa, dari malam ia menemukan palka kosong di bawah gerbang yang menyala sampai pagi ia akhirnya mengangguk kepada sebuah aturan",
+    "paragraphs": [
+      "Kertas bisa bohong, itu yang diajarkan almarhum mandor saya dulu, waktu saya masih kurus dan lutut saya masih mau diajak turun tangga palka tanpa bunyi, empat puluh tahun saya turun ke perut kapal, semen, papan, cengkih, rotan, kopra di zaman yang lebih tua lagi, dan setiap kali saya angkat lentera saya membayangkan semua kemungkinan, kalau karung ini semen dan papan itu ada, kalau karung ini semen dan papan itu tak ada, kalau dua-duanya tak ada, satu per satu seperti menghitung biji tasbih, dan baru sesudah semua kemungkinan saya jenguk saya berani bilang benar, lalu datang anak perempuan dari politeknik itu dengan tiang-tiang ulinnya yang dipasak rapi, saya akui rapi, dan lentera-lentera kuningan yang menyala sendiri tanpa ada yang turun ke mana-mana.",
+      "Malam Kurnia Bahari itu saya turun karena nakhodanya kawan lama, bukan karena curiga, dan palka depannya kosong, kosong melompong, padahal di atas sana gapura bercahaya seperti pengantin, dan saya naik dengan lentera saya yang kecil ini dan saya lihat lentera-lentera besar itu masih menyala dan saya merasa marah tapi juga sedih, sebab saya tahu anak itu tidak berniat bohong, gerbangnya yang bohong, atau lebih tepatnya satu aturan di dalamnya, dan satu aturan saja cukup, satu saja, sebab orang yang percaya lampu tak akan turun ke palka lagi, itulah gunanya lampu, dan lampu yang sekali bohong membuat semua orang harus turun lagi, kembali ke lutut saya, kembali ke tangga palka, kembali ke membayangkan semua kemungkinan satu per satu sampai subuh.",
+      "Tapi pagi ini dia memanggil saya ke pos jaga dan menunjukkan aturannya satu per satu, dan untuk setiap aturan dia tanya hal yang sama, kalau yang masuk benar apakah yang keluar pasti benar, dan saya bayangkan palka-palka itu seperti biasa dan setiap kali jawabannya ya, dan dia bilang kalau setiap aturan begitu maka surat sepanjang apa pun begitu juga, dan saya diam lama karena itu masuk akal, rantai yang setiap matanya kuat tak akan putus di tengah, dan Raka menulis di bukunya dengan huruf besar, jujur dan tuntas, katanya, yang tuntas masih dikerjakan, dan saya mengangguk, untuk pertama kalinya saya mengangguk kepada sebuah aturan, walau besok pagi saya tetap akan turun ke palka kapal pertama, bukan karena tidak percaya, tapi karena seseorang harus terus memastikan dua lentera itu masih sepakat."
+    ]
+  },
+  "song": {
+    "title": "Lentera di Tiang Ulin",
+    "artist": "Orkes Keroncong Pesisir Utara",
+    "album": "Almanak Sistem Derivasi · Lagu Pertama",
+    "tempo": "88 BPM · Irama keroncong",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/mengapa-derivasi/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Engkong turun membawa pelita,",
+          "Menjenguk palka satu-satu nyata,",
+          "Semua kemungkinan ia timbang,",
+          "Baru berani berkata terang."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tante membaca surat di meja,",
+          "Baris demi baris, tak buka apa-apa,",
+          "Tiap baris punya sandaran,",
+          "Menurut aturan yang ditetapkan."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Menyala, menyala, lentera di tiang ulin,",
+          "Baris yang sah bersinar bagai kemilau angin,",
+          "Jujurlah, jujurlah, jangan dusta sekali,",
+          "Tuntaslah, tuntaslah, yang benar jangan tertinggal lagi."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Aturan bertabrakan di papan koperasi,",
+          "Segala perintah bisa diberi bukti,",
+          "Tak ada pagi yang membenarkan semua,",
+          "Satu cacat, dua jendela."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ada surat lurus, ada yang bercabang,",
+          "Ada yang berandai, ada yang menandai terang,",
+          "Empat formulir di meja syahbandar,",
+          "Semua mengejar benar yang sabar."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Lentera di tiang, lentera di palka,", "Sepakatlah kalian, selamanya."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama keroncong, yang punya akar kuat di Kampung Tugu, tak jauh dari pelabuhan di Jakarta Utara. Cak dan cuk memainkan pola yang saling mengisi seperti dua lentera yang bergantian menyala, sementara selo dipetik bergaya kendang. Bait 1 dinyanyikan rendah dan lambat, seperti langkah turun ke palka. Bait 2 sedikit lebih rapi dan berirama tetap, seperti pemeriksaan baris demi baris. Pada Reff, flute memainkan melodi naik setahap demi setahap, satu nada untuk setiap lentera yang menyala, lalu bertahan di nada tinggi pada kata jujur. Bait 3 bergeser ke minor sebentar ketika aturan-aturan bertabrakan. Bridge menyebut empat formulir dengan empat warna irama, dan Outro ditutup dengan dua suara, satu rendah dan satu tinggi, yang akhirnya bertemu di satu nada yang sama."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Dua Lentera",
+    "intro": "Duduklah dengan nyaman, letakkan tangan di pangkuan, dan biarkan bahu turun. Kita akan berjalan menyusuri dermaga Sunda Kelapa pada senja hari, turun ke dalam palka, naik ke deretan lentera, dan merasakan bagaimana kebenaran dan tulisan bisa saling bersepakat.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Senja di Dermaga",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di tepi dermaga kayu. Kapal-kapal layar motor bertambat berjajar, haluannya yang tinggi berwarna merah dan biru, tiang-tiangnya bersilang di langit jingga. Hiruplah bau laut, solar, dan debu semen. Dengarkan papan titian berderit di bawah langkah para buruh.",
+        "sensoryCue": "Rasakan papan dermaga yang hangat di bawah kakimu dan angin laut di wajahmu.",
+        "image": "/images/mengapa-derivasi/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana selembar tulisan bisa menjamin kebenaran?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Turun ke Palka",
+        "durationSeconds": 40,
+        "prompt": "Ikuti seorang kakek yang membawa lentera minyak menuruni tangga palka. Di dalam gelap, cahaya lentera menyentuh karung-karung semen dan tumpukan papan. Bayangkan ia menjenguk setiap kemungkinan: karung ada, karung tak ada, papan ada, papan tak ada. Satu per satu, tanpa terburu-buru.",
+        "sensoryCue": "Rasakan dinginnya udara palka dan beratnya kesabaran yang memeriksa semuanya.",
+        "image": "/images/mengapa-derivasi/section-palka.webp",
+        "conceptAnchor": "Semantik: $\\Gamma \\vDash \\varphi$ diperiksa di setiap valuasi"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Lentera Baris demi Baris",
+        "durationSeconds": 40,
+        "prompt": "Naiklah kembali ke dermaga. Di sepanjang tepinya berdiri tiang-tiang kayu ulin bermahkota lentera kuningan. Sebuah surat dimasukkan ke tiang pertama, dan lentera pertama menyala emas. Lalu yang kedua, yang ketiga, satu demi satu, sampai gapura di ujung bercahaya. Tak ada yang turun ke palka.",
+        "sensoryCue": "Perhatikan cahaya yang merambat tenang dari tiang ke tiang, seperti napasmu yang teratur.",
+        "image": "/images/mengapa-derivasi/section-gerbang.webp",
+        "conceptAnchor": "Sistem derivasi: derivasi berhingga yang diperiksa secara mekanis, $\\Gamma \\vdash \\varphi$"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Lentera yang Berbohong",
+        "durationSeconds": 35,
+        "prompt": "Bayangkan satu malam ketika semua lentera menyala, tetapi sang kakek naik dari palka dengan wajah muram: palka itu kosong. Rasakan bagaimana seluruh deretan cahaya tiba-tiba kehilangan artinya. Lalu lihat seorang perempuan muda mencabut satu aturan yang keliru, dan cahaya itu kembali bisa dipercaya.",
+        "sensoryCue": "Rasakan lega yang datang ketika sumber kebohongan ditemukan dan dibuang.",
+        "image": "/images/mengapa-derivasi/cerpen-intermezzo-1.webp",
+        "conceptAnchor": "Kesehatan: yang terturunkan harus menjadi konsekuensi semantik"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Dua Cahaya yang Sepakat",
+        "durationSeconds": 45,
+        "prompt": "Duduklah di tepi dermaga. Di atasmu, lentera-lentera di tiang menyala. Di bawahmu, cahaya lentera minyak dari dalam palka memantul di air. Bayangkan keduanya selalu sepakat: setiap cahaya di tiang punya kebenaran di palka, dan setiap kebenaran di palka punya cahaya di tiang. Biarkan kedua cahaya itu menyatu dalam pantulan air.",
+        "sensoryCue": "Tarik napas panjang, hembuskan perlahan, dan rasakan ketenangan dari kepercayaan yang punya alasan.",
+        "image": "/images/mengapa-derivasi/section-jembatan.webp",
+        "conceptAnchor": "Sehat dan lengkap: $\\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi$"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang pengantar sistem derivasi: dari apa itu derivasi, beda $\\vdash$ dan $\\vDash$, dan arti diperiksa secara mekanis, sampai jebakan tentang konsistensi, sistem yang sehat tetapi tidak lengkap, metode resolusi, Gödel, alasan memakai derivasi padahal ada tabel kebenaran, dan latihan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu sistem derivasi?",
+        "answer": "Sekumpulan aturan untuk menyusun derivasi, yaitu tulisan berhingga dari formula yang setiap langkahnya sah. Tujuannya, menurut naskah, adalah memberi cara yang murni sintaktis untuk menegakkan konsekuensi semantik dan validitas, tanpa menelusuri semua valuasi.",
+        "formula": "\\Gamma \\vdash \\varphi"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa beda $\\Gamma \\vDash \\varphi$ dan $\\Gamma \\vdash \\varphi$?",
+        "answer": "$\\Gamma \\vDash \\varphi$ adalah pernyataan semantik: setiap valuasi yang memenuhi semua anggota $\\Gamma$ juga memenuhi $\\varphi$. $\\Gamma \\vdash \\varphi$ adalah pernyataan sintaktis: ada derivasi $\\varphi$ yang hanya bersandar pada anggota $\\Gamma$. Yang pertama tentang kebenaran di semua keadaan; yang kedua tentang adanya sebuah tulisan.",
+        "formula": "\\Gamma \\vDash \\varphi \\;\\;(\\text{semua valuasi}) \\qquad \\Gamma \\vdash \\varphi \\;\\;(\\text{ada derivasi})"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Seperti apa wujud sebuah derivasi?",
+        "answer": "Sebuah objek sintaktis yang berhingga, biasanya barisan formula atau susunan berhingga lain dari formula. Dalam sistem aksiomatik ia berupa barisan; dalam deduksi alami, kalkulus sekuen, dan tablo ia berupa pohon."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa arti derivasi bisa diperiksa secara mekanis?",
+        "answer": "Untuk susunan formula apa pun, kita bisa menentukan apakah ia derivasi yang sah hanya dengan mencocokkan bentuk setiap langkah dengan aturan. Pemeriksanya tak perlu memahami arti formula dan tak perlu kecerdikan. Sebuah mesin pun bisa melakukannya, seperti Gerbang Lentera di dermaga."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi$?",
+        "answer": "$\\vdash \\varphi$ dibaca “$\\varphi$ adalah teorema”: $\\varphi$ punya derivasi tanpa premis. $\\Gamma \\vdash \\varphi$ dibaca “$\\varphi$ terturunkan dari $\\Gamma$”. Teorema adalah kasus khusus keterturunan, yaitu ketika $\\Gamma$ kosong.",
+        "formula": "\\vdash \\varphi \\iff \\emptyset \\vdash \\varphi"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti garis miring pada $\\nvdash$ dan $\\nvDash$?",
+        "answer": "Ingkaran. $\\Gamma \\nvdash \\varphi$ berarti $\\varphi$ tidak terturunkan dari $\\Gamma$: tak ada derivasi semacam itu. $\\Gamma \\nvDash \\varphi$ berarti ada setidaknya satu valuasi yang memenuhi $\\Gamma$ tetapi tidak memenuhi $\\varphi$.",
+        "formula": "p_0 \\lor p_1 \\nvDash p_0"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah menyebut kesehatan sebagai arah “hanya jika”?",
+        "answer": "Kecocokan yang diinginkan ditulis “$\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\vDash \\varphi$”. Bagian “$\\Gamma \\vdash \\varphi$ hanya jika $\\Gamma \\vDash \\varphi$” berarti bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$: itulah kesehatan. Bagian “$\\Gamma \\vdash \\varphi$ jika $\\Gamma \\vDash \\varphi$” adalah arah sebaliknya: kelengkapan.",
+        "formula": "\\underbrace{\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi}_{\\text{hanya jika: kesehatan}} \\qquad \\underbrace{\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi}_{\\text{jika: kelengkapan}}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Kalau keduanya diharapkan cocok, bukankah $\\vdash$ dan $\\vDash$ sama saja?",
+        "answer": "Tidak. Keduanya didefinisikan dengan cara yang sama sekali berbeda: yang satu lewat valuasi, yang lain lewat aturan menulis. Bahwa keduanya cocok bukan sesuatu yang otomatis; itu harus dibuktikan untuk setiap sistem, dan untuk sistem yang salah rancang memang tidak berlaku. Kesehatan dan kelengkapan adalah teorema, bukan definisi."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah sistem yang sehat pasti lengkap?",
+        "answer": "Tidak. Contoh di luar naskah: sistem tanpa aksioma yang hanya punya aturan “dari $\\varphi \\land \\psi$ simpulkan $\\varphi$” sehat, sebab aturan itu tak pernah membawa dari benar ke salah. Tetapi tanpa premis ia tak menurunkan apa pun, termasuk tautologi $p_0 \\to p_0$. Kedua sifat harus diperiksa terpisah.",
+        "formula": "\\vDash p_0 \\to p_0 \\quad \\text{tetapi} \\quad \\nvdash p_0 \\to p_0"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah himpunan yang konsisten berarti benar?",
+        "answer": "Tidak. Naskah menegaskan bahwa himpunan yang konsisten belum tentu benar dan belum tentu berguna. Konsistensi hanya ambang minimal: setidaknya tidak semua formula bisa diturunkan darinya. Misalnya $\\{\\lnot p_0\\}$ konsisten, padahal di dunia tertentu $p_0$ bisa saja benar."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Kalau memeriksa derivasi itu mekanis, apakah menemukan derivasi juga mekanis?",
+        "answer": "Naskah hanya menjanjikan pemeriksaan. Menemukan derivasi untuk sebuah formula adalah soal yang berbeda dan bisa jauh lebih sulit. Itulah sebabnya naskah menyebut derivasi aksiomatik sulit dibuat, dan mengapa sistem lain dikembangkan supaya derivasi lebih mudah disusun."
+      },
+      {
+        "id": "faq-12",
+        "category": "Analogi",
+        "question": "Apa padanan Engkong Mursid dan Bu Hasnah dalam logika?",
+        "answer": "Engkong Mursid, yang turun ke palka dan membayangkan setiap kemungkinan isinya, adalah semantik: memeriksa semua valuasi. Bu Hasnah, yang membaca surat baris demi baris menurut buku pedoman, adalah sistem derivasi: memeriksa sebuah tulisan berhingga menurut aturan. Gerbang Lentera adalah pemeriksaan mekanis."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Mengapa gerbang yang sekali berbohong dianggap tak berguna sama sekali?",
+        "answer": "Karena gunanya lampu adalah supaya orang tak perlu turun ke palka. Bila lampu bisa menyala untuk palka yang kosong, orang harus memeriksa palka lagi, dan lampu itu tak memberi apa-apa. Begitu pula naskah: seluruh tujuan derivasi adalah jaminan sintaktis atas validitas atau konsekuensi semantik, jadi sistem yang tidak sehat tak berguna."
+      },
+      {
+        "id": "faq-14",
+        "category": "Lanjutan",
+        "question": "Mengapa sistem aksiomatik mudah diteliti tetapi sulit dipakai?",
+        "answer": "Aturannya sedikit, biasanya hanya modus ponens ditambah beberapa skema aksioma. Karena itu, membuktikan sesuatu tentang sistem, misalnya kesehatannya, cukup memeriksa beberapa kasus. Tetapi justru karena aturannya sedikit, derivasi untuk hal sederhana pun bisa panjang dan memerlukan contoh aksioma yang tampak aneh, sehingga sulit dibaca dan sulit dibuat."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Apa itu metode resolusi?",
+        "answer": "Sebuah sistem derivasi yang dirancang dengan mesin dalam pikiran. Naskah menyebutnya mudah diterapkan dalam perangkat lunak, tetapi derivasinya pada dasarnya mustahil dipahami. Metode ini tidak dibahas lebih lanjut dalam buku ini."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apakah setiap logika punya sistem derivasi yang lengkap?",
+        "answer": "Tidak. Naskah menyebut bahwa ada logika yang sama sekali tidak punya sistem derivasi lengkap. Logika orde pertama punya, dan logika proposisional juga punya; bukti untuk logika proposisional dikerjakan di bab Kelengkapan."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Siapa yang pertama membuktikan kelengkapan?",
+        "answer": "Menurut naskah, Kurt Gödel adalah orang pertama yang membuktikan kelengkapan sebuah sistem derivasi untuk logika orde pertama, dalam disertasinya tahun 1929. Logika orde pertama memuat logika proposisional sebagai bagiannya."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa “terpenuhkan, maka konsisten” disebut wujud kesehatan?",
+        "answer": "Penjelasan di luar naskah. Andaikan valuasi $\\mathfrak{v}$ memenuhi $\\Gamma$ tetapi $\\Gamma$ tak konsisten. Maka $\\Gamma \\vdash p_0$ dan $\\Gamma \\vdash \\lnot p_0$. Bila sistemnya sehat, $\\Gamma \\vDash p_0$ dan $\\Gamma \\vDash \\lnot p_0$, sehingga $\\mathfrak{v}$ membenarkan $p_0$ dan $\\lnot p_0$ sekaligus. Mustahil. Jadi kesehatan menjamin himpunan terpenuhkan selalu konsisten.",
+        "formula": "\\mathfrak{v} \\vDash \\Gamma, \\;\\; \\Gamma \\vdash p_0, \\;\\; \\Gamma \\vdash \\lnot p_0 \\;\\overset{\\text{sehat}}{\\Longrightarrow}\\; \\mathfrak{v} \\vDash p_0 \\land \\mathfrak{v} \\vDash \\lnot p_0 \\;\\;\\text{mustahil}"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Dalam logika proposisional sudah ada tabel kebenaran. Mengapa repot dengan derivasi?",
+        "answer": "Catatan di luar naskah. Tabel kebenaran memang memeriksa validitas secara mekanis, tetapi barisnya berlipat dua untuk setiap variabel proposisi baru, sehingga formula dengan 20 variabel butuh lebih dari sejuta baris. Derivasi sering jauh lebih pendek, meniru cara orang bernalar, dan gagasannya terbawa ke logika orde pertama, tempat tabel kebenaran tak tersedia.",
+        "formula": "2^{20} = 1\\,048\\,576"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Latihan: sistemnya sehat dan $\\Gamma \\vdash \\bot$. Apa yang bisa disimpulkan tentang $\\Gamma$?",
+        "answer": "Karena sistemnya sehat, $\\Gamma \\vDash \\bot$. Tetapi $\\bot$ salah di setiap valuasi, jadi tak ada valuasi yang memenuhi $\\Gamma$ (bila ada, valuasi itu harus membenarkan $\\bot$). Kesimpulannya, $\\Gamma$ tak terpenuhkan. Inilah bentuk lain dari pernyataan bahwa dalam sistem yang sehat, himpunan terpenuhkan selalu konsisten.",
+        "formula": "\\Gamma \\vdash \\bot \\;\\overset{\\text{sehat}}{\\Longrightarrow}\\; \\Gamma \\vDash \\bot \\;\\Longrightarrow\\; \\Gamma \\text{ tak terpenuhkan}"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli pengantar sistem derivasi: semantik dan sistem derivasi, derivasi sebagai objek sintaktis berhingga yang bisa diperiksa secara mekanis, sistem aksiomatik dan sistem-sistem lain, notasi $\\vdash$, kesehatan, kelengkapan, dan konsistensi. Berkas naskah ini dipakai bersama oleh buku logika proposisional dan logika orde pertama Open Logic, sehingga beberapa kalimatnya menyebut logika orde pertama; terjemahan mempertahankannya. Sesudahnya ada catatan tambahan yang ditandai: dua arah “jika dan hanya jika”, contoh berjalan, sistem yang tidak sehat dan yang tidak lengkap, alasan kesehatan menjamin konsistensi, dan alasan memakai derivasi meski ada tabel kebenaran.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Pengantar",
+        "body": "Logika umumnya memiliki semantik sekaligus sistem derivasi. Semantik menyangkut konsep-konsep seperti kebenaran, keterpenuhan, validitas, dan konsekuensi semantik. Tujuan sistem derivasi adalah menyediakan metode yang murni sintaktis untuk menegakkan konsekuensi semantik dan validitas. Sistem itu murni sintaktis dalam arti bahwa sebuah derivasi di dalamnya adalah objek sintaktis yang berhingga, biasanya sebuah barisan (atau susunan berhingga lain) dari kalimat atau formula. Sistem derivasi yang baik memiliki sifat bahwa barisan atau susunan kalimat atau formula apa pun yang diberikan dapat diverifikasi secara mekanis apakah ia “benar”."
+      },
+      {
+        "kind": "explain",
+        "title": "Sistem Aksiomatik",
+        "body": "Sistem derivasi yang paling sederhana (dan secara sejarah yang pertama) untuk logika orde pertama bersifat aksiomatik. Sebuah barisan formula terhitung sebagai derivasi dalam sistem seperti itu bila setiap formula di dalamnya termasuk dalam sebuah himpunan tetap “aksioma”, atau mengikuti dari formula-formula yang datang sebelumnya dalam barisan itu lewat salah satu dari sejumlah tetap “aturan inferensi”; dan dapat diverifikasi secara mekanis apakah sebuah formula adalah aksioma dan apakah ia mengikuti dengan benar dari formula lain lewat salah satu aturan inferensi. Sistem derivasi aksiomatik mudah dideskripsikan, dan juga mudah ditangani secara metateoretis, tetapi derivasi di dalamnya sulit dibaca dan dipahami, dan juga sulit dibuat."
+      },
+      {
+        "kind": "explain",
+        "title": "Sistem Derivasi Lain",
+        "body": "Sistem derivasi lain dikembangkan dengan tujuan membuat derivasi lebih mudah disusun, atau lebih mudah dipahami setelah selesai. Contohnya adalah deduksi alami, pohon kebenaran yang juga dikenal sebagai bukti tablo, dan kalkulus sekuen. Sebagian sistem derivasi dirancang khusus dengan mesin dalam pikiran; misalnya, metode resolusi mudah diterapkan dalam perangkat lunak (tetapi derivasinya pada dasarnya mustahil dipahami). Kebanyakan sistem derivasi lain ini menyajikan derivasi sebagai pohon formula, bukan barisan. Ini memudahkan kita melihat bagian derivasi mana yang bergantung pada bagian lain yang mana."
+      },
+      {
+        "kind": "explain",
+        "title": "Teorema dan Keterturunan",
+        "body": "Jadi, untuk sebuah logika tertentu, seperti logika orde pertama, sistem-sistem derivasi yang berbeda akan memberi penjelasan berbeda tentang apa artinya sebuah kalimat menjadi teorema dan apa artinya sebuah kalimat terturunkan dari kalimat-kalimat lain. Bagaimanapun hal itu dilakukan (lewat derivasi aksiomatik, deduksi alami, derivasi sekuen, pohon kebenaran, sanggahan resolusi), kita ingin relasi-relasi ini cocok dengan gagasan semantik validitas dan konsekuensi semantik. Mari kita tulis $\\vdash \\varphi$ untuk “$\\varphi$ adalah teorema” dan $\\Gamma \\vdash \\varphi$ untuk “$\\varphi$ terturunkan dari $\\Gamma$”. Bagaimanapun $\\vdash$ didefinisikan, kita ingin ia cocok dengan $\\vDash$, yaitu:\n1. $\\vdash \\varphi$ jika dan hanya jika $\\vDash \\varphi$\n2. $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\vDash \\varphi$",
+        "formula": "\\vdash \\varphi \\iff\\; \\vDash \\varphi \\qquad \\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi"
+      },
+      {
+        "kind": "defn",
+        "title": "Kesehatan",
+        "body": "Arah “hanya jika” dari pernyataan di atas disebut kesehatan (soundness). Sebuah sistem derivasi sehat bila keterturunan menjamin konsekuensi semantik (atau validitas). Setiap sistem derivasi yang layak harus sehat; sistem derivasi yang tidak sehat sama sekali tidak berguna. Bagaimanapun juga, seluruh tujuan sebuah derivasi adalah memberikan jaminan sintaktis atas validitas atau konsekuensi semantik. Kita akan membuktikan kesehatan untuk sistem-sistem derivasi yang kita sajikan.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi"
+      },
+      {
+        "kind": "defn",
+        "title": "Kelengkapan",
+        "body": "Arah kebalikannya, arah “jika”, juga penting: ia disebut kelengkapan (completeness). Sebuah sistem derivasi yang lengkap cukup kuat untuk menunjukkan bahwa $\\varphi$ adalah teorema setiap kali $\\varphi$ valid, dan bahwa $\\Gamma \\vdash \\varphi$ setiap kali $\\Gamma \\vDash \\varphi$. Kelengkapan lebih sulit ditegakkan, dan sebagian logika tidak memiliki sistem derivasi yang lengkap. Logika orde pertama memilikinya. Kurt Gödel adalah orang pertama yang membuktikan kelengkapan sebuah sistem derivasi untuk logika orde pertama, dalam disertasinya tahun 1929.",
+        "formula": "\\Gamma \\vDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi"
+      },
+      {
+        "kind": "defn",
+        "title": "Konsistensi",
+        "body": "Konsep lain yang terkait dengan sistem derivasi adalah konsistensi. Sebuah himpunan kalimat disebut tak konsisten bila apa pun juga dapat diturunkan darinya, dan konsisten bila tidak demikian. Ketakkonsistenan adalah padanan sintaktis dari ketakterpenuhan: seperti himpunan yang tak terpenuhkan, himpunan kalimat yang tak konsisten bukan teori yang baik; ia cacat secara mendasar. Himpunan kalimat yang konsisten mungkin tidak benar atau tidak berguna, tetapi setidaknya ia lolos ambang minimal kebergunaan logis itu. Untuk sistem derivasi yang berbeda, definisi spesifik konsistensi himpunan kalimat bisa berbeda, tetapi seperti $\\vdash$, kita ingin konsistensi berimpit dengan padanan semantiknya, yaitu keterpenuhan. Kita ingin selalu berlaku bahwa $\\Gamma$ konsisten jika dan hanya jika ia terpenuhkan. Di sini, arah “hanya jika” sama dengan kelengkapan (konsistensi menjamin keterpenuhan), dan arah “jika” sama dengan kesehatan (keterpenuhan menjamin konsistensi). Sesungguhnya, untuk logika orde pertama klasik, kedua versi kesehatan dan kelengkapan itu setara.",
+        "formula": "\\Gamma \\text{ konsisten} \\iff \\Gamma \\text{ terpenuhkan}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Versi Proposisional",
+        "tag": "novice",
+        "body": "Berkas naskah ini dipakai bersama oleh buku Open Logic tentang logika proposisional dan logika orde pertama; satu-satunya bagian yang berbeda adalah kode berkasnya. Karena itu naskah berbicara tentang kalimat dan menyebut logika orde pertama sebagai contoh. Untuk logika proposisional, bacalah “kalimat” sebagai formula, “valid” sebagai tautologi, dan konsekuensi semantik sebagai $\\Gamma \\vDash \\varphi$ yang didefinisikan lewat valuasi di bab Sintaks dan Semantik. Semua yang dikatakan naskah tentang kesehatan, kelengkapan, dan konsistensi berlaku juga untuk logika proposisional klasik; kelengkapannya dibuktikan di bab Kelengkapan."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Dua Arah Jika dan Hanya Jika",
+        "tag": "novice",
+        "body": "Pernyataan “A jika dan hanya jika B” memuat dua bagian. “A hanya jika B” berarti bila A maka B. “A jika B” berarti bila B maka A. Dengan A sebagai $\\Gamma \\vdash \\varphi$ dan B sebagai $\\Gamma \\vDash \\varphi$, arah “hanya jika” memberi kesehatan dan arah “jika” memberi kelengkapan. Dengan A sebagai “$\\Gamma$ konsisten” dan B sebagai “$\\Gamma$ terpenuhkan”, arah “hanya jika” memberi wujud kelengkapan dan arah “jika” memberi wujud kesehatan. Perhatikan bahwa pemetaannya bertukar tempat, sebab kedua sisinya berupa ingkaran. “Konsisten maka terpenuhkan” setara dengan “tak terpenuhkan maka tak konsisten”: dari fakta semantik ke fakta sintaktis, searah dengan kelengkapan. “Terpenuhkan maka konsisten” setara dengan “tak konsisten maka tak terpenuhkan”: dari fakta sintaktis ke fakta semantik, searah dengan kesehatan."
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh: Semen dan Papan secara Semantik",
+        "tag": "novice",
+        "body": "Ambil $p_0$ untuk “palka depan berisi semen” dan $p_1$ untuk “palka belakang berisi papan kayu”. Formula $(p_0 \\land p_1) \\to p_0$ hanya memuat dua variabel proposisi, jadi nilainya ditentukan oleh empat kemungkinan nilai $p_0$ dan $p_1$. Tabel kebenaran menunjukkan keempat baris bernilai benar, sehingga formula itu tautologi: $\\vDash (p_0 \\land p_1) \\to p_0$.",
+        "formula": "\\begin{array}{cc|c|c} p_0 & p_1 & p_0 \\land p_1 & (p_0 \\land p_1) \\to p_0 \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{F} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh: Semen dan Papan secara Sintaktis",
+        "tag": "novice",
+        "body": "Topik-topik sekilas berikutnya memakai formula yang sama sebagai contoh. Dalam kalkulus sekuen, derivasinya berangkat dari sekuen awal $p_0 \\Rightarrow p_0$, lalu aturan kiri-dan memberi $p_0 \\land p_1 \\Rightarrow p_0$, lalu aturan kanan-jika memberi $\\Rightarrow (p_0 \\land p_1) \\to p_0$. Dalam deduksi alami, kita mengandaikan $p_0 \\land p_1$, menurunkan $p_0$ dengan aturan eliminasi-dan, lalu menggugurkan andaian itu dengan aturan pengenalan-jika. Dalam tablo, kita mulai dari formula itu bertanda salah, lalu menguraikannya sampai cabangnya memuat $p_0$ bertanda benar sekaligus salah. Ketiganya menunjukkan $\\vdash (p_0 \\land p_1) \\to p_0$.",
+        "formula": "\\dfrac{\\dfrac{p_0 \\Rightarrow p_0}{p_0 \\land p_1 \\Rightarrow p_0}\\;{\\land}\\mathrm{L}}{\\Rightarrow (p_0 \\land p_1) \\to p_0}\\;{\\to}\\mathrm{R}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Sistem yang Tidak Sehat",
+        "tag": "novice",
+        "body": "Contoh di luar naskah. Tambahkan ke sebuah sistem aturan “dari $\\varphi \\lor \\psi$ boleh disimpulkan $\\varphi$”. Maka $p_0 \\lor p_1 \\vdash p_0$. Tetapi valuasi $\\mathfrak{v}$ dengan $\\mathfrak{v}(p_0) = \\mathbb{F}$ dan $\\mathfrak{v}(p_1) = \\mathbb{T}$ memenuhi $p_0 \\lor p_1$ dan tidak memenuhi $p_0$, jadi $p_0 \\lor p_1 \\nvDash p_0$. Sistem ini melanggar kesehatan. Satu aturan yang keliru sudah cukup untuk membuat cap “terturunkan” tak lagi menjamin apa pun.",
+        "formula": "p_0 \\lor p_1 \\vdash p_0 \\qquad p_0 \\lor p_1 \\nvDash p_0"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Sehat tetapi Tidak Lengkap",
+        "tag": "novice",
+        "body": "Contoh di luar naskah. Sebuah sistem aksiomatik tanpa aksioma, dengan satu-satunya aturan inferensi “dari $\\varphi \\land \\psi$ boleh disimpulkan $\\varphi$”, adalah sehat: aturan itu tak pernah membawa dari formula benar ke formula salah, sehingga setiap derivasi dari $\\Gamma$ hanya menghasilkan konsekuensi semantik $\\Gamma$. Tetapi derivasi tanpa premis tak punya baris pertama yang sah, jadi tak ada teorema sama sekali. Padahal $p_0 \\to p_0$ valid. Sistem ini tidak lengkap.",
+        "formula": "\\vDash p_0 \\to p_0 \\qquad \\nvdash p_0 \\to p_0"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Mengapa Kesehatan Menjamin Konsistensi",
+        "tag": "novice",
+        "body": "Naskah menyatakan bahwa arah “keterpenuhan menjamin konsistensi” adalah wujud kesehatan. Alasannya, di luar naskah: andaikan $\\Gamma$ terpenuhkan oleh $\\mathfrak{v}$ tetapi tak konsisten. Karena apa pun terturunkan dari $\\Gamma$, maka $\\Gamma \\vdash p_0$ dan $\\Gamma \\vdash \\lnot p_0$. Kesehatan memberi $\\Gamma \\vDash p_0$ dan $\\Gamma \\vDash \\lnot p_0$, sehingga $\\mathfrak{v} \\vDash p_0$ dan $\\mathfrak{v} \\vDash \\lnot p_0$. Ini mustahil, sebab $\\mathfrak{v}$ membenarkan $\\lnot p_0$ tepat ketika ia tidak membenarkan $p_0$. Arah sebaliknya, bahwa konsistensi menjamin keterpenuhan, adalah inti bab Kelengkapan.",
+        "formula": "\\mathfrak{v} \\vDash \\Gamma \\;\\Longrightarrow\\; \\Gamma \\text{ konsisten} \\qquad (\\text{dalam sistem yang sehat})"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Derivasi dan Tabel Kebenaran",
+        "tag": "novice",
+        "body": "Catatan di luar naskah. Dalam logika proposisional, validitas sebuah formula bisa diperiksa secara mekanis lewat tabel kebenaran, karena nilainya hanya bergantung pada variabel yang muncul di dalamnya. Tetapi tabel untuk $n$ variabel punya $2^n$ baris. Derivasi sering jauh lebih pendek dan mencerminkan alasan mengapa sebuah formula benar. Lebih penting lagi, gagasan sistem derivasi, kesehatan, kelengkapan, dan konsistensi terbawa ke logika orde pertama, tempat struktur bisa tak hingga besarnya dan tabel kebenaran tidak tersedia.",
+        "formula": "n \\text{ variabel} \\;\\Longrightarrow\\; 2^n \\text{ baris}"
+      },
+      {
+        "kind": "explain",
+        "title": "Tautan: Konsistensi di Setiap Sistem",
+        "tag": "novice",
+        "body": "Naskah menyebut bahwa definisi spesifik konsistensi bisa berbeda antarsistem. Topik-topik sekilas berikutnya memperlihatkannya. Dalam kalkulus sekuen, $\\Gamma$ tak konsisten bila ada derivasi sekuen $\\Gamma_0 \\Rightarrow$ dengan sisi kanan kosong, untuk suatu $\\Gamma_0$ yang anggotanya dari $\\Gamma$. Dalam deduksi alami dan sistem aksiomatik, $\\Gamma$ tak konsisten bila $\\Gamma \\vdash \\bot$. Dalam tablo, $\\Gamma$ tak konsisten bila ada tablo tertutup untuk sejumlah anggota $\\Gamma$ yang ditandai benar. Di setiap sistem itu, dari himpunan yang tak konsisten memang apa pun bisa diturunkan.",
+        "formula": "\\Gamma_0 \\Rightarrow \\qquad \\Gamma \\vdash \\bot \\qquad \\text{tablo tertutup untuk } \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Tunjukkan Ketaksehatan",
+        "body": "Sebuah sistem punya aturan “dari $\\varphi \\to \\psi$ dan $\\psi$ boleh disimpulkan $\\varphi$”. Tunjukkan bahwa sistem ini tidak sehat dengan memberi $\\Gamma$ dan $\\varphi$ sehingga $\\Gamma \\vdash \\varphi$ tetapi $\\Gamma \\nvDash \\varphi$. Petunjuk: coba $\\Gamma = \\{p_0 \\to p_1, \\; p_1\\}$ dan cari valuasi yang membuat $p_0$ salah."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Dari Ketakkonsistenan ke Ketakterpenuhan",
+        "body": "Andaikan sebuah sistem derivasi sehat, dan $\\Gamma \\vdash \\varphi$ serta $\\Gamma \\vdash \\lnot \\varphi$ untuk suatu formula $\\varphi$. Jelaskan mengapa $\\Gamma$ tak terpenuhkan. Lalu jelaskan dengan kata-katamu sendiri mengapa hasil ini adalah wujud arah “jika” dari $\\Gamma$ konsisten jika dan hanya jika $\\Gamma$ terpenuhkan."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Teorema dan Keterturunan",
+        "body": "Misalkan sebuah sistem sehat dan lengkap. Tunjukkan bahwa $\\vdash \\varphi$ jika dan hanya jika $\\psi \\vdash \\varphi$ untuk setiap formula $\\psi$ yang merupakan tautologi. Petunjuk: pindahkan pertanyaannya ke $\\vDash$, lalu ingat bahwa setiap valuasi memenuhi sebuah tautologi."
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Dua Lentera di Sunda Kelapa",
+        "tag": "novice",
+        "body": "Seluruh topik ini memakai satu latar. Engkong Mursid, juru tally tua yang turun ke setiap palka dengan lentera minyak dan membayangkan setiap kemungkinan isi palka, adalah semantik: pemeriksaan di semua valuasi. Bu Hasnah, yang membaca surat muatan baris demi baris menurut buku pedoman hijau, adalah sistem derivasi; buku pedoman itu sistem aksiomatik, dan formulir-formulir baru di lacinya adalah deduksi alami, tablo, dan kalkulus sekuen. Gerbang Lentera rakitan Kak Wulan adalah pemeriksaan mekanis. Kapal Kurnia Bahari yang lolos dengan palka kosong adalah pelanggaran kesehatan; surat Daeng Baso yang benar tetapi ditolak adalah kekurangan kelengkapan; dan aturan koperasi yang saling bertabrakan adalah himpunan tak konsisten yang sekaligus tak terpenuhkan."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Introduction}\n\nLogics commonly have both a semantics and !!a{derivation}\nsystem. The semantics concerns concepts such as truth, satisfiability,\nvalidity, and entailment.  The purpose of !!{derivation} systems is to\nprovide a purely syntactic method of establishing entailment and\nvalidity.  They are purely syntactic in the sense that a\n!!{derivation} in such a system is a finite syntactic object, usually\na sequence (or other finite arrangement) of !!{sentence}s or\n!!{formula}s.  Good !!{derivation} systems have the property that any\ngiven sequence or arrangement of !!{sentence}s or !!{formula}s can be\nverified mechanically to be ``correct.''\n\nThe simplest (and historically first) !!{derivation} systems for\nfirst-order logic were \\emph{axiomatic}.  A sequence of !!{formula}s\ncounts as !!a{derivation} in such a system if each individual\n!!{formula} in it is either among a fixed set of ``axioms'' or follows\nfrom !!{formula}s coming before it in the sequence by one of a fixed\nnumber of ``inference rules''---and it can be mechanically verified if\n!!a{formula} is an axiom and whether it follows correctly from other\n!!{formula}s by one of the inference rules.  Axiomatic !!{derivation}\nsystems are easy to describe---and also easy to handle\nmeta-theoretically---but !!{derivation}s in them are hard to read and\nunderstand, and are also hard to produce.\n\nOther !!{derivation} systems have been developed with the aim of\nmaking it easier to construct !!{derivation}s or easier to understand\n!!{derivation}s once they are complete.  Examples are natural\ndeduction, truth trees, also known as tableaux proofs, and the sequent\ncalculus.  Some !!{derivation} systems are designed especially with\nmechanization in mind, e.g., the resolution method is easy to\nimplement in software (but its !!{derivation}s are essentially\nimpossible to understand). Most of these other !!{derivation} systems\nrepresent !!{derivation}s as trees of !!{formula}s rather than\nsequences. This makes it easier to see which parts of !!a{derivation}\ndepend on which other parts.\n\nSo for a given logic, such as first-order logic, the different\n!!{derivation} systems will give different explications of what it is\nfor !!a{sentence} to be a \\emph{theorem} and what it means for\n!!a{sentence} to be !!{derivable} from some others. However that is\ndone (via axiomatic !!{derivation}s, natural deductions, sequent\n!!{derivation}s, truth trees, resolution refutations), we want these\nrelations to match the semantic notions of validity and\nentailment. Let's write $\\Proves !A$ for ``$!A$~is a theorem'' and\n``$\\Gamma \\Proves !A$'' for ``$!A$~is !!{derivable} from~$\\Gamma$.''\nHowever $\\Proves$~is defined, we want it to match up with $\\Entails$,\nthat is:\n\\begin{enumerate}\n\\item $\\Proves !A$ if and only if $\\Entails !A$\n\\item $\\Gamma \\Proves !A$ if and only if $\\Gamma \\Entails !A$\n\\end{enumerate}\nThe ``only if'' direction of the above is called\n\\emph{soundness}. !!^a{derivation} system is sound if !!{derivability}\nguarantees entailment (or validity). Every decent !!{derivation}\nsystem has to be sound; unsound !!{derivation} systems are not useful\nat all. After all, the entire purpose of !!a{derivation} is to provide\na syntactic guarantee of validity or entailment. We'll prove soundness\nfor the !!{derivation} systems we present.\n\nThe converse ``if'' direction is also important: it is called\n\\emph{completeness}. A complete !!{derivation} system is strong enough\nto show that $!A$~is a theorem whenever $!A$~is valid, and that\n$\\Gamma \\Proves !A$ whenever $\\Gamma \\Entails !A$.\nCompleteness is harder to establish, and some logics have no complete\n!!{derivation} systems. First-order logic does. Kurt G\\\"odel was the\nfirst one to prove completeness for !!a{derivation} system of\nfirst-order logic in his 1929 dissertation.\n\nAnother concept that is connected to !!{derivation} systems is that of\n\\emph{consistency}. A set of !!{sentence}s is called inconsistent if\nanything whatsoever can be !!{derive}d from it, and consistent\notherwise.  Inconsistency is the syntactic counterpart to\nunsatisfiability: like unsatisfiable sets, inconsistent sets of\n!!{sentence}s do not make good theories, they are defective in a\nfundamental way. Consistent sets of !!{sentence}s may not be true or\nuseful, but at least they pass that minimal threshold of logical\nusefulness.  For different !!{derivation} systems the specific\ndefinition of consistency of sets of !!{sentence}s might differ, but\nlike~$\\Proves$, we want consistency to coincide with its semantic\ncounterpart, satisfiability. We want it to always be the case that\n$\\Gamma$ is consistent if and only if it is satisfiable. Here, the\n``only if'' direction amounts to completeness (consistency guarantees\nsatisfiability), and the ``if'' direction amounts to soundness\n(satisfiability guarantees consistency).  In fact, for classical\nfirst-order logic, the two versions of soundness and completeness are\nequivalent.",
+    "sourceExcerpts": [
+      {
+        "heading": "Semantics and Derivation Systems",
+        "text": "Logics commonly have a semantics and a derivation system. Derivation systems provide a purely syntactic way of establishing entailment and validity: a derivation is a finite syntactic object, and in a good system its correctness can be verified mechanically."
+      },
+      {
+        "heading": "Axiomatic and Other Systems",
+        "text": "The first systems were axiomatic: easy to describe and to study metatheoretically, but hard to read and produce. Natural deduction, tableaux, and the sequent calculus aim at easier construction or understanding, mostly using trees; resolution is easy to implement but hard to understand."
+      },
+      {
+        "heading": "Soundness and Completeness",
+        "text": "Whatever the system, we want $\\vdash \\varphi$ iff $\\vDash \\varphi$, and $\\Gamma \\vdash \\varphi$ iff $\\Gamma \\vDash \\varphi$. The only-if direction is soundness, which every decent system must have; the if direction is completeness, harder to establish (Gödel, 1929, for first-order logic).",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi"
+      },
+      {
+        "heading": "Consistency",
+        "text": "A set is inconsistent if anything whatsoever can be derived from it. Inconsistency is the syntactic counterpart of unsatisfiability, and we want $\\Gamma$ to be consistent iff it is satisfiable: the only-if direction amounts to completeness, the if direction to soundness.",
+        "formula": "\\Gamma \\text{ consistent} \\iff \\Gamma \\text{ satisfiable}"
+      }
+    ]
+  }
+}

@@ -60,3 +60,30 @@ describe("inline LaTeX of propositional logic", () => {
     expect(capturedTokensOf("$\\Gamma \\vDash \\mathbb{T}$")).toEqual(["Γ", "⊨", "𝕋"]);
   });
 });
+
+describe("inline LaTeX of derivation systems and the sequent calculus", () => {
+  it("names the Greek letters of sequents and derivations, also when an index follows", () => {
+    expect(normalizeInlineLatex("$\\Pi, \\Lambda \\Rightarrow \\Theta, \\Xi$")).toBe("Π, Λ ⇒ Θ, Ξ");
+    expect(normalizeInlineLatex("$\\psi, \\varphi, \\theta \\Rightarrow \\chi, \\eta$")).toBe("ψ, φ, θ ⇒ χ, η");
+    expect(normalizeInlineLatex("$\\pi_0, \\pi_1$")).toBe("π_0, π_1");
+  });
+
+  it("writes the calculus and its rule names as plain letters", () => {
+    expect(normalizeInlineLatex("$\\mathbf{LK}$")).toBe("LK");
+    expect(normalizeInlineLatex("${\\to}\\mathrm{L}$")).toBe("→L");
+    expect(normalizeInlineLatex("$\\lnot\\mathrm{R}$")).toBe("¬R");
+  });
+
+  it("drops the braces that only group a connective after a sign of a tableau", () => {
+    expect(normalizeInlineLatex("$\\mathbb{T}{\\land}$")).toBe("𝕋∧");
+    expect(normalizeInlineLatex("$\\mathbb{F}{\\to}$")).toBe("𝔽→");
+    expect(normalizeInlineLatex("$\\Gamma \\cup \\{\\lnot\\varphi\\}$")).toBe("Γ ∪ {¬φ}");
+    expect(normalizeInlineLatex("$\\otimes$")).toBe("⊗");
+  });
+
+  it("draws sequent letters and derivation names as one token each", () => {
+    expect(capturedTokensOf("$\\Pi_1 \\Rightarrow \\Theta'$")).toEqual(["Π_1", "⇒", "Θ'"]);
+    expect(capturedTokensOf("$\\pi_0$")).toEqual(["π_0"]);
+    expect(capturedTokensOf("$\\Xi, \\eta$")).toEqual(["Ξ", "η"]);
+  });
+});

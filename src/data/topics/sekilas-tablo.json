@@ -1,0 +1,1486 @@
+{
+  "sectionId": "prop-prf-tab",
+  "slug": "sekilas-tablo",
+  "partSlug": "logika-proposisional",
+  "chapterSlug": "sistem-derivasi",
+  "title": "Sampai Setiap Cabang Buntu",
+  "originalTitle": "Tableaux",
+  "texPath": "content/first-order-logic/proof-systems/tableaux.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/main/content/first-order-logic/proof-systems/tableaux.tex",
+  "concepts": [
+    {
+      "id": "tb-systems",
+      "kind": "Penjelasan",
+      "label": "Satu Lagi Sistem Derivasi",
+      "formula": "\\Gamma \\vdash \\varphi \\quad \\text{(lewat tablo)} \\qquad \\text{dibandingkan} \\qquad \\Gamma \\vDash \\varphi",
+      "summary": "Sistem derivasi memberi cara yang murni sintaksis untuk menetapkan konsekuensi semantik dan tautologi: sebuah derivasi adalah benda tulisan yang berhingga dan bisa diperiksa secara mekanis. Tablo, yang juga disebut pohon kebenaran, adalah salah satu sistem itu, di samping sistem aksiomatik, deduksi alami, dan kalkulus sekuen. Seperti sistem lainnya, tablo menyusun derivasi sebagai pohon, bukan deretan.",
+      "connectionNote": "Wak Usman punya caranya sendiri untuk memastikan sebuah kabar: ia tidak menebak, ia menelusuri setiap anak sungai sampai jelas ujungnya."
+    },
+    {
+      "id": "tb-signed",
+      "kind": "Definisi",
+      "label": "Formula Bertanda",
+      "formula": "\\mathbb{T}\\varphi \\quad \\text{atau} \\quad \\mathbb{F}\\varphi",
+      "summary": "Banyak sistem derivasi bekerja dengan susunan kalimat. Tablo bekerja dengan formula bertanda. Formula bertanda adalah pasangan yang terdiri atas sebuah tanda nilai kebenaran, yaitu $\\mathbb{T}$ (benar) atau $\\mathbb{F}$ (salah), dan sebuah kalimat. Jadi bentuknya $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$. Tanda itu berlaku untuk seluruh formula yang mengikutinya.",
+      "connectionNote": "Pita emas yang diikat Wak Usman pada patok berarti benar, pita nila berarti salah. Kalimat yang ditulis di patok itu adalah formulanya."
+    },
+    {
+      "id": "tb-tableau",
+      "kind": "Definisi",
+      "label": "Tablo: Pohon yang Bercabang ke Bawah",
+      "formula": "\\text{asumsi} \\;\\longrightarrow\\; \\text{formula bertanda hasil aturan} \\;\\longrightarrow\\; \\cdots",
+      "summary": "Sebuah tablo terdiri atas formula-formula bertanda yang disusun dalam pohon yang bercabang ke bawah. Tablo dimulai dengan sejumlah asumsi, lalu dilanjutkan dengan formula bertanda yang masing-masing diperoleh dari salah satu formula bertanda di atasnya dengan menerapkan salah satu aturan inferensi.",
+      "connectionNote": "Patok-patok pertama di hulu adalah asumsinya. Setiap patok di hilir dipasang karena patok di atasnya memaksa begitu."
+    },
+    {
+      "id": "tb-add-split",
+      "kind": "Penjelasan",
+      "label": "Menambah di Ujung atau Membelah Cabang",
+      "formula": "\\begin{array}{c} \\vdots \\\\ \\mathbb{T}\\varphi \\\\ \\mathbb{T}\\psi \\end{array} \\qquad \\text{atau} \\qquad \\begin{array}{c} \\vdots \\\\ \\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{F}\\psi \\end{array}",
+      "summary": "Setiap aturan mengizinkan kita menambahkan satu atau lebih formula bertanda di ujung sebuah cabang, atau menambahkan dua formula bertanda berdampingan. Dalam kasus kedua, cabang itu terbelah menjadi dua, dan kedua formula bertanda yang ditambahkan menjadi ujung kedua cabang baru.",
+      "connectionNote": "Ada kabar yang hanya memanjangkan jalan setapak. Ada kabar yang membuat anak sungai bercabang dua, dan keduanya harus ditelusuri."
+    },
+    {
+      "id": "tb-subformula",
+      "kind": "Penjelasan",
+      "label": "Aturan Menuju Subformula Langsung",
+      "formula": "\\mathbb{T}(\\varphi \\land \\psi) \\;\\leadsto\\; \\mathbb{T}\\varphi, \\; \\mathbb{T}\\psi",
+      "summary": "Aturan yang diterapkan pada formula bertanda yang majemuk menghasilkan formula bertanda yang merupakan subformula langsung dari formula itu. Aturannya datang berpasangan: satu aturan untuk setiap tanda. Untuk setiap perakit ada aturan bertanda $\\mathbb{T}$ dan aturan bertanda $\\mathbb{F}$.",
+      "connectionNote": "Kalimat panjang di patok hulu selalu dipecah menjadi kalimat-kalimat yang lebih pendek di patok hilir, tidak pernah sebaliknya."
+    },
+    {
+      "id": "tb-rule-tand",
+      "kind": "Definisi",
+      "label": "Aturan T∧",
+      "formula": "\\dfrac{\\mathbb{T}(\\varphi \\land \\psi)}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{T}\\psi\\end{array}} \\;\\; \\mathbb{T}{\\land}",
+      "summary": "Aturan $\\mathbb{T}{\\land}$ berlaku untuk $\\mathbb{T}(\\varphi \\land \\psi)$. Aturan ini mengizinkan kita menambahkan kedua formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$ di ujung cabang mana pun yang memuat $\\mathbb{T}(\\varphi \\land \\psi)$. Cabangnya tidak terbelah: keduanya ditambahkan berurutan di jalan yang sama.",
+      "connectionNote": "Bila benar bahwa kuncup itu mekar dan lalat hijau datang, maka benar kuncup itu mekar dan benar lalat hijau datang: dua patok emas berurutan di satu jalan."
+    },
+    {
+      "id": "tb-rule-fand",
+      "kind": "Definisi",
+      "label": "Aturan F∧",
+      "formula": "\\dfrac{\\mathbb{F}(\\varphi \\land \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{F}\\psi} \\;\\; \\mathbb{F}{\\land}",
+      "summary": "Aturan $\\mathbb{F}{\\land}$ mengizinkan sebuah cabang yang memuat $\\mathbb{F}(\\varphi \\land \\psi)$ dibelah dengan menambahkan $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$ berdampingan. Bila sebuah konjungsi salah, kita tidak tahu bagian mana yang salah, jadi kita memeriksa kedua kemungkinan.",
+      "connectionNote": "Bila salah bahwa kuncup itu mekar dan lalat hijau datang, mungkin kuncupnya belum mekar, mungkin lalatnya belum datang: anak sungai bercabang dua."
+    },
+    {
+      "id": "tb-rule-fif",
+      "kind": "Penjelasan",
+      "label": "Aturan F→ dalam Contoh Naskah",
+      "formula": "\\dfrac{\\mathbb{F}(\\varphi \\to \\psi)}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{F}\\psi\\end{array}} \\;\\; \\mathbb{F}{\\to}",
+      "summary": "Contoh dalam naskah memakai aturan $\\mathbb{F}{\\to}$ tanpa menuliskannya terpisah. Dari bentuk contohnya terbaca: dari $\\mathbb{F}(\\varphi \\to \\psi)$ ditambahkan $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\psi$ di ujung cabang yang sama, tanpa membelah. Sebuah kalimat jika-maka hanya salah bila bagian jika benar dan bagian maka salah. Daftar lengkap aturan dibahas di bab Tablo.",
+      "connectionNote": "Kalau janji “jika bunganya mekar, baunya tercium” ternyata ingkar, satu-satunya cara: bunganya mekar, tetapi baunya tak tercium."
+    },
+    {
+      "id": "tb-closed",
+      "kind": "Definisi",
+      "label": "Tablo Tertutup",
+      "formula": "\\text{setiap cabang memuat } \\mathbb{T}\\varphi \\text{ dan } \\mathbb{F}\\varphi \\text{ (untuk suatu } \\varphi\\text{)}",
+      "summary": "Sebuah tablo tertutup bila setiap cabangnya memuat sepasang formula bertanda yang serasi, yaitu $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk formula $\\varphi$ yang sama. Ujung cabang yang tertutup ditandai dengan $\\otimes$.",
+      "connectionNote": "Bila di satu jalan ada patok emas dan patok nila untuk kalimat yang sama, jalan itu buntu. Tablo tertutup berarti semua anak sungai berakhir di tebing."
+    },
+    {
+      "id": "tb-constants",
+      "kind": "Penjelasan",
+      "label": "Penutup dari Konstanta",
+      "formula": "\\mathbb{F}\\top \\quad \\text{atau} \\quad \\mathbb{T}\\bot \\;\\Longrightarrow\\; \\text{cabang tertutup}",
+      "summary": "Karena bahasa logika proposisional kita memuat konstanta $\\top$ dan $\\bot$, naskah menambahkan dua cara lagi bagi sebuah cabang untuk tertutup: cabang itu memuat $\\mathbb{F}\\top$, atau memuat $\\mathbb{T}\\bot$. Yang selalu benar tak mungkin bertanda salah, dan yang selalu salah tak mungkin bertanda benar.",
+      "connectionNote": "Patok nila pada kalimat “sungai mengalir ke laut”, atau patok emas pada kalimat “ada air yang mengalir ke atas”: jalan itu buntu tanpa perlu pasangan."
+    },
+    {
+      "id": "tb-proves",
+      "kind": "Definisi",
+      "label": "Keterturunan Lewat Tablo",
+      "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada } \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma \\text{ dan tablo tertutup untuk } \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}",
+      "summary": "Relasi $\\vdash$ berdasarkan tablo didefinisikan begini: $\\Gamma \\vdash \\varphi$ jika dan hanya jika ada himpunan berhingga $\\Gamma_0 = \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ sedemikian sehingga ada tablo tertutup untuk asumsi $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Bila $\\Gamma$ kosong, $\\vdash \\varphi$ berarti ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi\\}$ saja.",
+      "connectionNote": "Untuk memastikan sebuah kabar, Wak Usman menandainya nila dulu, menandai bekal yang ia percayai emas, lalu menelusuri. Bila semua jalan buntu, kabar itu tak mungkin salah."
+    },
+    {
+      "id": "tb-refute",
+      "kind": "Penjelasan",
+      "label": "Membuktikan dengan Menyanggah",
+      "formula": "\\mathbb{F}\\varphi \\;\\leadsto\\; \\otimes \\text{ di setiap cabang} \\;\\Longrightarrow\\; \\vdash \\varphi",
+      "summary": "Tafsiran untuk pemula, bukan rumusan naskah: tablo membuktikan dengan cara menyanggah. Kita mengandaikan kesimpulan salah sementara premis benar, lalu menguraikan andaian itu ke bagian-bagiannya. Bila setiap kemungkinan berujung pada kalimat yang sekaligus benar dan salah, andaian itu tidak bisa berdiri. Kepastian bahwa hasil ini sungguh berarti $\\Gamma \\vDash \\varphi$ adalah soal kesehatan (soundness), yang dibuktikan di bab Tablo.",
+      "connectionNote": "Wak Usman tidak mencari bukti bahwa kabar itu benar. Ia mencari tempat berdiri bagi kabar yang salah, dan tak menemukannya."
+    },
+    {
+      "id": "tb-ex",
+      "kind": "Contoh",
+      "label": "Tablo Tertutup untuk (φ ∧ ψ) → φ",
+      "formula": "\\begin{array}{rll} 1. & \\mathbb{F}((\\varphi \\land \\psi) \\to \\varphi) & \\text{asumsi} \\\\ 2. & \\mathbb{T}(\\varphi \\land \\psi) & \\mathbb{F}{\\to}\\; 1 \\\\ 3. & \\mathbb{F}\\varphi & \\mathbb{F}{\\to}\\; 1 \\\\ 4. & \\mathbb{T}\\varphi & \\mathbb{T}{\\land}\\; 2 \\\\ 5. & \\mathbb{T}\\psi & \\mathbb{T}{\\land}\\; 2 \\\\ & \\otimes & \\end{array}",
+      "summary": "Contoh naskah: tablo tertutup yang menunjukkan $\\vdash (\\varphi \\land \\psi) \\to \\varphi$. Mulai dari asumsi $\\mathbb{F}((\\varphi \\land \\psi) \\to \\varphi)$. Aturan $\\mathbb{F}{\\to}$ pada baris 1 memberi $\\mathbb{T}(\\varphi \\land \\psi)$ dan $\\mathbb{F}\\varphi$. Aturan $\\mathbb{T}{\\land}$ pada baris 2 memberi $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$. Satu-satunya cabang kini memuat $\\mathbb{F}\\varphi$ (baris 3) dan $\\mathbb{T}\\varphi$ (baris 4), jadi tertutup.",
+      "connectionNote": "Kabar “jika kuncup mekar dan lalat datang, maka kuncup mekar” ditandai nila, lalu ditelusuri, dan satu-satunya jalan langsung menabrak tebing."
+    },
+    {
+      "id": "tb-ex-split",
+      "kind": "Contoh",
+      "label": "Dua Cabang yang Sama-Sama Buntu",
+      "formula": "\\{\\mathbb{F}(\\varphi \\land \\psi), \\mathbb{T}\\varphi, \\mathbb{T}\\psi\\} \\;\\overset{\\mathbb{F}\\land}{\\leadsto}\\; \\mathbb{F}\\varphi \\otimes \\;\\mid\\; \\mathbb{F}\\psi \\otimes",
+      "summary": "Contoh tambahan di luar naskah, memakai aturan yang disebut naskah. Untuk menunjukkan $\\{\\varphi, \\psi\\} \\vdash \\varphi \\land \\psi$, mulai dari asumsi $\\mathbb{F}(\\varphi \\land \\psi)$, $\\mathbb{T}\\varphi$, $\\mathbb{T}\\psi$. Aturan $\\mathbb{F}{\\land}$ membelah cabang menjadi $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$. Cabang kiri tertutup oleh $\\mathbb{T}\\varphi$, cabang kanan oleh $\\mathbb{T}\\psi$.",
+      "connectionNote": "Anak sungai bercabang dua, dan Wak Usman menelusuri keduanya. Dua-duanya berakhir di tebing, jadi kabar yang dicurigai salah itu tak punya jalan."
+    },
+    {
+      "id": "tb-inconsistent",
+      "kind": "Definisi",
+      "label": "Tak Konsisten dalam Kalkulus Tablo",
+      "formula": "\\Gamma \\text{ tak konsisten} \\iff \\text{ada tablo tertutup untuk } \\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}, \\; \\psi_i \\in \\Gamma",
+      "summary": "Sebuah himpunan $\\Gamma$ tak konsisten dalam kalkulus tablo bila ada tablo tertutup untuk asumsi $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ untuk suatu $\\psi_1, \\dots, \\psi_n \\in \\Gamma$. Tidak ada formula yang ditandai salah: anggota $\\Gamma$ saja, semuanya ditandai benar, sudah cukup untuk membuat setiap cabang buntu.",
+      "connectionNote": "Dua laporan yang masuk ke buku Wak Usman, bila sama-sama dipercaya, membuat setiap jalan buntu tanpa perlu menandai apa pun nila."
+    },
+    {
+      "id": "tb-ex-inc",
+      "kind": "Contoh",
+      "label": "Himpunan yang Buntu Sendiri",
+      "formula": "\\begin{array}{rll} 1. & \\mathbb{T}(\\varphi \\land \\bot) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\varphi & \\mathbb{T}{\\land}\\; 1 \\\\ 3. & \\mathbb{T}\\bot & \\mathbb{T}{\\land}\\; 1 \\\\ & \\otimes & \\end{array}",
+      "summary": "Contoh di luar naskah. Himpunan $\\{\\varphi \\land \\bot\\}$ tak konsisten: dari asumsi $\\mathbb{T}(\\varphi \\land \\bot)$, aturan $\\mathbb{T}{\\land}$ memberi $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\bot$, dan cabang yang memuat $\\mathbb{T}\\bot$ tertutup.",
+      "connectionNote": "Laporan yang menggabungkan kabar biasa dengan kemustahilan langsung membuntukan jalannya sendiri."
+    },
+    {
+      "id": "tb-history",
+      "kind": "Penjelasan",
+      "label": "Beth, Hintikka, dan Smullyan",
+      "formula": "\\text{1950-an: Beth, Hintikka} \\;\\longrightarrow\\; \\text{Smullyan}",
+      "summary": "Tablo ditemukan pada tahun 1950-an secara terpisah oleh Evert Beth dan Jaakko Hintikka, lalu disederhanakan dan dipopulerkan oleh Raymond Smullyan.",
+      "connectionNote": "Cara Wak Usman menelusuri anak sungai tidak ia temukan sendiri: ia mewarisinya dari para pemandu sebelum dia, lalu merapikannya."
+    },
+    {
+      "id": "tb-pros-cons",
+      "kind": "Penjelasan",
+      "label": "Mudah Dipakai, Sulit Dibaca",
+      "formula": "\\text{sistematis} \\;\\Rightarrow\\; \\text{mudah dipakai, mudah diprogram}; \\qquad \\text{tetapi sering sulit dibaca}",
+      "summary": "Tablo sangat mudah dipakai, karena membangun tablo adalah prosedur yang sangat sistematis. Karena sifat sistematis itu, tablo juga cocok untuk diterapkan di komputer. Tetapi tablo sering sulit dibaca, dan kaitannya dengan bukti kadang tidak mudah dilihat. Pendekatannya juga sangat umum: banyak logika lain punya sistem tablo.",
+      "connectionNote": "Dara memprogram langkah-langkah Wak Usman di laptopnya dalam satu malam. Membaca hasil cetakan programnya justru memakan waktu lebih lama."
+    },
+    {
+      "id": "tb-open",
+      "kind": "Penjelasan",
+      "label": "Cabang Terbuka dan Valuasi",
+      "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\text{setiap tablo untuk } \\Gamma \\text{ punya cabang terbuka}",
+      "summary": "Tablo juga membantu kita menemukan valuasi yang memenuhi kalimat atau himpunan kalimat tertentu. Bila himpunannya terpenuhkan, ia tidak punya tablo tertutup: setiap tablo untuknya punya cabang terbuka. Valuasi yang memenuhinya bisa dibaca dari sebuah cabang terbuka, asalkan setiap aturan yang mungkin diterapkan pada cabang itu sudah diterapkan.",
+      "connectionNote": "Anak sungai yang tidak buntu membawa Wak Usman ke tempat nyata, dan tempat itu menunjukkan keadaan yang membuat semua patok di jalannya tepat."
+    },
+    {
+      "id": "tb-sequent",
+      "kind": "Penjelasan",
+      "label": "Kalkulus Sekuen yang Dibalik",
+      "formula": "\\varphi \\Rightarrow \\varphi \\;\\;\\leadsto\\;\\; \\varphi \\land \\psi \\Rightarrow \\varphi \\;\\;\\leadsto\\;\\; \\Rightarrow (\\varphi \\land \\psi) \\to \\varphi",
+      "summary": "Ada kaitan yang sangat dekat antara tablo dan kalkulus sekuen: pada dasarnya, tablo tertutup adalah derivasi kalkulus sekuen yang dipadatkan dan ditulis terbalik. Formula bertanda $\\mathbb{T}$ berperan seperti kalimat di kiri sekuen, dan formula bertanda $\\mathbb{F}$ seperti kalimat di kanan.",
+      "connectionNote": "Derivasi sekuen tumbuh dari pucuk ke akar. Tablo di hutan Kepahiang mengalir dari hulu ke hilir. Isinya mirip, arahnya berlawanan."
+    },
+    {
+      "id": "tb-exercise",
+      "kind": "Latihan",
+      "label": "Coba Sendiri: φ → (ψ → φ)",
+      "formula": "\\vdash \\varphi \\to (\\psi \\to \\varphi) \\;?",
+      "summary": "Latihan di luar naskah: bangun tablo tertutup untuk $\\mathbb{F}(\\varphi \\to (\\psi \\to \\varphi))$ hanya dengan aturan $\\mathbb{F}{\\to}$. Petunjuk: terapkan aturan itu dua kali, lalu cari pasangan yang serasi.",
+      "connectionNote": "Kalimat “jika bunga itu mekar, maka bila lalat datang pun, bunga itu tetap mekar” tak mungkin ditandai nila tanpa membuntukan jalannya."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Proposisional · Bab 8 · Topik 04",
+    "headline": "Andaikan Salah, Lalu Telusuri",
+    "subheadline": "Di hutan perbukitan Kepahiang, Bengkulu, seorang pemandu rafflesia memastikan sebuah kabar dengan cara yang aneh: ia menandainya salah, lalu menelusuri setiap anak sungai yang dibuka oleh andaian itu. Bila semua anak sungai berakhir di tebing, kabar itu tak mungkin salah. Itulah gagasan tablo. Di topik ini kamu belajar menulis formula bertanda 𝕋φ dan 𝔽φ, menambah formula di ujung cabang atau membelah cabang menjadi dua, mengenali cabang yang tertutup karena memuat 𝕋φ sekaligus 𝔽φ, dan membaca arti Γ ⊢ φ dalam kalkulus tablo. Sesudahnya kamu bisa membangun sendiri tablo tertutup untuk (φ ∧ ψ) → φ.",
+    "heroImage": "/images/sekilas-tablo/hero.webp",
+    "takeaways": [
+      {
+        "title": "Formula diberi tanda benar atau salah",
+        "detail": "Tablo tidak bekerja dengan kalimat telanjang, melainkan dengan formula bertanda: $\\mathbb{T}\\varphi$ (benar) atau $\\mathbb{F}\\varphi$ (salah)."
+      },
+      {
+        "title": "Pohon yang tumbuh ke bawah",
+        "detail": "Sebuah tablo dimulai dari asumsi di puncak. Setiap formula di bawahnya diperoleh dari formula di atasnya lewat satu aturan, yang menambah di ujung cabang atau membelahnya menjadi dua."
+      },
+      {
+        "title": "Aturan berpasangan, menuju bagian",
+        "detail": "Setiap perakit punya aturan $\\mathbb{T}$ dan aturan $\\mathbb{F}$, dan aturan selalu menghasilkan subformula langsung. Misalnya $\\mathbb{T}{\\land}$ menambah dua formula, $\\mathbb{F}{\\land}$ membelah cabang."
+      },
+      {
+        "title": "Cabang buntu karena bertentangan",
+        "detail": "Sebuah cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$. Tablo tertutup bila setiap cabangnya tertutup."
+      },
+      {
+        "title": "Membuktikan dengan menyanggah",
+        "detail": "$\\Gamma \\vdash \\varphi$ bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$ bersama $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ dari $\\Gamma$. Andaian bahwa kesimpulan salah tidak punya tempat berdiri."
+      },
+      {
+        "title": "Cabang terbuka menunjuk keadaan",
+        "detail": "Himpunan yang terpenuhkan tak punya tablo tertutup. Dari cabang terbuka yang sudah diuraikan habis, kita bisa membaca valuasi yang memenuhinya."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Ponsel yang Pasti di Dalam Tas",
+      "body": "Kamu yakin ponselmu ada di dalam tas, tetapi tanganmu tidak menemukannya. Temanmu ragu. Bagaimana meyakinkannya? Ada cara yang aneh tetapi ampuh: andaikan saja ponsel itu tidak di dalam tas. Kalau begitu, ia pasti tertinggal di suatu tempat. Tempat yang kamu datangi hari ini cuma dua: warung kopi dan angkot. Jalan pikiranmu bercabang dua.\nCabang pertama: ponsel tertinggal di warung. Tetapi kamu menelepon warung, dan pemiliknya berkata tak ada ponsel di mejamu. Cabang ini bertentangan dengan kenyataan. Buntu. Cabang kedua: ponsel tertinggal di angkot. Tetapi kamu ingat memotret struk pembayaran sesudah turun dari angkot. Ponsel itu masih di tanganmu sesudah angkot pergi. Buntu juga.\nSetiap cabang dari andaian “ponsel tidak di dalam tas” berakhir pada pertentangan. Andaian itu tidak punya tempat berdiri, jadi ponsel itu pasti ada di dalam tas. Kamu merogoh lebih dalam, dan benar, ia terselip di saku dalam. Cara berpikir seperti ini, andaikan salah lalu telusuri setiap cabang sampai buntu, adalah jantung sebuah sistem derivasi yang bernama tablo."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: tablo yang sedang ditelusuri ↔ tablo yang sudah tertutup",
+      "initialTex": "\\mathbb{F}((\\varphi \\land \\psi) \\to \\varphi) \\;\\leadsto\\; \\mathbb{T}(\\varphi \\land \\psi), \\; \\mathbb{F}\\varphi \\;\\leadsto\\; \\; ? \\qquad (\\text{cabang masih terbuka})",
+      "swappedTex": "\\mathbb{F}((\\varphi \\land \\psi) \\to \\varphi) \\;\\leadsto\\; \\mathbb{T}(\\varphi \\land \\psi), \\; \\mathbb{F}\\varphi \\;\\leadsto\\; \\mathbb{T}\\varphi, \\; \\mathbb{T}\\psi \\;\\; \\otimes \\qquad (\\mathbb{T}\\varphi \\text{ dan } \\mathbb{F}\\varphi)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Musim Kuncup Rafflesia",
+        "title": "Pita di Tepi Anak Sungai",
+        "analogy": "Pagi di perbukitan Kepahiang, Bengkulu, kabut turun ke kebun teh dan kebun kopi, lalu menipis di tepi hutan. Di dalam hutan itu tumbuh Rafflesia arnoldii, bunga terbesar di dunia, puspa kebanggaan Bengkulu. Bunga ini tak berdaun, tak bertangkai, dan tak berakar sendiri: ia menumpang pada akar sejenis liana, dan kuncupnya butuh berbulan-bulan untuk membesar, padahal mekarnya hanya beberapa hari. Wak Usman, pemandu rafflesia yang sudah tiga puluh tahun keluar-masuk hutan ini, punya kebiasaan yang membuat tamu heran. Setiap ada kabar bahwa sebuah kuncup sudah mekar, ia tidak langsung percaya dan tidak langsung menolak. Ia menancapkan patok bambu, mengikatkan pita, lalu menelusuri anak sungai satu per satu. Liburan ini Dara, kemenakannya, mahasiswi informatika dari Kota Bengkulu, ikut menginap dengan setumpuk tugas logika.",
+        "explanation": "Bab ini, Sistem Derivasi, memperkenalkan beberapa cara menulis bukti secara murni sintaksis untuk logika proposisional. Di bab sebelumnya kita belajar semantik: valuasi, keterpenuhan, tautologi, dan konsekuensi semantik $\\Gamma \\vDash \\varphi$. Sistem derivasi bertujuan menetapkan hal yang sama tanpa menimbang semua valuasi, cukup dengan memanipulasi tulisan menurut aturan yang bisa diperiksa mesin.\nPengantar bab ini menyebut beberapa sistem: sistem aksiomatik, deduksi alami, kalkulus sekuen, dan tablo, yang juga dikenal sebagai pohon kebenaran (truth trees). Topik ini adalah perkenalan singkat dengan tablo. Kita belum akan mempelajari semua aturannya; itu tugas bab Tablo nanti. Di sini kita belajar bentuk dasarnya: apa yang ditulis, bagaimana pohonnya tumbuh, kapan sebuah cabang dianggap selesai, dan apa artinya sebuah formula terbukti.",
+        "formula": "\\Gamma \\vDash \\varphi \\quad \\text{(semantik: semua valuasi)} \\qquad \\Gamma \\vdash \\varphi \\quad \\text{(derivasi: tulisan yang bisa diperiksa)}",
+        "formulaCaption": "Tablo adalah salah satu cara untuk mendefinisikan $\\vdash$, yang kita harapkan sejalan dengan $\\vDash$.",
+        "image": "/images/sekilas-tablo/hero.webp",
+        "imageCaption": "Senja di punggung Bukit Barisan: anak-anak sungai bercabang menuruni hutan perbukitan Kepahiang, patok bambu berpita emas dan nila di setiap percabangan, kuncup rafflesia merah bata di atas akar liana, dan jauh di bawah, muara Kota Bengkulu yang alur-alurnya berkelip emas dan nila."
+      },
+      {
+        "id": "sec-signed-why",
+        "badge": "Gagasan · Bukan Kalimat Telanjang",
+        "title": "Kabar yang Selalu Diberi Tanda",
+        "analogy": "Di pondok jaga, Dara membuka buku catatan Wak Usman. Ia berharap menemukan daftar kabar: “kuncup di tikungan sungai sudah mekar”, “jalur ke air terjun licin”. Yang ia temukan berbeda. Setiap kabar ditulis bersama satu tanda di depannya, kadang lingkaran emas, kadang lingkaran nila. “Kabar tanpa tanda itu tak berguna, Nak,” kata Wak Usman sambil menuang kopi. “Yang Wak tulis bukan kabarnya saja, tapi apa yang sedang Wak anggap tentang kabar itu. Benar, atau salah. Kadang Wak sengaja menganggap sebuah kabar salah, justru untuk menguji apakah ia benar.”",
+        "explanation": "Banyak sistem derivasi bekerja dengan susunan kalimat. Deduksi alami, misalnya, menyusun kalimat-kalimat dalam pohon, dan setiap kalimat di situ diperlakukan sebagai sesuatu yang sedang diandaikan atau sudah diturunkan.\nTablo berbeda. Tablo bekerja dengan formula bertanda. Setiap baris tablo bukan sekadar kalimat, melainkan kalimat yang disertai keterangan: apakah kita sedang menganggapnya benar, atau sedang menganggapnya salah. Kedua anggapan itu sama penting. Justru anggapan salah yang memberi tablo daya geraknya, seperti akan kita lihat.\nPerhatikan bahwa tanda itu bukan bagian dari bahasa logika proposisional. $\\mathbb{T}$ dan $\\mathbb{F}$ bukan perakit seperti $\\lnot$. Ia adalah catatan di luar formula, yang hanya dipakai di dalam tablo.",
+        "formula": "\\text{kalimat: } \\varphi \\qquad \\text{formula bertanda: } \\mathbb{T}\\varphi, \\; \\mathbb{F}\\varphi",
+        "formulaCaption": "Tablo bekerja dengan pasangan tanda dan kalimat, bukan dengan kalimat saja."
+      },
+      {
+        "id": "sec-signed",
+        "badge": "Definisi · Formula Bertanda",
+        "title": "Pita Emas dan Pita Nila",
+        "analogy": "Di tepi anak sungai, Wak Usman menancapkan patok bambu pertama. Pada patok itu ia menulis dengan spidol tahan air, “Kuncup di tikungan sudah mekar,” lalu mengikatkan pita nila. “Pita emas artinya Wak anggap benar. Pita nila artinya Wak anggap salah,” katanya. “Kalimatnya sama, pitanya bisa beda. Patok ini bukan berarti kuncupnya belum mekar. Artinya, kita sedang menguji: bagaimana kalau kabar itu salah?” Dara memotret patok itu dan menulis di bukunya: pasangan pita dan kalimat.",
+        "explanation": "Formula bertanda adalah pasangan yang terdiri atas sebuah tanda nilai kebenaran dan sebuah kalimat. Tandanya ada dua: $\\mathbb{T}$, dari kata true (benar), dan $\\mathbb{F}$, dari kata false (salah). Jadi setiap formula bertanda berbentuk $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$.\nCara membacanya: $\\mathbb{T}\\varphi$ dibaca “$\\varphi$ bertanda benar”, dan $\\mathbb{F}\\varphi$ dibaca “$\\varphi$ bertanda salah”. Tanda berlaku untuk seluruh formula yang mengikutinya. Jadi $\\mathbb{F}(\\varphi \\land \\psi)$ menandai seluruh konjungsi itu salah, bukan hanya $\\varphi$. Di topik ini kita menulis tanda kurung di sekeliling formula majemuk supaya tidak ada keraguan.\nSecara intuitif, $\\mathbb{T}\\varphi$ menyatakan anggapan bahwa $\\varphi$ benar pada suatu valuasi yang sedang kita bayangkan, dan $\\mathbb{F}\\varphi$ anggapan bahwa $\\varphi$ salah pada valuasi itu.",
+        "formula": "\\mathbb{T}\\varphi \\;\\;(\\varphi \\text{ bertanda benar}) \\qquad \\mathbb{F}\\varphi \\;\\;(\\varphi \\text{ bertanda salah})",
+        "formulaCaption": "Dua tanda, satu kalimat: inilah bahan dasar sebuah tablo.",
+        "image": "/images/sekilas-tablo/section-pita.webp",
+        "imageCaption": "Tangan Wak Usman mengikat pita nila pada patok bambu di tepi anak sungai, sementara pita emas pada patok lain berkibar pelan di seberang batu berlumut."
+      },
+      {
+        "id": "sec-tree",
+        "badge": "Definisi · Bentuk Sebuah Tablo",
+        "title": "Dari Hulu ke Hilir",
+        "analogy": "Wak Usman mengajak Dara menyusuri anak sungai ke arah hilir. Setiap kali ia memasang patok baru, ia menunjuk patok di atasnya. “Patok ini Wak pasang karena patok itu. Tidak ada patok yang muncul sendiri.” Di hulu, ada beberapa patok yang dipasang tanpa alasan dari patok lain. “Itu bekal kita. Kabar yang sedang diuji, dan hal-hal yang sudah kita percayai.” Dari hulu, airnya mengalir turun, kadang lurus, kadang bercabang. Dara menggambar bentuknya di buku: sebuah pohon yang akarnya di atas dan rantingnya ke bawah.",
+        "explanation": "Sebuah tablo terdiri atas formula-formula bertanda yang disusun dalam pohon yang bercabang ke bawah. Ingat dari Teori Himpunan Naif bahwa pohon adalah susunan simpul dengan satu akar, dan cabang adalah jalur yang tak bisa diperpanjang lagi. Di sini akarnya digambar di puncak.\nTablo dimulai dengan sejumlah asumsi, yaitu formula-formula bertanda yang ditulis di puncak tanpa perlu alasan. Sesudah asumsi, tablo dilanjutkan dengan formula bertanda yang masing-masing diperoleh dari salah satu formula bertanda di atasnya dengan menerapkan salah satu aturan inferensi. Setiap baris di bawah asumsi harus bisa menunjuk satu baris di atasnya sebagai asalnya, beserta nama aturan yang dipakai.\nInilah yang membuat tablo bisa diperiksa secara mekanis: untuk setiap baris, cukup dicek apakah aturannya memang mengizinkan baris itu ditulis dari baris yang ditunjuk.",
+        "formula": "\\begin{array}{c} \\text{asumsi } \\mathbb{X}_1, \\dots, \\mathbb{X}_k \\\\ \\downarrow \\\\ \\text{formula bertanda hasil aturan dari baris di atas} \\\\ \\downarrow \\\\ \\cdots \\end{array}",
+        "formulaCaption": "Asumsi di puncak, lalu setiap baris berikutnya lahir dari satu baris di atasnya lewat satu aturan."
+      },
+      {
+        "id": "sec-add-split",
+        "badge": "Penjelasan · Menambah atau Membelah",
+        "title": "Jalan yang Memanjang, Sungai yang Bercabang",
+        "analogy": "Di sebuah tikungan, anak sungai itu terbelah dua oleh batu besar. Wak Usman berhenti. “Ada dua macam kabar,” katanya. “Kabar yang hanya memanjangkan jalan: kalau benar kuncupnya mekar dan lalatnya datang, maka dua-duanya benar, Wak pasang dua patok berurutan di jalan yang sama. Lalu ada kabar yang membelah jalan: kalau salah bahwa kuncupnya mekar dan lalatnya datang, entah kuncupnya yang belum mekar, entah lalatnya yang belum datang. Wak tak tahu yang mana. Jadi Wak pasang satu patok di cabang kiri, satu di cabang kanan, dan dua-duanya harus ditelusuri.”",
+        "explanation": "Setiap aturan tablo bekerja dengan salah satu dari dua cara.\nCara pertama: aturan mengizinkan kita menambahkan satu atau lebih formula bertanda di ujung sebuah cabang. Cabangnya hanya memanjang. Bila ditambahkan dua formula, keduanya berada di jalur yang sama, satu di bawah yang lain.\nCara kedua: aturan mengizinkan kita menambahkan dua formula bertanda berdampingan. Dalam kasus ini cabangnya terbelah menjadi dua, dan kedua formula bertanda yang ditambahkan menjadi ujung kedua cabang baru itu. Sejak titik itu, kedua cabang berjalan sendiri-sendiri. Apa pun yang tertulis di atas titik belah menjadi milik kedua cabang; apa pun yang ditulis sesudahnya di satu cabang tidak berlaku di cabang lain.\nMembelah berarti ada dua kemungkinan, dan tablo tidak memilih salah satunya. Tablo memeriksa keduanya.",
+        "formula": "\\text{memanjang: } \\begin{array}{c} \\vdots \\\\ \\mathbb{X} \\\\ \\mathbb{Y} \\end{array} \\qquad \\text{membelah: } \\begin{array}{c} \\vdots \\\\ \\mathbb{X} \\;\\mid\\; \\mathbb{Y} \\end{array}",
+        "formulaCaption": "Aturan menambah formula di ujung cabang, atau membelah cabang dengan dua formula berdampingan.",
+        "image": "/images/sekilas-tablo/section-cabang.webp",
+        "imageCaption": "Anak sungai di hutan Kepahiang terbelah dua oleh batu besar berlumut; di mulut setiap cabang tertancap satu patok bambu berpita, dan Dara berdiri di batu itu memandang keduanya."
+      },
+      {
+        "id": "sec-subformula",
+        "badge": "Penjelasan · Aturan yang Berpasangan",
+        "title": "Kalimat Panjang Dipecah Menjadi Kalimat Pendek",
+        "analogy": "Dara memperhatikan sesuatu pada patok-patok Wak Usman. Kalimat di patok hulu selalu panjang: “kuncup itu mekar dan lalat hijau datang”. Makin ke hilir, kalimatnya makin pendek: “kuncup itu mekar”, “lalat hijau datang”. “Wak tidak pernah menulis kalimat yang lebih panjang di hilir?” tanyanya. Wak Usman menggeleng. “Untuk apa? Yang Wak cari adalah kabar yang paling sederhana, yang bisa dilihat dengan mata. Kalimat panjang Wak pecah sampai ke bagian-bagiannya.” Lalu ia menambahkan, “Dan untuk setiap macam kalimat, Wak punya dua cara memecah: satu kalau pitanya emas, satu kalau pitanya nila.”",
+        "explanation": "Aturan yang diterapkan pada formula bertanda yang majemuk menghasilkan formula bertanda yang merupakan subformula langsung dari formula itu. Ingat dari bab Sintaks dan Semantik: subformula langsung dari $\\varphi \\land \\psi$ adalah $\\varphi$ dan $\\psi$, dari $\\varphi \\to \\psi$ adalah $\\varphi$ dan $\\psi$, dan dari $\\lnot\\varphi$ adalah $\\varphi$.\nAkibatnya, setiap langkah dalam tablo menurunkan tingkat kerumitan. Formula yang ditulis makin ke bawah makin sederhana, sampai yang tersisa hanya variabel proposisi atau konstanta yang tak bisa diuraikan lagi.\nAturan tablo datang berpasangan, satu aturan untuk masing-masing tanda. Untuk konjungsi ada $\\mathbb{T}{\\land}$ dan $\\mathbb{F}{\\land}$; untuk kondisional ada $\\mathbb{T}{\\to}$ dan $\\mathbb{F}{\\to}$; dan seterusnya. Ini masuk akal: apa yang bisa kita simpulkan dari $\\varphi \\land \\psi$ yang benar berbeda dari apa yang bisa kita simpulkan dari $\\varphi \\land \\psi$ yang salah.",
+        "formula": "\\text{aturan } \\mathbb{T}{\\star} \\text{ dan } \\mathbb{F}{\\star} \\text{ untuk setiap perakit } \\star; \\qquad \\varphi \\star \\psi \\;\\leadsto\\; \\varphi, \\psi",
+        "formulaCaption": "Setiap perakit punya dua aturan, dan hasilnya selalu subformula langsung."
+      },
+      {
+        "id": "sec-and-rules",
+        "badge": "Aturan · T∧ dan F∧",
+        "title": "Dua Patok Berurutan, atau Dua Cabang Berdampingan",
+        "analogy": "Wak Usman memberi contoh di tanah dengan ranting. “Kalau Wak yakin kuncup itu mekar dan lalat hijau datang, berarti Wak yakin kuncupnya mekar, dan Wak yakin lalatnya datang. Dua-duanya. Dua patok emas, satu di bawah yang lain, di jalan yang sama.” Lalu ia menggambar garis yang bercabang. “Kalau Wak anggap salah bahwa kuncup itu mekar dan lalat datang, ya sudah, salah satunya tidak terjadi. Bisa kuncupnya, bisa lalatnya. Patok nila di cabang kiri untuk kuncup, patok nila di cabang kanan untuk lalat.”",
+        "explanation": "Naskah memberi dua aturan sebagai contoh.\nAturan $\\mathbb{T}{\\land}$ berlaku untuk $\\mathbb{T}(\\varphi \\land \\psi)$. Aturan ini mengizinkan kita menambahkan kedua formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$ di ujung cabang mana pun yang memuat $\\mathbb{T}(\\varphi \\land \\psi)$. Cabangnya tidak terbelah. Alasannya: bila sebuah konjungsi benar, kedua bagiannya benar.\nAturan $\\mathbb{F}{\\land}$ mengizinkan sebuah cabang dibelah dengan menambahkan $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$ berdampingan. Alasannya: bila sebuah konjungsi salah, paling sedikit satu bagiannya salah, tetapi kita tidak tahu yang mana. Maka kita membuka satu cabang untuk setiap kemungkinan.\nPerhatikan kata “cabang mana pun yang memuat”. Formula $\\mathbb{T}(\\varphi \\land \\psi)$ bisa berada jauh di atas, di atas beberapa titik belah. Aturannya boleh diterapkan di ujung setiap cabang yang melewati formula itu.",
+        "formula": "\\dfrac{\\mathbb{T}(\\varphi \\land \\psi)}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{T}\\psi\\end{array}} \\; \\mathbb{T}{\\land} \\qquad\\qquad \\dfrac{\\mathbb{F}(\\varphi \\land \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{F}\\psi} \\; \\mathbb{F}{\\land}",
+        "formulaCaption": "$\\mathbb{T}{\\land}$ memanjangkan cabang dengan dua formula; $\\mathbb{F}{\\land}$ membelahnya menjadi dua."
+      },
+      {
+        "id": "sec-closed",
+        "badge": "Definisi · Tablo Tertutup",
+        "title": "Patok Emas dan Patok Nila untuk Kabar yang Sama",
+        "analogy": "Menjelang siang, mereka sampai di cabang anak sungai yang kiri. Di sana Wak Usman menemukan patok yang ia pasang kemarin: “Kuncup di tikungan sudah mekar”, berpita emas, karena kemarin ia memastikannya dengan mata sendiri. Hari ini, di jalan yang sama, ada patok baru dengan kalimat yang persis sama, berpita nila. Wak Usman tertawa. “Nah, ini. Di jalan yang sama, kabar yang sama, Wak anggap benar sekaligus salah. Jalan ini tak bisa diteruskan. Buntu.” Ia mengikat seutas tali melintang di mulut cabang itu.",
+        "explanation": "Sebuah cabang tertutup bila ia memuat sepasang formula bertanda yang serasi: $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk satu formula $\\varphi$ yang sama. Tak ada valuasi yang membuat $\\varphi$ benar sekaligus salah, jadi cabang itu menggambarkan keadaan yang mustahil.\nKarena bahasa kita memuat konstanta $\\top$ dan $\\bot$, naskah menambahkan dua syarat lagi. Cabang juga tertutup bila memuat $\\mathbb{F}\\top$, karena $\\top$ selalu benar, atau bila memuat $\\mathbb{T}\\bot$, karena $\\bot$ selalu salah.\nSebuah tablo disebut tertutup bila setiap cabangnya tertutup. Satu cabang yang tidak tertutup sudah cukup untuk membuat tablo itu tidak tertutup. Ujung cabang yang tertutup biasanya diberi tanda $\\otimes$.\nCatatan untuk pemula: tertutupnya cabang ditentukan oleh bentuk tulisan saja. Kita tidak perlu menghitung nilai kebenaran apa pun; cukup mencari dua baris yang tandanya berlawanan dan formulanya persis sama.",
+        "formula": "\\text{cabang tertutup} \\iff \\text{memuat } \\mathbb{T}\\varphi \\text{ dan } \\mathbb{F}\\varphi, \\text{ atau } \\mathbb{F}\\top, \\text{ atau } \\mathbb{T}\\bot",
+        "formulaCaption": "Tablo tertutup bila setiap cabangnya memenuhi syarat ini.",
+        "image": "/images/sekilas-tablo/section-buntu.webp",
+        "imageCaption": "Cabang anak sungai yang berakhir di kaki tebing batu bertirai pakis; dua patok di tepi air membawa kalimat yang sama, satu berpita emas dan satu berpita nila, dan tali melintang menutup jalannya."
+      },
+      {
+        "id": "sec-proves",
+        "badge": "Definisi · Γ ⊢ φ dengan Tablo",
+        "title": "Tandai Kesimpulan Nila, Tandai Bekal Emas",
+        "analogy": "Di pondok jaga, Dara bertanya bagaimana Wak Usman memastikan sebuah kabar dari kabar-kabar lain yang sudah ia percayai. Wak Usman mengangkat tiga jari. “Pertama, kabar-kabar yang sudah Wak percayai, Wak beri pita emas. Tidak perlu semuanya, cukup yang Wak butuhkan. Kedua, kabar yang mau Wak pastikan, Wak beri pita nila. Ketiga, Wak telusuri. Kalau semua jalan buntu, artinya tak mungkin bekal Wak benar sementara kabar itu salah. Jadi kabar itu pasti, sejauh bekal Wak benar.”",
+        "explanation": "Relasi keterturunan $\\vdash$ berdasarkan tablo didefinisikan sebagai berikut. $\\Gamma \\vdash \\varphi$ jika dan hanya jika ada suatu himpunan berhingga $\\Gamma_0 = \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ sedemikian sehingga ada tablo tertutup untuk asumsi\n$\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$.\nAda tiga hal yang perlu diperhatikan. Pertama, kesimpulan $\\varphi$ ditandai salah, sedangkan premis yang dipakai ditandai benar. Kedua, yang dipakai cukup sebagian berhingga dari $\\Gamma$, walaupun $\\Gamma$ sendiri boleh tak berhingga; sebuah tablo selalu berhingga, jadi hanya bisa memakai berhingga banyak asumsi. Ketiga, bila $\\Gamma_0$ kosong, asumsinya hanya $\\mathbb{F}\\varphi$; bila tablo untuk $\\{\\mathbb{F}\\varphi\\}$ tertutup, kita menulis $\\vdash \\varphi$ dan berkata $\\varphi$ adalah teorema.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\exists \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma : \\text{ada tablo tertutup untuk } \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}",
+        "formulaCaption": "Kesimpulan bertanda salah, premis bertanda benar, dan semua cabang harus buntu."
+      },
+      {
+        "id": "sec-refute",
+        "badge": "Gagasan · Bukti sebagai Sanggahan",
+        "title": "Mencari Tempat Berdiri bagi Kabar yang Salah",
+        "analogy": "Dara mengerutkan dahi. “Wak, aneh. Wak mau membuktikan kabar itu benar, tapi yang Wak telusuri justru kemungkinan kabar itu salah.” Wak Usman mengangguk. “Justru begitu. Kalau kabar itu memang bisa salah, pasti ada satu jalan di hutan ini yang membawa ke keadaan di mana ia salah, dan jalan itu tak akan buntu. Wak cari jalan itu sungguh-sungguh, di setiap cabang. Kalau setelah dicari ke mana-mana tetap tak ada, ya sudah: kabar itu tak punya tempat untuk salah.”",
+        "explanation": "Tafsiran berikut membantu pemula, tetapi bukan rumusan naskah. Tablo membuktikan dengan cara menyanggah. Asumsi $\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ menggambarkan sebuah keadaan yang kita bayangkan: semua premis benar, kesimpulan salah. Setiap aturan menguraikan keadaan itu ke bagian-bagiannya. Ketika aturan membelah cabang, ada dua kemungkinan cara keadaan itu bisa terwujud, dan kita memeriksa keduanya.\nBila setiap cabang tertutup, setiap kemungkinan berakhir pada sesuatu yang mustahil: sebuah formula yang benar sekaligus salah, $\\top$ yang salah, atau $\\bot$ yang benar. Jadi keadaan yang kita bayangkan tidak mungkin terjadi.\nTafsiran ini menjelaskan mengapa kita berharap tablo tertutup menjamin $\\Gamma \\vDash \\varphi$. Jaminan itu namanya kesehatan (soundness), dan pembuktiannya yang cermat menunggu di bab Tablo. Seperti kata pengantar bab ini, setiap sistem derivasi yang layak harus sehat.",
+        "formula": "\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\} \\text{ tertutup} \\;\\overset{\\text{(kesehatan)}}{\\Longrightarrow}\\; \\{\\psi_1, \\dots, \\psi_n\\} \\vDash \\varphi",
+        "formulaCaption": "Bila andaian “premis benar, kesimpulan salah” buntu di setiap cabang, kesimpulan itu terbawa oleh premisnya."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh · ⊢ (φ ∧ ψ) → φ",
+        "title": "Satu Jalan, Langsung Menabrak Tebing",
+        "analogy": "Dara mencoba sendiri dengan kabar yang paling sederhana. Ia menulis di patok: “Jika kuncup itu mekar dan lalat hijau datang, maka kuncup itu mekar,” dan mengikat pita nila. “Kalau kalimat jika-maka ini salah,” kata Wak Usman, “berarti bagian jika-nya terjadi dan bagian maka-nya tidak.” Dara memasang dua patok: emas untuk “kuncup mekar dan lalat datang”, nila untuk “kuncup mekar”. Lalu patok emas itu ia pecah: emas untuk “kuncup mekar”, emas untuk “lalat datang”. Ia berhenti. Di jalan yang sama, “kuncup mekar” kini berpita nila dan berpita emas.",
+        "explanation": "Inilah contoh dari naskah: tablo tertutup yang menunjukkan $\\vdash (\\varphi \\land \\psi) \\to \\varphi$. Setiap baris diberi nomor dan alasan.\nBaris 1 adalah asumsi $\\mathbb{F}((\\varphi \\land \\psi) \\to \\varphi)$. Baris 2 dan 3 diperoleh dengan aturan $\\mathbb{F}{\\to}$ dari baris 1: $\\mathbb{T}(\\varphi \\land \\psi)$ dan $\\mathbb{F}\\varphi$. Baris 4 dan 5 diperoleh dengan aturan $\\mathbb{T}{\\land}$ dari baris 2: $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$.\nTablo ini hanya punya satu cabang, karena tidak ada aturan yang membelah. Cabang itu memuat $\\mathbb{F}\\varphi$ di baris 3 dan $\\mathbb{T}\\varphi$ di baris 4. Maka cabangnya tertutup, dan karena itu satu-satunya cabang, tablonya tertutup. Asumsinya hanya $\\mathbb{F}$ dari kesimpulan, jadi menurut definisi, $\\vdash (\\varphi \\land \\psi) \\to \\varphi$.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}((\\varphi \\land \\psi) \\to \\varphi) & \\text{asumsi} \\\\ 2. & \\mathbb{T}(\\varphi \\land \\psi) & \\mathbb{F}{\\to}\\; 1 \\\\ 3. & \\mathbb{F}\\varphi & \\mathbb{F}{\\to}\\; 1 \\\\ 4. & \\mathbb{T}\\varphi & \\mathbb{T}{\\land}\\; 2 \\\\ 5. & \\mathbb{T}\\psi & \\mathbb{T}{\\land}\\; 2 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Tablo tertutup dari naskah: baris 3 dan 4 adalah pasangan yang serasi."
+      },
+      {
+        "id": "sec-example-read",
+        "badge": "Penjelasan · Membaca Contoh Baris demi Baris",
+        "title": "Mengapa Jika-Maka yang Salah Tidak Bercabang",
+        "analogy": "“Wak, kenapa jika-maka yang salah tidak membelah jalan, padahal dan yang salah membelah?” tanya Dara. Wak Usman berpikir sebentar. “Coba ingat janji Wak kemarin: kalau hujan reda, Wak antar kau ke air terjun. Kapan Wak ingkar janji? Hanya kalau hujannya reda, tapi Wak tidak mengantar. Cuma satu keadaan. Tidak ada pilihan, jadi tidak ada cabang.” Dara mengangguk pelan. “Sedangkan kalau Wak bilang hujan reda dan Wak mengantar, lalu ternyata itu salah, bisa jadi hujannya yang tidak reda, bisa jadi Wak yang tidak mengantar.”",
+        "explanation": "Contoh naskah memakai aturan $\\mathbb{F}{\\to}$ tanpa menuliskannya terpisah. Dari bentuk contohnya terbaca: dari $\\mathbb{F}(\\varphi \\to \\psi)$ ditambahkan $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\psi$, berurutan di cabang yang sama.\nAlasannya berasal dari tabel kebenaran kondisional di bab Sintaks dan Semantik: $\\varphi \\to \\psi$ salah pada sebuah valuasi hanya dalam satu keadaan, yaitu bila $\\varphi$ benar dan $\\psi$ salah. Karena keadaannya tunggal, aturannya tidak membelah.\nBandingkan dengan $\\mathbb{F}{\\land}$: $\\varphi \\land \\psi$ salah dalam tiga keadaan, dan semuanya tercakup oleh dua kemungkinan, $\\varphi$ salah atau $\\psi$ salah. Karena ada dua kemungkinan, aturannya membelah.\nUrutan langkah dalam contoh juga bukan kebetulan. Kita mulai dari satu-satunya formula yang ada, lalu menguraikan formula majemuk yang baru muncul, sampai hanya tersisa formula yang paling sederhana. Pada saat itu kita mencari pasangan yang serasi.",
+        "formula": "\\mathbb{F}(\\varphi \\to \\psi) \\;\\leadsto\\; \\mathbb{T}\\varphi, \\; \\mathbb{F}\\psi \\qquad (\\text{satu-satunya cara kondisional salah})",
+        "formulaCaption": "Aturan $\\mathbb{F}{\\to}$ memanjangkan cabang tanpa membelahnya; daftar lengkap aturan ada di bab Tablo."
+      },
+      {
+        "id": "sec-split-example",
+        "badge": "Pengayaan · Dua Cabang Buntu",
+        "title": "Anak Sungai Kiri dan Kanan Sama-Sama Berakhir di Tebing",
+        "analogy": "Sore hari, seorang tamu dari Jakarta bertanya, “Pak, kuncup di tikungan sudah mekar, dan jalurnya sudah dibuka. Jadi bisa saya bilang kuncupnya mekar dan jalurnya dibuka?” Pertanyaan yang lucu, tetapi Wak Usman menjawabnya serius. Ia memberi pita emas pada dua kabar pertama, dan pita nila pada kabar gabungannya. Pita nila pada kalimat dan membelah anak sungai: cabang kiri “kuncup belum mekar”, cabang kanan “jalur belum dibuka”. Di cabang kiri sudah ada pita emas “kuncup mekar”. Buntu. Di cabang kanan sudah ada pita emas “jalur dibuka”. Buntu juga.",
+        "explanation": "Contoh tambahan di luar naskah, memakai hanya aturan yang disebut naskah. Kita tunjukkan $\\{\\varphi, \\psi\\} \\vdash \\varphi \\land \\psi$.\nAsumsinya $\\mathbb{F}(\\varphi \\land \\psi)$, $\\mathbb{T}\\varphi$, dan $\\mathbb{T}\\psi$ (baris 1 sampai 3). Aturan $\\mathbb{F}{\\land}$ pada baris 1 membelah cabang: di kiri $\\mathbb{F}\\varphi$, di kanan $\\mathbb{F}\\psi$ (baris 4).\nCabang kiri memuat $\\mathbb{T}\\varphi$ (baris 2) dan $\\mathbb{F}\\varphi$ (baris 4 kiri), jadi tertutup. Cabang kanan memuat $\\mathbb{T}\\psi$ (baris 3) dan $\\mathbb{F}\\psi$ (baris 4 kanan), jadi tertutup juga. Kedua cabang tertutup, maka tablonya tertutup.\nPerhatikan bahwa baris 2 dan 3, yang ditulis di atas titik belah, menjadi milik kedua cabang. Itulah sebabnya keduanya bisa dipakai untuk menutup cabang yang berbeda.",
+        "formula": "\\begin{array}{rcl} 1. & \\mathbb{F}(\\varphi \\land \\psi) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\varphi & \\text{asumsi} \\\\ 3. & \\mathbb{T}\\psi & \\text{asumsi} \\\\ 4. & \\mathbb{F}\\varphi \\;\\otimes \\quad\\mid\\quad \\mathbb{F}\\psi \\;\\otimes & \\mathbb{F}{\\land}\\; 1 \\end{array}",
+        "formulaCaption": "Satu aturan membelah, dan kedua cabang tertutup oleh asumsi yang berbeda."
+      },
+      {
+        "id": "sec-inconsistent",
+        "badge": "Definisi · Tak Konsisten",
+        "title": "Dua Laporan yang Membuntukan Semua Jalan",
+        "analogy": "Malamnya, ponsel Wak Usman berdering dua kali. Pesan pertama dari pemandu di desa sebelah: “Kuncup di tikungan sudah mekar.” Pesan kedua dari seorang pemuda yang lewat: “Kuncup di tikungan belum mekar.” Wak Usman memberi pita emas pada keduanya, sebab keduanya datang sebagai kabar yang dipercaya. Ia tidak perlu menandai apa pun dengan pita nila. Dua patok emas itu saja sudah saling bertabrakan begitu diurai. “Kalau dua kabar ini dipercaya bersama-sama, tak ada jalan yang tidak buntu,” katanya. “Kumpulan kabar ini rusak.”",
+        "explanation": "Naskah juga mendefinisikan konsistensi. Sebuah himpunan $\\Gamma$ tak konsisten dalam kalkulus tablo bila ada tablo tertutup untuk asumsi $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ untuk suatu $\\psi_1, \\dots, \\psi_n \\in \\Gamma$. Himpunan yang tidak tak konsisten disebut konsisten.\nBedanya dengan definisi $\\Gamma \\vdash \\varphi$: di sini tak ada kesimpulan yang ditandai salah. Anggota $\\Gamma$ saja, semuanya ditandai benar, sudah membuat setiap cabang buntu.\nContoh di luar naskah: $\\{\\varphi \\land \\bot\\}$ tak konsisten. Dari asumsi $\\mathbb{T}(\\varphi \\land \\bot)$, aturan $\\mathbb{T}{\\land}$ memberi $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\bot$, dan cabang yang memuat $\\mathbb{T}\\bot$ tertutup. Contoh di cerita, $\\{p_0, \\lnot p_0\\}$, juga tak konsisten, tetapi tablonya memerlukan aturan $\\mathbb{T}{\\lnot}$ (dari $\\mathbb{T}\\lnot\\varphi$ tambahkan $\\mathbb{F}\\varphi$), yang baru dibahas di bab Tablo.\nPengantar bab ini menjelaskan mengapa konsep ini penting: kita ingin $\\Gamma$ konsisten tepat bila $\\Gamma$ terpenuhkan.",
+        "formula": "\\Gamma \\text{ tak konsisten} \\iff \\exists \\psi_1, \\dots, \\psi_n \\in \\Gamma : \\text{ada tablo tertutup untuk } \\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}",
+        "formulaCaption": "Tanpa formula bertanda salah, hanya anggota $\\Gamma$ yang ditandai benar."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Sejarah · Beth, Hintikka, Smullyan",
+        "title": "Cara Menelusuri yang Diwariskan",
+        "analogy": "Dara bertanya dari siapa Wak Usman belajar cara menelusuri ini. “Dari dua orang tua di dua desa berbeda,” jawabnya. “Mereka tidak saling kenal, tapi caranya mirip. Satu menandai dengan daun, satu dengan simpul rotan. Lalu ada pemandu muda dari kota yang merapikan semuanya: dua macam pita saja, aturannya ditulis di selembar kertas, dan semua pemandu baru bisa belajar dalam sehari.” Dara tersenyum. Ceritanya, tanpa disengaja, mirip sejarah yang ia baca di catatan kuliahnya.",
+        "explanation": "Tablo ditemukan pada tahun 1950-an, secara terpisah, oleh Evert Beth, ahli logika Belanda, dan Jaakko Hintikka, ahli logika Finlandia. Keduanya sampai pada gagasan yang serupa tanpa bekerja sama.\nSesudah itu, tablo disederhanakan dan dipopulerkan oleh Raymond Smullyan, ahli logika Amerika yang juga terkenal dengan buku-buku teka-teki logikanya. Bentuk tablo dengan formula bertanda $\\mathbb{T}$ dan $\\mathbb{F}$ yang kita pelajari di sini adalah bentuk yang dipopulerkan Smullyan.\nBandingkan dengan sistem lain di bab ini: kalkulus sekuen ditemukan Gerhard Gentzen pada tahun 1930-an, deduksi alami juga lahir pada tahun 1930-an (Gentzen dan Stanisław Jaśkowski), dan sistem aksiomatik adalah yang paling tua, dari Frege dan Hilbert. Jadi tablo adalah yang paling muda di antara keempatnya.",
+        "formula": "\\text{1950-an: Beth, Hintikka (terpisah)} \\;\\longrightarrow\\; \\text{Smullyan (menyederhanakan, mempopulerkan)}",
+        "formulaCaption": "Dua penemu yang bekerja terpisah, lalu satu orang yang merapikan."
+      },
+      {
+        "id": "sec-pros-cons",
+        "badge": "Penilaian · Kekuatan dan Kelemahan",
+        "title": "Mudah Dikerjakan, Sulit Dibaca",
+        "analogy": "Malam itu Dara menulis program di laptopnya. Langkah Wak Usman ternyata mudah diterjemahkan ke kode: ambil formula yang belum diurai, terapkan aturannya, tambahkan atau belah, periksa apakah ada pasangan serasi, ulangi. Dalam dua jam programnya jalan. Tetapi ketika ia mencetak hasilnya untuk kalimat yang agak panjang, yang keluar adalah pohon berhalaman-halaman, penuh tanda emas dan nila. Ia tahu tablonya tertutup. Ia tidak tahu, hanya dengan membacanya, mengapa kalimat itu benar. Wak Usman melirik layar. “Begitulah. Menelusurinya gampang. Menceritakannya kembali yang susah.”",
+        "explanation": "Naskah menilai tablo dengan jujur. Kekuatannya: tablo sangat mudah dipakai, karena membangun tablo adalah prosedur yang sangat sistematis. Pada setiap langkah, pilihannya sedikit: formula mana yang hendak diuraikan berikutnya. Aturannya sendiri tidak meminta kecerdikan.\nKarena sifat sistematis itu, tablo juga cocok untuk diterapkan di komputer. Banyak program pembukti otomatis memakai gagasan tablo.\nKelemahannya: tablo sering sulit dibaca, dan kaitannya dengan bukti kadang tidak mudah dilihat. Tablo tertutup menjamin sebuah kalimat terbukti, tetapi tidak selalu menjelaskan alasannya seperti bukti yang ditulis manusia.\nSatu hal lagi: pendekatan tablo sangat umum. Banyak logika yang berbeda, bukan hanya logika klasik, punya sistem tablo sendiri.",
+        "formula": "\\text{sistematis} \\;\\Rightarrow\\; \\text{mudah dipakai dan diprogram} \\qquad \\text{tetapi: sering sulit dibaca}",
+        "formulaCaption": "Penilaian naskah: kekuatan dan kelemahan tablo berasal dari sifat yang sama."
+      },
+      {
+        "id": "sec-open",
+        "badge": "Penjelasan · Cabang Terbuka",
+        "title": "Anak Sungai yang Membawa ke Tempat Nyata",
+        "analogy": "“Wak, bagaimana kalau ada satu cabang yang tidak buntu?” Wak Usman tersenyum lebar. “Itu malah yang paling Wak suka. Cabang yang tidak buntu, kalau sudah Wak telusuri sampai habis, selalu membawa ke tempat nyata. Dan tempat itu menunjukkan keadaan di mana semua patok di jalan itu tepat: yang berpita emas memang terjadi, yang berpita nila memang tidak.” Ia menunjuk ke luar jendela, ke arah hutan yang gelap. “Kabar yang Wak tandai nila ternyata punya tempat untuk salah. Jalannya ada.”",
+        "explanation": "Tablo juga membantu kita menemukan valuasi yang memenuhi sebuah kalimat atau himpunan kalimat. Naskah menjelaskan hubungannya.\nBila sebuah himpunan terpenuhkan, himpunan itu tidak punya tablo tertutup. Artinya, setiap tablo untuknya punya cabang terbuka, yaitu cabang yang tidak tertutup.\nValuasi yang memenuhinya bisa dibaca dari sebuah cabang terbuka, asalkan setiap aturan yang mungkin diterapkan pada cabang itu sudah diterapkan. Cara membacanya, secara garis besar: untuk setiap variabel proposisi $p$, bila $\\mathbb{T}p$ ada di cabang itu, valuasinya memberi $p$ nilai benar, dan bila $\\mathbb{F}p$ ada, memberi nilai salah. Karena cabangnya terbuka, tak ada variabel yang mendapat dua nilai.\nSyarat “semua aturan sudah diterapkan” penting. Cabang yang terbuka hanya karena kita berhenti terlalu cepat belum memberi valuasi apa pun.",
+        "formula": "\\text{cabang terbuka, semua aturan diterapkan:} \\quad \\mathbb{T}p \\Rightarrow \\mathfrak{v}(p) = \\mathbb{T}, \\quad \\mathbb{F}p \\Rightarrow \\mathfrak{v}(p) = \\mathbb{F}",
+        "formulaCaption": "Dari cabang terbuka yang sudah diuraikan habis, valuasi yang memenuhi asumsi bisa dibaca."
+      },
+      {
+        "id": "sec-open-example",
+        "badge": "Pengayaan · Membaca Valuasi",
+        "title": "Bau Busuk dari Bunga yang Lain",
+        "analogy": "Esok paginya serombongan tamu datang membawa keyakinan: “Kalau kuncupnya mekar atau bau busuknya tercium, berarti kuncupnya mekar. Kami sudah mencium baunya dari jalan.” Wak Usman menandai keyakinan itu nila. Jika-maka yang salah memberi: emas untuk “kuncup mekar atau bau tercium”, nila untuk “kuncup mekar”. Atau yang benar membelah jalan: cabang kiri, emas untuk “kuncup mekar”, buntu karena bertabrakan dengan nila. Cabang kanan, emas untuk “bau tercium”, tidak buntu. Mereka menelusuri cabang kanan dan menemukan bunga bangkai yang sedang mekar di balik rumpun bambu, sementara kuncup rafflesia di tikungan masih tertutup rapat.",
+        "explanation": "Contoh di luar naskah, memakai aturan $\\mathbb{T}{\\lor}$ dari bab Tablo: dari $\\mathbb{T}(\\varphi \\lor \\psi)$, belah cabang menjadi $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$.\nAmbil $p_0$: kuncup mekar, dan $p_1$: bau busuk tercium. Asumsi $\\mathbb{F}((p_0 \\lor p_1) \\to p_0)$. Aturan $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}(p_0 \\lor p_1)$ dan $\\mathbb{F}p_0$. Aturan $\\mathbb{T}{\\lor}$ membelah: kiri $\\mathbb{T}p_0$, tertutup oleh $\\mathbb{F}p_0$; kanan $\\mathbb{T}p_1$, terbuka.\nSemua aturan yang bisa diterapkan pada cabang kanan sudah diterapkan, jadi kita membaca valuasinya: $\\mathfrak{v}(p_1) = \\mathbb{T}$ dan $\\mathfrak{v}(p_0) = \\mathbb{F}$. Pada valuasi ini, $p_0 \\lor p_1$ benar dan $p_0$ salah, jadi $(p_0 \\lor p_1) \\to p_0$ salah. Kalimat itu bukan tautologi, dan cabang terbuka menunjukkan sebabnya: bau busuk bisa datang dari bunga lain.",
+        "formula": "\\mathbb{F}((p_0 \\lor p_1) \\to p_0) \\;\\leadsto\\; \\mathbb{T}(p_0 \\lor p_1), \\mathbb{F}p_0 \\;\\leadsto\\; \\mathbb{T}p_0 \\otimes \\;\\mid\\; \\mathbb{T}p_1 \\;(\\text{terbuka}: \\mathfrak{v}(p_0) = \\mathbb{F}, \\mathfrak{v}(p_1) = \\mathbb{T})",
+        "formulaCaption": "Cabang terbuka menunjuk valuasi yang membuat kalimat itu salah."
+      },
+      {
+        "id": "sec-sequent",
+        "badge": "Tautan · Kalkulus Sekuen",
+        "title": "Pohon yang Sama, Dibaca dari Arah Berlawanan",
+        "analogy": "Dara membuka catatan kuliahnya tentang kalkulus sekuen. Di sana, bukti untuk kalimat yang sama ditulis dari atas ke bawah juga, tetapi dimulai dari yang paling sederhana dan berakhir di kalimat yang dibuktikan. Ia membandingkannya dengan tablo yang baru ia buat bersama Wak Usman, lalu membalik bukunya. “Wak, lihat. Ini jalan yang sama. Yang satu mendaki dari muara ke hulu, yang satu menghilir dari hulu ke muara.” Wak Usman memiringkan kepala. “Ya, sungai memang begitu. Dari mana kau berdiri, arahnya lain, airnya sama.”",
+        "explanation": "Naskah menutup dengan catatan bahwa ada kaitan yang sangat dekat antara tablo dan kalkulus sekuen: pada dasarnya, tablo tertutup adalah derivasi kalkulus sekuen yang dipadatkan dan ditulis terbalik.\nPengayaan untuk melihatnya pada contoh. Derivasi sekuen untuk $(\\varphi \\land \\psi) \\to \\varphi$ di topik kalkulus sekuen berjalan $\\varphi \\Rightarrow \\varphi$, lalu $\\varphi \\land \\psi \\Rightarrow \\varphi$, lalu $\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi$. Baca tablonya dari atas, dan kumpulkan formula bertanda $\\mathbb{T}$ di kiri dan $\\mathbb{F}$ di kanan. Baris 1 memberi $\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi$. Baris 1 sampai 3 memberi $\\varphi \\land \\psi \\Rightarrow \\varphi$. Baris 4 dan 5 memberi $\\varphi, \\psi \\Rightarrow \\varphi$, sekuen yang punya $\\varphi$ di kedua sisi.\nJadi setiap cabang tablo berpadanan dengan sebuah sekuen, dan cabang tertutup berpadanan dengan sekuen yang punya formula yang sama di kiri dan kanan. Rinciannya, termasuk peran pelemahan, dibahas di bab-bab berikutnya.",
+        "formula": "\\mathbb{T} \\text{ di kiri}, \\; \\mathbb{F} \\text{ di kanan}: \\quad \\Rightarrow (\\varphi \\land \\psi) \\to \\varphi \\;\\;\\leadsto\\;\\; \\varphi \\land \\psi \\Rightarrow \\varphi \\;\\;\\leadsto\\;\\; \\varphi, \\psi \\Rightarrow \\varphi",
+        "formulaCaption": "Dibaca dari atas ke bawah, tablo menelusuri derivasi sekuen dari akar ke pucuk."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Kuncup yang Tetap Mekar Walau Lalat Datang",
+        "analogy": "Sebelum pulang ke Kota Bengkulu, Dara diberi satu teka-teki oleh Wak Usman. “Kalau kuncup itu mekar, maka kalaupun lalat datang, kuncup itu tetap mekar. Coba kau tandai nila, lalu telusuri. Wak tunggu di bus.” Dara menancapkan patok di halaman pondok, mengikat pita nila, dan mulai menghitung berapa patok yang ia butuhkan sebelum jalannya buntu.",
+        "explanation": "Latihan di luar naskah. Tunjukkan $\\vdash \\varphi \\to (\\psi \\to \\varphi)$ dengan membangun tablo tertutup, hanya memakai aturan $\\mathbb{F}{\\to}$.\nJawaban: Baris 1, asumsi $\\mathbb{F}(\\varphi \\to (\\psi \\to \\varphi))$. Dengan $\\mathbb{F}{\\to}$ pada baris 1: baris 2 $\\mathbb{T}\\varphi$, baris 3 $\\mathbb{F}(\\psi \\to \\varphi)$. Dengan $\\mathbb{F}{\\to}$ pada baris 3: baris 4 $\\mathbb{T}\\psi$, baris 5 $\\mathbb{F}\\varphi$. Satu-satunya cabang memuat $\\mathbb{T}\\varphi$ (baris 2) dan $\\mathbb{F}\\varphi$ (baris 5), jadi tertutup.\nLatihan kedua: tunjukkan $\\{\\varphi \\land \\psi\\} \\vdash \\psi$. Jawaban: asumsi $\\mathbb{F}\\psi$ dan $\\mathbb{T}(\\varphi \\land \\psi)$; aturan $\\mathbb{T}{\\land}$ memberi $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$; cabangnya memuat $\\mathbb{F}\\psi$ dan $\\mathbb{T}\\psi$, jadi tertutup.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}(\\varphi \\to (\\psi \\to \\varphi)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\varphi & \\mathbb{F}{\\to}\\; 1 \\\\ 3. & \\mathbb{F}(\\psi \\to \\varphi) & \\mathbb{F}{\\to}\\; 1 \\\\ 4. & \\mathbb{T}\\psi & \\mathbb{F}{\\to}\\; 3 \\\\ 5. & \\mathbb{F}\\varphi & \\mathbb{F}{\\to}\\; 3 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Dua kali $\\mathbb{F}{\\to}$, lalu baris 2 dan 5 menutup cabangnya."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Dari Hutan ke Muara",
+        "analogy": "Di bus menuju Kota Bengkulu, jalan berkelok menuruni Bukit Barisan, dan dari jendela Dara melihat sungai-sungai kecil bergabung menjadi satu, lalu di dekat pantai menyebar lagi menjadi muara yang bercabang. Ia memikirkan tugasnya. Tablo hanyalah satu dari beberapa cara menulis bukti. Ada cara yang menulis dari pucuk ke akar, ada cara yang mengandaikan lalu melepaskan andaian, ada cara yang menyalin pola baku baris demi baris. Semuanya, kata dosennya, harus memenuhi janji yang sama: yang terbukti harus benar, dan yang benar harus bisa dibuktikan.",
+        "explanation": "Topik ini hanya sekilas. Kita sudah belajar bahan dasar tablo: formula bertanda, pohon yang bercabang ke bawah, aturan yang berpasangan dan menuju subformula langsung, tablo tertutup, definisi $\\Gamma \\vdash \\varphi$ dan ketidakkonsistenan, serta kaitan tablo dengan valuasi dan kalkulus sekuen.\nYang belum kita pelajari: daftar lengkap aturan untuk semua perakit, termasuk $\\lnot$, $\\lor$, $\\to$, dan $\\leftrightarrow$ dengan kedua tandanya; bukti bahwa tablo sehat, yaitu bahwa tablo tertutup menjamin $\\Gamma \\vDash \\varphi$; dan bukti bahwa tablo lengkap, yaitu bahwa setiap $\\Gamma \\vDash \\varphi$ punya tablo tertutup. Semuanya menunggu di bab Tablo.\nTopik berikutnya di bab ini memperkenalkan sistem derivasi aksiomatik, yang paling tua dan bentuknya paling berbeda dari tablo: bukan pohon, melainkan deretan baris.",
+        "formula": "\\text{tablo: } \\vdash \\text{ lewat sanggahan} \\qquad \\text{harapan: } \\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Kesehatan dan kelengkapan tablo dibuktikan di bab Tablo."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Pita Nila di Tikungan Sungai",
+    "subtitle": "Sebuah cerpen tentang pemandu rafflesia yang memastikan kabar dengan menandainya salah, seorang mahasiswi informatika yang menemukan tablo di hutan perbukitan Kepahiang, dan muara di Kota Bengkulu yang kelak menyala emas dan nila",
+    "setting": "Perbukitan Kepahiang di punggung Bukit Barisan, Provinsi Bengkulu, pada musim hujan ketika kuncup-kuncup rafflesia membesar: kebun teh dan kebun kopi yang berkabut, hutan hujan dengan pohon-pohon besar berbanir, anak-anak sungai berbatu yang bercabang di antara rumpun bambu dan pakis, pondok jaga kayu beratap seng, patok bambu berpita emas dan nila, lalu Kota Bengkulu di pesisir: muara Air Bengkulu yang menyebar ke laut, Pantai Panjang, Benteng Marlborough, rumah batik besurek di dekat pasar, dan prototipe pelampung lampu yang dirakit mahasiswa di bengkel kampus",
+    "backgroundImage": "/images/sekilas-tablo/cerpen-latar.webp",
+    "paragraphs": [
+      "Bus dari Kota Bengkulu berhenti di tepi jalan berkelok ketika kabut masih menggantung di kebun teh. Dara turun dengan ransel berisi laptop, dua kaus ganti, dan sebuah tugas yang membuatnya gelisah sepanjang perjalanan: “Bangun tablo tertutup untuk menunjukkan bahwa (φ ∧ ψ) → φ adalah teorema.” Dosennya menyebut tablo sebagai cara membuktikan yang paling mudah. Bagi Dara, ia lebih mirip teka-teki: kenapa kesimpulannya justru diandaikan salah? Di bawah pohon dadap, Wak Usman sudah menunggu dengan sepeda motor tua dan jas hujan yang dilipat di jok. Pamannya itu sudah tiga puluh tahun menjadi pemandu rafflesia di hutan perbukitan Kepahiang. Kulitnya gelap oleh matahari, jalannya pelan tetapi tak pernah terpeleset, dan ia selalu membawa dua gulung pita di saku jaketnya, satu berwarna emas, satu berwarna nila.",
+      "“Ada kabar, kuncup di tikungan sungai sudah mekar,” kata Wak Usman sambil menyalakan motor. “Tamu dari Jakarta sudah pesan untuk besok. Tapi kabar itu belum Wak pastikan.” Di pondok jaga di tepi hutan, Dara melihat buku catatan pamannya untuk pertama kali. Isinya bukan daftar kabar, melainkan daftar kabar yang masing-masing diberi lingkaran berwarna di depannya. Emas, nila, emas, emas, nila. “Kabar tanpa tanda itu tak berguna,” kata Wak Usman. “Yang Wak tulis bukan kabarnya saja, tapi apa yang sedang Wak anggap. Benar, atau salah. Kadang Wak sengaja menganggap sebuah kabar salah, justru untuk tahu apakah ia benar.” Dara tertegun. Itu persis kalimat pertama di catatan kuliahnya: tablo tidak bekerja dengan kalimat, melainkan dengan formula bertanda.",
+      "Siang itu mereka masuk hutan. Udara lembap, tanah berlumut, dan suara air terdengar dari segala arah. Rafflesia, kata Wak Usman, bukan bunga biasa. Ia tak berdaun, tak bertangkai, dan tak punya akar sendiri. Ia menumpang pada akar liana yang merambat di tanah, menyerap makanannya dari sana. Kuncupnya muncul seperti kubis merah bata, membesar pelan berbulan-bulan, lalu mekar hanya beberapa hari, dan baunya seperti daging busuk untuk memanggil lalat. “Banyak kuncup yang busuk sebelum mekar,” katanya. “Makanya Wak tak pernah percaya kabar begitu saja. Tapi Wak juga tak pernah menolak begitu saja. Wak telusuri.” Di tepi anak sungai pertama, ia menancapkan patok bambu, menulis dengan spidol tahan air, “Kuncup di tikungan sudah mekar,” lalu mengikat pita nila.",
+      "“Wak anggap kabar ini salah?” tanya Dara. “Wak uji,” jawab Wak Usman. “Kalau kabar ini memang bisa salah, pasti ada satu jalan di hutan ini yang membawa ke keadaan di mana ia salah, dan jalan itu tak akan buntu. Wak cari jalan itu sungguh-sungguh. Kalau tak ketemu, kabar itu tak punya tempat untuk salah.” Ia menunjuk patok-patok lama di sepanjang tepi air, sebagian sudah miring, pitanya pudar. Setiap patok dipasang karena patok di atasnya, katanya, kecuali beberapa di hulu yang menjadi bekal. Dara mengeluarkan bukunya dan menggambar: patok-patok di hulu, lalu garis-garis yang menurun, kadang lurus, kadang bercabang dua. Sebuah pohon yang akarnya di atas. Di samping gambar itu ia menulis kata yang ia pelajari minggu lalu: asumsi.",
+      "Di sebuah tikungan, anak sungai itu terbelah oleh batu besar berlumut. Wak Usman berhenti dan mengambil ranting. Di tanah basah ia menggambar dua macam kabar. “Kalau benar kuncupnya mekar dan lalatnya datang, dua-duanya benar. Wak pasang dua patok emas berurutan di jalan yang sama.” Lalu ia menggambar garis yang bercabang. “Kalau salah bahwa kuncupnya mekar dan lalatnya datang, entah kuncupnya yang belum mekar, entah lalatnya yang belum datang. Wak tak tahu yang mana. Jadi Wak pasang patok nila di cabang kiri untuk kuncup, patok nila di cabang kanan untuk lalat, dan dua-duanya harus ditelusuri.” Dara menyalin gambar itu dan menamainya seperti di catatan kuliah: 𝕋∧ memanjangkan cabang, 𝔽∧ membelahnya.",
+      "Lalu ia mencoba tugasnya sendiri, dengan kabar yang paling sederhana. Pada patok baru ia menulis, “Jika kuncup itu mekar dan lalat hijau datang, maka kuncup itu mekar,” dan mengikat pita nila. “Kalau janji jika-maka ini ingkar,” kata Wak Usman, “berarti bagian jika-nya terjadi dan bagian maka-nya tidak. Cuma satu cara ingkar. Tak perlu bercabang.” Dara memasang dua patok di bawahnya: emas untuk “kuncup mekar dan lalat datang”, nila untuk “kuncup mekar”. Patok emas yang pertama ia pecah lagi: emas untuk “kuncup mekar”, emas untuk “lalat datang”. Tangannya berhenti. Di jalan yang sama, kalimat “kuncup mekar” kini berpita nila dan berpita emas. Wak Usman tertawa dan mengikat seutas tali melintang. “Buntu. Satu-satunya jalan langsung menabrak tebing.”",
+      "Dara menatap lima patok itu lama sekali. Di bukunya ia menulis ulang dengan lambang: baris satu, 𝔽((φ ∧ ψ) → φ), asumsi. Baris dua dan tiga, 𝕋(φ ∧ ψ) dan 𝔽φ, dari aturan 𝔽→. Baris empat dan lima, 𝕋φ dan 𝕋ψ, dari aturan 𝕋∧. Lalu tanda silang dalam lingkaran: tertutup. Tablonya hanya punya satu cabang, dan cabang itu memuat 𝕋φ sekaligus 𝔽φ. Ia akhirnya mengerti mengapa kesimpulannya diandaikan salah. Bukan karena kesimpulan itu memang salah, tetapi karena andaian salah itulah yang hendak dibuntukan. Kalau andaian “kesimpulan ini salah” tak bisa berdiri di jalan mana pun, kesimpulan itu terbukti.",
+      "Sore harinya seorang tamu datang lebih awal, laki-laki muda bernama Bang Fikri yang membuat video perjalanan. Ia bertanya setengah bercanda, “Pak, kuncup di tikungan sudah mekar, dan jalurnya sudah dibuka. Jadi bisa saya bilang kuncupnya mekar dan jalurnya dibuka?” Wak Usman menjawabnya serius, seperti menjawab pertanyaan apa pun. Dua kabar pertama ia beri pita emas, kabar gabungannya pita nila. Pita nila pada kalimat dan membelah jalan. Cabang kiri, “kuncup belum mekar”: di atasnya sudah ada pita emas “kuncup mekar”, buntu. Cabang kanan, “jalur belum dibuka”: di atasnya sudah ada pita emas “jalur dibuka”, buntu juga. “Dua cabang, dua tebing,” kata Wak Usman. Bang Fikri merekam semuanya sambil tertawa, tetapi Dara mencatat diam-diam: {φ, ψ} ⊢ φ ∧ ψ, dan patok di atas titik belah menjadi milik kedua cabang.",
+      "Malamnya, di pondok jaga, ponsel Wak Usman berdering dua kali. Pesan pertama dari pemandu di desa sebelah: “Kuncup di tikungan sudah mekar.” Pesan kedua dari pemuda yang lewat sore tadi: “Kuncup di tikungan belum mekar.” Wak Usman memberi lingkaran emas pada keduanya di buku catatannya, sebab keduanya datang sebagai kabar yang dipercaya. “Tak perlu ada yang Wak tandai nila,” katanya. “Kalau dua kabar ini dipercaya bersama-sama, semua jalan buntu dengan sendirinya. Kumpulan kabar ini rusak.” Dara membuka catatan kuliahnya. Himpunan yang tak konsisten, tulisnya, adalah himpunan yang anggota-anggotanya, semua ditandai benar, sudah cukup untuk menutup setiap cabang. Ia menambahkan dengan pensil: untuk {p₀, ¬p₀} diperlukan aturan 𝕋¬, yang belum dibahas di catatan.",
+      "Dara tidak bisa tidur. Ia membuka laptop dan mulai menulis program. Langkah-langkah Wak Usman ternyata mudah diterjemahkan ke kode: ambil formula yang belum diurai, terapkan aturannya, tambahkan atau belah, periksa apakah ada pasangan yang serasi, ulangi. Dalam dua jam programnya jalan. Ia mencobanya pada kalimat yang agak panjang, dan yang keluar adalah pohon berhalaman-halaman, penuh tanda 𝕋 dan 𝔽. Program itu berkata tablonya tertutup. Dara tidak tahu, hanya dengan membacanya, mengapa kalimat itu benar. Wak Usman, yang terbangun karena suara kipas laptop, melirik layar dan menguap. “Begitulah. Menelusurinya gampang. Menceritakannya kembali yang susah.” Dara teringat kalimat di catatannya: tablo sistematis dan mudah diprogram, tetapi sering sulit dibaca.",
+      "Esok paginya rombongan tamu dari Jakarta tiba, membawa keyakinan yang mereka ulang-ulang sejak di jalan: “Kalau kuncupnya mekar atau bau busuknya tercium, berarti kuncupnya mekar. Kami sudah mencium baunya dari jalan!” Wak Usman tidak membantah. Ia menancapkan patok, menulis keyakinan itu, dan mengikat pita nila. Jika-maka yang ingkar memberi dua patok: emas untuk “kuncup mekar atau bau tercium”, nila untuk “kuncup mekar”. Atau yang benar membelah jalan, kata Wak Usman, karena salah satunya terjadi tetapi tak tahu yang mana. Cabang kiri, emas untuk “kuncup mekar”: bertabrakan dengan patok nila di atasnya, buntu. Cabang kanan, emas untuk “bau tercium”: tidak ada yang bertabrakan. “Yang ini terbuka,” kata Wak Usman. “Ayo kita lihat ke mana ia membawa.”",
+      "Cabang kanan membawa mereka melewati rumpun bambu, ke sebuah cekungan lembap di mana bau busuk itu makin pekat. Di sana berdiri bunga bangkai, tinggi dan ungu tua, sedang mekar dengan tongkol yang menjulang. Para tamu terdiam, lalu tertawa malu. Mereka kembali ke tikungan sungai, dan kuncup rafflesia itu masih tertutup rapat, merah bata, sebesar kepala bayi. “Jadi keyakinan kalian bisa salah,” kata Wak Usman lembut. “Baunya ada, tapi bukan dari kuncup ini.” Dara mencatat apa yang ia lihat: dari cabang terbuka yang semua aturannya sudah diterapkan, terbaca sebuah valuasi, p₁ benar dan p₀ salah. Pada valuasi itu, (p₀ ∨ p₁) → p₀ salah. Cabang terbuka bukan kegagalan. Ia menunjuk keadaan nyata.",
+      "Pada hari keempat, kuncup di tikungan itu akhirnya mekar. Lima kelopak tebal merah bata berbintik putih membuka di atas akar liana, dan di tengahnya ada cakram berlubang yang dalam. Bang Fikri merekamnya dari jarak yang diizinkan, dan Wak Usman berdiri di sampingnya tanpa berkata apa-apa. Di malam terakhir, sambil menyeruput kopi, Dara bertanya dari mana Wak Usman belajar cara menelusuri ini. “Dari dua orang tua di dua desa yang tak saling kenal. Satu menandai dengan daun, satu dengan simpul rotan. Lalu ada pemandu muda dari kota yang merapikannya: dua macam pita saja, aturannya ditulis di selembar kertas.” Dara tersenyum. Beth dan Hintikka menemukan tablo secara terpisah pada tahun 1950-an, lalu Smullyan menyederhanakan dan mempopulerkannya.",
+      "Bus pulang menuruni Bukit Barisan dengan berkelok-kelok, dan dari jendela Dara melihat sungai-sungai kecil bergabung menjadi satu, lalu di dekat pantai menyebar lagi menjadi muara yang bercabang ke laut. Di Kota Bengkulu, Nek Rahmah, neneknya, sedang menyelesaikan selembar kain besurek bermotif bunga rafflesia di rumahnya dekat pasar. Dara menunjukkan catatannya, dan neneknya memandangi pohon-pohon tanda itu lama. “Seperti kain,” katanya. “Benang yang putus di satu jalur tak merusak jalur lain, tapi kalau semua jalur putus, motifnya tak bisa jadi.” Lalu Dara membuka catatan kalkulus sekuen dan membandingkannya dengan tablonya. Ia membalik buku. Jalan yang sama, dibaca dari arah berlawanan. Formula bertanda 𝕋 di kiri, 𝔽 di kanan, dari akar ke pucuk.",
+      "Minggu berikutnya, di bengkel kampus, Dara dan teman-temannya mulai merakit prototipe yang mereka namai Pemandu Muara: pelampung-pelampung kecil dari bambu laminasi dan sirip perahu, satu untuk setiap alur di muara Air Bengkulu, masing-masing dengan lampu yang bisa menyala emas atau nila. Gagasannya sederhana dan sedikit nekat. Bila sebuah kabar tentang alur pelayaran hendak dipastikan, program Dara menandainya salah dan menelusuri setiap alur; alur yang buntu memadamkan lampunya, alur yang terbuka menyala menunjukkan jalan. Pada uji coba pertama di senja hari, dari Benteng Marlborough terlihat muara yang berkelip-kelip seperti kota gerbang kecil di atas air. Dara memotretnya untuk Wak Usman dengan satu kalimat: “Semua cabang sudah Dara telusuri, Wak. Yang buntu padam, yang terbuka menyala.”"
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/sekilas-tablo/cerpen-intermezzo-1.webp",
+        "caption": "Wak Usman berjongkok di tepi anak sungai yang terbelah oleh batu besar, menggambar cabang dengan ranting di tanah basah, sementara Dara menyalinnya di buku catatan dengan dua gulung pita emas dan nila di sampingnya.",
+        "quote": "Kalau tak tahu yang mana, dua-duanya harus ditelusuri."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/sekilas-tablo/cerpen-intermezzo-2.webp",
+        "caption": "Rombongan tamu terdiam di depan bunga bangkai yang menjulang di balik rumpun bambu, sementara Wak Usman menunjuk jalan setapak kembali ke kuncup rafflesia yang masih tertutup.",
+        "quote": "Cabang terbuka bukan kegagalan. Ia menunjuk keadaan nyata."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Buku catatan Wak Usman yang setiap kabarnya diberi lingkaran emas atau nila",
+        "texConcept": "Formula bertanda",
+        "formula": "\\mathbb{T}\\varphi, \\; \\mathbb{F}\\varphi",
+        "explanation": "Tablo bekerja dengan pasangan tanda nilai kebenaran dan kalimat, bukan dengan kalimat saja."
+      },
+      {
+        "storyElement": "Pita emas berarti dianggap benar, pita nila berarti dianggap salah",
+        "texConcept": "Tanda $\\mathbb{T}$ dan $\\mathbb{F}$",
+        "formula": "\\mathbb{T} = \\text{benar}, \\; \\mathbb{F} = \\text{salah}",
+        "explanation": "Tanda adalah catatan di luar formula, bukan perakit dalam bahasa logika."
+      },
+      {
+        "storyElement": "Patok-patok di hulu yang dipasang tanpa alasan dari patok lain",
+        "texConcept": "Asumsi tablo",
+        "formula": "\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}",
+        "explanation": "Tablo dimulai dengan sejumlah formula bertanda yang ditulis tanpa perlu dibenarkan aturan."
+      },
+      {
+        "storyElement": "Setiap patok di hilir dipasang karena patok di atasnya",
+        "texConcept": "Aturan inferensi tablo",
+        "explanation": "Setiap formula di bawah asumsi diperoleh dari satu formula di atasnya lewat satu aturan."
+      },
+      {
+        "storyElement": "Gambar Dara: pohon yang akarnya di atas dan rantingnya ke bawah",
+        "texConcept": "Tablo sebagai pohon yang bercabang ke bawah",
+        "explanation": "Formula-formula bertanda disusun dalam pohon yang tumbuh dari puncak ke bawah."
+      },
+      {
+        "storyElement": "Kalimat dan yang benar: dua patok emas berurutan di jalan yang sama",
+        "texConcept": "Aturan $\\mathbb{T}{\\land}$",
+        "formula": "\\mathbb{T}(\\varphi \\land \\psi) \\leadsto \\mathbb{T}\\varphi, \\mathbb{T}\\psi",
+        "explanation": "Kedua formula ditambahkan di ujung cabang mana pun yang memuat konjungsi bertanda benar."
+      },
+      {
+        "storyElement": "Kalimat dan yang salah: anak sungai bercabang dua di batu besar",
+        "texConcept": "Aturan $\\mathbb{F}{\\land}$",
+        "formula": "\\mathbb{F}(\\varphi \\land \\psi) \\leadsto \\mathbb{F}\\varphi \\mid \\mathbb{F}\\psi",
+        "explanation": "Cabang dibelah, dan kedua formula yang ditambahkan menjadi ujung dua cabang baru."
+      },
+      {
+        "storyElement": "Kalimat panjang di hulu, kalimat pendek di hilir",
+        "texConcept": "Aturan menuju subformula langsung",
+        "explanation": "Aturan pada formula majemuk menghasilkan subformula langsungnya, dan aturan datang berpasangan untuk kedua tanda."
+      },
+      {
+        "storyElement": "Janji jika-maka hanya ingkar dengan satu cara",
+        "texConcept": "Aturan $\\mathbb{F}{\\to}$ dalam contoh naskah",
+        "formula": "\\mathbb{F}(\\varphi \\to \\psi) \\leadsto \\mathbb{T}\\varphi, \\mathbb{F}\\psi",
+        "explanation": "Kondisional salah hanya bila anteseden benar dan konsekuen salah, jadi cabangnya tidak terbelah."
+      },
+      {
+        "storyElement": "Kalimat “kuncup mekar” berpita emas dan berpita nila di jalan yang sama",
+        "texConcept": "Cabang tertutup",
+        "formula": "\\mathbb{T}\\varphi, \\mathbb{F}\\varphi \\;\\Rightarrow\\; \\otimes",
+        "explanation": "Cabang yang memuat pasangan serasi menggambarkan keadaan mustahil dan tidak diteruskan."
+      },
+      {
+        "storyElement": "Lima patok tugas Dara yang berakhir di tali melintang",
+        "texConcept": "Contoh naskah: tablo tertutup untuk $(\\varphi \\land \\psi) \\to \\varphi$",
+        "formula": "\\vdash (\\varphi \\land \\psi) \\to \\varphi",
+        "explanation": "Asumsi $\\mathbb{F}$, lalu $\\mathbb{F}{\\to}$ dan $\\mathbb{T}{\\land}$, dan satu-satunya cabang tertutup."
+      },
+      {
+        "storyElement": "Kabar ditandai nila, bekal ditandai emas, lalu semua jalan ditelusuri",
+        "texConcept": "Definisi $\\Gamma \\vdash \\varphi$ dalam kalkulus tablo",
+        "formula": "\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\} \\text{ tertutup}",
+        "explanation": "Ada bagian berhingga dari $\\Gamma$ yang, bersama $\\mathbb{F}\\varphi$, punya tablo tertutup."
+      },
+      {
+        "storyElement": "Pertanyaan Bang Fikri: dua cabang, dua tebing",
+        "texConcept": "Pengayaan: $\\{\\varphi, \\psi\\} \\vdash \\varphi \\land \\psi$",
+        "formula": "\\mathbb{F}\\varphi \\otimes \\mid \\mathbb{F}\\psi \\otimes",
+        "explanation": "Kedua cabang hasil $\\mathbb{F}{\\land}$ tertutup oleh asumsi yang berbeda."
+      },
+      {
+        "storyElement": "Dua pesan yang saling bertentangan, keduanya diberi lingkaran emas",
+        "texConcept": "Himpunan tak konsisten",
+        "formula": "\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\} \\text{ tertutup}",
+        "explanation": "Anggota himpunan saja, semuanya bertanda benar, sudah menutup setiap cabang."
+      },
+      {
+        "storyElement": "Program Dara: jalan dalam dua jam, hasilnya berhalaman-halaman",
+        "texConcept": "Tablo sistematis tetapi sulit dibaca",
+        "explanation": "Membangun tablo adalah prosedur sistematis yang mudah diprogram, tetapi kaitannya dengan bukti sering sulit dilihat."
+      },
+      {
+        "storyElement": "Cabang kanan yang membawa ke bunga bangkai",
+        "texConcept": "Cabang terbuka dan valuasi yang dibaca darinya",
+        "formula": "\\mathfrak{v}(p_0) = \\mathbb{F}, \\; \\mathfrak{v}(p_1) = \\mathbb{T}",
+        "explanation": "Himpunan terpenuhkan tak punya tablo tertutup; dari cabang terbuka yang lengkap terbaca valuasi yang memenuhinya."
+      },
+      {
+        "storyElement": "Dua orang tua di dua desa, lalu pemandu muda yang merapikan",
+        "texConcept": "Sejarah: Beth dan Hintikka, lalu Smullyan",
+        "explanation": "Tablo ditemukan terpisah oleh Beth dan Hintikka pada tahun 1950-an, lalu disederhanakan dan dipopulerkan oleh Smullyan."
+      },
+      {
+        "storyElement": "Buku kalkulus sekuen yang dibalik: jalan yang sama, arah berlawanan",
+        "texConcept": "Tablo tertutup sebagai derivasi sekuen terbalik",
+        "formula": "\\mathbb{T} \\text{ di kiri}, \\; \\mathbb{F} \\text{ di kanan}",
+        "explanation": "Pada dasarnya, tablo tertutup adalah derivasi kalkulus sekuen yang dipadatkan dan ditulis terbalik."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Gading Kecil dan Sungai yang Bercabang",
+    "subtitle": "Dongeng ceria tentang anak gajah yang ingin tahu, sungai ajaib yang airnya bisa menyala emas atau biru nila, dan Kakek Kuau yang mengajarinya menelusuri setiap cabang sampai ujung",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Sungai yang Bisa Menyala",
+        "text": "Di hutan perbukitan Bengkulu ada sungai ajaib. Kalau ada yang berbisik benar di tepinya, airnya menyala emas. Kalau ada yang berbisik salah, airnya menyala biru nila. Di sana tinggal Gading, anak gajah yang senang bertanya. Suatu pagi Kancil berkata, “Bunga raksasa merah di hulu sudah mekar!” Gading ingin tahu: benarkah?",
+        "image": "/images/sekilas-tablo/fabel-1.webp",
+        "parentTip": "Emas berarti benar, biru nila berarti salah. Dalam matematika, setiap kalimat di tablo juga diberi tanda seperti ini. Tanyakan kepada anak: warna apa yang cocok untuk kalimat “langit di atas kita”?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Kakek Kuau Punya Cara",
+        "text": "Kakek Kuau, burung tua berbulu panjang penuh mata-mata kecil, mengepakkan sayapnya. “Mau tahu kabar itu pasti benar? Coba bisikkan bahwa kabar itu salah, lalu ikuti airnya ke mana pun ia mengalir.” Gading berbisik, “Bunga itu belum mekar.” Air di depannya menyala biru nila, lalu mulai mengalir ke hilir.",
+        "image": "/images/sekilas-tablo/fabel-2.webp",
+        "parentTip": "Untuk memastikan sesuatu benar, kadang kita pura-pura menganggapnya salah dulu, lalu melihat apa akibatnya. Ajak anak menebak: kenapa Kakek Kuau menyuruh Gading berbisik yang sebaliknya?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Sungainya Bercabang Dua",
+        "text": "Air biru itu sampai di sebuah batu besar dan terbelah dua. “Aduh, mana yang harus kuikuti?” tanya Gading. “Dua-duanya,” jawab Kakek Kuau. “Kalau kita tidak tahu jalan mana yang benar, kita telusuri setiap jalan.” Gading berjalan ke cabang kiri dulu, lalu nanti ke cabang kanan.",
+        "image": "/images/sekilas-tablo/fabel-3.webp",
+        "parentTip": "Ketika ada dua kemungkinan, kita memeriksa keduanya, tidak memilih salah satu. Itulah cabang yang terbelah dalam tablo. Tanyakan: kalau ada dua pintu dan kamu mencari kucingmu, pintu mana yang kamu buka?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Emas dan Biru Bertemu",
+        "text": "Di ujung cabang kiri, Gading melihat air emas dan air biru mengalir berdampingan, berbisik tentang hal yang sama: “Bunga itu mekar!” kata yang emas. “Bunga itu belum mekar!” kata yang biru. Airnya berhenti, dan tumbuhlah tebing pakis yang menutup jalan. Di cabang kanan, hal yang sama terjadi. Buntu, buntu!",
+        "image": "/images/sekilas-tablo/fabel-4.webp",
+        "parentTip": "Satu hal tidak bisa benar sekaligus salah. Jalan yang membawa ke keadaan seperti itu adalah jalan buntu. Dalam tablo, cabang itu disebut tertutup."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Bunga Merah di Hulu",
+        "text": "“Semua cabang buntu,” kata Kakek Kuau. “Bisikan ‘belum mekar’ tidak punya jalan. Jadi bunga itu pasti sudah mekar!” Gading berlari ke hulu, dan di sana, di atas akar yang merambat, bunga raksasa merah bata berbintik putih sedang mekar. Gading meniup belalainya gembira, dan sungai di sekitarnya menyala emas.",
+        "image": "/images/sekilas-tablo/fabel-5.webp",
+        "parentTip": "Kalau menganggap sesuatu salah selalu membawa ke jalan buntu, berarti sesuatu itu benar. Bunga raksasa dalam cerita ini adalah rafflesia, bunga khas Bengkulu yang hanya mekar beberapa hari."
+      }
+    ],
+    "moral": "Untuk yakin sesuatu benar, cobalah anggap ia salah, lalu telusuri setiap jalan yang terbuka. Kalau setiap jalan berakhir buntu, anggapan salah itu tak punya tempat, dan yang benar tetap benar. Kalau ada satu jalan yang tak buntu, ikutilah: ia menunjukkan sesuatu yang belum kamu ketahui."
+  },
+  "poem": {
+    "title": "Syair Pita di Tepi Sungai",
+    "subtitle": "Sepuluh bait syair tentang kabar yang diberi tanda, anak sungai yang bercabang, jalan yang buntu karena bertentangan, dan kebenaran yang dibuktikan dengan menyanggah, dari hutan perbukitan Kepahiang sampai muara Kota Bengkulu",
+    "image": "/images/sekilas-tablo/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di Kepahiang kabut turun perlahan,",
+          "Kebun teh basah di pagi hujan,",
+          "Kabar tak boleh telanjang diucapkan,",
+          "Diberi tanda benar atau salah sebagai pegangan."
+        ]
+      },
+      {
+        "lines": [
+          "Pita emas diikat di patok bambu,",
+          "Tanda benar yang dianggap tentu,",
+          "Pita nila tanda salah begitu,",
+          "Kalimat sama, pitanya tak selalu satu."
+        ]
+      },
+      {
+        "lines": [
+          "Dari hulu patok bekal dipasang,",
+          "Tanpa alasan, menjadi pijakan orang,",
+          "Ke hilir setiap patok yang datang,",
+          "Lahir dari yang di atas, aturan dipegang."
+        ]
+      },
+      {
+        "lines": [
+          "Benar dan-nya, dua patok berderet,",
+          "Di jalan yang sama tak bercabang sesat,",
+          "Salah dan-nya, sungai pun membelah erat,",
+          "Kiri dan kanan wajib ditelusur rapat."
+        ]
+      },
+      {
+        "lines": [
+          "Kalimat panjang dipecah perlahan,",
+          "Menuju bagian yang sederhana dan ringan,",
+          "Tiap perakit dua aturan berpasangan,",
+          "Satu bagi emas, satu bagi nila di jalan."
+        ]
+      },
+      {
+        "lines": [
+          "Bila sekalimat emas dan nila bertemu,",
+          "Di satu jalan tak dapat bersatu,",
+          "Tebing pakis menutup laluan itu,",
+          "Cabang tertutup, tanda silang di situ."
+        ]
+      },
+      {
+        "lines": [
+          "Kesimpulan diberi pita nila dahulu,",
+          "Bekal yang dipercaya emas berlaku,",
+          "Bila semua cabang buntu membeku,",
+          "Terbuktilah ia tanpa ragu."
+        ]
+      },
+      {
+        "lines": [
+          "Bunga bangkai di balik bambu berdiri,",
+          "Baunya busuk menipu diri,",
+          "Cabang terbuka jalan sendiri,",
+          "Menunjuk keadaan yang nyata sekali."
+        ]
+      },
+      {
+        "lines": [
+          "Beth dan Hintikka di negeri berjauhan,",
+          "Menemu cara tanpa berkawan,",
+          "Smullyan merapikan dengan tangan,",
+          "Mudah dikerja, sukar dibacakan."
+        ]
+      },
+      {
+        "lines": [
+          "Di muara Bengkulu lampu menyala,",
+          "Emas yang terbuka, nila yang reda,",
+          "Sekuen dibalik, tablo pun serupa,",
+          "Jalan yang sama dari arah berbeda."
+        ]
+      }
+    ],
+    "literaryNote": "Syair adalah bentuk puisi Melayu lama yang setiap baitnya terdiri atas empat baris berima sama, a-a-a-a, dan keempat barisnya membawa isi, tidak seperti pantun yang memakai sampiran. Syair hidup di pesisir Melayu, termasuk Bengkulu, dan dahulu dilagukan untuk bercerita panjang. Bentuk ini dipilih karena tablo juga sebuah cerita panjang yang setiap langkahnya mengikuti langkah sebelumnya. Berturut-turut, baitnya membawa: formula bertanda; tanda $\\mathbb{T}$ dan $\\mathbb{F}$ sebagai pita emas dan nila; asumsi di puncak dan aturan inferensi; aturan $\\mathbb{T}{\\land}$ yang memanjangkan dan $\\mathbb{F}{\\land}$ yang membelah; aturan menuju subformula langsung yang datang berpasangan; cabang tertutup; definisi $\\Gamma \\vdash \\varphi$ lewat tablo tertutup; cabang terbuka yang menunjuk valuasi; sejarah Beth, Hintikka, dan Smullyan beserta penilaian naskah; dan kaitan dengan kalkulus sekuen. Beberapa rima dipaksakan dengan sengaja, seperti kebiasaan syair lama yang lebih setia pada bunyi daripada tata kalimat."
+  },
+  "verse": {
+    "surahTitle": "Cabang-Cabang yang Buntu",
+    "subtitle": "Sembilan ayat alegoris tentang kabar yang diberi tanda, sungai yang bercabang, pertentangan yang menutup jalan, dan kebenaran yang tampak ketika kesalahannya tak menemukan tempat",
+    "invocation": "Dengan kesabaran seorang pemandu yang menelusuri setiap anak sungai, dan kejujuran seorang penanya yang mau menganggap dirinya keliru.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kabar yang datang kepadamu. Jangan engkau terima ia telanjang, tetapi berilah ia tanda: engkau anggap benar, atau engkau anggap salah.",
+        "gloss": "Tablo bekerja dengan formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, bukan dengan kalimat saja."
+      },
+      {
+        "number": 2,
+        "text": "Tancapkanlah bekalmu di hulu, dan biarlah setiap patok sesudahnya lahir dari patok di atasnya, tidak dari kehendakmu sendiri.",
+        "gloss": "Tablo dimulai dari asumsi, dan setiap formula sesudahnya diperoleh dari formula di atasnya lewat satu aturan."
+      },
+      {
+        "number": 3,
+        "text": "Ada kabar yang memanjangkan jalanmu, dan ada kabar yang membelah sungaimu menjadi dua. Bila engkau tak tahu jalan mana yang benar, telusurilah keduanya.",
+        "gloss": "Aturan menambah formula di ujung cabang, atau membelah cabang dengan dua formula berdampingan, seperti $\\mathbb{T}{\\land}$ dan $\\mathbb{F}{\\land}$."
+      },
+      {
+        "number": 4,
+        "text": "Pecahkanlah kalimat yang panjang sampai ke bagian-bagiannya, sebab yang sederhana itulah yang dapat dilihat dengan mata.",
+        "gloss": "Aturan pada formula majemuk menghasilkan subformula langsungnya, dan aturan datang berpasangan untuk kedua tanda."
+      },
+      {
+        "number": 5,
+        "text": "Bila di satu jalan engkau mendapati sesuatu engkau anggap benar dan engkau anggap salah, ketahuilah bahwa jalan itu telah berakhir di tebing.",
+        "gloss": "Cabang yang memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$, tertutup."
+      },
+      {
+        "number": 6,
+        "text": "Barang siapa hendak memastikan sebuah kebenaran, hendaklah ia mengandaikannya salah, lalu mencari tempat berdiri bagi kesalahan itu di setiap jalan.",
+        "gloss": "$\\Gamma \\vdash \\varphi$ bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$ bersama $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ dari $\\Gamma$."
+      },
+      {
+        "number": 7,
+        "text": "Dan bila setiap jalan telah buntu, maka kesalahan itu tak bertempat, dan kebenaran itu berdiri tanpa perlu engkau sangga.",
+        "gloss": "Tablo tertutup menunjukkan keterturunan; bahwa ia juga menjamin konsekuensi semantik adalah kesehatan, yang dibuktikan di bab Tablo."
+      },
+      {
+        "number": 8,
+        "text": "Jangan engkau sesali jalan yang tak buntu. Ikutilah ia sampai habis, sebab ia membawamu kepada keadaan yang sungguh ada.",
+        "gloss": "Himpunan terpenuhkan tak punya tablo tertutup; dari cabang terbuka yang lengkap, valuasi yang memenuhinya bisa dibaca."
+      },
+      {
+        "number": 9,
+        "text": "Sungai yang sama dapat didaki dari muara atau dihilirkan dari hulu. Airnya tidak berubah, hanya arah langkahmu.",
+        "gloss": "Tablo tertutup pada dasarnya adalah derivasi kalkulus sekuen yang dipadatkan dan ditulis terbalik."
+      }
+    ],
+    "closingReflection": "Ada keyakinan yang lahir dari menemukan bukti, dan ada keyakinan yang lahir dari gagal menemukan bantahan setelah mencarinya dengan sungguh-sungguh. Tablo mengajarkan yang kedua: berani mengandaikan diri keliru, lalu jujur menelusuri setiap kemungkinan. Barangkali begitu pula kerendahan hati dalam berpikir. Kita tidak memaksa kebenaran untuk muncul. Kita memberi kesalahan setiap kesempatan, dan melihatnya tak sanggup berdiri."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Membuktikan dengan Mengandaikan Salah?",
+    "setting": "Di beranda pondok jaga di tepi hutan perbukitan Kepahiang pada malam hujan, ketika lampu minyak menyala di samping dua gulung pita emas dan nila, buku catatan Wak Usman terbuka di atas meja kayu, dan suara anak-anak sungai terdengar dari kegelapan di bawah",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kebanyakan sistem derivasi menyusun kalimat demi kalimat. Tablo menyusun sesuatu yang lain. Menurutmu, apa yang ditulis di setiap baris sebuah tablo?",
+        "choices": [
+          {
+            "label": "Formula bertanda: sebuah tanda $\\mathbb{T}$ atau $\\mathbb{F}$ bersama sebuah kalimat.",
+            "nextId": "t2",
+            "insight": "Tepat. Formula bertanda adalah pasangan tanda nilai kebenaran dan kalimat, berbentuk $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$. Seperti patok Wak Usman: kalimat di bambu, pita emas atau nila di atasnya."
+          },
+          {
+            "label": "Kalimat yang sudah terbukti benar.",
+            "nextId": "t2",
+            "insight": "Bukan. Baris tablo tidak harus benar, bahkan sering sengaja dianggap salah. Yang ditulis adalah formula bertanda: kalimat beserta anggapan kita tentangnya, $\\mathbb{T}$ atau $\\mathbb{F}$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Apakah $\\mathbb{T}$ dan $\\mathbb{F}$ itu perakit baru dalam bahasa logika proposisional, seperti $\\lnot$ atau $\\land$?",
+        "choices": [
+          {
+            "label": "Tidak. Tanda itu catatan di luar formula, hanya dipakai di dalam tablo.",
+            "nextId": "t3",
+            "insight": "Benar. $\\mathbb{F}\\varphi$ bukan formula baru, dan $\\mathbb{F}$ bukan $\\lnot$. Ia hanya mencatat bahwa kita sedang menganggap $\\varphi$ salah."
+          },
+          {
+            "label": "Ya, $\\mathbb{F}$ sama saja dengan $\\lnot$.",
+            "nextId": "t3",
+            "insight": "Keduanya memang berkaitan, tetapi tidak sama. $\\lnot\\varphi$ adalah formula dalam bahasa, yang bisa diberi tanda sendiri: $\\mathbb{T}\\lnot\\varphi$ atau $\\mathbb{F}\\lnot\\varphi$. $\\mathbb{F}$ adalah tanda di luar bahasa, yang dipakai hanya di tablo."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sebuah tablo adalah pohon yang bercabang ke bawah. Dari mana ia dimulai, dan bagaimana baris-baris berikutnya muncul?",
+        "choices": [
+          {
+            "label": "Dimulai dari sejumlah asumsi, lalu setiap baris berikutnya diperoleh dari satu baris di atasnya lewat satu aturan inferensi.",
+            "nextId": "t4",
+            "insight": "Tepat. Asumsi ditulis tanpa alasan, seperti patok bekal di hulu. Sesudahnya, setiap baris harus bisa menunjuk asalnya dan nama aturannya."
+          },
+          {
+            "label": "Dimulai dari variabel proposisi, lalu digabung menjadi formula yang makin panjang.",
+            "nextId": "t4",
+            "insight": "Itu justru kebalikannya. Tablo dimulai dari asumsi, yang biasanya formula majemuk, dan aturannya memecah formula menjadi subformula langsungnya. Makin ke bawah, makin sederhana."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Andaikan sebuah cabang memuat $\\mathbb{T}(\\varphi \\land \\psi)$. Apa yang boleh kita tambahkan, dan apakah cabangnya terbelah?",
+        "choices": [
+          {
+            "label": "Tambahkan $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$ di ujung cabang, berurutan. Tidak terbelah.",
+            "nextId": "t5",
+            "insight": "Benar. Itulah aturan $\\mathbb{T}{\\land}$. Bila sebuah konjungsi benar, kedua bagiannya benar, jadi keduanya berada di jalan yang sama."
+          },
+          {
+            "label": "Belah cabangnya: $\\mathbb{T}\\varphi$ di kiri, $\\mathbb{T}\\psi$ di kanan.",
+            "nextId": "t5",
+            "insight": "Bila dibelah, setiap cabang hanya tahu satu bagian, padahal konjungsi yang benar menjamin keduanya. Aturan $\\mathbb{T}{\\land}$ menambah $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$ di cabang yang sama."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang $\\mathbb{F}(\\varphi \\land \\psi)$. Bila sebuah konjungsi salah, apa yang kita ketahui?",
+        "choices": [
+          {
+            "label": "Paling sedikit satu bagiannya salah, tetapi tidak tahu yang mana. Maka cabangnya dibelah: $\\mathbb{F}\\varphi$ di satu sisi, $\\mathbb{F}\\psi$ di sisi lain.",
+            "nextId": "t6",
+            "insight": "Tepat. Itulah aturan $\\mathbb{F}{\\land}$. Seperti anak sungai yang terbelah oleh batu besar: tablo tidak memilih, ia menelusuri keduanya."
+          },
+          {
+            "label": "Kedua bagiannya salah: tambahkan $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$ berurutan.",
+            "nextId": "t6",
+            "insight": "Terlalu kuat. Konjungsi salah bila salah satu bagiannya saja salah. Bila $\\varphi$ benar dan $\\psi$ salah, $\\varphi \\land \\psi$ salah, padahal $\\varphi$ benar. Karena itu $\\mathbb{F}{\\land}$ membelah cabang."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Kapan sebuah cabang dianggap tertutup, dan kapan sebuah tablo tertutup?",
+        "choices": [
+          {
+            "label": "Cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk formula yang sama, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$. Tablo tertutup bila setiap cabangnya tertutup.",
+            "nextId": "t7",
+            "insight": "Benar. Cabang itu menggambarkan keadaan mustahil. Dan cukup satu cabang terbuka untuk membuat seluruh tablo tidak tertutup."
+          },
+          {
+            "label": "Tablo tertutup bila salah satu cabangnya memuat pasangan yang serasi.",
+            "nextId": "t7",
+            "insight": "Satu cabang tidak cukup. Definisinya menuntut setiap cabang memuat pasangan $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ (atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$). Wak Usman tidak berhenti di tebing pertama."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Untuk menunjukkan $\\Gamma \\vdash \\varphi$ dengan tablo, asumsi apa yang kita tulis di puncak?",
+        "choices": [
+          {
+            "label": "$\\mathbb{F}\\varphi$, bersama $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ untuk beberapa $\\psi_i$ dari $\\Gamma$. Lalu kita cari tablo tertutup.",
+            "nextId": "t8",
+            "insight": "Tepat. $\\Gamma \\vdash \\varphi$ jika dan hanya jika ada bagian berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ yang, bersama $\\mathbb{F}\\varphi$, punya tablo tertutup."
+          },
+          {
+            "label": "$\\mathbb{T}\\varphi$, bersama $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$.",
+            "nextId": "t8",
+            "insight": "Bila kesimpulan ditandai benar, tablo tertutup hanya menunjukkan bahwa semuanya bersama-sama mustahil. Untuk membuktikan $\\varphi$, kita justru menandainya salah, $\\mathbb{F}\\varphi$, lalu menunjukkan bahwa andaian itu buntu di setiap cabang."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Lihatlah contoh naskah: $\\mathbb{F}((\\varphi \\land \\psi) \\to \\varphi)$. Aturan $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}(\\varphi \\land \\psi)$ dan $\\mathbb{F}\\varphi$, lalu $\\mathbb{T}{\\land}$ memberi $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$. Mengapa tablo ini tertutup?",
+        "choices": [
+          {
+            "label": "Satu-satunya cabangnya memuat $\\mathbb{F}\\varphi$ dan $\\mathbb{T}\\varphi$.",
+            "nextId": "t9",
+            "insight": "Benar. Tak ada aturan yang membelah, jadi hanya ada satu cabang, dan ia memuat pasangan yang serasi. Karena asumsinya hanya $\\mathbb{F}$ dari kesimpulan, kita peroleh $\\vdash (\\varphi \\land \\psi) \\to \\varphi$."
+          },
+          {
+            "label": "Karena $\\mathbb{T}\\psi$ muncul di baris terakhir.",
+            "nextId": "t9",
+            "insight": "$\\mathbb{T}\\psi$ tidak berpasangan dengan apa pun; tak ada $\\mathbb{F}\\psi$ di cabang itu. Yang menutup cabang adalah $\\mathbb{F}\\varphi$ di baris 3 dan $\\mathbb{T}\\varphi$ di baris 4."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Mengapa masuk akal bahwa tablo tertutup untuk $\\mathbb{F}\\varphi$ menunjukkan $\\varphi$ terbukti? Bukankah kita justru mengandaikan $\\varphi$ salah?",
+        "choices": [
+          {
+            "label": "Karena andaian “$\\varphi$ salah” diuraikan ke semua kemungkinannya, dan setiap kemungkinan berakhir mustahil. Andaian itu tak punya tempat berdiri.",
+            "nextId": "t10",
+            "insight": "Itulah tafsirannya: membuktikan dengan menyanggah. Bahwa tablo tertutup sungguh menjamin $\\vDash \\varphi$ adalah sifat kesehatan, yang dibuktikan dengan cermat di bab Tablo."
+          },
+          {
+            "label": "Karena $\\mathbb{F}$ hanya hiasan, jadi sebenarnya kita menganggap $\\varphi$ benar.",
+            "nextId": "t10",
+            "insight": "Tanda $\\mathbb{F}$ sungguh-sungguh dipakai: ia menentukan aturan mana yang berlaku. Kita benar-benar mengandaikan $\\varphi$ salah, lalu menunjukkan andaian itu buntu di setiap cabang."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Kapan sebuah himpunan $\\Gamma$ disebut tak konsisten dalam kalkulus tablo?",
+        "choices": [
+          {
+            "label": "Bila ada tablo tertutup untuk $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$, dengan setiap $\\psi_i$ dari $\\Gamma$, tanpa formula bertanda $\\mathbb{F}$.",
+            "nextId": "t11",
+            "insight": "Tepat. Anggota $\\Gamma$ saja, semuanya ditandai benar, sudah membuat setiap cabang buntu. Seperti dua pesan yang saling bertentangan di ponsel Wak Usman."
+          },
+          {
+            "label": "Bila ada satu anggota $\\Gamma$ yang salah.",
+            "nextId": "t11",
+            "insight": "Kesalahan satu anggota pada suatu valuasi tidak membuat $\\Gamma$ tak konsisten. Ketidakkonsistenan adalah soal tablo: ada tablo tertutup untuk beberapa anggota $\\Gamma$ yang semuanya ditandai $\\mathbb{T}$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bila sebuah himpunan terpenuhkan, apa yang terjadi pada tablonya, dan apa gunanya cabang yang tidak tertutup?",
+        "choices": [
+          {
+            "label": "Ia tak punya tablo tertutup; setiap tablonya punya cabang terbuka. Dari cabang terbuka yang semua aturannya sudah diterapkan, kita bisa membaca valuasi yang memenuhinya.",
+            "nextId": "t12",
+            "insight": "Benar. Seperti cabang kanan yang membawa ke bunga bangkai: dari $\\mathbb{T}p_1$ dan $\\mathbb{F}p_0$ terbaca valuasi yang membuat $(p_0 \\lor p_1) \\to p_0$ salah."
+          },
+          {
+            "label": "Cabang terbuka tak berguna; ia hanya berarti kita gagal.",
+            "nextId": "t12",
+            "insight": "Justru sebaliknya. Naskah menekankan bahwa tablo membantu menemukan valuasi: dari cabang terbuka yang sudah diuraikan habis, valuasi yang memenuhi asumsi bisa dibaca langsung."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini mengenal bentuk dasar tablo. Setiap baris adalah formula bertanda, $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$. Pohonnya tumbuh ke bawah dari asumsi; setiap aturan menuju subformula langsung, datang berpasangan untuk kedua tanda, dan menambah di ujung cabang atau membelahnya. Cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$. $\\Gamma \\vdash \\varphi$ bila $\\mathbb{F}\\varphi$ bersama beberapa $\\mathbb{T}\\psi_i$ dari $\\Gamma$ punya tablo tertutup, dan $\\Gamma$ tak konsisten bila beberapa $\\mathbb{T}\\psi_i$ saja sudah cukup. Beth dan Hintikka menemukannya, Smullyan merapikannya; ia mudah dipakai dan diprogram, tetapi sering sulit dibaca; dan tablo tertutup, pada dasarnya, adalah derivasi sekuen yang ditulis terbalik. Malam ini, bila engkau mendengar anak sungai di kegelapan, ingatlah: kadang cara paling jujur untuk yakin adalah memberi keraguan setiap jalan, lalu melihat semuanya buntu."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Dara · Pita & Patok",
+    "authorHandle": "@dara_hulusungai",
+    "authorBio": "Mahasiswi informatika di Kota Bengkulu. Liburan di pondok jaga paman, pemandu rafflesia di Kepahiang. Suka kopi Kepahiang, kode yang rapi, dan bukti yang dimulai dari andaian salah.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Seminggu ikut pamanku nyari rafflesia di hutan Kepahiang, dan ternyata cara dia mastiin kabar itu PERSIS metode TABLO di kuliah logikaku. Utas soal tablo, dari patok bambu sampai valuasi:",
+        "likes": "612",
+        "reposts": "143"
+      },
+      {
+        "index": 2,
+        "text": "1/ Pamanku nggak pernah nulis kabar telanjang. Setiap kabar dikasih pita: EMAS = dianggap benar, NILA = dianggap salah. Di tablo namanya FORMULA BERTANDA. Bukan kalimat doang, tapi kalimat + tanda.",
+        "formula": "\\mathbb{T}\\varphi \\quad \\text{atau} \\quad \\mathbb{F}\\varphi",
+        "likes": "341",
+        "reposts": "67",
+        "reply": {
+          "handle": "@wak_usman_pemandu",
+          "displayName": "Wak Usman",
+          "time": "2 jam lalu",
+          "text": "Pita nila jangan dibuang ke sungai. Bawa pulang."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Tablo itu pohon yang tumbuh KE BAWAH. Di puncak ada asumsi. Tiap baris di bawahnya lahir dari satu baris di atas lewat satu aturan. Ada aturan yang cuma manjangin jalan, ada yang MEMBELAH jalan jadi dua, kayak anak sungai ketemu batu.",
+        "formula": "\\dfrac{\\mathbb{T}(\\varphi \\land \\psi)}{\\mathbb{T}\\varphi, \\; \\mathbb{T}\\psi} \\qquad \\dfrac{\\mathbb{F}(\\varphi \\land \\psi)}{\\mathbb{F}\\varphi \\mid \\mathbb{F}\\psi}",
+        "likes": "298",
+        "reposts": "52"
+      },
+      {
+        "index": 4,
+        "text": "3/ Kapan jalan buntu? Kalau di SATU cabang ada kalimat yang sama berpita emas DAN nila. Mustahil benar sekaligus salah. Cabangnya TERTUTUP. Tablo tertutup = SEMUA cabangnya tertutup, bukan cuma satu.",
+        "formula": "\\mathbb{T}\\varphi, \\; \\mathbb{F}\\varphi \\;\\Rightarrow\\; \\otimes",
+        "likes": "407",
+        "reposts": "88"
+      },
+      {
+        "index": 5,
+        "text": "4/ Bagian paling gila: mau BUKTIIN sesuatu, kamu tandai dia SALAH. Terus telusuri. Kalau semua cabang buntu, andaian salah itu nggak punya tempat berdiri. Tugasku kemarin: (φ ∧ ψ) → φ. Lima baris, satu cabang, langsung nabrak tebing.",
+        "formula": "\\mathbb{F}((\\varphi \\land \\psi) \\to \\varphi) \\leadsto \\mathbb{T}(\\varphi \\land \\psi), \\mathbb{F}\\varphi \\leadsto \\mathbb{T}\\varphi, \\mathbb{T}\\psi \\;\\otimes",
+        "likes": "689",
+        "reposts": "171",
+        "reply": {
+          "handle": "@fikri_jalanjalan",
+          "displayName": "Bang Fikri",
+          "time": "2 jam lalu",
+          "text": "Saya ada di videonya. Dua cabang, dua tebing. Masih nggak nyangka itu matematika.",
+          "nestedReply": {
+            "handle": "@dara_hulusungai",
+            "displayName": "Dara",
+            "time": "1 jam lalu",
+            "text": "Itu {φ, ψ} ⊢ φ ∧ ψ, Bang. Patok di atas titik belah dipakai dua cabang."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Definisi resminya: Γ ⊢ φ kalau ada sebagian berhingga dari Γ yang, ditandai EMAS semua, bareng φ yang ditandai NILA, punya tablo tertutup. Dan Γ TAK KONSISTEN kalau anggota-anggotanya aja, tanpa pita nila sama sekali, udah bikin semua cabang buntu.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\} \\text{ tertutup}",
+        "likes": "254",
+        "reposts": "49"
+      },
+      {
+        "index": 7,
+        "text": "6/ Cabang yang NGGAK buntu itu bukan gagal. Rombongan tamu yakin “kalau kuncup mekar ATAU bau busuk tercium, berarti kuncup mekar”. Cabang yang terbuka bawa kami ke… bunga bangkai. Rafflesia-nya masih kuncup. Dari cabang terbuka kebaca valuasinya.",
+        "formula": "\\mathfrak{v}(p_0) = \\mathbb{F}, \\; \\mathfrak{v}(p_1) = \\mathbb{T} \\;\\Rightarrow\\; (p_0 \\lor p_1) \\to p_0 \\text{ salah}",
+        "likes": "823",
+        "reposts": "204"
+      },
+      {
+        "index": 8,
+        "text": "7/ Penutup: tablo ditemukan terpisah oleh Beth & Hintikka tahun 1950-an, dirapikan Smullyan. Gampang dipakai, gampang diprogram (programku jalan dalam 2 jam), tapi hasilnya susah dibaca. Dan tablo tertutup itu pada dasarnya derivasi kalkulus sekuen yang ditulis TERBALIK. Sungainya sama, arahnya beda.",
+        "likes": "476",
+        "reposts": "98"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari hutan perbukitan Kepahiang.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Kabar tanpa tanda hanyalah suara; kabar bertanda adalah langkah pertama penelusuran.",
+        "resonance": "Tablo bekerja dengan formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, bukan dengan kalimat saja."
+      },
+      {
+        "number": "02",
+        "text": "Untuk yakin sesuatu benar, berilah kesalahannya setiap jalan.",
+        "resonance": "$\\Gamma \\vdash \\varphi$ bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$ bersama $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ dari $\\Gamma$."
+      },
+      {
+        "number": "03",
+        "text": "Bila tak tahu jalan mana, jangan memilih; telusuri keduanya.",
+        "resonance": "Aturan seperti $\\mathbb{F}{\\land}$ membelah cabang, dan tablo memeriksa setiap cabang, tidak memilih salah satunya."
+      },
+      {
+        "number": "04",
+        "text": "Yang panjang dipecah, yang pendek dilihat.",
+        "resonance": "Aturan tablo menghasilkan subformula langsung, sehingga makin ke bawah formula makin sederhana."
+      },
+      {
+        "number": "05",
+        "text": "Jalan berakhir di tempat sesuatu dianggap benar dan salah sekaligus.",
+        "resonance": "Cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$."
+      },
+      {
+        "number": "06",
+        "text": "Satu tebing tidak menutup hutan; semua cabang harus buntu.",
+        "resonance": "Tablo tertutup hanya bila setiap cabangnya tertutup. Satu cabang terbuka sudah cukup untuk membuatnya tidak tertutup."
+      },
+      {
+        "number": "07",
+        "text": "Jalan yang tak buntu tidak gagal; ia menunjuk tempat yang sungguh ada.",
+        "resonance": "Himpunan terpenuhkan tak punya tablo tertutup, dan dari cabang terbuka yang lengkap terbaca valuasi yang memenuhinya."
+      },
+      {
+        "number": "08",
+        "text": "Mudah ditelusuri, sukar diceritakan kembali.",
+        "resonance": "Tablo sistematis, mudah dipakai dan diprogram, tetapi sering sulit dibaca, dan kaitannya dengan bukti tidak selalu mudah dilihat."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Tiga Puluh Tahun Pita di Tepi Sungai",
+    "subtitle": "Catatan batin seorang pemandu rafflesia di perbukitan Kepahiang, dari pagi berkabut ketika kemenakannya datang sampai senja ketika kuncup di tikungan sungai akhirnya membuka",
+    "paragraphs": [
+      "Kabut lagi, kebun teh lagi, bus dari kota terlambat setengah jam seperti biasa dan anak itu turun dengan ransel yang lebih berat dari badannya, Dara, dulu masih ingusan ikut Wak ke tepi hutan dan menangis karena lintah, sekarang bawa laptop dan tugas yang katanya tentang tablo, entah apa itu tablo, kedengarannya seperti meja, tapi waktu dia baca kalimat pertama dari catatannya, tablo bekerja dengan formula bertanda, Wak hampir tertawa, bertanda, ya memang begitu, kabar mana yang Wak terima tanpa tanda, kabar dari desa sebelah, kabar dari tamu, kabar dari anak muda yang lewat sambil merokok, semua Wak beri lingkaran, emas kalau Wak anggap benar, nila kalau Wak anggap salah, bukan karena Wak tahu, justru karena Wak belum tahu, dan yang belum tahu harus diuji, dan menguji itu artinya menganggap salah dulu lalu melihat apakah anggapan itu bisa hidup, kuncup di tikungan sudah mekar, katanya, pita nila, kita lihat.",
+      "Anak sungai di tikungan itu terbelah oleh batu yang sama sejak Wak kecil, batu hijau berlumut yang kalau hujan airnya lewat dua sisi, kiri ke arah rumpun bambu, kanan ke arah tebing pakis, dan setiap kali ada kabar yang bilang salah satu dari dua hal tak terjadi, Wak tak pernah tahu yang mana, jadi Wak susuri dua-duanya, dulu dengan kaki, sekarang dengan kepala dulu baru kaki, Dara bilang namanya membelah cabang, aturan F-dan, huruf-hurufnya aneh tapi isinya sama dengan yang Wak lakukan tiga puluh tahun, lalu dia mencoba sendiri dengan kalimat yang konyol, jika kuncup mekar dan lalat datang maka kuncup mekar, siapa pula yang meragukan itu, tapi dia ikat pita nila, dan lima patok kemudian kalimat kuncup mekar berpita emas dan nila di jalan yang sama, Wak ikat tali melintang, buntu, dan wajah anak itu, seperti orang yang baru melihat air mengalir ke atas, padahal yang dia lihat cuma bahwa sesuatu tak bisa benar dan salah di tempat yang sama, hal yang semua pemandu tahu tanpa perlu buku.",
+      "Bau busuk tadi pagi bukan dari rafflesia, Wak sudah curiga sejak di jalan, angin dari arah rumpun bambu, dan memang di sana bunga bangkai berdiri tinggi ungu seperti tiang bendera, tamu-tamu itu terdiam, dan Dara menulis sesuatu tentang valuasi, cabang yang terbuka menunjuk keadaan, katanya, dan Wak pikir ya, jalan yang tak buntu selalu membawa ke suatu tempat, itu sebabnya Wak tak pernah kesal kalau penelusuran tak berakhir di tebing, artinya ada yang belum kita ketahui di ujung sana, lalu sore ini, hari keempat, kuncup di tikungan akhirnya membuka, lima kelopak merah bata berbintik putih, cakram di tengahnya dalam dan gelap, lalat-lalat hijau berdatangan, dan Wak berdiri lama tanpa bicara, pita nila di patok pertama masih berkibar, kabar yang dulu Wak anggap salah untuk diuji, sekarang Wak lepas pelan-pelan, Wak gulung, Wak simpan di saku, tidak dibuang ke sungai, nanti dipakai lagi, untuk kabar berikutnya, untuk pertanyaan berikutnya, untuk anak berikutnya yang mau belajar bahwa kadang cara terbaik untuk yakin adalah berani menganggap dirimu keliru."
+    ]
+  },
+  "song": {
+    "title": "Telusuri Sampai Buntu",
+    "artist": "Sanggar Dol Pesisir Bengkulu",
+    "album": "Almanak Sistem Derivasi · Lagu Keempat",
+    "tempo": "84 BPM · Irama Melayu pesisir",
+    "keySignature": "D Minor",
+    "coverImage": "/images/sekilas-tablo/lagu-cover.webp",
+    "gradientFrom": "#1F2A44",
+    "gradientTo": "#B43A29",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kabut turun di Kepahiang,",
+          "Kabar datang dari seberang,",
+          "Jangan diterima telanjang saja,",
+          "Beri pita, emas atau nila."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Telusuri, telusuri sampai buntu,",
+          "Kiri dan kanan, satu per satu,",
+          "Bila semua jalan menabrak tebing batu,",
+          "Yang kau ragukan berdiri tanpa ragu."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Benar dan-nya, dua patok berjajar,",
+          "Salah dan-nya, sungai terbelah lebar,",
+          "Kalimat panjang dipecah perlahan,",
+          "Sampai yang sederhana kelihatan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Emas dan nila di jalan yang sama,",
+          "Kabar yang satu, dua anggapannya,",
+          "Di situ air berhenti mengalir,",
+          "Tali melintang, cabang berakhir."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tapi kalau ada jalan yang terbuka,",
+          "Ikuti terus sampai ke muara,",
+          "Di ujungnya ada tempat yang nyata,",
+          "Bunga lain mekar di balik bambu sana."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Lampu di muara emas dan nila,", "Yang buntu padam, yang terbuka menyala."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama Melayu pesisir Bengkulu, dengan dol, gendang besar khas Bengkulu yang dipukul dengan pemukul kayu, sebagai denyutnya. Dol biasanya terdengar gagah dan bergemuruh; di sini ia ditabuh pelan, satu pukulan untuk setiap patok yang dipasang. Bait 1 dibuka dengan gitar tunggal dan suara yang tenang, seperti kabut di kebun teh. Reff dinyanyikan bersama, dan pada kata kiri dan kanan suara terbelah menjadi dua harmoni yang berjalan sendiri-sendiri, seperti cabang yang dibelah aturan $\\mathbb{F}{\\land}$. Bait 3 berhenti mendadak pada kata berakhir, satu pukulan dol yang keras lalu hening, seperti cabang yang tertutup. Bridge mempercepat irama dan membuka nada mayor, sebab cabang yang terbuka membawa ke tempat yang nyata. Outro kembali pelan, dengan dua suara yang menyanyikan baris yang sama dari arah berlawanan, satu naik dan satu turun, mengingatkan bahwa tablo dan kalkulus sekuen adalah jalan yang sama dibaca dari dua ujung."
+  },
+  "guidedImagery": {
+    "title": "Menelusuri Anak Sungai Kepahiang",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari kebun teh berkabut ke tepi anak sungai di hutan perbukitan Kepahiang, lalu ke muara Kota Bengkulu, dan merasakan bagaimana sebuah keraguan ditelusuri sampai ke setiap ujungnya.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Kabut di Kebun Teh",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di tepi kebun teh di perbukitan Kepahiang pada pagi hari. Kabut menggantung rendah di antara barisan perdu teh, dan di belakangnya hutan hujan berdiri gelap dan rapat. Hiruplah bau daun basah dan kopi yang diseduh dari pondok di kejauhan. Dengarkan suara air: bukan satu, tetapi banyak, dari anak-anak sungai yang tersembunyi di dalam hutan.",
+        "sensoryCue": "Rasakan udara dingin dan lembap menyentuh pipimu.",
+        "image": "/images/sekilas-tablo/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana sebuah kalimat dibuktikan lewat tablo?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dua Gulung Pita",
+        "durationSeconds": 35,
+        "prompt": "Di tanganmu ada dua gulung pita. Yang satu berwarna emas, hangat seperti cahaya pagi. Yang lain berwarna nila, dalam seperti air sungai di bawah bayangan pohon. Pilihlah sebuah kalimat yang ingin kamu pastikan, lalu ikatkan pita nila padanya. Kamu tidak menyatakan kalimat itu salah. Kamu hanya berkata: mari kita lihat, bagaimana kalau ia salah?",
+        "sensoryCue": "Rasakan kain pita yang halus di antara jarimu.",
+        "image": "/images/sekilas-tablo/section-pita.webp",
+        "conceptAnchor": "Formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$; asumsi $\\mathbb{F}\\varphi$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Sungai yang Terbelah",
+        "durationSeconds": 40,
+        "prompt": "Ikuti air dari patok pertamamu ke hilir. Di beberapa tempat, jalannya hanya memanjang, dan kamu memasang patok demi patok berurutan. Lalu kamu sampai di sebuah batu besar berlumut, dan air terbelah ke kiri dan ke kanan. Kamu tidak tahu jalan mana yang benar. Maka kamu tidak memilih. Bayangkan dirimu menjadi dua, satu menyusuri cabang kiri, satu menyusuri cabang kanan, sama-sama sabar, sama-sama teliti.",
+        "sensoryCue": "Dengarkan dua suara air yang berbeda, satu di kiri dan satu di kanan.",
+        "image": "/images/sekilas-tablo/section-cabang.webp",
+        "conceptAnchor": "Aturan menambah di ujung cabang atau membelahnya, seperti $\\mathbb{T}{\\land}$ dan $\\mathbb{F}{\\land}$"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Tebing Pakis",
+        "durationSeconds": 40,
+        "prompt": "Di ujung cabang kiri, kamu menemukan dua patok dengan kalimat yang sama, satu berpita emas, satu berpita nila. Airnya berhenti di kaki tebing yang bertirai pakis. Tak ada jalan lagi. Ikatkan seutas tali melintang, dan kembalilah. Di ujung cabang kanan, hal yang sama terjadi. Rasakan kelegaan yang tenang: andaian yang kamu ikat dengan pita nila tidak menemukan tempat untuk berdiri.",
+        "sensoryCue": "Rasakan dinginnya batu tebing di telapak tanganmu.",
+        "image": "/images/sekilas-tablo/section-buntu.webp",
+        "conceptAnchor": "Cabang tertutup oleh $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$; tablo tertutup berarti kalimatnya terbukti"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Lampu di Muara",
+        "durationSeconds": 45,
+        "prompt": "Sekarang bayangkan semua anak sungai itu bergabung, turun dari perbukitan, dan menyebar lagi di muara Kota Bengkulu menjelang senja. Di setiap alur muara mengapung sebuah pelampung kecil berlampu. Alur yang buntu padam. Alur yang terbuka menyala, menunjukkan keadaan yang sungguh ada. Tariklah napas panjang, dan bawalah pulang satu kebiasaan: bila ingin yakin, beranilah menganggap dirimu keliru, lalu telusuri setiap jalan dengan jujur.",
+        "sensoryCue": "Dengarkan debur ombak Pantai Panjang di kejauhan.",
+        "image": "/images/sekilas-tablo/hero.webp",
+        "conceptAnchor": "Cabang terbuka menunjuk valuasi; tablo tertutup menunjukkan $\\Gamma \\vdash \\varphi$"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang perkenalan tablo: dari apa itu formula bertanda dan bagaimana pohonnya tumbuh, arti $\\mathbb{T}{\\land}$, $\\mathbb{F}{\\land}$, dan $\\mathbb{F}{\\to}$, kapan sebuah cabang tertutup dan mengapa kesimpulan ditandai salah, sampai jebakan tentang tanda dan negasi, ketidakkonsistenan, cabang terbuka dan valuasi, sejarahnya, kaitannya dengan kalkulus sekuen, latihan, dan apa yang menunggu di bab Tablo.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu tablo?",
+        "answer": "Tablo adalah sebuah sistem derivasi, juga disebut pohon kebenaran. Sebuah tablo terdiri atas formula-formula bertanda yang disusun dalam pohon yang bercabang ke bawah. Ia dimulai dari sejumlah asumsi, lalu setiap formula bertanda berikutnya diperoleh dari salah satu formula di atasnya dengan menerapkan sebuah aturan inferensi.",
+        "formula": "\\text{asumsi} \\;\\leadsto\\; \\text{aturan} \\;\\leadsto\\; \\text{aturan} \\;\\leadsto\\; \\cdots"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa itu formula bertanda?",
+        "answer": "Formula bertanda adalah pasangan yang terdiri atas sebuah tanda nilai kebenaran, $\\mathbb{T}$ (benar) atau $\\mathbb{F}$ (salah), dan sebuah kalimat. Bentuknya $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$. Tablo bekerja dengan formula bertanda, sedangkan banyak sistem derivasi lain bekerja dengan kalimat saja.",
+        "formula": "\\mathbb{T}\\varphi, \\quad \\mathbb{F}\\varphi"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Kapan sebuah tablo disebut tertutup?",
+        "answer": "Bila setiap cabangnya tertutup. Sebuah cabang tertutup bila memuat sepasang formula bertanda yang serasi, $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk formula $\\varphi$ yang sama. Karena bahasa kita memuat $\\top$ dan $\\bot$, cabang juga tertutup bila memuat $\\mathbb{F}\\top$ atau $\\mathbb{T}\\bot$.",
+        "formula": "\\mathbb{T}\\varphi \\text{ dan } \\mathbb{F}\\varphi, \\;\\text{ atau } \\mathbb{F}\\top, \\;\\text{ atau } \\mathbb{T}\\bot"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Bagaimana tablo menunjukkan $\\Gamma \\vdash \\varphi$?",
+        "answer": "$\\Gamma \\vdash \\varphi$ jika dan hanya jika ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ sedemikian sehingga ada tablo tertutup untuk asumsi $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Kesimpulan ditandai salah, premis ditandai benar, dan setiap cabang harus tertutup.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\} \\text{ punya tablo tertutup}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\mathbb{T}(\\varphi \\land \\psi)$ dan $\\mathbb{F}\\varphi$?",
+        "answer": "$\\mathbb{T}(\\varphi \\land \\psi)$ dibaca “$\\varphi$ dan $\\psi$ bertanda benar”, dan $\\mathbb{F}\\varphi$ dibaca “$\\varphi$ bertanda salah”. Tanda berlaku untuk seluruh formula yang mengikutinya. Naskah kadang menulis tanpa kurung, misalnya $\\mathbb{T}\\,\\varphi \\land \\psi$; di topik ini kurung ditambahkan supaya jelas bahwa tandanya untuk seluruh konjungsi."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti nama aturan seperti $\\mathbb{T}{\\land}$ dan $\\mathbb{F}{\\to}$?",
+        "answer": "Nama aturan terdiri atas tanda dan perakit dari formula yang diuraikan. $\\mathbb{T}{\\land}$ adalah aturan untuk konjungsi bertanda benar; $\\mathbb{F}{\\to}$ adalah aturan untuk kondisional bertanda salah. Di setiap baris tablo, nama aturan ditulis bersama nomor baris asalnya, misalnya “$\\mathbb{T}{\\land}$ 2”.",
+        "formula": "\\mathbb{T}{\\land}: \\; \\mathbb{T}(\\varphi \\land \\psi) \\leadsto \\mathbb{T}\\varphi, \\mathbb{T}\\psi \\qquad \\mathbb{F}{\\land}: \\; \\mathbb{F}(\\varphi \\land \\psi) \\leadsto \\mathbb{F}\\varphi \\mid \\mathbb{F}\\psi"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti tanda $\\otimes$ di ujung cabang?",
+        "answer": "Tanda $\\otimes$ menandai bahwa cabang itu tertutup: ia sudah memuat pasangan yang serasi, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$. Cabang yang sudah tertutup tidak perlu diteruskan. Tanda ini hanya catatan untuk pembaca; yang menentukan tertutupnya cabang adalah isinya."
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Bukankah $\\mathbb{F}\\varphi$ sama saja dengan $\\lnot\\varphi$?",
+        "answer": "Tidak. $\\lnot\\varphi$ adalah formula dalam bahasa logika proposisional, yang bisa diberi tanda sendiri: $\\mathbb{T}\\lnot\\varphi$ atau $\\mathbb{F}\\lnot\\varphi$. $\\mathbb{F}$ bukan perakit, melainkan catatan di luar bahasa yang hanya dipakai di tablo. Secara intuitif, $\\mathbb{F}\\varphi$ dan $\\mathbb{T}\\lnot\\varphi$ menggambarkan keadaan yang sama, tetapi keduanya ditulis berbeda dan diurai dengan aturan berbeda."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Mengapa kesimpulan ditandai salah? Bukankah kita ingin membuktikannya benar?",
+        "answer": "Karena tablo membuktikan dengan menyanggah. Kita mengandaikan kesimpulan salah sementara premis benar, lalu menguraikan andaian itu ke semua kemungkinannya. Bila setiap kemungkinan buntu, andaian itu tidak bisa berdiri. Bahwa tablo tertutup sungguh menjamin $\\Gamma \\vDash \\varphi$ adalah sifat kesehatan, yang dibuktikan di bab Tablo."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bila satu cabang sudah tertutup, apakah tablonya sudah tertutup?",
+        "answer": "Belum. Tablo tertutup hanya bila setiap cabangnya tertutup. Satu cabang terbuka sudah cukup untuk membuat tablo tidak tertutup. Dalam contoh bunga bangkai, cabang kiri tertutup, tetapi cabang kanan terbuka, sehingga tablonya tidak tertutup dan kalimatnya tidak terbukti."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bila tablo yang saya buat punya cabang terbuka, apakah itu berarti kalimatnya tidak terbukti?",
+        "answer": "Belum tentu. Definisi $\\Gamma \\vdash \\varphi$ hanya meminta adanya suatu tablo tertutup. Cabang yang terbuka karena kita berhenti terlalu cepat belum berarti apa-apa. Baru bila setiap aturan yang mungkin sudah diterapkan pada cabang terbuka itu, kita bisa membaca valuasi darinya, dan valuasi itu menunjukkan bahwa kesimpulannya memang bisa salah."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Mengapa $\\mathbb{F}{\\to}$ tidak membelah cabang, padahal $\\mathbb{F}{\\land}$ membelah?",
+        "answer": "Karena $\\varphi \\to \\psi$ salah hanya dalam satu keadaan: $\\varphi$ benar dan $\\psi$ salah. Jadi $\\mathbb{F}(\\varphi \\to \\psi)$ menambah $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\psi$ di cabang yang sama. Sebaliknya, $\\varphi \\land \\psi$ salah bila $\\varphi$ salah atau $\\psi$ salah, dua kemungkinan, sehingga cabangnya dibelah.",
+        "formula": "\\mathbb{F}(\\varphi \\to \\psi) \\leadsto \\mathbb{T}\\varphi, \\; \\mathbb{F}\\psi"
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa hubungan pita emas dan nila Wak Usman dengan topik ini, dan di mana analogi itu berhenti?",
+        "answer": "Pita emas adalah $\\mathbb{T}$, pita nila $\\mathbb{F}$, patok adalah baris tablo, patok bekal di hulu adalah asumsi, anak sungai yang terbelah adalah aturan yang membelah cabang, dan tebing adalah cabang tertutup. Analoginya berhenti di sini: Wak Usman bisa menelusuri dengan mata dan kaki, sedangkan tablo hanya boleh memakai aturan yang ditetapkan, dan tertutupnya cabang ditentukan oleh bentuk tulisan saja, bukan oleh apa yang dilihat di hutan."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Adakah contoh sehari-hari untuk cara berpikir tablo?",
+        "answer": "Mencari barang yang hilang. Untuk yakin ponsel ada di tas, andaikan tidak. Maka ia tertinggal di warung atau di angkot, dua cabang. Warung bilang tak ada: buntu. Kamu masih memegangnya setelah turun dari angkot: buntu. Setiap cabang buntu, jadi andaian itu gugur. Analogi ini longgar, karena di sini pertentangannya dengan kenyataan, sedangkan di tablo pertentangannya dengan baris lain di cabang yang sama."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Kapan sebuah himpunan tak konsisten dalam kalkulus tablo?",
+        "answer": "Bila ada tablo tertutup untuk asumsi $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ untuk suatu $\\psi_1, \\dots, \\psi_n \\in \\Gamma$. Tak ada formula yang ditandai salah. Contoh di luar naskah: $\\{\\varphi \\land \\bot\\}$, karena $\\mathbb{T}{\\land}$ memberi $\\mathbb{T}\\bot$, yang menutup cabangnya.",
+        "formula": "\\mathbb{T}(\\varphi \\land \\bot) \\leadsto \\mathbb{T}\\varphi, \\; \\mathbb{T}\\bot \\;\\otimes"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana tablo membantu menemukan valuasi?",
+        "answer": "Bila sebuah himpunan terpenuhkan, ia tidak punya tablo tertutup; setiap tablonya punya cabang terbuka. Dari cabang terbuka yang semua aturannya sudah diterapkan, valuasi yang memenuhinya bisa dibaca: variabel proposisi yang muncul bertanda $\\mathbb{T}$ diberi nilai benar, yang bertanda $\\mathbb{F}$ diberi nilai salah.",
+        "formula": "\\mathbb{T}p \\Rightarrow \\mathfrak{v}(p) = \\mathbb{T}, \\qquad \\mathbb{F}p \\Rightarrow \\mathfrak{v}(p) = \\mathbb{F}"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Siapa yang menemukan tablo?",
+        "answer": "Tablo ditemukan pada tahun 1950-an secara terpisah oleh Evert Beth dan Jaakko Hintikka, lalu disederhanakan dan dipopulerkan oleh Raymond Smullyan. Naskah menilainya sangat mudah dipakai, karena membangunnya sangat sistematis, dan cocok diterapkan di komputer, tetapi sering sulit dibaca. Banyak logika lain juga punya sistem tablo."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apa kaitan tablo dengan kalkulus sekuen?",
+        "answer": "Naskah menyebut kaitannya sangat dekat: pada dasarnya, tablo tertutup adalah derivasi kalkulus sekuen yang dipadatkan dan ditulis terbalik. Formula bertanda $\\mathbb{T}$ berperan seperti kalimat di kiri sekuen, dan $\\mathbb{F}$ seperti kalimat di kanan. Tablo untuk $(\\varphi \\land \\psi) \\to \\varphi$, dibaca dari atas, menelusuri sekuen $\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi$, lalu $\\varphi \\land \\psi \\Rightarrow \\varphi$, lalu $\\varphi, \\psi \\Rightarrow \\varphi$.",
+        "formula": "\\mathbb{T} \\text{ di kiri}, \\; \\mathbb{F} \\text{ di kanan}"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bisakah saya mencoba sendiri?",
+        "answer": "Coba tunjukkan $\\vdash \\varphi \\to (\\psi \\to \\varphi)$. Mulai dari $\\mathbb{F}(\\varphi \\to (\\psi \\to \\varphi))$. Aturan $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}(\\psi \\to \\varphi)$. Aturan $\\mathbb{F}{\\to}$ sekali lagi memberi $\\mathbb{T}\\psi$ dan $\\mathbb{F}\\varphi$. Cabangnya memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, jadi tertutup.",
+        "formula": "\\mathbb{F}(\\varphi \\to (\\psi \\to \\varphi)) \\leadsto \\mathbb{T}\\varphi, \\mathbb{F}(\\psi \\to \\varphi) \\leadsto \\mathbb{T}\\psi, \\mathbb{F}\\varphi \\;\\otimes"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang belum dibahas di topik ini?",
+        "answer": "Topik ini hanya perkenalan. Daftar lengkap aturan untuk semua perakit dengan kedua tandanya, bukti bahwa tablo sehat (tablo tertutup menjamin $\\Gamma \\vDash \\varphi$), dan bukti bahwa tablo lengkap (setiap $\\Gamma \\vDash \\varphi$ punya tablo tertutup) dibahas di bab Tablo. Topik berikutnya di bab ini memperkenalkan sistem derivasi aksiomatik."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang tablo dalam bab Sistem Derivasi: formula bertanda, tablo sebagai pohon yang bercabang ke bawah, aturan yang menambah atau membelah, aturan yang berpasangan dan menuju subformula langsung, contoh aturan $\\mathbb{T}{\\land}$ dan $\\mathbb{F}{\\land}$, tablo tertutup, definisi $\\Gamma \\vdash \\varphi$, contoh tablo tertutup untuk $(\\varphi \\land \\psi) \\to \\varphi$, ketidakkonsistenan, sejarah, penilaian, dan kaitan dengan valuasi serta kalkulus sekuen. Naskah aslinya ditulis untuk logika orde pertama dan proposisional sekaligus; terjemahan ini hanya mengambil versi proposisional. Sesudahnya ada catatan tambahan yang ditandai: aturan $\\mathbb{F}{\\to}$ yang dipakai contoh, tafsiran sanggahan, contoh dan latihan di luar naskah, cara membaca valuasi, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Tablo",
+        "body": "Bila banyak sistem derivasi bekerja dengan susunan kalimat, tablo bekerja dengan formula bertanda. Formula bertanda adalah pasangan yang terdiri atas sebuah tanda nilai kebenaran ($\\mathbb{T}$ atau $\\mathbb{F}$) dan sebuah kalimat:",
+        "formula": "\\mathbb{T}\\varphi \\quad \\text{atau} \\quad \\mathbb{F}\\varphi."
+      },
+      {
+        "kind": "explain",
+        "title": "Susunan Sebuah Tablo",
+        "body": "Sebuah tablo terdiri atas formula-formula bertanda yang disusun dalam pohon yang bercabang ke bawah. Ia dimulai dengan sejumlah asumsi dan dilanjutkan dengan formula-formula bertanda yang dihasilkan dari salah satu formula bertanda di atasnya dengan menerapkan salah satu aturan inferensi. Setiap aturan mengizinkan kita menambahkan satu atau lebih formula bertanda di ujung sebuah cabang, atau dua formula bertanda berdampingan; dalam kasus ini sebuah cabang terbelah menjadi dua, dan kedua formula bertanda yang ditambahkan menjadi ujung kedua cabang itu."
+      },
+      {
+        "kind": "explain",
+        "title": "Aturan yang Berpasangan",
+        "body": "Sebuah aturan yang diterapkan pada formula bertanda yang majemuk menghasilkan penambahan formula-formula bertanda yang merupakan subformula langsungnya. Aturan-aturannya datang berpasangan, satu aturan untuk masing-masing dari kedua tanda. Misalnya, aturan $\\mathbb{T}{\\land}$ berlaku untuk $\\mathbb{T}\\,\\varphi \\land \\psi$, dan mengizinkan penambahan kedua formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$ di ujung cabang mana pun yang memuat $\\mathbb{T}\\,\\varphi \\land \\psi$, sedangkan aturan $\\mathbb{F}{\\land}$ mengizinkan sebuah cabang dibelah dengan menambahkan $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$ berdampingan.",
+        "formula": "\\dfrac{\\mathbb{T}\\,\\varphi \\land \\psi}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{T}\\psi\\end{array}} \\; \\mathbb{T}{\\land} \\qquad \\dfrac{\\mathbb{F}\\,\\varphi \\land \\psi}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{F}\\psi} \\; \\mathbb{F}{\\land}"
+      },
+      {
+        "kind": "defn",
+        "title": "Tablo Tertutup",
+        "body": "Sebuah tablo tertutup bila setiap cabangnya memuat sepasang formula bertanda yang serasi, $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$.",
+        "formula": "\\text{setiap cabang memuat } \\{\\mathbb{T}\\varphi, \\mathbb{F}\\varphi\\}, \\text{ atau } \\mathbb{F}\\top, \\text{ atau } \\mathbb{T}\\bot"
+      },
+      {
+        "kind": "defn",
+        "title": "Keterturunan Berdasarkan Tablo",
+        "body": "Relasi $\\vdash$ berdasarkan tablo didefinisikan sebagai berikut: $\\Gamma \\vdash \\varphi$ jika dan hanya jika ada suatu himpunan berhingga $\\Gamma_0 = \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ sedemikian sehingga ada tablo tertutup untuk asumsi-asumsi",
+        "formula": "\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Naskah: Tablo Tertutup untuk (φ ∧ ψ) → φ",
+        "body": "Sebagai contoh, inilah sebuah tablo tertutup yang menunjukkan bahwa $\\vdash (\\varphi \\land \\psi) \\to \\varphi$. Baris 1 adalah asumsi; baris 2 dan 3 diperoleh dengan $\\mathbb{F}{\\to}$ dari baris 1; baris 4 dan 5 diperoleh dengan $\\mathbb{T}{\\land}$ dari baris 2; cabangnya tertutup.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(\\varphi \\land \\psi) \\to \\varphi & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi \\land \\psi & \\mathbb{F}{\\to}\\; 1 \\\\ 3. & \\mathbb{F}\\,\\varphi & \\mathbb{F}{\\to}\\; 1 \\\\ 4. & \\mathbb{T}\\,\\varphi & \\mathbb{T}{\\land}\\; 2 \\\\ 5. & \\mathbb{T}\\,\\psi & \\mathbb{T}{\\land}\\; 2 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "defn",
+        "title": "Ketidakkonsistenan",
+        "body": "Sebuah himpunan $\\Gamma$ tak konsisten dalam kalkulus tablo bila ada tablo tertutup untuk asumsi-asumsi $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ untuk suatu $\\psi_i \\in \\Gamma$.",
+        "formula": "\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}, \\quad \\psi_i \\in \\Gamma"
+      },
+      {
+        "kind": "explain",
+        "title": "Sejarah dan Penilaian",
+        "body": "Tablo ditemukan pada tahun 1950-an secara terpisah oleh Evert Beth dan Jaakko Hintikka, lalu disederhanakan dan dipopulerkan oleh Raymond Smullyan. Tablo sangat mudah dipakai, karena membangun sebuah tablo adalah prosedur yang sangat sistematis. Karena sifat sistematis tablo, ia juga cocok untuk diterapkan di komputer. Namun, sebuah tablo sering sulit dibaca, dan kaitannya dengan bukti kadang tidak mudah dilihat. Pendekatan ini juga cukup umum, dan banyak logika yang berbeda punya sistem tablo."
+      },
+      {
+        "kind": "explain",
+        "title": "Tablo dan Valuasi",
+        "body": "Tablo juga membantu kita menemukan valuasi yang memenuhi kalimat atau himpunan kalimat tertentu: bila himpunan itu terpenuhkan, ia tidak akan punya tablo tertutup, yaitu setiap tablo untuknya akan punya cabang terbuka. Valuasi yang memenuhinya bisa “dibaca” dari sebuah cabang terbuka, asalkan setiap aturan yang mungkin diterapkan sudah diterapkan pada cabang itu."
+      },
+      {
+        "kind": "explain",
+        "title": "Tablo dan Kalkulus Sekuen",
+        "body": "Ada juga kaitan yang sangat dekat dengan kalkulus sekuen: pada dasarnya, sebuah tablo tertutup adalah derivasi kalkulus sekuen yang dipadatkan, ditulis terbalik."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Versi Proposisional",
+        "body": "Naskah asli ditulis sekaligus untuk logika orde pertama dan logika proposisional, dengan bagian-bagian yang muncul atau hilang menurut versi bukunya. Versi orde pertama menambahkan bahwa aturan untuk kuantor menghasilkan contoh substitusi, dan bahwa yang dibaca dari cabang terbuka adalah struktur. Versi proposisional, yang diterjemahkan di sini, berbicara tentang subformula langsung dan valuasi. Syarat penutup $\\mathbb{F}\\top$ dan $\\mathbb{T}\\bot$ hanya muncul bila $\\top$ dan $\\bot$ termasuk simbol dasar bahasa, seperti dalam bahasa kita."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Aturan F→ dalam Contoh",
+        "body": "Contoh naskah memakai aturan $\\mathbb{F}{\\to}$ tanpa menuliskannya terpisah. Dari contohnya terbaca: dari $\\mathbb{F}(\\varphi \\to \\psi)$, tambahkan $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\psi$ di ujung cabang yang sama. Alasannya: kondisional salah hanya bila antesedennya benar dan konsekuennya salah. Daftar lengkap aturan, termasuk $\\mathbb{T}{\\to}$, $\\mathbb{T}{\\lnot}$, $\\mathbb{F}{\\lnot}$, $\\mathbb{T}{\\lor}$, $\\mathbb{F}{\\lor}$, dan aturan untuk $\\leftrightarrow$, dibahas di bab Tablo.",
+        "formula": "\\dfrac{\\mathbb{F}(\\varphi \\to \\psi)}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{F}\\psi\\end{array}} \\; \\mathbb{F}{\\to}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membuktikan dengan Menyanggah",
+        "body": "Tafsiran di luar naskah. Asumsi $\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ menggambarkan keadaan yang dibayangkan: premis benar, kesimpulan salah. Aturan menguraikan keadaan itu; aturan yang membelah membuka dua kemungkinan. Bila setiap cabang tertutup, setiap kemungkinan mustahil, jadi keadaan itu mustahil. Inilah alasan kita berharap tablo tertutup menjamin $\\Gamma \\vDash \\varphi$. Jaminan itu, kesehatan, dibuktikan dengan cermat di bab Tablo."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Berhingga",
+        "body": "Definisi $\\Gamma \\vdash \\varphi$ hanya memakai bagian berhingga $\\Gamma_0$ dari $\\Gamma$. Alasannya sederhana: sebuah tablo adalah benda tulisan yang berhingga, jadi hanya bisa memuat berhingga banyak asumsi. $\\Gamma$ sendiri boleh tak berhingga, dan memang di bab-bab berikutnya kita akan bekerja dengan himpunan kalimat yang tak berhingga. Bila $\\Gamma_0$ kosong, asumsinya hanya $\\mathbb{F}\\varphi$, dan kita menulis $\\vdash \\varphi$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Dua Cabang yang Sama-Sama Tertutup",
+        "body": "Contoh di luar naskah, dengan aturan yang disebut naskah: $\\{\\varphi, \\psi\\} \\vdash \\varphi \\land \\psi$. Asumsi $\\mathbb{F}(\\varphi \\land \\psi)$, $\\mathbb{T}\\varphi$, $\\mathbb{T}\\psi$. Aturan $\\mathbb{F}{\\land}$ membelah: kiri $\\mathbb{F}\\varphi$, tertutup oleh $\\mathbb{T}\\varphi$; kanan $\\mathbb{F}\\psi$, tertutup oleh $\\mathbb{T}\\psi$. Formula di atas titik belah menjadi milik kedua cabang.",
+        "formula": "\\mathbb{F}(\\varphi \\land \\psi), \\mathbb{T}\\varphi, \\mathbb{T}\\psi \\;\\leadsto\\; \\mathbb{F}\\varphi \\;\\otimes \\;\\mid\\; \\mathbb{F}\\psi \\;\\otimes"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Himpunan Tak Konsisten",
+        "body": "Contoh di luar naskah: $\\{\\varphi \\land \\bot\\}$ tak konsisten, karena dari $\\mathbb{T}(\\varphi \\land \\bot)$ aturan $\\mathbb{T}{\\land}$ memberi $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\bot$, dan $\\mathbb{T}\\bot$ menutup cabangnya. Himpunan $\\{p_0, \\lnot p_0\\}$ juga tak konsisten, tetapi tablonya memerlukan aturan $\\mathbb{T}{\\lnot}$ (dari $\\mathbb{T}\\lnot\\varphi$ tambahkan $\\mathbb{F}\\varphi$) dari bab Tablo: $\\mathbb{T}p_0$, $\\mathbb{T}\\lnot p_0$, lalu $\\mathbb{F}p_0$, tertutup.",
+        "formula": "\\mathbb{T}p_0, \\; \\mathbb{T}\\lnot p_0 \\;\\overset{\\mathbb{T}\\lnot}{\\leadsto}\\; \\mathbb{F}p_0 \\;\\otimes"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Membaca Valuasi dari Cabang Terbuka",
+        "body": "Contoh di luar naskah, dengan aturan $\\mathbb{T}{\\lor}$ dari bab Tablo (dari $\\mathbb{T}(\\varphi \\lor \\psi)$, belah menjadi $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$). Asumsi $\\mathbb{F}((p_0 \\lor p_1) \\to p_0)$. $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}(p_0 \\lor p_1)$ dan $\\mathbb{F}p_0$. $\\mathbb{T}{\\lor}$ membelah: kiri $\\mathbb{T}p_0$, tertutup; kanan $\\mathbb{T}p_1$, terbuka, dan tak ada aturan lagi yang bisa diterapkan. Valuasinya: $\\mathfrak{v}(p_0) = \\mathbb{F}$, $\\mathfrak{v}(p_1) = \\mathbb{T}$. Pada valuasi ini, $(p_0 \\lor p_1) \\to p_0$ salah, jadi kalimat itu bukan tautologi.",
+        "formula": "\\mathbb{T}p_0 \\;\\otimes \\;\\mid\\; \\mathbb{T}p_1 \\;(\\text{terbuka}) \\;\\Rightarrow\\; \\mathfrak{v}(p_0) = \\mathbb{F}, \\; \\mathfrak{v}(p_1) = \\mathbb{T}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Contoh Naskah sebagai Sekuen",
+        "body": "Kumpulkan formula bertanda $\\mathbb{T}$ di kiri dan $\\mathbb{F}$ di kanan. Baris 1 tablo contoh memberi $\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi$; baris 1 sampai 3 memberi $\\varphi \\land \\psi \\Rightarrow \\varphi$; baris 1 sampai 5 memberi $\\varphi, \\psi \\Rightarrow \\varphi$. Baca dari bawah ke atas, ini hampir persis derivasi sekuen di topik kalkulus sekuen: $\\varphi \\Rightarrow \\varphi$, lalu $\\land\\mathrm{L}$, lalu $\\to\\mathrm{R}$. Bedanya, tablo memuat $\\psi$ di kiri, yang dalam kalkulus sekuen diurus oleh aturan pelemahan.",
+        "formula": "\\varphi, \\psi \\Rightarrow \\varphi \\;\\;\\longleftarrow\\;\\; \\varphi \\land \\psi \\Rightarrow \\varphi \\;\\;\\longleftarrow\\;\\; \\Rightarrow (\\varphi \\land \\psi) \\to \\varphi"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: φ → (ψ → φ)",
+        "body": "Latihan di luar naskah. Tunjukkan $\\vdash \\varphi \\to (\\psi \\to \\varphi)$ dengan tablo tertutup, hanya memakai $\\mathbb{F}{\\to}$.\nJawaban: 1. $\\mathbb{F}(\\varphi \\to (\\psi \\to \\varphi))$, asumsi. 2. $\\mathbb{T}\\varphi$ dan 3. $\\mathbb{F}(\\psi \\to \\varphi)$, dengan $\\mathbb{F}{\\to}$ dari 1. 4. $\\mathbb{T}\\psi$ dan 5. $\\mathbb{F}\\varphi$, dengan $\\mathbb{F}{\\to}$ dari 3. Baris 2 dan 5 serasi, jadi tertutup.",
+        "formula": "\\mathbb{F}(\\varphi \\to (\\psi \\to \\varphi)) \\leadsto \\mathbb{T}\\varphi, \\mathbb{F}(\\psi \\to \\varphi) \\leadsto \\mathbb{T}\\psi, \\mathbb{F}\\varphi \\;\\otimes"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: {φ ∧ ψ} ⊢ ψ",
+        "body": "Latihan di luar naskah. Tunjukkan $\\{\\varphi \\land \\psi\\} \\vdash \\psi$.\nJawaban: asumsi $\\mathbb{F}\\psi$ dan $\\mathbb{T}(\\varphi \\land \\psi)$. Aturan $\\mathbb{T}{\\land}$ memberi $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$. Cabangnya memuat $\\mathbb{F}\\psi$ dan $\\mathbb{T}\\psi$, jadi tertutup, dengan $\\Gamma_0 = \\{\\varphi \\land \\psi\\}$.",
+        "formula": "\\{\\mathbb{F}\\psi, \\mathbb{T}(\\varphi \\land \\psi)\\} \\leadsto \\mathbb{T}\\varphi, \\mathbb{T}\\psi \\;\\otimes"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Pita di Hutan Kepahiang",
+        "body": "Di hutan perbukitan Kepahiang, Wak Usman memastikan kabar tentang kuncup rafflesia dengan patok bambu berpita: emas untuk $\\mathbb{T}$, nila untuk $\\mathbb{F}$. Kabar yang hendak dipastikan diberi pita nila, bekal yang dipercaya diberi pita emas, lalu setiap anak sungai ditelusuri. Kalimat dan yang benar menambah dua patok di jalan yang sama ($\\mathbb{T}{\\land}$); kalimat dan yang salah membelah sungai ($\\mathbb{F}{\\land}$). Jalan yang memuat kalimat sama berpita emas dan nila buntu di tebing. Bila semua buntu, kabar itu terbukti; bila ada yang terbuka, ia menunjuk keadaan nyata, seperti bunga bangkai di balik rumpun bambu.",
+        "formula": "\\text{pita emas} = \\mathbb{T}, \\quad \\text{pita nila} = \\mathbb{F}, \\quad \\text{tebing} = \\otimes"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\usetoken{P}{tableau}}\n\nWhile many !!{derivation} systems operate with arrangements of\n!!{sentence}s, !!{tableau}s operate with !!{signed formula}s.\n!!^a{signed formula} is a pair consisting of a truth value sign\n($\\True$ or $\\False$) and !!a{sentence}\n\\[\n\\sFmla{\\True}{!A} \\text{ or } \\sFmla{\\False}{!A}.\n\\]\n!!^a{tableau} consists of !!{signed formula}s arranged in a\ndownward-branching tree. It begins with a number of \\emph{assumptions}\nand continues with !!{signed formula}s which result from one of the\n!!{signed formula}s above it by applying one of the rules of\ninference. Each rule allows us to add one or more !!{signed formula}s\nto the end of a branch, or two !!{signed formula}s side by side---in\nthis case a branch splits into two, with the two added !!{signed\n  formula}s forming the ends of the two branches.\n\nA rule applied to a complex !!{signed formula} results in the addition\nof !!{signed formula}s which are immediate sub-!!{formula}s\\iftag{FOL}{\n(or, in the case of the quantifiers, substitution instances of them)}{}.\nThe rules come\nin pairs, one rule for each of the two signs.  For instance, the\n$\\TRule{\\True}{\\land}$ rule applies to $\\sFmla{\\True}{!A \\land !B}$,\nand allows the addition of both the two !!{signed formula}s\n$\\sFmla{\\True}{!A}$ and~$\\sFmla{\\True}{!B}$ to the end of any branch\ncontaining $\\sFmla{\\True}{!A \\land !B}$, and the rule\n$\\TRule{\\False}{\\land}$ allows a branch to be split by adding\n$\\sFmla{\\False}{!A}$ and $\\sFmla{\\False}{!B}$ side-by-side.\n!!^a{tableau} is closed if every one of its branches contains a\nmatching pair of !!{signed formula}s $\\sFmla{\\True}{!A}$ and\n$\\sFmla{\\False}{!A}$\\iftag{prvTrue}{, or\n$\\sFmla{\\False}{\\ltrue}$}{}\\iftag{prvFalse}{, or\n$\\sFmla{\\True}{\\lfalse}$}{}.\n\nThe $\\Proves$ relation based on !!{tableau}s is defined as follows:\n$\\Gamma \\Proves !A$ iff there is some finite set~$\\Gamma_0 = \\{!B_1,\n\\dots, !B_n\\} \\subseteq \\Gamma$ such that there is a closed !!{tableau}\nfor the assumptions\n\\[\n\\{\\sFmla{\\False}{!A}, \\sFmla{\\True}{!B_1}, \\dots, \\sFmla{\\True}{!B_n}\\} \n\\]\nFor instance, here is a closed !!{tableau} that shows that $\\Proves\n(!A \\land !B) \\lif !A$:\n\\begin{oltableau}\n  [\\sFmla{\\False}{(\\formula{A} \\land \\formula{B}) \\lif \\formula{A}}, just = \\TAss\n    [\\sFmla{\\True}{\\formula{A} \\land \\formula{B}}, just = {\\TRule{\\False}{\\lif}[1]}\n      [\\sFmla{\\False}{\\formula{A}}, just = {\\TRule{\\False}{\\lif}[1]}\n        [\\sFmla{\\True}{\\formula{A}}, just = {\\TRule{\\True}{\\land}[2]}\n          [\\sFmla{\\True}{\\formula{B}}, just = {\\TRule{\\True}{\\land}[2]}, close]\n        ]\n      ]\n    ]\n  ]\n\\end{oltableau}\n\nA set $\\Gamma$ is inconsistent in the !!{tableau} calculus if there is\na closed !!{tableau} for assumptions\n\\[\n\\{\\sFmla{\\True}{!B_1}, \\dots, \\sFmla{\\True}{!B_n}\\} \n\\]\nfor some $!B_i \\in \\Gamma$.\n\n!!^{tableau}s were invented in the 1950s independently by Evert\nBeth and Jaakko Hintikka, and simplified and popularized by Raymond\nSmullyan. They are very easy to use, since constructing !!a{tableau} is a\nvery systematic procedure. Because of the systematic nature of\n!!{tableau}s, they also lend themselves to implementation by\ncomputer. However, !!a{tableau} is often hard to read and its\nconnection to proofs is sometimes not easy to see. The approach is\nalso quite general, and many different logics have !!{tableau}\nsystems. !!^{tableau}s also help us to find\n\\iftag{FOL}{!!{structure}s}{!!{valuation}s} that satisfy given (sets of)\n!!{sentence}s: if the set is satisfiable, it\nwon't have a closed !!{tableau}, i.e., any !!{tableau} will have an\nopen branch. The satisfying \\iftag{FOL}{!!{structure}}{!!{valuation}} can be ``read off'' an open\nbranch, provided every rule it is possible to apply has been applied\non that branch.  There is also a very close connection to the sequent\ncalculus: essentially, a closed !!{tableau} is a condensed\n!!{derivation} in the sequent calculus, written upside-down.",
+    "sourceExcerpts": [
+      {
+        "heading": "Signed Formulas",
+        "text": "Tableaux operate with signed formulas: a pair consisting of a truth value sign, T or F, and a sentence.",
+        "formula": "\\mathbb{T}\\varphi \\text{ or } \\mathbb{F}\\varphi"
+      },
+      {
+        "heading": "Tableaux as Trees",
+        "text": "A tableau is a downward-branching tree of signed formulas, beginning with assumptions; rules add formulas to the end of a branch, or two side by side, splitting the branch. Rules come in pairs, one for each sign, and yield immediate subformulas."
+      },
+      {
+        "heading": "Closed Tableaux and Derivability",
+        "text": "A tableau is closed if every branch contains a matching pair, or F⊤, or T⊥. Γ ⊢ φ iff some finite Γ₀ = {ψ₁, …, ψₙ} ⊆ Γ gives a closed tableau for F φ, T ψ₁, …, T ψₙ.",
+        "formula": "\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}"
+      },
+      {
+        "heading": "History and Uses",
+        "text": "Invented in the 1950s independently by Beth and Hintikka, simplified and popularized by Smullyan. Systematic, easy to implement, often hard to read; satisfying valuations can be read off open branches, and a closed tableau is a condensed upside-down sequent derivation."
+      }
+    ]
+  }
+}

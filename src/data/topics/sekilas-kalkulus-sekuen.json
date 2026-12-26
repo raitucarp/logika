@@ -1,0 +1,1463 @@
+{
+  "sectionId": "prop-prf-seq",
+  "slug": "sekilas-kalkulus-sekuen",
+  "partSlug": "logika-proposisional",
+  "chapterSlug": "sistem-derivasi",
+  "title": "Benang Kiri, Benang Kanan",
+  "originalTitle": "The Sequent Calculus",
+  "texPath": "content/first-order-logic/proof-systems/sequent-calculus.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/main/content/first-order-logic/proof-systems/sequent-calculus.tex",
+  "concepts": [
+    {
+      "id": "sq-formulas-vs-sequents",
+      "kind": "Penjelasan",
+      "label": "Bekerja dengan Sekuen, Bukan Formula Lepas",
+      "formula": "\\text{banyak sistem: susunan formula} \\qquad \\text{kalkulus sekuen: susunan sekuen}",
+      "summary": "Banyak sistem derivasi bekerja dengan susunan formula: deretan formula, atau pohon formula. Kalkulus sekuen berbeda. Bahan dasarnya bukan formula satu per satu, melainkan sekuen, yaitu dua barisan formula yang dipisahkan oleh satu lambang panah.",
+      "connectionNote": "Nenek Sitti tidak mencatat benang satu per satu. Setiap baris di buku tenunnya berisi dua kolom: benang yang tersedia di kiri, dan motif yang dijanjikan di kanan."
+    },
+    {
+      "id": "sq-sequent-defn",
+      "kind": "Definisi",
+      "label": "Sekuen",
+      "formula": "\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n",
+      "summary": "Sebuah sekuen adalah ungkapan berbentuk $\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n$, yaitu sepasang barisan formula yang dipisahkan oleh lambang sekuen $\\Rightarrow$. Salah satu barisan, atau keduanya, boleh kosong.",
+      "connectionNote": "Panah di tengah baris catatan Nenek Sitti memisahkan kolom kiri dari kolom kanan. Kadang kolom kiri kosong, kadang kolom kanan kosong."
+    },
+    {
+      "id": "sq-reading",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Cara Membaca Sekuen",
+      "formula": "\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n \\quad\\text{dibaca}\\quad (\\varphi_1 \\land \\dots \\land \\varphi_m) \\to (\\psi_1 \\lor \\dots \\lor \\psi_n)",
+      "summary": "Pengayaan dari bab Kalkulus Sekuen nanti; naskah bagian ini belum membahasnya. Gagasan di balik sekuen: bila semua formula di kiri benar, maka paling sedikit satu formula di kanan benar. Bila kiri kosong, sekuen $\\Rightarrow \\psi_1, \\dots, \\psi_n$ berarti salah satu $\\psi_j$ benar. Bila kanan kosong, sekuen $\\varphi_1, \\dots, \\varphi_m \\Rightarrow$ berarti formula-formula di kiri tidak mungkin benar semuanya.",
+      "connectionNote": "Janji tenun Nenek Sitti: kalau semua benang di kolom kiri tersedia, paling sedikit satu motif di kolom kanan pasti bisa jadi."
+    },
+    {
+      "id": "sq-sequences",
+      "kind": "Penjelasan",
+      "label": "Barisan, Bukan Himpunan",
+      "formula": "\\Gamma, \\varphi \\qquad \\varphi, \\Gamma \\qquad \\Gamma, \\Delta",
+      "summary": "Kedua sisi sekuen adalah barisan, jadi urutan dan pengulangan tercatat. Huruf Yunani besar seperti $\\Gamma$ dan $\\Delta$ dipakai untuk barisan formula yang tak disebut satu per satu. $\\varphi, \\Gamma$ berarti $\\varphi$ ditambahkan di ujung kiri $\\Gamma$, dan $\\Gamma, \\Delta$ berarti kedua barisan disambung.",
+      "connectionNote": "Di buku catatan Nenek Sitti, urutan benang ditulis seperti urutan gulungan di rak: dari kiri ke kanan, dan gulungan yang sama boleh muncul dua kali."
+    },
+    {
+      "id": "sq-derivation-tree",
+      "kind": "Definisi",
+      "label": "Derivasi sebagai Pohon Sekuen",
+      "formula": "\\text{pucuk: sekuen awal} \\qquad \\text{setiap sekuen lain: hasil aturan dari sekuen tepat di atasnya}",
+      "summary": "Sebuah derivasi dalam kalkulus sekuen adalah pohon yang simpul-simpulnya sekuen. Sekuen-sekuen paling atas berbentuk khusus dan disebut sekuen awal, atau aksioma. Setiap sekuen lain mengikuti dari sekuen-sekuen yang tepat berada di atasnya menurut salah satu aturan inferensi.",
+      "connectionNote": "Rumbai selendang tenun: helai-helai lepas di atas dipilin langkah demi langkah sampai menjadi satu tali di bawah. Setiap helai di pucuk harus helai utuh."
+    },
+    {
+      "id": "sq-initial",
+      "kind": "Definisi",
+      "label": "Sekuen Awal",
+      "formula": "\\varphi \\Rightarrow \\varphi",
+      "summary": "Naskah bagian ini hanya menyebut bahwa sekuen paling atas berbentuk khusus. Dari contoh naskah dan dari bab Kalkulus Sekuen nanti, bentuk itu adalah $\\varphi \\Rightarrow \\varphi$ untuk formula $\\varphi$ apa saja: formula yang sama di kiri dan di kanan. Sekuen ini jelas benar: bila $\\varphi$ benar, maka $\\varphi$ benar.",
+      "connectionNote": "Sehelai benang lungsin terentang dari balok depan sampai balok belakang alat tenun. Ujung kirinya dan ujung kanannya adalah benang yang sama."
+    },
+    {
+      "id": "sq-two-kinds",
+      "kind": "Penjelasan",
+      "label": "Dua Macam Aturan",
+      "summary": "Aturan inferensi kalkulus sekuen ada dua macam. Yang pertama mengutak-atik formula di dalam sekuen: menambah, membuang, atau menata ulang formula, di kiri maupun di kanan. Yang kedua memperkenalkan sebuah formula majemuk di kesimpulan aturan. Bab Kalkulus Sekuen nanti menyebut yang pertama aturan struktural dan yang kedua aturan logis.",
+      "connectionNote": "Nenek Sitti kadang hanya menata ulang gulungan di rak, dan kadang memintal dua benang menjadi satu benang rangkap yang baru."
+    },
+    {
+      "id": "sq-and-left",
+      "kind": "Definisi",
+      "label": "Aturan ∧L",
+      "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta}\\;{\\land}\\mathrm{L}",
+      "summary": "Aturan $\\land\\mathrm{L}$, dibaca dan-kiri, membolehkan kita menyimpulkan $\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta$ dari $\\varphi, \\Gamma \\Rightarrow \\Delta$. Formula majemuk $\\varphi \\land \\psi$ muncul di sisi kiri kesimpulan, menggantikan $\\varphi$.",
+      "connectionNote": "Bila benang merah saja sudah cukup untuk sebuah janji, maka gulungan yang berisi benang merah dan benang emas juga cukup."
+    },
+    {
+      "id": "sq-to-right",
+      "kind": "Definisi",
+      "label": "Aturan →R",
+      "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi}\\;{\\to}\\mathrm{R}",
+      "summary": "Aturan $\\to\\mathrm{R}$, dibaca jika-kanan, membolehkan kita menyimpulkan $\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi$ dari $\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi$. Formula $\\varphi$ pindah dari ujung kiri sisi kiri, dan bergabung dengan $\\psi$ di ujung kanan sisi kanan sebagai $\\varphi \\to \\psi$.",
+      "connectionNote": "Janji bersyarat: daripada menulis benang emas di kolom kiri, Nenek Sitti menulis di kolom kanan, jika ada benang emas maka motif ini jadi."
+    },
+    {
+      "id": "sq-any-gamma",
+      "kind": "Penjelasan",
+      "label": "Berlaku untuk Γ, Δ, φ, ψ Apa Saja",
+      "formula": "\\Gamma, \\Delta \\text{ boleh berupa barisan kosong}",
+      "summary": "Kedua aturan berlaku untuk $\\Gamma$, $\\Delta$, $\\varphi$, dan $\\psi$ apa saja. Khususnya, $\\Gamma$ dan $\\Delta$ boleh kosong. Aturan adalah pola, bukan satu kejadian; setiap kali huruf-hurufnya diisi, kita mendapat satu langkah yang sah.",
+      "connectionNote": "Aturan memilin Nenek Sitti berlaku untuk benang warna apa pun, dan tetap berlaku walau tak ada benang lain di rak."
+    },
+    {
+      "id": "sq-derivable",
+      "kind": "Definisi",
+      "label": "Keterturunan dalam Kalkulus Sekuen",
+      "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada } \\Gamma_0 \\text{ (setiap anggotanya di } \\Gamma) \\text{ dan derivasi berakar } \\Gamma_0 \\Rightarrow \\varphi",
+      "summary": "Relasi $\\vdash$ berdasarkan kalkulus sekuen didefinisikan begini: $\\Gamma \\vdash \\varphi$ jika dan hanya jika ada barisan $\\Gamma_0$ yang setiap formulanya ada di $\\Gamma$, dan ada derivasi yang akarnya sekuen $\\Gamma_0 \\Rightarrow \\varphi$. Karena $\\Gamma_0$ adalah barisan di dalam sebuah sekuen, ia berhingga, walaupun $\\Gamma$ sendiri boleh tak berhingga.",
+      "connectionNote": "Untuk satu janji, Nenek Sitti cukup mengambil beberapa gulungan dari gudang benangnya yang besar, bukan seluruh isi gudang."
+    },
+    {
+      "id": "sq-theorem",
+      "kind": "Definisi",
+      "label": "Teorema Kalkulus Sekuen",
+      "formula": "\\vdash \\varphi \\iff \\;\\Rightarrow \\varphi \\text{ punya derivasi}",
+      "summary": "Formula $\\varphi$ adalah teorema dalam kalkulus sekuen jika sekuen $\\Rightarrow \\varphi$, dengan sisi kiri kosong, punya derivasi. Teorema adalah formula yang bisa diturunkan tanpa anggapan apa pun.",
+      "connectionNote": "Janji tanpa syarat: kolom kiri kosong, dan motifnya tetap pasti jadi."
+    },
+    {
+      "id": "sq-example",
+      "kind": "Contoh",
+      "label": "Derivasi ⊢ (φ ∧ ψ) → φ",
+      "formula": "\\dfrac{\\dfrac{\\varphi \\Rightarrow \\varphi}{\\varphi \\land \\psi \\Rightarrow \\varphi}\\;{\\land}\\mathrm{L}}{\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi}\\;{\\to}\\mathrm{R}",
+      "summary": "Contoh dari naskah. Mulai dari sekuen awal $\\varphi \\Rightarrow \\varphi$. Aturan $\\land\\mathrm{L}$ memberi $\\varphi \\land \\psi \\Rightarrow \\varphi$. Aturan $\\to\\mathrm{R}$, dengan $\\Gamma$ dan $\\Delta$ kosong, memindahkan $\\varphi \\land \\psi$ ke kanan dan memberi $\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi$. Jadi $\\vdash (\\varphi \\land \\psi) \\to \\varphi$.",
+      "connectionNote": "Benang merah ke benang merah; gulungan merah-emas ke benang merah; lalu janji tanpa syarat: jika ada merah dan emas, maka ada merah."
+    },
+    {
+      "id": "sq-example-check",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Setiap Baris Memang Benar",
+      "formula": "\\varphi \\land \\psi \\vDash \\varphi \\qquad \\vDash (\\varphi \\land \\psi) \\to \\varphi",
+      "summary": "Pengayaan di luar naskah yang menautkan ke bab Sintaks dan Semantik. Dengan cara membaca sekuen tadi, setiap sekuen dalam contoh benar di semua valuasi. $\\varphi \\Rightarrow \\varphi$ jelas benar. $\\varphi \\land \\psi \\Rightarrow \\varphi$ benar karena valuasi yang membuat $\\varphi \\land \\psi$ benar pasti membuat $\\varphi$ benar. Dan $(\\varphi \\land \\psi) \\to \\varphi$ adalah tautologi. Hal ini tidak kebetulan: ini cicipan dari sifat sehat (soundness) yang dibahas di bagian sebelumnya.",
+      "connectionNote": "Lampu-lampu kecil di alat tenun purwarupa Kak Andi menyala satu per satu: tak satu pun baris catatan Nenek Sitti yang ingkar janji."
+    },
+    {
+      "id": "sq-inconsistent",
+      "kind": "Definisi",
+      "label": "Himpunan Tak Konsisten",
+      "formula": "\\Gamma \\text{ tak konsisten} \\iff \\text{ada derivasi } \\Gamma_0 \\Rightarrow \\quad (\\text{setiap anggota } \\Gamma_0 \\text{ di } \\Gamma)",
+      "summary": "Himpunan $\\Gamma$ tak konsisten dalam kalkulus sekuen bila ada derivasi untuk sekuen $\\Gamma_0 \\Rightarrow$, dengan setiap formula di $\\Gamma_0$ ada di $\\Gamma$, dan sisi kanan sekuen itu kosong.",
+      "connectionNote": "Pesanan yang meminta sarung seluruhnya hijau sekaligus sama sekali tidak hijau: Nenek Sitti menulisnya dengan kolom kanan kosong. Tak satu motif pun bisa dijanjikan."
+    },
+    {
+      "id": "sq-weakening",
+      "kind": "Penjelasan",
+      "label": "Pelemahan Kanan: Dari yang Rusak, Apa Saja",
+      "formula": "\\dfrac{\\Gamma_0 \\Rightarrow}{\\Gamma_0 \\Rightarrow \\varphi}\\;\\mathrm{WR}",
+      "summary": "Dengan aturan pelemahan kanan, $\\mathrm{WR}$, formula apa saja boleh ditambahkan di sisi kanan. Jadi bila $\\Gamma_0 \\Rightarrow$ punya derivasi, $\\Gamma_0 \\Rightarrow \\varphi$ juga punya, untuk setiap $\\varphi$. Artinya, dari himpunan yang tak konsisten, formula apa pun bisa diturunkan.",
+      "connectionNote": "Begitu pesanan mustahil itu tercatat dengan kolom kanan kosong, janji apa pun boleh ditulis di kanan. Janji itu tak akan pernah ditagih, sebab syarat di kiri tak mungkin terpenuhi."
+    },
+    {
+      "id": "sq-neg-left",
+      "kind": "Contoh",
+      "label": "Pengayaan: {φ, ¬φ} Tak Konsisten",
+      "formula": "\\dfrac{\\dfrac{\\varphi \\Rightarrow \\varphi}{\\lnot\\varphi, \\varphi \\Rightarrow}\\;{\\lnot}\\mathrm{L}}{\\lnot\\varphi, \\varphi \\Rightarrow \\chi}\\;\\mathrm{WR}",
+      "summary": "Pengayaan dari bab Kalkulus Sekuen. Aturan $\\lnot\\mathrm{L}$ membolehkan kita menyimpulkan $\\lnot\\varphi, \\Gamma \\Rightarrow \\Delta$ dari $\\Gamma \\Rightarrow \\Delta, \\varphi$. Dari $\\varphi \\Rightarrow \\varphi$ kita dapat $\\lnot\\varphi, \\varphi \\Rightarrow$, jadi $\\{\\varphi, \\lnot\\varphi\\}$ tak konsisten. Lalu $\\mathrm{WR}$ memberi $\\lnot\\varphi, \\varphi \\Rightarrow \\chi$ untuk $\\chi$ apa saja.",
+      "connectionNote": "Seluruhnya hijau dan tidak hijau: dari pesanan itu, janji apa pun bisa diturunkan."
+    },
+    {
+      "id": "sq-gentzen",
+      "kind": "Penjelasan",
+      "label": "Gentzen dan Rancangan yang Simetris",
+      "formula": "\\text{aturan kiri} \\;\\leftrightarrow\\; \\text{aturan kanan}",
+      "summary": "Kalkulus sekuen ditemukan pada tahun 1930-an oleh Gerhard Gentzen. Karena rancangannya sistematis dan simetris, dengan aturan kiri dan aturan kanan untuk setiap penghubung, kalkulus ini sangat berguna untuk mengembangkan teori tentang derivasi itu sendiri.",
+      "connectionNote": "Motif sarung Donggala ditenun simetris dari tepi menuju tengah. Pola di sisi kiri punya pasangan di sisi kanan."
+    },
+    {
+      "id": "sq-tradeoff",
+      "kind": "Penjelasan",
+      "label": "Mudah Dicari, Sulit Dibaca",
+      "summary": "Menurut naskah, derivasi dalam kalkulus sekuen relatif mudah ditemukan, tetapi sering sulit dibaca, dan hubungannya dengan bukti yang biasa kita tulis kadang tidak mudah dilihat. Meski begitu, kalkulus sekuen terbukti menjadi pendekatan yang sangat elegan, dan banyak logika punya sistem kalkulus sekuen sendiri.",
+      "connectionNote": "Catatan tenun Nenek Sitti cepat ia buat dan selalu tepat, tetapi orang lain perlu waktu lama untuk membacanya."
+    },
+    {
+      "id": "sq-typo",
+      "kind": "Penjelasan",
+      "label": "Catatan Naskah: m dan n",
+      "formula": "\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n",
+      "summary": "Dalam naskah aslinya, kedua sisi sekuen ditulis dengan indeks akhir yang sama, $m$. Itu tampaknya salah ketik: banyak formula di kiri dan di kanan tidak harus sama. Di sini kita menulis $m$ untuk sisi kiri dan $n$ untuk sisi kanan, seperti di bab Kalkulus Sekuen naskah yang sama.",
+      "connectionNote": "Kolom kiri catatan Nenek Sitti bisa berisi tiga gulungan sementara kolom kanannya hanya satu motif."
+    },
+    {
+      "id": "sq-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya",
+      "summary": "Bagian ini hanya perkenalan. Di bab Kalkulus Sekuen nanti, semua aturan ditulis lengkap: sekuen awal, aturan kiri dan kanan untuk setiap penghubung, aturan struktural, dan aturan potong. Di bagian berikutnya bab ini, kita berkenalan dengan sistem lain yang bekerja dengan pohon formula, yaitu deduksi alami.",
+      "connectionNote": "Rahma baru belajar membaca catatan neneknya. Menenun sendiri sehelai sarung masih menunggu musim berikutnya."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Proposisional · Bab 8 · Topik 02",
+    "headline": "Dari Helai di Pucuk ke Simpul di Akar",
+    "subheadline": "Di kolong rumah panggung di pesisir Donggala, seorang nenek penenun mencatat janji-janjinya dalam dua kolom: benang yang tersedia di kiri, motif yang pasti jadi di kanan. Cucunya mengenali catatan itu sebagai sekuen, bahan dasar kalkulus sekuen Gentzen. Di topik ini kamu belajar membaca sekuen, mengenali dua aturan pertama, dan mengikuti sebuah derivasi berbentuk pohon dari sekuen awal di pucuk sampai kesimpulan di akar. Sesudahnya kamu bisa memeriksa sendiri bahwa (φ ∧ ψ) → φ adalah teorema, dan tahu kapan sebuah himpunan formula disebut tak konsisten.",
+    "heroImage": "/images/sekilas-kalkulus-sekuen/hero.webp",
+    "takeaways": [
+      {
+        "title": "Sekuen: dua barisan dan satu panah",
+        "detail": "Sekuen berbentuk $\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n$. Sisi kiri dan sisi kanan sama-sama barisan formula, dan masing-masing boleh kosong."
+      },
+      {
+        "title": "Derivasi adalah pohon",
+        "detail": "Pucuk-pucuknya sekuen awal $\\varphi \\Rightarrow \\varphi$. Setiap sekuen di bawahnya mengikuti dari sekuen tepat di atasnya menurut satu aturan."
+      },
+      {
+        "title": "Aturan kiri dan aturan kanan",
+        "detail": "$\\land\\mathrm{L}$ memunculkan $\\varphi \\land \\psi$ di kiri; $\\to\\mathrm{R}$ memindahkan $\\varphi$ dari kiri dan memunculkan $\\varphi \\to \\psi$ di kanan. $\\Gamma$ dan $\\Delta$ boleh kosong."
+      },
+      {
+        "title": "Teorema dan keterturunan",
+        "detail": "$\\varphi$ teorema bila $\\Rightarrow \\varphi$ punya derivasi. $\\Gamma \\vdash \\varphi$ bila $\\Gamma_0 \\Rightarrow \\varphi$ punya derivasi untuk suatu barisan $\\Gamma_0$ yang anggotanya dari $\\Gamma$."
+      },
+      {
+        "title": "Tak konsisten: kanan kosong",
+        "detail": "$\\Gamma$ tak konsisten bila $\\Gamma_0 \\Rightarrow$ punya derivasi. Dengan pelemahan kanan, formula apa pun lalu bisa diturunkan dari $\\Gamma$."
+      },
+      {
+        "title": "Gentzen, tahun 1930-an",
+        "detail": "Rancangannya sistematis dan simetris, berguna untuk teori derivasi. Derivasinya mudah dicari tetapi sulit dibaca, dan banyak logika punya kalkulus sekuen sendiri."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Catatan Dua Kolom di Pintu Kulkas",
+      "body": "Seorang ibu menyiapkan bekal untuk anaknya yang berangkat sekolah. Di pintu kulkas ia menempel catatan kecil dengan dua kolom. Di kiri: nasi, telur, tomat. Di kanan: nasi goreng, telur dadar. Di antara keduanya ada panah. Catatan itu tidak berkata bahwa kedua masakan di kanan akan dibuat. Ia hanya berjanji: kalau semua bahan di kiri ada di dapur, paling sedikit satu masakan di kanan bisa jadi.\nAnaknya, yang suka iseng, menambahkan satu baris. Di kiri: telur. Di kanan: telur. Ibunya tertawa. “Itu bukan resep.” Tetapi baris itu tak mungkin salah: kalau ada telur, ada telur. Lalu si anak menambahkan baris lain di bawahnya. Di kiri: telur dan tepung. Di kanan: telur. Kalau baris di atasnya benar, baris ini juga benar, sebab bahan yang lebih banyak tak mungkin menghilangkan telur yang sudah ada.\nTanpa sadar, si anak sedang melakukan apa yang dilakukan Gerhard Gentzen pada tahun 1930-an. Ia mulai dari baris yang mustahil salah, lalu menurunkan baris-baris baru menurut aturan yang jelas. Catatan dua kolom itu disebut sekuen, dan cara menurunkannya disebut kalkulus sekuen."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: pohon derivasi ↔ catatan janji tenun",
+      "initialTex": "\\dfrac{\\dfrac{\\varphi \\Rightarrow \\varphi}{\\varphi \\land \\psi \\Rightarrow \\varphi}\\;{\\land}\\mathrm{L}}{\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi}\\;{\\to}\\mathrm{R}",
+      "swappedTex": "\\dfrac{\\dfrac{\\text{merah} \\Rightarrow \\text{merah}}{\\text{merah dan emas} \\Rightarrow \\text{merah}}\\;{\\land}\\mathrm{L}}{\\Rightarrow \\text{jika merah dan emas, maka merah}}\\;{\\to}\\mathrm{R}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kolong Rumah Penenun",
+        "title": "Bunyi Alat Tenun di Pesisir Banawa",
+        "analogy": "Di pesisir Banawa, Donggala, rumah-rumah panggung berjajar menghadap Teluk Palu. Motor lalu-lalang di jalan depan, dan di kejauhan derek pelabuhan berdiri seperti bangau besi. Di kolong salah satu rumah itu, Nenek Sitti duduk di depan alat tenun kayu sejak pagi. Bunyinya teratur: pakan dilewatkan, sisir dirapatkan, pakan dilewatkan lagi. Yang ia tenun adalah sarung sutra Donggala, kain yang sejak lama dibawa pedagang dari pelabuhan tua kota ini ke pulau-pulau lain, dan kini juga dipesan orang lewat ponsel. Rahma, cucunya yang duduk di kelas sebelas, pulang sekolah membawa buku logika. Ia baru saja belajar bahwa bukti bisa ditulis sebagai benda yang bisa diperiksa baris demi baris. Ketika ia membuka buku catatan tenun neneknya untuk mencari ukuran sarung pesanan, ia tertegun. Setiap baris catatan itu berisi dua kolom dengan sebuah panah di tengahnya.",
+        "explanation": "Bab ini, Sistem Derivasi, membandingkan beberapa cara menulis bukti untuk logika proposisional. Di bagian sebelumnya kita melihat tujuannya: sebuah sistem derivasi memberi cara yang murni sintaksis untuk menunjukkan konsekuensi semantik dan tautologi. Derivasi adalah benda berhingga yang bisa diperiksa secara mekanis, dan kita ingin $\\Gamma \\vdash \\varphi$ berlaku tepat ketika $\\Gamma \\vDash \\varphi$.\nSistem pertama yang kita lihat sekilas adalah kalkulus sekuen. Bagian ini hanya perkenalan. Kita tidak akan menghafal semua aturannya; itu tugas bab Kalkulus Sekuen nanti. Di sini kita belajar membaca bentuknya: apa itu sekuen, seperti apa sebuah derivasi, bagaimana dua aturan pertama bekerja, dan bagaimana keterturunan, teorema, dan ketakkonsistenan didefinisikan di dalamnya.",
+        "formula": "\\Gamma \\vdash \\varphi \\quad\\text{(dapat diturunkan)} \\qquad \\text{dibandingkan dengan} \\qquad \\Gamma \\vDash \\varphi \\quad\\text{(konsekuensi semantik)}",
+        "formulaCaption": "Setiap sistem derivasi mendefinisikan $\\vdash$ dengan caranya sendiri. Kalkulus sekuen adalah salah satunya.",
+        "image": "/images/sekilas-kalkulus-sekuen/hero.webp",
+        "imageCaption": "Kolong rumah panggung di pesisir Donggala menjelang sore: seorang nenek menenun sarung sutra di alat tenun kayu, seorang gadis berseragam sekolah membuka buku catatan, dan di seberang teluk sebuah kota gerbang khayalan menyalakan lampu-lampunya satu per satu."
+      },
+      {
+        "id": "sec-not-formulas",
+        "badge": "Gagasan · Bahan Dasar yang Berbeda",
+        "title": "Bukan Benang Satu per Satu",
+        "analogy": "Rahma membalik-balik buku catatan itu. Ia mengira akan menemukan daftar benang: sekian gulungan merah, sekian gulungan emas, sekian gulungan hitam. Ternyata bukan. Nenek Sitti tidak mencatat benang satu per satu. Ia mencatat hubungan. Di kiri panah, benang-benang yang tersedia. Di kanan panah, motif-motif yang bisa dijanjikan kepada pemesan. “Benang sendirian tak berarti apa-apa, Nak,” kata neneknya tanpa menoleh dari alat tenun. “Yang penting, dengan benang ini, apa yang bisa jadi.”",
+        "explanation": "Banyak sistem derivasi bekerja dengan susunan formula. Dalam derivasi aksiomatik, derivasi adalah deretan formula. Dalam deduksi alami, derivasi adalah pohon formula. Setiap langkah menambahkan satu formula lagi.\nKalkulus sekuen bekerja dengan bahan dasar yang lain, yaitu sekuen. Satu sekuen bukan satu formula, melainkan dua barisan formula yang dipisahkan oleh sebuah panah. Setiap langkah dalam kalkulus sekuen menghasilkan sebuah sekuen baru dari sekuen-sekuen yang sudah ada.\nPerbedaan ini terlihat kecil, tetapi akibatnya besar. Karena setiap baris menyimpan kiri dan kanan sekaligus, sebuah sekuen membawa catatan tentang anggapan dan kesimpulan di dalam dirinya sendiri. Kita tidak perlu menengok ke tempat lain untuk tahu anggapan apa yang sedang berlaku.",
+        "formula": "\\text{derivasi aksiomatik: } \\varphi_1, \\varphi_2, \\dots \\qquad \\text{kalkulus sekuen: } (\\Gamma_1 \\Rightarrow \\Delta_1), (\\Gamma_2 \\Rightarrow \\Delta_2), \\dots",
+        "formulaCaption": "Kalkulus sekuen menyusun sekuen, bukan formula lepas."
+      },
+      {
+        "id": "sec-sequent",
+        "badge": "Definisi · Sekuen",
+        "title": "Dua Kolom dan Sebuah Panah",
+        "analogy": "Rahma membaca satu baris dengan suara keras. “Sutra merah, sutra emas, panah, motif bunga, motif kotak.” Nenek Sitti mengangguk. Lalu Rahma menemukan baris yang aneh: kolom kirinya kosong, hanya panah lalu satu motif. Di halaman lain ada baris yang kolom kanannya kosong. “Itu boleh, Nek?” “Tentu boleh,” jawab neneknya. “Kadang janji tak butuh syarat. Kadang syaratnya mustahil, jadi tak ada yang bisa kujanjikan.” Rahma menyalin bentuk baris itu ke bukunya dengan huruf Yunani, seperti di buku logikanya.",
+        "explanation": "Sebuah sekuen adalah ungkapan berbentuk\n$\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n$,\nyaitu sepasang barisan formula yang dipisahkan oleh lambang sekuen $\\Rightarrow$. Barisan di kiri panah adalah $\\varphi_1, \\dots, \\varphi_m$, dan barisan di kanan panah adalah $\\psi_1, \\dots, \\psi_n$. Salah satu barisan boleh kosong. Bahkan keduanya boleh kosong sekaligus.\nPerhatikan bahwa panah sekuen $\\Rightarrow$ bukan penghubung $\\to$. Penghubung $\\to$ adalah bagian dari bahasa formula, dan $\\varphi \\to \\psi$ adalah sebuah formula. Lambang $\\Rightarrow$ bukan bagian dari formula mana pun; ia hanya memisahkan dua sisi sebuah sekuen.\nSatu catatan kecil tentang naskah. Naskah aslinya menulis indeks terakhir kedua sisi dengan huruf yang sama, $m$. Itu tampaknya salah ketik, sebab banyak formula di kiri tidak harus sama dengan banyak formula di kanan. Di sini kita memakai $m$ untuk kiri dan $n$ untuk kanan.",
+        "formula": "\\underbrace{\\varphi_1, \\dots, \\varphi_m}_{\\text{sisi kiri}} \\;\\Rightarrow\\; \\underbrace{\\psi_1, \\dots, \\psi_n}_{\\text{sisi kanan}} \\qquad m, n \\geq 0",
+        "formulaCaption": "Sebuah sekuen: dua barisan formula, dipisahkan oleh lambang sekuen. Keduanya boleh kosong.",
+        "image": "/images/sekilas-kalkulus-sekuen/section-catatan.webp",
+        "imageCaption": "Buku catatan tenun yang terbuka di atas tikar pandan: setiap baris terbagi dua oleh garis tinta, gulungan benang sutra merah dan emas di sebelah kiri, potongan kain bermotif di sebelah kanan."
+      },
+      {
+        "id": "sec-reading",
+        "badge": "Pengayaan · Membaca Janji",
+        "title": "Kalau Semua di Kiri, Salah Satu di Kanan",
+        "analogy": "“Jadi baris ini artinya apa, Nek?” tanya Rahma sambil menunjuk baris sutra merah, sutra emas, panah, motif bunga, motif kotak. Neneknya berhenti menenun sebentar. “Kalau sutra merah ada, dan sutra emas ada, salah satu motif itu pasti bisa kubuat. Mungkin bunga, mungkin kotak, mungkin dua-duanya. Pokoknya tak satu pun pemesan pulang dengan tangan kosong.” Rahma berpikir. “Lalu yang kolom kirinya kosong?” “Itu motif yang bisa kubuat dengan benang apa saja.” “Dan yang kolom kanannya kosong?” Neneknya tertawa. “Itu pesanan yang syaratnya mustahil dipenuhi semua sekaligus.”",
+        "explanation": "Pengayaan dari bab Kalkulus Sekuen nanti; naskah bagian ini hanya memperkenalkan bentuk sekuen, tanpa artinya. Tetapi mengetahui arti yang dimaksud sangat menolong.\nGagasan di balik sekuen $\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n$ adalah: bila semua formula di kiri benar, maka paling sedikit satu formula di kanan benar. Dengan kata lain, sekuen itu berlaku bila formula $(\\varphi_1 \\land \\dots \\land \\varphi_m) \\to (\\psi_1 \\lor \\dots \\lor \\psi_n)$ berlaku. Koma di kiri dibaca seperti dan; koma di kanan dibaca seperti atau.\nAda dua kasus khusus. Bila sisi kiri kosong, $\\Rightarrow \\psi_1, \\dots, \\psi_n$ berlaku bila $\\psi_1 \\lor \\dots \\lor \\psi_n$ berlaku. Bila sisi kanan kosong, $\\varphi_1, \\dots, \\varphi_m \\Rightarrow$ berlaku bila $\\lnot(\\varphi_1 \\land \\dots \\land \\varphi_m)$ berlaku, artinya formula-formula di kiri tidak mungkin benar semuanya.\nDengan bahasa bab Sintaks dan Semantik: sebuah sekuen disebut valid bila formula padanannya adalah tautologi, yaitu benar di setiap valuasi $\\mathfrak{v}$.",
+        "formula": "\\Gamma \\Rightarrow \\Delta \\text{ valid} \\iff \\vDash \\textstyle\\bigwedge \\Gamma \\to \\bigvee \\Delta \\qquad \\Rightarrow \\Delta: \\; \\bigvee \\Delta \\qquad \\Gamma \\Rightarrow\\;: \\; \\lnot \\bigwedge \\Gamma",
+        "formulaCaption": "Koma di kiri seperti dan, koma di kanan seperti atau. Sisi kosong punya bacaan khusus."
+      },
+      {
+        "id": "sec-sequences",
+        "badge": "Penjelasan · Barisan, Bukan Himpunan",
+        "title": "Urutan Gulungan di Rak",
+        "analogy": "Rahma memperhatikan bahwa neneknya selalu menulis benang dalam urutan yang sama dengan urutan gulungan di rak kayu di dinding kolong: merah dulu, lalu emas, lalu hitam. Kadang satu warna ditulis dua kali, karena sarung itu memakai dua gulungan merah. “Kenapa tidak ditulis sekali saja, Nek?” “Karena dua gulungan bukan satu gulungan,” jawab neneknya. “Dan aku mengambilnya dari rak dari kiri ke kanan. Kalau urutannya kubalik, tanganku bingung.”",
+        "explanation": "Naskah menyebut sekuen sebagai sepasang barisan formula. Barisan berbeda dari himpunan: di dalam barisan, urutan dan pengulangan tercatat. Jadi $\\varphi, \\psi \\Rightarrow \\chi$ dan $\\psi, \\varphi \\Rightarrow \\chi$ adalah dua sekuen yang berbeda, begitu pula $\\varphi, \\varphi \\Rightarrow \\chi$ dan $\\varphi \\Rightarrow \\chi$, walaupun artinya sama.\nKarena itu kalkulus sekuen membutuhkan aturan untuk menata ulang formula: menukar urutan, menggabungkan dua salinan yang sama, atau menambahkan formula. Naskah menyebut aturan semacam ini sebagai aturan yang mengutak-atik formula di dalam sekuen.\nUntuk menulis aturan dengan ringkas, huruf Yunani besar seperti $\\Gamma$ dan $\\Delta$ dipakai untuk barisan formula yang tidak disebut satu per satu. Penulisan $\\varphi, \\Gamma$ berarti barisan $\\Gamma$ dengan $\\varphi$ ditambahkan di ujung kiri, $\\Gamma, \\varphi$ berarti $\\varphi$ ditambahkan di ujung kanan, dan $\\Gamma, \\Delta$ berarti kedua barisan disambung. Penulisan ini berasal dari bab Kalkulus Sekuen; naskah bagian ini memakainya tanpa penjelasan.",
+        "formula": "\\Gamma = \\langle \\chi_1, \\chi_2 \\rangle: \\qquad \\varphi, \\Gamma = \\langle \\varphi, \\chi_1, \\chi_2 \\rangle \\qquad \\Gamma, \\varphi = \\langle \\chi_1, \\chi_2, \\varphi \\rangle",
+        "formulaCaption": "Kedua sisi sekuen adalah barisan: urutan dan pengulangan dicatat."
+      },
+      {
+        "id": "sec-tree",
+        "badge": "Definisi · Derivasi sebagai Pohon",
+        "title": "Rumbai yang Dipilin dari Atas ke Bawah",
+        "analogy": "Sore itu Nenek Sitti merampungkan sehelai selendang. Ujung-ujung benang lungsin yang masih lepas menjuntai di tepi kain. Ia mengambil dua helai, memilinnya, lalu memilin hasilnya dengan pilinan lain, sampai puluhan helai di atas menjadi beberapa tali rumbai di bawah. Rahma memperhatikan tangan neneknya. Setiap pilinan hanya menyatukan helai-helai yang tepat berada di atasnya. Dan setiap helai di ujung paling atas adalah helai utuh, benang lungsin yang terentang dari tepi kain yang satu sampai tepi yang lain. “Kalau satu helai di atas putus,” kata neneknya, “rumbainya tak boleh dipakai.”",
+        "explanation": "Sebuah derivasi dalam kalkulus sekuen adalah pohon sekuen. Pohon ini digambar dengan akar di bawah dan pucuk di atas.\nSekuen-sekuen paling atas, yaitu pucuk pohon, berbentuk khusus. Naskah menyebutnya sekuen awal, atau aksioma. Setiap sekuen lain dalam pohon harus mengikuti dari sekuen-sekuen yang tepat berada di atasnya, menurut salah satu aturan inferensi. Sebuah aturan bisa punya satu sekuen di atas garis, atau dua.\nSekuen paling bawah disebut akar. Akar adalah kesimpulan derivasi: yang ditunjukkan oleh seluruh pohon.\nPohon semacam ini sudah kita kenal dari topik Pohon di bab Relasi: setiap simpul selain akar punya tepat satu simpul di bawahnya. Bedanya, di sini setiap simpul diberi sebuah sekuen, dan hubungan antarsimpul harus mengikuti aturan.",
+        "formula": "\\dfrac{\\dfrac{\\text{sekuen awal}}{\\text{sekuen}}\\;\\text{aturan} \\qquad \\text{sekuen awal}}{\\text{akar}}\\;\\text{aturan}",
+        "formulaCaption": "Pucuk di atas, akar di bawah. Setiap garis mendatar adalah satu penerapan aturan.",
+        "image": "/images/sekilas-kalkulus-sekuen/section-rumbai.webp",
+        "imageCaption": "Ujung selendang tenun Donggala yang belum selesai: helai-helai sutra lepas di atas dipilin berpasangan, lalu dipilin lagi, sampai menjadi beberapa tali rumbai di bawah."
+      },
+      {
+        "id": "sec-initial",
+        "badge": "Definisi · Sekuen Awal",
+        "title": "Sehelai Lungsin dari Balok ke Balok",
+        "analogy": "Rahma bertanya apa yang dimaksud neneknya dengan helai utuh. Nenek Sitti menunjuk alat tenunnya. Benang-benang lungsin terentang lurus dari balok di dekat perutnya sampai balok di ujung sana. “Ini satu helai,” katanya sambil menyentuh satu benang merah. “Ujung yang di sini merah, ujung yang di sana juga merah. Benang yang sama.” Malam itu Rahma menulis di buku catatannya: sutra merah, panah, sutra merah. Neneknya membaca dan tertawa. “Itu janji paling bodoh yang pernah kudengar. Kalau ada merah, ada merah.” “Justru karena itu, Nek,” kata Rahma. “Janji ini tak mungkin salah.”",
+        "explanation": "Naskah bagian ini hanya berkata bahwa sekuen paling atas berbentuk khusus. Contoh dalam naskah memperlihatkan bentuknya, dan bab Kalkulus Sekuen nanti menetapkannya secara resmi: sekuen awal adalah sekuen\n$\\varphi \\Rightarrow \\varphi$\nuntuk formula $\\varphi$ apa saja. Formula yang sama berdiri sendirian di kiri dan di kanan.\nMengapa ini pilihan yang baik untuk pucuk pohon? Karena sekuen semacam ini jelas valid. Bila $\\varphi$ benar, maka $\\varphi$ benar, apa pun $\\varphi$-nya. Pucuk pohon adalah satu-satunya tempat sebuah sekuen boleh muncul tanpa alasan dari atas, jadi pucuk harus berupa sesuatu yang tak perlu dibuktikan lagi.\nBab Kalkulus Sekuen juga menyebut bahwa sistem tertentu menambahkan sekuen awal lain, yaitu $\\Rightarrow \\top$ dan $\\bot \\Rightarrow$, bila bahasa memuat konstanta $\\top$ dan $\\bot$.",
+        "formula": "\\varphi \\Rightarrow \\varphi \\qquad \\text{misalnya} \\quad p_0 \\Rightarrow p_0, \\quad p_0 \\land p_1 \\Rightarrow p_0 \\land p_1, \\quad \\lnot p_2 \\Rightarrow \\lnot p_2",
+        "formulaCaption": "Sekuen awal: formula yang sama di kiri dan di kanan.",
+        "image": "/images/sekilas-kalkulus-sekuen/section-lungsin.webp",
+        "imageCaption": "Benang-benang lungsin sutra terentang lurus di alat tenun kayu dari balok depan ke balok belakang; satu helai merah berlapis prada tipis menonjol di antara helai-helai lain."
+      },
+      {
+        "id": "sec-two-kinds",
+        "badge": "Penjelasan · Dua Macam Aturan",
+        "title": "Menata Rak, atau Memintal Benang Baru",
+        "analogy": "Rahma mengamati pekerjaan neneknya selama seminggu dan menuliskan dua macam kegiatan. Kadang Nenek Sitti hanya menata: memindahkan gulungan di rak, menyingkirkan gulungan yang tak terpakai, atau menambahkan gulungan baru di ujung rak. Isi benangnya tidak berubah. Kadang ia memintal: dua benang tipis disatukan menjadi satu benang rangkap yang lebih kuat. Benang rangkap itu benda baru, dan hanya bisa dibuat dengan cara tertentu.",
+        "explanation": "Menurut naskah, aturan inferensi kalkulus sekuen terbagi dua.\nMacam pertama mengutak-atik formula di dalam sekuen tanpa mengubah formulanya: menambahkan formula, membuang formula, atau menata ulang urutannya, baik di sisi kiri maupun di sisi kanan. Bab Kalkulus Sekuen nanti menyebutnya aturan struktural. Contohnya pelemahan, yang menambahkan formula, dan pertukaran, yang menukar urutan dua formula.\nMacam kedua memperkenalkan sebuah formula majemuk di kesimpulan aturan. Bab Kalkulus Sekuen nanti menyebutnya aturan logis. Setiap aturan logis dinamai menurut penghubung yang ia munculkan, dan setiap penghubung punya dua versi: versi kiri, yang memunculkan formula di sisi kiri, dan versi kanan, yang memunculkan formula di sisi kanan. Nama aturan ditulis dengan lambang penghubung diikuti L untuk kiri atau R untuk kanan, dari kata Inggris left dan right.\nNaskah memberi dua contoh aturan logis, $\\land\\mathrm{L}$ dan $\\to\\mathrm{R}$, dan menyebut satu aturan struktural, $\\mathrm{WR}$.",
+        "formula": "\\text{struktural: menambah, membuang, menata ulang} \\qquad \\text{logis: } \\lnot\\mathrm{L}, \\lnot\\mathrm{R}, \\land\\mathrm{L}, \\land\\mathrm{R}, \\lor\\mathrm{L}, \\lor\\mathrm{R}, \\to\\mathrm{L}, \\to\\mathrm{R}",
+        "formulaCaption": "Aturan logis selalu berpasangan kiri dan kanan. Daftar lengkapnya ada di bab Kalkulus Sekuen."
+      },
+      {
+        "id": "sec-and-left",
+        "badge": "Aturan · Dan-Kiri",
+        "title": "Gulungan Merah-Emas Masih Berisi Merah",
+        "analogy": "Suatu hari datang pesanan sarung bermotif bunga merah. Nenek Sitti sudah punya baris catatan: sutra merah, panah, motif bunga merah. Tetapi gulungan yang ada di rak hari itu adalah gulungan pilin merah-emas, benang merah dan benang emas yang sudah dipintal bersama. “Bisa dibuat, Nek?” tanya Rahma. “Tentu bisa,” jawab neneknya. “Gulungan merah-emas itu berisi merah. Janji yang bisa kupenuhi dengan merah, bisa kupenuhi juga dengan merah-emas.” Rahma menulis baris baru di bawah baris lama: sutra merah dan sutra emas, panah, motif bunga merah.",
+        "explanation": "Aturan pertama yang disebut naskah adalah $\\land\\mathrm{L}$, dibaca dan-kiri. Aturan ini membolehkan inferensi dari\n$\\varphi, \\Gamma \\Rightarrow \\Delta$\nke\n$\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta$.\nDi atas garis, $\\varphi$ berdiri di ujung kiri sisi kiri. Di bawah garis, tempatnya diambil oleh formula majemuk $\\varphi \\land \\psi$. Sisanya, $\\Gamma$ di kiri dan $\\Delta$ di kanan, tidak berubah. Penghubung yang dimunculkan adalah $\\land$, dan ia muncul di sisi kiri, maka nama aturannya dan-kiri.\nMengapa aturan ini masuk akal? Menurut cara membaca sekuen, sekuen di atas berkata: bila $\\varphi$ dan semua formula di $\\Gamma$ benar, salah satu formula di $\\Delta$ benar. Bila $\\varphi \\land \\psi$ benar, maka $\\varphi$ benar. Jadi bila $\\varphi \\land \\psi$ dan semua formula di $\\Gamma$ benar, syarat sekuen di atas terpenuhi, dan salah satu formula di $\\Delta$ benar.\nBab Kalkulus Sekuen nanti memberi $\\land\\mathrm{L}$ versi kedua, yang dimulai dari $\\psi, \\Gamma \\Rightarrow \\Delta$ dan memberi kesimpulan yang sama.",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta}\\;{\\land}\\mathrm{L}",
+        "formulaCaption": "Dan-kiri: bila $\\varphi$ sudah cukup di kiri, $\\varphi \\land \\psi$ juga cukup."
+      },
+      {
+        "id": "sec-to-right",
+        "badge": "Aturan · Jika-Kanan",
+        "title": "Syarat yang Pindah ke Seberang Panah",
+        "analogy": "Kak Andi, sepupu Rahma yang kuliah informatika di Palu, datang berlibur dan ikut membaca catatan itu. Ia menunjuk sebuah baris: sutra emas, sutra hitam, panah, motif kotak. “Nek, bagaimana kalau pemesan bertanya: bisakah Nenek berjanji, tanpa tahu dulu ada sutra emas atau tidak?” Nenek Sitti berpikir. “Bisa. Aku tulis sutra hitam di kiri, dan di kanan kutulis: jika ada sutra emas, maka motif kotak jadi.” Kak Andi tersenyum lebar. “Syaratnya pindah ke seberang panah, Nek. Itu aturan jika-kanan.”",
+        "explanation": "Aturan kedua yang disebut naskah adalah $\\to\\mathrm{R}$, dibaca jika-kanan. Aturan ini membolehkan inferensi dari\n$\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi$\nke\n$\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi$.\nDi atas garis, $\\varphi$ berdiri di ujung kiri sisi kiri, dan $\\psi$ di ujung kanan sisi kanan. Di bawah garis, $\\varphi$ hilang dari sisi kiri, dan $\\psi$ diganti formula majemuk $\\varphi \\to \\psi$. Penghubung $\\to$ muncul di sisi kanan, maka nama aturannya jika-kanan.\nMengapa masuk akal? Sekuen di atas berkata: bila $\\varphi$ dan semua formula di $\\Gamma$ benar, maka salah satu formula di $\\Delta$ benar, atau $\\psi$ benar. Sekarang misalkan semua formula di $\\Gamma$ benar. Bila $\\varphi$ salah, $\\varphi \\to \\psi$ benar. Bila $\\varphi$ benar, sekuen di atas berlaku, jadi salah satu formula di $\\Delta$ benar atau $\\psi$ benar, dan bila $\\psi$ benar, $\\varphi \\to \\psi$ benar. Dalam setiap kasus, salah satu formula di $\\Delta, \\varphi \\to \\psi$ benar.\nPolanya mirip teorema deduksi semantik dari bab Sintaks dan Semantik: $\\Gamma \\cup \\{\\varphi\\} \\vDash \\psi$ jika dan hanya jika $\\Gamma \\vDash \\varphi \\to \\psi$.",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi}\\;{\\to}\\mathrm{R}",
+        "formulaCaption": "Jika-kanan: anggapan $\\varphi$ di kiri berpindah menjadi syarat di kanan."
+      },
+      {
+        "id": "sec-any",
+        "badge": "Penjelasan · Pola, Bukan Satu Kejadian",
+        "title": "Berlaku untuk Benang Warna Apa Pun",
+        "analogy": "Rahma bertanya apakah aturan memilin neneknya hanya untuk benang merah. Nenek Sitti menggeleng. “Merah, emas, hitam, ungu, sama saja. Bahkan kalau rak kosong selain dua gulungan itu, aturannya tetap jalan.” Kak Andi menambahkan, “Seperti rumus di program, Ma. Hurufnya bisa diisi apa saja. Asal bentuknya cocok, langkahnya sah.”",
+        "explanation": "Naskah menegaskan bahwa kedua aturan berlaku untuk $\\Gamma$, $\\Delta$, $\\varphi$, dan $\\psi$ apa saja. Secara khusus, $\\Gamma$ dan $\\Delta$ boleh kosong.\nJadi sebuah aturan bukan satu langkah tertentu, melainkan pola langkah. Setiap kali kita mengisi $\\varphi$ dan $\\psi$ dengan formula tertentu, serta $\\Gamma$ dan $\\Delta$ dengan barisan formula tertentu, kita mendapat satu penerapan aturan yang sah. Bab Kalkulus Sekuen nanti menyebut setiap pengisian semacam ini sebuah instans aturan.\nContohnya, dengan $\\varphi = p_0$, $\\psi = p_1$, $\\Gamma$ kosong, dan $\\Delta$ kosong, aturan $\\to\\mathrm{R}$ membawa kita dari $p_0 \\Rightarrow p_1$ ke $\\Rightarrow p_0 \\to p_1$. Dengan $\\varphi = p_0 \\lor p_2$, $\\psi = \\lnot p_1$, $\\Gamma = p_3$, dan $\\Delta$ kosong, aturan $\\land\\mathrm{L}$ membawa kita dari $p_0 \\lor p_2, p_3 \\Rightarrow$ ke $(p_0 \\lor p_2) \\land \\lnot p_1, p_3 \\Rightarrow$.\nKetika $\\Gamma$ dan $\\Delta$ kosong, koma di sekitarnya ikut hilang: $\\varphi, \\Gamma \\Rightarrow \\Delta$ menjadi $\\varphi \\Rightarrow$ saja.",
+        "formula": "\\dfrac{p_0 \\Rightarrow p_1}{\\Rightarrow p_0 \\to p_1}\\;{\\to}\\mathrm{R} \\qquad \\dfrac{p_0 \\lor p_2, p_3 \\Rightarrow}{(p_0 \\lor p_2) \\land \\lnot p_1, p_3 \\Rightarrow}\\;{\\land}\\mathrm{L}",
+        "formulaCaption": "Dua instans aturan. Bentuknya cocok dengan pola, jadi langkahnya sah, walau sekuen di atasnya belum tentu punya derivasi."
+      },
+      {
+        "id": "sec-derivable",
+        "badge": "Definisi · Keterturunan dan Teorema",
+        "title": "Beberapa Gulungan dari Gudang yang Besar",
+        "analogy": "Di belakang rumah, Nenek Sitti punya gudang kecil berisi ratusan gulungan sutra, sebagian warisan ibunya dan sudah pudar. Tetapi untuk satu janji, ia tak pernah memakai seluruh isi gudang. Ia mengambil beberapa gulungan saja, menulisnya di kolom kiri, dan menjanjikan satu motif di kolom kanan. “Janji itu dari gudangku,” katanya, “walaupun yang kupakai cuma tiga gulungan.” Dan ada janji yang tak memakai gulungan dari gudang sama sekali, karena bisa dipenuhi dengan benang apa pun.",
+        "explanation": "Sekarang kita bisa mendefinisikan relasi $\\vdash$ berdasarkan kalkulus sekuen.\n$\\Gamma \\vdash \\varphi$ jika dan hanya jika ada suatu barisan $\\Gamma_0$, yang setiap formulanya ada di $\\Gamma$, dan ada derivasi yang akarnya sekuen $\\Gamma_0 \\Rightarrow \\varphi$.\nPerhatikan tiga hal. Pertama, $\\Gamma$ adalah himpunan formula dan boleh tak berhingga, sedangkan $\\Gamma_0$ adalah barisan di dalam sebuah sekuen, jadi berhingga. Kita tidak perlu memakai seluruh $\\Gamma$, cukup sebagian berhingganya. Kedua, $\\Gamma_0$ tidak harus memuat semua anggota $\\Gamma$, dan boleh mengulang anggota yang sama. Ketiga, sisi kanan sekuen akar berisi tepat satu formula, yaitu $\\varphi$.\nFormula $\\varphi$ disebut teorema dalam kalkulus sekuen bila sekuen $\\Rightarrow \\varphi$ punya derivasi. Sisi kirinya kosong, jadi teorema adalah formula yang bisa diturunkan tanpa anggapan apa pun. Kita menulisnya $\\vdash \\varphi$, sama dengan $\\emptyset \\vdash \\varphi$, karena satu-satunya barisan yang anggotanya dari himpunan kosong adalah barisan kosong.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\exists \\Gamma_0 \\, \\big(\\text{setiap anggota } \\Gamma_0 \\text{ di } \\Gamma \\;\\land\\; \\Gamma_0 \\Rightarrow \\varphi \\text{ punya derivasi}\\big) \\qquad \\vdash \\varphi \\iff \\;\\Rightarrow \\varphi \\text{ punya derivasi}",
+        "formulaCaption": "Keterturunan memakai sebagian berhingga dari $\\Gamma$; teorema tidak memakai anggapan sama sekali."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh · Derivasi Pertama",
+        "title": "Jika Merah dan Emas, Maka Merah",
+        "analogy": "Malam itu, di bawah lampu kolong, Rahma menyusun tiga baris di bukunya, dari atas ke bawah, seperti tali rumbai. Paling atas, helai utuh: sutra merah, panah, sutra merah. Di bawahnya, dengan aturan dan-kiri: sutra merah dan sutra emas, panah, sutra merah. Paling bawah, dengan aturan jika-kanan: kolom kiri kosong, panah, jika ada sutra merah dan sutra emas, maka ada sutra merah. “Nek,” katanya, “janji yang paling bawah ini tak butuh gulungan apa pun. Dan tak mungkin diingkari.” Neneknya mengintip. “Tentu saja. Siapa yang punya merah dan emas pasti punya merah.” “Iya, Nek. Tapi sekarang aku tahu kenapa, langkah demi langkah.”",
+        "explanation": "Inilah contoh derivasi dari naskah, yang menunjukkan $\\vdash (\\varphi \\land \\psi) \\to \\varphi$.\nPucuk: sekuen awal $\\varphi \\Rightarrow \\varphi$.\nLangkah pertama: terapkan $\\land\\mathrm{L}$. Sekuen di atas, $\\varphi \\Rightarrow \\varphi$, cocok dengan pola $\\varphi, \\Gamma \\Rightarrow \\Delta$ bila $\\Gamma$ kosong dan $\\Delta$ berisi satu formula, yaitu $\\varphi$. Hasilnya: $\\varphi \\land \\psi \\Rightarrow \\varphi$.\nLangkah kedua: terapkan $\\to\\mathrm{R}$. Agar tidak tertukar dengan huruf di contoh, tulis pola aturannya dengan huruf lain: dari $\\chi, \\Gamma \\Rightarrow \\Delta, \\theta$ ke $\\Gamma \\Rightarrow \\Delta, \\chi \\to \\theta$. Sekuen $\\varphi \\land \\psi \\Rightarrow \\varphi$ cocok dengan pola itu bila $\\chi$ adalah $\\varphi \\land \\psi$, $\\theta$ adalah $\\varphi$, dan $\\Gamma$ serta $\\Delta$ kosong. Hasilnya: $\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi$.\nAkar derivasi berbentuk $\\Rightarrow \\chi$ dengan sisi kiri kosong. Jadi $(\\varphi \\land \\psi) \\to \\varphi$ adalah teorema kalkulus sekuen.\nPerhatikan cara membaca pohon ini. Kita membacanya dari pucuk ke akar: setiap garis mendatar adalah satu langkah, dan label di sebelah kanan garis menyebut aturan yang dipakai. Garis paling atas mengantar dari baris pertama ke baris kedua; garis berikutnya mengantar dari baris kedua ke baris ketiga.",
+        "formula": "\\dfrac{\\dfrac{\\varphi \\Rightarrow \\varphi}{\\varphi \\land \\psi \\Rightarrow \\varphi}\\;{\\land}\\mathrm{L}}{\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi}\\;{\\to}\\mathrm{R}",
+        "formulaCaption": "Dari sekuen awal, lewat dan-kiri lalu jika-kanan, sampai teorema $(\\varphi \\land \\psi) \\to \\varphi$."
+      },
+      {
+        "id": "sec-check",
+        "badge": "Pengayaan · Memeriksa dengan Valuasi",
+        "title": "Lampu yang Menyala di Setiap Baris",
+        "analogy": "Kak Andi tidak mudah percaya. Dari tasnya ia mengeluarkan purwarupa tugas kuliahnya: alat tenun kecil dari bambu dan kayu bekas, dengan sederet lampu kecil di sisi kanannya, satu lampu untuk setiap baris tenunan. “Namanya alat tenun pemeriksa,” katanya. “Setiap kali satu baris ditenun, mesinnya memeriksa apakah baris itu mengikuti aturan dari baris-baris di atasnya. Kalau ya, lampunya menyala.” Mereka memasukkan tiga baris derivasi Rahma. Lampu pertama menyala, lalu yang kedua, lalu yang ketiga. Lalu Kak Andi memeriksa dengan cara lain: tabel kebenaran kecil dengan empat baris kemungkinan. Ketiga sekuen lolos di keempat baris. “Pohon ini jujur,” katanya. “Setiap pilinannya hanya menyatukan yang memang benar.”",
+        "explanation": "Pengayaan di luar naskah, yang menautkan derivasi dengan semantik dari bab Sintaks dan Semantik.\nMemakai cara membaca sekuen, kita periksa setiap sekuen dalam contoh untuk setiap valuasi $\\mathfrak{v}$.\nSekuen $\\varphi \\Rightarrow \\varphi$: bila $\\mathfrak{v} \\vDash \\varphi$, maka tentu $\\mathfrak{v} \\vDash \\varphi$. Valid.\nSekuen $\\varphi \\land \\psi \\Rightarrow \\varphi$: bila $\\mathfrak{v} \\vDash \\varphi \\land \\psi$, maka $\\mathfrak{v} \\vDash \\varphi$ dan $\\mathfrak{v} \\vDash \\psi$; khususnya $\\mathfrak{v} \\vDash \\varphi$. Valid. Dengan kata lain, $\\varphi \\land \\psi \\vDash \\varphi$.\nSekuen $\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi$: sisi kiri kosong, jadi kita periksa bahwa $(\\varphi \\land \\psi) \\to \\varphi$ benar di setiap valuasi. Bila $\\varphi \\land \\psi$ salah, jika-maka itu benar; bila $\\varphi \\land \\psi$ benar, $\\varphi$ benar, jadi jika-maka itu benar. Tautologi.\nIni bukan kebetulan. Di bagian sebelumnya kita belajar bahwa setiap sistem derivasi yang layak harus sehat: yang bisa diturunkan pasti konsekuensi semantik. Bab Kalkulus Sekuen nanti membuktikannya untuk seluruh kalkulus: sekuen awal valid, dan setiap aturan membawa sekuen valid ke sekuen valid.\nPerhatikan juga dua cara pemeriksaan dalam cerita. Lampu alat tenun Kak Andi memeriksa bentuk: apakah setiap baris mengikuti aturan. Tabel kebenaran memeriksa makna: apakah setiap baris benar di semua valuasi. Yang pertama adalah pemeriksaan derivasi yang mekanis, seperti yang dijanjikan di bagian sebelumnya; yang kedua adalah semantik.",
+        "formula": "\\varphi \\vDash \\varphi \\qquad \\varphi \\land \\psi \\vDash \\varphi \\qquad \\vDash (\\varphi \\land \\psi) \\to \\varphi",
+        "formulaCaption": "Setiap sekuen dalam derivasi itu valid. Sifat sehat menjamin hal ini untuk setiap derivasi."
+      },
+      {
+        "id": "sec-inconsistent",
+        "badge": "Definisi · Tak Konsisten",
+        "title": "Pesanan yang Kolom Kanannya Kosong",
+        "analogy": "Suatu siang masuk pesan di ponsel Nenek Sitti dari seorang pemesan di Palu. Ia meminta sarung yang seluruh kainnya hijau, dan dalam pesan yang sama ia meminta sarung itu sama sekali tidak berwarna hijau. Rahma membacakannya dua kali. Nenek Sitti menghela napas, lalu menulis di bukunya: seluruhnya hijau, tidak hijau sama sekali, panah, dan kolom kanan dibiarkan kosong. “Tak ada motif yang bisa kujanjikan,” katanya. “Bukan karena benangku kurang. Syaratnya sendiri tak mungkin dipenuhi bersama.”",
+        "explanation": "Naskah juga mendefinisikan ketakkonsistenan dalam kalkulus sekuen.\nSebuah himpunan $\\Gamma$ tak konsisten dalam kalkulus sekuen bila ada derivasi untuk sebuah sekuen $\\Gamma_0 \\Rightarrow$, dengan setiap formula di $\\Gamma_0$ ada di $\\Gamma$, dan sisi kanan sekuen itu kosong.\nDefinisi ini sangat ringkas. Tak ada lambang khusus untuk kontradiksi; yang menandai ketakkonsistenan hanyalah sisi kanan yang kosong. Menurut cara membaca sekuen, $\\Gamma_0 \\Rightarrow$ berarti formula-formula di $\\Gamma_0$ tidak mungkin benar semuanya. Jadi derivasi semacam itu adalah bukti sintaksis bahwa sebagian berhingga dari $\\Gamma$ saling bertentangan.\nBandingkan dengan bagian sebelumnya: ketakkonsistenan adalah padanan sintaksis dari tak terpenuhkan. Himpunan yang tak konsisten tidak bisa menjadi teori yang baik, sebab ia cacat secara mendasar.\nHimpunan yang tidak tak konsisten disebut konsisten.",
+        "formula": "\\Gamma \\text{ tak konsisten} \\iff \\exists \\Gamma_0 \\, \\big(\\text{setiap anggota } \\Gamma_0 \\text{ di } \\Gamma \\;\\land\\; \\Gamma_0 \\Rightarrow \\;\\text{punya derivasi}\\big)",
+        "formulaCaption": "Sisi kanan yang kosong menandai bahwa sisi kiri tak mungkin benar semuanya."
+      },
+      {
+        "id": "sec-weakening",
+        "badge": "Penjelasan · Pelemahan Kanan",
+        "title": "Janji yang Tak Pernah Akan Ditagih",
+        "analogy": "Kak Andi membaca catatan pesanan mustahil itu dan tertawa. “Nek, di kolom kanan baris ini Nenek boleh menulis janji apa saja. Sarung selesai besok pagi. Sarung bermotif bintang seribu. Apa saja.” Neneknya mengernyit. “Itu bohong.” “Bukan bohong, Nek. Janjinya berbunyi: kalau syarat di kiri terpenuhi semua, salah satu ini jadi. Syaratnya tak akan pernah terpenuhi, jadi janji ini tak akan pernah ditagih.” Nenek Sitti tertawa juga. “Janji yang tak pernah ditagih. Pantas pemesan itu tak membalas lagi.”",
+        "explanation": "Naskah melanjutkan: dengan aturan $\\mathrm{WR}$, formula apa pun bisa diturunkan dari himpunan yang tak konsisten.\nAturan $\\mathrm{WR}$ adalah pelemahan kanan, sebuah aturan struktural. Ia membolehkan inferensi dari $\\Gamma \\Rightarrow \\Delta$ ke $\\Gamma \\Rightarrow \\Delta, \\varphi$, untuk formula $\\varphi$ apa saja: sebuah formula boleh ditambahkan di ujung kanan sisi kanan. Pasangannya, pelemahan kiri $\\mathrm{WL}$, menambahkan formula di ujung kiri sisi kiri. Keduanya baru ditulis resmi di bab Kalkulus Sekuen.\nSekarang misalkan $\\Gamma$ tak konsisten, jadi ada derivasi untuk $\\Gamma_0 \\Rightarrow$. Ambil formula $\\varphi$ apa pun. Tambahkan satu langkah $\\mathrm{WR}$ di bawah akar derivasi itu, dengan $\\Delta$ kosong. Kita mendapat derivasi untuk $\\Gamma_0 \\Rightarrow \\varphi$. Menurut definisi keterturunan, $\\Gamma \\vdash \\varphi$. Karena $\\varphi$ dipilih sembarang, setiap formula bisa diturunkan dari $\\Gamma$.\nMengapa $\\mathrm{WR}$ masuk akal? Bila $\\Gamma \\Rightarrow \\Delta$ valid, maka setiap kali semua formula di $\\Gamma$ benar, salah satu formula di $\\Delta$ benar; jadi salah satu formula di $\\Delta, \\varphi$ juga benar. Menambah pilihan di kanan tak pernah membuat janji menjadi salah.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta}{\\Gamma \\Rightarrow \\Delta, \\varphi}\\;\\mathrm{WR} \\qquad\\qquad \\dfrac{\\vdots}{\\dfrac{\\Gamma_0 \\Rightarrow}{\\Gamma_0 \\Rightarrow \\varphi}\\;\\mathrm{WR}}",
+        "formulaCaption": "Satu langkah pelemahan kanan mengubah bukti ketakkonsistenan menjadi derivasi formula apa saja."
+      },
+      {
+        "id": "sec-neg-example",
+        "badge": "Pengayaan · Contoh Ketakkonsistenan",
+        "title": "Seluruhnya Hijau dan Tidak Hijau",
+        "analogy": "Rahma ingin menuliskan pesanan mustahil itu sebagai derivasi sungguhan. Ia memisalkan $\\varphi$ untuk kalimat sarungnya seluruhnya hijau, sehingga $\\lnot\\varphi$ adalah kalimat tidak demikian. Kak Andi membuka catatan kuliahnya dan menunjukkan satu aturan lagi, tidak-kiri, yang belum ada di buku Rahma. “Dengan aturan ini, dari helai utuh $\\varphi$ panah $\\varphi$, kau dapat kolom kanan kosong dalam satu langkah.”",
+        "explanation": "Pengayaan dari bab Kalkulus Sekuen; naskah bagian ini tidak memberi contoh ketakkonsistenan.\nAturan $\\lnot\\mathrm{L}$, tidak-kiri, membolehkan inferensi dari $\\Gamma \\Rightarrow \\Delta, \\varphi$ ke $\\lnot\\varphi, \\Gamma \\Rightarrow \\Delta$. Formula $\\varphi$ dari ujung kanan sisi kanan menyeberang ke sisi kiri sebagai $\\lnot\\varphi$. Aturan ini masuk akal: bila $\\lnot\\varphi$ benar, $\\varphi$ salah, jadi janji di atas harus dipenuhi oleh salah satu formula di $\\Delta$.\nMulai dari sekuen awal $\\varphi \\Rightarrow \\varphi$. Ambil $\\Gamma$ berisi $\\varphi$ dan $\\Delta$ kosong. Aturan $\\lnot\\mathrm{L}$ memberi $\\lnot\\varphi, \\varphi \\Rightarrow$. Sisi kanannya kosong, dan kedua formula di kiri ada di $\\{\\varphi, \\lnot\\varphi\\}$. Jadi himpunan $\\{\\varphi, \\lnot\\varphi\\}$ tak konsisten.\nTambahkan satu langkah $\\mathrm{WR}$, dan kita mendapat $\\lnot\\varphi, \\varphi \\Rightarrow \\chi$ untuk formula $\\chi$ apa saja. Jadi $\\{\\varphi, \\lnot\\varphi\\} \\vdash \\chi$ untuk setiap $\\chi$.",
+        "formula": "\\dfrac{\\dfrac{\\varphi \\Rightarrow \\varphi}{\\lnot\\varphi, \\varphi \\Rightarrow}\\;{\\lnot}\\mathrm{L}}{\\lnot\\varphi, \\varphi \\Rightarrow \\chi}\\;\\mathrm{WR}",
+        "formulaCaption": "Himpunan $\\{\\varphi, \\lnot\\varphi\\}$ tak konsisten, dan dari sana formula apa pun bisa diturunkan."
+      },
+      {
+        "id": "sec-gentzen",
+        "badge": "Sejarah · Gentzen",
+        "title": "Ditenun dari Tepi Menuju Tengah",
+        "analogy": "Rahma memperhatikan sarung yang hampir selesai di alat tenun neneknya. Motifnya simetris: pola di tepi kiri punya pasangan di tepi kanan, dan keduanya bergerak menuju tengah kain. “Nek, kenapa selalu simetris?” “Supaya kalau sarung dilipat, kiri dan kanan bertemu,” jawab neneknya. “Dan supaya aku tak perlu mengingat dua cara. Satu cara, dicerminkan.”",
+        "explanation": "Menurut naskah, kalkulus sekuen ditemukan pada tahun 1930-an oleh Gerhard Gentzen, seorang ahli logika Jerman. Sebagai catatan sejarah di luar naskah: karyanya tentang penalaran logis terbit pada tahun 1934 dan 1935, dan di sana ia sekaligus memperkenalkan deduksi alami, sistem yang akan kita temui di bagian berikutnya.\nNaskah menyebut dua sifat rancangannya: sistematis dan simetris. Sistematis, karena aturan-aturannya dibuat menurut satu pola untuk setiap penghubung. Simetris, karena setiap penghubung punya aturan kiri dan aturan kanan, dan kedua sisi sekuen diperlakukan dengan cara yang serupa.\nKarena dua sifat itu, kalkulus sekuen sangat berguna untuk mengembangkan teori tentang derivasi, yaitu untuk membuktikan hal-hal tentang derivasi itu sendiri. Salah satu hasil terkenal Gentzen, bahwa aturan potong bisa dihilangkan dari derivasi, dibahas jauh di depan dalam buku ini.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi}{\\lnot\\varphi, \\Gamma \\Rightarrow \\Delta}\\;{\\lnot}\\mathrm{L} \\qquad\\qquad \\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\Gamma \\Rightarrow \\Delta, \\lnot\\varphi}\\;{\\lnot}\\mathrm{R}",
+        "formulaCaption": "Contoh kesimetrisan: tidak-kiri dan tidak-kanan saling mencerminkan. Keduanya pengayaan dari bab Kalkulus Sekuen."
+      },
+      {
+        "id": "sec-tradeoff",
+        "badge": "Penjelasan · Kelebihan dan Kekurangan",
+        "title": "Catatan yang Cepat Dibuat, Lambat Dibaca",
+        "analogy": "Tetangga sebelah, seorang ibu yang juga menenun, pernah meminjam buku catatan Nenek Sitti. Ia mengembalikannya dua hari kemudian sambil menggeleng. “Semua janjinya benar, Nek Sitti. Tapi bacanya pusing.” Nenek Sitti tertawa. “Aku menulisnya cepat sekali. Tiap kali dapat pesanan, aku mulai dari motif yang diminta, lalu mundur ke benang yang perlu. Tapi orang lain membacanya dari atas, jadi bingung.”",
+        "explanation": "Naskah menutup bagian ini dengan menimbang kelebihan dan kekurangan kalkulus sekuen.\nKelebihannya: derivasi dalam kalkulus sekuen relatif mudah ditemukan. Sebagai pengayaan dari bab Kalkulus Sekuen, salah satu sebabnya begini. Setiap aturan logis memunculkan satu penghubung di kesimpulannya. Jadi untuk mencari derivasi sebuah sekuen, kita bisa bekerja mundur dari akar: lihat penghubung utama sebuah formula, pilih aturan yang memunculkannya, dan tulis sekuen yang lebih sederhana di atasnya. Ulangi sampai mencapai sekuen awal.\nKekurangannya: derivasi semacam itu sering sulit dibaca, dan hubungannya dengan bukti yang biasa ditulis matematikawan kadang tidak mudah dilihat. Setiap baris membawa seluruh anggapan dan semua pilihan kesimpulan, sehingga pohonnya penuh tulisan yang berulang.\nMeski begitu, kata naskah, kalkulus sekuen terbukti menjadi pendekatan yang sangat elegan terhadap sistem derivasi, dan banyak logika punya sistem kalkulus sekuen sendiri.",
+        "formula": "\\text{mencari: dari akar ke pucuk} \\qquad \\text{membaca dan memeriksa: dari pucuk ke akar}",
+        "formulaCaption": "Derivasi dicari dari bawah ke atas, tetapi dibaca dan diperiksa dari atas ke bawah."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Tali Rumbai untuk Dipilin",
+        "analogy": "Sebelum kembali ke Palu, Kak Andi menulis tiga soal di halaman belakang buku Rahma. “Pakai helai utuh, dan-kiri, jika-kanan, dan pelemahan saja,” pesannya. “Cari dari bawah, periksa dari atas.” Rahma menyelesaikan dua soal malam itu dan soal ketiga keesokan sorenya, ditemani bunyi alat tenun neneknya.",
+        "explanation": "Latihan di luar naskah. Jawaban ada di bawah setiap soal; cobalah dulu sendiri.\nSoal 1. Tunjukkan $\\vdash \\varphi \\to \\varphi$. Jawaban: mulai dari $\\varphi \\Rightarrow \\varphi$, lalu terapkan $\\to\\mathrm{R}$ dengan $\\Gamma$ dan $\\Delta$ kosong. Hasilnya $\\Rightarrow \\varphi \\to \\varphi$. Derivasinya hanya satu langkah.\nSoal 2. Turunkan sekuen $\\Rightarrow \\varphi, \\varphi \\to \\psi$, yang sisi kanannya berisi dua formula. Jawaban: dari $\\varphi \\Rightarrow \\varphi$, terapkan $\\mathrm{WR}$ untuk mendapat $\\varphi \\Rightarrow \\varphi, \\psi$. Sekuen ini cocok dengan pola atas $\\to\\mathrm{R}$ bila $\\Gamma$ kosong dan $\\Delta$ berisi $\\varphi$. Terapkan $\\to\\mathrm{R}$: hasilnya $\\Rightarrow \\varphi, \\varphi \\to \\psi$. Bacaannya: $\\varphi \\lor (\\varphi \\to \\psi)$ adalah tautologi. Periksa dengan tabel kebenaran.\nSoal 3. Tunjukkan $\\vdash \\varphi \\to (\\psi \\to \\varphi)$, memakai juga pelemahan kiri $\\mathrm{WL}$, yang membawa $\\Gamma \\Rightarrow \\Delta$ ke $\\psi, \\Gamma \\Rightarrow \\Delta$. Jawaban: dari $\\varphi \\Rightarrow \\varphi$, $\\mathrm{WL}$ memberi $\\psi, \\varphi \\Rightarrow \\varphi$. Terapkan $\\to\\mathrm{R}$ dengan $\\Gamma$ berisi $\\varphi$ dan $\\Delta$ kosong: hasilnya $\\varphi \\Rightarrow \\psi \\to \\varphi$. Terapkan $\\to\\mathrm{R}$ sekali lagi dengan $\\Gamma$ dan $\\Delta$ kosong: hasilnya $\\Rightarrow \\varphi \\to (\\psi \\to \\varphi)$. Formula ini akan kamu temui lagi sebagai salah satu aksioma di bagian derivasi aksiomatik.",
+        "formula": "\\dfrac{\\varphi \\Rightarrow \\varphi}{\\Rightarrow \\varphi \\to \\varphi}\\;{\\to}\\mathrm{R} \\qquad \\dfrac{\\dfrac{\\varphi \\Rightarrow \\varphi}{\\varphi \\Rightarrow \\varphi, \\psi}\\;\\mathrm{WR}}{\\Rightarrow \\varphi, \\varphi \\to \\psi}\\;{\\to}\\mathrm{R} \\qquad \\dfrac{\\dfrac{\\dfrac{\\varphi \\Rightarrow \\varphi}{\\psi, \\varphi \\Rightarrow \\varphi}\\;\\mathrm{WL}}{\\varphi \\Rightarrow \\psi \\to \\varphi}\\;{\\to}\\mathrm{R}}{\\Rightarrow \\varphi \\to (\\psi \\to \\varphi)}\\;{\\to}\\mathrm{R}",
+        "formulaCaption": "Jawaban ketiga soal, masing-masing sebagai pohon yang dibaca dari pucuk ke akar."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Selendang Pertama, Belum Sarung",
+        "analogy": "Musim angin barat tiba, dan perahu-perahu nelayan di Teluk Palu lebih lama tertambat. Nenek Sitti menyerahkan sehelai selendang kecil kepada Rahma, tenunan pertama yang boleh Rahma kerjakan sendiri. “Sarung nanti,” katanya. “Sekarang selendang dulu. Kau sudah bisa membaca catatanku. Menulis catatan sendiri, itu pelajaran berikutnya.” Rahma memandangi rumbai di ujung selendang itu. Setiap tali di bawah, pikirnya, berasal dari helai-helai utuh di atas.",
+        "explanation": "Ringkasnya, kalkulus sekuen bekerja dengan sekuen $\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n$, dua barisan formula yang dipisahkan oleh $\\Rightarrow$. Sebuah derivasi adalah pohon sekuen: pucuknya sekuen awal, dan setiap sekuen lain mengikuti dari sekuen tepat di atasnya menurut sebuah aturan. Aturan logis seperti $\\land\\mathrm{L}$ dan $\\to\\mathrm{R}$ memunculkan formula majemuk; aturan struktural seperti $\\mathrm{WR}$ menambah, membuang, atau menata ulang. $\\Gamma \\vdash \\varphi$ bila $\\Gamma_0 \\Rightarrow \\varphi$ punya derivasi untuk suatu $\\Gamma_0$ dari $\\Gamma$; $\\varphi$ teorema bila $\\Rightarrow \\varphi$ punya derivasi; dan $\\Gamma$ tak konsisten bila $\\Gamma_0 \\Rightarrow$ punya derivasi.\nSekarang kamu bisa membaca sebuah derivasi sekuen dari pucuk ke akar, menyebut aturan di setiap langkah, dan memeriksa bahwa setiap sekuennya memang valid.\nBab Kalkulus Sekuen nanti menulis seluruh aturannya, membuktikan bahwa kalkulus ini sehat, dan menunjukkan cara mencari derivasi dengan tertib. Di bagian berikutnya bab ini, kita berkenalan dengan sistem lain yang juga ditemukan Gentzen, deduksi alami, yang derivasinya berupa pohon formula dan memakai anggapan yang bisa dilepaskan kembali.",
+        "formula": "\\text{sekuen awal} \\;\\leadsto\\; \\text{aturan} \\;\\leadsto\\; \\Gamma_0 \\Rightarrow \\varphi \\qquad \\text{maka} \\qquad \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Dari helai utuh di pucuk, lewat aturan, sampai kesimpulan di akar."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Helai Utuh di Kolong Rumah",
+    "subtitle": "Sebuah cerpen tentang buku catatan tenun yang setiap barisnya terbagi dua, seorang sepupu yang membawa alat tenun berlampu dari kampus, dan seorang gadis yang belajar membaca derivasi dari pucuk ke akar, di pesisir Donggala",
+    "setting": "Sebuah kampung penenun di pesisir Banawa, Donggala, Sulawesi Tengah, pada masa kini: rumah-rumah panggung kayu menghadap Teluk Palu, alat tenun kayu di kolong rumah, rak gulungan sutra merah, emas, hitam, dan hijau, buku catatan tenun bersampul kain, motor dan ponsel tempat pesanan masuk dari Palu, derek pelabuhan di kejauhan, perahu nelayan yang tertambat pada musim angin barat, kuah palumara di dapur, dan bunyi kakula dari rumah tetangga yang sedang berlatih",
+    "backgroundImage": "/images/sekilas-kalkulus-sekuen/cerpen-latar.webp",
+    "paragraphs": [
+      "Setiap pagi, sebelum matahari naik di atas Teluk Palu, bunyi alat tenun Nenek Sitti sudah terdengar dari kolong rumah panggungnya. Pakan dilewatkan, sisir dirapatkan, pakan dilewatkan lagi. Bunyinya teratur seperti napas. Sudah lebih dari empat puluh tahun Nenek Sitti menenun sarung sutra Donggala, kain yang dulu dibawa pedagang dari pelabuhan tua kota ini ke Makassar, ke Kalimantan, ke Jawa, dan kini dipesan orang lewat ponsel dari mana saja. Rahma, cucunya yang duduk di kelas sebelas, tumbuh dengan bunyi itu. Ia bisa membedakan bunyi sisir yang dirapatkan pelan untuk sutra halus dan bunyi sisir yang dihentak keras untuk benang kapas. Tetapi ia belum pernah benar-benar membaca buku catatan neneknya.",
+      "Siang itu ia pulang sekolah membawa buku logika yang dipinjamnya dari perpustakaan. Guru matematikanya, Bu Fatma, sedang membahas sesuatu yang aneh: bukti bisa ditulis sebagai benda, seperti kain, yang bisa diperiksa baris demi baris oleh siapa saja, bahkan oleh mesin. Rahma tidak begitu paham. Ia meletakkan bukunya di tikar pandan, lalu membuka buku catatan tenun neneknya untuk mencari ukuran sarung pesanan seorang guru dari Palu. Buku itu bersampul potongan kain, ujung-ujungnya lusuh karena dipegang bertahun-tahun. Ia membuka halaman pertama dan tertegun. Setiap baris terbagi dua oleh sebuah panah yang digambar dengan pulpen. Di kiri panah, nama-nama benang. Di kanan panah, nama-nama motif.",
+      "“Nek, ini apa?” tanyanya. Nenek Sitti tidak menoleh dari alat tenun. “Janji,” jawabnya. “Kalau benang-benang di kiri ada semua, salah satu motif di kanan pasti bisa kubuat.” Rahma membaca satu baris dengan suara keras: sutra merah, sutra emas, panah, motif bunga, motif kotak. “Jadi Nenek janji dua-duanya?” “Bukan. Salah satu. Bisa bunga, bisa kotak, bisa dua-duanya. Pokoknya pemesan tak pulang dengan tangan kosong.” Rahma membalik halaman. Ada baris yang kolom kirinya kosong. Ada baris yang kolom kanannya kosong. Ia menunjuk keduanya. Neneknya tertawa. “Yang kiri kosong, itu motif yang bisa kubuat dengan benang apa saja. Yang kanan kosong, itu pesanan yang syaratnya mustahil.”",
+      "Malam harinya, di bawah lampu kolong yang dikerubungi laron, Rahma membuka buku logikanya dan menemukan halaman yang membuatnya tertawa sendiri. Di sana tertulis tentang sekuen: dua barisan formula yang dipisahkan oleh sebuah panah, dan salah satunya boleh kosong. Buku itu memakai huruf Yunani, phi dan psi, tetapi bentuknya persis seperti catatan neneknya. Di bawahnya ada catatan bahwa sekuen ditemukan oleh seorang ahli logika Jerman bernama Gerhard Gentzen pada tahun 1930-an. Rahma membayangkan Gentzen duduk di kolong rumah neneknya, mencatat janji-janji tenun dengan huruf Yunani. Ia menyalin bentuk sekuen ke buku tulisnya: phi satu sampai phi m, panah, psi satu sampai psi n. Huruf m dan n, tulisnya di pinggir, tidak harus sama, sebab kolom kiri neneknya sering lebih panjang dari kolom kanan.",
+      "Esok sorenya Nenek Sitti merampungkan sehelai selendang pesanan. Ujung-ujung benang lungsin yang lepas menjuntai di tepi kain, dan neneknya mulai memilin rumbai. Dua helai dipilin menjadi satu, lalu pilinan itu dipilin lagi dengan pilinan lain, sampai puluhan helai di atas menjadi beberapa tali di bawah. Rahma menonton dengan dagu di lutut. “Nek, kenapa helai yang di atas harus utuh?” “Karena tali di bawah cuma sekuat helai di atasnya,” jawab neneknya. “Setiap pilinan hanya menyatukan yang tepat di atasnya. Kalau satu helai di pucuk putus, seluruh tali di bawahnya tak bisa dipercaya.” Rahma mencatat kalimat itu di bukunya dan menggarisbawahinya. Di buku logikanya ada gambar yang sama: sebuah pohon dengan akar di bawah, pucuk di atas, dan garis-garis mendatar di antaranya.",
+      "“Lalu helai utuh itu apa, Nek?” Nenek Sitti menunjuk alat tenunnya. Benang-benang lungsin terentang lurus dari balok di dekat perutnya sampai balok di ujung sana. Ia menyentuh satu benang merah. “Ini. Ujung yang di sini merah, ujung yang di sana juga merah. Benang yang sama.” Rahma menulis di bukunya: sutra merah, panah, sutra merah. Neneknya mengintip dan tertawa terbahak-bahak sampai sisirnya berhenti. “Itu janji paling bodoh yang pernah kudengar. Kalau ada merah, ada merah.” “Justru karena itu, Nek,” kata Rahma, ikut tertawa. “Janji ini tak mungkin salah. Makanya boleh ditaruh di pucuk.” Di bukunya ia menulis bentuk resminya: phi, panah, phi. Sekuen awal.",
+      "Hari Jumat, Kak Andi datang naik motor dari Palu. Sepupu Rahma itu kuliah informatika dan selalu membawa tas punggung yang penuh kabel. Sambil makan kuah palumara buatan Nenek Sitti, ia ikut membaca buku catatan tenun itu. Ia menunjuk sebuah baris: sutra emas, sutra hitam, panah, motif kotak. “Nek, kalau ada pemesan yang belum tahu Nenek punya sutra emas atau tidak, bisakah Nenek tetap berjanji?” Nenek Sitti berpikir sambil mengunyah. “Bisa. Aku tulis sutra hitam di kiri. Di kanan kutulis: jika ada sutra emas, maka motif kotak jadi.” Kak Andi meletakkan sendoknya. “Syaratnya pindah ke seberang panah. Itu aturan jika-kanan, Nek. Aturan nomor satu di kuliah logikaku.”",
+      "Rahma tidak mau kalah. Ia bercerita tentang gulungan pilin merah-emas yang dipakai neneknya minggu lalu untuk pesanan motif bunga merah. Baris lamanya berbunyi: sutra merah, panah, motif bunga merah. Karena gulungan merah-emas berisi merah, neneknya menulis baris baru: sutra merah dan sutra emas, panah, motif bunga merah. “Itu aturan dan-kiri,” kata Kak Andi. “Kalau merah saja sudah cukup di kiri, merah-dan-emas juga cukup. Kau sudah menemukan dua aturan, Ma.” Lalu mereka mencoba menyambungkan keduanya. Dari helai utuh sutra merah, panah, sutra merah. Dengan dan-kiri: sutra merah dan sutra emas, panah, sutra merah. Dengan jika-kanan, memindahkan seluruh kolom kiri ke seberang: kolom kiri kosong, panah, jika ada sutra merah dan sutra emas, maka ada sutra merah.",
+      "Rahma memandangi tiga baris itu lama. “Kak, janji yang paling bawah ini tak butuh gulungan apa pun.” “Betul,” kata Kak Andi. “Kolom kirinya kosong. Itu namanya teorema: sesuatu yang bisa diturunkan tanpa anggapan.” Nenek Sitti, yang ikut mendengarkan dari alat tenun, menyela. “Siapa yang punya merah dan emas pasti punya merah. Untuk apa repot-repot tiga baris?” Rahma tersenyum. “Supaya orang yang tak percaya bisa memeriksa sendiri, Nek. Baris demi baris, dari helai utuh sampai simpul terakhir. Tak perlu percaya pada siapa pun.” Neneknya mengangguk pelan, lalu kembali menenun. “Seperti rumbai,” gumamnya. “Orang memeriksanya dari atas.”",
+      "Malam itu Kak Andi mengeluarkan sesuatu dari tas punggungnya: alat tenun kecil dari bambu dan kayu bekas, dengan sederet lampu kecil di sisi kanannya. Purwarupa tugas akhirnya. “Alat tenun pemeriksa,” katanya bangga. “Setiap baris yang ditenun dibaca sensornya. Kalau baris itu mengikuti aturan dari baris-baris di atasnya, lampunya menyala. Kalau tidak, padam.” Mereka memasukkan tiga baris derivasi Rahma, satu per satu, sebagai pola benang warna. Lampu pertama menyala, karena baris pertama adalah helai utuh. Lampu kedua menyala, karena baris kedua mengikuti aturan dan-kiri. Lampu ketiga menyala. Nenek Sitti mendekat, matanya memantulkan tiga titik cahaya. “Mesin ini tak tahu apa itu merah,” katanya heran. “Tapi ia tahu kapan janjiku sah.”",
+      "Kak Andi belum puas. Ia mengambil kertas dan menggambar tabel kebenaran kecil, dua huruf, empat baris kemungkinan: ada merah dan ada emas, ada merah tanpa emas, ada emas tanpa merah, tak ada keduanya. Untuk setiap sekuen dalam derivasi Rahma, ia memeriksa: setiap kali semua yang di kiri benar, apakah salah satu yang di kanan benar? Ketiga sekuen lolos di keempat baris. “Mesinku memeriksa bentuk,” katanya. “Tabel ini memeriksa makna. Kalau sistemnya baik, keduanya selalu sepakat.” Rahma teringat kalimat di buku logikanya tentang sistem derivasi yang sehat: apa yang bisa diturunkan pasti benar di setiap keadaan. Malam itu, untuk pertama kalinya, kalimat itu terasa seperti sesuatu yang bisa ia sentuh.",
+      "Hari Minggu, ponsel Nenek Sitti berbunyi. Seorang pemesan dari Palu meminta sarung yang seluruh kainnya hijau, dan dalam pesan yang sama meminta sarung itu sama sekali tidak berwarna hijau. Rahma membacakannya dua kali, lalu tertawa. Nenek Sitti menghela napas dan menulis di bukunya: seluruhnya hijau, tidak hijau sama sekali, panah, dan kolom kanan dibiarkan kosong. “Tak ada motif yang bisa kujanjikan,” katanya. “Bukan karena benangku kurang. Syaratnya sendiri saling bertengkar.” Kak Andi membaca baris itu dan menyeringai. “Nek, di kolom kanan baris ini Nenek boleh menulis janji apa saja. Sarung selesai besok pagi. Sarung bermotif bintang seribu.” “Itu bohong.” “Bukan bohong, Nek. Syarat di kiri tak akan pernah terpenuhi, jadi janji itu tak akan pernah ditagih. Di kuliahku namanya pelemahan kanan. Dari kumpulan yang tak konsisten, apa saja bisa diturunkan.”",
+      "Nenek Sitti tertawa sampai terbatuk. “Janji yang tak pernah ditagih. Pantas pemesan itu tak membalas lagi.” Lalu ia menunjuk sarung yang hampir selesai di alat tenunnya. Motifnya simetris: pola di tepi kiri punya pasangan di tepi kanan, dan keduanya bergerak menuju tengah kain. “Kalian tahu kenapa sarung ditenun begini?” tanyanya. “Supaya kalau dilipat, kiri dan kanan bertemu. Dan supaya aku tak perlu mengingat dua cara. Satu cara, dicerminkan.” Kak Andi terdiam sebentar. “Gentzen juga begitu, Nek. Setiap penghubung punya aturan kiri dan aturan kanan yang saling mencerminkan. Katanya itulah yang membuat kalkulusnya berguna untuk meneliti derivasi itu sendiri.”",
+      "Sebelum kembali ke Palu, Kak Andi menulis tiga soal di halaman belakang buku Rahma dan berpesan, “Cari dari bawah, periksa dari atas.” Rahma mengerjakannya malam itu. Ia mulai dari kesimpulan yang diminta, melihat penghubung utamanya, lalu menebak aturan mana yang bisa memunculkannya, dan menulis sekuen yang lebih sederhana di atasnya, sampai bertemu helai utuh. Lalu ia membaliknya dan membaca dari pucuk ke akar, memeriksa setiap garis. Dua soal selesai malam itu. Soal ketiga, tentang phi jika psi jika phi, baru selesai keesokan sorenya, ketika ia sadar bahwa sebuah formula boleh ditambahkan juga di kolom kiri. Ia memotret halaman itu dan mengirimkannya ke Kak Andi. Balasannya hanya tiga lampu kecil yang menyala.",
+      "Musim angin barat tiba, dan perahu-perahu nelayan di Teluk Palu lebih lama tertambat. Pada suatu sore, Nenek Sitti menyerahkan sehelai selendang kecil yang belum dirumbai kepada Rahma. Tenunan pertama yang boleh Rahma selesaikan sendiri. “Sarung nanti,” katanya. “Sekarang selendang dulu. Kau sudah bisa membaca catatanku. Menulis catatan sendiri, itu pelajaran berikutnya.” Rahma duduk di tangga rumah dan mulai memilin rumbai, dua helai menjadi satu, satu pilinan dengan pilinan lain. Di seberang teluk, lampu-lampu kota menyala satu per satu ketika senja turun. Rahma membayangkan sebuah kota gerbang di ujung semenanjung, tempat setiap gerbang menyala bila janjinya sah dan padam bila tidak. Setiap tali di tangannya, pikirnya, berasal dari helai-helai utuh di atas. Dan setiap simpul hanya menyatukan apa yang tepat berada di atasnya."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/sekilas-kalkulus-sekuen/cerpen-intermezzo-1.webp",
+        "caption": "Nenek Sitti memilin rumbai selendang sutra di kolong rumah panggung, sementara Rahma menonton dengan buku catatan di pangkuan.",
+        "quote": "Kalau satu helai di pucuk putus, seluruh tali di bawahnya tak bisa dipercaya."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/sekilas-kalkulus-sekuen/cerpen-intermezzo-2.webp",
+        "caption": "Alat tenun pemeriksa buatan Kak Andi di atas tikar pada malam hari: tiga lampu kecil menyala di samping tiga baris tenunan.",
+        "quote": "Mesin ini tak tahu apa itu merah. Tapi ia tahu kapan janjiku sah."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Baris catatan tenun dengan dua kolom dan sebuah panah",
+        "texConcept": "Sekuen",
+        "formula": "\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n",
+        "explanation": "Sepasang barisan formula yang dipisahkan oleh lambang sekuen."
+      },
+      {
+        "storyElement": "Janji: kalau semua benang di kiri ada, salah satu motif di kanan jadi",
+        "texConcept": "Pengayaan: cara membaca sekuen",
+        "formula": "\\textstyle\\bigwedge \\Gamma \\to \\bigvee \\Delta",
+        "explanation": "Koma di kiri dibaca seperti dan, koma di kanan seperti atau. Bacaan ini dibahas di bab Kalkulus Sekuen."
+      },
+      {
+        "storyElement": "Baris dengan kolom kiri kosong, atau kolom kanan kosong",
+        "texConcept": "Sisi sekuen boleh kosong",
+        "formula": "\\Rightarrow \\Delta \\qquad \\Gamma \\Rightarrow",
+        "explanation": "Naskah menyebut bahwa salah satu barisan boleh kosong."
+      },
+      {
+        "storyElement": "Huruf m dan n di pinggir buku Rahma",
+        "texConcept": "Catatan naskah: indeks kedua sisi tidak harus sama",
+        "explanation": "Naskah asli menulis m di kedua sisi, tampaknya salah ketik."
+      },
+      {
+        "storyElement": "Rumbai yang dipilin dari helai-helai di atas sampai tali di bawah",
+        "texConcept": "Derivasi sebagai pohon sekuen",
+        "explanation": "Setiap sekuen selain pucuk mengikuti dari sekuen yang tepat berada di atasnya menurut sebuah aturan."
+      },
+      {
+        "storyElement": "Helai utuh: benang lungsin yang sama di kedua ujung",
+        "texConcept": "Sekuen awal",
+        "formula": "\\varphi \\Rightarrow \\varphi",
+        "explanation": "Pucuk pohon derivasi; janji yang tak mungkin salah."
+      },
+      {
+        "storyElement": "Gulungan pilin merah-emas tetap berisi merah",
+        "texConcept": "Aturan dan-kiri",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta}\\;{\\land}\\mathrm{L}",
+        "explanation": "Bila $\\varphi$ cukup di kiri, $\\varphi \\land \\psi$ juga cukup."
+      },
+      {
+        "storyElement": "Syarat sutra emas yang pindah ke seberang panah",
+        "texConcept": "Aturan jika-kanan",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi}\\;{\\to}\\mathrm{R}",
+        "explanation": "Anggapan di kiri berpindah menjadi syarat sebuah jika-maka di kanan."
+      },
+      {
+        "storyElement": "Tiga baris: merah ke merah, merah-emas ke merah, jika merah dan emas maka merah",
+        "texConcept": "Contoh derivasi dari naskah",
+        "formula": "\\vdash (\\varphi \\land \\psi) \\to \\varphi",
+        "explanation": "Sekuen awal, lalu dan-kiri, lalu jika-kanan."
+      },
+      {
+        "storyElement": "Janji paling bawah yang tak butuh gulungan apa pun",
+        "texConcept": "Teorema",
+        "formula": "\\Rightarrow \\varphi",
+        "explanation": "Formula yang sekuen dengan sisi kiri kosongnya punya derivasi."
+      },
+      {
+        "storyElement": "Beberapa gulungan diambil dari gudang yang besar",
+        "texConcept": "Keterturunan lewat barisan berhingga $\\Gamma_0$",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma_0 \\Rightarrow \\varphi \\text{ punya derivasi}",
+        "explanation": "Setiap formula di $\\Gamma_0$ ada di $\\Gamma$; $\\Gamma$ boleh jauh lebih besar."
+      },
+      {
+        "storyElement": "Lampu alat tenun pemeriksa yang menyala satu per satu",
+        "texConcept": "Derivasi bisa diperiksa secara mekanis",
+        "explanation": "Mesin hanya memeriksa bentuk: apakah setiap baris mengikuti aturan dari baris di atasnya."
+      },
+      {
+        "storyElement": "Tabel kebenaran Kak Andi dengan empat baris kemungkinan",
+        "texConcept": "Pengayaan: setiap sekuen dalam derivasi valid",
+        "formula": "\\varphi \\land \\psi \\vDash \\varphi",
+        "explanation": "Cicipan sifat sehat: apa yang bisa diturunkan benar di setiap valuasi."
+      },
+      {
+        "storyElement": "Pesanan seluruhnya hijau dan tidak hijau, kolom kanan kosong",
+        "texConcept": "Himpunan tak konsisten",
+        "formula": "\\Gamma_0 \\Rightarrow",
+        "explanation": "Ada derivasi sekuen dengan sisi kanan kosong dari formula-formula $\\Gamma$."
+      },
+      {
+        "storyElement": "Janji apa saja yang tak akan pernah ditagih",
+        "texConcept": "Pelemahan kanan",
+        "formula": "\\dfrac{\\Gamma_0 \\Rightarrow}{\\Gamma_0 \\Rightarrow \\varphi}\\;\\mathrm{WR}",
+        "explanation": "Dari himpunan yang tak konsisten, formula apa pun bisa diturunkan."
+      },
+      {
+        "storyElement": "Motif sarung yang simetris dari tepi menuju tengah",
+        "texConcept": "Rancangan Gentzen yang sistematis dan simetris",
+        "explanation": "Setiap penghubung punya aturan kiri dan aturan kanan."
+      },
+      {
+        "storyElement": "Cari dari bawah, periksa dari atas",
+        "texConcept": "Derivasi mudah dicari tetapi sulit dibaca",
+        "explanation": "Pencarian berjalan dari akar ke pucuk; pemeriksaan dari pucuk ke akar."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Laba-Laba Penenun dan Tangkasi Kecil",
+    "subtitle": "Dongeng ceria tentang seekor laba-laba tua yang menenun jembatan benang di hutan Sulawesi, seekor tangkasi kecil yang ingin menyeberang, dan lentera-lentera yang hanya menyala pada benang yang utuh",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Jembatan yang kuat dimulai dari benang-benang yang utuh, dan setiap simpul hanya menyatukan benang yang tepat di atasnya. Kalau setiap langkah jujur, yang di ujung pasti bisa dipercaya.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Tangkasi di Tepi Jurang",
+        "text": "Di hutan Sulawesi yang hijau, hiduplah seekor tangkasi kecil bermata bulat besar. Suatu malam ia ingin menyeberang ke pohon ara di seberang jurang. Buahnya manis sekali! Tapi jurangnya lebar. Tangkasi melompat-lompat cemas di dahan. “Bagaimana aku bisa ke sana?” cicitnya.",
+        "image": "/images/sekilas-kalkulus-sekuen/fabel-1.webp",
+        "parentTip": "Tangkasi adalah sebutan orang Sulawesi untuk tarsius, primata mungil bermata besar. Ajak anak menebak: apa yang dibutuhkan tangkasi untuk menyeberang dengan aman?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Nenek Laba-Laba Penenun",
+        "text": "Dari balik daun, muncul Nenek Laba-Laba. Kakinya panjang, dan ia pandai menenun. “Akan kutenunkan jembatan untukmu,” katanya. “Tapi aku hanya mau memakai benang yang utuh, yang ujung sini dan ujung sana sama kuatnya.” Ia mulai mengulurkan benang perak satu per satu dari dahan ke dahan.",
+        "image": "/images/sekilas-kalkulus-sekuen/fabel-2.webp",
+        "parentTip": "Benang utuh seperti sekuen awal dalam logika: sesuatu yang pasti benar, tempat sebuah bukti dimulai."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Dipilin Dua-Dua",
+        "text": "Nenek Laba-Laba memilin dua benang menjadi satu tali. Lalu dua tali dipilin menjadi tali yang lebih tebal. “Setiap simpul hanya menyatukan benang yang tepat di atasnya,” katanya sambil bekerja. Kunang-kunang berdatangan dan hinggap di setiap simpul. Kalau simpulnya rapi, kunang-kunang itu menyala!",
+        "image": "/images/sekilas-kalkulus-sekuen/fabel-3.webp",
+        "parentTip": "Setiap simpul seperti satu langkah aturan dalam bukti. Kunang-kunang yang menyala seperti pemeriksa: langkah itu sah."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Benang Lapuk Ketahuan",
+        "text": "Seekor kumbang usil menyelipkan benang lapuk ke tumpukan benang. Nenek Laba-Laba menariknya pelan. Tes! Benang itu putus. “Bukan benang utuh,” kata Nenek. Kunang-kunang di dekatnya tidak mau menyala. Benang lapuk itu dibuang, dan Nenek mengambil benang baru yang kuat.",
+        "image": "/images/sekilas-kalkulus-sekuen/fabel-4.webp",
+        "parentTip": "Bukti tidak boleh dimulai dari sesuatu yang belum pasti. Tanyakan kepada anak: mengapa satu benang lapuk bisa membahayakan seluruh jembatan?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Menyeberang di Bawah Cahaya",
+        "text": "Akhirnya jembatan selesai. Semua simpul menyala, dari atas sampai ke tali paling bawah. Tangkasi kecil melangkah pelan, lalu melompat-lompat gembira sampai ke pohon ara. “Terima kasih, Nek!” Buah ara manis sekali. Nenek Laba-Laba tersenyum. “Benangnya utuh, simpulnya jujur. Itu saja rahasianya.”",
+        "image": "/images/sekilas-kalkulus-sekuen/fabel-5.webp",
+        "parentTip": "Inilah gagasan derivasi: mulai dari yang pasti benar, lalu setiap langkah mengikuti aturan. Hasil akhirnya, seperti jembatan ini, bisa dipercaya dan bisa diperiksa siapa saja."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Benang Kiri dan Kanan",
+    "subtitle": "Sepuluh bait pantun tentang dua kolom dan sebuah panah, helai utuh di pucuk, aturan kiri dan kanan, janji tanpa syarat, dan pesanan yang mustahil, dari kolong rumah penenun di pesisir Donggala",
+    "image": "/images/sekilas-kalkulus-sekuen/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Perahu tertambat di Teluk Palu,",
+          "Angin barat datang menderu;",
+          "Dua kolom dibelah panah satu,",
+          "Kiri dan kanan janji bertemu."
+        ]
+      },
+      {
+        "lines": [
+          "Kuah palumara asam dan pedas,",
+          "Dimasak nenek di dapur kayu;",
+          "Semua di kiri tersedia lepas,",
+          "Satu di kanan pasti bertemu."
+        ]
+      },
+      {
+        "lines": [
+          "Lungsin direntang balok ke balok,",
+          "Sutra merah lurus berjajar;",
+          "Phi ke phi helai tak bengkok,",
+          "Di pucuk pohon ia bersandar."
+        ]
+      },
+      {
+        "lines": [
+          "Kakula dipukul di rumah sebelah,",
+          "Gong kecil berbunyi bersahut-sahutan;",
+          "Merah-emas tetap merahlah,",
+          "Dan di kiri boleh tambahkan."
+        ]
+      },
+      {
+        "lines": [
+          "Sisir dirapat pakan melintas,",
+          "Bunyinya pelan seperti napas;",
+          "Syarat di kiri pindah ke atas,",
+          "Jika-maka di kanan lepas."
+        ]
+      },
+      {
+        "lines": [
+          "Rumbai dipilin di tepi kain,",
+          "Dua helai menjadi satu;",
+          "Pucuk ke akar dibaca lain,",
+          "Tiap garis satu aturan baku."
+        ]
+      },
+      {
+        "lines": [
+          "Derek pelabuhan berdiri tinggi,",
+          "Kapal datang membawa muatan;",
+          "Kiri kosong janji berdiri,",
+          "Itulah teorema tanpa anggapan."
+        ]
+      },
+      {
+        "lines": [
+          "Hijau dipesan tak hijau pula,",
+          "Pesan masuk dari kota Palu;",
+          "Kanan kosong tanda celaka,",
+          "Himpunan rusak tak bisa berlaku."
+        ]
+      },
+      {
+        "lines": [
+          "Lampu kecil di tenun bambu,",
+          "Menyala tiga di malam sunyi;",
+          "Dari yang rusak muncul apa pun mau,",
+          "Pelemahan kanan menambah janji."
+        ]
+      },
+      {
+        "lines": [
+          "Sarung ditenun tepi ke tengah,",
+          "Kiri dan kanan saling bercermin;",
+          "Gentzen merancang dengan tertib dan indah,",
+          "Pohon sekuen tumbuh terjalin."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun-pantun ini ditulis dengan semangat berbalas pantun yang hidup di banyak masyarakat pesisir Nusantara, termasuk di Lembah Palu, tempat orang Kaili punya tradisi melantunkan syair dan pantun sendiri. Setiap bait bersajak a-b-a-b, dengan dua baris sampiran dari kehidupan di pesisir Donggala: perahu yang tertambat pada musim angin barat, kuah palumara, benang lungsin di alat tenun, kakula yang dimainkan tetangga, sisir dan pakan, rumbai, derek pelabuhan, pesanan dari Palu, purwarupa alat tenun berlampu, dan sarung yang ditenun dari tepi ke tengah. Dua baris isinya membawa satu gagasan dari naskah, berturut-turut: bentuk sekuen; cara membacanya (pengayaan); sekuen awal $\\varphi \\Rightarrow \\varphi$ di pucuk; aturan $\\land\\mathrm{L}$; aturan $\\to\\mathrm{R}$; derivasi sebagai pohon yang dibaca dari pucuk ke akar; teorema dengan sisi kiri kosong; ketakkonsistenan dengan sisi kanan kosong; pelemahan kanan $\\mathrm{WR}$; dan rancangan Gentzen yang sistematis dan simetris."
+  },
+  "verse": {
+    "surahTitle": "Helai yang Utuh",
+    "subtitle": "Sembilan ayat alegoris tentang janji yang terbagi dua, benang yang sama di kedua ujung, langkah yang mengikuti aturan, dan kesimpulan yang bisa diperiksa siapa saja",
+    "invocation": "Dengan ketekunan seorang penenun yang mencatat setiap janjinya, dan kejujuran seorang pemeriksa yang tak mau percaya sebelum melihat setiap simpul.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah catatan yang setiap barisnya dibelah dua. Di sebelah kiri apa yang dimiliki, di sebelah kanan apa yang dijanjikan, dan di antara keduanya sebuah panah.",
+        "gloss": "Sekuen $\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n$: sepasang barisan formula yang dipisahkan oleh lambang sekuen."
+      },
+      {
+        "number": 2,
+        "text": "Tidaklah dijanjikan semua yang di kanan. Yang dijanjikan hanyalah: bila semua yang di kiri ada, satu di antara yang di kanan pasti terwujud.",
+        "gloss": "Pengayaan dari bab Kalkulus Sekuen: koma di kiri dibaca seperti dan, koma di kanan seperti atau."
+      },
+      {
+        "number": 3,
+        "text": "Dan boleh sebelah kiri dibiarkan kosong, dan boleh sebelah kanan dibiarkan kosong. Masing-masing ada maknanya bagi orang yang memperhatikan.",
+        "gloss": "Salah satu barisan sekuen, atau keduanya, boleh kosong."
+      },
+      {
+        "number": 4,
+        "text": "Mulailah dari helai yang utuh, yang ujung sini sama dengan ujung sana. Sesungguhnya janji yang demikian tak mungkin diingkari.",
+        "gloss": "Sekuen awal $\\varphi \\Rightarrow \\varphi$ berdiri di pucuk setiap derivasi."
+      },
+      {
+        "number": 5,
+        "text": "Lalu satukanlah hanya apa yang tepat berada di atasmu, menurut aturan yang telah ditetapkan, dan jangan melompati satu simpul pun.",
+        "gloss": "Setiap sekuen selain sekuen awal mengikuti dari sekuen tepat di atasnya menurut salah satu aturan inferensi. Derivasi adalah pohon sekuen."
+      },
+      {
+        "number": 6,
+        "text": "Apa yang cukup bagimu sendirian, cukup pula bila ditemani yang lain. Dan apa yang kau andaikan di kiri, boleh kau jadikan syarat di kanan.",
+        "gloss": "Aturan $\\land\\mathrm{L}$: dari $\\varphi, \\Gamma \\Rightarrow \\Delta$ ke $\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta$. Aturan $\\to\\mathrm{R}$: dari $\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi$ ke $\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi$."
+      },
+      {
+        "number": 7,
+        "text": "Barang siapa sampai pada janji yang sebelah kirinya kosong, ia memegang kebenaran yang tak bergantung pada apa pun yang dimiliki.",
+        "gloss": "$\\varphi$ teorema bila $\\Rightarrow \\varphi$ punya derivasi. Contoh naskah: $\\vdash (\\varphi \\land \\psi) \\to \\varphi$."
+      },
+      {
+        "number": 8,
+        "text": "Dan barang siapa sampai pada janji yang sebelah kanannya kosong, ketahuilah bahwa yang di kirinya saling meniadakan. Dari yang demikian, janji apa pun dapat ditambahkan, dan tak satu pun akan ditagih.",
+        "gloss": "$\\Gamma$ tak konsisten bila $\\Gamma_0 \\Rightarrow$ punya derivasi. Dengan $\\mathrm{WR}$, formula apa pun bisa diturunkan dari $\\Gamma$."
+      },
+      {
+        "number": 9,
+        "text": "Kiri dan kanan diciptakan saling bercermin, agar mudah dicari jalannya walau berat dibaca. Maka bersabarlah membaca dari pucuk sampai ke akar.",
+        "gloss": "Gentzen, tahun 1930-an: rancangan yang sistematis dan simetris; derivasi mudah dicari tetapi sulit dibaca."
+      }
+    ],
+    "closingReflection": "Ada kebenaran yang kita terima karena percaya, dan ada kebenaran yang kita terima karena bisa memeriksanya sendiri, simpul demi simpul. Kalkulus sekuen memilih yang kedua. Ia tidak meminta kita percaya pada penenunnya; ia hanya meminta setiap helai di pucuk utuh dan setiap pilinan jujur. Barangkali begitulah kepercayaan yang paling kokoh dibangun."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Apa yang Dijanjikan Sebuah Panah?",
+    "setting": "Di kolong rumah panggung di pesisir Banawa, Donggala, menjelang magrib, ketika alat tenun baru saja berhenti, buku catatan tenun terbuka di atas tikar pandan, dan lampu-lampu kota mulai menyala di seberang Teluk Palu",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, banyak sistem derivasi menyusun formula satu demi satu. Kalkulus sekuen menyusun sesuatu yang lain. Apa bahan dasarnya?",
+        "choices": [
+          {
+            "label": "Sekuen: dua barisan formula yang dipisahkan oleh lambang $\\Rightarrow$.",
+            "nextId": "t2",
+            "insight": "Tepat. Sekuen berbentuk $\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n$, seperti baris catatan tenun yang dibelah dua oleh sebuah panah."
+          },
+          {
+            "label": "Tabel kebenaran yang disusun bertumpuk.",
+            "nextId": "t2",
+            "insight": "Tabel kebenaran adalah alat semantik, bukan bahan derivasi. Bahan dasar kalkulus sekuen adalah sekuen: dua barisan formula yang dipisahkan oleh $\\Rightarrow$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bolehkah salah satu sisi sekuen kosong sama sekali?",
+        "choices": [
+          {
+            "label": "Boleh. Naskah berkata salah satu barisan boleh kosong.",
+            "nextId": "t3",
+            "insight": "Benar. Sekuen $\\Rightarrow \\varphi$ dan sekuen $\\Gamma_0 \\Rightarrow$ sama-sama sah, dan keduanya punya peran penting: yang pertama untuk teorema, yang kedua untuk ketakkonsistenan."
+          },
+          {
+            "label": "Tidak boleh, sebab sebuah panah harus menghubungkan dua hal.",
+            "nextId": "t3",
+            "insight": "Panah sekuen bukan penghubung $\\to$. Ia hanya pemisah, dan naskah membolehkan salah satu barisan kosong. Catatan Nenek Sitti pun punya baris yang kolom kirinya atau kolom kanannya kosong."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Naskah bagian ini belum memberi arti sekuen. Tetapi bila engkau harus menebak janji yang dibawa $\\varphi_1, \\varphi_2 \\Rightarrow \\psi_1, \\psi_2$, janji apakah itu?",
+        "choices": [
+          {
+            "label": "Bila $\\varphi_1$ dan $\\varphi_2$ benar, maka paling sedikit satu dari $\\psi_1, \\psi_2$ benar.",
+            "nextId": "t4",
+            "insight": "Itulah bacaan yang dipakai di bab Kalkulus Sekuen: koma di kiri seperti dan, koma di kanan seperti atau. Ini pengayaan, tetapi sangat menolong untuk memeriksa aturan."
+          },
+          {
+            "label": "Bila $\\varphi_1$ atau $\\varphi_2$ benar, maka $\\psi_1$ dan $\\psi_2$ benar.",
+            "nextId": "t4",
+            "insight": "Terbalik. Bacaan yang dipakai di bab Kalkulus Sekuen adalah: bila semua di kiri benar, paling sedikit satu di kanan benar. Seperti janji tenun: semua benang di kiri ada, salah satu motif di kanan jadi."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sebuah derivasi dalam kalkulus sekuen berbentuk pohon. Apa yang harus berdiri di pucuk-pucuknya?",
+        "choices": [
+          {
+            "label": "Sekuen awal, yang bentuknya khusus, yaitu $\\varphi \\Rightarrow \\varphi$.",
+            "nextId": "t5",
+            "insight": "Tepat. Naskah menyebutnya sekuen awal, atau aksioma. Bentuk $\\varphi \\Rightarrow \\varphi$ terlihat di contoh naskah dan ditetapkan resmi di bab Kalkulus Sekuen. Ia tak mungkin salah: bila $\\varphi$ benar, $\\varphi$ benar."
+          },
+          {
+            "label": "Kesimpulan yang ingin dibuktikan.",
+            "nextId": "t5",
+            "insight": "Kesimpulan berdiri di akar, di bagian paling bawah. Pucuk diisi sekuen awal seperti $\\varphi \\Rightarrow \\varphi$, seperti helai utuh di atas rumbai."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Dan sekuen-sekuen lain di dalam pohon, dari mana datangnya?",
+        "choices": [
+          {
+            "label": "Masing-masing mengikuti dari sekuen yang tepat berada di atasnya, menurut salah satu aturan inferensi.",
+            "nextId": "t6",
+            "insight": "Benar. Setiap garis mendatar dalam pohon adalah satu penerapan aturan, dan tak boleh ada lompatan."
+          },
+          {
+            "label": "Dari sekuen mana saja di pohon, asal benar.",
+            "nextId": "t6",
+            "insight": "Tidak. Sebuah sekuen hanya boleh mengikuti dari sekuen yang tepat berada di atasnya, dan hanya lewat aturan. Seperti pilinan rumbai yang hanya menyatukan helai tepat di atasnya."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Aturan $\\land\\mathrm{L}$ membawa kita dari $\\varphi, \\Gamma \\Rightarrow \\Delta$ ke sekuen apa?",
+        "choices": [
+          {
+            "label": "Ke $\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta$.",
+            "nextId": "t7",
+            "insight": "Tepat. Formula majemuk $\\varphi \\land \\psi$ muncul di sisi kiri, menggantikan $\\varphi$. Bila $\\varphi$ sudah cukup di kiri, $\\varphi \\land \\psi$ juga cukup, karena ia membuat $\\varphi$ benar."
+          },
+          {
+            "label": "Ke $\\Gamma \\Rightarrow \\Delta, \\varphi \\land \\psi$.",
+            "nextId": "t7",
+            "insight": "Itu akan memunculkan $\\land$ di sisi kanan, padahal L berarti kiri. Aturan dan-kiri membawa $\\varphi, \\Gamma \\Rightarrow \\Delta$ ke $\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Dan aturan $\\to\\mathrm{R}$, apa yang dilakukannya pada $\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi$?",
+        "choices": [
+          {
+            "label": "Memindahkan $\\varphi$ dari kiri dan menggabungkannya dengan $\\psi$ di kanan, sehingga menjadi $\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi$.",
+            "nextId": "t8",
+            "insight": "Benar. Anggapan di kiri berubah menjadi syarat jika-maka di kanan, seperti Nenek Sitti yang menulis jika ada sutra emas di kolom kanan."
+          },
+          {
+            "label": "Menghapus $\\psi$ karena sudah terbukti.",
+            "nextId": "t8",
+            "insight": "Tak ada yang dihapus begitu saja. $\\varphi$ pindah dari kiri, dan $\\psi$ menjadi bagian dari formula baru $\\varphi \\to \\psi$ di kanan."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Bolehkah $\\Gamma$ dan $\\Delta$ dalam kedua aturan itu kosong?",
+        "choices": [
+          {
+            "label": "Boleh. Naskah berkata aturan berlaku untuk $\\Gamma$, $\\Delta$, $\\varphi$, $\\psi$ apa saja, termasuk $\\Gamma$ dan $\\Delta$ yang kosong.",
+            "nextId": "t9",
+            "insight": "Tepat. Aturan adalah pola. Contoh naskah sendiri memakai $\\Gamma$ dan $\\Delta$ yang kosong."
+          },
+          {
+            "label": "Tidak, harus ada formula lain di sekitarnya.",
+            "nextId": "t9",
+            "insight": "Naskah menegaskan bahwa $\\Gamma$ dan $\\Delta$ boleh kosong. Tanpa itu, kita bahkan tidak bisa menurunkan contoh $(\\varphi \\land \\psi) \\to \\varphi$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Mulailah dari $\\varphi \\Rightarrow \\varphi$. Bagaimana engkau sampai pada $\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi$?",
+        "choices": [
+          {
+            "label": "Dengan $\\land\\mathrm{L}$ ke $\\varphi \\land \\psi \\Rightarrow \\varphi$, lalu dengan $\\to\\mathrm{R}$ ke $\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi$.",
+            "nextId": "t10",
+            "insight": "Itulah derivasi dalam naskah. Sisi kiri akarnya kosong, jadi $(\\varphi \\land \\psi) \\to \\varphi$ adalah teorema: $\\vdash (\\varphi \\land \\psi) \\to \\varphi$."
+          },
+          {
+            "label": "Dengan $\\to\\mathrm{R}$ dulu, lalu $\\land\\mathrm{L}$.",
+            "nextId": "t10",
+            "insight": "Bila $\\to\\mathrm{R}$ dipakai lebih dulu, $\\varphi$ pindah ke kanan dan kita mendapat $\\Rightarrow \\varphi \\to \\varphi$; tak ada lagi tempat di kiri untuk memunculkan $\\varphi \\land \\psi$. Urutan yang benar: $\\land\\mathrm{L}$ dulu, lalu $\\to\\mathrm{R}$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Kapan, menurut kalkulus sekuen, $\\Gamma \\vdash \\varphi$?",
+        "choices": [
+          {
+            "label": "Bila ada barisan $\\Gamma_0$, yang setiap anggotanya ada di $\\Gamma$, dan ada derivasi berakar $\\Gamma_0 \\Rightarrow \\varphi$.",
+            "nextId": "t11",
+            "insight": "Tepat. $\\Gamma$ boleh tak berhingga, tetapi $\\Gamma_0$ berhingga, karena ia barisan di dalam sebuah sekuen. Cukup beberapa gulungan dari gudang yang besar."
+          },
+          {
+            "label": "Bila ada derivasi berakar $\\Gamma \\Rightarrow \\varphi$ dengan seluruh $\\Gamma$ di kiri.",
+            "nextId": "t11",
+            "insight": "Itu tak selalu mungkin, sebab $\\Gamma$ boleh tak berhingga, sedangkan sisi kiri sekuen adalah barisan berhingga. Definisinya memakai barisan $\\Gamma_0$ yang anggotanya dari $\\Gamma$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dan kapan sebuah himpunan $\\Gamma$ disebut tak konsisten?",
+        "choices": [
+          {
+            "label": "Bila ada derivasi untuk $\\Gamma_0 \\Rightarrow$, dengan sisi kanan kosong dan setiap anggota $\\Gamma_0$ di $\\Gamma$.",
+            "nextId": "t12",
+            "insight": "Benar. Dan dengan pelemahan kanan $\\mathrm{WR}$, dari $\\Gamma_0 \\Rightarrow$ kita bisa menurunkan $\\Gamma_0 \\Rightarrow \\varphi$ untuk $\\varphi$ apa saja. Dari himpunan yang tak konsisten, semua formula bisa diturunkan."
+          },
+          {
+            "label": "Bila ada derivasi untuk $\\Rightarrow \\Gamma_0$, dengan sisi kiri kosong.",
+            "nextId": "t12",
+            "insight": "Sisi kiri kosong menandai teorema, bukan ketakkonsistenan. Ketakkonsistenan ditandai sisi kanan yang kosong: $\\Gamma_0 \\Rightarrow$, seperti pesanan yang syaratnya saling bertengkar."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini bisa membaca sebuah derivasi sekuen. Sekuen adalah dua barisan formula yang dipisahkan oleh $\\Rightarrow$, dan masing-masing boleh kosong. Derivasi adalah pohon: sekuen awal $\\varphi \\Rightarrow \\varphi$ di pucuk, dan setiap sekuen lain mengikuti dari sekuen tepat di atasnya menurut sebuah aturan, misalnya $\\land\\mathrm{L}$ atau $\\to\\mathrm{R}$. $\\Gamma \\vdash \\varphi$ bila $\\Gamma_0 \\Rightarrow \\varphi$ punya derivasi; $\\varphi$ teorema bila $\\Rightarrow \\varphi$ punya derivasi; $\\Gamma$ tak konsisten bila $\\Gamma_0 \\Rightarrow$ punya derivasi. Gentzen merancangnya pada tahun 1930-an dengan tertib dan simetris, sehingga derivasinya mudah dicari walau sulit dibaca. Bila nanti engkau melihat rumbai di ujung selendang, ingatlah bahwa tali di bawah hanya sekuat helai di atasnya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Rahma · Benang & Bukti",
+    "authorHandle": "@rahma_tenundonggala",
+    "authorBio": "Kelas sebelas di Donggala. Cucu penenun sarung sutra. Lagi belajar logika dan baru sadar buku catatan nenekku ternyata kalkulus sekuen.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Hari ini aku buka buku catatan tenun nenekku dan setiap barisnya dibelah dua pakai PANAH. Kiri: benang yang ada. Kanan: motif yang bisa dijanjikan. Ternyata itu bentuk SEKUEN, bahan dasar kalkulus sekuen Gentzen. Utas:",
+        "likes": "612",
+        "reposts": "143"
+      },
+      {
+        "index": 2,
+        "text": "1/ Sekuen = dua BARISAN formula dipisah lambang ⇒. Kiri boleh kosong, kanan boleh kosong, dua-duanya juga boleh. Catatan: di naskah aslinya dua sisi sama-sama pakai indeks m, kayaknya salah ketik. Kiri dan kanan nggak harus sama panjang.",
+        "formula": "\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n",
+        "likes": "388",
+        "reposts": "71"
+      },
+      {
+        "index": 3,
+        "text": "2/ Cara bacanya (ini dari bab Kalkulus Sekuen nanti, bukan dari bagian ini): kalau SEMUA yang di kiri benar, PALING SEDIKIT SATU yang di kanan benar. Persis janji nenek: semua benang ada → salah satu motif jadi.",
+        "formula": "\\textstyle\\bigwedge \\Gamma \\to \\bigvee \\Delta",
+        "likes": "455",
+        "reposts": "98",
+        "reply": {
+          "handle": "@nek_sitti_buya",
+          "displayName": "Nek Sitti",
+          "time": "2 jam lalu",
+          "text": "Salah satu, Nak. Jangan bilang ke pemesan dua-duanya pasti jadi."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Derivasi = POHON sekuen. Pucuknya di atas: sekuen awal φ ⇒ φ (kalau ada merah ya ada merah, janji yang mustahil salah). Akarnya di bawah: kesimpulan. Tiap sekuen lain harus ngikut dari yang TEPAT di atasnya lewat satu aturan. Kayak rumbai selendang yang dipilin dari helai-helai utuh.",
+        "formula": "\\varphi \\Rightarrow \\varphi",
+        "likes": "502",
+        "reposts": "120"
+      },
+      {
+        "index": 5,
+        "text": "4/ Dua aturan pertama. Dan-kiri: kalau φ cukup di kiri, φ∧ψ juga cukup. Jika-kanan: anggapan φ di kiri boleh pindah ke kanan jadi syarat φ→ψ. Γ dan Δ boleh kosong.",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta}\\;{\\land}\\mathrm{L} \\qquad \\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi}\\;{\\to}\\mathrm{R}",
+        "likes": "417",
+        "reposts": "89"
+      },
+      {
+        "index": 6,
+        "text": "5/ Derivasi pertamaku (contoh dari naskah): merah ⇒ merah, lalu merah∧emas ⇒ merah, lalu ⇒ (merah∧emas)→merah. Kiri kosong di akar = TEOREMA. Bisa diturunkan tanpa anggapan apa pun.",
+        "formula": "\\dfrac{\\dfrac{\\varphi \\Rightarrow \\varphi}{\\varphi \\land \\psi \\Rightarrow \\varphi}\\;{\\land}\\mathrm{L}}{\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi}\\;{\\to}\\mathrm{R}",
+        "likes": "734",
+        "reposts": "201",
+        "reply": {
+          "handle": "@andi_tenunpintar",
+          "displayName": "Kak Andi",
+          "time": "2 jam lalu",
+          "text": "Dan alat tenun pemeriksaku menyalakan ketiga lampunya. Mesin nggak ngerti merah, tapi ngerti aturan.",
+          "nestedReply": {
+            "handle": "@rahma_tenundonggala",
+            "displayName": "Rahma · Benang & Bukti",
+            "time": "1 jam lalu",
+            "text": "Itu intinya kan, Kak: bukti bisa diperiksa mesin. Maknanya dicek pakai tabel kebenaran."
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Γ ⊢ φ artinya: ada barisan Γ₀ yang isinya dari Γ, dan ada derivasi berakar Γ₀ ⇒ φ. Γ boleh tak berhingga, Γ₀ cuma beberapa. Kayak nenek ambil 3 gulungan dari gudang yang isinya ratusan.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma_0 \\Rightarrow \\varphi \\text{ punya derivasi}",
+        "likes": "341",
+        "reposts": "62"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bagian paling lucu: ada pemesan minta sarung yang seluruhnya hijau DAN sama sekali tidak hijau. Nenek tulis kolom kanannya KOSONG. Itu tanda TAK KONSISTEN. Terus pakai pelemahan kanan (WR), janji APA SAJA boleh ditambah di kanan. Nggak akan pernah ditagih, soalnya syaratnya mustahil.",
+        "formula": "\\dfrac{\\Gamma_0 \\Rightarrow}{\\Gamma_0 \\Rightarrow \\varphi}\\;\\mathrm{WR}",
+        "likes": "866",
+        "reposts": "254"
+      },
+      {
+        "index": 9,
+        "text": "8/ Penutup: kalkulus sekuen dibuat Gerhard Gentzen tahun 1930-an. Rancangannya sistematis dan simetris, tiap penghubung punya aturan kiri dan kanan, kayak sarung nenek yang motifnya bercermin dari tepi ke tengah. Derivasinya gampang dicari, susah dibaca. Lanjut: deduksi alami!",
+        "likes": "509",
+        "reposts": "115"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari kolong rumah penenun di pesisir Donggala.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Panah tidak menjanjikan semuanya; ia menjanjikan salah satu.",
+        "resonance": "Pengayaan: $\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n$ berarti bila semua $\\varphi_i$ benar, paling sedikit satu $\\psi_j$ benar."
+      },
+      {
+        "number": "02",
+        "text": "Mulailah dari janji yang terlalu jelas untuk diingkari.",
+        "resonance": "Sekuen awal $\\varphi \\Rightarrow \\varphi$ berdiri di pucuk setiap derivasi."
+      },
+      {
+        "number": "03",
+        "text": "Tali di bawah hanya sekuat helai-helai di atasnya.",
+        "resonance": "Derivasi adalah pohon: setiap sekuen mengikuti dari sekuen tepat di atasnya menurut aturan, sampai ke sekuen awal."
+      },
+      {
+        "number": "04",
+        "text": "Yang cukup sendirian, cukup pula bila berteman.",
+        "resonance": "Aturan $\\land\\mathrm{L}$: dari $\\varphi, \\Gamma \\Rightarrow \\Delta$ ke $\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta$."
+      },
+      {
+        "number": "05",
+        "text": "Anggapan hari ini bisa menjadi syarat dalam janji esok.",
+        "resonance": "Aturan $\\to\\mathrm{R}$: dari $\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi$ ke $\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi$."
+      },
+      {
+        "number": "06",
+        "text": "Kebenaran yang tak meminta apa pun adalah kebenaran yang tak bisa dicabut.",
+        "resonance": "$\\varphi$ teorema bila $\\Rightarrow \\varphi$, dengan sisi kiri kosong, punya derivasi. Contoh: $\\vdash (\\varphi \\land \\psi) \\to \\varphi$."
+      },
+      {
+        "number": "07",
+        "text": "Syarat yang saling bertengkar membuat setiap janji murahan.",
+        "resonance": "Bila $\\Gamma_0 \\Rightarrow$ punya derivasi, $\\Gamma$ tak konsisten, dan dengan $\\mathrm{WR}$ setiap formula bisa diturunkan darinya."
+      },
+      {
+        "number": "08",
+        "text": "Yang mudah ditemukan belum tentu mudah dibaca.",
+        "resonance": "Naskah: derivasi kalkulus sekuen relatif mudah dicari, tetapi sering sulit dibaca, dan kaitannya dengan bukti biasa tak selalu tampak."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Empat Puluh Tahun Janji di Kolong Rumah",
+    "subtitle": "Catatan batin seorang penenun sarung sutra di pesisir Donggala, dari siang ketika cucunya membuka buku catatannya sampai senja ketika selendang pertama sang cucu dirumbai",
+    "paragraphs": [
+      "Pakan lewat, sisir rapat, pakan lewat, sisir rapat, sutra ini halus sekali hari ini, benangnya dari gulungan yang kubeli di Palu bulan lalu, merah yang agak tua, bukan merah cabai, dan Rahma pulang sekolah membawa buku tebal lalu membuka buku catatanku seperti membuka peti harta, kenapa anak itu tertegun begitu, itu cuma janji-janji, sutra merah sutra emas panah motif bunga motif kotak, sudah empat puluh tahun aku menulis begitu, sejak ibuku mengajariku bahwa penenun yang baik tak pernah berjanji lebih dari yang bisa ia tepati, maka kutulis di kiri apa yang ada di rak, di kanan apa yang bisa jadi, salah satu saja, jangan berjanji dua-duanya, dan anak itu membaca keras-keras seperti membaca puisi, lalu bertanya kenapa ada baris yang kirinya kosong, ya karena ada motif yang bisa kubuat dengan benang apa saja, dan kanannya kosong, ya karena ada pesanan yang memang mustahil.",
+      "Lalu ia menulis sutra merah panah sutra merah, dan aku tertawa sampai sisirku berhenti, janji macam apa itu, kalau ada merah ada merah, tapi ia bilang justru karena tak mungkin salah maka boleh ditaruh di atas, di pucuk, seperti helai lungsin yang ujung sini dan ujung sana sama, dan aku diam, sebab memang begitulah aku memilin rumbai, kalau satu helai di atas lapuk seluruh tali di bawahnya bohong, ibuku dulu memukul tanganku pelan kalau aku memilin helai yang sudah berbulu, dan Andi datang hari Jumat dengan motornya yang berisik dan tas penuh kabel, makan palumara tiga piring, lalu bilang syarat sutra emas itu pindah ke seberang panah, aturan jika-kanan, dan aku pura-pura tak peduli padahal senang, cucu-cucuku membaca catatanku dengan nama-nama yang tak kukenal tapi isinya sama dengan yang kutahu.",
+      "Malam itu mesin kecil Andi menyalakan tiga lampu, mesin dari bambu dan kayu bekas, tak tahu apa itu merah, tak tahu apa itu sutra, tapi tahu kapan janjiku sah, dan aku memandangi tiga titik cahaya itu lama sekali, seperti memandangi lampu-lampu kota di seberang teluk yang menyala satu per satu kalau magrib, lalu hari Minggu datang pesan gila dari Palu, sarung yang seluruhnya hijau dan tidak hijau sama sekali, kutulis kanannya kosong, dan Andi bilang sekarang aku boleh menjanjikan apa saja di kanan karena janji itu tak akan pernah ditagih, anak nakal, tapi benar juga, dan sore ini Rahma duduk di tangga memilin rumbai selendang pertamanya, dua helai jadi satu, satu pilinan dengan pilinan lain, tangannya masih kaku tapi helai-helainya utuh, aku sudah memeriksanya sebelum kuserahkan, dan kalau helainya utuh dan pilinannya jujur, rumbai itu akan kuat, itu saja yang perlu ia tahu, yang lain bisa ia baca di bukunya."
+    ]
+  },
+  "song": {
+    "title": "Helai Utuh, Simpul Jujur",
+    "artist": "Sanggar Kakula Pesisir Banawa",
+    "album": "Almanak Sistem Derivasi · Lagu Kedua",
+    "tempo": "84 BPM · Irama kakula dan alat tenun",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/sekilas-kalkulus-sekuen/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di kolong rumah nenek menenun,",
+          "Dua kolom janjinya tersusun,",
+          "Kiri benang yang tersedia,",
+          "Kanan motif, salah satunya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Helai utuh di pucuk, simpul jujur di bawah,",
+          "Dari atas ke akar, tak satu pun salah,",
+          "Benang kiri, benang kanan, panah di tengah,",
+          "Pohon sekuen tumbuh, langkah demi langkah."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Merah-emas masih berisi merah,",
+          "Dan di kiri boleh bertambah,",
+          "Syarat di kiri pindah seberang,",
+          "Jadi jika-maka di sisi kanan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kiri kosong janji tetap teguh,",
+          "Itulah teorema yang utuh,",
+          "Kanan kosong syarat bertengkar,",
+          "Janji apa pun tak akan ditagih."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Gentzen menenun dari tepi ke tengah,",
+          "Kiri dan kanan bercermin tak lelah,",
+          "Mudah dicari, berat dibaca,",
+          "Tapi elok bagi yang setia."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Tiga lampu kecil menyala di malam,", "Rumbai dipilin, janji tak padam."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan diiringi kakula, deretan gong kecil yang dimainkan orang Kaili di Lembah Palu, bersama bunyi alat tenun sebagai ketukan dasar: pakan dilewatkan pada ketukan pertama, sisir dirapatkan pada ketukan ketiga. Bait 1 dinyanyikan pelan oleh satu suara, seperti nenek yang mencatat janjinya. Reff dinyanyikan bersama, dan kakula memainkan pola yang bergerak dari gong paling kiri dan gong paling kanan menuju gong tengah, seperti motif sarung yang ditenun dari tepi ke tengah. Bait 3 sengaja dibiarkan pincang pada baris terakhirnya, sajaknya tak tertagih, seperti janji dari pesanan yang mustahil. Bridge mempercepat irama, lalu Outro berhenti pada tiga pukulan gong yang makin pelan, seperti tiga lampu kecil yang menyala satu per satu."
+  },
+  "guidedImagery": {
+    "title": "Menyeberang ke Kota Gerbang di Ujung Semenanjung",
+    "intro": "Duduklah dengan nyaman, bahu turun, napas pelan. Kita akan berjalan dari kolong rumah penenun di pesisir Donggala, menyeberangi teluk, menuju sebuah kota gerbang khayalan di ujung semenanjung, tempat setiap gerbang menyala bila janjinya sah. Sepanjang jalan, kita akan merasakan bagaimana sebuah derivasi tumbuh dari helai-helai yang utuh.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Bunyi Alat Tenun di Sore Hari",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu duduk di tikar pandan di kolong sebuah rumah panggung. Angin laut berembus pelan dari Teluk Palu. Di depanmu, seorang nenek menenun: pakan lewat, sisir rapat, pakan lewat, sisir rapat. Ikuti bunyinya dengan napasmu. Tarik napas saat pakan lewat, hembuskan saat sisir rapat.",
+        "sensoryCue": "Rasakan serat tikar di bawah telapak tanganmu dan bau garam di udara.",
+        "image": "/images/sekilas-kalkulus-sekuen/guided-1.webp",
+        "conceptAnchor": "Sistem derivasi: cara yang murni sintaksis, langkah demi langkah, untuk menunjukkan konsekuensi semantik"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dua Kolom dan Sebuah Panah",
+        "durationSeconds": 35,
+        "prompt": "Sebuah buku catatan terbuka di pangkuanmu. Setiap barisnya terbagi dua oleh sebuah panah tinta. Di kiri, gulungan-gulungan benang yang tersedia. Di kanan, motif-motif yang dijanjikan. Bacalah satu baris dalam hati: bila semua yang di kiri ada, salah satu yang di kanan pasti jadi. Perhatikan baris yang kirinya kosong, dan baris yang kanannya kosong.",
+        "sensoryCue": "Kiri dan kanan seimbang, dipisahkan oleh satu panah yang tenang.",
+        "image": "/images/sekilas-kalkulus-sekuen/section-catatan.webp",
+        "conceptAnchor": "Sekuen $\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n$; salah satu sisi boleh kosong"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Sehelai Benang yang Berkilau",
+        "durationSeconds": 40,
+        "prompt": "Pandanglah alat tenun di depanmu. Benang-benang lungsin terentang lurus dari balok ke balok. Satu helai merah berkilau tipis keemasan, seolah disapu prada. Ikuti helai itu dengan matamu dari ujung yang dekat sampai ujung yang jauh. Benang yang sama, warna yang sama, tak terputus. Biarkan rasa pasti itu menetap di dadamu: ini tak mungkin salah.",
+        "sensoryCue": "Kepastian yang sederhana: yang ada, ada.",
+        "image": "/images/sekilas-kalkulus-sekuen/section-lungsin.webp",
+        "conceptAnchor": "Sekuen awal $\\varphi \\Rightarrow \\varphi$ di pucuk setiap derivasi"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Rumbai yang Turun Menjadi Satu",
+        "durationSeconds": 40,
+        "prompt": "Sekarang lihat ujung selendang yang menjuntai. Helai-helai di atas dipilin dua-dua, lalu pilinan dipilin lagi, turun dan turun, sampai menjadi satu tali di bawah. Setiap pilinan hanya menyatukan yang tepat di atasnya. Bayangkan di setiap simpul ada lentera kecil yang menyala bila simpulnya jujur. Satu per satu, dari atas ke bawah, lentera-lentera itu menyala.",
+        "sensoryCue": "Cahaya yang turun dari pucuk ke akar, simpul demi simpul.",
+        "image": "/images/sekilas-kalkulus-sekuen/section-rumbai.webp",
+        "conceptAnchor": "Derivasi sebagai pohon; contoh $\\varphi \\Rightarrow \\varphi$, lalu $\\land\\mathrm{L}$, lalu $\\to\\mathrm{R}$, sampai $\\vdash (\\varphi \\land \\psi) \\to \\varphi$"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Gerbang-Gerbang yang Menyala",
+        "durationSeconds": 45,
+        "prompt": "Pegang tali rumbai itu dan bayangkan ia memanjang menjadi jembatan benang di atas teluk. Berjalanlah di atasnya menuju ujung semenanjung di seberang. Di sana berdiri sebuah kota gerbang, gerbang-gerbangnya ditenun dari kayu dan sutra. Setiap kali kau melewati gerbang yang janjinya sah, gerbang itu menyala keemasan. Satu gerbang tetap gelap: gerbang dengan sisi kanan kosong, yang syaratnya saling bertengkar. Tersenyumlah padanya, lalu teruskan langkahmu. Tarik napas panjang, dan kembalilah perlahan ke kolong rumah, ke bunyi alat tenun.",
+        "sensoryCue": "Kota yang menyala dan padam menurut benar dan salah, dan kau berjalan tenang di dalamnya.",
+        "image": "/images/sekilas-kalkulus-sekuen/hero.webp",
+        "conceptAnchor": "Teorema ($\\Rightarrow \\varphi$), keterturunan ($\\Gamma_0 \\Rightarrow \\varphi$), dan ketakkonsistenan ($\\Gamma_0 \\Rightarrow$)"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Delapan belas pertanyaan yang paling sering muncul tentang perkenalan kalkulus sekuen: dari bentuk sekuen dan cara membacanya, sekuen awal, dua aturan pertama, dan cara membaca pohon derivasi, sampai keterturunan, teorema, ketakkonsistenan, pelemahan kanan, Gentzen, dan latihan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu sekuen?",
+        "answer": "Sekuen adalah ungkapan berbentuk $\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n$: sepasang barisan formula yang dipisahkan oleh lambang sekuen $\\Rightarrow$. Salah satu barisan, atau keduanya, boleh kosong.",
+        "formula": "\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa itu derivasi dalam kalkulus sekuen?",
+        "answer": "Sebuah pohon sekuen. Sekuen paling atas adalah sekuen awal, juga disebut aksioma. Setiap sekuen lain mengikuti dari sekuen yang tepat berada di atasnya menurut salah satu aturan inferensi. Sekuen paling bawah, akarnya, adalah kesimpulan derivasi."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Seperti apa sekuen awal?",
+        "answer": "Naskah bagian ini hanya menyebut bahwa sekuen paling atas berbentuk khusus. Contoh naskah, dan bab Kalkulus Sekuen nanti, memperlihatkan bentuknya: $\\varphi \\Rightarrow \\varphi$, formula yang sama di kiri dan di kanan. Sekuen ini tak mungkin salah.",
+        "formula": "\\varphi \\Rightarrow \\varphi"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Kapan $\\Gamma \\vdash \\varphi$ dalam kalkulus sekuen, dan apa itu teorema?",
+        "answer": "$\\Gamma \\vdash \\varphi$ bila ada barisan $\\Gamma_0$, yang setiap formulanya ada di $\\Gamma$, dan ada derivasi yang akarnya $\\Gamma_0 \\Rightarrow \\varphi$. Formula $\\varphi$ adalah teorema bila sekuen $\\Rightarrow \\varphi$, dengan sisi kiri kosong, punya derivasi.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma_0 \\Rightarrow \\varphi \\text{ punya derivasi}; \\qquad \\vdash \\varphi \\iff \\;\\Rightarrow \\varphi \\text{ punya derivasi}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\varphi_1, \\varphi_2 \\Rightarrow \\psi_1, \\psi_2$?",
+        "answer": "Naskah bagian ini belum memberi arti sekuen; bacaan berikut adalah pengayaan dari bab Kalkulus Sekuen. Sekuen itu berarti: bila $\\varphi_1$ dan $\\varphi_2$ sama-sama benar, maka paling sedikit satu dari $\\psi_1$ dan $\\psi_2$ benar. Koma di kiri dibaca seperti dan, koma di kanan seperti atau.",
+        "formula": "(\\varphi_1 \\land \\varphi_2) \\to (\\psi_1 \\lor \\psi_2)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti nama aturan seperti $\\land\\mathrm{L}$ dan $\\to\\mathrm{R}$?",
+        "answer": "Lambang di depan adalah penghubung yang dimunculkan aturan itu di kesimpulannya. Huruf L berarti formula majemuk itu muncul di sisi kiri (left), dan R berarti di sisi kanan (right). Jadi $\\land\\mathrm{L}$ dibaca dan-kiri, $\\to\\mathrm{R}$ dibaca jika-kanan, dan $\\mathrm{WR}$ adalah pelemahan kanan, dari kata Inggris weakening.",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta}\\;{\\land}\\mathrm{L} \\qquad \\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi}\\;{\\to}\\mathrm{R}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\Gamma$, $\\Delta$, dan penulisan $\\varphi, \\Gamma$?",
+        "answer": "$\\Gamma$ dan $\\Delta$ mewakili barisan formula yang tidak disebut satu per satu; keduanya boleh kosong. Penulisan $\\varphi, \\Gamma$ berarti $\\varphi$ ditambahkan di ujung kiri barisan $\\Gamma$, dan $\\Gamma, \\varphi$ berarti di ujung kanan. Penjelasan ini dari bab Kalkulus Sekuen; naskah bagian ini memakainya tanpa penjelasan."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa indeks di naskah ditulis $\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_m$?",
+        "answer": "Tampaknya salah ketik di naskah aslinya. Banyak formula di kiri dan di kanan tidak harus sama. Di sini kita menulis $m$ untuk kiri dan $n$ untuk kanan, seperti di bab Kalkulus Sekuen naskah yang sama."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\Rightarrow$ sama dengan $\\to$?",
+        "answer": "Tidak. $\\to$ adalah penghubung di dalam bahasa formula, dan $\\varphi \\to \\psi$ adalah sebuah formula. $\\Rightarrow$ hanya memisahkan dua sisi sebuah sekuen dan bukan bagian dari formula mana pun. Keduanya berkaitan, karena aturan $\\to\\mathrm{R}$ mengubah anggapan di kiri $\\Rightarrow$ menjadi syarat sebuah $\\to$ di kanan, tetapi keduanya bukan benda yang sama."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\vdash$ sama dengan $\\Rightarrow$?",
+        "answer": "Tidak. $\\Rightarrow$ adalah lambang di dalam sebuah sekuen. $\\Gamma \\vdash \\varphi$ adalah pernyataan tentang kalkulus: ada derivasi untuk sekuen $\\Gamma_0 \\Rightarrow \\varphi$ dengan $\\Gamma_0$ dari $\\Gamma$. Lagi pula $\\Gamma$ di sebelah $\\vdash$ adalah himpunan yang boleh tak berhingga, sedangkan sisi kiri sekuen selalu barisan berhingga."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Dari mana pohon derivasi dibaca, atas atau bawah?",
+        "answer": "Pohon derivasi digambar dengan pucuk di atas dan akar di bawah, dan dibaca dari pucuk ke akar: setiap garis mendatar adalah satu langkah dari sekuen di atasnya ke sekuen di bawahnya. Ketika mencari derivasi, orang sering bekerja ke arah sebaliknya, dari kesimpulan di akar naik ke sekuen awal."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Mengapa ketakkonsistenan ditandai sisi kanan kosong, bukan $\\bot$?",
+        "answer": "Begitulah definisi naskah untuk kalkulus sekuen: $\\Gamma$ tak konsisten bila $\\Gamma_0 \\Rightarrow$ punya derivasi. Menurut cara membaca sekuen, sisi kanan kosong berarti sisi kiri tak mungkin benar semuanya. Sistem lain memakai tanda lain; dalam deduksi alami, misalnya, naskah mendefinisikan ketakkonsistenan sebagai $\\Gamma \\vdash \\bot$.",
+        "formula": "\\Gamma_0 \\Rightarrow"
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa hubungan catatan tenun Nenek Sitti dengan topik ini, dan di mana analoginya berhenti?",
+        "answer": "Setiap baris catatan adalah sekuen: benang di kiri, motif di kanan, dan janji bahwa salah satu motif jadi bila semua benang ada. Helai lungsin yang sama di kedua ujung adalah sekuen awal, rumbai yang dipilin adalah pohon derivasi, dan pesanan mustahil dengan kolom kanan kosong adalah ketakkonsistenan. Analogi berhenti di sini: benang dan motif bukan formula, dan janji tenun bisa gagal karena benang habis, sedangkan kebenaran formula hanya ditentukan oleh valuasi."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa peran alat tenun pemeriksa Kak Andi dalam cerita?",
+        "answer": "Ia melambangkan sifat penting setiap sistem derivasi: derivasi bisa diperiksa secara mekanis. Mesin itu tidak tahu arti benang, sama seperti pemeriksa derivasi tidak perlu tahu arti formula. Ia hanya memeriksa apakah setiap baris adalah sekuen awal atau mengikuti dari baris di atasnya menurut aturan. Alat itu rekaan cerita; gagasan pemeriksaan mekanisnya berasal dari bagian sebelumnya."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa dari himpunan yang tak konsisten setiap formula bisa diturunkan?",
+        "answer": "Bila $\\Gamma$ tak konsisten, ada derivasi untuk $\\Gamma_0 \\Rightarrow$. Tambahkan satu langkah pelemahan kanan $\\mathrm{WR}$ di bawahnya: kita mendapat $\\Gamma_0 \\Rightarrow \\varphi$ untuk $\\varphi$ apa saja. Maka $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$.",
+        "formula": "\\dfrac{\\Gamma_0 \\Rightarrow}{\\Gamma_0 \\Rightarrow \\varphi}\\;\\mathrm{WR}"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Siapa Gentzen, dan mengapa kalkulus sekuen dianggap penting?",
+        "answer": "Gerhard Gentzen adalah ahli logika Jerman yang menemukan kalkulus sekuen pada tahun 1930-an. Menurut naskah, rancangannya yang sistematis dan simetris membuatnya sangat berguna untuk mengembangkan teori tentang derivasi. Derivasinya relatif mudah ditemukan, walau sering sulit dibaca dan kaitannya dengan bukti biasa tak selalu tampak. Pendekatan ini sangat elegan, dan banyak logika punya kalkulus sekuen sendiri."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apakah setiap sekuen yang bisa diturunkan pasti valid?",
+        "answer": "Ya, dan inilah sifat sehat yang dibicarakan di bagian sebelumnya; buktinya ada di bab Kalkulus Sekuen. Gagasannya: sekuen awal $\\varphi \\Rightarrow \\varphi$ valid, dan setiap aturan membawa sekuen valid ke sekuen valid. Kamu bisa memeriksanya sendiri untuk contoh naskah: $\\varphi \\Rightarrow \\varphi$, $\\varphi \\land \\psi \\Rightarrow \\varphi$, dan $\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi$ semuanya valid.",
+        "formula": "\\varphi \\land \\psi \\vDash \\varphi, \\qquad \\vDash (\\varphi \\land \\psi) \\to \\varphi"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Ada latihan kecil yang bisa saya coba?",
+        "answer": "Latihan di luar naskah. Tunjukkan $\\vdash \\varphi \\to \\varphi$: dari $\\varphi \\Rightarrow \\varphi$, satu langkah $\\to\\mathrm{R}$. Lalu turunkan $\\Rightarrow \\varphi, \\varphi \\to \\psi$: dari $\\varphi \\Rightarrow \\varphi$, $\\mathrm{WR}$ memberi $\\varphi \\Rightarrow \\varphi, \\psi$, lalu $\\to\\mathrm{R}$. Terakhir, dengan pelemahan kiri $\\mathrm{WL}$, tunjukkan $\\vdash \\varphi \\to (\\psi \\to \\varphi)$: $\\varphi \\Rightarrow \\varphi$, lalu $\\psi, \\varphi \\Rightarrow \\varphi$, lalu $\\varphi \\Rightarrow \\psi \\to \\varphi$, lalu $\\Rightarrow \\varphi \\to (\\psi \\to \\varphi)$.",
+        "formula": "\\dfrac{\\varphi \\Rightarrow \\varphi}{\\Rightarrow \\varphi \\to \\varphi}\\;{\\to}\\mathrm{R}"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang kalkulus sekuen dari bab Sistem Derivasi: bentuk sekuen, derivasi sebagai pohon sekuen dengan sekuen awal di pucuknya, dua macam aturan inferensi dengan contoh $\\land\\mathrm{L}$ dan $\\to\\mathrm{R}$, definisi keterturunan dan teorema, contoh derivasi $(\\varphi \\land \\psi) \\to \\varphi$, definisi ketakkonsistenan, dan catatan sejarah tentang Gentzen. Naskah ini dipakai bersama oleh buku logika proposisional dan logika orde pertama Open Logic; di sini hanya versi proposisionalnya, jadi kata kalimat dalam naskah dibaca sebagai formula. Sesudahnya ada catatan tambahan yang ditandai: cara membaca sekuen, barisan dan notasinya, alasan di balik setiap aturan, pemeriksaan dengan valuasi, contoh ketakkonsistenan, dan latihan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Kalkulus Sekuen",
+        "body": "Sementara banyak sistem derivasi bekerja dengan susunan formula, kalkulus sekuen bekerja dengan sekuen. Sebuah sekuen adalah ungkapan berbentuk $\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n$, yaitu sepasang barisan formula yang dipisahkan oleh lambang sekuen $\\Rightarrow$. Salah satu barisan boleh kosong. (Naskah menulis indeks akhir $m$ di kedua sisi; di sini dibetulkan menjadi $m$ dan $n$.)",
+        "formula": "\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Derivasi dan Aturan",
+        "body": "Sebuah derivasi dalam kalkulus sekuen adalah pohon sekuen, dengan sekuen-sekuen paling atas berbentuk khusus (disebut sekuen awal atau aksioma), dan setiap sekuen lain mengikuti dari sekuen-sekuen yang tepat berada di atasnya menurut salah satu aturan inferensi. Aturan inferensi itu ada yang mengutak-atik formula di dalam sekuen (menambah, membuang, atau menata ulang formula di sisi kiri atau sisi kanan), dan ada yang memperkenalkan sebuah formula majemuk di kesimpulan aturan. Misalnya, aturan $\\land\\mathrm{L}$ membolehkan inferensi dari $\\varphi, \\Gamma \\Rightarrow \\Delta$ ke $\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta$, dan aturan $\\to\\mathrm{R}$ membolehkan inferensi dari $\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi$ ke $\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi$, untuk $\\Gamma$, $\\Delta$, $\\varphi$, dan $\\psi$ apa saja. (Khususnya, $\\Gamma$ dan $\\Delta$ boleh kosong.)",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta}\\;{\\land}\\mathrm{L} \\qquad \\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi}\\;{\\to}\\mathrm{R}"
+      },
+      {
+        "kind": "defn",
+        "title": "Keterturunan dan Teorema",
+        "body": "Relasi $\\vdash$ berdasarkan kalkulus sekuen didefinisikan sebagai berikut: $\\Gamma \\vdash \\varphi$ jika dan hanya jika ada suatu barisan $\\Gamma_0$ sedemikian sehingga setiap formula di $\\Gamma_0$ ada di $\\Gamma$, dan ada derivasi dengan sekuen $\\Gamma_0 \\Rightarrow \\varphi$ di akarnya. $\\varphi$ adalah teorema dalam kalkulus sekuen jika sekuen $\\Rightarrow \\varphi$ punya derivasi.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\exists \\Gamma_0 \\, (\\Gamma_0 \\text{ dari } \\Gamma, \\; \\Gamma_0 \\Rightarrow \\varphi \\text{ punya derivasi}); \\qquad \\vdash \\varphi \\iff \\;\\Rightarrow \\varphi \\text{ punya derivasi}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: ⊢ (φ ∧ ψ) → φ",
+        "body": "Misalnya, inilah sebuah derivasi yang menunjukkan bahwa $\\vdash (\\varphi \\land \\psi) \\to \\varphi$: dari sekuen awal $\\varphi \\Rightarrow \\varphi$, aturan $\\land\\mathrm{L}$ memberi $\\varphi \\land \\psi \\Rightarrow \\varphi$, dan aturan $\\to\\mathrm{R}$ memberi $\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi$.",
+        "formula": "\\dfrac{\\dfrac{\\varphi \\Rightarrow \\varphi}{\\varphi \\land \\psi \\Rightarrow \\varphi}\\;{\\land}\\mathrm{L}}{\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi}\\;{\\to}\\mathrm{R}"
+      },
+      {
+        "kind": "defn",
+        "title": "Ketakkonsistenan",
+        "body": "Sebuah himpunan $\\Gamma$ tak konsisten dalam kalkulus sekuen jika ada derivasi untuk $\\Gamma_0 \\Rightarrow$ (dengan setiap formula di $\\Gamma_0$ ada di $\\Gamma$ dan sisi kanan sekuen kosong). Dengan memakai aturan $\\mathrm{WR}$, formula apa pun bisa diturunkan dari himpunan yang tak konsisten.",
+        "formula": "\\dfrac{\\Gamma_0 \\Rightarrow}{\\Gamma_0 \\Rightarrow \\varphi}\\;\\mathrm{WR}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Gentzen dan Sifat Kalkulus Sekuen",
+        "body": "Kalkulus sekuen ditemukan pada tahun 1930-an oleh Gerhard Gentzen. Karena rancangannya yang sistematis dan simetris, kalkulus ini merupakan formalisme yang sangat berguna untuk mengembangkan teori derivasi. Relatif mudah menemukan derivasi dalam kalkulus sekuen, tetapi derivasi-derivasi ini sering sulit dibaca, dan hubungannya dengan bukti kadang tidak mudah dilihat. Namun kalkulus sekuen terbukti menjadi pendekatan yang sangat elegan terhadap sistem derivasi, dan banyak logika punya sistem kalkulus sekuen."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Cara Membaca Sekuen",
+        "body": "Pengayaan dari bab Kalkulus Sekuen. Sekuen $\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n$ dimaksudkan berarti: bila semua $\\varphi_i$ benar, maka paling sedikit satu $\\psi_j$ benar. Bila sisi kiri kosong, artinya $\\psi_1 \\lor \\dots \\lor \\psi_n$ benar. Bila sisi kanan kosong, artinya $\\lnot(\\varphi_1 \\land \\dots \\land \\varphi_m)$ benar. Sebuah sekuen disebut valid bila formula padanannya tautologi.",
+        "formula": "(\\varphi_1 \\land \\dots \\land \\varphi_m) \\to (\\psi_1 \\lor \\dots \\lor \\psi_n)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Barisan dan Notasinya",
+        "body": "Kedua sisi sekuen adalah barisan, jadi urutan dan pengulangan dicatat: $\\varphi, \\psi \\Rightarrow \\chi$ dan $\\psi, \\varphi \\Rightarrow \\chi$ dua sekuen yang berbeda. Huruf $\\Gamma$, $\\Delta$ mewakili barisan formula. $\\varphi, \\Gamma$ menambahkan $\\varphi$ di ujung kiri $\\Gamma$, $\\Gamma, \\varphi$ di ujung kanan, dan $\\Gamma, \\Delta$ menyambung dua barisan. Bila $\\Gamma$ kosong, $\\varphi, \\Gamma$ hanyalah $\\varphi$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Sekuen Awal",
+        "body": "Naskah bagian ini hanya berkata sekuen paling atas berbentuk khusus. Bab Kalkulus Sekuen menetapkan bentuknya: $\\varphi \\Rightarrow \\varphi$ untuk formula $\\varphi$ apa saja, dan, bila bahasa memuat $\\top$ dan $\\bot$, juga $\\Rightarrow \\top$ dan $\\bot \\Rightarrow$. Semuanya jelas valid.",
+        "formula": "\\varphi \\Rightarrow \\varphi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa ∧L dan →R Masuk Akal",
+        "body": "Untuk $\\land\\mathrm{L}$: bila $\\varphi \\land \\psi$ dan semua formula di $\\Gamma$ benar, maka $\\varphi$ benar, jadi syarat sekuen di atas terpenuhi dan salah satu formula di $\\Delta$ benar. Untuk $\\to\\mathrm{R}$: misalkan semua formula di $\\Gamma$ benar. Bila $\\varphi$ salah, $\\varphi \\to \\psi$ benar. Bila $\\varphi$ benar, sekuen di atas memberi salah satu formula di $\\Delta$ benar atau $\\psi$ benar, dan dalam kasus terakhir $\\varphi \\to \\psi$ benar. Jadi kedua aturan membawa sekuen valid ke sekuen valid."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Contoh Langkah demi Langkah",
+        "body": "Langkah $\\land\\mathrm{L}$: sekuen $\\varphi \\Rightarrow \\varphi$ cocok dengan pola $\\varphi, \\Gamma \\Rightarrow \\Delta$ bila $\\Gamma$ kosong dan $\\Delta$ berisi $\\varphi$; hasilnya $\\varphi \\land \\psi \\Rightarrow \\varphi$. Langkah $\\to\\mathrm{R}$: tulis polanya dengan huruf lain, dari $\\chi, \\Gamma \\Rightarrow \\Delta, \\theta$ ke $\\Gamma \\Rightarrow \\Delta, \\chi \\to \\theta$. Sekuen $\\varphi \\land \\psi \\Rightarrow \\varphi$ cocok bila $\\chi$ adalah $\\varphi \\land \\psi$, $\\theta$ adalah $\\varphi$, dan $\\Gamma$, $\\Delta$ kosong; hasilnya $\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Memeriksa Contoh dengan Valuasi",
+        "body": "Pengayaan yang menautkan ke bab Sintaks dan Semantik. Ketiga sekuen dalam contoh valid: $\\varphi \\vDash \\varphi$; $\\varphi \\land \\psi \\vDash \\varphi$, karena valuasi yang membuat $\\varphi \\land \\psi$ benar membuat $\\varphi$ benar; dan $(\\varphi \\land \\psi) \\to \\varphi$ tautologi. Ini cicipan sifat sehat yang dibuktikan di bab Kalkulus Sekuen.",
+        "formula": "\\varphi \\land \\psi \\vDash \\varphi \\qquad \\vDash (\\varphi \\land \\psi) \\to \\varphi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Pelemahan Kanan",
+        "body": "Aturan $\\mathrm{WR}$ membawa $\\Gamma \\Rightarrow \\Delta$ ke $\\Gamma \\Rightarrow \\Delta, \\varphi$ untuk $\\varphi$ apa saja; pasangannya, $\\mathrm{WL}$, membawa $\\Gamma \\Rightarrow \\Delta$ ke $\\varphi, \\Gamma \\Rightarrow \\Delta$. Keduanya valid: menambah pilihan di kanan, atau menambah syarat di kiri, tak pernah membuat janji menjadi salah. Bila $\\Gamma$ tak konsisten dengan derivasi untuk $\\Gamma_0 \\Rightarrow$, satu langkah $\\mathrm{WR}$ memberi $\\Gamma_0 \\Rightarrow \\varphi$, jadi $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta}{\\Gamma \\Rightarrow \\Delta, \\varphi}\\;\\mathrm{WR} \\qquad \\dfrac{\\Gamma \\Rightarrow \\Delta}{\\varphi, \\Gamma \\Rightarrow \\Delta}\\;\\mathrm{WL}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: {φ, ¬φ} Tak Konsisten",
+        "body": "Dengan aturan $\\lnot\\mathrm{L}$ dari bab Kalkulus Sekuen, yang membawa $\\Gamma \\Rightarrow \\Delta, \\varphi$ ke $\\lnot\\varphi, \\Gamma \\Rightarrow \\Delta$, sekuen awal $\\varphi \\Rightarrow \\varphi$ menjadi $\\lnot\\varphi, \\varphi \\Rightarrow$. Jadi $\\{\\varphi, \\lnot\\varphi\\}$ tak konsisten, dan dengan $\\mathrm{WR}$, $\\lnot\\varphi, \\varphi \\Rightarrow \\chi$ untuk $\\chi$ apa saja.",
+        "formula": "\\dfrac{\\dfrac{\\varphi \\Rightarrow \\varphi}{\\lnot\\varphi, \\varphi \\Rightarrow}\\;{\\lnot}\\mathrm{L}}{\\lnot\\varphi, \\varphi \\Rightarrow \\chi}\\;\\mathrm{WR}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan Sejarah: Gentzen",
+        "body": "Gerhard Gentzen menerbitkan karyanya tentang penalaran logis pada tahun 1934 dan 1935. Di sana ia memperkenalkan kalkulus sekuen sekaligus deduksi alami, sistem yang dibahas di bagian berikutnya. Kesimetrisan kalkulus sekuen terlihat dari pasangan aturan kiri dan kanan untuk setiap penghubung, misalnya $\\lnot\\mathrm{L}$ dan $\\lnot\\mathrm{R}$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: φ → φ",
+        "body": "Latihan di luar naskah. Tunjukkan $\\vdash \\varphi \\to \\varphi$.\nJawaban: dari sekuen awal $\\varphi \\Rightarrow \\varphi$, terapkan $\\to\\mathrm{R}$ dengan $\\Gamma$ dan $\\Delta$ kosong. Hasilnya $\\Rightarrow \\varphi \\to \\varphi$.",
+        "formula": "\\dfrac{\\varphi \\Rightarrow \\varphi}{\\Rightarrow \\varphi \\to \\varphi}\\;{\\to}\\mathrm{R}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Dua Formula di Kanan",
+        "body": "Latihan di luar naskah. Turunkan $\\Rightarrow \\varphi, \\varphi \\to \\psi$, lalu periksa bahwa $\\varphi \\lor (\\varphi \\to \\psi)$ tautologi.\nJawaban: $\\varphi \\Rightarrow \\varphi$, lalu $\\mathrm{WR}$ memberi $\\varphi \\Rightarrow \\varphi, \\psi$, lalu $\\to\\mathrm{R}$ dengan $\\Gamma$ kosong dan $\\Delta$ berisi $\\varphi$ memberi $\\Rightarrow \\varphi, \\varphi \\to \\psi$. Bila $\\varphi$ benar, $\\varphi \\lor (\\varphi \\to \\psi)$ benar; bila $\\varphi$ salah, $\\varphi \\to \\psi$ benar.",
+        "formula": "\\dfrac{\\dfrac{\\varphi \\Rightarrow \\varphi}{\\varphi \\Rightarrow \\varphi, \\psi}\\;\\mathrm{WR}}{\\Rightarrow \\varphi, \\varphi \\to \\psi}\\;{\\to}\\mathrm{R}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: φ → (ψ → φ)",
+        "body": "Latihan di luar naskah. Dengan $\\mathrm{WL}$ dan $\\to\\mathrm{R}$, tunjukkan $\\vdash \\varphi \\to (\\psi \\to \\varphi)$.\nJawaban: $\\varphi \\Rightarrow \\varphi$; $\\mathrm{WL}$ memberi $\\psi, \\varphi \\Rightarrow \\varphi$; $\\to\\mathrm{R}$ dengan $\\Gamma$ berisi $\\varphi$ memberi $\\varphi \\Rightarrow \\psi \\to \\varphi$; $\\to\\mathrm{R}$ lagi memberi $\\Rightarrow \\varphi \\to (\\psi \\to \\varphi)$.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{\\varphi \\Rightarrow \\varphi}{\\psi, \\varphi \\Rightarrow \\varphi}\\;\\mathrm{WL}}{\\varphi \\Rightarrow \\psi \\to \\varphi}\\;{\\to}\\mathrm{R}}{\\Rightarrow \\varphi \\to (\\psi \\to \\varphi)}\\;{\\to}\\mathrm{R}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Catatan Tenun di Pesisir Donggala",
+        "body": "Setiap baris buku catatan Nenek Sitti adalah sekuen: sutra merah, sutra emas $\\Rightarrow$ motif bunga, motif kotak. Helai lungsin merah yang sama di kedua ujung adalah sekuen awal. Gulungan merah-emas yang masih berisi merah adalah $\\land\\mathrm{L}$; syarat sutra emas yang pindah ke kolom kanan adalah $\\to\\mathrm{R}$. Tiga baris Rahma, dari helai utuh sampai janji tanpa syarat, adalah derivasi $\\vdash (\\varphi \\land \\psi) \\to \\varphi$. Pesanan seluruhnya hijau dan tidak hijau, dengan kolom kanan kosong, adalah ketakkonsistenan.",
+        "formula": "\\text{merah} \\Rightarrow \\text{merah} \\;\\leadsto\\; \\text{merah} \\land \\text{emas} \\Rightarrow \\text{merah} \\;\\leadsto\\; \\Rightarrow (\\text{merah} \\land \\text{emas}) \\to \\text{merah}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{The Sequent Calculus}\n\nWhile many !!{derivation} systems operate with arrangements of\n!!{sentence}s, the sequent calculus operates with \\emph{sequents}. A\nsequent is an expression of the form\n\\[\n!A_1, \\dots, !A_m \\Sequent !B_1, \\dots, !B_m,\n\\]\nthat is a pair of sequences of !!{sentence}s, separated by the sequent\nsymbol~$\\Sequent$. Either sequence may be empty.  !!^a{derivation} in\nthe sequent calculus is a tree of sequents, where the topmost sequents\nare of a special form (they are called ``initial sequents'' or\n``axioms'') and every other sequent follows from the sequents\nimmediately above it by one of the rules of inference. The rules of\ninference either manipulate the !!{sentence}s in the sequents (adding,\nremoving, or rearranging them on either the left or the right), or\nthey introduce a complex !!{formula} in the conclusion of the rule.\nFor instance, the $\\LeftR{\\land}$ rule allows the inference from $!A,\n\\Gamma \\Sequent \\Delta$ to $!A \\land !B, \\Gamma \\Sequent \\Delta$, and\nthe $\\RightR{\\lif}$ allows the inference from $!A, \\Gamma \\Sequent\n\\Delta, !B$ to $\\Gamma \\Sequent \\Delta, !A \\lif !B$, for any $\\Gamma$,\n$\\Delta$, $!A$, and~$!B$. (In particular, $\\Gamma$ and~$\\Delta$ may be\nempty.)\n\nThe $\\Proves$ relation based on the sequent calculus is defined as\nfollows: $\\Gamma \\Proves !A$ iff there is some sequence $\\Gamma_0$\nsuch that every $!A$ in $\\Gamma_0$ is in~$\\Gamma$ and there is a\n!!{derivation} with the sequent~$\\Gamma_0 \\Sequent !A$ at its root.\n$!A$ is a theorem in the sequent calculus if the sequent~$\\Sequent !A$\nhas !!a{derivation}. For instance, here is !!a{derivation} that shows\nthat $\\Proves (!A \\land !B) \\lif !A$:\n\\begin{prooftree}\n  \\Axiom$!A \\fCenter !A$\n  \\RightLabel{\\LeftR{\\land}}\n  \\UnaryInf$!A \\land !B \\fCenter !A$\n  \\RightLabel{\\RightR{\\lif}}\n  \\UnaryInf$\\fCenter (!A \\land !B) \\lif !A$\n\\end{prooftree}\n\nA set $\\Gamma$ is inconsistent in the sequent calculus if there is\n!!a{derivation} of $\\Gamma_0 \\Sequent$ (where every $!A \\in \\Gamma_0$\nis in~$\\Gamma$ and the right side of the sequent is empty).  Using the\nrule \\RightR{\\Weakening}, any !!{sentence} can be !!{derive}d from an\ninconsistent set.\n\nThe sequent calculus was invented in the 1930s by Gerhard Gentzen.\nBecause of its systematic and symmetric design, it is a very useful\nformalism for developing a theory of !!{derivation}s. It is relatively\neasy to find !!{derivation}s in the sequent calculus, but these\n!!{derivation}s are often hard to read and their connection to proofs\nis sometimes not easy to see. It has proved to be a very elegant\napproach to !!{derivation} systems, however, and many logics have\nsequent calculus systems.",
+    "sourceExcerpts": [
+      {
+        "heading": "Sequents",
+        "text": "Where many derivation systems arrange formulas, the sequent calculus operates with sequents: pairs of sequences of formulas separated by the sequent symbol, either of which may be empty.",
+        "formula": "\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n"
+      },
+      {
+        "heading": "Derivations as Trees",
+        "text": "A derivation is a tree of sequents whose topmost sequents are initial sequents (axioms), each other sequent following from those immediately above it by a rule. Some rules add, remove, or rearrange formulas; others introduce a complex formula, such as ∧L and →R.",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta}\\;{\\land}\\mathrm{L} \\qquad \\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi}\\;{\\to}\\mathrm{R}"
+      },
+      {
+        "heading": "Derivability, Theorems, Inconsistency",
+        "text": "Γ ⊢ φ iff some sequence Γ₀ of formulas from Γ has a derivation of Γ₀ ⇒ φ; φ is a theorem iff ⇒ φ has a derivation; Γ is inconsistent iff Γ₀ ⇒ has a derivation, and then by WR anything is derivable.",
+        "formula": "\\dfrac{\\dfrac{\\varphi \\Rightarrow \\varphi}{\\varphi \\land \\psi \\Rightarrow \\varphi}\\;{\\land}\\mathrm{L}}{\\Rightarrow (\\varphi \\land \\psi) \\to \\varphi}\\;{\\to}\\mathrm{R}"
+      },
+      {
+        "heading": "Gentzen",
+        "text": "Invented by Gerhard Gentzen in the 1930s; systematic and symmetric, useful for a theory of derivations. Derivations are relatively easy to find but often hard to read; many logics have sequent calculus systems."
+      }
+    ]
+  }
+}

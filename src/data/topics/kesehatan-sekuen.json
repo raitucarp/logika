@@ -1,0 +1,1552 @@
+{
+  "sectionId": "prop-seq-sou",
+  "slug": "kesehatan-sekuen",
+  "partSlug": "logika-proposisional",
+  "chapterSlug": "kalkulus-sekuen",
+  "title": "Lampu yang Tak Pernah Berbohong",
+  "originalTitle": "Soundness",
+  "texPath": "content/first-order-logic/sequent-calculus/soundness.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/main/content/first-order-logic/sequent-calculus/soundness.tex",
+  "concepts": [
+    {
+      "id": "ks-safety",
+      "kind": "Penjelasan",
+      "label": "Kesehatan sebagai Jaminan Keselamatan",
+      "summary": "Sebuah sistem derivasi, seperti kalkulus sekuen, disebut sehat (sound) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Kesehatan adalah semacam jaminan keselamatan: apa pun yang keluar dari mesin bukti tidak akan pernah menyesatkan.",
+      "connectionNote": "Mama Ester, kepala pelabuhan Kaimana, tidak mau satu pun lampu Menara Senja menyala untuk janji yang bisa ingkar."
+    },
+    {
+      "id": "ks-three-wishes",
+      "kind": "Penjelasan",
+      "label": "Tiga Hal yang Ingin Dijamin",
+      "formula": "\\vdash \\varphi \\Rightarrow \\varphi \\text{ tautologi}; \\qquad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi; \\qquad \\Gamma \\text{ tak konsisten} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}",
+      "summary": "Naskah menyebut tiga hal yang ingin kita ketahui: setiap formula yang terturunkan adalah tautologi; bila sebuah formula terturunkan dari formula-formula lain, ia juga konsekuensi semantik dari formula-formula itu; dan bila sebuah himpunan formula tak konsisten, himpunan itu tak terpenuhkan. Bila salah satunya gagal, sistem derivasinya cacat, karena ia menurunkan terlalu banyak.",
+      "connectionNote": "Tiga janji yang diminta Mama Ester sebelum Menara Senja boleh dipakai para motoris."
+    },
+    {
+      "id": "ks-plan",
+      "kind": "Penjelasan",
+      "label": "Rencana: Sekuen Sahih Dulu",
+      "summary": "Ketiga sifat itu didefinisikan lewat keterturunan sekuen tertentu dalam kalkulus sekuen. Maka rencananya: definisikan dulu apa artinya sebuah sekuen sahih, lalu buktikan bahwa setiap sekuen yang terturunkan pasti sahih. Ketiga sifat tadi kemudian menyusul sebagai akibat langsung.",
+      "connectionNote": "Selvi memutuskan memeriksa lampu-lampu janji, bukan memeriksa setiap motoris satu per satu."
+    },
+    {
+      "id": "ks-satisfy",
+      "kind": "Definisi",
+      "label": "Valuasi Memenuhi Sekuen",
+      "formula": "\\mathfrak{v} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta \\iff \\mathfrak{v} \\nvDash \\varphi \\text{ untuk suatu } \\varphi \\in \\Gamma \\;\\text{ atau }\\; \\mathfrak{v} \\vDash \\psi \\text{ untuk suatu } \\psi \\in \\Delta",
+      "summary": "Sebuah valuasi $\\mathfrak{v}$ memenuhi sekuen $\\Gamma \\Rightarrow \\Delta$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\varphi$ untuk suatu $\\varphi$ di $\\Gamma$, atau $\\mathfrak{v} \\vDash \\psi$ untuk suatu $\\psi$ di $\\Delta$. Dengan kata lain, salah satu anggapan gagal, atau salah satu kesimpulan benar.",
+      "connectionNote": "Sebuah lampu janji ditepati pada satu senja bila salah satu syaratnya tidak terjadi senja itu, atau salah satu hasilnya terjadi."
+    },
+    {
+      "id": "ks-valid",
+      "kind": "Definisi",
+      "label": "Sekuen Sahih",
+      "formula": "\\Gamma \\Rightarrow \\Delta \\text{ sahih} \\iff \\text{setiap valuasi } \\mathfrak{v} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta",
+      "summary": "Sebuah sekuen sahih (valid) jika dan hanya jika setiap valuasi memenuhinya. Ini sejalan dengan bacaan sekuen dari bagian Aturan dan Derivasi: $\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n$ sahih tepat ketika $(\\varphi_1 \\land \\dots \\land \\varphi_m) \\to (\\psi_1 \\lor \\dots \\lor \\psi_n)$ tautologi.",
+      "connectionNote": "Janji yang ditepati pada setiap senja yang mungkin, bukan hanya pada senja hari ini."
+    },
+    {
+      "id": "ks-empty-sides",
+      "kind": "Penjelasan",
+      "label": "Sisi Kosong",
+      "formula": "\\mathfrak{v} \\text{ memenuhi } {}\\Rightarrow \\Delta \\iff \\mathfrak{v} \\vDash \\psi \\text{ untuk suatu } \\psi \\in \\Delta; \\qquad \\mathfrak{v} \\text{ memenuhi } \\Gamma \\Rightarrow{} \\iff \\mathfrak{v} \\nvDash \\varphi \\text{ untuk suatu } \\varphi \\in \\Gamma",
+      "summary": "Pengayaan yang langsung terbaca dari definisi. Bila anteseden kosong, valuasi memenuhi sekuen tepat ketika salah satu formula di suksedens benar. Bila suksedens kosong, valuasi memenuhi sekuen tepat ketika salah satu formula di anteseden salah. Sekuen yang kedua sisinya kosong tidak dipenuhi valuasi mana pun.",
+      "connectionNote": "Lampu janji tanpa syarat harus menyala benar setiap senja; lampu janji tanpa hasil berarti \"syarat-syarat ini tak mungkin terjadi bersama\"."
+    },
+    {
+      "id": "ks-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema Kesehatan",
+      "formula": "\\mathbf{LK} \\text{ menurunkan } \\Theta \\Rightarrow \\Xi \\;\\Longrightarrow\\; \\Theta \\Rightarrow \\Xi \\text{ sahih}",
+      "summary": "Teorema (Kesehatan). Bila $\\mathbf{LK}$ menurunkan $\\Theta \\Rightarrow \\Xi$, maka $\\Theta \\Rightarrow \\Xi$ sahih. Setiap sekuen yang bisa diturunkan, betapa pun panjang derivasinya, dipenuhi oleh setiap valuasi.",
+      "connectionNote": "Setiap lampu yang dinyalakan mesin penurun Kak Rafa menepati janjinya pada setiap senja."
+    },
+    {
+      "id": "ks-induction",
+      "kind": "Penjelasan",
+      "label": "Induksi pada Banyaknya Inferensi",
+      "formula": "n = 0: \\text{ sekuen awal}; \\qquad n > 0: \\text{ premis punya derivasi dengan } < n \\text{ inferensi}",
+      "summary": "Buktinya memakai induksi pada banyaknya inferensi $n$ dalam derivasi $\\pi$ dari $\\Theta \\Rightarrow \\Xi$. Bila $n > 0$, kita memilah kasus menurut jenis inferensi terbawah. Derivasi setiap premisnya memuat kurang dari $n$ inferensi, jadi menurut hipotesis induksi premis-premis itu sahih.",
+      "connectionNote": "Selvi tidak menguji lampu satu per satu; ia menguji pangkal dan setiap aturan, lalu menaiki tangga."
+    },
+    {
+      "id": "ks-base",
+      "kind": "Penjelasan",
+      "label": "Kasus Dasar: Sekuen Awal",
+      "formula": "\\varphi \\Rightarrow \\varphi: \\qquad \\mathfrak{v} \\nvDash \\varphi \\;\\text{ atau }\\; \\mathfrak{v} \\vDash \\varphi",
+      "summary": "Bila banyaknya inferensi $0$, derivasi itu hanya sebuah sekuen awal $\\varphi \\Rightarrow \\varphi$. Sekuen ini jelas sahih: untuk setiap valuasi $\\mathfrak{v}$, pasti $\\mathfrak{v} \\nvDash \\varphi$ atau $\\mathfrak{v} \\vDash \\varphi$.",
+      "connectionNote": "Lampu pangkal \"kalau angin selatan kencang, maka angin selatan kencang\" tak mungkin ingkar."
+    },
+    {
+      "id": "ks-weakening",
+      "kind": "Penjelasan",
+      "label": "Kasus Pelemahan",
+      "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta}{\\varphi, \\Gamma \\Rightarrow \\Delta}\\,\\mathrm{WL} \\qquad \\dfrac{\\Gamma \\Rightarrow \\Delta}{\\Gamma \\Rightarrow \\Delta, \\varphi}\\,\\mathrm{WR}",
+      "summary": "Bila inferensi terakhir adalah pelemahan, semua formula di $\\Gamma$ ada di $\\Theta$ dan semua formula di $\\Delta$ ada di $\\Xi$. Valuasi yang memenuhi $\\Gamma \\Rightarrow \\Delta$, karena ada anggapan yang gagal atau ada kesimpulan yang benar, tetap punya saksi yang sama di sekuen kesimpulan.",
+      "connectionNote": "Menambah syarat atau menambah kemungkinan hasil tidak membuat janji yang sudah ditepati menjadi ingkar."
+    },
+    {
+      "id": "ks-neg-left",
+      "kind": "Penjelasan",
+      "label": "Kasus Negasi Kiri",
+      "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi}{\\lnot \\varphi, \\Gamma \\Rightarrow \\Delta}\\,\\lnot\\mathrm{L}",
+      "summary": "Premisnya sahih, jadi setiap $\\mathfrak{v}$ membuat salah suatu formula di $\\Gamma$, atau membuat benar suatu formula di $\\Delta$, atau membuat benar $\\varphi$. Dua kemungkinan pertama terbawa ke kesimpulan. Pada kemungkinan ketiga, $\\mathfrak{v} \\nvDash \\lnot \\varphi$, dan $\\lnot \\varphi$ ada di anteseden kesimpulan.",
+      "connectionNote": "Hasil yang pindah ke sisi syarat sebagai \"bukan\" tetap menjaga janji."
+    },
+    {
+      "id": "ks-and-left",
+      "kind": "Penjelasan",
+      "label": "Kasus Konjungsi Kiri dan Disjungsi Kanan",
+      "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta}\\,\\land\\mathrm{L} \\qquad \\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\lor \\psi}\\,\\lor\\mathrm{R}",
+      "summary": "Pada $\\land\\mathrm{L}$: bila $\\mathfrak{v} \\nvDash \\varphi$, maka $\\mathfrak{v} \\nvDash \\varphi \\land \\psi$, jadi anteseden kesimpulan punya formula yang gagal. Pada $\\lor\\mathrm{R}$: bila $\\mathfrak{v} \\vDash \\varphi$, maka $\\mathfrak{v} \\vDash \\varphi \\lor \\psi$. Kasus lain terbawa tanpa berubah. Varian yang memakai $\\psi$ ditangani sama.",
+      "connectionNote": "Syarat yang diperketat dengan \"dan\", atau hasil yang dilonggarkan dengan \"atau\", tidak pernah membuat janji palsu."
+    },
+    {
+      "id": "ks-if-right",
+      "kind": "Penjelasan",
+      "label": "Kasus Implikasi Kanan",
+      "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi}\\,\\to\\mathrm{R}",
+      "summary": "Karena premis sahih, untuk setiap $\\mathfrak{v}$: $\\mathfrak{v} \\nvDash \\varphi$, atau $\\mathfrak{v} \\vDash \\psi$, atau ada formula yang gagal di $\\Gamma$, atau ada formula yang benar di $\\Delta$. Dalam dua kasus pertama $\\mathfrak{v} \\vDash \\varphi \\to \\psi$. Dalam dua kasus lainnya saksinya terbawa. Jadi kesimpulan sahih.",
+      "connectionNote": "Syarat yang dipindah ke kanan menjadi \"jika ... maka ...\" tetap menepati janji."
+    },
+    {
+      "id": "ks-cut",
+      "kind": "Penjelasan",
+      "label": "Kasus Potong",
+      "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\varphi, \\Pi \\Rightarrow \\Lambda}{\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda}\\,\\mathrm{Cut}",
+      "summary": "Ambil sebarang $\\mathfrak{v}$; ia memenuhi kedua premis. Bila $\\mathfrak{v} \\nvDash \\varphi$, ia harus memenuhi $\\Gamma \\Rightarrow \\Delta$ agar memenuhi premis kiri, dan itu cukup untuk kesimpulan. Bila $\\mathfrak{v} \\vDash \\varphi$, ia harus memenuhi $\\Pi \\Rightarrow \\Lambda$ agar memenuhi premis kanan, dan itu juga cukup.",
+      "connectionNote": "Formula perantara boleh dibuang: apa pun nasibnya pada senja itu, salah satu premis menjaga janji."
+    },
+    {
+      "id": "ks-and-right",
+      "kind": "Penjelasan",
+      "label": "Kasus Konjungsi Kanan",
+      "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\land \\psi}\\,\\land\\mathrm{R}",
+      "summary": "Bila $\\mathfrak{v}$ memenuhi $\\Gamma \\Rightarrow \\Delta$, selesai. Bila tidak, kedua premis yang sahih memaksa $\\mathfrak{v} \\vDash \\varphi$ dan $\\mathfrak{v} \\vDash \\psi$, jadi $\\mathfrak{v} \\vDash \\varphi \\land \\psi$.",
+      "connectionNote": "Dua janji dengan syarat yang sama boleh digabung menjadi satu janji \"dan\"."
+    },
+    {
+      "id": "ks-if-left",
+      "kind": "Penjelasan",
+      "label": "Kasus Implikasi Kiri",
+      "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\psi, \\Pi \\Rightarrow \\Lambda}{\\varphi \\to \\psi, \\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda}\\,\\to\\mathrm{L}",
+      "summary": "Misalkan $\\mathfrak{v}$ tidak memenuhi $\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$. Maka ia tidak memenuhi $\\Gamma \\Rightarrow \\Delta$ maupun $\\Pi \\Rightarrow \\Lambda$. Premis kiri memaksa $\\mathfrak{v} \\vDash \\varphi$, premis kanan memaksa $\\mathfrak{v} \\nvDash \\psi$. Jadi $\\mathfrak{v} \\nvDash \\varphi \\to \\psi$, dan formula itu ada di anteseden kesimpulan.",
+      "connectionNote": "Bila semua yang lain gagal menjaga janji, \"jika ... maka ...\" di sisi syarat itulah yang gagal, dan janji tetap ditepati."
+    },
+    {
+      "id": "ks-exercise",
+      "kind": "Latihan",
+      "label": "Melengkapi Bukti",
+      "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\Gamma \\Rightarrow \\Delta, \\lnot \\varphi}\\,\\lnot\\mathrm{R} \\qquad \\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta \\qquad \\psi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\lor \\psi, \\Gamma \\Rightarrow \\Delta}\\,\\lor\\mathrm{L}",
+      "summary": "Naskah meninggalkan kasus $\\lnot\\mathrm{R}$ dan $\\lor\\mathrm{L}$ sebagai latihan untuk melengkapi bukti Teorema Kesehatan. Kuncinya sama: ambil sebarang valuasi, pakai kesahihan premis, dan tunjukkan saksi untuk kesimpulan.",
+      "connectionNote": "Dua aturan yang Selvi periksa sendiri malam itu, sebelum Menara Senja diresmikan."
+    },
+    {
+      "id": "ks-cor-taut",
+      "kind": "Proposisi",
+      "label": "Akibat: Teorema adalah Tautologi",
+      "formula": "\\vdash \\varphi \\;\\Longrightarrow\\; \\varphi \\text{ tautologi}",
+      "summary": "Bila $\\vdash \\varphi$, maka $\\varphi$ tautologi. Sebab $\\vdash \\varphi$ berarti sekuen $\\;\\Rightarrow \\varphi$ terturunkan, jadi sahih, dan valuasi memenuhi sekuen beranteseden kosong itu hanya bila $\\mathfrak{v} \\vDash \\varphi$.",
+      "connectionNote": "Lampu janji tanpa syarat apa pun menyala benar pada setiap senja."
+    },
+    {
+      "id": "ks-cor-entail",
+      "kind": "Proposisi",
+      "label": "Akibat: Keterturunan Membawa Konsekuensi",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+      "summary": "Bila $\\Gamma \\vdash \\varphi$, ada himpunan bagian berhingga $\\Gamma_0 \\subseteq \\Gamma$ sehingga $\\Gamma_0 \\Rightarrow \\varphi$ punya derivasi. Menurut Teorema Kesehatan, setiap valuasi membuat salah suatu formula di $\\Gamma_0$ atau membuat benar $\\varphi$. Jadi bila $\\mathfrak{v} \\vDash \\Gamma$, maka juga $\\mathfrak{v} \\vDash \\varphi$.",
+      "connectionNote": "Bila semua aturan pelabuhan berlaku pada suatu senja, setiap kesimpulan yang diturunkan darinya juga berlaku senja itu."
+    },
+    {
+      "id": "ks-cor-consistent",
+      "kind": "Proposisi",
+      "label": "Akibat: Terpenuhkan Berarti Konsisten",
+      "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\text{ konsisten}",
+      "summary": "Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten. Buktinya lewat kontraposisi: bila $\\Gamma$ tak konsisten, ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dan derivasi $\\Gamma_0 \\Rightarrow {}$. Sekuen itu sahih, jadi setiap valuasi membuat salah suatu formula di $\\Gamma_0$, dan formula itu juga di $\\Gamma$. Maka tak ada valuasi yang memenuhi $\\Gamma$.",
+      "connectionNote": "Aturan pelabuhan yang bisa berlaku bersama pada suatu senja tak akan pernah membuat mesin menyalakan lampu merah tanpa hasil."
+    },
+    {
+      "id": "ks-not-derivable",
+      "kind": "Contoh",
+      "label": "Pengayaan: Membuktikan Tak Terturunkan",
+      "formula": "\\mathfrak{v}(p_0) = \\mathbb{F},\\; \\mathfrak{v}(p_1) = \\mathbb{T}: \\quad p_0 \\lor p_1 \\Rightarrow p_0 \\text{ tidak dipenuhi} \\;\\Longrightarrow\\; \\text{tidak terturunkan}",
+      "summary": "Pengayaan di luar naskah. Kontraposisi Teorema Kesehatan memberi alat yang berguna: untuk menunjukkan bahwa sebuah sekuen tidak terturunkan, cukup temukan satu valuasi yang tidak memenuhinya. Valuasi dengan $p_0$ salah dan $p_1$ benar tidak memenuhi $p_0 \\lor p_1 \\Rightarrow p_0$, jadi sekuen itu tak punya derivasi di $\\mathbf{LK}$.",
+      "connectionNote": "Satu senja tempat janji ingkar sudah cukup untuk tahu bahwa mesin yang sehat tak akan pernah menyalakannya."
+    },
+    {
+      "id": "ks-bad-rule",
+      "kind": "Contoh",
+      "label": "Pengayaan: Aturan yang Tidak Sehat",
+      "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\lor \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi}\\,(\\text{terlarang}): \\qquad \\dfrac{p_1 \\Rightarrow p_0 \\lor p_1}{p_1 \\Rightarrow p_0}",
+      "summary": "Pengayaan di luar naskah. Sebuah aturan yang tampak masuk akal bisa merusak kesehatan. Aturan \"dari $\\varphi \\lor \\psi$ di kanan, simpulkan $\\varphi$\" membawa sekuen sahih $p_1 \\Rightarrow p_0 \\lor p_1$ ke sekuen $p_1 \\Rightarrow p_0$, yang ingkar pada valuasi dengan $p_1$ benar dan $p_0$ salah. Bukti kesehatan gagal tepat di kasus aturan itu.",
+      "connectionNote": "Jalan pintas Bapa Markus yang Selvi tolak sebelum masuk ke mesin."
+    },
+    {
+      "id": "ks-next",
+      "kind": "Penjelasan",
+      "label": "Arah Sebaliknya: Kelengkapan",
+      "summary": "Kesehatan menjamin bahwa mesin tidak menurunkan terlalu banyak. Pertanyaan sebaliknya, apakah setiap sekuen sahih bisa diturunkan, adalah pertanyaan kelengkapan. Di bagian Gagasan Teori Bukti naskah mengatakan bahwa ditemukannya kesamaan dua jenis gagasan ini adalah penemuan penting; arah kelengkapan dibuktikan di bab Kelengkapan.",
+      "connectionNote": "Pertanyaan Selvi di ujung dermaga: apakah setiap janji yang ditepati setiap senja bisa dinyalakan mesin?"
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Proposisional · Bab 9 · Topik 09",
+    "headline": "Mesin Bukti yang Tak Bisa Menyesatkan",
+    "subheadline": "Di Kaimana, Kota Senja di pesisir selatan Papua Barat, sebuah menara lampu baru akan menyalakan janji-janji tentang cuaca dan laut, dan setiap janji baru diturunkan dari janji lama dengan aturan kalkulus sekuen. Sebelum para motoris boleh memercayainya, kepala pelabuhan meminta satu jaminan: tak satu lampu pun boleh menyala untuk janji yang bisa ingkar pada senja mana pun. Di topik ini kamu belajar memberikan jaminan itu. Kamu akan memeriksa apakah sebuah valuasi memenuhi sekuen, menyusuri setiap aturan LK untuk memastikan kesahihan terjaga, menyimpulkan dengan induksi bahwa setiap sekuen yang terturunkan pasti sahih, lalu memetik tiga akibatnya: teorema adalah tautologi, keterturunan membawa konsekuensi semantik, dan himpunan yang terpenuhkan pasti konsisten.",
+    "heroImage": "/images/kesehatan-sekuen/hero.webp",
+    "takeaways": [
+      {
+        "title": "Sehat berarti tak menurunkan terlalu banyak",
+        "detail": "Sistem derivasi yang sehat tidak bisa menurunkan sesuatu yang sebenarnya tidak berlaku. Kesehatan adalah jaminan keselamatan bagi setiap bukti."
+      },
+      {
+        "title": "Memeriksa satu sekuen pada satu valuasi",
+        "detail": "$\\mathfrak{v}$ memenuhi $\\Gamma \\Rightarrow \\Delta$ bila ada formula di $\\Gamma$ yang salah menurut $\\mathfrak{v}$, atau ada formula di $\\Delta$ yang benar menurut $\\mathfrak{v}$."
+      },
+      {
+        "title": "Sahih berarti dipenuhi setiap valuasi",
+        "detail": "Sekuen sahih menepati janjinya pada setiap valuasi. Teorema Kesehatan: setiap sekuen yang diturunkan $\\mathbf{LK}$ sahih."
+      },
+      {
+        "title": "Periksa pangkal, lalu periksa setiap aturan",
+        "detail": "Sekuen awal $\\varphi \\Rightarrow \\varphi$ sahih, dan setiap aturan membawa premis sahih ke kesimpulan sahih. Induksi pada banyaknya inferensi menyelesaikan sisanya."
+      },
+      {
+        "title": "Tiga jaminan yang langsung terpetik",
+        "detail": "Bila $\\vdash \\varphi$ maka $\\varphi$ tautologi; bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$; bila $\\Gamma$ terpenuhkan maka $\\Gamma$ konsisten."
+      },
+      {
+        "title": "Satu valuasi cukup untuk menolak",
+        "detail": "Kontraposisinya berguna: bila ada valuasi yang tidak memenuhi sebuah sekuen, sekuen itu pasti tidak terturunkan. Ini pengayaan di luar naskah."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Kalkulator yang Kadang Salah",
+      "body": "Bayangkan kalkulator yang hampir selalu benar. Seribu kali kamu menghitung, seribu kali hasilnya cocok. Lalu pada hitungan keseribu satu, tanpa peringatan apa pun, ia menjawab bahwa dua tambah dua sama dengan lima. Masihkah kamu memercayai hasil-hasil yang sebelumnya? Masalahnya bukan satu jawaban yang salah itu. Masalahnya, kini kamu tidak tahu jawaban mana lagi yang salah.\nMesin bukti juga begitu. Sebuah sistem derivasi adalah mesin yang menghasilkan sekuen-sekuen baru dari sekuen lama, langkah demi langkah, menurut aturan. Bila satu saja aturannya bisa menghasilkan sesuatu yang tidak berlaku, semua bukti yang pernah dibuat dengannya menjadi patut dicurigai.\nMenguji hasilnya satu per satu tidak menolong, karena hasilnya tak terhingga banyak. Yang bisa kita lakukan adalah memeriksa mesinnya: titik awalnya, dan setiap roda giginya. Bila titik awalnya pasti benar, dan setiap roda gigi hanya meneruskan kebenaran, maka apa pun yang keluar dari mesin pasti benar. Itulah yang disebut kesehatan, dan topik ini membuktikannya untuk kalkulus sekuen."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: aturan sehat ↔ jalan pintas yang tidak sehat",
+      "initialTex": "\\dfrac{p_1 \\Rightarrow p_1}{p_1 \\Rightarrow p_0 \\lor p_1}\\,\\lor\\mathrm{R} \\qquad (\\text{sahih: setiap valuasi yang membuat } p_1 \\text{ benar membuat } p_0 \\lor p_1 \\text{ benar})",
+      "swappedTex": "\\dfrac{p_1 \\Rightarrow p_0 \\lor p_1}{p_1 \\Rightarrow p_0}\\,(\\text{terlarang}) \\qquad (\\text{ingkar bila } \\mathfrak{v}(p_1) = \\mathbb{T},\\; \\mathfrak{v}(p_0) = \\mathbb{F})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kota Senja",
+        "title": "Menara Lampu di Teluk Kaimana",
+        "analogy": "Orang menyebut Kaimana Kota Senja. Setiap sore, ketika matahari turun di balik pulau-pulau di mulut teluk, langit di atas pelabuhan berubah jingga, lalu merah tembaga, lalu ungu, dan perahu-perahu motor pulang membawa ikan dan penumpang dari kampung-kampung pesisir. Tahun ini ada yang baru di ujung dermaga: Menara Lampu Senja, sebuah menara ramping berlapis kayu besi yang di dindingnya berderet ratusan lampu kecil. Setiap baris lampu menampilkan sebuah janji tentang laut dan cuaca. Kak Rafa, insinyur muda dari Manokwari yang merancangnya, menyebut mesin di dalamnya mesin penurun: ia membuat janji-janji baru dari janji lama dengan aturan yang tetap. Selvi, siswi kelas sebelas yang magang di menara, mencatat setiap janji yang menyala. Dan Mama Ester, kepala pelabuhan, belum mau meresmikan menara itu.",
+        "explanation": "Bab ini, Kalkulus Sekuen, sudah memperkenalkan sekuen $\\Gamma \\Rightarrow \\Delta$, sekuen awal $\\varphi \\Rightarrow \\varphi$, aturan-aturan logis untuk setiap perakit, aturan struktural pelemahan, kontraksi, penukaran, dan potong, lalu derivasi sebagai pohon sekuen. Bagian sebelumnya mendefinisikan gagasan teori bukti: teorema, keterturunan, dan konsistensi.\nSemua itu bekerja murni dengan bentuk. Aturan $\\land\\mathrm{L}$ tidak tahu apakah $\\varphi$ benar atau salah; ia hanya melihat di mana formula itu berdiri. Di sisi lain, Bab Sintaks dan Semantik memberi kita makna: valuasi, keterpenuhan, tautologi, dan konsekuensi semantik.\nTopik ini menyambungkan keduanya ke satu arah. Kita akan membuktikan bahwa mesin yang hanya bermain dengan bentuk itu tidak pernah menghasilkan sesuatu yang maknanya keliru. Inilah Teorema Kesehatan untuk kalkulus sekuen $\\mathbf{LK}$.",
+        "formula": "\\text{bentuk: } \\Gamma \\vdash \\varphi \\qquad \\overset{?}{\\Longrightarrow} \\qquad \\text{makna: } \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Apakah yang bisa diturunkan selalu juga benar menurut makna? Topik ini menjawab ya.",
+        "image": "/images/kesehatan-sekuen/hero.webp",
+        "imageCaption": "Senja di teluk Kaimana: menara lampu berlapis kayu di ujung dermaga dengan deretan lampu kecil yang sebagian menyala, perahu motor pulang, dan pulau-pulau karst di mulut teluk."
+      },
+      {
+        "id": "sec-safety",
+        "badge": "Gagasan · Jaminan Keselamatan",
+        "title": "Mesin yang Tidak Boleh Menyesatkan",
+        "analogy": "\"Saya tidak meragukan mesinmu, Rafa,\" kata Mama Ester di ruang syahbandar, sambil menunjuk jendela ke arah menara. \"Saya meragukan diri saya sendiri. Bapa-bapa motoris akan berangkat ke Teluk Triton atau tidak berangkat karena lampu itu. Kalau satu kali saja lampu menyala untuk janji yang ternyata ingkar, mereka tidak akan pernah percaya lagi, dan mereka benar.\" Ia menuliskan tiga permintaan di papan tulis kecilnya. Lampu janji tanpa syarat harus benar setiap senja. Kesimpulan dari aturan-aturan pelabuhan harus benar setiap kali aturan-aturan itu berlaku. Dan mesin tidak boleh berteriak bahwa aturan-aturan pelabuhan saling bertabrakan, kalau sebenarnya ada senja ketika semuanya bisa berlaku bersama.",
+        "explanation": "Naskah membuka dengan pengertian ini. Sebuah sistem derivasi, seperti kalkulus sekuen, disebut sehat (sound) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Kesehatan adalah semacam jaminan keselamatan bagi sistem derivasi.\nTergantung sifat teori bukti mana yang dimaksud, kita ingin tahu, misalnya, bahwa:\n1. setiap formula $\\varphi$ yang terturunkan adalah tautologi;\n2. bila sebuah formula terturunkan dari formula-formula lain, ia juga konsekuensi semantik dari formula-formula itu;\n3. bila sebuah himpunan formula tak konsisten, himpunan itu tak terpenuhkan.\nKetiga permintaan Mama Ester adalah ketiga butir ini, dalam bahasa pelabuhan. Butir ketiga ia ucapkan dari arah sebaliknya: himpunan aturan yang terpenuhkan tidak boleh dinyatakan tak konsisten oleh mesin.",
+        "formula": "\\vdash \\varphi \\Rightarrow \\varphi \\text{ tautologi}; \\qquad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi; \\qquad \\Gamma \\text{ tak konsisten} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}",
+        "formulaCaption": "Tiga sifat yang ingin dijamin oleh kesehatan."
+      },
+      {
+        "id": "sec-deficient",
+        "badge": "Gagasan · Mengapa Begitu Penting",
+        "title": "Satu Lampu Palsu Merusak Semua Lampu",
+        "analogy": "Bapa Markus, ayah Selvi, sudah dua puluh tahun menjadi motoris perahu ke Teluk Triton. Ia membaca laut dari warna air dan bunyi angin, bukan dari lampu. \"Kalau lampu itu sekali saja bilang laut aman padahal ombak selatan naik,\" katanya di meja makan sambil mencocol papeda ke kuah kuning, \"saya tidak akan lihat dia lagi. Bukan cuma lampu yang salah itu. Semua lampu.\" Selvi mengangguk. Ia tahu ayahnya tidak keras kepala. Ayahnya hanya tahu bahwa kepercayaan bekerja seperti itu: satu kebohongan mencemari semua kalimat lain dari mulut yang sama.",
+        "explanation": "Naskah menegaskan bahwa ketiga sifat tadi adalah sifat penting sebuah sistem derivasi. Bila salah satunya tidak berlaku, sistem derivasinya cacat: ia akan menurunkan terlalu banyak. Karena itu membuktikan kesehatan sebuah sistem derivasi sangatlah penting.\nPerhatikan kata terlalu banyak. Sistem yang tidak sehat bukan sistem yang kurang kuat; justru sebaliknya, ia terlalu murah hati. Ia meloloskan sekuen yang mestinya tak boleh lolos. Dan karena derivasi bisa disambung-sambung, satu sekuen palsu bisa menjadi premis bagi sekuen palsu lainnya.\nKekurangan sebaliknya, yaitu tidak mampu menurunkan sesuatu yang sebenarnya berlaku, adalah soal kelengkapan, dan dibahas di bab lain. Topik ini hanya menjaga satu arah: apa yang diturunkan pasti benar.",
+        "formula": "\\text{tidak sehat} \\iff \\text{ada } \\Theta \\Rightarrow \\Xi \\text{ yang terturunkan tetapi tidak sahih}",
+        "formulaCaption": "Sistem yang tidak sehat menurunkan terlalu banyak."
+      },
+      {
+        "id": "sec-plan",
+        "badge": "Strategi · Satu Teorema, Tiga Akibat",
+        "title": "Periksa Lampunya, Bukan Para Motoris",
+        "analogy": "Malam itu Selvi duduk di lantai atas menara, dikelilingi kabel dan buku catatan. Ketiga permintaan Mama Ester berbeda-beda: yang satu tentang janji tanpa syarat, yang satu tentang aturan pelabuhan, yang satu tentang tabrakan aturan. Tetapi ketiganya menyangkut lampu yang menyala. Bagaimana kalau ia membuktikan satu hal saja tentang semua lampu? Setiap lampu yang dinyalakan mesin menepati janjinya pada setiap senja yang mungkin. Kalau itu benar, ketiga permintaan tinggal dipetik satu per satu, seperti buah pala yang sudah matang.",
+        "explanation": "Inilah rencana naskah. Ketiga sifat teori bukti di atas, teorema, keterturunan, dan konsistensi, semuanya didefinisikan lewat keterturunan sekuen tertentu di kalkulus sekuen. Maka untuk membuktikan butir 1 sampai 3, kita perlu membuktikan sesuatu tentang sifat semantik sekuen yang terturunkan.\nLangkahnya dua. Pertama, kita mendefinisikan apa artinya sebuah sekuen sahih. Kedua, kita menunjukkan bahwa setiap sekuen yang terturunkan sahih. Butir 1 sampai 3 kemudian menyusul sebagai akibat dari hasil ini.\nIngat definisi dari bagian Gagasan Teori Bukti: $\\vdash \\varphi$ berarti $\\;\\Rightarrow \\varphi$ terturunkan; $\\Gamma \\vdash \\varphi$ berarti $\\Gamma_0 \\Rightarrow \\varphi$ terturunkan untuk suatu $\\Gamma_0 \\subseteq \\Gamma$ berhingga; dan $\\Gamma$ tak konsisten berarti $\\Gamma_0 \\Rightarrow {}$ terturunkan untuk suatu $\\Gamma_0 \\subseteq \\Gamma$ berhingga. Ketiganya tentang sekuen. Jadi satu teorema tentang sekuen sudah cukup.",
+        "formula": "\\vdash \\varphi: \\;{} \\Rightarrow \\varphi; \\qquad \\Gamma \\vdash \\varphi: \\;\\Gamma_0 \\Rightarrow \\varphi; \\qquad \\Gamma \\text{ tak konsisten}: \\;\\Gamma_0 \\Rightarrow {}",
+        "formulaCaption": "Ketiga gagasan teori bukti diucapkan lewat sekuen yang terturunkan."
+      },
+      {
+        "id": "sec-satisfy",
+        "badge": "Definisi · Valuasi Memenuhi Sekuen",
+        "title": "Janji yang Ditepati pada Satu Senja",
+        "analogy": "Selvi memilih tiga hal yang selalu ditanyakan para motoris. $p_0$: angin selatan bertiup kencang. $p_1$: air laut surut. $p_2$: langit barat cerah. Setiap senja menentukan mana yang terjadi dan mana yang tidak. Sebuah lampu janji di menara terdiri dari dua sisi: lampu-lampu syarat di kiri, lampu-lampu hasil di kanan. Selvi menulis aturan bacanya di halaman depan buku catatan. Janji itu ditepati pada suatu senja bila salah satu syaratnya tidak terjadi senja itu, atau salah satu hasilnya terjadi. Janji itu ingkar hanya bila semua syarat terjadi dan tak satu pun hasil terjadi.",
+        "explanation": "Definisi. Sebuah valuasi $\\mathfrak{v}$ memenuhi sekuen $\\Gamma \\Rightarrow \\Delta$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\varphi$ untuk suatu $\\varphi \\in \\Gamma$, atau $\\mathfrak{v} \\vDash \\psi$ untuk suatu $\\psi \\in \\Delta$.\nIngat dari Bab Sintaks dan Semantik: valuasi $\\mathfrak{v}$ memberi setiap variabel proposisi nilai benar $\\mathbb{T}$ atau salah $\\mathbb{F}$, dan $\\mathfrak{v} \\vDash \\varphi$ berarti $\\varphi$ terpenuhi oleh $\\mathfrak{v}$, yaitu bernilai benar menurut $\\mathfrak{v}$. Lambang $\\mathfrak{v} \\nvDash \\varphi$ berarti $\\varphi$ tidak terpenuhi oleh $\\mathfrak{v}$.\nJadi untuk memeriksa apakah sebuah valuasi memenuhi sebuah sekuen, kita mencari saksi: satu anggapan yang gagal di sisi kiri, atau satu kesimpulan yang berhasil di sisi kanan. Satu saksi sudah cukup. Valuasi gagal memenuhi sekuen hanya bila setiap formula di kiri benar dan setiap formula di kanan salah.\nContoh. Valuasi dengan $p_0$ benar dan $p_1$ salah memenuhi $p_0 \\Rightarrow p_0 \\lor p_1$, dengan saksi $p_0 \\lor p_1$ di kanan. Valuasi yang sama tidak memenuhi $p_0 \\Rightarrow p_1$: satu-satunya anggapan, $p_0$, benar, dan satu-satunya kesimpulan, $p_1$, salah.",
+        "formula": "\\mathfrak{v} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta \\iff \\exists \\varphi \\in \\Gamma \\; \\mathfrak{v} \\nvDash \\varphi \\;\\;\\text{ atau }\\;\\; \\exists \\psi \\in \\Delta \\; \\mathfrak{v} \\vDash \\psi",
+        "formulaCaption": "Satu anggapan yang gagal, atau satu kesimpulan yang berhasil, sudah cukup sebagai saksi.",
+        "image": "/images/kesehatan-sekuen/section-janji.webp",
+        "imageCaption": "Dinding menara dari dekat: satu baris lampu janji, lampu-lampu syarat di kiri dan lampu-lampu hasil di kanan, sebagian menyala keemasan, dipisahkan sebilah kayu berukir."
+      },
+      {
+        "id": "sec-valid",
+        "badge": "Definisi · Sekuen Sahih",
+        "title": "Ditepati pada Setiap Senja yang Mungkin",
+        "analogy": "Kak Rafa menyalakan layar uji di lantai bawah. \"Lihat,\" katanya, \"dengan tiga hal yang kau pilih, Selvi, hanya ada delapan macam senja: setiap hal terjadi atau tidak, dua kali dua kali dua.\" Layar itu memutar kedelapannya satu per satu, dan lampu-lampu di dinding berubah mengikutinya, seolah langit Kaimana sedang mencoba setiap warna senja yang pernah ada dan yang belum pernah ada. Selvi memperhatikan satu baris lampu. Pada kedelapan senja, janjinya ditepati. \"Yang seperti ini,\" katanya, \"boleh disebut janji yang sahih.\"",
+        "explanation": "Definisi. Sebuah sekuen sahih jika dan hanya jika setiap valuasi memenuhinya.\nDefinisi ini sejalan dengan bacaan intuitif sekuen dari bagian Aturan dan Derivasi. Bila $\\Gamma = \\varphi_1, \\dots, \\varphi_m$ dan $\\Delta = \\psi_1, \\dots, \\psi_n$, maka $\\Gamma \\Rightarrow \\Delta$ dibaca: bila semua formula di anteseden berlaku, maka paling sedikit satu formula di suksedens berlaku. Sebuah valuasi memenuhi sekuen itu tepat ketika ia membuat benar formula $(\\varphi_1 \\land \\dots \\land \\varphi_m) \\to (\\psi_1 \\lor \\dots \\lor \\psi_n)$, jadi sekuen itu sahih tepat ketika formula itu tautologi.\nDua kasus khusus mengikuti langsung dari definisi. Bila $\\Gamma$ kosong, sebuah valuasi memenuhi $\\;\\Rightarrow \\Delta$ tepat ketika ia membuat benar suatu formula di $\\Delta$. Bila $\\Delta$ kosong, sebuah valuasi memenuhi $\\Gamma \\Rightarrow {}$ tepat ketika ia membuat salah suatu formula di $\\Gamma$. Bila keduanya kosong, tidak ada saksi apa pun, jadi sekuen kosong $\\;\\Rightarrow {}$ tidak dipenuhi valuasi mana pun dan tidak sahih.\nKarena sebuah sekuen hanya memuat berhingga banyak formula, dan nilai formula hanya bergantung pada variabel yang muncul di dalamnya, kesahihan satu sekuen bisa diperiksa dengan tabel kebenaran berhingga, seperti layar uji Kak Rafa. Yang sulit bukan memeriksa satu sekuen, melainkan menjamin sesuatu tentang semua sekuen yang terturunkan, yang banyaknya tak terhingga.",
+        "formula": "\\Gamma \\Rightarrow \\Delta \\text{ sahih} \\iff \\forall \\mathfrak{v} \\;\\; \\mathfrak{v} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta \\iff (\\textstyle\\bigwedge \\Gamma) \\to (\\bigvee \\Delta) \\text{ tautologi}",
+        "formulaCaption": "Sahih berarti dipenuhi setiap valuasi, sama dengan formula jika-maka padanannya merupakan tautologi."
+      },
+      {
+        "id": "sec-check",
+        "badge": "Contoh · Memeriksa dengan Tabel",
+        "title": "Empat Senja untuk Dua Janji",
+        "analogy": "Selvi mencoba dua janji dengan dua hal saja, angin selatan kencang ($p_0$) dan air surut ($p_1$). Janji pertama: \"kalau angin kencang dan air surut, maka angin kencang.\" Ia memeriksa empat senja yang mungkin, dan pada keempatnya janji itu ditepati. Janji kedua, yang sering diucapkan motoris muda di dermaga: \"kalau angin kencang atau air surut, maka angin kencang.\" Pada senja ketika angin tenang tetapi air surut, syaratnya terjadi dan hasilnya tidak. Janji itu ingkar. \"Satu senja saja,\" gumam Selvi, \"dan janji itu sudah tidak bisa disebut sahih.\"",
+        "explanation": "Contoh tambahan di luar naskah, untuk melatih definisi.\nSekuen $p_0 \\land p_1 \\Rightarrow p_0$. Ada empat valuasi yang perlu diperhatikan, menurut nilai $p_0$ dan $p_1$. Bila $p_0$ benar, kesimpulan $p_0$ benar, jadi sekuen dipenuhi. Bila $p_0$ salah, anggapan $p_0 \\land p_1$ salah, jadi sekuen juga dipenuhi. Keempat valuasi memenuhinya: sekuen ini sahih. Ia juga terturunkan: dari sekuen awal $p_0 \\Rightarrow p_0$ dengan satu langkah $\\land\\mathrm{L}$.\nSekuen $p_0 \\lor p_1 \\Rightarrow p_0$. Ambil valuasi dengan $p_0$ salah dan $p_1$ benar. Anggapan $p_0 \\lor p_1$ benar, kesimpulan $p_0$ salah. Tak ada saksi, jadi valuasi itu tidak memenuhi sekuen. Sekuen ini tidak sahih.\nNanti, sesudah Teorema Kesehatan terbukti, contoh kedua akan berarti lebih: karena tidak sahih, sekuen itu pasti tidak bisa diturunkan di $\\mathbf{LK}$, sepanjang apa pun kita mencoba.",
+        "formula": "\\begin{array}{cc|cc} p_0 & p_1 & p_0 \\land p_1 \\Rightarrow p_0 & p_0 \\lor p_1 \\Rightarrow p_0 \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\text{dipenuhi} & \\text{dipenuhi} \\\\ \\mathbb{T} & \\mathbb{F} & \\text{dipenuhi} & \\text{dipenuhi} \\\\ \\mathbb{F} & \\mathbb{T} & \\text{dipenuhi} & \\text{tidak} \\\\ \\mathbb{F} & \\mathbb{F} & \\text{dipenuhi} & \\text{dipenuhi} \\end{array}",
+        "formulaCaption": "Sekuen pertama sahih; sekuen kedua ingkar pada satu valuasi."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Kesehatan",
+        "title": "Setiap Lampu yang Menyala Menepati Janjinya",
+        "analogy": "Selvi menulis kalimat yang hendak ia buktikan di halaman baru, besar-besar, lalu menggarisbawahinya. Setiap baris lampu yang bisa dinyalakan mesin penurun menepati janjinya pada setiap senja. Bukan setiap lampu yang sudah menyala hari ini, karena itu bisa diperiksa satu per satu. Setiap lampu yang mungkin menyala, besok, tahun depan, sampai menara itu rubuh dimakan garam laut. Kak Rafa membaca dari balik bahunya dan bersiul pelan. \"Kau mau membuktikan sesuatu tentang lampu yang belum ada?\" \"Tentang semua lampu,\" jawab Selvi.",
+        "explanation": "Teorema (Kesehatan). Bila $\\mathbf{LK}$ menurunkan $\\Theta \\Rightarrow \\Xi$, maka $\\Theta \\Rightarrow \\Xi$ sahih.\nTeorema ini berbicara tentang setiap derivasi yang mungkin, sependek atau sepanjang apa pun. Banyaknya derivasi tak terhingga, jadi kita tidak bisa memeriksanya satu per satu. Tetapi setiap derivasi dibangun dari bagian-bagian yang terbatas jenisnya: sekuen awal, dan inferensi menurut salah satu aturan $\\mathbf{LK}$. Aturannya hanya ada belasan: aturan kiri dan kanan untuk $\\lnot$, $\\land$, $\\lor$, $\\to$, pelemahan, kontraksi, dan penukaran di kiri dan kanan, serta potong.\nKarena derivasi dibangun secara induktif, bagian Derivasi menyebutnya dengan jelas: setiap derivasi adalah sebuah sekuen awal saja, atau terdiri dari satu atau dua derivasi yang diikuti sebuah inferensi. Bentuk induktif inilah yang membuat pembuktian lewat induksi menjadi mungkin.",
+        "formula": "\\pi \\text{ derivasi } \\mathbf{LK} \\text{ dari } \\Theta \\Rightarrow \\Xi \\;\\;\\Longrightarrow\\;\\; \\forall \\mathfrak{v} \\;\\; \\mathfrak{v} \\text{ memenuhi } \\Theta \\Rightarrow \\Xi",
+        "formulaCaption": "Teorema Kesehatan untuk kalkulus sekuen proposisional."
+      },
+      {
+        "id": "sec-induction",
+        "badge": "Bukti · Induksi dan Kasus Dasar",
+        "title": "Mulai dari Lampu Pangkal",
+        "analogy": "Opa Lukas, penjaga lampu pelabuhan yang sudah pensiun, naik ke menara membawa termos teh dan pisang goreng. Ia mendengarkan Selvi menjelaskan rencananya, lalu tertawa kecil. \"Dulu, waktu Opa muda, kami naik ke mercusuar lama lewat tangga besi. Tidak ada yang memeriksa seluruh tangga sekaligus. Kami periksa anak tangga pertama. Lalu kami pastikan setiap anak tangga dipasang hanya di atas anak tangga yang sudah kuat. Sesudah itu, sampai ke puncak pun kau aman.\" Selvi menunjuk lampu-lampu pangkal di dasar dinding. \"Anak tangga pertama saya, Opa: kalau angin kencang, maka angin kencang.\"",
+        "explanation": "Bukti. Misalkan $\\pi$ derivasi dari $\\Theta \\Rightarrow \\Xi$. Kita memakai induksi pada banyaknya inferensi $n$ di dalam $\\pi$.\nKasus dasar. Bila banyaknya inferensi $0$, maka $\\pi$ hanya terdiri dari sebuah sekuen awal. Setiap sekuen awal $\\varphi \\Rightarrow \\varphi$ jelas sahih: untuk setiap valuasi $\\mathfrak{v}$, pasti $\\mathfrak{v} \\nvDash \\varphi$ atau $\\mathfrak{v} \\vDash \\varphi$. Pada kemungkinan pertama, $\\varphi$ di kiri menjadi saksi; pada kemungkinan kedua, $\\varphi$ di kanan menjadi saksi.\nIni persis tangga Opa Lukas, dan persis induksi dari bab-bab Teori Himpunan Naif. Bedanya, yang kita naiki bukan bilangan $0, 1, 2, \\dots$ itu sendiri, melainkan banyaknya inferensi dalam derivasi.",
+        "formula": "n = 0: \\quad \\varphi \\Rightarrow \\varphi, \\qquad \\mathfrak{v} \\nvDash \\varphi \\;\\text{ atau }\\; \\mathfrak{v} \\vDash \\varphi",
+        "formulaCaption": "Sekuen awal selalu sahih: formula yang sama berdiri di kedua sisi.",
+        "image": "/images/kesehatan-sekuen/section-tangga.webp",
+        "imageCaption": "Tangga kayu besi di dalam menara yang naik melingkar, setiap anak tangga dipasak ke anak tangga di bawahnya, cahaya senja masuk dari celah dinding."
+      },
+      {
+        "id": "sec-hypothesis",
+        "badge": "Bukti · Langkah Induksi",
+        "title": "Inferensi Terbawah Menentukan Kasusnya",
+        "analogy": "Selvi menggambar pohon derivasi pertama di papan: dua lampu pangkal di atas, satu aturan di tengah, satu lampu kesimpulan di bawah. \"Kalau saya mau tahu lampu di bawah ini menepati janji,\" katanya, \"saya cukup tahu dua hal. Lampu-lampu tepat di atasnya menepati janji, dan aturan yang terakhir dipakai tidak merusak janji.\" Opa Lukas mengangguk. \"Dan lampu-lampu di atasnya itu, kenapa menepati janji?\" \"Karena pohon di atasnya lebih pendek,\" jawab Selvi. \"Saya sudah memeriksa semua pohon yang lebih pendek. Itu hipotesis saya.\"",
+        "explanation": "Langkah induksi. Bila banyaknya inferensi lebih dari $0$, kita memilah kasus menurut jenis inferensi terbawah, yaitu inferensi yang menghasilkan $\\Theta \\Rightarrow \\Xi$.\nMenurut hipotesis induksi, kita boleh menganggap bahwa premis-premis inferensi itu sahih, karena banyaknya inferensi dalam derivasi setiap premis lebih kecil dari $n$. Perhatikan bahwa yang kita pakai adalah induksi kuat: kita menganggap pernyataan berlaku untuk semua derivasi dengan kurang dari $n$ inferensi, bukan hanya untuk $n - 1$. Ini perlu, karena pada aturan dua premis, kedua derivasi premis bisa sangat berbeda panjangnya.\nLalu untuk setiap jenis aturan kita menunjukkan hal yang sama: bila premis-premisnya sahih, kesimpulannya sahih. Caranya selalu serupa. Ambil sebarang valuasi $\\mathfrak{v}$, pakai kesahihan premis untuk mendapat beberapa kemungkinan, lalu tunjukkan bahwa pada setiap kemungkinan ada saksi bagi $\\Theta \\Rightarrow \\Xi$. Karena $\\mathfrak{v}$ sebarang, kesimpulannya sahih.\nNaskah memeriksa dulu inferensi dengan satu premis, lalu inferensi dengan dua premis.",
+        "formula": "\\dfrac{S_1 \\text{ sahih} \\quad (\\dots S_2 \\text{ sahih})}{\\Theta \\Rightarrow \\Xi \\text{ sahih}} \\qquad \\text{derivasi } S_i \\text{ memuat} < n \\text{ inferensi}",
+        "formulaCaption": "Setiap aturan diperiksa: premis sahih harus menghasilkan kesimpulan sahih."
+      },
+      {
+        "id": "sec-weakening",
+        "badge": "Kasus · Pelemahan",
+        "title": "Menambah Syarat Tidak Merusak Janji",
+        "analogy": "Aturan pertama yang Selvi periksa adalah yang paling sederhana. Bila sebuah janji sudah ditepati, menara boleh menambah satu lampu syarat di kiri, atau satu lampu hasil di kanan. \"Kalau air surut, maka langit cerah\" menjadi \"kalau angin kencang dan air surut, maka langit cerah\". Atau menjadi \"kalau air surut, maka langit cerah atau angin kencang\". Selvi membayangkan senja mana pun. Kalau janji lama sudah punya saksi, entah syarat yang tidak terjadi atau hasil yang terjadi, saksi itu masih berdiri di tempatnya dalam janji yang baru. Lampu tambahan tidak mengusir siapa pun.",
+        "explanation": "Inferensi terakhir adalah pelemahan. Maka $\\Theta \\Rightarrow \\Xi$ berbentuk $\\varphi, \\Gamma \\Rightarrow \\Delta$ (bila inferensi terakhirnya $\\mathrm{WL}$) atau $\\Gamma \\Rightarrow \\Delta, \\varphi$ (bila $\\mathrm{WR}$).\nMenurut hipotesis induksi, $\\Gamma \\Rightarrow \\Delta$ sahih. Artinya, untuk setiap valuasi $\\mathfrak{v}$, ada $\\chi \\in \\Gamma$ dengan $\\mathfrak{v} \\nvDash \\chi$, atau ada $\\chi \\in \\Delta$ dengan $\\mathfrak{v} \\vDash \\chi$.\nBila $\\mathfrak{v} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, maka $\\chi$ juga di $\\Theta$, karena $\\Theta = \\varphi, \\Gamma$ untuk pelemahan kiri dan $\\Theta = \\Gamma$ untuk pelemahan kanan. Jadi $\\mathfrak{v} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Theta$. Begitu pula, bila $\\mathfrak{v} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$, maka karena $\\chi \\in \\Xi$, kita punya $\\mathfrak{v} \\vDash \\chi$ untuk suatu $\\chi \\in \\Xi$. Akibatnya $\\Theta \\Rightarrow \\Xi$ sahih.\nPerhatikan bahwa kita tidak peduli sama sekali apakah formula tambahan $\\varphi$ benar atau salah. Saksi lama sudah cukup.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta}{\\varphi, \\Gamma \\Rightarrow \\Delta}\\,\\mathrm{WL} \\qquad \\dfrac{\\Gamma \\Rightarrow \\Delta}{\\Gamma \\Rightarrow \\Delta, \\varphi}\\,\\mathrm{WR}",
+        "formulaCaption": "Saksi untuk premis tetap menjadi saksi untuk kesimpulan."
+      },
+      {
+        "id": "sec-neg-left",
+        "badge": "Kasus · Negasi Kiri",
+        "title": "Hasil yang Menyeberang Menjadi Syarat",
+        "analogy": "Aturan negasi kiri membuat Selvi berhenti agak lama. Dari janji \"kalau air surut, maka langit cerah atau angin kencang\", mesin boleh menyalakan \"kalau angin tidak kencang dan air surut, maka langit cerah\". Hasil \"angin kencang\" menyeberang ke sisi syarat dengan memakai kata \"tidak\". Selvi memeriksa senja ketika janji lama ditepati karena angin memang kencang. Pada senja itu, syarat baru \"angin tidak kencang\" gagal. Dan syarat yang gagal adalah saksi yang sah. \"Ia tidak hilang,\" tulis Selvi. \"Ia hanya pindah sisi dan berganti baju.\"",
+        "explanation": "Inferensi terakhir adalah $\\lnot\\mathrm{L}$. Premis inferensi itu $\\Gamma \\Rightarrow \\Delta, \\varphi$ dan kesimpulannya $\\lnot \\varphi, \\Gamma \\Rightarrow \\Delta$. Jadi $\\Theta = \\lnot \\varphi, \\Gamma$ dan $\\Xi = \\Delta$.\nHipotesis induksi mengatakan $\\Gamma \\Rightarrow \\Delta, \\varphi$ sahih, yaitu untuk setiap valuasi $\\mathfrak{v}$: (a) $\\mathfrak{v} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (b) $\\mathfrak{v} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$, atau (c) $\\mathfrak{v} \\vDash \\varphi$.\nKita ingin menunjukkan bahwa $\\Theta \\Rightarrow \\Xi$ juga sahih. Ambil sebarang valuasi $\\mathfrak{v}$. Bila (a) berlaku, ada $\\chi \\in \\Gamma$ dengan $\\mathfrak{v} \\nvDash \\chi$, dan $\\chi$ juga di $\\Theta$. Bila (b) berlaku, ada $\\chi \\in \\Delta$ dengan $\\mathfrak{v} \\vDash \\chi$, dan $\\chi$ juga di $\\Xi$. Terakhir, bila $\\mathfrak{v} \\vDash \\varphi$, maka $\\mathfrak{v} \\nvDash \\lnot \\varphi$. Karena $\\lnot \\varphi \\in \\Theta$, ada $\\chi \\in \\Theta$ dengan $\\mathfrak{v} \\nvDash \\chi$. Akibatnya $\\Theta \\Rightarrow \\Xi$ sahih.\nKasus negasi kanan, $\\lnot\\mathrm{R}$, ditinggalkan naskah sebagai latihan. Coba kerjakan sebelum membaca bagian Latihan nanti: alurnya cermin dari kasus ini.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi}{\\lnot \\varphi, \\Gamma \\Rightarrow \\Delta}\\,\\lnot\\mathrm{L} \\qquad \\mathfrak{v} \\vDash \\varphi \\;\\Longrightarrow\\; \\mathfrak{v} \\nvDash \\lnot \\varphi",
+        "formulaCaption": "Bila saksinya φ di kanan, maka ¬φ di kiri menjadi saksi baru."
+      },
+      {
+        "id": "sec-and-left",
+        "badge": "Kasus · Konjungsi Kiri dan Disjungsi Kanan",
+        "title": "Syarat Diperketat, Hasil Dilonggarkan",
+        "analogy": "Dua aturan berikutnya Selvi sebut aturan yang rendah hati. Konjungsi kiri memperketat syarat: \"kalau angin kencang, maka air surut\" boleh menjadi \"kalau angin kencang dan langit cerah, maka air surut\". Disjungsi kanan melonggarkan hasil: \"kalau angin kencang, maka air surut\" boleh menjadi \"kalau angin kencang, maka air surut atau langit cerah\". Bapa Markus, yang ikut naik ke menara membawa ikan asar untuk Opa Lukas, mengangguk setuju. \"Janji yang syaratnya makin berat, atau hasilnya makin longgar, makin susah untuk ingkar. Motoris tahu itu.\"",
+        "explanation": "Inferensi terakhir adalah $\\land\\mathrm{L}$. Ada dua varian: $\\varphi \\land \\psi$ bisa disimpulkan di kiri dari $\\varphi$ atau dari $\\psi$ di sisi kiri premis. Pada varian pertama, $\\pi$ berakhir dengan premis $\\varphi, \\Gamma \\Rightarrow \\Delta$ dan kesimpulan $\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta$; jadi $\\Theta = \\varphi \\land \\psi, \\Gamma$ dan $\\Xi = \\Delta$.\nAmbil valuasi $\\mathfrak{v}$. Karena $\\varphi, \\Gamma \\Rightarrow \\Delta$ sahih menurut hipotesis induksi: (a) $\\mathfrak{v} \\nvDash \\varphi$, atau (b) $\\mathfrak{v} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (c) $\\mathfrak{v} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$. Pada kasus (a), $\\mathfrak{v} \\nvDash \\varphi \\land \\psi$, jadi ada $\\chi \\in \\Theta$ (yaitu $\\varphi \\land \\psi$) dengan $\\mathfrak{v} \\nvDash \\chi$. Pada kasus (b), $\\chi \\in \\Gamma$ juga di $\\Theta$. Pada kasus (c), $\\chi \\in \\Delta$ juga di $\\Xi$, karena $\\Xi = \\Delta$. Jadi pada setiap kasus $\\mathfrak{v}$ memenuhi $\\Theta \\Rightarrow \\Xi$, dan karena $\\mathfrak{v}$ sebarang, sekuen itu sahih. Varian yang memakai $\\psi$ ditangani sama, dengan mengganti $\\varphi$ menjadi $\\psi$.\nInferensi terakhir adalah $\\lor\\mathrm{R}$. Pada varian pertama, premisnya $\\Gamma \\Rightarrow \\Delta, \\varphi$ dan kesimpulannya $\\Gamma \\Rightarrow \\Delta, \\varphi \\lor \\psi$. Karena premis sahih: (a) $\\mathfrak{v} \\vDash \\varphi$, atau (b) $\\mathfrak{v} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (c) $\\mathfrak{v} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$. Pada kasus (a), $\\mathfrak{v} \\vDash \\varphi \\lor \\psi$. Kasus (b) dan (c) terbawa. Jadi kesimpulannya sahih; varian dengan $\\psi$ sama saja.",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta}\\,\\land\\mathrm{L} \\qquad \\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\lor \\psi}\\,\\lor\\mathrm{R}",
+        "formulaCaption": "φ salah membuat φ ∧ ψ salah; φ benar membuat φ ∨ ψ benar."
+      },
+      {
+        "id": "sec-if-right",
+        "badge": "Kasus · Implikasi Kanan",
+        "title": "Syarat yang Masuk ke Dalam Jika-Maka",
+        "analogy": "Aturan implikasi kanan mengambil satu syarat dari kiri dan menyelipkannya ke dalam hasil sebagai \"jika ... maka ...\". Dari \"kalau air surut dan langit cerah, maka angin kencang\", mesin menyalakan \"kalau air surut, maka: jika langit cerah, angin kencang\". Selvi memeriksa senja-senja satu kelompok demi satu kelompok. Senja ketika langit tidak cerah: jika-maka itu benar dengan sendirinya. Senja ketika angin kencang: jika-maka itu juga benar. Senja ketika air tidak surut: syarat yang tersisa gagal. Tak ada celah.",
+        "explanation": "Inferensi terakhir adalah $\\to\\mathrm{R}$. Maka $\\pi$ berakhir dengan premis $\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi$ dan kesimpulan $\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi$.\nSekali lagi, hipotesis induksi mengatakan premisnya sahih, dan kita ingin menunjukkan bahwa kesimpulannya juga sahih. Ambil sebarang $\\mathfrak{v}$. Karena $\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi$ sahih, paling sedikit satu dari kasus berikut terjadi: (a) $\\mathfrak{v} \\nvDash \\varphi$, (b) $\\mathfrak{v} \\vDash \\psi$, (c) $\\mathfrak{v} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (d) $\\mathfrak{v} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$.\nPada kasus (a) dan (b), $\\mathfrak{v} \\vDash \\varphi \\to \\psi$, jadi ada $\\chi$ di $\\Delta, \\varphi \\to \\psi$ dengan $\\mathfrak{v} \\vDash \\chi$. Pada kasus (c), ada $\\chi \\in \\Gamma$ dengan $\\mathfrak{v} \\nvDash \\chi$. Pada kasus (d), ada $\\chi \\in \\Delta$ dengan $\\mathfrak{v} \\vDash \\chi$. Pada setiap kasus $\\mathfrak{v}$ memenuhi $\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi$. Karena $\\mathfrak{v}$ sebarang, $\\Theta \\Rightarrow \\Xi$ sahih.\nKasus (a) dan (b) adalah dua cara sebuah jika-maka menjadi benar: syaratnya salah, atau hasilnya benar. Itulah tabel kebenaran $\\to$ dari Bab Sintaks dan Semantik.",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi}\\,\\to\\mathrm{R} \\qquad \\mathfrak{v} \\nvDash \\varphi \\text{ atau } \\mathfrak{v} \\vDash \\psi \\;\\Longrightarrow\\; \\mathfrak{v} \\vDash \\varphi \\to \\psi",
+        "formulaCaption": "Dua saksi lama, φ di kiri atau ψ di kanan, bergabung menjadi satu saksi φ → ψ."
+      },
+      {
+        "id": "sec-cut",
+        "badge": "Kasus · Potong",
+        "title": "Jembatan yang Dibongkar Sesudah Dilewati",
+        "analogy": "Aturan potong adalah aturan kesayangan Kak Rafa, karena aturan inilah yang membuat mesinnya cepat. Ada dua janji. Yang pertama: \"kalau angin kencang, maka ombak selatan naik atau air surut\". Yang kedua: \"kalau ombak selatan naik dan langit cerah, maka perahu kecil tinggal di dermaga\". Mesin memotong \"ombak selatan naik\" yang muncul di kanan janji pertama dan di kiri janji kedua, lalu menyalakan janji gabungan tanpa menyebut ombak sama sekali. Selvi membayangkan satu senja. Kalau ombak tidak naik, janji pertama harus ditepati dengan cara lain. Kalau ombak naik, janji kedua harus ditepati dengan cara lain. Cara lain itulah yang tersisa di janji gabungan.",
+        "explanation": "Sekarang inferensi dengan dua premis. Inferensi terakhir adalah potong. Maka $\\pi$ berakhir dengan premis $\\Gamma \\Rightarrow \\Delta, \\varphi$ dan $\\varphi, \\Pi \\Rightarrow \\Lambda$, dan kesimpulan $\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$.\nMisalkan $\\mathfrak{v}$ sebuah valuasi. Menurut hipotesis induksi kedua premis sahih, jadi $\\mathfrak{v}$ memenuhi keduanya. Kita bedakan dua kasus: (a) $\\mathfrak{v} \\nvDash \\varphi$ dan (b) $\\mathfrak{v} \\vDash \\varphi$.\nPada kasus (a), agar $\\mathfrak{v}$ memenuhi premis kiri, ia harus memenuhi $\\Gamma \\Rightarrow \\Delta$, sebab $\\varphi$ di kanan tidak bisa menjadi saksi. Tetapi saksi untuk $\\Gamma \\Rightarrow \\Delta$ juga saksi untuk kesimpulan. Pada kasus (b), agar $\\mathfrak{v}$ memenuhi premis kanan, ia harus memenuhi $\\Pi \\Rightarrow \\Lambda$, sebab $\\varphi$ di kiri benar dan tidak bisa menjadi saksi. Sekali lagi, $\\mathfrak{v}$ memenuhi kesimpulan.\nNaskah menyebut aturan potong tidak benar-benar diperlukan, tetapi membuat derivasi jauh lebih mudah dipakai ulang dan digabung. Kesehatannya justru memakai kenyataan sederhana bahwa formula perantara $\\varphi$, pada setiap valuasi, hanya bisa benar atau salah.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\varphi, \\Pi \\Rightarrow \\Lambda}{\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda}\\,\\mathrm{Cut} \\qquad \\mathfrak{v} \\nvDash \\varphi: \\Gamma \\Rightarrow \\Delta; \\quad \\mathfrak{v} \\vDash \\varphi: \\Pi \\Rightarrow \\Lambda",
+        "formulaCaption": "Apa pun nilai formula perantara, salah satu premis menyumbang saksi bagi kesimpulan."
+      },
+      {
+        "id": "sec-and-right",
+        "badge": "Kasus · Konjungsi Kanan",
+        "title": "Dua Janji dengan Syarat yang Sama",
+        "analogy": "Mama Ester naik ke menara sore itu, mengenakan topi pelabuhannya dan membawa map berisi daftar aturan. Ia melihat dua janji bersebelahan: \"kalau angin kencang, maka ombak naik\" dan \"kalau angin kencang, maka air keruh\". Mesin menyalakan baris ketiga: \"kalau angin kencang, maka ombak naik dan air keruh\". \"Dua janji dengan syarat yang sama,\" kata Mama Ester, \"boleh disatukan. Itu masuk akal.\" Selvi menambahkan cara membuktikannya: kalau syarat gagal, kedua janji dan janji gabungan sama-sama selamat. Kalau syarat terjadi, kedua janji memaksa kedua hasil terjadi.",
+        "explanation": "Inferensi terakhir adalah $\\land\\mathrm{R}$. Maka $\\pi$ berakhir dengan premis $\\Gamma \\Rightarrow \\Delta, \\varphi$ dan $\\Gamma \\Rightarrow \\Delta, \\psi$, dan kesimpulan $\\Gamma \\Rightarrow \\Delta, \\varphi \\land \\psi$.\nAmbil valuasi $\\mathfrak{v}$. Bila $\\mathfrak{v}$ memenuhi $\\Gamma \\Rightarrow \\Delta$, selesai: saksinya juga saksi bagi kesimpulan. Jadi misalkan tidak. Karena $\\Gamma \\Rightarrow \\Delta, \\varphi$ sahih menurut hipotesis induksi, saksinya harus $\\varphi$, jadi $\\mathfrak{v} \\vDash \\varphi$. Begitu pula, karena $\\Gamma \\Rightarrow \\Delta, \\psi$ sahih, $\\mathfrak{v} \\vDash \\psi$. Maka $\\mathfrak{v} \\vDash \\varphi \\land \\psi$, dan formula itu ada di suksedens kesimpulan.\nPerhatikan pola pembuktian yang dipakai di sini: kita tidak membagi kasus menjadi (a), (b), (c), melainkan berkata \"bila sudah ada saksi, selesai; bila belum, apa yang terpaksa terjadi?\" Pola ini sangat berguna untuk aturan dua premis.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\land \\psi}\\,\\land\\mathrm{R}",
+        "formulaCaption": "Bila Γ ⇒ Δ tidak dipenuhi, kedua premis memaksa φ dan ψ sama-sama benar."
+      },
+      {
+        "id": "sec-if-left",
+        "badge": "Kasus · Implikasi Kiri",
+        "title": "Jika-Maka di Sisi Syarat",
+        "analogy": "Aturan terakhir yang Selvi periksa adalah implikasi kiri, dan aturan ini menggabungkan dua janji yang syaratnya berbeda. Janji pertama: \"kalau air surut, maka langit cerah atau ombak naik\". Janji kedua: \"kalau angin kencang dan perahu kecil berangkat, maka ada yang basah kuyup\". Selvi memakai pola Mama Ester. Bayangkan senja yang mengingkari janji gabungan. Senja itu harus mengingkari bagian sisa dari kedua janji. Maka janji pertama dipaksa menepati diri lewat \"ombak naik\", dan janji kedua lewat \"angin tidak kencang\". Ombak naik tetapi angin tenang: jika-maka di sisi syarat gagal, dan janji gabungan selamat.",
+        "explanation": "Inferensi terakhir adalah $\\to\\mathrm{L}$. Maka $\\pi$ berakhir dengan premis $\\Gamma \\Rightarrow \\Delta, \\varphi$ dan $\\psi, \\Pi \\Rightarrow \\Lambda$, dan kesimpulan $\\varphi \\to \\psi, \\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$.\nSekali lagi ambil valuasi $\\mathfrak{v}$, dan misalkan $\\mathfrak{v}$ tidak memenuhi $\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$. Kita harus menunjukkan bahwa $\\mathfrak{v} \\nvDash \\varphi \\to \\psi$. Bila $\\mathfrak{v}$ tidak memenuhi $\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$, ia tidak memenuhi $\\Gamma \\Rightarrow \\Delta$ maupun $\\Pi \\Rightarrow \\Lambda$.\nKarena $\\Gamma \\Rightarrow \\Delta, \\varphi$ sahih, kita mendapat $\\mathfrak{v} \\vDash \\varphi$. Karena $\\psi, \\Pi \\Rightarrow \\Lambda$ sahih, kita mendapat $\\mathfrak{v} \\nvDash \\psi$. Tetapi maka $\\mathfrak{v} \\nvDash \\varphi \\to \\psi$, yang memang ingin kita tunjukkan. Jadi formula $\\varphi \\to \\psi$ di anteseden kesimpulan menjadi saksi.\nKasus disjungsi kiri, $\\lor\\mathrm{L}$, ditinggalkan naskah sebagai latihan. Pola yang sama berhasil di sana.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\psi, \\Pi \\Rightarrow \\Lambda}{\\varphi \\to \\psi, \\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda}\\,\\to\\mathrm{L} \\qquad \\mathfrak{v} \\vDash \\varphi,\\; \\mathfrak{v} \\nvDash \\psi \\;\\Longrightarrow\\; \\mathfrak{v} \\nvDash \\varphi \\to \\psi",
+        "formulaCaption": "Bila sisanya gagal menjadi saksi, φ benar dan ψ salah, jadi φ → ψ di kiri yang gagal."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Melengkapi Bukti",
+        "title": "Dua Aturan yang Diperiksa Sendiri",
+        "analogy": "Kak Rafa tertidur di kursi plastik. Opa Lukas sudah pulang. Tinggal Selvi dan dua aturan yang belum diperiksa: negasi kanan dan disjungsi kiri. Ia tahu naskahnya sengaja meninggalkan keduanya, seperti guru yang meninggalkan soal terakhir di papan. Di luar, lampu-lampu perahu bagan berkelip di tengah teluk. Selvi menulis pelan-pelan, mengikuti pola yang sudah ia pelajari: ambil satu senja sebarang, lihat apa kata premis, cari saksi untuk kesimpulan. Sebelum jam sebelas, kedua aturan selesai, dan masih ada waktu untuk tiga aturan lain yang tidak disebut naskah sama sekali.",
+        "explanation": "Latihan dari naskah: lengkapi bukti Teorema Kesehatan. Kasus yang ditinggalkan adalah $\\lnot\\mathrm{R}$ dan $\\lor\\mathrm{L}$. Cobalah dulu, lalu bandingkan dengan jawaban berikut, yang disusun di luar naskah.\nKasus $\\lnot\\mathrm{R}$. Premis $\\varphi, \\Gamma \\Rightarrow \\Delta$, kesimpulan $\\Gamma \\Rightarrow \\Delta, \\lnot \\varphi$. Untuk setiap $\\mathfrak{v}$, premis yang sahih memberi: (a) $\\mathfrak{v} \\nvDash \\varphi$, atau (b) $\\mathfrak{v} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (c) $\\mathfrak{v} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$. Pada (a), $\\mathfrak{v} \\vDash \\lnot \\varphi$, dan $\\lnot \\varphi$ di suksedens. Pada (b) dan (c) saksinya terbawa.\nKasus $\\lor\\mathrm{L}$. Premis $\\varphi, \\Gamma \\Rightarrow \\Delta$ dan $\\psi, \\Gamma \\Rightarrow \\Delta$, kesimpulan $\\varphi \\lor \\psi, \\Gamma \\Rightarrow \\Delta$. Ambil $\\mathfrak{v}$. Bila $\\mathfrak{v}$ memenuhi $\\Gamma \\Rightarrow \\Delta$, selesai. Bila tidak, premis pertama memaksa $\\mathfrak{v} \\nvDash \\varphi$ dan premis kedua memaksa $\\mathfrak{v} \\nvDash \\psi$. Maka $\\mathfrak{v} \\nvDash \\varphi \\lor \\psi$, dan formula itu di anteseden kesimpulan.\nCatatan di luar naskah. Bukti di naskah tidak menyebut kontraksi dan penukaran. Keduanya mudah: kontraksi hanya membuang salinan formula yang sama, dan penukaran hanya mengubah urutan, jadi kumpulan formula di setiap sisi tidak berubah dan saksinya tetap sama. Bila sekuen awal $\\bot \\Rightarrow {}$ dan $\\;\\Rightarrow \\top$ juga dipakai, keduanya sahih: tak ada valuasi yang membuat $\\bot$ benar, dan setiap valuasi membuat $\\top$ benar.",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\Gamma \\Rightarrow \\Delta, \\lnot \\varphi}\\,\\lnot\\mathrm{R} \\qquad \\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta \\qquad \\psi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\lor \\psi, \\Gamma \\Rightarrow \\Delta}\\,\\lor\\mathrm{L}",
+        "formulaCaption": "Dua kasus yang ditinggalkan naskah sebagai latihan."
+      },
+      {
+        "id": "sec-cor-taut",
+        "badge": "Akibat · Teorema dan Konsekuensi",
+        "title": "Dua Permintaan Mama Ester Terpenuhi",
+        "analogy": "Pagi harinya Selvi turun ke ruang syahbandar dengan buku catatan yang penuh coretan. Mama Ester membaca pelan-pelan. \"Jadi permintaan pertama saya,\" katanya, \"lampu janji yang tidak punya syarat apa pun?\" \"Sudah terjamin, Mama,\" jawab Selvi. \"Lampu itu janji yang sahih, dan janji tanpa syarat hanya bisa ditepati kalau hasilnya terjadi. Jadi hasilnya terjadi setiap senja.\" \"Dan permintaan kedua, aturan-aturan pelabuhan?\" \"Mesin hanya memakai sebagian kecil aturan Mama untuk setiap kesimpulan. Pada senja ketika semua aturan Mama berlaku, bagian kecil itu juga berlaku, jadi kesimpulannya terjadi.\"",
+        "explanation": "Akibat 1. Bila $\\vdash \\varphi$, maka $\\varphi$ tautologi.\nNaskah tidak menuliskan buktinya karena ia langsung. $\\vdash \\varphi$ berarti ada derivasi dari $\\;\\Rightarrow \\varphi$. Menurut Teorema Kesehatan sekuen itu sahih. Antesedennya kosong, jadi satu-satunya saksi yang mungkin adalah $\\varphi$ di kanan: setiap valuasi $\\mathfrak{v}$ memenuhi $\\mathfrak{v} \\vDash \\varphi$. Itulah arti tautologi.\nAkibat 2. Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$.\nBukti. Bila $\\Gamma \\vdash \\varphi$, maka untuk suatu himpunan bagian berhingga $\\Gamma_0 \\subseteq \\Gamma$ ada derivasi dari $\\Gamma_0 \\Rightarrow \\varphi$. Menurut Teorema Kesehatan, setiap valuasi $\\mathfrak{v}$ membuat salah suatu $\\psi \\in \\Gamma_0$, atau membuat benar $\\varphi$. Karena itu, bila $\\mathfrak{v} \\vDash \\Gamma$, yaitu $\\mathfrak{v}$ membuat benar semua formula di $\\Gamma$, termasuk semua formula di $\\Gamma_0$, maka juga $\\mathfrak{v} \\vDash \\varphi$. Inilah arti konsekuensi semantik $\\Gamma \\vDash \\varphi$ dari Bab Sintaks dan Semantik.",
+        "formula": "\\vdash \\varphi \\Rightarrow \\forall \\mathfrak{v}\\; \\mathfrak{v} \\vDash \\varphi; \\qquad \\Gamma_0 \\Rightarrow \\varphi \\text{ sahih},\\; \\mathfrak{v} \\vDash \\Gamma \\supseteq \\Gamma_0 \\;\\Longrightarrow\\; \\mathfrak{v} \\vDash \\varphi",
+        "formulaCaption": "Teorema adalah tautologi, dan keterturunan membawa konsekuensi semantik."
+      },
+      {
+        "id": "sec-cor-consistent",
+        "badge": "Akibat · Konsistensi",
+        "title": "Lampu Merah Tanpa Hasil",
+        "analogy": "Permintaan ketiga Mama Ester adalah yang paling ia takutkan. Di menara ada satu jenis lampu khusus: baris yang sisi kanannya kosong sama sekali, menyala merah. Artinya, syarat-syarat di kiri tak mungkin terjadi bersama. Bila mesin menyalakan lampu merah untuk sebagian aturan pelabuhan, berarti aturan-aturan itu bertabrakan, dan seluruh pelabuhan harus menulis ulang buku aturannya. \"Bagaimana kalau mesin salah menyalakan lampu merah,\" tanya Mama Ester, \"padahal aturan saya bisa berlaku bersama?\" Selvi membuka halaman terakhir. \"Tidak bisa, Mama. Kalau ada satu senja saja ketika semua aturan Mama berlaku, lampu merah untuk aturan-aturan itu tak akan pernah menyala.\"",
+        "explanation": "Akibat 3. Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten.\nBukti. Kita buktikan kontraposisinya. Misalkan $\\Gamma$ tidak konsisten. Maka ada $\\Gamma_0 \\subseteq \\Gamma$ yang berhingga dan derivasi dari $\\Gamma_0 \\Rightarrow {}$. Menurut Teorema Kesehatan, $\\Gamma_0 \\Rightarrow {}$ sahih. Dengan kata lain, untuk setiap valuasi $\\mathfrak{v}$ ada $\\chi \\in \\Gamma_0$ sehingga $\\mathfrak{v} \\nvDash \\chi$, dan karena $\\Gamma_0 \\subseteq \\Gamma$, $\\chi$ itu juga di $\\Gamma$. Jadi tak ada $\\mathfrak{v}$ yang memenuhi $\\Gamma$, dan $\\Gamma$ tidak terpenuhkan.\nIngat: $\\Gamma$ terpenuhkan berarti ada valuasi yang membuat benar semua formula di $\\Gamma$. Kontraposisi dari \"terpenuhkan maka konsisten\" adalah \"tidak konsisten maka tidak terpenuhkan\", yaitu butir 3 di awal topik. Dengan begitu ketiga sifat yang dijanjikan naskah sudah terbukti.",
+        "formula": "\\Gamma_0 \\Rightarrow {} \\text{ terturunkan} \\;\\Longrightarrow\\; \\forall \\mathfrak{v}\\; \\exists \\chi \\in \\Gamma_0 \\subseteq \\Gamma \\;\\; \\mathfrak{v} \\nvDash \\chi \\;\\Longrightarrow\\; \\Gamma \\text{ tak terpenuhkan}",
+        "formulaCaption": "Lampu merah tanpa hasil hanya menyala untuk aturan-aturan yang memang tak bisa berlaku bersama.",
+        "image": "/images/kesehatan-sekuen/section-gerbang.webp",
+        "imageCaption": "Gerbang air di mulut pelabuhan pada senja: dua menara gerbang berlapis kayu dengan deretan lampu kecil, semuanya menyala keemasan, perahu motor melintas di antaranya."
+      },
+      {
+        "id": "sec-use",
+        "badge": "Pengayaan · Kesehatan sebagai Alat",
+        "title": "Jalan Pintas yang Ditolak",
+        "analogy": "Sebelum peresmian, Bapa Markus mengusulkan satu aturan tambahan dari pengalamannya. \"Kalau lampu bilang angin kencang atau air surut, anggap saja angin kencang. Biasanya begitu.\" Kak Rafa hampir memasukkannya ke mesin. Selvi menahan tangannya. \"Bapa, ingat senja bulan lalu? Angin tenang sekali, tapi air surut sampai perahu kandas di depan Pulau Venu.\" Bapa Markus menggaruk kepala, lalu tertawa. Aturan itu tidak masuk. Dan Selvi mendapat satu pelajaran tambahan: bukti kesehatan bukan hanya membenarkan mesin, ia juga menunjukkan aturan mana yang tidak boleh ditambahkan.",
+        "explanation": "Pengayaan di luar naskah: dua cara memakai Teorema Kesehatan.\nPertama, untuk menunjukkan bahwa sesuatu tidak terturunkan. Kontraposisi Teorema Kesehatan berbunyi: bila $\\Theta \\Rightarrow \\Xi$ tidak sahih, maka $\\Theta \\Rightarrow \\Xi$ tidak terturunkan. Mencari derivasi bisa lama dan tak berujung; menemukan satu valuasi yang tidak memenuhi sekuen bisa cepat. Misalnya $p_0 \\lor p_1 \\Rightarrow p_0$ tidak dipenuhi valuasi dengan $p_0$ salah dan $p_1$ benar, jadi tidak ada derivasi $\\mathbf{LK}$ untuknya. Begitu pula $p_0 \\nvdash p_1$, karena valuasi dengan $p_0$ benar dan $p_1$ salah menunjukkan $p_0 \\nvDash p_1$.\nKedua, untuk menyaring aturan baru. Aturan usulan Bapa Markus berbentuk: dari $\\Gamma \\Rightarrow \\Delta, \\varphi \\lor \\psi$ simpulkan $\\Gamma \\Rightarrow \\Delta, \\varphi$. Bukti kesehatan untuk aturan ini gagal: dari $\\mathfrak{v} \\vDash \\varphi \\lor \\psi$ kita tidak bisa menyimpulkan $\\mathfrak{v} \\vDash \\varphi$. Dan memang aturan itu merusak: dari sekuen awal $p_1 \\Rightarrow p_1$, langkah $\\lor\\mathrm{R}$ memberi $p_1 \\Rightarrow p_0 \\lor p_1$, lalu aturan usulan memberi $p_1 \\Rightarrow p_0$, yang ingkar pada valuasi dengan $p_1$ benar dan $p_0$ salah.",
+        "formula": "\\dfrac{\\dfrac{p_1 \\Rightarrow p_1}{p_1 \\Rightarrow p_0 \\lor p_1}\\,\\lor\\mathrm{R}}{p_1 \\Rightarrow p_0}\\,(\\text{usulan}) \\qquad \\mathfrak{v}(p_1) = \\mathbb{T},\\; \\mathfrak{v}(p_0) = \\mathbb{F}: \\text{ ingkar}",
+        "formulaCaption": "Satu aturan yang tidak sehat cukup untuk menurunkan sekuen yang tidak sahih."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Arah Sebaliknya",
+        "title": "Apakah Setiap Janji yang Benar Bisa Dinyalakan?",
+        "analogy": "Menara Lampu Senja diresmikan pada sore hari Minggu. Mama Ester memotong pita, anak-anak sekolah menari diiringi tifa, dan para motoris berdiri di dermaga memandang lampu-lampu yang menyala satu per satu ketika langit mulai jingga. Bapa Markus menepuk bahu Selvi. Malamnya, Selvi duduk di ujung dermaga, kakinya menggantung di atas air yang berkilat. Ia sudah tahu bahwa setiap lampu yang menyala menepati janjinya. Tetapi ada pertanyaan baru yang menggelitik. Bagaimana dengan janji yang ditepati setiap senja, tetapi belum pernah dinyalakan mesin? Apakah mesin itu cukup kuat untuk menyalakan semuanya?",
+        "explanation": "Topik ini menutup satu arah jembatan antara bentuk dan makna. Ringkasnya:\nSebuah valuasi memenuhi sekuen $\\Gamma \\Rightarrow \\Delta$ bila ada formula di $\\Gamma$ yang salah atau formula di $\\Delta$ yang benar; sekuen sahih bila setiap valuasi memenuhinya. Teorema Kesehatan: setiap sekuen yang diturunkan $\\mathbf{LK}$ sahih. Buktinya induksi pada banyaknya inferensi: sekuen awal sahih, dan setiap aturan membawa premis sahih ke kesimpulan sahih. Akibatnya, teorema adalah tautologi, $\\Gamma \\vdash \\varphi$ membawa $\\Gamma \\vDash \\varphi$, dan himpunan yang terpenuhkan pasti konsisten.\nPertanyaan Selvi di ujung dermaga adalah arah sebaliknya: bila sebuah sekuen sahih, apakah ia pasti terturunkan? Bila $\\Gamma \\vDash \\varphi$, apakah $\\Gamma \\vdash \\varphi$? Itulah pertanyaan kelengkapan. Di bagian Gagasan Teori Bukti, naskah sudah memberi bocoran: gagasan teori bukti dan gagasan semantik ternyata bertepatan, dan itulah isi teorema kesehatan dan teorema kelengkapan. Kelengkapan dibuktikan di bab Kelengkapan.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\xRightarrow{\\text{kesehatan}}\\; \\Gamma \\vDash \\varphi \\qquad \\Gamma \\vDash \\varphi \\;\\xRightarrow{\\text{kelengkapan?}}\\; \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Kesehatan sudah terbukti; arah sebaliknya menunggu di bab Kelengkapan."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Lampu yang Tak Pernah Berbohong",
+    "subtitle": "Sebuah cerpen tentang menara lampu baru di dermaga Kaimana yang menyalakan janji-janji tentang laut, seorang kepala pelabuhan yang menuntut jaminan, dan seorang siswi yang membuktikan bahwa mesin itu tak akan pernah menyesatkan para motoris, di Kota Senja",
+    "setting": "Kaimana, pesisir selatan Papua Barat, pada masa yang tidak jauh dari sekarang: teluk yang tenang dikelilingi bukit hijau dan pulau-pulau karst, dermaga kayu besi tempat perahu motor dan longboat berangkat ke Teluk Triton, pasar ikan di tepi air, warung papeda dan ikan kuah kuning, bagan-bagan nelayan yang lampunya berkelip di tengah teluk pada malam hari, dan di ujung dermaga sebuah menara lampu baru berlapis kayu besi yang dindingnya dipenuhi deretan lampu kecil, menyala dan padam menurut benar dan salah, di bawah langit senja yang terkenal sampai ke seluruh negeri",
+    "backgroundImage": "/images/kesehatan-sekuen/cerpen-latar.webp",
+    "paragraphs": [
+      "Orang Kaimana tidak pernah bosan dengan senjanya. Setiap sore, ketika matahari turun di balik pulau-pulau di mulut teluk, para penjual ikan di pasar tepi air berhenti sejenak, anak-anak berhenti melompat dari dermaga, dan langit berubah dari jingga ke merah tembaga ke ungu yang lambat. Tahun ini, di ujung dermaga kayu besi, berdiri sesuatu yang baru. Namanya Menara Lampu Senja: sebuah menara ramping berlapis papan kayu besi yang dipasak, bukan dipaku, dan di keempat dindingnya berderet ratusan lampu kecil dalam baris-baris pendek. Setiap baris menampilkan sebuah janji tentang laut dan cuaca. Lampu-lampu di kiri sebilah kayu berukir adalah syarat. Lampu-lampu di kanan adalah hasil.",
+      "Kak Rafa, insinyur muda dari Manokwari yang merancang menara itu, menyebut mesin di dalamnya mesin penurun. Mesin itu tidak meramal cuaca. Ia hanya membuat janji-janji baru dari janji-janji lama, menurut belasan aturan yang tetap, persis seperti yang dipelajari Selvi di sekolah dengan nama kalkulus sekuen. Selvi, siswi kelas sebelas yang magang di menara selama libur, mencatat setiap janji yang menyala di buku tulis bersampul plastik. Ia senang dengan pekerjaannya, kecuali satu hal: Mama Ester, kepala pelabuhan, belum mau meresmikan menara itu. \"Saya tidak meragukan mesinmu, Rafa,\" kata Mama Ester. \"Saya meragukan diri saya sendiri, kalau saya membiarkan bapa-bapa motoris berangkat karena lampu yang mungkin berbohong.\"",
+      "Malam itu, di meja makan rumah panggung mereka di dekat pasar, Bapa Markus mencocol papeda ke kuah kuning dan mendengarkan cerita anaknya. Ia sudah dua puluh tahun membawa longboat ke Teluk Triton, mengantar tamu yang ingin melihat lukisan tangan merah di tebing karst dan air hijau di bawahnya. \"Kalau lampu itu sekali saja bilang laut aman padahal ombak selatan naik,\" katanya, \"Bapa tidak akan lihat dia lagi. Bukan cuma lampu yang salah itu. Semua lampu.\" Selvi mengangguk. Ayahnya tidak keras kepala. Ayahnya hanya tahu cara kepercayaan bekerja: satu kebohongan mencemari semua kalimat lain dari mulut yang sama. Dan Selvi tahu menguji semua lampu satu per satu tidak mungkin, karena mesin itu bisa menyalakan janji baru tanpa akhir.",
+      "Esok harinya Mama Ester menulis tiga permintaan di papan tulis kecil di ruang syahbandar. Pertama, lampu janji yang tidak punya syarat apa pun harus benar setiap senja. Kedua, kesimpulan yang diturunkan mesin dari aturan-aturan pelabuhan harus terjadi setiap kali aturan-aturan itu berlaku. Ketiga, mesin tidak boleh menyalakan lampu merah, yaitu baris yang sisi kanannya kosong, untuk aturan-aturan pelabuhan yang sebenarnya bisa berlaku bersama. Selvi memotret papan itu dengan ponselnya. Di menara, ia menyadari bahwa ketiga permintaan itu menyangkut satu hal yang sama: lampu yang menyala. Kalau ia bisa membuktikan bahwa setiap lampu yang bisa dinyalakan mesin menepati janjinya pada setiap senja yang mungkin, ketiga permintaan tinggal dipetik.",
+      "Pertama ia harus tahu persis apa artinya menepati janji. Ia memilih tiga hal yang paling sering ditanyakan motoris: angin selatan kencang, air laut surut, langit barat cerah. Setiap senja menentukan mana yang terjadi. Lalu ia menulis aturan bacanya. Sebuah janji ditepati pada suatu senja bila salah satu syaratnya tidak terjadi senja itu, atau salah satu hasilnya terjadi. Janji ingkar hanya bila semua syarat terjadi dan tak satu pun hasil terjadi. Kak Rafa menyalakan layar uji di lantai bawah. Dengan tiga hal itu, hanya ada delapan macam senja, dan layar memutar kedelapannya satu per satu, sementara lampu-lampu di dinding berubah mengikuti, seolah langit Kaimana sedang mencoba setiap warna senja yang mungkin. \"Janji yang selamat di kedelapan senja,\" kata Selvi, \"itu yang saya sebut sahih.\"",
+      "Opa Lukas, penjaga lampu pelabuhan lama yang sudah pensiun, naik ke menara sore itu membawa termos teh dan pisang goreng. Ia mendengarkan Selvi, lalu tertawa kecil. \"Waktu Opa muda, kami naik ke mercusuar lama lewat tangga besi. Tidak ada yang memeriksa seluruh tangga sekaligus. Kami periksa anak tangga pertama, lalu kami pastikan setiap anak tangga dipasang hanya di atas anak tangga yang sudah kuat.\" Selvi menunjuk deretan lampu pangkal di dasar dinding, lampu-lampu yang dinyalakan tanpa aturan apa pun. Semuanya berbentuk sama: syaratnya satu hal, hasilnya hal yang sama. Kalau angin kencang, maka angin kencang. \"Anak tangga pertama saya, Opa. Senja mana pun, hal itu terjadi atau tidak. Kalau tidak terjadi, syaratnya gagal. Kalau terjadi, hasilnya terjadi.\"",
+      "Lalu ia memeriksa aturan satu per satu, setiap kali dengan pertanyaan yang sama: kalau janji-janji di atas aturan ini selamat di setiap senja, apakah janji di bawahnya juga selamat? Menambah lampu syarat atau lampu hasil, tidak masalah, karena saksi lama tetap berdiri di tempatnya. Memindahkan hasil ke sisi syarat dengan kata \"tidak\", juga aman: hasil yang terjadi menjadi syarat yang gagal. Memperketat syarat dengan \"dan\", melonggarkan hasil dengan \"atau\", menyelipkan syarat ke dalam \"jika ... maka ...\": semuanya Selvi periksa dengan membayangkan satu senja sebarang, mencari saksi, dan menemukannya. Kak Rafa membaca dari balik bahunya. \"Kau mau membuktikan sesuatu tentang lampu yang belum ada?\" \"Tentang semua lampu,\" jawab Selvi.",
+      "Aturan potong membuatnya berhenti paling lama. Itu aturan kesayangan Kak Rafa, karena ia membuat mesin cepat: dua janji yang satu menyebut \"ombak selatan naik\" di kanan dan yang lain menyebutnya di kiri digabung menjadi satu janji yang tidak menyebut ombak sama sekali. Selvi menatap lampu-lampu yang berkelip, lalu tersenyum. Pada senja mana pun, ombak naik atau tidak. Kalau tidak naik, janji pertama harus selamat dengan cara lain, dan cara lain itu ada di janji gabungan. Kalau naik, janji kedua harus selamat dengan cara lain, dan cara itu juga ada di janji gabungan. \"Jembatan yang dibongkar sesudah dilewati,\" tulisnya di pinggir halaman. Di luar, lampu-lampu bagan berkelip di tengah teluk seperti bintang yang turun terlalu rendah.",
+      "Malam semakin larut. Kak Rafa tertidur di kursi plastik, Opa Lukas sudah pulang, dan dua aturan masih belum diperiksa: negasi kanan dan disjungsi kiri. Buku pelajaran Selvi sengaja meninggalkan keduanya sebagai latihan, seperti guru yang meninggalkan soal terakhir di papan. Selvi memakai pola yang ia pinjam dari Mama Ester: kalau janji gabungan sudah punya saksi, selesai; kalau belum, apa yang terpaksa terjadi? Untuk disjungsi kiri, kedua janji di atas memaksa kedua pilihan gagal, jadi \"ini atau itu\" di sisi syarat juga gagal. Sebelum jam sebelas, keduanya selesai, ditambah tiga aturan kecil yang bahkan tidak disebut buku itu: menggandakan, membuang salinan, dan menukar urutan lampu. Ketiganya tidak mengubah lampu apa saja yang ada di setiap sisi.",
+      "Pagi harinya Selvi turun ke ruang syahbandar dengan mata merah dan buku catatan penuh coretan. Mama Ester membacanya pelan-pelan sambil minum kopi. \"Jadi,\" katanya akhirnya, \"setiap lampu yang bisa dinyalakan mesin itu selamat di setiap senja.\" \"Karena lampu pangkalnya selamat, Mama, dan setiap aturan hanya meneruskan keselamatan. Lampu mana pun dibangun dari pangkal dengan aturan, berapa langkah pun.\" Mama Ester mengetuk papan tulisnya. \"Permintaan pertama?\" \"Lampu tanpa syarat hanya bisa selamat kalau hasilnya terjadi. Jadi hasilnya terjadi setiap senja.\" \"Kedua?\" \"Mesin hanya memakai sebagian kecil aturan Mama. Pada senja ketika semua aturan Mama berlaku, bagian kecil itu berlaku, jadi kesimpulannya terjadi.\"",
+      "\"Dan yang ketiga,\" kata Mama Ester, suaranya merendah. Permintaan ketiga adalah yang paling ia takutkan. Lampu merah, baris tanpa hasil, berarti syarat-syarat di kirinya tidak mungkin terjadi bersama. Kalau mesin menyalakan lampu merah untuk aturan-aturan pelabuhan, seluruh buku aturan harus ditulis ulang. Selvi membuka halaman terakhir. \"Lampu merah juga lampu, Mama. Kalau menyala, ia selamat di setiap senja. Karena sisi kanannya kosong, satu-satunya cara selamat adalah ada syarat yang gagal, setiap senja. Jadi tidak ada satu senja pun ketika semua aturan itu berlaku bersama.\" Ia membalik kalimatnya. \"Kalau ada satu senja saja ketika semua aturan Mama berlaku, lampu merah untuk aturan-aturan itu tak akan pernah menyala.\" Mama Ester meletakkan cangkirnya.",
+      "Sebelum peresmian, Bapa Markus naik ke menara dengan usul. \"Satu aturan lagi dari pengalaman Bapa. Kalau lampu bilang angin kencang atau air surut, anggap saja angin kencang. Biasanya begitu.\" Kak Rafa hampir memasukkannya ke mesin. Selvi menahan tangannya. \"Bapa, ingat senja bulan lalu? Angin tenang sekali, tapi air surut sampai longboat Bapa kandas di gosong pasir depan Pulau Venu, dan kita menunggu pasang sambil melihat penyu bertelur.\" Bapa Markus menggaruk kepala, lalu tertawa keras sampai Opa Lukas ikut tertawa. Aturan itu tidak pernah masuk ke mesin. Dan Selvi menulis satu catatan baru: pemeriksaan tadi malam bukan hanya membenarkan mesin. Ia juga memberi tahu aturan mana yang tidak boleh ditambahkan. Satu senja tempat janji ingkar sudah cukup untuk menolak.",
+      "Menara Lampu Senja diresmikan pada sore hari Minggu. Mama Ester memotong pita dengan gunting yang dipinjam dari penjahit di pasar. Anak-anak sekolah menari diiringi tifa, para mama berjualan kue sagu di sepanjang dermaga, dan para motoris berdiri di tepi air memandang lampu-lampu menyala satu per satu ketika langit mulai jingga. Bapa Markus menepuk bahu anaknya tanpa berkata apa-apa, dan bagi Selvi itu lebih dari cukup. Kak Rafa mengirim pesan dari menara: mesin baru saja menyalakan janji keseribu, dan tidak ada yang perlu diperiksa ulang. Selvi membalas dengan satu kata: tentu.",
+      "Malamnya Selvi duduk di ujung dermaga, kakinya menggantung di atas air yang berkilat memantulkan lampu-lampu menara. Ia sudah tahu bahwa setiap lampu yang menyala menepati janjinya. Tetapi ada pertanyaan baru yang menggelitik, dan ia tidak bisa mengusirnya. Bagaimana dengan janji yang selamat di setiap senja, tetapi belum pernah dinyalakan mesin? Mungkinkah ada janji benar yang tak terjangkau belasan aturan Kak Rafa? Ia ingat kalimat di buku pelajarannya, bahwa pertanyaan itu punya nama sendiri, kelengkapan, dan jawabannya menunggu di bab yang lain. Ia tersenyum. Mesin yang tidak pernah berbohong sudah ia buktikan. Mesin yang tidak pernah kehabisan kata-kata, itu urusan besok.",
+      "Sebelum pulang, Opa Lukas datang dan duduk di sebelahnya. \"Orang Kaimana bilang senja di sini tidak pernah sama dua kali,\" katanya. \"Tapi lampu-lampumu menepati janji di semua senja, yang sudah lewat dan yang belum datang.\" Selvi memandang langit barat yang tinggal segaris ungu tipis. Ia memikirkan anak tangga pertama dan setiap anak tangga sesudahnya, lalu menulis satu kalimat terakhir di bukunya, dengan huruf kecil di bawah semua coretan: mesin yang mulai dari yang pasti benar, dan tidak pernah melangkah dengan cara yang bisa menyesatkan, tidak akan pernah sampai pada kebohongan, sejauh apa pun ia melangkah."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/kesehatan-sekuen/cerpen-intermezzo-1.webp",
+        "caption": "Selvi dan Kak Rafa di lantai bawah menara, di depan layar uji yang memutar delapan macam senja, sementara deretan lampu kecil di dinding berganti nyala.",
+        "quote": "Janji yang selamat di kedelapan senja, itu yang saya sebut sahih."
+      },
+      {
+        "afterParagraphIndex": 8,
+        "image": "/images/kesehatan-sekuen/cerpen-intermezzo-2.webp",
+        "caption": "Larut malam di lantai atas menara: Selvi menulis di buku catatan, Kak Rafa tertidur di kursi plastik, dan lampu-lampu bagan berkelip di tengah teluk.",
+        "quote": "Kalau sudah ada saksi, selesai; kalau belum, apa yang terpaksa terjadi?"
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Menara Lampu Senja yang menyalakan janji baru dari janji lama menurut belasan aturan tetap",
+        "texConcept": "Kalkulus sekuen sebagai sistem derivasi",
+        "formula": "\\mathbf{LK}",
+        "explanation": "Mesin penurun bekerja murni dengan bentuk, seperti aturan-aturan LK."
+      },
+      {
+        "storyElement": "Satu baris lampu: syarat di kiri, hasil di kanan",
+        "texConcept": "Sekuen",
+        "formula": "\\Gamma \\Rightarrow \\Delta",
+        "explanation": "Anteseden di kiri, suksedens di kanan."
+      },
+      {
+        "storyElement": "Satu senja yang menentukan apakah angin kencang, air surut, dan langit cerah",
+        "texConcept": "Valuasi",
+        "formula": "\\mathfrak{v}(p_0), \\mathfrak{v}(p_1), \\mathfrak{v}(p_2) \\in \\{\\mathbb{T}, \\mathbb{F}\\}",
+        "explanation": "Valuasi memberi setiap variabel proposisi nilai benar atau salah."
+      },
+      {
+        "storyElement": "Janji ditepati bila ada syarat yang tak terjadi atau ada hasil yang terjadi",
+        "texConcept": "Valuasi memenuhi sekuen",
+        "formula": "\\exists \\varphi \\in \\Gamma\\; \\mathfrak{v} \\nvDash \\varphi \\;\\text{ atau }\\; \\exists \\psi \\in \\Delta\\; \\mathfrak{v} \\vDash \\psi",
+        "explanation": "Satu saksi di salah satu sisi sudah cukup."
+      },
+      {
+        "storyElement": "Janji yang selamat di kedelapan senja pada layar uji",
+        "texConcept": "Sekuen sahih",
+        "formula": "\\forall \\mathfrak{v}\\;\\; \\mathfrak{v} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta",
+        "explanation": "Sahih berarti dipenuhi oleh setiap valuasi."
+      },
+      {
+        "storyElement": "Tiga permintaan Mama Ester di papan tulis",
+        "texConcept": "Tiga sifat yang dijamin kesehatan",
+        "formula": "\\vdash \\varphi \\Rightarrow \\vDash \\varphi; \\quad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi; \\quad \\text{terpenuhkan} \\Rightarrow \\text{konsisten}",
+        "explanation": "Ketiganya menyusul sebagai akibat dari satu teorema."
+      },
+      {
+        "storyElement": "Satu lampu palsu membuat Bapa Markus tak percaya semua lampu",
+        "texConcept": "Sistem yang tidak sehat menurunkan terlalu banyak",
+        "explanation": "Bila satu sekuen tidak sahih bisa diturunkan, semua bukti menjadi patut dicurigai."
+      },
+      {
+        "storyElement": "Lampu pangkal: kalau angin kencang, maka angin kencang",
+        "texConcept": "Sekuen awal sahih",
+        "formula": "\\varphi \\Rightarrow \\varphi",
+        "explanation": "Kasus dasar induksi: setiap valuasi membuat φ salah atau benar."
+      },
+      {
+        "storyElement": "Tangga besi mercusuar lama yang diperiksa Opa Lukas",
+        "texConcept": "Induksi pada banyaknya inferensi",
+        "formula": "n = 0 \\;\\leadsto\\; n > 0",
+        "explanation": "Premis punya derivasi dengan lebih sedikit inferensi, jadi sahih menurut hipotesis induksi."
+      },
+      {
+        "storyElement": "Menambah lampu syarat atau lampu hasil tidak mengusir saksi lama",
+        "texConcept": "Kasus pelemahan",
+        "formula": "\\mathrm{WL}, \\mathrm{WR}",
+        "explanation": "Saksi untuk premis tetap menjadi saksi untuk kesimpulan."
+      },
+      {
+        "storyElement": "Hasil yang pindah ke sisi syarat dengan kata tidak",
+        "texConcept": "Kasus negasi kiri",
+        "formula": "\\mathfrak{v} \\vDash \\varphi \\Rightarrow \\mathfrak{v} \\nvDash \\lnot \\varphi",
+        "explanation": "φ yang menjadi saksi di kanan berganti menjadi ¬φ yang gagal di kiri."
+      },
+      {
+        "storyElement": "Syarat diperketat dengan dan, hasil dilonggarkan dengan atau",
+        "texConcept": "Kasus konjungsi kiri dan disjungsi kanan",
+        "formula": "\\land\\mathrm{L}, \\lor\\mathrm{R}",
+        "explanation": "φ salah membuat φ ∧ ψ salah; φ benar membuat φ ∨ ψ benar."
+      },
+      {
+        "storyElement": "Jembatan yang dibongkar sesudah dilewati",
+        "texConcept": "Kasus potong",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\quad \\varphi, \\Pi \\Rightarrow \\Lambda}{\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda}",
+        "explanation": "Bila φ salah, premis kiri memberi saksi; bila φ benar, premis kanan memberi saksi."
+      },
+      {
+        "storyElement": "Pola Mama Ester: kalau sudah ada saksi selesai, kalau belum apa yang terpaksa terjadi",
+        "texConcept": "Kasus konjungsi kanan, implikasi kiri, dan latihan disjungsi kiri",
+        "formula": "\\land\\mathrm{R}, \\to\\mathrm{L}, \\lor\\mathrm{L}",
+        "explanation": "Bila sisa sekuen tak punya saksi, premis-premis memaksa formula baru menjadi saksi."
+      },
+      {
+        "storyElement": "Lampu tanpa syarat dan aturan pelabuhan",
+        "texConcept": "Akibat: teorema adalah tautologi; keterturunan membawa konsekuensi semantik",
+        "formula": "\\vdash \\varphi \\Rightarrow \\varphi \\text{ tautologi}; \\quad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi",
+        "explanation": "Dipetik langsung dari Teorema Kesehatan."
+      },
+      {
+        "storyElement": "Lampu merah tanpa hasil tak pernah menyala untuk aturan yang bisa berlaku bersama",
+        "texConcept": "Akibat: terpenuhkan berarti konsisten",
+        "formula": "\\Gamma_0 \\Rightarrow {} \\text{ sahih} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}",
+        "explanation": "Dibuktikan lewat kontraposisi."
+      },
+      {
+        "storyElement": "Jalan pintas Bapa Markus yang ditolak karena senja di depan Pulau Venu",
+        "texConcept": "Pengayaan: aturan yang tidak sehat dan satu valuasi penolak",
+        "formula": "p_1 \\Rightarrow p_0 \\text{ ingkar bila } \\mathfrak{v}(p_1) = \\mathbb{T}, \\mathfrak{v}(p_0) = \\mathbb{F}",
+        "explanation": "Satu valuasi yang tidak memenuhi sudah cukup untuk menolak sekuen atau aturan."
+      },
+      {
+        "storyElement": "Pertanyaan Selvi di ujung dermaga tentang janji benar yang belum dinyalakan",
+        "texConcept": "Kelengkapan, arah sebaliknya",
+        "formula": "\\Gamma \\vDash \\varphi \\overset{?}{\\Rightarrow} \\Gamma \\vdash \\varphi",
+        "explanation": "Dibuktikan di bab Kelengkapan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Pesan Berantai di Teluk Senja",
+    "subtitle": "Dongeng ceria tentang ikan badut kecil, kakatua yang suka mengulang, kepiting bakau yang suka mengambil jalan pintas, dan penyu tua dari Pulau Venu yang tahu cara agar pesan benar tetap benar sampai ke ujung teluk",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Kalau kita mulai dari yang pasti benar, dan setiap kali meneruskan pesan kita hanya memakai cara yang tak pernah mengubah benar menjadi salah, pesan yang sampai di ujung pasti benar. Satu jalan pintas yang bisa menyesatkan sudah cukup untuk merusak semuanya.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Permainan Penyu Tua",
+        "text": "Di teluk Kaimana, setiap senja, hewan-hewan berkumpul di dekat bebatuan. Penyu Tua dari Pulau Venu mengajak mereka bermain pesan berantai. “Pesan berjalan dari ujung teluk ke ujung yang lain,” katanya pelan. “Aturannya satu: jangan pernah meneruskan pesan dengan cara yang bisa membuat pesan benar menjadi salah.”",
+        "image": "/images/kesehatan-sekuen/fabel-1.webp",
+        "parentTip": "Penyu Tua sedang membuat aturan untuk sebuah sistem. Dalam logika, aturan yang tidak pernah mengubah yang benar menjadi salah disebut aturan yang sehat."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Ikan Badut Memulai",
+        "text": "Ikan Badut kecil berenang keluar dari rumah anemonnya, belangnya jingga dan putih. Ia melihat bayangannya sendiri di air. “Pesanku: ada ikan di sini!” katanya bangga. Penyu Tua tersenyum. “Itu pesan yang pasti benar. Kau sendiri ikannya.”",
+        "image": "/images/kesehatan-sekuen/fabel-2.webp",
+        "parentTip": "Setiap permainan dimulai dari pesan yang pasti benar, seperti sekuen awal yang selalu sahih. Tanyakan kepada anak: bagaimana Ikan Badut bisa yakin pesannya benar?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kakatua Meneruskan",
+        "text": "Kakatua jambul kuning mendengar pesan itu dan meneruskannya dengan suara keras. “Ada ikan, atau ada burung!” Hewan-hewan tertawa. Penyu Tua mengangguk. “Itu boleh. Kalau ada ikan, maka ‘ada ikan atau ada burung’ juga benar. Kakatua tidak membuat pesan menjadi salah.”",
+        "image": "/images/kesehatan-sekuen/fabel-3.webp",
+        "parentTip": "Menambahkan pilihan dengan kata atau adalah langkah yang aman: bila bagian pertama benar, seluruh kalimat atau juga benar. Ini seperti aturan disjungsi kanan."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Jalan Pintas Kepiting",
+        "text": "Kepiting Bakau tidak sabar. Esok sorenya ia mendengar pesan “ada ikan, atau ada burung” dan langsung berteriak, “Berarti pasti ada ikan!” Semua menoleh. Di bebatuan hanya ada seekor burung camar. Tak ada ikan sama sekali. “Lihat,” kata Penyu Tua lembut. “Jalan pintasmu membuat pesan benar menjadi salah.”",
+        "image": "/images/kesehatan-sekuen/fabel-4.webp",
+        "parentTip": "Dari ‘ini atau itu’ kita tidak boleh menyimpulkan ‘ini’. Satu contoh saja, burung tanpa ikan, sudah cukup untuk menunjukkan bahwa langkah itu tidak aman."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Pesan yang Selalu Benar",
+        "text": "Kepiting Bakau tersipu dan berjanji hanya memakai langkah yang aman. Malam itu, dan malam-malam sesudahnya, pesan berantai selalu tiba benar di ujung teluk. “Mulai dari yang pasti benar,” kata Penyu Tua, “lalu melangkah dengan cara yang aman. Sejauh apa pun pesan berjalan, ia tetap benar.” Lalu semua bernyanyi di bawah langit senja.",
+        "image": "/images/kesehatan-sekuen/fabel-5.webp",
+        "parentTip": "Inilah gagasan Teorema Kesehatan: bila titik awal benar dan setiap langkah aman, ujungnya pasti benar, sepanjang apa pun rantainya."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Sajak Lampu di Kota Senja",
+    "subtitle": "Sepuluh bait tentang lampu janji yang tak pernah ingkar, anak tangga yang diperiksa satu per satu, dan jaminan bahwa yang diturunkan selalu benar, dari dermaga Kaimana",
+    "image": "/images/kesehatan-sekuen/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di Kaimana senja turun perlahan,",
+          "Jingga merambat ke ujung dermaga;",
+          "Lampu baru berbaris di menara kayu,",
+          "Menunggu janji yang harus dijaga."
+        ]
+      },
+      {
+        "lines": [
+          "Syarat di kiri, hasil di kanan,",
+          "Sebilah kayu ukir memisahkan;",
+          "Satu syarat gagal, cukuplah sudah,",
+          "Atau satu hasil terjadi, janji ditepati."
+        ]
+      },
+      {
+        "lines": [
+          "Delapan senja berganti di layar,",
+          "Angin, surut, langit di barat;",
+          "Janji yang selamat di semua putaran,",
+          "Itulah janji yang disebut sahih."
+        ]
+      },
+      {
+        "lines": [
+          "Satu lampu palsu di malam hari,",
+          "Seribu lampu lain ikut dicurigai;",
+          "Maka yang diminta bukan sekadar terang,",
+          "Melainkan terang yang tak pernah berdusta."
+        ]
+      },
+      {
+        "lines": [
+          "Anak tangga pertama dipijak dulu,",
+          "Angin kencang, maka angin kencang;",
+          "Senja mana pun tak bisa mengingkari",
+          "Hal yang sama di kedua sisi."
+        ]
+      },
+      {
+        "lines": [
+          "Tambah syarat, tambah hasil,",
+          "Saksi lama tetap di tempatnya;",
+          "Yang pindah sisi berganti baju,",
+          "Benar di kanan, gagal di kiri."
+        ]
+      },
+      {
+        "lines": [
+          "Jembatan dipasang lalu dibongkar,",
+          "Ombak naik atau ombak diam;",
+          "Mana pun nasib si perantara,",
+          "Satu tepian menjaga janji."
+        ]
+      },
+      {
+        "lines": [
+          "Kalau belum ada saksi, tanyakanlah",
+          "Apa yang terpaksa terjadi malam ini;",
+          "Dua premis menjepit satu jawaban,",
+          "Dan jawaban itu menjadi saksi."
+        ]
+      },
+      {
+        "lines": [
+          "Lampu tanpa syarat selalu menyala benar,",
+          "Aturan yang berlaku membawa hasilnya;",
+          "Lampu merah tak menyala sembarangan",
+          "Untuk aturan yang bisa hidup bersama."
+        ]
+      },
+      {
+        "lines": [
+          "Tinggal satu tanya di ujung dermaga,",
+          "Bila air memantulkan semua cahaya:",
+          "Janji benar yang belum dinyalakan,",
+          "Akankah mesin sanggup mencapainya?"
+        ]
+      }
+    ],
+    "literaryNote": "Sajak ini ditulis dalam bait-bait empat larik yang bebas, tanpa rima ketat, mengikuti irama orang yang bercerita sambil duduk di dermaga menunggu perahu pulang. Bentuk bebas dipilih karena tradisi lisan pesisir Kaimana kaya dengan nyanyian dan cerita, dan sajak ini ingin terdengar seperti percakapan, bukan hafalan. Gambarannya diambil dari Kaimana sendiri: senja yang termasyhur, dermaga, menara lampu, angin selatan, air surut, ombak, dan bagan nelayan. Berturut-turut bait-baitnya membawa satu gagasan: menara sebagai sistem derivasi; definisi valuasi yang memenuhi sekuen; sekuen sahih sebagai janji yang selamat di semua valuasi; mengapa sistem yang tidak sehat merusak semua bukti; sekuen awal $\\varphi \\Rightarrow \\varphi$ sebagai kasus dasar; pelemahan dan negasi kiri; aturan potong; pola pembuktian untuk aturan dua premis; tiga akibat Teorema Kesehatan; dan pertanyaan kelengkapan yang menunggu di bab lain."
+  },
+  "verse": {
+    "surahTitle": "Lampu yang Tak Berdusta",
+    "subtitle": "Sembilan ayat alegoris tentang janji yang ditepati di setiap senja, pangkal yang pasti benar, langkah yang tak menyesatkan, dan jaminan yang dipetik darinya",
+    "invocation": "Dengan ketelitian seorang penjaga lampu yang memeriksa setiap anak tangga, dan kesabaran seorang anak yang ingin tahu mengapa sesuatu pasti benar, bukan hanya bahwa ia benar hari ini.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah mesin yang menurunkan janji dari janji. Sesungguhnya ia tidak mengenal laut dan langit; ia hanya mengenal bentuk.",
+        "gloss": "Kalkulus sekuen $\\mathbf{LK}$ bekerja murni dengan bentuk sekuen, tanpa melihat nilai kebenaran."
+      },
+      {
+        "number": 2,
+        "text": "Maka mintalah darinya satu hal saja: janganlah ia menurunkan sesuatu yang sebenarnya tidak berlaku.",
+        "gloss": "Sistem derivasi yang sehat tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku."
+      },
+      {
+        "number": 3,
+        "text": "Sebuah janji ditepati pada satu senja bila satu syaratnya gagal, atau satu hasilnya terjadi. Dan janji yang ditepati pada setiap senja, itulah janji yang sahih.",
+        "gloss": "Valuasi $\\mathfrak{v}$ memenuhi $\\Gamma \\Rightarrow \\Delta$ bila $\\mathfrak{v} \\nvDash \\varphi$ untuk suatu $\\varphi \\in \\Gamma$ atau $\\mathfrak{v} \\vDash \\psi$ untuk suatu $\\psi \\in \\Delta$; sekuen sahih bila setiap valuasi memenuhinya."
+      },
+      {
+        "number": 4,
+        "text": "Mulailah dari pangkal, tempat yang sama berdiri di kedua sisi. Senja mana pun tak sanggup mengingkarinya.",
+        "gloss": "Kasus dasar: sekuen awal $\\varphi \\Rightarrow \\varphi$ sahih, karena setiap valuasi membuat $\\varphi$ salah atau benar."
+      },
+      {
+        "number": 5,
+        "text": "Lalu periksalah setiap jalan yang boleh ditempuh. Bila yang di atas selamat, selamatkah yang di bawah? Bila demikian untuk setiap jalan, maka selamatlah segala yang dicapai.",
+        "gloss": "Langkah induksi pada banyaknya inferensi: setiap aturan membawa premis sahih ke kesimpulan sahih."
+      },
+      {
+        "number": 6,
+        "text": "Dan jembatan yang dibentangkan di antara dua janji, lalu dibongkar sesudah dilewati, tidaklah membawa dusta. Sebab yang dijembatani hanya bisa benar atau salah.",
+        "gloss": "Kasus potong: bila $\\mathfrak{v} \\nvDash \\varphi$, premis kiri memberi saksi; bila $\\mathfrak{v} \\vDash \\varphi$, premis kanan memberi saksi."
+      },
+      {
+        "number": 7,
+        "text": "Janji yang tak bersyarat akan benar di setiap senja, dan apa yang diturunkan dari aturan-aturanmu akan berlaku di mana aturan-aturanmu berlaku.",
+        "gloss": "Akibat: bila $\\vdash \\varphi$ maka $\\varphi$ tautologi; bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$."
+      },
+      {
+        "number": 8,
+        "text": "Dan tidaklah dinyatakan bertabrakan aturan-aturan yang pernah hidup bersama pada satu senja.",
+        "gloss": "Akibat: bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten. Dibuktikan lewat kontraposisi."
+      },
+      {
+        "number": 9,
+        "text": "Tetapi bertanyalah engkau pada malam itu: janji benar yang belum pernah dinyalakan, sanggupkah mesin mencapainya? Jawaban itu disimpan untuk hari yang lain.",
+        "gloss": "Arah sebaliknya, kelengkapan, dibuktikan di bab Kelengkapan."
+      }
+    ],
+    "closingReflection": "Ada kepercayaan yang dibangun dengan memeriksa setiap hasil, dan ada kepercayaan yang dibangun dengan memeriksa cara menghasilkannya. Yang pertama tak pernah selesai; yang kedua selesai dalam satu malam, dan berlaku untuk selamanya. Barangkali begitu pula kejujuran: bukan tak pernah tertangkap berdusta, melainkan tak punya jalan untuk berdusta."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Kita Percaya pada Mesin Bukti?",
+    "setting": "Di ujung dermaga kayu besi Kaimana menjelang senja, di kaki Menara Lampu Senja yang deretan lampu kecilnya mulai menyala satu per satu, sementara longboat-longboat pulang dari Teluk Triton dan bau ikan bakar datang dari pasar tepi air",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kalkulus sekuen bekerja hanya dengan bentuk: aturan $\\land\\mathrm{L}$ tidak tahu apakah $\\varphi$ benar atau salah. Lalu apa yang kita maksud bila berkata sistem derivasi ini sehat?",
+        "choices": [
+          {
+            "label": "Sistem itu tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku.",
+            "nextId": "t2",
+            "insight": "Tepat. Kesehatan adalah jaminan keselamatan: apa pun yang diturunkan tidak menyesatkan. Naskah menyebut tiga contoh sifat yang ingin dijamin: teorema adalah tautologi, keterturunan membawa konsekuensi, dan himpunan tak konsisten tak terpenuhkan."
+          },
+          {
+            "label": "Sistem itu bisa menurunkan semua hal yang benar.",
+            "nextId": "t2",
+            "insight": "Itu sifat yang lain, yaitu kelengkapan. Kesehatan menjaga arah sebaliknya: yang diturunkan pasti benar. Sistem yang tidak sehat justru menurunkan terlalu banyak."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Ketiga sifat itu didefinisikan lewat keterturunan sekuen. Maka kita perlu tahu kapan sebuah sekuen bisa disebut benar. Kapan sebuah valuasi $\\mathfrak{v}$ memenuhi sekuen $\\Gamma \\Rightarrow \\Delta$?",
+        "choices": [
+          {
+            "label": "Bila $\\mathfrak{v} \\nvDash \\varphi$ untuk suatu $\\varphi \\in \\Gamma$, atau $\\mathfrak{v} \\vDash \\psi$ untuk suatu $\\psi \\in \\Delta$.",
+            "nextId": "t3",
+            "insight": "Benar. Satu anggapan yang gagal, atau satu kesimpulan yang berhasil, sudah cukup sebagai saksi. Valuasi gagal memenuhi sekuen hanya bila semua yang di kiri benar dan semua yang di kanan salah."
+          },
+          {
+            "label": "Bila $\\mathfrak{v}$ membuat benar semua formula di $\\Gamma$ dan semua formula di $\\Delta$.",
+            "nextId": "t3",
+            "insight": "Terlalu kuat. Sekuen dibaca sebagai janji: bila semua anggapan berlaku, paling sedikit satu kesimpulan berlaku. Jadi cukup ada anggapan yang gagal, atau ada kesimpulan yang benar."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Dan kapan sebuah sekuen kita sebut sahih?",
+        "choices": [
+          {
+            "label": "Bila setiap valuasi memenuhinya.",
+            "nextId": "t4",
+            "insight": "Tepat. Itu sama dengan mengatakan bahwa $(\\varphi_1 \\land \\dots \\land \\varphi_m) \\to (\\psi_1 \\lor \\dots \\lor \\psi_n)$ tautologi, sesuai bacaan sekuen di bagian Aturan dan Derivasi."
+          },
+          {
+            "label": "Bila ada valuasi yang memenuhinya.",
+            "nextId": "t4",
+            "insight": "Itu terlalu lemah. Hampir setiap sekuen dipenuhi oleh suatu valuasi. Sahih berarti dipenuhi oleh setiap valuasi, tanpa kecuali, seperti janji yang ditepati pada setiap senja."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Teorema Kesehatan berkata: bila $\\mathbf{LK}$ menurunkan $\\Theta \\Rightarrow \\Xi$, maka $\\Theta \\Rightarrow \\Xi$ sahih. Derivasi tak terhingga banyaknya. Bagaimana mungkin kita memeriksa semuanya?",
+        "choices": [
+          {
+            "label": "Dengan induksi pada banyaknya inferensi: periksa sekuen awal, lalu periksa bahwa setiap aturan meneruskan kesahihan.",
+            "nextId": "t5",
+            "insight": "Benar. Derivasi dibangun secara induktif dari sekuen awal dan inferensi. Aturannya hanya belasan, jadi pemeriksaan yang terbatas cukup untuk menjamin derivasi yang tak terbatas."
+          },
+          {
+            "label": "Dengan memeriksa setiap derivasi pada setiap valuasi memakai komputer.",
+            "nextId": "t5",
+            "insight": "Satu sekuen memang bisa diperiksa dengan tabel kebenaran berhingga, tetapi derivasinya tak terhingga banyak; pemeriksaan itu tak akan pernah selesai. Induksi pada banyaknya inferensi memeriksa cara membuatnya, bukan setiap hasilnya."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Mulailah dari kasus dasar. Bila derivasi tak punya inferensi sama sekali, ia hanya sebuah sekuen awal $\\varphi \\Rightarrow \\varphi$. Mengapa sekuen itu sahih?",
+        "choices": [
+          {
+            "label": "Karena setiap valuasi membuat $\\varphi$ salah atau benar. Bila salah, $\\varphi$ di kiri jadi saksi; bila benar, $\\varphi$ di kanan jadi saksi.",
+            "nextId": "t6",
+            "insight": "Tepat. Tak ada senja yang bisa mengingkari janji yang syarat dan hasilnya sama."
+          },
+          {
+            "label": "Karena $\\varphi$ selalu benar.",
+            "nextId": "t6",
+            "insight": "Tidak harus. $\\varphi$ bisa saja salah menurut suatu valuasi. Tetapi bila salah, ia gagal sebagai anggapan di kiri, dan itu sudah saksi. Sekuen $\\varphi \\Rightarrow \\varphi$ sahih apa pun $\\varphi$-nya."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Kini langkah induksi. Mengapa kita boleh menganggap premis-premis inferensi terbawah sahih?",
+        "choices": [
+          {
+            "label": "Karena derivasi setiap premis memuat lebih sedikit inferensi daripada derivasi keseluruhan, jadi hipotesis induksi berlaku untuknya.",
+            "nextId": "t7",
+            "insight": "Benar. Dan karena dua premis bisa punya derivasi yang panjangnya sangat berbeda, kita menganggap pernyataan berlaku untuk semua derivasi yang lebih pendek, bukan hanya yang tepat satu langkah lebih pendek."
+          },
+          {
+            "label": "Karena premis selalu sekuen awal.",
+            "nextId": "t7",
+            "insight": "Tidak selalu. Premis bisa merupakan hasil derivasi panjang. Yang kita tahu hanya bahwa derivasinya lebih pendek, dan itulah yang membuat hipotesis induksi berlaku."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Ambil aturan negasi kiri: dari $\\Gamma \\Rightarrow \\Delta, \\varphi$ kita menurunkan $\\lnot \\varphi, \\Gamma \\Rightarrow \\Delta$. Bila sebuah valuasi memenuhi premis karena $\\mathfrak{v} \\vDash \\varphi$, di mana saksinya dalam kesimpulan?",
+        "choices": [
+          {
+            "label": "$\\lnot \\varphi$ di kiri, sebab $\\mathfrak{v} \\vDash \\varphi$ berarti $\\mathfrak{v} \\nvDash \\lnot \\varphi$.",
+            "nextId": "t8",
+            "insight": "Tepat. Hasil yang benar di kanan menyeberang menjadi anggapan yang gagal di kiri. Saksi tidak hilang; ia berganti sisi dan berganti bentuk."
+          },
+          {
+            "label": "Tidak ada saksi, jadi aturan ini tidak sehat.",
+            "nextId": "t8",
+            "insight": "Periksa lagi. Kesimpulan punya $\\lnot \\varphi$ di anteseden. Bila $\\mathfrak{v} \\vDash \\varphi$, maka $\\mathfrak{v} \\nvDash \\lnot \\varphi$, dan anggapan yang gagal adalah saksi yang sah."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Sekarang aturan potong: dari $\\Gamma \\Rightarrow \\Delta, \\varphi$ dan $\\varphi, \\Pi \\Rightarrow \\Lambda$ kita menurunkan $\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$. Formula $\\varphi$ hilang. Mengapa kesimpulannya tetap sahih?",
+        "choices": [
+          {
+            "label": "Pada setiap valuasi, $\\varphi$ salah atau benar. Bila salah, premis kiri harus dipenuhi lewat $\\Gamma \\Rightarrow \\Delta$; bila benar, premis kanan harus dipenuhi lewat $\\Pi \\Rightarrow \\Lambda$. Keduanya cukup untuk kesimpulan.",
+            "nextId": "t9",
+            "insight": "Benar. Formula perantara boleh dibuang karena, apa pun nilainya, salah satu premis menyumbang saksi yang tidak memakai formula itu."
+          },
+          {
+            "label": "Karena $\\varphi$ selalu benar bila muncul di dua premis.",
+            "nextId": "t9",
+            "insight": "Tidak. $\\varphi$ bisa benar atau salah. Justru karena kedua kemungkinan itu masing-masing ditangani oleh satu premis, kesimpulannya selamat."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Untuk $\\to\\mathrm{L}$, naskah berkata: misalkan $\\mathfrak{v}$ tidak memenuhi $\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$. Apa yang terpaksa terjadi pada $\\varphi \\to \\psi$?",
+        "choices": [
+          {
+            "label": "Premis kiri memaksa $\\mathfrak{v} \\vDash \\varphi$, premis kanan memaksa $\\mathfrak{v} \\nvDash \\psi$, jadi $\\mathfrak{v} \\nvDash \\varphi \\to \\psi$, dan formula itu di kiri menjadi saksi.",
+            "nextId": "t10",
+            "insight": "Tepat. Pola ini, bila sudah ada saksi selesai, bila belum apa yang terpaksa terjadi, juga menyelesaikan $\\land\\mathrm{R}$ dan latihan $\\lor\\mathrm{L}$."
+          },
+          {
+            "label": "$\\varphi \\to \\psi$ pasti benar, jadi kesimpulan tidak terpenuhi.",
+            "nextId": "t10",
+            "insight": "Sebaliknya. Bila sisa sekuen tak punya saksi, premis-premis memaksa $\\varphi$ benar dan $\\psi$ salah, sehingga $\\varphi \\to \\psi$ salah. Formula yang salah di kiri adalah saksi."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Teorema telah terbukti. Bila $\\Gamma \\vdash \\varphi$, apa yang bisa kita katakan tentang $\\Gamma \\vDash \\varphi$?",
+        "choices": [
+          {
+            "label": "Ia berlaku. Ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dengan derivasi $\\Gamma_0 \\Rightarrow \\varphi$; sekuen itu sahih, jadi setiap valuasi yang membuat benar semua formula $\\Gamma$ juga membuat benar $\\varphi$.",
+            "nextId": "t11",
+            "insight": "Benar. Dan kasus khusus $\\Gamma$ kosong memberi akibat pertama: bila $\\vdash \\varphi$, maka $\\varphi$ tautologi."
+          },
+          {
+            "label": "Tidak ada hubungannya, karena $\\vdash$ soal bentuk dan $\\vDash$ soal makna.",
+            "nextId": "t11",
+            "insight": "Memang yang satu soal bentuk dan yang lain soal makna, tetapi Teorema Kesehatan justru menjembatani keduanya: $\\Gamma \\vdash \\varphi$ membawa $\\Gamma \\vDash \\varphi$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dan bila $\\Gamma$ terpenuhkan, mungkinkah $\\Gamma$ tak konsisten?",
+        "choices": [
+          {
+            "label": "Tidak. Bila tak konsisten, ada derivasi $\\Gamma_0 \\Rightarrow {}$ untuk suatu $\\Gamma_0 \\subseteq \\Gamma$ berhingga; sekuen itu sahih, jadi setiap valuasi membuat salah suatu formula di $\\Gamma_0$, dan tak ada valuasi yang memenuhi $\\Gamma$.",
+            "nextId": "t12",
+            "insight": "Tepat. Itulah bukti lewat kontraposisi. Ketiga sifat di awal sudah dijamin."
+          },
+          {
+            "label": "Mungkin saja, karena konsistensi soal bukti, bukan soal valuasi.",
+            "nextId": "t12",
+            "insight": "Teorema Kesehatan menutup kemungkinan itu. Sekuen kosong di kanan yang terturunkan pasti sahih, dan itu berarti tak ada valuasi yang memenuhi semua anggapannya."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang jaminan yang diminta setiap pengguna sistem bukti. Sebuah valuasi memenuhi $\\Gamma \\Rightarrow \\Delta$ bila ada anggapan yang gagal atau ada kesimpulan yang berhasil; sekuen sahih bila setiap valuasi memenuhinya. Sekuen awal sahih, dan setiap aturan $\\mathbf{LK}$, dari pelemahan sampai potong, membawa premis sahih ke kesimpulan sahih; dengan induksi pada banyaknya inferensi, setiap sekuen yang terturunkan sahih. Dari sana terpetik tiga jaminan: teorema adalah tautologi, $\\Gamma \\vdash \\varphi$ membawa $\\Gamma \\vDash \\varphi$, dan himpunan yang terpenuhkan pasti konsisten. Dan kau mendapat alat: satu valuasi yang tidak memenuhi sebuah sekuen membuktikan bahwa sekuen itu tak pernah bisa diturunkan. Malam ini, bila lampu-lampu di menara itu menyala, ingatlah bahwa yang membuat kita percaya bukan banyaknya lampu yang sudah benar, melainkan cara lampu-lampu itu dinyalakan. Pertanyaan apakah setiap janji yang benar bisa dinyalakan, simpanlah untuk bab Kelengkapan."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Selvi · Lampu Kota Senja",
+    "authorHandle": "@selvi_kotasenja",
+    "authorBio": "Kelas sebelas di Kaimana. Magang di Menara Lampu Senja tiap libur. Anak motoris, suka papeda, senja, dan bukti yang berlaku untuk selamanya.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Minggu ini menara lampu baru di dermaga Kaimana belum boleh diresmikan karena kepala pelabuhan minta JAMINAN: tidak ada lampu yang menyala untuk janji yang bisa ingkar. Ternyata itu persis TEOREMA KESEHATAN kalkulus sekuen. Utas:",
+        "likes": "612",
+        "reposts": "143"
+      },
+      {
+        "index": 2,
+        "text": "1/ Tiap baris lampu = satu sekuen. Kiri = syarat, kanan = hasil. Satu senja = satu valuasi (angin kencang? air surut? langit cerah?). Janji DITEPATI pada senja itu kalau ada syarat yang nggak terjadi ATAU ada hasil yang terjadi. Satu saksi cukup.",
+        "formula": "\\mathfrak{v} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta \\iff \\exists \\varphi \\in \\Gamma\\; \\mathfrak{v} \\nvDash \\varphi \\text{ atau } \\exists \\psi \\in \\Delta\\; \\mathfrak{v} \\vDash \\psi",
+        "likes": "341",
+        "reposts": "72",
+        "reply": {
+          "handle": "@bapamarkus_triton",
+          "displayName": "Bapa Markus",
+          "time": "2 jam lalu",
+          "text": "Jadi kalau angin tenang, janji 'kalau angin kencang maka perahu tinggal' itu dianggap ditepati? Baru tahu Bapa.",
+          "nestedReply": {
+            "handle": "@selvi_kotasenja",
+            "displayName": "Selvi",
+            "time": "2 jam lalu",
+            "text": "Iya Bapa, syaratnya nggak terjadi, jadi janjinya nggak dilanggar"
+          }
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ SAHIH = ditepati di SETIAP senja yang mungkin. Dengan 3 hal ada 8 senja, Kak Rafa muter semuanya di layar uji. Tapi masalahnya: mesin bisa nyalain janji baru TANPA AKHIR. Nggak mungkin dites satu-satu.",
+        "formula": "\\Gamma \\Rightarrow \\Delta \\text{ sahih} \\iff \\forall \\mathfrak{v}\\;\\; \\mathfrak{v} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta",
+        "likes": "388",
+        "reposts": "81"
+      },
+      {
+        "index": 4,
+        "text": "3/ Kuncinya: jangan periksa LAMPUNYA, periksa CARA MENYALAKANNYA. Induksi pada banyaknya inferensi. Lampu pangkal φ ⇒ φ pasti selamat: φ salah → kiri jadi saksi, φ benar → kanan jadi saksi. Itu anak tangga pertama (makasih Opa Lukas).",
+        "formula": "\\varphi \\Rightarrow \\varphi \\text{ sahih}",
+        "likes": "457",
+        "reposts": "98"
+      },
+      {
+        "index": 5,
+        "text": "4/ Lalu SETIAP aturan dicek: kalau premis selamat di tiap senja, kesimpulan juga. Pelemahan: saksi lama tetap ada. ¬L: φ benar di kanan → ¬φ gagal di kiri. Potong: φ salah → premis kiri yang nyumbang saksi, φ benar → premis kanan. Jembatan dibongkar abis dilewati",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\quad \\varphi, \\Pi \\Rightarrow \\Lambda}{\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda}",
+        "likes": "529",
+        "reposts": "117",
+        "reply": {
+          "handle": "@rafa_menara",
+          "displayName": "Kak Rafa",
+          "time": "1 jam lalu",
+          "text": "Aturan potong itu kesayanganku. Lega dia ternyata sehat."
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Hasilnya TEOREMA KESEHATAN: semua yang diturunkan LK pasti sahih. Dan 3 permintaan Mama Ester langsung kepetik: (1) teorema = tautologi, (2) Γ ⊢ φ → Γ ⊨ φ, (3) Γ bisa dipenuhi → Γ konsisten (lampu merah nggak bakal nyala sembarangan).",
+        "formula": "\\vdash \\varphi \\Rightarrow \\vDash \\varphi; \\quad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi; \\quad \\text{terpenuhkan} \\Rightarrow \\text{konsisten}",
+        "likes": "703",
+        "reposts": "189"
+      },
+      {
+        "index": 7,
+        "text": "6/ Bonus: Bapa usul aturan 'kalau angin kencang ATAU air surut, anggap angin kencang'. DITOLAK. Satu senja (angin tenang, air surut sampai perahu kandas di depan Pulau Venu) cukup buat buktiin aturan itu bisa bikin janji palsu. Satu valuasi = cukup buat menolak.",
+        "formula": "\\dfrac{p_1 \\Rightarrow p_0 \\lor p_1}{p_1 \\Rightarrow p_0}\\;(\\text{tidak sehat})",
+        "likes": "474",
+        "reposts": "102",
+        "reply": {
+          "handle": "@bapamarkus_triton",
+          "displayName": "Bapa Markus",
+          "time": "40 menit lalu",
+          "text": "Sudah, sudah, jangan diungkit lagi soal kandas itu."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Malam ini menara resmi nyala. Tapi aku masih kepikiran: janji yang benar di setiap senja tapi belum pernah dinyalain mesin, bisa nggak dicapai? Itu namanya KELENGKAPAN, nunggu di bab lain. Sampai sini dulu, senjanya udah mulai",
+        "formula": "\\Gamma \\vDash \\varphi \\overset{?}{\\Longrightarrow} \\Gamma \\vdash \\varphi",
+        "likes": "581",
+        "reposts": "126"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari dermaga Kota Senja.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Kepercayaan pada mesin bukti tidak dibangun dengan memeriksa hasilnya, melainkan cara ia menghasilkan.",
+        "resonance": "Teorema Kesehatan dibuktikan dengan induksi pada banyaknya inferensi, bukan dengan memeriksa setiap sekuen yang terturunkan."
+      },
+      {
+        "number": "02",
+        "text": "Satu lampu yang berdusta membuat seribu lampu jujur dicurigai.",
+        "resonance": "Bila satu saja sekuen tidak sahih bisa diturunkan, sistem derivasinya cacat: ia menurunkan terlalu banyak."
+      },
+      {
+        "number": "03",
+        "text": "Janji ditepati bila satu syaratnya gagal, atau satu hasilnya terjadi.",
+        "resonance": "$\\mathfrak{v}$ memenuhi $\\Gamma \\Rightarrow \\Delta$ bila $\\mathfrak{v} \\nvDash \\varphi$ untuk suatu $\\varphi \\in \\Gamma$ atau $\\mathfrak{v} \\vDash \\psi$ untuk suatu $\\psi \\in \\Delta$."
+      },
+      {
+        "number": "04",
+        "text": "Yang sahih tidak menunggu senja yang tepat; ia selamat di semua senja.",
+        "resonance": "Sebuah sekuen sahih bila setiap valuasi memenuhinya."
+      },
+      {
+        "number": "05",
+        "text": "Mulailah dari yang tak bisa diingkari, dan melangkahlah dengan cara yang tak bisa menyesatkan.",
+        "resonance": "Sekuen awal $\\varphi \\Rightarrow \\varphi$ sahih, dan setiap aturan $\\mathbf{LK}$ membawa premis sahih ke kesimpulan sahih."
+      },
+      {
+        "number": "06",
+        "text": "Jembatan boleh dibongkar sesudah dilewati, asal kedua tepiannya kokoh.",
+        "resonance": "Kasus potong: apa pun nilai $\\varphi$, salah satu premis menyumbang saksi untuk $\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$."
+      },
+      {
+        "number": "07",
+        "text": "Satu senja yang membuat janji ingkar sudah cukup untuk berkata: janji itu tak akan pernah dinyalakan.",
+        "resonance": "Pengayaan: kontraposisi Teorema Kesehatan. Bila ada valuasi yang tidak memenuhi sebuah sekuen, sekuen itu tidak terturunkan."
+      },
+      {
+        "number": "08",
+        "text": "Aturan yang bisa hidup bersama pada satu senja tak akan pernah dinyatakan bertabrakan.",
+        "resonance": "Akibat ketiga: bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Seribu Lampu dan Satu yang Kutakutkan",
+    "subtitle": "Catatan batin seorang insinyur muda di Menara Lampu Senja Kaimana, dari malam ketika kepala pelabuhan menolak meresmikan menaranya sampai sore ketika lampu keseribu menyala",
+    "paragraphs": [
+      "Tiga ratus dua puluh lampu di dinding utara, tiga ratus dua puluh di selatan, sisanya di timur dan barat, semuanya kupasang sendiri dengan pasak kayu besi karena Opa Lukas bilang paku akan dimakan garam dalam lima tahun, dan Mama Ester berdiri di sana dengan topi pelabuhannya dan bilang dia tidak meragukan mesinku, dia meragukan dirinya sendiri, kalimat yang lebih menyakitkan daripada kalau dia langsung bilang mesinmu tidak bisa dipercaya, karena aku tahu dia benar, aku menulis belasan aturan itu dari buku kuliah, aku mengujinya dengan ratusan janji, semuanya benar, tapi ratusan bukan semua, dan mesin itu bisa menyalakan janji baru sampai menara ini rubuh, dan aku tidak tahu, sungguh tidak tahu, apakah di suatu tempat di antara janji-janji yang belum ada itu ada satu yang berbohong.",
+      "Lalu Selvi, anak Bapa Markus yang kukira cuma magang untuk mencatat, duduk di lantai atas dikelilingi kabelku dan bilang dia tidak mau menguji lampu, dia mau menguji aturan, dan aku tertawa dalam hati, lalu berhenti tertawa ketika dia mulai dari lampu pangkal, kalau angin kencang maka angin kencang, senja mana pun hal itu terjadi atau tidak, dan aku ingat dosenku di Manokwari bilang hal yang sama dengan huruf Yunani dan aku tidak mendengarkan, lalu pelemahan, lalu negasi kiri, lalu dia sampai ke aturan potong, aturan kesayanganku, yang membuang formula perantara supaya mesin cepat, dan jantungku berdebar seperti pertama kali naik longboat ke Triton saat ombak selatan, karena kalau ada aturan yang berbohong, pasti aturan yang paling rakus itu, tapi dia tersenyum dan menulis jembatan yang dibongkar sesudah dilewati, dan aku menyadari aku menahan napas.",
+      "Aku tertidur di kursi plastik dan bangun dengan leher kaku dan dua aturan terakhir sudah selesai di buku catatannya, ditambah tiga aturan kecil yang bahkan tidak kuingat ada di buku kuliah, dan pagi itu Mama Ester membacanya sambil minum kopi dan aku menunggu di pintu seperti murid yang menunggu nilai, lalu Bapa Markus datang dengan usul aturan baru dan aku hampir memasukkannya, hampir, kalau Selvi tidak menahan tanganku aku akan menanam satu kebohongan di jantung mesin ini dengan tanganku sendiri, dan sekarang, sore ini, ketika tifa dipukul di dermaga dan anak-anak menari dan lampu keseribu menyala di dinding barat, aku tidak memeriksanya, untuk pertama kalinya aku tidak memeriksanya, karena aku tahu dengan cara yang lebih pasti daripada memeriksa bahwa ia tidak bisa berbohong, dan rasanya seperti menyerahkan sesuatu yang berat kepada laut dan melihatnya mengapung."
+    ]
+  },
+  "song": {
+    "title": "Lampu Senja Tak Berdusta",
+    "artist": "String Band Dermaga Kaimana",
+    "album": "Almanak Kalkulus Sekuen · Lagu Kesembilan",
+    "tempo": "92 BPM · Irama string band Papua dengan tifa",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/kesehatan-sekuen/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#E0913A",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di ujung dermaga menara berdiri,",
+          "Lampu kecil berbaris menanti,",
+          "Syarat di kiri, hasil di kanan,",
+          "Satu janji dalam satu barisan."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lampu senja, lampu senja tak berdusta,",
+          "Mulai dari pangkal yang pasti nyata,",
+          "Setiap langkah menjaga yang benar,",
+          "Sampai ke ujung tak pernah tersasar."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Satu syarat gagal, janji pun selamat,",
+          "Satu hasil terjadi, janji pun tepat,",
+          "Delapan senja diputar di layar,",
+          "Selamat semua, sahih dan benar."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jembatan dipasang lalu dibongkar,",
+          "Ombak naik atau ombak tak menggelegar,",
+          "Satu tepian menjaga janji,",
+          "Potong pun sehat, tak ada yang rugi."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Bapa datang bawa jalan pintas,",
+          "Angin atau surut, anggap angin saja, katanya lepas,",
+          "Satu senja di depan Pulau Venu,",
+          "Cukup menolak aturan yang keliru."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Yang menyala pasti benar, itu sudah terjaga,", "Yang benar pasti menyala? Tunggu di bab berikutnya."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan string band, kelompok musik yang sangat hidup di pesisir Papua: gitar, ukulele, bas betot buatan sendiri, dan tifa, gendang kayu berkulit biawak yang dipukul dengan telapak tangan. Bait 1 dimainkan pelan dengan petikan gitar saja, seperti menara yang menunggu diresmikan. Reff masuk dengan tifa dan nyanyian bersama, ritmenya mantap dan berulang seperti langkah induksi yang tak pernah berubah polanya: pangkal, lalu langkah, lalu langkah lagi. Bait 3 tentang aturan potong dimainkan dengan dua gitar yang bersahutan, satu untuk setiap premis, lalu menyatu pada baris terakhir. Bridge mempercepat irama dan sedikit jenaka, mengikuti usul Bapa Markus yang ditolak sambil tertawa. Outro kembali ke satu ukulele dan satu suara, menggantung pada pertanyaan kelengkapan."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Lampu Menara Senja",
+    "intro": "Duduklah dengan nyaman, punggung tegak tetapi santai, tangan di pangkuan. Kita akan berjalan di dermaga Kaimana menjelang senja, naik ke menara lampu, dan merasakan bagaimana sebuah jaminan dibangun dari anak tangga pertama sampai ke puncak.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Dermaga di Kota Senja",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di dermaga kayu besi. Papan di bawah kakimu hangat sisa matahari siang. Air teluk tenang dan hijau, dan di kejauhan pulau-pulau karst berdiri seperti punggung penyu raksasa. Hiruplah bau garam, solar perahu, dan ikan bakar dari pasar tepi air. Langit mulai berubah jingga.",
+        "sensoryCue": "Rasakan kayu yang hangat di bawah kakimu dan angin laut yang pelan di wajahmu.",
+        "image": "/images/kesehatan-sekuen/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bisakah kita percaya bahwa yang diturunkan sebuah sistem bukti selalu benar?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Satu Baris Lampu",
+        "durationSeconds": 35,
+        "prompt": "Berjalanlah ke kaki menara di ujung dermaga. Di dindingnya berderet lampu-lampu kecil. Pilih satu baris. Di kiri sebilah kayu berukir ada lampu-lampu syarat, di kanan lampu-lampu hasil. Bayangkan senja ini: bila satu syarat tidak terjadi, atau satu hasil terjadi, janji baris itu ditepati. Rasakan betapa sedikit yang dibutuhkan: satu saksi saja.",
+        "sensoryCue": "Satu saksi di salah satu sisi sudah cukup.",
+        "image": "/images/kesehatan-sekuen/section-janji.webp",
+        "conceptAnchor": "Valuasi memenuhi sekuen $\\Gamma \\Rightarrow \\Delta$ bila ada anggapan yang salah atau kesimpulan yang benar"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Anak Tangga Pertama",
+        "durationSeconds": 40,
+        "prompt": "Masuklah ke dalam menara. Tangga kayu besi naik melingkar. Letakkan kakimu di anak tangga pertama dan rasakan kekokohannya: inilah janji yang syarat dan hasilnya sama, yang tak bisa diingkari senja mana pun. Lalu naik satu anak tangga. Rasakan bahwa setiap anak tangga dipasak hanya pada anak tangga di bawahnya yang sudah kokoh. Naik lagi, dan lagi, tanpa ragu.",
+        "sensoryCue": "Setiap langkah bertumpu pada langkah yang sudah kokoh.",
+        "image": "/images/kesehatan-sekuen/section-tangga.webp",
+        "conceptAnchor": "Induksi pada banyaknya inferensi: sekuen awal $\\varphi \\Rightarrow \\varphi$ sahih, dan setiap aturan meneruskan kesahihan"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Jembatan yang Dibongkar",
+        "durationSeconds": 40,
+        "prompt": "Di tengah tangga, bayangkan sebuah jembatan kayu kecil yang membentang di antara dua janji. Kau melewatinya, lalu jembatan itu dilepas pelan-pelan, papan demi papan. Kau tidak jatuh. Kedua tepian tetap kokoh di bawahmu, dan apa pun yang terjadi di bawah jembatan tadi, salah satu tepian menopangmu.",
+        "sensoryCue": "Biarkan yang perantara pergi; yang menopangmu tetap ada.",
+        "image": "/images/kesehatan-sekuen/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Kasus potong: formula perantara dibuang, dan salah satu premis selalu menyumbang saksi"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Gerbang yang Menyala",
+        "durationSeconds": 40,
+        "prompt": "Sampailah di puncak menara. Dari jendela kau melihat gerbang air di mulut pelabuhan, lampu-lampunya menyala keemasan satu per satu saat langit menjadi merah tembaga. Kau tidak perlu memeriksa setiap lampu. Kau tahu bagaimana mereka dinyalakan. Tarik napas panjang, lepaskan pelan-pelan, dan biarkan rasa percaya itu tinggal di dadamu.",
+        "sensoryCue": "Rasakan tenangnya mempercayai sesuatu karena kau tahu caranya, bukan karena kau sudah memeriksa semuanya.",
+        "image": "/images/kesehatan-sekuen/section-gerbang.webp",
+        "conceptAnchor": "Teorema Kesehatan dan akibatnya: $\\vdash \\varphi$ membawa tautologi, $\\Gamma \\vdash \\varphi$ membawa $\\Gamma \\vDash \\varphi$, terpenuhkan membawa konsisten"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang Teorema Kesehatan kalkulus sekuen: dari arti sehat dan sahih, cara memeriksa apakah sebuah valuasi memenuhi sekuen, dan sisi yang kosong, sampai mengapa induksinya pada banyaknya inferensi, aturan potong, kasus yang ditinggalkan sebagai latihan, tiga akibatnya, cara memakai kesehatan untuk menolak sekuen dan aturan, serta apa yang menunggu di bab Kelengkapan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa artinya sebuah sistem derivasi sehat?",
+        "answer": "Sistem derivasi sehat (sound) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Untuk kalkulus sekuen, artinya: setiap sekuen yang terturunkan di $\\mathbf{LK}$ sahih. Naskah menyebut kesehatan sebagai semacam jaminan keselamatan bagi sistem derivasi.",
+        "formula": "\\mathbf{LK} \\text{ menurunkan } \\Theta \\Rightarrow \\Xi \\;\\Longrightarrow\\; \\Theta \\Rightarrow \\Xi \\text{ sahih}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Kapan sebuah valuasi memenuhi sebuah sekuen?",
+        "answer": "Valuasi $\\mathfrak{v}$ memenuhi $\\Gamma \\Rightarrow \\Delta$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\varphi$ untuk suatu $\\varphi \\in \\Gamma$, atau $\\mathfrak{v} \\vDash \\psi$ untuk suatu $\\psi \\in \\Delta$. Cukup satu saksi: satu anggapan yang salah, atau satu kesimpulan yang benar. Valuasi gagal memenuhi sekuen hanya bila semua formula di kiri benar dan semua formula di kanan salah.",
+        "formula": "\\mathfrak{v} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta \\iff \\exists \\varphi \\in \\Gamma\\; \\mathfrak{v} \\nvDash \\varphi \\;\\text{ atau }\\; \\exists \\psi \\in \\Delta\\; \\mathfrak{v} \\vDash \\psi"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu sekuen sahih?",
+        "answer": "Sekuen yang dipenuhi oleh setiap valuasi. Sama saja dengan mengatakan bahwa formula $(\\varphi_1 \\land \\dots \\land \\varphi_m) \\to (\\psi_1 \\lor \\dots \\lor \\psi_n)$ tautologi, bila $\\Gamma = \\varphi_1, \\dots, \\varphi_m$ dan $\\Delta = \\psi_1, \\dots, \\psi_n$.",
+        "formula": "\\Gamma \\Rightarrow \\Delta \\text{ sahih} \\iff \\forall \\mathfrak{v}\\;\\; \\mathfrak{v} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa saja tiga jaminan yang diberikan Teorema Kesehatan?",
+        "answer": "Bila $\\vdash \\varphi$, maka $\\varphi$ tautologi. Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$. Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten; dengan kata lain, himpunan yang tak konsisten pasti tak terpenuhkan. Ketiganya dipetik langsung dari teorema bahwa setiap sekuen yang terturunkan sahih.",
+        "formula": "\\vdash \\varphi \\Rightarrow \\vDash \\varphi; \\quad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi; \\quad \\Gamma \\text{ terpenuhkan} \\Rightarrow \\Gamma \\text{ konsisten}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\mathfrak{v} \\nvDash \\varphi$?",
+        "answer": "Dibaca: $\\varphi$ tidak terpenuhi oleh valuasi $\\mathfrak{v}$, atau $\\mathfrak{v}$ tidak memenuhi $\\varphi$. Artinya $\\varphi$ bernilai salah menurut $\\mathfrak{v}$. Garis miring pada lambang $\\vDash$ menyatakan penyangkalan, seperti garis miring pada $\\neq$.",
+        "formula": "\\mathfrak{v} \\nvDash \\varphi \\iff \\overline{\\mathfrak{v}}(\\varphi) = \\mathbb{F}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\Theta$ dan $\\Xi$ dalam bukti?",
+        "answer": "Keduanya hanya nama untuk anteseden dan suksedens sekuen akhir yang hendak dibuktikan sahih, $\\Theta \\Rightarrow \\Xi$. Naskah memakai huruf baru agar tidak tertukar dengan $\\Gamma, \\Delta, \\Pi, \\Lambda$ yang dipakai dalam pola aturan. Misalnya pada $\\lnot\\mathrm{L}$, $\\Theta = \\lnot \\varphi, \\Gamma$ dan $\\Xi = \\Delta$."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana bila salah satu sisi sekuen kosong?",
+        "answer": "Definisinya tetap berlaku, hanya saksinya harus dicari di sisi lain. Sebuah valuasi memenuhi $\\;\\Rightarrow \\Delta$ tepat ketika ia membuat benar suatu formula di $\\Delta$, dan memenuhi $\\Gamma \\Rightarrow {}$ tepat ketika ia membuat salah suatu formula di $\\Gamma$. Sekuen yang kedua sisinya kosong tak punya saksi sama sekali, jadi tak dipenuhi valuasi mana pun.",
+        "formula": "{} \\Rightarrow \\varphi \\text{ sahih} \\iff \\varphi \\text{ tautologi}; \\qquad \\Gamma_0 \\Rightarrow {} \\text{ sahih} \\iff \\Gamma_0 \\text{ tak terpenuhkan}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Bukankah kesahihan setiap sekuen bisa diperiksa dengan tabel kebenaran? Untuk apa Teorema Kesehatan?",
+        "answer": "Satu sekuen memang bisa diperiksa dengan tabel kebenaran berhingga. Tetapi Teorema Kesehatan berbicara tentang semua sekuen yang terturunkan, dan banyaknya tak terhingga. Tak ada pemeriksaan satu per satu yang bisa selesai. Teorema itu memeriksa cara derivasi dibuat, sekuen awal dan belasan aturan, sehingga berlaku untuk derivasi apa pun, termasuk yang belum pernah ditulis."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah sekuen awal $\\varphi \\Rightarrow \\varphi$ sahih hanya bila $\\varphi$ tautologi?",
+        "answer": "Tidak. Sekuen awal sahih untuk formula apa pun. Bila $\\mathfrak{v} \\nvDash \\varphi$, $\\varphi$ di kiri menjadi saksi; bila $\\mathfrak{v} \\vDash \\varphi$, $\\varphi$ di kanan menjadi saksi. Misalnya $p_0 \\Rightarrow p_0$ sahih, padahal $p_0$ sendiri bukan tautologi.",
+        "formula": "p_0 \\Rightarrow p_0 \\text{ sahih}, \\qquad p_0 \\text{ bukan tautologi}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Mengapa induksinya pada banyaknya inferensi dan memakai semua derivasi yang lebih pendek?",
+        "answer": "Karena pada aturan dua premis, seperti potong atau $\\land\\mathrm{R}$, derivasi kedua premis bisa jauh berbeda panjangnya. Yang kita tahu hanyalah bahwa masing-masing memuat kurang dari $n$ inferensi. Jadi hipotesis induksinya harus berlaku untuk semua derivasi dengan kurang dari $n$ inferensi, bukan hanya untuk yang tepat $n - 1$. Inilah induksi kuat."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Aturan potong membuang sebuah formula. Bukankah itu berbahaya?",
+        "answer": "Tidak, aturan potong tetap sehat. Formula perantara $\\varphi$, pada setiap valuasi, hanya bisa salah atau benar. Bila salah, premis kiri $\\Gamma \\Rightarrow \\Delta, \\varphi$ harus dipenuhi lewat $\\Gamma \\Rightarrow \\Delta$; bila benar, premis kanan $\\varphi, \\Pi \\Rightarrow \\Lambda$ harus dipenuhi lewat $\\Pi \\Rightarrow \\Lambda$. Kedua cara itu memenuhi kesimpulan $\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\varphi, \\Pi \\Rightarrow \\Lambda}{\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda}\\,\\mathrm{Cut}"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Mengapa topik ini memakai kata sehat, bukan sahih, untuk soundness?",
+        "answer": "Di topik ini kata sahih sudah dipakai untuk sekuen (valid sequent), yaitu sekuen yang dipenuhi setiap valuasi. Supaya tidak tertukar, sifat sistem derivasinya disebut sehat (sound), dan teoremanya Teorema Kesehatan. Sebagian buku berbahasa Indonesia memakai kata kesahihan atau kekokohan untuk soundness; isinya sama: yang diturunkan tidak menyesatkan."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa hubungan Menara Lampu Senja di Kaimana dengan topik ini, dan di mana analogi itu berhenti?",
+        "answer": "Setiap baris lampu adalah sekuen, syarat di kiri dan hasil di kanan. Setiap senja adalah valuasi. Mesin penurun Kak Rafa adalah $\\mathbf{LK}$, dan pemeriksaan Selvi adalah bukti kesehatan: lampu pangkal selamat, setiap aturan meneruskan keselamatan. Analogi berhenti di sini: senja sungguhan membawa jauh lebih banyak hal daripada tiga variabel proposisi, dan cuaca tidak benar-benar ditentukan oleh benar-salah yang tegas. Valuasi hanya memberi setiap variabel proposisi satu nilai benar atau salah."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Adakah contoh sehari-hari untuk gagasan kesehatan?",
+        "answer": "Pesan berantai yang hanya boleh diteruskan dengan cara aman. Bila pesan pertama pasti benar, dan setiap orang hanya meneruskan dengan cara yang tak pernah mengubah benar menjadi salah, misalnya dari \"ada ikan\" menjadi \"ada ikan atau ada burung\", maka pesan terakhir pasti benar. Sebaliknya, satu orang yang mengubah \"ada ikan atau ada burung\" menjadi \"ada ikan\" sudah cukup untuk merusak jaminan itu."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Bagaimana kasus $\\lnot\\mathrm{R}$ dan $\\lor\\mathrm{L}$ yang ditinggalkan sebagai latihan?",
+        "answer": "Di luar naskah, jawabannya begini. Untuk $\\lnot\\mathrm{R}$, premis $\\varphi, \\Gamma \\Rightarrow \\Delta$ sahih memberi tiga kemungkinan; bila $\\mathfrak{v} \\nvDash \\varphi$, maka $\\mathfrak{v} \\vDash \\lnot \\varphi$ di suksedens kesimpulan, dan kemungkinan lain terbawa. Untuk $\\lor\\mathrm{L}$, bila $\\mathfrak{v}$ tidak memenuhi $\\Gamma \\Rightarrow \\Delta$, kedua premis memaksa $\\mathfrak{v} \\nvDash \\varphi$ dan $\\mathfrak{v} \\nvDash \\psi$, jadi $\\mathfrak{v} \\nvDash \\varphi \\lor \\psi$ di anteseden kesimpulan.",
+        "formula": "\\mathfrak{v} \\nvDash \\varphi \\Rightarrow \\mathfrak{v} \\vDash \\lnot \\varphi; \\qquad \\mathfrak{v} \\nvDash \\varphi,\\; \\mathfrak{v} \\nvDash \\psi \\Rightarrow \\mathfrak{v} \\nvDash \\varphi \\lor \\psi"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bukti di naskah tidak membahas kontraksi dan penukaran. Apakah itu celah?",
+        "answer": "Bukan celah yang serius, dan menutupnya mudah; ini catatan di luar naskah. Kontraksi membuang salinan formula yang sama, dan penukaran mengubah urutan formula. Keduanya tidak mengubah formula apa saja yang ada di setiap sisi, padahal definisi \"memenuhi\" hanya bertanya apakah ada formula tertentu di suatu sisi. Jadi saksi untuk premis tetap saksi untuk kesimpulan. Bila sekuen awal $\\bot \\Rightarrow {}$ dan $\\;\\Rightarrow \\top$ dipakai, keduanya juga sahih."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana kesehatan membantu menunjukkan bahwa sesuatu tidak terturunkan?",
+        "answer": "Pengayaan di luar naskah. Kontraposisi teorema berbunyi: bila sebuah sekuen tidak sahih, ia tidak terturunkan. Jadi cukup temukan satu valuasi yang tidak memenuhinya. Misalnya valuasi dengan $p_0$ salah dan $p_1$ benar tidak memenuhi $p_0 \\lor p_1 \\Rightarrow p_0$, sehingga sekuen itu tidak punya derivasi di $\\mathbf{LK}$, dan $p_0 \\lor p_1 \\nvdash p_0$.",
+        "formula": "\\mathfrak{v}(p_0) = \\mathbb{F},\\; \\mathfrak{v}(p_1) = \\mathbb{T} \\;\\Longrightarrow\\; p_0 \\lor p_1 \\nvdash p_0"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana sebuah aturan bisa membuat sistem tidak sehat?",
+        "answer": "Pengayaan di luar naskah. Andaikan kita menambah aturan: dari $\\Gamma \\Rightarrow \\Delta, \\varphi \\lor \\psi$ simpulkan $\\Gamma \\Rightarrow \\Delta, \\varphi$. Maka dari sekuen awal $p_1 \\Rightarrow p_1$, lewat $\\lor\\mathrm{R}$ kita dapat $p_1 \\Rightarrow p_0 \\lor p_1$, lalu lewat aturan baru $p_1 \\Rightarrow p_0$, yang tidak dipenuhi valuasi dengan $p_1$ benar dan $p_0$ salah. Bukti kesehatan gagal tepat di kasus aturan baru itu.",
+        "formula": "\\dfrac{p_1 \\Rightarrow p_0 \\lor p_1}{p_1 \\Rightarrow p_0}\\;(\\text{tidak sehat})"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Mengapa bukti akibat kedua memakai himpunan bagian berhingga $\\Gamma_0$?",
+        "answer": "Karena $\\Gamma$ boleh tak hingga, sedangkan sekuen hanya memuat berhingga banyak formula. Menurut definisi di bagian Gagasan Teori Bukti, $\\Gamma \\vdash \\varphi$ berarti ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga sehingga $\\Gamma_0 \\Rightarrow \\varphi$ terturunkan. Teorema Kesehatan diterapkan pada sekuen itu, lalu hasilnya dibawa ke $\\Gamma$: valuasi yang membuat benar semua formula $\\Gamma$ juga membuat benar semua formula $\\Gamma_0$."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang menunggu sesudah topik ini?",
+        "answer": "Arah sebaliknya, kelengkapan: bila $\\Gamma \\vDash \\varphi$, apakah $\\Gamma \\vdash \\varphi$? Naskah sudah menyebut di bagian Gagasan Teori Bukti bahwa gagasan teori bukti dan gagasan semantik ternyata bertepatan, dan bahwa itulah isi teorema kesehatan dan teorema kelengkapan. Kesehatan sudah terbukti di sini; kelengkapan dibuktikan di bab Kelengkapan.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi \\quad (\\Rightarrow \\text{ kesehatan}, \\;\\Leftarrow \\text{ kelengkapan})"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang kesehatan kalkulus sekuen, versi proposisional: mengapa kesehatan adalah jaminan keselamatan bagi sistem derivasi, definisi valuasi yang memenuhi sekuen dan sekuen sahih, Teorema Kesehatan beserta buktinya dengan induksi pada banyaknya inferensi (kasus pelemahan, $\\lnot\\mathrm{L}$, $\\land\\mathrm{L}$, $\\lor\\mathrm{R}$, $\\to\\mathrm{R}$, potong, $\\land\\mathrm{R}$, dan $\\to\\mathrm{L}$), latihan melengkapi bukti, serta tiga akibatnya. Bagian kuantor dan identitas di naskah orde pertama dilewati. Sesudahnya ada catatan tambahan yang ditandai: kunci latihan, aturan struktural yang tidak disebut, sisi kosong, contoh memeriksa sekuen, kesehatan sebagai alat menolak, aturan yang tidak sehat, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Kesehatan",
+        "body": "Sebuah sistem derivasi, seperti kalkulus sekuen, sehat bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Jadi kesehatan adalah semacam sifat keselamatan yang dijamin bagi sistem derivasi. Tergantung sifat teori bukti mana yang dipersoalkan, kita ingin tahu, misalnya, bahwa:\n1. setiap $\\varphi$ yang terturunkan adalah tautologi;\n2. bila sebuah formula terturunkan dari formula-formula lain, ia juga konsekuensi dari formula-formula itu;\n3. bila sebuah himpunan formula tak konsisten, himpunan itu tak terpenuhkan.\nIni sifat-sifat penting sebuah sistem derivasi. Bila salah satunya tidak berlaku, sistem derivasinya cacat: ia akan menurunkan terlalu banyak. Karena itu, membuktikan kesehatan sebuah sistem derivasi sangatlah penting."
+      },
+      {
+        "kind": "explain",
+        "title": "Rencana Pembuktian",
+        "body": "Karena semua sifat teori bukti ini didefinisikan lewat keterturunan sekuen tertentu di kalkulus sekuen, membuktikan (1) sampai (3) di atas menuntut kita membuktikan sesuatu tentang sifat semantik sekuen yang terturunkan. Pertama kita akan mendefinisikan apa artinya sebuah sekuen sahih, lalu menunjukkan bahwa setiap sekuen yang terturunkan sahih. (1) sampai (3) kemudian menyusul sebagai akibat dari hasil ini."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Valuasi Memenuhi Sekuen; Sekuen Sahih",
+        "body": "Sebuah valuasi $\\mathfrak{v}$ memenuhi sekuen $\\Gamma \\Rightarrow \\Delta$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\varphi$ untuk suatu $\\varphi \\in \\Gamma$, atau $\\mathfrak{v} \\vDash \\varphi$ untuk suatu $\\varphi \\in \\Delta$.\nSebuah sekuen sahih jika dan hanya jika setiap valuasi $\\mathfrak{v}$ memenuhinya.",
+        "formula": "\\mathfrak{v} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta \\iff \\exists \\varphi \\in \\Gamma\\; \\mathfrak{v} \\nvDash \\varphi \\;\\text{ atau }\\; \\exists \\varphi \\in \\Delta\\; \\mathfrak{v} \\vDash \\varphi"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema (Kesehatan)",
+        "body": "Bila $\\mathbf{LK}$ menurunkan $\\Theta \\Rightarrow \\Xi$, maka $\\Theta \\Rightarrow \\Xi$ sahih.",
+        "formula": "\\mathbf{LK} \\text{ menurunkan } \\Theta \\Rightarrow \\Xi \\;\\Longrightarrow\\; \\Theta \\Rightarrow \\Xi \\text{ sahih}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Kasus Dasar dan Langkah Induksi",
+        "body": "Misalkan $\\pi$ derivasi dari $\\Theta \\Rightarrow \\Xi$. Kita memakai induksi pada banyaknya inferensi $n$ di dalam $\\pi$.\nBila banyaknya inferensi $0$, maka $\\pi$ hanya terdiri dari sebuah sekuen awal. Setiap sekuen awal $\\varphi \\Rightarrow \\varphi$ jelas sahih, karena untuk setiap $\\mathfrak{v}$, $\\mathfrak{v} \\nvDash \\varphi$ atau $\\mathfrak{v} \\vDash \\varphi$.\nBila banyaknya inferensi lebih dari $0$, kita membedakan kasus menurut jenis inferensi terbawah. Menurut hipotesis induksi, kita boleh menganggap premis-premis inferensi itu sahih, karena banyaknya inferensi dalam derivasi setiap premis lebih kecil dari $n$."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Pelemahan",
+        "body": "Pertama, kita perhatikan inferensi yang mungkin dengan satu premis saja.\nInferensi terakhir adalah pelemahan. Maka $\\Theta \\Rightarrow \\Xi$ berbentuk $\\varphi, \\Gamma \\Rightarrow \\Delta$ (bila inferensi terakhirnya $\\mathrm{WL}$) atau $\\Gamma \\Rightarrow \\Delta, \\varphi$ (bila $\\mathrm{WR}$). Menurut hipotesis induksi, $\\Gamma \\Rightarrow \\Delta$ sahih, yaitu untuk setiap valuasi $\\mathfrak{v}$, ada $\\chi \\in \\Gamma$ dengan $\\mathfrak{v} \\nvDash \\chi$, atau ada $\\chi \\in \\Delta$ dengan $\\mathfrak{v} \\vDash \\chi$.\nBila $\\mathfrak{v} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, maka $\\chi \\in \\Theta$ juga, karena $\\Theta = \\varphi, \\Gamma$ untuk pelemahan kiri dan $\\Theta = \\Gamma$ untuk pelemahan kanan; jadi $\\mathfrak{v} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Theta$. Begitu pula, bila $\\mathfrak{v} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$, karena $\\chi \\in \\Xi$, $\\mathfrak{v} \\vDash \\chi$ untuk suatu $\\chi \\in \\Xi$. Akibatnya $\\Theta \\Rightarrow \\Xi$ sahih.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta}{\\varphi, \\Gamma \\Rightarrow \\Delta}\\,\\mathrm{WL} \\qquad \\dfrac{\\Gamma \\Rightarrow \\Delta}{\\Gamma \\Rightarrow \\Delta, \\varphi}\\,\\mathrm{WR}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Negasi Kiri",
+        "body": "Inferensi terakhir adalah $\\lnot\\mathrm{L}$. Maka premis inferensi terakhir adalah $\\Gamma \\Rightarrow \\Delta, \\varphi$ dan kesimpulannya $\\lnot \\varphi, \\Gamma \\Rightarrow \\Delta$; jadi $\\Theta = \\lnot \\varphi, \\Gamma$ sedangkan $\\Xi = \\Delta$.\nHipotesis induksi mengatakan bahwa $\\Gamma \\Rightarrow \\Delta, \\varphi$ sahih, yaitu untuk setiap $\\mathfrak{v}$, (a) untuk suatu $\\chi \\in \\Gamma$, $\\mathfrak{v} \\nvDash \\chi$, atau (b) untuk suatu $\\chi \\in \\Delta$, $\\mathfrak{v} \\vDash \\chi$, atau (c) $\\mathfrak{v} \\vDash \\varphi$. Kita ingin menunjukkan bahwa $\\Theta \\Rightarrow \\Xi$ juga sahih. Misalkan $\\mathfrak{v}$ sebuah valuasi. Bila (a) berlaku, ada $\\chi \\in \\Gamma$ sehingga $\\mathfrak{v} \\nvDash \\chi$, tetapi $\\chi \\in \\Theta$ juga. Bila (b) berlaku, ada $\\chi \\in \\Delta$ sehingga $\\mathfrak{v} \\vDash \\chi$, tetapi $\\chi \\in \\Xi$ juga. Terakhir, bila $\\mathfrak{v} \\vDash \\varphi$, maka $\\mathfrak{v} \\nvDash \\lnot \\varphi$. Karena $\\lnot \\varphi \\in \\Theta$, ada $\\chi \\in \\Theta$ sehingga $\\mathfrak{v} \\nvDash \\chi$. Akibatnya $\\Theta \\Rightarrow \\Xi$ sahih.\nInferensi terakhir adalah $\\lnot\\mathrm{R}$: latihan.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi}{\\lnot \\varphi, \\Gamma \\Rightarrow \\Delta}\\,\\lnot\\mathrm{L}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Konjungsi Kiri",
+        "body": "Inferensi terakhir adalah $\\land\\mathrm{L}$. Ada dua varian: $\\varphi \\land \\psi$ bisa disimpulkan di kiri dari $\\varphi$ atau dari $\\psi$ di sisi kiri premis. Pada varian pertama, $\\pi$ berakhir dengan premis $\\varphi, \\Gamma \\Rightarrow \\Delta$ dan kesimpulan $\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta$, dan $\\Theta = \\varphi \\land \\psi, \\Gamma$ sedangkan $\\Xi = \\Delta$. Perhatikan sebuah valuasi $\\mathfrak{v}$. Karena menurut hipotesis induksi $\\varphi, \\Gamma \\Rightarrow \\Delta$ sahih, (a) $\\mathfrak{v} \\nvDash \\varphi$, (b) $\\mathfrak{v} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (c) $\\mathfrak{v} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$. Pada kasus (a), $\\mathfrak{v} \\nvDash \\varphi \\land \\psi$, jadi ada $\\chi \\in \\Theta$ (yaitu $\\varphi \\land \\psi$) sehingga $\\mathfrak{v} \\nvDash \\chi$. Pada kasus (b), ada $\\chi \\in \\Gamma$ sehingga $\\mathfrak{v} \\nvDash \\chi$, dan $\\chi \\in \\Theta$ juga. Pada kasus (c), ada $\\chi \\in \\Delta$ sehingga $\\mathfrak{v} \\vDash \\chi$, dan $\\chi \\in \\Xi$ juga, karena $\\Xi = \\Delta$. Jadi pada setiap kasus $\\mathfrak{v}$ memenuhi $\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta$, yaitu $\\Theta \\Rightarrow \\Xi$. Karena $\\mathfrak{v}$ sebarang, $\\Theta \\Rightarrow \\Xi$ sahih. Kasus ketika $\\varphi \\land \\psi$ disimpulkan dari $\\psi$ ditangani sama, dengan mengganti $\\varphi$ menjadi $\\psi$.",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta}\\,\\land\\mathrm{L}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Disjungsi Kanan",
+        "body": "Inferensi terakhir adalah $\\lor\\mathrm{R}$. Ada dua varian: $\\varphi \\lor \\psi$ bisa disimpulkan di kanan dari $\\varphi$ atau dari $\\psi$ di sisi kanan premis. Pada varian pertama, $\\pi$ berakhir dengan premis $\\Gamma \\Rightarrow \\Delta, \\varphi$ dan kesimpulan $\\Gamma \\Rightarrow \\Delta, \\varphi \\lor \\psi$. Kini $\\Theta = \\Gamma$ dan $\\Xi = \\Delta, \\varphi \\lor \\psi$. Perhatikan sebuah valuasi $\\mathfrak{v}$. Karena $\\Gamma \\Rightarrow \\Delta, \\varphi$ sahih, (a) $\\mathfrak{v} \\vDash \\varphi$, (b) $\\mathfrak{v} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (c) $\\mathfrak{v} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$. Pada kasus (a), $\\mathfrak{v} \\vDash \\varphi \\lor \\psi$. Pada kasus (b), ada $\\chi \\in \\Gamma$ sehingga $\\mathfrak{v} \\nvDash \\chi$. Pada kasus (c), ada $\\chi \\in \\Delta$ sehingga $\\mathfrak{v} \\vDash \\chi$. Jadi pada setiap kasus $\\mathfrak{v}$ memenuhi $\\Gamma \\Rightarrow \\Delta, \\varphi \\lor \\psi$, yaitu $\\Theta \\Rightarrow \\Xi$. Karena $\\mathfrak{v}$ sebarang, $\\Theta \\Rightarrow \\Xi$ sahih. Kasus ketika $\\varphi \\lor \\psi$ disimpulkan dari $\\psi$ ditangani sama, dengan mengganti $\\varphi$ menjadi $\\psi$.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\lor \\psi}\\,\\lor\\mathrm{R}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Implikasi Kanan",
+        "body": "Inferensi terakhir adalah $\\to\\mathrm{R}$. Maka $\\pi$ berakhir dengan premis $\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi$ dan kesimpulan $\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi$. Sekali lagi, hipotesis induksi mengatakan bahwa premisnya sahih; kita ingin menunjukkan bahwa kesimpulannya juga sahih. Misalkan $\\mathfrak{v}$ sebarang. Karena $\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi$ sahih, paling sedikit satu dari kasus berikut terjadi: (a) $\\mathfrak{v} \\nvDash \\varphi$, (b) $\\mathfrak{v} \\vDash \\psi$, (c) $\\mathfrak{v} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (d) $\\mathfrak{v} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$. Pada kasus (a) dan (b), $\\mathfrak{v} \\vDash \\varphi \\to \\psi$, jadi ada $\\chi \\in \\Delta, \\varphi \\to \\psi$ sehingga $\\mathfrak{v} \\vDash \\chi$. Pada kasus (c), untuk suatu $\\chi \\in \\Gamma$, $\\mathfrak{v} \\nvDash \\chi$. Pada kasus (d), untuk suatu $\\chi \\in \\Delta$, $\\mathfrak{v} \\vDash \\chi$. Pada setiap kasus $\\mathfrak{v}$ memenuhi $\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi$, yaitu $\\Theta \\Rightarrow \\Xi$. Karena $\\mathfrak{v}$ sebarang, $\\Theta \\Rightarrow \\Xi$ sahih.",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi}\\,\\to\\mathrm{R}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Potong",
+        "body": "Sekarang kita perhatikan inferensi yang mungkin dengan dua premis.\nInferensi terakhir adalah potong. Maka $\\pi$ berakhir dengan premis $\\Gamma \\Rightarrow \\Delta, \\varphi$ dan $\\varphi, \\Pi \\Rightarrow \\Lambda$, dan kesimpulan $\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$. Misalkan $\\mathfrak{v}$ sebuah valuasi. Menurut hipotesis induksi, kedua premis sahih, jadi $\\mathfrak{v}$ memenuhi kedua premis. Kita bedakan dua kasus: (a) $\\mathfrak{v} \\nvDash \\varphi$ dan (b) $\\mathfrak{v} \\vDash \\varphi$. Pada kasus (a), agar $\\mathfrak{v}$ memenuhi premis kiri, ia harus memenuhi $\\Gamma \\Rightarrow \\Delta$. Tetapi maka ia juga memenuhi kesimpulan. Pada kasus (b), agar $\\mathfrak{v}$ memenuhi premis kanan, ia harus memenuhi $\\Pi \\Rightarrow \\Lambda$. Sekali lagi, $\\mathfrak{v}$ memenuhi kesimpulan.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\varphi, \\Pi \\Rightarrow \\Lambda}{\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda}\\,\\mathrm{Cut}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Konjungsi Kanan",
+        "body": "Inferensi terakhir adalah $\\land\\mathrm{R}$. Maka $\\pi$ berakhir dengan premis $\\Gamma \\Rightarrow \\Delta, \\varphi$ dan $\\Gamma \\Rightarrow \\Delta, \\psi$, dan kesimpulan $\\Gamma \\Rightarrow \\Delta, \\varphi \\land \\psi$. Perhatikan sebuah valuasi $\\mathfrak{v}$. Bila $\\mathfrak{v}$ memenuhi $\\Gamma \\Rightarrow \\Delta$, selesai. Jadi misalkan tidak. Karena $\\Gamma \\Rightarrow \\Delta, \\varphi$ sahih menurut hipotesis induksi, $\\mathfrak{v} \\vDash \\varphi$. Begitu pula, karena $\\Gamma \\Rightarrow \\Delta, \\psi$ sahih, $\\mathfrak{v} \\vDash \\psi$. Tetapi maka $\\mathfrak{v} \\vDash \\varphi \\land \\psi$.\nInferensi terakhir adalah $\\lor\\mathrm{L}$: latihan.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\land \\psi}\\,\\land\\mathrm{R}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Implikasi Kiri",
+        "body": "Inferensi terakhir adalah $\\to\\mathrm{L}$. Maka $\\pi$ berakhir dengan premis $\\Gamma \\Rightarrow \\Delta, \\varphi$ dan $\\psi, \\Pi \\Rightarrow \\Lambda$, dan kesimpulan $\\varphi \\to \\psi, \\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$. Sekali lagi, perhatikan sebuah valuasi $\\mathfrak{v}$ dan misalkan $\\mathfrak{v}$ tidak memenuhi $\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$. Kita harus menunjukkan bahwa $\\mathfrak{v} \\nvDash \\varphi \\to \\psi$. Bila $\\mathfrak{v}$ tidak memenuhi $\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$, ia tidak memenuhi $\\Gamma \\Rightarrow \\Delta$ maupun $\\Pi \\Rightarrow \\Lambda$. Karena $\\Gamma \\Rightarrow \\Delta, \\varphi$ sahih, kita mendapat $\\mathfrak{v} \\vDash \\varphi$. Karena $\\psi, \\Pi \\Rightarrow \\Lambda$ sahih, kita mendapat $\\mathfrak{v} \\nvDash \\psi$. Tetapi maka $\\mathfrak{v} \\nvDash \\varphi \\to \\psi$, dan itulah yang ingin kita tunjukkan.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\psi, \\Pi \\Rightarrow \\Lambda}{\\varphi \\to \\psi, \\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda}\\,\\to\\mathrm{L}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Lengkapi bukti Teorema Kesehatan."
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat 1",
+        "body": "Bila $\\vdash \\varphi$, maka $\\varphi$ tautologi.",
+        "formula": "\\vdash \\varphi \\;\\Longrightarrow\\; \\varphi \\text{ tautologi}"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat 2",
+        "body": "Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$.\nBukti. Bila $\\Gamma \\vdash \\varphi$, maka untuk suatu himpunan bagian berhingga $\\Gamma_0 \\subseteq \\Gamma$, ada derivasi dari $\\Gamma_0 \\Rightarrow \\varphi$. Menurut Teorema Kesehatan, setiap valuasi $\\mathfrak{v}$ membuat salah suatu $\\psi \\in \\Gamma_0$ atau membuat benar $\\varphi$. Karena itu, bila $\\mathfrak{v} \\vDash \\Gamma$, maka juga $\\mathfrak{v} \\vDash \\varphi$.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat 3",
+        "body": "Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten.\nBukti. Kita buktikan kontraposisinya. Misalkan $\\Gamma$ tidak konsisten. Maka ada $\\Gamma_0 \\subseteq \\Gamma$ yang berhingga dan derivasi dari $\\Gamma_0 \\Rightarrow {}$. Menurut Teorema Kesehatan, $\\Gamma_0 \\Rightarrow {}$ sahih. Dengan kata lain, untuk setiap valuasi $\\mathfrak{v}$, ada $\\chi \\in \\Gamma_0$ sehingga $\\mathfrak{v} \\nvDash \\chi$, dan karena $\\Gamma_0 \\subseteq \\Gamma$, $\\chi$ itu juga di $\\Gamma$. Jadi tak ada $\\mathfrak{v}$ yang memenuhi $\\Gamma$, dan $\\Gamma$ tidak terpenuhkan.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\text{ konsisten}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Akibat 1 Langsung",
+        "body": "Naskah tidak menuliskan bukti Akibat 1. Menurut bagian Gagasan Teori Bukti, $\\vdash \\varphi$ berarti sekuen $\\;\\Rightarrow \\varphi$ terturunkan. Menurut Teorema Kesehatan sekuen itu sahih. Karena antesedennya kosong, satu-satunya saksi yang mungkin adalah $\\varphi$ di suksedens, jadi $\\mathfrak{v} \\vDash \\varphi$ untuk setiap $\\mathfrak{v}$. Itulah arti tautologi. Akibat 1 juga kasus khusus Akibat 2 dengan $\\Gamma = \\emptyset$: setiap valuasi membuat benar semua formula di himpunan kosong.",
+        "formula": "{} \\Rightarrow \\varphi \\text{ sahih} \\iff \\forall \\mathfrak{v}\\;\\; \\mathfrak{v} \\vDash \\varphi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Kunci Latihan: Negasi Kanan dan Disjungsi Kiri",
+        "body": "Di luar naskah. Kasus $\\lnot\\mathrm{R}$: premis $\\varphi, \\Gamma \\Rightarrow \\Delta$, kesimpulan $\\Gamma \\Rightarrow \\Delta, \\lnot \\varphi$. Untuk sebarang $\\mathfrak{v}$, premis yang sahih memberi (a) $\\mathfrak{v} \\nvDash \\varphi$, (b) $\\mathfrak{v} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (c) $\\mathfrak{v} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$. Pada (a), $\\mathfrak{v} \\vDash \\lnot \\varphi$ dan $\\lnot \\varphi$ di suksedens kesimpulan. Pada (b) dan (c), saksinya terbawa tanpa berubah.\nKasus $\\lor\\mathrm{L}$: premis $\\varphi, \\Gamma \\Rightarrow \\Delta$ dan $\\psi, \\Gamma \\Rightarrow \\Delta$, kesimpulan $\\varphi \\lor \\psi, \\Gamma \\Rightarrow \\Delta$. Bila $\\mathfrak{v}$ memenuhi $\\Gamma \\Rightarrow \\Delta$, selesai. Bila tidak, premis pertama memaksa $\\mathfrak{v} \\nvDash \\varphi$ dan premis kedua memaksa $\\mathfrak{v} \\nvDash \\psi$. Maka $\\mathfrak{v} \\nvDash \\varphi \\lor \\psi$, dan formula itu di anteseden kesimpulan.",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\Gamma \\Rightarrow \\Delta, \\lnot \\varphi}\\,\\lnot\\mathrm{R} \\qquad \\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta \\qquad \\psi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\lor \\psi, \\Gamma \\Rightarrow \\Delta}\\,\\lor\\mathrm{L}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pelengkap: Kontraksi, Penukaran, dan Sekuen Awal Lain",
+        "body": "Di luar naskah. Bukti di naskah membahas pelemahan tetapi tidak menyebut kontraksi dan penukaran. Kontraksi mengubah $\\varphi, \\varphi, \\Gamma \\Rightarrow \\Delta$ menjadi $\\varphi, \\Gamma \\Rightarrow \\Delta$ (dan cerminnya di kanan); penukaran mengubah urutan dua formula yang bersebelahan. Dalam kedua kasus, formula yang muncul di setiap sisi tetap sama, hanya banyak salinan atau urutannya yang berubah. Definisi \"memenuhi\" hanya bertanya apakah suatu formula ada di suatu sisi, jadi setiap saksi untuk premis tetap saksi untuk kesimpulan. Bila sekuen awal juga mencakup $\\bot \\Rightarrow {}$ dan $\\;\\Rightarrow \\top$, seperti dalam sebagian versi naskah, keduanya sahih: tidak ada valuasi yang membuat $\\bot$ benar, dan setiap valuasi membuat $\\top$ benar.",
+        "formula": "\\dfrac{\\varphi, \\varphi, \\Gamma \\Rightarrow \\Delta}{\\varphi, \\Gamma \\Rightarrow \\Delta}\\,\\mathrm{CL} \\qquad \\dfrac{\\Gamma, \\varphi, \\psi, \\Pi \\Rightarrow \\Delta}{\\Gamma, \\psi, \\varphi, \\Pi \\Rightarrow \\Delta}\\,\\mathrm{XL}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Sisi yang Kosong",
+        "body": "Langsung dari definisi. Valuasi memenuhi $\\;\\Rightarrow \\Delta$ tepat ketika ia membuat benar suatu formula di $\\Delta$, dan memenuhi $\\Gamma \\Rightarrow {}$ tepat ketika ia membuat salah suatu formula di $\\Gamma$. Ini cocok dengan bacaan intuitif dari bagian Aturan dan Derivasi: $\\;\\Rightarrow \\Delta$ berlaku bila $\\psi_1 \\lor \\dots \\lor \\psi_n$ berlaku, dan $\\Gamma \\Rightarrow {}$ berlaku bila $\\lnot(\\varphi_1 \\land \\dots \\land \\varphi_m)$ berlaku. Sekuen kosong $\\;\\Rightarrow {}$ tidak dipenuhi valuasi mana pun, jadi menurut Teorema Kesehatan ia tidak terturunkan."
+      },
+      {
+        "kind": "ex",
+        "tag": "novice",
+        "title": "Contoh: Memeriksa Dua Sekuen",
+        "body": "Di luar naskah. $p_0 \\land p_1 \\Rightarrow p_0$ sahih: bila $p_0$ benar, kesimpulan menjadi saksi; bila $p_0$ salah, anggapan $p_0 \\land p_1$ salah dan menjadi saksi. Sekuen itu juga terturunkan dari $p_0 \\Rightarrow p_0$ dengan $\\land\\mathrm{L}$. Sebaliknya, $p_0 \\lor p_1 \\Rightarrow p_0$ tidak dipenuhi valuasi dengan $p_0$ salah dan $p_1$ benar, jadi tidak sahih.",
+        "formula": "\\dfrac{p_0 \\Rightarrow p_0}{p_0 \\land p_1 \\Rightarrow p_0}\\,\\land\\mathrm{L}; \\qquad \\mathfrak{v}(p_0) = \\mathbb{F}, \\mathfrak{v}(p_1) = \\mathbb{T}: \\; p_0 \\lor p_1 \\Rightarrow p_0 \\text{ tidak dipenuhi}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Kesehatan sebagai Alat Menolak",
+        "body": "Di luar naskah. Kontraposisi Teorema Kesehatan: bila sebuah sekuen tidak sahih, ia tidak terturunkan. Mencari derivasi bisa lama, tetapi satu valuasi yang tidak memenuhi sekuen sudah cukup untuk memastikan bahwa derivasinya tidak ada. Dari contoh di atas, $p_0 \\lor p_1 \\Rightarrow p_0$ tidak punya derivasi $\\mathbf{LK}$, jadi $p_0 \\lor p_1 \\nvdash p_0$. Begitu pula, Akibat 3 dibaca terbalik: untuk tahu bahwa sebuah himpunan konsisten, cukup tunjukkan satu valuasi yang memenuhinya. Misalnya $\\{p_0, p_0 \\to p_1\\}$ konsisten karena valuasi yang membuat $p_0$ dan $p_1$ benar memenuhinya.",
+        "formula": "\\mathfrak{v} \\text{ tidak memenuhi } \\Theta \\Rightarrow \\Xi \\;\\Longrightarrow\\; \\Theta \\Rightarrow \\Xi \\text{ tidak terturunkan}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Aturan yang Tidak Sehat",
+        "body": "Di luar naskah. Andaikan $\\mathbf{LK}$ ditambah aturan: dari $\\Gamma \\Rightarrow \\Delta, \\varphi \\lor \\psi$ simpulkan $\\Gamma \\Rightarrow \\Delta, \\varphi$. Bukti kesehatan gagal untuk aturan ini, sebab dari $\\mathfrak{v} \\vDash \\varphi \\lor \\psi$ tidak bisa disimpulkan $\\mathfrak{v} \\vDash \\varphi$. Dan kegagalan itu nyata: dari $p_1 \\Rightarrow p_1$, langkah $\\lor\\mathrm{R}$ memberi $p_1 \\Rightarrow p_0 \\lor p_1$, lalu aturan baru memberi $p_1 \\Rightarrow p_0$, yang tidak dipenuhi valuasi dengan $p_1$ benar dan $p_0$ salah. Sistem yang diperluas itu tidak sehat. Bukti kesehatan dengan demikian juga berfungsi sebagai saringan bagi aturan baru: setiap aturan harus membawa premis sahih ke kesimpulan sahih.",
+        "formula": "\\dfrac{\\dfrac{p_1 \\Rightarrow p_1}{p_1 \\Rightarrow p_0 \\lor p_1}\\,\\lor\\mathrm{R}}{p_1 \\Rightarrow p_0}\\,(\\text{tidak sehat})"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Arah Sebaliknya",
+        "body": "Kesehatan hanya menjamin satu arah: yang terturunkan pasti sahih. Arah sebaliknya, bahwa setiap sekuen sahih terturunkan, atau bahwa $\\Gamma \\vDash \\varphi$ membawa $\\Gamma \\vdash \\varphi$, adalah kelengkapan. Di bagian Gagasan Teori Bukti naskah menyebut bahwa ditemukannya kesamaan gagasan teori bukti dan gagasan semantik adalah penemuan penting, dan bahwa itulah isi teorema kesehatan dan teorema kelengkapan. Kelengkapan dibuktikan di bab Kelengkapan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Menara Lampu Senja di Kaimana",
+        "body": "Di dermaga Kaimana, Menara Lampu Senja menyalakan baris-baris lampu janji: syarat di kiri, hasil di kanan, yaitu sekuen $\\Gamma \\Rightarrow \\Delta$. Setiap senja menentukan apakah angin selatan kencang ($p_0$), air surut ($p_1$), dan langit barat cerah ($p_2$), yaitu sebuah valuasi. Sebuah janji ditepati pada suatu senja bila ada syarat yang tidak terjadi atau ada hasil yang terjadi, dan sahih bila ditepati di setiap senja. Selvi memeriksa lampu pangkal $\\varphi \\Rightarrow \\varphi$ dan setiap aturan mesin penurun, lalu menyimpulkan dengan induksi bahwa setiap lampu yang bisa menyala sahih. Dari situ terpetik tiga permintaan Mama Ester: lampu tanpa syarat benar setiap senja, kesimpulan dari aturan pelabuhan berlaku setiap kali aturan-aturan itu berlaku, dan lampu merah tanpa hasil tak menyala untuk aturan yang bisa berlaku bersama. Usul Bapa Markus ditolak karena satu senja di depan Pulau Venu."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Soundness}\n\n\\begin{explain}\n!!^a{derivation} system, such as the sequent calculus, is \\emph{sound}\nif it cannot !!{derive} things that do not actually hold.  Soundness is\nthus a kind of guaranteed safety property for !!{derivation} systems.\nDepending on which proof theoretic property is in question, we would\nlike to know for instance, that\n\\begin{enumerate}\n\\item every !!{derivable}~$!A$ is a tautology;\n\\item if !!a{sentence} is !!{derivable} from some others, it is also a\n  consequence of them;\n\\item if a set of !!{sentence}s is inconsistent, it is unsatisfiable.\n\\end{enumerate}\n\\end{explain}\n\n\\begin{defn}\n!!^a{valuation}~$\\pAssign{v}$ \\emph{satisfies} a sequent\n$\\Gamma \\Sequent \\Delta$ iff either\n$\\pSat/{v}{!A}$ for some $!A \\in \\Gamma$ or\n$\\pSat{v}{!A}$ for some $!A \\in \\Delta$.\n\nA sequent is \\emph{valid} iff every !!{valuation}~$\\pAssign{v}$\nsatisfies it.\n\\end{defn}\n\n\\begin{thm}[Soundness]\n\\ollabel{thm:sequent-soundness} If $\\Log{LK}$ !!{derive}s $\\Theta\n\\Sequent \\Xi$, then $\\Theta \\Sequent \\Xi$ is valid.\n\\end{thm}\n\n\\begin{proof}\nLet $\\pi$ be !!a{derivation} of $\\Theta \\Sequent \\Xi$. We proceed by\ninduction on the number of inferences~$n$ in~$\\pi$.\n\nIf the number of inferences is~$0$, then $\\pi$ consists only of an\ninitial sequent. Every initial sequent $!A \\Sequent !A$ is obviously\nvalid, since for every $\\pAssign{v}$, either\n$\\pSat/{v}{!A}$ or $\\pSat{v}{!A}$.\n...\n\\end{proof}\n\n\\begin{cor}\n\\ollabel{cor:weak-soundness}\nIf $\\Proves !A$ then $!A$ is a tautology.\n\\end{cor}\n\n\\begin{cor}\n\\ollabel{cor:entailment-soundness}\nIf $\\Gamma \\Proves !A$ then $\\Gamma \\Entails !A$.\n\\end{cor}\n\n\\begin{cor}\n\\ollabel{cor:consistency-soundness}\nIf $\\Gamma$ is satisfiable, then it is consistent.\n\\end{cor}",
+    "sourceExcerpts": [
+      {
+        "heading": "Soundness as Safety",
+        "text": "A derivation system is sound if it cannot derive things that do not actually hold; soundness is a guaranteed safety property. If it fails, the system derives too much."
+      },
+      {
+        "heading": "Valid Sequents",
+        "text": "A valuation satisfies a sequent iff it makes some formula in the antecedent false or some formula in the succedent true. A sequent is valid iff every valuation satisfies it.",
+        "formula": "\\mathfrak{v} \\nvDash \\varphi \\text{ for some } \\varphi \\in \\Gamma \\;\\text{ or }\\; \\mathfrak{v} \\vDash \\varphi \\text{ for some } \\varphi \\in \\Delta"
+      },
+      {
+        "heading": "Soundness Theorem",
+        "text": "If LK derives a sequent, the sequent is valid. The proof is by induction on the number of inferences, distinguishing cases by the lowermost inference.",
+        "formula": "\\mathbf{LK} \\vdash \\Theta \\Rightarrow \\Xi \\;\\Longrightarrow\\; \\Theta \\Rightarrow \\Xi \\text{ valid}"
+      },
+      {
+        "heading": "Corollaries",
+        "text": "Every theorem is a tautology; derivability implies entailment; every satisfiable set is consistent.",
+        "formula": "\\vdash \\varphi \\Rightarrow \\vDash \\varphi; \\quad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi"
+      }
+    ]
+  }
+}

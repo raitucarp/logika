@@ -46,6 +46,20 @@ import { PRASYARAT_FORMULA_TOPIC } from "./prasyarat-formula";
 import { BARISAN_PEMBENTUKAN_TOPIC } from "./barisan-pembentukan";
 import { VALUASI_DAN_KETERPENUHAN_TOPIC } from "./valuasi-dan-keterpenuhan";
 import { GAGASAN_SEMANTIK_TOPIC } from "./gagasan-semantik";
+import { MENGAPA_DERIVASI_TOPIC } from "./mengapa-derivasi";
+import { SEKILAS_KALKULUS_SEKUEN_TOPIC } from "./sekilas-kalkulus-sekuen";
+import { SEKILAS_DEDUKSI_ALAMI_TOPIC } from "./sekilas-deduksi-alami";
+import { SEKILAS_TABLO_TOPIC } from "./sekilas-tablo";
+import { SEKILAS_DERIVASI_AKSIOMATIK_TOPIC } from "./sekilas-derivasi-aksiomatik";
+import { ATURAN_DAN_DERIVASI_SEKUEN_TOPIC } from "./aturan-dan-derivasi-sekuen";
+import { ATURAN_PERAKIT_SEKUEN_TOPIC } from "./aturan-perakit-sekuen";
+import { ATURAN_STRUKTURAL_SEKUEN_TOPIC } from "./aturan-struktural-sekuen";
+import { DERIVASI_SEKUEN_TOPIC } from "./derivasi-sekuen";
+import { CONTOH_DERIVASI_SEKUEN_TOPIC } from "./contoh-derivasi-sekuen";
+import { GAGASAN_TEORI_BUKTI_SEKUEN_TOPIC } from "./gagasan-teori-bukti-sekuen";
+import { KETERTURUNAN_DAN_KONSISTENSI_SEKUEN_TOPIC } from "./keterturunan-dan-konsistensi-sekuen";
+import { KETERTURUNAN_DAN_PERAKIT_SEKUEN_TOPIC } from "./keterturunan-dan-perakit-sekuen";
+import { KESEHATAN_SEKUEN_TOPIC } from "./kesehatan-sekuen";
 
 export const PILOT_TOPICS: Record<string, TopicContent> = {
   ekstensionalitas: EKSTENSIONALITAS_TOPIC,
@@ -95,6 +109,20 @@ export const PILOT_TOPICS: Record<string, TopicContent> = {
   "barisan-pembentukan": BARISAN_PEMBENTUKAN_TOPIC,
   "valuasi-dan-keterpenuhan": VALUASI_DAN_KETERPENUHAN_TOPIC,
   "gagasan-semantik": GAGASAN_SEMANTIK_TOPIC,
+  "mengapa-derivasi": MENGAPA_DERIVASI_TOPIC,
+  "sekilas-kalkulus-sekuen": SEKILAS_KALKULUS_SEKUEN_TOPIC,
+  "sekilas-deduksi-alami": SEKILAS_DEDUKSI_ALAMI_TOPIC,
+  "sekilas-tablo": SEKILAS_TABLO_TOPIC,
+  "sekilas-derivasi-aksiomatik": SEKILAS_DERIVASI_AKSIOMATIK_TOPIC,
+  "aturan-dan-derivasi-sekuen": ATURAN_DAN_DERIVASI_SEKUEN_TOPIC,
+  "aturan-perakit-sekuen": ATURAN_PERAKIT_SEKUEN_TOPIC,
+  "aturan-struktural-sekuen": ATURAN_STRUKTURAL_SEKUEN_TOPIC,
+  "derivasi-sekuen": DERIVASI_SEKUEN_TOPIC,
+  "contoh-derivasi-sekuen": CONTOH_DERIVASI_SEKUEN_TOPIC,
+  "gagasan-teori-bukti-sekuen": GAGASAN_TEORI_BUKTI_SEKUEN_TOPIC,
+  "keterturunan-dan-konsistensi-sekuen": KETERTURUNAN_DAN_KONSISTENSI_SEKUEN_TOPIC,
+  "keterturunan-dan-perakit-sekuen": KETERTURUNAN_DAN_PERAKIT_SEKUEN_TOPIC,
+  "kesehatan-sekuen": KESEHATAN_SEKUEN_TOPIC,
 };
 
 export function getTopicContentBySlug(slug: string): TopicContent | undefined {

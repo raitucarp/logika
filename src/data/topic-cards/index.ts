@@ -46,6 +46,20 @@ import prasyaratFormula from "./prasyarat-formula.json";
 import barisanPembentukan from "./barisan-pembentukan.json";
 import valuasiDanKeterpenuhan from "./valuasi-dan-keterpenuhan.json";
 import gagasanSemantik from "./gagasan-semantik.json";
+import mengapaDerivasi from "./mengapa-derivasi.json";
+import sekilasKalkulusSekuen from "./sekilas-kalkulus-sekuen.json";
+import sekilasDeduksiAlami from "./sekilas-deduksi-alami.json";
+import sekilasTablo from "./sekilas-tablo.json";
+import sekilasDerivasiAksiomatik from "./sekilas-derivasi-aksiomatik.json";
+import aturanDanDerivasiSekuen from "./aturan-dan-derivasi-sekuen.json";
+import aturanPerakitSekuen from "./aturan-perakit-sekuen.json";
+import aturanStrukturalSekuen from "./aturan-struktural-sekuen.json";
+import derivasiSekuen from "./derivasi-sekuen.json";
+import contohDerivasiSekuen from "./contoh-derivasi-sekuen.json";
+import gagasanTeoriBuktiSekuen from "./gagasan-teori-bukti-sekuen.json";
+import keterturunanDanKonsistensiSekuen from "./keterturunan-dan-konsistensi-sekuen.json";
+import keterturunanDanPerakitSekuen from "./keterturunan-dan-perakit-sekuen.json";
+import kesehatanSekuen from "./kesehatan-sekuen.json";
 
 /** A card's own title and blurb on one topic's contents page. */
 export interface TopicCard {
@@ -114,6 +128,20 @@ const TOPIC_CARDS: Record<string, TopicCards> = {
   "barisan-pembentukan": barisanPembentukan,
   "valuasi-dan-keterpenuhan": valuasiDanKeterpenuhan,
   "gagasan-semantik": gagasanSemantik,
+  "mengapa-derivasi": mengapaDerivasi,
+  "sekilas-kalkulus-sekuen": sekilasKalkulusSekuen,
+  "sekilas-deduksi-alami": sekilasDeduksiAlami,
+  "sekilas-tablo": sekilasTablo,
+  "sekilas-derivasi-aksiomatik": sekilasDerivasiAksiomatik,
+  "aturan-dan-derivasi-sekuen": aturanDanDerivasiSekuen,
+  "aturan-perakit-sekuen": aturanPerakitSekuen,
+  "aturan-struktural-sekuen": aturanStrukturalSekuen,
+  "derivasi-sekuen": derivasiSekuen,
+  "contoh-derivasi-sekuen": contohDerivasiSekuen,
+  "gagasan-teori-bukti-sekuen": gagasanTeoriBuktiSekuen,
+  "keterturunan-dan-konsistensi-sekuen": keterturunanDanKonsistensiSekuen,
+  "keterturunan-dan-perakit-sekuen": keterturunanDanPerakitSekuen,
+  "kesehatan-sekuen": kesehatanSekuen,
 };
 
 export const topicCardsFor = (sectionSlug: string): TopicCards | undefined => TOPIC_CARDS[sectionSlug];
