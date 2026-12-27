@@ -1,13 +1,23 @@
-import { map } from "lodash-es";
+import { filter, map } from "lodash-es";
 import type { Metadata } from "next";
-import type { FormatDefinition, PartNode, SectionNode } from "@/data/catalog/types";
+import type { ChapterNode, FormatDefinition, PartNode, SectionNode } from "@/data/catalog/types";
 import type { TopicContent } from "@/data/topic-schema";
 import { getSectionFormats, getSectionUrl } from "@/data/catalog";
-import seoCopy from "@/data/copy/seo.json";
 import { buildPageMetadata, type PageType } from "./page-metadata";
 import { breadcrumbJsonLinkedData, faqJsonLinkedData, learningResourceJsonLinkedData } from "./json-linked-data";
-import { formatCrumbs, partCrumbs, sectionCrumbs } from "./page-crumbs";
-import { formatCopy, pageLinkOf, partCopy, partPath, searchTitle, sectionDescription, slashed } from "./route-seo-copy";
+import { courseJsonLinkedData } from "./course-json-linked-data";
+import { chapterLinkOf, formatCrumbs, partCrumbs, sectionCrumbs, sectionParentLinkOf } from "./page-crumbs";
+import {
+  formatCopy,
+  formatTitles,
+  pageLinkOf,
+  partCopy,
+  partPath,
+  sectionDescription,
+  sectionTitles,
+  slashed,
+} from "./route-seo-copy";
+import { clampDescription } from "./search-snippet";
 import { markdownPathFor } from "./urls";
 import type { TexConceptItem } from "@/components/footnote/ConceptCard";
 
@@ -16,12 +26,13 @@ export interface RouteSeo {
   readonly jsonLinkedData: object[];
 }
 
-const { sectionTitleSuffix, formatTitleSeparator } = seoCopy.pages;
 const FAQ_FORMAT_SLUG = "faq";
 
 const readLabel = ({ label }: TexConceptItem) => label;
 
 const conceptLabelsOf = (topic: TopicContent | undefined) => map(topic?.concepts, readLabel);
+
+const isLiveChapter = ({ status }: ChapterNode) => status === "live";
 
 const formatLinkOf = (section: SectionNode) => (formatDefinition: FormatDefinition) => {
   const { slug } = formatDefinition;
@@ -32,43 +43,39 @@ const formatLinkOf = (section: SectionNode) => (formatDefinition: FormatDefiniti
 };
 
 export function partSeo(part: PartNode): RouteSeo {
-  const { slug, title: partTitle, description: partDescription, realmName } = part;
+  const { slug, title: partTitle, description: partDescription, realmName, chapters } = part;
   const ownCopy = partCopy(part);
   const title = ownCopy?.title ?? partTitle;
-  const description = ownCopy?.description ?? partDescription;
+  const description = clampDescription(ownCopy?.description ?? partDescription);
   const path = partPath(part);
   const imageKey = slug;
   const imageAlt = realmName;
   const pageMetadataInput = { title, description, path, imageKey, imageAlt };
   const metadata = buildPageMetadata(pageMetadataInput);
   const crumbs = partCrumbs(part);
+  const hasPart = map(filter(chapters, isLiveChapter), chapterLinkOf);
+  const courseInput = { name: partTitle, description, path, imageKey, hasPart };
   const breadcrumbLinkedData = breadcrumbJsonLinkedData(crumbs);
-  const jsonLinkedData = [breadcrumbLinkedData];
+  const courseLinkedData = courseJsonLinkedData(courseInput);
+  const jsonLinkedData = [breadcrumbLinkedData, courseLinkedData];
   return { metadata, jsonLinkedData };
 }
-
-const partLinkOf = (part: PartNode) => {
-  const { title } = part;
-  const path = partPath(part);
-  return pageLinkOf(title, path);
-};
 
 export function sectionSeo(part: PartNode, section: SectionNode, topic?: TopicContent): RouteSeo {
   const { slug, title: sectionTitle } = section;
   const sectionUrl = getSectionUrl(section);
   const path = slashed(sectionUrl);
-  const description = sectionDescription(section);
-  const title = `${searchTitle(section)}${sectionTitleSuffix}`;
+  const description = clampDescription(sectionDescription(section));
+  const { full: socialTitle, search: title } = sectionTitles(section);
   const imageKey = slug;
   const imageAlt = sectionTitle;
   const markdownPath = topic ? markdownPathFor(path) : undefined;
-  const pageMetadataInput = { title, description, path, imageKey, imageAlt, markdownPath };
+  const pageMetadataInput = { title, socialTitle, description, path, imageKey, imageAlt, markdownPath };
   const metadata = buildPageMetadata(pageMetadataInput);
-  const partLink = partLinkOf(part);
   const crumbs = sectionCrumbs(part, section);
   const name = sectionTitle;
   const teaches = conceptLabelsOf(topic);
-  const isPartOf = partLink;
+  const isPartOf = sectionParentLinkOf(part, section);
   const hasPart = map(getSectionFormats(section), formatLinkOf(section));
   const sourceUrl = topic?.githubUrl;
   const learningResourceInput = { name, description, path, imageKey, teaches, isPartOf, hasPart, sourceUrl };
@@ -91,17 +98,18 @@ export function formatSeo(
   const sectionUrl = getSectionUrl(section);
   const sectionPath = slashed(sectionUrl);
   const { label, note } = formatCopy(formatDefinition);
-  const title = `${searchTitle(section)}${formatTitleSeparator}${label}`;
-  const description = `${sectionDescription(section)} ${note}`;
+  const { full: socialTitle, search: title } = formatTitles(section, label);
+  // The note leads because it is what tells the formats of one topic apart; the cut then falls on the shared part.
+  const description = clampDescription(`${note} ${sectionDescription(section)}`);
   const imageKey = sectionSlug;
   const imageAlt = sectionTitle;
   const type: PageType = "article";
   const markdownPath = topic ? markdownPathFor(sectionPath) : undefined;
-  const pageMetadataInput = { title, description, path, imageKey, imageAlt, type, markdownPath };
+  const pageMetadataInput = { title, socialTitle, description, path, imageKey, imageAlt, type, markdownPath };
   const metadata = buildPageMetadata(pageMetadataInput);
   const sectionLink = pageLinkOf(sectionTitle, sectionPath);
   const crumbs = formatCrumbs(part, section, formatDefinition);
-  const name = title;
+  const name = socialTitle;
   const resourceType = label;
   const teaches = conceptLabelsOf(topic);
   const isPartOf = sectionLink;

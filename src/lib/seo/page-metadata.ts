@@ -8,6 +8,8 @@ export type PageType = "website" | "article";
 
 interface PageMetadataInput {
   readonly title: string;
+  /** Longer headline for share cards, which have room for it; defaults to the title. */
+  readonly socialTitle?: string;
   readonly description: string;
   /** Root-relative canonical path, with trailing slash (the site uses trailingSlash). */
   readonly path: string;
@@ -62,6 +64,7 @@ const alternatesOf = (canonical: string, markdownPath: string | undefined) => {
 export function buildPageMetadata(pageMetadataInput: PageMetadataInput): Metadata {
   const {
     title: headline,
+    socialTitle = headline,
     description,
     path,
     imageKey,
@@ -73,7 +76,7 @@ export function buildPageMetadata(pageMetadataInput: PageMetadataInput): Metadat
   const openGraphImage = openGraphImageFor(imageKey);
   const alt = imageAlt ?? siteImageAlt;
   const image = { ...openGraphImage, alt };
-  const socialCardInput = { headline, absoluteTitle, description, path, image, type };
+  const socialCardInput = { headline: socialTitle, absoluteTitle, description, path, image, type };
   const { openGraph, twitter } = socialCardsOf(socialCardInput);
   const absolute = headline;
   const title = absoluteTitle ? { absolute } : headline;

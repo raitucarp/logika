@@ -13,7 +13,7 @@ export interface Crumb {
 
 export type PageLink = Required<Crumb>;
 
-interface LearningResourceInput {
+export interface LearningResourceInput {
   readonly name: string;
   readonly description: string;
   readonly path: string;
@@ -43,7 +43,7 @@ interface PublisherOfInput {
 }
 
 const publisherOf = ({ name, url }: PublisherOfInput) => ({ "@type": "Person", name, url });
-const PUBLISHER = publisherOf(seoCopy.publisher);
+export const PUBLISHER = publisherOf(seoCopy.publisher);
 
 const listItemOf = (crumb: Crumb, index: number) => {
   const { name, path } = crumb;

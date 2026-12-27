@@ -9,11 +9,13 @@ import { topicCardsFor } from "@/data/topic-cards";
 import type { Crumb, PageLink } from "./json-linked-data";
 import { HOME_CRUMB, crumbOf, pageLinkOf, partPath, slashed } from "./route-seo-copy";
 
-const partLinkOf = (part: PartNode): PageLink => pageLinkOf(part.title, partPath(part));
+export const partLinkOf = (part: PartNode): PageLink => pageLinkOf(part.title, partPath(part));
 
-const chapterLinkOf = (chapter: ChapterNode): PageLink => pageLinkOf(chapter.title, slashed(getChapterUrl(chapter)));
+export const chapterLinkOf = (chapter: ChapterNode): PageLink =>
+  pageLinkOf(chapter.title, slashed(getChapterUrl(chapter)));
 
-const sectionLinkOf = (section: SectionNode): PageLink => pageLinkOf(section.title, slashed(getSectionUrl(section)));
+export const sectionLinkOf = (section: SectionNode): PageLink =>
+  pageLinkOf(section.title, slashed(getSectionUrl(section)));
 
 /** The chapter a topic belongs to; every topic in the catalog has one. */
 const chapterOf = ({ partSlug, chapterSlug }: SectionNode): ChapterNode | undefined =>
@@ -22,6 +24,12 @@ const chapterOf = ({ partSlug, chapterSlug }: SectionNode): ChapterNode | undefi
 const chapterLinksOf = (section: SectionNode): readonly PageLink[] => {
   const chapter = chapterOf(section);
   return chapter ? [chapterLinkOf(chapter)] : [];
+};
+
+/** The page a topic sits directly under, the same one its breadcrumb names: the chapter, else the part. */
+export const sectionParentLinkOf = (part: PartNode, section: SectionNode): PageLink => {
+  const chapter = chapterOf(section);
+  return chapter ? chapterLinkOf(chapter) : partLinkOf(part);
 };
 
 /**

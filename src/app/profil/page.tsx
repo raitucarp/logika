@@ -17,11 +17,16 @@ const CLASS_NAMES = {
   title: "mt-2 font-display text-4xl font-bold sm:text-5xl",
 } as const;
 
-export const metadata: Metadata = buildPageMetadata({
-  title: metadataTitle,
-  description: metadataDescription,
-  path: SITE_ROUTES.profile,
-});
+/**
+ * The page is drawn from progress kept in the reader's own browser, so a crawler only sees an empty shell. Keep it out
+ * of the index (and the sitemap) but let crawlers follow its links.
+ */
+const ROBOTS = { index: false, follow: true };
+
+export const metadata: Metadata = {
+  ...buildPageMetadata({ title: metadataTitle, description: metadataDescription, path: SITE_ROUTES.profile }),
+  robots: ROBOTS,
+};
 
 const ProfileHeading = () => (
   <header className={CLASS_NAMES.heading}>
