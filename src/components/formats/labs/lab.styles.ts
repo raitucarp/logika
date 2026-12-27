@@ -32,12 +32,15 @@ export const lab = {
     },
     defaultVariants: { tone: "hint" },
   }),
-  /** Segmented switch (e.g. spice / number label mode). */
+  /** Segmented switch (e.g. spice / number label mode); each item is at least 44 px tall, the touch floor on phones. */
   segment: cva("flex items-center gap-1.5 rounded-full bg-elevated p-1"),
-  segmentItem: cva("cursor-pointer rounded-full px-3.5 py-1 text-xs font-semibold transition-all", {
-    variants: { active: { true: "bg-surface", false: "bg-transparent" } },
-    defaultVariants: { active: false },
-  }),
+  segmentItem: cva(
+    "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-3.5 py-1 text-xs font-semibold transition-all",
+    {
+      variants: { active: { true: "bg-surface", false: "bg-transparent" } },
+      defaultVariants: { active: false },
+    }
+  ),
   /** Single-choice toggle tiles (rules, sample numbers, masks, n-buttons). */
   toggle: cva("cursor-pointer transition-all", {
     variants: {
@@ -57,12 +60,15 @@ export const lab = {
     ],
     defaultVariants: { active: false, shape: "pill", outlined: false },
   }),
-  /** Multi-select member chips; `fill: "data"` takes its colour from inline style. */
-  memberToggle: cva("cursor-pointer border text-xs transition-all", {
+  /**
+   * Multi-select member chips; `fill: "data"` takes its colour from inline style. At least 44 px tall for touch,
+   * and a one-letter chip is as wide as it is tall.
+   */
+  memberToggle: cva("inline-flex min-h-11 cursor-pointer items-center justify-center border text-xs transition-all", {
     variants: {
       active: { true: "", false: "bg-surface border-line" },
       shape: {
-        letter: "rounded-lg px-2.5 py-1 font-mono-code font-bold",
+        letter: "min-w-11 rounded-lg px-2.5 py-1 font-mono-code font-bold",
         mono: "rounded-xl px-3.5 py-1.5 font-mono-code font-bold",
         label: "rounded-xl px-3 py-1.5 font-semibold",
       },

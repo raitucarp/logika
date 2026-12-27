@@ -58,11 +58,20 @@ interface PlainButtonProps extends BlockProps {
   readonly title?: string;
   readonly label?: string;
   readonly onPress: () => void;
+  /** Set only on toggles: whether it is on, read out as "pressed", since colour alone does not say so. */
+  readonly isPressed?: boolean;
 }
 
 /** A button that only runs its handler: never submits a form. */
-export const PlainButton = ({ className, title, label, onPress, children }: PlainButtonProps) => (
-  <button type={BUTTON_TYPE} title={title} aria-label={label} className={className} onClick={onPress}>
+export const PlainButton = ({ className, title, label, onPress, isPressed, children }: PlainButtonProps) => (
+  <button
+    type={BUTTON_TYPE}
+    title={title}
+    aria-label={label}
+    aria-pressed={isPressed}
+    className={className}
+    onClick={onPress}
+  >
     {children}
   </button>
 );

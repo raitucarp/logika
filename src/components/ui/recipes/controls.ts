@@ -26,9 +26,13 @@ export const pill = cva("inline-flex items-center gap-1 rounded-full", {
   defaultVariants: { tone: "primary", size: "md", weight: "semibold", caps: false, mono: false },
 });
 
-/** Buttons & button-like links. */
+/**
+ * Buttons & button-like links. The focus ring is solid accent on a paper-coloured gap: a half-strength ring on
+ * Tailwind's default white gap measured about 2.2:1 on the paper, below the 3:1 a focus indicator needs.
+ * Every size except `inline` is at least 44 px tall, the touch floor on phones.
+ */
 export const button = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-45",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-45",
   {
     variants: {
       variant: {
@@ -41,16 +45,16 @@ export const button = cva(
         link: "underline underline-offset-4 text-primary",
       },
       size: {
-        xs: "h-7 px-3 text-[11px]",
-        sm: "h-8 px-3.5 text-xs",
-        cta: "px-5 py-2.5 text-xs",
-        md: "h-10 px-5 text-sm",
-        /** Padded (not fixed-height) md: 42px tall CTA pills. */
-        mdPadded: "px-5 py-2.5 text-sm",
+        xs: "min-h-11 px-3 text-[11px]",
+        sm: "min-h-11 px-3.5 text-xs",
+        cta: "min-h-11 px-5 py-2.5 text-xs",
+        md: "min-h-11 px-5 text-sm",
+        /** Padded (not fixed-height) md CTA pills, held at the 44 px touch floor. */
+        mdPadded: "min-h-11 px-5 py-2.5 text-sm",
         lg: "px-6 py-3.5 text-sm",
-        block: "w-full px-4 py-2 text-xs",
+        block: "min-h-11 w-full px-4 py-2 text-xs",
         xl: "h-12 px-7 text-base",
-        icon: "h-9 w-9 p-0",
+        icon: "size-11 p-0",
         inline: "p-0 text-sm",
       },
     },
@@ -63,24 +67,30 @@ export const button = cva(
 
 export type ButtonVariants = VariantProps<typeof button>;
 
-/** Toggle chips (filters, segmented choices). */
-export const chip = cva("rounded-full font-semibold transition-all cursor-pointer", {
-  variants: {
-    active: {
-      true: "bg-primary text-on-accent",
-      false: "bg-elevated text-ink-soft",
+/** Toggle chips (filters, segmented choices), at least 44 px tall for touch. Callers set `aria-pressed` too. */
+export const chip = cva(
+  "inline-flex min-h-11 items-center justify-center rounded-full font-semibold transition-all cursor-pointer",
+  {
+    variants: {
+      active: {
+        true: "bg-primary text-on-accent",
+        false: "bg-elevated text-ink-soft",
+      },
+      size: {
+        sm: "px-3 py-1 text-xs",
+        md: "px-4 py-1.5 text-sm",
+      },
     },
-    size: {
-      sm: "px-3 py-1 text-xs",
-      md: "px-4 py-1.5 text-sm",
-    },
-  },
-  defaultVariants: { active: false, size: "sm" },
-});
+    defaultVariants: { active: false, size: "sm" },
+  }
+);
 
-/** Text inputs. */
+/**
+ * Text inputs. The border is ink at 55% (45% by night), about 3.7:1 on the paper; the shared line token is only
+ * 1.7:1, too faint to show where the field is. Focus turns it solid accent with a soft ring around it.
+ */
 export const field = cva(
-  "w-full rounded-xl border border-line-strong bg-canvas text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-primary/60",
+  "w-full rounded-xl border border-ink/55 bg-canvas text-sm text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/35 dark:border-ink/45",
   {
     variants: {
       size: { sm: "px-3 py-1.5", md: "px-4 py-2" },

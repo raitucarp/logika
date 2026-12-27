@@ -51,7 +51,8 @@ export function ValueNode({ onPick, value, picked }: ValueNodeProps) {
       onPick(value.y);
     }
   };
-  const haloFill = picked === value.y ? "var(--accent-gold)" : "transparent";
+  const isPickedValue = picked === value.y;
+  const haloFill = isPickedValue ? "var(--accent-gold)" : "transparent";
   const valueFill =
     value.inWindow.length > 1 ? "color-mix(in srgb, var(--accent-gold) 35%, var(--bg-surface))" : "var(--bg-surface)";
   const valueDash = value.status === "outside" || value.status === "miss" ? "4 3" : undefined;
@@ -60,6 +61,7 @@ export function ValueNode({ onPick, value, picked }: ValueNodeProps) {
       role={BUTTON_ROLE}
       tabIndex={IN_TAB_ORDER}
       aria-label={String(value.y)}
+      aria-pressed={isPickedValue}
       className={functionKind.node()}
       onClick={pickValue}
       onKeyDown={pressValue}

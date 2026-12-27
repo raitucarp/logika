@@ -84,9 +84,16 @@ export function CutUnionPanel({ words, legend }: CutUnionPanelProps) {
   const renderModeButton = (modeOption: ModeOption) => {
     const chooseMode = () => setMode(modeOption);
     const modeLabel = modeOption === "finite" ? words.finiteLabel : words.endless.label;
-    const modeButtonClassName = lab.toggle({ active: mode === modeOption, outlined: true });
+    const isChosen = mode === modeOption;
+    const modeButtonClassName = lab.toggle({ active: isChosen, outlined: true });
     return (
-      <button key={modeOption} type={BUTTON_TYPE} onClick={chooseMode} className={modeButtonClassName}>
+      <button
+        key={modeOption}
+        type={BUTTON_TYPE}
+        onClick={chooseMode}
+        aria-pressed={isChosen}
+        className={modeButtonClassName}
+      >
         {modeLabel}
       </button>
     );

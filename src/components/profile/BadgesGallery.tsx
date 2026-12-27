@@ -82,12 +82,14 @@ function FilterTabs({ category, setCategory, isEarnedOnly, toggleEarnedOnly, ear
   const earnedPerCategory = countBy(earnedBadges, "category");
   const isShowingAll = category === null;
   const showAll = () => setCategory(null);
+  const allTabClassName = chip({ active: isShowingAll });
   const renderCategoryTab = ({ id, name }: BadgeCategory) => {
     const tabLabel = `${name} ${earnedPerCategory[id] ?? 0}/${TOTAL_PER_CATEGORY[id] ?? 0}`;
     const isChosen = category === id;
     const showCategory = () => setCategory(id);
+    const tabClassName = chip({ active: isChosen });
     return (
-      <button key={id} type={BUTTON_TYPE} className={chip({ active: isChosen })} onClick={showCategory}>
+      <button key={id} type={BUTTON_TYPE} className={tabClassName} aria-pressed={isChosen} onClick={showCategory}>
         {tabLabel}
       </button>
     );
@@ -95,7 +97,7 @@ function FilterTabs({ category, setCategory, isEarnedOnly, toggleEarnedOnly, ear
   const categoryTabs = map(BADGE_CATEGORIES, renderCategoryTab);
   return (
     <div className={badgesGalleryStyles.tabs()}>
-      <button type={BUTTON_TYPE} className={chip({ active: isShowingAll })} onClick={showAll}>
+      <button type={BUTTON_TYPE} className={allTabClassName} aria-pressed={isShowingAll} onClick={showAll}>
         {copy.all}
       </button>
       {categoryTabs}

@@ -2,8 +2,9 @@ import { cva } from "class-variance-authority";
 
 export const topicToolbar = {
   root: cva("mb-6 flex flex-wrap items-center gap-3"),
+  /** The whole box shows focus: a solid accent border, since a half-strength one was only 2.2:1 on the paper. */
   search: cva(
-    "flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface px-4 shadow-sm transition-colors focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20 sm:max-w-md"
+    "flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface px-4 shadow-sm transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40 sm:max-w-md"
   ),
   input: cva(
     "min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-muted [&::-webkit-search-cancel-button]:hidden"

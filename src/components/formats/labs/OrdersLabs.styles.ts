@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { DRAWN_NODE_LOOKS } from "./drawn-node-focus";
 
 /** Looks used only by the orders labs ("Tangga Candi Berundak"); the arrow-graph looks come from `prop`. */
 export const order = {
@@ -20,7 +21,7 @@ export const order = {
   failLine: cva("font-semibold text-primary"),
   hasseFrame: cva("space-y-2 rounded-2xl border border-line bg-canvas p-3"),
   hasseSvg: cva("h-auto w-full select-none"),
-  hasseNode: cva("cursor-pointer outline-none"),
+  hasseNode: cva(DRAWN_NODE_LOOKS.pressable),
   verdict: cva("space-y-2 rounded-2xl border p-4 text-sm leading-relaxed", {
     variants: {
       tone: {

@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { DRAWN_NODE_FOCUS } from "./drawn-node-focus";
 
 /** Looks used only by the directed-graph labs (spice-harbour network). */
 export const graph = {
@@ -8,7 +9,7 @@ export const graph = {
   frameTitle: cva("text-xs font-bold uppercase tracking-wider text-ink-muted"),
   graphSvg: cva("h-auto w-full select-none"),
   hint: cva("text-center text-xs leading-relaxed text-ink-muted"),
-  node: cva("outline-none transition-opacity", {
+  node: cva([DRAWN_NODE_FOCUS, "transition-opacity"], {
     variants: {
       readOnly: { true: "cursor-default", false: "cursor-pointer" },
       isInVertexSet: { true: "", false: "opacity-45" },

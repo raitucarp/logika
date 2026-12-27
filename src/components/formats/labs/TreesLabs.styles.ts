@@ -1,9 +1,10 @@
 import { cva } from "class-variance-authority";
+import { DRAWN_NODE_FOCUS } from "./drawn-node-focus";
 
 /** Looks used only by the trees labs ("Beringin Silsilah"); layout rows and notes come from `prop`. */
 export const tree = {
   svg: cva("h-auto w-full select-none"),
-  knot: cva("outline-none", {
+  knot: cva(DRAWN_NODE_FOCUS, {
     variants: { readOnly: { true: "cursor-default", false: "cursor-pointer" } },
     defaultVariants: { readOnly: false },
   }),

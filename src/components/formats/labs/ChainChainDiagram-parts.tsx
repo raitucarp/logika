@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { DRAWN_NODE_LOOKS } from "./drawn-node-focus";
 import { LAB_LOOKS } from "./lab-looks";
 
 export type ChainColumn = "firstSet" | "secondSet" | "thirdSet";
@@ -94,14 +95,15 @@ export function ChainNode({ column, id, y, isPicked, isLit, onNode }: ChainNodeP
   };
   const clickNode = () => onNode?.(column, id);
   const button = onNode
-    ? { role: "button", tabIndex: 0, className: "cursor-pointer outline-none", onKeyDown: pressNode }
-    : { className: "outline-none" };
+    ? { role: "button", tabIndex: 0, className: DRAWN_NODE_LOOKS.pressable, onKeyDown: pressNode }
+    : { className: DRAWN_NODE_LOOKS.still };
+  const pressedState = onNode ? isPicked : undefined;
   const haloFill = isPicked ? HUE.gold : "transparent";
   const discFill = isLit ? "color-mix(in srgb, var(--accent-gold) 35%, var(--bg-surface))" : "var(--bg-surface)";
   const discStroke = isPicked || isLit ? HUE.gold : HUE.ink;
   const nodeLabelY = y + 5.5;
   return (
-    <g aria-label={id} {...button} onClick={clickNode}>
+    <g aria-label={id} aria-pressed={pressedState} {...button} onClick={clickNode}>
       <circle cx={X[column]} cy={y} {...CHAIN_CHAIN_STEPS.halo} fill={haloFill} />
       <circle cx={X[column]} cy={y} {...CHAIN_CHAIN_STEPS.disc} fill={discFill} stroke={discStroke} />
       <text x={X[column]} y={nodeLabelY} {...CHAIN_CHAIN_STEPS.nodeLabel}>

@@ -74,6 +74,7 @@ export function MaterialNode({ verdict, id, isShared, isReadOnly, onRug, press, 
 export function DancerNode({ isReadOnly, onDancer, id, press, selected, rowIndex, name }: DancerNodeProps) {
   const nodeRole = isReadOnly ? undefined : "button";
   const nodeTabIndex = isReadOnly ? undefined : 0;
+  const dancerPressed = isReadOnly ? undefined : selected === id;
   const clickDancer = () => onDancer?.(id);
   const chooseDancer = () => onDancer?.(id);
   const pressDancer = isReadOnly ? undefined : press(chooseDancer);
@@ -86,6 +87,7 @@ export function DancerNode({ isReadOnly, onDancer, id, press, selected, rowIndex
       role={nodeRole}
       tabIndex={nodeTabIndex}
       aria-label={name}
+      aria-pressed={dancerPressed}
       className={functionKind.node({ readOnly: isReadOnly })}
       onClick={clickDancer}
       onKeyDown={pressDancer}

@@ -50,10 +50,11 @@ function Swatch({ swatchColor }: SwatchProps) {
 
 export function ModeOptions({ theme, updateTheme }: AppearanceOptionsProps) {
   const renderModeButton = ({ id, label }: ModePreset) => {
-    const optionClassName = appearanceDrawerStyles.option({ layout: "mode", active: theme.mode === id });
+    const isChosen = theme.mode === id;
+    const optionClassName = appearanceDrawerStyles.option({ layout: "mode", active: isChosen });
     const chooseMode = () => updateTheme({ mode: id });
     return (
-      <ChoiceButton key={id} onChoose={chooseMode} className={optionClassName}>
+      <ChoiceButton key={id} onChoose={chooseMode} isPressed={isChosen} className={optionClassName}>
         <ModeIcon mode={id} />
         {label}
       </ChoiceButton>
@@ -74,7 +75,7 @@ function PaletteButton({ palette, theme, updateTheme }: PaletteButtonProps) {
   const choosePalette = () => updateTheme({ palette: id });
   const swatches = map(swatch, swatchOf);
   return (
-    <ChoiceButton onChoose={choosePalette} className={optionClassName}>
+    <ChoiceButton onChoose={choosePalette} isPressed={isChosen} className={optionClassName}>
       <div className={CLASS_NAMES.palette}>
         <div className={CLASS_NAMES.swatches}>{swatches}</div>
         <div>
@@ -103,7 +104,7 @@ function FontButton({ font, theme, updateTheme }: FontButtonProps) {
   const optionClassName = appearanceDrawerStyles.option({ layout: "font", active: isChosen });
   const chooseFont = () => updateTheme({ font: id });
   return (
-    <ChoiceButton onChoose={chooseFont} className={optionClassName}>
+    <ChoiceButton onChoose={chooseFont} isPressed={isChosen} className={optionClassName}>
       <div>
         <div className={CLASS_NAMES.fontName}>{name}</div>
         <div className={CLASS_NAMES.fontSample}>{sample}</div>
@@ -121,10 +122,11 @@ export function FontOptions(optionsProps: AppearanceOptionsProps) {
 
 export function ScaleOptions({ theme, updateTheme }: AppearanceOptionsProps) {
   const renderScale = ({ id, label }: ScalePreset) => {
-    const optionClassName = appearanceDrawerStyles.option({ layout: "scale", active: theme.textScale === id });
+    const isChosen = theme.textScale === id;
+    const optionClassName = appearanceDrawerStyles.option({ layout: "scale", active: isChosen });
     const chooseScale = () => updateTheme({ textScale: id });
     return (
-      <ChoiceButton key={id} onChoose={chooseScale} className={optionClassName}>
+      <ChoiceButton key={id} onChoose={chooseScale} isPressed={isChosen} className={optionClassName}>
         {label}
       </ChoiceButton>
     );

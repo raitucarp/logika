@@ -26,9 +26,16 @@ export const fabel = {
       defaultVariants: { variant: "outline" },
     }
   ),
-  dot: cva("h-2.5 cursor-pointer rounded-full transition-all", {
-    variants: { active: { true: "w-[26px] bg-primary", false: "w-2.5 bg-line-strong" } },
-    defaultVariants: { active: false },
-  }),
+  /**
+   * A page dot: the button is a 44 px square for the finger, and the dot itself (10 px, or a 26 px bar for the
+   * current page) is drawn inside it, so the look stays small while the target meets the touch floor.
+   */
+  dot: cva(
+    "flex size-11 cursor-pointer items-center justify-center rounded-full before:block before:h-2.5 before:rounded-full before:transition-all before:content-['']",
+    {
+      variants: { active: { true: "before:w-[26px] before:bg-primary", false: "before:w-2.5 before:bg-line-strong" } },
+      defaultVariants: { active: false },
+    }
+  ),
   moral: cva("mt-2 font-display text-lg font-medium sm:text-xl"),
 };

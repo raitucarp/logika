@@ -29,6 +29,7 @@ export function SpellingNode({
     .otherwise(constant("var(--accent-gold)"));
   const nodeRole = isReadOnly ? undefined : "button";
   const nodeTabIndex = isReadOnly ? undefined : 0;
+  const spellingPressed = isReadOnly ? undefined : selected === id;
   const clickSpelling = () => onSpelling?.(id);
   const chooseSpelling = () => onSpelling?.(id);
   const pressSpelling = isReadOnly ? undefined : press(chooseSpelling);
@@ -44,6 +45,7 @@ export function SpellingNode({
       role={nodeRole}
       tabIndex={nodeTabIndex}
       aria-label={name}
+      aria-pressed={spellingPressed}
       className={inverse.node({ readOnly: isReadOnly })}
       onClick={clickSpelling}
       onKeyDown={pressSpelling}

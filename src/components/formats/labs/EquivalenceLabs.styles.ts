@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { DRAWN_NODE_FOCUS } from "./drawn-node-focus";
 
 /** Looks used only by the equivalence-relation labs ("Kampung Sekerabat"). */
 export const equivalence = {
@@ -6,7 +7,7 @@ export const equivalence = {
   graphFrame: cva("space-y-2 rounded-2xl border border-line bg-canvas p-3"),
   graphSvg: cva("h-auto w-full select-none"),
   graphHint: cva("text-center text-xs leading-relaxed text-ink-muted"),
-  node: cva("outline-none", {
+  node: cva(DRAWN_NODE_FOCUS, {
     variants: { readOnly: { true: "cursor-default", false: "cursor-pointer" } },
     defaultVariants: { readOnly: false },
   }),

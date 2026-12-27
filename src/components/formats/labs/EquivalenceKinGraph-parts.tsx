@@ -43,6 +43,7 @@ export function HouseMark({ at, house, selected, colorOf, isReadOnly, onNodeClic
   const color = colorOf(house.id);
   const houseRole = isReadOnly ? undefined : "button";
   const houseTabIndex = isReadOnly ? undefined : 0;
+  const housePressed = isReadOnly ? undefined : isSelected;
   const clickHouse = () => onNodeClick?.(house.id);
   const pressHouse = isReadOnly ? undefined : press(house.id);
   const haloFill = isSelected ? GHOST : "transparent";
@@ -55,6 +56,7 @@ export function HouseMark({ at, house, selected, colorOf, isReadOnly, onNodeClic
       role={houseRole}
       tabIndex={houseTabIndex}
       aria-label={house.name}
+      aria-pressed={housePressed}
       className={equivalence.node({ readOnly: isReadOnly })}
       onClick={clickHouse}
       onKeyDown={pressHouse}

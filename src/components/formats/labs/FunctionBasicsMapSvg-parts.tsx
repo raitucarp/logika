@@ -59,6 +59,7 @@ export function MemberDot({
   const { x, y } = spot;
   const pressThis = onPress ? () => onPress(id) : undefined;
   const button = onPress ? { role: "button", tabIndex: 0 } : {};
+  const pressedState = onPress ? isPicked : undefined;
   const ring = { r: radius + 5, strokeDasharray: isLonely ? "4 3" : undefined };
   const dotRing = isPicked || isLonely ? <circle cx={x} cy={y} {...FUNCTION_BASICS_MAP_SVG.ring} {...ring} /> : null;
   const dotFill = isReached
@@ -74,6 +75,7 @@ export function MemberDot({
     <g
       {...button}
       aria-label={name}
+      aria-pressed={pressedState}
       className={functionBasics.node({ readOnly: !onPress })}
       onClick={pressThis}
       onKeyDown={keyPress(pressThis)}

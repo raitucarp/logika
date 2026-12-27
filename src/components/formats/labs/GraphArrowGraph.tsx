@@ -83,6 +83,7 @@ export function GraphArrowGraph({
     const name = namePlacement(point);
     const harborRole = isReadOnly ? undefined : "button";
     const harborTabIndex = isReadOnly ? undefined : 0;
+    const harborPressed = isReadOnly ? undefined : isSelected;
     const clickHarbor = () => onNodeClick?.(harbor.id);
     const pressHarbor = isReadOnly ? undefined : press(harbor.id);
     const haloFill = isSelected ? "var(--accent-gold)" : "transparent";
@@ -97,6 +98,7 @@ export function GraphArrowGraph({
         role={harborRole}
         tabIndex={harborTabIndex}
         aria-label={harbor.name}
+        aria-pressed={harborPressed}
         className={graph.node({ readOnly: isReadOnly, isInVertexSet: isInVertices })}
         onClick={clickHarbor}
         onKeyDown={pressHarbor}

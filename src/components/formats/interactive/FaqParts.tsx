@@ -44,8 +44,9 @@ export function CategoryChips({ categories, selected, onSelect }: CategoryChipsP
   const renderChip = (category: string) => {
     const isSelected = selected === category;
     const selectCategory = () => onSelect(category);
+    const chipClassName = chip({ active: isSelected });
     return (
-      <PlainButton key={category} onPress={selectCategory} className={chip({ active: isSelected })}>
+      <PlainButton key={category} onPress={selectCategory} isPressed={isSelected} className={chipClassName}>
         {category}
       </PlainButton>
     );

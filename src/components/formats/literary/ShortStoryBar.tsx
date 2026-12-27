@@ -65,12 +65,14 @@ function ReadingControls() {
       const updateTextScale = (settings: ThemeSettings) => ({ ...settings, textScale: id });
       setTheme(updateTextScale);
     };
+    const isChosen = theme.textScale === id;
     return (
       <button
         key={id}
         type={BUTTON_TYPE}
         onClick={chooseScale}
-        className={shortStoryStyles.scale({ active: theme.textScale === id })}
+        aria-pressed={isChosen}
+        className={shortStoryStyles.scale({ active: isChosen })}
       >
         {compactLabel}
       </button>

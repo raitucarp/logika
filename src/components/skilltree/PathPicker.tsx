@@ -58,7 +58,7 @@ interface PathChipProps {
 }
 
 const PathChip = ({ name, isChosen, onChoose }: PathChipProps) => (
-  <button type={BUTTON_TYPE} className={chip({ active: isChosen })} onClick={onChoose}>
+  <button type={BUTTON_TYPE} className={chip({ active: isChosen })} aria-pressed={isChosen} onClick={onChoose}>
     {name}
   </button>
 );

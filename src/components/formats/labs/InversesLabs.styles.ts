@@ -1,9 +1,10 @@
 import { cva } from "class-variance-authority";
+import { DRAWN_NODE_FOCUS } from "./drawn-node-focus";
 
 /** Looks used only by the inverses labs ("Kamus Bolak-Balik Lontara"); layout looks come from `prop` and `lab`. */
 export const inverse = {
   diagramSvg: cva("h-auto w-full select-none"),
-  node: cva("outline-none", {
+  node: cva(DRAWN_NODE_FOCUS, {
     variants: { readOnly: { true: "cursor-default", false: "cursor-pointer" } },
     defaultVariants: { readOnly: false },
   }),

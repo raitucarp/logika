@@ -1,9 +1,10 @@
 import { cva } from "class-variance-authority";
+import { DRAWN_NODE_FOCUS } from "./drawn-node-focus";
 
 /** Looks used only by the kinds-of-functions labs ("Saf Penari Saman"); layout looks come from `prop`. */
 export const functionKind = {
   diagramSvg: cva("h-auto w-full select-none"),
-  node: cva("outline-none", {
+  node: cva(DRAWN_NODE_FOCUS, {
     variants: { readOnly: { true: "cursor-default", false: "cursor-pointer" } },
     defaultVariants: { readOnly: false },
   }),

@@ -98,6 +98,7 @@ export function PropArrowGraph({ stalls, relation, focus = null, selected = null
     const name = namePlacement(point);
     const stallRole = isReadOnly ? undefined : "button";
     const stallTabIndex = isReadOnly ? undefined : 0;
+    const stallPressed = isReadOnly ? undefined : isSelected;
     const clickStall = () => onNodeClick?.(stall.id);
     const pressStall = isReadOnly ? undefined : press(stall.id);
     const haloFill = isSelected ? "var(--accent-gold)" : "transparent";
@@ -110,6 +111,7 @@ export function PropArrowGraph({ stalls, relation, focus = null, selected = null
         role={stallRole}
         tabIndex={stallTabIndex}
         aria-label={stall.name}
+        aria-pressed={stallPressed}
         className={prop.node({ readOnly: isReadOnly })}
         onClick={clickStall}
         onKeyDown={pressStall}

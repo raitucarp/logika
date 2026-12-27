@@ -5,6 +5,7 @@ import { match } from "ts-pattern";
 import type { CountMember } from "@/data/schema/cantor-lab";
 import { MAP, type MapPoint } from "./function-basics-map-geometry";
 import { count } from "./CantorLabs.styles";
+import { DRAWN_NODE_LOOKS } from "./drawn-node-focus";
 import { constant } from "lodash-es";
 
 export const ARROW_COLORS = {
@@ -60,10 +61,11 @@ export function MemberDot(props: MemberDotProps) {
     : {
         role: "button",
         tabIndex: 0,
-        className: "cursor-pointer outline-none",
+        className: DRAWN_NODE_LOOKS.pressable,
         onClick: onPress,
         onKeyDown: onKeys(onPress),
       };
+  const pressedState = isFixed ? undefined : isPicked;
   const hoverDot = () => !isFixed && onHover(hoverKey);
   const clearHover = () => onHover(null);
   const halo = { r: radius + 5, strokeDasharray: isPicked ? undefined : "4 3" };
@@ -82,7 +84,13 @@ export function MemberDot(props: MemberDotProps) {
   const dotLabel = name || id;
   const dotLabelY = y + 4.5;
   return (
-    <g aria-label={dotLabel} {...button} onPointerEnter={hoverDot} onPointerLeave={clearHover}>
+    <g
+      aria-label={dotLabel}
+      aria-pressed={pressedState}
+      {...button}
+      onPointerEnter={hoverDot}
+      onPointerLeave={clearHover}
+    >
       {dotHalo}
       <circle cx={x} cy={y} r={radius} fill={dotFill} stroke={dotStroke} {...COUNT_ARROW_SVG.dot} />
       <text x={x} y={dotLabelY} {...COUNT_ARROW_SVG.dotLabel}>

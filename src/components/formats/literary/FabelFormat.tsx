@@ -24,7 +24,8 @@ const CLASS_NAMES = {
   title: heading({ level: "section", spacing: "normal" }),
   subtitle: text({ leading: "none", className: "mt-1.5" }),
   book: surface({ ambient: true, radius: "hero", className: "p-4 sm:p-6" }),
-  dots: "flex items-center gap-2",
+  /** No gap: each dot's 44 px button already spaces the dots apart. */
+  dots: "flex items-center",
   nextButton: fabelStyles.nav({ variant: "primary" }),
   moral: surface({ variant: "inset", padding: "base", className: "mx-auto mt-6 max-w-3xl text-center" }),
   moralLabel: fabelStyles.label({ tone: "secondary" }),

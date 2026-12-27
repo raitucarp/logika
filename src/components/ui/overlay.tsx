@@ -10,8 +10,9 @@ import { joinClassNames } from "@/lib/class-names";
 import { ICON_SIZES } from "./attributes";
 import navigationCopy from "@/data/copy/navigation.json";
 
+/** The highlighted item gets an accent wash and a solid inset ring: a 5% grey wash alone was 1.1:1 against the menu. */
 const dropdownItem = cva(
-  "relative flex cursor-pointer select-none items-center rounded-xl px-3 py-2 text-sm outline-none transition-colors focus:bg-black/5 dark:focus:bg-white/5 data-[disabled]:pointer-events-none data-[disabled]:opacity-45"
+  "relative flex cursor-pointer select-none items-center rounded-xl px-3 py-2 text-sm outline-none transition-colors focus:bg-primary/14 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary data-[disabled]:pointer-events-none data-[disabled]:opacity-45"
 );
 const sheet = {
   overlay: cva("fixed inset-0 z-50 bg-black/40 backdrop-blur-xs"),

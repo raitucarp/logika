@@ -29,20 +29,29 @@ export const activityHeatmap = {
   weekdayLabel: cva("pr-1 text-left font-normal", {
     variants: { shown: { true: "", false: "[&>span]:invisible" } },
   }),
-  /** The table cell keeps table layout; the square inside it carries the shade. */
-  cellSlot: cva("rounded-[3px] p-0 align-middle outline-none focus-visible:ring-2 focus-visible:ring-gold"),
-  /** Every square fills its cell, so the calendar reads as one tight block; the busiest days also get a rim. */
+  /**
+   * The table cell keeps table layout; the square inside it carries the shade. Focus and the chosen day use the
+   * darker gold meant for text: the bright gold was under 3:1 on the paper in two palettes.
+   */
+  cellSlot: cva(
+    "rounded-[3px] p-0 align-middle outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-ink)]"
+  ),
+  /**
+   * Every square fills its cell, so the calendar reads as one tight block; the busiest days also get a rim.
+   * Each shade with activity is at least 3:1 against the paper, and an empty day keeps a faint ink rim so it
+   * still reads as a square. Neighbouring shades cannot all differ by 3:1, so each cell's label carries its count.
+   */
   cell: cva("block rounded-[3px]", {
     variants: {
       inLegend: { true: "size-3", false: "aspect-square w-full" },
       level: {
-        0: "bg-ink/12",
-        1: "bg-primary/30",
-        2: "bg-primary/50",
-        3: "bg-primary/75",
+        0: "bg-ink/12 ring-1 ring-ink/55 ring-inset dark:ring-ink/45",
+        1: "bg-primary/70",
+        2: "bg-primary/80",
+        3: "bg-primary/90",
         4: "bg-primary ring-1 ring-ink/40 ring-inset",
       },
-      selected: { true: "outline-2 outline-offset-1 outline-gold", false: "" },
+      selected: { true: "outline-2 outline-offset-1 outline-[var(--gold-ink)]", false: "" },
     },
     defaultVariants: { inLegend: false },
   }),
