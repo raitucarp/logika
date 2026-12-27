@@ -23,12 +23,24 @@ export interface GlossaryCardData {
   readonly haystack: string;
 }
 
+/** The part of the book (its stage) a chapter belongs to. */
+export interface GlossaryPart {
+  readonly slug: string;
+  readonly order: number;
+  readonly title: string;
+}
+
 /** The entries one chapter introduces. */
 export interface GlossaryGroup {
   readonly slug: string;
   readonly title: string;
+  /** Counted from one across the whole glossary, in catalogue order. */
+  readonly number: number;
+  readonly part: GlossaryPart;
   readonly cards: readonly GlossaryCardData[];
 }
+
+type UnnumberedGroup = Omit<GlossaryGroup, "number">;
 
 interface SluggedTopic extends GlossaryTopic {
   readonly slug: string;
@@ -38,6 +50,7 @@ interface SluggedTopic extends GlossaryTopic {
 interface GlossaryChapter {
   readonly slug: string;
   readonly title: string;
+  readonly part: GlossaryPart;
   readonly topics: readonly SluggedTopic[];
 }
 
@@ -58,7 +71,7 @@ const cardOf = (entry: GlossaryEntry, topic: GlossaryTopic): GlossaryCardData =>
   return { entry, topic, haystack };
 };
 
-const groupOf = ({ slug, title, topics }: GlossaryChapter): GlossaryGroup | undefined => {
+const groupOf = ({ slug, title, part, topics }: GlossaryChapter): UnnumberedGroup | undefined => {
   const createUnsortedCard = (entry: GlossaryEntry) => {
     const sluggedTopic = find(topics, { slug: entry.topic });
     return sluggedTopic ? [cardOf(entry, omit(sluggedTopic, "slug"))] : [];
@@ -67,36 +80,50 @@ const groupOf = ({ slug, title, topics }: GlossaryChapter): GlossaryGroup | unde
   if (unsortedCards.length === 0) return undefined;
   const topicOrderOf = ({ entry }: GlossaryCardData) => findIndex(topics, { slug: entry.topic });
   const cards = sortBy(unsortedCards, topicOrderOf);
-  return { slug, title, cards };
+  return { slug, title, part, cards };
 };
 
-const publishedChapterOf = ({ slug, title: chapterTitle, sections }: ChapterNode): GlossaryChapter => {
+const publishedChapterOf = (
+  { slug, title: chapterTitle, sections }: ChapterNode,
+  part: GlossaryPart
+): GlossaryChapter => {
   const topicOf = (section: SectionNode): SluggedTopic => {
     const { slug: topicSlug, title, summary } = section;
     const href = getSectionUrl(section);
     return { slug: topicSlug, title, chapterTitle, href, summary };
   };
   const topics = map(sections, topicOf);
-  return { slug, title: chapterTitle, topics };
+  return { slug, title: chapterTitle, part, topics };
 };
 
-const upcomingChapterOf = ({ slug, title: chapterTitle, sections }: UpcomingChapter): GlossaryChapter => {
+const upcomingChapterOf = (
+  { slug, title: chapterTitle, sections }: UpcomingChapter,
+  part: GlossaryPart
+): GlossaryChapter => {
   const topicOf = ({ slug: topicSlug, title }: UpcomingSection): SluggedTopic => ({
     slug: topicSlug,
     title,
     chapterTitle,
   });
   const topics = map(sections, topicOf);
-  return { slug, title: chapterTitle, topics };
+  return { slug, title: chapterTitle, part, topics };
 };
 
 /** A part's published chapters, then the ones still being written, in catalogue order. */
-const chaptersOfPart = ({ slug: partSlug, chapters }: PartNode): GlossaryChapter[] => {
+const chaptersOfPart = ({ slug: partSlug, order, title, chapters }: PartNode): GlossaryChapter[] => {
+  const part: GlossaryPart = { slug: partSlug, order, title };
   const isOfPart = (chapter: UpcomingChapter) => chapter.partSlug === partSlug;
   const upcomingChapters = filter(UPCOMING_CHAPTERS, isOfPart);
-  return [...map(chapters, publishedChapterOf), ...map(upcomingChapters, upcomingChapterOf)];
+  const publishedOfPart = (chapter: ChapterNode) => publishedChapterOf(chapter, part);
+  const upcomingOfPart = (chapter: UpcomingChapter) => upcomingChapterOf(chapter, part);
+  return [...map(chapters, publishedOfPart), ...map(upcomingChapters, upcomingOfPart)];
+};
+
+const numberGroup = (group: UnnumberedGroup, index: number): GlossaryGroup => {
+  const number = index + 1;
+  return { ...group, number };
 };
 
 /** The whole glossary, chapter by chapter in catalogue order. */
 export const buildGlossaryGroups = (): GlossaryGroup[] =>
-  compact(map(flatMap(OPENLOGIC_PARTS, chaptersOfPart), groupOf));
+  map(compact(map(flatMap(OPENLOGIC_PARTS, chaptersOfPart), groupOf)), numberGroup);

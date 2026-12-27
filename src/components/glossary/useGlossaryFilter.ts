@@ -34,5 +34,6 @@ export function useGlossaryFilter(groups: readonly GlossaryGroup[]) {
   const shownGroups = useMemo(() => filterGroups(groups, deferredQuery, kind), [groups, deferredQuery, kind]);
   const readLength = ({ cards }: GlossaryGroup) => cards.length;
   const count = sumBy(shownGroups, readLength);
-  return { query, setQuery, kind, setKind, shownGroups, count };
+  const isSearching = trim(deferredQuery) !== NO_QUERY;
+  return { query, setQuery, kind, setKind, shownGroups, count, isSearching };
 }

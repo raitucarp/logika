@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { flatMap, map, filter } from "lodash-es";
+import { glossaryEntryPathOf } from "@/components/glossary/glossary-addresses";
 import { getChapterUrl, getLiveSections, getSectionFormats, getSectionUrl, OPENLOGIC_PARTS } from "@/data/catalog";
+import { GLOSSARY_ENTRIES, type GlossaryEntry } from "@/data/glossary";
 import siteCopy from "@/data/copy/site.json";
 import type { ChapterNode, FormatDefinition, PartNode, SectionNode } from "@/data/catalog/types";
 
@@ -32,6 +34,7 @@ const PART_PRIORITY = 0.85;
 const CHAPTER_PRIORITY = 0.88;
 const TOPIC_PRIORITY = 0.85;
 const FORMAT_PRIORITY = 0.8;
+const GLOSSARY_ENTRY_PRIORITY = 0.6;
 
 const isLive = ({ status }: PartNode) => status === "live";
 
@@ -60,8 +63,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const createTopicEntry = (section: SectionNode) => {
     const createFormatEntry = ({ slug }: FormatDefinition) =>
       entry(`${getSectionUrl(section, slug)}/`, "monthly", FORMAT_PRIORITY);
-    return [entry(`${getSectionUrl(section)}/`, "weekly", TOPIC_PRIORITY), ...map(getSectionFormats(section), createFormatEntry)];
+    return [
+      entry(`${getSectionUrl(section)}/`, "weekly", TOPIC_PRIORITY),
+      ...map(getSectionFormats(section), createFormatEntry),
+    ];
   };
   const topicEntries = flatMap(getLiveSections(), createTopicEntry);
-  return [...staticEntries, ...partEntries, ...chapterEntries, ...topicEntries];
+  const createGlossaryEntry = ({ id }: GlossaryEntry) =>
+    entry(glossaryEntryPathOf(id), "monthly", GLOSSARY_ENTRY_PRIORITY);
+  const glossaryEntries = map(GLOSSARY_ENTRIES, createGlossaryEntry);
+  return [...staticEntries, ...partEntries, ...chapterEntries, ...topicEntries, ...glossaryEntries];
 }

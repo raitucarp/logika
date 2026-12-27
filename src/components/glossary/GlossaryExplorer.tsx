@@ -1,60 +1,21 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
+import { flatMap, map, replace, trim } from "lodash-es";
 import pagesCopy from "@/data/copy/pages.json";
 import { trackActivity } from "@/lib/analytics/activity";
 import { useSearchReport } from "@/lib/analytics/use-search-report";
 import { glossary as glossaryStyles } from "./Glossary.styles";
-import { GlossaryCard } from "./GlossaryCard";
-import type { GlossaryGroup, GlossaryCardData } from "./glossaryData";
+import { stagesOf } from "./glossary-stages";
+import { GlossaryDeckControls } from "./GlossaryDeckControls";
+import type { GlossaryCardData, GlossaryGroup } from "./glossaryData";
+import { GlossaryStageChips, GlossaryStageList } from "./GlossaryStages";
 import { GlossaryToolbar } from "./GlossaryToolbar";
+import { useGlossaryDecks } from "./useGlossaryDecks";
 import { useGlossaryFilter, type EntryKind } from "./useGlossaryFilter";
-import { map, trim, replace } from "lodash-es";
+import { useGlossaryHash } from "./useGlossaryHash";
 
-const { chapterWord, jumpLabel, empty: emptyTemplate, emptyKind } = pagesCopy.kamus;
-
-interface GlossaryGroupsProps {
-  readonly groups: readonly GlossaryGroup[];
-}
-
-const anchorOf = ({ slug }: GlossaryGroup) => `bab-${slug}`;
-
-/** Links down the page, one for each chapter that still has entries to show. */
-function ChapterJumps({ groups }: GlossaryGroupsProps) {
-  const renderGroup = (group: GlossaryGroup) => {
-    const { slug, title } = group;
-    const chapterHref = `#${anchorOf(group)}`;
-    return (
-      <a key={slug} href={chapterHref} className={glossaryStyles.jump()}>
-        {title}
-      </a>
-    );
-  };
-  const jumpLinks = map(groups, renderGroup);
-  return (
-    <nav aria-label={jumpLabel} className={glossaryStyles.jumps()}>
-      {jumpLinks}
-    </nav>
-  );
-}
-
-const renderEntryCard = (card: GlossaryCardData) => <GlossaryCard key={card.entry.id} card={card} />;
-
-interface ChapterEntriesProps {
-  readonly group: GlossaryGroup;
-}
-
-function ChapterEntries({ group }: ChapterEntriesProps) {
-  const { title, cards } = group;
-  const chapterName = `${chapterWord} ${title}`;
-  const entryCards = map(cards, renderEntryCard);
-  return (
-    <section id={anchorOf(group)} className={glossaryStyles.group()}>
-      <h2 className={glossaryStyles.groupTitle()}>{chapterName}</h2>
-      <div className={glossaryStyles.grid()}>{entryCards}</div>
-    </section>
-  );
-}
+const { empty: emptyTemplate, emptyKind } = pagesCopy.kamus;
 
 interface NothingFoundProps {
   readonly query: string;
@@ -66,29 +27,42 @@ function NothingFound({ query }: NothingFoundProps) {
   return <p className={glossaryStyles.empty()}>{emptyLine}</p>;
 }
 
-interface EntryGroupsProps {
-  readonly children: React.ReactNode;
+const readSlug = ({ slug }: GlossaryGroup) => slug;
+const readCardId = ({ entry }: GlossaryCardData) => entry.id;
+const readCardIds = ({ cards }: GlossaryGroup) => map(cards, readCardId);
+
+interface GlossaryExplorerProps {
+  readonly groups: readonly GlossaryGroup[];
 }
 
-const EntryGroups = ({ children }: EntryGroupsProps) => <div className={glossaryStyles.groups()}>{children}</div>;
-
-/** The glossary with its search: every symbol and term, grouped by the chapter that introduces it. */
-export function GlossaryExplorer({ groups }: GlossaryGroupsProps) {
-  const { query, setQuery, kind, setKind, shownGroups, count } = useGlossaryFilter(groups);
+/** The glossary with its search: every symbol and term, as a deck of cards per chapter, under the stages of the book. */
+export function GlossaryExplorer({ groups }: GlossaryExplorerProps) {
+  const { query, setQuery, kind, setKind, shownGroups, count, isSearching } = useGlossaryFilter(groups);
   useSearchReport(query, count);
+  const { deckControl, openDeck, openAll, closeAll, forgetSearchClosures } = useGlossaryDecks(shownGroups, isSearching);
+  const entryIds = useMemo(() => flatMap(groups, readCardIds), [groups]);
+  const chapterSlugs = useMemo(() => map(groups, readSlug), [groups]);
+  const hashTargets = { entryIds, chapterSlugs, openDeck };
+  useGlossaryHash(hashTargets);
+  const stages = useMemo(() => stagesOf(shownGroups), [shownGroups]);
+  const changeQuery = (searchedText: string) => {
+    forgetSearchClosures();
+    setQuery(searchedText);
+  };
   const chooseKind = (chosenKind: EntryKind) => {
     trackActivity("filter", { entry_kind: chosenKind });
     setKind(chosenKind);
   };
   const isEmpty = count === 0;
-  const renderChapterSection = (group: GlossaryGroup) => <ChapterEntries key={group.slug} group={group} />;
-  const chapterSections = map(shownGroups, renderChapterSection);
-  const shownEntries = isEmpty ? <NothingFound query={query} /> : chapterSections;
+  const stageList = <GlossaryStageList stages={stages} deckControl={deckControl} isSearching={isSearching} />;
+  const shownEntries = isEmpty ? <NothingFound query={query} /> : stageList;
   return (
     <>
-      <GlossaryToolbar query={query} onQuery={setQuery} kind={kind} onKind={chooseKind} count={count} />
-      <ChapterJumps groups={shownGroups} />
-      <EntryGroups>{shownEntries}</EntryGroups>
+      <GlossaryToolbar query={query} onQuery={changeQuery} kind={kind} onKind={chooseKind} count={count}>
+        <GlossaryDeckControls onOpenAll={openAll} onCloseAll={closeAll} />
+      </GlossaryToolbar>
+      <GlossaryStageChips stages={stages} />
+      {shownEntries}
     </>
   );
 }

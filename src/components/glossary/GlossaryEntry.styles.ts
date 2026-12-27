@@ -1,0 +1,82 @@
+import { cva } from "class-variance-authority";
+
+/** At night the brown ink would sink into the dark card, so a thin paper-coloured halo traces it, slightly dimmed. */
+const INK_HALO =
+  "dark:[filter:brightness(0.92)_drop-shadow(0_0_1px_rgba(246,240,228,0.55))_drop-shadow(0_0_6px_rgba(246,240,228,0.12))]";
+
+/**
+ * An entry's own page. On a phone everything stacks, the specimen card first; from tablets on the specimen stands
+ * beside the text, and on wide screens it stays in view while the text scrolls.
+ */
+export const glossaryEntry = {
+  layout: cva("grid gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-start md:gap-8 lg:gap-12"),
+  specimenColumn: cva("xl:sticky xl:top-24"),
+  specimen: cva(
+    "paper-card relative flex flex-col items-center gap-3 rounded-3xl px-5 pb-7 pt-12 text-center sm:px-8 sm:pt-14"
+  ),
+  kind: cva(
+    "absolute left-4 top-4 rounded-full border border-line-strong px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-widest text-ink-soft"
+  ),
+  picture: cva(["size-44 sm:size-56 lg:size-64", INK_HALO]),
+  symbol: cva("max-w-full overflow-x-auto py-2 text-5xl leading-none sm:text-6xl"),
+  name: cva("font-display text-3xl font-bold leading-tight text-ink sm:text-4xl"),
+  english: cva("text-sm italic text-ink-muted"),
+  reading: cva("text-base text-ink-soft"),
+  readingWords: cva("font-semibold text-ink"),
+  details: cva("flex min-w-0 flex-col gap-5"),
+  block: cva("space-y-3 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6"),
+  blockHeading: cva("font-display text-xl font-bold text-ink"),
+  meaning: cva("block text-base leading-relaxed text-ink sm:text-lg [&_code]:whitespace-nowrap"),
+};
+
+/**
+ * The two ways in besides the meaning: a picture from daily life, and a short story. Each has its own tint and icon,
+ * so they read as two different kinds of help.
+ */
+export const glossaryStory = {
+  panel: cva("space-y-3 rounded-2xl border p-5 sm:p-6", {
+    variants: {
+      tone: {
+        comparison: "border-gold/40 bg-gold/8",
+        story: "border-primary/25 bg-primary/5",
+      },
+    },
+  }),
+  heading: cva("flex items-center gap-3 font-display text-xl font-bold text-ink"),
+  icon: cva("h-5 w-5"),
+  text: cva("block text-[0.9375rem] leading-7 text-ink-soft sm:text-base sm:leading-7"),
+};
+
+/** Related cards: a row to swipe through on a phone, a grid of two and then three columns on wider screens. */
+export const glossaryRelated = {
+  section: cva("space-y-4"),
+  heading: cva("font-display text-2xl font-bold text-ink"),
+  list: cva(
+    "-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3"
+  ),
+  item: cva("w-[72%] shrink-0 snap-start sm:w-[45%] md:w-auto"),
+};
+
+/** The previous and next entries in the glossary, as two large buttons. */
+export const glossarySiblings = {
+  row: cva("grid gap-3 sm:grid-cols-2"),
+  link: cva(
+    [
+      "group/sibling flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm transition-colors sm:p-5",
+      "hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+    ],
+    {
+      variants: {
+        direction: {
+          previous: "",
+          next: "flex-row-reverse text-right sm:col-start-2",
+        },
+      },
+    }
+  ),
+  icon: cva("h-5 w-5 shrink-0 text-primary"),
+  words: cva("flex min-w-0 flex-1 flex-col"),
+  label: cva("text-xs font-semibold uppercase tracking-widest text-ink-muted"),
+  name: cva("truncate font-display text-lg font-bold text-ink group-hover/sibling:text-primary"),
+  hint: cva("hidden text-center text-xs text-ink-muted md:block"),
+};

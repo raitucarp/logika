@@ -1,0 +1,83 @@
+import React from "react";
+import { PiCaretDownBold } from "react-icons/pi";
+import { DECORATIVE_ALT, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
+import type { GlossaryEntry } from "@/data/glossary";
+import { glossaryPictureSource } from "@/data/glossary-pictures";
+import { glossaryDeck as deckStyles } from "./GlossaryDeck.styles";
+
+/** The top card's picture is small and repeats the first card's own, so it only decorates. */
+const TOP_PICTURE_FRAME = { width: 72, height: 72, decoding: "async" } as const;
+const BACK_LAYERS = { far: "far", near: "near" } as const;
+
+interface TopCardProps {
+  readonly entry?: GlossaryEntry;
+}
+
+/** The deck's first card, face up: its picture and name. */
+function TopCard({ entry }: TopCardProps) {
+  const source = entry ? glossaryPictureSource(entry.id) : undefined;
+  const pictureClassName = deckStyles.topPicture();
+  const picture = source ? (
+    <img src={source} alt={DECORATIVE_ALT} {...TOP_PICTURE_FRAME} className={pictureClassName} />
+  ) : null;
+  const name = entry?.name;
+  return (
+    <span className={deckStyles.topCard()}>
+      {picture}
+      <span className={deckStyles.topFace()}>{name}</span>
+    </span>
+  );
+}
+
+interface DeckStackProps extends TopCardProps {
+  readonly isOpen: boolean;
+}
+
+/** Two cards fanned behind the top one; once the deck is dealt, they are gone. */
+function DeckStack({ entry, isOpen }: DeckStackProps) {
+  const farCardClassName = deckStyles.backCard({ layer: BACK_LAYERS.far, open: isOpen });
+  const nearCardClassName = deckStyles.backCard({ layer: BACK_LAYERS.near, open: isOpen });
+  return (
+    <span className={deckStyles.stack()} aria-hidden={IS_HIDDEN_FROM_READERS}>
+      <span className={farCardClassName} />
+      <span className={nearCardClassName} />
+      <TopCard entry={entry} />
+    </span>
+  );
+}
+
+interface DeckLabelProps {
+  readonly numberLine: string;
+  readonly title: string;
+  readonly countLine: string;
+  readonly hint: string;
+  readonly isOpen: boolean;
+}
+
+/** The chapter's number and name, how many cards it holds, and what pressing the deck does. */
+function DeckLabel({ numberLine, title, countLine, hint, isOpen }: DeckLabelProps) {
+  const hintIconClassName = deckStyles.hintIcon({ open: isOpen });
+  return (
+    <span className={deckStyles.label()}>
+      <span className={deckStyles.number()}>{numberLine}</span>
+      <span className={deckStyles.title()}>{title}</span>
+      <span className={deckStyles.counts()}>{countLine}</span>
+      <span className={deckStyles.hint()}>
+        {hint}
+        <PiCaretDownBold className={hintIconClassName} aria-hidden={IS_HIDDEN_FROM_READERS} />
+      </span>
+    </span>
+  );
+}
+
+type DeckCoverProps = DeckStackProps & DeckLabelProps;
+
+/** A closed deck's face: the fanned cards beside the chapter's label. */
+export function DeckCover({ entry, isOpen, numberLine, title, countLine, hint }: DeckCoverProps) {
+  return (
+    <>
+      <DeckStack entry={entry} isOpen={isOpen} />
+      <DeckLabel numberLine={numberLine} title={title} countLine={countLine} hint={hint} isOpen={isOpen} />
+    </>
+  );
+}

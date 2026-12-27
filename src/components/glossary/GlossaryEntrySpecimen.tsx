@@ -1,0 +1,86 @@
+import React from "react";
+import { replace } from "lodash-es";
+import { match } from "ts-pattern";
+import { MathTex } from "@/components/MathTex";
+import pagesCopy from "@/data/copy/pages.json";
+import type { GlossaryEntry, SymbolEntry } from "@/data/glossary";
+import { glossaryPictureSource } from "@/data/glossary-pictures";
+import { glossaryEntry as entryStyles } from "./GlossaryEntry.styles";
+import { plainMeaning } from "./glossaryData";
+
+const { readingPrefix, pictureDescription } = pagesCopy.kamus;
+const { kinds } = pagesCopy.kamus.entry;
+const ENGLISH = "en";
+/** The picture is the first thing on the page, so it loads at once, at a fixed size that keeps the card steady. */
+const PICTURE_FRAME = { width: 256, height: 256, decoding: "async" } as const;
+
+interface EntryPartProps {
+  readonly entry: GlossaryEntry;
+}
+
+const KindBadge = ({ entry: { kind } }: EntryPartProps) => <span className={entryStyles.kind()}>{kinds[kind]}</span>;
+
+/** The entry's ink picture, large; an entry without one shows nothing here. */
+function SpecimenPicture({ entry }: EntryPartProps) {
+  const source = glossaryPictureSource(entry.id);
+  if (!source) return null;
+  const description = replace(pictureDescription, "{meaning}", plainMeaning(entry));
+  const pictureClassName = entryStyles.picture();
+  return <img src={source} alt={description} {...PICTURE_FRAME} className={pictureClassName} />;
+}
+
+const SymbolFace = ({ tex }: Pick<SymbolEntry, "tex">) => (
+  <div className={entryStyles.symbol()}>
+    <MathTex tex={tex} />
+  </div>
+);
+
+/** The symbol itself, very large; a term has none. */
+function SpecimenSymbol({ entry }: EntryPartProps) {
+  const drawSymbol = ({ tex }: SymbolEntry) => <SymbolFace tex={tex} />;
+  const noSymbol = () => null;
+  return match(entry).with({ kind: "simbol" }, drawSymbol).with({ kind: "istilah" }, noSymbol).exhaustive();
+}
+
+const SpecimenName = ({ entry: { name, english } }: EntryPartProps) => (
+  <>
+    <h1 className={entryStyles.name()}>{name}</h1>
+    <p lang={ENGLISH} className={entryStyles.english()}>
+      {english}
+    </p>
+  </>
+);
+
+/** How the symbol is read aloud; a term reads as it is written. */
+function SpecimenReading({ entry }: EntryPartProps) {
+  if (entry.kind !== "simbol") return null;
+  const quotedReading = `“${entry.reading}”`;
+  return (
+    <p className={entryStyles.reading()}>
+      {readingPrefix} <span className={entryStyles.readingWords()}>{quotedReading}</span>
+    </p>
+  );
+}
+
+interface SpecimenFrameProps {
+  readonly children: React.ReactNode;
+}
+
+const SpecimenFrame = ({ children }: SpecimenFrameProps) => (
+  <div className={entryStyles.specimenColumn()}>
+    <article className={entryStyles.specimen()}>{children}</article>
+  </div>
+);
+
+/** The entry as one large card: what kind it is, its picture, symbol, names and how it is read. */
+export function GlossaryEntrySpecimen({ entry }: EntryPartProps) {
+  return (
+    <SpecimenFrame>
+      <KindBadge entry={entry} />
+      <SpecimenPicture entry={entry} />
+      <SpecimenSymbol entry={entry} />
+      <SpecimenName entry={entry} />
+      <SpecimenReading entry={entry} />
+    </SpecimenFrame>
+  );
+}

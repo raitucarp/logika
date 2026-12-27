@@ -59,7 +59,11 @@ Setiap bentuk materi diunduh hanya saat dibuka. Simulasi, animasi, diorama, dan 
 
 ## Kamus Simbol
 
-Halaman [Kamus Simbol](https://logika.raitucarp.name/kamus/) mengumpulkan 290 simbol dan 495 istilah dari Bab 1 sampai 32. Setiap simbol disertai cara baca, arti singkat, dan padanan Inggrisnya, dan setiap entri menunjuk ke bagian yang memperkenalkannya. Saat kursor berhenti di nama bagian itu (atau fokus papan ketik sampai di sana), muncul pratinjau bab, judul, dan ringkasannya. Kamus boleh mendahului materinya: bab yang belum terbit dicatat di `src/data/catalog/upcoming-chapters.json`, entrinya tetap tampil, dan nama bagiannya tidak bisa diklik, hanya berpratinjau "Akan terbit". Tes memastikan bab keluar dari daftar itu begitu terbit di `parts.json`. Pencariannya menerima nama Indonesia, nama Inggris, atau simbolnya langsung (misalnya `∩`). Kartunya kini berilustrasi: setiap entri memuat gambar tinta kecil berlatar transparan di pojok kanan atas kartu (`public/images/kamus/<id entri>.webp`), dan di mode gelap garis tintanya diberi lingkaran cahaya tipis supaya tetap terbaca. Tes memastikan setiap entri punya gambarnya. Gambar yang sedang dibuat ulang boleh ditahan sementara lewat daftar tertunda di `src/data/glossary-pictures.ts`, dan daftar itu hanya boleh menyusut.
+Halaman [Kamus Simbol](https://logika.raitucarp.name/kamus/) mengumpulkan 290 simbol dan 495 istilah dari Bab 1 sampai 32, dikelompokkan per tahap lalu per bab. Setiap bab tampil sebagai dek kartu yang tertutup: kartu teratasnya terlihat dengan dua kartu lain menyembul di belakangnya, beserta nomor bab, jumlah entri, dan jumlah yang topiknya belum terbit. Klik dek untuk membagikan kartunya satu per satu ke kisi (animasinya mati bila pembaca memilih gerak dikurangi), lalu klik lagi atau tekan "Tutup bab" untuk mengumpulkannya. Bab yang tertutup tidak merender kartunya. Deretan tahap menempel di bawah kepala situs, dan tombol "Buka semua" atau "Tutup semua" membuka atau menutup semua dek sekaligus. Pencariannya menerima nama Indonesia, nama Inggris, atau simbolnya langsung (misalnya `∩`): bab yang punya hasil terbuka sendiri dengan jumlah yang cocok, dan bab tanpa hasil disembunyikan. Tautan `/kamus/#bab-<slug bab>` membuka dek bab itu.
+
+Setiap entri punya halamannya sendiri di `/kamus/<id entri>/` (785 halaman statis). Halaman itu memuat kartu besar berisi gambar, simbol, nama, cara baca, dan padanan Inggris; artinya; topik yang memperkenalkannya beserta pratinjaunya; dua bagian tambahan, "Bayangkan Saja" (gambaran dari kehidupan sehari-hari) dan "Kisah Kecil" (cerita pendek berlatar Nusantara); hingga enam kartu terkait; serta tombol ke kartu sebelum dan sesudahnya, yang juga bisa dicapai dengan tombol panah kiri dan kanan. Kartu terkait diambil dari entri yang namanya disebut di arti (kecuali kata yang terlalu umum, seperti "dan" atau "himpunan"), lalu entri bertopik sama, lalu tetangga di bab yang sama. Teks kedua bagian tambahan ada di `src/data/glossary-extras/<bab>.json`, dan tes memastikan setiap entri punya keduanya. Tautan lama `/kamus/#<id entri>` dialihkan ke halaman entrinya.
+
+Kamus boleh mendahului materinya: bab yang belum terbit dicatat di `src/data/catalog/upcoming-chapters.json`, entrinya tetap tampil, dan nama topiknya di halaman entri tidak bisa diklik, hanya berpratinjau "Akan terbit". Tes memastikan bab keluar dari daftar itu begitu terbit di `parts.json`. Setiap entri memuat gambar tinta berlatar transparan (`public/images/kamus/<id entri>.webp`), dan di mode gelap garis tintanya diberi lingkaran cahaya tipis supaya tetap terbaca. Tes memastikan setiap entri punya gambarnya. Gambar yang sedang dibuat ulang boleh ditahan sementara lewat daftar tertunda di `src/data/glossary-pictures.ts`, dan daftar itu hanya boleh menyusut.
 
 ## Ulang Ingat
 
@@ -154,7 +158,7 @@ src/
     games/          Permainan isometrik; engine/ berisi mesin three.js bersama, scene-games.ts menandai permainan yang sudah pindah ke adegan React Three Fiber; HUD di atas permainan berupa kertas daluang tembus pandang tiga tingkat dengan halo huruf dan chip berikon, bernada siang atau malam mengikuti panggungnya (stage-tone.ts), bukan tema situs
     assembly3d/     Diorama Panduan Rakit (three.js)
     home/           Beranda: panorama dan penjelajah topik
-    glossary/       Kamus Simbol: pencarian dan kartu entri
+    glossary/       Kamus Simbol: pencarian, dek per bab, kartu, dan halaman entri
     review/         Ulang Ingat: sesi harian dan kartu
     chapter/        Halaman bab: kemajuan dan rasi bintang
     three/          Kanvas three.js bersama dan penyiapan shader sebelum gambar pertama
@@ -174,6 +178,7 @@ src/
     curriculum/     Graf prasyarat bab hasil skrip + lapisan kurasinya; skills/ berisi kemahiran setiap bab
     gamification/   Lencana, gelar, dan metadatanya
     glossary/       Simbol dan istilah Kamus Simbol, satu berkas per bab
+    glossary-extras/ Bagian "Bayangkan Saja" dan "Kisah Kecil" setiap entri, satu berkas per bab
     copy/           Seluruh teks antarmuka
   lib/              Utilitas, SEO, logika poin, jadwal Ulang Ingat, penguasaan kurikulum, kepemilikan kemahiran, dan analitik
   store/            State global (Jotai)

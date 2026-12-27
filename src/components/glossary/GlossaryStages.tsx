@@ -1,0 +1,110 @@
+import React from "react";
+import { map } from "lodash-es";
+import pagesCopy from "@/data/copy/pages.json";
+import { glossary as glossaryStyles } from "./Glossary.styles";
+import { partAnchorOf } from "./glossary-addresses";
+import type { GlossaryStage } from "./glossary-stages";
+import { GlossaryDeck } from "./GlossaryDeck";
+import type { GlossaryGroup } from "./glossaryData";
+import type { DeckControl } from "./useGlossaryDecks";
+
+const { jumpLabel, stagePrefix } = pagesCopy.kamus;
+
+interface StageChipProps {
+  readonly stage: GlossaryStage;
+}
+
+/** A shortcut down the page to one stage of the book. */
+function StageChip({ stage: { part } }: StageChipProps) {
+  const { slug, order, title } = part;
+  const stageHref = `#${partAnchorOf(slug)}`;
+  const stageNumber = `${stagePrefix} ${order}`;
+  return (
+    <a href={stageHref} className={glossaryStyles.partChip()}>
+      <span className={glossaryStyles.partChipStage()}>{stageNumber}</span>
+      {title}
+    </a>
+  );
+}
+
+interface StagesProps {
+  readonly stages: readonly GlossaryStage[];
+}
+
+interface ChipRowProps {
+  readonly children: React.ReactNode;
+}
+
+const ChipRow = ({ children }: ChipRowProps) => (
+  <nav aria-label={jumpLabel} className={glossaryStyles.parts()}>
+    {children}
+  </nav>
+);
+
+const renderStageChip = (stage: GlossaryStage) => <StageChip key={stage.part.slug} stage={stage} />;
+
+/** The row of stages that stays under the site header while the reader scrolls. */
+export function GlossaryStageChips({ stages }: StagesProps) {
+  const stageChips = map(stages, renderStageChip);
+  return <ChipRow>{stageChips}</ChipRow>;
+}
+
+interface StageSectionProps {
+  readonly id: string;
+  readonly stageNumber: string;
+  readonly title: string;
+  readonly children: React.ReactNode;
+}
+
+/** One stage: its number and name, then its chapters' decks in a grid of one, two or three columns. */
+const StageSection = ({ id, stageNumber, title, children }: StageSectionProps) => (
+  <section id={id} className={glossaryStyles.stage()}>
+    <h2 className={glossaryStyles.stageTitle()}>
+      <span className={glossaryStyles.stageNumber()}>{stageNumber}</span>
+      {title}
+    </h2>
+    <div className={glossaryStyles.decks()}>{children}</div>
+  </section>
+);
+
+interface DeckBehaviourProps {
+  readonly deckControl: DeckControl;
+  readonly isSearching: boolean;
+}
+
+interface GlossaryStageProps extends DeckBehaviourProps {
+  readonly stage: GlossaryStage;
+}
+
+/** One stage of the book with every chapter's deck. */
+function GlossaryStageDecks({ stage: { part, groups }, deckControl, isSearching }: GlossaryStageProps) {
+  const { slug, order, title } = part;
+  const anchor = partAnchorOf(slug);
+  const stageNumber = `${stagePrefix} ${order}`;
+  const renderDeck = (group: GlossaryGroup) => (
+    <GlossaryDeck key={group.slug} group={group} deckControl={deckControl} isSearching={isSearching} />
+  );
+  const decks = map(groups, renderDeck);
+  return (
+    <StageSection id={anchor} stageNumber={stageNumber} title={title}>
+      {decks}
+    </StageSection>
+  );
+}
+
+interface StageListProps {
+  readonly children: React.ReactNode;
+}
+
+const StageList = ({ children }: StageListProps) => <div className={glossaryStyles.stages()}>{children}</div>;
+
+type GlossaryStageListProps = StagesProps & DeckBehaviourProps;
+
+/** Every stage in book order, each with its decks. */
+export function GlossaryStageList({ stages, deckControl, isSearching }: GlossaryStageListProps) {
+  const renderStage = (stage: GlossaryStage) => (
+    <GlossaryStageDecks key={stage.part.slug} stage={stage} deckControl={deckControl} isSearching={isSearching} />
+  );
+  const stageSections = map(stages, renderStage);
+  return <StageList>{stageSections}</StageList>;
+}

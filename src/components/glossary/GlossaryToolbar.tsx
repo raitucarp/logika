@@ -19,6 +19,8 @@ interface GlossaryToolbarProps {
   readonly kind: EntryKind;
   readonly onKind: (kind: EntryKind) => void;
   readonly count: number;
+  /** More controls, after the kinds. */
+  readonly children?: React.ReactNode;
 }
 
 type ClearSearchProps = Pick<GlossaryToolbarProps, "query" | "onQuery">;
@@ -87,8 +89,8 @@ interface ToolbarFrameProps {
 
 const ToolbarFrame = ({ children }: ToolbarFrameProps) => <div className={glossaryStyles.toolbar()}>{children}</div>;
 
-/** Search, the kind of entry to show, and how many entries that leaves. */
-export function GlossaryToolbar({ query, onQuery, kind, onKind, count }: GlossaryToolbarProps) {
+/** Search, the kind of entry to show, any further controls, and how many entries that leaves. */
+export function GlossaryToolbar({ query, onQuery, kind, onKind, count, children }: GlossaryToolbarProps) {
   const countLine = replace(resultCount, "{n}", String(count));
   const renderKindButton = (option: Option) => (
     <KindButton key={option} option={option} isChosen={kind === option} onKind={onKind} />
@@ -98,6 +100,7 @@ export function GlossaryToolbar({ query, onQuery, kind, onKind, count }: Glossar
     <ToolbarFrame>
       <SearchField query={query} onQuery={onQuery} />
       <KindGroup>{kindButtons}</KindGroup>
+      {children}
       <ResultCount countLine={countLine} />
     </ToolbarFrame>
   );

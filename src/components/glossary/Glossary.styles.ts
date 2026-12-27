@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 export const glossary = {
-  toolbar: cva("mb-6 flex flex-wrap items-center gap-3"),
+  toolbar: cva("mb-4 flex flex-wrap items-center gap-3"),
   search: cva(
     "flex h-11 w-full min-w-0 items-center gap-2 rounded-full border border-line bg-surface px-4 shadow-sm transition-colors focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20 sm:w-auto sm:max-w-md sm:flex-1"
   ),
@@ -22,46 +22,61 @@ export const glossary = {
     },
   }),
   count: cva("text-sm text-ink-muted"),
-  jumps: cva("mb-10 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"),
-  jump: cva("font-semibold text-primary underline underline-offset-4"),
-  groups: cva("space-y-12"),
-  group: cva("scroll-mt-24"),
-  groupTitle: cva("mb-5 font-display text-2xl font-bold sm:text-3xl"),
-  grid: cva("grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"),
+  /** The stages of the book, always in reach under the site header; on a phone the row scrolls sideways. */
+  parts: cva(
+    "sticky top-[61px] z-30 -mx-4 mb-8 flex gap-2 overflow-x-auto border-b border-line bg-canvas/90 px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6 [scrollbar-width:thin]"
+  ),
+  partChip: cva(
+    "shrink-0 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-soft shadow-sm transition-colors hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+  ),
+  partChipStage: cva("mr-1 text-ink-muted"),
+  stages: cva("space-y-14"),
+  stage: cva("scroll-mt-32 space-y-5"),
+  stageTitle: cva("flex flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-2xl font-bold sm:text-3xl"),
+  stageNumber: cva("font-sans text-xs font-semibold uppercase tracking-widest text-primary"),
+  decks: cva("grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3"),
   empty: cva(
     "rounded-3xl border border-dashed border-line-strong bg-canvas/60 px-6 py-12 text-center text-sm text-ink-soft"
   ),
 };
 
-/** One entry: the symbol on its own line, then its name, reading, meaning and topic. */
+/**
+ * One entry, folded down to what fits on a small card: its picture, symbol, name and the start of its meaning. The
+ * whole card is one link to the entry's own page. Every part keeps a fixed height, so cards in a grid line up.
+ */
 export const glossaryCard = {
-  root: cva("paper-card flex scroll-mt-24 flex-col gap-3 rounded-2xl p-5 target:ring-2 target:ring-primary"),
-  /** Holds the picture in its own flow, so the text wraps beside it and the topic line stays below. */
-  body: cva("flow-root space-y-3"),
+  root: cva([
+    "paper-card group/card relative flex h-full flex-col gap-1.5 rounded-2xl p-3 transition sm:p-4",
+    "hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+    "motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+  ]),
   /**
-   * The picture sits straight on the card, the text flowing around it, never under it. At night the brown ink would
-   * sink into the dark card, so a thin paper-coloured halo traces it, slightly dimmed.
+   * The picture sits straight on the card. At night the brown ink would sink into the dark card, so a thin
+   * paper-coloured halo traces it, slightly dimmed.
    */
   picture: cva([
-    "float-right mb-1 ml-3 size-24 sm:size-26",
+    "absolute right-2.5 top-2.5 size-12 sm:size-14",
     "dark:[filter:brightness(0.92)_drop-shadow(0_0_1px_rgba(246,240,228,0.55))_drop-shadow(0_0_6px_rgba(246,240,228,0.12))]",
   ]),
-  symbol: cva("overflow-x-auto py-1 text-2xl leading-none"),
-  name: cva("font-display text-lg font-bold leading-snug"),
-  english: cva("mt-0.5 block font-sans text-xs font-normal italic text-ink-muted"),
-  reading: cva("text-sm text-ink-soft"),
-  readingWords: cva("font-semibold text-ink"),
+  face: cva(
+    "flex h-12 items-center overflow-hidden whitespace-nowrap pr-14 text-xl leading-none sm:h-14 sm:pr-16 sm:text-2xl"
+  ),
+  termBadge: cva(
+    "rounded-full border border-dashed border-line-strong px-2 py-0.5 font-sans text-[0.6875rem] font-semibold text-ink-soft"
+  ),
+  name: cva("line-clamp-2 min-h-10 font-display text-sm font-bold leading-5 text-ink group-hover/card:text-primary"),
+  english: cva("line-clamp-1 text-xs italic text-ink-muted"),
   /** Formulas here are short, so each stays on one line. */
-  meaning: cva("text-sm leading-relaxed text-ink-soft [&_code]:whitespace-nowrap"),
+  meaning: cva("line-clamp-2 min-h-8 text-xs leading-4 text-ink-soft [&_code]:whitespace-nowrap"),
 };
 
 /**
- * The topic line under a card. Hovering or focusing the topic raises a preview above the line, as wide as the card, so
- * it never runs off a narrow screen; the preview only describes, so the pointer passes through it.
+ * The topic line on an entry's page. Hovering or focusing the topic raises a preview above the line, as wide as the
+ * line, so it never runs off a narrow screen; the preview only describes, so the pointer passes through it.
  */
 export const glossaryTopic = {
   /** The whole line answers the pointer, so the gap between two wrapped lines of a long title does not hide the preview. */
-  line: cva("group/topic relative mt-auto border-t border-line pt-3 text-xs text-ink-muted"),
+  line: cva("group/topic relative border-t border-line pt-3 text-sm leading-relaxed text-ink-soft"),
   link: cva("font-semibold text-primary underline underline-offset-4"),
   /** Not a link yet: dashed, muted, and no pointer, but still reachable by keyboard to read its preview. */
   pending: cva(
