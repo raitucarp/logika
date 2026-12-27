@@ -5,6 +5,7 @@ import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { NODE_BY_ID, type CurriculumNode } from "@/lib/curriculum/graph";
 import { clauseMet, type MasteryLevel } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
+import { abilityLine } from "./ability-line";
 import { ChapterDetail } from "./ChapterDetail";
 import { MasteryPips } from "./MasteryPips";
 import type { CurriculumModel } from "./useCurriculumModel";
@@ -66,13 +67,18 @@ function OpenDetail({ node, model, selectedId, onSelect }: RowProps) {
 
 type RowHeadProps = Pick<RowProps, "node" | "model">;
 
-/** The chapter's class title and how many of its skills are owned, once the skill files have arrived. */
+/** The chapter's class title, its owned skills, and what it lets the reader do, once the skill files arrive. */
 function RowSkills({ node: { id }, model }: RowHeadProps) {
   const chapter = model.skills.chapters?.[id];
   if (!chapter) return null;
   const { owned, total } = ownedCountOf(chapter.skills, model.skills.ownership);
   const skillLine = `${chapter.group.name} · ${owned}/${total} ${SKILLS_COPY.ownedSuffix}`;
-  return <div className={treeListStyles.rowSkills()}>{skillLine}</div>;
+  return (
+    <>
+      <div className={treeListStyles.rowSkills()}>{skillLine}</div>
+      <div className={treeListStyles.rowAbility()}>{abilityLine(chapter.group.label)}</div>
+    </>
+  );
 }
 
 /** The chapter's name beside its status and pips. */

@@ -1,16 +1,16 @@
 "use client";
 
 import React, { useState, useSyncExternalStore } from "react";
-import { GiOakLeaf } from "react-icons/gi";
 import { match } from "ts-pattern";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
-import { text } from "@/components/ui/recipes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { PathPicker } from "./PathPicker";
 import { TreeCanvas } from "./TreeCanvas";
+import { TreeIntro } from "./TreeIntro";
 import { TreeLegend } from "./TreeLegend";
 import { TreeList } from "./TreeList";
 import { useCurriculumModel } from "./useCurriculumModel";
+import type { SkillTreeModel } from "./useSkillTree";
 import { curriculumTree as curriculumTreeStyles } from "./CurriculumTree.styles";
 import { constant, map } from "lodash-es";
 
@@ -19,12 +19,6 @@ type Option = "list" | "tree";
 const { view } = skilltreeCopy;
 const MODES = ["tree", "list"] as const;
 type Mode = (typeof MODES)[number];
-const CLASS_NAMES = {
-  titleIcon: "h-5 w-5 text-primary",
-  title: "font-display text-2xl font-bold",
-  subtitle: text({ size: "md" }),
-} as const;
-
 const modeLabelOf = (mode: Mode) =>
   match(mode).with("tree", constant(view.treeTab)).with("list", constant(view.listTab)).exhaustive();
 
@@ -48,19 +42,6 @@ function ModeOption({ option, isActive, choose }: ModeOptionProps) {
   );
 }
 
-/** What the tree shows: abilities to reach, and how they hold each other up. */
-function TreeIntro() {
-  return (
-    <div className={curriculumTreeStyles.intro()}>
-      <div className={curriculumTreeStyles.titleRow()}>
-        <GiOakLeaf className={CLASS_NAMES.titleIcon} />
-        <h2 className={CLASS_NAMES.title}>{view.heading}</h2>
-      </div>
-      <p className={CLASS_NAMES.subtitle}>{view.subtitle}</p>
-    </div>
-  );
-}
-
 /** Below this width the list reads better than the canvas, so it is the first view there. */
 const NARROW = "(max-width: 767px)";
 
@@ -74,12 +55,14 @@ const serverNarrow = () => false;
 
 type WrapperProps = React.PropsWithChildren;
 
+type TreeHeaderProps = React.PropsWithChildren<{ readonly skills: SkillTreeModel }>;
+
 const TreeStack = ({ children }: WrapperProps) => <div className={curriculumTreeStyles.root()}>{children}</div>;
 
 /** The tree's introduction beside the switch between the canvas and the list. */
-const TreeHeader = ({ children }: WrapperProps) => (
+const TreeHeader = ({ skills, children }: TreeHeaderProps) => (
   <div className={curriculumTreeStyles.header()}>
-    <TreeIntro />
+    <TreeIntro skills={skills} />
     <div className={curriculumTreeStyles.modeSwitch()}>{children}</div>
   </div>
 );
@@ -102,7 +85,7 @@ export function CurriculumTree() {
 
   return (
     <TreeStack>
-      <TreeHeader>{modeOptions}</TreeHeader>
+      <TreeHeader skills={model.skills}>{modeOptions}</TreeHeader>
 
       <PathPicker value={pathId} levels={model.progress.levels} onChange={setPathId} />
       <TreeLegend counts={model.counts} />

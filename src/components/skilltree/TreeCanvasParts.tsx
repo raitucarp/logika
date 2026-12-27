@@ -46,10 +46,20 @@ interface HoverCardProps {
   readonly model: CurriculumModel;
 }
 
-/** The hover card, for a hovered chapter other than the one already open. */
-export function HoverCard({ hoveredId, selectedId, isBelow, model: { status, progress } }: HoverCardProps) {
+/** The hover card, for a hovered chapter other than the one already open, with what the chapter lets the reader do. */
+export function HoverCard({ hoveredId, selectedId, isBelow, model: { status, progress, skills } }: HoverCardProps) {
   if (!hoveredId || hoveredId === selectedId) return null;
-  return <TreeTooltip id={hoveredId} status={status[hoveredId]} level={progress.levels[hoveredId]} below={isBelow} />;
+  const chapter = skills.chapters?.[hoveredId];
+  const ability = chapter ? chapter.group.label : null;
+  return (
+    <TreeTooltip
+      id={hoveredId}
+      status={status[hoveredId]}
+      level={progress.levels[hoveredId]}
+      below={isBelow}
+      ability={ability}
+    />
+  );
 }
 
 interface ZoomButtonProps {

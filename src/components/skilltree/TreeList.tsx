@@ -5,6 +5,7 @@ import { CURRICULUM_LANES, NODES_BY_PART, catalogPartOf } from "@/lib/curriculum
 import { partClassOf } from "@/lib/skills/skill-classes";
 import { UNDERSTOOD_LEVEL } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
+import { abilityLine, partAbilityOf } from "./ability-line";
 import { TreeListRow } from "./TreeListRow";
 import type { CurriculumModel } from "./useCurriculumModel";
 import { treeList as treeListStyles } from "./TreeList.styles";
@@ -23,7 +24,7 @@ type Lane = (typeof CURRICULUM_LANES)[number];
 
 type RealmBlockProps = TreeListProps & { readonly lane: Lane };
 
-/** One realm's block: its name, how many of its chapters are understood, and a row per chapter. */
+/** One realm's block: its name and ability, how many chapters are understood, and a row per chapter. */
 function RealmBlock({ lane, model, selectedId, onSelect }: RealmBlockProps) {
   const { part: laneId } = lane;
   const realmNodes = NODES_BY_PART[laneId] ?? [];
@@ -35,10 +36,16 @@ function RealmBlock({ lane, model, selectedId, onSelect }: RealmBlockProps) {
     <TreeListRow key={node.id} node={node} model={model} selectedId={selectedId} onSelect={onSelect} />
   );
   const chapterRows = map(realmNodes, renderChapterRow);
+  const partAbility = partAbilityOf(laneId);
+  const abilityNote =
+    partAbility === undefined ? null : <p className={treeListStyles.partAbility()}>{abilityLine(partAbility)}</p>;
   return (
     <section className={treeListStyles.part()}>
       <header className={treeListStyles.partHeader()}>
-        <h3 className={treeListStyles.partName()}>{partClass}</h3>
+        <div>
+          <h3 className={treeListStyles.partName()}>{partClass}</h3>
+          {abilityNote}
+        </div>
         <span className={treeListStyles.partMeta()}>{progressLine}</span>
       </header>
       <div className={treeListStyles.rows()}>{chapterRows}</div>

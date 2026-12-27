@@ -7,12 +7,12 @@ import { PlainButton, Span } from "@/components/ui/Blocks";
 import sampleCopy from "@/data/copy/skilltree-sample.json";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { ownedCountOf, skillStanding } from "@/lib/skills/skill-tree";
+import { partAbilityOf } from "../ability-line";
 import type { PlacedCluster, PlacedSeal, PlacedStamp, SampleLayout } from "./sample-layout-types";
 import type { SampleTree } from "./useSampleTree";
 import { captionLooks } from "./views.styles";
 
 const { caption } = sampleCopy;
-const partAbility: Readonly<Record<string, string>> = sampleCopy.partAbility;
 const { status: statusNames, skills: skillCopy } = skilltreeCopy;
 
 interface NoteProps {
@@ -71,7 +71,7 @@ export function SampleCaption({ tree, layout }: SampleCaptionProps) {
     if (!cluster) return emptyNote;
     const { partId, title: heading, dots, isSample } = cluster;
     const eyebrow = `${dots.length} ${caption.chapters}`;
-    const ability: string | undefined = partAbility[partId];
+    const ability = partAbilityOf(partId);
     const promise = ability === undefined ? NO_BODY : nowYouCan(ability);
     if (!isSample) return { eyebrow, heading, body: `${promise} ${caption.notInSample}` };
     return { eyebrow, heading, body: promise, action: caption.openMiddle, onAction: openMiddle };

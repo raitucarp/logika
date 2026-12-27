@@ -3,7 +3,8 @@ import { cva } from "class-variance-authority";
 export const curriculumTree = {
   root: cva("space-y-5"),
   header: cva("flex flex-wrap items-start justify-between gap-4"),
-  intro: cva("max-w-3xl"),
+  intro: cva("max-w-3xl space-y-1.5"),
+  guide: cva("space-y-1 pt-0.5"),
   titleRow: cva("mb-1 flex items-center gap-2.5"),
   modeSwitch: cva("inline-flex rounded-full border border-line bg-canvas p-1 text-xs font-semibold"),
   modeOption: cva("cursor-pointer rounded-full px-3.5 py-1.5 transition-colors", {

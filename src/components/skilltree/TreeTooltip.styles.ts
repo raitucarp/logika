@@ -20,6 +20,8 @@ export const treeTooltip = {
   ),
   realm: cva("text-[10px] font-bold uppercase tracking-[0.2em] text-gold"),
   name: cva("font-display text-[17px] font-bold leading-tight text-ink"),
+  // One quiet sentence under the title; two lines at most so the card keeps its size.
+  ability: cva("line-clamp-2 text-[12px] leading-snug text-ink-muted"),
   original: cva("text-[11px] italic text-ink-muted"),
   body: cva("flex flex-col gap-1.5 px-3.5 py-2.5"),
   row: cva("flex items-center justify-between gap-2"),
