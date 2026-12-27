@@ -11,15 +11,24 @@ export type FormulaWidthTier = (typeof FORMULA_WIDTH_TIERS)[number];
 /** A symbol drawn as large as its frame allows: one line, or two broken at its main relation, never wrapped. */
 export const glossaryFormula = {
   /** The frame measures the space the formula may fill; the size classes read its width. */
-  frame: cva("@container block w-full min-w-0", {
-    variants: {
-      /** Too wide for a small card even at its smallest: it fades out at the edge; the entry's page shows it whole. */
-      clipped: { true: "[mask-image:linear-gradient(to_right,#000_calc(100%-1.25rem),transparent)]", false: "" },
-    },
-  }),
+  frame: cva("@container block w-full min-w-0"),
   lines: cva("flex flex-col gap-[0.2em] whitespace-nowrap leading-none", {
     variants: {
       look: { specimen: "items-center", card: "items-start" },
+      /**
+       * A long symbol on a card is written both ways: on one line where the card is wide (a desktop grid), broken in
+       * two where it is narrow (a phone), switched by the frame's own width.
+       */
+      shows: { always: "", wide: "@max-[8rem]:hidden", narrow: "@min-[8rem]:hidden" },
+      /**
+       * Too wide for a card even at its smallest: it fades out at the edge, in every frame or only in a narrow one; the
+       * entry's page shows it whole.
+       */
+      fades: {
+        never: "",
+        always: "[mask-image:linear-gradient(to_right,#000_calc(100%-1.25rem),transparent)]",
+        whenNarrow: "@max-[8rem]:[mask-image:linear-gradient(to_right,#000_calc(100%-1.25rem),transparent)]",
+      },
     },
   }),
   line: cva("block"),

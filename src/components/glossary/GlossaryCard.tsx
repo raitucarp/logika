@@ -17,7 +17,7 @@ const { kinds } = pagesCopy.kamus.entry;
 const ENGLISH = "en";
 const CARD_LOOK = "card";
 /** The width and height are fixed, so the card keeps its shape while the picture loads. */
-const PICTURE_FRAME = { width: 56, height: 56, loading: LAZY_LOADING, decoding: "async" } as const;
+const PICTURE_FRAME = { width: 96, height: 96, loading: LAZY_LOADING, decoding: "async" } as const;
 
 interface EntryPartProps {
   readonly entry: GlossaryEntry;

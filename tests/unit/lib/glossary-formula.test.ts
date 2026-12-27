@@ -7,6 +7,7 @@ import {
   type FormulaLook,
 } from "@/components/glossary/formula/formula-lines";
 import { tokensOf, type FormulaToken } from "@/components/glossary/formula/formula-tokens";
+import { formulaVariantsOf } from "@/components/glossary/formula/formula-variants";
 import { formulaWidthOf } from "@/components/glossary/formula/formula-width";
 import { GLOSSARY_ENTRIES, type GlossaryEntry, type SymbolEntry } from "@/data/glossary";
 
@@ -83,5 +84,14 @@ describe("a long symbol on the Kamus", () => {
   it("leaves a formula whole when it has no place to break, such as a fraction", () => {
     const rule = texOf("aturan-identitas-sekuen");
     expect(formulaFitOf(rule, "specimen").lines).toEqual([rule]);
+  });
+
+  it("is written on one line on a wide card and on two on a narrow one, while a short one is written once", () => {
+    const turingMachine = formulaVariantsOf(texOf("mesin-turing"), "card");
+    expect(map(turingMachine, "shows")).toEqual(["wide", "narrow"]);
+    expect(turingMachine[0].lines).toEqual([texOf("mesin-turing")]);
+    expect(turingMachine[1].lines).toHaveLength(2);
+    expect(map(formulaVariantsOf("\\Sigma", "card"), "shows")).toEqual(["always"]);
+    expect(map(formulaVariantsOf(texOf("mesin-turing"), "specimen"), "shows")).toEqual(["always"]);
   });
 });

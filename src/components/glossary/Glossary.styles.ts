@@ -46,20 +46,24 @@ export const glossary = {
  */
 export const glossaryCard = {
   root: cva([
-    "paper-card group/card relative flex h-full flex-col gap-1.5 rounded-2xl p-3 transition sm:p-4",
+    "paper-card group/card @container/card relative flex h-full flex-col gap-1.5 rounded-2xl p-3 transition sm:p-4",
     "hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
     "motion-reduce:transition-none motion-reduce:hover:translate-y-0",
   ]),
   /**
-   * The picture sits straight on the card. At night the brown ink would sink into the dark card, so a thin
-   * paper-coloured halo traces it, slightly dimmed.
+   * The picture sits straight on the card and grows with the card's own width, so a wide desktop card shows it large.
+   * At night the brown ink would sink into the dark card, so a thin paper-coloured halo traces it, slightly dimmed.
    */
   picture: cva([
-    "absolute right-2.5 top-2.5 size-12 sm:size-14",
+    "absolute right-2.5 top-2.5 size-12 @min-[11rem]/card:size-14 @min-[15rem]/card:size-20 @min-[18rem]/card:size-24",
     "dark:[filter:brightness(0.92)_drop-shadow(0_0_1px_rgba(246,240,228,0.55))_drop-shadow(0_0_6px_rgba(246,240,228,0.12))]",
   ]),
   /** The formula sizes itself to the space left of the picture (see `formula/GlossaryFormula.styles.ts`). */
-  face: cva("flex h-12 items-center overflow-hidden pr-14 leading-none sm:h-14 sm:pr-16"),
+  face: cva([
+    "flex h-12 items-center overflow-hidden pr-14 leading-none",
+    "@min-[11rem]/card:h-14 @min-[11rem]/card:pr-16 @min-[15rem]/card:h-20 @min-[15rem]/card:pr-24",
+    "@min-[18rem]/card:h-24 @min-[18rem]/card:pr-28",
+  ]),
   termBadge: cva(
     "rounded-full border border-dashed border-line-strong px-2 py-0.5 font-sans text-[0.6875rem] font-semibold text-ink-soft"
   ),
