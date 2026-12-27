@@ -1,3 +1,4 @@
+import type * as THREE from "three";
 import { match, P } from "ts-pattern";
 import type { IsometricStage, StagePointer } from "../engine";
 import { FLOOR } from "./plan-sizes";
@@ -53,9 +54,8 @@ export function createInput(dependencies: InputDependencies) {
       .otherwise(constant(null));
   };
 
-  const targetAt = (pointer: StagePointer): Target | null => {
+  const targetFrom = (pointer: StagePointer, hit: THREE.Object3D | null): Target | null => {
     const { clientX, clientY } = pointer;
-    const hit = stage.pick(clientX, clientY);
     const userData = hit?.userData ?? {};
     if (typeof userData.plaque === "string") return { plaque: userData.plaque };
     if (state.zone === "ruler") {
@@ -68,6 +68,15 @@ export function createInput(dependencies: InputDependencies) {
     }
     if (userData.panel && actions.kind() === "parity") return { panel: true };
     return floorTarget(pointer);
+  };
+
+  /** What lies right under the pointer, the floor included; only then, for a finger, a target within reach. */
+  const targetAt = (pointer: StagePointer): Target | null => {
+    const { clientX, clientY } = pointer;
+    const exactTarget = targetFrom(pointer, stage.pickExact(clientX, clientY));
+    if (exactTarget) return exactTarget;
+    const nearHit = stage.pick(clientX, clientY);
+    return nearHit ? targetFrom(pointer, nearHit) : null;
   };
 
   const onPointer = (pointer: StagePointer) => {

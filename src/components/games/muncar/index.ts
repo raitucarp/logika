@@ -44,7 +44,17 @@ export const muncarGame: GameModule<Specification, Labels> = ({ stage, level, la
   const action = createActions({ specification, labels, state, flow, view, tween, plan, alive });
   const checking = createChecking(stage, specification, labels, state, flow, plan);
   const onHover = () => hover.synchronize(state);
-  const input = createInput({ stage, labels, state, flow, scene, actions: action, checking, onHover: onHover });
+  const input = createInput({
+    stage,
+    specification,
+    labels,
+    state,
+    flow,
+    scene,
+    actions: action,
+    checking,
+    onHover: onHover,
+  });
   const placeHallPlan = (nextPlan: Plan) => {
     scene.place(nextPlan);
     refresh();

@@ -37,7 +37,7 @@ const indexOf = (coordinate: number, inner: number, outer: number, count: number
 export function createInput(stage: IsometricStage, flow: Flow, controller: Controller, rake: Rake, ask: Ask) {
   const { step, undo, choose } = rake;
   const { hoverAt, tap } = controller;
-  const { pickGround, pick } = stage;
+  const { pickGround, pick, pickExact } = stage;
   const { state, scene, view } = flow;
   const { frame } = scene.plan;
   const edges = edgesOf(frame);
@@ -58,12 +58,15 @@ export function createInput(stage: IsometricStage, flow: Flow, controller: Contr
     return !isPrecise || isNear ? [foundIndex, index] : null;
   };
 
+  /** A button right under the pointer, then a pan, then (for a finger) a button within the touch floor. */
   const targetAt = (pointer: StagePointer, isPrecise: boolean): Target | null => {
     const { clientX, clientY } = pointer;
-    const button: string | undefined = pick(clientX, clientY, [scene.panel.group])?.userData.button;
+    const button: string | undefined = pickExact(clientX, clientY, [scene.panel.group])?.userData.button;
     if (button) return { button };
     const pan = panAt(pointer, isPrecise);
-    return pan ? { pan: keyOf(pan) } : null;
+    if (pan) return { pan: keyOf(pan) };
+    const nearButton: string | undefined = pick(clientX, clientY, [scene.panel.group])?.userData.button;
+    return nearButton ? { button: nearButton } : null;
   };
 
   const onPointer = (pointer: StagePointer) => {

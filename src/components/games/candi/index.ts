@@ -8,6 +8,7 @@ import { add, frameFor } from "./grid";
 import { keyAction, routeTo } from "./input";
 import { createLook } from "./look";
 import { otherAction, take } from "./play-hands";
+import { aimAt } from "./pointer-aim";
 import { emitHud, refreshAltars, type Context, type PlayState } from "./play-core";
 import { tryStep } from "./play-move";
 import { turnStep } from "./framing";
@@ -90,6 +91,9 @@ export const candiGame: GameModule<CandiSpecification, CandiLabels> = ({ stage: 
     void pump();
   };
 
+  const isOwnTile = ({ x, z }: Coordinate) => x === state.position.x && z === state.position.z;
+  const isUsefulTile = (tile: Coordinate) => isOwnTile(tile) || routeTo(context, tile).length > 0;
+
   const onKey = (key: string) => {
     const action = keyAction(key);
     if (!action || state.isDone) return Boolean(action);
@@ -118,9 +122,7 @@ export const candiGame: GameModule<CandiSpecification, CandiLabels> = ({ stage: 
     onKey,
     onPointer: ({ clientX, clientY, kind }) => {
       if (state.isDone) return;
-      // A label sends the click to its own tile, not to the floor behind it.
-      const hit = stage.pick(clientX, clientY, look.labels()) ?? stage.pick(clientX, clientY);
-      const tile: Coordinate | null = hit?.userData.tile ?? stage.pickTile(clientX, clientY);
+      const { hit, tile } = aimAt({ stage, labels: look.labels(), clientX, clientY, isUsefulTile });
       const route = tile ? routeTo(context, tile) : [];
       if (kind === "move") {
         hover.visible = route.length > 0;
@@ -130,9 +132,8 @@ export const candiGame: GameModule<CandiSpecification, CandiLabels> = ({ stage: 
       if (kind !== "down") return;
       const bagIndex = hit?.userData.bagIndex;
       if (isNumber(bagIndex)) return otherAction(context, bagIndex);
-      const isOwnTile = tile && tile.x === state.position.x && tile.z === state.position.z;
       const takeable = world.floorAt(state.position) || world.altarAt(state.position)?.items.length;
-      if (isOwnTile) return takeable ? take(context) : undefined;
+      if (tile && isOwnTile(tile)) return takeable ? take(context) : undefined;
       if (route.length) walkTo(route);
     },
   };

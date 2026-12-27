@@ -3,7 +3,7 @@ import { constant, find } from "lodash-es";
 import { match } from "ts-pattern";
 import type { IsometricStage, StagePointer } from "../engine";
 import type { Actions } from "./act";
-import { crateAt } from "./board";
+import { crateAt, walkable } from "./board";
 import type { Checking } from "./checking";
 import type { Flow } from "./flow";
 import { slipAt } from "./geometry";
@@ -11,7 +11,7 @@ import { stepTo } from "./path";
 import type { ShedChoice } from "./rules";
 import type { Scene } from "./scene";
 import type { SessionState, Target } from "./state";
-import type { Direction, Labels } from "./types";
+import type { Direction, Labels, Specification } from "./types";
 import type { Crate } from "./board";
 
 /** Is the object and every ancestor visible? (The picker only checks the hit mesh itself.) */
@@ -35,6 +35,7 @@ const KEYS: Record<string, Direction> = {
 
 export interface InputDependencies {
   readonly stage: IsometricStage;
+  readonly specification: Specification;
   readonly labels: Labels;
   readonly state: SessionState;
   readonly flow: Flow;
@@ -51,10 +52,9 @@ export interface InputDependencies {
  * Keys step, U or Backspace undoes, Escape cancels, digits press plaques.
  */
 export function createInput(dependencies: InputDependencies) {
-  const { stage, labels, state, flow, scene, actions, checking, onHover } = dependencies;
+  const { stage, specification, labels, state, flow, scene, actions, checking, onHover } = dependencies;
 
-  const targetAt = ({ clientX, clientY }: StagePointer): Target | null => {
-    const hit = stage.pick(clientX, clientY);
+  const targetFrom = (hit: THREE.Object3D | null): Target | null => {
     const hitData = hit && shownChain(hit) ? hit.userData : null;
     if (hitData?.plaque) return { plaque: hitData.plaque };
     if (typeof hitData?.shed === "number") return { shed: hitData.shed };
@@ -62,8 +62,21 @@ export function createInput(dependencies: InputDependencies) {
     const hasCrateId = ({ id }: Crate) => id === hitData?.crate;
     const crate = hitData?.crate ? find(state.board.crates, hasCrateId) : undefined;
     if (crate) return { tile: crate.at };
+    return null;
+  };
+
+  /**
+   * What lies right under the pointer, then the floor tile there; floor tiles touch their neighbours, so only a
+   * finger off the floor takes the nearest target within the touch floor. Off the floor, the old tile still stands.
+   */
+  const targetAt = ({ clientX, clientY }: StagePointer): Target | null => {
+    const exactTarget = targetFrom(stage.pickExact(clientX, clientY));
+    if (exactTarget) return exactTarget;
     const ground = stage.pickGround(clientX, clientY);
-    return ground ? { tile: slipAt(scene.site.worldToLocal(ground.clone())) } : null;
+    const tile = ground ? slipAt(scene.site.worldToLocal(ground.clone())) : null;
+    if (tile && walkable(specification, tile)) return { tile };
+    const nearTarget = targetFrom(stage.pick(clientX, clientY));
+    return nearTarget ?? (tile ? { tile } : null);
   };
 
   const plaque = (id: string) => {

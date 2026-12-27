@@ -1,10 +1,19 @@
 import * as THREE from "three";
-import { makeTextSprite, pickable } from "../engine";
-import type { GamePalette } from "../engine";
+import { makeHitTube, makeTextSprite, pickable } from "../engine";
+import type { GamePalette, HitTubeShape } from "../engine";
 import { LOOP_Y } from "./stall";
 import { type TagSpot } from "./tags";
 import type { Edge } from "./types";
 import { curveOf, Entry, LOOP_ARC, LOOP_RADIUS, UP } from "./ribbon-curve";
+
+/**
+ * The fingertip reach of a ribbon. Drawn ribbons are 1.5–2.6 CSS px thick at 375 px (about 31 px per unit); a hidden
+ * tube 0.22 units round (about 14 px across) takes the tap. A short ribbon is also small enough for the picker's
+ * touch floor, which may add up to 22 px on each side when no other target is as near. Between 20% and 80% of their
+ * length, ribbons a→b and b→a of stalls 2.2+ units apart bow at least 0.45 units apart, so the two tubes never cover
+ * each other. The ends stay bare: a tap on a stall takes the stall.
+ */
+const RIBBON_REACH: HitTubeShape = { radius: 0.22, trim: 0.2 };
 
 export type BannedTextFunction = (edge: Edge) => string;
 
@@ -72,6 +81,7 @@ export const createRibbonTags = ({
       tube.position.copy(base);
     }
     holder.add(tube, tip);
+    if (curve) holder.add(makeHitTube(curve, RIBBON_REACH));
     if (shouldGrow) {
       geometry.setDrawRange(0, 0);
       tip.visible = false;

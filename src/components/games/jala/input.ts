@@ -35,7 +35,7 @@ export function createInput(
   cast: VoidFunction
 ) {
   const { hoverNote, toggleSweep, adjustHold, explain, aimAt, clearAim, moveAim, typeKey } = controller;
-  const { pickGround, pick } = stage;
+  const { pickGround, pick, pickExact } = stage;
   const { layout, shore } = scene;
 
   /** Crossing under the pointer: test each layer's plane from the surface down (layers never overlap on screen). */
@@ -51,13 +51,18 @@ export function createInput(
     return find(hits, hasHit) ?? null;
   };
 
-  const uiAt = ({ clientX, clientY }: StagePointer): UiHit => pick(clientX, clientY, shore.sprites)?.userData ?? {};
+  const uiAt = ({ clientX, clientY }: StagePointer): UiHit =>
+    pickExact(clientX, clientY, shore.sprites)?.userData ?? {};
+  /** A shore sprite within the touch floor of a finger that landed on neither a sprite nor a crossing. */
+  const nearUiAt = ({ clientX, clientY }: StagePointer): UiHit => pick(clientX, clientY, shore.sprites)?.userData ?? {};
 
   const onPointer = (pointer: StagePointer) => {
     const { kind } = pointer;
     if (state.isDone || kind === "up") return;
-    const ui = uiAt(pointer);
-    const cell = ui.ui || ui.boardNote ? null : cellAt(pointer);
+    const exactUi = uiAt(pointer);
+    const hasExactUi = Boolean(exactUi.ui || exactUi.boardNote);
+    const cell = hasExactUi ? null : cellAt(pointer);
+    const ui = hasExactUi || cell ? exactUi : nearUiAt(pointer);
     if (kind === "move") {
       if (ui.boardNote) hoverNote(ui.boardNote);
       else controller.hover(cell);

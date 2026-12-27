@@ -35,8 +35,14 @@ export interface IsometricStage {
   readonly onFrame: (callback: FrameCallback) => () => void;
   /** Frame the board: world-space centre on the ground plane and half-height in world units. */
   readonly setView: (center: TileCoordinate, halfHeight: number) => void;
-  /** First intersected object (walking up to the nearest ancestor with `userData.pick`). */
+  /**
+   * First intersected object (walking up to the nearest ancestor with `userData.pick`). A finger that
+   * lands on nothing may take a small target within 22 CSS px, but never one of two equally near
+   * targets, so a quiz never answers for a child (`reach-choice.ts`).
+   */
   readonly pick: (clientX: number, clientY: number, targets?: THREE.Object3D[]) => THREE.Object3D | null;
+  /** Like `pick` without the touch floor: for boards that send a missed tap to the ground before any target. */
+  readonly pickExact: (clientX: number, clientY: number, targets?: THREE.Object3D[]) => THREE.Object3D | null;
   /** Point on the ground plane (y = height) under the pointer. */
   readonly pickGround: (clientX: number, clientY: number, height?: number) => THREE.Vector3 | null;
   /** Integer tile under the pointer (tiles are centred on integer coordinates). */

@@ -65,7 +65,7 @@ export function createIsometricStage(container: HTMLElement): IsometricStage {
 
   const renderFrame = () => renderer.render(scene, camera);
   const { onFrame, stopLoop, pauseFrames, resumeFrames } = createFrameLoop(renderFrame);
-  const { pick, pickGround, pickTile } = createPicker(camera, canvas, root);
+  const { pick, pickExact, pickGround, pickTile, releasePicker } = createPicker(camera, canvas, root);
   const frameHold = { pauseFrames, resumeFrames };
   const { prepareLevel, disposeLevelShaders } = createLevelShaders({ scene, camera, renderer }, frameHold);
 
@@ -80,6 +80,7 @@ export function createIsometricStage(container: HTMLElement): IsometricStage {
   const dispose = () => {
     stopLoop();
     resizeObserver.disconnect();
+    releasePicker();
     disposeLevelShaders();
     clearRoot();
     disposeSceneResources(scene);
@@ -97,6 +98,7 @@ export function createIsometricStage(container: HTMLElement): IsometricStage {
     onFrame,
     setView,
     pick,
+    pickExact,
     pickGround,
     pickTile,
     clearRoot,

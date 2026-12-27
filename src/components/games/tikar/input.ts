@@ -28,7 +28,7 @@ export function createInput(
 ) {
   const { choose, toast } = flow;
   const { selectTool, hoverThing, hoverCell, applyAt, applyCursor, dropTool, moveCursor } = controller;
-  const { pickGround, pick } = stage;
+  const { pickGround, pick, pickExact } = stage;
   const length = specification.members.length;
 
   const cellAt = ({ clientX, clientY }: StagePointer): Cell | null => {
@@ -38,9 +38,14 @@ export function createInput(
     return inRange(index, 0, length) && inRange(innerIndex, 0, length) ? [index, innerIndex] : null;
   };
 
+  const thingTargets = () => [...scene.rack.targets(), scene.board.hit, ...scene.loom.notes];
   const thingAt = ({ clientX, clientY }: StagePointer): PickData | null => {
-    const targets = [...scene.rack.targets(), scene.board.hit, ...scene.loom.notes];
-    const hit = pick(clientX, clientY, targets);
+    const hit = pickExact(clientX, clientY, thingTargets());
+    return hit ? hit.userData : null;
+  };
+  /** A plaque or note within the touch floor of a finger that landed on neither a plaque nor a loom cell. */
+  const nearThingAt = ({ clientX, clientY }: StagePointer): PickData | null => {
+    const hit = pick(clientX, clientY, thingTargets());
     return hit ? hit.userData : null;
   };
 
@@ -62,10 +67,11 @@ export function createInput(
   const onPointer = (pointer: StagePointer) => {
     const { kind } = pointer;
     if (state.isDone || kind === "up") return;
-    const thing = thingAt(pointer);
-    if (kind === "move") return thing ? hoverThing(thing) : hoverCell(cellAt(pointer));
+    const exactThing = thingAt(pointer);
+    const cell = exactThing ? null : cellAt(pointer);
+    const thing = exactThing || cell ? exactThing : nearThingAt(pointer);
+    if (kind === "move") return thing ? hoverThing(thing) : hoverCell(cell);
     if (thing) return press(thing);
-    const cell = cellAt(pointer);
     if (cell) {
       state.cursor = null;
       applyAt(cell);

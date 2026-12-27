@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { constant, flatMap, forEach, map, times } from "lodash-es";
 import { match } from "ts-pattern";
-import { makeRisoMaterial, pickable } from "../engine";
-import type { GamePalette } from "../engine";
+import { makeHitTube, makeRisoMaterial, pickable } from "../engine";
+import type { GamePalette, HitTubeShape } from "../engine";
 import { HEAD_Y } from "./figures";
 import { addAll } from "@/lib/three-add";
 
@@ -14,6 +14,15 @@ import { addAll } from "@/lib/three-add";
  */
 
 const descendants = (node: THREE.Object3D): THREE.Object3D[] => [node, ...flatMap(node.children, descendants)];
+
+/**
+ * The fingertip reach of a rope. Drawn ropes are 1–2 CSS px thick at 375 px (about 25 px per unit); a hidden tube
+ * 0.22 units round (about 11 px across) takes the tap. A short rope is also small enough for the picker's touch
+ * floor, which may add up to 22 px on each side when no other target is as near. Wider would cover the houses the
+ * ropes cross. The ends stay bare, so a tap on a
+ * villager's head still takes the villager.
+ */
+const ROPE_REACH: HitTubeShape = { radius: 0.22, trim: 0.2 };
 
 export type RopeKind = "calm" | "taut" | "clash";
 
@@ -77,6 +86,7 @@ export function createRopes(root: THREE.Group, palette: GamePalette) {
     const { index, kind } = rope;
     const holder = pickable(new THREE.Group(), { rope: index });
     const curve = curveOf(rope);
+    holder.add(makeHitTube(curve, ROPE_REACH));
     if (kind !== "clash") {
       holder.add(
         new THREE.Mesh(new THREE.TubeGeometry(curve, 28, kind === "taut" ? 0.035 : 0.022, 6, false), materials[kind])
