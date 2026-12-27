@@ -18,7 +18,8 @@ export const glossaryEntry = {
     "absolute left-4 top-4 rounded-full border border-line-strong px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-widest text-ink-soft"
   ),
   picture: cva(["size-44 sm:size-56 lg:size-64", INK_HALO]),
-  symbol: cva("max-w-full overflow-x-auto py-2 text-5xl leading-none sm:text-6xl"),
+  /** The formula sizes itself to this width (see `formula/GlossaryFormula.styles.ts`). */
+  symbol: cva("w-full max-w-full overflow-x-auto py-2"),
   name: cva("font-display text-3xl font-bold leading-tight text-ink sm:text-4xl"),
   english: cva("text-sm italic text-ink-muted"),
   reading: cva("text-base text-ink-soft"),

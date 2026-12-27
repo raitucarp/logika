@@ -58,9 +58,8 @@ export const glossaryCard = {
     "absolute right-2.5 top-2.5 size-12 sm:size-14",
     "dark:[filter:brightness(0.92)_drop-shadow(0_0_1px_rgba(246,240,228,0.55))_drop-shadow(0_0_6px_rgba(246,240,228,0.12))]",
   ]),
-  face: cva(
-    "flex h-12 items-center overflow-hidden whitespace-nowrap pr-14 text-xl leading-none sm:h-14 sm:pr-16 sm:text-2xl"
-  ),
+  /** The formula sizes itself to the space left of the picture (see `formula/GlossaryFormula.styles.ts`). */
+  face: cva("flex h-12 items-center overflow-hidden pr-14 leading-none sm:h-14 sm:pr-16"),
   termBadge: cva(
     "rounded-full border border-dashed border-line-strong px-2 py-0.5 font-sans text-[0.6875rem] font-semibold text-ink-soft"
   ),

@@ -1,16 +1,17 @@
 import React from "react";
 import { replace } from "lodash-es";
 import { match } from "ts-pattern";
-import { MathTex } from "@/components/MathTex";
 import pagesCopy from "@/data/copy/pages.json";
 import type { GlossaryEntry, SymbolEntry } from "@/data/glossary";
 import { glossaryPictureSource } from "@/data/glossary-pictures";
 import { glossaryEntry as entryStyles } from "./GlossaryEntry.styles";
+import { GlossaryFormula } from "./formula/GlossaryFormula";
 import { plainMeaning } from "./glossaryData";
 
 const { readingPrefix, pictureDescription } = pagesCopy.kamus;
 const { kinds } = pagesCopy.kamus.entry;
 const ENGLISH = "en";
+const SPECIMEN_LOOK = "specimen";
 /** The picture is the first thing on the page, so it loads at once, at a fixed size that keeps the card steady. */
 const PICTURE_FRAME = { width: 256, height: 256, decoding: "async" } as const;
 
@@ -31,7 +32,7 @@ function SpecimenPicture({ entry }: EntryPartProps) {
 
 const SymbolFace = ({ tex }: Pick<SymbolEntry, "tex">) => (
   <div className={entryStyles.symbol()}>
-    <MathTex tex={tex} />
+    <GlossaryFormula tex={tex} look={SPECIMEN_LOOK} />
   </div>
 );
 

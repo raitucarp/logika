@@ -1,7 +1,6 @@
 import React from "react";
 import { replace } from "lodash-es";
 import { match } from "ts-pattern";
-import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
 import { LAZY_LOADING } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
@@ -10,11 +9,13 @@ import type { GlossaryEntry, SymbolEntry } from "@/data/glossary";
 import { glossaryPictureSource } from "@/data/glossary-picture-source";
 import { glossaryCard as glossaryCardStyles } from "./Glossary.styles";
 import { glossaryEntryPathOf } from "./glossary-addresses";
+import { GlossaryFormula } from "./formula/GlossaryFormula";
 import { plainMeaning } from "./glossary-plain-meaning";
 
 const { pictureDescription } = pagesCopy.kamus;
 const { kinds } = pagesCopy.kamus.entry;
 const ENGLISH = "en";
+const CARD_LOOK = "card";
 /** The width and height are fixed, so the card keeps its shape while the picture loads. */
 const PICTURE_FRAME = { width: 56, height: 56, loading: LAZY_LOADING, decoding: "async" } as const;
 
@@ -42,7 +43,7 @@ const TermBadge = () => <span className={glossaryCardStyles.termBadge()}>{kinds.
 
 /** The symbol itself, large; a term shows that it is a term instead, so every card's name starts at the same height. */
 function CardSymbol({ entry }: EntryPartProps) {
-  const drawSymbol = ({ tex }: SymbolEntry) => <MathTex tex={tex} />;
+  const drawSymbol = ({ tex }: SymbolEntry) => <GlossaryFormula tex={tex} look={CARD_LOOK} />;
   const markTerm = () => <TermBadge />;
   const face = match(entry).with({ kind: "simbol" }, drawSymbol).with({ kind: "istilah" }, markTerm).exhaustive();
   return <CardFace>{face}</CardFace>;
