@@ -7,6 +7,12 @@ import type { ChannelStats } from "sharp";
 const EXPECTED_MISSING = /\/images\/badges\/[^/]+\.webp$/;
 /** The browser reports every failed request as a console error too; failed requests are checked by URL instead. */
 const RESOURCE_FAILURE = /Failed to load resource/;
+/**
+ * three 0.187 warns, then quietly draws PCFShadowMap instead of the removed soft kind, after every shader was prepared
+ * for the soft one, so the scene builds them all again on screen. The tests run the built site, where the guard in
+ * removed-shadow-kind.ts is left out, so the warning itself counts as a problem.
+ */
+const REMOVED_SHADOW_KIND = /PCFSoftShadowMap has been removed/;
 
 export interface PageProblems {
   readonly consoleErrors: string[];
@@ -14,13 +20,15 @@ export interface PageProblems {
   readonly failedRequests: string[];
 }
 
-/** Collects console errors, uncaught exceptions and failed requests for the rest of the test. */
+/** Collects console errors, the removed shadow warning, uncaught exceptions and failed requests until the test ends. */
 export function watchPageProblems(page: Page): PageProblems {
   const problems: PageProblems = { consoleErrors: [], pageErrors: [], failedRequests: [] };
   const collectConsoleError = (message: ConsoleMessage) => {
     const text = message.text();
     const isError = message.type() === "error";
-    if (isError && !RESOURCE_FAILURE.test(text)) problems.consoleErrors.push(text);
+    const isRemovedShadowWarning = message.type() === "warning" && REMOVED_SHADOW_KIND.test(text);
+    const isProblem = isRemovedShadowWarning || (isError && !RESOURCE_FAILURE.test(text));
+    if (isProblem) problems.consoleErrors.push(text);
   };
   page.on("console", collectConsoleError);
   const collectPageError = (error: Error) => problems.pageErrors.push(error.message);

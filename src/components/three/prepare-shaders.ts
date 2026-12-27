@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { castArray, compact, every, filter, flatMap, forEach, map, some, uniqBy } from "lodash-es";
 import { flattenTree } from "@/components/three/dispose-three";
+import { refuseRemovedShadowKind } from "@/components/three/removed-shadow-kind";
 
 interface PreparedStage {
   readonly scene: THREE.Scene;
@@ -78,6 +79,7 @@ export async function prepareShaders(
   { scene, camera, renderer }: PreparedStage,
   signal?: AbortSignal
 ): Promise<VoidFunction> {
+  refuseRemovedShadowKind(renderer);
   const sceneObjects = flattenTree(scene);
   const shadowSamples = createShadowSamples(sceneObjects);
   const isSeenThroughGlass = some(flatMap(sceneObjects, materialsOf), isSeeThrough);
