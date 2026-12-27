@@ -1,18 +1,16 @@
 import React from "react";
 import type { Metadata } from "next";
-import { constant, uniq, words, filter, map } from "lodash-es";
+import { constant, map } from "lodash-es";
 import { match } from "ts-pattern";
 import { PageFrame } from "@/components/PageFrame";
 import { EmptySetSecret } from "@/components/errors/EmptySetSecret";
 import { ErrorScene } from "@/components/errors/ErrorScene";
-import { MissingFormula, NearestPages, type PageHint } from "@/components/errors/MissingPath";
+import { MissingFormula, NearestPages } from "@/components/errors/MissingPath";
 import { routeLookOf } from "@/components/navigation/route-looks";
 import { ICON_SIZES, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { button } from "@/components/ui/recipes";
-import { getLiveSections, getSectionUrl } from "@/data/catalog";
 import errorsCopy from "@/data/copy/errors.json";
-import type { SectionNode } from "@/data/catalog/types";
 
 type KnownVariant = "ghost" | "primary" | "outline";
 
@@ -28,23 +26,6 @@ export const metadata: Metadata = { title: copy.metaTitle, robots: { index: fals
 
 /** The empty set stands in for the middle digit: 4∅4. */
 const EMPTY_SET_GLYPH = "∅";
-
-const SLUG_WORD = /[a-z0-9]+/g;
-/** Words this short ("di", "ke") say nothing about which page was meant. */
-const MIN_KEY_LENGTH = 3;
-
-const isLengthAboveMinKeyLength = (slugWord: string) => slugWord.length >= MIN_KEY_LENGTH;
-const createHint = (section: SectionNode) => {
-  const { shortTitle, title, slug, chapterSlug } = section;
-  const slugWords = uniq(words(`${slug} ${chapterSlug}`, SLUG_WORD));
-  return {
-    title: shortTitle || title,
-    href: getSectionUrl(section),
-    keys: filter(slugWords, isLengthAboveMinKeyLength),
-  };
-};
-
-const HINTS: PageHint[] = map(getLiveSections(), createHint);
 
 type ActionVariant = "primary" | "outline" | "ghost";
 
@@ -85,7 +66,7 @@ export default function NotFound() {
         proofConclusion={copy.proofConclusion}
         actions={actionLinks}
       >
-        <NearestPages heading={copy.suggestHeading} hints={HINTS} />
+        <NearestPages heading={copy.suggestHeading} />
         <EmptySetSecret />
       </ErrorScene>
     </PageFrame>

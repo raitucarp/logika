@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { GiScrollUnfurled } from "react-icons/gi";
-import type { TopicContent } from "@/data/topic-schema";
+import type { TopicContent, TopicFor } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import formatsUi from "@/data/copy/formats-ui.json";
@@ -96,7 +96,7 @@ const VerseHeader = ({ verse: { surahTitle, subtitle, invocation }, glossLabel, 
 );
 
 interface VerseFormatProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"verse">;
 }
 
 /** The topic in numbered verses, each with a gloss the reader can ask for. */

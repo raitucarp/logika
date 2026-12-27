@@ -1,7 +1,7 @@
 import React from "react";
 import { match } from "ts-pattern";
 import type { FormatSlug } from "@/data/catalog";
-import type { TopicContent } from "@/data/topic-schema";
+import { topicFor, type TopicContent } from "@/data/topic-schema";
 import { LandingFormat } from "@/components/formats/LandingFormat";
 import {
   LazyAssemblyFormat,
@@ -33,23 +33,40 @@ interface FormatRendererProps {
   chapterSlug: string;
 }
 
+/** Each format is given only its own text with the topic's identity, so its page sends no other format's text. */
 export function FormatRenderer({ slug, topic, chapterSlug }: FormatRendererProps) {
-  const whenLanding = () => <LandingFormat topic={topic} />;
-  const whenInteraktif = () => <LazyInteractiveLabFormat topic={topic} chapterSlug={chapterSlug} />;
-  const whenCerpen = () => <ShortStoryFormat topic={topic} />;
-  const whenFabel = () => <FabelFormat topic={topic} />;
-  const whenPuisi = () => <PoemFormat topic={topic} />;
-  const whenAyat = () => <VerseFormat topic={topic} />;
-  const whenSokrates = () => <SocraticFormat topic={topic} />;
-  const whenUtas = () => <ThreadFormat topic={topic} />;
-  const whenAforisme = () => <AphorismFormat topic={topic} />;
-  const whenKesadaran = () => <StreamOfConsciousnessFormat topic={topic} />;
-  const whenLagu = () => <SongFormat topic={topic} />;
-  const whenRakit = () => <LazyAssemblyFormat topic={topic} />;
-  const whenImajinasi = () => <GuidedImageryFormat topic={topic} />;
-  const whenAnimasi = () => <LazyRemotionMathFormat topic={topic} />;
-  const whenFaq = () => <FaqFormat topic={topic} />;
-  const whenPelajari = () => <LearnMoreFormat topic={topic} />;
+  const landingTopic = topicFor(topic, "landing");
+  const interactiveTopic = topicFor(topic, "interactive");
+  const shortStoryTopic = topicFor(topic, "shortStory");
+  const fabelTopic = topicFor(topic, "fabel");
+  const poemTopic = topicFor(topic, "poem");
+  const verseTopic = topicFor(topic, "verse");
+  const socraticTopic = topicFor(topic, "socratic");
+  const threadTopic = topicFor(topic, "thread");
+  const aphorismsTopic = topicFor(topic, "aphorisms");
+  const streamOfConsciousnessTopic = topicFor(topic, "streamOfConsciousness");
+  const songTopic = topicFor(topic, "song");
+  const assemblyTopic = topicFor(topic, "assembly");
+  const guidedImageryTopic = topicFor(topic, "guidedImagery");
+  const animationTopic = topicFor(topic, "animation");
+  const faqTopic = topicFor(topic, "faq");
+  const learnMoreTopic = topicFor(topic, "learnMore");
+  const whenLanding = () => <LandingFormat topic={landingTopic} />;
+  const whenInteraktif = () => <LazyInteractiveLabFormat topic={interactiveTopic} chapterSlug={chapterSlug} />;
+  const whenCerpen = () => <ShortStoryFormat topic={shortStoryTopic} />;
+  const whenFabel = () => <FabelFormat topic={fabelTopic} />;
+  const whenPuisi = () => <PoemFormat topic={poemTopic} />;
+  const whenAyat = () => <VerseFormat topic={verseTopic} />;
+  const whenSokrates = () => <SocraticFormat topic={socraticTopic} />;
+  const whenUtas = () => <ThreadFormat topic={threadTopic} />;
+  const whenAforisme = () => <AphorismFormat topic={aphorismsTopic} />;
+  const whenKesadaran = () => <StreamOfConsciousnessFormat topic={streamOfConsciousnessTopic} />;
+  const whenLagu = () => <SongFormat topic={songTopic} />;
+  const whenRakit = () => <LazyAssemblyFormat topic={assemblyTopic} />;
+  const whenImajinasi = () => <GuidedImageryFormat topic={guidedImageryTopic} />;
+  const whenAnimasi = () => <LazyRemotionMathFormat topic={animationTopic} />;
+  const whenFaq = () => <FaqFormat topic={faqTopic} />;
+  const whenPelajari = () => <LearnMoreFormat topic={learnMoreTopic} />;
   const whenPermainan = () => <GameFormat topic={topic} />;
   return match(slug)
     .with("landing", whenLanding)

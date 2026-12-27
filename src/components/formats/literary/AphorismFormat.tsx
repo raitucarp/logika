@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { GiCrystalBall } from "react-icons/gi";
-import type { TopicContent } from "@/data/topic-schema";
+import type { TopicContent, TopicFor } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
 import { RichMathText } from "@/components/RichMathText";
@@ -92,7 +92,7 @@ function FeaturedQuote({ item: { number, text: quote, resonance }, itemCount }: 
 }
 
 interface AphorismFormatProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"aphorisms">;
 }
 
 /** The topic in short sayings, one at a time. */

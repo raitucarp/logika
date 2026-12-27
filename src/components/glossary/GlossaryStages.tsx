@@ -5,7 +5,7 @@ import { glossary as glossaryStyles } from "./Glossary.styles";
 import { partAnchorOf } from "./glossary-addresses";
 import type { GlossaryStage } from "./glossary-stages";
 import { GlossaryDeck } from "./GlossaryDeck";
-import type { GlossaryGroup } from "./glossaryData";
+import type { GlossaryDeckGroup } from "./glossary-deck-data";
 import type { DeckControl } from "./useGlossaryDecks";
 
 const { jumpLabel, stagePrefix } = pagesCopy.kamus;
@@ -81,7 +81,7 @@ function GlossaryStageDecks({ stage: { part, groups }, deckControl, isSearching 
   const { slug, order, title } = part;
   const anchor = partAnchorOf(slug);
   const stageNumber = `${stagePrefix} ${order}`;
-  const renderDeck = (group: GlossaryGroup) => (
+  const renderDeck = (group: GlossaryDeckGroup) => (
     <GlossaryDeck key={group.slug} group={group} deckControl={deckControl} isSearching={isSearching} />
   );
   const decks = map(groups, renderDeck);

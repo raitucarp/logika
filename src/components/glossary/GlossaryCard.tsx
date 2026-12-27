@@ -7,10 +7,10 @@ import { LAZY_LOADING } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import pagesCopy from "@/data/copy/pages.json";
 import type { GlossaryEntry, SymbolEntry } from "@/data/glossary";
-import { glossaryPictureSource } from "@/data/glossary-pictures";
+import { glossaryPictureSource } from "@/data/glossary-picture-source";
 import { glossaryCard as glossaryCardStyles } from "./Glossary.styles";
 import { glossaryEntryPathOf } from "./glossary-addresses";
-import { plainMeaning } from "./glossaryData";
+import { plainMeaning } from "./glossary-plain-meaning";
 
 const { pictureDescription } = pagesCopy.kamus;
 const { kinds } = pagesCopy.kamus.entry;

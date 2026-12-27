@@ -8,6 +8,7 @@ import { AppLink } from "@/components/ui/primitives";
 import { button } from "@/components/ui/recipes";
 import { errorScene as errorSceneStyles } from "./ErrorScene.styles";
 import { nearest, type PageHint } from "./nearest-pages";
+import { usePageHints } from "./usePageHints";
 
 export type { PageHint } from "./nearest-pages";
 
@@ -54,15 +55,15 @@ export function MissingFormula({ prefix, suffix }: MissingFormulaProps) {
   return <FormulaParts prefix={prefix} quotedPath={quotedPath} suffix={suffix} />;
 }
 
-const suggestionsFor = (missingPath: string | null, hints: readonly PageHint[]): PageHint[] => {
-  const isUnknownOrImage = !missingPath || startsWith(missingPath, IMAGE_PATH_PREFIX);
-  if (isUnknownOrImage) return [];
-  return nearest(missingPath, hints);
-};
+/** A known address that is not a picture is worth suggesting pages for. */
+const isSuggestable = (missingPath: string | null): missingPath is string =>
+  Boolean(missingPath) && !startsWith(missingPath ?? "", IMAGE_PATH_PREFIX);
+
+const suggestionsFor = (missingPath: string | null, hints: readonly PageHint[]): PageHint[] =>
+  isSuggestable(missingPath) ? nearest(missingPath, hints) : [];
 
 interface NearestPagesProps {
   readonly heading: string;
-  readonly hints: readonly PageHint[];
 }
 
 interface SuggestionPanelProps {
@@ -77,8 +78,9 @@ const SuggestionPanel = ({ heading, children }: SuggestionPanelProps) => (
   </div>
 );
 
-export function NearestPages({ heading, hints }: NearestPagesProps) {
+export function NearestPages({ heading }: NearestPagesProps) {
   const missingPath = useMissingPath();
+  const hints = usePageHints(isSuggestable(missingPath));
   const suggestions = suggestionsFor(missingPath, hints);
   if (isEmpty(suggestions)) return null;
   const suggestionClassName = button({ variant: "subtle", size: "sm" });

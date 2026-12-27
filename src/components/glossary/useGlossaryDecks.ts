@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { includes, map, union, xor } from "lodash-es";
-import type { GlossaryGroup } from "./glossaryData";
+import type { GlossaryDeckGroup } from "./glossary-deck-data";
 
 /**
  * Which decks are open. Browsing, every deck starts closed and opens on request. Searching, every deck with a match
@@ -13,7 +13,7 @@ interface DeckState {
 
 const ALL_CLOSED: DeckState = { openSlugs: [], closedWhileSearching: [] };
 
-const readSlug = ({ slug }: GlossaryGroup) => slug;
+const readSlug = ({ slug }: GlossaryDeckGroup) => slug;
 
 /** What a deck needs from its owner: whether it is open, and a way to open or close it. */
 export interface DeckControl {
@@ -22,7 +22,7 @@ export interface DeckControl {
 }
 
 /** Opens and closes the chapters' decks, together or one at a time. */
-export function useGlossaryDecks(shownGroups: readonly GlossaryGroup[], isSearching: boolean) {
+export function useGlossaryDecks(shownGroups: readonly GlossaryDeckGroup[], isSearching: boolean) {
   const [deckState, setDeckState] = useState<DeckState>(ALL_CLOSED);
   const { openSlugs, closedWhileSearching } = deckState;
 

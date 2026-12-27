@@ -8,7 +8,7 @@ import { useSearchReport } from "@/lib/analytics/use-search-report";
 import { glossary as glossaryStyles } from "./Glossary.styles";
 import { stagesOf } from "./glossary-stages";
 import { GlossaryDeckControls } from "./GlossaryDeckControls";
-import type { GlossaryCardData, GlossaryGroup } from "./glossaryData";
+import type { GlossaryDeckCard, GlossaryDeckGroup } from "./glossary-deck-data";
 import { GlossaryStageChips, GlossaryStageList } from "./GlossaryStages";
 import { GlossaryToolbar } from "./GlossaryToolbar";
 import { useGlossaryDecks } from "./useGlossaryDecks";
@@ -27,12 +27,12 @@ function NothingFound({ query }: NothingFoundProps) {
   return <p className={glossaryStyles.empty()}>{emptyLine}</p>;
 }
 
-const readSlug = ({ slug }: GlossaryGroup) => slug;
-const readCardId = ({ entry }: GlossaryCardData) => entry.id;
-const readCardIds = ({ cards }: GlossaryGroup) => map(cards, readCardId);
+const readSlug = ({ slug }: GlossaryDeckGroup) => slug;
+const readCardId = ({ entry }: GlossaryDeckCard) => entry.id;
+const readCardIds = ({ cards }: GlossaryDeckGroup) => map(cards, readCardId);
 
 interface GlossaryExplorerProps {
-  readonly groups: readonly GlossaryGroup[];
+  readonly groups: readonly GlossaryDeckGroup[];
 }
 
 /** The glossary with its search: every symbol and term, as a deck of cards per chapter, under the stages of the book. */

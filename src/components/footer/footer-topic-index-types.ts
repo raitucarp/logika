@@ -1,7 +1,5 @@
 import { type ChapterNode, type PartNode } from "@/data/catalog";
 
-export type SectionNumbers = Readonly<Record<string, number>>;
-
 export interface NumberedChapter {
   readonly chapter: ChapterNode;
   readonly chapterNumber: number;
@@ -9,10 +7,6 @@ export interface NumberedChapter {
 
 export interface IsLiveInput {
   readonly status: string;
-}
-
-export interface ChapterColumnProps extends NumberedChapter {
-  readonly sectionNumbers: SectionNumbers;
 }
 
 export interface SoonChaptersProps {
@@ -30,5 +24,4 @@ export interface IndexHeadingProps {
 export interface PartBandProps {
   readonly part: PartNode;
   readonly isFirstBand: boolean;
-  readonly sectionNumbers: SectionNumbers;
 }

@@ -2,7 +2,7 @@ import React from "react";
 import { PiCaretDownBold } from "react-icons/pi";
 import { DECORATIVE_ALT, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import type { GlossaryEntry } from "@/data/glossary";
-import { glossaryPictureSource } from "@/data/glossary-pictures";
+import { glossaryPictureSource } from "@/data/glossary-picture-source";
 import { glossaryDeck as deckStyles } from "./GlossaryDeck.styles";
 
 /** The top card's picture is small and repeats the first card's own, so it only decorates. */

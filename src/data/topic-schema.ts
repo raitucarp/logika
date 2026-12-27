@@ -28,3 +28,4 @@ export * from "./schema/cantor-lab";
 export * from "./schema/equinumerosity-lab";
 export * from "./schema/schroder-lab";
 export * from "./schema/schroder-lab-planner";
+export * from "./schema/topic-for-format";

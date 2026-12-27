@@ -23,12 +23,19 @@ const definedTermOf = (entry: GlossaryEntry) => {
   return { "@type": "DefinedTerm", name, alternateName, description, url };
 };
 
-const definedTermOfCard = ({ entry }: GlossaryCardData) => definedTermOf(entry);
+/**
+ * On the glossary page an entry is only named and pointed at: its own page carries its full DefinedTerm, so the
+ * glossary page does not send every meaning a second time.
+ */
+const definedTermReferenceOfCard = ({ entry: { id, name } }: GlossaryCardData) => {
+  const url = absoluteUrl(glossaryEntryPathOf(id));
+  return { "@type": "DefinedTerm", name, url };
+};
 
 /** schema.org DefinedTermSet: the glossary page and each entry on it. */
 export function glossaryJsonLinkedData({ name, description, path }: GlossaryPage, groups: readonly GlossaryGroup[]) {
   const url = absoluteUrl(path);
-  const defineGroupTerms = ({ cards }: GlossaryGroup) => map(cards, definedTermOfCard);
+  const defineGroupTerms = ({ cards }: GlossaryGroup) => map(cards, definedTermReferenceOfCard);
   const hasDefinedTerm = flatMap(groups, defineGroupTerms);
   const inLanguage = PAGE_LANGUAGE;
   return { "@context": SCHEMA_CONTEXT, "@type": "DefinedTermSet", name, description, url, inLanguage, hasDefinedTerm };

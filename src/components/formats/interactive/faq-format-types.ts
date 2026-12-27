@@ -1,7 +1,7 @@
-import type { TopicContent } from "@/data/topic-schema";
+import type { TopicFor } from "@/data/topic-schema";
 
 export interface FaqHeaderProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"faq">;
   readonly itemCount: number;
 }
 
@@ -16,5 +16,5 @@ export interface ShownCountProps {
 }
 
 export interface FaqFormatProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"faq">;
 }

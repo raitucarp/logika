@@ -7,7 +7,7 @@ import pagesCopy from "@/data/copy/pages.json";
 import type { GlossaryEntry } from "@/data/glossary";
 import { glossaryDeck as deckStyles } from "./GlossaryDeck.styles";
 import { GlossaryCard } from "./GlossaryCard";
-import type { GlossaryCardData } from "./glossaryData";
+import type { GlossaryDeckCard } from "./glossary-deck-data";
 
 const { deckCardsLabel } = pagesCopy.kamus;
 
@@ -55,14 +55,14 @@ const CardGrid = ({ id, label, children }: CardGridProps) => (
 interface GlossaryDealtCardsProps {
   readonly id: string;
   readonly title: string;
-  readonly cards: readonly GlossaryCardData[];
+  readonly cards: readonly GlossaryDeckCard[];
 }
 
 /** An open deck's cards, dealt one after another into a grid of two, three or four columns. */
 export function GlossaryDealtCards({ id, title, cards }: GlossaryDealtCardsProps) {
   const isStill = useReducedMotion() ?? false;
   const label = replace(deckCardsLabel, "{title}", title);
-  const dealCard = ({ entry }: GlossaryCardData, position: number) => (
+  const dealCard = ({ entry }: GlossaryDeckCard, position: number) => (
     <DealtCard key={entry.id} entry={entry} position={position} isStill={isStill} />
   );
   const dealtCards = map(cards, dealCard);

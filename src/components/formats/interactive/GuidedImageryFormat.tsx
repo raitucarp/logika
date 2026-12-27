@@ -2,7 +2,7 @@
 
 import React from "react";
 import { GiThirdEye } from "react-icons/gi";
-import type { TopicContent } from "@/data/topic-schema";
+import type { TopicContent, TopicFor } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
@@ -78,7 +78,7 @@ function StepTurns({ stepIndex, stepCount, onGoTo }: StepTurnsProps) {
 const hasImage = ({ image }: GuidedImageryStep) => Boolean(image);
 
 interface GuidedImageryFormatProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"guidedImagery">;
 }
 
 /** The topic as a guided daydream: one scene at a time, each with its own countdown. */

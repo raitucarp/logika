@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { compact, map } from "lodash-es";
 import { GiChatBubble } from "react-icons/gi";
 import { PiArrowsCounterClockwiseBold } from "react-icons/pi";
-import type { SocraticTurn, TopicContent } from "@/data/topic-schema";
+import type { SocraticTurn, TopicContent, TopicFor } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
@@ -117,7 +117,7 @@ const DialogueBanner = ({ slug }: Pick<TopicContent, "slug">) => {
 };
 
 interface SocraticFormatProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"socratic">;
 }
 
 /** The topic as a conversation with Socrates that the learner steers by answering. */

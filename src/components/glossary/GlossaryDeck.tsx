@@ -7,21 +7,21 @@ import { chapterAnchorOf, chapterCardsIdOf } from "./glossary-addresses";
 import { glossaryDeck as deckStyles } from "./GlossaryDeck.styles";
 import { GlossaryDealtCards } from "./GlossaryDealtCards";
 import { DeckCover } from "./GlossaryDeckCover";
-import type { GlossaryCardData, GlossaryGroup } from "./glossaryData";
+import type { GlossaryDeckCard, GlossaryDeckGroup } from "./glossary-deck-data";
 import type { DeckControl } from "./useGlossaryDecks";
 
 const { chapterWord, deckOpenHint, deckClose, deckEntryCount, deckUpcomingCount, deckMatchCount } = pagesCopy.kamus;
 const COUNT_PLACEHOLDER = "{n}";
 const COUNT_SEPARATOR = " · ";
 
-const isUpcoming = ({ topic }: GlossaryCardData) => !topic.href;
+const readIsUpcoming = ({ isUpcoming }: GlossaryDeckCard) => isUpcoming;
 
 /** How many cards the deck holds: while searching, how many match; otherwise how many, and how many are still to come. */
-function countLineOf(cards: readonly GlossaryCardData[], isSearching: boolean) {
+function countLineOf(cards: readonly GlossaryDeckCard[], isSearching: boolean) {
   const cardCount = String(cards.length);
   if (isSearching) return replace(deckMatchCount, COUNT_PLACEHOLDER, cardCount);
   const entryLine = replace(deckEntryCount, COUNT_PLACEHOLDER, cardCount);
-  const upcomingCount = filter(cards, isUpcoming).length;
+  const upcomingCount = filter(cards, readIsUpcoming).length;
   if (upcomingCount === 0) return entryLine;
   const upcomingLine = replace(deckUpcomingCount, COUNT_PLACEHOLDER, String(upcomingCount));
   return `${entryLine}${COUNT_SEPARATOR}${upcomingLine}`;
@@ -75,7 +75,7 @@ const CloseDeck = ({ cardsId, onToggle }: CloseDeckProps) => (
 );
 
 interface DealtDeckProps {
-  readonly group: GlossaryGroup;
+  readonly group: GlossaryDeckGroup;
   readonly cardsId: string;
   readonly onToggle: VoidFunction;
 }
@@ -89,7 +89,7 @@ const DealtDeck = ({ group: { title, cards }, cardsId, onToggle }: DealtDeckProp
 );
 
 interface GlossaryDeckProps {
-  readonly group: GlossaryGroup;
+  readonly group: GlossaryDeckGroup;
   readonly deckControl: DeckControl;
   readonly isSearching: boolean;
 }

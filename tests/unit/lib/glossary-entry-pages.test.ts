@@ -55,6 +55,11 @@ describe("an entry's own page", () => {
     expect(relatedIds[0]).toBe("himpunan-bagian");
     expect(relatedIds).not.toContain("bagian-dari");
   });
+
+  it("does not read the words every argument is written in as the connective's own card", () => {
+    expect(relatedIdsOf("mesin-genap")).not.toContain("jika-dan-hanya-jika");
+    expect(relatedIdsOf("teorema-kekompakan")).not.toContain("jika-dan-hanya-jika");
+  });
 });
 
 describe("the glossary as decks", () => {

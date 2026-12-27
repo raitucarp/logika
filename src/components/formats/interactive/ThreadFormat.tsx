@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { GiConversation } from "react-icons/gi";
-import type { TopicContent } from "@/data/topic-schema";
+import type { TopicContent, TopicFor } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
 import { ICON_SIZES } from "@/components/ui/attributes";
@@ -65,7 +65,7 @@ const ThreadAuthor = ({ thread: { authorHandle, authorName, authorBio, timestamp
 );
 
 interface ThreadFormatProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"thread">;
 }
 
 /** The topic told as a thread of posts, which the reader can like. */

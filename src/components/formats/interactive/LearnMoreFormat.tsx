@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { GiSpellBook } from "react-icons/gi";
 import { PiArrowSquareOutBold, PiCodeBold } from "react-icons/pi";
-import type { TopicContent } from "@/data/topic-schema";
+import type { TopicContent, TopicFor } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
 import { BUTTON_TYPE, ICON_SIZES, NEW_TAB_LINK } from "@/components/ui/attributes";
@@ -46,7 +46,7 @@ function SourceToggle({ hasExcerpts, isShown, onToggle }: SourceToggleProps) {
 }
 
 interface LearnMoreTitleProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"learnMore">;
 }
 
 const LearnMoreTitle = ({ topic: { title, learnMore } }: LearnMoreTitleProps) => (

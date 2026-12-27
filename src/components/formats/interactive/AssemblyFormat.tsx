@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { map, xor } from "lodash-es";
-import type { AssemblyStageVariant, TopicAssembly, TopicContent } from "@/data/topic-schema";
+import type { AssemblyStageVariant, TopicAssembly, TopicFor } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { Assembly3DStage } from "@/components/Assembly3DStage";
 import { container, surface } from "@/components/ui/recipes";
@@ -43,7 +43,7 @@ function PartsList({ partsList }: Pick<TopicAssembly, "partsList">) {
 }
 
 interface AssemblyFormatProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"assembly">;
 }
 
 interface AssemblyBuildProps {

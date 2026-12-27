@@ -2,7 +2,7 @@
 
 import React from "react";
 import { GiWaves } from "react-icons/gi";
-import type { TopicContent } from "@/data/topic-schema";
+import type { TopicContent, TopicFor } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 import { ICON_SIZES } from "@/components/ui/attributes";
 import formatsUi from "@/data/copy/formats-ui.json";
@@ -71,7 +71,7 @@ const renderStreamParagraph = (paragraph: string, index: number) => (
 );
 
 interface StreamOfConsciousnessFormatProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"streamOfConsciousness">;
 }
 
 /** The topic as one mind's flow of thought, in numbered movements. */

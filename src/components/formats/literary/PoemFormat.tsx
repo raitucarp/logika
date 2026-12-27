@@ -2,7 +2,7 @@
 
 import React from "react";
 import { GiQuillInk } from "react-icons/gi";
-import type { TopicContent } from "@/data/topic-schema";
+import type { TopicContent, TopicFor } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 import { ICON_SIZES } from "@/components/ui/attributes";
 import formatsUi from "@/data/copy/formats-ui.json";
@@ -71,7 +71,7 @@ const PoemPicture = ({ image, title }: PoemPictureProps) => (
 const renderStanzaBlock = ({ lines }: PoemStanza, stanzaIndex: number) => <Stanza key={stanzaIndex} lines={lines} />;
 
 interface PoemFormatProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"poem">;
 }
 
 /** The topic as a poem, with a note on its images and a picture beside it. */

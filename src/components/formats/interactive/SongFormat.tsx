@@ -3,7 +3,7 @@
 import React from "react";
 import { GiMusicalNotes } from "react-icons/gi";
 import { PiPlayFill, PiPauseFill } from "react-icons/pi";
-import type { SongSection, TopicContent } from "@/data/topic-schema";
+import type { SongSection, TopicContent, TopicFor } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import { container, heading } from "@/components/ui/recipes";
@@ -89,7 +89,7 @@ const SongHero = ({ song, ...playerControls }: SongHeroProps) => (
 );
 
 interface SongFormatProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"song">;
 }
 
 /** The topic as a song whose chords play section by section. */

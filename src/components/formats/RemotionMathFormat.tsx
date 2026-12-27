@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Player, type PlayerRef } from "@remotion/player";
 import { GiFilmProjector } from "react-icons/gi";
-import type { TopicAnimation, TopicContent } from "@/data/topic-schema";
+import type { TopicAnimation, TopicFor } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
@@ -97,7 +97,7 @@ function SceneButton({ label, index, isActive, onJump }: SceneButtonProps) {
 }
 
 interface RemotionMathFormatProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"animation">;
 }
 
 export function RemotionMathFormat({ topic: { slug, animation } }: RemotionMathFormatProps) {

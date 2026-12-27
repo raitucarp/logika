@@ -2,7 +2,7 @@
 
 import React from "react";
 import { GiOpenBook } from "react-icons/gi";
-import type { ShortStoryIntermezzo, TopicContent } from "@/data/topic-schema";
+import type { ShortStoryIntermezzo, TopicContent, TopicFor } from "@/data/topic-schema";
 import { ICON_SIZES } from "@/components/ui/attributes";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { container, coverImage, heading, surface } from "@/components/ui/recipes";
@@ -92,7 +92,7 @@ function StoryProse({ story: { paragraphs, intermezzos } }: Pick<StoryHeaderProp
 }
 
 interface ShortStoryFormatProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"shortStory">;
 }
 
 /** The topic as a short story, with a reading bar on top and a key to its symbols at the end. */

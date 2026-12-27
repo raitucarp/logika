@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { motion } from "motion/react";
 import { GiFairyWand } from "react-icons/gi";
 import { PiCaretLeftBold, PiCaretRightBold } from "react-icons/pi";
-import type { TopicContent } from "@/data/topic-schema";
+import type { TopicContent, TopicFor } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import formatsUi from "@/data/copy/formats-ui.json";
@@ -104,7 +104,7 @@ function MoralCard({ isShown, moral }: MoralCardProps) {
 }
 
 interface FabelFormatProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"fabel">;
 }
 
 /** The topic as a picture book, turned page by page. */

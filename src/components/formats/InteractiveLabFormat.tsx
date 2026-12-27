@@ -2,7 +2,7 @@
 
 import React from "react";
 import { PiGameControllerBold } from "react-icons/pi";
-import type { TopicContent, TopicInteractive } from "@/data/topic-schema";
+import type { TopicInteractive, TopicFor } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
 import { ICON_SIZES } from "@/components/ui/attributes";
@@ -38,7 +38,7 @@ const LabsHeader = ({ title, interactive }: LabsHeaderProps) => (
 );
 
 interface InteractiveLabFormatProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"interactive">;
   /** The chapter of the topic: labs are downloaded a chapter at a time. */
   readonly chapterSlug: string;
 }

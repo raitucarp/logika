@@ -1,23 +1,23 @@
 import katex from "katex";
 import { uniq } from "lodash-es";
 import { describe, expect, it } from "vitest";
+import { deckGroupsOf, type GlossaryDeckCard, type GlossaryDeckGroup } from "@/components/glossary/glossary-deck-data";
 import { buildGlossaryGroups, plainMeaning } from "@/components/glossary/glossaryData";
 import { filterGroups } from "@/components/glossary/useGlossaryFilter";
 import { GLOSSARY_ENTRIES } from "@/data/glossary";
-import type { GlossaryCardData, GlossaryGroup } from "@/components/glossary/glossaryData";
 import type { GlossaryEntry } from "@/data/glossary";
 
-const groups = buildGlossaryGroups();
+const groups = deckGroupsOf(buildGlossaryGroups());
 
-const readCardName = ({ entry }: GlossaryCardData) => entry.name;
-const createName = ({ cards }: GlossaryGroup) => cards.map(readCardName);
+const readCardName = ({ entry }: GlossaryDeckCard) => entry.name;
+const createName = ({ cards }: GlossaryDeckGroup) => cards.map(readCardName);
 type NamesForInput = "semua" | "simbol" | "istilah";
 
 const namesFor = (...[query, kind = "semua"]: [string, NamesForInput?]) =>
   filterGroups(groups, query, kind).flatMap(createName);
 
-const readCardId = ({ entry }: GlossaryCardData) => entry.id;
-const createShownId = ({ cards }: GlossaryGroup) => cards.map(readCardId);
+const readCardId = ({ entry }: GlossaryDeckCard) => entry.id;
+const createShownId = ({ cards }: GlossaryDeckGroup) => cards.map(readCardId);
 const createEntryCase = (entry: GlossaryEntry) => [entry.id, entry] as const;
 
 describe("symbol glossary", () => {

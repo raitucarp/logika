@@ -1,10 +1,10 @@
-import { compact, findIndex, flatMap, sortBy, replace, join, find, map, filter, omit } from "lodash-es";
-import { normalizeInlineLatex } from "@/components/math/latex-normalizer";
+import { compact, findIndex, flatMap, sortBy, find, map, filter, omit } from "lodash-es";
 import { getSectionUrl, OPENLOGIC_PARTS, type ChapterNode, type SectionNode } from "@/data/catalog";
 import { GLOSSARY_ENTRIES, type GlossaryEntry } from "@/data/glossary";
 import { UPCOMING_CHAPTERS, type UpcomingChapter, type UpcomingSection } from "@/data/upcoming-chapters";
-import { foldText } from "@/lib/fold-text";
 import type { PartNode } from "@/data/catalog/types";
+
+export { plainMeaning } from "./glossary-plain-meaning";
 
 /** The topic that introduces an entry, as its card shows it. */
 export interface GlossaryTopic {
@@ -15,12 +15,10 @@ export interface GlossaryTopic {
   readonly summary?: string;
 }
 
-/** A glossary entry with the topic that introduces it, ready to search and show. */
+/** A glossary entry with the topic that introduces it, ready to show. */
 export interface GlossaryCardData {
   readonly entry: GlossaryEntry;
   readonly topic: GlossaryTopic;
-  /** Lower-cased, accent-free text the search matches against. */
-  readonly haystack: string;
 }
 
 /** The part of the book (its stage) a chapter belongs to. */
@@ -54,22 +52,7 @@ interface GlossaryChapter {
   readonly topics: readonly SluggedTopic[];
 }
 
-const INLINE_MATH = /\$([^$]+)\$/g;
-const readableMath = (_: string, tex: string) => normalizeInlineLatex(tex);
-
-/** The meaning as plain text, its formulas written with ordinary characters. */
-export const plainMeaning = ({ meaning }: GlossaryEntry) => replace(meaning, INLINE_MATH, readableMath);
-
-const symbolWords = (entry: GlossaryEntry) =>
-  entry.kind === "simbol" ? [normalizeInlineLatex(entry.tex), entry.reading] : [];
-
-const cardOf = (entry: GlossaryEntry, topic: GlossaryTopic): GlossaryCardData => {
-  const { name, english } = entry;
-  const meaning = plainMeaning(entry);
-  const searchableText = join([name, english, meaning, topic.title, ...symbolWords(entry)], " ");
-  const haystack = foldText(searchableText);
-  return { entry, topic, haystack };
-};
+const cardOf = (entry: GlossaryEntry, topic: GlossaryTopic): GlossaryCardData => ({ entry, topic });
 
 const groupOf = ({ slug, title, part, topics }: GlossaryChapter): UnnumberedGroup | undefined => {
   const createUnsortedCard = (entry: GlossaryEntry) => {

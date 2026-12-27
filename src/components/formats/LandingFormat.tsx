@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import type { TopicContent } from "@/data/topic-schema";
+import type { TopicFor } from "@/data/topic-schema";
 import { container } from "@/components/ui/recipes";
 import { LandingSectionCard } from "./landing/LandingSectionCard";
 import { LandingHero, OpeningStory, TakeawaySummary } from "./landing/LandingParts";
@@ -19,7 +19,7 @@ const renderSectionCard = (section: LandingSectionBlock, index: number) => (
 );
 
 interface LandingFormatProps {
-  readonly topic: TopicContent;
+  readonly topic: TopicFor<"landing">;
 }
 
 /** A topic's first page: what it is about, what to remember, a story to start from, then each section. */
