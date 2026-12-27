@@ -58,7 +58,8 @@ Jika Logika bermanfaat, Anda bisa mendukung lewat [Saweria](https://saweria.co/r
 ## Lisensi
 
 - **Kode**: [MIT](LICENSE).
-- **Materi** (teks, cerita, data topik dan permainan, ilustrasi): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.id), diadaptasi dari [The Open Logic Text](https://openlogicproject.org/) oleh The Open Logic Project (CC BY 4.0).
+- **Materi** (teks, cerita, data topik dan permainan): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.id), diadaptasi dari [The Open Logic Text](https://openlogicproject.org/) oleh The Open Logic Project (CC BY 4.0).
+- **Ilustrasi dan gambar** (ilustrasi topik, gambar Kamus, lencana, ornamen, gambar kelas, tekstur 3D, gambar situs, dan gambar pratinjau sosial): [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.id), untuk semua gambar sejak repositori ini dibuat dan seterusnya. Boleh dibagikan tanpa diubah untuk keperluan nonkomersial dengan menyebut sumbernya; pemakaian komersial, versi yang diubah, atau pemakaian sebagai data latih AI memerlukan izin tertulis. Logo tetap CC BY 4.0.
 - **Karya pihak ketiga** (ikon Game Icons CC BY 3.0, fon SIL OFL 1.1, Remotion dengan lisensinya sendiri, kode QR Saweria, dan pustaka npm) tetap memakai lisensinya masing-masing.
 
 Rincian lengkap ada di berkas [LICENSE](LICENSE).
