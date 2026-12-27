@@ -1,8 +1,10 @@
-# Logika
+# <img src="src/app/icon.svg" alt="" width="40" height="40" align="top"> Logika
 
 **Ruang belajar penalaran berbahasa Indonesia, dari dasar sampai tingkat lanjut.**
 
 🌐 **[logika.raitucarp.name](https://logika.raitucarp.name)**
+
+![Beranda Logika dalam mode terang: judul "Sebenarnya, apa itu Logika?" di samping peta ilustrasi cabang-cabang logika](docs/images/beranda-terang.webp)
 
 Logika mengajak siapa saja belajar logika formal bersama-sama, mulai dari himpunan dan relasi sampai, nantinya, logika modal, komputabilitas, dan teorema ketidaklengkapan. Setiap bagian materi bisa dipahami lewat banyak jalan: bacaan, cerita, puisi, dialog, animasi, simulasi, dan permainan isometrik 3D. Kemajuan belajar tersimpan di peramban, tanpa akun dan tanpa biaya.
 
