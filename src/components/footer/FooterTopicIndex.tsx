@@ -1,6 +1,6 @@
-import { filter, map, partition } from "lodash-es";
+import { filter, fromPairs, map, partition } from "lodash-es";
 import type { ReactNode } from "react";
-import { OPENLOGIC_PARTS, type ChapterNode, type PartNode } from "@/data/catalog";
+import { OPENLOGIC_PARTS, getLiveSections, type ChapterNode, type PartNode, type SectionNode } from "@/data/catalog";
 import { DECORATIVE_ALT } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { container } from "@/components/ui/recipes";
@@ -14,6 +14,7 @@ import type {
   NumberedChapter,
   PartBackdropProps,
   PartBandProps,
+  SectionNumbers,
 } from "./footer-topic-index-types";
 
 const { footer } = navigationCopy;
@@ -23,6 +24,8 @@ const { topicIndexHeading } = footer;
 const BACKDROP_IMAGE = { "aria-hidden": true, loading: "lazy", decoding: "async" } as const;
 
 const isLive = ({ status }: IsLiveInput) => status === "live";
+
+const sectionNumberPair = ({ id }: SectionNode, sectionIndex: number): [string, number] => [id, sectionIndex + 1];
 
 const numberChapter = (chapter: ChapterNode, chapterIndex: number): NumberedChapter => ({
   chapter,
@@ -43,13 +46,13 @@ function IndexHeading({ isFirstBand }: IndexHeadingProps) {
 
 const isLiveChapter = ({ chapter }: NumberedChapter) => isLive(chapter);
 
-function PartBand({ part, isFirstBand }: PartBandProps) {
+function PartBand({ part, isFirstBand, sectionNumbers }: PartBandProps) {
   const { slug, title, heroImage, chapters } = part;
   const partUrl = `/${slug}/`;
   const numberedChapters = map(chapters, numberChapter);
   const [openChapters, soonChapters] = partition(numberedChapters, isLiveChapter);
   const renderChapterColumn = ({ chapter, chapterNumber }: NumberedChapter) => (
-    <ChapterColumn key={chapter.id} chapter={chapter} chapterNumber={chapterNumber} />
+    <ChapterColumn key={chapter.id} chapter={chapter} chapterNumber={chapterNumber} sectionNumbers={sectionNumbers} />
   );
   const chapterColumns = map(openChapters, renderChapterColumn);
   return (
@@ -80,12 +83,13 @@ const IndexFrame = ({ children }: IndexFrameProps) => (
   </nav>
 );
 
-/** Every open chapter in the footer, grouped by part; each links to the chapter's own list of topics. */
+/** Every open topic in the footer, grouped by part, then chapter; numbered as on the home page. */
 export function FooterTopicIndex() {
+  const sectionNumbers: SectionNumbers = fromPairs(map(getLiveSections(), sectionNumberPair));
   const liveParts = filter(OPENLOGIC_PARTS, isLive);
   const renderPartBand = (part: PartNode, partIndex: number) => {
     const isFirstBand = partIndex === 0;
-    return <PartBand key={part.id} part={part} isFirstBand={isFirstBand} />;
+    return <PartBand key={part.id} part={part} isFirstBand={isFirstBand} sectionNumbers={sectionNumbers} />;
   };
   const partBands = map(liveParts, renderPartBand);
   return <IndexFrame>{partBands}</IndexFrame>;
