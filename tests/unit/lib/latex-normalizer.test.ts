@@ -87,3 +87,59 @@ describe("inline LaTeX of derivation systems and the sequent calculus", () => {
     expect(capturedTokensOf("$\\Xi, \\eta$")).toEqual(["Ξ", "η"]);
   });
 });
+
+describe("inline LaTeX of first-order logic, model theory and computability", () => {
+  it("writes structures in fraktur capitals and signs in double-struck letters", () => {
+    expect(normalizeInlineLatex("$\\mathfrak{M} \\vDash \\varphi$")).toBe("𝔐 ⊨ φ");
+    expect(normalizeInlineLatex("$\\mathfrak{HF}, \\mathfrak{R}, \\mathfrak{C}$")).toBe("ℌ𝔉, ℜ, ℭ");
+    expect(normalizeInlineLatex("$\\lvert \\mathfrak{M} \\rvert$")).toBe("| 𝔐 |");
+    expect(normalizeInlineLatex("$\\mathbb{S}_1\\varphi_1$")).toBe("𝕊_1φ_1");
+  });
+
+  it("reads a command that a lowered index follows, as the command it is", () => {
+    expect(normalizeInlineLatex("$\\bot_{I}, \\bot_{C}$")).toBe("⊥_I, ⊥_C");
+    expect(normalizeInlineLatex("$\\bot\\mathrm{C}$")).toBe("⊥C");
+    expect(normalizeInlineLatex("$A \\le_m B \\leq_m C$")).toBe("A ≤_m B ≤_m C");
+    expect(normalizeInlineLatex("$s' \\sim_x s$")).toBe("s' ∼_x s");
+    expect(normalizeInlineLatex("$\\delta_0, \\ell_1, \\lambda_n$")).toBe("δ_0, ℓ_1, λ_n");
+  });
+
+  it("names the signs of modal logic, model theory and computability", () => {
+    expect(normalizeInlineLatex("$\\Box\\varphi \\to \\Diamond\\varphi$")).toBe("□φ → ◇φ");
+    expect(normalizeInlineLatex("$\\mathfrak{M} \\simeq \\mathfrak{N} \\cong \\mathfrak{K}$")).toBe("𝔐 ≃ 𝔑 ≅ 𝔎");
+    expect(normalizeInlineLatex("$\\mathfrak{M} \\not\\cong \\mathfrak{N}$")).toBe("𝔐 ≇ 𝔑");
+    expect(normalizeInlineLatex("$f(x) \\simeq \\mu y\\, g(x, y)$")).toBe("f(x) ≃ μ y g(x, y)");
+    expect(normalizeInlineLatex("$f(x)\\uparrow, g(x)\\downarrow$")).toBe("f(x)↑, g(x)↓");
+    expect(normalizeInlineLatex("$x \\oplus y, s \\frown a, x^\\prime$")).toBe("x ⊕ y, s ⁀ a, x^′");
+    expect(normalizeInlineLatex("$\\ulcorner \\bot \\urcorner$")).toBe("⌜⊥⌝");
+    expect(normalizeInlineLatex("$\\bigvee_x, \\bigwedge \\Gamma$")).toBe("⋁_x, ⋀ Γ");
+    expect(normalizeInlineLatex("$w \\Vdash p, w \\nVdash \\bot$")).toBe("w ⊩ p, w ⊮ ⊥");
+    expect(normalizeInlineLatex("$1 \\mathbin{\\dot{-}} x$")).toBe("1 ∸ x");
+    expect(normalizeInlineLatex("$\\log_3 4, \\gcd(4, 6), \\max(x, y)$")).toBe("log_3 4, gcd(4, 6), max(x, y)");
+    expect(normalizeInlineLatex("$n \\not< m, 1 \\not\\leq 0$")).toBe("n ≮ m, 1 ≰ 0");
+  });
+
+  it("puts accents on the letter or numeral they belong to", () => {
+    expect(normalizeInlineLatex("$\\vec{x}, \\vec y$")).toBe("x\u20D7, y\u20D7");
+    expect(normalizeInlineLatex("$\\overline{2}$")).toBe("2\u0304");
+    expect(normalizeInlineLatex("$\\overline{n+1}$")).toBe("n\u0305+\u03051\u0305");
+    expect(normalizeInlineLatex("$\\underline{m}$")).toBe("m\u0332");
+  });
+
+  it("writes typeface names and nested raised groups as plain text", () => {
+    expect(normalizeInlineLatex("$\\mathsf{bayu}, \\mathit{atas}, \\mathtt{11}$")).toBe("bayu, atas, 11");
+    expect(normalizeInlineLatex("$2^{2^{x}}$")).toBe("2^2^x");
+    expect(normalizeInlineLatex("$R^{\\mathfrak{M}^{*}}$")).toBe("R^𝔐*");
+    expect(normalizeInlineLatex("$0{,}5 = \\tfrac12$")).toBe("0,5 = 1/2");
+  });
+
+  it("draws grouped indexes, arities and accented letters as one token each", () => {
+    expect(capturedTokensOf("$a_{m-1}$")).toEqual(["a_{m-1}"]);
+    expect(capturedTokensOf("$P^1_0$")).toEqual(["P^1_0"]);
+    expect(capturedTokensOf("$\\bot_{C}$")).toEqual(["⊥_C"]);
+    expect(capturedTokensOf("$A \\le_m B$")).toEqual(["A", "≤_m", "B"]);
+    expect(capturedTokensOf("$\\mathfrak{M}_2 \\vDash \\varphi$")).toEqual(["𝔐_2", "⊨", "φ"]);
+    expect(capturedTokensOf("$\\overline{2} + \\overline{n+1}$")).toEqual(["2\u0304", "+", "n\u0305+\u03051\u0305"]);
+    expect(capturedTokensOf("$\\vec{x}$")).toEqual(["x\u20D7"]);
+  });
+});

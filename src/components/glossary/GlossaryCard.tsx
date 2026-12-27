@@ -3,14 +3,14 @@ import { replace } from "lodash-es";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
 import { LAZY_LOADING } from "@/components/ui/attributes";
-import { AppLink } from "@/components/ui/primitives";
 import pagesCopy from "@/data/copy/pages.json";
 import type { GlossaryEntry } from "@/data/glossary";
 import { glossaryPictureSource } from "@/data/glossary-pictures";
 import { glossaryCard as glossaryCardStyles } from "./Glossary.styles";
 import { plainMeaning, type GlossaryCardData } from "./glossaryData";
+import { GlossaryTopicLine } from "./GlossaryTopicLine";
 
-const { readingPrefix, topicPrefix, pictureDescription } = pagesCopy.kamus;
+const { readingPrefix, pictureDescription } = pagesCopy.kamus;
 const ENGLISH = "en";
 /** The width and height are fixed, so the card keeps its shape while the picture loads. */
 const PICTURE_FRAME = { width: 104, height: 104, loading: LAZY_LOADING, decoding: "async" } as const;
@@ -59,17 +59,6 @@ const EntryName = ({ entry: { name, english } }: EntryPartProps) => (
   </h3>
 );
 
-type TopicLineProps = Pick<GlossaryCardData, "topicTitle" | "topicHref">;
-
-const TopicLine = ({ topicTitle, topicHref }: TopicLineProps) => (
-  <p className={glossaryCardStyles.topic()}>
-    {topicPrefix}{" "}
-    <AppLink href={topicHref} className={glossaryCardStyles.topicLink()}>
-      {topicTitle}
-    </AppLink>
-  </p>
-);
-
 const EntryMeaning = ({ meaning }: Pick<GlossaryCardData["entry"], "meaning">) => (
   <p className={glossaryCardStyles.meaning()}>
     <RichMathText text={meaning} />
@@ -100,7 +89,7 @@ interface GlossaryCardProps {
 }
 
 /** One symbol or term, with its meaning and the topic that introduces it. */
-export function GlossaryCard({ card: { entry, topicTitle, topicHref } }: GlossaryCardProps) {
+export function GlossaryCard({ card: { entry, topic } }: GlossaryCardProps) {
   const { id, meaning } = entry;
   return (
     <CardArticle id={id}>
@@ -111,7 +100,7 @@ export function GlossaryCard({ card: { entry, topicTitle, topicHref } }: Glossar
         <EntryReading entry={entry} />
         <EntryMeaning meaning={meaning} />
       </CardBody>
-      <TopicLine topicTitle={topicTitle} topicHref={topicHref} />
+      <GlossaryTopicLine entryId={id} topic={topic} />
     </CardArticle>
   );
 }

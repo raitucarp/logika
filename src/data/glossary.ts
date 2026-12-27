@@ -5,6 +5,31 @@ import ukuranHimpunanEntries from "./glossary/ukuran-himpunan.json";
 import aritmetisasiEntries from "./glossary/aritmetisasi.json";
 import ketakhinggaanEntries from "./glossary/ketakhinggaan.json";
 import sintaksDanSemantikEntries from "./glossary/sintaks-dan-semantik.json";
+import sistemDerivasiEntries from "./glossary/sistem-derivasi.json";
+import kalkulusSekuenEntries from "./glossary/kalkulus-sekuen.json";
+import deduksiAlamiEntries from "./glossary/deduksi-alami.json";
+import tabloEntries from "./glossary/tablo.json";
+import derivasiAksiomatikEntries from "./glossary/derivasi-aksiomatik.json";
+import kelengkapanEntries from "./glossary/kelengkapan.json";
+import pengantarOrdePertamaEntries from "./glossary/pengantar-orde-pertama.json";
+import sintaksOrdePertamaEntries from "./glossary/sintaks-orde-pertama.json";
+import semantikOrdePertamaEntries from "./glossary/semantik-orde-pertama.json";
+import teoriDanModelnyaEntries from "./glossary/teori-dan-modelnya.json";
+import sistemDerivasiOrdePertamaEntries from "./glossary/sistem-derivasi-orde-pertama.json";
+import kalkulusSekuenOrdePertamaEntries from "./glossary/kalkulus-sekuen-orde-pertama.json";
+import deduksiAlamiOrdePertamaEntries from "./glossary/deduksi-alami-orde-pertama.json";
+import tabloOrdePertamaEntries from "./glossary/tablo-orde-pertama.json";
+import derivasiAksiomatikOrdePertamaEntries from "./glossary/derivasi-aksiomatik-orde-pertama.json";
+import kelengkapanOrdePertamaEntries from "./glossary/kelengkapan-orde-pertama.json";
+import melampauiOrdePertamaEntries from "./glossary/melampaui-orde-pertama.json";
+import dasarTeoriModelEntries from "./glossary/dasar-teori-model.json";
+import modelAritmetikaEntries from "./glossary/model-aritmetika.json";
+import teoremaInterpolasiEntries from "./glossary/teorema-interpolasi.json";
+import teoremaLindstromEntries from "./glossary/teorema-lindstrom.json";
+import fungsiRekursifEntries from "./glossary/fungsi-rekursif.json";
+import teoriKomputabilitasEntries from "./glossary/teori-komputabilitas.json";
+import komputasiMesinTuringEntries from "./glossary/komputasi-mesin-turing.json";
+import ketakterputusanEntries from "./glossary/ketakterputusan.json";
 
 interface EntryBasics {
   /** Also the entry's anchor on the glossary page. */
@@ -42,6 +67,31 @@ const ENTRY_FILES = [
   aritmetisasiEntries,
   ketakhinggaanEntries,
   sintaksDanSemantikEntries,
+  sistemDerivasiEntries,
+  kalkulusSekuenEntries,
+  deduksiAlamiEntries,
+  tabloEntries,
+  derivasiAksiomatikEntries,
+  kelengkapanEntries,
+  pengantarOrdePertamaEntries,
+  sintaksOrdePertamaEntries,
+  semantikOrdePertamaEntries,
+  teoriDanModelnyaEntries,
+  sistemDerivasiOrdePertamaEntries,
+  kalkulusSekuenOrdePertamaEntries,
+  deduksiAlamiOrdePertamaEntries,
+  tabloOrdePertamaEntries,
+  derivasiAksiomatikOrdePertamaEntries,
+  kelengkapanOrdePertamaEntries,
+  melampauiOrdePertamaEntries,
+  dasarTeoriModelEntries,
+  modelAritmetikaEntries,
+  teoremaInterpolasiEntries,
+  teoremaLindstromEntries,
+  fungsiRekursifEntries,
+  teoriKomputabilitasEntries,
+  komputasiMesinTuringEntries,
+  ketakterputusanEntries,
 ];
 
 /** Every symbol and term, in the order the topics introduce them. */

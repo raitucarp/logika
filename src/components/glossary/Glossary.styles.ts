@@ -53,6 +53,30 @@ export const glossaryCard = {
   readingWords: cva("font-semibold text-ink"),
   /** Formulas here are short, so each stays on one line. */
   meaning: cva("text-sm leading-relaxed text-ink-soft [&_code]:whitespace-nowrap"),
-  topic: cva("mt-auto border-t border-line pt-3 text-xs text-ink-muted"),
-  topicLink: cva("font-semibold text-primary underline underline-offset-4"),
+};
+
+/**
+ * The topic line under a card. Hovering or focusing the topic raises a preview above the line, as wide as the card, so
+ * it never runs off a narrow screen; the preview only describes, so the pointer passes through it.
+ */
+export const glossaryTopic = {
+  /** The whole line answers the pointer, so the gap between two wrapped lines of a long title does not hide the preview. */
+  line: cva("group/topic relative mt-auto border-t border-line pt-3 text-xs text-ink-muted"),
+  link: cva("font-semibold text-primary underline underline-offset-4"),
+  /** Not a link yet: dashed, muted, and no pointer, but still reachable by keyboard to read its preview. */
+  pending: cva(
+    "cursor-help font-semibold text-ink-soft underline decoration-dashed underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+  ),
+  preview: cva([
+    "pointer-events-none invisible absolute inset-x-0 bottom-full z-20 mb-2 flex translate-y-1 flex-col gap-1 rounded-xl border border-line bg-surface p-3 opacity-0 shadow-lg transition duration-150",
+    "group-hover/topic:visible group-hover/topic:translate-y-0 group-hover/topic:opacity-100",
+    "group-focus-within/topic:visible group-focus-within/topic:translate-y-0 group-focus-within/topic:opacity-100",
+  ]),
+  chapter: cva("text-[0.6875rem] font-semibold uppercase tracking-wide text-ink-muted"),
+  title: cva("font-display text-sm font-bold leading-snug text-ink"),
+  summary: cva("line-clamp-3 text-xs leading-relaxed text-ink-soft"),
+  badge: cva(
+    "w-fit rounded-full border border-dashed border-line-strong px-2.5 py-0.5 text-[0.6875rem] font-semibold text-ink-soft"
+  ),
+  hint: cva("text-[0.6875rem] text-ink-muted"),
 };

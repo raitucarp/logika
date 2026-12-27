@@ -17,23 +17,27 @@ const SCRIPT_LOOKS = {
   star: otherToken({ tone: "bracket", weight: "normal", script: "star" }),
 } as const;
 
-const BIG_OPERATOR_INDEX = /^([⋃⋂])_\{([^}]+)\}$/;
+const BIG_OPERATOR_INDEX = /^([⋃⋂⋁⋀])_\{([^}]+)\}$/;
 
-const SUBSCRIPTED = /^(Id|\d+|[A-Za-z\])≡≢φψχθστΓΔΠΘΞπ𝔳]\u0304?)_([A-Za-z0-9]+|[ℕℤℚℝ∼∽≎])$/u;
+const SUBSCRIPTED =
+  /^(Id|\d+|[A-Za-z\])≡≢φψχθστΓΔΠΘΞΣΦπδλℓμκν𝔳𝕊⊥≤∼\u{1D504}-\u{1D51C}ℭℌℑℜℨ][\u0304\u20D7]?'*)_(?:\{([^{}]+)\}|([A-Za-z0-9]+|[ℕℤℚℝ∼∽≎σ▷ℓ]))$/u;
 
-const SUPERSCRIPTED = /^([A-Za-zℕℤℚℝ𝔹]|\d+)\^([ωnkm+\d-]+)$/u;
+const SUPERSCRIPTED_AND_SUBSCRIPTED = /^([A-Za-z])\^([A-Za-z0-9+]+)_([A-Za-z0-9]+)$/;
 
-const STARRED = /^([A-Za-z𝔹])\*$/u;
+const SUPERSCRIPTED = /^([A-Za-zℕℤℚℝ𝔹]|\d+)\^([ωijkmnp+\d-]+[₀-₉ᵢⱼₖₘₙ]?)$/u;
+
+const STARRED = /^([A-Za-zΣ𝔹])\*$/u;
 
 const NUMBER_TOKEN = /^(?:√\d+|\d+[ⁿ⁰¹²³⁴]?)$/;
 
-const BRACKET_TOKEN = /^[\{\}\(\)\|⟨⟩‖⌈⌉]$/;
+const BRACKET_TOKEN = /^[\{\}\(\)\|⟨⟩‖⌈⌉⌊⌋⌜⌝]$/;
 
-const OPERATOR_TOKEN = /^[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×·≤≥<¬∤≼⊑⋢≮↾∘≈≉≺⋠⪯↦∼≁∽≎≡≢⊨⊭⊢⊬∗⊃⊇♢&]$/;
+const OPERATOR_TOKEN = /^[=≠∈∉⊆⊊⊈⊂∪∩⋃⋂\\↔→⇒⇔∧∨+×·≤≥<¬∤≼⊑⋢≮↾∘≈≉≺⋠⪯↦∼≁∽≎≡≢⊨⊭⊢⊬∗⊃⊇♢&≃≅⊕⁀⊩⊮≰∸□◇⋁⋀∑∏←⇝≇⇄]$/;
 
-const SYMBOL_TOKEN = /^(?:[∀∃℘∅Λℕℤℚℝ𝔹𝕋𝔽⊥⊤π∞⊗]|[φψχθστΓΔΠΘΞ]'*)$/u;
+const SYMBOL_TOKEN = /^(?:[∀∃℘∅Λℕℤℚℝ𝔹𝕋𝔽⊥⊤π∞⊗]|[φψχθστΓΔΠΘΞΣΦ]'*)$/u;
 
-const VARIABLE_TOKEN = /^(?:[A-Za-z𝔳]\u0304?'*|[αβγλεδηℓ])$/u;
+const VARIABLE_TOKEN =
+  /^(?:[A-Za-z0-9𝔳σ][\u0302\u0304\u0332\u20D7]?'*|[αβγλεδηℓμκν]|[\u{1D504}-\u{1D51C}ℭℌℑℜℨ]'*|(?:\S\u0305)+)$/u;
 
 const LENGTH_FUNCTION = "len";
 
@@ -58,9 +62,22 @@ const bigOperatorWithIndex = (key: string, [, operator, index]: RegExpMatchArray
   </span>
 );
 
-const subscripted = (key: string, [, base, subscript]: RegExpMatchArray) => (
+/** `x_1` and the grouped `a_{m-1}`: the group is drawn lowered as a whole. */
+const subscripted = (key: string, [, base, groupedSubscript, subscript]: RegExpMatchArray) => {
+  const lowered = groupedSubscript ?? subscript;
+  return (
+    <span key={key}>
+      <span className={SCRIPT_LOOKS.variable}>{base}</span>
+      <sub className={SCRIPT_LOOKS.subscript}>{lowered}</sub>
+    </span>
+  );
+};
+
+/** A symbol with both an arity and an index, such as the projection P^1_0 or the predicate A^2_0. */
+const superscriptedAndSubscripted = (key: string, [, base, superscript, subscript]: RegExpMatchArray) => (
   <span key={key}>
     <span className={SCRIPT_LOOKS.variable}>{base}</span>
+    <sup className={SCRIPT_LOOKS.superscript}>{superscript}</sup>
     <sub className={SCRIPT_LOOKS.subscript}>{subscript}</sub>
   </span>
 );
@@ -82,6 +99,7 @@ const starred = (key: string, [, base]: RegExpMatchArray) => (
 /** Tokens drawn with a raised or lowered part, in the order they are tried. */
 const SCRIPTED_FORMS = [
   [BIG_OPERATOR_INDEX, bigOperatorWithIndex],
+  [SUPERSCRIPTED_AND_SUBSCRIPTED, superscriptedAndSubscripted],
   [SUBSCRIPTED, subscripted],
   [SUPERSCRIPTED, superscripted],
   [STARRED, starred],

@@ -40,7 +40,7 @@ describe("symbol glossary", () => {
 
   it("finds an entry by name, English name, or the symbol itself", () => {
     expect(namesFor("irisan")).toContain("Irisan");
-    expect(namesFor("power set")).toEqual(["Himpunan kuasa"]);
+    expect(namesFor("power set")).toEqual(["Himpunan kuasa", "Aksioma himpunan kuasa"]);
     expect(namesFor("schroder")).toContain("Teorema Schröder–Bernstein");
     expect(namesFor("∩")).toContain("Irisan");
     expect(namesFor("∉")).toContain("Bukan anggota");
