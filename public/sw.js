@@ -4,17 +4,31 @@
  *
  * - static: `/_next/static/` names carry a hash of their contents, so a stored copy is good forever
  *   (cache first).
+ * - textures: `/images/tekstur/` maps are derived once and never edited in place, so they are cache first
+ *   too. Revalidating them sent every 3D scene's maps (0.6 to 6.6 MB) down again on each return visit.
+ *   Bump TEXTURES_VERSION whenever a map is derived again under the same name.
  * - media: images, social previews and icons keep their name when the art changes, so the stored copy
  *   shows at once and a fresh one is fetched behind it for the next visit (stale-while-revalidate).
  * - pages: HTML and RSC payloads always come from the network first; the stored copy is for offline.
  *
  * Each cache keeps only its newest entries. Bump VERSION to drop every cache on the next visit.
  */
-const VERSION = "v3";
+// v4 drops the v3 media cache, which mixed textures with pictures and kept evicting both.
+const VERSION = "v4";
+const TEXTURES_VERSION = "1";
 
+/*
+ * Limits, counted in files:
+ * - textures: the runtime library is 379 full and 378 small AVIF maps plus the paper (about 29 MB), and
+ *   /lembar-gaya alone asks for about 194. 800 holds the whole library, so a scene's maps are never
+ *   evicted by another scene's; the limit only guards against the library growing.
+ * - media: without the textures, the largest sets a reader can browse are the dictionary (122), badges
+ *   (100), chapter covers (51), ornaments (42) and the home art (34); 400 keeps them all.
+ */
 const CACHES = {
   static: { name: `logika-static-${VERSION}`, max: 400 },
-  media: { name: `logika-media-${VERSION}`, max: 250 },
+  textures: { name: `logika-textures-${VERSION}-${TEXTURES_VERSION}`, max: 800 },
+  media: { name: `logika-media-${VERSION}`, max: 400 },
   pages: { name: `logika-pages-${VERSION}`, max: 120 },
 };
 
@@ -22,6 +36,7 @@ const MEDIA = /^\/(?:images|og|icons)\/|\.(?:webp|jpe?g|png|svg|ico)$/;
 
 const kindOf = ({ pathname }) => {
   if (pathname.startsWith("/_next/static/")) return "static";
+  if (pathname.startsWith("/images/tekstur/")) return "textures";
   return MEDIA.test(pathname) ? "media" : "pages";
 };
 
@@ -56,11 +71,15 @@ const fromNetwork = (event, kind, key) => {
 
 const answerCachedOrError = (hit) => hit || Response.error();
 
+/** Answers from the cache when it can, and only goes to the network for a file it has never stored. */
+const cacheFirst = (event, kind, key) => {
+  const preferCachedCopy = (hit) => hit || fromNetwork(event, kind, key);
+  return cached(kind, key).then(preferCachedCopy);
+};
+
 const STRATEGIES = {
-  static: (event, kind, key) => {
-    const preferCachedCopy = (hit) => hit || fromNetwork(event, kind, key);
-    return cached(kind, key).then(preferCachedCopy);
-  },
+  static: cacheFirst,
+  textures: cacheFirst,
   media: (event, kind, key) => {
     const fresh = fromNetwork(event, kind, key);
     fresh.catch(ignoreStoreFailure);

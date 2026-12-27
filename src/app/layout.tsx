@@ -21,13 +21,25 @@ import { join } from "lodash-es";
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", display: "swap" });
-const syne = Syne({ subsets: ["latin"], variable: "--font-syne", display: "swap" });
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
+/*
+ * Syne, Bricolage and Cormorant serve only the "geometris" and "naskah" presets a reader picks by hand; the
+ * default "editorial" never uses them. They stay declared, so a chosen preset still loads them on demand, but
+ * they are not preloaded: that keeps about 113 KB off every first visit. The cost is a brief fallback font for
+ * those readers. Font loader options must be written out in each call, so `preload` cannot be shared.
+ */
+const syne = Syne({ subsets: ["latin"], variable: "--font-syne", display: "swap", preload: false });
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-bricolage",
+  display: "swap",
+  preload: false,
+});
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-cormorant",
   display: "swap",
+  preload: false,
 });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 

@@ -1,7 +1,7 @@
 import React from "react";
 import { GiTreasureMap, GiTrophyCup } from "react-icons/gi";
 import { PiArrowRightBold } from "react-icons/pi";
-import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
+import { GAMIFIED, ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
 import { routeLookOf } from "@/components/navigation/route-looks";
 import { AppLink } from "@/components/ui/primitives";
 import { button, container, coverImage, heading, surface, text } from "@/components/ui/recipes";
@@ -34,10 +34,14 @@ const CLASS_NAMES = {
   catalogLink: button({ variant: "outline", size: "mdPadded" }),
 } as const;
 
-/** The whole card is one link to the map, its words over the map's picture. */
+/**
+ * The whole card is one link to the map, its words over the map's picture. The picture is the full 3200 px
+ * map (about 405 KB) and sits below the topics, so it waits until the reader scrolls near it; a lazy image
+ * also keeps React from preloading it, where it would compete with the hero on the first screen.
+ */
 const MapCard = () => (
   <AppLink href={SITE_ROUTES.map} className={CLASS_NAMES.mapCard}>
-    <img src={portal.mapImage} alt={portal.mapImageAlt} className={CLASS_NAMES.mapImage} />
+    <img src={portal.mapImage} alt={portal.mapImageAlt} loading={LAZY_LOADING} className={CLASS_NAMES.mapImage} />
     <div className={homePortalStyles.mapScrim()} />
     <div className={homePortalStyles.mapBody()}>
       <span className={homePortalStyles.mapBadge()}>
