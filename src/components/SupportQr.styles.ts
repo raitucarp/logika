@@ -1,7 +1,8 @@
 import { cva } from "class-variance-authority";
 
 export const supportQr = {
-  // The code is dark ink on a transparent ground, so it always sits on white to stay scannable in dark mode.
+  // The picture carries its own white ground and a quiet zone four modules wide, so it scans in any theme; the frame
+  // stays white too, so dark mode shows no seam.
   frame: cva(
     "block shrink-0 rounded-2xl border border-line-strong bg-white shadow-sm transition-transform hover:scale-[1.02]",
     {

@@ -53,7 +53,7 @@ Logika dirawat oleh **Ribhararnus Pracutiar ([@raitucarp](https://github.com/rai
 
 Jika Logika bermanfaat, Anda bisa mendukung lewat [Saweria](https://saweria.co/raitucarp) agar bab-bab berikutnya hadir lebih cepat dan tetap gratis untuk semua.
 
-<a href="https://saweria.co/raitucarp"><img src="public/images/site/qr-saweria-raitucarp.png" alt="Kode QR Saweria @raitucarp" width="180"></a>
+<a href="https://saweria.co/raitucarp"><img src="public/images/site/qr-saweria-raitucarp-terang.png" alt="Kode QR Saweria @raitucarp" width="200"></a>
 
 ## Lisensi
 

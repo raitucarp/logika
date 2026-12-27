@@ -4,7 +4,7 @@ import navigationCopy from "@/data/copy/navigation.json";
 import { supportQr as supportQrStyles } from "./SupportQr.styles";
 
 const { supportUrl, qrImage, qrAlt } = navigationCopy.footer;
-const QR_SIZE_PIXELS = 290;
+const QR_SIZE_PIXELS = 370;
 
 interface SupportQrProps {
   readonly size?: "sm" | "lg";
