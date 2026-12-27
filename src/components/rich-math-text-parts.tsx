@@ -1,8 +1,8 @@
 import React from "react";
 import { TOKEN_SPLIT_PATTERN, normalizeInlineLatex } from "./math/latex-normalizer";
 import { richMath } from "./RichMathText.styles";
-import { highlightToken } from "./rich-math-text-tokens";
-import { split, map, startsWith, endsWith } from "lodash-es";
+import { highlightToken, isScriptedToken } from "./rich-math-text-tokens";
+import { split, map, some, startsWith, endsWith } from "lodash-es";
 
 /** Math up to this length without double spaces stays on one line. */
 const MAX_COMPACT_LENGTH = 14;
@@ -15,6 +15,15 @@ function highlightMathTokens(rawExpression: string): React.ReactNode[] {
   const tokens = split(normalizeInlineLatex(rawExpression), TOKEN_SPLIT_PATTERN);
   return map(tokens, highlightToken);
 }
+
+/** A caret, an underscore or a backslash the highlighter could not turn into a drawn form. */
+const RAW_LATEX_MARK = /[\\^_]/;
+
+const isRawLatexToken = (token: string) => RAW_LATEX_MARK.test(token) && !isScriptedToken(token);
+
+/** Whether the highlighter would leave LaTeX source showing, as in nested scripts like `c^{\mathfrak{M}}`. */
+export const leavesRawLatex = (rawExpression: string): boolean =>
+  some(split(normalizeInlineLatex(rawExpression), TOKEN_SPLIT_PATTERN), isRawLatexToken);
 
 /** One piece of the text: prose at even positions, math or a code literal at odd ones. */
 type CodeSpanProps = React.PropsWithChildren<{ readonly className: string }>;

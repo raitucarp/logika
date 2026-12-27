@@ -1,7 +1,7 @@
 import React from "react";
 import { richMath } from "./RichMathText.styles";
 import type { TokenTest, DrawScriptedForm, ScriptedForm, TokenTone } from "./rich-math-text-types";
-import { find, map } from "lodash-es";
+import { find, map, some } from "lodash-es";
 
 const otherToken = richMath.token;
 
@@ -104,6 +104,14 @@ const SCRIPTED_FORMS = [
   [SUPERSCRIPTED, superscripted],
   [STARRED, starred],
 ] as const;
+
+const matchesScriptedForm =
+  (token: string) =>
+  ([formPattern]: ScriptedForm) =>
+    formPattern.test(token);
+
+/** Whether the highlighter draws this token with a raised or lowered part. */
+export const isScriptedToken = (token: string): boolean => some(SCRIPTED_FORMS, matchesScriptedForm(token));
 
 const hasFormMatch = ([formMatch]: readonly [RegExpMatchArray | null, DrawScriptedForm]) => formMatch !== null;
 

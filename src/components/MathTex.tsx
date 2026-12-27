@@ -12,7 +12,7 @@ interface MathTexProps {
   readonly className?: string;
 }
 
-const OPENLOGIC_MACROS: Record<string, string> = {
+export const OPENLOGIC_MACROS: Record<string, string> = {
   "\\Setabs": "\\{\\, #1 \\mid #2 \\,\\}",
   "\\Pow": "\\wp(#1)",
   "\\lif": "\\rightarrow",

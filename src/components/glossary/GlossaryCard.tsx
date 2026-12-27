@@ -1,7 +1,6 @@
 import React from "react";
 import { replace } from "lodash-es";
 import { match } from "ts-pattern";
-import { RichMathText } from "@/components/RichMathText";
 import { LAZY_LOADING } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import pagesCopy from "@/data/copy/pages.json";
@@ -11,6 +10,7 @@ import { glossaryCard as glossaryCardStyles } from "./Glossary.styles";
 import { glossaryEntryPathOf } from "./glossary-addresses";
 import { GlossaryFormula } from "./formula/GlossaryFormula";
 import { plainMeaning } from "./glossary-plain-meaning";
+import { GlossaryRichText } from "./GlossaryRichText";
 
 const { pictureDescription } = pagesCopy.kamus;
 const { kinds } = pagesCopy.kamus.entry;
@@ -59,7 +59,7 @@ const CardName = ({ entry: { name, english } }: EntryPartProps) => (
 );
 
 const CardMeaning = ({ entry: { meaning } }: EntryPartProps) => (
-  <RichMathText text={meaning} className={glossaryCardStyles.meaning()} />
+  <GlossaryRichText text={meaning} className={glossaryCardStyles.meaning()} />
 );
 
 interface CardLinkProps {

@@ -1,7 +1,6 @@
 import React from "react";
 import type { IconType } from "react-icons";
 import { PiLightbulbBold, PiSailboatBold } from "react-icons/pi";
-import { RichMathText } from "@/components/RichMathText";
 import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { iconTile } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
@@ -9,6 +8,7 @@ import type { GlossaryExtra } from "@/data/glossary-extras";
 import { glossaryEntry as entryStyles, glossaryStory as storyStyles } from "./GlossaryEntry.styles";
 import type { GlossaryCardData } from "./glossaryData";
 import { GlossaryTopicLine } from "./GlossaryTopicLine";
+import { GlossaryRichText } from "./GlossaryRichText";
 
 const { meaningHeading, comparisonHeading, storyHeading } = pagesCopy.kamus.entry;
 const STORY_TONES = { comparison: "comparison", story: "story" } as const;
@@ -55,7 +55,7 @@ interface StoryTextProps {
   readonly text: string;
 }
 
-const StoryText = ({ text }: StoryTextProps) => <RichMathText text={text} className={storyStyles.text()} />;
+const StoryText = ({ text }: StoryTextProps) => <GlossaryRichText text={text} className={storyStyles.text()} />;
 
 interface ExtraPanelsProps {
   readonly extra?: GlossaryExtra;
@@ -95,7 +95,7 @@ export function GlossaryEntryDetails({ card: { entry, topic }, extra }: Glossary
   return (
     <DetailColumn>
       <DetailBlock heading={meaningHeading}>
-        <RichMathText text={meaning} className={meaningClassName} />
+        <GlossaryRichText text={meaning} className={meaningClassName} />
         <GlossaryTopicLine entryId={id} topic={topic} />
       </DetailBlock>
       <ExtraPanels extra={extra} />
