@@ -16,6 +16,7 @@ import {
 } from "lodash-es";
 import { includes, reject, slice, some, sortBy, uniq, uniqBy, words } from "lodash-es";
 import { GLOSSARY_ENTRIES, type GlossaryEntry } from "@/data/glossary";
+import { UNREAD_GLOSSARY_NAMES } from "@/data/glossary-kin";
 import { foldText } from "@/lib/fold-text";
 import { plainMeaning, type GlossaryCardData } from "./glossaryData";
 
@@ -26,8 +27,6 @@ const SHORTEST_MENTIONED_NAME = 3;
  * the whole book ("himpunan", "formula"): finding it says little about how two entries relate.
  */
 const COMMONEST_SHARE = 1 / 8;
-/** Connectives read in the words every argument is written in ("jika dan hanya jika"): a meaning reasons with them. */
-const WORDS_OF_REASONING_IDS: readonly string[] = ["jika-maka", "jika-dan-hanya-jika"];
 export const NOT_FOUND = -1;
 /** Names are matched as whole words, so text is read as its words, without punctuation or hyphens. */
 const WORD = /[\p{L}\p{N}]+/gu;
@@ -41,7 +40,7 @@ const phraseOf = (text: string) => join(words(foldText(text), WORD), SPACE);
 
 /** The ways a meaning may name an entry: its name, and its id read as words. */
 const namePhrasesOf = ({ id, name }: GlossaryEntry): readonly string[] => {
-  if (includes(WORDS_OF_REASONING_IDS, id)) return [];
+  if (includes(UNREAD_GLOSSARY_NAMES, id)) return [];
   const isLongEnough = (phrase: string) => phrase.length >= SHORTEST_MENTIONED_NAME;
   return uniq(filter([phraseOf(name), phraseOf(replace(id, HYPHEN, SPACE))], isLongEnough));
 };
@@ -53,6 +52,9 @@ const LONGEST_NAME_WORDS = max(map(GLOSSARY_ENTRIES, longestPhraseOf)) ?? 0;
 
 const namePhrasesOfCard = ({ entry }: GlossaryCardData) => namePhrasesOf(entry);
 const memoizedNamePhrases = memoize(namePhrasesOfCard, readCardId);
+
+/** The ways a meaning may name this card's entry, read once per entry. */
+export const cardNamePhrasesOf = memoizedNamePhrases;
 
 /** Every way any entry may be named, so only these runs of words in a meaning are worth keeping. */
 const KNOWN_NAME_PHRASES: ReadonlySet<string> = new Set(flatMap(GLOSSARY_ENTRIES, namePhrasesOf));

@@ -1,5 +1,5 @@
 import React from "react";
-import { map } from "lodash-es";
+import { isEmpty, map } from "lodash-es";
 import pagesCopy from "@/data/copy/pages.json";
 import { GlossaryCard } from "./GlossaryCard";
 import { glossaryRelated as relatedStyles } from "./GlossaryEntry.styles";
@@ -34,8 +34,9 @@ interface GlossaryEntryRelatedProps {
   readonly cards: readonly GlossaryCardData[];
 }
 
-/** The entries worth reading next, as small cards that each open their own page. */
+/** The entries worth reading next, as small cards that each open their own page; nothing when none is related. */
 export function GlossaryEntryRelated({ cards }: GlossaryEntryRelatedProps) {
+  if (isEmpty(cards)) return null;
   const relatedItems = map(cards, renderRelatedItem);
   return <RelatedSection>{relatedItems}</RelatedSection>;
 }

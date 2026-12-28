@@ -1,13 +1,38 @@
-import { at, compact, filter, findIndex, flatMap, includes, keyBy, size, sortBy, take, uniqBy } from "lodash-es";
-import { BORROWED_GLOSSARY_IDS, GLOSSARY_KIN_FAMILIES } from "@/data/glossary-kin";
-import { commonNamesIn, meaningPhrasesOf, mentionPositionIn, NOT_FOUND } from "./glossary-mentions";
+import {
+  at,
+  compact,
+  filter,
+  flatMap,
+  get,
+  includes,
+  keyBy,
+  map,
+  partition,
+  size,
+  sortBy,
+  take,
+  uniqBy,
+} from "lodash-es";
+import { GLOSSARY_KIN_FAMILIES } from "@/data/glossary-kin";
+import { mentionIndexOf, type GlossaryMention } from "./glossary-mention-index";
 import type { GlossaryCardData, GlossaryGroup } from "./glossaryData";
 
 /** At most this many related cards under an entry. */
 export const MAXIMUM_RELATED_CARDS = 6;
 
+/**
+ * An entry named in more than this share of all meanings ("struktur", "kalimat", "anggota") is part of the vocabulary
+ * every meaning is written in: when a meaning names it, the entry is a prerequisite, worth offering only after closer
+ * kin.
+ */
+const EVERYDAY_SHARE = 1 / 32;
+
+const NO_MENTIONS: readonly GlossaryMention[] = [];
+
 const readCardId = ({ entry }: GlossaryCardData) => entry.id;
-const isNotBorrowed = (card: GlossaryCardData) => !includes(BORROWED_GLOSSARY_IDS, readCardId(card));
+const readNamed = ({ named }: GlossaryMention) => named;
+const readNaming = ({ naming }: GlossaryMention) => naming;
+const readPosition = ({ position }: GlossaryMention) => position;
 
 /** The entry's kin from every family it belongs to, closest families first, each family in its own order. */
 const kinCardsOf = (id: string, cards: readonly GlossaryCardData[]): readonly GlossaryCardData[] => {
@@ -17,38 +42,29 @@ const kinCardsOf = (id: string, cards: readonly GlossaryCardData[]): readonly Gl
 };
 
 /**
- * The cards worth reading next to this one: first the entries its meaning names, in the order it names them (leaving
- * out names too common to mean much); then its kin, whatever chapter they are in; then the entries of the same topic;
- * then its nearest neighbours in the chapter. Entries a chapter only borrows are never offered for merely standing
- * near this one. Never the entry itself, never twice.
+ * The cards worth reading next to this one, and only those that are truly related to it: first the entries its
+ * meaning names, in the order it names them; then its kin, whatever chapter they are in; then the entries whose
+ * meanings name it, those of its own chapter first; last the everyday entries its meaning names. An entry is never
+ * offered for merely sharing a topic or standing nearby, so a short list is kept short. Never the entry itself, never
+ * twice.
  */
 export function relatedCardsOf(
   card: GlossaryCardData,
   group: GlossaryGroup,
   cards: readonly GlossaryCardData[]
 ): readonly GlossaryCardData[] {
-  const { entry } = card;
-  const { id, topic } = entry;
-  const meaningPhrases = meaningPhrasesOf(card);
-  const commonNames = commonNamesIn(cards);
+  const id = readCardId(card);
+  const { mentionsIn, mentionsOf } = mentionIndexOf(cards);
+  const everydayCount = size(cards) * EVERYDAY_SHARE;
+  const isEveryday = (other: GlossaryCardData) => size(get(mentionsOf, [readCardId(other)])) > everydayCount;
+  const namedCards = map(get(mentionsIn, [id], NO_MENTIONS), readNamed);
+  const [everydayCards, tellingCards] = partition(namedCards, isEveryday);
+  const chapterIds: ReadonlySet<string> = new Set(map(group.cards, readCardId));
+  const isFromOtherChapter = ({ naming }: GlossaryMention) => !chapterIds.has(readCardId(naming));
+  const namingMentions = sortBy(get(mentionsOf, [id], NO_MENTIONS), [isFromOtherChapter, readPosition]);
+  const namingCards = map(namingMentions, readNaming);
   const isOtherEntry = (other: GlossaryCardData) => readCardId(other) !== id;
-  const otherCards = filter(cards, isOtherEntry);
-  const mentionPositionOf = (other: GlossaryCardData) => mentionPositionIn(meaningPhrases, other);
-  const isTellingMention = (other: GlossaryCardData) =>
-    !commonNames.has(readCardId(other)) && mentionPositionOf(other) !== NOT_FOUND;
-  const mentionedCards = sortBy(filter(otherCards, isTellingMention), mentionPositionOf);
-  const isOfSameTopic = ({ entry: other }: GlossaryCardData) => other.topic === topic;
   const kinCards = filter(kinCardsOf(id, cards), isOtherEntry);
-  const sameTopicCards = filter(filter(otherCards, isOfSameTopic), isNotBorrowed);
-  const { cards: chapterCards } = group;
-  const positionInChapter = (other: GlossaryCardData) => {
-    const isOther = (chapterCard: GlossaryCardData) => readCardId(chapterCard) === readCardId(other);
-    return findIndex(chapterCards, isOther);
-  };
-  const ownPosition = positionInChapter(card);
-  const distanceFromOwn = (other: GlossaryCardData) => Math.abs(positionInChapter(other) - ownPosition);
-  const nearbyCards = filter(filter(chapterCards, isOtherEntry), isNotBorrowed);
-  const neighbourCards = sortBy(nearbyCards, distanceFromOwn);
-  const candidates = [...mentionedCards, ...kinCards, ...sameTopicCards, ...neighbourCards];
+  const candidates = [...tellingCards, ...kinCards, ...namingCards, ...everydayCards];
   return take(uniqBy(candidates, readCardId), MAXIMUM_RELATED_CARDS);
 }

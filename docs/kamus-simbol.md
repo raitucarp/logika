@@ -6,7 +6,7 @@
 
 [Kamus Simbol](https://logika.raitucarp.name/kamus/) mengumpulkan 290 simbol dan 495 istilah dari Bab 1 sampai 32, disusun per tahap lalu per bab. Setiap bab tampil sebagai dek kartu yang dibuka saat dibutuhkan. Pencarian menerima nama Indonesia, nama Inggris, atau simbolnya langsung (misalnya `∩`), dan bab yang punya hasil terbuka sendiri. Tautan `/kamus/#bab-<slug bab>` membuka dek bab itu.
 
-Setiap entri punya halamannya sendiri di `/kamus/<id entri>/`, berisi gambar tinta, simbol, nama, cara baca, padanan Inggris, arti, dan topik yang memperkenalkannya. Ada juga dua bagian tambahan: "Bayangkan Saja", gambaran dari kehidupan sehari-hari, dan "Kisah Kecil", cerita pendek berlatar Nusantara. Di bawahnya tampil kartu terkait serta kartu sebelum dan sesudahnya, yang juga bisa dicapai dengan tombol panah. Setiap kartu membawa warna tipis khas babnya.
+Setiap entri punya halamannya sendiri di `/kamus/<id entri>/`, berisi gambar tinta, simbol, nama, cara baca, padanan Inggris, arti, dan topik yang memperkenalkannya. Ada juga dua bagian tambahan: "Bayangkan Saja", gambaran dari kehidupan sehari-hari, dan "Kisah Kecil", cerita pendek berlatar Nusantara. Di bawahnya tampil kartu terkait serta kartu sebelum dan sesudahnya, yang juga bisa dicapai dengan tombol panah. Kartu terkait hanya memuat entri yang benar-benar berhubungan: yang disebut dalam artinya, yang artinya menyebut entri ini, atau kerabatnya, seperti lawan, pasangan, atau padanannya di bab lain. Entri tidak ikut tampil hanya karena satu topik atau letaknya berdekatan, jadi daftarnya boleh pendek. Setiap kartu membawa warna tipis khas babnya.
 
 Kamus boleh mendahului materinya. Entri dari bab yang belum terbit tetap tampil, dan topiknya bertanda "Akan terbit".
 
@@ -14,7 +14,7 @@ Untuk kontributor, datanya ada di beberapa tempat:
 
 - entri di `src/data/glossary/<bab>.json`;
 - kedua bagian tambahan di `src/data/glossary-extras/<bab>.json`;
-- kerabat lintas bab untuk kartu terkait di `src/data/glossary-kin.json`;
+- bahan kartu terkait di `src/data/glossary-kin.json`: keluarga kerabat (`families`), pasangan yang artinya memakai kata yang sama dalam makna lain (`unrelated`), dan entri yang namanya kata sehari-hari sehingga tidak dibaca sebagai sebutan (`unreadNames`);
 - bab yang belum terbit di `src/data/catalog/upcoming-chapters.json`.
 
 Tes memastikan setiap entri punya gambar, kedua bagian tambahan, dan warna bab. Setelah gambar tahap berganti atau bab baru masuk, jalankan `node scripts/glossary/build-tints.mjs`.
