@@ -1,4 +1,5 @@
-import type { FormatSlug } from "@/data/catalog/types";
+import { PROPOSITION_TOPIC_CARDS } from "./proposition-topic-cards";
+import type { TopicCards } from "./topic-card-types";
 import ekstensionalitas from "./ekstensionalitas.json";
 import himpunanBagian from "./himpunan-bagian.json";
 import himpunanPenting from "./himpunan-penting.json";
@@ -40,47 +41,9 @@ import induksiDedekind from "./induksi-dedekind.json";
 import buktiDedekind from "./bukti-dedekind.json";
 import buktiSchroderBernstein from "./bukti-schroder-bernstein.json";
 import gelanggangDanMedan from "./gelanggang-dan-medan.json";
-import bahasaProposisi from "./bahasa-proposisi.json";
-import formulaProposisi from "./formula-proposisi.json";
-import prasyaratFormula from "./prasyarat-formula.json";
-import barisanPembentukan from "./barisan-pembentukan.json";
-import valuasiDanKeterpenuhan from "./valuasi-dan-keterpenuhan.json";
-import gagasanSemantik from "./gagasan-semantik.json";
-import mengapaDerivasi from "./mengapa-derivasi.json";
-import sekilasKalkulusSekuen from "./sekilas-kalkulus-sekuen.json";
-import sekilasDeduksiAlami from "./sekilas-deduksi-alami.json";
-import sekilasTablo from "./sekilas-tablo.json";
-import sekilasDerivasiAksiomatik from "./sekilas-derivasi-aksiomatik.json";
-import aturanDanDerivasiSekuen from "./aturan-dan-derivasi-sekuen.json";
-import aturanPerakitSekuen from "./aturan-perakit-sekuen.json";
-import aturanStrukturalSekuen from "./aturan-struktural-sekuen.json";
-import derivasiSekuen from "./derivasi-sekuen.json";
-import contohDerivasiSekuen from "./contoh-derivasi-sekuen.json";
-import gagasanTeoriBuktiSekuen from "./gagasan-teori-bukti-sekuen.json";
-import keterturunanDanKonsistensiSekuen from "./keterturunan-dan-konsistensi-sekuen.json";
-import keterturunanDanPerakitSekuen from "./keterturunan-dan-perakit-sekuen.json";
-import kesehatanSekuen from "./kesehatan-sekuen.json";
-
-/** A card's own title and blurb on one topic's contents page. */
-export interface TopicCard {
-  /** Replaces the format name above the title, e.g. the kind of game this topic offers. */
-  label?: string;
-  title: string;
-  description: string;
-}
-
-/**
- * Per-topic wording for the contents page: each format card names the actual piece
- * (its story, poem, game) and says what it does with this topic, and each group of
- * cards gets a subtitle in the topic's own terms. Topics without a file keep the
- * generic format wording.
- */
-export interface TopicCards {
-  groups: Partial<Record<string, string>>;
-  cards: Partial<Record<FormatSlug, TopicCard>>;
-}
 
 const TOPIC_CARDS: Record<string, TopicCards> = {
+  ...PROPOSITION_TOPIC_CARDS,
   ekstensionalitas,
   "himpunan-bagian": himpunanBagian,
   "himpunan-penting": himpunanPenting,
@@ -122,26 +85,8 @@ const TOPIC_CARDS: Record<string, TopicCards> = {
   "bukti-dedekind": buktiDedekind,
   "bukti-schroder-bernstein": buktiSchroderBernstein,
   "gelanggang-dan-medan": gelanggangDanMedan,
-  "bahasa-proposisi": bahasaProposisi,
-  "formula-proposisi": formulaProposisi,
-  "prasyarat-formula": prasyaratFormula,
-  "barisan-pembentukan": barisanPembentukan,
-  "valuasi-dan-keterpenuhan": valuasiDanKeterpenuhan,
-  "gagasan-semantik": gagasanSemantik,
-  "mengapa-derivasi": mengapaDerivasi,
-  "sekilas-kalkulus-sekuen": sekilasKalkulusSekuen,
-  "sekilas-deduksi-alami": sekilasDeduksiAlami,
-  "sekilas-tablo": sekilasTablo,
-  "sekilas-derivasi-aksiomatik": sekilasDerivasiAksiomatik,
-  "aturan-dan-derivasi-sekuen": aturanDanDerivasiSekuen,
-  "aturan-perakit-sekuen": aturanPerakitSekuen,
-  "aturan-struktural-sekuen": aturanStrukturalSekuen,
-  "derivasi-sekuen": derivasiSekuen,
-  "contoh-derivasi-sekuen": contohDerivasiSekuen,
-  "gagasan-teori-bukti-sekuen": gagasanTeoriBuktiSekuen,
-  "keterturunan-dan-konsistensi-sekuen": keterturunanDanKonsistensiSekuen,
-  "keterturunan-dan-perakit-sekuen": keterturunanDanPerakitSekuen,
-  "kesehatan-sekuen": kesehatanSekuen,
 };
+
+export type { TopicCard, TopicCards } from "./topic-card-types";
 
 export const topicCardsFor = (sectionSlug: string): TopicCards | undefined => TOPIC_CARDS[sectionSlug];

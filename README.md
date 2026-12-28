@@ -12,7 +12,7 @@ Struktur bab dan landasan matematisnya diadaptasi ke Bahasa Indonesia dari [The 
 
 ## Yang bisa kamu temukan
 
-- **61 bagian dalam 9 bab**, dari Teori Himpunan Naif (Bab 1–6) sampai Logika Proposisional (Bab 7–9). Tahap berikutnya sudah tampil di Peta Petualangan dan dibuka satu per satu.
+- **69 bagian dalam 10 bab**, dari Teori Himpunan Naif (Bab 1–6) sampai Logika Proposisional (Bab 7–10). Tahap berikutnya sudah tampil di Peta Petualangan dan dibuka satu per satu.
 - **Satu bagian, banyak cara memahami**: sampai 17 bentuk per bagian, dari pengantar ringan, cerita, dan puisi sampai simulasi, animasi, dan permainan isometrik berlatar Nusantara.
 - **Kamus Simbol**: 785 simbol dan istilah dari Bab 1 sampai 32, masing-masing dengan gambar tinta dan halamannya sendiri, ditambah latihan harian **Ulang Ingat**.
 - **Gamifikasi**: poin, 100 lencana, gelar, rangkaian hari, kalender belajar, dan Pohon Kemahiran berisi 1.500 kemahiran nyata.

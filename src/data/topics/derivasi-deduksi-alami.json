@@ -1,0 +1,1499 @@
+{
+  "sectionId": "prop-ntd-der",
+  "slug": "derivasi-deduksi-alami",
+  "partSlug": "logika-proposisional",
+  "chapterSlug": "deduksi-alami",
+  "title": "Banyak Pucuk, Satu Akar",
+  "originalTitle": "Derivations",
+  "texPath": "content/first-order-logic/natural-deduction/derivations.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/natural-deduction/derivations.tex",
+  "concepts": [
+    {
+      "id": "der-recall",
+      "kind": "Penjelasan",
+      "label": "Bahan yang Sudah Tersedia",
+      "formula": "[\\varphi]^n, \\qquad {\\land}\\mathrm{Intro},\\; {\\land}\\mathrm{Elim},\\; {\\lor}\\mathrm{Intro},\\; {\\lor}\\mathrm{Elim},\\; {\\to}\\mathrm{Intro},\\; {\\to}\\mathrm{Elim},\\; {\\lnot}\\mathrm{Intro},\\; {\\lnot}\\mathrm{Elim},\\; \\bot_{I},\\; \\bot_{C}",
+      "summary": "Dua bagian sebelumnya sudah menyiapkan bahannya. Andaian adalah formula di pucuk sebuah cabang, dan andaian yang digugurkan ditulis $[\\varphi]^n$ dengan label yang sama dengan langkah yang menggugurkannya. Aturan inferensi datang berpasangan, satu aturan pengenalan dan satu aturan eliminasi untuk setiap penghubung. Bagian ini merangkai bahan-bahan itu menjadi satu pengertian utuh: derivasi.",
+      "connectionNote": "Di Museum Kereta Api Ambarawa, Mbah Harjo sudah punya gerbong di sepur simpan dan papan aturan langsir. Yang belum dimiliki Laksmi hanyalah cara memeriksa apakah sebuah rangkaian dirakit dengan sah."
+    },
+    {
+      "id": "der-inductive",
+      "kind": "Penjelasan",
+      "label": "Dibangun Selangkah demi Selangkah",
+      "formula": "\\varphi \\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1}{\\varphi}\\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1 \\quad \\mathcal{D}_2}{\\varphi}\\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1 \\quad \\mathcal{D}_2 \\quad \\mathcal{D}_3}{\\varphi}",
+      "summary": "Derivasi dalam deduksi alami dibangun secara induktif dari andaian dan aturan. Setiap derivasi adalah salah satu dari dua hal: sebuah andaian yang berdiri sendiri, atau satu, dua, atau tiga derivasi yang disusul satu inferensi yang benar. Cara membangun ini mirip dengan cara formula dibangun dari variabel proposisi dan penghubung di Bab Sintaks dan Semantik.",
+      "connectionNote": "Satu gerbong yang berdiri di peron sudah sebuah rangkaian. Rangkaian yang lebih panjang lahir dari satu, dua, atau tiga rangkaian yang masuk ke satu wesel dan disambung menurut aturan."
+    },
+    {
+      "id": "der-why-three",
+      "kind": "Penjelasan",
+      "label": "Mengapa Satu, Dua, atau Tiga",
+      "formula": "\\underbrace{{\\land}\\mathrm{Elim},\\, {\\lor}\\mathrm{Intro},\\, {\\to}\\mathrm{Intro},\\, {\\lnot}\\mathrm{Intro},\\, \\bot_{I},\\, \\bot_{C}}_{\\text{satu premis}} \\qquad \\underbrace{{\\land}\\mathrm{Intro},\\, {\\to}\\mathrm{Elim},\\, {\\lnot}\\mathrm{Elim}}_{\\text{dua premis}} \\qquad \\underbrace{{\\lor}\\mathrm{Elim}}_{\\text{tiga premis}}",
+      "summary": "Banyaknya derivasi di atas sebuah inferensi ditentukan oleh aturannya. Aturan eliminasi-dan, pengenalan-atau, pengenalan-jika, pengenalan-negasi, dan kedua aturan kemustahilan memakai satu premis. Pengenalan-dan, eliminasi-jika, dan eliminasi-negasi memakai dua premis. Hanya eliminasi-atau, yang membagi kerja menjadi dua kasus, memakai tiga premis. Rincian ini membaca ulang aturan dari bagian sebelumnya, bukan klaim baru.",
+      "connectionNote": "Di emplasemen Ambarawa ada wesel yang dimasuki satu jalur, ada yang dimasuki dua, dan ada satu wesel per kasus yang dimasuki tiga jalur sekaligus."
+    },
+    {
+      "id": "der-defn",
+      "kind": "Definisi",
+      "label": "Derivasi",
+      "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada derivasi dengan akar } \\varphi \\text{ yang semua andaian tak gugurnya anggota } \\Gamma",
+      "summary": "Sebuah derivasi formula $\\varphi$ dari andaian-andaian $\\Gamma$ adalah pohon formula yang berhingga dan memenuhi tiga syarat. Pertama, formula-formula paling atas di pohon itu ada di $\\Gamma$ atau digugurkan oleh suatu inferensi di dalam pohon. Kedua, formula paling bawah adalah $\\varphi$. Ketiga, setiap formula selain yang paling atas adalah kesimpulan dari penerapan yang benar sebuah aturan inferensi, dan premis-premisnya adalah formula-formula yang tepat berada di atasnya. Kita lalu berkata $\\varphi$ adalah kesimpulan derivasi itu, dan andaian-andaiannya yang tak gugur termasuk $\\Gamma$.",
+      "connectionNote": "Tiga aturan di sampul buku langsir Mbah Harjo: di pucuk hanya gerbong dari sepur simpan atau gerbong yang tiket pinjamnya dicap kembali; di dasar satu rangkaian; dan setiap sambungan menurut papan aturan."
+    },
+    {
+      "id": "der-top",
+      "kind": "Penjelasan",
+      "label": "Pucuk Pohon: Dari Γ atau Digugurkan",
+      "formula": "\\text{pucuk} \\in \\Gamma \\quad\\text{atau}\\quad \\text{pucuk} = [\\psi]^n \\text{ dengan langkah berlabel } n \\text{ di bawahnya}",
+      "summary": "Syarat pertama mengatur pucuk pohon. Setiap formula paling atas adalah andaian, dan setiap andaian harus punya alasan untuk berada di sana. Alasannya hanya dua: ia anggota $\\Gamma$, yang boleh dipakai begitu saja, atau ia digugurkan oleh suatu inferensi di dalam pohon yang sama, yang ditandai dengan label yang cocok. Andaian yang tidak memenuhi salah satunya membuat pohon itu bukan derivasi dari $\\Gamma$.",
+      "connectionNote": "Gerbong yang muncul di pucuk tanpa tercatat di daftar sepur simpan dan tanpa cap pengembalian adalah gerbong gelap. Bu Ning tidak akan menandatangani surat jalannya."
+    },
+    {
+      "id": "der-root",
+      "kind": "Penjelasan",
+      "label": "Akar Pohon: Kesimpulan",
+      "summary": "Syarat kedua mengatakan bahwa formula paling bawah adalah $\\varphi$. Pohon derivasi digambar terbalik dari pohon di kebun: pucuknya di atas, akarnya di bawah, dan akar itu satu-satunya. Formula di akar disebut kesimpulan derivasi. Bentuk ini sesuai dengan pohon di bab Relasi: setiap simpul selain akar punya tepat satu simpul tepat di bawahnya.",
+      "connectionNote": "Semua jalur di skema langsir Mbah Harjo bermuara ke satu sepur di peron utama. Rangkaian yang berdiri di sana adalah kesimpulannya."
+    },
+    {
+      "id": "der-step",
+      "kind": "Penjelasan",
+      "label": "Setiap Sambungan Menurut Aturan",
+      "summary": "Syarat ketiga mengikat seluruh pohon. Setiap formula yang bukan pucuk harus merupakan kesimpulan dari penerapan yang benar sebuah aturan inferensi, dan premis-premisnya adalah formula-formula yang tepat berada di atasnya, bukan formula di cabang lain atau di tingkat yang jauh. Karena syarat ini bersifat setempat, sebuah derivasi bisa diperiksa dengan melihat satu garis inferensi demi satu garis inferensi.",
+      "connectionNote": "Laksmi memeriksa skema langsir wesel demi wesel. Ia hanya perlu melihat jalur yang masuk tepat ke wesel itu dan papan aturan di sampingnya."
+    },
+    {
+      "id": "der-gamma",
+      "kind": "Penjelasan",
+      "label": "Andaian Tak Gugur Termasuk Γ",
+      "formula": "\\{\\text{andaian tak gugur}\\} \\subseteq \\Gamma",
+      "summary": "Kalimat penutup definisi mengatakan bahwa andaian-andaian yang tak gugur termasuk $\\Gamma$. Perhatikan arahnya: andaian tak gugur harus ada di $\\Gamma$, tetapi tidak setiap anggota $\\Gamma$ harus dipakai. $\\Gamma$ boleh memuat formula yang sama sekali tidak muncul di pohon. Andaian yang digugurkan tidak perlu ada di $\\Gamma$, karena ia sudah dipertanggungjawabkan oleh langkah yang menggugurkannya.",
+      "connectionNote": "Daftar sepur simpan di meja Bu Ning memuat lebih banyak gerbong daripada yang dipakai pagi itu. Yang wajib hanya satu: setiap gerbong yang dipakai dan belum dikembalikan tercatat di daftar itu."
+    },
+    {
+      "id": "der-derivable",
+      "kind": "Definisi",
+      "label": "Terturunkan: Γ ⊢ φ",
+      "formula": "\\Gamma \\vdash \\varphi",
+      "summary": "Bila ada derivasi $\\varphi$ dari $\\Gamma$, kita berkata $\\varphi$ terturunkan (derivable) dari $\\Gamma$, dan menulisnya $\\Gamma \\vdash \\varphi$. Lambang $\\vdash$ adalah pernyataan tentang ada atau tidaknya derivasi, bukan tentang benar atau salah. Bila $\\Gamma$ hanya berisi satu atau dua formula, kurung kurawalnya biasa dilepas, misalnya $\\theta \\vdash \\chi \\to (\\chi \\land \\theta)$.",
+      "connectionNote": "Surat jalan yang ditandatangani Bu Ning adalah bukti bahwa sebuah rangkaian bisa dirakit dari gerbong-gerbong di daftar sepur simpan."
+    },
+    {
+      "id": "der-theorem",
+      "kind": "Definisi",
+      "label": "Semua Andaian Gugur: ⊢ φ",
+      "formula": "\\vdash \\varphi",
+      "summary": "Bila ada derivasi $\\varphi$ yang setiap andaiannya digugurkan, kita menulis $\\vdash \\varphi$ tanpa apa pun di sebelah kiri. Derivasi semacam itu tidak berutang pada andaian mana pun: semua yang dipinjam di pucuk sudah dikembalikan oleh langkah-langkah di bawahnya. Topik-topik berikutnya menamai formula semacam ini teorema.",
+      "connectionNote": "Surat jalan tanpa utang gerbong: semua tiket pinjam sudah dicap kembali, dan daftar sepur simpan tidak perlu diperiksa sama sekali."
+    },
+    {
+      "id": "der-ex-single",
+      "kind": "Contoh",
+      "label": "Satu Andaian Sudah Sebuah Derivasi",
+      "formula": "\\varphi \\qquad\\qquad \\psi",
+      "summary": "Setiap andaian yang berdiri sendiri adalah derivasi. Jadi $\\varphi$ sendirian adalah derivasi, dan $\\psi$ sendirian juga. Pohonnya hanya satu simpul, yang sekaligus pucuk dan akar. Ketiga syarat terpenuhi: pucuknya ada di $\\Gamma$ bila $\\varphi \\in \\Gamma$, akarnya $\\varphi$, dan tak ada formula selain pucuk yang perlu diperiksa. Maka $\\varphi \\vdash \\varphi$.",
+      "connectionNote": "Gerbong kopi yang sendirian di peron sudah boleh disebut rangkaian, walau pendek sekali."
+    },
+    {
+      "id": "der-ex-and",
+      "kind": "Contoh",
+      "label": "Merakit φ ∧ ψ",
+      "formula": "\\dfrac{\\varphi \\qquad \\psi}{\\varphi \\land \\psi}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}",
+      "summary": "Dari dua derivasi satu simpul, $\\varphi$ dan $\\psi$, kita memperoleh derivasi baru dengan menerapkan aturan pengenalan-dan. Pohonnya punya dua pucuk, $\\varphi$ dan $\\psi$, dan satu akar, $\\varphi \\land \\psi$. Andaian tak gugurnya $\\varphi$ dan $\\psi$, jadi $\\varphi, \\psi \\vdash \\varphi \\land \\psi$.",
+      "connectionNote": "Gerbong kopi dan gerbong sayur masuk ke wesel sambung dari dua sepur simpan dan keluar sebagai satu rangkaian kopi-dan-sayur."
+    },
+    {
+      "id": "der-ex-schema",
+      "kind": "Contoh",
+      "label": "Aturan Berlaku untuk Formula Apa Saja",
+      "formula": "\\dfrac{\\chi \\qquad \\theta}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}\\qquad\\qquad \\dfrac{\\theta \\qquad \\chi}{\\theta \\land \\chi}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}",
+      "summary": "Aturan inferensi dimaksudkan umum. Huruf $\\varphi$ dan $\\psi$ di dalamnya boleh diganti dengan formula apa saja, misalnya $\\chi$ dan $\\theta$, dan kesimpulannya menjadi $\\chi \\land \\theta$. Kita juga boleh menukar perannya, sehingga $\\theta$ memerankan $\\varphi$ dan $\\chi$ memerankan $\\psi$. Hasilnya $\\theta \\land \\chi$, dan itu pun derivasi yang benar.",
+      "connectionNote": "Papan aturan di wesel tidak menyebut kopi atau sayur. Ia berlaku untuk gerbong apa pun, dan urutan gerbong di rangkaian mengikuti jalur mana yang masuk dari kiri."
+    },
+    {
+      "id": "der-ex-discharge-1",
+      "kind": "Contoh",
+      "label": "Menggugurkan χ",
+      "formula": "\\dfrac{\\dfrac{[\\chi]^1 \\qquad \\theta}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\chi \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}",
+      "summary": "Aturan pengenalan-jika menyimpulkan sebuah formula jika-maka dan mengizinkan kita menggugurkan setiap andaian yang sama dengan anteseden formula itu. Di atas $\\chi \\land \\theta$ kita terapkan pengenalan-jika dengan anteseden $\\chi$, dan andaian $\\chi$ ditandai $[\\chi]^1$. Andaian yang tersisa tak gugur hanya $\\theta$. Derivasi ini menunjukkan $\\theta \\vdash \\chi \\to (\\chi \\land \\theta)$.",
+      "connectionNote": "Gerbong kopi dipinjam dengan tiket bernomor 1. Di wesel terakhir tiket itu dicap kembali, dan surat jalannya berbunyi: jika gerbong kopi ikut, rangkaian kopi-dan-sayur berangkat. Yang masih tercatat dipinjam hanya gerbong sayur."
+    },
+    {
+      "id": "der-ex-discharge-2",
+      "kind": "Contoh",
+      "label": "Menggugurkan θ",
+      "formula": "\\dfrac{\\dfrac{\\chi \\qquad [\\theta]^1}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\theta \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}",
+      "summary": "Dari pohon yang sama untuk $\\chi \\land \\theta$, kita juga boleh memilih anteseden $\\theta$ dan menggugurkan andaian $\\theta$. Kesimpulannya $\\theta \\to (\\chi \\land \\theta)$, dan andaian yang tersisa tak gugur hanya $\\chi$. Jadi $\\chi \\vdash \\theta \\to (\\chi \\land \\theta)$. Dua derivasi dari pohon atas yang sama menghasilkan dua klaim keterturunan yang berbeda, tergantung andaian mana yang digugurkan.",
+      "connectionNote": "Kali ini tiket gerbong sayur yang dicap kembali, dan yang masih tercatat dipinjam adalah gerbong kopi."
+    },
+    {
+      "id": "der-permission",
+      "kind": "Penjelasan",
+      "label": "Pengguguran Itu Izin, Bukan Kewajiban",
+      "summary": "Menggugurkan andaian adalah izin, bukan kewajiban. Pada pengenalan-jika, kita boleh menggugurkan andaian berbentuk anteseden sebanyak berapa pun, termasuk nol. Andaian yang sebenarnya boleh digugurkan tetapi dibiarkan tetap berdiri tidak membuat derivasi salah; ia hanya tetap tercatat sebagai andaian tak gugur, sehingga harus ada di $\\Gamma$.",
+      "connectionNote": "Mbah Harjo boleh mencap tiket pinjam di wesel jika-maka, tetapi tidak wajib. Tiket yang tidak dicap berarti gerbongnya masih tercatat dipinjam."
+    },
+    {
+      "id": "der-ex-vacuous",
+      "kind": "Contoh",
+      "label": "Pengguguran Hampa",
+      "formula": "\\dfrac{\\psi}{\\varphi \\to \\psi}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}",
+      "summary": "Karena pengguguran hanya izin, kita boleh menerapkan aturan pengenalan-jika walaupun andaian yang hendak digugurkan sama sekali tidak ada di derivasi. Dari $\\psi$ saja kita boleh menyimpulkan $\\varphi \\to \\psi$ dengan label 1, walaupun tak ada andaian $\\varphi$ yang digugurkan. Ini langkah yang sah, dan ia menunjukkan $\\psi \\vdash \\varphi \\to \\psi$.",
+      "connectionNote": "Mas Bayu meminta surat jalan bersyarat tentang lokomotif baru yang tidak pernah dipinjam. Mbah Harjo menulis nomor tiket cadangan yang tak pernah dipakai, dan surat jalan itu tetap sah."
+    },
+    {
+      "id": "der-enrich-full",
+      "kind": "Contoh",
+      "label": "Pengayaan: Menggugurkan Semuanya",
+      "formula": "\\dfrac{\\dfrac{\\dfrac{[\\chi]^2 \\qquad [\\theta]^1}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\theta \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}}{\\chi \\to (\\theta \\to (\\chi \\land \\theta))}\\,{\\scriptstyle 2\\;{\\to}\\mathrm{Intro}}",
+      "summary": "Pengayaan di luar naskah, dengan aturan yang sama. Pada derivasi untuk $\\chi \\vdash \\theta \\to (\\chi \\land \\theta)$, andaian $\\chi$ masih tak gugur. Terapkan pengenalan-jika sekali lagi dengan anteseden $\\chi$ dan label 2. Sekarang kedua andaian digugurkan, jadi $\\vdash \\chi \\to (\\theta \\to (\\chi \\land \\theta))$. Labelnya berbeda supaya jelas langkah mana menggugurkan andaian mana.",
+      "connectionNote": "Laksmi menyusun surat jalan yang semua tiketnya dicap kembali: tiket 1 untuk sayur di wesel pertama, tiket 2 untuk kopi di wesel kedua."
+    },
+    {
+      "id": "der-enrich-identity",
+      "kind": "Latihan",
+      "label": "Latihan: ⊢ φ → φ",
+      "formula": "\\dfrac{[\\varphi]^1}{\\varphi \\to \\varphi}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}",
+      "summary": "Latihan di luar naskah. Tunjukkan bahwa $\\vdash \\varphi \\to \\varphi$. Jawaban: andaian $\\varphi$ sendirian adalah derivasi $\\varphi$ dari $\\varphi$. Terapkan pengenalan-jika dengan anteseden $\\varphi$ dan gugurkan andaian itu dengan label 1. Formula $\\varphi$ di pucuk sekaligus berperan sebagai premis aturan itu.",
+      "connectionNote": "Satu gerbong yang dipinjam lalu langsung dicap kembali: jika gerbong kopi ikut, gerbong kopi berangkat."
+    },
+    {
+      "id": "der-enrich-swap",
+      "kind": "Latihan",
+      "label": "Latihan: φ ∧ ψ ⊢ ψ ∧ φ",
+      "formula": "\\dfrac{\\dfrac{\\varphi \\land \\psi}{\\psi}\\,{\\scriptstyle {\\land}\\mathrm{Elim}} \\qquad \\dfrac{\\varphi \\land \\psi}{\\varphi}\\,{\\scriptstyle {\\land}\\mathrm{Elim}}}{\\psi \\land \\varphi}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}",
+      "summary": "Latihan di luar naskah, memakai aturan eliminasi-dan dari bagian sebelumnya. Andaian $\\varphi \\land \\psi$ muncul di dua pucuk. Dari pucuk kiri ambil $\\psi$, dari pucuk kanan ambil $\\varphi$, lalu rakit dengan pengenalan-dan. Satu andaian boleh muncul di beberapa pucuk; setiap kemunculan adalah simpul tersendiri di pohon.",
+      "connectionNote": "Rangkaian kopi-dan-sayur yang sama dipesan dua kali di dua sepur simpan, dilepas gerbongnya di wesel lepas, lalu disambung ulang dengan sayur di depan."
+    },
+    {
+      "id": "der-enrich-nonex",
+      "kind": "Contoh",
+      "label": "Pengayaan: Pohon yang Bukan Derivasi",
+      "formula": "\\dfrac{\\varphi}{\\varphi \\land \\psi}\\;\\;\\text{(bukan penerapan } {\\land}\\mathrm{Intro}\\text{)} \\qquad \\dfrac{\\dfrac{[\\chi]^1 \\quad \\theta}{\\chi \\land \\theta}}{\\chi \\land \\theta}\\;\\;\\text{(label 1 tak punya langkah)}",
+      "summary": "Pengayaan di luar naskah. Pohon kiri gagal pada syarat ketiga: pengenalan-dan menuntut dua premis, dan $\\psi$ tidak ada di atas garis. Pohon kanan gagal pada syarat pertama dan ketiga: andaian $[\\chi]^1$ ditandai gugur, tetapi tak ada langkah berlabel 1 yang menggugurkannya, dan garis bawahnya tidak menerapkan aturan apa pun. Memeriksa derivasi berarti memeriksa ketiga syarat satu per satu.",
+      "connectionNote": "Laksmi pernah menggambar wesel yang menghasilkan dua gerbong dari satu, dan tiket yang dicap tanpa ada wesel yang mencapnya. Mbah Harjo mencoret keduanya dengan pensil merah."
+    },
+    {
+      "id": "der-enrich-meaning",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Sekilas Makna",
+      "formula": "\\mathfrak{v} \\vDash \\psi \\;\\Longrightarrow\\; \\mathfrak{v} \\vDash \\varphi \\to \\psi",
+      "summary": "Pengayaan di luar naskah. Derivasi murni urusan bentuk: ia memeriksa pucuk, akar, dan aturan, tanpa bertanya benar atau salah. Namun hasilnya cocok dengan makna dari Bab Sintaks dan Semantik. Misalnya $\\psi \\vdash \\varphi \\to \\psi$ dari pengguguran hampa sejalan dengan kenyataan bahwa setiap valuasi yang membuat $\\psi$ benar juga membuat $\\varphi \\to \\psi$ benar. Bagian Kesehatan di akhir bab ini membuktikan bahwa kecocokan ini selalu berlaku.",
+      "connectionNote": "Surat jalan bersyarat tentang lokomotif baru tidak menipu siapa pun: bila rangkaian sayur memang berangkat, kalimat jika lokomotif baru lulus uji, rangkaian sayur berangkat tidak mungkin salah."
+    },
+    {
+      "id": "der-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Merancang Derivasi",
+      "formula": "\\vdash (\\varphi \\land \\psi) \\to \\varphi \\qquad \\leadsto \\qquad \\text{rancang dari akar ke pucuk}",
+      "summary": "Kini kita tahu apa itu derivasi dan apa arti $\\Gamma \\vdash \\varphi$. Topik berikutnya, Contoh-Contoh Derivasi, mengajarkan cara menemukannya: mulai dari kesimpulan yang dituju, lihat penghubung utamanya, dan bekerja mundur ke pucuk.",
+      "connectionNote": "Besok Laksmi tidak lagi memeriksa skema buatan Mbah Harjo. Ia diminta merancang sendiri rangkaian untuk jadwal sore, mulai dari peron tujuan."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Proposisional · Bab 10 · Topik 03",
+    "headline": "Banyak Pucuk, Satu Akar",
+    "subheadline": "Di emplasemen Museum Kereta Api Ambarawa, gerbong-gerbong berangkat dari sepur simpan di ujung atas skema, bertemu di wesel-wesel, dan bermuara di satu peron. Sebuah derivasi deduksi alami bekerja dengan cara yang sama: andaian di pucuk, aturan di setiap sambungan, kesimpulan di akar. Di bagian ini kamu belajar memeriksa sebuah pohon bukti dengan tiga syarat, menulis Γ ⊢ φ dan ⊢ φ dengan tepat, dan memakai izin menggugurkan andaian, termasuk menggugurkan andaian yang sama sekali tidak ada.",
+    "heroImage": "/images/derivasi-deduksi-alami/hero.webp",
+    "takeaways": [
+      {
+        "title": "Derivasi tumbuh dari andaian",
+        "detail": "Setiap derivasi adalah andaian yang berdiri sendiri, atau satu, dua, atau tiga derivasi yang disusul satu inferensi yang benar."
+      },
+      {
+        "title": "Tiga syarat sebuah pohon bukti",
+        "detail": "Pucuknya ada di $\\Gamma$ atau digugurkan di dalam pohon, akarnya $\\varphi$, dan setiap formula selain pucuk adalah kesimpulan aturan dari formula tepat di atasnya."
+      },
+      {
+        "title": "Menulis Γ ⊢ φ dan ⊢ φ",
+        "detail": "$\\Gamma \\vdash \\varphi$ berarti ada derivasi $\\varphi$ yang andaian tak gugurnya di $\\Gamma$; $\\vdash \\varphi$ berarti ada derivasi yang semua andaiannya digugurkan."
+      },
+      {
+        "title": "Aturan berlaku untuk formula apa saja",
+        "detail": "Huruf di dalam aturan bisa diganti formula lain dan perannya bisa ditukar: dari $\\chi$ dan $\\theta$ kita mendapat $\\chi \\land \\theta$ maupun $\\theta \\land \\chi$."
+      },
+      {
+        "title": "Andaian mana yang digugurkan menentukan klaimnya",
+        "detail": "Dari $\\chi \\land \\theta$, menggugurkan $\\chi$ memberi $\\theta \\vdash \\chi \\to (\\chi \\land \\theta)$; menggugurkan $\\theta$ memberi $\\chi \\vdash \\theta \\to (\\chi \\land \\theta)$."
+      },
+      {
+        "title": "Menggugurkan itu izin",
+        "detail": "Kita boleh tidak menggugurkan, dan boleh menerapkan pengenalan-jika walau andaiannya tidak ada: dari $\\psi$ diperoleh $\\varphi \\to \\psi$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Struk Belanja yang Bisa Diperiksa",
+      "body": "Pernahkah kamu memeriksa struk belanja yang panjang? Kamu tidak perlu percaya pada total di bagian bawah. Cukup periksa setiap baris: harga barang ini benar, jumlahnya benar, dan setiap subtotal memang hasil penjumlahan baris-baris tepat di atasnya. Bila setiap langkah kecil benar, totalnya pasti benar, walau struknya sepanjang lengan.\nLalu ada barang yang dicatat tetapi ditandai “titipan, dikembalikan”. Barang itu sempat ikut dihitung, tetapi di bagian bawah struk ia dicoret dengan nomor yang sama dengan nomor pengembaliannya. Kasir tidak menagihnya. Yang ditagih hanyalah barang yang masih kamu bawa pulang.\nDerivasi dalam deduksi alami seperti struk yang rapi itu. Barang-barang di baris atas adalah andaian. Setiap subtotal adalah satu langkah menurut aturan. Barang titipan yang dicoret adalah andaian yang digugurkan. Dan tagihan di bawah, daftar barang yang masih kamu bawa, adalah andaian tak gugur yang harus ada di $\\Gamma$. Bagian ini menjelaskan apa yang membuat struk semacam itu sah."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: menggugurkan χ ↔ menggugurkan θ",
+      "initialTex": "\\dfrac{\\dfrac{[\\chi]^1 \\qquad \\theta}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\chi \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}\\qquad \\theta \\vdash \\chi \\to (\\chi \\land \\theta)",
+      "swappedTex": "\\dfrac{\\dfrac{\\chi \\qquad [\\theta]^1}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\theta \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}\\qquad \\chi \\vdash \\theta \\to (\\chi \\land \\theta)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pagi di Emplasemen",
+        "title": "Stasiun Tua di Kaki Tiga Gunung",
+        "analogy": "Ambarawa bangun pagi dengan bau asap kayu jati dan besi yang dipanaskan. Di emplasemen Museum Kereta Api, yang dulu bernama Stasiun Willem I, lokomotif uap bergigi tua sedang dipanaskan untuk perjalanan wisata yang menanjak ke Bedono. Merbabu, Telomoyo, dan Ungaran mengelilingi lembah, dan di bawahnya Rawa Pening berkilat seperti cermin yang ditambal eceng gondok. Di sisi timur emplasemen berdiri bangunan baru, Balai Rakit, tempat para juru rakit muda membangun lokomotif gigi bertenaga uap dan surya untuk jalur gunung yang mulai dibuka lagi, kali ini untuk mengangkut hasil kebun dari lereng Merbabu dan Ungaran. Laksmi, siswi SMK yang sedang magang liburan di museum, diserahi buku langsir bersampul kain oleh Mbah Harjo, pensiunan masinis lokomotif bergigi yang kini menjadi relawan pemandu. “Kau sudah hafal papan aturannya,” kata Mbah Harjo. “Hari ini kau belajar memeriksa rangkaian.”",
+        "explanation": "Bab Deduksi Alami ini membahas salah satu cara membuktikan dalam logika proposisional, yang dirancang supaya mirip dengan cara orang bernalar dalam pembuktian matematika sehari-hari.\nDua bagian sebelumnya sudah memberi kita bahannya. Bagian pertama memperkenalkan andaian, yaitu formula di pucuk sebuah cabang, dan cara menandai andaian yang digugurkan dengan label, $[\\varphi]^n$. Bagian kedua memberi aturan-aturan inferensi: untuk setiap penghubung $\\land$, $\\lor$, $\\to$, $\\lnot$ ada aturan pengenalan dan aturan eliminasi, ditambah dua aturan untuk $\\bot$.\nBagian ini merangkai semuanya. Kita akan mendefinisikan dengan tepat apa itu derivasi, apa arti $\\Gamma \\vdash \\varphi$, dan apa arti $\\vdash \\varphi$. Lalu kita membaca contoh-contoh dari naskah, dari derivasi satu formula sampai pengguguran yang hampa.",
+        "formula": "\\text{andaian} \\;+\\; \\text{aturan} \\;\\leadsto\\; \\text{derivasi} \\;\\leadsto\\; \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Andaian dan aturan sudah ada. Bagian ini merangkainya menjadi derivasi.",
+        "image": "/images/derivasi-deduksi-alami/hero.webp",
+        "imageCaption": "Pagi di emplasemen Ambarawa: lokomotif uap bergigi tua dipanaskan di depan bangunan stasiun lama, Balai Rakit beratap jati di sisi timur, dan Rawa Pening berkilat di bawah tiga gunung."
+      },
+      {
+        "id": "sec-inductive",
+        "badge": "Gagasan · Dibangun Selangkah demi Selangkah",
+        "title": "Satu Gerbong Pun Sudah Rangkaian",
+        "analogy": "Halaman pertama buku langsir Mbah Harjo hanya berisi satu gambar: sebuah kotak kecil di ujung garis. “Ini gerbong kopi dari sepur simpan tiga,” katanya. “Kalau ia ditarik ke peron dan berdiri sendirian di sana, itu sudah rangkaian. Pendek, tapi sah.” Halaman berikutnya memperlihatkan dua garis yang bertemu di satu wesel, lalu satu garis keluar. Halaman sesudahnya, tiga garis bertemu di satu wesel. “Semua rangkaian di stasiun ini dibangun begitu,” lanjutnya. “Dari gerbong sendirian, atau dari satu, dua, atau tiga rangkaian yang masuk wesel dan disambung menurut aturan. Tak ada cara lain.”",
+        "explanation": "Naskah membuka bagian ini dengan kalimat yang meringkas seluruhnya. Kita sudah tahu apa itu andaian, dan kita sudah punya aturan-aturan inferensi. Derivasi dalam deduksi alami dihasilkan secara induktif dari keduanya.\nArtinya, setiap derivasi adalah salah satu dari dua hal. Ia sebuah andaian yang berdiri sendiri. Atau ia terdiri dari satu, dua, atau tiga derivasi yang disusul oleh satu inferensi yang benar, yaitu satu penerapan aturan yang premis-premisnya adalah kesimpulan derivasi-derivasi tadi.\nCara mendefinisikan seperti ini sudah kita kenal. Di Bab Sintaks dan Semantik, formula dibangun dengan cara serupa: setiap variabel proposisi adalah formula, dan formula yang lebih besar dirakit dari satu atau dua formula dengan sebuah penghubung. Di bab Ketakhinggaan, bilangan asli dibangun dari titik awal dan fungsi penerus. Pola induktif ini akan berguna nanti: untuk membuktikan sesuatu tentang semua derivasi, cukup periksa derivasi satu andaian, lalu periksa bahwa setiap aturan menjaga sifat itu.",
+        "formula": "\\varphi \\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1}{\\varphi}\\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1 \\quad \\mathcal{D}_2}{\\varphi}\\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1 \\quad \\mathcal{D}_2 \\quad \\mathcal{D}_3}{\\varphi}",
+        "formulaCaption": "Sebuah derivasi adalah andaian sendirian, atau satu, dua, atau tiga derivasi yang disusul satu inferensi."
+      },
+      {
+        "id": "sec-three",
+        "badge": "Penjelasan · Satu, Dua, atau Tiga",
+        "title": "Wesel yang Dimasuki Tiga Jalur",
+        "analogy": "Laksmi menyusuri emplasemen dengan buku langsir terbuka dan mencocokkan gambar dengan rel sungguhan. Ada wesel lepas di dekat gudang, yang dimasuki satu jalur dan melepas satu gerbong dari rangkaiannya. Ada wesel sambung di depan dipo, yang dimasuki dua jalur. Lalu ada satu wesel tua di ujung selatan yang dimasuki tiga jalur sekaligus. “Itu wesel per kasus,” kata Mbah Harjo. “Jalur tengah membawa rangkaian ‘kopi atau teh’. Dua jalur lainnya mencoba masing-masing kemungkinan. Kalau keduanya sampai ke rangkaian yang sama, rangkaian itu keluar dari wesel ini.”",
+        "explanation": "Mengapa naskah menyebut satu, dua, atau tiga derivasi, dan bukan angka lain? Karena itulah banyaknya premis aturan-aturan deduksi alami. Mari kita baca ulang aturan dari bagian sebelumnya.\nAturan dengan satu premis: eliminasi-dan, yang mengambil $\\varphi$ atau $\\psi$ dari $\\varphi \\land \\psi$; pengenalan-atau, yang membentuk $\\varphi \\lor \\psi$ dari $\\varphi$ atau dari $\\psi$; pengenalan-jika, yang membentuk $\\varphi \\to \\psi$ dari derivasi $\\psi$; pengenalan-negasi, yang membentuk $\\lnot \\varphi$ dari derivasi $\\bot$; dan dua aturan kemustahilan, $\\bot_{I}$ dan $\\bot_{C}$.\nAturan dengan dua premis: pengenalan-dan, dari $\\varphi$ dan $\\psi$ ke $\\varphi \\land \\psi$; eliminasi-jika, dari $\\varphi \\to \\psi$ dan $\\varphi$ ke $\\psi$; dan eliminasi-negasi, dari $\\lnot \\varphi$ dan $\\varphi$ ke $\\bot$.\nAturan dengan tiga premis hanya satu: eliminasi-atau. Dari $\\varphi \\lor \\psi$, dari derivasi $\\chi$ yang memakai andaian $\\varphi$, dan dari derivasi $\\chi$ yang memakai andaian $\\psi$, kita menyimpulkan $\\chi$ dan menggugurkan kedua andaian itu. Inilah penalaran per kasus.",
+        "formula": "\\dfrac{\\varphi \\land \\psi}{\\varphi}\\,{\\scriptstyle {\\land}\\mathrm{Elim}} \\qquad \\dfrac{\\varphi \\to \\psi \\quad \\varphi}{\\psi}\\,{\\scriptstyle {\\to}\\mathrm{Elim}} \\qquad \\dfrac{\\varphi \\lor \\psi \\quad \\overset{[\\varphi]^n}{\\vdots}\\;\\chi \\quad \\overset{[\\psi]^n}{\\vdots}\\;\\chi}{\\chi}\\,{\\scriptstyle n\\;{\\lor}\\mathrm{Elim}}",
+        "formulaCaption": "Satu, dua, dan tiga premis: eliminasi-dan, eliminasi-jika, dan eliminasi-atau."
+      },
+      {
+        "id": "sec-defn",
+        "badge": "Definisi · Derivasi",
+        "title": "Tiga Aturan di Sampul Buku Langsir",
+        "analogy": "Di bagian dalam sampul buku langsir, Mbah Harjo menulis tiga aturan dengan tinta yang sudah pudar. Satu: di pucuk skema hanya boleh ada gerbong dari daftar sepur simpan, atau gerbong pinjaman yang tiketnya dicap kembali di salah satu wesel di bawahnya. Dua: di dasar skema hanya ada satu rangkaian, yaitu rangkaian yang akan berangkat. Tiga: setiap rangkaian di tengah skema harus keluar dari sebuah wesel menurut papan aturan, dari rangkaian-rangkaian yang masuk tepat ke wesel itu. “Skema yang memenuhi tiga aturan ini,” katanya, “boleh dibawa ke meja Bu Ning.”",
+        "explanation": "Definisi. Sebuah derivasi formula $\\varphi$ dari andaian-andaian $\\Gamma$ adalah sebuah pohon formula yang berhingga dan memenuhi syarat-syarat berikut.\n1. Formula-formula paling atas di pohon itu ada di $\\Gamma$, atau digugurkan oleh suatu inferensi di dalam pohon.\n2. Formula paling bawah di pohon itu adalah $\\varphi$.\n3. Setiap formula di pohon selain yang paling atas adalah kesimpulan dari penerapan yang benar sebuah aturan inferensi, yang premis-premisnya adalah formula-formula tepat di atasnya di pohon.\nKita lalu berkata bahwa $\\varphi$ adalah kesimpulan derivasi itu, dan bahwa andaian-andaiannya yang tak gugur termasuk $\\Gamma$.\nDalam naskah aslinya, yang ditulis untuk logika orde pertama sekaligus, kata yang dipakai adalah kalimat. Dalam logika proposisional, kalimat itu adalah formula. Kata pohon di sini sama dengan pohon di bab Relasi, hanya digambar terbalik: akarnya di bawah, pucuk-pucuknya di atas.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada derivasi dengan akar } \\varphi \\text{ yang semua andaian tak gugurnya anggota } \\Gamma",
+        "formulaCaption": "Pucuk di Γ atau digugurkan, akar φ, dan setiap sambungan menurut aturan.",
+        "image": "/images/derivasi-deduksi-alami/section-langsir.webp",
+        "imageCaption": "Skema langsir di buku Mbah Harjo menjadi nyata: dari atas, sepur-sepur simpan pendek bertemu di wesel-wesel dan bermuara ke satu sepur di peron utama, seperti pohon yang tumbuh terbalik."
+      },
+      {
+        "id": "sec-top",
+        "badge": "Penjelasan · Syarat Pertama",
+        "title": "Gerbong Gelap Tidak Boleh Berangkat",
+        "analogy": "Bu Ning, pengatur perjalanan di Stasiun Ambarawa, selalu memeriksa skema langsir dari atas. Pagi itu ia menunjuk satu kotak di pucuk skema yang digambar Laksmi untuk latihan. “Gerbong ini dari mana?” Laksmi memeriksa daftar sepur simpan. Tidak ada. Ia mencari cap pengembalian di wesel-wesel di bawahnya. Tidak ada juga. “Itu gerbong gelap,” kata Bu Ning, tidak galak tapi tegas. “Bukan dari daftar, bukan pinjaman yang dikembalikan. Rangkaian yang memuatnya tidak bisa saya tandatangani.”",
+        "explanation": "Syarat pertama mengatur pucuk-pucuk pohon. Setiap formula paling atas adalah andaian, dan definisi menuntut setiap andaian punya salah satu dari dua alasan untuk berada di sana.\nAlasan pertama: ia anggota $\\Gamma$. Formula di $\\Gamma$ boleh dipakai sebagai andaian begitu saja, sebab klaim yang hendak kita buat memang berbunyi “dari $\\Gamma$ terturunkan $\\varphi$”.\nAlasan kedua: ia digugurkan oleh suatu inferensi di dalam pohon yang sama. Andaian semacam ini dipakai untuk sementara, lalu dipertanggungjawabkan oleh aturan yang menggugurkannya, seperti pengenalan-jika. Supaya jelas inferensi mana yang menggugurkannya, andaian itu ditulis $[\\psi]^n$ dan inferensinya diberi label $n$ yang sama.\nBila sebuah pucuk tidak ada di $\\Gamma$ dan tidak digugurkan di mana pun, pohon itu bukan derivasi dari $\\Gamma$. Ia mungkin derivasi dari himpunan andaian yang lebih besar, tetapi bukan dari $\\Gamma$.",
+        "formula": "\\text{setiap pucuk:} \\quad \\psi \\in \\Gamma \\quad\\text{atau}\\quad [\\psi]^n \\text{ digugurkan oleh langkah berlabel } n",
+        "formulaCaption": "Setiap andaian di pucuk punya alasan: ia di Γ, atau ia digugurkan di dalam pohon."
+      },
+      {
+        "id": "sec-root-step",
+        "badge": "Penjelasan · Syarat Kedua dan Ketiga",
+        "title": "Satu Peron, dan Wesel demi Wesel",
+        "analogy": "Laksmi belajar memeriksa skema dengan cara Mbah Harjo: jari telunjuk di satu wesel, mata pada papan aturan, dan tidak melirik ke bagian lain. “Wesel ini menyambung dua jalur. Jalur kiri membawa kopi, jalur kanan membawa sayur. Papan aturannya bilang yang keluar harus kopi-dan-sayur. Ya, benar.” Lalu jari pindah ke wesel berikutnya. Sepuluh menit kemudian ia sampai di dasar skema. Di sana hanya ada satu garis, menuju peron utama. “Kalau setiap wesel benar dan dasarnya satu,” kata Mbah Harjo, “seluruh skema benar. Kau tak perlu memikirkan semuanya sekaligus.”",
+        "explanation": "Syarat kedua sederhana: formula paling bawah adalah $\\varphi$. Pohon derivasi hanya punya satu formula paling bawah, yaitu akarnya, dan akar itulah kesimpulannya.\nSyarat ketiga mengikat bagian tengah pohon. Setiap formula yang bukan pucuk harus merupakan kesimpulan dari penerapan yang benar sebuah aturan, dan premis-premisnya harus tepat berada di atasnya. Kata tepat penting: premis sebuah langkah bukan formula sembarang di pohon, melainkan simpul-simpul yang langsung terhubung ke atas dari kesimpulan itu, satu, dua, atau tiga banyaknya.\nKarena syarat ketiga bersifat setempat, memeriksa sebuah derivasi adalah pekerjaan yang bisa dilakukan sepotong demi sepotong. Lihat satu garis inferensi, cocokkan formula di atas dan di bawah garis dengan salah satu aturan, lalu pindah ke garis berikutnya. Untuk aturan yang menggugurkan andaian, periksa juga bahwa andaian berlabel sama memang berbentuk seperti yang diizinkan aturan itu dan berada di atas langkah tersebut. Pemeriksaan ini tidak membutuhkan kecerdikan, hanya ketelitian. Bandingkan dengan mencari derivasi, yang sering butuh akal, seperti yang akan kita lihat di topik berikutnya.",
+        "formula": "\\dfrac{\\text{premis}_1 \\quad \\cdots \\quad \\text{premis}_k}{\\text{kesimpulan}}\\;{\\scriptstyle\\text{aturan}}, \\qquad k \\in \\{1, 2, 3\\}",
+        "formulaCaption": "Setiap garis inferensi diperiksa sendiri-sendiri: premis tepat di atas, kesimpulan tepat di bawah, aturan di sampingnya."
+      },
+      {
+        "id": "sec-gamma",
+        "badge": "Penjelasan · Andaian Tak Gugur",
+        "title": "Daftar Sepur Simpan yang Lebih Panjang",
+        "analogy": "Daftar sepur simpan di meja Bu Ning memuat dua belas gerbong: gerbong kopi, gerbong sayur, gerbong kayu bakar, gerbong penumpang kayu jati, dan delapan lainnya. Skema langsir pagi itu hanya memakai dua. Laksmi bertanya apakah sepuluh gerbong lainnya harus dicoret dari daftar. Bu Ning tertawa. “Tidak perlu. Daftar ini bilang gerbong mana yang boleh dipakai, bukan gerbong mana yang wajib dipakai. Yang saya periksa cuma satu: setiap gerbong di skema yang belum dikembalikan harus ada di daftar.”",
+        "explanation": "Kalimat terakhir definisi berbunyi: andaian-andaian tak gugur dari derivasi itu termasuk $\\Gamma$. Kalimat ini menetapkan arah hubungan antara pohon dan $\\Gamma$.\nSetiap andaian tak gugur harus anggota $\\Gamma$. Tetapi tidak setiap anggota $\\Gamma$ harus muncul di pohon. Jadi bila $\\Delta$ adalah himpunan andaian tak gugur sebuah derivasi, yang dituntut hanyalah $\\Delta \\subseteq \\Gamma$. Misalnya, derivasi $\\varphi \\land \\psi$ dari $\\varphi$ dan $\\psi$ juga merupakan derivasi $\\varphi \\land \\psi$ dari $\\{\\varphi, \\psi, \\chi\\}$, walaupun $\\chi$ tidak dipakai.\nAndaian yang digugurkan tidak perlu ada di $\\Gamma$. Ia sudah dipertanggungjawabkan di dalam pohon oleh langkah yang menggugurkannya, sehingga klaim akhir tidak lagi bergantung padanya.\nAkibat arah ini, menambah formula ke $\\Gamma$ tidak pernah membuat derivasi yang sudah ada menjadi tidak sah. Sifat ini, yang dikenal sebagai monotonisitas, akan dibahas lebih teliti di bagian Gagasan Teori Bukti.",
+        "formula": "\\Delta = \\{\\text{andaian tak gugur}\\} \\subseteq \\Gamma; \\qquad \\varphi, \\psi \\vdash \\varphi \\land \\psi \\;\\Longrightarrow\\; \\varphi, \\psi, \\chi \\vdash \\varphi \\land \\psi",
+        "formulaCaption": "Andaian tak gugur harus di Γ, tetapi Γ boleh memuat lebih banyak."
+      },
+      {
+        "id": "sec-derivable",
+        "badge": "Definisi · Terturunkan",
+        "title": "Surat Jalan Bertanda Tangan",
+        "analogy": "Skema yang lolos pemeriksaan Mbah Harjo dibawa Laksmi ke meja Bu Ning. Bu Ning membaca daftar gerbong yang belum dikembalikan di dasar skema, mencocokkannya dengan daftar sepur simpan, lalu menulis surat jalan: rangkaian kopi-dan-sayur boleh dirakit dari sepur simpan Ambarawa. Ia menandatanganinya. “Surat ini tidak bilang kopinya enak atau sayurnya segar,” katanya. “Surat ini bilang rangkaiannya bisa dirakit dari gerbong yang ada. Itu saja, dan itu sudah banyak.”",
+        "explanation": "Definisi. Bila ada derivasi $\\varphi$ dari $\\Gamma$, kita berkata bahwa $\\varphi$ terturunkan (derivable) dari $\\Gamma$, dan dalam lambang kita menulis $\\Gamma \\vdash \\varphi$.\nLambang $\\vdash$ dibaca “menurunkan” atau “membuktikan”. Ia menyatakan keberadaan sebuah derivasi, jadi ia adalah pernyataan tentang bentuk dan aturan, bukan tentang benar dan salah. Pasangannya di sisi makna adalah $\\Gamma \\vDash \\varphi$ dari Bab Sintaks dan Semantik, yang berarti setiap valuasi yang memenuhi $\\Gamma$ juga memenuhi $\\varphi$. Hubungan antara keduanya adalah pertanyaan besar bab-bab berikutnya.\nUntuk menunjukkan $\\Gamma \\vdash \\varphi$, satu derivasi sudah cukup. Untuk menunjukkan bahwa $\\varphi$ tidak terturunkan dari $\\Gamma$, kita harus yakin tidak ada derivasi sama sekali, dan itu jauh lebih sulit; alat untuk itu datang belakangan.\nKebiasaan menulis: bila $\\Gamma$ berisi sedikit formula, kurung kurawal biasa dilepas. Kita menulis $\\theta \\vdash \\chi \\to (\\chi \\land \\theta)$, bukan $\\{\\theta\\} \\vdash \\chi \\to (\\chi \\land \\theta)$, dan $\\varphi, \\psi \\vdash \\varphi \\land \\psi$ untuk $\\{\\varphi, \\psi\\} \\vdash \\varphi \\land \\psi$.",
+        "formula": "\\Gamma \\vdash \\varphi \\qquad \\varphi, \\psi \\vdash \\varphi \\land \\psi \\;\\text{ artinya }\\; \\{\\varphi, \\psi\\} \\vdash \\varphi \\land \\psi",
+        "formulaCaption": "Satu derivasi sudah cukup untuk menulis Γ ⊢ φ."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Definisi · Tanpa Andaian Tersisa",
+        "title": "Surat Jalan Tanpa Utang Gerbong",
+        "analogy": "Bu Ning menyimpan satu map khusus di laci mejanya. Isinya surat jalan yang tidak mencantumkan satu gerbong pun dari daftar sepur simpan. Setiap gerbong di skemanya dipinjam dengan tiket, dan setiap tiket dicap kembali di salah satu wesel. “Surat jalan seperti ini berlaku di stasiun mana pun,” kata Bu Ning. “Tidak tergantung isi sepur simpan Ambarawa, karena ia tidak berutang apa-apa.”",
+        "explanation": "Definisi. Bila ada derivasi $\\varphi$ yang setiap andaiannya digugurkan, kita menulis $\\vdash \\varphi$, tanpa apa pun di sebelah kiri lambang $\\vdash$.\nDengan definisi derivasi di atas, $\\vdash \\varphi$ sama dengan $\\emptyset \\vdash \\varphi$: derivasi itu tidak punya andaian tak gugur, jadi himpunan andaian tak gugurnya kosong dan termuat di himpunan apa pun. Karena itu, bila $\\vdash \\varphi$, maka $\\Gamma \\vdash \\varphi$ untuk setiap $\\Gamma$.\nFormula semacam ini tidak bergantung pada andaian apa pun. Contoh paling sederhana, yang akan kita lihat di bagian pengayaan, adalah $\\vdash \\varphi \\to \\varphi$. Bagian Gagasan Teori Bukti nanti memberinya nama: teorema.",
+        "formula": "\\vdash \\varphi \\iff \\emptyset \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi \\text{ untuk setiap } \\Gamma",
+        "formulaCaption": "Derivasi yang semua andaiannya digugurkan tidak berutang pada Γ mana pun."
+      },
+      {
+        "id": "sec-ex-single",
+        "badge": "Contoh · Andaian Sendirian",
+        "title": "Gerbong Kopi Sendirian di Peron",
+        "analogy": "Contoh pertama di buku langsir membuat Laksmi tertawa. Gambarnya hanya satu kotak bertulisan kopi, tanpa wesel sama sekali. “Ini rangkaian, Mbah?” “Coba periksa tiga aturannya,” jawab Mbah Harjo. Laksmi menghitung dengan jari. Pucuknya gerbong kopi, ada di daftar sepur simpan. Dasarnya gerbong kopi, satu-satunya. Tidak ada rangkaian di tengah yang perlu keluar dari wesel. “Lolos semua,” katanya, setengah heran. “Rangkaian paling pendek di dunia.”",
+        "explanation": "Naskah memulai contoh-contohnya dari yang paling kecil. Setiap andaian yang berdiri sendiri adalah sebuah derivasi. Jadi $\\varphi$ sendirian adalah derivasi, dan begitu pula $\\psi$ sendirian.\nPeriksa ketiga syaratnya untuk pohon satu simpul $\\varphi$. Pucuknya $\\varphi$; bila $\\varphi \\in \\Gamma$, syarat pertama terpenuhi. Akarnya $\\varphi$, jadi syarat kedua terpenuhi untuk kesimpulan $\\varphi$. Tidak ada formula selain pucuk, jadi syarat ketiga terpenuhi tanpa perlu memeriksa apa pun.\nAkibatnya, $\\varphi \\vdash \\varphi$ untuk setiap formula $\\varphi$, dan lebih umum, $\\Gamma \\vdash \\varphi$ setiap kali $\\varphi \\in \\Gamma$. Kedengarannya remeh, tetapi derivasi satu simpul inilah batu pertama dari definisi induktif: semua derivasi lain dibangun di atasnya.",
+        "formula": "\\varphi \\qquad \\psi \\qquad\\qquad \\varphi \\in \\Gamma \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Pohon satu simpul: pucuk dan akarnya sama."
+      },
+      {
+        "id": "sec-ex-and",
+        "badge": "Contoh · Pengenalan-Dan",
+        "title": "Kopi dan Sayur Bertemu di Wesel Sambung",
+        "analogy": "Contoh kedua: dua kotak di pucuk, kopi dan sayur, dua garis turun dan bertemu di wesel sambung, lalu satu garis keluar membawa rangkaian kopi-dan-sayur. Laksmi berjalan ke wesel sambung yang sungguhan di depan dipo. Gerbong kopi didorong dari sepur simpan tiga, gerbong sayur dari sepur simpan lima. Juru langsir mengaitkan rantai dan menyambung selang rem. Satu rangkaian keluar dari wesel. Papan aturan di tiang wesel, sebuah papan jati berukir dengan lampu kuningan, menyala tanda sambungan sah.",
+        "explanation": "Dari dua derivasi satu simpul, $\\varphi$ dan $\\psi$, kita bisa membentuk derivasi baru dengan menerapkan sebuah aturan. Naskah memilih aturan pengenalan-dan.\nPohon yang dihasilkan punya dua pucuk, $\\varphi$ di kiri dan $\\psi$ di kanan, satu garis inferensi bertanda ${\\land}\\mathrm{Intro}$, dan satu akar, $\\varphi \\land \\psi$. Periksa syaratnya. Kedua pucuk adalah andaian, dan keduanya tak gugur, jadi keduanya harus di $\\Gamma$. Akarnya $\\varphi \\land \\psi$. Satu-satunya formula selain pucuk adalah $\\varphi \\land \\psi$, dan ia memang kesimpulan pengenalan-dan dari dua formula tepat di atasnya.\nJadi $\\varphi, \\psi \\vdash \\varphi \\land \\psi$. Perhatikan cara derivasi besar dibangun dari derivasi kecil: dua derivasi satu simpul, disusul satu inferensi dengan dua premis. Inilah langkah induktif dari definisi.",
+        "formula": "\\dfrac{\\varphi \\qquad \\psi}{\\varphi \\land \\psi}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}\\qquad\\qquad \\varphi, \\psi \\vdash \\varphi \\land \\psi",
+        "formulaCaption": "Dua derivasi satu simpul, satu inferensi pengenalan-dan."
+      },
+      {
+        "id": "sec-schema",
+        "badge": "Contoh · Aturan yang Umum",
+        "title": "Papan Aturan Tidak Menyebut Kopi",
+        "analogy": "Laksmi memperhatikan papan aturan di wesel sambung lebih dekat. Ukirannya bukan gambar kopi atau sayur, melainkan dua bentuk kosong yang bertemu menjadi satu bentuk gabungan. “Papan ini dipakai untuk gerbong apa saja,” kata juru langsir sambil menyeka tangan. “Kemarin gerbong kayu bakar dan gerbong penumpang. Besok mungkin gerbong pos.” Siangnya rangkaian dibalik untuk pengiriman ke Tuntang: gerbong sayur masuk dari jalur kiri, gerbong kopi dari jalur kanan. Rangkaian yang keluar berbunyi sayur-dan-kopi. Papan yang sama tetap menyala.",
+        "explanation": "Aturan-aturan deduksi alami dimaksudkan umum. Huruf $\\varphi$ dan $\\psi$ dalam aturan pengenalan-dan bukan formula tertentu; mereka tempat yang bisa diisi formula apa saja.\nJadi kita boleh mengganti $\\varphi$ dan $\\psi$ dengan, misalnya, $\\chi$ dan $\\theta$. Kesimpulannya menjadi $\\chi \\land \\theta$, dan pohon dengan pucuk $\\chi$ dan $\\theta$ dan akar $\\chi \\land \\theta$ adalah derivasi yang benar.\nKita juga boleh menukar perannya, sehingga $\\theta$ memerankan $\\varphi$ dan $\\chi$ memerankan $\\psi$. Hasilnya pohon dengan pucuk $\\theta$ di kiri dan $\\chi$ di kanan, dan akar $\\theta \\land \\chi$. Ini pun derivasi yang benar.\nPerhatikan bahwa $\\chi \\land \\theta$ dan $\\theta \\land \\chi$ adalah dua formula yang berbeda, walaupun maknanya sama. Derivasi peka terhadap bentuk: urutan pucuk di kiri dan kanan menentukan urutan di kesimpulan.",
+        "formula": "\\dfrac{\\chi \\qquad \\theta}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}\\qquad\\qquad \\dfrac{\\theta \\qquad \\chi}{\\theta \\land \\chi}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}",
+        "formulaCaption": "Aturan yang sama, diisi dengan χ dan θ, dalam dua urutan."
+      },
+      {
+        "id": "sec-discharge",
+        "badge": "Contoh · Pengenalan-Jika",
+        "title": "Tiket Pinjam Nomor Satu",
+        "analogy": "Siang itu Bu Ning menerima permintaan dari Balai Rakit. Mereka belum tahu apakah gerbong kopi akan tersedia sore nanti, tetapi mereka butuh surat jalan sekarang. “Buatkan surat jalan bersyarat,” kata Bu Ning. Mbah Harjo mengambil tiket pinjam berwarna kuning, menulis angka 1 di pojoknya, dan menempelkannya pada gerbong kopi di pucuk skema. Gerbong kopi dan gerbong sayur disambung seperti biasa. Lalu di wesel paling bawah, wesel jika-maka, ia mencap tiket nomor 1 dengan cap kuningan. Surat jalan yang keluar berbunyi: jika gerbong kopi ikut, rangkaian kopi-dan-sayur berangkat. Di daftar gerbong yang masih dipinjam, hanya tersisa gerbong sayur.",
+        "explanation": "Sekarang naskah menerapkan aturan lain di atas derivasi $\\chi \\land \\theta$: aturan pengenalan-jika. Aturan ini menyimpulkan sebuah formula jika-maka, dan mengizinkan kita menggugurkan setiap andaian yang sama dengan anteseden formula itu.\nBila kita memilih anteseden $\\chi$, kesimpulannya $\\chi \\to (\\chi \\land \\theta)$, dan kita boleh menggugurkan andaian $\\chi$ di pucuk kiri. Andaian itu ditulis $[\\chi]^1$, dan langkah pengenalan-jika diberi label 1. Andaian tak gugur yang tersisa hanya $\\theta$. Jadi derivasi ini menunjukkan $\\theta \\vdash \\chi \\to (\\chi \\land \\theta)$.\nBila kita memilih anteseden $\\theta$, kesimpulannya $\\theta \\to (\\chi \\land \\theta)$, dan yang digugurkan adalah andaian $\\theta$ di pucuk kanan. Andaian tak gugur yang tersisa hanya $\\chi$, jadi $\\chi \\vdash \\theta \\to (\\chi \\land \\theta)$.\nKedua derivasi punya bagian atas yang sama persis. Yang membedakan hanyalah anteseden yang dipilih di langkah terakhir dan andaian yang digugurkan karenanya, dan perbedaan itu mengubah klaim keterturunannya: andaian yang tersisa berpindah dari $\\theta$ ke $\\chi$.",
+        "formula": "\\dfrac{\\dfrac{[\\chi]^1 \\qquad \\theta}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\chi \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}\\qquad\\qquad \\dfrac{\\dfrac{\\chi \\qquad [\\theta]^1}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\theta \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}",
+        "formulaCaption": "Kiri: menggugurkan χ, jadi θ ⊢ χ → (χ ∧ θ). Kanan: menggugurkan θ, jadi χ ⊢ θ → (χ ∧ θ).",
+        "image": "/images/derivasi-deduksi-alami/section-cap.webp",
+        "imageCaption": "Cap kuningan di meja wesel jika-maka menekan tiket pinjam kuning bernoktah satu yang terikat pada kait gerbong kopi, di bawah cahaya emas lampu semboyan."
+      },
+      {
+        "id": "sec-labels",
+        "badge": "Penjelasan · Label yang Cocok",
+        "title": "Nomor Tiket dan Nomor Cap",
+        "analogy": "Sore itu skema menjadi lebih ramai. Ada dua gerbong pinjaman, dua tiket kuning, dan dua wesel jika-maka. Laksmi hampir mencap tiket sayur di wesel yang salah. Mbah Harjo menahan tangannya. “Lihat nomornya. Tiket sayur nomor 1, dan wesel ini mencap nomor 2. Kalau nomornya tak cocok, besok tak ada yang tahu wesel mana yang mengembalikan gerbong mana.” Laksmi mengganti capnya. Di pinggir skema, setiap tiket kini punya pasangan cap dengan nomor yang sama.",
+        "explanation": "Label pada andaian yang digugurkan dan label pada langkah yang menggugurkannya bukan hiasan. Keduanya menjawab satu pertanyaan yang harus bisa dijawab untuk memeriksa syarat pertama: andaian ini digugurkan oleh inferensi yang mana?\nKetika hanya ada satu langkah yang menggugurkan, labelnya tampak berlebihan. Tetapi derivasi bisa punya beberapa langkah yang menggugurkan, masing-masing dengan anteseden berbeda, dan andaian yang sama bisa muncul di beberapa pucuk. Label memastikan setiap andaian yang ditandai gugur bisa ditelusuri ke satu langkah tertentu di bawahnya, dan bahwa bentuk andaian itu memang yang diizinkan langkah tersebut.\nSebuah andaian yang ditandai $[\\psi]^n$ hanya sah bila di jalur dari andaian itu turun ke akar ada langkah berlabel $n$ yang memang boleh menggugurkan $\\psi$. Andaian bertanda yang tidak punya pasangan semacam itu sebenarnya belum digugurkan, dan pohonnya gagal sebagai derivasi.",
+        "formula": "[\\psi]^n \\;\\cdots\\; \\dfrac{\\;\\vdots\\;}{\\;\\cdots\\;}\\,{\\scriptstyle n\\;\\text{aturan}} \\qquad \\text{label sama, langkah di bawah andaian}",
+        "formulaCaption": "Setiap andaian yang digugurkan menunjuk ke satu langkah berlabel sama di bawahnya."
+      },
+      {
+        "id": "sec-permission",
+        "badge": "Penjelasan · Izin, Bukan Kewajiban",
+        "title": "Cap yang Boleh Tidak Dipakai",
+        "analogy": "Laksmi bertanya apakah setiap kali ada wesel jika-maka, tiket gerbong yang cocok wajib dicap. Mbah Harjo menggeleng. “Wesel jika-maka memberi izin mencap, bukan perintah. Kalau tiketnya tidak kau cap, gerbong itu tetap tercatat dipinjam, dan Bu Ning akan mencarinya di daftar sepur simpan. Itu tidak salah. Hanya surat jalannya jadi berutang lebih banyak.”",
+        "explanation": "Naskah menegaskan bahwa menggugurkan andaian adalah izin, bukan kewajiban. Pada aturan pengenalan-jika, kita boleh menggugurkan andaian berbentuk anteseden sebanyak berapa pun di dalam derivasi premisnya, termasuk nol.\nBila andaian $\\chi$ tidak digugurkan ketika pengenalan-jika menyimpulkan $\\chi \\to (\\chi \\land \\theta)$, derivasinya tetap sah. Bedanya ada pada klaim yang ditunjukkannya: $\\chi$ dan $\\theta$ sama-sama tetap tak gugur, sehingga yang ditunjukkan adalah $\\chi, \\theta \\vdash \\chi \\to (\\chi \\land \\theta)$, klaim yang lebih lemah daripada $\\theta \\vdash \\chi \\to (\\chi \\land \\theta)$.\nKebebasan ini berlaku untuk setiap aturan yang menggugurkan andaian: pengenalan-jika, pengenalan-negasi, eliminasi-atau, dan $\\bot_{C}$. Aturan itu menyebut andaian mana yang boleh digugurkan, dan kita memilih mana yang benar-benar digugurkan.",
+        "formula": "\\dfrac{\\dfrac{\\chi \\qquad \\theta}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\chi \\to (\\chi \\land \\theta)}\\,{\\scriptstyle {\\to}\\mathrm{Intro}} \\qquad \\chi, \\theta \\vdash \\chi \\to (\\chi \\land \\theta)",
+        "formulaCaption": "Tanpa menggugurkan χ, derivasinya tetap sah, tetapi χ tetap tercatat sebagai andaian."
+      },
+      {
+        "id": "sec-vacuous",
+        "badge": "Contoh · Pengguguran Hampa",
+        "title": "Tiket Cadangan yang Tak Pernah Dipakai",
+        "analogy": "Menjelang sore Mas Bayu dari Balai Rakit datang dengan permintaan aneh. Lokomotif gigi baru mereka akan diuji besok. “Saya butuh surat jalan begini, Bu: jika lokomotif baru lulus uji, rangkaian sayur berangkat.” Laksmi bingung. Skema rangkaian sayur sudah selesai, dan tak ada lokomotif baru di dalamnya. Mbah Harjo mengambil tiket kuning baru, menulis nomor 1, lalu langsung mencapnya di wesel jika-maka tanpa menempelkannya ke gerbong mana pun. “Tiket cadangan,” katanya. “Tak pernah dipakai, tapi capnya sah. Rangkaian sayur toh berangkat, ada atau tidak ada lokomotif baru.”",
+        "explanation": "Karena menggugurkan hanya izin, kita bahkan boleh menerapkan aturan yang menggugurkan andaian walaupun andaian itu sama sekali tidak ada di derivasi.\nContoh naskah: mulai dari andaian $\\psi$ sendirian. Terapkan pengenalan-jika dengan anteseden $\\varphi$ dan label 1, dan simpulkan $\\varphi \\to \\psi$. Tidak ada andaian $\\varphi$ yang digugurkan, karena tak ada $\\varphi$ di pohon itu. Langkah ini tetap sah: aturan pengenalan-jika mengizinkan kita menggugurkan berapa pun andaian $\\varphi$, dan nol adalah salah satu pilihannya.\nSatu-satunya andaian tak gugur adalah $\\psi$. Jadi derivasi ini menunjukkan $\\psi \\vdash \\varphi \\to \\psi$. Langkah semacam ini disebut pengguguran hampa (vacuous discharge). Label 1 di langkah itu tidak menunjuk ke andaian mana pun; ia boleh saja dibiarkan, dan sebagian penulis menghilangkannya.\nBila pengguguran hampa terasa curang, ingat apa arti $\\varphi \\to \\psi$ di Bab Sintaks dan Semantik: formula jika-maka hanya salah ketika antesedennya benar dan konsekuennya salah. Bila $\\psi$ sudah dipegang, $\\varphi \\to \\psi$ tak mungkin salah, apa pun $\\varphi$.",
+        "formula": "\\dfrac{\\psi}{\\varphi \\to \\psi}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}\\qquad\\qquad \\psi \\vdash \\varphi \\to \\psi",
+        "formulaCaption": "Pengenalan-jika tanpa andaian φ yang digugurkan: tetap sah.",
+        "image": "/images/derivasi-deduksi-alami/section-cadangan.webp",
+        "imageCaption": "Di meja pengatur perjalanan, sebuah tiket kuning yang sudah dicap tetapi tak pernah terikat pada gerbong mana pun tergeletak di samping lampu semboyan kuningan, sementara lokomotif gigi baru menunggu di Balai Rakit di luar jendela."
+      },
+      {
+        "id": "sec-full",
+        "badge": "Pengayaan · Menggugurkan Semuanya",
+        "title": "Map Khusus di Laci Bu Ning",
+        "analogy": "Sebelum pulang, Laksmi mencoba membuat surat jalan untuk map khusus Bu Ning. Ia memulai dari skema siang tadi: kopi dan sayur disambung, lalu tiket sayur, nomor 1, dicap di wesel jika-maka pertama. Gerbong kopi masih tercatat dipinjam. Ia menambah satu wesel jika-maka lagi di bawahnya, menempelkan tiket nomor 2 pada gerbong kopi, dan mencapnya di wesel baru itu. Surat jalannya berbunyi panjang: jika gerbong kopi ikut, maka jika gerbong sayur ikut, rangkaian kopi-dan-sayur berangkat. Daftar gerbong yang masih dipinjam kosong. Bu Ning menyelipkannya ke map khusus tanpa membuka daftar sepur simpan.",
+        "explanation": "Pengayaan di luar naskah, dengan aturan yang sama. Mulailah dari derivasi yang menunjukkan $\\chi \\vdash \\theta \\to (\\chi \\land \\theta)$. Andaian $\\chi$ masih tak gugur.\nTerapkan pengenalan-jika sekali lagi, kali ini dengan anteseden $\\chi$ dan label 2, dan gugurkan andaian $\\chi$ di pucuk kiri. Kesimpulannya $\\chi \\to (\\theta \\to (\\chi \\land \\theta))$. Sekarang kedua andaian sudah digugurkan, $\\theta$ oleh langkah berlabel 1 dan $\\chi$ oleh langkah berlabel 2.\nJadi $\\vdash \\chi \\to (\\theta \\to (\\chi \\land \\theta))$. Derivasi ini tidak berutang pada andaian mana pun. Perhatikan juga urutannya: andaian yang digugurkan lebih dulu, $\\theta$, menjadi anteseden bagian dalam, dan yang digugurkan belakangan, $\\chi$, menjadi anteseden terluar.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{[\\chi]^2 \\qquad [\\theta]^1}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\theta \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}}{\\chi \\to (\\theta \\to (\\chi \\land \\theta))}\\,{\\scriptstyle 2\\;{\\to}\\mathrm{Intro}}",
+        "formulaCaption": "Dua langkah pengenalan-jika berlabel berbeda menggugurkan kedua andaian."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Skema untuk Diperiksa",
+        "analogy": "Mbah Harjo menyobek tiga lembar kosong dari belakang buku langsir. “Pekerjaan rumah,” katanya. “Satu: surat jalan tanpa utang yang berbunyi jika gerbong kopi ikut, gerbong kopi berangkat. Dua: dari rangkaian kopi-dan-sayur yang dipesan dua kali, rakit rangkaian sayur-dan-kopi. Tiga: periksa skema di halaman tiga puluh, dan cari kenapa saya mencoretnya.” Laksmi memotret ketiga lembar itu dengan ponselnya sebelum naik angkot pulang ke Bawen.",
+        "explanation": "Latihan di luar naskah. Cobalah dulu sendiri sebelum membaca jawabannya.\nSoal 1. Tunjukkan $\\vdash \\varphi \\to \\varphi$. Jawaban: andaian $\\varphi$ sendirian adalah derivasi $\\varphi$. Terapkan pengenalan-jika dengan anteseden $\\varphi$ dan gugurkan andaian itu dengan label 1. Formula $\\varphi$ di pucuk sekaligus menjadi premis pengenalan-jika; tak ada andaian yang tersisa.\nSoal 2. Tunjukkan $\\varphi \\land \\psi \\vdash \\psi \\land \\varphi$. Jawaban: tulis andaian $\\varphi \\land \\psi$ di dua pucuk. Dari pucuk kiri, eliminasi-dan memberi $\\psi$; dari pucuk kanan, eliminasi-dan memberi $\\varphi$. Pengenalan-dan merakit $\\psi \\land \\varphi$. Satu formula boleh menjadi andaian di beberapa pucuk; pohon menghitung setiap kemunculan sebagai simpul sendiri.\nSoal 3. Mengapa pohon dengan pucuk $\\varphi$ dan akar $\\varphi \\land \\psi$ di bawah satu garis bukan derivasi? Jawaban: pengenalan-dan menuntut dua premis, $\\varphi$ dan $\\psi$, tepat di atas garis. Di sini hanya ada satu, jadi syarat ketiga gagal.",
+        "formula": "\\dfrac{[\\varphi]^1}{\\varphi \\to \\varphi}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}\\qquad \\dfrac{\\dfrac{\\varphi \\land \\psi}{\\psi}\\,{\\scriptstyle {\\land}\\mathrm{Elim}} \\qquad \\dfrac{\\varphi \\land \\psi}{\\varphi}\\,{\\scriptstyle {\\land}\\mathrm{Elim}}}{\\psi \\land \\varphi}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}",
+        "formulaCaption": "Jawaban soal 1 dan soal 2."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Merancang dari Peron Tujuan",
+        "analogy": "Angkot ke Bawen melaju ketika matahari tenggelam di balik Telomoyo, dan Rawa Pening berubah warna dari emas ke nila. Laksmi memandang ke luar jendela, memikirkan skema-skema hari itu. Semua skema yang ia periksa sudah jadi; ia hanya memastikan tiga aturan dipatuhi. Besok Mbah Harjo memintanya merancang sendiri rangkaian untuk jadwal sore. “Mulai dari peron tujuan,” pesannya tadi. “Lihat rangkaian apa yang harus berdiri di sana, lalu tanya: wesel apa yang terakhir? Dari situ naik ke pucuk.”",
+        "explanation": "Bagian ini memberi kita pengertian yang tepat tentang derivasi dalam deduksi alami. Ringkasnya:\nDerivasi dibangun secara induktif: sebuah andaian sendirian, atau satu, dua, atau tiga derivasi yang disusul satu inferensi yang benar. Sebuah derivasi $\\varphi$ dari $\\Gamma$ adalah pohon formula berhingga yang pucuknya ada di $\\Gamma$ atau digugurkan di dalam pohon, akarnya $\\varphi$, dan setiap formula lain adalah kesimpulan sebuah aturan dari formula tepat di atasnya. Bila derivasi itu ada, $\\Gamma \\vdash \\varphi$; bila ada derivasi yang semua andaiannya gugur, $\\vdash \\varphi$. Menggugurkan andaian adalah izin, bukan kewajiban, dan izin itu boleh dipakai walau andaiannya tidak ada.\nMemeriksa derivasi itu mekanis. Menemukannya, tidak selalu. Topik berikutnya, Contoh-Contoh Derivasi, mengajarkan cara merancang derivasi: mulai dari kesimpulan, lihat penghubung utamanya, pilih aturan pengenalan yang cocok, dan bekerja mundur sampai ke pucuk-pucuk yang sah.",
+        "formula": "\\vdash (\\varphi \\land \\psi) \\to \\varphi \\;?\\qquad \\text{penghubung utama } \\to \\;\\leadsto\\; \\text{andaikan } \\varphi \\land \\psi,\\; \\text{turunkan } \\varphi,\\; \\text{gugurkan}",
+        "formulaCaption": "Topik berikutnya: merancang derivasi dari akar ke pucuk."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Tiket Kuning di Emplasemen Ambarawa",
+    "subtitle": "Sebuah cerpen tentang seorang siswi magang, buku langsir seorang pensiunan masinis lokomotif bergigi, tiket pinjam yang dicap kembali, dan pohon bukti yang tumbuh terbalik di stasiun tua di kaki Merbabu",
+    "setting": "Museum Kereta Api Ambarawa, Kabupaten Semarang, Jawa Tengah, pada musim liburan sekolah: emplasemen bekas Stasiun Willem I dengan deretan lokomotif uap tua, sepur simpan, wesel-wesel, dan meja putar; Balai Rakit beratap jati di sisi timur tempat lokomotif gigi bertenaga uap dan surya dibangun untuk jalur gunung ke Bedono yang dibuka lagi bagi hasil kebun; papan aturan wesel dari jati berukir dengan lampu semboyan kuningan; meja pengatur perjalanan; wedang ronde di warung depan museum; dan Rawa Pening yang berkilat di bawah Merbabu, Telomoyo, dan Ungaran",
+    "backgroundImage": "/images/derivasi-deduksi-alami/cerpen-latar.webp",
+    "paragraphs": [
+      "Ambarawa selalu bangun lebih dulu daripada matahari. Pukul enam pagi, emplasemen Museum Kereta Api sudah berbau asap kayu jati dan besi yang dipanaskan. Lokomotif uap bergigi tua, hitam berkilat dengan cerobong tinggi, mendesis pelan di depan bangunan stasiun lama yang dulu bernama Willem I. Di sisi timur emplasemen berdiri bangunan yang jauh lebih muda: Balai Rakit, dengan atap jati bertumpang dan dinding kaca yang ditopang rangka besi tempa. Di dalamnya, juru-juru rakit muda membangun lokomotif gigi bertenaga uap dan surya untuk jalur gunung ke Bedono, yang mulai dibuka lagi untuk mengangkut kopi dari Jambu dan sayur dari Bandungan. Laksmi, siswi kelas sebelas SMK jurusan teknik mesin, sudah dua minggu magang liburan di museum. Hari-hari pertamanya ia habiskan mengelap pelat nama lokomotif dan menghafal papan-papan aturan wesel. Pagi ini, kata Mbah Harjo, pelajarannya naik kelas.",
+      "Mbah Harjo pensiun sebagai masinis lokomotif bergigi lebih dari dua puluh tahun lalu, tetapi tangannya masih bergerak seperti tangan orang yang memegang tuas rem. Kini ia relawan pemandu museum, dan ke mana-mana ia membawa buku langsir bersampul kain hijau yang sudah lusuh. Ia menyerahkan buku itu kepada Laksmi di bangku peron. Halaman-halamannya penuh gambar aneh: kotak-kotak kecil di bagian atas halaman, garis-garis yang turun dan bertemu di titik-titik, dan satu garis tebal di bagian paling bawah. “Waktu muda saya belajar dari kepala stasiun yang galak,” kata Mbah Harjo. “Setiap rangkaian harus digambar dulu seperti pohon terbalik. Gerbong-gerbong di pucuk, rangkaian yang berangkat di akar. Kalau gambarnya benar, rangkaiannya benar.” Di bagian dalam sampul, dengan tinta yang sudah pudar, tertulis tiga aturan. Satu: di pucuk hanya gerbong dari daftar sepur simpan, atau gerbong pinjaman yang tiketnya dicap kembali di bawahnya. Dua: di dasar hanya satu rangkaian. Tiga: setiap rangkaian di tengah keluar dari wesel menurut papan aturan, dari rangkaian yang masuk tepat ke wesel itu.",
+      "Halaman pertama membuat Laksmi tertawa. Gambarnya hanya satu kotak kecil bertulisan kopi, tanpa garis, tanpa titik. “Ini rangkaian, Mbah?” “Periksa tiga aturannya,” jawab Mbah Harjo sambil menyeruput kopi tubruk dari gelas belimbing. Laksmi menghitung dengan jari. Pucuknya gerbong kopi, dan gerbong kopi ada di daftar sepur simpan. Dasarnya gerbong kopi, satu-satunya. Tidak ada rangkaian di tengah yang perlu keluar dari wesel mana pun. “Lolos semua,” katanya setengah heran. “Rangkaian paling pendek sedunia.” Mbah Harjo mengangguk puas. “Dan dari rangkaian pendek seperti itulah semua rangkaian panjang dibangun. Gerbong sendirian, atau satu, dua, tiga rangkaian yang masuk wesel dan disambung menurut aturan. Tidak ada jalan lain.”",
+      "Halaman kedua memperlihatkan dua kotak di pucuk, kopi dan sayur, dua garis yang bertemu di satu titik, dan satu garis yang keluar. Mbah Harjo mengajak Laksmi berjalan ke wesel sambung di depan dipo untuk melihat versi sungguhannya. Gerbong kopi didorong dari sepur simpan tiga, gerbong sayur dari sepur simpan lima. Pak Sardi, juru langsir yang lengannya seperti dahan asam, mengaitkan rantai dan menyambung selang rem. Di tiang wesel tergantung papan aturan dari jati berukir, dengan lampu semboyan kuningan di atasnya. Ukirannya bukan gambar kopi atau sayur, melainkan dua bentuk kosong yang bertemu menjadi satu bentuk gabungan. Lampunya menyala kuning emas ketika rangkaian kopi-dan-sayur keluar dari wesel. “Papan ini tak peduli muatannya,” kata Pak Sardi. “Kemarin kayu bakar dan gerbong penumpang. Siang nanti sayur di depan, kopi di belakang, buat ke Tuntang. Papannya sama, lampunya sama.”",
+      "Di ujung selatan emplasemen ada wesel tua yang membuat Laksmi berhenti. Wesel itu dimasuki tiga jalur sekaligus. “Wesel per kasus,” kata Mbah Harjo. “Jalur tengah membawa rangkaian yang muatannya ‘kopi atau teh’, belum pasti yang mana. Jalur kiri mencoba kemungkinan kopi, jalur kanan mencoba kemungkinan teh. Kalau dua-duanya sampai ke rangkaian yang sama, rangkaian itulah yang keluar.” Laksmi mencatat di ponselnya: ada wesel yang dimasuki satu jalur, seperti wesel lepas di dekat gudang yang melepas satu gerbong dari rangkaiannya; ada yang dimasuki dua; dan hanya wesel per kasus yang dimasuki tiga. Ia mencocokkannya dengan papan aturan yang sudah ia hafal. Semuanya pas. Tak ada wesel yang dimasuki empat jalur, karena tak ada papan aturan yang meminta empat.",
+      "Sesudah makan siang, Mbah Harjo mengajak Laksmi ke meja Bu Ning, pengatur perjalanan Stasiun Ambarawa. Bu Ning adalah perempuan berkacamata yang suaranya pelan tetapi tak pernah perlu diulang. Di mejanya terbentang daftar sepur simpan: dua belas gerbong, dari gerbong kopi dan sayur sampai gerbong kayu bakar dan gerbong penumpang berdinding jati. Laksmi menyerahkan skema latihan yang ia gambar pagi tadi. Bu Ning memeriksanya dari atas, jari telunjuknya berhenti di satu kotak di pucuk. “Gerbong ini dari mana?” Laksmi mencari di daftar sepur simpan. Tidak ada. Ia mencari cap pengembalian di skema. Tidak ada juga. “Itu gerbong gelap,” kata Bu Ning. “Bukan dari daftar, bukan pinjaman yang dikembalikan. Saya tidak bisa menandatangani rangkaian yang memuatnya.” Laksmi bertanya apakah sepuluh gerbong lain di daftar yang tidak terpakai harus dicoret. Bu Ning tersenyum tipis. “Daftar ini bilang gerbong mana yang boleh dipakai, bukan yang wajib dipakai. Yang saya periksa cuma satu: setiap gerbong di skema yang belum dikembalikan harus ada di daftar.”",
+      "Laksmi menggambar ulang skemanya, membuang gerbong gelap itu, dan kembali ke meja Bu Ning. Kali ini Bu Ning membaca daftar gerbong yang belum dikembalikan di dasar skema, mencocokkannya satu per satu dengan daftar sepur simpan, lalu menulis surat jalan dengan tulisan tangan yang rapi: rangkaian kopi-dan-sayur boleh dirakit dari sepur simpan Ambarawa. Ia menandatanganinya dan menyerahkannya kepada Laksmi. “Surat ini tidak bilang kopinya enak atau sayurnya segar,” katanya. “Surat ini cuma bilang rangkaiannya bisa dirakit dari gerbong yang ada, dengan wesel yang sah. Itu saja. Tapi di stasiun, itu sudah banyak.” Laksmi memandangi kertas itu lama. Ia baru sadar bahwa yang ditandatangani Bu Ning bukan isi gerbong, melainkan cara rangkaian itu dibangun.",
+      "Telepon di meja Bu Ning berdering. Balai Rakit membutuhkan surat jalan untuk sore nanti, tetapi mereka belum tahu apakah gerbong kopi akan tersedia; pengiriman dari Jambu belum pasti. “Buatkan surat jalan bersyarat, Mbah,” kata Bu Ning. Mbah Harjo membuka laci, mengambil selembar tiket pinjam berwarna kuning, dan menulis angka 1 di pojoknya dengan pensil tumpul. Di skema, ia menempelkan tiket itu pada kotak gerbong kopi di pucuk. Gerbong kopi dan gerbong sayur disambung di wesel sambung seperti biasa. Lalu ia menggambar satu wesel lagi di bawahnya, wesel jika-maka, dan di sampingnya menekan cap kuningan kecil bernomor 1. “Tiket kopi nomor 1 sudah dicap kembali di sini,” katanya. Surat jalan yang ditulis Bu Ning kemudian berbunyi: jika gerbong kopi ikut, rangkaian kopi-dan-sayur berangkat. Di daftar gerbong yang masih dipinjam, hanya tersisa satu: gerbong sayur.",
+      "Laksmi menatap skema itu, lalu bertanya, “Mbah, bagaimana kalau yang dicap tiket sayur, bukan tiket kopi?” Mbah Harjo mendorong buku langsir ke arahnya. “Coba sendiri.” Laksmi menyalin skema yang sama: kopi dan sayur di pucuk, wesel sambung, rangkaian kopi-dan-sayur. Kali ini tiket kuning nomor 1 ia tempelkan pada gerbong sayur, dan di wesel jika-maka ia menulis bunyi surat jalan yang baru: jika gerbong sayur ikut, rangkaian kopi-dan-sayur berangkat. Di daftar yang masih dipinjam tersisa gerbong kopi. Ia meletakkan kedua skema berdampingan. Bagian atasnya sama persis. Yang berbeda hanya tiket mana yang dicap di bawah, dan karena itu, bunyi surat jalannya dan gerbong mana yang masih berutang. “Pohonnya sama,” gumamnya, “tapi janjinya beda.”",
+      "“Apakah setiap wesel jika-maka wajib mencap tiket?” tanya Laksmi. Mbah Harjo menggeleng. “Wesel jika-maka memberi izin mencap, bukan perintah. Kalau kau tak mencap tiket kopi, rangkaiannya tetap boleh keluar, dan surat jalannya tetap berbunyi jika gerbong kopi ikut, rangkaian kopi-dan-sayur berangkat. Bedanya, gerbong kopi tetap tercatat dipinjam, dan Bu Ning akan mencarinya di daftar sepur simpan. Tidak salah. Hanya surat jalannya berutang lebih banyak.” Bu Ning, tanpa mengangkat kepala dari mejanya, menambahkan, “Dan surat jalan yang berutang lebih banyak lebih jarang berguna.” Laksmi mencatat itu di ponselnya dengan huruf besar: IZIN, BUKAN KEWAJIBAN.",
+      "Menjelang sore, Mas Bayu datang dari Balai Rakit dengan tangan masih hitam oleh gemuk. Lokomotif gigi baru mereka, dengan kabin jati berukir dan lambung yang dilapisi sel surya seperti sisik, akan diuji di tanjakan Jambu besok pagi. “Bu, saya perlu surat jalan begini: jika lokomotif baru lulus uji, rangkaian sayur berangkat.” Laksmi mengernyit. Skema rangkaian sayur sudah selesai sejak siang, dan lokomotif baru sama sekali tak ada di dalamnya. Tetapi Mbah Harjo mengambil tiket kuning baru, menulis angka 1, lalu langsung mencapnya di wesel jika-maka tanpa menempelkannya ke kotak mana pun. “Tiket cadangan,” katanya. “Tidak pernah dipakai, tapi capnya sah.” Laksmi protes, “Itu curang, Mbah.” “Curang di mana? Rangkaian sayur toh berangkat, lulus atau tidak lokomotif barunya. Kalimat jika lokomotif baru lulus uji, rangkaian sayur berangkat tidak bisa salah.” Bu Ning tertawa kecil. “Di SMA dulu saya diajari tabel kebenaran. Jika-maka hanya salah kalau depannya benar dan belakangnya salah. Belakangnya sudah pasti benar.”",
+      "Sore itu skema terakhir lebih ramai: dua gerbong pinjaman, dua tiket kuning, dan dua wesel jika-maka. Laksmi menempelkan tiket nomor 1 pada gerbong sayur dan tiket nomor 2 pada gerbong kopi, lalu mulai mencap. Ia hampir mencap tiket sayur di wesel jika-maka yang bawah. Mbah Harjo menahan tangannya. “Lihat nomornya. Tiket sayur nomor 1, wesel ini mencap nomor 2. Kalau nomornya tak cocok, besok tak ada yang tahu wesel mana mengembalikan gerbong mana, dan Bu Ning tak bisa memeriksa apa-apa.” Laksmi mengganti capnya. Di wesel jika-maka pertama, tiket sayur nomor 1 dicap. Di wesel jika-maka kedua, di bawahnya, tiket kopi nomor 2 dicap. Ia menulis bunyi surat jalannya dengan hati-hati: jika gerbong kopi ikut, maka jika gerbong sayur ikut, rangkaian kopi-dan-sayur berangkat.",
+      "Ketika skema itu sampai di meja Bu Ning, daftar gerbong yang masih dipinjam di dasar skema kosong. Bu Ning tidak membuka daftar sepur simpan sama sekali. Ia membuka laci, mengeluarkan map khusus berwarna nila, dan menyelipkan surat jalan itu ke dalamnya. “Surat jalan tanpa utang gerbong,” katanya. “Berlaku di stasiun mana pun, karena tidak bergantung pada isi sepur simpan siapa pun.” Laksmi mengintip isi map itu. Hanya ada beberapa lembar, dan salah satunya, yang paling tua dan menguning, berbunyi singkat: jika gerbong kopi ikut, gerbong kopi berangkat. “Itu buatan saya waktu magang,” kata Mbah Harjo dari belakang. “Satu gerbong, satu tiket, langsung dicap. Kepala stasiun yang galak itu bilang itu surat jalan paling jujur di dunia.”",
+      "Sebelum pulang, Mbah Harjo membuka halaman tiga puluh buku langsir. Di sana ada dua skema yang dicoret pensil merah. Yang pertama menggambar satu gerbong kopi masuk ke wesel sambung dan keluar sebagai rangkaian kopi-dan-sayur. “Dari mana sayurnya?” tanya Mbah Harjo. “Wesel sambung butuh dua jalur masuk.” Yang kedua menempelkan tiket bernomor 1 pada gerbong kopi, tetapi di bawahnya tak ada satu pun wesel yang mencap nomor 1. “Tiket tanpa cap,” kata Mbah Harjo, “sama dengan gerbong yang mengaku sudah pulang padahal masih di jalan.” Laksmi menatap coretan-coretan itu dan mengenali tulisan tangannya sendiri: itu skema latihannya minggu lalu. Mbah Harjo menepuk bahunya. “Kau sudah tak membuat kesalahan itu hari ini. Besok pekerjaan yang lebih sulit: merancang, bukan memeriksa.”",
+      "Angkot ke Bawen melaju ketika matahari tenggelam di balik Telomoyo, dan Rawa Pening berubah warna dari emas menjadi nila. Laksmi memandang ke luar jendela dan memikirkan skema-skema hari itu. Semua yang ia kerjakan adalah memeriksa: pucuk dari daftar atau dicap kembali, satu akar di dasar, setiap wesel menurut papan aturan. Pekerjaan itu teliti, tetapi tidak membutuhkan akal. Besok Mbah Harjo memintanya merancang rangkaian untuk jadwal sore. “Mulai dari peron tujuan,” pesannya tadi. “Lihat rangkaian apa yang harus berdiri di sana, lalu tanya wesel apa yang terakhir. Dari situ naik ke pucuk.” Malam itu, di kamarnya, Laksmi bermimpi rel-rel Ambarawa tumbuh ke langit di atas Rawa Pening seperti beringin yang terbalik: akarnya satu peron yang bercahaya, cabang-cabangnya wesel berlampu kuningan, dan di setiap pucuknya tergantung gerbong kecil dengan tiket kuning yang berkibar, sebagian sudah dicap, sebagian menunggu."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/derivasi-deduksi-alami/cerpen-intermezzo-1.webp",
+        "caption": "Di wesel sambung depan dipo, juru langsir mengaitkan rantai dua gerbong kayu, sementara papan aturan jati berukir dengan lampu semboyan kuningan menyala di tiangnya dan Laksmi mencocokkannya dengan buku langsir.",
+        "quote": "Papan ini tak peduli muatannya. Papannya sama, lampunya sama."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/derivasi-deduksi-alami/cerpen-intermezzo-2.webp",
+        "caption": "Di meja pengatur perjalanan, Mbah Harjo menekan cap kuningan pada tiket kuning bernoktah satu, sementara Bu Ning menulis surat jalan dan Laksmi memperhatikan dari samping.",
+        "quote": "Wesel jika-maka memberi izin mencap, bukan perintah."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Gerbong di pucuk skema langsir",
+        "texConcept": "Andaian",
+        "formula": "\\varphi",
+        "explanation": "Formula di posisi paling atas sebuah cabang pohon derivasi."
+      },
+      {
+        "storyElement": "Rangkaian yang berdiri di peron utama, di dasar skema",
+        "texConcept": "Kesimpulan, akar derivasi",
+        "formula": "\\varphi",
+        "explanation": "Syarat kedua: formula paling bawah adalah kesimpulan."
+      },
+      {
+        "storyElement": "Wesel dengan papan aturan jati berukir",
+        "texConcept": "Inferensi, penerapan sebuah aturan",
+        "formula": "\\dfrac{\\text{premis}}{\\text{kesimpulan}}",
+        "explanation": "Syarat ketiga: setiap formula selain pucuk adalah kesimpulan aturan dari formula tepat di atasnya."
+      },
+      {
+        "storyElement": "Gerbong kopi sendirian di peron sudah sebuah rangkaian",
+        "texConcept": "Andaian sendirian adalah derivasi",
+        "formula": "\\varphi \\vdash \\varphi",
+        "explanation": "Pohon satu simpul memenuhi ketiga syarat."
+      },
+      {
+        "storyElement": "Wesel yang dimasuki satu, dua, atau tiga jalur",
+        "texConcept": "Derivasi dibangun dari satu, dua, atau tiga derivasi disusul satu inferensi",
+        "explanation": "Banyaknya premis aturan deduksi alami: satu, dua, atau tiga (hanya eliminasi-atau)."
+      },
+      {
+        "storyElement": "Wesel sambung: kopi dan sayur menjadi kopi-dan-sayur",
+        "texConcept": "Aturan pengenalan-dan",
+        "formula": "\\dfrac{\\varphi \\qquad \\psi}{\\varphi \\land \\psi}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}",
+        "explanation": "Dari dua derivasi satu simpul diperoleh $\\varphi, \\psi \\vdash \\varphi \\land \\psi$."
+      },
+      {
+        "storyElement": "Papan aturan yang tak menyebut muatan; sayur di depan untuk ke Tuntang",
+        "texConcept": "Aturan berlaku umum; peran boleh ditukar",
+        "formula": "\\chi \\land \\theta, \\qquad \\theta \\land \\chi",
+        "explanation": "Huruf di aturan boleh diganti formula apa saja, dalam urutan apa saja."
+      },
+      {
+        "storyElement": "Daftar sepur simpan di meja Bu Ning",
+        "texConcept": "Himpunan andaian Γ",
+        "formula": "\\Gamma",
+        "explanation": "Formula yang boleh dipakai sebagai andaian tanpa harus digugurkan."
+      },
+      {
+        "storyElement": "Gerbong gelap: bukan dari daftar, bukan pinjaman yang dikembalikan",
+        "texConcept": "Pucuk yang melanggar syarat pertama",
+        "explanation": "Setiap pucuk harus ada di $\\Gamma$ atau digugurkan di dalam pohon."
+      },
+      {
+        "storyElement": "Sepuluh gerbong di daftar yang tidak terpakai",
+        "texConcept": "Andaian tak gugur hanya perlu termuat di Γ",
+        "formula": "\\Delta \\subseteq \\Gamma",
+        "explanation": "$\\Gamma$ boleh memuat formula yang tidak dipakai di pohon."
+      },
+      {
+        "storyElement": "Surat jalan bertanda tangan Bu Ning",
+        "texConcept": "Keterturunan",
+        "formula": "\\Gamma \\vdash \\varphi",
+        "explanation": "Ada derivasi $\\varphi$ yang andaian tak gugurnya di $\\Gamma$; ini soal bentuk, bukan soal benar-salah."
+      },
+      {
+        "storyElement": "Tiket pinjam kuning bernomor dan cap kuningan bernomor sama",
+        "texConcept": "Andaian yang digugurkan dan labelnya",
+        "formula": "[\\chi]^1 \\;\\cdots\\; {\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}",
+        "explanation": "Label menunjukkan langkah mana yang menggugurkan andaian mana."
+      },
+      {
+        "storyElement": "Surat jalan bersyarat: jika gerbong kopi ikut, rangkaian kopi-dan-sayur berangkat; sayur masih dipinjam",
+        "texConcept": "Menggugurkan χ dengan pengenalan-jika",
+        "formula": "\\theta \\vdash \\chi \\to (\\chi \\land \\theta)",
+        "explanation": "Contoh naskah: andaian $\\chi$ digugurkan, $\\theta$ tetap tak gugur."
+      },
+      {
+        "storyElement": "Skema Laksmi yang mencap tiket sayur",
+        "texConcept": "Menggugurkan θ dari pohon atas yang sama",
+        "formula": "\\chi \\vdash \\theta \\to (\\chi \\land \\theta)",
+        "explanation": "Pilihan anteseden menentukan andaian yang digugurkan dan klaimnya."
+      },
+      {
+        "storyElement": "Wesel jika-maka memberi izin mencap, bukan perintah",
+        "texConcept": "Pengguguran adalah izin, bukan kewajiban",
+        "explanation": "Berapa pun andaian anteseden boleh digugurkan, termasuk nol."
+      },
+      {
+        "storyElement": "Tiket cadangan untuk lokomotif baru yang tak pernah dipinjam",
+        "texConcept": "Pengguguran hampa",
+        "formula": "\\psi \\vdash \\varphi \\to \\psi",
+        "explanation": "Pengenalan-jika boleh diterapkan walau andaian anteseden tidak ada di derivasi."
+      },
+      {
+        "storyElement": "Map khusus nila berisi surat jalan tanpa utang gerbong",
+        "texConcept": "Derivasi yang semua andaiannya gugur",
+        "formula": "\\vdash \\chi \\to (\\theta \\to (\\chi \\land \\theta))",
+        "explanation": "Pengayaan di luar naskah: dua langkah pengenalan-jika menggugurkan kedua andaian."
+      },
+      {
+        "storyElement": "Surat jalan tertua di map: jika gerbong kopi ikut, gerbong kopi berangkat",
+        "texConcept": "Latihan: ⊢ φ → φ",
+        "formula": "\\vdash \\varphi \\to \\varphi",
+        "explanation": "Satu andaian yang langsung digugurkan oleh pengenalan-jika."
+      },
+      {
+        "storyElement": "Dua skema bercoret pensil merah di halaman tiga puluh",
+        "texConcept": "Pohon yang bukan derivasi",
+        "explanation": "Pengayaan: aturan dengan premis yang kurang, dan andaian bertanda tanpa langkah berlabel sama."
+      },
+      {
+        "storyElement": "Besok: merancang dari peron tujuan",
+        "texConcept": "Topik berikutnya: merancang derivasi",
+        "explanation": "Memeriksa derivasi itu mekanis; menemukannya dimulai dari kesimpulan dan penghubung utamanya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Kuntul dan Rakit Eceng Gondok",
+    "subtitle": "Dongeng ceria dari Rawa Pening tentang seekor kuntul kecil yang ingin membawa rakit besar ke pesta, rakit-rakit eceng gondok yang diikat satu per satu, daun pinjaman yang diberi tanda kerikil, dan Mbah Bulus yang memeriksa semuanya dengan sabar",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Rakit besar dibuat dari rakit-rakit kecil yang diikat satu per satu dengan cara yang benar. Barang yang dipinjam diberi tanda, supaya kita ingat kapan mengembalikannya. Dan untuk tahu rakit itu benar, cukup periksa setiap ikatannya satu per satu.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Pesta di Pulau Kecil",
+        "text": "Di Rawa Pening yang luas, di bawah Gunung Merbabu, akan ada pesta di pulau kecil. Si Kuntul kecil yang berbulu putih ingin datang membawa rakit yang besar. Tapi Si Kuntul hanya punya rakit-rakit kecil dari eceng gondok. Satu rakit membawa kerang, satu rakit membawa bunga teratai. “Bagaimana membuat rakit yang besar?” tanyanya.",
+        "image": "/images/derivasi-deduksi-alami/fabel-1.webp",
+        "parentTip": "Setiap rakit kecil membawa satu barang. Dalam bukti logika, setiap rakit kecil seperti satu andaian: satu pernyataan yang kita pegang di awal."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Ikat Dua Jadi Satu",
+        "text": "Mbah Bulus, kura-kura tua berpunggung lembut, berenang mendekat. “Rakit besar dibuat dari rakit kecil,” katanya. “Ikat dua rakit dengan tali eceng gondok.” Si Kuntul mengikat rakit kerang dengan rakit teratai. Sekarang ada satu rakit yang membawa kerang dan teratai! Ikan Wader bertepuk sirip. “Tali ikat-dua bisa dipakai untuk rakit apa saja!”",
+        "image": "/images/derivasi-deduksi-alami/fabel-2.webp",
+        "parentTip": "Mengikat dua rakit menjadi satu seperti aturan pengenalan-dan: dari dua pernyataan kita boleh membuat satu pernyataan “ini dan itu”. Aturannya berlaku untuk barang apa saja."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Daun Pinjaman Bertanda Kerikil",
+        "text": "Si Kuntul ingin rakitnya beratap daun teratai yang lebar, tapi ia tidak punya. Si Belibis meminjamkan satu daun. Mbah Bulus menaruh satu kerikil kecil di daun itu. “Kerikil ini tandanya,” kata Mbah Bulus. “Daun ini pinjaman. Nanti, sebelum pesta selesai, kau kembalikan, dan kerikilnya kau berikan kepada Belibis.”",
+        "image": "/images/derivasi-deduksi-alami/fabel-3.webp",
+        "parentTip": "Daun pinjaman seperti andaian yang nanti “digugurkan”: kita memakainya sebentar, lalu mengembalikannya. Kerikil adalah label, supaya jelas barang mana dikembalikan kapan."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Mbah Bulus Memeriksa",
+        "text": "Rakit besar sampai di pulau. Sebelum pesta dimulai, Mbah Bulus memeriksa setiap ikatan, satu per satu. “Rakit kerang dari tepi rawa, betul. Rakit teratai dari tepi rawa, betul. Ikatan ini mengikat dua jadi satu, betul. Daun ini pinjaman, dan kerikilnya sudah dikembalikan kepada Belibis, betul.” Mbah Bulus tersenyum. “Rakitmu sah, Kuntul.”",
+        "image": "/images/derivasi-deduksi-alami/fabel-4.webp",
+        "parentTip": "Memeriksa bukti tidak perlu sekaligus. Cukup periksa setiap langkah kecil: dari mana barangnya, dan apakah ikatannya menurut aturan. Kalau semua langkah benar, seluruh rakit benar."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Kerikil untuk Ikan Wader",
+        "text": "Ikan Wader cemberut. “Aku juga mau kerikil!” “Tapi kau tidak meminjamkan apa-apa,” kata Si Kuntul. Mbah Bulus tertawa dan memberi Wader satu kerikil juga. “Kerikil boleh diberikan walau tak ada yang dipinjam. Tidak ada yang rugi.” Wader melompat gembira. Lalu semua binatang rawa berpesta di bawah bulan sampai larut malam.",
+        "image": "/images/derivasi-deduksi-alami/fabel-5.webp",
+        "parentTip": "Dalam logika, “menggugurkan” itu izin, bukan kewajiban, dan boleh dilakukan walau andaiannya tidak pernah dipakai. Ini disebut pengguguran hampa. Seperti kerikil untuk Wader: sah, dan tidak merugikan siapa pun."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Geguritan Rel Bergerigi",
+    "subtitle": "Sembilan bait puisi bebas bernapas geguritan tentang gerbong di pucuk, wesel di tengah, satu peron di akar, tiket yang dicap kembali, dan izin yang boleh tak dipakai, dari emplasemen Ambarawa",
+    "image": "/images/derivasi-deduksi-alami/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Pagi di Ambarawa,",
+          "asap jati naik pelan dari cerobong tua,",
+          "dan di halaman buku langsir yang lusuh",
+          "sebatang pohon tumbuh terbalik:",
+          "pucuknya di atas, akarnya di bawah, akarnya satu."
+        ]
+      },
+      {
+        "lines": [
+          "Satu gerbong di peron, sendirian,",
+          "sudah boleh disebut rangkaian.",
+          "Yang panjang lahir dari yang pendek,",
+          "satu, dua, atau tiga jalur",
+          "masuk ke satu wesel, keluar satu."
+        ]
+      },
+      {
+        "lines": [
+          "Di pucuk hanya yang tercatat,",
+          "atau yang dipinjam lalu dikembalikan.",
+          "Gerbong gelap tanpa asal",
+          "tidak boleh naik ke skema,",
+          "betapapun berkilat catnya."
+        ]
+      },
+      {
+        "lines": [
+          "Papan jati di tiang wesel",
+          "tak mengukir kopi, tak mengukir sayur.",
+          "Ia mengukir dua bentuk kosong yang bertemu,",
+          "maka kopi-dan-sayur boleh, sayur-dan-kopi boleh,",
+          "dan lampu kuningan menyala sama terangnya."
+        ]
+      },
+      {
+        "lines": [
+          "Tiket kuning bernomor satu",
+          "terikat di kait gerbong kopi.",
+          "Di wesel jika-maka, cap kuningan turun,",
+          "dan surat jalan berbunyi pelan:",
+          "jika kopi ikut, kopi-dan-sayur berangkat."
+        ]
+      },
+      {
+        "lines": [
+          "Pohon atasnya serupa,",
+          "hanya tiket yang dicap berbeda,",
+          "dan yang tinggal berutang berpindah tempat:",
+          "kadang sayur menunggu di daftar,",
+          "kadang kopi."
+        ]
+      },
+      {
+        "lines": [
+          "Cap itu izin, Nduk, bukan perintah.",
+          "Tak dicap pun rangkaian tetap jalan,",
+          "hanya utangnya lebih panjang.",
+          "Dan tiket cadangan yang tak pernah terikat",
+          "boleh dicap juga, tak ada yang dirugikan."
+        ]
+      },
+      {
+        "lines": [
+          "Di map nila Bu Ning",
+          "tersimpan surat jalan tanpa utang,",
+          "semua tiket sudah pulang ke laci.",
+          "Yang tertua hanya sebaris:",
+          "jika kopi ikut, kopi berangkat."
+        ]
+      },
+      {
+        "lines": [
+          "Malam turun ke Rawa Pening,",
+          "emas berganti nila di permukaan air.",
+          "Memeriksa itu sabar, wesel demi wesel;",
+          "esok, dari peron tujuan,",
+          "kita belajar menumbuhkan pohon sendiri."
+        ]
+      }
+    ],
+    "literaryNote": "Geguritan adalah puisi Jawa modern yang tidak terikat aturan guru gatra, guru wilangan, dan guru lagu seperti tembang macapat. Ia bebas dalam panjang baris dan rima, tetapi tetap mengandalkan citraan yang padat dan irama tuturan. Puisi ini ditulis dalam bahasa Indonesia dengan napas geguritan, dan sapaan Nduk adalah panggilan sayang orang Jawa untuk anak perempuan. Setiap bait membawa satu gagasan bagian ini. Berturut-turut: derivasi sebagai pohon terbalik dengan satu akar; derivasi satu andaian dan langkah induktif satu, dua, atau tiga premis; syarat pucuk di $\\Gamma$ atau digugurkan; aturan yang berlaku umum dan urutan yang boleh ditukar; pengenalan-jika yang menggugurkan $\\chi$ dengan label 1; pilihan andaian yang digugurkan menentukan klaim; pengguguran sebagai izin dan pengguguran hampa; derivasi tanpa andaian tersisa, termasuk $\\vdash \\varphi \\to \\varphi$; dan pemeriksaan wesel demi wesel yang mengantar ke topik berikutnya."
+  },
+  "verse": {
+    "surahTitle": "Pohon yang Tumbuh ke Bawah",
+    "subtitle": "Sembilan ayat alegoris tentang pucuk yang punya asal, akar yang satu, sambungan yang mengikuti aturan, pinjaman yang dikembalikan, dan izin yang tidak memaksa",
+    "invocation": "Dengan ketelitian juru langsir yang memeriksa setiap kait, dan kelapangan hati orang yang tahu bahwa izin tak sama dengan kewajiban.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah pohon yang tumbuh ke bawah. Pucuknya banyak dan akarnya satu, dan dari akar itulah ia dikenal.",
+        "gloss": "Derivasi adalah pohon formula berhingga; formula paling bawah adalah kesimpulannya."
+      },
+      {
+        "number": 2,
+        "text": "Satu benih yang tak bercabang pun sudah pohon. Dari yang satu tumbuh yang banyak, sambungan demi sambungan, tak ada jalan lain.",
+        "gloss": "Andaian sendirian adalah derivasi; derivasi lain dibangun dari satu, dua, atau tiga derivasi yang disusul satu inferensi."
+      },
+      {
+        "number": 3,
+        "text": "Janganlah meletakkan di pucuk sesuatu yang tak punya asal. Sesungguhnya setiap pucuk tercatat dalam daftar, atau dipinjam lalu dikembalikan di bawahnya.",
+        "gloss": "Syarat pertama: setiap pucuk ada di $\\Gamma$ atau digugurkan oleh suatu inferensi di dalam pohon."
+      },
+      {
+        "number": 4,
+        "text": "Setiap yang di bawah lahir dari yang tepat di atasnya, menurut aturan yang tertulis. Periksalah satu sambungan, lalu sambungan berikutnya, dan engkau tak akan tersesat.",
+        "gloss": "Syarat ketiga: setiap formula selain pucuk adalah kesimpulan penerapan aturan dari formula tepat di atasnya; pemeriksaannya setempat."
+      },
+      {
+        "number": 5,
+        "text": "Aturan tidak menyebut nama barang. Ia berlaku bagi segala yang ditaruh di tempatnya, di kiri atau di kanan.",
+        "gloss": "Aturan berlaku umum: $\\varphi$ dan $\\psi$ boleh diganti $\\chi$ dan $\\theta$, dan perannya boleh ditukar."
+      },
+      {
+        "number": 6,
+        "text": "Barang siapa meminjam, hendaklah ia menandai pinjamannya dengan nomor, dan mengembalikannya di tempat yang bernomor sama. Maka ia tak lagi berutang karenanya.",
+        "gloss": "Andaian yang digugurkan ditulis $[\\chi]^1$ dan langkah yang menggugurkannya diberi label 1; andaian itu tak lagi harus ada di $\\Gamma$."
+      },
+      {
+        "number": 7,
+        "text": "Yang dikembalikan menentukan bunyi janjinya. Dua pohon serupa di atasnya bisa berjanji berbeda di bawahnya.",
+        "gloss": "Dari derivasi $\\chi \\land \\theta$ yang sama: $\\theta \\vdash \\chi \\to (\\chi \\land \\theta)$ atau $\\chi \\vdash \\theta \\to (\\chi \\land \\theta)$."
+      },
+      {
+        "number": 8,
+        "text": "Izin bukanlah perintah. Engkau boleh tidak mengembalikan, dan engkau boleh mengembalikan apa yang tak pernah kau pinjam, dan tiada seorang pun dirugikan karenanya.",
+        "gloss": "Pengguguran adalah izin, bukan kewajiban; pengguguran hampa: $\\psi \\vdash \\varphi \\to \\psi$."
+      },
+      {
+        "number": 9,
+        "text": "Berbahagialah pohon yang semua pinjamannya telah pulang. Ia tak berutang kepada daftar mana pun, dan ia berdiri di setiap tempat.",
+        "gloss": "Derivasi yang semua andaiannya gugur menunjukkan $\\vdash \\varphi$, sehingga $\\Gamma \\vdash \\varphi$ untuk setiap $\\Gamma$."
+      }
+    ],
+    "closingReflection": "Ada kelegaan dalam pohon yang bisa diperiksa. Kita tidak perlu memahami seluruhnya sekaligus; cukup memeriksa setiap sambungan dengan jujur, dan percaya bahwa yang kecil-kecil yang benar menghasilkan yang besar yang benar. Dan ada kelegaan juga dalam pinjaman yang dikembalikan: apa yang kita andaikan untuk sementara tidak harus kita pikul selamanya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Kapan Sebuah Pohon Layak Disebut Bukti?",
+    "setting": "Di tepi meja putar lokomotif di emplasemen Museum Kereta Api Ambarawa pada sore hari, ketika lokomotif uap bergigi baru saja kembali dari Bedono, lampu-lampu semboyan kuningan mulai menyala di tiang-tiang wesel, dan buku langsir bersampul kain hijau terbuka di atas bangku kayu",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, engkau sudah mengenal andaian dan aturan-aturan deduksi alami. Bila sebuah andaian berdiri sendirian, tanpa satu aturan pun diterapkan, apakah ia sudah layak disebut derivasi?",
+        "choices": [
+          {
+            "label": "Ya. Andaian sendirian adalah derivasi; pucuk dan akarnya formula yang sama.",
+            "nextId": "t2",
+            "insight": "Tepat. Naskah menyebut bahwa setiap andaian sendirian adalah derivasi. Jadi $\\varphi$ sendirian adalah derivasi, dan bila $\\varphi \\in \\Gamma$, maka $\\Gamma \\vdash \\varphi$."
+          },
+          {
+            "label": "Belum. Derivasi harus memakai paling sedikit satu aturan.",
+            "nextId": "t2",
+            "insight": "Definisinya tidak menuntut itu. Pohon satu simpul memenuhi ketiga syarat: pucuknya andaian, akarnya formula itu sendiri, dan tak ada formula lain yang perlu diperiksa. Andaian sendirian sudah derivasi."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bagaimana derivasi yang lebih besar dibangun dari yang lebih kecil?",
+        "choices": [
+          {
+            "label": "Satu, dua, atau tiga derivasi disusul satu inferensi yang benar, yang premis-premisnya adalah kesimpulan derivasi-derivasi itu.",
+            "nextId": "t3",
+            "insight": "Benar. Derivasi dihasilkan secara induktif: andaian sendirian, atau satu, dua, atau tiga derivasi yang disusul satu inferensi. Banyaknya mengikuti banyak premis aturan yang dipakai."
+          },
+          {
+            "label": "Dengan menuliskan formula-formula yang benar satu di bawah yang lain.",
+            "nextId": "t3",
+            "insight": "Derivasi tidak bertanya benar atau salah. Ia dibangun dari andaian dan penerapan aturan: satu, dua, atau tiga derivasi disusul satu inferensi yang benar."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Mengapa hanya sampai tiga? Aturan mana yang membutuhkan tiga derivasi di atasnya?",
+        "choices": [
+          {
+            "label": "Eliminasi-atau: satu premis $\\varphi \\lor \\psi$, lalu derivasi $\\chi$ dari andaian $\\varphi$ dan derivasi $\\chi$ dari andaian $\\psi$.",
+            "nextId": "t4",
+            "insight": "Tepat. Penalaran per kasus membutuhkan tiga premis. Aturan lain memakai satu premis, seperti eliminasi-dan, atau dua, seperti pengenalan-dan dan eliminasi-jika."
+          },
+          {
+            "label": "Pengenalan-dan, karena ia merakit tiga hal.",
+            "nextId": "t4",
+            "insight": "Pengenalan-dan hanya memakai dua premis, $\\varphi$ dan $\\psi$. Satu-satunya aturan dengan tiga premis adalah eliminasi-atau, aturan penalaran per kasus."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sekarang definisinya. Sebuah derivasi $\\varphi$ dari $\\Gamma$ adalah pohon formula berhingga dengan tiga syarat. Apa yang dituntut dari pucuk-pucuknya?",
+        "choices": [
+          {
+            "label": "Setiap pucuk ada di $\\Gamma$, atau digugurkan oleh suatu inferensi di dalam pohon.",
+            "nextId": "t5",
+            "insight": "Benar. Itulah syarat pertama. Setiap andaian harus punya asal: tercatat di $\\Gamma$, atau dipertanggungjawabkan oleh langkah yang menggugurkannya."
+          },
+          {
+            "label": "Setiap pucuk harus berupa variabel proposisi.",
+            "nextId": "t5",
+            "insight": "Tidak ada tuntutan semacam itu. Pucuk boleh formula apa saja, misalnya $\\varphi \\land \\psi$. Yang dituntut adalah asalnya: ada di $\\Gamma$, atau digugurkan di dalam pohon."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Dan apa yang dituntut dari formula-formula selain pucuk?",
+        "choices": [
+          {
+            "label": "Masing-masing adalah kesimpulan penerapan yang benar sebuah aturan, dengan premis-premis yang tepat berada di atasnya.",
+            "nextId": "t6",
+            "insight": "Tepat. Karena syarat ini setempat, derivasi bisa diperiksa satu garis inferensi demi satu garis, seperti juru langsir yang memeriksa wesel demi wesel."
+          },
+          {
+            "label": "Masing-masing harus lebih panjang daripada formula di atasnya.",
+            "nextId": "t6",
+            "insight": "Tidak selalu. Eliminasi-dan dari $\\varphi \\land \\psi$ menghasilkan $\\varphi$, yang lebih pendek. Tuntutannya adalah bahwa setiap formula selain pucuk merupakan kesimpulan sebuah aturan dari formula tepat di atasnya."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Andaikan $\\Gamma = \\{\\varphi, \\psi, \\chi\\}$, dan derivasi kita hanya memakai $\\varphi$ dan $\\psi$ sebagai andaian tak gugur untuk menyimpulkan $\\varphi \\land \\psi$. Apakah itu derivasi $\\varphi \\land \\psi$ dari $\\Gamma$?",
+        "choices": [
+          {
+            "label": "Ya. Andaian tak gugur hanya harus termuat di $\\Gamma$; $\\Gamma$ boleh memuat formula yang tidak dipakai.",
+            "nextId": "t7",
+            "insight": "Benar. Definisi berkata andaian tak gugur termasuk $\\Gamma$, bukan bahwa setiap anggota $\\Gamma$ harus dipakai. Jadi $\\varphi, \\psi, \\chi \\vdash \\varphi \\land \\psi$."
+          },
+          {
+            "label": "Tidak, karena $\\chi$ tidak muncul di pohon.",
+            "nextId": "t7",
+            "insight": "Arah tuntutannya sebaliknya. Setiap andaian tak gugur harus ada di $\\Gamma$, tetapi anggota $\\Gamma$ tidak wajib dipakai. Seperti daftar sepur simpan yang memuat lebih banyak gerbong daripada yang dirakit."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Apa arti $\\Gamma \\vdash \\varphi$, dan apa arti $\\vdash \\varphi$ tanpa apa pun di kiri?",
+        "choices": [
+          {
+            "label": "$\\Gamma \\vdash \\varphi$: ada derivasi $\\varphi$ dari $\\Gamma$. $\\vdash \\varphi$: ada derivasi $\\varphi$ yang setiap andaiannya digugurkan.",
+            "nextId": "t8",
+            "insight": "Tepat. $\\varphi$ terturunkan dari $\\Gamma$ bila derivasinya ada. Bila ada derivasi tanpa andaian tak gugur, kita menulis $\\vdash \\varphi$, dan akibatnya $\\Gamma \\vdash \\varphi$ untuk setiap $\\Gamma$."
+          },
+          {
+            "label": "$\\Gamma \\vdash \\varphi$: setiap valuasi yang memenuhi $\\Gamma$ memenuhi $\\varphi$.",
+            "nextId": "t8",
+            "insight": "Itu arti $\\Gamma \\vDash \\varphi$, konsekuensi semantik. $\\Gamma \\vdash \\varphi$ adalah soal bentuk: ada derivasi $\\varphi$ dari $\\Gamma$. Hubungan keduanya dibahas di akhir bab ini dan di bab Kelengkapan."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Dari pohon dengan pucuk $\\chi$ dan $\\theta$ dan akar $\\chi \\land \\theta$, kita terapkan pengenalan-jika dengan anteseden $\\chi$ dan menggugurkan andaian $\\chi$. Apa yang ditunjukkan derivasi itu?",
+        "choices": [
+          {
+            "label": "$\\theta \\vdash \\chi \\to (\\chi \\land \\theta)$, karena andaian tak gugur yang tersisa hanya $\\theta$.",
+            "nextId": "t9",
+            "insight": "Benar. Ini contoh dari naskah. Andaian $\\chi$ ditulis $[\\chi]^1$ dan langkah pengenalan-jika diberi label 1."
+          },
+          {
+            "label": "$\\chi, \\theta \\vdash \\chi \\to (\\chi \\land \\theta)$.",
+            "nextId": "t9",
+            "insight": "Itu juga benar bila $\\chi$ tidak digugurkan, tetapi di sini $\\chi$ digugurkan, jadi ia tak lagi dihitung. Andaian yang tersisa hanya $\\theta$, sehingga derivasi itu menunjukkan klaim yang lebih kuat: $\\theta \\vdash \\chi \\to (\\chi \\land \\theta)$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Dan bila dari pohon atas yang sama kita memilih anteseden $\\theta$ dan menggugurkan $\\theta$?",
+        "choices": [
+          {
+            "label": "Hasilnya $\\chi \\vdash \\theta \\to (\\chi \\land \\theta)$. Pohon atasnya sama, tetapi andaian yang tersisa berpindah.",
+            "nextId": "t10",
+            "insight": "Tepat. Pilihan andaian yang digugurkan menentukan kesimpulan dan klaim keterturunannya."
+          },
+          {
+            "label": "Tidak boleh, karena $\\theta$ ada di pucuk kanan, bukan kiri.",
+            "nextId": "t10",
+            "insight": "Posisi kiri atau kanan tidak membatasi pengguguran. Pengenalan-jika boleh menggugurkan andaian mana pun yang sama dengan antesedennya. Hasilnya $\\chi \\vdash \\theta \\to (\\chi \\land \\theta)$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Apakah kita wajib menggugurkan setiap andaian yang boleh digugurkan?",
+        "choices": [
+          {
+            "label": "Tidak. Pengguguran adalah izin, bukan kewajiban; kita boleh menggugurkan berapa pun, termasuk nol.",
+            "nextId": "t11",
+            "insight": "Benar. Andaian yang tidak digugurkan tetap tercatat sebagai andaian tak gugur, sehingga harus ada di $\\Gamma$. Derivasinya tetap sah."
+          },
+          {
+            "label": "Ya. Kalau tidak, derivasinya salah.",
+            "nextId": "t11",
+            "insight": "Naskah menegaskan sebaliknya: pengguguran adalah izin, bukan kewajiban. Bila tidak digugurkan, derivasinya tetap sah; hanya klaimnya bergantung pada lebih banyak andaian."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dari $\\psi$ saja, bolehkah kita menyimpulkan $\\varphi \\to \\psi$ dengan pengenalan-jika, padahal tak ada andaian $\\varphi$ di pohon itu?",
+        "choices": [
+          {
+            "label": "Boleh. Ini pengguguran hampa: aturan mengizinkan menggugurkan nol andaian $\\varphi$. Hasilnya $\\psi \\vdash \\varphi \\to \\psi$.",
+            "nextId": "t12",
+            "insight": "Tepat. Naskah memberi contoh ini. Dan ia sejalan dengan makna: bila $\\psi$ benar, $\\varphi \\to \\psi$ tak mungkin salah. Kesesuaian ini pengayaan; buktinya datang di bagian Kesehatan."
+          },
+          {
+            "label": "Tidak boleh. Pengenalan-jika hanya bisa diterapkan bila andaian $\\varphi$ ada.",
+            "nextId": "t12",
+            "insight": "Karena pengguguran hanya izin, banyaknya andaian yang digugurkan boleh nol, termasuk ketika $\\varphi$ tak muncul sama sekali. Naskah menyebut langkah ini sah, dan hasilnya $\\psi \\vdash \\varphi \\to \\psi$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang pengertian yang tepat. Derivasi dibangun secara induktif dari andaian dan inferensi. Sebuah derivasi $\\varphi$ dari $\\Gamma$ adalah pohon formula berhingga yang pucuknya ada di $\\Gamma$ atau digugurkan di dalam pohon, akarnya $\\varphi$, dan setiap formula lain lahir dari aturan yang diterapkan pada formula tepat di atasnya. Bila derivasi itu ada, $\\Gamma \\vdash \\varphi$; bila ada derivasi yang semua andaiannya gugur, $\\vdash \\varphi$. Aturan berlaku untuk formula apa saja, dan andaian mana yang digugurkan menentukan apa yang dibuktikan. Pengguguran adalah izin, dan izin itu boleh dipakai walau andaiannya tak ada. Memeriksa pohon semacam itu hanya butuh ketelitian. Menumbuhkannya, itulah pelajaran berikutnya. Malam ini, bila engkau melihat lampu-lampu wesel menyala satu per satu di emplasemen, ingatlah bahwa setiap lampu hanya bertanggung jawab atas satu sambungan, dan itu sudah cukup."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Laksmi · Langsir & Logika",
+    "authorHandle": "@laksmi_langsir",
+    "authorBio": "Kelas sebelas SMK teknik mesin. Magang liburan di Museum Kereta Api Ambarawa. Suka wedang ronde, rel bergigi, dan pohon yang tumbuh terbalik.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Hari ini aku belajar memeriksa rangkaian kereta pakai buku langsir punya Mbah Harjo, pensiunan masinis lokomotif bergigi. Ternyata caranya PERSIS definisi DERIVASI di deduksi alami. Utas:",
+        "likes": "612",
+        "reposts": "143"
+      },
+      {
+        "index": 2,
+        "text": "1/ Skema langsir digambar kayak pohon terbalik. Gerbong-gerbong di PUCUK (atas), rangkaian yang berangkat di AKAR (bawah), wesel di tengah. Di logika: andaian di pucuk, kesimpulan di akar, aturan inferensi di setiap sambungan.",
+        "formula": "\\varphi \\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1}{\\varphi}\\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1 \\quad \\mathcal{D}_2}{\\varphi}\\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1 \\quad \\mathcal{D}_2 \\quad \\mathcal{D}_3}{\\varphi}",
+        "likes": "344",
+        "reposts": "61"
+      },
+      {
+        "index": 3,
+        "text": "2/ Tiga aturan di sampul buku Mbah: (a) pucuk harus dari daftar sepur simpan ATAU pinjaman yang dicap kembali, (b) dasarnya satu rangkaian, (c) tiap rangkaian di tengah keluar dari wesel menurut papan aturan. Di logika: pucuk di Γ atau digugurkan, akar φ, tiap formula = kesimpulan aturan dari yang tepat di atasnya.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada derivasi dengan akar } \\varphi \\text{ yang semua andaian tak gugurnya anggota } \\Gamma",
+        "likes": "509",
+        "reposts": "118",
+        "reply": {
+          "handle": "@bu_ning_ppka",
+          "displayName": "Bu Ning",
+          "time": "2 jam lalu",
+          "text": "Dan gerbong gelap tetap tidak saya tanda tangani, ya."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Fakta lucu: satu gerbong sendirian di peron itu SUDAH rangkaian. Di logika: andaian sendirian sudah derivasi. Jadi φ ⊢ φ. Rangkaian paling pendek sedunia.",
+        "formula": "\\varphi \\vdash \\varphi",
+        "likes": "287",
+        "reposts": "40"
+      },
+      {
+        "index": 5,
+        "text": "4/ Bagian paling keren: TIKET PINJAM. Gerbong kopi dipinjam pakai tiket kuning nomor 1, terus di wesel jika-maka tiketnya dicap balik. Surat jalannya: “jika kopi ikut, kopi-dan-sayur berangkat”. Yang masih ngutang cuma sayur. Di logika ini MENGGUGURKAN andaian:",
+        "formula": "\\dfrac{\\dfrac{[\\chi]^1 \\qquad \\theta}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\chi \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}",
+        "likes": "831",
+        "reposts": "226"
+      },
+      {
+        "index": 6,
+        "text": "5/ Kalau yang dicap tiket sayur, hasilnya beda: χ ⊢ θ → (χ ∧ θ). Pohon atasnya SAMA, cuma janjinya beda. Dan Γ boleh lebih panjang dari yang dipakai, yang penting andaian yang belum dikembalikan ada di Γ.",
+        "formula": "\\theta \\vdash \\chi \\to (\\chi \\land \\theta) \\qquad \\chi \\vdash \\theta \\to (\\chi \\land \\theta)",
+        "likes": "402",
+        "reposts": "77",
+        "reply": {
+          "handle": "@mbah_harjo_masinis",
+          "displayName": "Mbah Harjo",
+          "time": "2 jam lalu",
+          "text": "Cap itu izin, Nduk, bukan perintah. Jangan lupa tulis itu.",
+          "nestedReply": {
+            "handle": "@laksmi_langsir",
+            "displayName": "Laksmi · Langsir & Logika",
+            "time": "1 jam lalu",
+            "text": "Sudah ditulis huruf besar di catatan, Mbah. IZIN, BUKAN KEWAJIBAN."
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Plot twist: Mas Bayu minta surat jalan “jika lokomotif baru lulus uji, rangkaian sayur berangkat”, padahal lokomotif baru nggak ada di skema. Mbah cap TIKET CADANGAN yang nggak pernah dipakai. SAH. Namanya pengguguran hampa: dari ψ dapat φ → ψ.",
+        "formula": "\\dfrac{\\psi}{\\varphi \\to \\psi}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}",
+        "likes": "688",
+        "reposts": "171",
+        "reply": {
+          "handle": "@bayu_balairakit",
+          "displayName": "Mas Bayu",
+          "time": "1 jam lalu",
+          "text": "Lokomotifnya lulus uji kok besok. Tapi makasih surat jalannya tetap sah kalau nggak."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Penutup: Γ ⊢ φ = ada derivasi φ dari Γ. ⊢ φ = ada derivasi yang SEMUA andaiannya dicap balik (Bu Ning nyimpen yang kayak gini di map nila). Contoh paling tua di map: “jika kopi ikut, kopi berangkat” = ⊢ φ → φ. Besok aku belajar MERANCANG, bukan cuma memeriksa. Lanjut di utas berikutnya!",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{[\\chi]^2 \\qquad [\\theta]^1}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\theta \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}}{\\chi \\to (\\theta \\to (\\chi \\land \\theta))}\\,{\\scriptstyle 2\\;{\\to}\\mathrm{Intro}}",
+        "likes": "575",
+        "reposts": "134"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari emplasemen Ambarawa.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Satu gerbong di peron pun sudah sebuah rangkaian.",
+        "resonance": "Andaian sendirian adalah derivasi: $\\varphi \\vdash \\varphi$."
+      },
+      {
+        "number": "02",
+        "text": "Pohon bukti dikenal dari akarnya, tetapi diperiksa dari setiap sambungannya.",
+        "resonance": "Akar derivasi adalah kesimpulan; syarat ketiga memeriksa setiap inferensi secara setempat."
+      },
+      {
+        "number": "03",
+        "text": "Setiap pucuk harus punya asal.",
+        "resonance": "Syarat pertama: setiap andaian ada di $\\Gamma$ atau digugurkan oleh suatu inferensi di dalam pohon."
+      },
+      {
+        "number": "04",
+        "text": "Daftar yang panjang tidak mewajibkan semuanya dipakai.",
+        "resonance": "Andaian tak gugur hanya perlu termuat di $\\Gamma$; $\\Gamma$ boleh memuat formula yang tidak dipakai."
+      },
+      {
+        "number": "05",
+        "text": "Aturan yang baik tidak menyebut nama barang.",
+        "resonance": "Aturan inferensi berlaku umum: $\\varphi$ dan $\\psi$ boleh diganti formula apa saja, dan perannya boleh ditukar."
+      },
+      {
+        "number": "06",
+        "text": "Apa yang kau kembalikan menentukan apa yang kau janjikan.",
+        "resonance": "Dari derivasi $\\chi \\land \\theta$ yang sama: menggugurkan $\\chi$ memberi $\\theta \\vdash \\chi \\to (\\chi \\land \\theta)$, menggugurkan $\\theta$ memberi $\\chi \\vdash \\theta \\to (\\chi \\land \\theta)$."
+      },
+      {
+        "number": "07",
+        "text": "Izin yang tak dipakai tetap izin; izin yang dipakai tanpa pinjaman tetap sah.",
+        "resonance": "Pengguguran adalah izin, bukan kewajiban; pengguguran hampa memberi $\\psi \\vdash \\varphi \\to \\psi$."
+      },
+      {
+        "number": "08",
+        "text": "Yang tak berutang pada siapa pun berlaku di mana pun.",
+        "resonance": "Bila $\\vdash \\varphi$, maka $\\Gamma \\vdash \\varphi$ untuk setiap $\\Gamma$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Tiket Kuning di Laci Kayu",
+    "subtitle": "Catatan batin seorang pensiunan masinis lokomotif bergigi di Ambarawa, dari pagi ketika ia menyerahkan buku langsirnya sampai malam ketika ia menemukan surat jalan pertamanya di map nila",
+    "paragraphs": [
+      "Buku itu sudah kuserahkan, buku langsir sampul hijau yang kubawa sejak umur dua puluh, sejak kepala stasiun yang galak itu menyuruhku menggambar setiap rangkaian seperti pohon terbalik, pucuk di atas, akar di bawah, dan aku dulu menggerutu karena apa gunanya menggambar kalau rangkaiannya bisa dilihat langsung di emplasemen, tapi lalu aku mengerti, rangkaian di emplasemen tak bisa diperiksa sambil duduk, gambar bisa, dan sekarang anak itu, Laksmi, duduk di bangku peron menghitung dengan jari, pucuk dari daftar, akar satu, wesel menurut papan, dan dia tertawa melihat halaman pertama, satu gerbong kopi sendirian, rangkaian paling pendek sedunia katanya, dan aku senang dia tertawa, karena orang yang tertawa pada hal sederhana biasanya mau memperhatikannya.",
+      "Siang tadi Ning meminta surat jalan bersyarat, dan tanganku mengambil tiket kuning dari laci sebelum kepalaku sempat berpikir, angka satu di pojok, ditempel pada gerbong kopi, lalu cap kuningan di wesel jika-maka, bunyi capnya masih sama dengan empat puluh tahun lalu, dan anak itu bertanya bagaimana kalau tiket sayur yang dicap, dan aku senang lagi, karena itu pertanyaan orang yang melihat bahwa pohon yang sama bisa berjanji lain, lalu ia bertanya apakah setiap wesel jika-maka wajib mencap, dan aku teringat diriku sendiri dulu yang mencap semua tiket karena takut dimarahi, padahal cap itu izin, bukan perintah, dan baru belakangan aku mengerti bahwa tidak mencap pun tidak salah, hanya berutang, dan sore tadi Bayu datang dengan tangan hitam meminta surat jalan untuk lokomotif barunya, yang tak ada di skema sama sekali, dan aku mencap tiket cadangan tanpa menempelkannya ke mana pun, dan anak itu bilang curang, dan aku bilang curang di mana, rangkaian sayur toh berangkat.",
+      "Malam ini aku mampir ke meja Ning sebelum pulang, dan dia membuka map nila untuk menyimpan surat jalan buatan Laksmi, yang semua tiketnya sudah dicap, nomor satu untuk sayur, nomor dua untuk kopi, tak ada utang sama sekali, dan di dasar map itu aku melihat kertas yang paling kuning, tulisan tanganku sendiri waktu magang, jika gerbong kopi ikut, gerbong kopi berangkat, satu gerbong, satu tiket, langsung dicap, surat jalan paling jujur di dunia kata kepala stasiun yang galak itu, dan aku tak tahu dia sedang memuji atau mengejek, mungkin dua-duanya, dan sekarang aku pulang menyusuri jalan ke arah Rawa Pening, lampu-lampu semboyan menyala di belakangku satu per satu, masing-masing hanya menjaga satu wesel, dan aku berpikir besok anak itu akan merancang, bukan memeriksa, mulai dari peron tujuan, dan mungkin suatu hari dia akan menyerahkan buku langsirnya sendiri kepada orang lain, dengan halaman pertama yang sama, satu gerbong sendirian, supaya orang itu juga tertawa."
+    ]
+  },
+  "song": {
+    "title": "Cap Kuningan, Tiket Kuning",
+    "artist": "Orkes Keroncong Emplasemen Willem",
+    "album": "Almanak Deduksi Alami · Lagu Ketiga",
+    "tempo": "72 BPM · Irama langgam keroncong",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/derivasi-deduksi-alami/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di pucuk skema gerbong berjajar,",
+          "Dari sepur simpan, tercatat benar,",
+          "Turun ke wesel, bertemu satu,",
+          "Di peron akar rangkaian menunggu."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Cap kuningan, tiket kuning,",
+          "Pinjaman pulang di meja Bu Ning,",
+          "Nomor tiket, nomor cap sama,",
+          "Yang dikembalikan tak lagi dihitung utangnya."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Papan jati tak sebut muatan,",
+          "Kopi-dan-sayur boleh ditukar urutan,",
+          "Satu, dua, tiga jalur masuk,",
+          "Satu yang keluar, menurut aturan yang tunduk."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Cap itu izin, bukan perintah,",
+          "Tak dicap pun tak menjadi salah,",
+          "Tiket cadangan tak pernah terikat,",
+          "Dicap pun sah, tak ada yang tersesat."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Map nila di dalam laci,",
+          "Surat jalan tanpa utang lagi,",
+          "Jika kopi ikut, kopi berangkat,",
+          "Paling jujur, paling singkat."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Dari peron tujuan esok kita mulai,", "Menumbuhkan pohon sampai ke pucuk yang landai."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai langgam keroncong, irama yang lahir dari pertemuan keroncong dengan rasa tembang Jawa dan hidup di Semarang, Solo, dan kota-kota di sekitarnya. Cak dan cuk memainkan pola berselang-seling yang terdengar seperti roda kereta di sambungan rel, sementara cello dipetik seperti kendang. Bait 1 dinyanyikan pelan dan turun nada, seperti pandangan yang menyusuri skema dari pucuk ke akar. Reff memakai bunyi kentongan kecil tepat pada kata cap, satu ketukan kering, seperti cap kuningan yang ditekan. Bait 3 melambat dan hampir berbisik pada baris tentang tiket cadangan. Bridge dimainkan oleh biola sendirian dengan nada panjang, seperti peluit lokomotif di kejauhan. Outro kembali ke cak dan cuk, dan berhenti pada akor yang tidak selesai, menunggu lagu berikutnya tentang merancang derivasi."
+  },
+  "guidedImagery": {
+    "title": "Menanjak dengan Rel Bergigi",
+    "intro": "Duduklah dengan nyaman, punggung bersandar, tangan terbuka di pangkuan. Kita akan naik kereta uap bergigi dari Ambarawa, menyusuri emplasemen dan tanjakan, dan merasakan bagaimana banyak jalur kecil bermuara ke satu tujuan, sambungan demi sambungan.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pagi di Emplasemen",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di peron tua Stasiun Ambarawa. Udara pagi dingin dan berbau asap kayu jati. Di depanmu lokomotif uap hitam mendesis pelan, dan di kejauhan Merbabu, Telomoyo, dan Ungaran berdiri seperti penjaga. Di bawah lembah, Rawa Pening berkilat keemasan.",
+        "sensoryCue": "Rasakan lantai peron yang dingin dan hangat uap yang menyentuh pipimu.",
+        "image": "/images/derivasi-deduksi-alami/hero.webp",
+        "conceptAnchor": "Bahan derivasi: andaian dan aturan inferensi yang sudah tersedia"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Gerbong dari Sepur Simpan",
+        "durationSeconds": 35,
+        "prompt": "Lihatlah ke ujung emplasemen. Dari beberapa sepur simpan yang pendek, gerbong-gerbong kayu didorong satu per satu. Setiap gerbong punya asal yang jelas, tercatat di daftar. Bayangkan kau menyentuh dinding salah satu gerbong: kayu jati yang halus di bagian yang sering disentuh tangan.",
+        "sensoryCue": "Setiap yang di pucuk punya asal.",
+        "image": "/images/derivasi-deduksi-alami/section-langsir.webp",
+        "conceptAnchor": "Syarat pertama: pucuk-pucuk derivasi ada di Γ atau digugurkan"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Wesel yang Menyala",
+        "durationSeconds": 40,
+        "prompt": "Gerbong-gerbong itu bertemu di wesel. Dengarkan bunyi rantai dikaitkan dan selang rem disambung. Di tiang wesel, papan jati berukir menyala kuning emas dari lampu kuningannya. Setiap wesel hanya menjaga sambungannya sendiri, dan itu cukup. Ikuti lampu-lampu itu menyala satu per satu, dari atas ke bawah.",
+        "sensoryCue": "Satu sambungan yang benar, lalu sambungan berikutnya.",
+        "image": "/images/derivasi-deduksi-alami/cerpen-intermezzo-1.webp",
+        "conceptAnchor": "Syarat ketiga: setiap formula selain pucuk adalah kesimpulan aturan dari formula tepat di atasnya"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Tiket yang Pulang",
+        "durationSeconds": 40,
+        "prompt": "Di salah satu gerbong terikat tiket kuning kecil dengan satu noktah. Di wesel paling bawah, sebuah cap kuningan turun dengan bunyi lembut dan menandai tiket itu. Rasakan kelegaan kecil: yang dipinjam sudah kembali, dan tak perlu dipikul lagi. Tarik napas pelan, lepaskan pelan.",
+        "sensoryCue": "Andaian yang digugurkan tak lagi menjadi beban.",
+        "image": "/images/derivasi-deduksi-alami/section-cap.webp",
+        "conceptAnchor": "Menggugurkan andaian: [χ]¹ dan pengenalan-jika berlabel 1"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Menanjak ke Bedono",
+        "durationSeconds": 45,
+        "prompt": "Rangkaian berangkat dari satu peron. Lokomotif bergigi mulai menanjak, giginya mencengkeram rel bergerigi dengan bunyi berirama. Dari jendela, emplasemen di bawah tampak seperti pohon terbalik: banyak jalur di pucuk, satu jalur di akar. Rawa Pening berubah warna dari emas ke nila. Biarkan bunyi roda itu memperlambat napasmu.",
+        "sensoryCue": "Banyak pucuk, satu akar, dan setiap sambungan diperiksa.",
+        "image": "/images/derivasi-deduksi-alami/guided-1.webp",
+        "conceptAnchor": "Γ ⊢ φ: ada derivasi φ yang andaian tak gugurnya di Γ"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang derivasi dalam deduksi alami: dari arti pohon, pucuk, dan akar, syarat-syarat definisi, dan cara membaca $\\Gamma \\vdash \\varphi$ dan $\\vdash \\varphi$, sampai label, pengguguran sebagai izin, pengguguran hampa, pohon yang bukan derivasi, latihan, dan apa yang menunggu di topik berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu derivasi dalam deduksi alami?",
+        "answer": "Sebuah derivasi formula $\\varphi$ dari andaian-andaian $\\Gamma$ adalah pohon formula yang berhingga. Formula paling atasnya ada di $\\Gamma$ atau digugurkan oleh suatu inferensi di dalam pohon; formula paling bawahnya $\\varphi$; dan setiap formula selain yang paling atas adalah kesimpulan penerapan yang benar sebuah aturan, dengan premis-premis yang tepat berada di atasnya.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada derivasi dengan akar } \\varphi \\text{ yang semua andaian tak gugurnya anggota } \\Gamma"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Bagaimana derivasi dibangun?",
+        "answer": "Secara induktif. Setiap derivasi adalah sebuah andaian sendirian, atau terdiri dari satu, dua, atau tiga derivasi yang disusul satu inferensi yang benar. Banyaknya mengikuti banyak premis aturan: kebanyakan aturan satu atau dua premis, dan hanya eliminasi-atau tiga premis.",
+        "formula": "\\varphi \\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1}{\\varphi}\\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1 \\quad \\mathcal{D}_2}{\\varphi}\\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1 \\quad \\mathcal{D}_2 \\quad \\mathcal{D}_3}{\\varphi}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apakah satu andaian sendirian sudah derivasi?",
+        "answer": "Ya. Naskah menyatakannya langsung: setiap andaian sendirian adalah derivasi. Pohonnya hanya satu simpul, yang sekaligus pucuk dan akar. Jadi $\\varphi \\vdash \\varphi$, dan lebih umum $\\Gamma \\vdash \\varphi$ setiap kali $\\varphi \\in \\Gamma$.",
+        "formula": "\\varphi \\in \\Gamma \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa bedanya Γ ⊢ φ dan ⊢ φ?",
+        "answer": "$\\Gamma \\vdash \\varphi$ berarti ada derivasi $\\varphi$ yang andaian tak gugurnya semua di $\\Gamma$. $\\vdash \\varphi$ berarti ada derivasi $\\varphi$ yang setiap andaiannya digugurkan. Yang kedua adalah kasus khusus $\\Gamma = \\emptyset$, dan bila $\\vdash \\varphi$ maka $\\Gamma \\vdash \\varphi$ untuk setiap $\\Gamma$.",
+        "formula": "\\vdash \\varphi \\iff \\emptyset \\vdash \\varphi"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca lambang ⊢?",
+        "answer": "$\\Gamma \\vdash \\varphi$ dibaca “$\\varphi$ terturunkan dari $\\Gamma$” atau “$\\Gamma$ menurunkan $\\varphi$”. Bila $\\Gamma$ hanya berisi sedikit formula, kurung kurawal dilepas: $\\theta \\vdash \\chi \\to (\\chi \\land \\theta)$ berarti $\\{\\theta\\} \\vdash \\chi \\to (\\chi \\land \\theta)$, dan $\\varphi, \\psi \\vdash \\varphi \\land \\psi$ berarti $\\{\\varphi, \\psi\\} \\vdash \\varphi \\land \\psi$.",
+        "formula": "\\varphi, \\psi \\vdash \\varphi \\land \\psi"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti tanda [χ]¹ dan angka di samping garis inferensi?",
+        "answer": "Kurung siku menandai andaian yang digugurkan, dan angka kecilnya adalah label. Langkah yang menggugurkannya diberi label yang sama di samping garis inferensinya, misalnya $1\\;{\\to}\\mathrm{Intro}$. Dengan label, setiap andaian yang digugurkan bisa ditelusuri ke satu langkah tertentu di bawahnya.",
+        "formula": "\\dfrac{\\dfrac{[\\chi]^1 \\qquad \\theta}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\chi \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa pohon derivasi digambar dengan akar di bawah?",
+        "answer": "Itu kebiasaan dalam deduksi alami: kita membaca dari andaian di atas menuju kesimpulan di bawah, seperti membaca langkah-langkah bukti. Secara matematis ia tetap pohon seperti di bab Relasi: ada satu akar, dan setiap simpul selain akar punya tepat satu simpul tepat di bawahnya, yaitu kesimpulan langkah yang memakainya sebagai premis."
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Apakah setiap anggota Γ harus dipakai di derivasi?",
+        "answer": "Tidak. Definisi hanya menuntut bahwa andaian tak gugur termasuk $\\Gamma$. $\\Gamma$ boleh memuat formula yang sama sekali tidak muncul. Misalnya derivasi $\\varphi \\land \\psi$ dari $\\varphi$ dan $\\psi$ juga derivasi dari $\\{\\varphi, \\psi, \\chi\\}$.",
+        "formula": "\\{\\text{andaian tak gugur}\\} \\subseteq \\Gamma"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah andaian yang digugurkan juga harus ada di Γ?",
+        "answer": "Tidak. Andaian yang digugurkan sudah dipertanggungjawabkan di dalam pohon oleh langkah yang menggugurkannya. Justru itulah gunanya menggugurkan: klaim akhirnya tak lagi bergantung pada andaian itu. Dalam contoh naskah, $\\chi$ digugurkan, sehingga cukup $\\Gamma = \\{\\theta\\}$."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah kita wajib menggugurkan setiap andaian yang boleh digugurkan?",
+        "answer": "Tidak. Naskah menegaskan bahwa pengguguran adalah izin, bukan kewajiban. Pada pengenalan-jika, kita boleh menggugurkan berapa pun andaian berbentuk anteseden, termasuk nol. Andaian yang tidak digugurkan tetap tercatat dan harus ada di $\\Gamma$; derivasinya tetap sah, hanya klaimnya lebih lemah.",
+        "formula": "\\chi, \\theta \\vdash \\chi \\to (\\chi \\land \\theta) \\quad\\text{(tanpa menggugurkan)}"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah pengenalan-jika diterapkan bila andaian antesedennya tidak ada sama sekali?",
+        "answer": "Boleh. Inilah pengguguran hampa, contoh terakhir di naskah. Dari $\\psi$ saja kita boleh menyimpulkan $\\varphi \\to \\psi$ dengan label 1 walaupun tak ada andaian $\\varphi$ yang digugurkan. Hasilnya $\\psi \\vdash \\varphi \\to \\psi$.",
+        "formula": "\\dfrac{\\psi}{\\varphi \\to \\psi}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah χ ∧ θ dan θ ∧ χ dihasilkan oleh derivasi yang sama?",
+        "answer": "Tidak. Keduanya formula yang berbeda, dan derivasinya berbeda pada urutan pucuk. Pengenalan-dan dengan $\\chi$ di kiri dan $\\theta$ di kanan menghasilkan $\\chi \\land \\theta$; dengan peran ditukar, menghasilkan $\\theta \\land \\chi$. Naskah menunjukkan keduanya sebagai derivasi yang benar.",
+        "formula": "\\dfrac{\\chi \\qquad \\theta}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}\\qquad \\dfrac{\\theta \\qquad \\chi}{\\theta \\land \\chi}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa hubungan emplasemen Ambarawa dengan topik ini, dan di mana analogi itu berhenti?",
+        "answer": "Gerbong di sepur simpan adalah andaian, daftar sepur simpan adalah $\\Gamma$, wesel dengan papan aturan adalah inferensi, rangkaian di peron utama adalah kesimpulan, tiket pinjam yang dicap kembali adalah andaian yang digugurkan, dan surat jalan adalah $\\Gamma \\vdash \\varphi$. Analogi berhenti di beberapa tempat. Rangkaian sungguhan adalah benda, sedangkan formula adalah tulisan, dan satu formula boleh muncul di banyak pucuk sekaligus. Wesel per kasus, tiket kuning, papan aturan berlampu, dan pohon langsir di buku Mbah Harjo adalah karangan cerita, bukan tata cara perkeretaapian yang sebenarnya."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Adakah contoh sehari-hari untuk andaian yang digugurkan?",
+        "answer": "Ada: rencana bersyarat. “Seandainya hujan, aku bawa payung, jadi aku tetap kering.” Selama menyusun rencana, kamu mengandaikan hujan. Begitu rencana selesai, kesimpulannya berbunyi “jika hujan, aku tetap kering”, dan kamu tidak lagi mengklaim bahwa hujan benar-benar turun. Andaian hujan sudah digugurkan oleh kata jika."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa naskah memakai kata kalimat, sedangkan di sini formula?",
+        "answer": "Naskah Open Logic untuk bab ini ditulis sekaligus untuk logika orde pertama, yang membedakan kalimat dari formula yang punya variabel bebas. Dalam logika proposisional tidak ada variabel bebas, jadi kalimat dan formula sama saja. Topik ini memakai kata formula, sesuai Bab Sintaks dan Semantik."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana cara memeriksa apakah sebuah pohon adalah derivasi?",
+        "answer": "Periksa tiga syarat. Pertama, untuk setiap pucuk: apakah ia di $\\Gamma$, atau ditandai gugur dengan label yang punya langkah pasangan di bawahnya, dan langkah itu memang boleh menggugurkannya? Kedua: apakah akarnya formula yang diklaim? Ketiga, untuk setiap garis inferensi: apakah formula di atas dan di bawahnya cocok dengan salah satu aturan? Semua pemeriksaan ini setempat dan mekanis."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Contoh pohon apa yang bukan derivasi?",
+        "answer": "Pengayaan di luar naskah. Pohon dengan pucuk $\\varphi$ dan akar $\\varphi \\land \\psi$ di bawah satu garis bukan derivasi, karena pengenalan-dan menuntut dua premis. Pohon dengan andaian $[\\chi]^1$ tanpa langkah berlabel 1 di bawahnya juga bukan derivasi, karena andaian itu sebenarnya belum digugurkan, dan bila $\\chi \\notin \\Gamma$, syarat pertama gagal.",
+        "formula": "\\dfrac{\\varphi}{\\varphi \\land \\psi}\\;\\;\\text{bukan derivasi}"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bisakah derivasi menggugurkan semua andaiannya?",
+        "answer": "Bisa, dan ini pengayaan di luar naskah. Dari derivasi untuk $\\chi \\vdash \\theta \\to (\\chi \\land \\theta)$, terapkan pengenalan-jika sekali lagi dengan anteseden $\\chi$ dan label 2. Kedua andaian kini digugurkan, jadi $\\vdash \\chi \\to (\\theta \\to (\\chi \\land \\theta))$. Contoh yang lebih kecil: $\\vdash \\varphi \\to \\varphi$, dari andaian $\\varphi$ yang langsung digugurkan.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{[\\chi]^2 \\qquad [\\theta]^1}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\theta \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}}{\\chi \\to (\\theta \\to (\\chi \\land \\theta))}\\,{\\scriptstyle 2\\;{\\to}\\mathrm{Intro}}"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah Γ ⊢ φ sama dengan Γ ⊨ φ?",
+        "answer": "Definisinya berbeda. $\\Gamma \\vdash \\varphi$ berbicara tentang adanya derivasi, sebuah objek berbentuk pohon yang dibangun dengan aturan. $\\Gamma \\vDash \\varphi$ dari Bab Sintaks dan Semantik berbicara tentang valuasi: setiap valuasi yang memenuhi $\\Gamma$ memenuhi $\\varphi$. Bagian Kesehatan di akhir bab ini membuktikan bahwa $\\Gamma \\vdash \\varphi$ selalu berakibat $\\Gamma \\vDash \\varphi$, dan bab Kelengkapan membuktikan arah sebaliknya.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\overset{?}{\\Longleftrightarrow}\\; \\Gamma \\vDash \\varphi"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dipelajari sesudah ini?",
+        "answer": "Topik berikutnya, Contoh-Contoh Derivasi, mengajarkan cara menemukan derivasi: mulai dari kesimpulan yang dituju, kenali penghubung utamanya, pilih aturan yang cocok, dan bekerja mundur ke pucuk. Sesudahnya, Gagasan Teori Bukti memakai $\\vdash$ untuk mendefinisikan teorema, konsistensi, dan sifat-sifat keterturunan.",
+        "formula": "\\vdash (\\varphi \\land \\psi) \\to \\varphi \\;\\;\\leadsto\\;\\; \\text{rancang dari akar ke pucuk}"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang derivasi dalam deduksi alami: bagaimana derivasi dihasilkan secara induktif dari andaian dan inferensi, definisi derivasi sebagai pohon berhingga dengan tiga syarat, arti $\\Gamma \\vdash \\varphi$ dan $\\vdash \\varphi$, serta contoh-contoh naskah dari pengenalan-dan, pengenalan-jika yang menggugurkan andaian, sampai pengguguran hampa. Naskah aslinya ditulis untuk logika orde pertama dan proposisional sekaligus; di sini yang diambil versi proposisionalnya. Sesudahnya ada catatan tambahan yang ditandai: banyaknya premis aturan, arah hubungan dengan $\\Gamma$, label, pohon yang bukan derivasi, latihan, kaitan dengan makna, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Derivasi Dihasilkan secara Induktif",
+        "body": "Kita sudah mengatakan apa itu andaian, dan kita sudah memberikan aturan-aturan inferensi. Derivasi dalam deduksi alami dihasilkan secara induktif dari keduanya: setiap derivasi adalah sebuah andaian sendirian, atau terdiri dari satu, dua, atau tiga derivasi yang disusul oleh sebuah inferensi yang benar.",
+        "formula": "\\varphi \\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1}{\\varphi}\\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1 \\quad \\mathcal{D}_2}{\\varphi}\\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1 \\quad \\mathcal{D}_2 \\quad \\mathcal{D}_3}{\\varphi}"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Derivasi",
+        "body": "Sebuah derivasi formula $\\varphi$ dari andaian-andaian $\\Gamma$ adalah sebuah pohon formula yang berhingga dan memenuhi syarat-syarat berikut:\n1. Formula-formula paling atas di pohon itu ada di $\\Gamma$ atau digugurkan oleh suatu inferensi di dalam pohon.\n2. Formula paling bawah di pohon itu adalah $\\varphi$.\n3. Setiap formula di pohon selain yang paling atas adalah kesimpulan dari penerapan yang benar sebuah aturan inferensi yang premis-premisnya adalah formula-formula tepat di atasnya di pohon.\nKita lalu berkata bahwa $\\varphi$ adalah kesimpulan derivasi itu, dan andaian-andaiannya yang tak gugur termasuk $\\Gamma$.\nBila ada derivasi $\\varphi$ dari $\\Gamma$, kita berkata bahwa $\\varphi$ terturunkan dari $\\Gamma$, atau dalam lambang: $\\Gamma \\vdash \\varphi$. Bila ada derivasi $\\varphi$ yang setiap andaiannya digugurkan, kita menulis $\\vdash \\varphi$.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada derivasi dengan akar } \\varphi \\text{ yang semua andaian tak gugurnya anggota } \\Gamma"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Andaian Sendirian dan Pengenalan-Dan",
+        "body": "Setiap andaian sendirian adalah derivasi. Jadi, misalnya, $\\varphi$ sendirian adalah derivasi, dan begitu pula $\\psi$ sendirian. Dari keduanya kita bisa memperoleh derivasi baru dengan menerapkan, katakanlah, aturan pengenalan-dan.",
+        "formula": "\\dfrac{\\varphi \\qquad \\psi}{\\varphi \\land \\psi}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Aturan Bersifat Umum",
+        "body": "Aturan-aturan ini dimaksudkan umum: kita bisa mengganti $\\varphi$ dan $\\psi$ di dalamnya dengan formula apa saja, misalnya dengan $\\chi$ dan $\\theta$. Maka kesimpulannya menjadi $\\chi \\land \\theta$, sehingga pohon kiri di bawah adalah derivasi yang benar. Tentu saja kita juga bisa menukar andaian-andaiannya, sehingga $\\theta$ memerankan $\\varphi$ dan $\\chi$ memerankan $\\psi$. Jadi pohon kanan juga derivasi yang benar.",
+        "formula": "\\dfrac{\\chi \\qquad \\theta}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}\\qquad\\qquad \\dfrac{\\theta \\qquad \\chi}{\\theta \\land \\chi}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Pengenalan-Jika yang Menggugurkan",
+        "body": "Sekarang kita bisa menerapkan aturan lain, misalnya pengenalan-jika, yang mengizinkan kita menyimpulkan sebuah formula jika-maka dan mengizinkan kita menggugurkan setiap andaian yang sama dengan anteseden formula jika-maka itu. Jadi kedua pohon berikut adalah derivasi yang benar. Masing-masing menunjukkan bahwa $\\theta \\vdash \\chi \\to (\\chi \\land \\theta)$ dan $\\chi \\vdash \\theta \\to (\\chi \\land \\theta)$.",
+        "formula": "\\dfrac{\\dfrac{[\\chi]^1 \\qquad \\theta}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\chi \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}\\qquad\\qquad \\dfrac{\\dfrac{\\chi \\qquad [\\theta]^1}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\theta \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Pengguguran Itu Izin",
+        "body": "Ingat bahwa menggugurkan andaian adalah izin, bukan kewajiban: kita tidak harus menggugurkan andaian. Khususnya, kita boleh menerapkan sebuah aturan walaupun andaiannya tidak ada di derivasi. Misalnya, derivasi berikut sah, walaupun tidak ada andaian $\\varphi$ yang digugurkan.",
+        "formula": "\\dfrac{\\psi}{\\varphi \\to \\psi}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Satu, Dua, atau Tiga Premis",
+        "body": "Banyaknya derivasi di atas sebuah inferensi mengikuti banyak premis aturan dari bagian Aturan Penghubung. Satu premis: eliminasi-dan, pengenalan-atau, pengenalan-jika, pengenalan-negasi, $\\bot_{I}$, dan $\\bot_{C}$. Dua premis: pengenalan-dan, eliminasi-jika, dan eliminasi-negasi. Tiga premis: hanya eliminasi-atau, aturan penalaran per kasus.",
+        "formula": "{\\lor}\\mathrm{Elim}: \\quad \\varphi \\lor \\psi, \\quad \\overset{[\\varphi]^n}{\\vdots}\\;\\chi, \\quad \\overset{[\\psi]^n}{\\vdots}\\;\\chi \\;\\;\\leadsto\\;\\; \\chi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kalimat dan Formula",
+        "body": "Naskah aslinya, yang dipakai bersama untuk logika orde pertama, memakai kata kalimat. Dalam logika proposisional tidak ada variabel bebas, sehingga setiap formula adalah kalimat. Terjemahan ini memakai kata formula, sesuai Bab Sintaks dan Semantik. Huruf $\\varphi$, $\\psi$, $\\chi$, $\\theta$ adalah huruf yang dipakai naskah untuk formula sembarang."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Arah Hubungan dengan Γ",
+        "body": "Andaian tak gugur harus termasuk $\\Gamma$, tetapi $\\Gamma$ tidak harus habis dipakai. Bila $\\Delta$ adalah himpunan andaian tak gugur sebuah derivasi, yang dituntut hanyalah $\\Delta \\subseteq \\Gamma$. Akibatnya, menambah formula ke $\\Gamma$ tidak merusak derivasi yang sudah ada, dan bila $\\vdash \\varphi$ maka $\\Gamma \\vdash \\varphi$ untuk setiap $\\Gamma$. Andaian yang digugurkan tidak perlu ada di $\\Gamma$.",
+        "formula": "\\Delta \\subseteq \\Gamma; \\qquad \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Label yang Cocok",
+        "body": "Andaian yang digugurkan ditulis $[\\psi]^n$, dan langkah yang menggugurkannya diberi label $n$ yang sama. Sebuah andaian bertanda hanya benar-benar digugurkan bila di bawahnya, di jalur menuju akar, ada langkah berlabel sama yang memang boleh menggugurkan formula itu. Bila derivasi punya beberapa langkah yang menggugurkan, labelnya dibuat berbeda supaya pemeriksaannya jelas."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Memeriksa Itu Mekanis",
+        "body": "Ketiga syarat definisi bisa diperiksa sepotong demi sepotong: setiap pucuk dengan $\\Gamma$ atau labelnya, akar dengan kesimpulan yang diklaim, dan setiap garis inferensi dengan daftar aturan. Pemeriksaan ini tidak butuh kecerdikan. Mencari derivasi untuk sebuah klaim adalah soal lain, dan itulah bahan topik Contoh-Contoh Derivasi."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Pohon yang Bukan Derivasi",
+        "body": "Pohon dengan pucuk $\\varphi$ dan akar $\\varphi \\land \\psi$ di bawah satu garis gagal pada syarat ketiga, karena pengenalan-dan menuntut dua premis. Pohon dengan andaian bertanda $[\\chi]^1$ tanpa langkah berlabel 1 di bawahnya gagal karena andaian itu tidak digugurkan; bila $\\chi \\notin \\Gamma$, syarat pertama gagal. Pohon yang akarnya bukan formula yang diklaim gagal pada syarat kedua.",
+        "formula": "\\dfrac{\\varphi}{\\varphi \\land \\psi}\\;\\;\\text{bukan derivasi}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Menggugurkan Semuanya",
+        "body": "Dari derivasi untuk $\\chi \\vdash \\theta \\to (\\chi \\land \\theta)$, terapkan pengenalan-jika sekali lagi dengan anteseden $\\chi$ dan label 2. Kedua andaian kini digugurkan, sehingga $\\vdash \\chi \\to (\\theta \\to (\\chi \\land \\theta))$.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{[\\chi]^2 \\qquad [\\theta]^1}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\theta \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}}{\\chi \\to (\\theta \\to (\\chi \\land \\theta))}\\,{\\scriptstyle 2\\;{\\to}\\mathrm{Intro}}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Sekilas Makna",
+        "body": "Derivasi tidak bertanya benar atau salah, tetapi hasilnya sejalan dengan makna dari Bab Sintaks dan Semantik. Pengguguran hampa memberi $\\psi \\vdash \\varphi \\to \\psi$, dan memang setiap valuasi yang membuat $\\psi$ benar juga membuat $\\varphi \\to \\psi$ benar. Bagian Kesehatan di akhir bab ini membuktikan bahwa setiap $\\Gamma \\vdash \\varphi$ berakibat $\\Gamma \\vDash \\varphi$.",
+        "formula": "\\mathfrak{v} \\vDash \\psi \\;\\Longrightarrow\\; \\mathfrak{v} \\vDash \\varphi \\to \\psi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Bukti dengan Induksi pada Derivasi",
+        "body": "Karena derivasi dibangun secara induktif, sifat yang berlaku untuk semua derivasi bisa dibuktikan dengan cara yang sama seperti induksi pada formula: tunjukkan sifat itu untuk derivasi satu andaian, lalu tunjukkan bahwa setiap aturan menjaganya bila derivasi-derivasi di atasnya memilikinya. Cara inilah yang dipakai di bagian Kesehatan."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: ⊢ φ → φ",
+        "body": "Latihan di luar naskah. Tunjukkan bahwa $\\vdash \\varphi \\to \\varphi$.\nJawaban: andaian $\\varphi$ sendirian adalah derivasi $\\varphi$. Terapkan pengenalan-jika dengan anteseden $\\varphi$ dan gugurkan andaian itu dengan label 1. Tak ada andaian yang tersisa.",
+        "formula": "\\dfrac{[\\varphi]^1}{\\varphi \\to \\varphi}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: φ ∧ ψ ⊢ ψ ∧ φ",
+        "body": "Latihan di luar naskah. Tunjukkan bahwa $\\varphi \\land \\psi \\vdash \\psi \\land \\varphi$.\nJawaban: tulis andaian $\\varphi \\land \\psi$ di dua pucuk. Eliminasi-dan dari pucuk kiri memberi $\\psi$, dari pucuk kanan memberi $\\varphi$, dan pengenalan-dan merakit $\\psi \\land \\varphi$. Andaian tak gugurnya hanya $\\varphi \\land \\psi$, yang muncul dua kali.",
+        "formula": "\\dfrac{\\dfrac{\\varphi \\land \\psi}{\\psi}\\,{\\scriptstyle {\\land}\\mathrm{Elim}} \\qquad \\dfrac{\\varphi \\land \\psi}{\\varphi}\\,{\\scriptstyle {\\land}\\mathrm{Elim}}}{\\psi \\land \\varphi}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Andaian yang Tidak Digugurkan",
+        "body": "Latihan di luar naskah. Pada pohon untuk $\\chi \\to (\\chi \\land \\theta)$, apa yang ditunjukkan bila andaian $\\chi$ tidak digugurkan?\nJawaban: pohonnya tetap derivasi, karena pengguguran adalah izin. Andaian tak gugurnya kini $\\chi$ dan $\\theta$, jadi yang ditunjukkan adalah $\\chi, \\theta \\vdash \\chi \\to (\\chi \\land \\theta)$.",
+        "formula": "\\chi, \\theta \\vdash \\chi \\to (\\chi \\land \\theta)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Emplasemen Museum Kereta Api Ambarawa",
+        "body": "Di buku langsir Mbah Harjo, gerbong-gerbong di pucuk skema berasal dari daftar sepur simpan Bu Ning, yaitu $\\Gamma$, atau dipinjam dengan tiket kuning bernomor. Wesel sambung menyambung gerbong kopi $\\chi$ dan gerbong sayur $\\theta$ menjadi $\\chi \\land \\theta$. Di wesel jika-maka, tiket kopi nomor 1 dicap kembali, sehingga surat jalannya menunjukkan $\\theta \\vdash \\chi \\to (\\chi \\land \\theta)$. Tiket cadangan untuk lokomotif baru Mas Bayu adalah pengguguran hampa, $\\psi \\vdash \\varphi \\to \\psi$, dan map nila berisi surat jalan tanpa utang gerbong, seperti $\\vdash \\chi \\to (\\theta \\to (\\chi \\land \\theta))$.",
+        "formula": "\\theta \\vdash \\chi \\to (\\chi \\land \\theta); \\qquad \\psi \\vdash \\varphi \\to \\psi; \\qquad \\vdash \\chi \\to (\\theta \\to (\\chi \\land \\theta))"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\usetoken{P}{derivation}}\n\n\\begin{explain}\nWe've said what an assumption is, and we've given the rules of\ninference.  !!^{derivation}s in natural deduction are inductively\ngenerated from these: each !!{derivation} either is an assumption\non its own, or consists of one, two, or three !!{derivation}s followed\nby a correct inference.\n\\end{explain}\n\n\\begin{defn}[!!^{derivation}]\n\\Article{derivation} \\emph{!!{derivation}} of !!a{sentence}~$!A$ from\nassumptions~$\\Gamma$ is a finite tree of !!{sentence}s satisfying the\nfollowing conditions:\n\\begin{enumerate}\n\\item The topmost !!{sentence}s of the tree are either in $\\Gamma$ or\n  are !!{discharged} by an inference in the tree.\n\\item The bottommost !!{sentence} of the tree is~$!A$.\n\\item Every !!{sentence} in the tree other than the topmost ones is the\n  conclusion of a correct application of an inference rule whose\n  premises are the !!{sentence}s directly above it in the tree.\n\\end{enumerate}\nWe then say that $!A$ is the \\emph{conclusion} of the !!{derivation}\nand its !!{undischarged} assumptions belong to $\\Gamma$.\n\nIf !!a{derivation} of $!A$ from~$\\Gamma$ exists, we say that $!A$ is\n\\emph{!!{derivable}} from~$\\Gamma$, or in symbols: $\\Gamma \\Proves\n!A$. If there is !!a{derivation} of~$!A$ in which every assumption is\n!!{discharged}, we write~$\\Proves !A$.\n\\end{defn}\n\n\\begin{ex}\nEvery assumption on its own is !!a{derivation}. So, e.g., $!A$ by\nitself is !!a{derivation}, and so is $!B$ by itself.  We can obtain a\nnew !!{derivation} from these by applying, say, the $\\Intro{\\land}$\nrule,\n\\begin{prooftree}\n\\AxiomC{$!A$}\n\\AxiomC{$!B$}\n\\RightLabel{\\Intro{\\land}}\n\\BinaryInfC{$!A \\land !B$}\n\\end{prooftree}\nThese rules are meant to be general: we can replace the $!A$ and~$!B$\nin it with any !!{sentence}s, e.g., by $!C$ and~$!D$. Then the\nconclusion would be $!C \\land !D$, and so\n\\begin{prooftree}\n\\AxiomC{$!C$}\n\\AxiomC{$!D$}\n\\RightLabel{\\Intro{\\land}}\n\\BinaryInfC{$!C \\land !D$}\n\\end{prooftree}\nis a correct !!{derivation}. Of course, we can also switch the\nassumptions, so that $!D$ plays the role of~$!A$ and $!C$ that\nof~$!B$. Thus,\n\\begin{prooftree}\n\\AxiomC{$!D$}\n\\AxiomC{$!C$}\n\\RightLabel{\\Intro{\\land}}\n\\BinaryInfC{$!D \\land !C$}\n\\end{prooftree}\nis also a correct !!{derivation}.\n\nWe can now apply another rule, say, $\\Intro{\\lif}$, which allows us to\nconclude a conditional and allows us to !!{discharge} any assumption\nthat is identical to the antecedent of that conditional. So both of\nthe following would be correct !!{derivation}s:\n\\begin{prooftree}\n\\AxiomC{$\\Discharge{!C}{1}$}\n\\AxiomC{$!D$}\n\\RightLabel{\\Intro{\\land}}\n\\BinaryInfC{$!C \\land !D$}\n\\DischargeRule{\\Intro{\\lif}}{1}\n\\UnaryInfC{$!C \\lif (!C \\land !D)$}\n\\DisplayProof\\bottomAlignProof\n\\AxiomC{$!C$}\n\\AxiomC{$\\Discharge{!D}{1}$}\n\\RightLabel{\\Intro{\\land}}\n\\BinaryInfC{$!C \\land !D$}\n\\DischargeRule{\\Intro{\\lif}}{1}\n\\UnaryInfC{$!D \\lif (!C \\land !D)$}\n\\end{prooftree}\nThey show, respectively, that $!D \\Proves !C \\lif (!C \\land !D)$ and\n$!C \\Proves !D \\lif (!C \\land !D)$.\n\nRemember that discharging of assumptions is a permission, not a\nrequirement: we don't have to discharge the assumptions. In\nparticular, we can apply a rule even if the assumptions are not\npresent in the !!{derivation}. For instance, the following is legal, even\nthough there is no assumption~$!A$ to be !!{discharged}:\n\\begin{prooftree}\n  \\AxiomC{$!B$}\n  \\DischargeRule{\\Intro{\\lif}}{1}\n  \\UnaryInfC{$!A \\lif !B$}\n\\end{prooftree}\n\\end{ex}\n",
+    "sourceExcerpts": [
+      {
+        "heading": "Derivations Are Inductively Generated",
+        "text": "Derivations in natural deduction are inductively generated from assumptions and rules of inference: each derivation either is an assumption on its own, or consists of one, two, or three derivations followed by a correct inference.",
+        "formula": "\\varphi \\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1}{\\varphi}\\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1 \\quad \\mathcal{D}_2}{\\varphi}\\quad\\text{atau}\\quad \\dfrac{\\mathcal{D}_1 \\quad \\mathcal{D}_2 \\quad \\mathcal{D}_3}{\\varphi}"
+      },
+      {
+        "heading": "Definition of Derivation",
+        "text": "A derivation of a sentence $\\varphi$ from assumptions $\\Gamma$ is a finite tree of sentences whose topmost sentences are in $\\Gamma$ or discharged by an inference in the tree, whose bottommost sentence is $\\varphi$, and in which every other sentence is the conclusion of a correct application of an inference rule with the sentences directly above it as premises. If such a derivation exists, $\\Gamma \\vdash \\varphi$; if one exists with every assumption discharged, $\\vdash \\varphi$.",
+        "formula": "\\Gamma \\vdash \\varphi, \\qquad \\vdash \\varphi"
+      },
+      {
+        "heading": "Rules Are General",
+        "text": "The rules may be instantiated with any sentences, and the roles of the premises may be switched, so both $\\chi \\land \\theta$ and $\\theta \\land \\chi$ have correct derivations. Applying the conditional introduction rule and discharging one assumption shows $\\theta \\vdash \\chi \\to (\\chi \\land \\theta)$ and $\\chi \\vdash \\theta \\to (\\chi \\land \\theta)$.",
+        "formula": "\\dfrac{\\dfrac{[\\chi]^1 \\qquad \\theta}{\\chi \\land \\theta}\\,{\\scriptstyle {\\land}\\mathrm{Intro}}}{\\chi \\to (\\chi \\land \\theta)}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}"
+      },
+      {
+        "heading": "Discharge Is a Permission",
+        "text": "Discharging assumptions is a permission, not a requirement. A rule may even be applied when the assumption to be discharged is not present in the derivation, as in deriving $\\varphi \\to \\psi$ from $\\psi$ alone.",
+        "formula": "\\dfrac{\\psi}{\\varphi \\to \\psi}\\,{\\scriptstyle 1\\;{\\to}\\mathrm{Intro}}"
+      }
+    ]
+  }
+}

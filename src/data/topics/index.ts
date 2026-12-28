@@ -60,6 +60,14 @@ import { GAGASAN_TEORI_BUKTI_SEKUEN_TOPIC } from "./gagasan-teori-bukti-sekuen";
 import { KETERTURUNAN_DAN_KONSISTENSI_SEKUEN_TOPIC } from "./keterturunan-dan-konsistensi-sekuen";
 import { KETERTURUNAN_DAN_PERAKIT_SEKUEN_TOPIC } from "./keterturunan-dan-perakit-sekuen";
 import { KESEHATAN_SEKUEN_TOPIC } from "./kesehatan-sekuen";
+import { ATURAN_DAN_DERIVASI_DEDUKSI_ALAMI_TOPIC } from "./aturan-dan-derivasi-deduksi-alami";
+import { ATURAN_PERAKIT_DEDUKSI_ALAMI_TOPIC } from "./aturan-perakit-deduksi-alami";
+import { DERIVASI_DEDUKSI_ALAMI_TOPIC } from "./derivasi-deduksi-alami";
+import { CONTOH_DERIVASI_DEDUKSI_ALAMI_TOPIC } from "./contoh-derivasi-deduksi-alami";
+import { GAGASAN_TEORI_BUKTI_DEDUKSI_ALAMI_TOPIC } from "./gagasan-teori-bukti-deduksi-alami";
+import { KETERTURUNAN_DAN_KONSISTENSI_DEDUKSI_ALAMI_TOPIC } from "./keterturunan-dan-konsistensi-deduksi-alami";
+import { KETERTURUNAN_DAN_PERAKIT_DEDUKSI_ALAMI_TOPIC } from "./keterturunan-dan-perakit-deduksi-alami";
+import { KESEHATAN_DEDUKSI_ALAMI_TOPIC } from "./kesehatan-deduksi-alami";
 
 export const PILOT_TOPICS: Record<string, TopicContent> = {
   ekstensionalitas: EKSTENSIONALITAS_TOPIC,
@@ -123,6 +131,14 @@ export const PILOT_TOPICS: Record<string, TopicContent> = {
   "keterturunan-dan-konsistensi-sekuen": KETERTURUNAN_DAN_KONSISTENSI_SEKUEN_TOPIC,
   "keterturunan-dan-perakit-sekuen": KETERTURUNAN_DAN_PERAKIT_SEKUEN_TOPIC,
   "kesehatan-sekuen": KESEHATAN_SEKUEN_TOPIC,
+  "aturan-dan-derivasi-deduksi-alami": ATURAN_DAN_DERIVASI_DEDUKSI_ALAMI_TOPIC,
+  "aturan-perakit-deduksi-alami": ATURAN_PERAKIT_DEDUKSI_ALAMI_TOPIC,
+  "derivasi-deduksi-alami": DERIVASI_DEDUKSI_ALAMI_TOPIC,
+  "contoh-derivasi-deduksi-alami": CONTOH_DERIVASI_DEDUKSI_ALAMI_TOPIC,
+  "gagasan-teori-bukti-deduksi-alami": GAGASAN_TEORI_BUKTI_DEDUKSI_ALAMI_TOPIC,
+  "keterturunan-dan-konsistensi-deduksi-alami": KETERTURUNAN_DAN_KONSISTENSI_DEDUKSI_ALAMI_TOPIC,
+  "keterturunan-dan-perakit-deduksi-alami": KETERTURUNAN_DAN_PERAKIT_DEDUKSI_ALAMI_TOPIC,
+  "kesehatan-deduksi-alami": KESEHATAN_DEDUKSI_ALAMI_TOPIC,
 };
 
 export function getTopicContentBySlug(slug: string): TopicContent | undefined {
