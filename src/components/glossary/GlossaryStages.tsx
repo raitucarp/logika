@@ -1,11 +1,13 @@
 import React from "react";
 import { map } from "lodash-es";
+import { hueWash, hueWashStyleOf } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
+import { stageHueOf } from "@/data/stage-tints";
 import { glossary as glossaryStyles } from "./Glossary.styles";
 import { partAnchorOf } from "./glossary-addresses";
 import type { GlossaryStage } from "./glossary-stages";
 import { GlossaryDeck } from "./GlossaryDeck";
-import type { GlossaryDeckGroup } from "./glossary-deck-data";
+import type { GlossaryDeckView } from "./glossary-deck-data";
 import type { DeckControl } from "./useGlossaryDecks";
 
 const { jumpLabel, stagePrefix } = pagesCopy.kamus;
@@ -14,15 +16,19 @@ interface StageChipProps {
   readonly stage: GlossaryStage;
 }
 
-/** A shortcut down the page to one stage of the book. */
+const CHIP_CLASS_NAME = glossaryStyles.partChip({ className: hueWash() });
+
+/** A shortcut down the page to one stage of the book, washed in the stage's own hue; its full name shows on hover. */
 function StageChip({ stage: { part } }: StageChipProps) {
   const { slug, order, title } = part;
   const stageHref = `#${partAnchorOf(slug)}`;
-  const stageNumber = `${stagePrefix} ${order}`;
+  const fullName = `${stagePrefix} ${order} ${title}`;
+  const washStyle = hueWashStyleOf(stageHueOf(slug));
   return (
-    <a href={stageHref} className={glossaryStyles.partChip()}>
-      <span className={glossaryStyles.partChipStage()}>{stageNumber}</span>
-      {title}
+    <a href={stageHref} title={fullName} aria-label={fullName} className={CHIP_CLASS_NAME} style={washStyle}>
+      <span className={glossaryStyles.partChipStage()}>{stagePrefix}</span>
+      <span className={glossaryStyles.partChipNumber()}>{order}</span>
+      <span className={glossaryStyles.partChipTitle()}>{title}</span>
     </a>
   );
 }
@@ -81,7 +87,7 @@ function GlossaryStageDecks({ stage: { part, groups }, deckControl, isSearching 
   const { slug, order, title } = part;
   const anchor = partAnchorOf(slug);
   const stageNumber = `${stagePrefix} ${order}`;
-  const renderDeck = (group: GlossaryDeckGroup) => (
+  const renderDeck = (group: GlossaryDeckView) => (
     <GlossaryDeck key={group.slug} group={group} deckControl={deckControl} isSearching={isSearching} />
   );
   const decks = map(groups, renderDeck);

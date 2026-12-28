@@ -3,9 +3,11 @@ import { replace } from "lodash-es";
 import { match } from "ts-pattern";
 import { LAZY_LOADING } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
+import { hueWash, hueWashStyleOf } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import type { GlossaryEntry, SymbolEntry } from "@/data/glossary";
 import { glossaryPictureSource } from "@/data/glossary-picture-source";
+import { topicHueOf } from "@/data/stage-tints";
 import { glossaryCard as glossaryCardStyles } from "./Glossary.styles";
 import { glossaryEntryPathOf } from "./glossary-addresses";
 import { GlossaryFormula } from "./formula/GlossaryFormula";
@@ -30,7 +32,7 @@ function CardPicture({ entry }: EntryPartProps) {
   if (!source) return null;
   const description = replace(pictureDescription, "{meaning}", plainMeaning(entry));
   const pictureClassName = glossaryCardStyles.picture();
-  return <img src={source} alt={description} {...PICTURE_FRAME} className={pictureClassName} />;
+  return <img src={source} alt={description} title={description} {...PICTURE_FRAME} className={pictureClassName} />;
 }
 
 interface FaceProps {
@@ -49,13 +51,14 @@ function CardSymbol({ entry }: EntryPartProps) {
   return <CardFace>{face}</CardFace>;
 }
 
+/** The name with its English counterpart right beneath it, as one heading. */
 const CardName = ({ entry: { name, english } }: EntryPartProps) => (
-  <>
+  <span className={glossaryCardStyles.title()}>
     <span className={glossaryCardStyles.name()}>{name}</span>
     <span lang={ENGLISH} className={glossaryCardStyles.english()}>
       {english}
     </span>
-  </>
+  </span>
 );
 
 const CardMeaning = ({ entry: { meaning } }: EntryPartProps) => (
@@ -63,15 +66,17 @@ const CardMeaning = ({ entry: { meaning } }: EntryPartProps) => (
 );
 
 interface CardLinkProps {
-  readonly id: string;
+  readonly entry: GlossaryEntry;
   readonly children: React.ReactNode;
 }
 
-/** The whole card is one link to the entry's own page. */
-function CardLink({ id, children }: CardLinkProps) {
+/** The whole card is one link to the entry's own page, washed faintly in the hue of the chapter that introduces it. */
+function CardLink({ entry: { id, topic }, children }: CardLinkProps) {
   const entryPath = glossaryEntryPathOf(id);
+  const linkClassName = glossaryCardStyles.root({ className: hueWash() });
+  const washStyle = hueWashStyleOf(topicHueOf(topic));
   return (
-    <AppLink href={entryPath} className={glossaryCardStyles.root()}>
+    <AppLink href={entryPath} className={linkClassName} style={washStyle}>
       {children}
     </AppLink>
   );
@@ -83,9 +88,8 @@ interface GlossaryCardProps {
 
 /** One symbol or term on a small card: picture, symbol, names and the start of its meaning, linking to its page. */
 export function GlossaryCard({ entry }: GlossaryCardProps) {
-  const { id } = entry;
   return (
-    <CardLink id={id}>
+    <CardLink entry={entry}>
       <CardPicture entry={entry} />
       <CardSymbol entry={entry} />
       <CardName entry={entry} />

@@ -1,8 +1,10 @@
 import React from "react";
 import { PiCaretDownBold } from "react-icons/pi";
 import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
+import { hueWash, hueWashStyleOf } from "@/components/ui/recipes";
 import type { GlossaryEntry } from "@/data/glossary";
 import { glossaryPictureSource } from "@/data/glossary-picture-source";
+import { topicHueOf } from "@/data/stage-tints";
 import { glossaryDeck as deckStyles } from "./GlossaryDeck.styles";
 import { plainMeaning } from "./glossary-plain-meaning";
 import pagesCopy from "@/data/copy/pages.json";
@@ -17,17 +19,19 @@ interface TopCardProps {
   readonly entry?: GlossaryEntry;
 }
 
-/** The deck's first card, face up: its picture and name. */
+/** The deck's first card, face up: its picture and name, washed in the chapter's hue like every card it holds. */
 function TopCard({ entry }: TopCardProps) {
   const source = entry ? glossaryPictureSource(entry.id) : undefined;
   const pictureClassName = deckStyles.topPicture();
   const pictureAlt = entry ? replace(pictureDescription, "{meaning}", plainMeaning(entry)) : "";
   const picture = source ? (
-    <img src={source} alt={pictureAlt} {...TOP_PICTURE_FRAME} className={pictureClassName} />
+    <img src={source} alt={pictureAlt} title={pictureAlt} {...TOP_PICTURE_FRAME} className={pictureClassName} />
   ) : null;
   const name = entry?.name;
+  const topCardClassName = deckStyles.topCard({ className: hueWash() });
+  const washStyle = entry ? hueWashStyleOf(topicHueOf(entry.topic)) : undefined;
   return (
-    <span className={deckStyles.topCard()}>
+    <span className={topCardClassName} style={washStyle}>
       {picture}
       <span className={deckStyles.topFace()}>{name}</span>
     </span>

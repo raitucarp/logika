@@ -23,14 +23,24 @@ export const glossary = {
     },
   }),
   count: cva("text-sm text-ink-muted"),
-  /** The stages of the book, always in reach under the site header; on a phone the row scrolls sideways. */
-  parts: cva(
-    "sticky top-[61px] z-30 -mx-4 mb-8 flex gap-2 overflow-x-auto border-b border-line bg-canvas/90 px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6 [scrollbar-width:thin]"
+  /**
+   * The stages of the book, always in reach under the site header, and never a row to scroll sideways: on a phone
+   * each stage is an equal cell with its number, from tablets on a chip with its full name, wrapping when needed.
+   */
+  parts: cva([
+    "sticky top-[61px] z-30 -mx-4 mb-8 grid auto-cols-fr grid-flow-col gap-1.5 border-b border-line bg-canvas/90 px-4 py-2",
+    "backdrop-blur-md sm:-mx-6 sm:flex sm:flex-wrap sm:gap-2 sm:px-6 sm:py-2.5",
+  ]),
+  partChip: cva([
+    "relative flex min-w-0 flex-col items-center rounded-xl border border-line bg-surface px-1 py-1 text-ink-soft shadow-sm",
+    "transition-colors hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2",
+    "focus-visible:ring-primary/40 sm:flex-row sm:gap-1 sm:rounded-full sm:px-3 sm:py-1.5",
+  ]),
+  partChipStage: cva("text-[0.625rem] font-semibold uppercase tracking-wider text-ink-muted sm:text-xs sm:normal-case"),
+  partChipNumber: cva(
+    "font-display text-base font-bold leading-tight text-ink sm:text-xs sm:font-semibold sm:text-ink-muted"
   ),
-  partChip: cva(
-    "shrink-0 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-soft shadow-sm transition-colors hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-  ),
-  partChipStage: cva("mr-1 text-ink-muted"),
+  partChipTitle: cva("hidden text-xs font-semibold sm:inline"),
   stages: cva("space-y-14"),
   stage: cva("scroll-mt-32 space-y-5"),
   stageTitle: cva("flex flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-2xl font-bold sm:text-3xl"),
@@ -68,8 +78,10 @@ export const glossaryCard = {
   termBadge: cva(
     "rounded-full border border-dashed border-line-strong px-2 py-0.5 font-sans text-[0.6875rem] font-semibold text-ink-soft"
   ),
-  name: cva("line-clamp-2 min-h-10 font-display text-sm font-bold leading-5 text-ink group-hover/card:text-primary"),
-  english: cva("line-clamp-1 text-xs italic text-ink-muted"),
+  /** Room for a two-line name and its English line, so every card's meaning starts at the same height. */
+  title: cva("flex min-h-14 flex-col"),
+  name: cva("line-clamp-2 font-display text-sm font-bold leading-5 text-ink group-hover/card:text-primary"),
+  english: cva("line-clamp-1 text-xs leading-4 italic text-ink-muted"),
   /** Formulas here are short, so each stays on one line. */
   meaning: cva("line-clamp-2 min-h-8 text-xs leading-4 text-ink-soft [&_code]:whitespace-nowrap"),
 };

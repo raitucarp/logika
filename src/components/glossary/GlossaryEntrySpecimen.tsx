@@ -1,9 +1,11 @@
 import React from "react";
 import { replace } from "lodash-es";
 import { match } from "ts-pattern";
+import { hueWash, hueWashStyleOf } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import type { GlossaryEntry, SymbolEntry } from "@/data/glossary";
 import { glossaryPictureSource } from "@/data/glossary-pictures";
+import { topicHueOf } from "@/data/stage-tints";
 import { glossaryEntry as entryStyles } from "./GlossaryEntry.styles";
 import { GlossaryFormula } from "./formula/GlossaryFormula";
 import { plainMeaning } from "./glossaryData";
@@ -27,7 +29,7 @@ function SpecimenPicture({ entry }: EntryPartProps) {
   if (!source) return null;
   const description = replace(pictureDescription, "{meaning}", plainMeaning(entry));
   const pictureClassName = entryStyles.picture();
-  return <img src={source} alt={description} {...PICTURE_FRAME} className={pictureClassName} />;
+  return <img src={source} alt={description} title={description} {...PICTURE_FRAME} className={pictureClassName} />;
 }
 
 const SymbolFace = ({ tex }: Pick<SymbolEntry, "tex">) => (
@@ -43,13 +45,14 @@ function SpecimenSymbol({ entry }: EntryPartProps) {
   return match(entry).with({ kind: "simbol" }, drawSymbol).with({ kind: "istilah" }, noSymbol).exhaustive();
 }
 
+/** The name with its English counterpart right beneath it, as one heading. */
 const SpecimenName = ({ entry: { name, english } }: EntryPartProps) => (
-  <>
+  <hgroup className={entryStyles.title()}>
     <h1 className={entryStyles.name()}>{name}</h1>
     <p lang={ENGLISH} className={entryStyles.english()}>
       {english}
     </p>
-  </>
+  </hgroup>
 );
 
 /** How the symbol is read aloud; a term reads as it is written. */
@@ -64,19 +67,27 @@ function SpecimenReading({ entry }: EntryPartProps) {
 }
 
 interface SpecimenFrameProps {
+  readonly topic: string;
   readonly children: React.ReactNode;
 }
 
-const SpecimenFrame = ({ children }: SpecimenFrameProps) => (
-  <div className={entryStyles.specimenColumn()}>
-    <article className={entryStyles.specimen()}>{children}</article>
-  </div>
-);
+/** The card is washed faintly in the hue of the chapter that introduces the entry, like its small card in the deck. */
+function SpecimenFrame({ topic, children }: SpecimenFrameProps) {
+  const specimenClassName = entryStyles.specimen({ className: hueWash() });
+  const washStyle = hueWashStyleOf(topicHueOf(topic));
+  return (
+    <div className={entryStyles.specimenColumn()}>
+      <article className={specimenClassName} style={washStyle}>
+        {children}
+      </article>
+    </div>
+  );
+}
 
 /** The entry as one large card: what kind it is, its picture, symbol, names and how it is read. */
 export function GlossaryEntrySpecimen({ entry }: EntryPartProps) {
   return (
-    <SpecimenFrame>
+    <SpecimenFrame topic={entry.topic}>
       <KindBadge entry={entry} />
       <SpecimenPicture entry={entry} />
       <SpecimenSymbol entry={entry} />

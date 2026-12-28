@@ -22,3 +22,4 @@ export * from "./surface";
 export * from "./typography";
 export * from "./controls";
 export * from "./layout";
+export * from "./tint";

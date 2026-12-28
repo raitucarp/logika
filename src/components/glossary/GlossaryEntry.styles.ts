@@ -20,6 +20,8 @@ export const glossaryEntry = {
   picture: cva(["size-44 sm:size-56 lg:size-64", INK_HALO]),
   /** The formula sizes itself to this width (see `formula/GlossaryFormula.styles.ts`). */
   symbol: cva("w-full max-w-full overflow-x-clip py-2"),
+  /** The name and its English counterpart stay together, apart from the reading below them. */
+  title: cva("flex flex-col gap-1"),
   name: cva("font-display text-3xl font-bold leading-tight text-ink sm:text-4xl"),
   english: cva("text-sm italic text-ink-muted"),
   reading: cva("text-base text-ink-soft"),
@@ -48,14 +50,12 @@ export const glossaryStory = {
   text: cva("block text-[0.9375rem] leading-7 text-ink-soft sm:text-base sm:leading-7"),
 };
 
-/** Related cards: a row to swipe through on a phone, a grid of two and then three columns on wider screens. */
+/** Related cards in a grid: two columns from the narrowest phone, three on wide screens; nothing scrolls sideways. */
 export const glossaryRelated = {
   section: cva("space-y-4"),
   heading: cva("font-display text-2xl font-bold text-ink"),
-  list: cva(
-    "-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3"
-  ),
-  item: cva("w-[72%] shrink-0 snap-start sm:w-[45%] md:w-auto"),
+  list: cva("grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3"),
+  item: cva("min-w-0"),
 };
 
 /** The previous and next entries in the glossary, as two large buttons. */

@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 import { OPENLOGIC_PARTS, getLiveSections, type ChapterNode, type PartNode, type SectionNode } from "@/data/catalog";
 import { DECORATIVE_ALT } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
-import { container } from "@/components/ui/recipes";
+import { container, hueWash, hueWashStyleOf } from "@/components/ui/recipes";
 import navigationCopy from "@/data/copy/navigation.json";
+import { stageHueOf } from "@/data/stage-tints";
 import { RouteIcon } from "@/components/navigation/RouteIcon";
 import { ChapterColumn, SoonChapters } from "./FooterChapterColumns";
 import { footerTopicIndex as footerTopicIndexStyles } from "./FooterTopicIndex.styles";
@@ -45,7 +46,9 @@ function IndexHeading({ isFirstBand }: IndexHeadingProps) {
 }
 
 const isLiveChapter = ({ chapter }: NumberedChapter) => isLive(chapter);
+const BAND_WASH = hueWash({ spread: "band" });
 
+/** Each stage's band is washed faintly in the hue of its own illustration, so every stage keeps its own colour. */
 function PartBand({ part, isFirstBand, sectionNumbers }: PartBandProps) {
   const { slug, title, heroImage, chapters } = part;
   const partUrl = `/${slug}/`;
@@ -55,8 +58,10 @@ function PartBand({ part, isFirstBand, sectionNumbers }: PartBandProps) {
     <ChapterColumn key={chapter.id} chapter={chapter} chapterNumber={chapterNumber} sectionNumbers={sectionNumbers} />
   );
   const chapterColumns = map(openChapters, renderChapterColumn);
+  const bandClassName = footerTopicIndexStyles.part({ className: BAND_WASH });
+  const washStyle = hueWashStyleOf(stageHueOf(slug));
   return (
-    <section className={footerTopicIndexStyles.part()}>
+    <section className={bandClassName} style={washStyle}>
       <PartBackdrop heroImage={heroImage} />
       <div className={container()}>
         <IndexHeading isFirstBand={isFirstBand} />
