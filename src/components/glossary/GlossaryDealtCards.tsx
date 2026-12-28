@@ -5,11 +5,12 @@ import { clamp, map, replace } from "lodash-es";
 import { motion, useReducedMotion, type Transition } from "motion/react";
 import pagesCopy from "@/data/copy/pages.json";
 import type { GlossaryEntry } from "@/data/glossary";
+import { STATUS_ROLE } from "@/components/ui/attributes";
 import { glossaryDeck as deckStyles } from "./GlossaryDeck.styles";
 import { GlossaryCard } from "./GlossaryCard";
 import type { GlossaryDeckCard } from "./glossary-deck-data";
 
-const { deckCardsLabel } = pagesCopy.kamus;
+const { deckCardsLabel, deckLoading } = pagesCopy.kamus;
 
 /** Each card leaves the deck slightly turned and settles into its place. */
 const HELD_IN_DECK = { opacity: 0, y: -18, rotate: -4, scale: 0.94 } as const;
@@ -52,15 +53,28 @@ const CardGrid = ({ id, label, children }: CardGridProps) => (
   </ul>
 );
 
+interface CardsLoadingProps {
+  readonly id: string;
+}
+
+/** Where the cards will be dealt, while they are still being fetched. */
+const CardsLoading = ({ id }: CardsLoadingProps) => (
+  <p id={id} role={STATUS_ROLE} className={deckStyles.loading()}>
+    {deckLoading}
+  </p>
+);
+
 interface GlossaryDealtCardsProps {
   readonly id: string;
   readonly title: string;
-  readonly cards: readonly GlossaryDeckCard[];
+  /** None yet while the cards are being fetched. */
+  readonly cards?: readonly GlossaryDeckCard[];
 }
 
 /** An open deck's cards, dealt one after another into a grid of two, three or four columns. */
 export function GlossaryDealtCards({ id, title, cards }: GlossaryDealtCardsProps) {
   const isStill = useReducedMotion() ?? false;
+  if (!cards) return <CardsLoading id={id} />;
   const label = replace(deckCardsLabel, "{title}", title);
   const dealCard = ({ entry }: GlossaryDeckCard, position: number) => (
     <DealtCard key={entry.id} entry={entry} position={position} isStill={isStill} />

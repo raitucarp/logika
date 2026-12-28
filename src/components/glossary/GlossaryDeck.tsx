@@ -1,5 +1,5 @@
 import React from "react";
-import { filter, head, replace } from "lodash-es";
+import { replace } from "lodash-es";
 import { PiCaretUpBold } from "react-icons/pi";
 import { BUTTON_TYPE, ICON_SIZES, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import pagesCopy from "@/data/copy/pages.json";
@@ -7,21 +7,18 @@ import { chapterAnchorOf, chapterCardsIdOf } from "./glossary-addresses";
 import { glossaryDeck as deckStyles } from "./GlossaryDeck.styles";
 import { GlossaryDealtCards } from "./GlossaryDealtCards";
 import { DeckCover } from "./GlossaryDeckCover";
-import type { GlossaryDeckCard, GlossaryDeckGroup } from "./glossary-deck-data";
+import type { GlossaryDeckView } from "./glossary-deck-data";
 import type { DeckControl } from "./useGlossaryDecks";
 
 const { chapterWord, deckOpenHint, deckClose, deckEntryCount, deckUpcomingCount, deckMatchCount } = pagesCopy.kamus;
 const COUNT_PLACEHOLDER = "{n}";
 const COUNT_SEPARATOR = " · ";
 
-const readIsUpcoming = ({ isUpcoming }: GlossaryDeckCard) => isUpcoming;
-
 /** How many cards the deck holds: while searching, how many match; otherwise how many, and how many are still to come. */
-function countLineOf(cards: readonly GlossaryDeckCard[], isSearching: boolean) {
-  const cardCount = String(cards.length);
+function countLineOf({ entryCount, upcomingCount }: GlossaryDeckView, isSearching: boolean) {
+  const cardCount = String(entryCount);
   if (isSearching) return replace(deckMatchCount, COUNT_PLACEHOLDER, cardCount);
   const entryLine = replace(deckEntryCount, COUNT_PLACEHOLDER, cardCount);
-  const upcomingCount = filter(cards, readIsUpcoming).length;
   if (upcomingCount === 0) return entryLine;
   const upcomingLine = replace(deckUpcomingCount, COUNT_PLACEHOLDER, String(upcomingCount));
   return `${entryLine}${COUNT_SEPARATOR}${upcomingLine}`;
@@ -75,7 +72,7 @@ const CloseDeck = ({ cardsId, onToggle }: CloseDeckProps) => (
 );
 
 interface DealtDeckProps {
-  readonly group: GlossaryDeckGroup;
+  readonly group: GlossaryDeckView;
   readonly cardsId: string;
   readonly onToggle: VoidFunction;
 }
@@ -89,28 +86,27 @@ const DealtDeck = ({ group: { title, cards }, cardsId, onToggle }: DealtDeckProp
 );
 
 interface GlossaryDeckProps {
-  readonly group: GlossaryDeckGroup;
+  readonly group: GlossaryDeckView;
   readonly deckControl: DeckControl;
   readonly isSearching: boolean;
 }
 
 /** One chapter as a deck of cards: closed, a fanned stack; open, its cards dealt out in a grid. */
 export function GlossaryDeck({ group, deckControl, isSearching }: GlossaryDeckProps) {
-  const { slug, title, number, cards } = group;
+  const { slug, title, number, cover } = group;
   const isOpen = deckControl.isOpen(slug);
   const toggleThisDeck = () => deckControl.toggle(slug);
   const cardsId = chapterCardsIdOf(slug);
   const numberLine = `${chapterWord} ${number}`;
-  const countLine = countLineOf(cards, isSearching);
+  const countLine = countLineOf(group, isSearching);
   const hint = isOpen ? deckClose : deckOpenHint;
-  const topEntry = head(cards)?.entry;
   const anchor = chapterAnchorOf(slug);
   const dealtDeck = isOpen ? <DealtDeck group={group} cardsId={cardsId} onToggle={toggleThisDeck} /> : null;
   return (
     <DeckSection id={anchor} isOpen={isOpen}>
       <DeckToggle cardsId={cardsId} isOpen={isOpen} onToggle={toggleThisDeck}>
         <DeckCover
-          entry={topEntry}
+          entry={cover}
           isOpen={isOpen}
           numberLine={numberLine}
           title={title}

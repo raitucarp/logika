@@ -1,7 +1,8 @@
 import React from "react";
+import { map } from "lodash-es";
 import type { Metadata } from "next";
 import { GlossaryExplorer } from "@/components/glossary/GlossaryExplorer";
-import { deckGroupsOf } from "@/components/glossary/glossary-deck-data";
+import { deckGroupsOf, deckSummaryOf } from "@/components/glossary/glossary-deck-data";
 import { buildGlossaryGroups } from "@/components/glossary/glossaryData";
 import { JsonLinkedData } from "@/components/seo/JsonLinkedData";
 import { PageFrame } from "@/components/PageFrame";
@@ -32,7 +33,8 @@ const HEADING_CLASS_NAME = heading({ level: "display", spacing: "normal" });
 const LEAD_CLASS_NAME = text({ size: "base", className: "mt-3" });
 
 const GROUPS = buildGlossaryGroups();
-const DECK_GROUPS = deckGroupsOf(GROUPS);
+/** The page holds each deck only as it is drawn closed; the cards come from `kartu.json` when they are needed. */
+const DECK_SUMMARIES = map(deckGroupsOf(GROUPS), deckSummaryOf);
 const CRUMBS = [{ name: navigationCopy.sectionPage.breadcrumbHome, path: "/" }, { name: pageName }];
 const STRUCTURED_DATA = [
   breadcrumbJsonLinkedData(CRUMBS),
@@ -57,7 +59,7 @@ export default function GlossaryPage() {
       <JsonLinkedData data={STRUCTURED_DATA} />
       <PageMain className={MAIN_CLASS_NAME}>
         <GlossaryIntro />
-        <GlossaryExplorer groups={DECK_GROUPS} />
+        <GlossaryExplorer groups={DECK_SUMMARIES} />
       </PageMain>
     </PageFrame>
   );

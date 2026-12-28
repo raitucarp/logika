@@ -56,6 +56,7 @@ export const glossaryDeck = {
   }),
   cards: cva("mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4"),
   dealtCard: cva("min-w-0"),
+  loading: cva("mt-4 py-6 text-center text-sm text-ink-muted"),
   closeRow: cva("mt-4 flex justify-center"),
   close: cva(
     "inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink-soft shadow-sm transition-colors hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"

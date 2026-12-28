@@ -16,6 +16,9 @@ export const chapterAnchorOf = (chapterSlug: string) => `${CHAPTER_ANCHOR_PREFIX
 export const chapterSlugOfAnchor = (anchor: string) =>
   startsWith(anchor, CHAPTER_ANCHOR_PREFIX) ? anchor.slice(CHAPTER_ANCHOR_PREFIX.length) : undefined;
 
+/** Whether an anchor points at a part (a stage of the book), which the page reaches without help. */
+export const isPartAnchor = (anchor: string) => startsWith(anchor, PART_ANCHOR_PREFIX);
+
 /** The anchor of a part (a stage of the book) on the glossary page. */
 export const partAnchorOf = (partSlug: string) => `${PART_ANCHOR_PREFIX}${partSlug}`;
 
@@ -24,6 +27,9 @@ export const chapterCardsIdOf = (chapterSlug: string) => `${CHAPTER_CARDS_PREFIX
 
 /** A chapter's deck, from another page. */
 export const chapterPathOf = (chapterSlug: string) => `${SITE_ROUTES.glossary}#${chapterAnchorOf(chapterSlug)}`;
+
+/** Every deck's cards, written by `src/app/kamus/kartu.json/route.ts` when the site is built. */
+export const GLOSSARY_CARDS_PATH = `${SITE_ROUTES.glossary}kartu.json`;
 
 /** The page of one entry. */
 export const glossaryEntryPathOf = (entryId: string) => `${SITE_ROUTES.glossary}${entryId}/`;

@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { includes, map, union, xor } from "lodash-es";
-import type { GlossaryDeckGroup } from "./glossary-deck-data";
+import type { GlossaryDeckView } from "./glossary-deck-data";
 
 /**
  * Which decks are open. Browsing, every deck starts closed and opens on request. Searching, every deck with a match
@@ -13,7 +13,7 @@ interface DeckState {
 
 const ALL_CLOSED: DeckState = { openSlugs: [], closedWhileSearching: [] };
 
-const readSlug = ({ slug }: GlossaryDeckGroup) => slug;
+const readSlug = ({ slug }: GlossaryDeckView) => slug;
 
 /** What a deck needs from its owner: whether it is open, and a way to open or close it. */
 export interface DeckControl {
@@ -21,8 +21,15 @@ export interface DeckControl {
   readonly toggle: (chapterSlug: string) => void;
 }
 
+interface GlossaryDecksOptions {
+  readonly shownGroups: readonly GlossaryDeckView[];
+  readonly isSearching: boolean;
+  /** Asks for the decks' cards, which an opened deck deals; it stays the same function. */
+  readonly requestCards: VoidFunction;
+}
+
 /** Opens and closes the chapters' decks, together or one at a time. */
-export function useGlossaryDecks(shownGroups: readonly GlossaryDeckGroup[], isSearching: boolean) {
+export function useGlossaryDecks({ shownGroups, isSearching, requestCards }: GlossaryDecksOptions) {
   const [deckState, setDeckState] = useState<DeckState>(ALL_CLOSED);
   const { openSlugs, closedWhileSearching } = deckState;
 
@@ -36,22 +43,28 @@ export function useGlossaryDecks(shownGroups: readonly GlossaryDeckGroup[], isSe
       const closedWhileSearching = isSearching ? xor(currentClosed, flipped) : currentClosed;
       return { openSlugs, closedWhileSearching };
     };
+    requestCards();
     setDeckState(flipDeck);
   };
 
   /** Opens one deck, as following a link to its chapter does; it stays the same function, so effects can rely on it. */
-  const openDeck = useCallback((chapterSlug: string) => {
-    const addDeck = ({ openSlugs: currentOpen }: DeckState): DeckState => {
-      const openSlugs = union(currentOpen, [chapterSlug]);
-      const closedWhileSearching: readonly string[] = [];
-      return { openSlugs, closedWhileSearching };
-    };
-    setDeckState(addDeck);
-  }, []);
+  const openDeck = useCallback(
+    (chapterSlug: string) => {
+      const addDeck = ({ openSlugs: currentOpen }: DeckState): DeckState => {
+        const openSlugs = union(currentOpen, [chapterSlug]);
+        const closedWhileSearching: readonly string[] = [];
+        return { openSlugs, closedWhileSearching };
+      };
+      requestCards();
+      setDeckState(addDeck);
+    },
+    [requestCards]
+  );
 
   const openAll = () => {
     const openSlugs = map(shownGroups, readSlug);
     const closedWhileSearching: readonly string[] = [];
+    requestCards();
     setDeckState({ openSlugs, closedWhileSearching });
   };
 

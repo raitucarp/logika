@@ -1,5 +1,5 @@
 import { get, groupBy, map, uniqBy } from "lodash-es";
-import type { GlossaryDeckGroup } from "./glossary-deck-data";
+import type { GlossaryDeckView } from "./glossary-deck-data";
 import type { GlossaryPart } from "./glossaryData";
 
 /** A chapter of the glossary, as far as its stage is concerned. */
@@ -8,7 +8,7 @@ interface StagedGroup {
 }
 
 /** One stage of the book (a part) with the chapters of the glossary it holds. */
-export interface GlossaryStage<Group extends StagedGroup = GlossaryDeckGroup> {
+export interface GlossaryStage<Group extends StagedGroup = GlossaryDeckView> {
   readonly part: GlossaryPart;
   readonly groups: readonly Group[];
 }

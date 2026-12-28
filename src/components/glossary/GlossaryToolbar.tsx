@@ -16,6 +16,8 @@ const SEARCH_INPUT = { type: "search", placeholder: searchPlaceholder, "aria-lab
 interface GlossaryToolbarProps {
   readonly query: string;
   readonly onQuery: (query: string) => void;
+  /** The reader is about to search. */
+  readonly onSearchFocus: VoidFunction;
   readonly kind: EntryKind;
   readonly onKind: (kind: EntryKind) => void;
   readonly count: number;
@@ -36,12 +38,21 @@ function ClearSearch({ query, onQuery }: ClearSearchProps) {
   );
 }
 
-function SearchField({ query, onQuery }: ClearSearchProps) {
+type SearchFieldProps = Pick<GlossaryToolbarProps, "query" | "onQuery" | "onSearchFocus">;
+
+function SearchField({ query, onQuery, onSearchFocus }: SearchFieldProps) {
   const handleChange = ({ target: { value } }: React.ChangeEvent<HTMLInputElement>) => onQuery(value);
+  const inputClassName = glossaryStyles.input();
   return (
     <div className={glossaryStyles.search()}>
       <PiMagnifyingGlassBold className={glossaryStyles.searchIcon()} aria-hidden={IS_HIDDEN_FROM_READERS} />
-      <input {...SEARCH_INPUT} value={query} onChange={handleChange} className={glossaryStyles.input()} />
+      <input
+        {...SEARCH_INPUT}
+        value={query}
+        onChange={handleChange}
+        onFocus={onSearchFocus}
+        className={inputClassName}
+      />
       <ClearSearch query={query} onQuery={onQuery} />
     </div>
   );
@@ -90,7 +101,15 @@ interface ToolbarFrameProps {
 const ToolbarFrame = ({ children }: ToolbarFrameProps) => <div className={glossaryStyles.toolbar()}>{children}</div>;
 
 /** Search, the kind of entry to show, any further controls, and how many entries that leaves. */
-export function GlossaryToolbar({ query, onQuery, kind, onKind, count, children }: GlossaryToolbarProps) {
+export function GlossaryToolbar({
+  query,
+  onQuery,
+  onSearchFocus,
+  kind,
+  onKind,
+  count,
+  children,
+}: GlossaryToolbarProps) {
   const countLine = replace(resultCount, "{n}", String(count));
   const renderKindButton = (option: Option) => (
     <KindButton key={option} option={option} isChosen={kind === option} onKind={onKind} />
@@ -98,7 +117,7 @@ export function GlossaryToolbar({ query, onQuery, kind, onKind, count, children 
   const kindButtons = map(ENTRY_KINDS, renderKindButton);
   return (
     <ToolbarFrame>
-      <SearchField query={query} onQuery={onQuery} />
+      <SearchField query={query} onQuery={onQuery} onSearchFocus={onSearchFocus} />
       <KindGroup>{kindButtons}</KindGroup>
       {children}
       <ResultCount countLine={countLine} />

@@ -15,21 +15,21 @@ type GlossaryPlace = Omit<GlossaryPage, "description">;
 const SCHEMA_CONTEXT = "https://schema.org";
 const PAGE_LANGUAGE = "id";
 
-/** One entry as schema.org reads it, at the address of its own page. */
+/** One entry as schema.org reads it, at the address of its own page, which is also its "@id". */
 const definedTermOf = (entry: GlossaryEntry) => {
   const { id, name, english: alternateName } = entry;
   const url = absoluteUrl(glossaryEntryPathOf(id));
   const description = plainMeaning(entry);
-  return { "@type": "DefinedTerm", name, alternateName, description, url };
+  return { "@id": url, "@type": "DefinedTerm", name, alternateName, description, url };
 };
 
 /**
- * On the glossary page an entry is only named and pointed at: its own page carries its full DefinedTerm, so the
- * glossary page does not send every meaning a second time.
+ * On the glossary page an entry is only pointed at, by the "@id" its own page gives its full DefinedTerm: the glossary
+ * page lists all of them, and sends neither their meanings nor their names a second time.
  */
-const definedTermReferenceOfCard = ({ entry: { id, name } }: GlossaryCardData) => {
+const definedTermReferenceOfCard = ({ entry: { id } }: GlossaryCardData) => {
   const url = absoluteUrl(glossaryEntryPathOf(id));
-  return { "@type": "DefinedTerm", name, url };
+  return { "@id": url };
 };
 
 /** schema.org DefinedTermSet: the glossary page and each entry on it. */
