@@ -34,6 +34,11 @@ const lintConfiguration = defineConfig([
     },
   },
   {
+    /* A Tailwind class list is written once and shared; repeats from before the rule may only shrink. */
+    files: ["src/**/*.{ts,tsx}"],
+    rules: { "readable-code/shared-class-lists": "error" },
+  },
+  {
     /* Functional style everywhere: values never rebound, no loops, and branching on shape goes through ts-pattern. */
     plugins: { functional },
     rules: {

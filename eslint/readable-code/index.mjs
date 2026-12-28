@@ -5,9 +5,10 @@ import { jsxShortComponents } from "./jsx-short-components.mjs";
 import { namedCallbacks } from "./named-callbacks.mjs";
 import { namedParameterTypes } from "./named-parameter-types.mjs";
 import { preferLodash } from "./prefer-lodash.mjs";
+import { sharedClassLists } from "./shared-class-lists.mjs";
 import { unabbreviatedNames } from "./unabbreviated-names.mjs";
 
-/** Rules that keep the code readable: full names, named types, named callbacks, declarative JSX and lodash. */
+/** Rules that keep the code readable: full names, named types, named callbacks, declarative JSX, lodash, shared looks. */
 export const readableCode = {
   meta: { name: "readable-code" },
   rules: {
@@ -18,6 +19,7 @@ export const readableCode = {
     "named-callbacks": namedCallbacks,
     "named-parameter-types": namedParameterTypes,
     "prefer-lodash": preferLodash,
+    "shared-class-lists": sharedClassLists,
     "unabbreviated-names": unabbreviatedNames,
   },
 };
