@@ -14,6 +14,7 @@ import { learnMore as learnMoreStyles } from "./LearnMoreFormat.styles";
 import type { LearnMoreBlock } from "@/data/schema/format-items";
 import { map } from "lodash-es";
 import { Article, Box, Header } from "@/components/ui/Blocks";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 const ui = formatsUi.learnMore;
 const CLASS_NAMES = {
@@ -75,7 +76,7 @@ const LearnMoreBanner = ({ slug }: Pick<TopicContent, "slug">) => {
   const ornamentImage = topicOrnament(slug, "pelajari");
   return (
     <div className={CLASS_NAMES.bannerFrame}>
-      <img src={ornamentImage} alt={ui.imageAlt} className={CLASS_NAMES.banner} />
+      <SiteImage source={ornamentImage} fallbackAlt={ui.imageAlt} className={CLASS_NAMES.banner} />
     </div>
   );
 };

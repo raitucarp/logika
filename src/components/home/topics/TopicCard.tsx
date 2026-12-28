@@ -10,6 +10,7 @@ import { topicCard as topicCardStyles } from "./TopicExplorer.styles";
 import { formatPointCount } from "@/lib/gamification/points";
 import type { TopicCardData } from "./topicData";
 import type { TopicLayout } from "./useTopicLayout";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 const { topicCardCta: topicCardAction, pointsPrefix, pointsUnit } = pagesCopy.home;
 const CARD_CLASS_NAME = surface({ interactive: true, clip: true, className: topicCardStyles.root() });
@@ -33,7 +34,7 @@ interface TopicCardProps {
 
 const TopicMedia = ({ card: { image, title, tag }, layout }: TopicCardProps) => (
   <div className={topicCardStyles.media({ layout })}>
-    <img src={image} alt={title} loading={LAZY_LOADING} className={COVER_CLASS_NAME} />
+    <SiteImage source={image} fallbackAlt={title} loading={LAZY_LOADING} className={COVER_CLASS_NAME} />
     <div className={imageScrim()} />
     <span className={TAG_CLASS_NAME}>{tag}</span>
   </div>

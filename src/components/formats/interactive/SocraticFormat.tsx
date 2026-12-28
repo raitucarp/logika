@@ -13,6 +13,7 @@ import { trackActivity } from "@/lib/analytics/activity";
 import { CurrentTurnPanel, DialogueBubble, type DialogueLine } from "./SocraticParts";
 import { socratic as socraticStyles } from "./SocraticFormat.styles";
 import { Article, Box, Header } from "@/components/ui/Blocks";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 const ui = formatsUi.socratic;
 const CLASS_NAMES = {
@@ -111,7 +112,7 @@ const DialogueBanner = ({ slug }: Pick<TopicContent, "slug">) => {
   const ornamentImage = topicOrnament(slug, "sokrates");
   return (
     <div className={CLASS_NAMES.bannerFrame}>
-      <img src={ornamentImage} alt={ui.imageAlt} className={CLASS_NAMES.banner} />
+      <SiteImage source={ornamentImage} fallbackAlt={ui.imageAlt} className={CLASS_NAMES.banner} />
     </div>
   );
 };

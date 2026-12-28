@@ -2,13 +2,14 @@ import React from "react";
 import { GiSparkles } from "react-icons/gi";
 import { PiCheckCircleFill } from "react-icons/pi";
 import { getSectionFormats, getSectionUrl, type SectionNode } from "@/data/catalog";
-import { DECORATIVE_ALT, GAMIFIED, ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
+import { GAMIFIED, ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { imageScrim, pill } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import { formatPointCount, sectionPotential } from "@/lib/gamification/points";
 import { joinClassNames } from "@/lib/class-names";
 import { realmQuest as realmQuestStyles } from "./RealmQuestCard.styles";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 const copy = pagesCopy.peta.codex;
 
@@ -29,7 +30,12 @@ function QuestMedia({ section: { heroImage, questName }, fallbackImage }: Omit<R
   const pictureSource = heroImage || fallbackImage;
   return (
     <span className={realmQuestStyles.media()}>
-      <img src={pictureSource} alt={DECORATIVE_ALT} loading={LAZY_LOADING} className={realmQuestStyles.image()} />
+      <SiteImage
+        source={pictureSource}
+        fallbackAlt={questName}
+        loading={LAZY_LOADING}
+        className={realmQuestStyles.image()}
+      />
       <span className={imageScrim()} />
       <span className={QUEST_TAG_CLASS_NAME}>
         <GiSparkles className={ICON_SIZES.xs} /> {questName}

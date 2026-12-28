@@ -5,6 +5,7 @@ import { coverImage, eyebrow, heading, surface, text } from "@/components/ui/rec
 import type { ChapterNode, PartNode, SectionNode } from "@/data/catalog";
 import { sectionCrumbs } from "@/lib/seo/page-crumbs";
 import { sectionTableOfContents as otherSectionTableOfContents } from "./page.styles";
+import { imageAltOf } from "@/lib/image-alts/image-alts";
 
 const CLASS_NAMES = {
   hero: surface({ ambient: true, radius: "hero", padding: "xl", className: otherSectionTableOfContents.hero() }),
@@ -32,9 +33,10 @@ type TopicPictureProps = Pick<SectionNode, "heroImage" | "title">;
 
 function TopicPicture({ heroImage, title }: TopicPictureProps) {
   if (!heroImage) return null;
+  const heroAlt = imageAltOf(heroImage, title);
   return (
     <HeroColumn className={CLASS_NAMES.heroMedia}>
-      <img src={heroImage} alt={title} className={CLASS_NAMES.heroImage} />
+      <img src={heroImage} alt={heroAlt} className={CLASS_NAMES.heroImage} />
     </HeroColumn>
   );
 }

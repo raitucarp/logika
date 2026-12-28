@@ -1,9 +1,10 @@
 import React from "react";
 import { PiMapPinDuotone } from "react-icons/pi";
 import { DECORATIVE_ALT, ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
-import { Box, DefinitionList, Paragraph, Picture, PlainButton, SubHeading } from "@/components/ui/Blocks";
+import { Box, DefinitionList, Paragraph, PlainButton, SubHeading } from "@/components/ui/Blocks";
 import { realmCodex as realmCodexStyles } from "./RealmCodex.styles";
 import type { Realm } from "./world-data";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 type WrapperProps = React.PropsWithChildren;
 type ClassBoxProps = WrapperProps & { readonly className: string };
@@ -35,7 +36,7 @@ interface RealmPictureProps {
 }
 
 export const RealmPicture = ({ source }: RealmPictureProps) => (
-  <Picture source={source} description={DECORATIVE_ALT} className={CLASS_NAMES.image} loading={LAZY_LOADING} />
+  <SiteImage source={source} fallbackAlt={DECORATIVE_ALT} className={CLASS_NAMES.image} loading={LAZY_LOADING} />
 );
 
 interface NeighbourButtonProps {

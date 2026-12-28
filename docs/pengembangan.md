@@ -82,6 +82,7 @@ src/
     glossary/       Simbol dan istilah Kamus Simbol, satu berkas per bab
     glossary-extras/ Bagian "Bayangkan Saja" dan "Kisah Kecil" setiap entri, satu berkas per bab
     copy/           Seluruh teks antarmuka
+    image-alts/     Teks alternatif (alt) setiap ilustrasi, satu berkas per folder gambar
   lib/              Utilitas, SEO, logika poin, jadwal Ulang Ingat, penguasaan kurikulum, kepemilikan kemahiran, dan analitik
   store/            State global (Jotai)
 public/images/      Ilustrasi setiap bagian, ornamen setiap bab, lencana, tekstur bahan 3D, dan gambar situs

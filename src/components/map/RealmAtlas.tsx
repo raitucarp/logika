@@ -8,6 +8,7 @@ import pagesCopy from "@/data/copy/pages.json";
 import { realmIcon } from "./realm-icons";
 import { REALMS, type Realm } from "./world-data";
 import { realmAtlas as realmAtlasStyles } from "./RealmAtlas.styles";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 const atlas = pagesCopy.peta.atlas;
 const HEADING_ID = "atlas-title";
@@ -24,9 +25,9 @@ interface AtlasImageProps {
 function AtlasImage({ heroImage, isLive }: AtlasImageProps) {
   if (!heroImage) return null;
   return (
-    <img
-      src={heroImage}
-      alt={DECORATIVE_ALT}
+    <SiteImage
+      source={heroImage}
+      fallbackAlt={DECORATIVE_ALT}
       loading={LAZY_LOADING}
       className={realmAtlasStyles.image({ live: isLive })}
     />

@@ -15,6 +15,7 @@ import { thread as threadStyles } from "./ThreadFormat.styles";
 import type { ThreadPost } from "@/data/schema/format-items";
 import { map } from "lodash-es";
 import { Article, Box } from "@/components/ui/Blocks";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 const ui = formatsUi.thread;
 const AUTHOR_AVATAR_SIZE = "lg";
@@ -44,7 +45,7 @@ function ThreadHeader({ slug, title }: ThreadHeaderProps) {
         <h1 className={CLASS_NAMES.title}>{title}</h1>
       </div>
       <div className={CLASS_NAMES.bannerFrame}>
-        <img src={ornamentImage} alt={ui.imageAlt} className={CLASS_NAMES.banner} />
+        <SiteImage source={ornamentImage} fallbackAlt={ui.imageAlt} className={CLASS_NAMES.banner} />
       </div>
     </header>
   );

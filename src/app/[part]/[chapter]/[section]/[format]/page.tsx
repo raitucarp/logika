@@ -6,14 +6,24 @@ import { PageFrame } from "@/components/PageFrame";
 import { PageMain } from "@/components/ui/PageMain";
 import { ConceptFootnote } from "@/components/ConceptFootnote";
 import { FormatRenderer } from "@/components/formats/FormatRenderer";
-import { getFormatBySlug, getLiveSections, getSectionBySlugs, getSectionFormats, isFormatPending } from "@/data/catalog";
+import {
+  getFormatBySlug,
+  getLiveSections,
+  getSectionBySlugs,
+  getSectionFormats,
+  isFormatPending,
+} from "@/data/catalog";
 import { getTopicContentBySlug } from "@/data/topics";
 import { JsonLinkedData } from "@/components/seo/JsonLinkedData";
 import { formatSeo } from "@/lib/seo/route-seo";
 import { FormatBar } from "./format-bar";
 import type { FormatDefinition, SectionNode } from "@/data/catalog/types";
+import { ImageAltsProvider } from "@/components/ImageAlts";
+import { imageAltsOfFolders } from "@/lib/image-alts/image-alts";
 
 const MAIN_CLASS_NAME = "flex-1";
+/** Banners of the interactive formats live here, beside the topic's own pictures. */
+const ORNAMENT_FOLDER = "ornaments";
 
 interface FormatRouteProps {
   readonly params: Promise<{ part: string; chapter: string; section: string; format: string }>;
@@ -49,13 +59,17 @@ export default async function FormatPage({ params }: FormatRouteProps) {
   const { part, section } = found;
   const { jsonLinkedData } = formatSeo(part, section, format, topic);
   const backdropClassName = `format-bg-${format.slug}`;
+  const chapterOrnaments = `${ORNAMENT_FOLDER}/${section.chapterSlug}`;
+  const imageAlts = imageAltsOfFolders([section.slug, ORNAMENT_FOLDER, chapterOrnaments]);
 
   return (
     <PageFrame currentSectionId={section.id} className={backdropClassName}>
       <JsonLinkedData data={jsonLinkedData} />
       <FormatBar part={part} section={section} format={format} />
       <PageMain className={MAIN_CLASS_NAME}>
-        <FormatRenderer slug={format.slug} topic={topic} chapterSlug={section.chapterSlug} />
+        <ImageAltsProvider alts={imageAlts}>
+          <FormatRenderer slug={format.slug} topic={topic} chapterSlug={section.chapterSlug} />
+        </ImageAltsProvider>
         <ConceptFootnote section={section} formatSlug={format.slug} concepts={topic.concepts} />
       </PageMain>
     </PageFrame>

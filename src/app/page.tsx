@@ -9,6 +9,10 @@ import siteCopy from "@/data/copy/site.json";
 import { SITE_ROUTES } from "@/data/routes";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { PageMain } from "@/components/ui/PageMain";
+import { ImageAltsProvider } from "@/components/ImageAlts";
+import { imageAltsOfSources } from "@/lib/image-alts/image-alts";
+import type { TopicCardData } from "@/components/home/topics/topicData";
+import { compact, map } from "lodash-es";
 
 const { titleDefault, description } = siteCopy;
 const { topicPartPrefix } = pagesCopy.home;
@@ -23,15 +27,20 @@ export const metadata = buildPageMetadata({
   absoluteTitle: true,
 });
 
+const readCardImage = ({ image }: TopicCardData) => image;
+
 export default function HomePage() {
   const topicScopes = buildTopicScopes();
   const topicCards = buildTopicCards(topicPartPrefix);
+  const imageAlts = imageAltsOfSources(compact(map(topicCards, readCardImage)));
   return (
     <PageFrame>
       <PageMain className={MAIN_CLASS_NAME}>
         <HomeHero />
 
-        <TopicExplorer scopes={topicScopes} cards={topicCards} initialScope={INITIAL_TOPIC_SCOPE} />
+        <ImageAltsProvider alts={imageAlts}>
+          <TopicExplorer scopes={topicScopes} cards={topicCards} initialScope={INITIAL_TOPIC_SCOPE} />
+        </ImageAltsProvider>
 
         <HomePortalCards />
       </PageMain>

@@ -56,7 +56,7 @@ function BadgeMedia({ badge, isEarned, isVeiled }: BadgeViewProps) {
   const { image, fallbackImage, name, rarity } = badge;
   const state = badgeState(badge, isEarned);
   const [stateLabel, StateIcon] = stateLabelOf(state);
-  const imageAlt = isVeiled ? "" : `${copy.imageAltPrefix} ${name}`;
+  const imageAlt = isVeiled ? copy.veiledImageAlt : `${copy.imageAltPrefix} ${name}`;
   const imageClassName = badgesGalleryStyles.image({ state, hidden: isVeiled });
   // A badge whose own picture is not drawn yet borrows its category's picture.
   const handleMissingImage = ({ currentTarget }: React.SyntheticEvent<HTMLImageElement>) => {

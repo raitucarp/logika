@@ -7,6 +7,7 @@ import { eyebrow, pill, surface, text } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import { formatPointCount, partPotential } from "@/lib/gamification/points";
 import { partHub as partHubStyles } from "./page.styles";
+import { imageAltOf } from "@/lib/image-alts/image-alts";
 
 const { stagePrefix, partPointsPrefix, sectionPointsUnit } = pagesCopy.part;
 const STAGE_DIGITS = 2;
@@ -39,9 +40,10 @@ interface PartHeroImageProps {
 
 function PartHeroImage({ heroImage, title }: PartHeroImageProps) {
   if (!heroImage) return null;
+  const heroAlt = imageAltOf(heroImage, title);
   return (
     <HeroColumn className={CLASS_NAMES.heroMedia}>
-      <img src={heroImage} alt={title} className={partHubStyles.heroImage()} />
+      <img src={heroImage} alt={heroAlt} className={partHubStyles.heroImage()} />
     </HeroColumn>
   );
 }

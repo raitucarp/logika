@@ -12,6 +12,7 @@ import { useChordPlayer } from "./useChordPlayer";
 import { song as songStyles } from "./SongFormat.styles";
 import { map } from "lodash-es";
 import { Article, Box } from "@/components/ui/Blocks";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 const ui = formatsUi.song;
 const CLASS_NAMES = {
@@ -73,7 +74,7 @@ type SongHeroProps = PlayerControlsProps & { readonly song: Song };
 const SongHero = ({ song, ...playerControls }: SongHeroProps) => (
   <div className={songStyles.hero()}>
     <div className={CLASS_NAMES.coverColumn}>
-      <img src={song.coverImage} alt={song.title} className={songStyles.cover()} />
+      <SiteImage source={song.coverImage} fallbackAlt={song.title} className={songStyles.cover()} />
     </div>
     <div className={CLASS_NAMES.words}>
       <span className={songStyles.kicker()}>

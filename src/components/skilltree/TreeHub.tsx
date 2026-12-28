@@ -3,7 +3,7 @@
 import React from "react";
 import { useReducedMotion } from "motion/react";
 import { range, map } from "lodash-es";
-import { DECORATIVE_ALT, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
+import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { CURRICULUM_NODES } from "@/lib/curriculum/graph";
 import { CENTRE } from "./geometry";
@@ -127,7 +127,7 @@ const RuneDial = ({ turn }: RuneDialProps) => (
 
 const HubPicture = () => (
   <div className={treeHubStyles.frame()} style={FRAME_STYLE}>
-    <img src={HUB_IMAGE} alt={DECORATIVE_ALT} className={treeHubStyles.image()} />
+    <img src={HUB_IMAGE} alt={tree.hubImageAlt} className={treeHubStyles.image()} />
   </div>
 );
 

@@ -12,12 +12,17 @@ import { JsonLinkedData } from "@/components/seo/JsonLinkedData";
 import { sectionSeo } from "@/lib/seo/route-seo";
 import { TopicCrumbs, TopicHero } from "./topic-page-parts";
 import type { SectionNode } from "@/data/catalog/types";
+import { ImageAltsProvider } from "@/components/ImageAlts";
+import { imageAltsOfFolders } from "@/lib/image-alts/image-alts";
 
 interface SectionRouteProps {
   readonly params: Promise<{ part: string; chapter: string; section: string }>;
 }
 
 const MAIN_CLASS_NAME = container({ pad: "toc", className: "flex-1 space-y-10" });
+
+/** Format cards of a topic open with its chapter's ornaments, or the general set. */
+const ORNAMENT_FOLDER = "ornaments";
 
 const createSectionParameters = ({ partSlug: part, chapterSlug: chapter, slug: section }: SectionNode) => ({
   part,
@@ -46,6 +51,7 @@ export default async function SectionTableOfContentsPage({ params }: SectionRout
   const { part, chapter, section } = found;
   const topic = getTopicContentBySlug(section.slug);
   const { jsonLinkedData } = sectionSeo(part, section, topic);
+  const imageAlts = imageAltsOfFolders([section.slug, ORNAMENT_FOLDER, `${ORNAMENT_FOLDER}/${section.chapterSlug}`]);
 
   return (
     <PageFrame currentSectionId={section.id}>
@@ -54,7 +60,9 @@ export default async function SectionTableOfContentsPage({ params }: SectionRout
       <PageMain className={MAIN_CLASS_NAME}>
         <TopicCrumbs part={part} section={section} />
         <TopicHero chapter={chapter} section={section} />
-        <TopicTableOfContentsGrid section={section} />
+        <ImageAltsProvider alts={imageAlts}>
+          <TopicTableOfContentsGrid section={section} />
+        </ImageAltsProvider>
       </PageMain>
     </PageFrame>
   );

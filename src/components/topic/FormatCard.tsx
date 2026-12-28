@@ -15,6 +15,7 @@ import type { TopicCard } from "@/data/topic-cards";
 import { FORMAT_CARD_OBJECT_POSITION, FORMAT_ICONS, getFormatCardImage } from "./format-card-meta";
 import { topicTableOfContentsGrid as otherTopicTableOfContentsGrid } from "../TopicTableOfContentsGrid.styles";
 import { padStart } from "lodash-es";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 const { pointsUnit, minutesUnit } = pagesCopy.topic;
 const CARD_HOVER = { y: -3 };
@@ -73,7 +74,7 @@ function FormatCardMedia({ section, format, isDone }: Omit<FormatCardProps, "own
   const formatNumber = padStart(String(index), INDEX_DIGITS, "0");
   return (
     <div className={otherTopicTableOfContentsGrid.media()}>
-      <img src={cardImage} alt={imageAlt} className={imageClassName} />
+      <SiteImage source={cardImage} fallbackAlt={imageAlt} className={imageClassName} />
       <div className={otherTopicTableOfContentsGrid.scrim()} />
       <div className={otherTopicTableOfContentsGrid.indexBadge()}>
         <FormatIcon className={CLASS_NAMES.formatIcon} />

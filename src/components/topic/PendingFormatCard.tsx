@@ -1,13 +1,14 @@
 import React from "react";
 import { PiHourglassMediumBold } from "react-icons/pi";
 import type { FormatDefinition, SectionNode } from "@/data/catalog";
-import { DECORATIVE_ALT, ICON_SIZES } from "@/components/ui/attributes";
+import { ICON_SIZES } from "@/components/ui/attributes";
 import { cardFooter, coverImage, heading } from "@/components/ui/recipes";
 import { joinClassNames } from "@/lib/class-names";
 import pagesCopy from "@/data/copy/pages.json";
 import { FORMAT_ICONS, getFormatCardImage } from "./format-card-meta";
 import { topicTableOfContentsGrid as gridStyles } from "../TopicTableOfContentsGrid.styles";
 import { padStart } from "lodash-es";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 const { pendingBadge, pendingNote } = pagesCopy.topic;
 const INDEX_DIGITS = 2;
@@ -35,9 +36,10 @@ function PendingCardMedia({ section, format }: PendingFormatCardProps) {
   const FormatIcon = FORMAT_ICONS[slug];
   const cardImage = getFormatCardImage(section, PICTURE_FORMAT);
   const formatNumber = padStart(String(index), INDEX_DIGITS, "0");
+  const fallbackAlt = `${format.title} — ${section.title}`;
   return (
     <div className={gridStyles.media()}>
-      <img src={cardImage} alt={DECORATIVE_ALT} className={CLASS_NAMES.image} />
+      <SiteImage source={cardImage} fallbackAlt={fallbackAlt} className={CLASS_NAMES.image} />
       <div className={gridStyles.scrim()} />
       <div className={gridStyles.indexBadge()}>
         <FormatIcon className={CLASS_NAMES.formatIcon} />

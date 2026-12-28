@@ -10,6 +10,7 @@ import pagesCopy from "@/data/copy/pages.json";
 import { joinClassNames } from "@/lib/class-names";
 import { explore as exploreStyles } from "./page.styles";
 import { filter, map, padStart } from "lodash-es";
+import { imageAltOf } from "@/lib/image-alts/image-alts";
 
 const {
   imageAltPrefix,
@@ -30,12 +31,11 @@ const CLASS_NAMES = {
   sectionArrow: "h-3.5 w-3.5 text-primary",
   footer: joinClassNames(cardFooter(), exploreStyles.footer()),
 } as const;
-
 type PartProps = { readonly part: PartNode };
 
 function PartCover({ part: { heroImage, realmName } }: PartProps) {
   if (!heroImage) return null;
-  const coverAlt = `${imageAltPrefix} ${realmName}`;
+  const coverAlt = imageAltOf(heroImage, `${imageAltPrefix} ${realmName}`);
   return <img src={heroImage} alt={coverAlt} loading={LAZY_LOADING} className={CLASS_NAMES.cover} />;
 }
 

@@ -1,11 +1,15 @@
 import React from "react";
 import { PiCaretDownBold } from "react-icons/pi";
-import { DECORATIVE_ALT, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
+import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import type { GlossaryEntry } from "@/data/glossary";
 import { glossaryPictureSource } from "@/data/glossary-picture-source";
 import { glossaryDeck as deckStyles } from "./GlossaryDeck.styles";
+import { plainMeaning } from "./glossary-plain-meaning";
+import pagesCopy from "@/data/copy/pages.json";
+import { replace } from "lodash-es";
 
-/** The top card's picture is small and repeats the first card's own, so it only decorates. */
+/** The top card's picture is small; it says what the first card's own picture says. */
+const { pictureDescription } = pagesCopy.kamus;
 const TOP_PICTURE_FRAME = { width: 72, height: 72, decoding: "async" } as const;
 const BACK_LAYERS = { far: "far", near: "near" } as const;
 
@@ -17,8 +21,9 @@ interface TopCardProps {
 function TopCard({ entry }: TopCardProps) {
   const source = entry ? glossaryPictureSource(entry.id) : undefined;
   const pictureClassName = deckStyles.topPicture();
+  const pictureAlt = entry ? replace(pictureDescription, "{meaning}", plainMeaning(entry)) : "";
   const picture = source ? (
-    <img src={source} alt={DECORATIVE_ALT} {...TOP_PICTURE_FRAME} className={pictureClassName} />
+    <img src={source} alt={pictureAlt} {...TOP_PICTURE_FRAME} className={pictureClassName} />
   ) : null;
   const name = entry?.name;
   return (

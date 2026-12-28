@@ -11,6 +11,7 @@ import { container, coverImage, eyebrow, heading, surface } from "@/components/u
 import { stream as streamStyles } from "./StreamFormat.styles";
 import { map } from "lodash-es";
 import { Article, Box } from "@/components/ui/Blocks";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 const ui = formatsUi.stream;
 const ROMAN_NUMERALS = ["I", "II", "III", "IV"];
@@ -61,7 +62,7 @@ const StreamHeader = ({ title, subtitle, ornamentImage }: StreamHeaderProps) => 
       <p className={streamStyles.subtitle()}>{subtitle}</p>
     </div>
     <div className={CLASS_NAMES.bannerFrame}>
-      <img src={ornamentImage} alt={ui.imageAlt} className={CLASS_NAMES.banner} />
+      <SiteImage source={ornamentImage} fallbackAlt={ui.imageAlt} className={CLASS_NAMES.banner} />
     </div>
   </header>
 );

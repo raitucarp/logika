@@ -17,6 +17,7 @@ import { faq as faqStyles } from "./FaqFormat.styles";
 import type { FaqItem } from "@/data/schema/format-items";
 import type { FaqFormatProps, FaqHeaderProps, SearchFieldProps, ShownCountProps } from "./faq-format-types";
 import { Article, Aside, Box } from "@/components/ui/Blocks";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 const ui = formatsUi.faq;
 const CLASS_NAMES = {
@@ -42,7 +43,7 @@ function FaqHeader({ topic: { slug, title, faq }, itemCount }: FaqHeaderProps) {
   return (
     <>
       <div className={CLASS_NAMES.bannerFrame}>
-        <img src={ornamentImage} alt={ui.imageAlt} className={CLASS_NAMES.banner} />
+        <SiteImage source={ornamentImage} fallbackAlt={ui.imageAlt} className={CLASS_NAMES.banner} />
       </div>
       <div>
         <span className={CLASS_NAMES.eyebrow}>

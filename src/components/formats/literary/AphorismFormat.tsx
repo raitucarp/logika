@@ -15,6 +15,7 @@ import { AphorismNumbers, QuoteTurns } from "./AphorismControls";
 import { aphorism as aphorismStyles } from "./AphorismFormat.styles";
 import { padStart } from "lodash-es";
 import { Article, Box } from "@/components/ui/Blocks";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 const ui = formatsUi.aphorisms;
 /** One quote leaves upward before the next rises into its place. */
@@ -61,7 +62,7 @@ const AphorismHeader = ({ title, intro, ornamentImage }: AphorismHeaderProps) =>
     </header>
 
     <div className={CLASS_NAMES.bannerFrame}>
-      <img src={ornamentImage} alt={ui.imageAlt} className={CLASS_NAMES.banner} />
+      <SiteImage source={ornamentImage} fallbackAlt={ui.imageAlt} className={CLASS_NAMES.banner} />
     </div>
   </>
 );

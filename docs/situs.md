@@ -12,6 +12,10 @@ Setiap halaman situs statis membawa datanya sendiri, jadi bobotnya dijaga. Halam
 
 Setiap bentuk materi diunduh hanya saat dibuka. Simulasi, animasi, diorama, dan permainan tidak ikut terunduh di halaman lain, dan simulasi setiap bab terpisah dari bab lain. Halaman cerita atau puisi kini mengunduh sekitar 0,6 MB skrip terkompresi, turun dari 1,3 MB. Diorama, simulasi, dan papan permainan menyiapkan semua shader-nya sebelum gambar pertama, sehingga tidak ada lagi jeda beku saat model atau babak baru muncul.
 
+## Teks alternatif gambar
+
+Setiap ilustrasi punya teks alternatif (`alt`) di `src/data/image-alts/<folder>.json`; folder bersarang memakai `--`, misalnya `ornaments--relasi.json`. Setiap teks berisi dua bagian: apa yang tampak di gambar, lalu perannya dalam konsep tempat gambar itu dipakai (analogi apa yang ia gambarkan). Pembaca layar membacakan keduanya, dan mesin pencari memahami gambar dari teks yang sama. Teks tidak diawali "Gambar" atau "Ilustrasi", tanpa LaTeX, dan panjangnya 30–300 karakter. Gambar yang murni hiasan, seperti latar kaki halaman dan lapisan panorama beranda, tetap `alt=""`; panorama beranda dijelaskan sekali sebagai satu gambar utuh. Tes `tests/unit/lib/image-alts.test.ts` gagal bila ada gambar baru tanpa teks alternatif atau teks untuk gambar yang sudah dihapus.
+
 ## Logo
 
 Logo Logika adalah tanda ∴ (maka) dari tiga tetes tinta di atas daluang: dua premis di bawah, satu kesimpulan di atas. Tanda ini milik semua cabang logika, bukan hanya teori himpunan. Versi terang bertinta nila dan soga di atas kertas; versi gelap bertinta kertas dan emas di atas nila tua, dan favicon SVG berganti sendiri mengikuti mode perangkat. Untuk 16 piksel tanda ini digambar ulang di kisi piksel. Sumbernya ada di `scripts/brand/`, dan `node scripts/brand/render-icons.mjs` membuat ulang favicon, ikon Apple, dan ikon aplikasi (termasuk versi maskable) darinya.

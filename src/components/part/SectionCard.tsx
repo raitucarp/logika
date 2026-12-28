@@ -10,6 +10,7 @@ import { AppLink } from "@/components/ui/primitives";
 import { cardFooter, eyebrow, heading, imageScrim, pill, text } from "@/components/ui/recipes";
 import { joinClassNames } from "@/lib/class-names";
 import { sectionCard as sectionCardStyles } from "./SectionCard.styles";
+import { imageAltOf } from "@/lib/image-alts/image-alts";
 
 const { sectionSoon, sectionPointsPrefix, sectionPointsUnit } = pagesCopy.part;
 
@@ -40,10 +41,11 @@ interface SectionCardViewProps {
 /** A section not published yet: greyed out, padlocked and not a link. */
 function LockedSectionCard({ section, cardImage }: SectionCardViewProps) {
   const { title, questName, summary } = section;
+  const cardAlt = imageAltOf(cardImage, title);
   return (
     <div className={sectionCardStyles.root(IS_LOCKED)}>
       <div className={sectionCardStyles.media(IS_LOCKED)}>
-        <img src={cardImage} alt={title} className={sectionCardStyles.image(IS_LOCKED)} />
+        <img src={cardImage} alt={cardAlt} className={sectionCardStyles.image(IS_LOCKED)} />
         <div className={sectionCardStyles.lockedOverlay()}>
           <span className={CLASS_NAMES.lockedQuest}>{questName}</span>
           <GiPadlock className={CLASS_NAMES.padlock} />
@@ -66,10 +68,11 @@ function LiveSectionCard({ section, cardImage }: SectionCardViewProps) {
   const sectionUrl = getSectionUrl(section);
   const potentialPoints = formatPointCount(sectionPotential(section));
   const pointsLabel = `${sectionPointsPrefix} ${potentialPoints} ${sectionPointsUnit}`;
+  const cardAlt = imageAltOf(cardImage, title);
   return (
     <AppLink href={sectionUrl} className={sectionCardStyles.root()}>
       <div className={sectionCardStyles.media()}>
-        <img src={cardImage} alt={title} className={sectionCardStyles.image()} />
+        <img src={cardImage} alt={cardAlt} className={sectionCardStyles.image()} />
         <div className={imageScrim()} />
         <span className={CLASS_NAMES.questTag}>
           <GiSparkles className={ICON_SIZES.xs} /> {questName}

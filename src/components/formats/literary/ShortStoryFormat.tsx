@@ -12,6 +12,7 @@ import { StoryMappingSection } from "./StoryMappingSection";
 import { shortStory as shortStoryStyles } from "./ShortStoryFormat.styles";
 import { join, split, filter, map } from "lodash-es";
 import { Article, Box } from "@/components/ui/Blocks";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 const ui = formatsUi.shortStory;
 const WORDS_PER_MINUTE = 185;
@@ -40,7 +41,7 @@ function Intermezzo({ intermezzo }: IntermezzoProps) {
   return (
     <figure className={CLASS_NAMES.intermezzo}>
       <div className={CLASS_NAMES.intermezzoFrame}>
-        <img src={image} alt={caption} className={CLASS_NAMES.intermezzoImage} />
+        <SiteImage source={image} fallbackAlt={caption} className={CLASS_NAMES.intermezzoImage} />
       </div>
       <blockquote className={shortStoryStyles.quote()}>“{quote}”</blockquote>
       <figcaption className={shortStoryStyles.caption()}>{caption}</figcaption>

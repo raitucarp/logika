@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { DECORATIVE_ALT, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
+import { DECORATIVE_ALT } from "@/components/ui/attributes";
 import { HeroLabels } from "./HeroLabels";
 import { HeroSpotlight } from "./HeroSpotlight";
 import { heroArt as heroArtStyles } from "./HomeHero.styles";
@@ -16,6 +16,7 @@ import {
 } from "./heroLayers";
 import { useHeroScrollFallback } from "./useHeroScrollFallback";
 import { map } from "lodash-es";
+import heroCopy from "@/data/copy/home-hero.json";
 
 /** The panorama is the first thing on the page, so its pictures load before anything else. */
 const FIRST_SCREEN_IMAGE = { loading: "eager", fetchPriority: "high" } as const;
@@ -67,6 +68,10 @@ function ReadingWashes() {
   );
 }
 
+/** The five layers read as one picture: screen readers hear the whole scene once, not its cut-out parts. */
+const PICTURE_ROLE = "img";
+const { sceneAlt } = heroCopy;
+
 interface ParallaxStageProps {
   readonly stageRef: React.RefObject<HTMLDivElement | null>;
   readonly children: React.ReactNode;
@@ -74,7 +79,7 @@ interface ParallaxStageProps {
 
 function ParallaxStage({ stageRef, children }: ParallaxStageProps) {
   return (
-    <div ref={stageRef} className={heroArtStyles.stage()} aria-hidden={IS_HIDDEN_FROM_READERS}>
+    <div ref={stageRef} className={heroArtStyles.stage()} role={PICTURE_ROLE} aria-label={sceneAlt}>
       {children}
     </div>
   );

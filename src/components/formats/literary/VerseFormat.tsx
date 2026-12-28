@@ -12,6 +12,7 @@ import { trackActivity } from "@/lib/analytics/activity";
 import { verse as verseStyles } from "./VerseFormat.styles";
 import { map } from "lodash-es";
 import { Article, Box, Footer, OrderedList } from "@/components/ui/Blocks";
+import { SiteImage } from "@/components/ui/SiteImage";
 
 const ui = formatsUi.verse;
 const CLASS_NAMES = {
@@ -71,7 +72,7 @@ interface VerseBannerProps {
 
 const VerseBanner = ({ ornamentImage }: VerseBannerProps) => (
   <div className={CLASS_NAMES.bannerFrame}>
-    <img src={ornamentImage} alt={ui.imageAlt} className={CLASS_NAMES.banner} />
+    <SiteImage source={ornamentImage} fallbackAlt={ui.imageAlt} className={CLASS_NAMES.banner} />
   </div>
 );
 
