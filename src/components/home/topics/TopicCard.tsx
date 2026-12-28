@@ -13,49 +13,69 @@ import type { TopicLayout } from "./useTopicLayout";
 import { SiteImage } from "@/components/ui/SiteImage";
 
 const { topicCardCta: topicCardAction, pointsPrefix, pointsUnit } = pagesCopy.home;
-const CARD_CLASS_NAME = surface({ interactive: true, clip: true, className: topicCardStyles.root() });
+const cardClassNameOf = (compact: boolean) =>
+  surface({ interactive: true, clip: true, className: topicCardStyles.root({ compact }) });
 const COVER_CLASS_NAME = coverImage({ height: "fill" });
-const TAG_CLASS_NAME = joinClassNames(pill({ tone: "onImageMuted" }), topicCardStyles.tag());
+const TAG_PILL_CLASS_NAME = pill({ tone: "onImageMuted" });
 /** Every topic card shows it, so it is a CSS mask rather than a repeated inline path. */
 const POINTS_ICON = "sparkles";
 
 interface TextbookTermProps {
   readonly term?: string;
+  readonly compact: boolean;
 }
 
 /** The textbook's own name for the topic, when it differs from the everyday title. */
-function TextbookTerm({ term }: TextbookTermProps) {
+function TextbookTerm({ term, compact }: TextbookTermProps) {
   if (!term) return null;
-  return <p className={topicCardStyles.term()}>{term}</p>;
+  return <p className={topicCardStyles.term({ compact })}>{term}</p>;
+}
+
+interface CompactTagProps {
+  readonly tag: string;
+  readonly compact: boolean;
+}
+
+/** On a phone the compact card's picture is too narrow for its tag, so the tag sits above the title instead. */
+function CompactTag({ tag, compact }: CompactTagProps) {
+  if (!compact) return null;
+  return <p className={topicCardStyles.kicker()}>{tag}</p>;
 }
 
 interface TopicCardProps {
   readonly card: TopicCardData;
   readonly layout: TopicLayout;
+  /** Lie down as a small picture beside the words on phones, for the "every chapter" rows. */
+  readonly isCompact?: boolean;
 }
 
-const TopicMedia = ({ card: { image, title, tag }, layout }: TopicCardProps) => (
-  <div className={topicCardStyles.media({ layout })}>
+type CardPartProps = Required<TopicCardProps>;
+
+const TopicMedia = ({ card: { image, title, tag }, layout, isCompact: compact }: CardPartProps) => (
+  <div className={topicCardStyles.media({ layout, compact })}>
     <SiteImage source={image} fallbackAlt={title} loading={LAZY_LOADING} className={COVER_CLASS_NAME} />
     <div className={imageScrim()} />
-    <span className={TAG_CLASS_NAME}>{tag}</span>
+    <span className={joinClassNames(TAG_PILL_CLASS_NAME, topicCardStyles.tag({ compact }))}>{tag}</span>
   </div>
 );
 
-const TopicWords = ({ card: { title, term, summary }, layout }: TopicCardProps) => (
+const TopicWords = ({ card: { title, term, summary, tag }, layout, isCompact: compact }: CardPartProps) => (
   <div>
-    <h3 className={topicCardStyles.title({ layout })}>{title}</h3>
-    <TextbookTerm term={term} />
-    <p className={topicCardStyles.summary({ layout })}>{summary}</p>
+    <CompactTag tag={tag} compact={compact} />
+    <h3 className={topicCardStyles.title({ layout, compact })}>{title}</h3>
+    <TextbookTerm term={term} compact={compact} />
+    <p className={topicCardStyles.summary({ layout, compact })}>{summary}</p>
   </div>
 );
+
+type TopicFooterProps = Pick<TopicCardData, "points"> & { readonly compact: boolean };
 
 /** The way in, beside the points the topic can give. */
-function TopicFooter({ points }: Pick<TopicCardData, "points">) {
+function TopicFooter({ points, compact }: TopicFooterProps) {
   const pointsLine = `${pointsPrefix} ${formatPointCount(points)} ${pointsUnit}`;
   return (
-    <div className={topicCardStyles.footer()}>
-      <span className={topicCardStyles.callToAction()}>
+    <div className={topicCardStyles.footer({ compact })}>
+      <span className={topicCardStyles.callToAction({ compact })}>
         {topicCardAction} <PiArrowRightBold className={ICON_SIZES.sm} />
       </span>
       <span className={topicCardStyles.points({ className: GAMIFIED })}>
@@ -66,19 +86,19 @@ function TopicFooter({ points }: Pick<TopicCardData, "points">) {
   );
 }
 
-type CardBodyProps = Pick<TopicCardProps, "layout"> & { readonly children: React.ReactNode };
+type CardBodyProps = Pick<TopicCardProps, "layout"> & { readonly compact: boolean; readonly children: React.ReactNode };
 
-const CardBody = ({ layout, children }: CardBodyProps) => (
-  <div className={topicCardStyles.body({ layout })}>{children}</div>
+const CardBody = ({ layout, compact, children }: CardBodyProps) => (
+  <div className={topicCardStyles.body({ layout, compact })}>{children}</div>
 );
 
 /** A topic's card: everyday title, the textbook's term beneath it, and a clear way in. */
-export const TopicCard = ({ card, layout }: TopicCardProps) => (
-  <AppLink href={card.href} className={CARD_CLASS_NAME}>
-    <TopicMedia card={card} layout={layout} />
-    <CardBody layout={layout}>
-      <TopicWords card={card} layout={layout} />
-      <TopicFooter points={card.points} />
+export const TopicCard = ({ card, layout, isCompact = false }: TopicCardProps) => (
+  <AppLink href={card.href} className={cardClassNameOf(isCompact)}>
+    <TopicMedia card={card} layout={layout} isCompact={isCompact} />
+    <CardBody layout={layout} compact={isCompact}>
+      <TopicWords card={card} layout={layout} isCompact={isCompact} />
+      <TopicFooter points={card.points} compact={isCompact} />
     </CardBody>
   </AppLink>
 );

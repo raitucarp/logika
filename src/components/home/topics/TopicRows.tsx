@@ -18,7 +18,7 @@ interface RowListProps {
 
 const RowList = ({ children }: RowListProps) => <div className={topicRowsStyles.list()}>{children}</div>;
 
-/** Every published chapter in reading order, each as its own sideways shelf; chapters a search empties drop out. */
+/** Every published chapter in reading order, each as its own block; chapters a search empties drop out. */
 export function TopicRows({ scopes, cards, layout, onSeeAll }: Props) {
   const cardsByChapter = groupBy(cards, "scope");
   const hasLength = ({ key }: TopicScope) => cardsByChapter[key]?.length;

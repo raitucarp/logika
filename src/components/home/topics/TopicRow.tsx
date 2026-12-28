@@ -1,56 +1,30 @@
 "use client";
 
-import React, { useRef, type RefObject } from "react";
-import { match } from "ts-pattern";
-import { PiCaretLeftBold, PiCaretRightBold } from "react-icons/pi";
+import React, { useId, useRef, useState, type RefObject } from "react";
+import { PiCaretDownBold, PiCaretUpBold } from "react-icons/pi";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
 import pagesCopy from "@/data/copy/pages.json";
 import { TopicCard } from "./TopicCard";
+import { topics as topicsStyles } from "./TopicExplorer.styles";
 import { topicRows as topicRowsStyles } from "./TopicRows.styles";
 import type { TopicCardData, TopicScope } from "./topicData";
 import type { TopicLayout } from "./useTopicLayout";
-import { useTrackEnds } from "./useTrackEnds";
-import { replace, map } from "lodash-es";
+import { useGridColumns } from "./useGridColumns";
+import { replace, map, take } from "lodash-es";
 
-const { rowCount, rowSeeAll, rowPrev: rowPrevious, rowNext } = pagesCopy.home.topics;
-/** How much of the visible track one arrow press slides. */
-const PAGE_SHARE = 0.85;
+const { rowCount, rowSeeAll, rowMore, rowLess } = pagesCopy.home.topics;
+/** On a phone the cards stack one per line, so a chapter first shows this many; wider grids show one full row. */
+const PHONE_PREVIEW_COUNT = 3;
+const SCROLL_TO_ROW = { behavior: "smooth", block: "start" } as const;
+const COMPACT_ON_PHONES = true;
 
-type SlideDirection = -1 | 1;
-const SLIDE_BACK = -1;
-const SLIDE_ON = 1;
+const previewCountOf = (columnCount: number) => (columnCount > 1 ? columnCount : PHONE_PREVIEW_COUNT);
 
 interface Props {
   readonly scope: TopicScope;
   readonly cards: TopicCardData[];
   readonly layout: TopicLayout;
   readonly onSeeAll: (key: string) => void;
-}
-
-interface ArrowProps {
-  readonly direction: SlideDirection;
-  readonly isDisabled: boolean;
-  readonly label: string;
-  readonly slide: (direction: SlideDirection) => void;
-}
-
-const whenSlideBack = () => ({ side: "left" as const, Icon: PiCaretLeftBold });
-const whenSlideOn = () => ({ side: "right" as const, Icon: PiCaretRightBold });
-
-function SlideArrow({ direction, isDisabled, label, slide }: ArrowProps) {
-  const { side, Icon } = match(direction).with(SLIDE_BACK, whenSlideBack).with(SLIDE_ON, whenSlideOn).exhaustive();
-  const handleSlide = () => slide(direction);
-  return (
-    <button
-      type={BUTTON_TYPE}
-      className={topicRowsStyles.arrow({ side })}
-      onClick={handleSlide}
-      disabled={isDisabled}
-      aria-label={label}
-    >
-      <Icon className={ICON_SIZES.lg} />
-    </button>
-  );
 }
 
 interface RowHeadProps {
@@ -76,70 +50,88 @@ function RowHead({ scope: { key, label, gate }, cardCount, onSeeAll }: RowHeadPr
   );
 }
 
-interface CardItemProps {
-  readonly card: TopicCardData;
+interface MoreButtonProps {
+  readonly restCount: number;
+  readonly isExpanded: boolean;
+  readonly gridId: string;
+  readonly onToggle: () => void;
+}
+
+/** Opens the rest of the chapter in place, or folds it back; absent when one row already holds every card. */
+function MoreButton({ restCount, isExpanded, gridId, onToggle }: MoreButtonProps) {
+  if (restCount <= 0) return null;
+  const label = isExpanded ? rowLess : replace(rowMore, "{n}", String(restCount));
+  const Icon = isExpanded ? PiCaretUpBold : PiCaretDownBold;
+  return (
+    <div className={topicRowsStyles.moreWrap()}>
+      <button
+        type={BUTTON_TYPE}
+        className={topicRowsStyles.more()}
+        onClick={onToggle}
+        aria-expanded={isExpanded}
+        aria-controls={gridId}
+      >
+        {label}
+        <Icon className={ICON_SIZES.sm} />
+      </button>
+    </div>
+  );
+}
+
+interface CardGridProps {
+  readonly gridRef: RefObject<HTMLDivElement | null>;
+  readonly gridId: string;
+  readonly cards: TopicCardData[];
   readonly layout: TopicLayout;
 }
 
-const CardItem = ({ card, layout }: CardItemProps) => (
-  <div className={topicRowsStyles.item({ layout })}>
-    <TopicCard card={card} layout={layout} />
-  </div>
-);
+/** The chapter's cards on the same grid as a single chapter's shelf, lying down as compact cards on phones. */
+function CardGrid({ gridRef, gridId, cards, layout }: CardGridProps) {
+  const gridClassName = topicsStyles.grid({ layout, className: topicRowsStyles.grid() });
+  const renderCard = (card: TopicCardData) => (
+    <TopicCard key={card.id} card={card} layout={layout} isCompact={COMPACT_ON_PHONES} />
+  );
+  const topicCards = map(cards, renderCard);
+  return (
+    <div ref={gridRef} id={gridId} className={gridClassName}>
+      {topicCards}
+    </div>
+  );
+}
 
-interface WrapperProps {
+interface RowSectionProps {
+  readonly sectionRef: RefObject<HTMLElement | null>;
+  readonly label: string;
   readonly children: React.ReactNode;
 }
 
-interface CardTrackProps extends WrapperProps {
-  readonly trackRef: RefObject<HTMLDivElement | null>;
-  readonly onScroll: () => void;
-  readonly isTight: boolean;
-}
-
-/** The sideways-scrolling strip of cards. */
-const CardTrack = ({ trackRef, onScroll, isTight, children }: CardTrackProps) => (
-  <div ref={trackRef} onScroll={onScroll} className={topicRowsStyles.track({ tight: isTight })}>
-    {children}
-  </div>
-);
-
-const TrackWrap = ({ children }: WrapperProps) => <div className={topicRowsStyles.trackWrap()}>{children}</div>;
-
-type RowSectionProps = WrapperProps & { readonly label: string };
-
-const RowSection = ({ label, children }: RowSectionProps) => (
-  <section className={topicRowsStyles.row()} aria-label={label}>
+const RowSection = ({ sectionRef, label, children }: RowSectionProps) => (
+  <section ref={sectionRef} className={topicRowsStyles.row()} aria-label={label}>
     {children}
   </section>
 );
 
-/** One chapter's shelf: its name, a way to open the whole chapter, and its sections sliding sideways. */
+/** One chapter: its name, a way to open the whole chapter, its first row of sections, and the rest on request. */
 export function TopicRow({ scope, cards, layout, onSeeAll }: Props) {
-  const { label } = scope;
-  const trackRef = useRef<HTMLDivElement>(null);
-  const { isAtStart, isAtEnd, measure } = useTrackEnds(trackRef, cards.length, layout);
+  const sectionRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const gridId = useId();
+  const [isExpanded, setIsExpanded] = useState(false);
+  const previewCount = previewCountOf(useGridColumns(gridRef, layout));
+  const shownCards = isExpanded ? cards : take(cards, previewCount);
 
-  const slide = (direction: SlideDirection) => {
-    const { current: track } = trackRef;
-    track?.scrollBy({ left: direction * track.clientWidth * PAGE_SHARE, behavior: "smooth" });
+  const toggle = () => {
+    const { current: section } = sectionRef;
+    const isHeadAbove = isExpanded && section !== null && section.getBoundingClientRect().top < 0;
+    if (isHeadAbove) section.scrollIntoView(SCROLL_TO_ROW);
+    setIsExpanded(!isExpanded);
   };
-  const previousLabel = replace(rowPrevious, "{name}", label);
-  const nextLabel = replace(rowNext, "{name}", label);
-  const isTight = layout === "rapat";
-  const renderCardItem = (card: TopicCardData) => <CardItem key={card.id} card={card} layout={layout} />;
-  const cardItems = map(cards, renderCardItem);
 
   return (
-    <RowSection label={label}>
+    <RowSection sectionRef={sectionRef} label={scope.label}>
       <RowHead scope={scope} cardCount={cards.length} onSeeAll={onSeeAll} />
-      <TrackWrap>
-        <SlideArrow direction={SLIDE_BACK} isDisabled={isAtStart} label={previousLabel} slide={slide} />
-        <CardTrack trackRef={trackRef} onScroll={measure} isTight={isTight}>
-          {cardItems}
-        </CardTrack>
-        <SlideArrow direction={SLIDE_ON} isDisabled={isAtEnd} label={nextLabel} slide={slide} />
-      </TrackWrap>
+      <CardGrid gridRef={gridRef} gridId={gridId} cards={shownCards} layout={layout} />
+      <MoreButton restCount={cards.length - previewCount} isExpanded={isExpanded} gridId={gridId} onToggle={toggle} />
     </RowSection>
   );
 }
