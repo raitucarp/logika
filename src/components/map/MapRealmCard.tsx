@@ -10,6 +10,7 @@ import { realmIcon } from "./realm-icons";
 import type { Realm } from "./world-data";
 import { joinClassNames } from "@/lib/class-names";
 import { realmCard as realmCardStyles } from "./MapRealmCard.styles";
+import { flexBox } from "@/components/ui/recipes";
 
 const map = pagesCopy.peta.map;
 /** The old card leaves before the new one rises into its place. */
@@ -22,7 +23,7 @@ const CARD_MOTION = {
 } as const;
 const CLASS_NAMES = {
   progress: joinClassNames(GAMIFIED, "mt-2 sm:mt-3"),
-  head: "flex items-start gap-3",
+  head: flexBox({ align: "start", gap: "3" }),
   names: "min-w-0",
   landmark: "h-5 w-5 sm:h-6 sm:w-6",
   enterLink: realmCardStyles.action({ tone: "primary" }),

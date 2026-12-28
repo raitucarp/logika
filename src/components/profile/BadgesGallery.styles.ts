@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { text } from "@/components/ui/recipes";
 
 /** Dark glass behind badge chips while a badge is still locked. */
 const lockedGlass = "bg-[rgba(18,16,14,0.78)] text-[#f6f0e4]";
@@ -44,5 +45,5 @@ export const badgesGallery = {
     }
   ),
   body: cva("flex flex-1 flex-col justify-between gap-2 p-4"),
-  scope: cva("text-[11px] font-semibold text-ink-muted"),
+  scope: cva(text({ tone: "muted", size: "xs", leading: "none", weight: "semibold" })),
 };

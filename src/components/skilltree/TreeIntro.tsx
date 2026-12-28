@@ -3,7 +3,7 @@
 import React from "react";
 import { GiOakLeaf } from "react-icons/gi";
 import { replace } from "lodash-es";
-import { text } from "@/components/ui/recipes";
+import { heading, text } from "@/components/ui/recipes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { everySkillOf, ownedCountOf } from "@/lib/skills/skill-tree";
 import type { SkillTreeModel } from "./useSkillTree";
@@ -14,7 +14,7 @@ const OWNED_SLOT = "{owned}";
 const TOTAL_SLOT = "{total}";
 const CLASS_NAMES = {
   titleIcon: "h-5 w-5 text-primary",
-  title: "font-display text-2xl font-bold",
+  title: heading({ level: "2xl" }),
   lead: text({ size: "md", tone: "ink" }),
   owned: text({ size: "sm", tone: "gold", weight: "semibold" }),
   guide: text({ size: "sm", tone: "muted" }),

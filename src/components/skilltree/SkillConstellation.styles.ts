@@ -1,8 +1,9 @@
 import { cva } from "class-variance-authority";
+import { fillTone, flexBox, pill } from "@/components/ui/recipes";
 
 /** One look per skill standing, matching the chapter statuses: gold for owned, teal for the next step. */
 const STANDING_TONE = {
-  "belum-terbit": "border-dashed border-line bg-canvas text-ink-muted",
+  "belum-terbit": fillTone({ tone: "faint" }),
   "belum-siap": "border-line bg-surface text-ink-muted",
   siap: "border-secondary bg-surface text-secondary shadow-[0_0_10px_color-mix(in_oklab,var(--accent-secondary)_45%,transparent)]",
   "jalan-pintas": "border-gold bg-gold/12 text-gold",
@@ -29,18 +30,15 @@ export const skillConstellation = {
     variants: { kind: { kecil: "hidden", utama: "", puncak: "-rotate-45 h-4.5 w-4.5" } },
     defaultVariants: { kind: "kecil" },
   }),
-  gates: cva("flex flex-wrap gap-1.5"),
+  gates: cva(flexBox({ wrap: true, align: "none", gap: "1.5" })),
   gate: cva("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold", {
     variants: { standing: STANDING_TONE },
     defaultVariants: { standing: "belum-siap" },
   }),
-  standingChip: cva(
-    "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider",
-    {
-      variants: { standing: STANDING_TONE },
-      defaultVariants: { standing: "belum-siap" },
-    }
-  ),
+  standingChip: cva(pill({ tone: "none", size: "xs", weight: "bold", caps: true, className: "border" }), {
+    variants: { standing: STANDING_TONE },
+    defaultVariants: { standing: "belum-siap" },
+  }),
   summary: cva("text-sm text-ink-soft"),
   count: cva("text-[11px] font-bold uppercase tracking-wider text-gold"),
   className: cva("font-display text-lg font-bold leading-tight text-gold"),

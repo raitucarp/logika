@@ -13,6 +13,7 @@ import { SITE_ROUTES } from "@/data/routes";
 import { RouteIcon } from "@/components/navigation/RouteIcon";
 import { siteHeader as siteHeaderStyles } from "../SiteHeader.styles";
 import { map } from "lodash-es";
+import { iconStyle } from "@/components/ui/recipes";
 
 interface RenderNavigationLinkInput {
   href: string;
@@ -29,7 +30,7 @@ const CLASS_NAMES = {
   points: siteHeaderStyles.statistic({ kind: "points" }),
   streak: siteHeaderStyles.statistic({ kind: "streak" }),
   divider: "opacity-30 hidden sm:inline",
-  sunIcon: "h-4 w-4 text-gold",
+  sunIcon: iconStyle({ tone: "gold" }),
   statisticIcon: siteHeaderStyles.statisticIcon(),
   trophy: siteHeaderStyles.trophy(),
 } as const;

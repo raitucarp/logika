@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { heading } from "@/components/ui/recipes";
 
 const layout = (ringkas: string, standar: string, penuh: string, rapat: string) => ({
   layout: { ringkas, standar, penuh, rapat },
@@ -29,7 +30,7 @@ export const topics = {
     ),
   }),
   empty: cva("rounded-3xl border border-dashed border-line-strong bg-canvas/60 px-6 py-12 text-center"),
-  emptyTitle: cva("font-display text-xl font-bold"),
+  emptyTitle: cva(heading({ level: "xl" })),
   emptyBody: cva("mx-auto mt-2 max-w-xl text-sm text-ink-secondary"),
   emptyAction: cva("mt-5 inline-flex text-sm font-semibold text-primary underline underline-offset-4"),
 };

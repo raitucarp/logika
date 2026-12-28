@@ -5,7 +5,7 @@ import type { LandingSectionBlock } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
 import formatsUi from "@/data/copy/formats-ui.json";
-import { callout, coverImage, heading, pill, surface, text } from "@/components/ui/recipes";
+import { callout, coverImage, flexBox, heading, pill, surface, text } from "@/components/ui/recipes";
 import { landingSection as landingSectionStyles } from "./LandingSectionCard.styles";
 import { padStart } from "lodash-es";
 import { Box, Paragraph, Section } from "@/components/ui/Blocks";
@@ -17,9 +17,9 @@ const CLASS_NAMES = {
   formula: callout({ tone: "formula", size: "formula" }),
   formulaCaption: landingSectionStyles.caption({ place: "formula" }),
   image: coverImage({ height: "lg", rounded: "xl" }),
-  badgeRow: "flex items-center gap-2",
+  badgeRow: flexBox(),
   badge: pill({ tone: "accent", size: "sm" }),
-  number: "font-mono-code text-[11px] text-ink-muted",
+  number: text({ tone: "muted", size: "xs", leading: "none", className: "font-mono-code" }),
   title: heading({ level: "card" }),
   analogy: callout({ tone: "gold" }),
   explanation: text({ className: "whitespace-pre-line" }),

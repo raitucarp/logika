@@ -3,7 +3,7 @@ import React, { type ReactNode } from "react";
 import { GiHearts } from "react-icons/gi";
 import { IS_HIDDEN_FROM_READERS, NEW_TAB_LINK } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
-import { text } from "@/components/ui/recipes";
+import { flexBox, heading, iconStyle, text } from "@/components/ui/recipes";
 import { RouteIcon } from "@/components/navigation/RouteIcon";
 import navigationCopy from "@/data/copy/navigation.json";
 import { SITE_ROUTES } from "@/data/routes";
@@ -13,7 +13,7 @@ import { siteFooter as siteFooterStyles } from "../SiteFooter.styles";
 const { footer } = navigationCopy;
 const PAGE_ICON_SIZE = "small";
 const CLASS_NAMES = {
-  brandName: "font-display text-xl font-bold",
+  brandName: heading({ level: "xl" }),
   description: text({ className: "mt-2" }),
   creator: text({ size: "sm", className: "mt-3" }),
   creatorLink: siteFooterStyles.accentLink({ kind: "inline" }),
@@ -21,8 +21,8 @@ const CLASS_NAMES = {
   supportColumn: "sm:col-span-2 lg:col-span-1",
   supportText: "space-y-2",
   supportCaption: text({ size: "sm" }),
-  supportLink: siteFooterStyles.accentLink({ className: "inline-flex items-center gap-1.5" }),
-  supportIcon: "h-3.5 w-3.5 shrink-0",
+  supportLink: siteFooterStyles.accentLink({ className: flexBox({ display: "inlineFlex", gap: "1.5" }) }),
+  supportIcon: iconStyle({ size: "3.5", shrink: true }),
 } as const;
 
 interface ColumnShellProps {

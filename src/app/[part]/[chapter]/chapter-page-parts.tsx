@@ -3,7 +3,7 @@ import { CrumbTrail } from "@/components/navigation/Breadcrumbs";
 import { HeroEyebrow, HeroFrame, HeroText, HeroTitle } from "@/components/ui/PageHero";
 import { routeLookOf } from "@/components/navigation/route-looks";
 import { GAMIFIED, ICON_SIZES, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
-import { eyebrow, pill, surface, text } from "@/components/ui/recipes";
+import { eyebrow, heading, pill, surface, text } from "@/components/ui/recipes";
 import { getChapterUrl, type ChapterNode, type PartNode } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { chapterPotential, formatPointCount } from "@/lib/gamification/points";
@@ -14,8 +14,8 @@ const { chapterPrefix, originalPrefix, pointsPrefix, pointsUnit } = pagesCopy.ch
 const CLASS_NAMES = {
   hero: surface({ ambient: true, radius: "hero", padding: "lg", className: "space-y-3" }),
   stage: eyebrow({ layout: "icon", weight: "bold" }),
-  title: "font-display text-4xl font-bold sm:text-5xl",
-  original: "text-sm italic text-ink-muted",
+  title: heading({ level: "display" }),
+  original: text({ tone: "muted", leading: "none", className: "italic" }),
   description: text({ size: "base", className: "max-w-3xl" }),
   points: pill({ tone: "gold", className: GAMIFIED }),
 } as const;

@@ -1,7 +1,7 @@
 import React from "react";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
-import { text } from "@/components/ui/recipes";
+import { flexBox, text } from "@/components/ui/recipes";
 import { NotionistAvatar } from "./NotionistAvatar";
 import { thread as threadStyles } from "./ThreadFormat.styles";
 import { map } from "lodash-es";
@@ -11,7 +11,7 @@ const { replyingPrefix } = formatsUi.thread;
 const REPLY_CONNECTOR_SIZE = "reply";
 const CLASS_NAMES = {
   row: threadStyles.row({ reply: true }),
-  avatarColumn: "flex flex-col items-center",
+  avatarColumn: flexBox({ direction: "column", gap: "none" }),
   body: "min-w-0 flex-1 pb-2",
   byline: "flex flex-wrap items-center gap-x-2 text-xs",
   name: "font-bold",

@@ -5,7 +5,7 @@ import type { ShortStoryMapping } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
 import formatsUi from "@/data/copy/formats-ui.json";
-import { surface, text } from "@/components/ui/recipes";
+import { heading, surface, text } from "@/components/ui/recipes";
 import { storyMapping as storyMappingStyles } from "./StoryMappingSection.styles";
 import { map } from "lodash-es";
 import { Box, Paragraph, Section, SectionHeading } from "@/components/ui/Blocks";
@@ -13,7 +13,7 @@ import { Box, Paragraph, Section, SectionHeading } from "@/components/ui/Blocks"
 const ui = formatsUi.storyMapping;
 const CLASS_NAMES = {
   root: surface({ padding: "lg", className: "mt-16 font-sans" }),
-  title: "font-display text-2xl font-bold",
+  title: heading({ level: "2xl" }),
   lead: text({ leading: "none", className: "mt-2" }),
   cards: "mt-6 space-y-4",
   card: surface({ variant: "canvas", radius: "2xl", className: "space-y-3 p-5" }),

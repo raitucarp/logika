@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { heading, text } from "@/components/ui/recipes";
 
 /** At night the brown ink would sink into the dark card, so a thin paper-coloured halo traces it, slightly dimmed. */
 const INK_HALO =
@@ -22,8 +23,8 @@ export const glossaryEntry = {
   symbol: cva("w-full max-w-full overflow-x-clip py-2"),
   /** The name and its English counterpart stay together, apart from the reading below them. */
   title: cva("flex flex-col gap-1"),
-  name: cva("font-display text-3xl font-bold leading-tight text-ink sm:text-4xl"),
-  english: cva("text-sm italic text-ink-muted"),
+  name: cva(heading({ level: "section", className: "leading-tight text-ink" })),
+  english: cva(text({ tone: "muted", leading: "none", className: "italic" })),
   reading: cva("text-base text-ink-soft"),
   readingWords: cva("font-semibold text-ink"),
   details: cva("flex min-w-0 flex-col gap-5"),

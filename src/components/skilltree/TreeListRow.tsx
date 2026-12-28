@@ -14,11 +14,12 @@ import { treeList as treeListStyles } from "./TreeList.styles";
 import type { PrerequisiteClause } from "@/lib/curriculum/graph-types";
 import { ownedCountOf } from "@/lib/skills/skill-tree";
 import { filter, map, join } from "lodash-es";
+import { flexBox } from "@/components/ui/recipes";
 
 const { status: STATUS_LABEL, skills: SKILLS_COPY } = skilltreeCopy;
 const CHOICE_SEPARATOR = " / ";
 const ROOT_CLASS_NAME = "space-y-1.5";
-const STANDING_CLASS_NAME = "flex shrink-0 items-center gap-2";
+const STANDING_CLASS_NAME = flexBox({ className: "shrink-0" });
 
 type ChapterLevels = Record<string, MasteryLevel>;
 

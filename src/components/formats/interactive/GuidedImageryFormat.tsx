@@ -6,7 +6,7 @@ import type { TopicContent, TopicFor } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { RichMathText } from "@/components/RichMathText";
 import { BUTTON_TYPE, ICON_SIZES } from "@/components/ui/attributes";
-import { container, eyebrow, heading, surface, text } from "@/components/ui/recipes";
+import { centeredHeader, container, eyebrow, heading, surface, text } from "@/components/ui/recipes";
 import { StepScene, StepWords } from "./ImageryStep";
 import { useImageryTimer } from "./useImageryTimer";
 import { guidedImagery as guidedImageryStyles } from "./GuidedImageryFormat.styles";
@@ -17,7 +17,7 @@ import { Article, Box } from "@/components/ui/Blocks";
 const ui = formatsUi.guidedImagery;
 const CLASS_NAMES = {
   root: container({ width: "4xl", pad: "top" }),
-  header: "mx-auto mb-8 max-w-2xl text-center",
+  header: centeredHeader(),
   eyebrow: eyebrow({ tone: "secondary" }),
   title: heading({ level: "format", spacing: "normal" }),
   intro: text({ leading: "none", className: "mt-2" }),

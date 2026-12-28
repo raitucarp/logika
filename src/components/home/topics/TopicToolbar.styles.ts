@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { fillTone } from "@/components/ui/recipes";
 
 export const topicToolbar = {
   root: cva("mb-6 flex flex-wrap items-center gap-3"),
@@ -20,7 +21,7 @@ export const topicToolbar = {
   layout: cva("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors", {
     variants: {
       on: {
-        true: "bg-secondary text-on-accent shadow-sm",
+        true: fillTone({ tone: "secondary" }),
         false: "text-ink-secondary hover:bg-black/5 dark:hover:bg-white/5",
       },
     },

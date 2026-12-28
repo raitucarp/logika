@@ -20,6 +20,7 @@ import pagesCopy from "@/data/copy/pages.json";
 import { topicToolbar as topicToolbarStyles } from "./TopicToolbar.styles";
 import { TOPIC_LAYOUTS, type TopicLayout } from "./useTopicLayout";
 import { map, replace } from "lodash-es";
+import { iconStyle } from "@/components/ui/recipes";
 
 type Option = "ringkas" | "standar" | "penuh" | "rapat";
 
@@ -41,7 +42,7 @@ interface Props {
 
 const EMPTY_QUERY = "";
 const SEARCH_INPUT_TYPE = "search";
-const SEARCH_ICON_CLASS_NAME = "h-4 w-4 shrink-0 text-ink-muted";
+const SEARCH_ICON_CLASS_NAME = iconStyle({ tone: "muted", shrink: true });
 const LAYOUT_GROUP_ROLE = "radiogroup";
 const LAYOUT_OPTION_ROLE = "radio";
 

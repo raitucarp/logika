@@ -6,13 +6,14 @@ import { NODE_STATUSES, type NodeStatus } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { statusDot } from "./status.styles";
 import { map } from "lodash-es";
+import { flexBox } from "@/components/ui/recipes";
 
 type Status = "siap" | "belum-terbit" | "belum-siap" | "jalan-pintas" | "dijejak" | "dipahami" | "dikuasai";
 
 const { status: STATUS_LABEL, legend } = skilltreeCopy;
 const CLASS_NAMES = {
   root: "flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-ink-soft",
-  entry: "inline-flex items-center gap-1.5",
+  entry: flexBox({ display: "inlineFlex", gap: "1.5" }),
   count: "text-ink-muted",
   choiceMark: "h-2.5 w-2.5 rotate-45 border-2 border-ink-muted",
   optionalMark: "h-3 w-5 rounded border-2 border-dotted border-ink-muted",

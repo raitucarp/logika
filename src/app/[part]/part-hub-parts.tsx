@@ -3,7 +3,7 @@ import React from "react";
 import { GAMIFIED } from "@/components/ui/attributes";
 import { HeroColumn, HeroEyebrow, HeroFrame, HeroText, HeroTitle } from "@/components/ui/PageHero";
 import type { PartNode } from "@/data/catalog";
-import { eyebrow, pill, surface, text } from "@/components/ui/recipes";
+import { eyebrow, heading, pill, surface, text } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import { formatPointCount, partPotential } from "@/lib/gamification/points";
 import { partHub as partHubStyles } from "./page.styles";
@@ -15,7 +15,7 @@ const CLASS_NAMES = {
   hero: surface({ ambient: true, radius: "hero", padding: "lg", className: partHubStyles.hero() }),
   heroCopy: "space-y-3 lg:col-span-7",
   heroMedia: "lg:col-span-5",
-  heroTitle: "font-display text-4xl font-bold sm:text-5xl",
+  heroTitle: heading({ level: "display" }),
   heroDescription: text({ size: "base" }),
   stage: eyebrow({ layout: "text", weight: "bold" }),
   points: pill({ tone: "gold", className: GAMIFIED }),

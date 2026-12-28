@@ -4,7 +4,7 @@ import { PiArrowRightBold } from "react-icons/pi";
 import { GAMIFIED, ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
 import { routeLookOf } from "@/components/navigation/route-looks";
 import { AppLink } from "@/components/ui/primitives";
-import { button, container, coverImage, heading, surface, text } from "@/components/ui/recipes";
+import { button, container, coverImage, flexBox, heading, surface, text } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import { SITE_ROUTES } from "@/data/routes";
 import { joinClassNames } from "@/lib/class-names";
@@ -25,7 +25,7 @@ const CLASS_NAMES = {
   progressCopy: "space-y-3",
   progressHeading: heading({ level: "title" }),
   progressDescription: text({ className: GAMIFIED }),
-  progressLinks: "flex flex-wrap gap-2.5",
+  progressLinks: flexBox({ wrap: true, align: "none", gap: "2.5" }),
   profileLink: joinClassNames(
     button({ variant: "secondary", size: "mdPadded" }),
     homePortalStyles.profileCallToAction(),

@@ -4,7 +4,7 @@ import React from "react";
 import { PiCodeBold, PiArrowSquareOutBold, PiArrowRightBold } from "react-icons/pi";
 import { ICON_SIZES, NEW_TAB_LINK } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
-import { surface, text } from "@/components/ui/recipes";
+import { flexBox, heading, surface, text } from "@/components/ui/recipes";
 import aboutCopy from "@/data/copy/about.json";
 import { SaweriaQrCard } from "./SaweriaQrCard";
 import { creatorSupport as creatorSupportStyles } from "./CreatorSupportGrid.styles";
@@ -15,10 +15,10 @@ const { initials, handle, roleBadge, subtitle, paragraphs, links, exploreCta: ex
 
 const CLASS_NAMES = {
   intro: "space-y-4",
-  identity: "flex items-center gap-4",
-  nameRow: "flex flex-wrap items-center gap-2",
-  name: "font-display text-2xl font-bold",
-  subtitle: "mt-0.5 text-xs text-ink-muted",
+  identity: flexBox({ gap: "4" }),
+  nameRow: flexBox({ wrap: true }),
+  name: heading({ level: "2xl" }),
+  subtitle: text({ tone: "muted", size: "sm", leading: "none", className: "mt-0.5" }),
 } as const;
 const CARD_CLASS_NAME = surface({ ambient: true, padding: "lg", className: creatorSupportStyles.card() });
 const STORY_CLASS_NAME = text({ className: "space-y-3 sm:text-base" });

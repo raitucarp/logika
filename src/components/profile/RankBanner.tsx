@@ -5,7 +5,7 @@ import React from "react";
 import { AlmanacProgress } from "@/components/ui/primitives";
 import { formatPointCount, getRankForXp, pointsBreakdown, readGameStarsBySlug } from "@/lib/gamification";
 import type { GamificationSnapshot } from "@/store/atoms";
-import { heading, surface } from "@/components/ui/recipes";
+import { flexBox, heading, surface } from "@/components/ui/recipes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import type { OwnedCount } from "@/lib/skills/skill-tree";
 import { rankBanner as rankBannerStyles } from "./RankBanner.styles";
@@ -19,7 +19,7 @@ const BREAKDOWN_KEYS = ["formats", "challenges", "stars", "reviews", "bonuses"] 
 const CLASS_NAMES = {
   root: surface({ ambient: true, padding: "lg", className: rankBannerStyles.layout() }),
   summary: "space-y-3 md:col-span-2",
-  rankRow: "flex flex-wrap items-center gap-2",
+  rankRow: flexBox({ wrap: true }),
   note: "text-xs text-ink-muted",
   pointsRow: "flex items-baseline gap-3",
   points: heading({ level: "display" }),

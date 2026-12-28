@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { segmentedControl } from "@/components/ui/recipes";
 
 /** Leans of the cards behind the top one; hover and focus fan them a little wider. */
 const BACK_CARD = [
@@ -61,7 +62,7 @@ export const glossaryDeck = {
   close: cva(
     "inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink-soft shadow-sm transition-colors hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
   ),
-  controls: cva("inline-flex items-center gap-0.5 rounded-full border border-line bg-surface p-1 shadow-sm"),
+  controls: segmentedControl,
   control: cva(
     "rounded-full px-3.5 py-1.5 text-xs font-semibold text-ink-soft transition-colors hover:bg-black/5 hover:text-ink dark:hover:bg-white/5"
   ),

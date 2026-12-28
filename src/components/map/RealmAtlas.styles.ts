@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { fillTone, heading } from "@/components/ui/recipes";
 
 export const realmAtlas = {
   root: cva("px-4 py-12 sm:px-6 lg:px-10 lg:py-16 2xl:px-16"),
@@ -26,7 +27,7 @@ export const realmAtlas = {
     variants: {
       live: {
         true: "border-[#f6f0e4] bg-primary text-on-accent",
-        false: "border-dashed border-[#8a7f6c] bg-[#efe8d8] text-[#6b6253]",
+        false: fillTone({ tone: "parchmentLocked" }),
       },
     },
     defaultVariants: { live: false },
@@ -37,6 +38,6 @@ export const realmAtlas = {
     variants: { live: { true: "text-primary", false: "text-ink-muted" } },
     defaultVariants: { live: false },
   }),
-  name: cva("font-display text-lg font-bold leading-snug group-hover:text-primary"),
+  name: cva(heading({ level: "sub", className: "group-hover:text-primary" })),
   subject: cva("text-sm text-ink-soft"),
 };

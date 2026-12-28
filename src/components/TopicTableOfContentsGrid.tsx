@@ -22,6 +22,7 @@ import { FormatCard } from "./topic/FormatCard";
 import { PendingFormatCard } from "./topic/PendingFormatCard";
 import { topicTableOfContentsGrid as otherTopicTableOfContentsGrid } from "./TopicTableOfContentsGrid.styles";
 import type { FormatDefinition, FormatSlug } from "@/data/catalog/types";
+import { heading } from "@/components/ui/recipes";
 
 const { progressLabel, progressMiddle, progressSuffix, startCta: startLabel } = pagesCopy.topic;
 
@@ -31,7 +32,7 @@ const FORMATS_BY_SLUG = new Map(map(FORMAT_SEQUENCE, pairSlugWithFormat));
 const CLASS_NAMES = {
   groups: "space-y-12",
   group: "space-y-4",
-  groupTitle: "font-display text-2xl font-bold",
+  groupTitle: heading({ level: "2xl" }),
   progress: joinClassNames(GAMIFIED, "text-sm font-semibold"),
   progressCount: "text-secondary",
 } as const;

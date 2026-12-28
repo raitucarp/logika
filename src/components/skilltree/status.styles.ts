@@ -1,9 +1,10 @@
 import { cva } from "class-variance-authority";
+import { fillTone, pill } from "@/components/ui/recipes";
 
 /** One look per chapter status, shared by the list rows, the legend and the inspector chip (the canvas has its medals). */
 const STATUS_TONE = {
-  "belum-terbit": "border-dashed border-line bg-canvas text-ink-muted",
-  "belum-siap": "border-line bg-surface text-ink-soft",
+  "belum-terbit": fillTone({ tone: "faint" }),
+  "belum-siap": fillTone({ tone: "quiet" }),
   siap: "border-secondary bg-surface text-ink",
   "jalan-pintas": "border-gold bg-gold/12 text-ink",
   dijejak: "border-secondary bg-secondary/12 text-ink",
@@ -11,13 +12,10 @@ const STATUS_TONE = {
   dikuasai: "border-gold bg-gold/28 text-ink",
 } as const;
 
-export const statusChip = cva(
-  "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider",
-  {
-    variants: { status: STATUS_TONE },
-    defaultVariants: { status: "belum-siap" },
-  }
-);
+export const statusChip = cva(pill({ tone: "none", size: "xs", weight: "bold", caps: true, className: "border" }), {
+  variants: { status: STATUS_TONE },
+  defaultVariants: { status: "belum-siap" },
+});
 
 export const statusDot = cva("inline-block h-2.5 w-2.5 shrink-0 rounded-full border-2", {
   variants: { status: STATUS_TONE },

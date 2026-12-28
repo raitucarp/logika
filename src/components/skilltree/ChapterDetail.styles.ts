@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { flexBox } from "@/components/ui/recipes";
 
 export const chapterDetail = {
   root: cva("space-y-4"),
@@ -14,7 +15,7 @@ export const chapterDetail = {
     defaultVariants: { strength: "wajib" },
   }),
   link: cva("font-semibold text-secondary underline-offset-2 hover:underline"),
-  chips: cva("flex flex-wrap gap-1.5"),
+  chips: cva(flexBox({ wrap: true, align: "none", gap: "1.5" })),
   chip: cva(
     "rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink-soft hover:border-secondary"
   ),

@@ -1,16 +1,17 @@
 import { cva } from "class-variance-authority";
+import { flexBox, iconStyle, text } from "@/components/ui/recipes";
 
 export const assembly = {
-  headerRow: cva("flex flex-wrap items-start justify-between gap-4"),
+  headerRow: cva(flexBox({ wrap: true, align: "start", justify: "between", gap: "4" })),
   assembleAll: cva("cursor-pointer rounded-full bg-secondary px-4 py-1.5 text-xs font-semibold text-on-accent"),
-  partCode: cva("font-mono-code text-xs font-bold text-primary"),
+  partCode: cva(text({ tone: "primary", size: "sm", leading: "none", weight: "bold", className: "font-mono-code" })),
   /** `paper-card` is unlayered CSS, so the done border needs `!` to win. */
   step: cva("paper-card cursor-pointer rounded-3xl p-5 transition-all sm:p-6", {
     variants: { done: { true: "border-secondary!", false: "" } },
     defaultVariants: { done: false },
   }),
   stepBody: cva("flex flex-col items-start gap-5 sm:flex-row"),
-  checkIcon: cva("h-5 w-5 shrink-0", {
+  checkIcon: cva(iconStyle({ size: "5", shrink: true }), {
     variants: { done: { true: "text-secondary", false: "text-ink-muted" } },
     defaultVariants: { done: false },
   }),

@@ -2,7 +2,7 @@ import type { LearnMoreBlock, SourceExcerptItem } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
-import { surface, text } from "@/components/ui/recipes";
+import { flexBox, heading, surface, text } from "@/components/ui/recipes";
 import { learnMore as learnMoreStyles } from "./LearnMoreFormat.styles";
 import type {
   BlockFormulaProps,
@@ -27,8 +27,8 @@ const CLASS_NAMES = {
   excerpts: surface({ variant: "inset", radius: "2xl", padding: "compact", className: "mt-6 space-y-4" }),
   paragraphBlock: "space-y-2",
   card: surface({ radius: "2xl", padding: "compact", className: "space-y-2.5" }),
-  cardHead: "flex flex-wrap items-center gap-2",
-  cardTitle: "font-display text-lg font-bold",
+  cardHead: flexBox({ wrap: true }),
+  cardTitle: heading({ level: "lg" }),
   cardBody: text({ className: "sm:text-base" }),
 } as const;
 const INLINE_MATH = /(\$[^$]+\$)/g;

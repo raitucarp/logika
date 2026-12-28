@@ -12,15 +12,16 @@ import { ThreadConnector, ThreadReplies, type FlatReply } from "./ThreadReplies"
 import { NotionistAvatar } from "./NotionistAvatar";
 import { thread as threadStyles } from "./ThreadFormat.styles";
 import { Box, Paragraph } from "@/components/ui/Blocks";
+import { flexBox } from "@/components/ui/recipes";
 
 const CLASS_NAMES = {
-  avatarColumn: "flex flex-col items-center",
+  avatarColumn: flexBox({ direction: "column", gap: "none" }),
   body: "min-w-0 flex-1 pb-3",
   byline: "mb-1 flex items-center gap-2 text-xs",
   name: "font-bold",
   meta: "text-ink-muted",
   words: "whitespace-pre-line text-[15px] leading-relaxed",
-  count: "inline-flex items-center gap-1.5",
+  count: flexBox({ display: "inlineFlex", gap: "1.5" }),
 } as const;
 /** A post's formula stands on a line of its own. */
 const IS_DISPLAY_FORMULA = true;

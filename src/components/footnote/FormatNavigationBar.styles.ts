@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { iconStyle } from "@/components/ui/recipes";
 
 export const formatNavigation = {
   grid: cva("grid grid-cols-1 items-stretch gap-3 sm:grid-cols-3"),
@@ -6,7 +7,7 @@ export const formatNavigation = {
     variants: { align: { start: "", end: "justify-end text-right" } },
     defaultVariants: { align: "start" },
   }),
-  arrow: cva("h-5 w-5 shrink-0", {
+  arrow: cva(iconStyle({ size: "5", shrink: true }), {
     variants: { tone: { primary: "text-primary", secondary: "text-secondary" } },
     defaultVariants: { tone: "primary" },
   }),

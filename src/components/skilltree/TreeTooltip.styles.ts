@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { flexBox } from "@/components/ui/recipes";
 
 /** A game-style hover card: gold-trimmed, dark glass, counter-scaled so it reads the same at any zoom. */
 export const treeTooltip = {
@@ -24,7 +25,7 @@ export const treeTooltip = {
   ability: cva("line-clamp-2 text-[12px] leading-snug text-ink-muted"),
   original: cva("text-[11px] italic text-ink-muted"),
   body: cva("flex flex-col gap-1.5 px-3.5 py-2.5"),
-  row: cva("flex items-center justify-between gap-2"),
+  row: cva(flexBox({ justify: "between" })),
   text: cva("text-[12px] leading-snug text-ink-soft"),
   meta: cva("text-[11px] font-semibold text-secondary"),
   hint: cva("text-[10px] font-semibold uppercase tracking-wider text-ink-muted"),

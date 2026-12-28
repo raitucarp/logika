@@ -3,13 +3,13 @@ import type { FaqItem } from "@/data/topic-schema";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
 import { AlmanacAccordionContent, AlmanacAccordionItem, AlmanacAccordionTrigger } from "@/components/ui/primitives";
-import { chip, pill } from "@/components/ui/recipes";
+import { chip, flexBox, pill } from "@/components/ui/recipes";
 import { faq as faqStyles } from "./FaqFormat.styles";
 import { toLower, trim, includes, map, padStart } from "lodash-es";
 import { Box, PlainButton } from "@/components/ui/Blocks";
 
 const CLASS_NAMES = {
-  chips: "flex flex-wrap gap-1.5",
+  chips: flexBox({ wrap: true, align: "none", gap: "1.5" }),
   number: pill({ tone: "accent", size: "xs", mono: true, weight: "bold", className: faqStyles.number() }),
   answer: "whitespace-pre-line",
 } as const;

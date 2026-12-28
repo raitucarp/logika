@@ -7,7 +7,7 @@ import { PiCheckBold, PiQuotesDuotone } from "react-icons/pi";
 import type { TopicContent } from "@/data/topic-schema";
 import { RichMathText } from "@/components/RichMathText";
 import { ICON_SIZES } from "@/components/ui/attributes";
-import { coverImage, surface, text } from "@/components/ui/recipes";
+import { coverImage, heading, iconStyle, surface, text } from "@/components/ui/recipes";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { landing as landingStyles } from "../LandingFormat.styles";
 import { QuickDemoSwap } from "./QuickDemoSwap";
@@ -37,8 +37,8 @@ const CLASS_NAMES = {
   heroImage: coverImage({ height: "lg", rounded: "xl" }),
   summary: surface({ ambient: true, padding: "compact" }),
   summaryHead: "mb-4 flex items-center gap-2",
-  summaryIcon: "h-4 w-4 text-gold",
-  summaryTitle: "font-display text-xl font-bold",
+  summaryIcon: iconStyle({ tone: "gold" }),
+  summaryTitle: heading({ level: "xl" }),
   takeawayBody: "min-w-0",
   takeawayTitle: "text-xs font-semibold leading-snug",
   takeawayDetail: text({ size: "sm", className: "mt-1" }),

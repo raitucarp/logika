@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { heading } from "@/components/ui/recipes";
 
 export const rankBanner = {
   layout: cva("grid grid-cols-1 items-center gap-6 md:grid-cols-3"),
@@ -11,6 +12,6 @@ export const rankBanner = {
     variants: { tone: { primary: "text-primary", secondary: "text-secondary", gold: "text-gold" } },
     defaultVariants: { tone: "primary" },
   }),
-  statisticValue: cva("font-display text-2xl font-bold"),
+  statisticValue: cva(heading({ level: "2xl" })),
   statisticLabel: cva("text-[11px] text-ink-muted"),
 };

@@ -2,6 +2,9 @@ import { cva } from "class-variance-authority";
 
 const state = (on: string, off: string, idle = "") => ({ state: { on, off, idle } });
 
+/** A tag that steps back while another one is hovered, and while none is. */
+const STEPPED_BACK_TAG = "bg-canvas/75 text-ink-secondary ring-line";
+
 /** Quiet by design: a family-coloured dot and dotted leader, and a small frosted name tag.
  * The hovered tag firms up in its family colour; the rest step back. */
 export const heroLabel = {
@@ -23,11 +26,7 @@ export const heroLabel = {
   text: cva(
     "hero-label-tag pointer-events-auto absolute left-[var(--px)] top-[var(--py)] cursor-default whitespace-nowrap rounded-full border-l-2 border-[var(--family)] px-2 py-0.5 text-xs font-medium leading-tight shadow-sm ring-1 backdrop-blur-sm transition-[background-color,color,box-shadow] duration-300 [translate:var(--pt)_-50%] lg:left-[var(--lx)] lg:top-[var(--ly)] lg:[translate:var(--lt)_-50%]",
     {
-      variants: state(
-        "bg-canvas text-ink-primary shadow-md ring-[var(--family)]",
-        "bg-canvas/75 text-ink-secondary ring-line",
-        "bg-canvas/75 text-ink-secondary ring-line"
-      ),
+      variants: state("bg-canvas text-ink-primary shadow-md ring-[var(--family)]", STEPPED_BACK_TAG, STEPPED_BACK_TAG),
     }
   ),
 };

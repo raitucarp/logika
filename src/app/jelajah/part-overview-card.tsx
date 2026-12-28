@@ -4,7 +4,7 @@ import { GiSparkles } from "react-icons/gi";
 import { PiArrowRightBold, PiLockSimpleBold } from "react-icons/pi";
 import { ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
-import { cardFooter, coverImage, text } from "@/components/ui/recipes";
+import { cardFooter, coverImage, flexBox, heading, iconStyle, text } from "@/components/ui/recipes";
 import { getSectionUrl, type PartNode, type SectionNode } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { joinClassNames } from "@/lib/class-names";
@@ -24,11 +24,11 @@ const {
 const CLASS_NAMES = {
   copy: "space-y-3",
   cover: coverImage({ height: "sm", rounded: "2xl", className: "mb-2" }),
-  topRow: "flex items-center justify-between gap-2",
-  title: "font-display text-2xl font-bold",
-  realm: "mt-0.5 text-xs text-ink-muted",
+  topRow: flexBox({ justify: "between" }),
+  title: heading({ level: "2xl" }),
+  realm: text({ tone: "muted", size: "sm", leading: "none", className: "mt-0.5" }),
   sectionLinks: "space-y-2 pt-2",
-  sectionArrow: "h-3.5 w-3.5 text-primary",
+  sectionArrow: iconStyle({ size: "3.5", tone: "primary" }),
   footer: joinClassNames(cardFooter(), exploreStyles.footer()),
 } as const;
 type PartProps = { readonly part: PartNode };

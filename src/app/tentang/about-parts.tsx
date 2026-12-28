@@ -4,7 +4,7 @@ import { GiSparkles } from "react-icons/gi";
 import { routeLookOf } from "@/components/navigation/route-looks";
 import { ICON_SIZES, NEW_TAB_LINK } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
-import { surface, text } from "@/components/ui/recipes";
+import { heading, surface, text } from "@/components/ui/recipes";
 import aboutCopy from "@/data/copy/about.json";
 import navigationCopy from "@/data/copy/navigation.json";
 import site from "@/data/copy/site.json";
@@ -26,7 +26,7 @@ const CLASS_NAMES = {
   handle: "text-primary",
   credit: surface({ variant: "inset", padding: "lg", className: aboutStyles.credit() }),
   creditCopy: "space-y-2",
-  creditHeading: "font-display text-2xl font-bold",
+  creditHeading: heading({ level: "2xl" }),
   mapLink: aboutStyles.callToAction({ tone: "secondary" }),
   profileLink: aboutStyles.callToAction({ tone: "outline" }),
 } as const;

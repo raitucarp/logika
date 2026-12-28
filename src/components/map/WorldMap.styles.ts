@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { fullOverlay } from "@/components/ui/recipes";
 
 export const worldMap = {
   // The frame owns the camera variables; touch-action none hands every finger gesture to the map.
@@ -23,7 +24,7 @@ export const worldMap = {
   terrain: cva("pointer-events-none absolute inset-0 h-full w-full max-w-none", {
     variants: { resting: { true: "visible", false: "invisible" } },
   }),
-  overlay: cva("absolute inset-0 h-full w-full overflow-visible"),
+  overlay: fullOverlay,
   // Paper vignette so the sea melts into the page edges.
   vignette: cva(
     "pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_58%,rgba(24,28,38,0.22))]"

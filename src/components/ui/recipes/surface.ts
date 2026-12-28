@@ -1,5 +1,8 @@
 import { cva, type VariantProps } from "class-variance-authority";
 
+/** A flat panel on the page colour with a hairline border. */
+const CANVAS_PANEL = "bg-canvas border border-line";
+
 /**
  * Paper surfaces of the Editorial Almanac system.
  * `card` = raised paper (`.paper-card`), `inset` = recessed well,
@@ -10,7 +13,7 @@ export const surface = cva("", {
     variant: {
       card: "paper-card",
       inset: "paper-inset",
-      canvas: "bg-canvas border border-line",
+      canvas: CANVAS_PANEL,
       elevated: "bg-elevated border border-line",
       plain: "bg-surface border border-line",
       dashed: "bg-canvas border border-dashed border-line-strong",
@@ -55,7 +58,7 @@ export type SurfaceVariants = VariantProps<typeof surface>;
 export const callout = cva("rounded-xl max-w-full", {
   variants: {
     tone: {
-      canvas: "bg-canvas border border-line",
+      canvas: CANVAS_PANEL,
       formula: "bg-canvas border border-line-strong overflow-x-auto",
       gold: "canvas-tint-gold/10 border border-line",
       primary: "bg-primary/10 border border-primary/25",

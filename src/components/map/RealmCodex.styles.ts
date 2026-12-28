@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { eyebrow, flexBox, heading, text } from "@/components/ui/recipes";
 
 export const realmCodex = {
   root: cva("scroll-mt-20 border-b border-line px-4 py-12 sm:px-6 lg:px-10 lg:py-16 2xl:px-16"),
@@ -14,7 +15,7 @@ export const realmCodex = {
     },
     defaultVariants: { live: false },
   }),
-  badge: cva("text-[12px] font-bold uppercase tracking-[0.14em]", {
+  badge: cva(eyebrow({ layout: "text", tone: "inherit", size: "label", weight: "bold" }), {
     variants: { live: { true: "text-primary", false: "text-ink-muted" } },
     defaultVariants: { live: false },
   }),
@@ -24,14 +25,14 @@ export const realmCodex = {
   statistics: cva("grid grid-cols-1 gap-3 sm:grid-cols-3"),
   statistic: cva("paper-inset rounded-2xl px-4 py-3"),
   statisticLabel: cva("text-xs text-ink-muted"),
-  statisticValue: cva("mt-0.5 text-sm font-semibold"),
-  heading: cva("mb-4 font-display text-xl font-bold"),
+  statisticValue: cva(text({ tone: "inherit", leading: "none", weight: "semibold", className: "mt-0.5" })),
+  heading: cva(heading({ level: "xl", className: "mb-4" })),
   quests: cva("grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3"),
   enter: cva(
     "mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-on-accent shadow-sm transition-transform hover:scale-[1.02]"
   ),
   locked: cva("paper-inset mb-6 rounded-2xl p-5 text-sm leading-relaxed text-ink-soft"),
-  neighbours: cva("flex flex-wrap gap-2.5"),
+  neighbours: cva(flexBox({ wrap: true, align: "none", gap: "2.5" })),
   neighbour: cva(
     "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
     {

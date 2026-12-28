@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { fillTone } from "@/components/ui/recipes";
 
 export const aphorism = {
   counter: cva("font-mono-code text-xs uppercase tracking-widest text-gold"),
@@ -15,8 +16,8 @@ export const aphorism = {
   number: cva("h-10 w-10 cursor-pointer rounded-full border font-mono-code text-xs font-bold transition-all", {
     variants: {
       active: {
-        true: "border-primary bg-primary text-on-accent",
-        false: "border-line bg-surface text-ink-soft",
+        true: fillTone({ tone: "accent" }),
+        false: fillTone({ tone: "quiet" }),
       },
     },
     defaultVariants: { active: false },

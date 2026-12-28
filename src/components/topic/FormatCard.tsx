@@ -8,7 +8,7 @@ import { formatPoints } from "@/lib/gamification";
 import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { MaskIcon } from "@/components/ui/MaskIcon";
-import { cardFooter, coverImage, heading } from "@/components/ui/recipes";
+import { cardFooter, coverImage, heading, iconStyle } from "@/components/ui/recipes";
 import { joinClassNames } from "@/lib/class-names";
 import pagesCopy from "@/data/copy/pages.json";
 import type { TopicCard } from "@/data/topic-cards";
@@ -26,7 +26,7 @@ const INDEX_DIGITS = 2;
 const POINTS_ICON = "sparkles";
 
 const CLASS_NAMES = {
-  formatIcon: "h-3.5 w-3.5 text-amber-300",
+  formatIcon: iconStyle({ size: "3.5", tone: "amber" }),
   title: heading({ level: "sm", className: "leading-snug" }),
   footer: joinClassNames(cardFooter({ size: "sm" }), "text-[12px]"),
   minutes: "text-ink-muted",

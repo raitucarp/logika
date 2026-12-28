@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { fillTone, iconStyle, segmentedControl, textLink } from "@/components/ui/recipes";
 
 export const glossary = {
   toolbar: cva("mb-4 flex flex-wrap items-center gap-3"),
@@ -9,15 +10,15 @@ export const glossary = {
   input: cva(
     "min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-muted sm:text-sm [&::-webkit-search-cancel-button]:hidden"
   ),
-  searchIcon: cva("h-4 w-4 shrink-0 text-ink-muted"),
+  searchIcon: cva(iconStyle({ tone: "muted", shrink: true })),
   clear: cva(
     "rounded-full p-1.5 text-ink-muted transition-colors hover:bg-black/5 hover:text-ink dark:hover:bg-white/10"
   ),
-  kinds: cva("inline-flex items-center gap-0.5 rounded-full border border-line bg-surface p-1 shadow-sm"),
+  kinds: segmentedControl,
   kind: cva("rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors", {
     variants: {
       chosen: {
-        true: "bg-secondary text-on-accent shadow-sm",
+        true: fillTone({ tone: "secondary" }),
         false: "text-ink-soft hover:bg-black/5 dark:hover:bg-white/5",
       },
     },
@@ -93,7 +94,7 @@ export const glossaryCard = {
 export const glossaryTopic = {
   /** The whole line answers the pointer, so the gap between two wrapped lines of a long title does not hide the preview. */
   line: cva("group/topic relative border-t border-line pt-3 text-sm leading-relaxed text-ink-soft"),
-  link: cva("font-semibold text-primary underline underline-offset-4"),
+  link: textLink,
   /** Not a link yet: dashed, muted, and no pointer, but still reachable by keyboard to read its preview. */
   pending: cva(
     "cursor-help font-semibold text-ink-soft underline decoration-dashed underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-primary/40"

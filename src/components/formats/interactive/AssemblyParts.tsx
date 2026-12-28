@@ -5,20 +5,20 @@ import formatsUi from "@/data/copy/formats-ui.json";
 import { MathTex } from "@/components/MathTex";
 import { RichMathText } from "@/components/RichMathText";
 import { ICON_SIZES } from "@/components/ui/attributes";
-import { pill, surface, text } from "@/components/ui/recipes";
+import { flexBox, heading, pill, surface, text } from "@/components/ui/recipes";
 import { AssemblyDiagramSvg } from "./AssemblyDiagramSvg";
 import { assembly as assemblyStyles } from "./AssemblyFormat.styles";
 
 const ui = formatsUi.assembly;
 const CLASS_NAMES = {
   part: surface({ variant: "canvas", radius: "2xl", padding: "sm" }),
-  partName: "mt-0.5 text-sm font-semibold",
+  partName: text({ tone: "inherit", leading: "none", weight: "semibold", className: "mt-0.5" }),
   partConcept: "mt-1 text-xs text-ink-muted",
   doneCheck: assemblyStyles.checkIcon({ done: true }),
   doneBadge: pill({ tone: "secondary", size: "sm" }),
   stepWords: "flex-1 space-y-2",
-  stepHead: "flex flex-wrap items-center gap-2.5",
-  stepTitle: "font-display text-xl font-bold",
+  stepHead: flexBox({ wrap: true, gap: "2.5" }),
+  stepTitle: heading({ level: "xl" }),
 } as const;
 
 type Assembly = TopicAssembly;

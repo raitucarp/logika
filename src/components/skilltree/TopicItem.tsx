@@ -10,11 +10,12 @@ import type { CurriculumModel } from "./useCurriculumModel";
 import { MasteryPips } from "./MasteryPips";
 import { chapterDetail as chapterDetailStyles } from "./ChapterDetail.styles";
 import { ClassSpan, ListItem } from "./TreePieces";
+import { flexBox } from "@/components/ui/recipes";
 
 const { soon, formatsSuffix } = skilltreeCopy.inspector;
 const CLASS_NAMES = {
   name: "truncate",
-  progress: "flex items-center gap-2",
+  progress: flexBox(),
   publishedTopic: chapterDetailStyles.topic({ published: true }),
 } as const;
 

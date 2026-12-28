@@ -29,3 +29,19 @@ export const hueWash = cva(
 
 /** The inline style that gives a `hueWash` box its hue, in degrees. */
 export const hueWashStyleOf = (hue: number): CssVariableStyle => ({ "--wash-hue": hue });
+
+/**
+ * Fill, border colour and text colour of a bordered chip or cell, by how much it stands out. The element sets its own
+ * `border` width; `secondary` has no border colour of its own.
+ */
+export const fillTone = cva("", {
+  variants: {
+    tone: {
+      accent: "border-primary bg-primary text-on-accent",
+      secondary: "bg-secondary text-on-accent shadow-sm",
+      quiet: "border-line bg-surface text-ink-soft",
+      faint: "border-dashed border-line bg-canvas text-ink-muted",
+      parchmentLocked: "border-dashed border-[#8a7f6c] bg-[#efe8d8] text-[#6b6253]",
+    },
+  },
+});

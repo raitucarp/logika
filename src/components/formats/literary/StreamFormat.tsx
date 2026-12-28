@@ -7,7 +7,7 @@ import { RichMathText } from "@/components/RichMathText";
 import { ICON_SIZES } from "@/components/ui/attributes";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
-import { container, coverImage, eyebrow, heading, surface } from "@/components/ui/recipes";
+import { container, coverImage, eyebrow, flexBox, heading, surface } from "@/components/ui/recipes";
 import { stream as streamStyles } from "./StreamFormat.styles";
 import { map } from "lodash-es";
 import { Article, Box } from "@/components/ui/Blocks";
@@ -22,7 +22,7 @@ const CLASS_NAMES = {
   bannerFrame: surface({ padding: "frame", clip: true }),
   banner: coverImage({ height: "banner", rounded: "2xl" }),
   movement: surface({ ambient: true, padding: "xl", className: "space-y-4" }),
-  movementHead: "flex items-center gap-3",
+  movementHead: flexBox({ gap: "3" }),
   movementRule: "h-px flex-1 bg-line",
   movementText: "text-left sm:text-justify",
 } as const;

@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { eyebrow } from "@/components/ui/recipes";
 
 /** "Semua Bab Terbit" as one shelf per chapter, each sliding sideways. On phones the track runs to the
  * screen's edges so the next card peeks in; from laptop size up the arrows appear on hover. */
@@ -9,7 +10,7 @@ export const topicRows = {
   head: cva("mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"),
   titleWrap: cva("flex flex-wrap items-baseline gap-x-3 gap-y-0.5"),
   title: cva("font-display text-xl font-bold leading-snug sm:text-2xl"),
-  meta: cva("text-xs font-semibold uppercase tracking-wider text-ink-muted"),
+  meta: cva(eyebrow({ layout: "text", tone: "muted", size: "kicker" })),
   seeAll: cva("text-sm font-semibold text-primary underline-offset-4 hover:underline"),
   track: cva(
     "-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 pt-1 sm:-mx-6 sm:scroll-px-6 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",

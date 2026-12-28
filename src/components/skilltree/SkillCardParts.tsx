@@ -10,10 +10,14 @@ import type { Skill } from "@/lib/skills/skill-types";
 import { chapterDetail as chapterDetailStyles } from "./ChapterDetail.styles";
 import { ChipButton, ClassBox, ClassList, HintLine, ListItem } from "./TreePieces";
 import { skillConstellation as styles } from "./SkillConstellation.styles";
+import { flexBox } from "@/components/ui/recipes";
 
 const { skills: copy } = skilltreeCopy;
 const NO_IDS: readonly string[] = [];
-const CLASS_NAMES = { list: "space-y-1 text-sm text-ink-soft", requirementRow: "flex flex-wrap gap-1.5" } as const;
+const CLASS_NAMES = {
+  list: "space-y-1 text-sm text-ink-soft",
+  requirementRow: flexBox({ wrap: true, align: "none", gap: "1.5" }),
+} as const;
 
 /** Every skill of the tree by id, and the chapter each one belongs to. */
 export interface SkillLookup {

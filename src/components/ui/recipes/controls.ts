@@ -1,5 +1,8 @@
 import { cva, type VariantProps } from "class-variance-authority";
 
+/** The padding and type size of a small pill or chip. */
+const SMALL_PILL = "px-3 py-1 text-xs";
+
 /** Rounded pill labels (badges, tags, counters). */
 export const pill = cva("inline-flex items-center gap-1 rounded-full", {
   variants: {
@@ -12,11 +15,13 @@ export const pill = cva("inline-flex items-center gap-1 rounded-full", {
       solid: "bg-primary text-on-accent",
       onImage: "bg-black/65 backdrop-blur-xs text-amber-300",
       onImageMuted: "bg-black/70 backdrop-blur-sm text-white",
+      /** No colour of its own, for pills whose colour comes from elsewhere. */
+      none: "",
     },
     size: {
       xs: "px-2 py-0.5 text-[10px]",
       sm: "px-2.5 py-0.5 text-[11px]",
-      md: "px-3 py-1 text-xs",
+      md: SMALL_PILL,
       lg: "px-4 py-1.5 text-xs tracking-wide",
     },
     weight: { semibold: "font-semibold", bold: "font-bold" },
@@ -77,7 +82,7 @@ export const chip = cva(
         false: "bg-elevated text-ink-soft",
       },
       size: {
-        sm: "px-3 py-1 text-xs",
+        sm: SMALL_PILL,
         md: "px-4 py-1.5 text-sm",
       },
     },
@@ -98,4 +103,9 @@ export const field = cva(
     },
     defaultVariants: { size: "md", withIcon: false },
   }
+);
+
+/** The rounded track that holds a row of segmented choices. */
+export const segmentedControl = cva(
+  "inline-flex items-center gap-0.5 rounded-full border border-line bg-surface p-1 shadow-sm"
 );

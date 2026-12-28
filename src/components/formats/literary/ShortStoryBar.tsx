@@ -7,7 +7,7 @@ import { themeSettingsAtom } from "@/store/atoms";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { FONTS, SCALES, type ScalePreset } from "@/components/header/presets";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
-import { container } from "@/components/ui/recipes";
+import { container, flexBox, iconStyle } from "@/components/ui/recipes";
 import { trackAppearance } from "@/lib/analytics/activity";
 import { shortStory as shortStoryStyles } from "./ShortStoryFormat.styles";
 import type { FontPreset } from "@/components/header/presets";
@@ -17,9 +17,9 @@ import { Box, Span } from "@/components/ui/Blocks";
 
 const ui = formatsUi.shortStory;
 const CLASS_NAMES = {
-  controls: "flex items-center gap-2",
+  controls: flexBox(),
   barInner: container({ width: "3xl", className: shortStoryStyles.barInner() }),
-  clock: "h-3.5 w-3.5 text-primary",
+  clock: iconStyle({ size: "3.5", tone: "primary" }),
   progressTrack: "h-1 w-full bg-black/5 dark:bg-white/5",
 } as const;
 /** From this share of the page on, the story counts as read. */

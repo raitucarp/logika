@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import { countBy, filter, find, fromPairs, map, sortBy } from "lodash-es";
 import { GiTrophyCup } from "react-icons/gi";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
-import { chip, surface, text } from "@/components/ui/recipes";
+import { chip, heading, surface, text } from "@/components/ui/recipes";
 import { BADGE_CATEGORIES, BADGE_DEFINITIONS, RARITIES } from "@/lib/gamification";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { BadgeCard, badgeState } from "./BadgeCard";
@@ -21,7 +21,7 @@ const STATE_RANK = { earned: 0, open: 1, waiting: 2 } as const;
 const CLASS_NAMES = {
   root: surface({ padding: "lg" }),
   headingIcon: "h-5 w-5 text-gold",
-  heading: "font-display text-2xl font-bold",
+  heading: heading({ level: "2xl" }),
   lead: text({ size: "md", className: "max-w-3xl" }),
 } as const;
 

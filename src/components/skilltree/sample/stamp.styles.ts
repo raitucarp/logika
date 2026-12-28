@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { fullOverlay } from "@/components/ui/recipes";
 
 /**
  * A paper halo round written words: the ink stays legible where a stroke passes close by, as a scribe leaves the
@@ -24,7 +25,7 @@ export const stampLooks = {
       defaultVariants: { size: "stamp" },
     }
   ),
-  shape: cva("absolute inset-0 h-full w-full overflow-visible"),
+  shape: fullOverlay,
   icon: cva("absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2", {
     variants: { size: { stamp: "h-9 w-9", gate: "h-4 w-4", kecil: "h-3 w-3", utama: "h-4 w-4", puncak: "h-6 w-6" } },
     defaultVariants: { size: "stamp" },

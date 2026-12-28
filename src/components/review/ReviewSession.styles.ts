@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { heading } from "@/components/ui/recipes";
 
 export const reviewSession = {
   panel: cva("paper-card mx-auto max-w-2xl space-y-5 rounded-3xl p-6 sm:p-8"),
@@ -21,7 +22,7 @@ export const reviewSession = {
     },
     defaultVariants: { tone: "main" },
   }),
-  heading: cva("font-display text-2xl font-bold"),
+  heading: cva(heading({ level: "2xl" })),
   body: cva("text-sm text-ink-soft"),
   note: cva("text-center text-xs text-ink-muted"),
 };

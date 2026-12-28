@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { heading } from "@/components/ui/recipes";
 
 export const consentCard = {
   /** Beside the page, never over it: no backdrop, no focus trap, and drawers and toasts (z-50) lie above it. */
@@ -10,6 +11,6 @@ export const consentCard = {
 };
 
 export const consentChoice = {
-  heading: cva("font-display text-2xl font-bold"),
+  heading: cva(heading({ level: "2xl" })),
   actions: cva("mt-4 flex flex-wrap gap-2"),
 };

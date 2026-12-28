@@ -1,7 +1,8 @@
 import { cva } from "class-variance-authority";
+import { eyebrow, flexBox } from "@/components/ui/recipes";
 
 export const socratic = {
-  headerRow: cva("flex flex-wrap items-start justify-between gap-4"),
+  headerRow: cva(flexBox({ wrap: true, align: "start", justify: "between", gap: "4" })),
   reset: cva(
     "inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line-strong px-3.5 py-1.5 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5"
   ),
@@ -20,7 +21,7 @@ export const socratic = {
     variants: { speaker: { Sokrates: "text-gold", Murid: "text-primary" } },
   }),
   insight: cva("mt-3 border-t border-line pt-2.5 text-xs text-secondary"),
-  prompt: cva("text-xs font-semibold uppercase tracking-wider text-ink-muted"),
+  prompt: cva(eyebrow({ layout: "text", tone: "muted", size: "kicker" })),
   choice: cva(
     "w-full cursor-pointer rounded-2xl border border-line-strong bg-surface p-4 text-left text-sm font-medium transition-all hover:-translate-y-0.5"
   ),

@@ -2,17 +2,17 @@ import React from "react";
 import { PiArrowSquareOutBold, PiHandHeartDuotone } from "react-icons/pi";
 import { SupportQr } from "@/components/SupportQr";
 import { ICON_SIZES, NEW_TAB_LINK } from "@/components/ui/attributes";
-import { text } from "@/components/ui/recipes";
+import { heading, text } from "@/components/ui/recipes";
 import aboutCopy from "@/data/copy/about.json";
 import navigationCopy from "@/data/copy/navigation.json";
 import { saweriaQr as saweriaQrStyles } from "./SaweriaQrCard.styles";
 
-const { badge, heading, description, directLinkLabel } = aboutCopy.support;
+const { badge, heading: headingText, description, directLinkLabel } = aboutCopy.support;
 const { supportUrl } = navigationCopy.footer;
 
 const CLASS_NAMES = {
   intro: "space-y-1.5",
-  heading: "font-display text-xl font-bold",
+  heading: heading({ level: "xl" }),
   description: text({ size: "sm" }),
 } as const;
 const QR_SIZE = "lg";
@@ -23,7 +23,7 @@ const SupportIntro = () => (
     <span className={saweriaQrStyles.badge()}>
       <PiHandHeartDuotone className={ICON_SIZES.sm} /> {badge}
     </span>
-    <h2 className={CLASS_NAMES.heading}>{heading}</h2>
+    <h2 className={CLASS_NAMES.heading}>{headingText}</h2>
     <p className={CLASS_NAMES.description}>{description}</p>
   </div>
 );

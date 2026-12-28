@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { eyebrow, fillTone } from "@/components/ui/recipes";
 
 export const realmCard = {
   /** The slot is placed by the map; on phones it spans the bottom edge, from sm it is a corner card. */
@@ -10,12 +11,12 @@ export const realmCard = {
     variants: {
       live: {
         true: "border-[#f6f0e4] bg-primary text-on-accent shadow-sm",
-        false: "border-dashed border-[#8a7f6c] bg-[#efe8d8] text-[#6b6253]",
+        false: fillTone({ tone: "parchmentLocked" }),
       },
     },
     defaultVariants: { live: false },
   }),
-  status: cva("text-[12px] font-bold uppercase tracking-[0.14em]", {
+  status: cva(eyebrow({ layout: "text", tone: "inherit", size: "label", weight: "bold" }), {
     variants: { live: { true: "text-primary", false: "text-[#7d7464]" } },
     defaultVariants: { live: false },
   }),

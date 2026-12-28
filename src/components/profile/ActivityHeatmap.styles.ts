@@ -1,20 +1,21 @@
 import { cva } from "class-variance-authority";
+import { fillTone, flexBox, heading } from "@/components/ui/recipes";
 
 export const activityHeatmap = {
-  header: cva("flex flex-wrap items-start justify-between gap-4"),
-  title: cva("font-display text-lg font-bold"),
+  header: cva(flexBox({ wrap: true, align: "start", justify: "between", gap: "4" })),
+  title: cva(heading({ level: "lg" })),
   description: cva("mt-1 max-w-prose text-sm text-ink-soft"),
-  rangeChoice: cva("flex flex-wrap gap-1.5"),
+  rangeChoice: cva(flexBox({ wrap: true, align: "none", gap: "1.5" })),
   rangeButton: cva("rounded-full border px-3 py-1 text-xs font-semibold transition-colors", {
     variants: {
       chosen: {
-        true: "border-primary bg-primary text-on-accent",
+        true: fillTone({ tone: "accent" }),
         false: "border-line text-ink-soft hover:border-line-strong hover:text-ink",
       },
     },
   }),
   summary: cva("mt-5 grid grid-cols-3 gap-3"),
-  summaryValue: cva("font-display text-2xl font-bold"),
+  summaryValue: cva(heading({ level: "2xl" })),
   summaryLabel: cva("text-[11px] text-ink-muted"),
   /** Right-to-left only for the scroll box, so it opens at the newest week; the calendar inside reads left to right. */
   scroller: cva("mt-5 overflow-x-auto pb-2 [direction:rtl]"),

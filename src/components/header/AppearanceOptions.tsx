@@ -8,14 +8,15 @@ import { appearanceDrawer as appearanceDrawerStyles } from "./AppearanceDrawer.s
 import type { ScalePreset } from "./presets";
 import { ChoiceButton } from "@/components/ui/ChoiceButton";
 import { ChosenMark, ModeIcon } from "./AppearanceOptionParts";
+import { flexBox, iconStyle } from "@/components/ui/recipes";
 
 const CLASS_NAMES = {
   modeGrid: appearanceDrawerStyles.options({ columns: 2 }),
   scaleGrid: appearanceDrawerStyles.options({ columns: 3 }),
-  palette: "flex items-center gap-3",
+  palette: flexBox({ gap: "3" }),
   swatches: "flex -space-x-1",
   paletteName: "font-medium leading-tight",
-  paletteMark: "h-4 w-4 shrink-0 text-primary",
+  paletteMark: iconStyle({ tone: "primary", shrink: true }),
   fontName: "text-sm font-medium",
   fontSample: appearanceDrawerStyles.hint({ size: "sm" }),
   fontMark: "h-4 w-4 text-primary",

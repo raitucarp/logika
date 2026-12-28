@@ -7,7 +7,7 @@ import type { TopicContent, TopicFor } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { topicOrnament } from "@/data/ornaments";
 import { BUTTON_TYPE, ICON_SIZES, NEW_TAB_LINK } from "@/components/ui/attributes";
-import { container, coverImage, eyebrow, heading, surface, text } from "@/components/ui/recipes";
+import { container, coverImage, eyebrow, flexBox, heading, surface, text } from "@/components/ui/recipes";
 import { trackActivity } from "@/lib/analytics/activity";
 import { ExcerptText, LearnBlock, SourceExcerpts } from "./LearnMoreParts";
 import { learnMore as learnMoreStyles } from "./LearnMoreFormat.styles";
@@ -22,7 +22,7 @@ const CLASS_NAMES = {
   eyebrow: eyebrow(),
   title: heading({ level: "format", spacing: "normal" }),
   intro: text({ leading: "none", className: "mt-2" }),
-  sourceLinks: "flex flex-wrap items-center gap-2.5",
+  sourceLinks: flexBox({ wrap: true, gap: "2.5" }),
   bannerFrame: surface({ padding: "frame", clip: true }),
   banner: coverImage({ height: "banner", rounded: "2xl" }),
   blocks: "mt-8 space-y-5",

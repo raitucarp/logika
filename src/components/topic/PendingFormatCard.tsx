@@ -2,7 +2,7 @@ import React from "react";
 import { PiHourglassMediumBold } from "react-icons/pi";
 import type { FormatDefinition, SectionNode } from "@/data/catalog";
 import { ICON_SIZES } from "@/components/ui/attributes";
-import { cardFooter, coverImage, heading } from "@/components/ui/recipes";
+import { cardFooter, coverImage, heading, iconStyle } from "@/components/ui/recipes";
 import { joinClassNames } from "@/lib/class-names";
 import pagesCopy from "@/data/copy/pages.json";
 import { FORMAT_ICONS, getFormatCardImage } from "./format-card-meta";
@@ -20,7 +20,7 @@ const PICTURE_FORMAT = "landing";
 const CLASS_NAMES = {
   card: gridStyles.pendingCard(),
   image: coverImage({ className: gridStyles.pendingImage() }),
-  formatIcon: "h-3.5 w-3.5 text-amber-300",
+  formatIcon: iconStyle({ size: "3.5", tone: "amber" }),
   title: heading({ level: "sm", className: "leading-snug" }),
   footer: joinClassNames(cardFooter({ size: "sm" }), "text-[12px]"),
 } as const;

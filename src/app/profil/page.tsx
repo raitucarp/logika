@@ -3,18 +3,18 @@ import type { Metadata } from "next";
 import { PageFrame } from "@/components/PageFrame";
 import { PageMain } from "@/components/ui/PageMain";
 import { SkillTreeView } from "@/components/SkillTreeView";
-import { container, eyebrow } from "@/components/ui/recipes";
+import { container, eyebrow, heading } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import { SITE_ROUTES } from "@/data/routes";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 
 const { profil } = pagesCopy;
-const { metadataTitle, metadataDescription, eyebrow: eyebrowText, heading } = profil;
+const { metadataTitle, metadataDescription, eyebrow: eyebrowText, heading: headingText } = profil;
 const CLASS_NAMES = {
   main: container({ width: "6xl", pad: "page", className: "flex-1" }),
   heading: "mb-8",
   eyebrow: eyebrow({ layout: "text", tone: "gold", weight: "bold" }),
-  title: "mt-2 font-display text-4xl font-bold sm:text-5xl",
+  title: heading({ level: "display", spacing: "normal" }),
 } as const;
 
 /**
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 const ProfileHeading = () => (
   <header className={CLASS_NAMES.heading}>
     <span className={CLASS_NAMES.eyebrow}>{eyebrowText}</span>
-    <h1 className={CLASS_NAMES.title}>{heading}</h1>
+    <h1 className={CLASS_NAMES.title}>{headingText}</h1>
   </header>
 );
 

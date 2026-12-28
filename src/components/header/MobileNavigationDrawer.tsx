@@ -11,6 +11,7 @@ import { RouteIcon } from "@/components/navigation/RouteIcon";
 import navigationCopy from "@/data/copy/navigation.json";
 import { mobileNavigation as otherMobileNavigation } from "./MobileNavigationDrawer.styles";
 import type { DropdownSection } from "@/data/catalog";
+import { heading } from "@/components/ui/recipes";
 
 interface RenderPrimaryLinkItemInput {
   href: string;
@@ -24,7 +25,7 @@ const PANEL_HIDDEN = { x: "-100%" };
 const PANEL_SHOWN = { x: 0 };
 const PANEL_SPRING = { type: "spring", damping: 28, stiffness: 280 } as const;
 
-const TITLE_CLASS_NAME = "font-display text-xl font-bold";
+const TITLE_CLASS_NAME = heading({ level: "xl" });
 const PRIMARY_LINKS_CLASS_NAME = "mt-5 space-y-2";
 const TOPIC_ICON_SIZE = "small";
 

@@ -22,7 +22,7 @@ import {
   AlmanacAccordionTrigger,
   AppLink,
 } from "@/components/ui/primitives";
-import { container } from "@/components/ui/recipes";
+import { container, iconStyle } from "@/components/ui/recipes";
 import { READING_END } from "@/lib/analytics/watch-reading";
 import { joinClassNames } from "@/lib/class-names";
 import { conceptFootnote as conceptFootnoteStyles } from "./ConceptFootnote.styles";
@@ -38,7 +38,7 @@ const CLASS_NAMES = {
   root: joinClassNames(container({ width: "5xl" }), conceptFootnoteStyles.root()),
   concepts: "pt-4",
   trigger: "py-4",
-  triggerIcon: "h-4 w-4 shrink-0 text-primary",
+  triggerIcon: iconStyle({ tone: "primary", shrink: true }),
   note: "text-xs text-ink-muted",
 } as const;
 /** One item that opens and closes again. */

@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import { flexBox } from "./layout";
 
 /**
  * Small uppercase kicker above headings.
@@ -8,13 +9,14 @@ import { cva, type VariantProps } from "class-variance-authority";
  */
 export const eyebrow = cva("uppercase", {
   variants: {
-    layout: { icon: "inline-flex items-center gap-1.5", text: "" },
+    layout: { icon: flexBox({ display: "inlineFlex", gap: "1.5" }), text: "" },
     tone: {
       primary: "text-primary",
       secondary: "text-secondary",
       gold: "text-gold",
       muted: "text-ink-muted",
       inverse: "text-white/85",
+      inherit: "",
     },
     size: {
       xs: "text-[10px] tracking-wider",
@@ -23,6 +25,7 @@ export const eyebrow = cva("uppercase", {
       widest: "text-xs tracking-widest",
       md: "text-xs tracking-[0.18em]",
       wide: "text-xs tracking-[0.2em]",
+      label: "text-[12px] tracking-[0.14em]",
     },
     weight: { semibold: "font-semibold", bold: "font-bold" },
   },
@@ -39,6 +42,9 @@ export const heading = cva("font-display font-bold", {
       format: "text-3xl sm:text-5xl",
       section: "text-3xl sm:text-4xl",
       title: "text-2xl sm:text-3xl",
+      "2xl": "text-2xl",
+      xl: "text-xl",
+      lg: "text-lg",
       card: "text-xl sm:text-2xl leading-snug",
       sub: "text-lg leading-snug",
       sm: "text-base",
@@ -59,6 +65,7 @@ export const text = cva("", {
       secondary: "text-secondary",
       gold: "text-gold",
       inverse: "text-white",
+      inherit: "",
     },
     size: {
       "2xs": "text-[10px]",
@@ -75,3 +82,9 @@ export const text = cva("", {
 });
 
 export type TextVariants = VariantProps<typeof text>;
+
+/** An inline link inside running text. */
+export const textLink = cva("font-semibold text-primary underline underline-offset-4");
+
+/** The quiet italic line under the title of a poem or a stream of thought. */
+export const literarySubtitle = cva("mt-2 font-literary text-base italic text-ink-muted");

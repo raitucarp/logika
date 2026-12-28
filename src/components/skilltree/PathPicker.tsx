@@ -3,7 +3,7 @@
 import React from "react";
 import { GiPathDistance } from "react-icons/gi";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
-import { chip } from "@/components/ui/recipes";
+import { chip, flexBox, iconStyle } from "@/components/ui/recipes";
 import { LEARNING_PATHS, membersOfEntry } from "@/lib/curriculum/graph";
 import { UNDERSTOOD_LEVEL, entriesLevel, type MasteryLevel } from "@/lib/curriculum/mastery";
 import skilltreeCopy from "@/data/copy/skilltree.json";
@@ -13,8 +13,8 @@ const { paths: copy } = skilltreeCopy;
 const CLASS_NAMES = {
   root: "space-y-2",
   label: "flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink-muted",
-  labelIcon: "h-4 w-4 text-gold",
-  chips: "flex flex-wrap gap-1.5",
+  labelIcon: iconStyle({ tone: "gold" }),
+  chips: flexBox({ wrap: true, align: "none", gap: "1.5" }),
   progress: "text-xs text-ink-muted",
 } as const;
 

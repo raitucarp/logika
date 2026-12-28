@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { flexBox } from "@/components/ui/recipes";
 
 /** Parchment panels laid over the map; fixed paper colours, since the map is paper in both themes. */
 const parchment =
@@ -19,7 +20,7 @@ export const mapChrome = {
   legend: cva(
     `pointer-events-none absolute bottom-5 right-5 z-20 hidden flex-col gap-1.5 rounded-xl px-3.5 py-2.5 text-[12px] lg:flex ${parchment}`
   ),
-  legendRow: cva("flex items-center gap-2"),
+  legendRow: cva(flexBox()),
   legendLive: cva("h-3.5 w-3.5 rounded-full border-2 border-[#f6f0e4] bg-primary shadow-sm"),
   legendLocked: cva("h-3.5 w-3.5 rounded-full border-2 border-dashed border-[#8a7f6c] bg-[#efe8d8]"),
   legendRoute: cva("h-0 w-5 border-t-2 border-dashed border-[#b83b2a]"),

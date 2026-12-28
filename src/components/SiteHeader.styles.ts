@@ -1,9 +1,10 @@
 import { cva } from "class-variance-authority";
+import { flexBox, iconStyle } from "@/components/ui/recipes";
 
 export const siteHeader = {
   root: cva("sticky top-0 z-40 border-b border-line bg-canvas/88 backdrop-blur-md"),
   bar: cva("flex items-center justify-between gap-2.5 py-3"),
-  cluster: cva("flex shrink-0 items-center gap-2"),
+  cluster: cva(flexBox({ className: "shrink-0" })),
   /** Round hairline controls on the right (menu, theme toggle, appearance). */
   control: cva("flex h-9 shrink-0 cursor-pointer items-center rounded-full border border-line bg-surface", {
     variants: {
@@ -35,6 +36,6 @@ export const siteHeader = {
   statistic: cva("items-center gap-1 whitespace-nowrap", {
     variants: { kind: { points: "flex text-gold", streak: "hidden text-primary sm:flex" } },
   }),
-  statisticIcon: cva("h-3.5 w-3.5 shrink-0"),
+  statisticIcon: cva(iconStyle({ size: "3.5", shrink: true })),
   trophy: cva("hidden h-3.5 w-3.5 shrink-0 text-secondary sm:inline"),
 };

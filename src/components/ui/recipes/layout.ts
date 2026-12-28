@@ -66,3 +66,33 @@ export const cardFooter = cva("flex items-center justify-between border-t border
   },
   defaultVariants: { size: "md" },
 });
+
+/** A flex row (or column) of items: how they wrap, line up and how far apart they sit. */
+export const flexBox = cva("", {
+  variants: {
+    display: { flex: "flex", inlineFlex: "inline-flex" },
+    direction: { row: "", column: "flex-col" },
+    wrap: { true: "flex-wrap", false: "" },
+    align: { none: "", center: "items-center", start: "items-start" },
+    justify: { none: "", between: "justify-between" },
+    gap: { none: "", "1.5": "gap-1.5", "2": "gap-2", "2.5": "gap-2.5", "3": "gap-3", "4": "gap-4" },
+  },
+  defaultVariants: { display: "flex", direction: "row", wrap: false, align: "center", justify: "none", gap: "2" },
+});
+
+/** One column on phones that opens into a grid: `cards` for card lists, `split` for a 12-column hero. */
+export const responsiveGrid = cva("grid grid-cols-1", {
+  variants: {
+    layout: {
+      cards: "gap-5 md:grid-cols-2 lg:grid-cols-3",
+      split: "items-center gap-8 lg:grid-cols-12",
+    },
+  },
+  defaultVariants: { layout: "cards" },
+});
+
+/** A centred heading block above a format's content. */
+export const centeredHeader = cva("mx-auto mb-8 max-w-2xl text-center");
+
+/** A drawing layer that covers its box and may draw past the edges. */
+export const fullOverlay = cva("absolute inset-0 h-full w-full overflow-visible");

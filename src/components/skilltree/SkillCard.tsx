@@ -5,7 +5,7 @@ import { lowerFirst } from "lodash-es";
 import { PiArrowRightBold } from "react-icons/pi";
 import { ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
-import { button } from "@/components/ui/recipes";
+import { button, text } from "@/components/ui/recipes";
 import { RichMathText } from "@/components/RichMathText";
 import { getSectionUrl } from "@/data/catalog";
 import skilltreeCopy from "@/data/copy/skilltree.json";
@@ -20,7 +20,7 @@ const { skills: copy } = skilltreeCopy;
 const CLASS_NAMES = {
   root: "space-y-3 rounded-xl border border-line bg-elevated/60 p-3",
   chips: "flex flex-wrap items-center gap-1.5",
-  kind: "text-[11px] font-semibold text-ink-muted",
+  kind: text({ tone: "muted", size: "xs", leading: "none", weight: "semibold" }),
   titlePrefix: "text-[11px] font-semibold uppercase tracking-wider text-ink-muted",
   title: "font-display text-lg font-bold leading-tight",
   canDo: "text-sm font-semibold text-ink",

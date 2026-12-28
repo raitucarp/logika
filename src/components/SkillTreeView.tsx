@@ -10,7 +10,7 @@ import { useSkillTree } from "@/components/skilltree/useSkillTree";
 import { everySkillOf, ownedCountOf } from "@/lib/skills/skill-tree";
 import { BUTTON_TYPE, GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AlmanacButton } from "@/components/ui/primitives";
-import { surface, text } from "@/components/ui/recipes";
+import { heading, surface, text } from "@/components/ui/recipes";
 import skilltreeCopy from "@/data/copy/skilltree.json";
 import { trackActivity } from "@/lib/analytics/activity";
 import { useConsent } from "@/lib/analytics/hooks";
@@ -30,7 +30,7 @@ const CLASS_NAMES = {
   root: joinClassNames(GAMIFIED, "space-y-10"),
   tree: surface({ padding: "md" }),
   backup: surface({ variant: "inset", padding: "base", className: skillTreeViewStyles.backup() }),
-  backupTitle: "font-display text-lg font-bold",
+  backupTitle: heading({ level: "lg" }),
   backupDescription: text({ size: "sm", leading: "none", className: "mt-1" }),
   backupActions: "flex shrink-0 items-center gap-2.5",
   importStatus: text({ tone: "secondary", size: "sm", weight: "semibold", leading: "none", className: "mt-2" }),

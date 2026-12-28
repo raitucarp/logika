@@ -6,7 +6,7 @@ import { PageFrame } from "@/components/PageFrame";
 import { PageMain } from "@/components/ui/PageMain";
 import { ChapterProgressPanel } from "@/components/chapter/ChapterProgressPanel";
 import { JsonLinkedData } from "@/components/seo/JsonLinkedData";
-import { container } from "@/components/ui/recipes";
+import { container, heading } from "@/components/ui/recipes";
 import { OPENLOGIC_PARTS, getChapterBySlugs } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { chapterSeo } from "@/lib/seo/chapter-seo";
@@ -22,7 +22,7 @@ const { topicsHeading } = pagesCopy.chapter;
 const CLASS_NAMES = {
   main: container({ width: "6xl", pad: "toc", className: "flex-1 space-y-10" }),
   topics: "space-y-5",
-  topicsHeading: "font-display text-2xl font-bold",
+  topicsHeading: heading({ level: "2xl" }),
 } as const;
 
 const isLivePart = ({ status }: PartNode) => status === "live";

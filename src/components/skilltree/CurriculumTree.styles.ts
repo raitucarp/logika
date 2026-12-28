@@ -1,8 +1,9 @@
 import { cva } from "class-variance-authority";
+import { flexBox } from "@/components/ui/recipes";
 
 export const curriculumTree = {
   root: cva("space-y-5"),
-  header: cva("flex flex-wrap items-start justify-between gap-4"),
+  header: cva(flexBox({ wrap: true, align: "start", justify: "between", gap: "4" })),
   intro: cva("max-w-3xl space-y-1.5"),
   guide: cva("space-y-1 pt-0.5"),
   titleRow: cva("mb-1 flex items-center gap-2.5"),

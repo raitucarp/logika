@@ -9,6 +9,7 @@ import { cva } from "class-variance-authority";
 import { joinClassNames } from "@/lib/class-names";
 import { ICON_SIZES } from "./attributes";
 import navigationCopy from "@/data/copy/navigation.json";
+import { heading, text } from "@/components/ui/recipes";
 
 /** The highlighted item gets an accent wash and a solid inset ring: a 5% grey wash alone was 1.1:1 against the menu. */
 const dropdownItem = cva(
@@ -20,8 +21,8 @@ const sheet = {
     "fixed inset-y-0 right-0 z-50 w-full max-w-sm overflow-y-auto border-l border-line bg-surface p-6 shadow-2xl focus:outline-none"
   ),
   header: cva("flex items-start justify-between border-b border-line pb-4"),
-  title: cva("font-display text-xl font-bold"),
-  description: cva("mt-0.5 text-xs text-ink-muted"),
+  title: cva(heading({ level: "xl" })),
+  description: cva(text({ tone: "muted", size: "sm", leading: "none", className: "mt-0.5" })),
   body: cva("mt-6"),
   close: cva("cursor-pointer rounded-full p-2 hover:bg-black/5 dark:hover:bg-white/5"),
 };

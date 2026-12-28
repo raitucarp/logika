@@ -5,7 +5,7 @@ import { map, xor } from "lodash-es";
 import type { AssemblyStageVariant, TopicAssembly, TopicFor } from "@/data/topic-schema";
 import formatsUi from "@/data/copy/formats-ui.json";
 import { Assembly3DStage } from "@/components/Assembly3DStage";
-import { container, surface } from "@/components/ui/recipes";
+import { container, heading, surface } from "@/components/ui/recipes";
 import { trackActivity } from "@/lib/analytics/activity";
 import { AssemblyHeader, AssemblyProgress } from "./AssemblyHeader";
 import { AssemblyStepCard, PartCard } from "./AssemblyParts";
@@ -24,7 +24,7 @@ const CLASS_NAMES = {
   root: container({ width: "4xl", pad: "topSm" }),
   header: surface({ padding: "lg", className: "editorial-grid-bg space-y-5" }),
   parts: surface({ padding: "lg", className: "mt-8" }),
-  partsTitle: "mb-4 font-display text-xl font-bold",
+  partsTitle: heading({ level: "xl", className: "mb-4" }),
   partsGrid: "grid grid-cols-1 gap-3 sm:grid-cols-2",
   steps: "mt-8 space-y-4",
 } as const;
