@@ -1,5 +1,5 @@
 import React from "react";
-import { map, startsWith } from "lodash-es";
+import { isEmpty, map, startsWith } from "lodash-es";
 import { PageFrame } from "@/components/PageFrame";
 import { NEW_TAB_LINK } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
@@ -114,15 +114,16 @@ const DocumentSections = ({ children }: DocumentSectionsProps) => (
   <div className={documentPageStyles.sections()}>{children}</div>
 );
 
-/** A page of plain reading: a title, an opening line, and headed sections. */
+/** A page of plain reading: a title, an opening line, and headed sections, or its own content in their place. */
 export function DocumentPage({ copy: { hero, sections }, children }: DocumentPageProps) {
   const pageSections = map(sections, sectionOf);
+  const sectionList = isEmpty(sections) ? null : <DocumentSections>{pageSections}</DocumentSections>;
   return (
     <PageFrame>
       <DocumentMain>
         <DocumentHero {...hero} />
         {children}
-        <DocumentSections>{pageSections}</DocumentSections>
+        {sectionList}
       </DocumentMain>
     </PageFrame>
   );

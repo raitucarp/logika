@@ -3,6 +3,7 @@ import { filter, flatMap, map } from "lodash-es";
 import { glossaryEntryPathOf } from "@/components/glossary/glossary-addresses";
 import { getChapterUrl, getLiveSections, getSectionFormats, getSectionUrl, OPENLOGIC_PARTS } from "@/data/catalog";
 import { GLOSSARY_ENTRIES, type GlossaryEntry } from "@/data/glossary";
+import { RELEASES, releasePathOf, type Release } from "@/data/release-notes";
 import siteCopy from "@/data/copy/site.json";
 import type { ChapterNode, FormatDefinition, PartNode, SectionNode } from "@/data/catalog/types";
 
@@ -34,6 +35,7 @@ const CHAPTER_PRIORITY = 0.88;
 const TOPIC_PRIORITY = 0.85;
 const FORMAT_PRIORITY = 0.8;
 const GLOSSARY_ENTRY_PRIORITY = 0.6;
+const RELEASE_PRIORITY = 0.4;
 
 /**
  * No lastModified: stamping every entry with the build time told crawlers that all pages changed on every deploy, and
@@ -66,6 +68,9 @@ const topicEntriesOf = (section: SectionNode) => {
 
 const glossaryEntryOf = ({ id }: GlossaryEntry) => entryOf(glossaryEntryPathOf(id), "monthly", GLOSSARY_ENTRY_PRIORITY);
 
+/** A release page tells of one day and does not change after it. */
+const releaseEntryOf = ({ date }: Release) => entryOf(releasePathOf(date), "yearly", RELEASE_PRIORITY);
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const liveParts = filter(OPENLOGIC_PARTS, isLivePart);
   const staticEntries = map(STATIC_PAGES, staticEntryOf);
@@ -73,5 +78,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const chapterEntries = flatMap(liveParts, chapterEntriesOf);
   const topicEntries = flatMap(getLiveSections(), topicEntriesOf);
   const glossaryEntries = map(GLOSSARY_ENTRIES, glossaryEntryOf);
-  return [...staticEntries, ...partEntries, ...chapterEntries, ...topicEntries, ...glossaryEntries];
+  const releaseEntries = map(RELEASES, releaseEntryOf);
+  return [...staticEntries, ...partEntries, ...chapterEntries, ...topicEntries, ...glossaryEntries, ...releaseEntries];
 }

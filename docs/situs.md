@@ -20,4 +20,11 @@ Logo Logika adalah tanda ∴ (maka) dari tiga tetes tinta di atas daluang: dua p
 
 ## Catatan Rilis
 
-Halaman [Catatan Rilis](https://logika.raitucarp.name/catatan-rilis/) mencatat apa yang baru pada setiap hari rilis, beserta apa yang sekarang bisa kamu lakukan. Isinya ada di `src/data/copy/release-notes.json`, dan umpan RSS tersedia di [`/catatan-rilis/feed.xml`](https://logika.raitucarp.name/catatan-rilis/feed.xml).
+Halaman [Catatan Rilis](https://logika.raitucarp.name/catatan-rilis/) mencatat apa yang baru pada setiap hari rilis, dimulai dari yang terbaru. Setiap rilis punya halamannya sendiri, misalnya [`/catatan-rilis/2026-12-27/`](https://logika.raitucarp.name/catatan-rilis/2026-12-27/), berisi cerita lengkapnya, apa yang sekarang bisa kamu lakukan, dan daftar commit yang membangunnya, masing-masing tertaut ke GitHub. Umpan RSS tersedia di [`/catatan-rilis/feed.xml`](https://logika.raitucarp.name/catatan-rilis/feed.xml).
+
+Isinya ada di `src/data/copy/release-notes.json`, satu entri per hari:
+
+- `title`: judul pendek bergambar, paling banyak delapan kata, bukan daftar fitur.
+- `body`: Markdown sederhana, yaitu paragraf yang dipisah baris kosong, daftar berawalan `- `, `**tebal**`, `*miring*`, `` `kode` ``, dan `[tautan](/alamat/)`. Paragraf pertama tampil sendiri di halaman daftar dan hasil pencarian.
+- `items`: kalimat "Sekarang kamu bisa …", satu per butir.
+- `commits`: hash pendek dan subjek setiap commit, persis seperti di git.

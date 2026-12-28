@@ -1,8 +1,9 @@
 import { escape, head, join, map } from "lodash-es";
 import siteCopy from "@/data/copy/site.json";
 import releaseNotesCopy from "@/data/copy/release-notes.json";
-import { RELEASES, RELEASE_FEED_PATH, releaseAnchorOf, releaseTimeOf, type Release } from "@/data/release-notes";
+import { RELEASES, RELEASE_FEED_PATH, releasePathOf, releaseTimeOf, type Release } from "@/data/release-notes";
 import { SITE_ROUTES } from "@/data/routes";
+import { markdownHtmlOf, markdownListHtmlOf } from "@/lib/markdown/markdown-html";
 
 const { baseUrl } = siteCopy;
 const { title, description } = releaseNotesCopy.feed;
@@ -13,16 +14,15 @@ const FEED_URL = `${baseUrl}${RELEASE_FEED_PATH}`;
 const XML_DECLARATION = '<?xml version="1.0" encoding="UTF-8"?>';
 const FEED_OPENING = '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">';
 const LINE_BREAK = "\n";
-const WORD_SPACE = " ";
 
 const timeStampOf = (date: string) => releaseTimeOf(date).toUTCString();
 
-/** A feed reader shows one paragraph, so the points follow the release's own words. */
-const summaryOf = ({ body, items }: Release) => join([body, ...items], WORD_SPACE);
+/** Feed readers draw HTML, so the release reads as on its page: its paragraphs and lists, then its points. */
+const contentOf = ({ body, items }: Release) => `${markdownHtmlOf(body)}${markdownListHtmlOf(items)}`;
 
 const itemOf = (release: Release) => {
   const { date, title: releaseTitle } = release;
-  const link = `${PAGE_URL}#${releaseAnchorOf(date)}`;
+  const link = `${baseUrl}${releasePathOf(date)}`;
   return join(
     [
       "<item>",
@@ -30,7 +30,7 @@ const itemOf = (release: Release) => {
       `<link>${link}</link>`,
       `<guid isPermaLink="true">${link}</guid>`,
       `<pubDate>${timeStampOf(date)}</pubDate>`,
-      `<description>${escape(summaryOf(release))}</description>`,
+      `<description>${escape(contentOf(release))}</description>`,
       "</item>",
     ],
     ""

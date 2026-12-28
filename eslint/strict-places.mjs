@@ -6,6 +6,7 @@
 export const STRICT_PLACES = [
   "src/app/[part]",
   "src/app/bantuan",
+  "src/app/catatan-rilis",
   "src/app/error.tsx",
   "src/app/global-error.tsx",
   "src/app/jelajah",
@@ -97,11 +98,13 @@ export const STRICT_PLACES = [
   "src/components/header",
   "src/components/home",
   "src/components/map",
+  "src/components/markdown",
   "src/components/math",
   "src/components/navigation",
   "src/components/part",
   "src/components/privacy",
   "src/components/profile",
+  "src/components/release-notes",
   "src/components/review",
   "src/components/rich-math-text-parts.tsx",
   "src/components/rich-math-text-tokens.tsx",
@@ -114,5 +117,6 @@ export const STRICT_PLACES = [
   "src/components/ui",
   "src/components/use-claim-format-points.ts",
   "src/lib/analytics",
+  "src/lib/markdown",
   "src/lib/seo",
 ];
