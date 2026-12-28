@@ -1,6 +1,7 @@
+import "./globals.css";
 import React from "react";
 import type { Metadata } from "next";
-import { constant, map } from "lodash-es";
+import { constant, map, replace } from "lodash-es";
 import { match } from "ts-pattern";
 import { PageFrame } from "@/components/PageFrame";
 import { EmptySetSecret } from "@/components/errors/EmptySetSecret";
@@ -11,6 +12,9 @@ import { ICON_SIZES, IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
 import { button } from "@/components/ui/recipes";
 import errorsCopy from "@/data/copy/errors.json";
+import site from "@/data/copy/site.json";
+import { SITE_METADATA, SITE_VIEWPORT } from "@/data/copy/site-metadata";
+import { RootDocument } from "./root-document";
 
 type KnownVariant = "ghost" | "primary" | "outline";
 
@@ -22,7 +26,16 @@ interface RenderActionLinkInput {
 
 const copy = errorsCopy.notFound;
 
-export const metadata: Metadata = { title: copy.metaTitle, robots: { index: false, follow: true } };
+/*
+ * The 404 page is rendered outside the root layout, so it carries the site metadata itself. Its own title is the
+ * finished one: a title template never applies within the segment that declares it.
+ */
+export const metadata: Metadata = {
+  ...SITE_METADATA,
+  title: replace(site.titleTemplate, "%s", copy.metaTitle),
+  robots: { index: false, follow: true },
+};
+export const viewport = SITE_VIEWPORT;
 
 /** The empty set stands in for the middle digit: 4∅4. */
 const EMPTY_SET_GLYPH = "∅";
@@ -48,27 +61,30 @@ const renderActionLink = ({ href, label, variant }: RenderActionLinkInput) => {
 
 const actionLinks = map(copy.actions, renderActionLink);
 
-export default function NotFound() {
+/** The page for any address that does not exist; Next.js renders it in place of the root layout. */
+export default function GlobalNotFound() {
   const missingFormula = <MissingFormula prefix={copy.formulaPrefix} suffix={copy.formulaSuffix} />;
   return (
-    <PageFrame>
-      <ErrorScene
-        code={copy.code}
-        glyph={EMPTY_SET_GLYPH}
-        eyebrow={copy.eyebrow}
-        formula={missingFormula}
-        heading={copy.heading}
-        lead={copy.lead}
-        image={copy.image}
-        imageAlt={copy.imageAlt}
-        proofHeading={copy.proofHeading}
-        proof={copy.proof}
-        proofConclusion={copy.proofConclusion}
-        actions={actionLinks}
-      >
-        <NearestPages heading={copy.suggestHeading} />
-        <EmptySetSecret />
-      </ErrorScene>
-    </PageFrame>
+    <RootDocument>
+      <PageFrame>
+        <ErrorScene
+          code={copy.code}
+          glyph={EMPTY_SET_GLYPH}
+          eyebrow={copy.eyebrow}
+          formula={missingFormula}
+          heading={copy.heading}
+          lead={copy.lead}
+          image={copy.image}
+          imageAlt={copy.imageAlt}
+          proofHeading={copy.proofHeading}
+          proof={copy.proof}
+          proofConclusion={copy.proofConclusion}
+          actions={actionLinks}
+        >
+          <NearestPages heading={copy.suggestHeading} />
+          <EmptySetSecret />
+        </ErrorScene>
+      </PageFrame>
+    </RootDocument>
   );
 }

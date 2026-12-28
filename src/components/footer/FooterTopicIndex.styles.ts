@@ -17,8 +17,8 @@ export const footerTopicIndex = {
   chapterNo: cva("text-[11px] font-semibold uppercase tracking-wider text-secondary"),
   chapterTitle: cva("mt-0.5 font-display text-base font-bold text-ink"),
   list: cva("mt-3 space-y-2"),
-  item: cva("flex items-baseline gap-2.5"),
+  // The numbered topic items, their numbers and links are styled by `.footer-topic-list` in globals.css rather than
+  // by classes on each of them: the footer repeats them for every open topic on every page.
+  topicList: cva("footer-topic-list mt-3 space-y-2"),
   soonItem: cva("text-ink-muted"),
-  number: cva("w-5 shrink-0 text-right font-mono text-xs tabular-nums text-ink-muted"),
-  link: cva("text-ink-soft hover:text-primary hover:underline"),
 };

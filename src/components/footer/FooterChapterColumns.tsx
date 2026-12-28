@@ -22,7 +22,7 @@ interface ColumnFrameProps {
 /** A footer column: a small label, a heading, then its list, numbered when its items are. */
 function ColumnFrame({ label, heading, isNumbered, children }: ColumnFrameProps) {
   const list = isNumbered ? (
-    <ol className={footerTopicIndexStyles.list()}>{children}</ol>
+    <ol className={footerTopicIndexStyles.topicList()}>{children}</ol>
   ) : (
     <ul className={footerTopicIndexStyles.list()}>{children}</ul>
   );
@@ -40,15 +40,13 @@ interface SectionItemProps {
   readonly sectionNumber: number;
 }
 
-/** One open topic, numbered as on the home page. */
+/** One open topic, numbered as on the home page; its list's `.footer-topic-list` rule styles all three parts. */
 function SectionItem({ section, sectionNumber }: SectionItemProps) {
   const sectionUrl = getSectionUrl(section);
   return (
-    <li className={footerTopicIndexStyles.item()}>
-      <span className={footerTopicIndexStyles.number()}>{sectionNumber}</span>
-      <AppLink href={sectionUrl} className={footerTopicIndexStyles.link()}>
-        {section.title}
-      </AppLink>
+    <li>
+      <span>{sectionNumber}</span>
+      <AppLink href={sectionUrl}>{section.title}</AppLink>
     </li>
   );
 }

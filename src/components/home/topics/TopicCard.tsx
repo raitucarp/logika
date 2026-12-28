@@ -1,8 +1,8 @@
 import React from "react";
-import { GiSparkles } from "react-icons/gi";
 import { PiArrowRightBold } from "react-icons/pi";
-import { GAMIFIED, ICON_SIZES, IS_HIDDEN_FROM_READERS, LAZY_LOADING } from "@/components/ui/attributes";
+import { GAMIFIED, ICON_SIZES, LAZY_LOADING } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
+import { MaskIcon } from "@/components/ui/MaskIcon";
 import { coverImage, imageScrim, pill, surface } from "@/components/ui/recipes";
 import pagesCopy from "@/data/copy/pages.json";
 import { joinClassNames } from "@/lib/class-names";
@@ -16,6 +16,8 @@ const { topicCardCta: topicCardAction, pointsPrefix, pointsUnit } = pagesCopy.ho
 const CARD_CLASS_NAME = surface({ interactive: true, clip: true, className: topicCardStyles.root() });
 const COVER_CLASS_NAME = coverImage({ height: "fill" });
 const TAG_CLASS_NAME = joinClassNames(pill({ tone: "onImageMuted" }), topicCardStyles.tag());
+/** Every topic card shows it, so it is a CSS mask rather than a repeated inline path. */
+const POINTS_ICON = "sparkles";
 
 interface TextbookTermProps {
   readonly term?: string;
@@ -57,7 +59,7 @@ function TopicFooter({ points }: Pick<TopicCardData, "points">) {
         {topicCardAction} <PiArrowRightBold className={ICON_SIZES.sm} />
       </span>
       <span className={topicCardStyles.points({ className: GAMIFIED })}>
-        <GiSparkles className={ICON_SIZES.sm} aria-hidden={IS_HIDDEN_FROM_READERS} />
+        <MaskIcon name={POINTS_ICON} className={ICON_SIZES.sm} />
         {pointsLine}
       </span>
     </div>

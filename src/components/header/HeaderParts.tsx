@@ -2,13 +2,12 @@
 
 import React from "react";
 import { match } from "ts-pattern";
-import type { IconType } from "react-icons";
-import { GiTrophyCup, GiCampfire, GiSparkles } from "react-icons/gi";
 import { PiSunDuotone, PiMoonStarsDuotone } from "react-icons/pi";
 import { formatPointCount } from "@/lib/gamification/points";
 import type { ColorMode } from "@/store/atoms";
 import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
+import { MaskIcon, type MaskIconName } from "@/components/ui/MaskIcon";
 import navigationCopy from "@/data/copy/navigation.json";
 import { SITE_ROUTES } from "@/data/routes";
 import { RouteIcon } from "@/components/navigation/RouteIcon";
@@ -31,7 +30,13 @@ const CLASS_NAMES = {
   streak: siteHeaderStyles.statistic({ kind: "streak" }),
   divider: "opacity-30 hidden sm:inline",
   sunIcon: "h-4 w-4 text-gold",
+  statisticIcon: siteHeaderStyles.statisticIcon(),
+  trophy: siteHeaderStyles.trophy(),
 } as const;
+/** The header counts repeat on every page, so their icons are CSS masks rather than inline paths. */
+const POINTS_ICON = "sparkles";
+const STREAK_ICON = "campfire";
+const RANK_ICON = "trophy-cup";
 
 /** The logo: two sets that overlap. */
 /** The mark: "therefore" (∴) in three drops of ink, two premises below and the conclusion above. The view box hugs
@@ -99,15 +104,15 @@ interface HeaderStatisticsProps {
 }
 
 interface StatisticProps {
-  readonly icon: IconType;
+  readonly icon: MaskIconName;
   readonly line: string;
   readonly className: string;
 }
 
 /** One count in the header: its icon, then the number and unit. */
-const Statistic = ({ icon: Icon, line, className }: StatisticProps) => (
+const Statistic = ({ icon, line, className }: StatisticProps) => (
   <span className={className}>
-    <Icon className={siteHeaderStyles.statisticIcon()} /> {line}
+    <MaskIcon name={icon} className={CLASS_NAMES.statisticIcon} /> {line}
   </span>
 );
 
@@ -120,10 +125,10 @@ export function HeaderStatistics({ rankTitle, totalXp, streakDays }: HeaderStati
   const streakLine = `${streakDays} ${streakUnit}`;
   return (
     <AppLink href={SITE_ROUTES.profile} className={CLASS_NAMES.statistics} title={rankHint}>
-      <Statistic icon={GiSparkles} line={pointsLine} className={CLASS_NAMES.points} />
+      <Statistic icon={POINTS_ICON} line={pointsLine} className={CLASS_NAMES.points} />
       <StatisticsDivider />
-      <Statistic icon={GiCampfire} line={streakLine} className={CLASS_NAMES.streak} />
-      <GiTrophyCup className={siteHeaderStyles.trophy()} />
+      <Statistic icon={STREAK_ICON} line={streakLine} className={CLASS_NAMES.streak} />
+      <MaskIcon name={RANK_ICON} className={CLASS_NAMES.trophy} />
     </AppLink>
   );
 }

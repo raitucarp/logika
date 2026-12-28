@@ -2,12 +2,12 @@
 
 import React from "react";
 import { motion } from "motion/react";
-import { GiSparkles } from "react-icons/gi";
 import { PiCheckCircleFill } from "react-icons/pi";
 import { getSectionUrl, type FormatDefinition, type SectionNode } from "@/data/catalog";
 import { formatPoints } from "@/lib/gamification";
 import { GAMIFIED, ICON_SIZES } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
+import { MaskIcon } from "@/components/ui/MaskIcon";
 import { cardFooter, coverImage, heading } from "@/components/ui/recipes";
 import { joinClassNames } from "@/lib/class-names";
 import pagesCopy from "@/data/copy/pages.json";
@@ -22,6 +22,8 @@ const CARD_HOVER = { y: -3 };
 const CARD_SPRING = { type: "spring", stiffness: 320, damping: 24 } as const;
 const DEFAULT_OBJECT_POSITION = "object-center";
 const INDEX_DIGITS = 2;
+/** Every format card shows it, so it is a CSS mask rather than a repeated inline path. */
+const POINTS_ICON = "sparkles";
 
 const CLASS_NAMES = {
   formatIcon: "h-3.5 w-3.5 text-amber-300",
@@ -95,7 +97,7 @@ function FormatCardFooter({ section, format }: FormatCardFooterProps) {
   return (
     <div className={CLASS_NAMES.footer}>
       <span className={otherTopicTableOfContentsGrid.xp({ className: GAMIFIED })}>
-        <GiSparkles className={ICON_SIZES.xs} /> {pointsLine}
+        <MaskIcon name={POINTS_ICON} className={ICON_SIZES.xs} /> {pointsLine}
       </span>
       <span className={CLASS_NAMES.minutes}>{minutesLine}</span>
     </div>

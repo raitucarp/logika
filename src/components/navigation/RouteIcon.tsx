@@ -1,5 +1,5 @@
 import React from "react";
-import { IS_HIDDEN_FROM_READERS } from "@/components/ui/attributes";
+import { MaskIcon } from "@/components/ui/MaskIcon";
 import { routeLookOf } from "./route-looks";
 import { routeIcon } from "./RouteIcon.styles";
 
@@ -11,9 +11,12 @@ interface RouteIconProps {
   readonly className?: string;
 }
 
-/** The icon of the page a link leads to; it decorates the link's own words, so readers skip it. */
+/**
+ * The icon of the page a link leads to; it decorates the link's own words, so readers skip it. It is drawn as a CSS
+ * mask: the header and footer repeat these links on every page, and an inline path would ride along each time.
+ */
 export function RouteIcon({ href, size, className }: RouteIconProps) {
-  const { icon: Icon, tone } = routeLookOf(href);
+  const { mask, tone } = routeLookOf(href);
   const iconClassName = routeIcon({ tone, size, className });
-  return <Icon className={iconClassName} aria-hidden={IS_HIDDEN_FROM_READERS} />;
+  return <MaskIcon name={mask} className={iconClassName} />;
 }
