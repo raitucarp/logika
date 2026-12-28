@@ -38,12 +38,12 @@ Setiap push ke cabang `main` otomatis membangun dan menerbitkan situs ke GitHub 
 | Dokumen                                                       | Isi                                                                                 |
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | [Materi dan bentuk belajar](docs/materi.md)                   | Daftar bab dan bagian yang terbuka, ke-17 bentuk materi, permainan, dan halaman bab |
-| [Kamus Simbol dan Ulang Ingat](docs/kamus-simbol.md)          | Dek per bab, halaman entri, rumus panjang, gambar, dan jadwal Ulang Ingat           |
+| [Kamus Simbol dan Ulang Ingat](docs/kamus-simbol.md)          | Dek per bab, halaman entri, dan jadwal Ulang Ingat                                  |
 | [Gamifikasi](docs/gamifikasi.md)                              | Poin, lencana, gelar, Pohon Kemahiran, kalender belajar, dan graf kurikulum         |
-| [Izin dan pencatatan aktivitas](docs/privasi-dan-analitik.md) | Kartu izin, event yang dicatat, dan cara mengganti layanan statistik                |
-| [Tampilan dan bobot situs](docs/situs.md)                     | Jejak halaman, ikon, bobot halaman, logo, dan Catatan Rilis                         |
-| [Pengembangan](docs/pengembangan.md)                          | Teknologi, semua perintah, hook git, struktur folder, dan panduan menulis kode      |
-| [Pengujian](docs/pengujian.md)                                | Test unit, snapshot, end-to-end, gambar acuan, dan variabel lingkungannya           |
+| [Izin dan pencatatan aktivitas](docs/privasi-dan-analitik.md) | Kartu izin dan apa yang dicatat                                                     |
+| [Tampilan situs](docs/situs.md)                               | Jejak halaman, ikon, teks alternatif gambar, logo, dan Catatan Rilis                |
+| [Pengembangan](docs/pengembangan.md)                          | Teknologi, perintah, struktur folder, dan panduan menulis kode                      |
+| [Pengujian](docs/pengujian.md)                                | Test unit, end-to-end, dan gambar acuan                                             |
 
 ## Ikut belajar dan berkontribusi
 
