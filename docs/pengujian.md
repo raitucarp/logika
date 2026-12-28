@@ -9,4 +9,4 @@
   - `E2E_RERUN=1` mengulang tes yang sudah lolos;
   - `E2E_ALL_FORMATS=1` membuka ke-17 format di setiap bagian;
   - `npx playwright test --last-failed --trace on` menelusuri kegagalan.
-- Alur terbit otomatis menjalankan lint dan test sebelum membangun situs.
+- Alur terbit otomatis menjalankan lint dan test sebelum membangun situs, lalu memeriksa diorama dan halaman 404 hasil build sebelum terbit.

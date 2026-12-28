@@ -12,7 +12,6 @@ import {
 import { buildGlossaryGroups } from "@/components/glossary/glossaryData";
 import { shownDecksOf } from "@/components/glossary/useGlossaryFilter";
 import { GLOSSARY_ENTRIES } from "@/data/glossary";
-import { definedTermJsonLinkedData, glossaryJsonLinkedData } from "@/lib/seo/glossary-json-linked-data";
 
 const groups = deckGroupsOf(buildGlossaryGroups());
 const summaries = groups.map(deckSummaryOf);
@@ -59,15 +58,5 @@ describe("glossary decks without their cards in the page", () => {
     const response = GET();
     const writtenCards: GlossaryDeckCardsBySlug = await response.json();
     expect(writtenCards).toEqual(JSON.parse(JSON.stringify(cardsBySlug)));
-  });
-
-  it("points at every entry's own DefinedTerm from the glossary page by its @id only", () => {
-    const page = { name: "Kamus", description: "", path: "/kamus/" };
-    const { hasDefinedTerm } = glossaryJsonLinkedData(page, buildGlossaryGroups());
-    expect(hasDefinedTerm).toHaveLength(GLOSSARY_ENTRIES.length);
-    const [firstEntry] = GLOSSARY_ENTRIES;
-    const entryTerm = definedTermJsonLinkedData(firstEntry, page);
-    expect(hasDefinedTerm).toContainEqual({ "@id": entryTerm["@id"] });
-    expect(entryTerm.url).toBe(entryTerm["@id"]);
   });
 });

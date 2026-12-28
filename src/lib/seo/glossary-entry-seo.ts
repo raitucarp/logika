@@ -12,7 +12,7 @@ import { normalizeInlineLatex } from "@/components/math/latex-normalizer";
 import pagesCopy from "@/data/copy/pages.json";
 import type { SymbolEntry, TermEntry } from "@/data/glossary";
 import { SITE_ROUTES } from "@/data/routes";
-import { definedTermJsonLinkedData } from "./glossary-json-linked-data";
+import { GLOSSARY_PLACE, definedTermJsonLinkedData } from "./glossary-json-linked-data";
 import { breadcrumbJsonLinkedData, type Crumb } from "./json-linked-data";
 import { buildPageMetadata } from "./page-metadata";
 import { HOME_CRUMB, crumbOf, pageLinkOf } from "./route-seo-copy";
@@ -23,7 +23,6 @@ const NAME_PLACEHOLDER = "{name}";
 const SYMBOL_PLACEHOLDER = "{symbol}";
 /** Search engines show about this many characters of a description. */
 const DESCRIPTION_LENGTH = { length: 158 } as const;
-const GLOSSARY_PLACE = { name: glossaryName, path: SITE_ROUTES.glossary } as const;
 
 /** Home, the glossary, the chapter's deck, then this entry. */
 export const glossaryEntryCrumbs = ({ card, group }: GlossaryEntryPlace): readonly Crumb[] => {

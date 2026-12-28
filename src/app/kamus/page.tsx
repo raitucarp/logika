@@ -10,7 +10,7 @@ import { container, eyebrow, heading, text } from "@/components/ui/recipes";
 import navigationCopy from "@/data/copy/navigation.json";
 import pagesCopy from "@/data/copy/pages.json";
 import { SITE_ROUTES } from "@/data/routes";
-import { glossaryJsonLinkedData } from "@/lib/seo/glossary-json-linked-data";
+import { GLOSSARY_PLACE, glossaryJsonLinkedData } from "@/lib/seo/glossary-json-linked-data";
 import { breadcrumbJsonLinkedData } from "@/lib/seo/json-linked-data";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { routeLookOf } from "@/components/navigation/route-looks";
@@ -24,7 +24,7 @@ const {
   heading: question,
   lead,
 } = pagesCopy.kamus;
-const PATH = "/kamus/";
+const { path: PATH } = GLOSSARY_PLACE;
 const INTRO_CLASS_NAME = "mb-10 max-w-3xl";
 const MAIN_CLASS_NAME = container({ pad: "page", className: "flex-1" });
 const EYEBROW_CLASS_NAME = eyebrow({ layout: "icon", weight: "bold" });
@@ -38,7 +38,7 @@ const DECK_SUMMARIES = map(deckGroupsOf(GROUPS), deckSummaryOf);
 const CRUMBS = [{ name: navigationCopy.sectionPage.breadcrumbHome, path: "/" }, { name: pageName }];
 const STRUCTURED_DATA = [
   breadcrumbJsonLinkedData(CRUMBS),
-  glossaryJsonLinkedData({ name: pageName, description, path: PATH }, GROUPS),
+  glossaryJsonLinkedData({ ...GLOSSARY_PLACE, description }, GROUPS),
 ];
 
 export const metadata: Metadata = buildPageMetadata({ title, description, path: PATH });
