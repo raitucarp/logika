@@ -45,7 +45,7 @@ function LockedSectionCard({ section, cardImage }: SectionCardViewProps) {
   return (
     <div className={sectionCardStyles.root(IS_LOCKED)}>
       <div className={sectionCardStyles.media(IS_LOCKED)}>
-        <img src={cardImage} alt={cardAlt} className={sectionCardStyles.image(IS_LOCKED)} />
+        <img src={cardImage} alt={cardAlt} title={cardAlt} className={sectionCardStyles.image(IS_LOCKED)} />
         <div className={sectionCardStyles.lockedOverlay()}>
           <span className={CLASS_NAMES.lockedQuest}>{questName}</span>
           <GiPadlock className={CLASS_NAMES.padlock} />
@@ -72,7 +72,7 @@ function LiveSectionCard({ section, cardImage }: SectionCardViewProps) {
   return (
     <AppLink href={sectionUrl} className={sectionCardStyles.root()}>
       <div className={sectionCardStyles.media()}>
-        <img src={cardImage} alt={cardAlt} className={sectionCardStyles.image()} />
+        <img src={cardImage} alt={cardAlt} title={cardAlt} className={sectionCardStyles.image()} />
         <div className={imageScrim()} />
         <span className={CLASS_NAMES.questTag}>
           <GiSparkles className={ICON_SIZES.xs} /> {questName}

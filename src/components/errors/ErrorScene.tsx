@@ -11,7 +11,7 @@ const CLASS_NAMES = {
   aside: "self-start lg:col-span-6",
 } as const;
 const CODE_MARK_ROLE = "img";
-const IMAGE_DECODING = "async";
+const SCENE_IMAGE = { decoding: "async", loading: LAZY_LOADING } as const;
 
 export interface ErrorSceneProps {
   readonly code: string;
@@ -91,13 +91,7 @@ type SceneFigureProps = Pick<ErrorSceneProps, "image" | "imageAlt">;
 const SceneFigure = ({ image, imageAlt }: SceneFigureProps) => (
   <figure className={errorSceneStyles.figure()}>
     <div className={errorSceneStyles.frame()}>
-      <img
-        src={image}
-        alt={imageAlt}
-        className={errorSceneStyles.image()}
-        decoding={IMAGE_DECODING}
-        loading={LAZY_LOADING}
-      />
+      <img src={image} alt={imageAlt} title={imageAlt} {...SCENE_IMAGE} className={errorSceneStyles.image()} />
     </div>
   </figure>
 );

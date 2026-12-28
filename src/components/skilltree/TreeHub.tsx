@@ -127,7 +127,7 @@ const RuneDial = ({ turn }: RuneDialProps) => (
 
 const HubPicture = () => (
   <div className={treeHubStyles.frame()} style={FRAME_STYLE}>
-    <img src={HUB_IMAGE} alt={tree.hubImageAlt} className={treeHubStyles.image()} />
+    <img src={HUB_IMAGE} alt={tree.hubImageAlt} title={tree.hubImageAlt} className={treeHubStyles.image()} />
   </div>
 );
 

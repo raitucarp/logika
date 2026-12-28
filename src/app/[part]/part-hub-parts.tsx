@@ -43,7 +43,7 @@ function PartHeroImage({ heroImage, title }: PartHeroImageProps) {
   const heroAlt = imageAltOf(heroImage, title);
   return (
     <HeroColumn className={CLASS_NAMES.heroMedia}>
-      <img src={heroImage} alt={heroAlt} className={partHubStyles.heroImage()} />
+      <img src={heroImage} alt={heroAlt} title={heroAlt} className={partHubStyles.heroImage()} />
     </HeroColumn>
   );
 }

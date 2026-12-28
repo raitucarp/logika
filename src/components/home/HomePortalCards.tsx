@@ -41,7 +41,13 @@ const CLASS_NAMES = {
  */
 const MapCard = () => (
   <AppLink href={SITE_ROUTES.map} className={CLASS_NAMES.mapCard}>
-    <img src={portal.mapImage} alt={portal.mapImageAlt} loading={LAZY_LOADING} className={CLASS_NAMES.mapImage} />
+    <img
+      src={portal.mapImage}
+      alt={portal.mapImageAlt}
+      title={portal.mapImageAlt}
+      loading={LAZY_LOADING}
+      className={CLASS_NAMES.mapImage}
+    />
     <div className={homePortalStyles.mapScrim()} />
     <div className={homePortalStyles.mapBody()}>
       <span className={homePortalStyles.mapBadge()}>

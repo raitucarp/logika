@@ -36,7 +36,7 @@ function TopicPicture({ heroImage, title }: TopicPictureProps) {
   const heroAlt = imageAltOf(heroImage, title);
   return (
     <HeroColumn className={CLASS_NAMES.heroMedia}>
-      <img src={heroImage} alt={heroAlt} className={CLASS_NAMES.heroImage} />
+      <img src={heroImage} alt={heroAlt} title={heroAlt} className={CLASS_NAMES.heroImage} />
     </HeroColumn>
   );
 }

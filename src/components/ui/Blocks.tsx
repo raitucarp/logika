@@ -51,7 +51,7 @@ interface PictureProps {
 }
 
 export const Picture = ({ source, description, className, loading }: PictureProps) => (
-  <img src={source} alt={description} className={className} loading={loading} />
+  <img src={source} alt={description} title={description} className={className} loading={loading} />
 );
 
 interface PlainButtonProps extends BlockProps {

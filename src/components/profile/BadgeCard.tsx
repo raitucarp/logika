@@ -66,7 +66,14 @@ function BadgeMedia({ badge, isEarned, isVeiled }: BadgeViewProps) {
   };
   return (
     <div className={badgesGalleryStyles.media()}>
-      <img src={image} alt={imageAlt} loading={LAZY_LOADING} onError={handleMissingImage} className={imageClassName} />
+      <img
+        src={image}
+        alt={imageAlt}
+        title={imageAlt}
+        loading={LAZY_LOADING}
+        onError={handleMissingImage}
+        className={imageClassName}
+      />
       <span className={badgesGalleryStyles.rarity({ rarity: rarity.id })}>{rarity.name}</span>
       <span className={badgesGalleryStyles.state({ state })}>
         <StateIcon className={ICON_SIZES.sm} /> {stateLabel}

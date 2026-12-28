@@ -36,7 +36,7 @@ type PartProps = { readonly part: PartNode };
 function PartCover({ part: { heroImage, realmName } }: PartProps) {
   if (!heroImage) return null;
   const coverAlt = imageAltOf(heroImage, `${imageAltPrefix} ${realmName}`);
-  return <img src={heroImage} alt={coverAlt} loading={LAZY_LOADING} className={CLASS_NAMES.cover} />;
+  return <img src={heroImage} alt={coverAlt} title={coverAlt} loading={LAZY_LOADING} className={CLASS_NAMES.cover} />;
 }
 
 const whenAvailable = () => (

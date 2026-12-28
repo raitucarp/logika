@@ -79,7 +79,7 @@ interface ParallaxStageProps {
 
 function ParallaxStage({ stageRef, children }: ParallaxStageProps) {
   return (
-    <div ref={stageRef} className={heroArtStyles.stage()} role={PICTURE_ROLE} aria-label={sceneAlt}>
+    <div ref={stageRef} className={heroArtStyles.stage()} role={PICTURE_ROLE} aria-label={sceneAlt} title={sceneAlt}>
       {children}
     </div>
   );

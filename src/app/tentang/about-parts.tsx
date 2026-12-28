@@ -42,7 +42,7 @@ const HeroLead = () => (
 const HeroPicture = () => (
   <div className={CLASS_NAMES.heroMedia}>
     <div className={CLASS_NAMES.heroFrame}>
-      <img src={hero.image} alt={hero.imageAlt} className={aboutStyles.heroImage()} />
+      <img src={hero.image} alt={hero.imageAlt} title={hero.imageAlt} className={aboutStyles.heroImage()} />
     </div>
   </div>
 );
