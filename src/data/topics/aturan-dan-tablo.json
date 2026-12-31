@@ -1,0 +1,1531 @@
+{
+  "sectionId": "prop-tab-rul",
+  "slug": "aturan-dan-tablo",
+  "partSlug": "logika-proposisional",
+  "chapterSlug": "tablo",
+  "title": "Lentera Emas, Lentera Nila di Lorong Karst",
+  "originalTitle": "Rules and Tableaux",
+  "texPath": "content/first-order-logic/tableaux/rules-and-proofs.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/tableaux/rules-and-proofs.tex",
+  "concepts": [
+    {
+      "id": "tr-survey",
+      "kind": "Penjelasan",
+      "label": "Tablo: Survei Kemungkinan",
+      "formula": "\\text{tablo} \\;=\\; \\text{survei sistematis semua cara sebuah formula bisa benar atau salah dalam suatu valuasi}",
+      "summary": "Sebuah tablo adalah survei yang sistematis tentang semua cara sebuah formula bisa benar atau salah dalam suatu valuasi. Kita tidak menebak satu valuasi lalu berharap beruntung. Kita menelusuri setiap kemungkinan dengan aturan yang sama untuk semua orang, sehingga tak ada kemungkinan yang terlewat.",
+      "connectionNote": "Daeng Nompo tidak mencari satu lorong yang kebetulan tembus ke Kampung Berua. Ia menyusuri setiap lorong Sungai Pute yang mungkin, satu per satu, dengan perahu-perahu yang membawa lentera."
+    },
+    {
+      "id": "tr-signed",
+      "kind": "Definisi",
+      "label": "Formula Bertanda",
+      "formula": "\\mathbb{T}\\varphi \\quad \\text{atau} \\quad \\mathbb{F}\\varphi",
+      "summary": "Bahan dasar tablo adalah formula bertanda. Sebuah formula bertanda adalah pasangan yang terdiri atas satu nilai kebenaran dan satu formula, yaitu $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$. Tanda $\\mathbb{T}$ dan $\\mathbb{F}$ adalah nilai kebenaran benar dan salah yang sudah kita kenal dari valuasi.",
+      "connectionNote": "Setiap lentera di tiang perahu adalah satu formula bertanda: kaca berwarna emas untuk $\\mathbb{T}$, kaca berwarna nila untuk $\\mathbb{F}$, dan ukiran pada papan kayunya adalah formulanya."
+    },
+    {
+      "id": "tr-reading",
+      "kind": "Penjelasan",
+      "label": "Mungkin Benar, Mungkin Salah",
+      "formula": "\\mathbb{T}\\varphi: \\; \\varphi \\text{ mungkin benar}; \\qquad \\mathbb{F}\\varphi: \\; \\varphi \\text{ mungkin salah} \\qquad (\\text{dalam suatu valuasi})",
+      "summary": "Secara intuitif, $\\mathbb{T}\\varphi$ bisa dibaca “$\\varphi$ mungkin benar” dan $\\mathbb{F}\\varphi$ dibaca “$\\varphi$ mungkin salah”, dalam suatu valuasi. Kata mungkin penting: formula bertanda bukan pernyataan bahwa $\\varphi$ memang benar atau salah, melainkan sebuah andaian yang sedang diperiksa.",
+      "connectionNote": "Lentera nila yang digantung Daeng Nompo tidak berkata “kalimat ini salah”. Ia berkata “mari kita lihat apa jadinya kalau kalimat ini salah”."
+    },
+    {
+      "id": "tr-sign-not-connective",
+      "kind": "Penjelasan",
+      "label": "Catatan: Tanda Bukan Penghubung",
+      "formula": "\\mathbb{F}\\,\\lnot p_0 \\text{ formula bertanda}; \\qquad \\lnot\\,\\mathbb{F}\\,p_0 \\text{ dan } \\mathbb{T}\\,\\mathbb{F}\\,p_0 \\text{ bukan apa-apa}",
+      "summary": "Catatan di luar naskah, untuk mencegah salah baca. Tanda $\\mathbb{T}$ atau $\\mathbb{F}$ hanya dipasang sekali, di depan seluruh formula. Ia bukan penghubung seperti $\\lnot$: tanda tidak bisa muncul di dalam formula, tidak bisa ditumpuk, dan tidak bisa disambung dengan $\\land$. Sebaliknya, $\\mathbb{F}\\,\\lnot p_0$ sah: tanda $\\mathbb{F}$ di depan formula $\\lnot p_0$.",
+      "connectionNote": "Warna kaca adalah urusan lentera, bukan urusan ukiran. Ukiran boleh berisi kata tidak, tetapi warna tidak bisa diukir ke dalam papan."
+    },
+    {
+      "id": "tr-tree",
+      "kind": "Penjelasan",
+      "label": "Pohon yang Tumbuh ke Bawah",
+      "formula": "\\text{akar di atas} \\;\\longrightarrow\\; \\text{cabang ke bawah}; \\qquad \\text{cabang} = \\text{jalur dari akar sampai ujung}",
+      "summary": "Formula-formula bertanda dalam tablo disusun menjadi sebuah pohon yang tumbuh ke bawah. Akarnya di atas, dan pohon melebar ke bawah setiap kali sebuah aturan membelahnya. Satu cabang adalah jalur dari akar di puncak sampai ke salah satu ujung di bawah.",
+      "connectionNote": "Dermaga adalah akar. Sungai Pute mengalir ke hilir dan bercabang di antara menara-menara karst. Rute satu perahu dari dermaga sampai tempatnya berhenti adalah satu cabang."
+    },
+    {
+      "id": "tr-assumption",
+      "kind": "Definisi",
+      "label": "Asumsi di Pucuk Pohon",
+      "formula": "\\mathbb{S}_1\\varphi_1, \\; \\dots, \\; \\mathbb{S}_n\\varphi_n \\qquad (\\mathbb{S}_i \\in \\{\\mathbb{T}, \\mathbb{F}\\})",
+      "summary": "Setiap formula bertanda dalam tablo adalah salah satu dari dua jenis. Ia sebuah asumsi, dan semua asumsi didaftar di paling atas pohon, satu di bawah yang lain. Atau ia diperoleh dari sebuah formula bertanda di atasnya lewat salah satu aturan inferensi.",
+      "connectionNote": "Lentera-lentera yang digantung di dermaga sebelum perahu berangkat adalah asumsi. Semua lentera lain baru boleh dipasang di perjalanan, dan masing-masing harus berasal dari lentera yang sudah ada di tiang."
+    },
+    {
+      "id": "tr-two-rules",
+      "kind": "Penjelasan",
+      "label": "Dua Aturan untuk Setiap Penghubung Utama",
+      "formula": "\\lnot: \\; \\mathbb{T}{\\lnot}, \\mathbb{F}{\\lnot} \\qquad \\land: \\; \\mathbb{T}{\\land}, \\mathbb{F}{\\land} \\qquad \\lor: \\; \\mathbb{T}{\\lor}, \\mathbb{F}{\\lor} \\qquad \\to: \\; \\mathbb{T}{\\to}, \\mathbb{F}{\\to}",
+      "summary": "Ada dua aturan untuk setiap penghubung yang mungkin menjadi penghubung utama sebuah formula: satu untuk tanda $\\mathbb{T}$, satu untuk tanda $\\mathbb{F}$. Penghubung utama adalah penghubung yang terakhir dipasang ketika formula itu dirakit, misalnya $\\to$ pada $(p_0 \\land p_1) \\to p_2$. Aturannya sendiri diberikan di bagian berikutnya.",
+      "connectionNote": "Untuk setiap jenis ukiran ada dua cara membuka lentera: satu bila kacanya emas, satu bila kacanya nila."
+    },
+    {
+      "id": "tr-branching",
+      "kind": "Penjelasan",
+      "label": "Aturan yang Bercabang dan yang Memanjang",
+      "formula": "\\text{memanjang: } \\frac{\\mathbb{T}(\\varphi \\land \\psi)}{\\mathbb{T}\\varphi, \\; \\mathbb{T}\\psi} \\qquad \\text{bercabang: } \\frac{\\mathbb{F}(\\varphi \\land \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{F}\\psi}",
+      "summary": "Sebagian aturan membolehkan pohon bercabang menjadi dua. Sebagian lagi hanya menambahkan formula bertanda ke ujung cabang yang sedang ditelusuri. Contoh dari bagian berikutnya: $\\mathbb{T}(\\varphi \\land \\psi)$ menambahkan $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$ ke cabang yang sama, sedangkan $\\mathbb{F}(\\varphi \\land \\psi)$ membelah cabang menjadi $\\mathbb{F}\\varphi$ di satu sisi dan $\\mathbb{F}\\psi$ di sisi lain.",
+      "connectionNote": "Ada lentera yang cukup dibuka menjadi dua lentera di tiang yang sama. Ada lentera yang memaksa perahu membelah diri di pertigaan, satu perahu ke kiri dan satu ke kanan."
+    },
+    {
+      "id": "tr-anywhere",
+      "kind": "Penjelasan",
+      "label": "Boleh Memakai Formula Mana Saja di Cabang",
+      "formula": "\\text{aturan boleh diterapkan pada formula bertanda mana pun di jalur dari akar sampai titik penerapan}",
+      "summary": "Sebuah aturan boleh diterapkan, dan sering kali harus diterapkan, bukan pada formula bertanda yang tepat di atasnya, melainkan pada formula bertanda mana saja di cabang itu, dari akar sampai tempat aturan itu dipakai. Yang tidak boleh hanyalah memakai formula dari cabang lain.",
+      "connectionNote": "Perahu membawa semua lentera yang pernah digantung sejak dermaga. Daeng Nompo boleh membuka lentera yang paling atas, bukan hanya yang paling bawah. Tetapi ia tak bisa membuka lentera milik perahu lain."
+    },
+    {
+      "id": "tr-closed-branch",
+      "kind": "Definisi",
+      "label": "Cabang Tertutup",
+      "formula": "\\text{cabang tertutup} \\iff \\text{memuat } \\mathbb{T}\\varphi \\text{ dan } \\mathbb{F}\\varphi, \\;\\; \\text{atau } \\mathbb{F}\\top, \\;\\; \\text{atau } \\mathbb{T}\\bot",
+      "summary": "Sebuah cabang tertutup bila ia memuat sekaligus $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk suatu formula $\\varphi$, atau memuat $\\mathbb{F}\\top$, atau memuat $\\mathbb{T}\\bot$. Cabang tertutup biasanya ditandai dengan $\\otimes$ di ujungnya. Cabang yang tidak tertutup disebut terbuka.",
+      "connectionNote": "Begitu sebuah perahu membawa dua lentera berukiran sama, satu emas dan satu nila, perahu itu ditambatkan di tebing karst terdekat dan lenteranya dipadamkan."
+    },
+    {
+      "id": "tr-joint",
+      "kind": "Penjelasan",
+      "label": "Cabang sebagai Kemungkinan Bersama",
+      "formula": "\\text{satu cabang} = \\text{satu kemungkinan bersama}; \\qquad \\mathbb{T}\\varphi \\text{ dan } \\mathbb{F}\\varphi \\text{ tidak mungkin bersama}",
+      "summary": "Menurut tafsiran intuitifnya, setiap cabang melukiskan satu kemungkinan bersama: semua formula bertanda di cabang itu terjadi sekaligus. Tetapi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ tidak mungkin terjadi bersama, $\\bot$ tidak mungkin benar, dan $\\top$ tidak mungkin salah. Jadi bila sebuah cabang tertutup, kemungkinan yang dilukiskannya sudah disingkirkan.",
+      "connectionNote": "Satu perahu, satu kemungkinan. Semua lentera di tiangnya harus menyala bersama. Perahu yang menuntut satu kalimat benar sekaligus salah tidak menggambarkan keadaan apa pun."
+    },
+    {
+      "id": "tr-closed-tableau",
+      "kind": "Definisi",
+      "label": "Tablo Tertutup",
+      "formula": "\\text{tablo tertutup} \\iff \\text{setiap cabangnya tertutup}",
+      "summary": "Sebuah tablo tertutup bila setiap cabangnya tertutup. Tablo tertutup menyingkirkan semua kemungkinan untuk sekaligus membuat setiap asumsi bertanda $\\mathbb{T}$ benar dan setiap asumsi bertanda $\\mathbb{F}$ salah.",
+      "connectionNote": "Survei selesai dengan kabar penting bila semua perahu tertambat di tebing: tak ada satu pun keadaan yang cocok dengan lentera-lentera dermaga."
+    },
+    {
+      "id": "tr-for-phi",
+      "kind": "Definisi",
+      "label": "Tablo Tertutup untuk φ",
+      "formula": "\\text{tablo tertutup untuk } \\varphi \\;=\\; \\text{tablo tertutup dengan asumsi tunggal } \\mathbb{F}\\varphi \\;\\;\\leadsto\\;\\; \\varphi \\text{ benar di setiap valuasi}",
+      "summary": "Tablo tertutup untuk $\\varphi$ adalah tablo tertutup yang asumsinya hanya satu, yaitu $\\mathbb{F}\\varphi$. Bila tablo semacam itu ada, semua kemungkinan bagi $\\varphi$ untuk salah sudah disingkirkan, jadi $\\varphi$ pasti benar di setiap valuasi. Dalam bahasa Bab 7, $\\varphi$ tautologi.",
+      "connectionNote": "Satu lentera nila di dermaga, lalu semua perahu tertambat: kalimat itu tak punya cara untuk salah, dan mercusuar di puncak karst boleh menyala emas."
+    },
+    {
+      "id": "tr-ex-lem",
+      "kind": "Contoh",
+      "label": "Pratinjau: Tablo Tertutup untuk p₀ ∨ ¬p₀",
+      "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(p_0 \\lor \\lnot p_0) & \\text{asumsi} \\\\ 2. & \\mathbb{F}\\,p_0 & \\mathbb{F}{\\lor}\\ 1 \\\\ 3. & \\mathbb{F}\\,\\lnot p_0 & \\mathbb{F}{\\lor}\\ 1 \\\\ 4. & \\mathbb{T}\\,p_0 & \\mathbb{F}{\\lnot}\\ 3 \\\\ & \\otimes & \\end{array}",
+      "summary": "Pratinjau yang memakai aturan dari bagian berikutnya. Mulai dari $\\mathbb{F}(p_0 \\lor \\lnot p_0)$. Aturan $\\mathbb{F}{\\lor}$ menambahkan $\\mathbb{F}p_0$ dan $\\mathbb{F}\\lnot p_0$. Aturan $\\mathbb{F}{\\lnot}$ pada baris 3 menambahkan $\\mathbb{T}p_0$. Kini cabang memuat $\\mathbb{F}p_0$ dan $\\mathbb{T}p_0$, jadi tertutup. Hanya ada satu cabang, jadi tablonya tertutup, dan $p_0 \\lor \\lnot p_0$ benar di setiap valuasi.",
+      "connectionNote": "Survei malam pertama: “perahu bisa masuk Berua atau tidak bisa masuk” diandaikan salah, dan satu-satunya perahu tertambat sebelum melewati tikungan pertama."
+    },
+    {
+      "id": "tr-ex-contra",
+      "kind": "Contoh",
+      "label": "Pratinjau: Tablo Tertutup dari 𝕋(p₀ ∧ ¬p₀)",
+      "formula": "\\begin{array}{rll} 1. & \\mathbb{T}\\,(p_0 \\land \\lnot p_0) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,p_0 & \\mathbb{T}{\\land}\\ 1 \\\\ 3. & \\mathbb{T}\\,\\lnot p_0 & \\mathbb{T}{\\land}\\ 1 \\\\ 4. & \\mathbb{F}\\,p_0 & \\mathbb{T}{\\lnot}\\ 3 \\\\ & \\otimes & \\end{array}",
+      "summary": "Contoh dari bagian Tablo, dipakai di sini sebagai pratinjau. Dengan asumsi $\\mathbb{T}(p_0 \\land \\lnot p_0)$, aturan $\\mathbb{T}{\\land}$ menambahkan $\\mathbb{T}p_0$ dan $\\mathbb{T}\\lnot p_0$, lalu $\\mathbb{T}{\\lnot}$ pada baris 3 menambahkan $\\mathbb{F}p_0$. Cabang tertutup. Artinya tak ada valuasi yang membuat $p_0 \\land \\lnot p_0$ benar.",
+      "connectionNote": "Ica menggantung lentera emas “air pasang dan air tidak pasang”. Perahunya tertambat di tikungan pertama: keadaan seperti itu tak pernah ada."
+    },
+    {
+      "id": "tr-ex-branch",
+      "kind": "Contoh",
+      "label": "Pratinjau: Dua Cabang yang Sama-Sama Tertutup",
+      "formula": "\\begin{array}{c} 1.\\ \\mathbb{T}\\,(p_0 \\to p_1) \\;\\; \\text{asumsi} \\\\ 2.\\ \\mathbb{T}\\,p_0 \\;\\; \\text{asumsi} \\\\ 3.\\ \\mathbb{F}\\,p_1 \\;\\; \\text{asumsi} \\\\ \\swarrow \\qquad\\qquad \\searrow \\\\ \\begin{array}{cc} 4.\\ \\mathbb{F}\\,p_0 \\;\\; \\mathbb{T}{\\to}\\ 1 \\quad & \\quad 4.\\ \\mathbb{T}\\,p_1 \\;\\; \\mathbb{T}{\\to}\\ 1 \\\\ \\otimes & \\otimes \\end{array} \\end{array}",
+      "summary": "Pratinjau dengan aturan bercabang. Asumsinya $\\mathbb{T}(p_0 \\to p_1)$, $\\mathbb{T}p_0$, dan $\\mathbb{F}p_1$. Aturan $\\mathbb{T}{\\to}$ diterapkan pada baris 1, bukan pada baris 3 yang tepat di atasnya, dan membelah pohon: $\\mathbb{F}p_0$ di kiri, $\\mathbb{T}p_1$ di kanan. Cabang kiri tertutup karena baris 2, cabang kanan tertutup karena baris 3. Tablo tertutup: tak ada valuasi yang membuat $p_0 \\to p_1$ dan $p_0$ benar tetapi $p_1$ salah.",
+      "connectionNote": "Pepatah tukang perahu, “kalau air pasang, perahu bisa masuk; air memang pasang”, diuji dengan lentera nila pada “perahu bisa masuk”. Kedua perahu yang lahir di pertigaan sama-sama tertambat."
+    },
+    {
+      "id": "tr-open",
+      "kind": "Contoh",
+      "label": "Pengayaan: Cabang yang Tetap Terbuka",
+      "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(p_0 \\to p_1) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,p_0 & \\mathbb{F}{\\to}\\ 1 \\\\ 3. & \\mathbb{F}\\,p_1 & \\mathbb{F}{\\to}\\ 1 \\\\ & \\text{terbuka} & \\end{array}",
+      "summary": "Pengayaan di luar naskah bagian ini. Mulai dari $\\mathbb{F}(p_0 \\to p_1)$. Aturan $\\mathbb{F}{\\to}$ menambahkan $\\mathbb{T}p_0$ dan $\\mathbb{F}p_1$. Tak ada aturan lain yang bisa diterapkan, dan cabang tetap terbuka. Cabang itu menunjuk sebuah valuasi yang membuat $p_0$ benar dan $p_1$ salah, dan di valuasi itu $p_0 \\to p_1$ memang salah. Jadi $p_0 \\to p_1$ bukan tautologi.",
+      "connectionNote": "Perahu terakhir Ica tidak pernah tertambat. Ia sampai ke Kampung Berua dan menemukan keadaan yang nyata: air pasang, tetapi titian rendah di depan kampung terendam dan perahu tak bisa merapat."
+    },
+    {
+      "id": "tr-truth-table",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Tablo dan Tabel Kebenaran",
+      "formula": "\\text{tabel kebenaran: } 2^n \\text{ baris untuk } n \\text{ variabel} \\qquad \\text{tablo: mengikuti bentuk formula}",
+      "summary": "Pengayaan di luar naskah. Tabel kebenaran memeriksa semua valuasi satu baris demi satu baris, dan banyaknya baris berlipat dua setiap kali variabel bertambah. Tablo bekerja dari bentuk formula: ia hanya bercabang ketika sebuah aturan memaksa, dan banyak cabang bisa tertutup sebelum semua variabel disebut. Keduanya memeriksa hal yang sama, tetapi dengan jalan yang berbeda.",
+      "connectionNote": "Peta siang Kak Wulan memuat setiap petak sawah di Berua. Survei malam Daeng Nompo hanya menyusuri lorong yang benar-benar dibuka oleh lentera."
+    },
+    {
+      "id": "tr-history",
+      "kind": "Penjelasan",
+      "label": "Pengayaan Sejarah: Beth, Hintikka, Smullyan",
+      "formula": "\\text{Beth dan Hintikka (1950-an)} \\;\\longrightarrow\\; \\text{Smullyan (formula bertanda)}",
+      "summary": "Catatan sejarah dari gambaran umum tablo di Bab 8. Tablo ditemukan pada tahun 1950-an secara terpisah oleh Evert Beth dan Jaakko Hintikka, lalu disederhanakan dan dipopulerkan oleh Raymond Smullyan. Sistem dengan formula bertanda $\\mathbb{T}$ dan $\\mathbb{F}$ yang dipakai di bab ini disebut tablo analitik bertanda.",
+      "connectionNote": "Seperti cara menyusuri lorong yang diwariskan dari tukang perahu ke tukang perahu, cara menyusun tablo berpindah tangan dan makin ringkas."
+    },
+    {
+      "id": "tr-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Aturan untuk Setiap Penghubung",
+      "formula": "\\mathbb{T}{\\lnot}, \\; \\mathbb{F}{\\lnot}, \\; \\mathbb{T}{\\land}, \\; \\mathbb{F}{\\land}, \\; \\mathbb{T}{\\lor}, \\; \\mathbb{F}{\\lor}, \\; \\mathbb{T}{\\to}, \\; \\mathbb{F}{\\to}, \\; \\text{potong}",
+      "summary": "Bagian ini menetapkan bahan dan cara bermain: formula bertanda, asumsi, pohon, cabang tertutup, dan tablo tertutup. Bagian berikutnya, Aturan Penghubung, memberi daftar lengkap aturannya: dua untuk setiap penghubung $\\lnot$, $\\land$, $\\lor$, dan $\\to$, ditambah aturan potong.",
+      "connectionNote": "Malam ini Ica baru belajar cara menggantung lentera dan kapan perahu harus ditambatkan. Besok Daeng Nompo akan mengajarinya cara membuka setiap jenis ukiran."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Proposisional · Bab 11 · Topik 01",
+    "headline": "Telusuri Setiap Cara Sebuah Kalimat Bisa Salah",
+    "subheadline": "Di Rammang-Rammang, Maros, beberapa dasawarsa dari sekarang, Sungai Pute masih berkelok di antara menara-menara karst, tetapi puncak menara itu kini memikul mercusuar benar-salah sebuah kota gerbang di Semenanjung Proposisi. Sebelum mercusuar menyala emas, para tukang perahu menguji kalimatnya dengan survei malam: lentera emas untuk “mungkin benar”, lentera nila untuk “mungkin salah”, dan perahu yang ditambatkan begitu ia membawa dua lentera yang saling membantah. Lewat survei itu kamu akan bisa menandai formula sebagai mungkin benar atau mungkin salah, menyusun tablo sebagai pohon yang tumbuh ke bawah, mengenali cabang yang tertutup, dan membaca arti tablo tertutup: kalimat yang tak punya satu cara pun untuk salah.",
+    "heroImage": "/images/aturan-dan-tablo/hero.webp",
+    "takeaways": [
+      {
+        "title": "Tablo adalah survei kemungkinan",
+        "detail": "Sebuah tablo menelusuri secara sistematis semua cara sebuah formula bisa benar atau salah dalam suatu valuasi, bukan menebak satu valuasi."
+      },
+      {
+        "title": "Formula bertanda",
+        "detail": "Bahan dasarnya adalah pasangan nilai kebenaran dan formula: $\\mathbb{T}\\varphi$, dibaca “$\\varphi$ mungkin benar”, atau $\\mathbb{F}\\varphi$, dibaca “$\\varphi$ mungkin salah”."
+      },
+      {
+        "title": "Pohon yang tumbuh ke bawah",
+        "detail": "Asumsi didaftar di puncak. Setiap formula bertanda lain diperoleh dari formula bertanda di atasnya di cabang yang sama, lewat aturan yang bisa memanjangkan cabang atau membelahnya."
+      },
+      {
+        "title": "Dua aturan untuk setiap penghubung",
+        "detail": "Setiap penghubung utama punya satu aturan untuk tanda $\\mathbb{T}$ dan satu untuk tanda $\\mathbb{F}$. Aturan boleh dipakai pada formula bertanda mana saja di cabang itu, bukan hanya yang terakhir."
+      },
+      {
+        "title": "Cabang tertutup, tablo tertutup",
+        "detail": "Cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$. Tablo tertutup bila semua cabangnya tertutup."
+      },
+      {
+        "title": "Tablo tertutup untuk φ",
+        "detail": "Bila tablo dengan asumsi tunggal $\\mathbb{F}\\varphi$ tertutup, semua kemungkinan bagi $\\varphi$ untuk salah sudah disingkirkan: $\\varphi$ benar di setiap valuasi."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Di Mana Kuncinya Kalau Tidak di Tas?",
+      "body": "Pagi-pagi, kunci motor hilang. Kita semua pernah mengalaminya, dan kita semua pernah melakukan hal yang sama: menyusun kemungkinan. Kunci itu di tas, atau di saku celana kemarin, atau tertinggal di motor. Lalu kita periksa setiap kemungkinan dengan apa yang sudah kita tahu. Kalau di tas, mestinya berbunyi waktu tas diguncang, padahal tadi tas diguncang dan sunyi. Kemungkinan itu gugur. Kalau di saku celana kemarin, celananya sudah direndam di ember, dan kunci tak ada di dasar ember. Gugur juga.\nYang menarik dari cara berpikir ini bukan kuncinya, melainkan bentuknya. Kita mulai dari sebuah andaian, lalu memecahnya menjadi kemungkinan-kemungkinan yang lebih kecil. Setiap kemungkinan kita telusuri sampai ia bertabrakan dengan sesuatu yang bertentangan dengannya: berbunyi dan tidak berbunyi, ada di ember dan tidak ada di ember. Kemungkinan yang bertabrakan kita coret. Kalau semua kemungkinan tercoret, andaian awal kita pasti keliru.\nLogika punya cara yang persis seperti itu, tetapi dirapikan sampai setiap langkahnya bisa diperiksa orang lain. Namanya tablo. Andaian ditulis dengan tanda benar atau salah, kemungkinan disusun sebagai pohon yang bercabang ke bawah, dan setiap cabang yang memuat satu kalimat sebagai benar sekaligus salah dicoret. Bila kita mulai dengan mengandaikan sebuah kalimat salah, dan semua cabang tercoret, kalimat itu tak punya satu cara pun untuk salah."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: andaian awal ↔ cabang yang gugur",
+      "initialTex": "\\mathbb{F}\\,(p_0 \\lor \\lnot p_0) \\qquad (\\text{andaikan: “pasang atau tidak pasang” salah})",
+      "swappedTex": "\\mathbb{F}\\,p_0, \\;\\; \\mathbb{F}\\,\\lnot p_0, \\;\\; \\mathbb{T}\\,p_0 \\;\\;\\Longrightarrow\\;\\; \\otimes \\qquad (p_0 \\text{ benar sekaligus salah: cabang tertutup})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Rammang-Rammang, Beberapa Dasawarsa Lagi",
+        "title": "Dermaga di Kaki Menara Karst",
+        "analogy": "Di Rammang-Rammang, Kabupaten Maros, Sungai Pute berkelok di antara menara-menara karst yang tegak seperti dinding kota. Beberapa dasawarsa dari sekarang, nipah masih tumbuh rapat di tepinya dan perahu kayu masih menjadi satu-satunya jalan ke Kampung Berua, tetapi puncak menara-menara itu kini memikul mercusuar benar-salah. Rammang-Rammang telah menjadi kota gerbang di Semenanjung Proposisi: setiap kalimat yang hendak dipasang di gerbang diuji dulu, dan mercusuarnya hanya menyala emas bagi kalimat yang tak bisa salah. Pengujinya bukan mesin dari kota. Pengujinya tukang perahu tua bernama Daeng Nompo, yang mengenal setiap lorong Pute sejak kecil. Malam ini cucunya, Ica, yang duduk di kelas sepuluh di Maros, ikut naik ke perahu untuk pertama kali. Kak Wulan, juru peta gua dari Makassar, ikut mencatat.",
+        "explanation": "Bab ini, Tablo, menyajikan sistem bukti ketiga dalam Bagian Logika Proposisional, sesudah kalkulus sekuen dan deduksi alami. Gambaran singkatnya sudah muncul di Bab 8. Kini kita membangunnya dengan teliti.\nDi Bab 7 kita belajar bahwa sebuah formula $\\varphi$ adalah tautologi bila ia benar di setiap valuasi. Cara yang paling langsung untuk memeriksanya adalah tabel kebenaran: tulis semua valuasi, hitung nilai $\\varphi$ di setiap baris. Di topik Benar dalam Cuaca Apa Pun kita juga mencoba cara lain: memburu valuasi yang membuat $\\varphi$ salah, dan bila buruan itu mustahil, $\\varphi$ tautologi.\nTablo adalah cara memburu yang dirapikan menjadi sistem. Topik ini memperkenalkan bahan dan aturan mainnya: formula bertanda, asumsi, pohon yang tumbuh ke bawah, aturan inferensi, cabang tertutup, dan tablo tertutup. Daftar aturan untuk setiap penghubung menyusul di topik berikutnya.",
+        "formula": "\\varphi \\text{ tautologi} \\iff \\text{tak ada valuasi } \\mathfrak{v} \\text{ dengan } \\mathfrak{v} \\nvDash \\varphi \\qquad \\leadsto \\qquad \\text{buru semua cara } \\varphi \\text{ bisa salah}",
+        "formulaCaption": "Tablo memburu valuasi yang membuat sebuah formula salah, dengan cara yang tidak melewatkan satu kemungkinan pun.",
+        "image": "/images/aturan-dan-tablo/hero.webp",
+        "imageCaption": "Senja di Rammang-Rammang: perahu kayu bertiang lentera emas dan nila di Sungai Pute, menara-menara karst berselimut kabut, dan mercusuar benar-salah di puncaknya."
+      },
+      {
+        "id": "sec-why",
+        "badge": "Gagasan · Survei Kemungkinan",
+        "title": "Bukan Mencari Satu Jalan, Melainkan Memeriksa Semua Jalan",
+        "analogy": "Kak Wulan membuka peta gua dan sungai di tabletnya. “Daeng, peta ini memuat semua lorong Pute. Kenapa harus disusuri malam-malam?” Daeng Nompo menuang kopi dari termos ke gelas kaleng. “Peta itu menjawab lorong mana yang ada, Nak. Survei malam menjawab hal lain: adakah satu saja keadaan, satu malam saja, yang membuat kalimat ini salah. Kalau ada, gerbang tak boleh memasangnya. Dan kami tak boleh melewatkan satu lorong pun, sebab keadaan yang terlewat justru bisa jadi yang membuatnya salah.”",
+        "explanation": "Naskah membuka dengan satu kalimat yang merangkum seluruh bab: sebuah tablo adalah survei yang sistematis tentang cara-cara yang mungkin bagi sebuah formula untuk benar atau salah dalam suatu valuasi.\nPerhatikan dua kata. Survei: kita tidak sedang menebak satu valuasi lalu memeriksanya. Kita menyusun daftar semua kemungkinan yang relevan. Sistematis: penyusunan itu mengikuti aturan yang sama setiap kali, sehingga dua orang yang menyusun tablo untuk formula yang sama akan sepakat apakah tablo itu tertutup, dan tak ada kemungkinan yang luput karena kita lupa.\nNaskah aslinya ditulis untuk logika orde pertama, dan di sana yang disurvei adalah struktur. Di Bagian Logika Proposisional ini, yang disurvei adalah valuasi: fungsi yang memberi setiap variabel proposisi nilai benar atau salah.",
+        "formula": "\\text{tablo} \\;=\\; \\text{survei sistematis cara } \\varphi \\text{ bisa benar atau salah dalam suatu valuasi } \\mathfrak{v}",
+        "formulaCaption": "Kata kuncinya sistematis: tak ada kemungkinan yang boleh terlewat."
+      },
+      {
+        "id": "sec-signed",
+        "badge": "Definisi · Formula Bertanda",
+        "title": "Lentera Emas dan Lentera Nila",
+        "analogy": "Di buritan perahu, Daeng Nompo membuka peti kayu berisi lentera. Setiap lentera berbingkai anyaman rotan, berkaca bening yang bisa dipasangi selubung warna, dan di bawahnya tergantung papan kayu kecil tempat kalimat diukir. “Satu lentera, satu kalimat, satu warna,” katanya sambil memasang selubung emas pada satu lentera dan selubung nila pada lentera lain. “Emas artinya: andaikan kalimat ini benar. Nila artinya: andaikan kalimat ini salah. Ukirannya bisa apa saja. Warnanya cuma dua.”",
+        "explanation": "Bahan dasar sebuah tablo adalah formula bertanda: formula ditambah sebuah tanda nilai kebenaran, yaitu benar atau salah.\nDefinisi. Sebuah formula bertanda adalah pasangan yang terdiri atas sebuah nilai kebenaran dan sebuah formula, yaitu salah satu dari $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$.\nTanda $\\mathbb{T}$ dan $\\mathbb{F}$ adalah dua nilai kebenaran yang sudah kita pakai sejak topik valuasi di Bab 7: $\\mathbb{T}$ untuk benar, $\\mathbb{F}$ untuk salah. Formula di belakangnya boleh sesederhana $p_0$ atau serumit $(p_0 \\land \\lnot p_1) \\to (p_2 \\lor \\bot)$. Jadi $\\mathbb{T}p_0$, $\\mathbb{F}\\lnot p_1$, dan $\\mathbb{T}((p_0 \\land p_1) \\to p_2)$ semuanya formula bertanda.\nKarena sebuah formula bertanda adalah pasangan, kita bisa membayangkannya sebagai $\\langle \\mathbb{T}, \\varphi \\rangle$ atau $\\langle \\mathbb{F}, \\varphi \\rangle$, persis seperti pasangan terurut di Teori Himpunan Naif. Formula yang sama dengan tanda berbeda menghasilkan dua formula bertanda yang berbeda.",
+        "formula": "\\mathbb{T}\\varphi = \\langle \\mathbb{T}, \\varphi \\rangle \\qquad \\mathbb{F}\\varphi = \\langle \\mathbb{F}, \\varphi \\rangle \\qquad \\text{misalnya } \\mathbb{T}p_0, \\;\\; \\mathbb{F}\\lnot p_1, \\;\\; \\mathbb{T}((p_0 \\land p_1) \\to p_2)",
+        "formulaCaption": "Sebuah formula bertanda adalah pasangan: satu nilai kebenaran dan satu formula.",
+        "image": "/images/aturan-dan-tablo/section-bertanda.webp",
+        "imageCaption": "Dua lentera anyaman rotan di tiang bambu perahu: satu berkaca emas, satu berkaca nila, masing-masing dengan papan kayu berukir yang tergantung di bawahnya."
+      },
+      {
+        "id": "sec-reading",
+        "badge": "Penjelasan · Arti Intuitif",
+        "title": "Mungkin Benar, Mungkin Salah",
+        "analogy": "Ica memegang lentera nila yang baru diberi ukiran “perahu bisa masuk Berua atau tidak bisa masuk”. “Kek, jadi kita bilang kalimat ini salah?” Daeng Nompo menggeleng. “Bukan bilang, Ca. Kita mengandaikan. Lentera nila itu pertanyaan: kalau kalimat ini salah, keadaannya seperti apa? Mungkin ada keadaan begitu, mungkin tidak. Perahu inilah yang akan mencari tahu.”",
+        "explanation": "Bagaimana membaca sebuah formula bertanda? Naskah memberi bacaan intuitif: $\\mathbb{T}\\varphi$ boleh dibaca “$\\varphi$ mungkin benar”, dan $\\mathbb{F}\\varphi$ dibaca “$\\varphi$ mungkin salah”, dalam suatu valuasi.\nKata mungkin di sini bukan hiasan. Sebuah formula bertanda bukan klaim bahwa $\\varphi$ memang benar atau memang salah. Ia sebuah andaian yang belum diputuskan: ada valuasi yang membuat $\\varphi$ benar, atau ada valuasi yang membuat $\\varphi$ salah, dan kita sedang memeriksa apakah andaian itu bisa dipertahankan.\nKarena itulah sebuah tablo bisa dimulai dengan $\\mathbb{F}\\varphi$ walaupun kita curiga $\\varphi$ tautologi. Kita tidak menyatakan $\\varphi$ salah. Kita mengandaikannya, lalu mencari tahu apakah andaian itu runtuh. Bila runtuh di setiap kemungkinan, andaian itu tak pernah terpenuhkan.\nPengayaan di luar naskah bagian ini: nanti, di bagian Kesehatan, bacaan ini dibuat tepat. Sebuah valuasi $\\mathfrak{v}$ memenuhi $\\mathbb{T}\\varphi$ bila $\\mathfrak{v} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ bila $\\mathfrak{v} \\nvDash \\varphi$.",
+        "formula": "\\mathbb{T}\\varphi: \\; \\text{“}\\varphi \\text{ mungkin benar”} \\qquad \\mathbb{F}\\varphi: \\; \\text{“}\\varphi \\text{ mungkin salah”} \\qquad (\\text{dalam suatu valuasi } \\mathfrak{v})",
+        "formulaCaption": "Formula bertanda adalah andaian yang sedang diperiksa, bukan putusan."
+      },
+      {
+        "id": "sec-not-negation",
+        "badge": "Catatan · Tanda Bukan Penghubung",
+        "title": "Lentera Nila Bukan Kata Tidak",
+        "analogy": "Ica mengukir papan baru dengan tulisan “tidak pasang”, lalu ragu warna apa yang harus dipasang. “Kek, kalau sudah ada kata tidak di ukirannya, lentera ini harus nila?” Daeng Nompo tertawa. “Ukiran itu satu urusan, warna itu urusan lain. Kau boleh mengandaikan ‘tidak pasang’ benar, pakai emas. Kau boleh mengandaikan ‘tidak pasang’ salah, pakai nila. Kata tidak ada di dalam papan. Warna ada di luar papan, dan tak bisa diukir ke dalamnya.”",
+        "explanation": "Catatan di luar naskah, untuk mencegah salah baca yang sering terjadi.\nTanda $\\mathbb{T}$ dan $\\mathbb{F}$ bukan penghubung seperti $\\lnot$, $\\land$, $\\lor$, atau $\\to$. Tanda hanya dipasang sekali, di depan seluruh formula. Akibatnya: $\\mathbb{F}\\lnot p_0$ sah, karena ia tanda $\\mathbb{F}$ di depan formula $\\lnot p_0$. Tetapi $\\lnot\\mathbb{F}p_0$, $\\mathbb{T}\\mathbb{F}p_0$, dan $\\mathbb{T}p_0 \\land \\mathbb{F}p_1$ bukan formula dan bukan formula bertanda.\nLalu apa beda $\\mathbb{F}\\varphi$ dan $\\mathbb{T}\\lnot\\varphi$? Secara bentuk, keduanya berbeda: yang satu bertanda salah, yang lain bertanda benar dengan formula yang lebih panjang. Secara arti, keduanya sejalan, sebab $\\varphi$ salah di sebuah valuasi tepat ketika $\\lnot\\varphi$ benar di valuasi itu. Aturan $\\mathbb{T}{\\lnot}$ di bagian berikutnya menghubungkan keduanya: dari $\\mathbb{T}\\lnot\\varphi$ kita boleh menambahkan $\\mathbb{F}\\varphi$.\nMengapa repot memakai tanda kalau sudah ada negasi? Karena tanda membuat aturannya rapi: setiap aturan hanya mengupas satu penghubung, dan tanda mencatat apakah kita sedang mengandaikan bagian itu benar atau salah.",
+        "formula": "\\mathbb{F}\\,\\lnot p_0 \\;\\checkmark \\qquad \\lnot\\,\\mathbb{F}\\,p_0 \\;\\times \\qquad \\mathbb{T}\\,\\mathbb{F}\\,p_0 \\;\\times \\qquad \\mathbb{F}\\varphi \\text{ dan } \\mathbb{T}\\lnot\\varphi: \\text{ beda bentuk, searah arti}",
+        "formulaCaption": "Tanda dipasang sekali di depan seluruh formula, tidak pernah di dalamnya."
+      },
+      {
+        "id": "sec-tree",
+        "badge": "Penjelasan · Pohon yang Tumbuh ke Bawah",
+        "title": "Dari Dermaga ke Hilir",
+        "analogy": "Kak Wulan menggambar di buku catatannya sambil perahu belum berangkat. Dermaga di paling atas halaman. Sungai turun ke bawah, lalu membelah di sekeliling menara karst pertama, dan tiap belahan membelah lagi di menara berikutnya. “Seperti pohon terbalik,” katanya. Daeng Nompo melirik gambarnya. “Bagi kami itu sungai biasa. Hulu di atas, hilir di bawah. Rute satu perahu dari dermaga sampai ia berhenti, itulah yang kami sebut satu lorong.”",
+        "explanation": "Formula-formula bertanda dalam tablo disusun menjadi sebuah pohon yang tumbuh ke bawah. Ini pohon dalam arti yang sama dengan topik Pohon di Bab 2: ada akar, dan setiap simpul selain akar punya tepat satu simpul di atasnya.\nAkarnya ada di puncak. Pohon memanjang ke bawah ketika sebuah aturan menambahkan formula bertanda, dan melebar ketika sebuah aturan membelahnya menjadi dua. Ujung-ujung di bawah, yang tak punya simpul di bawahnya lagi, disebut daun.\nSatu cabang adalah jalur dari akar di puncak sampai salah satu daun di bawah. Sebuah tablo bisa punya banyak cabang, dan cabang-cabang itu berbagi bagian atasnya: semua cabang memuat akar, dan dua cabang yang berpisah di satu pertigaan memuat semua yang ada di atas pertigaan itu.",
+        "formula": "\\text{akar (puncak)} \\;\\to\\; \\dots \\;\\to\\; \\text{daun (bawah)}; \\qquad \\text{cabang} = \\text{satu jalur akar–daun}",
+        "formulaCaption": "Tablo adalah pohon terbalik: akarnya di atas, cabangnya ke bawah."
+      },
+      {
+        "id": "sec-assumption",
+        "badge": "Definisi · Asumsi",
+        "title": "Lentera Pertama Digantung di Dermaga",
+        "analogy": "Sebelum mesin listrik perahu dihidupkan, Daeng Nompo menggantung lentera-lentera dermaga di pucuk tiang, satu di bawah yang lain. Malam ini hanya satu: lentera nila berukir “perahu bisa masuk Berua atau tidak bisa masuk”. “Yang ini kiriman dari gerbang,” katanya. “Lentera dermaga tak perlu alasan. Semua lentera yang digantung sesudahnya harus punya asal, harus lahir dari lentera yang sudah ada di tiang.”",
+        "explanation": "Setiap formula bertanda dalam sebuah tablo termasuk salah satu dari dua jenis.\nJenis pertama adalah asumsi. Semua asumsi didaftar di paling atas pohon, satu di bawah yang lain. Asumsi tidak perlu dibenarkan oleh apa pun; ia titik awal survei, andaian yang hendak diperiksa.\nJenis kedua adalah formula bertanda yang diperoleh dari sebuah formula bertanda di atasnya lewat salah satu aturan inferensi. Formula bertanda jenis ini harus selalu bisa ditunjuk asalnya. Ketika menuliskan tablo, asal itu dicatat di sebelah kanan, misalnya nama aturan dan nomor baris yang dipakai.\nAsumsi boleh lebih dari satu, dan boleh bercampur tanda. Misalnya sebuah tablo bisa dimulai dengan tiga asumsi $\\mathbb{T}(p_0 \\to p_1)$, $\\mathbb{T}p_0$, dan $\\mathbb{F}p_1$. Di bagian Tablo nanti, definisi lengkapnya berbunyi: tablo untuk asumsi $\\mathbb{S}_1\\varphi_1, \\dots, \\mathbb{S}_n\\varphi_n$, dengan setiap $\\mathbb{S}_i$ berupa $\\mathbb{T}$ atau $\\mathbb{F}$, adalah pohon berhingga yang $n$ formula bertanda teratasnya adalah asumsi-asumsi itu.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{S}_1\\varphi_1 & \\text{asumsi} \\\\ & \\vdots & \\\\ n. & \\mathbb{S}_n\\varphi_n & \\text{asumsi} \\\\ n{+}1. & \\dots & \\text{aturan, baris } k \\le n \\end{array}",
+        "formulaCaption": "Asumsi di puncak, satu di bawah yang lain. Semua baris lain menunjuk asalnya."
+      },
+      {
+        "id": "sec-rules",
+        "badge": "Penjelasan · Aturan Inferensi",
+        "title": "Membuka Lentera Menjadi Lentera Bagiannya",
+        "analogy": "Perahu baru meninggalkan dermaga ketika Daeng Nompo meraih lentera nila di pucuk tiang. Ia membaca ukirannya keras-keras: “bisa masuk, atau tidak bisa masuk”. “Kata yang mengikat seluruh kalimat ini adalah atau,” katanya. “Kalimat yang diikat atau hanya salah kalau kedua bagiannya salah. Jadi aku gantung dua lentera nila baru: satu untuk ‘bisa masuk’, satu untuk ‘tidak bisa masuk’.” Ia mengikatnya di bawah lentera dermaga. “Itulah yang kami sebut membuka lentera.”",
+        "explanation": "Bagaimana sebuah formula bertanda diperoleh dari formula bertanda di atasnya? Lewat aturan inferensi.\nNaskah menetapkan: ada dua aturan untuk setiap penghubung yang mungkin menjadi penghubung utama formula itu, satu untuk kasus tandanya benar dan satu untuk kasus tandanya salah.\nPenghubung utama sebuah formula adalah penghubung yang terakhir dipasang ketika formula itu dirakit menurut definisi formula di Bab 7. Pada $(p_0 \\land p_1) \\to p_2$ penghubung utamanya $\\to$; pada $\\lnot(p_0 \\lor p_1)$ penghubung utamanya $\\lnot$; pada $p_0 \\lor \\lnot p_0$ penghubung utamanya $\\lor$. Karena setiap formula hanya terbaca dengan satu cara, penghubung utamanya selalu jelas.\nJadi untuk $\\land$ ada aturan $\\mathbb{T}{\\land}$, yang dipakai pada $\\mathbb{T}(\\varphi \\land \\psi)$, dan aturan $\\mathbb{F}{\\land}$, yang dipakai pada $\\mathbb{F}(\\varphi \\land \\psi)$. Begitu pula untuk $\\lnot$, $\\lor$, dan $\\to$. Setiap aturan mengupas penghubung utama dan menghasilkan formula bertanda untuk bagian-bagiannya.\nVariabel proposisi dan konstanta $\\bot$, $\\top$ tidak punya penghubung utama, jadi tidak ada aturan yang mengupasnya. Mereka menjadi ujung pengupasan, tempat cabang diperiksa apakah tertutup.",
+        "formula": "\\text{penghubung utama } \\star \\in \\{\\lnot, \\land, \\lor, \\to\\}: \\qquad \\mathbb{T}{\\star} \\text{ untuk } \\mathbb{T}(\\dots \\star \\dots), \\qquad \\mathbb{F}{\\star} \\text{ untuk } \\mathbb{F}(\\dots \\star \\dots)",
+        "formulaCaption": "Satu penghubung, dua tanda, dua aturan."
+      },
+      {
+        "id": "sec-rule-list",
+        "badge": "Pratinjau · Delapan Aturan",
+        "title": "Satu Peti, Delapan Cara Membuka",
+        "analogy": "Di sisi peti lentera ada delapan pasak kayu, masing-masing diukir tanda yang berbeda. Ica menghitungnya dua kali. “Kenapa delapan, Kek?” “Empat kata pengikat yang biasa dipakai gerbang: tidak, dan, atau, jika-maka. Masing-masing bisa digantung emas atau nila. Empat kali dua.” Ia menunjuk satu pasak lagi yang terpisah, lebih panjang. “Yang ini lain. Jarang dipakai. Nanti saja.”",
+        "explanation": "Pratinjau untuk bagian berikutnya, Aturan Penghubung, supaya gambaran besar bagian ini tidak menggantung.\nBahasa logika proposisional kita punya penghubung $\\lnot$, $\\land$, $\\lor$, $\\to$, dan $\\leftrightarrow$, serta konstanta $\\bot$ dan $\\top$. Sistem tablo dalam naskah memberi aturan untuk empat penghubung pertama, jadi ada delapan aturan: $\\mathbb{T}{\\lnot}$, $\\mathbb{F}{\\lnot}$, $\\mathbb{T}{\\land}$, $\\mathbb{F}{\\land}$, $\\mathbb{T}{\\lor}$, $\\mathbb{F}{\\lor}$, $\\mathbb{T}{\\to}$, dan $\\mathbb{F}{\\to}$. Formula dengan $\\leftrightarrow$ dibaca sebagai singkatan $(\\varphi \\to \\psi) \\land (\\psi \\to \\varphi)$, seperti yang lazim dalam naskah Open Logic.\nSelain itu ada satu aturan istimewa, aturan potong, yang tidak mengupas formula apa pun. Ia membelah cabang menjadi $\\mathbb{T}\\varphi$ di satu sisi dan $\\mathbb{F}\\varphi$ di sisi lain. Naskah mencatat bahwa aturan ini tidak diperlukan, tetapi berguna untuk menggabungkan tablo.\nKonstanta $\\bot$ dan $\\top$ tidak punya aturan. Peran mereka muncul di definisi cabang tertutup: $\\mathbb{T}\\bot$ dan $\\mathbb{F}\\top$ langsung menutup cabang.",
+        "formula": "\\mathbb{T}{\\lnot}, \\; \\mathbb{F}{\\lnot}, \\; \\mathbb{T}{\\land}, \\; \\mathbb{F}{\\land}, \\; \\mathbb{T}{\\lor}, \\; \\mathbb{F}{\\lor}, \\; \\mathbb{T}{\\to}, \\; \\mathbb{F}{\\to} \\qquad + \\qquad \\text{potong: } \\mathbb{T}\\varphi \\mid \\mathbb{F}\\varphi",
+        "formulaCaption": "Empat penghubung kali dua tanda, ditambah satu aturan potong yang tidak wajib."
+      },
+      {
+        "id": "sec-branching",
+        "badge": "Penjelasan · Memanjang atau Bercabang",
+        "title": "Perahu yang Membelah Diri di Pertigaan",
+        "analogy": "Di sebuah pertigaan, Sungai Pute membelah di sekeliling menara karst yang tegak seperti tiang raksasa. Daeng Nompo memperlambat perahu. Lentera yang hendak dibukanya kini berbunyi “jika air pasang, perahu bisa masuk”, dan lentera itu emas. “Kalimat jika-maka yang benar punya dua jalan,” katanya. “Air tidak pasang, atau perahu bisa masuk. Dua jalan, dua perahu.” Dari lambung perahu, Ica membantu melepaskan sampan kedua yang selalu dibawa terikat. Sampan itu mendapat salinan semua lentera di tiang, ditambah satu lentera baru yang berbeda dari lentera baru di perahu induk.",
+        "explanation": "Aturan inferensi datang dalam dua rupa. Sebagian aturan hanya menambahkan formula bertanda ke cabang yang sedang ditelusuri: cabang itu memanjang, tetapi tetap satu. Sebagian lagi membolehkan pohon bercabang: cabang yang sedang ditelusuri terbelah menjadi dua, dan formula bertanda yang baru ditaruh berdampingan, satu di ujung masing-masing cabang.\nContoh dari bagian berikutnya. Aturan $\\mathbb{T}{\\land}$ memanjangkan: dari $\\mathbb{T}(\\varphi \\land \\psi)$ kita menambahkan $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$ di cabang yang sama, karena konjungsi benar menuntut kedua bagiannya benar sekaligus. Aturan $\\mathbb{F}{\\land}$ membelah: dari $\\mathbb{F}(\\varphi \\land \\psi)$ kita membuka dua cabang, $\\mathbb{F}\\varphi$ di kiri dan $\\mathbb{F}\\psi$ di kanan, karena konjungsi salah cukup dengan salah satu bagiannya salah, dan kita tidak tahu yang mana.\nPetunjuk kasar yang berguna: bila sebuah formula bertanda menuntut dua hal sekaligus, cabang memanjang; bila ia hanya menuntut salah satu dari dua hal, cabang terbelah. Setiap belahan mewakili satu jalan keluar yang harus diperiksa sendiri-sendiri.",
+        "formula": "\\frac{\\mathbb{T}(\\varphi \\land \\psi)}{\\begin{array}{c} \\mathbb{T}\\varphi \\\\ \\mathbb{T}\\psi \\end{array}} \\;\\; \\mathbb{T}{\\land} \\qquad\\qquad \\frac{\\mathbb{F}(\\varphi \\land \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{F}\\psi} \\;\\; \\mathbb{F}{\\land}",
+        "formulaCaption": "Menuntut dua hal sekaligus: memanjang. Menuntut salah satu dari dua: bercabang.",
+        "image": "/images/aturan-dan-tablo/section-cabang.webp",
+        "imageCaption": "Sungai Pute membelah di sekeliling sebuah menara karst; dua perahu dengan lentera-lentera yang sama di atas berpisah, masing-masing membawa satu lentera baru yang berbeda."
+      },
+      {
+        "id": "sec-anywhere",
+        "badge": "Penjelasan · Formula Mana Saja di Cabang",
+        "title": "Tak Harus Lentera Paling Bawah",
+        "analogy": "Ica mengira Daeng Nompo selalu membuka lentera yang paling baru, yang tergantung paling bawah. Tetapi di tikungan berikutnya kakeknya meraih lentera emas di dekat pucuk tiang, yang digantung jauh lebih dulu. “Yang bawah ini sudah habis, Ca. Ukirannya tinggal satu kata, tak bisa dibuka lagi. Yang di atas masih menyimpan sesuatu.” Ica bertanya, “Boleh membuka lentera milik sampan sebelah?” Daeng Nompo menggeleng. “Sampan itu sudah memilih lorongnya sendiri. Yang boleh kau buka hanya yang ada di tiangmu, dari dermaga sampai tempatmu sekarang.”",
+        "explanation": "Naskah menegaskan satu hal yang mudah terlewat: sebuah aturan boleh diterapkan, dan sering kali harus diterapkan, bukan pada formula bertanda yang tepat di atasnya, melainkan pada formula bertanda mana saja di cabang itu, dari akar sampai ke tempat aturan itu dipakai.\nMengapa sering kali harus? Karena formula bertanda yang paling bawah mungkin sudah tak bisa dikupas lagi, misalnya $\\mathbb{F}p_1$, yang formulanya variabel proposisi. Sementara itu formula bertanda di atasnya, misalnya asumsi $\\mathbb{T}(p_0 \\to p_1)$, masih menunggu dikupas. Tablo yang hanya boleh memakai baris terakhir akan macet.\nBatasnya juga penting: yang boleh dipakai hanya formula bertanda di cabang yang sama. Dua cabang yang sudah berpisah melukiskan dua kemungkinan yang berbeda, jadi formula dari cabang sebelah tidak ikut berlaku. Bila sebuah aturan dipakai pada formula yang terletak di atas sebuah pertigaan, hasilnya harus ditambahkan ke ujung setiap cabang yang memuat formula itu dan masih hendak ditelusuri.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}(p_0 \\to p_1) & \\text{asumsi} \\\\ 2. & \\mathbb{T}p_0 & \\text{asumsi} \\\\ 3. & \\mathbb{F}p_1 & \\text{asumsi} \\\\ 4. & \\dots & \\mathbb{T}{\\to}\\ 1 \\;\\; (\\text{bukan baris } 3) \\end{array}",
+        "formulaCaption": "Aturan boleh menjangkau ke atas, sampai akar, asalkan tetap di cabang yang sama."
+      },
+      {
+        "id": "sec-closed",
+        "badge": "Definisi · Cabang Tertutup",
+        "title": "Lentera Kembar Berlainan Warna",
+        "analogy": "Belum jauh dari dermaga, Ica melihat sesuatu di tiang perahu. Di bawah, lentera nila berukir “bisa masuk”. Baru saja Daeng Nompo menggantung lentera emas dengan ukiran yang persis sama. “Kek, yang ini emas, yang itu nila, ukirannya kembar!” Daeng Nompo mengangguk, mematikan mesin, dan mengarahkan perahu ke tebing karst. “Perahu ini menuntut ‘bisa masuk’ benar sekaligus salah. Tak ada malam yang seperti itu. Kita tambatkan di sini.” Ia meniup lentera satu per satu sampai perahu gelap, lalu menorehkan tanda silang pada tali tambat.",
+        "explanation": "Kapan penelusuran di sebuah cabang boleh berhenti dengan kabar bahwa kemungkinan itu gugur?\nDefinisi. Sebuah cabang tertutup bila ia memuat sekaligus $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk suatu formula $\\varphi$, atau memuat $\\mathbb{F}\\top$, atau memuat $\\mathbb{T}\\bot$. Cabang yang tidak tertutup disebut terbuka. Dalam gambar tablo, ujung cabang tertutup biasanya ditandai dengan $\\otimes$.\nSyarat pertama adalah pasangan kembar berlainan tanda. Formula $\\varphi$ di kedua formula bertanda harus persis sama: $\\mathbb{T}p_0$ dan $\\mathbb{F}p_0$ menutup cabang, tetapi $\\mathbb{T}p_0$ dan $\\mathbb{F}p_1$ tidak. Formulanya tidak harus atomik: $\\mathbb{T}(p_0 \\land p_1)$ dan $\\mathbb{F}(p_0 \\land p_1)$ juga menutup cabang.\nSyarat kedua dan ketiga menyangkut konstanta. Di setiap valuasi, $\\top$ benar dan $\\bot$ salah. Jadi andaian $\\mathbb{F}\\top$, “$\\top$ mungkin salah”, dan andaian $\\mathbb{T}\\bot$, “$\\bot$ mungkin benar”, tak pernah terpenuhkan, bahkan tanpa pasangan kembarnya.",
+        "formula": "\\text{cabang tertutup} \\iff \\text{memuat } \\mathbb{T}\\varphi \\text{ dan } \\mathbb{F}\\varphi, \\;\\; \\text{atau } \\mathbb{F}\\top, \\;\\; \\text{atau } \\mathbb{T}\\bot",
+        "formulaCaption": "Satu formula yang ditandai benar sekaligus salah, atau konstanta yang diberi tanda yang mustahil.",
+        "image": "/images/aturan-dan-tablo/section-buntu.webp",
+        "imageCaption": "Sebuah perahu tertambat di kaki tebing karst di ujung lorong sempit; di tiangnya dua lentera berukiran kembar, satu emas dan satu nila, sedang dipadamkan."
+      },
+      {
+        "id": "sec-joint",
+        "badge": "Penjelasan · Kemungkinan Bersama",
+        "title": "Satu Perahu, Satu Kemungkinan",
+        "analogy": "Sambil menunggu, Kak Wulan bertanya kenapa perahu harus ditambatkan hanya karena dua lentera. “Bukankah lentera-lentera lain masih menyala?” Daeng Nompo menjawab sambil menggulung tali. “Semua lentera di satu perahu bercerita tentang satu malam yang sama. Air pasang, kata yang ini; perahu tak bisa masuk, kata yang itu; dan seterusnya, semuanya sekaligus. Kalau dua di antaranya saling membantah, malam itu tak pernah ada. Perahu yang mencari malam yang tak ada tak perlu berlayar lebih jauh.”",
+        "explanation": "Naskah memberi alasan intuitif untuk definisi cabang tertutup.\nMenurut tafsiran intuitifnya, setiap cabang melukiskan satu kemungkinan bersama: semua formula bertanda di cabang itu dimaksudkan terjadi sekaligus, di satu valuasi yang sama. Tetapi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ tidak mungkin terjadi bersama, sebab tak ada valuasi yang membuat $\\varphi$ benar dan salah sekaligus. Begitu pula $\\bot$ tidak mungkin benar dan $\\top$ tidak mungkin salah.\nDengan kata lain, bila sebuah cabang tertutup, kemungkinan yang dilukiskannya sudah disingkirkan. Menambahkan formula bertanda lagi ke cabang itu tidak akan menolong: kemungkinan yang sudah mustahil tidak menjadi mungkin karena diberi syarat tambahan.\nPerhatikan juga apa yang tidak dikatakan oleh cabang terbuka. Cabang yang belum tertutup belum tentu melukiskan kemungkinan yang nyata; bisa jadi ia akan tertutup bila kita menerapkan aturan lagi. Baru bila semua aturan yang mungkin sudah diterapkan di cabang itu dan ia tetap terbuka, kita boleh membaca sebuah valuasi darinya. Hal ini dibahas lebih jauh di bab-bab berikutnya.",
+        "formula": "\\text{cabang} \\;\\approx\\; \\text{satu valuasi yang memenuhi semua formula bertandanya}; \\qquad \\mathbb{T}\\varphi, \\mathbb{F}\\varphi \\text{ di satu cabang} \\;\\Rightarrow\\; \\text{tak ada valuasi seperti itu}",
+        "formulaCaption": "Cabang tertutup adalah kemungkinan yang sudah disingkirkan."
+      },
+      {
+        "id": "sec-closed-tableau",
+        "badge": "Definisi · Tablo Tertutup",
+        "title": "Ketika Semua Perahu Tertambat",
+        "analogy": "Survei kedua malam itu lebih panjang. Kalimat kiriman gerbang berbunyi: “jika air pasang atau angin barat bertiup, maka angin barat bertiup atau air pasang”. Di sebuah pertigaan, perahu membelah diri: perahu induk ke lorong timur, sampan yang dikemudikan Baso ke lorong barat. Perahu induk sudah tertambat ketika radio tua di buritan berderak: sampan di lorong barat juga tertambat. Tak ada satu pun yang masih berlayar. Daeng Nompo menatap Ica. “Kalau semua perahu tertambat, apa artinya?” Ica berpikir. “Tak ada satu malam pun yang cocok dengan lentera dermaga, Kek.” “Betul. Lentera dermaga kita nila. Jadi tak ada satu malam pun yang membuat kalimat itu salah.”",
+        "explanation": "Definisi. Sebuah tablo tertutup bila setiap cabangnya tertutup. Bila ada paling sedikit satu cabang yang terbuka, tablo itu terbuka.\nApa yang dicapai sebuah tablo tertutup? Setiap cabang melukiskan satu kemungkinan, dan aturan-aturannya disusun sehingga cabang-cabang itu bersama-sama mencakup semua kemungkinan yang cocok dengan asumsi. Bila semua cabang tertutup, semua kemungkinan itu sudah disingkirkan.\nNaskah merumuskannya dengan cermat: tablo tertutup menyingkirkan semua kemungkinan untuk sekaligus membuat setiap asumsi berbentuk $\\mathbb{T}\\varphi$ benar dan setiap asumsi berbentuk $\\mathbb{F}\\varphi$ salah. Jadi bila asumsinya $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_k$ dan $\\mathbb{F}\\chi_1, \\dots, \\mathbb{F}\\chi_m$, tablo tertutup berarti tak ada valuasi yang membuat semua $\\psi_i$ benar dan semua $\\chi_j$ salah.\nKata sekaligus penting. Tablo tertutup tidak berkata bahwa setiap asumsi mustahil sendiri-sendiri. Ia berkata bahwa asumsi-asumsi itu tidak terpenuhkan bersama.",
+        "formula": "\\text{tertutup dengan asumsi } \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_k, \\mathbb{F}\\chi_1, \\dots, \\mathbb{F}\\chi_m \\;\\leadsto\\; \\text{tak ada } \\mathfrak{v} \\text{ dengan } \\mathfrak{v} \\vDash \\psi_i \\text{ untuk semua } i \\text{ dan } \\mathfrak{v} \\nvDash \\chi_j \\text{ untuk semua } j",
+        "formulaCaption": "Semua cabang tertutup: asumsi-asumsi itu tak terpenuhkan bersama."
+      },
+      {
+        "id": "sec-for-phi",
+        "badge": "Definisi · Tablo Tertutup untuk φ",
+        "title": "Satu Lentera Nila di Dermaga",
+        "analogy": "Dari puncak menara karst tertinggi, mercusuar gerbang menyala emas. Cahayanya menyapu Sungai Pute, lalu Kampung Berua, lalu sawah-sawah di antara tebing. Ica memandanginya dari perahu yang tertambat. “Jadi survei malam ini cuma satu lentera dermaga, dan lenteranya nila,” katanya pelan. “Kita mengandaikan kalimat itu salah, lalu semua perahu tertambat. Itu cukup untuk memasangnya di gerbang?” Daeng Nompo mengangguk. “Itu cukup. Kalimat yang tak punya satu malam pun untuk salah, benar di setiap malam.”",
+        "explanation": "Kasus terpenting adalah tablo yang dimulai dari satu asumsi saja, dan asumsinya bertanda salah.\nDefinisi. Tablo tertutup untuk $\\varphi$ adalah tablo tertutup yang asumsinya hanya satu, yaitu $\\mathbb{F}\\varphi$.\nBila tablo seperti itu ada, semua kemungkinan bagi $\\varphi$ untuk salah sudah disingkirkan. Artinya $\\varphi$ pasti benar di setiap valuasi. Dalam bahasa topik Benar dalam Cuaca Apa Pun, $\\varphi$ adalah tautologi: $\\vDash \\varphi$.\nInilah cara tablo membuktikan sesuatu. Kita tidak membangun $\\varphi$ dari aksioma, seperti dalam derivasi aksiomatik, dan tidak menurunkannya dari anggapan, seperti dalam deduksi alami. Kita mengandaikan kebalikannya, lalu menunjukkan bahwa andaian itu runtuh di setiap cabang. Bahwa runtuhnya semua cabang benar-benar menjamin $\\varphi$ benar di setiap valuasi adalah isi teorema kesehatan, yang dibuktikan di bagian terakhir bab ini.",
+        "formula": "\\text{ada tablo tertutup dengan asumsi tunggal } \\mathbb{F}\\varphi \\;\\;\\leadsto\\;\\; \\mathfrak{v} \\vDash \\varphi \\text{ untuk setiap valuasi } \\mathfrak{v}, \\;\\text{ yaitu } \\vDash \\varphi",
+        "formulaCaption": "Satu andaian salah yang runtuh di setiap cabang: formula itu tautologi."
+      },
+      {
+        "id": "sec-example-lem",
+        "badge": "Pratinjau · Contoh Tertutup",
+        "title": "Pasang atau Tidak Pasang",
+        "analogy": "Ica menyalin survei malam itu ke buku catatannya, baris demi baris. Baris satu, lentera dermaga, nila: bisa masuk atau tidak bisa masuk. Baris dua dan tiga, dua lentera nila dari baris satu: bisa masuk; tidak bisa masuk. Baris empat, dari baris tiga: kalau ‘tidak bisa masuk’ salah, maka ‘bisa masuk’ benar, lentera emas. Di bawahnya ia menggambar tanda silang, seperti torehan di tali tambat kakeknya. Empat baris, satu perahu, satu tebing.",
+        "explanation": "Pratinjau yang memakai dua aturan dari bagian berikutnya: $\\mathbb{F}{\\lor}$, yang dari $\\mathbb{F}(\\varphi \\lor \\psi)$ menambahkan $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$ di cabang yang sama, dan $\\mathbb{F}{\\lnot}$, yang dari $\\mathbb{F}\\lnot\\varphi$ menambahkan $\\mathbb{T}\\varphi$.\nKita ingin menunjukkan bahwa $p_0 \\lor \\lnot p_0$ tautologi, jadi kita mencari tablo tertutup untuknya. Asumsi tunggalnya $\\mathbb{F}(p_0 \\lor \\lnot p_0)$.\nBaris 2 dan 3: aturan $\\mathbb{F}{\\lor}$ pada baris 1 memberi $\\mathbb{F}p_0$ dan $\\mathbb{F}\\lnot p_0$. Disjungsi salah hanya bila kedua bagiannya salah, jadi keduanya ditambahkan ke cabang yang sama.\nBaris 4: aturan $\\mathbb{F}{\\lnot}$ pada baris 3 memberi $\\mathbb{T}p_0$. Negasi salah hanya bila yang dinegasikan benar.\nKini cabang satu-satunya memuat $\\mathbb{F}p_0$ di baris 2 dan $\\mathbb{T}p_0$ di baris 4. Cabang tertutup, dan karena hanya ada satu cabang, tablonya tertutup. Jadi $p_0 \\lor \\lnot p_0$ benar di setiap valuasi.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(p_0 \\lor \\lnot p_0) & \\text{asumsi} \\\\ 2. & \\mathbb{F}\\,p_0 & \\mathbb{F}{\\lor}\\ 1 \\\\ 3. & \\mathbb{F}\\,\\lnot p_0 & \\mathbb{F}{\\lor}\\ 1 \\\\ 4. & \\mathbb{T}\\,p_0 & \\mathbb{F}{\\lnot}\\ 3 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Baris 2 dan baris 4 adalah lentera kembar berlainan warna. Setiap baris mencatat aturan dan asalnya."
+      },
+      {
+        "id": "sec-example-branch",
+        "badge": "Pratinjau · Contoh Bercabang",
+        "title": "Dua Perahu, Dua Tebing",
+        "analogy": "Malam kedua, Kak Wulan meminta survei untuk pepatah tukang perahu Rammang-Rammang: kalau air pasang, perahu bisa masuk; air memang pasang; jadi perahu bisa masuk. “Kalau pepatah ini benar,” katanya, “tak ada malam yang membuat dua kalimat pertama benar tetapi kalimat ketiga salah.” Daeng Nompo menggantung tiga lentera dermaga: dua emas dan satu nila. Di pertigaan pertama, lentera emas jika-maka dibuka dan perahu membelah diri. Perahu induk mendapat lentera nila ‘air pasang’; sampan mendapat lentera emas ‘bisa masuk’. Tak sampai lima menit, keduanya tertambat di dua tebing yang berbeda.",
+        "explanation": "Pratinjau dengan aturan bercabang $\\mathbb{T}{\\to}$ dari bagian berikutnya: dari $\\mathbb{T}(\\varphi \\to \\psi)$, cabang terbelah menjadi $\\mathbb{F}\\varphi$ di kiri dan $\\mathbb{T}\\psi$ di kanan. Kondisional benar bila anteseden salah atau konsekuen benar.\nAsumsinya tiga: $\\mathbb{T}(p_0 \\to p_1)$, $\\mathbb{T}p_0$, dan $\\mathbb{F}p_1$. Di sini $p_0$ mewakili “air pasang” dan $p_1$ mewakili “perahu bisa masuk”.\nBaris 4: aturan $\\mathbb{T}{\\to}$ pada baris 1. Perhatikan bahwa kita memakai baris 1, bukan baris 3 yang tepat di atasnya; baris 2 dan 3 tak bisa dikupas lagi. Cabang terbelah: kiri $\\mathbb{F}p_0$, kanan $\\mathbb{T}p_1$.\nCabang kiri memuat $\\mathbb{T}p_0$ dari baris 2 dan $\\mathbb{F}p_0$ dari baris 4, jadi tertutup. Cabang kanan memuat $\\mathbb{F}p_1$ dari baris 3 dan $\\mathbb{T}p_1$ dari baris 4, jadi tertutup. Kedua formula di atas pertigaan, baris 2 dan 3, tetap berlaku di kedua cabang.\nSemua cabang tertutup. Jadi tak ada valuasi yang membuat $p_0 \\to p_1$ dan $p_0$ benar tetapi $p_1$ salah. Pengayaan: dalam bahasa Bab 7, ini berarti $p_0 \\to p_1, p_0 \\vDash p_1$, yaitu modus ponens valid secara semantik.",
+        "formula": "\\begin{array}{c} 1.\\ \\mathbb{T}\\,(p_0 \\to p_1) \\;\\; \\text{asumsi} \\\\ 2.\\ \\mathbb{T}\\,p_0 \\;\\; \\text{asumsi} \\\\ 3.\\ \\mathbb{F}\\,p_1 \\;\\; \\text{asumsi} \\\\ \\swarrow \\qquad\\qquad \\searrow \\\\ \\begin{array}{cc} 4.\\ \\mathbb{F}\\,p_0 \\;\\; \\mathbb{T}{\\to}\\ 1 \\quad & \\quad 4.\\ \\mathbb{T}\\,p_1 \\;\\; \\mathbb{T}{\\to}\\ 1 \\\\ \\otimes & \\otimes \\end{array} \\end{array}",
+        "formulaCaption": "Satu aturan bercabang, dua cabang, dan masing-masing menemukan pasangan kembarnya di atas pertigaan."
+      },
+      {
+        "id": "sec-open",
+        "badge": "Pengayaan · Cabang yang Tetap Terbuka",
+        "title": "Perahu yang Sampai ke Berua",
+        "analogy": "Penasaran, Ica meminta satu survei lagi, untuk kalimatnya sendiri: “jika air pasang, perahu bisa masuk”. Ia menggantung satu lentera nila. Daeng Nompo membukanya menjadi dua: emas ‘air pasang’, nila ‘bisa masuk’. Lalu tak ada lagi yang bisa dibuka. Perahu terus berlayar, melewati tikungan demi tikungan, dan tak pernah bertemu lentera kembarnya. Ia sampai ke Kampung Berua tepat ketika air pasang, dan di depan kampung titian bambu yang rendah sudah terendam. Perahu tak bisa merapat. “Ini malamnya,” kata Daeng Nompo. “Malam yang membuat kalimatmu salah.”",
+        "explanation": "Pengayaan di luar naskah bagian ini, untuk melihat apa yang terjadi bila tablo tidak tertutup.\nAsumsi: $\\mathbb{F}(p_0 \\to p_1)$. Aturan $\\mathbb{F}{\\to}$ dari bagian berikutnya menambahkan $\\mathbb{T}p_0$ dan $\\mathbb{F}p_1$ di cabang yang sama, sebab kondisional salah hanya bila anteseden benar dan konsekuen salah.\nSekarang tak ada formula bertanda yang bisa dikupas lagi: $\\mathbb{T}p_0$ dan $\\mathbb{F}p_1$ hanya memuat variabel proposisi. Cabang tidak memuat pasangan kembar, tidak memuat $\\mathbb{F}\\top$ atau $\\mathbb{T}\\bot$. Cabang terbuka, dan tablo terbuka.\nCabang terbuka ini menunjuk sebuah valuasi: $\\mathfrak{v}(p_0) = \\mathbb{T}$ dan $\\mathfrak{v}(p_1) = \\mathbb{F}$. Di valuasi itu $p_0 \\to p_1$ memang salah. Jadi $p_0 \\to p_1$ bukan tautologi.\nDua peringatan. Pertama, satu tablo terbuka belum tentu berarti tidak ada tablo tertutup lain untuk asumsi yang sama; kita aman membaca valuasi dari cabang terbuka hanya bila semua aturan yang bisa diterapkan di cabang itu sudah diterapkan. Kedua, gagasan bahwa cabang terbuka yang lengkap selalu menunjuk valuasi yang cocok adalah inti bukti kelengkapan, yang dibahas di bab-bab berikutnya.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(p_0 \\to p_1) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,p_0 & \\mathbb{F}{\\to}\\ 1 \\\\ 3. & \\mathbb{F}\\,p_1 & \\mathbb{F}{\\to}\\ 1 \\\\ & \\text{terbuka} & \\end{array}",
+        "formulaCaption": "Cabang yang tetap terbuka sesudah semua aturan diterapkan menunjuk valuasi yang membuat $p_0 \\to p_1$ salah."
+      },
+      {
+        "id": "sec-why-trust",
+        "badge": "Pengayaan · Mengapa Bisa Dipercaya",
+        "title": "Tak Ada Malam yang Hilang di Pertigaan",
+        "analogy": "Kak Wulan masih ragu. “Daeng, bagaimana kalau ada malam yang lolos? Malam yang membuat kalimat salah, tapi tak diwakili perahu mana pun?” Daeng Nompo menjawab dengan sabar. “Setiap kali aku membuka lentera, aku bertanya: malam yang cocok dengan semua lentera di tiang ini, apakah ia masih cocok dengan lentera baruku? Kalau aku memanjangkan, jawabannya ya. Kalau aku membelah perahu, malam itu pasti cocok dengan salah satu dari dua perahu. Jadi tak ada malam yang hilang di pertigaan. Kalau ia ada di dermaga, ia ada di salah satu perahu sampai akhir.”",
+        "explanation": "Pengayaan di luar naskah bagian ini, sebagai pratinjau gagasan di balik bagian Kesehatan.\nMisalkan ada valuasi $\\mathfrak{v}$ yang memenuhi semua asumsi: membuat setiap $\\psi$ dengan $\\mathbb{T}\\psi$ di asumsi benar dan setiap $\\chi$ dengan $\\mathbb{F}\\chi$ di asumsi salah. Setiap aturan tablo disusun sehingga sifat berikut terjaga: bila $\\mathfrak{v}$ memenuhi semua formula bertanda di sebuah cabang, maka sesudah aturan diterapkan, $\\mathfrak{v}$ memenuhi semua formula bertanda di paling sedikit satu cabang yang dihasilkan.\nKarena sifat itu terjaga dari langkah ke langkah, di setiap tahap ada paling sedikit satu cabang yang semua formula bertandanya dipenuhi $\\mathfrak{v}$. Cabang seperti itu tidak mungkin tertutup, sebab $\\mathfrak{v}$ tidak bisa memenuhi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ sekaligus, tidak membuat $\\top$ salah, dan tidak membuat $\\bot$ benar. Jadi tablo itu tidak tertutup.\nDibalik: bila tablonya tertutup, tak ada valuasi seperti $\\mathfrak{v}$. Inilah yang dimaksud naskah dengan “tablo tertutup menyingkirkan semua kemungkinan”. Bukti lengkapnya, dengan memeriksa setiap aturan, ada di bagian terakhir bab ini.",
+        "formula": "\\mathfrak{v} \\text{ memenuhi semua di cabang } \\Gamma \\;\\Longrightarrow\\; \\mathfrak{v} \\text{ memenuhi semua di paling sedikit satu cabang hasil} \\;\\Longrightarrow\\; \\text{cabang itu terbuka}",
+        "formulaCaption": "Valuasi yang memenuhi asumsi selalu punya cabang yang terbuka; maka tablo tertutup berarti tak ada valuasi seperti itu."
+      },
+      {
+        "id": "sec-truth-table",
+        "badge": "Pengayaan · Tablo dan Tabel Kebenaran",
+        "title": "Peta Siang dan Survei Malam",
+        "analogy": "Kak Wulan menunjukkan petanya lagi. Setiap petak sawah Kampung Berua tergambar di situ, setiap pematang, setiap rumah panggung. “Petaku lengkap, Daeng. Kenapa survei malam Daeng lebih cepat?” Daeng Nompo tersenyum. “Petamu memuat setiap petak, entah petak itu ada hubungannya dengan kalimat atau tidak. Perahuku hanya masuk lorong yang dibuka lentera. Lorong yang buntu kutinggalkan begitu ia buntu, tak perlu kuukur sampai ujung.”",
+        "explanation": "Pengayaan di luar naskah, untuk menempatkan tablo di samping alat yang sudah kita kenal dari Bab 7.\nTabel kebenaran memeriksa sebuah formula dengan $n$ variabel proposisi berbeda pada $2^n$ baris, satu baris untuk setiap cara memberi nilai pada variabel-variabel itu. Banyaknya baris berlipat dua setiap kali satu variabel ditambahkan, berapa pun bentuk formulanya.\nTablo bekerja dari bentuk formula. Ia hanya bercabang ketika sebuah aturan memaksa, dan sebuah cabang bisa tertutup sebelum semua variabel muncul. Untuk $\\mathbb{F}(p_0 \\lor \\lnot p_0)$ cukup empat baris dan satu cabang. Untuk formula seperti $((p_0 \\land p_1) \\land p_2) \\to p_0$, tablo tertutup tanpa pernah membelah, sementara tabel kebenarannya delapan baris.\nTablo tidak selalu lebih pendek. Ada formula yang tablonya bercabang sangat banyak. Tetapi tablo punya kelebihan lain: setiap langkahnya adalah langkah penalaran yang bisa dibaca, dan cara yang sama bisa diperluas ke logika yang tak punya tabel kebenaran berhingga, seperti logika orde pertama.",
+        "formula": "\\text{tabel: } 2^n \\text{ baris, apa pun bentuk } \\varphi \\qquad \\text{tablo: bercabang hanya bila aturan memaksa}",
+        "formulaCaption": "Keduanya memeriksa hal yang sama; tablo mengikuti bentuk formula dan berhenti di cabang yang sudah buntu."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Sejarah · Beth, Hintikka, Smullyan",
+        "title": "Cara Menyusuri yang Diwariskan",
+        "analogy": "Ica bertanya dari siapa kakeknya belajar survei malam. Daeng Nompo menyebut nama ayahnya, lalu nama seorang tukang perahu tua dari hilir yang tak pernah ia temui, lalu terdiam. “Setiap generasi menambah sedikit dan membuang sedikit. Ayahku memakai obor dan sepuluh warna kain. Aku cukup dua warna kaca.” Kak Wulan menambahkan, “Di gua Leang-Leang, tak jauh dari sini, orang meninggalkan cap tangan di dinding puluhan ribu tahun lalu. Tanda itu juga diwariskan, walau kita tak tahu lagi semua artinya.”",
+        "explanation": "Catatan sejarah, diambil dari gambaran umum tablo di Bab 8.\nTablo ditemukan pada tahun 1950-an secara terpisah oleh Evert Beth, logikawan Belanda, dan Jaakko Hintikka, logikawan Finlandia. Kemudian Raymond Smullyan, logikawan Amerika, menyederhanakan dan mempopulerkannya. Sistem formula bertanda yang dipakai di bab ini mengikuti gaya Smullyan dan disebut tablo analitik bertanda: analitik, karena setiap aturan hanya menghasilkan bagian-bagian dari formula yang dikupas.\nNaskah Bab 8 juga mencatat sifat-sifat tablo. Tablo mudah dipakai karena penyusunannya sangat sistematis, sehingga cocok dijalankan oleh komputer. Tablo kadang sulit dibaca, dan hubungannya dengan bukti biasa tidak selalu mudah dilihat. Pendekatannya sangat umum, dan banyak logika lain punya sistem tablo. Tablo juga membantu menemukan valuasi yang memenuhi sebuah himpunan formula, lewat cabang yang tetap terbuka. Dan ada hubungan erat dengan kalkulus sekuen: tablo tertutup pada dasarnya adalah derivasi sekuen yang dipadatkan dan ditulis terbalik.",
+        "formula": "\\text{Beth, Hintikka (1950-an)} \\;\\longrightarrow\\; \\text{Smullyan: tablo analitik bertanda } \\mathbb{T}\\varphi, \\mathbb{F}\\varphi",
+        "formulaCaption": "Satu gagasan ditemukan dua kali, lalu diringkas sampai cukup dua tanda."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Empat Tiang Sebelum Survei",
+        "analogy": "Sebelum pulang, Daeng Nompo menyerahkan empat tiang bambu kepada Ica, masing-masing sudah digantungi beberapa lentera. “Periksa dulu sebelum tidur. Tiang mana yang perahunya harus ditambatkan, mana yang masih boleh berlayar.” Ica menyalinnya ke buku catatan dengan huruf p dan tanda T dan F seperti di buku pelajarannya.",
+        "explanation": "Latihan di luar naskah, untuk menguji definisi bagian ini. Jawaban ada di bawah setiap soal; cobalah dulu sendiri.\nSoal 1. Mana yang formula bertanda? (a) $\\mathbb{F}(p_0 \\land \\lnot p_1)$; (b) $\\lnot\\mathbb{T}p_0$; (c) $\\mathbb{T}\\bot$; (d) $\\mathbb{T}p_0 \\lor \\mathbb{F}p_1$. Jawaban: (a) dan (c). Tanda hanya dipasang sekali di depan seluruh formula.\nSoal 2. Cabang mana yang tertutup? (a) $\\mathbb{T}p_0, \\mathbb{F}p_1, \\mathbb{T}p_2$; (b) $\\mathbb{T}(p_0 \\lor p_1), \\mathbb{F}p_0, \\mathbb{F}(p_0 \\lor p_1)$; (c) $\\mathbb{T}\\lnot p_0, \\mathbb{T}p_0$; (d) $\\mathbb{F}\\top$. Jawaban: (b), karena memuat $\\mathbb{T}$ dan $\\mathbb{F}$ dari formula yang sama, dan (d). Cabang (c) belum tertutup: $\\mathbb{T}\\lnot p_0$ dan $\\mathbb{T}p_0$ bukan pasangan kembar, walaupun aturan $\\mathbb{T}{\\lnot}$ akan segera menutupnya.\nSoal 3. Sebuah tablo punya tiga cabang. Dua tertutup, satu terbuka dan masih bisa dikupas. Apakah tablo itu tertutup? Jawaban: belum. Tablo tertutup bila setiap cabangnya tertutup.\nSoal 4. Untuk menunjukkan bahwa $p_0 \\to (p_1 \\to p_0)$ tautologi, asumsi apa yang dipakai? Jawaban: satu asumsi saja, $\\mathbb{F}(p_0 \\to (p_1 \\to p_0))$. Bila tablo dengan asumsi itu tertutup, formulanya benar di setiap valuasi. (Dengan aturan $\\mathbb{F}{\\to}$ dua kali, cabangnya memuat $\\mathbb{T}p_0$ dan $\\mathbb{F}p_0$.)",
+        "formula": "\\text{tablo tertutup untuk } p_0 \\to (p_1 \\to p_0): \\quad \\mathbb{F}(p_0 \\to (p_1 \\to p_0)), \\; \\mathbb{T}p_0, \\; \\mathbb{F}(p_1 \\to p_0), \\; \\mathbb{T}p_1, \\; \\mathbb{F}p_0, \\; \\otimes",
+        "formulaCaption": "Jawaban soal 4 dalam satu baris: dua kali aturan F-jika, satu cabang, satu pasangan kembar."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Besok, Membuka Setiap Jenis Ukiran",
+        "analogy": "Perahu kembali ke dermaga ketika kabut tipis mulai turun di antara menara karst. Mercusuar gerbang masih menyala emas untuk kalimat malam pertama, dan gelap untuk kalimat Ica. Ica memandangi peti lentera dan delapan pasak di sisinya. “Kek, besok ajari aku pasak-pasak itu satu per satu.” Daeng Nompo menggantung lentera terakhir di paku dermaga. “Besok. Malam ini kau sudah tahu cara menggantung lentera, kapan perahu ditambatkan, dan apa artinya bila semua perahu tertambat. Itu bagian yang paling sulit dijelaskan, Ca. Pasak-pasaknya tinggal dihafal tangan.”",
+        "explanation": "Topik ini menetapkan bahan dan aturan main tablo. Ringkasnya:\nTablo adalah survei sistematis tentang semua cara sebuah formula bisa benar atau salah dalam suatu valuasi. Bahan dasarnya formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, dibaca “$\\varphi$ mungkin benar” dan “$\\varphi$ mungkin salah”. Formula bertanda disusun menjadi pohon yang tumbuh ke bawah: asumsi di puncak, dan setiap formula bertanda lain diperoleh dari formula bertanda mana saja di atasnya pada cabang yang sama, lewat salah satu dari dua aturan untuk penghubung utamanya. Sebagian aturan memanjangkan cabang, sebagian membelahnya.\nCabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$; tablo tertutup bila semua cabangnya tertutup, dan dengan begitu semua kemungkinan untuk memenuhi asumsi bersama sudah disingkirkan. Tablo tertutup untuk $\\varphi$, yang berasumsi tunggal $\\mathbb{F}\\varphi$, menunjukkan bahwa $\\varphi$ benar di setiap valuasi.\nTopik berikutnya, Aturan Penghubung, memberi delapan aturan untuk empat penghubung dan aturan potong. Sesudah itu, definisi tablo dirumuskan dengan lengkap, dan kita mulai menyusun tablo untuk formula yang lebih menantang.",
+        "formula": "\\mathbb{F}\\varphi \\;\\leadsto\\; \\text{semua cabang } \\otimes \\;\\leadsto\\; \\vDash \\varphi \\qquad\\qquad \\text{berikutnya: } \\mathbb{T}{\\lnot}, \\mathbb{F}{\\lnot}, \\mathbb{T}{\\land}, \\mathbb{F}{\\land}, \\mathbb{T}{\\lor}, \\mathbb{F}{\\lor}, \\mathbb{T}{\\to}, \\mathbb{F}{\\to}",
+        "formulaCaption": "Bahan dan aturan main sudah lengkap; daftar aturan untuk setiap penghubung menyusul."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Lentera yang Saling Membantah",
+    "subtitle": "Sebuah cerpen tentang tukang perahu tua yang menguji kalimat untuk mercusuar gerbang, cucunya yang belajar menggantung lentera emas dan nila, dan seorang juru peta yang bertanya mengapa satu perahu yang buntu sudah cukup, di lorong-lorong karst Rammang-Rammang, Maros, beberapa dasawarsa dari sekarang",
+    "setting": "Rammang-Rammang, Kabupaten Maros, Sulawesi Selatan, beberapa dasawarsa dari sekarang: Sungai Pute yang berkelok di antara menara-menara karst kelabu berlumut, nipah yang rapat di kedua tepinya, dermaga kayu tempat perahu-perahu bermesin listrik senyap beratap anyaman sel surya serupa atap nipah, Kampung Berua dengan rumah-rumah panggung dan sawahnya di lembah yang dikepung tebing, mercusuar benar-salah di puncak menara karst tertinggi yang menyala emas bagi kalimat yang lolos uji, peti lentera anyaman rotan berkaca emas dan nila, kopi dalam termos, radio tua di buritan, dan kunang-kunang di antara pelepah nipah pada malam hari",
+    "backgroundImage": "/images/aturan-dan-tablo/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Rammang-Rammang, Sungai Pute tidak pernah berjalan lurus. Ia berkelok di antara menara-menara karst yang tegak seperti dinding kota tua, menyelinap di bawah tebing yang ditumbuhi pakis dan beringin, membelah diri di sekeliling satu menara lalu bertemu lagi di balik menara berikutnya. Nipah tumbuh rapat di kedua tepinya, dan perahu kayu masih menjadi satu-satunya jalan ke Kampung Berua, lembah sawah yang dikepung tebing. Yang berubah, beberapa dasawarsa terakhir, ada di atas kepala. Di puncak menara karst tertinggi kini berdiri mercusuar benar-salah. Rammang-Rammang sudah menjadi kota gerbang di Semenanjung Proposisi, dan setiap kalimat yang hendak dipasang di gerbangnya harus diuji dulu. Mercusuar itu hanya menyala emas bagi kalimat yang tak bisa salah. Pengujinya bukan mesin. Pengujinya Daeng Nompo, tukang perahu berumur tujuh puluh tahun, penelusur lorong terakhir yang masih ingat cara survei malam.",
+      "Kak Wulan tiba di dermaga ketika matahari tinggal sepotong di balik tebing. Ia juru peta gua dari Makassar, dan dewan gerbang mengutusnya untuk mencatat cara Daeng Nompo bekerja sebelum cara itu hilang bersama orangnya. Di tabletnya ada peta lengkap: setiap lorong Pute, setiap petak sawah Berua, setiap gua yang pernah dimasuki orang. “Daeng, dengan peta ini, kenapa masih harus berperahu malam-malam?” Daeng Nompo menuang kopi dari termos ke gelas kaleng dan memberikannya kepada tamunya. “Petamu menjawab lorong mana yang ada, Nak. Survei malam menjawab hal lain. Adakah satu saja keadaan, satu malam saja, yang membuat kalimat dari gerbang itu salah. Kalau ada, mercusuar tak boleh menyala. Dan kami tak boleh melewatkan satu kemungkinan pun, sebab yang terlewat bisa jadi justru yang membuatnya salah.”",
+      "Ica, cucu Daeng Nompo yang duduk di kelas sepuluh di Maros, sudah menunggu di buritan dengan buku catatan di pangkuan. Malam ini untuk pertama kalinya ia boleh ikut. Kakeknya membuka peti kayu di dasar perahu. Isinya lentera-lentera berbingkai anyaman rotan, masing-masing dengan kaca bening yang bisa diselubungi warna, dan di bawah setiap lentera tergantung papan kayu kecil tempat kalimat diukir. “Satu lentera, satu kalimat, satu warna,” kata Daeng Nompo. “Emas artinya: andaikan kalimat ini benar. Nila artinya: andaikan kalimat ini salah.” Ica mengangkat selubung nila ke arah cahaya senja. “Jadi kalau digantung nila, kalimatnya salah?” “Bukan salah, Ca. Mungkin salah. Lentera itu pertanyaan, bukan putusan. Kalau kalimat ini salah, keadaannya seperti apa? Perahu inilah yang mencari tahu.”",
+      "Ica mencoba mengukir papan latihan dengan tulisan “tidak pasang”, lalu ragu. “Kek, kalau di ukirannya sudah ada kata tidak, lenteranya harus nila?” Daeng Nompo tertawa sampai gelas kalengnya bergoyang. “Ukiran satu urusan, warna urusan lain. Kau boleh mengandaikan ‘tidak pasang’ benar, pakai emas. Kau boleh mengandaikan ‘tidak pasang’ salah, pakai nila. Kata tidak ada di dalam papan, dan boleh muncul di mana saja di dalam kalimat. Warna ada di luar papan, cuma satu per lentera, dan tak bisa diukir ke dalamnya.” Kak Wulan mencatat. Di bukunya ia menulis: tanda bukan bagian dari kalimat; tanda dipasang sekali, di depan seluruh kalimat.",
+      "Kalimat pertama dari gerbang tiba lewat radio: “perahu bisa masuk Berua, atau perahu tidak bisa masuk Berua”. Daeng Nompo mengukirnya, memasang selubung nila, dan menggantungnya di pucuk tiang bambu. “Lentera dermaga,” katanya. “Lentera dermaga tak perlu alasan. Ia andaian yang mau diuji. Tapi setiap lentera yang digantung sesudahnya harus punya asal, harus lahir dari lentera yang sudah ada di tiang.” Mesin listrik perahu berdengung pelan. Atapnya yang dianyam dari sel surya, serupa atap nipah, sudah menyimpan cukup tenaga sejak siang. Perahu meninggalkan dermaga dan masuk ke lorong pertama, di antara dua menara karst yang puncaknya hilang dalam gelap.",
+      "Belum jauh, Daeng Nompo meraih lentera dermaga dan membaca ukirannya keras-keras. “Yang mengikat seluruh kalimat ini adalah atau. Kalimat atau hanya salah kalau kedua bagiannya salah.” Ia mengukir dua papan baru, ‘bisa masuk’ dan ‘tidak bisa masuk’, memasang selubung nila pada keduanya, dan menggantungnya di bawah lentera dermaga. Lalu ia meraih lentera ‘tidak bisa masuk’. “Kalimat tidak yang salah berarti kalimat di dalamnya benar.” Lentera keempat, berselubung emas, berukir ‘bisa masuk’. Ica menatap tiang. Di sana kini tergantung lentera nila ‘bisa masuk’ dan lentera emas ‘bisa masuk’, ukirannya kembar, warnanya berlawanan. “Kek!” Kakeknya sudah mematikan mesin dan mengarahkan perahu ke tebing terdekat. “Perahu ini menuntut ‘bisa masuk’ benar sekaligus salah. Tak ada malam yang seperti itu. Kita tambatkan.”",
+      "Ia meniup lentera satu per satu sampai perahu gelap, lalu menorehkan tanda silang pada tali tambat dengan pisau kecilnya. Kak Wulan tidak segera mengerti. “Lentera yang lain masih bagus, Daeng. Kenapa semuanya dipadamkan?” Daeng Nompo menggulung tali sambil menjawab. “Semua lentera di satu perahu bercerita tentang satu malam yang sama. Yang ini bilang begini, yang itu bilang begitu, semuanya sekaligus. Kalau dua di antaranya saling membantah, malam yang diceritakan perahu itu tak pernah ada. Menambah lentera tak akan menolong. Malam yang mustahil tidak menjadi mungkin karena diberi syarat tambahan.” Ia menyalakan radio. “Satu perahu, satu tebing, selesai. Kalimat pertama tak punya cara untuk salah.” Di puncak menara karst tertinggi, mercusuar gerbang menyala emas. Cahayanya menyapu permukaan Pute dan memantul di daun-daun nipah.",
+      "Kalimat kedua lebih panjang: “jika air pasang atau angin barat bertiup, maka angin barat bertiup atau air pasang”. Lentera dermaganya nila lagi. Daeng Nompo membukanya menjadi dua: “Kalimat jika-maka yang salah berarti bagian depannya benar dan bagian belakangnya salah.” Lentera emas ‘air pasang atau angin barat’, lentera nila ‘angin barat atau air pasang’. Lentera nila itu ia buka pula menjadi dua lentera nila, ‘angin barat’ dan ‘air pasang’. Kini lentera-lentera terbawah hanya berukir satu kata, tak bisa dibuka lagi. Ica mengira survei sudah buntu, tetapi kakeknya meraih ke atas, ke lentera emas yang digantung lebih dulu. “Yang di atas masih menyimpan sesuatu. Boleh kubuka lentera mana saja di tiang ini, dari dermaga sampai sini. Yang tak boleh hanya lentera milik perahu lain.”",
+      "Lentera emas itu berbunyi ‘air pasang atau angin barat’. “Kalimat atau yang benar punya dua jalan,” kata Daeng Nompo. “Air pasang, atau angin barat. Mana yang terjadi, kita tak tahu. Dua jalan, dua perahu.” Mereka sampai di pertigaan, tempat Pute membelah di sekeliling menara karst yang tegak seperti tiang raksasa. Baso, anak tetangga yang sejak sore menunggu di sampan yang diikat di lambung, melepaskan tali. Ica membantu menyalin semua lentera ke tiang sampan, satu per satu, sama persis dengan tiang perahu induk. Lalu masing-masing mendapat satu lentera baru yang berbeda: perahu induk lentera emas ‘air pasang’, sampan lentera emas ‘angin barat’. Perahu induk berbelok ke lorong timur, sampan ke lorong barat.",
+      "Tiang perahu induk kini memuat lentera nila ‘air pasang’ dari tadi dan lentera emas ‘air pasang’ yang baru. Daeng Nompo tidak perlu berkata apa-apa; Ica sudah meraih tali tambat. Lima menit kemudian radio berderak. Suara Baso, setengah berbisik karena malam begitu sunyi: “Sampan tertambat, Daeng. Lentera ‘angin barat’ kembar, emas dan nila.” Daeng Nompo menatap cucunya. “Kalau semua perahu tertambat, apa artinya?” Ica memandangi kedua lentera yang belum dipadamkan. “Tak ada satu malam pun yang cocok dengan lentera dermaga, Kek. Dan lentera dermaga kita nila. Jadi tak ada satu malam pun yang membuat kalimat itu salah.” Untuk kedua kalinya malam itu, mercusuar gerbang menyala emas.",
+      "Di perjalanan pulang, Ica menyalin kedua survei ke buku catatannya dengan cara yang diajarkan gurunya di sekolah: setiap lentera menjadi satu baris bernomor, huruf T untuk emas dan F untuk nila, dan di sebelah kanan setiap baris ia menulis asalnya, aturan apa dan dari baris berapa. Di bawah setiap perahu yang tertambat ia menggambar tanda silang di dalam lingkaran. Kak Wulan melihat gambar itu dan tertawa. “Itu pohon terbalik, Ca. Akarnya dermaga, cabangnya ke bawah.” Daeng Nompo menggeleng. “Bagi kami itu sungai biasa. Hulu di atas, hilir di bawah. Rute satu perahu dari dermaga sampai ia berhenti, itulah satu lorong.” Ica menulis kata lorong, lalu mencoretnya dan menulis cabang, seperti di buku pelajarannya.",
+      "Malam kedua, Ica membuka dengan iseng. Ia menggantung satu lentera emas: ‘air pasang dan air tidak pasang’. Kakeknya membukanya menjadi dua lentera emas, ‘air pasang’ dan ‘air tidak pasang’, lalu membuka yang kedua menjadi lentera nila ‘air pasang’. Perahu tertambat sebelum keluar dari bayang-bayang dermaga. “Tak ada malam yang membuat kalimat itu benar,” kata Ica, puas. Lalu giliran Kak Wulan. Ia ingin menguji pepatah tukang perahu Rammang-Rammang: kalau air pasang, perahu bisa masuk; air memang pasang; jadi perahu bisa masuk. Daeng Nompo menggantung tiga lentera dermaga: emas ‘jika air pasang, perahu bisa masuk’, emas ‘air pasang’, nila ‘perahu bisa masuk’. Dua lentera terbawah tak bisa dibuka, jadi ia meraih ke pucuk, ke lentera jika-maka. “Kalimat jika-maka yang benar punya dua jalan: bagian depannya salah, atau bagian belakangnya benar.” Di pertigaan, perahu induk mendapat nila ‘air pasang’, sampan Baso mendapat emas ‘perahu bisa masuk’. Keduanya tertambat di dua tebing yang berbeda, dan masing-masing menemukan lentera kembarnya di atas pertigaan.",
+      "Kak Wulan masih belum puas. “Daeng, bagaimana kalau ada malam yang lolos? Malam yang cocok dengan lentera dermaga, tapi tak diwakili perahu mana pun?” Daeng Nompo menjawab dengan sabar, seperti orang yang sudah ditanya hal yang sama oleh ayahnya sendiri. “Setiap kali aku membuka lentera, aku bertanya: malam yang cocok dengan semua lentera di tiang ini, masih cocokkah dengan lentera baruku? Kalau aku cuma menambah lentera, jawabannya ya. Kalau aku membelah perahu, malam itu pasti cocok dengan salah satu dari dua perahu. Jadi tak ada malam yang hilang di pertigaan. Kalau ia ada di dermaga, ia ada di salah satu perahu sampai akhir. Dan perahu yang membawa malam yang nyata tak akan pernah tertambat, sebab malam yang nyata tak pernah membantah dirinya sendiri.”",
+      "Lalu Ica meminta satu survei untuk kalimatnya sendiri, kalimat yang ia kira sama dengan pepatah: ‘jika air pasang, perahu bisa masuk’. Lentera dermaganya nila. Kakeknya membukanya menjadi dua: emas ‘air pasang’, nila ‘bisa masuk’. Lalu tak ada lagi yang bisa dibuka. Perahu terus berlayar, melewati tikungan demi tikungan, dan tak pernah bertemu lentera kembarnya. Ia sampai di depan Kampung Berua tepat ketika air sedang pasang. Di sana titian bambu yang rendah, jalan satu-satunya dari tepi sungai ke kampung, sudah terendam. Perahu tak bisa merapat. Daeng Nompo mematikan mesin. “Ini malamnya, Ca. Air pasang, perahu tak bisa masuk. Malam yang membuat kalimatmu salah.” Ica menatap mercusuar di kejauhan. Malam itu ia tetap gelap untuk kalimatnya, dan Ica mengerti kenapa: pepatah tadi membutuhkan tiga lentera dermaga, sedangkan kalimatnya sendirian.",
+      "Mereka menunggu air surut di depan Berua. Rumah-rumah panggung di lembah itu gelap, hanya satu dua jendela yang menyala, dan sawah-sawah berkilat di bawah cahaya bulan di antara tebing. Kak Wulan membuka petanya. “Petaku memuat setiap petak sawah di lembah ini,” katanya, “setiap pematang, setiap rumah, entah ada hubungannya dengan kalimat atau tidak. Tapi survei malam Daeng lebih cepat.” “Sebab perahuku cuma masuk lorong yang dibuka lentera,” jawab Daeng Nompo. “Lorong yang buntu kutinggalkan begitu ia buntu. Tak perlu kuukur sampai ujung.” Ica teringat tabel kebenaran di buku sekolahnya, yang barisnya berlipat dua setiap kali satu huruf ditambahkan. Survei malam tidak bekerja seperti itu. Ia mengikuti bentuk kalimatnya, dan berhenti di lorong yang sudah membantah dirinya.",
+      "Sambil menunggu, Kak Wulan bercerita tentang gua Leang-Leang, tak jauh dari situ, tempat orang meninggalkan cap tangan merah di dinding batu puluhan ribu tahun lalu. “Tanda yang diwariskan,” katanya, “walau kita tak tahu lagi semua artinya.” Ica bertanya kepada kakeknya dari siapa ia belajar survei malam. Daeng Nompo menyebut nama ayahnya, lalu nama seorang tukang perahu tua dari hilir yang tak pernah ia temui. “Ayahku memakai obor dan sepuluh warna kain. Aku cukup dua warna kaca. Setiap generasi menambah sedikit dan membuang sedikit.” Ica membuka bagian belakang buku pelajarannya. Di sana tertulis bahwa cara seperti ini ditemukan dua kali pada tahun 1950-an, oleh Evert Beth dan Jaakko Hintikka, lalu diringkas oleh Raymond Smullyan sampai cukup memakai dua tanda.",
+      "Air surut menjelang dini hari, dan perahu kembali ke dermaga ketika kabut tipis mulai turun di antara menara karst. Daeng Nompo menggantung lentera terakhir di paku dermaga. Ica memandangi peti lentera dan delapan pasak kayu di sisinya, masing-masing diukir tanda yang berbeda, dan satu pasak lagi yang lebih panjang dan terpisah. “Kek, besok ajari aku pasak-pasak itu satu per satu.” “Besok,” kata kakeknya. “Malam ini kau sudah tahu cara menggantung lentera, kapan perahu ditambatkan, dan apa artinya bila semua perahu tertambat. Itu bagian yang paling sulit dijelaskan. Pasak-pasaknya tinggal dihafal tangan.”",
+      "Sebelum tidur, Ica membuka buku catatannya sekali lagi dan menulis tiga kalimat di halaman baru. Lentera emas dan nila adalah andaian, bukan putusan. Perahu yang membawa dua lentera kembar berlainan warna ditambatkan, sebab malamnya tak pernah ada. Bila satu lentera nila di dermaga membuat semua perahu tertambat, kalimat itu benar di setiap malam. Di luar jendela, kunang-kunang berkedip di antara pelepah nipah, emas dan padam, emas dan padam, dan dari puncak menara karst tertinggi mercusuar gerbang masih menyala, menerangi kalimat yang tak punya satu malam pun untuk salah."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/aturan-dan-tablo/cerpen-intermezzo-1.webp",
+        "caption": "Daeng Nompo menggantung lentera nila pertama di pucuk tiang bambu perahu pada senja hari, sementara Ica memperhatikan dari buritan dengan buku catatan di pangkuan.",
+        "quote": "Lentera itu pertanyaan, bukan putusan."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/aturan-dan-tablo/cerpen-intermezzo-2.webp",
+        "caption": "Di pertigaan Sungai Pute, perahu induk dan sampan Baso berpisah ke dua lorong; di kaki tebing, lentera-lentera perahu induk sudah padam.",
+        "quote": "Kalau semua perahu tertambat, tak ada satu malam pun yang membuat kalimat itu salah."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Survei malam yang menyusuri setiap lorong Pute tanpa melewatkan satu pun",
+        "texConcept": "Tablo sebagai survei sistematis",
+        "explanation": "Tablo menelusuri semua cara sebuah formula bisa benar atau salah dalam suatu valuasi."
+      },
+      {
+        "storyElement": "Lentera emas dan lentera nila dengan papan kalimat berukir",
+        "texConcept": "Formula bertanda",
+        "formula": "\\mathbb{T}\\varphi, \\quad \\mathbb{F}\\varphi",
+        "explanation": "Pasangan satu nilai kebenaran dan satu formula."
+      },
+      {
+        "storyElement": "“Bukan salah, Ca. Mungkin salah. Lentera itu pertanyaan, bukan putusan.”",
+        "texConcept": "Bacaan intuitif: mungkin benar, mungkin salah",
+        "explanation": "Formula bertanda adalah andaian yang sedang diperiksa dalam suatu valuasi."
+      },
+      {
+        "storyElement": "Kata tidak boleh diukir di papan, warna tak bisa diukir ke dalamnya",
+        "texConcept": "Catatan: tanda bukan penghubung",
+        "formula": "\\mathbb{F}\\lnot p_0 \\;\\checkmark, \\qquad \\lnot\\mathbb{F}p_0 \\;\\times",
+        "explanation": "Tanda dipasang sekali di depan seluruh formula; negasi boleh muncul di dalam formula."
+      },
+      {
+        "storyElement": "Lentera dermaga yang tak perlu alasan",
+        "texConcept": "Asumsi",
+        "explanation": "Asumsi didaftar di puncak pohon; setiap formula bertanda lain diperoleh dari yang di atasnya lewat aturan."
+      },
+      {
+        "storyElement": "Membuka lentera menurut kata pengikat seluruh kalimat",
+        "texConcept": "Aturan untuk penghubung utama",
+        "formula": "\\mathbb{T}{\\star}, \\; \\mathbb{F}{\\star} \\quad (\\star \\in \\{\\lnot, \\land, \\lor, \\to\\})",
+        "explanation": "Dua aturan untuk setiap penghubung utama, satu per tanda."
+      },
+      {
+        "storyElement": "Lentera nila ‘bisa masuk atau tidak bisa masuk’ dibuka menjadi dua lentera nila",
+        "texConcept": "Pratinjau aturan F-atau",
+        "formula": "\\mathbb{F}(\\varphi \\lor \\psi) \\;\\leadsto\\; \\mathbb{F}\\varphi, \\; \\mathbb{F}\\psi",
+        "explanation": "Disjungsi salah hanya bila kedua bagiannya salah; cabang memanjang."
+      },
+      {
+        "storyElement": "Lentera emas ‘bisa masuk’ di bawah lentera nila ‘bisa masuk’; perahu ditambatkan",
+        "texConcept": "Cabang tertutup",
+        "formula": "\\text{cabang tertutup} \\iff \\text{memuat } \\mathbb{T}\\varphi \\text{ dan } \\mathbb{F}\\varphi, \\;\\; \\text{atau } \\mathbb{F}\\top, \\;\\; \\text{atau } \\mathbb{T}\\bot",
+        "explanation": "Cabang yang memuat satu formula bertanda benar sekaligus salah tertutup."
+      },
+      {
+        "storyElement": "“Semua lentera di satu perahu bercerita tentang satu malam yang sama.”",
+        "texConcept": "Cabang sebagai kemungkinan bersama",
+        "explanation": "Cabang tertutup melukiskan kemungkinan yang sudah disingkirkan."
+      },
+      {
+        "storyElement": "Satu perahu, satu tebing: kalimat pertama tak punya cara untuk salah",
+        "texConcept": "Pratinjau: tablo tertutup untuk p₀ ∨ ¬p₀",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(p_0 \\lor \\lnot p_0) & \\text{asumsi} \\\\ 2. & \\mathbb{F}\\,p_0 & \\mathbb{F}{\\lor}\\ 1 \\\\ 3. & \\mathbb{F}\\,\\lnot p_0 & \\mathbb{F}{\\lor}\\ 1 \\\\ 4. & \\mathbb{T}\\,p_0 & \\mathbb{F}{\\lnot}\\ 3 \\\\ & \\otimes & \\end{array}",
+        "explanation": "Satu cabang, tertutup; formulanya benar di setiap valuasi."
+      },
+      {
+        "storyElement": "Daeng Nompo meraih lentera emas yang digantung lebih dulu",
+        "texConcept": "Aturan boleh dipakai pada formula mana saja di cabang",
+        "explanation": "Tidak harus formula bertanda terbawah, tetapi harus di cabang yang sama."
+      },
+      {
+        "storyElement": "Perahu membelah diri di pertigaan; sampan mendapat salinan semua lentera",
+        "texConcept": "Aturan bercabang",
+        "formula": "\\mathbb{T}(\\varphi \\lor \\psi) \\;\\leadsto\\; \\mathbb{T}\\varphi \\mid \\mathbb{T}\\psi",
+        "explanation": "Dua cabang berbagi semua formula bertanda di atas pertigaan."
+      },
+      {
+        "storyElement": "Perahu induk dan sampan Baso sama-sama tertambat; mercusuar menyala emas",
+        "texConcept": "Tablo tertutup untuk φ",
+        "formula": "\\text{asumsi tunggal } \\mathbb{F}\\varphi, \\; \\text{semua cabang } \\otimes \\;\\leadsto\\; \\vDash \\varphi",
+        "explanation": "Semua kemungkinan bagi formula itu untuk salah sudah disingkirkan."
+      },
+      {
+        "storyElement": "Pepatah tukang perahu diuji dengan tiga lentera dermaga",
+        "texConcept": "Tablo tertutup dengan beberapa asumsi",
+        "formula": "\\begin{array}{c} 1.\\ \\mathbb{T}\\,(p_0 \\to p_1) \\;\\; \\text{asumsi} \\\\ 2.\\ \\mathbb{T}\\,p_0 \\;\\; \\text{asumsi} \\\\ 3.\\ \\mathbb{F}\\,p_1 \\;\\; \\text{asumsi} \\\\ \\swarrow \\qquad\\qquad \\searrow \\\\ \\begin{array}{cc} 4.\\ \\mathbb{F}\\,p_0 \\;\\; \\mathbb{T}{\\to}\\ 1 \\quad & \\quad 4.\\ \\mathbb{T}\\,p_1 \\;\\; \\mathbb{T}{\\to}\\ 1 \\\\ \\otimes & \\otimes \\end{array} \\end{array}",
+        "explanation": "Tak ada valuasi yang membuat semua asumsi bertanda benar terpenuhi dan asumsi bertanda salah juga terpenuhi."
+      },
+      {
+        "storyElement": "“Tak ada malam yang hilang di pertigaan.”",
+        "texConcept": "Pengayaan: gagasan di balik kesehatan",
+        "explanation": "Valuasi yang memenuhi asumsi selalu memenuhi paling sedikit satu cabang, dan cabang itu tak pernah tertutup."
+      },
+      {
+        "storyElement": "Perahu Ica sampai ke Berua; titian terendam ketika air pasang",
+        "texConcept": "Pengayaan: cabang terbuka menunjuk valuasi",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(p_0 \\to p_1) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,p_0 & \\mathbb{F}{\\to}\\ 1 \\\\ 3. & \\mathbb{F}\\,p_1 & \\mathbb{F}{\\to}\\ 1 \\\\ & \\text{terbuka} & \\end{array}",
+        "explanation": "Valuasi yang membuat p₀ benar dan p₁ salah membuat kondisionalnya salah, jadi ia bukan tautologi."
+      },
+      {
+        "storyElement": "Peta siang Kak Wulan dan survei malam Daeng Nompo",
+        "texConcept": "Pengayaan: tablo dan tabel kebenaran",
+        "explanation": "Tabel memeriksa semua baris; tablo mengikuti bentuk formula dan berhenti di cabang yang tertutup."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Tarsi dan Kunang-Kunang Penanya",
+    "subtitle": "Dongeng ceria tentang tarsius kecil yang suka bertanya “mungkinkah salah?”, monyet hitam yang yakin pisangnya, julang tua yang membawa kunang-kunang emas dan biru, dan lorong gua yang tertutup sendiri ketika ada yang saling membantah, di bukit-bukit batu Maros",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Untuk tahu apakah sebuah kalimat pasti benar, coba bayangkan kalimat itu salah, lalu telusuri setiap lorongnya. Kalau setiap lorong tertutup karena ada yang ya sekaligus tidak, kalimat itu tak mungkin salah.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Tarsi yang Suka Bertanya",
+        "text": "Di bukit-bukit batu Maros, di celah tebing yang sejuk, tinggal seekor tarsius kecil bernama Tarsi. Matanya bulat besar, lebih besar dari perutnya! Setiap kali ada yang berkata sesuatu, Tarsi selalu bertanya, “Mungkinkah itu salah?” Teman-temannya kadang tertawa. Tapi Tarsi memang senang memeriksa.",
+        "image": "/images/aturan-dan-tablo/fabel-1.webp",
+        "parentTip": "Tarsius adalah primata kecil bermata besar yang hidup di Sulawesi, termasuk di hutan karst Maros. Pertanyaan Tarsi, “mungkinkah itu salah?”, adalah awal cara berpikir yang akan kita pelajari: mengandaikan sebuah kalimat salah lalu memeriksanya."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Kata Moli si Monyet Hitam",
+        "text": "Suatu sore Moli, monyet hitam yang lincah, berteriak dari dahan, “Pisang di pohon seberang itu sudah masak, atau belum masak!” Tarsi mengedip. “Mungkinkah kalimatmu salah, Moli?” Moli menggaruk kepala. “Entahlah. Coba saja kau periksa!” Maka Tarsi pergi menemui Nek Julang, burung tua berparuh besar.",
+        "image": "/images/aturan-dan-tablo/fabel-2.webp",
+        "parentTip": "Kalimat Moli berbentuk “A atau bukan A”. Tanyakan kepada anak: bisakah pisang itu tidak masak dan sekaligus tidak belum masak? Biarkan anak menebak dulu sebelum membalik halaman."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kunang-Kunang Emas dan Biru",
+        "text": "Nek Julang membawa dua macam kunang-kunang. “Yang emas berarti ya. Yang biru berarti tidak.” Seekor kunang-kunang biru hinggap di atas kalimat Moli: andaikan kalimat itu salah. Lalu ia membelah menjadi dua kunang-kunang biru. Satu untuk “sudah masak”, satu untuk “belum masak”. “Kalau kalimat Moli salah,” kata Nek Julang, “dua-duanya harus salah.”",
+        "image": "/images/aturan-dan-tablo/fabel-3.webp",
+        "parentTip": "Kunang-kunang biru adalah tanda “mungkin salah”, kunang-kunang emas tanda “mungkin benar”. Kalimat “atau” hanya salah bila kedua bagiannya salah, jadi kedua bagian mendapat kunang-kunang biru di lorong yang sama."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Lorong yang Tertutup Sendiri",
+        "text": "Kunang-kunang biru “belum masak” berkedip. “Kalau ‘belum masak’ itu salah, berarti pisangnya sudah masak!” Datanglah kunang-kunang emas untuk “sudah masak”. Kini di lorong gua ada kunang-kunang emas dan biru untuk hal yang sama. Ya sekaligus tidak! Dinding batu pelan-pelan menutup lorong itu. Tok, tok. Tertutup!",
+        "image": "/images/aturan-dan-tablo/fabel-4.webp",
+        "parentTip": "Inilah cabang tertutup: satu hal ditandai ya dan tidak sekaligus, dan itu tidak mungkin. Karena hanya ada satu lorong dan lorong itu tertutup, kalimat Moli tidak mungkin salah."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Kalimat yang Tak Bisa Salah",
+        "text": "“Semua lorong tertutup!” seru Tarsi. “Jadi kalimatmu tak mungkin salah, Moli!” Moli melompat-lompat gembira. Lalu Tarsi mencoba kalimat lain: “Besok hujan.” Kunang-kunang biru terbang masuk, dan lorongnya tetap terbuka. “Yang ini mungkin salah,” kata Nek Julang. “Kita tunggu besok saja.” Malam itu mereka tertawa di bawah bintang, dan kunang-kunang berkelip di atas bukit batu.",
+        "image": "/images/aturan-dan-tablo/fabel-5.webp",
+        "parentTip": "Kalau semua lorong tertutup, kalimatnya selalu benar. Kalau ada lorong yang tetap terbuka, kalimatnya bisa salah. Para ahli logika menyebut cara memeriksa seperti ini tablo."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Kelong Lorong Pute",
+    "subtitle": "Sepuluh bait empat baris tentang lentera emas dan nila, perahu yang membelah diri, lorong yang tertambat di kaki tebing, dan kalimat yang tak punya malam untuk salah, dari menara-menara karst Rammang-Rammang",
+    "image": "/images/aturan-dan-tablo/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Menara karst tegak berjajar,",
+          "Pute berkelok di kaki batu;",
+          "Kalimat diuji sebelum bersinar,",
+          "Semua jalan diperiksa satu-satu."
+        ]
+      },
+      {
+        "lines": [
+          "Lentera emas di tiang bambu,",
+          "Lentera nila tergantung di bawah;",
+          "Mungkin benar, mungkin keliru,",
+          "Andaian ditimbang, bukan dititah."
+        ]
+      },
+      {
+        "lines": [
+          "Papan diukir kalimat utuh,",
+          "Warna dipasang di luar papan;",
+          "Kata tidak boleh di mana pun tumbuh,",
+          "Tanda cukup satu di depan."
+        ]
+      },
+      {
+        "lines": [
+          "Lentera dermaga di pucuk tiang,",
+          "Tak perlu asal, tak perlu alasan;",
+          "Yang lahir sesudahnya di jalan panjang,",
+          "Harus tahu dari mana datangnya pesan."
+        ]
+      },
+      {
+        "lines": [
+          "Atau yang salah memanjang lurus,",
+          "Dua nila dalam satu perahu;",
+          "Atau yang benar membelah arus,",
+          "Dua lorong, dua penentu."
+        ]
+      },
+      {
+        "lines": [
+          "Nipah merunduk di tepi kali,",
+          "Lentera di pucuk boleh dijamah;",
+          "Asal di tiang milik sendiri,",
+          "Bukan milik sampan sebelah."
+        ]
+      },
+      {
+        "lines": [
+          "Emas dan nila berukir kembar,",
+          "Satu kalimat benar dan salah;",
+          "Perahu ditambat di tebing tegar,",
+          "Lentera ditiup, lorong pun sudah."
+        ]
+      },
+      {
+        "lines": [
+          "Satu perahu satu kemungkinan,",
+          "Semua lentera bercerita bersama;",
+          "Yang membantah dirinya ditinggalkan,",
+          "Malam yang mustahil tak pernah nyata."
+        ]
+      },
+      {
+        "lines": [
+          "Satu nila di pucuk dermaga,",
+          "Semua perahu tertambat diam;",
+          "Tak ada celah baginya untuk dusta,",
+          "Benar ia di setiap malam."
+        ]
+      },
+      {
+        "lines": [
+          "Mercusuar menyala di puncak batu,",
+          "Emas menyapu lembah Berua;",
+          "Yang tak bisa salah benar selalu,",
+          "Diuji lorong, disaksikan semua."
+        ]
+      }
+    ],
+    "literaryNote": "Kelong adalah puisi lisan Makassar yang biasanya terdiri atas empat baris, dilantunkan dalam pertemuan, pesta, dan percakapan sehari-hari, sering kali dengan kacaping. Bait-bait di sini meminjam semangatnya, bukan hitungan suku katanya: empat baris, bunyi akhir yang bersahutan, dan satu gagasan per bait. Berturut-turut bait-baitnya membawa tablo sebagai survei sistematis; formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ sebagai andaian; tanda yang dipasang sekali di depan seluruh formula; asumsi yang tak perlu alasan dan formula lain yang harus punya asal; aturan yang memanjangkan dan aturan yang membelah cabang; kebebasan memakai formula mana saja di cabang yang sama; cabang tertutup oleh pasangan kembar berlainan tanda; cabang sebagai kemungkinan bersama; tablo tertutup untuk $\\varphi$ dengan asumsi tunggal $\\mathbb{F}\\varphi$; dan kesimpulan bahwa formula itu benar di setiap valuasi. Latarnya Sungai Pute, menara karst, nipah, dan lembah Kampung Berua di Rammang-Rammang, Maros."
+  },
+  "verse": {
+    "surahTitle": "Lentera yang Bertanya",
+    "subtitle": "Sembilan ayat alegoris tentang andaian yang digantung di dermaga, jalan yang membelah, lentera yang saling membantah, dan kepastian yang ditemukan lewat runtuhnya setiap kemungkinan",
+    "invocation": "Dengan kesabaran seorang tukang perahu yang menyusuri setiap lorong, dan kejujuran seorang anak yang mau mengandaikan dirinya keliru.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kalimat yang hendak dipasang di gerbang. Janganlah engkau menyalakannya sebelum engkau menanyainya.",
+        "gloss": "Tablo adalah survei sistematis tentang semua cara sebuah formula bisa benar atau salah dalam suatu valuasi."
+      },
+      {
+        "number": 2,
+        "text": "Gantungkanlah padanya satu dari dua warna, emas atau nila. Itu bukan putusan atasnya, melainkan pertanyaan kepadanya.",
+        "gloss": "Formula bertanda $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$, dibaca “mungkin benar” atau “mungkin salah”."
+      },
+      {
+        "number": 3,
+        "text": "Yang digantung di dermaga tak perlu alasan. Tetapi setiap yang digantung sesudahnya harus mengenal asalnya.",
+        "gloss": "Asumsi di puncak pohon; formula bertanda lain diperoleh dari formula bertanda di atasnya lewat aturan."
+      },
+      {
+        "number": 4,
+        "text": "Bukalah setiap kalimat menurut ikatan terakhirnya. Bagi setiap ikatan ada dua cara membuka, satu bagi yang emas dan satu bagi yang nila.",
+        "gloss": "Dua aturan untuk setiap penghubung utama, satu untuk tanda $\\mathbb{T}$ dan satu untuk tanda $\\mathbb{F}$."
+      },
+      {
+        "number": 5,
+        "text": "Ada yang menuntut dua hal sekaligus, maka jalanmu memanjang. Ada yang cukup dengan salah satunya, maka jalanmu membelah, dan engkau menempuh keduanya.",
+        "gloss": "Sebagian aturan memanjangkan cabang, sebagian membelahnya menjadi dua."
+      },
+      {
+        "number": 6,
+        "text": "Raihlah apa saja yang telah engkau bawa sejak dermaga. Tetapi jangan meraih milik perahu yang telah memilih lorong lain.",
+        "gloss": "Aturan boleh diterapkan pada formula bertanda mana saja di cabang dari akar sampai titik penerapan, bukan dari cabang lain."
+      },
+      {
+        "number": 7,
+        "text": "Apabila satu kalimat engkau dapati emas dan nila sekaligus, tambatkanlah perahumu, sebab malam yang engkau cari tidak pernah ada.",
+        "gloss": "Cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$."
+      },
+      {
+        "number": 8,
+        "text": "Dan apabila semua perahu telah tertambat, ketahuilah bahwa apa yang engkau andaikan bersama-sama tak pernah bisa terjadi bersama-sama.",
+        "gloss": "Tablo tertutup menyingkirkan semua kemungkinan untuk memenuhi semua asumsi sekaligus."
+      },
+      {
+        "number": 9,
+        "text": "Barang siapa menggantung satu nila di dermaga, lalu menyaksikan semua lorongnya runtuh, ia telah menemukan kalimat yang tak punya satu malam pun untuk salah.",
+        "gloss": "Tablo tertutup untuk $\\varphi$, dengan asumsi tunggal $\\mathbb{F}\\varphi$: $\\varphi$ benar di setiap valuasi."
+      }
+    ],
+    "closingReflection": "Ada kepastian yang tidak kita bangun dari bawah, melainkan kita temukan dengan cara mengandaikan diri keliru dan menelusuri setiap akibatnya dengan jujur. Bila tak satu jalan pun tersisa bagi kekeliruan itu, yang tinggal adalah kebenaran yang berlaku di setiap malam. Barangkali itulah kerendahan hati yang paling tegas: berani bertanya “mungkinkah aku salah?” sampai setiap lorongnya terjawab."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Memastikan Sebuah Kalimat Tak Bisa Salah?",
+    "setting": "Di perahu kayu yang tertambat di dermaga Rammang-Rammang menjelang malam survei, ketika menara-menara karst menghitam di langit senja, peti lentera rotan terbuka di dasar perahu, dan mercusuar gerbang di puncak menara tertinggi masih gelap menunggu kalimat pertama",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, engkau sudah mengenal tabel kebenaran, yang memeriksa sebuah formula di setiap valuasi satu baris demi satu baris. Naskah menyebut tablo sebagai survei yang sistematis. Survei atas apa?",
+        "choices": [
+          {
+            "label": "Atas semua cara sebuah formula bisa benar atau salah dalam suatu valuasi.",
+            "nextId": "t2",
+            "insight": "Tepat. Tablo tidak menebak satu valuasi. Ia menelusuri semua kemungkinan yang relevan, dan kata sistematis menjamin tak ada yang terlewat."
+          },
+          {
+            "label": "Atas satu valuasi yang kebetulan membuat formula itu benar.",
+            "nextId": "t2",
+            "insight": "Satu valuasi yang membuat formula benar tidak menunjukkan bahwa formula itu benar di setiap valuasi. Tablo menelusuri semua cara sebuah formula bisa benar atau salah, bukan satu contoh saja."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bahan dasar tablo adalah formula bertanda. Apakah itu?",
+        "choices": [
+          {
+            "label": "Pasangan satu nilai kebenaran dan satu formula: $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$.",
+            "nextId": "t3",
+            "insight": "Benar. Seperti lentera Daeng Nompo: satu warna, satu ukiran. Formula yang sama dengan tanda yang berbeda adalah dua formula bertanda yang berbeda."
+          },
+          {
+            "label": "Formula yang diberi tanda negasi di depannya, seperti $\\lnot\\varphi$.",
+            "nextId": "t3",
+            "insight": "Negasi adalah penghubung, bagian dari formula. Tanda $\\mathbb{T}$ atau $\\mathbb{F}$ berada di luar formula: formula bertanda adalah pasangan nilai kebenaran dan formula."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Bila Daeng Nompo menggantung lentera nila $\\mathbb{F}\\varphi$, apakah ia menyatakan bahwa $\\varphi$ salah?",
+        "choices": [
+          {
+            "label": "Tidak. Ia mengandaikan bahwa $\\varphi$ mungkin salah dalam suatu valuasi, lalu memeriksa apakah andaian itu bisa dipertahankan.",
+            "nextId": "t4",
+            "insight": "Tepat. Naskah memberi bacaan intuitif “mungkin benar” dan “mungkin salah”. Formula bertanda adalah pertanyaan, bukan putusan. Karena itu kita boleh mulai dengan $\\mathbb{F}\\varphi$ walaupun curiga $\\varphi$ tautologi."
+          },
+          {
+            "label": "Ya. Lentera nila berarti kalimatnya terbukti salah.",
+            "nextId": "t4",
+            "insight": "Belum ada yang terbukti saat lentera digantung. Formula bertanda hanyalah andaian. Justru sering kali kita mengandaikan $\\varphi$ salah untuk menunjukkan bahwa andaian itu mustahil."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Formula-formula bertanda itu disusun dalam pohon. Ke arah mana pohon itu tumbuh, dan di mana asumsi diletakkan?",
+        "choices": [
+          {
+            "label": "Ke bawah. Asumsi didaftar di paling atas, satu di bawah yang lain.",
+            "nextId": "t5",
+            "insight": "Benar. Akarnya di puncak, seperti dermaga di hulu, dan pohon memanjang atau bercabang ke bawah, seperti sungai yang mengalir ke hilir."
+          },
+          {
+            "label": "Ke atas, seperti pohon biasa. Asumsi ada di ujung-ujung daunnya.",
+            "nextId": "t5",
+            "insight": "Tablo ditulis sebagai pohon terbalik. Asumsi ada di akar, di paling atas, dan semua formula bertanda lain menyusul di bawahnya."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Formula bertanda yang bukan asumsi, dari mana asalnya?",
+        "choices": [
+          {
+            "label": "Dari sebuah formula bertanda di atasnya di cabang yang sama, lewat salah satu aturan inferensi.",
+            "nextId": "t6",
+            "insight": "Tepat. Setiap baris yang bukan asumsi harus bisa ditunjuk asalnya. Ketika tablo ditulis, nama aturan dan nomor baris asalnya dicatat di sebelah kanan."
+          },
+          {
+            "label": "Dari mana saja, asal tampak masuk akal.",
+            "nextId": "t6",
+            "insight": "Tablo bukan tempat untuk yang tampak masuk akal. Setiap formula bertanda selain asumsi harus diperoleh dari formula bertanda di atasnya lewat aturan yang tertulis. Itulah yang membuat tablo bisa diperiksa orang lain."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Ada berapa aturan untuk setiap penghubung, dan mengapa?",
+        "choices": [
+          {
+            "label": "Dua: satu untuk penghubung utama dengan tanda $\\mathbb{T}$, satu untuk tanda $\\mathbb{F}$. Formula bisa diandaikan benar atau diandaikan salah, dan keduanya diurai berbeda.",
+            "nextId": "t7",
+            "insight": "Benar. Untuk $\\land$ ada $\\mathbb{T}{\\land}$ dan $\\mathbb{F}{\\land}$, dan begitu pula untuk $\\lnot$, $\\lor$, dan $\\to$. Aturan itu mengupas penghubung utama, yaitu penghubung yang terakhir dipasang ketika formula dirakit."
+          },
+          {
+            "label": "Satu, sebab tanda tidak mengubah cara mengurai formula.",
+            "nextId": "t7",
+            "insight": "Tanda sangat mengubahnya. Konjungsi yang diandaikan benar menuntut kedua bagiannya benar; konjungsi yang diandaikan salah cukup dengan salah satu bagiannya salah. Maka ada dua aturan untuk setiap penghubung utama."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Mengapa sebagian aturan membelah pohon, sedangkan yang lain hanya memanjangkan cabang?",
+        "choices": [
+          {
+            "label": "Bila formula bertanda menuntut dua hal sekaligus, keduanya ditambahkan ke cabang yang sama. Bila ia hanya menuntut salah satu dari dua hal, kita tak tahu yang mana, jadi cabang dibelah dan keduanya diperiksa.",
+            "nextId": "t8",
+            "insight": "Tepat. $\\mathbb{T}(\\varphi \\land \\psi)$ memanjangkan cabang dengan $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$; $\\mathbb{F}(\\varphi \\land \\psi)$ membelahnya menjadi $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$. Itulah perahu yang membelah diri di pertigaan."
+          },
+          {
+            "label": "Pembelahan hanya hiasan supaya tablo terlihat seperti pohon.",
+            "nextId": "t8",
+            "insight": "Pembelahan punya arti: setiap belahan adalah satu jalan keluar yang harus diperiksa sendiri. Bila kita hanya memeriksa satu jalan, kemungkinan di jalan lain bisa terlewat."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Haruskah sebuah aturan selalu diterapkan pada formula bertanda yang tepat di atasnya?",
+        "choices": [
+          {
+            "label": "Tidak. Aturan boleh, dan sering harus, diterapkan pada formula bertanda mana saja di cabang itu, dari akar sampai tempat aturan dipakai.",
+            "nextId": "t9",
+            "insight": "Benar. Formula bertanda terbawah mungkin sudah tak bisa dikupas, sementara yang di atasnya masih menunggu. Batasnya hanya satu: formula itu harus berada di cabang yang sama."
+          },
+          {
+            "label": "Ya, aturan hanya boleh memakai baris terakhir.",
+            "nextId": "t9",
+            "insight": "Tablo seperti itu akan cepat macet. Naskah tegas membolehkan, bahkan sering mengharuskan, kita meraih formula bertanda yang jauh di atas, asalkan masih di cabang yang sama."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Kapan sebuah cabang disebut tertutup?",
+        "choices": [
+          {
+            "label": "Bila ia memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk suatu formula $\\varphi$, atau memuat $\\mathbb{F}\\top$, atau memuat $\\mathbb{T}\\bot$.",
+            "nextId": "t10",
+            "insight": "Tepat. Pasangan kembar berlainan tanda, atau konstanta yang diberi tanda yang mustahil. Cabang yang tidak tertutup disebut terbuka."
+          },
+          {
+            "label": "Bila cabang itu sudah panjang dan tak ada aturan yang ingin kita pakai lagi.",
+            "nextId": "t10",
+            "insight": "Panjang dan rasa bosan tidak menutup cabang. Cabang tertutup hanya bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Mengapa cabang yang memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ boleh ditinggalkan?",
+        "choices": [
+          {
+            "label": "Karena setiap cabang melukiskan satu kemungkinan bersama, dan tak ada valuasi yang membuat $\\varphi$ benar sekaligus salah. Kemungkinan itu sudah disingkirkan.",
+            "nextId": "t11",
+            "insight": "Benar. Begitu pula $\\bot$ tak mungkin benar dan $\\top$ tak mungkin salah. Menambah syarat pada kemungkinan yang mustahil tidak membuatnya mungkin."
+          },
+          {
+            "label": "Karena $\\varphi$ pasti salah.",
+            "nextId": "t11",
+            "insight": "Bukan $\\varphi$ yang gugur, melainkan kemungkinan yang dilukiskan cabang itu. Cabang itu menuntut $\\varphi$ benar dan salah sekaligus, dan tuntutan itu tak dipenuhi valuasi mana pun."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Sebuah tablo tertutup bila setiap cabangnya tertutup. Apa yang disingkirkannya?",
+        "choices": [
+          {
+            "label": "Semua kemungkinan untuk sekaligus membuat setiap asumsi bertanda $\\mathbb{T}$ benar dan setiap asumsi bertanda $\\mathbb{F}$ salah.",
+            "nextId": "t12",
+            "insight": "Tepat. Kata sekaligus penting: tablo tertutup tidak berkata setiap asumsi mustahil sendiri-sendiri, melainkan bahwa asumsi-asumsi itu tak terpenuhkan bersama."
+          },
+          {
+            "label": "Setiap asumsinya, satu per satu.",
+            "nextId": "t12",
+            "insight": "Asumsi bisa saja masing-masing mungkin. Pepatah tukang perahu punya tiga asumsi yang masing-masing mungkin; yang mustahil adalah ketiganya terpenuhi bersama."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Bila kita ingin menunjukkan bahwa $\\varphi$ benar di setiap valuasi, tablo apa yang kita cari?",
+        "choices": [
+          {
+            "label": "Tablo tertutup untuk $\\varphi$, yaitu tablo tertutup dengan asumsi tunggal $\\mathbb{F}\\varphi$.",
+            "nextId": "t13",
+            "insight": "Benar. Bila semua kemungkinan bagi $\\varphi$ untuk salah sudah disingkirkan, $\\varphi$ benar di setiap valuasi. Misalnya tablo untuk $p_0 \\lor \\lnot p_0$ tertutup dalam empat baris."
+          },
+          {
+            "label": "Tablo tertutup dengan asumsi tunggal $\\mathbb{T}\\varphi$.",
+            "nextId": "t13",
+            "insight": "Tablo tertutup dari $\\mathbb{T}\\varphi$ berarti $\\varphi$ tak pernah bisa benar, seperti $p_0 \\land \\lnot p_0$. Untuk menunjukkan $\\varphi$ selalu benar, kita mengandaikan $\\varphi$ salah: asumsinya $\\mathbb{F}\\varphi$."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang bahan dan aturan main tablo. Sebuah tablo adalah survei sistematis tentang semua cara sebuah formula bisa benar atau salah dalam suatu valuasi. Bahannya formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, andaian “mungkin benar” dan “mungkin salah”. Asumsi diletakkan di puncak pohon yang tumbuh ke bawah, dan setiap formula bertanda lain diperoleh dari formula bertanda mana saja di atasnya pada cabang yang sama, lewat salah satu dari dua aturan untuk penghubung utamanya. Cabang yang memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$, tertutup, sebab kemungkinan yang dilukiskannya mustahil. Tablo yang semua cabangnya tertutup menyingkirkan semua kemungkinan untuk memenuhi asumsinya bersama, dan tablo tertutup dengan asumsi tunggal $\\mathbb{F}\\varphi$ menunjukkan bahwa $\\varphi$ benar di setiap valuasi. Besok engkau akan belajar delapan aturannya. Malam ini, bila engkau melihat mercusuar menyala emas di puncak karst, ingatlah bahwa cahaya itu lahir dari perahu-perahu yang semuanya tertambat."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ica · Lorong Pute",
+    "authorHandle": "@ica_lorongpute",
+    "authorBio": "Kelas sepuluh di Maros. Cucu tukang perahu Rammang-Rammang. Suka buku catatan, kunang-kunang, dan kalimat yang sudah diuji sampai ke lorong terakhir.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Semalam aku pertama kali ikut kakekku survei malam buat mercusuar gerbang. Ternyata caranya PERSIS sistem bukti di buku logikaku: TABLO. Utas soal lentera emas, lentera nila, dan perahu yang ditambatkan:",
+        "likes": "612",
+        "reposts": "143"
+      },
+      {
+        "index": 2,
+        "text": "1/ Tablo = survei SISTEMATIS semua cara sebuah formula bisa benar atau salah dalam suatu valuasi. Bukan nebak satu valuasi. Semua lorong disusuri, nggak boleh ada yang kelewat.",
+        "likes": "301",
+        "reposts": "52"
+      },
+      {
+        "index": 3,
+        "text": "2/ Bahan dasarnya FORMULA BERTANDA: pasangan nilai kebenaran + formula. Lentera emas = T (mungkin benar), lentera nila = F (mungkin salah). Ingat: MUNGKIN. Itu andaian, bukan putusan.",
+        "formula": "\\mathbb{T}\\varphi \\qquad \\mathbb{F}\\varphi",
+        "likes": "455",
+        "reposts": "98",
+        "reply": {
+          "handle": "@daeng_nompo_pute",
+          "displayName": "Daeng Nompo",
+          "time": "2 jam lalu",
+          "text": "Lentera itu pertanyaan, Ca. Tulis itu besar-besar."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Susunannya POHON yang tumbuh ke BAWAH. Asumsi di paling atas (lentera dermaga). Sisanya harus lahir dari formula bertanda di atasnya lewat ATURAN. Tiap penghubung utama punya DUA aturan: satu buat T, satu buat F.",
+        "likes": "288",
+        "reposts": "47"
+      },
+      {
+        "index": 5,
+        "text": "4/ Ada aturan yang cuma memanjangkan cabang, ada yang MEMBELAH. Pas membelah, kakekku beneran ngelepas sampan, semua lentera disalin, terus tiap perahu dapat satu lentera baru yang beda. Dan aturan boleh dipakai ke lentera MANA AJA di tiang sendiri, nggak harus yang paling bawah.",
+        "formula": "\\mathbb{T}(\\varphi \\lor \\psi) \\;\\leadsto\\; \\mathbb{T}\\varphi \\mid \\mathbb{T}\\psi",
+        "likes": "377",
+        "reposts": "71",
+        "reply": {
+          "handle": "@baso_sampan",
+          "displayName": "Baso",
+          "time": "2 jam lalu",
+          "text": "Saksi: sampan barat tertambat 5 menit setelah pisah. Lentera ‘angin barat’ kembar."
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ CABANG TERTUTUP: kalau satu cabang punya T dan F untuk formula yang SAMA, atau F-top, atau T-bottom. Perahu yang bawa lentera kembar beda warna langsung ditambat, soalnya malam kayak gitu nggak pernah ada.",
+        "formula": "\\text{cabang tertutup} \\iff \\text{memuat } \\mathbb{T}\\varphi \\text{ dan } \\mathbb{F}\\varphi, \\;\\; \\text{atau } \\mathbb{F}\\top, \\;\\; \\text{atau } \\mathbb{T}\\bot",
+        "likes": "694",
+        "reposts": "182"
+      },
+      {
+        "index": 7,
+        "text": "6/ TABLO TERTUTUP = semua cabang tertutup. Kalau asumsinya cuma satu, F phi, dan tablonya tertutup, berarti phi nggak punya satu cara pun buat salah. Benar di SETIAP valuasi. Mercusuar nyala emas.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(p_0 \\lor \\lnot p_0) & \\text{asumsi} \\\\ 2. & \\mathbb{F}\\,p_0 & \\mathbb{F}{\\lor}\\ 1 \\\\ 3. & \\mathbb{F}\\,\\lnot p_0 & \\mathbb{F}{\\lor}\\ 1 \\\\ 4. & \\mathbb{T}\\,p_0 & \\mathbb{F}{\\lnot}\\ 3 \\\\ & \\otimes & \\end{array}",
+        "likes": "803",
+        "reposts": "247",
+        "reply": {
+          "handle": "@wulan_jurupeta",
+          "displayName": "Kak Wulan",
+          "time": "1 jam lalu",
+          "text": "Petaku punya semua petak sawah Berua, tapi survei kakekmu lebih cepat. Lorong buntu ditinggal begitu buntu.",
+          "nestedReply": {
+            "handle": "@ica_lorongpute",
+            "displayName": "Ica · Lorong Pute",
+            "time": "55 menit lalu",
+            "text": "Kayak tabel kebenaran vs tablo, Kak. Tabel periksa semua baris, tablo ikut bentuk kalimatnya."
+          }
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Plot twist: aku uji kalimatku sendiri, ‘jika air pasang, perahu bisa masuk’. Perahunya NGGAK ditambat, sampai ke Berua, dan titiannya terendam. Cabang terbuka = malam yang bikin kalimatku salah. (Ini pengayaan, bukan isi bagian ini.) Besok belajar delapan aturannya!",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(p_0 \\to p_1) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,p_0 & \\mathbb{F}{\\to}\\ 1 \\\\ 3. & \\mathbb{F}\\,p_1 & \\mathbb{F}{\\to}\\ 1 \\\\ & \\text{terbuka} & \\end{array}",
+        "likes": "566",
+        "reposts": "131"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari lorong-lorong karst Rammang-Rammang.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Untuk memastikan sesuatu tak bisa salah, telusurilah setiap cara ia bisa salah.",
+        "resonance": "Tablo tertutup untuk $\\varphi$ berasumsi tunggal $\\mathbb{F}\\varphi$; bila tertutup, $\\varphi$ benar di setiap valuasi."
+      },
+      {
+        "number": "02",
+        "text": "Andaian bukan pengakuan.",
+        "resonance": "$\\mathbb{F}\\varphi$ dibaca “$\\varphi$ mungkin salah”: formula bertanda adalah andaian yang diperiksa, bukan putusan."
+      },
+      {
+        "number": "03",
+        "text": "Warna ada di luar kalimat, bukan di dalamnya.",
+        "resonance": "Tanda $\\mathbb{T}$ atau $\\mathbb{F}$ dipasang sekali di depan seluruh formula; ia bukan penghubung."
+      },
+      {
+        "number": "04",
+        "text": "Yang dituntut sekaligus berjalan bersama; yang cukup salah satunya berpisah jalan.",
+        "resonance": "$\\mathbb{T}(\\varphi \\land \\psi)$ memanjangkan cabang; $\\mathbb{F}(\\varphi \\land \\psi)$ membelahnya."
+      },
+      {
+        "number": "05",
+        "text": "Bawalah semua yang kau dapat sejak dermaga; kau boleh membuka yang mana saja.",
+        "resonance": "Aturan boleh diterapkan pada formula bertanda mana saja di cabang dari akar sampai titik penerapan."
+      },
+      {
+        "number": "06",
+        "text": "Malam yang membantah dirinya tak perlu ditunggu sampai pagi.",
+        "resonance": "Cabang yang memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ tertutup; kemungkinan itu sudah disingkirkan."
+      },
+      {
+        "number": "07",
+        "text": "Mustahil bersama tidak berarti mustahil sendiri-sendiri.",
+        "resonance": "Tablo tertutup menyingkirkan kemungkinan memenuhi semua asumsi sekaligus, bukan setiap asumsi satu per satu."
+      },
+      {
+        "number": "08",
+        "text": "Satu lorong yang tetap terbuka cukup untuk menahan cahaya mercusuar.",
+        "resonance": "Pengayaan: cabang terbuka yang lengkap menunjuk valuasi yang membuat formulanya salah, seperti $p_0 \\to p_1$ ketika $p_0$ benar dan $p_1$ salah."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Lentera Nila di Pucuk Tiang",
+    "subtitle": "Catatan batin seorang tukang perahu tua di Rammang-Rammang, dari senja ketika juru peta dari Makassar datang sampai dini hari ketika air surut di depan Kampung Berua",
+    "paragraphs": [
+      "Juru peta dari Makassar itu datang dengan tablet yang lebih pintar dari seluruh kampung, semua lorong Pute ada di situ, setiap petak sawah Berua, setiap gua yang pernah dimasuki orang, dan ia bertanya kenapa masih harus berperahu malam-malam, dan aku menuang kopi karena kopi selalu lebih mudah daripada menjelaskan, peta itu bilang lorong mana yang ada, survei bilang adakah satu malam saja yang membuat kalimat dari gerbang itu salah, dua pertanyaan yang lain, dan anak itu, Ica, duduk di buritan dengan buku catatan di pangkuan seperti ibunya dulu, menunggu boleh ikut, dan malam ini ia boleh, dan aku membuka peti, rotan dan kaca, selubung emas dan nila, papan-papan kecil yang dulu diukir ayahku dengan pisau yang sama, satu lentera satu kalimat satu warna, emas andaikan benar, nila andaikan salah, dan ia bertanya apakah nila berarti salah dan aku bilang bukan, mungkin, lentera itu pertanyaan, dan ia menulisnya, anak itu selalu menulis.",
+      "Kalimat pertama mudah, bisa masuk atau tidak bisa masuk, kugantung nila di pucuk tiang, kubuka atau-nya jadi dua nila, kubuka tidak-nya jadi satu emas, dan di tiang sudah ada emas dan nila berukir sama, ‘bisa masuk’, dan Ica berteriak sebelum aku sempat mematikan mesin, bagus, matanya cepat, kutambatkan di tebing pertama, kutiup lenteranya satu-satu, kutoreh silang di tali seperti ayahku, dan juru peta itu bertanya kenapa semua dipadamkan, dan aku bilang semua lentera di satu perahu bercerita tentang satu malam, kalau dua di antaranya saling membantah malam itu tak pernah ada, menambah lentera tak akan menolong, dan aku dengar sendiri suaraku seperti suara ayahku, lalu mercusuar menyala emas di puncak karst tertinggi, dan kalimat kedua lebih panjang, atau di dalam jika-maka, dan aku harus meraih ke atas, ke lentera yang digantung lebih dulu, dan Ica kaget, ia kira hanya yang paling bawah yang boleh dibuka, tidak, Ca, apa saja di tiangmu sendiri, asal bukan milik sampan sebelah.",
+      "Malam kedua anak itu menguji kalimatnya sendiri, jika air pasang perahu bisa masuk, dan perahunya tidak tertambat, terus saja, tikungan demi tikungan, dan aku tahu sebelum kami sampai bahwa titian Berua akan terendam, sudah tiga puluh tahun titian itu terendam setiap pasang besar, dan di depan kampung yang gelap ia melihatnya sendiri, malam yang membuat kalimatnya salah, dan ia tidak kecewa, ia malah tersenyum, karena ia mengerti, pepatah kami butuh tiga lentera dermaga, kalimatnya sendirian, dan sambil menunggu air surut juru peta itu bercerita tentang cap tangan di Leang-Leang, tanda yang diwariskan walau artinya tak lagi diketahui semua, dan aku teringat obor ayahku dan sepuluh warna kainnya, aku cukup dua warna kaca, anak itu barangkali cukup dua huruf di bukunya, T dan F, dan mungkin itu yang dimaui dewan gerbang dengan mengutus juru peta, mencatat sebelum hilang, tapi melihat Ica menulis di bawah cahaya bulan aku kira cara ini tidak akan hilang, ia hanya pindah dari tali tambat ke buku catatan, dari tanganku ke tangannya."
+    ]
+  },
+  "song": {
+    "title": "Ditambat di Kaki Tebing",
+    "artist": "Sanggar Kacaping Lembah Berua",
+    "album": "Almanak Tablo · Lagu Pertama",
+    "tempo": "84 BPM · Irama kacaping",
+    "keySignature": "D Minor",
+    "coverImage": "/images/aturan-dan-tablo/lagu-cover.webp",
+    "gradientFrom": "#1F3A48",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lentera emas, lentera nila,",
+          "Digantung di tiang dari dermaga,",
+          "Bukan putusan, hanya bertanya,",
+          "Mungkinkah salah, mungkinkah nyata."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ditambat, ditambat di kaki tebing,",
+          "Emas dan nila kembar berdenting,",
+          "Malam yang membantah tak pernah ada,",
+          "Padamkan lentera, tenang saja."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Atau yang salah memanjang jalan,",
+          "Dua nila dalam satu perahu,",
+          "Atau yang benar membelah haluan,",
+          "Sampan dilepas di pertigaan itu."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Raihlah lentera di pucuk tiang,",
+          "Yang digantung jauh lebih dulu,",
+          "Asal di tiangmu sendiri, sayang,",
+          "Bukan milik sampan yang berlalu."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Satu nila di dermaga sendiri,",
+          "Semua perahu tertambat sunyi,",
+          "Tak satu malam untuknya salah,",
+          "Benar ia di setiap arah."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Mercusuar menyala di puncak batu,", "Lorong demi lorong sudah menjawab satu."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan diiringi kacaping, kecapi dua dawai Makassar yang badannya berbentuk perahu, dipetik dengan pola berulang seperti dayung yang mengayun. Bait 1 dinyanyikan pelan dan bertanya, dengan dawai yang dibiarkan bergaung seperti lentera yang baru digantung. Reff masuk bersama gendang yang dipukul dua kali, tok-tok, seperti tali tambat yang diikatkan ke tebing, lalu berhenti mendadak pada kata saja, seperti lentera yang dipadamkan. Bait 2 membelah suara menjadi dua penyanyi yang bersahutan dari kiri dan kanan, perahu induk dan sampan. Bait 3 kembali ke satu suara yang lembut. Bridge melambat hampir tanpa iringan, hanya satu dawai yang ditahan panjang, lalu Outro kembali ke pola petikan awal dan berakhir pada nada terang yang menggantung, seperti cahaya mercusuar yang menyapu lembah."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Lorong Karst dengan Dua Warna",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berlayar pelan dari dermaga Rammang-Rammang ke lorong-lorong di antara menara karst, dan merasakan bagaimana sebuah kalimat diuji dengan menelusuri setiap cara ia bisa salah.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Dermaga di Kaki Karst",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di dermaga kayu di tepi Sungai Pute pada senja hari. Air cokelat kehijauan beriak pelan, nipah merunduk di kedua tepi, dan menara-menara karst menjulang di depanmu, kelabu berlumut, puncaknya berselimut kabut tipis. Hiruplah bau air sungai dan daun basah. Dengarkan dengung pelan mesin perahu yang belum berangkat.",
+        "sensoryCue": "Rasakan papan dermaga yang lembap di bawah kakimu dan udara sejuk di antara tebing.",
+        "image": "/images/aturan-dan-tablo/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana memastikan sebuah kalimat tak punya satu cara pun untuk salah?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dua Warna di Tanganmu",
+        "durationSeconds": 35,
+        "prompt": "Seseorang menyerahkan dua lentera rotan kepadamu. Yang satu berkaca emas, hangat seperti matahari sore. Yang lain berkaca nila, dalam seperti air sungai di bawah tebing. Rasakan beratnya di masing-masing tangan. Emas berarti: andaikan benar. Nila berarti: andaikan salah. Keduanya bukan jawaban, hanya pertanyaan yang kau bawa.",
+        "sensoryCue": "Andaian bisa digenggam ringan; ia belum menjadi putusan.",
+        "image": "/images/aturan-dan-tablo/section-bertanda.webp",
+        "conceptAnchor": "Formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$: “mungkin benar” dan “mungkin salah”"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Sungai yang Membelah",
+        "durationSeconds": 40,
+        "prompt": "Gantungkan lentera nila di pucuk tiang perahu, lalu berlayarlah. Di depan, sungai membelah di sekeliling sebuah menara karst. Bayangkan perahumu membelah menjadi dua dengan lembut, masing-masing membawa semua lentera yang sama, dan masing-masing mendapat satu lentera baru yang berbeda. Satu ke kiri, satu ke kanan. Kau menempuh keduanya sekaligus, tanpa tergesa.",
+        "sensoryCue": "Setiap jalan keluar diperiksa sendiri-sendiri; tak ada yang ditinggalkan.",
+        "image": "/images/aturan-dan-tablo/section-cabang.webp",
+        "conceptAnchor": "Aturan yang membelah cabang; pohon tablo yang tumbuh ke bawah"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Lentera yang Kembar",
+        "durationSeconds": 40,
+        "prompt": "Di lorong kiri, kau melihat dua lentera di tiangmu berukiran sama, yang satu emas, yang satu nila. Malam yang mereka ceritakan tak mungkin ada. Tanpa kecewa, arahkan perahumu ke kaki tebing, ikat talinya, dan tiup lentera satu per satu. Rasakan kegelapan yang tenang. Kemungkinan ini sudah selesai diperiksa.",
+        "sensoryCue": "Melepaskan kemungkinan yang mustahil terasa ringan, bukan kalah.",
+        "image": "/images/aturan-dan-tablo/section-buntu.webp",
+        "conceptAnchor": "Cabang tertutup: $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ di satu cabang, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Mercusuar di Puncak Batu",
+        "durationSeconds": 40,
+        "prompt": "Dari jauh, kau mendengar kabar bahwa perahu di lorong kanan juga sudah tertambat. Semua perahu diam. Lalu, di puncak menara karst tertinggi, sebuah cahaya emas menyala dan menyapu lembah, sawah, dan rumah-rumah panggung di bawahnya. Kalimat yang kau andaikan salah ternyata tak punya satu malam pun untuk salah. Tarik napas panjang, dan biarkan cahaya itu menghangatkan wajahmu.",
+        "sensoryCue": "Kepastian bisa lahir dari runtuhnya setiap kemungkinan untuk keliru.",
+        "image": "/images/aturan-dan-tablo/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Tablo tertutup untuk $\\varphi$ dengan asumsi tunggal $\\mathbb{F}\\varphi$: $\\varphi$ benar di setiap valuasi"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang aturan dan tablo: dari apa itu tablo dan formula bertanda, cara membaca $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, asumsi, dan aturan untuk penghubung utama, sampai cabang tertutup, tablo tertutup untuk $\\varphi$, jebakan tentang tanda dan cabang terbuka, kaitannya dengan tabel kebenaran dan sistem bukti lain, sejarah singkatnya, dan apa yang menunggu di topik berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu tablo?",
+        "answer": "Sebuah tablo adalah survei sistematis tentang semua cara sebuah formula bisa benar atau salah dalam suatu valuasi. Bentuknya pohon formula bertanda yang tumbuh ke bawah: asumsi di puncak, dan setiap formula bertanda lain diperoleh dari formula bertanda di atasnya lewat aturan inferensi.",
+        "formula": "\\text{tablo} = \\text{pohon formula bertanda, asumsi di puncak}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa itu formula bertanda?",
+        "answer": "Pasangan yang terdiri atas sebuah nilai kebenaran dan sebuah formula, yaitu $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$. Nilai kebenarannya sama dengan yang dipakai valuasi di Bab 7: $\\mathbb{T}$ untuk benar, $\\mathbb{F}$ untuk salah.",
+        "formula": "\\mathbb{T}\\varphi = \\langle \\mathbb{T}, \\varphi \\rangle, \\qquad \\mathbb{F}\\varphi = \\langle \\mathbb{F}, \\varphi \\rangle"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Bagaimana membaca $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$?",
+        "answer": "Secara intuitif, $\\mathbb{T}\\varphi$ dibaca “$\\varphi$ mungkin benar” dan $\\mathbb{F}\\varphi$ dibaca “$\\varphi$ mungkin salah”, dalam suatu valuasi. Keduanya andaian yang sedang diperiksa, bukan putusan bahwa $\\varphi$ memang benar atau salah."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu asumsi dalam tablo?",
+        "answer": "Formula bertanda yang didaftar di paling atas pohon, satu di bawah yang lain, tanpa perlu dibenarkan oleh apa pun. Asumsi adalah andaian awal yang hendak diuji. Sebuah tablo boleh punya satu asumsi atau lebih, dengan tanda yang bercampur, misalnya $\\mathbb{T}(p_0 \\to p_1)$, $\\mathbb{T}p_0$, dan $\\mathbb{F}p_1$."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Kapan sebuah cabang tertutup, dan kapan sebuah tablo tertutup?",
+        "answer": "Cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk suatu formula $\\varphi$, atau memuat $\\mathbb{F}\\top$, atau memuat $\\mathbb{T}\\bot$. Tablo tertutup bila setiap cabangnya tertutup.",
+        "formula": "\\text{cabang tertutup} \\iff \\text{memuat } \\mathbb{T}\\varphi \\text{ dan } \\mathbb{F}\\varphi, \\;\\; \\text{atau } \\mathbb{F}\\top, \\;\\; \\text{atau } \\mathbb{T}\\bot"
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa arti tablo tertutup untuk $\\varphi$?",
+        "answer": "Tablo tertutup yang asumsinya hanya $\\mathbb{F}\\varphi$. Bila tablo seperti itu ada, semua kemungkinan bagi $\\varphi$ untuk salah sudah disingkirkan, jadi $\\varphi$ benar di setiap valuasi: $\\varphi$ tautologi.",
+        "formula": "\\mathbb{F}\\varphi \\;\\leadsto\\; \\text{semua cabang } \\otimes \\;\\leadsto\\; \\vDash \\varphi"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu penghubung utama, dan mengapa aturan bergantung padanya?",
+        "answer": "Penghubung utama adalah penghubung yang terakhir dipasang ketika formula dirakit: $\\to$ pada $(p_0 \\land p_1) \\to p_2$, $\\lnot$ pada $\\lnot(p_0 \\lor p_1)$. Setiap aturan tablo mengupas tepat penghubung itu. Ada dua aturan untuk setiap penghubung yang mungkin menjadi penghubung utama, satu untuk tanda $\\mathbb{T}$ dan satu untuk tanda $\\mathbb{F}$.",
+        "formula": "\\mathbb{T}{\\land}, \\; \\mathbb{F}{\\land}, \\; \\mathbb{T}{\\lor}, \\; \\mathbb{F}{\\lor}, \\; \\mathbb{T}{\\to}, \\; \\mathbb{F}{\\to}, \\; \\mathbb{T}{\\lnot}, \\; \\mathbb{F}{\\lnot}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti catatan di sebelah kanan setiap baris tablo?",
+        "answer": "Catatan itu menunjuk asal baris tersebut: “asumsi” untuk asumsi, atau nama aturan dan nomor baris yang dikupas. Misalnya $\\mathbb{F}{\\lor}\\ 1$ berarti baris itu diperoleh dengan aturan $\\mathbb{F}{\\lor}$ dari baris 1. Dengan catatan ini, setiap langkah tablo bisa diperiksa orang lain.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(p_0 \\lor \\lnot p_0) & \\text{asumsi} \\\\ 2. & \\mathbb{F}\\,p_0 & \\mathbb{F}{\\lor}\\ 1 \\\\ 3. & \\mathbb{F}\\,\\lnot p_0 & \\mathbb{F}{\\lor}\\ 1 \\\\ 4. & \\mathbb{T}\\,p_0 & \\mathbb{F}{\\lnot}\\ 3 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti tanda $\\otimes$ di bawah sebuah cabang?",
+        "answer": "Tanda bahwa cabang itu tertutup: ia memuat pasangan $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$. Sebagian buku memakai tanda silang biasa. Cabang terbuka tidak diberi tanda itu."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bukankah $\\mathbb{F}\\varphi$ sama saja dengan $\\lnot\\varphi$?",
+        "answer": "Tidak sama bentuknya. $\\lnot\\varphi$ adalah formula; $\\mathbb{F}\\varphi$ adalah formula bertanda, pasangan nilai kebenaran dan formula. Artinya memang sejalan, sebab $\\varphi$ salah di sebuah valuasi tepat ketika $\\lnot\\varphi$ benar di sana, dan aturan $\\mathbb{T}{\\lnot}$ menghubungkan $\\mathbb{T}\\lnot\\varphi$ dengan $\\mathbb{F}\\varphi$. Tetapi tanda bukan penghubung: ia tidak bisa muncul di dalam formula, tidak bisa ditumpuk, dan tidak bisa disambung dengan $\\land$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah cabang yang memuat $\\mathbb{T}p_0$ dan $\\mathbb{T}\\lnot p_0$ sudah tertutup?",
+        "answer": "Belum. Definisi menuntut formula yang sama dengan tanda yang berlawanan, dan $p_0$ tidak sama dengan $\\lnot p_0$. Tetapi cabang itu akan segera tertutup: aturan $\\mathbb{T}{\\lnot}$ pada $\\mathbb{T}\\lnot p_0$ menambahkan $\\mathbb{F}p_0$, dan kini $\\mathbb{T}p_0$ dan $\\mathbb{F}p_0$ ada di cabang yang sama.",
+        "formula": "\\mathbb{T}p_0, \\; \\mathbb{T}\\lnot p_0 \\;\\leadsto\\; \\mathbb{F}p_0 \\;\\leadsto\\; \\otimes"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Haruskah aturan diterapkan pada formula bertanda yang paling bawah?",
+        "answer": "Tidak. Naskah menegaskan bahwa aturan boleh, dan sering harus, diterapkan pada formula bertanda mana saja di cabang itu, dari akar sampai tempat aturan dipakai. Yang tidak boleh hanya memakai formula bertanda dari cabang lain, sebab cabang lain melukiskan kemungkinan yang berbeda.",
+        "formula": "\\mathbb{T}(p_0 \\to p_1), \\; \\mathbb{T}p_0, \\; \\mathbb{F}p_1: \\quad \\mathbb{T}{\\to} \\text{ pada baris } 1"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bila sebuah tablo terbuka, apakah formulanya pasti bukan tautologi?",
+        "answer": "Belum tentu, bila tablo itu belum selesai. Cabang yang terbuka mungkin akan tertutup bila aturan diterapkan lagi. Baru bila semua aturan yang bisa diterapkan di sebuah cabang sudah diterapkan dan cabang itu tetap terbuka, kita boleh membaca dari cabang itu sebuah valuasi yang membuat asumsinya terpenuhi. Ini pengayaan di luar naskah bagian ini, yang dikembangkan dalam bukti kelengkapan."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Tablo tertutup dengan asumsi $\\mathbb{T}\\psi_1$, $\\mathbb{T}\\psi_2$, $\\mathbb{F}\\chi$. Berarti setiap asumsi mustahil?",
+        "answer": "Bukan. Tablo tertutup menyingkirkan semua kemungkinan untuk memenuhi asumsi-asumsi itu sekaligus: tak ada valuasi yang membuat $\\psi_1$ dan $\\psi_2$ benar dan $\\chi$ salah bersamaan. Masing-masing asumsi bisa saja mungkin sendiri-sendiri, seperti tiga lentera dermaga untuk pepatah tukang perahu.",
+        "formula": "\\begin{array}{c} 1.\\ \\mathbb{T}\\,(p_0 \\to p_1) \\;\\; \\text{asumsi} \\\\ 2.\\ \\mathbb{T}\\,p_0 \\;\\; \\text{asumsi} \\\\ 3.\\ \\mathbb{F}\\,p_1 \\;\\; \\text{asumsi} \\\\ \\swarrow \\qquad\\qquad \\searrow \\\\ \\begin{array}{cc} 4.\\ \\mathbb{F}\\,p_0 \\;\\; \\mathbb{T}{\\to}\\ 1 \\quad & \\quad 4.\\ \\mathbb{T}\\,p_1 \\;\\; \\mathbb{T}{\\to}\\ 1 \\\\ \\otimes & \\otimes \\end{array} \\end{array}"
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Apa hubungan survei malam di Rammang-Rammang dengan tablo, dan di mana analogi itu berhenti?",
+        "answer": "Lentera emas dan nila adalah formula bertanda, lentera dermaga adalah asumsi, membuka lentera adalah menerapkan aturan, perahu yang membelah diri di pertigaan adalah aturan bercabang, rute satu perahu adalah cabang, perahu yang ditambatkan karena membawa lentera kembar berlainan warna adalah cabang tertutup, dan mercusuar yang menyala emas sesudah satu lentera nila membuat semua perahu tertambat adalah tablo tertutup untuk $\\varphi$. Analogi berhenti di dua tempat. Lorong Pute yang nyata punya jumlah dan bentuk tertentu, sedangkan cabang tablo ditentukan sepenuhnya oleh aturan. Dan mercusuar benar-salah, kota gerbang, serta tata cara survei malam adalah rekaan cerita di masa depan, bukan adat Rammang-Rammang yang sesungguhnya."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Adakah contoh sehari-hari untuk cara berpikir tablo?",
+        "answer": "Ada: mencari kunci yang hilang. Kita menyusun kemungkinan, di tas, di saku celana kemarin, atau di motor, lalu menelusuri setiap kemungkinan sampai ia bertabrakan dengan sesuatu yang bertentangan, misalnya tas yang diguncang ternyata sunyi. Kemungkinan yang bertabrakan dicoret. Bedanya, dalam tablo setiap langkah diatur oleh aturan yang tertulis, dan tabrakan berarti satu formula ditandai benar sekaligus salah."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apa beda tablo dengan tabel kebenaran?",
+        "answer": "Pengayaan di luar naskah. Tabel kebenaran memeriksa setiap valuasi atas variabel-variabel formula, $2^n$ baris untuk $n$ variabel, apa pun bentuk formulanya. Tablo mengikuti bentuk formula: ia hanya bercabang ketika aturan memaksa, dan cabang bisa tertutup sebelum semua variabel muncul. Keduanya menjawab pertanyaan yang sama tentang tautologi, tetapi tablo juga bisa diperluas ke logika orde pertama, yang tak punya tabel kebenaran berhingga.",
+        "formula": "((p_0 \\land p_1) \\land p_2) \\to p_0: \\quad \\text{tabel } 8 \\text{ baris}; \\quad \\text{tablo } 1 \\text{ cabang}"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa kita boleh percaya bahwa tablo tertutup untuk $\\varphi$ menjamin $\\varphi$ tautologi?",
+        "answer": "Gagasannya, sebagai pratinjau: bila ada valuasi $\\mathfrak{v}$ yang memenuhi semua asumsi, setiap aturan menjaga agar $\\mathfrak{v}$ memenuhi semua formula bertanda di paling sedikit satu cabang. Cabang itu tak mungkin tertutup. Jadi bila tablo tertutup, tak ada valuasi seperti itu; untuk asumsi tunggal $\\mathbb{F}\\varphi$, tak ada valuasi yang membuat $\\varphi$ salah. Bukti lengkapnya adalah teorema kesehatan di bagian terakhir bab ini."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Siapa yang menemukan tablo?",
+        "answer": "Menurut gambaran umum tablo di Bab 8, tablo ditemukan secara terpisah oleh Evert Beth dan Jaakko Hintikka pada tahun 1950-an, lalu disederhanakan dan dipopulerkan oleh Raymond Smullyan. Sistem bertanda di bab ini disebut tablo analitik bertanda. Banyak logika lain kemudian mendapat sistem tablo sendiri."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas di topik berikutnya?",
+        "answer": "Aturan Penghubung: daftar lengkap aturan $\\mathbb{T}{\\lnot}$, $\\mathbb{F}{\\lnot}$, $\\mathbb{T}{\\land}$, $\\mathbb{F}{\\land}$, $\\mathbb{T}{\\lor}$, $\\mathbb{F}{\\lor}$, $\\mathbb{T}{\\to}$, dan $\\mathbb{F}{\\to}$, beserta aturan potong yang membelah cabang menjadi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ tanpa mengupas formula apa pun. Sesudah itu, definisi tablo dirumuskan dengan lengkap dan contoh-contoh yang lebih panjang disusun.",
+        "formula": "\\text{potong: } \\mathbb{T}\\varphi \\;\\mid\\; \\mathbb{F}\\varphi"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang aturan dan tablo, versi logika proposisional: tablo sebagai survei sistematis atas cara sebuah formula bisa benar atau salah dalam suatu valuasi, definisi formula bertanda, bacaan intuitifnya, asumsi dan aturan inferensi, dua aturan untuk setiap penghubung utama, aturan yang membelah dan yang memanjangkan cabang, penerapan aturan pada formula mana saja di cabang, cabang tertutup dan tablo tertutup, serta tablo tertutup untuk sebuah formula. Sesudahnya ada catatan tambahan yang ditandai: tanda yang bukan penghubung, penghubung utama, pratinjau aturan dan contoh dari bagian berikutnya, cabang terbuka, gagasan di balik kesehatan, perbandingan dengan tabel kebenaran, sejarah singkat, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Aturan dan Tablo",
+        "body": "Sebuah tablo adalah survei sistematis tentang cara-cara yang mungkin bagi sebuah formula untuk benar atau salah dalam suatu valuasi. Bahan penyusun sebuah tablo adalah formula bertanda: formula ditambah sebuah “tanda” nilai kebenaran, yaitu $\\mathbb{T}$ atau $\\mathbb{F}$. Formula-formula bertanda ini disusun dalam sebuah pohon (yang tumbuh ke bawah)."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Formula Bertanda",
+        "body": "Sebuah formula bertanda adalah pasangan yang terdiri atas sebuah nilai kebenaran dan sebuah formula, yaitu salah satu dari: $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$.",
+        "formula": "\\mathbb{T}\\varphi \\quad \\text{atau} \\quad \\mathbb{F}\\varphi"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bacaan Intuitif",
+        "body": "Secara intuitif, kita bisa membaca $\\mathbb{T}\\varphi$ sebagai “$\\varphi$ mungkin benar” dan $\\mathbb{F}\\varphi$ sebagai “$\\varphi$ mungkin salah” (dalam suatu valuasi)."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Asumsi dan Aturan Inferensi",
+        "body": "Setiap formula bertanda dalam pohon adalah sebuah asumsi (yang didaftar di paling atas pohon), atau diperoleh dari sebuah formula bertanda di atasnya lewat salah satu dari sejumlah aturan inferensi. Ada dua aturan untuk setiap penghubung utama yang mungkin dari formula yang dikupas, satu untuk kasus tandanya $\\mathbb{T}$ dan satu untuk kasus tandanya $\\mathbb{F}$. Sebagian aturan membolehkan pohon bercabang, dan sebagian hanya menambahkan formula bertanda ke cabang. Sebuah aturan boleh (dan sering kali harus) diterapkan bukan pada formula bertanda yang tepat mendahuluinya, melainkan pada formula bertanda mana saja di cabang dari akar sampai tempat aturan itu diterapkan."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Cabang Tertutup dan Tablo Tertutup",
+        "body": "Sebuah cabang tertutup bila ia memuat sekaligus $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau memuat $\\mathbb{F}\\top$, atau memuat $\\mathbb{T}\\bot$. Sebuah tablo tertutup adalah tablo yang setiap cabangnya tertutup.",
+        "formula": "\\text{cabang tertutup} \\iff \\text{memuat } \\mathbb{T}\\varphi \\text{ dan } \\mathbb{F}\\varphi, \\;\\; \\text{atau } \\mathbb{F}\\top, \\;\\; \\text{atau } \\mathbb{T}\\bot"
+      },
+      {
+        "kind": "explain",
+        "title": "Tafsiran Intuitif Cabang Tertutup",
+        "body": "Menurut tafsiran intuitifnya, setiap cabang melukiskan sebuah kemungkinan bersama, tetapi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ tidak mungkin bersama, $\\bot$ tidak mungkin benar, dan $\\top$ tidak mungkin salah. Dengan kata lain, bila sebuah cabang tertutup, kemungkinan yang dilukiskannya sudah disingkirkan. Secara khusus, itu berarti sebuah tablo tertutup menyingkirkan semua kemungkinan untuk sekaligus membuat setiap asumsi berbentuk $\\mathbb{T}\\varphi$ benar dan setiap asumsi berbentuk $\\mathbb{F}\\varphi$ salah."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Tablo Tertutup untuk φ",
+        "body": "Sebuah tablo tertutup untuk $\\varphi$ adalah tablo tertutup dengan asumsi tunggal $\\mathbb{F}\\varphi$. Bila tablo tertutup seperti itu ada, semua kemungkinan bagi $\\varphi$ untuk salah sudah disingkirkan; artinya, $\\varphi$ pasti benar di setiap valuasi.",
+        "formula": "\\text{asumsi tunggal } \\mathbb{F}\\varphi, \\; \\text{semua cabang tertutup} \\;\\leadsto\\; \\varphi \\text{ benar di setiap valuasi}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tanda Bukan Penghubung",
+        "body": "Di luar naskah. Tanda $\\mathbb{T}$ atau $\\mathbb{F}$ dipasang sekali, di depan seluruh formula. Jadi $\\mathbb{F}\\lnot p_0$ adalah formula bertanda, tetapi $\\lnot\\mathbb{F}p_0$, $\\mathbb{T}\\mathbb{F}p_0$, dan $\\mathbb{T}p_0 \\land \\mathbb{F}p_1$ bukan. $\\mathbb{F}\\varphi$ dan $\\mathbb{T}\\lnot\\varphi$ berbeda bentuk, walaupun artinya sejalan; aturan $\\mathbb{T}{\\lnot}$ di bagian berikutnya menghubungkan keduanya.",
+        "formula": "\\mathbb{F}\\lnot p_0 \\;\\checkmark \\qquad \\lnot\\mathbb{F}p_0 \\;\\times"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Penghubung Utama",
+        "body": "Penghubung utama sebuah formula adalah penghubung yang terakhir dipasang ketika formula itu dirakit menurut definisi formula di Bab 7. Karena setiap formula hanya terbaca dengan satu cara, penghubung utamanya selalu tunggal. Variabel proposisi, $\\bot$, dan $\\top$ tidak punya penghubung utama, jadi tidak ada aturan yang mengupasnya.",
+        "formula": "(p_0 \\land p_1) \\to p_2: \\; \\to; \\qquad \\lnot(p_0 \\lor p_1): \\; \\lnot; \\qquad p_0 \\lor \\lnot p_0: \\; \\lor"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Pohon, Cabang, dan Daun",
+        "body": "Tablo adalah pohon dalam arti topik Pohon di Bab 2, digambar dengan akar di puncak. Daun adalah simpul yang tak punya simpul di bawahnya. Satu cabang adalah jalur dari akar sampai sebuah daun. Dua cabang yang berpisah di sebuah pertigaan berbagi semua formula bertanda di atas pertigaan itu."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pratinjau: Aturan yang Memanjang dan yang Bercabang",
+        "body": "Dari bagian berikutnya. Aturan $\\mathbb{T}{\\land}$ menambahkan $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$ ke cabang yang sama, karena konjungsi benar menuntut kedua bagiannya benar. Aturan $\\mathbb{F}{\\land}$ membelah cabang menjadi $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$, karena konjungsi salah cukup dengan salah satu bagiannya salah. Secara umum: menuntut dua hal sekaligus berarti memanjang; menuntut salah satu dari dua hal berarti bercabang. Selain delapan aturan untuk $\\lnot$, $\\land$, $\\lor$, dan $\\to$, ada aturan potong yang membelah cabang menjadi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$; naskah mencatat bahwa aturan itu tidak wajib.",
+        "formula": "\\frac{\\mathbb{T}(\\varphi \\land \\psi)}{\\mathbb{T}\\varphi, \\; \\mathbb{T}\\psi} \\qquad \\frac{\\mathbb{F}(\\varphi \\land \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{F}\\psi}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Tablo Tertutup untuk p₀ ∨ ¬p₀",
+        "body": "Pratinjau dengan aturan $\\mathbb{F}{\\lor}$ dan $\\mathbb{F}{\\lnot}$. Dari $\\mathbb{F}(p_0 \\lor \\lnot p_0)$ diperoleh $\\mathbb{F}p_0$ dan $\\mathbb{F}\\lnot p_0$, lalu dari $\\mathbb{F}\\lnot p_0$ diperoleh $\\mathbb{T}p_0$. Cabang satu-satunya memuat $\\mathbb{F}p_0$ dan $\\mathbb{T}p_0$, jadi tertutup, dan $p_0 \\lor \\lnot p_0$ benar di setiap valuasi.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(p_0 \\lor \\lnot p_0) & \\text{asumsi} \\\\ 2. & \\mathbb{F}\\,p_0 & \\mathbb{F}{\\lor}\\ 1 \\\\ 3. & \\mathbb{F}\\,\\lnot p_0 & \\mathbb{F}{\\lor}\\ 1 \\\\ 4. & \\mathbb{T}\\,p_0 & \\mathbb{F}{\\lnot}\\ 3 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Tablo Tertutup dari 𝕋(p₀ ∧ ¬p₀)",
+        "body": "Contoh yang muncul di bagian Tablo. Dari asumsi $\\mathbb{T}(p_0 \\land \\lnot p_0)$, aturan $\\mathbb{T}{\\land}$ memberi $\\mathbb{T}p_0$ dan $\\mathbb{T}\\lnot p_0$, dan aturan $\\mathbb{T}{\\lnot}$ pada baris 3 memberi $\\mathbb{F}p_0$. Cabang tertutup: tak ada valuasi yang membuat $p_0 \\land \\lnot p_0$ benar.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}\\,(p_0 \\land \\lnot p_0) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,p_0 & \\mathbb{T}{\\land}\\ 1 \\\\ 3. & \\mathbb{T}\\,\\lnot p_0 & \\mathbb{T}{\\land}\\ 1 \\\\ 4. & \\mathbb{F}\\,p_0 & \\mathbb{T}{\\lnot}\\ 3 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Dua Cabang, Keduanya Tertutup",
+        "body": "Pratinjau dengan aturan bercabang $\\mathbb{T}{\\to}$. Asumsinya $\\mathbb{T}(p_0 \\to p_1)$, $\\mathbb{T}p_0$, $\\mathbb{F}p_1$. Aturan diterapkan pada baris 1, bukan baris 3, dan membelah pohon menjadi $\\mathbb{F}p_0$ dan $\\mathbb{T}p_1$. Cabang kiri tertutup oleh baris 2, cabang kanan oleh baris 3. Tak ada valuasi yang membuat $p_0 \\to p_1$ dan $p_0$ benar tetapi $p_1$ salah.",
+        "formula": "\\begin{array}{c} 1.\\ \\mathbb{T}\\,(p_0 \\to p_1) \\;\\; \\text{asumsi} \\\\ 2.\\ \\mathbb{T}\\,p_0 \\;\\; \\text{asumsi} \\\\ 3.\\ \\mathbb{F}\\,p_1 \\;\\; \\text{asumsi} \\\\ \\swarrow \\qquad\\qquad \\searrow \\\\ \\begin{array}{cc} 4.\\ \\mathbb{F}\\,p_0 \\;\\; \\mathbb{T}{\\to}\\ 1 \\quad & \\quad 4.\\ \\mathbb{T}\\,p_1 \\;\\; \\mathbb{T}{\\to}\\ 1 \\\\ \\otimes & \\otimes \\end{array} \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Cabang yang Tetap Terbuka",
+        "body": "Dari $\\mathbb{F}(p_0 \\to p_1)$, aturan $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}p_0$ dan $\\mathbb{F}p_1$, dan tak ada lagi yang bisa dikupas. Cabang tetap terbuka dan menunjuk valuasi $\\mathfrak{v}(p_0) = \\mathbb{T}$, $\\mathfrak{v}(p_1) = \\mathbb{F}$, yang membuat $p_0 \\to p_1$ salah. Membaca valuasi dari cabang terbuka hanya aman bila semua aturan yang bisa diterapkan di cabang itu sudah diterapkan; gagasan ini dikembangkan dalam bukti kelengkapan.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(p_0 \\to p_1) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,p_0 & \\mathbb{F}{\\to}\\ 1 \\\\ 3. & \\mathbb{F}\\,p_1 & \\mathbb{F}{\\to}\\ 1 \\\\ & \\text{terbuka} & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Mengapa Tablo Tertutup Bisa Dipercaya",
+        "body": "Pratinjau gagasan bagian Kesehatan. Katakan sebuah valuasi $\\mathfrak{v}$ memenuhi $\\mathbb{T}\\varphi$ bila $\\mathfrak{v} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ bila $\\mathfrak{v} \\nvDash \\varphi$. Setiap aturan menjaga sifat ini: bila $\\mathfrak{v}$ memenuhi semua formula bertanda di sebuah cabang, maka ia memenuhi semua formula bertanda di paling sedikit satu cabang yang dihasilkan. Cabang yang semua formulanya dipenuhi $\\mathfrak{v}$ tak mungkin tertutup. Jadi bila ada valuasi yang memenuhi semua asumsi, tablonya tak pernah tertutup; dibalik, tablo tertutup berarti tak ada valuasi seperti itu.",
+        "formula": "\\mathfrak{v} \\text{ memenuhi semua asumsi} \\;\\Longrightarrow\\; \\text{selalu ada cabang terbuka}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Tablo dan Tabel Kebenaran",
+        "body": "Tabel kebenaran memeriksa $2^n$ valuasi untuk $n$ variabel, apa pun bentuk formulanya. Tablo mengikuti bentuk formula dan bisa tertutup sebelum semua variabel disebut. Contohnya $((p_0 \\land p_1) \\land p_2) \\to p_0$: tabelnya delapan baris, sedangkan tablonya satu cabang tanpa pembelahan. Tablo tidak selalu lebih pendek, tetapi setiap langkahnya adalah penalaran yang bisa dibaca, dan caranya bisa diperluas ke logika orde pertama."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan Sejarah: Beth, Hintikka, Smullyan",
+        "body": "Dari gambaran umum tablo di Bab 8. Tablo ditemukan pada tahun 1950-an secara terpisah oleh Evert Beth dan Jaakko Hintikka, lalu disederhanakan dan dipopulerkan oleh Raymond Smullyan. Tablo mudah dipakai karena penyusunannya sistematis dan cocok dijalankan komputer, meskipun kadang sulit dibaca. Banyak logika lain punya sistem tablo, dan tablo tertutup pada dasarnya adalah derivasi kalkulus sekuen yang dipadatkan dan ditulis terbalik."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Mengenali Formula Bertanda",
+        "body": "Latihan di luar naskah. Mana yang formula bertanda: (a) $\\mathbb{F}(p_0 \\land \\lnot p_1)$; (b) $\\lnot\\mathbb{T}p_0$; (c) $\\mathbb{T}\\bot$; (d) $\\mathbb{T}p_0 \\lor \\mathbb{F}p_1$?\nJawaban: (a) dan (c). Tanda hanya dipasang sekali di depan seluruh formula, jadi (b) dan (d) bukan formula bertanda."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Cabang Mana yang Tertutup",
+        "body": "Latihan di luar naskah. Tentukan cabang yang tertutup: (a) $\\mathbb{T}p_0, \\mathbb{F}p_1, \\mathbb{T}p_2$; (b) $\\mathbb{T}(p_0 \\lor p_1), \\mathbb{F}p_0, \\mathbb{F}(p_0 \\lor p_1)$; (c) $\\mathbb{T}\\lnot p_0, \\mathbb{T}p_0$; (d) $\\mathbb{F}\\top$.\nJawaban: (b) dan (d). Cabang (a) terbuka. Cabang (c) belum tertutup karena $p_0$ dan $\\lnot p_0$ berbeda, tetapi aturan $\\mathbb{T}{\\lnot}$ akan segera menutupnya."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Memilih Asumsi",
+        "body": "Latihan di luar naskah. Untuk menunjukkan bahwa $p_0 \\to (p_1 \\to p_0)$ benar di setiap valuasi, tablo dengan asumsi apa yang harus tertutup? Susunlah tablonya dengan aturan $\\mathbb{F}{\\to}$ dari bagian berikutnya: dari $\\mathbb{F}(\\varphi \\to \\psi)$ tambahkan $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\psi$.\nJawaban: asumsi tunggal $\\mathbb{F}(p_0 \\to (p_1 \\to p_0))$. Aturan $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}p_0$ dan $\\mathbb{F}(p_1 \\to p_0)$; aturan yang sama pada baris 3 memberi $\\mathbb{T}p_1$ dan $\\mathbb{F}p_0$. Cabang memuat $\\mathbb{T}p_0$ dan $\\mathbb{F}p_0$, jadi tertutup.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}(p_0 \\to (p_1 \\to p_0)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}p_0 & \\mathbb{F}{\\to}\\ 1 \\\\ 3. & \\mathbb{F}(p_1 \\to p_0) & \\mathbb{F}{\\to}\\ 1 \\\\ 4. & \\mathbb{T}p_1 & \\mathbb{F}{\\to}\\ 3 \\\\ 5. & \\mathbb{F}p_0 & \\mathbb{F}{\\to}\\ 3 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Tertutup atau Belum",
+        "body": "Latihan di luar naskah. Sebuah tablo dengan asumsi tunggal $\\mathbb{F}\\varphi$ punya tiga cabang: dua tertutup, satu terbuka dan masih memuat formula bertanda yang belum dikupas. Apa yang bisa disimpulkan?\nJawaban: belum ada. Tablo itu belum tertutup, jadi belum menunjukkan bahwa $\\varphi$ tautologi. Tetapi ia juga belum selesai, jadi belum menunjukkan bahwa $\\varphi$ bukan tautologi. Kupaslah cabang yang terbuka sampai ia tertutup atau tak ada lagi aturan yang bisa diterapkan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Survei Malam di Rammang-Rammang",
+        "body": "Di Rammang-Rammang, Maros, beberapa dasawarsa dari sekarang, Daeng Nompo menguji kalimat untuk mercusuar gerbang dengan lentera emas ($\\mathbb{T}$) dan nila ($\\mathbb{F}$). Kalimat pertama, “perahu bisa masuk Berua atau tidak bisa masuk”, digantung nila di dermaga: $\\mathbb{F}(p_0 \\lor \\lnot p_0)$. Satu perahu tertambat setelah empat lentera, karena membawa ‘bisa masuk’ emas dan nila, dan mercusuar menyala emas. Pepatah tukang perahu diuji dengan tiga lentera dermaga dan dua perahu yang sama-sama tertambat. Kalimat Ica, “jika air pasang, perahu bisa masuk”, meninggalkan satu perahu yang tak pernah tertambat dan sampai ke Berua ketika titiannya terendam: cabang terbuka, valuasi yang membuat kalimat itu salah.",
+        "formula": "\\mathbb{F}(p_0 \\lor \\lnot p_0): \\otimes \\qquad \\mathbb{T}(p_0 \\to p_1), \\mathbb{T}p_0, \\mathbb{F}p_1: \\otimes \\;\\otimes \\qquad \\mathbb{F}(p_0 \\to p_1): \\text{terbuka}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Rules and \\usetoken{P}{tableau}}\n\n!!^a{tableau} is a systematic survey of the possible ways\n!!a{sentence} can be true or false in \\iftag{FOL}{!!a{structure}}{!!a{valuation}}. The building\nblocks of a tableau are !!{signed formula}s: !!{sentence}s plus a\ntruth value ``sign,'' either $\\True$ or~$\\False$. These signed\n!!{formula}s are arranged in a (downward growing) tree.\n\n\\begin{defn}\n  A \\emph{!!{signed formula}} is a pair consisting of a truth value\n  and !!a{sentence}, i.e., either:\n  \\[\n  \\sFmla{\\True}{!A} \\text{ or } \\sFmla{\\False}{!A}.\n  \\]\n\\end{defn}\n\nIntuitively, we might read $\\sFmla{\\True}{!A}$ as ``$!A$ might be\ntrue'' and $\\sFmla{\\False}{!A}$ as ``$!A$ might be false'' (in some\n\\iftag{FOL}{!!{structure}}{!!{valuation}}).\n\nEach !!{signed formula} in the tree is either an \\emph{assumption}\n(which are listed at the very top of the tree), or it is obtained from\n!!a{signed formula} above it by one of a number of rules of\ninference. There are two rules for each possible !!{main operator} of\nthe preceding !!{formula}, one for the case where the sign is~$\\True$,\nand one for the case where the sign is~$\\False$. Some rules allow the\ntree to branch, and some only add !!{signed formula}s to the branch.\nA rule may be (and often must be) applied not to the immediately\npreceding !!{signed formula}, but to any !!{signed formula} in the\nbranch from the root to the place the rule is applied.\n\nA branch is \\emph{closed} when it contains both $\\sFmla{\\True}{!A}$\nand $\\sFmla{\\False}{!A}$\\iftag{prvTrue}{, or contains\n$\\sFmla{\\False}{\\ltrue}$}{}\\iftag{prvFalse}{, or contains\n$\\sFmla{\\True}{\\lfalse}$}{}. A closed !!{tableau} is one where every branch\nis closed.  Under the intuitive interpretation, any branch describes a\njoint possibility, but $\\sFmla{\\True}{!A}$ and $\\sFmla{\\False}{!A}$\nare not jointly possible\\iftag{prvFalse}{, and $\\lfalse$ cannot be\ntrue}{}\\iftag{prvTrue}{, and $\\ltrue$ cannot be false}{}. In other words, if a branch is closed, the\npossibility it describes has been ruled out. In particular, that means\nthat a closed !!{tableau} rules out all possibilities of simultaneously\nmaking every assumption of the form $\\sFmla{\\True}{!A}$ true and every\nassumption of the form~$\\sFmla{\\False}{!A}$ false.\n\nA closed !!{tableau} \\emph{for $!A$} is a closed !!{tableau} with\nsole assumption~$\\sFmla{\\False}{!A}$. If such a closed !!{tableau} exists, all\npossibilities for~$!A$ being false have been ruled out; i.e., $!A$\nmust be true in every \\iftag{FOL}{!!{structure}}{!!{valuation}}.",
+    "sourceExcerpts": [
+      {
+        "heading": "What a Tableau Is",
+        "text": "A tableau is a systematic survey of the possible ways a formula can be true or false in a valuation. Its building blocks are signed formulas, arranged in a downward-growing tree."
+      },
+      {
+        "heading": "Signed Formulas",
+        "text": "A signed formula is a pair of a truth value and a formula, either $\\mathbb{T}\\varphi$ or $\\mathbb{F}\\varphi$; intuitively, “$\\varphi$ might be true” or “$\\varphi$ might be false” in some valuation.",
+        "formula": "\\mathbb{T}\\varphi \\quad \\text{or} \\quad \\mathbb{F}\\varphi"
+      },
+      {
+        "heading": "Assumptions and Rules",
+        "text": "Each signed formula is either an assumption, listed at the top, or obtained from a signed formula above it on the same branch by a rule. There are two rules for each possible main operator, one per sign; some rules branch, some only extend the branch."
+      },
+      {
+        "heading": "Closed Branches and Closed Tableaux",
+        "text": "A branch is closed when it contains both $\\mathbb{T}\\varphi$ and $\\mathbb{F}\\varphi$, or $\\mathbb{F}\\top$, or $\\mathbb{T}\\bot$. A closed tableau, in which every branch is closed, rules out every way of making all $\\mathbb{T}$-assumptions true and all $\\mathbb{F}$-assumptions false at once.",
+        "formula": "\\mathbb{T}\\varphi, \\mathbb{F}\\varphi \\;\\Rightarrow\\; \\otimes"
+      },
+      {
+        "heading": "A Closed Tableau for a Formula",
+        "text": "A closed tableau for $\\varphi$ is one whose sole assumption is $\\mathbb{F}\\varphi$. If it exists, all possibilities for $\\varphi$ being false are ruled out: $\\varphi$ is true in every valuation.",
+        "formula": "\\mathbb{F}\\varphi \\;\\leadsto\\; \\otimes \\;\\leadsto\\; \\vDash \\varphi"
+      }
+    ]
+  }
+}

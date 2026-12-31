@@ -27,6 +27,14 @@ import gagasanTeoriBuktiDeduksiAlami from "./gagasan-teori-bukti-deduksi-alami.j
 import keterturunanDanKonsistensiDeduksiAlami from "./keterturunan-dan-konsistensi-deduksi-alami.json";
 import keterturunanDanPerakitDeduksiAlami from "./keterturunan-dan-perakit-deduksi-alami.json";
 import kesehatanDeduksiAlami from "./kesehatan-deduksi-alami.json";
+import aturanDanTablo from "./aturan-dan-tablo.json";
+import aturanPerakitTablo from "./aturan-perakit-tablo.json";
+import bentukTablo from "./bentuk-tablo.json";
+import contohTablo from "./contoh-tablo.json";
+import gagasanTeoriBuktiTablo from "./gagasan-teori-bukti-tablo.json";
+import keterturunanDanKonsistensiTablo from "./keterturunan-dan-konsistensi-tablo.json";
+import keterturunanDanPerakitTablo from "./keterturunan-dan-perakit-tablo.json";
+import kesehatanTablo from "./kesehatan-tablo.json";
 
 /** Contents-page wording for the Logika Proposisional sections. */
 export const PROPOSITION_TOPIC_CARDS: Record<string, TopicCards> = {
@@ -58,4 +66,12 @@ export const PROPOSITION_TOPIC_CARDS: Record<string, TopicCards> = {
   "keterturunan-dan-konsistensi-deduksi-alami": keterturunanDanKonsistensiDeduksiAlami,
   "keterturunan-dan-perakit-deduksi-alami": keterturunanDanPerakitDeduksiAlami,
   "kesehatan-deduksi-alami": kesehatanDeduksiAlami,
+  "aturan-dan-tablo": aturanDanTablo,
+  "aturan-perakit-tablo": aturanPerakitTablo,
+  "bentuk-tablo": bentukTablo,
+  "contoh-tablo": contohTablo,
+  "gagasan-teori-bukti-tablo": gagasanTeoriBuktiTablo,
+  "keterturunan-dan-konsistensi-tablo": keterturunanDanKonsistensiTablo,
+  "keterturunan-dan-perakit-tablo": keterturunanDanPerakitTablo,
+  "kesehatan-tablo": kesehatanTablo,
 };

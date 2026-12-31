@@ -1,0 +1,1439 @@
+{
+  "sectionId": "prop-tab-prv",
+  "slug": "keterturunan-dan-konsistensi-tablo",
+  "partSlug": "logika-proposisional",
+  "chapterSlug": "tablo",
+  "title": "Simpang Potong di Sungai Bawah Tanah",
+  "originalTitle": "Derivability and Consistency",
+  "texPath": "content/first-order-logic/tableaux/provability-consistency.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/tableaux/provability-consistency.tex",
+  "concepts": [
+    {
+      "id": "tkp-sifat",
+      "kind": "Penjelasan",
+      "label": "Sifat-Sifat Relasi Keterturunan",
+      "summary": "Topik ini menetapkan sejumlah sifat relasi keterturunan $\\vdash$ dalam kalkulus tablo. Kata naskah, sifat-sifat itu menarik pada dirinya sendiri, tetapi masing-masing juga akan berperan dalam bukti teorema kelengkapan. Ada empat proposisi dan satu latihan, dan semuanya menghubungkan dua gagasan: terturunkan dan tak konsisten.",
+      "connectionNote": "Di mulut Luweng Sanga, setiap buku laporan warga diuji dengan dua pertanyaan: apa yang bisa diturunkan darinya, dan apakah ia runtuh sendiri."
+    },
+    {
+      "id": "tkp-ingat-turun",
+      "kind": "Definisi",
+      "label": "Mengingat: Keterturunan dengan Tablo",
+      "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada } \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma \\text{ dan tablo tertutup untuk } \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}",
+      "summary": "Dari topik sebelumnya: formula $\\varphi$ terturunkan dari himpunan $\\Gamma$, ditulis $\\Gamma \\vdash \\varphi$, bila ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ dan tablo tertutup untuk asumsi $\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$. Kesimpulan ditandai salah, premis ditandai benar, dan setiap cabang harus tertutup.",
+      "connectionNote": "Lentera nila untuk kalimat yang hendak dibuktikan, lentera emas untuk laporan yang dipakai, lalu setiap tali di bawahnya harus berakhir dengan sumbat."
+    },
+    {
+      "id": "tkp-ingat-konsisten",
+      "kind": "Definisi",
+      "label": "Mengingat: Konsistensi dengan Tablo",
+      "formula": "\\Gamma \\text{ tak konsisten} \\iff \\text{ada } \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma \\text{ dan tablo tertutup untuk } \\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}",
+      "summary": "Himpunan $\\Gamma$ tak konsisten bila ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ dan tablo tertutup untuk asumsi $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$. Tak ada kesimpulan yang ditandai salah: anggota $\\Gamma$ saja sudah menutup semua cabang. Himpunan yang tidak tak konsisten disebut konsisten.",
+      "connectionNote": "Laporan warga yang semua lenteranya emas, tanpa satu lentera nila pun, tetapi tetap membuat setiap tali tersumbat."
+    },
+    {
+      "id": "tkp-potong",
+      "kind": "Penjelasan",
+      "label": "Aturan Potong sebagai Alat Penyambung",
+      "formula": "\\dfrac{}{\\mathbb{T}\\varphi \\quad \\mid \\quad \\mathbb{F}\\varphi}\\,\\mathrm{Cut}",
+      "summary": "Aturan potong tidak diterapkan pada formula bertanda di atasnya. Ia boleh membelah cabang mana pun menjadi dua: satu cabang memuat $\\mathbb{T}\\varphi$, yang lain $\\mathbb{F}\\varphi$, untuk formula $\\varphi$ apa saja. Naskah menegaskan aturan ini tidak perlu, karena setiap himpunan formula bertanda yang punya tablo tertutup juga punya tablo tertutup tanpa potong. Tetapi aturan ini memudahkan kita menggabungkan tablo, dan itulah pekerjaannya di semua bukti topik ini.",
+      "connectionNote": "Simpang potong: Mas Yoga mengikat dua lentera kembar untuk kalimat yang sama, satu emas dan satu nila, di mana saja ia mau."
+    },
+    {
+      "id": "tkp-tempel",
+      "kind": "Penjelasan",
+      "label": "Menempelkan Tablo Tertutup di Bawah Sebuah Cabang",
+      "summary": "Langkah yang dipakai berulang kali: bila sebuah cabang sudah memuat semua asumsi sebuah tablo tertutup, bagian tablo itu di bawah asumsinya boleh ditempelkan di ujung cabang. Setiap penerapan aturan tetap sah, sebab aturan boleh diterapkan pada formula bertanda mana pun di cabang dari akar sampai tempat aturan itu diterapkan. Formula tambahan di cabang tidak mengganggu, dan setiap cabang hasil tempelan tertutup seperti di tablo aslinya.",
+      "connectionNote": "Tali yang sudah teruji bisa disambungkan di bawah simpang mana pun yang sudah memuat semua lentera pangkalnya."
+    },
+    {
+      "id": "tkp-prop1",
+      "kind": "Proposisi",
+      "label": "Turunan yang Meruntuhkan",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\text{ dan }\\; \\Gamma \\cup \\{\\varphi\\} \\text{ tak konsisten} \\;\\Longrightarrow\\; \\Gamma \\text{ tak konsisten}",
+      "summary": "Bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten. Buktinya: ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ dan untuk $\\{\\mathbb{T}\\varphi, \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_m\\}$. Mulai dari semua $\\mathbb{T}\\psi_i$ dan $\\mathbb{T}\\chi_j$, potong pada $\\varphi$, lalu tempelkan tablo kedua di cabang $\\mathbb{T}\\varphi$ dan tablo pertama di cabang $\\mathbb{F}\\varphi$. Semua asumsinya ada di $\\Gamma$.",
+      "connectionNote": "Laporan Pak Dukuh menurunkan “tandon terisi”, padahal laporan itu ditambah “tandon terisi” sudah runtuh. Maka laporan itu sendiri yang runtuh."
+    },
+    {
+      "id": "tkp-prop2",
+      "kind": "Proposisi",
+      "label": "Terturunkan Tepat Bila Sangkalannya Meruntuhkan",
+      "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten}",
+      "summary": "Arah pertama: dari tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$, aturan $\\mathbb{T}{\\lnot}$ memberi tablo tertutup untuk $\\{\\mathbb{T}\\lnot\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Arah kedua: mulai dari asumsi $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots\\}$ dan potong pada $\\lnot\\varphi$. Cabang $\\mathbb{T}\\lnot\\varphi$ menerima tablo yang diketahui; di cabang $\\mathbb{F}\\lnot\\varphi$, aturan $\\mathbb{F}{\\lnot}$ memberi $\\mathbb{T}\\varphi$, yang bertemu $\\mathbb{F}\\varphi$.",
+      "connectionNote": "Untuk membuktikan “tandon terisi”, Sekar cukup menambahkan laporan “tandon tidak terisi” dan memperlihatkan semuanya runtuh. Begitu pula sebaliknya."
+    },
+    {
+      "id": "tkp-latihan",
+      "kind": "Latihan",
+      "label": "Versi Negasi: Menurunkan $\\lnot\\varphi$",
+      "formula": "\\Gamma \\vdash \\lnot\\varphi \\iff \\Gamma \\cup \\{\\varphi\\} \\text{ tak konsisten}",
+      "summary": "Soal dari naskah: buktikan bahwa $\\Gamma \\vdash \\lnot\\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten. Petunjuk di luar naskah: bentuknya kembaran Proposisi 2, dengan peran $\\mathbb{T}{\\lnot}$ dan $\\mathbb{F}{\\lnot}$ ditukar. Satu arah memerlukan potong pada $\\lnot\\varphi$, arah lain cukup satu langkah $\\mathbb{F}{\\lnot}$.",
+      "connectionNote": "Untuk membuktikan “lorong timur tidak tersambung”, uji laporan ditambah “lorong timur tersambung”."
+    },
+    {
+      "id": "tkp-prop3",
+      "kind": "Proposisi",
+      "label": "Lawan yang Sudah Tertulis",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\text{ dan }\\; \\lnot\\varphi \\in \\Gamma \\;\\Longrightarrow\\; \\Gamma \\text{ tak konsisten}",
+      "summary": "Bila $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$, maka $\\Gamma$ tak konsisten. Ambil tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Ganti asumsi $\\mathbb{F}\\varphi$ dengan $\\mathbb{T}\\lnot\\varphi$, lalu sisipkan $\\mathbb{F}\\varphi$ hasil $\\mathbb{T}{\\lnot}$ tepat sesudah asumsi, di baris $n + 2$. Setiap rujukan ke baris 1 di tablo lama kini merujuk ke baris $n + 2$, jadi tablo baru tetap tertutup, dan semua asumsinya ada di $\\Gamma$.",
+      "connectionNote": "Buku laporan sudah memuat “tandon tidak terisi”, padahal dari buku itu terturunkan “tandon terisi”. Satu lentera diganti, satu lentera disisipkan, dan seluruh jaring padam."
+    },
+    {
+      "id": "tkp-prop4",
+      "kind": "Proposisi",
+      "label": "Runtuh dari Dua Arah",
+      "formula": "\\Gamma \\cup \\{\\varphi\\} \\text{ dan } \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten} \\;\\Longrightarrow\\; \\Gamma \\text{ tak konsisten}",
+      "summary": "Bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ sama-sama tak konsisten, maka $\\Gamma$ tak konsisten. Mulai dari asumsi kedua tablo yang berasal dari $\\Gamma$, lalu potong pada $\\varphi$. Cabang $\\mathbb{T}\\varphi$ menerima tablo pertama. Di cabang $\\mathbb{F}\\varphi$, potong lagi pada $\\lnot\\varphi$: cabang $\\mathbb{T}\\lnot\\varphi$ menerima tablo kedua, dan di cabang $\\mathbb{F}\\lnot\\varphi$, aturan $\\mathbb{F}{\\lnot}$ memberi $\\mathbb{T}\\varphi$, yang bertemu $\\mathbb{F}\\varphi$.",
+      "connectionNote": "Entah lorong timur tersambung entah tidak, laporan Pak Carik tetap runtuh. Tak perlu turun ke lorong timur untuk tahu laporannya bermasalah."
+    },
+    {
+      "id": "tkp-contoh1",
+      "kind": "Contoh",
+      "label": "Contoh Pelengkap: Turunan yang Meruntuhkan",
+      "formula": "\\Gamma = \\{p, \\; p \\to q, \\; \\lnot q\\}: \\quad \\Gamma \\vdash q, \\quad \\Gamma \\cup \\{q\\} \\text{ tak konsisten} \\;\\Longrightarrow\\; \\Gamma \\text{ tak konsisten}",
+      "summary": "Contoh di luar naskah. Tablo untuk $\\{\\mathbb{F}q, \\mathbb{T}p, \\mathbb{T}(p \\to q)\\}$ tertutup: $\\mathbb{T}{\\to}$ membelah menjadi $\\mathbb{F}p$ dan $\\mathbb{T}q$, dan keduanya bertemu lawannya. Tablo untuk $\\{\\mathbb{T}q, \\mathbb{T}\\lnot q\\}$ tertutup: $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}q$. Potong pada $q$ menyatukan keduanya di bawah asumsi $\\mathbb{T}p, \\mathbb{T}(p \\to q), \\mathbb{T}\\lnot q$.",
+      "connectionNote": "p: pintu turbin dibuka; q: tandon di puncak bukit terisi."
+    },
+    {
+      "id": "tkp-contoh2",
+      "kind": "Contoh",
+      "label": "Contoh Pelengkap: Membuktikan $q$ dengan Mengundang $\\lnot q$",
+      "formula": "\\{p, \\; p \\to q\\} \\vdash q \\iff \\{p, \\; p \\to q, \\; \\lnot q\\} \\text{ tak konsisten}",
+      "summary": "Contoh di luar naskah. Tablo untuk $\\{\\mathbb{T}\\lnot q, \\mathbb{T}p, \\mathbb{T}(p \\to q)\\}$: baris 4 $\\mathbb{F}q$ dari $\\mathbb{T}{\\lnot}$, lalu $\\mathbb{T}{\\to}$ membelah menjadi $\\mathbb{F}p$ dan $\\mathbb{T}q$, keduanya tertutup. Sebaliknya, dari tablo itu kita membangun tablo untuk $\\{\\mathbb{F}q, \\mathbb{T}p, \\mathbb{T}(p \\to q)\\}$ dengan potong pada $\\lnot q$.",
+      "connectionNote": "Dua tugas yang tampak berbeda, membuktikan dan meruntuhkan, ternyata satu pekerjaan."
+    },
+    {
+      "id": "tkp-contoh3",
+      "kind": "Contoh",
+      "label": "Contoh Pelengkap: Menomori Ulang Baris",
+      "formula": "\\begin{array}{rll} 1. & \\mathbb{T}\\lnot q & \\text{asumsi (ganti } \\mathbb{F}q) \\\\ 2. & \\mathbb{T}p & \\text{asumsi} \\\\ 3. & \\mathbb{T}(p \\to q) & \\text{asumsi} \\\\ 4. & \\mathbb{F}q & \\mathbb{T}{\\lnot}\\; 1 \\\\ 5. & \\mathbb{F}p \\;\\otimes \\quad\\mid\\quad \\mathbb{T}q \\;\\otimes & \\mathbb{T}{\\to}\\; 3 \\end{array}",
+      "summary": "Contoh di luar naskah untuk bukti Proposisi 3, dengan $n = 2$. Di tablo lama, cabang kanan tertutup karena $\\mathbb{T}q$ bertemu $\\mathbb{F}q$ di baris 1. Di tablo baru, baris 1 berisi $\\mathbb{T}\\lnot q$, dan $\\mathbb{F}q$ pindah ke baris $n + 2 = 4$. Rujukan ke baris 1 cukup diganti rujukan ke baris 4, dan cabangnya tetap tertutup.",
+      "connectionNote": "Lentera nila di puncak jaring diganti lentera emas bertutup “tidak”, lalu lentera nila yang sama digantung tepat di bawah barisan laporan."
+    },
+    {
+      "id": "tkp-contoh4",
+      "kind": "Contoh",
+      "label": "Contoh Pelengkap: Dijepit oleh $r$ dan $\\lnot r$",
+      "formula": "\\Gamma = \\{r \\to q, \\; \\lnot r \\to q, \\; \\lnot q\\}: \\quad \\Gamma \\cup \\{r\\}, \\; \\Gamma \\cup \\{\\lnot r\\} \\text{ tak konsisten} \\;\\Longrightarrow\\; \\Gamma \\text{ tak konsisten}",
+      "summary": "Contoh di luar naskah. Dengan $r$ ditambahkan: $\\mathbb{T}{\\lnot}$ pada $\\mathbb{T}\\lnot q$ memberi $\\mathbb{F}q$, lalu $\\mathbb{T}{\\to}$ pada $r \\to q$ membelah menjadi $\\mathbb{F}r$ dan $\\mathbb{T}q$, keduanya tertutup. Dengan $\\lnot r$ ditambahkan: $\\mathbb{T}{\\to}$ pada $\\lnot r \\to q$ membelah menjadi $\\mathbb{F}\\lnot r$, yang bertemu $\\mathbb{T}\\lnot r$, dan $\\mathbb{T}q$, yang bertemu $\\mathbb{F}q$. Proposisi 4 lalu menunjukkan $\\Gamma$ sendiri tak konsisten.",
+      "connectionNote": "r: lorong timur tersambung ke sungai Bribin. Laporan Pak Carik bilang tandon terisi dalam kedua keadaan, padahal tandon tidak terisi."
+    },
+    {
+      "id": "tkp-hingga",
+      "kind": "Penjelasan",
+      "label": "Mengapa Selalu Himpunan Bagian Berhingga",
+      "summary": "Setiap bukti di topik ini mulai dari himpunan bagian berhingga, misalnya $\\Gamma_0 = \\{\\psi_1, \\dots, \\psi_n\\}$ dan $\\Gamma_1 = \\{\\chi_1, \\dots, \\chi_m\\}$, sebab sebuah tablo selalu berhingga dan hanya bisa memuat berhingga banyak asumsi. Tablo gabungan memakai $\\Gamma_0 \\cup \\Gamma_1$, yang juga berhingga. Karena $\\Gamma_0 \\subseteq \\Gamma$ dan $\\Gamma_1 \\subseteq \\Gamma$, maka $\\Gamma_0 \\cup \\Gamma_1 \\subseteq \\Gamma$, dan itu cukup untuk menyimpulkan $\\Gamma$ tak konsisten.",
+      "connectionNote": "Buku laporan Bu Narti boleh setebal apa pun; jaring lentera hanya pernah memakai beberapa lembar."
+    },
+    {
+      "id": "tkp-tak-tahu-mana",
+      "kind": "Penjelasan",
+      "label": "Runtuh, tetapi Tidak Menunjuk Pelakunya",
+      "summary": "Catatan di luar naskah. Mengetahui $\\Gamma$ tak konsisten berarti tak ada cara membuat semua anggotanya benar sekaligus, setidaknya begitu kelak dijamin oleh teorema kesehatan. Tablo tertutup tidak memberi tahu anggota mana yang keliru. Dari $\\{p, p \\to q, \\lnot q\\}$ kita tahu setidaknya satu dari ketiganya harus dibuang, tetapi memilih yang mana adalah urusan pemeriksaan di luar logika.",
+      "connectionNote": "Jaring lentera padam seluruhnya, tetapi baru setelah Sekar turun ke sungai bawah tanah mereka tahu pelampung pengukur tandon yang macet."
+    },
+    {
+      "id": "tkp-kelengkapan",
+      "kind": "Penjelasan",
+      "label": "Bekal untuk Teorema Kelengkapan",
+      "summary": "Naskah menyebut setiap sifat di topik ini akan berperan dalam bukti teorema kelengkapan. Pengayaan di luar naskah: Proposisi 4 dipakai ketika sebuah himpunan konsisten diperbesar selangkah demi selangkah, dengan menambahkan $\\varphi$ atau $\\lnot\\varphi$; paling sedikit satu dari keduanya menjaga konsistensi. Proposisi 2 menerjemahkan pertanyaan tentang keterturunan menjadi pertanyaan tentang konsistensi, bentuk yang dipakai oleh bukti kelengkapan.",
+      "connectionNote": "Jaring lentera tidak berhenti di laporan bulan ini; aturan-aturannya akan dipakai lagi di perjalanan yang lebih jauh."
+    },
+    {
+      "id": "tkp-contoh-berjalan",
+      "kind": "Penjelasan",
+      "label": "Contoh Berjalan: Jaring Lentera Luweng Sanga",
+      "summary": "Semua contoh di halaman ini memakai tiga variabel proposisi dari cerita: $p$ untuk “pintu turbin di bendungan bawah tanah dibuka”, $q$ untuk “tandon di puncak bukit terisi”, dan $r$ untuk “lorong timur tersambung ke sungai Bribin”. Laporan Pak Dukuh adalah $\\{p, p \\to q, \\lnot q\\}$, laporan Pak Carik adalah $\\{r \\to q, \\lnot r \\to q, \\lnot q\\}$. Lentera emas berarti tanda $\\mathbb{T}$, lentera nila tanda $\\mathbb{F}$, dan sumbat kayu di ujung tali berarti cabang tertutup $\\otimes$.",
+      "connectionNote": "Luweng Sanga dan Jaring Lentera adalah rekaan; Semanu, sungai bawah tanah Bribin, dan bendungan bawah tanahnya nyata."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Proposisional · Bab 11 · Topik 06",
+    "headline": "Mau Membuktikan? Uji Sangkalannya",
+    "subheadline": "Setelah tahu kapan sebuah formula terturunkan dan kapan sebuah himpunan tak konsisten dalam kalkulus tablo, kini kamu bisa menghubungkan keduanya. Kamu akan belajar menukar tugas membuktikan φ dengan tugas meruntuhkan Γ ∪ {¬φ}, menangkap himpunan yang memuat lawan dari turunannya sendiri, mewariskan keruntuhan dari himpunan yang ditambah ke himpunan asalnya, dan memadukan dua tablo tertutup untuk φ dan ¬φ. Alatnya hanya aturan negasi dan aturan potong. Latarnya Semanu, Gunungkidul, di musim kemarau, ketika sebuah jaring lentera yang menyala emas dan nila digantung ke dalam luweng untuk menguji laporan warga tentang air sungai bawah tanah.",
+    "heroImage": "/images/keterturunan-dan-konsistensi-tablo/hero.webp",
+    "takeaways": [
+      {
+        "title": "Membuktikan sama dengan meruntuhkan sangkalannya",
+        "detail": "$\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Kamu boleh memilih tugas mana yang lebih mudah dikerjakan."
+      },
+      {
+        "title": "Versi cermin untuk negasi",
+        "detail": "Latihan dari naskah: $\\Gamma \\vdash \\lnot\\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten."
+      },
+      {
+        "title": "Lawan yang sudah tertulis",
+        "detail": "Bila $\\Gamma \\vdash \\varphi$ padahal $\\lnot\\varphi$ sudah ada di $\\Gamma$, maka $\\Gamma$ tak konsisten. Cukup ganti satu asumsi dan sisipkan satu baris."
+      },
+      {
+        "title": "Keruntuhan diwariskan ke himpunan asal",
+        "detail": "Bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ sendiri tak konsisten. Aturan potong pada $\\varphi$ menyambung dua tablo tertutup."
+      },
+      {
+        "title": "Runtuh dari dua arah berarti runtuh sejak awal",
+        "detail": "Bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ sama-sama tak konsisten, maka $\\Gamma$ tak konsisten, tanpa perlu tahu apakah $\\varphi$ benar."
+      },
+      {
+        "title": "Bekal teorema kelengkapan",
+        "detail": "Kata naskah, sifat-sifat ini menarik pada dirinya sendiri, dan masing-masing akan berperan dalam bukti teorema kelengkapan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Kunci Motor di Dalam Tas",
+      "body": "Kamu yakin kunci motormu ada di dalam tas, tetapi tasmu penuh dan gelap. Daripada mengaduk-aduk tanpa arah, kamu mencoba cara lain. Andaikan kuncinya tidak di dalam tas. Kalau begitu, kunci itu pasti di meja atau di saku jaket, karena hanya di tiga tempat itu kamu pernah menaruhnya. Meja sudah kosong. Saku jaket juga kosong. Andaian tadi tidak punya tempat untuk berdiri.\nCara ini terasa wajar sampai kita menyadari apa yang sebenarnya terjadi. Kamu tidak membuktikan “kunci di dalam tas” secara langsung. Kamu menambahkan sangkalannya, “kunci tidak di dalam tas”, ke dalam semua yang kamu tahu, lalu memperlihatkan bahwa kumpulan itu runtuh.\nTopik ini menunjukkan bahwa dalam kalkulus tablo, dua pekerjaan itu memang satu pekerjaan. Sebuah formula terturunkan dari sekumpulan premis tepat ketika premis-premis itu, ditambah sangkalan formula tersebut, tak konsisten. Dan dari sana mengalir tiga sifat lain yang akan menjadi alat penting di bab berikutnya."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: membuktikan q dari p dan p → q ↔ meruntuhkan p, p → q, dan ¬q",
+      "initialTex": "\\{\\mathbb{F}q, \\; \\mathbb{T}p, \\; \\mathbb{T}(p \\to q)\\}: \\quad \\mathbb{T}{\\to} \\leadsto \\mathbb{F}p \\;\\otimes \\mid \\mathbb{T}q \\;\\otimes \\qquad (\\{p, p \\to q\\} \\vdash q)",
+      "swappedTex": "\\{\\mathbb{T}\\lnot q, \\; \\mathbb{T}p, \\; \\mathbb{T}(p \\to q)\\}: \\quad \\mathbb{T}{\\lnot} \\leadsto \\mathbb{F}q, \\;\\; \\mathbb{T}{\\to} \\leadsto \\mathbb{F}p \\;\\otimes \\mid \\mathbb{T}q \\;\\otimes \\qquad (\\{p, p \\to q, \\lnot q\\} \\text{ tak konsisten})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kemarau di Semanu",
+        "title": "Jaring Lentera di Mulut Luweng",
+        "analogy": "Sudah tiga hari keran di dusun itu kering. Kemarau sedang di puncaknya, telaga di ujung dusun tinggal lumpur retak, dan Rasulan, bersih desa sesudah panen, tinggal dua minggu lagi. Di mulut Luweng Sanga, sumur alam yang menganga enam puluh meter ke bawah sampai ke sungai bawah tanah, Bu Narti membuka warung sega abang lombok ijo seperti biasa. Di atas lubang itu berdiri rangka bambu berkatrol, dan dari rangka itu tergantung Jaring Lentera: tali-tali yang bercabang ke bawah, dengan lentera anyaman bambu bertutup kayu pule ukiran Mbah Wongso di setiap simpulnya. Mas Yoga, operator stasiun pompa sungai bawah tanah, merancang jaring itu untuk menguji laporan sebelum ada orang yang diturunkan. Sekar, siswi SMA anggota klub penelusur gua sekolahnya, datang dengan harnes masih tersampir di bahu.",
+        "explanation": "Di topik sebelumnya kita mendefinisikan dua gagasan teori bukti untuk kalkulus tablo. Yang pertama keterturunan: $\\Gamma \\vdash \\varphi$ bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$ bersama $\\mathbb{T}\\psi$ untuk berhingga banyak $\\psi \\in \\Gamma$. Yang kedua konsistensi: $\\Gamma$ tak konsisten bila ada tablo tertutup untuk $\\mathbb{T}\\psi$ dari berhingga banyak $\\psi \\in \\Gamma$ saja.\nTopik ini menetapkan sejumlah sifat relasi keterturunan yang menghubungkan kedua gagasan itu. Kata naskah, sifat-sifat ini menarik pada dirinya sendiri, tetapi masing-masing juga akan berperan dalam bukti teorema kelengkapan. Ada empat proposisi dan satu latihan, dan semua buktinya pendek. Alat yang dipakai hanya dua: aturan negasi $\\mathbb{T}{\\lnot}$ dan $\\mathbb{F}{\\lnot}$, serta aturan potong.\nSetelah topik ini kamu akan bisa melakukan hal yang sangat praktis: bila diminta membuktikan sesuatu, kamu boleh menggantinya dengan tugas meruntuhkan sangkalannya, dan sebaliknya. Kita mempelajarinya bersama Sekar dan Mas Yoga di Semanu, Gunungkidul, tempat setiap laporan tentang air diuji dengan dua pertanyaan: apa yang bisa diturunkan darinya, dan apakah ia runtuh sendiri.",
+        "formula": "\\Gamma \\vdash \\varphi \\qquad \\text{dan} \\qquad \\Gamma \\text{ tak konsisten}",
+        "formulaCaption": "Dua gagasan dari topik sebelumnya. Topik ini menjalin keduanya lewat empat proposisi dan satu latihan.",
+        "image": "/images/keterturunan-dan-konsistensi-tablo/hero.webp",
+        "imageCaption": "Senja kemarau di Semanu: bukit-bukit kapur berundak, rangka bambu berkatrol di atas mulut luweng, dan jaring tali berlentera emas dan nila yang menjulur ke dalam gelap."
+      },
+      {
+        "id": "sec-recall-turun",
+        "badge": "Mengingat · Keterturunan",
+        "title": "Satu Lentera Nila, Beberapa Lentera Emas",
+        "analogy": "Sekar mengulang cara kerja jaring itu sambil memasang harnes. Kalimat yang hendak dibuktikan digantung paling atas dengan lentera nila, artinya “andaikan salah”. Di bawahnya digantung laporan-laporan yang dipakai, masing-masing dengan lentera emas, artinya “anggap benar”. Lalu tali dibiarkan tumbuh ke bawah, menambah lentera atau bercabang menurut aturan. “Kalau semua ujung tali tersumbat,” kata Sekar, “andaian salah tadi tidak punya tempat berdiri. Kalimatnya terbukti dari laporan itu.”",
+        "explanation": "Ingat kembali definisi keterturunan dalam kalkulus tablo. Formula $\\varphi$ terturunkan dari himpunan $\\Gamma$, ditulis $\\Gamma \\vdash \\varphi$, jika dan hanya jika ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ dan tablo tertutup untuk himpunan formula bertanda $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Bila tidak, kita menulis $\\Gamma \\nvdash \\varphi$.\nTiga hal perlu diingat. Kesimpulan ditandai $\\mathbb{F}$ dan premis ditandai $\\mathbb{T}$. Yang dipakai hanya sebagian berhingga dari $\\Gamma$, sebab sebuah tablo selalu berhingga. Dan sebuah cabang tertutup bila memuat $\\mathbb{T}\\chi$ sekaligus $\\mathbb{F}\\chi$ untuk formula $\\chi$ yang sama; tablo tertutup bila setiap cabangnya tertutup.\nSecara intuitif, tablo tertutup menyingkirkan semua kemungkinan untuk membuat setiap asumsi bertanda $\\mathbb{T}$ benar dan setiap asumsi bertanda $\\mathbb{F}$ salah sekaligus. Untuk keterturunan, itu berarti: tak ada cara membuat semua premis benar sementara kesimpulannya salah.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\exists \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma : \\text{ada tablo tertutup untuk } \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}",
+        "formulaCaption": "Kesimpulan bertanda salah, premis bertanda benar, dan setiap cabang harus tertutup."
+      },
+      {
+        "id": "sec-recall-konsisten",
+        "badge": "Mengingat · Konsistensi",
+        "title": "Laporan yang Runtuh Tanpa Ditanya",
+        "analogy": "Bu Narti menyodorkan buku laporan warga yang sampulnya sudah lecek. “Kalau tak ada yang mau dibuktikan, jaringmu bisa apa?” tanyanya. Mas Yoga tersenyum. “Bisa menguji apakah laporannya runtuh sendiri, Bu. Semua laporan digantung dengan lentera emas, tanpa satu lentera nila pun. Kalau semua tali tetap tersumbat, berarti laporan-laporan itu tak mungkin benar bersama-sama.” Ia memberi contoh paling sederhana: satu warga menulis “tandon terisi”, warga lain menulis “tandon tidak terisi”.",
+        "explanation": "Definisi kedua: himpunan $\\Gamma$ tak konsisten jika dan hanya jika ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Himpunan yang tidak tak konsisten disebut konsisten.\nBedanya dengan keterturunan hanya satu: tak ada kesimpulan yang ditandai $\\mathbb{F}$. Anggota $\\Gamma$ saja, semuanya bertanda $\\mathbb{T}$, sudah menutup semua cabang.\nContoh paling sederhana, dengan $q$ untuk “tandon di puncak bukit terisi”: himpunan $\\{q, \\lnot q\\}$ tak konsisten. Asumsinya $\\mathbb{T}q$ (baris 1) dan $\\mathbb{T}\\lnot q$ (baris 2). Aturan $\\mathbb{T}{\\lnot}$ pada baris 2 memberi $\\mathbb{F}q$ (baris 3). Satu-satunya cabang memuat $\\mathbb{T}q$ dan $\\mathbb{F}q$, jadi tertutup. Tablo kecil ini akan muncul lagi beberapa kali di topik ini.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}q & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\lnot q & \\text{asumsi} \\\\ 3. & \\mathbb{F}q \\;\\otimes & \\mathbb{T}{\\lnot}\\; 2 \\end{array}",
+        "formulaCaption": "Tablo tertutup untuk $\\{\\mathbb{T}q, \\mathbb{T}\\lnot q\\}$, jadi $\\{q, \\lnot q\\}$ tak konsisten."
+      },
+      {
+        "id": "sec-negasi",
+        "badge": "Alat · Aturan Negasi",
+        "title": "Tutup Lentera Bertuliskan Tidak",
+        "analogy": "Mbah Wongso memahat tutup lentera dari kayu pule, kayu yang sama dengan topeng-topeng yang dulu ia buat di Bobung. Sebagian tutup ia beri ukiran kecil berbentuk kait, tanda “tidak”. “Lentera emas bertutup tidak,” katanya sambil meniup serbuk kayu, “sama saja dengan lentera nila tanpa tutup. Dan lentera nila bertutup tidak sama saja dengan lentera emas tanpa tutup.” Sekar mengangguk. Di jaring, setiap kali lentera bertutup kait muncul, ia boleh menggantung lentera pasangannya di bawahnya.",
+        "explanation": "Dua aturan untuk negasi akan dipakai di hampir setiap bukti topik ini.\nAturan $\\mathbb{T}{\\lnot}$: bila sebuah cabang memuat $\\mathbb{T}\\lnot\\varphi$, kita boleh menambahkan $\\mathbb{F}\\varphi$ di ujung cabang itu. Bila $\\lnot\\varphi$ benar, $\\varphi$ salah.\nAturan $\\mathbb{F}{\\lnot}$: bila sebuah cabang memuat $\\mathbb{F}\\lnot\\varphi$, kita boleh menambahkan $\\mathbb{T}\\varphi$. Bila $\\lnot\\varphi$ salah, $\\varphi$ benar.\nKeduanya tidak membelah cabang; masing-masing hanya menambah satu formula bertanda. Ingat juga bahwa sebuah aturan boleh diterapkan pada formula bertanda mana pun di cabang dari akar sampai tempat aturan itu diterapkan, tidak harus pada formula tepat di atasnya.\nPeran keduanya di topik ini adalah menyeberangkan sebuah formula antara dua tanda. Asumsi $\\mathbb{F}\\varphi$ dalam definisi keterturunan bisa diganti $\\mathbb{T}\\lnot\\varphi$, bentuk yang cocok dengan definisi konsistensi, dan sebaliknya.",
+        "formula": "\\dfrac{\\mathbb{T}\\lnot\\varphi}{\\mathbb{F}\\varphi}\\,\\mathbb{T}{\\lnot} \\qquad\\qquad \\dfrac{\\mathbb{F}\\lnot\\varphi}{\\mathbb{T}\\varphi}\\,\\mathbb{F}{\\lnot}",
+        "formulaCaption": "Aturan negasi menukar tanda sambil membuang satu $\\lnot$."
+      },
+      {
+        "id": "sec-potong",
+        "badge": "Alat · Aturan Potong",
+        "title": "Simpang yang Dibuat di Mana Saja",
+        "analogy": "Ada satu simpang di jaring yang dibuat berbeda. Cagaknya dari kayu jati tua, dan hanya cagak itu yang dilapisi prada tipis oleh Mbah Wongso. Di dua lengannya tergantung lentera kembar untuk kalimat yang sama, satu menyala emas, satu menyala nila. “Simpang potong,” kata Mas Yoga. “Tidak perlu menunggu lentera di atasnya. Di tali mana pun, kapan pun, aku boleh memasangnya. Kalimatnya boleh apa saja, entah benar entah salah, dan simpang ini memeriksa keduanya.”",
+        "explanation": "Aturan potong (Cut) berbeda dari aturan lain. Ia tidak diterapkan “pada” formula bertanda sebelumnya. Ia mengizinkan setiap cabang sebuah tablo dibelah dua, satu cabang memuat $\\mathbb{T}\\varphi$ dan yang lain $\\mathbb{F}\\varphi$, untuk formula $\\varphi$ apa saja.\nMengapa aturan ini aman? Secara intuitif, setiap cabang mewakili satu kemungkinan, dan $\\varphi$ pasti benar atau salah. Membelah cabang menjadi dua kemungkinan itu tidak membuang kemungkinan apa pun.\nNaskah menegaskan bahwa aturan potong tidak perlu: setiap himpunan formula bertanda yang punya tablo tertutup juga punya tablo tertutup tanpa potong. Tetapi aturan ini memungkinkan kita menggabungkan tablo dengan cara yang praktis. Itulah tepatnya pekerjaannya di topik ini: setiap bukti memakai potong untuk membuka dua cabang, lalu mengisi masing-masing cabang dengan sebuah tablo tertutup yang sudah diketahui.",
+        "formula": "\\dfrac{}{\\mathbb{T}\\varphi \\quad \\mid \\quad \\mathbb{F}\\varphi}\\,\\mathrm{Cut}",
+        "formulaCaption": "Aturan potong: tanpa premis, membelah cabang menjadi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$."
+      },
+      {
+        "id": "sec-tempel",
+        "badge": "Alat · Menempel Tablo",
+        "title": "Tali Teruji Disambung di Bawah Simpang",
+        "analogy": "Sekar pernah bertanya mengapa tali yang sudah teruji di hari lain boleh disambung begitu saja di bawah simpang potong. Mas Yoga menunjuk barisan lentera di atas simpang. “Lentera pangkal tali teruji itu semuanya sudah ada di sini, di atas simpang. Setiap lentera di tali teruji dulu digantung karena lentera di atasnya. Lentera-lentera itu masih ada, hanya sekarang ada tambahan beberapa lentera lain. Tambahan tidak merusak sumbat.”",
+        "explanation": "Semua bukti di topik ini memakai satu langkah yang sama, yang perlu dipahami sekali saja.\nMisalkan ada tablo tertutup dengan asumsi $S_1, \\dots, S_k$ (formula-formula bertanda). Misalkan juga, di tablo lain yang sedang kita bangun, ada sebuah cabang yang sudah memuat semua $S_1, \\dots, S_k$, mungkin bersama formula lain. Maka bagian tablo pertama di bawah asumsinya boleh kita tempelkan di ujung cabang itu.\nMengapa sah? Setiap formula di bagian yang ditempel diperoleh dengan aturan dari formula di atasnya, yaitu dari asumsi $S_i$ atau dari formula yang ditempel sebelumnya. Semua itu tersedia di cabang baru, sebab aturan boleh diterapkan pada formula mana pun di cabang dari akar sampai tempat aturan itu diterapkan. Dan setiap cabang hasil tempelan memuat pasangan $\\mathbb{T}\\chi$, $\\mathbb{F}\\chi$ yang sama dengan cabang di tablo aslinya, jadi tertutup. Formula tambahan di cabang tidak mengganggu apa pun.",
+        "formula": "S_1, \\dots, S_k \\text{ ada di cabang} \\;\\Longrightarrow\\; \\text{tablo tertutup untuk } \\{S_1, \\dots, S_k\\} \\text{ bisa ditempel di bawahnya}",
+        "formulaCaption": "Cabang yang memuat semua asumsi sebuah tablo tertutup bisa ditutup dengan menempelkan tablo itu."
+      },
+      {
+        "id": "sec-prop1",
+        "badge": "Proposisi 1 · Turunan yang Meruntuhkan",
+        "title": "Dua Tali Buntu, Satu Simpang Potong",
+        "analogy": "Laporan Pak Dukuh berisi tiga kalimat: pintu turbin di bendungan bawah tanah sudah dibuka; jika pintu turbin dibuka, tandon di puncak bukit terisi; dan, dari pesan warga, tandon tidak terisi. Sekar sudah menguji dua hal. Dari laporan itu terturunkan “tandon terisi”. Dan laporan itu ditambah “tandon terisi” runtuh. Mbah Wongso, yang sejak tadi memahat sumbat, menyela. “Lha, kalau dua tali sama-sama buntu, kenapa tidak disambung di satu simpang?”",
+        "explanation": "Proposisi 1: bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten.\nBukti. Ada himpunan berhingga $\\Gamma_0 = \\{\\psi_1, \\dots, \\psi_n\\}$ dan $\\Gamma_1 = \\{\\chi_1, \\dots, \\chi_m\\}$, keduanya himpunan bagian $\\Gamma$, sedemikian sehingga $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ dan $\\{\\mathbb{T}\\varphi, \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_m\\}$ punya tablo tertutup. Yang pertama karena $\\Gamma \\vdash \\varphi$, yang kedua karena $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten (bila $\\varphi$ tidak dipakai di tablo kedua, asumsinya cukup ditambah $\\mathbb{T}\\varphi$).\nDengan aturan potong pada $\\varphi$ kita gabungkan keduanya menjadi satu tablo tertutup. Asumsinya $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n, \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_m$. Potong pada $\\varphi$ membuka dua cabang. Cabang $\\mathbb{T}\\varphi$ memuat semua asumsi tablo kedua, jadi tablo kedua ditempel di sana. Cabang $\\mathbb{F}\\varphi$ memuat semua asumsi tablo pertama, jadi tablo pertama ditempel di sana. Setiap cabang tertutup.\nTablo gabungan itu menunjukkan $\\Gamma_0 \\cup \\Gamma_1$ tak konsisten. Karena $\\Gamma_0 \\subseteq \\Gamma$ dan $\\Gamma_1 \\subseteq \\Gamma$, maka $\\Gamma_0 \\cup \\Gamma_1 \\subseteq \\Gamma$, sehingga $\\Gamma$ tak konsisten.",
+        "formula": "\\begin{array}{c} \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n, \\; \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_m \\\\ \\hline \\mathbb{T}\\varphi \\qquad \\mid \\qquad \\mathbb{F}\\varphi \\quad (\\mathrm{Cut}) \\\\ \\text{sisa tablo untuk } \\Gamma \\cup \\{\\varphi\\} \\;\\otimes \\qquad \\mid \\qquad \\text{sisa tablo untuk } \\Gamma \\vdash \\varphi \\;\\otimes \\end{array}",
+        "formulaCaption": "Proposisi 1: potong pada $\\varphi$, lalu setiap cabang diisi tablo tertutup yang sudah diketahui.",
+        "image": "/images/keterturunan-dan-konsistensi-tablo/section-simpang.webp",
+        "imageCaption": "Cagak kayu jati berlapis prada tipis di tengah jaring tali: dua lentera kembar tergantung di kedua lengannya, satu emas dan satu nila, dan di bawah keduanya tali-tali berakhir pada sumbat kayu berukir."
+      },
+      {
+        "id": "sec-prop1-contoh",
+        "badge": "Contoh Pelengkap · Laporan Pak Dukuh",
+        "title": "Tandon Terisi dan Tandon Tidak Terisi",
+        "analogy": "Sekar menggantung lentera emas untuk tiga kalimat laporan Pak Dukuh: $p$, “pintu turbin dibuka”; $p \\to q$, “jika pintu turbin dibuka, tandon terisi”; dan $\\lnot q$, “tandon tidak terisi”. Mas Yoga memasang simpang potong untuk $q$. Di lengan emas, lentera bertutup tidak segera memberi lentera nila untuk $q$, dan tali itu tersumbat. Di lengan nila, laporan jika-maka membelah tali menjadi dua, dan kedua ujungnya tersumbat. Seluruh jaring padam.",
+        "explanation": "Contoh di luar naskah, memakai $\\Gamma = \\{p, p \\to q, \\lnot q\\}$.\nTablo pertama, untuk $\\Gamma \\vdash q$: asumsi $\\mathbb{F}q$, $\\mathbb{T}p$, $\\mathbb{T}(p \\to q)$. Aturan $\\mathbb{T}{\\to}$ pada $\\mathbb{T}(p \\to q)$ membelah cabang menjadi $\\mathbb{F}p$ dan $\\mathbb{T}q$. Cabang kiri bertemu $\\mathbb{T}p$, cabang kanan bertemu $\\mathbb{F}q$. Tertutup.\nTablo kedua, untuk ketakkonsistenan $\\Gamma \\cup \\{q\\}$: asumsi $\\mathbb{T}q$, $\\mathbb{T}\\lnot q$, lalu $\\mathbb{F}q$ dengan $\\mathbb{T}{\\lnot}$. Tertutup.\nTablo gabungan, mengikuti bukti Proposisi 1: asumsi $\\mathbb{T}p$, $\\mathbb{T}(p \\to q)$, $\\mathbb{T}\\lnot q$ (baris 1 sampai 3). Potong pada $q$ (baris 4). Di cabang $\\mathbb{T}q$, tempel tablo kedua: $\\mathbb{F}q$ dari $\\mathbb{T}{\\lnot}$ pada baris 3, tertutup. Di cabang $\\mathbb{F}q$, tempel tablo pertama: $\\mathbb{T}{\\to}$ pada baris 2 membelah menjadi $\\mathbb{F}p$ dan $\\mathbb{T}q$, keduanya tertutup. Jadi $\\{p, p \\to q, \\lnot q\\}$ tak konsisten. Laporan Pak Dukuh tak mungkin benar seluruhnya.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}p & \\text{asumsi} \\\\ 2. & \\mathbb{T}(p \\to q) & \\text{asumsi} \\\\ 3. & \\mathbb{T}\\lnot q & \\text{asumsi} \\\\ 4. & \\mathbb{T}q \\quad\\mid\\quad \\mathbb{F}q & \\mathrm{Cut} \\\\ 5. & \\mathbb{F}q \\;\\otimes \\quad\\mid\\quad \\mathbb{F}p \\;\\otimes \\;\\mid\\; \\mathbb{T}q \\;\\otimes & \\text{kiri: } \\mathbb{T}{\\lnot}\\; 3; \\;\\; \\text{kanan: } \\mathbb{T}{\\to}\\; 2 \\end{array}",
+        "formulaCaption": "Tablo gabungan untuk laporan Pak Dukuh: tiga cabang, semuanya tertutup."
+      },
+      {
+        "id": "sec-prop2-kanan",
+        "badge": "Proposisi 2 · Arah Pertama",
+        "title": "Lentera Nila Ditukar Lentera Bertutup Tidak",
+        "analogy": "Bu Narti masih penasaran. “Kalau mau membuktikan tandon terisi, kenapa tidak langsung saja? Kenapa repot menambah laporan tandon tidak terisi?” Sekar menunjuk lentera nila di puncak jaring. Ia melepasnya, lalu menggantung lentera emas bertutup kait di tempat yang sama, dan tepat di bawahnya lentera nila yang tadi. “Lihat, Bu. Semua tali di bawahnya tetap sama. Yang berubah cuma cara kita menulis andaiannya.”",
+        "explanation": "Proposisi 2: $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Kita buktikan dua arahnya berturut-turut.\nArah pertama. Misalkan $\\Gamma \\vdash \\varphi$, artinya ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ dengan setiap $\\psi_i \\in \\Gamma$. Dengan aturan $\\mathbb{T}{\\lnot}$, tablo ini bisa diubah menjadi tablo tertutup untuk $\\{\\mathbb{T}\\lnot\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$.\nCaranya: tulis asumsi baru $\\mathbb{T}\\lnot\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$. Terapkan $\\mathbb{T}{\\lnot}$ pada $\\mathbb{T}\\lnot\\varphi$ untuk mendapat $\\mathbb{F}\\varphi$. Sekarang cabangnya memuat semua asumsi tablo lama, jadi sisa tablo lama bisa ditempel di bawahnya, dan setiap cabang tertutup.\nAsumsi tablo baru hanya memakai $\\lnot\\varphi$ dan anggota $\\Gamma$, semuanya bertanda $\\mathbb{T}$. Itu persis definisi “$\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten”.",
+        "formula": "\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\} \\text{ tertutup} \\;\\leadsto\\; \\begin{array}{l} \\mathbb{T}\\lnot\\varphi, \\; \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n \\\\ \\mathbb{F}\\varphi \\quad (\\mathbb{T}{\\lnot}) \\\\ \\text{sisa tablo lama} \\;\\otimes \\end{array}",
+        "formulaCaption": "Arah pertama: satu langkah $\\mathbb{T}{\\lnot}$ memulihkan asumsi lama.",
+        "image": "/images/keterturunan-dan-konsistensi-tablo/section-tukar.webp",
+        "imageCaption": "Tangan seorang remaja dengan sarung tangan panjat menggantung lentera emas bertutup kayu berukir kait di puncak jaring, tepat di atas lentera nila yang baru dipindahkan ke bawahnya."
+      },
+      {
+        "id": "sec-prop2-kiri",
+        "badge": "Proposisi 2 · Arah Kedua",
+        "title": "Simpang Potong untuk Sangkalan",
+        "analogy": "“Sekarang kebalikannya,” kata Mas Yoga. “Misalkan kemarin kita sudah punya jaring yang padam untuk laporan ditambah tandon tidak terisi. Hari ini Pak Lurah minta bukti tandon terisi, dengan lentera nila di puncak seperti biasa. Apa kita harus mulai dari nol?” Sekar berpikir sebentar, lalu mengambil cagak berprada. “Tidak, Mas. Pasang simpang potong untuk tidak terisi. Lengan emasnya menerima jaring kemarin. Lengan nilanya…” Ia tersenyum. “Lengan nilanya langsung tersumbat sendiri.”",
+        "explanation": "Arah kedua. Misalkan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, artinya ada tablo tertutup untuk $\\{\\mathbb{T}\\lnot\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ dengan setiap $\\psi_i \\in \\Gamma$. (Bila $\\lnot\\varphi$ tidak dipakai di tablo itu, $\\Gamma$ sudah tak konsisten sendiri, dan asumsinya boleh ditambah $\\mathbb{T}\\lnot\\varphi$ tanpa merusak apa pun.) Kita ingin tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$.\nMulai dari asumsi itu, lalu terapkan aturan potong pada $\\lnot\\varphi$. Di cabang yang memuat $\\mathbb{T}\\lnot\\varphi$, semua asumsi tablo yang tertutup tersedia, jadi bagian tablo itu di bawah asumsinya bisa ditambahkan, dan setiap cabang tertutup.\nDi cabang yang memuat $\\mathbb{F}\\lnot\\varphi$, terapkan $\\mathbb{F}{\\lnot}$ untuk mendapat $\\mathbb{T}\\varphi$. Cabang ini tertutup, sebab $\\mathbb{F}\\varphi$ adalah salah satu asumsinya.\nKedua arah terbukti, jadi $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten.",
+        "formula": "\\begin{array}{c} \\mathbb{F}\\varphi, \\; \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n \\\\ \\hline \\mathbb{T}\\lnot\\varphi \\qquad \\mid \\qquad \\mathbb{F}\\lnot\\varphi \\quad (\\mathrm{Cut}) \\\\ \\text{sisa tablo untuk } \\Gamma \\cup \\{\\lnot\\varphi\\} \\;\\otimes \\qquad \\mid \\qquad \\mathbb{T}\\varphi \\;\\otimes \\;\\; (\\mathbb{F}{\\lnot}) \\end{array}",
+        "formulaCaption": "Arah kedua: potong pada $\\lnot\\varphi$; cabang kanan tertutup oleh asumsi $\\mathbb{F}\\varphi$ sendiri."
+      },
+      {
+        "id": "sec-prop2-contoh",
+        "badge": "Contoh Pelengkap · Dua Tugas, Satu Pekerjaan",
+        "title": "Membuktikan Tandon Terisi dengan Mengundang Sangkalannya",
+        "analogy": "Sekar menulis dua tablo berdampingan di buku tali, buku catatan bersampul terpal yang selalu ia bawa turun ke gua. Yang kiri dimulai dari lentera nila untuk “tandon terisi”. Yang kanan dimulai dari lentera emas untuk “tandon tidak terisi”. Bedanya hanya satu baris di atas. Di bawah baris itu, kedua tablo bercabang dengan cara yang sama dan berakhir pada sumbat yang sama.",
+        "explanation": "Contoh di luar naskah, dengan premis $\\{p, p \\to q\\}$ dan kesimpulan $q$.\nTugas membuktikan: tablo untuk $\\{\\mathbb{F}q, \\mathbb{T}p, \\mathbb{T}(p \\to q)\\}$. Aturan $\\mathbb{T}{\\to}$ pada $\\mathbb{T}(p \\to q)$ membelah menjadi $\\mathbb{F}p$, yang bertemu $\\mathbb{T}p$, dan $\\mathbb{T}q$, yang bertemu $\\mathbb{F}q$. Tertutup, jadi $\\{p, p \\to q\\} \\vdash q$.\nTugas meruntuhkan: tablo untuk $\\{\\mathbb{T}\\lnot q, \\mathbb{T}p, \\mathbb{T}(p \\to q)\\}$. Baris 4: $\\mathbb{F}q$ dengan $\\mathbb{T}{\\lnot}$ pada baris 1. Baris 5: $\\mathbb{T}{\\to}$ pada baris 3 membelah menjadi $\\mathbb{F}p$ dan $\\mathbb{T}q$, keduanya tertutup. Jadi $\\{p, p \\to q, \\lnot q\\}$ tak konsisten.\nInilah arah pertama Proposisi 2 dalam satu contoh: tablo kedua adalah tablo pertama yang didahului satu langkah $\\mathbb{T}{\\lnot}$. Bandingkan dengan semantik dari Bab 7: $\\Gamma \\vDash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak terpenuhkan. Proposisi 2 adalah kembaran sintaktisnya.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}\\lnot q & \\text{asumsi} \\\\ 2. & \\mathbb{T}p & \\text{asumsi} \\\\ 3. & \\mathbb{T}(p \\to q) & \\text{asumsi} \\\\ 4. & \\mathbb{F}q & \\mathbb{T}{\\lnot}\\; 1 \\\\ 5. & \\mathbb{F}p \\;\\otimes \\quad\\mid\\quad \\mathbb{T}q \\;\\otimes & \\mathbb{T}{\\to}\\; 3 \\end{array}",
+        "formulaCaption": "Tablo tertutup untuk $\\{p, p \\to q, \\lnot q\\}$; tanpa baris 1 dan dengan $\\mathbb{F}q$ sebagai asumsi, ia menjadi tablo untuk $\\{p, p \\to q\\} \\vdash q$."
+      },
+      {
+        "id": "sec-latihan",
+        "badge": "Latihan · Versi Cermin",
+        "title": "Membuktikan Tidak dengan Mengundang Ya",
+        "analogy": "Malam itu Mas Yoga memberi Sekar soal untuk dikerjakan di rumah. “Kalau mau membuktikan lorong timur tidak tersambung ke Bribin, jaring macam apa yang perlu dipadamkan?” Sekar menjawab sambil menggulung tali. “Laporannya ditambah lorong timur tersambung, Mas. Semuanya lentera emas.” “Buktikan di buku talimu,” kata Mas Yoga, “dua arah.”",
+        "explanation": "Soal dari naskah: buktikan bahwa $\\Gamma \\vdash \\lnot\\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten. Cobalah sendiri dulu. Petunjuk berikut di luar naskah.\nArah pertama. Misalkan ada tablo tertutup untuk $\\{\\mathbb{F}\\lnot\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Mulai dari asumsi $\\mathbb{T}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ dan potong pada $\\lnot\\varphi$. Di cabang $\\mathbb{T}\\lnot\\varphi$, aturan $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}\\varphi$, yang bertemu asumsi $\\mathbb{T}\\varphi$. Di cabang $\\mathbb{F}\\lnot\\varphi$, semua asumsi tablo yang diketahui tersedia, jadi tempelkan sisanya.\nArah kedua. Misalkan ada tablo tertutup untuk $\\{\\mathbb{T}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Mulai dari $\\mathbb{F}\\lnot\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$, terapkan $\\mathbb{F}{\\lnot}$ untuk mendapat $\\mathbb{T}\\varphi$, lalu tempelkan tablo yang diketahui. Tak perlu potong.\nPerhatikan pertukarannya dengan Proposisi 2: di sana arah pertama cukup satu aturan negasi dan arah kedua perlu potong; di sini sebaliknya.",
+        "formula": "\\Gamma \\vdash \\lnot\\varphi \\iff \\Gamma \\cup \\{\\varphi\\} \\text{ tak konsisten}",
+        "formulaCaption": "Versi cermin Proposisi 2, soal latihan dari naskah."
+      },
+      {
+        "id": "sec-prop3",
+        "badge": "Proposisi 3 · Lawan yang Sudah Tertulis",
+        "title": "Lentera yang Sudah Ada di Buku Laporan",
+        "analogy": "Sekar membalik buku laporan Bu Narti dan menemukan sesuatu yang membuatnya tertawa kecil. “Mas, kalimat tandon tidak terisi itu sudah ada di buku ini sejak awal. Kita tidak perlu menambahkannya.” Mas Yoga mengangguk. “Berarti jaring untuk membuktikan tandon terisi tinggal diubah sedikit. Lentera nila di puncak ganti dengan lentera emas bertutup kait, sisipkan lentera nilanya di bawah barisan laporan. Selesai.”",
+        "explanation": "Proposisi 3: bila $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$, maka $\\Gamma$ tak konsisten.\nBukti. Misalkan $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$. Maka ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ sehingga $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ punya tablo tertutup. Di tablo itu, $\\mathbb{F}\\varphi$ ada di baris 1 dan $\\mathbb{T}\\psi_i$ di baris 2 sampai $n + 1$.\nGanti asumsi $\\mathbb{F}\\varphi$ dengan $\\mathbb{T}\\lnot\\varphi$, lalu sisipkan kesimpulan $\\mathbb{T}{\\lnot}$ yang diterapkan pada $\\mathbb{T}\\lnot\\varphi$, yaitu $\\mathbb{F}\\varphi$, sesudah asumsi, di baris $n + 2$. Setiap formula di tablo lama yang dibenarkan dengan merujuk ke baris 1 kini dibenarkan dengan merujuk ke baris $n + 2$. Jadi bila tablo lama tertutup, tablo baru juga tertutup.\nTablo baru menunjukkan $\\Gamma$ tak konsisten, karena semua asumsinya, $\\lnot\\varphi$ dan $\\psi_1, \\dots, \\psi_n$, ada di $\\Gamma$, semuanya bertanda $\\mathbb{T}$.\nBuktinya mirip arah pertama Proposisi 2. Bedanya, di sini $\\lnot\\varphi$ sudah anggota $\\Gamma$, jadi yang tak konsisten adalah $\\Gamma$ sendiri, bukan $\\Gamma$ yang ditambah sesuatu.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\text{ dan }\\; \\lnot\\varphi \\in \\Gamma \\;\\Longrightarrow\\; \\Gamma \\text{ tak konsisten}",
+        "formulaCaption": "Proposisi 3: himpunan yang menurunkan $\\varphi$ sambil memuat $\\lnot\\varphi$ runtuh sendiri."
+      },
+      {
+        "id": "sec-prop3-contoh",
+        "badge": "Contoh Pelengkap · Menomori Ulang",
+        "title": "Baris Satu Pindah ke Baris Empat",
+        "analogy": "Di buku tali, Sekar menyalin dua tablo dengan nomor baris di tepi kiri, seperti nomor simpul di jaring. Tablo lama punya tiga asumsi. Tablo baru punya tiga asumsi juga, ditambah satu baris sisipan. Ia menelusuri setiap alasan di kolom kanan dan mengganti angka 1 dengan angka 4. “Rapi,” gumamnya. “Seperti memindahkan satu lentera ke simpul lain tanpa memotong talinya.”",
+        "explanation": "Contoh di luar naskah, dengan $\\Gamma = \\{p, p \\to q, \\lnot q\\}$, $\\varphi = q$, dan $n = 2$.\nTablo lama, untuk $\\{p, p \\to q\\} \\vdash q$: baris 1 $\\mathbb{F}q$, baris 2 $\\mathbb{T}p$, baris 3 $\\mathbb{T}(p \\to q)$, baris 4 belahan $\\mathbb{F}p \\mid \\mathbb{T}q$ dengan $\\mathbb{T}{\\to}$ pada baris 3. Cabang kiri tertutup karena baris 2, cabang kanan tertutup karena baris 1.\nTablo baru: baris 1 menjadi $\\mathbb{T}\\lnot q$, baris 2 dan 3 tetap, lalu disisipkan baris $n + 2 = 4$, yaitu $\\mathbb{F}q$ dengan $\\mathbb{T}{\\lnot}$ pada baris 1. Belahan lama pindah ke baris 5. Cabang kanan, yang dulu tertutup karena baris 1, kini tertutup karena baris 4.\nSemua asumsi tablo baru, $\\lnot q$, $p$, dan $p \\to q$, ada di $\\Gamma$. Jadi laporan Pak Dukuh tak konsisten, kali ini tanpa aturan potong sama sekali.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}\\lnot q & \\text{asumsi (dulu } \\mathbb{F}q) \\\\ 2. & \\mathbb{T}p & \\text{asumsi} \\\\ 3. & \\mathbb{T}(p \\to q) & \\text{asumsi} \\\\ 4. & \\mathbb{F}q & \\mathbb{T}{\\lnot}\\; 1 \\;\\; \\text{(sisipan)} \\\\ 5. & \\mathbb{F}p \\;\\otimes \\quad\\mid\\quad \\mathbb{T}q \\;\\otimes & \\mathbb{T}{\\to}\\; 3 \\end{array}",
+        "formulaCaption": "Proposisi 3 pada laporan Pak Dukuh: rujukan ke baris 1 kini menjadi rujukan ke baris 4."
+      },
+      {
+        "id": "sec-prop4",
+        "badge": "Proposisi 4 · Dijepit Dua Arah",
+        "title": "Tak Perlu Turun ke Lorong Timur",
+        "analogy": "Sore harinya Pak Carik datang dengan laporan lain. “Kalau lorong timur tersambung ke sungai Bribin, tandon pasti terisi. Kalau tidak tersambung pun, tandon tetap terisi, karena pompa cadangan menyala. Tapi tadi pagi tandon tidak terisi.” Sekar sudah mengencangkan harnes untuk turun ke lorong timur. Mbah Wongso menahan lengannya. “Wis, ora usah mudhun, Nduk. Tersambung atau tidak, laporan itu sudah buntu. Yang salah laporannya, bukan lorongnya.”",
+        "explanation": "Proposisi 4: bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ sama-sama tak konsisten, maka $\\Gamma$ tak konsisten.\nBukti. Misalkan ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan $\\chi_1, \\dots, \\chi_m \\in \\Gamma$ sehingga $\\{\\mathbb{T}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ dan $\\{\\mathbb{T}\\lnot\\varphi, \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_m\\}$ sama-sama punya tablo tertutup. Kita bangun satu tablo gabungan dengan asumsi $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n, \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_m$, lalu terapkan aturan potong pada $\\varphi$. Hasilnya dua cabang, satu dimulai dengan $\\mathbb{T}\\varphi$, yang lain dengan $\\mathbb{F}\\varphi$.\nDi sisi kiri, tambahkan bagian tablo pertama di bawah asumsinya. Setiap penerapan aturan tetap sah, sebab semua asumsi tablo pertama, termasuk $\\mathbb{T}\\varphi$, tersedia. Jadi setiap cabang di bawah $\\mathbb{T}\\varphi$ tertutup.\nDi sisi kanan, terapkan aturan potong sekali lagi, kali ini pada $\\lnot\\varphi$. Di cabang $\\mathbb{T}\\lnot\\varphi$, semua asumsi tablo kedua tersedia, jadi tambahkan bagian tablo kedua di bawah asumsinya, dan setiap cabang tertutup. Di cabang $\\mathbb{F}\\lnot\\varphi$, terapkan $\\mathbb{F}{\\lnot}$ untuk mendapat $\\mathbb{T}\\varphi$. Cabang ini tertutup karena juga memuat $\\mathbb{F}\\varphi$.\nSemua asumsi tablo gabungan ada di $\\Gamma$, jadi $\\Gamma$ tak konsisten.",
+        "formula": "\\begin{array}{c} \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n, \\; \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_m \\\\ \\hline \\mathbb{T}\\varphi \\qquad\\qquad \\mid \\qquad\\qquad \\mathbb{F}\\varphi \\quad (\\mathrm{Cut}) \\\\ \\text{tablo ke-1} \\;\\otimes \\qquad \\mid \\qquad \\begin{array}{c} \\mathbb{T}\\lnot\\varphi \\;\\mid\\; \\mathbb{F}\\lnot\\varphi \\quad (\\mathrm{Cut}) \\\\ \\text{tablo ke-2} \\;\\otimes \\;\\mid\\; \\mathbb{T}\\varphi \\;\\otimes \\;\\; (\\mathbb{F}{\\lnot}) \\end{array} \\end{array}",
+        "formulaCaption": "Proposisi 4: dua kali potong, dan tiga ujung cabang tertutup.",
+        "image": "/images/keterturunan-dan-konsistensi-tablo/section-dua-arah.webp",
+        "imageCaption": "Mulut lorong samping di dinding luweng, gelap dan tak dimasuki, sementara di depannya seutas tali bercabang dua: kedua cabang berakhir pada sumbat kayu berukir, satu di bawah lentera emas dan satu di bawah lentera nila."
+      },
+      {
+        "id": "sec-prop4-contoh",
+        "badge": "Contoh Pelengkap · Laporan Pak Carik",
+        "title": "Tersambung atau Tidak, Sama Saja",
+        "analogy": "Mas Yoga mengubah kalimat Pak Carik menjadi lentera. $r$: lorong timur tersambung ke sungai Bribin. Laporannya: $r \\to q$, $\\lnot r \\to q$, dan $\\lnot q$. Ia menggantung jaring kecil untuk laporan itu ditambah $r$, lalu jaring kecil lain untuk laporan itu ditambah $\\lnot r$. Keduanya padam. “Sekarang Mbah benar secara resmi,” katanya. Mbah Wongso terkekeh, meniup serbuk kayu dari sumbat yang baru selesai.",
+        "explanation": "Contoh di luar naskah, dengan $\\Gamma = \\{r \\to q, \\lnot r \\to q, \\lnot q\\}$.\nTablo untuk $\\Gamma \\cup \\{r\\}$, cukup memakai $r \\to q$ dan $\\lnot q$: asumsi $\\mathbb{T}r$, $\\mathbb{T}(r \\to q)$, $\\mathbb{T}\\lnot q$. Aturan $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}q$. Aturan $\\mathbb{T}{\\to}$ pada $r \\to q$ membelah menjadi $\\mathbb{F}r$, yang bertemu $\\mathbb{T}r$, dan $\\mathbb{T}q$, yang bertemu $\\mathbb{F}q$. Tertutup.\nTablo untuk $\\Gamma \\cup \\{\\lnot r\\}$: asumsi $\\mathbb{T}\\lnot r$, $\\mathbb{T}(\\lnot r \\to q)$, $\\mathbb{T}\\lnot q$. Aturan $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}q$. Aturan $\\mathbb{T}{\\to}$ membelah menjadi $\\mathbb{F}\\lnot r$, yang bertemu $\\mathbb{T}\\lnot r$ (formula yang sama, $\\lnot r$, dengan dua tanda), dan $\\mathbb{T}q$, yang bertemu $\\mathbb{F}q$. Tertutup.\nMenurut Proposisi 4, $\\Gamma$ sendiri tak konsisten. Tablo gabungannya memotong pada $r$, lalu pada $\\lnot r$ di sisi $\\mathbb{F}r$, persis seperti di bukti. Kita tidak pernah perlu tahu apakah lorong timur benar-benar tersambung.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}\\lnot r & \\text{asumsi} \\\\ 2. & \\mathbb{T}(\\lnot r \\to q) & \\text{asumsi} \\\\ 3. & \\mathbb{T}\\lnot q & \\text{asumsi} \\\\ 4. & \\mathbb{F}q & \\mathbb{T}{\\lnot}\\; 3 \\\\ 5. & \\mathbb{F}\\lnot r \\;\\otimes \\quad\\mid\\quad \\mathbb{T}q \\;\\otimes & \\mathbb{T}{\\to}\\; 2 \\end{array}",
+        "formulaCaption": "Tablo untuk laporan Pak Carik ditambah $\\lnot r$; cabang kiri tertutup oleh $\\lnot r$ yang bertanda $\\mathbb{T}$ dan $\\mathbb{F}$."
+      },
+      {
+        "id": "sec-semantik",
+        "badge": "Tautan · Bab 7",
+        "title": "Kembaran dari Dunia Valuasi",
+        "analogy": "Sekar teringat pelajaran logika di awal semester, ketika gurunya menyalakan dan mematikan lampu-lampu kecil untuk menunjukkan valuasi. Di sana pun ada aturan yang mirip: sebuah kalimat mengikuti dari sekumpulan kalimat tepat ketika kumpulan itu ditambah sangkalannya tak bisa dinyalakan bersama. “Jadi jaring lentera ini dan lampu-lampu valuasi itu bercerita hal yang sama?” tanyanya. “Belum tentu,” jawab Mas Yoga. “Itu harus dibuktikan dulu.”",
+        "explanation": "Tautan di luar naskah topik ini. Di Bab 7 kita membuktikan bahwa $\\Gamma \\vDash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak terpenuhkan. Proposisi 2 adalah kembaran sintaktisnya: $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten.\nKedua pernyataan berbicara tentang hal yang berbeda. Yang satu tentang valuasi dan nilai kebenaran, yang lain tentang keberadaan tablo tertutup. Bahwa keterturunan dan konsekuensi semantik ternyata sejalan adalah isi teorema kesehatan dan teorema kelengkapan, yang belum kita buktikan.\nKesejajaran ini bukan kebetulan. Tablo memang dirancang sebagai penelusuran sistematis semua cara sebuah formula bisa benar atau salah dalam sebuah valuasi. Tetapi sampai teorema-teorema itu terbukti, kita harus menjaga keduanya tetap terpisah, dan Proposisi 2 harus dibuktikan dengan tablo, seperti yang sudah kita lakukan.",
+        "formula": "\\Gamma \\vDash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak terpenuhkan} \\qquad \\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten}",
+        "formulaCaption": "Kiri: semantik dari Bab 7. Kanan: Proposisi 2 untuk tablo."
+      },
+      {
+        "id": "sec-siapa",
+        "badge": "Catatan · Runtuh tanpa Menunjuk",
+        "title": "Pelampung yang Macet",
+        "analogy": "Jaring sudah padam, tetapi keran tetap kering. Keesokan paginya Sekar dan Mas Yoga turun ke sungai bawah tanah dengan tali dan lampu kepala. Pintu turbin memang terbuka; air memutar turbin dan pompa mendorongnya naik. Di puncak bukit, petugas tandon menemukan pelampung pengukurnya tersangkut di tepi bak. Tandon sebenarnya terisi. Laporan “tandon tidak terisi” itulah yang keliru. Keran kering karena katup pipa ke dusun tertutup, perkara yang sama sekali lain.",
+        "explanation": "Catatan di luar naskah. Mengetahui sebuah himpunan tak konsisten adalah pengetahuan yang kuat, tetapi terbatas.\nKuat, karena kelak teorema kesehatan menjamin himpunan yang tak konsisten tidak terpenuhkan: tak ada valuasi yang membuat semua anggotanya benar sekaligus. Jadi paling sedikit satu anggotanya harus dilepaskan.\nTerbatas, karena tablo tertutup tidak menunjuk anggota mana yang harus dilepaskan. Dari $\\{p, p \\to q, \\lnot q\\}$, setiap pilihan masuk akal: buang $p$, buang $p \\to q$, atau buang $\\lnot q$. Masing-masing himpunan bagian dengan dua anggota itu konsisten. Memilih di antaranya adalah urusan pemeriksaan di luar logika, seperti turun ke sungai bawah tanah atau memeriksa pelampung.\nItulah sebabnya keempat proposisi topik ini berbunyi “maka $\\Gamma$ tak konsisten”, tidak pernah “maka anggota ini salah”.",
+        "formula": "\\{p, \\; p \\to q, \\; \\lnot q\\} \\text{ tak konsisten}, \\qquad \\{p, \\; p \\to q\\}, \\; \\{p, \\; \\lnot q\\}, \\; \\{p \\to q, \\; \\lnot q\\} \\text{ konsisten}",
+        "formulaCaption": "Keruntuhan milik himpunannya, bukan milik satu anggota tertentu."
+      },
+      {
+        "id": "sec-hingga",
+        "badge": "Catatan · Berhingga dan Tersembunyi",
+        "title": "Beberapa Lembar Saja dari Buku yang Tebal",
+        "analogy": "Buku laporan Bu Narti tebalnya hampir seratus halaman, dari laporan sumur, telaga, sampai jadwal tangki air. Sekar tidak pernah menggantung semuanya. Untuk setiap jaring, ia hanya memakai tiga atau empat kalimat. Ketika dua jaring disambung di simpang potong, kalimat yang dipakai paling-paling bertambah menjadi tujuh atau delapan. “Bukunya boleh setebal apa pun,” kata Mas Yoga. “Rangka bambunya cuma kuat menahan beberapa lentera.”",
+        "explanation": "Setiap bukti di topik ini dimulai dengan kalimat seperti “ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$” atau “ada himpunan bagian berhingga $\\Gamma_0$”. Alasannya sederhana: tablo selalu berhingga, jadi hanya berhingga banyak asumsi yang bisa dipakai, walaupun $\\Gamma$ sendiri boleh tak hingga.\nKetika dua tablo digabung, asumsinya adalah gabungan dua himpunan berhingga, yang juga berhingga. Dan karena keduanya himpunan bagian $\\Gamma$, gabungannya juga himpunan bagian $\\Gamma$. Itulah langkah terakhir bukti Proposisi 1 dan Proposisi 4.\nAda satu hal kecil yang perlu diperhatikan. Tablo tertutup untuk $\\Gamma \\cup \\{\\varphi\\}$ mungkin tidak memakai $\\varphi$ sama sekali, bila $\\Gamma$ sudah tak konsisten sendiri. Bukti tetap berjalan: asumsi $\\mathbb{T}\\varphi$ yang tidak dipakai boleh ditambahkan, sebab asumsi tambahan tidak membuka cabang tertutup. Atau, lebih singkat, kesimpulannya memang sudah benar sejak awal.",
+        "formula": "\\Gamma_0, \\Gamma_1 \\subseteq \\Gamma \\text{ berhingga} \\;\\Longrightarrow\\; \\Gamma_0 \\cup \\Gamma_1 \\subseteq \\Gamma \\text{ berhingga}",
+        "formulaCaption": "Tablo gabungan hanya memakai gabungan dua himpunan bagian berhingga."
+      },
+      {
+        "id": "sec-kelengkapan",
+        "badge": "Ke Depan · Kelengkapan",
+        "title": "Aturan yang Akan Dipakai Lagi",
+        "analogy": "Mas Yoga bercerita bahwa jaring lentera ini baru percobaan. Kelak, katanya, pemerintah desa ingin jaring serupa di setiap luweng yang tersambung ke sungai bawah tanah, dan ingin tahu kapan sebuah laporan yang tidak runtuh pasti cocok dengan keadaan air yang sesungguhnya. “Itu pertanyaan yang jauh lebih sulit,” katanya. “Tapi empat aturan yang kau tulis malam ini akan menjadi alat pertamanya.”",
+        "explanation": "Naskah membuka topik ini dengan mengatakan bahwa setiap sifat di sini akan berperan dalam bukti teorema kelengkapan. Gambaran singkatnya, sebagai pengayaan di luar naskah:\nTeorema kelengkapan menyatakan bahwa setiap himpunan yang konsisten terpenuhkan, atau setara dengan itu, bahwa $\\Gamma \\vDash \\varphi$ mengakibatkan $\\Gamma \\vdash \\varphi$. Proposisi 2 dan latihannya adalah jembatan antara kedua rumusan itu: pertanyaan tentang keterturunan diubah menjadi pertanyaan tentang konsistensi.\nDalam buktinya, sebuah himpunan konsisten diperbesar selangkah demi selangkah: untuk setiap formula $\\varphi$, ditambahkan $\\varphi$ atau $\\lnot\\varphi$. Proposisi 4 menjamin langkah ini tidak pernah buntu, sebab bila keduanya membuat himpunan tak konsisten, himpunan itu sudah tak konsisten sejak awal. Proposisi 1 dan 3 membantu menunjukkan bahwa himpunan besar yang dihasilkan memuat semua yang terturunkan darinya dan tidak memuat pasangan $\\varphi$, $\\lnot\\varphi$.",
+        "formula": "\\Gamma \\text{ konsisten} \\;\\Longrightarrow\\; \\Gamma \\cup \\{\\varphi\\} \\text{ konsisten atau } \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ konsisten}",
+        "formulaCaption": "Bentuk kontraposisi Proposisi 4, langkah kunci saat memperbesar himpunan konsisten."
+      },
+      {
+        "id": "sec-last",
+        "badge": "Penutup · Malam Rasulan",
+        "title": "Lentera-Lentera di Atas Luweng",
+        "analogy": "Dua minggu kemudian keran di dusun kembali mengalir, dan Rasulan digelar. Ibu-ibu menabuh gejog lesung di halaman balai, reog berkeliling kampung, dan anak-anak berebut gunungan hasil bumi. Malam harinya Mas Yoga menyalakan Jaring Lentera untuk terakhir kalinya musim itu, tanpa kalimat apa pun yang diuji, hanya supaya warga bisa melihatnya. Lentera emas dan nila bergoyang pelan di atas gelap luweng. Sekar duduk di tepi warung Bu Narti dengan buku talinya, membaca ulang empat baris yang ia tulis malam itu.",
+        "explanation": "Ringkasnya, topik ini menetapkan empat sifat relasi keterturunan dalam kalkulus tablo, ditambah satu latihan.\nProposisi 1: bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten. Proposisi 2: $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Latihan: $\\Gamma \\vdash \\lnot\\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten. Proposisi 3: bila $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$, maka $\\Gamma$ tak konsisten. Proposisi 4: bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten.\nSemua buktinya memakai bahan yang sama: aturan $\\mathbb{T}{\\lnot}$ dan $\\mathbb{F}{\\lnot}$ untuk menyeberangkan formula antara dua tanda, aturan potong untuk membuka dua cabang, dan langkah menempelkan tablo tertutup di cabang yang sudah memuat semua asumsinya.\nTopik berikutnya, Keterturunan dan Penghubung, memakai alat-alat ini untuk menurunkan fakta-fakta dasar tentang $\\land$, $\\lor$, dan $\\to$, termasuk modus ponens. Sesudah itu, topik Kesehatan membuktikan bahwa setiap yang terturunkan dengan tablo memang mengikuti secara semantik.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten} \\qquad \\Gamma \\vdash \\lnot\\varphi \\iff \\Gamma \\cup \\{\\varphi\\} \\text{ tak konsisten}",
+        "formulaCaption": "Jembatan antara keterturunan dan konsistensi, dalam dua arah dan dua tanda."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Jaring Lentera di Atas Luweng Sanga",
+    "subtitle": "Sebuah cerpen tentang kemarau panjang di Gunungkidul, dua laporan warga yang runtuh sendiri, seorang kakek pemahat yang memahat sumbat kayu, dan seorang siswi penelusur gua yang belajar bahwa membuktikan sama dengan meruntuhkan sangkalan",
+    "setting": "Sebuah dusun di dekat Semanu, Gunungkidul, Daerah Istimewa Yogyakarta, pada puncak kemarau menjelang Rasulan: bukit-bukit kapur berundak yang ditanami jati dan singkong, telaga dusun yang mengering, Luweng Sanga (sebuah luweng rekaan) yang menganga sampai ke sungai bawah tanah yang tersambung ke Bribin, rangka bambu berkatrol di atas mulut luweng, Jaring Lentera dari tali panjat dan lentera anyaman bambu bertutup kayu pule ukiran, warung sega abang lombok ijo di bawah pohon jati, stasiun pompa bendungan bawah tanah, tandon di puncak bukit, dan bunyi gejog lesung dari balai dusun",
+    "backgroundImage": "/images/keterturunan-dan-konsistensi-tablo/cerpen-latar.webp",
+    "paragraphs": [
+      "Sudah tiga hari keran di dusun itu kering. Telaga di ujung dusun tinggal lumpur yang retak-retak seperti punggung kura-kura, dan tangki air dari kecamatan baru datang dua hari sekali. Padahal Rasulan tinggal dua minggu lagi. Di bawah pohon jati di mulut Luweng Sanga, sumur alam yang menganga enam puluh meter ke bawah sampai ke sungai bawah tanah, Bu Narti tetap membuka warungnya. Sega abang, sayur lombok ijo, dan belalang goreng dalam toples. Di atas lubang luweng berdiri rangka bambu setinggi dua orang, dengan katrol besi yang sudah mengilap di bagian yang paling sering disentuh tangan. Dari rangka itu tergantung sesuatu yang di dusun mana pun di Gunungkidul belum pernah ada.",
+      "Orang dusun menyebutnya Jaring Lentera. Tali-tali panjat dijulurkan dari rangka bambu, bercabang ke bawah ke dalam gelap luweng, dan di setiap simpulnya tergantung lentera anyaman bambu. Tutup lentera dipahat dari kayu pule oleh Mbah Wongso, pemahat topeng dari Bobung yang kini tinggal bersama cucunya di Semanu. Lenteranya bisa menyala emas atau nila, dan dayanya berasal dari baterai yang diisi turbin bendungan bawah tanah. Mas Yoga, operator stasiun pompa sungai bawah tanah, merancang jaring itu untuk satu tujuan: menguji laporan warga sebelum ada orang yang diturunkan ke sungai. Sore itu Sekar, cucu Mbah Wongso, datang dari sekolah dengan harnes masih tersampir di bahu dan buku tali bersampul terpal di tangannya.",
+      "Bu Narti membuka buku laporan warga yang sampulnya sudah lecek. “Laporan Pak Dukuh,” katanya. “Satu: pintu turbin di bendungan bawah tanah sudah dibuka, dia lihat sendiri dari stasiun pompa. Dua: kalau pintu turbin dibuka, tandon di puncak bukit pasti terisi. Tiga: menurut pesan warga yang jaga tandon, tandon tidak terisi.” Beberapa bapak yang sedang ngopi sudah berdiri, siap turun ke sungai membawa linggis. Mas Yoga mengangkat tangan. “Sebentar, Pak. Sebelum ada yang turun, kita uji dulu laporannya di jaring. Kalau laporannya sendiri runtuh, turun ke bawah tidak akan menyelesaikan apa-apa.” Sekar menulis tiga huruf di buku talinya: p untuk pintu turbin dibuka, q untuk tandon terisi, dan tanda panah di antaranya.",
+      "Ia memulai dengan pertanyaan pertama: apakah “tandon terisi” terturunkan dari dua laporan pertama? Di simpul paling atas ia menggantung lentera nila untuk q, tanda andaian bahwa tandon tidak terisi. Di bawahnya dua lentera emas, untuk p dan untuk p → q. Lalu ia menerapkan aturan jika-maka pada lentera kedua, dan tali bercabang: di lengan kiri lentera nila untuk p, di lengan kanan lentera emas untuk q. Lengan kiri bertemu lentera emas p di atasnya, maka ujungnya disumbat. Lengan kanan bertemu lentera nila q di puncak, maka ujungnya disumbat juga. “Tandon terisi terbukti dari dua laporan itu,” kata Sekar. Bu Narti mengerutkan dahi. “Tapi laporan ketiga bilang tidak terisi.”",
+      "Maka Sekar menggantung jaring kecil kedua: lentera emas untuk q, lentera emas bertutup kait untuk ¬q. Tutup berkait itu buatan Mbah Wongso, tanda “tidak”. Lentera emas bertutup kait langsung memberi lentera nila untuk q di bawahnya, dan tali itu bertemu lentera emas q di atasnya. Sumbat. Mbah Wongso, yang sejak tadi duduk di dingklik memahat sumbat baru, mendongak. “Lha, kalau dua tali sama-sama buntu, kenapa tidak disambung di satu simpang?” Mas Yoga tertawa, lalu mengambil cagak kayu jati tua dari peti, satu-satunya cagak yang dilapisi prada tipis. “Simpang potong,” katanya kepada Sekar. “Pasang di bawah tiga laporan Pak Dukuh. Lentera kembar untuk q: lengan emas dan lengan nila.”",
+      "Sekar menggantung tiga laporan dengan lentera emas, lalu cagak berprada di bawahnya. Di lengan emas, jaring kecil kedua disambungkan: laporan ¬q yang bertutup kait memberi nila q, dan ujungnya tersumbat. Di lengan nila, jaring pertama disambungkan: laporan jika-maka membelah tali, dan kedua ujungnya tersumbat. Semua lentera yang tadinya menyala satu per satu meredup sampai jaring itu padam seluruhnya. Bapak-bapak yang membawa linggis duduk kembali. “Artinya,” kata Mas Yoga pelan, “tiga laporan Pak Dukuh tidak mungkin benar bersama-sama. Dari laporan itu tandon terisi terturunkan, dan laporan itu ditambah tandon terisi runtuh. Maka laporan itu sendiri yang runtuh, bukan cuma tambahannya.”",
+      "“Jadi siapa yang bohong?” tanya Bu Narti, setengah bercanda, setengah cemas. Mas Yoga menggeleng. “Jaring tidak menunjuk siapa-siapa, Bu. Ia cuma bilang paling sedikit satu dari tiga kalimat itu keliru. Yang mana, harus dicari di bawah.” Sekar membalik-balik buku laporan dan tiba-tiba tertawa kecil. “Mas, kalimat tandon tidak terisi itu memang sudah ada di buku ini sejak awal. Kita tidak perlu simpang potong.” Ia memanjat rangka bambu, melepas lentera nila di puncak jaring pertama, dan menggantung lentera emas bertutup kait untuk ¬q di tempatnya. Lentera nila q ia pindahkan tepat di bawah barisan laporan. Tali-tali di bawahnya tidak ia sentuh sama sekali, dan jaring itu tetap padam.",
+      "Ketika warung mulai sepi, Sekar bertanya sesuatu yang sejak tadi mengganjal. “Mas, kalau aku mau membuktikan tandon terisi dari dua laporan pertama, apa sama saja dengan menunjukkan dua laporan itu ditambah tandon tidak terisi runtuh?” Mas Yoga mengangguk. “Sama persis. Arah yang satu baru kau kerjakan: ganti lentera nila di puncak dengan lentera emas bertutup kait, lalu turunkan nilanya satu simpul. Arah sebaliknya juga bisa. Kalau yang kau punya jaring padam dengan lentera bertutup kait, dan yang diminta jaring dengan nila di puncak, pasang simpang potong untuk tidak terisi.” Sekar mencobanya di buku tali. Lengan emas menerima jaring lama. Lengan nila, lentera bertutup kait yang bertanda nila, memberi lentera emas q, dan langsung bertemu nila di puncak.",
+      "Menjelang magrib, Pak Carik datang tergopoh-gopoh dengan laporan lain. “Kalau lorong timur tersambung ke sungai Bribin, tandon pasti terisi. Kalau tidak tersambung pun, tandon tetap terisi, karena pompa cadangan menyala sendiri. Tapi tadi pagi tandon tidak terisi. Jadi pasti ada yang salah di lorong timur.” Lorong timur adalah lorong samping di dinding luweng, sempit dan berlumpur, yang belum pernah dipetakan dengan benar. Sekar sudah mengencangkan harnes dan memeriksa descender-nya. Mbah Wongso meletakkan pahatnya dan menahan lengan cucunya. “Wis, ora usah mudhun, Nduk. Tersambung atau tidak, laporan itu sudah buntu dari dua arah. Yang salah laporannya, bukan lorongnya.”",
+      "Mas Yoga menulis r untuk lorong timur tersambung, dan laporan Pak Carik menjadi tiga lentera emas: r → q, ¬r → q, dan ¬q. Ia menggantung jaring kecil untuk laporan itu ditambah r. Padam: tandon tidak terisi memberi nila q, lalu jika-maka pertama membelah tali, dan kedua ujungnya tersumbat. Ia menggantung jaring kecil lain untuk laporan itu ditambah ¬r. Padam juga, dengan cara yang hampir sama. Lalu ia menyambung keduanya: simpang potong untuk r, dan di lengan nilanya simpang potong kedua untuk ¬r. Di ujung terakhir, lentera nila bertutup kait memberi lentera emas r, yang langsung bertemu nila r di simpang pertama. “Mbah benar,” kata Mas Yoga. “Sekarang benarnya resmi.”",
+      "Malam itu Sekar tidak langsung tidur. Di bawah lampu teras rumah, Mbah Wongso masih memahat sumbat kayu pule. Bentuknya seperti topeng kecil dengan mata terpejam, kebiasaan lama dari Bobung yang tak bisa ia tinggalkan. Sekar menulis empat baris di buku talinya. Kalau dari laporan terturunkan sesuatu, dan laporan ditambah sesuatu itu runtuh, laporannya sendiri runtuh. Membuktikan sesuatu sama dengan meruntuhkan laporan ditambah sangkalannya. Kalau laporan menurunkan sesuatu padahal lawannya sudah tertulis di dalamnya, laporannya runtuh. Kalau laporan runtuh baik ditambah sesuatu maupun ditambah sangkalannya, laporannya runtuh sejak awal. Di bawahnya ia menambahkan satu baris kecil: membuktikan “tidak”, undang “ya”.",
+      "Pagi-pagi Sekar dan Mas Yoga turun ke Luweng Sanga dengan tali tunggal, helm berlampu, dan sepatu bot karet. Cahaya pagi jatuh lurus dari mulut luweng seperti tiang emas, dan makin ke bawah, dinding kapur yang basah berubah dari kuning ke nila. Di dasar, sungai bawah tanah bergemuruh. Mereka menyusuri tepian sampai ke bendungan kecil di hilir, dan di sana pintu turbin memang terbuka; air memutar turbin, dan turbin menggerakkan pompa yang mendorong air naik ke puncak bukit. Laporan pertama Pak Dukuh benar. Mas Yoga menyalakan radio. Dari atas, petugas tandon melapor dengan suara malu: pelampung pengukurnya tersangkut di tepi bak. Tandon sebenarnya hampir penuh.",
+      "Jadi kalimat yang keliru adalah “tandon tidak terisi”. Tetapi keran dusun tetap kering, dan itu perkara lain. Siang harinya Mas Yoga menemukan katup pipa dari tandon ke dusun yang tertutup sejak pemeriksaan bulan lalu. Begitu katup dibuka, air mengalir ke bak-bak warga sebelum asar. Bu Narti tertawa sampai matanya berair. “Jadi laporan Pak Carik juga runtuh gara-gara pelampung itu?” Sekar mengangguk. “Kedua laporan memuat kalimat yang sama, Bu. Begitu kalimat itu dibuang, sisanya tidak runtuh lagi.” Mas Yoga menambahkan bahwa jaring tidak akan pernah bisa memberi tahu mereka soal katup itu. Jaring hanya tahu apa yang digantung di sana.",
+      "Rasulan tiba dua minggu kemudian. Ibu-ibu menabuh gejog lesung di halaman balai dusun, irama kayu bertalu-talu, sementara reog berarak keliling kampung dan anak-anak berebut gunungan sayur dan hasil kebun. Malam harinya Mas Yoga menyalakan Jaring Lentera untuk terakhir kalinya musim itu, tanpa laporan apa pun yang diuji, hanya supaya warga bisa melihatnya. Lentera emas dan nila bergoyang pelan di atas gelap luweng, dan bayangan nilanya jatuh ke dinding kapur seperti tinta di atas kertas. Mbah Wongso duduk di dingklik dekat warung, memegang sumbat terakhir yang ia pahat. “Topeng merem,” katanya kepada siapa saja yang mau mendengar. “Untuk tali yang sudah selesai bicara.”",
+      "Sebelum pulang, Sekar membuka buku talinya sekali lagi. Di bawah empat baris yang ia tulis malam itu, ia menambahkan satu kalimat dengan huruf kecil: jaring yang padam tidak menunjuk siapa yang salah, tetapi selalu benar soal ada yang salah. Lalu ia menulis pertanyaan untuk Mas Yoga besok: kalau jaring bisa membuktikan tandon terisi dari pintu turbin dibuka dan jika-maka, kalimat-kalimat lain apa lagi yang bisa dibuktikan dengan cara yang sama, untuk “dan”, untuk “atau”? Di bawah sana, sungai bawah tanah terus mengalir dalam gelap, tak peduli lentera mana yang menyala."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/keterturunan-dan-konsistensi-tablo/cerpen-intermezzo-1.webp",
+        "caption": "Mbah Wongso di dingklik dekat mulut luweng, memahat sumbat kayu pule, sementara Sekar dan Mas Yoga memasang cagak kayu berprada di tengah jaring tali berlentera emas dan nila.",
+        "quote": "Kalau dua tali sama-sama buntu, kenapa tidak disambung di satu simpang?"
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/keterturunan-dan-konsistensi-tablo/cerpen-intermezzo-2.webp",
+        "caption": "Senja di mulut Luweng Sanga: Mbah Wongso menahan lengan Sekar yang sudah berharnes, sementara jaring yang bercabang dua kali di simpang potong padam di atas lorong timur yang gelap.",
+        "quote": "Tersambung atau tidak, laporan itu sudah buntu dari dua arah."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Lentera nila di puncak jaring untuk kalimat yang hendak dibuktikan",
+        "texConcept": "Asumsi $\\mathbb{F}\\varphi$ dalam definisi keterturunan",
+        "formula": "\\mathbb{F}\\varphi",
+        "explanation": "Andaian bahwa kesimpulan salah, yang harus disingkirkan oleh tablo tertutup."
+      },
+      {
+        "storyElement": "Lentera emas untuk setiap laporan yang dipakai",
+        "texConcept": "Asumsi $\\mathbb{T}\\psi_i$ dari himpunan bagian berhingga $\\Gamma$",
+        "formula": "\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n",
+        "explanation": "Premis ditandai benar; yang dipakai hanya beberapa anggota $\\Gamma$."
+      },
+      {
+        "storyElement": "Sumbat kayu di ujung tali yang memuat lentera emas dan nila untuk kalimat yang sama",
+        "texConcept": "Cabang tertutup",
+        "formula": "\\mathbb{T}\\chi, \\; \\mathbb{F}\\chi \\text{ di cabang yang sama} \\;\\Rightarrow\\; \\otimes",
+        "explanation": "Kemungkinan yang diwakili cabang itu sudah disingkirkan."
+      },
+      {
+        "storyElement": "Jaring yang padam seluruhnya",
+        "texConcept": "Tablo tertutup",
+        "explanation": "Setiap cabang tertutup; semua kemungkinan disingkirkan."
+      },
+      {
+        "storyElement": "Jaring tanpa lentera nila yang tetap padam",
+        "texConcept": "Himpunan tak konsisten",
+        "formula": "\\text{tablo tertutup untuk } \\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}",
+        "explanation": "Anggota $\\Gamma$ saja, semuanya bertanda benar, sudah menutup semua cabang."
+      },
+      {
+        "storyElement": "Tutup lentera berukir kait buatan Mbah Wongso",
+        "texConcept": "Aturan $\\mathbb{T}{\\lnot}$ dan $\\mathbb{F}{\\lnot}$",
+        "formula": "\\mathbb{T}\\lnot\\varphi \\leadsto \\mathbb{F}\\varphi, \\qquad \\mathbb{F}\\lnot\\varphi \\leadsto \\mathbb{T}\\varphi",
+        "explanation": "Lentera emas bertutup “tidak” setara dengan lentera nila tanpa tutup, dan sebaliknya."
+      },
+      {
+        "storyElement": "Cagak jati berprada dengan lentera kembar emas dan nila",
+        "texConcept": "Aturan potong",
+        "formula": "\\mathbb{T}\\varphi \\mid \\mathbb{F}\\varphi",
+        "explanation": "Boleh dipasang di mana saja, untuk kalimat apa saja; tidak perlu, tetapi memudahkan penggabungan tablo."
+      },
+      {
+        "storyElement": "Jaring kecil yang sudah padam disambungkan di bawah lengan cagak",
+        "texConcept": "Menempelkan tablo tertutup di cabang yang memuat semua asumsinya",
+        "explanation": "Setiap aturan tetap sah, sebab aturan boleh diterapkan pada formula mana pun di atasnya di cabang yang sama."
+      },
+      {
+        "storyElement": "Laporan Pak Dukuh: pintu turbin dibuka, jika dibuka tandon terisi, tandon tidak terisi",
+        "texConcept": "Contoh pelengkap: himpunan yang tak konsisten",
+        "formula": "\\{p, \\; p \\to q, \\; \\lnot q\\}",
+        "explanation": "Dari laporan itu $q$ terturunkan, padahal $\\lnot q$ ada di dalamnya."
+      },
+      {
+        "storyElement": "Dua tali buntu disambung di satu simpang potong untuk tandon terisi",
+        "texConcept": "Proposisi 1",
+        "formula": "\\Gamma \\vdash \\varphi, \\; \\Gamma \\cup \\{\\varphi\\} \\text{ tak konsisten} \\Rightarrow \\Gamma \\text{ tak konsisten}",
+        "explanation": "Potong pada $\\varphi$ menggabungkan dua tablo tertutup menjadi satu."
+      },
+      {
+        "storyElement": "Lentera nila di puncak diganti lentera emas bertutup kait, nilanya diturunkan satu simpul",
+        "texConcept": "Proposisi 2, arah pertama",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten}",
+        "explanation": "Satu langkah $\\mathbb{T}{\\lnot}$ memulihkan asumsi $\\mathbb{F}\\varphi$."
+      },
+      {
+        "storyElement": "Simpang potong untuk “tidak terisi” yang lengan nilanya langsung tersumbat",
+        "texConcept": "Proposisi 2, arah kedua",
+        "formula": "\\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten} \\Rightarrow \\Gamma \\vdash \\varphi",
+        "explanation": "Potong pada $\\lnot\\varphi$; di cabang $\\mathbb{F}\\lnot\\varphi$, aturan $\\mathbb{F}{\\lnot}$ memberi $\\mathbb{T}\\varphi$ yang bertemu $\\mathbb{F}\\varphi$."
+      },
+      {
+        "storyElement": "Baris kecil di buku tali: membuktikan “tidak”, undang “ya”",
+        "texConcept": "Latihan dari naskah",
+        "formula": "\\Gamma \\vdash \\lnot\\varphi \\iff \\Gamma \\cup \\{\\varphi\\} \\text{ tak konsisten}",
+        "explanation": "Versi cermin Proposisi 2."
+      },
+      {
+        "storyElement": "Kalimat “tandon tidak terisi” yang sudah tertulis di buku laporan",
+        "texConcept": "Proposisi 3",
+        "formula": "\\Gamma \\vdash \\varphi, \\; \\lnot\\varphi \\in \\Gamma \\Rightarrow \\Gamma \\text{ tak konsisten}",
+        "explanation": "Ganti $\\mathbb{F}\\varphi$ dengan $\\mathbb{T}\\lnot\\varphi$ dan sisipkan $\\mathbb{F}\\varphi$ di baris $n + 2$; tak perlu potong."
+      },
+      {
+        "storyElement": "Laporan Pak Carik tentang lorong timur, dan Mbah Wongso yang melarang turun",
+        "texConcept": "Proposisi 4",
+        "formula": "\\Gamma \\cup \\{r\\}, \\; \\Gamma \\cup \\{\\lnot r\\} \\text{ tak konsisten} \\Rightarrow \\Gamma \\text{ tak konsisten}",
+        "explanation": "Dua kali potong, pada $r$ lalu pada $\\lnot r$; keadaan lorong timur tak perlu diketahui."
+      },
+      {
+        "storyElement": "Pelampung tandon yang tersangkut, ditemukan setelah turun ke sungai",
+        "texConcept": "Catatan: ketakkonsistenan tidak menunjuk anggota yang keliru",
+        "explanation": "Tablo tertutup hanya memastikan ada yang harus dibuang; memilih yang mana adalah urusan pemeriksaan di luar logika."
+      },
+      {
+        "storyElement": "Katup pipa ke dusun yang tertutup",
+        "texConcept": "Batas sebuah tablo: hanya asumsi yang digantung",
+        "explanation": "Kalimat yang tidak ada di asumsi tidak bisa diturunkan atau dibantah oleh tablo itu."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Wiwi si Walet dan Kabar yang Saling Bertabrakan",
+    "subtitle": "Dongeng ceria tentang seekor walet kecil di gua bawah bukit kapur, tiga kabar dari tiga sahabat, seekor kelelawar tua yang menguji kabar dengan kunang-kunang dan jamur menyala, dan telaga yang ternyata penuh",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Kalau semua kabar dipercaya sekaligus lalu setiap jalan jadi buntu, pasti ada kabar yang keliru. Menelusuri semua jalan memberi tahu kita bahwa ada yang salah; melihat sendiri memberi tahu kita yang mana.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Gua di Bawah Bukit Kapur",
+        "text": "Di bawah bukit kapur Gunungkidul ada gua yang sejuk. Di langit-langitnya, Wiwi si walet kecil tinggal di sarang mungil. Di dasarnya, sungai kecil mengalir dalam gelap. Di luar, matahari kemarau bersinar terik. “Aku haus,” cicit Wiwi. “Apakah telaga di atas bukit sudah berair?”",
+        "image": "/images/keterturunan-dan-konsistensi-tablo/fabel-1.webp",
+        "parentTip": "Wiwi ingin tahu apakah sesuatu benar. Tanyakan kepada anak: bagaimana caranya kita tahu sebuah kabar benar, kalau kita belum bisa melihatnya sendiri?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Tiga Kabar dari Tiga Sahabat",
+        "text": "Belalang melompat masuk. “Hujan sudah turun di atas bukit!” Landak menggaruk punggungnya. “Kalau hujan turun di atas bukit, telaga pasti penuh.” Lalu Kera bergelantungan di mulut gua. “Telaga tidak penuh. Aku baru saja dari sana!” Wiwi memiringkan kepalanya. “Kabar kalian bertabrakan. Siapa yang harus kupercaya?”",
+        "image": "/images/keterturunan-dan-konsistensi-tablo/fabel-2.webp",
+        "parentTip": "Tiga kabar ini tidak bisa benar semuanya. Kalau hujan turun dan hujan membuat telaga penuh, telaga pasti penuh. Dalam logika, kumpulan kabar seperti ini disebut tak konsisten."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Mbah Codot Menyalakan Jalan",
+        "text": "Mbah Codot, kelelawar tua yang bergelantung terbalik, membuka matanya. “Mari kita coba semua jalan,” katanya. Ia meminta kunang-kunang menyala emas untuk setiap kabar yang dipercaya. Lalu lorong-lorong gua mulai bercabang. Di ujung setiap lorong, jamur kecil menyala biru bertemu kunang-kunang emas untuk kabar yang sama. “Buntu,” kata Mbah Codot. “Buntu lagi. Semua jalan buntu!”",
+        "image": "/images/keterturunan-dan-konsistensi-tablo/fabel-3.webp",
+        "parentTip": "Mbah Codot menelusuri setiap kemungkinan. Kalau setiap kemungkinan menemui jalan buntu, kabar-kabar itu tidak mungkin benar bersama-sama. Inilah cara kerja tablo yang tertutup."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Terbang Melihat Sendiri",
+        "text": "“Jalan-jalan buntu tidak bilang siapa yang keliru,” kata Mbah Codot. “Ayo kita lihat sendiri!” Wiwi terbang keluar bersama Belalang, Landak, dan Kera. Di atas bukit, tanah masih basah. Telaga penuh air yang berkilauan! Kera menggaruk kepalanya. “Ups. Tadi aku melihat telaga lama yang sudah kering.” Semua tertawa, lalu minum bersama.",
+        "image": "/images/keterturunan-dan-konsistensi-tablo/fabel-4.webp",
+        "parentTip": "Menelusuri jalan memberi tahu ada kabar yang salah, tetapi tidak memberi tahu yang mana. Untuk itu kita perlu memeriksa sendiri. Tanyakan: kabar siapa yang ternyata keliru?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Kabar Tentang Lorong Timur",
+        "text": "Sore harinya Kera membawa kabar baru. “Kalau lorong timur terbuka, sungai mengalir. Kalau lorong timur tertutup, sungai tetap mengalir. Tapi sungai tidak mengalir!” Wiwi sudah mau terbang ke lorong timur. Mbah Codot tersenyum. “Tidak usah, Wiwi. Terbuka atau tertutup, kabar itu tetap buntu. Lihatlah sungainya saja.” Dan sungai itu mengalir, gemericik, seperti biasa.",
+        "image": "/images/keterturunan-dan-konsistensi-tablo/fabel-5.webp",
+        "parentTip": "Kalau sebuah kumpulan kabar buntu baik lorongnya terbuka maupun tertutup, kumpulan kabar itu sudah buntu sejak awal. Kita tidak perlu memeriksa lorongnya untuk tahu ada kabar yang keliru."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Tembang Pocung Jaring Lentera",
+    "subtitle": "Sembilan bait berpola tembang Pocung tentang kemarau di Gunungkidul, lentera emas dan nila, simpang potong berprada, sangkalan yang diundang, dan jaring yang padam tanpa menunjuk siapa yang keliru",
+    "image": "/images/keterturunan-dan-konsistensi-tablo/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kemarau panjang, telaga retak bisu,",
+          "airnya tiada,",
+          "jaring lentera menanti,",
+          "emas nila tergantung di mulut gua."
+        ]
+      },
+      {
+        "lines": [
+          "Yang hendak dibuktikan, nila yang dulu,",
+          "andaian dusta,",
+          "laporan emas di sisi,",
+          "bila semua tersumbat, terbuktilah."
+        ]
+      },
+      {
+        "lines": [
+          "Tali buntu dua, Simbah sambung satu,",
+          "cagak yang berprada,",
+          "lengan emas, nila lagi,",
+          "yang runtuh laporannya, bukan airnya."
+        ]
+      },
+      {
+        "lines": [
+          "Mau membuktikan, undang sangkal bertamu,",
+          "bila ia sirna,",
+          "yang disangkal pun berdiri,",
+          "membuktikan, meruntuhkan, satu kerja."
+        ]
+      },
+      {
+        "lines": [
+          "Membuktikan tidak, undang ya bertemu,",
+          "gantilah tandanya,",
+          "kembaran dengan yang tadi,",
+          "emas nila bertukar dalam cerminnya."
+        ]
+      },
+      {
+        "lines": [
+          "Lawannya tertulis di buku yang lusuh,",
+          "ganti lenteranya,",
+          "yang nila di puncak tali,",
+          "satu baris disisipkan, padam sudah."
+        ]
+      },
+      {
+        "lines": [
+          "Sambung atau tidak, tak perlu ke situ,",
+          "Simbah pun bersabda,",
+          "Nduk, tak usah turun lagi,",
+          "buntu dua arah, buntu dari mula."
+        ]
+      },
+      {
+        "lines": [
+          "Jaring padam tak menunjuk yang keliru,",
+          "macet pelampungnya,",
+          "turun ke sungai sendiri,",
+          "nalar bilang runtuh, mata mencarinya."
+        ]
+      },
+      {
+        "lines": [
+          "Malam Rasulan, lesung bertalu-talu,",
+          "reognya berarak,",
+          "lentera bergoyang lagi,",
+          "empat aturan dalam buku tertata."
+        ]
+      }
+    ],
+    "literaryNote": "Pocung adalah salah satu tembang macapat Jawa, dikenal ringan dan jenaka, dan sejak lama dipakai untuk cangkriman, teka-teki yang menantang pendengar menebak. Setiap bait punya empat baris dengan aturan jumlah suku kata (guru wilangan) 12, 6, 8, 12 dan bunyi vokal akhir baris (guru lagu) u, a, i, a. Sembilan bait di sini ditulis dalam bahasa Indonesia dengan tetap memegang kedua aturan itu, dan karena itu kalimatnya kadang dipadatkan. Berturut-turut: kemarau dan Jaring Lentera; definisi keterturunan dengan lentera nila untuk kesimpulan dan lentera emas untuk premis; Proposisi 1, dua tali buntu yang disambung di simpang potong; Proposisi 2, membuktikan sama dengan meruntuhkan sangkalan; latihan versi negasi, $\\Gamma \\vdash \\lnot\\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten; Proposisi 3, lawan yang sudah tertulis dan satu baris yang disisipkan; Proposisi 4, laporan yang buntu dari dua arah sehingga tak perlu turun ke lorong timur; catatan bahwa tablo tertutup tidak menunjuk anggota yang keliru; dan malam Rasulan dengan gejog lesung dan reog. Kata Simbah dan Nduk adalah sapaan Jawa untuk kakek dan anak perempuan."
+  },
+  "verse": {
+    "surahTitle": "Lentera yang Dipadamkan",
+    "subtitle": "Sembilan ayat alegoris tentang kabar yang diuji, sangkalan yang diundang masuk, simpang yang dibuka di mana saja, dan keruntuhan yang tidak menunjuk siapa pun",
+    "invocation": "Dengan kesabaran pemahat yang menunggu serbuk kayu jatuh, dan kejujuran penelusur gua yang tidak menyebut sebuah lorong buntu sebelum sampai di ujungnya.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kabar-kabar yang dibawa kepadamu di musim kering. Jangan kau turunkan orang ke dalam gelap sebelum kabar itu kau uji.",
+        "gloss": "Topik ini menetapkan sifat-sifat relasi keterturunan $\\vdash$ yang menghubungkannya dengan konsistensi dalam kalkulus tablo."
+      },
+      {
+        "number": 2,
+        "text": "Bila engkau hendak meneguhkan sebuah kalimat, andaikanlah ia dusta, lalu ikutilah setiap jalan yang dibuka andaian itu.",
+        "gloss": "Definisi keterturunan: $\\Gamma \\vdash \\varphi$ bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$ bersama $\\mathbb{T}\\psi_i$ dari berhingga banyak $\\psi_i \\in \\Gamma$."
+      },
+      {
+        "number": 3,
+        "text": "Dan sesungguhnya mengandaikan ia dusta sama dengan menyambut sangkalannya sebagai tamu. Bila tamu itu meruntuhkan rumah, kalimat itulah yang berdiri.",
+        "gloss": "Proposisi 2: $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Latihan naskah: $\\Gamma \\vdash \\lnot\\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten."
+      },
+      {
+        "number": 4,
+        "text": "Bukalah simpang di mana pun engkau suka, satu lengan untuk benar dan satu lengan untuk salah, sebab tak ada kalimat yang luput dari keduanya.",
+        "gloss": "Aturan potong membelah cabang menjadi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk formula apa saja. Naskah menyebutnya tidak perlu, tetapi memudahkan penggabungan tablo."
+      },
+      {
+        "number": 5,
+        "text": "Bila sebuah kabar menurunkan sesuatu, dan kabar itu ditambah sesuatu itu runtuh, maka yang runtuh adalah kabar itu sendiri.",
+        "gloss": "Proposisi 1: bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten. Buktinya potong pada $\\varphi$."
+      },
+      {
+        "number": 6,
+        "text": "Dan bila lawan dari apa yang ia turunkan telah tertulis di dalamnya sendiri, tak perlu engkau menambahkan apa pun. Ia telah bersaksi melawan dirinya.",
+        "gloss": "Proposisi 3: bila $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$, maka $\\Gamma$ tak konsisten. Asumsi $\\mathbb{F}\\varphi$ diganti $\\mathbb{T}\\lnot\\varphi$ dan satu baris disisipkan."
+      },
+      {
+        "number": 7,
+        "text": "Bila sebuah kabar runtuh ketika engkau menambahkan ya, dan runtuh pula ketika engkau menambahkan tidak, janganlah turun memeriksa lorong. Kabar itu telah runtuh sebelum engkau bertanya.",
+        "gloss": "Proposisi 4: bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten, tanpa perlu tahu apakah $\\varphi$ benar."
+      },
+      {
+        "number": 8,
+        "text": "Ketahuilah, jaring yang padam tidak menunjuk siapa yang berdusta. Ia hanya bersaksi bahwa tak semuanya bisa benar, dan selebihnya adalah tugas matamu.",
+        "gloss": "Catatan di luar naskah: tablo tertutup menunjukkan $\\Gamma$ tak konsisten, tetapi tidak memberi tahu anggota mana yang keliru."
+      },
+      {
+        "number": 9,
+        "text": "Simpanlah aturan-aturan ini seperti benih di lumbung. Kelak, di perjalanan yang lebih jauh, engkau akan menanamnya kembali.",
+        "gloss": "Kata naskah, setiap sifat di sini akan berperan dalam bukti teorema kelengkapan."
+      }
+    ],
+    "closingReflection": "Ada keberanian kecil dalam mengundang sangkalan masuk ke rumah sendiri. Kita membiarkan kemungkinan bahwa kita keliru duduk di antara keyakinan kita, lalu melihat apakah rumah itu masih berdiri. Bila runtuh, kita belajar sesuatu yang pasti. Dan bila yang runtuh adalah keyakinan kita sendiri, kita belajar sesuatu yang lebih berharga: bahwa ada yang perlu dicari, dengan mata dan tangan, di tempat yang gelap."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Membuktikan dengan Mengundang Sangkalan?",
+    "setting": "Di warung Bu Narti di mulut Luweng Sanga dekat Semanu, menjelang magrib di puncak kemarau, ketika Jaring Lentera masih tergantung di rangka bambu, beberapa lenteranya menyala emas dan nila, dan cagak kayu berprada tergeletak di atas peti di samping dingklik Mbah Wongso",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, di topik sebelumnya engkau belajar dua hal tentang tablo. Kapan $\\Gamma \\vdash \\varphi$, dan kapan $\\Gamma$ tak konsisten. Apa beda asumsi kedua tablo itu?",
+        "choices": [
+          {
+            "label": "Untuk $\\Gamma \\vdash \\varphi$, asumsinya $\\mathbb{F}\\varphi$ dan beberapa $\\mathbb{T}\\psi$ dari $\\Gamma$. Untuk tak konsisten, hanya beberapa $\\mathbb{T}\\psi$ dari $\\Gamma$.",
+            "nextId": "t2",
+            "insight": "Tepat. Satu-satunya beda adalah asumsi $\\mathbb{F}\\varphi$. Topik ini memanfaatkan beda kecil itu untuk menjembatani kedua gagasan."
+          },
+          {
+            "label": "Untuk tak konsisten, semua anggota $\\Gamma$ harus ditulis sebagai asumsi.",
+            "nextId": "t2",
+            "insight": "Tidak. Tablo selalu berhingga, jadi cukup berhingga banyak anggota $\\Gamma$ yang dipakai, walaupun $\\Gamma$ sendiri boleh tak hingga."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Sekarang lihat aturan $\\mathbb{T}{\\lnot}$. Bila sebuah cabang memuat $\\mathbb{T}\\lnot\\varphi$, apa yang boleh ditambahkan?",
+        "choices": [
+          {
+            "label": "$\\mathbb{F}\\varphi$.",
+            "nextId": "t3",
+            "insight": "Benar. Bila $\\lnot\\varphi$ benar, $\\varphi$ salah. Dengan satu langkah ini, asumsi $\\mathbb{T}\\lnot\\varphi$ memulihkan $\\mathbb{F}\\varphi$."
+          },
+          {
+            "label": "$\\mathbb{T}\\varphi$.",
+            "nextId": "t3",
+            "insight": "Itu kebalikannya. $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}\\varphi$; aturan $\\mathbb{F}{\\lnot}$ yang memberi $\\mathbb{T}\\varphi$ dari $\\mathbb{F}\\lnot\\varphi$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Misalkan ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Bisakah engkau membuat tablo tertutup untuk $\\{\\mathbb{T}\\lnot\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$?",
+        "choices": [
+          {
+            "label": "Bisa. Terapkan $\\mathbb{T}{\\lnot}$ pada $\\mathbb{T}\\lnot\\varphi$ untuk mendapat $\\mathbb{F}\\varphi$, lalu tempelkan sisa tablo lama.",
+            "nextId": "t4",
+            "insight": "Tepat. Itulah arah pertama Proposisi 2: bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten."
+          },
+          {
+            "label": "Tidak bisa, karena asumsinya berbeda.",
+            "nextId": "t4",
+            "insight": "Asumsinya memang berbeda, tetapi satu langkah $\\mathbb{T}{\\lnot}$ memulihkan $\\mathbb{F}\\varphi$. Sesudah itu cabangnya memuat semua asumsi tablo lama, dan sisanya bisa ditempel."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Mengapa sisa tablo lama boleh ditempel begitu saja di bawah cabang yang punya formula tambahan?",
+        "choices": [
+          {
+            "label": "Karena aturan boleh diterapkan pada formula mana pun di cabang di atasnya, dan formula tambahan tidak membuka cabang yang tertutup.",
+            "nextId": "t5",
+            "insight": "Benar. Setiap penerapan aturan di bagian yang ditempel tetap sah, dan setiap cabangnya memuat pasangan $\\mathbb{T}\\chi$, $\\mathbb{F}\\chi$ yang sama seperti dulu."
+          },
+          {
+            "label": "Karena tablo tidak peduli urutan baris.",
+            "nextId": "t5",
+            "insight": "Urutan tetap penting: aturan hanya boleh memakai formula di atasnya di cabang yang sama. Yang membuat tempelan sah adalah bahwa semua formula yang dirujuk sudah ada di atas."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang arah sebaliknya. Engkau punya tablo tertutup untuk $\\{\\mathbb{T}\\lnot\\varphi, \\mathbb{T}\\psi_1, \\dots\\}$ dan ingin tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots\\}$. Tak ada $\\mathbb{T}\\lnot\\varphi$ di asumsi barumu. Alat apa yang membuatnya muncul?",
+        "choices": [
+          {
+            "label": "Aturan potong pada $\\lnot\\varphi$: satu cabang mendapat $\\mathbb{T}\\lnot\\varphi$, yang lain $\\mathbb{F}\\lnot\\varphi$.",
+            "nextId": "t6",
+            "insight": "Tepat. Cabang $\\mathbb{T}\\lnot\\varphi$ menerima tablo yang diketahui. Di cabang $\\mathbb{F}\\lnot\\varphi$, $\\mathbb{F}{\\lnot}$ memberi $\\mathbb{T}\\varphi$, yang bertemu asumsi $\\mathbb{F}\\varphi$."
+          },
+          {
+            "label": "Aturan $\\mathbb{F}{\\lnot}$ pada $\\mathbb{F}\\varphi$.",
+            "nextId": "t6",
+            "insight": "$\\mathbb{F}{\\lnot}$ hanya berlaku untuk formula yang diawali $\\lnot$, dan $\\mathbb{F}\\varphi$ belum tentu begitu. Yang dibutuhkan adalah aturan potong, yang bisa memunculkan $\\mathbb{T}\\lnot\\varphi$ dari ketiadaan."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Jadi, menurutmu, apa hubungan antara membuktikan $\\varphi$ dari $\\Gamma$ dan meruntuhkan $\\Gamma \\cup \\{\\lnot\\varphi\\}$?",
+        "choices": [
+          {
+            "label": "Keduanya setara: $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten.",
+            "nextId": "t7",
+            "insight": "Benar, itulah Proposisi 2. Versi cerminnya, soal latihan naskah: $\\Gamma \\vdash \\lnot\\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten."
+          },
+          {
+            "label": "Yang satu lebih kuat dari yang lain.",
+            "nextId": "t7",
+            "insight": "Kita sudah membuktikan kedua arah: dari tablo yang satu selalu bisa dibuat tablo yang lain. Jadi keduanya setara, dan engkau boleh memilih tugas yang lebih mudah."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Laporan Pak Dukuh adalah $\\{p, p \\to q, \\lnot q\\}$. Dari laporan itu $q$ terturunkan. Apa yang bisa engkau simpulkan tentang laporan itu?",
+        "choices": [
+          {
+            "label": "Laporan itu tak konsisten, karena ia menurunkan $q$ padahal $\\lnot q$ ada di dalamnya.",
+            "nextId": "t8",
+            "insight": "Tepat. Itulah Proposisi 3: bila $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$, maka $\\Gamma$ tak konsisten. Buktinya cukup mengganti satu asumsi dan menyisipkan satu baris."
+          },
+          {
+            "label": "Kalimat $\\lnot q$ pasti yang keliru.",
+            "nextId": "t8",
+            "insight": "Tablo tidak bisa menunjuk itu. Ia hanya menunjukkan ketiga kalimat tak bisa benar bersama. Bisa saja $p$ atau $p \\to q$ yang keliru; untuk tahu yang mana, orang harus memeriksa di luar logika."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Bagaimana Proposisi 3 dibuktikan? Engkau punya tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$, dengan $\\mathbb{F}\\varphi$ di baris 1.",
+        "choices": [
+          {
+            "label": "Ganti baris 1 dengan $\\mathbb{T}\\lnot\\varphi$, sisipkan $\\mathbb{F}\\varphi$ dari $\\mathbb{T}{\\lnot}$ di baris $n + 2$, dan ubah setiap rujukan ke baris 1 menjadi rujukan ke baris $n + 2$.",
+            "nextId": "t9",
+            "insight": "Benar. Tablo baru tertutup seperti yang lama, dan semua asumsinya, termasuk $\\lnot\\varphi$, ada di $\\Gamma$."
+          },
+          {
+            "label": "Hapus baris 1 saja.",
+            "nextId": "t9",
+            "insight": "Bila baris 1 dihapus, cabang yang dulu tertutup karena $\\mathbb{F}\\varphi$ bisa terbuka. Kita perlu $\\mathbb{F}\\varphi$ tetap ada, hanya kini sebagai hasil $\\mathbb{T}{\\lnot}$, bukan sebagai asumsi."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Kembali ke Proposisi 1. Bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, engkau punya dua tablo tertutup, satu dengan $\\mathbb{F}\\varphi$ dan satu dengan $\\mathbb{T}\\varphi$. Bagaimana menyatukannya?",
+        "choices": [
+          {
+            "label": "Mulai dari asumsi $\\mathbb{T}$ dari kedua tablo, potong pada $\\varphi$, lalu tempel tablo yang cocok di setiap cabang.",
+            "nextId": "t10",
+            "insight": "Tepat. Cabang $\\mathbb{T}\\varphi$ menerima tablo untuk $\\Gamma \\cup \\{\\varphi\\}$, cabang $\\mathbb{F}\\varphi$ menerima tablo untuk $\\Gamma \\vdash \\varphi$. Semua asumsi tablo gabungan ada di $\\Gamma$."
+          },
+          {
+            "label": "Taruh kedua tablo bersebelahan tanpa aturan apa pun.",
+            "nextId": "t10",
+            "insight": "Sebuah tablo harus satu pohon dengan satu barisan asumsi. Aturan potong yang membuka dua cabang, masing-masing dengan $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$, sehingga kedua tablo bisa ditempel."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Laporan Pak Carik, $\\{r \\to q, \\lnot r \\to q, \\lnot q\\}$, runtuh bila ditambah $r$ dan runtuh pula bila ditambah $\\lnot r$. Perlukah Sekar turun ke lorong timur untuk mengetahui apakah $r$ benar?",
+        "choices": [
+          {
+            "label": "Tidak perlu. Laporan itu sendiri sudah tak konsisten, apa pun keadaan lorong timur.",
+            "nextId": "t11",
+            "insight": "Benar. Itulah Proposisi 4: bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten."
+          },
+          {
+            "label": "Perlu, karena kita harus tahu $r$ benar atau salah.",
+            "nextId": "t11",
+            "insight": "Justru tidak. Kedua kemungkinan sudah diuji dan keduanya runtuh. Keruntuhannya ada di laporan itu sendiri, bukan di lorong timur."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dalam bukti Proposisi 4, aturan potong dipakai dua kali. Pada cabang $\\mathbb{F}\\varphi$ kita memotong lagi pada $\\lnot\\varphi$. Apa yang menutup cabang $\\mathbb{F}\\lnot\\varphi$ di sana?",
+        "choices": [
+          {
+            "label": "$\\mathbb{F}{\\lnot}$ memberi $\\mathbb{T}\\varphi$, dan cabang itu sudah memuat $\\mathbb{F}\\varphi$ dari potong pertama.",
+            "nextId": "t12",
+            "insight": "Tepat. Potong pertama meninggalkan $\\mathbb{F}\\varphi$, dan potong kedua bersama $\\mathbb{F}{\\lnot}$ memunculkan $\\mathbb{T}\\varphi$. Tiga ujung cabang, semuanya tertutup."
+          },
+          {
+            "label": "Tablo kedua yang ditempel di sana.",
+            "nextId": "t12",
+            "insight": "Tablo kedua ditempel di cabang $\\mathbb{T}\\lnot\\varphi$, karena hanya di sana semua asumsinya tersedia. Cabang $\\mathbb{F}\\lnot\\varphi$ ditutup oleh $\\mathbb{T}\\varphi$ dari $\\mathbb{F}{\\lnot}$ yang bertemu $\\mathbb{F}\\varphi$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang empat alat. Bila sebuah himpunan menurunkan $\\varphi$ dan runtuh bila ditambah $\\varphi$, ia runtuh sendiri. Membuktikan $\\varphi$ sama dengan meruntuhkan himpunan itu ditambah $\\lnot\\varphi$, dan membuktikan $\\lnot\\varphi$ sama dengan meruntuhkannya ditambah $\\varphi$. Himpunan yang menurunkan $\\varphi$ sambil memuat $\\lnot\\varphi$ runtuh. Dan himpunan yang runtuh baik ditambah $\\varphi$ maupun $\\lnot\\varphi$ sudah runtuh sejak awal. Bahannya hanya aturan negasi, aturan potong, dan kesediaan menempelkan tablo yang sudah jadi. Kata naskah, setiap alat ini akan dipakai lagi dalam bukti teorema kelengkapan. Malam ini, bila engkau melihat jaring yang padam, ingatlah: ia tidak menunjuk siapa yang keliru, tetapi ia tak pernah salah soal adanya yang keliru."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Sekar · Tali & Tablo",
+    "authorHandle": "@sekar_luweng",
+    "authorBio": "Kelas sebelas di Semanu. Penelusur gua sekolah, cucu pemahat topeng Bobung. Suka sega abang, tali tunggal, dan tablo yang semua cabangnya tersumbat.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Kemarau, keran dusun kering 3 hari, terus laporan warga soal air saling tabrakan. Kami uji pakai jaring lentera di atas luweng, dan ternyata itu persis 4 sifat KETERTURUNAN DAN KONSISTENSI di kalkulus tablo. Utas:",
+        "likes": "487",
+        "reposts": "103"
+      },
+      {
+        "index": 2,
+        "text": "1/ Ingat dulu. Γ ⊢ φ: ada tablo TERTUTUP buat F φ plus T untuk beberapa anggota Γ. Γ tak konsisten: ada tablo tertutup buat T dari beberapa anggota Γ aja, tanpa F apa pun. Bedanya cuma satu lentera nila di puncak.",
+        "formula": "\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\} \\quad \\text{vs} \\quad \\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}",
+        "likes": "256",
+        "reposts": "41"
+      },
+      {
+        "index": 3,
+        "text": "2/ Alat utamanya ATURAN POTONG. Boleh dipasang di cabang mana aja, buat formula apa aja: satu cabang T φ, satu cabang F φ. Kata naskah aturan ini sebenarnya nggak perlu, tapi enak banget buat NYAMBUNG dua tablo yang udah tertutup.",
+        "formula": "\\mathbb{T}\\varphi \\;\\mid\\; \\mathbb{F}\\varphi \\quad (\\mathrm{Cut})",
+        "likes": "331",
+        "reposts": "62",
+        "reply": {
+          "handle": "@mbah_wongso_bobung",
+          "displayName": "Mbah Wongso",
+          "time": "2 jam lalu",
+          "text": "Cagaknya Simbah yang pahat, Nduk. Prada tipis, jangan dicat ulang."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ PROPOSISI 1. Laporan Pak Dukuh {p, p → q, ¬q}. Dari situ q terturunkan. Laporan + q runtuh. Potong pada q, tempel tablo yang cocok di tiap cabang → laporannya SENDIRI runtuh.",
+        "formula": "\\Gamma \\vdash \\varphi, \\; \\Gamma \\cup \\{\\varphi\\} \\text{ tak konsisten} \\;\\Rightarrow\\; \\Gamma \\text{ tak konsisten}",
+        "likes": "402",
+        "reposts": "88"
+      },
+      {
+        "index": 5,
+        "text": "4/ PROPOSISI 2, favoritku. Mau buktiin φ? Sama aja dengan nunjukin Γ + ¬φ runtuh. Arah satu: ganti F φ di puncak jadi T ¬φ, terus T¬ ngembaliin F φ. Arah balik: potong pada ¬φ, cabang F ¬φ langsung nutup sendiri.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten}",
+        "likes": "615",
+        "reposts": "154",
+        "reply": {
+          "handle": "@bu_narti_segaabang",
+          "displayName": "Bu Narti",
+          "time": "2 jam lalu",
+          "text": "Pantes kemarin kamu bilang mau buktiin tandon terisi tapi malah nulis tandon tidak terisi.",
+          "nestedReply": {
+            "handle": "@sekar_luweng",
+            "displayName": "Sekar · Tali & Tablo",
+            "time": "1 jam lalu",
+            "text": "Hehe iya Bu, diundang dulu sangkalannya, baru dirobohkan."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Latihan dari naskah, versi cermin: Γ ⊢ ¬φ kalau dan hanya kalau Γ + φ tak konsisten. Di sini kebalik: arah yang satu cukup F¬, arah satunya perlu potong. Coba sendiri ya.",
+        "formula": "\\Gamma \\vdash \\lnot\\varphi \\iff \\Gamma \\cup \\{\\varphi\\} \\text{ tak konsisten}",
+        "likes": "278",
+        "reposts": "49"
+      },
+      {
+        "index": 7,
+        "text": "6/ PROPOSISI 3. Kalau Γ ⊢ φ padahal ¬φ udah ADA di Γ, Γ runtuh. Ganti baris 1 (F φ) jadi T ¬φ, sisipin F φ di baris n + 2, rujukan ke baris 1 pindah ke n + 2. Nggak perlu potong sama sekali.",
+        "formula": "\\Gamma \\vdash \\varphi, \\; \\lnot\\varphi \\in \\Gamma \\;\\Rightarrow\\; \\Gamma \\text{ tak konsisten}",
+        "likes": "341",
+        "reposts": "57"
+      },
+      {
+        "index": 8,
+        "text": "7/ PROPOSISI 4. Laporan Pak Carik runtuh kalau lorong timur tersambung, runtuh juga kalau NGGAK tersambung. Simbah: ora usah mudhun. Potong pada r, terus di cabang F r potong lagi pada ¬r. Tiga ujung, semua tersumbat. Bonus: yang salah ternyata pelampung tandon yang macet.",
+        "formula": "\\Gamma \\cup \\{\\varphi\\}, \\; \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten} \\;\\Rightarrow\\; \\Gamma \\text{ tak konsisten}",
+        "likes": "723",
+        "reposts": "198"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari mulut Luweng Sanga.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Membuktikan sebuah kalimat sama dengan menyambut sangkalannya lalu melihat rumah runtuh.",
+        "resonance": "Proposisi 2: $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten."
+      },
+      {
+        "number": "02",
+        "text": "Untuk membuktikan tidak, undanglah ya.",
+        "resonance": "Latihan dari naskah: $\\Gamma \\vdash \\lnot\\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten."
+      },
+      {
+        "number": "03",
+        "text": "Simpang yang memeriksa benar dan salah sekaligus tidak pernah membuang kemungkinan.",
+        "resonance": "Aturan potong membelah cabang menjadi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$. Ia tidak perlu, tetapi memudahkan penggabungan tablo."
+      },
+      {
+        "number": "04",
+        "text": "Bila yang kau turunkan menghancurkanmu, kau sudah hancur sebelum menurunkannya.",
+        "resonance": "Proposisi 1: bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten."
+      },
+      {
+        "number": "05",
+        "text": "Kalimat yang membantah dirinya sendiri tidak perlu dibantah orang lain.",
+        "resonance": "Proposisi 3: bila $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$, maka $\\Gamma$ tak konsisten."
+      },
+      {
+        "number": "06",
+        "text": "Yang runtuh dari kedua arah tidak perlu menunggu jawaban.",
+        "resonance": "Proposisi 4: bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten, tanpa perlu tahu apakah $\\varphi$ benar."
+      },
+      {
+        "number": "07",
+        "text": "Jaring yang padam selalu jujur soal adanya kesalahan, dan selalu diam soal letaknya.",
+        "resonance": "Catatan di luar naskah: tablo tertutup menunjukkan ketakkonsistenan, bukan anggota mana yang keliru."
+      },
+      {
+        "number": "08",
+        "text": "Tali yang sudah teruji bisa disambung di bawah simpang mana pun yang memuat semua pangkalnya.",
+        "resonance": "Langkah yang dipakai di setiap bukti: tablo tertutup boleh ditempel di cabang yang sudah memuat semua asumsinya."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Sumbat Kayu dan Tali yang Selesai Bicara",
+    "subtitle": "Catatan batin seorang kakek pemahat dari Bobung, di dingklik dekat mulut luweng, dari sore ketika laporan pertama diuji sampai malam Rasulan",
+    "paragraphs": [
+      "Kayu pule ini ringan, gampang dipahat, aku sudah memahatnya sejak umurku belum dua puluh, topeng-topeng Panji dan Klana yang kemudian dibatik dan dijual ke kota, dan sekarang aku memahat sumbat untuk tali, sumbat kecil dengan mata terpejam, karena begitu tali itu tersumbat ia tidak perlu melihat apa-apa lagi, cucuku Sekar memanjat rangka bambu seperti kera muda, lentera emas, lentera nila, Mas Yoga bilang yang emas artinya dianggap benar dan yang nila artinya diandaikan salah, dan aku bilang dalam hati, lho, ya sama saja dengan wayang, ada yang di kanan dan ada yang di kiri, dan baru ketahuan siapa yang menang kalau lakonnya sudah tamat, laporan Pak Dukuh digantung, tiga lentera emas, lalu Sekar menggantung lagi jaring kecil, dan dua-duanya padam, dan aku bilang, kenapa tidak disambung, dan Mas Yoga tertawa dan mengambil cagak jati yang kuprada tahun lalu.",
+      "Prada itu tipis sekali, lembaran emas yang kalau kau bernapas terlalu keras langsung terbang, aku menempelkannya dengan sabar di cagak itu saja, tidak di tutup lentera, tidak di sumbat, karena Mas Yoga bilang cagak itu lain, cagak itu boleh dipasang di mana saja untuk kalimat apa saja, satu lengan emas satu lengan nila, dan aku pikir, ya, itu seperti orang tua yang bilang, sudahlah, kemungkinannya cuma dua, entah begini entah begitu, kita periksa dua-duanya, lalu Pak Carik datang dengan laporan lorong timur dan cucuku sudah memasang harnes, dan aku menahan lengannya, karena aku sudah mendengar laporannya, kalau tersambung tandon terisi, kalau tidak tersambung tandon terisi juga, padahal tandon tidak terisi, Nduk, itu buntu dari kanan dan buntu dari kiri, untuk apa turun ke lorong yang sempit dan berlumpur itu, yang salah bukan lorongnya.",
+      "Malam Rasulan lesung ditabuh, kayu ketemu kayu, irama yang sama dengan waktu aku kecil di Bobung, dan jaring lentera dinyalakan untuk dilihat saja, tidak menguji apa-apa, emas dan nila bergoyang di atas gelap, dan aku memegang sumbat terakhir, topeng merem, dan aku berpikir tentang semua tali yang sudah tersumbat musim ini, tidak satu pun yang memberi tahu siapa yang salah, pelampung tandon itu ketahuan karena Sekar turun sendiri ke sungai, bukan karena jaring, jaring cuma bilang ada yang salah, dan itu sudah banyak, orang dusun ini dulu bisa bertengkar seminggu soal siapa yang salah tanpa pernah sepakat bahwa ada yang salah, dan sekarang mereka sepakat dalam satu sore, lalu tinggal mencari, dan mencari itu pekerjaan mata dan kaki, bukan pekerjaan tali, aku meniup serbuk kayu dari mata topeng kecil ini, besok kuberikan pada Sekar untuk disimpan di buku talinya."
+    ]
+  },
+  "song": {
+    "title": "Simpang Potong",
+    "artist": "Campursari Lereng Gunung Sewu",
+    "album": "Almanak Tablo · Lagu Keenam",
+    "tempo": "84 BPM · Irama campursari langgam",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/keterturunan-dan-konsistensi-tablo/lagu-cover.webp",
+    "gradientFrom": "#1F3A4A",
+    "gradientTo": "#C2913A",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kemarau datang, telaga merekah,",
+          "Laporan warga saling berbantah,",
+          "Lentera emas, lentera nila,",
+          "Digantung turun ke dalam gua."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Simpang potong, simpang potong,",
+          "Satu lengan emas, satu nila di lorong,",
+          "Kalau dua-duanya buntu di ujung tali,",
+          "Yang runtuh laporannya, bukan sungai di sini."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Mau membuktikan, undang sangkalnya,",
+          "Kalau ia runtuh, terbuktilah dia,",
+          "Lawan tertulis di dalam buku,",
+          "Ganti satu lentera, padam selalu."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tersambung buntu, tak tersambung buntu,",
+          "Simbah berkata, tak usah turun dulu,",
+          "Dua arah tertutup sudah,",
+          "Laporan itu runtuh dari mula."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jaring padam tak menunjuk siapa,",
+          "Cuma bilang ada yang tak benar adanya,",
+          "Turun ke sungai, lampu di kepala,",
+          "Pelampung macet di tepi bak ternyata."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Lesung bertalu di malam Rasulan,", "Lentera bergoyang, air pun dialirkan."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam gaya campursari, perpaduan gamelan dengan keroncong dan musik pop yang sangat digemari di Gunungkidul dan sekitarnya. Bait 1 dibuka dengan siter dan suling yang pelan, seperti siang kemarau yang panas dan sunyi. Reff masuk bersama kendang dan bas: pada kata “simpang potong”, saron memainkan dua nada kembar, satu tinggi dan satu rendah, seperti dua lentera di kedua lengan cagak, lalu keduanya berhenti bersamaan seperti tali yang tersumbat. Bait 3 dinyanyikan bergantian dua suara, satu untuk “tersambung” dan satu untuk “tak tersambung”, yang bertemu di nada yang sama pada kata “buntu”. Bridge melambat dan hampir berbisik, lalu Outro ditutup dengan gejog lesung, irama kayu yang ditabuh ibu-ibu pada malam Rasulan, makin lama makin pelan sampai tinggal satu ketukan."
+  },
+  "guidedImagery": {
+    "title": "Turun ke Dalam Luweng",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari warung di mulut luweng di Gunungkidul, menyusuri jaring tali berlentera, dan merasakan bagaimana sebuah kalimat terbukti ketika sangkalannya tidak menemukan tempat berdiri.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Senja Kemarau di Mulut Luweng",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di bawah pohon jati di tepi sebuah lubang besar di bukit kapur. Udara kering dan hangat, daun jati berguguran, dan dari dalam lubang naik hawa sejuk yang membawa bau batu basah. Di atas lubang berdiri rangka bambu, dan dari sana tali-tali menjulur ke bawah, berlentera emas dan nila yang belum terlalu terang.",
+        "sensoryCue": "Rasakan hawa sejuk dari bawah yang bertemu udara kering di wajahmu.",
+        "image": "/images/keterturunan-dan-konsistensi-tablo/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: apa hubungan antara membuktikan dan runtuh?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Simpang Berprada",
+        "durationSeconds": 40,
+        "prompt": "Tatap sebuah cagak kayu di tengah jaring, berkilau tipis keemasan. Di satu lengannya tergantung lentera emas, di lengan lain lentera nila, untuk kalimat yang sama. Ikuti tali di bawah lengan emas sampai ujungnya: sebuah sumbat kayu. Ikuti tali di bawah lengan nila: bercabang, dan kedua ujungnya juga tersumbat. Perhatikan seluruh jaring meredup perlahan.",
+        "sensoryCue": "Dua kemungkinan diperiksa, dan keduanya tidak memberi tempat berdiri.",
+        "image": "/images/keterturunan-dan-konsistensi-tablo/section-simpang.webp",
+        "conceptAnchor": "Proposisi 1: potong pada $\\varphi$ menyambung dua tablo tertutup"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Menukar Lentera di Puncak",
+        "durationSeconds": 40,
+        "prompt": "Naiklah dalam bayanganmu ke puncak jaring. Lepaskan lentera nila di sana dengan hati-hati, dan gantung di tempatnya lentera emas bertutup kayu berukir kait. Turunkan lentera nila tadi satu simpul. Tak ada tali lain yang kau sentuh, dan jaring tetap padam. Rasakan bahwa membuktikan dan meruntuhkan sangkalan ternyata satu gerakan tangan yang sama.",
+        "sensoryCue": "Satu lentera berpindah, dan seluruh jaring tetap tenang.",
+        "image": "/images/keterturunan-dan-konsistensi-tablo/section-tukar.webp",
+        "conceptAnchor": "Proposisi 2 dan 3: $\\mathbb{F}\\varphi$ diganti $\\mathbb{T}\\lnot\\varphi$, lalu $\\mathbb{T}{\\lnot}$ memulihkannya"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Lorong yang Tak Perlu Dimasuki",
+        "durationSeconds": 45,
+        "prompt": "Pandanglah dinding luweng. Di sana ada mulut lorong samping yang gelap dan sempit. Seseorang ingin turun memeriksanya. Tetapi di depan lorong, sebuah tali bercabang dua: satu cabang untuk lorong tersambung, satu untuk tidak tersambung, dan keduanya sudah tersumbat. Biarkan dirimu tidak turun. Rasakan kelegaan karena tak perlu tahu jawabannya untuk tahu bahwa laporannya keliru.",
+        "sensoryCue": "Lorong itu tetap gelap, dan kau tetap tenang di tepi.",
+        "image": "/images/keterturunan-dan-konsistensi-tablo/section-dua-arah.webp",
+        "conceptAnchor": "Proposisi 4: runtuh bersama $\\varphi$ dan bersama $\\lnot\\varphi$ berarti runtuh sejak awal"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Malam dan Sumbat Terakhir",
+        "durationSeconds": 35,
+        "prompt": "Malam turun. Dari balai dusun terdengar lesung yang ditabuh bertalu-talu. Di dingklik dekat warung, seorang kakek meniup serbuk kayu dari sebuah sumbat kecil berbentuk topeng dengan mata terpejam. Lentera-lentera bergoyang pelan tanpa menguji apa pun. Ambil napas dalam, dan ingat: jaring yang padam selalu jujur soal adanya kesalahan, dan matamulah yang mencari letaknya.",
+        "sensoryCue": "Rasakan kayu kecil yang ringan dan hangat di telapak tanganmu.",
+        "image": "/images/keterturunan-dan-konsistensi-tablo/hero.webp",
+        "conceptAnchor": "Ketakkonsistenan tidak menunjuk anggota yang keliru; empat sifat ini bekal teorema kelengkapan"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang keterturunan dan konsistensi dalam kalkulus tablo: dari beda asumsi kedua definisi, peran aturan potong dan aturan negasi, dan cara menempelkan tablo, sampai jebakan pada asumsi yang tak terpakai, ketakkonsistenan yang tak menunjuk pelakunya, kembaran semantiknya di Bab 7, dan perannya dalam teorema kelengkapan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa isi topik ini dalam satu kalimat?",
+        "answer": "Empat sifat yang menghubungkan keterturunan $\\Gamma \\vdash \\varphi$ dan ketakkonsistenan dalam kalkulus tablo, ditambah satu latihan, yang menurut naskah menarik pada dirinya sendiri dan masing-masing akan berperan dalam bukti teorema kelengkapan.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa beda tablo untuk keterturunan dan tablo untuk ketakkonsistenan?",
+        "answer": "Untuk $\\Gamma \\vdash \\varphi$, asumsinya $\\mathbb{F}\\varphi$ bersama $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ dengan setiap $\\psi_i \\in \\Gamma$. Untuk “$\\Gamma$ tak konsisten”, asumsinya hanya $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$. Satu-satunya beda adalah asumsi $\\mathbb{F}\\varphi$. Dalam kedua kasus, tablonya harus tertutup.",
+        "formula": "\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\} \\qquad \\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa saja empat proposisi topik ini?",
+        "answer": "Proposisi 1: bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten. Proposisi 2: $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Proposisi 3: bila $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$, maka $\\Gamma$ tak konsisten. Proposisi 4: bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ sama-sama tak konsisten, maka $\\Gamma$ tak konsisten. Latihannya: $\\Gamma \\vdash \\lnot\\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Alat apa saja yang dipakai dalam bukti-buktinya?",
+        "answer": "Hanya tiga: aturan $\\mathbb{T}{\\lnot}$ (dari $\\mathbb{T}\\lnot\\varphi$ tambahkan $\\mathbb{F}\\varphi$), aturan $\\mathbb{F}{\\lnot}$ (dari $\\mathbb{F}\\lnot\\varphi$ tambahkan $\\mathbb{T}\\varphi$), dan aturan potong. Ditambah satu langkah yang dipakai berulang kali: menempelkan tablo tertutup di cabang yang sudah memuat semua asumsinya. Aturan untuk $\\land$, $\\lor$, dan $\\to$ tidak diperlukan, kecuali dalam contoh-contoh pelengkap."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ di sini?",
+        "answer": "Keduanya formula bertanda. Secara intuitif $\\mathbb{T}\\varphi$ dibaca “$\\varphi$ mungkin benar” dan $\\mathbb{F}\\varphi$ dibaca “$\\varphi$ mungkin salah” dalam sebuah valuasi. Ingat, $\\mathbb{F}\\varphi$ bukan formula $\\lnot\\varphi$: ia adalah pasangan tanda dan formula. Aturan $\\mathbb{T}{\\lnot}$ dan $\\mathbb{F}{\\lnot}$ yang menghubungkan keduanya.",
+        "formula": "\\mathbb{T}\\lnot\\varphi \\leadsto \\mathbb{F}\\varphi \\qquad \\mathbb{F}\\lnot\\varphi \\leadsto \\mathbb{T}\\varphi"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca diagram tablo bercabang di halaman ini?",
+        "answer": "Setiap baris diberi nomor di kiri dan alasan di kanan: “asumsi”, nama aturan beserta nomor baris yang dirujuk, atau $\\mathrm{Cut}$ untuk aturan potong. Tanda $\\mid$ memisahkan cabang kiri dan cabang kanan sesudah sebuah aturan membelah. Tanda $\\otimes$ di ujung sebuah cabang berarti cabang itu tertutup. Dalam diagram bukti umum, tulisan “sisa tablo untuk …” berarti bagian tablo yang ditempel di bawah asumsinya.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}q & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\lnot q & \\text{asumsi} \\\\ 3. & \\mathbb{F}q \\;\\otimes & \\mathbb{T}{\\lnot}\\; 2 \\end{array}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa aturan potong ditulis tanpa premis?",
+        "answer": "Karena ia tidak diterapkan pada formula bertanda sebelumnya. Aturan potong mengizinkan setiap cabang dibelah menjadi dua, satu memuat $\\mathbb{T}\\varphi$ dan yang lain $\\mathbb{F}\\varphi$, untuk formula $\\varphi$ apa saja, kapan saja. Garis di atasnya kosong untuk menandai bahwa ia tidak butuh apa pun di cabang.",
+        "formula": "\\dfrac{}{\\mathbb{T}\\varphi \\quad \\mid \\quad \\mathbb{F}\\varphi}\\,\\mathrm{Cut}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Kalau aturan potong tidak perlu, mengapa dipakai?",
+        "answer": "Naskah memang menyatakan aturan potong tidak perlu: setiap himpunan formula bertanda yang punya tablo tertutup juga punya tablo tertutup tanpa potong. Tetapi “tidak perlu” bukan berarti “tidak berguna”. Aturan potong memungkinkan kita menggabungkan tablo dengan cara yang praktis, dan bukti-bukti topik ini jauh lebih pendek berkat aturan itu."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah tablo tertutup ditempel di bawah cabang yang punya formula tambahan?",
+        "answer": "Boleh, asalkan cabang itu sudah memuat semua asumsi tablo yang ditempel. Setiap aturan di bagian tempelan merujuk formula yang ada di atasnya di cabang yang sama, dan semuanya tersedia. Formula tambahan tidak membatalkan pasangan $\\mathbb{T}\\chi$, $\\mathbb{F}\\chi$ yang menutup setiap cabang. Yang tidak boleh adalah menempel di cabang yang belum memuat salah satu asumsinya."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bagaimana kalau tablo tertutup untuk $\\Gamma \\cup \\{\\varphi\\}$ tidak memakai $\\varphi$ sama sekali?",
+        "answer": "Itu bisa terjadi bila $\\Gamma$ sudah tak konsisten sendiri. Bukti tetap berjalan: tambahkan $\\mathbb{T}\\varphi$ sebagai asumsi yang tak terpakai, sebab asumsi tambahan tidak membuka cabang yang tertutup. Atau perhatikan saja bahwa kesimpulan “$\\Gamma$ tak konsisten” dalam kasus itu sudah benar sejak awal. Hal yang sama berlaku untuk $\\lnot\\varphi$ di Proposisi 2 dan Proposisi 4."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bila sebuah himpunan tak konsisten, anggota mana yang salah?",
+        "answer": "Tablo tidak bisa memberi tahu. Ketakkonsistenan adalah milik himpunannya. Dari $\\{p, p \\to q, \\lnot q\\}$, membuang salah satu dari ketiga anggota menghasilkan himpunan yang konsisten, jadi ketiganya sama-sama “tersangka”. Memilih yang mana adalah urusan pemeriksaan di luar logika, seperti Sekar yang turun ke sungai dan menemukan pelampung yang macet.",
+        "formula": "\\{p, \\; p \\to q, \\; \\lnot q\\} \\text{ tak konsisten}"
+      },
+      {
+        "id": "faq-12",
+        "category": "Analogi",
+        "question": "Apa padanan semua ini di cerita Luweng Sanga?",
+        "answer": "Lentera emas adalah tanda $\\mathbb{T}$, lentera nila tanda $\\mathbb{F}$, tutup berukir kait adalah $\\lnot$, sumbat kayu di ujung tali adalah cabang tertutup, dan jaring yang padam seluruhnya adalah tablo tertutup. Cagak kayu berprada dengan lentera kembar adalah aturan potong. Laporan warga adalah himpunan $\\Gamma$, dan menyambung jaring kecil yang sudah padam di bawah sebuah cagak adalah menempelkan tablo tertutup."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Mengapa Mbah Wongso melarang Sekar turun ke lorong timur?",
+        "answer": "Karena laporan Pak Carik, $\\{r \\to q, \\lnot r \\to q, \\lnot q\\}$, runtuh bila ditambah $r$ (lorong tersambung) dan runtuh pula bila ditambah $\\lnot r$ (tidak tersambung). Menurut Proposisi 4, laporan itu sendiri sudah tak konsisten. Mengetahui keadaan lorong timur tidak akan mengubah kesimpulan itu.",
+        "formula": "\\Gamma \\cup \\{r\\}, \\; \\Gamma \\cup \\{\\lnot r\\} \\text{ tak konsisten} \\;\\Longrightarrow\\; \\Gamma \\text{ tak konsisten}"
+      },
+      {
+        "id": "faq-14",
+        "category": "Lanjutan",
+        "question": "Bagaimana persisnya bukti Proposisi 1?",
+        "answer": "Ada himpunan bagian berhingga $\\Gamma_0 = \\{\\psi_1, \\dots, \\psi_n\\}$ dan $\\Gamma_1 = \\{\\chi_1, \\dots, \\chi_m\\}$ dari $\\Gamma$ sehingga $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ dan $\\{\\mathbb{T}\\varphi, \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_m\\}$ punya tablo tertutup. Mulai dari semua $\\mathbb{T}\\psi_i$ dan $\\mathbb{T}\\chi_j$, potong pada $\\varphi$. Cabang $\\mathbb{T}\\varphi$ menerima tablo kedua, cabang $\\mathbb{F}\\varphi$ menerima tablo pertama. Hasilnya tablo tertutup yang menunjukkan $\\Gamma_0 \\cup \\Gamma_1$ tak konsisten, dan $\\Gamma_0 \\cup \\Gamma_1 \\subseteq \\Gamma$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa satu arah Proposisi 2 perlu aturan potong dan arah lain tidak?",
+        "answer": "Dari $\\mathbb{F}\\varphi$ ke $\\mathbb{T}\\lnot\\varphi$ mudah, karena $\\mathbb{T}\\lnot\\varphi$ ada di asumsi baru dan $\\mathbb{T}{\\lnot}$ langsung memulihkan $\\mathbb{F}\\varphi$. Sebaliknya, di asumsi $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots\\}$ tak ada $\\lnot\\varphi$ sama sekali, dan tak ada aturan biasa yang bisa memunculkannya. Hanya aturan potong yang bisa memunculkan $\\mathbb{T}\\lnot\\varphi$ di satu cabang; cabang lainnya, $\\mathbb{F}\\lnot\\varphi$, ditutup oleh $\\mathbb{F}{\\lnot}$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana mengerjakan soal latihan $\\Gamma \\vdash \\lnot\\varphi \\iff \\Gamma \\cup \\{\\varphi\\}$ tak konsisten?",
+        "answer": "Petunjuk di luar naskah. Dari kiri ke kanan: mulai dari $\\mathbb{T}\\varphi, \\mathbb{T}\\psi_1, \\dots$ dan potong pada $\\lnot\\varphi$; cabang $\\mathbb{T}\\lnot\\varphi$ ditutup oleh $\\mathbb{F}\\varphi$ dari $\\mathbb{T}{\\lnot}$, cabang $\\mathbb{F}\\lnot\\varphi$ menerima tablo untuk $\\Gamma \\vdash \\lnot\\varphi$. Dari kanan ke kiri: mulai dari $\\mathbb{F}\\lnot\\varphi, \\mathbb{T}\\psi_1, \\dots$, terapkan $\\mathbb{F}{\\lnot}$ untuk mendapat $\\mathbb{T}\\varphi$, lalu tempelkan tablo untuk $\\Gamma \\cup \\{\\varphi\\}$."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apa yang terjadi pada nomor baris dalam bukti Proposisi 3?",
+        "answer": "Di tablo lama, $\\mathbb{F}\\varphi$ ada di baris 1 dan $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ di baris 2 sampai $n + 1$. Di tablo baru, baris 1 berisi $\\mathbb{T}\\lnot\\varphi$, dan $\\mathbb{F}\\varphi$ disisipkan di baris $n + 2$ sebagai hasil $\\mathbb{T}{\\lnot}$. Setiap formula yang dulu dibenarkan dengan merujuk ke baris 1 kini merujuk ke baris $n + 2$. Baris-baris di bawahnya bergeser satu, tetapi setiap cabang tetap tertutup."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa bukti Proposisi 4 memakai potong dua kali?",
+        "answer": "Potong pertama pada $\\varphi$ membuka cabang $\\mathbb{T}\\varphi$, tempat tablo untuk $\\Gamma \\cup \\{\\varphi\\}$ bisa ditempel. Tetapi tablo untuk $\\Gamma \\cup \\{\\lnot\\varphi\\}$ butuh $\\mathbb{T}\\lnot\\varphi$, dan cabang $\\mathbb{F}\\varphi$ belum memuatnya. Maka potong kedua pada $\\lnot\\varphi$ membuka cabang $\\mathbb{T}\\lnot\\varphi$ untuk tablo kedua, dan cabang $\\mathbb{F}\\lnot\\varphi$ yang ditutup oleh $\\mathbb{T}\\varphi$ dari $\\mathbb{F}{\\lnot}$, yang bertemu $\\mathbb{F}\\varphi$ dari potong pertama."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa hubungan Proposisi 2 dengan semantik di Bab 7?",
+        "answer": "Di Bab 7 kita membuktikan $\\Gamma \\vDash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak terpenuhkan. Proposisi 2 adalah kembaran sintaktisnya untuk tablo. Kesejajaran ini bukan bukti bahwa $\\vdash$ dan $\\vDash$ sama; kesamaan itu baru dijamin oleh teorema kesehatan dan teorema kelengkapan.",
+        "formula": "\\Gamma \\vDash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak terpenuhkan}"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang menunggu sesudah topik ini?",
+        "answer": "Topik berikutnya, Keterturunan dan Penghubung, memakai alat yang sama untuk menurunkan fakta dasar tentang $\\land$, $\\lor$, dan $\\to$, termasuk modus ponens. Sesudah itu topik Kesehatan membuktikan bahwa setiap yang terturunkan dengan tablo mengikuti secara semantik. Lebih jauh lagi, bukti teorema kelengkapan memakai keempat sifat di sini; misalnya Proposisi 4 menjamin bahwa himpunan konsisten selalu bisa diperbesar dengan $\\varphi$ atau $\\lnot\\varphi$ tanpa kehilangan konsistensi."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang keterturunan dan konsistensi dalam kalkulus tablo, versi proposisional: empat proposisi beserta buktinya dan satu soal latihan. Bagian naskah tentang konstanta dan variabel eigen hanya berlaku untuk logika orde pertama, jadi tidak disertakan. Sesudahnya ada catatan tambahan yang ditandai: cara membaca diagram tablo, aturan yang dipakai, langkah menempelkan tablo, kasus asumsi yang tak terpakai, alasan himpunan bagian berhingga, petunjuk latihan, empat contoh pelengkap, tautan ke semantik Bab 7, peran dalam teorema kelengkapan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Keterturunan dan Konsistensi",
+        "body": "Sekarang kita akan menetapkan sejumlah sifat relasi keterturunan. Sifat-sifat ini menarik pada dirinya sendiri, tetapi masing-masing juga akan berperan dalam bukti teorema kelengkapan."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi 1",
+        "body": "Bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten.\nBukti. Ada himpunan berhingga $\\Gamma_0 = \\{\\psi_1, \\dots, \\psi_n\\}$ dan $\\Gamma_1 = \\{\\chi_1, \\dots, \\chi_m\\} \\subseteq \\Gamma$ sedemikian sehingga $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ dan $\\{\\mathbb{T}\\varphi, \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_m\\}$ punya tablo tertutup. Dengan memakai aturan potong pada $\\varphi$, kita dapat menggabungkan keduanya menjadi satu tablo tertutup yang menunjukkan bahwa $\\Gamma_0 \\cup \\Gamma_1$ tak konsisten. Karena $\\Gamma_0 \\subseteq \\Gamma$ dan $\\Gamma_1 \\subseteq \\Gamma$, maka $\\Gamma_0 \\cup \\Gamma_1 \\subseteq \\Gamma$, sehingga $\\Gamma$ tak konsisten.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\text{ dan }\\; \\Gamma \\cup \\{\\varphi\\} \\text{ tak konsisten} \\;\\Longrightarrow\\; \\Gamma \\text{ tak konsisten}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi 2",
+        "body": "$\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten.\nBukti. Pertama, misalkan $\\Gamma \\vdash \\varphi$, yaitu ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Dengan memakai aturan $\\mathbb{T}{\\lnot}$, tablo ini dapat diubah menjadi tablo tertutup untuk $\\{\\mathbb{T}\\lnot\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$.\nSebaliknya, misalkan ada tablo tertutup untuk yang terakhir itu. Mulailah dengan asumsi-asumsi yang pertama dan terapkan aturan potong pada $\\lnot\\varphi$. Pada cabang yang memuat $\\mathbb{T}\\lnot\\varphi$, semua asumsi tablo tertutup itu tersedia, jadi kita dapat menambahkan bagiannya di bawah asumsi, dan setiap cabang tertutup. Pada cabang yang memuat $\\mathbb{F}\\lnot\\varphi$, terapkan $\\mathbb{F}{\\lnot}$ untuk memperoleh $\\mathbb{T}\\varphi$. Cabang ini tertutup, karena $\\mathbb{F}\\varphi$ adalah salah satu asumsinya.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Buktikan bahwa $\\Gamma \\vdash \\lnot\\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten.",
+        "formula": "\\Gamma \\vdash \\lnot\\varphi \\iff \\Gamma \\cup \\{\\varphi\\} \\text{ tak konsisten}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi 3",
+        "body": "Bila $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$, maka $\\Gamma$ tak konsisten.\nBukti. Misalkan $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$. Maka ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ sedemikian sehingga $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ punya tablo tertutup. Ganti asumsi $\\mathbb{F}\\varphi$ dengan $\\mathbb{T}\\lnot\\varphi$, dan sisipkan kesimpulan $\\mathbb{T}{\\lnot}$ yang diterapkan pada $\\mathbb{T}\\lnot\\varphi$ sesudah asumsi-asumsi. Setiap formula di tablo itu yang dibenarkan dengan merujuk ke baris 1 pada tablo lama kini dibenarkan dengan merujuk ke baris $n + 2$. Jadi bila tablo lama tertutup, tablo baru juga tertutup. Tablo baru itu menunjukkan bahwa $\\Gamma$ tak konsisten, karena semua asumsinya ada di $\\Gamma$.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\text{ dan }\\; \\lnot\\varphi \\in \\Gamma \\;\\Longrightarrow\\; \\Gamma \\text{ tak konsisten}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi 4",
+        "body": "Bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ keduanya tak konsisten, maka $\\Gamma$ tak konsisten.\nBukti. Bila ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan $\\chi_1, \\dots, \\chi_m \\in \\Gamma$ sedemikian sehingga $\\{\\mathbb{T}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ dan $\\{\\mathbb{T}\\lnot\\varphi, \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_m\\}$ keduanya punya tablo tertutup, kita dapat menyusun satu tablo gabungan yang menunjukkan bahwa $\\Gamma$ tak konsisten, dengan memakai $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ bersama $\\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_m$ sebagai asumsi, diikuti penerapan aturan potong. Ini menghasilkan dua cabang, satu dimulai dengan $\\mathbb{T}\\varphi$, yang lain dengan $\\mathbb{F}\\varphi$.\nDi sisi kiri, tambahkan bagian tablo pertama di bawah asumsinya. Di sini setiap penerapan aturan tetap benar, karena setiap asumsi tablo pertama, termasuk $\\mathbb{T}\\varphi$, tersedia. Jadi setiap cabang di bawah $\\mathbb{T}\\varphi$ tertutup.\nDi sisi kanan, terapkan aturan potong sekali lagi, kali ini pada $\\lnot\\varphi$. Pada cabang dengan $\\mathbb{T}\\lnot\\varphi$, semua asumsi tablo kedua tersedia, jadi kita dapat menambahkan bagiannya di bawah asumsi, dan setiap cabang tertutup. Pada cabang dengan $\\mathbb{F}\\lnot\\varphi$, terapkan $\\mathbb{F}{\\lnot}$ untuk memperoleh $\\mathbb{T}\\varphi$. Cabang ini tertutup, karena ia juga memuat $\\mathbb{F}\\varphi$.",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\text{ dan } \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten} \\;\\Longrightarrow\\; \\Gamma \\text{ tak konsisten}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Cara Membaca Diagram Tablo di Halaman Ini",
+        "body": "Di luar naskah. Setiap baris tablo diberi nomor di kiri dan alasan di kanan. “Asumsi” berarti baris itu bagian dari asumsi di puncak tablo. $\\mathbb{T}{\\lnot}\\; 3$ berarti baris itu hasil aturan $\\mathbb{T}{\\lnot}$ pada baris 3. $\\mathrm{Cut}$ menandai aturan potong. Tanda $\\mid$ memisahkan cabang kiri dan kanan sesudah sebuah aturan membelah, dan $\\otimes$ di ujung sebuah cabang berarti cabang itu tertutup karena memuat $\\mathbb{T}\\chi$ dan $\\mathbb{F}\\chi$ untuk formula $\\chi$ yang sama. Dalam diagram bukti umum, tulisan seperti “sisa tablo untuk $\\Gamma \\vdash \\varphi$” berarti bagian tablo yang ditempel di bawah asumsinya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tiga Aturan yang Dipakai",
+        "body": "Di luar naskah topik ini, diambil dari topik Aturan Penghubung. Aturan $\\mathbb{T}{\\lnot}$: dari $\\mathbb{T}\\lnot\\varphi$ tambahkan $\\mathbb{F}\\varphi$. Aturan $\\mathbb{F}{\\lnot}$: dari $\\mathbb{F}\\lnot\\varphi$ tambahkan $\\mathbb{T}\\varphi$. Aturan potong: belah cabang mana pun menjadi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, untuk formula $\\varphi$ apa saja. Naskah menegaskan aturan potong tidak perlu, sebab setiap himpunan formula bertanda yang punya tablo tertutup juga punya tablo tertutup tanpa potong, tetapi aturan itu memudahkan penggabungan tablo.",
+        "formula": "\\dfrac{\\mathbb{T}\\lnot\\varphi}{\\mathbb{F}\\varphi}\\,\\mathbb{T}{\\lnot} \\qquad \\dfrac{\\mathbb{F}\\lnot\\varphi}{\\mathbb{T}\\varphi}\\,\\mathbb{F}{\\lnot} \\qquad \\dfrac{}{\\mathbb{T}\\varphi \\mid \\mathbb{F}\\varphi}\\,\\mathrm{Cut}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Tablo Boleh Ditempel",
+        "body": "Di luar naskah. Semua bukti di atas berkata “semua asumsi tablo itu tersedia, jadi kita dapat menambahkan bagiannya di bawah asumsi”. Alasannya: dalam tablo, sebuah aturan boleh diterapkan pada formula bertanda mana pun di cabang dari akar sampai tempat aturan itu diterapkan. Bagian yang ditempel hanya merujuk asumsinya dan formula yang ditempel sebelumnya, dan semuanya ada di atas, di cabang yang sama. Formula tambahan di cabang tidak mengganggu, dan setiap cabang hasil tempelan memuat pasangan $\\mathbb{T}\\chi$, $\\mathbb{F}\\chi$ yang sama seperti di tablo aslinya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bila $\\varphi$ atau $\\lnot\\varphi$ Tidak Terpakai",
+        "body": "Di luar naskah. Definisi “$\\Gamma \\cup \\{\\varphi\\}$ tak konsisten” hanya meminta tablo tertutup untuk beberapa anggota $\\Gamma \\cup \\{\\varphi\\}$, yang mungkin tidak mencakup $\\varphi$. Dalam kasus itu $\\Gamma$ sudah tak konsisten sendiri, dan kesimpulan setiap proposisi langsung benar. Bila ingin mengikuti bukti naskah apa adanya, tambahkan saja $\\mathbb{T}\\varphi$ sebagai asumsi: asumsi tambahan tidak membuka cabang yang tertutup."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Selalu Himpunan Bagian Berhingga",
+        "body": "Di luar naskah. Setiap tablo berhingga, jadi hanya bisa memakai berhingga banyak asumsi, walaupun $\\Gamma$ tak hingga. Ketika dua tablo digabung, asumsinya berasal dari $\\Gamma_0 \\cup \\Gamma_1$, gabungan dua himpunan berhingga, yang juga berhingga. Karena keduanya himpunan bagian $\\Gamma$, gabungannya juga himpunan bagian $\\Gamma$, dan itu cukup untuk definisi ketakkonsistenan.",
+        "formula": "\\Gamma_0, \\Gamma_1 \\subseteq \\Gamma \\;\\Longrightarrow\\; \\Gamma_0 \\cup \\Gamma_1 \\subseteq \\Gamma"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Petunjuk untuk Latihan",
+        "body": "Di luar naskah. Arah pertama: misalkan ada tablo tertutup untuk $\\{\\mathbb{F}\\lnot\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Mulai dari $\\mathbb{T}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ dan potong pada $\\lnot\\varphi$. Cabang $\\mathbb{T}\\lnot\\varphi$: $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}\\varphi$, yang bertemu $\\mathbb{T}\\varphi$. Cabang $\\mathbb{F}\\lnot\\varphi$: tempelkan tablo yang diketahui. Arah kedua: misalkan ada tablo tertutup untuk $\\{\\mathbb{T}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Mulai dari $\\mathbb{F}\\lnot\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$, terapkan $\\mathbb{F}{\\lnot}$ untuk mendapat $\\mathbb{T}\\varphi$, lalu tempelkan tablo yang diketahui."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Pelengkap: Turunan yang Meruntuhkan",
+        "body": "Di luar naskah. Ambil $\\Gamma = \\{p, p \\to q, \\lnot q\\}$. Tablo untuk $\\{\\mathbb{F}q, \\mathbb{T}p, \\mathbb{T}(p \\to q)\\}$: $\\mathbb{T}{\\to}$ membelah menjadi $\\mathbb{F}p$ dan $\\mathbb{T}q$, keduanya tertutup, jadi $\\Gamma \\vdash q$. Tablo untuk $\\{\\mathbb{T}q, \\mathbb{T}\\lnot q\\}$: $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}q$, tertutup, jadi $\\Gamma \\cup \\{q\\}$ tak konsisten. Mengikuti Proposisi 1: asumsi $\\mathbb{T}p, \\mathbb{T}(p \\to q), \\mathbb{T}\\lnot q$, potong pada $q$, tempel tablo kedua di cabang $\\mathbb{T}q$ dan tablo pertama di cabang $\\mathbb{F}q$.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}p & \\text{asumsi} \\\\ 2. & \\mathbb{T}(p \\to q) & \\text{asumsi} \\\\ 3. & \\mathbb{T}\\lnot q & \\text{asumsi} \\\\ 4. & \\mathbb{T}q \\quad\\mid\\quad \\mathbb{F}q & \\mathrm{Cut} \\\\ 5. & \\mathbb{F}q \\;\\otimes \\quad\\mid\\quad \\mathbb{F}p \\;\\otimes \\;\\mid\\; \\mathbb{T}q \\;\\otimes & \\text{kiri: } \\mathbb{T}{\\lnot}\\; 3; \\;\\; \\text{kanan: } \\mathbb{T}{\\to}\\; 2 \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Pelengkap: Membuktikan dan Meruntuhkan",
+        "body": "Di luar naskah. $\\{p, p \\to q\\} \\vdash q$ dan $\\{p, p \\to q, \\lnot q\\}$ tak konsisten. Tablo untuk yang kedua adalah tablo untuk yang pertama dengan asumsi $\\mathbb{F}q$ diganti $\\mathbb{T}\\lnot q$ dan $\\mathbb{F}q$ dipulihkan oleh $\\mathbb{T}{\\lnot}$ di baris 4. Arah sebaliknya: mulai dari $\\mathbb{F}q, \\mathbb{T}p, \\mathbb{T}(p \\to q)$, potong pada $\\lnot q$; cabang $\\mathbb{T}\\lnot q$ menerima tablo kedua, cabang $\\mathbb{F}\\lnot q$ memberi $\\mathbb{T}q$ lewat $\\mathbb{F}{\\lnot}$, yang bertemu $\\mathbb{F}q$.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}\\lnot q & \\text{asumsi} \\\\ 2. & \\mathbb{T}p & \\text{asumsi} \\\\ 3. & \\mathbb{T}(p \\to q) & \\text{asumsi} \\\\ 4. & \\mathbb{F}q & \\mathbb{T}{\\lnot}\\; 1 \\\\ 5. & \\mathbb{F}p \\;\\otimes \\quad\\mid\\quad \\mathbb{T}q \\;\\otimes & \\mathbb{T}{\\to}\\; 3 \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Pelengkap: Menomori Ulang Baris",
+        "body": "Di luar naskah, untuk Proposisi 3 dengan $\\Gamma = \\{p, p \\to q, \\lnot q\\}$, $\\varphi = q$, $n = 2$. Tablo lama untuk $\\{p, p \\to q\\} \\vdash q$ punya $\\mathbb{F}q$ di baris 1, dan cabang kanan tertutup karena baris 1. Di tablo baru, baris 1 menjadi $\\mathbb{T}\\lnot q$, baris 4 $= n + 2$ disisipkan berisi $\\mathbb{F}q$ dari $\\mathbb{T}{\\lnot}\\; 1$, dan cabang kanan kini tertutup karena baris 4. Tablo yang dihasilkan sama dengan tablo pada contoh sebelumnya: dua bukti, satu tablo."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Pelengkap: Runtuh dari Dua Arah",
+        "body": "Di luar naskah. Ambil $\\Gamma = \\{r \\to q, \\lnot r \\to q, \\lnot q\\}$. Untuk $\\Gamma \\cup \\{r\\}$: dari $\\mathbb{T}r, \\mathbb{T}(r \\to q), \\mathbb{T}\\lnot q$, aturan $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}q$, lalu $\\mathbb{T}{\\to}$ membelah menjadi $\\mathbb{F}r$ dan $\\mathbb{T}q$, keduanya tertutup. Untuk $\\Gamma \\cup \\{\\lnot r\\}$: dari $\\mathbb{T}\\lnot r, \\mathbb{T}(\\lnot r \\to q), \\mathbb{T}\\lnot q$, aturan $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}q$, lalu $\\mathbb{T}{\\to}$ membelah menjadi $\\mathbb{F}\\lnot r$, yang bertemu $\\mathbb{T}\\lnot r$, dan $\\mathbb{T}q$, yang bertemu $\\mathbb{F}q$. Menurut Proposisi 4, $\\Gamma$ tak konsisten. Tablo gabungannya: potong pada $r$; tempel tablo pertama di cabang $\\mathbb{T}r$; di cabang $\\mathbb{F}r$, potong pada $\\lnot r$, tempel tablo kedua di cabang $\\mathbb{T}\\lnot r$, dan tutup cabang $\\mathbb{F}\\lnot r$ dengan $\\mathbb{T}r$ dari $\\mathbb{F}{\\lnot}$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Tautan: Kembaran Semantik dari Bab 7",
+        "body": "Di luar naskah topik ini. Di Bab 7 terbukti bahwa $\\Gamma \\vDash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak terpenuhkan. Proposisi 2 adalah pernyataan yang bentuknya sama untuk keterturunan dan konsistensi. Keduanya dibuktikan dengan cara yang sama sekali berbeda: yang satu dengan valuasi, yang lain dengan tablo. Bahwa $\\vdash$ dan $\\vDash$ sejalan adalah isi teorema kesehatan dan teorema kelengkapan.",
+        "formula": "\\Gamma \\vDash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak terpenuhkan}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Menuju Teorema Kelengkapan",
+        "body": "Di luar naskah. Bukti teorema kelengkapan memperbesar sebuah himpunan konsisten selangkah demi selangkah, dengan menambahkan $\\varphi$ atau $\\lnot\\varphi$ untuk setiap formula $\\varphi$. Bentuk kontraposisi Proposisi 4 menjamin langkah itu selalu bisa: bila $\\Gamma$ konsisten, maka $\\Gamma \\cup \\{\\varphi\\}$ atau $\\Gamma \\cup \\{\\lnot\\varphi\\}$ konsisten. Proposisi 2 dan latihannya menerjemahkan keterturunan menjadi konsistensi, dan Proposisi 1 serta 3 membantu memastikan himpunan hasil akhirnya memuat apa yang terturunkan darinya.",
+        "formula": "\\Gamma \\text{ konsisten} \\;\\Longrightarrow\\; \\Gamma \\cup \\{\\varphi\\} \\text{ atau } \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ konsisten}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Jaring Lentera Luweng Sanga",
+        "body": "Di luar naskah. Contoh-contoh di halaman ini memakai tiga variabel proposisi dari cerita di dekat Semanu, Gunungkidul: $p$ untuk “pintu turbin di bendungan bawah tanah dibuka”, $q$ untuk “tandon di puncak bukit terisi”, dan $r$ untuk “lorong timur tersambung ke sungai Bribin”. Laporan Pak Dukuh, $\\{p, p \\to q, \\lnot q\\}$, dipakai untuk Proposisi 1, 2, dan 3. Laporan Pak Carik, $\\{r \\to q, \\lnot r \\to q, \\lnot q\\}$, dipakai untuk Proposisi 4. Keduanya tak konsisten karena kalimat yang sama, $\\lnot q$, yang ternyata keliru: pelampung pengukur tandon tersangkut. Luweng Sanga dan Jaring Lentera adalah rekaan; sungai bawah tanah Bribin dan bendungan bawah tanahnya nyata."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\usetoken{S}{derivability} and Consistency}\n\nWe will now establish a number of properties of the !!{derivability}\nrelation.  They are independently interesting, but each will play a\nrole in the proof of the completeness theorem.\n\n\\begin{prop}\\ollabel{prop:provability-contr}\n  If $\\Gamma \\Proves !A$ and $\\Gamma \\cup \\{!A\\}$ is\n  inconsistent, then $\\Gamma$ is inconsistent.\n\\end{prop}\n\n\\begin{proof}\nThere are finite $\\Gamma_0 = \\{!B_1, \\dots, !B_n\\}$ and $\\Gamma_1\n  =\\{!C_1, \\dots, !C_m\\} \\subseteq \\Gamma$ such that\n  \\begin{align*}\n    \\{\\sFmla{\\False}{!A}, &\n    \\sFmla{\\True}{!B_1}, \\dots, \\sFmla{\\True}{!B_n}\\} \\\\\n    \\{\\sFmla{\\True}{!A}, &\n    \\sFmla{\\True}{!C_1}, \\dots, \\sFmla{\\True}{!C_m}\\}\n  \\end{align*}\n  have closed !!{tableau}s.  Using the \\Cut{} rule on $!A$ we can\n  combine these into a single closed !!{tableau} that shows $\\Gamma_0\n  \\cup \\Gamma_1$ is inconsistent.  Since $\\Gamma_0\n  \\subseteq \\Gamma$ and $\\Gamma_1 \\subseteq \\Gamma$, $\\Gamma_0 \\cup\n  \\Gamma_1 \\subseteq \\Gamma$, hence $\\Gamma$~is inconsistent.\n\\end{proof}\n\n\\begin{prop}\n\\ollabel{prop:prov-incons}\n$\\Gamma \\Proves !A$ iff $\\Gamma \\cup \\{\\lnot !A\\}$ is inconsistent.\n\\end{prop}\n\n\\begin{proof}\nFirst suppose $\\Gamma \\Proves !A$, i.e., there is\na closed !!{tableau} for\n\\[\n\\{\\sFmla{\\False}{!A},\n\\sFmla{\\True}{!B_1}, \\dots, \\sFmla{\\True}{!B_n}\\}\n\\]\nUsing the $\\TRule{\\True}{\\lnot}$ rule, this can be turned into a\nclosed !!{tableau} for\n\\[\n\\{\\sFmla{\\True}{\\lnot !A},\n\\sFmla{\\True}{!B_1}, \\dots, \\sFmla{\\True}{!B_n}\\}.\n\\]\n\nOn the other hand, suppose there is a closed !!{tableau} for the latter.\nStart with the assumptions of the former and apply the \\Cut{} rule\non~$\\lnot !A$. On the branch with $\\sFmla{\\True}{\\lnot !A}$, all\nassumptions of the closed !!{tableau} are available, so we can add the\npart of it below its assumptions, and every branch closes. On the branch\nwith $\\sFmla{\\False}{\\lnot !A}$, apply $\\TRule{\\False}{\\lnot}$ to obtain\n$\\sFmla{\\True}{!A}$. This branch is closed, since $\\sFmla{\\False}{!A}$\nis one of the assumptions.\n\\end{proof}\n\n\\begin{prob}\nProve that $\\Gamma \\Proves \\lnot !A$ iff $\\Gamma \\cup \\{!A\\}$ is inconsistent.\n\\end{prob}\n\n\\begin{prop}\\ollabel{prop:explicit-inc}\n  If $\\Gamma \\Proves !A$ and $\\lnot !A \\in \\Gamma$, then $\\Gamma$ is\n  inconsistent.\n\\end{prop}\n\n\\begin{proof}\n  Suppose $\\Gamma \\Proves !A$ and $\\lnot !A \\in \\Gamma$.  Then there\n  are $!B_1$, \\dots, $!B_n \\in \\Gamma$ such that \\\n  \\[\n  \\{\\sFmla{\\False}{!A}, \\sFmla{\\True}{!B_1}, \\dots, \\sFmla{\\True}{!B_n}\\}\n  \\]\n  has a closed tableau. Replace the assumption \\sFmla{\\False}{!A} by\n  \\sFmla{\\True}{\\lnot !A}, and insert the conclusion of\n  \\TRule{\\True}{\\lnot} applied to \\sFmla{\\True}{\\lnot !A} after the\n  assumptions. Any !!{sentence} in the !!{tableau} justified by appeal\n  to line~$1$ in the old !!{tableau} is now justified by appeal to\n  line~$n+2$. So if the old !!{tableau} was closed, the new one is.\n  It shows that $\\Gamma$ is inconsistent, since all assumptions are\n  in~$\\Gamma$.\n\\end{proof}\n\n\\begin{prop}\\ollabel{prop:provability-exhaustive}\n  If $\\Gamma \\cup \\{!A\\}$ and $\\Gamma \\cup \\{\\lnot !A\\}$ are both\n  inconsistent, then $\\Gamma$ is inconsistent.\n\\end{prop}\n\n\\begin{proof}\n  If there are $!B_1$, \\dots, $!B_n \\in \\Gamma$ and $!C_1$, \\dots,\n  $!C_m \\in \\Gamma$ such that\n  \\begin{align*}\n    \\{\\sFmla{\\True}{!A}, &\n    \\sFmla{\\True}{!B_1}, \\dots, \\sFmla{\\True}{!B_n}\\} \\text{ and}\\\\\n    \\{\\sFmla{\\True}{\\lnot !A}, &\n    \\sFmla{\\True}{!C_1}, \\dots, \\sFmla{\\True}{!C_m}\\}\n  \\end{align*}\n  both have closed !!{tableau}s, we can construct a single, combined\n  !!{tableau} that shows that $\\Gamma$ is inconsistent by using as\n  assumptions $\\sFmla{\\True}{!B_1}$, \\dots, $\\sFmla{\\True}{!B_n}$\n  together with $\\sFmla{\\True}{!C_1}$, \\dots, $\\sFmla{\\True}{!C_m}$,\n  followed by an application of the \\Cut{} rule. This yields two\n  branches, one starting with $\\sFmla{\\True}{!A}$, the other with\n  $\\sFmla{\\False}{!A}$.\n\n    On the left side, add the part of the first\n  !!{tableau} below its assumptions. Here, every rule application is still\n  correct, since each of the assumptions of the first !!{tableau},\n  including $\\sFmla{\\True}{!A}$, is available. Thus, every branch\n  below $\\sFmla{\\True}{!A}$ closes.\n\n  On the right side, apply the \\Cut{} rule again, this time on~$\\lnot\n  !A$. On the branch with $\\sFmla{\\True}{\\lnot !A}$, all assumptions of\n  the second !!{tableau} are available, so we can add the part of it\n  below its assumptions, and every branch closes. On the branch with\n  $\\sFmla{\\False}{\\lnot !A}$, apply $\\TRule{\\False}{\\lnot}$ to obtain\n  $\\sFmla{\\True}{!A}$. This branch is closed, since it also\n  contains~$\\sFmla{\\False}{!A}$.\n  \\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Derivability and Consistency",
+        "text": "Several properties of the derivability relation are established. They are independently interesting, and each plays a role in the proof of the completeness theorem."
+      },
+      {
+        "heading": "Derivable and Inconsistent Together",
+        "text": "If a set derives a formula and the set plus that formula is inconsistent, the set itself is inconsistent: the Cut rule on the formula combines the two closed tableaux.",
+        "formula": "\\Gamma \\vdash \\varphi, \\; \\Gamma \\cup \\{\\varphi\\} \\text{ inconsistent} \\;\\Rightarrow\\; \\Gamma \\text{ inconsistent}"
+      },
+      {
+        "heading": "Derivability as Inconsistency",
+        "text": "A formula is derivable from a set iff the set plus the negation of the formula is inconsistent. One direction uses the rule for true negations; the other uses Cut on the negation and the rule for false negations.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ inconsistent}"
+      },
+      {
+        "heading": "Explicit Inconsistency",
+        "text": "If a set derives a formula and already contains its negation, it is inconsistent: replace the false-signed assumption by the true-signed negation and insert one line.",
+        "formula": "\\Gamma \\vdash \\varphi, \\; \\lnot\\varphi \\in \\Gamma \\;\\Rightarrow\\; \\Gamma \\text{ inconsistent}"
+      },
+      {
+        "heading": "Inconsistent Both Ways",
+        "text": "If a set is inconsistent both with a formula and with its negation, it is inconsistent: Cut on the formula, then Cut again on its negation on the false branch.",
+        "formula": "\\Gamma \\cup \\{\\varphi\\}, \\; \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ inconsistent} \\;\\Rightarrow\\; \\Gamma \\text{ inconsistent}"
+      }
+    ]
+  }
+}

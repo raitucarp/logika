@@ -1,0 +1,1465 @@
+{
+  "sectionId": "prop-tab-ptn",
+  "slug": "gagasan-teori-bukti-tablo",
+  "partSlug": "logika-proposisional",
+  "chapterSlug": "tablo",
+  "title": "Bilik Bakar yang Padam Semuanya",
+  "originalTitle": "Proof-Theoretic Notions",
+  "texPath": "content/first-order-logic/tableaux/proof-theoretic-notions.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/tableaux/proof-theoretic-notions.tex",
+  "concepts": [
+    {
+      "id": "tp-twin",
+      "kind": "Penjelasan",
+      "label": "Kembaran Gagasan Semantik",
+      "formula": "\\vDash \\varphi \\;\\leftrightsquigarrow\\; \\vdash \\varphi, \\qquad \\Gamma \\vDash \\varphi \\;\\leftrightsquigarrow\\; \\Gamma \\vdash \\varphi, \\qquad \\text{terpenuhkan} \\;\\leftrightsquigarrow\\; \\text{konsisten}",
+      "summary": "Di bab Sintaks dan Semantik kita mendefinisikan tautologi, konsekuensi semantik, dan keterpenuhan dengan bertanya tentang valuasi. Kini kita mendefinisikan kembarannya dari sisi bukti: teorema, keterturunan, dan konsistensi. Ketiganya tidak menyebut valuasi sama sekali. Ketiganya hanya bertanya apakah ada tablo tertutup tertentu.",
+      "connectionNote": "Abah Odon menilai gentong dengan mengetuk dan menerawangnya. Ratih menilai klaim yang sama dengan menggambar pohon sangkalan di papan tulis bengkel."
+    },
+    {
+      "id": "tp-coincide",
+      "kind": "Penjelasan",
+      "label": "Penemuan Penting: Keduanya Berimpit",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\overset{?}{\\iff}\\; \\Gamma \\vDash \\varphi",
+      "summary": "Gagasan bukti dan gagasan semantik didefinisikan dengan cara yang sama sekali berbeda. Namun ternyata keduanya berimpit: yang terturunkan tepat yang menjadi konsekuensi semantik, dan yang konsisten tepat yang terpenuhkan. Ini penemuan yang penting. Isinya adalah teorema kesehatan dan teorema kelengkapan, yang dibuktikan di bagian-bagian sesudah ini.",
+      "connectionNote": "Ketukan Abah dan pohon Ratih ternyata selalu sepakat. Mengapa mereka selalu sepakat adalah cerita untuk hari lain."
+    },
+    {
+      "id": "tp-recall",
+      "kind": "Penjelasan",
+      "label": "Mengingat Tablo Tertutup",
+      "formula": "\\text{cabang tertutup: memuat } \\mathbb{T}\\psi \\text{ dan } \\mathbb{F}\\psi; \\qquad \\text{tablo tertutup: setiap cabangnya tertutup}",
+      "summary": "Tablo adalah pohon berhingga dari formula bertanda $\\mathbb{T}\\varphi$ (mungkin benar) dan $\\mathbb{F}\\varphi$ (mungkin salah). Asumsinya di puncak, sisanya hasil aturan. Sebuah cabang tertutup bila memuat $\\mathbb{T}\\psi$ dan $\\mathbb{F}\\psi$ untuk suatu formula $\\psi$. Tablo tertutup bila semua cabangnya tertutup. Tablo tertutup menyingkirkan setiap kemungkinan membuat semua asumsi bertanda $\\mathbb{T}$ benar dan semua asumsi bertanda $\\mathbb{F}$ salah sekaligus.",
+      "connectionNote": "Di Tangkal Hawu, menara tungku koperasi, setiap cabang yang buntu dipadamkan jendelanya. Tablo tertutup berarti semua jendela padam."
+    },
+    {
+      "id": "tp-theorem",
+      "kind": "Definisi",
+      "label": "Teorema",
+      "formula": "\\vdash \\varphi \\iff \\text{ada tablo tertutup untuk } \\{\\mathbb{F}\\varphi\\}",
+      "summary": "Formula $\\varphi$ disebut teorema bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$, yaitu tablo tertutup yang asumsinya hanya $\\mathbb{F}\\varphi$. Kita menulis $\\vdash \\varphi$ bila $\\varphi$ teorema, dan $\\nvdash \\varphi$ bila bukan. Teorema adalah formula yang semua cara ia bisa salah sudah disingkirkan, tanpa bantuan premis apa pun.",
+      "connectionNote": "Kalimat “tanah ini sudah kering atau belum kering” tak memerlukan satu aturan pun dari papan bengkel. Pohonnya tertutup dengan sendirinya."
+    },
+    {
+      "id": "tp-theorem-ex",
+      "kind": "Contoh",
+      "label": "Contoh Teorema: $p_0 \\lor \\lnot p_0$",
+      "formula": "\\begin{array}{rll} 1. & \\mathbb{F}(p_0 \\lor \\lnot p_0) & \\text{asumsi} \\\\ 2. & \\mathbb{F}p_0 & \\mathbb{F}{\\lor}\\; 1 \\\\ 3. & \\mathbb{F}\\lnot p_0 & \\mathbb{F}{\\lor}\\; 1 \\\\ 4. & \\mathbb{T}p_0 & \\mathbb{F}{\\lnot}\\; 3 \\\\ & \\otimes & \\end{array}",
+      "summary": "Pengayaan di luar naskah. Mulai dari $\\mathbb{F}(p_0 \\lor \\lnot p_0)$. Aturan $\\mathbb{F}{\\lor}$ memberi $\\mathbb{F}p_0$ dan $\\mathbb{F}\\lnot p_0$ di cabang yang sama, lalu $\\mathbb{F}{\\lnot}$ memberi $\\mathbb{T}p_0$. Satu-satunya cabang memuat $\\mathbb{T}p_0$ dan $\\mathbb{F}p_0$, jadi tertutup. Maka $\\vdash p_0 \\lor \\lnot p_0$.",
+      "connectionNote": "Ratih menunjukkan kepada Abah Odon bahwa kalimat kering-atau-belum-kering terbukti tanpa satu pun catatan dari buku tungku."
+    },
+    {
+      "id": "tp-deriv",
+      "kind": "Definisi",
+      "label": "Keterturunan dari Himpunan",
+      "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada } \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma \\text{ dan tablo tertutup untuk } \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}",
+      "summary": "Formula $\\varphi$ terturunkan dari himpunan formula $\\Gamma$, ditulis $\\Gamma \\vdash \\varphi$, jika dan hanya jika ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Bila $\\varphi$ tidak terturunkan dari $\\Gamma$, kita menulis $\\Gamma \\nvdash \\varphi$.",
+      "connectionNote": "Ratih mencabut dua keping aturan dari papan bengkel, menaruh klaim Ceu Iroh di puncak sebagai mungkin salah, dan menutup semua cabangnya."
+    },
+    {
+      "id": "tp-finite",
+      "kind": "Penjelasan",
+      "label": "Mengapa Himpunan Bagian Berhingga",
+      "formula": "\\Gamma \\text{ boleh tak hingga}, \\qquad \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma \\text{ selalu berhingga}",
+      "summary": "Tablo adalah pohon berhingga, dan asumsinya berderet di puncak, satu di bawah yang lain. Jadi sebuah tablo hanya bisa memakai berhingga banyak asumsi. Himpunan $\\Gamma$ sendiri boleh tak hingga, tetapi setiap bukti hanya mengambil segelintir anggotanya. Anggota $\\Gamma$ yang lain tidak perlu dipakai sama sekali.",
+      "connectionNote": "Buku tungku Abah Odon tak pernah selesai ditulis, tetapi pohon Ratih hanya membuka tiga halamannya."
+    },
+    {
+      "id": "tp-deriv-ex",
+      "kind": "Contoh",
+      "label": "Contoh Keterturunan: $\\{p_0 \\to p_1, p_0\\} \\vdash p_1$",
+      "formula": "\\begin{array}{c} 1.\\; \\mathbb{F}p_1 \\quad 2.\\; \\mathbb{T}(p_0 \\to p_1) \\quad 3.\\; \\mathbb{T}p_0 \\\\ \\begin{array}{c|c} 4.\\; \\mathbb{F}p_0 \\;\\; (\\mathbb{T}{\\to}\\,2) & 4.\\; \\mathbb{T}p_1 \\;\\; (\\mathbb{T}{\\to}\\,2) \\\\ \\otimes \\;(3, 4) & \\otimes \\;(1, 4) \\end{array} \\end{array}",
+      "summary": "Pengayaan di luar naskah. Asumsinya $\\mathbb{F}p_1$, $\\mathbb{T}(p_0 \\to p_1)$, dan $\\mathbb{T}p_0$. Aturan $\\mathbb{T}{\\to}$ pada baris 2 membelah pohon: cabang kiri $\\mathbb{F}p_0$, cabang kanan $\\mathbb{T}p_1$. Cabang kiri bertabrakan dengan baris 3, cabang kanan dengan baris 1. Kedua cabang tertutup, jadi $\\{p_0 \\to p_1, p_0\\} \\vdash p_1$.",
+      "connectionNote": "“Kalau tanah sudah kering tujuh hari, gentong boleh masuk tungku” dan “tanah sudah kering tujuh hari” menurunkan “gentong boleh masuk tungku”."
+    },
+    {
+      "id": "tp-cons",
+      "kind": "Definisi",
+      "label": "Konsisten dan Tak Konsisten",
+      "formula": "\\Gamma \\text{ tak konsisten} \\iff \\text{ada } \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma \\text{ dan tablo tertutup untuk } \\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}",
+      "summary": "Himpunan formula $\\Gamma$ tak konsisten jika dan hanya jika ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Bila $\\Gamma$ tidak tak konsisten, kita katakan $\\Gamma$ konsisten. Bedanya dengan keterturunan: di puncak pohon tidak ada klaim bertanda $\\mathbb{F}$. Aturan-aturannya sendiri sudah saling menutup.",
+      "connectionNote": "Tiga catatan tentang pembakaran gentong pesanan, dari Abah, dari Ceu Iroh, dan dari pembeli, menutup pohonnya tanpa perlu klaim apa pun."
+    },
+    {
+      "id": "tp-incons-ex",
+      "kind": "Contoh",
+      "label": "Contoh Himpunan Tak Konsisten",
+      "formula": "\\begin{array}{c} 1.\\; \\mathbb{T}(p_3 \\lor p_4) \\quad 2.\\; \\mathbb{T}\\lnot p_3 \\quad 3.\\; \\mathbb{T}\\lnot p_4 \\\\ 4.\\; \\mathbb{F}p_3 \\;\\; (\\mathbb{T}{\\lnot}\\,2) \\quad 5.\\; \\mathbb{F}p_4 \\;\\; (\\mathbb{T}{\\lnot}\\,3) \\\\ \\begin{array}{c|c} 6.\\; \\mathbb{T}p_3 \\;\\; (\\mathbb{T}{\\lor}\\,1) & 6.\\; \\mathbb{T}p_4 \\;\\; (\\mathbb{T}{\\lor}\\,1) \\\\ \\otimes & \\otimes \\end{array} \\end{array}",
+      "summary": "Pengayaan di luar naskah. Himpunan $\\{p_3 \\lor p_4, \\lnot p_3, \\lnot p_4\\}$ tak konsisten. Dari $\\mathbb{T}\\lnot p_3$ dan $\\mathbb{T}\\lnot p_4$ kita peroleh $\\mathbb{F}p_3$ dan $\\mathbb{F}p_4$. Lalu $\\mathbb{T}{\\lor}$ pada baris 1 membelah pohon menjadi $\\mathbb{T}p_3$ dan $\\mathbb{T}p_4$, dan keduanya bertabrakan dengan baris 4 dan 5.",
+      "connectionNote": "“Dibakar sekali atau dua kali”, “jangan dibakar sekali”, “jangan dibakar dua kali”: tiga catatan yang tak mungkin dipatuhi bersamaan."
+    },
+    {
+      "id": "tp-refl",
+      "kind": "Proposisi",
+      "label": "Refleksivitas",
+      "formula": "\\varphi \\in \\Gamma \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi; \\qquad \\begin{array}{rll} 1. & \\mathbb{F}\\varphi & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\varphi & \\text{asumsi} \\\\ & \\otimes & \\end{array}",
+      "summary": "Bila $\\varphi \\in \\Gamma$, maka $\\Gamma \\vdash \\varphi$. Buktinya: $\\{\\varphi\\}$ adalah himpunan bagian berhingga dari $\\Gamma$, dan tablo dengan asumsi $\\mathbb{F}\\varphi$ lalu $\\mathbb{T}\\varphi$ sudah tertutup tanpa satu aturan pun.",
+      "connectionNote": "Kalau “tanah harus kering tujuh hari” tertulis di papan aturan, tentu ia terturunkan dari papan itu."
+    },
+    {
+      "id": "tp-mono",
+      "kind": "Proposisi",
+      "label": "Monotonisitas",
+      "formula": "\\Gamma \\subseteq \\Delta, \\;\\; \\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Delta \\vdash \\varphi",
+      "summary": "Bila $\\Gamma \\subseteq \\Delta$ dan $\\Gamma \\vdash \\varphi$, maka $\\Delta \\vdash \\varphi$. Buktinya satu kalimat: setiap himpunan bagian berhingga dari $\\Gamma$ juga himpunan bagian berhingga dari $\\Delta$. Tablo tertutup yang lama tetap sah, karena ia tidak peduli pada anggota baru yang tidak dipakainya.",
+      "connectionNote": "Ceu Iroh menempel aturan baru dari pembeli. Pohon Ratih yang kemarin tetap tertutup."
+    },
+    {
+      "id": "tp-trans",
+      "kind": "Proposisi",
+      "label": "Transitivitas",
+      "formula": "\\Gamma \\vdash \\varphi, \\;\\; \\{\\varphi\\} \\cup \\Delta \\vdash \\psi \\;\\Longrightarrow\\; \\Gamma \\cup \\Delta \\vdash \\psi",
+      "summary": "Bila $\\Gamma \\vdash \\varphi$ dan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, maka $\\Gamma \\cup \\Delta \\vdash \\psi$. Ada tablo tertutup untuk $\\{\\mathbb{F}\\psi, \\mathbb{T}\\varphi, \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_n\\}$ dengan $\\chi_i \\in \\Delta$, dan tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\theta_1, \\dots, \\mathbb{T}\\theta_m\\}$ dengan $\\theta_j \\in \\Gamma$. Mulailah dari asumsi $\\mathbb{F}\\psi$, semua $\\mathbb{T}\\chi_i$, dan semua $\\mathbb{T}\\theta_j$, lalu pakai aturan potong pada $\\varphi$. Cabang $\\mathbb{T}\\varphi$ diselesaikan dengan tablo pertama, cabang $\\mathbb{F}\\varphi$ dengan tablo kedua.",
+      "connectionNote": "Pohon Abah membuktikan “gentong boleh masuk tungku”, pohon Ratih memakainya untuk “pesanan bisa dikirim Jumat”. Satu potongan menyatukan keduanya."
+    },
+    {
+      "id": "tp-trans-ex",
+      "kind": "Contoh",
+      "label": "Contoh: Dua Tablo Disambung di $p_1$",
+      "formula": "\\begin{array}{c} 1.\\; \\mathbb{F}p_2 \\quad 2.\\; \\mathbb{T}p_0 \\quad 3.\\; \\mathbb{T}(p_0 \\to p_1) \\quad 4.\\; \\mathbb{T}(p_1 \\to p_2) \\\\ \\begin{array}{c|c} 5.\\; \\mathbb{T}p_1 \\;\\; (\\mathrm{Cut}) & 5.\\; \\mathbb{F}p_1 \\;\\; (\\mathrm{Cut}) \\\\ \\begin{array}{c|c} \\mathbb{F}p_1 & \\mathbb{T}p_2 \\\\ \\otimes & \\otimes \\end{array} \\;(\\mathbb{T}{\\to}\\,4) & \\begin{array}{c|c} \\mathbb{F}p_0 & \\mathbb{T}p_1 \\\\ \\otimes & \\otimes \\end{array} \\;(\\mathbb{T}{\\to}\\,3) \\end{array} \\end{array}",
+      "summary": "Pengayaan di luar naskah. Dari $\\{p_0, p_0 \\to p_1\\} \\vdash p_1$ dan $\\{p_1, p_1 \\to p_2\\} \\vdash p_2$ kita peroleh $\\{p_0, p_0 \\to p_1, p_1 \\to p_2\\} \\vdash p_2$. Aturan potong pada $p_1$ membuat dua cabang. Di cabang $\\mathbb{T}p_1$, sisa tablo kedua ditempelkan. Di cabang $\\mathbb{F}p_1$, sisa tablo pertama ditempelkan. Keempat cabang akhirnya tertutup.",
+      "connectionNote": "Di Tangkal Hawu, dua menara kecil disambung di satu bilik bercabang, dan semua jendelanya padam."
+    },
+    {
+      "id": "tp-trans-cons",
+      "kind": "Penjelasan",
+      "label": "Akibat Transitivitas",
+      "formula": "\\Gamma \\vdash \\varphi, \\; \\varphi \\vdash \\psi \\;\\Rightarrow\\; \\Gamma \\vdash \\psi; \\qquad \\varphi_1, \\dots, \\varphi_n \\vdash \\psi, \\; \\Gamma \\vdash \\varphi_i \\text{ untuk setiap } i \\;\\Rightarrow\\; \\Gamma \\vdash \\psi",
+      "summary": "Khususnya, bila $\\Gamma \\vdash \\varphi$ dan $\\varphi \\vdash \\psi$, maka $\\Gamma \\vdash \\psi$. Juga, bila $\\varphi_1, \\dots, \\varphi_n \\vdash \\psi$ dan $\\Gamma \\vdash \\varphi_i$ untuk setiap $i$, maka $\\Gamma \\vdash \\psi$. Hasil yang sudah terbukti boleh dipakai sebagai batu loncatan, tanpa harus diulang dari awal.",
+      "connectionNote": "Ratih tak perlu menggambar ulang pohon Abah. Ia cukup tahu pohon itu ada, lalu menyambungnya."
+    },
+    {
+      "id": "tp-explode",
+      "kind": "Proposisi",
+      "label": "Tak Konsisten berarti Menurunkan Segalanya",
+      "formula": "\\Gamma \\text{ tak konsisten} \\iff \\Gamma \\vdash \\varphi \\text{ untuk setiap formula } \\varphi",
+      "summary": "$\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap formula $\\varphi$. Naskah menjadikan buktinya latihan. Arah ke kanan: tablo tertutup untuk beberapa $\\mathbb{T}\\psi_i$ tetap tertutup bila $\\mathbb{F}\\varphi$ ditambahkan sebagai asumsi. Arah ke kiri: pilih $\\varphi$ yang cocok, misalnya $p_0 \\land \\lnot p_0$, lalu pakai aturan potong. Rinciannya ada di bagian Pelajari dan ditandai sebagai pengayaan.",
+      "connectionNote": "Dari tiga catatan yang bertengkar, Kang Ujang bisa “membuktikan” bahwa gentong bisa terbang ke Jatiluhur."
+    },
+    {
+      "id": "tp-compact",
+      "kind": "Proposisi",
+      "label": "Kekompakan",
+      "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\text{ada } \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga dengan } \\Gamma_0 \\vdash \\varphi; \\qquad \\text{setiap } \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga konsisten} \\Rightarrow \\Gamma \\text{ konsisten}",
+      "summary": "Pertama, bila $\\Gamma \\vdash \\varphi$, ada himpunan bagian berhingga $\\Gamma_0 \\subseteq \\Gamma$ dengan $\\Gamma_0 \\vdash \\varphi$: tablo tertutup yang membuktikan $\\Gamma \\vdash \\varphi$ hanya memakai $\\Gamma_0 = \\{\\psi_1, \\dots, \\psi_n\\}$, jadi tablo yang sama menunjukkan $\\Gamma_0 \\vdash \\varphi$. Kedua, bila setiap himpunan bagian berhingga dari $\\Gamma$ konsisten, $\\Gamma$ konsisten: bila $\\Gamma$ tak konsisten, tablo tertutupnya hanya memakai berhingga banyak anggota, dan himpunan berhingga itu tak konsisten.",
+      "connectionNote": "Buku tungku tak berujung, tetapi setiap pohon yang tertutup hanya berutang pada beberapa halamannya."
+    },
+    {
+      "id": "tp-open",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Satu Tablo Terbuka Belum Cukup",
+      "formula": "\\Gamma \\nvdash \\varphi \\iff \\text{tidak ada } \\textit{satu pun } \\text{tablo tertutup untuk } \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots\\}, \\; \\psi_i \\in \\Gamma",
+      "summary": "Pengayaan di luar naskah. Definisi keterturunan dan ketakkonsistenan berbunyi “ada tablo tertutup”. Jadi untuk menunjukkan $\\Gamma \\vdash \\varphi$, satu tablo tertutup sudah cukup. Tetapi untuk menunjukkan $\\Gamma \\nvdash \\varphi$, atau bahwa $\\Gamma$ konsisten, kita harus yakin bahwa tidak ada satu pun tablo tertutup. Sebuah tablo yang kebetulan masih terbuka belum membuktikan apa-apa. Cara yang andal untuk itu datang dari teorema kesehatan.",
+      "connectionNote": "Pohon Kang Ujang yang setengah jadi masih punya jendela menyala. Itu tidak berarti klaimnya gagal, hanya pohonnya belum selesai."
+    },
+    {
+      "id": "tp-exercise",
+      "kind": "Latihan",
+      "label": "Latihan: Buktikan Proposisi Ketakkonsistenan",
+      "formula": "\\text{Buktikan: } \\Gamma \\text{ tak konsisten} \\iff \\Gamma \\vdash \\varphi \\text{ untuk setiap } \\varphi",
+      "summary": "Latihan dari naskah: buktikan bahwa $\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap formula $\\varphi$. Latihan tambahan di luar naskah: tunjukkan $\\vdash \\lnot(p_0 \\land \\lnot p_0)$ dengan tablo, dan tunjukkan bahwa bila $\\vdash \\varphi$ maka $\\Gamma \\vdash \\varphi$ untuk setiap $\\Gamma$.",
+      "connectionNote": "Ratih menulis ketiga soal ini di halaman belakang buku tungku, untuk murid Abah berikutnya."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Proposisional · Bab 11 · Topik 05",
+    "headline": "Ketika Setiap Kemungkinan Salah Sudah Padam",
+    "subheadline": "Di Anjun, Plered, kampung gerabah di Purwakarta, sebuah pesanan besar menunggu dan papan aturan bengkel penuh catatan. Ratih, siswi SMK kriya keramik, tidak menebak-nebak. Ia mencabut segelintir aturan, menaruh klaim yang hendak diuji di puncak sebagai mungkin salah, dan menelusuri setiap cabang sampai buntu. Di topik ini kamu belajar tiga gagasan teori bukti untuk tablo: kapan sebuah formula disebut teorema, kapan ia terturunkan dari sebuah himpunan, dan kapan sebuah himpunan tak konsisten. Kamu juga akan bisa memperluas premis tanpa merusak bukti, menyambung dua tablo dengan aturan potong, dan meringkas bukti dari kumpulan tak hingga menjadi segelintir premis.",
+    "heroImage": "/images/gagasan-teori-bukti-tablo/hero.webp",
+    "takeaways": [
+      {
+        "title": "Teorema: semua cara salah tertutup",
+        "detail": "$\\vdash \\varphi$ berarti ada tablo tertutup untuk $\\mathbb{F}\\varphi$ saja. Setiap kemungkinan $\\varphi$ salah sudah disingkirkan tanpa premis apa pun."
+      },
+      {
+        "title": "Keterturunan: segelintir premis di puncak",
+        "detail": "$\\Gamma \\vdash \\varphi$ berarti ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Hanya berhingga banyak premis yang dipakai."
+      },
+      {
+        "title": "Tak konsisten: aturan saling menutup",
+        "detail": "$\\Gamma$ tak konsisten bila beberapa anggotanya, semuanya bertanda $\\mathbb{T}$, sudah punya tablo tertutup. Himpunan yang tidak begitu disebut konsisten."
+      },
+      {
+        "title": "Tiga sifat dasar",
+        "detail": "Refleksivitas: anggota $\\Gamma$ terturunkan dari $\\Gamma$. Monotonisitas: menambah premis tak menggugurkan bukti. Transitivitas: dua tablo tertutup disambung dengan aturan potong."
+      },
+      {
+        "title": "Tak konsisten menurunkan segalanya",
+        "detail": "$\\Gamma$ tak konsisten tepat bila $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$. Aturan yang bertengkar bisa “membuktikan” apa saja."
+      },
+      {
+        "title": "Kekompakan, dan janji berikutnya",
+        "detail": "Bukti dari kumpulan tak hingga selalu cukup memakai bagian berhingganya. Gagasan bukti ini ternyata berimpit dengan gagasan semantik, dan itulah isi teorema kesehatan dan kelengkapan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Dua Aturan Sekolah yang Bertabrakan",
+      "body": "Di sebuah sekolah, papan pengumuman memuat dua aturan. Aturan pertama: setiap hari sekolah, siswa wajib memakai seragam putih abu-abu. Aturan kedua, ditempel belakangan oleh panitia lain: setiap hari Jumat, siswa wajib memakai batik, bukan seragam putih abu-abu. Kamis malam, seorang siswa memandangi lemarinya dan bingung. Apa pun yang ia pakai besok, ia melanggar salah satu aturan.\nMasalahnya bukan pada si siswa. Masalahnya pada papan aturan itu. Dua aturan tadi, bersama kenyataan bahwa Jumat adalah hari sekolah, tidak mungkin dipatuhi bersamaan. Dan papan aturan yang bertengkar punya akibat yang lucu sekaligus berbahaya: seorang guru yang pandai berdalih bisa “membuktikan” bahwa siapa pun bersalah, apa pun yang ia lakukan.\nBagaimana kita tahu, dengan pasti dan tanpa debat, bahwa sebuah kesimpulan memang mengikuti dari aturan-aturan? Dan bagaimana kita tahu sebuah papan aturan bertengkar dengan dirinya sendiri? Logika menjawabnya dengan pohon sangkalan, yaitu tablo. Kesimpulan mengikuti dari aturan bila setiap cara kesimpulan itu salah, di bawah aturan-aturan itu, berujung buntu. Papan aturan bertengkar bila aturan-aturannya sendiri sudah membuat setiap cabang buntu."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: teorema ↔ keterturunan dari Γ",
+      "initialTex": "\\vdash \\varphi \\iff \\text{ada tablo tertutup untuk } \\{\\mathbb{F}\\varphi\\} \\qquad (\\text{tanpa premis})",
+      "swappedTex": "\\Gamma \\vdash \\varphi \\iff \\text{ada tablo tertutup untuk } \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}, \\;\\; \\psi_i \\in \\Gamma"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Musim Pesanan di Anjun",
+        "title": "Tungku-Tungku di Kampung Gerabah",
+        "analogy": "Di Desa Anjun, Kecamatan Plered, Purwakarta, hampir setiap halaman rumah punya jemuran gerabah. Gentong, guci, pot bunga, dan celengan berderet mengering di bawah matahari, sebelum masuk tungku bata yang asapnya naik di sela pohon pisang. Ceu Iroh punya bengkel gerabah kecil di ujung gang. Bulan ini ia menerima pesanan besar: seratus dua puluh gentong berglasir hijau untuk sebuah hotel. Abah Odon, ahli tungku tua yang sudah membakar gerabah sejak muda, mengawasi setiap pembakaran dan mencatatnya di buku tungku yang tebal. Ratih, kemenakan Ceu Iroh yang duduk di kelas sebelas SMK jurusan kriya keramik, membantu sepulang sekolah. Di ujung kampung berdiri Tangkal Hawu, menara tungku baru milik koperasi: tungku terakota bertingkat yang bercabang seperti pohon, setiap bilik bakarnya berjendela kecil yang menyala bila apinya hidup.",
+        "explanation": "Bab ini, Tablo, menyajikan sistem derivasi tablo bertanda untuk logika proposisional. Di topik-topik sebelumnya kita sudah mengenal formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, aturan untuk setiap penghubung, aturan potong, bentuk resmi sebuah tablo, dan contoh-contoh tablo yang tertutup.\nTopik ini memakai semua itu untuk mendefinisikan tiga gagasan yang menjadi inti setiap sistem derivasi. Teorema: formula yang terbukti tanpa premis. Keterturunan: formula yang terbukti dari sebuah himpunan premis. Konsistensi: himpunan premis yang tidak saling menutup.\nSesudah mendefinisikannya, kita membuktikan sifat-sifat dasarnya: refleksivitas, monotonisitas, transitivitas, hubungan ketakkonsistenan dengan menurunkan segalanya, dan kekompakan. Sifat-sifat ini akan dipakai terus sampai pembuktian teorema kesehatan dan kelengkapan.",
+        "formula": "\\vdash \\varphi, \\qquad \\Gamma \\vdash \\varphi, \\qquad \\Gamma \\text{ konsisten}",
+        "formulaCaption": "Tiga gagasan teori bukti yang didefinisikan lewat tablo tertutup.",
+        "image": "/images/gagasan-teori-bukti-tablo/hero.webp",
+        "imageCaption": "Senja di Anjun, Plered: jemuran gentong di halaman, asap tungku bata, dan Tangkal Hawu, menara tungku terakota bercabang yang jendela-jendela biliknya mulai menyala emas."
+      },
+      {
+        "id": "sec-twin",
+        "badge": "Gagasan · Kembaran dari Sisi Bukti",
+        "title": "Mengetuk Gentong, Menggambar Pohon",
+        "analogy": "Abah Odon menilai sebuah gentong dengan mengetuknya. Bunyi yang nyaring berarti utuh; bunyi yang sumbang berarti ada retak tersembunyi. Ia juga menerawang dindingnya ke arah matahari. Itulah cara Abah memeriksa dunia: melihat langsung keadaan benda. Ratih punya cara lain. Ia tidak mengetuk apa pun. Ia menulis klaim di papan tulis bengkel, mencabut beberapa keping aturan dari papan aturan, lalu menggambar pohon yang bercabang ke bawah sampai setiap cabangnya buntu. Abah memeriksa keadaan; Ratih memeriksa bentuk tulisan. Dua cara yang tampak tak bersaudara.",
+        "explanation": "Kita sudah mendefinisikan sejumlah gagasan semantik yang penting: tautologi (formula yang benar di setiap valuasi), konsekuensi semantik $\\Gamma \\vDash \\varphi$, dan keterpenuhan. Semuanya didefinisikan dengan bertanya tentang valuasi, yaitu cara memberi nilai benar atau salah kepada variabel proposisi.\nKini kita mendefinisikan gagasan-gagasan teori bukti yang bersesuaian dengannya. Gagasan-gagasan ini tidak didefinisikan dengan merujuk pada terpenuhinya formula oleh valuasi. Ia didefinisikan dengan merujuk pada keberadaan tablo tertutup tertentu.\nPasangannya begini. Kembaran tautologi adalah teorema, $\\vdash \\varphi$. Kembaran konsekuensi semantik adalah keterturunan, $\\Gamma \\vdash \\varphi$. Kembaran keterpenuhan adalah konsistensi. Perhatikan lambangnya: $\\vDash$ dengan dua garis untuk semantik, $\\vdash$ dengan satu garis untuk bukti.",
+        "formula": "\\underbrace{\\vDash \\varphi, \\;\\; \\Gamma \\vDash \\varphi, \\;\\; \\Gamma \\text{ terpenuhkan}}_{\\text{lewat valuasi}} \\qquad \\underbrace{\\vdash \\varphi, \\;\\; \\Gamma \\vdash \\varphi, \\;\\; \\Gamma \\text{ konsisten}}_{\\text{lewat tablo tertutup}}",
+        "formulaCaption": "Gagasan semantik bertanya tentang valuasi; gagasan teori bukti bertanya tentang keberadaan tablo tertutup."
+      },
+      {
+        "id": "sec-coincide",
+        "badge": "Gagasan · Dua Jalan yang Berimpit",
+        "title": "Ketukan Abah dan Pohon Ratih Selalu Sepakat",
+        "analogy": "Sudah berbulan-bulan Ratih menguji klaim tentang pembakaran dengan pohonnya, dan Abah mengujinya dengan pengalamannya sendiri tentang apa yang mungkin terjadi di tungku. Anehnya, mereka tak pernah berselisih. Setiap klaim yang pohon Ratih tutup rapat, Abah juga yakin tak mungkin keliru. Setiap klaim yang Abah anggap tak terbantahkan, Ratih selalu berhasil menutup pohonnya. “Kebetulan saja,” kata Kang Ujang, sopir pengantar tanah liat. Ratih menggeleng. Gurunya pernah berkata bahwa kesepakatan itu bukan kebetulan, dan bahwa ada teorema yang menjaminnya.",
+        "explanation": "Gagasan semantik dan gagasan teori bukti didefinisikan dengan cara yang sama sekali berbeda. Yang satu tentang semua valuasi yang mungkin, jumlahnya bisa sangat banyak. Yang lain tentang keberadaan sebuah pohon berhingga yang dibangun dengan aturan-aturan sintaksis.\nNaskah menyebut sebuah penemuan penting: gagasan-gagasan ini ternyata berimpit. Formula yang terturunkan dari $\\Gamma$ tepat formula yang menjadi konsekuensi semantik dari $\\Gamma$, dan himpunan yang konsisten tepat himpunan yang terpenuhkan.\nBahwa keduanya berimpit adalah isi dua teorema besar. Teorema kesehatan menjamin arah pertama: yang terturunkan pasti konsekuensi semantik. Teorema kelengkapan menjamin arah kedua: setiap konsekuensi semantik pasti terturunkan. Keduanya belum dibuktikan di sini. Yang kita lakukan sekarang adalah menyiapkan definisi-definisi yang akan mereka hubungkan.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\overset{\\text{kesehatan}}{\\Longrightarrow}\\; \\Gamma \\vDash \\varphi \\qquad \\Gamma \\vDash \\varphi \\;\\overset{\\text{kelengkapan}}{\\Longrightarrow}\\; \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Dua jalan yang tampak berbeda ternyata sampai di tempat yang sama. Itu yang akan dibuktikan kelak."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Ingatan · Tablo Tertutup",
+        "title": "Jendela yang Padam di Tangkal Hawu",
+        "analogy": "Pada malam festival gerabah, koperasi menyalakan Tangkal Hawu sebagai pertunjukan cahaya. Ratih yang mengatur lampunya. Bilik paling atas menyala lebih dulu. Dari sana cahaya turun ke bilik-bilik di bawahnya, kadang lurus, kadang bercabang dua. Setiap kali sebuah cabang sampai pada pasangan yang mustahil, misalnya “glasir sudah matang” sekaligus “glasir belum matang”, Ratih memadamkan jendela di ujung cabang itu, dan bilik itu berubah gelap kebiruan. Penonton bersorak ketika jendela terakhir padam. Itu tanda klaim di puncak sudah tak punya satu pun jalan untuk salah.",
+        "explanation": "Mari mengingat bahan-bahan kita. Sebuah tablo adalah pohon berhingga dari formula bertanda. Formula bertanda adalah pasangan nilai kebenaran dan formula: $\\mathbb{T}\\varphi$, dibaca “$\\varphi$ mungkin benar”, atau $\\mathbb{F}\\varphi$, dibaca “$\\varphi$ mungkin salah”. Asumsi diletakkan di puncak pohon, satu di bawah yang lain. Setiap formula bertanda yang lain dihasilkan oleh sebuah aturan dari formula bertanda di atasnya pada cabang yang sama.\nSebuah cabang tertutup bila ia memuat $\\mathbb{T}\\psi$ dan $\\mathbb{F}\\psi$ untuk suatu formula $\\psi$. Cabang yang tidak tertutup disebut terbuka. Tablo tertutup bila setiap cabangnya tertutup.\nSetiap cabang menggambarkan satu kemungkinan gabungan, dan cabang tertutup berarti kemungkinan itu sudah disingkirkan. Jadi tablo tertutup menyingkirkan semua kemungkinan untuk membuat setiap asumsi $\\mathbb{T}$ benar dan setiap asumsi $\\mathbb{F}$ salah sekaligus. Kita menandai cabang tertutup dengan $\\otimes$.",
+        "formula": "\\text{cabang tertutup} \\iff \\text{memuat } \\mathbb{T}\\psi \\text{ dan } \\mathbb{F}\\psi; \\qquad \\text{tablo tertutup} \\iff \\text{semua cabangnya } \\otimes",
+        "formulaCaption": "Tablo tertutup berarti tak ada satu pun kemungkinan yang tersisa untuk membuat semua asumsinya berlaku."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Definisi · Teorema",
+        "title": "Klaim yang Tak Butuh Satu Aturan Pun",
+        "analogy": "Suatu pagi Kang Ujang menurunkan tanah liat dari bak mobilnya dan bertanya iseng, “Neng, tanah ini sudah kering atau belum?” Ratih tertawa. “Kang, yang pasti benar cuma satu: tanah ini sudah kering atau belum kering.” Kang Ujang mengernyit. “Itu mah semua orang juga tahu.” “Justru itu,” kata Ratih. “Kalimat itu tidak perlu satu pun aturan dari papan bengkel. Coba Akang bayangkan kalimat itu salah. Berarti tanahnya tidak kering, dan juga tidak belum kering. Tidak belum kering artinya kering. Jadi tanahnya kering dan tidak kering sekaligus. Buntu.”",
+        "explanation": "Definisi pertama naskah. Sebuah formula $\\varphi$ disebut teorema bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$. Kita menulis $\\vdash \\varphi$ bila $\\varphi$ teorema, dan $\\nvdash \\varphi$ bila bukan.\nIngat arti “tablo tertutup untuk $\\varphi$”: tablo tertutup yang asumsinya hanya $\\mathbb{F}\\varphi$. Kita mulai dengan mengandaikan $\\varphi$ mungkin salah. Lalu kita menelusuri semua cara andaian itu bisa terwujud. Bila semua cara itu berujung buntu, andaian itu tak mungkin terwujud. Tak ada valuasi yang membuat $\\varphi$ salah, sebagaimana sudah kita lihat di topik pertama bab ini.\nTeorema adalah kembaran tautologi dari sisi bukti. Bedanya, kita tidak memeriksa valuasi satu per satu. Kita hanya menunjukkan sebuah pohon berhingga.",
+        "formula": "\\vdash \\varphi \\iff \\text{ada tablo tertutup dengan asumsi tunggal } \\mathbb{F}\\varphi; \\qquad \\nvdash \\varphi \\text{ bila tidak ada}",
+        "formulaCaption": "Teorema: setiap kemungkinan formula itu salah sudah tertutup, tanpa premis."
+      },
+      {
+        "id": "sec-theorem-ex",
+        "badge": "Contoh · Kering atau Belum Kering",
+        "title": "Empat Baris untuk Sebuah Teorema",
+        "analogy": "Ratih menggambar pohonnya di papan tulis kecil yang tergantung di dinding bengkel, di samping rak cetakan. Baris pertama: kalimat Kang Ujang, bertanda salah. Baris kedua dan ketiga turun lurus, karena “atau” yang salah berarti kedua bagiannya salah. Baris keempat datang dari “tidak” yang salah. Lalu ia melingkari baris dua dan baris empat. “Lihat, Kang. Yang satu bilang tanahnya mungkin tidak kering, yang satu bilang mungkin kering. Cabangnya cuma satu, dan cabang itu buntu.” Kang Ujang menatap papan itu lama. “Jadi Neng membuktikan sesuatu yang semua orang sudah tahu?” “Iya, Kang. Tapi sekarang kita tahu kenapa.”",
+        "explanation": "Pengayaan di luar naskah, untuk melihat definisi teorema bekerja. Kita tunjukkan $\\vdash p_0 \\lor \\lnot p_0$, dengan $p_0$ dibaca “tanah ini sudah kering”.\nBaris 1 adalah asumsi $\\mathbb{F}(p_0 \\lor \\lnot p_0)$. Aturan $\\mathbb{F}{\\lor}$ tidak membelah pohon. Ia menambahkan $\\mathbb{F}p_0$ dan $\\mathbb{F}\\lnot p_0$ di cabang yang sama, sebagai baris 2 dan 3. Aturan $\\mathbb{F}{\\lnot}$ pada baris 3 memberi $\\mathbb{T}p_0$ sebagai baris 4.\nCabang satu-satunya kini memuat $\\mathbb{F}p_0$ dan $\\mathbb{T}p_0$, jadi tertutup. Tablonya tertutup, dan asumsinya hanya $\\mathbb{F}(p_0 \\lor \\lnot p_0)$. Maka $p_0 \\lor \\lnot p_0$ adalah teorema.\nPerhatikan cara mencatat: di sebelah kanan setiap baris kita tulis aturan dan nomor baris asalnya, misalnya $\\mathbb{F}{\\lor}\\;1$.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}(p_0 \\lor \\lnot p_0) & \\text{asumsi} \\\\ 2. & \\mathbb{F}p_0 & \\mathbb{F}{\\lor}\\; 1 \\\\ 3. & \\mathbb{F}\\lnot p_0 & \\mathbb{F}{\\lor}\\; 1 \\\\ 4. & \\mathbb{T}p_0 & \\mathbb{F}{\\lnot}\\; 3 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Tablo tertutup untuk $p_0 \\lor \\lnot p_0$: satu cabang, buntu di baris 2 dan 4."
+      },
+      {
+        "id": "sec-deriv",
+        "badge": "Definisi · Keterturunan",
+        "title": "Tiga Keping dari Papan Aturan",
+        "analogy": "Papan aturan bengkel Ceu Iroh adalah selembar papan kayu besar di dinding, penuh keping-keping terakota kecil yang digantung di paku. Setiap keping memuat satu aturan yang dulu didiktekan Abah Odon: tentang lama pengeringan, tentang kayu bakar, tentang glasir. Sore itu Ceu Iroh bertanya, “Ratih, bisa dipastikan gentong-gentong ini boleh masuk tungku besok?” Ratih tidak membaca seluruh papan. Ia mencabut dua keping saja, menaruhnya di meja, lalu menulis di papan tulis: di puncak, “gentong boleh masuk tungku” bertanda mungkin salah; di bawahnya, isi kedua keping itu bertanda mungkin benar. “Kalau semua cabangnya buntu,” katanya, “berarti klaim Ceu turun dari papan aturan.”",
+        "explanation": "Definisi kedua naskah. Sebuah formula $\\varphi$ terturunkan dari himpunan formula $\\Gamma$, ditulis $\\Gamma \\vdash \\varphi$, jika dan hanya jika ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ dan tablo tertutup untuk himpunan $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Bila $\\varphi$ tidak terturunkan dari $\\Gamma$, kita menulis $\\Gamma \\nvdash \\varphi$.\nCara membacanya: kita mengandaikan $\\varphi$ salah sementara beberapa premis $\\psi_i$ benar. Bila setiap cara mewujudkan andaian itu buntu, tak mungkin premis-premis itu benar sementara $\\varphi$ salah.\nTeorema adalah kasus tanpa premis. Kita juga menulis $\\psi_1, \\dots, \\psi_n \\vdash \\varphi$ untuk $\\{\\psi_1, \\dots, \\psi_n\\} \\vdash \\varphi$, dan $\\varphi \\vdash \\psi$ untuk $\\{\\varphi\\} \\vdash \\psi$.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\exists\\, \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma \\text{ dengan tablo tertutup untuk } \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}",
+        "formulaCaption": "Klaim di puncak bertanda salah, segelintir premis bertanda benar, dan setiap cabang harus buntu.",
+        "image": "/images/gagasan-teori-bukti-tablo/section-tungku.webp",
+        "imageCaption": "Papan aturan bengkel penuh keping terakota di paku-paku; dua keping sudah dicabut dan diletakkan di meja, di depan menara tungku kecil yang semua jendelanya padam kebiruan."
+      },
+      {
+        "id": "sec-finite",
+        "badge": "Penjelasan · Segelintir yang Berhingga",
+        "title": "Papan Boleh Penuh, Pohon Tetap Kecil",
+        "analogy": "Ceu Iroh heran. “Kenapa cuma dua keping, Ratih? Papan kita ada ratusan.” Ratih menunjuk papan tulisnya yang sudah hampir penuh. “Ceu, pohonnya harus selesai. Kalau semua keping Ceu taruh di puncak, papan tulisnya tak akan cukup, dan buku tungku Abah malah tak pernah selesai ditulis.” Abah Odon, yang sedang menyapu abu tungku di ambang pintu, tertawa kecil. “Buku tungku itu memang tak akan selesai. Selama tungku masih menyala, halamannya bertambah.”",
+        "explanation": "Mengapa definisi keterturunan meminta himpunan bagian yang berhingga?\nKarena tablo adalah pohon berhingga. Definisi tablo dari topik sebelumnya meminta asumsi-asumsinya berderet di puncak pohon, satu di bawah yang lain. Pohon berhingga hanya bisa memuat berhingga banyak asumsi.\nPadahal himpunan $\\Gamma$ boleh tak hingga. Bila kita ingin berkata “$\\varphi$ terturunkan dari $\\Gamma$”, kita tidak mungkin menaruh semua anggota $\\Gamma$ di puncak. Maka definisinya cukup meminta: ada beberapa anggota $\\Gamma$, berhingga banyaknya, yang bersama $\\mathbb{F}\\varphi$ menutup sebuah tablo.\nAkibatnya, setiap bukti dari $\\Gamma$ hanya berutang kepada segelintir anggota $\\Gamma$. Anggota yang lain tidak ikut, dan tidak mengganggu. Pengamatan sederhana ini nanti menjadi bukti kekompakan dan monotonisitas.",
+        "formula": "\\Gamma = \\{\\gamma_0, \\gamma_1, \\gamma_2, \\dots\\} \\text{ boleh tak hingga}; \\qquad \\text{tablo memakai } \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma \\text{ saja}",
+        "formulaCaption": "Himpunan premisnya boleh tak berujung; asumsi sebuah tablo selalu berhingga."
+      },
+      {
+        "id": "sec-deriv-ex",
+        "badge": "Contoh · Kering Tujuh Hari",
+        "title": "Dua Cabang, Dua Kali Buntu",
+        "analogy": "Dua keping yang Ratih pakai berbunyi: “Kalau tanah sudah kering angin tujuh hari, gentong boleh masuk tungku” dan, dari catatan jemur di buku tungku, “Tanah gentong pesanan sudah kering angin tujuh hari.” Klaim Ceu Iroh: “Gentong boleh masuk tungku.” Ratih menaruh klaim itu sebagai mungkin salah. Aturan “kalau–maka” yang benar membelah pohon: entah tanahnya belum kering, entah gentongnya boleh masuk. Cabang kiri bertabrakan dengan catatan jemur. Cabang kanan bertabrakan dengan andaian di puncak. “Dua-duanya buntu, Ceu. Gentongnya boleh masuk.”",
+        "explanation": "Pengayaan di luar naskah. Misalkan $p_0$ dibaca “tanah sudah kering angin tujuh hari” dan $p_1$ dibaca “gentong boleh masuk tungku”. Kita tunjukkan $\\{p_0 \\to p_1, p_0\\} \\vdash p_1$.\nAsumsinya tiga: $\\mathbb{F}p_1$, $\\mathbb{T}(p_0 \\to p_1)$, dan $\\mathbb{T}p_0$. Aturan $\\mathbb{T}{\\to}$ pada baris 2 membelah cabang menjadi dua: $\\mathbb{F}p_0$ di kiri dan $\\mathbb{T}p_1$ di kanan.\nCabang kiri memuat $\\mathbb{T}p_0$ (baris 3) dan $\\mathbb{F}p_0$, jadi tertutup. Cabang kanan memuat $\\mathbb{F}p_1$ (baris 1) dan $\\mathbb{T}p_1$, jadi tertutup. Semua cabang tertutup.\nHimpunan $\\{p_0 \\to p_1, p_0\\}$ berhingga dan merupakan himpunan bagian dari dirinya sendiri. Bila papan aturan $\\Gamma$ memuat kedua keping itu, tablo yang sama juga menunjukkan $\\Gamma \\vdash p_1$.",
+        "formula": "\\begin{array}{c} 1.\\; \\mathbb{F}p_1 \\quad 2.\\; \\mathbb{T}(p_0 \\to p_1) \\quad 3.\\; \\mathbb{T}p_0 \\\\ \\begin{array}{c|c} 4.\\; \\mathbb{F}p_0 \\;\\; (\\mathbb{T}{\\to}\\,2) & 4.\\; \\mathbb{T}p_1 \\;\\; (\\mathbb{T}{\\to}\\,2) \\\\ \\otimes \\;(3, 4) & \\otimes \\;(1, 4) \\end{array} \\end{array}",
+        "formulaCaption": "Tablo tertutup untuk $\\{\\mathbb{F}p_1, \\mathbb{T}(p_0 \\to p_1), \\mathbb{T}p_0\\}$, jadi $\\{p_0 \\to p_1, p_0\\} \\vdash p_1$."
+      },
+      {
+        "id": "sec-cons",
+        "badge": "Definisi · Konsisten dan Tak Konsisten",
+        "title": "Pohon yang Buntu Tanpa Ditanya",
+        "analogy": "Seminggu kemudian, pembeli dari hotel mengirim catatan tambahan, dan Ceu Iroh menempelkannya di papan aturan. Ratih ingin memeriksa apakah papan itu masih rukun. Kali ini ia tidak menaruh klaim apa pun di puncak. Ia hanya mencabut beberapa keping, menaruh semuanya bertanda mungkin benar, dan menurunkan pohonnya. Bila papan aturan itu rukun, setidaknya satu cabang harus tetap menyala, sebab pasti ada satu cara memenuhi semua aturan itu bersama-sama. Bila semua cabang padam, berarti keping-keping itu sendiri sudah saling meniadakan.",
+        "explanation": "Definisi ketiga naskah. Himpunan formula $\\Gamma$ tak konsisten jika dan hanya jika ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Bila $\\Gamma$ tidak tak konsisten, kita katakan $\\Gamma$ konsisten.\nBandingkan dengan keterturunan. Di sana puncak pohon memuat satu klaim bertanda $\\mathbb{F}$. Di sini tidak ada. Semua asumsi bertanda $\\mathbb{T}$, dan tablonya tetap tertutup. Artinya, mengandaikan beberapa anggota $\\Gamma$ benar bersama-sama saja sudah mustahil.\nKonsistensi adalah kembaran keterpenuhan dari sisi bukti. Perhatikan bentuk logikanya: $\\Gamma$ konsisten berarti untuk setiap himpunan bagian berhingga $\\{\\psi_1, \\dots, \\psi_n\\}$, tidak ada tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$.",
+        "formula": "\\Gamma \\text{ tak konsisten} \\iff \\exists\\, \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma \\text{ dengan tablo tertutup untuk } \\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}",
+        "formulaCaption": "Tak konsisten: beberapa anggota $\\Gamma$, semuanya diandaikan benar, sudah menutup setiap cabang."
+      },
+      {
+        "id": "sec-incons-ex",
+        "badge": "Contoh · Tiga Catatan yang Bertengkar",
+        "title": "Dibakar Sekali, Dua Kali, atau Tidak Sama Sekali",
+        "analogy": "Tiga keping yang Ratih cabut berbunyi begini. Keping Abah: “Gentong pesanan dibakar sekali atau dua kali.” Keping Ceu Iroh, ditulis waktu tergesa-gesa: “Gentong pesanan jangan dibakar sekali, nanti glasirnya mentah.” Catatan pembeli: “Gentong pesanan jangan dibakar dua kali, nanti glasir hijaunya gosong.” Ratih menaruh ketiganya bertanda mungkin benar. Dua keping “jangan” turun menjadi “dibakar sekali” bertanda salah dan “dibakar dua kali” bertanda salah. Keping Abah membelah pohon menjadi dua cabang, dan keduanya langsung padam. Ceu Iroh terdiam lama. “Jadi aturan kita sendiri yang mustahil?”",
+        "explanation": "Pengayaan di luar naskah. Misalkan $p_3$ dibaca “gentong pesanan dibakar sekali” dan $p_4$ dibaca “gentong pesanan dibakar dua kali”. Kita tunjukkan $\\{p_3 \\lor p_4, \\lnot p_3, \\lnot p_4\\}$ tak konsisten.\nAsumsinya $\\mathbb{T}(p_3 \\lor p_4)$, $\\mathbb{T}\\lnot p_3$, $\\mathbb{T}\\lnot p_4$. Aturan $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}p_3$ dari baris 2 dan $\\mathbb{F}p_4$ dari baris 3. Aturan $\\mathbb{T}{\\lor}$ pada baris 1 membelah pohon: $\\mathbb{T}p_3$ di kiri, $\\mathbb{T}p_4$ di kanan. Cabang kiri memuat $\\mathbb{T}p_3$ dan $\\mathbb{F}p_3$; cabang kanan memuat $\\mathbb{T}p_4$ dan $\\mathbb{F}p_4$. Keduanya tertutup.\nPerhatikan bahwa tak satu pun dari ketiga formula itu berbentuk $\\psi$ dan $\\lnot\\psi$ secara terang-terangan. Ketakkonsistenan sering bersembunyi, dan baru tampak setelah pohonnya digambar.",
+        "formula": "\\begin{array}{c} 1.\\; \\mathbb{T}(p_3 \\lor p_4) \\quad 2.\\; \\mathbb{T}\\lnot p_3 \\quad 3.\\; \\mathbb{T}\\lnot p_4 \\\\ 4.\\; \\mathbb{F}p_3 \\;\\; (\\mathbb{T}{\\lnot}\\,2) \\quad 5.\\; \\mathbb{F}p_4 \\;\\; (\\mathbb{T}{\\lnot}\\,3) \\\\ \\begin{array}{c|c} 6.\\; \\mathbb{T}p_3 \\;\\; (\\mathbb{T}{\\lor}\\,1) & 6.\\; \\mathbb{T}p_4 \\;\\; (\\mathbb{T}{\\lor}\\,1) \\\\ \\otimes & \\otimes \\end{array} \\end{array}",
+        "formulaCaption": "Tablo tertutup tanpa satu pun asumsi bertanda $\\mathbb{F}$: himpunan ketiga catatan itu tak konsisten."
+      },
+      {
+        "id": "sec-refl",
+        "badge": "Proposisi · Refleksivitas",
+        "title": "Keping yang Menjawab Dirinya Sendiri",
+        "analogy": "Kang Ujang mencoba menjebak Ratih. “Neng, buktikan dari papan aturan bahwa tanah harus kering angin tujuh hari.” Ratih menunjuk keping ketiga dari kiri. “Kang, itu tertulis di sana.” “Tapi buktikan pakai pohon.” Ratih menulis dua baris saja: “tanah harus kering tujuh hari” bertanda mungkin salah, lalu keping yang sama bertanda mungkin benar. Ia langsung menggambar tanda buntu di bawahnya. “Sudah, Kang. Pohonnya tertutup sebelum tumbuh.”",
+        "explanation": "Proposisi pertama naskah, refleksivitas: bila $\\varphi \\in \\Gamma$, maka $\\Gamma \\vdash \\varphi$.\nBukti dari naskah. Bila $\\varphi \\in \\Gamma$, maka $\\{\\varphi\\}$ adalah himpunan bagian berhingga dari $\\Gamma$, dan tablo dengan asumsi $\\mathbb{F}\\varphi$ lalu $\\mathbb{T}\\varphi$ tertutup.\nTablo ini tidak memakai satu aturan pun. Asumsi-asumsinya sendiri sudah memuat pasangan $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$. Topik tentang bentuk resmi tablo sudah menyebut kemungkinan ini: sederet asumsi saja sudah merupakan tablo, dan ia tertutup tepat bila asumsinya sudah memuat pasangan semacam itu.\nRefleksivitas terdengar remeh, dan memang begitu. Tetapi ia memastikan bahwa sistem bukti kita tidak aneh: apa yang diandaikan, boleh disimpulkan.",
+        "formula": "\\varphi \\in \\Gamma \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi: \\qquad \\begin{array}{rll} 1. & \\mathbb{F}\\varphi & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\varphi & \\text{asumsi} \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Dua asumsi yang saling meniadakan: tablo tertutup tanpa aturan."
+      },
+      {
+        "id": "sec-mono",
+        "badge": "Proposisi · Monotonisitas",
+        "title": "Keping Baru Tak Menggugurkan Pohon Lama",
+        "analogy": "Ceu Iroh khawatir. Ia baru menempel keping baru di papan aturan: “Gentong untuk hotel diberi cap koperasi di bagian bawah.” “Ratih, pohonmu kemarin masih berlaku? Papan aturannya sudah berubah.” Ratih tidak menggambar ulang apa pun. “Ceu, pohon kemarin hanya memakai dua keping, dan dua keping itu masih tergantung di papan. Keping baru tidak ikut ke pohon, jadi pohonnya tetap buntu di semua cabang.”",
+        "explanation": "Proposisi kedua naskah, monotonisitas: bila $\\Gamma \\subseteq \\Delta$ dan $\\Gamma \\vdash \\varphi$, maka $\\Delta \\vdash \\varphi$.\nBukti dari naskah, satu kalimat: setiap himpunan bagian berhingga dari $\\Gamma$ juga himpunan bagian berhingga dari $\\Delta$.\nMari kita urai. Karena $\\Gamma \\vdash \\varphi$, ada $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Karena $\\Gamma \\subseteq \\Delta$, himpunan $\\{\\psi_1, \\dots, \\psi_n\\}$ juga termuat di $\\Delta$. Tablo yang sama, tanpa diubah sedikit pun, memenuhi definisi $\\Delta \\vdash \\varphi$.\nNamanya monoton karena keterturunan hanya bisa bertambah ketika premis bertambah, tak pernah berkurang. Menambah aturan di papan tak pernah menggugurkan kesimpulan yang sudah terbukti.",
+        "formula": "\\Gamma \\subseteq \\Delta, \\;\\; \\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Delta \\vdash \\varphi",
+        "formulaCaption": "Premis tambahan tidak perlu dipakai, jadi tidak bisa merusak tablo yang sudah tertutup."
+      },
+      {
+        "id": "sec-trans",
+        "badge": "Proposisi · Transitivitas",
+        "title": "Dua Pohon Disambung di Satu Bilik",
+        "analogy": "Di buku tungku, Abah Odon pernah membuktikan dengan caranya sendiri bahwa dari catatan jemur, gentong boleh masuk tungku. Ratih menyalinnya menjadi pohon pertama. Sementara itu, Ceu Iroh ingin tahu apakah pesanan bisa dikirim Jumat. Ratih menggambar pohon kedua dengan andaian “gentong boleh masuk tungku” sebagai premis, ditambah aturan pengiriman. Dua pohon, masing-masing tertutup. Lalu ia menggambar pohon ketiga: di puncak, semua premis dari kedua pohon dan klaim pengiriman; di bawahnya, satu bilik bercabang dua, yang satu berkata “gentong boleh masuk tungku” benar, yang lain berkata salah. Ke cabang yang satu ia tempelkan pohon kedua, ke cabang yang lain pohon pertama.",
+        "explanation": "Proposisi ketiga naskah, transitivitas: bila $\\Gamma \\vdash \\varphi$ dan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, maka $\\Gamma \\cup \\Delta \\vdash \\psi$.\nBukti dari naskah. Karena $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, ada himpunan bagian berhingga $\\Delta_0 = \\{\\chi_1, \\dots, \\chi_n\\} \\subseteq \\Delta$ sehingga $\\{\\mathbb{F}\\psi, \\mathbb{T}\\varphi, \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_n\\}$ punya tablo tertutup. Karena $\\Gamma \\vdash \\varphi$, ada $\\theta_1, \\dots, \\theta_m \\in \\Gamma$ sehingga $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\theta_1, \\dots, \\mathbb{T}\\theta_m\\}$ punya tablo tertutup.\nSekarang buat tablo dengan asumsi $\\mathbb{F}\\psi, \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_n, \\mathbb{T}\\theta_1, \\dots, \\mathbb{T}\\theta_m$, lalu terapkan aturan potong pada $\\varphi$. Ada dua cabang. Di cabang $\\mathbb{T}\\varphi$, semua asumsi tablo pertama tersedia, jadi tablo itu bisa ditempelkan di sana dan setiap cabang melalui $\\mathbb{T}\\varphi$ tertutup. Di cabang $\\mathbb{F}\\varphi$, semua asumsi tablo kedua tersedia, jadi sisi itu pun bisa dilengkapi menjadi tertutup. Ini menunjukkan $\\Gamma \\cup \\Delta \\vdash \\psi$.",
+        "formula": "\\begin{array}{c} \\mathbb{F}\\psi, \\; \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_n, \\; \\mathbb{T}\\theta_1, \\dots, \\mathbb{T}\\theta_m \\\\ \\begin{array}{c|c} \\mathbb{T}\\varphi \\;\\; (\\mathrm{Cut}) & \\mathbb{F}\\varphi \\;\\; (\\mathrm{Cut}) \\\\ \\text{tablo untuk } \\{\\mathbb{F}\\psi, \\mathbb{T}\\varphi, \\mathbb{T}\\chi_i\\} & \\text{tablo untuk } \\{\\mathbb{F}\\varphi, \\mathbb{T}\\theta_j\\} \\\\ \\otimes & \\otimes \\end{array} \\end{array}",
+        "formulaCaption": "Aturan potong pada $\\varphi$ membuka dua cabang, dan masing-masing diselesaikan oleh tablo yang sudah ada.",
+        "image": "/images/gagasan-teori-bukti-tablo/section-sambung.webp",
+        "imageCaption": "Dua menara tungku terakota kecil disambung di satu bilik bercabang dua; dari bilik itu cahaya turun ke kiri dan ke kanan, dan setiap jendela di ujung cabang sudah padam kebiruan."
+      },
+      {
+        "id": "sec-trans-ex",
+        "badge": "Contoh · Dua Pohon, Satu Potongan",
+        "title": "Dari Kering Tujuh Hari sampai Kirim Jumat",
+        "analogy": "Ratih menggambar pohon gabungan itu besar-besar di papan tulis bengkel, dan Abah Odon menontonnya sambil memegang cangkir kopi. Empat keping di puncak: andaian bahwa pesanan tidak bisa dikirim Jumat, catatan jemur, keping Abah, dan keping pengiriman. Lalu satu potongan: gentong boleh masuk tungku, atau tidak. Di cabang kiri, keping pengiriman membelah lagi dan dua-duanya buntu. Di cabang kanan, keping Abah membelah lagi dan dua-duanya buntu. “Empat jendela,” kata Abah pelan, “padam semua.”",
+        "explanation": "Pengayaan di luar naskah. Misalkan $p_0$ “tanah sudah kering tujuh hari”, $p_1$ “gentong boleh masuk tungku”, dan $p_2$ “pesanan bisa dikirim Jumat”. Kita tahu $\\{p_0, p_0 \\to p_1\\} \\vdash p_1$ (contoh sebelumnya) dan $\\{p_1, p_1 \\to p_2\\} \\vdash p_2$ (dengan tablo yang serupa). Ambil $\\Gamma = \\{p_0, p_0 \\to p_1\\}$, $\\varphi = p_1$, $\\Delta = \\{p_1 \\to p_2\\}$, dan $\\psi = p_2$. Transitivitas memberi $\\{p_0, p_0 \\to p_1, p_1 \\to p_2\\} \\vdash p_2$.\nTablo gabungannya: asumsi $\\mathbb{F}p_2$, $\\mathbb{T}p_0$, $\\mathbb{T}(p_0 \\to p_1)$, $\\mathbb{T}(p_1 \\to p_2)$, lalu aturan potong pada $p_1$.\nDi cabang $\\mathbb{T}p_1$, kita salin sisa tablo kedua: $\\mathbb{T}{\\to}$ pada baris 4 membelah menjadi $\\mathbb{F}p_1$, tertutup oleh $\\mathbb{T}p_1$, dan $\\mathbb{T}p_2$, tertutup oleh $\\mathbb{F}p_2$. Di cabang $\\mathbb{F}p_1$, kita salin sisa tablo pertama: $\\mathbb{T}{\\to}$ pada baris 3 membelah menjadi $\\mathbb{F}p_0$, tertutup oleh $\\mathbb{T}p_0$, dan $\\mathbb{T}p_1$, tertutup oleh $\\mathbb{F}p_1$.\nAturan potong tidak wajib: topik tentang aturan-aturan penghubung menyebut bahwa setiap himpunan yang punya tablo tertutup juga punya tablo tertutup tanpa potong. Di sini potong dipakai karena praktis untuk menyambung tablo.",
+        "formula": "\\begin{array}{c} 1.\\; \\mathbb{F}p_2 \\quad 2.\\; \\mathbb{T}p_0 \\quad 3.\\; \\mathbb{T}(p_0 \\to p_1) \\quad 4.\\; \\mathbb{T}(p_1 \\to p_2) \\\\ \\begin{array}{c|c} 5.\\; \\mathbb{T}p_1 \\;\\; (\\mathrm{Cut}) & 5.\\; \\mathbb{F}p_1 \\;\\; (\\mathrm{Cut}) \\\\ \\begin{array}{c|c} \\mathbb{F}p_1 & \\mathbb{T}p_2 \\\\ \\otimes & \\otimes \\end{array} \\;(\\mathbb{T}{\\to}\\,4) & \\begin{array}{c|c} \\mathbb{F}p_0 & \\mathbb{T}p_1 \\\\ \\otimes & \\otimes \\end{array} \\;(\\mathbb{T}{\\to}\\,3) \\end{array} \\end{array}",
+        "formulaCaption": "Empat cabang, empat kali buntu: $\\{p_0, p_0 \\to p_1, p_1 \\to p_2\\} \\vdash p_2$."
+      },
+      {
+        "id": "sec-trans-cons",
+        "badge": "Penjelasan · Akibat Transitivitas",
+        "title": "Hasil Lama sebagai Batu Loncatan",
+        "analogy": "Sejak hari itu Ratih menyimpan pohon-pohon yang sudah tertutup di halaman belakang buku tungku, masing-masing dengan judul pendek: “boleh masuk tungku”, “kayu bakar cukup”, “glasir matang”. Bila ada klaim baru, ia tidak mulai dari nol. Ia cukup menunjuk pohon-pohon lama yang dibutuhkan, lalu menyambungnya. “Seperti Abah membuat gentong besar,” katanya. “Tak pernah sekali jadi. Cincin tanah ditumpuk satu per satu, dan cincin yang sudah kuat menopang cincin berikutnya.”",
+        "explanation": "Naskah mencatat dua akibat khusus dari transitivitas.\nPertama, bila $\\Gamma \\vdash \\varphi$ dan $\\varphi \\vdash \\psi$, maka $\\Gamma \\vdash \\psi$. Ini transitivitas dengan $\\Delta = \\emptyset$, sebab $\\{\\varphi\\} \\cup \\emptyset = \\{\\varphi\\}$ dan $\\Gamma \\cup \\emptyset = \\Gamma$.\nKedua, bila $\\varphi_1, \\dots, \\varphi_n \\vdash \\psi$ dan $\\Gamma \\vdash \\varphi_i$ untuk setiap $i$, maka $\\Gamma \\vdash \\psi$. Gagasannya: pakai transitivitas berkali-kali, sekali untuk setiap $\\varphi_i$. Setiap pemakaian mengganti satu premis $\\varphi_i$ dengan premis dari $\\Gamma$, dan karena $\\Gamma \\cup \\Gamma = \\Gamma$, hasil akhirnya terturunkan dari $\\Gamma$.\nDalam praktik, inilah yang membuat bukti bisa dibangun bertahap. Kita membuktikan lema-lema kecil, lalu memakainya sebagai premis tanpa mengulang tablonya.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\text{dan}\\; \\varphi \\vdash \\psi \\;\\Longrightarrow\\; \\Gamma \\vdash \\psi; \\qquad \\varphi_1, \\dots, \\varphi_n \\vdash \\psi \\;\\text{dan}\\; \\Gamma \\vdash \\varphi_i \\;(\\text{setiap } i) \\;\\Longrightarrow\\; \\Gamma \\vdash \\psi",
+        "formulaCaption": "Kesimpulan yang sudah terbukti boleh dipakai sebagai premis untuk bukti berikutnya."
+      },
+      {
+        "id": "sec-explode",
+        "badge": "Proposisi · Tak Konsisten Menurunkan Segalanya",
+        "title": "Gentong yang Terbang ke Jatiluhur",
+        "analogy": "Kang Ujang mendengar soal tiga catatan yang bertengkar dan matanya berbinar. “Neng, kalau papan aturannya bertengkar, bisa dong Akang buktikan gentong ini bisa terbang ke Jatiluhur?” Ratih hendak membantah, lalu berhenti. Ia menaruh “gentong bisa terbang ke Jatiluhur” bertanda mungkin salah di puncak, di atas tiga catatan itu. Pohonnya tumbuh persis seperti kemarin, dan semua cabangnya padam lagi, tanpa sekali pun menyentuh klaim tentang terbang. “Bisa, Kang,” katanya lesu. “Dari aturan yang bertengkar, apa pun bisa dibuktikan. Itu sebabnya aturannya harus dibereskan.”",
+        "explanation": "Proposisi berikutnya dalam naskah: $\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap formula $\\varphi$. Naskah menyerahkan buktinya kepada pembaca sebagai latihan.\nPetunjuk, pengayaan di luar naskah. Arah ke kanan: bila ada tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$, tambahkan $\\mathbb{F}\\varphi$ sebagai asumsi di puncak. Setiap penerapan aturan tetap sah dan setiap cabang tetap memuat pasangan yang sama, jadi tablonya tetap tertutup. Itulah yang dilakukan Ratih untuk klaim Kang Ujang.\nArah ke kiri: bila $\\Gamma$ menurunkan segalanya, khususnya ia menurunkan $p_0 \\land \\lnot p_0$. Ambil tablo tertutup untuk $\\{\\mathbb{F}(p_0 \\land \\lnot p_0), \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Mulailah dari $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ saja dan potong pada $p_0 \\land \\lnot p_0$. Cabang $\\mathbb{F}$ diselesaikan oleh tablo tadi. Di cabang $\\mathbb{T}$, aturan $\\mathbb{T}{\\land}$ memberi $\\mathbb{T}p_0$ dan $\\mathbb{T}\\lnot p_0$, lalu $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}p_0$, dan cabang itu tertutup.",
+        "formula": "\\Gamma \\text{ tak konsisten} \\iff \\Gamma \\vdash \\varphi \\text{ untuk setiap formula } \\varphi",
+        "formulaCaption": "Himpunan yang bertengkar menurunkan segalanya, dan himpunan yang menurunkan segalanya pasti bertengkar."
+      },
+      {
+        "id": "sec-compact",
+        "badge": "Proposisi · Kekompakan",
+        "title": "Buku Tungku yang Tak Pernah Selesai",
+        "analogy": "Buku tungku Abah Odon kini sudah berjilid-jilid, ditumpuk di rak bambu di gudang. Setiap pembakaran dicatat: tanggal, kayu, lama api, cuaca, hasil. Murid-murid Abah akan meneruskannya, lalu murid-murid mereka, selama tungku-tungku Anjun masih menyala. Suatu malam Ratih memandangi rak itu dan bertanya, “Abah, kalau buku ini tak pernah selesai, bagaimana kita bisa membuktikan sesuatu darinya?” Abah mengangkat bahu. “Kemarin kau membuktikan sesuatu dari buku itu, kan? Halaman mana yang kau pakai?” “Tiga, Bah.” “Nah. Pohonmu tak pernah butuh semuanya.”",
+        "explanation": "Proposisi terakhir naskah, kekompakan, punya dua bagian.\nPertama: bila $\\Gamma \\vdash \\varphi$, maka ada himpunan bagian berhingga $\\Gamma_0 \\subseteq \\Gamma$ dengan $\\Gamma_0 \\vdash \\varphi$. Bukti dari naskah: bila $\\Gamma \\vdash \\varphi$, ada himpunan bagian berhingga $\\Gamma_0 = \\{\\psi_1, \\dots, \\psi_n\\}$ dan tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Tablo yang sama juga menunjukkan $\\Gamma_0 \\vdash \\varphi$.\nKedua: bila setiap himpunan bagian berhingga dari $\\Gamma$ konsisten, maka $\\Gamma$ konsisten. Bukti dari naskah, dengan kontraposisi: bila $\\Gamma$ tak konsisten, ada himpunan bagian berhingga $\\Gamma_0 = \\{\\psi_1, \\dots, \\psi_n\\}$ dengan tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Tablo itu menunjukkan bahwa $\\Gamma_0$ tak konsisten.\nKedua bagian ini hampir langsung dari definisi, karena definisinya sendiri sudah meminta himpunan bagian berhingga. Contoh, pengayaan di luar naskah: $\\Gamma = \\{p_0\\} \\cup \\{p_n \\to p_{n+1} : n \\in \\mathbb{N}\\}$ tak hingga, tetapi $\\Gamma \\vdash p_2$ cukup memakai $\\Gamma_0 = \\{p_0, p_0 \\to p_1, p_1 \\to p_2\\}$.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\exists\\, \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga}: \\Gamma_0 \\vdash \\varphi; \\qquad (\\forall\\, \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga}: \\Gamma_0 \\text{ konsisten}) \\;\\Longrightarrow\\; \\Gamma \\text{ konsisten}",
+        "formulaCaption": "Kekompakan keterturunan dan konsistensi: semua bergantung pada bagian yang berhingga.",
+        "image": "/images/gagasan-teori-bukti-tablo/section-arsip.webp",
+        "imageCaption": "Rak bambu berisi jilid-jilid buku tungku yang menjulang dan menghilang ke kabut kertas di atas; hanya tiga jilid yang ditarik keluar dan bercahaya emas."
+      },
+      {
+        "id": "sec-open",
+        "badge": "Pengayaan · Tablo Terbuka Belum Cukup",
+        "title": "Jendela yang Masih Menyala Belum Berarti Gagal",
+        "analogy": "Kang Ujang mencoba sendiri. Ia ingin membuktikan dari papan aturan bahwa “kayu bakar cukup untuk dua tungku”. Ia menaruh klaim itu bertanda salah, mencabut dua keping sembarangan, dan menggambar pohon. Satu cabang tetap menyala. “Nah, Neng, berarti klaim Akang tidak terbukti dari papan.” Ratih menggeleng. “Belum tentu, Kang. Mungkin Akang mencabut keping yang salah. Mungkin ada aturan yang belum Akang pakai. Satu pohon yang masih menyala tidak membuktikan bahwa tak ada pohon lain yang padam semua.”",
+        "explanation": "Pengayaan di luar naskah, untuk menghindari jebakan yang umum.\nDefinisi keterturunan berbentuk “ada himpunan bagian berhingga dan ada tablo tertutup”. Untuk menunjukkan $\\Gamma \\vdash \\varphi$, kita cukup menunjukkan satu tablo tertutup. Tetapi $\\Gamma \\nvdash \\varphi$ berarti tidak ada satu pun pilihan premis dan tidak ada satu pun tablo yang tertutup. Satu tablo yang masih terbuka belum membuktikan itu, karena mungkin kita belum menerapkan semua aturan, atau memilih premis yang kurang tepat.\nHal yang sama berlaku untuk konsistensi. Menunjukkan $\\Gamma$ tak konsisten cukup dengan satu tablo tertutup. Menunjukkan $\\Gamma$ konsisten berarti menunjukkan bahwa tidak ada tablo tertutup sama sekali, dan itu sulit bila hanya berbekal definisi.\nJalan keluarnya datang kemudian. Teorema kesehatan akan memungkinkan kita menunjukkan $\\Gamma \\nvdash \\varphi$ dengan cara lain: cukup temukan satu valuasi yang membuat semua anggota $\\Gamma$ benar dan $\\varphi$ salah.",
+        "formula": "\\Gamma \\vdash \\varphi: \\text{ cukup satu tablo tertutup} \\qquad \\Gamma \\nvdash \\varphi: \\text{ tak ada tablo tertutup sama sekali}",
+        "formulaCaption": "Membuktikan keterturunan cukup dengan satu contoh; membuktikan ketakterturunan menuntut lebih."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Gentong-Gentong Berangkat Jumat Pagi",
+        "analogy": "Jumat pagi, truk koperasi berangkat dari Anjun membawa seratus dua puluh gentong berglasir hijau, dibungkus jerami dan karung. Aturan pembakaran sudah dibereskan: catatan pembeli dan catatan Ceu Iroh disatukan menjadi satu keping baru yang tidak bertengkar dengan keping Abah. Ratih berdiri di samping Abah Odon di depan Tangkal Hawu yang padam, asapnya tinggal sisa tipis. “Bah,” tanyanya, “kalau papan aturan kita rukun, apakah pasti ada satu cara mematuhi semuanya sekaligus?” Abah tersenyum. “Itu pertanyaan untuk tungku yang lebih besar.”",
+        "explanation": "Topik ini mendefinisikan tiga gagasan teori bukti untuk tablo. Ringkasnya:\nTeorema: $\\vdash \\varphi$ bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$. Keterturunan: $\\Gamma \\vdash \\varphi$ bila ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Ketakkonsistenan: ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Sifat-sifatnya: refleksivitas, monotonisitas, transitivitas lewat aturan potong, tak konsisten tepat bila menurunkan segalanya, dan kekompakan.\nTopik berikutnya, Keterturunan dan Konsistensi, menghubungkan kedua gagasan itu. Misalnya, $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Sesudahnya kita melihat bagaimana keterturunan berinteraksi dengan setiap penghubung, lalu membuktikan teorema kesehatan. Pertanyaan Ratih, apakah himpunan yang konsisten selalu terpenuhkan, adalah pertanyaan kelengkapan.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten} \\qquad (\\text{topik berikutnya})",
+        "formulaCaption": "Keterturunan dan konsistensi ternyata dua sisi dari satu keping."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Seratus Dua Puluh Gentong untuk Hari Jumat",
+    "subtitle": "Sebuah cerpen tentang papan aturan bengkel gerabah, seorang ahli tungku tua yang buku catatannya tak pernah selesai, tiga catatan yang diam-diam bertengkar, dan seorang siswi SMK yang membuktikan dengan memadamkan setiap kemungkinan salah, di kampung gerabah Anjun, Plered, Purwakarta",
+    "setting": "Desa Anjun, Kecamatan Plered, Purwakarta, Jawa Barat, pada musim pesanan besar menjelang akhir tahun: halaman-halaman rumah penuh jemuran gentong dan pot, tungku bata berasap di sela pohon pisang dan rumpun bambu, bengkel gerabah Ceu Iroh dengan meja putar, rak cetakan, papan tulis kecil, dan papan aturan berisi keping-keping terakota yang tergantung di paku, gudang berisi jilid-jilid buku tungku di rak bambu, dan Tangkal Hawu, menara tungku terakota bertingkat milik koperasi yang bercabang seperti pohon dan menyala pada malam festival, dengan Gunung Parang dan Waduk Jatiluhur tak jauh dari sana",
+    "backgroundImage": "/images/gagasan-teori-bukti-tablo/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Anjun, kampung gerabah di Plered, Purwakarta, musim hujan belum benar-benar datang, dan semua orang memanfaatkan matahari yang tersisa. Halaman-halaman rumah penuh gentong yang dijemur berderet, cokelat muda dan masih lunak di bagian bibirnya. Asap tipis naik dari tungku-tungku bata di sela pohon pisang. Bengkel Ceu Iroh berada di ujung gang, sebuah bangunan berdinding bata ekspos dengan atap seng yang berbunyi keras setiap kali gerimis. Bulan ini bengkel itu tak pernah sepi. Ceu Iroh baru saja menerima pesanan terbesar dalam hidupnya: seratus dua puluh gentong berglasir hijau untuk sebuah hotel di Bandung, harus dikirim Jumat depan. Ratih, kemenakannya yang duduk di kelas sebelas SMK jurusan kriya keramik, datang setiap sore dengan seragam yang masih belum diganti.",
+      "Abah Odon sudah membakar gerabah sejak sebelum Ceu Iroh lahir. Ia bisa menebak suhu tungku dari warna apinya dan menebak retak tersembunyi dari bunyi ketukan. Semua yang ia ketahui ia catat di buku tungku, sebuah buku tulis besar bersampul karton cokelat yang sudah berjilid-jilid dan ditumpuk di rak bambu di gudang. Sebagian pengetahuannya juga diturunkan menjadi aturan bengkel. Ceu Iroh menuliskan aturan-aturan itu pada keping-keping terakota kecil dengan paku, membakarnya, lalu menggantungnya di papan kayu besar di dinding. Ada keping tentang lama pengeringan, tentang kayu bakar, tentang glasir, tentang cara menumpuk gentong di dalam tungku. Kini papan itu sudah penuh sampai ke sudut-sudutnya, dan tak seorang pun pernah membaca semuanya dalam satu kali duduk.",
+      "Di ujung kampung berdiri Tangkal Hawu. Namanya berarti pohon tungku, dan bentuknya memang seperti pohon: sebuah menara terakota bertingkat yang dibangun koperasi bersama anak-anak SMK, dengan bilik-bilik bakar yang bercabang ke bawah dari satu bilik puncak. Setiap bilik berjendela kecil dari kaca tahan panas. Pada hari biasa, menara itu dipakai membakar benda-benda kecil. Pada malam festival gerabah, koperasi menyalakannya sebagai pertunjukan cahaya, dan tahun ini Ratih yang dipercaya mengatur lampu-lampunya. Gurunya di sekolah baru saja mengajarkan tablo, pohon sangkalan, dan Ratih tak bisa berhenti melihat Tangkal Hawu sebagai sebuah tablo raksasa.",
+      "Rabu sore, Ceu Iroh berdiri di depan deretan gentong yang sudah kering dan bertanya dengan suara cemas, “Ratih, bisa dipastikan gentong-gentong ini boleh masuk tungku besok? Kalau mundur sehari, Jumat tak terkejar.” Kalau Abah yang ditanya, ia akan mengetuk beberapa gentong, meraba dindingnya, lalu mengangguk atau menggeleng. Tapi Abah sedang ke Purwakarta kota membeli kayu bakar. Ratih berdiri di depan papan aturan, lalu mencabut dua keping saja. Yang satu berbunyi, “Kalau tanah sudah kering angin tujuh hari, gentong boleh masuk tungku.” Yang lain catatan jemur yang ia tulis sendiri seminggu lalu di keping baru, “Tanah gentong pesanan sudah kering angin tujuh hari.”",
+      "Di papan tulis kecil di dinding bengkel, Ratih menulis tiga baris. Di puncak, “gentong boleh masuk tungku”, dengan huruf F kecil di depannya, tanda mungkin salah. Di bawahnya, kedua keping tadi dengan huruf T kecil, tanda mungkin benar. Lalu ia menggambar dua cabang dari keping “kalau–maka”: entah tanahnya belum kering, entah gentongnya boleh masuk. Cabang kiri bertabrakan dengan catatan jemur. Cabang kanan bertabrakan dengan baris paling atas. Ia menggambar lingkaran bersilang di bawah kedua cabang. “Ceu, kalau kita andaikan gentongnya tidak boleh masuk, padahal dua aturan ini benar, semua jalannya buntu. Jadi klaim Ceu turun dari papan aturan.” Ceu Iroh memandangi coretan itu, tidak sepenuhnya mengerti, tetapi bahunya turun.",
+      "Kang Ujang, sopir yang mengantar tanah liat dari sawah-sawah di pinggir Plered, mampir sore itu dan melihat papan tulis. “Neng, Neng, kalau mau gaya-gayaan, buktikan juga dong: tanah yang Akang bawa ini sudah kering atau belum?” Ratih tersenyum. “Yang bisa dibuktikan, Kang, cuma: tanah itu sudah kering atau belum kering.” Ia menulis kalimat itu bertanda F, menurunkannya menjadi dua baris bertanda F, lalu satu baris lagi dari “belum” yang bertanda salah. Satu cabang, buntu. “Ini tidak butuh satu keping pun dari papan, Kang. Namanya teorema.” Kang Ujang tertawa keras. “Bikin capek, membuktikan yang semua orang sudah tahu.” Ratih ikut tertawa. Tapi diam-diam ia senang, karena sekarang ia tahu kenapa semua orang tahu.",
+      "Kamis pagi, sebuah amplop datang dari hotel. Isinya catatan tambahan dari pembeli: gentong harus diberi cap koperasi di bagian bawah, dan beberapa pesan tentang glasir. Ceu Iroh menyalin semuanya ke keping-keping baru dan menggantungnya di papan, lalu memanggil Ratih dengan wajah cemas lagi. “Papan aturannya sudah berubah. Pohonmu kemarin masih berlaku?” Ratih tidak menggambar ulang. “Masih, Ceu. Pohon kemarin hanya memakai dua keping, dan dua keping itu masih tergantung di sana. Keping baru tidak dipakai, jadi tak bisa merusak apa-apa. Menambah aturan tak pernah menggugurkan kesimpulan yang sudah tertutup.”",
+      "Abah Odon pulang membawa kayu bakar dan mendengar cerita itu dengan alis terangkat. Ia membuka buku tungku jilid terbaru dan menunjuk catatannya sendiri: dari catatan jemur dan aturan lama, ia juga sudah menyimpulkan bahwa gentong boleh masuk tungku. Ceu Iroh punya pertanyaan berikutnya: apakah pesanan bisa dikirim Jumat? Ratih menggambar pohon kedua, dengan “gentong boleh masuk tungku” sebagai premis dan keping pengiriman, “Kalau gentong masuk tungku Kamis, pesanan bisa dikirim Jumat.” Pohon itu pun tertutup. Lalu ia menggambar pohon ketiga yang lebih besar. Di puncak, semua premis dari kedua pohon dan andaian bahwa pesanan tidak bisa dikirim Jumat. Di bawahnya, satu potongan: “gentong boleh masuk tungku” benar di cabang kiri, salah di cabang kanan.",
+      "“Di cabang kiri,” kata Ratih sambil menunjuk, “semua bahan pohon kedua sudah ada, jadi pohon kedua tinggal ditempel. Di cabang kanan, semua bahan pohon pertama sudah ada, jadi pohon pertama yang ditempel.” Empat cabang, dan keempatnya buntu. Abah Odon menatap papan tulis itu lama, cangkir kopi di tangannya sudah dingin. “Jadi kau tak perlu mengulang pekerjaanku,” katanya akhirnya. “Kau cukup tahu pekerjaanku sudah beres, lalu menyambungnya di satu titik.” Ratih mengangguk. Malamnya, pada pembukaan festival gerabah, ia memprogram Tangkal Hawu untuk memperagakan pohon itu. Bilik puncak menyala, cahaya turun dan bercabang, lalu satu per satu jendela di ujung cabang padam menjadi kebiruan. Ketika jendela terakhir padam, anak-anak kecil di lapangan bersorak tanpa tahu sebabnya.",
+      "Masalah sebenarnya baru muncul Kamis malam. Iseng, Ratih ingin memeriksa apakah papan aturan itu masih rukun setelah ditambahi catatan pembeli. Kali ini ia tidak menaruh klaim apa pun di puncak pohon. Ia mencabut tiga keping dan menaruh semuanya bertanda T. Keping Abah yang lama: “Gentong pesanan dibakar sekali atau dua kali.” Keping yang ditulis Ceu Iroh dulu dengan tergesa-gesa: “Gentong pesanan jangan dibakar sekali, nanti glasirnya mentah.” Dan catatan pembeli yang baru: “Gentong pesanan jangan dibakar dua kali, nanti glasir hijaunya gosong.” Dua keping “jangan” turun menjadi dua baris bertanda F. Keping Abah membelah pohon. Kedua cabangnya padam seketika.",
+      "Ceu Iroh terduduk di bangku. “Jadi aturan kita sendiri yang mustahil?” Kang Ujang, yang malam itu menginap karena harus berangkat subuh, langsung menyambar. “Neng, kalau aturannya sudah bertengkar begitu, bisa dong Akang buktikan gentong ini bisa terbang ke Jatiluhur?” Ratih hendak membantah, lalu berhenti dan menggambar. Ia menaruh “gentong bisa terbang ke Jatiluhur” bertanda F di puncak, di atas tiga keping yang bertengkar. Pohonnya tumbuh persis seperti tadi, dan semua cabangnya padam, tanpa sekali pun menyentuh klaim tentang terbang. “Bisa, Kang,” katanya pelan. “Dari aturan yang bertengkar, apa pun bisa dibuktikan. Bahkan yang bohong. Bahkan yang berbahaya.”",
+      "Malam itu juga Abah Odon menelepon pihak hotel. Ternyata yang dimaksud pembeli bukan dibakar dua kali dengan api yang sama, melainkan glasirnya tidak boleh dibakar dengan api setinggi bakar pertama. Ceu Iroh mencabut kedua keping “jangan” dan menggantinya dengan satu keping baru yang ditulis hati-hati: “Gentong pesanan dibakar dua kali: bakar pertama tanpa glasir, bakar kedua dengan glasir pada api yang lebih rendah.” Ratih memeriksa lagi dengan tiga keping yang sama-sama berbicara tentang pembakaran. Kali ini satu cabang tetap menyala. Ia tahu satu pohon yang masih menyala belum membuktikan bahwa papan itu pasti rukun. Tetapi Abah sudah puluhan tahun membakar gentong persis seperti itu, dan gentong-gentongnya utuh. Ada satu cara mematuhi semua aturan itu sekaligus, dan Abah sudah menjalaninya.",
+      "Larut malam, Ratih mengembalikan buku tungku ke gudang. Jilid-jilidnya berderet di rak bambu, dari yang sampulnya sudah lapuk sampai yang masih kaku. Abah Odon menyusul dan berdiri di sampingnya. “Buku ini tak akan pernah selesai,” katanya. “Kalau Abah sudah tak ada, murid-murid Abah akan meneruskannya. Lalu murid-murid mereka.” Ratih memandangi rak itu. “Bah, tadi siang pohonku memakai berapa halaman dari buku ini?” Abah berpikir sebentar. “Tiga, kalau tidak salah.” “Iya. Bukunya boleh tak berujung, tapi setiap pohon yang tertutup cuma butuh beberapa halaman. Kalau ada yang terbukti dari seluruh buku, pasti ada yang terbukti dari beberapa halamannya saja.”",
+      "Abah Odon duduk di atas tumpukan karung tanah dan menyalakan senter ponselnya ke arah rak. “Kau tahu yang aneh, Ratih? Selama ini Abah mengetuk gentong, kau menggambar pohon. Abah memeriksa gentongnya, kau memeriksa tulisannya. Tapi kita tak pernah berselisih.” “Guruku bilang itu bukan kebetulan, Bah,” jawab Ratih. “Ada teorema yang menjamin keduanya selalu sepakat. Namanya kesehatan dan kelengkapan. Kami belum sampai ke sana.” Abah terkekeh. “Bagus. Jangan sampai sebelum gentongnya berangkat.”",
+      "Jumat pagi, truk koperasi berangkat dari Anjun membawa seratus dua puluh gentong berglasir hijau yang dibungkus jerami dan karung. Tak satu pun retak. Ratih berdiri di samping Abah Odon di depan Tangkal Hawu yang sudah padam, asapnya tinggal sisa tipis yang dibawa angin ke arah Gunung Parang. Di halaman belakang buku tungku jilid terbaru, ia menulis tiga soal untuk murid Abah berikutnya, siapa pun dia nanti. Soal pertama: buktikan bahwa aturan yang bertengkar menurunkan segalanya, dan bahwa aturan yang menurunkan segalanya pasti bertengkar. Lalu ia menutup buku itu dan mengembalikannya ke rak, di tempat yang akan segera ditumpuki jilid berikutnya."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/gagasan-teori-bukti-tablo/cerpen-intermezzo-1.webp",
+        "caption": "Ratih menggambar pohon bercabang di papan tulis kecil di dinding bengkel, dua keping terakota tergeletak di meja, sementara Ceu Iroh menatap dengan cemas dan deretan gentong kering berjajar di belakang mereka.",
+        "quote": "Kalau semua jalan untuk salah sudah buntu, klaimnya turun dari papan aturan."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/gagasan-teori-bukti-tablo/cerpen-intermezzo-2.webp",
+        "caption": "Abah Odon dan Ratih di gudang pada larut malam, di depan rak bambu berisi jilid-jilid buku tungku yang menjulang, diterangi senter ponsel.",
+        "quote": "Bukunya boleh tak berujung, tapi setiap pohon yang tertutup cuma butuh beberapa halaman."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Papan aturan bengkel yang penuh keping terakota",
+        "texConcept": "Himpunan premis $\\Gamma$",
+        "formula": "\\Gamma = \\{\\gamma_0, \\gamma_1, \\gamma_2, \\dots\\}",
+        "explanation": "Kumpulan formula yang menjadi sumber premis. Boleh besar, bahkan tak hingga."
+      },
+      {
+        "storyElement": "Huruf F dan T kecil di depan setiap baris di papan tulis",
+        "texConcept": "Formula bertanda",
+        "formula": "\\mathbb{F}\\varphi, \\quad \\mathbb{T}\\psi",
+        "explanation": "$\\mathbb{T}\\psi$ dibaca “$\\psi$ mungkin benar”, $\\mathbb{F}\\varphi$ dibaca “$\\varphi$ mungkin salah”."
+      },
+      {
+        "storyElement": "Lingkaran bersilang di bawah setiap cabang yang buntu; jendela Tangkal Hawu yang padam",
+        "texConcept": "Cabang tertutup",
+        "formula": "\\mathbb{T}\\psi, \\; \\mathbb{F}\\psi \\text{ di cabang yang sama} \\;\\Rightarrow\\; \\otimes",
+        "explanation": "Cabang yang memuat sebuah formula bertanda benar sekaligus salah menggambarkan kemungkinan yang mustahil."
+      },
+      {
+        "storyElement": "Kalimat Kang Ujang: tanah ini sudah kering atau belum kering",
+        "texConcept": "Teorema",
+        "formula": "\\vdash p_0 \\lor \\lnot p_0",
+        "explanation": "Ada tablo tertutup untuk $\\mathbb{F}(p_0 \\lor \\lnot p_0)$ tanpa satu premis pun."
+      },
+      {
+        "storyElement": "Klaim Ceu Iroh bertanda F di puncak, dua keping bertanda T di bawahnya, semua cabang buntu",
+        "texConcept": "Keterturunan",
+        "formula": "\\{p_0 \\to p_1, p_0\\} \\vdash p_1",
+        "explanation": "Ada himpunan bagian berhingga dari $\\Gamma$ dan tablo tertutup untuk $\\mathbb{F}\\varphi$ bersama premis-premisnya yang bertanda $\\mathbb{T}$."
+      },
+      {
+        "storyElement": "Ratih hanya mencabut dua keping, bukan seluruh papan",
+        "texConcept": "Himpunan bagian berhingga",
+        "formula": "\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma",
+        "explanation": "Tablo adalah pohon berhingga, jadi hanya berhingga banyak premis yang bisa dipakai."
+      },
+      {
+        "storyElement": "Keping “ada di papan” dibuktikan dengan dua baris yang langsung buntu",
+        "texConcept": "Refleksivitas",
+        "formula": "\\varphi \\in \\Gamma \\Rightarrow \\Gamma \\vdash \\varphi",
+        "explanation": "Tablo dengan asumsi $\\mathbb{F}\\varphi$ dan $\\mathbb{T}\\varphi$ sudah tertutup."
+      },
+      {
+        "storyElement": "Keping baru dari pembeli tidak menggugurkan pohon kemarin",
+        "texConcept": "Monotonisitas",
+        "formula": "\\Gamma \\subseteq \\Delta, \\; \\Gamma \\vdash \\varphi \\Rightarrow \\Delta \\vdash \\varphi",
+        "explanation": "Himpunan bagian berhingga dari $\\Gamma$ juga himpunan bagian berhingga dari $\\Delta$."
+      },
+      {
+        "storyElement": "Pohon Abah dan pohon pengiriman disambung pada “gentong boleh masuk tungku”",
+        "texConcept": "Transitivitas lewat aturan potong",
+        "formula": "\\Gamma \\vdash \\varphi, \\; \\{\\varphi\\} \\cup \\Delta \\vdash \\psi \\Rightarrow \\Gamma \\cup \\Delta \\vdash \\psi",
+        "explanation": "Potong pada $\\varphi$; cabang $\\mathbb{T}\\varphi$ diselesaikan oleh tablo kedua, cabang $\\mathbb{F}\\varphi$ oleh tablo pertama."
+      },
+      {
+        "storyElement": "Satu potongan yang bercabang dua di bilik Tangkal Hawu",
+        "texConcept": "Aturan potong (Cut)",
+        "formula": "\\mathbb{T}\\varphi \\;\\mid\\; \\mathbb{F}\\varphi",
+        "explanation": "Aturan yang membelah cabang mana saja menjadi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ tanpa bersandar pada baris di atasnya. Tidak wajib, tetapi praktis untuk menyambung tablo."
+      },
+      {
+        "storyElement": "Abah tak perlu mengulang pekerjaannya; Ratih cukup menyambung",
+        "texConcept": "Akibat transitivitas",
+        "formula": "\\Gamma \\vdash \\varphi, \\; \\varphi \\vdash \\psi \\Rightarrow \\Gamma \\vdash \\psi",
+        "explanation": "Kesimpulan yang sudah terbukti boleh dipakai sebagai premis untuk bukti berikutnya."
+      },
+      {
+        "storyElement": "Tiga keping tentang pembakaran yang semuanya bertanda T dan pohonnya padam",
+        "texConcept": "Himpunan tak konsisten",
+        "formula": "\\{p_3 \\lor p_4, \\lnot p_3, \\lnot p_4\\}",
+        "explanation": "Ada tablo tertutup yang asumsinya hanya anggota-anggota himpunan itu, semuanya bertanda $\\mathbb{T}$."
+      },
+      {
+        "storyElement": "Gentong yang “terbukti” bisa terbang ke Jatiluhur",
+        "texConcept": "Tak konsisten menurunkan segalanya",
+        "formula": "\\Gamma \\text{ tak konsisten} \\iff \\Gamma \\vdash \\varphi \\text{ untuk setiap } \\varphi",
+        "explanation": "Menambahkan $\\mathbb{F}\\varphi$ di puncak tablo yang sudah tertutup tidak membuka cabang mana pun."
+      },
+      {
+        "storyElement": "Satu cabang tetap menyala setelah aturan dibereskan, tetapi Ratih tahu itu belum bukti",
+        "texConcept": "Konsistensi sulit dibuktikan dari definisi",
+        "explanation": "Pengayaan: konsisten berarti tidak ada tablo tertutup sama sekali. Satu tablo terbuka belum menunjukkannya."
+      },
+      {
+        "storyElement": "Jilid-jilid buku tungku yang tak pernah selesai, dan pohon yang hanya memakai tiga halaman",
+        "texConcept": "Kekompakan",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\exists\\, \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga}: \\Gamma_0 \\vdash \\varphi",
+        "explanation": "Bukti dari himpunan tak hingga selalu hanya memakai bagian berhingganya."
+      },
+      {
+        "storyElement": "Ketukan Abah dan pohon Ratih yang tak pernah berselisih",
+        "texConcept": "Kesehatan dan kelengkapan",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi",
+        "explanation": "Gagasan teori bukti berimpit dengan gagasan semantik. Ini dibuktikan di bagian-bagian berikutnya."
+      },
+      {
+        "storyElement": "Tiga soal di halaman belakang buku tungku",
+        "texConcept": "Latihan naskah",
+        "explanation": "Buktikan bahwa $\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Tawon Kendi dan Daun-Daun Aturan",
+    "subtitle": "Dongeng riang tentang tawon kendi kecil yang membuat rumah tanah liat di dinding gudang tungku, tokek tua yang menyimpan setumpuk daun aturan, dan semut-semut yang membawa dua daun yang bertengkar",
+    "ageLabel": "Usia 5–8 tahun",
+    "moral": "Kalau ingin yakin sesuatu benar, bayangkan ia salah, lalu telusuri setiap jalannya. Kalau semua jalan buntu, kamu boleh yakin. Cukup beberapa aturan yang rukun. Aturan yang bertengkar bisa “membuktikan” apa saja, jadi aturan itu harus dibereskan dulu.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Rumah Kecil dari Tanah Liat",
+        "text": "Di dinding gudang tungku di kampung gerabah, tinggal seekor tawon kendi kecil bernama Kendi. Setiap pagi ia mengambil sedikit tanah basah, menggulungnya, dan membangun rumah mungil berbentuk kendi. Di atasnya, di balik kasau, tinggal Kakek Tokek yang sudah tua. Kakek Tokek menyimpan setumpuk daun kering. Di setiap daun tergores satu aturan. “Tumpukan daunku tak pernah habis,” katanya bangga. “Setiap hari ada yang baru.”",
+        "image": "/images/gagasan-teori-bukti-tablo/fabel-1.webp",
+        "parentTip": "Tawon kendi sungguh ada. Ia membangun sarang kecil dari tanah liat yang bentuknya mirip kendi. Tumpukan daun Kakek Tokek seperti kumpulan aturan yang terus bertambah, dan boleh jadi tak pernah habis."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Apakah Rumahku Akan Retak?",
+        "text": "“Kakek,” tanya Kendi, “apakah rumahku akan retak kena panas tungku?” Kakek Tokek mengambil dua daun saja. “Daun ini bilang: rumah yang dikeringkan di tempat teduh tidak retak. Daun ini bilang: rumahmu dikeringkan di tempat teduh.” Lalu ia berbisik, “Ayo kita bayangkan rumahmu retak. Bisa jadi rumahmu belum dikeringkan di tempat teduh. Tapi daun kedua bilang sudah. Buntu! Bisa jadi rumahmu memang tidak retak. Tapi kita sedang membayangkan ia retak. Buntu juga!”",
+        "image": "/images/gagasan-teori-bukti-tablo/fabel-2.webp",
+        "parentTip": "Kakek Tokek membayangkan kebalikannya, lalu memeriksa setiap jalan. Setiap jalan berujung buntu. Inilah cara kerja tablo: kita membuktikan sesuatu dengan menunjukkan bahwa semua cara ia bisa salah ternyata mustahil."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Semua Jalan Buntu",
+        "text": "“Kalau semua jalan untuk retak sudah buntu,” kata Kakek Tokek, “rumahmu pasti tidak retak.” Kendi melompat gembira. “Tapi Kakek cuma memakai dua daun! Daun Kakek kan banyak sekali!” Kakek Tokek tertawa sampai ekornya bergoyang. “Dua daun sudah cukup, Nak. Daun-daun yang lain boleh tetap di tumpukan. Besok semut boleh menaruh daun baru, dan jawabanku hari ini tetap benar.”",
+        "image": "/images/gagasan-teori-bukti-tablo/fabel-3.webp",
+        "parentTip": "Bukti cukup memakai beberapa aturan dari tumpukan yang sangat besar. Menambah aturan baru tidak merusak bukti yang sudah jadi. Dalam logika, ini disebut kekompakan dan monotonisitas."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Dua Daun yang Bertengkar",
+        "text": "Siang harinya, barisan semut datang membawa dua daun baru. Daun pertama: “Rumah tanah liat harus selalu dijemur di bawah matahari.” Daun kedua: “Rumah tanah liat tidak boleh dijemur di bawah matahari.” Semut terkecil berseru, “Dengan dua daun ini, aku bisa membuktikan awan terbuat dari gula!” Semua tertawa. Kakek Tokek mengangguk. “Kau benar. Kalau dua daun bertengkar, semua jalan langsung buntu, dan apa saja jadi bisa dibuktikan. Bahkan yang konyol.”",
+        "image": "/images/gagasan-teori-bukti-tablo/fabel-4.webp",
+        "parentTip": "Dua aturan yang tak mungkin dipatuhi bersamaan disebut tak konsisten. Dari aturan seperti itu, kesimpulan apa pun bisa “dibuktikan”. Tanyakan kepada anak: mengapa aturan seperti itu tidak bisa dipercaya?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Daun yang Rukun",
+        "text": "Kakek Tokek membuang salah satu daun yang bertengkar ke tanah. “Aturan harus rukun dulu, baru boleh dipakai membuktikan.” Sore itu tungku dinyalakan. Dinding gudang menjadi hangat, dan rumah kecil Kendi tetap utuh, tanpa satu retak pun. Kendi masuk ke rumahnya dan menjulurkan kepala. “Terima kasih, Kakek! Besok ajari aku membayangkan yang salah lagi, ya!” Dan di luar, para perajin mulai menyusun gentong-gentong yang baru dibakar.",
+        "image": "/images/gagasan-teori-bukti-tablo/fabel-5.webp",
+        "parentTip": "Setelah aturan yang bertengkar dibuang, kumpulan aturan itu kembali rukun, atau konsisten. Membayangkan kemungkinan yang salah lalu menutupnya satu per satu adalah cara berpikir yang bisa dilatih sejak kecil."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Paparikan Tungku Anjun",
+    "subtitle": "Sepuluh bait paparikan tentang papan aturan, pohon yang ditelusuri sampai buntu, keping yang ditambah, dua pohon yang disambung, catatan yang bertengkar, dan buku tungku yang tak pernah selesai, dari kampung gerabah di Plered",
+    "image": "/images/gagasan-teori-bukti-tablo/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Gentong dijemur berderet panjang,",
+          "Di halaman Anjun matahari terik;",
+          "Klaim ditulis di puncak, ditantang,",
+          "Diandaikan salah, lalu diusik."
+        ]
+      },
+      {
+        "lines": [
+          "Sate maranggi dibakar arang,",
+          "Sambal tomat pedasnya menggigit;",
+          "Setiap cabang ditelusur terang,",
+          "Buntu semua, klaim pun bangkit."
+        ]
+      },
+      {
+        "lines": [
+          "Kendi Plered di atas tikar,",
+          "Dibakar merah di tungku bata;",
+          "Kering atau belum, pasti benar,",
+          "Teorema tegak tanpa premisnya."
+        ]
+      },
+      {
+        "lines": [
+          "Situ Buleud airnya bundar,",
+          "Air mancur menari di malam hari;",
+          "Papan aturan biarlah lebar,",
+          "Dua keping saja yang kucabut sendiri."
+        ]
+      },
+      {
+        "lines": [
+          "Simping tipis renyah dan wangi,",
+          "Dibawa pulang oleh-oleh kota;",
+          "Keping baru digantung lagi,",
+          "Pohon kemarin tetap tak bercela."
+        ]
+      },
+      {
+        "lines": [
+          "Waduk Jatiluhur luas membentang,",
+          "Pintu airnya mengatur aliran;",
+          "Dua pohon disambung di satu batang,",
+          "Benar di kiri, salah di kanan."
+        ]
+      },
+      {
+        "lines": [
+          "Gunung Parang dinding batunya,",
+          "Pendaki merayap di tali baja;",
+          "Tiga catatan bertengkar sesamanya,",
+          "Pohon tertutup tanpa ditanya."
+        ]
+      },
+      {
+        "lines": [
+          "Kacapi dipetik suling ditiup,",
+          "Lagu kawih mengalun pelan;",
+          "Aturan bertengkar membuat redup,",
+          "Apa pun jadi bisa dibuktikan."
+        ]
+      },
+      {
+        "lines": [
+          "Rak bambu tinggi di gudang tua,",
+          "Jilid demi jilid ditumpuk rapi;",
+          "Buku tungku tak pernah purna,",
+          "Tiga halaman sudah mencukupi."
+        ]
+      },
+      {
+        "lines": [
+          "Truk berangkat di Jumat pagi,",
+          "Gentong hijau dibungkus jerami;",
+          "Ketukan dan pohon sepakat lagi,",
+          "Esok kita cari mengapa begini."
+        ]
+      }
+    ],
+    "literaryNote": "Paparikan adalah salah satu ragam sisindiran Sunda, sejenis pantun yang dua baris sampirannya dipilih karena bunyinya berpadanan dengan dua baris isinya. Bait-bait di sini ditulis dalam bahasa Indonesia, tetapi meminjam bentuk itu dan bersajak a-b-a-b dengan sampiran dari kehidupan di Purwakarta: jemuran gentong Anjun, sate maranggi, kendi dari tanah Plered, Situ Buleud dengan air mancurnya, simping, Waduk Jatiluhur, dinding batu Gunung Parang, kacapi suling, rak buku tungku, dan truk yang berangkat Jumat pagi. Isinya berturut-turut: klaim yang diandaikan salah di puncak tablo; tablo tertutup yang membuktikan klaim; teorema yang terbukti tanpa premis; himpunan bagian berhingga dari papan aturan; monotonisitas; transitivitas lewat aturan potong; himpunan tak konsisten yang menutup pohonnya tanpa klaim; tak konsisten menurunkan segalanya; kekompakan; dan janji teorema kesehatan dan kelengkapan bahwa gagasan bukti dan gagasan semantik berimpit."
+  },
+  "verse": {
+    "surahTitle": "Papan Aturan",
+    "subtitle": "Sembilan ayat alegoris tentang klaim yang diandaikan salah, segelintir aturan yang dicabut, jalan-jalan yang buntu, dan aturan yang harus rukun sebelum dipercaya",
+    "invocation": "Dengan kesabaran seorang ahli tungku yang mencatat setiap api, dan ketelitian seorang murid yang memeriksa setiap jalan sebelum berkata pasti.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Bila engkau hendak mengetahui bahwa sesuatu benar, jangan tergesa membenarkannya. Andaikanlah ia salah, lalu ikutilah andaian itu ke setiap jalan yang mungkin.",
+        "gloss": "Tablo dimulai dari $\\mathbb{F}\\varphi$: kita mengandaikan $\\varphi$ salah dan menelusuri semua kemungkinannya."
+      },
+      {
+        "number": 2,
+        "text": "Bila setiap jalan berakhir pada sesuatu yang benar dan sekaligus tidak benar, ketahuilah bahwa andaianmu tak bertempat, dan yang kau uji itu tegak tanpa sandaran.",
+        "gloss": "Teorema: $\\vdash \\varphi$ bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$ saja."
+      },
+      {
+        "number": 3,
+        "text": "Dan bila ia bersandar pada aturan, ambillah dari papan beberapa saja yang engkau perlukan. Sebab jalan yang engkau tempuh ada ujungnya, meski papan itu tak berujung.",
+        "gloss": "Keterturunan: $\\Gamma \\vdash \\varphi$ bila ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ yang berhingga dan tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$."
+      },
+      {
+        "number": 4,
+        "text": "Apa yang telah tertulis di papan, ia telah terbukti dari papan itu, sebab mengandaikannya salah sambil menerimanya benar adalah jalan yang buntu sejak langkah pertama.",
+        "gloss": "Refleksivitas: bila $\\varphi \\in \\Gamma$, maka $\\Gamma \\vdash \\varphi$."
+      },
+      {
+        "number": 5,
+        "text": "Dan aturan yang datang kemudian tidak menghapus apa yang telah terbukti, sebab bukti yang lama tidak pernah meminta pertolongannya.",
+        "gloss": "Monotonisitas: bila $\\Gamma \\subseteq \\Delta$ dan $\\Gamma \\vdash \\varphi$, maka $\\Delta \\vdash \\varphi$."
+      },
+      {
+        "number": 6,
+        "text": "Bila satu jalan membuktikan sebuah perkara, dan jalan lain berangkat dari perkara itu, sambungkanlah keduanya di satu persimpangan: di satu sisi ia benar, di sisi lain ia salah, dan kedua sisi telah ditutup.",
+        "gloss": "Transitivitas: bila $\\Gamma \\vdash \\varphi$ dan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, maka $\\Gamma \\cup \\Delta \\vdash \\psi$, dengan aturan potong pada $\\varphi$."
+      },
+      {
+        "number": 7,
+        "text": "Waspadalah terhadap aturan-aturan yang saling meniadakan. Tanpa ditanya apa pun, jalan-jalannya sudah buntu, dan dari situ dusta yang paling besar pun tampak seperti kebenaran.",
+        "gloss": "$\\Gamma$ tak konsisten bila ada tablo tertutup untuk beberapa $\\mathbb{T}\\psi_i$; dan $\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$."
+      },
+      {
+        "number": 8,
+        "text": "Catatan boleh tak pernah selesai, dan generasi boleh terus menulisnya. Tetapi setiap kepastian yang lahir darinya hanya berutang kepada beberapa halaman.",
+        "gloss": "Kekompakan: bila $\\Gamma \\vdash \\varphi$, ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dengan $\\Gamma_0 \\vdash \\varphi$; dan bila setiap bagian berhingga konsisten, $\\Gamma$ konsisten."
+      },
+      {
+        "number": 9,
+        "text": "Yang memeriksa benda dan yang memeriksa tulisan berjalan di dua jalan yang berbeda. Namun perhatikanlah, keduanya tiba di tempat yang sama.",
+        "gloss": "Gagasan teori bukti dan gagasan semantik berimpit; itulah isi teorema kesehatan dan kelengkapan, yang dibuktikan kemudian."
+      }
+    ],
+    "closingReflection": "Ada kepastian yang lahir dari melihat, dan ada kepastian yang lahir dari menutup setiap kemungkinan untuk keliru. Yang kedua tidak memerlukan seluruh pengetahuan dunia, cukup segelintir aturan yang rukun dan kesabaran menelusuri setiap cabang. Barangkali begitu pula hidup bersama: aturan yang kita pegang tidak perlu banyak, tetapi harus bisa dipatuhi bersama-sama."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Membuktikan Tanpa Menghitung Semua Kemungkinan?",
+    "setting": "Di bengkel gerabah Ceu Iroh di Anjun, Plered, pada Kamis malam menjelang pengiriman, ketika papan aturan penuh keping terakota tergantung di dinding, papan tulis kecil masih memuat pohon bercabang dengan lingkaran-lingkaran bersilang, dan dari jendela tampak Tangkal Hawu yang jendela-jendela biliknya padam satu per satu",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kita sudah mengenal tautologi, konsekuensi semantik, dan keterpenuhan, yang semuanya didefinisikan lewat valuasi. Bila kita ingin kembarannya dari sisi bukti, apa yang semestinya kita tanyakan, bila bukan valuasi?",
+        "choices": [
+          {
+            "label": "Apakah ada tablo tertutup tertentu. Gagasan teori bukti didefinisikan lewat keberadaan tablo tertutup, bukan lewat terpenuhinya formula oleh valuasi.",
+            "nextId": "t2",
+            "insight": "Tepat. Teorema, keterturunan, dan konsistensi hanya bertanya tentang pohon berhingga yang dibangun dengan aturan sintaksis. Bahwa hasilnya berimpit dengan gagasan semantik adalah penemuan penting, isi teorema kesehatan dan kelengkapan."
+          },
+          {
+            "label": "Apakah formulanya benar di valuasi yang paling sering muncul.",
+            "nextId": "t2",
+            "insight": "Itu masih bertanya tentang valuasi, dan bahkan hanya sebagian valuasi. Gagasan teori bukti sengaja tidak menyebut valuasi sama sekali. Ia bertanya apakah ada tablo tertutup."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Ratih menulis “tanah ini sudah kering atau belum kering” bertanda F, lalu menurunkan pohonnya tanpa satu keping pun dari papan aturan, dan satu-satunya cabang buntu. Apa nama formula yang punya tablo tertutup seperti itu?",
+        "choices": [
+          {
+            "label": "Teorema. Formula $\\varphi$ teorema bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$ saja, dan kita menulis $\\vdash \\varphi$.",
+            "nextId": "t3",
+            "insight": "Benar. Di pohon Ratih, $\\mathbb{F}(p_0 \\lor \\lnot p_0)$ menurunkan $\\mathbb{F}p_0$ dan $\\mathbb{F}\\lnot p_0$, lalu $\\mathbb{T}p_0$, dan cabang itu tertutup. Jadi $\\vdash p_0 \\lor \\lnot p_0$."
+          },
+          {
+            "label": "Himpunan tak konsisten, karena pohonnya tertutup.",
+            "nextId": "t3",
+            "insight": "Ketakkonsistenan menyangkut himpunan yang anggotanya semua bertanda $\\mathbb{T}$. Di sini asumsinya hanya satu, bertanda $\\mathbb{F}$. Tablo tertutup untuk $\\mathbb{F}\\varphi$ saja menunjukkan bahwa $\\varphi$ teorema."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sekarang Ceu Iroh bertanya apakah gentong boleh masuk tungku. Ratih menaruh klaim itu bertanda F di puncak, dan dua keping dari papan bertanda T di bawahnya. Bila semua cabang buntu, apa yang telah ia tunjukkan?",
+        "choices": [
+          {
+            "label": "Bahwa klaim itu terturunkan dari papan aturan: ada himpunan bagian berhingga $\\{\\psi_1, \\psi_2\\} \\subseteq \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\mathbb{T}\\psi_2\\}$, jadi $\\Gamma \\vdash \\varphi$.",
+            "nextId": "t4",
+            "insight": "Tepat. Itulah definisi keterturunan. Dengan $\\psi_1 = p_0 \\to p_1$, $\\psi_2 = p_0$, dan $\\varphi = p_1$, aturan $\\mathbb{T}{\\to}$ membelah pohon menjadi $\\mathbb{F}p_0$ dan $\\mathbb{T}p_1$, dan keduanya tertutup."
+          },
+          {
+            "label": "Bahwa klaim itu teorema, karena pohonnya tertutup.",
+            "nextId": "t4",
+            "insight": "Bukan teorema, karena pohon itu memakai premis bertanda $\\mathbb{T}$ dari papan. Teorema adalah kasus tanpa premis. Yang ditunjukkan Ratih adalah keterturunan: $\\Gamma \\vdash \\varphi$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Papan aturan Ceu Iroh berisi ratusan keping, dan buku tungku Abah tak pernah selesai ditulis. Mengapa definisi keterturunan hanya meminta himpunan bagian berhingga dari $\\Gamma$, bukan seluruh $\\Gamma$?",
+        "choices": [
+          {
+            "label": "Karena tablo adalah pohon berhingga, dan asumsinya berderet di puncak. Pohon berhingga hanya bisa memuat berhingga banyak asumsi, padahal $\\Gamma$ boleh tak hingga.",
+            "nextId": "t5",
+            "insight": "Benar. Setiap bukti hanya berutang pada segelintir anggota $\\Gamma$. Pengamatan ini nanti langsung memberi kekompakan."
+          },
+          {
+            "label": "Karena memakai lebih banyak premis selalu membuat tablo terbuka.",
+            "nextId": "t5",
+            "insight": "Tidak demikian. Premis tambahan tidak pernah membuka cabang yang sudah tertutup. Alasannya lebih mendasar: tablo adalah pohon berhingga, jadi asumsinya pasti berhingga."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Kang Ujang meminta Ratih membuktikan dari papan aturan sebuah keping yang memang tergantung di papan itu. Apa yang cukup Ratih tuliskan?",
+        "choices": [
+          {
+            "label": "Dua baris: keping itu bertanda F, lalu keping yang sama bertanda T. Tablonya tertutup tanpa aturan apa pun. Ini refleksivitas: bila $\\varphi \\in \\Gamma$, maka $\\Gamma \\vdash \\varphi$.",
+            "nextId": "t6",
+            "insight": "Tepat. Himpunan $\\{\\varphi\\}$ adalah himpunan bagian berhingga dari $\\Gamma$, dan tablo dengan asumsi $\\mathbb{F}\\varphi$ dan $\\mathbb{T}\\varphi$ sudah tertutup."
+          },
+          {
+            "label": "Ia harus memakai semua keping di papan agar adil.",
+            "nextId": "t6",
+            "insight": "Tidak perlu. Definisi keterturunan hanya meminta beberapa anggota $\\Gamma$. Untuk keping yang memang ada di papan, cukup keping itu sendiri: $\\mathbb{F}\\varphi$ dan $\\mathbb{T}\\varphi$ langsung menutup cabang."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Kamis pagi, Ceu Iroh menggantung keping-keping baru dari pembeli. Apakah pohon Ratih kemarin, yang menunjukkan gentong boleh masuk tungku, kini perlu digambar ulang?",
+        "choices": [
+          {
+            "label": "Tidak. Bila $\\Gamma \\subseteq \\Delta$ dan $\\Gamma \\vdash \\varphi$, maka $\\Delta \\vdash \\varphi$, sebab himpunan bagian berhingga dari $\\Gamma$ juga himpunan bagian berhingga dari $\\Delta$.",
+            "nextId": "t7",
+            "insight": "Benar. Itulah monotonisitas. Tablo lama tidak memakai keping baru, jadi ia tetap sah tanpa diubah."
+          },
+          {
+            "label": "Ya, karena keping baru bisa saja membuka cabang yang tadinya buntu.",
+            "nextId": "t7",
+            "insight": "Keping yang tidak ditaruh di pohon tidak bisa membuka apa pun. Tablo lama tetap tertutup, dan premisnya masih termuat di papan yang lebih besar. Itulah monotonisitas."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Abah sudah membuktikan $\\Gamma \\vdash \\varphi$, dengan $\\varphi$ berbunyi “gentong boleh masuk tungku”. Ratih punya tablo tertutup yang menunjukkan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, dengan $\\psi$ berbunyi “pesanan bisa dikirim Jumat”. Bagaimana menyambung keduanya menjadi bukti $\\Gamma \\cup \\Delta \\vdash \\psi$?",
+        "choices": [
+          {
+            "label": "Mulai dari $\\mathbb{F}\\psi$ dan premis kedua tablo bertanda $\\mathbb{T}$, lalu pakai aturan potong pada $\\varphi$. Cabang $\\mathbb{T}\\varphi$ diselesaikan tablo Ratih, cabang $\\mathbb{F}\\varphi$ diselesaikan tablo Abah.",
+            "nextId": "t8",
+            "insight": "Tepat. Itulah bukti transitivitas dalam naskah. Di setiap cabang, semua asumsi tablo yang ditempelkan sudah tersedia, jadi sisa tablo itu bisa disalin dan setiap cabangnya tertutup."
+          },
+          {
+            "label": "Tulis $\\mathbb{T}\\varphi$ sebagai asumsi tambahan, karena Abah sudah membuktikannya.",
+            "nextId": "t8",
+            "insight": "Itu menyelinapkan $\\varphi$ sebagai premis, padahal $\\varphi$ bukan anggota $\\Gamma \\cup \\Delta$. Aturan potong yang membuat $\\varphi$ boleh muncul: ia membelah cabang menjadi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, dan masing-masing ditutup oleh tablo yang sudah ada."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Apakah aturan potong wajib ada agar tablo bisa membuktikan semua yang bisa dibuktikannya?",
+        "choices": [
+          {
+            "label": "Tidak wajib. Setiap himpunan formula bertanda yang punya tablo tertutup juga punya tablo tertutup tanpa potong. Potong dipakai karena praktis untuk menggabungkan tablo.",
+            "nextId": "t9",
+            "insight": "Benar, begitulah yang dicatat naskah ketika memperkenalkan aturan potong. Di topik ini, potong membuat bukti transitivitas menjadi pendek dan jelas."
+          },
+          {
+            "label": "Wajib, karena tanpa potong dua tablo tak mungkin digabung.",
+            "nextId": "t9",
+            "insight": "Naskah menyatakan sebaliknya: aturan potong tidak diperlukan, sebab himpunan apa pun yang punya tablo tertutup juga punya tablo tertutup tanpa potong. Potong hanyalah jalan pintas yang nyaman."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Kamis malam, Ratih menaruh tiga keping tentang pembakaran, semuanya bertanda T, tanpa klaim apa pun di puncak. Semua cabangnya buntu. Apa artinya bagi papan aturan itu?",
+        "choices": [
+          {
+            "label": "Papan itu tak konsisten: ada himpunan bagian berhingga $\\{\\psi_1, \\psi_2, \\psi_3\\}$ dan tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\mathbb{T}\\psi_2, \\mathbb{T}\\psi_3\\}$.",
+            "nextId": "t10",
+            "insight": "Tepat. Dengan $\\{p_3 \\lor p_4, \\lnot p_3, \\lnot p_4\\}$, aturan $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}p_3$ dan $\\mathbb{F}p_4$, lalu $\\mathbb{T}{\\lor}$ membelah pohon menjadi dua cabang yang sama-sama tertutup."
+          },
+          {
+            "label": "Tidak ada artinya, karena tak ada klaim yang dibuktikan.",
+            "nextId": "t10",
+            "insight": "Justru itulah artinya. Bila beberapa anggota $\\Gamma$, semuanya diandaikan benar, sudah menutup setiap cabang, maka $\\Gamma$ tak konsisten: mengandaikan mereka benar bersama-sama sudah mustahil."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Kang Ujang lalu ingin membuktikan dari papan itu bahwa gentong bisa terbang ke Jatiluhur. Bisakah?",
+        "choices": [
+          {
+            "label": "Bisa. Tambahkan klaim itu bertanda F di puncak tablo yang sudah tertutup. Setiap cabang tetap tertutup. Himpunan tak konsisten menurunkan setiap formula.",
+            "nextId": "t11",
+            "insight": "Benar, dan sebaliknya pun berlaku: himpunan yang menurunkan setiap formula pasti tak konsisten. Naskah menjadikan kesetaraan ini latihan. Untuk arah sebaliknya, cukup turunkan $p_0 \\land \\lnot p_0$, lalu potong padanya."
+          },
+          {
+            "label": "Tidak, karena tak ada keping di papan yang berbicara tentang terbang.",
+            "nextId": "t11",
+            "insight": "Pohonnya tidak perlu menyentuh klaim tentang terbang sama sekali. Tiga keping yang bertengkar sudah menutup setiap cabang, dan $\\mathbb{F}\\varphi$ tambahan di puncak tidak membuka satu pun. Karena itu himpunan tak konsisten menurunkan apa saja."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Buku tungku Abah tak pernah selesai. Bila sesuatu terbukti dari seluruh buku itu, apa yang bisa kita katakan tentang halaman-halaman yang sesungguhnya dibutuhkan?",
+        "choices": [
+          {
+            "label": "Hanya berhingga banyak halaman yang dibutuhkan: bila $\\Gamma \\vdash \\varphi$, ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dengan $\\Gamma_0 \\vdash \\varphi$. Dan bila setiap bagian berhingga konsisten, seluruhnya konsisten.",
+            "nextId": "t12",
+            "insight": "Tepat. Itulah kekompakan. Tablo yang menunjukkan $\\Gamma \\vdash \\varphi$ hanya memakai $\\psi_1, \\dots, \\psi_n$, jadi tablo yang sama menunjukkan $\\{\\psi_1, \\dots, \\psi_n\\} \\vdash \\varphi$."
+          },
+          {
+            "label": "Kita harus membaca seluruh buku dulu sebelum bisa membuktikan apa pun.",
+            "nextId": "t12",
+            "insight": "Bila begitu, tak ada yang pernah terbukti dari buku yang tak berujung. Untunglah setiap tablo berhingga. Bukti apa pun dari $\\Gamma$ hanya memakai berhingga banyak anggotanya: inilah kekompakan."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang tiga gagasan teori bukti untuk tablo. Teorema: $\\vdash \\varphi$ bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$. Keterturunan: $\\Gamma \\vdash \\varphi$ bila ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Ketakkonsistenan: ada tablo tertutup untuk beberapa $\\mathbb{T}\\psi_i$ saja. Sifat-sifatnya pun sudah kau lihat: refleksivitas, monotonisitas, transitivitas lewat aturan potong, ketakkonsistenan yang menurunkan segalanya, dan kekompakan. Gagasan-gagasan ini tidak menyebut valuasi sama sekali, namun kelak terbukti berimpit dengan tautologi, konsekuensi semantik, dan keterpenuhan. Malam ini, bila engkau melihat jendela-jendela Tangkal Hawu padam satu per satu, ingatlah bahwa kepastian tidak selalu lahir dari melihat semuanya. Kadang ia lahir dari menutup setiap jalan untuk keliru."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ratih · Tanah & Tablo",
+    "authorHandle": "@ratih_anjun",
+    "authorBio": "Kelas sebelas SMK kriya keramik di Purwakarta. Bantu-bantu di bengkel gerabah bibi. Suka bau tanah liat basah, sate maranggi, dan pohon yang semua cabangnya buntu.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Minggu ini bengkel bibiku dapat pesanan 120 gentong, dan papan aturannya ternyata diam-diam bertengkar. Untung aku baru belajar tablo di sekolah. Utas soal TEOREMA, KETERTURUNAN, dan KONSISTENSI versi tablo:",
+        "likes": "612",
+        "reposts": "143"
+      },
+      {
+        "index": 2,
+        "text": "1/ Tablo itu pohon dari formula bertanda. T = mungkin benar, F = mungkin salah. Cabang TERTUTUP kalau ada formula yang sama muncul bertanda T dan F. Tablo tertutup = semua cabangnya buntu. Artinya semua kemungkinan yang digambarkan pohon itu sudah dicoret.",
+        "formula": "\\text{cabang tertutup: } \\mathbb{T}\\psi \\text{ dan } \\mathbb{F}\\psi \\;\\Rightarrow\\; \\otimes",
+        "likes": "354",
+        "reposts": "71"
+      },
+      {
+        "index": 3,
+        "text": "2/ TEOREMA: φ teorema kalau ada tablo tertutup yang asumsinya cuma F φ. Contoh paling murah: “tanah ini sudah kering atau belum kering”. Andaikan salah → dua-duanya salah → “belum kering” salah berarti kering → kering & nggak kering. Buntu. Nol aturan dipakai.",
+        "formula": "\\vdash p_0 \\lor \\lnot p_0",
+        "likes": "428",
+        "reposts": "96",
+        "reply": {
+          "handle": "@kang_ujang_tanah",
+          "displayName": "Kang Ujang",
+          "time": "2 jam lalu",
+          "text": "Capek-capek membuktikan yang semua orang sudah tahu"
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ KETERTURUNAN: Γ ⊢ φ kalau ada BEBERAPA anggota Γ (berhingga!) yang ditaruh bertanda T, ditambah F φ di puncak, dan tablonya tertutup. Papan aturan bengkel isinya ratusan keping, aku cuma cabut 2. “Kalau kering 7 hari, boleh masuk tungku” + “sudah kering 7 hari” ⊢ “boleh masuk tungku”.",
+        "formula": "\\{p_0 \\to p_1, p_0\\} \\vdash p_1",
+        "likes": "387",
+        "reposts": "84"
+      },
+      {
+        "index": 5,
+        "text": "4/ Tiga sifat gratis. REFLEKSIVITAS: yang ada di papan pasti terturunkan dari papan (F φ, T φ, buntu). MONOTONISITAS: bibi nambah keping baru, pohon kemarin tetap sah, soalnya keping baru nggak dipakai. TRANSITIVITAS: dua pohon tertutup bisa disambung pakai aturan POTONG.",
+        "formula": "\\Gamma \\vdash \\varphi, \\; \\{\\varphi\\} \\cup \\Delta \\vdash \\psi \\;\\Rightarrow\\; \\Gamma \\cup \\Delta \\vdash \\psi",
+        "likes": "341",
+        "reposts": "77",
+        "reply": {
+          "handle": "@abah_odon_tungku",
+          "displayName": "Abah Odon",
+          "time": "2 jam lalu",
+          "text": "Seperti menumpuk cincin tanah waktu membuat gentong. Yang di bawah sudah kuat, yang di atas tinggal disambung."
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Nah, KONSISTENSI. Γ tak konsisten kalau beberapa anggotanya, SEMUA bertanda T, tanpa klaim apa pun, sudah bikin pohonnya tertutup. Papan kami: “dibakar sekali atau dua kali”, “jangan dibakar sekali”, “jangan dibakar dua kali”. Dua cabang, dua-duanya padam. Bertengkar",
+        "formula": "\\{p_3 \\lor p_4, \\lnot p_3, \\lnot p_4\\} \\text{ tak konsisten}",
+        "likes": "503",
+        "reposts": "118"
+      },
+      {
+        "index": 7,
+        "text": "6/ Bahayanya: dari aturan yang bertengkar, APA PUN bisa dibuktikan. Taruh “gentong bisa terbang ke Jatiluhur” bertanda F di puncak, pohonnya tetap padam semua. Kebalikannya juga benar: kalau sebuah papan bisa membuktikan apa saja, papan itu pasti bertengkar. Ini soal latihan di bukuku.",
+        "formula": "\\Gamma \\text{ tak konsisten} \\iff \\Gamma \\vdash \\varphi \\text{ untuk setiap } \\varphi",
+        "likes": "466",
+        "reposts": "109",
+        "reply": {
+          "handle": "@kang_ujang_tanah",
+          "displayName": "Kang Ujang",
+          "time": "1 jam lalu",
+          "text": "Jadi kemarin Akang menang debat ya, Neng?",
+          "nestedReply": {
+            "handle": "@ratih_anjun",
+            "displayName": "Ratih · Tanah & Tablo",
+            "time": "1 jam lalu",
+            "text": "Menang lawan papan yang rusak, Kang. Bukan prestasi."
+          }
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Terakhir, KEKOMPAKAN: buku tungku Abah nggak akan pernah selesai, tapi tiap pohon tertutup cuma pakai beberapa halaman. Jadi kalau sesuatu terbukti dari Γ, pasti terbukti dari bagian berhingga Γ. Dan yang bikin merinding: semua gagasan ini nanti TERBUKTI sama dengan versi semantiknya. Lanjut di utas berikutnya!",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\exists\\, \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga}: \\Gamma_0 \\vdash \\varphi",
+        "likes": "571",
+        "reposts": "132"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari kampung gerabah Anjun.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Untuk tahu sesuatu pasti benar, tutuplah setiap jalan yang membuatnya salah.",
+        "resonance": "Teorema: $\\vdash \\varphi$ bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$. Setiap cabang menggambarkan satu cara $\\varphi$ bisa salah, dan semuanya buntu."
+      },
+      {
+        "number": "02",
+        "text": "Papan aturan boleh tak berujung; bukti selalu cukup dengan segenggam.",
+        "resonance": "Keterturunan meminta himpunan bagian berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$, karena tablo adalah pohon berhingga."
+      },
+      {
+        "number": "03",
+        "text": "Yang sudah tertulis tak perlu dibuktikan panjang-panjang.",
+        "resonance": "Refleksivitas: bila $\\varphi \\in \\Gamma$, maka $\\Gamma \\vdash \\varphi$, lewat tablo $\\mathbb{F}\\varphi, \\mathbb{T}\\varphi$ yang langsung tertutup."
+      },
+      {
+        "number": "04",
+        "text": "Aturan baru tak bisa merusak bukti yang tak pernah memintanya.",
+        "resonance": "Monotonisitas: bila $\\Gamma \\subseteq \\Delta$ dan $\\Gamma \\vdash \\varphi$, maka $\\Delta \\vdash \\varphi$."
+      },
+      {
+        "number": "05",
+        "text": "Dua bukti disambung di satu titik yang diandaikan benar di satu sisi dan salah di sisi lain.",
+        "resonance": "Transitivitas lewat aturan potong pada $\\varphi$: cabang $\\mathbb{T}\\varphi$ ditutup tablo kedua, cabang $\\mathbb{F}\\varphi$ ditutup tablo pertama."
+      },
+      {
+        "number": "06",
+        "text": "Aturan yang bertengkar tak perlu ditanya apa-apa untuk menunjukkan pertengkarannya.",
+        "resonance": "$\\Gamma$ tak konsisten bila ada tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$, tanpa satu pun asumsi bertanda $\\mathbb{F}$."
+      },
+      {
+        "number": "07",
+        "text": "Dari aturan yang bertengkar, dusta paling besar pun bisa dibuktikan.",
+        "resonance": "$\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap formula $\\varphi$. Latihan dalam naskah."
+      },
+      {
+        "number": "08",
+        "text": "Yang mengetuk gentong dan yang menggambar pohon tiba di kepastian yang sama.",
+        "resonance": "Gagasan teori bukti berimpit dengan gagasan semantik; inilah isi teorema kesehatan dan kelengkapan, yang dibuktikan kemudian."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Buku Tungku yang Tak Pernah Selesai",
+    "subtitle": "Catatan batin seorang ahli tungku tua di kampung gerabah Anjun, dari Rabu sore ketika kayu bakar terlambat sampai Jumat pagi ketika truk pesanan berangkat",
+    "paragraphs": [
+      "Kayu bakar dari Purwakarta kota terlambat lagi, sopirnya bilang jalan ke Plered macet karena truk tanah, padahal truk tanah itu ya Kang Ujang juga, dan waktu Abah pulang Iroh sudah tersenyum, katanya Ratih sudah memastikan gentong boleh masuk tungku, memastikan, katanya, tanpa mengetuk satu gentong pun, dan Abah melihat papan tulis kecil itu, baris-baris dengan huruf F dan T di depannya, garis bercabang dua, lingkaran-lingkaran bersilang seperti tanda di gentong yang gagal bakar, dan Abah mau tertawa tapi tidak jadi, sebab yang ditulis anak itu benar, kalau tanah sudah kering tujuh hari gentong boleh masuk, dan tanahnya memang sudah kering tujuh hari, Abah sendiri yang mencatat di buku, halaman berapa, entahlah, buku itu sudah sebelas jilid, atau dua belas, Abah sudah lupa jilid pertama ditulis tahun berapa, yang jelas tulisan tangan di jilid pertama masih rapi dan tulisan tangan di jilid terakhir sudah gemetar.",
+      "Anak itu bilang pohonnya cuma memakai dua keping, dua dari ratusan, dan Abah ingat dulu waktu Abah muda, guru Abah yang sudah lama tiada bilang, tak perlu hafal semua aturan, Don, cukup tahu aturan mana yang sedang bekerja, dan itu juga yang dikatakan Ratih dengan kata-kata dari sekolahnya, himpunan bagian berhingga, katanya, lalu Kamis pagi Iroh menempel keping-keping baru dari hotel dan panik, dan Ratih bilang pohon kemarin tetap sah, keping baru tidak dipakai jadi tidak bisa merusak, ya jelas, gentong yang sudah jadi tidak retak hanya karena papan di dinding bertambah, lalu Kamis malam yang membuat Abah tidak bisa tidur, pohon tanpa klaim di puncaknya, tiga keping tentang pembakaran, satu keping tulisan Abah sendiri, dan semua cabang padam, bertengkar, kata Ratih, dan Ujang si tukang bercanda itu malah membuktikan gentong bisa terbang ke Jatiluhur, dan anak itu tidak tertawa, dan Abah juga tidak, sebab Abah tahu tungku yang menerima perintah bertengkar akan memecahkan gentong, entah ke kiri entah ke kanan.",
+      "Telepon ke hotel malam itu, untung yang mengangkat orang yang mengerti tanah, ternyata maksudnya bukan jangan dibakar dua kali, maksudnya glasir jangan dibakar setinggi bakar pertama, ya itu memang sudah begitu caranya sejak dulu, bakar pertama tanpa glasir, bakar kedua lebih rendah, Iroh mengganti dua keping dengan satu, dan papan itu rukun lagi, Abah tahu rukun karena Abah sudah menjalaninya puluhan tahun dan gentongnya utuh, Ratih tahu dengan cara lain, atau belum tahu, katanya pohon yang masih menyala belum membuktikan apa-apa, harus ada teorema dulu, kesehatan namanya, aneh, seperti nama obat, dan di gudang malam itu anak itu bertanya berapa halaman yang dipakai pohonnya, tiga, kata Abah, dan anak itu bilang buku boleh tak berujung tapi pohon cukup beberapa halaman, dan Abah memandangi rak bambu yang sebentar lagi penuh, dan Abah berpikir, nanti kalau Abah sudah tidak ada, buku ini tetap bertambah, dan setiap kepastian yang lahir darinya cuma berutang pada beberapa halaman, dan rasanya itu cukup, Jumat pagi truknya berangkat, gentongnya utuh semua, tak satu pun retak, dan di halaman belakang jilid terakhir anak itu menulis soal untuk murid Abah berikutnya, siapa pun dia."
+    ]
+  },
+  "song": {
+    "title": "Padam Satu-Satu",
+    "artist": "Kelompok Kacapi Suling Anjun",
+    "album": "Almanak Tablo · Lagu Kelima",
+    "tempo": "84 BPM · Irama kawih kacapi suling",
+    "keySignature": "D Minor",
+    "coverImage": "/images/gagasan-teori-bukti-tablo/lagu-cover.webp",
+    "gradientFrom": "#3B1F14",
+    "gradientTo": "#C8833A",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kutulis klaim di puncak papan,",
+          "Kuandaikan salah, kubiarkan,",
+          "Dua keping kucabut dari dinding,",
+          "Bertanda benar, berdiri bersanding."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Padam satu-satu, jendela tungku,",
+          "Setiap cabang buntu di ujungku,",
+          "Bila semua jalan untuk salah terkunci,",
+          "Klaim di puncak tegak berdiri."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Keping baru digantung pagi,",
+          "Pohon kemarin tak kugambar lagi,",
+          "Dua pohon kusambung di satu potongan,",
+          "Benar di kiri, salah di sebelah kanan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tiga catatan tanpa ditanya,",
+          "Pohonnya padam semua cahaya,",
+          "Dari aturan yang bertengkar itu,",
+          "Gentong pun terbang, katanya begitu."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Buku tungku tak pernah tamat,",
+          "Jilid bertambah dari tangan yang penat,",
+          "Tapi setiap pohon yang padam sempurna,",
+          "Cukup berutang pada beberapa halamannya."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Ketukan Abah dan pohonku sepakat,", "Esok kucari mengapa begitu erat."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai kawih yang diiringi kacapi dan suling, perpaduan yang akrab di tatar Sunda. Bait 1 dinyanyikan pelan, hampir seperti bergumam, dengan kacapi yang memetik satu nada di setiap baris, seperti keping yang dicabut satu per satu dari papan. Pada Reff, kacapi memainkan pola menurun yang bercabang ke nada rendah dan nada tinggi, lalu suling menahan satu nada panjang yang perlahan memudar di akhir setiap baris, seperti jendela tungku yang padam. Bait 3 dinyanyikan dengan senyum, sedikit lebih cepat, untuk gentong yang terbang ke Jatiluhur. Bridge melambat; suling bermain sendiri, bernapas panjang seperti halaman yang terus ditulis. Outro kembali ke kacapi saja dan berhenti pada nada yang belum selesai, seperti pertanyaan yang menunggu bab berikutnya."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Cabang-Cabang Tangkal Hawu",
+    "intro": "Duduklah dengan nyaman, bahu turun, napas pelan. Kita akan berjalan dari halaman jemur gerabah di Anjun ke dalam menara tungku yang bercabang, dan merasakan bagaimana sebuah kepastian lahir dari jendela-jendela yang padam satu per satu.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Halaman Jemur di Senja Hari",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di halaman sebuah rumah di Anjun. Di sekelilingmu berderet gentong-gentong cokelat muda yang sedang mengering. Udara berbau tanah liat basah dan asap kayu. Di kejauhan, sebuah menara terakota bertingkat menjulang, bercabang seperti pohon, dan bilik-biliknya mulai menyala satu per satu.",
+        "sensoryCue": "Rasakan permukaan gentong yang hangat dan sedikit kasar di bawah telapak tanganmu.",
+        "image": "/images/gagasan-teori-bukti-tablo/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: kapan sebuah klaim pasti benar, dan kapan sekumpulan aturan bertengkar?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Segenggam Keping dari Dinding",
+        "durationSeconds": 35,
+        "prompt": "Masuklah ke bengkel. Di dinding tergantung papan kayu besar, penuh keping terakota kecil, lebih banyak daripada yang bisa kau hitung. Ulurkan tanganmu dan cabut dua atau tiga keping saja. Rasakan beratnya yang ringan. Papan itu tetap penuh, tetapi yang kau perlukan sudah ada di genggamanmu.",
+        "sensoryCue": "Bukti dari kumpulan yang sangat besar cukup memakai segenggam anggotanya.",
+        "image": "/images/gagasan-teori-bukti-tablo/section-tungku.webp",
+        "conceptAnchor": "Keterturunan: ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Jendela yang Padam",
+        "durationSeconds": 40,
+        "prompt": "Kini kau berdiri di dasar Tangkal Hawu. Di bilik paling atas, sebuah klaim diandaikan salah. Cahaya turun dari sana, bercabang ke kiri dan ke kanan. Ikutilah satu cabang sampai ujungnya: di sana dua hal yang tak mungkin bersamaan bertemu, dan jendela itu padam menjadi biru gelap. Ikutilah cabang yang lain: padam juga. Tarik napas, dan lihat jendela terakhir padam.",
+        "sensoryCue": "Ketika tak ada satu pun jalan tersisa untuk salah, yang tertinggal adalah kepastian.",
+        "image": "/images/gagasan-teori-bukti-tablo/section-sambung.webp",
+        "conceptAnchor": "Tablo tertutup: setiap cabang memuat $\\mathbb{T}\\psi$ dan $\\mathbb{F}\\psi$; transitivitas menyambung dua tablo dengan aturan potong"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Rak yang Tak Berujung",
+        "durationSeconds": 35,
+        "prompt": "Berjalanlah ke gudang. Rak bambu menjulang di depanmu, penuh jilid-jilid buku tungku, naik terus sampai hilang dalam remang di atas sana. Kau tak perlu memanjatnya sampai habis. Tiga jilid saja bercahaya lembut di rak yang rendah, dan itulah yang dipakai pohonmu tadi.",
+        "sensoryCue": "Rasakan lega: yang tak berujung tidak harus dibaca seluruhnya.",
+        "image": "/images/gagasan-teori-bukti-tablo/section-arsip.webp",
+        "conceptAnchor": "Kekompakan: bila $\\Gamma \\vdash \\varphi$, ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dengan $\\Gamma_0 \\vdash \\varphi$"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Kembali dengan Aturan yang Rukun",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dua keping yang tadi bertengkar diganti satu keping baru yang tenang. Di gudang yang remang, seorang ahli tungku tua dan seorang murid muda duduk berdampingan, memandangi rak buku yang terus bertambah. Tarik napas dalam, lalu perlahan buka matamu, dan bawa pulang satu kalimat: aturan yang rukun boleh dipercaya untuk membuktikan.",
+        "sensoryCue": "Rasakan kakimu kembali menapak lantai, dan pikiranmu jernih.",
+        "image": "/images/gagasan-teori-bukti-tablo/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Konsistensi: himpunan yang tak punya tablo tertutup untuk anggota-anggotanya; himpunan tak konsisten menurunkan segalanya"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang gagasan teori bukti dalam tablo: dari arti teorema, keterturunan, dan konsistensi, mengapa yang dipakai hanya himpunan bagian berhingga, dan cara membaca $\\vdash$ dan $\\nvdash$, sampai jebakan tentang tablo yang masih terbuka, peran aturan potong, latihan dalam naskah, dan hubungan semua ini dengan teorema kesehatan dan kelengkapan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu teorema dalam sistem tablo?",
+        "answer": "Formula $\\varphi$ disebut teorema bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$, yaitu tablo tertutup yang asumsinya hanya $\\mathbb{F}\\varphi$. Kita menulis $\\vdash \\varphi$. Artinya, setiap kemungkinan $\\varphi$ salah sudah disingkirkan tanpa bantuan premis apa pun.",
+        "formula": "\\vdash \\varphi \\iff \\text{ada tablo tertutup untuk } \\{\\mathbb{F}\\varphi\\}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti $\\Gamma \\vdash \\varphi$ dalam sistem tablo?",
+        "answer": "Formula $\\varphi$ terturunkan dari $\\Gamma$ jika dan hanya jika ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Kita mengandaikan beberapa premis benar sementara $\\varphi$ salah, lalu menunjukkan bahwa setiap cara mewujudkan andaian itu buntu.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\exists\\, \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma: \\text{tablo tertutup untuk } \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Kapan sebuah himpunan formula disebut tak konsisten?",
+        "answer": "Himpunan $\\Gamma$ tak konsisten jika dan hanya jika ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Semua asumsinya bertanda $\\mathbb{T}$, tidak ada klaim bertanda $\\mathbb{F}$. Bila $\\Gamma$ tidak tak konsisten, $\\Gamma$ disebut konsisten.",
+        "formula": "\\Gamma \\text{ tak konsisten} \\iff \\exists\\, \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma: \\text{tablo tertutup untuk } \\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa pohonnya dimulai dengan $\\mathbb{F}\\varphi$, bukan $\\mathbb{T}\\varphi$?",
+        "answer": "Karena tablo membuktikan dengan menyangkal. Kita mengandaikan $\\varphi$ mungkin salah dan menelusuri semua cara andaian itu bisa terwujud. Bila setiap cara berujung pada pasangan $\\mathbb{T}\\psi$ dan $\\mathbb{F}\\psi$, andaian itu mustahil, jadi $\\varphi$ tak mungkin salah. Itu sebabnya tablo sering disebut pohon sangkalan."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Mengapa definisinya meminta himpunan bagian yang berhingga?",
+        "answer": "Karena tablo adalah pohon berhingga, dan asumsinya berderet di puncak satu di bawah yang lain. Pohon berhingga hanya bisa memuat berhingga banyak asumsi. Himpunan $\\Gamma$ sendiri boleh tak hingga, tetapi setiap tablo hanya bisa memakai segelintir anggotanya. Definisi itu memastikan $\\Gamma \\vdash \\varphi$ masuk akal untuk $\\Gamma$ yang tak hingga."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\vdash$ dan $\\vDash$?",
+        "answer": "$\\Gamma \\vDash \\varphi$ (dua garis) adalah konsekuensi semantik: setiap valuasi yang memenuhi semua anggota $\\Gamma$ juga memenuhi $\\varphi$. $\\Gamma \\vdash \\varphi$ (satu garis) adalah keterturunan: ada tablo tertutup tertentu. Yang satu tentang valuasi, yang lain tentang pohon sintaksis. Teorema kesehatan dan kelengkapan kelak menunjukkan keduanya berimpit.",
+        "formula": "\\Gamma \\vDash \\varphi \\;(\\text{semantik}) \\qquad \\Gamma \\vdash \\varphi \\;(\\text{bukti})"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\nvdash \\varphi$ dan $\\Gamma \\nvdash \\varphi$?",
+        "answer": "$\\nvdash \\varphi$ dibaca “$\\varphi$ bukan teorema”: tidak ada tablo tertutup untuk $\\mathbb{F}\\varphi$. $\\Gamma \\nvdash \\varphi$ dibaca “$\\varphi$ tidak terturunkan dari $\\Gamma$”: untuk setiap himpunan bagian berhingga $\\{\\psi_1, \\dots, \\psi_n\\}$ dari $\\Gamma$, tidak ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\{\\varphi\\} \\cup \\Delta$ dalam pernyataan transitivitas?",
+        "answer": "Itu himpunan $\\Delta$ yang ditambah satu anggota, yaitu $\\varphi$. Jadi $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$ berarti $\\psi$ terturunkan dari premis-premis di $\\Delta$ bersama $\\varphi$. Transitivitas berkata: bila $\\varphi$ sendiri terturunkan dari $\\Gamma$, maka $\\varphi$ boleh “dibuang” dari premis dan diganti dengan $\\Gamma$, sehingga $\\Gamma \\cup \\Delta \\vdash \\psi$.",
+        "formula": "\\Gamma \\vdash \\varphi, \\;\\; \\{\\varphi\\} \\cup \\Delta \\vdash \\psi \\;\\Longrightarrow\\; \\Gamma \\cup \\Delta \\vdash \\psi"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti lambang $\\otimes$ di bawah sebuah cabang?",
+        "answer": "Lambang $\\otimes$ menandai bahwa cabang itu tertutup, yaitu memuat $\\mathbb{T}\\psi$ dan $\\mathbb{F}\\psi$ untuk suatu formula $\\psi$. Tablo yang setiap cabangnya bertanda $\\otimes$ adalah tablo tertutup. Sering membantu bila kita juga menulis nomor dua baris yang bertabrakan."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Saya membuat tablo untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots\\}$ dan satu cabang tetap terbuka. Apakah itu berarti $\\Gamma \\nvdash \\varphi$?",
+        "answer": "Belum tentu. Pengayaan di luar naskah: definisi keterturunan berbunyi “ada tablo tertutup”, jadi $\\Gamma \\nvdash \\varphi$ berarti tidak ada satu pun pilihan premis dan tidak ada satu pun tablo yang tertutup. Satu tablo yang terbuka mungkin belum selesai diturunkan, atau memakai premis yang kurang tepat. Cara andal untuk menunjukkan $\\Gamma \\nvdash \\varphi$ datang dari teorema kesehatan: cukup temukan satu valuasi yang memenuhi $\\Gamma$ tetapi tidak memenuhi $\\varphi$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah himpunan tak konsisten harus memuat $\\psi$ dan $\\lnot\\psi$ secara terang-terangan?",
+        "answer": "Tidak. Himpunan $\\{p_3 \\lor p_4, \\lnot p_3, \\lnot p_4\\}$ tak konsisten, padahal tak satu pun anggotanya merupakan negasi anggota lain. Pertentangannya baru tampak setelah tablonya diturunkan: $\\mathbb{T}{\\lor}$ membelah pohon menjadi $\\mathbb{T}p_3$ dan $\\mathbb{T}p_4$, dan keduanya bertabrakan dengan $\\mathbb{F}p_3$ dan $\\mathbb{F}p_4$.",
+        "formula": "\\{p_3 \\lor p_4, \\lnot p_3, \\lnot p_4\\} \\text{ tak konsisten}"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bila saya menambah premis, bisakah sesuatu yang tadinya terturunkan menjadi tidak terturunkan?",
+        "answer": "Tidak. Itulah monotonisitas: bila $\\Gamma \\subseteq \\Delta$ dan $\\Gamma \\vdash \\varphi$, maka $\\Delta \\vdash \\varphi$. Tablo tertutup yang lama tetap sah, karena premis yang dipakainya masih termuat di $\\Delta$, dan premis baru tidak perlu ikut ditaruh di pohon."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bukankah dalam bukti transitivitas kita menyelinapkan $\\varphi$ sebagai premis?",
+        "answer": "Tidak. $\\varphi$ tidak pernah menjadi asumsi tablo gabungan. Asumsinya hanya $\\mathbb{F}\\psi$ dan anggota-anggota $\\Gamma$ dan $\\Delta$ bertanda $\\mathbb{T}$. Formula $\\varphi$ baru muncul lewat aturan potong, yang membelah cabang menjadi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$. Kedua cabang lalu harus ditutup, dan masing-masing ditutup oleh tablo yang sudah kita punya."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa hubungan bengkel gerabah Ceu Iroh dan Tangkal Hawu dengan topik ini, dan di mana analogi itu berhenti?",
+        "answer": "Papan aturan adalah himpunan $\\Gamma$, keping yang dicabut adalah himpunan bagian berhingga, huruf F dan T adalah tanda formula, jendela yang padam adalah cabang tertutup, dan buku tungku yang tak pernah selesai adalah himpunan premis yang tak hingga. Analogi berhenti di sini: aturan bengkel adalah kalimat sehari-hari yang maknanya bisa ditafsirkan, sedangkan formula dan aturan tablo bersifat sintaksis murni. Tablo tidak peduli apa arti $p_0$; ia hanya peduli bentuk formulanya."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Adakah contoh sehari-hari untuk himpunan aturan yang tak konsisten?",
+        "answer": "Papan pengumuman sekolah yang memuat “setiap hari sekolah wajib berseragam putih abu-abu” dan “setiap Jumat wajib batik, bukan putih abu-abu”, sementara Jumat adalah hari sekolah. Tak ada cara mematuhi ketiganya sekaligus. Dalam bahasa tablo, ketiga pernyataan itu bertanda $\\mathbb{T}$ sudah menutup setiap cabang."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa himpunan tak konsisten menurunkan setiap formula?",
+        "answer": "Naskah menjadikannya latihan. Petunjuk, pengayaan di luar naskah: bila ada tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$, tambahkan $\\mathbb{F}\\varphi$ sebagai asumsi. Setiap penerapan aturan tetap sah, dan setiap cabang tetap memuat pasangan yang sama, jadi tablonya tetap tertutup. Sebaliknya, bila $\\Gamma$ menurunkan segalanya, ia menurunkan $p_0 \\land \\lnot p_0$; potong pada formula itu, dan cabang $\\mathbb{T}(p_0 \\land \\lnot p_0)$ tertutup lewat $\\mathbb{T}{\\land}$ dan $\\mathbb{T}{\\lnot}$.",
+        "formula": "\\Gamma \\text{ tak konsisten} \\iff \\Gamma \\vdash \\varphi \\text{ untuk setiap } \\varphi"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apakah aturan potong diperlukan dalam sistem tablo?",
+        "answer": "Tidak. Ketika memperkenalkan aturan potong, naskah mencatat bahwa setiap himpunan formula bertanda yang punya tablo tertutup juga punya tablo tertutup tanpa potong. Potong dipakai karena memudahkan menggabungkan tablo, seperti dalam bukti transitivitas. Pernyataan bahwa potong selalu bisa dihilangkan tidak dibuktikan di topik ini."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apa arti kekompakan di sini, dan mengapa buktinya begitu pendek?",
+        "answer": "Kekompakan berkata: bila $\\Gamma \\vdash \\varphi$, ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dengan $\\Gamma_0 \\vdash \\varphi$; dan bila setiap himpunan bagian berhingga dari $\\Gamma$ konsisten, $\\Gamma$ konsisten. Buktinya pendek karena definisi keterturunan dan konsistensi sendiri sudah meminta himpunan bagian berhingga. Kekompakan semantik, untuk $\\vDash$ dan keterpenuhan, jauh lebih dalam dan baru diperoleh lewat teorema kelengkapan."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana gagasan-gagasan ini berhubungan dengan tautologi dan keterpenuhan?",
+        "answer": "Teorema adalah kembaran tautologi, keterturunan kembaran konsekuensi semantik, dan konsistensi kembaran keterpenuhan. Naskah menyebut bahwa ternyata keduanya berimpit, dan itu penemuan penting. Teorema kesehatan menjamin bahwa yang terturunkan adalah konsekuensi semantik, dan bahwa himpunan yang terpenuhkan konsisten. Teorema kelengkapan menjamin arah sebaliknya."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas sesudah topik ini?",
+        "answer": "Topik berikutnya, Keterturunan dan Konsistensi, membuktikan sifat-sifat yang menghubungkan keduanya. Misalnya, $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, dan bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ sama-sama tak konsisten, maka $\\Gamma$ tak konsisten. Buktinya kembali memakai aturan potong. Sesudah itu datang keterturunan dan penghubung, lalu teorema kesehatan.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten}"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang gagasan teori bukti dalam sistem tablo, versi proposisional: gagasan bukti sebagai kembaran gagasan semantik, definisi teorema, keterturunan, dan konsistensi, serta proposisi refleksivitas, monotonisitas, transitivitas beserta akibatnya, ketakkonsistenan sebagai menurunkan segalanya, dan kekompakan, lengkap dengan buktinya. Dalam versi orde pertama naskah memakai kata kalimat dan struktur, dan bukti transitivitas memuat catatan tentang konstanta eigen; di sini, seperti buku Propositional Logic dari Open Logic, kita memakai formula dan valuasi, dan catatan orde pertama itu dilewati. Sesudahnya ada catatan tambahan yang ditandai: contoh teorema, contoh keterturunan, contoh himpunan tak konsisten, contoh tablo gabungan untuk transitivitas, satu cara mengerjakan latihan naskah, mengapa satu tablo terbuka belum cukup, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Gagasan Teori Bukti",
+        "body": "Sebagaimana kita telah mendefinisikan sejumlah gagasan semantik yang penting (tautologi, konsekuensi semantik, keterpenuhan), kini kita mendefinisikan gagasan-gagasan teori bukti yang bersesuaian. Gagasan-gagasan ini tidak didefinisikan dengan merujuk pada terpenuhinya formula oleh valuasi, tetapi dengan merujuk pada keberadaan tablo tertutup tertentu. Merupakan penemuan penting bahwa gagasan-gagasan ini berimpit. Bahwa keduanya berimpit adalah isi teorema kesehatan dan teorema kelengkapan."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Teorema",
+        "body": "Formula $\\varphi$ adalah teorema bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$. Kita menulis $\\vdash \\varphi$ bila $\\varphi$ teorema dan $\\nvdash \\varphi$ bila bukan.",
+        "formula": "\\vdash \\varphi \\iff \\text{ada tablo tertutup untuk } \\mathbb{F}\\varphi"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Keterturunan",
+        "body": "Formula $\\varphi$ terturunkan dari himpunan formula $\\Gamma$, $\\Gamma \\vdash \\varphi$, jika dan hanya jika ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ dan tablo tertutup untuk himpunan $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Bila $\\varphi$ tidak terturunkan dari $\\Gamma$, kita menulis $\\Gamma \\nvdash \\varphi$.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\exists\\, \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma: \\text{tablo tertutup untuk } \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Konsistensi",
+        "body": "Himpunan formula $\\Gamma$ tak konsisten jika dan hanya jika ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ dan tablo tertutup untuk himpunan $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Bila $\\Gamma$ tidak tak konsisten, kita katakan $\\Gamma$ konsisten.",
+        "formula": "\\Gamma \\text{ tak konsisten} \\iff \\exists\\, \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma: \\text{tablo tertutup untuk } \\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Refleksivitas",
+        "body": "Bila $\\varphi \\in \\Gamma$, maka $\\Gamma \\vdash \\varphi$.\nBukti. Bila $\\varphi \\in \\Gamma$, maka $\\{\\varphi\\}$ adalah himpunan bagian berhingga dari $\\Gamma$, dan tablo berikut tertutup.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\varphi & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\varphi & \\text{asumsi} \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Monotonisitas",
+        "body": "Bila $\\Gamma \\subseteq \\Delta$ dan $\\Gamma \\vdash \\varphi$, maka $\\Delta \\vdash \\varphi$.\nBukti. Setiap himpunan bagian berhingga dari $\\Gamma$ juga merupakan himpunan bagian berhingga dari $\\Delta$.",
+        "formula": "\\Gamma \\subseteq \\Delta, \\;\\; \\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Delta \\vdash \\varphi"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Transitivitas",
+        "body": "Bila $\\Gamma \\vdash \\varphi$ dan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, maka $\\Gamma \\cup \\Delta \\vdash \\psi$.\nBukti. Bila $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, maka ada himpunan bagian berhingga $\\Delta_0 = \\{\\chi_1, \\dots, \\chi_n\\} \\subseteq \\Delta$ sehingga $\\{\\mathbb{F}\\psi, \\mathbb{T}\\varphi, \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_n\\}$ punya tablo tertutup. Bila $\\Gamma \\vdash \\varphi$, maka ada $\\theta_1, \\dots, \\theta_m \\in \\Gamma$ sehingga $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\theta_1, \\dots, \\mathbb{T}\\theta_m\\}$ punya tablo tertutup.\nSekarang perhatikan tablo dengan asumsi $\\mathbb{F}\\psi, \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_n, \\mathbb{T}\\theta_1, \\dots, \\mathbb{T}\\theta_m$. Terapkan aturan potong pada $\\varphi$. Ini menghasilkan dua cabang; yang satu memuat $\\mathbb{T}\\varphi$, yang lain $\\mathbb{F}\\varphi$. Jadi, pada cabang yang satu, semua anggota $\\{\\mathbb{F}\\psi, \\mathbb{T}\\varphi, \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_n\\}$ tersedia. Karena ada tablo tertutup untuk asumsi-asumsi ini, kita bisa menempelkannya pada cabang itu; setiap cabang yang melalui $\\mathbb{T}\\varphi$ tertutup. Pada cabang yang lain, semua anggota $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\theta_1, \\dots, \\mathbb{T}\\theta_m\\}$ tersedia, jadi kita juga bisa melengkapi sisi itu untuk memperoleh tablo tertutup. Ini menunjukkan $\\Gamma \\cup \\Delta \\vdash \\psi$.",
+        "formula": "\\begin{array}{c} \\mathbb{F}\\psi, \\; \\mathbb{T}\\chi_1, \\dots, \\mathbb{T}\\chi_n, \\; \\mathbb{T}\\theta_1, \\dots, \\mathbb{T}\\theta_m \\\\ \\begin{array}{c|c} \\mathbb{T}\\varphi \\;\\; (\\mathrm{Cut}) & \\mathbb{F}\\varphi \\;\\; (\\mathrm{Cut}) \\\\ \\vdots & \\vdots \\\\ \\otimes & \\otimes \\end{array} \\end{array}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Akibat Transitivitas",
+        "body": "Perhatikan bahwa ini berarti, khususnya, bila $\\Gamma \\vdash \\varphi$ dan $\\varphi \\vdash \\psi$, maka $\\Gamma \\vdash \\psi$. Dari sini juga diperoleh bahwa bila $\\varphi_1, \\dots, \\varphi_n \\vdash \\psi$ dan $\\Gamma \\vdash \\varphi_i$ untuk setiap $i$, maka $\\Gamma \\vdash \\psi$."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Tak Konsisten dan Menurunkan Segalanya",
+        "body": "$\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap formula $\\varphi$.\nBukti. Latihan.",
+        "formula": "\\Gamma \\text{ tak konsisten} \\iff \\forall \\varphi\\; (\\Gamma \\vdash \\varphi)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan dari Naskah",
+        "body": "Buktikan proposisi di atas: $\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap formula $\\varphi$."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Kekompakan",
+        "body": "1. Bila $\\Gamma \\vdash \\varphi$, maka ada himpunan bagian berhingga $\\Gamma_0 \\subseteq \\Gamma$ sehingga $\\Gamma_0 \\vdash \\varphi$.\n2. Bila setiap himpunan bagian berhingga dari $\\Gamma$ konsisten, maka $\\Gamma$ konsisten.\nBukti. 1. Bila $\\Gamma \\vdash \\varphi$, maka ada himpunan bagian berhingga $\\Gamma_0 = \\{\\psi_1, \\dots, \\psi_n\\}$ dan tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Tablo ini juga menunjukkan $\\Gamma_0 \\vdash \\varphi$.\n2. Bila $\\Gamma$ tak konsisten, maka untuk suatu himpunan bagian berhingga $\\Gamma_0 = \\{\\psi_1, \\dots, \\psi_n\\}$ ada tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Tablo tertutup ini menunjukkan bahwa $\\Gamma_0$ tak konsisten.",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\exists\\, \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga}: \\Gamma_0 \\vdash \\varphi"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Contoh Teorema",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Untuk menunjukkan $\\vdash p_0 \\lor \\lnot p_0$, mulai dari $\\mathbb{F}(p_0 \\lor \\lnot p_0)$. Aturan $\\mathbb{F}{\\lor}$ menambahkan $\\mathbb{F}p_0$ dan $\\mathbb{F}\\lnot p_0$ pada cabang yang sama; aturan $\\mathbb{F}{\\lnot}$ pada baris 3 memberi $\\mathbb{T}p_0$. Cabang satu-satunya memuat $\\mathbb{F}p_0$ dan $\\mathbb{T}p_0$, jadi tertutup.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}(p_0 \\lor \\lnot p_0) & \\text{asumsi} \\\\ 2. & \\mathbb{F}p_0 & \\mathbb{F}{\\lor}\\; 1 \\\\ 3. & \\mathbb{F}\\lnot p_0 & \\mathbb{F}{\\lor}\\; 1 \\\\ 4. & \\mathbb{T}p_0 & \\mathbb{F}{\\lnot}\\; 3 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Contoh Keterturunan",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Kita tunjukkan $\\{p_0 \\to p_1, p_0\\} \\vdash p_1$. Asumsinya $\\mathbb{F}p_1$, $\\mathbb{T}(p_0 \\to p_1)$, $\\mathbb{T}p_0$. Aturan $\\mathbb{T}{\\to}$ pada baris 2 membelah cabang menjadi $\\mathbb{F}p_0$ dan $\\mathbb{T}p_1$. Cabang kiri tertutup oleh baris 3, cabang kanan oleh baris 1. Akibatnya, untuk setiap $\\Gamma$ yang memuat $p_0 \\to p_1$ dan $p_0$, berlaku $\\Gamma \\vdash p_1$.",
+        "formula": "\\begin{array}{c} 1.\\; \\mathbb{F}p_1 \\quad 2.\\; \\mathbb{T}(p_0 \\to p_1) \\quad 3.\\; \\mathbb{T}p_0 \\\\ \\begin{array}{c|c} 4.\\; \\mathbb{F}p_0 \\;\\; (\\mathbb{T}{\\to}\\,2) & 4.\\; \\mathbb{T}p_1 \\;\\; (\\mathbb{T}{\\to}\\,2) \\\\ \\otimes & \\otimes \\end{array} \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Contoh Himpunan Tak Konsisten",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Himpunan $\\{p_3 \\lor p_4, \\lnot p_3, \\lnot p_4\\}$ tak konsisten. Dari asumsi $\\mathbb{T}(p_3 \\lor p_4)$, $\\mathbb{T}\\lnot p_3$, $\\mathbb{T}\\lnot p_4$, aturan $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}p_3$ dan $\\mathbb{F}p_4$, lalu $\\mathbb{T}{\\lor}$ membelah pohon menjadi $\\mathbb{T}p_3$ dan $\\mathbb{T}p_4$. Kedua cabang tertutup. Contoh yang lebih kecil sudah muncul di topik tentang bentuk tablo: himpunan $\\{\\varphi \\land \\lnot\\varphi\\}$ tak konsisten, sebab tablo untuk $\\mathbb{T}(\\varphi \\land \\lnot\\varphi)$ tertutup.",
+        "formula": "\\begin{array}{c} 1.\\; \\mathbb{T}(p_3 \\lor p_4) \\quad 2.\\; \\mathbb{T}\\lnot p_3 \\quad 3.\\; \\mathbb{T}\\lnot p_4 \\\\ 4.\\; \\mathbb{F}p_3 \\quad 5.\\; \\mathbb{F}p_4 \\\\ \\begin{array}{c|c} 6.\\; \\mathbb{T}p_3 & 6.\\; \\mathbb{T}p_4 \\\\ \\otimes & \\otimes \\end{array} \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Contoh Tablo Gabungan untuk Transitivitas",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Dari $\\{p_0, p_0 \\to p_1\\} \\vdash p_1$ dan $\\{p_1, p_1 \\to p_2\\} \\vdash p_2$, transitivitas memberi $\\{p_0, p_0 \\to p_1, p_1 \\to p_2\\} \\vdash p_2$. Tablo gabungannya dimulai dari $\\mathbb{F}p_2$, $\\mathbb{T}p_0$, $\\mathbb{T}(p_0 \\to p_1)$, $\\mathbb{T}(p_1 \\to p_2)$, lalu potong pada $p_1$. Di cabang $\\mathbb{T}p_1$, $\\mathbb{T}{\\to}$ pada baris 4 memberi $\\mathbb{F}p_1$ atau $\\mathbb{T}p_2$, keduanya tertutup. Di cabang $\\mathbb{F}p_1$, $\\mathbb{T}{\\to}$ pada baris 3 memberi $\\mathbb{F}p_0$ atau $\\mathbb{T}p_1$, keduanya tertutup. Aturan potong tidak wajib di sini; ia hanya membuat penyambungan tablo menjadi lugas.",
+        "formula": "\\begin{array}{c} \\mathbb{F}p_2, \\; \\mathbb{T}p_0, \\; \\mathbb{T}(p_0 \\to p_1), \\; \\mathbb{T}(p_1 \\to p_2) \\\\ \\begin{array}{c|c} \\mathbb{T}p_1 & \\mathbb{F}p_1 \\\\ \\mathbb{F}p_1 \\otimes \\;\\mid\\; \\mathbb{T}p_2 \\otimes & \\mathbb{F}p_0 \\otimes \\;\\mid\\; \\mathbb{T}p_1 \\otimes \\end{array} \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Satu Cara Mengerjakan Latihan Naskah",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah; cobalah sendiri dulu sebelum membaca. Ke kanan: misalkan ada tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ dengan $\\psi_i \\in \\Gamma$, dan ambil formula $\\varphi$ sembarang. Buat tablo dengan asumsi $\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$, lalu salin sisa tablo tertutup tadi di bawahnya. Setiap penerapan aturan tetap sah, karena formula yang dirujuknya masih berada di cabang yang sama, dan setiap cabang masih memuat pasangan yang sama. Jadi $\\Gamma \\vdash \\varphi$.\nKe kiri: misalkan $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$. Khususnya $\\Gamma \\vdash p_0 \\land \\lnot p_0$, jadi ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{F}(p_0 \\land \\lnot p_0), \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Mulailah dari $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ saja, lalu potong pada $p_0 \\land \\lnot p_0$. Di cabang $\\mathbb{F}(p_0 \\land \\lnot p_0)$ semua asumsi tablo tadi tersedia, jadi sisanya bisa ditempelkan. Di cabang $\\mathbb{T}(p_0 \\land \\lnot p_0)$, $\\mathbb{T}{\\land}$ memberi $\\mathbb{T}p_0$ dan $\\mathbb{T}\\lnot p_0$, dan $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}p_0$; cabang ini tertutup. Jadi $\\Gamma$ tak konsisten.",
+        "formula": "\\begin{array}{c} \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n \\\\ \\begin{array}{c|c} \\mathbb{T}(p_0 \\land \\lnot p_0) & \\mathbb{F}(p_0 \\land \\lnot p_0) \\\\ \\mathbb{T}p_0, \\; \\mathbb{T}\\lnot p_0, \\; \\mathbb{F}p_0 & \\vdots \\\\ \\otimes & \\otimes \\end{array} \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Satu Tablo Terbuka Belum Cukup",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Untuk menunjukkan $\\Gamma \\vdash \\varphi$ atau bahwa $\\Gamma$ tak konsisten, satu tablo tertutup sudah cukup. Tetapi untuk menunjukkan $\\Gamma \\nvdash \\varphi$ atau bahwa $\\Gamma$ konsisten, kita harus yakin bahwa tidak ada satu pun tablo tertutup yang sesuai, untuk pilihan premis berhingga mana pun. Satu tablo yang masih terbuka belum membuktikan itu. Di bagian-bagian berikutnya, teorema kesehatan memberi cara yang andal: bila ada valuasi yang memenuhi semua anggota $\\Gamma$ tetapi tidak memenuhi $\\varphi$, maka $\\Gamma \\nvdash \\varphi$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Sebuah Teorema Lagi",
+        "body": "Latihan di luar naskah. Tunjukkan dengan tablo bahwa $\\vdash \\lnot(p_0 \\land \\lnot p_0)$. Petunjuk: $\\mathbb{F}{\\lnot}$ mengubah asumsi menjadi $\\mathbb{T}(p_0 \\land \\lnot p_0)$, lalu ingat contoh dalam topik tentang bentuk tablo.",
+        "formula": "\\vdash \\lnot(p_0 \\land \\lnot p_0)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Teorema Turun dari Mana Saja",
+        "body": "Latihan di luar naskah. Tunjukkan bahwa bila $\\vdash \\varphi$, maka $\\Gamma \\vdash \\varphi$ untuk setiap himpunan $\\Gamma$. Petunjuk: himpunan kosong adalah himpunan bagian berhingga dari setiap $\\Gamma$, atau pakai monotonisitas.",
+        "formula": "\\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Bagian dari yang Konsisten",
+        "body": "Latihan di luar naskah. Tunjukkan bahwa bila $\\Gamma$ konsisten dan $\\Gamma_0 \\subseteq \\Gamma$, maka $\\Gamma_0$ konsisten. Lalu bandingkan dengan bagian kedua proposisi kekompakan: arah mana yang dinyatakan di sana, dan arah mana yang kamu buktikan di sini?",
+        "formula": "\\Gamma \\text{ konsisten}, \\; \\Gamma_0 \\subseteq \\Gamma \\;\\Longrightarrow\\; \\Gamma_0 \\text{ konsisten}"
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Papan Aturan Bengkel di Anjun",
+        "tag": "novice",
+        "body": "Di bengkel gerabah Ceu Iroh di Anjun, Plered, papan aturan berisi keping-keping terakota adalah himpunan premis $\\Gamma$. Klaim “gentong boleh masuk tungku” ($p_1$) terturunkan dari dua keping saja, $p_0 \\to p_1$ dan $p_0$. Kalimat “tanah ini sudah kering atau belum kering” adalah teorema, sebab tablonya tertutup tanpa keping apa pun. Keping baru dari pembeli tidak menggugurkan bukti lama (monotonisitas). Pohon Abah dan pohon pengiriman disambung dengan aturan potong pada $p_1$ (transitivitas). Tiga keping tentang pembakaran, $p_3 \\lor p_4$, $\\lnot p_3$, dan $\\lnot p_4$, membuat papan itu tak konsisten, dan dari situ bahkan “gentong bisa terbang ke Jatiluhur” bisa diturunkan. Buku tungku yang tak pernah selesai menggambarkan himpunan tak hingga, dan setiap bukti darinya hanya memakai beberapa halaman (kekompakan).",
+        "formula": "\\{p_0 \\to p_1, p_0\\} \\vdash p_1, \\qquad \\vdash p_0 \\lor \\lnot p_0, \\qquad \\{p_3 \\lor p_4, \\lnot p_3, \\lnot p_4\\} \\text{ tak konsisten}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Proof-Theoretic Notions}\n\n\\begin{explain}\nJust as we've defined a number of important semantic notions\n(validity, entailment, satisfiability), we now define corresponding\n\\emph{proof-theoretic notions}.  These are not defined by appeal to\nsatisfaction of !!{sentence}s in !!{structure}s, but by appeal to the\nexistence of certain closed !!{tableau}x.  It was an important\ndiscovery that these notions coincide.  That they do is the content of\nthe \\emph{soundness} and \\emph{completeness theorems}.\n\\end{explain}\n\n\\begin{defn}[Theorems]\nA !!{sentence}~$!A$ is a \\emph{theorem} if there is a closed\n!!{tableau} for~$\\sFmla{\\False}{!A}$.  We write $\\Proves !A$ if $!A$\nis a theorem and $\\Proves/ !A$ if it is not.\n\\end{defn}\n\n\\begin{defn}[!!^{derivability}]\n!!^a{sentence} $!A$ is \\emph{!!{derivable} from} a set of\n!!{sentence}s~$\\Gamma$, $\\Gamma \\Proves !A$ iff there is a\nfinite set $\\{!B_1, \\dots, !B_n\\} \\subseteq \\Gamma$\nand a closed !!{tableau} for the set\n\\[\n\\{\n  \\sFmla{\\False}{!A},\n  \\sFmla{\\True}{!B_1}, \\dots,\n  \\sFmla{\\True}{!B_n}\n  \\}.\n\\]\nIf $!A$ is not !!{derivable} from $\\Gamma$ we write $\\Gamma \\Proves/\n!A$.\n\\end{defn}\n\n\\begin{defn}[Consistency]\nA set of !!{sentence}s~$\\Gamma$ is \\emph{inconsistent} iff there is a\nfinite set $\\{!B_1, \\dots, !B_n\\} \\subseteq \\Gamma$ and a closed\n!!{tableau} for the set\n\\[\n\\{\n  \\sFmla{\\True}{!B_1}, \\dots,\n  \\sFmla{\\True}{!B_n}  \n  \\}.\n\\]\nIf $\\Gamma$ is not inconsistent, we say it is \\emph{consistent}.\n\\end{defn}\n\n\\begin{prop}[Reflexivity]\n\\ollabel{prop:reflexivity}\nIf $!A \\in \\Gamma$, then $\\Gamma \\Proves !A$.\n\\end{prop}\n\n\\begin{prop}[Monotonicity]\n\\ollabel{prop:monotonicity}\nIf $\\Gamma \\subseteq \\Delta$ and $\\Gamma \\Proves !A$, then $\\Delta\n\\Proves !A$.\n\\end{prop}\n\n\\begin{prop}[Transitivity]\n\\ollabel{prop:transitivity}\nIf $\\Gamma \\Proves !A$ and $\\{!A\\} \\cup\n\\Delta \\Proves !B$, then $\\Gamma \\cup \\Delta \\Proves !B$.\n\\end{prop}",
+    "sourceExcerpts": [
+      {
+        "heading": "Proof-Theoretic Notions",
+        "text": "Corresponding to the semantic notions of validity, entailment, and satisfiability, proof-theoretic notions are defined not by appeal to satisfaction in valuations but by appeal to the existence of certain closed tableaux. That these notions coincide is the content of the soundness and completeness theorems."
+      },
+      {
+        "heading": "Theorems and Derivability",
+        "text": "A formula is a theorem if there is a closed tableau for its false-signed version. It is derivable from a set when some finite subset, signed true, together with the formula signed false, has a closed tableau.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\exists\\, \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma: \\text{closed tableau for } \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}"
+      },
+      {
+        "heading": "Consistency",
+        "text": "A set is inconsistent when some finite subset, all signed true, has a closed tableau; otherwise it is consistent. An inconsistent set derives every formula, and conversely.",
+        "formula": "\\Gamma \\text{ inconsistent} \\iff \\Gamma \\vdash \\varphi \\text{ for every } \\varphi"
+      },
+      {
+        "heading": "Structural Properties",
+        "text": "Derivability is reflexive and monotonic; it is transitive, by combining two closed tableaux with the Cut rule; and it is compact: whatever is derivable from a set is derivable from a finite subset, and a set whose finite subsets are all consistent is consistent.",
+        "formula": "\\Gamma \\vdash \\varphi, \\; \\{\\varphi\\} \\cup \\Delta \\vdash \\psi \\;\\Rightarrow\\; \\Gamma \\cup \\Delta \\vdash \\psi"
+      }
+    ]
+  }
+}

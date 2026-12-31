@@ -23,8 +23,9 @@
 | 8. Sistem Derivasi      | Mengapa Derivasi · Sekilas Kalkulus Sekuen · Sekilas Deduksi Alami · Sekilas Tablo · Sekilas Derivasi Aksiomatik                                                                  |
 | 9. Kalkulus Sekuen      | Aturan dan Derivasi · Aturan Perakit · Aturan Struktural · Derivasi · Contoh Derivasi · Gagasan Teori Bukti · Keterturunan dan Konsistensi · Keterturunan dan Perakit · Kesehatan |
 | 10. Deduksi Alami       | Aturan dan Derivasi · Aturan Perakit · Derivasi · Contoh Derivasi · Gagasan Teori Bukti · Keterturunan dan Konsistensi · Keterturunan dan Perakit · Kesehatan                     |
+| 11. Tablo               | Aturan dan Tablo · Aturan Perakit · Bentuk Tablo · Contoh Tablo · Gagasan Teori Bukti · Keterturunan dan Konsistensi · Keterturunan dan Perakit · Kesehatan                       |
 
-Total 69 bagian sudah terbuka. Bab 1 sampai 5 hadir dalam 17 bentuk, sedangkan Bab 6 sampai 10 baru dalam 13 bentuk bacaan; bentuk lainnya tampil sebagai "Segera hadir". Bentuk yang masih tertunda dicatat per bagian di `pendingFormats` pada `src/data/catalog/parts.json`.
+Total 77 bagian sudah terbuka. Bab 1 sampai 5 hadir dalam 17 bentuk, sedangkan Bab 6 sampai 11 baru dalam 13 bentuk bacaan; bentuk lainnya tampil sebagai "Segera hadir". Bentuk yang masih tertunda dicatat per bagian di `pendingFormats` pada `src/data/catalog/parts.json`.
 
 Bab 7 membuka tahap kedua, Logika Proposisional. Tahap-tahap berikutnya sudah tampil di Peta Petualangan dan akan dibuka satu per satu.
 

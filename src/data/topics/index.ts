@@ -1,4 +1,5 @@
 import type { TopicContent } from "@/data/topic-schema";
+import { PROOF_SYSTEM_TOPICS } from "./proof-system-topics";
 import { EKSTENSIONALITAS_TOPIC } from "./ekstensionalitas";
 import { HIMPUNAN_BAGIAN_TOPIC } from "./himpunan-bagian";
 import { HIMPUNAN_PENTING_TOPIC } from "./himpunan-penting";
@@ -51,23 +52,6 @@ import { SEKILAS_KALKULUS_SEKUEN_TOPIC } from "./sekilas-kalkulus-sekuen";
 import { SEKILAS_DEDUKSI_ALAMI_TOPIC } from "./sekilas-deduksi-alami";
 import { SEKILAS_TABLO_TOPIC } from "./sekilas-tablo";
 import { SEKILAS_DERIVASI_AKSIOMATIK_TOPIC } from "./sekilas-derivasi-aksiomatik";
-import { ATURAN_DAN_DERIVASI_SEKUEN_TOPIC } from "./aturan-dan-derivasi-sekuen";
-import { ATURAN_PERAKIT_SEKUEN_TOPIC } from "./aturan-perakit-sekuen";
-import { ATURAN_STRUKTURAL_SEKUEN_TOPIC } from "./aturan-struktural-sekuen";
-import { DERIVASI_SEKUEN_TOPIC } from "./derivasi-sekuen";
-import { CONTOH_DERIVASI_SEKUEN_TOPIC } from "./contoh-derivasi-sekuen";
-import { GAGASAN_TEORI_BUKTI_SEKUEN_TOPIC } from "./gagasan-teori-bukti-sekuen";
-import { KETERTURUNAN_DAN_KONSISTENSI_SEKUEN_TOPIC } from "./keterturunan-dan-konsistensi-sekuen";
-import { KETERTURUNAN_DAN_PERAKIT_SEKUEN_TOPIC } from "./keterturunan-dan-perakit-sekuen";
-import { KESEHATAN_SEKUEN_TOPIC } from "./kesehatan-sekuen";
-import { ATURAN_DAN_DERIVASI_DEDUKSI_ALAMI_TOPIC } from "./aturan-dan-derivasi-deduksi-alami";
-import { ATURAN_PERAKIT_DEDUKSI_ALAMI_TOPIC } from "./aturan-perakit-deduksi-alami";
-import { DERIVASI_DEDUKSI_ALAMI_TOPIC } from "./derivasi-deduksi-alami";
-import { CONTOH_DERIVASI_DEDUKSI_ALAMI_TOPIC } from "./contoh-derivasi-deduksi-alami";
-import { GAGASAN_TEORI_BUKTI_DEDUKSI_ALAMI_TOPIC } from "./gagasan-teori-bukti-deduksi-alami";
-import { KETERTURUNAN_DAN_KONSISTENSI_DEDUKSI_ALAMI_TOPIC } from "./keterturunan-dan-konsistensi-deduksi-alami";
-import { KETERTURUNAN_DAN_PERAKIT_DEDUKSI_ALAMI_TOPIC } from "./keterturunan-dan-perakit-deduksi-alami";
-import { KESEHATAN_DEDUKSI_ALAMI_TOPIC } from "./kesehatan-deduksi-alami";
 
 export const PILOT_TOPICS: Record<string, TopicContent> = {
   ekstensionalitas: EKSTENSIONALITAS_TOPIC,
@@ -122,23 +106,7 @@ export const PILOT_TOPICS: Record<string, TopicContent> = {
   "sekilas-deduksi-alami": SEKILAS_DEDUKSI_ALAMI_TOPIC,
   "sekilas-tablo": SEKILAS_TABLO_TOPIC,
   "sekilas-derivasi-aksiomatik": SEKILAS_DERIVASI_AKSIOMATIK_TOPIC,
-  "aturan-dan-derivasi-sekuen": ATURAN_DAN_DERIVASI_SEKUEN_TOPIC,
-  "aturan-perakit-sekuen": ATURAN_PERAKIT_SEKUEN_TOPIC,
-  "aturan-struktural-sekuen": ATURAN_STRUKTURAL_SEKUEN_TOPIC,
-  "derivasi-sekuen": DERIVASI_SEKUEN_TOPIC,
-  "contoh-derivasi-sekuen": CONTOH_DERIVASI_SEKUEN_TOPIC,
-  "gagasan-teori-bukti-sekuen": GAGASAN_TEORI_BUKTI_SEKUEN_TOPIC,
-  "keterturunan-dan-konsistensi-sekuen": KETERTURUNAN_DAN_KONSISTENSI_SEKUEN_TOPIC,
-  "keterturunan-dan-perakit-sekuen": KETERTURUNAN_DAN_PERAKIT_SEKUEN_TOPIC,
-  "kesehatan-sekuen": KESEHATAN_SEKUEN_TOPIC,
-  "aturan-dan-derivasi-deduksi-alami": ATURAN_DAN_DERIVASI_DEDUKSI_ALAMI_TOPIC,
-  "aturan-perakit-deduksi-alami": ATURAN_PERAKIT_DEDUKSI_ALAMI_TOPIC,
-  "derivasi-deduksi-alami": DERIVASI_DEDUKSI_ALAMI_TOPIC,
-  "contoh-derivasi-deduksi-alami": CONTOH_DERIVASI_DEDUKSI_ALAMI_TOPIC,
-  "gagasan-teori-bukti-deduksi-alami": GAGASAN_TEORI_BUKTI_DEDUKSI_ALAMI_TOPIC,
-  "keterturunan-dan-konsistensi-deduksi-alami": KETERTURUNAN_DAN_KONSISTENSI_DEDUKSI_ALAMI_TOPIC,
-  "keterturunan-dan-perakit-deduksi-alami": KETERTURUNAN_DAN_PERAKIT_DEDUKSI_ALAMI_TOPIC,
-  "kesehatan-deduksi-alami": KESEHATAN_DEDUKSI_ALAMI_TOPIC,
+  ...PROOF_SYSTEM_TOPICS,
 };
 
 export function getTopicContentBySlug(slug: string): TopicContent | undefined {

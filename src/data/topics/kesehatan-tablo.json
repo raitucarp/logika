@@ -1,0 +1,1475 @@
+{
+  "sectionId": "prop-tab-sou",
+  "slug": "kesehatan-tablo",
+  "partSlug": "logika-proposisional",
+  "chapterSlug": "tablo",
+  "title": "Simpang yang Selalu Menyisakan Jalan",
+  "originalTitle": "Soundness",
+  "texPath": "content/first-order-logic/tableaux/soundness.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/tableaux/soundness.tex",
+  "concepts": [
+    {
+      "id": "kt-why",
+      "kind": "Penjelasan",
+      "label": "Sistem yang Sehat Tak Menurunkan yang Palsu",
+      "formula": "\\text{sehat:} \\quad \\text{yang bisa diturunkan} \\;\\subseteq\\; \\text{yang benar-benar berlaku}",
+      "summary": "Sebuah sistem derivasi, seperti tablo, disebut sehat (sound) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Kesehatan adalah semacam jaminan keamanan. Bila sistem derivasi tidak sehat, ia cacat: ia menurunkan terlalu banyak. Karena itu membuktikan kesehatan sebuah sistem derivasi adalah pekerjaan yang sangat penting.",
+      "connectionNote": "Kai Usup, bekas motoris di Muara Pantuan, tak pernah menyatakan sebuah alur buntu kalau alur itu masih bisa dilewati. Penunjuk alur yang menutup jalan yang masih terbuka adalah penunjuk alur yang berbahaya."
+    },
+    {
+      "id": "kt-three",
+      "kind": "Penjelasan",
+      "label": "Tiga Hal yang Ingin Dijamin",
+      "formula": "\\vdash \\varphi \\Rightarrow \\vDash \\varphi, \\qquad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi, \\qquad \\Gamma \\text{ inkonsisten} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}",
+      "summary": "Tergantung sifat teori bukti mana yang dibicarakan, kita ingin tahu, misalnya: (1) setiap $\\varphi$ yang dapat diturunkan adalah tautologi; (2) bila sebuah formula dapat diturunkan dari formula-formula lain, ia juga konsekuensi dari formula-formula itu; (3) bila sebuah himpunan formula inkonsisten, himpunan itu tak terpenuhkan. Ketiganya sifat penting. Bila salah satu tidak berlaku, sistemnya cacat.",
+      "connectionNote": "Tenri menulis ketiga janji itu di sampul buku tugasnya: tak ada yang terbukti tanpa benar, tak ada yang terturunkan tanpa terbawa, tak ada yang tertutup tanpa mustahil."
+    },
+    {
+      "id": "kt-strategy",
+      "kind": "Penjelasan",
+      "label": "Semua Lewat Tablo Tertutup",
+      "summary": "Ketiga gagasan teori bukti itu, yaitu teorema, keterturunan, dan inkonsistensi, didefinisikan lewat adanya tablo tertutup tertentu. Jadi untuk membuktikan (1) sampai (3), kita perlu membuktikan sesuatu tentang sifat semantik tablo tertutup. Rencananya: definisikan dulu kapan sebuah valuasi memenuhi formula bertanda, lalu tunjukkan bahwa bila sebuah tablo tertutup, tak ada valuasi yang memenuhi semua asumsinya. Ketiga hal tadi lalu menyusul sebagai akibat.",
+      "connectionNote": "Kai Usup tidak memeriksa setiap rencana pelayaran satu per satu. Ia memeriksa caranya menutup alur, sekali saja, untuk semua rencana."
+    },
+    {
+      "id": "kt-defn-signed",
+      "kind": "Definisi",
+      "label": "Valuasi Memenuhi Formula Bertanda",
+      "formula": "\\mathfrak{v} \\text{ memenuhi } \\mathbb{T}\\varphi \\iff \\mathfrak{v} \\vDash \\varphi, \\qquad \\mathfrak{v} \\text{ memenuhi } \\mathbb{F}\\varphi \\iff \\mathfrak{v} \\nvDash \\varphi",
+      "summary": "Sebuah valuasi $\\mathfrak{v}$ memenuhi formula bertanda $\\mathbb{T}\\varphi$ jika dan hanya jika $\\mathfrak{v} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\varphi$. Jadi tanda $\\mathbb{T}$ meminta formulanya benar, tanda $\\mathbb{F}$ meminta formulanya salah, dan valuasi memenuhi formula bertanda bila ia mengabulkan permintaan tanda itu.",
+      "connectionNote": "Di rambu pelita yang baru, setiap pelampung menyala emas bila alurnya bisa dilewati malam itu dan meredup nila bila tidak. Catatan “alur Pantuan dalam: B” dipenuhi oleh malam yang membuat alur Pantuan memang dalam."
+    },
+    {
+      "id": "kt-defn-set",
+      "kind": "Definisi",
+      "label": "Himpunan Formula Bertanda yang Terpenuhkan",
+      "formula": "\\mathfrak{v} \\text{ memenuhi } \\Gamma \\iff \\mathfrak{v} \\text{ memenuhi setiap } \\mathbb{S}\\varphi \\in \\Gamma",
+      "summary": "Valuasi $\\mathfrak{v}$ memenuhi himpunan formula bertanda $\\Gamma$ jika dan hanya jika ia memenuhi setiap $\\mathbb{S}\\varphi \\in \\Gamma$, dengan $\\mathbb{S}$ berupa $\\mathbb{T}$ atau $\\mathbb{F}$. $\\Gamma$ terpenuhkan (satisfiable) bila ada valuasi yang memenuhinya, dan tak terpenuhkan bila tidak ada.",
+      "connectionNote": "Rencana pelayaran Daeng Ramli adalah sekumpulan catatan bertanda. Rencana itu mungkin bila ada satu keadaan sungai yang mengabulkan semua catatan sekaligus."
+    },
+    {
+      "id": "kt-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema Kesehatan Tablo",
+      "formula": "\\Gamma \\text{ punya tablo tertutup} \\;\\Longrightarrow\\; \\Gamma \\text{ tak terpenuhkan}",
+      "summary": "Bila himpunan formula bertanda $\\Gamma$ punya tablo tertutup, maka $\\Gamma$ tak terpenuhkan. Dengan kata lain, tablo tidak pernah menutup semua cabang untuk asumsi-asumsi yang sebenarnya terpenuhkan bersama.",
+      "connectionNote": "Bila setiap alur dalam pohon Kai Usup berakhir buntu, maka memang tak ada keadaan sungai malam itu yang membuat rencana Daeng Ramli terlaksana. Buntunya bukan karena Kai Usup kurang pandai, melainkan karena rencana itu mustahil."
+    },
+    {
+      "id": "kt-defn-branch",
+      "kind": "Definisi",
+      "label": "Cabang dan Tablo yang Terpenuhkan",
+      "formula": "\\text{cabang terpenuhkan} \\iff \\text{himpunan formula bertanda di cabang itu terpenuhkan}",
+      "summary": "Untuk buktinya, sebut sebuah cabang tablo terpenuhkan bila himpunan formula bertanda yang ada di cabang itu terpenuhkan. Sebut sebuah tablo terpenuhkan bila ia memuat paling sedikit satu cabang yang terpenuhkan.",
+      "connectionNote": "Pohon alur malam itu masih hidup selama paling sedikit satu alurnya cocok dengan keadaan sungai yang sebenarnya."
+    },
+    {
+      "id": "kt-closed-unsat",
+      "kind": "Penjelasan",
+      "label": "Cabang Tertutup Tak Terpenuhkan",
+      "formula": "\\{\\mathbb{T}\\varphi, \\mathbb{F}\\varphi\\}, \\quad \\{\\mathbb{F}\\top\\}, \\quad \\{\\mathbb{T}\\bot\\} \\quad \\text{tak terpenuhkan}",
+      "summary": "Tablo tertutup jelas tidak terpenuhkan. Tak ada valuasi yang bisa memenuhi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ sekaligus, sebab itu berarti $\\mathfrak{v} \\vDash \\varphi$ dan $\\mathfrak{v} \\nvDash \\varphi$. Tak ada pula valuasi yang memenuhi $\\mathbb{F}\\top$, sebab $\\top$ selalu benar, atau $\\mathbb{T}\\bot$, sebab $\\bot$ selalu salah. Jadi setiap cabang tertutup tak terpenuhkan, dan tablo yang semua cabangnya tertutup tak terpenuhkan.",
+      "connectionNote": "Alur yang mencatat “air cukup” sekaligus “air tidak cukup” adalah alur buntu. Tak ada malam yang bisa mengabulkan dua catatan itu bersama-sama."
+    },
+    {
+      "id": "kt-plan",
+      "kind": "Penjelasan",
+      "label": "Perluasan Menjaga Keterpenuhan",
+      "formula": "\\text{tablo terpenuhkan} \\xrightarrow{\\text{satu aturan}} \\text{tablo terpenuhkan}",
+      "summary": "Inti buktinya: memperluas tablo yang terpenuhkan dengan salah satu aturan inferensi selalu menghasilkan tablo yang terpenuhkan. Setiap tablo tertutup dihasilkan dengan menerapkan aturan, satu demi satu, pada tablo yang hanya berisi asumsi dari $\\Gamma$. Jadi bila $\\Gamma$ terpenuhkan, setiap tablo untuknya terpenuhkan, padahal tablo tertutup tidak. Maka $\\Gamma$ yang punya tablo tertutup tak mungkin terpenuhkan.",
+      "connectionNote": "Kai Usup hanya bertanya satu hal di setiap simpang: “Kalau sebelum simpang ini masih ada jalan, apakah sesudahnya masih ada jalan?” Bila jawabannya selalu ya, pohon yang semuanya buntu pasti berasal dari rencana yang mustahil."
+    },
+    {
+      "id": "kt-untouched",
+      "kind": "Penjelasan",
+      "label": "Cabang yang Tak Disentuh Tetap Hidup",
+      "summary": "Menerapkan aturan hanya menambah formula bertanda pada satu cabang atau membelah satu cabang menjadi dua. Bila tablo punya cabang terpenuhkan yang tidak diperluas oleh penerapan aturan itu, cabang tersebut tetap terpenuhkan di tablo yang baru. Jadi yang perlu diperiksa hanyalah kasus ketika aturan diterapkan pada cabang yang terpenuhkan.",
+      "connectionNote": "Bila Kai Usup menggambar simpang baru di alur utara, alur selatan yang masih bisa dilewati tidak ikut tertutup."
+    },
+    {
+      "id": "kt-nonsplit",
+      "kind": "Penjelasan",
+      "label": "Aturan yang Tidak Membelah",
+      "formula": "\\mathfrak{v} \\vDash \\psi \\land \\chi \\;\\Rightarrow\\; \\mathfrak{v} \\vDash \\psi \\text{ dan } \\mathfrak{v} \\vDash \\chi; \\qquad \\mathfrak{v} \\nvDash \\psi \\to \\chi \\;\\Rightarrow\\; \\mathfrak{v} \\vDash \\psi \\text{ dan } \\mathfrak{v} \\nvDash \\chi",
+      "summary": "Untuk aturan yang tidak membelah cabang, kita tunjukkan bahwa valuasi yang memenuhi cabang lama juga memenuhi formula bertanda yang baru. Contoh dari naskah: $\\mathbb{T}\\lnot$ menambah $\\mathbb{F}\\psi$ dari $\\mathbb{T}\\lnot\\psi$; bila $\\mathfrak{v} \\vDash \\lnot\\psi$ maka $\\mathfrak{v} \\nvDash \\psi$. $\\mathbb{T}\\land$ menambah $\\mathbb{T}\\psi$ dan $\\mathbb{T}\\chi$; bila $\\mathfrak{v} \\vDash \\psi \\land \\chi$, keduanya benar. $\\mathbb{F}{\\to}$ menambah $\\mathbb{T}\\psi$ dan $\\mathbb{F}\\chi$; bila $\\mathfrak{v} \\nvDash \\psi \\to \\chi$, maka $\\psi$ benar dan $\\chi$ salah. Kasus $\\mathbb{F}\\lnot$ dan $\\mathbb{F}\\lor$ ditinggalkan sebagai latihan.",
+      "connectionNote": "Alur lurus tanpa simpang: satu malam yang membuat alur lama bisa dilewati juga membuat lanjutan lurusnya bisa dilewati."
+    },
+    {
+      "id": "kt-split",
+      "kind": "Penjelasan",
+      "label": "Aturan yang Membelah",
+      "formula": "\\mathfrak{v} \\nvDash \\psi \\land \\chi \\;\\Rightarrow\\; \\mathfrak{v} \\nvDash \\psi \\text{ atau } \\mathfrak{v} \\nvDash \\chi",
+      "summary": "Untuk aturan yang membelah cabang, cukup ditunjukkan bahwa paling sedikit satu dari kedua cabang baru terpenuhkan. Contoh dari naskah: $\\mathbb{F}\\land$ membelah cabang menjadi cabang kiri dengan $\\mathbb{F}\\psi$ dan cabang kanan dengan $\\mathbb{F}\\chi$. Bila $\\mathfrak{v} \\nvDash \\psi \\land \\chi$, maka $\\psi$ salah atau $\\chi$ salah. Pada kasus pertama $\\mathfrak{v}$ memenuhi cabang kiri, pada kasus kedua cabang kanan. Kasus $\\mathbb{T}\\lor$ dan $\\mathbb{T}{\\to}$ ditinggalkan sebagai latihan.",
+      "connectionNote": "Di simpang, valuasi yang sebenarnya memilih satu alur, dan alur pilihannya tetap bisa dilewati. Alur yang lain boleh buntu."
+    },
+    {
+      "id": "kt-cut",
+      "kind": "Penjelasan",
+      "label": "Aturan Potong",
+      "formula": "\\mathfrak{v} \\vDash \\psi \\;\\text{ atau }\\; \\mathfrak{v} \\nvDash \\psi",
+      "summary": "Aturan potong (Cut) tidak diterapkan pada formula bertanda tertentu. Ia membelah sebuah cabang menjadi satu cabang dengan $\\mathbb{T}\\psi$ dan satu cabang dengan $\\mathbb{F}\\psi$, untuk formula $\\psi$ apa saja. Valuasi yang memenuhi cabang lama membuat $\\psi$ benar atau membuat $\\psi$ salah, jadi ia memenuhi cabang kiri atau cabang kanan.",
+      "connectionNote": "Kai Usup boleh kapan saja membelah rencana menjadi “air pasang” dan “air tidak pasang”. Malam yang sebenarnya pasti jatuh ke salah satunya."
+    },
+    {
+      "id": "kt-exercise",
+      "kind": "Latihan",
+      "label": "Lengkapi Buktinya",
+      "formula": "\\mathbb{F}\\lnot, \\quad \\mathbb{F}\\lor, \\quad \\mathbb{T}\\lor, \\quad \\mathbb{T}{\\to}",
+      "summary": "Naskah meminta pembaca melengkapi bukti Teorema Kesehatan: periksa kasus $\\mathbb{F}\\lnot$ dan $\\mathbb{F}\\lor$ (tidak membelah) serta $\\mathbb{T}\\lor$ dan $\\mathbb{T}{\\to}$ (membelah). Polanya sama dengan kasus yang sudah dikerjakan: tuliskan apa yang dikatakan valuasi tentang formula utama, lalu periksa formula bertanda baru di cabang yang dipilih.",
+      "connectionNote": "Tenri mengerjakan keempat kasus itu di pos pandu, satu simpang satu halaman."
+    },
+    {
+      "id": "kt-cor-taut",
+      "kind": "Proposisi",
+      "label": "Akibat: Teorema Adalah Tautologi",
+      "formula": "\\vdash \\varphi \\;\\Longrightarrow\\; \\varphi \\text{ tautologi}",
+      "summary": "Bila $\\vdash \\varphi$, maka $\\varphi$ tautologi. Alasannya: $\\vdash \\varphi$ berarti ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi\\}$. Menurut Teorema Kesehatan, $\\{\\mathbb{F}\\varphi\\}$ tak terpenuhkan, jadi tak ada valuasi yang membuat $\\varphi$ salah. Maka $\\varphi$ benar di setiap valuasi.",
+      "connectionNote": "Bila semua cara untuk membuat sebuah kalimat salah berakhir buntu, kalimat itu benar di setiap malam, pasang atau surut."
+    },
+    {
+      "id": "kt-cor-ent",
+      "kind": "Proposisi",
+      "label": "Akibat: Keterturunan Membawa Konsekuensi",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+      "summary": "Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$. Buktinya: ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ sehingga $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ punya tablo tertutup. Menurut Teorema Kesehatan, setiap valuasi membuat salah satu $\\psi_i$ salah atau membuat $\\varphi$ benar. Jadi bila $\\mathfrak{v} \\vDash \\Gamma$, maka juga $\\mathfrak{v} \\vDash \\varphi$.",
+      "connectionNote": "Bila rencana “alur dalam butuh pasang, kapal lewat alur dalam” tertutup ketika ditambah “air tidak pasang”, maka setiap malam yang mengabulkan rencana itu pasti malam pasang."
+    },
+    {
+      "id": "kt-cor-cons",
+      "kind": "Proposisi",
+      "label": "Akibat: Yang Terpenuhkan Pasti Konsisten",
+      "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\text{ konsisten}",
+      "summary": "Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten. Buktinya lewat kontraposisi: misalkan $\\Gamma$ tidak konsisten. Maka ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Menurut Teorema Kesehatan, tak ada valuasi yang membuat semua $\\psi_i$ benar. Jadi $\\Gamma$ tak terpenuhkan.",
+      "connectionNote": "Cukup satu susunan nyala-padam rambu pelita yang mengabulkan semua aturan lalu lintas kampung lanting, maka aturan-aturan itu tak akan pernah melahirkan pohon yang seluruhnya buntu."
+    },
+    {
+      "id": "kt-ex-open",
+      "kind": "Contoh",
+      "label": "Valuasi Menuntun Satu Cabang",
+      "formula": "\\{\\mathbb{T}\\, p_0 \\lor p_1, \\; \\mathbb{F} p_0\\}, \\qquad \\mathfrak{v}(p_0) = \\mathbb{F}, \\; \\mathfrak{v}(p_1) = \\mathbb{T}",
+      "summary": "Contoh di luar naskah. Himpunan $\\{\\mathbb{T}\\, p_0 \\lor p_1, \\mathbb{F} p_0\\}$ dipenuhi oleh valuasi $\\mathfrak{v}$ yang membuat $p_0$ salah dan $p_1$ benar. Terapkan $\\mathbb{T}\\lor$: cabang kiri mendapat $\\mathbb{T} p_0$ dan tertutup, cabang kanan mendapat $\\mathbb{T} p_1$ dan tetap dipenuhi $\\mathfrak{v}$. Sesuai teorema, tablo itu tak bisa ditutup seluruhnya, karena $\\mathfrak{v}$ selalu punya satu cabang untuk diikuti.",
+      "connectionNote": "Malam itu alur Pantuan dangkal dan alur Tanjung dalam. Alur Pantuan buntu, tetapi pelita di alur Tanjung tetap menyala."
+    },
+    {
+      "id": "kt-ex-closed",
+      "kind": "Contoh",
+      "label": "Tablo Tertutup untuk Modus Ponens",
+      "formula": "\\{\\mathbb{T}\\, p_0 \\to p_1, \\; \\mathbb{T} p_0, \\; \\mathbb{F} p_1\\} \\text{ tertutup} \\;\\Rightarrow\\; p_0 \\to p_1, \\, p_0 \\vDash p_1",
+      "summary": "Contoh di luar naskah. Terapkan $\\mathbb{T}{\\to}$ pada $\\mathbb{T}\\, p_0 \\to p_1$: cabang kiri mendapat $\\mathbb{F} p_0$ dan tertutup oleh $\\mathbb{T} p_0$; cabang kanan mendapat $\\mathbb{T} p_1$ dan tertutup oleh $\\mathbb{F} p_1$. Tablonya tertutup, jadi $\\{p_0 \\to p_1, p_0\\} \\vdash p_1$. Teorema Kesehatan menjamin $\\{p_0 \\to p_1, p_0\\} \\vDash p_1$: setiap valuasi yang membuat kedua premis benar juga membuat $p_1$ benar.",
+      "connectionNote": "“Kalau lewat alur dalam, butuh pasang. Kapal lewat alur dalam. Air tidak pasang.” Semua alur pohon itu buntu, jadi rencana itu memang mustahil."
+    },
+    {
+      "id": "kt-unsound",
+      "kind": "Contoh",
+      "label": "Aturan Gegabah yang Tidak Sehat",
+      "formula": "\\dfrac{\\mathbb{T}\\, \\psi \\lor \\chi}{\\mathbb{T}\\psi} \\quad \\text{(aturan palsu)}",
+      "summary": "Pengayaan di luar naskah. Andaikan seseorang memakai aturan palsu: dari $\\mathbb{T}\\, \\psi \\lor \\chi$ langsung menulis $\\mathbb{T}\\psi$ tanpa membelah. Dengan aturan itu, himpunan $\\{\\mathbb{T}\\, p_0 \\lor p_1, \\mathbb{F} p_0\\}$ yang terpenuhkan langsung mendapat cabang tertutup. Langkah induksinya gagal di sini: valuasi yang membuat $p_1$ benar dan $p_0$ salah memenuhi cabang lama, tetapi tidak memenuhi $\\mathbb{T} p_0$. Inilah mengapa setiap aturan harus diperiksa.",
+      "connectionNote": "Daeng Ramli memeriksa satu alur saja di simpang lalu berseru semuanya buntu. Kai Usup menegur: “Kau menutup jalan yang masih terbuka.”"
+    },
+    {
+      "id": "kt-converse",
+      "kind": "Penjelasan",
+      "label": "Bukan Kebalikannya",
+      "formula": "\\Gamma \\text{ tak terpenuhkan} \\;\\overset{?}{\\Longrightarrow}\\; \\Gamma \\text{ punya tablo tertutup}",
+      "summary": "Teorema Kesehatan hanya berjalan satu arah: tertutup berarti tak terpenuhkan. Ia tidak mengatakan bahwa setiap himpunan yang tak terpenuhkan punya tablo tertutup, dan tidak mengatakan bahwa tablo yang masih terbuka berasal dari himpunan yang terpenuhkan. Arah sebaliknya adalah isi teorema kelengkapan, yang dibuktikan di bab Kelengkapan.",
+      "connectionNote": "Kai Usup menjamin bahwa ia tak pernah menutup jalan yang masih ada. Menjamin bahwa ia selalu menemukan setiap jalan yang ada adalah janji lain, untuk lain hari."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Proposisional · Bab 11 · Topik 08",
+    "headline": "Simpang yang Selalu Menyisakan Jalan",
+    "subheadline": "Sebuah tablo tertutup mengatakan: tak ada cara membuat semua asumsi ini berlaku bersama. Bolehkah kita mempercayainya? Di Muara Pantuan, di ujung Delta Mahakam, seorang bekas motoris tua menjaga rambu pelita di simpang-simpang alur, dan cucunya belajar membuktikan bahwa tablo tak pernah menutup jalan yang masih ada. Sesudah topik ini kamu bisa menjelaskan kapan sebuah valuasi memenuhi formula bertanda, menunjukkan bahwa setiap aturan tablo menjaga paling sedikit satu cabang tetap terpenuhkan, dan menyimpulkan bahwa setiap teorema tablo adalah tautologi, setiap keterturunan membawa konsekuensi, dan setiap himpunan yang terpenuhkan konsisten.",
+    "heroImage": "/images/kesehatan-tablo/hero.webp",
+    "takeaways": [
+      {
+        "title": "Sehat berarti tidak menurunkan yang palsu",
+        "detail": "Sistem derivasi yang sehat (sound) tak pernah menurunkan hal yang sebenarnya tidak berlaku. Bila ia bisa, sistem itu cacat karena menurunkan terlalu banyak."
+      },
+      {
+        "title": "Formula bertanda punya arti semantik",
+        "detail": "Valuasi $\\mathfrak{v}$ memenuhi $\\mathbb{T}\\varphi$ bila $\\mathfrak{v} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ bila $\\mathfrak{v} \\nvDash \\varphi$. Himpunan formula bertanda terpenuhkan bila satu valuasi memenuhi semuanya."
+      },
+      {
+        "title": "Teorema Kesehatan",
+        "detail": "Bila $\\Gamma$ punya tablo tertutup, $\\Gamma$ tak terpenuhkan. Tablo tidak pernah menutup semua cabang untuk asumsi yang sebenarnya terpenuhkan bersama."
+      },
+      {
+        "title": "Setiap aturan menjaga satu cabang",
+        "detail": "Menerapkan aturan pada tablo yang punya cabang terpenuhkan selalu menyisakan paling sedikit satu cabang terpenuhkan. Cabang tertutup tak pernah terpenuhkan, jadi tablo tertutup pasti berasal dari asumsi yang mustahil."
+      },
+      {
+        "title": "Tiga akibat",
+        "detail": "Bila $\\vdash \\varphi$ maka $\\varphi$ tautologi. Bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$. Bila $\\Gamma$ terpenuhkan maka $\\Gamma$ konsisten."
+      },
+      {
+        "title": "Hanya satu arah",
+        "detail": "Kesehatan tidak menjamin bahwa setiap himpunan tak terpenuhkan punya tablo tertutup. Arah itu adalah teorema kelengkapan, di bab Kelengkapan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "“Tidak Ada Rute”",
+      "body": "Pernahkah aplikasi peta di ponselmu berkata “tidak ada rute”, padahal tukang ojek di sebelahmu tahu sebuah gang kecil yang tembus? Sejak hari itu kamu tidak lagi percaya penuh pada kalimat “tidak ada rute”. Aplikasi itu pernah menutup jalan yang sebenarnya terbuka, jadi setiap kali ia berkata mustahil, kamu bertanya-tanya: benar mustahil, atau ia hanya tidak tahu?\nSekarang bayangkan aplikasi yang bisa kita periksa sampai ke dalam. Ia menyusun rute dengan aturan-aturan kecil: di persimpangan, coba belok kiri dan coba belok kanan; di jalan lurus, ikuti saja. Ia hanya berani menutup sebuah jalur bila jalur itu menabrak dirinya sendiri, misalnya menuntut sebuah jembatan terbuka dan tertutup sekaligus. Bila setiap aturan kecilnya terbukti tidak pernah membuang jalan yang masih mungkin, barulah kalimat “tidak ada rute” bisa dipercaya sepenuhnya.\nTablo adalah aplikasi semacam itu, untuk kalimat-kalimat logika. Topik ini memeriksanya sampai ke dalam, aturan demi aturan, dan menyimpulkan bahwa bila tablo berkata mustahil, itu memang mustahil."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: aturan sehat ↔ aturan gegabah",
+      "initialTex": "\\mathbb{T}\\, p_0 \\lor p_1, \\;\\; \\mathbb{F} p_0 \\;\\;\\xrightarrow{\\;\\mathbb{T}\\lor\\;}\\;\\; \\mathbb{T} p_0 \\; \\otimes \\;\\;\\Big|\\;\\; \\mathbb{T} p_1 \\qquad (\\mathfrak{v}(p_0) = \\mathbb{F}, \\; \\mathfrak{v}(p_1) = \\mathbb{T} \\text{ mengikuti cabang kanan})",
+      "swappedTex": "\\mathbb{T}\\, p_0 \\lor p_1, \\;\\; \\mathbb{F} p_0 \\;\\;\\xrightarrow{\\;\\text{aturan palsu}\\;}\\;\\; \\mathbb{T} p_0 \\; \\otimes \\qquad (\\text{tertutup, padahal asumsinya terpenuhkan: tidak sehat})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Senja di Ujung Delta",
+        "title": "Pos Jaga di Simpang Alur",
+        "analogy": "Di ujung Delta Mahakam, Sungai Mahakam pecah menjadi puluhan alur yang mengipas ke Selat Makassar, dibatasi rumpun nipah dan bakau. Muara Pantuan berdiri di salah satu ujung kipas itu: rumah-rumah panggung di atas air, disambung titian kayu ulin, dikelilingi tambak udang. Kai Usup, empat puluh tahun menjadi motoris kapal kayu, kini menjaga rambu pelita, pelampung-pelampung baru yang dirakit anak-anak muda kampung. Setiap pelampung dipasang di simpang alur. Ia menyala emas bila alurnya bisa dilewati malam itu, dan meredup nila bila tidak. Liburan semester ini, cucunya, Tenri, pulang dari kampusnya di Samarinda membawa tugas Logika: buktikan bahwa tablo tidak pernah berbohong.",
+        "explanation": "Bab Tablo sudah memberi kita formula bertanda, aturan-aturan untuk tiap penghubung, aturan potong, cabang dan tablo tertutup, serta gagasan teori bukti: teorema ($\\vdash \\varphi$), keterturunan ($\\Gamma \\vdash \\varphi$), dan konsistensi. Semuanya didefinisikan secara sintaktis, hanya dengan menyusun pohon dan memeriksa apakah setiap cabangnya tertutup.\nDi bab Sintaks dan Semantik kita punya gagasan lain yang sama sekali tidak menyebut pohon: valuasi, tautologi ($\\vDash \\varphi$), konsekuensi semantik ($\\Gamma \\vDash \\varphi$), dan himpunan yang terpenuhkan.\nTopik terakhir bab ini menghubungkan kedua dunia itu dalam satu arah. Kita akan membuktikan bahwa tablo sehat: apa pun yang ia turunkan memang berlaku secara semantik.",
+        "formula": "\\underbrace{\\vdash, \\;\\; \\Gamma \\vdash \\varphi, \\;\\; \\text{konsisten}}_{\\text{lewat tablo tertutup}} \\quad \\text{vs.} \\quad \\underbrace{\\vDash, \\;\\; \\Gamma \\vDash \\varphi, \\;\\; \\text{terpenuhkan}}_{\\text{lewat valuasi}}",
+        "formulaCaption": "Dua keluarga gagasan: yang kiri dari pohon, yang kanan dari valuasi. Kesehatan membawa yang kiri ke yang kanan.",
+        "image": "/images/kesehatan-tablo/hero.webp",
+        "imageCaption": "Senja di Muara Pantuan: alur-alur Delta Mahakam mengipas ke laut, rumpun nipah di tepiannya, dan pelampung rambu pelita di setiap simpang, sebagian menyala emas, sebagian meredup nila."
+      },
+      {
+        "id": "sec-why",
+        "badge": "Gagasan · Apa Arti Sehat",
+        "title": "Penunjuk Alur yang Tak Pernah Menutup Jalan Hidup",
+        "analogy": "Kai Usup punya satu pantangan yang ia pegang sejak muda. “Motoris boleh salah memilih alur,” katanya, “asal masih bisa putar balik. Yang tak boleh: bilang alur buntu padahal bisa dilewati.” Seorang motoris yang menyatakan semua alur buntu padahal ada satu yang dalam akan membuat kapal menunggu semalaman tanpa alasan, atau lebih buruk, membuat orang percaya laut sedang tertutup. Kepercayaan kampung kepada seorang penunjuk alur bersandar pada satu hal: bila ia berkata mustahil, memang mustahil.",
+        "explanation": "Sebuah sistem derivasi, seperti tablo, disebut sehat (sound) bila ia tidak dapat menurunkan hal-hal yang sebenarnya tidak berlaku. Jadi kesehatan adalah semacam jaminan keamanan untuk sistem derivasi.\nPerhatikan arahnya. Kesehatan tidak menuntut sistem itu menurunkan segala hal yang berlaku; itu tuntutan lain. Kesehatan hanya menuntut agar sistem tidak menurunkan terlalu banyak. Sistem yang bisa menurunkan sesuatu yang tidak berlaku adalah sistem yang cacat, sebab derivasinya tidak lagi bisa dipercaya sebagai bukti.\nKarena itu, kata naskah, membuktikan kesehatan sebuah sistem derivasi adalah pekerjaan yang sangat penting.",
+        "formula": "\\text{yang dapat diturunkan} \\;\\subseteq\\; \\text{yang benar-benar berlaku}",
+        "formulaCaption": "Sistem yang sehat tak pernah menurunkan lebih dari yang berlaku."
+      },
+      {
+        "id": "sec-three",
+        "badge": "Gagasan · Tiga Jaminan",
+        "title": "Tiga Janji di Sampul Buku Tugas",
+        "analogy": "Tenri menyalin soal tugasnya di sampul buku: tiga kalimat yang harus dibuktikan. Kai Usup membaca dari balik bahunya, mengeja pelan, lalu menerjemahkan ke bahasanya sendiri. “Yang pertama: kalau semua jalan untuk membuat kalimat ini salah sudah buntu, kalimat itu memang tak pernah salah. Yang kedua: kalau dari aturan-aturan kampung kau bisa menurunkan sesuatu, sesuatu itu memang ikut berlaku tiap kali aturannya berlaku. Yang ketiga: kalau aturan-aturan itu saling menabrak, memang tak ada malam yang bisa menuruti semuanya.” Tenri tertawa. “Kai lebih cepat dari dosenku.”",
+        "explanation": "Tergantung sifat teori bukti mana yang dibicarakan, kita ingin tahu, misalnya, bahwa:\n1. setiap $\\varphi$ yang dapat diturunkan adalah tautologi;\n2. bila sebuah formula dapat diturunkan dari formula-formula lain, ia juga merupakan konsekuensi dari formula-formula itu;\n3. bila sebuah himpunan formula inkonsisten, himpunan itu tak terpenuhkan.\nIni sifat-sifat penting sebuah sistem derivasi. Bila salah satu tidak berlaku, sistem derivasinya cacat: ia menurunkan terlalu banyak. Ketiganya nanti muncul sebagai akibat dari satu teorema.",
+        "formula": "(1)\\; \\vdash \\varphi \\Rightarrow \\vDash \\varphi \\qquad (2)\\; \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi \\qquad (3)\\; \\Gamma \\text{ inkonsisten} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}",
+        "formulaCaption": "Tiga bentuk kesehatan, satu untuk tiap gagasan teori bukti."
+      },
+      {
+        "id": "sec-strategy",
+        "badge": "Gagasan · Satu Teorema untuk Semuanya",
+        "title": "Semua Jalan Lewat Pohon yang Tertutup",
+        "analogy": "Ada ratusan kapal yang lewat Muara Pantuan setiap bulan, masing-masing dengan rencana pelayarannya. Kai Usup tidak bisa memeriksa setiap rencana. Yang bisa ia periksa adalah caranya sendiri menutup alur di peta pohonnya: kapan ia boleh mencoret sebuah alur, dan kapan tidak. Bila cara menutupnya bisa dipercaya, setiap pohon yang ia gambar bisa dipercaya, rencana siapa pun itu.",
+        "explanation": "Ketiga gagasan teori bukti, yaitu teorema, keterturunan, dan inkonsistensi, semuanya didefinisikan lewat adanya tablo tertutup dari jenis tertentu:\n• $\\vdash \\varphi$ bila ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi\\}$;\n• $\\Gamma \\vdash \\varphi$ bila ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$;\n• $\\Gamma$ inkonsisten bila ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$.\nJadi untuk membuktikan (1) sampai (3), kita perlu membuktikan sesuatu tentang sifat semantik tablo tertutup. Rencananya: pertama, definisikan apa artinya sebuah valuasi memenuhi formula bertanda. Kedua, tunjukkan bahwa bila sebuah tablo tertutup, tak ada valuasi yang memenuhi semua asumsinya. Ketiga hal tadi lalu menyusul sebagai akibat.",
+        "formula": "\\text{tablo tertutup untuk } \\Gamma \\;\\Longrightarrow\\; \\text{tak ada } \\mathfrak{v} \\text{ yang memenuhi } \\Gamma",
+        "formulaCaption": "Satu pernyataan tentang tablo tertutup, lalu tiga akibat."
+      },
+      {
+        "id": "sec-signed",
+        "badge": "Definisi · Memenuhi Formula Bertanda",
+        "title": "Pelampung yang Menyala Emas atau Meredup Nila",
+        "analogy": "Di buku catatan Kai Usup, setiap alur ditulis dengan tanda di depannya: B untuk “anggap alur ini bisa dilewati”, S untuk “anggap alur ini tak bisa dilewati”. Tanda itu baru sebuah anggapan. Yang memutuskan adalah malamnya sendiri: pasang atau surut, lumpur bergeser atau tidak. Rambu pelita membuat keputusan malam itu kelihatan. Pelampung di alur yang dalam menyala emas, pelampung di alur yang dangkal meredup nila. Catatan bertanda B dikabulkan oleh malam yang membuat pelampungnya emas; catatan bertanda S dikabulkan oleh malam yang membuat pelampungnya nila.",
+        "explanation": "Ingat, formula bertanda adalah pasangan sebuah tanda dan sebuah formula: $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$. Secara intuitif, $\\mathbb{T}\\varphi$ dibaca “$\\varphi$ mungkin benar” dan $\\mathbb{F}\\varphi$ dibaca “$\\varphi$ mungkin salah”. Kini kita beri arti yang tepat.\nDefinisi. Sebuah valuasi $\\mathfrak{v}$ memenuhi formula bertanda $\\mathbb{T}\\varphi$ jika dan hanya jika $\\mathfrak{v} \\vDash \\varphi$, dan $\\mathfrak{v}$ memenuhi $\\mathbb{F}\\varphi$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\varphi$.\nJadi tanda bukan bagian dari formula. Tanda adalah permintaan: $\\mathbb{T}$ meminta formulanya benar, $\\mathbb{F}$ meminta formulanya salah. Sebuah valuasi memenuhi formula bertanda bila ia mengabulkan permintaan itu. Misalnya, valuasi yang membuat $p_0$ salah memenuhi $\\mathbb{F} p_0$ dan juga memenuhi $\\mathbb{T}\\lnot p_0$, tetapi tidak memenuhi $\\mathbb{T} p_0$.",
+        "formula": "\\mathfrak{v} \\text{ memenuhi } \\mathbb{T}\\varphi \\iff \\mathfrak{v} \\vDash \\varphi \\qquad\\quad \\mathfrak{v} \\text{ memenuhi } \\mathbb{F}\\varphi \\iff \\mathfrak{v} \\nvDash \\varphi",
+        "formulaCaption": "Tanda $\\mathbb{T}$ dan $\\mathbb{F}$ diselaraskan dengan pembagian nilai benar-salah sebuah valuasi.",
+        "image": "/images/kesehatan-tablo/section-pelita.webp",
+        "imageCaption": "Dua pelampung rambu pelita di sebuah simpang alur pada malam hari: yang satu menyala emas di atas air yang dalam, yang lain meredup nila di dekat gosong lumpur."
+      },
+      {
+        "id": "sec-set",
+        "badge": "Definisi · Terpenuhkan",
+        "title": "Satu Malam untuk Semua Catatan",
+        "analogy": "Daeng Ramli, juragan kapal kayu pengangkut udang, menyerahkan rencananya kepada Kai Usup: beberapa catatan bertanda sekaligus. Kapal lewat alur Pantuan atau alur Tanjung: B. Alur Pantuan bisa dilewati: S, sebab sore tadi ada kapal lain yang kandas di sana. Rencana itu mungkin bukan bila setiap catatan bisa dikabulkan oleh suatu malam, satu per satu, melainkan bila ada satu malam yang mengabulkan semuanya bersama-sama.",
+        "explanation": "Definisi ini diperluas dari satu formula bertanda ke sekumpulan.\nDefinisi. Valuasi $\\mathfrak{v}$ memenuhi himpunan formula bertanda $\\Gamma$ jika dan hanya jika ia memenuhi setiap $\\mathbb{S}\\varphi \\in \\Gamma$. Di sini $\\mathbb{S}$ adalah $\\mathbb{T}$ atau $\\mathbb{F}$. $\\Gamma$ terpenuhkan bila ada valuasi yang memenuhinya, dan tak terpenuhkan bila tidak ada.\nContoh di luar naskah: $\\{\\mathbb{T}\\, p_0 \\lor p_1, \\mathbb{F} p_0\\}$ terpenuhkan, sebab valuasi yang membuat $p_0$ salah dan $p_1$ benar memenuhi keduanya. Sebaliknya $\\{\\mathbb{T} p_0, \\mathbb{T}\\lnot p_0\\}$ tak terpenuhkan, sebab valuasi yang memenuhi $\\mathbb{T}\\lnot p_0$ membuat $p_0$ salah. Perhatikan bahwa $\\{\\mathbb{T}\\varphi_1, \\dots, \\mathbb{T}\\varphi_n\\}$ terpenuhkan tepat ketika himpunan formula biasa $\\{\\varphi_1, \\dots, \\varphi_n\\}$ terpenuhkan dalam arti bab Sintaks dan Semantik.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\iff \\text{ada } \\mathfrak{v} \\text{ yang memenuhi setiap } \\mathbb{S}\\varphi \\in \\Gamma",
+        "formulaCaption": "Satu valuasi harus memenuhi semua formula bertanda sekaligus."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Kesehatan",
+        "title": "Kalau Semua Alur Buntu",
+        "analogy": "Kai Usup menggambar pohon alur di papan tulis kecil yang tergantung di pos jaga. Akar pohon adalah catatan-catatan rencana. Setiap simpang membelah pohon. Setiap alur yang menabrak dirinya sendiri, misalnya mencatat “gosong terendam” sekaligus “gosong tidak terendam”, ia silang. Bila seluruh pohon tersilang, ia berkata kepada juragan kapal: “Malam ini tak ada jalan untuk rencanamu.” Tenri ingin tahu mengapa kalimat itu boleh dipercaya.",
+        "explanation": "Inilah teorema utama topik ini.\nTeorema (Kesehatan). Bila $\\Gamma$ punya tablo tertutup, maka $\\Gamma$ tak terpenuhkan.\nDi sini $\\Gamma$ adalah himpunan formula bertanda yang dipakai sebagai asumsi tablo. Teorema ini mengatakan bahwa tablo tidak pernah menutup semua cabang untuk asumsi yang sebenarnya terpenuhkan bersama. Bila ada valuasi yang memenuhi semua asumsi, setiap usaha membangun tablo dari asumsi itu akan selalu menyisakan cabang yang terbuka.\nBuktinya terdiri dari dua langkah. Langkah pertama: tablo tertutup tak terpenuhkan. Langkah kedua: setiap penerapan aturan inferensi pada tablo terpenuhkan menghasilkan tablo terpenuhkan. Kedua langkah itu dikerjakan di bagian-bagian berikut.",
+        "formula": "\\Gamma \\text{ punya tablo tertutup} \\;\\Longrightarrow\\; \\Gamma \\text{ tak terpenuhkan}",
+        "formulaCaption": "Teorema Kesehatan untuk tablo."
+      },
+      {
+        "id": "sec-closed",
+        "badge": "Bukti · Langkah Pertama",
+        "title": "Alur yang Mencatat Air Cukup dan Tidak Cukup",
+        "analogy": "“Kenapa alur ini Kai silang?” tanya Tenri. Kai Usup menunjuk dua catatan di alur itu: “air di gosong cukup” bertanda B, dan beberapa baris di atasnya, “air di gosong cukup” bertanda S. “Malam mana yang bisa menuruti dua-duanya?” Tak ada. Dua catatan lagi selalu ia silang. Di atap pos jaga ada pelita jaga yang dirancang tak pernah padam, dan di bawah titian ada pelampung mati, dicat hitam, yang tak pernah menyala. Catatan “pelita jaga menyala” bertanda S, atau “pelampung mati menyala” bertanda B, tak bisa dikabulkan malam mana pun.",
+        "explanation": "Sebut sebuah cabang tablo terpenuhkan bila himpunan formula bertanda di cabang itu terpenuhkan, dan sebut sebuah tablo terpenuhkan bila memuat paling sedikit satu cabang yang terpenuhkan.\nSebuah cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ sekaligus, atau memuat $\\mathbb{F}\\top$, atau memuat $\\mathbb{T}\\bot$. Cabang seperti itu jelas tak terpenuhkan:\n• tak ada valuasi yang memenuhi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, sebab itu menuntut $\\mathfrak{v} \\vDash \\varphi$ dan $\\mathfrak{v} \\nvDash \\varphi$;\n• tak ada valuasi yang memenuhi $\\mathbb{F}\\top$, sebab $\\mathfrak{v} \\vDash \\top$ untuk setiap $\\mathfrak{v}$;\n• tak ada valuasi yang memenuhi $\\mathbb{T}\\bot$, sebab $\\mathfrak{v} \\nvDash \\bot$ untuk setiap $\\mathfrak{v}$.\nJadi setiap cabang tertutup tak terpenuhkan. Tablo tertutup adalah tablo yang semua cabangnya tertutup, jadi ia tak punya satu pun cabang terpenuhkan: tablo tertutup tidak terpenuhkan.",
+        "formula": "\\text{cabang tertutup} \\supseteq \\{\\mathbb{T}\\varphi, \\mathbb{F}\\varphi\\} \\text{ atau } \\{\\mathbb{F}\\top\\} \\text{ atau } \\{\\mathbb{T}\\bot\\} \\;\\Longrightarrow\\; \\text{tak terpenuhkan}",
+        "formulaCaption": "Langkah pertama: tak ada valuasi yang memenuhi cabang tertutup."
+      },
+      {
+        "id": "sec-plan",
+        "badge": "Bukti · Langkah Kedua",
+        "title": "Pertanyaan Kai Usup di Setiap Simpang",
+        "analogy": "“Di setiap simpang,” kata Kai Usup sambil mengetuk papan, “aku cuma tanya satu hal. Kalau sebelum simpang ini masih ada jalan, apa sesudahnya masih ada jalan?” Bila jawabannya selalu ya, simpang demi simpang, pohonnya tak mungkin habis buntu selama jalan itu memang ada sejak awal. Tenri melihatnya sekaligus: itu induksi. Mulai dari akar yang masih punya jalan, setiap simpang mewariskan jalan itu ke bawah.",
+        "explanation": "Langkah kedua adalah inti bukti: memperluas tablo yang terpenuhkan dengan salah satu aturan inferensi selalu menghasilkan tablo yang terpenuhkan.\nMengapa ini cukup? Setiap tablo tertutup dihasilkan dengan menerapkan aturan inferensi, satu demi satu, pada tablo yang hanya berisi asumsi dari $\\Gamma$. Andaikan $\\Gamma$ terpenuhkan. Tablo awal hanya punya satu cabang, berisi $\\Gamma$ sendiri, jadi tablo awal terpenuhkan. Setiap penerapan aturan menjaga keterpenuhan, jadi setiap tablo untuk $\\Gamma$ terpenuhkan. Ini adalah induksi pada banyaknya penerapan aturan. Tetapi tablo tertutup tidak terpenuhkan (langkah pertama). Jadi bila $\\Gamma$ punya tablo tertutup, $\\Gamma$ tak mungkin terpenuhkan.\nYang tersisa adalah memeriksa bahwa setiap aturan memang menjaga keterpenuhan.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\Rightarrow T_0 \\text{ terpenuhkan} \\Rightarrow T_1 \\text{ terpenuhkan} \\Rightarrow \\cdots \\Rightarrow T_k \\text{ terpenuhkan} \\;\\Rightarrow\\; T_k \\text{ tidak tertutup}",
+        "formulaCaption": "Keterpenuhan diwariskan dari tablo awal $T_0$ ke setiap perluasannya.",
+        "image": "/images/kesehatan-tablo/section-simpang.webp",
+        "imageCaption": "Kai Usup di haluan perahu ces kecil pada sebuah simpang alur, mengangkat pelita ke arah dua alur yang bercabang; satu alur memantulkan cahaya emas jauh ke depan."
+      },
+      {
+        "id": "sec-untouched",
+        "badge": "Bukti · Cabang Lain",
+        "title": "Alur Selatan Tak Ikut Tertutup",
+        "analogy": "Ketika Kai Usup menggambar simpang baru di ujung alur utara, alur selatan yang sejak tadi masih menyala di papannya tidak ia sentuh. Kalau alur selatan bisa dilewati sebelum ia menggambar, alur itu tetap bisa dilewati sesudahnya. Jadi ia hanya perlu khawatir tentang alur yang sedang ia gambari.",
+        "explanation": "Andaikan kita punya tablo terpenuhkan, yaitu tablo dengan paling sedikit satu cabang terpenuhkan. Menerapkan sebuah aturan inferensi hanya melakukan salah satu dari dua hal: menambah formula bertanda pada sebuah cabang, atau membelah sebuah cabang menjadi dua.\nBila tablo punya cabang terpenuhkan yang tidak diperluas oleh penerapan aturan itu, cabang tersebut tetap ada dan tetap terpenuhkan di tablo yang diperluas, jadi tablo yang diperluas terpenuhkan. Maka kita cukup memeriksa kasus ketika aturan diterapkan pada cabang yang terpenuhkan.\nMisalkan $\\Delta$ adalah himpunan formula bertanda pada cabang itu, dan $\\mathfrak{v}$ valuasi yang memenuhi $\\Delta$. Kecuali untuk aturan potong, misalkan $\\mathbb{S}\\varphi \\in \\Delta$ adalah formula bertanda yang dikenai aturan. Bila aturannya tidak membelah cabang, kita harus menunjukkan bahwa $\\Delta$ bersama kesimpulan aturan masih terpenuhkan. Bila aturannya membelah cabang, kita harus menunjukkan bahwa paling sedikit satu dari dua cabang baru terpenuhkan. (Naskah memakai huruf $\\Gamma$ lagi untuk himpunan cabang ini; di sini dipakai $\\Delta$ supaya tidak tertukar dengan asumsi teorema.)",
+        "formula": "\\Delta = \\text{isi cabang}, \\quad \\mathfrak{v} \\text{ memenuhi } \\Delta, \\quad \\text{periksa: } \\Delta \\cup \\{\\text{kesimpulan}\\} \\text{ terpenuhkan}",
+        "formulaCaption": "Hanya cabang yang dikenai aturan yang perlu diperiksa."
+      },
+      {
+        "id": "sec-nonsplit",
+        "badge": "Bukti · Aturan Tanpa Cabang",
+        "title": "Alur Lurus Tanpa Simpang",
+        "analogy": "Ada bagian alur yang lurus panjang tanpa simpang: dari catatan “kapal lewat alur dalam dan air sedang pasang” bertanda B, Kai Usup cukup menulis dua catatan di bawahnya, “kapal lewat alur dalam” B dan “air sedang pasang” B. Malam yang mengabulkan catatan gabungan itu jelas mengabulkan kedua bagiannya. Alur lurus tak pernah memutus jalan yang ada.",
+        "explanation": "Pertama, aturan yang tidak membelah cabang. Naskah mengerjakan tiga di antaranya:\n• $\\mathbb{T}\\lnot$ pada $\\mathbb{T}\\lnot\\psi \\in \\Delta$. Cabang baru berisi $\\Delta \\cup \\{\\mathbb{F}\\psi\\}$. Karena $\\mathfrak{v}$ memenuhi $\\Delta$, khususnya $\\mathfrak{v} \\vDash \\lnot\\psi$. Jadi $\\mathfrak{v} \\nvDash \\psi$, artinya $\\mathfrak{v}$ memenuhi $\\mathbb{F}\\psi$.\n• $\\mathbb{T}\\land$ pada $\\mathbb{T}\\, \\psi \\land \\chi \\in \\Delta$. Dua formula bertanda baru masuk cabang: $\\mathbb{T}\\psi$ dan $\\mathbb{T}\\chi$. Karena $\\mathfrak{v} \\vDash \\psi \\land \\chi$, maka $\\mathfrak{v} \\vDash \\psi$ dan $\\mathfrak{v} \\vDash \\chi$, jadi $\\mathfrak{v}$ memenuhi keduanya.\n• $\\mathbb{F}{\\to}$ pada $\\mathbb{F}\\, \\psi \\to \\chi \\in \\Delta$. Dua formula bertanda baru: $\\mathbb{T}\\psi$ dan $\\mathbb{F}\\chi$. Karena $\\mathfrak{v} \\nvDash \\psi \\to \\chi$, maka $\\mathfrak{v} \\vDash \\psi$ dan $\\mathfrak{v} \\nvDash \\chi$, jadi $\\mathfrak{v}$ memenuhi keduanya.\nDua kasus lain, $\\mathbb{F}\\lnot$ dan $\\mathbb{F}\\lor$, ditinggalkan naskah sebagai latihan. Dalam setiap kasus, valuasi yang sama, $\\mathfrak{v}$, memenuhi cabang yang diperluas.",
+        "formula": "\\frac{\\mathbb{T}\\lnot\\psi}{\\mathbb{F}\\psi} \\qquad \\frac{\\mathbb{T}\\, \\psi \\land \\chi}{\\mathbb{T}\\psi, \\;\\; \\mathbb{T}\\chi} \\qquad \\frac{\\mathbb{F}\\, \\psi \\to \\chi}{\\mathbb{T}\\psi, \\;\\; \\mathbb{F}\\chi} \\qquad \\text{valuasi yang sama memenuhi kesimpulannya}",
+        "formulaCaption": "Pada aturan tanpa cabang, valuasi yang memenuhi premis juga memenuhi kesimpulan."
+      },
+      {
+        "id": "sec-split",
+        "badge": "Bukti · Aturan Bercabang",
+        "title": "Di Simpang, Malam Memilih Satu Alur",
+        "analogy": "Catatan “kapal lewat gosong Muara dan lewat alur Tanjung” bertanda S membelah pohon: tidak lewat gosong, atau tidak lewat Tanjung. Kai Usup tak perlu tahu malam itu memilih yang mana. Ia cukup tahu bahwa malam yang menolak gabungan itu pasti menolak paling sedikit satu bagiannya. Jadi paling sedikit satu dari dua alur baru tetap cocok dengan malam itu. Alur yang lain boleh saja buntu.",
+        "explanation": "Sekarang aturan yang membelah cabang. Naskah mengerjakan satu di antaranya:\n• $\\mathbb{F}\\land$ pada $\\mathbb{F}\\, \\psi \\land \\chi \\in \\Delta$. Hasilnya dua cabang, cabang kiri berlanjut dengan $\\mathbb{F}\\psi$ dan cabang kanan dengan $\\mathbb{F}\\chi$. Karena $\\mathfrak{v}$ memenuhi $\\Delta$, khususnya $\\mathfrak{v} \\nvDash \\psi \\land \\chi$. Maka $\\mathfrak{v} \\nvDash \\psi$ atau $\\mathfrak{v} \\nvDash \\chi$. Pada kasus pertama $\\mathfrak{v}$ memenuhi $\\mathbb{F}\\psi$, jadi memenuhi semua formula di cabang kiri. Pada kasus kedua $\\mathfrak{v}$ memenuhi $\\mathbb{F}\\chi$, jadi memenuhi semua formula di cabang kanan.\nPerhatikan bentuk penalarannya. Kita tidak menuntut kedua cabang terpenuhkan. Tablo terpenuhkan cukup dengan satu cabang terpenuhkan, dan $\\mathfrak{v}$ sendirilah yang menunjuk cabang mana. Dua kasus bercabang lainnya, $\\mathbb{T}\\lor$ dan $\\mathbb{T}{\\to}$, ditinggalkan naskah sebagai latihan.",
+        "formula": "\\frac{\\mathbb{F}\\, \\psi \\land \\chi}{\\mathbb{F}\\psi \\;\\mid\\; \\mathbb{F}\\chi} \\qquad \\mathfrak{v} \\nvDash \\psi \\land \\chi \\;\\Rightarrow\\; \\mathfrak{v} \\nvDash \\psi \\;\\text{ atau }\\; \\mathfrak{v} \\nvDash \\chi",
+        "formulaCaption": "Pada aturan bercabang, valuasi yang memenuhi premis memenuhi paling sedikit satu cabang."
+      },
+      {
+        "id": "sec-cut",
+        "badge": "Bukti · Aturan Potong",
+        "title": "Membelah Rencana: Pasang atau Tidak Pasang",
+        "analogy": "Kadang Kai Usup membelah papannya tanpa alasan dari catatan mana pun. Ia menulis di satu sisi “air pasang” bertanda B, di sisi lain “air pasang” bertanda S, lalu menggambar kedua kemungkinan itu terpisah. Itu selalu aman, katanya. Malam ini pasang atau tidak pasang; tak ada malam ketiga.",
+        "explanation": "Aturan potong (Cut) tidak diterapkan “pada” formula bertanda yang sudah ada di cabang. Aturan ini boleh membelah cabang mana saja menjadi dua: satu cabang memuat $\\mathbb{T}\\psi$, cabang lainnya memuat $\\mathbb{F}\\psi$, untuk formula $\\psi$ apa pun.\nKasusnya mudah. Valuasi $\\mathfrak{v}$ memenuhi $\\Delta$, dan $\\mathfrak{v} \\vDash \\psi$ atau $\\mathfrak{v} \\nvDash \\psi$. Pada kasus pertama $\\mathfrak{v}$ memenuhi cabang kiri, pada kasus kedua cabang kanan. Jadi tablo yang diperluas tetap terpenuhkan.\nIngat juga dari topik aturan penghubung: potong tidak diperlukan, sebab setiap himpunan formula bertanda yang punya tablo tertutup juga punya tablo tertutup tanpa potong. Tetapi potong memudahkan penggabungan tablo, dan bukti kesehatan ini menunjukkan bahwa memakainya tetap aman.",
+        "formula": "\\frac{}{\\mathbb{T}\\psi \\;\\mid\\; \\mathbb{F}\\psi} \\;\\text{(potong)} \\qquad \\mathfrak{v} \\vDash \\psi \\;\\text{ atau }\\; \\mathfrak{v} \\nvDash \\psi",
+        "formulaCaption": "Setiap valuasi membuat $\\psi$ benar atau salah, jadi ia selalu mengikuti salah satu cabang potong."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Empat Simpang untuk Dikerjakan Sendiri",
+        "analogy": "Kai Usup menyerahkan kapur kepada Tenri. “Empat simpang lagi belum kau periksa.” Dua di antaranya alur lurus: catatan bertanda S tentang sebuah sangkalan, dan catatan bertanda S tentang “lewat sini atau lewat sana”. Dua lagi bercabang: catatan bertanda B tentang “lewat sini atau lewat sana”, dan catatan bertanda B tentang “kalau begini maka begitu”. Tenri menulis satu simpang di setiap halaman.",
+        "explanation": "Naskah meminta pembaca melengkapi bukti Teorema Kesehatan. Kasus yang tersisa:\n• $\\mathbb{F}\\lnot$: dari $\\mathbb{F}\\lnot\\psi$ tambahkan $\\mathbb{T}\\psi$.\n• $\\mathbb{F}\\lor$: dari $\\mathbb{F}\\, \\psi \\lor \\chi$ tambahkan $\\mathbb{F}\\psi$ dan $\\mathbb{F}\\chi$.\n• $\\mathbb{T}\\lor$: dari $\\mathbb{T}\\, \\psi \\lor \\chi$ belah menjadi $\\mathbb{T}\\psi \\mid \\mathbb{T}\\chi$.\n• $\\mathbb{T}{\\to}$: dari $\\mathbb{T}\\, \\psi \\to \\chi$ belah menjadi $\\mathbb{F}\\psi \\mid \\mathbb{T}\\chi$.\nPolanya sama dengan kasus yang sudah dikerjakan. Untuk tiap kasus, tuliskan apa yang dikatakan $\\mathfrak{v}$ tentang formula utama menurut definisi keterpenuhan, lalu periksa formula bertanda yang baru. Untuk aturan tanpa cabang, tunjukkan $\\mathfrak{v}$ memenuhi semuanya. Untuk aturan bercabang, tunjukkan $\\mathfrak{v}$ memenuhi paling sedikit satu cabang. Penyelesaiannya ada di bagian Tanya-Jawab dan di Naskah Asli, ditandai sebagai tambahan.",
+        "formula": "\\frac{\\mathbb{F}\\lnot\\psi}{\\mathbb{T}\\psi} \\qquad \\frac{\\mathbb{F}\\, \\psi \\lor \\chi}{\\mathbb{F}\\psi, \\;\\; \\mathbb{F}\\chi} \\qquad \\frac{\\mathbb{T}\\, \\psi \\lor \\chi}{\\mathbb{T}\\psi \\;\\mid\\; \\mathbb{T}\\chi} \\qquad \\frac{\\mathbb{T}\\, \\psi \\to \\chi}{\\mathbb{F}\\psi \\;\\mid\\; \\mathbb{T}\\chi}",
+        "formulaCaption": "Empat kasus yang ditinggalkan naskah sebagai latihan."
+      },
+      {
+        "id": "sec-ex-open",
+        "badge": "Contoh · Valuasi Sebagai Penunjuk Jalan",
+        "title": "Alur Pantuan Buntu, Alur Tanjung Menyala",
+        "analogy": "Rencana Daeng Ramli: lewat Pantuan atau lewat Tanjung, dan Pantuan tak bisa dilewati. Malam itu, menurut rambu pelita, alur Pantuan memang dangkal dan alur Tanjung dalam. Di pohon Kai Usup, simpang pertama membelah rencana menjadi “lewat Pantuan” dan “lewat Tanjung”. Alur Pantuan menabrak catatan “Pantuan tak bisa dilewati” dan buntu. Alur Tanjung tetap menyala, persis karena malam yang sebenarnya mengikutinya.",
+        "explanation": "Contoh di luar naskah, untuk melihat bukti bekerja. Ambil $\\Gamma = \\{\\mathbb{T}\\, p_0 \\lor p_1, \\mathbb{F} p_0\\}$ dan valuasi $\\mathfrak{v}$ dengan $p_0$ salah dan $p_1$ benar. Valuasi ini memenuhi $\\Gamma$.\nTerapkan $\\mathbb{T}\\lor$ pada baris 1. Cabang kiri mendapat $\\mathbb{T} p_0$ dan tertutup, karena memuat $\\mathbb{F} p_0$ juga. Cabang kanan mendapat $\\mathbb{T} p_1$, dan $\\mathfrak{v}$ memenuhinya. Tak ada aturan lain yang bisa menutup cabang kanan, sebab setiap perluasannya, menurut bukti tadi, tetap dipenuhi $\\mathfrak{v}$.\nInilah wajah konkret bukti kesehatan: valuasi yang memenuhi asumsi berjalan turun di pohon, memilih satu cabang di setiap belahan, dan cabang yang ia ikuti tak pernah tertutup.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}\\, p_0 \\lor p_1 & \\text{asumsi} \\\\ 2. & \\mathbb{F} p_0 & \\text{asumsi} \\\\ 3. & \\mathbb{T} p_0 \\;\\otimes \\;\\;\\big|\\;\\; \\mathbb{T} p_1 & \\mathbb{T}{\\lor}\\ 1 \\end{array}",
+        "formulaCaption": "Cabang kiri tertutup ($\\otimes$); cabang kanan diikuti valuasi yang membuat $p_0$ salah dan $p_1$ benar."
+      },
+      {
+        "id": "sec-corollaries",
+        "badge": "Akibat · Teorema dan Keterturunan",
+        "title": "Ketika Semua Pelita Padam",
+        "analogy": "Menjelang tengah malam Daeng Ramli datang lagi dengan rencana lain. Kapal yang sarat muatan hanya bisa keluar ke laut lewat gosong Muara. Kalau lewat gosong, air harus pasang. Dan sekarang air sedang surut. Kai Usup membelah papan di catatan kedua: tidak lewat gosong, atau air pasang. Alur pertama menabrak “kapal lewat gosong”. Alur kedua menabrak “air tidak pasang”. Dua-duanya buntu, dan seluruh pelita di papan padam. “Tunggu subuh, Daeng,” kata Kai Usup. “Bukan aku yang menutup jalanmu. Malam ini memang tak punya jalan.”",
+        "explanation": "Dari Teorema Kesehatan, ketiga jaminan di awal menyusul.\nAkibat 1. Bila $\\vdash \\varphi$, maka $\\varphi$ tautologi. Sebab $\\vdash \\varphi$ berarti ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi\\}$. Menurut teorema, $\\{\\mathbb{F}\\varphi\\}$ tak terpenuhkan: tak ada valuasi yang membuat $\\varphi$ salah. Jadi $\\varphi$ benar di setiap valuasi.\nAkibat 2. Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$. Bukti dari naskah: bila $\\Gamma \\vdash \\varphi$, ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ sehingga $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ punya tablo tertutup. Menurut teorema, setiap valuasi $\\mathfrak{v}$ membuat salah satu $\\psi_i$ salah atau membuat $\\varphi$ benar. Jadi bila $\\mathfrak{v} \\vDash \\Gamma$, semua $\\psi_i$ benar, dan karena itu $\\mathfrak{v} \\vDash \\varphi$.\nContoh di luar naskah: tablo untuk $\\{\\mathbb{F} p_1, \\mathbb{T}\\, p_0 \\to p_1, \\mathbb{T} p_0\\}$ tertutup di kedua cabang $\\mathbb{T}{\\to}$. Jadi $p_0 \\to p_1, p_0 \\vdash p_1$, dan karena itu $p_0 \\to p_1, p_0 \\vDash p_1$.",
+        "formula": "\\vdash \\varphi \\Rightarrow \\varphi \\text{ tautologi} \\qquad\\qquad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Dua akibat pertama Teorema Kesehatan.",
+        "image": "/images/kesehatan-tablo/section-buntu.webp",
+        "imageCaption": "Tengah malam di mulut delta: semua pelampung rambu pelita meredup nila di depan gosong yang terbuka oleh air surut, dan sebuah kapal kayu bermuatan menunggu di tepi nipah."
+      },
+      {
+        "id": "sec-consistency",
+        "badge": "Akibat · Konsistensi",
+        "title": "Satu Susunan Pelita Sudah Cukup",
+        "analogy": "Anak-anak muda Muara Pantuan sedang menyusun aturan lalu lintas air untuk kampung lanting yang mereka rancang: aturan kapan alur dibuka, kapan ditutup. Tenri memberi saran sederhana. “Kalau kalian bisa menunjukkan satu susunan nyala-padam pelita yang menuruti semua aturan itu sekaligus, tak usah takut aturannya saling menabrak. Pohon mana pun yang kalian gambar dari aturan itu tak akan buntu seluruhnya.”",
+        "explanation": "Akibat 3. Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten.\nBukti dari naskah, lewat kontraposisi. Misalkan $\\Gamma$ tidak konsisten. Maka ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Menurut Teorema Kesehatan, tak ada valuasi $\\mathfrak{v}$ dengan $\\mathfrak{v} \\vDash \\psi_i$ untuk semua $i = 1, \\dots, n$. Maka $\\Gamma$ tak terpenuhkan, sebab valuasi yang memenuhi $\\Gamma$ akan memenuhi semua $\\psi_i$.\nIni jaminan (3) di awal, dibaca dari arah lain: inkonsisten berarti tak terpenuhkan, jadi terpenuhkan berarti konsisten. Gunanya praktis. Untuk menunjukkan bahwa sebuah himpunan konsisten, kita tidak perlu memeriksa semua tablo yang mungkin; cukup tunjukkan satu valuasi yang memenuhinya. Valuasi itu menjadi saksi.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\text{ konsisten}",
+        "formulaCaption": "Satu valuasi yang memenuhi $\\Gamma$ menjadi saksi bahwa tak ada tablo tertutup untuk anggota-anggotanya."
+      },
+      {
+        "id": "sec-unsound",
+        "badge": "Pengayaan · Aturan yang Tidak Sehat",
+        "title": "Aturan Gegabah Daeng Ramli",
+        "analogy": "Sore itu Daeng Ramli sempat menggambar pohonnya sendiri. Di simpang “lewat Pantuan atau lewat Tanjung” ia tidak membelah; ia langsung menulis “lewat Pantuan”, karena itu alur yang biasa ia pakai. Alurnya menabrak catatan “Pantuan tak bisa dilewati”, dan ia menyimpulkan malam itu tak ada jalan. Kai Usup tertawa kecil. “Kau menutup jalan yang masih terbuka, Daeng. Alur Tanjung menyala dari tadi.”",
+        "explanation": "Pengayaan di luar naskah. Untuk melihat bahwa bukti kesehatan benar-benar bekerja keras, bayangkan aturan palsu: dari $\\mathbb{T}\\, \\psi \\lor \\chi$ langsung tambahkan $\\mathbb{T}\\psi$, tanpa membelah.\nDengan aturan itu, himpunan $\\{\\mathbb{T}\\, p_0 \\lor p_1, \\mathbb{F} p_0\\}$ langsung mendapat satu-satunya cabang $\\mathbb{T} p_0$, yang tertutup oleh $\\mathbb{F} p_0$. Tablonya tertutup, padahal himpunannya terpenuhkan. Sistem dengan aturan ini tidak sehat.\nDi mana bukti kita gagal? Tepat di langkah induksi untuk aturan palsu itu. Valuasi yang membuat $p_0$ salah dan $p_1$ benar memenuhi cabang lama, tetapi tidak memenuhi kesimpulan baru $\\mathbb{T} p_0$. Pelajarannya: kesehatan bukan sifat “wajar” yang otomatis dimiliki setiap sistem. Ia harus diperiksa aturan demi aturan.",
+        "formula": "\\frac{\\mathbb{T}\\, \\psi \\lor \\chi}{\\mathbb{T}\\psi}\\;\\text{(palsu)}: \\quad \\{\\mathbb{T}\\, p_0 \\lor p_1, \\mathbb{F} p_0\\} \\text{ terpenuhkan, tetapi tertutup}",
+        "formulaCaption": "Satu aturan yang tak menjaga keterpenuhan sudah cukup untuk merusak kesehatan."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Janji yang Lain, untuk Lain Hari",
+        "analogy": "Subuh, air naik pelan menutupi gosong, dan pelampung di mulut alur berganti dari nila ke emas satu per satu. Kapal Daeng Ramli berangkat. Tenri menutup buku tugasnya, lalu bertanya: “Kai, Kai sudah janji tak pernah menutup jalan yang ada. Tapi apa Kai juga janji selalu menemukan jalan kalau jalannya ada?” Kai Usup menatap laut lama sekali. “Itu janji lain, Nak. Lebih berat.”",
+        "explanation": "Teorema Kesehatan berjalan satu arah: tablo tertutup berarti tak terpenuhkan. Ia tidak mengatakan bahwa setiap himpunan tak terpenuhkan punya tablo tertutup. Ia juga tidak mengatakan bahwa tablo yang kebetulan masih terbuka berasal dari himpunan terpenuhkan; tablo bisa terbuka hanya karena belum selesai dikerjakan.\nArah sebaliknya, yaitu bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$, adalah isi teorema kelengkapan. Teorema itu dibuktikan di bab Kelengkapan, memakai sifat-sifat keterturunan dan konsistensi yang sudah dikumpulkan di bab ini. Bersama-sama, kesehatan dan kelengkapan menunjukkan bahwa gagasan teori bukti dan gagasan semantik berimpit.\nSesudah topik ini, kamu bisa menjelaskan arti semantik formula bertanda, membuktikan bahwa setiap aturan tablo menjaga paling sedikit satu cabang terpenuhkan, dan memakai hasil itu untuk menjamin bahwa apa pun yang dibuktikan tablo memang benar.",
+        "formula": "\\underbrace{\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi}_{\\text{kesehatan (topik ini)}} \\qquad \\underbrace{\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi}_{\\text{kelengkapan (bab Kelengkapan)}}",
+        "formulaCaption": "Dua arah yang bersama-sama menyatukan bukti dan kebenaran."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Pelita di Simpang Alur",
+    "subtitle": "Sebuah cerpen tentang bekas motoris yang menjaga rambu pelita di ujung Delta Mahakam, seorang juragan kapal udang yang terburu-buru, dan seorang mahasiswi yang membuktikan bahwa pohon yang semua alurnya buntu memang berasal dari rencana yang mustahil",
+    "setting": "Muara Pantuan, Kecamatan Anggana, Kutai Kartanegara, Kalimantan Timur, di ujung Delta Mahakam yang mengipas ke Selat Makassar, pada musim kemarau sekarang dan sebentar lagi: rumah-rumah panggung di atas air yang disambung titian kayu ulin, tambak udang windu di balik rumpun nipah dan bakau, perahu ces bermesin tempel, kapal kayu bermuatan udang dalam palka berisi es, pos jaga alur di atas tiang, dan rambu pelita, pelampung-pelampung baru berlambung seperti perahu kecil dengan atap panel surya beranyam serupa atap nipah, yang menyala emas di alur yang bisa dilewati dan meredup nila di alur yang dangkal",
+    "backgroundImage": "/images/kesehatan-tablo/cerpen-latar.webp",
+    "paragraphs": [
+      "Dari udara, kata orang-orang yang pernah naik pesawat ke Balikpapan, Delta Mahakam tampak seperti pohon yang tumbuh terbalik. Batangnya Sungai Mahakam yang lebar dan cokelat, dahannya puluhan alur yang mengipas ke Selat Makassar, dan daunnya rumpun nipah dan bakau yang memisahkan alur yang satu dari yang lain. Muara Pantuan berdiri di salah satu ujung dahan itu. Rumah-rumah panggung di atas air disambung titian kayu ulin yang menghitam dimakan garam, dan di belakangnya terbentang tambak udang windu sampai ke garis nipah. Di simpang alur terdekat berdiri pos jaga di atas tiang, dan di situlah Kai Usup menghabiskan sebagian besar harinya sejak berhenti menjadi motoris kapal kayu, empat puluh tahun sesudah pertama kali memegang kemudi.",
+      "Tahun ini anak-anak muda kampung, dibantu sebuah kampus di Samarinda, memasang rambu pelita di setiap simpang. Setiap pelampung berlambung seperti perahu ces kecil, diukir di haluannya oleh tukang perahu kampung, dengan atap panel surya beranyam serupa atap nipah. Di lunasnya tergantung pengukur kedalaman. Bila alur di depannya cukup dalam untuk kapal sarat muatan, pelampung itu menyala emas; bila tidak, ia meredup nila. Kai Usup diminta menjaganya, karena tak ada orang di Muara Pantuan yang lebih hafal alur-alur itu. Di dinding pos jaga tergantung papan tulis kecil tempat ia menggambar pohon alur untuk juragan kapal yang bertanya. Liburan semester ini, cucunya, Tenri, pulang dari kampus di Samarinda dan duduk di pos jaga setiap sore, menatap soal tugas Logika yang tak kunjung ia selesaikan.",
+      "Soalnya pendek. Bu Ratna, dosennya, hanya menulis satu kalimat: buktikan bahwa bila sebuah himpunan formula bertanda punya tablo tertutup, himpunan itu tak terpenuhkan. Tenri sudah pandai membuat tablo. Ia bisa menguraikan formula bertanda menurut penghubungnya, membelah cabang, dan menutup cabang yang memuat 𝕋φ dan 𝔽φ. Yang belum ia pahami adalah mengapa hasilnya boleh dipercaya. Pohon itu hanya coretan; kenapa coretan bisa berbicara tentang semua valuasi yang mungkin? Sore itu bau amplang yang digoreng Nini Saleha naik dari dapur, dan sebuah kapal kayu bercat hijau merapat ke titian pos jaga dengan mesin yang terbatuk-batuk.",
+      "Juragannya Daeng Ramli, langganan lama yang membawa udang windu dari tambak-tambak Anggana ke pengepul di Balikpapan. Palkanya penuh es dan udang, dan ia harus sudah di laut sebelum subuh supaya udangnya tiba segar. Ia naik ke pos jaga dengan secarik kertas. “Kai, saya sudah hitung sendiri,” katanya, menunjuk gambar pohon yang bengkok. “Saya harus lewat alur Pantuan atau alur Tanjung. Pantuan tak bisa, sore tadi kapal Haji Baco kandas di sana. Saya biasa lewat Pantuan, jadi saya tulis lewat Pantuan, dan itu tabrakan dengan catatan Pantuan tak bisa. Buntu. Malam ini tak ada jalan, kan?” Kai Usup membaca kertas itu, lalu mengambil kapurnya.",
+      "Di papan tulis, Kai Usup menulis dua catatan yang sama: lewat Pantuan atau lewat Tanjung, bertanda B; lewat Pantuan, bertanda S. Lalu ia menggambar simpang. “Di simpang ini kau tak boleh pilih yang biasa, Daeng. Kau harus gambar dua-duanya.” Cabang kiri, lewat Pantuan, ia silang karena menabrak catatan kedua. Cabang kanan, lewat Tanjung, ia biarkan. Lalu ia menunjuk ke luar jendela. Pelampung di mulut alur Tanjung menyala emas. “Kau menutup jalan yang masih terbuka.” Daeng Ramli menggaruk kepala, tertawa malu, dan berkata ia akan berangkat lewat Tanjung lepas isya. Tenri tidak ikut tertawa. Ia menatap gambar di papan itu seperti menatap jawaban soalnya sendiri.",
+      "Malam turun cepat di delta. Tenri bertanya kepada kakeknya bagaimana ia tahu tak pernah menutup jalan yang ada. Kai Usup menuang kopi ke gelas kaleng. “Di setiap simpang aku cuma tanya satu hal. Kalau sebelum simpang ini masih ada jalan, apa sesudahnya masih ada jalan? Kalau aturanku di simpang itu selalu menjawab ya, aku boleh pakai aturan itu. Kalau ada aturan yang bisa menjawab tidak, seperti aturan Daeng Ramli tadi, aku buang.” Tenri menulis cepat di bukunya. Bila malam yang sebenarnya cocok dengan rencana di akar pohon, ia cocok dengan paling sedikit satu alur di bawah setiap simpang, turun dan turun, sampai ke ujung mana pun pohon itu berhenti. Alur yang dipilih malam itu tak pernah bisa buntu. Itu induksi.",
+      "Ia mulai menyusun definisinya, satu demi satu. Catatan bertanda B dikabulkan oleh malam yang membuat isinya benar; catatan bertanda S dikabulkan oleh malam yang membuat isinya salah. Dalam bahasa tugasnya: valuasi 𝔳 memenuhi 𝕋φ bila 𝔳 ⊨ φ, dan memenuhi 𝔽φ bila 𝔳 ⊭ φ. Sebuah alur hidup bila ada satu malam yang mengabulkan semua catatan di alur itu bersama-sama. Sebuah pohon hidup bila punya paling sedikit satu alur hidup. Alur yang mencatat hal yang sama bertanda B dan bertanda S jelas mati. Begitu juga alur yang mencatat pelita jaga di atap pos, yang dirancang tak pernah padam, bertanda S, atau pelampung mati yang dicat hitam di bawah titian bertanda B. Itu 𝔽⊤ dan 𝕋⊥.",
+      "Kai Usup menunjuk alur lurus di peta lamanya, bagian panjang tanpa simpang dari Pantuan ke tanjung pertama. “Di alur lurus, satu catatan jadi dua, tak ada yang hilang.” Catatan bertanda B “lewat alur dalam dan air pasang” turun menjadi dua catatan bertanda B. Malam yang mengabulkan gabungannya mengabulkan kedua bagiannya. Catatan bertanda S “kalau lewat gosong maka air pasang” berarti malam itu kapal lewat gosong dan air tidak pasang; malam yang menolak “kalau begini maka begitu” pasti membuat “begini” benar dan “begitu” salah. Tenri menuliskannya sebagai 𝕋∧ dan 𝔽→, lalu 𝕋¬: catatan B tentang sebuah sangkalan turun menjadi catatan S tentang isinya. Di setiap alur lurus, malam yang sama terus mengabulkan catatan yang baru.",
+      "Simpang lain cerita. Catatan bertanda S “lewat gosong dan lewat Tanjung” membelah alur menjadi “tidak lewat gosong” dan “tidak lewat Tanjung”. Malam yang menolak gabungan itu menolak paling sedikit satu bagiannya, kata Tenri, jadi paling sedikit satu alur baru tetap hidup. “Yang satunya lagi?” tanya Kai Usup. “Boleh mati, Kai. Satu yang hidup sudah cukup.” Kai Usup mengangguk, lalu menunjukkan kebiasaannya yang paling aneh: kadang ia membelah papan tanpa sebab, menulis “air pasang” bertanda B di kiri dan bertanda S di kanan. “Itu aman?” “Malam ini pasang atau tidak pasang. Tak ada malam ketiga.” Tenri tersenyum. Itu aturan potong, dan bukti untuknya hanya satu kalimat.",
+      "Lewat pukul sepuluh, Tenri duduk sendirian di teras pos jaga dengan buku di pangkuan dan senter ponsel di mulut. Masih ada empat simpang yang belum ia periksa, yang oleh Bu Ratna sengaja ditinggalkan sebagai latihan: 𝔽¬, 𝔽∨, 𝕋∨, dan 𝕋→. Ia mengerjakannya satu simpang satu halaman. Untuk 𝕋 ψ → χ: malam yang membuat “kalau begini maka begitu” benar membuat “begini” salah atau “begitu” benar, jadi ia mengikuti cabang 𝔽ψ atau cabang 𝕋χ. Di bawahnya, air delta yang tenang memantulkan pelampung-pelampung rambu pelita, emas dan nila, bercabang ke arah laut seperti pohon cahaya yang ditanam terbalik.",
+      "Menjelang tengah malam, mesin kapal hijau itu terbatuk lagi di titian. Daeng Ramli naik dengan wajah kusut. Kapalnya terlalu sarat untuk alur Tanjung di bagian hilir; satu-satunya jalan ke laut untuk kapal semuat itu adalah melintasi gosong Muara, dan gosong hanya bisa dilintasi kapal sarat bila air pasang. Sekarang air sedang surut. Kai Usup menulis tiga catatan di papan: kalau lewat gosong maka air pasang, bertanda B; kapal lewat gosong, bertanda B; air pasang, bertanda S. Lalu ia membelah di catatan pertama: tidak lewat gosong, atau air pasang. Alur kiri menabrak catatan kedua. Alur kanan menabrak catatan ketiga. Ia menyilang keduanya, dan tak ada lagi yang tersisa di papan.",
+      "“Tunggu subuh, Daeng,” kata Kai Usup. “Bukan aku yang menutup jalanmu. Malam ini memang tak punya jalan untuk rencanamu.” Daeng Ramli menggerutu soal es di palkanya, tetapi ia tidak membantah. Ia sudah melihat sendiri sore tadi bahwa Kai Usup tak menutup alur yang masih hidup. Tenri menjelaskannya pelan kepada juragan itu: karena setiap aturan di papan selalu menyisakan alur yang hidup kalau memang ada malam yang cocok, pohon yang mati seluruhnya berarti tak ada malam yang cocok. Rencana itu mustahil, bukan sekadar sulit. “Dan karena itu,” tambahnya, “kalau kapal Daeng lewat gosong, dan lewat gosong butuh pasang, Daeng pasti berangkat saat pasang. Tak ada malam lain yang mungkin.” Daeng Ramli tertawa. “Itu kan sudah jelas, Nak.” “Sekarang terbukti, Daeng.”",
+      "Sesudah Daeng Ramli turun untuk menyelimuti palkanya dengan terpal, Tenri mencoba satu permainan. Ia menulis “air pasang atau air tidak pasang” bertanda S, lalu menguraikannya. Catatan itu turun menjadi “air pasang” bertanda S dan “air tidak pasang” bertanda S, dan yang kedua turun lagi menjadi “air pasang” bertanda B. Buntu. Satu-satunya cara membuat kalimat itu salah sudah mati, jadi menurut tugasnya, kalimat itu benar di setiap valuasi. Tautologi, bukan karena ia menghafal tabel, melainkan karena pohon penyangkalannya tertutup dan pohon itu jujur. Di sebelahnya, Kai Usup tertidur dengan gelas kaleng masih di tangan.",
+      "Pagi-pagi sekali, sebelum subuh, anak-anak muda yang memasang rambu pelita datang membawa rancangan aturan lalu lintas air untuk kampung lanting baru di hilir: kapan alur dibuka, kapan ditutup, kapal mana yang didahulukan. Mereka takut aturannya saling menabrak. Tenri, setengah mengantuk, memberi saran. “Cari satu susunan nyala-padam pelita yang menuruti semua aturan itu sekaligus. Kalau ketemu satu saja, aturan kalian konsisten. Tak akan ada pohon yang buntu seluruhnya dari aturan itu.” Lalu ia bertanya kepada kakeknya yang baru bangun, “Kai, Kai janji tak pernah menutup jalan yang ada. Apa Kai juga janji selalu menemukan jalan kalau jalannya ada?” Kai Usup menatap laut lama. “Itu janji lain, Nak. Lebih berat.”",
+      "Air naik pelan menutupi gosong Muara. Satu per satu, pelampung di mulut delta berganti warna dari nila ke emas, dan kapal hijau Daeng Ramli bergerak keluar dengan mesin yang kali ini tak terbatuk. Tenri menulis kalimat terakhir di tugasnya. Ia tidak menulis tentang pelampung, kapal, atau kakeknya; ia menulis tentang valuasi, cabang, dan aturan, persis seperti yang diminta Bu Ratna. Tetapi di pinggir halaman, kecil sekali, ia menambahkan satu kalimat untuk dirinya sendiri: tablo tidak pernah menutup jalan yang masih ada. Di pos jaga, pelita jaga di atap tetap menyala, seperti biasanya, dan pelampung mati di bawah titian tetap gelap."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/kesehatan-tablo/cerpen-intermezzo-1.webp",
+        "caption": "Kai Usup di depan papan tulis kecil di dinding pos jaga, menggambar simpang alur dengan kapur, sementara Daeng Ramli menggaruk kepala dan Tenri memperhatikan dari bangku kayu.",
+        "quote": "Kalau sebelum simpang ini masih ada jalan, sesudahnya pun harus masih ada jalan."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/kesehatan-tablo/cerpen-intermezzo-2.webp",
+        "caption": "Tenri menulis di teras pos jaga pada malam hari, diterangi senter ponsel, dengan pelampung rambu pelita emas dan nila yang bercabang di permukaan air delta di belakangnya.",
+        "quote": "Malam yang sebenarnya selalu mengikuti satu alur, dan alur yang ia ikuti tak pernah buntu."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Catatan rencana bertanda B atau S di papan Kai Usup",
+        "texConcept": "Formula bertanda",
+        "formula": "\\mathbb{T}\\varphi, \\quad \\mathbb{F}\\varphi",
+        "explanation": "Sebuah formula dengan tanda yang meminta ia benar atau salah."
+      },
+      {
+        "storyElement": "Keadaan sungai malam itu: pasang atau surut, alur mana yang dalam",
+        "texConcept": "Valuasi",
+        "formula": "\\mathfrak{v}",
+        "explanation": "Pembagian nilai benar-salah untuk setiap variabel proposisi; dari situ setiap formula mendapat nilai."
+      },
+      {
+        "storyElement": "Pelampung menyala emas di alur yang dalam, meredup nila di alur yang dangkal",
+        "texConcept": "Valuasi memenuhi formula bertanda",
+        "formula": "\\mathfrak{v} \\text{ memenuhi } \\mathbb{T}\\varphi \\iff \\mathfrak{v} \\vDash \\varphi",
+        "explanation": "Catatan bertanda B dikabulkan oleh valuasi yang membuat isinya benar; bertanda S oleh valuasi yang membuatnya salah."
+      },
+      {
+        "storyElement": "Satu malam yang mengabulkan semua catatan rencana bersama-sama",
+        "texConcept": "Himpunan formula bertanda yang terpenuhkan",
+        "formula": "\\exists \\mathfrak{v}: \\mathfrak{v} \\text{ memenuhi setiap } \\mathbb{S}\\varphi \\in \\Gamma",
+        "explanation": "Satu valuasi harus memenuhi seluruh himpunan sekaligus, bukan satu per satu."
+      },
+      {
+        "storyElement": "Alur hidup: alur yang semua catatannya bisa dikabulkan satu malam",
+        "texConcept": "Cabang terpenuhkan",
+        "explanation": "Cabang yang himpunan formula bertandanya terpenuhkan."
+      },
+      {
+        "storyElement": "Pohon hidup: pohon yang masih punya paling sedikit satu alur hidup",
+        "texConcept": "Tablo terpenuhkan",
+        "explanation": "Tablo yang memuat paling sedikit satu cabang terpenuhkan."
+      },
+      {
+        "storyElement": "Alur yang mencatat hal yang sama bertanda B dan bertanda S",
+        "texConcept": "Cabang tertutup oleh pasangan bertentangan",
+        "formula": "\\{\\mathbb{T}\\varphi, \\mathbb{F}\\varphi\\} \\text{ tak terpenuhkan}",
+        "explanation": "Tak ada valuasi yang membuat $\\varphi$ benar sekaligus salah."
+      },
+      {
+        "storyElement": "Pelita jaga yang tak pernah padam dan pelampung mati yang tak pernah menyala",
+        "texConcept": "Konstanta $\\top$ dan $\\bot$",
+        "formula": "\\mathbb{F}\\top, \\; \\mathbb{T}\\bot \\text{ menutup cabang}",
+        "explanation": "$\\top$ benar di setiap valuasi dan $\\bot$ salah di setiap valuasi, jadi $\\mathbb{F}\\top$ dan $\\mathbb{T}\\bot$ tak terpenuhkan."
+      },
+      {
+        "storyElement": "Pertanyaan Kai Usup di setiap simpang",
+        "texConcept": "Langkah induksi: perluasan menjaga keterpenuhan",
+        "explanation": "Bila tablo terpenuhkan, tablo yang diperoleh dengan satu penerapan aturan juga terpenuhkan."
+      },
+      {
+        "storyElement": "Alur lurus: satu catatan gabungan turun menjadi dua catatan",
+        "texConcept": "Aturan tanpa cabang",
+        "formula": "\\mathbb{T}\\lnot, \\; \\mathbb{F}\\lnot, \\; \\mathbb{T}\\land, \\; \\mathbb{F}\\lor, \\; \\mathbb{F}{\\to}",
+        "explanation": "Valuasi yang sama memenuhi formula bertanda yang baru."
+      },
+      {
+        "storyElement": "Simpang: malam memilih satu alur, yang lain boleh buntu",
+        "texConcept": "Aturan bercabang",
+        "formula": "\\mathbb{F}\\land, \\; \\mathbb{T}\\lor, \\; \\mathbb{T}{\\to}",
+        "explanation": "Valuasi memenuhi paling sedikit satu dari dua cabang baru."
+      },
+      {
+        "storyElement": "Kebiasaan Kai Usup membelah papan menjadi pasang dan tidak pasang",
+        "texConcept": "Aturan potong",
+        "formula": "\\mathbb{T}\\psi \\mid \\mathbb{F}\\psi",
+        "explanation": "Setiap valuasi membuat $\\psi$ benar atau salah, jadi ia memenuhi salah satu cabang."
+      },
+      {
+        "storyElement": "Aturan Daeng Ramli: di simpang langsung memilih alur yang biasa",
+        "texConcept": "Aturan yang tidak sehat (pengayaan)",
+        "formula": "\\mathbb{T}\\, \\psi \\lor \\chi \\;/\\; \\mathbb{T}\\psi",
+        "explanation": "Aturan palsu yang bisa menutup himpunan terpenuhkan; langkah induksi gagal untuknya."
+      },
+      {
+        "storyElement": "Papan yang seluruh alurnya disilang pada rencana gosong di tengah malam",
+        "texConcept": "Teorema Kesehatan",
+        "formula": "\\{\\mathbb{T}\\, p_0 \\to p_1, \\mathbb{T} p_0, \\mathbb{F} p_1\\} \\text{ tertutup} \\Rightarrow \\text{tak terpenuhkan}",
+        "explanation": "Tablo tertutup berarti tak ada valuasi yang memenuhi semua asumsinya."
+      },
+      {
+        "storyElement": "“Daeng pasti berangkat saat pasang”",
+        "texConcept": "Akibat: keterturunan membawa konsekuensi",
+        "formula": "p_0 \\to p_1, p_0 \\vdash p_1 \\;\\Rightarrow\\; p_0 \\to p_1, p_0 \\vDash p_1",
+        "explanation": "Bila $\\Gamma \\vdash \\varphi$, setiap valuasi yang memenuhi $\\Gamma$ memenuhi $\\varphi$."
+      },
+      {
+        "storyElement": "Pohon penyangkalan “air pasang atau tidak pasang” yang buntu",
+        "texConcept": "Akibat: teorema adalah tautologi",
+        "formula": "\\vdash p_0 \\lor \\lnot p_0 \\;\\Rightarrow\\; \\vDash p_0 \\lor \\lnot p_0",
+        "explanation": "Tablo tertutup untuk $\\mathbb{F}\\varphi$ berarti tak ada valuasi yang membuat $\\varphi$ salah."
+      },
+      {
+        "storyElement": "Satu susunan nyala-padam pelita yang menuruti semua aturan kampung lanting",
+        "texConcept": "Akibat: terpenuhkan berarti konsisten",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\Rightarrow \\Gamma \\text{ konsisten}",
+        "explanation": "Satu valuasi yang memenuhi $\\Gamma$ menjamin tak ada tablo tertutup untuk anggota-anggotanya."
+      },
+      {
+        "storyElement": "“Itu janji lain, Nak. Lebih berat.”",
+        "texConcept": "Teorema kelengkapan (bab berikutnya)",
+        "formula": "\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi",
+        "explanation": "Arah sebaliknya dari kesehatan, dibuktikan di bab Kelengkapan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Tempakul dan Simpang-Simpang Nipah",
+    "subtitle": "Dongeng ceria tentang ikan tempakul kecil yang ingin melihat bulan di atas laut, kepiting bakau yang terlalu cepat berkata buntu, bekantan tua yang tahu aturan simpang, dan kunang-kunang yang menyalakan alur yang masih terbuka",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Jangan berkata semua jalan buntu sebelum memeriksa setiap simpang dengan jujur. Kalau sebuah jalan memang ada, penunjuk jalan yang jujur tak akan pernah menutup semuanya. Dan kalau semua jalan sudah tertutup dengan jujur, barulah kita tahu jalan itu memang tidak ada.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Tempa Ingin Melihat Laut",
+        "text": "Di lumpur tepi sungai Mahakam tinggal seekor ikan tempakul kecil bernama Tempa. Tempa bisa melompat di atas lumpur dengan siripnya. “Aku ingin melihat bulan di atas laut!” katanya. Tapi untuk sampai ke laut, sungai itu bercabang, dan bercabang lagi, dan bercabang lagi, di antara rumpun nipah yang tinggi.",
+        "image": "/images/kesehatan-tablo/fabel-1.webp",
+        "parentTip": "Sungai yang bercabang-cabang seperti pohon terbalik adalah gambaran tablo: setiap simpang membelah satu jalan menjadi dua kemungkinan."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Pak Capit Bilang Buntu",
+        "text": "Pak Capit, kepiting bakau yang tergesa-gesa, berlari ke simpang pertama. Ia hanya melihat alur kiri, alur yang biasa ia lewati. Alur itu tertutup pelepah nipah yang tumbang. “Buntu! Buntu!” serunya. “Semua jalan ke laut buntu! Pulang saja, Tempa!” Tempa menunduk sedih.",
+        "image": "/images/kesehatan-tablo/fabel-2.webp",
+        "parentTip": "Pak Capit hanya memeriksa satu alur, lalu menutup semuanya. Tanyakan kepada anak: apakah adil berkata semua jalan buntu kalau baru satu yang dilihat?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Aturan Datuk Bekantan",
+        "text": "Dari dahan bakau, Datuk Bekantan yang berhidung panjang menggeleng. “Capit, Capit. Di setiap simpang, lihatlah kedua alurnya. Kalau tadi masih ada jalan, salah satu alur di depan pasti masih jalan.” Datuk Bekantan memanggil Kak Raja Udang, burung biru yang terbangnya cepat. “Tolong lihatkan alur kanan dari atas!”",
+        "image": "/images/kesehatan-tablo/fabel-3.webp",
+        "parentTip": "Inilah inti cerita: di setiap simpang, aturan yang jujur memeriksa semua kemungkinan. Kalau sebuah jalan memang ada, paling sedikit satu alur tetap terbuka."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Kunang-Kunang di Alur Kanan",
+        "text": "Kak Raja Udang terbang tinggi, lalu menukik kembali. “Alur kanan terbuka! Lihat, kunang-kunang menyala di sepanjang tepinya!” Benar saja. Di alur kanan, ribuan kunang-kunang berkelip emas di pucuk-pucuk bakau, seperti pelita kecil yang menunjukkan jalan. Tempa melompat girang.",
+        "image": "/images/kesehatan-tablo/fabel-4.webp",
+        "parentTip": "Alur kiri memang buntu, tetapi alur kanan terbuka. Dalam matematika, cukup satu cabang yang terbuka supaya kita tidak boleh berkata semuanya buntu."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Bulan di Atas Laut",
+        "text": "Tempa, Pak Capit, dan Datuk Bekantan menyusuri alur kanan, simpang demi simpang, selalu melihat kedua alurnya. Akhirnya mereka sampai di laut. Bulan bulat bercahaya di atas air. Pak Capit tersipu. “Mulai sekarang,” katanya, “aku baru bilang buntu kalau semua alur sudah kulihat buntu.” Datuk Bekantan tertawa. “Itulah penunjuk jalan yang bisa dipercaya!”",
+        "image": "/images/kesehatan-tablo/fabel-5.webp",
+        "parentTip": "Teorema Kesehatan mengatakan: kalau semua cabang tablo tertutup dengan aturan yang jujur, barulah kita yakin memang tidak ada jalan. Aturan yang jujur tak pernah menutup jalan yang masih ada."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Simpang Alur Mahakam",
+    "subtitle": "Sepuluh bait pantun tentang sistem yang sehat, tanda benar dan tanda salah, satu malam untuk semua catatan, simpang yang selalu menyisakan jalan, dan janji yang hanya berjalan satu arah, dari ujung Delta Mahakam",
+    "image": "/images/kesehatan-tablo/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Amplang digoreng di kuali besar,",
+          "Renyah disantap di atas titian;",
+          "Sistem yang sehat tak pernah tersasar,",
+          "Tak menurunkan yang bukan kebenaran."
+        ]
+      },
+      {
+        "lines": [
+          "Sarung Samarinda kotak bergaris,",
+          "Ditenun sabar sepanjang petang;",
+          "Tanda B meminta benar tertulis,",
+          "Tanda S meminta salah dipandang."
+        ]
+      },
+      {
+        "lines": [
+          "Pesut bermain di hulu Mahakam,",
+          "Muncul sekejap lalu menyelam;",
+          "Satu valuasi harus menggenggam",
+          "Semua catatan dalam satu malam."
+        ]
+      },
+      {
+        "lines": [
+          "Tongkang batu bara lewat perlahan,",
+          "Ditarik kapal tunda ke hilir;",
+          "Benar dan salah tak bisa sepadan,",
+          "Cabang yang memuat keduanya berakhir."
+        ]
+      },
+      {
+        "lines": [
+          "Bekantan melompat di pucuk bakau,",
+          "Hidungnya panjang menjuntai rendah;",
+          "Bila tadi ada jalan terjangkau,",
+          "Sesudah simpang pun jalan tak punah."
+        ]
+      },
+      {
+        "lines": [
+          "Udang windu dari tambak Anggana,",
+          "Dipanen subuh dibawa ke kota;",
+          "Catatan gabungan turun berdua,",
+          "Malam yang sama tetap setia."
+        ]
+      },
+      {
+        "lines": [
+          "Perahu ces melaju membelah alur,",
+          "Mesin tempelnya menderu pelan;",
+          "Di simpang malam memilih jalur,",
+          "Satu cabang hidup sudah cukup, Kawan."
+        ]
+      },
+      {
+        "lines": [
+          "Air pasang menutup gosong,",
+          "Air surut membuka lumpur;",
+          "Potong membelah tanpa bohong,",
+          "Benar atau salah, tak ada yang kabur."
+        ]
+      },
+      {
+        "lines": [
+          "Erau digelar di Tenggarong,",
+          "Belimbur riang memercik air;",
+          "Teorema tablo bukan omong kosong,",
+          "Tautologi ia, dari awal hingga akhir."
+        ]
+      },
+      {
+        "lines": [
+          "Pelita emas di mulut muara,",
+          "Menyala saat air naik subuh;",
+          "Sehat menjamin satu arah saja,",
+          "Arah sebaliknya janji yang lebih teguh."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun hidup di sepanjang Sungai Mahakam, dalam pidato adat Kutai, dalam lagu tingkilan, dan dalam senda gurau di titian kampung. Setiap bait di sini bersajak a-b-a-b, kecuali bait ketiga dan keenam yang memakai bunyi akhir yang sama di keempat barisnya. Dua baris sampiran diambil dari kehidupan di sekitar delta dan Tenggarong: amplang yang digoreng, sarung tenun Samarinda, pesut di hulu Mahakam, tongkang batu bara yang ditarik kapal tunda, bekantan di pucuk bakau, udang windu dari tambak Anggana, perahu ces bermesin tempel, gosong yang muncul saat surut, Erau dan belimbur di Tenggarong, dan pelita di mulut muara. Dua baris isi membawa satu gagasan, berturut-turut: sistem derivasi yang sehat; arti tanda $\\mathbb{T}$ dan $\\mathbb{F}$; himpunan yang terpenuhkan oleh satu valuasi; cabang tertutup yang tak terpenuhkan; langkah induksi bahwa setiap aturan menjaga satu cabang; aturan tanpa cabang yang dipenuhi valuasi yang sama; aturan bercabang yang cukup menyisakan satu cabang; aturan potong; akibat bahwa setiap teorema tablo adalah tautologi; dan kesehatan yang hanya berjalan satu arah, menunggu teorema kelengkapan."
+  },
+  "verse": {
+    "surahTitle": "Jalan yang Tak Ditutup",
+    "subtitle": "Sembilan ayat alegoris tentang penunjuk jalan yang jujur, tanda yang meminta, malam yang memilih, dan kemustahilan yang hanya diakui setelah setiap simpang diperiksa",
+    "invocation": "Dengan kesabaran seorang penjaga alur yang memeriksa setiap simpang, dan kerendahan hati untuk hanya berkata mustahil ketika memang mustahil.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah orang yang menunjukkan jalan. Kepercayaan kepadanya tidak bersandar pada banyaknya jalan yang ia temukan, melainkan pada jalan yang tak pernah ia tutup dengan dusta.",
+        "gloss": "Sistem derivasi yang sehat tidak menurunkan hal yang tidak berlaku. Kesehatan adalah jaminan keamanan."
+      },
+      {
+        "number": 2,
+        "text": "Setiap catatan membawa tanda. Tanda yang satu meminta yang benar, tanda yang lain meminta yang salah, dan dunia mengabulkan atau menolak permintaan itu.",
+        "gloss": "Valuasi $\\mathfrak{v}$ memenuhi $\\mathbb{T}\\varphi$ bila $\\mathfrak{v} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ bila $\\mathfrak{v} \\nvDash \\varphi$."
+      },
+      {
+        "number": 3,
+        "text": "Sebuah rencana mungkin bukan karena setiap bagiannya bisa terjadi, melainkan karena ada satu dunia tempat semuanya terjadi bersama.",
+        "gloss": "Himpunan formula bertanda terpenuhkan bila ada satu valuasi yang memenuhi setiap anggotanya."
+      },
+      {
+        "number": 4,
+        "text": "Jalan yang meminta benar dan salah pada hal yang sama adalah jalan yang berakhir, dan jalan yang menyangkal yang selalu terang juga berakhir.",
+        "gloss": "Cabang yang memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$, tak terpenuhkan."
+      },
+      {
+        "number": 5,
+        "text": "Di setiap simpang, bertanyalah: jika sebelum ini masih ada jalan, masihkah ada jalan sesudahnya? Aturan yang menjawab ya, peganglah. Aturan yang bisa menjawab tidak, tinggalkanlah.",
+        "gloss": "Inti bukti: setiap penerapan aturan inferensi pada tablo yang terpenuhkan menghasilkan tablo yang terpenuhkan."
+      },
+      {
+        "number": 6,
+        "text": "Di jalan yang lurus, dunia yang mengabulkan yang terdahulu mengabulkan pula yang datang kemudian. Di simpang, dunia memilih satu cabang, dan cabang pilihannya tak pernah buntu.",
+        "gloss": "Aturan tanpa cabang dipenuhi valuasi yang sama; pada aturan bercabang dan aturan potong, valuasi memenuhi paling sedikit satu cabang."
+      },
+      {
+        "number": 7,
+        "text": "Maka bila setiap jalan telah berakhir, dan setiap simpang telah diperiksa dengan jujur, ketahuilah bahwa tak ada dunia yang mengabulkan rencana itu sejak semula.",
+        "gloss": "Teorema Kesehatan: bila $\\Gamma$ punya tablo tertutup, $\\Gamma$ tak terpenuhkan."
+      },
+      {
+        "number": 8,
+        "text": "Yang tak bisa disangkal di dunia mana pun, itulah yang benar di setiap dunia. Yang terbawa oleh setiap dunia yang menerima pangkalnya, itulah yang mengikutinya.",
+        "gloss": "Akibat: bila $\\vdash \\varphi$ maka $\\varphi$ tautologi; bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$; bila $\\Gamma$ terpenuhkan maka $\\Gamma$ konsisten."
+      },
+      {
+        "number": 9,
+        "text": "Namun janganlah mengira bahwa penunjuk jalan yang tak pernah berdusta pasti menemukan setiap jalan. Itu janji yang lain, dan ia menunggu di depan.",
+        "gloss": "Kesehatan hanya satu arah. Arah sebaliknya, kelengkapan, dibuktikan di bab Kelengkapan."
+      }
+    ],
+    "closingReflection": "Ada kejujuran yang tidak diukur dari berapa banyak yang kita temukan, melainkan dari apa yang tak pernah kita tutup dengan sembarangan. Seorang penunjuk jalan yang jujur boleh berkata belum tahu, tetapi tak pernah berkata mustahil sebelum setiap simpang ia periksa. Barangkali begitu pula sebuah sistem bukti, dan barangkali begitu pula cara kita menilai harapan orang lain."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Kita Percaya Pohon yang Tertutup?",
+    "setting": "Di teras pos jaga alur di Muara Pantuan, ujung Delta Mahakam, menjelang tengah malam, ketika papan tulis kecil di dinding masih memuat pohon alur yang tersilang, pelampung rambu pelita berkelip emas dan nila di atas air, dan sebuah kapal kayu bermuatan udang menunggu air pasang di titian",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kau sudah pandai membuat tablo. Bila semua cabang tablo untuk $\\{\\mathbb{F}\\varphi\\}$ tertutup, kau menulis $\\vdash \\varphi$. Tetapi pohon itu hanyalah coretan yang mengikuti aturan. Apa yang kita harapkan dari coretan semacam itu?",
+        "choices": [
+          {
+            "label": "Kita berharap ia tidak menurunkan hal yang sebenarnya tidak berlaku. Bila $\\vdash \\varphi$, $\\varphi$ mestinya tautologi.",
+            "nextId": "t2",
+            "insight": "Tepat. Itulah arti sistem derivasi yang sehat: ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Bila tidak sehat, sistem itu cacat karena menurunkan terlalu banyak."
+          },
+          {
+            "label": "Kita berharap ia menemukan semua tautologi.",
+            "nextId": "t2",
+            "insight": "Itu harapan yang lain, yang disebut kelengkapan. Yang kita bicarakan sekarang adalah harapan yang lebih dasar: tablo tidak menurunkan yang palsu. Itulah kesehatan."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Teorema, keterturunan, dan inkonsistensi semuanya didefinisikan lewat tablo tertutup. Jadi, bila kita ingin menjamin ketiganya sekaligus, tentang apa kita harus membuktikan sesuatu?",
+        "choices": [
+          {
+            "label": "Tentang tablo tertutup: bila sebuah tablo tertutup, tak ada valuasi yang memenuhi semua asumsinya.",
+            "nextId": "t3",
+            "insight": "Benar. Itulah Teorema Kesehatan: bila $\\Gamma$ punya tablo tertutup, $\\Gamma$ tak terpenuhkan. Ketiga jaminan lalu menyusul sebagai akibat."
+          },
+          {
+            "label": "Tentang setiap formula, satu per satu, dengan tabel kebenaran.",
+            "nextId": "t3",
+            "insight": "Formulanya tak terhingga banyaknya; kita tak bisa memeriksa satu per satu. Lebih hemat membuktikan satu hal tentang semua tablo tertutup."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Tetapi asumsi tablo adalah formula bertanda, bukan formula biasa. Kapan sebuah valuasi $\\mathfrak{v}$ kita katakan memenuhi $\\mathbb{T}\\varphi$, dan kapan memenuhi $\\mathbb{F}\\varphi$?",
+        "choices": [
+          {
+            "label": "$\\mathfrak{v}$ memenuhi $\\mathbb{T}\\varphi$ bila $\\mathfrak{v} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ bila $\\mathfrak{v} \\nvDash \\varphi$.",
+            "nextId": "t4",
+            "insight": "Tepat. Tanda adalah permintaan: $\\mathbb{T}$ meminta formulanya benar, $\\mathbb{F}$ meminta formulanya salah. Sebuah himpunan formula bertanda terpenuhkan bila ada satu valuasi yang memenuhi semuanya."
+          },
+          {
+            "label": "$\\mathfrak{v}$ memenuhi keduanya bila $\\mathfrak{v} \\vDash \\varphi$; tandanya hanya hiasan.",
+            "nextId": "t4",
+            "insight": "Tanda justru penentu. $\\mathbb{F}\\varphi$ dipenuhi tepat oleh valuasi yang membuat $\\varphi$ salah. Tanpa itu, tablo yang berakar $\\mathbb{F}\\varphi$ tak bisa berbicara tentang cara $\\varphi$ menjadi salah."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sekarang pandanglah satu cabang yang tertutup. Ia memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$. Adakah valuasi yang memenuhi cabang itu?",
+        "choices": [
+          {
+            "label": "Tidak ada. Tak ada valuasi yang membuat $\\varphi$ benar sekaligus salah, membuat $\\top$ salah, atau membuat $\\bot$ benar.",
+            "nextId": "t5",
+            "insight": "Benar. Setiap cabang tertutup tak terpenuhkan. Karena tablo tertutup adalah tablo yang semua cabangnya tertutup, tablo tertutup tak punya cabang yang terpenuhkan."
+          },
+          {
+            "label": "Mungkin ada, bila $\\varphi$ cukup rumit.",
+            "nextId": "t5",
+            "insight": "Kerumitan $\\varphi$ tidak menolong. Valuasi memberi setiap formula tepat satu nilai, jadi tak ada valuasi yang memenuhi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ sekaligus, serumit apa pun $\\varphi$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Kita sebut sebuah tablo terpenuhkan bila paling sedikit satu cabangnya terpenuhkan. Andaikan kita bisa menunjukkan bahwa setiap penerapan aturan pada tablo terpenuhkan menghasilkan tablo terpenuhkan. Apa yang kita peroleh?",
+        "choices": [
+          {
+            "label": "Bila $\\Gamma$ terpenuhkan, tablo awal terpenuhkan, jadi setiap tablo untuk $\\Gamma$ terpenuhkan, dan tak satu pun tertutup.",
+            "nextId": "t6",
+            "insight": "Tepat. Ini induksi pada banyaknya penerapan aturan. Kontraposisinya adalah teorema kita: bila $\\Gamma$ punya tablo tertutup, $\\Gamma$ tak terpenuhkan."
+          },
+          {
+            "label": "Kita memperoleh bahwa setiap cabang selalu terpenuhkan.",
+            "nextId": "t6",
+            "insight": "Terlalu kuat. Cabang yang memuat $\\mathbb{T} p_0$ dan $\\mathbb{F} p_0$ tetap tertutup. Yang dijaga hanyalah paling sedikit satu cabang terpenuhkan, dan itu sudah cukup."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sebuah aturan hanya menambah formula pada satu cabang atau membelah satu cabang. Bagaimana bila cabang terpenuhkan yang kita miliki tidak disentuh aturan itu?",
+        "choices": [
+          {
+            "label": "Cabang itu tetap ada dan tetap terpenuhkan, jadi tablo baru langsung terpenuhkan.",
+            "nextId": "t7",
+            "insight": "Benar. Jadi kita hanya perlu memeriksa kasus ketika aturan diterapkan pada cabang yang terpenuhkan itu sendiri."
+          },
+          {
+            "label": "Cabang itu bisa ikut tertutup.",
+            "nextId": "t7",
+            "insight": "Aturan tidak menyentuh cabang lain. Formula pada cabang yang tidak diperluas tetap sama, jadi valuasi yang memenuhinya tetap memenuhinya."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Misalkan $\\mathfrak{v}$ memenuhi cabang $\\Delta$ yang memuat $\\mathbb{T}\\, \\psi \\land \\chi$, dan kita terapkan $\\mathbb{T}\\land$ sehingga $\\mathbb{T}\\psi$ dan $\\mathbb{T}\\chi$ masuk cabang. Apakah cabang yang diperluas masih terpenuhkan?",
+        "choices": [
+          {
+            "label": "Ya. $\\mathfrak{v} \\vDash \\psi \\land \\chi$, jadi $\\mathfrak{v} \\vDash \\psi$ dan $\\mathfrak{v} \\vDash \\chi$; valuasi yang sama memenuhi cabang baru.",
+            "nextId": "t8",
+            "insight": "Tepat. Untuk aturan tanpa cabang, valuasi yang sama selalu memenuhi kesimpulannya. Hal serupa berlaku untuk $\\mathbb{T}\\lnot$, $\\mathbb{F}\\lnot$, $\\mathbb{F}\\lor$, dan $\\mathbb{F}{\\to}$."
+          },
+          {
+            "label": "Belum tentu; kita perlu mencari valuasi baru.",
+            "nextId": "t8",
+            "insight": "Tak perlu valuasi baru. Definisi keterpenuhan untuk $\\land$ langsung memberi $\\mathfrak{v} \\vDash \\psi$ dan $\\mathfrak{v} \\vDash \\chi$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Kini $\\mathfrak{v}$ memenuhi cabang yang memuat $\\mathbb{F}\\, \\psi \\land \\chi$, dan $\\mathbb{F}\\land$ membelahnya menjadi $\\mathbb{F}\\psi$ di kiri dan $\\mathbb{F}\\chi$ di kanan. Haruskah kedua cabang terpenuhkan?",
+        "choices": [
+          {
+            "label": "Tidak. Cukup satu. $\\mathfrak{v} \\nvDash \\psi \\land \\chi$ berarti $\\psi$ salah atau $\\chi$ salah, dan $\\mathfrak{v}$ memenuhi cabang yang sesuai.",
+            "nextId": "t9",
+            "insight": "Benar. Valuasi sendirilah yang menunjuk cabang yang ia ikuti. Cabang yang lain boleh tertutup; tablo tetap terpenuhkan."
+          },
+          {
+            "label": "Ya, kedua cabang harus terpenuhkan oleh $\\mathfrak{v}$.",
+            "nextId": "t9",
+            "insight": "Itu tak selalu benar dan tak perlu. Bila $\\psi$ benar dan $\\chi$ salah, $\\mathfrak{v}$ tidak memenuhi $\\mathbb{F}\\psi$. Tablo terpenuhkan cukup dengan satu cabang terpenuhkan."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Aturan potong membelah cabang mana pun menjadi $\\mathbb{T}\\psi$ dan $\\mathbb{F}\\psi$, tanpa formula pemicu. Apakah aturan seberani itu tetap aman?",
+        "choices": [
+          {
+            "label": "Aman. Setiap valuasi membuat $\\psi$ benar atau salah, jadi ia memenuhi salah satu cabang.",
+            "nextId": "t10",
+            "insight": "Tepat. Buktinya hanya satu kalimat. Potong memang tidak diperlukan untuk menutup tablo, tetapi memakainya tidak merusak kesehatan."
+          },
+          {
+            "label": "Tidak aman, sebab ia menambah formula yang tidak berasal dari cabang.",
+            "nextId": "t10",
+            "insight": "Asal-usul formula tak menjadi soal. Yang penting adalah apakah keterpenuhan terjaga, dan $\\mathfrak{v} \\vDash \\psi$ atau $\\mathfrak{v} \\nvDash \\psi$ selalu salah satunya berlaku."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bayangkan seseorang memakai aturan: dari $\\mathbb{T}\\, \\psi \\lor \\chi$ langsung tulis $\\mathbb{T}\\psi$. Apa yang terjadi pada $\\{\\mathbb{T}\\, p_0 \\lor p_1, \\mathbb{F} p_0\\}$?",
+        "choices": [
+          {
+            "label": "Cabangnya mendapat $\\mathbb{T} p_0$ dan tertutup, padahal himpunan itu terpenuhkan. Aturan itu tidak sehat.",
+            "nextId": "t11",
+            "insight": "Benar. Valuasi yang membuat $p_0$ salah dan $p_1$ benar memenuhi cabang lama tetapi tidak memenuhi $\\mathbb{T} p_0$. Langkah induksi gagal tepat di aturan itu."
+          },
+          {
+            "label": "Tidak ada masalah; tablonya tetap benar.",
+            "nextId": "t11",
+            "insight": "Tablo itu tertutup untuk himpunan yang terpenuhkan, jadi ia menyatakan mustahil sesuatu yang mungkin. Itulah kegagalan kesehatan."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Kembali ke aturan yang benar. Bila $\\Gamma \\vdash \\varphi$, ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ sehingga $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ punya tablo tertutup. Apa kata Teorema Kesehatan tentang valuasi yang memenuhi $\\Gamma$?",
+        "choices": [
+          {
+            "label": "Valuasi itu membuat semua $\\psi_i$ benar, jadi ia tak bisa membuat $\\varphi$ salah. Maka $\\Gamma \\vDash \\varphi$.",
+            "nextId": "t12",
+            "insight": "Tepat. Dengan cara yang sama: bila $\\vdash \\varphi$ maka $\\varphi$ tautologi, dan bila $\\Gamma$ terpenuhkan maka $\\Gamma$ konsisten."
+          },
+          {
+            "label": "Teorema itu tak berkata apa-apa, sebab $\\Gamma$ mungkin tak berhingga.",
+            "nextId": "t12",
+            "insight": "Tablo hanya memakai anggota yang berhingga banyaknya, $\\psi_1, \\dots, \\psi_n$. Valuasi yang memenuhi $\\Gamma$ memenuhi mereka semua, jadi teorema tetap berlaku."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Satu pertanyaan terakhir, sahabatku. Kita sudah tahu tablo tak pernah menutup jalan yang masih ada. Apakah itu berarti setiap himpunan yang tak terpenuhkan pasti punya tablo tertutup?",
+        "choices": [
+          {
+            "label": "Belum. Itu arah sebaliknya, teorema kelengkapan, yang harus dibuktikan tersendiri.",
+            "nextId": "t13",
+            "insight": "Benar. Kesehatan menjamin tablo tidak menurunkan terlalu banyak; kelengkapan menjamin ia tidak menurunkan terlalu sedikit. Yang kedua menunggu di bab Kelengkapan."
+          },
+          {
+            "label": "Ya, itu sama saja.",
+            "nextId": "t13",
+            "insight": "Tidak sama. Kesehatan berkata: tertutup berarti tak terpenuhkan. Arah sebaliknya, tak terpenuhkan berarti punya tablo tertutup, adalah pernyataan yang lain dan dibuktikan di bab Kelengkapan."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang jaminan yang membuat setiap tablo layak dipercaya. Kita memberi arti pada tanda: $\\mathfrak{v}$ memenuhi $\\mathbb{T}\\varphi$ bila $\\mathfrak{v} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ bila $\\mathfrak{v} \\nvDash \\varphi$. Kita melihat bahwa cabang tertutup tak terpenuhkan, dan bahwa setiap aturan, yang lurus maupun yang bercabang, termasuk potong, selalu menyisakan paling sedikit satu cabang yang dipenuhi valuasi yang memenuhi asumsi. Dari situ, lewat induksi, tablo tertutup hanya tumbuh dari himpunan yang tak terpenuhkan. Akibatnya, setiap teorema tablo adalah tautologi, setiap keterturunan membawa konsekuensi, dan setiap himpunan yang terpenuhkan konsisten. Malam ini, bila engkau melihat pelampung yang meredup di sebuah simpang, ingatlah bahwa satu alur yang padam tidak menutup sungai; hanya bila setiap alur padam dengan jujur, barulah laut memang tak terjangkau."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Tenri · Pohon & Pelita",
+    "authorHandle": "@tenri_muarapantuan",
+    "authorBio": "Mahasiswi tahun pertama di Samarinda, pulang tiap libur ke ujung Delta Mahakam. Suka amplang buatan nini, alur yang dalam, dan bukti yang tidak menutup jalan sembarangan.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Semalam kakekku nolak klaim juragan kapal kalau “malam ini nggak ada jalan ke laut”. Ternyata cara kakek ngecek simpang alur itu PERSIS bukti TEOREMA KESEHATAN tablo yang jadi tugasku. Utas:",
+        "likes": "612",
+        "reposts": "134"
+      },
+      {
+        "index": 2,
+        "text": "1/ Tablo = pohon formula BERTANDA. $\\mathbb{T}\\varphi$ artinya minta $\\varphi$ benar, $\\mathbb{F}\\varphi$ minta $\\varphi$ salah. Valuasi $\\mathfrak{v}$ MEMENUHI $\\mathbb{T}\\varphi$ kalau $\\mathfrak{v} \\vDash \\varphi$, memenuhi $\\mathbb{F}\\varphi$ kalau $\\mathfrak{v} \\nvDash \\varphi$. Sekumpulan formula bertanda TERPENUHKAN kalau ada SATU valuasi yang memenuhi semuanya sekaligus.",
+        "formula": "\\mathfrak{v} \\text{ memenuhi } \\mathbb{T}\\varphi \\iff \\mathfrak{v} \\vDash \\varphi, \\qquad \\mathfrak{v} \\text{ memenuhi } \\mathbb{F}\\varphi \\iff \\mathfrak{v} \\nvDash \\varphi",
+        "likes": "341",
+        "reposts": "62"
+      },
+      {
+        "index": 3,
+        "text": "2/ Teoremanya: kalau $\\Gamma$ punya tablo TERTUTUP, $\\Gamma$ TAK TERPENUHKAN. Artinya tablo nggak pernah bilang “mustahil” buat sesuatu yang sebenarnya mungkin. Ini yang disebut SEHAT (sound).",
+        "formula": "\\Gamma \\text{ punya tablo tertutup} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}",
+        "likes": "498",
+        "reposts": "103",
+        "reply": {
+          "handle": "@daeng_ramli_udang",
+          "displayName": "Daeng Ramli",
+          "time": "2 jam lalu",
+          "text": "Saya yang ditolak itu. Tapi memang betul alur Tanjung menyala. Terima kasih, Kai."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Langkah 1: cabang tertutup itu MUSTAHIL dipenuhi. Isinya $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ (nggak ada valuasi yang bikin $\\varphi$ benar sekaligus salah), atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$. Jadi tablo yang semua cabangnya tertutup nggak terpenuhkan.",
+        "formula": "\\{\\mathbb{T}\\varphi, \\mathbb{F}\\varphi\\}, \\; \\{\\mathbb{F}\\top\\}, \\; \\{\\mathbb{T}\\bot\\} \\text{ tak terpenuhkan}",
+        "likes": "287",
+        "reposts": "41"
+      },
+      {
+        "index": 5,
+        "text": "4/ Langkah 2, pertanyaan kakek di tiap simpang: “Kalau sebelum simpang masih ada jalan, sesudahnya masih ada?” Buat tiap aturan, kalau $\\mathfrak{v}$ memenuhi cabang lama, $\\mathfrak{v}$ memenuhi paling sedikit SATU cabang baru. Aturan lurus ($\\mathbb{T}\\land$, $\\mathbb{F}{\\to}$, dst.): valuasi yang sama. Aturan bercabang ($\\mathbb{F}\\land$, $\\mathbb{T}\\lor$, $\\mathbb{T}{\\to}$, potong): valuasinya milih satu cabang.",
+        "formula": "\\mathfrak{v} \\nvDash \\psi \\land \\chi \\Rightarrow \\mathfrak{v} \\nvDash \\psi \\text{ atau } \\mathfrak{v} \\nvDash \\chi",
+        "likes": "403",
+        "reposts": "88",
+        "reply": {
+          "handle": "@kai_usup_pospandu",
+          "displayName": "Kai Usup",
+          "time": "2 jam lalu",
+          "text": "Simpang yang dicek satu sisi saja itu bukan simpang, itu tebakan.",
+          "nestedReply": {
+            "handle": "@tenri_muarapantuan",
+            "displayName": "Tenri",
+            "time": "1 jam lalu",
+            "text": "Kai sejak kapan main media sosial?"
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Induksi: $\\Gamma$ terpenuhkan → tablo awal terpenuhkan → setiap perluasan terpenuhkan → nggak mungkin tertutup. Dibalik: tertutup → $\\Gamma$ tak terpenuhkan. Selesai. Valuasi yang beneran itu kayak kapal yang selalu nemu satu alur hidup sampai ujung pohon.",
+        "likes": "356",
+        "reposts": "71"
+      },
+      {
+        "index": 7,
+        "text": "6/ Bonus tiga akibat: kalau $\\vdash \\varphi$ maka $\\varphi$ TAUTOLOGI. Kalau $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$. Kalau $\\Gamma$ terpenuhkan maka $\\Gamma$ KONSISTEN. Contoh semalam: “lewat gosong butuh pasang” + “lewat gosong” + “pasang” bertanda $\\mathbb{F}$ → tertutup. Jadi kapal Daeng pasti berangkat pas pasang.",
+        "formula": "p_0 \\to p_1, \\; p_0 \\vdash p_1 \\;\\Rightarrow\\; p_0 \\to p_1, \\; p_0 \\vDash p_1",
+        "likes": "521",
+        "reposts": "119"
+      },
+      {
+        "index": 8,
+        "text": "7/ Yang bikin aku mikir: teorema ini SATU ARAH. Tablo nggak pernah nutup jalan yang ada, tapi apa tablo selalu nemu tutupan buat yang mustahil? Itu teorema KELENGKAPAN, nanti di bab Kelengkapan. Kata kakek: “Itu janji lain, lebih berat.” Sampai jumpa di bab Kelengkapan.",
+        "likes": "744",
+        "reposts": "186"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari ujung Delta Mahakam.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Penunjuk jalan dipercaya bukan karena banyak jalan yang ia temukan, melainkan karena tak ada jalan yang ia tutup dengan sembarangan.",
+        "resonance": "Kesehatan: sistem derivasi tidak menurunkan hal yang sebenarnya tidak berlaku."
+      },
+      {
+        "number": "02",
+        "text": "Tanda bukan bagian dari kalimat; tanda adalah permintaan yang menunggu dikabulkan dunia.",
+        "resonance": "$\\mathfrak{v}$ memenuhi $\\mathbb{T}\\varphi$ bila $\\mathfrak{v} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ bila $\\mathfrak{v} \\nvDash \\varphi$."
+      },
+      {
+        "number": "03",
+        "text": "Sebuah rencana mungkin bila ada satu malam untuk semuanya, bukan satu malam untuk tiap bagiannya.",
+        "resonance": "Himpunan formula bertanda terpenuhkan bila satu valuasi memenuhi setiap anggotanya sekaligus."
+      },
+      {
+        "number": "04",
+        "text": "Jalan yang meminta ya dan tidak pada hal yang sama sudah berakhir sebelum ditempuh.",
+        "resonance": "Cabang yang memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$, tak terpenuhkan."
+      },
+      {
+        "number": "05",
+        "text": "Di setiap simpang cukup satu jalan yang hidup; yang lain boleh mati tanpa mengkhianati siapa pun.",
+        "resonance": "Untuk aturan bercabang, valuasi yang memenuhi cabang lama memenuhi paling sedikit satu cabang baru."
+      },
+      {
+        "number": "06",
+        "text": "Satu aturan yang gegabah cukup untuk membuat seluruh pohon tak lagi bisa dipercaya.",
+        "resonance": "Pengayaan: aturan palsu dari $\\mathbb{T}\\, \\psi \\lor \\chi$ ke $\\mathbb{T}\\psi$ bisa menutup himpunan yang terpenuhkan."
+      },
+      {
+        "number": "07",
+        "text": "Yang tak bisa disangkal tanpa menemui jalan buntu, benar di setiap malam.",
+        "resonance": "Akibat Teorema Kesehatan: bila ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi\\}$, maka $\\varphi$ tautologi."
+      },
+      {
+        "number": "08",
+        "text": "Tidak pernah berdusta dan tidak pernah terlewat adalah dua janji, bukan satu.",
+        "resonance": "Kesehatan ($\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$) berbeda dari kelengkapan ($\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi$)."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Empat Puluh Tahun Tak Pernah Menutup Alur yang Hidup",
+    "subtitle": "Catatan batin seorang bekas motoris di pos jaga alur Muara Pantuan, dari sore ketika juragan kapal datang dengan pohon yang bengkok sampai subuh ketika pelampung di mulut delta berganti warna",
+    "paragraphs": [
+      "Daeng Ramli lagi, kertasnya lecek, gambarnya bengkok seperti akar bakau, dan ia sudah yakin malam ini tak ada jalan, padahal pelampung di mulut Tanjung menyala emas dari tadi, kelihatan dari jendela, tapi orang yang terburu-buru memang hanya melihat alur yang biasa ia lewati, aku juga dulu begitu, umur dua puluh, kapal kayu milik Haji Lating, kupikir alur Pantuan satu-satunya jalan karena cuma itu yang kukenal, sampai suatu malam Haji Lating sendiri mengambil kemudi dan membawa kapal lewat alur yang tak pernah kulihat, dan sejak itu aku berjanji tak akan pernah bilang buntu kalau belum kulihat dua-duanya, di setiap simpang, dua-duanya, bukan cuma yang kusuka, dan anehnya Tenri bilang janji itu ada namanya di kampusnya, sehat, katanya, tablo yang sehat, aku tak tahu tablo itu makanan atau perahu, tapi kalau artinya tidak menutup jalan yang masih hidup, ya, itu yang kupegang empat puluh tahun.",
+      "Anak itu menulis cepat sekali, huruf-huruf Yunani yang kulihat seperti kail dan jangkar, lalu bertanya bagaimana aku tahu aturanku tak pernah menutup jalan yang ada, dan kujawab saja apa yang ada di kepalaku, di setiap simpang aku cuma tanya satu hal, kalau tadi masih ada jalan, apa sesudahnya masih ada, kalau aturanku selalu bilang ya, aturan itu boleh dipakai, dan ia menatapku seperti aku baru menemukan sesuatu, padahal itu cuma kebiasaan, seperti kebiasaanku membelah papan jadi pasang dan tidak pasang, orang tertawa dulu waktu kubilang tak ada malam ketiga, tapi memang tak ada, air naik atau tidak naik, dan pelita jaga di atap itu, yang dipasang anak-anak muda supaya tak pernah padam, kalau ada yang menulis pelita jaga mati, langsung kusilang, tak perlu pikir, dan pelampung hitam di bawah titian yang tak pernah menyala, sama saja, ada hal yang memang tak bisa disangkal malam apa pun.",
+      "Tengah malam Daeng Ramli datang lagi, kapalnya terlalu sarat untuk Tanjung hilir, harus lewat gosong, dan gosong butuh pasang, dan air sedang surut, dan papanku habis tersilang, semua alur, kiri dan kanan, dan aku bilang tunggu subuh, Daeng, bukan aku yang menutup jalanmu, dan ia menurut, karena sore tadi ia sudah lihat sendiri aku tak menutup Tanjung, itu yang membuat orang percaya, bukan karena aku pandai menemukan jalan, aku tak selalu pandai, ada malam-malam aku tak menemukan alur yang sebenarnya ada, tapi aku tak pernah bilang buntu untuk alur yang hidup, dan subuh ini air naik pelan menutupi gosong, pelampung berganti dari nila ke emas satu-satu seperti orang bangun tidur, kapal hijau itu keluar ke laut, dan Tenri bertanya apa aku juga janji selalu menemukan jalan kalau jalannya ada, dan aku tak bisa menjawab, itu janji lain, lebih berat, mungkin ia akan membuktikannya sendiri suatu hari, di kampusnya, dengan huruf-huruf kail dan jangkar itu."
+    ]
+  },
+  "song": {
+    "title": "Pelita di Simpang Alur",
+    "artist": "Tingkilan Muara Pantuan",
+    "album": "Almanak Tablo · Lagu Kedelapan",
+    "tempo": "92 BPM · Irama tingkilan",
+    "keySignature": "D Minor",
+    "coverImage": "/images/kesehatan-tablo/lagu-cover.webp",
+    "gradientFrom": "#13324A",
+    "gradientTo": "#C08A2E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Daeng datang membawa kertas,",
+          "Satu alur dilihat, katanya tuntas,",
+          "Kai mengambil kapur di tangan,",
+          "Di setiap simpang, dua digambarkan."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pelita, pelita di simpang alur,",
+          "Kalau tadi ada jalan, takkan hancur,",
+          "Satu cabang menyala sudah cukup,",
+          "Jangan bilang buntu sebelum semua redup."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tanda benar meminta yang benar,",
+          "Tanda salah meminta yang ingkar,",
+          "Satu malam untuk semua catatan,",
+          "Itulah arti rencana yang berjalan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Benar dan salah di satu jalur,",
+          "Jalur itu tutup, tak usah diukur,",
+          "Pasang atau surut, tak ada ketiga,",
+          "Potong membelah, malam memilih juga."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tengah malam semua tersilang,",
+          "Gosong terbuka, air pun hilang,",
+          "Bukan Kai yang menutup laluan,",
+          "Malam ini memang tanpa jalan."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Subuh naik, nila jadi emas,", "Pohon yang jujur, janjinya tegas."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai tingkilan, musik Kutai yang dimainkan dengan gambus, ketipung, dan biola, sering dinyanyikan berbalas di tepian Mahakam. Bait 1 dibuka gambus sendirian dengan petikan yang tergesa-gesa, seperti juragan kapal yang datang dengan kertas lecek. Reff dinyanyikan bersama dengan ketipung yang memukul pola bercabang: dua pukulan di kiri, dua di kanan, lalu satu pukulan yang dibiarkan bergema, seperti satu alur yang tetap menyala. Bait 3 melambat pada baris tentang pasang dan surut, dan biola memainkan dua nada yang tak pernah berbunyi bersamaan. Bridge turun hampir berbisik, hanya gambus dan suara, untuk tengah malam ketika semua alur tersilang. Outro kembali ke irama penuh dan berhenti pada nada terang, seperti pelampung di mulut delta yang berganti warna menjelang subuh."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Simpang-Simpang Delta",
+    "intro": "Duduklah dengan nyaman, punggung tegak tetapi santai, tangan di pangkuan. Kita akan berperahu pelan dari pos jaga di ujung Delta Mahakam, menyusuri simpang-simpang alur, dan merasakan bagaimana keadaan yang sebenarnya selalu menemukan satu jalan yang tetap hidup.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Kabut Subuh di Atas Nipah",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu duduk di perahu kayu kecil di depan pos jaga alur. Kabut tipis menggantung di atas air, dan rumpun nipah di kiri kananmu hanya tampak sebagai siluet. Di depanmu, sungai mulai bercabang. Hiruplah bau lumpur, garam, dan asap dapur dari rumah-rumah panggung di belakangmu.",
+        "sensoryCue": "Rasakan perahu bergoyang pelan di bawahmu, dan dinginnya udara subuh di kulit.",
+        "image": "/images/kesehatan-tablo/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bila sebuah tablo tertutup, bolehkah kita percaya bahwa asumsinya mustahil?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dua Warna Pelampung",
+        "durationSeconds": 35,
+        "prompt": "Di simpang pertama mengapung dua pelampung kecil. Yang satu menyala emas, yang lain meredup nila. Setiap pelampung membawa sebuah permintaan: anggap alur ini dalam, atau anggap alur ini dangkal. Air di bawahmu yang menjawab. Perhatikan bagaimana warna setiap pelampung cocok dengan keadaan air yang sebenarnya.",
+        "sensoryCue": "Satu keadaan air menjawab semua permintaan sekaligus.",
+        "image": "/images/kesehatan-tablo/section-pelita.webp",
+        "conceptAnchor": "Valuasi memenuhi $\\mathbb{T}\\varphi$ bila $\\mathfrak{v} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ bila $\\mathfrak{v} \\nvDash \\varphi$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Simpang yang Membelah",
+        "durationSeconds": 40,
+        "prompt": "Perahumu sampai di simpang yang membelah alur menjadi dua. Kau tak perlu memilih. Biarkan arus yang memilih, karena arus mengikuti keadaan air yang sebenarnya. Rasakan perahu condong pelan ke satu alur. Alur yang lain mungkin buntu di balik nipah, tetapi alur yang dipilih arus tetap terbuka di depanmu.",
+        "sensoryCue": "Di setiap simpang, cukup satu jalan yang hidup.",
+        "image": "/images/kesehatan-tablo/section-simpang.webp",
+        "conceptAnchor": "Langkah induksi: valuasi yang memenuhi cabang lama memenuhi paling sedikit satu cabang baru"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Ketika Semua Alur Redup",
+        "durationSeconds": 40,
+        "prompt": "Sekarang bayangkan malam yang berbeda. Air surut, dan setiap alur di depanmu berakhir di gosong lumpur. Satu per satu pelampung meredup nila. Kau sudah memeriksa setiap simpang dengan jujur, kedua sisinya. Rasakan ketenangan yang aneh: bukan kau yang menutup jalan; malam ini memang tak punya jalan. Tarik napas, dan tunggulah.",
+        "sensoryCue": "Kemustahilan yang diperiksa dengan jujur bukan kekalahan, melainkan pengetahuan.",
+        "image": "/images/kesehatan-tablo/section-buntu.webp",
+        "conceptAnchor": "Teorema Kesehatan: bila $\\Gamma$ punya tablo tertutup, $\\Gamma$ tak terpenuhkan"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Pelita Berganti Warna",
+        "durationSeconds": 45,
+        "prompt": "Pelan-pelan air naik. Di mulut delta, pelampung berganti dari nila ke emas, satu demi satu, seperti bunga yang membuka. Perahumu bergerak keluar ke laut yang luas dan terang. Bawalah pulang satu kalimat: yang jujur di setiap simpang tak pernah menutup jalan yang masih ada. Ketika kau siap, buka matamu perlahan.",
+        "sensoryCue": "Rasakan cahaya pagi di wajahmu dan lapangnya laut di depan.",
+        "image": "/images/kesehatan-tablo/hero.webp",
+        "conceptAnchor": "Akibat: bila $\\vdash \\varphi$ maka $\\varphi$ tautologi; bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang kesehatan tablo: dari arti sehat dan arti valuasi memenuhi formula bertanda, cabang dan tablo yang terpenuhkan, sampai jebakan tentang tablo terbuka, peran $\\top$ dan $\\bot$, aturan potong, penyelesaian empat kasus latihan, ketiga akibat, dan hubungan kesehatan dengan kelengkapan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa artinya tablo itu sehat?",
+        "answer": "Sistem derivasi disebut sehat (sound) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Untuk tablo, jaminan ini dirumuskan sebagai Teorema Kesehatan: bila sebuah himpunan formula bertanda $\\Gamma$ punya tablo tertutup, maka $\\Gamma$ tak terpenuhkan. Dari teorema itu menyusul bahwa setiap teorema tablo adalah tautologi, setiap keterturunan membawa konsekuensi semantik, dan setiap himpunan yang terpenuhkan konsisten.",
+        "formula": "\\Gamma \\text{ punya tablo tertutup} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Kapan sebuah valuasi memenuhi formula bertanda?",
+        "answer": "Valuasi $\\mathfrak{v}$ memenuhi $\\mathbb{T}\\varphi$ jika dan hanya jika $\\mathfrak{v} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\varphi$. Ia memenuhi sebuah himpunan formula bertanda bila ia memenuhi setiap anggotanya.",
+        "formula": "\\mathfrak{v} \\text{ memenuhi } \\mathbb{T}\\varphi \\iff \\mathfrak{v} \\vDash \\varphi, \\qquad \\mathfrak{v} \\text{ memenuhi } \\mathbb{F}\\varphi \\iff \\mathfrak{v} \\nvDash \\varphi"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa kesehatan begitu penting?",
+        "answer": "Karena tanpa kesehatan, derivasi tak bisa dipercaya sebagai bukti. Bila tablo bisa tertutup untuk himpunan yang terpenuhkan, maka $\\vdash \\varphi$ tak lagi menjamin $\\varphi$ tautologi, $\\Gamma \\vdash \\varphi$ tak lagi menjamin $\\varphi$ mengikuti $\\Gamma$, dan inkonsisten tak lagi berarti mustahil. Naskah menyebut sistem semacam itu cacat: ia menurunkan terlalu banyak."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa garis besar bukti Teorema Kesehatan?",
+        "answer": "Dua langkah. Pertama, setiap cabang tertutup tak terpenuhkan, jadi tablo tertutup tidak terpenuhkan. Kedua, menerapkan satu aturan pada tablo yang terpenuhkan selalu menghasilkan tablo yang terpenuhkan. Karena setiap tablo tertutup diperoleh dari tablo awal berisi $\\Gamma$ dengan menerapkan aturan satu demi satu, bila $\\Gamma$ terpenuhkan maka setiap tablo untuknya terpenuhkan, jadi tak ada yang tertutup."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa bedanya $\\mathbb{T}\\varphi$ dengan $\\varphi$, dan $\\mathbb{F}\\varphi$ dengan $\\lnot\\varphi$?",
+        "answer": "$\\mathbb{T}$ dan $\\mathbb{F}$ bukan penghubung. Mereka tanda yang ditempelkan di depan formula dalam tablo, dan tak bisa muncul di dalam formula. Secara semantik, $\\mathbb{T}\\varphi$ dan $\\varphi$ dipenuhi oleh valuasi yang sama, begitu juga $\\mathbb{F}\\varphi$ dan $\\lnot\\varphi$. Tetapi $\\mathbb{F}\\varphi$ dan $\\mathbb{T}\\lnot\\varphi$ tetap dua formula bertanda yang berbeda; aturan $\\mathbb{T}\\lnot$ mengubah yang kedua menjadi yang pertama."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa maksud $\\mathbb{T}\\, \\psi \\land \\chi$? Mengapa tak ada kurung?",
+        "answer": "Mengikuti naskah, tanda berlaku untuk seluruh formula di belakangnya. Jadi $\\mathbb{T}\\, \\psi \\land \\chi$ berarti formula $\\psi \\land \\chi$ dengan tanda $\\mathbb{T}$, bukan $\\mathbb{T}\\psi$ yang dihubungkan dengan $\\chi$. Karena tanda tak pernah muncul di dalam formula, tak ada salah baca yang mungkin."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu cabang terpenuhkan dan tablo terpenuhkan?",
+        "answer": "Istilah bantu dalam bukti. Sebuah cabang terpenuhkan bila himpunan formula bertanda yang ada di cabang itu terpenuhkan. Sebuah tablo terpenuhkan bila memuat paling sedikit satu cabang terpenuhkan. Perhatikan bahwa tablo terpenuhkan boleh punya banyak cabang tertutup; satu cabang terpenuhkan sudah cukup.",
+        "formula": "T \\text{ terpenuhkan} \\iff \\text{ada cabang } B \\text{ di } T \\text{ yang terpenuhkan}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Bila tablo saya masih terbuka, apakah himpunan asumsinya pasti terpenuhkan?",
+        "answer": "Tidak, Teorema Kesehatan tidak mengatakan itu. Tablo bisa terbuka hanya karena belum selesai dikerjakan, atau karena aturan belum diterapkan pada formula yang tepat. Kesehatan hanya berbicara tentang tablo tertutup: tertutup berarti tak terpenuhkan. Hubungan antara tablo terbuka yang selesai dan keterpenuhan adalah urusan bab Kelengkapan."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah bukti menuntut kedua cabang hasil aturan bercabang terpenuhkan?",
+        "answer": "Tidak. Untuk $\\mathbb{F}\\land$, $\\mathbb{T}\\lor$, $\\mathbb{T}{\\to}$, dan potong, cukup ditunjukkan bahwa paling sedikit satu dari dua cabang baru terpenuhkan. Valuasi yang memenuhi cabang lama sendirilah yang menunjuk cabang mana. Menuntut keduanya justru salah: bila $\\mathfrak{v} \\vDash \\psi$, $\\mathfrak{v}$ tidak memenuhi cabang $\\mathbb{F}\\psi$."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Mengapa cabang yang memuat $\\mathbb{F}\\top$ atau $\\mathbb{T}\\bot$ juga tertutup?",
+        "answer": "Karena $\\top$ benar di setiap valuasi dan $\\bot$ salah di setiap valuasi. Jadi tak ada valuasi yang memenuhi $\\mathbb{F}\\top$, dan tak ada yang memenuhi $\\mathbb{T}\\bot$. Naskah memasukkan kedua kasus ini ke definisi cabang tertutup, dan bukti kesehatannya memeriksa bahwa cabang seperti itu memang tak terpenuhkan.",
+        "formula": "\\mathfrak{v} \\vDash \\top, \\quad \\mathfrak{v} \\nvDash \\bot \\quad \\text{untuk setiap } \\mathfrak{v}"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Dalam bukti, naskah memakai $\\Gamma$ untuk dua hal. Apa bedanya?",
+        "answer": "Di pernyataan teorema, $\\Gamma$ adalah himpunan asumsi tablo. Di dalam bukti, naskah memakai $\\Gamma$ lagi untuk himpunan formula bertanda pada cabang yang sedang dikenai aturan. Cabang itu memuat asumsi ditambah formula-formula yang sudah diturunkan, jadi biasanya lebih besar. Di topik ini, himpunan cabang ditulis $\\Delta$ supaya keduanya tidak tertukar."
+      },
+      {
+        "id": "faq-12",
+        "category": "Analogi",
+        "question": "Apa hubungan pos jaga Kai Usup dengan bukti kesehatan?",
+        "answer": "Rencana pelayaran adalah himpunan asumsi bertanda, keadaan sungai malam itu adalah valuasi, alur yang hidup adalah cabang terpenuhkan, dan alur yang mencatat hal yang sama bertanda B dan S adalah cabang tertutup. Pertanyaan Kai Usup di setiap simpang, “kalau tadi masih ada jalan, apa sesudahnya masih ada?”, adalah langkah induksi bukti. Pohon yang seluruhnya tersilang berarti rencana itu memang mustahil."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa yang salah dengan cara Daeng Ramli menggambar pohon?",
+        "answer": "Di simpang “lewat Pantuan atau lewat Tanjung” ia hanya menulis satu cabang, yaitu yang biasa ia lewati. Itu sama dengan aturan palsu yang dari $\\mathbb{T}\\, \\psi \\lor \\chi$ langsung menurunkan $\\mathbb{T}\\psi$. Aturan itu tidak menjaga keterpenuhan, dan bisa menutup himpunan yang terpenuhkan, seperti $\\{\\mathbb{T}\\, p_0 \\lor p_1, \\mathbb{F} p_0\\}$. Ini contoh pengayaan di luar naskah."
+      },
+      {
+        "id": "faq-14",
+        "category": "Lanjutan",
+        "question": "Bagaimana menyelesaikan kasus $\\mathbb{F}\\lnot$ dan $\\mathbb{F}\\lor$ (latihan)?",
+        "answer": "Penyelesaian tambahan, bukan dari naskah. Kasus $\\mathbb{F}\\lnot$: cabang memuat $\\mathbb{F}\\lnot\\psi$ dan diperluas dengan $\\mathbb{T}\\psi$. Karena $\\mathfrak{v}$ memenuhi cabang, $\\mathfrak{v} \\nvDash \\lnot\\psi$, jadi $\\mathfrak{v} \\vDash \\psi$, artinya $\\mathfrak{v}$ memenuhi $\\mathbb{T}\\psi$. Kasus $\\mathbb{F}\\lor$: cabang memuat $\\mathbb{F}\\, \\psi \\lor \\chi$ dan diperluas dengan $\\mathbb{F}\\psi$ dan $\\mathbb{F}\\chi$. Karena $\\mathfrak{v} \\nvDash \\psi \\lor \\chi$, maka $\\mathfrak{v} \\nvDash \\psi$ dan $\\mathfrak{v} \\nvDash \\chi$, jadi $\\mathfrak{v}$ memenuhi keduanya.",
+        "formula": "\\mathfrak{v} \\nvDash \\lnot\\psi \\Rightarrow \\mathfrak{v} \\vDash \\psi; \\qquad \\mathfrak{v} \\nvDash \\psi \\lor \\chi \\Rightarrow \\mathfrak{v} \\nvDash \\psi \\text{ dan } \\mathfrak{v} \\nvDash \\chi"
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Bagaimana menyelesaikan kasus $\\mathbb{T}\\lor$ dan $\\mathbb{T}{\\to}$ (latihan)?",
+        "answer": "Penyelesaian tambahan, bukan dari naskah. Kasus $\\mathbb{T}\\lor$: cabang memuat $\\mathbb{T}\\, \\psi \\lor \\chi$ dan dibelah menjadi $\\mathbb{T}\\psi$ di kiri dan $\\mathbb{T}\\chi$ di kanan. Karena $\\mathfrak{v} \\vDash \\psi \\lor \\chi$, maka $\\mathfrak{v} \\vDash \\psi$ atau $\\mathfrak{v} \\vDash \\chi$; pada kasus pertama $\\mathfrak{v}$ memenuhi cabang kiri, pada kasus kedua cabang kanan. Kasus $\\mathbb{T}{\\to}$: cabang dibelah menjadi $\\mathbb{F}\\psi$ dan $\\mathbb{T}\\chi$. Karena $\\mathfrak{v} \\vDash \\psi \\to \\chi$, maka $\\mathfrak{v} \\nvDash \\psi$ atau $\\mathfrak{v} \\vDash \\chi$; pada kasus pertama $\\mathfrak{v}$ memenuhi cabang kiri, pada kasus kedua cabang kanan.",
+        "formula": "\\mathfrak{v} \\vDash \\psi \\to \\chi \\Rightarrow \\mathfrak{v} \\nvDash \\psi \\text{ atau } \\mathfrak{v} \\vDash \\chi"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa bukti ini sebenarnya sebuah induksi?",
+        "answer": "Tablo dibangun secara induktif: tablo awal berisi asumsi saja, dan setiap tablo lain diperoleh dari tablo sebelumnya dengan satu penerapan aturan. Pernyataan “bila $\\Gamma$ terpenuhkan, tablo ini terpenuhkan” berlaku untuk tablo awal, dan menurut langkah kedua bukti, ia diwariskan oleh setiap penerapan aturan. Maka, dengan induksi pada banyaknya penerapan aturan, ia berlaku untuk setiap tablo untuk $\\Gamma$. Naskah tidak menyebut kata induksi secara eksplisit, tetapi bentuk penalarannya demikian."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan bahwa setiap teorema tablo adalah tautologi?",
+        "answer": "Bila $\\vdash \\varphi$, ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi\\}$. Menurut Teorema Kesehatan, $\\{\\mathbb{F}\\varphi\\}$ tak terpenuhkan, artinya tak ada valuasi $\\mathfrak{v}$ dengan $\\mathfrak{v} \\nvDash \\varphi$. Jadi $\\mathfrak{v} \\vDash \\varphi$ untuk setiap $\\mathfrak{v}$, dan $\\varphi$ tautologi. Misalnya tablo untuk $\\mathbb{F}\\, p_0 \\lor \\lnot p_0$ tertutup sesudah $\\mathbb{F}\\lor$ dan $\\mathbb{F}\\lnot$, jadi $p_0 \\lor \\lnot p_0$ tautologi.",
+        "formula": "\\vdash \\varphi \\Rightarrow \\{\\mathbb{F}\\varphi\\} \\text{ tak terpenuhkan} \\Rightarrow \\vDash \\varphi"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana dengan $\\Gamma$ yang tak berhingga dalam akibat $\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$?",
+        "answer": "Tidak masalah. $\\Gamma \\vdash \\varphi$ hanya memakai berhingga banyak anggota $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ sebagai asumsi tablo. Teorema Kesehatan diterapkan pada himpunan berhingga $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Valuasi yang memenuhi seluruh $\\Gamma$ khususnya memenuhi $\\psi_1, \\dots, \\psi_n$, jadi ia memenuhi $\\varphi$."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Mengapa akibat ketiga dibuktikan lewat kontraposisi?",
+        "answer": "Akibat ketiga berbunyi: bila $\\Gamma$ terpenuhkan, $\\Gamma$ konsisten. Konsisten berarti tidak ada tablo tertutup untuk himpunan berhingga $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ dengan $\\psi_i \\in \\Gamma$. Lebih mudah memulai dari tablo tertutup yang ada daripada dari ketiadaannya. Jadi naskah membuktikan: bila $\\Gamma$ inkonsisten, Teorema Kesehatan memberi bahwa tak ada valuasi yang membuat semua $\\psi_i$ benar, sehingga $\\Gamma$ tak terpenuhkan."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apakah kebalikan Teorema Kesehatan juga berlaku?",
+        "answer": "Kebalikannya, yaitu bahwa setiap himpunan formula bertanda yang tak terpenuhkan punya tablo tertutup, dan karena itu $\\Gamma \\vDash \\varphi$ mengakibatkan $\\Gamma \\vdash \\varphi$, adalah isi teorema kelengkapan. Teorema itu benar untuk tablo, tetapi buktinya jauh lebih panjang dan menunggu di bab Kelengkapan. Sifat-sifat keterturunan dan konsistensi yang dikumpulkan di bab Tablo akan dipakai di sana. Naskah tablo juga tidak memberi aturan untuk $\\leftrightarrow$; bila kelak aturan untuk penghubung itu ditambahkan, kasusnya diperiksa dengan cara yang sama.",
+        "formula": "\\Gamma \\vDash \\varphi \\;\\overset{?}{\\Longrightarrow}\\; \\Gamma \\vdash \\varphi \\quad (\\text{kelengkapan})"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang kesehatan tablo, versi proposisional: mengapa kesehatan penting, tiga sifat yang ingin dijamin, definisi valuasi yang memenuhi formula bertanda, Teorema Kesehatan beserta buktinya untuk setiap aturan yang dikerjakan naskah, latihan untuk kasus yang tersisa, dan tiga akibatnya. Bagian kuantor dari naskah orde pertama dilewati. Sesudahnya ada catatan tambahan yang ditandai: bentuk induksi dalam bukti, penyelesaian latihan, contoh-contoh, aturan yang tidak sehat, serta perbedaan kesehatan dan kelengkapan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Kesehatan",
+        "body": "Sebuah sistem derivasi, seperti tablo, disebut sehat bila ia tidak dapat menurunkan hal-hal yang sebenarnya tidak berlaku. Jadi kesehatan adalah semacam sifat keamanan yang terjamin bagi sistem derivasi. Tergantung sifat teori bukti mana yang dibicarakan, kita ingin tahu, misalnya, bahwa:\n1. setiap $\\varphi$ yang dapat diturunkan adalah tautologi;\n2. bila sebuah formula dapat diturunkan dari formula-formula lain, ia juga konsekuensi dari formula-formula itu;\n3. bila sebuah himpunan formula inkonsisten, himpunan itu tak terpenuhkan.\nIni sifat-sifat penting sebuah sistem derivasi. Bila salah satu tidak berlaku, sistem derivasinya cacat: ia akan menurunkan terlalu banyak. Karena itu, membuktikan kesehatan sebuah sistem derivasi adalah hal yang sangat penting."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Lewat Tablo Tertutup",
+        "body": "Karena semua sifat teori bukti ini didefinisikan lewat tablo tertutup dari satu jenis atau jenis lain, membuktikan (1) sampai (3) di atas menuntut kita membuktikan sesuatu tentang sifat semantik tablo tertutup. Pertama-tama kita akan mendefinisikan apa artinya sebuah formula bertanda dipenuhi oleh sebuah valuasi, lalu menunjukkan bahwa bila sebuah tablo tertutup, tak ada valuasi yang memenuhi semua asumsinya. (1) sampai (3) lalu menyusul sebagai akibat dari hasil ini."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Memenuhi Formula Bertanda",
+        "body": "Sebuah valuasi $\\mathfrak{v}$ memenuhi formula bertanda $\\mathbb{T}\\varphi$ jika dan hanya jika $\\mathfrak{v} \\vDash \\varphi$, dan ia memenuhi $\\mathbb{F}\\varphi$ jika dan hanya jika $\\mathfrak{v} \\nvDash \\varphi$. $\\mathfrak{v}$ memenuhi himpunan formula bertanda $\\Gamma$ jika dan hanya jika ia memenuhi setiap $\\mathbb{S}\\varphi \\in \\Gamma$. $\\Gamma$ terpenuhkan bila ada valuasi yang memenuhinya, dan tak terpenuhkan bila tidak ada.",
+        "formula": "\\mathfrak{v} \\text{ memenuhi } \\mathbb{T}\\varphi \\iff \\mathfrak{v} \\vDash \\varphi, \\qquad \\mathfrak{v} \\text{ memenuhi } \\mathbb{F}\\varphi \\iff \\mathfrak{v} \\nvDash \\varphi"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema (Kesehatan)",
+        "body": "Bila $\\Gamma$ punya tablo tertutup, maka $\\Gamma$ tak terpenuhkan.",
+        "formula": "\\Gamma \\text{ punya tablo tertutup} \\;\\Longrightarrow\\; \\Gamma \\text{ tak terpenuhkan}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Gagasan Utama",
+        "body": "Sebut sebuah cabang tablo terpenuhkan jika dan hanya jika himpunan formula bertanda pada cabang itu terpenuhkan, dan sebut sebuah tablo terpenuhkan bila memuat paling sedikit satu cabang terpenuhkan.\nKita tunjukkan hal berikut: memperluas tablo yang terpenuhkan dengan salah satu aturan inferensi selalu menghasilkan tablo yang terpenuhkan. Ini akan membuktikan teoremanya: setiap tablo tertutup dihasilkan dengan menerapkan aturan inferensi pada tablo yang hanya terdiri dari asumsi-asumsi dari $\\Gamma$. Jadi bila $\\Gamma$ terpenuhkan, setiap tablo untuknya akan terpenuhkan. Tetapi tablo tertutup jelas tidak terpenuhkan: tak ada valuasi yang bisa memenuhi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ sekaligus. Valuasi juga tak bisa memenuhi $\\mathbb{F}\\top$, dan tak bisa memenuhi $\\mathbb{T}\\bot$. Jadi setiap cabang tertutup tak terpenuhkan."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Cabang yang Dikenai Aturan",
+        "body": "Misalkan kita punya tablo terpenuhkan, yaitu tablo dengan paling sedikit satu cabang terpenuhkan. Menerapkan sebuah aturan inferensi menambah formula bertanda pada sebuah cabang, atau membelah sebuah cabang menjadi dua. Bila tablo punya cabang terpenuhkan yang tidak diperluas oleh penerapan aturan itu, cabang tersebut tetap merupakan cabang terpenuhkan di tablo yang diperluas, jadi tablo yang diperluas terpenuhkan. Maka kita hanya perlu memeriksa kasus ketika aturan diterapkan pada cabang yang terpenuhkan.\nMisalkan $\\Gamma$ adalah himpunan formula bertanda pada cabang itu, dan, kecuali untuk aturan potong, misalkan $\\mathbb{S}\\varphi \\in \\Gamma$ adalah formula bertanda yang dikenai aturan. Bila aturan itu tidak membelah cabang, kita harus menunjukkan bahwa cabang yang diperluas, yaitu $\\Gamma$ bersama kesimpulan aturan, masih terpenuhkan. Bila aturan itu membelah cabang, kita harus menunjukkan bahwa paling sedikit satu dari dua cabang yang dihasilkan terpenuhkan. (Catatan penerjemah: huruf $\\Gamma$ di sini adalah isi cabang, bukan asumsi teorema; di bagian lain topik ini ditulis $\\Delta$.)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Aturan yang Tidak Membelah Cabang",
+        "body": "Pertama, kita periksa inferensi yang tidak membelah cabang.\n1. Cabang diperluas dengan menerapkan $\\mathbb{T}\\lnot$ pada $\\mathbb{T}\\lnot\\psi \\in \\Gamma$. Maka cabang yang diperluas memuat formula bertanda $\\Gamma \\cup \\{\\mathbb{F}\\psi\\}$. Misalkan $\\mathfrak{v} \\vDash \\Gamma$. Khususnya, $\\mathfrak{v} \\vDash \\lnot\\psi$. Jadi $\\mathfrak{v} \\nvDash \\psi$, yaitu $\\mathfrak{v}$ memenuhi $\\mathbb{F}\\psi$.\n2. Cabang diperluas dengan menerapkan $\\mathbb{F}\\lnot$ pada $\\mathbb{F}\\lnot\\psi \\in \\Gamma$: latihan.\n3. Cabang diperluas dengan menerapkan $\\mathbb{T}\\land$ pada $\\mathbb{T}\\, \\psi \\land \\chi \\in \\Gamma$, yang menghasilkan dua formula bertanda baru di cabang: $\\mathbb{T}\\psi$ dan $\\mathbb{T}\\chi$. Misalkan $\\mathfrak{v} \\vDash \\Gamma$, khususnya $\\mathfrak{v} \\vDash \\psi \\land \\chi$. Maka $\\mathfrak{v} \\vDash \\psi$ dan $\\mathfrak{v} \\vDash \\chi$. Ini berarti $\\mathfrak{v}$ memenuhi $\\mathbb{T}\\psi$ dan $\\mathbb{T}\\chi$.\n4. Cabang diperluas dengan menerapkan $\\mathbb{F}\\lor$ pada $\\mathbb{F}\\, \\psi \\lor \\chi \\in \\Gamma$: latihan.\n5. Cabang diperluas dengan menerapkan $\\mathbb{F}{\\to}$ pada $\\mathbb{F}\\, \\psi \\to \\chi \\in \\Gamma$. Ini menghasilkan dua formula bertanda baru di cabang: $\\mathbb{T}\\psi$ dan $\\mathbb{F}\\chi$. Misalkan $\\mathfrak{v} \\vDash \\Gamma$, khususnya $\\mathfrak{v} \\nvDash \\psi \\to \\chi$. Maka $\\mathfrak{v} \\vDash \\psi$ dan $\\mathfrak{v} \\nvDash \\chi$. Ini berarti $\\mathfrak{v}$ memenuhi $\\mathbb{T}\\psi$ dan $\\mathbb{F}\\chi$."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Aturan yang Membelah Cabang",
+        "body": "Sekarang kita periksa inferensi yang membelah cabang.\n1. Cabang diperluas dengan menerapkan $\\mathbb{F}\\land$ pada $\\mathbb{F}\\, \\psi \\land \\chi \\in \\Gamma$, yang menghasilkan dua cabang: cabang kiri berlanjut melalui $\\mathbb{F}\\psi$ dan cabang kanan melalui $\\mathbb{F}\\chi$. Misalkan $\\mathfrak{v} \\vDash \\Gamma$, khususnya $\\mathfrak{v} \\nvDash \\psi \\land \\chi$. Maka $\\mathfrak{v} \\nvDash \\psi$ atau $\\mathfrak{v} \\nvDash \\chi$. Pada kasus pertama, $\\mathfrak{v}$ memenuhi $\\mathbb{F}\\psi$, yaitu $\\mathfrak{v}$ memenuhi formula-formula di cabang kiri. Pada kasus kedua, $\\mathfrak{v}$ memenuhi $\\mathbb{F}\\chi$, yaitu $\\mathfrak{v}$ memenuhi formula-formula di cabang kanan.\n2. Cabang diperluas dengan menerapkan $\\mathbb{T}\\lor$ pada $\\mathbb{T}\\, \\psi \\lor \\chi \\in \\Gamma$: latihan.\n3. Cabang diperluas dengan menerapkan $\\mathbb{T}{\\to}$ pada $\\mathbb{T}\\, \\psi \\to \\chi \\in \\Gamma$: latihan.\n4. Cabang diperluas dengan aturan potong. Ini menghasilkan dua cabang, yang satu memuat $\\mathbb{T}\\psi$, yang lain memuat $\\mathbb{F}\\psi$. Karena $\\mathfrak{v} \\vDash \\Gamma$ dan $\\mathfrak{v} \\vDash \\psi$ atau $\\mathfrak{v} \\nvDash \\psi$, $\\mathfrak{v}$ memenuhi cabang kiri atau cabang kanan."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Lengkapi bukti Teorema Kesehatan: periksa kasus $\\mathbb{F}\\lnot$, $\\mathbb{F}\\lor$, $\\mathbb{T}\\lor$, dan $\\mathbb{T}{\\to}$.",
+        "formula": "\\frac{\\mathbb{F}\\lnot\\psi}{\\mathbb{T}\\psi} \\qquad \\frac{\\mathbb{F}\\, \\psi \\lor \\chi}{\\mathbb{F}\\psi, \\;\\; \\mathbb{F}\\chi} \\qquad \\frac{\\mathbb{T}\\, \\psi \\lor \\chi}{\\mathbb{T}\\psi \\;\\mid\\; \\mathbb{T}\\chi} \\qquad \\frac{\\mathbb{T}\\, \\psi \\to \\chi}{\\mathbb{F}\\psi \\;\\mid\\; \\mathbb{T}\\chi}"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat 1",
+        "body": "Bila $\\vdash \\varphi$, maka $\\varphi$ tautologi.",
+        "formula": "\\vdash \\varphi \\;\\Longrightarrow\\; \\vDash \\varphi"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat 2",
+        "body": "Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$.\nBukti. Bila $\\Gamma \\vdash \\varphi$, maka untuk suatu $\\psi_1, \\dots, \\psi_n \\in \\Gamma$, himpunan $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ punya tablo tertutup. Menurut Teorema Kesehatan, setiap valuasi $\\mathfrak{v}$ membuat salah satu $\\psi_i$ salah atau membuat $\\varphi$ benar. Karena itu, bila $\\mathfrak{v} \\vDash \\Gamma$, maka juga $\\mathfrak{v} \\vDash \\varphi$.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat 3",
+        "body": "Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten.\nBukti. Kita buktikan kontraposisinya. Misalkan $\\Gamma$ tidak konsisten. Maka ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Menurut Teorema Kesehatan, tidak ada $\\mathfrak{v}$ sedemikian sehingga $\\mathfrak{v} \\vDash \\psi_i$ untuk semua $i = 1, \\dots, n$. Tetapi itu berarti $\\Gamma$ tidak terpenuhkan.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\text{ konsisten}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bukti Akibat 1",
+        "body": "Naskah tidak menuliskan bukti Akibat 1 karena serupa dengan Akibat 2. Bila $\\vdash \\varphi$, ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi\\}$. Menurut Teorema Kesehatan, $\\{\\mathbb{F}\\varphi\\}$ tak terpenuhkan, jadi tak ada valuasi $\\mathfrak{v}$ dengan $\\mathfrak{v} \\nvDash \\varphi$. Maka $\\mathfrak{v} \\vDash \\varphi$ untuk setiap $\\mathfrak{v}$, yaitu $\\varphi$ tautologi. Ini juga kasus khusus Akibat 2 dengan $\\Gamma = \\emptyset$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Bentuk Induksi dalam Bukti",
+        "body": "Bukti naskah adalah induksi pada banyaknya penerapan aturan. Tulis $T_0$ untuk tablo yang hanya berisi asumsi $\\Gamma$, dan $T_{k+1}$ untuk tablo yang diperoleh dari $T_k$ dengan satu penerapan aturan. Pernyataan yang dibuktikan: bila $\\Gamma$ terpenuhkan, maka $T_k$ terpenuhkan untuk setiap $k$.\nDasar: $T_0$ hanya punya satu cabang, berisi $\\Gamma$, dan $\\Gamma$ terpenuhkan.\nLangkah: bila $T_k$ terpenuhkan, maka $T_{k+1}$ terpenuhkan, menurut pemeriksaan kasus demi kasus.\nKarena tablo tertutup tak terpenuhkan, tak ada $T_k$ yang tertutup. Perhatikan bahwa valuasi yang dipakai di setiap langkah sama: valuasi yang memenuhi $\\Gamma$ selalu memenuhi paling sedikit satu cabang, dan cabang yang ia penuhi terus berlanjut ke bawah.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\Rightarrow T_0, T_1, T_2, \\dots \\text{ semuanya terpenuhkan}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Tambahan: Penyelesaian Latihan",
+        "body": "Penyelesaian ini bukan bagian naskah. Di setiap kasus, $\\mathfrak{v}$ memenuhi isi cabang $\\Gamma$.\n• $\\mathbb{F}\\lnot$: dari $\\mathbb{F}\\lnot\\psi \\in \\Gamma$, $\\mathfrak{v} \\nvDash \\lnot\\psi$, jadi $\\mathfrak{v} \\vDash \\psi$; $\\mathfrak{v}$ memenuhi $\\mathbb{T}\\psi$.\n• $\\mathbb{F}\\lor$: dari $\\mathbb{F}\\, \\psi \\lor \\chi \\in \\Gamma$, $\\mathfrak{v} \\nvDash \\psi \\lor \\chi$, jadi $\\mathfrak{v} \\nvDash \\psi$ dan $\\mathfrak{v} \\nvDash \\chi$; $\\mathfrak{v}$ memenuhi $\\mathbb{F}\\psi$ dan $\\mathbb{F}\\chi$.\n• $\\mathbb{T}\\lor$: dari $\\mathbb{T}\\, \\psi \\lor \\chi \\in \\Gamma$, $\\mathfrak{v} \\vDash \\psi$ atau $\\mathfrak{v} \\vDash \\chi$; pada kasus pertama $\\mathfrak{v}$ memenuhi cabang $\\mathbb{T}\\psi$, pada kasus kedua cabang $\\mathbb{T}\\chi$.\n• $\\mathbb{T}{\\to}$: dari $\\mathbb{T}\\, \\psi \\to \\chi \\in \\Gamma$, $\\mathfrak{v} \\nvDash \\psi$ atau $\\mathfrak{v} \\vDash \\chi$; pada kasus pertama $\\mathfrak{v}$ memenuhi cabang $\\mathbb{F}\\psi$, pada kasus kedua cabang $\\mathbb{T}\\chi$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Valuasi Mengikuti Satu Cabang",
+        "body": "Contoh di luar naskah. $\\Gamma = \\{\\mathbb{T}\\, p_0 \\lor p_1, \\mathbb{F} p_0\\}$ dipenuhi oleh valuasi yang membuat $p_0$ salah dan $p_1$ benar. Terapkan $\\mathbb{T}\\lor$: cabang kiri mendapat $\\mathbb{T} p_0$ dan tertutup; cabang kanan mendapat $\\mathbb{T} p_1$ dan tetap dipenuhi valuasi tadi. Sesuai Teorema Kesehatan, tak ada perluasan tablo ini yang tertutup seluruhnya.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}\\, p_0 \\lor p_1 & \\text{asumsi} \\\\ 2. & \\mathbb{F} p_0 & \\text{asumsi} \\\\ 3. & \\mathbb{T} p_0 \\;\\otimes \\;\\;\\big|\\;\\; \\mathbb{T} p_1 & \\mathbb{T}{\\lor}\\ 1 \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Dua Tablo Tertutup dan Maknanya",
+        "body": "Contoh di luar naskah. Tablo untuk $\\{\\mathbb{F} p_1, \\mathbb{T}\\, p_0 \\to p_1, \\mathbb{T} p_0\\}$: terapkan $\\mathbb{T}{\\to}$, cabang kiri $\\mathbb{F} p_0$ tertutup oleh $\\mathbb{T} p_0$, cabang kanan $\\mathbb{T} p_1$ tertutup oleh $\\mathbb{F} p_1$. Jadi $\\{p_0 \\to p_1, p_0\\} \\vdash p_1$, dan menurut Akibat 2, $\\{p_0 \\to p_1, p_0\\} \\vDash p_1$.\nTablo untuk $\\{\\mathbb{F}\\, p_0 \\lor \\lnot p_0\\}$: $\\mathbb{F}\\lor$ memberi $\\mathbb{F} p_0$ dan $\\mathbb{F}\\lnot p_0$, lalu $\\mathbb{F}\\lnot$ memberi $\\mathbb{T} p_0$, dan cabangnya tertutup. Jadi $\\vdash p_0 \\lor \\lnot p_0$, dan menurut Akibat 1, $p_0 \\lor \\lnot p_0$ tautologi.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\, p_0 \\lor \\lnot p_0 & \\text{asumsi} \\\\ 2. & \\mathbb{F} p_0 & \\mathbb{F}{\\lor}\\ 1 \\\\ 3. & \\mathbb{F} \\lnot p_0 & \\mathbb{F}{\\lor}\\ 1 \\\\ 4. & \\mathbb{T} p_0 \\;\\otimes & \\mathbb{F}{\\lnot}\\ 3 \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Aturan yang Tidak Sehat",
+        "body": "Pengayaan di luar naskah. Andaikan sistem tablo diberi aturan palsu: dari $\\mathbb{T}\\, \\psi \\lor \\chi$ tambahkan $\\mathbb{T}\\psi$ tanpa membelah. Maka $\\{\\mathbb{T}\\, p_0 \\lor p_1, \\mathbb{F} p_0\\}$, yang terpenuhkan, punya tablo tertutup: satu-satunya cabang mendapat $\\mathbb{T} p_0$ dan bertabrakan dengan $\\mathbb{F} p_0$. Langkah induksi gagal untuk aturan ini, sebab valuasi yang membuat $p_0$ salah dan $p_1$ benar memenuhi cabang lama tetapi tidak memenuhi $\\mathbb{T} p_0$. Kesehatan harus diperiksa untuk setiap aturan; satu aturan yang gegabah sudah cukup untuk merusaknya.",
+        "formula": "\\frac{\\mathbb{T}\\, \\psi \\lor \\chi}{\\mathbb{T}\\psi} \\;\\text{(palsu)}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kesehatan Bukan Kelengkapan",
+        "body": "Teorema Kesehatan menyatakan satu arah: tertutup berarti tak terpenuhkan, dan karena itu $\\Gamma \\vdash \\varphi$ berarti $\\Gamma \\vDash \\varphi$. Ia tidak menyatakan arah sebaliknya, dan tidak mengatakan apa pun tentang tablo yang masih terbuka. Arah sebaliknya adalah teorema kelengkapan, yang dibuktikan di bab Kelengkapan. Naskah tablo juga hanya memberi aturan untuk $\\lnot$, $\\land$, $\\lor$, $\\to$, dan potong; tidak ada aturan untuk $\\leftrightarrow$, jadi bukti kesehatan di sini pun tidak memuat kasus untuk penghubung itu.",
+        "formula": "\\text{kesehatan: } \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi \\qquad \\text{kelengkapan: } \\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Pos Jaga di Muara Pantuan",
+        "body": "Di cerita topik ini, rencana pelayaran Daeng Ramli adalah himpunan asumsi bertanda, keadaan sungai malam itu adalah valuasi, dan rambu pelita yang menyala emas atau meredup nila memperlihatkan apakah sebuah catatan dipenuhi. Rencana sore, $\\{\\mathbb{T}\\, p_0 \\lor p_1, \\mathbb{F} p_0\\}$ dengan $p_0$ = lewat Pantuan dan $p_1$ = lewat Tanjung, terpenuhkan, dan Kai Usup tidak menutupnya. Rencana tengah malam, $\\{\\mathbb{T}\\, q_0 \\to q_1, \\mathbb{T} q_0, \\mathbb{F} q_1\\}$ dengan $q_0$ = lewat gosong dan $q_1$ = air pasang, punya tablo tertutup, jadi menurut Teorema Kesehatan rencana itu memang mustahil. Akibatnya, setiap keadaan yang memenuhi “lewat gosong butuh pasang” dan “lewat gosong” pasti keadaan pasang. Huruf $q_0, q_1$ hanya nama lain untuk dua variabel proposisi dalam contoh ini."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Soundness}\n\n\\begin{explain}\nA derivation system, such as tableaux, is \\emph{sound}\nif it cannot derive things that do not actually hold.  Soundness is\nthus a kind of guaranteed safety property for derivation systems.\nDepending on which proof theoretic property is in question, we would\nlike to know for instance, that\n\\begin{enumerate}\n\\item every derivable~$!A$ is a tautology;\n\\item if a formula is derivable from some others, it is also a\n  consequence of them;\n\\item if a set of formulas is inconsistent, it is unsatisfiable.\n\\end{enumerate}\n\\end{explain}\n\n\\begin{defn}\nA valuation~$\\pAssign{v}$\n\\emph{satisfies} a signed formula $\\sFmla{\\True}{!A}$ iff\n$\\pSat{v}{!A}$, and it satisfies\n$\\sFmla{\\False}{!A}$ iff\n$\\pSat/{v}{!A}$. $\\pAssign{v}$\nsatisfies a set of signed formulas~$\\Gamma$ iff it satisfies every\n$\\sFmla{S}{!A} \\in \\Gamma$. $\\Gamma$~is \\emph{satisfiable} if there is\na valuation that satisfies it, and\n\\emph{unsatisfiable} otherwise.\n\\end{defn}\n\n\\begin{thm}[Soundness]\n  \\ollabel{thm:tableau-soundness}\n  If $\\Gamma$ has a closed tableau, $\\Gamma$ is unsatisfiable.\n\\end{thm}\n\n\\begin{proof}\nLet's call a branch of a tableau satisfiable iff the set of\nsigned formulas on it is satisfiable, and let's call a tableau\nsatisfiable if it contains at least one satisfiable branch.\n\nWe show the following: Extending a satisfiable tableau by one of\nthe rules of inference always results in a satisfiable tableau.\n[...]\n\\item The branch is expanded by applying $\\TRule{\\False}{\\land}$ to\n  $\\sFmla{\\False}{!B \\land !C} \\in \\Gamma$, which results in two\n  branches, a left one continuing through $\\sFmla{\\False}{!B}$ and a\n  right one through $\\sFmla{\\False}{!C}$. Suppose\n  $\\pSat{v}{\\Gamma}$, in particular\n  $\\pSat/{v}{!B \\land !C}$.  Then\n  $\\pSat/{v}{!B}$ or\n  $\\pSat/{v}{!C}$. [...]\n\\end{proof}\n\n\\begin{cor}\n\\ollabel{cor:entailment-soundness}\nIf $\\Gamma \\Proves !A$ then $\\Gamma \\Entails !A$.\n\\end{cor}\n\n\\begin{cor}\n\\ollabel{cor:consistency-soundness}\nIf $\\Gamma$ is satisfiable, then it is consistent.\n\\end{cor}",
+    "sourceExcerpts": [
+      {
+        "heading": "Soundness as Safety",
+        "text": "A derivation system is sound if it cannot derive things that do not actually hold. We want every derivable formula to be a tautology, every formula derivable from others to be their consequence, and every inconsistent set to be unsatisfiable.",
+        "formula": "\\vdash \\varphi \\Rightarrow \\vDash \\varphi, \\quad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi"
+      },
+      {
+        "heading": "Satisfying Signed Formulas",
+        "text": "A valuation satisfies a signed formula with sign T iff it makes the formula true, and one with sign F iff it makes the formula false. A set of signed formulas is satisfiable if some valuation satisfies all of them.",
+        "formula": "\\mathfrak{v} \\text{ satisfies } \\mathbb{T}\\varphi \\iff \\mathfrak{v} \\vDash \\varphi"
+      },
+      {
+        "heading": "The Soundness Theorem",
+        "text": "If a set of signed formulas has a closed tableau, it is unsatisfiable. The proof shows that applying any rule to a satisfiable tableau yields a satisfiable tableau, while a closed tableau is never satisfiable.",
+        "formula": "\\Gamma \\text{ has a closed tableau} \\Rightarrow \\Gamma \\text{ unsatisfiable}"
+      },
+      {
+        "heading": "Corollaries",
+        "text": "Every theorem is a tautology; if a formula is derivable from a set, it is entailed by it; and every satisfiable set is consistent (proved by contraposition).",
+        "formula": "\\Gamma \\text{ satisfiable} \\Rightarrow \\Gamma \\text{ consistent}"
+      }
+    ]
+  }
+}
