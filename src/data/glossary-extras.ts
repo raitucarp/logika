@@ -30,6 +30,22 @@ import fungsiRekursifExtras from "./glossary-extras/fungsi-rekursif.json";
 import teoriKomputabilitasExtras from "./glossary-extras/teori-komputabilitas.json";
 import komputasiMesinTuringExtras from "./glossary-extras/komputasi-mesin-turing.json";
 import ketakterputusanExtras from "./glossary-extras/ketakterputusan.json";
+import pengantarKetaklengkapanExtras from "./glossary-extras/pengantar-ketaklengkapan.json";
+import aritmetisasiSintaksExtras from "./glossary-extras/aritmetisasi-sintaks.json";
+import keterwakilanDalamAritmetikaRobinsonExtras from "./glossary-extras/keterwakilan-dalam-aritmetika-robinson.json";
+import teoriDanKomputabilitasExtras from "./glossary-extras/teori-dan-komputabilitas.json";
+import ketaklengkapanDanKeterbuktianExtras from "./glossary-extras/ketaklengkapan-dan-keterbuktian.json";
+import sintaksDanSemantikOrdeKeduaExtras from "./glossary-extras/sintaks-dan-semantik-orde-kedua.json";
+import metateoriOrdeKeduaExtras from "./glossary-extras/metateori-orde-kedua.json";
+import ordeKeduaDanTeoriHimpunanExtras from "./glossary-extras/orde-kedua-dan-teori-himpunan.json";
+import pengantarKalkulusLambdaExtras from "./glossary-extras/pengantar-kalkulus-lambda.json";
+import sintaksLambdaExtras from "./glossary-extras/sintaks-lambda.json";
+import sifatChurchRosserExtras from "./glossary-extras/sifat-church-rosser.json";
+import keterdefinisianLambdaExtras from "./glossary-extras/keterdefinisian-lambda.json";
+import sintaksDanSemantikBanyakNilaiExtras from "./glossary-extras/sintaks-dan-semantik-banyak-nilai.json";
+import logikaTigaNilaiExtras from "./glossary-extras/logika-tiga-nilai.json";
+import logikaTakHinggaNilaiExtras from "./glossary-extras/logika-tak-hingga-nilai.json";
+import sekuenBanyakNilaiExtras from "./glossary-extras/sekuen-banyak-nilai.json";
 import { flatMap, fromPairs, get, toPairs } from "lodash-es";
 
 /** Two more ways into an entry, shown on its own page under their own headings. */
@@ -76,6 +92,22 @@ const EXTRA_FILES: readonly ExtraFile[] = [
   teoriKomputabilitasExtras,
   komputasiMesinTuringExtras,
   ketakterputusanExtras,
+  pengantarKetaklengkapanExtras,
+  aritmetisasiSintaksExtras,
+  keterwakilanDalamAritmetikaRobinsonExtras,
+  teoriDanKomputabilitasExtras,
+  ketaklengkapanDanKeterbuktianExtras,
+  sintaksDanSemantikOrdeKeduaExtras,
+  metateoriOrdeKeduaExtras,
+  ordeKeduaDanTeoriHimpunanExtras,
+  pengantarKalkulusLambdaExtras,
+  sintaksLambdaExtras,
+  sifatChurchRosserExtras,
+  keterdefinisianLambdaExtras,
+  sintaksDanSemantikBanyakNilaiExtras,
+  logikaTigaNilaiExtras,
+  logikaTakHinggaNilaiExtras,
+  sekuenBanyakNilaiExtras,
 ];
 
 const pairsOf = (extraFile: ExtraFile) => toPairs(extraFile);

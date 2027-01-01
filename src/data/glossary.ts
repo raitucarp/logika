@@ -30,6 +30,22 @@ import fungsiRekursifEntries from "./glossary/fungsi-rekursif.json";
 import teoriKomputabilitasEntries from "./glossary/teori-komputabilitas.json";
 import komputasiMesinTuringEntries from "./glossary/komputasi-mesin-turing.json";
 import ketakterputusanEntries from "./glossary/ketakterputusan.json";
+import pengantarKetaklengkapanEntries from "./glossary/pengantar-ketaklengkapan.json";
+import aritmetisasiSintaksEntries from "./glossary/aritmetisasi-sintaks.json";
+import keterwakilanDalamAritmetikaRobinsonEntries from "./glossary/keterwakilan-dalam-aritmetika-robinson.json";
+import teoriDanKomputabilitasEntries from "./glossary/teori-dan-komputabilitas.json";
+import ketaklengkapanDanKeterbuktianEntries from "./glossary/ketaklengkapan-dan-keterbuktian.json";
+import sintaksDanSemantikOrdeKeduaEntries from "./glossary/sintaks-dan-semantik-orde-kedua.json";
+import metateoriOrdeKeduaEntries from "./glossary/metateori-orde-kedua.json";
+import ordeKeduaDanTeoriHimpunanEntries from "./glossary/orde-kedua-dan-teori-himpunan.json";
+import pengantarKalkulusLambdaEntries from "./glossary/pengantar-kalkulus-lambda.json";
+import sintaksLambdaEntries from "./glossary/sintaks-lambda.json";
+import sifatChurchRosserEntries from "./glossary/sifat-church-rosser.json";
+import keterdefinisianLambdaEntries from "./glossary/keterdefinisian-lambda.json";
+import sintaksDanSemantikBanyakNilaiEntries from "./glossary/sintaks-dan-semantik-banyak-nilai.json";
+import logikaTigaNilaiEntries from "./glossary/logika-tiga-nilai.json";
+import logikaTakHinggaNilaiEntries from "./glossary/logika-tak-hingga-nilai.json";
+import sekuenBanyakNilaiEntries from "./glossary/sekuen-banyak-nilai.json";
 
 interface EntryBasics {
   /** Also the entry's anchor on the glossary page. */
@@ -92,6 +108,22 @@ const ENTRY_FILES = [
   teoriKomputabilitasEntries,
   komputasiMesinTuringEntries,
   ketakterputusanEntries,
+  pengantarKetaklengkapanEntries,
+  aritmetisasiSintaksEntries,
+  keterwakilanDalamAritmetikaRobinsonEntries,
+  teoriDanKomputabilitasEntries,
+  ketaklengkapanDanKeterbuktianEntries,
+  sintaksDanSemantikOrdeKeduaEntries,
+  metateoriOrdeKeduaEntries,
+  ordeKeduaDanTeoriHimpunanEntries,
+  pengantarKalkulusLambdaEntries,
+  sintaksLambdaEntries,
+  sifatChurchRosserEntries,
+  keterdefinisianLambdaEntries,
+  sintaksDanSemantikBanyakNilaiEntries,
+  logikaTigaNilaiEntries,
+  logikaTakHinggaNilaiEntries,
+  sekuenBanyakNilaiEntries,
 ];
 
 /** Every symbol and term, in the order the topics introduce them. */

@@ -39,11 +39,19 @@ const chapterHuesOfStage = (stageChapters, partSlug) => {
 };
 const chapterHues = fromPairs(flatMap(groupBy(chapters, "partSlug"), chapterHuesOfStage));
 
+/** The chapter that teaches each topic, so a glossary file may be named apart from its chapter's slug. */
+const topicChapterPairsOf = ({ slug: chapterSlug, sections = [] }) => {
+  const withChapter = ({ slug: topicSlug }) => [topicSlug, chapterSlug];
+  return map(sections, withChapter);
+};
+const chapterOfTopic = fromPairs(
+  flatMap([...flatMap(parts, liveChaptersOf), ...upcomingChapters], topicChapterPairsOf)
+);
+
 const glossaryFiles = readdirSync(new URL("glossary/", DATA));
 const topicHuesOfFile = (file) => {
-  const chapterSlug = file.replace(/\.json$/, "");
   const topics = uniq(map(readJson(new URL(`glossary/${file}`, DATA)), "topic"));
-  const withChapterHue = (topic) => [topic, chapterHues[chapterSlug]];
+  const withChapterHue = (topic) => [topic, chapterHues[chapterOfTopic[topic]]];
   return map(topics, withChapterHue);
 };
 const topicHues = fromPairs(flatMap(glossaryFiles, topicHuesOfFile));
