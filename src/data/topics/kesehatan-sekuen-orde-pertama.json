@@ -1,0 +1,1584 @@
+{
+  "sectionId": "fol-seq-sou",
+  "slug": "kesehatan-sekuen-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "kalkulus-sekuen-orde-pertama",
+  "title": "Cincin yang Belum Bernama",
+  "originalTitle": "Soundness",
+  "texPath": "content/first-order-logic/sequent-calculus/soundness.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/sequent-calculus/soundness.tex",
+  "concepts": [
+    {
+      "id": "kso-safety",
+      "kind": "Penjelasan",
+      "label": "Kesehatan sebagai Jaminan Keselamatan",
+      "summary": "Sebuah sistem derivasi, seperti kalkulus sekuen, disebut sehat (sound) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Kesehatan adalah semacam jaminan keselamatan: bila sifat ini gagal, sistemnya cacat karena ia menurunkan terlalu banyak.",
+      "connectionNote": "Bu Rosmala, kepala resort Sembilang, tidak mau satu pun keputusan tentang hamparan lumpur diambil dari catatan mesin yang bisa keliru."
+    },
+    {
+      "id": "kso-three",
+      "kind": "Penjelasan",
+      "label": "Tiga Hal yang Ingin Dijamin",
+      "formula": "\\vdash \\varphi \\Longrightarrow \\varphi \\text{ valid}; \\qquad \\Gamma \\vdash \\varphi \\Longrightarrow \\Gamma \\vDash \\varphi; \\qquad \\Gamma \\text{ tak konsisten} \\Longrightarrow \\Gamma \\text{ tak terpenuhkan}",
+      "summary": "Naskah menyebut tiga hal yang ingin kita ketahui: setiap kalimat $\\varphi$ yang terturunkan adalah valid; bila sebuah kalimat terturunkan dari kalimat-kalimat lain, ia juga konsekuensi semantik dari kalimat-kalimat itu; dan bila sebuah himpunan kalimat tak konsisten, himpunan itu tak terpenuhkan. Di orde pertama, valid berarti benar di setiap struktur, bukan sekadar tautologi.",
+      "connectionNote": "Tiga syarat yang ditulis Bu Rosmala di papan tulis stasiun sebelum Mesin Catatan boleh dipakai."
+    },
+    {
+      "id": "kso-plan",
+      "kind": "Penjelasan",
+      "label": "Rencana: Sekuen Valid Dulu",
+      "summary": "Ketiga sifat itu didefinisikan lewat keterturunan sekuen tertentu di kalkulus sekuen. Maka rencananya dua langkah: definisikan dulu apa artinya sebuah sekuen valid, lalu tunjukkan bahwa setiap sekuen yang terturunkan valid. Ketiga sifat tadi menyusul sebagai akibat langsung.",
+      "connectionNote": "Nurul memutuskan memeriksa aturan-aturan Mesin Catatan, bukan memeriksa catatannya satu per satu."
+    },
+    {
+      "id": "kso-new",
+      "kind": "Penjelasan",
+      "label": "Dari Valuasi ke Struktur",
+      "formula": "\\text{proposisional: } \\mathfrak{v} \\text{ (berhingga banyak yang relevan)} \\qquad \\text{orde pertama: } \\mathfrak{M} \\text{ (tak terhingga banyak, domain sebesar apa pun)}",
+      "summary": "Di logika proposisional, yang memenuhi atau tidak memenuhi sebuah sekuen adalah valuasi, dan untuk sekuen tertentu cukup memeriksa berhingga banyak baris tabel. Di orde pertama, perannya diambil struktur $\\mathfrak{M}$: domain tak kosong beserta tafsiran setiap konstanta, simbol fungsi, dan predikat. Struktur ada tak terhingga banyaknya dan domainnya boleh sebesar apa pun, jadi kevalidan sekuen tidak bisa diperiksa dengan tabel. Satu-satunya jalan adalah bukti, dan bukti itu memerlukan dua kasus baru yang sungguh berbeda: aturan kuantor.",
+      "connectionNote": "Kata Bang Ilham, setiap musim adalah satu hamparan yang mungkin, dan musim yang mungkin tak ada habisnya; tidak ada daftar yang bisa diperiksa sampai tuntas."
+    },
+    {
+      "id": "kso-satisfy",
+      "kind": "Definisi",
+      "label": "Struktur Memenuhi Sekuen",
+      "formula": "\\mathfrak{M} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta \\iff \\mathfrak{M} \\nvDash \\varphi \\text{ untuk suatu } \\varphi \\in \\Gamma \\;\\text{ atau }\\; \\mathfrak{M} \\vDash \\varphi \\text{ untuk suatu } \\varphi \\in \\Delta",
+      "summary": "Sebuah struktur $\\mathfrak{M}$ memenuhi sekuen $\\Gamma \\Rightarrow \\Delta$ jika dan hanya jika $\\mathfrak{M} \\nvDash \\varphi$ untuk suatu $\\varphi \\in \\Gamma$, atau $\\mathfrak{M} \\vDash \\varphi$ untuk suatu $\\varphi \\in \\Delta$. Karena sekuen di sini berisi kalimat (tanpa variabel bebas), benar atau salahnya di $\\mathfrak{M}$ sudah pasti tanpa penugasan variabel. $\\mathfrak{M}$ gagal memenuhi sekuen hanya bila semua kalimat di kiri benar dan semua kalimat di kanan salah.",
+      "connectionNote": "Satu catatan di buku log ditepati oleh satu hamparan bila ada syarat yang tidak terjadi di hamparan itu, atau ada hasil yang terjadi."
+    },
+    {
+      "id": "kso-valid",
+      "kind": "Definisi",
+      "label": "Sekuen Valid",
+      "formula": "\\Gamma \\Rightarrow \\Delta \\text{ valid} \\iff \\text{setiap struktur } \\mathfrak{M} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta",
+      "summary": "Sebuah sekuen valid jika dan hanya jika setiap struktur $\\mathfrak{M}$ memenuhinya. Contoh: $\\forall x\\, P(x) \\Rightarrow P(c)$ valid, sebab di struktur mana pun, bila semua anggota domain ada di $P^{\\mathfrak{M}}$, anggota $c^{\\mathfrak{M}}$ juga ada di sana. Sebaliknya $P(c) \\Rightarrow \\forall x\\, P(x)$ tidak valid: struktur berdomain dua burung yang hanya satu di antaranya berbendera, dengan $c$ menunjuk burung berbendera itu, tidak memenuhinya.",
+      "connectionNote": "Catatan yang valid ditepati oleh setiap hamparan yang mungkin, termasuk musim yang belum pernah dilihat siapa pun."
+    },
+    {
+      "id": "kso-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema Kesehatan",
+      "formula": "\\mathbf{LK} \\text{ menurunkan } \\Theta \\Rightarrow \\Xi \\;\\Longrightarrow\\; \\Theta \\Rightarrow \\Xi \\text{ valid}",
+      "summary": "Bila $\\mathbf{LK}$ menurunkan $\\Theta \\Rightarrow \\Xi$, maka $\\Theta \\Rightarrow \\Xi$ valid. Inilah inti topik: semua yang dihasilkan mesin bukti orde pertama, termasuk lewat aturan kuantor, benar di setiap struktur.",
+      "connectionNote": "Janji Nurul kepada Bu Rosmala: setiap catatan yang keluar dari Mesin Catatan ditepati oleh setiap hamparan yang mungkin."
+    },
+    {
+      "id": "kso-induction",
+      "kind": "Penjelasan",
+      "label": "Induksi pada Banyaknya Inferensi",
+      "summary": "Misalkan $\\pi$ derivasi $\\Theta \\Rightarrow \\Xi$. Buktinya berjalan dengan induksi pada banyaknya inferensi $n$ di $\\pi$. Bila $n > 0$, kasusnya dibedakan menurut jenis inferensi terbawah. Hipotesis induksi boleh dipakai untuk premis-premisnya, sebab derivasi setiap premis memuat kurang dari $n$ inferensi.",
+      "connectionNote": "Nurul memeriksa langkah terakhir setiap catatan, dengan anggapan bahwa catatan-catatan yang menjadi bahannya sudah terjamin."
+    },
+    {
+      "id": "kso-base",
+      "kind": "Penjelasan",
+      "label": "Kasus Dasar: Sekuen Awal",
+      "formula": "\\varphi \\Rightarrow \\varphi",
+      "summary": "Bila banyaknya inferensi $0$, $\\pi$ hanya berupa sekuen awal. Setiap sekuen awal $\\varphi \\Rightarrow \\varphi$ jelas valid, sebab untuk setiap $\\mathfrak{M}$, $\\mathfrak{M} \\nvDash \\varphi$ atau $\\mathfrak{M} \\vDash \\varphi$.",
+      "connectionNote": "Catatan cermin di halaman pertama buku log: kalau Si Kelabu sudah berangkat, Si Kelabu sudah berangkat."
+    },
+    {
+      "id": "kso-weakening",
+      "kind": "Penjelasan",
+      "label": "Kasus Pelemahan",
+      "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta}{\\varphi, \\Gamma \\Rightarrow \\Delta}\\,\\mathrm{WL} \\qquad \\dfrac{\\Gamma \\Rightarrow \\Delta}{\\Gamma \\Rightarrow \\Delta, \\varphi}\\,\\mathrm{WR}",
+      "summary": "Premis $\\Gamma \\Rightarrow \\Delta$ valid. Saksi yang membuat $\\mathfrak{M}$ memenuhi premis, entah kalimat salah di $\\Gamma$ atau kalimat benar di $\\Delta$, tetap ada di kesimpulan, sebab kesimpulan hanya menambah satu kalimat. Jadi kesimpulan juga valid.",
+      "connectionNote": "Menambah syarat atau menambah kemungkinan hasil tidak pernah membatalkan catatan yang sudah ditepati."
+    },
+    {
+      "id": "kso-connective-one",
+      "kind": "Penjelasan",
+      "label": "Kasus Penghubung Satu Premis",
+      "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi}{\\lnot \\varphi, \\Gamma \\Rightarrow \\Delta}\\,\\lnot\\mathrm{L} \\qquad \\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta}\\,\\land\\mathrm{L} \\qquad \\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\lor \\psi}\\,\\lor\\mathrm{R} \\qquad \\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi}\\,\\to\\mathrm{R}",
+      "summary": "Polanya sama seperti di versi proposisional, hanya valuasi diganti struktur. Ambil struktur $\\mathfrak{M}$ sembarang, daftar kemungkinan saksi yang dijamin premis, lalu tunjukkan bahwa setiap kemungkinan menghasilkan saksi untuk kesimpulan. Misalnya pada $\\lnot\\mathrm{L}$: bila $\\mathfrak{M} \\vDash \\varphi$ maka $\\mathfrak{M} \\nvDash \\lnot\\varphi$, dan $\\lnot\\varphi$ ada di kiri kesimpulan.",
+      "connectionNote": "Aturan-aturan lama dari Bab Kalkulus Sekuen proposisional, diperiksa ulang Nurul di hamparan, bukan di tabel."
+    },
+    {
+      "id": "kso-two-premise",
+      "kind": "Penjelasan",
+      "label": "Kasus Dua Premis: Potong, Konjungsi Kanan, Implikasi Kiri",
+      "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\varphi, \\Pi \\Rightarrow \\Lambda}{\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda}\\,\\mathrm{Cut}",
+      "summary": "Untuk potong, bedakan dua kasus: $\\mathfrak{M} \\nvDash \\varphi$ atau $\\mathfrak{M} \\vDash \\varphi$. Pada kasus pertama, agar premis kiri terpenuhi, $\\mathfrak{M}$ harus memenuhi $\\Gamma \\Rightarrow \\Delta$; pada kasus kedua, premis kanan memaksa $\\mathfrak{M}$ memenuhi $\\Pi \\Rightarrow \\Lambda$. Keduanya membuat $\\mathfrak{M}$ memenuhi kesimpulan. Untuk $\\land\\mathrm{R}$ dan $\\to\\mathrm{L}$, andaikan $\\mathfrak{M}$ tidak memenuhi bagian konteks, lalu lihat apa yang dipaksakan premis-premisnya pada formula utama.",
+      "connectionNote": "Catatan perantara yang dipakai lalu dibuang tidak meninggalkan celah, apa pun nasib catatan perantara itu di sebuah hamparan."
+    },
+    {
+      "id": "kso-all-left",
+      "kind": "Penjelasan",
+      "label": "Kasus Untuk-Semua Kiri",
+      "formula": "\\dfrac{\\varphi(t), \\Gamma \\Rightarrow \\Delta}{\\forall x\\, \\varphi(x), \\Gamma \\Rightarrow \\Delta}\\,\\forall\\mathrm{L} \\qquad \\forall x\\, \\varphi(x) \\vDash \\varphi(t)",
+      "summary": "Di sini $t$ term tertutup. Premis valid, jadi untuk $\\mathfrak{M}$ sembarang: (a) $\\mathfrak{M} \\nvDash \\varphi(t)$, (b) $\\mathfrak{M} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (c) $\\mathfrak{M} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$. Pada kasus (a) dipakai fakta semantik $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$: bila $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$ maka $\\mathfrak{M} \\vDash \\varphi(t)$. Karena $\\mathfrak{M} \\nvDash \\varphi(t)$, maka $\\mathfrak{M} \\nvDash \\forall x\\, \\varphi(x)$, dan kalimat itu ada di kiri kesimpulan. Kasus (b) dan (c) langsung.",
+      "connectionNote": "Kalau ada burung bercincin yang tidak berbendera, catatan \"semua burung berbendera\" pasti salah di hamparan itu."
+    },
+    {
+      "id": "kso-all-right-goal",
+      "kind": "Penjelasan",
+      "label": "Kasus Untuk-Semua Kanan: Apa yang Harus Ditunjukkan",
+      "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi(a)}{\\Gamma \\Rightarrow \\Delta, \\forall x\\, \\varphi(x)}\\,\\forall\\mathrm{R} \\qquad a \\text{ tidak muncul di } \\varphi(x), \\Gamma, \\Delta",
+      "summary": "Syarat variabel eigen berlaku: konstanta $a$ tidak muncul di $\\varphi(x)$, $\\Gamma$, atau $\\Delta$. Kita harus menunjukkan bahwa untuk setiap $\\mathfrak{M}$: (a) $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$, (b) $\\mathfrak{M} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (c) $\\mathfrak{M} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$. Bila (b) atau (c) berlaku, selesai. Jadi andaikan semua kalimat di $\\Gamma$ benar dan semua kalimat di $\\Delta$ salah di $\\mathfrak{M}$; tinggal membuktikan (a). Menurut proposisi tentang keterpenuhan kuantor, cukup ditunjukkan $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$ untuk setiap penugasan variabel $s$.",
+      "connectionNote": "Cincin kosong: kode cincin yang belum pernah tertulis di catatan mana pun."
+    },
+    {
+      "id": "kso-variant",
+      "kind": "Penjelasan",
+      "label": "Struktur yang Hanya Menggeser Satu Nama",
+      "formula": "\\mathfrak{M}' = \\mathfrak{M} \\text{ kecuali } a^{\\mathfrak{M}'} = s(x)",
+      "summary": "Ambil penugasan $s$ sembarang. Bentuk struktur $\\mathfrak{M}'$ yang persis seperti $\\mathfrak{M}$ kecuali $a^{\\mathfrak{M}'} = s(x)$: nama $a$ kini menunjuk benda yang ditunjuk $s$ untuk $x$. Karena $a$ tidak muncul di $\\Gamma$, menurut ekstensionalitas untuk kalimat, $\\mathfrak{M}' \\vDash \\chi$ untuk setiap $\\chi \\in \\Gamma$; begitu pula $\\mathfrak{M}' \\nvDash \\chi$ untuk setiap $\\chi \\in \\Delta$. Premis valid, jadi satu-satunya saksi yang tersisa untuk $\\mathfrak{M}'$ adalah $\\mathfrak{M}' \\vDash \\varphi(a)$.",
+      "connectionNote": "Cincin kosong dipindahkan ke burung mana pun; tak satu catatan lain berubah, sebab tak ada catatan lain yang menyebut cincin itu."
+    },
+    {
+      "id": "kso-all-right-finish",
+      "kind": "Penjelasan",
+      "label": "Kembali dari M' ke M",
+      "formula": "\\mathfrak{M}' \\vDash \\varphi(a) \\;\\Longrightarrow\\; \\mathfrak{M}' \\vDash \\varphi(a)\\,[s] \\;\\Longrightarrow\\; \\mathfrak{M}' \\vDash \\varphi(x)\\,[s] \\;\\Longrightarrow\\; \\mathfrak{M} \\vDash \\varphi(x)\\,[s]",
+      "summary": "Karena $\\varphi(a)$ kalimat, $\\mathfrak{M}' \\vDash \\varphi(a)\\,[s]$. Penugasan $s[\\mathrm{Val}^{\\mathfrak{M}'}_s(a)/x]$ sama dengan $s$, sebab $\\mathrm{Val}^{\\mathfrak{M}'}_s(a) = a^{\\mathfrak{M}'} = s(x)$; jadi menurut proposisi substitusi, $\\mathfrak{M}' \\vDash \\varphi(x)\\,[s]$. Karena $a$ tidak muncul di $\\varphi(x)$, ekstensionalitas memberi $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$. Penugasan $s$ sembarang, maka $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$.",
+      "connectionNote": "Apa pun burung yang dipasangi cincin kosong, catatan tentang pemakai cincin itu ternyata tentang burung itu sendiri."
+    },
+    {
+      "id": "kso-lemmas",
+      "kind": "Penjelasan",
+      "label": "Alat-Alat dari Semantik Orde Pertama",
+      "formula": "\\forall x\\, \\varphi(x) \\vDash \\varphi(t); \\quad \\varphi(t) \\vDash \\exists x\\, \\varphi(x); \\quad \\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi\\,[s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]]",
+      "summary": "Bukti kasus kuantor memakai hasil-hasil dari bab semantik: (1) $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$ dan $\\varphi(t) \\vDash \\exists x\\, \\varphi(x)$ untuk term tertutup $t$; (2) $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$ untuk setiap penugasan $s$, dan $\\exists$ cukup untuk paling sedikit satu $s$; (3) untuk kalimat, $\\mathfrak{M} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi\\,[s]$; (4) ekstensionalitas: struktur berdomain sama yang sepakat tentang semua simbol di $\\varphi$ sepakat tentang $\\varphi$; (5) proposisi substitusi di atas.",
+      "connectionNote": "Peralatan yang dibawa Nurul dari pelajaran semantik ke meja kerja di stasiun panggung."
+    },
+    {
+      "id": "kso-condition",
+      "kind": "Contoh",
+      "label": "Mengapa Syarat Variabel Eigen Perlu",
+      "formula": "\\dfrac{P(a) \\Rightarrow P(a)}{P(a) \\Rightarrow \\forall x\\, P(x)}\\,(\\text{terlarang})",
+      "summary": "Bila $a$ muncul di $\\Gamma$, langkah menggeser $a^{\\mathfrak{M}'}$ bisa mengubah benar-salahnya $\\Gamma$, dan bukti kasus $\\forall\\mathrm{R}$ runtuh. Akibatnya nyata: dari sekuen awal $P(a) \\Rightarrow P(a)$ akan diperoleh $P(a) \\Rightarrow \\forall x\\, P(x)$, yang tidak valid. Naskah bagian aturan kuantor juga memberi contoh: tanpa syarat ini, $\\exists x\\, \\varphi(x) \\Rightarrow \\forall x\\, \\varphi(x)$ bisa diturunkan, padahal sekuen itu tidak valid.",
+      "connectionNote": "Kesalahan versi awal Mesin Catatan: satu burung bertag pemancar sudah terbang, lalu mesin menyimpulkan semua burung sudah berangkat."
+    },
+    {
+      "id": "kso-exercise",
+      "kind": "Latihan",
+      "label": "Melengkapi Bukti",
+      "summary": "Naskah meninggalkan empat kasus sebagai latihan: $\\lnot\\mathrm{R}$, $\\exists\\mathrm{R}$, $\\exists\\mathrm{L}$ (satu premis) dan $\\lor\\mathrm{L}$ (dua premis). $\\exists\\mathrm{R}$ memakai $\\varphi(t) \\vDash \\exists x\\, \\varphi(x)$; $\\exists\\mathrm{L}$ memakai cincin kosong yang sama seperti $\\forall\\mathrm{R}$, tetapi dari arah kiri.",
+      "connectionNote": "Empat aturan yang ditinggalkan Bang Ilham di buku catatan Nurul dengan tulisan: kerjakan sendiri."
+    },
+    {
+      "id": "kso-cor-valid",
+      "kind": "Proposisi",
+      "label": "Akibat: Teorema Itu Valid",
+      "formula": "\\vdash \\varphi \\;\\Longrightarrow\\; \\varphi \\text{ valid}",
+      "summary": "Bila $\\vdash \\varphi$, maka $\\varphi$ valid. Sebab $\\vdash \\varphi$ berarti sekuen $\\;\\Rightarrow \\varphi$ terturunkan; menurut Teorema Kesehatan sekuen itu valid; karena kirinya kosong, setiap struktur harus membuat $\\varphi$ benar.",
+      "connectionNote": "Catatan tanpa syarat yang keluar dari mesin benar di setiap hamparan yang mungkin."
+    },
+    {
+      "id": "kso-cor-entail",
+      "kind": "Proposisi",
+      "label": "Akibat: Keterturunan Membawa Konsekuensi Semantik",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+      "summary": "Bila $\\Gamma \\vdash \\varphi$, ada himpunan bagian berhingga $\\Gamma_0 \\subseteq \\Gamma$ dengan derivasi $\\Gamma_0 \\Rightarrow \\varphi$. Menurut Teorema Kesehatan, setiap struktur membuat salah suatu $\\psi \\in \\Gamma_0$ atau membuat $\\varphi$ benar. Jadi bila $\\mathfrak{M} \\vDash \\Gamma$, maka juga $\\mathfrak{M} \\vDash \\varphi$.",
+      "connectionNote": "Kesimpulan yang ditarik mesin dari pengamatan lapangan berlaku di setiap hamparan tempat pengamatan itu benar."
+    },
+    {
+      "id": "kso-cor-consistent",
+      "kind": "Proposisi",
+      "label": "Akibat: Terpenuhkan Berarti Konsisten",
+      "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\text{ konsisten}",
+      "summary": "Dibuktikan lewat kontraposisi. Bila $\\Gamma$ tak konsisten, ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dengan derivasi $\\Gamma_0 \\Rightarrow\\;$. Sekuen itu valid, jadi setiap struktur membuat salah suatu $\\chi \\in \\Gamma_0$, yang juga ada di $\\Gamma$. Maka tak ada struktur yang memenuhi $\\Gamma$.",
+      "connectionNote": "Bila himpunan catatan lapangan benar di hamparan sungguhan, mesin tak akan pernah menurunkan tabrakan darinya."
+    },
+    {
+      "id": "kso-refute",
+      "kind": "Contoh",
+      "label": "Pengayaan: Struktur Penyangkal",
+      "formula": "|\\mathfrak{M}| = \\{k, b\\}, \\; P^{\\mathfrak{M}} = \\{k\\}: \\quad \\mathfrak{M} \\vDash \\exists x\\, P(x), \\;\\; \\mathfrak{M} \\nvDash \\forall x\\, P(x)",
+      "summary": "Pengayaan di luar naskah. Kontraposisi Teorema Kesehatan: bila ada struktur yang tidak memenuhi sebuah sekuen, sekuen itu tidak terturunkan oleh derivasi apa pun. Struktur dua burung dengan hanya satu yang berbendera menunjukkan bahwa $\\exists x\\, P(x) \\Rightarrow \\forall x\\, P(x)$ tidak terturunkan di $\\mathbf{LK}$.",
+      "connectionNote": "Dua burung di gosong lumpur cukup untuk menolak jalan pintas Mesin Catatan untuk selamanya."
+    },
+    {
+      "id": "kso-next",
+      "kind": "Penjelasan",
+      "label": "Arah Sebaliknya: Kelengkapan",
+      "summary": "Kesehatan menjamin: yang terturunkan pasti valid. Arah sebaliknya, bahwa setiap sekuen yang valid juga terturunkan, adalah Teorema Kelengkapan, yang dibuktikan untuk logika orde pertama oleh Kurt Gödel (disertasi 1929, terbit 1930). Catatan ini pengayaan di luar naskah bagian ini. Dua bagian berikutnya bab ini memperluas sistem dan bukti kesehatannya dengan identitas.",
+      "connectionNote": "Pertanyaan Yai Darman di perahu: kalau semua catatan mesin benar, apakah semua yang benar bisa dicatat mesin?"
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 19 · Topik 12",
+    "headline": "Cincin yang Belum Bernama",
+    "subheadline": "Di Semenanjung Banyuasin, tempat puluhan ribu burung pantai singgah di dataran lumpur Sungai Sembilang, sebuah mesin menurunkan catatan baru tentang burung dari catatan lama dengan aturan kalkulus sekuen orde pertama. Sebelum satu keputusan pun boleh diambil dari catatan itu, kepala resort menuntut jaminan: tak ada catatan yang boleh keliru di hamparan mana pun yang mungkin. Di topik ini kamu belajar memberikan jaminan itu. Kamu akan memeriksa apakah sebuah struktur memenuhi sekuen, membuktikan bahwa setiap aturan LK, termasuk aturan untuk semua dan ada, membawa sekuen valid ke sekuen valid, memakai nama segar yang boleh dipindahkan ke benda mana saja, lalu memetik tiga akibatnya: setiap teorema valid, Γ ⊢ φ membawa Γ ⊨ φ, dan setiap himpunan yang terpenuhkan pasti konsisten.",
+    "heroImage": "/images/kesehatan-sekuen-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Sehat berarti tak menurunkan terlalu banyak",
+        "detail": "Sistem derivasi yang sehat tidak bisa menurunkan sesuatu yang sebenarnya tidak berlaku. Untuk $\\mathbf{LK}$ orde pertama artinya: setiap sekuen yang terturunkan benar di setiap struktur."
+      },
+      {
+        "title": "Memeriksa satu sekuen di satu struktur",
+        "detail": "$\\mathfrak{M}$ memenuhi $\\Gamma \\Rightarrow \\Delta$ bila ada kalimat di $\\Gamma$ yang salah di $\\mathfrak{M}$, atau ada kalimat di $\\Delta$ yang benar di $\\mathfrak{M}$. Sekuen valid bila setiap struktur memenuhinya."
+      },
+      {
+        "title": "Tak ada tabel untuk semua struktur",
+        "detail": "Struktur ada tak terhingga banyaknya dan domainnya boleh sebesar apa pun. Karena itu kevalidan dijamin lewat bukti: induksi pada banyaknya inferensi, aturan demi aturan."
+      },
+      {
+        "title": "Aturan untuk-semua kiri memakai satu fakta semantik",
+        "detail": "Pada $\\forall\\mathrm{L}$, bila $\\mathfrak{M} \\nvDash \\varphi(t)$ maka $\\mathfrak{M} \\nvDash \\forall x\\, \\varphi(x)$, sebab $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$ untuk setiap term tertutup $t$."
+      },
+      {
+        "title": "Nama segar boleh dipindahkan ke benda mana saja",
+        "detail": "Pada $\\forall\\mathrm{R}$, konstanta $a$ tidak muncul di $\\varphi(x)$, $\\Gamma$, $\\Delta$. Struktur $\\mathfrak{M}'$ yang hanya menggeser $a^{\\mathfrak{M}'}$ ke benda mana pun tidak mengubah $\\Gamma$ dan $\\Delta$, sehingga $\\varphi$ terbukti untuk setiap benda."
+      },
+      {
+        "title": "Tiga jaminan yang langsung terpetik",
+        "detail": "Bila $\\vdash \\varphi$ maka $\\varphi$ valid; bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$; bila $\\Gamma$ terpenuhkan maka $\\Gamma$ konsisten. Kontraposisinya, satu struktur penyangkal cukup untuk menunjukkan sebuah sekuen tak terturunkan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Satu Burung Terbang, Semua Dianggap Pergi",
+      "body": "Bayangkan seorang petugas yang menunggu kabar bahwa semua burung musim utara sudah meninggalkan sebuah hamparan lumpur. Pada suatu pagi ia menerima laporan bahwa seekor burung bertanda pemancar sudah terbang di atas laut menuju utara. Laporan itu benar. Lalu sebuah mesin, dengan aturan-aturan yang tampak rapi, mengubah laporan itu menjadi kalimat: semua burung sudah berangkat. Padahal di hamparan masih ada ribuan.\nKesalahannya tidak terletak pada pengamatan. Kesalahannya terletak pada satu langkah penalaran yang tidak sehat: dari satu benda tertentu, mesin melompat ke semua benda. Langkah itu terlihat seperti aturan untuk-semua kanan, tetapi melanggar satu syarat kecil, yaitu bahwa nama yang dipakai harus nama segar, yang tidak disebut di tempat lain.\nTopik ini tentang memastikan bahwa lompatan semacam itu mustahil. Teorema Kesehatan untuk kalkulus sekuen orde pertama menjamin bahwa setiap sekuen yang diturunkan benar di setiap struktur yang mungkin. Hampir seluruh buktinya adalah pemeriksaan sabar, aturan demi aturan. Bagian yang paling indah ada pada aturan untuk-semua: di sana kita belajar mengapa sebuah nama yang belum dipakai siapa pun boleh mewakili siapa saja."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: nama segar yang sehat ↔ nama terpakai yang menyesatkan",
+      "initialTex": "\\dfrac{\\forall x\\, P(x) \\Rightarrow P(a)}{\\forall x\\, P(x) \\Rightarrow \\forall x\\, P(x)}\\,\\forall\\mathrm{R} \\qquad (a \\text{ tidak muncul di kesimpulan: syarat variabel eigen terpenuhi})",
+      "swappedTex": "\\dfrac{P(a) \\Rightarrow P(a)}{P(a) \\Rightarrow \\forall x\\, P(x)}\\,(\\text{terlarang}) \\qquad (\\text{ingkar bila } a^{\\mathfrak{M}} \\in P^{\\mathfrak{M}} \\text{ tetapi ada benda lain di luar } P^{\\mathfrak{M}})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Dataran Lumpur Sembilang",
+        "title": "Hamparan Lumpur di Ujung Semenanjung",
+        "analogy": "Ketika air surut di pesisir Banyuasin, laut seakan mundur jauh dan meninggalkan dataran lumpur yang berkilau sampai ke cakrawala. Di sanalah, dari bulan September sampai April, puluhan ribu burung pantai yang terbang dari belahan bumi utara singgah untuk makan: trinil-lumpur Asia dengan paruh lurus seperti sumpit, gajahan dengan paruh melengkung panjang, cerek-cerek kecil yang berlari seperti mainan berpegas. Di tepi muara Sungai Sembilang berdiri Stasiun Panggung, rumah penelitian di atas tiang nibung, beratap nipah yang menutupi panel surya. Di dalamnya bekerja Mesin Catatan rancangan Bang Ilham: mesin yang menurunkan catatan baru tentang burung dari catatan lapangan, menurut aturan kalkulus sekuen orde pertama. Nurul, siswi kelas sebelas dari Sungsang, magang di sana selama libur. Minggu ini mesin itu dihentikan oleh kepala resort, dan Nurul diberi satu tugas: membuktikan bahwa mesin itu tak akan pernah keliru.",
+        "explanation": "Bab ini, Kalkulus Sekuen Orde Pertama, sudah memperkenalkan sekuen $\\Gamma \\Rightarrow \\Delta$ yang berisi kalimat, sekuen awal $\\varphi \\Rightarrow \\varphi$, aturan untuk setiap penghubung, aturan struktural (pelemahan, kontraksi, penukaran, potong), dan aturan kuantor $\\forall\\mathrm{L}$, $\\forall\\mathrm{R}$, $\\exists\\mathrm{L}$, $\\exists\\mathrm{R}$ dengan syarat variabel eigen. Bagian-bagian sebelumnya juga mendefinisikan teorema, keterturunan, dan konsistensi.\nSemua itu bekerja murni dengan bentuk. Aturan $\\forall\\mathrm{R}$ tidak tahu benda apa yang ditunjuk konstanta $a$; ia hanya memeriksa bahwa $a$ tidak muncul di sekuen bawahnya. Di sisi lain, bab semantik orde pertama mendefinisikan makna: struktur $\\mathfrak{M}$, penugasan variabel, dan kapan $\\mathfrak{M} \\vDash \\varphi$. Topik ini menghubungkan keduanya ke satu arah: apa pun yang bisa diturunkan dengan bentuk, pasti benar menurut makna, di setiap struktur.",
+        "formula": "\\text{bentuk: } \\Gamma \\vdash \\varphi \\qquad \\overset{?}{\\Longrightarrow} \\qquad \\text{makna: } \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Apakah yang terturunkan selalu juga benar di setiap struktur? Topik ini menjawab ya.",
+        "image": "/images/kesehatan-sekuen-orde-pertama/hero.webp",
+        "imageCaption": "Air surut di muara Sungai Sembilang: Stasiun Panggung beratap nipah di atas tiang nibung, dan dataran lumpur yang dipenuhi burung pantai sampai ke cakrawala."
+      },
+      {
+        "id": "sec-safety",
+        "badge": "Gagasan · Jaminan Keselamatan",
+        "title": "Mesin yang Tidak Boleh Keliru",
+        "analogy": "\"Saya tidak meragukan kepandaianmu, Ilham,\" kata Bu Rosmala di beranda stasiun, sambil menunjuk hamparan yang mulai tergenang. \"Saya meragukan apa yang akan saya tanda tangani. Kapal keruk hanya boleh masuk alur sesudah semua burung musim utara berangkat. Kalau mesin itu sekali saja bilang semua sudah pergi padahal belum, ribuan burung kehilangan tempat makan terakhir sebelum terbang ribuan kilometer.\" Ia menulis tiga syarat di papan tulis kecil. Catatan tanpa syarat harus benar di hamparan mana pun. Kesimpulan dari catatan lapangan harus benar setiap kali catatan lapangan itu benar. Dan kalau catatan lapangan memang benar, mesin tak boleh menurunkan tabrakan darinya.",
+        "explanation": "Naskah membuka dengan pengertian ini. Sebuah sistem derivasi, seperti kalkulus sekuen, disebut sehat (sound) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Kesehatan adalah semacam jaminan keselamatan bagi sistem derivasi.\nTergantung sifat teori bukti mana yang dimaksud, kita ingin tahu, misalnya, bahwa:\n1. setiap kalimat $\\varphi$ yang terturunkan adalah valid;\n2. bila sebuah kalimat terturunkan dari kalimat-kalimat lain, ia juga konsekuensi semantik dari kalimat-kalimat itu;\n3. bila sebuah himpunan kalimat tak konsisten, himpunan itu tak terpenuhkan.\nPerhatikan butir pertama. Di versi proposisional, kata yang dipakai adalah tautologi. Di orde pertama, kata itu diganti valid: benar di setiap struktur. Ini tuntutan yang jauh lebih berat, sebab struktur bukan sekadar baris tabel.",
+        "formula": "\\vdash \\varphi \\Longrightarrow \\varphi \\text{ valid}; \\qquad \\Gamma \\vdash \\varphi \\Longrightarrow \\Gamma \\vDash \\varphi; \\qquad \\Gamma \\text{ tak konsisten} \\Longrightarrow \\Gamma \\text{ tak terpenuhkan}",
+        "formulaCaption": "Tiga sifat yang ingin dijamin oleh kesehatan."
+      },
+      {
+        "id": "sec-deficient",
+        "badge": "Gagasan · Mengapa Begitu Penting",
+        "title": "Satu Langkah Keliru Menular ke Semua Catatan",
+        "analogy": "Yai Darman, kakek Nurul, sudah empat puluh tahun menjalankan perahu ketek di muara. Ia tidak membaca burung dari layar, tetapi dari suara: riuh rendah ribuan paruh yang menusuk lumpur saat air turun. \"Subuh tadi Yai lewat Gosong Panjang,\" katanya sambil menuang kopi ke gelas belimbing. \"Burung masih penuh. Kalau mesinmu bilang sudah kosong, mesinmu bohong. Dan kalau dia bohong sekali, bagaimana Yai tahu catatan lainnya tidak bohong?\" Nurul tidak membantah. Ia tahu cara kerja mesin itu: setiap catatan baru menjadi bahan bagi catatan berikutnya. Satu catatan keliru bisa menjadi bibit bagi seratus catatan keliru lain.",
+        "explanation": "Naskah menegaskan bahwa ketiga sifat tadi penting bagi sebuah sistem derivasi. Bila salah satunya tidak berlaku, sistem derivasinya cacat: ia akan menurunkan terlalu banyak. Karena itu membuktikan kesehatan sebuah sistem derivasi sangatlah penting.\nKata kuncinya adalah terlalu banyak. Sistem yang tidak sehat bukan sistem yang lemah; justru ia terlalu murah hati. Ia meloloskan sekuen yang mestinya tak lolos. Dan karena derivasi bisa disambung dengan potong, satu sekuen palsu bisa menjadi premis bagi sekuen-sekuen lain, sehingga kepalsuannya menyebar ke mana-mana. Di orde pertama, bahaya terbesarnya ada pada aturan kuantor: satu pemakaian $\\forall\\mathrm{R}$ yang melanggar syarat variabel eigen cukup untuk mengubah klaim tentang satu benda menjadi klaim tentang semua benda.",
+        "formula": "\\text{tidak sehat} \\iff \\text{ada } \\Theta \\Rightarrow \\Xi \\text{ yang terturunkan tetapi tidak valid}",
+        "formulaCaption": "Sistem yang tidak sehat menurunkan terlalu banyak."
+      },
+      {
+        "id": "sec-plan",
+        "badge": "Strategi · Satu Teorema, Tiga Akibat",
+        "title": "Periksa Aturannya, Bukan Catatannya",
+        "analogy": "Malam itu Nurul duduk di lantai papan stasiun, dikelilingi gulungan slip catatan dari mesin. Setiap slip berisi satu catatan: di lajur kiri syarat, di lajur kanan hasil. Ada ribuan slip, dan setiap hari bertambah. Memeriksa slip satu per satu tak akan pernah selesai. Lagi pula, memeriksa sebuah slip berarti memeriksanya di setiap hamparan yang mungkin, bukan hanya hamparan musim ini. Maka ia membalik pertanyaannya. Mesin hanya punya belasan aturan. Kalau setiap aturan terbukti tak pernah mengubah catatan yang benar di semua hamparan menjadi catatan yang keliru di suatu hamparan, maka semua slip, yang sudah ada maupun yang belum dicetak, aman sekaligus.",
+        "explanation": "Inilah rencana naskah. Ketiga sifat teori bukti di atas, yaitu teorema, keterturunan, dan konsistensi, semuanya didefinisikan lewat keterturunan sekuen tertentu di kalkulus sekuen. Maka untuk membuktikan butir 1 sampai 3, kita perlu membuktikan sesuatu tentang sifat semantik sekuen yang terturunkan.\nLangkahnya dua. Pertama, kita mendefinisikan apa artinya sebuah sekuen valid. Kedua, kita menunjukkan bahwa setiap sekuen yang terturunkan valid. Butir 1 sampai 3 menyusul sebagai akibat dari hasil ini.\nIngat cara ketiga gagasan itu diucapkan: $\\vdash \\varphi$ berarti $\\;\\Rightarrow \\varphi$ terturunkan; $\\Gamma \\vdash \\varphi$ berarti $\\Gamma_0 \\Rightarrow \\varphi$ terturunkan untuk suatu $\\Gamma_0 \\subseteq \\Gamma$ berhingga; dan $\\Gamma$ tak konsisten berarti $\\Gamma_0 \\Rightarrow\\;$ terturunkan untuk suatu $\\Gamma_0 \\subseteq \\Gamma$ berhingga.",
+        "formula": "\\vdash \\varphi: \\;{} \\Rightarrow \\varphi; \\qquad \\Gamma \\vdash \\varphi: \\;\\Gamma_0 \\Rightarrow \\varphi; \\qquad \\Gamma \\text{ tak konsisten}: \\;\\Gamma_0 \\Rightarrow {}",
+        "formulaCaption": "Ketiga gagasan teori bukti diucapkan lewat sekuen yang terturunkan."
+      },
+      {
+        "id": "sec-new",
+        "badge": "Gagasan · Apa yang Baru di Orde Pertama",
+        "title": "Musim yang Mungkin Tak Ada Habisnya",
+        "analogy": "\"Di sekolah kita belajar versi proposisional,\" kata Nurul kepada Bang Ilham. \"Di sana cukup memeriksa baris-baris tabel. Dua variabel, empat baris. Tiga variabel, delapan baris. Selesai.\" Bang Ilham menunjuk ke luar jendela, ke hamparan yang gelap. \"Di sini satu baris tabel adalah satu hamparan utuh: burung apa saja yang ada, siapa berbendera, siapa bercincin apa, siapa sudah berangkat. Hamparan musim ini cuma satu dari sekian. Bisa ada musim dengan tiga burung saja. Bisa ada musim dengan burung yang tak terhingga banyaknya. Tidak ada tabel yang muat.\" Nurul terdiam. Kalau tabel tak bisa dipakai, satu-satunya jalan adalah bukti.",
+        "explanation": "Di versi proposisional, yang memenuhi sebuah sekuen adalah valuasi, dan untuk sekuen tertentu hanya berhingga banyak valuasi yang perlu dibedakan. Di orde pertama, perannya diambil struktur $\\mathfrak{M}$: domain tak kosong $|\\mathfrak{M}|$, satu anggota $c^{\\mathfrak{M}}$ untuk setiap konstanta, satu relasi $R^{\\mathfrak{M}}$ untuk setiap predikat, dan satu fungsi untuk setiap simbol fungsi. Struktur ada tak terhingga banyaknya, dan domainnya boleh berhingga atau tak hingga.\nAkibatnya ada dua hal baru. Pertama, kevalidan sebuah sekuen tidak bisa diperiksa dengan mendaftar semua struktur, jadi Teorema Kesehatan sungguh-sungguh dibutuhkan sebagai alat. Kedua, buktinya memerlukan kasus-kasus baru untuk aturan kuantor, dan kasus-kasus itu bersandar pada hasil-hasil dari bab semantik: keterpenuhan kuantor lewat penugasan variabel, ekstensionalitas, dan substitusi. Kasus penghubung, sebaliknya, berjalan hampir kata demi kata seperti di versi proposisional.",
+        "formula": "\\mathfrak{M} = \\langle |\\mathfrak{M}|,\\; c^{\\mathfrak{M}},\\; R^{\\mathfrak{M}},\\; f^{\\mathfrak{M}}, \\dots \\rangle",
+        "formulaCaption": "Di orde pertama, yang memenuhi atau tidak memenuhi sekuen adalah struktur."
+      },
+      {
+        "id": "sec-satisfy",
+        "badge": "Definisi · Struktur Memenuhi Sekuen",
+        "title": "Catatan yang Ditepati di Satu Hamparan",
+        "analogy": "Nurul mengambil satu slip: di kiri tertulis \"semua burung di Gosong Panjang berbendera\", di kanan \"Si Kelabu berbendera\". Ia membayangkan hamparan musim ini. Kalau ada satu saja burung di Gosong Panjang yang tidak berbendera, syarat di kiri gagal, dan slip itu tidak bisa dituduh ingkar. Kalau Si Kelabu memang berbendera, hasil di kanan terjadi, dan slip itu juga ditepati. Slip itu hanya ingkar di hamparan tempat semua syarat terjadi tetapi tak satu hasil pun terjadi. \"Satu saksi cukup,\" tulis Nurul di buku catatannya, \"syarat yang gagal, atau hasil yang terjadi.\"",
+        "explanation": "Inilah definisi naskah, dengan valuasi diganti struktur.\nDefinisi. Sebuah struktur $\\mathfrak{M}$ memenuhi sekuen $\\Gamma \\Rightarrow \\Delta$ jika dan hanya jika $\\mathfrak{M} \\nvDash \\varphi$ untuk suatu $\\varphi \\in \\Gamma$, atau $\\mathfrak{M} \\vDash \\varphi$ untuk suatu $\\varphi \\in \\Delta$.\nDi kalkulus sekuen orde pertama, sekuen berisi kalimat, yaitu formula tanpa variabel bebas. Untuk kalimat, $\\mathfrak{M} \\vDash \\varphi$ sudah bermakna tanpa penugasan variabel, jadi definisi ini tidak memerlukan $s$.\nBaca terbalik: $\\mathfrak{M}$ gagal memenuhi $\\Gamma \\Rightarrow \\Delta$ tepat bila setiap kalimat di $\\Gamma$ benar dan setiap kalimat di $\\Delta$ salah di $\\mathfrak{M}$. Sisi kosong ikut aturan yang sama: $\\;\\Rightarrow \\varphi$ dipenuhi $\\mathfrak{M}$ tepat bila $\\mathfrak{M} \\vDash \\varphi$, dan $\\Gamma \\Rightarrow\\;$ dipenuhi tepat bila ada kalimat di $\\Gamma$ yang salah di $\\mathfrak{M}$.",
+        "formula": "\\mathfrak{M} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta \\iff \\exists \\varphi \\in \\Gamma\\; \\mathfrak{M} \\nvDash \\varphi \\;\\text{ atau }\\; \\exists \\varphi \\in \\Delta\\; \\mathfrak{M} \\vDash \\varphi",
+        "formulaCaption": "Satu kalimat salah di kiri, atau satu kalimat benar di kanan.",
+        "image": "/images/kesehatan-sekuen-orde-pertama/section-hamparan.webp",
+        "imageCaption": "Satu slip catatan dengan dua lajur di atas papan nibung, dan di belakangnya hamparan lumpur tempat syarat dan hasil itu diuji."
+      },
+      {
+        "id": "sec-valid",
+        "badge": "Definisi · Sekuen Valid",
+        "title": "Ditepati di Setiap Hamparan yang Mungkin",
+        "analogy": "Bang Ilham mengajak Nurul bermain. Ia menggambar dua bulatan kecil di papan tulis: dua burung, Si Kelabu dan Si Belang. Yang berbendera hanya Si Kelabu. \"Itu satu hamparan. Hamparan yang kecil sekali, tapi tetap hamparan.\" Lalu ia menunjuk dua slip. Slip pertama, \"semua berbendera, maka Si Kelabu berbendera\", ditepati di hamparan dua burung ini, dan di hamparan mana pun yang bisa Nurul bayangkan. Slip kedua, \"Si Kelabu berbendera, maka semua berbendera\", ingkar di hamparan dua burung itu: syaratnya terjadi, hasilnya tidak. \"Satu hamparan kecil,\" kata Bang Ilham, \"sudah cukup untuk menjatuhkan sebuah slip.\"",
+        "explanation": "Definisi. Sebuah sekuen valid jika dan hanya jika setiap struktur $\\mathfrak{M}$ memenuhinya.\nContoh yang valid: $\\forall x\\, P(x) \\Rightarrow P(c)$. Ambil struktur $\\mathfrak{M}$ mana pun. Bila $\\mathfrak{M} \\nvDash \\forall x\\, P(x)$, kalimat di kiri salah dan $\\mathfrak{M}$ memenuhi sekuen. Bila $\\mathfrak{M} \\vDash \\forall x\\, P(x)$, setiap anggota domain ada di $P^{\\mathfrak{M}}$, termasuk $c^{\\mathfrak{M}}$, jadi $\\mathfrak{M} \\vDash P(c)$.\nContoh yang tidak valid: $P(c) \\Rightarrow \\forall x\\, P(x)$. Ambil $|\\mathfrak{M}| = \\{k, b\\}$, $P^{\\mathfrak{M}} = \\{k\\}$, $c^{\\mathfrak{M}} = k$. Maka $\\mathfrak{M} \\vDash P(c)$ tetapi $\\mathfrak{M} \\nvDash \\forall x\\, P(x)$, sebab $b \\notin P^{\\mathfrak{M}}$.\nPerhatikan asimetrinya. Untuk menunjukkan tidak valid, cukup satu struktur. Untuk menunjukkan valid, harus ada alasan yang berlaku untuk semua struktur sekaligus.",
+        "formula": "\\Gamma \\Rightarrow \\Delta \\text{ valid} \\iff \\text{setiap struktur } \\mathfrak{M} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta",
+        "formulaCaption": "Valid berarti tak ada struktur penyangkal."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Kesehatan",
+        "title": "Setiap Catatan dari Mesin Ditepati",
+        "analogy": "Bu Rosmala membaca rumusan yang ditulis Nurul di papan: \"Kalau mesin menurunkan sebuah slip, slip itu ditepati di setiap hamparan yang mungkin.\" Ia mengangguk pelan. \"Itu yang saya mau. Tapi itu baru janji. Mana buktinya?\" Nurul menjawab bahwa buktinya akan memakan dua malam. Ia tidak akan memeriksa hamparan, sebab hamparan tak ada habisnya. Ia akan memeriksa aturan, sebab aturannya hanya belasan. Bu Rosmala menarik kursi plastik dan duduk. \"Saya tunggu,\" katanya.",
+        "explanation": "Teorema (Kesehatan). Bila $\\mathbf{LK}$ menurunkan $\\Theta \\Rightarrow \\Xi$, maka $\\Theta \\Rightarrow \\Xi$ valid.\nTeorema ini menyatakan bahwa setiap sekuen yang terturunkan di kalkulus sekuen orde pertama dipenuhi oleh setiap struktur. Ia tidak menyebut satu sekuen tertentu; ia berbicara tentang semua derivasi yang pernah atau akan dibuat.\nBuktinya memakai induksi, bukan pada formula, melainkan pada derivasi: tepatnya pada banyaknya inferensi di dalam derivasi. Di setiap langkah, kita hanya perlu memeriksa satu aturan, dan memeriksanya untuk struktur sembarang $\\mathfrak{M}$. Karena $\\mathfrak{M}$ sembarang, kesimpulannya berlaku untuk semua struktur.",
+        "formula": "\\mathbf{LK} \\text{ menurunkan } \\Theta \\Rightarrow \\Xi \\;\\Longrightarrow\\; \\Theta \\Rightarrow \\Xi \\text{ valid}",
+        "formulaCaption": "Teorema Kesehatan kalkulus sekuen orde pertama."
+      },
+      {
+        "id": "sec-induction",
+        "badge": "Bukti · Induksi dan Kasus Dasar",
+        "title": "Mulai dari Catatan Cermin",
+        "analogy": "Slip paling tua di buku log tidak diturunkan dari apa pun. Bang Ilham menyebutnya catatan cermin: syarat dan hasilnya sama persis. \"Kalau Si Kelabu sudah berangkat, Si Kelabu sudah berangkat.\" Nurul tersenyum ketika pertama kali membacanya, sebab catatan itu terdengar konyol. Tetapi justru karena itu ia tak bisa ingkar di hamparan mana pun: entah Si Kelabu sudah berangkat, entah belum. Kalau belum, syaratnya gagal; kalau sudah, hasilnya terjadi. Dari catatan-catatan cermin inilah semua slip lain dibangun, langkah demi langkah.",
+        "explanation": "Misalkan $\\pi$ derivasi dari $\\Theta \\Rightarrow \\Xi$. Kita lakukan induksi pada banyaknya inferensi $n$ di $\\pi$.\nKasus dasar. Bila banyaknya inferensi $0$, maka $\\pi$ hanya terdiri atas sebuah sekuen awal. Setiap sekuen awal $\\varphi \\Rightarrow \\varphi$ jelas valid, sebab untuk setiap $\\mathfrak{M}$, $\\mathfrak{M} \\nvDash \\varphi$ atau $\\mathfrak{M} \\vDash \\varphi$.\nLangkah induksi. Bila banyaknya inferensi lebih dari $0$, kita bedakan kasus menurut jenis inferensi terbawah. Menurut hipotesis induksi, premis-premis inferensi itu boleh dianggap valid, sebab banyaknya inferensi dalam derivasi setiap premis lebih kecil dari $n$. Ini bentuk induksi kuat: kita boleh memakai hipotesis untuk semua bilangan yang lebih kecil, tidak hanya $n - 1$, dan itu penting untuk aturan dua premis yang derivasi premisnya bisa berbeda panjang.",
+        "formula": "\\pi \\text{ dengan } 0 \\text{ inferensi}: \\; \\varphi \\Rightarrow \\varphi \\qquad\\qquad \\pi \\text{ dengan } n > 0: \\; \\dfrac{\\text{premis valid (hipotesis induksi)}}{\\Theta \\Rightarrow \\Xi}",
+        "formulaCaption": "Sekuen awal valid; setiap aturan diperiksa dengan anggapan premisnya valid."
+      },
+      {
+        "id": "sec-weakening",
+        "badge": "Kasus · Pelemahan",
+        "title": "Menambah Syarat Tak Membatalkan Catatan",
+        "analogy": "Slip lama: \"Kalau air surut, burung turun ke lumpur.\" Mesin menurunkan slip baru dengan pelemahan: \"Kalau air surut dan hari Selasa, burung turun ke lumpur.\" Yai Darman tertawa ketika Nurul membacakannya. \"Apa urusannya hari Selasa?\" Tidak ada. Justru karena tidak ada urusannya, slip baru itu tidak bisa lebih buruk daripada slip lama. Di hamparan mana pun slip lama ditepati, saksinya masih ada di slip baru: syarat lama yang gagal masih tertulis di kiri, hasil lama yang terjadi masih tertulis di kanan.",
+        "explanation": "Inferensi terakhir adalah pelemahan. Maka $\\Theta \\Rightarrow \\Xi$ adalah $\\varphi, \\Gamma \\Rightarrow \\Delta$ (bila inferensinya $\\mathrm{WL}$) atau $\\Gamma \\Rightarrow \\Delta, \\varphi$ (bila $\\mathrm{WR}$).\nMenurut hipotesis induksi, $\\Gamma \\Rightarrow \\Delta$ valid: untuk setiap struktur $\\mathfrak{M}$, ada $\\chi \\in \\Gamma$ dengan $\\mathfrak{M} \\nvDash \\chi$, atau ada $\\chi \\in \\Delta$ dengan $\\mathfrak{M} \\vDash \\chi$.\nBila $\\mathfrak{M} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, maka $\\chi \\in \\Theta$ juga, sebab $\\Theta = \\varphi, \\Gamma$ untuk pelemahan kiri dan $\\Theta = \\Gamma$ untuk pelemahan kanan. Serupa itu, bila $\\mathfrak{M} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$, maka $\\chi \\in \\Xi$. Akibatnya $\\Theta \\Rightarrow \\Xi$ valid. Kasus ini sama persis dengan versi proposisional.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta}{\\varphi, \\Gamma \\Rightarrow \\Delta}\\,\\mathrm{WL} \\qquad \\dfrac{\\Gamma \\Rightarrow \\Delta}{\\Gamma \\Rightarrow \\Delta, \\varphi}\\,\\mathrm{WR}",
+        "formulaCaption": "Saksi untuk premis tetap menjadi saksi untuk kesimpulan."
+      },
+      {
+        "id": "sec-connectives",
+        "badge": "Kasus · Penghubung Satu Premis",
+        "title": "Aturan Lama di Hamparan Baru",
+        "analogy": "Untuk aturan-aturan penghubung, Nurul memakai buku catatan kelas sebelasnya. Pembuktiannya sudah pernah ia kerjakan dengan valuasi. Kini ia menyalin ulang, mengganti setiap kata valuasi dengan kata hamparan, dan memeriksa apakah ada langkah yang memakai sesuatu yang khas valuasi. Tidak ada. Setiap langkah hanya memakai satu hal: bagaimana benar-salahnya formula majemuk ditentukan oleh bagian-bagiannya. Dan di hamparan mana pun, negasi, konjungsi, disjungsi, dan implikasi bekerja persis seperti di tabel.",
+        "explanation": "Kasus $\\lnot\\mathrm{L}$: premis $\\Gamma \\Rightarrow \\Delta, \\varphi$, kesimpulan $\\lnot\\varphi, \\Gamma \\Rightarrow \\Delta$. Premis valid, jadi untuk setiap $\\mathfrak{M}$: (a) $\\mathfrak{M} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, (b) $\\mathfrak{M} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$, atau (c) $\\mathfrak{M} \\vDash \\varphi$. Pada (a) dan (b), saksinya juga ada di kesimpulan. Pada (c), $\\mathfrak{M} \\nvDash \\lnot\\varphi$, dan $\\lnot\\varphi$ ada di kiri kesimpulan.\nKasus $\\land\\mathrm{L}$: premis $\\varphi, \\Gamma \\Rightarrow \\Delta$, kesimpulan $\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta$. Bila $\\mathfrak{M} \\nvDash \\varphi$, maka $\\mathfrak{M} \\nvDash \\varphi \\land \\psi$. Varian dari $\\psi$ ditangani sama.\nKasus $\\lor\\mathrm{R}$: premis $\\Gamma \\Rightarrow \\Delta, \\varphi$, kesimpulan $\\Gamma \\Rightarrow \\Delta, \\varphi \\lor \\psi$. Bila $\\mathfrak{M} \\vDash \\varphi$, maka $\\mathfrak{M} \\vDash \\varphi \\lor \\psi$.\nKasus $\\to\\mathrm{R}$: premis $\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi$, kesimpulan $\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi$. Bila $\\mathfrak{M} \\nvDash \\varphi$ atau $\\mathfrak{M} \\vDash \\psi$, maka $\\mathfrak{M} \\vDash \\varphi \\to \\psi$.\nDi setiap kasus, karena $\\mathfrak{M}$ sembarang, kesimpulannya valid.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi}{\\lnot \\varphi, \\Gamma \\Rightarrow \\Delta}\\,\\lnot\\mathrm{L} \\qquad \\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta}\\,\\land\\mathrm{L} \\qquad \\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\lor \\psi}\\,\\lor\\mathrm{R} \\qquad \\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi}\\,\\to\\mathrm{R}",
+        "formulaCaption": "Kasus penghubung satu premis: valuasi diganti struktur, langkahnya tetap."
+      },
+      {
+        "id": "sec-two-premises",
+        "badge": "Kasus · Dua Premis",
+        "title": "Catatan Perantara yang Dibuang",
+        "analogy": "Ada aturan yang paling ditakuti Bu Rosmala: potong. Mesin memakai catatan perantara, misalnya \"burung di Gosong Panjang sedang menggemukkan badan\", untuk menyambung dua slip, lalu membuang catatan itu dari hasil akhir. \"Bagaimana kalau catatan perantara itu keliru di suatu hamparan?\" tanyanya. Nurul menggambar dua cabang. Di hamparan tempat catatan perantara itu salah, slip pertama terpaksa ditepati oleh bagian lainnya. Di hamparan tempat catatan perantara itu benar, slip kedua yang terpaksa ditepati oleh bagian lainnya. Cabang mana pun yang terjadi, hasil akhirnya aman.",
+        "explanation": "Kasus potong: premis $\\Gamma \\Rightarrow \\Delta, \\varphi$ dan $\\varphi, \\Pi \\Rightarrow \\Lambda$, kesimpulan $\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$. Ambil struktur $\\mathfrak{M}$. Menurut hipotesis induksi, kedua premis valid, jadi $\\mathfrak{M}$ memenuhi keduanya. Bedakan (a) $\\mathfrak{M} \\nvDash \\varphi$ dan (b) $\\mathfrak{M} \\vDash \\varphi$. Pada (a), agar $\\mathfrak{M}$ memenuhi premis kiri, ia harus memenuhi $\\Gamma \\Rightarrow \\Delta$, sehingga memenuhi kesimpulan. Pada (b), agar memenuhi premis kanan, ia harus memenuhi $\\Pi \\Rightarrow \\Lambda$, dan lagi-lagi memenuhi kesimpulan.\nKasus $\\land\\mathrm{R}$: premis $\\Gamma \\Rightarrow \\Delta, \\varphi$ dan $\\Gamma \\Rightarrow \\Delta, \\psi$. Bila $\\mathfrak{M}$ memenuhi $\\Gamma \\Rightarrow \\Delta$, selesai. Bila tidak, premis pertama memaksa $\\mathfrak{M} \\vDash \\varphi$ dan premis kedua memaksa $\\mathfrak{M} \\vDash \\psi$, jadi $\\mathfrak{M} \\vDash \\varphi \\land \\psi$.\nKasus $\\to\\mathrm{L}$: premis $\\Gamma \\Rightarrow \\Delta, \\varphi$ dan $\\psi, \\Pi \\Rightarrow \\Lambda$, kesimpulan $\\varphi \\to \\psi, \\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$. Andaikan $\\mathfrak{M}$ tidak memenuhi $\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$; maka ia tidak memenuhi $\\Gamma \\Rightarrow \\Delta$ maupun $\\Pi \\Rightarrow \\Lambda$. Premis kiri memberi $\\mathfrak{M} \\vDash \\varphi$, premis kanan memberi $\\mathfrak{M} \\nvDash \\psi$, sehingga $\\mathfrak{M} \\nvDash \\varphi \\to \\psi$.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\varphi, \\Pi \\Rightarrow \\Lambda}{\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda}\\,\\mathrm{Cut} \\qquad \\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\land \\psi}\\,\\land\\mathrm{R} \\qquad \\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\psi, \\Pi \\Rightarrow \\Lambda}{\\varphi \\to \\psi, \\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda}\\,\\to\\mathrm{L}",
+        "formulaCaption": "Aturan dua premis: bagi kasus menurut formula yang dipotong atau formula utama."
+      },
+      {
+        "id": "sec-all-left",
+        "badge": "Kasus · Untuk-Semua Kiri",
+        "title": "Satu Burung yang Membantah Kata Semua",
+        "analogy": "Slip berikutnya diturunkan dengan aturan untuk-semua kiri. Bahannya: \"Kalau Si Belang berbendera dan air surut, burung turun ke lumpur.\" Hasilnya: \"Kalau semua burung berbendera dan air surut, burung turun ke lumpur.\" Nurul memeriksanya di hamparan sembarang. Bila Si Belang tidak berbendera di hamparan itu, maka kata semua di slip baru pasti salah, sebab Si Belang adalah salah satu burung di hamparan. Satu burung yang membantah sudah cukup. Bila Si Belang berbendera, slip lama sudah menyediakan saksinya sendiri, dan saksi itu tertulis juga di slip baru.",
+        "explanation": "Inferensi terakhir adalah $\\forall\\mathrm{L}$. Maka ada formula $\\varphi(x)$ dan term tertutup $t$ sehingga $\\pi$ berakhir dengan premis $\\varphi(t), \\Gamma \\Rightarrow \\Delta$ dan kesimpulan $\\forall x\\, \\varphi(x), \\Gamma \\Rightarrow \\Delta$.\nKita ingin menunjukkan bahwa kesimpulan valid. Ambil struktur $\\mathfrak{M}$. Karena premis valid, (a) $\\mathfrak{M} \\nvDash \\varphi(t)$, (b) $\\mathfrak{M} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (c) $\\mathfrak{M} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$.\nPada kasus (a), dipakai proposisi dari bab semantik: untuk term tertutup $t$, $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$. Jadi bila $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$, maka $\\mathfrak{M} \\vDash \\varphi(t)$. Karena $\\mathfrak{M} \\nvDash \\varphi(t)$, maka $\\mathfrak{M} \\nvDash \\forall x\\, \\varphi(x)$. Pada kasus (b) dan (c), $\\mathfrak{M}$ juga memenuhi $\\forall x\\, \\varphi(x), \\Gamma \\Rightarrow \\Delta$. Karena $\\mathfrak{M}$ sembarang, kesimpulan valid.\nMengapa $t$ harus tertutup? Agar $\\varphi(t)$ tetap kalimat, sehingga benar-salahnya di $\\mathfrak{M}$ tidak bergantung pada penugasan. Selain itu tak ada syarat apa pun pada $t$: setiap term tertutup menunjuk suatu anggota domain, dan semua berarti semua anggota domain.",
+        "formula": "\\dfrac{\\varphi(t), \\Gamma \\Rightarrow \\Delta}{\\forall x\\, \\varphi(x), \\Gamma \\Rightarrow \\Delta}\\,\\forall\\mathrm{L} \\qquad\\qquad \\mathfrak{M} \\nvDash \\varphi(t) \\;\\Longrightarrow\\; \\mathfrak{M} \\nvDash \\forall x\\, \\varphi(x)",
+        "formulaCaption": "Contoh yang gagal membantah kata semua."
+      },
+      {
+        "id": "sec-all-right-goal",
+        "badge": "Kasus · Untuk-Semua Kanan",
+        "title": "Cincin yang Belum Bernama",
+        "analogy": "Di laci meja Bang Ilham ada deretan cincin kaki logam. Sebagian sudah dipasang dan kodenya tertulis di buku log. Satu cincin di tengah belum pernah dipakai dan kodenya belum muncul di catatan mana pun. \"Itu cincin yang belum bernama,\" kata Bang Ilham. Nurul memandangnya lama. Untuk aturan untuk-semua kanan, mesin membuktikan sesuatu tentang pemakai cincin ini, lalu menyimpulkannya untuk semua burung. Mengapa boleh? Karena tak satu catatan lain menyebut cincin itu. Apa pun yang dibuktikan tentang pemakainya, buktinya tidak boleh bersandar pada siapa pemakai itu.",
+        "explanation": "Inferensi terakhir adalah $\\forall\\mathrm{R}$. Maka ada formula $\\varphi(x)$ dan konstanta $a$ sehingga $\\pi$ berakhir dengan premis $\\Gamma \\Rightarrow \\Delta, \\varphi(a)$ dan kesimpulan $\\Gamma \\Rightarrow \\Delta, \\forall x\\, \\varphi(x)$, dengan syarat variabel eigen terpenuhi: $a$ tidak muncul di $\\varphi(x)$, $\\Gamma$, atau $\\Delta$.\nMenurut hipotesis induksi, premis valid. Kita harus menunjukkan bahwa kesimpulan juga valid, yaitu untuk setiap struktur $\\mathfrak{M}$: (a) $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$, (b) $\\mathfrak{M} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (c) $\\mathfrak{M} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$.\nMisalkan $\\mathfrak{M}$ struktur sembarang. Bila (b) atau (c) berlaku, selesai. Jadi andaikan keduanya tidak berlaku: untuk semua $\\chi \\in \\Gamma$, $\\mathfrak{M} \\vDash \\chi$, dan untuk semua $\\chi \\in \\Delta$, $\\mathfrak{M} \\nvDash \\chi$. Kita harus menunjukkan (a). Menurut proposisi tentang keterpenuhan kuantor, cukup ditunjukkan bahwa $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$ untuk setiap penugasan variabel $s$.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi(a)}{\\Gamma \\Rightarrow \\Delta, \\forall x\\, \\varphi(x)}\\,\\forall\\mathrm{R} \\qquad a \\notin \\varphi(x), \\Gamma, \\Delta \\qquad\\qquad \\mathfrak{M} \\vDash \\forall x\\, \\varphi(x) \\iff \\mathfrak{M} \\vDash \\varphi(x)\\,[s] \\text{ untuk setiap } s",
+        "formulaCaption": "Kasus yang paling khas orde pertama: syarat variabel eigen dan apa yang harus dibuktikan.",
+        "image": "/images/kesehatan-sekuen-orde-pertama/section-cincin.webp",
+        "imageCaption": "Laci kayu berisi deretan cincin kaki logam: sebagian sudah dipakai, satu di tengah belum bernama, siap dipasang pada burung mana saja."
+      },
+      {
+        "id": "sec-all-right-shift",
+        "badge": "Bukti · Menggeser Satu Nama",
+        "title": "Pindahkan Cincinnya, Catatan Lain Tak Bergeming",
+        "analogy": "Nurul membayangkan dirinya mengambil cincin yang belum bernama dan memasangkannya pada burung pertama yang ia temui di hamparan. Lalu ia melepasnya dan memasangkannya pada burung kedua, lalu ketiga. Setiap kali cincin itu pindah, ia memeriksa slip-slip lain di buku log. Tak satu pun berubah benar-salahnya, sebab tak satu pun menyebut cincin itu. Hamparan dengan cincin di kaki burung ketiga hanyalah hamparan yang sama, ditambah satu keterangan kecil tentang siapa pemakai cincin itu. Dan di hamparan yang hanya berbeda satu keterangan itu, slip bahan yang valid tetap harus ditepati.",
+        "explanation": "Misalkan $s$ penugasan variabel sembarang. Bentuk struktur $\\mathfrak{M}'$ yang persis seperti $\\mathfrak{M}$ kecuali $a^{\\mathfrak{M}'} = s(x)$. Jadi domainnya sama, tafsiran semua simbol lain sama, hanya konstanta $a$ yang kini menunjuk anggota domain yang ditunjuk $s$ untuk $x$.\nMenurut ekstensionalitas untuk kalimat, untuk setiap $\\chi \\in \\Gamma$, $\\mathfrak{M}' \\vDash \\chi$, sebab $a$ tidak muncul di $\\Gamma$ sehingga $\\mathfrak{M}$ dan $\\mathfrak{M}'$ sepakat tentang semua simbol di $\\chi$. Dengan alasan yang sama, untuk setiap $\\chi \\in \\Delta$, $\\mathfrak{M}' \\nvDash \\chi$.\nTetapi premis $\\Gamma \\Rightarrow \\Delta, \\varphi(a)$ valid, jadi $\\mathfrak{M}'$ harus memenuhinya. Saksi dari $\\Gamma$ dan $\\Delta$ sudah habis. Satu-satunya kemungkinan yang tersisa: $\\mathfrak{M}' \\vDash \\varphi(a)$.\nDi sinilah syarat variabel eigen bekerja. Tanpa syarat bahwa $a$ tidak muncul di $\\Gamma$ dan $\\Delta$, kita tidak bisa menjamin bahwa $\\mathfrak{M}'$ masih membuat $\\Gamma$ benar dan $\\Delta$ salah.",
+        "formula": "\\mathfrak{M}' = \\mathfrak{M} \\text{ kecuali } a^{\\mathfrak{M}'} = s(x); \\qquad \\mathfrak{M}' \\vDash \\Gamma, \\;\\; \\mathfrak{M}' \\nvDash \\chi \\;(\\chi \\in \\Delta) \\;\\Longrightarrow\\; \\mathfrak{M}' \\vDash \\varphi(a)",
+        "formulaCaption": "Struktur yang hanya menggeser tafsiran nama segar."
+      },
+      {
+        "id": "sec-all-right-finish",
+        "badge": "Bukti · Kembali ke Struktur Asal",
+        "title": "Yang Benar bagi Pemakai Cincin, Benar bagi Burung Itu",
+        "analogy": "Tinggal satu langkah, dan langkah ini yang membuat Nurul membaca ulang bab semantik sampai larut. Ia tahu bahwa di hamparan dengan cincin terpasang di kaki burung ketiga, pemakai cincin itu punya sifat yang dimaksud. Ia ingin menyimpulkan bahwa burung ketiga itu sendiri punya sifat tersebut di hamparan asal, tanpa cincin. Jalannya dua: pemakai cincin dan burung ketiga adalah benda yang sama, dan sifat yang dibicarakan tidak menyebut cincin itu sama sekali. Maka melepas cincin tidak mengubah apa-apa. Karena burung ketiga diambil sembarang, sifat itu berlaku bagi setiap burung.",
+        "explanation": "Kita punya $\\mathfrak{M}' \\vDash \\varphi(a)$. Karena $\\varphi(a)$ kalimat, menurut proposisi tentang keterpenuhan kalimat, $\\mathfrak{M}' \\vDash \\varphi(a)\\,[s]$.\nSekarang ingat bahwa $\\varphi(a)$ adalah $\\varphi(x)[a/x]$. Menurut proposisi substitusi dari bagian ekstensionalitas, $\\mathfrak{M}' \\vDash \\varphi(x)[a/x]\\,[s]$ jika dan hanya jika $\\mathfrak{M}' \\vDash \\varphi(x)\\,[s']$ dengan $s' = s[\\mathrm{Val}^{\\mathfrak{M}'}_s(a)/x]$. Tetapi $\\mathrm{Val}^{\\mathfrak{M}'}_s(a) = a^{\\mathfrak{M}'} = s(x)$, sebab $\\mathfrak{M}'$ dibuat persis begitu. Jadi $s' = s$, dan kita peroleh $\\mathfrak{M}' \\vDash \\varphi(x)\\,[s]$.\nKarena $a$ tidak muncul di $\\varphi(x)$, menurut ekstensionalitas, $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$.\nKarena $s$ sembarang, kita telah membuktikan $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$ untuk semua penugasan variabel, jadi $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$. Kasus $\\forall\\mathrm{R}$ selesai.",
+        "formula": "\\mathfrak{M}' \\vDash \\varphi(a) \\;\\Longrightarrow\\; \\mathfrak{M}' \\vDash \\varphi(a)\\,[s] \\;\\Longrightarrow\\; \\mathfrak{M}' \\vDash \\varphi(x)\\,[s] \\;\\Longrightarrow\\; \\mathfrak{M} \\vDash \\varphi(x)\\,[s]",
+        "formulaCaption": "Kalimat, substitusi, lalu ekstensionalitas: tiga langkah kembali ke $\\mathfrak{M}$."
+      },
+      {
+        "id": "sec-why-condition",
+        "badge": "Contoh · Bila Syarat Dilanggar",
+        "title": "Kesalahan Versi Pertama Mesin Catatan",
+        "analogy": "Sekarang Nurul tahu dari mana datangnya slip keliru yang membuat mesin dihentikan. Versi pertama mesin tidak memeriksa syarat variabel eigen. Ia mengambil catatan cermin \"kalau Si Kelabu sudah berangkat, Si Kelabu sudah berangkat\", lalu memakai aturan untuk-semua kanan dengan nama Si Kelabu sendiri, padahal nama itu ada di sisi kiri. Hasilnya: \"kalau Si Kelabu sudah berangkat, semua sudah berangkat.\" Pemancar di punggung Si Kelabu memang menunjukkan ia sudah di atas laut. Dengan potong, mesin pun mencetak: semua sudah berangkat. Cincin Si Kelabu bukan cincin yang belum bernama. Memindahkannya ke burung lain akan mengubah benar-salahnya syarat di kiri, dan seluruh bukti runtuh di situ.",
+        "explanation": "Di mana tepatnya bukti kasus $\\forall\\mathrm{R}$ memakai syarat variabel eigen? Di dua tempat: ketika menyimpulkan bahwa $\\mathfrak{M}'$ masih membuat $\\Gamma$ benar dan $\\Delta$ salah, dan ketika kembali dari $\\mathfrak{M}'$ ke $\\mathfrak{M}$ untuk $\\varphi(x)$.\nBila $a$ muncul di $\\Gamma$, langkah pertama gagal. Contohnya, dari sekuen awal $P(a) \\Rightarrow P(a)$, pemakaian $\\forall\\mathrm{R}$ yang terlarang menghasilkan $P(a) \\Rightarrow \\forall x\\, P(x)$. Sekuen ini tidak valid: ambil $|\\mathfrak{M}| = \\{k, b\\}$, $P^{\\mathfrak{M}} = \\{k\\}$, $a^{\\mathfrak{M}} = k$.\nNaskah bagian aturan kuantor memberi contoh yang lebih tajam. Tanpa syarat variabel eigen, sekuen $\\exists x\\, \\varphi(x) \\Rightarrow \\forall x\\, \\varphi(x)$ bisa diturunkan dari $\\varphi(a) \\Rightarrow \\varphi(a)$ lewat $\\exists\\mathrm{L}$ dan $\\forall\\mathrm{R}$, dengan salah satu langkah melanggar syarat. Padahal sekuen itu tidak valid. Syarat variabel eigen ada justru untuk menjaga kesehatan.",
+        "formula": "\\dfrac{\\dfrac{\\varphi(a) \\Rightarrow \\varphi(a)}{\\exists x\\, \\varphi(x) \\Rightarrow \\varphi(a)}\\,{*}\\exists\\mathrm{L}}{\\exists x\\, \\varphi(x) \\Rightarrow \\forall x\\, \\varphi(x)}\\,\\forall\\mathrm{R}",
+        "formulaCaption": "Tanda bintang: langkah yang melanggar syarat variabel eigen, karena $a$ masih muncul di sekuen bawahnya."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Melengkapi Bukti",
+        "title": "Empat Aturan untuk Diperiksa Sendiri",
+        "analogy": "Pagi hari kedua, Nurul menemukan secarik kertas di buku catatannya, tulisan tangan Bang Ilham: \"Negasi kanan, disjungsi kiri, ada kanan, ada kiri. Kerjakan sendiri. Yang terakhir mirip cincin kosong, tapi dari arah kiri.\" Nurul mengerjakan tiga yang pertama sebelum sarapan. Yang keempat memakan waktu sampai air pasang berikutnya. Di sana pun ia membutuhkan cincin yang belum bernama: sebuah nama sementara bagi burung yang dijamin ada, yang tidak boleh disebut di catatan mana pun selain catatan tentang dirinya.",
+        "explanation": "Naskah meninggalkan empat kasus sebagai latihan: $\\lnot\\mathrm{R}$, $\\exists\\mathrm{R}$, $\\exists\\mathrm{L}$ (satu premis), dan $\\lor\\mathrm{L}$ (dua premis). Latihan dari naskah: lengkapi bukti Teorema Kesehatan.\nPetunjuk. Untuk $\\lnot\\mathrm{R}$ (premis $\\varphi, \\Gamma \\Rightarrow \\Delta$), lihat kasus $\\mathfrak{M} \\nvDash \\varphi$. Untuk $\\lor\\mathrm{L}$, andaikan $\\mathfrak{M}$ tidak memenuhi $\\Gamma \\Rightarrow \\Delta$, lalu lihat apa yang dipaksakan kedua premis pada $\\varphi$ dan $\\psi$. Untuk $\\exists\\mathrm{R}$ (premis $\\Gamma \\Rightarrow \\Delta, \\varphi(t)$), pakai $\\varphi(t) \\vDash \\exists x\\, \\varphi(x)$. Untuk $\\exists\\mathrm{L}$ (premis $\\varphi(a), \\Gamma \\Rightarrow \\Delta$ dengan $a$ tidak muncul di sekuen bawah), andaikan $\\mathfrak{M}$ membuat $\\Gamma$ benar dan $\\Delta$ salah tetapi $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$ untuk suatu $s$; bentuk $\\mathfrak{M}'$ dengan $a^{\\mathfrak{M}'} = s(x)$, lalu tunjukkan bahwa $\\mathfrak{M}'$ tidak memenuhi premis. Kunci lengkapnya ada di Pelajari Lebih Lanjut.",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\Gamma \\Rightarrow \\Delta, \\lnot\\varphi}\\,\\lnot\\mathrm{R} \\qquad \\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta \\qquad \\psi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\lor \\psi, \\Gamma \\Rightarrow \\Delta}\\,\\lor\\mathrm{L} \\qquad \\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi(t)}{\\Gamma \\Rightarrow \\Delta, \\exists x\\, \\varphi(x)}\\,\\exists\\mathrm{R} \\qquad \\dfrac{\\varphi(a), \\Gamma \\Rightarrow \\Delta}{\\exists x\\, \\varphi(x), \\Gamma \\Rightarrow \\Delta}\\,\\exists\\mathrm{L}",
+        "formulaCaption": "Empat kasus yang ditinggalkan naskah sebagai latihan."
+      },
+      {
+        "id": "sec-cor-valid",
+        "badge": "Akibat · Teorema dan Konsekuensi",
+        "title": "Dua Syarat Bu Rosmala Terpenuhi",
+        "analogy": "Dengan teorema di tangan, dua syarat pertama di papan Bu Rosmala bisa dicoret hampir tanpa kerja. Slip tanpa syarat, yang lajur kirinya kosong, ditepati di setiap hamparan; karena tak ada syarat yang bisa gagal, hasilnya harus terjadi di setiap hamparan. Slip yang syaratnya diambil dari catatan lapangan pun aman: di hamparan mana pun catatan lapangan itu semuanya benar, hasilnya pasti terjadi. Bu Rosmala mencoret dua baris dengan spidol merah. \"Tinggal satu,\" katanya.",
+        "explanation": "Akibat 1. Bila $\\vdash \\varphi$, maka $\\varphi$ valid. Sebab $\\vdash \\varphi$ berarti $\\;\\Rightarrow \\varphi$ terturunkan; menurut Teorema Kesehatan sekuen itu valid; karena kirinya kosong, satu-satunya cara $\\mathfrak{M}$ memenuhinya adalah $\\mathfrak{M} \\vDash \\varphi$.\nAkibat 2. Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$.\nBukti. Bila $\\Gamma \\vdash \\varphi$, maka untuk suatu himpunan bagian berhingga $\\Gamma_0 \\subseteq \\Gamma$ ada derivasi $\\Gamma_0 \\Rightarrow \\varphi$. Menurut Teorema Kesehatan, setiap struktur $\\mathfrak{M}$ membuat salah suatu $\\psi \\in \\Gamma_0$ atau membuat $\\varphi$ benar. Maka, bila $\\mathfrak{M} \\vDash \\Gamma$, juga $\\mathfrak{M} \\vDash \\varphi$.\nPerhatikan peran keberhinggaan: sekuen hanya memuat berhingga banyak kalimat, jadi kita bekerja dengan $\\Gamma_0$, lalu memakai fakta bahwa struktur yang membuat semua kalimat di $\\Gamma$ benar tentu membuat semua kalimat di $\\Gamma_0$ benar.",
+        "formula": "\\vdash \\varphi \\Longrightarrow \\varphi \\text{ valid} \\qquad\\qquad \\Gamma \\vdash \\varphi \\Longrightarrow \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Dua akibat yang dipetik langsung dari Teorema Kesehatan."
+      },
+      {
+        "id": "sec-cor-consistent",
+        "badge": "Akibat · Konsistensi",
+        "title": "Hamparan Sungguhan Tak Bisa Bertabrakan",
+        "analogy": "Syarat ketiga lebih halus. Kalau catatan-catatan lapangan memang benar di hamparan sungguhan, bisakah mesin tetap menurunkan tabrakan, yaitu slip yang lajur kanannya kosong? Nurul membalik pertanyaannya. Andaikan mesin menurunkan tabrakan dari sejumlah catatan lapangan. Slip tabrakan itu valid, jadi di setiap hamparan ada catatan yang salah. Termasuk di hamparan sungguhan pagi ini. Berarti catatan lapangannya tidak semuanya benar. Jadi kalau semuanya benar, tabrakan tak mungkin diturunkan. Bu Rosmala mencoret baris ketiga.",
+        "explanation": "Akibat 3. Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten.\nBukti. Kita buktikan kontraposisinya. Andaikan $\\Gamma$ tidak konsisten. Maka ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dan derivasi $\\Gamma_0 \\Rightarrow\\;$. Menurut Teorema Kesehatan, $\\Gamma_0 \\Rightarrow\\;$ valid. Dengan kata lain, untuk setiap struktur $\\mathfrak{M}$ ada $\\chi \\in \\Gamma_0$ dengan $\\mathfrak{M} \\nvDash \\chi$, dan karena $\\Gamma_0 \\subseteq \\Gamma$, kalimat $\\chi$ itu juga ada di $\\Gamma$. Jadi tak ada $\\mathfrak{M}$ yang memenuhi $\\Gamma$, dan $\\Gamma$ tidak terpenuhkan.\nDalam bahasa teori: setiap teori orde pertama yang punya model pasti konsisten. Ini cara standar membuktikan konsistensi sebuah teori, yaitu dengan menunjukkan satu struktur yang membuat semua aksiomanya benar.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\text{ konsisten}",
+        "formulaCaption": "Punya struktur pemenuh berarti tak bisa menurunkan tabrakan.",
+        "image": "/images/kesehatan-sekuen-orde-pertama/section-berangkat.webp",
+        "imageCaption": "Subuh di muara: kawanan burung pantai mulai bangkit dari lumpur ke arah utara, sementara layang-layang pengamat bambu dan nipah melayang tenang di atas Stasiun Panggung."
+      },
+      {
+        "id": "sec-use",
+        "badge": "Pengayaan · Kesehatan sebagai Alat",
+        "title": "Dua Burung Menolak Jalan Pintas Selamanya",
+        "analogy": "Setelah perbaikan, seorang teknisi dari kota bertanya apakah tidak lebih praktis kalau mesin diberi aturan tambahan: dari \"ada burung yang sudah berangkat\" boleh disimpulkan \"semua sudah berangkat\", asal dipakai hati-hati. Nurul tidak perlu mencoba semua derivasi untuk menolaknya. Ia menggambar dua burung di papan: satu sudah berangkat, satu belum. Di hamparan kecil itu, syaratnya terjadi tetapi hasilnya tidak. \"Mesin yang sehat tak akan pernah bisa menurunkan ini,\" katanya, \"dan mesin yang bisa menurunkannya tidak sehat.\"",
+        "explanation": "Bagian ini pengayaan di luar naskah. Teorema Kesehatan berbunyi: terturunkan membawa valid. Kontraposisinya: bila sebuah sekuen tidak valid, ia tidak terturunkan. Jadi untuk menunjukkan bahwa sebuah sekuen tidak terturunkan oleh derivasi apa pun, cukup tunjukkan satu struktur yang tidak memenuhinya.\nContoh: $\\exists x\\, P(x) \\Rightarrow \\forall x\\, P(x)$. Ambil $|\\mathfrak{M}| = \\{k, b\\}$ dan $P^{\\mathfrak{M}} = \\{k\\}$. Maka $\\mathfrak{M} \\vDash \\exists x\\, P(x)$ dan $\\mathfrak{M} \\nvDash \\forall x\\, P(x)$, jadi sekuen itu tidak valid, sehingga $\\exists x\\, P(x) \\nvdash \\forall x\\, P(x)$.\nPerhatikan betapa kuatnya alat ini. Derivasi yang mungkin tak terhingga banyaknya, dan mencoba semuanya mustahil. Satu struktur kecil menutup semua kemungkinan itu sekaligus. Sebaliknya, aturan tambahan yang meloloskan sekuen ini akan membuat sistem tidak sehat.",
+        "formula": "|\\mathfrak{M}| = \\{k, b\\},\\; P^{\\mathfrak{M}} = \\{k\\}: \\quad \\mathfrak{M} \\vDash \\exists x\\, P(x), \\;\\; \\mathfrak{M} \\nvDash \\forall x\\, P(x) \\;\\;\\Longrightarrow\\;\\; \\exists x\\, P(x) \\nvdash \\forall x\\, P(x)",
+        "formulaCaption": "Satu struktur penyangkal menutup semua derivasi yang mungkin."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Arah Sebaliknya",
+        "title": "Apakah Setiap yang Benar Bisa Dicatat?",
+        "analogy": "Pada sore terakhir libur, Nurul ikut Yai Darman pulang ke Sungsang dengan perahu ketek. Di belakang mereka, Stasiun Panggung mengecil menjadi siluet di atas tiang-tiang nibung. Yai Darman bertanya tanpa menoleh: \"Jadi sekarang semua yang dicatat mesin itu benar. Tapi apakah semua yang benar bisa dicatat mesin?\" Nurul tertawa. Itu pertanyaan yang berbeda, dan jawabannya ternyata juga ya, tetapi buktinya jauh lebih panjang daripada dua malam. Di atas mereka, satu kawanan trinil-lumpur melintas rendah ke arah utara.",
+        "explanation": "Kesehatan menjamin satu arah: yang terturunkan pasti valid. Arah sebaliknya, bahwa setiap sekuen yang valid juga terturunkan, disebut kelengkapan. Untuk logika orde pertama, Teorema Kelengkapan dibuktikan oleh Kurt Gödel dalam disertasinya tahun 1929 dan terbit tahun 1930. Bersama-sama, kesehatan dan kelengkapan menyatakan bahwa $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\vDash \\varphi$: bentuk dan makna bertemu tepat.\nCatatan ini pengayaan di luar naskah bagian ini. Di dalam bab ini sendiri, dua bagian berikutnya menambah identitas: sekuen awal $\\;\\Rightarrow t = t$ untuk term tertutup $t$ dan aturan $=$ yang mengganti $t_1$ dengan $t_2$ di sisi kanan bila $t_1 = t_2$ ada di kiri, lalu bukti bahwa kesehatan tetap terjaga.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\underset{\\text{kelengkapan}}{\\overset{\\text{kesehatan}}{\\rightleftarrows}}\\; \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Kesehatan dari kiri ke kanan; kelengkapan dari kanan ke kiri."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Cincin yang Belum Bernama",
+    "subtitle": "Sebuah cerpen tentang mesin yang menurunkan catatan tentang burung di muara Sungai Sembilang, satu kesimpulan keliru yang hampir mengizinkan kapal keruk masuk terlalu cepat, dan seorang siswi dari Sungsang yang membuktikan bahwa mesin yang sudah diperbaiki tak akan pernah keliru lagi",
+    "setting": "Semenanjung Banyuasin, Sumatera Selatan, pada masa yang tidak jauh dari sekarang: dataran lumpur yang terbentang berkilometer saat air surut di muara Sungai Sembilang, kawasan Taman Nasional Berbak dan Sembilang; hutan bakau dan nipah yang rapat; kampung nelayan di atas tiang; Stasiun Panggung, rumah penelitian beratap nipah di atas tiang-tiang nibung, dengan panel surya di bawah atapnya dan layang-layang pengamat dari bambu yang diterbangkan dari beranda; perahu ketek yang menghubungkannya dengan Sungsang; dan puluhan ribu burung pantai musim utara yang singgah dari September sampai April sebelum terbang kembali ke tempat berbiaknya.",
+    "backgroundImage": "/images/kesehatan-sekuen-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Kalau air surut di muara Sungai Sembilang, laut seperti ditarik pergi oleh tangan raksasa. Yang tertinggal adalah lumpur kelabu yang berkilau sampai ke cakrawala, dan di atasnya, burung. Puluhan ribu burung pantai yang datang dari utara jauh setiap September, makan sepanjang musim, lalu terbang kembali pada bulan April. Dari beranda Stasiun Panggung, rumah penelitian di atas tiang-tiang nibung yang atap nipahnya menyembunyikan panel surya, Nurul bisa mendengar mereka sebelum melihatnya: riuh ribuan paruh yang menusuk lumpur, seperti hujan yang jatuh ke atas, bukan ke bawah. Ia kelas sebelas di Sungsang, dan ini libur ketiganya magang di stasiun itu.",
+      "Di dalam stasiun bekerja Mesin Catatan, rancangan Bang Ilham, peneliti burung pantai dari Palembang yang sudah enam musim tinggal di muara. Mesin itu menerima catatan lapangan dari para pengamat dan dari layang-layang pengamat yang diterbangkan dari beranda: siapa berbendera di kaki, cincin mana dipasang di burung mana, siapa terlihat di gosong mana. Dari catatan-catatan itu ia menurunkan catatan baru, menurut belasan aturan yang tetap, persis aturan kalkulus sekuen orde pertama yang dipelajari Nurul di sekolah. Setiap catatan keluar sebagai slip kertas dengan dua lajur: syarat di kiri, hasil di kanan. Balai taman nasional memakai slip-slip itu untuk mengambil keputusan.",
+      "Keputusan yang paling ditunggu tahun ini adalah izin kapal keruk. Alur pelayaran di muara harus diperdalam, tetapi Balai menetapkan satu syarat: kapal keruk baru boleh masuk sesudah semua burung musim utara berangkat, supaya mereka tidak kehilangan tempat makan terakhir sebelum perjalanan ribuan kilometer. Pada pagi pertama bulan April, Mesin Catatan mencetak slip tanpa syarat: semua burung musim utara sudah berangkat. Siang itu juga Yai Darman, kakek Nurul, datang ke stasiun dengan perahu keteknya. Ia baru lewat Gosong Panjang waktu subuh. \"Burung masih penuh,\" katanya, \"seperti pasar malam.\"",
+      "Bu Rosmala, kepala resort Sembilang, menghentikan mesin itu hari itu juga. Ia bukan orang yang suka marah. Ia berdiri di depan papan tulis kecil di ruang kerja stasiun dan menulis tiga baris dengan spidol biru. Slip tanpa syarat harus benar di hamparan mana pun. Slip yang syaratnya catatan lapangan harus benar setiap kali catatan lapangan itu benar. Kalau catatan lapangan memang benar, mesin tak boleh menurunkan tabrakan darinya. \"Saya tidak mau tahu mesinnya benar musim ini,\" katanya kepada Bang Ilham. \"Saya mau tahu mesinnya tidak bisa keliru di musim mana pun. Kalau tidak bisa dibuktikan, mesin ini tidak dipakai.\"",
+      "Malam itu Nurul menelusuri slip yang keliru, mundur langkah demi langkah seperti menelusuri jejak kaki burung di lumpur. Ujungnya ia temukan pada Si Kelabu, seekor trinil-lumpur Asia yang bercincin dan berpemancar. Pemancar di punggungnya memang menunjukkan ia sudah di atas laut menuju utara. Mesin mengambil catatan cermin, kalau Si Kelabu sudah berangkat maka Si Kelabu sudah berangkat, lalu memakai aturan untuk-semua kanan dengan nama Si Kelabu, padahal nama itu masih ada di lajur kiri. Hasilnya: kalau Si Kelabu sudah berangkat, semua sudah berangkat. Ditambah kabar pemancar, keluarlah slip yang hampir mengizinkan kapal keruk masuk. Bang Ilham memandang layar lama sekali. \"Syarat variabel eigennya tidak kuperiksa,\" katanya pelan.",
+      "Perbaikannya hanya tiga baris kode. Tetapi Bu Rosmala tidak puas. \"Kemarin kau juga yakin mesinnya benar,\" katanya. \"Bagaimana saya tahu tidak ada kesalahan lain?\" Nurul ingat pelajaran versi proposisional: di sana cukup memeriksa baris-baris tabel. Bang Ilham menggeleng. \"Di sini satu baris tabel adalah satu hamparan utuh: burung siapa saja, siapa berbendera, cincin mana di kaki siapa. Hamparan musim ini cuma satu. Bisa ada hamparan dengan tiga burung, bisa ada hamparan dengan burung yang tak terhingga banyaknya. Tak ada tabel yang muat.\" Maka Nurul menulis rencananya di buku catatan: periksa aturan, bukan slip. Sebuah slip ditepati di satu hamparan bila ada syarat yang gagal atau ada hasil yang terjadi. Slip itu valid bila ditepati di setiap hamparan yang mungkin.",
+      "Ia mulai dari dasar. Slip-slip tertua di buku log adalah catatan cermin, yang syarat dan hasilnya sama. Catatan itu tak bisa ingkar di hamparan mana pun: kalau syaratnya gagal, selesai; kalau syaratnya terjadi, hasilnya terjadi. Lalu pelemahan: menambah syarat atau menambah hasil tidak membuang saksi yang sudah ada. Untuk aturan negasi, konjungsi, disjungsi, dan implikasi, ia membuka buku catatan kelas sebelasnya dan menyalin ulang buktinya, mengganti kata valuasi dengan kata hamparan. Tak satu langkah pun perlu diubah. Di hamparan mana pun, penghubung bekerja persis seperti di tabel. Menjelang tengah malam, Bu Rosmala datang membawa termos teh dan duduk di kursi plastik.",
+      "\"Yang saya takutkan aturan potong,\" kata Bu Rosmala. \"Mesin memakai catatan perantara lalu membuangnya. Bagaimana kalau perantara itu keliru?\" Nurul menggambar dua cabang di papan. Di hamparan tempat perantara itu salah, slip pertama terpaksa ditepati oleh bagian lainnya, sebab perantara itu tertulis di lajur hasilnya. Di hamparan tempat perantara itu benar, slip kedua yang terpaksa ditepati oleh bagian lainnya, sebab perantara itu tertulis di lajur syaratnya. Cabang mana pun yang terjadi, slip akhirnya ditepati. Bu Rosmala memandangi dua cabang itu lama, lalu menuang teh ke dua gelas.",
+      "Lalu aturan untuk-semua kiri. Slip bahan menyebut satu burung, misalnya Si Belang; slip hasil menyebut semua burung di lajur syarat. Nurul memeriksanya di hamparan sembarang. Kalau Si Belang tidak punya sifat yang disebut, kata semua di syarat slip baru pasti salah, sebab Si Belang ada di hamparan itu. Satu burung yang membantah sudah cukup. Kalau Si Belang punya sifat itu, slip bahan sudah menyediakan saksinya sendiri, dan saksi itu ikut tertulis di slip baru. \"Ini mudah karena setiap nama menunjuk burung yang ada,\" kata Nurul. Bang Ilham mengangguk. Di orde pertama, setiap nama menunjuk sesuatu di domain.",
+      "Aturan untuk-semua kanan memakan waktu paling lama. Bang Ilham membuka laci mejanya: deretan cincin kaki logam, sebagian sudah dipakai dan kodenya tertulis di buku log. Satu cincin di tengah belum pernah dipasang dan kodenya belum muncul di catatan mana pun. \"Cincin yang belum bernama,\" katanya. Nurul memegang cincin itu dan membayangkan memasangnya di kaki burung pertama yang ia temui di hamparan, lalu melepasnya dan memasangnya di burung kedua, lalu ketiga. Setiap kali cincin itu pindah, ia memeriksa slip-slip lain. Tak satu pun berubah, sebab tak satu pun menyebut cincin itu. Hamparan dengan cincin di kaki burung ketiga hanyalah hamparan yang sama ditambah satu keterangan kecil. Dan di sana, slip bahan yang valid tetap harus ditepati.",
+      "Syarat-syarat di lajur kiri tetap terjadi dan hasil-hasil lain tetap tidak terjadi, jadi satu-satunya saksi yang tersisa adalah pemakai cincin itu sendiri: ia punya sifat yang disebut. Tinggal satu langkah, dan langkah ini membuat Nurul membuka ulang bab semantik sampai lewat tengah malam. Pemakai cincin dan burung ketiga adalah benda yang sama. Sifat yang dibicarakan tidak menyebut cincin itu sama sekali. Maka melepas cincin tidak mengubah apa-apa: burung ketiga punya sifat itu di hamparan asal. Dan karena burung ketiga diambil sembarang, sifat itu dimiliki setiap burung. Kata semua di lajur hasil terbukti. Bang Ilham sudah tertidur di kursi, kepalanya bersandar pada gulungan slip.",
+      "Pagi harinya Nurul menjelaskan kepada Bu Rosmala mengapa versi pertama mesin keliru. Cincin Si Kelabu bukan cincin yang belum bernama. Namanya tertulis di lajur syarat. Memindahkannya ke burung lain akan mengubah benar-salahnya syarat itu, dan seluruh langkah pemindahan runtuh di situ. Ia menggambar dua bulatan di papan: Si Kelabu yang sudah berangkat dan Si Belang yang belum. \"Di hamparan sekecil ini, slip 'kalau Si Kelabu berangkat, semua berangkat' sudah ingkar,\" katanya. \"Syarat variabel eigen itu bukan hiasan. Tanpanya, mesin bisa mengubah kabar tentang satu burung menjadi kabar tentang semua burung.\"",
+      "Di buku catatannya, Nurul menemukan secarik kertas bertulisan tangan Bang Ilham: negasi kanan, disjungsi kiri, ada kanan, ada kiri, kerjakan sendiri. Tiga yang pertama selesai sebelum sarapan. Yang keempat, aturan ada di kiri, ternyata saudara kembar aturan untuk-semua kanan. Kalau di suatu hamparan ada burung yang punya sifat itu, pasang cincin yang belum bernama di kakinya. Slip bahan berbicara tentang pemakai cincin, dan karena cincin itu tak disebut di tempat lain, hamparan dengan cincin terpasang membuat semua syarat terjadi dan semua hasil gagal. Itu mustahil, sebab slip bahan valid. Jadi di hamparan tempat syarat lainnya terjadi dan hasil lainnya gagal, tak ada burung yang punya sifat itu.",
+      "Siang itu Bu Rosmala mencoret tiga baris di papannya satu per satu. Slip tanpa syarat ditepati di setiap hamparan, sebab tak ada syarat yang bisa gagal. Slip yang syaratnya catatan lapangan ditepati di setiap hamparan tempat catatan lapangan itu benar. Dan kalau catatan lapangan benar di hamparan sungguhan, tabrakan tak mungkin diturunkan, sebab slip tabrakan menuntut ada catatan yang salah di setiap hamparan, termasuk yang sungguhan. Seorang teknisi dari kota sempat mengusulkan aturan praktis: dari ada yang berangkat, simpulkan semua berangkat. Nurul cukup menunjuk dua bulatan di papan. Teknisi itu tertawa dan menghapus usulannya sendiri.",
+      "Kapal keruk masuk tiga minggu kemudian, sesudah para pengamat mencatat gosong demi gosong kosong, dan sesudah mesin yang sudah sehat menurunkan kesimpulannya dari catatan-catatan itu, bukan dari satu burung berpemancar. Pada sore terakhir libur, Nurul pulang ke Sungsang dengan perahu Yai Darman. Di belakang mereka Stasiun Panggung mengecil menjadi siluet di atas tiang nibung, dan satu layang-layang pengamat masih melayang di atasnya. Di saku Nurul ada cincin yang belum bernama, hadiah dari Bang Ilham. \"Jadi semua yang dicatat mesin itu benar,\" kata Yai Darman. \"Tapi apa semua yang benar bisa dicatat mesin?\" Nurul tertawa. Itu pertanyaan untuk libur berikutnya."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/kesehatan-sekuen-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Nurul dan Bang Ilham di ruang kerja Stasiun Panggung, di depan papan tulis berisi dua bulatan burung dan gulungan slip catatan, sementara di luar jendela hamparan lumpur memantulkan senja.",
+        "quote": "Satu baris tabel di sini adalah satu hamparan utuh, dan hamparan yang mungkin tak ada habisnya."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/kesehatan-sekuen-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Lewat tengah malam: Nurul memegang cincin logam yang belum bernama di bawah lampu meja, Bang Ilham tertidur di kursi, dan di luar, lampu-lampu perahu berkelip di muara.",
+        "quote": "Pindahkan cincinnya ke burung mana saja; catatan lain tak bergeming, sebab tak satu pun menyebutnya."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Mesin Catatan yang menurunkan slip baru dari slip lama menurut belasan aturan tetap",
+        "texConcept": "Kalkulus sekuen orde pertama sebagai sistem derivasi",
+        "formula": "\\mathbf{LK}",
+        "explanation": "Mesin bekerja murni dengan bentuk, seperti aturan-aturan LK."
+      },
+      {
+        "storyElement": "Slip dua lajur: syarat di kiri, hasil di kanan",
+        "texConcept": "Sekuen berisi kalimat",
+        "formula": "\\Gamma \\Rightarrow \\Delta",
+        "explanation": "Anteseden di kiri, suksedens di kanan; semua anggotanya kalimat tanpa variabel bebas."
+      },
+      {
+        "storyElement": "Satu hamparan yang mungkin: burung siapa saja, siapa berbendera, cincin mana di kaki siapa",
+        "texConcept": "Struktur",
+        "formula": "\\mathfrak{M}",
+        "explanation": "Domain beserta tafsiran setiap konstanta dan predikat."
+      },
+      {
+        "storyElement": "Slip ditepati di satu hamparan: ada syarat yang gagal atau ada hasil yang terjadi",
+        "texConcept": "Struktur memenuhi sekuen",
+        "formula": "\\exists \\varphi \\in \\Gamma\\; \\mathfrak{M} \\nvDash \\varphi \\text{ atau } \\exists \\varphi \\in \\Delta\\; \\mathfrak{M} \\vDash \\varphi",
+        "explanation": "Satu saksi di salah satu sisi sudah cukup."
+      },
+      {
+        "storyElement": "Slip yang ditepati di setiap hamparan yang mungkin, termasuk musim yang belum pernah dilihat",
+        "texConcept": "Sekuen valid",
+        "explanation": "Valid berarti dipenuhi setiap struktur."
+      },
+      {
+        "storyElement": "Hamparan yang tak ada habisnya, tak muat di tabel",
+        "texConcept": "Struktur tak terhingga banyaknya",
+        "explanation": "Kevalidan orde pertama tidak bisa diperiksa dengan mendaftar semua struktur; buktilah jalannya."
+      },
+      {
+        "storyElement": "Janji Nurul: setiap slip dari mesin ditepati di setiap hamparan",
+        "texConcept": "Teorema Kesehatan",
+        "formula": "\\mathbf{LK} \\text{ menurunkan } \\Theta \\Rightarrow \\Xi \\Longrightarrow \\Theta \\Rightarrow \\Xi \\text{ valid}",
+        "explanation": "Yang terturunkan pasti valid."
+      },
+      {
+        "storyElement": "Memeriksa aturan, bukan slip; mulai dari slip tertua",
+        "texConcept": "Induksi pada banyaknya inferensi",
+        "explanation": "Kasus dasar sekuen awal, langkah induksi menurut inferensi terbawah."
+      },
+      {
+        "storyElement": "Catatan cermin: kalau Si Kelabu sudah berangkat, Si Kelabu sudah berangkat",
+        "texConcept": "Sekuen awal",
+        "formula": "\\varphi \\Rightarrow \\varphi",
+        "explanation": "Valid karena setiap struktur membuat φ salah atau benar."
+      },
+      {
+        "storyElement": "Buku catatan kelas sebelas yang disalin ulang dengan kata hamparan",
+        "texConcept": "Kasus penghubung dan pelemahan",
+        "explanation": "Buktinya sama dengan versi proposisional, valuasi diganti struktur."
+      },
+      {
+        "storyElement": "Dua cabang di papan untuk catatan perantara yang dibuang",
+        "texConcept": "Kasus potong",
+        "formula": "\\mathfrak{M} \\nvDash \\varphi \\text{ atau } \\mathfrak{M} \\vDash \\varphi",
+        "explanation": "Bagi kasus menurut formula potong; tiap cabang memberi saksi untuk kesimpulan."
+      },
+      {
+        "storyElement": "Si Belang yang membantah kata semua",
+        "texConcept": "Kasus untuk-semua kiri",
+        "formula": "\\forall x\\, \\varphi(x) \\vDash \\varphi(t)",
+        "explanation": "Bila φ(t) salah, ∀x φ(x) salah, untuk term tertutup t."
+      },
+      {
+        "storyElement": "Cincin yang belum bernama, kodenya tak tertulis di catatan mana pun",
+        "texConcept": "Variabel eigen dan syaratnya",
+        "formula": "a \\notin \\varphi(x), \\Gamma, \\Delta",
+        "explanation": "Konstanta a di ∀R tidak muncul di sekuen bawah."
+      },
+      {
+        "storyElement": "Memindahkan cincin ke burung mana saja tanpa mengubah slip lain",
+        "texConcept": "Struktur M′ dan ekstensionalitas",
+        "formula": "a^{\\mathfrak{M}'} = s(x)",
+        "explanation": "Karena a tak muncul di Γ, Δ, keduanya tak berubah di M′."
+      },
+      {
+        "storyElement": "Pemakai cincin dan burung ketiga adalah benda yang sama; melepas cincin tak mengubah apa-apa",
+        "texConcept": "Kembali dari M′ ke M",
+        "formula": "\\mathfrak{M}' \\vDash \\varphi(a) \\Longrightarrow \\mathfrak{M} \\vDash \\varphi(x)\\,[s]",
+        "explanation": "Keterpenuhan kalimat, proposisi substitusi, lalu ekstensionalitas."
+      },
+      {
+        "storyElement": "Cincin Si Kelabu yang tertulis di lajur syarat; slip yang hampir mengizinkan kapal keruk",
+        "texConcept": "Pelanggaran syarat variabel eigen",
+        "formula": "P(a) \\Rightarrow \\forall x\\, P(x)",
+        "explanation": "Tanpa syarat itu, sistem menurunkan sekuen yang tidak valid."
+      },
+      {
+        "storyElement": "Tiga baris di papan Bu Rosmala yang dicoret satu per satu",
+        "texConcept": "Tiga akibat Teorema Kesehatan",
+        "formula": "\\vdash \\varphi \\Rightarrow \\vDash \\varphi; \\; \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi; \\; \\text{terpenuhkan} \\Rightarrow \\text{konsisten}",
+        "explanation": "Ketiganya dipetik langsung dari teorema."
+      },
+      {
+        "storyElement": "Dua bulatan di papan yang menolak usul teknisi",
+        "texConcept": "Struktur penyangkal (pengayaan)",
+        "formula": "\\exists x\\, P(x) \\nvdash \\forall x\\, P(x)",
+        "explanation": "Satu struktur yang tidak memenuhi sekuen membuktikan sekuen itu tak terturunkan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Gelang Nipah Tanpa Pemilik",
+    "subtitle": "Dongeng ceria tentang tembakul yang suka berteriak terlalu cepat, kepiting biola yang teliti, trinil kecil yang hendak terbang jauh, dan bangau bluwok tua yang tahu kapan kita boleh berkata semua",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Melihat satu teman pergi belum berarti semua teman pergi. Kita baru boleh berkata semua kalau alasan kita berlaku untuk siapa saja, tanpa perlu tahu siapa dia. Dan kalau kita mulai dari yang pasti benar, lalu melangkah dengan cara yang tak pernah mengubah benar menjadi salah, ucapan kita akan selalu jujur.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Permainan Kalimat Jujur",
+        "text": "Di hamparan lumpur dekat muara, ketika air surut, hewan-hewan berkumpul di sekitar Bangau Bluwok Tua. \"Ayo bermain kalimat jujur,\" kata Bangau sambil mengibaskan sayap putih berujung hitamnya. \"Aturannya dua. Mulailah dari kalimat yang pasti benar. Dan kalau membuat kalimat baru, pakailah cara yang tidak pernah mengubah kalimat benar menjadi salah.\" Tembakul melompat-lompat di lumpur. Kepiting Biola melambaikan capit besarnya. Trinil Kecil mengangguk-angguk.",
+        "image": "/images/kesehatan-sekuen-orde-pertama/fabel-1.webp",
+        "parentTip": "Bangau sedang membuat aturan untuk sebuah sistem. Dalam logika, cara membuat kalimat baru yang tidak pernah mengubah benar menjadi salah disebut aturan yang sehat."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Tembakul Berteriak Terlalu Cepat",
+        "text": "Tiba-tiba Trinil Kecil mengepakkan sayap dan terbang tinggi ke arah laut. \"Lihat! Lihat!\" teriak Tembakul sambil melompat tinggi. \"Semua burung sudah pergi!\" Kepiting Biola berjalan miring ke tepi gosong dan menunjuk dengan capitnya. Di sana masih ada banyak sekali burung yang sedang mematuk-matuk lumpur. \"Yang terbang baru satu, Tembakul,\" katanya pelan. Tembakul menggaruk kepalanya dengan sirip. Bangau Bluwok tersenyum. \"Satu yang terbang belum berarti semua yang terbang.\"",
+        "image": "/images/kesehatan-sekuen-orde-pertama/fabel-2.webp",
+        "parentTip": "Tembakul melompat dari satu contoh ke kesimpulan tentang semua. Ajak anak mencari contoh lain: satu teman memakai topi merah, apakah semua teman memakai topi merah?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Gelang Nipah Tanpa Pemilik",
+        "text": "Bangau Bluwok memetik sehelai daun nipah dan menganyamnya menjadi gelang kecil. \"Gelang ini belum punya pemilik,\" katanya. \"Tidak ada yang namanya tertulis di sini.\" Lalu ia memejamkan mata. \"Aku akan memakaikan gelang ini pada siapa saja, tanpa melihat. Kalau aku bisa menunjukkan bahwa pemakai gelang pasti punya suatu sifat, tanpa perlu tahu siapa dia, maka semua di hamparan ini punya sifat itu.\" Hewan-hewan saling pandang dengan penasaran.",
+        "image": "/images/kesehatan-sekuen-orde-pertama/fabel-3.webp",
+        "parentTip": "Gelang tanpa pemilik ini seperti nama segar dalam logika: nama yang belum dipakai untuk apa pun, sehingga boleh menunjuk siapa saja."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Siapa pun Pemakainya",
+        "text": "\"Aku punya kalimat,\" kata Bangau. \"Semua yang tinggal di hamparan ini kakinya basah ketika air pasang.\" Ia memakaikan gelang sambil memejam. Gelang itu jatuh di capit Kepiting Biola. \"Air pasang menutupi seluruh hamparan,\" kata Bangau. \"Pemakai gelang tinggal di hamparan. Jadi kaki pemakai gelang basah.\" Ia memindahkan gelang ke sirip Tembakul, lalu ke kaki seekor burung. Alasannya tetap sama, tak berubah sedikit pun. \"Aku tak pernah memakai siapa dia. Jadi kalimatku benar untuk semua.\"",
+        "image": "/images/kesehatan-sekuen-orde-pertama/fabel-4.webp",
+        "parentTip": "Alasan Bangau tidak bergantung pada siapa pemakai gelang. Karena itu kesimpulannya berlaku untuk semua. Inilah inti aturan untuk-semua yang dibuktikan sehat di topik ini."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Kata Semua yang Jujur",
+        "text": "Tembakul mencoba. \"Pemakai gelang sudah terbang pergi!\" Gelang itu sedang dipakai Kepiting Biola, yang masih berdiri di depannya sambil tertawa. \"Aku tidak bisa terbang,\" kata Kepiting. Tembakul ikut tertawa. Ia tahu sekarang: ia hanya tahu tentang Trinil Kecil, bukan tentang siapa pun pemakai gelang. Sore itu mereka bermain lagi, dan setiap kalimat tentang semua selalu jujur. Ketika burung-burung akhirnya terbang bersama ke utara, mereka semua melambai dari lumpur.",
+        "image": "/images/kesehatan-sekuen-orde-pertama/fabel-5.webp",
+        "parentTip": "Kalimat Tembakul gagal karena alasannya bergantung pada satu teman tertentu. Dalam logika, syarat variabel eigen mencegah kesalahan seperti ini sehingga sistem bukti tetap sehat."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Cincin di Muara",
+    "subtitle": "Sepuluh bait pantun tentang catatan yang ditepati di setiap hamparan, catatan cermin, cincin yang belum bernama, dan satu nama yang tak boleh dijadikan semua, dari muara Sungai Sembilang",
+    "image": "/images/kesehatan-sekuen-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Air surut di muara Sembilang,",
+          "Burung turun menusuk lumpur;",
+          "Mesin menurun catatan panjang,",
+          "Satu keliru, semua kabur."
+        ]
+      },
+      {
+        "lines": [
+          "Perahu ketek pulang ke Sungsang,",
+          "Membawa udang sekeranjang penuh;",
+          "Satu syarat gagal, slip pun tenang,",
+          "Atau satu hasil terjadi utuh."
+        ]
+      },
+      {
+        "lines": [
+          "Nipah dianyam menjadi atap,",
+          "Tiang nibung tegak berbaris;",
+          "Di setiap hamparan slip tetap,",
+          "Barulah valid, tak bisa ditepis."
+        ]
+      },
+      {
+        "lines": [
+          "Layang-layang terbang ke awan,",
+          "Rangkanya bambu, sayapnya daun;",
+          "Hamparan yang mungkin tak terbilang, kawan,",
+          "Tabel tak muat walau bertahun."
+        ]
+      },
+      {
+        "lines": [
+          "Bangau bluwok berdiri sendiri,",
+          "Bayangnya jatuh di air tenang;",
+          "Catatan cermin pangkal sejati,",
+          "Syarat dan hasil sama dipandang."
+        ]
+      },
+      {
+        "lines": [
+          "Kapal keruk menunggu di kuala,",
+          "Menanti burung terbang ke utara;",
+          "Perantara dipotong tak jadi bala,",
+          "Dua cabangnya sama terjaga."
+        ]
+      },
+      {
+        "lines": [
+          "Gajahan melengkung paruhnya panjang,",
+          "Mencari cacing di gosong timur;",
+          "Satu yang bernama tak ikut, sayang,",
+          "Kata semua pun tumbang dan gugur."
+        ]
+      },
+      {
+        "lines": [
+          "Cincin logam di dalam laci,",
+          "Belum bernama, belum bertuan;",
+          "Pasang di kaki burung mana pun nanti,",
+          "Catatan lain tak berubah haluan."
+        ]
+      },
+      {
+        "lines": [
+          "Si Kelabu terbang membawa pemancar,",
+          "Melintas laut di subuh hari;",
+          "Namanya tercatat, jangan diumbar",
+          "Menjadi semua yang menipu diri."
+        ]
+      },
+      {
+        "lines": [
+          "Pulang ke Sungsang menjelang petang,",
+          "Yai bertanya di buritan perahu;",
+          "Yang dicatat mesin pasti terang,",
+          "Yang benar semua, tercatatkah begitu?"
+        ]
+      }
+    ],
+    "literaryNote": "Sajak ini memakai bentuk pantun, puisi lisan Melayu yang hidup di sepanjang pesisir Sumatera, termasuk di kampung-kampung nelayan Banyuasin. Setiap bait terdiri atas empat larik bersajak a-b-a-b: dua larik pertama adalah sampiran yang melukiskan alam sekitar, dua larik terakhir adalah isi yang membawa maksud. Bentuk ini dipilih karena pantun sendiri bekerja seperti sekuen: dua bagian yang dipisahkan, dan hubungan di antara keduanya baru terasa ketika dibaca utuh. Sampirannya diambil dari muara Sungai Sembilang: air surut, lumpur, perahu ketek, nipah dan nibung, layang-layang pengamat, bangau bluwok, gajahan, kapal keruk, dan Si Kelabu yang berpemancar. Berturut-turut isinya membawa satu gagasan: mengapa satu langkah keliru merusak semua catatan; definisi struktur yang memenuhi sekuen; sekuen valid; tak adanya tabel untuk semua struktur; sekuen awal $\\varphi \\Rightarrow \\varphi$; aturan potong; kasus $\\forall\\mathrm{L}$; nama segar di kasus $\\forall\\mathrm{R}$; pelanggaran syarat variabel eigen; dan pertanyaan kelengkapan yang menunggu di bab lain."
+  },
+  "verse": {
+    "surahTitle": "Cincin yang Belum Bernama",
+    "subtitle": "Sembilan ayat alegoris tentang mesin yang hanya mengenal bentuk, hamparan yang tak terbilang, nama yang belum dipakai siapa pun, dan jaminan yang dipetik darinya",
+    "invocation": "Dengan kesabaran seorang pengamat yang menghitung burung satu per satu di lumpur, dan kerendahan hati seorang yang tahu bahwa hamparan yang mungkin jauh lebih banyak daripada hamparan yang pernah ia lihat.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah mesin yang menurunkan catatan dari catatan. Sesungguhnya ia tidak mengenal burung dan lumpur; ia hanya mengenal bentuk.",
+        "gloss": "Kalkulus sekuen $\\mathbf{LK}$ bekerja murni dengan bentuk sekuen, tanpa melihat struktur mana pun."
+      },
+      {
+        "number": 2,
+        "text": "Dan hamparan yang mungkin tidaklah terbilang. Ada yang sempit dengan tiga ekor burung, ada yang luas tanpa ujung, dan tak satu tabel pun sanggup memuat semuanya.",
+        "gloss": "Struktur ada tak terhingga banyaknya dan domainnya boleh sebesar apa pun; kevalidan tak bisa diperiksa dengan mendaftar."
+      },
+      {
+        "number": 3,
+        "text": "Sebuah catatan ditepati di satu hamparan bila satu syaratnya gagal atau satu hasilnya terjadi. Dan catatan itu lurus bila ditepati di setiap hamparan, yang terlihat maupun yang belum.",
+        "gloss": "$\\mathfrak{M}$ memenuhi $\\Gamma \\Rightarrow \\Delta$ bila ada kalimat salah di $\\Gamma$ atau kalimat benar di $\\Delta$; sekuen valid bila setiap struktur memenuhinya."
+      },
+      {
+        "number": 4,
+        "text": "Bermula dari cermin: apa yang terjadi, terjadilah. Tiada hamparan yang mendustakannya.",
+        "gloss": "Sekuen awal $\\varphi \\Rightarrow \\varphi$ valid."
+      },
+      {
+        "number": 5,
+        "text": "Bila satu yang bernama tak menyandang sifat itu, maka kata semua di sisi syarat telah gugur dengan sendirinya.",
+        "gloss": "Kasus $\\forall\\mathrm{L}$: bila $\\mathfrak{M} \\nvDash \\varphi(t)$ maka $\\mathfrak{M} \\nvDash \\forall x\\, \\varphi(x)$."
+      },
+      {
+        "number": 6,
+        "text": "Dan ambillah nama yang belum disebut di mana pun. Pasangkan ia pada siapa saja yang kau kehendaki; tiada catatan lain yang bergeser karenanya.",
+        "gloss": "Kasus $\\forall\\mathrm{R}$: konstanta $a$ tak muncul di $\\Gamma, \\Delta, \\varphi(x)$, sehingga struktur $\\mathfrak{M}'$ dengan $a^{\\mathfrak{M}'} = s(x)$ tidak mengubah $\\Gamma$ dan $\\Delta$."
+      },
+      {
+        "number": 7,
+        "text": "Apa yang benar bagi penyandang nama itu, benar pula bagi siapa pun yang menyandangnya. Maka benarlah ia bagi semua.",
+        "gloss": "$\\mathfrak{M}' \\vDash \\varphi(a)$ membawa $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$ untuk setiap $s$, jadi $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$."
+      },
+      {
+        "number": 8,
+        "text": "Celakalah yang menjadikan satu nama yang telah tercatat sebagai saksi bagi semua. Sesungguhnya satu yang terbang belum tentu semua yang terbang.",
+        "gloss": "Tanpa syarat variabel eigen, $P(a) \\Rightarrow \\forall x\\, P(x)$ dan $\\exists x\\, \\varphi(x) \\Rightarrow \\forall x\\, \\varphi(x)$ bisa diturunkan, padahal tidak valid."
+      },
+      {
+        "number": 9,
+        "text": "Maka petiklah tiga buahnya: yang ditetapkan tanpa syarat lurus di setiap hamparan; yang disimpulkan dari kesaksian lurus di mana kesaksian itu lurus; dan hamparan yang nyata tak akan pernah melahirkan tabrakan.",
+        "gloss": "Bila $\\vdash \\varphi$ maka $\\varphi$ valid; bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$; bila $\\Gamma$ terpenuhkan maka $\\Gamma$ konsisten."
+      }
+    ],
+    "closingReflection": "Ada keyakinan yang dibangun dengan melihat, dan ada keyakinan yang dibangun dengan memeriksa cara kita menyimpulkan. Yang pertama terikat pada hamparan yang kebetulan ada di depan mata. Yang kedua berlaku juga bagi hamparan yang tak akan pernah kita lihat. Barangkali begitu pula keadilan dalam berkata semua: ucapan tentang semua orang baru jujur bila alasannya tidak bergantung pada siapa orangnya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Satu Nama Mewakili Semua?",
+    "setting": "Di beranda Stasiun Panggung di muara Sungai Sembilang, saat air mulai surut dan ribuan burung pantai turun ke lumpur, sementara sebuah layang-layang pengamat bambu melayang tenang di atas atap nipah",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kalkulus sekuen orde pertama bekerja hanya dengan bentuk: aturan $\\forall\\mathrm{R}$ tidak tahu benda apa yang ditunjuk konstanta $a$. Lalu apa maksud kita bila berkata sistem ini sehat?",
+        "choices": [
+          {
+            "label": "Sistem itu tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku.",
+            "nextId": "t2",
+            "insight": "Tepat. Kesehatan adalah jaminan keselamatan. Naskah menyebut tiga contoh yang ingin dijamin: setiap kalimat yang terturunkan valid, keterturunan membawa konsekuensi semantik, dan himpunan tak konsisten tak terpenuhkan."
+          },
+          {
+            "label": "Sistem itu bisa menurunkan semua kalimat yang valid.",
+            "nextId": "t2",
+            "insight": "Itu sifat yang lain, kelengkapan. Kesehatan menjaga arah sebaliknya: yang diturunkan pasti valid. Sistem yang tidak sehat justru menurunkan terlalu banyak."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Di versi proposisional, yang menilai sebuah sekuen adalah valuasi. Siapa yang mengambil peran itu di orde pertama, dan kapan ia memenuhi $\\Gamma \\Rightarrow \\Delta$?",
+        "choices": [
+          {
+            "label": "Struktur $\\mathfrak{M}$; ia memenuhi sekuen bila $\\mathfrak{M} \\nvDash \\varphi$ untuk suatu $\\varphi \\in \\Gamma$ atau $\\mathfrak{M} \\vDash \\varphi$ untuk suatu $\\varphi \\in \\Delta$.",
+            "nextId": "t3",
+            "insight": "Benar. Karena sekuen berisi kalimat, benar-salahnya di $\\mathfrak{M}$ sudah pasti tanpa penugasan variabel. Satu kalimat salah di kiri atau satu kalimat benar di kanan sudah cukup."
+          },
+          {
+            "label": "Penugasan variabel $s$; ia memenuhi sekuen bila semua formula di $\\Delta$ benar menurut $s$.",
+            "nextId": "t3",
+            "insight": "Penugasan saja tidak memberi arti pada konstanta dan predikat; yang menilai kalimat adalah struktur. Lagi pula sekuen tidak menuntut semua yang di kanan benar, cukup satu, atau ada yang salah di kiri."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Dan kapan sebuah sekuen kita sebut valid? Bisakah kita memeriksanya dengan tabel, seperti dulu?",
+        "choices": [
+          {
+            "label": "Valid bila setiap struktur memenuhinya; tabel tidak cukup karena struktur tak terhingga banyaknya.",
+            "nextId": "t4",
+            "insight": "Tepat. Struktur bisa berdomain berapa saja, berhingga atau tak hingga. Karena itu kita butuh bukti yang berlaku untuk semua struktur sekaligus, dan Teorema Kesehatan adalah bukti semacam itu bagi semua sekuen yang terturunkan."
+          },
+          {
+            "label": "Valid bila struktur yang kita maksud memenuhinya; tabelnya cukup satu baris.",
+            "nextId": "t4",
+            "insight": "Itu terlalu lemah. Satu struktur bisa kebetulan memenuhi sekuen yang keliru di struktur lain. Valid berarti dipenuhi setiap struktur, tanpa kecuali."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Teorema Kesehatan berbunyi: bila $\\mathbf{LK}$ menurunkan $\\Theta \\Rightarrow \\Xi$, sekuen itu valid. Derivasi bisa sepanjang apa pun. Bagaimana kita menaklukkan semuanya?",
+        "choices": [
+          {
+            "label": "Induksi pada banyaknya inferensi: sekuen awal valid, dan setiap aturan membawa premis valid ke kesimpulan valid.",
+            "nextId": "t5",
+            "insight": "Benar. Hipotesis induksinya berlaku untuk setiap derivasi yang lebih pendek, jadi bisa dipakai untuk kedua premis aturan dua premis sekaligus, walaupun panjang derivasinya berbeda."
+          },
+          {
+            "label": "Kita periksa setiap sekuen yang terturunkan satu per satu di semua struktur.",
+            "nextId": "t5",
+            "insight": "Itu tak akan pernah selesai: sekuen terturunkan tak terhingga banyaknya, begitu pula strukturnya. Induksi memindahkan pemeriksaan dari sekuen ke aturan, yang jumlahnya berhingga."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Kasus penghubung, pelemahan, dan potong berjalan seperti di versi proposisional. Sekarang aturan $\\forall\\mathrm{L}$: dari $\\varphi(t), \\Gamma \\Rightarrow \\Delta$ ke $\\forall x\\, \\varphi(x), \\Gamma \\Rightarrow \\Delta$. Bila $\\mathfrak{M} \\nvDash \\varphi(t)$, apa yang terjadi dengan $\\forall x\\, \\varphi(x)$?",
+        "choices": [
+          {
+            "label": "Ia juga salah di $\\mathfrak{M}$, sebab $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$ untuk term tertutup $t$.",
+            "nextId": "t6",
+            "insight": "Tepat. Benda yang ditunjuk $t$ adalah anggota domain yang membantah kata semua. Maka $\\forall x\\, \\varphi(x)$ menjadi saksi salah di sisi kiri kesimpulan."
+          },
+          {
+            "label": "Belum tentu; mungkin $\\forall x\\, \\varphi(x)$ tetap benar walau $\\varphi(t)$ salah.",
+            "nextId": "t6",
+            "insight": "Di logika orde pertama yang kita pakai, setiap term tertutup menunjuk suatu anggota domain. Jadi bila $\\varphi$ gagal untuk benda itu, kata semua pasti gagal."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Kini kasus yang paling khas: $\\forall\\mathrm{R}$, dari $\\Gamma \\Rightarrow \\Delta, \\varphi(a)$ ke $\\Gamma \\Rightarrow \\Delta, \\forall x\\, \\varphi(x)$. Syarat apa yang dikenakan pada $a$?",
+        "choices": [
+          {
+            "label": "$a$ tidak boleh muncul di $\\varphi(x)$, $\\Gamma$, atau $\\Delta$: syarat variabel eigen.",
+            "nextId": "t7",
+            "insight": "Benar. Naskah menyebut $a$ variabel eigen walaupun ia konstanta, karena alasan sejarah. Syarat ini yang akan memikul seluruh bukti kasus ini."
+          },
+          {
+            "label": "$a$ harus menunjuk benda yang istimewa, misalnya yang terbesar di domain.",
+            "nextId": "t7",
+            "insight": "Justru sebaliknya. Yang dibutuhkan adalah nama yang tidak istimewa sama sekali: nama yang tak disebut di mana pun, sehingga boleh ditafsirkan sebagai benda mana saja."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Andaikan $\\mathfrak{M}$ membuat semua kalimat di $\\Gamma$ benar dan semua kalimat di $\\Delta$ salah. Kita ingin $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$. Apa yang cukup kita tunjukkan?",
+        "choices": [
+          {
+            "label": "Bahwa $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$ untuk setiap penugasan variabel $s$.",
+            "nextId": "t8",
+            "insight": "Tepat, menurut proposisi tentang keterpenuhan kuantor dari bab semantik. Jadi kita ambil $s$ sembarang dan bekerja dengan benda $s(x)$."
+          },
+          {
+            "label": "Bahwa $\\mathfrak{M} \\vDash \\varphi(a)$.",
+            "nextId": "t8",
+            "insight": "Itu hanya tentang satu benda, yaitu $a^{\\mathfrak{M}}$. Kita butuh pernyataan tentang setiap benda di domain, dan itulah yang diberikan oleh keterpenuhan $\\varphi(x)$ di bawah setiap penugasan $s$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Ambil $s$ sembarang. Bentuklah $\\mathfrak{M}'$ yang persis seperti $\\mathfrak{M}$ kecuali $a^{\\mathfrak{M}'} = s(x)$. Mengapa $\\mathfrak{M}'$ masih membuat $\\Gamma$ benar dan $\\Delta$ salah?",
+        "choices": [
+          {
+            "label": "Karena $a$ tidak muncul di $\\Gamma$ dan $\\Delta$, dan menurut ekstensionalitas, struktur yang sepakat tentang semua simbol sebuah kalimat sepakat tentang kalimat itu.",
+            "nextId": "t9",
+            "insight": "Benar. Satu-satunya simbol yang ditafsirkan berbeda adalah $a$, dan $a$ tidak hadir di sana. Maka premis yang valid memaksa $\\mathfrak{M}' \\vDash \\varphi(a)$."
+          },
+          {
+            "label": "Karena $\\mathfrak{M}'$ dan $\\mathfrak{M}$ punya domain yang sama.",
+            "nextId": "t9",
+            "insight": "Domain yang sama memang perlu, tetapi belum cukup. Yang menentukan adalah bahwa tafsiran semua simbol yang muncul di $\\Gamma$ dan $\\Delta$ tidak berubah, dan itu benar karena $a$ tidak muncul di sana."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Kita tahu $\\mathfrak{M}' \\vDash \\varphi(a)$. Bagaimana kita sampai ke $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$?",
+        "choices": [
+          {
+            "label": "$\\varphi(a)$ kalimat, jadi $\\mathfrak{M}' \\vDash \\varphi(a)\\,[s]$; karena $a^{\\mathfrak{M}'} = s(x)$, proposisi substitusi memberi $\\mathfrak{M}' \\vDash \\varphi(x)\\,[s]$; karena $a$ tak muncul di $\\varphi(x)$, ekstensionalitas memberi $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$.",
+            "nextId": "t10",
+            "insight": "Tepat sekali. Tiga langkah, tiga alat dari bab semantik. Karena $s$ sembarang, $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$."
+          },
+          {
+            "label": "Langsung saja: $\\mathfrak{M}'$ dan $\\mathfrak{M}$ sama.",
+            "nextId": "t10",
+            "insight": "Keduanya tidak sama: tafsiran $a$ berbeda. Yang benar, keduanya sepakat tentang $\\varphi(x)$ karena $a$ tak muncul di sana. Tetapi sebelum itu kita perlu memindahkan pembicaraan dari $\\varphi(a)$ ke $\\varphi(x)\\,[s]$ lewat proposisi substitusi."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Andaikan syarat variabel eigen dilanggar. Dari $P(a) \\Rightarrow P(a)$ kita peroleh $P(a) \\Rightarrow \\forall x\\, P(x)$. Apakah sekuen itu valid?",
+        "choices": [
+          {
+            "label": "Tidak. Struktur dengan dua benda, hanya satu di $P^{\\mathfrak{M}}$ dan $a$ menunjuk yang itu, tidak memenuhinya.",
+            "nextId": "t11",
+            "insight": "Benar. Di sinilah bukti runtuh: menggeser $a^{\\mathfrak{M}'}$ ke benda lain mengubah benar-salahnya $P(a)$ di kiri. Syarat variabel eigen ada untuk menjaga kesehatan."
+          },
+          {
+            "label": "Ya, sebab sekuen awalnya valid.",
+            "nextId": "t11",
+            "insight": "Premis yang valid tidak menolong bila aturannya sendiri tidak sehat. Dengan dua benda, satu berbendera dan satu tidak, syarat $P(a)$ benar tetapi $\\forall x\\, P(x)$ salah."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bila himpunan kalimat $\\Gamma$ punya struktur yang membuat semuanya benar, apa kata Teorema Kesehatan tentang konsistensinya?",
+        "choices": [
+          {
+            "label": "$\\Gamma$ konsisten: bila tidak, sebuah $\\Gamma_0 \\Rightarrow\\;$ valid terturunkan, dan setiap struktur membuat salah suatu kalimat di $\\Gamma$.",
+            "nextId": "t12",
+            "insight": "Tepat. Inilah cara standar membuktikan konsistensi sebuah teori: tunjukkan satu modelnya."
+          },
+          {
+            "label": "Tidak ada yang bisa dikatakan; konsistensi urusan teori bukti, bukan semantik.",
+            "nextId": "t12",
+            "insight": "Justru kesehatan adalah jembatannya. Konsistensi didefinisikan lewat keterturunan, dan kesehatan mengubah keterturunan menjadi kevalidan. Maka terpenuhkan membawa konsisten."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang jaminan bagi seluruh kalkulus sekuen orde pertama. Sebuah struktur memenuhi $\\Gamma \\Rightarrow \\Delta$ bila ada kalimat salah di kiri atau kalimat benar di kanan; sekuen valid bila setiap struktur memenuhinya, dan karena struktur tak terbilang, kevalidan dijamin lewat bukti, bukan tabel. Sekuen awal valid; aturan penghubung, pelemahan, dan potong diperiksa seperti dulu dengan struktur sebagai ganti valuasi. Pada $\\forall\\mathrm{L}$, satu benda bernama yang membantah sudah menggugurkan kata semua. Pada $\\forall\\mathrm{R}$, nama segar $a$ boleh digeser ke benda mana pun tanpa mengubah $\\Gamma$ dan $\\Delta$, sehingga apa yang benar bagi $a$ di setiap pergeseran benar bagi setiap benda. Tanpa syarat variabel eigen, jaminan itu runtuh. Dari teorema ini engkau memetik tiga buah: teorema itu valid, keterturunan membawa konsekuensi semantik, dan himpunan yang terpenuhkan konsisten. Yang tersisa adalah pertanyaan sebaliknya: apakah setiap yang valid bisa diturunkan? Itu kelengkapan, dan ia menunggu di bab lain."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Nurul · Catatan Muara",
+    "authorHandle": "@nurul_muarasembilang",
+    "authorBio": "Kelas sebelas di Sungsang. Magang di Stasiun Panggung Sembilang tiap libur. Cucu nelayan ketek, suka burung pantai, pempek, dan bukti yang berlaku di semua hamparan.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Minggu ini Mesin Catatan di stasiun kami dihentikan. Dia mencetak \"semua burung musim utara sudah berangkat\" padahal Gosong Panjang masih penuh. Kepala resort minta JAMINAN mesinnya tak bisa keliru di hamparan mana pun. Ternyata itu persis TEOREMA KESEHATAN kalkulus sekuen orde pertama. Utas:",
+        "likes": "734",
+        "reposts": "188"
+      },
+      {
+        "index": 2,
+        "text": "1/ Tiap slip = satu sekuen. Kiri = syarat, kanan = hasil. Satu \"hamparan yang mungkin\" = satu STRUKTUR: burung siapa saja, siapa berbendera, cincin mana di kaki siapa. Slip DITEPATI di satu hamparan kalau ada syarat yang salah ATAU ada hasil yang benar. Satu saksi cukup.",
+        "formula": "\\mathfrak{M} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta \\iff \\exists \\varphi \\in \\Gamma\\; \\mathfrak{M} \\nvDash \\varphi \\text{ atau } \\exists \\varphi \\in \\Delta\\; \\mathfrak{M} \\vDash \\varphi",
+        "likes": "402",
+        "reposts": "91",
+        "reply": {
+          "handle": "@yaidarman_ketek",
+          "displayName": "Yai Darman",
+          "time": "4 jam lalu",
+          "text": "Jadi kalau tidak ada burung berbendera, slip 'kalau semua berbendera maka Si Kelabu berbendera' itu tetap dianggap benar? Yai baru tahu.",
+          "nestedReply": {
+            "handle": "@nurul_muarasembilang",
+            "displayName": "Nurul",
+            "time": "4 jam lalu",
+            "text": "Iya Yai, syaratnya gagal, jadi slipnya tidak dilanggar"
+          }
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Slip VALID = ditepati di SETIAP hamparan yang mungkin. Bedanya dengan versi proposisional: di sana cukup cek tabel 2ⁿ baris. Di sini hamparan yang mungkin TAK TERHINGGA (3 burung, sejuta burung, tak terhingga). Nggak ada tabel yang muat. Jadi harus dibuktikan.",
+        "formula": "\\Gamma \\Rightarrow \\Delta \\text{ valid} \\iff \\text{setiap } \\mathfrak{M} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta",
+        "likes": "377",
+        "reposts": "84"
+      },
+      {
+        "index": 4,
+        "text": "3/ Triknya: jangan cek slip, cek ATURAN. Induksi pada banyaknya inferensi. Dasar: catatan cermin φ ⇒ φ jelas valid. Langkah: tiap aturan bawa premis valid ke kesimpulan valid. Aturan penghubung + pelemahan + potong: salin bukti versi proposisional, ganti \"valuasi\" jadi \"struktur\". Beres.",
+        "likes": "318",
+        "reposts": "66"
+      },
+      {
+        "index": 5,
+        "text": "4/ Aturan ∀L itu dari φ(t) di kiri ke ∀x φ(x) di kiri. Kalau di suatu hamparan φ(t) salah, maka ∀x φ(x) juga salah, soalnya benda yang ditunjuk t ada di domain dan dia membantah kata \"semua\". Satu burung membantah = cukup.",
+        "formula": "\\forall x\\, \\varphi(x) \\vDash \\varphi(t)",
+        "likes": "289",
+        "reposts": "57"
+      },
+      {
+        "index": 6,
+        "text": "5/ Aturan ∀R paling seru. Nama a harus SEGAR: tidak muncul di Γ, Δ, atau φ(x). Bayangkan cincin kaki yang kodenya belum ditulis di catatan mana pun. Pasang di burung MANA SAJA → catatan lain nggak berubah. Jadi kalau premis valid, si pemakai cincin pasti punya sifat φ, siapa pun dia → semua punya.",
+        "formula": "\\mathfrak{M}' = \\mathfrak{M} \\text{ kecuali } a^{\\mathfrak{M}'} = s(x)",
+        "likes": "521",
+        "reposts": "133",
+        "reply": {
+          "handle": "@bang_ilham_shorebird",
+          "displayName": "Bang Ilham",
+          "time": "3 jam lalu",
+          "text": "Dan bagian \"catatan lain nggak berubah\" itu namanya ekstensionalitas. Tolong jangan bilang ke Bu Rosmala saya lupa memeriksa syarat itu di versi pertama.",
+          "nestedReply": {
+            "handle": "@nurul_muarasembilang",
+            "displayName": "Nurul",
+            "time": "3 jam lalu",
+            "text": "Bu Rosmala udah baca utas ini Bang"
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Nah, bug mesin kami: dia pakai ∀R dengan nama Si Kelabu, padahal Si Kelabu ada di sisi kiri. Hasilnya \"kalau Si Kelabu berangkat, semua berangkat\". Cek pakai hamparan 2 burung (1 berangkat, 1 belum) → slipnya ingkar. Syarat variabel eigen bukan hiasan!",
+        "formula": "P(a) \\Rightarrow \\forall x\\, P(x) \\;\\; \\text{tidak valid}",
+        "likes": "456",
+        "reposts": "120"
+      },
+      {
+        "index": 8,
+        "text": "7/ Tiga hadiahnya: (1) yang terturunkan tanpa syarat valid, (2) Γ ⊢ φ berarti Γ ⊨ φ, (3) himpunan yang punya struktur pemenuh pasti konsisten. Bonus: satu struktur penyangkal cukup buat buktiin sebuah sekuen TAK terturunkan. Mesin kami sekarang jalan lagi. Kapal keruk sabar menunggu. Burungnya aman.",
+        "formula": "\\vdash \\varphi \\Rightarrow \\varphi \\text{ valid}; \\quad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi; \\quad \\Gamma \\text{ terpenuhkan} \\Rightarrow \\Gamma \\text{ konsisten}",
+        "likes": "612",
+        "reposts": "149"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari muara Sungai Sembilang.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Mesin bukti tidak diperiksa lewat hasilnya, melainkan lewat cara ia menghasilkan.",
+        "resonance": "Teorema Kesehatan dibuktikan dengan induksi pada banyaknya inferensi, aturan demi aturan, bukan dengan memeriksa setiap sekuen yang terturunkan."
+      },
+      {
+        "number": "02",
+        "text": "Hamparan yang pernah kau lihat hanya satu dari hamparan yang tak terbilang.",
+        "resonance": "Struktur ada tak terhingga banyaknya; sekuen valid harus dipenuhi semuanya, bukan hanya struktur yang kita kenal."
+      },
+      {
+        "number": "03",
+        "text": "Satu saksi cukup untuk menepati janji: syarat yang gagal, atau hasil yang terjadi.",
+        "resonance": "$\\mathfrak{M}$ memenuhi $\\Gamma \\Rightarrow \\Delta$ bila ada kalimat salah di $\\Gamma$ atau kalimat benar di $\\Delta$."
+      },
+      {
+        "number": "04",
+        "text": "Satu yang bernama dan menolak sudah cukup untuk menjatuhkan kata semua.",
+        "resonance": "Kasus $\\forall\\mathrm{L}$: bila $\\mathfrak{M} \\nvDash \\varphi(t)$, maka $\\mathfrak{M} \\nvDash \\forall x\\, \\varphi(x)$."
+      },
+      {
+        "number": "05",
+        "text": "Nama yang belum dipakai siapa pun boleh mewakili siapa saja.",
+        "resonance": "Syarat variabel eigen membuat $a$ bisa ditafsirkan ulang sebagai benda mana pun tanpa mengubah $\\Gamma$ dan $\\Delta$."
+      },
+      {
+        "number": "06",
+        "text": "Nama yang sudah tercatat tak boleh dijadikan saksi bagi semua.",
+        "resonance": "Tanpa syarat variabel eigen, $P(a) \\Rightarrow \\forall x\\, P(x)$ bisa diturunkan, padahal tidak valid."
+      },
+      {
+        "number": "07",
+        "text": "Untuk menolak sebuah jalan pintas selamanya, cukup satu dunia kecil yang membantahnya.",
+        "resonance": "Kontraposisi kesehatan: satu struktur penyangkal menunjukkan sebuah sekuen tak terturunkan oleh derivasi apa pun."
+      },
+      {
+        "number": "08",
+        "text": "Yang punya dunia tempat ia benar tak akan pernah bertabrakan dengan dirinya sendiri.",
+        "resonance": "Akibat ketiga Teorema Kesehatan: bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Cincin di Laci dan Satu Burung yang Kubiarkan Bicara untuk Semua",
+    "subtitle": "Catatan batin seorang peneliti burung pantai di Stasiun Panggung Sembilang, dari pagi ketika mesinnya dihentikan sampai sore ketika seorang siswi membawa pulang cincin yang belum bernama",
+    "paragraphs": [
+      "Enam musim aku di muara ini dan aku hafal bunyi lumpur ketika air turun, bunyi yang tak pernah bisa kujelaskan kepada orang Palembang yang bertanya apa enaknya tinggal di rumah panggung tanpa sinyal, dan Mesin Catatan itu kubangun supaya bunyi itu bisa menjadi kalimat, supaya Balai bisa memutuskan sesuatu dari kalimat dan bukan dari perasaanku, dan pagi itu mesinku mencetak semua sudah berangkat, dan Yai Darman datang dengan perahu keteknya dan berkata burung masih penuh seperti pasar malam, dan aku tahu ia benar sebelum aku melihat layar, karena aku juga mendengar lumpur subuh tadi, dan bunyinya masih bunyi ribuan paruh, dan Bu Rosmala menghentikan mesinku tanpa marah sedikit pun, yang justru lebih buruk daripada kalau ia marah.",
+      "Nurul yang menemukannya, bukan aku, anak Sungsang yang kukira cuma akan membantu menyalin slip, ia menelusuri slip itu mundur seperti menelusuri jejak trinil di lumpur dan berhenti pada satu langkah, aturan untuk-semua kanan, dengan nama Si Kelabu, burung yang kupasangi pemancar sendiri dua musim lalu, dan nama itu masih duduk di lajur kiri, dan aku tidak memeriksa syaratnya, tiga baris kode yang kulewatkan karena kupikir aturan itu toh akan dipakai dengan baik, dan itu kalimat yang paling bodoh yang pernah kupikirkan, sebab mesin tidak memakai apa pun dengan baik, mesin hanya memakai bentuk, dan kalau bentuknya mengizinkan satu burung bicara untuk semua burung, mesin akan membiarkannya bicara.",
+      "Malam kedua aku tertidur di kursi dan bangun ketika ia sedang memegang cincin dari laciku di bawah lampu meja, cincin yang kodenya belum pernah kutulis di mana pun, dan ia bilang kalau cincin ini dipindah ke burung mana saja tidak ada catatan lain yang bergeser, dan aku ingat dosenku dulu menyebutnya variabel eigen dan aku tidak pernah benar-benar mengerti kenapa namanya begitu aneh, dan sekarang aku tidak peduli namanya, aku cuma ingin memberinya cincin itu, dan sore ini ia membawanya pulang di saku ketika perahu Yai Darman menjauh, dan mesinku jalan lagi, sehat, katanya, dan untuk pertama kali dalam enam musim aku tidak takut membaca slip berikutnya."
+    ]
+  },
+  "song": {
+    "title": "Cincin Belum Bernama",
+    "artist": "Petik Gitar Muara Sembilang",
+    "album": "Almanak Kalkulus Sekuen Orde Pertama · Lagu Kedua Belas",
+    "tempo": "76 BPM · Petikan gitar tunggal irama Batanghari Sembilan",
+    "keySignature": "D Minor",
+    "coverImage": "/images/kesehatan-sekuen-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#C9A86A",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-A-A",
+        "lines": [
+          "Air surut di muara pagi,",
+          "Lumpur berkilau sampai ke tepi,",
+          "Mesin mencatat dari catatan lagi,",
+          "Satu keliru, rusaklah janji."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-A-A",
+        "lines": [
+          "Cincin belum bernama, pasanglah di mana saja,",
+          "Catatan lain tak bergeser walau sedikit jua,",
+          "Yang benar bagi pemakainya, benar bagi semua,",
+          "Selama namanya segar, tak tercatat di mana-mana."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Satu syarat gagal, janji pun selamat,",
+          "Atau satu hasil terjadi tepat,",
+          "Di setiap hamparan yang mungkin ada,",
+          "Barulah valid namanya, saudara."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Si Kelabu terbang membawa kabar,",
+          "Mesin lama berkata semua sudah bubar,",
+          "Padahal gosong masih penuh suara,",
+          "Satu nama tercatat tak boleh bicara untuk semua."
+        ]
+      },
+      {
+        "label": "Jembatan",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tak ada tabel muat semua hamparan,",
+          "Tiga burung, sejuta, tak berkesudahan,",
+          "Periksa aturan, jangan periksa slip,",
+          "Dari cermin pertama sampai yang paling sulit."
+        ]
+      },
+      {
+        "label": "Reff Akhir",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Cincin belum bernama kubawa pulang ke Sungsang,",
+          "Yang diturunkan mesin kini benar dan terang,",
+          "Yang terpenuhkan tak akan bertabrakan,",
+          "Burung pun terbang di waktunya, tanpa paksaan."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan dengan gaya Batanghari Sembilan, tradisi petikan gitar tunggal dari Sumatera Selatan yang namanya merujuk pada sungai-sungai besar yang mengalir ke Musi. Dalam tradisi ini seorang penyanyi biasanya bermain sendiri, memetik gitar dengan pola berulang yang tenang sambil melantunkan syair yang dekat dengan pantun, tentang rindu, perantauan, dan sungai. Tempo lambat 76 ketukan per menit dipilih agar terdengar seperti air surut yang pelan. Kunci minor memberi warna sendu yang lazim dalam lagu-lagu sejenis, tetapi reff-nya bergerak ke nada yang lebih tinggi ketika sampai pada gagasan utama: cincin yang belum bernama, nama segar yang membuat aturan untuk-semua kanan sehat. Bait ketiga menceritakan kesalahan versi pertama Mesin Catatan, dan jembatannya mengingatkan bahwa di orde pertama tak ada tabel yang muat semua struktur, sehingga yang diperiksa adalah aturan."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Hamparan Lumpur Sembilang",
+    "intro": "Duduklah dengan nyaman, punggung tegak tetapi santai, tangan di pangkuan. Kita akan berdiri di beranda rumah panggung di muara Sungai Sembilang saat air surut, turun ke hamparan lumpur, dan merasakan bagaimana sebuah jaminan dibangun bukan dengan melihat semua hal, tetapi dengan memeriksa cara kita menyimpulkan. Tarik napas pelan tiga kali.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Beranda di Atas Tiang Nibung",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di beranda kayu di atas tiang-tiang nibung. Di bawahmu air sedang surut, pelan sekali, meninggalkan lumpur kelabu yang berkilau sampai jauh. Dengarkan bunyinya: ribuan paruh menusuk lumpur, seperti hujan yang jatuh terbalik. Di atas atap nipah, sebuah layang-layang bambu melayang tenang.",
+        "sensoryCue": "Rasakan papan kayu yang lembap di bawah kakimu dan bau asin lumpur yang naik bersama angin.",
+        "image": "/images/kesehatan-sekuen-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bisakah kita yakin bahwa yang diturunkan sebuah sistem bukti orde pertama selalu benar, di setiap struktur?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Satu Slip, Satu Hamparan",
+        "durationSeconds": 35,
+        "prompt": "Di tanganmu ada selembar slip dengan dua lajur. Di kiri, syarat; di kanan, hasil. Pandanglah hamparan di depanmu dan tanyakan: apakah ada syarat yang tidak terjadi di sini? Apakah ada hasil yang terjadi? Satu saja cukup. Rasakan ringannya: kamu tidak perlu semua, hanya satu saksi.",
+        "sensoryCue": "Satu saksi di salah satu sisi sudah cukup.",
+        "image": "/images/kesehatan-sekuen-orde-pertama/section-hamparan.webp",
+        "conceptAnchor": "Struktur $\\mathfrak{M}$ memenuhi $\\Gamma \\Rightarrow \\Delta$ bila ada kalimat salah di $\\Gamma$ atau kalimat benar di $\\Delta$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Hamparan yang Tak Terbilang",
+        "durationSeconds": 40,
+        "prompt": "Sekarang bayangkan hamparan lain di balik hamparan ini. Ada yang hanya berisi tiga burung. Ada yang berisi burung sebanyak butir lumpur. Ada yang belum pernah dilihat siapa pun. Hamparan-hamparan itu terus bermunculan, tak ada habisnya. Biarkan dirimu merasa kecil sebentar. Lalu tarik napas: kamu tidak perlu mengunjungi semuanya. Kamu hanya perlu memeriksa aturan yang dipakai mesin, satu per satu.",
+        "sensoryCue": "Rasakan lega ketika beban memeriksa semua hamparan berganti menjadi beban memeriksa sedikit aturan.",
+        "conceptAnchor": "Struktur tak terhingga banyaknya; Teorema Kesehatan dibuktikan dengan induksi pada banyaknya inferensi"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Cincin di Telapak Tangan",
+        "durationSeconds": 45,
+        "prompt": "Buka telapak tanganmu. Di sana ada cincin logam kecil, dingin, yang kodenya belum pernah ditulis di mana pun. Bayangkan kamu memasangnya di kaki burung pertama yang kamu lihat, lalu memindahkannya ke burung kedua, ke burung ketiga. Perhatikan: slip-slip lain di tanganmu tidak berubah sedikit pun. Apa pun yang benar bagi pemakai cincin, benar bagi burung itu, siapa pun dia.",
+        "sensoryCue": "Rasakan cincin yang dingin perlahan menghangat di telapak tanganmu.",
+        "image": "/images/kesehatan-sekuen-orde-pertama/section-cincin.webp",
+        "conceptAnchor": "Kasus $\\forall\\mathrm{R}$: struktur $\\mathfrak{M}'$ dengan $a^{\\mathfrak{M}'} = s(x)$ tidak mengubah $\\Gamma$ dan $\\Delta$, karena $a$ segar"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Burung Berangkat di Waktunya",
+        "durationSeconds": 40,
+        "prompt": "Subuh datang. Dari lumpur, kawanan burung bangkit bersama-sama dan terbang ke utara, bukan karena satu burung pergi, tetapi karena waktunya tiba. Di belakangmu, mesin di dalam rumah panggung menyala lagi, dan setiap slip yang keluar darinya kamu percayai, bukan karena kamu sudah memeriksa slip itu, tetapi karena kamu sudah memeriksa cara ia dibuat. Tarik napas dalam, lalu buka matamu perlahan.",
+        "sensoryCue": "Dengarkan bunyi ribuan sayap yang mengecil ke arah utara sampai tinggal sunyi.",
+        "image": "/images/kesehatan-sekuen-orde-pertama/section-berangkat.webp",
+        "conceptAnchor": "Akibat Teorema Kesehatan: $\\vdash \\varphi$ membawa $\\varphi$ valid, $\\Gamma \\vdash \\varphi$ membawa $\\Gamma \\vDash \\varphi$, dan $\\Gamma$ terpenuhkan membawa $\\Gamma$ konsisten"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang Teorema Kesehatan kalkulus sekuen orde pertama: dari arti sehat dan valid, cara memeriksa apakah sebuah struktur memenuhi sekuen, dan apa yang berbeda dari versi proposisional, sampai kasus untuk-semua kanan dengan nama segar, peran ekstensionalitas, syarat variabel eigen, latihan yang ditinggalkan naskah, dan hubungannya dengan kelengkapan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa artinya kalkulus sekuen orde pertama sehat?",
+        "answer": "Sebuah sistem derivasi sehat (sound) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Untuk kalkulus sekuen orde pertama artinya: setiap sekuen yang terturunkan di $\\mathbf{LK}$ valid, yaitu dipenuhi oleh setiap struktur. Naskah menyebut kesehatan sebagai semacam jaminan keselamatan bagi sistem derivasi.",
+        "formula": "\\mathbf{LK} \\text{ menurunkan } \\Theta \\Rightarrow \\Xi \\;\\Longrightarrow\\; \\Theta \\Rightarrow \\Xi \\text{ valid}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Kapan sebuah struktur memenuhi sebuah sekuen?",
+        "answer": "Struktur $\\mathfrak{M}$ memenuhi $\\Gamma \\Rightarrow \\Delta$ jika dan hanya jika $\\mathfrak{M} \\nvDash \\varphi$ untuk suatu $\\varphi \\in \\Gamma$, atau $\\mathfrak{M} \\vDash \\varphi$ untuk suatu $\\varphi \\in \\Delta$. Cukup satu saksi. $\\mathfrak{M}$ gagal memenuhi sekuen hanya bila semua kalimat di kiri benar dan semua kalimat di kanan salah di $\\mathfrak{M}$.",
+        "formula": "\\mathfrak{M} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta \\iff \\exists \\varphi \\in \\Gamma\\; \\mathfrak{M} \\nvDash \\varphi \\;\\text{ atau }\\; \\exists \\varphi \\in \\Delta\\; \\mathfrak{M} \\vDash \\varphi"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa bedanya sekuen valid di sini dengan di versi proposisional?",
+        "answer": "Bentuk definisinya sama: dipenuhi oleh semua penilai. Bedanya pada penilainya. Di versi proposisional penilainya valuasi, dan untuk sekuen tertentu cukup berhingga banyak baris tabel. Di orde pertama penilainya struktur, yang tak terhingga banyaknya dan domainnya boleh sebesar apa pun. Karena itu kevalidan orde pertama tidak bisa diperiksa dengan tabel, dan sekuen valid di sini setara dengan kalimat valid, bukan sekadar tautologi."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa sekuen hanya berisi kalimat, bukan formula dengan variabel bebas?",
+        "answer": "Di kalkulus sekuen naskah, sekuen dibentuk dari kalimat. Untuk kalimat, $\\mathfrak{M} \\vDash \\varphi$ sudah bermakna tanpa penugasan variabel, sehingga definisi struktur memenuhi sekuen tidak perlu menyebut $s$. Itu juga alasan $\\forall\\mathrm{L}$ dan $\\exists\\mathrm{R}$ memakai term tertutup $t$, dan $\\forall\\mathrm{R}$ serta $\\exists\\mathrm{L}$ memakai konstanta $a$, bukan variabel: agar $\\varphi(t)$ dan $\\varphi(a)$ tetap kalimat."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $a^{\\mathfrak{M}'} = s(x)$ dalam bukti kasus $\\forall\\mathrm{R}$?",
+        "answer": "Itu cara mendefinisikan struktur baru $\\mathfrak{M}'$: sama persis dengan $\\mathfrak{M}$ (domain, tafsiran semua simbol lain) kecuali konstanta $a$ kini ditafsirkan sebagai benda $s(x)$, yaitu benda yang ditunjuk penugasan $s$ untuk variabel $x$. Dengan memilih $s$ sembarang, kita bisa membuat $a$ menunjuk benda mana pun di domain.",
+        "formula": "\\mathfrak{M}' = \\mathfrak{M} \\text{ kecuali } a^{\\mathfrak{M}'} = s(x)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa yang dimaksud $s[\\mathrm{Val}^{\\mathfrak{M}'}_s(a)/x]$ dan mengapa sama dengan $s$?",
+        "answer": "Itu penugasan yang sama dengan $s$ kecuali $x$ diberi nilai $\\mathrm{Val}^{\\mathfrak{M}'}_s(a)$, nilai term $a$ di $\\mathfrak{M}'$. Karena $a$ konstanta, nilainya $a^{\\mathfrak{M}'}$, dan $\\mathfrak{M}'$ dibuat sehingga $a^{\\mathfrak{M}'} = s(x)$. Jadi $x$ diberi nilai yang memang sudah dimilikinya, dan penugasannya tidak berubah. Inilah yang membuat proposisi substitusi mengubah $\\mathfrak{M}' \\vDash \\varphi(a)\\,[s]$ menjadi $\\mathfrak{M}' \\vDash \\varphi(x)\\,[s]$.",
+        "formula": "\\mathfrak{M}' \\vDash \\varphi[a/x]\\,[s] \\iff \\mathfrak{M}' \\vDash \\varphi\\,[s[\\mathrm{Val}^{\\mathfrak{M}'}_s(a)/x]] \\iff \\mathfrak{M}' \\vDash \\varphi\\,[s]"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa kadang ditulis $\\mathfrak{M} \\vDash \\varphi$ dan kadang $\\mathfrak{M} \\vDash \\varphi\\,[s]$?",
+        "answer": "Yang pertama untuk kalimat: benar di $\\mathfrak{M}$ tanpa bergantung pada penugasan. Yang kedua untuk formula yang mungkin punya variabel bebas: benar di $\\mathfrak{M}$ di bawah penugasan $s$. Menurut proposisi di bab semantik, untuk kalimat keduanya setara: $\\mathfrak{M} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi\\,[s]$ untuk sembarang $s$. Bukti kasus $\\forall\\mathrm{R}$ berpindah-pindah di antara keduanya."
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Bukankah cukup menunjukkan $\\mathfrak{M} \\vDash \\varphi(a)$ untuk membuktikan $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$?",
+        "answer": "Tidak. $\\mathfrak{M} \\vDash \\varphi(a)$ hanya berbicara tentang satu benda, $a^{\\mathfrak{M}}$. Yang kita butuhkan adalah $\\varphi$ berlaku bagi setiap benda. Karena itu buktinya menggeser tafsiran $a$ ke benda mana pun lewat $\\mathfrak{M}'$, dan validnya premis menjamin $\\varphi(a)$ benar di setiap pergeseran itu."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Mengapa $\\forall\\mathrm{L}$ tidak punya syarat variabel eigen, sedangkan $\\forall\\mathrm{R}$ punya?",
+        "answer": "Pada $\\forall\\mathrm{L}$, kita bergerak dari klaim tentang semua ke satu contoh: bila semua punya sifat itu, benda bernama $t$ pasti punya, apa pun $t$. Tak ada risiko. Pada $\\forall\\mathrm{R}$ kita bergerak sebaliknya, dari satu contoh ke semua. Itu hanya sah bila contohnya tidak istimewa, yaitu bila namanya tidak disebut di tempat lain. Naskah menegaskan: di $\\exists\\mathrm{R}$ dan $\\forall\\mathrm{L}$ tidak ada batasan pada $t$; di $\\exists\\mathrm{L}$ dan $\\forall\\mathrm{R}$ syarat variabel eigen berlaku."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apa yang salah jika $a$ muncul di $\\Gamma$ pada langkah $\\forall\\mathrm{R}$?",
+        "answer": "Struktur $\\mathfrak{M}'$ yang menggeser tafsiran $a$ bisa mengubah benar-salahnya kalimat di $\\Gamma$. Maka kita tidak lagi tahu bahwa $\\mathfrak{M}'$ membuat $\\Gamma$ benar, dan validnya premis tidak memaksa $\\mathfrak{M}' \\vDash \\varphi(a)$. Akibatnya nyata: dari $P(a) \\Rightarrow P(a)$ akan diperoleh $P(a) \\Rightarrow \\forall x\\, P(x)$, yang dibantah oleh struktur dua benda dengan hanya $a^{\\mathfrak{M}}$ di $P^{\\mathfrak{M}}$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah $a$ juga tidak boleh muncul di $\\varphi(x)$? Mengapa itu perlu?",
+        "answer": "Ya. Syaratnya: $a$ tidak muncul di sekuen bawah, termasuk di $\\varphi(x)$. Dalam bukti, syarat ini dipakai pada langkah terakhir: ekstensionalitas memindahkan $\\mathfrak{M}' \\vDash \\varphi(x)\\,[s]$ ke $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$ karena $a$ tidak muncul di $\\varphi(x)$. Naskah bagian aturan kuantor memberi contoh: dari $\\Gamma \\Rightarrow \\Delta, P(a, a)$ tidak boleh disimpulkan $\\Gamma \\Rightarrow \\Delta, \\forall x\\, P(a, x)$ dengan $\\forall\\mathrm{R}$."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bukankah struktur $\\mathfrak{M}'$ berbeda dari $\\mathfrak{M}$? Bagaimana hasil di $\\mathfrak{M}'$ bisa dipakai untuk $\\mathfrak{M}$?",
+        "answer": "Memang berbeda, tetapi hanya pada tafsiran $a$. Ekstensionalitas menyatakan bahwa dua struktur berdomain sama yang sepakat tentang semua konstanta, predikat, dan simbol fungsi yang muncul di sebuah formula juga sepakat tentang formula itu, di bawah penugasan yang sama. Karena $a$ tidak muncul di $\\Gamma$, $\\Delta$, dan $\\varphi(x)$, kedua struktur sepakat tentang semuanya. Itulah jembatannya."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa yang digambarkan oleh cincin yang belum bernama dalam cerita?",
+        "answer": "Cincin yang kodenya belum tertulis di catatan mana pun adalah variabel eigen $a$ yang memenuhi syaratnya. Memasang cincin di kaki burung mana saja adalah membentuk $\\mathfrak{M}'$ dengan $a^{\\mathfrak{M}'} = s(x)$. Bahwa catatan lain tidak berubah adalah ekstensionalitas. Cincin Si Kelabu, yang kodenya sudah tertulis di lajur syarat, adalah pelanggaran syarat variabel eigen yang membuat versi pertama Mesin Catatan keliru."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Mengapa satu hamparan dalam cerita setara dengan satu struktur, bukan satu valuasi?",
+        "answer": "Hamparan menentukan bukan hanya benar-salahnya pernyataan lepas, tetapi juga burung apa saja yang ada (domain), siapa punya sifat apa (tafsiran predikat), dan cincin mana menunjuk burung mana (tafsiran konstanta). Itulah isi sebuah struktur. Kata semua di catatan dinilai dengan melihat seluruh burung di hamparan, persis seperti $\\forall x$ dinilai dengan melihat seluruh domain."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Kasus mana yang ditinggalkan naskah sebagai latihan, dan bagaimana mengerjakan $\\exists\\mathrm{L}$?",
+        "answer": "Empat kasus: $\\lnot\\mathrm{R}$, $\\exists\\mathrm{R}$, $\\exists\\mathrm{L}$, dan $\\lor\\mathrm{L}$. Untuk $\\exists\\mathrm{L}$ (premis $\\varphi(a), \\Gamma \\Rightarrow \\Delta$, $a$ tidak muncul di sekuen bawah): andaikan $\\mathfrak{M}$ membuat $\\Gamma$ benar dan $\\Delta$ salah. Kita perlu $\\mathfrak{M} \\nvDash \\exists x\\, \\varphi(x)$. Andaikan sebaliknya $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$ untuk suatu $s$. Bentuk $\\mathfrak{M}'$ dengan $a^{\\mathfrak{M}'} = s(x)$. Ekstensionalitas memberi $\\mathfrak{M}' \\vDash \\varphi(x)\\,[s]$, lalu proposisi substitusi memberi $\\mathfrak{M}' \\vDash \\varphi(a)$; sementara $\\Gamma$ tetap benar dan $\\Delta$ tetap salah di $\\mathfrak{M}'$. Maka $\\mathfrak{M}'$ tidak memenuhi premis yang valid: mustahil."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana dengan kontraksi dan penukaran? Naskah tidak membahasnya.",
+        "answer": "Keduanya mudah, dan ini pengayaan di luar naskah. Kontraksi menghapus salinan ganda sebuah kalimat, penukaran mengubah urutan. Struktur memenuhi sekuen bergantung hanya pada kalimat mana yang ada di kiri dan di kanan, bukan pada urutan atau banyaknya salinan. Jadi premis dan kesimpulan dipenuhi oleh struktur yang persis sama. Sekuen awal untuk $\\bot$ dan $\\top$, bila dipakai, juga valid: tak ada struktur yang membuat $\\bot$ benar, dan setiap struktur membuat $\\top$ benar."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana kesehatan dipakai untuk menunjukkan bahwa sesuatu tidak terturunkan?",
+        "answer": "Ambil kontraposisinya: bila sebuah sekuen tidak valid, ia tidak terturunkan. Cukup tunjukkan satu struktur yang tidak memenuhinya. Misalnya $|\\mathfrak{M}| = \\{k, b\\}$ dengan $P^{\\mathfrak{M}} = \\{k\\}$ membuat $\\exists x\\, P(x)$ benar dan $\\forall x\\, P(x)$ salah, jadi $\\exists x\\, P(x) \\nvdash \\forall x\\, P(x)$. Ini pengayaan di luar naskah, tetapi sangat sering dipakai.",
+        "formula": "\\Theta \\Rightarrow \\Xi \\text{ tidak valid} \\;\\Longrightarrow\\; \\Theta \\Rightarrow \\Xi \\text{ tidak terturunkan}"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa akibat $\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$ melewati himpunan berhingga $\\Gamma_0$?",
+        "answer": "Karena $\\Gamma$ boleh tak hingga, sedangkan sekuen hanya memuat berhingga banyak kalimat. Definisi $\\Gamma \\vdash \\varphi$ menuntut derivasi $\\Gamma_0 \\Rightarrow \\varphi$ untuk suatu $\\Gamma_0 \\subseteq \\Gamma$ berhingga. Teorema Kesehatan membuat sekuen itu valid; lalu struktur yang membuat semua kalimat di $\\Gamma$ benar tentu membuat semua kalimat di $\\Gamma_0$ benar, sehingga membuat $\\varphi$ benar."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa gunanya akibat ketiga, terpenuhkan membawa konsisten?",
+        "answer": "Ia memberi cara membuktikan konsistensi sebuah teori orde pertama: cukup tunjukkan satu struktur yang membuat semua aksiomanya benar. Membuktikan konsistensi langsung dari sisi teori bukti, yaitu menunjukkan bahwa tak ada derivasi $\\Gamma_0 \\Rightarrow\\;$, biasanya jauh lebih sulit. Kesehatan memindahkan pekerjaan itu ke semantik.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\text{ konsisten}"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apakah setiap sekuen yang valid bisa diturunkan?",
+        "answer": "Ya, tetapi itu teorema lain: Teorema Kelengkapan, yang untuk logika orde pertama dibuktikan Kurt Gödel (disertasi 1929, terbit 1930). Kesehatan dan kelengkapan bersama-sama menyatakan $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\vDash \\varphi$. Buktinya jauh lebih panjang daripada bukti kesehatan dan tidak termasuk bagian ini. Sebagai catatan pengayaan: walaupun setiap kalimat valid terturunkan, tidak ada prosedur umum yang selalu bisa memutuskan apakah sebuah kalimat orde pertama valid atau tidak; ini hasil Church dan Turing tahun 1936."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang kesehatan kalkulus sekuen, versi orde pertama: mengapa kesehatan adalah jaminan keselamatan bagi sistem derivasi, definisi struktur yang memenuhi sekuen dan sekuen valid, Teorema Kesehatan beserta buktinya dengan induksi pada banyaknya inferensi (kasus pelemahan, $\\lnot\\mathrm{L}$, $\\land\\mathrm{L}$, $\\lor\\mathrm{R}$, $\\to\\mathrm{R}$, $\\forall\\mathrm{L}$, $\\forall\\mathrm{R}$, potong, $\\land\\mathrm{R}$, $\\to\\mathrm{L}$; kasus $\\lnot\\mathrm{R}$, $\\exists\\mathrm{R}$, $\\exists\\mathrm{L}$, $\\lor\\mathrm{L}$ sebagai latihan), lalu tiga akibatnya. Sesudah terjemahan ada catatan bertanda pemula: alat-alat dari bab semantik yang dipakai, kunci latihan, pelengkap untuk aturan struktural lain, contoh pemeriksaan, alasan syarat variabel eigen (dari bagian aturan kuantor), dan pengayaan di luar naskah yang ditandai jelas.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Kesehatan",
+        "body": "Sebuah sistem derivasi, seperti kalkulus sekuen, sehat bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Jadi kesehatan adalah semacam sifat keselamatan yang dijamin bagi sistem derivasi. Tergantung sifat teori bukti mana yang dipersoalkan, kita ingin tahu, misalnya, bahwa:\n1. setiap $\\varphi$ yang terturunkan valid;\n2. bila sebuah kalimat terturunkan dari kalimat-kalimat lain, ia juga konsekuensi dari kalimat-kalimat itu;\n3. bila sebuah himpunan kalimat tidak konsisten, himpunan itu tidak terpenuhkan.\nIni sifat-sifat penting sebuah sistem derivasi. Bila salah satunya tidak berlaku, sistem derivasinya cacat: ia akan menurunkan terlalu banyak. Akibatnya, membuktikan kesehatan sebuah sistem derivasi adalah hal yang paling penting."
+      },
+      {
+        "kind": "explain",
+        "title": "Rencana Pembuktian",
+        "body": "Karena semua sifat teori bukti ini didefinisikan lewat keterturunan sekuen tertentu di kalkulus sekuen, membuktikan (1) sampai (3) di atas menuntut kita membuktikan sesuatu tentang sifat semantik sekuen yang terturunkan. Pertama kita akan mendefinisikan apa artinya sebuah sekuen valid, lalu menunjukkan bahwa setiap sekuen yang terturunkan valid. (1) sampai (3) kemudian menyusul sebagai akibat dari hasil ini."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Struktur Memenuhi Sekuen; Sekuen Valid",
+        "body": "Sebuah struktur $\\mathfrak{M}$ memenuhi sekuen $\\Gamma \\Rightarrow \\Delta$ jika dan hanya jika $\\mathfrak{M} \\nvDash \\varphi$ untuk suatu $\\varphi \\in \\Gamma$, atau $\\mathfrak{M} \\vDash \\varphi$ untuk suatu $\\varphi \\in \\Delta$.\nSebuah sekuen valid jika dan hanya jika setiap struktur $\\mathfrak{M}$ memenuhinya.",
+        "formula": "\\mathfrak{M} \\text{ memenuhi } \\Gamma \\Rightarrow \\Delta \\iff \\exists \\varphi \\in \\Gamma\\; \\mathfrak{M} \\nvDash \\varphi \\;\\text{ atau }\\; \\exists \\varphi \\in \\Delta\\; \\mathfrak{M} \\vDash \\varphi"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema (Kesehatan)",
+        "body": "Bila $\\mathbf{LK}$ menurunkan $\\Theta \\Rightarrow \\Xi$, maka $\\Theta \\Rightarrow \\Xi$ valid.",
+        "formula": "\\mathbf{LK} \\text{ menurunkan } \\Theta \\Rightarrow \\Xi \\;\\Longrightarrow\\; \\Theta \\Rightarrow \\Xi \\text{ valid}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Kasus Dasar dan Langkah Induksi",
+        "body": "Misalkan $\\pi$ derivasi dari $\\Theta \\Rightarrow \\Xi$. Kita lakukan induksi pada banyaknya inferensi $n$ di $\\pi$.\nBila banyaknya inferensi $0$, maka $\\pi$ hanya terdiri atas sebuah sekuen awal. Setiap sekuen awal $\\varphi \\Rightarrow \\varphi$ jelas valid, sebab untuk setiap $\\mathfrak{M}$, $\\mathfrak{M} \\nvDash \\varphi$ atau $\\mathfrak{M} \\vDash \\varphi$.\nBila banyaknya inferensi lebih dari $0$, kita bedakan kasus menurut jenis inferensi terbawah. Menurut hipotesis induksi, kita boleh menganggap premis-premis inferensi itu valid, sebab banyaknya inferensi dalam derivasi setiap premis lebih kecil dari $n$.\nPertama, kita tinjau inferensi-inferensi yang hanya punya satu premis."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Pelemahan",
+        "body": "Inferensi terakhir adalah pelemahan. Maka $\\Theta \\Rightarrow \\Xi$ adalah $\\varphi, \\Gamma \\Rightarrow \\Delta$ (bila inferensi terakhirnya $\\mathrm{WL}$) atau $\\Gamma \\Rightarrow \\Delta, \\varphi$ (bila $\\mathrm{WR}$), dan derivasinya berakhir dengan salah satu inferensi yang ditampilkan di bawah.\nMenurut hipotesis induksi, $\\Gamma \\Rightarrow \\Delta$ valid, yaitu untuk setiap struktur $\\mathfrak{M}$, ada $\\chi \\in \\Gamma$ sehingga $\\mathfrak{M} \\nvDash \\chi$, atau ada $\\chi \\in \\Delta$ sehingga $\\mathfrak{M} \\vDash \\chi$.\nBila $\\mathfrak{M} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, maka $\\chi \\in \\Theta$ juga, sebab $\\Theta = \\varphi, \\Gamma$ untuk pelemahan kiri dan $\\Theta = \\Gamma$ untuk pelemahan kanan; jadi $\\mathfrak{M} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Theta$. Serupa itu, bila $\\mathfrak{M} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$, karena $\\chi \\in \\Xi$, maka $\\mathfrak{M} \\vDash \\chi$ untuk suatu $\\chi \\in \\Xi$. Akibatnya, $\\Theta \\Rightarrow \\Xi$ valid.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta}{\\varphi, \\Gamma \\Rightarrow \\Delta}\\,\\mathrm{WL} \\qquad \\dfrac{\\Gamma \\Rightarrow \\Delta}{\\Gamma \\Rightarrow \\Delta, \\varphi}\\,\\mathrm{WR}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Negasi Kiri",
+        "body": "Inferensi terakhir adalah $\\lnot\\mathrm{L}$. Premis inferensi terakhir adalah $\\Gamma \\Rightarrow \\Delta, \\varphi$ dan kesimpulannya $\\lnot\\varphi, \\Gamma \\Rightarrow \\Delta$, jadi $\\Theta = \\lnot\\varphi, \\Gamma$ sedangkan $\\Xi = \\Delta$.\nHipotesis induksi menyatakan bahwa $\\Gamma \\Rightarrow \\Delta, \\varphi$ valid, yaitu untuk setiap $\\mathfrak{M}$, (a) untuk suatu $\\chi \\in \\Gamma$, $\\mathfrak{M} \\nvDash \\chi$, atau (b) untuk suatu $\\chi \\in \\Delta$, $\\mathfrak{M} \\vDash \\chi$, atau (c) $\\mathfrak{M} \\vDash \\varphi$. Kita ingin menunjukkan bahwa $\\Theta \\Rightarrow \\Xi$ juga valid. Misalkan $\\mathfrak{M}$ sebuah struktur. Bila (a) berlaku, ada $\\chi \\in \\Gamma$ sehingga $\\mathfrak{M} \\nvDash \\chi$, dan $\\chi \\in \\Theta$ juga. Bila (b) berlaku, ada $\\chi \\in \\Delta$ sehingga $\\mathfrak{M} \\vDash \\chi$, dan $\\chi \\in \\Xi$ juga. Akhirnya, bila $\\mathfrak{M} \\vDash \\varphi$, maka $\\mathfrak{M} \\nvDash \\lnot\\varphi$. Karena $\\lnot\\varphi \\in \\Theta$, ada $\\chi \\in \\Theta$ sehingga $\\mathfrak{M} \\nvDash \\chi$. Akibatnya, $\\Theta \\Rightarrow \\Xi$ valid.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi}{\\lnot \\varphi, \\Gamma \\Rightarrow \\Delta}\\,\\lnot\\mathrm{L}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Negasi Kanan",
+        "body": "Inferensi terakhir adalah $\\lnot\\mathrm{R}$: latihan."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Konjungsi Kiri",
+        "body": "Inferensi terakhir adalah $\\land\\mathrm{L}$. Ada dua varian: $\\varphi \\land \\psi$ boleh disimpulkan di kiri dari $\\varphi$ atau dari $\\psi$ di sisi kiri premis. Pada kasus pertama, $\\pi$ berakhir dengan inferensi yang ditampilkan di bawah, dan $\\Theta = \\varphi \\land \\psi, \\Gamma$ sedangkan $\\Xi = \\Delta$.\nTinjau sebuah struktur $\\mathfrak{M}$. Karena menurut hipotesis induksi $\\varphi, \\Gamma \\Rightarrow \\Delta$ valid, (a) $\\mathfrak{M} \\nvDash \\varphi$, (b) $\\mathfrak{M} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (c) $\\mathfrak{M} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$. Pada kasus (a), $\\mathfrak{M} \\nvDash \\varphi \\land \\psi$, jadi ada $\\chi \\in \\Theta$ (yaitu $\\varphi \\land \\psi$) sehingga $\\mathfrak{M} \\nvDash \\chi$. Pada kasus (b), ada $\\chi \\in \\Gamma$ sehingga $\\mathfrak{M} \\nvDash \\chi$, dan $\\chi \\in \\Theta$ juga. Pada kasus (c), ada $\\chi \\in \\Delta$ sehingga $\\mathfrak{M} \\vDash \\chi$, dan $\\chi \\in \\Xi$ juga karena $\\Xi = \\Delta$. Jadi di setiap kasus, $\\mathfrak{M}$ memenuhi $\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta$, yaitu $\\Theta \\Rightarrow \\Xi$. Karena $\\mathfrak{M}$ sembarang, $\\Theta \\Rightarrow \\Xi$ valid. Kasus ketika $\\varphi \\land \\psi$ disimpulkan dari $\\psi$ ditangani dengan cara yang sama, dengan mengganti $\\varphi$ menjadi $\\psi$.",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta}{\\varphi \\land \\psi, \\Gamma \\Rightarrow \\Delta}\\,\\land\\mathrm{L}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Disjungsi Kanan",
+        "body": "Inferensi terakhir adalah $\\lor\\mathrm{R}$. Ada dua varian: $\\varphi \\lor \\psi$ boleh disimpulkan di kanan dari $\\varphi$ atau dari $\\psi$ di sisi kanan premis. Pada kasus pertama, $\\pi$ berakhir dengan inferensi yang ditampilkan di bawah. Kini $\\Theta = \\Gamma$ dan $\\Xi = \\Delta, \\varphi \\lor \\psi$.\nTinjau sebuah struktur $\\mathfrak{M}$. Karena $\\Gamma \\Rightarrow \\Delta, \\varphi$ valid, (a) $\\mathfrak{M} \\vDash \\varphi$, (b) $\\mathfrak{M} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (c) $\\mathfrak{M} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$. Pada kasus (a), $\\mathfrak{M} \\vDash \\varphi \\lor \\psi$. Pada kasus (b), ada $\\chi \\in \\Gamma$ sehingga $\\mathfrak{M} \\nvDash \\chi$. Pada kasus (c), ada $\\chi \\in \\Delta$ sehingga $\\mathfrak{M} \\vDash \\chi$. Jadi di setiap kasus, $\\mathfrak{M}$ memenuhi $\\Gamma \\Rightarrow \\Delta, \\varphi \\lor \\psi$, yaitu $\\Theta \\Rightarrow \\Xi$. Karena $\\mathfrak{M}$ sembarang, $\\Theta \\Rightarrow \\Xi$ valid. Kasus ketika $\\varphi \\lor \\psi$ disimpulkan dari $\\psi$ ditangani dengan cara yang sama, dengan mengganti $\\varphi$ menjadi $\\psi$.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\lor \\psi}\\,\\lor\\mathrm{R}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Implikasi Kanan",
+        "body": "Inferensi terakhir adalah $\\to\\mathrm{R}$. Maka $\\pi$ berakhir dengan inferensi yang ditampilkan di bawah. Sekali lagi, hipotesis induksi menyatakan bahwa premisnya valid; kita ingin menunjukkan bahwa kesimpulannya juga valid. Misalkan $\\mathfrak{M}$ sembarang. Karena $\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi$ valid, paling sedikit satu dari kasus berikut terjadi: (a) $\\mathfrak{M} \\nvDash \\varphi$, (b) $\\mathfrak{M} \\vDash \\psi$, (c) $\\mathfrak{M} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (d) $\\mathfrak{M} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$. Pada kasus (a) dan (b), $\\mathfrak{M} \\vDash \\varphi \\to \\psi$, jadi ada $\\chi \\in \\Delta, \\varphi \\to \\psi$ sehingga $\\mathfrak{M} \\vDash \\chi$. Pada kasus (c), untuk suatu $\\chi \\in \\Gamma$, $\\mathfrak{M} \\nvDash \\chi$. Pada kasus (d), untuk suatu $\\chi \\in \\Delta$, $\\mathfrak{M} \\vDash \\chi$. Di setiap kasus, $\\mathfrak{M}$ memenuhi $\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi$, yaitu $\\Theta \\Rightarrow \\Xi$. Karena $\\mathfrak{M}$ sembarang, $\\Theta \\Rightarrow \\Xi$ valid.",
+        "formula": "\\dfrac{\\varphi, \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\to \\psi}\\,\\to\\mathrm{R}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Untuk-Semua Kiri",
+        "body": "Inferensi terakhir adalah $\\forall\\mathrm{L}$. Maka ada formula $\\varphi(x)$ dan term tertutup $t$ sehingga $\\pi$ berakhir dengan inferensi yang ditampilkan di bawah.\nKita ingin menunjukkan bahwa kesimpulan $\\forall x\\, \\varphi(x), \\Gamma \\Rightarrow \\Delta$ valid. Tinjau sebuah struktur $\\mathfrak{M}$. Karena premis $\\varphi(t), \\Gamma \\Rightarrow \\Delta$ valid, (a) $\\mathfrak{M} \\nvDash \\varphi(t)$, (b) $\\mathfrak{M} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (c) $\\mathfrak{M} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$. Pada kasus (a), menurut proposisi di bab semantik ($\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$), bila $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$, maka $\\mathfrak{M} \\vDash \\varphi(t)$. Karena $\\mathfrak{M} \\nvDash \\varphi(t)$, maka $\\mathfrak{M} \\nvDash \\forall x\\, \\varphi(x)$. Pada kasus (b) dan (c), $\\mathfrak{M}$ juga memenuhi $\\forall x\\, \\varphi(x), \\Gamma \\Rightarrow \\Delta$. Karena $\\mathfrak{M}$ sembarang, $\\forall x\\, \\varphi(x), \\Gamma \\Rightarrow \\Delta$, yaitu $\\Theta \\Rightarrow \\Xi$, valid.",
+        "formula": "\\dfrac{\\varphi(t), \\Gamma \\Rightarrow \\Delta}{\\forall x\\, \\varphi(x), \\Gamma \\Rightarrow \\Delta}\\,\\forall\\mathrm{L}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Ada Kanan",
+        "body": "Inferensi terakhir adalah $\\exists\\mathrm{R}$: latihan."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Untuk-Semua Kanan",
+        "body": "Inferensi terakhir adalah $\\forall\\mathrm{R}$. Maka ada formula $\\varphi(x)$ dan konstanta $a$ sehingga $\\pi$ berakhir dengan inferensi yang ditampilkan di bawah, dengan syarat variabel eigen terpenuhi, yaitu $a$ tidak muncul di $\\varphi(x)$, $\\Gamma$, atau $\\Delta$. Menurut hipotesis induksi, premis inferensi terakhir valid. Kita harus menunjukkan bahwa kesimpulannya juga valid, yaitu untuk setiap struktur $\\mathfrak{M}$, (a) $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$, (b) $\\mathfrak{M} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (c) $\\mathfrak{M} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$.\nMisalkan $\\mathfrak{M}$ struktur sembarang. Bila (b) atau (c) berlaku, selesai; jadi andaikan keduanya tidak berlaku: untuk semua $\\chi \\in \\Gamma$, $\\mathfrak{M} \\vDash \\chi$, dan untuk semua $\\chi \\in \\Delta$, $\\mathfrak{M} \\nvDash \\chi$. Kita harus menunjukkan bahwa (a) berlaku, yaitu $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$. Menurut proposisi tentang keterpenuhan kuantor, cukup ditunjukkan bahwa $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$ untuk semua penugasan variabel $s$. Jadi misalkan $s$ penugasan variabel sembarang. Tinjau struktur $\\mathfrak{M}'$ yang persis seperti $\\mathfrak{M}$ kecuali $a^{\\mathfrak{M}'} = s(x)$. Menurut ekstensionalitas untuk kalimat, untuk setiap $\\chi \\in \\Gamma$, $\\mathfrak{M}' \\vDash \\chi$ karena $a$ tidak muncul di $\\Gamma$, dan untuk setiap $\\chi \\in \\Delta$, $\\mathfrak{M}' \\nvDash \\chi$. Tetapi premisnya valid, jadi $\\mathfrak{M}' \\vDash \\varphi(a)$. Menurut proposisi tentang keterpenuhan kalimat, $\\mathfrak{M}' \\vDash \\varphi(a)\\,[s]$, karena $\\varphi(a)$ kalimat. Sekarang $s[s(x)/x] = s$ dengan $s(x) = \\mathrm{Val}^{\\mathfrak{M}'}_s(a)$, karena $\\mathfrak{M}'$ didefinisikan persis seperti itu. Maka proposisi substitusi berlaku, dan kita peroleh $\\mathfrak{M}' \\vDash \\varphi(x)\\,[s]$. Karena $a$ tidak muncul di $\\varphi(x)$, menurut ekstensionalitas, $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$. Karena $s$ sembarang, kita telah menyelesaikan bukti bahwa $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$ untuk semua penugasan variabel.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi(a)}{\\Gamma \\Rightarrow \\Delta, \\forall x\\, \\varphi(x)}\\,\\forall\\mathrm{R}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Ada Kiri",
+        "body": "Inferensi terakhir adalah $\\exists\\mathrm{L}$: latihan.\nSekarang kita tinjau inferensi-inferensi yang punya dua premis."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Potong",
+        "body": "Inferensi terakhir adalah potong. Maka $\\pi$ berakhir dengan inferensi yang ditampilkan di bawah. Misalkan $\\mathfrak{M}$ sebuah struktur. Menurut hipotesis induksi, kedua premis valid, jadi $\\mathfrak{M}$ memenuhi kedua premis. Kita bedakan dua kasus: (a) $\\mathfrak{M} \\nvDash \\varphi$ dan (b) $\\mathfrak{M} \\vDash \\varphi$. Pada kasus (a), agar $\\mathfrak{M}$ memenuhi premis kiri, ia harus memenuhi $\\Gamma \\Rightarrow \\Delta$. Tetapi kalau begitu ia juga memenuhi kesimpulan. Pada kasus (b), agar $\\mathfrak{M}$ memenuhi premis kanan, ia harus memenuhi $\\Pi \\Rightarrow \\Lambda$. Lagi-lagi, $\\mathfrak{M}$ memenuhi kesimpulan.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\varphi, \\Pi \\Rightarrow \\Lambda}{\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda}\\,\\mathrm{Cut}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Konjungsi Kanan",
+        "body": "Inferensi terakhir adalah $\\land\\mathrm{R}$. Maka $\\pi$ berakhir dengan inferensi yang ditampilkan di bawah. Tinjau sebuah struktur $\\mathfrak{M}$. Bila $\\mathfrak{M}$ memenuhi $\\Gamma \\Rightarrow \\Delta$, selesai. Jadi andaikan ia tidak memenuhinya. Karena $\\Gamma \\Rightarrow \\Delta, \\varphi$ valid menurut hipotesis induksi, $\\mathfrak{M} \\vDash \\varphi$. Serupa itu, karena $\\Gamma \\Rightarrow \\Delta, \\psi$ valid, $\\mathfrak{M} \\vDash \\psi$. Tetapi kalau begitu $\\mathfrak{M} \\vDash \\varphi \\land \\psi$.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\Gamma \\Rightarrow \\Delta, \\psi}{\\Gamma \\Rightarrow \\Delta, \\varphi \\land \\psi}\\,\\land\\mathrm{R}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Disjungsi Kiri",
+        "body": "Inferensi terakhir adalah $\\lor\\mathrm{L}$: latihan."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Implikasi Kiri",
+        "body": "Inferensi terakhir adalah $\\to\\mathrm{L}$. Maka $\\pi$ berakhir dengan inferensi yang ditampilkan di bawah. Sekali lagi, tinjau sebuah struktur $\\mathfrak{M}$ dan andaikan $\\mathfrak{M}$ tidak memenuhi $\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$. Kita harus menunjukkan bahwa $\\mathfrak{M} \\nvDash \\varphi \\to \\psi$. Bila $\\mathfrak{M}$ tidak memenuhi $\\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda$, ia tidak memenuhi $\\Gamma \\Rightarrow \\Delta$ maupun $\\Pi \\Rightarrow \\Lambda$. Karena $\\Gamma \\Rightarrow \\Delta, \\varphi$ valid, kita peroleh $\\mathfrak{M} \\vDash \\varphi$. Karena $\\psi, \\Pi \\Rightarrow \\Lambda$ valid, kita peroleh $\\mathfrak{M} \\nvDash \\psi$. Tetapi kalau begitu $\\mathfrak{M} \\nvDash \\varphi \\to \\psi$, dan itulah yang ingin kita tunjukkan.",
+        "formula": "\\dfrac{\\Gamma \\Rightarrow \\Delta, \\varphi \\qquad \\psi, \\Pi \\Rightarrow \\Lambda}{\\varphi \\to \\psi, \\Gamma, \\Pi \\Rightarrow \\Delta, \\Lambda}\\,\\to\\mathrm{L}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Lengkapi bukti Teorema Kesehatan."
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat 1",
+        "body": "Bila $\\vdash \\varphi$, maka $\\varphi$ valid.",
+        "formula": "\\vdash \\varphi \\;\\Longrightarrow\\; \\varphi \\text{ valid}"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat 2",
+        "body": "Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$.\nBukti. Bila $\\Gamma \\vdash \\varphi$, maka untuk suatu himpunan bagian berhingga $\\Gamma_0 \\subseteq \\Gamma$, ada derivasi $\\Gamma_0 \\Rightarrow \\varphi$. Menurut Teorema Kesehatan, setiap struktur $\\mathfrak{M}$ membuat salah suatu $\\psi \\in \\Gamma_0$ atau membuat $\\varphi$ benar. Maka, bila $\\mathfrak{M} \\vDash \\Gamma$, juga $\\mathfrak{M} \\vDash \\varphi$.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat 3",
+        "body": "Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten.\nBukti. Kita buktikan kontraposisinya. Andaikan $\\Gamma$ tidak konsisten. Maka ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dan derivasi $\\Gamma_0 \\Rightarrow\\;$. Menurut Teorema Kesehatan, $\\Gamma_0 \\Rightarrow\\;$ valid. Dengan kata lain, untuk setiap struktur $\\mathfrak{M}$, ada $\\chi \\in \\Gamma_0$ sehingga $\\mathfrak{M} \\nvDash \\chi$, dan karena $\\Gamma_0 \\subseteq \\Gamma$, kalimat $\\chi$ itu juga ada di $\\Gamma$. Jadi tak ada $\\mathfrak{M}$ yang memenuhi $\\Gamma$, dan $\\Gamma$ tidak terpenuhkan.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\text{ konsisten}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Alat dari Semantik yang Dipakai",
+        "tag": "novice",
+        "body": "Kasus kuantor memakai lima hasil dari bab semantik orde pertama. (1) Untuk term tertutup $t$: $\\varphi(t) \\vDash \\exists x\\, \\varphi(x)$ dan $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$. (2) Bila $\\varphi(x)$ hanya memuat $x$ bebas: $\\mathfrak{M} \\vDash \\exists x\\, \\varphi(x)$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$ untuk paling sedikit satu penugasan $s$, dan $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$ untuk semua $s$. (3) Untuk kalimat $\\varphi$: $\\mathfrak{M} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi\\,[s]$. (4) Ekstensionalitas: bila $\\mathfrak{M}_1$ dan $\\mathfrak{M}_2$ berdomain sama dan sepakat tentang setiap konstanta, simbol relasi, dan simbol fungsi yang muncul di $\\varphi$, maka $\\mathfrak{M}_1 \\vDash \\varphi\\,[s]$ jika dan hanya jika $\\mathfrak{M}_2 \\vDash \\varphi\\,[s]$; untuk kalimat, tanpa $[s]$. (5) Substitusi: $\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi\\,[s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]]$."
+      },
+      {
+        "kind": "explain",
+        "title": "Kunci Latihan: Negasi Kanan dan Disjungsi Kiri",
+        "tag": "novice",
+        "body": "Kunci ini disusun untuk pembaca dan bukan bagian naskah.\nKasus $\\lnot\\mathrm{R}$: premis $\\varphi, \\Gamma \\Rightarrow \\Delta$, kesimpulan $\\Gamma \\Rightarrow \\Delta, \\lnot\\varphi$. Premis valid, jadi untuk setiap $\\mathfrak{M}$: (a) $\\mathfrak{M} \\nvDash \\varphi$, (b) $\\mathfrak{M} \\nvDash \\chi$ untuk suatu $\\chi \\in \\Gamma$, atau (c) $\\mathfrak{M} \\vDash \\chi$ untuk suatu $\\chi \\in \\Delta$. Pada (a), $\\mathfrak{M} \\vDash \\lnot\\varphi$, dan $\\lnot\\varphi$ ada di kanan kesimpulan. Pada (b) dan (c), saksinya juga ada di kesimpulan.\nKasus $\\lor\\mathrm{L}$: premis $\\varphi, \\Gamma \\Rightarrow \\Delta$ dan $\\psi, \\Gamma \\Rightarrow \\Delta$, kesimpulan $\\varphi \\lor \\psi, \\Gamma \\Rightarrow \\Delta$. Bila $\\mathfrak{M}$ memenuhi $\\Gamma \\Rightarrow \\Delta$, selesai. Bila tidak, premis pertama memaksa $\\mathfrak{M} \\nvDash \\varphi$ dan premis kedua memaksa $\\mathfrak{M} \\nvDash \\psi$, jadi $\\mathfrak{M} \\nvDash \\varphi \\lor \\psi$, dan kalimat itu ada di kiri kesimpulan."
+      },
+      {
+        "kind": "explain",
+        "title": "Kunci Latihan: Ada Kanan dan Ada Kiri",
+        "tag": "novice",
+        "body": "Kunci ini disusun untuk pembaca dan bukan bagian naskah.\nKasus $\\exists\\mathrm{R}$: premis $\\Gamma \\Rightarrow \\Delta, \\varphi(t)$ dengan $t$ term tertutup, kesimpulan $\\Gamma \\Rightarrow \\Delta, \\exists x\\, \\varphi(x)$. Untuk $\\mathfrak{M}$ sembarang, premis memberi (a) $\\mathfrak{M} \\vDash \\varphi(t)$, (b) atau (c) seperti biasa. Pada (a), karena $\\varphi(t) \\vDash \\exists x\\, \\varphi(x)$, maka $\\mathfrak{M} \\vDash \\exists x\\, \\varphi(x)$.\nKasus $\\exists\\mathrm{L}$: premis $\\varphi(a), \\Gamma \\Rightarrow \\Delta$, kesimpulan $\\exists x\\, \\varphi(x), \\Gamma \\Rightarrow \\Delta$, dengan $a$ tidak muncul di $\\varphi(x)$, $\\Gamma$, $\\Delta$. Ambil $\\mathfrak{M}$ yang membuat semua kalimat di $\\Gamma$ benar dan semua kalimat di $\\Delta$ salah; kita harus menunjukkan $\\mathfrak{M} \\nvDash \\exists x\\, \\varphi(x)$. Andaikan sebaliknya. Maka ada penugasan $s$ dengan $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$. Bentuk $\\mathfrak{M}'$ seperti $\\mathfrak{M}$ kecuali $a^{\\mathfrak{M}'} = s(x)$. Karena $a$ tidak muncul di $\\varphi(x)$, ekstensionalitas memberi $\\mathfrak{M}' \\vDash \\varphi(x)\\,[s]$; karena $\\mathrm{Val}^{\\mathfrak{M}'}_s(a) = s(x)$, proposisi substitusi memberi $\\mathfrak{M}' \\vDash \\varphi(a)\\,[s]$, jadi $\\mathfrak{M}' \\vDash \\varphi(a)$. Karena $a$ tidak muncul di $\\Gamma$ dan $\\Delta$, $\\mathfrak{M}'$ tetap membuat $\\Gamma$ benar dan $\\Delta$ salah. Maka $\\mathfrak{M}'$ tidak memenuhi premis, padahal premis valid. Kontradiksi."
+      },
+      {
+        "kind": "explain",
+        "title": "Pelengkap: Kontraksi, Penukaran, dan Sekuen Awal Lain",
+        "tag": "novice",
+        "body": "Catatan pelengkap di luar naskah. Bukti naskah hanya menuliskan pelemahan di antara aturan struktural satu premis. Kontraksi ($\\varphi, \\varphi, \\Gamma \\Rightarrow \\Delta$ menjadi $\\varphi, \\Gamma \\Rightarrow \\Delta$, dan serupa di kanan) dan penukaran (mengubah urutan dua kalimat bersebelahan) sama mudahnya: apakah $\\mathfrak{M}$ memenuhi sebuah sekuen hanya bergantung pada kalimat mana yang ada di kiri dan di kanan, bukan pada urutan atau banyaknya salinan. Jadi premis dan kesimpulan dipenuhi oleh struktur yang sama. Bila sistemnya memakai sekuen awal $\\bot \\Rightarrow\\;$ dan $\\;\\Rightarrow \\top$, keduanya juga valid: tak ada struktur yang membuat $\\bot$ benar, dan setiap struktur membuat $\\top$ benar."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Memeriksa Dua Sekuen",
+        "tag": "novice",
+        "body": "Contoh ini disusun untuk pembaca. Sekuen $\\forall x\\, P(x) \\Rightarrow P(c)$ valid: untuk struktur mana pun, bila $\\mathfrak{M} \\nvDash \\forall x\\, P(x)$ maka kiri gagal; bila $\\mathfrak{M} \\vDash \\forall x\\, P(x)$, setiap anggota domain, termasuk $c^{\\mathfrak{M}}$, ada di $P^{\\mathfrak{M}}$, jadi $\\mathfrak{M} \\vDash P(c)$. Sekuen $P(c) \\Rightarrow \\forall x\\, P(x)$ tidak valid: ambil $|\\mathfrak{M}| = \\{k, b\\}$, $P^{\\mathfrak{M}} = \\{k\\}$, $c^{\\mathfrak{M}} = k$. Maka $\\mathfrak{M} \\vDash P(c)$ dan $\\mathfrak{M} \\nvDash \\forall x\\, P(x)$, sehingga $\\mathfrak{M}$ tidak memenuhinya. Yang pertama bisa diturunkan dari $P(c) \\Rightarrow P(c)$ dengan satu langkah $\\forall\\mathrm{L}$; yang kedua, menurut Teorema Kesehatan, tidak bisa diturunkan sama sekali."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Syarat Variabel Eigen Perlu",
+        "tag": "novice",
+        "body": "Catatan ini diambil dari bagian aturan kuantor di bab yang sama. Di $\\exists\\mathrm{R}$ dan $\\forall\\mathrm{L}$ tidak ada batasan pada term $t$. Sebaliknya, di $\\exists\\mathrm{L}$ dan $\\forall\\mathrm{R}$, syarat variabel eigen menuntut bahwa konstanta $a$ tidak muncul di mana pun di luar $\\varphi(a)$ pada sekuen atas. Syarat ini perlu untuk menjamin bahwa sistemnya sehat, yaitu hanya menurunkan sekuen yang valid. Tanpa syarat ini, derivasi berikut akan diperbolehkan: dari $\\varphi(a) \\Rightarrow \\varphi(a)$, langkah $\\exists\\mathrm{L}$ yang terlarang menghasilkan $\\exists x\\, \\varphi(x) \\Rightarrow \\varphi(a)$, lalu $\\forall\\mathrm{R}$ menghasilkan $\\exists x\\, \\varphi(x) \\Rightarrow \\forall x\\, \\varphi(x)$; atau sebaliknya, $\\forall\\mathrm{R}$ yang terlarang lebih dulu menghasilkan $\\varphi(a) \\Rightarrow \\forall x\\, \\varphi(x)$, lalu $\\exists\\mathrm{L}$. Padahal $\\exists x\\, \\varphi(x) \\Rightarrow \\forall x\\, \\varphi(x)$ tidak valid. Dalam bukti kesehatan, syarat ini dipakai tepat ketika kita menyimpulkan bahwa struktur $\\mathfrak{M}'$ yang menggeser tafsiran $a$ tidak mengubah $\\Gamma$, $\\Delta$, dan $\\varphi(x)$.",
+        "formula": "\\dfrac{\\dfrac{\\varphi(a) \\Rightarrow \\varphi(a)}{\\exists x\\, \\varphi(x) \\Rightarrow \\varphi(a)}\\,{*}\\exists\\mathrm{L}}{\\exists x\\, \\varphi(x) \\Rightarrow \\forall x\\, \\varphi(x)}\\,\\forall\\mathrm{R} \\qquad \\dfrac{\\dfrac{\\varphi(a) \\Rightarrow \\varphi(a)}{\\varphi(a) \\Rightarrow \\forall x\\, \\varphi(x)}\\,{*}\\forall\\mathrm{R}}{\\exists x\\, \\varphi(x) \\Rightarrow \\forall x\\, \\varphi(x)}\\,\\exists\\mathrm{L}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Kesehatan sebagai Alat Menolak",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Kontraposisi Teorema Kesehatan: bila sebuah sekuen tidak valid, sekuen itu tidak terturunkan. Untuk menunjukkan bahwa tak ada derivasi sama sekali, cukup satu struktur penyangkal. Misalnya $|\\mathfrak{M}| = \\{k, b\\}$ dengan $P^{\\mathfrak{M}} = \\{k\\}$ membuat $\\exists x\\, P(x)$ benar dan $\\forall x\\, P(x)$ salah, jadi $\\exists x\\, P(x) \\nvdash \\forall x\\, P(x)$. Hal yang sama menunjukkan bahwa aturan tambahan yang meloloskan sekuen ini akan membuat $\\mathbf{LK}$ tidak sehat."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Arah Sebaliknya",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah bagian ini. Kesehatan menjamin bahwa yang terturunkan valid. Arah sebaliknya, bahwa setiap yang valid terturunkan, adalah Teorema Kelengkapan; untuk logika orde pertama dibuktikan oleh Kurt Gödel dalam disertasinya tahun 1929 dan terbit tahun 1930. Bersama kesehatan, ia memberi $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\vDash \\varphi$. Di bab ini sendiri, dua bagian berikutnya menambahkan identitas ke kalkulus sekuen dan memeriksa bahwa kesehatan tetap berlaku."
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Cincin yang Belum Bernama di Sembilang",
+        "tag": "novice",
+        "body": "Di seluruh topik ini, muara Sungai Sembilang di Semenanjung Banyuasin menjadi contoh berjalan. Mesin Catatan di Stasiun Panggung adalah $\\mathbf{LK}$: ia menurunkan slip dari slip menurut bentuk. Satu slip dengan lajur syarat dan lajur hasil adalah sekuen $\\Gamma \\Rightarrow \\Delta$. Satu hamparan yang mungkin, lengkap dengan burung-burungnya, sifat-sifatnya, dan cincin di kaki siapa, adalah struktur $\\mathfrak{M}$. Slip yang ditepati di setiap hamparan adalah sekuen valid. Si Belang yang membantah kata semua adalah kasus $\\forall\\mathrm{L}$. Cincin yang kodenya belum tertulis di mana pun adalah variabel eigen $a$; memasangnya di burung mana saja adalah struktur $\\mathfrak{M}'$ dengan $a^{\\mathfrak{M}'} = s(x)$; dan bahwa slip lain tak bergeser adalah ekstensionalitas. Cincin Si Kelabu yang sudah tertulis di lajur syarat adalah pelanggaran syarat variabel eigen yang membuat versi pertama mesin keliru. Tiga baris di papan Bu Rosmala adalah tiga akibat teorema."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Soundness}\n\n\\begin{explain}\n!!^a{derivation} system, such as the sequent calculus, is \\emph{sound}\nif it cannot !!{derive} things that do not actually hold.  Soundness is\nthus a kind of guaranteed safety property for !!{derivation} systems.\nDepending on which proof theoretic property is in question, we would\nlike to know for instance, that\n\\begin{enumerate}\n\\item every !!{derivable}~$!A$ is \\iftag{FOL}{valid}{a tautology};\n\\item if !!a{sentence} is !!{derivable} from some others, it is also a\n  consequence of them;\n\\item if a set of !!{sentence}s is inconsistent, it is unsatisfiable.\n\\end{enumerate}\nThese are important properties of !!a{derivation} system.  If any of\nthem do not hold, the !!{derivation} system is deficient---it would\n!!{derive} too much.  Consequently, establishing the soundness of a\n!!{derivation} system is of the utmost importance.\n\nBecause all these proof-theoretic properties are defined via\n!!{derivability} in the sequent calculus of certain sequents, proving\n(1)--(3) above requires proving something about the semantic\nproperties of !!{derivable} sequents.  We will first define what it\nmeans for a sequent to be \\emph{valid}, and then show that every\n!!{derivable} sequent is valid.  (1)--(3) then follow as corollaries\nfrom this result.\n\\end{explain}\n\n\\begin{defn}\n\\iftag{FOL}{!!^a{structure}~$\\Struct\n  M$}{!!^a{valuation}~$\\pAssign{v}$} \\emph{satisfies} a sequent\n$\\Gamma \\Sequent \\Delta$ iff either\n$\\iftag{FOL}{\\Sat/{M}}{\\pSat/{v}}{!A}$ for some $!A \\in \\Gamma$ or\n$\\iftag{FOL}{\\Sat{M}}{\\pSat{v}}{!A}$ for some $!A \\in \\Delta$.\n\nA sequent is \\emph{valid} iff every \\iftag{FOL}{!!{structure}~$\\Struct\n  M$}{!!{valuation}~$\\pAssign{v}$} satisfies it.\n\\end{defn}\n\n\\begin{thm}[Soundness]\n\\ollabel{thm:sequent-soundness} If $\\Log{LK}$ !!{derive}s $\\Theta\n\\Sequent \\Xi$, then $\\Theta \\Sequent \\Xi$ is valid.\n\\end{thm}\n\n% ...\n\n\\item The last inference is \\RightR{\\lforall}: Then there is\n  !!a{formula}~$!A(x)$ and !!a{constant}~$a$ such that $\\pi$ ends in\n  \\begin{prooftree}\n    \\AxiomC{}\n    \\Deduce$\\Gamma \\fCenter \\Delta, !A(a)$\n    \\RightLabel{\\RightR{\\lforall}}\n    \\UnaryInf$\\Gamma \\fCenter \\Delta, \\lforall[x][!A(x)]$\n  \\end{prooftree}\n  where the eigenvariable condition is satisfied, i.e., $a$ does not\n  occur in $!A(x)$, $\\Gamma$, or $\\Delta$.  By induction hypothesis,\n  the premise of the last inference is valid.  We have to show that\n  the conclusion is valid as well, i.e., that for any\n  !!{structure}~$\\Struct M$, (a)~$\\Sat{M}{\\lforall[x][!A(x)]}$,\n  (b)~$\\Sat/{M}{!C}$ for some $!C \\in \\Gamma$, or (c)~$\\Sat{M}{!C}$\n  for some $!C \\in \\Delta$.\n\n  Suppose $\\Struct{M}$ is an arbitrary !!{structure}. If (b) or~(c)\n  holds, we are done, so suppose neither holds: for all $!C \\in\n  \\Gamma$, $\\Sat{M}{!C}$, and for all $!C \\in \\Delta$,\n  $\\Sat/{M}{!C}$. We have to show that (a)~holds, i.e.,\n  $\\Sat{M}{\\lforall[x][!A(x)]}$.  By\n  \\olref[syn][ass]{prop:sat-quant}, it suffices to show that\n  $\\Sat{M}{!A(x)}[s]$ for all variable assignments~$s$.  So let $s$ be\n  an arbitrary variable assignment. Consider the\n  structure~$\\Struct{M'}$ which is just like~$\\Struct{M}$ except\n  $\\Assign{a}{M'} = s(x)$. By\n  \\olref[syn][ext]{cor:extensionality-sent}, for any $!C \\in \\Gamma$,\n  $\\Sat{M'}{!C}$ since $a$ does not occur in~$\\Gamma$, and for any\n  $!C \\in \\Delta$, $\\Sat/{M'}{!C}$. But the premise is valid, so\n  $\\Sat{M'}{!A(a)}$. By \\olref[syn][ass]{prop:sentence-sat-true},\n  $\\Sat{M'}{!A(a)}[s]$, since $!A(a)$ is a sentence. Now $\\varAssign{s}{s}{x}$\n  with $s(x) = \\Value{a}{M'}[s]$, since we've defined $\\Struct{M'}$ in\n  just this way. So \\olref[syn][ext]{prop:ext-formulas} applies, and\n  we get $\\Sat{M'}{!A(x)}[s]$. Since $a$ does not occur in~$!A(x)$, by\n  \\olref[syn][ext]{prop:extensionality}, $\\Sat{M}{!A(x)}[s]$. Since\n  $s$ was arbitrary, we've completed the proof that\n  $\\Sat{M}{!A(x)}[s]$ for all variable assignments.",
+    "sourceExcerpts": [
+      {
+        "heading": "Soundness as Safety",
+        "text": "A derivation system is sound if it cannot derive things that do not actually hold; soundness is a guaranteed safety property. If it fails, the system derives too much."
+      },
+      {
+        "heading": "Valid Sequents",
+        "text": "A structure satisfies a sequent iff it makes some sentence in the antecedent false or some sentence in the succedent true. A sequent is valid iff every structure satisfies it.",
+        "formula": "\\mathfrak{M} \\nvDash \\varphi \\text{ for some } \\varphi \\in \\Gamma \\;\\text{ or }\\; \\mathfrak{M} \\vDash \\varphi \\text{ for some } \\varphi \\in \\Delta"
+      },
+      {
+        "heading": "Soundness Theorem",
+        "text": "If LK derives a sequent, the sequent is valid. The proof is by induction on the number of inferences, distinguishing cases by the lowermost inference.",
+        "formula": "\\mathbf{LK} \\vdash \\Theta \\Rightarrow \\Xi \\;\\Longrightarrow\\; \\Theta \\Rightarrow \\Xi \\text{ valid}"
+      },
+      {
+        "heading": "The Universal Right Case",
+        "text": "Given an arbitrary assignment s, consider the structure just like M except that the eigenvariable a is assigned s(x). Since a does not occur in the side sentences, they keep their truth values, so the valid premise forces A(a) to hold there, and hence A(x) holds in M under s.",
+        "formula": "a^{\\mathfrak{M}'} = s(x)"
+      },
+      {
+        "heading": "Corollaries",
+        "text": "Every theorem is valid; derivability implies entailment; every satisfiable set is consistent.",
+        "formula": "\\vdash \\varphi \\Rightarrow \\vDash \\varphi; \\quad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi"
+      }
+    ]
+  }
+}

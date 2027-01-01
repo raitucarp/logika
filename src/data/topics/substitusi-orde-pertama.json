@@ -1,0 +1,1507 @@
+{
+  "sectionId": "fol-syn-sub",
+  "slug": "substitusi-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "sintaks-orde-pertama",
+  "title": "Warna yang Hanya Menyentuh Benang Lepas",
+  "originalTitle": "Substitution",
+  "texPath": "content/first-order-logic/syntax-and-semantics/substitution.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/syntax-and-semantics/substitution.tex",
+  "concepts": [
+    {
+      "id": "sb-why",
+      "kind": "Penjelasan",
+      "label": "Dari “Semua” ke Satu Contoh",
+      "formula": "\\forall x\\, \\psi \\quad \\leadsto \\quad \\psi[t/x]",
+      "summary": "Kita ingin agar setiap kali $\\forall x\\, \\psi$ berlaku, berlaku pula $\\psi[t/x]$, yaitu $\\psi$ dengan $t$ di tempat $x$. Untuk itu kita membutuhkan operasi sintaksis yang tepat: menaruh sebuah term $t$ di tempat sebuah variabel $x$. Operasi itu disebut substitusi, dan bagian ini mendefinisikannya lebih dulu untuk term, lalu untuk formula.",
+      "connectionNote": "Ina Bire berkata, “Semua benang di bidang tengah diikat.” Marlin ingin memakai kalimat umum itu untuk satu benang tertentu, tanpa memeriksa benang itu satu per satu."
+    },
+    {
+      "id": "sb-term-defn",
+      "kind": "Definisi",
+      "label": "Substitusi pada Term",
+      "formula": "c[t/x] = c, \\quad y[t/x] = y \\;(y \\not\\equiv x), \\quad x[t/x] = t, \\quad f(t_1, \\dots, t_n)[t/x] = f(t_1[t/x], \\dots, t_n[t/x])",
+      "summary": "Hasil mengganti setiap kemunculan $x$ di dalam term $s$ dengan $t$, ditulis $s[t/x]$, didefinisikan secara rekursif. Bila $s \\equiv c$ sebuah konstanta, $s[t/x]$ adalah $s$ sendiri. Bila $s \\equiv y$ sebuah variabel yang bukan $x$, $s[t/x]$ juga $s$ sendiri. Bila $s \\equiv x$, $s[t/x]$ adalah $t$. Bila $s \\equiv f(t_1, \\dots, t_n)$, $s[t/x]$ adalah $f(t_1[t/x], \\dots, t_n[t/x])$.",
+      "connectionNote": "Robot celup Tarum membaca nama motif dari luar ke dalam. Setiap kali bertemu tanda x, ia memasang motif pengganti; tanda lain ia biarkan."
+    },
+    {
+      "id": "sb-term-every",
+      "kind": "Penjelasan",
+      "label": "Di Dalam Term, Semua x Diganti",
+      "formula": "f(x, g(y, x))[c/x] = f(c, g(y, c))",
+      "summary": "Term tidak memuat kuantor, jadi tak ada kemunculan $x$ yang terikat di dalamnya. Karena itu definisi substitusi pada term mengganti setiap kemunculan $x$ tanpa syarat apa pun. Contoh ini pengayaan di luar naskah: $f(x, g(y, x))[c/x] = f(c, g(y, c))$.",
+      "connectionNote": "Di selembar nama motif belum ada ikatan apa pun. Semua tanda x di sana masih lepas, jadi semuanya terkena warna."
+    },
+    {
+      "id": "sb-free-for",
+      "kind": "Definisi",
+      "label": "Term yang Bebas untuk x",
+      "formula": "t \\text{ bebas untuk } x \\text{ di dalam } \\varphi",
+      "summary": "Sebuah term $t$ bebas untuk $x$ di dalam $\\varphi$ (free for $x$ in $\\varphi$) bila tak satu pun kemunculan bebas $x$ di dalam $\\varphi$ berada di dalam cakupan sebuah kuantor yang mengikat variabel yang ada di dalam $t$.",
+      "connectionNote": "Sebelum menyelipkan benang pengganti, Tarum memeriksa: adakah tempat x yang lepas berada di dalam ikatan yang akan ikut menjerat benang barunya?"
+    },
+    {
+      "id": "sb-ff-ex1",
+      "kind": "Contoh",
+      "label": "v₈ Bebas untuk v₁",
+      "formula": "v_8 \\text{ bebas untuk } v_1 \\text{ di dalam } \\exists v_3\\, A^2_4(v_3, v_1)",
+      "summary": "Satu-satunya kemunculan bebas $v_1$ berada di dalam cakupan $\\exists v_3$. Kuantor itu mengikat $v_3$, sedangkan term pengganti hanya memuat $v_8$. Tak ada yang tertangkap, jadi $v_8$ bebas untuk $v_1$.",
+      "connectionNote": "Ikatan di bidang itu hanya menjerat benang bertanda v₃. Benang v₈ yang diselipkan tetap lepas."
+    },
+    {
+      "id": "sb-ff-ex2",
+      "kind": "Contoh",
+      "label": "f(v₁, v₂) Tidak Bebas untuk v₀",
+      "formula": "f^2_1(v_1, v_2) \\text{ tidak bebas untuk } v_0 \\text{ di dalam } \\forall v_2\\, A^2_4(v_0, v_2)",
+      "summary": "Kemunculan bebas $v_0$ berada di dalam cakupan $\\forall v_2$, dan $v_2$ muncul di dalam term $f^2_1(v_1, v_2)$. Seandainya term itu dipasang, $v_2$ miliknya akan diikat oleh $\\forall v_2$. Jadi $f^2_1(v_1, v_2)$ tidak bebas untuk $v_0$.",
+      "connectionNote": "Motif pengganti membawa benang v₂, padahal tempatnya ada di dalam ikatan ∀v₂. Benang itu akan ikut terjerat."
+    },
+    {
+      "id": "sb-frm-defn",
+      "kind": "Definisi",
+      "label": "Substitusi pada Formula",
+      "formula": "\\varphi[t/x] \\quad (t \\text{ bebas untuk } x \\text{ di dalam } \\varphi)",
+      "summary": "Bila $\\varphi$ sebuah formula, $x$ sebuah variabel, dan $t$ term yang bebas untuk $x$ di dalam $\\varphi$, maka $\\varphi[t/x]$ adalah hasil mengganti semua kemunculan bebas $x$ di dalam $\\varphi$ dengan $t$. Definisinya rekursif, satu kasus untuk setiap cara membentuk formula.",
+      "connectionNote": "Pesanan Tarum hanya dijalankan bila benang pengganti lolos pemeriksaan. Sesudah itu ia mewarnai semua benang x yang lepas, dan hanya itu."
+    },
+    {
+      "id": "sb-frm-atomic",
+      "kind": "Definisi",
+      "label": "Kasus Atomik",
+      "formula": "\\bot[t/x] = \\bot, \\quad \\top[t/x] = \\top, \\quad P(t_1, \\dots, t_n)[t/x] = P(t_1[t/x], \\dots, t_n[t/x]), \\quad (t_1 = t_2)[t/x] = (t_1[t/x] = t_2[t/x])",
+      "summary": "Konstanta $\\bot$ dan $\\top$ tidak berubah. Pada formula atomik $P(t_1, \\dots, t_n)$ dan $t_1 = t_2$, substitusi diteruskan ke setiap term argumen memakai substitusi pada term.",
+      "connectionNote": "Kain polos tanpa tanda apa pun keluar dari bak celup tetap seperti semula. Pada satu lajur motif, Tarum mewarnai setiap nama motif di lajur itu."
+    },
+    {
+      "id": "sb-frm-connectives",
+      "kind": "Definisi",
+      "label": "Penghubung Meneruskan Substitusi",
+      "formula": "(\\lnot \\psi)[t/x] = \\lnot \\psi[t/x], \\quad (\\psi \\ast \\chi)[t/x] = (\\psi[t/x] \\ast \\chi[t/x]) \\;\\; \\text{untuk } \\ast \\in \\{\\land, \\lor, \\to, \\leftrightarrow\\}",
+      "summary": "Penghubung tidak mengikat apa pun. Substitusi pada $\\lnot \\psi$ adalah $\\lnot$ di depan $\\psi[t/x]$, dan substitusi pada $(\\psi \\ast \\chi)$ untuk penghubung dua tempat $\\ast$ adalah $(\\psi[t/x] \\ast \\chi[t/x])$.",
+      "connectionNote": "Simpul sambungan antara dua bidang kain tidak menahan warna. Pewarna mengalir melewatinya ke kedua bidang."
+    },
+    {
+      "id": "sb-frm-quant",
+      "kind": "Definisi",
+      "label": "Kuantor: Berhenti di Ikatan x",
+      "formula": "(\\forall y\\, \\psi)[t/x] = \\begin{cases} \\forall y\\, \\psi[t/x] & y \\not\\equiv x \\\\ \\forall y\\, \\psi & y \\equiv x \\end{cases} \\qquad \\text{sama untuk } \\exists",
+      "summary": "Bila $\\varphi \\equiv \\forall y\\, \\psi$ dan $y$ variabel selain $x$, maka $\\varphi[t/x]$ adalah $\\forall y\\, \\psi[t/x]$. Bila $y$ justru $x$, maka $\\varphi[t/x]$ adalah $\\varphi$ sendiri, sebab semua $x$ di dalamnya terikat. Kasus $\\exists y\\, \\psi$ sama persis.",
+      "connectionNote": "Ikatan bertanda x melindungi semua benang x di dalamnya. Ikatan bertanda lain tidak melindungi benang x, jadi pewarna masuk."
+    },
+    {
+      "id": "sb-vacuous",
+      "kind": "Penjelasan",
+      "label": "Substitusi Hampa",
+      "formula": "x \\text{ tidak muncul di } \\varphi \\;\\Longrightarrow\\; \\varphi[t/x] = \\varphi",
+      "summary": "Substitusi bisa hampa: bila $x$ sama sekali tidak muncul di dalam $\\varphi$, maka $\\varphi[t/x]$ adalah $\\varphi$ sendiri. Hal yang sama terjadi, sebagai pengayaan, bila $x$ muncul tetapi semua kemunculannya terikat.",
+      "connectionNote": "Ama Lado tertawa melihat Tarum mencelup kain yang tak punya benang x lepas: kain itu keluar persis sama."
+    },
+    {
+      "id": "sb-capture",
+      "kind": "Penjelasan",
+      "label": "Variabel yang Tertangkap",
+      "formula": "\\varphi \\equiv \\exists y\\, (x < y), \\quad t \\equiv y \\quad\\leadsto\\quad \\exists y\\, (y < y)",
+      "summary": "Syarat bebas untuk diperlukan untuk menolak kasus seperti ini. Bila $\\varphi \\equiv \\exists y\\, (x < y)$ dan $t \\equiv y$, penggantian mentah menghasilkan $\\exists y\\, (y < y)$. Variabel bebas $y$ di dalam $t$ tertangkap oleh kuantor $\\exists y$ begitu disubstitusikan, dan itu tidak kita inginkan.",
+      "connectionNote": "Benang y yang Marlin selipkan masuk ke dalam ikatan bertanda y milik orang lain. Ia tak lagi lepas; ia ikut terjerat."
+    },
+    {
+      "id": "sb-why-restrict",
+      "kind": "Penjelasan",
+      "label": "Benar Menjadi Salah",
+      "formula": "\\forall x\\, \\exists y\\, (x < y) \\text{ benar di } \\mathbb{N}, \\qquad \\exists y\\, (y < y) \\text{ salah}",
+      "summary": "Kalimat $\\forall x\\, \\exists y\\, (x < y)$ benar tentang bilangan asli: untuk setiap bilangan $x$ ada bilangan $y$ yang lebih besar. Di sini $\\psi$ adalah $\\exists y\\, (x < y)$. Bila $y$ dibolehkan menggantikan $x$, kita mendapat $\\psi[y/x] \\equiv \\exists y\\, (y < y)$, yang salah. Kita mencegahnya dengan menuntut agar tak satu pun variabel bebas di dalam $t$ akhirnya terikat oleh kuantor di dalam $\\varphi$.",
+      "connectionNote": "Ama Lado benar: berapa pun pohon lontar yang ia hitung, selalu ada hitungan yang lebih besar. Tetapi “ada hitungan yang lebih besar dari dirinya sendiri” jelas keliru."
+    },
+    {
+      "id": "sb-always-safe",
+      "kind": "Penjelasan",
+      "label": "Term yang Selalu Aman",
+      "formula": "t \\text{ tanpa variabel} \\;\\Longrightarrow\\; t \\text{ bebas untuk } x \\text{ di dalam } \\varphi \\text{ apa saja}",
+      "summary": "Pengayaan di luar naskah, langsung dari definisi. Term tanpa variabel, seperti $c$ atau $f(c)$, selalu bebas untuk $x$, sebab tak ada variabel yang bisa diikat. Variabel $x$ sendiri selalu bebas untuk $x$. Dan bila $x$ tak punya kemunculan bebas di dalam $\\varphi$, term apa pun bebas untuk $x$ di dalam $\\varphi$.",
+      "connectionNote": "Motif tanpa benang bertanda, seperti nama orang tertentu, tak bisa dijerat ikatan mana pun."
+    },
+    {
+      "id": "sb-inherit",
+      "kind": "Penjelasan",
+      "label": "Syaratnya Turun ke Bagian-Bagian",
+      "formula": "t \\text{ bebas untuk } x \\text{ di } (\\psi \\land \\chi) \\;\\Longrightarrow\\; t \\text{ bebas untuk } x \\text{ di } \\psi \\text{ dan di } \\chi",
+      "summary": "Pengayaan di luar naskah. Definisi rekursif memanggil $\\psi[t/x]$ untuk bagian-bagian $\\varphi$. Panggilan itu sah, sebab bila $t$ bebas untuk $x$ di dalam $\\varphi$, maka $t$ juga bebas untuk $x$ di dalam setiap bagian langsung yang dimasuki substitusi: kemunculan bebas $x$ di bagian itu juga bebas di $\\varphi$, dan setiap kuantor di bagian itu juga kuantor di $\\varphi$.",
+      "connectionNote": "Bila benang pengganti aman untuk seluruh kain, ia juga aman untuk setiap bidang yang dilewatinya."
+    },
+    {
+      "id": "sb-rename",
+      "kind": "Penjelasan",
+      "label": "Mengganti Nama Variabel Terikat",
+      "formula": "\\exists y\\, (x < y) \\;\\rightsquigarrow\\; \\exists z\\, (x < z), \\qquad \\exists z\\, (x < z)[y/x] = \\exists z\\, (y < z)",
+      "summary": "Pengayaan di luar naskah. Bila $t$ tidak bebas untuk $x$, kita tidak boleh mensubstitusikannya. Jalan yang lazim dipakai di banyak buku adalah lebih dulu mengganti nama variabel terikat dengan variabel baru, misalnya $\\exists y\\, (x < y)$ menjadi $\\exists z\\, (x < z)$, yang maknanya sama. Sesudah itu $y$ bebas untuk $x$.",
+      "connectionNote": "Ina Bire mengganti tanda ikatannya dengan tanda yang tak dipakai benang mana pun. Benang y Marlin kini bisa diselipkan tanpa terjerat."
+    },
+    {
+      "id": "sb-notation",
+      "kind": "Penjelasan",
+      "label": "Menulis φ(x) dan φ(t)",
+      "formula": "\\varphi(x), \\qquad \\varphi(t) \\;:=\\; \\varphi[t/x]",
+      "summary": "Untuk menghindari notasi yang berat, bila $\\varphi$ formula yang mungkin memuat variabel bebas $x$, kita juga menulis $\\varphi(x)$. Bila sudah jelas $\\varphi$ dan $x$ yang mana, dan $t$ term yang dianggap bebas untuk $x$ di dalam $\\varphi(x)$, kita menulis $\\varphi(t)$ sebagai singkatan $\\varphi[t/x]$.",
+      "connectionNote": "Di kartu pesanan, Marlin cukup menulis “pola(m(b))” alih-alih “pola dengan m(b) di tempat x yang lepas”."
+    },
+    {
+      "id": "sb-instance",
+      "kind": "Definisi",
+      "label": "Instans dari ∀x φ(x)",
+      "formula": "\\varphi(t) \\text{ adalah instans dari } \\forall x\\, \\varphi(x)",
+      "summary": "Dengan konvensi itu kita bisa berkata, “$\\varphi(t)$ adalah sebuah instans dari $\\forall x\\, \\varphi(x)$.” Maksudnya: bila $\\varphi$ formula apa saja, $x$ sebuah variabel, dan $t$ term yang bebas untuk $x$ di dalam $\\varphi$, maka $\\varphi[t/x]$ adalah sebuah instans dari $\\forall x\\, \\varphi$.",
+      "connectionNote": "“Semua benang di bidang tengah diikat” punya banyak contoh: benang milik Bire, benang milik ibunya, benang milik ibu dari ibunya."
+    },
+    {
+      "id": "sb-worked",
+      "kind": "Contoh",
+      "label": "Menelusuri Satu Formula",
+      "formula": "((P(x) \\land \\forall x\\, Q(x, y)) \\to \\exists z\\, R(x, z))[f(c)/x] = ((P(f(c)) \\land \\forall x\\, Q(x, y)) \\to \\exists z\\, R(f(c), z))",
+      "summary": "Pengayaan di luar naskah. Term $f(c)$ tak bervariabel, jadi bebas untuk $x$. Substitusi melewati $\\to$ dan $\\land$, mengganti $x$ di $P(x)$, berhenti di $\\forall x$, lalu masuk ke $\\exists z$ karena $z \\not\\equiv x$, dan mengganti $x$ di $R(x, z)$.",
+      "connectionNote": "Tarum bergumam di setiap simpul: sambungan, teruskan; ikatan x, berhenti; ikatan z, masuk."
+    },
+    {
+      "id": "sb-exercise",
+      "kind": "Latihan",
+      "label": "Coba Sendiri",
+      "formula": "g(x, h(x, c))[f(y)/x] = \\;?, \\qquad f(y) \\text{ bebas untuk } x \\text{ di } \\forall y\\, P(x, y)?",
+      "summary": "Latihan pengayaan; naskah bagian ini tidak memuat soal. Hitung $g(x, h(x, c))[f(y)/x]$. Periksa apakah $f(y)$ bebas untuk $x$ di dalam $\\forall y\\, P(x, y)$, dan di dalam $\\forall z\\, P(x, z)$. Hitung $(\\forall x\\, P(x) \\to P(x))[c/x]$. Jawabannya ada di bagian Tanya-Jawab.",
+      "connectionNote": "Marlin menyalin soal-soal ini di sampul buku resep pola, untuk adik kelasnya yang ikut belajar memprogram Tarum."
+    },
+    {
+      "id": "sb-next",
+      "kind": "Penjelasan",
+      "label": "Ke Mana Sesudah Ini",
+      "summary": "Substitusi adalah alat sintaksis: ia hanya mengatur letak lambang. Ia akan dipakai lagi dan lagi, terutama pada aturan kuantor di sistem derivasi orde pertama, tempat kita menurunkan $\\varphi(t)$ dari $\\forall x\\, \\varphi(x)$ dan $\\exists x\\, \\varphi(x)$ dari $\\varphi(t)$. Di sana syarat bebas untuk selalu ikut serta.",
+      "connectionNote": "Sarung pesanan selesai dicelup. Ikatan dibuka, dan motif putih yang terlindung muncul di tempat yang benar."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 15 · Topik 09",
+    "headline": "Ganti yang Lepas, Biarkan yang Terikat",
+    "subheadline": "Di Pulau Sabu, penenun ikat mengikat benang yang ingin dilindungi sebelum mencelupnya, sehingga pewarna hanya menyentuh benang yang lepas. Substitusi dalam logika orde pertama bekerja dengan cara yang sama. Mengganti variabel x dengan sebuah term t hanya menyentuh kemunculan x yang bebas, tidak pernah yang terikat oleh ∀x atau ∃x. Dan sebelum mengganti, kita memeriksa satu hal: jangan sampai variabel di dalam t terjerat oleh kuantor yang sudah ada. Di Seba, bersama seorang penenun tua, seorang penyadap lontar, dan robot celup koperasi, kamu belajar menghitung s[t/x] dan φ[t/x], memeriksa apakah sebuah term bebas untuk x, dan menulis φ(t) sebagai instans dari ∀x φ(x).",
+    "heroImage": "/images/substitusi-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Substitusi pada term mengganti semua x",
+        "detail": "$s[t/x]$ didefinisikan secara rekursif: konstanta dan variabel lain tetap, $x$ menjadi $t$, dan $f(t_1, \\dots, t_n)$ meneruskan substitusi ke setiap argumennya. Term tak punya kuantor, jadi tak ada syarat."
+      },
+      {
+        "title": "Substitusi pada formula hanya mengganti x yang bebas",
+        "detail": "$\\varphi[t/x]$ mengganti semua kemunculan bebas $x$ dengan $t$. Penghubung meneruskannya ke bagian-bagian; kuantor $\\forall y$ atau $\\exists y$ dengan $y \\not\\equiv x$ juga meneruskannya; kuantor $\\forall x$ atau $\\exists x$ menghentikannya."
+      },
+      {
+        "title": "Syarat: t harus bebas untuk x",
+        "detail": "Tak satu pun kemunculan bebas $x$ di $\\varphi$ boleh berada di dalam cakupan kuantor yang mengikat variabel di $t$. Contoh: $v_8$ bebas untuk $v_1$ di $\\exists v_3\\, A^2_4(v_3, v_1)$, tetapi $f^2_1(v_1, v_2)$ tidak bebas untuk $v_0$ di $\\forall v_2\\, A^2_4(v_0, v_2)$."
+      },
+      {
+        "title": "Tanpa syarat itu, yang benar bisa menjadi salah",
+        "detail": "$\\forall x\\, \\exists y\\, (x < y)$ benar di bilangan asli. Mengganti $x$ dengan $y$ di $\\exists y\\, (x < y)$ menghasilkan $\\exists y\\, (y < y)$, yang salah: $y$ tertangkap oleh $\\exists y$."
+      },
+      {
+        "title": "Substitusi bisa hampa",
+        "detail": "Bila $x$ tidak muncul di $\\varphi$, maka $\\varphi[t/x]$ adalah $\\varphi$ sendiri. Tak ada yang berubah."
+      },
+      {
+        "title": "φ(t) adalah instans dari ∀x φ(x)",
+        "detail": "Kita menulis $\\varphi(x)$ untuk formula yang mungkin memuat $x$ bebas, dan $\\varphi(t)$ untuk $\\varphi[t/x]$, dengan anggapan $t$ bebas untuk $x$. Maka $\\varphi(t)$ disebut instans dari $\\forall x\\, \\varphi(x)$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Cari, Ganti, dan Kata “-nya” yang Tersesat",
+      "body": "Hampir semua aplikasi pengolah kata punya fitur Cari dan Ganti. Kau mengetik satu kata, mengetik penggantinya, menekan Ganti Semua, dan seluruh dokumen berubah dalam sekejap. Fitur itu bodoh dengan cara yang jujur: ia mengganti setiap kemunculan, tanpa bertanya apa artinya di tempat itu.\nCoba kalimat ini: “Setiap anak punya seseorang yang lebih tua darinya.” Kalimat itu benar, dan dari kalimat itu kita boleh menyimpulkan banyak hal. “Rudi punya seseorang yang lebih tua darinya.” Benar. “Anak tetangga punya seseorang yang lebih tua darinya.” Benar juga.\nSekarang ganti “anak” dengan “seseorang”. Hasilnya: “Seseorang punya seseorang yang lebih tua darinya.” Tiba-tiba kita ragu. Kata “-nya” itu menunjuk siapa? Orang pertama, atau orang kedua yang baru saja disebut? Bila yang kedua, kalimatnya berbunyi “ada orang yang lebih tua dari dirinya sendiri”, dan itu mustahil.\nYang terjadi adalah ini: kata pengganti yang kita selipkan tertangkap oleh kata “seseorang” yang sudah ada di dalam kalimat. Bahasa sehari-hari menyelesaikan kebingungan semacam itu dengan konteks dan tebakan. Logika tidak boleh menebak. Ia membutuhkan aturan yang tegas tentang kapan sebuah kata boleh diganti, dan kapan penggantian itu harus ditolak."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: penggantian mentah ↔ substitusi yang sah",
+      "initialTex": "\\exists y\\, (x < y)\\;[\\,y/x\\,] \\;\\overset{?}{=}\\; \\exists y\\, (y < y) \\qquad (y \\text{ tertangkap oleh } \\exists y \\text{: ditolak})",
+      "swappedTex": "\\exists z\\, (x < z)\\;[\\,y/x\\,] = \\exists z\\, (y < z) \\qquad (y \\text{ bebas untuk } x \\text{: sah})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Musim Iris Tuak di Seba",
+        "title": "Rumah Tenun di Antara Pohon Lontar",
+        "analogy": "Di Pulau Sabu, musim kemarau adalah musim lontar. Pagi dan sore, Ama Lado memanjat pohon-pohon lontar di belakang rumah untuk mengiris mayang dan menampung niranya, lalu nira itu dimasak berjam-jam di dapur sampai menjadi gula sabu yang pekat. Di kolong rumah, ibunya, Ina Bire, duduk di depan rentangan benang yang diikat-ikat dengan tali halus: tenun ikat Sabu, yang motifnya diturunkan dari ibu ke anak perempuan. Dan di balai koperasi tenun di tepi Seba, sebuah robot celup bernama Tarum menunggu pesanan, rangkanya dari kayu lontar, lengannya dari baja ringan, atapnya berpanel surya. Marlin, cucu Ina Bire yang duduk di kelas sebelas, adalah orang yang menulis perintah untuk Tarum.",
+        "explanation": "Bab ini, Sintaks Orde Pertama, membahas bahasa logika orde pertama: lambang-lambangnya, term dan formulanya, cara membacanya, serta variabel bebas dan terikat. Topik ini adalah bagian terakhirnya: substitusi.\nDi logika proposisional, sebuah formula dibangun dari variabel proposisi dan penghubung. Di logika orde pertama ada bahan baru: term, yang menunjuk benda, dan kuantor $\\forall$ dan $\\exists$, yang mengikat variabel. Begitu ada kuantor, sebuah variabel bisa muncul bebas di satu tempat dan terikat di tempat lain dalam formula yang sama.\nSubstitusi adalah operasi menaruh sebuah term $t$ di tempat sebuah variabel $x$. Pada term, operasi ini sederhana. Pada formula, ia harus memperhatikan dua hal: hanya kemunculan $x$ yang bebas yang boleh diganti, dan variabel di dalam $t$ tidak boleh tertangkap oleh kuantor yang sudah ada. Topik ini mengajarkan keduanya.",
+        "formula": "s[t/x] \\quad\\text{dan}\\quad \\varphi[t/x] \\qquad \\text{(menaruh term } t \\text{ di tempat variabel } x\\text{)}",
+        "formulaCaption": "Dua operasi yang didefinisikan di topik ini: substitusi pada term dan substitusi pada formula.",
+        "image": "/images/substitusi-orde-pertama/hero.webp",
+        "imageCaption": "Senja di sabana Sabu dekat Seba: pohon-pohon lontar, kambing dan kuda kecil di padang, rumah tenun di kolong rumah panggung, dan balai koperasi dengan robot celup Tarum."
+      },
+      {
+        "id": "sec-why",
+        "badge": "Gagasan · Dari Semua ke Satu",
+        "title": "Kalimat Umum, Kain Tertentu",
+        "analogy": "“Semua benang di bidang tengah diikat sebelum dicelup nila,” kata Ina Bire kepada Marlin, sambil menunjuk rentangan benang di depannya. Marlin mengangguk, lalu bertanya, “Jadi benang yang ke-tujuh belas juga?” Ina Bire menatapnya seakan-akan cucunya bertanya apakah air itu basah. “Semua, ya semua. Termasuk yang ke-tujuh belas, termasuk benang milik siapa pun.” Marlin tertawa. Ia sedang berpikir seperti Tarum: robot itu tidak bisa memakai kalimat umum begitu saja. Ia harus diberi tahu cara mengubah “semua benang” menjadi satu benang tertentu.",
+        "explanation": "Dari kalimat umum kita ingin menurunkan kalimat khusus. Bila setiap benda bersifat $\\psi$, maka benda yang ditunjuk oleh term $t$ pun bersifat $\\psi$. Naskah menyatakannya begini: kita ingin agar setiap kali $\\forall x\\, \\psi$ berlaku, berlaku pula $\\psi[t/x]$.\nUntuk menuliskan $\\psi[t/x]$ dengan tepat, kita membutuhkan definisi. Apa persisnya hasil menaruh $t$ di tempat $x$? Di tempat yang mana saja? Apa yang terjadi bila $x$ muncul di dalam kuantor lain? Dan bagaimana bila $t$ sendiri memuat variabel?\nSubstitusi adalah operasi sintaksis: ia bekerja pada untaian lambang, tanpa melihat arti. Tetapi ia dirancang supaya artinya tetap benar. Seluruh kerumitan definisinya ada untuk menjaga satu hal: dari $\\forall x\\, \\psi$ yang benar, $\\psi[t/x]$ juga harus benar.",
+        "formula": "\\forall x\\, \\psi \\text{ berlaku} \\;\\Longrightarrow\\; \\psi[t/x] \\text{ berlaku} \\qquad \\text{(yang ingin kita jaga)}",
+        "formulaCaption": "Tujuan substitusi: membawa kalimat tentang semua benda ke kalimat tentang satu benda yang ditunjuk oleh sebuah term."
+      },
+      {
+        "id": "sec-term-defn",
+        "badge": "Definisi · Substitusi pada Term",
+        "title": "Ibu dari Ibu dari Bire",
+        "analogy": "Motif ikat Sabu diwariskan lewat garis ibu. Karena itu Marlin menamai motif di sistem koperasi dengan cara yang aneh tetapi tepat: lambang b untuk Ina Bire, lambang m untuk “ibu dari”. Maka m(b) adalah ibu Ina Bire, dan m(m(b)) adalah neneknya. Sebuah resep yang belum ditujukan kepada siapa pun ditulis dengan tanda x, misalnya m(x), “motif ibu dari x”. Ketika pesanan datang untuk keluarga Ina Bire, Tarum mengganti x dengan b dan mendapat m(b). Ketika pesanan datang untuk keluarga ibu Ina Bire, Tarum mengganti x dengan m(b) dan mendapat m(m(b)). Ia bekerja dari luar ke dalam, lapis demi lapis.",
+        "explanation": "Naskah mendefinisikan $s[t/x]$, hasil mengganti setiap kemunculan $x$ di dalam term $s$ dengan $t$, secara rekursif. Ada empat kasus, satu untuk setiap bentuk term:\n1. $s \\equiv c$, sebuah konstanta: $s[t/x]$ adalah $s$ sendiri.\n2. $s \\equiv y$, sebuah variabel dengan $y \\not\\equiv x$: $s[t/x]$ juga $s$ sendiri.\n3. $s \\equiv x$: $s[t/x]$ adalah $t$.\n4. $s \\equiv f(t_1, \\dots, t_n)$: $s[t/x]$ adalah $f(t_1[t/x], \\dots, t_n[t/x])$.\nLambang $\\equiv$ berarti sama persis sebagai untaian lambang. Kasus 1 sampai 3 adalah term yang paling sederhana. Kasus 4 meneruskan pekerjaan ke term-term yang lebih kecil, sehingga rekursinya selalu berhenti.",
+        "formula": "c[t/x] = c, \\qquad y[t/x] = y \\;\\;(y \\not\\equiv x), \\qquad x[t/x] = t, \\qquad f(t_1, \\dots, t_n)[t/x] = f(t_1[t/x], \\dots, t_n[t/x])",
+        "formulaCaption": "Empat kasus definisi rekursif substitusi pada term, mengikuti empat cara membentuk term."
+      },
+      {
+        "id": "sec-term-ex",
+        "badge": "Contoh · Menghitung Langkah demi Langkah",
+        "title": "Tarum Bergumam dari Luar ke Dalam",
+        "analogy": "Marlin menyalakan mode suara Tarum supaya adik kelasnya bisa mendengar cara robot itu berpikir. Pesanan hari itu: ganti x dengan c di dalam f(x, g(y, x)). “Lambang luar: f, dua argumen. Teruskan ke keduanya,” gumam Tarum. “Argumen pertama: x. Itu x. Pasang c. Argumen kedua: g, dua argumen. Teruskan. Argumen pertama: y. Bukan x. Biarkan. Argumen kedua: x. Pasang c.” Lampu di dadanya berkedip hijau. “Hasil: f(c, g(y, c)).” Adik kelas Marlin bertepuk tangan, setengah bercanda. Ina Bire, dari kolong rumah, bergumam bahwa ia juga bisa mengikat lebih cepat dari robot itu.",
+        "explanation": "Contoh pengayaan di luar naskah, untuk melihat definisi bekerja. Hitung $f(x, g(y, x))[c/x]$.\nTerm luarnya berbentuk $f(t_1, t_2)$, jadi kasus 4: $f(x[c/x], g(y, x)[c/x])$.\nUntuk $x[c/x]$, kasus 3 memberi $c$.\nUntuk $g(y, x)[c/x]$, kasus 4 lagi: $g(y[c/x], x[c/x])$. Kasus 2 memberi $y[c/x] = y$, dan kasus 3 memberi $x[c/x] = c$.\nJadi hasilnya $f(c, g(y, c))$.\nContoh dengan term pengganti yang lebih besar: $m(x)[m(b)/x] = m(x[m(b)/x]) = m(m(b))$. Term pengganti boleh memuat variabel juga: $f(x, y)[g(y)/x] = f(g(y), y)$. Pada term, semua ini selalu boleh.",
+        "formula": "f(x, g(y, x))[c/x] = f(x[c/x],\\, g(y, x)[c/x]) = f(c,\\, g(y[c/x], x[c/x])) = f(c, g(y, c))",
+        "formulaCaption": "Rekursi bergerak dari lambang terluar ke dalam, dan berhenti di konstanta dan variabel."
+      },
+      {
+        "id": "sec-term-every",
+        "badge": "Penjelasan · Di Term, Semua x Kena",
+        "title": "Selembar Nama Motif Belum Punya Ikatan",
+        "analogy": "“Kenapa Tarum mengganti semua x di nama motif tanpa memeriksa apa pun?” tanya adik kelas Marlin. Marlin menunjuk benang yang baru direntang di kolong rumah, belum disentuh tali ikat sama sekali. “Kalau benang itu dicelup sekarang, bagian mana yang kena warna?” “Semuanya.” “Nah. Nama motif itu seperti benang yang belum diikat. Tak ada yang dilindungi, jadi semua tanda x kena.” Ina Bire, tanpa menoleh, menambahkan: “Ikatan baru ada kalau ada yang mengikat.”",
+        "explanation": "Definisi substitusi pada term tidak punya syarat. Setiap kemunculan $x$ diganti dengan $t$, tanpa kecuali, dan $t$ boleh term apa saja.\nAlasannya: term tidak memuat kuantor. Di dalam term, tak ada yang mengikat variabel, jadi setiap kemunculan variabel di dalam term adalah kemunculan yang lepas. Tak ada yang perlu dilindungi, dan tak ada yang bisa menangkap variabel di dalam $t$.\nSemua itu berubah begitu kita masuk ke formula. Formula boleh memuat $\\forall x$ dan $\\exists x$, dan kuantor-kuantor itu mengikat variabel di dalam cakupannya. Karena itu substitusi pada formula membutuhkan dua penjagaan yang tidak dibutuhkan pada term.",
+        "formula": "s[t/x] \\text{ terdefinisi untuk setiap term } s, \\text{ setiap variabel } x, \\text{ dan setiap term } t",
+        "formulaCaption": "Substitusi pada term selalu boleh dilakukan; syarat baru muncul hanya pada formula yang memuat kuantor."
+      },
+      {
+        "id": "sec-free-bound",
+        "badge": "Ingat Kembali · Bebas dan Terikat",
+        "title": "Tali Ikat yang Menahan Warna",
+        "analogy": "Ina Bire mengambil seikat tali halus dan membalutkannya kuat-kuat di sekitar sekelompok benang. “Bagian ini tak akan kena nila,” katanya. “Nanti, waktu ikatannya dibuka, ia tetap putih, dan putih itulah motifnya.” Marlin memperhatikan bahwa tali itu hanya melindungi benang yang dibalutnya, tidak lebih. Benang di luar balutan tetap terbuka. Dan di dalam satu kain, benang yang sama panjangnya bisa terikat di satu bagian dan lepas di bagian lain. Ia mencatat di ponselnya: ikatan = kuantor; benang di dalam balutan = cakupan; bagian yang terlindung = kemunculan terikat.",
+        "explanation": "Topik sebelumnya mendefinisikan kemunculan bebas sebuah variabel secara induktif. Pada formula atomik, semua kemunculan variabel bebas. Penghubung tidak mengubah status kemunculan. Pada $\\forall x\\, \\psi$ dan $\\exists x\\, \\psi$, kemunculan bebas adalah semua kemunculan bebas di $\\psi$ kecuali kemunculan $x$.\nKemunculan yang tidak bebas disebut terikat. Bila $\\forall x\\, \\psi$ muncul sebagai subformula, $\\psi$ disebut cakupan (scope) kuantor $\\forall x$ itu, dan kemunculan bebas $x$ di dalam $\\psi$ diikat olehnya. Sama untuk $\\exists x$.\nDi dalam satu formula, variabel yang sama bisa bebas di satu tempat dan terikat di tempat lain. Dalam $(P(x) \\land \\forall x\\, Q(x))$, kemunculan $x$ di $P(x)$ bebas, sedangkan kemunculan $x$ di $Q(x)$ terikat oleh $\\forall x$. Substitusi akan memperlakukan keduanya dengan sangat berbeda.",
+        "formula": "(P(\\underbrace{x}_{\\text{bebas}}) \\land \\forall x\\, Q(\\underbrace{x}_{\\text{terikat}}))",
+        "formulaCaption": "Satu variabel, dua kemunculan dengan status berbeda: yang pertama lepas, yang kedua berada di dalam ikatan ∀x.",
+        "image": "/images/substitusi-orde-pertama/section-simpul.webp",
+        "imageCaption": "Rentangan benang ikat di kolong rumah Ina Bire: sebagian benang dibalut rapat dengan tali serat lontar, sebagian dibiarkan terbuka menunggu bak nila."
+      },
+      {
+        "id": "sec-free-for",
+        "badge": "Definisi · Bebas Untuk",
+        "title": "Memeriksa Sebelum Menyelipkan",
+        "analogy": "Ada aturan yang Ina Bire tak pernah ucapkan karena baginya terlalu jelas: jangan menyelipkan benang baru ke dalam balutan yang sudah ada. Benang yang diselipkan ke sana akan ikut terlindung, ikut putih, ikut menjadi bagian motif orang lain, padahal ia dimaksudkan berwarna. Marlin menerjemahkan aturan itu untuk Tarum. Sebelum memasang term pengganti, periksa setiap tempat x yang lepas. Bila tempat itu ada di dalam balutan yang mengikat salah satu benang di dalam term pengganti, tolak pesanannya.",
+        "explanation": "Naskah memberi definisinya. Sebuah term $t$ bebas untuk $x$ di dalam $\\varphi$ bila tak satu pun kemunculan bebas $x$ di dalam $\\varphi$ berada di dalam cakupan sebuah kuantor yang mengikat sebuah variabel di dalam $t$.\nCara memeriksanya: tandai setiap kemunculan bebas $x$ di $\\varphi$. Untuk setiap tanda, lihat kuantor-kuantor yang cakupannya memuat tempat itu. Bila salah satu kuantor itu berbentuk $\\forall y$ atau $\\exists y$, dan $y$ muncul di $t$, maka $t$ tidak bebas untuk $x$. Bila pemeriksaan ini lolos di semua tanda, $t$ bebas untuk $x$.\nIstilah bahasa Inggrisnya free for. Perhatikan bahwa ini sifat tiga hal sekaligus: term $t$, variabel $x$, dan formula $\\varphi$.",
+        "formula": "t \\text{ bebas untuk } x \\text{ di } \\varphi \\iff \\text{tak ada kemunculan bebas } x \\text{ di } \\varphi \\text{ dalam cakupan } \\forall y / \\exists y \\text{ dengan } y \\text{ di } t",
+        "formulaCaption": "Syarat yang harus dipenuhi sebelum t boleh ditaruh di tempat x di dalam sebuah formula."
+      },
+      {
+        "id": "sec-ff-ex",
+        "badge": "Contoh · Dua Contoh dari Naskah",
+        "title": "Satu Lolos, Satu Ditolak",
+        "analogy": "Marlin menguji Tarum dengan dua pesanan dari buku pelajaran. Pesanan pertama: selipkan benang v₈ di tempat v₁ pada kain ∃v₃ A(v₃, v₁). Tarum memeriksa: tempat v₁ berada di dalam balutan v₃. Apakah pengganti membawa benang v₃? Tidak. Lampu hijau. Pesanan kedua: selipkan motif f(v₁, v₂) di tempat v₀ pada kain ∀v₂ A(v₀, v₂). Tempat v₀ berada di dalam balutan v₂, dan motif pengganti membawa benang v₂. Lampu merah. “Benang v₂ dari motifmu akan terjerat balutan v₂ di kain,” kata Tarum. Marlin tersenyum. Robot itu mulai mengerti.",
+        "explanation": "Dua contoh dari naskah:\n1. $v_8$ bebas untuk $v_1$ di dalam $\\exists v_3\\, A^2_4(v_3, v_1)$. Satu-satunya kemunculan bebas $v_1$ berada di dalam cakupan $\\exists v_3$, yang mengikat $v_3$. Term $v_8$ tidak memuat $v_3$. Jadi tidak ada yang tertangkap, dan hasil substitusinya $\\exists v_3\\, A^2_4(v_3, v_8)$.\n2. $f^2_1(v_1, v_2)$ tidak bebas untuk $v_0$ di dalam $\\forall v_2\\, A^2_4(v_0, v_2)$. Kemunculan bebas $v_0$ berada di dalam cakupan $\\forall v_2$, dan $v_2$ muncul di dalam term $f^2_1(v_1, v_2)$. Seandainya kita mengganti dengan mentah, hasilnya $\\forall v_2\\, A^2_4(f^2_1(v_1, v_2), v_2)$, dan $v_2$ yang semula bebas di dalam term itu kini terikat oleh $\\forall v_2$.\nIndeks atas pada $A^2_4$ dan $f^2_1$ menunjukkan banyaknya tempat: keduanya berlambang dua tempat.",
+        "formula": "v_8 \\text{ bebas untuk } v_1 \\text{ di } \\exists v_3\\, A^2_4(v_3, v_1); \\qquad f^2_1(v_1, v_2) \\text{ tidak bebas untuk } v_0 \\text{ di } \\forall v_2\\, A^2_4(v_0, v_2)",
+        "formulaCaption": "Yang menentukan bukan apakah term memuat variabel, tetapi apakah variabel itu akan jatuh ke dalam cakupan kuantor yang mengikat namanya."
+      },
+      {
+        "id": "sec-frm-atomic",
+        "badge": "Definisi · Substitusi pada Formula",
+        "title": "Kain Polos dan Satu Lajur Motif",
+        "analogy": "Tarum mulai dengan pesanan paling sederhana. Kain polos tanpa tanda apa pun, entah putih semua atau hitam semua, keluar dari bak celup persis sama: tak ada tanda x untuk diganti. Satu lajur motif, misalnya “motif x bersanding dengan motif m(x)”, berisi beberapa nama motif. Untuk lajur seperti itu Tarum tidak perlu aturan baru. Ia memakai aturan nama motif yang sudah ia kuasai pada setiap nama di lajur itu, satu per satu.",
+        "explanation": "Naskah mendefinisikan $\\varphi[t/x]$ untuk formula $\\varphi$, variabel $x$, dan term $t$ yang bebas untuk $x$ di dalam $\\varphi$: hasil mengganti semua kemunculan bebas $x$ di $\\varphi$ dengan $t$. Definisinya rekursif, mengikuti cara formula dibentuk. Kasus-kasus atomik:\n1. $\\varphi \\equiv \\bot$: $\\varphi[t/x]$ adalah $\\bot$.\n2. $\\varphi \\equiv \\top$: $\\varphi[t/x]$ adalah $\\top$.\n3. $\\varphi \\equiv P(t_1, \\dots, t_n)$: $\\varphi[t/x]$ adalah $P(t_1[t/x], \\dots, t_n[t/x])$.\n4. $\\varphi \\equiv t_1 = t_2$: $\\varphi[t/x]$ adalah $t_1[t/x] = t_2[t/x]$.\nPada formula atomik, semua kemunculan variabel bebas. Karena itu substitusi cukup diteruskan ke setiap term argumen, memakai substitusi pada term dari definisi sebelumnya. Contoh: $P(x, m(x))[b/x] = P(b, m(b))$.",
+        "formula": "\\bot[t/x] = \\bot, \\quad \\top[t/x] = \\top, \\quad P(t_1, \\dots, t_n)[t/x] = P(t_1[t/x], \\dots, t_n[t/x]), \\quad (t_1 = t_2)[t/x] = (t_1[t/x] = t_2[t/x])",
+        "formulaCaption": "Pada formula atomik, substitusi pada formula diserahkan kepada substitusi pada term.",
+        "image": "/images/substitusi-orde-pertama/section-celup.webp",
+        "imageCaption": "Robot celup Tarum di balai koperasi: lengan berbingkai kayu lontar menurunkan rentangan benang yang sebagian terikat ke bak nila yang berkabut."
+      },
+      {
+        "id": "sec-frm-connectives",
+        "badge": "Definisi · Penghubung Meneruskan",
+        "title": "Simpul Sambungan Tidak Menahan Warna",
+        "analogy": "Kain tenun yang lebar sering dijahit dari beberapa lembar tenunan yang lebih sempit. Jahitan sambungannya tidak menahan warna; ia hanya menyambung. Marlin memakai gambaran itu untuk penghubung. “Kalau pesanannya ‘lajur ini dan lajur itu’, Tarum cukup mengerjakan lajur ini, mengerjakan lajur itu, lalu menyambungnya lagi dengan ‘dan’. Kalau pesanannya ‘bukan lajur ini’, kerjakan lajurnya, lalu pasang ‘bukan’ di depannya.” Tarum mengulangi kalimat itu sampai lampu dadanya hijau.",
+        "explanation": "Kasus penghubung dalam definisi naskah:\n5. $\\varphi \\equiv \\lnot \\psi$: $\\varphi[t/x]$ adalah $\\lnot \\psi[t/x]$.\n6. $\\varphi \\equiv (\\psi \\land \\chi)$: $\\varphi[t/x]$ adalah $(\\psi[t/x] \\land \\chi[t/x])$.\n7. $\\varphi \\equiv (\\psi \\lor \\chi)$: $\\varphi[t/x]$ adalah $(\\psi[t/x] \\lor \\chi[t/x])$.\n8. $\\varphi \\equiv (\\psi \\to \\chi)$: $\\varphi[t/x]$ adalah $(\\psi[t/x] \\to \\chi[t/x])$.\n9. $\\varphi \\equiv (\\psi \\leftrightarrow \\chi)$: $\\varphi[t/x]$ adalah $(\\psi[t/x] \\leftrightarrow \\chi[t/x])$.\nPenghubung tidak mengikat variabel. Kemunculan bebas di $(\\psi \\land \\chi)$ adalah kemunculan bebas di $\\psi$ ditambah kemunculan bebas di $\\chi$. Jadi substitusi cukup diteruskan ke kedua bagian, lalu penghubungnya dipasang kembali di tempat yang sama.",
+        "formula": "(\\lnot \\psi)[t/x] = \\lnot \\psi[t/x], \\qquad (\\psi \\ast \\chi)[t/x] = (\\psi[t/x] \\ast \\chi[t/x]), \\quad \\ast \\in \\{\\land, \\lor, \\to, \\leftrightarrow\\}",
+        "formulaCaption": "Penghubung tidak mengubah apa pun; ia meneruskan substitusi ke bagian-bagiannya."
+      },
+      {
+        "id": "sec-frm-quant",
+        "badge": "Definisi · Kuantor",
+        "title": "Berhenti di Balutan Bertanda x",
+        "analogy": "Ina Bire memakai tali dengan warna berbeda untuk balutan yang berbeda, supaya ia ingat mana yang harus dibuka lebih dulu. Marlin meminjam kebiasaan itu: setiap balutan diberi tanda variabel yang diikatnya. “Kalau Tarum bertemu balutan bertanda y, dan yang diganti adalah x,” katanya, “ia boleh masuk. Balutan y tidak melindungi benang x.” “Kalau balutannya bertanda x?” tanya adik kelasnya. “Berhenti. Semua x di dalamnya terlindung. Kain itu keluar seperti semula.”",
+        "explanation": "Kasus kuantor dalam definisi naskah:\n10. $\\varphi \\equiv \\forall y\\, \\psi$: $\\varphi[t/x]$ adalah $\\forall y\\, \\psi[t/x]$, asalkan $y$ variabel selain $x$; bila tidak, $\\varphi[t/x]$ adalah $\\varphi$ sendiri.\n11. $\\varphi \\equiv \\exists y\\, \\psi$: $\\varphi[t/x]$ adalah $\\exists y\\, \\psi[t/x]$, asalkan $y$ variabel selain $x$; bila tidak, $\\varphi[t/x]$ adalah $\\varphi$ sendiri.\nMengapa berhenti bila $y \\equiv x$? Di dalam $\\forall x\\, \\psi$, setiap kemunculan bebas $x$ di $\\psi$ diikat oleh $\\forall x$. Jadi $\\forall x\\, \\psi$ tidak punya kemunculan bebas $x$ sama sekali, dan substitusi, yang hanya mengganti kemunculan bebas, tidak punya pekerjaan.\nMengapa boleh masuk bila $y \\not\\equiv x$? Karena $\\forall y$ hanya mengikat $y$. Kemunculan bebas $x$ di $\\psi$ tetap bebas di $\\forall y\\, \\psi$, jadi semuanya harus diganti.",
+        "formula": "(\\forall y\\, \\psi)[t/x] = \\begin{cases} \\forall y\\, \\psi[t/x] & \\text{bila } y \\not\\equiv x \\\\ \\forall y\\, \\psi & \\text{bila } y \\equiv x \\end{cases} \\qquad (\\exists y\\, \\psi)[t/x] = \\begin{cases} \\exists y\\, \\psi[t/x] & \\text{bila } y \\not\\equiv x \\\\ \\exists y\\, \\psi & \\text{bila } y \\equiv x \\end{cases}",
+        "formulaCaption": "Kuantor atas variabel lain meneruskan substitusi; kuantor atas x menghentikannya."
+      },
+      {
+        "id": "sec-worked",
+        "badge": "Contoh · Menelusuri Satu Formula",
+        "title": "Sambungan, Balutan x, Balutan z",
+        "analogy": "Pesanan besar pertama datang dari sebuah sanggar di Kupang. Resepnya panjang, dan Marlin memutuskan membacanya bersama Tarum dengan suara keras. “Sambungan ‘jika–maka’: teruskan ke kedua sisi. Sambungan ‘dan’: teruskan ke kedua sisi. Lajur P(x): pasang. Balutan bertanda x: berhenti, jangan sentuh. Balutan bertanda z: bukan x, masuk. Lajur R(x, z): pasang di tempat x, biarkan z.” Di ujung pembacaan, lampu Tarum hijau. Ina Bire mengangkat alis. “Robotmu sudah lebih sabar daripada kau waktu umur sepuluh.”",
+        "explanation": "Contoh pengayaan di luar naskah. Misalkan $\\varphi \\equiv ((P(x) \\land \\forall x\\, Q(x, y)) \\to \\exists z\\, R(x, z))$ dan $t \\equiv f(c)$.\nPeriksa dulu: $f(c)$ tidak memuat variabel, jadi tak ada yang bisa tertangkap, dan $f(c)$ bebas untuk $x$ di $\\varphi$.\nLalu ikuti definisinya. Kasus $\\to$: kerjakan $(P(x) \\land \\forall x\\, Q(x, y))[f(c)/x]$ dan $\\exists z\\, R(x, z)[f(c)/x]$. Kasus $\\land$: kerjakan $P(x)[f(c)/x] = P(f(c))$ dan $(\\forall x\\, Q(x, y))[f(c)/x]$. Yang terakhir adalah kuantor atas $x$ sendiri, jadi hasilnya tetap $\\forall x\\, Q(x, y)$. Kasus $\\exists z$ dengan $z \\not\\equiv x$: hasilnya $\\exists z\\, R(x, z)[f(c)/x] = \\exists z\\, R(f(c), z)$.\nHasil akhirnya $((P(f(c)) \\land \\forall x\\, Q(x, y)) \\to \\exists z\\, R(f(c), z))$.\nBandingkan dengan $t \\equiv z$: kemunculan bebas $x$ di $R(x, z)$ berada di cakupan $\\exists z$, dan $z$ ada di $t$, jadi $z$ tidak bebas untuk $x$ di $\\varphi$. Sebaliknya $t \\equiv y$ bebas untuk $x$, sebab tak ada kuantor $\\forall y$ atau $\\exists y$ di $\\varphi$.",
+        "formula": "((P(x) \\land \\forall x\\, Q(x, y)) \\to \\exists z\\, R(x, z))[f(c)/x] = ((P(f(c)) \\land \\forall x\\, Q(x, y)) \\to \\exists z\\, R(f(c), z))",
+        "formulaCaption": "Dua kemunculan bebas x diganti; kemunculan x di dalam ∀x tetap seperti semula."
+      },
+      {
+        "id": "sec-vacuous",
+        "badge": "Penjelasan · Substitusi Hampa",
+        "title": "Kain yang Keluar Persis Sama",
+        "analogy": "Suatu sore Ama Lado pulang dari kebun lontar dan duduk di balai koperasi sambil menunggu niranya mendidih di rumah. Ia melihat Tarum mencelup selembar kain, mengangkatnya, dan menggantungnya. Kain itu tidak berubah sedikit pun. “Kerja keras tanpa hasil,” Ama Lado tertawa. Marlin memeriksa resepnya. Pesanannya: ganti x dengan b di kain ∀x T(x). Semua benang x di kain itu berada di dalam balutan x. Tak ada satu pun yang lepas. “Bukan tanpa hasil, Ama,” kata Marlin. “Hasilnya memang kain yang sama.”",
+        "explanation": "Naskah mencatat bahwa substitusi bisa hampa (vacuous). Bila $x$ sama sekali tidak muncul di dalam $\\varphi$, maka $\\varphi[t/x]$ adalah $\\varphi$ sendiri. Tak ada yang bisa diganti, jadi tak ada yang berubah.\nSebagai pengayaan, hal yang sama berlaku bila $x$ muncul di $\\varphi$ tetapi semua kemunculannya terikat. Contoh: $(\\forall x\\, T(x))[b/x] = \\forall x\\, T(x)$, langsung dari kasus kuantor dengan $y \\equiv x$. Ini bisa dibuktikan secara umum dengan induksi pada formula: bila $x$ tidak punya kemunculan bebas di $\\varphi$, maka $\\varphi[t/x] \\equiv \\varphi$.\nSubstitusi hampa bukan kesalahan. Ia justru menunjukkan bahwa definisinya konsisten dengan niatnya: hanya kemunculan bebas yang diganti, dan bila tak ada kemunculan bebas, tak ada yang diganti.",
+        "formula": "x \\text{ tidak muncul di } \\varphi \\;\\Longrightarrow\\; \\varphi[t/x] = \\varphi; \\qquad (\\forall x\\, T(x))[b/x] = \\forall x\\, T(x)",
+        "formulaCaption": "Substitusi tidak menciptakan kemunculan x; bila tak ada x yang lepas, formula tidak berubah."
+      },
+      {
+        "id": "sec-capture",
+        "badge": "Penjelasan · Variabel yang Tertangkap",
+        "title": "Benang Baru di Dalam Balutan Orang",
+        "analogy": "Di bawah pohon lontar, sambil menurunkan tabung nira, Ama Lado berkata, “Berapa pun pohon yang kau hitung, selalu ada hitungan yang lebih besar.” Marlin menuliskannya untuk Tarum: untuk setiap x ada y dengan x < y. Lalu, iseng, ia meminta Tarum mengambil contoh untuk x dengan mengganti x memakai y. Tarum berhenti. Lampunya merah. Di layar kecilnya tertulis hasil yang akan terjadi bila ia menurut: ada y dengan y < y. “Benangmu y masuk ke dalam balutan y yang sudah ada,” kata Tarum. “Ia tertangkap.”",
+        "explanation": "Naskah menjelaskan mengapa syarat bebas untuk diperlukan, dengan kasus berikut. Misalkan $\\varphi \\equiv \\exists y\\, (x < y)$ dan $t \\equiv y$.\nBila kita mengganti $x$ dengan $y$ secara mentah, $\\varphi[t/x]$ akan menjadi $\\exists y\\, (y < y)$.\nDalam kasus ini, variabel bebas $y$ di dalam $t$ tertangkap (captured) oleh kuantor $\\exists y$ begitu disubstitusikan. Sebelumnya, $y$ di dalam $t$ menunjuk sesuatu dari luar formula. Sesudahnya, ia menjadi bagian dari $\\exists y$ dan menunjuk apa pun yang diperkenalkan oleh kuantor itu. Maknanya berubah total, dan itu tidak kita inginkan.\nPerhatikan: $y$ tidak bebas untuk $x$ di $\\exists y\\, (x < y)$, sebab kemunculan bebas $x$ berada di cakupan $\\exists y$ dan $y$ ada di $t$. Jadi definisi naskah tidak mengizinkan substitusi ini sama sekali.",
+        "formula": "\\exists y\\, (x < y), \\;\\; t \\equiv y \\quad\\leadsto\\quad \\exists y\\, (\\underbrace{y}_{\\text{tertangkap}} < y)",
+        "formulaCaption": "Variabel y dari term pengganti jatuh ke dalam cakupan ∃y dan ikut terikat: maknanya berubah.",
+        "image": "/images/substitusi-orde-pertama/section-jerat.webp",
+        "imageCaption": "Sehelai benang merah mengkudu yang terselip ke dalam balutan tali bertanda, terjerat dan ikut terlindung, di bawah cahaya senja yang masuk dari celah dinding daun lontar."
+      },
+      {
+        "id": "sec-why-restrict",
+        "badge": "Penjelasan · Mengapa Harus Dicegah",
+        "title": "Yang Benar Tidak Boleh Menjadi Salah",
+        "analogy": "Ama Lado tidak mau dikalahkan robot. “Kalimatku benar,” katanya. “Apa pun yang kau hitung, ada yang lebih banyak. Itu benar untuk pohon, benar untuk tetes nira, benar untuk bilangan.” “Kalimat Ama memang benar,” jawab Marlin. “Tapi contoh yang tadi hampir dibuat Tarum berbunyi: ada sesuatu yang lebih besar dari dirinya sendiri. Itu salah.” Ama Lado diam sebentar, lalu tertawa. “Jadi robotmu menolak karena tak mau membuatku berbohong.” “Karena aturan substitusi tak boleh mengubah yang benar menjadi salah, Ama.”",
+        "explanation": "Naskah memberi alasan yang lebih dalam. Kita ingin agar setiap kali $\\forall x\\, \\psi$ berlaku, berlaku pula $\\psi[t/x]$.\nPerhatikan $\\forall x\\, \\exists y\\, (x < y)$. Di sini $\\psi$ adalah $\\exists y\\, (x < y)$. Kalimat ini benar tentang, misalnya, bilangan asli: untuk setiap bilangan $x$ ada bilangan $y$ yang lebih besar darinya.\nBila kita membolehkan $y$ sebagai pengganti $x$, kita akan mendapat $\\psi[y/x] \\equiv \\exists y\\, (y < y)$, yang salah: tak ada bilangan asli yang lebih kecil dari dirinya sendiri.\nJadi tanpa syarat, substitusi bisa membawa kita dari kalimat yang benar ke contoh yang salah. Kita mencegahnya dengan menuntut agar tak satu pun variabel bebas di dalam $t$ akhirnya terikat oleh kuantor di dalam $\\varphi$. Itulah tepatnya syarat bebas untuk.",
+        "formula": "\\forall x\\, \\underbrace{\\exists y\\, (x < y)}_{\\psi} \\text{ benar di } \\mathbb{N}, \\qquad \\psi[y/x] \\equiv \\exists y\\, (y < y) \\text{ salah}",
+        "formulaCaption": "Syarat bebas untuk menjaga agar contoh dari kalimat umum yang benar tetap benar."
+      },
+      {
+        "id": "sec-safe",
+        "badge": "Pengayaan · Term yang Selalu Aman",
+        "title": "Nama Orang Tak Bisa Dijerat",
+        "analogy": "Adik kelas Marlin bertanya apakah Tarum harus memeriksa setiap pesanan dengan teliti. “Tidak selalu,” jawab Marlin. “Kalau penggantinya nama orang tertentu, seperti b untuk Ina Bire, atau m(b) untuk ibunya, tak ada benang bertanda di dalamnya. Balutan mana pun tak bisa menjeratnya.” Ia menambahkan dua jalan pintas lain: mengganti x dengan x sendiri tak pernah bermasalah, dan bila kain itu tak punya benang x yang lepas sama sekali, pengganti apa pun aman, sebab tak ada yang akan diselipkan.",
+        "explanation": "Pengayaan di luar naskah. Tiga akibat langsung dari definisi bebas untuk:\n1. Term tanpa variabel, disebut term tertutup, seperti $c$, $f(c)$, atau $m(m(b))$, selalu bebas untuk $x$ di $\\varphi$ apa pun. Tak ada variabel di dalamnya yang bisa diikat.\n2. Variabel $x$ sendiri selalu bebas untuk $x$ di $\\varphi$. Setiap kemunculan bebas $x$ memang tidak berada di cakupan $\\forall x$ atau $\\exists x$; kalau berada di sana, ia tidak bebas. Hasilnya, $\\varphi[x/x] \\equiv \\varphi$.\n3. Bila $x$ tidak punya kemunculan bebas di $\\varphi$, term apa pun bebas untuk $x$, sebab syaratnya berbicara tentang kemunculan bebas $x$, dan tak ada satu pun.\nYang perlu diperiksa dengan teliti hanyalah term yang memuat variabel, ketika $\\varphi$ memuat kuantor atas variabel-variabel itu.",
+        "formula": "c,\\; f(c),\\; m(m(b)) \\text{ selalu bebas untuk } x; \\qquad x \\text{ selalu bebas untuk } x",
+        "formulaCaption": "Jalan pintas untuk memeriksa syarat bebas untuk."
+      },
+      {
+        "id": "sec-rename",
+        "badge": "Pengayaan · Mengganti Nama Balutan",
+        "title": "Tali dengan Tanda yang Tak Dipakai Siapa Pun",
+        "analogy": "Marlin masih ingin mengambil contoh dari kalimat Ama Lado dengan memakai y. Ina Bire memperhatikan layar Tarum, lalu berkata pelan, “Ganti saja tanda talimu.” Ia menunjuk balutan bertanda y. “Talinya tetap tali yang sama, membalut benang yang sama. Hanya tandanya yang kau ubah, ke tanda yang belum dipakai benang mana pun.” Marlin mengganti ∃y menjadi ∃z, dan x < y menjadi x < z. Kalimatnya tetap berarti hal yang sama. Kali ini, ketika y diselipkan di tempat x, lampu Tarum hijau: ada z dengan y < z.",
+        "explanation": "Pengayaan di luar naskah. Bila $t$ tidak bebas untuk $x$ di $\\varphi$, definisi naskah tidak memberi $\\varphi[t/x]$. Ada dua jalan keluar yang lazim.\nPertama, pilih term lain. Contoh dari kalimat umum boleh diambil dengan term apa pun yang bebas untuk $x$.\nKedua, ganti nama variabel terikat. Formula $\\exists y\\, (x < y)$ dan $\\exists z\\, (x < z)$ mengatakan hal yang sama tentang $x$: nama variabel yang terikat tidak penting, asalkan nama barunya belum dipakai. Formula yang hanya berbeda dalam nama variabel terikatnya disebut varian alfabetis. Sesudah penggantian nama, $y$ bebas untuk $x$ di $\\exists z\\, (x < z)$, dan $\\exists z\\, (x < z)[y/x] = \\exists z\\, (y < z)$.\nBanyak buku dan banyak program komputer memakai cara kedua secara otomatis. Naskah Open Logic memilih cara yang lebih sederhana: substitusi hanya didefinisikan bila $t$ bebas untuk $x$.",
+        "formula": "\\exists y\\, (x < y) \\;\\rightsquigarrow\\; \\exists z\\, (x < z), \\qquad \\exists z\\, (x < z)[y/x] = \\exists z\\, (y < z)",
+        "formulaCaption": "Mengganti nama variabel terikat dengan nama baru membuat term yang tadinya tertangkap menjadi bebas untuk x."
+      },
+      {
+        "id": "sec-notation",
+        "badge": "Konvensi · φ(x), φ(t), dan Instans",
+        "title": "Resep yang Ditulis Singkat",
+        "analogy": "Kartu pesanan di koperasi mulai penuh dengan tulisan panjang seperti “resep sarung, dengan m(b) di tempat semua x yang lepas”. Marlin menyingkatnya. Resep yang mungkin memuat x lepas ia tulis “sarung(x)”, dan bila pesanan untuk keluarga ibu Ina Bire datang, ia cukup menulis “sarung(m(b))”. Semua orang di koperasi mengerti, asalkan satu hal disepakati: m(b) sudah lolos pemeriksaan Tarum. Ina Bire menyebut setiap sarung pesanan itu “anak” dari resep induknya.",
+        "explanation": "Naskah memperkenalkan konvensi untuk menghindari notasi yang berat.\nBila $\\varphi$ formula yang mungkin memuat variabel $x$ bebas, kita juga menulis $\\varphi(x)$ untuk menandakannya. Bila sudah jelas $\\varphi$ dan $x$ mana yang kita maksud, dan $t$ sebuah term yang dianggap bebas untuk $x$ di $\\varphi(x)$, kita menulis $\\varphi(t)$ sebagai singkatan $\\varphi[t/x]$.\nDengan konvensi ini kita bisa berkata, “kita menyebut $\\varphi(t)$ sebuah instans dari $\\forall x\\, \\varphi(x)$.” Maksudnya: bila $\\varphi$ formula apa saja, $x$ sebuah variabel, dan $t$ term yang bebas untuk $x$ di $\\varphi$, maka $\\varphi[t/x]$ adalah instans dari $\\forall x\\, \\varphi$.\nHati-hati: $\\varphi(x)$ bukan lambang fungsi atau predikat. Tanda kurung di sini hanya catatan untuk pembaca. Dan $\\varphi(x)$ tidak menjanjikan bahwa $x$ benar-benar muncul, atau bahwa hanya $x$ yang bebas.",
+        "formula": "\\varphi(x) \\;\\text{dan}\\; \\varphi(t) \\equiv \\varphi[t/x]; \\qquad \\varphi(t) \\text{ instans dari } \\forall x\\, \\varphi(x)",
+        "formulaCaption": "Notasi singkat yang akan dipakai terus di bab-bab berikutnya, selalu dengan anggapan t bebas untuk x."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Empat Pesanan untuk Adik Kelas",
+        "analogy": "Sebelum ujian akhir semester, Marlin menyalin empat pesanan latihan di sampul buku resep koperasi, untuk adik kelasnya yang akan mengurus Tarum selama ia sibuk belajar. Di bawahnya ia menulis pesan kecil: “Periksa dulu, baru celup. Kalau ragu, tanyakan kepada Ina Bire, bukan kepada Tarum.”",
+        "explanation": "Latihan pengayaan; naskah bagian ini tidak memuat soal latihan. Jawabannya ada di bagian Tanya-Jawab.\n1. Hitung $g(x, h(x, c))[f(y)/x]$.\n2. Apakah $f(y)$ bebas untuk $x$ di $\\forall y\\, P(x, y)$? Apakah $f(y)$ bebas untuk $x$ di $\\forall z\\, P(x, z)$? Bila ya, hitung substitusinya.\n3. Hitung $(\\forall x\\, P(x) \\to P(x))[c/x]$. Kemunculan $x$ yang mana saja yang berubah?\n4. Beri contoh formula $\\varphi$ yang memuat $x$, tetapi $\\varphi[t/x] \\equiv \\varphi$ untuk setiap term $t$.\n5. Tentukan semua variabel $u$ di antara $x$, $y$, $z$ sehingga $u$ bebas untuk $x$ di $\\exists y\\, (P(x) \\land \\forall z\\, Q(x, z))$.",
+        "formula": "g(x, h(x, c))[f(y)/x], \\qquad (\\forall x\\, P(x) \\to P(x))[c/x], \\qquad \\exists y\\, (P(x) \\land \\forall z\\, Q(x, z))",
+        "formulaCaption": "Latihan menghitung substitusi dan memeriksa syarat bebas untuk."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Ikatan Dibuka, Motif Muncul",
+        "analogy": "Sarung pesanan sanggar Kupang selesai dicelup dan dijemur di bawah pohon lontar. Pada malam bulan terang, Ina Bire membuka ikatan-ikatannya satu per satu, dan motif putih muncul di atas dasar nila, tepat di tempat yang dilindungi tali. Tak satu pun benang pengganti tersesat ke dalam balutan yang salah. Marlin memotret kain itu untuk dikirim ke Kupang, lalu menulis di catatannya: “Ganti yang lepas, biarkan yang terikat, dan jangan menyelipkan apa pun ke dalam ikatan orang lain.”",
+        "explanation": "Bab Sintaks Orde Pertama berakhir di sini. Kita sudah punya bahasanya: lambang, term, formula, cara membaca formula secara tunggal, operator utama, subformula, barisan pembentukan, variabel bebas dan kalimat, dan kini substitusi.\nSubstitusi hanya mengatur letak lambang; ia tidak tahu apa pun tentang arti. Tetapi ia dirancang supaya arti tetap terjaga, dan itu baru bisa dibuktikan setelah kita punya semantik orde pertama: struktur, penugasan variabel, dan keterpenuhan.\nSesudah itu, substitusi akan muncul di setiap sistem derivasi orde pertama. Aturan kuantor menurunkan $\\varphi(t)$ dari $\\forall x\\, \\varphi(x)$, dan $\\exists x\\, \\varphi(x)$ dari $\\varphi(t)$, selalu dengan syarat $t$ bebas untuk $x$. Kini kamu tahu persis apa arti syarat itu dan mengapa ia ada.",
+        "formula": "\\forall x\\, \\varphi(x) \\;\\leadsto\\; \\varphi(t), \\qquad \\varphi(t) \\;\\leadsto\\; \\exists x\\, \\varphi(x) \\qquad (t \\text{ bebas untuk } x)",
+        "formulaCaption": "Dua langkah yang akan bertemu lagi di sistem derivasi orde pertama, dua-duanya memakai substitusi."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Tali yang Menjaga Putih",
+    "subtitle": "Sebuah cerpen tentang seorang penenun ikat yang tahu benang mana yang harus dilindungi, seorang penyadap lontar yang yakin selalu ada hitungan yang lebih besar, sebuah robot celup koperasi yang belajar menolak pesanan, dan seorang anak sekolah yang menemukan arti substitusi, di Seba, Pulau Sabu",
+    "setting": "Seba, Pulau Sabu, Kabupaten Sabu Raijua, Nusa Tenggara Timur, pada musim kemarau dalam waktu yang tak terlalu jauh dari hari ini: sabana kering yang ditumbuhi ribuan pohon lontar, kambing dan kuda kecil di padang, rumah panggung beratap daun lontar dengan kolong tempat menenun, rentangan benang yang dibalut tali ikat, bak nila dan rebusan akar mengkudu, tungku tempat nira dimasak menjadi gula sabu, dan balai koperasi tenun di tepi kota yang beratap panel surya, tempat robot celup bernama Tarum menunggu kartu pesanan",
+    "backgroundImage": "/images/substitusi-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Pulau Sabu, musim kemarau adalah musim lontar. Sabana menguning sampai ke tepi laut, dan pohon-pohon lontar berdiri di mana-mana seperti tiang yang menyangga langit. Pagi dan sore, Ama Lado memanjat pohon-pohon di belakang rumah dengan tangga bambu yang diikat ke batangnya, mengiris mayang, dan menurunkan wadah anyaman daun lontar yang penuh nira. Nira itu dimasak berjam-jam di tungku sampai menjadi gula sabu yang pekat dan cokelat gelap. Di kolong rumah, ibunya, Ina Bire, duduk di depan rentangan benang putih. Tangannya membalut sekelompok benang dengan tali halus, kencang, rapat, lalu berpindah ke kelompok berikutnya. Begitulah tenun ikat dibuat: benang diikat dulu, dicelup kemudian, ditenun paling akhir.",
+      "Marlin, cucu Ina Bire, duduk di kelas sebelas di sebuah SMA di Seba. Sejak awal tahun ia punya pekerjaan sore yang membuatnya sedikit terkenal di kampung: menulis perintah untuk Tarum. Tarum adalah robot celup milik koperasi tenun, hadiah sebuah program pemerintah yang semula ditertawakan para penenun tua. Rangkanya dari kayu lontar yang dikeraskan, lengannya dari baja ringan, dan di atas balainya terpasang panel surya. Tugasnya sederhana tetapi berat: mencelup rentangan benang yang sudah diikat ke bak nila dan bak mengkudu, berulang-ulang, tanpa lelah. Yang tidak sederhana adalah cara ia membaca pesanan. Tarum hanya mengerti resep yang ditulis dalam bahasa lambang, dan hanya Marlin yang sabar menuliskannya.",
+      "Bahasa lambang itu Marlin rancang sendiri dari pelajaran logika di sekolah. Lambang b berarti Ina Bire. Lambang m berarti “ibu dari”, karena di Sabu motif diwariskan dari ibu ke anak perempuan. Maka m(b) adalah ibu Ina Bire, dan m(m(b)) neneknya. Resep yang belum ditujukan kepada siapa pun memakai tanda x, misalnya m(x), “motif ibu dari x”. Ketika pesanan untuk keluarga Ina Bire datang, Tarum mengganti x dengan b dan mendapat m(b). Ketika pesanan datang untuk garis ibu Ina Bire, Tarum mengganti x dengan m(b) dan mendapat m(m(b)). Ia bekerja dari luar ke dalam: lambang luar dulu, lalu isi kurungnya. Konstanta ia biarkan, tanda lain ia biarkan, tanda x ia ganti. Di nama motif, semua tanda x selalu kena.",
+      "Kesulitan pertama datang bersama pesanan pertama yang panjang. Resepnya berbunyi kira-kira begini: lajur x berwarna nila, dan untuk setiap x di bidang tengah, x diikat. Pesanan itu meminta x diganti dengan b. Marlin sedang terburu-buru. Ia memakai fitur Cari dan Ganti di tabletnya, menekan Ganti Semua, dan mengirim hasilnya ke Tarum. Robot itu mencelup tanpa protes. Sore harinya, ketika ikatan dibuka, motif di bidang tengah berantakan: bagian yang seharusnya putih justru belang. Ina Bire memegang kain itu lama sekali tanpa bicara. Lalu ia berkata, pelan tetapi tajam, “Kau memotong ikatannya.”",
+      "Malam itu, di kolong rumah, Ina Bire mengajarinya dengan benang dan tali, bukan dengan kata-kata. Ia membalut sekelompok benang. “Ini terikat. Nila tak akan sampai ke sini.” Ia menunjuk benang di luar balutan. “Ini lepas. Nila akan masuk.” Lalu ia mengambil sehelai benang panjang dan membalut separuhnya saja. “Benang yang sama. Di sini terikat, di sana lepas. Kalau kau mau mewarnai, kau hanya mewarnai bagian yang lepas.” Marlin menatap benang itu lama. Di resepnya, x di “lajur x berwarna nila” lepas. Tetapi x di “untuk setiap x di bidang tengah, x diikat” berada di dalam balutan “untuk setiap x”. Fitur Cari dan Ganti telah menerobos balutan itu.",
+      "Keesokan harinya Marlin menulis ulang cara kerja Tarum. Pada nama motif, ganti semua x, sebab nama motif tidak pernah punya balutan. Pada satu lajur motif, ganti x di setiap nama motif di lajur itu. Pada sambungan, seperti “dan”, “atau”, “bukan”, “jika–maka”, dan “jika dan hanya jika”, kerjakan setiap bagian, lalu pasang sambungannya kembali. Pada balutan bertanda y yang bukan x, masuklah dan kerjakan isinya, sebab balutan y tidak melindungi benang x. Pada balutan bertanda x, berhenti: semua x di dalamnya terlindung. Ia menguji aturan itu pada resep kemarin. Hasilnya: lajur b berwarna nila, dan untuk setiap x di bidang tengah, x diikat. Bagian kedua tak tersentuh.",
+      "Tarum belajar cepat, dan Marlin menyalakan mode suaranya supaya adik kelasnya bisa ikut belajar. Untuk resep panjang dari sebuah sanggar di Kupang, robot itu bergumam di setiap simpul. “Sambungan jika–maka. Teruskan ke kedua sisi. Sambungan dan. Teruskan. Lajur P(x). Pasang. Balutan bertanda x. Berhenti, jangan sentuh. Balutan bertanda z. Bukan x. Masuk. Lajur R(x, z). Pasang di tempat x, biarkan z.” Lampu di dadanya berkedip hijau. Ina Bire, yang pura-pura tak peduli, mengangkat alis dari balik rentangan benangnya. “Robotmu sudah lebih sabar daripada kau waktu umur sepuluh,” katanya. Marlin tertawa, karena itu benar.",
+      "Suatu sore Ama Lado pulang dari kebun lontar dan duduk di balai koperasi sambil menunggu niranya mendidih. Ia melihat Tarum mencelup selembar kain, mengangkatnya, menggantungnya, dan kain itu keluar persis seperti semula. “Kerja keras tanpa hasil,” Ama Lado tertawa sampai batuk. Marlin memeriksa kartu pesanannya. Ganti x dengan b di kain “untuk setiap x, x ditenun”. Semua benang x di kain itu berada di dalam balutan x; tak satu pun lepas. “Bukan tanpa hasil, Ama,” kata Marlin. “Hasilnya memang kain yang sama. Kalau tak ada x yang lepas, tak ada yang diganti.” Ama Lado mengangguk-angguk seperti orang yang tidak sepenuhnya percaya, lalu pulang mengaduk gula.",
+      "Masalah yang lebih licin datang justru dari Ama Lado. Pada suatu pagi, di bawah pohon lontar, sambil menurunkan wadah nira, ia berkata dengan bangga, “Berapa pun pohon yang kau hitung, selalu ada hitungan yang lebih besar.” Marlin menuliskannya untuk Tarum dalam bahasa lambang: ∀x ∃y (x < y), untuk setiap x ada y dengan x < y. Kalimat itu benar tentang bilangan asli, dan itulah yang dimaksud Ama Lado: hitungan tak pernah habis, sebanyak apa pun pohon lontar di sabana. Lalu, iseng, Marlin meminta Tarum mengambil contoh dari kalimat itu dengan mengganti x memakai y.",
+      "Tarum berhenti. Lampunya merah. Di layar kecilnya muncul hasil yang akan terjadi seandainya ia menurut: ∃y (y < y), ada y dengan y < y. Ada sesuatu yang lebih kecil dari dirinya sendiri. “Pesanan ditolak,” kata Tarum dengan suara datarnya. “Benang y dari pengganti akan jatuh ke dalam balutan bertanda y. Ia akan tertangkap.” Marlin menatap layar itu. Ia baru sadar: bagian ∃y (x < y) adalah balutan bertanda y, dan tempat x yang lepas ada di dalamnya. Bila y diselipkan ke tempat itu, y tak lagi menunjuk apa pun dari luar. Ia menjadi milik ∃y. Kalimat yang benar berubah menjadi contoh yang salah.",
+      "Ama Lado, yang mendengar dari kebun, datang dengan pisau sadap masih di pinggang. “Robot itu bilang kalimatku bohong?” Marlin menggeleng. “Kalimat Ama benar. Yang bohong adalah contoh yang hampir dibuat Tarum. Kalau aturannya dibiarkan, dari kalimat yang benar kita bisa mendapat contoh yang salah. Karena itu Tarum harus menolak.” Ina Bire, yang ikut mendengar, menambahkan dengan caranya sendiri: “Jangan menyelipkan benang baru ke dalam balutan yang sudah ada. Benangmu akan ikut terlindung, ikut putih, ikut menjadi motif orang lain. Padahal kau mau ia berwarna.”",
+      "Malam itu Marlin menambahkan satu pemeriksaan ke dalam Tarum, sebelum langkah apa pun. Tandai setiap tempat x yang lepas. Untuk setiap tempat, lihat balutan-balutan yang melingkupinya. Bila salah satu balutan bertanda variabel yang ada di dalam pengganti, tolak pesanannya. Bila tidak, pengganti itu disebut bebas untuk x, dan Tarum boleh bekerja. Ia mengujinya dengan dua soal dari buku pelajaran. Mengganti v₁ dengan v₈ di ∃v₃ A(v₃, v₁): lolos, sebab balutan v₃ tak menjerat v₈. Mengganti v₀ dengan f(v₁, v₂) di ∀v₂ A(v₀, v₂): ditolak, sebab balutan v₂ akan menjerat benang v₂ di dalam pengganti.",
+      "Tetapi Marlin masih ingin memakai y. Ina Bire memperhatikan layar Tarum lama, lalu menunjuk balutan bertanda y. “Ganti saja tanda talimu. Talinya tetap tali yang sama, membalut benang yang sama. Hanya tandanya yang kau ubah, ke tanda yang belum dipakai siapa pun.” Marlin mengubah ∃y (x < y) menjadi ∃z (x < z). Artinya tak berubah: ada sesuatu yang lebih besar dari x. Kali ini, ketika y diselipkan di tempat x, lampu Tarum hijau: ∃z (y < z). Marlin juga belajar jalan pintas: nama orang tertentu seperti b atau m(b) tak membawa benang bertanda, jadi tak ada balutan yang bisa menjeratnya. Pengganti semacam itu selalu aman.",
+      "Kartu pesanan di koperasi mulai penuh dengan tulisan panjang, dan Marlin menyingkatnya. Resep yang mungkin memuat x lepas ia tulis sarung(x). Pesanan untuk garis ibu Ina Bire cukup ditulis sarung(m(b)), dengan kesepakatan bahwa m(b) sudah lolos pemeriksaan. Ina Bire menyebut setiap sarung pesanan itu anak dari resep induknya. Marlin menyebutnya dengan istilah dari buku: sarung(m(b)) adalah instans dari “untuk setiap x, sarung(x)”. Bila resep induknya berlaku untuk semua, setiap anaknya berlaku juga, asalkan tak ada benang yang tertangkap di jalan.",
+      "Pada malam bulan terang, sarung pesanan sanggar Kupang selesai dijemur di bawah pohon lontar. Ina Bire membuka ikatan-ikatannya satu per satu dengan pisau kecil, dan motif putih muncul di atas dasar nila, tepat di tempat yang dilindungi tali. Di kejauhan, dari arah lapangan kampung, terdengar hentakan kaki dan gemerincing giring-giring orang berlatih pedoa. Ama Lado membawa gula sabu hangat dalam tempurung. Marlin memotret kain itu untuk dikirim ke Kupang, lalu menulis di catatannya, di bawah gambar Tarum yang ia sketsa: ganti yang lepas, biarkan yang terikat, dan jangan menyelipkan apa pun ke dalam ikatan orang lain."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/substitusi-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Ina Bire di kolong rumah pada malam hari, membalut separuh benang panjang dengan tali halus, sementara Marlin memperhatikan dengan tablet di pangkuannya, di bawah cahaya lampu surya kecil.",
+        "quote": "Benang yang sama. Di sini terikat, di sana lepas."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/substitusi-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Robot celup Tarum berhenti di depan bak nila dengan lampu dada merah, lengannya memegang sehelai benang merah yang belum diselipkan, sementara Marlin dan Ama Lado menatapnya dari pintu balai.",
+        "quote": "Benang y dari pengganti akan jatuh ke dalam balutan bertanda y."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Nama motif m(x), “motif ibu dari x”, dengan b untuk Ina Bire",
+        "texConcept": "Term yang dibangun dari konstanta, variabel, dan lambang fungsi",
+        "formula": "b, \\; x, \\; m(x), \\; m(m(b))",
+        "explanation": "Konstanta menunjuk benda tertentu, lambang fungsi membangun term baru dari term yang lebih kecil."
+      },
+      {
+        "storyElement": "Tarum mengganti x dengan m(b) di m(x) dan mendapat m(m(b))",
+        "texConcept": "Substitusi pada term",
+        "formula": "m(x)[m(b)/x] = m(x[m(b)/x]) = m(m(b))",
+        "explanation": "Kasus lambang fungsi meneruskan substitusi ke argumennya; kasus x memasang term pengganti."
+      },
+      {
+        "storyElement": "Di nama motif, semua tanda x selalu kena",
+        "texConcept": "Substitusi pada term tidak punya syarat",
+        "formula": "s[t/x] \\text{ selalu terdefinisi}",
+        "explanation": "Term tidak memuat kuantor, jadi tak ada kemunculan x yang terikat dan tak ada variabel yang bisa tertangkap."
+      },
+      {
+        "storyElement": "Balutan tali yang melindungi sekelompok benang dari nila",
+        "texConcept": "Kuantor dan cakupannya",
+        "formula": "\\forall x\\, \\psi, \\quad \\exists x\\, \\psi",
+        "explanation": "Kuantor mengikat kemunculan variabelnya di dalam cakupan ψ, seperti tali yang melindungi benang yang dibalutnya."
+      },
+      {
+        "storyElement": "Benang yang sama: di satu bagian terikat, di bagian lain lepas",
+        "texConcept": "Kemunculan bebas dan terikat dari variabel yang sama",
+        "formula": "(P(x) \\land \\forall x\\, Q(x))",
+        "explanation": "Kemunculan x di P(x) bebas, kemunculan x di Q(x) terikat oleh ∀x."
+      },
+      {
+        "storyElement": "Cari dan Ganti yang menerobos balutan “untuk setiap x”",
+        "texConcept": "Mengganti kemunculan terikat adalah kesalahan",
+        "formula": "(P(x) \\land \\forall x\\, Q(x))[b/x] = (P(b) \\land \\forall x\\, Q(x))",
+        "explanation": "Substitusi pada formula hanya mengganti kemunculan bebas; kemunculan terikat dibiarkan."
+      },
+      {
+        "storyElement": "Kain polos keluar dari bak celup tanpa perubahan",
+        "texConcept": "Kasus ⊥ dan ⊤",
+        "formula": "\\bot[t/x] = \\bot, \\quad \\top[t/x] = \\top",
+        "explanation": "Formula atomik tanpa term tidak berubah oleh substitusi."
+      },
+      {
+        "storyElement": "Satu lajur motif: ganti x di setiap nama motif di lajur itu",
+        "texConcept": "Kasus formula atomik P(t₁, …, tₙ) dan t₁ = t₂",
+        "formula": "P(t_1, \\dots, t_n)[t/x] = P(t_1[t/x], \\dots, t_n[t/x])",
+        "explanation": "Substitusi diteruskan ke setiap term argumen."
+      },
+      {
+        "storyElement": "Sambungan “dan”, “atau”, “bukan”, “jika–maka”, “jika dan hanya jika”",
+        "texConcept": "Kasus penghubung",
+        "formula": "(\\psi \\ast \\chi)[t/x] = (\\psi[t/x] \\ast \\chi[t/x])",
+        "explanation": "Penghubung tidak mengikat apa pun; substitusi dikerjakan pada setiap bagian, lalu penghubung dipasang kembali."
+      },
+      {
+        "storyElement": "Balutan bertanda y yang bukan x: masuk; balutan bertanda x: berhenti",
+        "texConcept": "Kasus kuantor",
+        "formula": "(\\forall y\\, \\psi)[t/x] = \\forall y\\, \\psi[t/x] \\;(y \\not\\equiv x), \\quad (\\forall x\\, \\psi)[t/x] = \\forall x\\, \\psi",
+        "explanation": "Kuantor atas variabel lain meneruskan substitusi; kuantor atas x berarti tak ada x bebas di dalamnya."
+      },
+      {
+        "storyElement": "Kain “untuk setiap x, x ditenun” keluar persis sama",
+        "texConcept": "Substitusi hampa",
+        "formula": "(\\forall x\\, T(x))[b/x] = \\forall x\\, T(x)",
+        "explanation": "Bila x tidak punya kemunculan bebas, substitusi tidak mengubah apa pun."
+      },
+      {
+        "storyElement": "Kalimat Ama Lado: selalu ada hitungan yang lebih besar",
+        "texConcept": "Kalimat yang benar di bilangan asli",
+        "formula": "\\forall x\\, \\exists y\\, (x < y)",
+        "explanation": "Untuk setiap bilangan x ada bilangan y yang lebih besar darinya."
+      },
+      {
+        "storyElement": "Lampu merah Tarum: ada y dengan y < y",
+        "texConcept": "Variabel yang tertangkap",
+        "formula": "\\exists y\\, (x < y), \\; t \\equiv y \\;\\leadsto\\; \\exists y\\, (y < y)",
+        "explanation": "Variabel y di dalam term pengganti terikat oleh ∃y begitu disubstitusikan, dan contoh yang benar menjadi salah."
+      },
+      {
+        "storyElement": "Pemeriksaan Tarum sebelum mencelup",
+        "texConcept": "Term yang bebas untuk x",
+        "formula": "t \\text{ bebas untuk } x \\text{ di } \\varphi",
+        "explanation": "Tak ada kemunculan bebas x di φ yang berada dalam cakupan kuantor yang mengikat variabel di t."
+      },
+      {
+        "storyElement": "Dua soal buku pelajaran: v₈ lolos, f(v₁, v₂) ditolak",
+        "texConcept": "Contoh dari naskah",
+        "formula": "v_8 \\text{ di } \\exists v_3\\, A^2_4(v_3, v_1); \\quad f^2_1(v_1, v_2) \\text{ di } \\forall v_2\\, A^2_4(v_0, v_2)",
+        "explanation": "Yang pertama bebas untuk v₁; yang kedua tidak bebas untuk v₀ karena v₂ akan diikat oleh ∀v₂."
+      },
+      {
+        "storyElement": "Ina Bire mengganti tanda tali menjadi tanda yang belum dipakai",
+        "texConcept": "Mengganti nama variabel terikat (pengayaan)",
+        "formula": "\\exists y\\, (x < y) \\rightsquigarrow \\exists z\\, (x < z), \\quad \\exists z\\, (x < z)[y/x] = \\exists z\\, (y < z)",
+        "explanation": "Varian alfabetis bermakna sama; sesudah nama diganti, y bebas untuk x."
+      },
+      {
+        "storyElement": "Nama orang tertentu seperti b atau m(b) selalu aman",
+        "texConcept": "Term tertutup selalu bebas untuk x (pengayaan)",
+        "formula": "b, \\; m(b) \\text{ bebas untuk } x \\text{ di } \\varphi \\text{ apa saja}",
+        "explanation": "Term tanpa variabel tak punya apa pun yang bisa diikat."
+      },
+      {
+        "storyElement": "sarung(x) dan sarung(m(b)), anak dari resep induk",
+        "texConcept": "Notasi φ(x), φ(t), dan instans",
+        "formula": "\\varphi(t) \\equiv \\varphi[t/x] \\text{ adalah instans dari } \\forall x\\, \\varphi(x)",
+        "explanation": "Singkatan φ(t) selalu mengandaikan t bebas untuk x di φ(x)."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Pita Merah Si Kuda Kecil",
+    "subtitle": "Dongeng ceria tentang laba-laba penenun di pohon lontar yang membungkus daun-daun dengan benang sutranya, seekor anak kambing yang membawa air mengkudu, dan seekor kuda kecil yang ingin menyelipkan pita merahnya tanpa tersesat ke bungkusan orang lain",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Warna baru hanya menyentuh yang tidak terbungkus; yang terbungkus tetap seperti semula. Dan sebelum menyelipkan sesuatu milikmu, lihat dulu apakah tempat itu ada di dalam bungkusan orang lain, supaya milikmu tidak ikut terbungkus dan hilang.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Ina Laba di Pohon Lontar",
+        "text": "Di Pulau Sabu ada pohon lontar yang tinggi sekali. Di pucuknya tinggal Ina Laba, laba-laba penenun. Setiap pagi Ina Laba membungkus beberapa daun dengan benang sutranya, putar, putar, putar, rapat sekali. “Daun yang kubungkus ini milik bungkusanku,” katanya. “Jangan ada yang mengganggu!”",
+        "image": "/images/substitusi-orde-pertama/fabel-1.webp",
+        "parentTip": "Bungkusan Ina Laba melindungi daun yang ada di dalamnya, seperti tali ikat penenun melindungi benang. Dalam logika, kuantor seperti “untuk setiap x” juga “membungkus” huruf x di dalam bagiannya."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Embek dan Air Mengkudu",
+        "text": "Datanglah Embek, anak kambing yang suka mewarnai. Ia membawa mangkuk berisi air akar mengkudu yang merah. “Ina Laba, bolehkah aku mewarnai daun-daun ini?” “Boleh,” jawab Ina Laba. “Warnai semua daun yang lepas. Yang terbungkus, biarkan saja.” Embek mencelupkan ekornya dan, cprat, cprat, daun-daun yang lepas menjadi merah.",
+        "image": "/images/substitusi-orde-pertama/fabel-2.webp",
+        "parentTip": "Mewarnai hanya daun yang lepas adalah gambaran substitusi: mengganti huruf x hanya di tempat yang lepas. Tanyakan kepada anak: daun mana yang akan tetap hijau?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Jangan Buka Bungkusannya",
+        "text": "Embek melihat satu bungkusan sutra yang besar. “Aku ingin mewarnai yang di dalam juga!” Ia hampir menggigit benangnya. “Jangan, Embek!” seru Ina Laba. “Daun di dalam bungkusan itu milik bungkusannya. Kalau kau membukanya, polaku rusak.” Embek berhenti. Ketika Ina Laba membuka bungkusan-bungkusannya sore itu, daun hijau dan daun merah membentuk pola yang indah sekali.",
+        "image": "/images/substitusi-orde-pertama/fabel-3.webp",
+        "parentTip": "Yang terbungkus tidak ikut diwarnai, dan justru itulah yang membuat polanya. Dalam logika, huruf x yang terikat oleh “untuk setiap x” tidak boleh diganti."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Pita Merah yang Hilang",
+        "text": "Lalu datang Si Poni, kuda kecil dari padang. Ia punya pita merah kesayangan. “Aku ingin pitaku ada di pola itu juga!” Poni menyelipkan pitanya ke celah di dalam sebuah bungkusan. Putar, putar, putar, Ina Laba sedang membungkusnya, dan pita Poni ikut terbungkus. Sekarang pita itu tak kelihatan lagi, terkunci bersama daun-daun milik bungkusan itu. Poni hampir menangis.",
+        "image": "/images/substitusi-orde-pertama/fabel-4.webp",
+        "parentTip": "Pita Poni masuk ke dalam bungkusan orang lain dan ikut terkunci. Dalam logika, ini disebut variabel yang tertangkap: sesuatu yang dimasukkan ke tempat yang salah ikut diikat oleh “untuk setiap” atau “ada” yang sudah ada di sana."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Tempat yang Lepas untuk Poni",
+        "text": "Ina Laba membuka bungkusannya pelan-pelan dan mengembalikan pita Poni. “Lihat dulu sebelum menyelipkan,” katanya lembut. “Pilih tempat yang lepas, yang tidak ada di dalam bungkusan siapa pun.” Poni memilih celah di antara daun-daun merah. Kali ini pitanya tetap kelihatan, berkibar di pola Ina Laba. Embek bersorak, Poni meringkik gembira, dan matahari terbenam di balik pohon-pohon lontar.",
+        "image": "/images/substitusi-orde-pertama/fabel-5.webp",
+        "parentTip": "Memeriksa dulu sebelum menyelipkan adalah gambaran syarat “bebas untuk”: pengganti boleh dipasang hanya bila tak ada yang akan menangkapnya. Ajak anak menunjuk tempat yang lepas dan tempat yang terbungkus di gambar."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Benang dari Seba",
+    "subtitle": "Sepuluh bait pantun tentang term yang diganti tanpa syarat, benang yang terikat dan yang lepas, pemeriksaan sebelum memasang, dan contoh yang lahir dari kalimat tentang semua, dari sabana lontar Pulau Sabu",
+    "image": "/images/substitusi-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Lontar tinggi di padang kering,",
+          "Nira diturunkan pagi dan petang;",
+          "Pada term semua x digiring,",
+          "Diganti t tanpa ada yang menghalang."
+        ]
+      },
+      {
+        "lines": [
+          "Gula sabu dimasak di tungku,",
+          "Diaduk lama hingga mengental;",
+          "Lambang fungsi meneruskan laku,",
+          "Ke tiap argumen sampai ke pangkal."
+        ]
+      },
+      {
+        "lines": [
+          "Benang putih dibalut tali,",
+          "Nila tak sampai ke bagian itu;",
+          "x yang terikat dibiarkan sendiri,",
+          "Hanya yang lepas disentuh selalu."
+        ]
+      },
+      {
+        "lines": [
+          "Kain lebar dijahit bersambung,",
+          "Jahitannya tak menahan warna;",
+          "Penghubung tak mengikat, hanya menyambung,",
+          "Substitusi mengalir ke dua bagiannya."
+        ]
+      },
+      {
+        "lines": [
+          "Akar mengkudu direbus merah,",
+          "Untuk mewarnai tepian kain;",
+          "Bertemu ikatan x, berhentilah,",
+          "Masuklah bila tandanya yang lain."
+        ]
+      },
+      {
+        "lines": [
+          "Ama memanjat lontar yang tua,",
+          "Pulang membawa nira dan gula;",
+          "Bila tak ada x yang lepas jua,",
+          "Formula kembali seperti semula."
+        ]
+      },
+      {
+        "lines": [
+          "Kuda kecil berlari di padang,",
+          "Debu naik di kaki bukit;",
+          "Periksa dulu sebelum memasang,",
+          "Jangan ada kuantor yang menjepit."
+        ]
+      },
+      {
+        "lines": [
+          "Pedoa ditarikan di bawah purnama,",
+          "Giring-giring berbunyi di kaki;",
+          "Bila y masuk ke ada-y yang sama,",
+          "Jadilah ia lebih kecil dari diri."
+        ]
+      },
+      {
+        "lines": [
+          "Bukit Kelabba Maja berwarna-warni,",
+          "Merah, putih, ungu berlapis;",
+          "Ganti nama ikatan, pilih yang sepi,",
+          "Agar pengganti tak terjerat habis."
+        ]
+      },
+      {
+        "lines": [
+          "Rumah tenun di bawah lontar,",
+          "Motif diwariskan dari ibu;",
+          "Dari yang umum turun contoh yang benar,",
+          "φ(t) lahir dari ∀x yang satu."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun dikenal luas di seluruh Nusantara, dan di sini bentuk itu dipinjam untuk berbicara tentang Pulau Sabu. Setiap bait bersajak a-b-a-b: dua baris sampiran dari kehidupan di sekitar Seba, seperti pohon lontar dan niranya, gula sabu yang dimasak di tungku, benang yang dibalut tali ikat, kain tenun yang dijahit bersambung, akar mengkudu untuk warna merah, kuda kecil di sabana, tari pedoa pada malam purnama, bukit batu warna-warni Kelabba Maja, dan motif yang diwariskan dari ibu, lalu dua baris isi yang membawa satu gagasan. Berturut-turut: substitusi pada term yang mengganti semua $x$ tanpa syarat; kasus lambang fungsi yang meneruskan substitusi ke setiap argumen; hanya kemunculan bebas yang diganti; penghubung yang meneruskan substitusi ke bagian-bagiannya; kuantor atas $x$ yang menghentikan substitusi dan kuantor atas variabel lain yang meneruskannya; substitusi hampa; syarat bebas untuk; variabel yang tertangkap, $\\exists y\\, (x < y)$ menjadi $\\exists y\\, (y < y)$; pengayaan tentang mengganti nama variabel terikat; dan konvensi $\\varphi(t)$ sebagai instans dari $\\forall x\\, \\varphi(x)$."
+  },
+  "verse": {
+    "surahTitle": "Yang Lepas dan Yang Terikat",
+    "subtitle": "Sembilan ayat alegoris tentang mengganti tanpa merusak, menghormati ikatan yang sudah ada, memeriksa sebelum menyelipkan, dan contoh yang setia kepada kalimat induknya",
+    "invocation": "Dengan ketelitian tangan yang membalut benang sebelum mencelupnya, dan kerendahan hati untuk bertanya dahulu, sebelum menaruh sesuatu di tempat yang bukan milik kita.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah nama yang tersusun dari nama-nama: ibu dari ibu dari seseorang. Gantilah tanda yang kosong dengan seseorang, maka seluruh silsilah ikut menunjuk kepadanya.",
+        "gloss": "Substitusi pada term: $m(m(x))[b/x] = m(m(b))$. Kasus lambang fungsi meneruskan substitusi ke dalam, kasus $x$ memasang term pengganti."
+      },
+      {
+        "number": 2,
+        "text": "Di dalam nama tak ada tali yang mengikat. Maka setiap tanda yang kosong boleh diisi, tanpa bertanya dan tanpa takut.",
+        "gloss": "Term tidak memuat kuantor, jadi substitusi pada term mengganti setiap kemunculan $x$ tanpa syarat."
+      },
+      {
+        "number": 3,
+        "text": "Benang yang sama bisa terikat di satu tempat dan lepas di tempat lain. Yang mewarnai hanya berhak atas yang lepas.",
+        "gloss": "Substitusi pada formula, $\\varphi[t/x]$, mengganti semua kemunculan bebas $x$ dan membiarkan kemunculan yang terikat."
+      },
+      {
+        "number": 4,
+        "text": "Sambungan di antara dua kain tidak memiliki apa pun. Ia hanya meneruskan, ke kiri dan ke kanan, apa yang dibawa kepadanya.",
+        "gloss": "Kasus penghubung: $(\\psi \\ast \\chi)[t/x] = (\\psi[t/x] \\ast \\chi[t/x])$ dan $(\\lnot \\psi)[t/x] = \\lnot \\psi[t/x]$."
+      },
+      {
+        "number": 5,
+        "text": "Bila engkau sampai pada ikatan yang bernama sama dengan yang hendak kau ganti, berhentilah. Di dalamnya tak ada lagi yang lepas.",
+        "gloss": "Kasus kuantor dengan $y \\equiv x$: $(\\forall x\\, \\psi)[t/x]$ adalah $\\forall x\\, \\psi$ sendiri. Bila $y \\not\\equiv x$, substitusi masuk ke $\\psi$."
+      },
+      {
+        "number": 6,
+        "text": "Dan bila tak ada yang lepas sama sekali, kain itu kembali kepadamu seperti semula. Itu bukan kegagalan, melainkan kesetiaan.",
+        "gloss": "Substitusi hampa: bila $x$ tidak muncul di $\\varphi$, maka $\\varphi[t/x]$ adalah $\\varphi$. Bila $x$ muncul tetapi semuanya terikat, hasilnya juga $\\varphi$ (pengayaan)."
+      },
+      {
+        "number": 7,
+        "text": "Janganlah menyelipkan sesuatu ke dalam ikatan orang lain. Ia akan dikuasai oleh ikatan itu, dan maknanya bukan lagi makna yang kau bawa.",
+        "gloss": "Variabel yang tertangkap: $\\exists y\\, (x < y)$ dengan $t \\equiv y$ akan menjadi $\\exists y\\, (y < y)$; $y$ di dalam $t$ diikat oleh $\\exists y$."
+      },
+      {
+        "number": 8,
+        "text": "Sungguh, dari kalimat yang benar tentang semua, janganlah lahir contoh yang dusta. Periksalah dahulu, barulah menaruh.",
+        "gloss": "Syarat bebas untuk menjamin bahwa dari $\\forall x\\, \\exists y\\, (x < y)$ yang benar di bilangan asli kita tidak mendapat $\\exists y\\, (y < y)$ yang salah."
+      },
+      {
+        "number": 9,
+        "text": "Setiap anak membawa wajah ibunya. Begitu pula setiap contoh membawa kalimat induknya, asalkan ia lahir tanpa dirampas di jalan.",
+        "gloss": "Konvensi: $\\varphi(t)$ adalah singkatan $\\varphi[t/x]$, dengan $t$ bebas untuk $x$, dan disebut instans dari $\\forall x\\, \\varphi(x)$."
+      }
+    ],
+    "closingReflection": "Mengganti adalah pekerjaan yang tampak sederhana: cari, lalu taruh yang baru. Tetapi setiap kalimat punya ikatan-ikatannya sendiri, dan setiap ikatan menjaga sesuatu. Mengganti dengan baik berarti tahu mana yang boleh disentuh dan mana yang harus dihormati, dan memastikan bahwa yang kita bawa masuk tidak dirampas oleh ikatan yang sudah ada. Barangkali begitu pula cara yang baik untuk masuk ke rumah orang lain."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Semua x Diganti?",
+    "setting": "Di balai koperasi tenun di tepi Seba pada sore musim kemarau, ketika robot celup Tarum diam di depan bak nila dengan lampu dada yang redup, rentangan benang yang sebagian terbalut tali tergantung di palang kayu lontar, dan bau nira yang dimasak tercium dari dapur-dapur kampung",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, ambillah term $f(x, g(y, x))$. Bila kita mengganti $x$ dengan konstanta $c$, apakah ada kemunculan $x$ yang harus dibiarkan?",
+        "choices": [
+          {
+            "label": "Tidak ada. Term tidak memuat kuantor, jadi semua kemunculan $x$ diganti: hasilnya $f(c, g(y, c))$.",
+            "nextId": "t2",
+            "insight": "Tepat. Definisi $s[t/x]$ punya empat kasus: konstanta tetap, variabel lain tetap, $x$ menjadi $t$, dan lambang fungsi meneruskan substitusi ke argumennya. Tak ada syarat apa pun."
+          },
+          {
+            "label": "Ada. Kemunculan $x$ yang kedua, di dalam $g$, harus dibiarkan.",
+            "nextId": "t2",
+            "insight": "Di dalam term tak ada yang mengikat variabel, jadi tak ada alasan membiarkan kemunculan mana pun. Kasus lambang fungsi meneruskan substitusi ke semua argumen, termasuk yang di dalam $g$. Hasilnya $f(c, g(y, c))$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Sekarang lihatlah formula $(P(x) \\land \\forall x\\, Q(x))$. Variabel $x$ muncul dua kali. Apakah kedua kemunculan itu sama statusnya?",
+        "choices": [
+          {
+            "label": "Tidak. Yang di $P(x)$ bebas, sedangkan yang di $Q(x)$ terikat oleh $\\forall x$.",
+            "nextId": "t3",
+            "insight": "Benar. Cakupan $\\forall x$ adalah $Q(x)$, jadi kemunculan $x$ di sana diikat olehnya. Kemunculan $x$ di $P(x)$ berada di luar cakupan itu dan tetap bebas."
+          },
+          {
+            "label": "Ya, keduanya variabel yang sama, jadi statusnya sama.",
+            "nextId": "t3",
+            "insight": "Variabelnya sama, tetapi status adalah milik kemunculan, bukan milik variabel. Kemunculan di $Q(x)$ berada di dalam cakupan $\\forall x$ dan terikat; kemunculan di $P(x)$ bebas."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Bila kita mengganti $x$ dengan $b$ di formula itu, apa hasil $(P(x) \\land \\forall x\\, Q(x))[b/x]$?",
+        "choices": [
+          {
+            "label": "$(P(b) \\land \\forall x\\, Q(x))$. Hanya kemunculan bebas yang diganti.",
+            "nextId": "t4",
+            "insight": "Tepat. Substitusi pada formula mengganti semua kemunculan bebas $x$. Kasus $\\land$ meneruskan ke kedua sisi, dan kasus $\\forall x$ menghentikannya karena kuantornya atas $x$ sendiri."
+          },
+          {
+            "label": "$(P(b) \\land \\forall x\\, Q(b))$. Semua $x$ diganti, seperti pada term.",
+            "nextId": "t4",
+            "insight": "Itulah kesalahan Cari dan Ganti yang memotong ikatan. Formula $\\forall x\\, Q(x)$ berbicara tentang semua benda, bukan tentang $x$ tertentu, dan $\\forall x\\, Q(b)$ mengatakan hal yang lain sama sekali. Hasil yang benar $(P(b) \\land \\forall x\\, Q(x))$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bagaimana dengan $(\\forall y\\, R(x, y))[b/x]$, ketika kuantornya atas variabel lain?",
+        "choices": [
+          {
+            "label": "$\\forall y\\, R(b, y)$. Kuantor $\\forall y$ hanya mengikat $y$, jadi $x$ di dalamnya tetap bebas dan harus diganti.",
+            "nextId": "t5",
+            "insight": "Benar. Kasus kuantor: bila $y \\not\\equiv x$, maka $(\\forall y\\, \\psi)[t/x]$ adalah $\\forall y\\, \\psi[t/x]$. Substitusi masuk ke dalam cakupan."
+          },
+          {
+            "label": "Tetap $\\forall y\\, R(x, y)$. Substitusi selalu berhenti di kuantor.",
+            "nextId": "t5",
+            "insight": "Substitusi hanya berhenti di kuantor atas $x$ sendiri. Kuantor $\\forall y$ tidak melindungi $x$, jadi hasilnya $\\forall y\\, R(b, y)$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Apa yang terjadi bila $x$ sama sekali tidak muncul di $\\varphi$? Misalnya $Q(y)[c/x]$.",
+        "choices": [
+          {
+            "label": "Hasilnya $Q(y)$ sendiri. Substitusinya hampa.",
+            "nextId": "t6",
+            "insight": "Tepat. Naskah mencatat: bila $x$ tidak muncul di $\\varphi$, maka $\\varphi[t/x]$ adalah $\\varphi$. Substitusi tak pernah menciptakan kemunculan $x$ yang tidak ada."
+          },
+          {
+            "label": "Substitusinya tidak terdefinisi, karena tak ada yang bisa diganti.",
+            "nextId": "t6",
+            "insight": "Substitusi tetap terdefinisi; hasilnya saja yang sama dengan formula semula. Itulah substitusi hampa: $Q(y)[c/x] = Q(y)$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Kini sesuatu yang lebih licin. Ambil $\\varphi \\equiv \\exists y\\, (x < y)$ dan term $t \\equiv y$. Bila kita mengganti kemunculan bebas $x$ dengan $y$ secara mentah, apa yang kita dapat?",
+        "choices": [
+          {
+            "label": "$\\exists y\\, (y < y)$, dan $y$ yang kita masukkan ternyata ikut diikat oleh $\\exists y$.",
+            "nextId": "t7",
+            "insight": "Benar. Naskah menyebutnya tertangkap: variabel bebas $y$ di dalam $t$ tertangkap oleh kuantor $\\exists y$ begitu disubstitusikan. Maknanya berubah total."
+          },
+          {
+            "label": "$\\exists y\\, (y < y)$, dan itu tidak masalah karena hanya berganti nama.",
+            "nextId": "t7",
+            "insight": "Ini bukan sekadar berganti nama. Sebelumnya $y$ di dalam $t$ menunjuk sesuatu dari luar; sesudahnya ia menunjuk apa pun yang diperkenalkan $\\exists y$. Naskah menyebutnya tertangkap, dan itu tidak diinginkan."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Mengapa penangkapan itu buruk? Pikirkan $\\forall x\\, \\exists y\\, (x < y)$ tentang bilangan asli.",
+        "choices": [
+          {
+            "label": "Kalimat itu benar, tetapi contohnya $\\exists y\\, (y < y)$ salah. Substitusi seperti itu mengubah yang benar menjadi salah.",
+            "nextId": "t8",
+            "insight": "Tepat. Kita ingin agar setiap kali $\\forall x\\, \\psi$ berlaku, berlaku pula $\\psi[t/x]$. Dengan $\\psi \\equiv \\exists y\\, (x < y)$ dan $t \\equiv y$, keinginan itu runtuh."
+          },
+          {
+            "label": "Tidak buruk; $\\exists y\\, (y < y)$ juga benar di bilangan asli.",
+            "nextId": "t8",
+            "insight": "Tak ada bilangan asli yang lebih kecil dari dirinya sendiri, jadi $\\exists y\\, (y < y)$ salah. Padahal $\\forall x\\, \\exists y\\, (x < y)$ benar. Substitusi yang membiarkan penangkapan merusak hubungan antara kalimat umum dan contohnya."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Maka syarat apa yang harus dipenuhi $t$ sebelum kita boleh menaruhnya di tempat $x$ di dalam $\\varphi$?",
+        "choices": [
+          {
+            "label": "Tak satu pun kemunculan bebas $x$ di $\\varphi$ boleh berada di cakupan kuantor yang mengikat variabel di $t$. Itulah $t$ bebas untuk $x$ di $\\varphi$.",
+            "nextId": "t9",
+            "insight": "Benar, persis definisi naskah. Substitusi pada formula, $\\varphi[t/x]$, hanya didefinisikan untuk $t$ yang bebas untuk $x$ di dalam $\\varphi$."
+          },
+          {
+            "label": "$t$ tidak boleh memuat variabel sama sekali.",
+            "nextId": "t9",
+            "insight": "Syarat itu terlalu keras. Term tanpa variabel memang selalu aman, tetapi banyak term bervariabel juga aman. Syarat yang tepat: tak ada kemunculan bebas $x$ di cakupan kuantor yang mengikat variabel di $t$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Ujilah dengan contoh naskah. Apakah $v_8$ bebas untuk $v_1$ di $\\exists v_3\\, A^2_4(v_3, v_1)$?",
+        "choices": [
+          {
+            "label": "Ya. Kemunculan bebas $v_1$ ada di cakupan $\\exists v_3$, tetapi $v_3$ tidak muncul di $v_8$.",
+            "nextId": "t10",
+            "insight": "Tepat. Hasilnya $\\exists v_3\\, A^2_4(v_3, v_8)$, dan $v_8$ tetap bebas di sana."
+          },
+          {
+            "label": "Tidak, karena $v_1$ berada di dalam cakupan sebuah kuantor.",
+            "nextId": "t10",
+            "insight": "Berada di dalam cakupan kuantor saja tidak cukup untuk menolak. Yang menentukan adalah apakah kuantor itu mengikat variabel yang ada di term pengganti. $\\exists v_3$ hanya mengikat $v_3$, dan $v_8$ aman."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Dan apakah $f^2_1(v_1, v_2)$ bebas untuk $v_0$ di $\\forall v_2\\, A^2_4(v_0, v_2)$?",
+        "choices": [
+          {
+            "label": "Tidak. Kemunculan bebas $v_0$ ada di cakupan $\\forall v_2$, dan $v_2$ muncul di term itu.",
+            "nextId": "t11",
+            "insight": "Benar. Seandainya diganti mentah, $v_2$ di dalam $f^2_1(v_1, v_2)$ akan diikat oleh $\\forall v_2$. Naskah menyebut term ini tidak bebas untuk $v_0$."
+          },
+          {
+            "label": "Ya, karena $v_1$ di dalam term itu tidak diikat oleh apa pun.",
+            "nextId": "t11",
+            "insight": "Satu variabel yang tertangkap sudah cukup untuk menolak. $v_1$ memang aman, tetapi $v_2$ akan diikat oleh $\\forall v_2$. Jadi $f^2_1(v_1, v_2)$ tidak bebas untuk $v_0$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bila $t$ ternyata tidak bebas untuk $x$, apakah kita kehilangan semua harapan untuk mengambil contoh dengan $t$?",
+        "choices": [
+          {
+            "label": "Tidak selalu. Sebagai pengayaan, kita bisa mengganti nama variabel terikat dulu, misalnya $\\exists y\\, (x < y)$ menjadi $\\exists z\\, (x < z)$, lalu mensubstitusi.",
+            "nextId": "t12",
+            "insight": "Benar, dan itu pengayaan di luar naskah. Varian alfabetis bermakna sama, dan $\\exists z\\, (x < z)[y/x] = \\exists z\\, (y < z)$ sah. Naskah sendiri cukup mendefinisikan substitusi untuk term yang bebas untuk $x$."
+          },
+          {
+            "label": "Ya. Bila $t$ tidak bebas untuk $x$, kalimat itu tak punya contoh dengan $t$.",
+            "nextId": "t12",
+            "insight": "Kalimat itu tetap punya contoh untuk benda yang ditunjuk $t$; kita hanya perlu menuliskannya dengan hati-hati. Mengganti nama variabel terikat, misalnya $\\exists y$ menjadi $\\exists z$, membuat $t$ bebas untuk $x$. Ini pengayaan di luar naskah."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Terakhir, sahabatku. Bila orang menulis $\\varphi(t)$ dan menyebutnya instans dari $\\forall x\\, \\varphi(x)$, apa yang diam-diam ia andaikan?",
+        "choices": [
+          {
+            "label": "Bahwa $\\varphi(t)$ adalah $\\varphi[t/x]$, dan $t$ bebas untuk $x$ di $\\varphi(x)$.",
+            "nextId": "t13",
+            "insight": "Tepat. Itulah konvensi naskah. Notasi $\\varphi(x)$ hanya menandai bahwa $x$ mungkin muncul bebas, dan $\\varphi(t)$ selalu mengandaikan syarat bebas untuk. Dengan itu, kamu bisa menghitung substitusi, memeriksa syaratnya, dan menulis instans dengan yakin."
+          },
+          {
+            "label": "Bahwa $\\varphi$ adalah lambang fungsi yang diterapkan pada $t$.",
+            "nextId": "t13",
+            "insight": "$\\varphi$ adalah formula, bukan lambang fungsi. Tanda kurung di $\\varphi(t)$ hanya singkatan untuk $\\varphi[t/x]$, dengan anggapan $t$ bebas untuk $x$. Dengan itu, $\\varphi(t)$ disebut instans dari $\\forall x\\, \\varphi(x)$."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang alat terakhir dari bab sintaks ini. Pada term, substitusi $s[t/x]$ mengganti setiap kemunculan $x$ tanpa syarat. Pada formula, $\\varphi[t/x]$ hanya mengganti kemunculan bebas: penghubung meneruskannya, kuantor atas variabel lain meneruskannya, dan kuantor atas $x$ sendiri menghentikannya. Dan sebelum mengganti, kita memeriksa bahwa $t$ bebas untuk $x$, supaya tak ada variabel di dalam $t$ yang tertangkap, dan supaya dari $\\forall x\\, \\exists y\\, (x < y)$ yang benar tak lahir $\\exists y\\, (y < y)$ yang salah. Dengan itu engkau boleh menulis $\\varphi(t)$ dan menyebutnya instans dari $\\forall x\\, \\varphi(x)$. Malam ini, bila engkau melihat penenun membuka ikatan di bawah bulan, ingatlah bahwa mengganti dengan benar berarti tahu apa yang tidak boleh disentuh."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Marlin · Benang & Lambang",
+    "authorHandle": "@marlin_seba",
+    "authorBio": "Kelas sebelas di Seba. Cucu penenun ikat, keponakan penyadap lontar, operator robot celup koperasi. Suka gula sabu, motif dari garis ibu, dan aturan yang tahu kapan harus berhenti.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Minggu ini aku merusak satu kain gara-gara Cari dan Ganti, dibuat malu sama robot celup, dan akhirnya paham kenapa buku logika ribet banget soal SUBSTITUSI. Utas soal benang lepas, benang terikat, dan benang yang tertangkap:",
+        "likes": "612",
+        "reposts": "138"
+      },
+      {
+        "index": 2,
+        "text": "1/ Di nama motif (term), gampang. m(x) artinya “motif ibu dari x”. Ganti x dengan b (nenekku, Ina Bire), dapat m(b). Ganti dengan m(b), dapat m(m(b)). Semua x di term SELALU kena, karena term nggak punya kuantor. Nggak ada yang perlu dilindungi.",
+        "formula": "c[t/x] = c, \\quad y[t/x] = y, \\quad x[t/x] = t, \\quad f(t_1, \\dots, t_n)[t/x] = f(t_1[t/x], \\dots, t_n[t/x])",
+        "likes": "341",
+        "reposts": "67"
+      },
+      {
+        "index": 3,
+        "text": "2/ Di formula, beda cerita. Resepku: “lajur x nila, dan untuk setiap x di bidang tengah, x diikat”. Aku Ganti Semua x jadi b. Hasilnya motif bidang tengah berantakan. Kata nenek: “Kau memotong ikatannya.” x yang di dalam “untuk setiap x” itu TERIKAT. Nggak boleh disentuh.",
+        "formula": "(P(x) \\land \\forall x\\, Q(x))[b/x] = (P(b) \\land \\forall x\\, Q(x))",
+        "likes": "455",
+        "reposts": "102",
+        "reply": {
+          "handle": "@ina_bire_tenun",
+          "displayName": "Ina Bire",
+          "time": "2 jam lalu",
+          "text": "Tulis juga bahwa kainnya sudah kuperbaiki."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Jadi aturannya rekursif. Penghubung (dan, atau, bukan, jika–maka): teruskan ke semua bagian. Kuantor atas variabel LAIN: masuk. Kuantor atas x SENDIRI: berhenti. Robot celup koperasi sekarang bergumam begitu di tiap simpul dan jujur, lucu.",
+        "formula": "(\\forall y\\, \\psi)[t/x] = \\forall y\\, \\psi[t/x] \\;(y \\not\\equiv x), \\qquad (\\forall x\\, \\psi)[t/x] = \\forall x\\, \\psi",
+        "likes": "298",
+        "reposts": "51"
+      },
+      {
+        "index": 5,
+        "text": "4/ Bagian paling licin. Om-ku bilang “selalu ada hitungan yang lebih besar”: ∀x ∃y (x < y). Benar di bilangan asli. Aku iseng minta robot ambil contoh dengan ganti x pakai y. Robotnya NOLAK, lampu merah. Kalau nurut, hasilnya ∃y (y < y): ada yang lebih kecil dari dirinya sendiri. SALAH.",
+        "formula": "\\exists y\\, (x < y), \\; t \\equiv y \\;\\leadsto\\; \\exists y\\, (y < y)",
+        "likes": "804",
+        "reposts": "219",
+        "reply": {
+          "handle": "@amalado_lontar",
+          "displayName": "Ama Lado",
+          "time": "2 jam lalu",
+          "text": "Kalimatku tetap benar. Robotmu saja yang hampir bikin aku bohong.",
+          "nestedReply": {
+            "handle": "@marlin_seba",
+            "displayName": "Marlin",
+            "time": "1 jam lalu",
+            "text": "Makanya robotnya nolak, Om."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Nama resminya: y TERTANGKAP oleh ∃y. Syarat pencegahnya: t harus BEBAS UNTUK x di φ, artinya nggak ada x bebas di φ yang ada di dalam cakupan kuantor yang mengikat variabel di t. Contoh buku: v₈ bebas untuk v₁ di ∃v₃ A(v₃, v₁). Tapi f(v₁, v₂) TIDAK bebas untuk v₀ di ∀v₂ A(v₀, v₂).",
+        "formula": "t \\text{ bebas untuk } x \\text{ di } \\varphi",
+        "likes": "377",
+        "reposts": "88"
+      },
+      {
+        "index": 7,
+        "text": "6/ Jalan pintas: nama tertentu kayak b atau m(b) (term tanpa variabel) SELALU aman. Dan kalau tetap mau pakai y, nenekku nyaranin “ganti tanda talinya”: ∃y (x < y) jadi ∃z (x < z), artinya sama. Sekarang y aman: ∃z (y < z). (Yang ini pengayaan, bukan dari bukunya.)",
+        "formula": "\\exists z\\, (x < z)[y/x] = \\exists z\\, (y < z)",
+        "likes": "290",
+        "reposts": "47"
+      },
+      {
+        "index": 8,
+        "text": "7/ Terakhir, singkatan: φ(x) buat formula yang mungkin punya x bebas, φ(t) buat φ[t/x] (dengan anggapan t bebas untuk x). φ(t) disebut INSTANS dari ∀x φ(x). Kalau ditanya inti substitusi: ganti yang lepas, biarkan yang terikat, jangan nyelipin apa pun ke ikatan orang. Selesai, mau bantu nenek buka ikatan dulu.",
+        "formula": "\\varphi(t) \\equiv \\varphi[t/x] \\text{ adalah instans dari } \\forall x\\, \\varphi(x)",
+        "likes": "566",
+        "reposts": "131"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari sabana lontar Pulau Sabu.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Di tempat yang tak punya ikatan, setiap yang kosong boleh diisi.",
+        "resonance": "Substitusi pada term: $s[t/x]$ mengganti setiap kemunculan $x$ tanpa syarat, karena term tidak memuat kuantor."
+      },
+      {
+        "number": "02",
+        "text": "Warna hanya berhak atas benang yang lepas.",
+        "resonance": "$\\varphi[t/x]$ mengganti semua kemunculan bebas $x$ dan membiarkan yang terikat: $(P(x) \\land \\forall x\\, Q(x))[b/x] = (P(b) \\land \\forall x\\, Q(x))$."
+      },
+      {
+        "number": "03",
+        "text": "Sambungan tidak memiliki apa pun; ia hanya meneruskan.",
+        "resonance": "Kasus penghubung: $(\\psi \\ast \\chi)[t/x] = (\\psi[t/x] \\ast \\chi[t/x])$ dan $(\\lnot \\psi)[t/x] = \\lnot \\psi[t/x]$."
+      },
+      {
+        "number": "04",
+        "text": "Ikatan yang bernama sama dengan yang hendak diganti adalah pintu yang tertutup.",
+        "resonance": "$(\\forall x\\, \\psi)[t/x]$ adalah $\\forall x\\, \\psi$ sendiri. Ikatan atas variabel lain, $\\forall y$ dengan $y \\not\\equiv x$, adalah pintu yang terbuka."
+      },
+      {
+        "number": "05",
+        "text": "Kain yang kembali persis sama bukan kegagalan pewarna.",
+        "resonance": "Substitusi hampa: bila $x$ tidak muncul di $\\varphi$, maka $\\varphi[t/x]$ adalah $\\varphi$."
+      },
+      {
+        "number": "06",
+        "text": "Apa yang diselipkan ke dalam ikatan orang lain menjadi milik ikatan itu.",
+        "resonance": "Penangkapan variabel: $\\exists y\\, (x < y)$ dengan $t \\equiv y$ akan menjadi $\\exists y\\, (y < y)$, dan $y$ dari $t$ diikat oleh $\\exists y$."
+      },
+      {
+        "number": "07",
+        "text": "Periksa dahulu, baru menaruh; sebab yang benar tak boleh melahirkan yang dusta.",
+        "resonance": "Syarat bebas untuk: dari $\\forall x\\, \\exists y\\, (x < y)$ yang benar di bilangan asli, kita tidak boleh sampai ke $\\exists y\\, (y < y)$ yang salah."
+      },
+      {
+        "number": "08",
+        "text": "Setiap contoh yang lahir dengan selamat membawa wajah kalimat induknya.",
+        "resonance": "$\\varphi(t)$, singkatan $\\varphi[t/x]$ dengan $t$ bebas untuk $x$, adalah instans dari $\\forall x\\, \\varphi(x)$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Tali, Nila, dan Robot yang Bergumam",
+    "subtitle": "Catatan batin seorang penenun ikat tua di Seba, dari sore ketika cucunya merusak satu kain sampai malam bulan terang ketika ikatan-ikatan dibuka",
+    "paragraphs": [
+      "Belang, bidang tengahnya belang, padahal sudah kuikat sendiri sejak bulan lalu, simpul demi simpul, sampai jari-jariku kaku, dan sekarang putihnya bocor ke mana-mana seperti nira yang tumpah, anak itu bilang ia hanya menekan satu tombol, Ganti Semua, katanya, seakan-akan semua itu kata yang baik, semua, semua, ibuku dulu tak pernah bilang semua, ibuku bilang yang ini dan yang itu, yang ini dibalut, yang itu dibiarkan, dan tangannya tahu bedanya sebelum mulutnya, benang yang sama, panjang yang sama, tapi di sini terikat dan di sana lepas, dan siapa yang mencelup harus tahu bedanya, kalau tidak, ia memotong ikatan orang, ia membongkar yang dijaga, aku marah, ya, tapi tidak lama, karena mukanya, muka anak itu, sama dengan muka ibunya waktu pertama kali salah mengikat, dan aku ingat ibuku tidak marah, ibuku mengambil benang dan tali dan mengajariku tanpa banyak kata.",
+      "Robot itu bergumam lagi malam ini, sambungan, teruskan, ikatan x, berhenti, ikatan z, masuk, seperti orang yang berdoa, aneh, aku dulu menertawakannya, benda kayu lontar dan besi yang mau mencelup kain Sabu, tapi ia belajar lebih cepat dari cucuku, dan cucuku belajar lebih cepat dari aku, dan aku, aku hanya mengikat dan menunggu, lalu Lado datang dengan pisau sadap di pinggang, marah karena robot itu menolak kalimatnya, selalu ada yang lebih besar, katanya, benar, Lado, benar, tapi kalau kau masukkan y ke dalam balutan y, ia hilang di sana, ia jadi milik balutan itu, seperti benang merah yang terselip ke dalam ikatan putih, ia ikut putih, ikut diam, padahal ia datang untuk berwarna, dan anak itu menulis di layar, ada y yang lebih kecil dari dirinya, dan semua tertawa, Lado juga, tapi aku tidak tertawa, aku memikirkan berapa banyak orang yang masuk ke rumah orang lain lalu kehilangan namanya sendiri.",
+      "Ganti saja tanda talimu, kataku tadi, dan anak itu menatapku seperti aku baru membaca buku pelajarannya, padahal aku hanya tahu satu hal, tali yang sama tetap membalut benang yang sama, apa pun warnanya, apa pun tandanya, yang penting jangan pakai tanda yang sudah dipakai benang lain, dan malam ini bulan penuh, dari lapangan terdengar orang berlatih pedoa, kaki-kaki menghentak dan giring-giring berbunyi, dan aku membuka ikatan satu per satu dengan pisau kecil, pelan, pelan, dan putih muncul di atas nila, tepat di tempatnya, tak satu pun benang tersesat, dan Lado membawa gula sabu hangat dalam tempurung, dan cucuku memotret, dan robot itu diam dengan lampu hijau di dadanya, dan aku berpikir ibuku, dan ibu dari ibuku, dan ibu dari ibu dari ibuku, semua motif ini datang dari mereka, diganti nama, diganti tangan, tapi ikatannya tetap dihormati, dan barangkali hanya itu yang perlu diajarkan, ganti yang lepas, jaga yang terikat."
+    ]
+  },
+  "song": {
+    "title": "Ganti yang Lepas",
+    "artist": "Sanggar Pedoa Sabana Seba",
+    "album": "Almanak Sintaks Orde Pertama · Lagu Kesembilan",
+    "tempo": "92 BPM · Irama hentak pedoa",
+    "keySignature": "D Minor",
+    "coverImage": "/images/substitusi-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B43A29",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di nama motif tak ada tali,",
+          "Semua x diganti sekali,",
+          "Ibu dari ibu, lapis ke dalam,",
+          "Satu per satu tanpa ada yang diam."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ganti yang lepas, biarkan yang terikat,",
+          "Hormati simpul yang sudah dibuat,",
+          "Periksa dulu sebelum kau taruh,",
+          "Jangan ada benang tertangkap dan jatuh."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Sambungan dan, sambungan atau,",
+          "Teruskan saja, jangan kau ragu,",
+          "Bertemu ikatan bertanda x, berhenti,",
+          "Kain kembali seperti tadi."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Om bilang selalu ada yang lebih besar,",
+          "Kalimatnya benar, tak perlu ditawar,",
+          "Tapi y masuk ke ada-y yang sama,",
+          "Lebih kecil dari diri, dusta belaka."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ganti tanda tali, pilih yang sepi,",
+          "Ada-z menggantikan ada-y tadi,",
+          "Kini y aman, lampu menyala hijau,",
+          "Contoh yang benar lahir, tak lagi galau."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Ganti yang lepas, jaga yang terikat,", "Motif dari ibu tetap selamat."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai nyanyian pengiring pedoa, tari melingkar dari Pulau Sabu yang biasa dibawakan pada malam hari dengan hentakan kaki dan bunyi giring-giring, sehingga iramanya tegas dan berulang seperti tali yang dililitkan berputar-putar. Bait 1 dinyanyikan ringan dan cepat, seperti term yang diganti tanpa syarat. Reff dinyanyikan bersama-sama, dengan hentakan kaki pada setiap kata “lepas” dan “terikat”, supaya pendengar merasakan bedanya di tubuh. Bait 2 mengikuti gumaman robot celup: setiap baris berakhir dengan satu hentakan, dan pada kata “berhentilah” semua penari diam sesaat. Bait 3 melambat dan sedikit mengejek, seperti Ama Lado yang membela kalimatnya. Bridge kembali cerah ketika tanda tali diganti, lalu Outro dinyanyikan pelan oleh satu suara perempuan tua, sementara giring-giring berbunyi makin jarang dan berhenti."
+  },
+  "guidedImagery": {
+    "title": "Membuka Ikatan di Bawah Purnama",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari sabana lontar Pulau Sabu ke kolong rumah seorang penenun, lalu ke balai koperasi tempat sebuah robot celup bekerja, dan merasakan bagaimana sebuah pengganti hanya menyentuh yang lepas dan tak pernah tersesat ke ikatan orang lain.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Sabana Lontar Menjelang Senja",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di sabana kering Pulau Sabu. Rumput keemasan bergoyang pelan, dan pohon-pohon lontar berdiri di mana-mana, tinggi dan tegak, seperti tiang yang menyangga langit sore. Kambing-kambing merumput di kejauhan, dan seekor kuda kecil mengibaskan ekornya. Hiruplah bau nira manis yang sedang dimasak di dapur-dapur kampung.",
+        "sensoryCue": "Rasakan angin kering di pipimu dan hangat tanah sabana di bawah kakimu.",
+        "image": "/images/substitusi-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana menaruh sebuah term di tempat sebuah variabel, tanpa merusak arti?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Benang yang Dibalut",
+        "durationSeconds": 35,
+        "prompt": "Masuklah ke kolong sebuah rumah panggung. Di depanmu terentang ratusan benang putih. Sebagian dibalut rapat dengan tali halus, sebagian dibiarkan terbuka. Ulurkan tanganmu, sentuh satu balutan: keras dan rapat. Sentuh benang di sebelahnya: lembut dan lepas. Ikuti satu benang panjang dengan jarimu, dan rasakan ia masuk ke dalam balutan lalu keluar lagi.",
+        "sensoryCue": "Satu benang bisa terikat di satu tempat dan lepas di tempat lain.",
+        "image": "/images/substitusi-orde-pertama/section-simpul.webp",
+        "conceptAnchor": "Kemunculan bebas dan terikat: kuantor mengikat variabelnya di dalam cakupannya, dan hanya kemunculan bebas yang akan diganti"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Bak Nila di Balai Koperasi",
+        "durationSeconds": 40,
+        "prompt": "Berjalanlah ke balai koperasi. Sebuah robot berangka kayu lontar menurunkan rentangan benang ke dalam bak nila yang berkabut. Dengarkan ia bergumam pelan di setiap simpul: sambungan, teruskan; ikatan bertanda lain, masuk; ikatan bertanda x, berhenti. Lihatlah warna biru tua merayap naik di benang yang lepas, dan berhenti tepat di tepi setiap balutan.",
+        "sensoryCue": "Warna masuk ke yang lepas dan berhenti di tepi ikatan, tanpa memaksa.",
+        "image": "/images/substitusi-orde-pertama/section-celup.webp",
+        "conceptAnchor": "Definisi rekursif φ[t/x]: penghubung dan kuantor atas variabel lain meneruskan substitusi; kuantor atas x menghentikannya"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Benang Merah yang Hampir Terjerat",
+        "durationSeconds": 40,
+        "prompt": "Robot itu memegang sehelai benang merah dan hendak menyelipkannya ke dalam sebuah balutan yang bertanda sama dengan benang itu. Tiba-tiba ia berhenti. Lampu di dadanya berubah merah. Bayangkan apa yang akan terjadi bila benang itu masuk: ia akan ikut terbalut, ikut putih, hilang di dalam motif orang lain. Tariklah napas pelan, dan rasakan lega karena ia berhenti tepat waktu.",
+        "sensoryCue": "Memeriksa sebelum menaruh adalah bentuk hormat.",
+        "image": "/images/substitusi-orde-pertama/section-jerat.webp",
+        "conceptAnchor": "Syarat bebas untuk: tak ada kemunculan bebas x di cakupan kuantor yang mengikat variabel di t, supaya ∃y (x < y) tidak menjadi ∃y (y < y)"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Putih di Atas Nila",
+        "durationSeconds": 45,
+        "prompt": "Malam turun dan bulan penuh naik di atas pohon-pohon lontar. Di kolong rumah, seorang penenun tua membuka ikatan satu per satu dengan pisau kecil. Perlahan-lahan motif putih muncul di atas dasar nila, tepat di tempat yang dijaga tali. Dari kejauhan terdengar hentakan kaki dan giring-giring tari pedoa. Biarkan dirimu menikmati kain yang selesai itu: yang lepas telah berganti warna, yang terikat tetap terjaga.",
+        "sensoryCue": "Rasakan ketenangan dari sesuatu yang diganti dengan benar.",
+        "image": "/images/substitusi-orde-pertama/puisi-art.webp",
+        "conceptAnchor": "φ(t) sebagai instans dari ∀x φ(x): contoh yang lahir dengan selamat dari kalimat tentang semua"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang substitusi dalam logika orde pertama: dari arti $s[t/x]$ dan $\\varphi[t/x]$, mengapa hanya kemunculan bebas yang diganti, dan apa arti bebas untuk, sampai variabel yang tertangkap, substitusi hampa, notasi $\\varphi(t)$, mengganti nama variabel terikat, jawaban latihan, dan ke mana substitusi akan dipakai sesudah ini.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu substitusi dalam logika orde pertama?",
+        "answer": "Operasi sintaksis yang menaruh sebuah term $t$ di tempat sebuah variabel $x$. Untuk term ditulis $s[t/x]$, untuk formula ditulis $\\varphi[t/x]$. Dibaca: $s$ (atau $\\varphi$) dengan $t$ di tempat $x$. Substitusi hanya mengatur letak lambang; ia tidak melihat arti.",
+        "formula": "s[t/x], \\qquad \\varphi[t/x]"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Bagaimana definisi substitusi pada term?",
+        "answer": "Secara rekursif, satu kasus untuk setiap bentuk term. Bila $s$ konstanta $c$, hasilnya $s$. Bila $s$ variabel $y$ dengan $y \\not\\equiv x$, hasilnya $s$. Bila $s$ adalah $x$, hasilnya $t$. Bila $s \\equiv f(t_1, \\dots, t_n)$, hasilnya $f(t_1[t/x], \\dots, t_n[t/x])$.",
+        "formula": "c[t/x] = c, \\quad y[t/x] = y, \\quad x[t/x] = t, \\quad f(t_1, \\dots, t_n)[t/x] = f(t_1[t/x], \\dots, t_n[t/x])"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa arti “t bebas untuk x di dalam φ”?",
+        "answer": "Tak satu pun kemunculan bebas $x$ di dalam $\\varphi$ berada di dalam cakupan sebuah kuantor yang mengikat variabel yang ada di $t$. Dengan kata lain, bila $t$ ditaruh di tempat-tempat $x$ yang bebas, tak ada variabel dari $t$ yang akan diikat oleh kuantor di $\\varphi$. Istilah Inggrisnya free for.",
+        "formula": "t \\text{ bebas untuk } x \\text{ di } \\varphi"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Bagaimana definisi substitusi pada formula?",
+        "answer": "Untuk $t$ yang bebas untuk $x$ di $\\varphi$, $\\varphi[t/x]$ adalah hasil mengganti semua kemunculan bebas $x$ dengan $t$. Rekursinya: $\\bot$ dan $\\top$ tetap; formula atomik $P(t_1, \\dots, t_n)$ dan $t_1 = t_2$ meneruskan substitusi ke term-termnya; $\\lnot$ dan penghubung dua tempat meneruskannya ke bagian-bagiannya; $\\forall y\\, \\psi$ dan $\\exists y\\, \\psi$ dengan $y \\not\\equiv x$ meneruskannya ke $\\psi$; dan bila $y \\equiv x$, formulanya tidak berubah.",
+        "formula": "(\\forall y\\, \\psi)[t/x] = \\forall y\\, \\psi[t/x] \\;(y \\not\\equiv x), \\qquad (\\forall x\\, \\psi)[t/x] = \\forall x\\, \\psi"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca notasi [t/x]? Mana yang diganti, mana penggantinya?",
+        "answer": "Yang di kiri garis miring adalah pengganti, yang di kanan adalah yang diganti: $[t/x]$ berarti $t$ di tempat $x$. Membantu bila dibaca “$t$ untuk $x$”. Jadi $m(x)[b/x] = m(b)$, bukan sebaliknya. Buku lain kadang memakai urutan atau lambang yang berbeda, misalnya $\\varphi[x := t]$; artinya sama.",
+        "formula": "m(x)[b/x] = m(b)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti lambang ≡ dan ≢ di definisi itu?",
+        "answer": "$\\equiv$ berarti sama persis sebagai untaian lambang. Jadi $y \\not\\equiv x$ berarti $y$ dan $x$ adalah dua variabel yang berbeda. Lambang ini berbeda dari $=$, yang adalah lambang predikat identitas di dalam bahasa orde pertama itu sendiri.",
+        "formula": "y \\not\\equiv x \\;\\; (\\text{variabel berbeda}), \\qquad t_1 = t_2 \\;\\; (\\text{formula atomik})"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti φ(x) dan φ(t)?",
+        "answer": "Konvensi untuk menghindari notasi yang berat. $\\varphi(x)$ menandakan formula $\\varphi$ yang mungkin memuat $x$ bebas. Bila sudah jelas $\\varphi$ dan $x$ yang dimaksud, dan $t$ dianggap bebas untuk $x$, maka $\\varphi(t)$ adalah singkatan $\\varphi[t/x]$. $\\varphi(x)$ bukan lambang fungsi, dan ia tidak menjanjikan bahwa $x$ benar-benar muncul.",
+        "formula": "\\varphi(t) \\equiv \\varphi[t/x]"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu instans dari ∀x φ(x)?",
+        "answer": "Formula $\\varphi(t)$, yaitu $\\varphi[t/x]$ untuk term $t$ yang bebas untuk $x$ di $\\varphi$. Contoh: $\\exists y\\, (c < y)$ adalah instans dari $\\forall x\\, \\exists y\\, (x < y)$, tetapi $\\exists y\\, (y < y)$ bukan, sebab $y$ tidak bebas untuk $x$ di $\\exists y\\, (x < y)$.",
+        "formula": "\\exists y\\, (c < y) \\text{ instans dari } \\forall x\\, \\exists y\\, (x < y)"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Mengapa tidak mengganti semua x saja, seperti fitur Cari dan Ganti?",
+        "answer": "Karena kemunculan $x$ yang terikat bukan tentang $x$ tertentu. Dalam $(P(x) \\land \\forall x\\, Q(x))$, bagian $\\forall x\\, Q(x)$ berbicara tentang semua benda. Mengganti semua $x$ dengan $b$ menghasilkan $(P(b) \\land \\forall x\\, Q(b))$, yang mengatakan hal lain sama sekali. Substitusi yang benar menghasilkan $(P(b) \\land \\forall x\\, Q(x))$.",
+        "formula": "(P(x) \\land \\forall x\\, Q(x))[b/x] = (P(b) \\land \\forall x\\, Q(x))"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah substitusi berhenti di setiap kuantor?",
+        "answer": "Tidak. Substitusi hanya berhenti di kuantor atas $x$ sendiri, $\\forall x$ atau $\\exists x$. Kuantor atas variabel lain, misalnya $\\forall y$, tidak melindungi $x$, jadi substitusi masuk ke dalamnya: $(\\forall y\\, R(x, y))[b/x] = \\forall y\\, R(b, y)$.",
+        "formula": "(\\forall y\\, R(x, y))[b/x] = \\forall y\\, R(b, y)"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apa itu variabel yang tertangkap?",
+        "answer": "Variabel bebas di dalam term pengganti yang, sesudah substitusi, jatuh ke dalam cakupan kuantor atas namanya sendiri dan diikat olehnya. Contoh naskah: $\\varphi \\equiv \\exists y\\, (x < y)$ dan $t \\equiv y$. Penggantian mentah memberi $\\exists y\\, (y < y)$: $y$ tertangkap oleh $\\exists y$. Syarat bebas untuk mencegahnya.",
+        "formula": "\\exists y\\, (x < y) \\;\\leadsto\\; \\exists y\\, (y < y)"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah term bervariabel tidak pernah bebas untuk x?",
+        "answer": "Sering bebas. Yang menentukan adalah apakah ada kemunculan bebas $x$ di dalam cakupan kuantor yang mengikat variabel dari $t$. Contoh naskah: $v_8$ bebas untuk $v_1$ di $\\exists v_3\\, A^2_4(v_3, v_1)$, walaupun $v_8$ sebuah variabel, karena $\\exists v_3$ hanya mengikat $v_3$.",
+        "formula": "v_8 \\text{ bebas untuk } v_1 \\text{ di } \\exists v_3\\, A^2_4(v_3, v_1)"
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa hubungan tenun ikat Sabu dengan substitusi, dan di mana analogi itu berhenti?",
+        "answer": "Tali ikat yang melindungi benang dari pewarna adalah kuantor yang mengikat kemunculan variabel di cakupannya; pewarna yang hanya masuk ke benang lepas adalah substitusi yang hanya mengganti kemunculan bebas; benang baru yang terselip ke dalam balutan orang lain adalah variabel yang tertangkap. Analogi berhenti di beberapa tempat. Tali ikat tidak punya nama variabel, sedangkan kuantor hanya mengikat variabelnya sendiri, jadi “tanda pada tali” adalah tambahan cerita. Pewarna mewarnai, sedangkan substitusi mengganti lambang dengan term. Dan robot celup Tarum adalah tokoh rekaan; tenun ikat Sabu sesungguhnya dikerjakan dengan tangan.",
+        "formula": "\\text{tali bertanda } y \\approx \\forall y \\text{ atau } \\exists y; \\qquad \\text{benang lepas} \\approx \\text{kemunculan bebas}"
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Mengapa lambang m untuk “ibu dari” dipakai dalam cerita?",
+        "answer": "Untuk menunjukkan term yang bertingkat. Dengan konstanta $b$ dan lambang fungsi satu tempat $m$, kita mendapat term $b$, $m(b)$, $m(m(b))$, dan seterusnya, serta term bervariabel seperti $m(x)$. Substitusi pada term lalu terlihat jelas: $m(x)[m(b)/x] = m(m(b))$. Bahwa motif Sabu diwariskan lewat garis ibu adalah latar cerita, bukan bagian dari matematikanya.",
+        "formula": "m(x)[m(b)/x] = m(m(b))"
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Apa itu substitusi hampa?",
+        "answer": "Substitusi yang tidak mengubah apa pun. Naskah mencatat: bila $x$ sama sekali tidak muncul di $\\varphi$, maka $\\varphi[t/x]$ adalah $\\varphi$. Sebagai pengayaan, hal yang sama berlaku bila $x$ muncul tetapi tak satu pun kemunculannya bebas, misalnya $(\\forall x\\, T(x))[b/x] = \\forall x\\, T(x)$. Buktinya dengan induksi pada formula.",
+        "formula": "(\\forall x\\, T(x))[b/x] = \\forall x\\, T(x)"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Term mana yang selalu bebas untuk x?",
+        "answer": "Pengayaan di luar naskah. Term tanpa variabel (term tertutup), seperti $c$ atau $f(c)$, selalu bebas untuk $x$. Variabel $x$ sendiri selalu bebas untuk $x$, dan $\\varphi[x/x] \\equiv \\varphi$. Dan bila $x$ tidak punya kemunculan bebas di $\\varphi$, term apa pun bebas untuk $x$ di $\\varphi$.",
+        "formula": "c, \\; f(c) \\text{ selalu bebas untuk } x"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bila t tidak bebas untuk x, apa yang bisa dilakukan?",
+        "answer": "Pengayaan di luar naskah. Pilih term lain, atau ganti dulu nama variabel terikat yang menangkap. $\\exists y\\, (x < y)$ dan $\\exists z\\, (x < z)$ bermakna sama (keduanya varian alfabetis), dan $y$ bebas untuk $x$ di yang kedua: $\\exists z\\, (x < z)[y/x] = \\exists z\\, (y < z)$. Naskah Open Logic memilih jalan yang lebih sederhana: substitusi hanya didefinisikan bila $t$ bebas untuk $x$.",
+        "formula": "\\exists z\\, (x < z)[y/x] = \\exists z\\, (y < z)"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Jawaban latihan 1 dan 2?",
+        "answer": "Latihan 1: $g(x, h(x, c))[f(y)/x] = g(f(y), h(f(y), c))$; pada term tak ada syarat. Latihan 2: $f(y)$ tidak bebas untuk $x$ di $\\forall y\\, P(x, y)$, karena kemunculan bebas $x$ berada di cakupan $\\forall y$ dan $y$ ada di $f(y)$. Tetapi $f(y)$ bebas untuk $x$ di $\\forall z\\, P(x, z)$, dan hasilnya $\\forall z\\, P(f(y), z)$.",
+        "formula": "g(x, h(x, c))[f(y)/x] = g(f(y), h(f(y), c)); \\qquad \\forall z\\, P(x, z)[f(y)/x] = \\forall z\\, P(f(y), z)"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Jawaban latihan 3, 4, dan 5?",
+        "answer": "Latihan 3: $(\\forall x\\, P(x) \\to P(x))[c/x] = (\\forall x\\, P(x) \\to P(c))$; hanya $x$ di bagian kanan yang bebas dan berubah. Latihan 4: misalnya $\\forall x\\, P(x)$; semua kemunculan $x$ terikat, jadi $\\varphi[t/x] \\equiv \\varphi$ untuk setiap $t$. Latihan 5: di $\\exists y\\, (P(x) \\land \\forall z\\, Q(x, z))$, kedua kemunculan bebas $x$ berada di cakupan $\\exists y$, dan yang kedua juga di cakupan $\\forall z$. Jadi $y$ dan $z$ tidak bebas untuk $x$; hanya $x$ sendiri yang bebas untuk $x$.",
+        "formula": "(\\forall x\\, P(x) \\to P(x))[c/x] = (\\forall x\\, P(x) \\to P(c))"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Di mana substitusi akan dipakai sesudah ini?",
+        "answer": "Hampir di semua tempat yang berurusan dengan kuantor. Dalam semantik, kita akan melihat hubungan antara $\\varphi(t)$ dan apa yang dikatakan $\\varphi(x)$ tentang benda yang ditunjuk $t$. Dalam setiap sistem derivasi orde pertama, aturan kuantor menurunkan $\\varphi(t)$ dari $\\forall x\\, \\varphi(x)$ dan $\\exists x\\, \\varphi(x)$ dari $\\varphi(t)$, dengan syarat $t$ bebas untuk $x$. Di logika proposisional, substitusi yang mengganti variabel proposisi dengan formula tidak butuh syarat semacam ini, sebab tak ada kuantor.",
+        "formula": "\\forall x\\, \\varphi(x) \\;\\leadsto\\; \\varphi(t), \\qquad \\varphi(t) \\;\\leadsto\\; \\exists x\\, \\varphi(x)"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang substitusi dalam logika orde pertama: definisi rekursif substitusi pada term, definisi term yang bebas untuk sebuah variabel beserta dua contohnya, definisi rekursif substitusi pada formula, catatan tentang substitusi hampa dan variabel yang tertangkap, serta konvensi $\\varphi(x)$, $\\varphi(t)$, dan instans. Bab aslinya, Syntax of First-Order Logic, diambil dari The Open Logic Text. Sesudahnya ada catatan tambahan yang ditandai: cara memeriksa syarat bebas untuk, contoh yang ditelusuri, substitusi hampa yang lebih umum, term yang selalu aman, mengapa definisi rekursifnya sah, mengganti nama variabel terikat, kaitan dengan logika proposisional, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "defn",
+        "title": "Definisi: Substitusi pada Term",
+        "body": "Kita mendefinisikan $s[t/x]$, hasil mensubstitusikan $t$ untuk setiap kemunculan $x$ di dalam $s$, secara rekursif:\n1. $s \\equiv c$: $s[t/x]$ adalah $s$ saja.\n2. $s \\equiv y$: $s[t/x]$ juga $s$ saja, asalkan $y$ sebuah variabel dan $y \\not\\equiv x$.\n3. $s \\equiv x$: $s[t/x]$ adalah $t$.\n4. $s \\equiv f(t_1, \\dots, t_n)$: $s[t/x]$ adalah $f(t_1[t/x], \\dots, t_n[t/x])$.",
+        "formula": "c[t/x] = c, \\quad y[t/x] = y \\;(y \\not\\equiv x), \\quad x[t/x] = t, \\quad f(t_1, \\dots, t_n)[t/x] = f(t_1[t/x], \\dots, t_n[t/x])"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Bebas Untuk",
+        "body": "Sebuah term $t$ bebas untuk $x$ di dalam $\\varphi$ bila tak satu pun kemunculan bebas $x$ di dalam $\\varphi$ berada di dalam cakupan sebuah kuantor yang mengikat sebuah variabel di dalam $t$.",
+        "formula": "t \\text{ bebas untuk } x \\text{ di dalam } \\varphi"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh",
+        "body": "1. $v_8$ bebas untuk $v_1$ di dalam $\\exists v_3\\, A^2_4(v_3, v_1)$.\n2. $f^2_1(v_1, v_2)$ tidak bebas untuk $v_0$ di dalam $\\forall v_2\\, A^2_4(v_0, v_2)$.",
+        "formula": "v_8 \\text{ bebas untuk } v_1 \\text{ di } \\exists v_3\\, A^2_4(v_3, v_1); \\qquad f^2_1(v_1, v_2) \\text{ tidak bebas untuk } v_0 \\text{ di } \\forall v_2\\, A^2_4(v_0, v_2)"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Substitusi pada Formula",
+        "body": "Bila $\\varphi$ sebuah formula, $x$ sebuah variabel, dan $t$ term yang bebas untuk $x$ di dalam $\\varphi$, maka $\\varphi[t/x]$ adalah hasil mensubstitusikan $t$ untuk semua kemunculan bebas $x$ di dalam $\\varphi$.\n1. $\\varphi \\equiv \\bot$: $\\varphi[t/x]$ adalah $\\bot$.\n2. $\\varphi \\equiv \\top$: $\\varphi[t/x]$ adalah $\\top$.\n3. $\\varphi \\equiv P(t_1, \\dots, t_n)$: $\\varphi[t/x]$ adalah $P(t_1[t/x], \\dots, t_n[t/x])$.\n4. $\\varphi \\equiv t_1 = t_2$: $\\varphi[t/x]$ adalah $t_1[t/x] = t_2[t/x]$.\n5. $\\varphi \\equiv \\lnot \\psi$: $\\varphi[t/x]$ adalah $\\lnot \\psi[t/x]$.\n6. $\\varphi \\equiv (\\psi \\land \\chi)$: $\\varphi[t/x]$ adalah $(\\psi[t/x] \\land \\chi[t/x])$.\n7. $\\varphi \\equiv (\\psi \\lor \\chi)$: $\\varphi[t/x]$ adalah $(\\psi[t/x] \\lor \\chi[t/x])$.\n8. $\\varphi \\equiv (\\psi \\to \\chi)$: $\\varphi[t/x]$ adalah $(\\psi[t/x] \\to \\chi[t/x])$.\n9. $\\varphi \\equiv (\\psi \\leftrightarrow \\chi)$: $\\varphi[t/x]$ adalah $(\\psi[t/x] \\leftrightarrow \\chi[t/x])$.\n10. $\\varphi \\equiv \\forall y\\, \\psi$: $\\varphi[t/x]$ adalah $\\forall y\\, \\psi[t/x]$, asalkan $y$ variabel selain $x$; bila tidak, $\\varphi[t/x]$ adalah $\\varphi$ saja.\n11. $\\varphi \\equiv \\exists y\\, \\psi$: $\\varphi[t/x]$ adalah $\\exists y\\, \\psi[t/x]$, asalkan $y$ variabel selain $x$; bila tidak, $\\varphi[t/x]$ adalah $\\varphi$ saja.",
+        "formula": "(\\forall y\\, \\psi)[t/x] = \\begin{cases} \\forall y\\, \\psi[t/x] & y \\not\\equiv x \\\\ \\forall y\\, \\psi & y \\equiv x \\end{cases}"
+      },
+      {
+        "kind": "explain",
+        "title": "Substitusi Hampa dan Variabel yang Tertangkap",
+        "body": "Perhatikan bahwa substitusi bisa hampa: bila $x$ sama sekali tidak muncul di dalam $\\varphi$, maka $\\varphi[t/x]$ adalah $\\varphi$ saja.\nPembatasan bahwa $t$ harus bebas untuk $x$ di dalam $\\varphi$ diperlukan untuk menyingkirkan kasus seperti berikut. Bila $\\varphi \\equiv \\exists y\\, (x < y)$ dan $t \\equiv y$, maka $\\varphi[t/x]$ akan menjadi $\\exists y\\, (y < y)$. Dalam kasus ini variabel bebas $y$ “tertangkap” oleh kuantor $\\exists y$ begitu disubstitusikan, dan itu tidak diinginkan. Misalnya, kita ingin agar setiap kali $\\forall x\\, \\psi$ berlaku, berlaku pula $\\psi[t/x]$. Tetapi perhatikan $\\forall x\\, \\exists y\\, (x < y)$ (di sini $\\psi$ adalah $\\exists y\\, (x < y)$). Ini sebuah kalimat yang benar tentang, misalnya, bilangan asli: untuk setiap bilangan $x$ ada bilangan $y$ yang lebih besar darinya. Bila kita membolehkan $y$ sebagai pengganti yang mungkin untuk $x$, kita akan berakhir dengan $\\psi[y/x] \\equiv \\exists y\\, (y < y)$, yang salah. Kita mencegah hal ini dengan menuntut agar tak satu pun variabel bebas di dalam $t$ akhirnya terikat oleh sebuah kuantor di dalam $\\varphi$.",
+        "formula": "\\forall x\\, \\exists y\\, (x < y) \\text{ benar di } \\mathbb{N}, \\qquad \\psi[y/x] \\equiv \\exists y\\, (y < y) \\text{ salah}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Konvensi: φ(x), φ(t), dan Instans",
+        "body": "Kita sering memakai konvensi berikut untuk menghindari notasi yang berat. Bila $\\varphi$ sebuah formula yang mungkin memuat variabel $x$ bebas, kita juga menulis $\\varphi(x)$ untuk menandakannya. Bila sudah jelas $\\varphi$ dan $x$ mana yang kita maksud, dan $t$ sebuah term (yang dianggap bebas untuk $x$ di dalam $\\varphi(x)$), maka kita menulis $\\varphi(t)$ sebagai singkatan $\\varphi[t/x]$. Jadi, misalnya, kita bisa berkata, “kita menyebut $\\varphi(t)$ sebuah instans dari $\\forall x\\, \\varphi(x)$.” Maksudnya: bila $\\varphi$ formula apa saja, $x$ sebuah variabel, dan $t$ term yang bebas untuk $x$ di dalam $\\varphi$, maka $\\varphi[t/x]$ adalah sebuah instans dari $\\forall x\\, \\varphi$.",
+        "formula": "\\varphi(t) \\equiv \\varphi[t/x] \\text{ adalah instans dari } \\forall x\\, \\varphi(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Term Tak Butuh Syarat",
+        "body": "Term dibangun hanya dari konstanta, variabel, dan lambang fungsi. Tak ada kuantor di dalamnya, jadi tak ada kemunculan variabel yang terikat, dan tak ada yang bisa menangkap variabel dari $t$. Karena itu $s[t/x]$ mengganti setiap kemunculan $x$, dan terdefinisi untuk term $t$ apa saja. Contoh: $f(x, g(y, x))[c/x] = f(c, g(y, c))$ dan $f(x, y)[g(y)/x] = f(g(y), y)$.",
+        "formula": "f(x, g(y, x))[c/x] = f(c, g(y, c))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Hanya Kemunculan Bebas yang Diganti",
+        "body": "Dalam $(P(x) \\land \\forall x\\, Q(x))$, kemunculan $x$ di $P(x)$ bebas dan kemunculan $x$ di $Q(x)$ terikat oleh $\\forall x$. Definisi memberi $(P(x) \\land \\forall x\\, Q(x))[b/x] = (P(x)[b/x] \\land (\\forall x\\, Q(x))[b/x]) = (P(b) \\land \\forall x\\, Q(x))$: kasus $\\land$ meneruskan, kasus atomik mengganti, kasus $\\forall x$ berhenti. Mengganti semua $x$ secara mentah akan menghasilkan $(P(b) \\land \\forall x\\, Q(b))$, formula yang berbicara tentang hal yang lain sama sekali.",
+        "formula": "(P(x) \\land \\forall x\\, Q(x))[b/x] = (P(b) \\land \\forall x\\, Q(x))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Cara Memeriksa Bebas Untuk",
+        "body": "Langkah praktis, setia pada definisi naskah. (1) Tandai setiap kemunculan bebas $x$ di $\\varphi$. (2) Untuk setiap tanda, daftarkan kuantor-kuantor yang cakupannya memuat tempat itu. (3) Bila salah satu kuantor itu $\\forall y$ atau $\\exists y$ dengan $y$ muncul di $t$, maka $t$ tidak bebas untuk $x$. (4) Bila tidak ada, $t$ bebas untuk $x$. Contoh: di $\\exists y\\, (P(x) \\land \\forall z\\, Q(x, z))$, kemunculan bebas $x$ yang pertama berada di cakupan $\\exists y$, yang kedua di cakupan $\\exists y$ dan $\\forall z$. Maka $c$, $x$, dan $f(w)$ bebas untuk $x$, sedangkan $y$, $z$, dan $f(y)$ tidak.",
+        "formula": "\\exists y\\, (P(x) \\land \\forall z\\, Q(x, z))\\colon \\quad c, \\; x, \\; f(w) \\text{ bebas untuk } x; \\quad y, \\; z, \\; f(y) \\text{ tidak}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Menelusuri Satu Formula",
+        "body": "Pengayaan di luar naskah. Ambil $\\varphi \\equiv ((P(x) \\land \\forall x\\, Q(x, y)) \\to \\exists z\\, R(x, z))$ dan $t \\equiv f(c)$, yang bebas untuk $x$ karena tak bervariabel. Kasus $\\to$, lalu kasus $\\land$: $P(x)[f(c)/x] = P(f(c))$; $(\\forall x\\, Q(x, y))[f(c)/x] = \\forall x\\, Q(x, y)$ karena kuantornya atas $x$. Kasus $\\exists z$ dengan $z \\not\\equiv x$: $\\exists z\\, R(f(c), z)$. Hasilnya $((P(f(c)) \\land \\forall x\\, Q(x, y)) \\to \\exists z\\, R(f(c), z))$. Dengan $t \\equiv z$ substitusinya tidak diizinkan, sebab $x$ di $R(x, z)$ berada di cakupan $\\exists z$; dengan $t \\equiv y$ diizinkan, dan hasilnya $((P(y) \\land \\forall x\\, Q(x, y)) \\to \\exists z\\, R(y, z))$.",
+        "formula": "((P(x) \\land \\forall x\\, Q(x, y)) \\to \\exists z\\, R(x, z))[f(c)/x] = ((P(f(c)) \\land \\forall x\\, Q(x, y)) \\to \\exists z\\, R(f(c), z))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Substitusi Hampa yang Lebih Umum",
+        "body": "Pengayaan di luar naskah. Naskah menyebut kasus $x$ tidak muncul sama sekali. Lebih umum: bila $x$ tidak punya kemunculan bebas di $\\varphi$, maka $\\varphi[t/x] \\equiv \\varphi$. Sketsa bukti dengan induksi pada formula. Pada formula atomik, tak punya kemunculan bebas berarti $x$ tidak muncul, jadi setiap $t_i[t/x] \\equiv t_i$ (induksi pada term). Penghubung meneruskan hipotesis ke bagian-bagiannya. Pada $\\forall y\\, \\psi$ dengan $y \\equiv x$, hasilnya $\\varphi$ menurut definisi. Pada $\\forall y\\, \\psi$ dengan $y \\not\\equiv x$, $x$ juga tak punya kemunculan bebas di $\\psi$, jadi $\\psi[t/x] \\equiv \\psi$ menurut hipotesis induksi. Kasus $\\exists$ sama.",
+        "formula": "x \\text{ tidak bebas di } \\varphi \\;\\Longrightarrow\\; \\varphi[t/x] \\equiv \\varphi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Term yang Selalu Aman",
+        "body": "Pengayaan di luar naskah, langsung dari definisi. Term tertutup (tanpa variabel) seperti $c$, $f(c)$, atau $m(m(b))$ selalu bebas untuk $x$ di $\\varphi$ mana pun. Variabel $x$ selalu bebas untuk $x$, karena kemunculan bebas $x$ tidak pernah berada di cakupan $\\forall x$ atau $\\exists x$. Bila $x$ tak punya kemunculan bebas di $\\varphi$, term apa pun bebas untuk $x$ di $\\varphi$.",
+        "formula": "c, \\; f(c), \\; x \\text{ selalu bebas untuk } x"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Mengapa Definisi Rekursifnya Sah",
+        "body": "Pengayaan di luar naskah. Definisi $\\varphi[t/x]$ mengandaikan $t$ bebas untuk $x$ di $\\varphi$, lalu memanggil $\\psi[t/x]$ dan $\\chi[t/x]$ untuk bagian-bagiannya. Agar panggilan itu sah, $t$ harus bebas untuk $x$ di bagian-bagian itu juga. Memang demikian. Pada $\\lnot \\psi$ dan $(\\psi \\ast \\chi)$, kemunculan bebas $x$ di $\\psi$ atau $\\chi$ juga bebas di $\\varphi$, dan setiap kuantor di bagian itu juga kuantor di $\\varphi$. Pada $\\forall y\\, \\psi$ dengan $y \\not\\equiv x$, kemunculan bebas $x$ di $\\psi$ juga bebas di $\\varphi$, dan cakupan yang memuatnya di $\\psi$ juga memuatnya di $\\varphi$. Jadi syarat bebas untuk turun ke setiap bagian yang dimasuki substitusi.",
+        "formula": "t \\text{ bebas untuk } x \\text{ di } \\forall y\\, \\psi \\;(y \\not\\equiv x) \\;\\Longrightarrow\\; t \\text{ bebas untuk } x \\text{ di } \\psi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Mengganti Nama Variabel Terikat",
+        "body": "Pengayaan di luar naskah. Bila $t$ tidak bebas untuk $x$, kita bisa mengganti nama variabel terikat yang menangkap dengan variabel baru yang belum muncul. $\\exists y\\, (x < y)$ dan $\\exists z\\, (x < z)$ mengatakan hal yang sama tentang $x$; formula yang hanya berbeda pada nama variabel terikatnya disebut varian alfabetis. Sesudahnya $y$ bebas untuk $x$, dan $\\exists z\\, (x < z)[y/x] = \\exists z\\, (y < z)$, yang benar di bilangan asli untuk setiap $y$. Banyak buku dan program memakai penggantian nama ini secara otomatis; naskah ini cukup membatasi substitusi pada term yang bebas untuk $x$.",
+        "formula": "\\exists y\\, (x < y) \\;\\rightsquigarrow\\; \\exists z\\, (x < z), \\qquad \\exists z\\, (x < z)[y/x] = \\exists z\\, (y < z)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Tautan: Substitusi di Logika Proposisional",
+        "body": "Di logika proposisional, substitusi mengganti variabel proposisi dengan formula, dan tidak pernah membutuhkan syarat, sebab bahasanya tidak punya kuantor. Di logika orde pertama yang diganti adalah variabel, penggantinya term, dan kuantorlah yang membuat dua penjagaan baru diperlukan: hanya kemunculan bebas yang diganti, dan pengganti tidak boleh tertangkap. Bagian Sekilas Substitusi di bab pengantar orde pertama sudah memperlihatkan masalah ini lewat satu contoh; bagian ini memberinya definisi yang lengkap.",
+        "formula": "\\text{proposisional: } \\varphi[\\psi/p] \\text{ tanpa syarat}; \\qquad \\text{orde pertama: } \\varphi[t/x] \\text{ dengan syarat bebas untuk}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Substitusi pada Term",
+        "body": "Latihan di luar naskah. Hitung $g(x, h(x, c))[f(y)/x]$.\nJawaban: kasus lambang fungsi diteruskan ke semua argumen, dan setiap $x$ menjadi $f(y)$: $g(f(y), h(f(y), c))$.",
+        "formula": "g(x, h(x, c))[f(y)/x] = g(f(y), h(f(y), c))"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Bebas Untuk atau Tidak",
+        "body": "Latihan di luar naskah. Apakah $f(y)$ bebas untuk $x$ di $\\forall y\\, P(x, y)$? Di $\\forall z\\, P(x, z)$?\nJawaban: di yang pertama tidak, karena kemunculan bebas $x$ berada di cakupan $\\forall y$ dan $y$ muncul di $f(y)$. Di yang kedua ya, dan $\\forall z\\, P(x, z)[f(y)/x] = \\forall z\\, P(f(y), z)$.",
+        "formula": "\\forall z\\, P(x, z)[f(y)/x] = \\forall z\\, P(f(y), z)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Kemunculan yang Berubah",
+        "body": "Latihan di luar naskah. Hitung $(\\forall x\\, P(x) \\to P(x))[c/x]$, dan tentukan $u \\in \\{x, y, z\\}$ yang bebas untuk $x$ di $\\exists y\\, (P(x) \\land \\forall z\\, Q(x, z))$.\nJawaban: $(\\forall x\\, P(x) \\to P(c))$, karena hanya $x$ di sisi kanan yang bebas. Untuk formula kedua, hanya $u \\equiv x$; $y$ tertangkap oleh $\\exists y$ dan $z$ tertangkap oleh $\\forall z$.",
+        "formula": "(\\forall x\\, P(x) \\to P(x))[c/x] = (\\forall x\\, P(x) \\to P(c))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Tenun Ikat dan Robot Celup di Seba",
+        "body": "Di Seba, Pulau Sabu, Marlin menulis resep motif untuk robot celup koperasi, Tarum, dengan konstanta $b$ untuk Ina Bire dan lambang fungsi $m$ untuk “ibu dari”: $m(x)[m(b)/x] = m(m(b))$. Resep “lajur $x$ nila, dan untuk setiap $x$ di bidang tengah, $x$ diikat” hanya boleh diganti pada $x$ yang lepas, sebab $x$ yang lain berada di dalam balutan “untuk setiap $x$”, seperti benang yang dilindungi tali ikat Ina Bire. Kalimat Ama Lado $\\forall x\\, \\exists y\\, (x < y)$ tidak boleh diberi contoh dengan $y$, sebab $y$ akan tertangkap oleh $\\exists y$; mengganti nama balutan menjadi $\\exists z$ menyelesaikannya.",
+        "formula": "m(x)[m(b)/x] = m(m(b)); \\qquad \\exists y\\, (x < y)[y/x] \\text{ ditolak}; \\qquad \\exists z\\, (x < z)[y/x] = \\exists z\\, (y < z)"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Substitution}\n\n\\begin{defn}[Substitution in a term]\nWe define $\\Subst{s}{t}{x}$, the result of \\emph{substituting} $t$\nfor every occurrence of~$x$ in $s$, recursively:\n\\begin{enumerate}\n\\item \\indcase{s}{c}{$\\Subst{\\indfrm}{t}{x}$ is just $s$.}\n\n\\item \\indcase{s}{y}{$\\Subst{\\indfrm}{t}{x}$ is also just~$s$,\n  provided $y$ is a variable and $y \\not\\ident x$.}\n\n\\item \\indcase{s}{x}{$\\Subst{\\indfrm}{t}{x}$ is~$t$.}\n\n\\item\\indcase{s}{\\Atom{f}{t_1, \\dots, t_n}}{$\\Subst{\\indfrmp}{t}{x}$ is\n  $\\Atom{f}{\\Subst{t_1}{t}{x}, \\dots, \\Subst{t_n}{t}{x}}$.}\n\\end{enumerate}\n\\end{defn}\n\n\\begin{defn}\nA term~$t$ is \\emph{!!{free for}} $x$ in $!A$ if none of the free\noccurrences of~$x$ in $!A$ occur in the scope of a quantifier that\nbinds a variable in~$t$.\n\\end{defn}\n\n\\begin{ex} ~\n\\begin{enumerate}\n\\item $\\Obj v_8$ is free for $\\Obj v_1$ in $\\lexists[\\Obj\n  v_3]\\Atom{\\Obj A^2_4}{\\Obj v_3,\\Obj v_1}$\n\n\\item $\\Obj f^2_1(\\Obj v_1, \\Obj v_2)$ is \\emph{not} free for $\\Obj\n  v_0$ in $\\lforall[\\Obj v_2]\\Atom{\\Obj A^2_4}{\\Obj v_0,\\Obj v_2}$\n\\end{enumerate}\n\\end{ex}\n\n\\begin{defn}[Substitution in !!a{formula}]\nIf $!A$ is !!a{formula}, $x$~is !!a{variable}, and $t$~is a term\n!!{free for}~$x$ in~$!A$, then $\\Subst{!A}{t}{x}$ is the result of\nsubstituting $t$ for all free occurrences of~$x$ in~$!A$.\n\\begin{enumerate}\n\\tagitem{prvFalse}{\\indcase{!A}{\\lfalse}{$\\Subst{\\indfrm}{t}{x}$ is\n    $\\lfalse$.}}{}\n\n\\tagitem{prvTrue}{\\indcase{!A}{\\ltrue}{$\\Subst{\\indfrm}{t}{x}$ is\n    $\\ltrue$.}}{}\n\n\\item \\indcase{!A}{\\Atom{P}{t_1,\\dots,\n    t_n}}{$\\Subst{\\indfrm}{t}{x}$ is $\\Atom{P}{\\Subst{t_1}{t}{x},\n    \\dots, \\Subst{t_n}{t}{x}}$.}\n\n\\item \\indcase{!A}{\\eq[t_1][t_2]}{$\\Subst{\\indfrmp}{t}{x}$ is\n  $\\Subst{t_1}{t}{x} = \\Subst{t_2}{t}{x}$.}\n\n\\tagitem{prvNot}{\\indcase{!A}{\\lnot !B}{$\\Subst{\\indfrmp}{t}{x}$ is\n    $\\lnot \\Subst{!B}{t}{x}$.}}{}\n\n\\tagitem{prvAnd}{\\indcase{!A}{(!B \\land\n    !C)}{$\\Subst{\\indfrmp}{t}{x}$ is $(\\Subst{!B}{t}{x} \\land\n    \\Subst{!C}{t}{x})$.}}{}\n\n\\tagitem{prvOr}{\\indcase{!A}{(!B \\lor\n    !C)}{$\\Subst{\\indfrmp}{t}{x}$ is $(\\Subst{!B}{t}{x} \\lor\n    \\Subst{!C}{t}{x})$.}}{}\n\n\\tagitem{prvIf}{\\indcase{!A}{(!B \\lif\n    !C)}{$\\Subst{\\indfrmp}{t}{x}$ is $(\\Subst{!B}{t}{x} \\lif\n    \\Subst{!C}{t}{x})$.}}{}\n\n\\tagitem{prvIff}{\\indcase{!A}{(!B \\liff\n    !C)}{$\\Subst{\\indfrmp}{t}{x}$ is $(\\Subst{!B}{t}{x} \\liff\n    \\Subst{!C}{t}{x})$.}}{}\n\n\\tagitem{prvAll}{\n\\indcase{!A}{\\lforall[y][!B]}{$\\Subst{\\indfrmp}{t}{x}$\n    is $\\lforall[y][\\Subst{!B}{t}{x}]$, provided $y$ is a variable\n    other than $x$; otherwise $\\Subst{\\indfrmp}{t}{x}$\n    is just $\\indfrm$.}}{}\n\n\\tagitem{prvEx}{\n\\indcase{!A}{\\lexists[y][!B]}{$\\Subst{\\indfrmp}{t}{x}$\n    is $\\lexists[y][\\Subst{!B}{t}{x}]$, provided $y$ is a variable\n    other than $x$; otherwise $\\Subst{\\indfrmp}{t}{x}$\n    is just $\\indfrm$.}}{}\n\\end{enumerate}\n\\end{defn}\n\n\\begin{explain}\nNote that substitution may be vacuous: If $x$ does not occur in $!A$\nat all, then $\\Subst{!A}{t}{x}$ is just~$!A$.\n\nThe restriction that $t$ must be !!{free for}~$x$ in~$!A$ is necessary to\nexclude cases like the following. If $!A \\ident \\lexists[y][x < y]$\nand $t \\ident y$, then $\\Subst{!A}{t}{x}$ would be $\\lexists[y][y <\n  y]$. In this case the free variable $y$ is ``captured'' by the\nquantifier $\\lexists[y]$ upon substitution, and that is undesirable.\nFor instance, we would like it to be the case that whenever\n$\\lforall[x][!B]$ holds, so does $\\Subst{!B}{t}{x}$. But consider\n$\\lforall[x][\\lexists[y][x < y]]$ (here $!B$ is $\\lexists[y][x <\n  y]$). It is a sentence that is true about, e.g., the natural numbers:\nfor every number~$x$ there is a number~$y$ greater than it. If we\nallowed $y$ as a possible substitution for~$x$, we would end up with\n$\\Subst{!B}{y}{x} \\ident \\lexists[y][y < y]$, which is false. We\nprevent this by requiring that none of the free variables in~$t$ would\nend up being bound by a quantifier in~$!A$.\n\\end{explain}\n\nWe often use the following convention to avoid cumbersome notation: If\n$!A$ is !!a{formula} which may contain the !!{variable}~$x$ free, we\nalso write~$!A(x)$ to indicate this. When it is clear which $!A$\nand~$x$ we have in mind, and $t$ is a term (assumed to be free for $x$\nin $!A(x)$), then we write $!A(t)$ as short for $\\Subst{!A}{t}{x}$. So\nfor instance, we might say, ``we call $!A(t)$ an instance\nof~$\\lforall[x][!A(x)]$.'' By this we mean that if $!A$~is any\n!!{formula}, $x$~!!a{variable}, and $t$~a term that's free for~$x$\nin~$!A$, then $\\Subst{!A}{t}{x}$ is an instance of~$\\lforall[x][!A]$.",
+    "sourceExcerpts": [
+      {
+        "heading": "Substitution in a Term",
+        "text": "The result of substituting $t$ for every occurrence of $x$ in $s$ is defined by recursion: constants and variables other than $x$ stay as they are, $x$ becomes $t$, and a function term passes the substitution to each of its arguments.",
+        "formula": "f(t_1, \\dots, t_n)[t/x] = f(t_1[t/x], \\dots, t_n[t/x])"
+      },
+      {
+        "heading": "Free For",
+        "text": "A term $t$ is free for $x$ in $\\varphi$ if none of the free occurrences of $x$ in $\\varphi$ lie in the scope of a quantifier that binds a variable in $t$. For example, $v_8$ is free for $v_1$ in $\\exists v_3\\, A^2_4(v_3, v_1)$, but $f^2_1(v_1, v_2)$ is not free for $v_0$ in $\\forall v_2\\, A^2_4(v_0, v_2)$.",
+        "formula": "t \\text{ free for } x \\text{ in } \\varphi"
+      },
+      {
+        "heading": "Substitution in a Formula",
+        "text": "For $t$ free for $x$ in $\\varphi$, $\\varphi[t/x]$ replaces all free occurrences of $x$ by $t$. Connectives pass the substitution to their parts; a quantifier over a variable other than $x$ passes it to its scope; a quantifier over $x$ itself leaves the formula unchanged. If $x$ does not occur in $\\varphi$, the substitution is vacuous.",
+        "formula": "(\\forall y\\, \\psi)[t/x] = \\forall y\\, \\psi[t/x] \\;(y \\not\\equiv x)"
+      },
+      {
+        "heading": "Why the Restriction",
+        "text": "Without it, $\\exists y\\, (x < y)$ with $t \\equiv y$ would become $\\exists y\\, (y < y)$: the variable $y$ is captured. From the true sentence $\\forall x\\, \\exists y\\, (x < y)$ we would reach a false instance. We write $\\varphi(t)$ for $\\varphi[t/x]$ and call it an instance of $\\forall x\\, \\varphi(x)$.",
+        "formula": "\\exists y\\, (x < y)[y/x] \\;\\text{would be}\\; \\exists y\\, (y < y)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1481 @@
+{
+  "sectionId": "fol-tab-sou",
+  "slug": "kesehatan-tablo-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "tablo-orde-pertama",
+  "title": "Kapur Baru untuk Bilah yang Sumbang",
+  "originalTitle": "Soundness",
+  "texPath": "content/first-order-logic/tableaux/soundness.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/tableaux/soundness.tex",
+  "concepts": [
+    {
+      "id": "kto-why",
+      "kind": "Penjelasan",
+      "label": "Sistem yang Sehat Tak Menurunkan yang Palsu",
+      "formula": "\\text{sehat:} \\quad \\text{yang dapat diturunkan} \\;\\subseteq\\; \\text{yang benar-benar berlaku}",
+      "summary": "Sebuah sistem derivasi, seperti tablo, disebut sehat (sound) bila ia tidak dapat menurunkan hal-hal yang sebenarnya tidak berlaku. Jadi kesehatan adalah semacam jaminan keamanan. Bila sistem derivasi tidak sehat, ia cacat: ia menurunkan terlalu banyak. Karena itu membuktikan kesehatan sebuah sistem derivasi adalah pekerjaan yang sangat penting. Di logika orde pertama taruhannya lebih besar, sebab kalimat berkuantor berbicara tentang semua benda di sebuah struktur, termasuk struktur yang tak hingga.",
+      "connectionNote": "Pekak Lodra, pande gamelan di Tihingan, tak pernah berkata sebuah pesanan mustahil kalau masih ada satu perangkat gamelan yang bisa memenuhinya. Pande yang menolak pesanan yang sebenarnya bisa dibuat adalah pande yang tak bisa dipercaya."
+    },
+    {
+      "id": "kto-three",
+      "kind": "Penjelasan",
+      "label": "Tiga Hal yang Ingin Dijamin",
+      "formula": "\\vdash \\varphi \\Rightarrow \\vDash \\varphi, \\qquad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi, \\qquad \\Gamma \\text{ tak konsisten} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}",
+      "summary": "Tergantung sifat teori bukti mana yang dibicarakan, kita ingin tahu, misalnya: (1) setiap $\\varphi$ yang terturunkan adalah valid, yaitu benar di setiap struktur; (2) bila sebuah kalimat terturunkan dari kalimat-kalimat lain, ia juga konsekuensi semantik dari kalimat-kalimat itu; (3) bila sebuah himpunan kalimat tak konsisten, himpunan itu tak terpenuhkan. Ketiganya sifat penting. Bila salah satu tidak berlaku, sistem derivasinya cacat: ia menurunkan terlalu banyak.",
+      "connectionNote": "Luh Sekar menulis tiga janji itu di halaman pertama buku catatannya, lalu menempelkannya di tiang bale pelarasan: tak ada yang terbukti tanpa benar di setiap gamelan, tak ada yang terturunkan tanpa ikut berlaku, tak ada pesanan yang tertolak tanpa memang mustahil."
+    },
+    {
+      "id": "kto-strategy",
+      "kind": "Penjelasan",
+      "label": "Semua Lewat Tablo Tertutup",
+      "summary": "Ketiga gagasan teori bukti itu, yaitu teorema, keterturunan, dan ketakkonsistenan, didefinisikan lewat adanya tablo tertutup tertentu. Jadi untuk membuktikan (1) sampai (3), kita perlu membuktikan sesuatu tentang sifat semantik tablo tertutup. Rencananya: definisikan dulu kapan sebuah struktur memenuhi formula bertanda, lalu tunjukkan bahwa bila sebuah tablo tertutup, tak ada struktur yang memenuhi semua asumsinya. Ketiga hal tadi lalu menyusul sebagai akibat.",
+      "connectionNote": "Pekak Lodra tidak memeriksa setiap pesanan yang pernah datang ke bengkelnya. Ia memeriksa caranya sendiri menolak pesanan, sekali saja, untuk semua pesanan."
+    },
+    {
+      "id": "kto-defn-signed",
+      "kind": "Definisi",
+      "label": "Struktur Memenuhi Formula Bertanda",
+      "formula": "\\mathfrak{M} \\text{ memenuhi } \\mathbb{T}\\varphi \\iff \\mathfrak{M} \\vDash \\varphi, \\qquad \\mathfrak{M} \\text{ memenuhi } \\mathbb{F}\\varphi \\iff \\mathfrak{M} \\nvDash \\varphi",
+      "summary": "Sebuah struktur $\\mathfrak{M}$ memenuhi formula bertanda $\\mathbb{T}\\varphi$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ jika dan hanya jika $\\mathfrak{M} \\nvDash \\varphi$. Ingat, di tablo orde pertama $\\varphi$ selalu kalimat, jadi tak perlu penugasan variabel. Misalnya $\\mathfrak{M}$ memenuhi $\\mathbb{F}\\,\\forall x\\, S(x)$ tepat ketika di domain $\\mathfrak{M}$ ada paling sedikit satu benda yang tidak termasuk tafsiran $S$.",
+      "connectionNote": "Satu perangkat gamelan nyata memenuhi catatan “semua bilah sudah selaras” bertanda salah tepat ketika di perangkat itu ada bilah yang masih sumbang."
+    },
+    {
+      "id": "kto-defn-set",
+      "kind": "Definisi",
+      "label": "Himpunan Formula Bertanda yang Terpenuhkan",
+      "formula": "\\mathfrak{M} \\text{ memenuhi } \\Gamma \\iff \\mathfrak{M} \\text{ memenuhi setiap } \\mathbb{S}\\varphi \\in \\Gamma",
+      "summary": "Struktur $\\mathfrak{M}$ memenuhi himpunan formula bertanda $\\Gamma$ jika dan hanya jika ia memenuhi setiap $\\mathbb{S}\\varphi \\in \\Gamma$, dengan $\\mathbb{S}$ berupa $\\mathbb{T}$ atau $\\mathbb{F}$. $\\Gamma$ terpenuhkan (satisfiable) bila ada struktur yang memenuhinya, dan tak terpenuhkan bila tidak ada.",
+      "connectionNote": "Daftar pesanan Bli Gede adalah sekumpulan catatan bertanda. Pesanan itu bisa dibuat bila ada satu perangkat gamelan yang memenuhi semua catatan sekaligus, bukan satu perangkat untuk tiap catatan."
+    },
+    {
+      "id": "kto-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema Kesehatan Tablo",
+      "formula": "\\Gamma \\text{ punya tablo tertutup} \\;\\Longrightarrow\\; \\Gamma \\text{ tak terpenuhkan}",
+      "summary": "Bila himpunan formula bertanda $\\Gamma$ punya tablo tertutup, maka $\\Gamma$ tak terpenuhkan. Bunyinya sama persis dengan versi proposisional; yang berubah adalah artinya. Di sini “tak terpenuhkan” berarti tak ada struktur, berapa pun besar domainnya, yang memenuhi semua formula bertanda di $\\Gamma$.",
+      "connectionNote": "Bila setiap cabang di pohon Pekak Lodra berakhir dengan silang, maka memang tak ada gamelan di dunia mana pun yang bisa memenuhi pesanan itu. Penolakannya bukan karena pande kurang pandai, melainkan karena pesanannya mustahil."
+    },
+    {
+      "id": "kto-defn-branch",
+      "kind": "Definisi",
+      "label": "Cabang dan Tablo yang Terpenuhkan",
+      "formula": "\\text{cabang terpenuhkan} \\iff \\text{himpunan formula bertanda di cabang itu terpenuhkan}",
+      "summary": "Untuk buktinya, sebut sebuah cabang tablo terpenuhkan bila himpunan formula bertanda di cabang itu terpenuhkan, dan sebut sebuah tablo terpenuhkan bila ia memuat paling sedikit satu cabang yang terpenuhkan.",
+      "connectionNote": "Pohon pesanan masih hidup selama paling sedikit satu cabangnya cocok dengan suatu gamelan yang benar-benar bisa ditempa."
+    },
+    {
+      "id": "kto-closed-unsat",
+      "kind": "Penjelasan",
+      "label": "Cabang Tertutup Tak Terpenuhkan",
+      "formula": "\\{\\mathbb{T}\\varphi, \\mathbb{F}\\varphi\\}, \\quad \\{\\mathbb{F}\\top\\}, \\quad \\{\\mathbb{T}\\bot\\} \\quad \\text{tak terpenuhkan}",
+      "summary": "Tablo tertutup jelas tak terpenuhkan. Tak ada struktur yang memenuhi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ sekaligus, sebab itu berarti $\\mathfrak{M} \\vDash \\varphi$ dan $\\mathfrak{M} \\nvDash \\varphi$. Tak ada pula struktur yang memenuhi $\\mathbb{F}\\top$ atau $\\mathbb{T}\\bot$. Jadi setiap cabang tertutup tak terpenuhkan, dan tablo yang semua cabangnya tertutup tak terpenuhkan.",
+      "connectionNote": "Cabang yang mencatat “bilah si Anyar selaras” bertanda benar sekaligus bertanda salah adalah cabang mati. Tak ada perangkat gamelan yang bisa menuruti dua catatan itu bersama-sama."
+    },
+    {
+      "id": "kto-plan",
+      "kind": "Penjelasan",
+      "label": "Perluasan Menjaga Keterpenuhan",
+      "formula": "\\text{tablo terpenuhkan} \\xrightarrow{\\text{satu aturan}} \\text{tablo terpenuhkan}",
+      "summary": "Inti buktinya: memperluas tablo yang terpenuhkan dengan salah satu aturan inferensi selalu menghasilkan tablo yang terpenuhkan. Setiap tablo tertutup dihasilkan dengan menerapkan aturan, satu demi satu, pada tablo yang hanya berisi asumsi dari $\\Gamma$. Jadi bila $\\Gamma$ terpenuhkan, setiap tablo untuknya terpenuhkan, padahal tablo tertutup tidak. Maka $\\Gamma$ yang punya tablo tertutup tak mungkin terpenuhkan.",
+      "connectionNote": "Pertanyaan Pekak Lodra di setiap langkah sama: “Kalau tadi masih ada gamelan yang cocok dengan catatan ini, apakah sesudah aku menambah catatan masih ada gamelan yang cocok?”"
+    },
+    {
+      "id": "kto-untouched",
+      "kind": "Penjelasan",
+      "label": "Cabang yang Tak Disentuh Tetap Hidup",
+      "summary": "Menerapkan aturan hanya menambah formula bertanda pada sebuah cabang atau membelah sebuah cabang menjadi dua. Bila tablo punya cabang terpenuhkan yang tidak diperluas oleh penerapan aturan itu, cabang tersebut tetap terpenuhkan di tablo yang baru. Jadi yang perlu diperiksa hanyalah kasus ketika aturan diterapkan pada cabang yang terpenuhkan.",
+      "connectionNote": "Bila Pekak menambah catatan di cabang gangsa, cabang jublag yang sejak tadi masih hidup tidak ikut mati."
+    },
+    {
+      "id": "kto-propositional",
+      "kind": "Penjelasan",
+      "label": "Kasus Penghubung: Sama, dengan Struktur",
+      "formula": "\\mathfrak{M} \\vDash \\psi \\land \\chi \\Rightarrow \\mathfrak{M} \\vDash \\psi \\text{ dan } \\mathfrak{M} \\vDash \\chi; \\qquad \\mathfrak{M} \\nvDash \\psi \\land \\chi \\Rightarrow \\mathfrak{M} \\nvDash \\psi \\text{ atau } \\mathfrak{M} \\nvDash \\chi",
+      "summary": "Untuk aturan penghubung, argumennya sama dengan versi proposisional, hanya valuasi diganti struktur. Aturan yang tidak membelah ($\\mathbb{T}\\lnot$, $\\mathbb{T}\\land$, $\\mathbb{F}{\\to}$, dan latihan $\\mathbb{F}\\lnot$, $\\mathbb{F}\\lor$): struktur yang memenuhi cabang lama memenuhi juga formula bertanda yang baru. Aturan yang membelah ($\\mathbb{F}\\land$, dan latihan $\\mathbb{T}\\lor$, $\\mathbb{T}{\\to}$): struktur itu memenuhi paling sedikit satu cabang baru. Struktur $\\mathfrak{M}$ tidak berubah sama sekali di kasus-kasus ini.",
+      "connectionNote": "Untuk catatan tanpa kuantor, gamelan yang sama yang tadi cocok tetap cocok. Pekak tak perlu menempa apa pun yang baru."
+    },
+    {
+      "id": "kto-tforall",
+      "kind": "Penjelasan",
+      "label": "Kasus T∀: Semua Berarti Juga yang Bernama",
+      "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\psi(x) \\;\\Longrightarrow\\; \\mathfrak{M} \\vDash \\psi(t) \\quad (t \\text{ term tertutup})",
+      "summary": "Aturan $\\mathbb{T}\\forall$ menambah $\\mathbb{T}\\psi(t)$ dari $\\mathbb{T}\\,\\forall x\\, \\psi(x)$, untuk term tertutup $t$ apa saja. Misalkan $\\mathfrak{M}$ memenuhi cabang, khususnya $\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)$. Menurut proposisi tentang kuantor dan term di bab Sintaks dan Semantik ($\\forall x\\, \\psi(x) \\vDash \\psi(t)$), $\\mathfrak{M} \\vDash \\psi(t)$. Jadi $\\mathfrak{M}$ memenuhi $\\mathbb{T}\\psi(t)$, dan struktur yang sama tetap bekerja.",
+      "connectionNote": "Kalau semua bilah gangsa sudah selaras, bilah yang dikapuri nama apa pun ikut selaras. Tak ada yang perlu diubah."
+    },
+    {
+      "id": "kto-fforall",
+      "kind": "Penjelasan",
+      "label": "Kasus F∀: Menggeser Arti Nama Segar",
+      "formula": "\\mathfrak{M}' \\text{ sama dengan } \\mathfrak{M} \\text{ kecuali } a^{\\mathfrak{M}'} = s(x)",
+      "summary": "Aturan $\\mathbb{F}\\forall$ menambah $\\mathbb{F}\\psi(a)$ dari $\\mathbb{F}\\,\\forall x\\, \\psi(x)$, dengan $a$ konstanta yang tidak muncul di cabang $\\Gamma$. Struktur lama $\\mathfrak{M}$ mungkin saja menafsirkan $a$ sebagai benda yang memenuhi $\\psi$, jadi kita tak bisa memakai $\\mathfrak{M}$ begitu saja. Karena $\\mathfrak{M} \\nvDash \\forall x\\, \\psi(x)$, ada penugasan $s$ dengan $\\mathfrak{M}, s \\nvDash \\psi(x)$. Bentuk $\\mathfrak{M}'$ yang sama persis dengan $\\mathfrak{M}$ kecuali $a^{\\mathfrak{M}'} = s(x)$: nama segar $a$ diarahkan ke saksi yang menggugurkan $\\psi$. Struktur baru inilah yang memenuhi cabang yang diperluas.",
+      "connectionNote": "Bila ada bilah yang sumbang, Pekak tidak menimpa nama lama. Ia menulis tanda kapur baru, si Anyar, tepat di bilah yang sumbang itu."
+    },
+    {
+      "id": "kto-fforall-chain",
+      "kind": "Penjelasan",
+      "label": "Empat Mata Rantai di Kasus F∀",
+      "formula": "\\mathfrak{M}, s \\nvDash \\psi(x) \\;\\Rightarrow\\; \\mathfrak{M}', s \\nvDash \\psi(x) \\;\\Rightarrow\\; \\mathfrak{M}', s \\nvDash \\psi(a) \\;\\Rightarrow\\; \\mathfrak{M}' \\nvDash \\psi(a)",
+      "summary": "Ada empat langkah. Pertama, karena $a$ tidak muncul di $\\Gamma$, $\\mathfrak{M}$ dan $\\mathfrak{M}'$ sepakat tentang setiap simbol di setiap kalimat $\\Gamma$; menurut ekstensionalitas untuk kalimat, $\\mathfrak{M}'$ memenuhi setiap $\\mathbb{T}\\chi$ dan $\\mathbb{F}\\chi$ di $\\Gamma$. Kedua, $a$ juga tidak muncul di $\\psi(x)$, jadi menurut ekstensionalitas $\\mathfrak{M}', s \\nvDash \\psi(x)$. Ketiga, karena nilai $a$ di $\\mathfrak{M}'$ adalah $s(x)$, proposisi substitusi memberi $\\mathfrak{M}', s \\nvDash \\psi(a)$. Keempat, $\\psi(a)$ kalimat, jadi $\\mathfrak{M}' \\nvDash \\psi(a)$, yaitu $\\mathfrak{M}'$ memenuhi $\\mathbb{F}\\psi(a)$.",
+      "connectionNote": "Luh Sekar menulis keempatnya di papan tulis bale dengan kapur empat warna, satu warna untuk tiap mata rantai."
+    },
+    {
+      "id": "kto-why-fresh",
+      "kind": "Contoh",
+      "label": "Tanpa Syarat Variabel Eigen, Bukti Ini Runtuh",
+      "formula": "\\{\\mathbb{T}\\,\\exists x\\, R(x), \\; \\mathbb{F}\\,\\forall x\\, R(x)\\} \\text{ terpenuhkan, tetapi } \\mathbb{T}R(a), \\; \\mathbb{F}R(a) \\text{ menutup cabang}",
+      "summary": "Naskah bab ini memperlihatkan bahwa tanpa syarat variabel eigen ada tablo tertutup untuk $\\mathbb{F}\\,(\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x))$, padahal kalimat itu tidak valid. Bukti kesehatan menunjukkan di mana persisnya kesalahan itu masuk. Andaikan $a$ sudah muncul di cabang, misalnya lewat $\\mathbb{T}R(a)$. Menggeser $a^{\\mathfrak{M}'}$ ke benda yang tidak retak memang memenuhi $\\mathbb{F}R(a)$, tetapi merusak $\\mathbb{T}R(a)$. Langkah ekstensionalitas gagal, sebab $\\mathfrak{M}$ dan $\\mathfrak{M}'$ kini tidak sepakat tentang simbol yang muncul di cabang. (Contoh ini di luar naskah bagian kesehatan; diambil dari bagian aturan kuantor.)",
+      "connectionNote": "Kadek pernah menulis ulang nama “si Anyar” di bilah lain karena kapurnya habis. Pekak menghapusnya: “Nama itu sudah dipakai untuk bilah yang retak. Kalau kau pindahkan, catatan lama ikut berbohong.”"
+    },
+    {
+      "id": "kto-split",
+      "kind": "Penjelasan",
+      "label": "Aturan yang Membelah dan Aturan Potong",
+      "formula": "\\mathfrak{M} \\vDash \\psi \\;\\text{ atau }\\; \\mathfrak{M} \\nvDash \\psi",
+      "summary": "Untuk aturan yang membelah cabang, cukup ditunjukkan bahwa paling sedikit satu dari kedua cabang baru terpenuhkan. Contoh dari naskah: $\\mathbb{F}\\land$ membelah cabang menjadi cabang kiri dengan $\\mathbb{F}\\psi$ dan cabang kanan dengan $\\mathbb{F}\\chi$; bila $\\mathfrak{M} \\nvDash \\psi \\land \\chi$, salah satunya salah. Aturan potong (Cut) membelah cabang menjadi $\\mathbb{T}\\psi$ dan $\\mathbb{F}\\psi$ untuk kalimat $\\psi$ apa saja; karena $\\mathfrak{M} \\vDash \\psi$ atau $\\mathfrak{M} \\nvDash \\psi$, struktur itu memenuhi cabang kiri atau cabang kanan.",
+      "connectionNote": "Pekak boleh kapan saja membelah pesanan menjadi “bilah ini selaras” dan “bilah ini sumbang”. Gamelan yang nyata pasti jatuh ke salah satunya."
+    },
+    {
+      "id": "kto-exercise",
+      "kind": "Latihan",
+      "label": "Lengkapi Buktinya",
+      "formula": "\\mathbb{F}\\lnot, \\quad \\mathbb{F}\\lor, \\quad \\mathbb{T}\\exists, \\quad \\mathbb{F}\\exists, \\quad \\mathbb{T}\\lor, \\quad \\mathbb{T}{\\to}",
+      "summary": "Naskah meminta pembaca melengkapi bukti teorema kesehatan: kasus $\\mathbb{F}\\lnot$, $\\mathbb{F}\\lor$, $\\mathbb{T}\\exists$, dan $\\mathbb{F}\\exists$ (tidak membelah), serta $\\mathbb{T}\\lor$ dan $\\mathbb{T}{\\to}$ (membelah). Petunjuk: $\\mathbb{F}\\exists$ mirip $\\mathbb{T}\\forall$ (struktur tetap, pakai $\\psi(t) \\vDash \\exists x\\, \\psi(x)$), sedangkan $\\mathbb{T}\\exists$ mirip $\\mathbb{F}\\forall$ (geser arti nama segar ke saksi).",
+      "connectionNote": "Kadek mengerjakan keenam kasus di balik kardus bekas bungkus kikir, satu kasus satu kotak."
+    },
+    {
+      "id": "kto-cor-valid",
+      "kind": "Proposisi",
+      "label": "Akibat: Teorema Adalah Kalimat Valid",
+      "formula": "\\vdash \\varphi \\;\\Longrightarrow\\; \\vDash \\varphi",
+      "summary": "Bila $\\vdash \\varphi$, maka $\\varphi$ valid. Alasannya: $\\vdash \\varphi$ berarti ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi\\}$. Menurut teorema kesehatan, $\\{\\mathbb{F}\\varphi\\}$ tak terpenuhkan, jadi tak ada struktur yang membuat $\\varphi$ salah. Maka $\\varphi$ benar di setiap struktur.",
+      "connectionNote": "Bila semua cara membuat sebuah kalimat salah berakhir dengan silang, kalimat itu benar untuk setiap gamelan yang mungkin ditempa, di Tihingan atau di mana saja."
+    },
+    {
+      "id": "kto-cor-ent",
+      "kind": "Proposisi",
+      "label": "Akibat: Keterturunan Membawa Konsekuensi Semantik",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+      "summary": "Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$. Buktinya: ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ sehingga $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ punya tablo tertutup. Menurut teorema kesehatan, setiap struktur $\\mathfrak{M}$ membuat salah satu $\\psi_i$ salah atau membuat $\\varphi$ benar. Jadi bila $\\mathfrak{M} \\vDash \\Gamma$, maka juga $\\mathfrak{M} \\vDash \\varphi$.",
+      "connectionNote": "Dari “semua bilah gangsa selaras” dan “bilah si Kaja adalah bilah gangsa”, pohon untuk “si Kaja sumbang” tertutup. Maka setiap gamelan yang menuruti dua catatan pertama pasti membuat si Kaja selaras."
+    },
+    {
+      "id": "kto-cor-cons",
+      "kind": "Proposisi",
+      "label": "Akibat: Yang Terpenuhkan Pasti Konsisten",
+      "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\text{ konsisten}",
+      "summary": "Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten. Buktinya lewat kontraposisi: misalkan $\\Gamma$ tak konsisten. Maka ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Menurut teorema kesehatan, tak ada struktur $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\psi_i$ untuk semua $i = 1, \\dots, n$. Jadi $\\Gamma$ tak terpenuhkan.",
+      "connectionNote": "Cukup satu perangkat gamelan nyata yang menuruti semua aturan sekaa, maka aturan-aturan itu tak akan pernah melahirkan pohon yang seluruhnya tersilang. Gamelan itu adalah model mereka."
+    },
+    {
+      "id": "kto-ex-shift",
+      "kind": "Contoh",
+      "label": "Mengapa Struktur Lama Belum Cukup",
+      "formula": "D = \\{k_1, k_2, k_3\\}, \\quad S^{\\mathfrak{M}} = \\{k_1, k_2\\}, \\quad a^{\\mathfrak{M}} = k_1 \\;\\leadsto\\; a^{\\mathfrak{M}'} = k_3",
+      "summary": "Contoh di luar naskah. Domain $\\mathfrak{M}$ berisi tiga bilah $k_1, k_2, k_3$; tafsiran $S$ (“selaras”) adalah $\\{k_1, k_2\\}$; konstanta $b$ menunjuk $k_1$, dan kebetulan $a$ juga menunjuk $k_1$. Cabang $\\Gamma = \\{\\mathbb{F}\\,\\forall x\\, S(x), \\mathbb{T}S(b)\\}$ dipenuhi $\\mathfrak{M}$. Aturan $\\mathbb{F}\\forall$ menambah $\\mathbb{F}S(a)$. Di $\\mathfrak{M}$, $S(a)$ benar, jadi $\\mathfrak{M}$ tidak memenuhi cabang baru. Struktur $\\mathfrak{M}'$ yang sama kecuali $a^{\\mathfrak{M}'} = k_3$ memenuhi semuanya: $\\forall x\\, S(x)$ tetap salah, $S(b)$ tetap benar, dan $S(a)$ kini salah.",
+      "connectionNote": "Kapur “si Anyar” kebetulan tergeletak di dekat bilah pertama yang sudah selaras. Pekak memungutnya dan menuliskannya di bilah ketiga, yang sumbang."
+    },
+    {
+      "id": "kto-converse",
+      "kind": "Penjelasan",
+      "label": "Bukan Kebalikannya",
+      "formula": "\\Gamma \\text{ tak terpenuhkan} \\;\\overset{?}{\\Longrightarrow}\\; \\Gamma \\text{ punya tablo tertutup}",
+      "summary": "Teorema kesehatan hanya berjalan satu arah: tertutup berarti tak terpenuhkan. Ia tidak mengatakan bahwa setiap himpunan yang tak terpenuhkan punya tablo tertutup. Arah sebaliknya adalah isi teorema kelengkapan. Untuk bahasa dengan identitas, aturan $\\mathbb{T}{=}$, $\\mathbb{F}{=}$, dan $=$ perlu diperiksa tersendiri; itu dikerjakan di bagian Kesehatan dengan Identitas.",
+      "connectionNote": "Pekak menjamin ia tak pernah menolak pesanan yang bisa dibuat. Menjamin bahwa ia selalu menemukan cara membuat setiap pesanan yang bisa dibuat adalah janji lain."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 21 · Topik 11",
+    "headline": "Kapur Baru untuk Bilah yang Sumbang",
+    "subheadline": "Sebuah tablo tertutup berkata: tak ada struktur, sebesar apa pun, yang membuat semua asumsi ini berlaku bersama. Bolehkah kita mempercayainya, sekarang ketika ada kuantor “semua” dan “ada”? Di Tihingan, desa pande gamelan di Klungkung, seorang pande tua menolak pesanan hanya bila pesanan itu benar-benar mustahil, dan cucunya membuktikan bahwa tablo orde pertama juga begitu. Sesudah topik ini kamu bisa menjelaskan kapan sebuah struktur memenuhi kalimat bertanda, menunjukkan bahwa setiap aturan tablo, termasuk aturan kuantor, menyisakan paling sedikit satu cabang terpenuhkan, membangun struktur baru dengan menggeser arti sebuah nama segar ke saksinya, dan menyimpulkan bahwa setiap teorema tablo valid, setiap keterturunan membawa konsekuensi semantik, dan setiap himpunan yang punya model konsisten.",
+    "heroImage": "/images/kesehatan-tablo-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Sehat berarti tidak menurunkan yang palsu",
+        "detail": "Sistem derivasi yang sehat (sound) tak pernah menurunkan hal yang sebenarnya tidak berlaku. Di orde pertama, “berlaku” berarti benar di setiap struktur, bukan hanya di setiap baris tabel kebenaran."
+      },
+      {
+        "title": "Kalimat bertanda dibaca di sebuah struktur",
+        "detail": "Struktur $\\mathfrak{M}$ memenuhi $\\mathbb{T}\\varphi$ bila $\\mathfrak{M} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ bila $\\mathfrak{M} \\nvDash \\varphi$. Himpunan formula bertanda terpenuhkan bila satu struktur memenuhi semuanya."
+      },
+      {
+        "title": "Teorema Kesehatan",
+        "detail": "Bila $\\Gamma$ punya tablo tertutup, $\\Gamma$ tak terpenuhkan. Setiap aturan, termasuk aturan kuantor, menjaga paling sedikit satu cabang tetap terpenuhkan."
+      },
+      {
+        "title": "Nama segar boleh digeser",
+        "detail": "Di kasus $\\mathbb{F}\\forall$ (dan $\\mathbb{T}\\exists$), struktur lama diganti $\\mathfrak{M}'$ yang menafsirkan nama segar $a$ sebagai saksi. Karena $a$ belum muncul di cabang, tak ada kalimat lama yang terganggu."
+      },
+      {
+        "title": "Tiga akibat",
+        "detail": "Bila $\\vdash \\varphi$ maka $\\varphi$ valid. Bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$. Bila $\\Gamma$ terpenuhkan maka $\\Gamma$ konsisten."
+      },
+      {
+        "title": "Syarat variabel eigen bukan hiasan",
+        "detail": "Tanpa syarat itu, langkah menggeser arti $a$ merusak kalimat lama yang menyebut $a$, dan tablo bisa tertutup untuk himpunan yang terpenuhkan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "“Stok Habis”",
+      "body": "Pernahkah kamu memesan barang di toko daring lalu ditolak dengan tulisan “stok habis”, padahal temanmu memesan barang yang sama dari toko itu sejam kemudian dan berhasil? Sejak itu kamu tidak lagi percaya penuh pada tulisan “stok habis”. Sistem itu pernah menolak pesanan yang sebenarnya bisa dipenuhi, jadi setiap kali ia menolak, kamu bertanya: benar habis, atau ia hanya salah hitung?\nSekarang bayangkan sistem yang bisa kita periksa sampai ke dalam. Ia membaca pesananmu sebagai kumpulan pernyataan: “semua barang berwarna merah”, “ada satu barang yang berukuran besar”, “barang bernama X tidak cacat”. Ia memecah pernyataan-pernyataan itu dengan aturan-aturan kecil, dan menolak hanya bila setiap kemungkinan berujung pada tabrakan. Bila setiap aturan kecilnya terbukti tidak pernah membuang kemungkinan yang masih ada, termasuk aturan yang memberi nama baru kepada “barang yang ada itu”, barulah penolakannya bisa dipercaya.\nTablo orde pertama adalah sistem semacam itu, untuk kalimat-kalimat berkuantor. Topik ini memeriksanya aturan demi aturan dan menyimpulkan: bila tablo berkata mustahil, memang tak ada struktur yang bisa memenuhinya."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: nama segar ↔ nama yang sudah dipakai",
+      "initialTex": "\\mathbb{T}\\,\\exists x\\, R(x), \\; \\mathbb{F}\\,\\forall x\\, R(x) \\;\\to\\; \\mathbb{T}R(a), \\; \\mathbb{F}R(a') \\qquad (a \\neq a' \\text{ segar: cabang terbuka, dipenuhi dunia dengan satu bilah retak dan satu utuh})",
+      "swappedTex": "\\mathbb{T}\\,\\exists x\\, R(x), \\; \\mathbb{F}\\,\\forall x\\, R(x) \\;\\to\\; \\mathbb{T}R(a), \\; \\mathbb{F}R(a) \\; \\otimes \\qquad (a \\text{ dipakai ulang: tertutup, padahal asumsinya terpenuhkan, tidak sehat})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Bengkel di Tihingan",
+        "title": "Bale Pelarasan di Desa Pande",
+        "analogy": "Di Tihingan, sebuah desa di Kecamatan Banjarangkan, Klungkung, suara palu memukul perunggu terdengar sejak pagi. Di banyak pekarangan ada perapian tempa, dan bilah-bilah perunggu yang baru ditempa dijajarkan di atas tikar untuk didinginkan, ratusan, berkilau seperti dataran kecil yang memantulkan matahari. Pekak Nyoman Lodra, pande gamelan yang telinganya sudah memelaras lebih dari empat puluh perangkat gong kebyar, duduk di bale pelarasan dengan kikir di tangan. Cucunya, Luh Sekar, pulang dari kampusnya di Bukit Jimbaran membawa tugas Logika Orde Pertama: buktikan bahwa tablo dengan kuantor tidak pernah berbohong.",
+        "explanation": "Di bab Tablo untuk logika proposisional kita sudah membuktikan teorema kesehatan: tablo tertutup berarti asumsinya tak terpenuhkan oleh valuasi mana pun. Bab Tablo Orde Pertama menambah dua hal. Kalimat kini ditafsirkan di struktur, yaitu domain benda beserta tafsiran setiap konstanta, fungsi, dan relasi. Lalu ada empat aturan kuantor: $\\mathbb{T}\\forall$ dan $\\mathbb{F}\\exists$ yang boleh memakai term tertutup apa saja, serta $\\mathbb{F}\\forall$ dan $\\mathbb{T}\\exists$ yang wajib memakai konstanta segar, yaitu variabel eigen.\nTopik ini membuktikan bahwa tablo orde pertama tetap sehat. Kerangka buktinya sama dengan versi proposisional. Yang baru dan paling menarik adalah kasus kuantor, terutama dua aturan yang memakai nama segar: di sana kita tidak cukup memakai struktur yang sudah ada, tetapi harus membangun struktur baru.",
+        "formula": "\\underbrace{\\vdash, \\;\\; \\Gamma \\vdash \\varphi, \\;\\; \\text{konsisten}}_{\\text{lewat tablo tertutup}} \\quad \\text{vs.} \\quad \\underbrace{\\vDash, \\;\\; \\Gamma \\vDash \\varphi, \\;\\; \\text{terpenuhkan}}_{\\text{lewat struktur}}",
+        "formulaCaption": "Dua keluarga gagasan: yang kiri dari pohon, yang kanan dari struktur. Kesehatan membawa yang kiri ke yang kanan.",
+        "image": "/images/kesehatan-tablo-orde-pertama/hero.webp",
+        "imageCaption": "Siang di sebuah pekarangan pande di Tihingan: bilah-bilah perunggu baru dijajarkan di atas tikar seperti dataran kecil yang berkilau, dan di bale pelarasan seorang pande tua mendengarkan sebilah gangsa yang baru dipukul."
+      },
+      {
+        "id": "sec-why",
+        "badge": "Gagasan · Apa Arti Sehat",
+        "title": "Pande yang Tak Pernah Menolak Pesanan yang Bisa Dibuat",
+        "analogy": "Pekak Lodra memegang satu pantangan sejak ia magang pada ayahnya. “Pande boleh lama,” katanya, “boleh menempa ulang, boleh mengikir sampai subuh. Yang tidak boleh: bilang pesanan tak mungkin dibuat padahal bisa.” Pande yang menolak pesanan yang sebenarnya bisa dibuat akan membuat sebuah sekaa gong kehilangan musim latihannya, dan lebih buruk lagi, membuat orang percaya suara yang mereka minta memang tak ada di dunia. Kepercayaan banjar-banjar kepada seorang pande bersandar pada satu hal: bila ia berkata mustahil, memang mustahil.",
+        "explanation": "Sebuah sistem derivasi, seperti tablo, disebut sehat (sound) bila ia tidak dapat menurunkan hal-hal yang sebenarnya tidak berlaku. Jadi kesehatan adalah semacam jaminan keamanan untuk sistem derivasi.\nPerhatikan arahnya. Kesehatan tidak menuntut sistem itu menurunkan segala hal yang berlaku. Kesehatan hanya menuntut agar sistem tidak menurunkan terlalu banyak. Sistem yang bisa menurunkan sesuatu yang tidak berlaku adalah sistem yang cacat.\nDi logika orde pertama, “berlaku” punya arti yang lebih luas daripada di logika proposisional. Kalimat valid adalah kalimat yang benar di setiap struktur, dan struktur bisa punya domain sebesar apa pun, bahkan tak hingga. Kita tak mungkin memeriksa semua struktur satu per satu. Karena itu membuktikan kesehatan, sekali untuk selamanya, adalah pekerjaan yang sangat penting.",
+        "formula": "\\text{yang dapat diturunkan} \\;\\subseteq\\; \\text{yang benar di setiap struktur}",
+        "formulaCaption": "Sistem yang sehat tak pernah menurunkan lebih dari yang berlaku."
+      },
+      {
+        "id": "sec-three",
+        "badge": "Gagasan · Tiga Jaminan",
+        "title": "Tiga Janji di Tiang Bale",
+        "analogy": "Luh Sekar menempelkan sehelai kertas di tiang bale pelarasan: tiga kalimat yang harus ia buktikan. Pekak Lodra membacanya pelan-pelan lalu menerjemahkannya ke bahasa bengkel. “Yang pertama: kalau semua cara membuat suatu kalimat salah sudah buntu, kalimat itu benar untuk gamelan apa pun. Yang kedua: kalau dari aturan sekaa kau bisa menurunkan sesuatu, sesuatu itu ikut berlaku di setiap gamelan yang menuruti aturan itu. Yang ketiga: kalau aturan-aturan sekaa saling bertabrakan, memang tak ada gamelan yang bisa menuruti semuanya.” Kadek, sepupu Sekar yang sedang memegang gerinda, menyahut: “Yang ketiga itu pesanan Bli Gede.”",
+        "explanation": "Tergantung sifat teori bukti mana yang dibicarakan, kita ingin tahu, misalnya, bahwa:\n1. setiap $\\varphi$ yang terturunkan adalah valid;\n2. bila sebuah kalimat terturunkan dari kalimat-kalimat lain, ia juga konsekuensi semantik dari kalimat-kalimat itu;\n3. bila sebuah himpunan kalimat tak konsisten, himpunan itu tak terpenuhkan.\nIni sifat-sifat penting sebuah sistem derivasi. Bila salah satu tidak berlaku, sistem derivasinya cacat: ia menurunkan terlalu banyak. Ketiganya nanti muncul sebagai akibat dari satu teorema.",
+        "formula": "(1)\\; \\vdash \\varphi \\Rightarrow \\vDash \\varphi \\qquad (2)\\; \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi \\qquad (3)\\; \\Gamma \\text{ tak konsisten} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}",
+        "formulaCaption": "Tiga bentuk kesehatan, satu untuk tiap gagasan teori bukti."
+      },
+      {
+        "id": "sec-strategy",
+        "badge": "Gagasan · Satu Teorema untuk Semuanya",
+        "title": "Memeriksa Cara Menolak, Bukan Setiap Pesanan",
+        "analogy": "Setiap tahun puluhan banjar datang ke Tihingan dengan pesanan masing-masing: gong kebyar untuk sekaa anak-anak, gender wayang untuk dalang, angklung untuk upacara. Pekak Lodra tak bisa membayangkan setiap gamelan yang mungkin ditempa di dunia. Yang bisa ia periksa adalah caranya sendiri mencoret kemungkinan di pohon catatannya: kapan sebuah cabang boleh disilang, dan kapan tidak. Bila cara menyilangnya bisa dipercaya, setiap pohon yang ia gambar bisa dipercaya, pesanan siapa pun itu.",
+        "explanation": "Ketiga gagasan teori bukti didefinisikan lewat adanya tablo tertutup dari jenis tertentu:\n• $\\vdash \\varphi$ bila ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi\\}$;\n• $\\Gamma \\vdash \\varphi$ bila ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$;\n• $\\Gamma$ tak konsisten bila ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$.\nJadi untuk membuktikan (1) sampai (3), kita perlu membuktikan sesuatu tentang sifat semantik tablo tertutup. Rencananya: pertama, definisikan apa artinya sebuah struktur memenuhi formula bertanda. Kedua, tunjukkan bahwa bila sebuah tablo tertutup, tak ada struktur yang memenuhi semua asumsinya. Ketiga hal tadi lalu menyusul sebagai akibat.",
+        "formula": "\\text{tablo tertutup untuk } \\Gamma \\;\\Longrightarrow\\; \\text{tak ada } \\mathfrak{M} \\text{ yang memenuhi } \\Gamma",
+        "formulaCaption": "Satu pernyataan tentang tablo tertutup, lalu tiga akibat."
+      },
+      {
+        "id": "sec-signed",
+        "badge": "Definisi · Memenuhi Formula Bertanda",
+        "title": "Bilah yang Berdenting Emas atau Bergetar Nila",
+        "analogy": "Di buku catatan pesanan, setiap kalimat ditulis Pekak dengan tanda di depannya: B untuk “anggap ini benar”, S untuk “anggap ini salah”. Tanda itu baru anggapan. Yang memutuskan adalah gamelan yang nyata, sesudah ditempa dan dikikir. Luh Sekar membuat papan uji kecil di bale: setiap bilah yang diletakkan di atasnya memantulkan cahaya emas bila suaranya tepat pada laras yang diminta, dan bergetar nila bila meleset. Catatan “semua bilah gangsa selaras” bertanda S dipenuhi oleh perangkat yang di papan itu memperlihatkan paling sedikit satu bilah nila.",
+        "explanation": "Ingat, formula bertanda adalah pasangan sebuah tanda dan sebuah kalimat: $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$. Secara intuitif $\\mathbb{T}\\varphi$ dibaca “$\\varphi$ mungkin benar” dan $\\mathbb{F}\\varphi$ dibaca “$\\varphi$ mungkin salah”, di suatu struktur. Kini kita beri arti yang tepat.\nDefinisi. Sebuah struktur $\\mathfrak{M}$ memenuhi formula bertanda $\\mathbb{T}\\varphi$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi$, dan $\\mathfrak{M}$ memenuhi $\\mathbb{F}\\varphi$ jika dan hanya jika $\\mathfrak{M} \\nvDash \\varphi$.\nKarena yang bertanda selalu kalimat, yaitu formula tanpa variabel bebas, kita tak perlu menyebut penugasan variabel. Contoh: misalkan $S(x)$ berarti “$x$ selaras”. Struktur $\\mathfrak{M}$ memenuhi $\\mathbb{F}\\,\\forall x\\, S(x)$ tepat ketika di domain $\\mathfrak{M}$ ada benda yang tidak termasuk $S^{\\mathfrak{M}}$, dan memenuhi $\\mathbb{T}\\,\\exists x\\, \\lnot S(x)$ tepat pada keadaan yang sama.",
+        "formula": "\\mathfrak{M} \\text{ memenuhi } \\mathbb{T}\\varphi \\iff \\mathfrak{M} \\vDash \\varphi \\qquad\\quad \\mathfrak{M} \\text{ memenuhi } \\mathbb{F}\\varphi \\iff \\mathfrak{M} \\nvDash \\varphi",
+        "formulaCaption": "Tanda $\\mathbb{T}$ dan $\\mathbb{F}$ diselaraskan dengan benar-salahnya kalimat di sebuah struktur.",
+        "image": "/images/kesehatan-tablo-orde-pertama/section-laras.webp",
+        "imageCaption": "Papan uji di bale pelarasan: bilah-bilah gangsa perunggu berjajar, sebagian memantulkan cahaya emas, satu bergetar nila di ujung."
+      },
+      {
+        "id": "sec-set",
+        "badge": "Definisi · Terpenuhkan",
+        "title": "Satu Gamelan untuk Semua Catatan",
+        "analogy": "Bli Gede Arsana, ketua sekaa gong dari sebuah banjar di Gianyar, datang membawa daftar pesanan. Semua bilah pemade harus berpasangan dengan bilah kantilan. Ada satu bilah yang ditempa dari perunggu gong tua milik banjar. Bilah yang ditempa dari gong tua itu tidak boleh retak. Pesanan itu bisa dibuat bukan bila setiap catatan bisa dipenuhi oleh suatu gamelan, satu per satu, melainkan bila ada satu perangkat gamelan yang memenuhi semuanya bersama-sama.",
+        "explanation": "Definisi diperluas dari satu formula bertanda ke sekumpulan.\nDefinisi. Struktur $\\mathfrak{M}$ memenuhi himpunan formula bertanda $\\Gamma$ jika dan hanya jika ia memenuhi setiap $\\mathbb{S}\\varphi \\in \\Gamma$. Di sini $\\mathbb{S}$ adalah $\\mathbb{T}$ atau $\\mathbb{F}$. $\\Gamma$ terpenuhkan bila ada struktur yang memenuhinya, dan tak terpenuhkan bila tidak ada.\nContoh di luar naskah: $\\{\\mathbb{T}\\,\\exists x\\, R(x), \\mathbb{F}\\,\\forall x\\, R(x)\\}$ terpenuhkan. Ambil struktur dengan dua bilah, satu retak dan satu utuh, dan $R$ ditafsirkan sebagai “retak”. Sebaliknya $\\{\\mathbb{T}\\,\\forall x\\, S(x), \\mathbb{F} S(b)\\}$ tak terpenuhkan: struktur mana pun yang membuat semua benda termasuk $S$ membuat benda yang ditunjuk $b$ juga termasuk $S$. Perhatikan bahwa $\\{\\mathbb{T}\\varphi_1, \\dots, \\mathbb{T}\\varphi_n\\}$ terpenuhkan tepat ketika himpunan kalimat $\\{\\varphi_1, \\dots, \\varphi_n\\}$ terpenuhkan dalam arti bab Sintaks dan Semantik.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\iff \\text{ada } \\mathfrak{M} \\text{ yang memenuhi setiap } \\mathbb{S}\\varphi \\in \\Gamma",
+        "formulaCaption": "Satu struktur harus memenuhi semua formula bertanda sekaligus."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Kesehatan",
+        "title": "Kalau Semua Cabang Tersilang",
+        "analogy": "Pekak Lodra menggambar pohon pesanan di papan tulis kecil yang tergantung di tiang bale. Akar pohon adalah catatan-catatan Bli Gede. Setiap catatan “atau” membelah pohon. Setiap cabang yang menabrak dirinya sendiri, misalnya mencatat “bilah si Kaja selaras” bertanda B sekaligus bertanda S, ia silang dengan kapur merah. Bila seluruh pohon tersilang, ia berkata: “Pesanan ini tak bisa dibuat, di Tihingan atau di mana pun.” Sekar ingin tahu mengapa kalimat sebesar itu boleh dipercaya.",
+        "explanation": "Inilah teorema utama topik ini.\nTeorema (Kesehatan). Bila $\\Gamma$ punya tablo tertutup, maka $\\Gamma$ tak terpenuhkan.\nDi sini $\\Gamma$ adalah himpunan formula bertanda yang dipakai sebagai asumsi tablo. Bunyinya sama dengan versi proposisional, tetapi klaimnya jauh lebih kuat: tak ada struktur apa pun, dengan domain berhingga atau tak hingga, yang memenuhi semua asumsi itu.\nBuktinya terdiri dari dua langkah. Langkah pertama: tablo tertutup tak terpenuhkan. Langkah kedua: setiap penerapan aturan inferensi pada tablo terpenuhkan menghasilkan tablo terpenuhkan. Langkah kedua kini punya kasus baru, yaitu empat aturan kuantor.",
+        "formula": "\\Gamma \\text{ punya tablo tertutup} \\;\\Longrightarrow\\; \\Gamma \\text{ tak terpenuhkan}",
+        "formulaCaption": "Teorema kesehatan untuk tablo orde pertama."
+      },
+      {
+        "id": "sec-closed",
+        "badge": "Bukti · Langkah Pertama",
+        "title": "Cabang yang Mencatat Selaras dan Sumbang",
+        "analogy": "“Kenapa cabang ini Pekak silang?” tanya Sekar. Pekak Lodra menunjuk dua catatan: “si Kaja selaras” bertanda B, dan beberapa baris di atasnya, “si Kaja selaras” bertanda S. “Gamelan mana yang bisa menuruti dua-duanya?” Tak ada. Bilah yang sama tak mungkin sekaligus tepat dan meleset pada laras yang sama.",
+        "explanation": "Sebut sebuah cabang tablo terpenuhkan bila himpunan formula bertanda di cabang itu terpenuhkan, dan sebut sebuah tablo terpenuhkan bila memuat paling sedikit satu cabang yang terpenuhkan.\nSebuah cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ sekaligus, atau memuat $\\mathbb{F}\\top$, atau memuat $\\mathbb{T}\\bot$. Cabang seperti itu jelas tak terpenuhkan:\n• tak ada struktur yang memenuhi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, sebab itu menuntut $\\mathfrak{M} \\vDash \\varphi$ dan $\\mathfrak{M} \\nvDash \\varphi$;\n• tak ada struktur yang memenuhi $\\mathbb{F}\\top$, sebab $\\mathfrak{M} \\vDash \\top$ untuk setiap $\\mathfrak{M}$;\n• tak ada struktur yang memenuhi $\\mathbb{T}\\bot$, sebab $\\mathfrak{M} \\nvDash \\bot$ untuk setiap $\\mathfrak{M}$.\nJadi setiap cabang tertutup tak terpenuhkan, dan tablo tertutup, yang semua cabangnya tertutup, tak terpenuhkan.",
+        "formula": "\\text{cabang tertutup} \\supseteq \\{\\mathbb{T}\\varphi, \\mathbb{F}\\varphi\\} \\text{ atau } \\{\\mathbb{F}\\top\\} \\text{ atau } \\{\\mathbb{T}\\bot\\} \\;\\Longrightarrow\\; \\text{tak terpenuhkan}",
+        "formulaCaption": "Langkah pertama: tak ada struktur yang memenuhi cabang tertutup."
+      },
+      {
+        "id": "sec-plan",
+        "badge": "Bukti · Langkah Kedua",
+        "title": "Pertanyaan Pekak di Setiap Baris",
+        "analogy": "“Setiap kali aku menambah catatan,” kata Pekak sambil mengetuk papan dengan ujung kikir, “aku cuma tanya satu hal. Kalau tadi masih ada gamelan yang cocok, apa sekarang masih ada?” Bila jawabannya selalu ya, baris demi baris, pohonnya tak mungkin habis tersilang selama gamelan yang cocok memang ada sejak awal. Sekar mengenalinya: itu induksi, sama seperti di bab proposisional. Bedanya, gamelan yang cocok sesudah sebuah catatan baru boleh saja gamelan yang lain dari tadi.",
+        "explanation": "Langkah kedua adalah inti bukti: memperluas tablo yang terpenuhkan dengan salah satu aturan inferensi selalu menghasilkan tablo yang terpenuhkan.\nMengapa ini cukup? Setiap tablo tertutup dihasilkan dengan menerapkan aturan inferensi, satu demi satu, pada tablo yang hanya berisi asumsi dari $\\Gamma$. Andaikan $\\Gamma$ terpenuhkan. Tablo awal hanya punya satu cabang, berisi $\\Gamma$ sendiri, jadi terpenuhkan. Setiap penerapan aturan menjaga keterpenuhan, jadi setiap tablo untuk $\\Gamma$ terpenuhkan. Tetapi tablo tertutup tak terpenuhkan. Jadi bila $\\Gamma$ punya tablo tertutup, $\\Gamma$ tak mungkin terpenuhkan.\nPerhatikan apa yang diwariskan: bukan satu struktur yang sama dari awal sampai akhir, melainkan sifat “ada struktur yang memenuhi cabang ini”. Di kasus kuantor tertentu, struktur saksinya akan berganti.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\Rightarrow T_0 \\text{ terpenuhkan} \\Rightarrow T_1 \\text{ terpenuhkan} \\Rightarrow \\cdots \\Rightarrow T_k \\text{ terpenuhkan} \\;\\Rightarrow\\; T_k \\text{ tidak tertutup}",
+        "formulaCaption": "Keterpenuhan diwariskan dari tablo awal $T_0$ ke setiap perluasannya, walau struktur saksinya boleh berganti."
+      },
+      {
+        "id": "sec-untouched",
+        "badge": "Bukti · Cabang Lain",
+        "title": "Cabang Jublag Tak Ikut Mati",
+        "analogy": "Ketika Pekak menambah catatan di cabang yang membahas gangsa, cabang lain yang membahas jublag, yang sejak tadi masih hidup, tidak ia sentuh. Kalau cabang jublag cocok dengan suatu gamelan sebelum ia menulis, cabang itu tetap cocok sesudahnya. Jadi ia hanya perlu khawatir tentang cabang yang sedang ia tulisi.",
+        "explanation": "Andaikan kita punya tablo terpenuhkan. Menerapkan sebuah aturan inferensi hanya melakukan salah satu dari dua hal: menambah formula bertanda pada sebuah cabang, atau membelah sebuah cabang menjadi dua.\nBila tablo punya cabang terpenuhkan yang tidak diperluas oleh penerapan aturan itu, cabang tersebut tetap ada dan tetap terpenuhkan, jadi tablo yang diperluas terpenuhkan. Maka kita cukup memeriksa kasus ketika aturan diterapkan pada cabang yang terpenuhkan.\nMisalkan $\\Gamma$ adalah himpunan formula bertanda pada cabang itu (naskah memakai huruf yang sama dengan asumsi teorema), dan kecuali untuk aturan potong, misalkan $\\mathbb{S}\\varphi \\in \\Gamma$ formula bertanda yang dikenai aturan. Bila aturannya tidak membelah cabang, kita harus menunjukkan bahwa $\\Gamma$ bersama kesimpulan aturan masih terpenuhkan. Bila aturannya membelah cabang, kita harus menunjukkan bahwa paling sedikit satu dari dua cabang baru terpenuhkan.",
+        "formula": "\\Gamma = \\text{isi cabang}, \\quad \\mathfrak{M} \\text{ memenuhi } \\Gamma, \\quad \\text{periksa: } \\Gamma \\cup \\{\\text{kesimpulan}\\} \\text{ terpenuhkan}",
+        "formulaCaption": "Hanya cabang yang dikenai aturan yang perlu diperiksa."
+      },
+      {
+        "id": "sec-connectives",
+        "badge": "Bukti · Aturan Penghubung",
+        "title": "Catatan Tanpa Kuantor, Gamelan yang Sama",
+        "analogy": "Dari catatan “si Kaja selaras dan si Kelod selaras” bertanda B, Pekak cukup menulis dua catatan di bawahnya: “si Kaja selaras” B dan “si Kelod selaras” B. Gamelan yang menuruti catatan gabungan jelas menuruti kedua bagiannya. Untuk catatan semacam ini, Pekak tak perlu membayangkan gamelan lain. Gamelan yang tadi cocok tetap cocok.",
+        "explanation": "Kasus penghubung dikerjakan persis seperti di versi proposisional, dengan struktur $\\mathfrak{M}$ di tempat valuasi. Misalkan $\\mathfrak{M}$ memenuhi $\\Gamma$.\n• $\\mathbb{T}\\lnot$ pada $\\mathbb{T}\\lnot\\psi$: cabang mendapat $\\mathbb{F}\\psi$. Karena $\\mathfrak{M} \\vDash \\lnot\\psi$, maka $\\mathfrak{M} \\nvDash \\psi$, jadi $\\mathfrak{M}$ memenuhi $\\mathbb{F}\\psi$.\n• $\\mathbb{T}\\land$ pada $\\mathbb{T}\\,\\psi \\land \\chi$: cabang mendapat $\\mathbb{T}\\psi$ dan $\\mathbb{T}\\chi$. Karena $\\mathfrak{M} \\vDash \\psi \\land \\chi$, keduanya benar.\n• $\\mathbb{F}{\\to}$ pada $\\mathbb{F}\\,\\psi \\to \\chi$: cabang mendapat $\\mathbb{T}\\psi$ dan $\\mathbb{F}\\chi$. Karena $\\mathfrak{M} \\nvDash \\psi \\to \\chi$, maka $\\mathfrak{M} \\vDash \\psi$ dan $\\mathfrak{M} \\nvDash \\chi$.\nKasus $\\mathbb{F}\\lnot$ dan $\\mathbb{F}\\lor$ ditinggalkan naskah sebagai latihan. Di semua kasus ini struktur yang sama tetap bekerja.",
+        "formula": "\\mathfrak{M} \\vDash \\psi \\land \\chi \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\psi \\text{ dan } \\mathfrak{M} \\vDash \\chi; \\qquad \\mathfrak{M} \\nvDash \\psi \\to \\chi \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\psi \\text{ dan } \\mathfrak{M} \\nvDash \\chi",
+        "formulaCaption": "Aturan penghubung yang tidak membelah: struktur lama memenuhi kesimpulan baru."
+      },
+      {
+        "id": "sec-tforall",
+        "badge": "Bukti · Aturan Benar-Semua",
+        "title": "Semua Bilah, Termasuk yang Bernama",
+        "analogy": "Catatan pertama Bli Gede berbunyi: semua bilah gangsa sudah selaras, bertanda B. Kadek bertanya, “Kalau begitu, bilah si Kaja selaras?” Pekak tertawa. “Kalau semua, ya termasuk si Kaja, si Kelod, atau bilah mana pun yang kau beri nama. Nama itu cuma menunjuk salah satu bilah. Tak perlu gamelan lain.”",
+        "explanation": "Aturan $\\mathbb{T}\\forall$ diterapkan pada $\\mathbb{T}\\,\\forall x\\, \\psi(x) \\in \\Gamma$ dan menambah $\\mathbb{T}\\psi(t)$ ke cabang, dengan $t$ term tertutup apa saja.\nMisalkan $\\mathfrak{M}$ memenuhi $\\Gamma$, khususnya $\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)$. Di bab Sintaks dan Semantik sudah dibuktikan bahwa $\\forall x\\, \\psi(x) \\vDash \\psi(t)$ untuk setiap term tertutup $t$. Jadi $\\mathfrak{M} \\vDash \\psi(t)$, artinya $\\mathfrak{M}$ memenuhi $\\mathbb{T}\\psi(t)$.\nSama seperti kasus penghubung, struktur lama tetap bekerja. Tidak ada syarat apa pun pada $t$: boleh konstanta yang sudah muncul di cabang, boleh konstanta baru, boleh term majemuk seperti $f(b)$. Kasus kembarannya, $\\mathbb{F}\\exists$, juga tak membutuhkan struktur baru; ia termasuk latihan.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\psi(x) \\;\\Longrightarrow\\; \\mathfrak{M} \\vDash \\psi(t) \\quad (t \\text{ term tertutup apa saja})",
+        "formulaCaption": "Kasus $\\mathbb{T}\\forall$: yang benar untuk semua benar juga untuk yang bernama."
+      },
+      {
+        "id": "sec-fforall",
+        "badge": "Bukti · Aturan Salah-Semua",
+        "title": "Kapur Baru di Bilah yang Sumbang",
+        "analogy": "Catatan kedua bertanda S: semua bilah kantilan sudah selaras. Artinya, di gamelan yang cocok ada bilah kantilan yang masih sumbang. Pekak mengambil sepotong kapur dan bertanya kepada Kadek, “Nama apa yang belum pernah kita pakai di catatan ini?” Kadek menjawab, “Si Anyar.” Pekak menulis “si Anyar” tepat di bilah yang sumbang, bukan di bilah sembarang. Karena nama itu belum pernah muncul di catatan mana pun, tak ada catatan lama yang berubah arti.",
+        "explanation": "Aturan $\\mathbb{F}\\forall$ diterapkan pada $\\mathbb{F}\\,\\forall x\\, \\psi(x) \\in \\Gamma$ dan menambah $\\mathbb{F}\\psi(a)$, dengan $a$ konstanta yang tidak muncul di $\\Gamma$ (syarat variabel eigen).\nDi sini struktur lama belum tentu cukup. Struktur $\\mathfrak{M}$ yang memenuhi $\\Gamma$ menafsirkan $a$ sebagai suatu benda, dan benda itu bisa saja memenuhi $\\psi$. Maka $\\mathfrak{M}$ mungkin tidak memenuhi $\\mathbb{F}\\psi(a)$. Kita harus menunjukkan bahwa $\\Gamma \\cup \\{\\mathbb{F}\\psi(a)\\}$ terpenuhkan dengan cara lain: membangun struktur yang cocok.\nKarena $\\mathfrak{M} \\nvDash \\forall x\\, \\psi(x)$, menurut proposisi tentang keterpenuhan kuantor ada penugasan variabel $s$ dengan $\\mathfrak{M}, s \\nvDash \\psi(x)$. Benda $s(x)$ adalah saksi: benda yang menggugurkan $\\psi$. Sekarang definisikan $\\mathfrak{M}'$ sama persis dengan $\\mathfrak{M}$, kecuali $a^{\\mathfrak{M}'} = s(x)$. Nama segar $a$ diarahkan ke saksi.",
+        "formula": "\\mathfrak{M} \\nvDash \\forall x\\, \\psi(x) \\;\\Rightarrow\\; \\text{ada } s\\colon \\; \\mathfrak{M}, s \\nvDash \\psi(x); \\qquad \\mathfrak{M}' = \\mathfrak{M} \\text{ kecuali } a^{\\mathfrak{M}'} = s(x)",
+        "formulaCaption": "Kasus $\\mathbb{F}\\forall$: bangun struktur baru yang menafsirkan nama segar sebagai saksi.",
+        "image": "/images/kesehatan-tablo-orde-pertama/section-kapur.webp",
+        "imageCaption": "Tangan seorang pande tua menulis tanda kapur baru di sebilah kantilan perunggu yang bergetar nila, di antara bilah-bilah lain yang berkilau emas."
+      },
+      {
+        "id": "sec-fforall-chain",
+        "badge": "Bukti · Empat Mata Rantai",
+        "title": "Mengapa Gamelan Baru Tetap Menuruti Catatan Lama",
+        "analogy": "Sekar menulis empat baris di papan tulis bale, satu warna kapur untuk tiap baris. Baris kuning: catatan lama tidak menyebut si Anyar, jadi menggeser si Anyar tak mengubah apa pun di catatan lama. Baris hijau: formula “sumbang” juga tidak menyebut si Anyar. Baris biru: si Anyar kini menunjuk bilah saksi, jadi “si Anyar sumbang” sama artinya dengan “bilah saksi sumbang”. Baris merah: “si Anyar sumbang” tak punya variabel bebas, jadi benar-salahnya tak bergantung penugasan. Pekak mengangguk, walau ia hanya membaca warnanya.",
+        "explanation": "Kita periksa bahwa $\\mathfrak{M}'$ memenuhi $\\Gamma \\cup \\{\\mathbb{F}\\psi(a)\\}$, dalam empat langkah yang masing-masing bersandar pada hasil di bab Sintaks dan Semantik.\n1. Ekstensionalitas untuk kalimat. $\\mathfrak{M}$ dan $\\mathfrak{M}'$ hanya berbeda pada tafsiran $a$, dan $a$ tidak muncul di $\\Gamma$. Jadi untuk setiap $\\mathbb{T}\\chi \\in \\Gamma$, $\\mathfrak{M}' \\vDash \\chi$, dan untuk setiap $\\mathbb{F}\\chi \\in \\Gamma$, $\\mathfrak{M}' \\nvDash \\chi$.\n2. Ekstensionalitas. Karena $\\mathbb{F}\\,\\forall x\\, \\psi(x) \\in \\Gamma$, $a$ juga tidak muncul di $\\psi(x)$. Dari $\\mathfrak{M}, s \\nvDash \\psi(x)$ diperoleh $\\mathfrak{M}', s \\nvDash \\psi(x)$.\n3. Proposisi substitusi. $\\mathfrak{M}', s \\vDash \\psi(a)$ jika dan hanya jika $\\mathfrak{M}', s' \\vDash \\psi(x)$, dengan $s'$ sama dengan $s$ kecuali $s'(x) = a^{\\mathfrak{M}'}$. Tetapi $a^{\\mathfrak{M}'} = s(x)$, jadi $s' = s$, dan $\\mathfrak{M}', s \\nvDash \\psi(a)$.\n4. Kalimat tak bergantung penugasan. $\\psi(a)$ kalimat, jadi $\\mathfrak{M}' \\nvDash \\psi(a)$. Artinya $\\mathfrak{M}'$ memenuhi $\\mathbb{F}\\psi(a)$.",
+        "formula": "\\mathfrak{M}, s \\nvDash \\psi(x) \\;\\Rightarrow\\; \\mathfrak{M}', s \\nvDash \\psi(x) \\;\\Rightarrow\\; \\mathfrak{M}', s \\nvDash \\psi(a) \\;\\Rightarrow\\; \\mathfrak{M}' \\nvDash \\psi(a)",
+        "formulaCaption": "Rantai dari saksi di struktur lama ke kalimat bertanda baru di struktur baru."
+      },
+      {
+        "id": "sec-why-fresh",
+        "badge": "Jebakan · Nama yang Sudah Dipakai",
+        "title": "Kapur yang Dipindah Membuat Catatan Lama Berbohong",
+        "analogy": "Dua tahun lalu, ketika kapur di bale habis, Kadek menulis ulang nama “si Anyar” di bilah lain yang juga sumbang, padahal nama itu sudah dipakai pagi harinya untuk sebuah bilah yang retak. Pekak menghapusnya dengan ibu jari. “Catatan pagi berbunyi ‘si Anyar retak’. Kalau kau pindahkan nama itu ke bilah yang utuh, catatan pagi ikut berbohong. Cari nama yang belum pernah dipakai.”",
+        "explanation": "Di bagian aturan kuantor, naskah memperlihatkan bahwa tanpa syarat variabel eigen ada tablo tertutup untuk $\\mathbb{F}\\,(\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x))$, padahal kalimat itu tidak valid: dari $\\mathbb{T}\\,\\exists x\\, \\varphi(x)$ diturunkan $\\mathbb{T}\\varphi(a)$, lalu dari $\\mathbb{F}\\,\\forall x\\, \\varphi(x)$ diturunkan $\\mathbb{F}\\varphi(a)$ dengan $a$ yang sama, dan cabang tertutup.\nBukti kesehatan menunjukkan di mana persisnya kesalahan itu masuk. Pada langkah $\\mathbb{F}\\forall$ yang curang, cabang sudah memuat $\\mathbb{T}\\varphi(a)$. Struktur $\\mathfrak{M}'$ yang menggeser $a$ ke benda yang tidak memenuhi $\\varphi$ memang memenuhi $\\mathbb{F}\\varphi(a)$, tetapi kini gagal memenuhi $\\mathbb{T}\\varphi(a)$. Mata rantai pertama putus: $\\mathfrak{M}$ dan $\\mathfrak{M}'$ tidak lagi sepakat tentang semua simbol yang muncul di cabang. Syarat variabel eigen adalah persis syarat yang membuat mata rantai pertama berlaku.",
+        "formula": "\\mathbb{T}\\,\\exists x\\, R(x), \\; \\mathbb{F}\\,\\forall x\\, R(x), \\; \\mathbb{T}R(a), \\; \\mathbb{F}R(a) \\; \\otimes \\quad \\text{(langkah terakhir melanggar syarat variabel eigen)}",
+        "formulaCaption": "Himpunan dua kalimat pertama terpenuhkan; tablo curang ini tertutup karena nama $a$ dipakai ulang."
+      },
+      {
+        "id": "sec-split",
+        "badge": "Bukti · Aturan yang Membelah",
+        "title": "Pesanan yang Bercabang Dua",
+        "analogy": "Catatan ketiga Bli Gede bertanda S: bilah dari gong tua itu selaras dan tidak retak. Artinya bilah itu sumbang, atau retak, atau keduanya. Pekak membelah pohonnya: cabang kiri “sumbang”, cabang kanan “retak”. Gamelan yang nyata pasti jatuh ke paling sedikit satu cabang. Cabang yang lain boleh mati.",
+        "explanation": "Untuk aturan yang membelah cabang, cukup ditunjukkan bahwa paling sedikit satu dari kedua cabang baru terpenuhkan.\n• $\\mathbb{F}\\land$ pada $\\mathbb{F}\\,\\psi \\land \\chi$: cabang kiri berlanjut dengan $\\mathbb{F}\\psi$, cabang kanan dengan $\\mathbb{F}\\chi$. Misalkan $\\mathfrak{M}$ memenuhi $\\Gamma$, khususnya $\\mathfrak{M} \\nvDash \\psi \\land \\chi$. Maka $\\mathfrak{M} \\nvDash \\psi$ atau $\\mathfrak{M} \\nvDash \\chi$. Pada kasus pertama $\\mathfrak{M}$ memenuhi cabang kiri, pada kasus kedua cabang kanan.\n• Aturan potong (Cut) tidak diterapkan pada formula bertanda tertentu. Ia membelah cabang menjadi satu yang memuat $\\mathbb{T}\\psi$ dan satu yang memuat $\\mathbb{F}\\psi$. Karena $\\mathfrak{M}$ memenuhi $\\Gamma$, dan $\\mathfrak{M} \\vDash \\psi$ atau $\\mathfrak{M} \\nvDash \\psi$, struktur itu memenuhi cabang kiri atau cabang kanan.\nKasus $\\mathbb{T}\\lor$ dan $\\mathbb{T}{\\to}$ ditinggalkan naskah sebagai latihan.",
+        "formula": "\\mathfrak{M} \\nvDash \\psi \\land \\chi \\;\\Rightarrow\\; \\mathfrak{M} \\nvDash \\psi \\text{ atau } \\mathfrak{M} \\nvDash \\chi; \\qquad \\mathfrak{M} \\vDash \\psi \\text{ atau } \\mathfrak{M} \\nvDash \\psi",
+        "formulaCaption": "Aturan yang membelah: struktur memilih paling sedikit satu cabang."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Enam Kasus",
+        "title": "Kotak-Kotak di Balik Kardus Kikir",
+        "analogy": "Kadek, yang baru kelas dua SMK, meminjam pena Sekar dan membuat enam kotak di balik kardus bekas bungkus kikir. Empat kotak untuk catatan yang tidak membelah, dua untuk yang membelah. Di kotak “ada bilah yang retak” bertanda B, ia menulis: “Sama seperti si Anyar, tapi untuk yang retak.” Sekar tersenyum. Kadek sudah menangkap pola paling penting bab ini.",
+        "explanation": "Naskah meminta pembaca melengkapi bukti teorema kesehatan. Kasus yang tersisa:\n• $\\mathbb{F}\\lnot$ dan $\\mathbb{F}\\lor$, aturan penghubung tanpa belah;\n• $\\mathbb{T}\\exists$: dari $\\mathbb{T}\\,\\exists x\\, \\psi(x)$ tambahkan $\\mathbb{T}\\psi(a)$, $a$ segar. Polanya meniru $\\mathbb{F}\\forall$: ada $s$ dengan $\\mathfrak{M}, s \\vDash \\psi(x)$; geser $a^{\\mathfrak{M}'} = s(x)$; empat mata rantai yang sama;\n• $\\mathbb{F}\\exists$: dari $\\mathbb{F}\\,\\exists x\\, \\psi(x)$ tambahkan $\\mathbb{F}\\psi(t)$. Polanya meniru $\\mathbb{T}\\forall$: struktur tetap, pakai $\\psi(t) \\vDash \\exists x\\, \\psi(x)$;\n• $\\mathbb{T}\\lor$ dan $\\mathbb{T}{\\to}$, aturan yang membelah.\nPenyelesaiannya ada di Tanya-Jawab.",
+        "formula": "\\underbrace{\\mathbb{F}\\lnot, \\; \\mathbb{F}\\lor, \\; \\mathbb{T}\\exists, \\; \\mathbb{F}\\exists}_{\\text{tanpa belah}} \\qquad \\underbrace{\\mathbb{T}\\lor, \\; \\mathbb{T}{\\to}}_{\\text{membelah}}",
+        "formulaCaption": "Enam kasus latihan dari naskah."
+      },
+      {
+        "id": "sec-corollaries",
+        "badge": "Akibat · Tiga Jaminan Terpenuhi",
+        "title": "Dataran Bilah di Bawah Langit Malam",
+        "analogy": "Malam sebelum Bli Gede kembali, Sekar memasang papan ujinya di pekarangan, dan bilah-bilah yang dijajarkan di tikar ikut memantulkan cahaya: emas untuk yang memenuhi catatan, nila untuk yang tidak. Dari tangga bale, pekarangan itu tampak seperti dataran kecil tempat “semua” dan “ada” bisa dilihat dengan mata. Pekak berkata pelan: “Kalau pohon kita habis tersilang, tak akan ada dataran seperti ini yang menyala emas di semua tempat yang diminta. Kalau ada dataran yang menyala, pohonnya tak akan habis tersilang.”",
+        "explanation": "Dari teorema kesehatan, ketiga jaminan di awal topik menyusul.\nAkibat 1. Bila $\\vdash \\varphi$, maka $\\varphi$ valid. Ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi\\}$, jadi tak ada struktur yang membuat $\\varphi$ salah.\nAkibat 2. Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$. Untuk suatu $\\psi_1, \\dots, \\psi_n \\in \\Gamma$, himpunan $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ punya tablo tertutup. Menurut teorema, setiap struktur $\\mathfrak{M}$ membuat salah satu $\\psi_i$ salah atau membuat $\\varphi$ benar. Jadi bila $\\mathfrak{M} \\vDash \\Gamma$, maka $\\mathfrak{M} \\vDash \\varphi$.\nAkibat 3. Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten. Kontraposisinya: bila $\\Gamma$ tak konsisten, ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$, jadi tak ada $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\psi_i$ untuk semua $i$, dan $\\Gamma$ tak terpenuhkan.",
+        "formula": "\\vdash \\varphi \\Rightarrow \\vDash \\varphi, \\qquad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi, \\qquad \\Gamma \\text{ terpenuhkan} \\Rightarrow \\Gamma \\text{ konsisten}",
+        "formulaCaption": "Tiga akibat teorema kesehatan.",
+        "image": "/images/kesehatan-tablo-orde-pertama/section-dataran.webp",
+        "imageCaption": "Malam di pekarangan pande: ratusan bilah perunggu di atas tikar membentang seperti dataran, sebagian besar menyala emas, beberapa bergetar nila, di bawah langit yang berserat kabut."
+      },
+      {
+        "id": "sec-oneway",
+        "badge": "Penutup · Satu Arah",
+        "title": "Janji yang Lain Menunggu",
+        "analogy": "Bli Gede bertanya sebelum pulang: “Pekak, kalau pesanan kami memang mustahil, pasti pohon Pekak tersilang semua?” Pekak diam agak lama. “Yang bisa kujamin sekarang cuma ini: aku tak pernah menolak pesanan yang bisa dibuat. Menjamin bahwa setiap pesanan mustahil pasti ketahuan di pohonku, itu janji lain. Sekar bilang ada bukunya sendiri.”",
+        "explanation": "Teorema kesehatan berjalan satu arah: tablo tertutup berarti tak terpenuhkan. Ia tidak mengatakan bahwa setiap himpunan yang tak terpenuhkan punya tablo tertutup. Arah sebaliknya adalah teorema kelengkapan, yang dibuktikan di bab Teorema Kelengkapan.\nSatu hal lagi: bukti di topik ini untuk bahasa tanpa identitas. Bila bahasa memuat $=$, tablo mendapat aturan tambahan untuk identitas, dan kesehatannya diperiksa di bagian Kesehatan dengan Identitas. Polanya sama: setiap aturan baru harus menjaga paling sedikit satu cabang terpenuhkan.",
+        "formula": "\\Gamma \\text{ tak terpenuhkan} \\;\\overset{?}{\\Longrightarrow}\\; \\Gamma \\text{ punya tablo tertutup} \\quad (\\text{kelengkapan})",
+        "formulaCaption": "Arah sebaliknya bukan bagian dari kesehatan."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Si Anyar",
+    "subtitle": "Sebuah cerpen tentang pande gamelan tua di Tihingan yang tak pernah menolak pesanan yang bisa dibuat, cucunya yang membuktikan bahwa tablo berkuantor juga begitu, dan sebuah nama kapur yang belum pernah dipakai.",
+    "setting": "Tihingan, Kecamatan Banjarangkan, Kabupaten Klungkung, Bali: desa para pande gamelan perunggu, beberapa kilometer di barat Semarapura. Pekarangan-pekarangan berisi perapian tempa, tikar penuh bilah yang didinginkan, dan bale pelarasan tempat bilah dikikir sampai suaranya tepat. Kini: gerinda listrik, aplikasi penala di ponsel, dan papan uji buatan seorang mahasiswi yang membuat bilah tampak berdenting emas atau bergetar nila. Musim pesanan menjelang kemarau.",
+    "backgroundImage": "/images/kesehatan-tablo-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Tihingan, orang bisa menebak jam dari bunyi palu. Pagi-pagi yang terdengar adalah dentang berat dari perapian, ketika perunggu yang memerah dipukul bergantian oleh dua atau tiga orang. Menjelang siang bunyinya lebih tipis: bilah-bilah yang sudah berbentuk dijajarkan di atas tikar pandan di pekarangan, ratusan, dan sesekali seseorang mengetuk satu untuk mendengar apakah ia sudah dingin. Sore hari bunyi yang tersisa hanya desis kikir dan dengung gerinda dari bale pelarasan, tempat bilah demi bilah dikikir sampai suaranya tepat. Pekak Nyoman Lodra lebih suka sore.",
+      "Luh Sekar pulang dari Bukit Jimbaran pada hari Senin, membawa ransel, laptop, dan sebuah tugas yang menurutnya terlalu besar untuk ukuran kertas. Buktikan bahwa tablo orde pertama sehat. Ia sudah membuktikan versi proposisionalnya semester lalu, dengan valuasi dan tabel kebenaran, dan waktu itu rasanya seperti menghitung. Sekarang ada “semua” dan “ada”, dan struktur yang domainnya boleh sebesar apa saja. Ia tak bisa memeriksa semua struktur. Ia bahkan tak bisa membayangkannya.",
+      "Hari Selasa, Bli Gede Arsana datang dari Gianyar dengan sepeda motor dan map plastik. Sekaa gong di banjarnya ingin perangkat gong kebyar baru, dan setelah rapat tiga malam mereka menuliskan permintaan yang menurut Bli Gede “tidak boleh ditawar”. Semua bilah pemade berpasangan dengan bilah kantilan. Ada bilah yang ditempa dari perunggu gong tua milik banjar. Bilah dari gong tua itu tidak boleh retak, dan tidak boleh sumbang. Lalu, di bawahnya, dengan tulisan yang lebih kecil: tidak ada bilah yang boleh ditempa dari perunggu lama. Bli Gede tidak melihat ada yang aneh. Kadek, sepupu Sekar yang sedang memegang gerinda, membacanya dua kali dan mengerutkan dahi. Perunggu gong tua, bukankah itu juga perunggu lama?",
+      "Pekak Lodra tidak langsung menjawab. Ia mengambil papan tulis kecil yang tergantung di tiang bale, menulis catatan-catatan Bli Gede satu per satu di bagian atas, masing-masing dengan huruf B di depannya. Lalu ia mulai menggambar ke bawah, seperti akar. “Ada bilah dari gong tua,” gumamnya. “Kita beri nama. Nama yang belum pernah ada di papan ini.” Kadek mengusulkan “si Tua”. Pekak menulisnya. Dari catatan terakhir, “tidak ada bilah dari perunggu lama”, ia menurunkan bahwa si Tua pun tidak dari perunggu lama. Dua baris kemudian, ia menarik garis silang merah di bawah cabang itu. Hanya ada satu cabang, dan cabang itu mati.",
+      "“Pesanan ini tidak bisa dibuat,” kata Pekak. Bli Gede tersinggung. Mereka sudah rapat tiga malam. Sekar, yang dari tadi memperhatikan, merasakan sesuatu bergeser di kepalanya. Kakeknya baru saja membangun tablo, dan tablonya tertutup. Pertanyaannya bukan lagi apakah Pekak pandai menggambar pohon. Pertanyaannya: bolehkah kalimat “tidak bisa dibuat” itu dipercaya? Bagaimana kalau di suatu tempat, di dunia mana pun, ada perangkat gamelan yang menuruti semua catatan itu, dan pohon Pekak menyilangnya karena salah langkah?",
+      "Malam itu Sekar duduk di bale dengan senter ponsel dan bertanya kepada kakeknya bagaimana ia tahu kapan boleh menyilang. Pekak menjawab dengan kalimat yang kelak Sekar tulis di halaman depan tugasnya: “Setiap kali aku menambah catatan, aku tanya satu hal. Kalau tadi masih ada gamelan yang cocok, apa sekarang masih ada? Kalau jawabannya selalu ya, pohonku tak akan habis disilang selama pesanannya memang bisa dibuat.” Sekar mengenali bentuknya. Itu langkah induksi, sama seperti di bab proposisional. Untuk catatan “dan”, “atau”, “jika”, gamelan yang tadi cocok tetap cocok, atau cocok dengan salah satu cabang. Untuk catatan “semua … selaras” bertanda B, gamelan yang tadi cocok juga cocok dengan catatan tentang bilah bernama mana pun. Sampai di situ semuanya mulus.",
+      "Yang membuat Sekar terjaga adalah catatan bertanda S dengan kata “semua”. Catatan “semua bilah kantilan selaras” bertanda S berarti ada bilah kantilan yang sumbang. Aturan tablo menyuruhnya menulis “si Anyar sumbang” dengan nama yang belum pernah dipakai. Tetapi gamelan yang tadi cocok, gamelan yang ia bayangkan, punya pendapat sendiri tentang nama “si Anyar”. Bagaimana kalau di gamelan itu “si Anyar” kebetulan menunjuk bilah yang selaras? Maka gamelan itu tidak cocok lagi. Apakah itu berarti aturannya curang?",
+      "Jawabannya datang esok paginya, dari tangan Pekak sendiri. Ia sedang memeriksa perangkat lain, pesanan sebuah sanggar dari Denpasar, dan menemukan satu bilah kantilan yang ombaknya terlalu cepat. Ia meraba saku, mengeluarkan sepotong kapur, dan bertanya kepada Kadek: “Nama apa yang belum kita pakai di perangkat ini?” Kadek menjawab, “Si Anyar.” Pekak menulis “si Anyar” bukan di bilah sembarang, melainkan tepat di bilah yang sumbang. Sekar menahan napas. Itulah dia. Nama segar tidak harus menunjuk apa yang ditunjuk gamelan lama. Nama segar boleh diarahkan ke saksinya.",
+      "Ia menulis di papan tulis bale dengan kapur empat warna. Gamelan baru, sebut saja gamelan kedua, sama persis dengan gamelan pertama kecuali satu hal: nama si Anyar kini menunjuk bilah yang sumbang. Kuning: catatan lama tidak menyebut si Anyar, jadi semua catatan lama tetap berlaku di gamelan kedua. Hijau: formula “sumbang” sendiri tidak menyebut si Anyar. Biru: karena si Anyar menunjuk bilah saksi, “si Anyar sumbang” sama artinya dengan “bilah saksi sumbang”. Merah: “si Anyar sumbang” adalah kalimat utuh, tanpa variabel yang menggantung, jadi benar-salahnya hanya bergantung pada gamelannya. Gamelan kedua menuruti semua catatan lama dan catatan baru. Langkah induksi selamat, asal struktur yang diwariskan boleh berganti.",
+      "Sore harinya Sekar menyalakan papan uji yang ia rakit bersama teman-teman kampusnya: sehelai kain gelap di atas rangka bambu, dengan sensor getar kecil di bawah setiap ruang bilah. Bilah yang suaranya tepat memantulkan cahaya emas; yang meleset bergetar nila. Kadek meletakkan perangkat sanggar Denpasar di atasnya. Semua emas kecuali satu, si Anyar. “Semua bilah selaras, bertanda S,” kata Sekar, “dipenuhi gamelan ini. Dan si Anyar sumbang, bertanda B, juga dipenuhi, karena kapurnya Pekak tulis di tempat yang benar.”",
+      "Kadek, yang mendengarkan sambil mengikir, bertanya apa yang terjadi kalau kapurnya habis dan ia menulis ulang nama yang sudah ada. Pekak menoleh tajam. Dua tahun lalu Kadek pernah melakukannya: memakai nama “si Anyar” untuk bilah retak di pagi hari, lalu memakainya lagi untuk bilah sumbang yang utuh di sore hari. Catatan pagi berbunyi “si Anyar retak”, catatan sore berbunyi “si Anyar tidak retak”, dan cabangnya tersilang. Padahal perangkat itu nyata, ada di bengkel, satu bilah retak dan satu utuh. “Kalau namanya sudah dipakai,” kata Pekak, “menggeser artinya membuat catatan lama berbohong.” Sekar mencatatnya di samping baris kuning: inilah sebabnya syarat variabel eigen ada.",
+      "Hari Rabu Sekar menyelesaikan sisanya. Untuk catatan “ada bilah yang retak” bertanda B, ia meniru si Anyar: beri nama segar, arahkan ke bilah yang retak. Untuk catatan “ada bilah yang retak” bertanda S, ia meniru catatan “semua” bertanda B: tak ada bilah retak, jadi bilah bernama apa pun tidak retak, dan gamelan lama tetap cocok. Untuk aturan potong, yang membelah pohon menjadi “ini benar” dan “ini salah”, gamelan apa pun pasti jatuh ke salah satunya. Untuk cabang yang disilang, tak ada gamelan yang bisa menuruti dua catatan yang saling membantah. Semua aturan menjaga paling sedikit satu cabang tetap hidup.",
+      "Ketika Bli Gede datang lagi hari Kamis, masih sedikit tersinggung, Sekar menunjukkan papan tulisnya. Ia tidak menjelaskan kapur empat warna. Ia hanya berkata: “Pekak tidak pernah menyilang cabang yang masih punya gamelan. Jadi kalau semua cabang tersilang, memang tak ada gamelan di dunia mana pun yang menuruti catatan Bli.” Lalu ia menunjuk dua catatan yang bertabrakan: ada bilah dari gong tua, dan tidak ada bilah dari perunggu lama. Bli Gede membacanya, lama, lalu tertawa keras. Catatan terakhir itu ditulis oleh anggota sekaa yang tidak ikut rapat malam kedua.",
+      "Mereka mencoret catatan terakhir. Pekak menggambar ulang pohonnya, dan kali ini satu cabang tetap terbuka sampai bawah. Sekar memeriksa cabang itu dan menemukan gambaran sebuah gamelan yang bisa ditempa: bilah dari gong tua di posisi ketiga pemade, utuh, ditala berpasangan dengan kantilan di atasnya. Ia tidak bisa memastikan dari cabang terbuka saja bahwa pesanan itu pasti bisa dibuat, sebab itu janji lain, janji kelengkapan, yang ada di bab lain bukunya. Tetapi Pekak sudah melihat cabang yang sama dan mengangguk. Ia tahu cara menempanya.",
+      "Malam terakhir sebelum Sekar kembali ke kampus, bilah-bilah pesanan Bli Gede pertama kali dijajarkan di tikar pekarangan, dan Sekar membiarkan papan ujinya menyala di tengah mereka. Dari tangga bale, pekarangan itu tampak seperti dataran kecil di bawah langit berserat kabut, emas hampir di semua tempat, nila di beberapa bilah yang masih menunggu kikir. Di bilah paling ujung masih ada sisa tulisan kapur yang belum dihapus: si Anyar. Sekar memotretnya untuk halaman terakhir tugasnya. Di bawah foto ia menulis satu kalimat: tablo tidak pernah menolak dunia yang mungkin, karena setiap nama baru selalu bisa diarahkan ke saksinya."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/kesehatan-tablo-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Pekak Lodra di depan papan tulis kecil di tiang bale pelarasan, menggambar pohon pesanan ke bawah seperti akar, dengan garis silang merah di bawah satu cabang.",
+        "quote": "Kalau tadi masih ada gamelan yang cocok, apa sekarang masih ada?"
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/kesehatan-tablo-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Sekar dan Kadek di bale saat senja, papan uji menyala di bawah sebarisan bilah kantilan: semuanya emas kecuali satu yang bergetar nila, dengan tanda kapur segar di permukaannya.",
+        "quote": "Nama segar tidak harus menunjuk apa yang ditunjuk gamelan lama. Nama segar boleh diarahkan ke saksinya."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Catatan pesanan bertanda B atau S di papan Pekak",
+        "texConcept": "Formula bertanda",
+        "formula": "\\mathbb{T}\\varphi, \\quad \\mathbb{F}\\varphi",
+        "explanation": "Sebuah kalimat dengan tanda yang meminta ia benar atau salah."
+      },
+      {
+        "storyElement": "Satu perangkat gamelan yang bisa ditempa",
+        "texConcept": "Struktur",
+        "formula": "\\mathfrak{M} = \\langle D, \\dots \\rangle",
+        "explanation": "Domain benda (bilah-bilah) beserta tafsiran setiap nama, fungsi, dan relasi (selaras, retak, berpasangan)."
+      },
+      {
+        "storyElement": "Gamelan menuruti sebuah catatan",
+        "texConcept": "Struktur memenuhi formula bertanda",
+        "formula": "\\mathfrak{M} \\text{ memenuhi } \\mathbb{T}\\varphi \\iff \\mathfrak{M} \\vDash \\varphi",
+        "explanation": "Tanda B dipenuhi bila kalimatnya benar di struktur itu; tanda S dipenuhi bila kalimatnya salah."
+      },
+      {
+        "storyElement": "Pesanan yang bisa dibuat",
+        "texConcept": "Himpunan formula bertanda yang terpenuhkan",
+        "formula": "\\exists \\mathfrak{M}\\; (\\mathfrak{M} \\text{ memenuhi } \\Gamma)",
+        "explanation": "Ada satu struktur yang memenuhi semua formula bertanda sekaligus."
+      },
+      {
+        "storyElement": "Pohon pesanan yang digambar ke bawah seperti akar",
+        "texConcept": "Tablo",
+        "explanation": "Pohon formula bertanda yang tumbuh dari asumsi dengan aturan inferensi."
+      },
+      {
+        "storyElement": "Garis silang merah di bawah cabang",
+        "texConcept": "Cabang tertutup",
+        "formula": "\\{\\mathbb{T}\\varphi, \\mathbb{F}\\varphi\\} \\subseteq \\text{cabang}",
+        "explanation": "Cabang yang memuat sebuah kalimat bertanda benar dan bertanda salah; tak ada struktur yang memenuhinya."
+      },
+      {
+        "storyElement": "“Pesanan ini tidak bisa dibuat, di mana pun”",
+        "texConcept": "Teorema Kesehatan",
+        "formula": "\\Gamma \\text{ punya tablo tertutup} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}",
+        "explanation": "Tablo tertutup menjamin tak ada struktur yang memenuhi asumsinya."
+      },
+      {
+        "storyElement": "Pertanyaan Pekak di setiap baris",
+        "texConcept": "Langkah induksi: perluasan menjaga keterpenuhan",
+        "explanation": "Bila sebelum penerapan aturan ada cabang terpenuhkan, sesudahnya juga ada."
+      },
+      {
+        "storyElement": "“Semua bilah gangsa selaras” B, jadi si Kaja selaras",
+        "texConcept": "Kasus aturan benar-semua",
+        "formula": "\\forall x\\, \\psi(x) \\vDash \\psi(t)",
+        "explanation": "Struktur lama tetap memenuhi kesimpulan untuk term tertutup apa saja."
+      },
+      {
+        "storyElement": "Nama kapur “si Anyar” yang belum pernah dipakai",
+        "texConcept": "Variabel eigen (konstanta segar)",
+        "formula": "a \\notin \\Gamma",
+        "explanation": "Konstanta yang tidak muncul di cabang di atas aturan salah-semua atau benar-ada."
+      },
+      {
+        "storyElement": "Kapur ditulis tepat di bilah yang sumbang",
+        "texConcept": "Struktur baru yang menggeser tafsiran nama segar",
+        "formula": "a^{\\mathfrak{M}'} = s(x)",
+        "explanation": "Struktur sama persis dengan yang lama, kecuali nama segar kini menunjuk saksi."
+      },
+      {
+        "storyElement": "Bilah yang sumbang itu sendiri",
+        "texConcept": "Saksi bagi kalimat universal yang salah",
+        "formula": "\\mathfrak{M}, s \\nvDash \\psi(x)",
+        "explanation": "Benda s(x) di domain yang menggugurkan formula psi."
+      },
+      {
+        "storyElement": "Kapur kuning: catatan lama tak menyebut si Anyar",
+        "texConcept": "Ekstensionalitas untuk kalimat",
+        "explanation": "Dua struktur yang sepakat tentang semua simbol di sebuah kalimat memberi nilai yang sama pada kalimat itu."
+      },
+      {
+        "storyElement": "Kapur biru: si Anyar menunjuk bilah saksi",
+        "texConcept": "Proposisi substitusi",
+        "formula": "\\mathfrak{M}', s \\vDash \\psi(a) \\iff \\mathfrak{M}', s[a^{\\mathfrak{M}'}/x] \\vDash \\psi(x)",
+        "explanation": "Mengganti x dengan a sama dengan menugaskan x ke benda yang ditunjuk a."
+      },
+      {
+        "storyElement": "Nama “si Anyar” dipakai dua kali oleh Kadek",
+        "texConcept": "Pelanggaran syarat variabel eigen",
+        "explanation": "Menggeser arti nama yang sudah muncul di cabang bisa merusak kalimat lama, dan tablo bisa tertutup untuk himpunan yang terpenuhkan."
+      },
+      {
+        "storyElement": "“Ada bilah yang retak” B, ditiru dari si Anyar",
+        "texConcept": "Kasus latihan benar-ada",
+        "formula": "\\mathbb{T}\\,\\exists x\\, \\psi(x) \\;\\to\\; \\mathbb{T}\\psi(a)",
+        "explanation": "Sama dengan kasus salah-semua: geser arti nama segar ke saksi yang memenuhi psi."
+      },
+      {
+        "storyElement": "Dua catatan Bli Gede yang bertabrakan",
+        "texConcept": "Himpunan tak konsisten, jadi tak terpenuhkan",
+        "formula": "\\Gamma \\text{ tak konsisten} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}",
+        "explanation": "Akibat ketiga teorema kesehatan, dalam bentuk kontraposisi: yang terpenuhkan pasti konsisten."
+      },
+      {
+        "storyElement": "Cabang terbuka sesudah catatan dicoret, dan janji lain di bab lain",
+        "texConcept": "Kelengkapan (arah sebaliknya)",
+        "explanation": "Kesehatan tidak menjamin bahwa cabang terbuka selalu berarti terpenuhkan; itu urusan teorema kelengkapan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Cecak Kecil dan Tanda Kapur Baru",
+    "subtitle": "Dongeng ceria tentang cecak kecil di bengkel gamelan yang ingin ikut menari, tokek yang terlalu cepat berkata tidak mungkin, dan seekor jalak putih yang mengajarkan cara memberi nama baru kepada yang belum ketemu.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Cek Ingin Menari",
+        "text": "Di langit-langit sebuah bengkel gamelan di desa Tihingan tinggal seekor cecak kecil bernama Cek. Setiap sore Cek mendengar bilah-bilah perunggu berdenting di bawahnya. Ting! Tang! Tung! Cek ingin sekali menari di atas bilah-bilah itu waktu gamelan dimainkan nanti malam. Tapi ia hanya mau menari kalau semua bilah berbunyi indah.",
+        "image": "/images/kesehatan-tablo-orde-pertama/fabel-1.webp",
+        "parentTip": "Bengkel gamelan penuh bilah adalah gambaran sebuah struktur: banyak benda, dan kita bisa bertanya apakah semuanya, atau ada satu, berbunyi indah."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Pak Tokek Bilang Tidak Mungkin",
+        "text": "Pak Tokek, yang suaranya paling keras di bengkel, mendengar satu bilah berbunyi sumbang. “Tok-kek! Tidak mungkin! Malam ini tak akan ada gamelan yang indah!” serunya. Cek sedih sekali. Ia hampir pulang ke celah atap. Tapi bukankah baru satu bilah yang Pak Tokek dengar?",
+        "image": "/images/kesehatan-tablo-orde-pertama/fabel-2.webp",
+        "parentTip": "Pak Tokek menyimpulkan “tidak mungkin” terlalu cepat. Tanyakan kepada anak: apakah satu bilah sumbang berarti semua gamelan pasti jelek?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Nini Jalak Datang",
+        "text": "Seekor jalak berbulu putih dengan lingkaran biru di matanya hinggap di jendela. Namanya Nini Jalak. “Ada bilah yang sumbang? Baik,” katanya. “Kita beri dia nama baru, nama yang belum pernah dipakai siapa pun di bengkel ini.” Cek berpikir lama, lalu berkata, “Si Anyar!” Nini Jalak mengikatkan pita kecil di bilah yang sumbang itu, bukan di bilah lain.",
+        "image": "/images/kesehatan-tablo-orde-pertama/fabel-3.webp",
+        "parentTip": "Memberi nama baru kepada “yang ada itu” adalah langkah penting di topik ini. Nama itu harus baru, dan harus ditempelkan pada bilah yang memang sumbang."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Pita yang Dipindah",
+        "text": "Pak Tokek ingin membantu. Ia melepas pita “Bulan” dari bilah yang paling indah, lalu memindahkannya ke bilah lain. “Eh, Pak Tokek!” seru Cek. “Tadi semua sudah tahu Bulan itu bilah yang paling indah. Kalau pitanya dipindah, semua jadi bingung!” Nini Jalak mengangguk. “Nama lama jangan dipindah. Pakai nama yang baru saja.”",
+        "image": "/images/kesehatan-tablo-orde-pertama/fabel-4.webp",
+        "parentTip": "Nama yang sudah dipakai jangan digeser, karena cerita lama tentang nama itu jadi salah. Inilah syarat variabel eigen dalam bahasa anak-anak."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Cek Menari di Atas Emas",
+        "text": "Pak Pande datang dengan kikir kecil dan mengikir si Anyar pelan-pelan sampai suaranya indah. Malam itu bulan bulat, dan gamelan dimainkan di halaman. Semua bilah berkilau keemasan. Cek menari dari satu bilah ke bilah lain, ekornya bergoyang mengikuti irama. Pak Tokek ikut mengangguk-angguk. “Tok-kek… ternyata mungkin,” katanya pelan.",
+        "image": "/images/kesehatan-tablo-orde-pertama/fabel-5.webp",
+        "parentTip": "Karena tidak ada yang berkata “tidak mungkin” terlalu cepat, gamelan yang indah akhirnya bisa dimainkan. Pemeriksa yang jujur hanya berkata tidak mungkin bila memang tidak mungkin."
+      }
+    ],
+    "moral": "Jangan berkata “tidak mungkin” sebelum memeriksa dengan jujur. Kalau kita menemukan satu yang berbeda, beri ia nama baru yang belum pernah dipakai, dan tempelkan nama itu tepat padanya. Nama lama jangan dipindah, nanti cerita lama jadi salah."
+  },
+  "poem": {
+    "title": "Kidung Kapur di Bale Pelarasan",
+    "subtitle": "Sepuluh bait sajak tentang pande yang tak menolak pesanan yang mungkin, tanda benar dan tanda salah, nama baru untuk bilah yang sumbang, dan dataran bilah yang menyala di bawah langit Klungkung.",
+    "image": "/images/kesehatan-tablo-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di Tihingan palu bicara sejak pagi,",
+          "perunggu merah dipukul tiga tangan,",
+          "dan seorang pande tua bersumpah lagi:",
+          "tak kutolak yang mungkin, walau perlahan."
+        ]
+      },
+      {
+        "lines": [
+          "Setiap catatan membawa tanda di dahinya,",
+          "B meminta benar, S meminta salah,",
+          "tetapi yang memutus bukanlah tintanya,",
+          "melainkan gamelan yang nyata, yang sudah ditempa."
+        ]
+      },
+      {
+        "lines": [
+          "Pesanan bisa dibuat bila satu perangkat",
+          "menuruti semua catatan bersama,",
+          "bukan satu perangkat untuk tiap amanat,",
+          "melainkan satu, sepenuh nada."
+        ]
+      },
+      {
+        "lines": [
+          "Cabang yang mencatat selaras dan sumbang",
+          "untuk bilah yang sama, disilang merah;",
+          "tak ada perunggu yang bisa menimbang",
+          "dua kata yang saling membantah."
+        ]
+      },
+      {
+        "lines": [
+          "Di setiap baris ia bertanya pelan,",
+          "kalau tadi ada, apa kini masih ada,",
+          "dan jawabannya ya, dan ya, dan ya, berturutan,",
+          "seperti ombak gangsa yang tak berbeda."
+        ]
+      },
+      {
+        "lines": [
+          "Semua bilah selaras, kata catatan pertama,",
+          "maka yang bernama pun ikut selaras;",
+          "tak perlu perangkat lain, tak perlu lama,",
+          "dunia yang tadi masih cukup luas."
+        ]
+      },
+      {
+        "lines": [
+          "Tetapi bila semua tidak selaras,",
+          "ada satu yang sumbang, entah di mana;",
+          "pande memungut kapur, menulis tegas",
+          "nama yang baru, tepat di bilah yang merana."
+        ]
+      },
+      {
+        "lines": [
+          "Dunia kedua sama dengan dunia pertama,",
+          "kecuali nama baru kini menunjuk saksi;",
+          "catatan lama tak menyebutnya sama sekali,",
+          "maka tak satu pun ikut berganti."
+        ]
+      },
+      {
+        "lines": [
+          "Jangan pindahkan nama yang sudah tertulis,",
+          "kata pande kepada cucunya yang lain,",
+          "catatan pagi akan menangis",
+          "dan pohon tersilang untuk dunia yang mungkin."
+        ]
+      },
+      {
+        "lines": [
+          "Malam turun, dataran bilah menyala emas,",
+          "nila di beberapa yang menunggu kikir;",
+          "bila pohon tersilang, memang tak ada jalan lepas,",
+          "dan bila ada dunia, pohonnya tak akan berakhir."
+        ]
+      }
+    ],
+    "literaryNote": "Sajak ini disusun dalam sepuluh bait berlarik empat dengan rima yang longgar, dibayangkan dibaca pelan seperti seseorang menembang di bale banjar. Bentuknya tidak meniru pupuh Bali tertentu, sebab pupuh punya aturan jumlah suku kata dan bunyi akhir yang ketat, dan menirunya dengan setengah hati justru tidak menghormatinya. Yang dipinjam adalah suasananya: bale pelarasan, palu dan kikir, ombak bunyi gangsa yang lahir dari dua bilah berpasangan. Bait pertama sampai keempat membangun definisi dan langkah pertama bukti (sistem yang sehat, formula bertanda, keterpenuhan, cabang tertutup). Bait kelima adalah langkah induksi. Bait keenam sampai kesembilan adalah inti topik ini: aturan benar-semua yang tidak butuh dunia baru, aturan salah-semua yang membangun dunia kedua dengan menggeser arti nama segar, dan peringatan tentang nama yang dipakai ulang. Bait terakhir merangkum teorema dan kontraposisinya: bila ada dunia yang memenuhi, pohonnya tak akan habis tersilang."
+  },
+  "verse": {
+    "surahTitle": "Nama yang Belum Pernah Dipakai",
+    "subtitle": "Sembilan ayat alegoris tentang pemeriksa yang jujur, tanda yang meminta, dunia yang boleh berganti, dan nama baru yang diarahkan kepada saksinya.",
+    "invocation": "Dengan kesabaran seorang pande yang mengikir bilah sampai subuh, dan kerendahan hati untuk tidak menyebut mustahil apa yang mungkin.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah orang yang menolak sebuah permintaan. Kepercayaan kepadanya tidak bersandar pada banyaknya yang ia kabulkan, melainkan pada janji bahwa ia tak pernah menolak yang sebenarnya bisa.",
+        "gloss": "Sistem derivasi yang sehat tidak menurunkan hal yang tidak berlaku. Kesehatan adalah jaminan keamanan."
+      },
+      {
+        "number": 2,
+        "text": "Setiap kalimat membawa tanda. Tanda yang satu meminta yang benar, tanda yang lain meminta yang salah, dan yang memutus adalah dunia yang di dalamnya kalimat itu dibaca.",
+        "gloss": "Struktur $\\mathfrak{M}$ memenuhi $\\mathbb{T}\\varphi$ bila $\\mathfrak{M} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ bila $\\mathfrak{M} \\nvDash \\varphi$."
+      },
+      {
+        "number": 3,
+        "text": "Sebuah permintaan mungkin bila ada satu dunia yang mengabulkan semuanya, bukan banyak dunia yang masing-masing mengabulkan sebagian.",
+        "gloss": "$\\Gamma$ terpenuhkan bila ada satu struktur yang memenuhi setiap formula bertanda di $\\Gamma$."
+      },
+      {
+        "number": 4,
+        "text": "Jalan yang memuat ya dan tidak untuk hal yang sama adalah jalan yang telah mati. Tak ada dunia yang berjalan di atasnya.",
+        "gloss": "Cabang yang memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ tak terpenuhkan; tablo tertutup tak terpenuhkan."
+      },
+      {
+        "number": 5,
+        "text": "Di setiap langkah bertanyalah: bila tadi ada dunia, apakah kini masih ada? Dunia itu boleh berganti rupa, asal tidak hilang.",
+        "gloss": "Langkah induksi: setiap aturan membawa tablo terpenuhkan ke tablo terpenuhkan, dan struktur saksinya boleh berganti."
+      },
+      {
+        "number": 6,
+        "text": "Yang benar bagi semua, benar pula bagi yang bernama. Untuk itu tak perlu dunia yang lain.",
+        "gloss": "Kasus $\\mathbb{T}\\forall$: dari $\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)$ diperoleh $\\mathfrak{M} \\vDash \\psi(t)$, dengan struktur yang sama."
+      },
+      {
+        "number": 7,
+        "text": "Bila tidak semua berbunyi benar, berilah nama baru kepada yang sumbang, nama yang belum pernah diucapkan, dan arahkan nama itu tepat kepadanya. Dunia yang baru serupa dengan yang lama, kecuali kepada siapa nama itu menunjuk.",
+        "gloss": "Kasus $\\mathbb{F}\\forall$: $\\mathfrak{M}'$ sama dengan $\\mathfrak{M}$ kecuali $a^{\\mathfrak{M}'} = s(x)$, dengan $s(x)$ saksi yang menggugurkan $\\psi$."
+      },
+      {
+        "number": 8,
+        "text": "Jangan memindahkan nama yang telah diucapkan, sebab kata-kata yang lalu akan berdusta karenanya, dan jalan yang hidup akan disangka mati.",
+        "gloss": "Syarat variabel eigen: $a$ tidak boleh muncul di cabang. Tanpa itu, menggeser arti $a$ merusak kalimat lama, dan tablo bisa tertutup untuk himpunan terpenuhkan."
+      },
+      {
+        "number": 9,
+        "text": "Maka bila semua jalan telah mati, ketahuilah bahwa tak ada dunia yang mengabulkannya. Dan bila ada dunia yang mengabulkan, jalannya tak akan mati semuanya. Adapun janji untuk menemukan setiap jalan yang hidup, itu janji yang lain, untuk hari yang lain.",
+        "gloss": "Teorema kesehatan dan akibat-akibatnya: $\\vdash \\varphi \\Rightarrow \\vDash \\varphi$, $\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$, terpenuhkan $\\Rightarrow$ konsisten. Arah sebaliknya adalah kelengkapan."
+      }
+    ],
+    "closingReflection": "Ada kejujuran yang tidak diukur dari berapa banyak yang kita kabulkan, melainkan dari apa yang tidak pernah kita tolak dengan keliru. Dan ada kecermatan kecil yang menjaga kejujuran itu: ketika kita menamai sesuatu yang baru kita temukan, kita memakai nama yang baru pula, supaya tak satu pun kata kita yang lalu berubah menjadi dusta."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Kita Percaya Pohon yang Berkuantor?",
+    "setting": "Di bale pelarasan sebuah pekarangan pande di Tihingan, Klungkung, menjelang tengah malam. Bilah-bilah gangsa yang baru dikikir tergeletak di atas tikar, sebagian memantulkan cahaya emas dari papan uji, satu bergetar nila. Di tiang bale tergantung papan tulis kecil penuh pohon catatan. Sokrates duduk bersila, dan seorang mahasiswi yang sudah lancar membuat tablo orde pertama duduk di depannya.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, engkau sudah pandai membuat tablo yang memakai kuantor. Bila semua cabang tablo untuk $\\{\\mathbb{F}\\varphi\\}$ tertutup, engkau menulis $\\vdash \\varphi$. Apa yang kita harapkan dari tanda itu?",
+        "choices": [
+          {
+            "label": "Kita berharap $\\varphi$ benar-benar valid, yaitu benar di setiap struktur.",
+            "nextId": "t2",
+            "insight": "Tepat. Itulah sistem yang sehat: ia tidak dapat menurunkan hal yang sebenarnya tidak berlaku. Di orde pertama, “berlaku” berarti benar di setiap struktur, sebesar apa pun domainnya."
+          },
+          {
+            "label": "Kita berharap $\\varphi$ benar di struktur yang sedang kita pikirkan.",
+            "nextId": "t2",
+            "insight": "Lebih dari itu. Tablo untuk $\\{\\mathbb{F}\\varphi\\}$ tidak menyebut struktur tertentu. Bila ia tertutup, kita berharap tak ada satu struktur pun yang membuat $\\varphi$ salah."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Teorema, keterturunan, dan ketakkonsistenan semuanya didefinisikan lewat tablo tertutup. Jadi tentang apa kita harus membuktikan sesuatu?",
+        "choices": [
+          {
+            "label": "Tentang tablo tertutup: bila sebuah tablo tertutup, tak ada struktur yang memenuhi semua asumsinya.",
+            "nextId": "t3",
+            "insight": "Benar. Itulah teorema kesehatan. Ketiga jaminan lainnya menyusul sebagai akibat."
+          },
+          {
+            "label": "Tentang setiap struktur, satu per satu.",
+            "nextId": "t3",
+            "insight": "Strukturnya tak terhingga banyaknya, dan domainnya bisa tak hingga pula. Lebih hemat memeriksa cara tablo menutup cabang, sekali saja."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Lalu apa artinya sebuah struktur $\\mathfrak{M}$ memenuhi $\\mathbb{F}\\,\\forall x\\, S(x)$, bila $S(x)$ berarti “$x$ selaras”?",
+        "choices": [
+          {
+            "label": "Artinya $\\mathfrak{M} \\nvDash \\forall x\\, S(x)$: di domainnya ada paling sedikit satu benda yang tidak selaras.",
+            "nextId": "t4",
+            "insight": "Ya. Tanda $\\mathbb{F}$ meminta kalimatnya salah, dan kalimat universal salah tepat ketika ada saksi yang menggugurkannya."
+          },
+          {
+            "label": "Artinya semua benda di domainnya tidak selaras.",
+            "nextId": "t4",
+            "insight": "Itu terlalu kuat. Untuk membuat “semua selaras” salah, cukup satu benda yang tidak selaras."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Mengapa sebuah cabang yang tertutup tak mungkin dipenuhi struktur mana pun?",
+        "choices": [
+          {
+            "label": "Karena cabang itu memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$, dan tak ada struktur yang memenuhi pasangan seperti itu.",
+            "nextId": "t5",
+            "insight": "Benar. Tak ada $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\varphi$ dan $\\mathfrak{M} \\nvDash \\varphi$ sekaligus. Itulah langkah pertama bukti."
+          },
+          {
+            "label": "Karena kita sudah lelah mengerjakannya.",
+            "nextId": "t5",
+            "insight": "Lelah bukan alasan logika. Cabang ditutup karena ia memuat sepasang permintaan yang saling bertabrakan, yang tak bisa dikabulkan struktur mana pun."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Langkah kedua: kita ingin menunjukkan bahwa setiap aturan membawa tablo terpenuhkan ke tablo terpenuhkan. Apakah struktur yang memenuhi cabang harus tetap sama dari awal sampai akhir?",
+        "choices": [
+          {
+            "label": "Tidak harus. Yang diwariskan adalah adanya suatu struktur yang memenuhi cabang; strukturnya boleh berganti.",
+            "nextId": "t6",
+            "insight": "Tepat, dan inilah perbedaan terpenting dengan versi proposisional. Di beberapa kasus kuantor kita akan membangun struktur baru."
+          },
+          {
+            "label": "Harus sama, kalau tidak buktinya curang.",
+            "nextId": "t6",
+            "insight": "Tidak curang. Teorema hanya bicara tentang terpenuhkan, yaitu adanya suatu struktur. Selama setiap langkah menjamin ada struktur yang memenuhi cabang baru, struktur itu tak perlu sama dengan yang sebelumnya."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Ambil aturan $\\mathbb{T}\\forall$: dari $\\mathbb{T}\\,\\forall x\\, \\psi(x)$ kita menambah $\\mathbb{T}\\psi(t)$ untuk term tertutup $t$ apa saja. Apakah struktur lama masih memenuhi cabang?",
+        "choices": [
+          {
+            "label": "Ya. Bila $\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)$, maka $\\mathfrak{M} \\vDash \\psi(t)$, karena $\\forall x\\, \\psi(x) \\vDash \\psi(t)$.",
+            "nextId": "t7",
+            "insight": "Benar. Yang benar untuk semua benda benar pula untuk benda yang ditunjuk $t$. Tak perlu struktur baru, dan tak ada syarat pada $t$."
+          },
+          {
+            "label": "Hanya bila $t$ belum muncul di cabang.",
+            "nextId": "t7",
+            "insight": "Syarat itu tidak diperlukan di sini. $\\forall x\\, \\psi(x) \\vDash \\psi(t)$ berlaku untuk setiap term tertutup $t$, baru atau lama."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sekarang aturan $\\mathbb{F}\\forall$: dari $\\mathbb{F}\\,\\forall x\\, \\psi(x)$ kita menambah $\\mathbb{F}\\psi(a)$, dengan $a$ yang tidak muncul di cabang. Bila $\\mathfrak{M}$ memenuhi cabang lama, apakah $\\mathfrak{M}$ pasti memenuhi $\\mathbb{F}\\psi(a)$?",
+        "choices": [
+          {
+            "label": "Belum tentu. $\\mathfrak{M}$ bisa saja menafsirkan $a$ sebagai benda yang memenuhi $\\psi$.",
+            "nextId": "t8",
+            "insight": "Benar sekali. $\\mathfrak{M}$ menjamin ada benda yang menggugurkan $\\psi$, tetapi tidak menjamin $a$ menunjuk benda itu."
+          },
+          {
+            "label": "Pasti, karena $\\forall x\\, \\psi(x)$ salah di $\\mathfrak{M}$.",
+            "nextId": "t8",
+            "insight": "Salahnya $\\forall x\\, \\psi(x)$ hanya berarti ada saksi. Konstanta $a$ di $\\mathfrak{M}$ mungkin menunjuk benda lain, yang justru memenuhi $\\psi$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Lalu bagaimana kita menyelamatkan langkah induksi?",
+        "choices": [
+          {
+            "label": "Ambil penugasan $s$ dengan $\\mathfrak{M}, s \\nvDash \\psi(x)$, lalu bentuk $\\mathfrak{M}'$ yang sama dengan $\\mathfrak{M}$ kecuali $a^{\\mathfrak{M}'} = s(x)$.",
+            "nextId": "t9",
+            "insight": "Itulah jalannya: nama segar diarahkan ke saksi. Struktur baru $\\mathfrak{M}'$ akan memenuhi cabang yang diperluas."
+          },
+          {
+            "label": "Ganti aturannya supaya tidak memakai konstanta.",
+            "nextId": "t9",
+            "insight": "Aturannya tidak perlu diubah. Yang kita ubah adalah struktur saksinya: bentuk $\\mathfrak{M}'$ yang menafsirkan $a$ sebagai benda yang menggugurkan $\\psi$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Apakah $\\mathfrak{M}'$ masih memenuhi formula bertanda lama di cabang?",
+        "choices": [
+          {
+            "label": "Ya, karena $a$ tidak muncul di cabang, jadi $\\mathfrak{M}$ dan $\\mathfrak{M}'$ sepakat tentang setiap simbol di kalimat-kalimat cabang; menurut ekstensionalitas, nilai kalimat itu tidak berubah.",
+            "nextId": "t10",
+            "insight": "Tepat. Lalu, karena $a$ juga tidak muncul di $\\psi(x)$, ekstensionalitas memberi $\\mathfrak{M}', s \\nvDash \\psi(x)$; proposisi substitusi memberi $\\mathfrak{M}', s \\nvDash \\psi(a)$; dan karena $\\psi(a)$ kalimat, $\\mathfrak{M}' \\nvDash \\psi(a)$."
+          },
+          {
+            "label": "Belum tentu, sebab kita mengubah struktur.",
+            "nextId": "t10",
+            "insight": "Kita hanya mengubah tafsiran satu simbol, $a$, dan simbol itu tidak muncul di cabang. Ekstensionalitas menjamin kalimat yang tidak memuat $a$ bernilai sama di $\\mathfrak{M}$ dan $\\mathfrak{M}'$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bayangkan seseorang melanggar syarat variabel eigen: cabangnya sudah memuat $\\mathbb{T}R(a)$, lalu dari $\\mathbb{F}\\,\\forall x\\, R(x)$ ia menulis $\\mathbb{F}R(a)$ dengan $a$ yang sama. Di mana bukti kita patah?",
+        "choices": [
+          {
+            "label": "Di langkah ekstensionalitas: menggeser $a$ ke benda yang tidak memenuhi $R$ membuat $\\mathbb{T}R(a)$ tidak lagi dipenuhi.",
+            "nextId": "t11",
+            "insight": "Benar. Itu sebabnya tanpa syarat variabel eigen tablo bisa tertutup untuk himpunan terpenuhkan seperti $\\{\\mathbb{T}\\,\\exists x\\, R(x), \\mathbb{F}\\,\\forall x\\, R(x)\\}$."
+          },
+          {
+            "label": "Tidak patah; buktinya tetap berlaku.",
+            "nextId": "t11",
+            "insight": "Ia patah. Struktur dengan satu benda retak dan satu benda utuh memenuhi $\\mathbb{T}\\,\\exists x\\, R(x)$ dan $\\mathbb{F}\\,\\forall x\\, R(x)$, tetapi tak ada struktur yang memenuhi $\\mathbb{T}R(a)$ dan $\\mathbb{F}R(a)$ sekaligus."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dan aturan yang membelah, seperti $\\mathbb{F}\\land$ atau aturan potong? Apakah kedua cabang baru harus terpenuhkan?",
+        "choices": [
+          {
+            "label": "Tidak. Cukup satu, karena tablo terpenuhkan bila paling sedikit satu cabangnya terpenuhkan.",
+            "nextId": "t12",
+            "insight": "Benar. Untuk potong: $\\mathfrak{M} \\vDash \\psi$ atau $\\mathfrak{M} \\nvDash \\psi$, jadi $\\mathfrak{M}$ memenuhi cabang $\\mathbb{T}\\psi$ atau cabang $\\mathbb{F}\\psi$."
+          },
+          {
+            "label": "Ya, keduanya harus.",
+            "nextId": "t12",
+            "insight": "Itu terlalu berat dan biasanya salah: bila $\\mathfrak{M} \\nvDash \\psi \\land \\chi$ karena $\\psi$ salah, $\\chi$ bisa saja benar. Cukup satu cabang yang terpenuhkan."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Satu pertanyaan terakhir. Tablo kita tak pernah menutup semua cabang untuk himpunan yang terpenuhkan. Apakah itu berarti setiap himpunan yang tak terpenuhkan pasti punya tablo tertutup?",
+        "choices": [
+          {
+            "label": "Belum. Itu arah sebaliknya, teorema kelengkapan, yang dibuktikan tersendiri.",
+            "nextId": "t13",
+            "insight": "Benar. Kesehatan menjamin tablo tidak menurunkan terlalu banyak; kelengkapan menjamin ia tidak menurunkan terlalu sedikit."
+          },
+          {
+            "label": "Ya, itu sama saja.",
+            "nextId": "t13",
+            "insight": "Tidak sama. Kesehatan berkata: tertutup berarti tak terpenuhkan. Arah sebaliknya adalah pernyataan yang lain, teorema kelengkapan."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang jaminan yang membuat setiap tablo berkuantor layak dipercaya. Kita memberi arti pada tanda di sebuah struktur. Kita melihat bahwa cabang tertutup tak terpenuhkan, bahwa aturan penghubung dan aturan $\\mathbb{T}\\forall$ serta $\\mathbb{F}\\exists$ dilayani struktur yang sama, dan bahwa aturan $\\mathbb{F}\\forall$ serta $\\mathbb{T}\\exists$ dilayani struktur baru yang mengarahkan nama segar ke saksinya. Lewat induksi, tablo tertutup hanya tumbuh dari himpunan yang tak terpenuhkan. Akibatnya, setiap teorema tablo valid, setiap keterturunan membawa konsekuensi semantik, dan setiap himpunan yang punya model konsisten. Malam ini, bila engkau melihat sebilah gangsa bergetar nila, ingatlah bahwa satu bilah yang sumbang tidak membuat gamelan mustahil; beri ia nama yang baru, dan pande akan menemukannya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Luh Sekar · Kapur & Kuantor",
+    "authorHandle": "@luhsekar_tihingan",
+    "authorBio": "Mahasiswi informatika di Bukit Jimbaran, cucu pande gamelan dari Tihingan. Suka ombak gangsa, tipat cantok, dan bukti yang tidak menyembunyikan langkah.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Kemarin kakekku menolak pesanan gong kebyar sebuah sekaa karena “tidak bisa dibuat”. Ketua sekaanya tersinggung. Aku jadi kepikiran tugasku: kalau TABLO bilang tidak mungkin, boleh dipercaya nggak? Utas 🧵",
+        "likes": "804",
+        "reposts": "176"
+      },
+      {
+        "index": 2,
+        "text": "1/ Tablo = pohon formula BERTANDA. $\\mathbb{T}\\varphi$ minta $\\varphi$ benar, $\\mathbb{F}\\varphi$ minta $\\varphi$ salah. Di orde pertama yang menilai adalah STRUKTUR: domain benda plus tafsiran tiap nama dan relasi.",
+        "formula": "\\mathfrak{M} \\text{ memenuhi } \\mathbb{T}\\varphi \\iff \\mathfrak{M} \\vDash \\varphi, \\qquad \\mathfrak{M} \\text{ memenuhi } \\mathbb{F}\\varphi \\iff \\mathfrak{M} \\nvDash \\varphi",
+        "likes": "412",
+        "reposts": "81"
+      },
+      {
+        "index": 3,
+        "text": "2/ Teoremanya: kalau $\\Gamma$ punya tablo TERTUTUP, $\\Gamma$ TAK TERPENUHKAN. Nggak ada struktur, sebesar apa pun, yang menuruti semua asumsinya. Ini yang disebut SEHAT (sound).",
+        "formula": "\\Gamma \\text{ punya tablo tertutup} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}",
+        "likes": "533",
+        "reposts": "112",
+        "reply": {
+          "handle": "@gedearsana_sekaagong",
+          "displayName": "Bli Gede Arsana",
+          "time": "3 jam lalu",
+          "text": "Saya ketua sekaa yang ditolak itu. Ternyata dua catatan kami memang bertabrakan. Mohon maaf, Pekak."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Buktinya induksi: setiap aturan membawa tablo yang punya cabang terpenuhkan ke tablo yang masih punya cabang terpenuhkan. Cabang tertutup jelas tak terpenuhkan. Jadi tablo tertutup nggak mungkin tumbuh dari asumsi yang terpenuhkan. Aturan penghubung? Sama persis kayak versi proposisional.",
+        "likes": "297",
+        "reposts": "49"
+      },
+      {
+        "index": 5,
+        "text": "4/ Aturan $\\mathbb{T}\\forall$ gampang: kalau semua benda memenuhi $\\psi$, benda bernama $t$ juga. Struktur lama tetap jalan. Yang bikin aku begadang: $\\mathbb{F}\\forall$. Dari $\\mathbb{F}\\,\\forall x\\, \\psi(x)$ kita tulis $\\mathbb{F}\\psi(a)$ dengan $a$ SEGAR. Tapi struktur lama bisa aja nafsirin $a$ sebagai benda yang memenuhi $\\psi$!",
+        "formula": "\\mathbb{F}\\,\\forall x\\, \\psi(x) \\;\\to\\; \\mathbb{F}\\psi(a), \\quad a \\text{ tidak muncul di cabang}",
+        "likes": "389",
+        "reposts": "77",
+        "reply": {
+          "handle": "@kadek_gerinda",
+          "displayName": "Kadek",
+          "time": "3 jam lalu",
+          "text": "Terus jawabannya apa? Aku cuma lihat Pekak nulis kapur.",
+          "nestedReply": {
+            "handle": "@luhsekar_tihingan",
+            "displayName": "Luh Sekar",
+            "time": "3 jam lalu",
+            "text": "Nah itu jawabannya, Dek. Pekak nulis nama baru TEPAT di bilah yang sumbang. Lihat post berikutnya 👇"
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Solusinya: bangun struktur BARU $\\mathfrak{M}'$, sama persis dengan yang lama, kecuali $a$ sekarang menunjuk saksi yang menggugurkan $\\psi$. Karena $a$ belum muncul di cabang, kalimat lama nggak berubah nilai (ekstensionalitas). Dan $\\psi(a)$ salah di $\\mathfrak{M}'$ (substitusi). Selesai.",
+        "formula": "\\mathfrak{M}' = \\mathfrak{M} \\text{ kecuali } a^{\\mathfrak{M}'} = s(x), \\quad \\mathfrak{M}, s \\nvDash \\psi(x)",
+        "likes": "461",
+        "reposts": "98"
+      },
+      {
+        "index": 7,
+        "text": "6/ Dan inilah kenapa syarat variabel eigen WAJIB. Kalau $a$ udah dipakai (misal ada $\\mathbb{T}R(a)$), menggeser artinya ngerusak catatan lama. Tablo bisa tertutup buat $\\{\\mathbb{T}\\,\\exists x\\, R(x), \\mathbb{F}\\,\\forall x\\, R(x)\\}$, padahal dunia dengan satu bilah retak dan satu utuh memenuhinya. Tidak sehat!",
+        "likes": "356",
+        "reposts": "70"
+      },
+      {
+        "index": 8,
+        "text": "7/ Hasil akhirnya tiga: kalau $\\vdash \\varphi$ maka $\\varphi$ valid; kalau $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$; kalau $\\Gamma$ punya model, $\\Gamma$ konsisten. Kebalikannya (kelengkapan) itu cerita lain. Sekarang aku mau tidur. Gangsa di pekarangan udah emas semua kecuali satu. 🌙",
+        "formula": "\\vdash \\varphi \\Rightarrow \\vDash \\varphi, \\quad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi, \\quad \\Gamma \\text{ terpenuhkan} \\Rightarrow \\Gamma \\text{ konsisten}",
+        "likes": "640",
+        "reposts": "133"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari bale pelarasan di Tihingan.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Pemeriksa dipercaya bukan karena banyak yang ia kabulkan, melainkan karena tak ada yang mungkin yang pernah ia tolak.",
+        "resonance": "Kesehatan: sistem derivasi tidak menurunkan hal yang sebenarnya tidak berlaku."
+      },
+      {
+        "number": "02",
+        "text": "Tanda bukan bagian dari kalimat; tanda adalah permintaan yang menunggu dikabulkan sebuah dunia.",
+        "resonance": "$\\mathfrak{M}$ memenuhi $\\mathbb{T}\\varphi$ bila $\\mathfrak{M} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ bila $\\mathfrak{M} \\nvDash \\varphi$."
+      },
+      {
+        "number": "03",
+        "text": "Yang diwariskan dari langkah ke langkah bukan dunia yang sama, melainkan janji bahwa masih ada dunia.",
+        "resonance": "Langkah induksi menjaga keterpenuhan cabang; struktur saksinya boleh berganti."
+      },
+      {
+        "number": "04",
+        "text": "Yang benar bagi semua tak butuh dunia baru untuk benar bagi yang bernama.",
+        "resonance": "Kasus $\\mathbb{T}\\forall$: $\\forall x\\, \\psi(x) \\vDash \\psi(t)$, struktur lama tetap bekerja."
+      },
+      {
+        "number": "05",
+        "text": "Bila tidak semua benar, jangan menebak siapa yang salah; beri nama baru, lalu arahkan nama itu kepadanya.",
+        "resonance": "Kasus $\\mathbb{F}\\forall$: $\\mathfrak{M}'$ dengan $a^{\\mathfrak{M}'} = s(x)$, saksi yang menggugurkan $\\psi$."
+      },
+      {
+        "number": "06",
+        "text": "Nama baru boleh menunjuk ke mana saja justru karena belum ada yang bergantung padanya.",
+        "resonance": "Ekstensionalitas: $a$ tidak muncul di cabang, jadi menggeser tafsiran $a$ tidak mengubah nilai kalimat lama."
+      },
+      {
+        "number": "07",
+        "text": "Memindahkan nama lama adalah cara tercepat membuat masa lalu berdusta.",
+        "resonance": "Tanpa syarat variabel eigen, tablo bisa tertutup untuk himpunan yang terpenuhkan."
+      },
+      {
+        "number": "08",
+        "text": "Pohon yang tak pernah menyilang dunia yang mungkin belum tentu menemukan setiap dunia yang mungkin.",
+        "resonance": "Kesehatan tidak sama dengan kelengkapan: tertutup berarti tak terpenuhkan, tetapi kebalikannya teorema lain."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Empat Puluh Perangkat dan Satu Nama yang Belum Dipakai",
+    "subtitle": "Catatan batin seorang pande gamelan tua di bale pelarasan Tihingan, dari siang ketika ketua sekaa datang dengan map plastik sampai malam ketika bilah-bilah di pekarangan menyala hampir seluruhnya emas.",
+    "paragraphs": [
+      "Map plastik itu lagi, biru, sudutnya sobek, dan Gede sudah yakin betul isinya benar karena mereka rapat tiga malam, tiga malam, seolah lama rapat bisa membuat dua kalimat berhenti bertabrakan, ada bilah dari gong tua dan tidak ada bilah dari perunggu lama, padahal gong tua itu perunggu lama, aku ingat gong itu, dipukul waktu aku masih kecil di banjar sebelah, suaranya agak pecah di ujung, dan kalau sekarang aku bilang tidak bisa dibuat Gede akan pulang dengan muka merah, tapi lebih baik muka merah daripada aku bilang bisa lalu menempa sesuatu yang tak mungkin, empat puluh perangkat sudah lewat tanganku dan tak sekali pun aku menolak yang bisa dibuat, itu satu-satunya yang kupegang.",
+      "Sekar bertanya bagaimana aku tahu kapan boleh menyilang, dan aku tak pernah memikirkannya seperti itu, aku cuma bertanya di setiap baris, tadi masih ada gamelan yang cocok, sekarang masih ada, begitu saja, seperti mendengar ombak dua bilah berpasangan, kalau ombaknya hilang di tengah kau tahu ada yang meleset, dan anak itu menulis huruf-huruf yang melengkung seperti kail dan garpu terbalik, katanya garpu terbalik itu berarti semua, dan yang satu lagi, huruf E menghadap ke belakang, berarti ada, lucu juga, garpu terbalik untuk semua, mungkin karena semua bilah tergantung di pelawah seperti garpu di rak, entahlah, yang ia tanyakan adalah soal nama, kenapa aku selalu bertanya kepada Kadek nama apa yang belum kita pakai.",
+      "Karena nama yang sudah dipakai sudah punya catatan, itu saja, dua tahun lalu Kadek menulis si Anyar dua kali, sekali di bilah retak dan sekali di bilah utuh, dan catatan pagi jadi berbohong pada catatan sore, dan pohonnya tersilang padahal perangkatnya ada di depan mata, retak satu, utuh satu, bisa dipegang, sejak itu aku selalu bertanya dulu, dan Sekar bilang di bukunya pertanyaan itu ada namanya, syarat eigen-sesuatu, katanya justru itu yang membuat pohonku jujur, karena kalau namanya baru aku boleh menuliskannya tepat di bilah yang sumbang tanpa membuat catatan lain berubah, ya tentu saja, kapur kan tidak menempel di catatan, kapur menempel di perunggu, dan malam ini dari tangga bale kulihat tikar di pekarangan menyala emas hampir di semua tempat, nila di beberapa yang menunggu kikirku besok pagi, dan di bilah paling ujung masih ada sisa tulisan kapur itu, si Anyar, biar saja dulu, besok kuhapus."
+    ]
+  },
+  "song": {
+    "title": "Si Anyar",
+    "artist": "Sekaa Muda Tihingan",
+    "album": "Almanak Tablo Orde Pertama · Lagu Kesebelas",
+    "tempo": "104 BPM · Pop Bali berbalut gangsa",
+    "keySignature": "E Minor",
+    "coverImage": "/images/kesehatan-tablo-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F3E4A",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Bli datang membawa map yang biru,",
+          "Tiga malam rapat, katanya tak keliru,",
+          "Tapi dua catatan saling menabrak,",
+          "Pohon Pekak tersilang sampai ke ujung jejak."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Si Anyar, si Anyar, nama yang baru,",
+          "Ditulis tepat di bilah yang sendu,",
+          "Kalau tadi ada dunia yang setia,",
+          "Sesudah kapur pun ia tetap ada."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Semua selaras, katanya, tanda benar,",
+          "Maka yang bernama pun ikut berbinar,",
+          "Tak perlu dunia lain untuk itu,",
+          "Gamelan yang tadi masih tetap satu."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tapi bila semua bertanda salah,",
+          "Ada satu bilah yang masih gelisah,",
+          "Geser nama segar ke saksi yang sumbang,",
+          "Dunia kedua lahir, catatan lama tetap terang."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jangan pindahkan nama yang sudah tertulis,",
+          "Catatan pagi nanti ikut menangis,",
+          "Satu retak satu utuh, nyata di tangan,",
+          "Pohon yang curang menyilang kemungkinan."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Malam turun di dataran bilah,",
+          "Emas hampir di semua, nila sebilah,",
+          "Kalau pohon tersilang, memang tak ada ruang,",
+          "Kalau ada dunia, tak semua cabang hilang."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai pop Bali, genre yang hidup di radio-radio daerah dan panggung banjar, dengan lapisan gangsa dan reyong yang menjahit sela-sela vokal. Bait dinyanyikan pelan di atas petikan gitar, lalu pada reff masuk pola kotekan sederhana: dua gangsa bergantian mengisi ketukan, seperti dua bilah berpasangan yang menghasilkan ombak. Bait pertama menyanyikan pesanan yang ditolak dan cabang tertutup. Reff adalah langkah induksi dengan nama segar: bila tadi ada dunia yang cocok, sesudah kapur ditulis pun masih ada. Bait kedua kasus benar-semua yang tidak butuh dunia baru, bait ketiga kasus salah-semua yang membangun dunia kedua. Bridge adalah peringatan syarat variabel eigen, dan outro merangkum teorema kesehatan beserta kontraposisinya. Lagu ini rekaan; nama grupnya tidak merujuk kelompok yang ada."
+  },
+  "guidedImagery": {
+    "title": "Mendengarkan Bale Pelarasan",
+    "intro": "Duduklah dengan nyaman, punggung tegak tetapi santai, tangan di pangkuan. Kita akan berkunjung ke sebuah bale pelarasan di desa pande di Klungkung, mendengarkan bilah demi bilah, dan merasakan bagaimana sebuah nama baru bisa menemukan bilah yang sumbang tanpa mengganggu yang lain. Tarik napas pelan lewat hidung, hembuskan lewat mulut.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Siang di Pekarangan Pande",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di pintu sebuah pekarangan. Udara hangat, bau arang dari perapian tempa. Di atas tikar pandan, ratusan bilah perunggu dijajarkan rapi, berkilau seperti dataran kecil. Dari kejauhan terdengar palu memukul, berat dan teratur. Biarkan bunyinya mengendap di dadamu.",
+        "sensoryCue": "Rasakan hangat matahari di tengkuk, dan getaran palu yang samar sampai ke telapak kaki.",
+        "image": "/images/kesehatan-tablo-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bila sebuah tablo tertutup, bolehkah kita percaya bahwa tak ada struktur yang memenuhi asumsinya?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Emas dan Nila",
+        "durationSeconds": 35,
+        "prompt": "Masuklah ke bale. Di depanmu ada papan uji dengan sebarisan bilah gangsa. Satu per satu bilah dipukul pelan. Yang suaranya tepat memantulkan cahaya emas; satu yang meleset bergetar nila. Perhatikan: kalimat “semua bilah selaras” kini jelas salah, karena ada satu yang nila. Sebuah dunia menjawab sebuah permintaan.",
+        "sensoryCue": "Dengarkan ombak halus dari dua bilah berpasangan, naik turun seperti napasmu.",
+        "image": "/images/kesehatan-tablo-orde-pertama/section-laras.webp",
+        "conceptAnchor": "Struktur memenuhi $\\mathbb{F}\\,\\forall x\\, S(x)$ tepat ketika di domainnya ada benda yang tidak termasuk tafsiran $S$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Kapur di Ujung Jari",
+        "durationSeconds": 40,
+        "prompt": "Seorang pande tua memungut sepotong kapur. Ia bertanya pelan, nama apa yang belum pernah dipakai? Lalu ia menulis nama itu tepat di bilah yang bergetar nila, bukan di bilah lain. Rasakan betapa ringannya langkah itu: nama baru tak membebani siapa pun, karena belum ada catatan yang bergantung padanya.",
+        "sensoryCue": "Bayangkan debu kapur yang halus di ujung jarimu, dan dinginnya permukaan perunggu.",
+        "image": "/images/kesehatan-tablo-orde-pertama/section-kapur.webp",
+        "conceptAnchor": "Kasus $\\mathbb{F}\\forall$: struktur baru $\\mathfrak{M}'$ menafsirkan nama segar $a$ sebagai saksi, dan karena $a$ tidak muncul di cabang, kalimat lama tidak berubah nilai."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Nama yang Tidak Dipindah",
+        "durationSeconds": 40,
+        "prompt": "Lihat bilah lain di ujung tikar, yang sudah lama bernama. Bayangkan seseorang hendak memindahkan nama itu ke bilah yang sumbang. Rasakan sesuatu yang tidak nyaman, seperti nada yang terpeleset. Kembalikan nama itu ke tempatnya. Pilih nama yang baru. Rasakan ketenangan kembali.",
+        "sensoryCue": "Rasakan bahumu turun pelan ketika nama lama kembali ke tempatnya.",
+        "image": "/images/kesehatan-tablo-orde-pertama/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Syarat variabel eigen: tanpa nama segar, menggeser tafsiran merusak kalimat lama dan tablo bisa tertutup untuk himpunan yang terpenuhkan."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Dataran yang Menyala",
+        "durationSeconds": 45,
+        "prompt": "Malam turun. Dari tangga bale kau memandang pekarangan: bilah-bilah di atas tikar menyala emas hampir di semua tempat, seperti dataran kecil di bawah langit yang berserat kabut. Ingatlah: selama ada dunia yang menuruti semua permintaan, pohon catatan tak akan habis tersilang. Tarik napas dalam, hembuskan, dan bawa ketenangan itu pulang.",
+        "sensoryCue": "Rasakan udara malam yang lebih sejuk, dan cahaya emas yang hangat di matamu yang terpejam.",
+        "image": "/images/kesehatan-tablo-orde-pertama/section-dataran.webp",
+        "conceptAnchor": "Teorema Kesehatan: bila $\\Gamma$ terpenuhkan, tak ada tablo tertutup untuknya; maka setiap himpunan yang punya model konsisten."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang kesehatan tablo orde pertama: dari arti sehat dan struktur yang memenuhi kalimat bertanda, apa yang baru dibanding versi proposisional, kasus kuantor dan struktur yang menggeser arti nama segar, jebakan syarat variabel eigen, penyelesaian latihan dari naskah, sampai ketiga akibat dan hubungannya dengan kelengkapan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa artinya tablo orde pertama itu sehat?",
+        "answer": "Sistem derivasi disebut sehat (sound) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Untuk tablo, bentuk utamanya adalah teorema kesehatan: bila himpunan formula bertanda $\\Gamma$ punya tablo tertutup, $\\Gamma$ tak terpenuhkan, yaitu tak ada struktur yang memenuhi semua anggotanya. Jadi tablo tak pernah berkata “mustahil” untuk asumsi yang sebenarnya bisa dipenuhi bersama di suatu struktur.",
+        "formula": "\\Gamma \\text{ punya tablo tertutup} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Kapan sebuah struktur memenuhi formula bertanda?",
+        "answer": "Struktur $\\mathfrak{M}$ memenuhi $\\mathbb{T}\\varphi$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ jika dan hanya jika $\\mathfrak{M} \\nvDash \\varphi$. $\\mathfrak{M}$ memenuhi himpunan $\\Gamma$ bila memenuhi setiap anggotanya. Karena formula bertanda di tablo selalu berupa kalimat, kita tak perlu menyebut penugasan variabel.",
+        "formula": "\\mathfrak{M} \\text{ memenuhi } \\mathbb{T}\\varphi \\iff \\mathfrak{M} \\vDash \\varphi, \\qquad \\mathfrak{M} \\text{ memenuhi } \\mathbb{F}\\varphi \\iff \\mathfrak{M} \\nvDash \\varphi"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa yang baru dibanding kesehatan tablo proposisional?",
+        "answer": "Dua hal. Pertama, valuasi diganti struktur, sehingga “tak terpenuhkan” kini berarti tak ada struktur apa pun, dengan domain berhingga atau tak hingga, yang memenuhi asumsi. Kedua, ada empat aturan kuantor. Dua di antaranya ($\\mathbb{T}\\forall$, $\\mathbb{F}\\exists$) dilayani struktur lama. Dua lainnya ($\\mathbb{F}\\forall$, $\\mathbb{T}\\exists$) memakai konstanta segar, dan untuk keduanya kita harus membangun struktur baru $\\mathfrak{M}'$. Kerangka induksinya sendiri tidak berubah."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa garis besar bukti teorema kesehatan?",
+        "answer": "Langkah pertama: cabang tertutup tak terpenuhkan, sebab tak ada struktur yang memenuhi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ sekaligus (atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$). Langkah kedua: setiap penerapan aturan pada tablo terpenuhkan menghasilkan tablo terpenuhkan. Karena setiap tablo tumbuh dari tablo awal berisi $\\Gamma$ dengan penerapan aturan satu demi satu, bila $\\Gamma$ terpenuhkan maka setiap tablo untuknya terpenuhkan, jadi tak mungkin tertutup."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\mathfrak{M}'$ dengan $a^{\\mathfrak{M}'} = s(x)$?",
+        "answer": "$\\mathfrak{M}'$ adalah struktur yang domainnya dan tafsiran semua simbolnya sama persis dengan $\\mathfrak{M}$, kecuali tafsiran konstanta $a$. Di $\\mathfrak{M}'$, $a$ menunjuk benda $s(x)$, yaitu benda yang ditugaskan penugasan $s$ kepada variabel $x$. Di kasus $\\mathbb{F}\\forall$, $s$ dipilih sehingga $\\mathfrak{M}, s \\nvDash \\psi(x)$, jadi $s(x)$ adalah saksi yang menggugurkan $\\psi$.",
+        "formula": "\\mathfrak{M}' = \\mathfrak{M} \\text{ kecuali } a^{\\mathfrak{M}'} = s(x)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\mathfrak{M}, s \\vDash \\psi(x)$ dengan $\\mathfrak{M} \\vDash \\psi(a)$?",
+        "answer": "$\\psi(x)$ punya variabel bebas $x$, jadi benar-salahnya di $\\mathfrak{M}$ bergantung pada benda yang ditugaskan kepada $x$; itulah gunanya $s$. $\\psi(a)$ adalah kalimat, tanpa variabel bebas, jadi benar-salahnya tidak bergantung pada penugasan. Proposisi substitusi menghubungkan keduanya: $\\mathfrak{M}, s \\vDash \\psi(a)$ jika dan hanya jika $\\psi(x)$ dipenuhi dengan penugasan yang mengirim $x$ ke $a^{\\mathfrak{M}}$.",
+        "formula": "\\mathfrak{M}, s \\vDash \\psi(a) \\iff \\mathfrak{M}, s[a^{\\mathfrak{M}}/x] \\vDash \\psi(x)"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu cabang terpenuhkan dan tablo terpenuhkan?",
+        "answer": "Sebuah cabang terpenuhkan bila himpunan formula bertanda di cabang itu terpenuhkan, yaitu ada satu struktur yang memenuhi semuanya. Sebuah tablo terpenuhkan bila paling sedikit satu cabangnya terpenuhkan. Kedua istilah ini hanya alat bantu di dalam bukti; tablo tertutup jelas tak terpenuhkan."
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Mengapa di kasus $\\mathbb{F}\\forall$ kita tidak bisa memakai struktur lama saja?",
+        "answer": "Struktur lama $\\mathfrak{M}$ sudah menafsirkan setiap konstanta di bahasa, termasuk $a$. Tafsiran itu dipilih tanpa memikirkan $\\psi$, jadi $a^{\\mathfrak{M}}$ bisa saja benda yang memenuhi $\\psi$. Dalam hal itu $\\mathfrak{M} \\vDash \\psi(a)$ dan $\\mathfrak{M}$ tidak memenuhi $\\mathbb{F}\\psi(a)$. Yang dijamin $\\mathfrak{M}$ hanyalah adanya saksi, bukan bahwa $a$ menunjuk saksi itu. Karena itu kita membangun $\\mathfrak{M}'$."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Bukankah mengganti struktur di tengah bukti itu curang?",
+        "answer": "Tidak. Yang dibuktikan langkah induksi adalah “ada struktur yang memenuhi cabang”, bukan “struktur yang sama memenuhi cabang”. Teorema kesehatan juga hanya bicara tentang ada atau tidaknya struktur. Selama setiap langkah menjamin keberadaan suatu struktur yang memenuhi cabang baru, induksinya sah, walaupun struktur saksinya berganti dari langkah ke langkah."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Mengapa $a$ harus tidak muncul di cabang? Bukankah cukup tidak muncul di $\\psi(x)$?",
+        "answer": "Tidak cukup. Bila $a$ muncul di formula bertanda lain di cabang, misalnya $\\mathbb{T}R(a)$, maka menggeser tafsiran $a$ bisa mengubah nilai formula itu, dan $\\mathfrak{M}'$ tak lagi memenuhi cabang lama. Contoh dari naskah: tanpa syarat ini, $\\{\\mathbb{T}\\,\\exists x\\, R(x), \\mathbb{F}\\,\\forall x\\, R(x)\\}$ yang terpenuhkan bisa mendapat tablo tertutup lewat $\\mathbb{T}R(a)$ dan $\\mathbb{F}R(a)$. Syarat “tidak muncul di cabang” sekaligus menjamin $a$ tidak muncul di $\\psi(x)$, sebab $\\mathbb{F}\\,\\forall x\\, \\psi(x)$ ada di cabang."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bila tablo saya masih terbuka, apakah himpunan asumsinya pasti terpenuhkan?",
+        "answer": "Teorema kesehatan tidak mengatakan itu. Ia hanya berkata: tertutup berarti tak terpenuhkan. Tablo bisa terbuka hanya karena belum selesai, atau karena kita belum menerapkan aturan yang tepat; di orde pertama, aturan $\\mathbb{T}\\forall$ bahkan bisa diterapkan berulang tanpa akhir. Hubungan antara cabang terbuka dan keterpenuhan adalah urusan teorema kelengkapan."
+      },
+      {
+        "id": "faq-12",
+        "category": "Analogi",
+        "question": "Apa hubungan kapur Pekak Lodra dengan bukti kesehatan?",
+        "answer": "Bilah-bilah satu perangkat gamelan adalah domain sebuah struktur, dan nama kapur adalah konstanta. Ketika catatan “semua bilah selaras” bertanda salah, Pekak menulis nama yang belum pernah dipakai, “si Anyar”, tepat di bilah yang sumbang. Itulah $\\mathfrak{M}'$: struktur yang sama dengan yang lama, kecuali nama segar kini menunjuk saksi. Karena nama itu baru, tak ada catatan lama yang berubah arti."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa yang salah ketika Kadek memakai nama “si Anyar” dua kali?",
+        "answer": "Nama itu sudah dipakai untuk bilah retak, dalam catatan “si Anyar retak”. Memakainya lagi untuk bilah utuh dari catatan “tidak semua bilah retak” sama dengan melanggar syarat variabel eigen. Hasilnya cabang tersilang padahal perangkat yang memenuhi semua catatan ada di depan mata. Dalam bahasa bukti: menggeser tafsiran $a$ merusak $\\mathbb{T}R(a)$, jadi langkah induksi patah."
+      },
+      {
+        "id": "faq-14",
+        "category": "Lanjutan",
+        "question": "Bagaimana menyelesaikan kasus $\\mathbb{F}\\lnot$ dan $\\mathbb{F}\\lor$ (latihan)?",
+        "answer": "Penyelesaian latihan, bukan bagian naskah. $\\mathbb{F}\\lnot$: cabang memuat $\\mathbb{F}\\lnot\\psi$ dan mendapat $\\mathbb{T}\\psi$. Bila $\\mathfrak{M}$ memenuhi cabang, $\\mathfrak{M} \\nvDash \\lnot\\psi$, jadi $\\mathfrak{M} \\vDash \\psi$, dan $\\mathfrak{M}$ memenuhi $\\mathbb{T}\\psi$. $\\mathbb{F}\\lor$: cabang memuat $\\mathbb{F}\\,\\psi \\lor \\chi$ dan mendapat $\\mathbb{F}\\psi$ dan $\\mathbb{F}\\chi$. Karena $\\mathfrak{M} \\nvDash \\psi \\lor \\chi$, maka $\\mathfrak{M} \\nvDash \\psi$ dan $\\mathfrak{M} \\nvDash \\chi$.",
+        "formula": "\\mathfrak{M} \\nvDash \\lnot\\psi \\Rightarrow \\mathfrak{M} \\vDash \\psi; \\qquad \\mathfrak{M} \\nvDash \\psi \\lor \\chi \\Rightarrow \\mathfrak{M} \\nvDash \\psi \\text{ dan } \\mathfrak{M} \\nvDash \\chi"
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Bagaimana menyelesaikan kasus $\\mathbb{T}\\lor$ dan $\\mathbb{T}{\\to}$ (latihan)?",
+        "answer": "Penyelesaian latihan, bukan bagian naskah. $\\mathbb{T}\\lor$ membelah cabang menjadi $\\mathbb{T}\\psi$ dan $\\mathbb{T}\\chi$. Karena $\\mathfrak{M} \\vDash \\psi \\lor \\chi$, maka $\\mathfrak{M} \\vDash \\psi$ (cabang kiri terpenuhi) atau $\\mathfrak{M} \\vDash \\chi$ (cabang kanan). $\\mathbb{T}{\\to}$ membelah cabang menjadi $\\mathbb{F}\\psi$ dan $\\mathbb{T}\\chi$. Karena $\\mathfrak{M} \\vDash \\psi \\to \\chi$, maka $\\mathfrak{M} \\nvDash \\psi$ (cabang kiri) atau $\\mathfrak{M} \\vDash \\chi$ (cabang kanan).",
+        "formula": "\\mathfrak{M} \\vDash \\psi \\to \\chi \\Rightarrow \\mathfrak{M} \\nvDash \\psi \\text{ atau } \\mathfrak{M} \\vDash \\chi"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana menyelesaikan kasus $\\mathbb{T}\\exists$ (latihan)?",
+        "answer": "Penyelesaian latihan, bukan bagian naskah, meniru kasus $\\mathbb{F}\\forall$. Cabang $\\Gamma$ memuat $\\mathbb{T}\\,\\exists x\\, \\psi(x)$ dan mendapat $\\mathbb{T}\\psi(a)$, $a$ tidak muncul di $\\Gamma$. Karena $\\mathfrak{M} \\vDash \\exists x\\, \\psi(x)$, ada penugasan $s$ dengan $\\mathfrak{M}, s \\vDash \\psi(x)$. Bentuk $\\mathfrak{M}'$ sama dengan $\\mathfrak{M}$ kecuali $a^{\\mathfrak{M}'} = s(x)$. Ekstensionalitas untuk kalimat: $\\mathfrak{M}'$ memenuhi $\\Gamma$. Ekstensionalitas: $\\mathfrak{M}', s \\vDash \\psi(x)$. Substitusi: $\\mathfrak{M}', s \\vDash \\psi(a)$. Karena $\\psi(a)$ kalimat, $\\mathfrak{M}' \\vDash \\psi(a)$.",
+        "formula": "\\mathfrak{M}, s \\vDash \\psi(x) \\;\\Rightarrow\\; \\mathfrak{M}', s \\vDash \\psi(x) \\;\\Rightarrow\\; \\mathfrak{M}' \\vDash \\psi(a)"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana menyelesaikan kasus $\\mathbb{F}\\exists$ (latihan)?",
+        "answer": "Penyelesaian latihan, bukan bagian naskah, meniru kasus $\\mathbb{T}\\forall$. Cabang memuat $\\mathbb{F}\\,\\exists x\\, \\psi(x)$ dan mendapat $\\mathbb{F}\\psi(t)$ untuk term tertutup $t$. Di bab Sintaks dan Semantik sudah dibuktikan $\\psi(t) \\vDash \\exists x\\, \\psi(x)$. Jadi bila $\\mathfrak{M} \\vDash \\psi(t)$, maka $\\mathfrak{M} \\vDash \\exists x\\, \\psi(x)$. Kontraposisinya: karena $\\mathfrak{M} \\nvDash \\exists x\\, \\psi(x)$, maka $\\mathfrak{M} \\nvDash \\psi(t)$, dan struktur lama memenuhi $\\mathbb{F}\\psi(t)$.",
+        "formula": "\\psi(t) \\vDash \\exists x\\, \\psi(x) \\;\\Longrightarrow\\; \\big(\\mathfrak{M} \\nvDash \\exists x\\, \\psi(x) \\Rightarrow \\mathfrak{M} \\nvDash \\psi(t)\\big)"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan bahwa setiap teorema tablo valid?",
+        "answer": "Bila $\\vdash \\varphi$, ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi\\}$. Menurut teorema kesehatan, $\\{\\mathbb{F}\\varphi\\}$ tak terpenuhkan: tak ada struktur $\\mathfrak{M}$ dengan $\\mathfrak{M} \\nvDash \\varphi$. Jadi $\\mathfrak{M} \\vDash \\varphi$ untuk setiap struktur $\\mathfrak{M}$, yang berarti $\\varphi$ valid. Contoh: $\\vdash \\forall x\\, \\varphi(x) \\to \\varphi(c)$, maka kalimat itu benar di setiap struktur.",
+        "formula": "\\vdash \\varphi \\Rightarrow \\vDash \\varphi"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana dengan $\\Gamma$ yang tak berhingga dalam akibat $\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$?",
+        "answer": "Tak masalah. Definisi $\\Gamma \\vdash \\varphi$ hanya meminta sejumlah berhingga $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dengan tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Teorema kesehatan diterapkan pada himpunan berhingga itu. Bila $\\mathfrak{M} \\vDash \\Gamma$, khususnya $\\mathfrak{M} \\vDash \\psi_i$ untuk semua $i$, jadi $\\mathfrak{M}$ tak mungkin membuat $\\varphi$ salah."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apakah kebalikan teorema kesehatan juga berlaku, dan bagaimana dengan identitas?",
+        "answer": "Kebalikannya, yaitu setiap himpunan tak terpenuhkan punya tablo tertutup, memang berlaku untuk tablo, tetapi itu teorema lain: teorema kelengkapan, dengan bukti yang jauh lebih panjang. Kesehatan menjamin tablo tidak menurunkan terlalu banyak; kelengkapan menjamin ia tidak menurunkan terlalu sedikit. Untuk bahasa dengan identitas, aturan identitas juga harus diperiksa; itu dikerjakan di bagian Kesehatan dengan Identitas."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang kesehatan tablo, versi orde pertama: mengapa kesehatan penting, tiga sifat yang ingin dijamin, definisi struktur yang memenuhi formula bertanda, teorema kesehatan beserta buktinya untuk setiap aturan yang dikerjakan naskah (termasuk aturan $\\mathbb{T}\\forall$ dan $\\mathbb{F}\\forall$), latihan untuk kasus yang tersisa, dan tiga akibatnya. Sesudahnya ada catatan tambahan yang ditandai: hasil-hasil bab Sintaks dan Semantik yang dirujuk bukti, penyelesaian latihan kuantor, contoh-contoh, mengapa syarat variabel eigen perlu, serta perbedaan kesehatan dan kelengkapan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Kesehatan",
+        "body": "Sebuah sistem derivasi, seperti tablo, disebut sehat bila ia tidak dapat menurunkan hal-hal yang sebenarnya tidak berlaku. Jadi kesehatan adalah semacam jaminan keamanan untuk sistem derivasi. Tergantung sifat teori bukti mana yang dibicarakan, kita ingin tahu, misalnya, bahwa (1) setiap $\\varphi$ yang terturunkan adalah valid; (2) bila sebuah kalimat terturunkan dari kalimat-kalimat lain, ia juga konsekuensi dari kalimat-kalimat itu; (3) bila sebuah himpunan kalimat tak konsisten, himpunan itu tak terpenuhkan. Ini sifat-sifat penting sebuah sistem derivasi. Bila salah satunya tidak berlaku, sistem derivasinya cacat: ia akan menurunkan terlalu banyak. Karena itu, membuktikan kesehatan sebuah sistem derivasi adalah hal yang sangat penting."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Lewat Tablo Tertutup",
+        "body": "Karena semua sifat teori bukti ini didefinisikan lewat tablo tertutup dari satu jenis atau jenis lain, membuktikan (1) sampai (3) menuntut kita membuktikan sesuatu tentang sifat semantik tablo tertutup. Pertama kita akan mendefinisikan apa artinya sebuah formula bertanda dipenuhi di sebuah struktur, lalu menunjukkan bahwa bila sebuah tablo tertutup, tak ada struktur yang memenuhi semua asumsinya. (1) sampai (3) lalu menyusul sebagai akibat dari hasil ini."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Memenuhi Formula Bertanda",
+        "body": "Sebuah struktur $\\mathfrak{M}$ memenuhi formula bertanda $\\mathbb{T}\\varphi$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ jika dan hanya jika $\\mathfrak{M} \\nvDash \\varphi$. $\\mathfrak{M}$ memenuhi himpunan formula bertanda $\\Gamma$ jika dan hanya jika ia memenuhi setiap $\\mathbb{S}\\varphi \\in \\Gamma$. $\\Gamma$ terpenuhkan bila ada struktur yang memenuhinya, dan tak terpenuhkan bila tidak ada.",
+        "formula": "\\mathfrak{M} \\text{ memenuhi } \\mathbb{T}\\varphi \\iff \\mathfrak{M} \\vDash \\varphi, \\qquad \\mathfrak{M} \\text{ memenuhi } \\mathbb{F}\\varphi \\iff \\mathfrak{M} \\nvDash \\varphi"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema (Kesehatan)",
+        "body": "Bila $\\Gamma$ punya tablo tertutup, maka $\\Gamma$ tak terpenuhkan.",
+        "formula": "\\Gamma \\text{ punya tablo tertutup} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Gagasan Utama",
+        "body": "Sebut sebuah cabang tablo terpenuhkan bila himpunan formula bertanda di cabang itu terpenuhkan, dan sebut sebuah tablo terpenuhkan bila ia memuat paling sedikit satu cabang yang terpenuhkan. Kita tunjukkan: memperluas tablo yang terpenuhkan dengan salah satu aturan inferensi selalu menghasilkan tablo yang terpenuhkan. Ini membuktikan teoremanya: setiap tablo tertutup dihasilkan dengan menerapkan aturan inferensi pada tablo yang hanya berisi asumsi dari $\\Gamma$. Jadi bila $\\Gamma$ terpenuhkan, setiap tablo untuknya terpenuhkan. Tetapi tablo tertutup jelas tak terpenuhkan: tak ada struktur yang dapat memenuhi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ sekaligus, dan tak ada pula yang dapat memenuhi $\\mathbb{F}\\top$ atau $\\mathbb{T}\\bot$. Jadi setiap cabang tertutup tak terpenuhkan."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Cabang yang Dikenai Aturan",
+        "body": "Misalkan kita punya tablo terpenuhkan, yaitu tablo dengan paling sedikit satu cabang terpenuhkan. Menerapkan aturan inferensi menambah formula bertanda pada sebuah cabang, atau membelah sebuah cabang menjadi dua. Bila tablo punya cabang terpenuhkan yang tidak diperluas oleh penerapan aturan itu, cabang tersebut tetap terpenuhkan di tablo yang diperluas, jadi tablo yang diperluas terpenuhkan. Maka kita hanya perlu memeriksa kasus ketika aturan diterapkan pada cabang yang terpenuhkan. Misalkan $\\Gamma$ himpunan formula bertanda pada cabang itu, dan kecuali untuk aturan potong, misalkan $\\mathbb{S}\\varphi \\in \\Gamma$ formula bertanda yang dikenai aturan. Bila aturannya tidak membelah cabang, kita harus menunjukkan bahwa cabang yang diperluas, yaitu $\\Gamma$ bersama kesimpulan aturan, masih terpenuhkan. Bila aturannya membelah cabang, kita harus menunjukkan bahwa paling sedikit satu dari dua cabang hasilnya terpenuhkan."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Aturan Penghubung yang Tidak Membelah",
+        "body": "1. Cabang diperluas dengan $\\mathbb{T}\\lnot$ pada $\\mathbb{T}\\lnot\\psi \\in \\Gamma$. Cabang yang diperluas memuat $\\Gamma \\cup \\{\\mathbb{F}\\psi\\}$. Misalkan $\\mathfrak{M} \\vDash \\Gamma$. Khususnya $\\mathfrak{M} \\vDash \\lnot\\psi$. Jadi $\\mathfrak{M} \\nvDash \\psi$, yaitu $\\mathfrak{M}$ memenuhi $\\mathbb{F}\\psi$.\n2. Cabang diperluas dengan $\\mathbb{F}\\lnot$ pada $\\mathbb{F}\\lnot\\psi \\in \\Gamma$: latihan.\n3. Cabang diperluas dengan $\\mathbb{T}\\land$ pada $\\mathbb{T}\\,\\psi \\land \\chi \\in \\Gamma$, yang menghasilkan dua formula bertanda baru, $\\mathbb{T}\\psi$ dan $\\mathbb{T}\\chi$. Misalkan $\\mathfrak{M} \\vDash \\Gamma$, khususnya $\\mathfrak{M} \\vDash \\psi \\land \\chi$. Maka $\\mathfrak{M} \\vDash \\psi$ dan $\\mathfrak{M} \\vDash \\chi$, jadi $\\mathfrak{M}$ memenuhi $\\mathbb{T}\\psi$ dan $\\mathbb{T}\\chi$.\n4. Cabang diperluas dengan $\\mathbb{F}\\lor$ pada $\\mathbb{F}\\,\\psi \\lor \\chi \\in \\Gamma$: latihan.\n5. Cabang diperluas dengan $\\mathbb{F}{\\to}$ pada $\\mathbb{F}\\,\\psi \\to \\chi \\in \\Gamma$, menghasilkan $\\mathbb{T}\\psi$ dan $\\mathbb{F}\\chi$. Misalkan $\\mathfrak{M} \\vDash \\Gamma$, khususnya $\\mathfrak{M} \\nvDash \\psi \\to \\chi$. Maka $\\mathfrak{M} \\vDash \\psi$ dan $\\mathfrak{M} \\nvDash \\chi$, jadi $\\mathfrak{M}$ memenuhi $\\mathbb{T}\\psi$ dan $\\mathbb{F}\\chi$."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Aturan Benar-Semua",
+        "body": "6. Cabang diperluas dengan $\\mathbb{T}\\forall$ pada $\\mathbb{T}\\,\\forall x\\, \\psi(x) \\in \\Gamma$. Hasilnya formula bertanda baru $\\mathbb{T}\\psi(t)$ di cabang. Misalkan $\\mathfrak{M} \\vDash \\Gamma$, khususnya $\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)$. Menurut proposisi di bab Sintaks dan Semantik bahwa $\\forall x\\, \\psi(x) \\vDash \\psi(t)$ untuk term tertutup $t$, kita peroleh $\\mathfrak{M} \\vDash \\psi(t)$. Jadi $\\mathfrak{M}$ memenuhi $\\mathbb{T}\\psi(t)$.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\psi(x) \\Rightarrow \\mathfrak{M} \\vDash \\psi(t)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Aturan Salah-Semua",
+        "body": "7. Cabang diperluas dengan $\\mathbb{F}\\forall$ pada $\\mathbb{F}\\,\\forall x\\, \\psi(x) \\in \\Gamma$. Hasilnya formula bertanda baru $\\mathbb{F}\\psi(a)$, dengan $a$ konstanta yang tidak muncul di $\\Gamma$. Karena $\\Gamma$ terpenuhkan, ada $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\Gamma$, khususnya $\\mathfrak{M} \\nvDash \\forall x\\, \\psi(x)$. Kita harus menunjukkan bahwa $\\Gamma \\cup \\{\\mathbb{F}\\psi(a)\\}$ terpenuhkan. Untuk itu kita definisikan $\\mathfrak{M}'$ yang cocok sebagai berikut.\nMenurut proposisi tentang keterpenuhan kuantor, $\\mathfrak{M} \\nvDash \\forall x\\, \\psi(x)$ jika dan hanya jika untuk suatu $s$, $\\mathfrak{M}, s \\nvDash \\psi(x)$. Sekarang misalkan $\\mathfrak{M}'$ sama persis dengan $\\mathfrak{M}$, kecuali $a^{\\mathfrak{M}'} = s(x)$. Menurut ekstensionalitas untuk kalimat, untuk setiap $\\mathbb{T}\\chi \\in \\Gamma$, $\\mathfrak{M}' \\vDash \\chi$, dan untuk setiap $\\mathbb{F}\\chi \\in \\Gamma$, $\\mathfrak{M}' \\nvDash \\chi$, karena $a$ tidak muncul di $\\Gamma$.\nMenurut ekstensionalitas, $\\mathfrak{M}', s \\nvDash \\psi(x)$. Menurut proposisi substitusi, $\\mathfrak{M}', s \\nvDash \\psi(a)$. Karena $\\psi(a)$ kalimat, menurut proposisi bahwa kalimat benar di sebuah struktur tepat ketika ia dipenuhi dengan penugasan apa saja, $\\mathfrak{M}' \\nvDash \\psi(a)$, yaitu $\\mathfrak{M}'$ memenuhi $\\mathbb{F}\\psi(a)$.\n8. Cabang diperluas dengan $\\mathbb{T}\\exists$ pada $\\mathbb{T}\\,\\exists x\\, \\psi(x) \\in \\Gamma$: latihan.\n9. Cabang diperluas dengan $\\mathbb{F}\\exists$ pada $\\mathbb{F}\\,\\exists x\\, \\psi(x) \\in \\Gamma$: latihan.",
+        "formula": "\\mathfrak{M}' = \\mathfrak{M} \\text{ kecuali } a^{\\mathfrak{M}'} = s(x), \\qquad \\mathfrak{M}, s \\nvDash \\psi(x)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Aturan yang Membelah Cabang",
+        "body": "1. Cabang diperluas dengan $\\mathbb{F}\\land$ pada $\\mathbb{F}\\,\\psi \\land \\chi \\in \\Gamma$, yang menghasilkan dua cabang: cabang kiri berlanjut dengan $\\mathbb{F}\\psi$, cabang kanan dengan $\\mathbb{F}\\chi$. Misalkan $\\mathfrak{M} \\vDash \\Gamma$, khususnya $\\mathfrak{M} \\nvDash \\psi \\land \\chi$. Maka $\\mathfrak{M} \\nvDash \\psi$ atau $\\mathfrak{M} \\nvDash \\chi$. Pada kasus pertama, $\\mathfrak{M}$ memenuhi $\\mathbb{F}\\psi$, yaitu memenuhi formula di cabang kiri. Pada kasus kedua, $\\mathfrak{M}$ memenuhi $\\mathbb{F}\\chi$, yaitu memenuhi formula di cabang kanan.\n2. Cabang diperluas dengan $\\mathbb{T}\\lor$ pada $\\mathbb{T}\\,\\psi \\lor \\chi \\in \\Gamma$: latihan.\n3. Cabang diperluas dengan $\\mathbb{T}{\\to}$ pada $\\mathbb{T}\\,\\psi \\to \\chi \\in \\Gamma$: latihan.\n4. Cabang diperluas dengan aturan potong. Hasilnya dua cabang, satu memuat $\\mathbb{T}\\psi$, yang lain memuat $\\mathbb{F}\\psi$. Karena $\\mathfrak{M} \\vDash \\Gamma$, dan $\\mathfrak{M} \\vDash \\psi$ atau $\\mathfrak{M} \\nvDash \\psi$, $\\mathfrak{M}$ memenuhi cabang kiri atau cabang kanan."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Lengkapi bukti teorema kesehatan: kasus $\\mathbb{F}\\lnot$, $\\mathbb{F}\\lor$, $\\mathbb{T}\\exists$, $\\mathbb{F}\\exists$, $\\mathbb{T}\\lor$, dan $\\mathbb{T}{\\to}$."
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat 1",
+        "body": "Bila $\\vdash \\varphi$, maka $\\varphi$ valid.",
+        "formula": "\\vdash \\varphi \\Rightarrow \\vDash \\varphi"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat 2",
+        "body": "Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$. Bukti: bila $\\Gamma \\vdash \\varphi$, maka untuk suatu $\\psi_1, \\dots, \\psi_n \\in \\Gamma$, $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ punya tablo tertutup. Menurut teorema kesehatan, setiap struktur $\\mathfrak{M}$ membuat salah satu $\\psi_i$ salah atau membuat $\\varphi$ benar. Jadi bila $\\mathfrak{M} \\vDash \\Gamma$, maka juga $\\mathfrak{M} \\vDash \\varphi$.",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat 3",
+        "body": "Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten. Bukti: kita buktikan kontraposisinya. Misalkan $\\Gamma$ tak konsisten. Maka ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Menurut teorema kesehatan, tak ada $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\psi_i$ untuk semua $i = 1, \\dots, n$. Tetapi itu berarti $\\Gamma$ tak terpenuhkan.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\Rightarrow \\Gamma \\text{ konsisten}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Hasil yang Dirujuk Bukti",
+        "tag": "novice",
+        "body": "Kasus kuantor bersandar pada lima hasil dari bab Sintaks dan Semantik orde pertama. (a) Untuk term tertutup $t$: $\\forall x\\, \\psi(x) \\vDash \\psi(t)$ dan $\\psi(t) \\vDash \\exists x\\, \\psi(x)$. (b) Bila $\\psi(x)$ hanya memuat $x$ bebas: $\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)$ jika dan hanya jika $\\mathfrak{M}, s \\vDash \\psi(x)$ untuk semua $s$, dan $\\mathfrak{M} \\vDash \\exists x\\, \\psi(x)$ jika dan hanya jika untuk paling sedikit satu $s$. (c) Ekstensionalitas: dua struktur dengan domain sama yang sepakat tentang setiap konstanta, relasi, dan fungsi yang muncul di $\\psi$ memberi nilai yang sama pada $\\psi$ untuk penugasan yang sama; untuk kalimat, penugasan tak perlu disebut. (d) Substitusi: $\\mathfrak{M}, s \\vDash \\psi[t'/x]$ jika dan hanya jika $\\mathfrak{M}, s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x] \\vDash \\psi$. (e) Untuk kalimat $\\varphi$: $\\mathfrak{M} \\vDash \\varphi$ jika dan hanya jika $\\mathfrak{M}, s \\vDash \\varphi$, untuk penugasan $s$ apa saja."
+      },
+      {
+        "kind": "explain",
+        "title": "Tambahan: Penyelesaian Latihan Kuantor",
+        "tag": "novice",
+        "body": "Bukan bagian naskah. Kasus $\\mathbb{T}\\exists$: cabang $\\Gamma$ memuat $\\mathbb{T}\\,\\exists x\\, \\psi(x)$ dan mendapat $\\mathbb{T}\\psi(a)$ dengan $a$ tidak muncul di $\\Gamma$. Dari $\\mathfrak{M} \\vDash \\exists x\\, \\psi(x)$ dan hasil (b), ada $s$ dengan $\\mathfrak{M}, s \\vDash \\psi(x)$. Ambil $\\mathfrak{M}'$ sama dengan $\\mathfrak{M}$ kecuali $a^{\\mathfrak{M}'} = s(x)$. Menurut (c), $\\mathfrak{M}'$ memenuhi $\\Gamma$ dan $\\mathfrak{M}', s \\vDash \\psi(x)$. Menurut (d), karena $\\mathrm{Val}^{\\mathfrak{M}'}_s(a) = s(x)$, $\\mathfrak{M}', s \\vDash \\psi(a)$. Menurut (e), $\\mathfrak{M}' \\vDash \\psi(a)$. Kasus $\\mathbb{F}\\exists$: cabang mendapat $\\mathbb{F}\\psi(t)$. Bila $\\mathfrak{M} \\vDash \\psi(t)$, menurut (a) $\\mathfrak{M} \\vDash \\exists x\\, \\psi(x)$, bertentangan dengan $\\mathfrak{M}$ memenuhi $\\mathbb{F}\\,\\exists x\\, \\psi(x)$. Jadi $\\mathfrak{M} \\nvDash \\psi(t)$, dan struktur lama tetap bekerja."
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh: Struktur Lama Belum Cukup",
+        "tag": "novice",
+        "body": "Bukan bagian naskah. Misalkan domain $\\mathfrak{M}$ adalah $\\{k_1, k_2, k_3\\}$, $S^{\\mathfrak{M}} = \\{k_1, k_2\\}$, $b^{\\mathfrak{M}} = k_1$, dan $a^{\\mathfrak{M}} = k_1$. Cabang $\\{\\mathbb{F}\\,\\forall x\\, S(x), \\mathbb{T}S(b)\\}$ dipenuhi $\\mathfrak{M}$, sebab $k_3 \\notin S^{\\mathfrak{M}}$ dan $k_1 \\in S^{\\mathfrak{M}}$. Konstanta $a$ tidak muncul di cabang, jadi $\\mathbb{F}\\forall$ boleh menambah $\\mathbb{F}S(a)$. Tetapi $\\mathfrak{M} \\vDash S(a)$. Struktur $\\mathfrak{M}'$ dengan $a^{\\mathfrak{M}'} = k_3$ (ambil $s(x) = k_3$, sehingga $\\mathfrak{M}, s \\nvDash S(x)$) memenuhi ketiga formula bertanda."
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Mengapa Syarat Variabel Eigen Perlu",
+        "tag": "novice",
+        "body": "Bagian aturan kuantor di bab ini memperlihatkan bahwa tanpa syarat variabel eigen, $\\mathbb{F}\\,(\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x))$ punya tablo tertutup: $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}\\,\\exists x\\, \\varphi(x)$ dan $\\mathbb{F}\\,\\forall x\\, \\varphi(x)$, lalu $\\mathbb{T}\\exists$ memberi $\\mathbb{T}\\varphi(a)$, lalu $\\mathbb{F}\\forall$ yang curang memberi $\\mathbb{F}\\varphi(a)$. Padahal kalimat itu tidak valid. Bukti kesehatan menunjukkan di mana kesalahannya: pada langkah $\\mathbb{F}\\forall$, $a$ sudah muncul di cabang, sehingga $\\mathfrak{M}'$ yang menggeser tafsiran $a$ tidak lagi wajib memenuhi $\\mathbb{T}\\varphi(a)$. Ekstensionalitas untuk kalimat tidak bisa dipakai, dan langkah induksi patah."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Kesehatan Bukan Kelengkapan",
+        "tag": "novice",
+        "body": "Teorema kesehatan berkata: tertutup berarti tak terpenuhkan. Arah sebaliknya, bahwa setiap himpunan yang tak terpenuhkan punya tablo tertutup, adalah teorema kelengkapan. Kesehatan menjamin tablo tak menurunkan terlalu banyak; kelengkapan menjamin ia tak menurunkan terlalu sedikit. Bersama-sama keduanya menyatakan bahwa gagasan teori bukti ($\\vdash$, konsisten) dan gagasan semantik ($\\vDash$, terpenuhkan) berimpit. Untuk bahasa dengan identitas, kesehatan aturan identitas dibuktikan di bagian tersendiri."
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Bale Pelarasan di Tihingan",
+        "tag": "novice",
+        "body": "Bukan bagian naskah. Pesanan sekaa memuat $\\mathbb{T}\\,\\exists x\\, L(x)$ (ada bilah dari perunggu lama) dan $\\mathbb{T}\\lnot\\exists x\\, L(x)$ (tidak ada bilah dari perunggu lama). $\\mathbb{T}\\exists$ memberi $\\mathbb{T}L(a)$ dengan $a$ segar (“si Tua”); $\\mathbb{T}\\lnot$ memberi $\\mathbb{F}\\,\\exists x\\, L(x)$; $\\mathbb{F}\\exists$ dengan $t = a$ memberi $\\mathbb{F}L(a)$. Cabang tertutup. Menurut teorema kesehatan, tak ada struktur yang memenuhi kedua catatan, dan memang tak ada: sebuah domain tak bisa sekaligus punya dan tidak punya anggota di $L^{\\mathfrak{M}}$. Akibat ketiga dalam bentuk kontraposisi: himpunan kalimat itu tak konsisten, jadi tak punya model."
+      }
+    ],
+    "rawLatexSnippet": "\\begin{defn}\n\\iftag{FOL}{!!^a{structure}}{!!^a{valuation}}~$\\iftag{FOL}{\\Struct{M}}{\\pAssign{v}}$\n\\emph{satisfies} !!a{signed formula} $\\sFmla{\\True}{!A}$ iff\n$\\iftag{FOL}{\\Sat{M}}{\\pSat{v}}{!A}$, and it satisfies\n$\\sFmla{\\False}{!A}$ iff\n$\\iftag{FOL}{\\Sat/{M}}{\\pSat/{v}}{!A}$. ...\n\\end{defn}\n\n\\begin{thm}[Soundness]\n  \\ollabel{thm:tableau-soundness}\n  If $\\Gamma$ has a closed !!{tableau}, $\\Gamma$ is unsatisfiable.\n\\end{thm}\n\n...\n\\item The branch is expanded by applying $\\TRule{\\True}{\\lforall}$ to\n  $\\sFmla{\\True}{\\lforall[x][!B(x)]} \\in \\Gamma$: This results in a\n  new !!{signed formula}~$\\sFmla{\\True}{!B(t)}$ on the branch.\n  Suppose $\\Sat{M}{\\Gamma}$, in particular,\n  $\\Sat{M}{\\lforall[x][!B(x)]}$.  By\n  \\olref[syn][sem]{prop:quant-terms}, $\\Sat{M}{!B(t)}$.  Consequently,\n  $\\Struct{M}$ satisfies $\\sFmla{\\True}{!B(t)}$.\n\n\\item The branch is expanded by applying $\\TRule{\\False}{\\lforall}$ to\n  $\\sFmla{\\False}{\\lforall[x][!B(x)]} \\in \\Gamma$: This results in a\n  new !!{signed formula}~$\\sFmla{\\False}{!B(a)}$ where $a$ is\n  !!a{constant} not occurring in~$\\Gamma$. ...\n  By \\olref[syn][ass]{prop:sat-quant}, $\\Sat/{M}{\\lforall[x][!B(x)]}$\n  iff for some $s$, $\\Sat/{M}{!B(x)}[s]$. Now let $\\Struct{M'}$ be\n  just like $\\Struct{M}$, except $\\Assign{a}{M'} = s(x)$.  By\n  \\olref[syn][ext]{cor:extensionality-sent}, for any\n  $\\sFmla{\\True}{!C} \\in \\Gamma$, $\\Sat{M'}{!C}$, and for any\n  $\\sFmla{\\False}{!C} \\in \\Gamma$, $\\Sat/{M'}{!C}$, since $a$ does not\n  occur in~$\\Gamma$.\n\n  By \\olref[syn][ext]{prop:extensionality}, $\\Sat/{M'}{!B(x)}[s]$.  By\n  \\olref[syn][ext]{prop:ext-formulas}, $\\Sat/{M'}{!B(a)}[s]$.  Since\n  $!B(a)$ is !!a{sentence}, by\n  \\olref[syn][ass]{prop:sentence-sat-true}, $\\Sat/{M'}{!B(a)}$, i.e.,\n  $\\Struct{M'}$ satisfies $\\sFmla{\\False}{!B(a)}$.\n\\item The branch is expanded by applying $\\TRule{\\True}{\\lexists}$ to\n  $\\sFmla{\\True}{\\lexists[x][!B(x)]} \\in \\Gamma$: Exercise.\n\\item The branch is expanded by applying $\\TRule{\\False}{\\lexists}$ to\n  $\\sFmla{\\False}{\\lexists[x][!B(x)]} \\in \\Gamma$: Exercise.",
+    "sourceExcerpts": [
+      {
+        "heading": "Soundness as Safety",
+        "text": "A derivation system is sound if it cannot derive things that do not actually hold. We want every derivable sentence to be valid, every derivable consequence to be entailed, and every inconsistent set to be unsatisfiable.",
+        "formula": "\\vdash \\varphi \\Rightarrow \\vDash \\varphi, \\quad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi"
+      },
+      {
+        "heading": "Satisfying Signed Formulas",
+        "text": "A structure satisfies a signed formula with sign T iff it makes the sentence true, and one with sign F iff it makes the sentence false. A set of signed formulas is satisfiable if some structure satisfies all of them.",
+        "formula": "\\mathfrak{M} \\text{ satisfies } \\mathbb{T}\\varphi \\iff \\mathfrak{M} \\vDash \\varphi"
+      },
+      {
+        "heading": "The Universal Rule with Sign F",
+        "text": "When the rule for a false universal adds the instance with a constant a not occurring in the branch, we take the structure that is just like the old one except that a now names an object witnessing the failure. Extensionality guarantees the old signed formulas are still satisfied.",
+        "formula": "\\mathfrak{M}' = \\mathfrak{M} \\text{ except } a^{\\mathfrak{M}'} = s(x)"
+      },
+      {
+        "heading": "Three Corollaries",
+        "text": "From the soundness theorem it follows that theorems are valid, that derivability implies entailment, and that satisfiable sets are consistent.",
+        "formula": "\\Gamma \\text{ satisfiable} \\Rightarrow \\Gamma \\text{ consistent}"
+      }
+    ]
+  }
+}

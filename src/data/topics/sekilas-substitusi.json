@@ -1,0 +1,1510 @@
+{
+  "sectionId": "fol-int-sub",
+  "slug": "sekilas-substitusi",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "pengantar-orde-pertama",
+  "title": "Nama yang Tertangkap Pagar Bungka",
+  "originalTitle": "Substitution",
+  "texPath": "content/first-order-logic/introduction/substitution.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/introduction/substitution.tex",
+  "concepts": [
+    {
+      "id": "sub-example",
+      "kind": "Penjelasan",
+      "label": "Satu Contoh untuk Melihat Semuanya Tersambung",
+      "summary": "Bagian ini membahas satu contoh untuk memperlihatkan bagaimana sintaks dan semantik saling bertaut, dan bagaimana keduanya menjadi landasan penyelidikan yang lebih lanjut. Contohnya sederhana: menyimpulkan sesuatu tentang satu benda dari kalimat tentang semua benda.",
+      "connectionNote": "Di Danau Tempe, Nurul memakai satu aturan kecil, semua rumah di lingkar bungka tertambat, untuk melihat bagaimana robot Juru Tambat membaca huruf dan bagaimana danau membenarkan atau menyalahkannya."
+    },
+    {
+      "id": "sub-derive-pa",
+      "kind": "Penjelasan",
+      "label": "Dari ∀v₀ P(v₀) ke P(a)",
+      "formula": "\\forall v_0\\, P(v_0) \\quad \\leadsto \\quad P(a)",
+      "summary": "Sistem derivasi kita semestinya memungkinkan kita menurunkan $P(a)$ dari $\\forall v_0\\, P(v_0)$. Bila setiap benda bersifat P, maka benda yang ditunjuk a pun bersifat P. Barangkali kita bahkan ingin menyatakan langkah ini sebagai sebuah aturan inferensi.",
+      "connectionNote": "Bila setiap rumah di lingkar itu tertambat ke tiang, maka rumah Ambo Upe pun tertambat. Juru Tambat tidak perlu memeriksanya dengan berperahu ke sana."
+    },
+    {
+      "id": "sub-general",
+      "kind": "Penjelasan",
+      "label": "Seumum Mungkin: Formula, Term, Variabel Apa Saja",
+      "formula": "P,\\; a,\\; v_0 \\quad \\longrightarrow \\quad \\varphi,\\; t,\\; x",
+      "summary": "Untuk menjadikannya aturan, kita harus menyatakannya seumum mungkin: bukan hanya untuk $P$, $a$, dan $v_0$, tetapi untuk formula $\\varphi$ apa saja, term $t$ apa saja, dan variabel $x$ apa saja. Aturan yang hanya berlaku untuk satu predikat dan satu nama tidak berguna sebagai aturan.",
+      "connectionNote": "Kak Ilham tidak mau menulis aturan baru untuk setiap rumah. Ia ingin satu aturan yang berlaku untuk rumah mana pun, sifat apa pun, dan huruf apa pun."
+    },
+    {
+      "id": "sub-terms",
+      "kind": "Penjelasan",
+      "label": "Konstanta dan Term yang Dirakit",
+      "formula": "a, \\quad f(a), \\quad f(f(a)), \\quad f(v_1)",
+      "summary": "Konstanta adalah term, tetapi kita juga akan memakai term yang lebih rumit, yang dirakit dari konstanta dan simbol fungsi, misalnya $f(a)$ atau $f(f(a))$. Variabel pun termasuk term, sehingga $f(v_1)$ juga sebuah term. Term adalah ungkapan yang menunjuk sebuah benda.",
+      "connectionNote": "Rumah Ambo Upe adalah sebuah nama. Rumah di sebelah kanan rumah Ambo Upe adalah nama yang dirakit dari nama itu."
+    },
+    {
+      "id": "sub-rule-informal",
+      "kind": "Penjelasan",
+      "label": "Aturan dalam Bahasa Sehari-hari",
+      "formula": "\\dfrac{\\forall x\\, \\varphi(x)}{\\varphi(t)}",
+      "summary": "Kita ingin bisa berkata: setiap kali kamu sudah menurunkan $\\forall x\\, \\varphi(x)$, kamu berhak menyimpulkan $\\varphi(t)$, yaitu hasil dari mencabut $\\forall x$ lalu mengganti $x$ dengan $t$. Kalimat ini terdengar jelas, tetapi menyisakan tiga pertanyaan.",
+      "connectionNote": "Aturan pertama yang ditulis Nurul di papan Juru Tambat: cabut kata untuk setiap x, lalu tulis nama rumah di tempat x."
+    },
+    {
+      "id": "sub-three-questions",
+      "kind": "Penjelasan",
+      "label": "Tiga Pertanyaan tentang Mengganti",
+      "summary": "Apa persisnya arti mengganti $x$ dengan $t$? Apa hubungan antara $\\varphi(x)$ dan $\\varphi(t)$? Dan apakah langkah itu selalu berhasil? Naskah tidak menjawab ketiganya dengan perasaan; jawabannya harus berupa definisi yang tepat.",
+      "connectionNote": "Robot Juru Tambat tidak bisa diberi perintah kabur. Setiap kata ganti harus punya arti yang bisa dijalankan tanpa ragu."
+    },
+    {
+      "id": "sub-defn-substitution",
+      "kind": "Definisi",
+      "label": "Substitusi sebagai Operasi",
+      "formula": "\\varphi(x) \\;\\longmapsto\\; \\varphi(t)",
+      "summary": "Untuk menjadikan semua ini tepat, kita mendefinisikan operasi substitusi: dari formula $\\varphi(x)$, term $t$, dan variabel $x$, operasi itu menghasilkan formula $\\varphi(t)$. Definisi lengkapnya, dengan notasi $\\varphi[t/x]$, diberikan di bab Sintaks Orde Pertama. Di sini kita hanya melihat mengapa ia dibutuhkan dan mengapa ia sulit.",
+      "connectionNote": "Substitusi adalah pekerjaan inti Juru Tambat: membaca aturan umum, lalu menuliskan nama rumah tertentu di tempat yang benar."
+    },
+    {
+      "id": "sub-not-all-x",
+      "kind": "Penjelasan",
+      "label": "Tidak Semua x Boleh Diganti",
+      "formula": "(P(x) \\land \\exists x\\, \\lnot P(x))",
+      "summary": "Substitusi sebenarnya rumit, karena kita tidak bisa begitu saja mengganti semua $x$ di dalam $\\varphi$ dengan $t$. Sebagian $x$ terikat oleh kuantor di dalam formula itu sendiri, dan $x$ semacam itu tidak sedang membicarakan benda yang ditunjuk $t$.",
+      "connectionNote": "Ikan di dalam pagar bungka adalah milik panen bersama bungka itu, bukan ikan yang sedang kau pegang di perahu."
+    },
+    {
+      "id": "sub-ex-bound",
+      "kind": "Contoh",
+      "label": "Pengayaan: Ganti Semua x Melahirkan Kontradiksi",
+      "formula": "(P(a) \\land \\exists x\\, \\lnot P(x)) \\quad \\text{bukan} \\quad (P(a) \\land \\exists x\\, \\lnot P(a))",
+      "summary": "Contoh di luar naskah. Formula $(P(x) \\land \\exists x\\, \\lnot P(x))$ berkata: x bersifat P, dan ada sesuatu yang tidak bersifat P. Mengganti $x$ yang bebas dengan $a$ menghasilkan $(P(a) \\land \\exists x\\, \\lnot P(x))$, yang bisa benar. Mengganti semua $x$ tanpa pilih menghasilkan $(P(a) \\land \\exists x\\, \\lnot P(a))$, yang setara dengan $P(a) \\land \\lnot P(a)$ dan tak pernah benar.",
+      "connectionNote": "Juru Tambat yang mengganti semua x sekaligus menyalakan dan memadamkan lampu rumah Ambo Upe berulang-ulang, karena perintahnya bertentangan dengan dirinya sendiri."
+    },
+    {
+      "id": "sub-not-every-t",
+      "kind": "Penjelasan",
+      "label": "Tidak Setiap t Boleh Masuk",
+      "formula": "\\forall x\\, \\exists y\\, T(x, y) \\quad \\not\\leadsto \\quad \\exists y\\, T(y, y)",
+      "summary": "Tidak setiap term $t$ boleh disubstitusikan untuk sembarang $x$. Bila $t$ memuat variabel yang kebetulan diikat oleh kuantor di dalam $\\varphi$, variabel itu tertangkap: ia tidak lagi menunjuk benda yang dimaksud, melainkan ikut dibicarakan oleh kuantor tersebut.",
+      "connectionNote": "Nama y yang dibawa Kak Ilham masuk ke bungka yang sudah punya y sendiri, lalu tertangkap pagarnya."
+    },
+    {
+      "id": "sub-ex-capture",
+      "kind": "Contoh",
+      "label": "Pengayaan: Lingkar Tiga Rumah",
+      "formula": "|\\mathfrak{M}| = \\{0, 1, 2\\}, \\;\\; T^{\\mathfrak{M}} = \\{(m, n) : m \\neq n\\}: \\quad \\mathfrak{M} \\vDash \\forall x\\, \\exists y\\, T(x, y), \\;\\; \\mathfrak{M} \\nvDash \\exists y\\, T(y, y)",
+      "summary": "Contoh di luar naskah. Di lingkar tiga rumah yang saling bertetangga, setiap rumah punya tetangga, jadi $\\forall x\\, \\exists y\\, T(x, y)$ benar. Mengganti $x$ dengan term $y$ secara buta menghasilkan $\\exists y\\, T(y, y)$, ada rumah yang bertetangga dengan dirinya sendiri, yang salah. Aturan dengan substitusi buta akan membawa kita dari kalimat benar ke kalimat salah.",
+      "connectionNote": "Juru Tambat berputar-putar mengelilingi bungka mencari rumah yang tertambat pada dirinya sendiri, dan tentu tak pernah menemukannya."
+    },
+    {
+      "id": "sub-free-for",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Dua Cara Menghindari Tangkapan",
+      "formula": "\\exists y\\, T(x, y) \\;\\equiv\\; \\exists z\\, T(x, z) \\quad\\Longrightarrow\\quad \\exists z\\, T(y, z)",
+      "summary": "Pengayaan yang mendahului bab Sintaks Orde Pertama. Cara pertama: substitusi hanya diizinkan bila tak satu pun variabel di $t$ akan tertangkap; istilahnya, $t$ bebas untuk $x$ di dalam $\\varphi$. Cara kedua: lebih dulu mengganti nama variabel terikatnya, misalnya $\\exists y\\, T(x, y)$ menjadi $\\exists z\\, T(x, z)$, baru kemudian memasukkan $y$.",
+      "connectionNote": "Ambo Upe memberi bungka itu nama baru, z, sehingga y yang datang dari luar tak lagi tertukar dengan ikan di dalam pagar."
+    },
+    {
+      "id": "sub-inductive",
+      "kind": "Penjelasan",
+      "label": "Sekali Lagi, Definisi Induktif",
+      "summary": "Naskah menyelesaikan kesulitan ini, sekali lagi, dengan definisi induktif. Karena formula dibangun lapis demi lapis, substitusi pun bisa didefinisikan lapis demi lapis: apa yang terjadi pada formula atom, lalu pada $\\lnot \\varphi$, $(\\varphi \\land \\psi)$, dan formula berkuantor, berdasarkan apa yang terjadi pada bagian-bagiannya.",
+      "connectionNote": "Nurul menulis petunjuk untuk Juru Tambat seperti petunjuk merakit rakit: mulai dari batang bambu, lalu ikatan, lalu pagar, dan setiap lapis punya aturannya sendiri."
+    },
+    {
+      "id": "sub-precise-rule",
+      "kind": "Penjelasan",
+      "label": "Aturan yang Menjadi Definisi Tepat",
+      "formula": "\\text{dari } \\forall x\\, \\varphi(x) \\text{ simpulkan } \\varphi(t)",
+      "summary": "Begitu substitusi didefinisikan, rumusan aturan simpulkan $\\varphi(t)$ dari $\\forall x\\, \\varphi(x)$ menjadi sebuah definisi yang tepat. Tak ada lagi pertanyaan tentang x mana yang diganti dan term mana yang boleh dipakai.",
+      "connectionNote": "Sesudah petunjuknya lengkap, Juru Tambat tak pernah lagi berputar-putar di sekeliling bungka."
+    },
+    {
+      "id": "sub-good-rule",
+      "kind": "Penjelasan",
+      "label": "Aturan yang Baik: ∀x φ(x) Mengakibatkan φ(t)",
+      "formula": "\\forall x\\, \\varphi(x) \\vDash \\varphi(t)",
+      "summary": "Lebih dari itu, kita akan bisa menunjukkan bahwa aturan ini baik, dalam arti $\\forall x\\, \\varphi(x)$ mengakibatkan $\\varphi(t)$: setiap keadaan yang membuat premisnya benar juga membuat kesimpulannya benar. Aturan derivasi yang baik tak pernah membawa kita dari yang benar ke yang salah.",
+      "connectionNote": "Ambo Upe hanya mau memakai robot itu bila ia yakin: setiap kali aturan umumnya benar di danau, kesimpulan tentang satu rumah juga benar."
+    },
+    {
+      "id": "sub-why-bother",
+      "kind": "Penjelasan",
+      "label": "Pertanyaan “Untuk Apa Ini?”",
+      "summary": "Untuk membuktikannya, kita sekali lagi harus membuktikan sesuatu yang pada pandangan pertama membuat orang bertanya, untuk apa kita melakukan ini? Sesuatu yang terdengar terlalu jelas untuk dibuktikan, tetapi tanpanya keabsahan aturan tadi hanya keyakinan.",
+      "connectionNote": "Indo' Becce tertawa melihat Nurul menulis berhalaman-halaman untuk membuktikan bahwa rumah Ambo Upe adalah rumah Ambo Upe."
+    },
+    {
+      "id": "sub-lemma",
+      "kind": "Proposisi",
+      "label": "Yang Menentukan Hanya Nilai t",
+      "formula": "\\mathfrak{M} \\vDash \\varphi(t)\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]], \\qquad m = \\text{benda yang ditunjuk } t",
+      "summary": "Bahwa $\\forall x\\, \\varphi(x)$ mengakibatkan $\\varphi(t)$ bersandar pada kenyataan ini: benar tidaknya $\\mathfrak{M} \\vDash \\varphi(t)$ hanya bergantung pada nilai term $t$. Bila $m$ adalah anggota $|\\mathfrak{M}|$ yang ditunjuk $t$, maka $\\mathfrak{M} \\vDash \\varphi(t)\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]$. Pernyataan tepatnya ada di bab Semantik Orde Pertama, topik Ekstensionalitas, dan buktinya dijadikan latihan di sana.",
+      "connectionNote": "Menyebut rumah Ambo Upe sama saja dengan mengarahkan lampu sorot x ke rumah nomor 1 lalu memeriksa x."
+    },
+    {
+      "id": "sub-lemma-vars",
+      "kind": "Penjelasan",
+      "label": "Bila t Memuat Variabel",
+      "formula": "t = f(v_1): \\quad m = f^{\\mathfrak{M}}(s(v_1))",
+      "summary": "Kenyataan tadi tetap berlaku bila $t$ memuat variabel, misalnya $f(v_1)$; nilai $t$ kemudian bergantung juga pada $s$. Tetapi, kata naskah, kita harus berhati-hati dengan cara menyatakannya. Pengayaan: syaratnya adalah tak ada variabel di $t$ yang tertangkap kuantor di dalam $\\varphi$.",
+      "connectionNote": "Rumah di sebelah kanan rumah yang disorot lampu v₁ berganti-ganti menurut arah lampu itu, dan tetap bisa dipakai asal lampu itu tak dimatikan oleh pagar bungka."
+    },
+    {
+      "id": "sub-lemma-check",
+      "kind": "Contoh",
+      "label": "Memeriksa dengan Struktur Kecil",
+      "formula": "|\\mathfrak{M}| = \\{0, 1, 2\\}, \\; a^{\\mathfrak{M}} = 1, \\; P^{\\mathfrak{M}} = \\{1, 2\\}: \\quad \\mathfrak{M} \\vDash P(a)\\,[s] \\iff \\mathfrak{M} \\vDash P(v_0)\\,[s[1/v_0]]",
+      "summary": "Contoh pemeriksaan, memakai struktur dari bagian Keterpenuhan. Kedua sisi benar karena keduanya menanyakan hal yang sama: apakah $1 \\in \\{1, 2\\}$. Di sisi kiri, 1 datang dari $a^{\\mathfrak{M}}$; di sisi kanan, dari $s[1/v_0](v_0)$.",
+      "connectionNote": "Rumah 0 bengkel Kak Ilham sedang padam, rumah 1 Ambo Upe dan rumah 2 Indo' Becce menyala. Menyebut rumah Ambo Upe dan menyorot rumah 1 memberi jawaban yang sama."
+    },
+    {
+      "id": "sub-proof-sketch",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Sketsa Bukti Keabsahan Aturan",
+      "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)\\,[s] \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]] \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\varphi(t)\\,[s]",
+      "summary": "Sketsa di luar naskah. Bila $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)\\,[s]$, maka $\\varphi(x)$ terpenuhi untuk setiap cara mengubah nilai $x$, jadi juga untuk $s[m/x]$ dengan $m$ nilai $t$. Menurut kenyataan tadi, itu sama dengan $\\mathfrak{M} \\vDash \\varphi(t)\\,[s]$. Karena ini berlaku untuk setiap $\\mathfrak{M}$ dan $s$, aturannya tak pernah mengantar dari yang benar ke yang salah.",
+      "connectionNote": "Kalau aturannya benar ke mana pun lampu x diarahkan, maka aturannya benar juga ketika lampu itu diarahkan ke rumah Ambo Upe."
+    },
+    {
+      "id": "sub-prop-contrast",
+      "kind": "Penjelasan",
+      "label": "Yang Baru Dibanding Logika Proposisional",
+      "summary": "Di logika proposisional tidak ada kuantor, jadi tidak ada variabel yang terikat. Mengganti sebuah variabel proposisi di mana pun ia muncul tak pernah menjebak. Kesulitan substitusi adalah hal baru di logika orde pertama, dan sumbernya tepat pada kuantor dan variabel yang dibawanya.",
+      "connectionNote": "Di Semenanjung Proposisi, lampu gerbang hanya menyala atau padam. Di danau ini, ada pagar bungka yang menyimpan nama-namanya sendiri."
+    },
+    {
+      "id": "sub-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya",
+      "summary": "Contoh ini memperlihatkan pola kerja seluruh Tahap: sintaks didefinisikan dengan tepat (substitusi), semantik didefinisikan dengan tepat (keterpenuhan), dan sebuah lema yang tampak remeh menjembatani keduanya, sehingga aturan derivasi terbukti sah. Topik berikutnya membahas model dan teori, lalu bab-bab sesudahnya mengerjakan semua definisi ini secara lengkap.",
+      "connectionNote": "Nurul menutup bukunya dengan tiga kalimat: ganti hanya yang bebas, jangan biarkan nama tertangkap, dan yang menentukan hanya rumah yang ditunjuk."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 14 · Topik 07",
+    "headline": "Dari Semua Rumah ke Satu Rumah, Tanpa Salah Ganti",
+    "subheadline": "Bila setiap rumah terapung di lingkar bungka tertambat ke tiang, maka rumah Ambo Upe pun tertambat. Langkah sejelas itu ternyata menyimpan dua jebakan: tidak setiap x boleh diganti, dan tidak setiap nama boleh dimasukkan. Di Danau Tempe, Wajo, seorang siswi bernama Nurul mengajari robot penambat dari bambu cara mengganti huruf dengan nama. Sesudah topik ini kamu bisa menjelaskan apa artinya menyimpulkan φ(t) dari ∀x φ(x), mengenali kapan mengganti x dengan sebuah term merusak arti formula, dan menyebutkan kenyataan semantik yang membuat aturan itu sah: yang menentukan hanya benda yang ditunjuk oleh t.",
+    "heroImage": "/images/sekilas-substitusi/hero.webp",
+    "takeaways": [
+      {
+        "title": "Dari semua ke satu",
+        "detail": "Sistem derivasi semestinya bisa menurunkan $P(a)$ dari $\\forall v_0\\, P(v_0)$. Secara umum: dari $\\forall x\\, \\varphi(x)$, cabut $\\forall x$ lalu ganti $x$ dengan term $t$, dan simpulkan $\\varphi(t)$."
+      },
+      {
+        "title": "Seumum mungkin",
+        "detail": "Aturan itu harus berlaku untuk formula $\\varphi$, term $t$, dan variabel $x$ apa saja. Term bisa berupa konstanta seperti $a$, variabel, atau rakitan seperti $f(a)$ dan $f(v_1)$."
+      },
+      {
+        "title": "Jebakan pertama: x yang terikat",
+        "detail": "Kita tidak boleh mengganti semua $x$ di dalam $\\varphi$. Dalam $(P(x) \\land \\exists x\\, \\lnot P(x))$, x yang kedua milik kuantor $\\exists x$, bukan milik benda yang sedang kita bicarakan."
+      },
+      {
+        "title": "Jebakan kedua: nama yang tertangkap",
+        "detail": "Tidak setiap $t$ boleh dimasukkan untuk sembarang $x$. Memasukkan $y$ ke dalam $\\exists y\\, T(x, y)$ menghasilkan $\\exists y\\, T(y, y)$: variabel y tertangkap dan artinya berubah."
+      },
+      {
+        "title": "Definisi induktif menyelesaikannya",
+        "detail": "Substitusi didefinisikan lapis demi lapis mengikuti cara formula dibangun. Sesudah itu, aturan simpulkan $\\varphi(t)$ dari $\\forall x\\, \\varphi(x)$ menjadi definisi yang tepat."
+      },
+      {
+        "title": "Yang menentukan hanya nilai t",
+        "detail": "Aturan itu sah, $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$, karena $\\mathfrak{M} \\vDash \\varphi(t)\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]$, dengan $m$ benda yang ditunjuk $t$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Cari dan Ganti yang Terlalu Rajin",
+      "body": "Seorang wali kelas menyalin daftar tugas piket dari tahun lalu. Tahun lalu, yang piket hari Senin adalah Ani. Tahun ini Ani sudah pindah sekolah, dan penggantinya Rina. Wali kelas itu membuka menu cari dan ganti, mengetik Ani di kotak pertama dan Rina di kotak kedua, lalu menekan tombol ganti semua. Sekejap kemudian daftar itu rapi. Hanya saja, Anita kini bernama Rinata, dan kalimat “seperti biasa, piket diawasi Bu Ani Rahayu” berubah menjadi “diawasi Bu Rina Rahayu”, padahal Bu Ani yang guru itu tidak ke mana-mana.\nMesin cari dan ganti tidak salah. Ia melakukan persis apa yang diminta: setiap kemunculan huruf A-n-i diganti. Yang salah adalah permintaannya. Tidak setiap kemunculan Ani sedang membicarakan siswi yang pindah itu. Ada Ani yang hanya potongan nama lain, dan ada Ani yang menunjuk orang lain sama sekali.\nLogika orde pertama punya masalah yang sama, dan lebih licin. Dari kalimat “untuk setiap x, x bersifat P” kita ingin menyimpulkan “a bersifat P” dengan mengganti x dengan a. Tetapi di dalam sebuah formula, huruf x bisa muncul di tempat yang sedang dibicarakan, bisa juga muncul di bawah kuantor yang memakainya untuk urusannya sendiri. Topik ini bertanya: apa persisnya arti mengganti, kapan ia boleh, dan mengapa hasilnya bisa dipercaya."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: ganti semua x ↔ ganti hanya x yang bebas",
+      "initialTex": "(P(x) \\land \\exists x\\, \\lnot P(x)) \\;\\xrightarrow{\\text{ganti semua } x \\text{ dengan } a}\\; (P(a) \\land \\exists x\\, \\lnot P(a)) \\qquad (\\text{tak pernah benar})",
+      "swappedTex": "(P(x) \\land \\exists x\\, \\lnot P(x)) \\;\\xrightarrow{\\text{ganti } x \\text{ yang bebas dengan } a}\\; (P(a) \\land \\exists x\\, \\lnot P(x)) \\qquad (\\text{bisa benar})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Musim Air Pasang",
+        "title": "Rumah yang Berlabuh di Atas Danau",
+        "analogy": "Menjelang musim hujan, air Danau Tempe naik pelan-pelan, dan rumah-rumah terapung di dekat Sengkang ikut naik bersamanya. Setiap rumah berdiri di atas rakit bambu yang lebar, dan setiap rakit diikat ke tiang yang ditancapkan dalam-dalam ke dasar danau, supaya rumah tidak hanyut ketika angin bertiup dari arah Sungai Cenranae. Ambo Upe, nelayan tua yang menjaga sebuah bungka, petak tangkapan berpagar bambu yang diisi eceng gondok sebagai tempat ikan bernaung, tinggal di salah satu rumah itu bersama cucunya, Nurul, siswi kelas sebelas di Sengkang. Tahun ini ada penghuni baru di lingkar rumah mereka: Juru Tambat, robot penambat dari bambu, rotan, dan kuningan yang dirakit Kak Ilham, insinyur muda yang pulang dari Makassar. Robot itu membaca aturan yang ditulis dengan huruf, lalu menjalankannya pada rumah-rumah di danau.",
+        "explanation": "Bab ini, Pengantar Orde Pertama, menyapu seluruh logika orde pertama dari atas: bahasanya, formulanya, keterpenuhannya, kalimatnya, dan gagasan semantiknya. Topik ini mengambil satu contoh untuk memperlihatkan bagaimana semuanya bertaut, dan bagaimana pengembangan sintaks dan semantik meletakkan landasan bagi penyelidikan yang lebih lanjut.\nContohnya sebuah langkah penalaran yang sangat sederhana: dari kalimat tentang semua benda, menyimpulkan sesuatu tentang satu benda. Di logika proposisional, yang kita jelajahi di Tahap sebelumnya, langkah seperti ini tidak ada, karena tidak ada kata semua. Di logika orde pertama, langkah ini dipakai di mana-mana, di setiap sistem derivasi yang akan kita temui.\nUntuk menyatakan langkah itu dengan tepat, kita butuh sebuah operasi sintaksis, substitusi. Untuk membuktikan bahwa langkah itu sah, kita butuh sebuah kenyataan semantik tentang keterpenuhan. Topik ini memperlihatkan keduanya, dan mengapa keduanya lebih licin daripada kelihatannya.",
+        "formula": "\\forall v_0\\, P(v_0) \\quad \\leadsto \\quad P(a)",
+        "formulaCaption": "Langkah yang hendak dijadikan aturan: dari semua benda ke satu benda.",
+        "image": "/images/sekilas-substitusi/hero.webp",
+        "imageCaption": "Pagi di Danau Tempe: lingkar rumah terapung di atas rakit bambu mengelilingi pagar bungka berisi eceng gondok, dan robot penambat dari bambu dan kuningan berdiri di atas rakitnya."
+      },
+      {
+        "id": "sec-rule",
+        "badge": "Gagasan · Dari Semua ke Satu",
+        "title": "Setiap Rumah Tertambat, Maka Rumah Ambo Upe Pun",
+        "analogy": "Pagi itu Kak Ilham ingin menguji Juru Tambat. Nurul menulis aturan pertama di papan kayu yang terpasang di dada robot itu: untuk setiap x, x tertambat ke tiang. Kak Ilham sudah memeriksa semalam bahwa aturan itu benar untuk ketiga rumah di lingkar mereka. Lalu ia bertanya kepada robot, “Apakah rumah Ambo Upe tertambat?” Juru Tambat tidak berperahu ke sana untuk melihat. Ia membaca aturan di dadanya, mencabut kata untuk setiap x, dan menuliskan rumah Ambo Upe di tempat x. Lampunya berkedip hijau. “Rumah Ambo Upe tertambat ke tiang.” Ambo Upe, yang sedang memperbaiki jala di beranda, mengangguk. “Tentu saja. Kalau semuanya tertambat, rumahku juga.”",
+        "explanation": "Naskah memulai dari sini. Sistem derivasi kita semestinya memungkinkan kita menurunkan $P(a)$ dari $\\forall v_0\\, P(v_0)$.\nBaca formulanya pelan-pelan. $\\forall v_0\\, P(v_0)$ berkata: untuk setiap $v_0$, $v_0$ bersifat P. Simbol $\\forall$ adalah kuantor universal, untuk setiap. $v_0$ adalah variabel, huruf yang dipakai untuk berbicara tentang benda mana saja. $P(a)$ berkata: benda yang ditunjuk konstanta a bersifat P. Bila P berarti tertambat ke tiang dan a menunjuk rumah Ambo Upe, langkah ini persis seperti yang dilakukan Juru Tambat.\nNaskah menambahkan: barangkali kita bahkan ingin menyatakan langkah ini sebagai sebuah aturan inferensi, yaitu aturan dalam sistem derivasi yang mengizinkan kita menulis baris baru berdasarkan baris yang sudah ada. Di Tahap Logika Proposisional, aturan semacam ini sudah kita kenal, misalnya aturan yang mengizinkan $\\psi$ dari $\\varphi$ dan $\\varphi \\to \\psi$. Aturan yang baru ini berurusan dengan kuantor.",
+        "formula": "\\forall v_0\\, P(v_0) \\;\\vdash\\; P(a)",
+        "formulaCaption": "Sistem derivasi semestinya bisa menurunkan P(a) dari ∀v₀ P(v₀).",
+        "image": "/images/sekilas-substitusi/section-lingkar.webp",
+        "imageCaption": "Tiga rumah terapung tertambat ke tiang bambu di sekeliling satu bungka; tali tambat setiap rumah diterangi cahaya pagi, dan satu rumah ditandai tipis dengan prada emas."
+      },
+      {
+        "id": "sec-general",
+        "badge": "Gagasan · Seumum Mungkin",
+        "title": "Bukan Hanya untuk P, a, dan v₀",
+        "analogy": "Kak Ilham tidak puas. “Kalau aku harus menulis satu aturan untuk rumah Ambo Upe, satu lagi untuk rumah Indo' Becce, satu lagi untuk bengkelku, robot ini tak ada gunanya,” katanya. “Aku mau satu aturan untuk semuanya. Rumah mana pun, sifat apa pun, huruf apa pun.” Nurul mengangguk dan menulis di bukunya dengan huruf yang lebih besar: dari untuk setiap x, φ tentang x, boleh disimpulkan φ tentang t. Huruf φ untuk sifat apa saja, huruf t untuk nama apa saja, huruf x untuk huruf apa saja. Indo' Becce, yang sedang menjemur ikan asap di rakit sebelah, berseru, “Nurul, itu huruf Yunani atau huruf Bugis?” Nurul tertawa. “Huruf untuk huruf, Indo'.”",
+        "explanation": "Untuk menjadikan langkah tadi sebuah aturan, kata naskah, kita harus bisa menyatakannya dalam istilah yang paling umum: bukan hanya untuk $P$, $a$, dan $v_0$, tetapi untuk formula $\\varphi$ apa saja, term $t$ apa saja, dan variabel $x$ apa saja.\nPerhatikan tiga tingkat huruf di sini. $P$, $a$, dan $v_0$ adalah simbol bahasa orde pertama itu sendiri: sebuah predikat, sebuah konstanta, sebuah variabel. Sebaliknya, $\\varphi$, $t$, dan $x$ bukan simbol bahasa itu. Mereka huruf-huruf yang kita pakai untuk membicarakan bahasa itu: $\\varphi$ mewakili formula mana saja, $t$ mewakili term mana saja, $x$ mewakili variabel mana saja. Di Tahap Logika Proposisional kita sudah terbiasa dengan pembedaan ini: $p_0$ adalah variabel proposisi, sedangkan $\\varphi$ mewakili formula apa saja.\nAturan yang hanya berlaku untuk P, a, dan $v_0$ tidak berguna sebagai aturan. Kita butuh satu pola yang bisa dipakai untuk setiap formula, setiap term, dan setiap variabel. Justru di situlah kesulitannya akan muncul, karena formula yang paling umum bisa memuat kuantor, variabel, dan term dengan susunan apa pun.",
+        "formula": "\\dfrac{\\forall v_0\\, P(v_0)}{P(a)} \\quad \\leadsto \\quad \\dfrac{\\forall x\\, \\varphi(x)}{\\varphi(t)}",
+        "formulaCaption": "Dari satu contoh ke pola umum: formula, term, dan variabel apa saja."
+      },
+      {
+        "id": "sec-terms",
+        "badge": "Penjelasan · Term",
+        "title": "Nama, dan Nama yang Dirakit dari Nama",
+        "analogy": "Lingkar rumah mereka hanya punya tiga rumah, dan Kak Ilham memberinya nomor supaya Juru Tambat tidak bingung: bengkel terapungnya rumah 0, rumah Ambo Upe rumah 1, rumah Indo' Becce rumah 2. Tetapi orang di danau jarang menyebut nomor. Mereka bilang rumah Ambo Upe, atau rumah sebelah kanan rumah Ambo Upe, atau rumah sebelah kanannya lagi. “Rumah sebelah kanan rumah Ambo Upe itu rumahku,” kata Indo' Becce. “Dan rumah sebelah kanan rumahku itu bengkel Ilham.” Nurul mencatat bahwa ada dua macam nama: nama yang berdiri sendiri, seperti rumah Ambo Upe, dan nama yang dirakit dari nama lain, seperti rumah sebelah kanan rumah Ambo Upe.",
+        "explanation": "Naskah mengingatkan dalam kurung: konstanta adalah term, tetapi kita juga akan memakai term yang lebih rumit, yang dibangun dari konstanta dan simbol fungsi.\nTerm adalah ungkapan dalam bahasa orde pertama yang menunjuk sebuah benda. Konstanta seperti $a$ menunjuk satu benda tertentu. Simbol fungsi seperti $f$ membuat term baru dari term lama: bila $a$ term, maka $f(a)$ term, dan $f(f(a))$ juga term. Bila $f$ dibaca rumah di sebelah kanan dari, maka $f(a)$ menunjuk rumah di sebelah kanan rumah Ambo Upe.\nVariabel juga term. Itu sebabnya $f(v_1)$ adalah term, meskipun benda yang ditunjuknya baru jelas setelah kita tahu $v_1$ menunjuk apa. Naskah akan menyinggung term semacam ini di akhir bagian: kenyataan yang kita cari tetap berlaku ketika $t$ memuat variabel, asal dinyatakan dengan hati-hati.\nJadi di dalam aturan umum kita, $t$ bisa berupa $a$, $f(a)$, $v_3$, $f(f(v_1))$, atau term apa pun. Semua itu harus bisa dimasukkan ke tempat x, dan aturannya harus tetap benar.",
+        "formula": "a, \\quad f(a), \\quad f(f(a)), \\quad v_1, \\quad f(v_1) \\qquad \\text{semuanya term}",
+        "formulaCaption": "Konstanta, variabel, dan term yang dirakit dengan simbol fungsi."
+      },
+      {
+        "id": "sec-rule-statement",
+        "badge": "Aturan · Cabut ∀x, Ganti x dengan t",
+        "title": "Kalimat Aturan yang Masih Kabur",
+        "analogy": "Nurul menulis aturan umum itu dengan kalimat biasa di papan Juru Tambat: setiap kali kamu sudah memegang untuk setiap x, φ tentang x, kamu boleh menyimpulkan φ tentang t, yaitu hasil mencabut untuk setiap x lalu mengganti x dengan t. Kak Ilham membacanya dua kali, lalu mengerutkan dahi. “Ganti itu artinya apa, persisnya?” tanyanya. “Robot ini akan melakukan apa saja yang kita tulis. Kalau kita tulis ganti, ia akan mengganti. Pertanyaannya: mengganti yang mana?” Ambo Upe menambahkan dari beranda, tanpa mengangkat mata dari jalanya, “Dan apakah selalu berhasil? Jala yang paling bagus pun kadang robek.”",
+        "explanation": "Naskah merumuskan apa yang kita inginkan: kita ingin bisa berkata kira-kira, setiap kali kamu sudah menurunkan $\\forall x\\, \\varphi(x)$, kamu berhak menyimpulkan $\\varphi(t)$, yaitu hasil dari mencabut $\\forall x$ dan mengganti $x$ dengan $t$.\nLalu naskah langsung mengajukan tiga pertanyaan. Apa persisnya arti mengganti $x$ dengan $t$? Apa hubungan antara $\\varphi(x)$ dan $\\varphi(t)$? Apakah ini selalu berhasil?\nKetiga pertanyaan itu bukan basa-basi. Sebuah sistem derivasi adalah permainan simbol yang diatur dengan ketat. Aturannya harus bisa diperiksa tanpa memahami makna, seperti robot yang menjalankan perintah. Kalimat mengganti x dengan t baru boleh dipakai sebagai aturan bila kita tahu persis kemunculan x mana yang diganti, bagaimana hasilnya disusun, dan untuk term mana langkah itu diizinkan. Jawaban untuk pertanyaan ketiga, seperti akan kita lihat, adalah: tidak selalu.",
+        "formula": "\\text{dari } \\forall x\\, \\varphi(x), \\text{ cabut } \\forall x, \\text{ ganti } x \\text{ dengan } t \\;\\Longrightarrow\\; \\varphi(t) \\;\\; ?",
+        "formulaCaption": "Rumusan sehari-hari yang masih menyisakan tiga pertanyaan."
+      },
+      {
+        "id": "sec-notation",
+        "badge": "Notasi · φ(x) dan φ(t)",
+        "title": "Huruf x di dalam Kurung",
+        "analogy": "Di buku Nurul, aturan itu ditulis dengan dua lambang: φ(x) dan φ(t). Indo' Becce menunjuk keduanya. “Yang satu ada x dalam kurung, yang satu ada t. Jadi bedanya cuma hurufnya?” Nurul berpikir. “Kurungnya bukan bagian dari aturan, Indo'. Kurung itu cuma catatanku. φ(x) artinya: ini sebuah aturan, dan aku sedang memperhatikan huruf x di dalamnya. φ(t) artinya: aturan yang sama, tapi di tempat-tempat x yang kuperhatikan tadi sudah kutulis t.” Indo' Becce mengangguk pelan. “Seperti resep ikan asap. Resepnya sama, ikannya diganti.” “Persis,” kata Nurul, “asal kita tahu ikan mana yang boleh diganti.”",
+        "explanation": "Notasi $\\varphi(x)$ dan $\\varphi(t)$ sering membuat pembaca baru salah paham, jadi mari kita luruskan.\nTanda kurung di $\\varphi(x)$ bukan kurung milik bahasa orde pertama, seperti kurung pada $P(a)$. Ia adalah catatan dari kita, para pengamat bahasa itu: kita sedang membicarakan formula $\\varphi$, dan kita memperhatikan kemunculan variabel $x$ di dalamnya. Lalu $\\varphi(t)$ menunjuk formula yang diperoleh dari $\\varphi(x)$ dengan menaruh $t$ di tempat kemunculan $x$ yang diperhatikan itu.\nJadi hubungan antara $\\varphi(x)$ dan $\\varphi(t)$, pertanyaan kedua naskah, adalah hubungan antara sebuah formula dan hasil substitusinya. Notasi ini nyaman, tetapi menyembunyikan pertanyaan pertama: kemunculan x mana yang diperhatikan? Untuk menjawabnya dengan tegas, bab Sintaks Orde Pertama memakai notasi yang lebih jelas, $\\varphi[t/x]$, dibaca φ dengan t menggantikan x, yang didefinisikan dengan tepat.\nSebagai contoh sederhana: bila $\\varphi(v_0)$ adalah $P(v_0)$, maka $\\varphi(a)$ adalah $P(a)$ dan $\\varphi(f(a))$ adalah $P(f(a))$. Tak ada keraguan di sini. Keraguan baru muncul ketika $\\varphi$ memuat kuantor.",
+        "formula": "\\varphi(v_0) = P(v_0): \\quad \\varphi(a) = P(a), \\quad \\varphi(f(a)) = P(f(a)) \\qquad \\text{kelak: } \\varphi[t/x]",
+        "formulaCaption": "φ(t) adalah hasil substitusi t untuk x di dalam φ(x); bab Sintaks menuliskannya φ[t/x]."
+      },
+      {
+        "id": "sec-trap-bound",
+        "badge": "Jebakan 1 · Tidak Semua x Boleh Diganti",
+        "title": "Ikan di Dalam Pagar Bungka",
+        "analogy": "Menjelang festival, Kak Ilham ingin lingkar rumah mereka menjadi penanda jalur perahu: satu rumah menyala, sementara ada rumah lain yang padam, supaya pengemudi katinting tahu arah. Nurul menulis aturannya: x menyala, dan ada x yang padam. Lalu ia meminta Juru Tambat menerapkannya pada rumah Ambo Upe. Robot itu mengganti setiap huruf x dengan rumah Ambo Upe, dan papan dadanya kini berbunyi: rumah Ambo Upe menyala, dan ada rumah Ambo Upe yang padam. Lampu rumah Ambo Upe menyala, padam, menyala, padam, tak berhenti-henti. Ambo Upe bangkit dari jalanya. “Robotmu sakit, Ilham?” Nurul menatap papan itu lama. “Bukan robotnya, Kek. Aku yang salah tulis. x yang kedua itu bukan rumah Kakek. Itu ikan di dalam pagar bungka.”",
+        "explanation": "Naskah memperingatkan: substitusi sebenarnya rumit, karena kita tidak bisa begitu saja mengganti semua $x$ di dalam $\\varphi$ dengan $t$.\nContoh berikut di luar naskah, untuk melihat mengapa. Ambil $\\varphi(x)$ berupa $(P(x) \\land \\exists x\\, \\lnot P(x))$, dengan P dibaca menyala. Bagian kiri, $P(x)$, berbicara tentang benda yang sedang ditunjuk x. Bagian kanan, $\\exists x\\, \\lnot P(x)$, berkata ada sesuatu yang tidak menyala; huruf x di situ dipakai kuantor $\\exists x$ untuk urusannya sendiri, dan tidak menunjuk benda yang sama dengan x di kiri.\nBila kita mengganti x yang bebas saja dengan $a$, kita dapat $(P(a) \\land \\exists x\\, \\lnot P(x))$: rumah a menyala, dan ada rumah yang padam. Kalimat ini bisa benar, misalnya di lingkar tiga rumah ketika bengkel padam. Bila kita mengganti semua x tanpa pilih, kemunculan x yang menempel pada kuantor pun ikut terganti, dan $\\exists a$ bahkan bukan bagian dari formula yang sah. Bila kita mengganti semua x kecuali yang menempel pada kuantor, kita dapat $(P(a) \\land \\exists x\\, \\lnot P(a))$. Karena x tak muncul lagi di $\\lnot P(a)$, bagian kanan berarti a tidak menyala, dan seluruh kalimat menjadi $P(a) \\land \\lnot P(a)$, yang tak pernah benar.\nPelajarannya: x yang berada di dalam jangkauan kuantor $\\exists x$ atau $\\forall x$ tidak boleh disentuh.",
+        "formula": "(P(x) \\land \\exists x\\, \\lnot P(x)) \\;\\leadsto\\; \\underbrace{(P(a) \\land \\exists x\\, \\lnot P(x))}_{\\text{benar: hanya } x \\text{ bebas}} \\quad \\text{bukan} \\quad \\underbrace{(P(a) \\land \\exists x\\, \\lnot P(a))}_{\\text{salah: semua } x}",
+        "formulaCaption": "Mengganti x yang terikat mengubah arti formula, bahkan menjadikannya kontradiksi."
+      },
+      {
+        "id": "sec-free-only",
+        "badge": "Penjelasan · Hanya Kemunculan Bebas",
+        "title": "Mengganti yang di Luar Pagar Saja",
+        "analogy": "Sore itu Ambo Upe mengajak Nurul berperahu ke bungkanya. Pagar bambunya membentuk lingkaran besar di permukaan danau, dan di dalamnya eceng gondok tumbuh rapat, tempat ikan nila dan sepat bernaung. “Ikan di dalam pagar ini milik panen bersama bungka,” kata Ambo Upe. “Kalau aku bilang ikan bungka, maksudku ikan mana saja yang ada di dalam pagar, bukan ikan yang sedang kau pegang di perahu.” Ia mengangkat seekor sepat dari ember. “Ikan ini lain. Ini ikanmu, yang kau tangkap tadi pagi di luar pagar. Kalau kau mau mengganti nama ikan ini, ganti saja di mana pun ia disebut di luar pagar. Jangan masuk ke dalam pagar dan mengganti ikan-ikan bungka.”",
+        "explanation": "Topik Sekilas Kalimat Orde Pertama di bab ini sudah memperkenalkan pembedaan yang kita butuhkan. Sebuah kuantor selalu diikuti variabel, dan di bagian formula yang dijangkau kuantor itu, cakupannya, variabel tersebut terikat oleh kuantor tersebut. Kemunculan variabel yang tidak terikat oleh kuantor mana pun disebut bebas.\nDengan pembedaan itu, jawaban untuk pertanyaan pertama naskah mulai terlihat: mengganti $x$ dengan $t$ berarti mengganti kemunculan $x$ yang bebas saja. Kemunculan $x$ yang terikat, seperti x di dalam $\\exists x\\, \\lnot P(x)$, dibiarkan apa adanya, karena mereka tidak sedang menunjuk benda yang kita bicarakan.\nItulah juga jawaban untuk pertanyaan yang diajukan topik Sekilas Sintaks Orde Pertama: apa hasil dari mengganti x dengan b dalam $(P(x) \\land \\exists x\\, P(x))$? Jawabannya $(P(b) \\land \\exists x\\, P(x))$. Hanya kemunculan pertama yang bebas.\nTetapi mengetahui x mana yang diganti belum cukup. Masih ada jebakan kedua, yang tidak terletak pada x, melainkan pada t.",
+        "formula": "(P(x) \\land \\exists x\\, P(x)) \\;\\xrightarrow{\\; x \\,:=\\, b \\;}\\; (P(b) \\land \\exists x\\, P(x))",
+        "formulaCaption": "Hanya kemunculan x yang bebas yang diganti; yang terikat oleh ∃x dibiarkan."
+      },
+      {
+        "id": "sec-trap-capture",
+        "badge": "Jebakan 2 · Tidak Setiap t Boleh Masuk",
+        "title": "Nama yang Tertangkap Pagar",
+        "analogy": "Kak Ilham memasang tiga lampu sorot di lengan bambu Juru Tambat, dan menamai lampu-lampu itu dengan huruf. Lampu y biasanya diarahkan ke rumah yang sedang diperiksa. Lalu ia menulis aturan baru: untuk setiap x, ada y sehingga x bertetangga dengan y. Setiap rumah di lingkar punya tetangga; itu benar. Kak Ilham ingin menerapkannya pada rumah yang sedang disorot lampu y, jadi ia meminta robot mengganti x dengan y. Papan dada robot itu kini berbunyi: ada y sehingga y bertetangga dengan y. Juru Tambat mulai berputar mengelilingi bungka, menyorot rumah demi rumah, mencari rumah yang bertetangga dengan dirinya sendiri. Ia berputar sampai senja. Nurul menepuk dahinya. “Kak, y yang Kakak bawa masuk ke pagar yang sudah punya y sendiri. Namanya tertangkap.”",
+        "explanation": "Jebakan kedua yang disebut naskah: tidak setiap $t$ bisa disubstitusikan untuk sembarang $x$.\nContoh berikut di luar naskah. Ambil $\\varphi(x)$ berupa $\\exists y\\, T(x, y)$, dengan T dibaca bertetangga dengan. Formula ini berkata tentang benda x: ada sesuatu yang menjadi tetangganya. Huruf x bebas di sini, dan huruf y terikat oleh $\\exists y$.\nSekarang ganti x yang bebas dengan term $t = y$. Kita mengganti persis kemunculan bebas, seperti pelajaran jebakan pertama, dan mendapat $\\exists y\\, T(y, y)$. Tetapi lihat apa yang terjadi. Variabel y yang kita masukkan seharusnya menunjuk benda tertentu, yaitu benda yang sedang ditunjuk y dari luar. Begitu masuk ke dalam cakupan $\\exists y$, ia ikut terikat oleh kuantor itu. Formula baru berkata: ada sesuatu yang bertetangga dengan dirinya sendiri. Itu pernyataan yang sama sekali lain.\nVariabel di dalam $t$ yang menjadi terikat setelah substitusi disebut tertangkap. Inilah alasan naskah berkata tidak setiap $t$ boleh dimasukkan untuk setiap $x$.",
+        "formula": "\\varphi(x) = \\exists y\\, T(x, y) \\;\\xrightarrow{\\; x \\,:=\\, y \\;}\\; \\exists y\\, T(y, y) \\qquad (y \\text{ tertangkap})",
+        "formulaCaption": "Term y masuk ke cakupan ∃y dan ikut terikat: artinya berubah.",
+        "image": "/images/sekilas-substitusi/section-bungka.webp",
+        "imageCaption": "Robot penambat dari bambu dan rotan berputar di tepi pagar bungka saat senja, sorot lampunya menyapu eceng gondok, mencari sesuatu yang tak mungkin ada."
+      },
+      {
+        "id": "sec-capture-check",
+        "badge": "Pemeriksaan · Lingkar Tiga Rumah",
+        "title": "Tak Ada Rumah yang Bertetangga dengan Dirinya",
+        "analogy": "Ambo Upe akhirnya ikut menonton robot yang berputar itu. “Ilham, di lingkar ini hanya ada tiga rumah,” katanya, “dan setiap rumah bertetangga dengan dua rumah lainnya. Rumahku bertetangga dengan rumah Becce dan bengkelmu. Rumah Becce bertetangga dengan rumahku dan bengkelmu. Bengkelmu bertetangga dengan kami berdua. Tak ada rumah yang bertetangga dengan dirinya sendiri. Itu sudah dari dulu.” Nurul mencatat: aturan untuk setiap x ada y yang bertetangga dengan x itu benar di lingkar ini. Kalimat ada y yang bertetangga dengan y itu salah. “Jadi kalau robot itu diizinkan mengganti dengan cara tadi,” katanya, “ia bisa berangkat dari aturan yang benar dan sampai di kalimat yang salah.”",
+        "explanation": "Pemeriksaan di luar naskah, memakai struktur kecil seperti di topik Sekilas Keterpenuhan Orde Pertama. Ambil domain $|\\mathfrak{M}| = \\{0, 1, 2\\}$ untuk tiga rumah, dan tafsirkan T sebagai berbeda: $T^{\\mathfrak{M}} = \\{(m, n) : m \\neq n\\}$, karena di lingkar tiga rumah setiap rumah bertetangga dengan dua rumah lainnya.\nKalimat $\\forall x\\, \\exists y\\, T(x, y)$ benar di $\\mathfrak{M}$: untuk setiap rumah m, ada rumah n yang berbeda dari m. Untuk 0 ambil 1, untuk 1 ambil 2, untuk 2 ambil 0.\nKalimat $\\exists y\\, T(y, y)$ salah di $\\mathfrak{M}$: kita butuh n dengan $(n, n) \\in T^{\\mathfrak{M}}$, yaitu $n \\neq n$, dan tak ada n semacam itu.\nJadi bila aturan dari $\\forall x\\, \\varphi(x)$ ke $\\varphi(t)$ diizinkan dengan substitusi yang membiarkan tangkapan terjadi, aturan itu akan membawa kita dari kalimat yang benar di $\\mathfrak{M}$ ke kalimat yang salah di $\\mathfrak{M}$. Sistem derivasi semacam itu tidak bisa dipercaya. Satu contoh lawan seperti ini sudah cukup untuk menolak aturan yang ceroboh.",
+        "formula": "|\\mathfrak{M}| = \\{0,1,2\\}, \\; T^{\\mathfrak{M}} = \\{(m,n) : m \\neq n\\}: \\qquad \\mathfrak{M} \\vDash \\forall x\\, \\exists y\\, T(x, y), \\qquad \\mathfrak{M} \\nvDash \\exists y\\, T(y, y)",
+        "formulaCaption": "Premis benar, hasil substitusi yang ceroboh salah: tangkapan merusak keabsahan."
+      },
+      {
+        "id": "sec-fix",
+        "badge": "Pengayaan · Dua Cara Menghindar",
+        "title": "Ganti Nama Pagarnya, atau Tolak Tamunya",
+        "analogy": "Malam itu, di beranda yang diterangi lampu minyak dan lampu robot, mereka berunding. Kak Ilham mengusulkan cara pertama: robot menolak memasukkan nama yang akan tertangkap. “Kalau t memuat y dan tempat x ada di dalam pagar y, jangan masukkan.” Ambo Upe mengusulkan cara kedua, cara nelayan. “Kalau dua bungka punya nama sama, orang bingung ikannya milik siapa. Ganti saja nama bungkanya.” Ia mengambil kapur dan mengganti huruf y pada papan aturan dengan z. Untuk setiap x, ada z sehingga x bertetangga dengan z. Artinya tidak berubah sedikit pun. Sekarang Juru Tambat memasukkan y, dan papannya berbunyi: ada z sehingga y bertetangga dengan z. Robot itu menyorot rumah yang ditunjuk lampu y, menemukan tetangganya dalam sekejap, dan lampunya berkedip hijau.",
+        "explanation": "Pengayaan yang mendahului bab Sintaks Orde Pertama, tempat semua ini didefinisikan dengan tepat.\nAda dua cara baku untuk menghindari tangkapan. Cara pertama: substitusi $t$ untuk $x$ di dalam $\\varphi$ hanya diizinkan bila tak satu pun kemunculan bebas $x$ di dalam $\\varphi$ berada di dalam cakupan kuantor yang mengikat variabel di $t$. Bila syarat ini terpenuhi, kita berkata $t$ bebas untuk $x$ di dalam $\\varphi$. Aturan $\\forall x\\, \\varphi(x) / \\varphi(t)$ kemudian hanya dipakai untuk $t$ yang bebas untuk $x$. Konstanta seperti $a$ dan term tanpa variabel seperti $f(a)$ selalu bebas untuk $x$, karena tak ada yang bisa tertangkap.\nCara kedua: lebih dulu ganti nama variabel terikatnya. Formula $\\exists y\\, T(x, y)$ dan $\\exists z\\, T(x, z)$ mengatakan hal yang sama tentang x, karena huruf variabel terikat hanyalah label di dalam cakupannya. Sesudah diganti nama, y bisa dimasukkan dengan aman: $\\exists z\\, T(y, z)$, ada sesuatu yang menjadi tetangga y. Bab Sintaks Orde Pertama di naskah Open Logic memakai cara pertama: $\\varphi[t/x]$ hanya didefinisikan bila $t$ bebas untuk $x$, dan contohnya pun mirip, $\\exists y\\, (x < y)$ yang berubah menjadi $\\exists y\\, (y < y)$ bila y dimasukkan untuk x.",
+        "formula": "\\exists y\\, T(x, y) \\;\\equiv\\; \\exists z\\, T(x, z) \\;\\xrightarrow{\\; x \\,:=\\, y \\;}\\; \\exists z\\, T(y, z)",
+        "formulaCaption": "Mengganti nama variabel terikat tidak mengubah arti, dan membuka jalan bagi substitusi yang aman."
+      },
+      {
+        "id": "sec-inductive",
+        "badge": "Metode · Definisi Induktif Lagi",
+        "title": "Aturan Ganti yang Dibangun Lapis demi Lapis",
+        "analogy": "Nurul tahu Juru Tambat tidak bisa diberi nasihat seperti ganti yang bebas saja dan hati-hati dengan pagar. Robot itu butuh petunjuk yang bisa dijalankan langkah demi langkah. Ia teringat cara Ambo Upe merakit rakit: mula-mula batang bambu, lalu bambu diikat menjadi lapisan, lalu lapisan disusun dan dipasak, lalu rumah didirikan di atasnya, dan setiap tahap punya aturannya sendiri. Ia menulis petunjuk dengan pola yang sama. Bila aturannya satu kalimat pendek tanpa pagar, ganti x di mana pun ia muncul. Bila aturannya diawali kata bukan, ganti di dalam sisanya. Bila aturannya dua bagian yang disambung dan, ganti di kedua bagian. Bila aturannya diawali pagar bernama x, jangan masuk. Bila diawali pagar bernama lain, masuk dan teruskan, asal nama yang dibawa tak tertangkap.",
+        "explanation": "Naskah berkata: kita akan menangani kesulitan ini, sekali lagi, dengan definisi induktif.\nKata sekali lagi merujuk pada topik-topik sebelumnya di bab ini. Formula didefinisikan secara induktif: formula atom dulu, lalu formula yang dibangun dengan penghubung dan kuantor. Kemunculan bebas dan terikat juga didefinisikan secara induktif. Keterpenuhan pun didefinisikan secara induktif. Substitusi mengikuti pola yang sama.\nSketsa berikut di luar naskah, hanya untuk bahasa sederhana dengan $\\lnot$, $\\land$, dan $\\exists$, dan hanya untuk memperlihatkan bentuknya; definisi resminya ada di bab Sintaks Orde Pertama. Untuk formula atom, ganti setiap kemunculan $x$ dengan $t$. Untuk $\\lnot \\psi$, hasilnya $\\lnot$ di depan hasil substitusi pada $\\psi$. Untuk $(\\psi \\land \\chi)$, lakukan substitusi pada $\\psi$ dan pada $\\chi$, lalu sambung kembali. Untuk $\\exists x\\, \\psi$, tak ada x bebas di dalamnya, jadi formulanya tidak berubah. Untuk $\\exists y\\, \\psi$ dengan y berbeda dari x, lakukan substitusi pada $\\psi$, dengan syarat y tidak muncul di $t$ bila ada x bebas yang terganti.\nDengan cara ini, setiap formula punya tepat satu hasil substitusi yang ditentukan oleh cara formula itu dibangun.",
+        "formula": "\\begin{array}{ll} P(x)[t/x] = P(t) & (\\lnot \\psi)[t/x] = \\lnot\\, \\psi[t/x] \\\\ (\\psi \\land \\chi)[t/x] = (\\psi[t/x] \\land \\chi[t/x]) & (\\exists x\\, \\psi)[t/x] = \\exists x\\, \\psi \\end{array}",
+        "formulaCaption": "Sketsa pengayaan: substitusi mengikuti lapis-lapis pembentukan formula."
+      },
+      {
+        "id": "sec-precise-rule",
+        "badge": "Hasil · Aturan yang Menjadi Tepat",
+        "title": "Begitu Ganti Didefinisikan, Aturan pun Tepat",
+        "analogy": "Esok paginya, petunjuk Nurul sudah terpasang di papan dada Juru Tambat. Kak Ilham mengujinya dengan semua aturan kemarin. Aturan penanda jalur diterapkan pada rumah Ambo Upe: rumah Ambo Upe menyala, dan ada rumah yang padam. Lampu rumah Ambo Upe menyala tenang, bengkel Kak Ilham padam, dan robot itu berkedip hijau. Aturan tetangga diterapkan pada rumah yang disorot lampu y, dengan pagar yang sudah berganti nama: robot itu langsung menemukan tetangganya. “Sekarang tak ada lagi kata ganti yang kabur,” kata Kak Ilham. “Kalau aku tulis simpulkan φ(t) dari untuk setiap x φ(x), robot ini tahu persis apa yang harus ditulis.”",
+        "explanation": "Naskah melanjutkan: begitu substitusi sudah didefinisikan, rumusan aturan inferensi simpulkan $\\varphi(t)$ dari $\\forall x\\, \\varphi(x)$ menjadi sebuah definisi yang tepat.\nInilah inti pekerjaan sintaks. Sebelum substitusi didefinisikan, aturan itu hanya sebuah kalimat yang kira-kira bisa dipahami manusia. Sesudahnya, aturan itu menjadi sesuatu yang bisa diperiksa secara mekanis: diberi baris $\\forall x\\, \\varphi(x)$, sebuah term $t$ yang bebas untuk $x$, dan baris calon kesimpulan, kita bisa memeriksa apakah baris calon itu benar-benar $\\varphi(t)$ tanpa memikirkan makna apa pun.\nDi Tahap Logika Proposisional kita sudah melihat mengapa hal ini penting: sebuah derivasi harus bisa diperiksa oleh siapa saja, bahkan oleh mesin, baris demi baris. Aturan yang kabur tidak bisa diperiksa. Bentuk persis aturan ini berbeda-beda menurut sistem derivasinya, dan akan muncul di bab-bab sistem derivasi orde pertama.",
+        "formula": "\\dfrac{\\forall x\\, \\varphi(x)}{\\varphi(t)} \\qquad t \\text{ bebas untuk } x \\text{ di dalam } \\varphi",
+        "formulaCaption": "Dengan substitusi yang terdefinisi, aturan ini bisa diperiksa baris demi baris."
+      },
+      {
+        "id": "sec-good-rule",
+        "badge": "Gagasan · Aturan yang Baik",
+        "title": "Aturan yang Tak Pernah Mengantar ke Kesalahan",
+        "analogy": "Ambo Upe masih belum sepenuhnya percaya. “Robotmu sekarang rapi menulis, Ilham,” katanya. “Tapi rapi menulis belum tentu benar. Aku sudah lihat orang yang tulisannya bagus sekali, tapi hitungan ikannya salah.” Ia menunjuk danau. “Yang aku mau tahu: setiap kali aturan umum di dada robot itu benar di danau ini, apakah kesimpulannya tentang satu rumah juga pasti benar? Bukan hari ini saja. Setiap hari, setiap musim, untuk lingkar rumah mana pun.” Kak Ilham terdiam. Nurul mengangguk pelan. “Itu pertanyaan yang benar, Kek. Itu yang harus dibuktikan.”",
+        "explanation": "Naskah melanjutkan: lebih dari itu, kita akan bisa menunjukkan bahwa ini aturan inferensi yang baik, dalam arti $\\forall x\\, \\varphi(x)$ mengakibatkan $\\varphi(t)$.\nIngat dari topik Sekilas Gagasan Semantik Orde Pertama: kalimat $\\Gamma$ mengakibatkan $\\psi$, ditulis $\\Gamma \\vDash \\psi$, bila setiap struktur yang memenuhi semua anggota $\\Gamma$ juga memenuhi $\\psi$. Jadi $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$ berarti: tak ada keadaan di mana $\\forall x\\, \\varphi(x)$ benar tetapi $\\varphi(t)$ salah.\nPerhatikan perbedaan dua pertanyaan Ambo Upe. Pertanyaan pertama, apakah robot itu menulis dengan rapi, adalah pertanyaan sintaksis, dan dijawab oleh definisi substitusi. Pertanyaan kedua, apakah yang ditulis selalu benar bila aturannya benar, adalah pertanyaan semantik, dan dijawab oleh pembuktian bahwa aturan itu sah. Contoh lingkar tiga rumah tadi menunjukkan bahwa jawaban kedua tidak datang dengan sendirinya: substitusi yang ceroboh menghasilkan aturan yang tidak sah. Kaitan antara keduanya untuk seluruh sistem derivasi akan dibahas di topik Sekilas Kesehatan dan Kelengkapan.",
+        "formula": "\\forall x\\, \\varphi(x) \\vDash \\varphi(t) \\qquad (t \\text{ bebas untuk } x)",
+        "formulaCaption": "Aturan yang baik: setiap keadaan yang membenarkan premis juga membenarkan kesimpulan."
+      },
+      {
+        "id": "sec-why",
+        "badge": "Gagasan · Mengapa Repot?",
+        "title": "Membuktikan yang Terdengar Terlalu Jelas",
+        "analogy": "Nurul mulai menulis buktinya di buku, dan halamannya cepat penuh. Indo' Becce datang membawa sepiring ikan asap dan membaca dari balik bahunya. “Nurul, kau menulis dua halaman untuk membuktikan bahwa rumah Ambo Upe itu rumah Ambo Upe?” Ia tertawa sampai piringnya bergoyang. Nurul ikut tertawa, tapi tidak berhenti menulis. “Kira-kira begitu, Indo'. Yang mau kubuktikan: kalau aku menyebut rumah Ambo Upe dengan namanya, hasilnya sama dengan kalau aku menyorot rumah itu dengan lampu lalu menyebut lampu itu. Kedengarannya jelas. Tapi tadi pagi robot ini juga kedengarannya jelas, lalu ia berputar-putar sampai senja.”",
+        "explanation": "Naskah jujur tentang suasana bagian berikutnya. Untuk membuktikan bahwa $\\forall x\\, \\varphi(x)$ mengakibatkan $\\varphi(t)$, kita sekali lagi harus membuktikan sesuatu yang pada pandangan pertama mungkin membuat kamu bertanya: mengapa kita melakukan ini?\nPerasaan itu wajar. Pernyataan yang akan dibuktikan terdengar seperti perulangan kata: menyebut sebuah benda dengan namanya sama dengan menyebutnya lewat variabel yang ditunjukkan ke benda itu. Tetapi dua jebakan tadi memperlihatkan bahwa yang terdengar jelas di sini bisa keliru. Dalam contoh tangkapan, menyebut y dari luar dan memasukkannya ke dalam formula ternyata tidak sama dengan menunjuk benda yang ditunjuk y.\nKata sekali lagi pun bermakna. Topik Sekilas Gagasan Semantik sudah menyinggung kenyataan lain yang sama remehnya: yang menentukan keterpenuhan sebuah formula hanyalah nilai variabel bebasnya. Kenyataan-kenyataan semacam ini adalah pekerjaan tukang dalam logika. Tanpanya, keyakinan bahwa aturan derivasi itu sah hanyalah keyakinan.",
+        "formula": "\\text{yang tampak jelas} \\;\\neq\\; \\text{yang sudah terbukti}",
+        "formulaCaption": "Bukti yang terasa remeh adalah tempat jebakan seperti tangkapan ditangkap."
+      },
+      {
+        "id": "sec-lemma",
+        "badge": "Proposisi · Yang Penting Hanya Nilai t",
+        "title": "Lampu Sorot yang Diarahkan ke Satu Rumah",
+        "analogy": "Nurul menggambar penjelasannya di halaman baru. Juru Tambat punya lampu-lampu sorot bernama huruf, dan setiap lampu selalu mengarah ke satu rumah. Arah semua lampu itu, kata Nurul, adalah keadaan sorot. Untuk memeriksa φ(t), rumah Ambo Upe tertambat misalnya, ada dua jalan. Jalan pertama: baca nama rumah Ambo Upe, cari rumah yang ditunjuknya, periksa. Jalan kedua: putar lampu x sampai menyorot rumah yang ditunjuk nama itu, biarkan lampu-lampu lain seperti semula, lalu periksa φ(x), x tertambat. “Kedua jalan selalu memberi jawaban yang sama,” tulisnya, “karena yang diperiksa adalah rumah yang sama. Nama itu tidak punya kekuatan lain selain menunjuk rumahnya.”",
+        "explanation": "Inilah kenyataan yang dibutuhkan. Kata naskah, bahwa $\\forall x\\, \\varphi(x)$ mengakibatkan $\\varphi(t)$ bersandar pada kenyataan bahwa benar tidaknya $\\mathfrak{M} \\vDash \\varphi(t)$ hanya bergantung pada nilai term $t$.\nRumusannya: bila $m$ adalah anggota $|\\mathfrak{M}|$ mana pun yang ditunjuk $t$, maka $\\mathfrak{M} \\vDash \\varphi(t)\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]$.\nIngat notasi dari topik Sekilas Keterpenuhan Orde Pertama. $s$ adalah penugasan variabel, fungsi yang memberi setiap variabel sebuah anggota domain; dalam cerita, arah semua lampu sorot. $s[m/x]$ adalah penugasan yang persis seperti $s$, kecuali x diberi nilai m; dalam cerita, lampu x diputar ke rumah m dan lampu lain dibiarkan. Sisi kiri memeriksa formula yang memuat term t di tempat x. Sisi kanan memeriksa formula asli, dengan x menunjuk benda yang sama dengan t.\nKenyataan ini berkata bahwa memasukkan term ke dalam formula dan mengarahkan variabel ke nilai term itu adalah dua cara melakukan hal yang sama. Pernyataan tepatnya, dengan syarat yang dibutuhkan, ada di bab Semantik Orde Pertama, topik Ekstensionalitas; buktinya, dengan induksi pada formula, dijadikan latihan di sana.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi(t)\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]], \\qquad m \\in |\\mathfrak{M}| \\text{ yang ditunjuk } t",
+        "formulaCaption": "Menyebut t sama dengan mengarahkan x ke benda yang ditunjuk t.",
+        "image": "/images/sekilas-substitusi/section-sorot.webp",
+        "imageCaption": "Lengan bambu robot penambat mengarahkan satu lampu sorot berbingkai kuningan ke sebuah rumah terapung, sementara lampu-lampu lain tetap pada arahnya semula."
+      },
+      {
+        "id": "sec-lemma-check",
+        "badge": "Contoh · Memeriksa dengan Angka",
+        "title": "Rumah Nomor Satu, dengan Dua Cara",
+        "analogy": "Untuk meyakinkan Ambo Upe, Nurul memakai lingkar mereka sendiri malam itu. Bengkel Kak Ilham, rumah 0, sedang padam karena aki-nya diisi ulang. Rumah Ambo Upe, rumah 1, dan rumah Indo' Becce, rumah 2, menyala. Nama rumah Ambo Upe menunjuk rumah 1. Semua lampu sorot Juru Tambat kebetulan sedang mengarah ke bengkel, rumah 0. “Cara pertama, Kek: apakah rumah Ambo Upe menyala? Rumah 1 menyala, jadi ya. Cara kedua: putar lampu v₀ ke rumah 1, biarkan lampu lain ke bengkel, lalu tanya apakah rumah yang disorot v₀ menyala. Rumah 1 menyala, jadi ya.” Ambo Upe tersenyum. “Dua jalan, satu rumah.” “Dan kalau lampu v₀ tidak diputar,” tambah Nurul, “ia menyorot bengkel yang padam. Jawabannya lain, karena rumahnya lain.”",
+        "explanation": "Mari periksa kenyataan tadi dengan struktur dari topik Sekilas Keterpenuhan Orde Pertama: $|\\mathfrak{M}| = \\{0, 1, 2\\}$, $a^{\\mathfrak{M}} = 1$, dan $P^{\\mathfrak{M}} = \\{1, 2\\}$. Ambil penugasan $s$ dengan $s(v_i) = 0$ untuk setiap i, seperti di topik itu.\nAmbil $\\varphi(v_0)$ berupa $P(v_0)$ dan term $t = a$. Nilai t adalah $m = a^{\\mathfrak{M}} = 1$.\nSisi kiri: $\\mathfrak{M} \\vDash P(a)\\,[s]$ jika dan hanya jika $a^{\\mathfrak{M}} \\in P^{\\mathfrak{M}}$, yaitu $1 \\in \\{1, 2\\}$. Benar.\nSisi kanan: $\\mathfrak{M} \\vDash P(v_0)\\,[s[1/v_0]]$ jika dan hanya jika $s[1/v_0](v_0) \\in P^{\\mathfrak{M}}$, yaitu $1 \\in \\{1, 2\\}$. Benar.\nKedua sisi menanyakan hal yang sama, apakah 1 termasuk $P^{\\mathfrak{M}}$. Bandingkan dengan $\\mathfrak{M} \\vDash P(v_0)\\,[s]$ tanpa mengubah s: di situ yang ditanyakan adalah $0 \\in \\{1, 2\\}$, dan jawabannya tidak. Itulah sebabnya kenyataan tadi memakai $s[m/x]$, bukan $s$: variabel x harus diarahkan ke benda yang ditunjuk t.",
+        "formula": "\\underbrace{a^{\\mathfrak{M}}}_{=1} \\in P^{\\mathfrak{M}} \\iff \\underbrace{s[1/v_0](v_0)}_{=1} \\in P^{\\mathfrak{M}}; \\qquad s(v_0) = 0 \\notin P^{\\mathfrak{M}}",
+        "formulaCaption": "Kedua sisi menanyakan apakah 1 ∈ P^𝔐; tanpa varian s, yang ditanyakan adalah 0."
+      },
+      {
+        "id": "sec-variables-in-t",
+        "badge": "Hati-Hati · t yang Memuat Variabel",
+        "title": "Rumah di Sebelah Rumah yang Disorot",
+        "analogy": "Kak Ilham mengajukan soal yang lebih sulit. “Bagaimana dengan nama seperti rumah di sebelah kanan rumah yang disorot lampu v₁? Nama itu tidak menunjuk rumah yang tetap. Kalau lampu v₁ menyorot bengkel, nama itu menunjuk rumah Ambo Upe. Kalau lampu v₁ menyorot rumah Becce, nama itu menunjuk bengkel lagi.” Nurul berpikir lama. “Tetap berlaku, Kak,” katanya akhirnya. “Kita tidak menanyakan nama itu menunjuk apa selamanya. Kita tanyakan menunjuk apa sekarang, dengan arah lampu sekarang. Rumah itulah m.” Lalu ia menambahkan, “Tapi lampu v₁ itu tidak boleh dibawa masuk ke pagar yang bernama v₁. Kalau masuk, ia tertangkap, dan nama itu tak lagi menunjuk rumah yang sama.”",
+        "explanation": "Naskah menutup dengan catatan penting: kenyataan ini berlaku bahkan ketika $t$ memuat variabel, tetapi kita harus berhati-hati dengan cara persis menyatakannya.\nAmbil $f$ dengan tafsiran rumah di sebelah kanan: $f^{\\mathfrak{M}}(0) = 1$, $f^{\\mathfrak{M}}(1) = 2$, $f^{\\mathfrak{M}}(2) = 0$. Term $t = f(v_1)$ memuat variabel $v_1$. Nilainya bergantung pada penugasan: dengan $s(v_1) = 0$, nilai t adalah $f^{\\mathfrak{M}}(0) = 1$; dengan penugasan lain $s'$ yang memberi $s'(v_1) = 2$, nilai t adalah $f^{\\mathfrak{M}}(2) = 0$.\nKarena itu m dalam kenyataan tadi harus dihitung dengan penugasan yang sama, $s$, yang dipakai di sisi kiri. Dengan $s$: $\\mathfrak{M} \\vDash P(f(v_1))\\,[s]$ jika dan hanya jika $1 \\in P^{\\mathfrak{M}}$, benar, sama dengan $\\mathfrak{M} \\vDash P(v_0)\\,[s[1/v_0]]$.\nKehati-hatian kedua, pengayaan dari bab Semantik Orde Pertama: kenyataan ini hanya berlaku bila $t$ bebas untuk $x$ di dalam $\\varphi$. Dalam contoh tangkapan, $\\exists y\\, T(y, y)$ tidak sama dengan $\\exists y\\, T(x, y)$ yang dievaluasi dengan x diarahkan ke nilai y. Yang pertama salah di lingkar tiga rumah, yang kedua benar. Tangkapan memutus hubungan antara term dan nilainya.",
+        "formula": "t = f(v_1): \\quad \\operatorname{Val}^{\\mathfrak{M}}_s(t) = f^{\\mathfrak{M}}(s(v_1)) = f^{\\mathfrak{M}}(0) = 1; \\qquad \\mathfrak{M} \\vDash P(f(v_1))\\,[s] \\iff \\mathfrak{M} \\vDash P(v_0)\\,[s[1/v_0]]",
+        "formulaCaption": "Nilai term yang memuat variabel dihitung dengan penugasan yang sama; tangkapan harus dicegah."
+      },
+      {
+        "id": "sec-proof-sketch",
+        "badge": "Sketsa · Mengapa Aturannya Sah",
+        "title": "Kalau Benar ke Mana pun Lampu Diarahkan",
+        "analogy": "Akhirnya Nurul menyusun jawabannya untuk Ambo Upe dalam tiga kalimat, dan membacakannya di beranda. “Kalau aturan untuk setiap x, x tertambat itu benar, artinya ke rumah mana pun lampu x diputar, rumah yang disorot tertambat. Rumah Ambo Upe adalah salah satu rumah, jadi ketika lampu x diputar ke rumah Ambo Upe, rumah yang disorot tertambat. Dan menyorot rumah Ambo Upe lalu menyebut x sama saja dengan menyebut rumah Ambo Upe.” Ambo Upe diam sebentar, lalu meletakkan jalanya. “Tiga kalimat itu berlaku untuk lingkar mana pun?” “Untuk lingkar mana pun, Kek, dan untuk arah lampu mana pun.” “Kalau begitu,” katanya sambil berdiri, “robot itu boleh menambat rumahku saat festival.”",
+        "explanation": "Sketsa di luar naskah, menyambungkan kenyataan tadi dengan keabsahan aturan. Klausa keterpenuhan untuk $\\forall$ tidak ditulis di topik Sekilas Keterpenuhan, tetapi bentuknya sejajar dengan klausa $\\exists$: $\\mathfrak{M} \\vDash \\forall x\\, \\varphi\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi\\,[s[m/x]]$ untuk setiap $m \\in |\\mathfrak{M}|$.\nSekarang misalkan $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)\\,[s]$, dan $t$ bebas untuk $x$. Langkah 1: menurut klausa $\\forall$, $\\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]$ untuk setiap $m \\in |\\mathfrak{M}|$. Langkah 2: khususnya untuk $m$ yang ditunjuk $t$ di bawah $s$. Langkah 3: menurut kenyataan tadi, itu sama dengan $\\mathfrak{M} \\vDash \\varphi(t)\\,[s]$.\nKarena $\\mathfrak{M}$ dan $s$ sembarang, setiap struktur dan penugasan yang memenuhi $\\forall x\\, \\varphi(x)$ juga memenuhi $\\varphi(t)$. Itulah $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$: aturan ini tak pernah membawa kita dari yang benar ke yang salah. Seluruh beban bukti terletak pada langkah 3, dan langkah 3 adalah kenyataan yang tampak remeh tadi.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)\\,[s] \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]] \\;\\; (m = \\operatorname{Val}^{\\mathfrak{M}}_s(t)) \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\varphi(t)\\,[s]",
+        "formulaCaption": "Dari benar untuk setiap m, ke benar untuk nilai t, ke benar untuk φ(t)."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Malam Festival di Atas Danau",
+        "analogy": "Pada malam festival, perahu-perahu hias berlayar pelan di Danau Tempe, dan lingkar rumah terapung Ambo Upe menjadi penanda jalur: rumah Ambo Upe menyala, bengkel Kak Ilham sengaja dipadamkan, dan Juru Tambat berdiri di atas rakitnya, lampu-lampu sorotnya diam mengarah ke tiang-tiang tambat. Air danau naik sedikit malam itu, dan semua rumah tetap tertambat. Nurul duduk di ujung rakit dengan bukunya. Di halaman terakhir ia menulis tiga kalimat, satu untuk setiap pelajaran hari-hari itu: ganti hanya yang di luar pagar; jangan biarkan nama tertangkap pagar; yang menentukan hanya rumah yang ditunjuk. Di kejauhan, di atas air yang gelap, pagar-pagar bungka berbaris seperti lingkaran-lingkaran tinta di halaman danau.",
+        "explanation": "Topik ini memakai satu contoh untuk memperlihatkan pola kerja seluruh logika orde pertama. Ringkasnya:\nKita ingin aturan derivasi yang mengizinkan $\\varphi(t)$ dari $\\forall x\\, \\varphi(x)$, untuk formula, term, dan variabel apa saja. Untuk menyatakannya dengan tepat, kita butuh substitusi, dan substitusi ternyata rumit: kita tidak boleh mengganti semua x, dan tidak setiap t boleh dimasukkan untuk setiap x. Definisi induktif menyelesaikannya, dan aturan itu pun menjadi definisi yang tepat. Untuk membuktikan bahwa aturan itu baik, $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$, kita butuh kenyataan semantik yang tampak remeh: benar tidaknya $\\varphi(t)$ hanya bergantung pada benda yang ditunjuk t.\nInilah yang baru dibanding logika proposisional: kuantor membawa variabel yang bisa terikat dan bebas, dan setiap operasi sintaksis harus menghormatinya. Topik berikutnya di bab ini, Sekilas Model dan Teori, melihat bagaimana kumpulan kalimat bisa menggambarkan sebuah struktur. Bab Sintaks Orde Pertama kelak memberi definisi substitusi yang lengkap, dan bab Semantik Orde Pertama membuktikan kenyataan tentang nilai t.",
+        "formula": "\\underbrace{\\varphi[t/x]}_{\\text{sintaks}} \\quad + \\quad \\underbrace{\\mathfrak{M} \\vDash \\varphi(t)\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]}_{\\text{semantik}} \\quad \\Longrightarrow \\quad \\forall x\\, \\varphi(x) \\vDash \\varphi(t)",
+        "formulaCaption": "Sintaks yang tepat ditambah semantik yang tepat menghasilkan aturan yang terbukti sah."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Juru Tambat dan Pagar Bungka",
+    "subtitle": "Sebuah cerpen tentang robot penambat dari bambu yang belajar mengganti huruf dengan nama, seorang nelayan tua yang menjaga bungka, dan seorang siswi yang menemukan dua jebakan substitusi di atas Danau Tempe",
+    "setting": "Danau Tempe di dekat Sengkang, Kabupaten Wajo, Sulawesi Selatan, menjelang musim air pasang dan festival danau: rumah-rumah terapung beratap seng dan berdinding papan di atas rakit bambu yang diikat ke tiang, pagar bungka berbentuk lingkaran yang diisi eceng gondok sebagai tempat ikan bernaung, perahu katinting yang lalu-lalang, ikan asap yang dijemur di para-para, dan sebuah robot penambat dari bambu, rotan, dan kuningan yang berdiri di atas rakit bengkel, dengan papan aturan di dadanya dan tiga lampu sorot di lengan-lengannya",
+    "backgroundImage": "/images/sekilas-substitusi/cerpen-latar.webp",
+    "paragraphs": [
+      "Setiap kali musim hujan datang, air Danau Tempe naik pelan-pelan, dan rumah-rumah terapung di dekat Sengkang ikut naik bersamanya. Rumah-rumah itu berdiri di atas rakit bambu yang lebar, berdinding papan dan beratap seng, dan setiap rakit diikat ke tiang yang ditancapkan ke dasar danau supaya tidak hanyut ditiup angin. Ambo Upe, nelayan tua yang sudah empat puluh tahun hidup di atas air, tinggal di salah satu rumah itu bersama cucunya, Nurul, yang duduk di kelas sebelas di Sengkang. Dari beranda rumah mereka terlihat bungka milik Ambo Upe: pagar bambu berbentuk lingkaran besar di permukaan danau, penuh eceng gondok yang hijau rapat, tempat ikan nila dan sepat bernaung sampai tiba waktunya dipanen bersama. Rumah mereka bertetangga dengan dua rakit lain, rumah Indo' Becce yang pandai mengasap ikan dan sebuah rakit bengkel, membentuk lingkar kecil di tepi bungka.",
+      "Rakit bengkel itu milik Kak Ilham, anak kampung yang dulu belajar teknik di Makassar dan pulang tahun lalu dengan kepala penuh rencana. Rencananya yang paling besar berdiri di tengah rakit: Juru Tambat, robot penambat setinggi orang dewasa. Rangkanya dari bambu betung yang diikat rotan, sendi-sendinya dipasak kayu, dan di ujung tiga lengannya tergantung lampu sorot berbingkai kuningan. Di dadanya terpasang papan kayu hitam tempat aturan ditulis dengan kapur. Juru Tambat membaca papan itu dan menjalankannya: memeriksa tali, mengencangkan simpul, menyalakan atau memadamkan lampu rumah. Menjelang festival, ketika air naik paling cepat dan perahu hias berdatangan, Kak Ilham ingin robot itu menjaga semua tambatan di lingkar mereka. “Tapi ia hanya sepintar aturan yang ditulis,” katanya kepada Nurul. “Dan aku tidak pandai menulis aturan.”",
+      "Pagi pertama, Nurul menulis aturan paling sederhana di papan dada robot itu: untuk setiap x, x tertambat ke tiang. Semalam Kak Ilham sudah memeriksa ketiga rumah dengan senter, dan semuanya memang tertambat. Lalu ia bertanya kepada robot itu dengan suara keras, seperti bertanya kepada orang tua yang kurang dengar, “Apakah rumah Ambo Upe tertambat?” Juru Tambat tidak berperahu ke sana. Lengan kirinya menghapus kata untuk setiap x dari papan, lalu menuliskan rumah Ambo Upe di tempat huruf x. Papannya kini berbunyi: rumah Ambo Upe tertambat ke tiang. Lampunya berkedip hijau. Ambo Upe, yang sedang menambal jala di beranda, mendengus kecil. “Tentu saja tertambat. Kalau semua rumah tertambat, rumahku juga. Anak kecil pun tahu.” Kak Ilham tertawa. “Anak kecil tahu, Ambo. Robot ini baru belajar.”",
+      "Kak Ilham ingin lebih. Ia tidak mau menulis aturan baru untuk setiap rumah dan setiap keperluan. “Aku mau satu pola,” katanya, “untuk rumah mana pun, sifat apa pun, huruf apa pun.” Maka Nurul menulis pola itu di bukunya dengan huruf-huruf yang ia pelajari di sekolah: dari untuk setiap x, φ tentang x, boleh disimpulkan φ tentang t. Huruf φ untuk sifat apa saja, t untuk nama apa saja, x untuk huruf apa saja. Supaya robot tidak bingung, Kak Ilham memberi nomor pada ketiga rakit: bengkelnya 0, rumah Ambo Upe 1, rumah Indo' Becce 2. Tetapi orang danau jarang memakai nomor. Indo' Becce, yang sedang membalik ikan di para-para, berseru, “Rumah di sebelah kanan rumah Ambo Upe itu rumahku, dan rumah di sebelah kanan rumahku itu bengkelmu, Ilham.” Nurul mencatat: ada nama yang berdiri sendiri, dan ada nama yang dirakit dari nama lain.",
+      "Masalah pertama datang dua hari sebelum festival. Kak Ilham ingin lingkar mereka menjadi penanda jalur bagi perahu hias: satu rumah menyala, sementara ada rumah lain di lingkar itu yang padam, supaya pengemudi katinting tahu di mana harus berbelok. Nurul menulis aturannya: x menyala, dan ada x yang padam. Lalu ia meminta Juru Tambat menerapkannya pada rumah Ambo Upe. Robot itu mengganti setiap huruf x di papannya dengan rumah Ambo Upe, rajin sekali, sampai papan itu berbunyi: rumah Ambo Upe menyala, dan ada rumah Ambo Upe yang padam. Seketika lampu rumah Ambo Upe menyala, lalu padam, lalu menyala, lalu padam, tak berhenti-henti, sementara robot itu bergetar di atas rakitnya seperti orang yang disuruh berdiri dan duduk sekaligus. Ambo Upe meletakkan jalanya. “Robotmu sakit, Ilham?”",
+      "Sore itu Ambo Upe mengajak Nurul berperahu ke bungka. Ia mendayung pelan menyusuri pagar bambu, dan Nurul melihat eceng gondok di dalamnya bergerak-gerak oleh ikan yang bersembunyi. “Ikan di dalam pagar ini milik panen bersama bungka,” kata Ambo Upe. “Kalau aku bilang ikan bungka, maksudku ikan mana saja yang ada di dalam pagar. Bukan ikan tertentu.” Ia mengangkat seekor sepat dari ember di lantai perahu. “Ikan ini lain. Ini ikanmu, yang kau tangkap tadi pagi di luar pagar. Kalau kau mau menyebut ikan ini dengan nama lain, sebut saja di mana pun ia dibicarakan. Tapi jangan masuk ke pagar dan memberi nama ikanmu pada ikan-ikan bungka.” Nurul memandang pagar itu lama. Lalu ia tertawa. “Itu dia, Kek. Kata ada x di aturanku itu pagar bungka. x yang di dalamnya bukan rumah Kakek. Robot itu masuk ke pagar dan mengganti ikan bungka.”",
+      "Malam itu Nurul menghapus aturan lama dan menulis petunjuk baru: ganti huruf x hanya di tempat yang tidak berada di dalam pagar bernama x. Ketika aturan penanda jalur diterapkan lagi pada rumah Ambo Upe, papan robot itu berbunyi: rumah Ambo Upe menyala, dan ada x yang padam. Lampu rumah Ambo Upe menyala tenang. Bengkel Kak Ilham padam, karena aki-nya memang sedang diisi ulang. Juru Tambat memeriksa lingkar itu, menemukan bengkel yang padam, dan berkedip hijau. “Sekarang aturannya bisa benar,” kata Nurul. “Tadi aturannya tidak mungkin benar, karena menyuruh satu rumah menyala dan padam sekaligus.” Kak Ilham menggaruk kepala. “Jadi masalahnya bukan di robot, tapi di kata ganti.” “Masalahnya di kata ganti yang tidak tahu pagar,” jawab Nurul.",
+      "Masalah kedua datang keesokan harinya, dan kali ini Kak Ilham yang menulis. Ia sudah memberi nama huruf pada tiga lampu sorot Juru Tambat, dan biasanya lampu y diarahkan ke rumah yang sedang diperiksa. Aturan barunya: untuk setiap x, ada y sehingga x bertetangga dengan y. Setiap rumah di lingkar punya tetangga, dan itu benar. Kak Ilham ingin memeriksa rumah yang sedang disorot lampu y, jadi ia meminta robot mencabut untuk setiap x dan mengganti x dengan y. Robot itu menurut, dan papan dadanya berbunyi: ada y sehingga y bertetangga dengan y. Lalu Juru Tambat mulai berputar mengelilingi tepi bungka, menyorot rakit demi rakit, mencari rumah yang bertetangga dengan dirinya sendiri. Ia berputar sepanjang siang. Ia masih berputar ketika matahari turun di balik bukit-bukit di seberang danau.",
+      "Ambo Upe ikut menonton dari beranda sambil menggeleng. “Ilham, di lingkar ini cuma ada tiga rumah,” katanya. “Rumahku bertetangga dengan rumah Becce dan bengkelmu. Rumah Becce bertetangga dengan rumahku dan bengkelmu. Bengkelmu bertetangga dengan kami berdua. Tak ada rumah yang bertetangga dengan dirinya sendiri. Dari dulu juga begitu.” Nurul menulis dua baris di bukunya. Untuk setiap x ada y yang bertetangga dengan x: benar di lingkar ini. Ada y yang bertetangga dengan y: salah di lingkar ini. Ia mengangkat kepala. “Kak, kalau robot ini boleh mengganti dengan cara tadi, ia bisa berangkat dari aturan yang benar dan sampai di kalimat yang salah. Huruf y yang Kakak bawa masuk ke pagar yang sudah punya y sendiri. Ia tertangkap. Ia tidak lagi menunjuk rumah yang disorot lampu y; ia ikut menjadi ikan bungka.”",
+      "Malam itu mereka berunding di beranda, diterangi lampu minyak dan lampu-lampu Juru Tambat yang akhirnya berhenti berputar. Kak Ilham mengusulkan cara pertama: robot harus menolak memasukkan nama yang akan tertangkap. “Kalau nama yang mau dimasukkan memuat y, dan tempat x ada di dalam pagar y, jangan masukkan.” Ambo Upe mengusulkan cara kedua, cara nelayan. “Kalau dua bungka punya nama sama, orang bingung ikannya milik siapa. Ganti saja nama bungkanya.” Ia mengambil kapur dan mengganti huruf y di dalam aturan dengan z. Untuk setiap x, ada z sehingga x bertetangga dengan z. Artinya tidak berubah sedikit pun. Sekarang ketika Juru Tambat memasukkan y, papannya berbunyi: ada z sehingga y bertetangga dengan z. Robot itu menyorot rumah Indo' Becce dengan lampu y, menemukan tetangganya dalam sekejap, dan berkedip hijau.",
+      "Nurul tahu nasihat seperti hati-hati dengan pagar tidak bisa dijalankan robot. Juru Tambat butuh petunjuk yang bisa diikuti langkah demi langkah. Ia teringat cara Ambo Upe merakit rakit dulu: mula-mula batang-batang bambu, lalu bambu diikat menjadi lapisan, lalu lapisan disusun dan dipasak, lalu rumah didirikan di atasnya. Setiap tahap punya aturannya sendiri, dan tahap berikutnya hanya bekerja pada hasil tahap sebelumnya. Maka ia menulis petunjuk dengan pola yang sama. Bila aturannya satu kalimat pendek tanpa pagar, ganti x di mana pun ia muncul. Bila aturannya diawali kata bukan, ganti di dalam sisanya. Bila aturannya dua bagian yang disambung dan, ganti di kedua bagian, lalu sambung lagi. Bila aturannya diawali pagar bernama x, jangan masuk. Bila diawali pagar bernama lain, masuk dan teruskan, asal nama yang dibawa tidak tertangkap. Petunjuk itu memenuhi satu halaman penuh, dan ia menyalinnya dengan kapur ke papan Juru Tambat sampai larut malam.",
+      "Esok paginya Ambo Upe mengajukan pertanyaan yang membuat Nurul berhenti menulis. “Robotmu sekarang rapi menulis, Ilham. Tapi rapi menulis belum tentu benar. Aku pernah kenal juru tulis koperasi yang tulisannya bagus sekali, tapi hitungan ikannya salah semua.” Ia menunjuk danau. “Yang aku mau tahu: setiap kali aturan umum di dada robot itu benar di danau ini, apakah kesimpulannya tentang satu rumah juga pasti benar? Bukan hari ini saja. Setiap hari, setiap musim, untuk lingkar rumah mana pun di danau ini.” Kak Ilham diam. Ia bisa menjamin robotnya menulis persis seperti petunjuk. Ia tidak bisa menjamin bahwa petunjuk itu selalu membawa ke kebenaran. Nurul menutup bukunya pelan. “Itu pertanyaan yang benar, Kek,” katanya. “Itu yang harus dibuktikan.”",
+      "Buktinya memakan dua halaman, dan Indo' Becce, yang datang membawa sepiring ikan asap, membacanya dari balik bahu Nurul sambil tertawa. “Dua halaman untuk membuktikan bahwa rumah Ambo Upe itu rumah Ambo Upe?” Nurul ikut tertawa, tapi terus menulis. Yang ingin ia buktikan memang terdengar sederhana. Untuk memeriksa sebuah aturan tentang rumah Ambo Upe, ada dua jalan. Jalan pertama: baca nama rumah Ambo Upe, cari rumah yang ditunjuknya, periksa. Jalan kedua: putar lampu x sampai menyorot rumah yang ditunjuk nama itu, biarkan lampu lain seperti semula, lalu periksa aturan tentang x. Malam itu bengkel padam, rumah Ambo Upe dan rumah Indo' Becce menyala, dan semua lampu robot kebetulan menyorot bengkel. Jalan pertama: rumah Ambo Upe, rumah 1, menyala. Jalan kedua: lampu x diputar ke rumah 1, menyala. Dua jalan, satu rumah, satu jawaban. “Nama itu tidak punya kekuatan apa pun,” tulis Nurul, “selain menunjuk rumahnya.”",
+      "Kak Ilham mengajukan soal yang lebih sulit. “Bagaimana dengan nama seperti rumah di sebelah kanan rumah yang disorot lampu v₁? Nama itu tidak menunjuk rumah yang tetap. Kalau lampu v₁ menyorot bengkel, nama itu menunjuk rumah Ambo Upe. Kalau lampu v₁ menyorot rumah Becce, nama itu menunjuk bengkel.” Nurul berpikir lama. “Tetap berlaku, Kak. Kita tidak bertanya nama itu menunjuk apa selamanya. Kita bertanya menunjuk apa sekarang, dengan arah lampu sekarang. Rumah itulah yang dipakai untuk memutar lampu x.” Lalu ia menambahkan dengan hati-hati, “Tapi lampu v₁ tidak boleh dibawa masuk ke pagar yang bernama v₁. Kalau masuk, ia tertangkap, dan nama itu tidak lagi menunjuk rumah yang sama. Itu sebabnya petunjuk kemarin melarang tangkapan.” Kak Ilham bersiul pelan. “Jadi dua jebakan kemarin dan bukti hari ini saling mengunci.”",
+      "Pada malam festival, perahu-perahu hias berlayar pelan di Danau Tempe, lampu-lampunya memantul di air yang gelap, dan lingkar rumah Ambo Upe menjadi penanda jalur. Rumah Ambo Upe menyala, bengkel Kak Ilham sengaja dipadamkan, dan Juru Tambat berdiri di atas rakitnya dengan lampu-lampu sorot yang diam mengarah ke tiang-tiang tambat. Air naik sedikit malam itu, tetapi semua rumah tetap tertambat. Ambo Upe sudah mengizinkan robot itu menambat rumahnya sesudah Nurul membacakan buktinya dalam tiga kalimat: kalau aturannya benar ke rumah mana pun lampu x diarahkan, maka benar juga ketika lampu itu diarahkan ke rumah Ambo Upe, dan menyorot rumah Ambo Upe lalu menyebut x sama dengan menyebut rumah Ambo Upe. Di halaman terakhir bukunya, Nurul menulis tiga kalimat lain: ganti hanya yang di luar pagar; jangan biarkan nama tertangkap pagar; yang menentukan hanya rumah yang ditunjuk. Di kejauhan, pagar-pagar bungka berbaris di atas air seperti lingkaran-lingkaran tinta di halaman danau, masing-masing menyimpan ikan-ikannya sendiri."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/sekilas-substitusi/cerpen-intermezzo-1.webp",
+        "caption": "Ambo Upe mendayung perahu kecil di tepi pagar bungka sambil mengangkat seekor ikan sepat dari ember, sementara Nurul memandangi eceng gondok di balik pagar bambu.",
+        "quote": "Jangan masuk ke pagar dan memberi nama ikanmu pada ikan-ikan bungka."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/sekilas-substitusi/cerpen-intermezzo-2.webp",
+        "caption": "Nurul menulis di bukunya di beranda rumah terapung pada malam hari, diterangi lampu minyak dan satu lampu sorot robot penambat yang diarahkan ke rumah sebelah.",
+        "quote": "Nama itu tidak punya kekuatan apa pun selain menunjuk rumahnya."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Aturan pertama: untuk setiap x, x tertambat ke tiang",
+        "texConcept": "Formula berkuantor universal",
+        "formula": "\\forall v_0\\, P(v_0)",
+        "explanation": "Kalimat tentang semua benda di domain: setiap benda bersifat P."
+      },
+      {
+        "storyElement": "Juru Tambat menyimpulkan rumah Ambo Upe tertambat tanpa berperahu ke sana",
+        "texConcept": "Menurunkan P(a) dari ∀v₀ P(v₀)",
+        "formula": "\\forall v_0\\, P(v_0) \\vdash P(a)",
+        "explanation": "Langkah yang semestinya bisa dilakukan setiap sistem derivasi, dan barangkali dijadikan aturan inferensi."
+      },
+      {
+        "storyElement": "Pola Nurul: dari untuk setiap x, φ tentang x, boleh disimpulkan φ tentang t",
+        "texConcept": "Aturan dalam istilah paling umum",
+        "formula": "\\forall x\\, \\varphi(x) \\;/\\; \\varphi(t)",
+        "explanation": "Berlaku untuk formula, term, dan variabel apa saja, bukan hanya P, a, dan v₀."
+      },
+      {
+        "storyElement": "Rumah Ambo Upe, dan rumah di sebelah kanan rumah Ambo Upe",
+        "texConcept": "Konstanta dan term yang dirakit dengan simbol fungsi",
+        "formula": "a, \\quad f(a), \\quad f(f(a))",
+        "explanation": "Konstanta adalah term; simbol fungsi merakit term baru dari term lama."
+      },
+      {
+        "storyElement": "Nomor rakit: bengkel 0, rumah Ambo Upe 1, rumah Indo' Becce 2",
+        "texConcept": "Domain sebuah struktur",
+        "formula": "|\\mathfrak{M}| = \\{0, 1, 2\\}, \\quad a^{\\mathfrak{M}} = 1",
+        "explanation": "Benda-benda yang dibicarakan, dan benda yang ditunjuk konstanta a."
+      },
+      {
+        "storyElement": "Aturan penanda jalur: x menyala, dan ada x yang padam",
+        "texConcept": "Formula dengan kemunculan x yang bebas dan yang terikat",
+        "formula": "(P(x) \\land \\exists x\\, \\lnot P(x))",
+        "explanation": "x yang pertama bebas; x di dalam ∃x terikat oleh kuantor itu."
+      },
+      {
+        "storyElement": "Robot mengganti setiap x, lampu menyala dan padam tanpa henti",
+        "texConcept": "Pengayaan: mengganti semua x merusak arti",
+        "formula": "(P(a) \\land \\exists x\\, \\lnot P(a))",
+        "explanation": "Hasilnya setara dengan P(a) ∧ ¬P(a), yang tak pernah benar."
+      },
+      {
+        "storyElement": "Ikan di dalam pagar bungka milik panen bersama",
+        "texConcept": "Cakupan kuantor dan variabel terikat",
+        "explanation": "Variabel di dalam cakupan kuantornya tidak menunjuk benda yang sedang kita bicarakan dari luar."
+      },
+      {
+        "storyElement": "Petunjuk baru: ganti x hanya di luar pagar bernama x",
+        "texConcept": "Substitusi hanya pada kemunculan bebas",
+        "formula": "(P(a) \\land \\exists x\\, \\lnot P(x))",
+        "explanation": "Jawaban untuk pertanyaan pertama naskah: mengganti berarti mengganti kemunculan x yang bebas."
+      },
+      {
+        "storyElement": "Aturan tetangga: untuk setiap x, ada y sehingga x bertetangga dengan y",
+        "texConcept": "Formula dengan kuantor bersarang",
+        "formula": "\\forall x\\, \\exists y\\, T(x, y)",
+        "explanation": "Benar di lingkar tiga rumah, karena setiap rumah punya tetangga."
+      },
+      {
+        "storyElement": "Huruf y masuk ke pagar yang sudah punya y, robot berputar sampai senja",
+        "texConcept": "Variabel tertangkap",
+        "formula": "\\exists y\\, T(y, y)",
+        "explanation": "Tidak setiap term boleh disubstitusikan untuk sembarang x."
+      },
+      {
+        "storyElement": "Penjelasan Ambo Upe: tak ada rumah yang bertetangga dengan dirinya sendiri",
+        "texConcept": "Pengayaan: contoh lawan untuk substitusi yang ceroboh",
+        "formula": "T^{\\mathfrak{M}} = \\{(m, n) : m \\neq n\\}, \\quad \\mathfrak{M} \\nvDash \\exists y\\, T(y, y)",
+        "explanation": "Premis benar, kesimpulan salah: aturan dengan tangkapan tidak sah."
+      },
+      {
+        "storyElement": "Usul Kak Ilham: tolak nama yang akan tertangkap",
+        "texConcept": "Pengayaan: syarat t bebas untuk x",
+        "explanation": "Substitusi hanya diizinkan bila tak ada variabel di t yang akan terikat; cara yang dipakai Open Logic."
+      },
+      {
+        "storyElement": "Usul Ambo Upe: ganti nama bungkanya menjadi z",
+        "texConcept": "Pengayaan: mengganti nama variabel terikat",
+        "formula": "\\exists y\\, T(x, y) \\equiv \\exists z\\, T(x, z)",
+        "explanation": "Nama variabel terikat hanyalah label di dalam cakupannya; mengganti nama tidak mengubah arti."
+      },
+      {
+        "storyElement": "Petunjuk berlapis seperti merakit rakit",
+        "texConcept": "Substitusi didefinisikan secara induktif",
+        "explanation": "Mengikuti cara formula dibangun: atom, negasi, konjungsi, kuantor."
+      },
+      {
+        "storyElement": "Pertanyaan Ambo Upe: rapi menulis belum tentu benar",
+        "texConcept": "Aturan yang baik secara semantik",
+        "formula": "\\forall x\\, \\varphi(x) \\vDash \\varphi(t)",
+        "explanation": "Setiap keadaan yang membenarkan premis juga membenarkan kesimpulan."
+      },
+      {
+        "storyElement": "Dua jalan memeriksa rumah Ambo Upe: lewat nama, atau dengan memutar lampu x",
+        "texConcept": "Yang menentukan hanya nilai t",
+        "formula": "\\mathfrak{M} \\vDash \\varphi(t)\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]",
+        "explanation": "Lampu-lampu sorot adalah penugasan variabel s; memutar lampu x ke rumah m adalah s[m/x]."
+      },
+      {
+        "storyElement": "Rumah di sebelah kanan rumah yang disorot lampu v₁",
+        "texConcept": "Term yang memuat variabel",
+        "formula": "t = f(v_1), \\quad m = f^{\\mathfrak{M}}(s(v_1))",
+        "explanation": "Nilainya dihitung dengan penugasan yang sedang berlaku; tangkapan harus dicegah."
+      },
+      {
+        "storyElement": "Tiga kalimat Nurul yang membuat Ambo Upe percaya",
+        "texConcept": "Pengayaan: sketsa bukti keabsahan aturan",
+        "explanation": "Benar untuk setiap m, jadi benar untuk nilai t, jadi benar untuk φ(t)."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Ici, Anak Itik yang Terlalu Rajin Mengganti",
+    "subtitle": "Dongeng ceria tentang anak-anak itik di Danau Tempe, lagu aturan dari Mak Kuntul, seekor itik kecil yang memasukkan namanya ke tempat yang salah, dan seekor kepiting kecil yang setia menunggu di rakit",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Saat memasukkan namamu ke dalam sebuah aturan, masukkan hanya ke tempat yang memang untukmu. Kata yang menunjuk teman lain jangan diganti dengan namamu, nanti artinya jadi aneh.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Lagu Aturan di Atas Danau",
+        "text": "Di Danau Tempe yang luas, anak-anak itik belajar bersama Mak Kuntul, burung putih berkaki panjang. “Dengarkan lagu aturan pertama,” kata Mak Kuntul. “Setiap anak itik pulang ke rakit sebelum senja!” Anak-anak itik bernyanyi dengan nama masing-masing. “Upik pulang ke rakit sebelum senja!” “Dodo pulang ke rakit sebelum senja!” Dan yang paling kecil berseru paling keras, “Ici pulang ke rakit sebelum senja!”",
+        "image": "/images/sekilas-substitusi/fabel-1.webp",
+        "parentTip": "Aturan untuk setiap anak itik berlaku untuk masing-masing anak itik. Setiap anak boleh menaruh namanya di tempat anak itik, dan aturannya tetap benar. Itulah langkah dari semua ke satu."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Lagu yang Kedua",
+        "text": "“Lagu aturan kedua,” kata Mak Kuntul. “Setiap anak itik punya kawan yang menunggunya di rakit!” Ici ingin bernyanyi paling cepat. Ia mengganti semua kata dengan namanya sendiri. “Ici punya Ici yang menunggu Ici di rakit!” Anak-anak itik tertawa sampai air danau beriak. Ici memiringkan kepalanya. “Lho, kenapa? Aku cuma mengganti, kok.”",
+        "image": "/images/sekilas-substitusi/fabel-2.webp",
+        "parentTip": "Ici memasukkan namanya juga ke tempat kata kawan. Tanyakan kepada anak: apakah kata kawan dalam lagu itu berarti Ici sendiri, atau teman lain?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Mencari Ici yang Menunggu Ici",
+        "text": "Ici berenang mengelilingi rakit. “Mana Ici yang menunggu Ici?” Ia mengintip di balik eceng gondok. Ia mengintip di bawah papan rakit. Ia berputar satu kali, dua kali, tiga kali. Yang ia temukan hanya bayangannya sendiri di air. Ici mulai lelah dan sedikit sedih. “Tak ada Ici lain yang menungguku,” katanya pelan.",
+        "image": "/images/sekilas-substitusi/fabel-3.webp",
+        "parentTip": "Ici mencari sesuatu yang tidak ada, karena kalimatnya berubah arti. Dalam logika, nama yang masuk ke tempat yang salah membuat aturan yang benar menjadi kalimat yang keliru."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Nasihat Mak Kuntul",
+        "text": "Mak Kuntul melangkah pelan mendekat. “Ici sayang, di dalam lagu itu ada dua tempat. Tempat anak itik, itu tempatmu. Tempat kawan, itu bukan tempatmu. Itu tempat teman yang lain.” Ici mengedip-ngedipkan matanya. “Jadi namaku hanya boleh masuk ke tempat anak itik?” “Betul sekali,” kata Mak Kuntul sambil tersenyum.",
+        "image": "/images/sekilas-substitusi/fabel-4.webp",
+        "parentTip": "Inilah inti cerita. Saat mengganti, hanya tempat yang memang untuk nama itu yang diganti. Kata yang menunjuk orang lain dibiarkan apa adanya."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Kawan yang Menunggu",
+        "text": "Ici bernyanyi lagi dengan hati-hati. “Ici punya kawan yang menunggunya di rakit!” Ia berenang pulang, dan di tepi rakit sudah menunggu Kepiting Kecil sambil melambai-lambaikan capitnya. “Ici, aku menunggumu dari tadi!” Ici tertawa senang. Malam itu semua anak itik bernyanyi bersama, dan setiap nama masuk ke tempat yang benar.",
+        "image": "/images/sekilas-substitusi/fabel-5.webp",
+        "parentTip": "Dengan nama di tempat yang benar, aturannya kembali benar: Ici memang punya kawan, yaitu Kepiting Kecil. Ajak anak menyanyikan lagu aturan dengan namanya sendiri, lalu tanyakan siapa kawan yang menunggunya."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Pagar Bungka",
+    "subtitle": "Sepuluh bait pantun tentang aturan untuk semua rumah, nama yang dirakit dari nama, ikan di dalam pagar, nama yang tertangkap, dan rumah yang ditunjuk, dari tepi Danau Tempe",
+    "image": "/images/sekilas-substitusi/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Air Tempe naik perlahan,",
+          "Rakit bambu ikut terangkat;",
+          "Dari semua ke satu tujuan,",
+          "Rumah Ambo pun tertambat."
+        ]
+      },
+      {
+        "lines": [
+          "Sarung sutra ditenun halus,",
+          "Dibawa orang ke pasar Sengkang;",
+          "Satu pola berlaku terus,",
+          "Nama mana pun boleh datang."
+        ]
+      },
+      {
+        "lines": [
+          "Katinting melaju membelah ombak,",
+          "Mesinnya nyaring di pagi buta;",
+          "Nama dirakit dari nama yang tegak,",
+          "Rumah di kanan rumah kita."
+        ]
+      },
+      {
+        "lines": [
+          "Eceng gondok rapat di bungka,",
+          "Ikan bernaung di balik pagar;",
+          "Jangan ganti ikan di dalamnya,",
+          "Nanti aturan jadi tak benar."
+        ]
+      },
+      {
+        "lines": [
+          "Ikan asap di para-para,",
+          "Harum baunya sampai ke dermaga;",
+          "Ganti yang bebas di luar saja,",
+          "Yang terikat biarlah terjaga."
+        ]
+      },
+      {
+        "lines": [
+          "Belibis terbang di atas rawa,",
+          "Sayapnya lebar menyapu awan;",
+          "Nama y masuk pagar yang sama,",
+          "Tertangkaplah ia, hilang tujuan."
+        ]
+      },
+      {
+        "lines": [
+          "Tiga rakit berjajar rapat,",
+          "Bertetangga dua-dua semua;",
+          "Tak satu rumah yang mendapat,",
+          "Tetangga yang dirinya juga."
+        ]
+      },
+      {
+        "lines": [
+          "Tudang sipulung di bawah bulan,",
+          "Mencari mufakat sampai larut;",
+          "Ganti nama pagarnya perlahan,",
+          "Makna tak berubah, tak ada yang luput."
+        ]
+      },
+      {
+        "lines": [
+          "Kacaping dipetik pelan-pelan,",
+          "Dua dawai satu irama;",
+          "Lewat nama atau lampu sorotan,",
+          "Rumah yang ditunjuk tetaplah sama."
+        ]
+      },
+      {
+        "lines": [
+          "Perahu hias berlayar malam,",
+          "Lampunya memantul di air tenang;",
+          "Benar untuk semua yang di dalam,",
+          "Benar pula untuk satu yang dipandang."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun dipakai di sini sebagai bentuk yang dikenal luas di seluruh Nusantara; masyarakat Bugis sendiri juga punya tradisi puisi lisan, misalnya elong. Setiap bait bersajak a-b-a-b: dua baris sampiran dari kehidupan di sekitar Danau Tempe dan Sengkang, seperti rakit yang terangkat air pasang, sarung sutra Sengkang, perahu katinting, eceng gondok di bungka, ikan asap di para-para, belibis di rawa, rakit yang berjajar, tudang sipulung, yaitu kebiasaan duduk bersama untuk bermufakat, petikan kacaping, dan perahu hias pada malam festival, lalu dua baris isi yang membawa satu gagasan. Berturut-turut: dari $\\forall v_0\\, P(v_0)$ ke $P(a)$; aturan untuk term apa saja; term yang dirakit seperti $f(a)$; jangan mengganti x yang terikat; substitusi hanya pada kemunculan bebas; variabel yang tertangkap dalam $\\exists y\\, T(y, y)$; contoh lawan lingkar tiga rumah; mengganti nama variabel terikat; kenyataan bahwa yang menentukan hanya nilai t; dan keabsahan aturan, $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$."
+  },
+  "verse": {
+    "surahTitle": "Pagar dan Nama",
+    "subtitle": "Sembilan ayat alegoris tentang aturan bagi semua, nama yang dimasukkan ke tempatnya, pagar yang menyimpan miliknya sendiri, dan benda yang ditunjuk oleh sebuah nama",
+    "invocation": "Dengan kesabaran nelayan yang menjaga pagar bungkanya, dan ketelitian seorang anak yang ingin tahu ke mana sebuah nama menunjuk.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah aturan yang berlaku bagi semua. Bila ia benar bagi setiap rumah di atas air, maka ia benar pula bagi rumah yang engkau sebut namanya.",
+        "gloss": "Dari $\\forall v_0\\, P(v_0)$, sistem derivasi semestinya bisa menurunkan $P(a)$."
+      },
+      {
+        "number": 2,
+        "text": "Janganlah membuat satu aturan bagi setiap rumah. Buatlah satu pola, yang menerima sifat apa pun, nama apa pun, dan huruf apa pun.",
+        "gloss": "Aturan harus dinyatakan untuk formula $\\varphi$, term $t$, dan variabel $x$ apa saja."
+      },
+      {
+        "number": 3,
+        "text": "Ada nama yang berdiri sendiri, dan ada nama yang dirakit dari nama. Keduanya menunjuk, dan keduanya boleh dibawa ke tempat yang disediakan.",
+        "gloss": "Konstanta adalah term; simbol fungsi merakit term seperti $f(a)$. Variabel juga term."
+      },
+      {
+        "number": 4,
+        "text": "Engkau berkata: cabutlah kata semua, lalu gantilah. Tetapi apakah yang diganti, dan apakah selalu berhasil? Pertanyaan itu lebih tua dari jawabanmu.",
+        "gloss": "Tiga pertanyaan naskah: apa arti mengganti x dengan t, apa hubungan $\\varphi(x)$ dan $\\varphi(t)$, dan apakah selalu berhasil."
+      },
+      {
+        "number": 5,
+        "text": "Apa yang berada di dalam pagar adalah milik pagar itu. Janganlah engkau masuk dan memberi namamu kepada yang dijaga di dalamnya.",
+        "gloss": "Kemunculan $x$ yang terikat oleh kuantor tidak boleh diganti; substitusi hanya mengenai kemunculan bebas."
+      },
+      {
+        "number": 6,
+        "text": "Dan janganlah membawa nama ke dalam pagar yang memakai nama serupa, sebab ia akan tertangkap, dan tak lagi menunjuk yang engkau maksud.",
+        "gloss": "Variabel di dalam $t$ bisa tertangkap kuantor, seperti $\\exists y\\, T(x, y)$ yang berubah menjadi $\\exists y\\, T(y, y)$."
+      },
+      {
+        "number": 7,
+        "text": "Barang siapa menyusun petunjuknya lapis demi lapis, seperti merakit rakit dari batang ke lantai, ia tahu persis apa yang harus diganti di setiap lapis.",
+        "gloss": "Substitusi didefinisikan secara induktif, mengikuti cara formula dibangun; sesudahnya aturan inferensi menjadi definisi yang tepat."
+      },
+      {
+        "number": 8,
+        "text": "Sebuah nama tidak memiliki kekuatan selain menunjuk. Sebutlah ia, atau arahkan pelita kepada yang ditunjuknya; engkau akan menemukan hal yang sama.",
+        "gloss": "$\\mathfrak{M} \\vDash \\varphi(t)\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]$, dengan $m$ benda yang ditunjuk $t$."
+      },
+      {
+        "number": 9,
+        "text": "Maka aturan itu tak akan menyesatkanmu: yang benar bagi semua, benar pula bagi satu yang engkau tunjuk, di danau mana pun dan pada musim apa pun.",
+        "gloss": "$\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$: aturan itu sah di setiap struktur, untuk setiap penugasan."
+      }
+    ],
+    "closingReflection": "Sebuah nama hanyalah jari yang menunjuk. Ia tidak boleh merampas tempat yang bukan miliknya, dan tidak boleh tersesat ke dalam pagar orang lain. Bila ia tetap pada tempatnya, ia membawa kita dari kebenaran tentang semua ke kebenaran tentang satu, tanpa kehilangan apa pun di jalan."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Asal Mengganti x?",
+    "setting": "Di beranda rumah terapung di Danau Tempe pada senja menjelang festival, ketika robot penambat dari bambu berhenti berputar di tepi bungka, lampu minyak baru dinyalakan, dan papan aturan masih penuh coretan kapur",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, bila setiap rumah di lingkar ini tertambat ke tiang, dan a menunjuk rumah Ambo Upe, bolehkah kita menyimpulkan bahwa rumah Ambo Upe tertambat?",
+        "choices": [
+          {
+            "label": "Boleh. Dari $\\forall v_0\\, P(v_0)$ semestinya kita bisa menurunkan $P(a)$.",
+            "nextId": "t2",
+            "insight": "Tepat. Naskah memulai dari sini: sistem derivasi semestinya memungkinkan langkah ini, dan barangkali kita ingin menjadikannya sebuah aturan inferensi."
+          },
+          {
+            "label": "Tidak boleh, kita harus memeriksa rumah itu sendiri.",
+            "nextId": "t2",
+            "insight": "Memeriksa tentu tak salah, tetapi tidak perlu. Bila setiap rumah tertambat, rumah Ambo Upe adalah salah satunya. Langkah dari semua ke satu adalah langkah yang semestinya diizinkan setiap sistem derivasi."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bila kita hendak menjadikannya aturan, cukupkah kita menyatakannya untuk P, a, dan $v_0$ saja?",
+        "choices": [
+          {
+            "label": "Tidak. Aturan harus berlaku untuk formula $\\varphi$, term $t$, dan variabel $x$ apa saja.",
+            "nextId": "t3",
+            "insight": "Benar. Aturan yang hanya berlaku untuk satu predikat dan satu nama tidak berguna sebagai aturan. Kita membutuhkan pola: dari $\\forall x\\, \\varphi(x)$, simpulkan $\\varphi(t)$."
+          },
+          {
+            "label": "Cukup, karena contoh itu sudah jelas.",
+            "nextId": "t3",
+            "insight": "Contohnya memang jelas, tetapi aturan derivasi harus berlaku untuk setiap formula, term, dan variabel. Justru ketika kita menyatakannya seumum itu, kesulitannya muncul."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Apa saja yang termasuk term? Hanya nama seperti a?",
+        "choices": [
+          {
+            "label": "Bukan hanya itu. Konstanta adalah term, variabel juga, dan simbol fungsi merakit term baru seperti $f(a)$ atau $f(v_1)$.",
+            "nextId": "t4",
+            "insight": "Tepat. Naskah mengingatkan bahwa kita juga akan memakai term rumit yang dibangun dari konstanta dan simbol fungsi. Term yang memuat variabel, seperti $f(v_1)$, akan menuntut kehati-hatian khusus."
+          },
+          {
+            "label": "Hanya konstanta, karena hanya konstanta yang menunjuk benda tertentu.",
+            "nextId": "t4",
+            "insight": "Konstanta memang term, tetapi bukan satu-satunya. $f(a)$, rumah di sebelah kanan rumah Ambo Upe, juga menunjuk sebuah benda. Variabel pun term."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Kita berkata: dari $\\forall x\\, \\varphi(x)$, cabut $\\forall x$ lalu ganti x dengan t. Bolehkah kita mengganti setiap kemunculan x di dalam $\\varphi$?",
+        "choices": [
+          {
+            "label": "Tidak. Kemunculan x yang terikat oleh kuantor di dalam $\\varphi$ tidak boleh disentuh.",
+            "nextId": "t5",
+            "insight": "Benar. Naskah berkata kita tidak bisa begitu saja mengganti semua x di dalam $\\varphi$ dengan t. Yang diganti hanya kemunculan x yang bebas."
+          },
+          {
+            "label": "Boleh, karena x tetaplah x di mana pun ia muncul.",
+            "nextId": "t5",
+            "insight": "Huruf yang sama belum tentu membicarakan benda yang sama. x di dalam cakupan $\\exists x$ dipakai kuantor itu untuk urusannya sendiri, seperti ikan di dalam pagar bungka."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Ambil $(P(x) \\land \\exists x\\, \\lnot P(x))$. Apa yang terjadi bila semua x selain yang menempel pada kuantor diganti dengan a?",
+        "choices": [
+          {
+            "label": "Kita dapat $(P(a) \\land \\exists x\\, \\lnot P(a))$, yang setara dengan $P(a) \\land \\lnot P(a)$ dan tak pernah benar.",
+            "nextId": "t6",
+            "insight": "Tepat, dan contoh ini di luar naskah. Hasil yang benar adalah $(P(a) \\land \\exists x\\, \\lnot P(x))$: a bersifat P, dan ada sesuatu yang tidak. Kalimat ini bisa benar."
+          },
+          {
+            "label": "Tidak terjadi apa-apa, artinya tetap sama.",
+            "nextId": "t6",
+            "insight": "Coba periksa: bagian kanan semula berkata ada sesuatu yang tidak bersifat P. Sesudah diganti, ia berkata a tidak bersifat P, dan bertabrakan dengan bagian kiri. Arti formulanya berubah total."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sekarang kita hanya mengganti kemunculan yang bebas. Ambil $\\varphi(x) = \\exists y\\, T(x, y)$ dan term $t = y$. Apa hasilnya, dan apakah ia aman?",
+        "choices": [
+          {
+            "label": "Hasilnya $\\exists y\\, T(y, y)$. Tidak aman: y yang dimasukkan tertangkap oleh $\\exists y$.",
+            "nextId": "t7",
+            "insight": "Benar. Inilah jebakan kedua naskah: tidak setiap t bisa disubstitusikan untuk sembarang x. y yang semestinya menunjuk benda tertentu kini ikut dibicarakan oleh kuantor."
+          },
+          {
+            "label": "Hasilnya $\\exists y\\, T(y, y)$, dan aman karena hanya x bebas yang diganti.",
+            "nextId": "t7",
+            "insight": "Kita memang hanya mengganti x yang bebas, tetapi masalahnya kini ada pada t. Variabel y di dalam t masuk ke cakupan $\\exists y$ dan ikut terikat. Itu disebut tertangkap."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Di lingkar tiga rumah yang saling bertetangga, apakah $\\forall x\\, \\exists y\\, T(x, y)$ benar? Dan $\\exists y\\, T(y, y)$?",
+        "choices": [
+          {
+            "label": "Yang pertama benar, karena setiap rumah punya tetangga. Yang kedua salah, karena tak ada rumah yang bertetangga dengan dirinya.",
+            "nextId": "t8",
+            "insight": "Tepat. Dengan $|\\mathfrak{M}| = \\{0, 1, 2\\}$ dan $T^{\\mathfrak{M}} = \\{(m, n) : m \\neq n\\}$, aturan dengan tangkapan akan membawa kita dari yang benar ke yang salah. Contoh lawan ini di luar naskah."
+          },
+          {
+            "label": "Keduanya benar, karena keduanya hanya berbicara tentang tetangga.",
+            "nextId": "t8",
+            "insight": "$\\exists y\\, T(y, y)$ menuntut ada rumah n dengan $n \\neq n$, dan itu mustahil. Kalimat kedua salah, padahal kalimat pertama benar."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Bagaimana naskah menyelesaikan kesulitan-kesulitan ini?",
+        "choices": [
+          {
+            "label": "Sekali lagi dengan definisi induktif: substitusi didefinisikan lapis demi lapis mengikuti cara formula dibangun.",
+            "nextId": "t9",
+            "insight": "Benar. Sesudah itu, aturan simpulkan $\\varphi(t)$ dari $\\forall x\\, \\varphi(x)$ menjadi definisi yang tepat. Di bab Sintaks Orde Pertama, $\\varphi[t/x]$ hanya didefinisikan bila t bebas untuk x."
+          },
+          {
+            "label": "Dengan melarang semua term yang memuat variabel.",
+            "nextId": "t9",
+            "insight": "Itu terlalu keras; naskah justru menegaskan bahwa t boleh memuat variabel. Yang dibutuhkan adalah definisi induktif yang tepat, beserta syarat agar tak ada variabel yang tertangkap."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Aturannya kini tepat secara sintaksis. Apakah dengan begitu ia pasti baik, dalam arti tak pernah membawa dari yang benar ke yang salah?",
+        "choices": [
+          {
+            "label": "Belum pasti. Itu harus dibuktikan: $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$.",
+            "nextId": "t10",
+            "insight": "Tepat. Rapi menulis belum tentu benar. Naskah berkata kita akan bisa menunjukkan bahwa aturan ini baik dalam arti $\\forall x\\, \\varphi(x)$ mengakibatkan $\\varphi(t)$."
+          },
+          {
+            "label": "Pasti, karena aturan yang tepat selalu benar.",
+            "nextId": "t10",
+            "insight": "Ketepatan sintaksis hanya menjamin bahwa aturan bisa diperiksa. Bahwa aturan itu menjaga kebenaran adalah soal semantik, dan harus dibuktikan tersendiri."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Kenyataan apa yang dibutuhkan untuk membuktikannya?",
+        "choices": [
+          {
+            "label": "Bahwa benar tidaknya $\\varphi(t)$ hanya bergantung pada nilai t: $\\mathfrak{M} \\vDash \\varphi(t)\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]$, dengan m yang ditunjuk t.",
+            "nextId": "t11",
+            "insight": "Benar. Kenyataan ini mungkin membuatmu bertanya, untuk apa dibuktikan? Tetapi jebakan tangkapan tadi memperlihatkan bahwa yang tampak jelas bisa keliru."
+          },
+          {
+            "label": "Bahwa t selalu menunjuk benda yang sama di setiap struktur.",
+            "nextId": "t11",
+            "insight": "Tidak demikian: a bisa menunjuk benda berbeda di struktur berbeda, dan $f(v_1)$ bergantung pada penugasan. Yang dibutuhkan adalah bahwa memasukkan t sama dengan mengarahkan x ke benda yang ditunjuk t."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bagaimana kenyataan itu membuktikan bahwa aturannya baik?",
+        "choices": [
+          {
+            "label": "Bila $\\forall x\\, \\varphi(x)$ terpenuhi oleh s, maka $\\varphi(x)$ terpenuhi oleh $s[m/x]$ untuk setiap m, khususnya untuk nilai t, dan itu sama dengan $\\varphi(t)$ terpenuhi oleh s.",
+            "nextId": "t12",
+            "insight": "Tepat. Sketsa ini di luar naskah, tetapi mengikuti arah yang ditunjuk naskah. Seluruh beban bukti ada pada kenyataan tentang nilai t."
+          },
+          {
+            "label": "Dengan memeriksa setiap struktur satu per satu.",
+            "nextId": "t12",
+            "insight": "Strukturnya tak terhingga banyak, jadi pemeriksaan satu per satu mustahil. Kenyataan tentang nilai t memungkinkan satu penalaran yang berlaku untuk setiap struktur sekaligus."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini melihat satu contoh yang memperlihatkan seluruh pola kerja logika orde pertama. Kita ingin menurunkan $\\varphi(t)$ dari $\\forall x\\, \\varphi(x)$, untuk formula, term, dan variabel apa saja. Untuk menyatakannya dengan tepat, kita membutuhkan substitusi, dan substitusi ternyata licin: x yang terikat tak boleh diganti, dan t tak boleh membawa variabel yang akan tertangkap. Definisi induktif menjinakkannya. Untuk membuktikan bahwa aturan itu baik, kita membutuhkan kenyataan yang tampak remeh: yang menentukan hanya benda yang ditunjuk t. Malam ini, bila engkau melihat pagar-pagar bungka di atas danau, ingatlah bahwa setiap pagar menyimpan nama-namanya sendiri, dan sebuah nama yang datang dari luar harus tahu di mana ia boleh berdiri."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Nurul · Rakit & Rumus",
+    "authorHandle": "@nurul_tappareng",
+    "authorBio": "Kelas sebelas di Sengkang. Tinggal di rumah terapung Danau Tempe bareng kakek. Lagi ngajarin robot bambu cara mengganti huruf. Suka ikan asap dan definisi yang nggak bisa dibantah.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Dua hari ini robot penambat buatan Kak Ilham bikin heboh satu lingkar rumah terapung. Penyebabnya satu kata: GANTI. Utas soal SUBSTITUSI di logika orde pertama, dan kenapa “ganti x dengan t” itu jauh lebih licin dari kedengarannya:",
+        "likes": "612",
+        "reposts": "140"
+      },
+      {
+        "index": 2,
+        "text": "1/ Aturan dasarnya: kalau “semua rumah tertambat” benar, maka “rumah Ambo Upe tertambat” juga benar. Di logika: dari ∀v₀ P(v₀) boleh diturunkan P(a). Umumnya: dari ∀x φ(x), cabut ∀x, ganti x dengan term t, dapat φ(t). Kedengarannya beres, kan?",
+        "formula": "\\dfrac{\\forall x\\, \\varphi(x)}{\\varphi(t)}",
+        "likes": "331",
+        "reposts": "58"
+      },
+      {
+        "index": 3,
+        "text": "2/ JEBAKAN PERTAMA. Aturanku: “x menyala, dan ada x yang padam.” Robot ganti SEMUA x jadi rumah kakekku. Hasilnya: “rumah Ambo Upe menyala, dan ada… rumah Ambo Upe yang padam.” Lampu rumah kakek nyala-mati-nyala-mati. x yang kedua itu punya kuantor ∃x, bukan punya rumah kakek!",
+        "formula": "(P(x) \\land \\exists x\\, \\lnot P(x)) \\not\\leadsto (P(a) \\land \\exists x\\, \\lnot P(a))",
+        "likes": "548",
+        "reposts": "119",
+        "reply": {
+          "handle": "@ambo_upe_bungka",
+          "displayName": "Ambo Upe",
+          "time": "2 jam lalu",
+          "text": "Lampuku mati-nyala sampai ikan di bungka ikut bingung."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Pelajarannya: ganti HANYA x yang bebas, yang nggak ada di dalam cakupan ∀x atau ∃x. Kakekku jelasinnya pakai bungka: ikan di dalam pagar itu milik bungka, jangan dikasih nama ikan yang kamu pegang di perahu.",
+        "formula": "(P(x) \\land \\exists x\\, \\lnot P(x)) \\leadsto (P(a) \\land \\exists x\\, \\lnot P(x))",
+        "likes": "402",
+        "reposts": "77"
+      },
+      {
+        "index": 5,
+        "text": "4/ JEBAKAN KEDUA (lebih licin). Aturan: ∀x ∃y T(x, y), setiap rumah punya tetangga. Kak Ilham mau terapkan ke rumah yang disorot lampu y, jadi x diganti y. Hasil: ∃y T(y, y), “ada rumah yang bertetangga dengan dirinya sendiri”. Robot muter-muter sampai magrib nyari rumah itu.",
+        "formula": "\\exists y\\, T(x, y) \\xrightarrow{x := y} \\exists y\\, T(y, y)",
+        "likes": "689",
+        "reposts": "171",
+        "reply": {
+          "handle": "@ilham_rakitbengkel",
+          "displayName": "Kak Ilham",
+          "time": "2 jam lalu",
+          "text": "Untuk catatan: robotnya patuh banget. Yang salah perintahnya. Yang nulis perintah: saya."
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Itu namanya variabel TERTANGKAP. y yang tadinya nunjuk rumah tertentu masuk ke pagar ∃y dan ikut dibicarakan kuantornya. Di lingkar kami (3 rumah, saling bertetangga) aturan awal benar, hasilnya salah. Solusi: t harus “bebas untuk x”, atau ganti dulu nama pagarnya: ∃z T(y, z).",
+        "formula": "\\exists y\\, T(x, y) \\equiv \\exists z\\, T(x, z) \\leadsto \\exists z\\, T(y, z)",
+        "likes": "455",
+        "reposts": "96"
+      },
+      {
+        "index": 7,
+        "text": "6/ Terus, kenapa aturannya bisa DIPERCAYA? Karena benar-salahnya φ(t) cuma bergantung pada benda yang ditunjuk t. Sebut rumah Ambo Upe, ATAU putar lampu x ke rumah itu lalu periksa φ(x). Jawabannya selalu sama. Kedengarannya remeh, tapi tanpa ini kita cuma yakin, belum tahu.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi(t)\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]",
+        "likes": "577",
+        "reposts": "128",
+        "reply": {
+          "handle": "@indo_becce_asap",
+          "displayName": "Indo' Becce",
+          "time": "1 jam lalu",
+          "text": "Dua halaman buat buktiin rumah Ambo Upe itu rumah Ambo Upe. Tapi ya sudah, ikan asapnya tetap kuantar.",
+          "nestedReply": {
+            "handle": "@nurul_tappareng",
+            "displayName": "Nurul · Rakit & Rumus",
+            "time": "55 menit lalu",
+            "text": "Dua halaman yang bikin robotnya berhenti muter-muter, Indo'."
+          }
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Rangkuman buat diri sendiri: (1) ganti hanya yang di luar pagar, (2) jangan biarkan nama tertangkap pagar, (3) yang menentukan hanya benda yang ditunjuk. Dengan tiga itu, ∀x φ(x) ⊨ φ(t). Definisi lengkapnya nanti di bab Sintaks, buktinya di bab Semantik. Malam festival, lingkar kami jadi penanda jalur perahu hias!",
+        "formula": "\\forall x\\, \\varphi(x) \\vDash \\varphi(t)",
+        "likes": "624",
+        "reposts": "152"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari tepi Danau Tempe.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang benar bagi semua rumah, benar pula bagi rumah yang kau sebut namanya.",
+        "resonance": "Dari $\\forall v_0\\, P(v_0)$, sistem derivasi semestinya bisa menurunkan $P(a)$; umumnya, dari $\\forall x\\, \\varphi(x)$ ke $\\varphi(t)$."
+      },
+      {
+        "number": "02",
+        "text": "Kata ganti yang kabur tak bisa dijalankan, sekalipun oleh robot yang paling patuh.",
+        "resonance": "Aturan derivasi harus bisa diperiksa secara mekanis, jadi substitusi harus didefinisikan dengan tepat."
+      },
+      {
+        "number": "03",
+        "text": "Huruf yang sama belum tentu membicarakan benda yang sama.",
+        "resonance": "Dalam $(P(x) \\land \\exists x\\, \\lnot P(x))$, x yang pertama bebas dan x di dalam $\\exists x$ terikat."
+      },
+      {
+        "number": "04",
+        "text": "Jangan masuk ke pagar orang untuk mengganti miliknya.",
+        "resonance": "Substitusi hanya mengenai kemunculan bebas; kemunculan yang terikat dibiarkan."
+      },
+      {
+        "number": "05",
+        "text": "Nama yang tersesat ke pagar bernama serupa berhenti menunjuk.",
+        "resonance": "Memasukkan $y$ untuk $x$ dalam $\\exists y\\, T(x, y)$ menghasilkan $\\exists y\\, T(y, y)$: variabel y tertangkap."
+      },
+      {
+        "number": "06",
+        "text": "Mengganti nama pagar tidak mengubah ikan di dalamnya.",
+        "resonance": "$\\exists y\\, T(x, y)$ dan $\\exists z\\, T(x, z)$ mengatakan hal yang sama; nama variabel terikat hanyalah label."
+      },
+      {
+        "number": "07",
+        "text": "Sebuah nama tak punya kekuatan selain menunjuk.",
+        "resonance": "$\\mathfrak{M} \\vDash \\varphi(t)\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]$, dengan $m$ nilai $t$."
+      },
+      {
+        "number": "08",
+        "text": "Yang terdengar terlalu jelas untuk dibuktikan sering kali tempat jebakan bersembunyi.",
+        "resonance": "Naskah mengakui bahwa kenyataan tentang nilai t bisa membuat orang bertanya untuk apa dibuktikan; tetapi tanpanya keabsahan aturan hanya keyakinan."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Pagar yang Menyimpan Nama-Namanya Sendiri",
+    "subtitle": "Catatan batin seorang nelayan tua di rumah terapung Danau Tempe, dari pagi ketika robot cucunya mulai membaca aturan sampai malam festival ketika semua rumah tetap tertambat",
+    "paragraphs": [
+      "Air naik lagi semalam, dua jengkal kira-kira, tali tambat berderit seperti biasa tiap musim begini, dan pagi-pagi Ilham sudah berdiri di rakitnya dengan robot bambu itu, yang lengannya tiga dan lampunya tiga, yang dadanya papan hitam seperti papan tulis waktu aku SD dulu, dan Nurul menulis di papan itu, untuk setiap x, x tertambat, lalu Ilham bertanya apakah rumahku tertambat, dan robot itu menghapus, menulis, berkedip hijau, dan aku mendengus karena anak kecil pun tahu, kalau semua tertambat, rumahku juga, untuk apa mesin sebesar itu belajar hal yang diketahui anak kecil, tapi Nurul bilang justru itu, Kek, mesin tidak tahu apa yang diketahui anak kecil, mesin hanya tahu apa yang ditulis, dan aku diam saja sambil menambal jala, mata jala yang robek di sisi kiri, bekas tersangkut tiang bungka minggu lalu.",
+      "Lalu lampu rumahku nyala-mati-nyala-mati seperti orang kesurupan, dan aku bertanya apakah robotnya sakit, dan sorenya aku bawa Nurul ke bungka, karena aku tidak mengerti huruf-huruf mereka tapi aku mengerti pagar, ikan di dalam pagar itu milik bungka, milik panen bersama, kau tidak bisa menunjuk satu ikan di dalam eceng gondok dan bilang itu ikanku, dan anak itu tertawa di perahu, katanya itu dia, Kek, dan sesudah itu robotnya tenang, tapi besoknya Ilham menulis lagi, dan robot itu berputar-putar sampai magrib mencari rumah yang bertetangga dengan dirinya sendiri, lingkar kami cuma tiga rumah, rumahku, rumah Becce, bengkel Ilham, siapa pula yang bertetangga dengan dirinya sendiri, dan malamnya kuambil kapur dan kuganti saja nama pagarnya, y jadi z, seperti dulu waktu dua bungka di sebelah timur sama-sama disebut bungka besar dan orang-orang bertengkar soal ikan, sampai yang satu diberi nama lain dan pertengkaran selesai.",
+      "Tapi yang membuatku diam lama adalah pertanyaanku sendiri, apakah robot itu selalu benar kalau aturannya benar, bukan hari ini saja, setiap musim, dan Nurul menulis dua halaman, Becce menertawakannya, dua halaman untuk membuktikan rumahku rumahku, dan aku ikut tertawa tapi dalam hati aku mengerti, aku pernah percaya timbangan koperasi yang angkanya rapi tapi bandulnya miring, rapi bukan berarti benar, dan malam ini, malam festival, air naik sedikit lagi, perahu-perahu hias lewat dengan lampu memantul di air, robot itu berdiri diam di rakitnya dengan lampu-lampu mengarah ke tiang, dan rumahku tertambat, semua rumah tertambat, dan aku memandang pagar-pagar bungka di kejauhan yang berbaris seperti lingkaran tinta di atas air, masing-masing menyimpan ikannya sendiri, masing-masing menyimpan nama-namanya sendiri, dan kupikir kalau huruf-huruf cucuku tahu menghormati pagar seperti nelayan menghormatinya, barangkali huruf-huruf itu bisa dipercaya juga."
+    ]
+  },
+  "song": {
+    "title": "Ganti di Luar Pagar",
+    "artist": "Sanggar Kacaping Tepi Tempe",
+    "album": "Almanak Pengantar Orde Pertama · Lagu Ketujuh",
+    "tempo": "84 BPM · Irama petikan kacaping",
+    "keySignature": "D Minor",
+    "coverImage": "/images/sekilas-substitusi/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Semua rumah di atas air,",
+          "Tertambat kuat tak akan mangkir,",
+          "Sebut satu rumah yang kau tuju,",
+          "Tertambat juga, tak perlu ragu."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ganti di luar pagar, ganti yang bebas,",
+          "Yang di dalam bungka biarkan lepas,",
+          "Nama yang datang jangan tertangkap,",
+          "Supaya artinya tetap lengkap."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "x menyala, ada x yang padam,",
+          "Robot mengganti sampai lampu bungkam,",
+          "x yang kedua bukan milikmu,",
+          "Ia milik pagar, bukan rumahmu."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Setiap rumah punya tetangga,",
+          "y masuk pagar, y juga di sana,",
+          "Berputar robot sampai senja,",
+          "Mencari rumah bertetangga dirinya."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Sebut namanya atau putar pelita,",
+          "Rumah yang ditunjuk tetaplah sama,",
+          "Benar ke mana pun lampu diarahkan,",
+          "Benar pula untuk nama yang disebutkan."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Pagar bungka berbaris di danau malam,", "Menyimpan namanya dalam diam."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai nyanyian yang diiringi kacaping, kecapi Bugis berbentuk perahu dengan dua dawai, yang dipetik dengan pola berulang seperti dayung yang mengayun tenang. Bait 1 dinyanyikan datar dan yakin, seperti langkah dari semua ke satu yang tak perlu diragukan. Reff dinyanyikan bersama, dan petikan kacaping di sini sengaja melompati satu ketukan di setiap baris, seperti tangan yang melewati pagar tanpa menyentuh isinya. Bait 2 memakai petikan cepat yang tersendat-sendat, menirukan lampu yang menyala dan padam. Bait 3 berputar pada dua nada yang sama berulang-ulang, seperti robot yang mengelilingi bungka. Bridge melambat, satu dawai memainkan nada yang dipegang dawai lain, dua jalan menuju satu bunyi. Outro dipetik sendirian, makin pelan, dan berhenti di nada yang sama dengan nada pembuka."
+  },
+  "guidedImagery": {
+    "title": "Mendayung ke Pagar Bungka",
+    "intro": "Duduklah dengan nyaman, punggung tegak, napas pelan. Kita akan mengapung di atas Danau Tempe, dari rumah terapung di tepi lingkar sampai ke pagar bungka di tengah air, dan merasakan perbedaan antara nama yang menunjuk dan nama yang tertangkap.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pagi di Atas Air",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu duduk di ujung rakit bambu. Lantainya naik turun sedikit mengikuti gerak air. Kabut tipis mengambang di permukaan Danau Tempe, dan dari kejauhan terdengar mesin katinting yang nyaring lalu menjauh. Hiruplah bau air danau, eceng gondok, dan asap ikan dari rakit sebelah.",
+        "sensoryCue": "Rasakan lantai rakit yang bergoyang lembut di bawahmu, mengapung tetapi tertambat.",
+        "image": "/images/sekilas-substitusi/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: apa arti menyimpulkan sesuatu tentang satu benda dari kalimat tentang semua benda?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Semua Tali Tambat",
+        "durationSeconds": 35,
+        "prompt": "Lihatlah tiga rakit di lingkarmu, masing-masing terikat ke tiangnya dengan tali yang menegang. Sapukan pandangan dari tali ke tali. Semua tertambat. Lalu pandanglah satu rumah saja, rumah di tengah. Kau tidak perlu mendayung ke sana untuk tahu: rumah itu pun tertambat.",
+        "sensoryCue": "Yang benar bagi semua mengalir begitu saja menjadi benar bagi satu.",
+        "image": "/images/sekilas-substitusi/section-lingkar.webp",
+        "conceptAnchor": "Dari $\\forall v_0\\, P(v_0)$ ke $P(a)$; umumnya dari $\\forall x\\, \\varphi(x)$ ke $\\varphi(t)$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Pagar yang Melingkar",
+        "durationSeconds": 40,
+        "prompt": "Sekarang dayunglah pelan ke pagar bungka. Bambunya melingkar di atas air, dan di dalamnya eceng gondok tumbuh rapat. Ikan-ikan bergerak di bawah daun, tak terlihat, milik pagar itu. Di tanganmu ada seekor ikan yang kau tangkap di luar pagar. Rasakan bedanya: ikan di tanganmu punya nama, ikan di dalam pagar milik bungka.",
+        "sensoryCue": "Jangan masuk ke pagar untuk memberi nama ikanmu pada yang dijaganya.",
+        "image": "/images/sekilas-substitusi/section-bungka.webp",
+        "conceptAnchor": "Hanya kemunculan bebas yang diganti; variabel di dalam $t$ tidak boleh tertangkap kuantor"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Satu Lampu yang Diputar",
+        "durationSeconds": 40,
+        "prompt": "Senja turun, dan di rakit bengkel, robot bambu menyalakan lampu-lampunya. Satu lampu berputar perlahan sampai sinarnya jatuh tepat di satu rumah. Lampu-lampu lain diam di arahnya semula. Lihatlah rumah yang disorot itu. Sebut namanya dalam hati. Rumah yang kau sebut dan rumah yang disorot adalah rumah yang sama.",
+        "sensoryCue": "Menyebut nama dan mengarahkan cahaya membawa kita ke tempat yang sama.",
+        "image": "/images/sekilas-substitusi/section-sorot.webp",
+        "conceptAnchor": "$\\mathfrak{M} \\vDash \\varphi(t)\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]$"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Malam yang Tertambat",
+        "durationSeconds": 40,
+        "prompt": "Malam festival. Perahu-perahu hias lewat pelan, lampunya memantul di air yang gelap. Air naik sedikit, dan kau merasakan rakitmu terangkat, lalu tertahan oleh tali tambatnya. Semua rumah tertambat, dan rumahmu pun tertambat. Di kejauhan, pagar-pagar bungka berbaris seperti lingkaran tinta. Tarik napas panjang, dan biarkan dirimu mengapung tenang.",
+        "sensoryCue": "Aturan yang baik tak pernah membawamu dari yang benar ke yang salah.",
+        "image": "/images/sekilas-substitusi/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "$\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$: aturan yang sah di setiap struktur"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang substitusi dan aturan dari $\\forall x\\, \\varphi(x)$ ke $\\varphi(t)$: dari apa yang dimaksud term dan bagaimana membaca $\\varphi(t)$, mengapa tidak semua x boleh diganti, apa itu variabel tertangkap, sampai kenyataan bahwa yang menentukan hanya nilai t, sketsa bukti keabsahan aturan, latihan, dan apa yang menunggu di bab-bab berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibahas topik ini?",
+        "answer": "Satu contoh yang memperlihatkan bagaimana sintaks dan semantik logika orde pertama bertaut. Kita ingin sistem derivasi bisa menurunkan $P(a)$ dari $\\forall v_0\\, P(v_0)$, dan secara umum $\\varphi(t)$ dari $\\forall x\\, \\varphi(x)$. Untuk menyatakannya dengan tepat dibutuhkan operasi substitusi, dan untuk membuktikan bahwa langkah itu sah dibutuhkan kenyataan semantik tentang nilai term.",
+        "formula": "\\forall x\\, \\varphi(x) \\;/\\; \\varphi(t)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa itu substitusi?",
+        "answer": "Operasi sintaksis yang, dari formula $\\varphi$, variabel $x$, dan term $t$, menghasilkan formula baru dengan $t$ di tempat kemunculan $x$ yang bebas. Hasilnya ditulis $\\varphi(t)$ bila formula asalnya ditulis $\\varphi(x)$; di bab Sintaks Orde Pertama ditulis $\\varphi[t/x]$. Definisinya induktif, mengikuti cara formula dibangun.",
+        "formula": "\\varphi(x) \\longmapsto \\varphi(t) = \\varphi[t/x]"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa aturan ini tidak cukup dinyatakan untuk P, a, dan v₀ saja?",
+        "answer": "Karena sebuah aturan derivasi harus berlaku untuk setiap formula, setiap term, dan setiap variabel. Aturan yang hanya mengizinkan $P(a)$ dari $\\forall v_0\\, P(v_0)$ tidak bisa dipakai untuk $Q(b)$ dari $\\forall v_1\\, Q(v_1)$, apalagi untuk formula yang memuat kuantor lain. Naskah menuntut pernyataan dalam istilah yang paling umum."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu term?",
+        "answer": "Ungkapan yang menunjuk sebuah benda. Konstanta seperti $a$ adalah term, variabel seperti $v_1$ adalah term, dan simbol fungsi merakit term baru dari term lama, misalnya $f(a)$, $f(f(a))$, atau $f(v_1)$. Naskah mengingatkan bahwa selain konstanta, kita juga akan memakai term rumit yang dibangun dari konstanta dan simbol fungsi.",
+        "formula": "a, \\quad v_1, \\quad f(a), \\quad f(f(a)), \\quad f(v_1)"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca φ(x) dan φ(t)?",
+        "answer": "$\\varphi(x)$ adalah formula $\\varphi$ yang kita bicarakan sambil memperhatikan kemunculan variabel $x$ di dalamnya. Kurungnya catatan kita, bukan bagian dari bahasa orde pertama. $\\varphi(t)$ adalah formula yang diperoleh dengan menaruh $t$ di tempat kemunculan $x$ yang bebas. Bila $\\varphi(v_0)$ adalah $P(v_0)$, maka $\\varphi(a)$ adalah $P(a)$.",
+        "formula": "\\varphi(v_0) = P(v_0) \\;\\Longrightarrow\\; \\varphi(a) = P(a)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti s[m/x]?",
+        "answer": "Penugasan variabel yang persis seperti $s$, kecuali variabel $x$ diberi nilai $m$. Notasi ini sudah muncul di topik Sekilas Keterpenuhan Orde Pertama, ketika mendefinisikan keterpenuhan $\\exists v_i\\, \\varphi$. Dalam cerita, $s$ adalah arah semua lampu sorot robot, dan $s[m/x]$ adalah keadaan sesudah lampu x diputar ke rumah m sementara lampu lain tetap.",
+        "formula": "s[m/x](x) = m, \\qquad s[m/x](y) = s(y) \\;\\; (y \\neq x)"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca 𝔐 ⊨ φ(t) [s] ⟺ 𝔐 ⊨ φ(x) [s[m/x]]?",
+        "answer": "Struktur $\\mathfrak{M}$ memenuhi $\\varphi(t)$ di bawah penugasan $s$ jika dan hanya jika $\\mathfrak{M}$ memenuhi $\\varphi(x)$ di bawah penugasan yang mengarahkan $x$ ke $m$, dengan $m$ benda yang ditunjuk $t$. Artinya, memasukkan $t$ ke dalam formula sama hasilnya dengan mengarahkan $x$ ke nilai $t$.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi(t)\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]"
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Mengapa tidak semua x di dalam φ boleh diganti?",
+        "answer": "Karena sebagian $x$ mungkin terikat oleh kuantor di dalam $\\varphi$ dan tidak sedang menunjuk benda yang kita bicarakan. Contoh di luar naskah: dalam $(P(x) \\land \\exists x\\, \\lnot P(x))$, mengganti hanya x yang bebas dengan a menghasilkan $(P(a) \\land \\exists x\\, \\lnot P(x))$, yang bisa benar. Mengganti juga x di dalam $\\exists x$ menghasilkan $(P(a) \\land \\exists x\\, \\lnot P(a))$, yang tak pernah benar.",
+        "formula": "(P(a) \\land \\exists x\\, \\lnot P(x)) \\;\\neq\\; (P(a) \\land \\exists x\\, \\lnot P(a))"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apa itu variabel yang tertangkap?",
+        "answer": "Variabel di dalam term $t$ yang, setelah $t$ dimasukkan ke dalam $\\varphi$, berada di dalam cakupan kuantor yang mengikat variabel itu. Contohnya, memasukkan $y$ untuk $x$ dalam $\\exists y\\, T(x, y)$ menghasilkan $\\exists y\\, T(y, y)$. y yang semestinya menunjuk benda tertentu kini ikut dibicarakan oleh $\\exists y$, dan arti formulanya berubah.",
+        "formula": "\\exists y\\, T(x, y) \\xrightarrow{\\; x := y \\;} \\exists y\\, T(y, y)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Mengganti hanya x yang bebas sudah cukup aman, bukan?",
+        "answer": "Belum. Itu menjawab jebakan pertama, tetapi jebakan kedua terletak pada $t$, bukan pada $x$. Dalam contoh $\\exists y\\, T(x, y)$, kita memang hanya mengganti x yang bebas, dan tetap saja y di dalam t tertangkap. Karena itu naskah menyebut dua kesulitan: tidak semua x boleh diganti, dan tidak setiap t boleh dimasukkan untuk sembarang x."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bagaimana kita tahu bahwa tangkapan benar-benar merusak, bukan sekadar tampak aneh?",
+        "answer": "Dengan contoh lawan, di luar naskah. Ambil $|\\mathfrak{M}| = \\{0, 1, 2\\}$ dan $T^{\\mathfrak{M}} = \\{(m, n) : m \\neq n\\}$. Kalimat $\\forall x\\, \\exists y\\, T(x, y)$ benar, karena setiap anggota punya anggota lain. Kalimat $\\exists y\\, T(y, y)$ salah, karena tak ada n dengan $n \\neq n$. Jadi aturan yang membiarkan tangkapan membawa kita dari yang benar ke yang salah.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\exists y\\, T(x, y), \\qquad \\mathfrak{M} \\nvDash \\exists y\\, T(y, y)"
+      },
+      {
+        "id": "faq-12",
+        "category": "Analogi",
+        "question": "Apa hubungan pagar bungka, robot penambat, dan lampu sorot dengan topik ini, dan di mana analogi itu berhenti?",
+        "answer": "Pagar bungka adalah cakupan kuantor: ikan di dalamnya adalah variabel terikat, milik pagar itu. Robot Juru Tambat menjalankan substitusi secara mekanis, seperti sistem derivasi yang memeriksa aturan tanpa memahami makna. Lampu sorot adalah penugasan variabel $s$, dan memutar satu lampu adalah $s[m/x]$. Analogi berhenti di dua tempat. Bungka sungguhan adalah praktik perikanan dengan aturan kepemilikan dan panennya sendiri, yang tidak dijelaskan lengkap di sini. Dan robot penambat itu rekaan; yang nyata adalah rumah terapung dan bungka di Danau Tempe."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Adakah contoh sehari-hari untuk jebakan substitusi?",
+        "answer": "Ada: fitur cari dan ganti di pengolah kata. Mengganti setiap Ani dengan Rina membuat Anita menjadi Rinata, dan Bu Ani yang guru ikut berganti nama. Mesinnya patuh; permintaannya yang ceroboh, karena tidak setiap kemunculan Ani membicarakan siswi yang dimaksud. Dalam logika, x yang terikat oleh kuantor adalah Ani yang tidak dimaksud itu."
+      },
+      {
+        "id": "faq-14",
+        "category": "Lanjutan",
+        "question": "Bagaimana kesulitan substitusi diselesaikan?",
+        "answer": "Naskah berkata: sekali lagi dengan definisi induktif. Substitusi didefinisikan lapis demi lapis, mengikuti cara formula dibangun. Di bab Sintaks Orde Pertama, $\\varphi[t/x]$ hanya didefinisikan bila $t$ bebas untuk $x$ di dalam $\\varphi$, yaitu bila tak ada kemunculan bebas x yang berada di cakupan kuantor yang mengikat variabel di t. Cara lain yang sering dipakai buku lain adalah mengganti nama variabel terikat lebih dulu.",
+        "formula": "(\\exists x\\, \\psi)[t/x] = \\exists x\\, \\psi, \\qquad (\\exists y\\, \\psi)[t/x] = \\exists y\\, \\psi[t/x] \\;\\; (y \\neq x)"
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Apa artinya aturan ini “baik”?",
+        "answer": "Bahwa $\\forall x\\, \\varphi(x)$ mengakibatkan $\\varphi(t)$: setiap struktur, dengan setiap penugasan, yang memenuhi $\\forall x\\, \\varphi(x)$ juga memenuhi $\\varphi(t)$. Aturan semacam ini tak pernah membawa kita dari yang benar ke yang salah. Kaitan seperti ini untuk seluruh sistem derivasi disebut kesehatan, dan dibahas di topik Sekilas Kesehatan dan Kelengkapan.",
+        "formula": "\\forall x\\, \\varphi(x) \\vDash \\varphi(t)"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa naskah berkata kita mungkin bertanya “mengapa kita melakukan ini?”",
+        "answer": "Karena kenyataan yang dibutuhkan terdengar terlalu jelas: menyebut sebuah benda dengan namanya sama dengan menyebutnya lewat variabel yang diarahkan ke benda itu. Tetapi jebakan tangkapan memperlihatkan bahwa yang terdengar jelas bisa keliru bila syaratnya diabaikan. Kenyataan ini, bersama kenyataan bahwa hanya variabel bebas yang menentukan keterpenuhan, adalah pekerjaan dasar yang membuat keyakinan menjadi pengetahuan."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apa yang berubah bila t memuat variabel?",
+        "answer": "Nilai $t$ kini bergantung pada penugasan. Untuk $t = f(v_1)$, nilainya $f^{\\mathfrak{M}}(s(v_1))$. Kenyataan tentang nilai t tetap berlaku, asal $m$ dihitung dengan penugasan $s$ yang sama, dan asal $t$ bebas untuk $x$. Naskah merangkumnya dengan kalimat: ini berlaku bahkan ketika t memuat variabel, tetapi kita harus berhati-hati dengan cara persis menyatakannya.",
+        "formula": "\\operatorname{Val}^{\\mathfrak{M}}_s(f(v_1)) = f^{\\mathfrak{M}}(s(v_1))"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana sketsa bukti bahwa ∀x φ(x) ⊨ φ(t)?",
+        "answer": "Sketsa di luar naskah. Misalkan $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)\\,[s]$. Menurut klausa keterpenuhan untuk $\\forall$, yang sejajar dengan klausa $\\exists$, $\\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]$ untuk setiap $m \\in |\\mathfrak{M}|$, khususnya untuk $m$ yang ditunjuk $t$. Menurut kenyataan tentang nilai t, itu sama dengan $\\mathfrak{M} \\vDash \\varphi(t)\\,[s]$. Karena $\\mathfrak{M}$ dan $s$ sembarang, aturannya sah.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)\\,[s] \\Rightarrow \\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]] \\Rightarrow \\mathfrak{M} \\vDash \\varphi(t)\\,[s]"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah logika proposisional juga mengenal kesulitan seperti ini?",
+        "answer": "Tidak. Logika proposisional tidak punya kuantor, jadi tidak ada variabel yang terikat dan tidak ada yang bisa tertangkap. Mengganti sebuah variabel proposisi di setiap tempat ia muncul selalu aman. Kesulitan substitusi adalah hal baru di logika orde pertama, dan sumbernya tepat pada kuantor."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Latihan: apa hasil substitusi a untuk x dalam (Q(x) ∧ ∀x R(x)), dan apakah f(y) bebas untuk x dalam ∀y R(x, y)?",
+        "answer": "Latihan di luar naskah. Yang pertama: hanya kemunculan pertama x yang bebas, jadi hasilnya $(Q(a) \\land \\forall x\\, R(x))$. Yang kedua: tidak. Satu-satunya kemunculan bebas x berada di cakupan $\\forall y$, dan $f(y)$ memuat y, jadi y akan tertangkap dan hasilnya $\\forall y\\, R(f(y), y)$ berubah arti. Sebaliknya, $f(z)$ dan $a$ bebas untuk x di formula itu.",
+        "formula": "(Q(x) \\land \\forall x\\, R(x))[a/x] = (Q(a) \\land \\forall x\\, R(x))"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang substitusi dalam pengantar logika orde pertama: contoh menurunkan $P(a)$ dari $\\forall v_0\\, P(v_0)$, tuntutan untuk menyatakan aturan secara umum, tiga pertanyaan tentang arti mengganti, dua kesulitan substitusi, penyelesaian dengan definisi induktif, dan kenyataan semantik bahwa yang menentukan hanya nilai term. Naskah ini adalah bagian pengantar; definisi lengkap substitusi ada di bab Sintaks Orde Pertama dan kenyataan tentang nilai term di bab Semantik Orde Pertama. Sesudah terjemahan ada catatan tambahan yang ditandai: contoh kedua jebakan, contoh lawan, sketsa definisi induktif, pemeriksaan dengan struktur kecil, sketsa bukti, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Substitusi",
+        "body": "Kita akan membahas sebuah contoh untuk menggambarkan bagaimana semuanya saling bertaut, dan bagaimana pengembangan sintaks dan semantik meletakkan landasan bagi penyelidikan kita yang lebih lanjut. Sistem derivasi kita semestinya memungkinkan kita menurunkan $P(a)$ dari $\\forall v_0\\, P(v_0)$. Barangkali kita bahkan ingin menyatakan ini sebagai sebuah aturan inferensi. Namun, untuk itu, kita harus bisa menyatakannya dalam istilah yang paling umum: bukan hanya untuk $P$, $a$, dan $v_0$, tetapi untuk formula $\\varphi$ apa saja, term $t$ apa saja, dan variabel $x$ apa saja. (Ingat bahwa konstanta adalah term, tetapi kita juga akan mempertimbangkan term yang lebih rumit yang dibangun dari konstanta dan simbol fungsi.)",
+        "formula": "\\forall v_0\\, P(v_0) \\;\\leadsto\\; P(a)"
+      },
+      {
+        "kind": "explain",
+        "title": "Tiga Pertanyaan",
+        "body": "Jadi kita ingin bisa berkata kira-kira begini: “setiap kali kamu sudah menurunkan $\\forall x\\, \\varphi(x)$, kamu berhak menyimpulkan $\\varphi(t)$, yaitu hasil dari mencabut $\\forall x$ dan mengganti $x$ dengan $t$.” Tetapi apa persisnya arti “mengganti $x$ dengan $t$”? Apa hubungan antara $\\varphi(x)$ dan $\\varphi(t)$? Apakah ini selalu berhasil?",
+        "formula": "\\dfrac{\\forall x\\, \\varphi(x)}{\\varphi(t)}"
+      },
+      {
+        "kind": "explain",
+        "title": "Operasi Substitusi",
+        "body": "Untuk menjadikannya tepat, kita mendefinisikan operasi substitusi. Substitusi sebenarnya rumit, karena kita tidak bisa begitu saja mengganti semua $x$ di dalam $\\varphi$ dengan $t$, dan tidak setiap $t$ bisa disubstitusikan untuk sembarang $x$. Kita akan menangani ini, sekali lagi, dengan definisi induktif. Tetapi begitu itu selesai, merumuskan sebuah aturan inferensi sebagai “simpulkan $\\varphi(t)$ dari $\\forall x\\, \\varphi(x)$” menjadi sebuah definisi yang tepat."
+      },
+      {
+        "kind": "explain",
+        "title": "Aturan yang Baik dan Kenyataan tentang Nilai t",
+        "body": "Lebih dari itu, kita akan bisa menunjukkan bahwa ini aturan inferensi yang baik, dalam arti $\\forall x\\, \\varphi(x)$ mengakibatkan $\\varphi(t)$. Tetapi untuk membuktikannya, kita sekali lagi harus membuktikan sesuatu yang pada pandangan pertama mungkin mendorongmu bertanya “mengapa kita melakukan ini?” Bahwa $\\forall x\\, \\varphi(x)$ mengakibatkan $\\varphi(t)$ bersandar pada kenyataan bahwa berlaku tidaknya $\\mathfrak{M} \\vDash \\varphi(t)$ hanya bergantung pada nilai term $t$; artinya, bila kita misalkan $m$ adalah anggota $|\\mathfrak{M}|$ mana pun yang ditunjuk $t$, maka $\\mathfrak{M} \\vDash \\varphi(t)\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]$. Ini berlaku bahkan ketika $t$ memuat variabel, tetapi kita harus berhati-hati dengan cara persis menyatakan hasil itu.",
+        "formula": "\\forall x\\, \\varphi(x) \\vDash \\varphi(t); \\qquad \\mathfrak{M} \\vDash \\varphi(t)\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tiga Tingkat Huruf",
+        "body": "$P$, $a$, dan $v_0$ adalah simbol bahasa orde pertama: sebuah predikat, sebuah konstanta, sebuah variabel. $\\varphi$, $t$, dan $x$ bukan simbol bahasa itu; mereka huruf yang kita pakai untuk membicarakan bahasa itu, mewakili formula, term, dan variabel apa saja. Aturan derivasi selalu dinyatakan dengan huruf tingkat kedua ini, supaya berlaku untuk semua kasus sekaligus."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Term",
+        "body": "Term adalah ungkapan yang menunjuk sebuah benda. Konstanta dan variabel adalah term, dan bila $f$ simbol fungsi dan $t_1$ term, maka $f(t_1)$ juga term. Jadi $a$, $v_1$, $f(a)$, $f(f(a))$, dan $f(v_1)$ semuanya term. Term tanpa variabel, seperti $f(a)$, menunjuk benda yang hanya bergantung pada struktur; term dengan variabel, seperti $f(v_1)$, menunjuk benda yang juga bergantung pada penugasan.",
+        "formula": "a, \\;\\; v_1, \\;\\; f(a), \\;\\; f(f(a)), \\;\\; f(v_1)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca φ(x) dan φ(t)",
+        "body": "Kurung pada $\\varphi(x)$ adalah catatan kita: kita membicarakan formula $\\varphi$ sambil memperhatikan kemunculan $x$ di dalamnya. $\\varphi(t)$ adalah hasil menaruh $t$ di tempat kemunculan $x$ yang bebas. Bab Sintaks Orde Pertama memakai notasi yang lebih jelas, $\\varphi[t/x]$. Contoh: bila $\\varphi(v_0)$ adalah $P(v_0)$, maka $\\varphi(a)$ adalah $P(a)$ dan $\\varphi(f(a))$ adalah $P(f(a))$.",
+        "formula": "\\varphi(t) = \\varphi[t/x]"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Jebakan Pertama, x yang Terikat",
+        "body": "Contoh di luar naskah. Ambil $\\varphi(x) = (P(x) \\land \\exists x\\, \\lnot P(x))$. Mengganti x yang bebas dengan a menghasilkan $(P(a) \\land \\exists x\\, \\lnot P(x))$: a bersifat P, dan ada sesuatu yang tidak bersifat P. Kalimat ini bisa benar. Mengganti juga x yang terikat, selain yang menempel pada kuantor, menghasilkan $(P(a) \\land \\exists x\\, \\lnot P(a))$, yang setara dengan $P(a) \\land \\lnot P(a)$ dan tak pernah benar. Mengganti x yang menempel pada kuantor bahkan menghasilkan untaian yang bukan formula, seperti $\\exists a$.",
+        "formula": "(P(a) \\land \\exists x\\, \\lnot P(x)) \\quad \\text{bukan} \\quad (P(a) \\land \\exists x\\, \\lnot P(a))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kemunculan Bebas dan Terikat",
+        "body": "Seperti di topik Sekilas Kalimat Orde Pertama: sebuah kuantor selalu diikuti variabel, dan di cakupannya variabel itu terikat oleh kuantor tersebut. Kemunculan yang tidak terikat oleh kuantor mana pun disebut bebas. Substitusi hanya mengenai kemunculan bebas. Maka hasil mengganti x dengan b dalam $(P(x) \\land \\exists x\\, P(x))$, pertanyaan dari topik Sekilas Sintaks Orde Pertama, adalah $(P(b) \\land \\exists x\\, P(x))$.",
+        "formula": "(P(x) \\land \\exists x\\, P(x))[b/x] = (P(b) \\land \\exists x\\, P(x))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Jebakan Kedua, Variabel Tertangkap",
+        "body": "Contoh di luar naskah. Ambil $\\varphi(x) = \\exists y\\, T(x, y)$ dan $t = y$. Mengganti x yang bebas dengan y menghasilkan $\\exists y\\, T(y, y)$. Variabel y di dalam t masuk ke cakupan $\\exists y$ dan ikut terikat; ia tertangkap. Formula semula berkata ada sesuatu yang berelasi T dengan x; formula baru berkata ada sesuatu yang berelasi T dengan dirinya sendiri.",
+        "formula": "\\exists y\\, T(x, y) \\xrightarrow{\\; x := y \\;} \\exists y\\, T(y, y)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Contoh Lawan Lingkar Tiga Rumah",
+        "body": "Ambil $|\\mathfrak{M}| = \\{0, 1, 2\\}$ dan $T^{\\mathfrak{M}} = \\{(m, n) : m \\neq n\\}$. Maka $\\mathfrak{M} \\vDash \\forall x\\, \\exists y\\, T(x, y)$, karena untuk 0 ada 1, untuk 1 ada 2, untuk 2 ada 0. Tetapi $\\mathfrak{M} \\nvDash \\exists y\\, T(y, y)$, karena tak ada n dengan $n \\neq n$. Aturan dari $\\forall x\\, \\varphi(x)$ ke $\\varphi(t)$ dengan substitusi yang membiarkan tangkapan akan membawa kita dari kalimat benar ke kalimat salah.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\exists y\\, T(x, y), \\qquad \\mathfrak{M} \\nvDash \\exists y\\, T(y, y)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Bebas untuk x, dan Mengganti Nama",
+        "body": "Bab Sintaks Orde Pertama di naskah Open Logic mendefinisikan: term $t$ bebas untuk $x$ di dalam $\\varphi$ bila tak satu pun kemunculan bebas $x$ di dalam $\\varphi$ berada di cakupan kuantor yang mengikat variabel di $t$; lalu $\\varphi[t/x]$ hanya didefinisikan untuk $t$ semacam itu. Contoh di sana: memasukkan y untuk x dalam $\\exists y\\, (x < y)$ akan menghasilkan $\\exists y\\, (y < y)$, padahal $\\forall x\\, \\exists y\\, (x < y)$ benar tentang bilangan asli. Cara lain adalah mengganti nama variabel terikat lebih dulu: $\\exists y\\, T(x, y)$ sama artinya dengan $\\exists z\\, T(x, z)$, dan y bisa dimasukkan ke formula yang kedua.",
+        "formula": "\\exists y\\, T(x, y) \\equiv \\exists z\\, T(x, z) \\xrightarrow{\\; x := y \\;} \\exists z\\, T(y, z)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Sketsa Definisi Induktif",
+        "body": "Untuk bahasa sederhana dengan $\\lnot$, $\\land$, dan $\\exists$, dan dengan t bebas untuk x: pada formula atom $P(t_1)$, ganti setiap x di $t_1$ dengan t; $(\\lnot \\psi)[t/x]$ adalah $\\lnot\\, \\psi[t/x]$; $(\\psi \\land \\chi)[t/x]$ adalah $(\\psi[t/x] \\land \\chi[t/x])$; $(\\exists x\\, \\psi)[t/x]$ adalah $\\exists x\\, \\psi$, tidak berubah; dan untuk y yang berbeda dari x, $(\\exists y\\, \\psi)[t/x]$ adalah $\\exists y\\, \\psi[t/x]$. Bentuk ini sejajar dengan definisi resmi di bab Sintaks Orde Pertama.",
+        "formula": "(\\exists x\\, \\psi)[t/x] = \\exists x\\, \\psi, \\qquad (\\exists y\\, \\psi)[t/x] = \\exists y\\, \\psi[t/x]"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Sintaks Menjawab Rapi, Semantik Menjawab Benar",
+        "body": "Definisi substitusi menjawab pertanyaan sintaksis: apa persisnya baris yang boleh ditulis. Pertanyaan apakah baris itu selalu benar bila premisnya benar adalah pertanyaan semantik, $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$, dan harus dibuktikan tersendiri. Contoh tangkapan menunjukkan bahwa jawaban kedua tidak datang dengan sendirinya."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Memeriksa Kenyataan tentang Nilai t",
+        "body": "Ambil struktur dari topik Sekilas Keterpenuhan: $|\\mathfrak{M}| = \\{0, 1, 2\\}$, $a^{\\mathfrak{M}} = 1$, $P^{\\mathfrak{M}} = \\{1, 2\\}$, dan $s(v_i) = 0$ untuk setiap i. Dengan $\\varphi(v_0) = P(v_0)$ dan $t = a$, nilai t adalah 1. Sisi kiri: $\\mathfrak{M} \\vDash P(a)\\,[s]$ karena $1 \\in \\{1, 2\\}$. Sisi kanan: $\\mathfrak{M} \\vDash P(v_0)\\,[s[1/v_0]]$ karena $s[1/v_0](v_0) = 1 \\in \\{1, 2\\}$. Tanpa mengubah s, $\\mathfrak{M} \\nvDash P(v_0)\\,[s]$, karena $0 \\notin \\{1, 2\\}$.",
+        "formula": "\\mathfrak{M} \\vDash P(a)\\,[s] \\iff \\mathfrak{M} \\vDash P(v_0)\\,[s[1/v_0]]"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Term yang Memuat Variabel",
+        "body": "Tambahkan simbol fungsi $f$ dengan $f^{\\mathfrak{M}}(0) = 1$, $f^{\\mathfrak{M}}(1) = 2$, $f^{\\mathfrak{M}}(2) = 0$. Untuk $t = f(v_1)$ dan $s(v_1) = 0$, nilai t adalah $f^{\\mathfrak{M}}(0) = 1$. Maka $\\mathfrak{M} \\vDash P(f(v_1))\\,[s]$, karena $1 \\in P^{\\mathfrak{M}}$, sama dengan $\\mathfrak{M} \\vDash P(v_0)\\,[s[1/v_0]]$. Dengan penugasan $s'$ yang memberi $s'(v_1) = 2$, nilai t adalah 0, dan $\\mathfrak{M} \\nvDash P(f(v_1))\\,[s']$. Nilai term dengan variabel harus dihitung dengan penugasan yang sedang dipakai.",
+        "formula": "\\operatorname{Val}^{\\mathfrak{M}}_s(f(v_1)) = f^{\\mathfrak{M}}(s(v_1))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Sketsa Bukti ∀x φ(x) ⊨ φ(t)",
+        "body": "Klausa keterpenuhan untuk $\\forall$, sejajar dengan klausa $\\exists$: $\\mathfrak{M} \\vDash \\forall x\\, \\varphi\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\vDash \\varphi\\,[s[m/x]]$ untuk setiap $m \\in |\\mathfrak{M}|$. Misalkan $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)\\,[s]$ dan t bebas untuk x. Maka $\\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]$ untuk m yang ditunjuk t di bawah s, dan menurut kenyataan tentang nilai t, $\\mathfrak{M} \\vDash \\varphi(t)\\,[s]$. Karena $\\mathfrak{M}$ dan s sembarang, aturan itu sah. Di naskah Open Logic, kenyataan tentang nilai t untuk formula dinyatakan di bab Semantik Orde Pertama, dan buktinya dijadikan latihan.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)\\,[s] \\Rightarrow \\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]] \\Rightarrow \\mathfrak{M} \\vDash \\varphi(t)\\,[s]"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Yang Baru Dibanding Logika Proposisional",
+        "body": "Di logika proposisional tidak ada kuantor, jadi tidak ada variabel terikat dan tidak ada tangkapan. Mengganti variabel proposisi di setiap tempat ia muncul selalu aman. Kesulitan substitusi adalah hal baru di logika orde pertama, dan sumbernya tepat pada kuantor dan variabel yang dibawanya."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Ganti yang Mana?",
+        "body": "Latihan di luar naskah. Tuliskan hasil substitusi a untuk x dalam (i) $(Q(x) \\land \\forall x\\, R(x))$ dan (ii) $(\\forall x\\, P(x) \\to P(x))$.\nJawaban: (i) $(Q(a) \\land \\forall x\\, R(x))$, karena hanya kemunculan pertama x yang bebas. (ii) $(\\forall x\\, P(x) \\to P(a))$, karena x di dalam $\\forall x\\, P(x)$ terikat dan x yang terakhir bebas.",
+        "formula": "(\\forall x\\, P(x) \\to P(x))[a/x] = (\\forall x\\, P(x) \\to P(a))"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Bebas untuk x?",
+        "body": "Latihan di luar naskah. Di dalam $\\forall y\\, R(x, y)$, manakah dari term $a$, $f(z)$, $f(y)$, dan $y$ yang bebas untuk x?\nJawaban: $a$ dan $f(z)$ bebas untuk x, karena tidak memuat y. $f(y)$ dan $y$ tidak, karena kemunculan bebas x berada di cakupan $\\forall y$, dan y di dalam term itu akan tertangkap. Misalnya $y$ menghasilkan $\\forall y\\, R(y, y)$, yang berarti lain sama sekali.",
+        "formula": "\\forall y\\, R(x, y)\\colon \\quad a, \\; f(z) \\;\\checkmark \\qquad f(y), \\; y \\;\\times"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Dua Jalan, Satu Jawaban",
+        "body": "Latihan di luar naskah. Dengan struktur di contoh term yang memuat variabel, ambil penugasan $s$ dengan $s(v_1) = 1$. Periksa $\\mathfrak{M} \\vDash P(f(v_1))\\,[s]$ dengan dua jalan.\nJawaban: nilai $f(v_1)$ adalah $f^{\\mathfrak{M}}(1) = 2$. Jalan pertama: $2 \\in P^{\\mathfrak{M}} = \\{1, 2\\}$, jadi terpenuhi. Jalan kedua: $\\mathfrak{M} \\vDash P(v_0)\\,[s[2/v_0]]$ karena $s[2/v_0](v_0) = 2 \\in P^{\\mathfrak{M}}$. Kedua jalan memberi jawaban yang sama.",
+        "formula": "\\mathfrak{M} \\vDash P(f(v_1))\\,[s] \\iff \\mathfrak{M} \\vDash P(v_0)\\,[s[2/v_0]]"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Lingkar Rumah Terapung di Danau Tempe",
+        "body": "Tiga rakit di tepi bungka Ambo Upe: bengkel Kak Ilham (0), rumah Ambo Upe (1), rumah Indo' Becce (2). Konstanta a menunjuk rumah Ambo Upe, P berarti menyala, f berarti rumah di sebelah kanan, dan T berarti bertetangga. Robot Juru Tambat menjalankan substitusi; lampu-lampu sorotnya adalah penugasan variabel. Mengganti semua x membuat lampu rumah Ambo Upe menyala dan padam tanpa henti; memasukkan y ke pagar $\\exists y$ membuat robot mencari rumah yang bertetangga dengan dirinya sendiri. Dengan substitusi yang tepat dan kenyataan tentang nilai t, aturan dari semua ke satu terbukti sah.",
+        "formula": "|\\mathfrak{M}| = \\{0, 1, 2\\}, \\;\\; a^{\\mathfrak{M}} = 1, \\;\\; P^{\\mathfrak{M}} = \\{1, 2\\}, \\;\\; T^{\\mathfrak{M}} = \\{(m, n) : m \\neq n\\}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Substitution}\n\nWe'll discuss an example to illustrate how things hang together, and\nhow the development of syntax and semantics lays the foundation for\nour more advanced investigations later. Our !!{derivation} systems should let\nus !!{derive} $\\Atom{\\Obj P}{\\Obj a}$ from $\\lforall[\\Obj\nv_0][\\Atom{\\Obj P}{\\Obj v_0}]$. Maybe we even want to state this as a\nrule of inference. However, to do so, we must be able to state it in\nthe most general terms: not just for $\\Obj P$, $\\Obj a$, and $\\Obj\nv_0$, but for any !!{formula}~$!A$, and term~$t$, and\n!!{variable}~$x$. (Recall that !!{constant}s are terms, but we'll\nconsider also more complicated terms built from !!{constant}s and\n!!{function}s.) So we want to be able to say something like,\n``whenever you have !!{derive}d $\\lforall[x][!A(x)]$ you are justified\nin inferring~$!A(t)$---the result of removing $\\lforall[x]$ and\nreplacing~$x$ by~$t$.'' But what exactly does ``replacing $x$ by~$t$''\nmean? What is the relation between $!A(x)$ and~$!A(t)$?  Does this\nalways work?\n\nTo make this precise, we define the operation of \\emph{substitution}.\nSubstitution is actually tricky, because we can't just replace\nall~$x$'s in~$!A$ by~$t$, and not every~$t$ can be substituted for\nany~$x$. We'll deal with this, again, using inductive definitions. But\nonce this is done, specifying an inference rule as ``infer $!A(t)$\nfrom $\\lforall[x][!A(x)]$'' becomes a precise definition.  Moreover,\nwe'll be able to show that this is a good inference rule in the sense\nthat $\\lforall[x][!A(x)]$ entails~$!A(t)$. But to prove this, we have\nto again prove something that may at first glance prompt you to ask\n``why are we doing this?'' That $\\lforall[x][!A(x)]$ entails~$!A(t)$\nrelies on the fact that whether or not $\\Sat{M}{!A(t)}$ holds depends\nonly on the value of the term~$t$, i.e., if we let $m$ be whatever\n!!{element} of~$\\Domain{M}$ is picked out by~$t$, then\n$\\Sat{M}{!A(t)}[s]$ iff $\\Sat{M}{!A(x)}[\\Subst{s}{m}{x}]$. This holds\neven when $t$ contains !!{variable}s, but we'll have to be careful\nwith how exactly we state the result.",
+    "sourceExcerpts": [
+      {
+        "heading": "An Example That Ties Things Together",
+        "text": "Our derivation systems should let us derive $P(a)$ from $\\forall v_0\\, P(v_0)$, perhaps as a rule of inference; to do so we must state it for any formula, term, and variable, where terms include constants and terms built from constants and function symbols.",
+        "formula": "\\forall v_0\\, P(v_0) \\leadsto P(a)"
+      },
+      {
+        "heading": "What Does Replacing Mean?",
+        "text": "Whenever $\\forall x\\, \\varphi(x)$ has been derived, we want to infer $\\varphi(t)$, the result of removing $\\forall x$ and replacing $x$ by $t$; but what exactly does replacing mean, how are $\\varphi(x)$ and $\\varphi(t)$ related, and does it always work?"
+      },
+      {
+        "heading": "Substitution Is Tricky",
+        "text": "We cannot just replace all $x$'s in $\\varphi$ by $t$, and not every $t$ can be substituted for any $x$; inductive definitions handle this, after which the rule becomes a precise definition."
+      },
+      {
+        "heading": "It Depends Only on the Value of t",
+        "text": "The rule is good because $\\forall x\\, \\varphi(x)$ entails $\\varphi(t)$, which relies on the fact that $\\mathfrak{M} \\vDash \\varphi(t)\\,[s]$ iff $\\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]$ for the element $m$ picked out by $t$, also when $t$ contains variables, if stated carefully.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi(t)\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]"
+      }
+    ]
+  }
+}

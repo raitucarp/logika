@@ -1,0 +1,1576 @@
+{
+  "sectionId": "fol-axd-qpr",
+  "slug": "keterturunan-dan-kuantor-aksiomatik-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "derivasi-aksiomatik-orde-pertama",
+  "title": "Anak Ayam Tanpa Cincin",
+  "originalTitle": "Derivability and the Quantifiers",
+  "texPath": "content/first-order-logic/axiomatic-deduction/provability-quantifiers.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/axiomatic-deduction/provability-quantifiers.tex",
+  "concepts": [
+    {
+      "id": "qpr-goal",
+      "kind": "Penjelasan",
+      "label": "Keterturunan Cukup Kuat untuk Kuantor",
+      "formula": "\\Gamma \\vdash \\varphi(c) \\Rightarrow \\Gamma \\vdash \\forall x\\, \\varphi(x) \\qquad \\forall x\\, \\varphi(x) \\vdash \\varphi(t) \\qquad \\varphi(t) \\vdash \\exists x\\, \\varphi(x)",
+      "summary": "Bagian ini menunjukkan bahwa derivasi aksiomatik orde pertama menghasilkan fakta-fakta tentang $\\vdash$ yang menyangkut kuantor: generalisasi kuat (bila $\\Gamma \\vdash \\varphi(c)$ dan konstanta $c$ tidak muncul di $\\Gamma$ maupun di $\\varphi(x)$, maka $\\Gamma \\vdash \\forall x\\, \\varphi(x)$), serta $\\forall x\\, \\varphi(x) \\vdash \\varphi(t)$ dan $\\varphi(t) \\vdash \\exists x\\, \\varphi(x)$. Naskah menyebut terus terang bahwa teorema kelengkapan membutuhkan fakta-fakta ini.",
+      "connectionNote": "Euis, cucu peternak ayam pelung di Bunikasih, harus menulis satu baris tentang semua ayam di kandang, padahal buku aturannya hanya mengizinkan langkah kecil satu per satu."
+    },
+    {
+      "id": "qpr-recall-derivation",
+      "kind": "Penjelasan",
+      "label": "Pengingat: Derivasi Aksiomatik Orde Pertama",
+      "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada derivasi } \\varphi_1, \\dots, \\varphi_n = \\varphi \\text{ dari } \\Gamma",
+      "summary": "Derivasi dari $\\Gamma$ adalah barisan formula berhingga. Setiap barisnya anggota $\\Gamma$, sebuah aksioma, atau hasil aturan inferensi dari baris-baris sebelumnya. Di orde pertama ada dua macam aturan: modus ponens (MP) dan aturan kuantor (QR). Aksiomanya adalah empat belas skema untuk penghubung ditambah dua skema untuk kuantor. Formula $\\varphi$ terturunkan dari $\\Gamma$, ditulis $\\Gamma \\vdash \\varphi$, bila ada derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$.",
+      "connectionNote": "Setiap baris di Buku Juri Balai Kokok harus berasal dari Buku Pranata, dari pelat aturan baku, atau dari baris-baris di atasnya lewat satu aturan langkah."
+    },
+    {
+      "id": "qpr-closed-term",
+      "kind": "Penjelasan",
+      "label": "Term Tertutup dan Penulisan φ(t)",
+      "formula": "\\varphi(t) \\;=\\; \\varphi(x) \\text{ dengan setiap kemunculan bebas } x \\text{ diganti } t",
+      "summary": "Term tertutup adalah term tanpa variabel, misalnya konstanta $c$ atau $f(c)$. Bila $\\varphi(x)$ formula dengan variabel bebas $x$, maka $\\varphi(t)$ adalah hasil mengganti setiap kemunculan bebas $x$ dengan $t$. Karena $t$ tertutup, penggantian ini tidak pernah membuat variabel di dalam $t$ tertangkap kuantor.",
+      "connectionNote": "Cincin bernomor di kaki seekor ayam pelung adalah nama yang menunjuk tepat satu ayam, seperti term tertutup yang menunjuk tepat satu anggota domain."
+    },
+    {
+      "id": "qpr-ax-q1",
+      "kind": "Definisi",
+      "label": "Aksioma Kuantor Q1",
+      "formula": "\\forall x\\, \\psi \\to \\psi(t) \\qquad (t \\text{ term tertutup})",
+      "summary": "Setiap formula berbentuk $\\forall x\\, \\psi \\to \\psi(t)$, dengan $t$ term tertutup apa pun, adalah aksioma. Aksioma ini menurunkan pernyataan tentang satu anggota dari pernyataan tentang semua anggota.",
+      "connectionNote": "“Jika semua ayam di kandang sudah divaksin, maka ayam bercincin tujuh belas sudah divaksin” adalah aturan baku yang boleh ditulis kapan saja."
+    },
+    {
+      "id": "qpr-ax-q2",
+      "kind": "Definisi",
+      "label": "Aksioma Kuantor Q2",
+      "formula": "\\psi(t) \\to \\exists x\\, \\psi \\qquad (t \\text{ term tertutup})",
+      "summary": "Setiap formula berbentuk $\\psi(t) \\to \\exists x\\, \\psi$, dengan $t$ term tertutup apa pun, adalah aksioma. Satu contoh yang bernama sudah cukup untuk menyatakan bahwa ada.",
+      "connectionNote": "“Jika Si Jalak boleh masuk arena, maka ada ayam yang boleh masuk arena” juga aturan baku."
+    },
+    {
+      "id": "qpr-qr",
+      "kind": "Definisi",
+      "label": "Aturan Kuantor QR",
+      "formula": "\\dfrac{\\psi \\to \\varphi(a)}{\\psi \\to \\forall x\\, \\varphi(x)}\\;\\text{QR} \\qquad \\dfrac{\\varphi(a) \\to \\psi}{\\exists x\\, \\varphi(x) \\to \\psi}\\;\\text{QR}",
+      "summary": "Bila $\\psi \\to \\varphi(a)$ sudah muncul dalam derivasi dan $a$ tidak muncul di $\\Gamma$, di $\\psi$, maupun di $\\varphi(x)$, maka $\\psi \\to \\forall x\\, \\varphi(x)$ adalah langkah yang benar. Bentuk kedua: dari $\\varphi(a) \\to \\psi$, dengan syarat yang sama, boleh ditulis $\\exists x\\, \\varphi(x) \\to \\psi$. Kedua bentuk disingkat QR.",
+      "connectionNote": "Formulir “semua” di Buku Juri hanya menerima baris berbentuk “jika … maka …”, dan nama ayam di bagian “maka” tidak boleh disebut di Buku Pranata maupun di bagian “jika”."
+    },
+    {
+      "id": "qpr-eigen",
+      "kind": "Penjelasan",
+      "label": "Syarat Variabel Eigen",
+      "formula": "a \\notin \\Gamma, \\quad a \\notin \\psi, \\quad a \\notin \\varphi(x)",
+      "summary": "Syarat bahwa $a$ tidak muncul di $\\Gamma$, di $\\psi$, maupun di $\\varphi(x)$ disebut syarat variabel eigen. Syarat ini menjamin bahwa derivasi tidak memakai apa pun yang khusus tentang $a$, sehingga apa yang berlaku untuk $a$ berlaku untuk siapa saja. Syarat tentang $\\varphi(x)$ tidak ditulis secara eksplisit di definisi naskah, tetapi diperlukan agar aturan sehat; dengan itu $\\forall x\\, \\varphi(x)$ sendiri bebas dari $a$.",
+      "connectionNote": "Anak ayam yang baru menetas semalam belum bercincin dan belum tercatat di buku mana pun: tak ada aturan yang bisa berkata sesuatu yang khusus tentangnya."
+    },
+    {
+      "id": "qpr-dt",
+      "kind": "Penjelasan",
+      "label": "Teorema Deduksi, Dua Arah",
+      "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\iff \\Gamma \\vdash \\varphi \\to \\psi",
+      "summary": "Teorema deduksi untuk derivasi aksiomatik berlaku juga di orde pertama, dengan aturan QR (dibuktikan di bagian Teorema Deduksi dengan Kuantor). Arah “hanya jika” memindahkan premis ke syarat kondisional. Arah “jika” mudah: dari $\\Gamma \\vdash \\varphi \\to \\psi$, monotonisitas, refleksivitas, dan modus ponens memberi $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$.",
+      "connectionNote": "Aki Dadang menyebutnya “memindah sangkar”: syarat yang semula di luar bisa dimasukkan ke bagian “jika”, dan sebaliknya."
+    },
+    {
+      "id": "qpr-top",
+      "kind": "Penjelasan",
+      "label": "⊤ sebagai Pengait",
+      "formula": "\\top \\qquad \\varphi \\to (\\top \\to \\varphi)",
+      "summary": "Konstanta $\\top$ adalah aksioma, jadi bisa ditulis di baris mana saja. Karena $\\top$ tidak memuat konstanta apa pun, syarat variabel eigen untuk $\\psi := \\top$ selalu terpenuhi. Itulah sebabnya $\\top$ cocok menjadi bagian “jika” yang dibutuhkan QR.",
+      "connectionNote": "Cap “Benar” di pelat pertama Balai Kokok selalu boleh ditempel, dan cap itu tidak menyebut nama ayam mana pun."
+    },
+    {
+      "id": "qpr-strong-gen",
+      "kind": "Proposisi",
+      "label": "Teorema 1: Generalisasi Kuat",
+      "formula": "c \\notin \\Gamma,\\; c \\notin \\varphi(x),\\; \\Gamma \\vdash \\varphi(c) \\;\\Longrightarrow\\; \\Gamma \\vdash \\forall x\\, \\varphi(x)",
+      "summary": "Bila $c$ konstanta yang tidak muncul di $\\Gamma$ atau di $\\varphi(x)$, dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\, \\varphi(x)$. Nama “generalisasi kuat” diambil dari label teorema ini di naskah (strong generalization): kesimpulan umum ditarik dari himpunan premis $\\Gamma$ apa pun, tanpa menuntut bentuk kondisional seperti QR.",
+      "connectionNote": "Apa yang terbukti tentang anak ayam tanpa cincin, dari aturan yang tak pernah menyebutnya, terbukti tentang semua ayam di kandang."
+    },
+    {
+      "id": "qpr-strong-gen-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti Teorema 1 dalam Tiga Langkah",
+      "formula": "\\Gamma \\vdash \\top \\to \\varphi(c) \\;\\xrightarrow{\\text{QR}}\\; \\Gamma \\vdash \\top \\to \\forall x\\, \\varphi(x) \\;\\xrightarrow{\\text{deduksi}}\\; \\Gamma \\vdash \\forall x\\, \\varphi(x)",
+      "summary": "Dengan teorema deduksi, $\\Gamma \\vdash \\top \\to \\varphi(c)$. Karena $c$ tidak muncul di $\\Gamma$ atau di $\\top$, QR memberi $\\Gamma \\vdash \\top \\to \\forall x\\, \\varphi(x)$. Dengan teorema deduksi sekali lagi, $\\Gamma \\vdash \\forall x\\, \\varphi(x)$. Langkah terakhir paling mudah dibaca sebagai modus ponens dengan aksioma $\\top$.",
+      "connectionNote": "Euis menempel cap “Benar” di depan barisnya, membentangkan “semua” dengan formulir QR, lalu melepas cap itu lagi."
+    },
+    {
+      "id": "qpr-prop-ex",
+      "kind": "Proposisi",
+      "label": "Proposisi 2(1): Dari Satu Contoh ke “Ada”",
+      "formula": "\\varphi(t) \\vdash \\exists x\\, \\varphi(x)",
+      "summary": "Untuk term tertutup $t$ apa pun, $\\varphi(t) \\vdash \\exists x\\, \\varphi(x)$. Bukti menurut naskah: dari aksioma Q2 dan teorema deduksi.",
+      "connectionNote": "Karena Si Jalak boleh masuk arena, Euis boleh menulis bahwa ada ayam Bunikasih yang boleh masuk arena."
+    },
+    {
+      "id": "qpr-prop-all",
+      "kind": "Proposisi",
+      "label": "Proposisi 2(2): Dari “Semua” ke Satu Contoh",
+      "formula": "\\forall x\\, \\varphi(x) \\vdash \\varphi(t)",
+      "summary": "Untuk term tertutup $t$ apa pun, $\\forall x\\, \\varphi(x) \\vdash \\varphi(t)$. Bukti menurut naskah: dari aksioma Q1 dan teorema deduksi.",
+      "connectionNote": "Dari “semua ayam di kandang sudah divaksin”, Euis menurunkan “ayam bercincin tujuh belas sudah divaksin”."
+    },
+    {
+      "id": "qpr-three-lines",
+      "kind": "Contoh",
+      "label": "Derivasi Tiga Baris untuk Proposisi 2",
+      "formula": "\\begin{array}{rll} 1. & \\forall x\\, \\varphi(x) & \\text{premis} \\\\ 2. & \\forall x\\, \\varphi(x) \\to \\varphi(t) & \\text{Q1} \\\\ 3. & \\varphi(t) & 1, 2, \\text{MP} \\end{array}",
+      "summary": "Kedua butir Proposisi 2 juga bisa ditunjukkan dengan derivasi tiga baris: premis, contoh aksioma, lalu MP. Untuk butir (1): $\\varphi(t)$ sebagai premis, $\\varphi(t) \\to \\exists x\\, \\varphi(x)$ dari Q2, lalu MP. Ini persis arah “jika” teorema deduksi yang disebut naskah.",
+      "connectionNote": "Tiga baris di Buku Juri, tiga lampu kurungan yang menyala berurutan."
+    },
+    {
+      "id": "qpr-why-top",
+      "kind": "Penjelasan",
+      "label": "Mengapa Perlu ⊤?",
+      "formula": "\\varphi(c) \\;\\not\\xrightarrow{\\text{QR}}\\; \\forall x\\, \\varphi(x), \\qquad \\top \\to \\varphi(c) \\;\\xrightarrow{\\text{QR}}\\; \\top \\to \\forall x\\, \\varphi(x)",
+      "summary": "QR tidak berlaku untuk formula telanjang $\\varphi(c)$; ia hanya menerima kondisional $\\psi \\to \\varphi(a)$. Sistem aksiomatik tidak punya aturan “dari $\\varphi(c)$ simpulkan $\\forall x\\, \\varphi(x)$”. Bukti Teorema 1 menambahkan syarat yang tak merugikan, $\\top$, memakai QR, lalu membuang syarat itu.",
+      "connectionNote": "Formulir “semua” menolak baris yang tidak punya bagian “jika”, jadi Euis memberinya bagian “jika” yang selalu benar."
+    },
+    {
+      "id": "qpr-trap-gamma",
+      "kind": "Contoh",
+      "label": "Jebakan: Konstanta yang Disebut di Γ",
+      "formula": "\\{\\mathrm{Juara}(j)\\} \\vdash \\mathrm{Juara}(j), \\qquad \\{\\mathrm{Juara}(j)\\} \\nvdash \\forall x\\, \\mathrm{Juara}(x)",
+      "summary": "Pengayaan di luar naskah. Bila $c$ muncul di $\\Gamma$, kesimpulan umum bisa salah. Dari $\\{\\mathrm{Juara}(j)\\}$ jelas terturunkan $\\mathrm{Juara}(j)$, tetapi $\\forall x\\, \\mathrm{Juara}(x)$ tidak: struktur dengan dua ayam, hanya satu juara, membenarkan premis dan menyalahkan kesimpulan. Dengan teorema kesehatan (bagian berikutnya), $\\{\\mathrm{Juara}(j)\\} \\nvdash \\forall x\\, \\mathrm{Juara}(x)$.",
+      "connectionNote": "Si Jalak disebut namanya di Buku Pranata sebagai juara tahun lalu, jadi apa yang benar tentang Si Jalak tak bisa dibentangkan ke semua ayam."
+    },
+    {
+      "id": "qpr-trap-phi",
+      "kind": "Contoh",
+      "label": "Jebakan: Konstanta yang Tertinggal di φ(x)",
+      "formula": "\\varphi(x) := S(x, c): \\quad \\varphi(c) = S(c, c), \\quad \\forall x\\, S(x, c) \\text{ tidak terturunkan}",
+      "summary": "Pengayaan di luar naskah. Dari $\\Gamma = \\{\\forall x\\, S(x, x)\\}$ terturunkan $S(c, c)$, dan $c$ tidak muncul di $\\Gamma$. Tetapi bila $S(c,c)$ dibaca sebagai $\\varphi(c)$ untuk $\\varphi(x) := S(x, c)$, maka $c$ muncul di $\\varphi(x)$, dan $\\forall x\\, S(x, c)$ memang tidak mengikuti. Itulah sebabnya Teorema 1 menuntut $c$ tidak muncul di $\\varphi(x)$.",
+      "connectionNote": "“Setiap ayam sekandang dengan dirinya sendiri” tidak berarti “setiap ayam sekandang dengan anak ayam itu”."
+    },
+    {
+      "id": "qpr-chain",
+      "kind": "Contoh",
+      "label": "Pengayaan: Dari “Semua” ke “Ada”",
+      "formula": "\\forall x\\, \\varphi(x) \\vdash \\varphi(t) \\vdash \\exists x\\, \\varphi(x)",
+      "summary": "Bila bahasa memuat sedikitnya satu term tertutup $t$, kedua butir Proposisi 2 dan transitivitas memberi $\\forall x\\, \\varphi(x) \\vdash \\exists x\\, \\varphi(x)$. Ini sejalan dengan semantik orde pertama, yang domainnya tidak pernah kosong.",
+      "connectionNote": "Bila semua ayam boleh masuk dan ada sedikitnya satu ayam bercincin, maka ada ayam yang boleh masuk."
+    },
+    {
+      "id": "qpr-dual",
+      "kind": "Contoh",
+      "label": "Pengayaan: Kembaran untuk “Ada”",
+      "formula": "\\Gamma \\cup \\{\\varphi(c)\\} \\vdash \\psi \\;\\Rightarrow\\; \\Gamma \\cup \\{\\exists x\\, \\varphi(x)\\} \\vdash \\psi",
+      "summary": "Pengayaan di luar naskah. Bila $c$ tidak muncul di $\\Gamma$, $\\psi$, maupun $\\varphi(x)$, dan $\\Gamma \\cup \\{\\varphi(c)\\} \\vdash \\psi$, maka $\\Gamma \\cup \\{\\exists x\\, \\varphi(x)\\} \\vdash \\psi$: teorema deduksi, QR bentuk kedua, lalu teorema deduksi lagi.",
+      "connectionNote": "Ada seekor ayam yang lepas, entah yang mana: andaikan saja anak ayam tak bercincin itulah yang lepas, dan lihat apa yang mengikuti."
+    },
+    {
+      "id": "qpr-mirror",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Cermin Sistem Derivasi Lain",
+      "formula": "\\forall\\mathrm{Elim} \\sim \\text{Prop. 2(2)}, \\quad \\exists\\mathrm{Intro} \\sim \\text{Prop. 2(1)}, \\quad \\forall\\mathrm{Intro} \\sim \\text{Teorema 1}",
+      "summary": "Pengayaan. Di deduksi alami, $\\forall\\mathrm{Elim}$, $\\exists\\mathrm{Intro}$, dan $\\forall\\mathrm{Intro}$ (dengan syarat variabel eigen) adalah aturan dasar. Di derivasi aksiomatik ketiganya bukan aturan dasar, tetapi Proposisi 2 dan Teorema 1 menunjukkan bahwa hasilnya tetap bisa dicapai lewat Q1, Q2, QR, dan teorema deduksi.",
+      "connectionNote": "Kandang lain punya pintu khusus untuk setiap langkah; Balai Kokok hanya punya dua pelat dan satu formulir, tetapi bisa sampai ke tempat yang sama."
+    },
+    {
+      "id": "qpr-completeness",
+      "kind": "Penjelasan",
+      "label": "Tautan: Bekal Teorema Kelengkapan",
+      "formula": "\\forall x\\, \\varphi(x) \\in \\Gamma^* \\Rightarrow \\varphi(t) \\in \\Gamma^* \\qquad \\varphi(t) \\in \\Gamma^* \\Rightarrow \\exists x\\, \\varphi(x) \\in \\Gamma^*",
+      "summary": "Naskah menyebut bahwa teorema kelengkapan membutuhkan fakta-fakta ini. Di bab Kelengkapan, himpunan konsisten lengkap $\\Gamma^*$ dibangun, dan sifat-sifat kuantornya diperiksa memakai fakta keterturunan semacam ini. Generalisasi kuat dipakai ketika konstanta baru ditambahkan sebagai saksi untuk formula eksistensial.",
+      "connectionNote": "Tusuk dasar sebelum kain besar: setiap kandang yang kelak dibangun memakai langkah-langkah kecil ini."
+    },
+    {
+      "id": "qpr-ex",
+      "kind": "Latihan",
+      "label": "Latihan: Membentang, Memungut, Menyaring",
+      "formula": "\\{\\forall x (\\varphi(x) \\to \\psi(x)), \\forall x\\, \\varphi(x)\\} \\vdash \\forall x\\, \\psi(x)",
+      "summary": "Latihan di luar naskah: (1) tunjukkan $\\{\\forall x (\\varphi(x) \\to \\psi(x)), \\forall x\\, \\varphi(x)\\} \\vdash \\forall x\\, \\psi(x)$; (2) tunjukkan $\\forall x (\\varphi(x) \\land \\psi(x)) \\vdash \\forall x\\, \\varphi(x)$; (3) jelaskan mengapa $\\forall x\\, \\varphi(x) \\vdash \\exists x\\, \\varphi(x)$ bila bahasa memuat konstanta.",
+      "connectionNote": "Tiga soal ujian magang Euis di Balai Kokok sebelum musim kontes."
+    },
+    {
+      "id": "qpr-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Kesehatan",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+      "summary": "Bagian berikutnya membuktikan bahwa derivasi aksiomatik orde pertama sehat (soundness): apa pun yang terturunkan dari $\\Gamma$ adalah konsekuensi semantik dari $\\Gamma$. Di sana syarat variabel eigen QR menunjukkan gunanya.",
+      "connectionNote": "Apakah lampu yang menyala karena aturan selalu cocok dengan ayam-ayam yang sebenarnya di kandang?"
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 22 · Topik 11",
+    "headline": "Dari “Semua” ke “Yang Ini”, ke “Ada”, dan Kembali ke “Semua”",
+    "subheadline": "Di Warungkondang, Cianjur, tempat ayam pelung berkokok panjang di pematang sawah pandan wangi, seorang pencatat muda belajar bahwa buku aturan yang hanya punya dua aksioma kuantor dan satu aturan kuantor sudah cukup untuk bekerja dengan “semua” dan “ada”. Sesudah topik ini kamu bisa memungut satu contoh bernama dari pernyataan tentang semua, menaikkan satu contoh bernama menjadi pernyataan “ada”, dan membentangkan hasil tentang nama yang tak disebut di mana pun menjadi pernyataan tentang semua. Kamu juga tahu persis kapan bentangan itu terlarang: bila nama itu disebut di premis, atau tertinggal di dalam formula yang hendak dibentangkan.",
+    "heroImage": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Memungut contoh dari “semua”",
+        "detail": "$\\forall x\\, \\varphi(x) \\vdash \\varphi(t)$ untuk term tertutup $t$ apa pun: premis, aksioma Q1, satu MP."
+      },
+      {
+        "title": "Menaikkan contoh menjadi “ada”",
+        "detail": "$\\varphi(t) \\vdash \\exists x\\, \\varphi(x)$: premis, aksioma Q2, satu MP. Satu saksi bernama sudah cukup."
+      },
+      {
+        "title": "Membentangkan nama asing menjadi “semua”",
+        "detail": "Bila $c$ tidak muncul di $\\Gamma$ atau di $\\varphi(x)$ dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\, \\varphi(x)$. Inilah generalisasi kuat."
+      },
+      {
+        "title": "Memakai ⊤ sebagai pengait",
+        "detail": "QR hanya menerima kondisional. Tempelkan $\\top$ di depan, pakai QR, lalu lepas $\\top$ lagi dengan teorema deduksi atau MP."
+      },
+      {
+        "title": "Mengenali bentangan yang terlarang",
+        "detail": "Konstanta yang disebut di $\\Gamma$, atau yang tertinggal di $\\varphi(x)$, tidak boleh dibentangkan. Satu struktur kecil cukup untuk menunjukkan kesimpulannya keliru."
+      },
+      {
+        "title": "Bekal untuk kelengkapan",
+        "detail": "Naskah menyebut terus terang: bukti teorema kelengkapan membutuhkan fakta-fakta keterturunan tentang kuantor ini."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Semua Murid, Termasuk Kamu",
+      "body": "Pengumuman di papan sekolah berbunyi: “Semua murid kelas delapan wajib membawa topi untuk upacara Senin.” Tak ada yang perlu bertanya apakah pengumuman itu juga berlaku untuk Rina, murid kelas delapan yang duduk di bangku paling belakang. Dari “semua” kita langsung turun ke “yang ini”. Kalau Rina membawa topi, kita juga boleh berkata “ada murid kelas delapan yang membawa topi”. Dari “yang ini” kita naik ke “ada”.\nYang lebih aneh adalah arah sebaliknya. Seorang guru membuktikan sesuatu tentang “seorang murid sembarang”, tanpa memakai apa pun tentang murid itu kecuali bahwa ia murid kelas delapan, lalu menyimpulkan bahwa hal itu berlaku untuk semua murid. Kapan langkah ini jujur? Kalau murid yang ia bayangkan ternyata Rina, dan buktinya diam-diam memakai fakta bahwa Rina ketua kelas, kesimpulannya bisa keliru.\nTopik ini menuliskan ketiga langkah itu dalam derivasi aksiomatik, yang hanya punya sedikit aturan, dan menunjukkan syarat persis yang membuat langkah ketiga jujur."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: kalimat sehari-hari ↔ derivasi aksiomatik",
+      "initialTex": "\\text{“semua ayam divaksin”} \\Rightarrow \\text{“Si Jalak divaksin”} \\Rightarrow \\text{“ada ayam divaksin”}; \\quad \\text{“anak ayam tanpa nama divaksin”} \\Rightarrow \\text{“semua divaksin”}",
+      "swappedTex": "\\forall x\\, \\varphi(x) \\vdash \\varphi(t) \\;(\\text{Q1}); \\quad \\varphi(t) \\vdash \\exists x\\, \\varphi(x) \\;(\\text{Q2}); \\quad \\Gamma \\vdash \\varphi(c),\\, c \\notin \\Gamma, \\varphi(x) \\Rightarrow \\Gamma \\vdash \\forall x\\, \\varphi(x)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kandang di Kaki Gede",
+        "title": "Kokok Panjang dari Bunikasih",
+        "analogy": "Di Warungkondang, Cianjur, sawah padi pandan wangi berundak-undak menuju kaki Gunung Gede dan Pangrango. Di desa Bunikasih, orang memelihara ayam pelung, ayam besar yang kokoknya panjang dan berirama seperti tembang. Dalam cerita kita, beberapa puluh tahun dari sekarang, setiap kurungan bambu di pematang punya lampu kecil yang tersambung ke Balai Kokok, balai bambu tempat kokok direkam dan kontes dinilai. Lampu-lampu itu menyala hanya untuk baris yang sah di Buku Juri. Euis, siswi kelas delapan, magang sebagai pencatat di balai itu. Kakeknya, Aki Dadang, beternak pelung dan memetik kacapi untuk tembang Cianjuran.",
+        "explanation": "Topik ini adalah bagian kesebelas bab Derivasi Aksiomatik Orde Pertama. Sejauh ini bab ini sudah menyiapkan banyak bahan. Derivasi dari $\\Gamma$ adalah barisan formula yang setiap barisnya anggota $\\Gamma$, sebuah aksioma, atau hasil aturan inferensi. Ada empat belas skema aksioma untuk penghubung dan dua skema untuk kuantor, Q1 dan Q2. Ada dua aturan: modus ponens (MP) dan aturan kuantor (QR). Kita sudah membuktikan teorema deduksi, juga versinya dengan kuantor, dan di bagian sebelumnya kita menetapkan fakta-fakta keterturunan untuk penghubung proposisional.\nSekarang naskah melakukan hal yang sama untuk kuantor. Ada satu teorema dan satu proposisi. Teorema itu, yang dalam naskah berlabel generalisasi kuat, membentangkan hasil tentang konstanta yang tak disebut di mana pun menjadi hasil tentang semua. Proposisinya memuat dua fakta: dari $\\varphi(t)$ terturunkan $\\exists x\\, \\varphi(x)$, dan dari $\\forall x\\, \\varphi(x)$ terturunkan $\\varphi(t)$. Naskah menyebut tujuannya terus terang: teorema kelengkapan menuntut derivasi aksiomatik menghasilkan fakta-fakta ini.",
+        "formula": "\\Gamma \\vdash \\varphi(c) \\Rightarrow \\Gamma \\vdash \\forall x\\, \\varphi(x) \\qquad \\varphi(t) \\vdash \\exists x\\, \\varphi(x) \\qquad \\forall x\\, \\varphi(x) \\vdash \\varphi(t)",
+        "formulaCaption": "Tiga fakta topik ini: membentangkan, menaikkan, dan memungut.",
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/hero.webp",
+        "imageCaption": "Subuh di Warungkondang: pematang sawah pandan wangi berundak di kaki Gunung Gede–Pangrango, kurungan bambu berlampu berjajar di setiap undakan, dan Balai Kokok bambu di tengah lembah."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Pengingat · Dua Pelat dan Satu Formulir",
+        "title": "Buku Juri dan Alasan Setiap Baris",
+        "analogy": "Di pintu Balai Kokok terpasang pelat-pelat kuningan berisi pola aturan baku. Empat belas pelat untuk “dan”, “atau”, “jika”, dan “tidak”. Dua pelat baru untuk “semua” dan “ada”. Di samping pintu ada satu formulir khusus untuk menulis kalimat tentang semua ayam. Pada hari pertama magang, Ceu Imas, ketua juri, berkata kepada Euis: setiap baris di Buku Juri harus punya alasan. Baris itu tertulis di Buku Pranata Kontes, atau cocok dengan pola salah satu pelat, atau turun dari baris-baris di atasnya lewat modus ponens atau lewat formulir “semua”. Selain itu, lampu kurungan tidak akan menyala.",
+        "explanation": "Mari kita ulang bahan yang dipakai topik ini.\nAturan modus ponens (MP): bila $\\psi$ dan $\\psi \\to \\varphi$ sudah muncul lebih atas, maka $\\varphi$ adalah langkah yang benar.\nAksioma kuantor, untuk term tertutup $t$ apa pun:\n(Q1) $\\forall x\\, \\psi \\to \\psi(t)$; (Q2) $\\psi(t) \\to \\exists x\\, \\psi$.\nAturan kuantor (QR): bila $\\psi \\to \\varphi(a)$ sudah muncul dan $a$ tidak muncul di $\\Gamma$, di $\\psi$, maupun di $\\varphi(x)$, maka $\\psi \\to \\forall x\\, \\varphi(x)$ adalah langkah yang benar; bila $\\varphi(a) \\to \\psi$ sudah muncul dengan syarat yang sama, maka $\\exists x\\, \\varphi(x) \\to \\psi$ adalah langkah yang benar.\nDari aksioma penghubung, topik ini memakai $\\top$ (yang adalah aksioma) dan, dalam catatan tambahan, aksioma $\\varphi \\to (\\psi \\to \\varphi)$.\nKita juga memakai teorema deduksi: $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ jika dan hanya jika $\\Gamma \\vdash \\varphi \\to \\psi$. Bagian sebelumnya membuktikan bahwa teorema ini tetap berlaku sesudah QR ditambahkan.",
+        "formula": "\\dfrac{\\psi \\quad \\psi \\to \\varphi}{\\varphi}\\,\\text{MP} \\qquad \\forall x\\, \\psi \\to \\psi(t) \\;\\;(\\text{Q1}) \\qquad \\psi(t) \\to \\exists x\\, \\psi \\;\\;(\\text{Q2}) \\qquad \\dfrac{\\psi \\to \\varphi(a)}{\\psi \\to \\forall x\\, \\varphi(x)}\\,\\text{QR}",
+        "formulaCaption": "Alat topik ini: MP, dua aksioma kuantor, dan aturan QR beserta syaratnya."
+      },
+      {
+        "id": "sec-closed-term",
+        "badge": "Penjelasan · Term Tertutup",
+        "title": "Cincin Bernomor di Kaki",
+        "analogy": "Setiap ayam pelung yang ikut kontes memakai cincin aluminium di kakinya, dengan nomor yang tercatat di daftar peserta. Cincin tujuh belas adalah Si Jalak, jantan hitam berjengger tebal milik Aki Dadang. Kalau juri menyebut “cincin tujuh belas”, semua orang di arena tahu ayam mana yang dimaksud. Cincin itu tidak bergantung pada siapa yang sedang ditunjuk atau ayam mana yang sedang berkokok. Ia selalu menunjuk ayam yang sama.",
+        "explanation": "Kedua aksioma kuantor bekerja dengan term tertutup, yaitu term yang tidak memuat variabel. Contohnya konstanta seperti $c$ atau $j$, atau term seperti $f(c)$ bila bahasa punya simbol fungsi $f$. Di setiap struktur, term tertutup menunjuk tepat satu anggota domain, tanpa bergantung pada penugasan variabel.\nBila $\\varphi(x)$ adalah formula dengan variabel bebas $x$, maka $\\varphi(t)$ adalah hasil mengganti setiap kemunculan bebas $x$ dengan $t$. Misalnya, bila $\\varphi(x)$ adalah $V(x) \\to B(x)$, maka $\\varphi(j)$ adalah $V(j) \\to B(j)$. Kemunculan $x$ yang terikat tidak diganti.\nKarena $t$ tidak memuat variabel, penggantian ini aman: tidak ada variabel di dalam $t$ yang bisa tertangkap kuantor di dalam $\\varphi$. Itulah sebabnya Q1 dan Q2 tidak perlu syarat tambahan tentang $t$.",
+        "formula": "\\varphi(x) = V(x) \\to B(x) \\quad\\Longrightarrow\\quad \\varphi(j) = V(j) \\to B(j)",
+        "formulaCaption": "Mengisi tempat x dengan term tertutup j: setiap kemunculan bebas x diganti, yang lain dibiarkan."
+      },
+      {
+        "id": "sec-prop-all",
+        "badge": "Proposisi 2(2) · Memungut Contoh",
+        "title": "Dari “Semua Divaksin” ke “Si Jalak Divaksin”",
+        "analogy": "Sore itu penyiar radio komunitas menelepon Balai Kokok. “Apakah Si Jalak, cincin tujuh belas, sudah divaksin?” Euis membuka Buku Pranata Kontes. Baris pertamanya berbunyi: “Semua ayam di kandang Bunikasih sudah divaksin.” Ia menyalinnya ke Buku Juri sebagai baris satu. Lalu ia menengok pelat kuantor pertama dan menulis baris dua: “Jika semua ayam sudah divaksin, maka Si Jalak sudah divaksin.” Baris tiga, dengan modus ponens: “Si Jalak sudah divaksin.” Tiga lampu menyala di pematang, satu per satu.",
+        "explanation": "Proposisi 2, butir kedua. Untuk term tertutup $t$ apa pun:\n$\\forall x\\, \\varphi(x) \\vdash \\varphi(t)$.\nBukti menurut naskah: dari aksioma Q1 dan teorema deduksi.\nBacalah bukti itu begini. Q1 memberi $\\vdash \\forall x\\, \\varphi(x) \\to \\varphi(t)$, karena formula itu sebuah aksioma. Arah “jika” teorema deduksi, dengan $\\Gamma = \\emptyset$, mengubahnya menjadi $\\{\\forall x\\, \\varphi(x)\\} \\vdash \\varphi(t)$.\nDerivasi langsungnya hanya tiga baris:\n1. $\\forall x\\, \\varphi(x)$, premis.\n2. $\\forall x\\, \\varphi(x) \\to \\varphi(t)$, aksioma Q1.\n3. $\\varphi(t)$, dari 1 dan 2 dengan MP.\nFakta ini berlaku untuk setiap term tertutup. Dari satu pernyataan tentang semua, kita bisa memungut sebanyak apa pun contoh bernama, masing-masing dengan tiga baris.",
+        "formula": "\\begin{array}{rll} 1. & \\forall x\\, \\varphi(x) & \\text{premis} \\\\ 2. & \\forall x\\, \\varphi(x) \\to \\varphi(t) & \\text{Q1} \\\\ 3. & \\varphi(t) & 1, 2, \\text{MP} \\end{array}",
+        "formulaCaption": "Premis, contoh aksioma Q1, dan satu MP.",
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/section-cincin.webp",
+        "imageCaption": "Tangan Euis memegang seekor ayam pelung hitam berjengger tebal dengan cincin aluminium di kakinya, di depan deretan kurungan bambu yang lampunya baru menyala."
+      },
+      {
+        "id": "sec-two-step",
+        "badge": "Penerapan · Dua Kali Memungut",
+        "title": "Boleh Masuk Arena?",
+        "analogy": "Penyiar radio bertanya lagi: “Jadi Si Jalak boleh masuk arena?” Buku Pranata punya baris kedua: “Setiap ayam yang sudah divaksin boleh masuk arena.” Euis memungut contoh lagi, kali ini dari aturan yang berbentuk “jika”: “Jika Si Jalak sudah divaksin, maka Si Jalak boleh masuk arena.” Dengan baris tiga yang sudah ada, modus ponens memberi baris yang ditunggu. Lampu keenam menyala.",
+        "explanation": "Proposisi 2(2) berlaku untuk formula $\\varphi(x)$ apa pun, termasuk yang berbentuk kondisional. Ambil $\\Gamma = \\{\\forall x\\, V(x),\\; \\forall x (V(x) \\to B(x))\\}$ dan konstanta $j$ untuk Si Jalak.\nDari butir kedua proposisi dengan $\\varphi(x) := V(x)$, kita punya $\\Gamma \\vdash V(j)$. Dengan $\\varphi(x) := V(x) \\to B(x)$, kita punya $\\Gamma \\vdash V(j) \\to B(j)$. Modus ponens dalam bentuk metanya (bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi \\to \\psi$ maka $\\Gamma \\vdash \\psi$) memberi $\\Gamma \\vdash B(j)$.\nDerivasi langsungnya:\n1. $\\forall x\\, V(x)$, premis.\n2. $\\forall x\\, V(x) \\to V(j)$, Q1.\n3. $V(j)$, MP 1, 2.\n4. $\\forall x (V(x) \\to B(x))$, premis.\n5. $\\forall x (V(x) \\to B(x)) \\to (V(j) \\to B(j))$, Q1.\n6. $V(j) \\to B(j)$, MP 4, 5.\n7. $B(j)$, MP 3, 6.\nPerhatikan baris 5: tempat $\\psi$ di Q1 diisi seluruh formula $V(x) \\to B(x)$, dan kedua kemunculan $x$ diganti $j$.",
+        "formula": "\\{\\forall x\\, V(x),\\; \\forall x (V(x) \\to B(x))\\} \\vdash B(j)",
+        "formulaCaption": "Dua kali memungut contoh dengan Q1, lalu satu MP mempertemukan keduanya."
+      },
+      {
+        "id": "sec-prop-ex",
+        "badge": "Proposisi 2(1) · Menaikkan ke “Ada”",
+        "title": "Satu Saksi Bernama Sudah Cukup",
+        "analogy": "Penyiar radio menutup teleponnya dengan satu pertanyaan untuk pendengar: “Jadi, adakah ayam dari Bunikasih yang boleh masuk arena tahun ini?” Euis tersenyum. Ia tidak perlu memeriksa seluruh kandang. Ia sudah punya baris “Si Jalak boleh masuk arena”. Pelat kuantor kedua berbunyi: jika ayam yang ini begini, maka ada ayam yang begini. Ia menuliskannya untuk Si Jalak, lalu modus ponens. “Ada,” katanya ke telepon. “Satu saja sudah cukup untuk berkata ada.”",
+        "explanation": "Proposisi 2, butir pertama. Untuk term tertutup $t$ apa pun:\n$\\varphi(t) \\vdash \\exists x\\, \\varphi(x)$.\nBukti menurut naskah: dari aksioma Q2 dan teorema deduksi.\nQ2 memberi $\\vdash \\varphi(t) \\to \\exists x\\, \\varphi(x)$, dan arah “jika” teorema deduksi mengubahnya menjadi $\\{\\varphi(t)\\} \\vdash \\exists x\\, \\varphi(x)$. Derivasi langsungnya:\n1. $\\varphi(t)$, premis.\n2. $\\varphi(t) \\to \\exists x\\, \\varphi(x)$, aksioma Q2.\n3. $\\exists x\\, \\varphi(x)$, dari 1 dan 2 dengan MP.\nUntuk Si Jalak: dengan $\\varphi(x) := B(x)$ dan $t := j$, kita punya $B(j) \\vdash \\exists x\\, B(x)$. Dengan transitivitas dan hasil sebelumnya, $\\Gamma \\vdash \\exists x\\, B(x)$.\nPerhatikan bahwa satu formula $\\varphi(t)$ bisa dibaca sebagai contoh dari beberapa $\\varphi(x)$ yang berbeda. Dari $S(j, j)$, misalnya, Q2 bisa memberi $\\exists x\\, S(x, x)$, $\\exists x\\, S(x, j)$, atau $\\exists x\\, S(j, x)$. Ketiganya sah, karena masing-masing adalah $\\varphi(j)$ untuk pilihan $\\varphi(x)$ yang berbeda.",
+        "formula": "\\begin{array}{rll} 1. & \\varphi(t) & \\text{premis} \\\\ 2. & \\varphi(t) \\to \\exists x\\, \\varphi(x) & \\text{Q2} \\\\ 3. & \\exists x\\, \\varphi(x) & 1, 2, \\text{MP} \\end{array}",
+        "formulaCaption": "Premis, contoh aksioma Q2, dan satu MP: dari satu saksi bernama ke “ada”.",
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/section-ada.webp",
+        "imageCaption": "Di pematang yang masih gelap, satu kurungan bambu menyala keemasan di antara deretan kurungan yang redup, dan seekor pelung di dalamnya menjulurkan leher untuk berkokok."
+      },
+      {
+        "id": "sec-dt-role",
+        "badge": "Penjelasan · Peran Teorema Deduksi",
+        "title": "Memindah Sangkar",
+        "analogy": "Malamnya Euis bertanya kepada Aki Dadang mengapa buku pelajaran menyebut “teorema deduksi” untuk sesuatu yang cuma tiga baris. Aki Dadang sedang memindahkan seekor anak ayam dari kotak penghangat ke sangkar kecil. “Kadang ayamnya di dalam sangkar, kadang di luar. Ayamnya sama saja,” katanya. “Pelat itu sudah berkata ‘jika ini, maka itu’. Teorema deduksi hanya memindahkan ‘ini’ dari dalam kalimat ke luar, ke tumpukan surat yang boleh dipakai.”",
+        "explanation": "Bukti Proposisi 2 di naskah memakai arah “jika” teorema deduksi: dari $\\Gamma \\vdash \\varphi \\to \\psi$ diperoleh $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$. Arah ini mudah. Monotonisitas memberi $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi \\to \\psi$, refleksivitas memberi $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi$, dan modus ponens menyatukan keduanya.\nDengan $\\Gamma = \\emptyset$ dan formula aksioma Q1 atau Q2, hasilnya langsung Proposisi 2. Jadi derivasi tiga baris dan bukti naskah adalah dua cara menceritakan hal yang sama.\nBukti Teorema 1 memakai kedua arah. Arah “hanya jika” (premis pindah ke syarat kondisional) dipakai di langkah pertama, dan inilah arah yang sulit: buktinya induksi pada panjang derivasi. Dengan adanya QR, induksi itu perlu kasus tambahan, yang dikerjakan di bagian Teorema Deduksi dengan Kuantor. Arah “jika” dipakai di langkah terakhir.",
+        "formula": "\\Gamma \\vdash \\varphi \\to \\psi \\;\\Longrightarrow\\; \\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\qquad (\\text{monotonisitas, refleksivitas, MP})",
+        "formulaCaption": "Arah “jika” teorema deduksi: syarat kondisional dipindah menjadi premis."
+      },
+      {
+        "id": "sec-qr",
+        "badge": "Penjelasan · Aturan QR",
+        "title": "Formulir yang Hanya Menerima “Jika … Maka …”",
+        "analogy": "Di samping pintu Balai Kokok tergantung formulir “semua”. Ceu Imas menjelaskannya dengan tegas. Formulir itu tidak menerima kalimat telanjang seperti “ayam ini boleh masuk arena”. Ia hanya menerima kalimat berbentuk “jika sesuatu, maka ayam ini begini”. Dan ada dua pemeriksaan. Ayam yang disebut di bagian “maka” tidak boleh disebut di Buku Pranata. Ayam itu juga tidak boleh disebut di bagian “jika”. Kalau keduanya lolos, formulir mengizinkan baris baru: “jika sesuatu itu, maka semua ayam begini.”",
+        "explanation": "Aturan QR bentuk pertama: bila $\\psi \\to \\varphi(a)$ sudah muncul dalam derivasi dari $\\Gamma$, dan $a$ tidak muncul di $\\Gamma$, di $\\psi$, maupun di $\\varphi(x)$, maka $\\psi \\to \\forall x\\, \\varphi(x)$ adalah langkah yang benar.\nSyarat ini disebut syarat variabel eigen. Gagasannya: bila $a$ tidak disebut di premis dan tidak disebut di syarat $\\psi$, maka derivasi $\\psi \\to \\varphi(a)$ tidak memakai apa pun yang khusus tentang $a$. Derivasi yang sama, dengan $a$ diganti konstanta lain, akan sama sahnya. Jadi $a$ berperan sebagai anggota sembarang.\nAda satu hal lagi yang tersirat dalam penulisan $\\varphi(a)$: formula $\\varphi(x)$ yang hendak dibentangkan sebaiknya tidak memuat $a$ sendiri, sehingga $\\forall x\\, \\varphi(x)$ bebas dari $a$. Teorema 1 menyebut syarat ini secara terang, dan kita akan melihat contoh yang menunjukkan mengapa syarat ini penting.\nAturan QR bentuk kedua, dari $\\varphi(a) \\to \\psi$ ke $\\exists x\\, \\varphi(x) \\to \\psi$, punya syarat yang sama. Topik ini hanya memakai bentuk pertama.",
+        "formula": "\\dfrac{\\psi \\to \\varphi(a)}{\\psi \\to \\forall x\\, \\varphi(x)}\\;\\text{QR} \\qquad a \\notin \\Gamma, \\; a \\notin \\psi, \\; a \\notin \\varphi(x)",
+        "formulaCaption": "QR bentuk pertama dan syarat variabel eigennya."
+      },
+      {
+        "id": "sec-strong-gen",
+        "badge": "Teorema 1 · Generalisasi Kuat",
+        "title": "Anak Ayam Tanpa Cincin",
+        "analogy": "Menjelang tengah malam, Ceu Imas datang membawa kabar. Dinas akan mengunci daftar peserta subuh nanti, dan Buku Juri harus memuat satu baris: “Semua ayam di kandang Bunikasih boleh masuk arena.” Euis memandangi kotak penghangat di sudut balai. Di dalamnya ada seekor anak ayam yang menetas semalam. Ia belum bercincin, belum bernama, dan tidak disebut di Buku Pranata. Euis berpikir: kalau aku bisa membuktikan bahwa anak ayam ini boleh masuk arena, hanya dengan aturan yang tak pernah menyebutnya, maka buktiku tidak memakai apa pun yang khusus tentang dia. Bukti yang sama berlaku untuk ayam mana pun.",
+        "explanation": "Teorema 1. Bila $c$ adalah konstanta yang tidak muncul di $\\Gamma$ atau di $\\varphi(x)$, dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\, \\varphi(x)$.\nTeorema ini membentangkan hasil tentang satu nama menjadi hasil tentang semua. Syaratnya ada dua: nama itu tidak disebut di premis, dan tidak disebut di formula $\\varphi(x)$ yang hendak dibentangkan.\nBandingkan dengan QR. QR hanya bekerja pada baris berbentuk kondisional $\\psi \\to \\varphi(a)$, dan hanya menambahkan satu baris pada derivasi. Teorema 1 bekerja pada keterturunan $\\Gamma \\vdash \\varphi(c)$ apa pun, tanpa menuntut bentuk kondisional. Itulah yang membuatnya kuat. Dalam deduksi alami, langkah semacam ini adalah aturan dasar, $\\forall\\mathrm{Intro}$. Dalam derivasi aksiomatik, ia harus dibuktikan dari aturan yang lebih sedikit.\nUntuk kandang Bunikasih, $\\Gamma = \\{\\forall x\\, V(x),\\; \\forall x (V(x) \\to B(x))\\}$ tidak memuat konstanta sama sekali. Dengan $c$ untuk anak ayam tanpa cincin, Proposisi 2(2) dan MP memberi $\\Gamma \\vdash B(c)$. Karena $c$ tidak muncul di $\\Gamma$ atau di $B(x)$, Teorema 1 memberi $\\Gamma \\vdash \\forall x\\, B(x)$.",
+        "formula": "c \\notin \\Gamma, \\;\\; c \\notin \\varphi(x), \\;\\; \\Gamma \\vdash \\varphi(c) \\;\\;\\Longrightarrow\\;\\; \\Gamma \\vdash \\forall x\\, \\varphi(x)",
+        "formulaCaption": "Generalisasi kuat: dari satu nama yang tak disebut di mana pun ke semua.",
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/section-tanpa-cincin.webp",
+        "imageCaption": "Seekor anak ayam pelung tanpa cincin di kotak penghangat dari anyaman bambu, di bawah lampu minyak, dengan kaki kecilnya yang masih polos."
+      },
+      {
+        "id": "sec-proof",
+        "badge": "Bukti Teorema 1 · Tiga Langkah",
+        "title": "Cap “Benar”, Formulir, Lalu Lepas Lagi",
+        "analogy": "Euis membawa barisnya ke formulir “semua”, dan formulir itu menolaknya: “Anak ayam ini boleh masuk arena” tidak punya bagian “jika”. Aki Dadang, yang menemaninya, menunjuk pelat paling atas di pintu balai, pelat yang hanya berisi satu cap: “Benar.” “Cap itu boleh ditempel di mana saja, kapan saja,” katanya. “Dan cap itu tidak menyebut nama ayam mana pun.” Euis menulis: “Jika benar, maka anak ayam ini boleh masuk arena.” Formulir menerimanya. Ia membentangkan: “Jika benar, maka semua ayam boleh masuk arena.” Lalu ia menempel cap “Benar” sekali lagi dan melepasnya dengan modus ponens.",
+        "explanation": "Bukti menurut naskah, langkah demi langkah.\nLangkah 1. Dengan teorema deduksi, $\\Gamma \\vdash \\top \\to \\varphi(c)$. (Dari $\\Gamma \\vdash \\varphi(c)$, monotonisitas memberi $\\Gamma \\cup \\{\\top\\} \\vdash \\varphi(c)$, lalu arah “hanya jika” teorema deduksi.)\nLangkah 2. Karena $c$ tidak muncul di $\\Gamma$ atau di $\\top$, kita peroleh $\\Gamma \\vdash \\top \\to \\forall x\\, \\varphi(x)$. Ambil derivasi dari $\\Gamma$ yang berakhir pada $\\top \\to \\varphi(c)$, lalu tambahkan satu baris dengan QR, dengan $\\psi := \\top$. Syarat variabel eigen terpenuhi: $c$ tidak di $\\Gamma$, dan $\\top$ tidak memuat konstanta apa pun.\nLangkah 3. Dengan teorema deduksi sekali lagi, $\\Gamma \\vdash \\forall x\\, \\varphi(x)$. Arah “jika” memberi $\\Gamma \\cup \\{\\top\\} \\vdash \\forall x\\, \\varphi(x)$. Karena $\\top$ adalah aksioma, ia tidak perlu dijadikan premis; cara paling langsung adalah menambahkan dua baris pada derivasi tadi: $\\top$ (aksioma), lalu $\\forall x\\, \\varphi(x)$ dengan MP.\nCatatan tambahan: langkah 1 juga bisa dikerjakan tanpa teorema deduksi, dengan aksioma $\\varphi(c) \\to (\\top \\to \\varphi(c))$ dan satu MP.",
+        "formula": "\\begin{array}{rll} \\vdots & & \\\\ k. & \\varphi(c) & \\\\ k{+}1. & \\varphi(c) \\to (\\top \\to \\varphi(c)) & \\text{aksioma} \\\\ k{+}2. & \\top \\to \\varphi(c) & \\text{MP} \\\\ k{+}3. & \\top \\to \\forall x\\, \\varphi(x) & \\text{QR} \\\\ k{+}4. & \\top & \\text{aksioma} \\\\ k{+}5. & \\forall x\\, \\varphi(x) & \\text{MP} \\end{array}",
+        "formulaCaption": "Lima baris tambahan di ujung derivasi φ(c) dari Γ: tempel ⊤, bentangkan dengan QR, lepas ⊤."
+      },
+      {
+        "id": "sec-why-top",
+        "badge": "Penjelasan · Mengapa ⊤",
+        "title": "Pengait yang Tak Merugikan",
+        "analogy": "Dimas, sepupu Euis, menonton dengan heran. “Kenapa repot? Tulis saja ‘jika Si Jalak boleh masuk, maka anak ayam ini boleh masuk’, lalu bentangkan.” Euis menggeleng. Si Jalak disebut di Buku Pranata, jadi bagian “jika” itu sudah membawa nama ayam. Lagi pula kalimat akhirnya akan bergantung pada syarat tentang Si Jalak, padahal yang diminta Ceu Imas adalah kalimat tanpa syarat. “Aku butuh bagian ‘jika’ yang selalu benar dan tak menyebut siapa pun,” kata Euis. “Cuma cap ‘Benar’ yang begitu.”",
+        "explanation": "Mengapa bukti memakai $\\top$? Karena sistem aksiomatik tidak punya aturan “dari $\\varphi(c)$ simpulkan $\\forall x\\, \\varphi(x)$”. QR adalah satu-satunya aturan yang memperkenalkan $\\forall$, dan QR hanya menerima kondisional $\\psi \\to \\varphi(a)$.\nJadi kita perlu syarat $\\psi$ yang memenuhi tiga hal. Pertama, $\\psi$ tidak memuat $c$, supaya syarat variabel eigen terpenuhi. Kedua, $\\psi$ bisa ditempelkan di depan $\\varphi(c)$ tanpa kehilangan apa pun. Ketiga, $\\psi$ bisa dilepas lagi di akhir tanpa meninggalkan premis tambahan. Konstanta $\\top$ memenuhi ketiganya: ia tidak memuat simbol apa pun selain dirinya, ia terturunkan dari himpunan apa pun karena ia aksioma, dan karena itu modus ponens selalu bisa membuangnya.\nFormula lain yang terturunkan dan bebas dari $c$, misalnya $\\top \\to \\top$, sebenarnya juga bisa dipakai. Tetapi $\\top$ adalah pilihan yang paling bersih.",
+        "formula": "\\psi := \\top: \\quad c \\notin \\top, \\qquad \\vdash \\top, \\qquad \\dfrac{\\top \\quad \\top \\to \\forall x\\, \\varphi(x)}{\\forall x\\, \\varphi(x)}\\,\\text{MP}",
+        "formulaCaption": "⊤ bebas dari c, selalu terturunkan, dan selalu bisa dibuang dengan MP."
+      },
+      {
+        "id": "sec-full",
+        "badge": "Pengayaan · Derivasi Utuh",
+        "title": "Dua Belas Lampu Sebelum Subuh",
+        "analogy": "Ceu Imas tidak mau menerima ringkasan. “Tulis semuanya, baris demi baris,” katanya. Euis menulis dua belas baris di papan tulis bambu Balai Kokok, dari dua surat di Buku Pranata sampai kalimat tentang semua ayam. Setiap baris diperiksa Ceu Imas dengan pensil di tangan. Ketika baris kedua belas dicentang, lampu-lampu kurungan di seluruh pematang menyala bersamaan, dari undakan terbawah sampai yang paling dekat ke kaki gunung.",
+        "explanation": "Pengayaan di luar naskah: derivasi langsung untuk $\\Gamma \\vdash \\forall x\\, B(x)$ dengan $\\Gamma = \\{\\forall x\\, V(x),\\; \\forall x (V(x) \\to B(x))\\}$.\n1. $\\forall x\\, V(x)$, premis.\n2. $\\forall x\\, V(x) \\to V(c)$, Q1.\n3. $V(c)$, MP 1, 2.\n4. $\\forall x (V(x) \\to B(x))$, premis.\n5. $\\forall x (V(x) \\to B(x)) \\to (V(c) \\to B(c))$, Q1.\n6. $V(c) \\to B(c)$, MP 4, 5.\n7. $B(c)$, MP 3, 6.\n8. $B(c) \\to (\\top \\to B(c))$, aksioma $\\varphi \\to (\\psi \\to \\varphi)$.\n9. $\\top \\to B(c)$, MP 7, 8.\n10. $\\top \\to \\forall x\\, B(x)$, QR dari 9: $c$ tidak di $\\Gamma$, tidak di $\\top$.\n11. $\\top$, aksioma.\n12. $\\forall x\\, B(x)$, MP 11, 10.\nBaris 1 sampai 7 adalah dua kali Proposisi 2(2) dan satu MP. Baris 8 sampai 12 adalah bukti Teorema 1. Perhatikan bahwa $c$ hanya muncul di baris 2, 3, 5, 6, 7, 8, dan 9, dan hilang di baris 10.",
+        "formula": "\\begin{array}{rll} 7. & B(c) & \\text{MP} \\\\ 8. & B(c) \\to (\\top \\to B(c)) & \\text{aksioma} \\\\ 9. & \\top \\to B(c) & \\text{MP} \\\\ 10. & \\top \\to \\forall x\\, B(x) & \\text{QR} \\\\ 11. & \\top & \\text{aksioma} \\\\ 12. & \\forall x\\, B(x) & \\text{MP} \\end{array}",
+        "formulaCaption": "Bagian akhir derivasi dua belas baris: dari B(c) ke ∀x B(x)."
+      },
+      {
+        "id": "sec-trap-gamma",
+        "badge": "Jebakan · Nama yang Disebut di Premis",
+        "title": "Si Jalak Bukan Ayam Sembarang",
+        "analogy": "Dimas mencoba jalan pintas lain. Buku Pranata punya baris ketiga: “Si Jalak, juara tahun lalu, langsung masuk babak final.” “Si Jalak masuk final,” kata Dimas. “Pakai teorema tadi, berarti semua ayam masuk final!” Euis tertawa. “Si Jalak disebut namanya di Buku Pranata. Ia bukan ayam sembarang. Apa yang benar tentang dia bisa jadi cuma benar tentang dia.”",
+        "explanation": "Pengayaan di luar naskah, memakai teorema kesehatan yang dibuktikan di bagian berikutnya: bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$.\nAmbil $\\Gamma = \\{F(j)\\}$, dengan $F(x)$ berarti “$x$ masuk final”. Jelas $\\Gamma \\vdash F(j)$, karena $F(j)$ anggota $\\Gamma$. Tetapi $j$ muncul di $\\Gamma$, jadi Teorema 1 tidak bisa dipakai.\nMemang kesimpulannya salah. Ambil struktur $\\mathfrak{M}$ dengan domain dua ayam, $\\{\\text{jalak}, \\text{bungsu}\\}$, dengan $j^{\\mathfrak{M}} = \\text{jalak}$ dan $F^{\\mathfrak{M}} = \\{\\text{jalak}\\}$. Maka $\\mathfrak{M} \\vDash F(j)$, tetapi $\\mathfrak{M} \\nvDash \\forall x\\, F(x)$. Jadi $\\Gamma \\nvDash \\forall x\\, F(x)$, dan karena derivasi aksiomatik sehat, $\\Gamma \\nvdash \\forall x\\, F(x)$.\nSyarat “$c$ tidak muncul di $\\Gamma$” adalah pemeriksaan sintaktis yang murah. Ia tidak menanyakan apakah derivasi benar-benar memakai premis tentang $c$. Ia cukup melarang semua premis yang menyebut $c$, dan itu sudah menjamin derivasi tidak memakai apa pun yang khusus tentang $c$.",
+        "formula": "\\{F(j)\\} \\vdash F(j), \\qquad j \\text{ muncul di } \\{F(j)\\}, \\qquad \\{F(j)\\} \\nvdash \\forall x\\, F(x)",
+        "formulaCaption": "Nama yang disebut di premis tidak boleh dibentangkan; satu struktur dua anggota menunjukkan kesimpulannya keliru."
+      },
+      {
+        "id": "sec-trap-phi",
+        "badge": "Jebakan · Nama yang Tertinggal",
+        "title": "Sekandang dengan Dirinya, Bukan dengan Si Bungsu",
+        "analogy": "Buku Pranata yang lama punya aturan aneh: “Setiap ayam sekandang dengan dirinya sendiri.” Dari situ Dimas menurunkan “anak ayam ini sekandang dengan anak ayam ini”. Anak ayam itu tidak disebut di Buku Pranata. Dimas lalu menulis: “Jadi semua ayam sekandang dengan anak ayam ini.” Aki Dadang terbatuk. “Si Jalak di kandang timur, anak ayam itu di kotak penghangat. Kau membentangkan satu nama, tapi nama yang satunya kau tinggalkan di dalam kalimat.”",
+        "explanation": "Pengayaan di luar naskah. Ambil $\\Gamma = \\{\\forall x\\, S(x, x)\\}$, dengan $S(x, y)$ berarti “$x$ sekandang dengan $y$”. Dengan Proposisi 2(2), $\\Gamma \\vdash S(c, c)$, dan $c$ tidak muncul di $\\Gamma$.\nFormula $S(c, c)$ bisa dibaca sebagai $\\varphi(c)$ untuk beberapa $\\varphi(x)$. Bila $\\varphi(x) := S(x, x)$, maka $c$ tidak muncul di $\\varphi(x)$, dan Teorema 1 memberi $\\Gamma \\vdash \\forall x\\, S(x, x)$. Benar, tetapi tidak baru.\nBila $\\varphi(x) := S(x, c)$, maka $\\varphi(c)$ juga sama dengan $S(c, c)$, tetapi sekarang $c$ muncul di $\\varphi(x)$. Teorema 1 tidak berlaku, dan kesimpulan $\\forall x\\, S(x, c)$ memang salah. Struktur dengan domain $\\{\\text{jalak}, \\text{bungsu}\\}$, $S^{\\mathfrak{M}} = \\{(\\text{jalak}, \\text{jalak}), (\\text{bungsu}, \\text{bungsu})\\}$, dan $c^{\\mathfrak{M}} = \\text{bungsu}$ membenarkan $\\forall x\\, S(x, x)$ tetapi tidak $S(j, c)$ untuk $j^{\\mathfrak{M}} = \\text{jalak}$, jadi tidak $\\forall x\\, S(x, c)$.\nInilah sebabnya Teorema 1 menuntut $c$ tidak muncul di $\\varphi(x)$: setiap kemunculan $c$ harus ikut dibentangkan, tidak boleh ada yang tertinggal.",
+        "formula": "\\varphi(x) := S(x, c): \\quad \\varphi(c) = S(c, c), \\quad c \\text{ muncul di } \\varphi(x), \\quad \\{\\forall x\\, S(x,x)\\} \\nvdash \\forall x\\, S(x, c)",
+        "formulaCaption": "Bila c tertinggal di φ(x), bentangan menghasilkan kalimat yang masih bergantung pada c, dan kalimat itu bisa salah."
+      },
+      {
+        "id": "sec-dual",
+        "badge": "Pengayaan · Kembaran untuk “Ada”",
+        "title": "Seekor yang Lepas, Entah yang Mana",
+        "analogy": "Seminggu sesudah kontes, Kang Asep datang ke Balai Kokok dengan kabar kurang enak. Ada seekor ayam dari kandang Bunikasih yang lepas ke sawah tetangga, tetapi tak seorang pun tahu ayam yang mana. Ceu Imas ingin tahu apa akibatnya bagi kandang. Euis mengambil anak ayam yang lain di kotak penghangat, yang juga belum bercincin, dan berkata: “Kita andaikan saja dia yang lepas. Apa pun yang bisa kita turunkan dari andaian itu, tanpa memakai apa pun yang khusus tentang dia, juga mengikuti dari kabar bahwa ada seekor yang lepas.”",
+        "explanation": "Pengayaan di luar naskah. Teorema 1 punya kembaran untuk kuantor eksistensial di sisi premis, yang bisa dibuktikan dengan pola yang sama memakai QR bentuk kedua.\nMisalkan $\\Gamma \\cup \\{\\varphi(c)\\} \\vdash \\psi$, dan $c$ tidak muncul di $\\Gamma$, di $\\psi$, maupun di $\\varphi(x)$. Maka:\n1. Dengan teorema deduksi, $\\Gamma \\vdash \\varphi(c) \\to \\psi$.\n2. Karena $c$ tidak muncul di $\\Gamma$, di $\\psi$, maupun di $\\varphi(x)$, QR bentuk kedua memberi $\\Gamma \\vdash \\exists x\\, \\varphi(x) \\to \\psi$.\n3. Dengan arah “jika” teorema deduksi, $\\Gamma \\cup \\{\\exists x\\, \\varphi(x)\\} \\vdash \\psi$.\nDi sini $\\psi$ berperan seperti $\\top$ di bukti Teorema 1, tetapi di sisi yang lain: bentuk kondisional sudah tersedia, jadi tidak perlu pengait tambahan. Perhatikan pula bahwa syaratnya kini mencakup $\\psi$, kesimpulan yang hendak diturunkan. Bila $\\psi$ menyebut $c$, misalnya $\\psi = \\varphi(c)$ sendiri, langkah ini terlarang. Wajar: dari “ada seekor yang lepas” kita tak boleh menyimpulkan bahwa ayam tertentu yang lepas.\nPola ini muncul lagi di bab Kelengkapan, ketika konstanta saksi ditambahkan untuk formula eksistensial.",
+        "formula": "c \\notin \\Gamma,\\, \\psi,\\, \\varphi(x); \\;\\; \\Gamma \\cup \\{\\varphi(c)\\} \\vdash \\psi \\;\\Longrightarrow\\; \\Gamma \\cup \\{\\exists x\\, \\varphi(x)\\} \\vdash \\psi",
+        "formulaCaption": "Kembaran Teorema 1 untuk “ada”: andaikan saksi tak bernama, turunkan ψ, lalu ganti andaian itu dengan ∃x φ(x)."
+      },
+      {
+        "id": "sec-mirror",
+        "badge": "Pengayaan · Cermin Sistem Lain",
+        "title": "Kandang Lain, Pintu Lain",
+        "analogy": "Kang Asep, dokter hewan dari pusat kesehatan hewan kecamatan, pernah bekerja di kandang percobaan di kota. Di sana, katanya, buku aturannya punya pintu khusus untuk setiap langkah: satu pintu untuk memungut contoh, satu untuk berkata “ada”, satu untuk berkata “semua”. Di Balai Kokok pintunya jauh lebih sedikit: dua pelat dan satu formulir. “Tapi kalian sampai ke tempat yang sama,” katanya sambil mengamati Buku Juri. “Hanya jalannya sedikit lebih panjang.”",
+        "explanation": "Pengayaan. Di deduksi alami orde pertama, ada aturan dasar untuk kuantor: $\\forall\\mathrm{Elim}$ (dari $\\forall x\\, \\varphi(x)$ ke $\\varphi(t)$), $\\exists\\mathrm{Intro}$ (dari $\\varphi(t)$ ke $\\exists x\\, \\varphi(x)$), dan $\\forall\\mathrm{Intro}$ (dari $\\varphi(a)$ ke $\\forall x\\, \\varphi(x)$, dengan syarat variabel eigen bahwa $a$ tidak muncul di andaian yang belum digugurkan maupun di $\\forall x\\, \\varphi(x)$).\nDi derivasi aksiomatik, tak satu pun dari ketiganya aturan dasar. Proposisi 2(2) menunjukkan bahwa hasil $\\forall\\mathrm{Elim}$ tetap bisa dicapai. Proposisi 2(1) melakukan hal yang sama untuk $\\exists\\mathrm{Intro}$. Teorema 1 adalah padanan $\\forall\\mathrm{Intro}$, dan syaratnya pun sejalan: $c$ tidak muncul di premis $\\Gamma$ dan tidak muncul di $\\forall x\\, \\varphi(x)$.\nBagian-bagian yang sejajar di bab deduksi alami, kalkulus sekuen, dan tablo membuktikan fakta yang sama untuk sistemnya masing-masing. Itulah yang memungkinkan bukti kelengkapan disusun sekali, untuk sistem mana pun yang memenuhi fakta-fakta ini.",
+        "formula": "\\dfrac{\\forall x\\, \\varphi(x)}{\\varphi(t)}\\,\\forall\\mathrm{Elim} \\qquad \\dfrac{\\varphi(t)}{\\exists x\\, \\varphi(x)}\\,\\exists\\mathrm{Intro} \\qquad \\dfrac{\\varphi(a)}{\\forall x\\, \\varphi(x)}\\,\\forall\\mathrm{Intro}",
+        "formulaCaption": "Tiga aturan dasar deduksi alami yang padanannya dibuktikan di topik ini untuk derivasi aksiomatik."
+      },
+      {
+        "id": "sec-completeness",
+        "badge": "Tautan · Bekal Teorema Kelengkapan",
+        "title": "Tusuk Dasar Sebelum Kandang Besar",
+        "analogy": "Aki Dadang pernah membangun kandang besar untuk tiga puluh ekor pelung. Ia tidak memulai dari atap. Ia memulai dari ikatan bambu yang paling kecil, simpul tali ijuk yang diulang ratusan kali. “Kalau simpul kecilnya tak kuat, kandangnya roboh waktu angin gunung datang,” katanya. Fakta-fakta di topik ini adalah simpul kecil semacam itu.",
+        "explanation": "Naskah membuka bagian ini dengan satu kalimat: teorema kelengkapan juga menuntut derivasi aksiomatik menghasilkan fakta-fakta tentang $\\vdash$ yang ditetapkan di sini.\nTeorema kelengkapan menyatakan arah sebaliknya dari kesehatan: bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$. Buktinya membangun sebuah model dari himpunan konsisten lengkap $\\Gamma^*$ yang memuat saksi. Untuk memeriksa bahwa model itu membenarkan setiap anggota $\\Gamma^*$, bukti itu memerlukan sifat-sifat seperti: bila $\\forall x\\, \\varphi(x) \\in \\Gamma^*$ maka $\\varphi(t) \\in \\Gamma^*$ untuk setiap term tertutup $t$, dan bila $\\varphi(t) \\in \\Gamma^*$ maka $\\exists x\\, \\varphi(x) \\in \\Gamma^*$. Sifat-sifat itu diturunkan dari Proposisi 2.\nGeneralisasi kuat dipakai ketika konstanta baru, yang belum disebut di mana pun, ditambahkan sebagai saksi untuk formula eksistensial. Karena konstanta itu segar, apa pun yang terturunkan tentangnya bisa dibentangkan. Rinciannya ada di bab Kelengkapan.",
+        "formula": "\\forall x\\, \\varphi(x) \\in \\Gamma^* \\Rightarrow \\varphi(t) \\in \\Gamma^* \\qquad \\varphi(t) \\in \\Gamma^* \\Rightarrow \\exists x\\, \\varphi(x) \\in \\Gamma^*",
+        "formulaCaption": "Sifat kuantor himpunan konsisten lengkap, yang bersandar pada Proposisi 2."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Soal Ujian Magang",
+        "analogy": "Sebelum musim kontes dimulai, Ceu Imas memberi Euis tiga soal. Soal pertama: bila semua ayam yang berkokok panjang lolos seleksi, dan semua ayam berkokok panjang, tunjukkan bahwa semua ayam lolos seleksi. Soal kedua: bila semua ayam sehat dan bersih, tunjukkan bahwa semua ayam sehat. Soal ketiga: jelaskan mengapa dari “semua ayam berkokok” boleh disimpulkan “ada ayam yang berkokok”.",
+        "explanation": "Latihan di luar naskah. Jawaban ada di bawah setiap soal, tetapi cobalah dulu.\nSoal 1. Tunjukkan $\\{\\forall x (\\varphi(x) \\to \\psi(x)), \\forall x\\, \\varphi(x)\\} \\vdash \\forall x\\, \\psi(x)$. Jawaban: pilih konstanta $c$ yang tidak muncul di premis, di $\\varphi(x)$, maupun di $\\psi(x)$. Proposisi 2(2) memberi $\\varphi(c) \\to \\psi(c)$ dan $\\varphi(c)$; MP memberi $\\psi(c)$. Karena $c$ tidak muncul di premis atau di $\\psi(x)$, Teorema 1 memberi $\\forall x\\, \\psi(x)$.\nSoal 2. Tunjukkan $\\forall x (\\varphi(x) \\land \\psi(x)) \\vdash \\forall x\\, \\varphi(x)$. Jawaban: dengan $c$ segar, Proposisi 2(2) memberi $\\varphi(c) \\land \\psi(c)$. Dari bagian sebelumnya, $\\varphi(c) \\land \\psi(c) \\vdash \\varphi(c)$ (aksioma $(\\varphi \\land \\psi) \\to \\varphi$ dan MP). Transitivitas memberi $\\forall x (\\varphi(x) \\land \\psi(x)) \\vdash \\varphi(c)$, lalu Teorema 1.\nSoal 3. Bila bahasa memuat term tertutup $t$, Proposisi 2(2) memberi $\\forall x\\, \\varphi(x) \\vdash \\varphi(t)$ dan Proposisi 2(1) memberi $\\varphi(t) \\vdash \\exists x\\, \\varphi(x)$. Transitivitas menyatukannya: $\\forall x\\, \\varphi(x) \\vdash \\exists x\\, \\varphi(x)$.",
+        "formula": "\\{\\forall x (\\varphi(x) \\to \\psi(x)), \\forall x\\, \\varphi(x)\\} \\vdash \\forall x\\, \\psi(x); \\quad \\forall x (\\varphi(x) \\land \\psi(x)) \\vdash \\forall x\\, \\varphi(x); \\quad \\forall x\\, \\varphi(x) \\vdash \\exists x\\, \\varphi(x)",
+        "formulaCaption": "Tiga latihan yang memakai Teorema 1 dan Proposisi 2 bersama-sama."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Apakah Lampu Selalu Jujur?",
+        "analogy": "Subuh datang dengan kabut tipis di atas sawah. Ayam-ayam pelung mulai berkokok, satu per satu, lalu bersahut-sahutan dari undakan ke undakan. Ceu Imas mencentang baris terakhir, dan daftar peserta dikunci. Euis memandangi lampu-lampu kurungan yang menyala di seluruh pematang. Lampu-lampu itu menyala karena aturan, bukan karena ada orang yang memeriksa setiap ayam. Lalu sebuah pertanyaan muncul: apakah lampu yang menyala karena aturan selalu cocok dengan ayam-ayam yang sebenarnya di kandang?",
+        "explanation": "Ringkasnya, topik ini membuktikan dua hal tentang keterturunan dan kuantor dalam derivasi aksiomatik.\nTeorema 1 (generalisasi kuat): bila $c$ tidak muncul di $\\Gamma$ atau di $\\varphi(x)$ dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\, \\varphi(x)$. Buktinya: teorema deduksi memberi $\\Gamma \\vdash \\top \\to \\varphi(c)$, QR memberi $\\Gamma \\vdash \\top \\to \\forall x\\, \\varphi(x)$, dan teorema deduksi sekali lagi memberi $\\Gamma \\vdash \\forall x\\, \\varphi(x)$.\nProposisi 2: $\\varphi(t) \\vdash \\exists x\\, \\varphi(x)$ lewat Q2, dan $\\forall x\\, \\varphi(x) \\vdash \\varphi(t)$ lewat Q1, masing-masing dengan teorema deduksi.\nPertanyaan Euis adalah pertanyaan bagian berikutnya, Kesehatan. Di sana kita membuktikan bahwa apa pun yang terturunkan dari $\\Gamma$ adalah konsekuensi semantik dari $\\Gamma$. Kasus yang paling menarik justru QR: syarat variabel eigen yang di sini tampak seperti aturan administrasi ternyata adalah alasan mengapa langkah itu jujur di setiap struktur.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi \\qquad (\\text{kesehatan, bagian berikutnya})",
+        "formulaCaption": "Derivasi menghasilkan formula; kesehatan menjamin formula itu benar di setiap struktur yang membenarkan premisnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Anak Ayam Tanpa Cincin",
+    "subtitle": "Sebuah cerpen tentang pencatat magang di Balai Kokok Bunikasih, kakek peternak ayam pelung yang memetik kacapi, seekor juara yang namanya tertulis di buku aturan, dan satu malam ketika seekor anak ayam yang belum bernama menyalakan semua lampu di pematang, di Warungkondang, Cianjur",
+    "setting": "Warungkondang, Kabupaten Cianjur, Jawa Barat, beberapa puluh tahun dari sekarang: desa Bunikasih yang dikenal sebagai kampung asal ayam pelung, sawah padi pandan wangi yang berundak menuju kaki Gunung Gede–Pangrango, kurungan bambu berlampu yang berjajar di pematang dan tersambung ke Balai Kokok, balai bambu tempat kokok ayam direkam dan kontes dinilai, pelat-pelat kuningan aturan baku di pintunya, Buku Pranata Kontes dan Buku Juri, kotak penghangat dari anyaman bambu, cincin aluminium bernomor di kaki ayam peserta, kacapi indung dan suling tembang Cianjuran di rumah panggung kayu, nasi liwet pandan wangi, dan kabut gunung yang turun setiap subuh",
+    "backgroundImage": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Dari serambi Balai Kokok, seluruh lembah Warungkondang tampak seperti tangga hijau yang tak selesai-selesai. Sawah padi pandan wangi berundak dari tepi jalan raya sampai ke kaki Gunung Gede dan Pangrango, yang puncaknya hampir selalu tertutup awan. Di setiap pematang berjajar kurungan bambu, dan di setiap kurungan ada seekor ayam pelung: jantan besar berleher panjang, yang kokoknya bisa bertahan sampai belasan detik dan turun naik seperti orang bertembang. Sejak balai ini dibangun, setiap kurungan diberi lampu kecil yang tersambung ke balai lewat kabel yang dililit di tiang-tiang bambu. Lampu-lampu itu menyala dan padam menurut satu buku: Buku Juri.",
+      "Euis baru sebulan magang di Balai Kokok, setiap sore sepulang sekolah. Pada hari pertama, Ceu Imas, ketua juri yang suaranya lebih keras dari kokok mana pun, hanya mengajarinya satu hal. Setiap baris di Buku Juri harus punya alasan. Alasannya boleh tertulis di Buku Pranata Kontes, buku aturan yang disusun panitia dan dinas. Boleh juga cocok dengan salah satu pola di pelat-pelat kuningan yang terpasang di pintu balai. Atau boleh turun dari baris-baris di atasnya lewat modus ponens, atau lewat formulir “semua” yang tergantung di samping pintu. “Lampu tidak akan menyala untuk baris yang tak beralasan,” kata Ceu Imas. “Dan lampu yang sudah menyala tidak bisa dipadamkan dengan rayuan.”",
+      "Euis sudah hafal pelat-pelatnya. Empat belas pelat untuk dan, atau, jika, dan tidak, yang paling atas hanya berisi satu cap: Benar. Lalu dua pelat baru, yang dipasang ketika balai mulai menilai seluruh kandang, bukan hanya seekor ayam. Pelat kuantor pertama berbunyi: jika semua ayam begini, maka ayam bernama ini begini. Pelat kuantor kedua: jika ayam bernama ini begini, maka ada ayam yang begini. “Bernama” di situ berarti bercincin. Setiap peserta kontes memakai cincin aluminium bernomor di kakinya, dan nomor itu tercatat di daftar. Cincin tujuh belas adalah Si Jalak, pelung hitam berjengger tebal milik kakeknya, juara tahun lalu.",
+      "Buku Pranata tahun ini hanya tiga baris. Pertama: semua ayam di kandang Bunikasih sudah divaksin. Kang Asep, dokter hewan dari pusat kesehatan hewan kecamatan, sudah menandatanganinya minggu lalu. Kedua: setiap ayam yang sudah divaksin boleh masuk arena. Ketiga: Si Jalak, juara tahun lalu, langsung masuk babak final. Sore itu penyiar radio komunitas menelepon dan bertanya apakah Si Jalak sudah divaksin. Euis menyalin baris pertama Buku Pranata, lalu menulis pola pelat kuantor pertama untuk cincin tujuh belas, lalu modus ponens. Si Jalak sudah divaksin. Tiga lampu menyala berurutan di pematang. “Memungut contoh,” gumamnya. Dari semua, turun ke yang ini.",
+      "Penyiar itu bertanya lagi, apakah Si Jalak boleh masuk arena. Euis memungut contoh sekali lagi, kali ini dari baris kedua Buku Pranata: jika Si Jalak sudah divaksin, maka Si Jalak boleh masuk arena. Ia tinggal mempertemukannya dengan baris yang sudah ada. Lampu ketujuh menyala. Lalu pertanyaan terakhir, untuk para pendengar: adakah ayam Bunikasih yang boleh masuk arena tahun ini? Euis menengok pelat kuantor kedua, menuliskannya untuk Si Jalak, dan menyalakan lampu kesembilan. “Ada,” katanya ke telepon. “Satu saja sudah cukup untuk berkata ada.” Di seberang, penyiar tertawa dan memutar lagu tembang Cianjuran.",
+      "Malamnya di rumah panggung, Aki Dadang memetik kacapi indung sementara Euis makan nasi liwet pandan wangi dengan ikan asin dan lalap. Euis bercerita tentang pelat dan cincin. Aki Dadang berhenti memetik dan menunjuk kotak penghangat dari anyaman bambu di sudut ruangan. Di dalamnya ada seekor anak ayam yang menetas kemarin sore, bulunya masih basah kekuningan. “Dia belum punya cincin,” kata Aki Dadang. “Belum punya nama. Belum ada di buku mana pun. Kalau besok kau ingin bicara tentang dia, kau bicara tentang ayam yang tak dikenal siapa-siapa.” Euis memandangi anak ayam itu lama, tanpa tahu mengapa kalimat kakeknya terasa penting.",
+      "Menjelang tengah malam, telepon balai berdering. Ceu Imas memanggil Euis kembali. Dinas akan mengunci daftar peserta subuh nanti, dan untuk itu Buku Juri harus memuat satu baris yang belum pernah ditulis di sana: semua ayam di kandang Bunikasih boleh masuk arena. Bukan Si Jalak saja. Semua. “Kau punya waktu sampai ayam pertama berkokok,” kata Ceu Imas, lalu duduk di kursi rotan di pojok dengan pensil di tangan, siap mencentang setiap baris atau mencoretnya. Aki Dadang ikut naik ke balai, membawa termos kopi dan kotak penghangat, karena anak ayam itu belum boleh ditinggal sendirian.",
+      "Dimas, sepupu Euis, ikut menginap di balai dan merasa punya jalan pintas. “Gampang,” katanya. “Si Jalak masuk final, kan? Itu tertulis. Jadi semua ayam masuk final.” Euis menggeleng. “Itu bukan yang diminta. Dan Si Jalak disebut namanya di Buku Pranata. Ia bukan ayam sembarang. Apa yang benar tentang dia bisa jadi cuma benar tentang dia.” Dimas mencoba lagi. “Si Jalak boleh masuk arena. Itu sudah kau buktikan sore tadi. Bentangkan saja ke semua.” Euis membuka formulir “semua” di samping pintu dan membaca tulisan kecil di bawahnya: nama ayam di bagian maka tidak boleh disebut di Buku Pranata. Si Jalak tidak lolos.",
+      "Dimas belum menyerah. “Kalau begitu pakai ayam lain yang tidak disebut di buku. Si Kurik, cincin dua puluh tiga, misalnya.” Euis berhenti dan berpikir. Sebenarnya Dimas benar kali ini. Si Kurik juga tidak disebut di Buku Pranata, dan formulir tidak peduli apakah sebuah ayam sudah bercincin atau belum. Yang diperiksa formulir hanya satu hal: apakah nama itu muncul di Buku Pranata atau di bagian jika. Tetapi Euis tahu dirinya. Ia sudah mendengar terlalu banyak cerita tentang Si Kurik, yang suka kabur dari kurungan dan pernah sakit mata bulan lalu, dan ia takut cerita-cerita itu menyelinap ke dalam buktinya tanpa ia sadari. “Aku butuh ayam yang tak punya cerita sama sekali,” katanya. “Supaya aku sendiri tak tergoda memakai apa pun selain aturan.” Ceu Imas, dari kursi rotannya, mengangguk pelan untuk pertama kalinya malam itu.",
+      "Lalu Euis menoleh ke kotak penghangat. Anak ayam itu tidak bercincin, tidak bernama, tidak disebut di Buku Pranata, tidak disebut di baris mana pun di Buku Juri. Tak ada aturan yang bisa berkata sesuatu yang khusus tentangnya. Kalau aku bisa membuktikan bahwa ia boleh masuk arena, pikir Euis, maka buktiku hanya memakai aturan yang berlaku untuk semua ayam. Bukti yang sama akan berlaku untuk ayam mana pun. Ia menulis di papan tulis bambu: semua ayam sudah divaksin; jika semua sudah divaksin, maka anak ayam ini sudah divaksin; maka anak ayam ini sudah divaksin. Lalu baris kedua Buku Pranata, pola pelat untuk anak ayam itu, dan modus ponens. Anak ayam ini boleh masuk arena. Tujuh baris. Ceu Imas mencentang semuanya tanpa berkata apa-apa.",
+      "Euis membawa baris ketujuh ke formulir “semua”, dan formulir itu menolaknya. Bukan karena namanya, tetapi karena bentuknya. Formulir itu hanya menerima kalimat berbentuk jika sesuatu, maka ayam ini begini. Baris ketujuh tidak punya bagian jika. Dimas mengusulkan memakai Si Jalak sebagai bagian jika, dan Euis menolak lagi: Si Jalak disebut di Buku Pranata, dan kalimat akhirnya akan bergantung pada syarat tentang Si Jalak. Yang diminta Ceu Imas adalah kalimat tanpa syarat. Euis menatap formulir itu lama. Ia butuh bagian jika yang selalu benar, yang tidak menyebut ayam siapa pun, dan yang bisa dilepas lagi tanpa meninggalkan bekas.",
+      "Aki Dadang, yang dari tadi diam saja, berdiri dan mengetuk pelat paling atas di pintu balai dengan buku jarinya. Pelat itu hanya berisi satu cap: Benar. “Cap ini boleh ditempel di mana saja, kapan saja,” katanya. “Dan cap ini tidak menyebut nama ayam mana pun. Sama seperti tembang yang dibuka dengan petikan kacapi sebelum suara masuk. Petikan itu tidak mengubah lagunya. Ia hanya membuka jalan.” Euis tertawa kecil. Ia menulis baris kedelapan, pola pelat yang berbunyi jika A, maka jika B maka A, dengan anak ayam di tempat A dan cap Benar di tempat B. Baris kesembilan dengan modus ponens: jika benar, maka anak ayam ini boleh masuk arena.",
+      "Kali ini formulir “semua” menerimanya. Euis memeriksa dua tulisan kecil di bawah formulir, satu per satu. Anak ayam itu tidak disebut di Buku Pranata. Anak ayam itu tidak disebut di bagian jika, karena bagian jika hanya berisi cap Benar. Dan, tambahnya sendiri dalam hati, anak ayam itu tidak tertinggal di bagian maka sesudah dibentangkan. Ia menulis baris kesepuluh: jika benar, maka semua ayam di kandang Bunikasih boleh masuk arena. Anak ayam itu hilang dari kalimat, seperti air yang menguap dari pematang. Yang tinggal adalah semua. Baris kesebelas: cap Benar, dari pelat paling atas. Baris kedua belas, dengan modus ponens: semua ayam di kandang Bunikasih boleh masuk arena.",
+      "Ceu Imas berdiri, berjalan pelan ke papan tulis, dan membaca dua belas baris itu dari atas ke bawah dengan ujung pensilnya. Ia berhenti lama di baris kesepuluh. Lalu ia mencentangnya. Pada detik yang sama, lampu-lampu kurungan di seluruh pematang menyala bersamaan, dari undakan terbawah di tepi jalan raya sampai undakan tertinggi di kaki gunung, seperti tangga emas yang tiba-tiba dibentangkan di lembah yang gelap. Dimas berlari ke serambi untuk melihatnya. Di bawah, di kandang-kandang, ayam-ayam pelung terbangun oleh cahaya itu, dan seekor demi seekor mulai menjulurkan leher.",
+      "Subuh, kabut turun tipis di atas sawah. Kokok pertama datang dari kandang timur, panjang dan berirama, dan segera dijawab dari undakan lain, lalu yang lain lagi, sampai seluruh lembah bersahut-sahutan. Ceu Imas mengunci daftar peserta. Aki Dadang mengeluarkan anak ayam dari kotak penghangat dan menaruhnya di telapak tangan Euis. “Sekarang dia boleh punya nama,” katanya. “Buktimu sudah selesai. Namanya tidak akan merusak apa-apa lagi.” Euis berpikir sebentar, lalu memasang cincin kecil di kaki anak ayam itu. Nomornya empat puluh dua. Ia menamainya Si Bungsu.",
+      "Dalam perjalanan pulang menyusuri pematang, Euis memandangi lampu-lampu yang masih menyala di setiap kurungan. Lampu-lampu itu menyala karena aturan, bukan karena ada orang yang memeriksa setiap ayam satu per satu malam tadi. Kang Asep memang sudah memvaksin semuanya, dan Buku Pranata memang berkata begitu. Tetapi lampu tidak tahu apa-apa tentang jarum suntik atau ayam yang sebenarnya. Lalu sebuah pertanyaan muncul di kepala Euis dan tak mau pergi: apakah lampu yang menyala karena aturan selalu cocok dengan ayam-ayam yang sebenarnya di kandang? Apakah formulir “semua”, dengan dua tulisan kecilnya, tak pernah sekali pun menyalakan lampu yang salah? Di belakangnya, Si Bungsu mencicit di saku jaketnya."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Aki Dadang di rumah panggung, kacapi indung di pangkuannya, menunjuk kotak penghangat bambu tempat seekor anak ayam pelung tanpa cincin tidur di bawah lampu minyak.",
+        "quote": "Kalau kau bicara tentang dia, kau bicara tentang ayam yang tak dikenal siapa-siapa."
+      },
+      {
+        "afterParagraphIndex": 13,
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Dari serambi Balai Kokok lewat tengah malam: lampu-lampu kurungan di seluruh pematang berundak menyala bersamaan seperti tangga emas menuju kaki gunung.",
+        "quote": "Anak ayam itu hilang dari kalimat. Yang tinggal adalah semua."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Buku Juri: setiap baris harus dari Buku Pranata, pola pelat, atau hasil modus ponens dan formulir “semua”",
+        "texConcept": "Derivasi dari $\\Gamma$",
+        "formula": "\\varphi_1, \\dots, \\varphi_n",
+        "explanation": "Barisan formula yang setiap anggotanya premis, aksioma, atau hasil aturan MP atau QR."
+      },
+      {
+        "storyElement": "Buku Pranata Kontes, tiga baris aturan panitia",
+        "texConcept": "Himpunan premis $\\Gamma$",
+        "formula": "\\Gamma = \\{\\forall x\\, V(x),\\, \\forall x (V(x) \\to B(x)),\\, F(j)\\}",
+        "explanation": "Formula-formula yang boleh ditulis di derivasi tanpa alasan lain."
+      },
+      {
+        "storyElement": "Cincin aluminium bernomor di kaki ayam peserta",
+        "texConcept": "Term tertutup",
+        "formula": "t",
+        "explanation": "Nama yang selalu menunjuk satu anggota domain, tanpa bergantung pada penugasan variabel."
+      },
+      {
+        "storyElement": "Pelat kuantor pertama: jika semua ayam begini, maka ayam bernama ini begini",
+        "texConcept": "Aksioma Q1",
+        "formula": "\\forall x\\, \\psi \\to \\psi(t)",
+        "explanation": "Skema aksioma yang menurunkan contoh bernama dari pernyataan tentang semua."
+      },
+      {
+        "storyElement": "Pelat kuantor kedua: jika ayam bernama ini begini, maka ada ayam yang begini",
+        "texConcept": "Aksioma Q2",
+        "formula": "\\psi(t) \\to \\exists x\\, \\psi",
+        "explanation": "Skema aksioma yang menaikkan contoh bernama menjadi pernyataan “ada”."
+      },
+      {
+        "storyElement": "Euis menurunkan “Si Jalak sudah divaksin” dalam tiga baris",
+        "texConcept": "Proposisi 2(2)",
+        "formula": "\\forall x\\, \\varphi(x) \\vdash \\varphi(t)",
+        "explanation": "Premis, contoh Q1, dan MP."
+      },
+      {
+        "storyElement": "“Ada,” kata Euis ke telepon. “Satu saja sudah cukup.”",
+        "texConcept": "Proposisi 2(1)",
+        "formula": "\\varphi(t) \\vdash \\exists x\\, \\varphi(x)",
+        "explanation": "Premis, contoh Q2, dan MP."
+      },
+      {
+        "storyElement": "Memungut contoh dari aturan “setiap ayam yang divaksin boleh masuk arena”",
+        "texConcept": "Q1 dengan formula kondisional",
+        "formula": "\\forall x (V(x) \\to B(x)) \\to (V(j) \\to B(j))",
+        "explanation": "Tempat ψ di Q1 diisi formula kondisional; kedua kemunculan x diganti."
+      },
+      {
+        "storyElement": "Formulir “semua” yang hanya menerima kalimat berbentuk “jika … maka …”",
+        "texConcept": "Aturan QR",
+        "formula": "\\psi \\to \\varphi(a) \\;/\\; \\psi \\to \\forall x\\, \\varphi(x)",
+        "explanation": "Satu-satunya aturan yang memperkenalkan ∀, dan hanya untuk kondisional."
+      },
+      {
+        "storyElement": "Tulisan kecil di bawah formulir: nama di bagian “maka” tak boleh disebut di Buku Pranata atau di bagian “jika”",
+        "texConcept": "Syarat variabel eigen",
+        "formula": "a \\notin \\Gamma,\\; a \\notin \\psi, \\; a \\notin \\varphi(x)",
+        "explanation": "Menjamin derivasi tidak memakai apa pun yang khusus tentang a."
+      },
+      {
+        "storyElement": "Anak ayam yang menetas kemarin sore: tak bercincin, tak bernama, tak tercatat",
+        "texConcept": "Konstanta segar $c$",
+        "formula": "c \\notin \\Gamma,\\; c \\notin \\varphi(x)",
+        "explanation": "Konstanta yang tidak muncul di premis maupun di formula yang hendak dibentangkan."
+      },
+      {
+        "storyElement": "Tujuh baris yang berakhir dengan “anak ayam ini boleh masuk arena”",
+        "texConcept": "$\\Gamma \\vdash \\varphi(c)$",
+        "formula": "\\Gamma \\vdash B(c)",
+        "explanation": "Hipotesis Teorema 1."
+      },
+      {
+        "storyElement": "Cap “Benar” di pelat paling atas",
+        "texConcept": "Aksioma $\\top$",
+        "formula": "\\top",
+        "explanation": "Selalu terturunkan, tidak memuat konstanta apa pun."
+      },
+      {
+        "storyElement": "Baris kedelapan dan kesembilan: “jika benar, maka anak ayam ini boleh masuk arena”",
+        "texConcept": "Langkah 1 bukti Teorema 1",
+        "formula": "\\Gamma \\vdash \\top \\to \\varphi(c)",
+        "explanation": "Lewat teorema deduksi, atau aksioma φ → (ψ → φ) dan MP."
+      },
+      {
+        "storyElement": "Baris kesepuluh: “jika benar, maka semua ayam boleh masuk arena”",
+        "texConcept": "Langkah 2: QR",
+        "formula": "\\Gamma \\vdash \\top \\to \\forall x\\, \\varphi(x)",
+        "explanation": "QR dengan ψ := ⊤; c tidak di Γ dan tidak di ⊤."
+      },
+      {
+        "storyElement": "Baris kesebelas dan kedua belas: cap “Benar” lagi, lalu modus ponens",
+        "texConcept": "Langkah 3: melepas ⊤",
+        "formula": "\\Gamma \\vdash \\forall x\\, \\varphi(x)",
+        "explanation": "Teorema deduksi arah “jika”, atau langsung MP dengan aksioma ⊤."
+      },
+      {
+        "storyElement": "Si Jalak, juara tahun lalu, disebut namanya di Buku Pranata",
+        "texConcept": "Konstanta yang muncul di $\\Gamma$",
+        "formula": "j \\text{ muncul di } \\Gamma",
+        "explanation": "Hasil tentang j tidak boleh dibentangkan; F(j) tidak berarti ∀x F(x)."
+      },
+      {
+        "storyElement": "Si Kurik, cincin dua puluh tiga, juga tidak disebut di Buku Pranata",
+        "texConcept": "Kesegaran adalah sifat terhadap Γ, bukan terhadap dunia",
+        "formula": "k \\notin \\Gamma,\\; k \\notin \\varphi(x)",
+        "explanation": "Konstanta bernama pun boleh dibentangkan asal tak muncul di premis dan di φ(x); anak ayam baru hanya pilihan yang paling bersih."
+      },
+      {
+        "storyElement": "Lampu-lampu di seluruh pematang menyala bersamaan",
+        "texConcept": "Formula universal $\\forall x\\, B(x)$",
+        "formula": "\\forall x\\, B(x)",
+        "explanation": "Satu baris yang berbicara tentang setiap anggota domain sekaligus."
+      },
+      {
+        "storyElement": "“Sekarang dia boleh punya nama. Buktimu sudah selesai.”",
+        "texConcept": "Kesegaran hanya dibutuhkan selama derivasi",
+        "formula": "c \\notin \\forall x\\, \\varphi(x)",
+        "explanation": "Kesimpulan akhir tidak memuat c; memberi nama sesudahnya tidak mengubahnya."
+      },
+      {
+        "storyElement": "“Apakah lampu yang menyala karena aturan selalu cocok dengan ayam yang sebenarnya?”",
+        "texConcept": "Kesehatan (bagian berikutnya)",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi",
+        "explanation": "Pertanyaan yang dijawab bagian Kesehatan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Anak Bungsu Pak Pelung",
+    "subtitle": "Dongeng ceria tentang ayam pelung yang kokoknya paling panjang di Cianjur, anak-anaknya yang selalu bangun pagi, seekor burung pipit yang suka bertanya, dan anak ayam bungsu yang belum punya nama",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Janji Pak Pelung",
+        "text": "Pak Pelung tinggal di pinggir sawah di Cianjur. Kokoknya paling panjang di seluruh desa. Setiap pagi ia berkokok, “Kukuruyuuuuk!” Lalu ia berjanji, “Semua anakku yang bangun waktu aku berkokok akan dapat jagung!” Anak-anak ayam bersorak. “Ciap! Ciap!” Mereka selalu bangun waktu Ayah berkokok. Kokoknya kan keras sekali!",
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/fabel-1.webp",
+        "parentTip": "Janji Pak Pelung berlaku untuk semua anaknya, tanpa menyebut nama siapa pun. Tanyakan kepada anak: kalau janji itu untuk semua anak, apakah juga untuk anak yang paling kecil?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Si Belang Ikut Senang",
+        "text": "Si Belang, anak ayam berbulu belang hitam putih, mengangguk-angguk. “Kalau semua anak yang bangun dapat jagung, dan aku bangun, berarti aku juga dapat jagung!” Benar saja. Bu Kurik menaburkan jagung di depan Si Belang. Si Belang mematuk dengan gembira. Tuk, tuk, tuk!",
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/fabel-2.webp",
+        "parentTip": "Dari “semua” kita boleh turun ke “yang ini”. Kalau semua anak dapat jagung, Si Belang pun dapat. Tanyakan: siapa lagi yang dapat jagung?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Pipit yang Suka Bertanya",
+        "text": "Seekor burung pipit hinggap di pagar bambu. “Hai, ada tidak yang dapat jagung pagi ini?” tanyanya. Si Belang mengangkat kepala. “Ada! Aku!” Pipit tertawa. “Kalau begitu aku tak perlu bertanya ke semua anak ayam. Satu saja sudah cukup untuk berkata ada.” Ia terbang lagi ke sawah, mencari bulir padi.",
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/fabel-3.webp",
+        "parentTip": "Satu contoh sudah cukup untuk berkata “ada”. Coba cari bersama anak: ada tidak benda berwarna merah di ruangan ini? Satu saja cukup."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Telur Terakhir Menetas",
+        "text": "Sore itu, telur terakhir Bu Kurik menetas. Keluarlah anak ayam kecil sekali, bulunya kuning dan masih basah. Ia belum punya nama. Kerbau dari sawah sebelah melongok khawatir. “Aduh, dia belum punya nama. Apakah besok dia dapat jagung juga?” Bu Kurik tersenyum. “Janji Pak Pelung tidak menyebut nama siapa-siapa. Janji itu untuk semua anak yang bangun pagi. Dan kokok Pak Pelung keras sekali, dia pasti bangun.”",
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/fabel-4.webp",
+        "parentTip": "Bu Kurik tidak memakai apa pun yang khusus tentang anak yang belum bernama itu. Ia hanya memakai janji yang berlaku untuk semua. Tanyakan: apa yang membuat Bu Kurik yakin?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Nama untuk Si Bungsu",
+        "text": "Besok paginya, “Kukuruyuuuuk!” Si anak kecil bangun dan dapat jagung. Bu Kurik berkata, “Lihat, Kerbau. Aku tadi berpikir tentang anak yang belum bernama, tanpa tahu apa-apa yang istimewa tentang dia. Jadi pikiranku berlaku untuk semua anakku.” Kerbau mengangguk pelan. Lalu semua bersorak memberi nama untuk si kecil: Si Bungsu!",
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/fabel-5.webp",
+        "parentTip": "Kalau kita bisa menunjukkan sesuatu untuk “siapa saja”, tanpa memakai ciri khusus, maka hal itu berlaku untuk semua. Ajak anak menyebut satu hal yang berlaku untuk semua anggota keluarga."
+      }
+    ],
+    "moral": "Janji untuk semua berlaku juga untuk yang paling kecil. Satu yang dapat sudah cukup untuk berkata ada. Dan kalau kita berpikir tentang “siapa saja” tanpa memakai apa pun yang istimewa, apa yang kita temukan berlaku untuk semua."
+  },
+  "poem": {
+    "title": "Sisindiran Lampu di Pematang",
+    "subtitle": "Sepuluh bait sisindiran tentang memungut contoh dari “semua”, menaikkan satu saksi menjadi “ada”, dan membentangkan nama yang belum disebut menjadi “semua”, di sawah pandan wangi Warungkondang",
+    "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Pandan wangi di pematang,",
+          "Ditanam petani di kaki gunung;",
+          "Aturan sedikit bukan penghalang,",
+          "Langkah kecil tetap bersambung."
+        ]
+      },
+      {
+        "lines": [
+          "Kurungan bambu dijajar rapi,",
+          "Lampu kecil menyala satu;",
+          "Kalau semua sudah divaksin pagi,",
+          "Si Jalak pun begitu, tentu."
+        ]
+      },
+      {
+        "lines": [
+          "Cincin di kaki bernomor tujuh belas,",
+          "Dipasang juri di hari kontes;",
+          "Nama tertutup menunjuk jelas,",
+          "Satu ayam, tak perlu dites."
+        ]
+      },
+      {
+        "lines": [
+          "Kacapi indung dipetik pelan,",
+          "Suling menyusul dari kejauhan;",
+          "Satu saksi bernama sudah sepadan,",
+          "Untuk berkata ada, tanpa keraguan."
+        ]
+      },
+      {
+        "lines": [
+          "Anak ayam menetas sore,",
+          "Bulunya kuning masih basah;",
+          "Belum bernama, belum tercatat di tempat lain,",
+          "Tak ada aturan yang membuatnya istimewa."
+        ]
+      },
+      {
+        "lines": [
+          "Gunung Gede berselimut kabut,",
+          "Pangrango diam di sebelahnya;",
+          "Formulir “semua” tak mau menyambut,",
+          "Kalimat yang tak ber-“jika” di depannya."
+        ]
+      },
+      {
+        "lines": [
+          "Cap “Benar” di pelat teratas,",
+          "Boleh ditempel di mana saja;",
+          "Ditempel dulu, lalu dilepas,",
+          "Semua terbentang, tak ada sisa."
+        ]
+      },
+      {
+        "lines": [
+          "Si Jalak juara tahun lalu,",
+          "Namanya tertulis di buku aturan;",
+          "Yang benar tentang dia belum tentu,",
+          "Benar tentang seluruh kandang."
+        ]
+      },
+      {
+        "lines": [
+          "Sekandang dengan dirinya sendiri,",
+          "Itu benar untuk setiap ayam;",
+          "Jangan tinggalkan nama di sini,",
+          "Bentangkan semua, jangan sebagian."
+        ]
+      },
+      {
+        "lines": [
+          "Subuh datang, kokok bersahutan,",
+          "Dari undakan ke undakan sawah;",
+          "Simpul kecil jadi pegangan,",
+          "Untuk kandang besar yang lebih megah."
+        ]
+      }
+    ],
+    "literaryNote": "Sisindiran adalah bentuk puisi lisan Sunda yang mirip pantun: dua baris pertama adalah cangkang (sampiran) dan dua baris berikutnya adalah eusi (isi). Jenis yang bersajak a-b-a-b disebut paparikan. Bait-bait di sini meminjam bentuk itu dalam bahasa Indonesia, dengan sajak yang kadang longgar seperti sisindiran yang dinyanyikan, dan cangkang dari kehidupan di sekitar Warungkondang: padi pandan wangi, kurungan bambu ayam pelung, cincin kontes, kacapi indung dan suling tembang Cianjuran, Gunung Gede–Pangrango, dan kokok subuh. Berturut-turut isinya membawa: derivasi aksiomatik yang aturannya sedikit; Proposisi 2(2), $\\forall x\\, \\varphi(x) \\vdash \\varphi(t)$; term tertutup sebagai nama yang menunjuk satu anggota; Proposisi 2(1), $\\varphi(t) \\vdash \\exists x\\, \\varphi(x)$; konstanta segar $c$ yang tak muncul di $\\Gamma$; aturan QR yang hanya menerima kondisional; peran $\\top$ dalam bukti Teorema 1; jebakan konstanta yang muncul di $\\Gamma$; jebakan konstanta yang tertinggal di $\\varphi(x)$; dan peran semua fakta ini sebagai bekal teorema kelengkapan. Bait kelima sengaja dibiarkan tanpa sajak, seperti anak ayam yang belum punya tempat di buku mana pun."
+  },
+  "verse": {
+    "surahTitle": "Yang Belum Bernama",
+    "subtitle": "Sembilan ayat alegoris tentang turun dari semua ke yang satu, naik dari yang satu ke ada, dan membentangkan yang tak disebut menjadi semua",
+    "invocation": "Dengan kesabaran peternak yang menunggu telur menetas, dan kejujuran juri yang tidak mencentang satu baris pun tanpa alasan.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah buku yang setiap barisnya beralasan: tertulis di pranata, cocok dengan pelat yang dipahat, atau turun dari baris-baris di atasnya. Selain itu, tiadalah tempat baginya.",
+        "gloss": "Derivasi dari $\\Gamma$: premis, aksioma, MP, atau QR."
+      },
+      {
+        "number": 2,
+        "text": "Barang siapa berkata tentang semua, ia telah berkata tentang setiap yang bernama. Maka sebutlah satu nama, dan engkau akan menemukan kata-katamu sendiri di sana.",
+        "gloss": "Proposisi 2(2): $\\forall x\\, \\varphi(x) \\vdash \\varphi(t)$, lewat Q1."
+      },
+      {
+        "number": 3,
+        "text": "Dan barang siapa menemukan satu yang begitu, bolehlah ia berkata: ada. Tak perlu ia menghitung seluruh kandang.",
+        "gloss": "Proposisi 2(1): $\\varphi(t) \\vdash \\exists x\\, \\varphi(x)$, lewat Q2."
+      },
+      {
+        "number": 4,
+        "text": "Ketahuilah, nama yang tertutup tidak berpindah-pindah. Ia menunjuk satu, hari ini dan esok, siapa pun yang menyebutnya.",
+        "gloss": "Term tertutup: tak memuat variabel, nilainya tak bergantung pada penugasan."
+      },
+      {
+        "number": 5,
+        "text": "Lalu lahirlah yang belum bernama, yang tak disebut oleh aturan mana pun. Apa yang terbukti tentangnya, terbukti tanpa keistimewaan.",
+        "gloss": "Konstanta segar $c$: tidak muncul di $\\Gamma$ maupun di $\\varphi(x)$."
+      },
+      {
+        "number": 6,
+        "text": "Maka bentangkanlah apa yang terbukti tentangnya menjadi tentang semua, sebab tiada yang khusus yang dipakai untuk membuktikannya.",
+        "gloss": "Teorema 1: $\\Gamma \\vdash \\varphi(c) \\Rightarrow \\Gamma \\vdash \\forall x\\, \\varphi(x)$."
+      },
+      {
+        "number": 7,
+        "text": "Pintu menuju semua hanya terbuka bagi kalimat yang bersyarat. Maka berilah ia syarat yang selalu benar, lalu lepaskan syarat itu sesudah pintu terlewati.",
+        "gloss": "QR hanya untuk $\\psi \\to \\varphi(a)$; bukti memakai $\\psi := \\top$, lalu MP dengan aksioma $\\top$."
+      },
+      {
+        "number": 8,
+        "text": "Namun waspadalah terhadap yang telah disebut namanya dalam aturan. Yang benar tentang dia belum tentu benar tentang semua. Dan jangan tinggalkan sisa nama di dalam kalimat yang engkau bentangkan.",
+        "gloss": "Syarat: $c \\notin \\Gamma$ dan $c \\notin \\varphi(x)$; tanpanya kesimpulan bisa salah."
+      },
+      {
+        "number": 9,
+        "text": "Sesudah semua terbentang, barulah yang kecil boleh diberi nama. Namanya tidak lagi merusak apa yang telah ditulis.",
+        "gloss": "Kesimpulan $\\forall x\\, \\varphi(x)$ tidak memuat $c$; kesegaran hanya dibutuhkan selama derivasi."
+      }
+    ],
+    "closingReflection": "Ada kebijaksanaan dalam berpikir tentang “siapa saja” tanpa diam-diam memilih seseorang. Ketika kita sungguh tidak memakai apa pun yang istimewa, kesimpulan kita berlaku untuk semua, termasuk mereka yang belum kita kenal, yang belum bernama, yang baru lahir semalam. Dan ketika seseorang sudah disebut namanya, kejujuran menuntut kita berhenti sebelum membentangkan apa yang hanya benar tentang dia."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah yang Benar tentang Satu Dibentangkan ke Semua?",
+    "setting": "Di serambi Balai Kokok, Warungkondang, lewat tengah malam. Lampu-lampu kurungan di pematang belum menyala, kabut mulai turun dari Gunung Gede, dan seekor anak ayam tanpa cincin tidur di kotak penghangat di dekat kaki mereka.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, di Balai Kokok ini hanya ada dua aturan langkah: modus ponens dan aturan kuantor QR. Bila Buku Pranata berkata $\\forall x\\, V(x)$, bagaimana engkau menurunkan $V(j)$ untuk Si Jalak?",
+        "choices": [
+          {
+            "label": "Tulis premis $\\forall x\\, V(x)$, lalu aksioma Q1, $\\forall x\\, V(x) \\to V(j)$, lalu MP.",
+            "nextId": "t2",
+            "insight": "Tepat. Tiga baris, dan $\\forall x\\, V(x) \\vdash V(j)$. Inilah Proposisi 2(2): dari semua, kita memungut satu contoh bernama."
+          },
+          {
+            "label": "Hapus “$\\forall x$” lalu tulis $j$ di tempat $x$.",
+            "nextId": "t2",
+            "insight": "Derivasi aksiomatik tidak punya aturan menghapus. Setiap baris baru butuh alasan. Di sini alasannya adalah contoh aksioma Q1, $\\forall x\\, V(x) \\to V(j)$, lalu MP dengan premis."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Q1 meminta $t$ berupa term tertutup. Mengapa syarat itu cukup, tanpa pemeriksaan lain?",
+        "choices": [
+          {
+            "label": "Karena term tertutup tidak memuat variabel, jadi tak ada variabel di dalam $t$ yang bisa tertangkap kuantor di $\\varphi$.",
+            "nextId": "t3",
+            "insight": "Benar. Penggantian dengan term tertutup selalu aman, dan di setiap struktur $t$ menunjuk tepat satu anggota domain."
+          },
+          {
+            "label": "Karena term tertutup selalu berupa konstanta.",
+            "nextId": "t3",
+            "insight": "Tidak selalu. $f(c)$ juga term tertutup bila $f$ simbol fungsi. Yang penting adalah tak adanya variabel, sehingga penggantian tidak pernah membuat variabel tertangkap."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Bila engkau sudah punya $B(j)$, apa yang boleh engkau tulis tentang “ada”?",
+        "choices": [
+          {
+            "label": "$\\exists x\\, B(x)$, lewat aksioma Q2, $B(j) \\to \\exists x\\, B(x)$, dan MP.",
+            "nextId": "t4",
+            "insight": "Tepat. Proposisi 2(1): $\\varphi(t) \\vdash \\exists x\\, \\varphi(x)$. Satu saksi bernama sudah cukup."
+          },
+          {
+            "label": "Tidak ada. Untuk berkata “ada” aku harus memeriksa seluruh kandang.",
+            "nextId": "t4",
+            "insight": "Untuk berkata “ada”, satu contoh sudah cukup. Q2 menyatakan persis itu: dari $\\psi(t)$ ke $\\exists x\\, \\psi$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Naskah membuktikan kedua butir Proposisi 2 “dengan aksioma dan teorema deduksi”. Arah teorema deduksi yang mana yang dipakai?",
+        "choices": [
+          {
+            "label": "Arah “jika”: dari $\\vdash \\varphi \\to \\psi$ diperoleh $\\{\\varphi\\} \\vdash \\psi$, dengan monotonisitas, refleksivitas, dan MP.",
+            "nextId": "t5",
+            "insight": "Benar. Itu arah yang mudah. Hasilnya sama persis dengan derivasi tiga baris: premis, contoh aksioma, MP."
+          },
+          {
+            "label": "Arah “hanya jika”, yang dibuktikan dengan induksi pada panjang derivasi.",
+            "nextId": "t5",
+            "insight": "Arah itu memindahkan premis ke syarat kondisional. Di Proposisi 2 kita bergerak sebaliknya: dari aksioma kondisional ke keterturunan dari premis. Itu arah “jika”."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang soal yang lebih sulit. Ceu Imas meminta $\\forall x\\, B(x)$. Engkau sudah punya $B(j)$. Bolehkah engkau menyimpulkan $\\forall x\\, B(x)$ dari situ?",
+        "choices": [
+          {
+            "label": "Tidak, karena $j$ disebut di Buku Pranata, yaitu dalam premis $F(j)$.",
+            "nextId": "t6",
+            "insight": "Tepat. Syarat Teorema 1 menuntut konstanta tidak muncul di $\\Gamma$. Si Jalak bukan ayam sembarang."
+          },
+          {
+            "label": "Boleh, karena buktiku untuk $B(j)$ tidak memakai $F(j)$.",
+            "nextId": "t6",
+            "insight": "Gagasannya masuk akal, tetapi aturan tidak memeriksa premis mana yang dipakai. Ia hanya melarang konstanta yang muncul di $\\Gamma$. Pilihlah konstanta yang benar-benar tidak disebut."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Maka engkau memilih anak ayam tanpa cincin, $c$, dan menurunkan $B(c)$. Mengapa QR belum bisa langsung dipakai pada baris $B(c)$?",
+        "choices": [
+          {
+            "label": "Karena QR hanya menerima baris berbentuk kondisional $\\psi \\to \\varphi(a)$, dan $B(c)$ bukan kondisional.",
+            "nextId": "t7",
+            "insight": "Benar. Sistem aksiomatik tidak punya aturan “dari $\\varphi(c)$ simpulkan $\\forall x\\, \\varphi(x)$”. QR adalah satu-satunya jalan ke $\\forall$, dan ia menuntut bentuk kondisional."
+          },
+          {
+            "label": "Karena $c$ belum diberi nama.",
+            "nextId": "t7",
+            "insight": "Justru karena $c$ tidak disebut di mana pun, syarat variabel eigen bisa terpenuhi. Masalahnya ada pada bentuk: QR hanya menerima $\\psi \\to \\varphi(a)$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Syarat apa yang engkau perlukan dari $\\psi$, supaya $\\psi \\to B(c)$ bisa dibentangkan dan $\\psi$ bisa dilepas lagi?",
+        "choices": [
+          {
+            "label": "$\\psi$ tidak memuat $c$, dan $\\psi$ selalu terturunkan, supaya bisa dilepas dengan MP. $\\top$ memenuhi keduanya.",
+            "nextId": "t8",
+            "insight": "Tepat. Inilah alasan $\\top$ muncul di bukti naskah. Ia bebas dari konstanta apa pun, dan ia adalah aksioma."
+          },
+          {
+            "label": "$\\psi$ harus menyebut $c$, supaya kalimatnya tetap tentang anak ayam itu.",
+            "nextId": "t8",
+            "insight": "Kebalikannya. Bila $\\psi$ memuat $c$, syarat variabel eigen QR gagal. $\\psi$ harus bebas dari $c$, dan sebaiknya selalu terturunkan, seperti $\\top$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Bagaimana engkau memperoleh $\\Gamma \\vdash \\top \\to B(c)$ dari $\\Gamma \\vdash B(c)$?",
+        "choices": [
+          {
+            "label": "Dengan monotonisitas, $\\Gamma \\cup \\{\\top\\} \\vdash B(c)$, lalu teorema deduksi arah “hanya jika”. Atau dengan aksioma $B(c) \\to (\\top \\to B(c))$ dan MP.",
+            "nextId": "t9",
+            "insight": "Keduanya sah. Naskah menyebut teorema deduksi; derivasi langsung dengan aksioma $\\varphi \\to (\\psi \\to \\varphi)$ hanya menambah dua baris."
+          },
+          {
+            "label": "Dengan QR.",
+            "nextId": "t9",
+            "insight": "QR memperkenalkan $\\forall$, bukan $\\top$. Untuk menempelkan $\\top$ di depan, pakailah teorema deduksi, atau aksioma $\\varphi \\to (\\psi \\to \\varphi)$ dan MP."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Sekarang QR memberi $\\Gamma \\vdash \\top \\to \\forall x\\, B(x)$. Bagaimana engkau melepas $\\top$?",
+        "choices": [
+          {
+            "label": "Tulis $\\top$, yang adalah aksioma, lalu MP: $\\forall x\\, B(x)$.",
+            "nextId": "t10",
+            "insight": "Tepat. Naskah menyebutnya “teorema deduksi sekali lagi”: arah “jika” memberi $\\Gamma \\cup \\{\\top\\} \\vdash \\forall x\\, B(x)$, dan karena $\\top$ aksioma, ia tak perlu jadi premis. MP dengan $\\top$ adalah cara paling langsung."
+          },
+          {
+            "label": "Tidak perlu dilepas; $\\top \\to \\forall x\\, B(x)$ sudah sama dengan $\\forall x\\, B(x)$.",
+            "nextId": "t10",
+            "insight": "Kedua formula setara secara semantik, tetapi derivasi berurusan dengan bentuk. Yang diminta adalah baris $\\forall x\\, B(x)$ itu sendiri, dan satu MP dengan aksioma $\\top$ memberikannya."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Teorema 1 juga menuntut $c$ tidak muncul di $\\varphi(x)$. Dari $\\forall x\\, S(x, x)$ engkau menurunkan $S(c, c)$. Bolehkah engkau menyimpulkan $\\forall x\\, S(x, c)$?",
+        "choices": [
+          {
+            "label": "Tidak. Bila $\\varphi(x)$ adalah $S(x, c)$, maka $c$ muncul di $\\varphi(x)$. Yang boleh hanya $\\forall x\\, S(x, x)$.",
+            "nextId": "t11",
+            "insight": "Benar. Setiap kemunculan $c$ harus ikut dibentangkan. Bila satu tertinggal, kesimpulan masih bergantung pada $c$ dan bisa salah."
+          },
+          {
+            "label": "Boleh, karena $c$ tidak muncul di $\\Gamma$.",
+            "nextId": "t11",
+            "insight": "Syarat itu belum cukup. Dalam struktur dua ayam yang masing-masing hanya sekandang dengan dirinya, $\\forall x\\, S(x, x)$ benar tetapi $\\forall x\\, S(x, c)$ salah. Karena itu $c \\notin \\varphi(x)$ juga dituntut."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Haruskah konstanta itu anak ayam yang baru menetas? Bagaimana dengan Si Bungsu esok hari, sesudah ia diberi cincin empat puluh dua, padahal Buku Pranata tetap tidak menyebutnya?",
+        "choices": [
+          {
+            "label": "Boleh juga. Yang dituntut hanya bahwa konstanta itu tidak muncul di $\\Gamma$ dan di $\\varphi(x)$, bukan bahwa ia baru lahir atau belum bernama.",
+            "nextId": "t12",
+            "insight": "Tepat. “Segar” adalah sifat konstanta terhadap $\\Gamma$ dan $\\varphi(x)$, bukan terhadap dunia. Cincin empat puluh dua sama baiknya, selama tak ada premis yang menyebutnya."
+          },
+          {
+            "label": "Tidak boleh, karena sesudah diberi nama ia bukan lagi ayam sembarang.",
+            "nextId": "t12",
+            "insight": "Nama saja tidak membuat sebuah konstanta istimewa. Yang membuatnya istimewa adalah premis yang menyebutnya. Bila $\\Gamma$ tidak menyebut cincin empat puluh dua, konstanta itu tetap segar terhadap $\\Gamma$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Bila engkau tahu bahwa dari $\\Gamma$ bersama $\\varphi(c)$ terturunkan $\\psi$, dengan $c$ segar terhadap $\\Gamma$, $\\psi$, dan $\\varphi(x)$, apa yang bisa engkau katakan tentang $\\exists x\\, \\varphi(x)$?",
+        "choices": [
+          {
+            "label": "Dari $\\Gamma$ bersama $\\exists x\\, \\varphi(x)$ juga terturunkan $\\psi$: teorema deduksi, QR bentuk kedua, lalu teorema deduksi lagi.",
+            "nextId": "t13",
+            "insight": "Benar, dan ini pengayaan di luar naskah. Polanya kembaran Teorema 1: syarat dipindah ke kondisional, QR bentuk kedua mengubah $\\varphi(c) \\to \\psi$ menjadi $\\exists x\\, \\varphi(x) \\to \\psi$, lalu syarat dikembalikan menjadi premis."
+          },
+          {
+            "label": "Tidak ada; Teorema 1 hanya tentang $\\forall$.",
+            "nextId": "t13",
+            "insight": "Teorema 1 memang hanya tentang $\\forall$, tetapi QR punya bentuk kedua untuk $\\exists$ di sisi syarat. Dengan teorema deduksi dua kali, engkau memperoleh $\\Gamma \\cup \\{\\exists x\\, \\varphi(x)\\} \\vdash \\psi$."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Mengapa naskah repot-repot membuktikan fakta-fakta ini, padahal semuanya terasa jelas?",
+        "choices": [
+          {
+            "label": "Karena teorema kelengkapan membutuhkannya: naskah menyebutnya terus terang di awal bagian.",
+            "nextId": "t14",
+            "insight": "Tepat. Bukti kelengkapan memeriksa sifat-sifat kuantor dari himpunan konsisten lengkap, dan sifat-sifat itu bersandar pada Proposisi 2 dan generalisasi kuat."
+          },
+          {
+            "label": "Supaya derivasinya lebih panjang dan sulit.",
+            "nextId": "t14",
+            "insight": "Justru sebaliknya. Dengan fakta-fakta ini, kita tak perlu menulis derivasi panjang setiap kali; cukup merujuk teorema dan proposisinya."
+          }
+        ]
+      },
+      {
+        "id": "t14",
+        "speaker": "Sokrates",
+        "text": "Maka, sahabatku: dari semua engkau memungut satu, dari satu engkau naik ke ada, dan dari yang tak disebut di mana pun engkau membentangkan ke semua. Pertanyaan yang tersisa: apakah langkah-langkah itu selalu jujur di setiap struktur? Itulah pertanyaan Kesehatan, di bagian berikutnya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Euis · Catatan Kandang",
+    "authorHandle": "@euis_bunikasih",
+    "authorBio": "Kelas delapan. Magang pencatat di Balai Kokok Bunikasih tiap sore. Cucu peternak pelung. Percaya setiap baris harus punya alasan.",
+    "timestamp": "2 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Semalam semua lampu kurungan di pematang Warungkondang nyala barengan gara-gara satu anak ayam yang belum punya nama. Ternyata itu contoh persis bab derivasi aksiomatik orde pertama. Utas soal KETERTURUNAN dan KUANTOR:",
+        "likes": "784",
+        "reposts": "211"
+      },
+      {
+        "index": 2,
+        "text": "1/ Turun dari “semua” ke “yang ini”: tulis premis ∀x φ(x), tulis aksioma Q1 ∀x φ(x) → φ(t), terus MP. Dapet φ(t). Tiga baris. t harus term tertutup, misalnya nama Si Jalak (cincin 17).",
+        "formula": "\\forall x\\, \\varphi(x) \\vdash \\varphi(t)",
+        "likes": "402",
+        "reposts": "88",
+        "reply": {
+          "handle": "@ceu_imas_juri",
+          "displayName": "Ceu Imas",
+          "time": "1 jam lalu",
+          "text": "Tiga baris, tiga centang. Begitu seharusnya."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Naik dari “yang ini” ke “ada”: premis φ(t), aksioma Q2 φ(t) → ∃x φ(x), MP. Nggak usah ngecek seluruh kandang. Satu saksi bernama udah cukup.",
+        "formula": "\\varphi(t) \\vdash \\exists x\\, \\varphi(x)",
+        "likes": "355",
+        "reposts": "71"
+      },
+      {
+        "index": 4,
+        "text": "3/ Yang susah: dari “yang ini” ke “semua”. Sepupuku nyoba: Si Jalak boleh masuk arena, jadi semua boleh. SALAH. Si Jalak disebut namanya di buku aturan (dia juara tahun lalu). Yang benar soal dia bisa aja cuma benar soal dia.",
+        "formula": "\\{F(j)\\} \\vdash F(j) \\quad\\text{tapi}\\quad \\{F(j)\\} \\nvdash \\forall x\\, F(x)",
+        "likes": "521",
+        "reposts": "126",
+        "reply": {
+          "handle": "@dimas_pelung",
+          "displayName": "Dimas",
+          "time": "1 jam lalu",
+          "text": "Iya iya, aku yang nyoba. Tapi kan buktiku nggak pake fakta dia juara"
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Triknya: pakai konstanta c yang NGGAK disebut di premis Γ dan nggak ada di φ(x). Semalam itu anak ayam yang baru netas, belum bercincin. Kalau Γ ⊢ φ(c), maka Γ ⊢ ∀x φ(x). Namanya generalisasi kuat.",
+        "formula": "c \\notin \\Gamma,\\; c \\notin \\varphi(x),\\; \\Gamma \\vdash \\varphi(c) \\;\\Rightarrow\\; \\Gamma \\vdash \\forall x\\, \\varphi(x)",
+        "likes": "618",
+        "reposts": "164"
+      },
+      {
+        "index": 6,
+        "text": "5/ Masalahnya aturan QR cuma nerima kalimat “jika ψ maka φ(c)”. Jadi tempel ⊤ (aksioma, nggak nyebut siapa-siapa) di depan: ⊤ → φ(c). QR: ⊤ → ∀x φ(x). Terus tulis ⊤ lagi, MP, ⊤-nya lepas.",
+        "formula": "\\top \\to \\varphi(c) \\;\\Rightarrow\\; \\top \\to \\forall x\\, \\varphi(x) \\;\\Rightarrow\\; \\forall x\\, \\varphi(x)",
+        "likes": "447",
+        "reposts": "97",
+        "reply": {
+          "handle": "@aki_dadang_pelung",
+          "displayName": "Aki Dadang",
+          "time": "50 menit lalu",
+          "text": "Seperti petikan kacapi sebelum tembang. Tidak mengubah lagunya, hanya membuka jalan.",
+          "nestedReply": {
+            "handle": "@euis_bunikasih",
+            "displayName": "Euis · Catatan Kandang",
+            "time": "45 menit lalu",
+            "text": "Aki sekarang main medsos??"
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Jebakan kedua: dari ∀x S(x,x) dapet S(c,c). Jangan disimpulin ∀x S(x,c)! c-nya ketinggalan di dalam φ(x). Setiap c harus ikut dibentangin, nggak boleh ada sisa.",
+        "formula": "\\{\\forall x\\, S(x,x)\\} \\nvdash \\forall x\\, S(x, c)",
+        "likes": "289",
+        "reposts": "58"
+      },
+      {
+        "index": 8,
+        "text": "7/ Kenapa repot? Naskahnya bilang terus terang: teorema kelengkapan butuh fakta-fakta ini. Btw anak ayamnya sekarang udah punya nama: Si Bungsu, cincin 42. Kasih nama SETELAH buktinya selesai ya",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi \\;\\;(\\text{berikutnya: kesehatan})",
+        "likes": "903",
+        "reposts": "247"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari pematang Bunikasih.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang berlaku untuk semua, berlaku untuk setiap yang bernama.",
+        "resonance": "Proposisi 2(2): $\\forall x\\, \\varphi(x) \\vdash \\varphi(t)$, cukup aksioma Q1 dan satu MP."
+      },
+      {
+        "number": "02",
+        "text": "Untuk berkata “ada”, satu saksi sudah cukup.",
+        "resonance": "Proposisi 2(1): $\\varphi(t) \\vdash \\exists x\\, \\varphi(x)$, lewat aksioma Q2."
+      },
+      {
+        "number": "03",
+        "text": "Nama yang tertutup tidak berpindah-pindah.",
+        "resonance": "Term tertutup tidak memuat variabel; nilainya di sebuah struktur tidak bergantung pada penugasan."
+      },
+      {
+        "number": "04",
+        "text": "Yang tak disebut siapa pun bisa mewakili siapa saja.",
+        "resonance": "Teorema 1: bila $c \\notin \\Gamma$, $c \\notin \\varphi(x)$, dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\, \\varphi(x)$."
+      },
+      {
+        "number": "05",
+        "text": "Yang sudah disebut namanya bukan lagi sembarang.",
+        "resonance": "Bila $c$ muncul di $\\Gamma$, generalisasi tidak boleh: $\\{F(j)\\} \\nvdash \\forall x\\, F(x)$."
+      },
+      {
+        "number": "06",
+        "text": "Pintu menuju “semua” hanya terbuka bagi kalimat bersyarat.",
+        "resonance": "QR hanya menerima $\\psi \\to \\varphi(a)$; karena itu bukti Teorema 1 memakai $\\top \\to \\varphi(c)$."
+      },
+      {
+        "number": "07",
+        "text": "Syarat yang selalu benar boleh ditempel dan boleh dilepas.",
+        "resonance": "$\\top$ adalah aksioma yang tak memuat konstanta: ia memenuhi syarat variabel eigen dan dibuang dengan MP."
+      },
+      {
+        "number": "08",
+        "text": "Bentangkan semuanya, jangan tinggalkan sisa nama.",
+        "resonance": "Syarat $c \\notin \\varphi(x)$: dari $S(c,c)$ boleh $\\forall x\\, S(x,x)$, tetapi tidak $\\forall x\\, S(x,c)$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Dua Belas Baris dan Seekor Anak Ayam di Saku",
+    "subtitle": "Catatan batin seorang pencatat magang di Balai Kokok Bunikasih, dari telepon radio sore hari sampai subuh ketika lampu di seluruh pematang menyala",
+    "paragraphs": [
+      "Semua ayam di kandang Bunikasih sudah divaksin, kata Buku Pranata, dan aku menyalinnya seperti menyalin seratus aturan lain, tanganku sudah hafal bentuk huruf “semua”, lalu penyiar radio bertanya tentang Si Jalak dan aku menengok pelat kuantor pertama, jika semua begini maka yang bernama ini begini, dan aku menulis cincin tujuh belas di tempat yang bernama, dan modus ponens, dan lampu menyala, tiga lampu, seperti tiga anak tangga, dan aku berpikir betapa gampangnya turun dari semua ke yang satu, seperti air yang turun dari undakan sawah ke undakan di bawahnya, tak perlu didorong, cukup dibuka pematangnya, lalu ada, satu saksi, satu saja, dan penyiar itu tertawa dan memutar tembang dan aku mendengar kacapi indung dari radio yang sama dengan kacapi Aki di rumah, petikan pertama yang selalu datang sebelum suara masuk.",
+      "Tapi naik ke semua tidak seperti air, naik ke semua seperti memanggul karung gabah ke undakan paling atas, dan Dimas terus berkata Si Jalak, Si Jalak, padahal Si Jalak sudah tertulis di Buku Pranata, juara tahun lalu, namanya sudah dipakai, dia sudah bukan sembarang ayam, dia ayam yang punya cerita, dan cerita itu bisa saja menyelinap ke dalam buktiku tanpa aku sadari, jadi aturan tidak mau repot memeriksa apakah aku memakainya atau tidak, aturan hanya melarang, dan aku mengerti kenapa larangan itu murah dan adil sekaligus, lalu aku melihat kotak penghangat, bulu kuning yang basah, mata yang belum sepenuhnya terbuka, dan aku sadar dialah satu-satunya di balai ini yang tidak punya cerita, tidak punya nama, tidak tercatat, dan karena itu dia bisa menjadi siapa saja.",
+      "Formulir menolakku dan aku hampir menangis karena capek, bukan karena namanya tapi karena bentuknya, harus ada jika, dan Aki mengetuk pelat paling atas, cap Benar, yang tidak menyebut siapa-siapa, yang selalu boleh, seperti petikan kacapi yang membuka tembang tanpa mengubah lagunya, dan aku menempelnya, jika benar maka anak ayam ini boleh masuk arena, dan formulir menerima, dan anak ayam itu hilang dari kalimat, menguap, dan yang tinggal adalah semua, lalu cap Benar sekali lagi dan modus ponens dan cap itu lepas seperti kulit telur yang tak dibutuhkan lagi, dan Ceu Imas berhenti lama di baris kesepuluh, lama sekali, lalu centang, dan seluruh lembah menyala, dan sekarang anak ayam itu di saku jaketku dengan cincin empat puluh dua, dan aku bertanya-tanya apakah lampu-lampu itu tahu apa yang sebenarnya terjadi di kandang, atau mereka hanya tahu aturan, dan apakah aturan yang jujur selalu cukup, dan Si Bungsu bergerak di sakuku, hangat, kecil, dengan nama yang baru berumur satu jam, dan aku ingat Aki berkata namanya tidak akan merusak apa-apa lagi, karena kalimat yang sudah ditulis tidak menyebutnya, kalimat itu hanya menyebut semua, dan semua itu termasuk dia, termasuk Si Jalak, termasuk Si Kurik yang suka kabur, termasuk ayam-ayam yang belum menetas di kotak-kotak lain di desa lain, dan aku tertawa sendiri di pematang karena ternyata satu baris bisa memuat ayam yang belum ada."
+    ]
+  },
+  "song": {
+    "title": "Kokok Panjang, Nama yang Belum Ada",
+    "artist": "Sanggar Tembang Bunikasih",
+    "album": "Almanak Derivasi Aksiomatik Orde Pertama · Lagu Kesebelas",
+    "tempo": "72 BPM · Irama panambih yang tenang",
+    "keySignature": "Laras pelog",
+    "coverImage": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Semua ayam di kandang sudah divaksin pagi,",
+          "Maka Si Jalak pun begitu, tak perlu ditanya lagi,",
+          "Satu pelat, satu langkah, lampu menyala,",
+          "Dari semua turun ke yang bernama."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kokok panjang, nama yang belum ada,",
+          "Yang tak disebut bisa mewakili siapa saja,",
+          "Bentangkan ke semua, jangan tinggal sisa,",
+          "Lampu di pematang menyala bersama."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Satu saksi bernama sudah cukup,",
+          "Untuk berkata ada, tak perlu menghitung kandang yang penuh,",
+          "Si Jalak boleh masuk arena,",
+          "Maka ada yang boleh, tentu saja."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Si Jalak juara, namanya tertulis di buku,",
+          "Yang benar tentang dia belum tentu tentangmu,",
+          "Anak ayam di kotak, belum bercincin,",
+          "Dialah sembarang, dialah yang dipilih."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Formulir menolak kalimat tanpa jika,",
+          "Tempel cap Benar, pintu pun terbuka,",
+          "Bentangkan, lalu lepaskan capnya,",
+          "Semua tertulis, tak ada nama."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Kokok panjang dari undakan ke undakan,", "Sesudah semua, barulah ia diberi nama."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai panambih, lagu berirama tetap yang biasa dibawakan sesudah tembang Cianjuran yang iramanya bebas. Iringannya kacapi indung, kacapi besar berbentuk perahu yang memberi dasar nada, kacapi rincik yang lebih kecil dan berkelincing, dan suling bambu. Bait 1 dibuka dengan kacapi indung sendirian, satu petikan untuk setiap baris derivasi, seperti lampu kurungan yang menyala satu per satu. Reff dinyanyikan bersama, dan suling menahan satu nada panjang pada kata “kokok”, menirukan kokok pelung yang bisa bertahan belasan detik. Bait 2 dinyanyikan lebih ringan, dengan kacapi rincik yang berkelincing seperti pipit di pagar bambu. Bait 3 melambat; pada baris tentang Si Jalak, kacapi berhenti sejenak, seolah juri menahan pensilnya. Bridge mempercepat petikan seperti Euis yang menulis cepat menjelang subuh. Outro kembali ke kacapi indung dan suling saja, pelan, berulang, seperti kokok yang bersahutan dari undakan ke undakan sawah."
+  },
+  "guidedImagery": {
+    "title": "Menyalakan Pematang Bunikasih",
+    "intro": "Duduklah dengan nyaman, punggung tegak tanpa kaku, napas pelan. Kita akan turun ke lembah Warungkondang menjelang subuh, ke pematang sawah yang penuh kurungan ayam, dan belajar berpikir tentang “siapa saja” tanpa diam-diam memilih seseorang.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Lembah di Kaki Gunung",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di serambi bambu di tepi lembah, sebelum subuh. Di depanmu, sawah padi pandan wangi berundak turun dan naik lagi menuju Gunung Gede dan Pangrango, yang hanya tampak sebagai siluet nila. Di setiap pematang berjajar kurungan bambu, dan semuanya masih gelap. Hiruplah udara pegunungan yang dingin dan basah, bercampur wangi padi yang mulai menguning.",
+        "sensoryCue": "Rasakan dingin kabut di kulit tanganmu dan lantai bambu yang sedikit berderit di bawah kakimu.",
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana derivasi aksiomatik berpindah dari “semua” ke “yang ini”, ke “ada”, dan kembali ke “semua”?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Cincin di Kaki Si Jalak",
+        "durationSeconds": 35,
+        "prompt": "Turunlah ke kurungan terdekat. Di dalamnya ada seekor ayam pelung hitam yang besar, jenggernya tebal, dan di kakinya melingkar cincin aluminium yang dingin. Ingatlah kalimat di buku aturan: semua ayam di kandang ini sudah divaksin. Rasakan betapa mudahnya kalimat itu turun kepada ayam di depanmu. Lampu kecil di atas kurungannya menyala keemasan.",
+        "sensoryCue": "Dengarkan napas ayam yang tenang dan rasakan cincin aluminium yang licin di bawah jarimu.",
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/section-cincin.webp",
+        "conceptAnchor": "Proposisi 2(2): $\\forall x\\, \\varphi(x) \\vdash \\varphi(t)$, lewat aksioma Q1."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Satu Lampu di Tengah Gelap",
+        "durationSeconds": 35,
+        "prompt": "Mundurlah beberapa langkah. Di antara puluhan kurungan yang gelap, hanya satu lampu yang menyala. Satu saja. Perhatikan betapa satu cahaya itu sudah cukup untuk menjawab pertanyaan: adakah ayam yang boleh masuk arena? Ada. Kamu tidak perlu menyalakan semua lampu untuk berkata ada.",
+        "sensoryCue": "Perhatikan bagaimana matamu langsung tertarik ke satu titik cahaya di tengah gelap.",
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/section-ada.webp",
+        "conceptAnchor": "Proposisi 2(1): $\\varphi(t) \\vdash \\exists x\\, \\varphi(x)$, lewat aksioma Q2."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Yang Belum Bernama",
+        "durationSeconds": 40,
+        "prompt": "Masuklah ke balai bambu. Di sudut, di kotak anyaman yang hangat, tidur seekor anak ayam yang baru menetas. Kakinya polos, tak bercincin. Tak ada buku yang menyebutnya. Pikirkan sesuatu tentang dia hanya dengan aturan yang berlaku untuk semua ayam, tanpa memakai apa pun yang istimewa. Rasakan bahwa pikiranmu itu bisa dipindahkan ke ayam mana saja, tanpa berubah sedikit pun.",
+        "sensoryCue": "Rasakan kehangatan lampu di atas kotak dan dengarkan cicitan kecil yang hampir tak terdengar.",
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/section-tanpa-cincin.webp",
+        "conceptAnchor": "Teorema 1: bila $c \\notin \\Gamma$, $c \\notin \\varphi(x)$, dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\, \\varphi(x)$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Seluruh Pematang Menyala",
+        "durationSeconds": 40,
+        "prompt": "Kembalilah ke serambi. Bayangkan baris terakhir ditulis dan dicentang. Pada saat yang sama, semua lampu kurungan menyala bersamaan, dari undakan terbawah sampai yang paling dekat ke gunung, seperti tangga emas yang dibentangkan di lembah. Lalu kokok pertama datang, panjang dan berirama, dan dijawab dari undakan lain, dan yang lain lagi. Tarik napas panjang, dan biarkan cahaya itu tinggal di dalam dirimu.",
+        "sensoryCue": "Dengarkan kokok yang bersahutan dan rasakan hangat cahaya pertama matahari di wajahmu.",
+        "image": "/images/keterturunan-dan-kuantor-aksiomatik-orde-pertama/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Bukti Teorema 1: $\\top \\to \\varphi(c)$, QR memberi $\\top \\to \\forall x\\, \\varphi(x)$, MP dengan $\\top$ memberi $\\forall x\\, \\varphi(x)$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang sering muncul tentang keterturunan dan kuantor dalam derivasi aksiomatik orde pertama, dari dasar sampai lanjutan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan topik ini?",
+        "answer": "Satu teorema dan satu proposisi tentang keterturunan $\\vdash$ dalam derivasi aksiomatik orde pertama. Teorema 1 (generalisasi kuat): bila konstanta $c$ tidak muncul di $\\Gamma$ atau di $\\varphi(x)$, dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\, \\varphi(x)$. Proposisi 2: untuk term tertutup $t$ apa pun, $\\varphi(t) \\vdash \\exists x\\, \\varphi(x)$ dan $\\forall x\\, \\varphi(x) \\vdash \\varphi(t)$.",
+        "formula": "\\Gamma \\vdash \\varphi(c) \\Rightarrow \\Gamma \\vdash \\forall x\\, \\varphi(x) \\qquad \\varphi(t) \\vdash \\exists x\\, \\varphi(x) \\qquad \\forall x\\, \\varphi(x) \\vdash \\varphi(t)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti $\\Gamma \\vdash \\varphi$ dalam derivasi aksiomatik orde pertama?",
+        "answer": "Ada derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$: barisan formula berhingga yang setiap barisnya anggota $\\Gamma$, sebuah aksioma (empat belas skema penghubung, ditambah Q1 dan Q2), atau hasil MP atau QR dari baris-baris sebelumnya.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada derivasi } \\varphi_1, \\dots, \\varphi_n = \\varphi \\text{ dari } \\Gamma"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa topik ini perlu? Bukankah fakta-fakta ini jelas?",
+        "answer": "Jelas bagi kita, tetapi derivasi aksiomatik hanya punya dua aksioma kuantor dan satu aturan kuantor. Tak satu pun dari ketiganya berbunyi “dari $\\varphi(c)$ simpulkan $\\forall x\\, \\varphi(x)$” atau “dari $\\forall x\\, \\varphi(x)$ simpulkan $\\varphi(t)$”. Topik ini menunjukkan bahwa langkah-langkah itu tetap bisa dicapai. Naskah menyebut alasannya: teorema kelengkapan membutuhkan fakta-fakta ini."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu term tertutup?",
+        "answer": "Term yang tidak memuat variabel, misalnya konstanta $c$, atau $f(c)$ bila $f$ simbol fungsi. Di setiap struktur, term tertutup menunjuk tepat satu anggota domain, tanpa bergantung pada penugasan variabel. Kedua aksioma kuantor, Q1 dan Q2, hanya berlaku untuk term tertutup.",
+        "formula": "t \\text{ tertutup}: \\; c, \\; f(c), \\; g(c, f(c)), \\dots"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\varphi(t)$ bila $\\varphi(x)$ sudah diberikan?",
+        "answer": "$\\varphi(t)$ adalah hasil mengganti setiap kemunculan bebas $x$ di $\\varphi(x)$ dengan $t$. Kemunculan $x$ yang terikat tidak diganti. Misalnya, bila $\\varphi(x)$ adalah $V(x) \\to B(x)$, maka $\\varphi(j)$ adalah $V(j) \\to B(j)$.",
+        "formula": "\\varphi(x) = V(x) \\to B(x) \\;\\Rightarrow\\; \\varphi(j) = V(j) \\to B(j)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa bunyi aksioma Q1 dan Q2?",
+        "answer": "(Q1) $\\forall x\\, \\psi \\to \\psi(t)$ dan (Q2) $\\psi(t) \\to \\exists x\\, \\psi$, untuk formula $\\psi$ dan term tertutup $t$ apa pun. Setiap formula berbentuk seperti itu adalah aksioma, jadi boleh ditulis di baris mana saja dalam derivasi.",
+        "formula": "\\forall x\\, \\psi \\to \\psi(t) \\qquad \\psi(t) \\to \\exists x\\, \\psi"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa bunyi aturan QR dan syaratnya?",
+        "answer": "Bentuk pertama: bila $\\psi \\to \\varphi(a)$ sudah muncul dan $a$ tidak muncul di $\\Gamma$, di $\\psi$, maupun di $\\varphi(x)$, maka $\\psi \\to \\forall x\\, \\varphi(x)$ boleh ditulis. Bentuk kedua: bila $\\varphi(a) \\to \\psi$ sudah muncul dengan syarat yang sama, maka $\\exists x\\, \\varphi(x) \\to \\psi$ boleh ditulis. Syarat tentang $a$ disebut syarat variabel eigen.",
+        "formula": "\\dfrac{\\psi \\to \\varphi(a)}{\\psi \\to \\forall x\\, \\varphi(x)} \\qquad \\dfrac{\\varphi(a) \\to \\psi}{\\exists x\\, \\varphi(x) \\to \\psi}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menulis derivasi lengkap untuk $\\forall x\\, \\varphi(x) \\vdash \\varphi(t)$?",
+        "answer": "Tiga baris. (1) $\\forall x\\, \\varphi(x)$, premis. (2) $\\forall x\\, \\varphi(x) \\to \\varphi(t)$, aksioma Q1. (3) $\\varphi(t)$, dari 1 dan 2 dengan MP. Untuk $\\varphi(t) \\vdash \\exists x\\, \\varphi(x)$, polanya sama dengan Q2.",
+        "formula": "\\begin{array}{rll} 1. & \\forall x\\, \\varphi(x) & \\text{premis} \\\\ 2. & \\forall x\\, \\varphi(x) \\to \\varphi(t) & \\text{Q1} \\\\ 3. & \\varphi(t) & \\text{MP} \\end{array}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Bila $\\Gamma \\vdash \\varphi(c)$, bolehkah selalu disimpulkan $\\Gamma \\vdash \\forall x\\, \\varphi(x)$?",
+        "answer": "Tidak. Konstanta $c$ tidak boleh muncul di $\\Gamma$. Contoh: $\\{F(j)\\} \\vdash F(j)$, tetapi $\\{F(j)\\} \\nvdash \\forall x\\, F(x)$. Struktur dua anggota yang hanya satu di antaranya memenuhi $F$ membenarkan premis dan menyalahkan kesimpulan; teorema kesehatan (bagian berikutnya) mengubahnya menjadi ketakterturunan.",
+        "formula": "\\{F(j)\\} \\vdash F(j), \\qquad \\{F(j)\\} \\nvdash \\forall x\\, F(x)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Mengapa $c$ juga tidak boleh muncul di $\\varphi(x)$?",
+        "answer": "Karena bila $c$ tertinggal di $\\varphi(x)$, kesimpulan $\\forall x\\, \\varphi(x)$ masih menyebut $c$ dan bisa salah. Dari $\\{\\forall x\\, S(x,x)\\}$ terturunkan $S(c,c)$, dan $c$ tidak di premis. Tetapi membaca $S(c,c)$ sebagai $\\varphi(c)$ untuk $\\varphi(x) := S(x,c)$ lalu menyimpulkan $\\forall x\\, S(x,c)$ adalah keliru: struktur dua ayam yang masing-masing hanya sekandang dengan dirinya sendiri adalah contoh penyangkalnya.",
+        "formula": "\\{\\forall x\\, S(x,x)\\} \\vdash S(c,c), \\qquad \\{\\forall x\\, S(x,x)\\} \\nvdash \\forall x\\, S(x,c)"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bila derivasi $\\varphi(c)$ tidak benar-benar memakai premis yang menyebut $c$, bolehkah tetap digeneralisasi?",
+        "answer": "Teorema 1 tidak bisa dipakai bila $c$ muncul di mana pun di $\\Gamma$, karena syaratnya sintaktis. Tetapi bila premis yang menyebut $c$ tidak dipakai, derivasi itu juga derivasi dari himpunan yang lebih kecil, $\\Gamma_0$, yang tidak memuat $c$. Teorema 1 berlaku untuk $\\Gamma_0$, dan monotonisitas membawa hasilnya kembali ke $\\Gamma$. Jadi syarat itu tidak merugikan; ia hanya meminta kita jujur tentang premis yang dipakai.",
+        "formula": "\\Gamma_0 \\subseteq \\Gamma, \\; c \\notin \\Gamma_0, \\; \\Gamma_0 \\vdash \\varphi(c) \\;\\Rightarrow\\; \\Gamma \\vdash \\forall x\\, \\varphi(x)"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\varphi(c) \\vdash \\forall x\\, \\varphi(x)$?",
+        "answer": "Tidak, karena di sini $\\Gamma = \\{\\varphi(c)\\}$ memuat $c$. Inilah perbedaan antara “satu ayam boleh masuk” dan “semua ayam boleh masuk”. Teorema 1 hanya membentangkan konstanta yang tidak disebut di premis; ia bukan aturan “dari satu contoh ke semua”.",
+        "formula": "\\varphi(c) \\nvdash \\forall x\\, \\varphi(x) \\;\\;\\text{(secara umum)}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa hubungan anak ayam tanpa cincin dengan Teorema 1?",
+        "answer": "Anak ayam yang baru menetas belum bercincin, belum bernama, dan tidak disebut di Buku Pranata. Karena tak ada aturan yang berkata sesuatu yang khusus tentangnya, apa pun yang terbukti tentangnya hanya memakai aturan yang berlaku untuk semua ayam. Itulah peran konstanta segar $c$: tidak muncul di $\\Gamma$ maupun di $\\varphi(x)$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Mengapa cap “Benar” dipakai sebagai gambaran ⊤?",
+        "answer": "Cap “Benar” boleh ditempel di mana saja dan tidak menyebut ayam mana pun, sama seperti $\\top$: aksioma yang selalu terturunkan dan tidak memuat konstanta. Formulir “semua” (aturan QR) hanya menerima kalimat bersyarat, jadi Euis menempelkan cap itu sebagai syarat, membentangkan kalimatnya, lalu melepas cap itu dengan modus ponens."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa naskah menyebut teorema deduksi di langkah terakhir bukti Teorema 1?",
+        "answer": "Dari $\\Gamma \\vdash \\top \\to \\forall x\\, \\varphi(x)$, arah “jika” teorema deduksi memberi $\\Gamma \\cup \\{\\top\\} \\vdash \\forall x\\, \\varphi(x)$. Karena $\\top$ adalah aksioma, premis $\\top$ tidak dibutuhkan: setiap kemunculannya sebagai premis bisa dibenarkan sebagai aksioma. Cara yang paling langsung adalah menambahkan baris $\\top$ (aksioma) lalu MP.",
+        "formula": "\\Gamma \\vdash \\top \\to \\forall x\\, \\varphi(x), \\;\\; \\vdash \\top \\;\\Rightarrow\\; \\Gamma \\vdash \\forall x\\, \\varphi(x)"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apakah anak ayamnya harus anak ayam baru? Bagaimana bila semua konstanta sudah dipakai di Γ?",
+        "answer": "Konstanta apa pun yang tidak muncul di $\\Gamma$ dan di $\\varphi(x)$ bisa dipakai; cincin empat puluh dua pun boleh, asal tidak disebut di premis. Bila setiap konstanta bahasa muncul di $\\Gamma$, Teorema 1 tidak bisa dipakai secara langsung. Dalam bukti kelengkapan, masalah ini diatasi dengan menambahkan konstanta baru ke bahasa."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Adakah padanan Teorema 1 untuk kuantor eksistensial?",
+        "answer": "Naskah tidak menyatakannya, tetapi QR bentuk kedua memberinya. Bila $\\Gamma \\cup \\{\\varphi(c)\\} \\vdash \\psi$ dengan $c$ tidak muncul di $\\Gamma$, $\\psi$, atau $\\varphi(x)$, maka teorema deduksi memberi $\\Gamma \\vdash \\varphi(c) \\to \\psi$, QR memberi $\\Gamma \\vdash \\exists x\\, \\varphi(x) \\to \\psi$, dan arah “jika” teorema deduksi memberi $\\Gamma \\cup \\{\\exists x\\, \\varphi(x)\\} \\vdash \\psi$. Ini pengayaan di luar naskah.",
+        "formula": "\\Gamma \\cup \\{\\varphi(c)\\} \\vdash \\psi \\;\\Rightarrow\\; \\Gamma \\cup \\{\\exists x\\, \\varphi(x)\\} \\vdash \\psi"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana fakta-fakta ini dipakai dalam bukti teorema kelengkapan?",
+        "answer": "Bukti kelengkapan membangun model dari himpunan konsisten lengkap $\\Gamma^*$ yang memuat saksi. Untuk memeriksa bahwa model itu membenarkan formula berkuantor, dipakai sifat seperti: bila $\\forall x\\, \\varphi(x) \\in \\Gamma^*$ maka $\\varphi(t) \\in \\Gamma^*$, dan bila $\\varphi(t) \\in \\Gamma^*$ maka $\\exists x\\, \\varphi(x) \\in \\Gamma^*$. Sifat ini mengikuti dari Proposisi 2 karena $\\Gamma^*$ tertutup terhadap keterturunan. Generalisasi kuat berguna ketika konstanta saksi baru ditambahkan.",
+        "formula": "\\forall x\\, \\varphi(x) \\in \\Gamma^* \\Rightarrow \\varphi(t) \\in \\Gamma^*"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Latihan: bagaimana menunjukkan $\\{\\forall x (\\varphi(x) \\to \\psi(x)), \\forall x\\, \\varphi(x)\\} \\vdash \\forall x\\, \\psi(x)$?",
+        "answer": "Pilih $c$ yang tidak muncul di premis, di $\\varphi(x)$, maupun di $\\psi(x)$. Proposisi 2(2) memberi $\\varphi(c) \\to \\psi(c)$ dan $\\varphi(c)$ dari premis. MP memberi $\\psi(c)$. Karena $c$ tidak di premis dan tidak di $\\psi(x)$, Teorema 1 memberi $\\forall x\\, \\psi(x)$.",
+        "formula": "\\varphi(c) \\to \\psi(c), \\;\\; \\varphi(c) \\;\\Rightarrow\\; \\psi(c) \\;\\Rightarrow\\; \\forall x\\, \\psi(x)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa langkah berikutnya sesudah topik ini?",
+        "answer": "Bagian Kesehatan: bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$. Di sana setiap aksioma diperiksa valid, dan setiap aturan diperiksa menjaga kebenaran. Kasus QR adalah yang paling menarik, karena di situlah syarat variabel eigen menunjukkan gunanya. Sesudah itu masih ada bagian tentang derivasi dengan identitas.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang keterturunan dan kuantor dalam derivasi aksiomatik orde pertama: kalimat pengantar, Teorema 1 (dalam naskah berlabel generalisasi kuat) beserta buktinya, dan Proposisi 2 tentang kuantor eksistensial dan universal beserta buktinya. Naskahnya sangat ringkas. Sesudahnya ada catatan tambahan yang ditandai: pengingat aksioma dan aturan kuantor, term tertutup, derivasi tiga baris, rincian setiap langkah bukti Teorema 1, peran ⊤, dua jebakan, derivasi utuh dua belas baris, cermin sistem lain, tautan ke kelengkapan, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Keterturunan dan Kuantor",
+        "body": "Teorema kelengkapan juga menuntut bahwa deduksi aksiomatik menghasilkan fakta-fakta tentang $\\vdash$ yang ditetapkan di bagian ini."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema 1",
+        "body": "Bila $c$ adalah konstanta yang tidak muncul di $\\Gamma$ atau di $\\varphi(x)$, dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\, \\varphi(x)$.",
+        "formula": "c \\notin \\Gamma,\\; c \\notin \\varphi(x),\\; \\Gamma \\vdash \\varphi(c) \\;\\Longrightarrow\\; \\Gamma \\vdash \\forall x\\, \\varphi(x)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema 1",
+        "body": "Dengan teorema deduksi, $\\Gamma \\vdash \\top \\to \\varphi(c)$. Karena $c$ tidak muncul di $\\Gamma$ atau di $\\top$, kita peroleh $\\Gamma \\vdash \\top \\to \\forall x\\, \\varphi(x)$. Dengan teorema deduksi sekali lagi, $\\Gamma \\vdash \\forall x\\, \\varphi(x)$."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi 2",
+        "body": "(1) $\\varphi(t) \\vdash \\exists x\\, \\varphi(x)$.\n(2) $\\forall x\\, \\varphi(x) \\vdash \\varphi(t)$.",
+        "formula": "\\varphi(t) \\vdash \\exists x\\, \\varphi(x), \\qquad \\forall x\\, \\varphi(x) \\vdash \\varphi(t)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Proposisi 2",
+        "body": "(1) Dengan aksioma Q2 dan teorema deduksi.\n(2) Dengan aksioma Q1 dan teorema deduksi."
+      },
+      {
+        "kind": "defn",
+        "tag": "novice",
+        "title": "Pengingat: Aksioma dan Aturan Kuantor",
+        "body": "Aksioma kuantor adalah semua contoh dari (Q1) $\\forall x\\, \\psi \\to \\psi(t)$ dan (Q2) $\\psi(t) \\to \\exists x\\, \\psi$, untuk term tertutup $t$ apa pun. Aturan kuantor QR: bila $\\psi \\to \\varphi(a)$ sudah muncul dalam derivasi dan $a$ tidak muncul di $\\Gamma$, di $\\psi$, maupun di $\\varphi(x)$, maka $\\psi \\to \\forall x\\, \\varphi(x)$ adalah langkah inferensi yang benar; bila $\\varphi(a) \\to \\psi$ sudah muncul dan $a$ tidak muncul di $\\Gamma$, di $\\psi$, maupun di $\\varphi(x)$, maka $\\exists x\\, \\varphi(x) \\to \\psi$ adalah langkah inferensi yang benar. Aturan modus ponens tetap berlaku, dan $\\top$ termasuk aksioma penghubung.",
+        "formula": "\\forall x\\, \\psi \\to \\psi(t) \\qquad \\psi(t) \\to \\exists x\\, \\psi \\qquad \\dfrac{\\psi \\to \\varphi(a)}{\\psi \\to \\forall x\\, \\varphi(x)}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Term Tertutup dan Penulisan φ(t)",
+        "body": "Term tertutup tidak memuat variabel. $\\varphi(t)$ adalah hasil mengganti setiap kemunculan bebas $x$ di $\\varphi(x)$ dengan $t$. Karena $t$ tertutup, tak ada variabel di dalam $t$ yang bisa tertangkap kuantor, sehingga aksioma Q1 dan Q2 tidak memerlukan syarat tambahan. Satu formula bisa dibaca sebagai $\\varphi(t)$ untuk beberapa pilihan $\\varphi(x)$; misalnya $S(j,j)$ adalah $\\varphi(j)$ untuk $\\varphi(x) := S(x,x)$, $S(x,j)$, atau $S(j,x)$.",
+        "formula": "S(j,j) = \\varphi(j) \\text{ untuk } \\varphi(x) \\in \\{S(x,x),\\, S(x,j),\\, S(j,x)\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Derivasi Tiga Baris untuk Proposisi 2",
+        "body": "Bukti naskah memakai arah “jika” teorema deduksi: dari $\\vdash \\varphi \\to \\psi$ diperoleh $\\{\\varphi\\} \\vdash \\psi$. Hasilnya sama dengan derivasi tiga baris. Untuk butir (2): $\\forall x\\, \\varphi(x)$ (premis), $\\forall x\\, \\varphi(x) \\to \\varphi(t)$ (Q1), $\\varphi(t)$ (MP). Untuk butir (1): $\\varphi(t)$ (premis), $\\varphi(t) \\to \\exists x\\, \\varphi(x)$ (Q2), $\\exists x\\, \\varphi(x)$ (MP).",
+        "formula": "\\forall x\\, \\varphi(x),\\;\\; \\forall x\\, \\varphi(x) \\to \\varphi(t),\\;\\; \\varphi(t)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Langkah Pertama Bukti Teorema 1",
+        "body": "Dari $\\Gamma \\vdash \\varphi(c)$, monotonisitas memberi $\\Gamma \\cup \\{\\top\\} \\vdash \\varphi(c)$, dan arah “hanya jika” teorema deduksi (yang di bab ini dibuktikan juga untuk derivasi yang memakai QR) memberi $\\Gamma \\vdash \\top \\to \\varphi(c)$. Cara lain, tanpa teorema deduksi: tambahkan aksioma $\\varphi(c) \\to (\\top \\to \\varphi(c))$ dan satu MP pada derivasi $\\varphi(c)$ dari $\\Gamma$.",
+        "formula": "\\Gamma \\vdash \\varphi(c) \\;\\Rightarrow\\; \\Gamma \\cup \\{\\top\\} \\vdash \\varphi(c) \\;\\Rightarrow\\; \\Gamma \\vdash \\top \\to \\varphi(c)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Langkah Kedua dan Ketiga",
+        "body": "Langkah kedua adalah satu penerapan QR dengan $\\psi := \\top$ pada akhir derivasi $\\top \\to \\varphi(c)$ dari $\\Gamma$. Syarat variabel eigen terpenuhi karena $c$ tidak di $\\Gamma$, dan $\\top$ tidak memuat konstanta apa pun. Langkah ketiga, yang naskah sebut “teorema deduksi sekali lagi”, memakai arah “jika”: $\\Gamma \\cup \\{\\top\\} \\vdash \\forall x\\, \\varphi(x)$, dan karena $\\top$ aksioma, premis itu bisa dibuang. Paling langsung: tambahkan $\\top$ (aksioma) lalu MP.",
+        "formula": "\\top \\to \\forall x\\, \\varphi(x), \\;\\; \\top \\;\\Rightarrow\\; \\forall x\\, \\varphi(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Perlu ⊤",
+        "body": "Sistem aksiomatik tidak punya aturan yang langsung mengubah $\\varphi(c)$ menjadi $\\forall x\\, \\varphi(x)$. QR adalah satu-satunya aturan yang memperkenalkan $\\forall$, dan ia hanya menerima kondisional. Maka bukti menempelkan syarat $\\top$, yang bebas dari $c$ dan selalu terturunkan, membentangkan dengan QR, lalu membuang syarat itu."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Jebakan: Konstanta yang Muncul di Γ",
+        "body": "Pengayaan di luar naskah. Dari $\\{F(j)\\}$ terturunkan $F(j)$, tetapi $j$ muncul di premis. Struktur dengan domain dua anggota, $j$ menunjuk salah satunya, dan $F$ hanya berlaku untuk anggota itu, membenarkan $F(j)$ tetapi tidak $\\forall x\\, F(x)$. Dengan teorema kesehatan, $\\{F(j)\\} \\nvdash \\forall x\\, F(x)$.",
+        "formula": "\\{F(j)\\} \\nvdash \\forall x\\, F(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Jebakan: Konstanta yang Tertinggal di φ(x)",
+        "body": "Pengayaan di luar naskah. Dari $\\{\\forall x\\, S(x,x)\\}$ terturunkan $S(c,c)$, dan $c$ tidak di premis. Untuk $\\varphi(x) := S(x,x)$, Teorema 1 memberi $\\forall x\\, S(x,x)$. Untuk $\\varphi(x) := S(x,c)$, yang juga memberi $\\varphi(c) = S(c,c)$, syarat $c \\notin \\varphi(x)$ dilanggar, dan $\\forall x\\, S(x,c)$ memang tidak mengikuti: dalam struktur dua anggota dengan $S$ sebagai relasi kesamaan, $\\forall x\\, S(x,x)$ benar tetapi $\\forall x\\, S(x,c)$ salah.",
+        "formula": "\\{\\forall x\\, S(x,x)\\} \\nvdash \\forall x\\, S(x,c)"
+      },
+      {
+        "kind": "ex",
+        "tag": "novice",
+        "title": "Pengayaan: Derivasi Utuh Dua Belas Baris",
+        "body": "Untuk $\\Gamma = \\{\\forall x\\, V(x),\\; \\forall x (V(x) \\to B(x))\\}$: (1) $\\forall x\\, V(x)$, premis; (2) $\\forall x\\, V(x) \\to V(c)$, Q1; (3) $V(c)$, MP; (4) $\\forall x (V(x) \\to B(x))$, premis; (5) $\\forall x (V(x) \\to B(x)) \\to (V(c) \\to B(c))$, Q1; (6) $V(c) \\to B(c)$, MP; (7) $B(c)$, MP; (8) $B(c) \\to (\\top \\to B(c))$, aksioma; (9) $\\top \\to B(c)$, MP; (10) $\\top \\to \\forall x\\, B(x)$, QR; (11) $\\top$, aksioma; (12) $\\forall x\\, B(x)$, MP.",
+        "formula": "\\{\\forall x\\, V(x),\\; \\forall x (V(x) \\to B(x))\\} \\vdash \\forall x\\, B(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Cermin Deduksi Alami",
+        "body": "Di deduksi alami, $\\forall\\mathrm{Elim}$, $\\exists\\mathrm{Intro}$, dan $\\forall\\mathrm{Intro}$ (dengan syarat variabel eigen) adalah aturan dasar. Proposisi 2(2), Proposisi 2(1), dan Teorema 1 adalah padanannya untuk derivasi aksiomatik. Syarat Teorema 1, $c$ tidak di $\\Gamma$ dan tidak di $\\varphi(x)$, sejalan dengan syarat $\\forall\\mathrm{Intro}$: variabel eigen tidak muncul di andaian yang belum digugurkan maupun di kesimpulan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Tautan: Untuk Apa dalam Bukti Kelengkapan",
+        "body": "Bukti kelengkapan membangun model dari himpunan konsisten lengkap $\\Gamma^*$ yang memuat saksi untuk setiap formula eksistensial. Sifat-sifat kuantornya, misalnya bahwa $\\forall x\\, \\varphi(x) \\in \\Gamma^*$ mengakibatkan $\\varphi(t) \\in \\Gamma^*$, bersandar pada Proposisi 2. Generalisasi kuat berguna ketika konstanta saksi baru ditambahkan: karena konstanta itu tidak disebut di mana pun, apa yang terturunkan tentangnya bisa dibentangkan.",
+        "formula": "\\forall x\\, \\varphi(x) \\in \\Gamma^* \\Rightarrow \\varphi(t) \\in \\Gamma^*"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Kembaran Teorema 1 untuk Kuantor Eksistensial",
+        "body": "Pengayaan di luar naskah. Bila $\\Gamma \\cup \\{\\varphi(c)\\} \\vdash \\psi$ dan $c$ tidak muncul di $\\Gamma$, $\\psi$, maupun $\\varphi(x)$, maka $\\Gamma \\cup \\{\\exists x\\, \\varphi(x)\\} \\vdash \\psi$. Buktinya: teorema deduksi memberi $\\Gamma \\vdash \\varphi(c) \\to \\psi$; QR bentuk kedua memberi $\\Gamma \\vdash \\exists x\\, \\varphi(x) \\to \\psi$; arah “jika” teorema deduksi memberi hasilnya. Syarat $c \\notin \\psi$ penting: dari $\\exists x\\, \\varphi(x)$ tidak boleh diturunkan $\\varphi(c)$ untuk konstanta tertentu $c$.",
+        "formula": "\\Gamma \\cup \\{\\varphi(c)\\} \\vdash \\psi \\;\\Rightarrow\\; \\Gamma \\cup \\{\\exists x\\, \\varphi(x)\\} \\vdash \\psi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Syarat Sintaktis yang Murah",
+        "body": "Syarat $c \\notin \\Gamma$ tidak menanyakan apakah derivasi benar-benar memakai premis yang menyebut $c$; ia melarang semua premis itu. Larangan ini tidak merugikan. Bila premis yang menyebut $c$ tidak dipakai, derivasi yang sama adalah derivasi dari himpunan $\\Gamma_0 \\subseteq \\Gamma$ yang tidak memuat $c$. Teorema 1 berlaku untuk $\\Gamma_0$, dan monotonisitas membawa $\\forall x\\, \\varphi(x)$ kembali ke $\\Gamma$. Selain itu, “segar” adalah sifat konstanta terhadap $\\Gamma$ dan $\\varphi(x)$: konstanta yang punya nama dan sudah lama dipakai di tempat lain tetap segar selama premis tidak menyebutnya.",
+        "formula": "\\Gamma_0 \\subseteq \\Gamma,\\; c \\notin \\Gamma_0,\\; \\Gamma_0 \\vdash \\varphi(c) \\;\\Rightarrow\\; \\Gamma \\vdash \\forall x\\, \\varphi(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kesegaran Hanya Dibutuhkan Selama Derivasi",
+        "body": "Kesimpulan Teorema 1, $\\forall x\\, \\varphi(x)$, tidak memuat $c$, karena $c$ tidak muncul di $\\varphi(x)$. Jadi sesudah keterturunan $\\Gamma \\vdash \\forall x\\, \\varphi(x)$ diperoleh, $c$ boleh dipakai dengan bebas di derivasi lain, misalnya untuk menurunkan $\\varphi(c)$ kembali dengan Proposisi 2(2), atau dimasukkan ke premis baru. Kesimpulan yang sudah ditulis tidak terganggu.",
+        "formula": "\\Gamma \\vdash \\forall x\\, \\varphi(x) \\;\\Rightarrow\\; \\Gamma \\cup \\{\\chi(c)\\} \\vdash \\varphi(c)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Membentang Lewat Modus Ponens",
+        "body": "Tunjukkan $\\{\\forall x (\\varphi(x) \\to \\psi(x)), \\forall x\\, \\varphi(x)\\} \\vdash \\forall x\\, \\psi(x)$. Petunjuk: pilih $c$ yang tidak muncul di premis, $\\varphi(x)$, maupun $\\psi(x)$; pungut dua contoh dengan Proposisi 2(2), pakai MP, lalu Teorema 1.",
+        "formula": "\\{\\forall x (\\varphi(x) \\to \\psi(x)), \\forall x\\, \\varphi(x)\\} \\vdash \\forall x\\, \\psi(x)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Menyaring Konjungsi",
+        "body": "Tunjukkan $\\forall x (\\varphi(x) \\land \\psi(x)) \\vdash \\forall x\\, \\varphi(x)$. Petunjuk: dengan $c$ segar, Proposisi 2(2) memberi $\\varphi(c) \\land \\psi(c)$; fakta $\\varphi \\land \\psi \\vdash \\varphi$ dari bagian sebelumnya memberi $\\varphi(c)$; lalu Teorema 1.",
+        "formula": "\\forall x (\\varphi(x) \\land \\psi(x)) \\vdash \\forall x\\, \\varphi(x)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Dari Semua ke Ada",
+        "body": "Misalkan bahasa memuat sedikitnya satu term tertutup $t$. Tunjukkan $\\forall x\\, \\varphi(x) \\vdash \\exists x\\, \\varphi(x)$. Petunjuk: Proposisi 2(2), Proposisi 2(1), dan transitivitas.",
+        "formula": "\\forall x\\, \\varphi(x) \\vdash \\varphi(t) \\vdash \\exists x\\, \\varphi(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Buku Juri di Balai Kokok Bunikasih",
+        "body": "Dalam cerita topik ini, Buku Pranata Kontes adalah $\\Gamma$: semua ayam di kandang Bunikasih sudah divaksin, setiap ayam yang divaksin boleh masuk arena, dan Si Jalak ($j$) langsung masuk final. Euis memungut contoh untuk Si Jalak (Proposisi 2(2)), menaikkannya ke “ada ayam yang boleh masuk arena” (Proposisi 2(1)), lalu memakai anak ayam tanpa cincin ($c$, tidak disebut di $\\Gamma$) untuk menurunkan $B(c)$, menempelkan cap “Benar” ($\\top$), membentangkan dengan formulir “semua” (QR), dan melepas cap itu: $\\Gamma \\vdash \\forall x\\, B(x)$."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\usetoken{S}{derivability} and the Quantifiers}\n\n\\begin{explain}\n  The completeness theorem also requires that axiomatic deductions\n  yield the facts about~$\\Proves$ established in this section.\n\\end{explain}\n\n\\begin{thm}\n\\ollabel{thm:strong-generalization} If $c$ is !!a{constant} not occurring\nin $\\Gamma$ or $!A(x)$ and $\\Gamma \\Proves !A(c)$, then $\\Gamma\n\\Proves \\lforall[x][!A(x)]$.\n\\end{thm}\n\n\\begin{proof}\nBy the deduction theorem, $\\Gamma \\Proves \\ltrue \\lif !A(c)$. Since\n$c$ does not occur in $\\Gamma$ or~$\\top$, we get $\\Gamma \\Proves\n\\ltrue \\lif \\lforall[x][!A(x)]$. By the deduction theorem again, $\\Gamma \\Proves\n\\lforall[x][!A(x)]$.\n\\end{proof}\n\n\\begin{prop}\n\\ollabel{prop:provability-quantifiers}\n\\begin{tagenumerate}{prvEx,prvAll}\n\\tagitem{prvEx}{$!A(t) \\Proves \\lexists[x][!A(x)]$.}{}\n\n\\tagitem{prvAll}{$\\lforall[x][!A(x)] \\Proves !A(t)$.}{}\n\\end{tagenumerate}\n\\end{prop}\n\n\\begin{proof}\n\\begin{tagenumerate}{prvEx,prvAll}\n\\tagitem{prvEx}{By \\olref[qua]{ax:q2} and the deduction theorem.}{}\n\\tagitem{prvAll}{By \\olref[qua]{ax:q1} and the deduction theorem.}{}\n\\end{tagenumerate}\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Derivability and the Quantifiers",
+        "text": "The completeness theorem needs axiomatic deduction to deliver certain facts about derivability that involve the quantifiers; this section establishes them.",
+        "formula": "\\Gamma \\vdash \\varphi(c) \\Rightarrow \\Gamma \\vdash \\forall x\\, \\varphi(x)"
+      },
+      {
+        "heading": "Strong Generalization",
+        "text": "If a constant does not occur in $\\Gamma$ or in $\\varphi(x)$ and $\\Gamma$ derives $\\varphi(c)$, then $\\Gamma$ derives $\\forall x\\, \\varphi(x)$. The proof prefixes $\\top$ via the deduction theorem, applies the quantifier rule, and removes $\\top$ again.",
+        "formula": "\\Gamma \\vdash \\top \\to \\varphi(c) \\;\\Rightarrow\\; \\Gamma \\vdash \\top \\to \\forall x\\, \\varphi(x)"
+      },
+      {
+        "heading": "Existential Introduction",
+        "text": "An instance with a closed term derives the existential formula, by the second quantifier axiom together with the deduction theorem.",
+        "formula": "\\varphi(t) \\vdash \\exists x\\, \\varphi(x)"
+      },
+      {
+        "heading": "Universal Instantiation",
+        "text": "A universal formula derives each of its instances with a closed term, by the first quantifier axiom together with the deduction theorem.",
+        "formula": "\\forall x\\, \\varphi(x) \\vdash \\varphi(t)"
+      }
+    ]
+  }
+}

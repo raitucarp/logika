@@ -1,0 +1,1565 @@
+{
+  "sectionId": "fol-prf-tab",
+  "slug": "sekilas-tablo-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "sistem-derivasi-orde-pertama",
+  "title": "Jejak yang Belum Bernama",
+  "originalTitle": "Tableaux",
+  "texPath": "content/first-order-logic/proof-systems/tableaux.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/proof-systems/tableaux.tex",
+  "concepts": [
+    {
+      "id": "tbf-systems",
+      "kind": "Penjelasan",
+      "label": "Tablo untuk Kalimat Orde Pertama",
+      "formula": "\\Gamma \\vdash \\varphi \\quad \\text{(lewat tablo)} \\qquad \\text{dibandingkan} \\qquad \\Gamma \\vDash \\varphi \\quad \\text{(semua struktur)}",
+      "summary": "Sistem derivasi memberi cara yang murni sintaksis untuk menetapkan konsekuensi semantik dan validitas: sebuah derivasi adalah benda tulisan yang berhingga dan bisa diperiksa secara mekanis. Tablo, yang juga disebut pohon kebenaran, adalah salah satu sistem itu. Di logika orde pertama, konsekuensi semantik $\\Gamma \\vDash \\varphi$ berbicara tentang semua struktur, yang jumlahnya tak terbatas dan domainnya boleh tak berhingga. Tablo menggantikan penjelajahan mustahil itu dengan pohon tulisan yang bisa diperiksa.",
+      "connectionNote": "Tak ada yang bisa menyisir setiap jengkal hutan Ujung Kulon sekaligus. Abah Karta menggantinya dengan papan keping di pos jaga: setiap klaim ditelusuri di atas papan, bukan di semua semak."
+    },
+    {
+      "id": "tbf-signed",
+      "kind": "Definisi",
+      "label": "Formula Bertanda dari Sebuah Kalimat",
+      "formula": "\\mathbb{T}\\varphi \\quad \\text{atau} \\quad \\mathbb{F}\\varphi \\qquad (\\varphi \\text{ sebuah kalimat})",
+      "summary": "Banyak sistem derivasi bekerja dengan susunan kalimat. Tablo bekerja dengan formula bertanda: pasangan yang terdiri atas sebuah tanda nilai kebenaran, $\\mathbb{T}$ (benar) atau $\\mathbb{F}$ (salah), dan sebuah kalimat. Di logika orde pertama, kalimat berarti formula tanpa variabel bebas. Jadi $\\mathbb{T}\\,\\forall x\\, \\varphi(x)$ adalah formula bertanda, sedangkan $\\mathbb{T}\\,\\varphi(x)$ dengan $x$ bebas bukan.",
+      "connectionNote": "Keping kayu di papan Abah Karta selalu membawa klaim yang utuh, seperti “semua badak yang berkubang di Cigenter terekam kamera”. Klaim setengah jadi, “ia berkubang”, tanpa jelas siapa “ia”, tidak pernah digantung."
+    },
+    {
+      "id": "tbf-tableau",
+      "kind": "Definisi",
+      "label": "Tablo: Pohon yang Bercabang ke Bawah",
+      "formula": "\\text{asumsi} \\;\\longrightarrow\\; \\text{formula bertanda hasil aturan} \\;\\longrightarrow\\; \\cdots",
+      "summary": "Sebuah tablo terdiri atas formula-formula bertanda yang disusun dalam pohon yang bercabang ke bawah. Tablo dimulai dengan sejumlah asumsi, lalu dilanjutkan dengan formula bertanda yang masing-masing diperoleh dari salah satu formula bertanda di atasnya dengan menerapkan salah satu aturan inferensi.",
+      "connectionNote": "Keping-keping di baris teratas papan adalah asumsi. Setiap keping di bawahnya digantung karena keping di atasnya memaksa begitu."
+    },
+    {
+      "id": "tbf-add-split",
+      "kind": "Penjelasan",
+      "label": "Menambah di Ujung atau Membelah Cabang",
+      "formula": "\\begin{array}{c} \\vdots \\\\ \\mathbb{X} \\\\ \\mathbb{Y} \\end{array} \\qquad \\text{atau} \\qquad \\begin{array}{c} \\vdots \\\\ \\mathbb{X} \\;\\mid\\; \\mathbb{Y} \\end{array}",
+      "summary": "Setiap aturan mengizinkan kita menambahkan satu atau lebih formula bertanda di ujung sebuah cabang, atau menambahkan dua formula bertanda berdampingan. Dalam kasus kedua, cabang itu terbelah menjadi dua, dan kedua formula bertanda yang ditambahkan menjadi ujung kedua cabang baru.",
+      "connectionNote": "Ada klaim yang hanya memanjangkan satu jalur patroli. Ada klaim yang membuat jalur bercabang dua di simpang rawa, dan kedua cabang harus disusuri."
+    },
+    {
+      "id": "tbf-subformula",
+      "kind": "Penjelasan",
+      "label": "Subformula Langsung atau Instans Substitusi",
+      "formula": "\\mathbb{T}(\\varphi \\land \\psi) \\leadsto \\mathbb{T}\\varphi, \\mathbb{T}\\psi \\qquad \\mathbb{T}\\,\\forall x\\,\\varphi(x) \\leadsto \\mathbb{T}\\,\\varphi(t)",
+      "summary": "Aturan yang diterapkan pada formula bertanda majemuk menghasilkan formula bertanda berupa subformula langsungnya. Untuk kuantor ada tambahan yang menjadi ciri orde pertama: hasilnya adalah instans substitusi dari subformula langsung itu. Dari $\\forall x\\, \\varphi(x)$ kita tidak menurunkan $\\varphi(x)$ yang masih memuat variabel bebas, melainkan $\\varphi(t)$, yaitu $\\varphi(x)$ dengan $x$ diganti sebuah term. Aturannya datang berpasangan: satu untuk tanda $\\mathbb{T}$, satu untuk tanda $\\mathbb{F}$.",
+      "connectionNote": "Klaim tentang “semua badak” tidak dipecah menjadi “ia berkubang”. Klaim itu dipakai untuk seekor badak yang bernama: Ki Lebak berkubang, Nyi Kembang berkubang."
+    },
+    {
+      "id": "tbf-instance",
+      "kind": "Definisi",
+      "label": "Instans Substitusi φ(t)",
+      "formula": "\\varphi(t) \\;=\\; \\varphi[t/x] \\qquad (t \\text{ term tertutup})",
+      "summary": "Bila $\\varphi(x)$ adalah formula dengan variabel $x$ bebas, maka $\\varphi(t)$ adalah singkatan untuk $\\varphi[t/x]$: hasil mengganti setiap kemunculan bebas $x$ dengan term $t$. Di dalam tablo, term yang dipakai adalah term tertutup, yaitu term tanpa variabel, misalnya konstanta $a$ atau $f(b)$. Dengan begitu, setiap baris tablo tetap berupa kalimat.",
+      "connectionNote": "“x berkubang di Cigenter” baru menjadi klaim yang bisa dicek setelah x diganti nama seekor badak: “Nyi Kembang berkubang di Cigenter”."
+    },
+    {
+      "id": "tbf-and-rules",
+      "kind": "Definisi",
+      "label": "Aturan T∧ dan F∧",
+      "formula": "\\dfrac{\\mathbb{T}(\\varphi \\land \\psi)}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{T}\\psi\\end{array}} \\; \\mathbb{T}{\\land} \\qquad \\dfrac{\\mathbb{F}(\\varphi \\land \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{F}\\psi} \\; \\mathbb{F}{\\land}",
+      "summary": "Contoh pasangan aturan dari naskah. Aturan $\\mathbb{T}{\\land}$ berlaku untuk $\\mathbb{T}(\\varphi \\land \\psi)$ dan mengizinkan penambahan $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$ di ujung cabang mana pun yang memuatnya. Aturan $\\mathbb{F}{\\land}$ mengizinkan cabang yang memuat $\\mathbb{F}(\\varphi \\land \\psi)$ dibelah dengan menambahkan $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$ berdampingan. Aturan penghubung ini sama persis dengan versi proposisional; yang berubah hanyalah bahwa $\\varphi$ dan $\\psi$ kini kalimat orde pertama.",
+      "connectionNote": "Bila benar Nyi Kembang membawa anak dan berkubang, dua keping emas digantung berurutan. Bila itu salah, jalur patroli bercabang: mungkin ia tak membawa anak, mungkin ia tak berkubang."
+    },
+    {
+      "id": "tbf-closed",
+      "kind": "Definisi",
+      "label": "Tablo Tertutup",
+      "formula": "\\text{setiap cabang memuat } \\mathbb{T}\\varphi \\text{ dan } \\mathbb{F}\\varphi, \\text{ atau } \\mathbb{F}\\top, \\text{ atau } \\mathbb{T}\\bot",
+      "summary": "Sebuah tablo tertutup bila setiap cabangnya memuat sepasang formula bertanda yang serasi, $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk kalimat $\\varphi$ yang sama, atau memuat $\\mathbb{F}\\top$, atau memuat $\\mathbb{T}\\bot$. Ujung cabang yang tertutup ditandai $\\otimes$. Di orde pertama, “kalimat yang sama” berarti persis sama sampai ke nama-namanya: $\\mathbb{T}\\varphi(a)$ dan $\\mathbb{F}\\varphi(b)$ tidak menutup apa pun.",
+      "connectionNote": "Keping emas “Nyi Kembang berkubang” dan keping nila “Nyi Kembang berkubang” di jalur yang sama: buntu. Tetapi keping nila untuk Ki Lebak tidak bertabrakan dengan keping emas untuk Nyi Kembang."
+    },
+    {
+      "id": "tbf-proves",
+      "kind": "Definisi",
+      "label": "Keterturunan Lewat Tablo",
+      "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada } \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma \\text{ dan tablo tertutup untuk } \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}",
+      "summary": "Relasi $\\vdash$ berdasarkan tablo didefinisikan begini: $\\Gamma \\vdash \\varphi$ jika dan hanya jika ada himpunan berhingga $\\Gamma_0 = \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ sehingga ada tablo tertutup untuk asumsi $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Kesimpulan ditandai salah, premis yang dipakai ditandai benar. Bila $\\Gamma_0$ kosong, $\\vdash \\varphi$ berarti ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi\\}$ saja, dan $\\varphi$ disebut teorema.",
+      "connectionNote": "Untuk memastikan sebuah klaim, Abah Karta menggantung kepingnya bertepi nila, menggantung bekal catatan patroli bertepi emas, lalu menelusuri. Bila semua jalur buntu, klaim itu tak mungkin salah."
+    },
+    {
+      "id": "tbf-ex",
+      "kind": "Contoh",
+      "label": "Contoh Naskah: ⊢ (φ ∧ ψ) → φ",
+      "formula": "\\begin{array}{rll} 1. & \\mathbb{F}((\\varphi \\land \\psi) \\to \\varphi) & \\text{asumsi} \\\\ 2. & \\mathbb{T}(\\varphi \\land \\psi) & \\mathbb{F}{\\to}\\; 1 \\\\ 3. & \\mathbb{F}\\varphi & \\mathbb{F}{\\to}\\; 1 \\\\ 4. & \\mathbb{T}\\varphi & \\mathbb{T}{\\land}\\; 2 \\\\ 5. & \\mathbb{T}\\psi & \\mathbb{T}{\\land}\\; 2 \\\\ & \\otimes & \\end{array}",
+      "summary": "Contoh dalam naskah: tablo tertutup yang menunjukkan $\\vdash (\\varphi \\land \\psi) \\to \\varphi$. Aturan $\\mathbb{F}{\\to}$ pada baris 1 memberi $\\mathbb{T}(\\varphi \\land \\psi)$ dan $\\mathbb{F}\\varphi$; aturan $\\mathbb{T}{\\land}$ pada baris 2 memberi $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$. Satu-satunya cabang memuat $\\mathbb{F}\\varphi$ dan $\\mathbb{T}\\varphi$, jadi tertutup. Contoh ini berlaku untuk kalimat orde pertama apa pun, misalnya $\\varphi = \\forall x\\, B(x)$ dan $\\psi = \\exists y\\, K(y)$: tablonya tidak perlu menyentuh kuantor sama sekali.",
+      "connectionNote": "Ratna menggantung klaim “bila semua badak sehat dan ada yang membawa anak, maka semua badak sehat” bertepi nila. Jalurnya buntu sebelum ia perlu memikirkan badak mana pun."
+    },
+    {
+      "id": "tbf-inconsistent",
+      "kind": "Definisi",
+      "label": "Tak Konsisten dalam Kalkulus Tablo",
+      "formula": "\\Gamma \\text{ tak konsisten} \\iff \\text{ada tablo tertutup untuk } \\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}, \\; \\psi_i \\in \\Gamma",
+      "summary": "Sebuah himpunan $\\Gamma$ tak konsisten dalam kalkulus tablo bila ada tablo tertutup untuk asumsi $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ untuk suatu $\\psi_i \\in \\Gamma$. Tak ada kesimpulan yang ditandai salah. Himpunan yang tidak tak konsisten disebut konsisten. Harapannya: $\\Gamma$ konsisten tepat bila $\\Gamma$ terpenuhkan, yaitu bila ada struktur yang membuat semua anggotanya benar.",
+      "connectionNote": "Dua laporan, “semua badak di blok selatan sudah terekam” dan “ada badak di blok selatan yang belum terekam”, digantung bertepi emas berdua. Jalur buntu tanpa satu keping nila pun."
+    },
+    {
+      "id": "tbf-quant-any",
+      "kind": "Definisi",
+      "label": "Pengayaan: Aturan T∀ dan F∃",
+      "formula": "\\dfrac{\\mathbb{T}\\,\\forall x\\, \\varphi(x)}{\\mathbb{T}\\,\\varphi(t)} \\; \\mathbb{T}{\\forall} \\qquad \\dfrac{\\mathbb{F}\\,\\exists x\\, \\varphi(x)}{\\mathbb{F}\\,\\varphi(t)} \\; \\mathbb{F}{\\exists} \\qquad (t \\text{ term tertutup apa saja})",
+      "summary": "Pengayaan dari bab Tablo Orde Pertama, sebab naskah topik ini hanya menyebut “instans substitusi”. Bila $\\forall x\\, \\varphi(x)$ benar, $\\varphi(t)$ benar untuk term tertutup apa pun. Bila $\\exists x\\, \\varphi(x)$ salah, $\\varphi(t)$ salah untuk term tertutup apa pun. Tidak ada syarat pada $t$, dan aturan ini boleh diterapkan berkali-kali dengan term yang berbeda.",
+      "connectionNote": "Klaim “semua badak yang berkubang di Cigenter terekam kamera” boleh dipakai untuk badak bernama siapa saja, kapan saja, berulang-ulang: untuk Ki Lebak, untuk Nyi Kembang, untuk Si Jejak Subuh."
+    },
+    {
+      "id": "tbf-quant-fresh",
+      "kind": "Definisi",
+      "label": "Pengayaan: Aturan F∀ dan T∃, Nama Segar",
+      "formula": "\\dfrac{\\mathbb{F}\\,\\forall x\\, \\varphi(x)}{\\mathbb{F}\\,\\varphi(a)} \\; \\mathbb{F}{\\forall} \\qquad \\dfrac{\\mathbb{T}\\,\\exists x\\, \\varphi(x)}{\\mathbb{T}\\,\\varphi(a)} \\; \\mathbb{T}{\\exists} \\qquad (a \\text{ tak muncul di cabang di atasnya})",
+      "summary": "Pengayaan dari bab Tablo Orde Pertama. Bila $\\exists x\\, \\varphi(x)$ benar, ada sesuatu yang memenuhi $\\varphi$, tetapi kita tidak tahu yang mana; maka kita memberinya nama $a$ yang belum muncul di mana pun pada cabang di atasnya. Begitu pula bila $\\forall x\\, \\varphi(x)$ salah: ada sesuatu yang tidak memenuhi $\\varphi$, dan ia diberi nama segar. Konstanta $a$ itu disebut variabel eigen (eigenvariable), walaupun ia konstanta, karena alasan sejarah. Syarat bahwa $a$ tak muncul di cabang di atasnya disebut syarat variabel eigen.",
+      "connectionNote": "Jejak badak yang belum dikenali tidak boleh langsung dinamai “Ki Lebak”. Abah Karta memberinya nama sementara yang belum pernah dipakai: Si Jejak Subuh."
+    },
+    {
+      "id": "tbf-eigen-why",
+      "kind": "Contoh",
+      "label": "Pengayaan: Tablo Palsu Tanpa Syarat Variabel Eigen",
+      "formula": "\\begin{array}{rll} 1. & \\mathbb{F}(\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\exists x\\, \\varphi(x) & \\mathbb{F}{\\to}\\; 1 \\\\ 3. & \\mathbb{F}\\,\\forall x\\, \\varphi(x) & \\mathbb{F}{\\to}\\; 1 \\\\ 4. & \\mathbb{T}\\,\\varphi(a) & \\mathbb{T}{\\exists}\\; 2 \\\\ 5. & \\mathbb{F}\\,\\varphi(a) & \\text{SALAH: } a \\text{ sudah ada} \\\\ & \\otimes & \\end{array}",
+      "summary": "Contoh dari bab Tablo Orde Pertama. Tanpa syarat variabel eigen, tablo di atas akan tertutup dan “membuktikan” $\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x)$, padahal kalimat itu tidak valid: bila ada yang berkubang, belum tentu semua berkubang. Baris 5 melanggar syarat, sebab $\\mathbb{F}{\\forall}$ memakai $a$ yang sudah muncul di baris 4. Syarat ini perlu agar sistemnya sehat.",
+      "connectionNote": "Dede, polisi hutan muda, menamai badak yang tak berkubang dengan nama yang sama dengan badak yang berkubang. Jalurnya buntu, tetapi buntunya palsu."
+    },
+    {
+      "id": "tbf-ex-quant",
+      "kind": "Contoh",
+      "label": "Contoh: ⊢ ∃x ¬φ(x) → ¬∀x φ(x)",
+      "formula": "\\begin{array}{rll} 1. & \\mathbb{F}(\\exists x\\, \\lnot\\varphi(x) \\to \\lnot\\forall x\\, \\varphi(x)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\exists x\\, \\lnot\\varphi(x) & \\mathbb{F}{\\to}\\; 1 \\\\ 3. & \\mathbb{F}\\,\\lnot\\forall x\\, \\varphi(x) & \\mathbb{F}{\\to}\\; 1 \\\\ 4. & \\mathbb{T}\\,\\lnot\\varphi(a) & \\mathbb{T}{\\exists}\\; 2 \\\\ 5. & \\mathbb{T}\\,\\forall x\\, \\varphi(x) & \\mathbb{F}{\\lnot}\\; 3 \\\\ 6. & \\mathbb{F}\\,\\varphi(a) & \\mathbb{T}{\\lnot}\\; 4 \\\\ 7. & \\mathbb{T}\\,\\varphi(a) & \\mathbb{T}{\\forall}\\; 5 \\\\ & \\otimes & \\end{array}",
+      "summary": "Contoh dari bab Tablo Orde Pertama. Aturan $\\mathbb{T}{\\exists}$ diterapkan lebih dulu (baris 4) dengan konstanta segar $a$. Sesudah aturan negasi, $\\mathbb{T}{\\forall}$ pada baris 5 boleh memakai $a$ yang sudah ada, karena aturan itu tak bersyarat. Baris 6 dan 7 serasi, jadi tablonya tertutup. Aturan negasi yang dipakai: dari $\\mathbb{T}\\lnot\\varphi$ tambahkan $\\mathbb{F}\\varphi$, dari $\\mathbb{F}\\lnot\\varphi$ tambahkan $\\mathbb{T}\\varphi$.",
+      "connectionNote": "“Ada badak yang tidak berkubang di Cigenter, jadi tidak semua badak berkubang di sana.” Ratna menamai badak itu Si Jejak Subuh lebih dulu, baru memakai klaim “semua” untuknya."
+    },
+    {
+      "id": "tbf-ex-three",
+      "kind": "Contoh",
+      "label": "Contoh: Tiga Asumsi dan Satu Konstanta b",
+      "formula": "\\{\\mathbb{F}\\,\\exists x\\, \\chi(x,b),\\; \\mathbb{T}\\,\\exists x\\,(\\varphi(x) \\land \\psi(x)),\\; \\mathbb{T}\\,\\forall x\\,(\\psi(x) \\to \\chi(x,b))\\} \\;\\leadsto\\; \\otimes",
+      "summary": "Contoh dari bab Tablo Orde Pertama. Terapkan dulu $\\mathbb{T}{\\exists}$ pada asumsi kedua dengan konstanta segar $a$ (bukan $b$, karena $b$ sudah muncul). Lalu $\\mathbb{F}{\\exists}$ dan $\\mathbb{T}{\\forall}$ dipakai dengan term $a$ yang sudah ada, dan kedua baris asumsi itu tidak dicentang karena mungkin dipakai lagi. Sesudah $\\mathbb{T}{\\land}$ dan $\\mathbb{T}{\\to}$, kedua cabang tertutup. Jadi $\\{\\exists x\\,(\\varphi(x) \\land \\psi(x)), \\forall x\\,(\\psi(x) \\to \\chi(x,b))\\} \\vdash \\exists x\\, \\chi(x,b)$.",
+      "connectionNote": "Ada induk yang membawa anak dan berkubang di Cigenter; semua yang berkubang di Cigenter terekam kamera b. Maka ada yang terekam kamera b. Kamera b memang menyimpan rekamannya."
+    },
+    {
+      "id": "tbf-history",
+      "kind": "Penjelasan",
+      "label": "Beth, Hintikka, dan Smullyan",
+      "formula": "\\text{1950-an: Beth, Hintikka (terpisah)} \\;\\longrightarrow\\; \\text{Smullyan}",
+      "summary": "Tablo ditemukan pada tahun 1950-an secara terpisah oleh Evert Beth dan Jaakko Hintikka, lalu disederhanakan dan dipopulerkan oleh Raymond Smullyan. Ketiganya merancang tablo sejak awal untuk logika orde pertama, lengkap dengan kuantornya.",
+      "connectionNote": "Cara menamai jejak yang belum dikenal tidak diciptakan Abah Karta. Ia mewarisinya dari para pelacak sebelum dia, lalu merapikannya di papan."
+    },
+    {
+      "id": "tbf-pros-cons",
+      "kind": "Penjelasan",
+      "label": "Mudah Dipakai, Sulit Dibaca",
+      "formula": "\\text{sistematis} \\;\\Rightarrow\\; \\text{mudah dipakai, mudah diprogram}; \\qquad \\text{tetapi sering sulit dibaca}",
+      "summary": "Tablo sangat mudah dipakai, karena membangunnya adalah prosedur yang sangat sistematis, dan karena itu cocok diterapkan di komputer. Tetapi tablo sering sulit dibaca, dan kaitannya dengan bukti kadang tidak mudah dilihat. Pendekatannya juga sangat umum: banyak logika lain punya sistem tablo.",
+      "connectionNote": "Program Ratna menyusun papan keping untuk klaim panjang dalam sekejap. Membaca papan sepanjang dinding itu, lalu menjelaskannya kepada kepala resor, justru memakan sore."
+    },
+    {
+      "id": "tbf-open",
+      "kind": "Penjelasan",
+      "label": "Cabang Terbuka dan Struktur",
+      "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\text{setiap tablo untuk } \\Gamma \\text{ punya cabang terbuka}",
+      "summary": "Tablo membantu kita menemukan struktur yang memenuhi kalimat atau himpunan kalimat tertentu. Bila himpunannya terpenuhkan, ia tidak punya tablo tertutup: setiap tablo untuknya punya cabang terbuka. Struktur yang memenuhinya bisa dibaca dari sebuah cabang terbuka, asalkan setiap aturan yang mungkin diterapkan pada cabang itu sudah diterapkan. Di versi proposisional yang dibaca hanyalah valuasi; di orde pertama yang dibaca adalah sebuah dunia kecil lengkap: domain, penghuninya, dan apa yang berlaku bagi mereka.",
+      "connectionNote": "Jalur patroli yang tak buntu membawa Abah Karta ke kubangan nyata: dua ekor badak, yang satu berkubang, yang satu tidak. Itulah dunia tempat klaim Dede gugur."
+    },
+    {
+      "id": "tbf-ex-open",
+      "kind": "Contoh",
+      "label": "Pengayaan: Membaca Struktur dari Cabang Terbuka",
+      "formula": "\\mathbb{T}P(a), \\; \\mathbb{F}P(c) \\text{ terbuka} \\;\\leadsto\\; |\\mathfrak{M}| = \\{\\alpha, \\gamma\\},\\; a^{\\mathfrak{M}} = \\alpha,\\; c^{\\mathfrak{M}} = \\gamma,\\; P^{\\mathfrak{M}} = \\{\\alpha\\}",
+      "summary": "Contoh di luar naskah, memakai aturan dari bab Tablo. Tablo yang benar untuk $\\mathbb{F}(\\exists x\\, P(x) \\to \\forall x\\, P(x))$ memberi $\\mathbb{T}P(a)$ lewat $\\mathbb{T}{\\exists}$, lalu $\\mathbb{F}P(c)$ lewat $\\mathbb{F}{\\forall}$ dengan konstanta segar $c$ yang berbeda dari $a$. Cabangnya terbuka dan tak ada aturan yang tersisa. Dari situ dibaca struktur $\\mathfrak{M}$: dua penghuni $\\alpha$ dan $\\gamma$, dengan $P$ berlaku untuk $\\alpha$ saja. Di $\\mathfrak{M}$, $\\exists x\\, P(x)$ benar dan $\\forall x\\, P(x)$ salah, jadi kalimat itu salah di sana.",
+      "connectionNote": "Nyi Kembang berkubang, Ki Lebak tidak. Dua ekor badak saja sudah cukup menjadi dunia tempat “bila ada yang berkubang, semua berkubang” gugur."
+    },
+    {
+      "id": "tbf-infinite",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Cabang yang Tak Pernah Selesai",
+      "formula": "\\mathbb{T}\\,\\forall x\\, \\exists y\\, R(x,y) \\;\\leadsto\\; \\mathbb{T}R(a,b_1) \\;\\leadsto\\; \\mathbb{T}R(b_1,b_2) \\;\\leadsto\\; \\cdots",
+      "summary": "Pengayaan di luar naskah. Di logika proposisional, setiap tablo yang diuraikan habis pasti berhenti. Di orde pertama tidak: $\\mathbb{T}{\\forall}$ boleh dipakai berulang, dan setiap $\\mathbb{T}{\\exists}$ memunculkan nama segar yang memberi bahan baru bagi $\\mathbb{T}{\\forall}$. Cabang terbuka bisa tak berhingga panjangnya. Inilah salah satu wajah dari kenyataan bahwa validitas orde pertama tak bisa diputuskan secara mekanis (Church dan Turing, 1936).",
+      "connectionNote": "“Setiap badak punya induk.” Program Ratna menamai induk Si Jejak Subuh, lalu induk dari induknya, lalu induknya lagi, dan tak pernah berhenti."
+    },
+    {
+      "id": "tbf-sequent",
+      "kind": "Penjelasan",
+      "label": "Kalkulus Sekuen yang Dibalik",
+      "formula": "\\mathbb{T} \\text{ di kiri}, \\; \\mathbb{F} \\text{ di kanan}: \\qquad \\mathbb{F}{\\forall} \\approx {\\forall}\\mathrm{R}, \\quad \\mathbb{T}{\\exists} \\approx {\\exists}\\mathrm{L}",
+      "summary": "Ada kaitan yang sangat dekat antara tablo dan kalkulus sekuen: pada dasarnya, tablo tertutup adalah derivasi kalkulus sekuen yang dipadatkan dan ditulis terbalik. Formula bertanda $\\mathbb{T}$ berperan seperti kalimat di kiri sekuen, $\\mathbb{F}$ seperti kalimat di kanan. Pengayaan: kedua aturan tablo yang menuntut nama segar berpadanan dengan dua aturan sekuen yang juga punya syarat variabel eigen, yaitu $\\forall$ di kanan dan $\\exists$ di kiri.",
+      "connectionNote": "Laporan patroli ditulis dari kesimpulan turun ke jejak. Rekaman kamera dibaca dari jejak naik ke kesimpulan. Isinya sama, arahnya berlawanan."
+    },
+    {
+      "id": "tbf-exercise",
+      "kind": "Latihan",
+      "label": "Coba Sendiri: ⊢ ∀x φ(x) → ∃x φ(x)",
+      "formula": "\\vdash \\forall x\\, \\varphi(x) \\to \\exists x\\, \\varphi(x) \\;?",
+      "summary": "Latihan di luar naskah: bangun tablo tertutup untuk $\\mathbb{F}(\\forall x\\, \\varphi(x) \\to \\exists x\\, \\varphi(x))$. Petunjuk: sesudah $\\mathbb{F}{\\to}$, tak ada aturan yang menuntut nama segar; pakai satu konstanta $a$ untuk $\\mathbb{T}{\\forall}$ dan untuk $\\mathbb{F}{\\exists}$ sekaligus.",
+      "connectionNote": "“Bila semua badak berkubang, maka ada badak yang berkubang.” Ratna cukup menyebut satu nama, Nyi Kembang, untuk membuntukan jalurnya."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 18 · Topik 04",
+    "headline": "Beri Nama Segar, Lalu Telusuri",
+    "subheadline": "Di Taman Nasional Ujung Kulon, tempat badak Jawa bersembunyi di balik rumpun langkap, seorang pelacak tua memastikan klaim tentang “semua badak” dan “ada badak” dengan cara yang ganjil: ia menandai klaim itu salah, memberi nama baru pada setiap jejak yang belum dikenal, lalu menelusuri setiap jalur sampai buntu. Itulah tablo orde pertama. Di topik ini kamu belajar menulis formula bertanda 𝕋φ dan 𝔽φ untuk kalimat berkuantor, menguraikan ∀ dan ∃ menjadi instans dengan nama yang tepat, mengenali cabang yang tertutup, membaca arti Γ ⊢ φ, dan memungut sebuah struktur pemenuh dari cabang yang tetap terbuka.",
+    "heroImage": "/images/sekilas-tablo-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Kalimat diberi tanda benar atau salah",
+        "detail": "Tablo bekerja dengan formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, dan di orde pertama $\\varphi$ selalu sebuah kalimat, tanpa variabel bebas."
+      },
+      {
+        "title": "Kuantor diurai menjadi instans",
+        "detail": "Aturan untuk penghubung menuju subformula langsung. Aturan untuk kuantor menuju instans substitusi: dari $\\forall x\\, \\varphi(x)$ ke $\\varphi(t)$, dengan $t$ sebuah term tertutup."
+      },
+      {
+        "title": "Nama segar untuk yang belum dikenal",
+        "detail": "Untuk $\\mathbb{T}\\,\\exists x\\, \\varphi(x)$ dan $\\mathbb{F}\\,\\forall x\\, \\varphi(x)$ kita wajib memakai konstanta yang belum muncul di cabang. Tanpa syarat ini, tablo bisa “membuktikan” hal yang tidak valid."
+      },
+      {
+        "title": "Cabang buntu karena bertentangan",
+        "detail": "Cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk kalimat yang persis sama, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$. Tablo tertutup bila semua cabangnya tertutup."
+      },
+      {
+        "title": "Membuktikan dengan menyanggah",
+        "detail": "$\\Gamma \\vdash \\varphi$ bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$ bersama $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ dari $\\Gamma$. $\\Gamma$ tak konsisten bila beberapa $\\mathbb{T}\\psi_i$ saja sudah cukup."
+      },
+      {
+        "title": "Cabang terbuka menunjuk sebuah dunia",
+        "detail": "Dari cabang terbuka yang semua aturannya sudah dijalankan, kita bisa membaca sebuah struktur: penghuninya, nama-namanya, dan apa yang berlaku bagi mereka."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Kunci Motor dan Tamu yang Tak Dikenal",
+      "body": "Malam itu kunci motormu hilang dari meja teras. Kakakmu berkata, “Pasti ada yang memindahkannya.” Kamu ingin memastikan klaim yang lebih kuat: “Semua yang datang malam ini tidak menyentuh meja itu.” Bagaimana mengujinya? Andaikan saja klaim itu salah. Kalau begitu, ada seseorang yang datang dan menyentuh meja. Siapa? Kamu belum tahu.\nDi sinilah godaannya muncul. Kamu ingin langsung berkata, “Pasti si Udin, tetangga sebelah.” Tetapi itu mengarang. Yang jujur adalah memberi orang itu nama sementara yang belum dipakai untuk siapa pun, misalnya “Tamu X”, lalu melihat apa yang bisa disimpulkan tentang Tamu X. Kamu tahu satu hal lagi: setiap orang yang menyentuh meja teras pasti terekam kamera bel pintu. Klaim tentang setiap orang itu boleh kamu pakai untuk siapa saja yang sudah bernama, termasuk Tamu X. Jadi Tamu X pasti terekam. Kamu membuka rekaman, dan tak ada seorang pun di sana.\nAndaian “ada yang menyentuh meja” berakhir pada pertentangan. Klaimmu berdiri. Kunci itu ternyata ada di saku jaketmu sendiri. Cara berpikir ini, andaikan salah, beri nama segar pada yang belum dikenal, pakai klaim tentang “semua” untuk nama itu, lalu telusuri sampai buntu, adalah jantung tablo untuk logika orde pertama."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: nama yang dipinjam ↔ nama yang segar",
+      "initialTex": "\\mathbb{T}\\,\\exists x\\, \\varphi(x),\\; \\mathbb{F}\\,\\forall x\\, \\varphi(x) \\;\\leadsto\\; \\mathbb{T}\\varphi(a),\\; \\mathbb{F}\\varphi(a) \\;\\; \\otimes \\qquad (\\text{tertutup palsu: } a \\text{ dipakai ulang})",
+      "swappedTex": "\\mathbb{T}\\,\\exists x\\, \\varphi(x),\\; \\mathbb{F}\\,\\forall x\\, \\varphi(x) \\;\\leadsto\\; \\mathbb{T}\\varphi(a),\\; \\mathbb{F}\\varphi(c) \\qquad (\\text{terbuka: dua penghuni, dua nama})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Musim Kemarau di Ujung Kulon",
+        "title": "Papan Keping di Pos Jaga",
+        "analogy": "Di ujung barat Pulau Jawa, semenanjung Ujung Kulon menjorok ke Selat Sunda seperti kepalan tangan yang ditutup hutan. Di sanalah badak Jawa, badak bercula satu yang tinggal kurang dari seratus ekor di dunia, bersembunyi di balik rumpun palem langkap dan berkubang di lumpur. Hampir tak ada yang pernah melihatnya langsung. Yang terlihat hanyalah jejak tiga jari di tanah basah, bekas gesekan kulit di batang pohon, dan rekaman kamera jebak. Abah Karta, pelacak tua dari Kampung Taman Jaya yang sudah puluhan tahun ikut patroli perlindungan badak, menyimpan sebuah papan di pos jaganya. Papan itu penuh keping kayu ketapang bertepi emas atau nila. Musim kemarau ini, Ratna, analis data kamera jebak yang baru bergabung, datang dengan laptop dan satu tugas kuliah logika yang belum selesai.",
+        "explanation": "Bab ini, Sistem Derivasi Orde Pertama, memperkenalkan beberapa cara menulis bukti secara murni sintaksis untuk logika orde pertama. Di bab sebelumnya kita belajar semantiknya: struktur, keterpenuhan, validitas, dan konsekuensi semantik $\\Gamma \\vDash \\varphi$. Bedanya dengan logika proposisional sangat besar. Dulu, untuk memeriksa $\\Gamma \\vDash \\varphi$, kita cukup menimbang berhingga banyak valuasi. Sekarang kita harus menimbang semua struktur, dan domainnya boleh berukuran berapa saja, bahkan tak berhingga. Tak ada tabel yang bisa memuat semuanya.\nSistem derivasi menawarkan jalan lain: benda tulisan yang berhingga dan bisa diperiksa mesin. Pengantar bab ini menyebut sistem aksiomatik, deduksi alami, kalkulus sekuen, dan tablo, yang juga dikenal sebagai pohon kebenaran (truth trees). Topik ini adalah perkenalan singkat dengan tablo untuk logika orde pertama. Kalau kamu sudah membaca versi proposisionalnya, sebagian besar akan terasa akrab; yang baru adalah cara tablo menangani “semua” dan “ada”.",
+        "formula": "\\Gamma \\vDash \\varphi \\quad \\text{(semantik: semua struktur)} \\qquad \\Gamma \\vdash \\varphi \\quad \\text{(derivasi: tulisan yang bisa diperiksa)}",
+        "formulaCaption": "Tablo adalah salah satu cara mendefinisikan $\\vdash$, yang kita harapkan sejalan dengan $\\vDash$.",
+        "image": "/images/sekilas-tablo-orde-pertama/hero.webp",
+        "imageCaption": "Senja di Ujung Kulon: hamparan Padang Cidaon dengan kawanan banteng dan seekor merak hijau, tiang-tiang lentera anyaman rotan di tepi padang, jejak tiga jari menuju rumpun langkap, dan jauh di ujung tanjung, menara mercusuar Tanjung Layar menghadap Selat Sunda."
+      },
+      {
+        "id": "sec-what-new",
+        "badge": "Gagasan · Yang Sama dan yang Baru",
+        "title": "Papan yang Sama, Keping yang Lebih Rumit",
+        "analogy": "Ratna pernah belajar tablo untuk logika proposisional di semester lalu. Ia mengira papan Abah Karta akan sama saja. Sebagian memang sama: keping bertepi emas berarti dianggap benar, bertepi nila berarti dianggap salah, dan jalur yang memuat klaim yang sama dengan dua warna dianggap buntu. Tetapi klaim-klaim di papan Abah tidak sesederhana “hujan turun” atau “kubangan kering”. Klaimnya berbunyi “semua badak yang berkubang di Cigenter terekam kamera” atau “ada badak betina yang membawa anak”. Abah menunjuk keping-keping itu. “Yang ini tidak bisa dipecah begitu saja, Neng. ‘Semua’ dan ‘ada’ itu harus dikasih nama dulu.”",
+        "explanation": "Hampir seluruh kerangka tablo tetap seperti di logika proposisional: formula bertanda, pohon yang bercabang ke bawah, aturan yang menambah atau membelah, cabang yang tertutup oleh pasangan serasi, dan definisi $\\Gamma \\vdash \\varphi$ lewat tablo tertutup.\nYang baru ada tiga. Pertama, isi setiap formula bertanda adalah kalimat orde pertama, jadi boleh memuat kuantor $\\forall$ dan $\\exists$, predikat, konstanta, dan simbol fungsi. Kedua, aturan untuk kuantor tidak menghasilkan subformula langsung yang telanjang, melainkan instans substitusinya, yaitu subformula yang variabelnya diganti term tertutup. Ketiga, cabang terbuka tidak lagi menunjuk sebuah valuasi, tetapi sebuah struktur, dunia kecil lengkap dengan penghuninya.\nNaskah topik ini menyebut perbedaan itu hanya dalam satu anak kalimat dan satu kata. Topik ini mengembangkannya dengan aturan kuantor dari bab Tablo Orde Pertama, yang selalu ditandai sebagai pengayaan.",
+        "formula": "\\text{proposisional: } \\mathbb{T}(\\varphi \\land \\psi) \\leadsto \\mathbb{T}\\varphi, \\mathbb{T}\\psi \\qquad \\text{orde pertama, juga: } \\mathbb{T}\\,\\forall x\\, \\varphi(x) \\leadsto \\mathbb{T}\\varphi(t)",
+        "formulaCaption": "Kerangkanya sama; yang baru adalah kuantor, instans, dan struktur."
+      },
+      {
+        "id": "sec-signed",
+        "badge": "Definisi · Formula Bertanda",
+        "title": "Keping Bertepi Emas dan Bertepi Nila",
+        "analogy": "Abah Karta mengambil sekeping kayu dari keranjang rotan. Di satu sisinya ia menulis dengan kapur, “Semua badak yang berkubang di Cigenter terekam kamera b,” lalu mengecat tepinya nila. “Tepi emas artinya Abah anggap benar. Tepi nila artinya Abah anggap salah,” katanya. “Kalimatnya sama, tepinya bisa beda. Keping nila ini bukan berarti kameranya rusak. Artinya kita sedang menguji: bagaimana kalau klaim itu salah?” Ratna memperhatikan bahwa setiap keping di papan memuat klaim yang utuh. Tidak ada keping yang hanya bertuliskan “ia berkubang”.",
+        "explanation": "Formula bertanda adalah pasangan yang terdiri atas sebuah tanda nilai kebenaran dan sebuah kalimat. Tandanya dua: $\\mathbb{T}$, dari true (benar), dan $\\mathbb{F}$, dari false (salah). Bentuknya $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$.\nDi logika orde pertama, kata kalimat punya arti yang tepat: formula tanpa variabel bebas. Jadi $\\mathbb{T}\\,\\forall x\\,(K(x) \\to R(x,b))$ adalah formula bertanda yang sah, sedangkan $\\mathbb{T}\\,K(x)$ bukan, karena $x$ di situ bebas. Mengapa? Kalimat punya nilai kebenaran yang pasti di sebuah struktur. Formula dengan variabel bebas baru punya nilai setelah variabelnya ditugaskan, dan tablo tidak membawa penugasan variabel.\nTanda $\\mathbb{T}$ dan $\\mathbb{F}$ bukan bagian dari bahasa orde pertama. Keduanya catatan di luar formula yang hanya hidup di dalam tablo. Secara intuitif, $\\mathbb{T}\\varphi$ menyatakan anggapan bahwa $\\varphi$ benar di sebuah struktur yang sedang kita bayangkan, dan $\\mathbb{F}\\varphi$ anggapan bahwa $\\varphi$ salah di struktur itu.",
+        "formula": "\\mathbb{T}\\,\\forall x\\,(K(x) \\to R(x,b)) \\;\\; \\checkmark \\qquad \\mathbb{T}\\,K(x) \\;\\; \\times \\;(x \\text{ bebas})",
+        "formulaCaption": "Formula bertanda selalu memuat kalimat, bukan formula dengan variabel bebas.",
+        "image": "/images/sekilas-tablo-orde-pertama/section-keping.webp",
+        "imageCaption": "Papan kayu di pos jaga Taman Jaya: deretan keping ketapang bertepi emas dan nila digantung pada pasak, tali ijuk menghubungkan keping atas dengan keping bawah, dan tangan Abah Karta menggantung keping baru di bawah sorot lampu teplok."
+      },
+      {
+        "id": "sec-tree",
+        "badge": "Definisi · Bentuk Sebuah Tablo",
+        "title": "Dari Baris Teratas Papan ke Bawah",
+        "analogy": "Papan di pos jaga bukan papan pengumuman biasa. Keping-keping di baris paling atas digantung tanpa alasan dari keping lain. “Itu bekal,” kata Abah. “Klaim yang mau diuji, dan catatan patroli yang sudah dipercaya.” Setiap keping di bawahnya disambung ke satu keping di atasnya dengan seutas tali ijuk, dan di tali itu terikat simpul kecil yang menunjukkan cara keping itu lahir. Kadang tali turun lurus, kadang bercabang dua. Ratna memotret papan itu dan memutarnya di layar. Bentuknya pohon yang akarnya di atas.",
+        "explanation": "Sebuah tablo terdiri atas formula-formula bertanda yang disusun dalam pohon yang bercabang ke bawah. Ingat dari Teori Himpunan Naif: pohon punya satu akar, dan cabang adalah jalur dari akar yang tak bisa diperpanjang lagi. Di sini akarnya digambar di puncak.\nTablo dimulai dengan sejumlah asumsi, yaitu formula bertanda di puncak yang ditulis tanpa perlu alasan. Sesudahnya, setiap formula bertanda diperoleh dari salah satu formula bertanda di atasnya dengan menerapkan salah satu aturan inferensi. Setiap baris di bawah asumsi harus bisa menunjuk satu baris di atasnya sebagai asalnya, beserta nama aturannya.\nItulah yang membuat tablo bisa diperiksa mesin: untuk setiap baris, cukup dicek apakah aturan yang disebut memang mengizinkan baris itu lahir dari baris yang ditunjuk. Di orde pertama ada satu hal tambahan yang dicek: untuk dua aturan kuantor tertentu, apakah nama yang dipakai benar-benar baru.",
+        "formula": "\\begin{array}{c} \\text{asumsi } \\mathbb{X}_1, \\dots, \\mathbb{X}_k \\\\ \\downarrow \\\\ \\text{formula bertanda hasil aturan dari baris di atas} \\\\ \\downarrow \\\\ \\cdots \\end{array}",
+        "formulaCaption": "Asumsi di puncak, lalu setiap baris lahir dari satu baris di atasnya lewat satu aturan."
+      },
+      {
+        "id": "sec-add-split",
+        "badge": "Penjelasan · Menambah atau Membelah",
+        "title": "Jalur Patroli yang Memanjang dan yang Bercabang",
+        "analogy": "Di peta patroli yang digambar tangan, jalur dari dermaga Pulau Handeuleum ke hulu Cigenter kadang lurus menyusur tepi sungai, kadang bercabang di simpang rawa. Abah Karta memakai gambar itu untuk menjelaskan papannya. “Ada klaim yang cuma memanjangkan jalur. Kalau benar Nyi Kembang membawa anak dan berkubang, dua-duanya benar, Abah gantung dua keping emas berurutan. Ada juga klaim yang membelah jalur. Kalau salah bahwa Nyi Kembang membawa anak dan berkubang, entah ia tak membawa anak, entah ia tak berkubang. Abah tidak tahu yang mana. Jadi Abah gantung satu keping di cabang kiri, satu di cabang kanan, dan dua-duanya harus disusuri.”",
+        "explanation": "Setiap aturan tablo bekerja dengan salah satu dari dua cara.\nCara pertama: aturan mengizinkan kita menambahkan satu atau lebih formula bertanda di ujung sebuah cabang. Cabang hanya memanjang, dan formula-formula yang ditambahkan berada di jalur yang sama, satu di bawah yang lain.\nCara kedua: aturan mengizinkan kita menambahkan dua formula bertanda berdampingan. Cabangnya terbelah menjadi dua, dan kedua formula yang ditambahkan menjadi ujung kedua cabang baru. Apa pun yang tertulis di atas titik belah menjadi milik kedua cabang; apa pun yang ditulis sesudahnya di satu cabang tidak berlaku di cabang yang lain.\nDi orde pertama ada akibat kecil yang penting: nama yang dimunculkan di satu cabang sesudah titik belah tidak muncul di cabang sebelahnya. Jadi “nama yang belum muncul di cabang” selalu dihitung per cabang.",
+        "formula": "\\text{memanjang: } \\begin{array}{c} \\vdots \\\\ \\mathbb{X} \\\\ \\mathbb{Y} \\end{array} \\qquad \\text{membelah: } \\begin{array}{c} \\vdots \\\\ \\mathbb{X} \\;\\mid\\; \\mathbb{Y} \\end{array}",
+        "formulaCaption": "Aturan menambah formula di ujung cabang, atau membelahnya dengan dua formula berdampingan."
+      },
+      {
+        "id": "sec-subformula",
+        "badge": "Penjelasan · Subformula atau Instans",
+        "title": "Klaim tentang Semua Badak Dipakai untuk Seekor Badak",
+        "analogy": "Ratna bertanya bagaimana keping “semua badak yang berkubang di Cigenter terekam kamera b” dipecah. Abah tertawa kecil. “Tidak dipecah jadi ‘ia berkubang’. Siapa ‘ia’? Abah tidak bisa mengecek ‘ia’ di lumpur.” Ia menggantung keping baru di bawahnya: “Kalau Nyi Kembang berkubang di Cigenter, Nyi Kembang terekam kamera b.” Lalu satu lagi untuk Ki Lebak. “Klaim tentang semua badak itu Abah pakai untuk badak yang punya nama. Satu nama, satu keping.”",
+        "explanation": "Naskah menyatakan: aturan yang diterapkan pada formula bertanda majemuk menghasilkan formula bertanda yang merupakan subformula langsungnya, atau, dalam kasus kuantor, instans substitusi dari subformula langsung itu.\nUntuk penghubung, ceritanya sama dengan versi proposisional. Subformula langsung dari $\\varphi \\land \\psi$ adalah $\\varphi$ dan $\\psi$; dari $\\lnot\\varphi$ adalah $\\varphi$.\nUntuk kuantor, subformula langsung dari $\\forall x\\, \\varphi(x)$ adalah $\\varphi(x)$, yang memuat $x$ bebas, jadi bukan kalimat dan tak bisa diberi tanda. Maka aturan kuantor menghasilkan instans substitusi $\\varphi(t)$: $\\varphi(x)$ dengan $x$ diganti sebuah term tertutup $t$. Hasilnya kembali sebuah kalimat.\nAturannya datang berpasangan, satu untuk setiap tanda: ada $\\mathbb{T}{\\land}$ dan $\\mathbb{F}{\\land}$, dan begitu pula $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\forall}$, $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\exists}$. Satu catatan jujur: instans $\\varphi(t)$ tidak selalu lebih pendek dari $\\forall x\\, \\varphi(x)$ bila $t$ term yang panjang, tetapi banyaknya penghubung dan kuantornya selalu berkurang.",
+        "formula": "\\forall x\\, \\varphi(x) \\;\\leadsto\\; \\varphi(x) \\;(\\text{bebas, tak bisa ditandai}) \\;\\leadsto\\; \\varphi(t) \\;(\\text{kalimat})",
+        "formulaCaption": "Untuk kuantor, aturan menghasilkan instans substitusi, bukan subformula yang telanjang."
+      },
+      {
+        "id": "sec-and-rules",
+        "badge": "Aturan · T∧ dan F∧",
+        "title": "Aturan Penghubung yang Tak Berubah",
+        "analogy": "Dede, polisi hutan muda yang baru setahun bertugas, bertanya apakah semua cara lama di papan harus dibuang karena ada “semua” dan “ada”. Abah menggeleng. “Yang ‘dan’ tetap ‘dan’. Kalau benar Nyi Kembang membawa anak dan berkubang, dua keping emas berurutan. Kalau salah, jalur bercabang. Mau badaknya bernama atau tidak, ‘dan’ tidak peduli.”",
+        "explanation": "Naskah memberi dua aturan sebagai contoh, dan keduanya tidak berubah dari versi proposisional.\nAturan $\\mathbb{T}{\\land}$ berlaku untuk $\\mathbb{T}(\\varphi \\land \\psi)$ dan mengizinkan penambahan kedua formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$ di ujung cabang mana pun yang memuat $\\mathbb{T}(\\varphi \\land \\psi)$. Bila konjungsi benar, kedua bagiannya benar.\nAturan $\\mathbb{F}{\\land}$ mengizinkan cabang dibelah dengan menambahkan $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$ berdampingan. Bila konjungsi salah, paling sedikit satu bagiannya salah, tetapi kita tak tahu yang mana.\nContoh orde pertama: dari $\\mathbb{T}(A(a) \\land B(a))$, yaitu Nyi Kembang membawa anak dan berkubang, aturan $\\mathbb{T}{\\land}$ memberi $\\mathbb{T}A(a)$ dan $\\mathbb{T}B(a)$. Aturan penghubung memperlakukan $A(a)$ dan $B(a)$ seperti variabel proposisi: ia tidak melihat isinya.",
+        "formula": "\\dfrac{\\mathbb{T}(\\varphi \\land \\psi)}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{T}\\psi\\end{array}} \\; \\mathbb{T}{\\land} \\qquad\\qquad \\dfrac{\\mathbb{F}(\\varphi \\land \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{F}\\psi} \\; \\mathbb{F}{\\land}",
+        "formulaCaption": "$\\mathbb{T}{\\land}$ memanjangkan cabang; $\\mathbb{F}{\\land}$ membelahnya."
+      },
+      {
+        "id": "sec-closed",
+        "badge": "Definisi · Tablo Tertutup",
+        "title": "Dua Keping untuk Klaim yang Persis Sama",
+        "analogy": "Di jalur kiri papan, Ratna menemukan dua keping: “Nyi Kembang berkubang di Cigenter” bertepi emas, dan di bawahnya, kalimat yang sama bertepi nila. “Buntu,” kata Abah, dan ia menyelipkan sepotong ranting melintang di bawah keping itu. Di jalur kanan ada keping emas “Nyi Kembang berkubang” dan keping nila “Ki Lebak berkubang”. Ratna menunjuknya. “Ini juga buntu, Bah?” Abah menggeleng keras. “Itu dua badak. Yang satu berkubang, yang satu tidak. Tidak ada yang bertabrakan.”",
+        "explanation": "Sebuah cabang tertutup bila memuat sepasang formula bertanda yang serasi: $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk kalimat $\\varphi$ yang sama. Karena bahasa kita memuat konstanta $\\top$ dan $\\bot$, cabang juga tertutup bila memuat $\\mathbb{F}\\top$ atau $\\mathbb{T}\\bot$. Sebuah tablo tertutup bila setiap cabangnya tertutup; ujung cabang tertutup biasa ditandai $\\otimes$.\nDi orde pertama, “kalimat yang sama” harus dibaca dengan ketat: persis sama, simbol demi simbol, termasuk nama-namanya. $\\mathbb{T}B(a)$ dan $\\mathbb{F}B(c)$ tidak menutup cabang, karena $a$ dan $c$ boleh saja menunjuk penghuni yang berbeda. Begitu pula $\\mathbb{T}\\,\\forall x\\, B(x)$ dan $\\mathbb{F}B(a)$ belum menutup apa pun; yang pertama harus diuraikan dulu menjadi $\\mathbb{T}B(a)$.\nTertutupnya cabang ditentukan oleh bentuk tulisan saja. Kita tidak memeriksa struktur apa pun.",
+        "formula": "\\mathbb{T}B(a),\\, \\mathbb{F}B(a) \\;\\Rightarrow\\; \\otimes \\qquad \\mathbb{T}B(a),\\, \\mathbb{F}B(c) \\;\\Rightarrow\\; \\text{belum tertutup}",
+        "formulaCaption": "Pasangan serasi harus memuat kalimat yang persis sama, termasuk nama-namanya."
+      },
+      {
+        "id": "sec-proves",
+        "badge": "Definisi · Γ ⊢ φ dengan Tablo",
+        "title": "Klaim Bertepi Nila, Bekal Bertepi Emas",
+        "analogy": "Kepala resor meminta kepastian: dari catatan patroli bulan ini, bisakah dipastikan bahwa ada badak yang terekam kamera di Cigenter? Abah Karta tidak menjawab dengan dugaan. Ia mengambil keping-keping catatan yang dibutuhkan saja dan mengecat tepinya emas. Lalu klaim yang ditanyakan ia cat nila. “Sekarang kita telusuri,” katanya. “Kalau semua jalur buntu, berarti tak mungkin catatan itu benar sementara klaimnya salah.”",
+        "explanation": "Relasi $\\vdash$ berdasarkan tablo didefinisikan sebagai berikut. $\\Gamma \\vdash \\varphi$ jika dan hanya jika ada himpunan berhingga $\\Gamma_0 = \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ sedemikian sehingga ada tablo tertutup untuk asumsi\n$\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$.\nTiga hal perlu dicatat. Pertama, kesimpulan ditandai salah, premis yang dipakai ditandai benar. Kedua, cukup sebagian berhingga dari $\\Gamma$, walaupun $\\Gamma$ sendiri boleh tak berhingga; di orde pertama ini penting, karena teori seperti aritmetika punya tak berhingga banyak aksioma, sedangkan sebuah tablo selalu berhingga. Ketiga, bila $\\Gamma_0$ kosong, asumsinya hanya $\\mathbb{F}\\varphi$, dan tablo tertutup untuknya berarti $\\vdash \\varphi$: $\\varphi$ adalah teorema.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\exists \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma\\; (\\text{ada tablo tertutup untuk } \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\})",
+        "formulaCaption": "Kesimpulan bertanda salah, premis bertanda benar, dan semua cabang harus buntu."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh · ⊢ (φ ∧ ψ) → φ",
+        "title": "Satu Jalur, Langsung Buntu",
+        "analogy": "Untuk pemanasan, Ratna menulis klaim yang paling sederhana di keping baru: “Bila semua badak sehat dan ada badak yang membawa anak, maka semua badak sehat.” Ia mengecat tepinya nila. Abah mengangguk. “Jika-maka yang salah cuma punya satu jalan: bagian jika-nya benar, bagian maka-nya salah.” Ratna menggantung dua keping: emas untuk “semua sehat dan ada yang membawa anak”, nila untuk “semua sehat”. Keping emas itu ia pecah: emas untuk “semua sehat”, emas untuk “ada yang membawa anak”. Ia berhenti. “Semua sehat” kini bertepi nila dan bertepi emas di jalur yang sama. Ia bahkan tidak perlu memikirkan badak mana pun.",
+        "explanation": "Inilah contoh dari naskah: tablo tertutup yang menunjukkan $\\vdash (\\varphi \\land \\psi) \\to \\varphi$.\nBaris 1 adalah asumsi $\\mathbb{F}((\\varphi \\land \\psi) \\to \\varphi)$. Baris 2 dan 3 diperoleh dengan aturan $\\mathbb{F}{\\to}$ dari baris 1: $\\mathbb{T}(\\varphi \\land \\psi)$ dan $\\mathbb{F}\\varphi$. Baris 4 dan 5 diperoleh dengan $\\mathbb{T}{\\land}$ dari baris 2: $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$. Satu-satunya cabang memuat $\\mathbb{F}\\varphi$ (baris 3) dan $\\mathbb{T}\\varphi$ (baris 4), jadi tertutup.\nYang perlu diperhatikan di orde pertama: $\\varphi$ dan $\\psi$ boleh kalimat berkuantor apa pun. Dalam cerita, $\\varphi$ adalah $\\forall x\\, S(x)$ (semua badak sehat) dan $\\psi$ adalah $\\exists y\\, A(y)$ (ada badak yang membawa anak). Tablonya tertutup tanpa pernah menyentuh kuantor itu, karena pasangan serasinya muncul pada tingkat penghubung. Aturan kuantor hanya dipakai bila memang dibutuhkan.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}((\\varphi \\land \\psi) \\to \\varphi) & \\text{asumsi} \\\\ 2. & \\mathbb{T}(\\varphi \\land \\psi) & \\mathbb{F}{\\to}\\; 1 \\\\ 3. & \\mathbb{F}\\varphi & \\mathbb{F}{\\to}\\; 1 \\\\ 4. & \\mathbb{T}\\varphi & \\mathbb{T}{\\land}\\; 2 \\\\ 5. & \\mathbb{T}\\psi & \\mathbb{T}{\\land}\\; 2 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Contoh naskah: baris 3 dan 4 adalah pasangan yang serasi."
+      },
+      {
+        "id": "sec-inconsistent",
+        "badge": "Definisi · Tak Konsisten",
+        "title": "Dua Laporan yang Membuntukan Semua Jalur",
+        "analogy": "Sore itu radio di pos jaga berbunyi dua kali. Laporan pertama dari tim kamera: “Semua badak di blok selatan sudah terekam bulan ini.” Laporan kedua dari tim jejak: “Ada badak di blok selatan yang belum terekam bulan ini.” Abah Karta menggantung keduanya bertepi emas, sebab keduanya datang sebagai laporan resmi. Ia tidak perlu mengecat apa pun nila. “Badak yang belum terekam itu kita kasih nama dulu, Si Jejak Sore,” katanya. “Lalu laporan pertama kita pakai untuk Si Jejak Sore. Sudah terekam, sekaligus belum. Buntu. Dua laporan ini tidak bisa dipercaya bersama-sama.”",
+        "explanation": "Naskah juga mendefinisikan konsistensi. Sebuah himpunan $\\Gamma$ tak konsisten dalam kalkulus tablo bila ada tablo tertutup untuk asumsi $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ untuk suatu $\\psi_1, \\dots, \\psi_n \\in \\Gamma$. Himpunan yang tidak tak konsisten disebut konsisten.\nTak ada kesimpulan yang ditandai salah: anggota $\\Gamma$ saja, semuanya bertanda benar, sudah membuat setiap cabang buntu.\nContoh dalam cerita, dengan aturan kuantor dan negasi dari bab Tablo sebagai pengayaan. Ambil $R(x)$: x sudah terekam, dan $\\Gamma = \\{\\forall x\\, R(x), \\exists x\\, \\lnot R(x)\\}$. Asumsi $\\mathbb{T}\\,\\forall x\\, R(x)$ dan $\\mathbb{T}\\,\\exists x\\, \\lnot R(x)$. Aturan $\\mathbb{T}{\\exists}$ dengan nama segar $d$ memberi $\\mathbb{T}\\lnot R(d)$, lalu $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}R(d)$, dan $\\mathbb{T}{\\forall}$ dengan $d$ memberi $\\mathbb{T}R(d)$. Tertutup.\nPengantar bab ini menjelaskan pentingnya: himpunan yang tak konsisten adalah teori yang cacat. Kita ingin $\\Gamma$ konsisten tepat bila $\\Gamma$ terpenuhkan.",
+        "formula": "\\mathbb{T}\\,\\forall x\\, R(x),\\; \\mathbb{T}\\,\\exists x\\, \\lnot R(x) \\;\\leadsto\\; \\mathbb{T}\\lnot R(d) \\;\\leadsto\\; \\mathbb{F}R(d),\\; \\mathbb{T}R(d) \\;\\; \\otimes",
+        "formulaCaption": "Tanpa formula bertanda salah di asumsi, hanya anggota $\\Gamma$ yang ditandai benar."
+      },
+      {
+        "id": "sec-quant-any",
+        "badge": "Pengayaan · Aturan T∀ dan F∃",
+        "title": "Klaim “Semua” Boleh Dipakai untuk Siapa Saja",
+        "analogy": "Abah Karta menunjuk keping emas di baris atas papan: “Semua badak yang berkubang di Cigenter terekam kamera b.” Di bawahnya tergantung tiga keping turunan, untuk Ki Lebak, Nyi Kembang, dan Si Jejak Subuh. “Keping ‘semua’ ini tidak pernah habis, Neng,” katanya. “Mau dipakai untuk badak mana saja, berapa kali saja, boleh. Makanya ia tidak Abah coret.” Lalu ia menunjuk keping nila: “Ada badak yang terekam kamera b.” “Kalau ‘ada’ itu salah, berarti tidak satu pun terekam. Itu juga boleh dipakai untuk badak mana saja.”",
+        "explanation": "Naskah topik ini hanya menyebut bahwa aturan kuantor menghasilkan instans substitusi. Aturan lengkapnya ada di bab Tablo Orde Pertama, dan kita meminjamnya di sini sebagai pengayaan.\nAturan $\\mathbb{T}{\\forall}$: dari $\\mathbb{T}\\,\\forall x\\, \\varphi(x)$ tambahkan $\\mathbb{T}\\varphi(t)$, dengan $t$ sebuah term tertutup, yaitu term tanpa variabel. Alasannya: bila $\\varphi$ berlaku untuk setiap penghuni, ia berlaku untuk penghuni yang ditunjuk $t$.\nAturan $\\mathbb{F}{\\exists}$: dari $\\mathbb{F}\\,\\exists x\\, \\varphi(x)$ tambahkan $\\mathbb{F}\\varphi(t)$, juga dengan $t$ term tertutup apa saja. Alasannya: bila tak ada penghuni yang memenuhi $\\varphi$, penghuni yang ditunjuk $t$ pun tidak.\nTidak ada syarat pada $t$, termasuk boleh $t$ sudah muncul di $\\varphi$: dari $\\mathbb{F}\\,\\exists x\\, P(t,x)$ boleh diturunkan $\\mathbb{F}P(t,t)$. Kedua aturan ini juga boleh dipakai berkali-kali pada formula yang sama dengan term yang berbeda, karena itu baris asalnya tidak dianggap selesai.",
+        "formula": "\\dfrac{\\mathbb{T}\\,\\forall x\\, \\varphi(x)}{\\mathbb{T}\\,\\varphi(t)} \\; \\mathbb{T}{\\forall} \\qquad\\qquad \\dfrac{\\mathbb{F}\\,\\exists x\\, \\varphi(x)}{\\mathbb{F}\\,\\varphi(t)} \\; \\mathbb{F}{\\exists}",
+        "formulaCaption": "Term tertutup $t$ boleh apa saja, dan aturannya boleh diulang."
+      },
+      {
+        "id": "sec-quant-fresh",
+        "badge": "Pengayaan · Aturan F∀ dan T∃",
+        "title": "Nama Segar untuk Jejak yang Belum Dikenal",
+        "analogy": "Subuh itu tim jejak menemukan tapak tiga jari yang segar di tepi kubangan di hulu Cigenter. Dede langsung berseru, “Itu pasti Ki Lebak!” Abah Karta menahannya. “Dari mana kau tahu? Yang kita tahu cuma: ada badak lewat sini.” Ia mengambil keping baru dan menulis nama yang belum pernah dipakai di papan itu: Si Jejak Subuh. “Selama belum ada bukti, ia bukan Ki Lebak, bukan Nyi Kembang. Ia Si Jejak Subuh. Kalau kita pinjam nama yang sudah ada, kita diam-diam menambah kabar yang tidak pernah kita terima.”",
+        "explanation": "Dua aturan kuantor yang lain memakai syarat yang menjadi jantung tablo orde pertama. Ini juga pengayaan dari bab Tablo Orde Pertama.\nAturan $\\mathbb{T}{\\exists}$: dari $\\mathbb{T}\\,\\exists x\\, \\varphi(x)$ tambahkan $\\mathbb{T}\\varphi(a)$, dengan $a$ sebuah konstanta yang tidak muncul di mana pun pada cabang di atas aturan itu. Alasannya: kita tahu ada penghuni yang memenuhi $\\varphi$, tetapi tidak tahu siapa, jadi ia diberi nama yang tidak membawa keterangan apa pun.\nAturan $\\mathbb{F}{\\forall}$: dari $\\mathbb{F}\\,\\forall x\\, \\varphi(x)$ tambahkan $\\mathbb{F}\\varphi(a)$, dengan syarat yang sama. Bila $\\varphi$ tidak berlaku untuk semua, ada penghuni yang menjadi pengecualian, dan ia diberi nama segar.\nKonstanta $a$ ini disebut variabel eigen (eigenvariable) dari aturan itu. Namanya variabel karena alasan sejarah, walaupun ia konstanta. Syaratnya disebut syarat variabel eigen. Karena $a$ tak boleh muncul di cabang di atasnya, ia juga tak boleh muncul di $\\varphi$ sendiri: dari $\\mathbb{F}\\,\\forall x\\, P(a,x)$ kita tidak boleh menurunkan $\\mathbb{F}P(a,a)$ dengan $\\mathbb{F}{\\forall}$.",
+        "formula": "\\dfrac{\\mathbb{F}\\,\\forall x\\, \\varphi(x)}{\\mathbb{F}\\,\\varphi(a)} \\; \\mathbb{F}{\\forall} \\qquad\\qquad \\dfrac{\\mathbb{T}\\,\\exists x\\, \\varphi(x)}{\\mathbb{T}\\,\\varphi(a)} \\; \\mathbb{T}{\\exists} \\qquad (a \\text{ segar di cabang itu})",
+        "formulaCaption": "Variabel eigen $a$ harus belum muncul di mana pun pada cabang di atas aturan.",
+        "image": "/images/sekilas-tablo-orde-pertama/section-nama-segar.webp",
+        "imageCaption": "Tapak tiga jari yang masih basah di tepi kubangan lumpur di hulu Sungai Cigenter, kamera jebak terikat di batang pohon dengan tali rotan, dan sekeping ketapang baru yang masih polos tergantung di sebelahnya, menunggu nama yang belum pernah dipakai."
+      },
+      {
+        "id": "sec-eigen-why",
+        "badge": "Pengayaan · Mengapa Harus Segar",
+        "title": "Buntu yang Palsu",
+        "analogy": "Dede ingin membuktikan klaim kesayangannya: “Kalau ada badak yang berkubang di Cigenter, maka semua badak berkubang di sana.” Ia menggantung klaim itu bertepi nila, lalu memecahnya: emas untuk “ada yang berkubang”, nila untuk “semua berkubang”. Badak yang berkubang ia namai Nyi Kembang. Lalu untuk pengecualian dari “semua berkubang”, ia malas mencari nama baru dan memakai Nyi Kembang lagi. Jalurnya langsung buntu. “Terbukti, Bah!” Abah Karta tidak tersenyum. “Kau menyuruh badak yang berkubang menjadi badak yang tidak berkubang. Tentu buntu. Buntunya buatanmu sendiri.”",
+        "explanation": "Bab Tablo Orde Pertama memberi contoh mengapa syarat variabel eigen tidak boleh dilanggar. Tanpa syarat itu, kita bisa membangun tablo tertutup untuk $\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x)$.\nBaris 1, asumsi $\\mathbb{F}(\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x))$. Dengan $\\mathbb{F}{\\to}$: baris 2 $\\mathbb{T}\\,\\exists x\\, \\varphi(x)$, baris 3 $\\mathbb{F}\\,\\forall x\\, \\varphi(x)$. Dengan $\\mathbb{T}{\\exists}$ pada baris 2: baris 4 $\\mathbb{T}\\varphi(a)$, dan ini sah karena $a$ masih segar. Lalu $\\mathbb{F}{\\forall}$ pada baris 3 dengan $a$ lagi: baris 5 $\\mathbb{F}\\varphi(a)$. Baris 4 dan 5 serasi, tablonya “tertutup”.\nTetapi $\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x)$ tidak valid: di struktur dengan dua penghuni yang hanya satu memenuhi $\\varphi$, kalimat itu salah. Kesalahannya ada di baris 5: $a$ sudah muncul di baris 4, jadi $\\mathbb{F}{\\forall}$ tidak boleh memakainya. Syarat variabel eigen diperlukan untuk menjamin bahwa sistemnya sehat: yang terturunkan harus memang konsekuensi semantik.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}(\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\exists x\\, \\varphi(x) & \\mathbb{F}{\\to}\\; 1 \\\\ 3. & \\mathbb{F}\\,\\forall x\\, \\varphi(x) & \\mathbb{F}{\\to}\\; 1 \\\\ 4. & \\mathbb{T}\\varphi(a) & \\mathbb{T}{\\exists}\\; 2 \\\\ 5. & \\mathbb{F}\\varphi(a) & \\mathbb{F}{\\forall}\\; 3 \\;\\;(\\text{melanggar}) \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Tablo palsu: baris 5 meminjam nama $a$ yang sudah dipakai."
+      },
+      {
+        "id": "sec-ex-quant",
+        "badge": "Contoh · ⊢ ∃x ¬φ(x) → ¬∀x φ(x)",
+        "title": "Beri Nama Dulu, Baru Pakai Klaim “Semua”",
+        "analogy": "Tugas kuliah Ratna berbunyi: tunjukkan bahwa “bila ada badak yang tidak berkubang di Cigenter, maka tidak semua badak berkubang di sana” adalah teorema. Ia menggantung klaim itu bertepi nila dan memecahnya: emas untuk “ada yang tidak berkubang”, nila untuk “tidak semua berkubang”. Abah menunjuk keping emas itu lebih dulu. “Yang ‘ada’ dulu. Kasih nama segar, mumpung papannya masih bersih.” Ratna menamainya Si Jejak Subuh. Lalu keping nila “tidak semua berkubang” ia balik menjadi emas “semua berkubang”. Keping “semua” itu ia pakai untuk Si Jejak Subuh. Berkubang, sekaligus tidak berkubang. Buntu.",
+        "explanation": "Contoh dari bab Tablo Orde Pertama, dengan dua aturan negasi dari bab yang sama: dari $\\mathbb{T}\\lnot\\varphi$ tambahkan $\\mathbb{F}\\varphi$, dan dari $\\mathbb{F}\\lnot\\varphi$ tambahkan $\\mathbb{T}\\varphi$.\nBaris 1, asumsi $\\mathbb{F}(\\exists x\\, \\lnot\\varphi(x) \\to \\lnot\\forall x\\, \\varphi(x))$. Penghubung utamanya $\\to$, jadi $\\mathbb{F}{\\to}$ memberi baris 2 $\\mathbb{T}\\,\\exists x\\, \\lnot\\varphi(x)$ dan baris 3 $\\mathbb{F}\\,\\lnot\\forall x\\, \\varphi(x)$.\nBaris 2 diuraikan dengan $\\mathbb{T}{\\exists}$. Butuh konstanta baru; $a$ belum muncul, jadi baris 4 $\\mathbb{T}\\lnot\\varphi(a)$. Lalu $\\mathbb{F}{\\lnot}$ pada baris 3 memberi baris 5 $\\mathbb{T}\\,\\forall x\\, \\varphi(x)$. Lalu $\\mathbb{T}{\\lnot}$ pada baris 4 memberi baris 6 $\\mathbb{F}\\varphi(a)$. Terakhir, $\\mathbb{T}{\\forall}$ pada baris 5 dengan term $a$ memberi baris 7 $\\mathbb{T}\\varphi(a)$. Baris 6 dan 7 serasi: tertutup.\nPelajaran urutannya: aturan yang tunduk pada syarat variabel eigen sebaiknya dikerjakan lebih dulu, sehingga ia berada lebih tinggi di tablo. Seandainya $\\mathbb{T}{\\forall}$ dikerjakan dulu dengan $a$, maka $\\mathbb{T}{\\exists}$ tak boleh lagi memakai $a$, dan kedua instans tak akan bertemu.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}(\\exists x\\, \\lnot\\varphi(x) \\to \\lnot\\forall x\\, \\varphi(x)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\exists x\\, \\lnot\\varphi(x) & \\mathbb{F}{\\to}\\; 1 \\\\ 3. & \\mathbb{F}\\,\\lnot\\forall x\\, \\varphi(x) & \\mathbb{F}{\\to}\\; 1 \\\\ 4. & \\mathbb{T}\\lnot\\varphi(a) & \\mathbb{T}{\\exists}\\; 2 \\\\ 5. & \\mathbb{T}\\,\\forall x\\, \\varphi(x) & \\mathbb{F}{\\lnot}\\; 3 \\\\ 6. & \\mathbb{F}\\varphi(a) & \\mathbb{T}{\\lnot}\\; 4 \\\\ 7. & \\mathbb{T}\\varphi(a) & \\mathbb{T}{\\forall}\\; 5 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Nama segar lebih dulu (baris 4), lalu klaim “semua” memakai nama itu (baris 7)."
+      },
+      {
+        "id": "sec-ex-three",
+        "badge": "Contoh · Memilih Term yang Tepat",
+        "title": "Kamera b di Kubangan Cigenter",
+        "analogy": "Kepala resor bertanya lagi, dan kali ini Abah dan Ratna menyusun papannya bersama. Bekal pertama, dari tim jejak: “Ada badak yang membawa anak dan berkubang di Cigenter.” Bekal kedua, dari tim kamera: “Semua yang berkubang di Cigenter terekam kamera b.” Klaim yang diuji, bertepi nila: “Ada yang terekam kamera b.” Ratna hendak menamai induk badak itu b, lalu sadar. “Jangan b, Teh,” kata Dede. “b itu kameranya.” Ratna tertawa dan memakai nama lain: Si Induk.",
+        "explanation": "Contoh kedua dari bab Tablo Orde Pertama. Asumsinya: baris 1 $\\mathbb{F}\\,\\exists x\\, \\chi(x,b)$, baris 2 $\\mathbb{T}\\,\\exists x\\,(\\varphi(x) \\land \\psi(x))$, baris 3 $\\mathbb{T}\\,\\forall x\\,(\\psi(x) \\to \\chi(x,b))$. Dalam cerita: $\\varphi(x)$, x membawa anak; $\\psi(x)$, x berkubang di Cigenter; $\\chi(x,y)$, x terekam kamera y; dan $b$, kamera di kubangan itu.\nAturan dengan syarat variabel eigen dikerjakan dulu: $\\mathbb{T}{\\exists}$ pada baris 2. Karena $b$ sudah muncul di asumsi, kita memakai konstanta lain, $a$: baris 4 $\\mathbb{T}(\\varphi(a) \\land \\psi(a))$.\nSekarang $\\mathbb{F}{\\exists}$ pada baris 1 dan $\\mathbb{T}{\\forall}$ pada baris 3. Term apa yang dipilih? Aturan ini tak bersyarat, jadi apa saja boleh, dan kadang perlu dipakai berkali-kali dengan term berbeda. Sebagai pedoman, pilih term yang sudah ada di tablo, di sini $a$ atau $b$; dan $a$ lebih menjanjikan. Baris 5 $\\mathbb{F}\\chi(a,b)$, baris 6 $\\mathbb{T}(\\psi(a) \\to \\chi(a,b))$. Baris 1 dan 3 tidak dicentang, karena mungkin dipakai lagi.\n$\\mathbb{T}{\\land}$ pada baris 4 memberi baris 7 $\\mathbb{T}\\varphi(a)$ dan baris 8 $\\mathbb{T}\\psi(a)$. Terakhir, $\\mathbb{T}{\\to}$ pada baris 6 membelah cabang: kiri $\\mathbb{F}\\psi(a)$, tertutup oleh baris 8; kanan $\\mathbb{T}\\chi(a,b)$, tertutup oleh baris 5.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\exists x\\, \\chi(x,b) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\exists x\\,(\\varphi(x) \\land \\psi(x)) & \\text{asumsi} \\\\ 3. & \\mathbb{T}\\,\\forall x\\,(\\psi(x) \\to \\chi(x,b)) & \\text{asumsi} \\\\ 4. & \\mathbb{T}(\\varphi(a) \\land \\psi(a)) & \\mathbb{T}{\\exists}\\; 2 \\\\ 5. & \\mathbb{F}\\chi(a,b) & \\mathbb{F}{\\exists}\\; 1 \\\\ 6. & \\mathbb{T}(\\psi(a) \\to \\chi(a,b)) & \\mathbb{T}{\\forall}\\; 3 \\\\ 7. & \\mathbb{T}\\varphi(a) & \\mathbb{T}{\\land}\\; 4 \\\\ 8. & \\mathbb{T}\\psi(a) & \\mathbb{T}{\\land}\\; 4 \\\\ 9. & \\mathbb{F}\\psi(a) \\;\\otimes \\;\\mid\\; \\mathbb{T}\\chi(a,b) \\;\\otimes & \\mathbb{T}{\\to}\\; 6 \\end{array}",
+        "formulaCaption": "Nama segar $a$ untuk “ada”, lalu term yang sama untuk “semua” dan untuk “tidak ada”."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Sejarah · Beth, Hintikka, Smullyan",
+        "title": "Cara Menamai yang Diwariskan",
+        "analogy": "Ratna bertanya dari siapa Abah belajar menamai jejak yang belum dikenal. “Dari dua pelacak tua,” jawabnya. “Satu dari kampung di utara, satu dari kampung di selatan. Mereka tidak saling kenal, tapi caranya mirip. Yang satu menandai dengan ranting, yang satu dengan batu. Lalu datang seorang petugas muda yang merapikan semuanya: dua warna keping saja, aturan ditulis di selembar kertas, dan pelacak baru bisa belajar dalam seminggu.” Ratna tersenyum. Ceritanya mirip catatan sejarah di buku kuliahnya.",
+        "explanation": "Tablo ditemukan pada tahun 1950-an secara terpisah oleh Evert Beth, ahli logika Belanda, dan Jaakko Hintikka, ahli logika Finlandia. Keduanya sampai pada gagasan serupa tanpa bekerja sama. Sesudahnya, tablo disederhanakan dan dipopulerkan oleh Raymond Smullyan, ahli logika Amerika yang juga terkenal dengan buku-buku teka-teki logikanya.\nPengayaan: tablo lahir sebagai alat untuk logika orde pertama, bukan hanya proposisional. Bagi Beth dan Hintikka, daya tarik utamanya justru pada kuantor: tablo yang tidak tertutup adalah upaya sistematis membangun sebuah struktur. Buku Smullyan tahun 1968, First-Order Logic, menjadikan tablo bertanda $\\mathbb{T}$ dan $\\mathbb{F}$ bentuk baku yang kita pakai di sini.\nBandingkan dengan sistem lain di bab ini: sistem aksiomatik paling tua, kalkulus sekuen dan deduksi alami lahir pada tahun 1930-an, dan tablo adalah yang termuda. Kelengkapan untuk logika orde pertama sendiri pertama kali dibuktikan Kurt Gödel dalam disertasinya tahun 1929, untuk sebuah sistem aksiomatik.",
+        "formula": "\\text{1950-an: Beth, Hintikka (terpisah)} \\;\\longrightarrow\\; \\text{Smullyan (menyederhanakan, mempopulerkan)}",
+        "formulaCaption": "Dua penemu yang bekerja terpisah, lalu satu orang yang merapikan."
+      },
+      {
+        "id": "sec-pros-cons",
+        "badge": "Penilaian · Kekuatan dan Kelemahan",
+        "title": "Papan Sepanjang Dinding",
+        "analogy": "Malam itu Ratna menulis program yang meniru papan Abah: ambil keping yang belum diurai, terapkan aturannya, beri nama segar bila perlu, tambahkan atau belah, cari pasangan serasi, ulangi. Untuk klaim pendek, programnya selesai dalam sekejap. Untuk klaim tentang seluruh catatan patroli setahun, yang keluar adalah papan digital sepanjang dinding pos jaga, penuh nama sementara dan tali bercabang. Ia tahu papannya tertutup. Ia tidak bisa menjelaskan kepada kepala resor, hanya dengan membacanya, mengapa klaim itu benar. Abah melirik layar dan menguap. “Menelusurinya gampang. Menceritakannya yang susah.”",
+        "explanation": "Naskah menilai tablo dengan jujur. Kekuatannya: tablo sangat mudah dipakai, karena membangun tablo adalah prosedur yang sangat sistematis. Pada setiap langkah, pilihannya sedikit: formula mana yang diuraikan berikutnya dan, untuk $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$, term mana yang dipakai.\nKarena sistematis, tablo cocok diterapkan di komputer. Sejumlah pembukti otomatis untuk logika orde pertama dibangun di atas gagasan tablo.\nKelemahannya: tablo sering sulit dibaca, dan kaitannya dengan bukti kadang tidak mudah dilihat. Tablo tertutup menjamin klaimnya terturunkan, tetapi tidak selalu menceritakan alasannya seperti bukti yang ditulis manusia.\nSatu hal lagi: pendekatan tablo sangat umum. Banyak logika lain, misalnya logika modal dan logika intuisionistik, punya sistem tablo sendiri.",
+        "formula": "\\text{sistematis} \\;\\Rightarrow\\; \\text{mudah dipakai dan diprogram} \\qquad \\text{tetapi: sering sulit dibaca}",
+        "formulaCaption": "Kekuatan dan kelemahan tablo berasal dari sifat yang sama."
+      },
+      {
+        "id": "sec-open",
+        "badge": "Penjelasan · Cabang Terbuka",
+        "title": "Jalur yang Membawa ke Sebuah Dunia",
+        "analogy": "“Bah, kalau ada jalur yang tidak buntu?” tanya Ratna. Abah Karta menyeruput kopinya di beranda, menghadap gelap hutan. “Itu malah yang paling berharga. Jalur yang tidak buntu, kalau semua kepingnya sudah diurai habis, selalu bisa dipakai untuk menggambar sebuah tempat. Siapa saja badak di sana, apa namanya, siapa yang berkubang, siapa yang tidak. Di tempat itu semua keping di jalur itu tepat: yang emas memang terjadi, yang nila memang tidak.”",
+        "explanation": "Naskah menutup dengan dua catatan. Yang pertama: tablo juga membantu kita menemukan struktur yang memenuhi kalimat atau himpunan kalimat tertentu.\nBila sebuah himpunan terpenuhkan, ia tidak punya tablo tertutup, artinya setiap tablo untuknya punya cabang terbuka. Struktur yang memenuhinya bisa dibaca dari sebuah cabang terbuka, asalkan setiap aturan yang mungkin diterapkan pada cabang itu sudah diterapkan.\nDi versi proposisional, yang dibaca hanyalah valuasi: daftar variabel proposisi yang benar dan yang salah. Di orde pertama, yang dibaca jauh lebih kaya. Secara garis besar, sebagai pengayaan: domainnya disusun dari penghuni yang dinamai oleh term-term tertutup di cabang itu, setiap konstanta menunjuk penghuninya sendiri, dan sebuah predikat berlaku bagi penghuni-penghuni tertentu tepat bila cabang memuat $\\mathbb{T}$ untuk kalimat atom yang bersangkutan. Rinciannya, termasuk mengapa hasilnya sungguh memenuhi semua asumsi, dikerjakan di bab Teorema Kelengkapan.\nSyarat “semua aturan sudah diterapkan” di orde pertama lebih berat dari kedengarannya, karena $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ harus diterapkan untuk setiap term yang muncul di cabang.",
+        "formula": "\\text{cabang terbuka, semua aturan diterapkan} \\;\\leadsto\\; \\mathfrak{M}: \\; |\\mathfrak{M}| = \\text{penghuni bernama}, \\;\\; \\mathbb{T}P(t) \\Rightarrow P \\text{ berlaku untuk } t",
+        "formulaCaption": "Dari cabang terbuka yang lengkap, sebuah struktur pemenuh bisa dibaca.",
+        "image": "/images/sekilas-tablo-orde-pertama/section-padang.webp",
+        "imageCaption": "Tepi hutan dekat Padang Cidaon pada senja kemarau: dua sosok badak di kejauhan, satu berkubang di genangan lumpur yang memantulkan cahaya emas, satu berdiri di tepi rumpun langkap dalam bayangan nila, sementara di belakangnya tiang-tiang lentera rotan di tepi padang menyala satu per satu."
+      },
+      {
+        "id": "sec-open-example",
+        "badge": "Pengayaan · Membaca Struktur",
+        "title": "Nyi Kembang Berkubang, Ki Lebak Tidak",
+        "analogy": "Esok harinya, Abah meminta Dede menyusun ulang papan untuk klaimnya, kali ini dengan aturan yang benar. “Ada yang berkubang” bertepi emas: Dede menamai badak itu Nyi Kembang. “Semua berkubang” bertepi nila: kali ini ia wajib memberi nama segar untuk pengecualiannya, dan ia memilih Ki Lebak. Keping emas “Nyi Kembang berkubang”, keping nila “Ki Lebak berkubang”. Tidak ada yang bertabrakan, dan tidak ada keping yang tersisa untuk diurai. Mereka membuka rekaman kamera minggu itu. Di satu klip, Nyi Kembang tenggelam setengah badan di lumpur Cigenter. Di klip lain, Ki Lebak merumput di tepi langkap, kering kerontang.",
+        "explanation": "Contoh di luar naskah, memakai aturan kuantor dari bab Tablo. Ambil kalimat $\\exists x\\, P(x) \\to \\forall x\\, P(x)$ dengan $P$ sebuah predikat satu tempat (x berkubang).\nBaris 1, asumsi $\\mathbb{F}(\\exists x\\, P(x) \\to \\forall x\\, P(x))$. $\\mathbb{F}{\\to}$ memberi baris 2 $\\mathbb{T}\\,\\exists x\\, P(x)$ dan baris 3 $\\mathbb{F}\\,\\forall x\\, P(x)$. $\\mathbb{T}{\\exists}$ pada baris 2 dengan nama segar $a$: baris 4 $\\mathbb{T}P(a)$. $\\mathbb{F}{\\forall}$ pada baris 3 dengan nama segar yang lain, $c$: baris 5 $\\mathbb{F}P(c)$. Tidak ada $\\mathbb{T}{\\forall}$ atau $\\mathbb{F}{\\exists}$ di cabang, jadi tak ada aturan yang tersisa. Cabangnya terbuka.\nBaca strukturnya: domain $|\\mathfrak{M}| = \\{\\alpha, \\gamma\\}$, dengan $a^{\\mathfrak{M}} = \\alpha$ dan $c^{\\mathfrak{M}} = \\gamma$; $P^{\\mathfrak{M}} = \\{\\alpha\\}$, sebab hanya $\\mathbb{T}P(a)$ yang ada. Periksa: $\\mathfrak{M} \\vDash \\exists x\\, P(x)$ karena $\\alpha \\in P^{\\mathfrak{M}}$, dan $\\mathfrak{M} \\nvDash \\forall x\\, P(x)$ karena $\\gamma \\notin P^{\\mathfrak{M}}$. Jadi $\\mathfrak{M} \\nvDash \\exists x\\, P(x) \\to \\forall x\\, P(x)$. Kalimat itu bukan kalimat valid, dan cabang terbuka menunjukkan dunianya.",
+        "formula": "\\mathbb{T}P(a),\\; \\mathbb{F}P(c) \\;\\leadsto\\; |\\mathfrak{M}| = \\{\\alpha, \\gamma\\},\\; a^{\\mathfrak{M}} = \\alpha,\\; c^{\\mathfrak{M}} = \\gamma,\\; P^{\\mathfrak{M}} = \\{\\alpha\\}",
+        "formulaCaption": "Dua nama segar, dua penghuni: struktur terkecil yang menggugurkan kalimat itu."
+      },
+      {
+        "id": "sec-infinite",
+        "badge": "Pengayaan · Cabang Tanpa Ujung",
+        "title": "Silsilah yang Tak Pernah Selesai",
+        "analogy": "Ratna menguji programnya dengan satu klaim yang tampak polos: “Setiap badak punya induk.” Program itu memberi Si Jejak Subuh sebuah induk dengan nama segar, Induk-1. Lalu klaim “setiap badak” dipakai untuk Induk-1, yang juga harus punya induk, Induk-2. Lalu Induk-3. Kipas laptop menderu. Abah Karta melirik deretan nama yang terus memanjang di layar. “Itu silsilah, Neng. Kalau tak ada badak pertama, silsilahnya tak akan selesai.”",
+        "explanation": "Pengayaan di luar naskah. Di logika proposisional, tablo yang diuraikan dengan tertib pasti berhenti, karena setiap aturan menurunkan kerumitan dan setiap formula cukup diuraikan sekali. Di orde pertama, keadaannya berubah.\nAmbil $\\mathbb{T}\\,\\forall x\\, \\exists y\\, R(x,y)$, dengan $R(x,y)$: y adalah induk dari x, dan misalkan konstanta $a$ sudah muncul. $\\mathbb{T}{\\forall}$ dengan $a$ memberi $\\mathbb{T}\\,\\exists y\\, R(a,y)$, lalu $\\mathbb{T}{\\exists}$ memberi $\\mathbb{T}R(a,b_1)$ dengan $b_1$ segar. Tetapi $b_1$ adalah term baru, dan syarat “semua aturan sudah diterapkan” menuntut $\\mathbb{T}{\\forall}$ dipakai juga untuk $b_1$, yang memunculkan $b_2$, dan seterusnya.\nCabang terbuka seperti ini tak berhingga panjangnya, dan struktur yang dibacanya juga tak berhingga. Ini salah satu wajah dari kenyataan yang dibuktikan Alonzo Church dan Alan Turing pada tahun 1936: tak ada prosedur mekanis yang selalu bisa memutuskan apakah sebuah kalimat orde pertama valid. Tablo selalu menemukan bukti bila buktinya ada, tetapi bila tidak ada, penelusurannya bisa tak pernah selesai.",
+        "formula": "\\mathbb{T}\\,\\forall x\\, \\exists y\\, R(x,y) \\;\\leadsto\\; \\mathbb{T}R(a,b_1) \\;\\leadsto\\; \\mathbb{T}R(b_1,b_2) \\;\\leadsto\\; \\mathbb{T}R(b_2,b_3) \\;\\leadsto\\; \\cdots",
+        "formulaCaption": "Nama segar memberi bahan baru bagi $\\mathbb{T}{\\forall}$, dan cabangnya tak pernah selesai."
+      },
+      {
+        "id": "sec-sequent",
+        "badge": "Tautan · Kalkulus Sekuen",
+        "title": "Laporan dan Rekaman, Dibaca dari Arah Berlawanan",
+        "analogy": "Ratna membuka catatan kalkulus sekuennya. Bukti di sana disusun dari sekuen yang paling sederhana di pucuk, turun ke kesimpulan di akar. Ia meletakkannya di samping papan Abah, lalu memutar catatan itu terbalik. “Bah, ini jalur yang sama. Laporan patroli ditulis dari kesimpulan turun ke jejak. Rekaman kamera dibaca dari jejak naik ke kesimpulan.” Ia juga melihat sesuatu yang lain: aturan sekuen yang menuntut nama segar ada dua, persis seperti di papan.",
+        "explanation": "Catatan kedua naskah: ada kaitan yang sangat dekat antara tablo dan kalkulus sekuen. Pada dasarnya, tablo tertutup adalah derivasi kalkulus sekuen yang dipadatkan dan ditulis terbalik.\nCara melihatnya: kumpulkan formula bertanda $\\mathbb{T}$ di sebuah cabang ke sisi kiri sekuen, dan formula bertanda $\\mathbb{F}$ ke sisi kanan. Setiap cabang berpadanan dengan sebuah sekuen, dan cabang tertutup berpadanan dengan sekuen awal yang punya kalimat sama di kedua sisi.\nPengayaan khusus orde pertama: padanan itu juga berlaku untuk kuantor. $\\mathbb{T}{\\forall}$ berpadanan dengan aturan $\\forall$ di kiri, $\\mathbb{F}{\\exists}$ dengan $\\exists$ di kanan, keduanya tanpa syarat. $\\mathbb{F}{\\forall}$ berpadanan dengan $\\forall$ di kanan dan $\\mathbb{T}{\\exists}$ dengan $\\exists$ di kiri, dan keduanya, di kalkulus sekuen juga, tunduk pada syarat variabel eigen. Syarat yang sama, dibaca dari arah berlawanan.",
+        "formula": "\\mathbb{T} \\text{ di kiri}, \\; \\mathbb{F} \\text{ di kanan}: \\quad \\mathbb{F}{\\forall} \\leftrightarrow \\forall\\mathrm{R}, \\;\\; \\mathbb{T}{\\exists} \\leftrightarrow \\exists\\mathrm{L} \\;\\; (\\text{bervariabel eigen})",
+        "formulaCaption": "Dibaca dari atas ke bawah, tablo menelusuri derivasi sekuen dari akar ke pucuk."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Bila Semua Berkubang, Ada yang Berkubang",
+        "analogy": "Sebelum Ratna kembali ke Labuan, Dede memberinya teka-teki balasan. “Bila semua badak berkubang di Cigenter, maka ada badak yang berkubang di sana. Coba buntukan, Teh. Tapi tidak boleh pakai nama segar.” Ratna menggantung keping nila, menghitung berapa keping yang ia perlukan, dan tersenyum. Satu nama sudah cukup.",
+        "explanation": "Latihan di luar naskah. Tunjukkan $\\vdash \\forall x\\, \\varphi(x) \\to \\exists x\\, \\varphi(x)$.\nJawaban: Baris 1, asumsi $\\mathbb{F}(\\forall x\\, \\varphi(x) \\to \\exists x\\, \\varphi(x))$. $\\mathbb{F}{\\to}$ memberi baris 2 $\\mathbb{T}\\,\\forall x\\, \\varphi(x)$ dan baris 3 $\\mathbb{F}\\,\\exists x\\, \\varphi(x)$. Keduanya aturan tak bersyarat, jadi pakai satu konstanta $a$ untuk keduanya: $\\mathbb{T}{\\forall}$ memberi baris 4 $\\mathbb{T}\\varphi(a)$, $\\mathbb{F}{\\exists}$ memberi baris 5 $\\mathbb{F}\\varphi(a)$. Tertutup. Catatan: teorema ini bergantung pada kenyataan bahwa domain setiap struktur tak kosong.\nLatihan kedua: tunjukkan $\\{\\forall x\\,(\\varphi(x) \\land \\psi(x))\\} \\vdash \\forall x\\, \\varphi(x)$. Jawaban: asumsi $\\mathbb{F}\\,\\forall x\\, \\varphi(x)$ dan $\\mathbb{T}\\,\\forall x\\,(\\varphi(x) \\land \\psi(x))$. Kerjakan dulu aturan bersyarat: $\\mathbb{F}{\\forall}$ dengan $a$ segar memberi $\\mathbb{F}\\varphi(a)$. Lalu $\\mathbb{T}{\\forall}$ dengan $a$ memberi $\\mathbb{T}(\\varphi(a) \\land \\psi(a))$, dan $\\mathbb{T}{\\land}$ memberi $\\mathbb{T}\\varphi(a)$. Tertutup.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}(\\forall x\\, \\varphi(x) \\to \\exists x\\, \\varphi(x)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\, \\varphi(x) & \\mathbb{F}{\\to}\\; 1 \\\\ 3. & \\mathbb{F}\\,\\exists x\\, \\varphi(x) & \\mathbb{F}{\\to}\\; 1 \\\\ 4. & \\mathbb{T}\\varphi(a) & \\mathbb{T}{\\forall}\\; 2 \\\\ 5. & \\mathbb{F}\\varphi(a) & \\mathbb{F}{\\exists}\\; 3 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Satu konstanta untuk dua aturan tak bersyarat, lalu cabangnya tertutup."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Dari Pos Jaga ke Padang Cidaon",
+        "analogy": "Pada senja terakhir, Ratna berdiri di tepi Padang Cidaon. Kawanan banteng merumput di hamparan rumput, seekor merak hijau melintas, dan di tepi padang tiang-tiang lentera anyaman rotan yang ia pasang bersama ibu-ibu penganyam dari Taman Jaya mulai menyala satu per satu: emas bila seekor penghuni bernama lewat, dan setiap kali muncul jejak yang belum dikenal, sebuah simpul baru diikat dan sebuah lentera baru dinyalakan. Di ujung tanjung, mercusuar Tanjung Layar berkedip. Ratna teringat semester lalu, ketika ia hanya menimbang benar dan salah. Sekarang ia menimbang siapa.",
+        "explanation": "Topik ini hanya sekilas. Kita sudah belajar bahan dasar tablo orde pertama: formula bertanda yang isinya kalimat, pohon yang bercabang ke bawah, aturan yang menuju subformula langsung atau instans substitusi, tablo tertutup, definisi $\\Gamma \\vdash \\varphi$ dan ketidakkonsistenan, serta kaitan tablo dengan struktur dan kalkulus sekuen. Sebagai pengayaan, kita juga melihat empat aturan kuantor dan syarat variabel eigen.\nYang belum kita pelajari: daftar lengkap aturan untuk semua penghubung dan kuantor, aturan untuk identitas $=$, bukti bahwa tablo sehat, yaitu bahwa tablo tertutup menjamin $\\Gamma \\vDash \\varphi$, dan bukti bahwa tablo lengkap, yaitu bahwa setiap $\\Gamma \\vDash \\varphi$ punya tablo tertutup. Semuanya menunggu di bab Tablo Orde Pertama dan bab Teorema Kelengkapan.\nTopik berikutnya di bab ini memperkenalkan sistem derivasi aksiomatik untuk logika orde pertama, yang paling tua dan bentuknya paling berbeda dari tablo: bukan pohon, melainkan deretan baris.",
+        "formula": "\\text{tablo: } \\vdash \\text{ lewat sanggahan} \\qquad \\text{harapan: } \\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Kesehatan dan kelengkapan tablo orde pertama dibuktikan di bab-bab berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Si Jejak Subuh",
+    "subtitle": "Sebuah cerpen tentang pelacak badak tua yang tak mau meminjam nama, analis kamera jebak yang menemukan tablo orde pertama di sebuah papan keping, dan lentera-lentera anyaman di Padang Cidaon yang menyala setiap kali seekor penghuni diberi nama",
+    "setting": "Taman Nasional Ujung Kulon di ujung barat Pulau Jawa, Kabupaten Pandeglang, Banten, pada musim kemarau: Kampung Taman Jaya dan pos jaganya yang berdinding papan, hutan dataran rendah yang dirambah palem langkap, kubangan lumpur di hulu Sungai Cigenter, dermaga kecil Pulau Handeuleum dan kano yang menyusuri sungai, kamera jebak yang terikat tali rotan di batang pohon, Padang Cidaon dengan kawanan banteng dan merak hijau, mercusuar Tanjung Layar di ujung tanjung, dan Selat Sunda dengan Anak Krakatau di cakrawala; di akhir cerita, tiang-tiang lentera anyaman rotan dan pandan bermata kamera yang dirakit bersama para penganyam Taman Jaya",
+    "backgroundImage": "/images/sekilas-tablo-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Ojek dari Labuan menurunkan Ratna di ujung jalan Kampung Taman Jaya ketika matahari kemarau sudah tinggi dan debu jalan menempel di sepatunya. Di ranselnya ada laptop, sebungkus emping melinjo titipan ibunya untuk orang-orang pos, dan satu tugas kuliah yang belum selesai: “Bangun tablo tertutup untuk menunjukkan bahwa ∃x ¬φ(x) → ¬∀x φ(x) adalah teorema.” Semester lalu ia sudah lancar membuat tablo untuk logika proposisional. Kali ini ada “semua” dan “ada”, dan setiap kali ia mencoba, ia tersandung pada pertanyaan yang sama: kalau ada sesuatu, sesuatu itu siapa? Di depan pos jaga taman nasional, seorang lelaki tua berkulit legam sedang mengasah golok. Itulah Abah Karta, pelacak badak yang sudah puluhan tahun ikut patroli perlindungan badak Jawa, orang yang kata semua petugas bisa mengenali seekor badak dari cara ia mematahkan ranting.",
+      "Pos jaga itu berdinding papan dan beratap seng, dan di dinding dalamnya tergantung sesuatu yang membuat Ratna lupa melepas ransel. Sebuah papan kayu lebar penuh pasak, dan di setiap pasak tergantung sekeping kayu ketapang. Setiap keping bertuliskan kapur dan bertepi warna, emas atau nila. Keping-keping di baris atas berdiri sendiri. Keping di bawahnya disambung ke keping di atasnya dengan tali ijuk, kadang lurus, kadang bercabang. “Tepi emas artinya Abah anggap benar,” kata Abah Karta tanpa ditanya. “Tepi nila artinya Abah anggap salah, untuk diuji.” Ratna membaca satu keping: “Semua badak yang berkubang di Cigenter terekam kamera b.” Ia membaca keping lain, dan lain lagi. Tak satu pun yang setengah jadi. Tak ada keping bertuliskan “ia berkubang” tanpa jelas siapa “ia”. Ratna teringat kalimat pertama di catatan kuliahnya: di logika orde pertama, formula bertanda selalu memuat kalimat, formula tanpa variabel bebas.",
+      "Sore itu Abah mengajaknya masuk hutan. Hutan Ujung Kulon tumbuh kembali setelah tsunami letusan Krakatau tahun 1883 menyapu pesisirnya, dan kini di banyak tempat ia dirambah palem langkap yang rapat, yang menaungi tanaman pakan badak sampai mati. Di dalam hutan itulah tinggal badak Jawa, badak bercula satu yang jumlahnya di seluruh dunia kurang dari seratus ekor, dan hanya di sini. “Neng jangan berharap melihatnya,” kata Abah. “Abah sendiri bisa setahun tidak melihat badak dengan mata kepala. Yang kita lihat jejaknya, bekas kubangannya, rekaman kameranya. Jadi kerja kita bukan melihat badak. Kerja kita menimbang klaim tentang badak.” Ia menunjuk kamera jebak yang terikat tali rotan di sebatang pohon, menghadap kubangan lumpur yang sudah retak di tepinya.",
+      "Kembali di pos, Abah menunjukkan cara papannya bekerja. Di bawah keping emas “semua badak yang berkubang di Cigenter terekam kamera b” tergantung dua keping turunan: “bila Ki Lebak berkubang di Cigenter, Ki Lebak terekam kamera b” dan yang sama untuk Nyi Kembang. Ki Lebak adalah jantan tua yang culanya pendek dan tumpul; Nyi Kembang betina dengan lipatan kulit leher yang khas. “Keping ‘semua’ tidak pernah habis,” kata Abah. “Boleh dipakai untuk badak bernama siapa saja, berapa kali saja. Makanya tidak Abah coret.” Ratna menulis di bukunya: aturan 𝕋∀, dari 𝕋∀x φ(x) boleh diturunkan 𝕋φ(t) untuk term tertutup apa saja. Klaim tentang semua badak selalu turun menjadi klaim tentang seekor badak yang bernama.",
+      "Subuh berikutnya, tim jejak pulang membawa kabar: tapak tiga jari yang masih basah di tepi kubangan di hulu Cigenter. Dede, polisi hutan muda yang baru setahun bertugas, langsung berseru, “Itu Ki Lebak, Bah! Dia memang suka ke sana.” Abah Karta mengangkat tangan. “Yang kita tahu cuma satu: ada badak lewat sana. Siapa, kita belum tahu.” Ia mengambil keping ketapang yang masih polos, menulis sebuah nama yang belum pernah ada di papan itu, Si Jejak Subuh, dan menggantungnya bertepi emas. “Selama belum ada bukti, ia bukan Ki Lebak, bukan Nyi Kembang. Kalau kita pinjam nama yang sudah ada, kita diam-diam menambah kabar yang tidak pernah kita terima.” Ratna menulis dengan huruf besar di bukunya: nama segar. Variabel eigen. Konstanta yang belum muncul di mana pun pada cabang di atasnya.",
+      "Dede tidak puas. Ia punya klaim kesayangan yang sering ia ucapkan di warung kopi: “Kalau ada badak yang berkubang di Cigenter, semua badak berkubang di sana.” Ia menggantungnya bertepi nila dan memecahnya: emas untuk “ada yang berkubang”, nila untuk “semua berkubang”. Badak yang berkubang ia namai Nyi Kembang. Lalu untuk pengecualian dari “semua berkubang”, ia memakai Nyi Kembang lagi, karena malas mencari nama. Keping emas “Nyi Kembang berkubang” dan keping nila “Nyi Kembang berkubang” kini bergantung di jalur yang sama. “Buntu! Terbukti!” Abah Karta tidak tersenyum. “Kau menyuruh badak yang berkubang menjadi badak yang tidak berkubang. Tentu buntu. Buntunya buatanmu sendiri.” Ratna mencatat: tanpa syarat variabel eigen, tablo bisa tertutup untuk ∃x φ(x) → ∀x φ(x), kalimat yang tidak valid. Syarat itu ada supaya sistemnya sehat.",
+      "Malam itu, di bawah lampu teplok, Ratna akhirnya mengerjakan tugasnya. Ia menggantung klaimnya bertepi nila: bila ada badak yang tidak berkubang di Cigenter, maka tidak semua badak berkubang di sana. Jika-maka yang salah memberinya dua keping: emas untuk “ada yang tidak berkubang”, nila untuk “tidak semua berkubang”. Abah menunjuk keping emas itu lebih dulu. “Yang ‘ada’ duluan. Kasih nama segar, mumpung papannya masih bersih.” Ratna menamainya Si Jejak Subuh: Si Jejak Subuh tidak berkubang. Keping nila “tidak semua berkubang” ia balik menjadi emas “semua berkubang”, dan keping emas “Si Jejak Subuh tidak berkubang” ia balik menjadi nila “Si Jejak Subuh berkubang”. Lalu keping “semua berkubang” ia pakai untuk Si Jejak Subuh. Emas dan nila untuk kalimat yang sama. Tujuh keping, satu jalur, buntu. Ia menyalinnya dengan lambang: 𝔽(∃x ¬φ(x) → ¬∀x φ(x)), lalu 𝕋∃x ¬φ(x) dan 𝔽¬∀x φ(x), lalu 𝕋¬φ(a), 𝕋∀x φ(x), 𝔽φ(a), 𝕋φ(a), dan tanda silang dalam lingkaran.",
+      "“Kenapa harus yang ‘ada’ duluan, Bah?” tanya Ratna. Abah menggaruk kepalanya. “Coba kalau terbalik. Kau pakai keping ‘semua’ dulu untuk Ki Lebak. Lalu keping ‘ada’ harus dapat nama segar. Ki Lebak sudah dipakai, jadi tidak boleh. Kau kasih nama lain, dan dua keping itu bicara tentang dua badak yang berbeda. Tidak akan pernah bertabrakan.” Ratna mengangguk pelan. Aturan yang menuntut nama segar dikerjakan lebih dulu, supaya ia berada tinggi di papan, dan aturan yang bebas memilih nama datang sesudahnya, memakai nama yang sudah ada. Di luar, jangkrik berbunyi dan angin dari Selat Sunda membawa bau garam.",
+      "Esoknya kepala resor datang dengan pertanyaan dari kantor balai: dari catatan patroli bulan ini, bisakah dipastikan ada badak yang terekam kamera di kubangan Cigenter? Abah dan Ratna menyusun papannya bersama. Bekal pertama, emas: ada badak yang membawa anak dan berkubang di Cigenter. Bekal kedua, emas: semua yang berkubang di Cigenter terekam kamera b. Klaim yang diuji, nila: ada yang terekam kamera b. Ratna hendak menamai induk badak itu b. “Jangan b, Teh,” sela Dede. “b itu kameranya.” Ratna tertawa dan memakai nama lain, Si Induk. Keping nila “ada yang terekam” dan keping emas “semua yang berkubang terekam” ia pakai untuk Si Induk. Satu keping jika-maka membelah jalur: Si Induk tidak berkubang, atau Si Induk terekam. Jalur kiri bertabrakan dengan “Si Induk berkubang”, jalur kanan dengan “Si Induk tidak terekam”. Dua jalur, dua kali buntu.",
+      "Siang itu mereka mendayung kano dari dermaga Pulau Handeuleum menyusuri Sungai Cigenter, di bawah lengkung pohon-pohon yang akarnya mencelup ke air tawar yang tenang. Di hulu, Dede memanjat ke kamera b dan menukar kartu memorinya. Di layar laptop yang ditutup jaket supaya tak silau, Ratna memutar rekaman tiga malam terakhir. Pada malam kedua, seekor badak betina melangkah pelan ke kubangan, dan di belakangnya, nyaris tersembunyi oleh lumpur, seekor anak badak kecil. Kepala resor mendapat jawabannya. Ratna mendapat sesuatu yang lain: kepastian bahwa papan itu tidak mengarang. Ia tidak perlu tahu siapa induk itu untuk tahu bahwa kamera b pasti merekam sesuatu.",
+      "Sore harinya radio di pos berbunyi dua kali. Laporan pertama dari tim kamera: “Semua badak di blok selatan sudah terekam bulan ini.” Laporan kedua dari tim jejak: “Ada badak di blok selatan yang belum terekam bulan ini.” Abah menggantung keduanya bertepi emas, sebab keduanya laporan resmi. Badak yang belum terekam ia beri nama segar, Si Jejak Sore. Laporan pertama ia pakai untuk Si Jejak Sore: sudah terekam. Laporan kedua bilang belum. “Tidak ada satu keping nila pun di sini,” kata Abah, “tapi jalurnya buntu juga. Dua laporan ini tidak bisa dipercaya bersama-sama. Salah satunya harus dicek ulang.” Ratna menulis: himpunan yang tak konsisten, anggota-anggotanya saja, semuanya bertanda benar, sudah cukup untuk menutup setiap cabang.",
+      "Abah meminta Dede menyusun ulang klaim kesayangannya, kali ini dengan aturan yang benar. Badak yang berkubang dinamai Nyi Kembang. Untuk pengecualian dari “semua berkubang”, Dede wajib memakai nama yang belum ada; ia memilih Ki Lebak. Keping emas “Nyi Kembang berkubang”, keping nila “Ki Lebak berkubang”. Tak ada yang bertabrakan, dan tak ada keping yang tersisa untuk diurai. “Jalurnya terbuka, Bah,” kata Dede, sedikit malu. “Bagus,” jawab Abah. “Jalur terbuka itu menggambar sebuah tempat. Dua badak. Yang satu berkubang, yang satu tidak. Di tempat seperti itu, klaimmu gugur.” Mereka membuka rekaman minggu itu, dan tempat itu memang ada: di satu klip Nyi Kembang tenggelam setengah badan di lumpur, di klip lain Ki Lebak merumput di tepi langkap, kering kerontang. Ratna menulis: domain dua penghuni, a menunjuk yang satu, c menunjuk yang lain, P berlaku untuk yang pertama saja. Sebuah struktur, dipungut dari cabang terbuka.",
+      "Malamnya Ratna menulis program yang meniru papan Abah: ambil keping yang belum diurai, terapkan aturannya, beri nama segar bila perlu, tambah atau belah, cari pasangan serasi, ulangi. Untuk klaim pendek, papannya selesai dalam sekejap. Lalu ia mencoba satu klaim yang tampak polos: “Setiap badak punya induk.” Program itu memberi Si Jejak Subuh seekor induk bernama segar, Induk-1. Klaim “setiap badak” lalu dipakai untuk Induk-1, yang juga harus punya induk, Induk-2, lalu Induk-3, dan kipas laptop mulai menderu. Abah, yang terbangun oleh suaranya, melirik deretan nama yang terus memanjang. “Itu silsilah, Neng. Kalau tak ada badak pertama, silsilahnya tak akan selesai.” Ratna menghentikan programnya dan menulis: di orde pertama, cabang bisa tak berhingga. Tablo selalu menemukan bukti bila buktinya ada, tetapi tak selalu bisa berkata bahwa buktinya tak ada.",
+      "Tiga hari kemudian, rekaman kamera di hulu Cigenter akhirnya menjawab teka-teki Si Jejak Subuh. Seekor badak muda, culanya baru sebesar ibu jari, dengan sobekan kecil di telinga kiri, melangkah di depan kamera pada pukul empat subuh. Tim identifikasi mencocokkannya dengan seluruh arsip. Ia bukan Ki Lebak. Ia bukan siapa pun yang pernah tercatat. Seekor badak yang belum pernah terekam, kemungkinan lahir dua atau tiga tahun lalu. Dede menatap layar lama sekali. “Untung Abah tidak membiarkan saya menyebutnya Ki Lebak.” Abah hanya mengangguk. Nama segar itu ternyata bukan sekadar sopan santun di papan. Ia satu-satunya cara jujur untuk menyebut yang belum dikenal.",
+      "Di malam terakhir, Ratna bertanya dari mana Abah belajar menamai jejak. “Dari dua pelacak tua,” jawabnya, “satu dari kampung di utara, satu dari selatan. Mereka tidak saling kenal, tapi caranya mirip. Lalu ada petugas muda yang merapikannya: dua warna keping saja, aturan di selembar kertas.” Ratna tersenyum: Beth dan Hintikka menemukan tablo secara terpisah pada tahun 1950-an, lalu Smullyan menyederhanakan dan mempopulerkannya. Lalu ia membuka catatan kalkulus sekuennya, meletakkannya di samping foto papan, dan memutarnya terbalik. Jalur yang sama, dibaca dari arah berlawanan. Keping emas di kiri, keping nila di kanan. Dan dua aturan sekuen yang menuntut nama segar ternyata berpadanan tepat dengan dua aturan papan yang menuntut nama segar.",
+      "Bulan berikutnya, Ratna kembali ke Ujung Kulon membawa rangkaian kecil kamera dan lampu. Bersama Ceu Imas dan ibu-ibu penganyam Taman Jaya, ia merakit tiang-tiang lentera dari rotan dan pandan yang dianyam rapat, masing-masing bermata satu kamera kecil, dan memasangnya di tepi Padang Cidaon, padang penggembalaan tempat kawanan banteng merumput dan merak hijau melintas. Setiap lentera menyala emas ketika seekor penghuni yang bernama lewat di depannya. Setiap kali muncul penghuni yang belum dikenal, sebuah simpul anyaman baru diikat di tiang terdekat, sebuah nama segar dicatat, dan satu lentera lagi dinyalakan. Pada senja pertama, dari mercusuar Tanjung Layar, padang itu tampak seperti dataran yang penuh makhluk, tempat “semua” dan “ada” bisa dilihat dengan mata. Ratna memotretnya untuk Abah dengan satu kalimat: “Yang belum dikenal sudah dapat nama, Bah. Yang sudah bernama tetap dihitung.”"
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/sekilas-tablo-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Abah Karta berjongkok di tepi kubangan lumpur di hulu Cigenter, menunjuk tapak tiga jari yang masih basah, sementara Ratna memegang sekeping ketapang yang masih polos dan Dede berdiri di belakang mereka dengan senter kepala yang belum dimatikan.",
+        "quote": "Yang belum dikenal jangan dipinjami nama orang lain."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/sekilas-tablo-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Tiga wajah diterangi layar laptop di pos jaga: di satu klip seekor badak tenggelam setengah badan di kubangan, di klip lain seekor badak merumput di tepi rumpun langkap, dan di dinding belakang papan keping bercabang dengan satu jalur yang tak berujung ranting melintang.",
+        "quote": "Jalur yang terbuka menggambar sebuah tempat."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Keping ketapang bertepi emas atau nila, masing-masing memuat klaim yang utuh",
+        "texConcept": "Formula bertanda berisi kalimat",
+        "formula": "\\mathbb{T}\\varphi, \\; \\mathbb{F}\\varphi \\quad (\\varphi \\text{ kalimat})",
+        "explanation": "Tablo bekerja dengan pasangan tanda nilai kebenaran dan kalimat; di orde pertama isinya selalu formula tanpa variabel bebas."
+      },
+      {
+        "storyElement": "Tak ada keping bertuliskan “ia berkubang” tanpa jelas siapa “ia”",
+        "texConcept": "Formula dengan variabel bebas tak bisa ditandai",
+        "formula": "\\mathbb{T}\\,K(x) \\;\\times",
+        "explanation": "Formula dengan variabel bebas tidak punya nilai kebenaran yang pasti di sebuah struktur tanpa penugasan, jadi tidak muncul di tablo."
+      },
+      {
+        "storyElement": "Keping-keping di baris atas papan yang berdiri sendiri",
+        "texConcept": "Asumsi tablo",
+        "formula": "\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}",
+        "explanation": "Tablo dimulai dengan sejumlah formula bertanda yang ditulis tanpa perlu dibenarkan aturan."
+      },
+      {
+        "storyElement": "Tali ijuk yang menyambung setiap keping ke satu keping di atasnya, kadang lurus, kadang bercabang",
+        "texConcept": "Pohon yang bercabang ke bawah; aturan yang menambah atau membelah",
+        "explanation": "Setiap formula di bawah asumsi lahir dari satu formula di atasnya lewat satu aturan, yang memanjangkan cabang atau membelahnya."
+      },
+      {
+        "storyElement": "Keping “semua badak yang berkubang terekam” dipakai untuk Ki Lebak dan Nyi Kembang",
+        "texConcept": "Instans substitusi dan aturan $\\mathbb{T}{\\forall}$ (pengayaan)",
+        "formula": "\\mathbb{T}\\,\\forall x\\, \\varphi(x) \\leadsto \\mathbb{T}\\varphi(t)",
+        "explanation": "Aturan kuantor menghasilkan instans substitusi; $\\mathbb{T}{\\forall}$ boleh memakai term tertutup apa saja, berkali-kali."
+      },
+      {
+        "storyElement": "Keping “semua” tidak pernah dicoret",
+        "texConcept": "Baris $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ tidak dicentang",
+        "explanation": "Kedua aturan tak bersyarat itu mungkin perlu diterapkan lagi dengan term lain, jadi baris asalnya tidak dianggap selesai."
+      },
+      {
+        "storyElement": "Tapak tiga jari di hulu Cigenter diberi nama Si Jejak Subuh, bukan Ki Lebak",
+        "texConcept": "Aturan $\\mathbb{T}{\\exists}$ dan variabel eigen (pengayaan)",
+        "formula": "\\mathbb{T}\\,\\exists x\\, \\varphi(x) \\leadsto \\mathbb{T}\\varphi(a), \\; a \\text{ segar}",
+        "explanation": "Penghuni yang keberadaannya diketahui tetapi identitasnya tidak diberi konstanta yang belum muncul di cabang."
+      },
+      {
+        "storyElement": "Dede memakai nama Nyi Kembang dua kali dan mendapat buntu yang palsu",
+        "texConcept": "Pelanggaran syarat variabel eigen",
+        "formula": "\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x) \\text{ tidak valid}",
+        "explanation": "Tanpa syarat variabel eigen, tablo tertutup bisa dibuat untuk kalimat yang tidak valid; syarat itu menjaga kesehatan sistem."
+      },
+      {
+        "storyElement": "Tugas Ratna: tujuh keping, satu jalur, buntu",
+        "texConcept": "Contoh: $\\vdash \\exists x\\, \\lnot\\varphi(x) \\to \\lnot\\forall x\\, \\varphi(x)$",
+        "formula": "\\mathbb{T}\\lnot\\varphi(a), \\ldots, \\mathbb{F}\\varphi(a), \\mathbb{T}\\varphi(a) \\;\\otimes",
+        "explanation": "Nama segar untuk $\\mathbb{T}{\\exists}$ lebih dulu, lalu $\\mathbb{T}{\\forall}$ memakai nama yang sama, dan cabangnya tertutup."
+      },
+      {
+        "storyElement": "“Kenapa harus yang ‘ada’ duluan, Bah?”",
+        "texConcept": "Dahulukan aturan yang tunduk pada syarat variabel eigen",
+        "explanation": "Bila aturan bersyarat dikerjakan belakangan, nama yang diperlukan sudah terpakai dan instans-instansnya tak pernah bertemu."
+      },
+      {
+        "storyElement": "“Jangan b, Teh. b itu kameranya.”",
+        "texConcept": "Nama segar harus berbeda dari konstanta di asumsi",
+        "formula": "\\mathbb{T}\\,\\exists x\\,(\\varphi(x) \\land \\psi(x)) \\leadsto \\mathbb{T}(\\varphi(a) \\land \\psi(a)), \\; a \\neq b",
+        "explanation": "Karena $b$ sudah muncul di asumsi, $\\mathbb{T}{\\exists}$ harus memakai konstanta lain."
+      },
+      {
+        "storyElement": "Papan untuk kepala resor: dua jalur, dua kali buntu",
+        "texConcept": "Contoh tiga asumsi dan definisi $\\Gamma \\vdash \\varphi$",
+        "formula": "\\{\\exists x\\,(\\varphi(x) \\land \\psi(x)), \\forall x\\,(\\psi(x) \\to \\chi(x,b))\\} \\vdash \\exists x\\, \\chi(x,b)",
+        "explanation": "Kesimpulan bertanda salah, dua premis bertanda benar, dan setiap cabang tertutup."
+      },
+      {
+        "storyElement": "Dua laporan radio, keduanya digantung bertepi emas",
+        "texConcept": "Himpunan tak konsisten",
+        "formula": "\\{\\mathbb{T}\\,\\forall x\\, R(x), \\mathbb{T}\\,\\exists x\\, \\lnot R(x)\\} \\text{ tertutup}",
+        "explanation": "Anggota himpunan saja, semuanya bertanda benar, sudah menutup setiap cabang."
+      },
+      {
+        "storyElement": "Nyi Kembang di lumpur, Ki Lebak kering di tepi langkap",
+        "texConcept": "Struktur yang dibaca dari cabang terbuka",
+        "formula": "|\\mathfrak{M}| = \\{\\alpha, \\gamma\\}, \\; P^{\\mathfrak{M}} = \\{\\alpha\\}",
+        "explanation": "Dari cabang terbuka yang lengkap terbaca sebuah struktur yang memenuhi semua formula bertanda di cabang itu."
+      },
+      {
+        "storyElement": "Program Ratna yang selesai sekejap tetapi papannya sepanjang dinding",
+        "texConcept": "Tablo sistematis tetapi sulit dibaca",
+        "explanation": "Membangun tablo adalah prosedur sistematis yang mudah diprogram, tetapi kaitannya dengan bukti sering sulit dilihat."
+      },
+      {
+        "storyElement": "“Setiap badak punya induk”: Induk-1, Induk-2, Induk-3, tanpa akhir",
+        "texConcept": "Cabang tak berhingga (pengayaan)",
+        "formula": "\\mathbb{T}\\,\\forall x\\, \\exists y\\, R(x,y) \\leadsto \\mathbb{T}R(a,b_1) \\leadsto \\mathbb{T}R(b_1,b_2) \\leadsto \\cdots",
+        "explanation": "Di orde pertama, nama segar memberi bahan baru bagi $\\mathbb{T}{\\forall}$, sehingga cabang terbuka bisa tak pernah selesai."
+      },
+      {
+        "storyElement": "Si Jejak Subuh ternyata badak muda yang belum pernah tercatat",
+        "texConcept": "Mengapa nama segar jujur",
+        "explanation": "Konstanta segar tidak membawa keterangan apa pun tentang penghuninya; ia bisa saja menunjuk penghuni yang sama sekali baru."
+      },
+      {
+        "storyElement": "Dua pelacak tua yang tak saling kenal, lalu petugas muda yang merapikan",
+        "texConcept": "Sejarah: Beth dan Hintikka, lalu Smullyan",
+        "explanation": "Tablo ditemukan terpisah oleh Beth dan Hintikka pada tahun 1950-an, lalu disederhanakan dan dipopulerkan oleh Smullyan."
+      },
+      {
+        "storyElement": "Catatan sekuen yang diputar terbalik di samping foto papan",
+        "texConcept": "Tablo tertutup sebagai derivasi sekuen terbalik",
+        "formula": "\\mathbb{T} \\text{ di kiri}, \\; \\mathbb{F} \\text{ di kanan}",
+        "explanation": "Pada dasarnya, tablo tertutup adalah derivasi kalkulus sekuen yang dipadatkan dan ditulis terbalik; aturan bervariabel eigen berpadanan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Cula dan Nama yang Masih Baru",
+    "subtitle": "Dongeng ceria tentang anak badak yang ingin tahu, kubangan ajaib yang lumpurnya bisa berkilau emas atau biru nila, dan Nini Merak yang mengajarinya memberi nama baru pada yang belum dikenal",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Kubangan yang Bisa Berkilau",
+        "text": "Di ujung barat Pulau Jawa ada sebuah padang rumput, dan di tepinya ada kubangan ajaib. Kalau ada yang berbisik benar di dekatnya, lumpurnya berkilau emas. Kalau ada yang berbisik salah, lumpurnya berkilau biru nila. Di sana tinggal Si Cula, anak badak bercula satu yang senang bertanya. Sore itu Pak Banteng berkata, “Semua anak banteng sudah pulang ke padang!” Si Cula ingin tahu: benarkah semuanya?",
+        "image": "/images/sekilas-tablo-orde-pertama/fabel-1.webp",
+        "parentTip": "Kalimat dengan kata “semua” berbicara tentang setiap anggota sebuah kelompok, bukan hanya satu. Tanyakan kepada anak: kalau ibu bilang “semua mainan sudah dibereskan”, berapa mainan yang harus diperiksa?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Nini Merak Punya Cara",
+        "text": "Nini Merak, burung tua berbulu hijau berkilau, membentangkan ekornya. “Mau tahu kabar itu pasti benar? Bisikkan bahwa kabar itu salah, lalu lihat ke mana ia membawamu.” Si Cula berbisik, “Ada anak banteng yang belum pulang.” Lumpur di depannya berkilau biru nila. “Kalau ada yang belum pulang,” tanya Si Cula, “siapa dia?”",
+        "image": "/images/sekilas-tablo-orde-pertama/fabel-2.webp",
+        "parentTip": "Untuk memastikan sesuatu benar, kadang kita pura-pura menganggapnya salah dulu. Kalau “semua sudah pulang” salah, berarti ada setidaknya satu yang belum pulang. Ajak anak menebak: apa lawan dari “semua sudah pulang”?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Nama yang Masih Baru",
+        "text": "“Aku tahu! Pasti Si Belang, temanku,” seru Si Cula. Nini Merak menggeleng pelan. “Kita belum tahu siapa dia. Jangan pinjam nama temanmu. Beri dia nama yang masih baru, yang belum dipakai siapa pun.” Si Cula berpikir, lalu berkata, “Namanya Si Entah.” Nini Merak tersenyum. “Bagus. Sekarang kita cari tahu tentang Si Entah.”",
+        "image": "/images/sekilas-tablo-orde-pertama/fabel-3.webp",
+        "parentTip": "Memberi nama baru untuk yang belum dikenal menjaga kita supaya tidak mengarang. Dalam matematika, ini disebut memakai nama yang segar. Tanyakan: kenapa tidak boleh langsung menyebut Si Belang?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Lonceng Kayu Semua Anak Banteng",
+        "text": "Pak Banteng berkata, “Semua anak banteng di padang ini memakai lonceng kayu, dan semua lonceng sudah kudengar berbunyi di kandang.” Nini Merak berkata, “Kalau itu benar untuk semua, berarti benar juga untuk Si Entah. Lonceng Si Entah sudah berbunyi di kandang.” Lumpur berkilau emas di satu sisi, biru nila di sisi lain, tentang Si Entah yang sama. Tumbuhlah semak langkap yang menutup jalan. Buntu!",
+        "image": "/images/sekilas-tablo-orde-pertama/fabel-4.webp",
+        "parentTip": "Yang benar untuk semua, benar juga untuk setiap yang punya nama, termasuk yang baru saja diberi nama. Si Entah tidak bisa sudah pulang sekaligus belum pulang, jadi jalan itu buntu."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Padang yang Penuh Cahaya",
+        "text": "“Bisikan ‘ada yang belum pulang’ tidak punya jalan,” kata Nini Merak. “Jadi semua anak banteng memang sudah pulang!” Si Cula berlari ke tepi padang. Di sana, di bawah bintang-bintang, semua anak banteng berbaring bersama induknya, lonceng kayu di leher mereka berdenting pelan. Si Cula mendengus gembira, dan kubangan di belakangnya berkilau emas.",
+        "image": "/images/sekilas-tablo-orde-pertama/fabel-5.webp",
+        "parentTip": "Kalau menganggap sesuatu salah selalu membawa ke jalan buntu, berarti sesuatu itu benar. Si Cula dalam cerita ini adalah badak Jawa, badak bercula satu yang hanya hidup di Taman Nasional Ujung Kulon, Banten."
+      }
+    ],
+    "moral": "Kalau kamu belum tahu siapa seseorang, jangan langsung menyebutnya dengan nama temanmu. Beri dia nama yang masih baru, lalu pakai yang kamu tahu tentang semua untuk dia juga. Dengan begitu kamu tidak mengarang, dan kalau semua jalan buntu, kamu boleh yakin."
+  },
+  "poem": {
+    "title": "Kinanti Keping di Pos Jaga",
+    "subtitle": "Sepuluh bait pupuh Kinanti tentang klaim yang diberi tanda, nama segar untuk jejak yang belum dikenal, jalur yang buntu dan yang terbuka, dan lentera-lentera di Padang Cidaon",
+    "image": "/images/sekilas-tablo-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di Ujung Kulon berkabut,",
+          "badak bersembunyi sepi,",
+          "kabar datang tanpa rupa,",
+          "diberi tanda di sini,",
+          "emas benar nila salah,",
+          "tiap kalimat diuji."
+        ]
+      },
+      {
+        "lines": [
+          "Keping digantung berurut,",
+          "bekal di atas mengalir,",
+          "tiap keping punya asal,",
+          "kalimat utuh berdiri,",
+          "tiada yang bebas lepas,",
+          "semua tertambat rapi."
+        ]
+      },
+      {
+        "lines": [
+          "Bila dan benar, berurut,",
+          "berderet di jalan ini,",
+          "bila dan salah, terbelah,",
+          "kiri kanan disusuri,",
+          "kita tak tahu yang mana,",
+          "dua-duanya dicari."
+        ]
+      },
+      {
+        "lines": [
+          "Semua tak pernah surut,",
+          "boleh dipakai berkali,",
+          "bagi badak mana saja,",
+          "Ki Lebak, Nyi Kembang lagi,",
+          "term tertutup jadi nama,",
+          "kalimat lahir kembali."
+        ]
+      },
+      {
+        "lines": [
+          "Jejak subuh tanpa tahu",
+          "siapa empunya kaki,",
+          "jangan pinjam nama lama,",
+          "nama segar pun diberi,",
+          "syarat eigen sebutannya,",
+          "agar tak mengarang diri."
+        ]
+      },
+      {
+        "lines": [
+          "Emas nila pun bertemu,",
+          "kalimat sama sekali,",
+          "jalan buntu tanda silang;",
+          "tapi nama yang dicuri",
+          "membuat buntu yang dusta,",
+          "buntu palsu tak berarti."
+        ]
+      },
+      {
+        "lines": [
+          "Simpulan nila dahulu,",
+          "bekal emas menemani,",
+          "semua jalur tiada,",
+          "terbukti tanpa disangsi;",
+          "dua laporan berlaga,",
+          "tak konsisten pun terbukti."
+        ]
+      },
+      {
+        "lines": [
+          "Jalur terbuka bertemu",
+          "dunia kecil berisi,",
+          "dua badak dua nama,",
+          "satu berkubang di kali,",
+          "satunya kering di sana,",
+          "gugurlah klaim yang tadi."
+        ]
+      },
+      {
+        "lines": [
+          "Silsilah tanpa berujung,",
+          "induk demi induk lagi;",
+          "Beth, Hintikka tak bersua,",
+          "menemu jalan sendiri,",
+          "Smullyan pun merapikannya,",
+          "mudah, sukar dimengerti."
+        ]
+      },
+      {
+        "lines": [
+          "Balik, sekuen bertemu,",
+          "emas di kiri berdiri,",
+          "nila di kanan bersama;",
+          "lentera padang berseri,",
+          "emas bila ada nama,",
+          "simpul baru tiap kali."
+        ]
+      }
+    ],
+    "literaryNote": "Kinanti adalah salah satu pupuh, bentuk puisi terikat yang hidup dalam sastra Sunda, termasuk di Banten, dan biasa dilagukan dalam tembang. Setiap bait Kinanti terdiri atas enam baris; setiap baris diusahakan berjumlah delapan suku kata (guru wilangan), dan bunyi vokal terakhirnya berurutan u, i, a, i, a, i (guru lagu). Kinanti lazim dipakai untuk suasana menanti dan menasihati, cocok untuk pelacak yang sabar menunggu jejak. Berturut-turut, baitnya membawa: formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$; asumsi, aturan, dan kalimat tanpa variabel bebas; aturan $\\mathbb{T}{\\land}$ yang memanjangkan dan $\\mathbb{F}{\\land}$ yang membelah; aturan $\\mathbb{T}{\\forall}$ dengan term tertutup apa saja; nama segar untuk $\\mathbb{T}{\\exists}$ dan syarat variabel eigen; cabang tertutup dan buntu palsu bila nama dipinjam; definisi $\\Gamma \\vdash \\varphi$ dan ketidakkonsistenan; struktur yang dibaca dari cabang terbuka; cabang tak berhingga, sejarah Beth, Hintikka, dan Smullyan, serta penilaian naskah; dan kaitan dengan kalkulus sekuen. Beberapa baris memadatkan tata bahasa demi bunyi, seperti kebiasaan tembang."
+  },
+  "verse": {
+    "surahTitle": "Nama-Nama yang Masih Baru",
+    "subtitle": "Sembilan ayat alegoris tentang klaim yang diberi tanda, kata “semua” yang tak pernah habis, nama segar bagi yang belum dikenal, dan dunia kecil yang tampak ketika sebuah jalan tak buntu",
+    "invocation": "Dengan kesabaran seorang pelacak yang menunggu jejak, dan kejujuran seorang penamai yang tidak meminjam nama orang lain.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah klaim yang sampai kepadamu. Jangan engkau terima ia setengah jadi, tetapi utuhkanlah ia, lalu berilah ia tanda: engkau anggap benar, atau engkau anggap salah.",
+        "gloss": "Tablo bekerja dengan formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, dan di orde pertama $\\varphi$ selalu sebuah kalimat."
+      },
+      {
+        "number": 2,
+        "text": "Gantungkanlah bekalmu di puncak, dan biarlah setiap keping sesudahnya lahir dari keping di atasnya, memanjangkan jalanmu atau membelahnya menjadi dua.",
+        "gloss": "Tablo dimulai dari asumsi, dan setiap aturan menambah formula di ujung cabang atau membelah cabang dengan dua formula berdampingan."
+      },
+      {
+        "number": 3,
+        "text": "Apa yang benar bagi semua tidak akan habis dipakai. Ambillah ia bagi siapa saja yang telah bernama, sebanyak yang engkau perlukan.",
+        "gloss": "Aturan $\\mathbb{T}{\\forall}$ (pengayaan): dari $\\mathbb{T}\\,\\forall x\\, \\varphi(x)$ tambahkan $\\mathbb{T}\\varphi(t)$ untuk term tertutup apa saja, berulang kali."
+      },
+      {
+        "number": 4,
+        "text": "Dan bila engkau tahu ada seseorang tetapi tidak tahu siapa dia, janganlah engkau pinjamkan kepadanya nama orang lain. Berilah ia nama yang belum pernah disebut.",
+        "gloss": "Aturan $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ memakai konstanta yang belum muncul di cabang di atasnya: syarat variabel eigen."
+      },
+      {
+        "number": 5,
+        "text": "Barang siapa meminjam nama untuk yang belum dikenal, ia akan menemukan jalan buntu yang ia buat sendiri, dan menyangka buntu itu kebenaran.",
+        "gloss": "Tanpa syarat variabel eigen, tablo bisa tertutup untuk $\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x)$, yang tidak valid."
+      },
+      {
+        "number": 6,
+        "text": "Bila di satu jalan engkau mendapati sesuatu engkau anggap benar dan engkau anggap salah, persis sama sampai ke namanya, ketahuilah bahwa jalan itu telah berakhir.",
+        "gloss": "Cabang yang memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk kalimat yang persis sama, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$, tertutup."
+      },
+      {
+        "number": 7,
+        "text": "Barang siapa hendak memastikan sebuah kebenaran, hendaklah ia mengandaikannya salah, dan bila setiap jalan telah buntu, maka kebenaran itu berdiri tanpa perlu engkau sangga.",
+        "gloss": "$\\Gamma \\vdash \\varphi$ bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$ bersama $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ dari $\\Gamma$."
+      },
+      {
+        "number": 8,
+        "text": "Jangan engkau sesali jalan yang tak buntu. Ikutilah ia sampai habis, sebab di ujungnya ada sebuah dunia kecil, dengan penghuni yang bernama dan keadaan yang sungguh ada.",
+        "gloss": "Dari cabang terbuka yang semua aturannya sudah diterapkan, sebuah struktur yang memenuhi asumsinya bisa dibaca."
+      },
+      {
+        "number": 9,
+        "text": "Ada jalan yang memanjang tanpa akhir, induk demi induk, nama demi nama. Bersabarlah, dan ketahuilah bahwa tidak setiap pencarian dijanjikan selesai.",
+        "gloss": "Di orde pertama cabang tablo bisa tak berhingga; validitas orde pertama tak bisa diputuskan secara mekanis."
+      }
+    ],
+    "closingReflection": "Ada kejujuran yang sederhana dalam memberi nama baru kepada yang belum dikenal. Kita mengakui bahwa kita tahu sesuatu ada, dan sekaligus mengakui bahwa kita tidak tahu siapa dia. Tablo orde pertama menjadikan pengakuan ganda itu aturan: yang benar bagi semua boleh dipakai bagi siapa saja, tetapi yang baru diketahui keberadaannya harus disebut dengan nama yang tak membawa prasangka. Barangkali begitu pula cara terbaik berjumpa dengan orang asing: menyebutnya dengan namanya sendiri, bukan dengan nama orang yang kita kira mirip dengannya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Siapa yang Dimaksud “Ada”?",
+    "setting": "Di beranda pos jaga Taman Jaya pada malam kemarau, ketika lampu teplok menyala di samping keranjang keping ketapang, papan bercabang tergantung di dinding, dan dari kejauhan terdengar debur Selat Sunda",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, di setiap baris sebuah tablo tertulis formula bertanda. Di logika orde pertama, apa yang boleh berdiri di belakang tanda $\\mathbb{T}$ atau $\\mathbb{F}$?",
+        "choices": [
+          {
+            "label": "Sebuah kalimat: formula tanpa variabel bebas.",
+            "nextId": "t2",
+            "insight": "Tepat. $\\mathbb{T}\\,\\forall x\\, K(x)$ sah, sedangkan $\\mathbb{T}K(x)$ dengan $x$ bebas tidak. Seperti keping Abah Karta: tak ada keping bertuliskan “ia berkubang” tanpa jelas siapa “ia”."
+          },
+          {
+            "label": "Formula apa saja, termasuk yang memuat variabel bebas.",
+            "nextId": "t2",
+            "insight": "Belum. Formula dengan variabel bebas baru punya nilai kebenaran setelah variabelnya ditugaskan, dan tablo tidak membawa penugasan. Naskah menyebut isinya kalimat."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Aturan untuk $\\land$ menghasilkan subformula langsung. Tetapi subformula langsung dari $\\forall x\\, \\varphi(x)$ adalah $\\varphi(x)$, yang memuat $x$ bebas. Lalu apa yang dihasilkan aturan kuantor?",
+        "choices": [
+          {
+            "label": "Instans substitusi $\\varphi(t)$, yaitu $\\varphi(x)$ dengan $x$ diganti term tertutup $t$.",
+            "nextId": "t3",
+            "insight": "Benar. Naskah menyebutnya: untuk kuantor, hasilnya instans substitusi dari subformula langsung. Dengan begitu setiap baris tetap kalimat."
+          },
+          {
+            "label": "$\\varphi(x)$ apa adanya, dengan $x$ dibiarkan bebas.",
+            "nextId": "t3",
+            "insight": "Itu tak bisa ditandai, karena bukan kalimat. Aturan kuantor mengganti $x$ dengan sebuah term tertutup, misalnya nama seekor badak, sehingga hasilnya $\\varphi(t)$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Andaikan sebuah cabang memuat $\\mathbb{T}\\,\\forall x\\, \\varphi(x)$. Term apa yang boleh kita pakai untuk menurunkan $\\mathbb{T}\\varphi(t)$?",
+        "choices": [
+          {
+            "label": "Term tertutup apa saja, dan aturannya boleh diulang dengan term lain.",
+            "nextId": "t4",
+            "insight": "Tepat, menurut aturan $\\mathbb{T}{\\forall}$ dari bab Tablo. Klaim tentang semua badak boleh dipakai untuk Ki Lebak, Nyi Kembang, dan Si Jejak Subuh sekaligus. Karena itu barisnya tidak dicentang."
+          },
+          {
+            "label": "Hanya konstanta yang belum pernah muncul.",
+            "nextId": "t4",
+            "insight": "Syarat itu milik aturan lain. $\\mathbb{T}{\\forall}$ tak bersyarat: yang benar bagi semua benar bagi siapa saja, termasuk yang sudah bernama."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Kini cabangnya memuat $\\mathbb{T}\\,\\exists x\\, \\varphi(x)$. Kita tahu ada sesuatu yang memenuhi $\\varphi$. Bolehkah kita menyebutnya dengan nama yang sudah ada di cabang, misalnya $b$?",
+        "choices": [
+          {
+            "label": "Tidak. Kita harus memakai konstanta yang belum muncul di mana pun pada cabang di atasnya.",
+            "nextId": "t5",
+            "insight": "Benar. Itulah syarat variabel eigen pada aturan $\\mathbb{T}{\\exists}$. Kita tahu sesuatu itu ada, tetapi tidak tahu siapa, jadi namanya tak boleh membawa keterangan apa pun. Seperti Si Jejak Subuh."
+          },
+          {
+            "label": "Boleh, nama apa saja yang praktis.",
+            "nextId": "t5",
+            "insight": "Itulah godaan Dede. Bila kita memakai $b$, kita diam-diam menambah klaim bahwa sesuatu itu adalah $b$, padahal kita tak pernah tahu begitu. Nama harus segar."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Apa yang terjadi bila syarat itu dilanggar? Coba pikirkan kalimat $\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x)$.",
+        "choices": [
+          {
+            "label": "Kita bisa membuat tablo tertutup untuknya, padahal kalimat itu tidak valid. Sistemnya tidak lagi sehat.",
+            "nextId": "t6",
+            "insight": "Tepat. Dengan memakai $a$ untuk $\\mathbb{T}{\\exists}$ lalu $a$ lagi untuk $\\mathbb{F}{\\forall}$, kita mendapat $\\mathbb{T}\\varphi(a)$ dan $\\mathbb{F}\\varphi(a)$: buntu yang palsu. Syarat variabel eigen menjaga kesehatan."
+          },
+          {
+            "label": "Tidak ada yang terjadi; tablonya tetap terbuka.",
+            "nextId": "t6",
+            "insight": "Sayangnya tidak. Bila nama dipinjam, baris $\\mathbb{T}\\varphi(a)$ dan $\\mathbb{F}\\varphi(a)$ serasi dan tablonya tertutup, sehingga kalimat yang tidak valid seolah terbukti."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sebuah cabang memuat $\\mathbb{T}B(a)$ dan $\\mathbb{F}B(c)$. Apakah cabang itu tertutup?",
+        "choices": [
+          {
+            "label": "Belum. Pasangan serasi harus memuat kalimat yang persis sama, dan $B(a)$ berbeda dari $B(c)$.",
+            "nextId": "t7",
+            "insight": "Benar. $a$ dan $c$ boleh menunjuk penghuni yang berbeda: Nyi Kembang berkubang, Ki Lebak tidak. Tidak ada pertentangan."
+          },
+          {
+            "label": "Ya, karena predikatnya sama-sama $B$.",
+            "nextId": "t7",
+            "insight": "Tidak cukup. Tertutupnya cabang ditentukan oleh kalimat yang persis sama, simbol demi simbol, termasuk namanya."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Bagaimana naskah mendefinisikan $\\Gamma \\vdash \\varphi$ dalam kalkulus tablo?",
+        "choices": [
+          {
+            "label": "Ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ sehingga ada tablo tertutup untuk $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$.",
+            "nextId": "t8",
+            "insight": "Tepat. Kesimpulan bertanda salah, premis bertanda benar, dan cukup sebagian berhingga dari $\\Gamma$, walaupun $\\Gamma$ boleh tak berhingga."
+          },
+          {
+            "label": "Ada tablo terbuka untuk $\\{\\mathbb{T}\\varphi\\}$ bersama semua anggota $\\Gamma$.",
+            "nextId": "t8",
+            "insight": "Terbalik. Kesimpulan ditandai $\\mathbb{F}$, dan yang dicari tablo tertutup, bukan terbuka. Kita membuktikan dengan menyanggah."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Dalam satu tablo ada $\\mathbb{T}\\,\\exists x\\, \\lnot\\varphi(x)$ dan $\\mathbb{T}\\,\\forall x\\, \\varphi(x)$. Aturan mana yang sebaiknya dikerjakan lebih dulu?",
+        "choices": [
+          {
+            "label": "$\\mathbb{T}{\\exists}$ dulu, dengan nama segar $a$; baru $\\mathbb{T}{\\forall}$ dengan term $a$ yang sama.",
+            "nextId": "t9",
+            "insight": "Benar. Aturan yang tunduk pada syarat variabel eigen didahulukan. Bila $\\mathbb{T}{\\forall}$ dulu dengan $a$, maka $\\mathbb{T}{\\exists}$ tak boleh lagi memakai $a$, dan kedua instans tak akan bertemu."
+          },
+          {
+            "label": "$\\mathbb{T}{\\forall}$ dulu, karena ia tak bersyarat.",
+            "nextId": "t9",
+            "insight": "Justru karena ia tak bersyarat, ia bisa menunggu. Kerjakan aturan bersyarat lebih dulu, supaya nama segarnya tersedia untuk dipakai ulang oleh $\\mathbb{T}{\\forall}$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Kapan sebuah himpunan $\\Gamma$ disebut tak konsisten dalam kalkulus tablo?",
+        "choices": [
+          {
+            "label": "Bila ada tablo tertutup untuk $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ dari $\\Gamma$, tanpa formula bertanda $\\mathbb{F}$ di asumsi.",
+            "nextId": "t10",
+            "insight": "Tepat. Seperti dua laporan radio: “semua sudah terekam” dan “ada yang belum terekam”. Keduanya bertanda benar, dan jalurnya buntu."
+          },
+          {
+            "label": "Bila salah satu anggotanya salah di sebuah struktur.",
+            "nextId": "t10",
+            "insight": "Itu belum ketidakkonsistenan. Ketidakkonsistenan adalah soal tablo: anggota-anggota $\\Gamma$, semuanya bertanda $\\mathbb{T}$, sudah menutup setiap cabang."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bila sebuah himpunan terpenuhkan, apa yang terjadi pada tablonya, dan apa yang bisa kita baca dari cabang yang terbuka?",
+        "choices": [
+          {
+            "label": "Ia tak punya tablo tertutup. Dari cabang terbuka yang semua aturannya sudah diterapkan, kita bisa membaca sebuah struktur yang memenuhinya.",
+            "nextId": "t11",
+            "insight": "Benar. Di versi proposisional yang terbaca hanyalah valuasi; di orde pertama, sebuah dunia kecil: domain, nama-nama, dan predikat yang berlaku. Seperti Nyi Kembang yang berkubang dan Ki Lebak yang kering."
+          },
+          {
+            "label": "Cabang terbuka hanya berarti kita gagal.",
+            "nextId": "t11",
+            "insight": "Sebaliknya. Naskah menekankan bahwa tablo membantu menemukan struktur yang memenuhi sebuah himpunan, dibaca dari cabang terbuka yang lengkap."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Apakah setiap tablo orde pertama yang diuraikan dengan tertib pasti berhenti, seperti di logika proposisional?",
+        "choices": [
+          {
+            "label": "Tidak selalu. Nama segar memberi bahan baru bagi $\\mathbb{T}{\\forall}$, sehingga sebuah cabang terbuka bisa tak berhingga.",
+            "nextId": "t12",
+            "insight": "Tepat, sebagai pengayaan. $\\mathbb{T}\\,\\forall x\\, \\exists y\\, R(x,y)$ melahirkan $b_1, b_2, b_3, \\dots$ tanpa akhir, seperti silsilah induk di program Ratna."
+          },
+          {
+            "label": "Ya, setiap aturan menurunkan kerumitan, jadi pasti berhenti.",
+            "nextId": "t12",
+            "insight": "Itu benar di logika proposisional. Di orde pertama, $\\mathbb{T}{\\forall}$ boleh diulang untuk setiap term baru, dan $\\mathbb{T}{\\exists}$ terus memunculkan term baru."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini mengenal tablo orde pertama. Setiap baris adalah formula bertanda berisi kalimat. Pohonnya tumbuh dari asumsi; aturan penghubung menuju subformula langsung, aturan kuantor menuju instans substitusi. Yang benar bagi semua boleh dipakai bagi siapa saja; yang diketahui ada tetapi tak dikenal harus diberi nama segar, dan pelanggaran syarat ini menghasilkan buntu yang palsu. Cabang tertutup bila memuat kalimat yang persis sama dengan dua tanda, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$. $\\Gamma \\vdash \\varphi$ bila $\\mathbb{F}\\varphi$ bersama beberapa $\\mathbb{T}\\psi_i$ punya tablo tertutup. Dari cabang terbuka yang lengkap terbaca sebuah struktur, dan tablo tertutup, pada dasarnya, adalah derivasi sekuen yang ditulis terbalik. Malam ini, bila engkau bertemu sesuatu yang belum engkau kenal, sebutlah ia dengan nama yang baru."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ratna · Kamera Jebak",
+    "authorHandle": "@ratna_kamerajebak",
+    "authorBio": "Analis data kamera jebak di Ujung Kulon, mahasiswi tingkat akhir informatika. Suka emping melinjo, kano di Cigenter, dan tablo yang tidak meminjam nama.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Seminggu di pos jaga Ujung Kulon, dan pelacak badak paling senior di sana ternyata pakai TABLO ORDE PERTAMA tanpa pernah kuliah logika. Utas soal tablo dengan “semua” dan “ada”, dari papan keping sampai struktur:",
+        "likes": "734",
+        "reposts": "188"
+      },
+      {
+        "index": 2,
+        "text": "1/ Di papan Abah, setiap keping kayu dikasih tepi warna. EMAS = dianggap benar, NILA = dianggap salah. Namanya FORMULA BERTANDA. Bedanya dengan versi proposisional: isinya selalu KALIMAT, tanpa variabel bebas. Nggak ada keping “ia berkubang” tanpa jelas siapa “ia”.",
+        "formula": "\\mathbb{T}\\,\\forall x\\,(K(x) \\to R(x,b)) \\;\\checkmark \\qquad \\mathbb{T}\\,K(x) \\;\\times",
+        "likes": "402",
+        "reposts": "91",
+        "reply": {
+          "handle": "@abah_karta_pelacak",
+          "displayName": "Abah Karta",
+          "time": "4 jam lalu",
+          "text": "Kapur di keping jangan ditiup, Neng. Usap pakai daun."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Kerangkanya sama kayak tablo proposisional: pohon ke bawah, asumsi di atas, aturan nambah di ujung cabang atau MEMBELAH. $\\mathbb{T}{\\land}$ nambah dua, $\\mathbb{F}{\\land}$ membelah. Yang baru: aturan KUANTOR nggak ngasih subformula telanjang, tapi INSTANS SUBSTITUSI $\\varphi(t)$.",
+        "formula": "\\forall x\\, \\varphi(x) \\;\\leadsto\\; \\varphi(t) \\quad (t \\text{ term tertutup})",
+        "likes": "318",
+        "reposts": "64"
+      },
+      {
+        "index": 4,
+        "text": "3/ Aturan “semua” itu murah hati. Klaim “semua badak yang berkubang di Cigenter terekam kamera b” boleh dipakai buat badak bernama SIAPA AJA, berkali-kali. Makanya keping itu nggak pernah dicoret. (Aturan lengkapnya dari bab Tablo, ya.)",
+        "formula": "\\dfrac{\\mathbb{T}\\,\\forall x\\, \\varphi(x)}{\\mathbb{T}\\,\\varphi(t)} \\qquad \\dfrac{\\mathbb{F}\\,\\exists x\\, \\varphi(x)}{\\mathbb{F}\\,\\varphi(t)}",
+        "likes": "296",
+        "reposts": "58"
+      },
+      {
+        "index": 5,
+        "text": "4/ Nah ini favoritku. Subuh-subuh ada jejak badak baru. Temanku langsung bilang “itu Ki Lebak!”. Abah nolak: kita cuma tahu ADA badak lewat. Jadi dikasih NAMA SEGAR yang belum pernah dipakai: Si Jejak Subuh. Itu VARIABEL EIGEN. Wajib buat $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$.",
+        "formula": "\\dfrac{\\mathbb{T}\\,\\exists x\\, \\varphi(x)}{\\mathbb{T}\\,\\varphi(a)} \\qquad \\dfrac{\\mathbb{F}\\,\\forall x\\, \\varphi(x)}{\\mathbb{F}\\,\\varphi(a)} \\qquad a \\text{ segar}",
+        "likes": "881",
+        "reposts": "240",
+        "reply": {
+          "handle": "@dede_polhut",
+          "displayName": "Dede",
+          "time": "3 jam lalu",
+          "text": "Oke oke, aku salah. Ternyata emang badak baru. Jangan diungkit terus.",
+          "nestedReply": {
+            "handle": "@ratna_kamerajebak",
+            "displayName": "Ratna · Kamera Jebak",
+            "time": "3 jam lalu",
+            "text": "Bukan diungkit, Kang. Dijadikan contoh $\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x)$."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Kenapa harus segar? Kalau nama dipinjam, kamu bisa “membuktikan” kalimat yang SALAH. Contoh: “kalau ada badak yang berkubang, semua berkubang”. Pakai $a$ buat yang berkubang, $a$ lagi buat pengecualiannya → $\\mathbb{T}\\varphi(a)$ dan $\\mathbb{F}\\varphi(a)$ → tertutup PALSU. Syarat variabel eigen = penjaga kesehatan sistem.",
+        "formula": "\\mathbb{T}\\varphi(a), \\; \\mathbb{F}\\varphi(a) \\;\\otimes \\quad (\\text{palsu})",
+        "likes": "512",
+        "reposts": "133"
+      },
+      {
+        "index": 7,
+        "text": "6/ Definisinya: $\\Gamma \\vdash \\varphi$ kalau ada bagian berhingga dari $\\Gamma$ yang, ditandai $\\mathbb{T}$, bareng $\\mathbb{F}\\varphi$, punya tablo TERTUTUP. Tips: dahulukan aturan yang butuh nama segar, terus pakai nama itu buat aturan “semua”. Tugas kuliahku langsung tutup dalam 7 baris.",
+        "formula": "\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\} \\text{ tertutup} \\;\\Rightarrow\\; \\Gamma \\vdash \\varphi",
+        "likes": "377",
+        "reposts": "82"
+      },
+      {
+        "index": 8,
+        "text": "7/ Terakhir: cabang yang TERBUKA bukan kegagalan. Dari cabang terbuka yang semua aturannya udah dijalankan, kamu bisa baca sebuah STRUKTUR: dua badak, satu berkubang, satu nggak. Dunia tempat klaim temanku gugur. Hati-hati: di orde pertama cabangnya bisa nggak pernah selesai (coba “setiap badak punya induk”). Dan tablo tertutup = derivasi sekuen yang dibalik. Selesai. Aku mau ke Cidaon lihat lentera.",
+        "formula": "|\\mathfrak{M}| = \\{\\alpha, \\gamma\\}, \\; P^{\\mathfrak{M}} = \\{\\alpha\\} \\;\\Rightarrow\\; \\mathfrak{M} \\nvDash \\exists x\\, P(x) \\to \\forall x\\, P(x)",
+        "likes": "645",
+        "reposts": "171",
+        "reply": {
+          "handle": "@ceu_imas_anyam",
+          "displayName": "Ceu Imas",
+          "time": "1 jam lalu",
+          "text": "Lenteranya udah nyala tiga belas, Neng. Ada satu simpul baru tadi sore."
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari pos jaga Ujung Kulon.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Klaim yang setengah jadi tak bisa diuji; utuhkan dulu, baru beri tanda.",
+        "resonance": "Formula bertanda di tablo orde pertama selalu memuat kalimat, bukan formula dengan variabel bebas."
+      },
+      {
+        "number": "02",
+        "text": "Yang benar bagi semua tidak pernah habis dipakai.",
+        "resonance": "Aturan $\\mathbb{T}{\\forall}$ boleh diterapkan untuk term tertutup apa saja, berkali-kali, jadi barisnya tidak dicentang."
+      },
+      {
+        "number": "03",
+        "text": "Kepada yang belum dikenal, berilah nama yang belum pernah disebut.",
+        "resonance": "Aturan $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ memakai konstanta segar: syarat variabel eigen."
+      },
+      {
+        "number": "04",
+        "text": "Buntu yang lahir dari nama pinjaman adalah buntu yang kita buat sendiri.",
+        "resonance": "Tanpa syarat variabel eigen, tablo bisa tertutup untuk $\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x)$, yang tidak valid."
+      },
+      {
+        "number": "05",
+        "text": "Dua badak yang berbeda tidak pernah bertengkar tentang lumpur yang sama.",
+        "resonance": "$\\mathbb{T}B(a)$ dan $\\mathbb{F}B(c)$ tidak menutup cabang; pasangan serasi harus memuat kalimat yang persis sama."
+      },
+      {
+        "number": "06",
+        "text": "Namai dulu yang harus dinamai, baru pakai yang berlaku bagi semua.",
+        "resonance": "Dahulukan aturan yang tunduk pada syarat variabel eigen, lalu terapkan $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ dengan nama yang sudah ada."
+      },
+      {
+        "number": "07",
+        "text": "Jalan yang tak buntu menggambar sebuah dunia, lengkap dengan penghuninya.",
+        "resonance": "Dari cabang terbuka yang lengkap, sebuah struktur yang memenuhi asumsinya bisa dibaca."
+      },
+      {
+        "number": "08",
+        "text": "Ada pencarian yang menemukan bila yang dicari ada, tetapi tak pernah berkata bila ia tiada.",
+        "resonance": "Tablo selalu menemukan bukti bila ada, tetapi di orde pertama cabang terbuka bisa tak berhingga; validitas tak bisa diputuskan secara mekanis."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Nama-Nama di Kepala Seorang Pelacak",
+    "subtitle": "Catatan batin Abah Karta di pos jaga Taman Jaya, dari subuh ketika jejak baru ditemukan sampai senja ketika lentera-lentera di Padang Cidaon menyala",
+    "paragraphs": [
+      "Subuh lagi dan jejak lagi, tiga jari, masih basah, tepinya belum retak, berarti belum sejam, dan anak itu, Dede, sudah teriak Ki Lebak, Ki Lebak, seperti semua badak di hutan ini cuma dua ekor, Ki Lebak dan Nyi Kembang, seperti hutan ini tidak pernah melahirkan apa-apa lagi sejak dia pakai seragam, padahal Abah dulu juga begitu, tahun pertama, tiap jejak Abah kasih nama badak yang Abah kenal, sampai Mang Juhri, almarhum, menepuk pelan tengkuk Abah dan bilang, kau tahu dari mana, kau lihat culanya, tidak, ya sudah, kasih nama baru, nama yang belum dipakai siapa-siapa, biar kau tidak bohong sama papan, dan sejak itu papan ini penuh nama-nama yang aneh, Si Jejak Subuh, Si Jejak Sore, Si Lumpur Kering, sebagian nanti ternyata Ki Lebak juga, sebagian ternyata badak yang belum pernah tercatat, dan yang kedua itu yang bikin dada hangat, karena kalau Abah pinjam nama, badak baru itu tidak akan pernah ada di catatan, dia akan hilang di bawah nama orang lain, seperti anak yang dipanggil dengan nama kakaknya seumur hidup.",
+      "Neng Ratna menulis semuanya pakai huruf-huruf Yunani yang Abah tidak bisa baca, T dengan garis dobel, F dengan garis dobel, katanya itu tepi emas dan tepi nila, katanya keping ‘semua’ itu namanya T-untuk-semua, boleh dipakai untuk siapa saja, dan Abah bilang memang, keping ‘semua badak yang berkubang di Cigenter terekam kamera’ itu tidak pernah Abah coret, karena besok mungkin ada nama baru, dan nama baru itu juga harus ditanya, berkubang tidak, terekam tidak, dan kalau dia berkubang tapi tidak terekam, ya buntu, berarti ada yang salah, kameranya, atau laporannya, atau klaimnya, dan Abah suka saat Neng Ratna bertanya kenapa yang ‘ada’ duluan, karena itu pertanyaan orang yang betul-betul berpikir, dan jawabannya sederhana, kalau kau sudah pakai nama Ki Lebak untuk yang ‘semua’, kau tidak boleh pakai Ki Lebak lagi untuk yang ‘ada’, dan dua keping itu akan bicara tentang dua badak yang tidak pernah bertemu, seperti dua orang yang janjian di dua warung berbeda.",
+      "Lalu programnya, kipas laptopnya menderu tengah malam, setiap badak punya induk, induk satu, induk dua, induk tiga, dan Abah ingat nenek Abah yang bercerita pesisir ini sepi sesudah air besar tahun delapan puluh tiga, lalu orang-orang datang lagi pelan-pelan, dan sebelum itu nenek moyang mereka dari mana, dan sebelumnya lagi dari mana, dan kalau ditanya terus, induk dari induk dari induk, tidak ada yang selesai, makanya orang tua dulu berhenti di satu nama dan bilang, sudah, dari situlah kita, dan sekarang di Cidaon tiang-tiang anyaman Ceu Imas berdiri berderet, rotan dan pandan, matanya kamera kecil, lampunya emas setiap banteng yang punya nama lewat, dan setiap kali ada yang belum punya nama, Ceu Imas ikat simpul baru, satu lagi, satu lagi, dan dari Tanjung Layar mercusuar berkedip seperti dulu, seperti waktu Abah masih muda dan belum tahu bahwa yang Abah kerjakan di papan ini ada namanya di buku orang kota, tablo, kata Neng Ratna, dan Abah bilang, terserah namanya apa, yang penting kau tidak pinjam nama, dan kau telusuri sampai buntu, dan kalau tidak buntu, kau ikuti, siapa tahu di ujungnya ada badak yang belum pernah kau kenal."
+    ]
+  },
+  "song": {
+    "title": "Beri Nama, Lalu Telusuri",
+    "artist": "Sanggar Rampak Bedug Taman Jaya",
+    "album": "Almanak Sistem Derivasi Orde Pertama · Lagu Keempat",
+    "tempo": "96 BPM · Irama rampak bedug Pandeglang",
+    "keySignature": "G Minor",
+    "coverImage": "/images/sekilas-tablo-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kemarau datang di Ujung Kulon,",
+          "jejak tiga jari di tepi kubangan,",
+          "klaim yang datang jangan setengah,",
+          "beri tepi emas atau nila."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Beri nama, beri nama yang baru,",
+          "yang belum dikenal jangan kau pinjam namaku,",
+          "telusuri, telusuri sampai buntu,",
+          "yang kau ragukan berdiri di situ."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Yang benar bagi semua tak pernah habis,",
+          "dipakai bagi siapa saja, tak perlu dikikis,",
+          "dan kalau dan-nya salah, jalan membelah,",
+          "kiri dan kanan disusuri tanpa lelah."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kalau nama dipinjam, buntunya dusta,",
+          "ada yang berkubang belum berarti semua,",
+          "emas dan nila untuk kalimat yang sama,",
+          "di situ jalan pun berakhir sudah."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tapi kalau ada jalan tak buntu,",
+          "ikuti saja sampai ke ujung situ,",
+          "dua badak di sana, satu di lumpur,",
+          "satu di langkap, dunia pun terukur."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lentera Cidaon menyala satu-satu,",
+          "simpul baru diikat untuk tamu,",
+          "jalan yang sama dibaca terbalik,",
+          "dari kubangan sampai mercusuar berkelip."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama rampak bedug, seni tabuh bedug beramai-ramai yang tumbuh di Pandeglang, Banten, dan kini dimainkan dalam berbagai perayaan. Bait 1 dibuka dengan satu bedug besar yang ditabuh pelan dan suling bambu, seperti langkah pelacak di hutan subuh. Reff dinyanyikan bersama, dan pada kata “beri nama” para penabuh masuk satu per satu, setiap bedug baru seperti sebuah nama segar yang ditambahkan ke papan. Bait 2 memakai pola tabuh yang berulang dan tak berubah, karena klaim tentang “semua” bisa dipakai berkali-kali. Pada kata “membelah”, penabuh terbagi menjadi dua kelompok yang memainkan pola berbeda, seperti cabang yang dibelah $\\mathbb{F}{\\land}$. Bait 3 berhenti mendadak pada kata “berakhir”, satu pukulan keras lalu hening, seperti cabang yang tertutup. Bridge membuka nada mayor, karena jalan yang terbuka membawa ke sebuah dunia. Outro kembali pelan, dua kelompok penabuh memainkan pola yang sama dari arah berlawanan, mengingatkan bahwa tablo dan kalkulus sekuen adalah jalan yang sama dibaca dari dua ujung."
+  },
+  "guidedImagery": {
+    "title": "Menelusuri Jejak di Ujung Kulon",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari pos jaga di Taman Jaya ke kubangan di hulu Sungai Cigenter, lalu ke Padang Cidaon pada senja hari, dan merasakan bagaimana sebuah klaim tentang “semua” dan “ada” ditelusuri dengan jujur sampai ke setiap ujungnya.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Papan di Pos Jaga",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di dalam pos jaga berdinding papan. Udara kemarau hangat dan berdebu, dan dari kejauhan terdengar debur Selat Sunda. Di dinding ada papan kayu lebar, penuh keping-keping ketapang yang tergantung pada pasak, masing-masing bertepi emas atau nila, dihubungkan tali ijuk yang turun dan bercabang. Setiap keping memuat satu klaim yang utuh.",
+        "sensoryCue": "Rasakan permukaan kayu yang kasar dan sedikit berdebu kapur di ujung jarimu.",
+        "image": "/images/sekilas-tablo-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Tablo sebagai pohon formula bertanda; setiap formula bertanda memuat sebuah kalimat."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Keping Bertepi Nila",
+        "durationSeconds": 35,
+        "prompt": "Ambillah sekeping ketapang yang masih polos. Tuliskan sebuah klaim yang ingin kamu pastikan, misalnya “ada badak yang terekam kamera di kubangan”. Cat tepinya nila. Kamu tidak berkata klaim itu salah. Kamu berkata: mari kita lihat, bagaimana kalau ia salah? Lalu gantungkan bekalmu di sebelahnya, bertepi emas.",
+        "sensoryCue": "Rasakan cat yang masih basah dan dingin di tepi keping.",
+        "image": "/images/sekilas-tablo-orde-pertama/section-keping.webp",
+        "conceptAnchor": "Asumsi $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ untuk menunjukkan $\\Gamma \\vdash \\varphi$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Jejak Tanpa Nama",
+        "durationSeconds": 40,
+        "prompt": "Sekarang kamu berada di tepi kubangan lumpur di hulu Cigenter, sebelum matahari terbit. Di tanah basah ada tapak tiga jari yang masih segar. Ada badak yang lewat sini, tetapi kamu tidak tahu siapa. Tahanlah keinginan untuk menyebutnya dengan nama yang sudah kamu kenal. Berilah ia nama yang benar-benar baru, yang belum pernah kamu ucapkan. Rasakan betapa ringannya nama itu, karena ia tidak membawa prasangka apa pun.",
+        "sensoryCue": "Hirup bau lumpur dan daun basah, dan dengarkan tetes embun dari daun langkap.",
+        "image": "/images/sekilas-tablo-orde-pertama/section-nama-segar.webp",
+        "conceptAnchor": "Aturan $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ dengan konstanta segar: syarat variabel eigen."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Klaim tentang Semua",
+        "durationSeconds": 35,
+        "prompt": "Ingatlah sebuah klaim yang kamu yakini tentang semua badak di hutan ini. Pakailah klaim itu untuk badak yang baru saja kamu namai. Lalu pakai lagi untuk badak lain yang kamu kenal. Klaim itu tidak berkurang sedikit pun. Perhatikan bila di satu jalan muncul kalimat yang sama dengan dua tepi, emas dan nila. Di situ jalanmu berakhir, dan kamu meletakkan sepotong ranting melintang.",
+        "sensoryCue": "Rasakan ranting kering yang patah pelan di antara jarimu.",
+        "conceptAnchor": "Aturan $\\mathbb{T}{\\forall}$ dengan term apa saja; cabang tertutup oleh $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Senja di Padang Cidaon",
+        "durationSeconds": 45,
+        "prompt": "Akhirnya kamu berdiri di tepi Padang Cidaon pada senja hari. Kawanan banteng merumput, seekor merak hijau melintas, dan tiang-tiang lentera anyaman rotan di tepi padang mulai menyala emas satu per satu, setiap kali seekor penghuni yang bernama lewat. Ada satu jalan di papanmu yang tidak buntu. Ikutilah ia, dan lihatlah: ia membawamu ke sebuah dunia kecil, dua ekor badak, yang satu berkubang dan yang satu tidak. Tarik napas panjang. Kamu tidak hanya menimbang benar dan salah. Kamu menimbang siapa.",
+        "sensoryCue": "Rasakan angin laut yang mulai sejuk dan cahaya emas yang hangat di wajahmu.",
+        "image": "/images/sekilas-tablo-orde-pertama/section-padang.webp",
+        "conceptAnchor": "Dari cabang terbuka yang lengkap, sebuah struktur yang memenuhi asumsinya bisa dibaca."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang perkenalan tablo orde pertama: dari apa bedanya dengan versi proposisional, mengapa isinya harus kalimat, dan apa itu instans substitusi, sampai aturan kuantor, nama segar dan syarat variabel eigen, tablo palsu, cabang yang tertutup dan terbuka, struktur yang dibaca dari cabang, cabang tak berhingga, sejarah, kaitan dengan kalkulus sekuen, dan latihan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu tablo orde pertama?",
+        "answer": "Tablo adalah sebuah sistem derivasi, juga disebut pohon kebenaran. Sebuah tablo terdiri atas formula-formula bertanda yang disusun dalam pohon yang bercabang ke bawah, dimulai dari sejumlah asumsi, dan setiap formula bertanda berikutnya diperoleh dari formula di atasnya lewat sebuah aturan. Tablo orde pertama adalah tablo yang formulanya kalimat logika orde pertama, dengan aturan tambahan untuk kuantor $\\forall$ dan $\\exists$.",
+        "formula": "\\text{asumsi} \\;\\leadsto\\; \\text{aturan} \\;\\leadsto\\; \\text{aturan} \\;\\leadsto\\; \\cdots"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa bedanya dengan tablo untuk logika proposisional?",
+        "answer": "Kerangkanya sama: formula bertanda, pohon yang bercabang, aturan yang menambah atau membelah, cabang tertutup, dan definisi $\\Gamma \\vdash \\varphi$. Yang baru ada tiga. Isi setiap formula bertanda adalah kalimat orde pertama. Aturan kuantor menghasilkan instans substitusi, bukan subformula telanjang. Dan dari cabang terbuka yang dibaca adalah sebuah struktur, bukan hanya valuasi."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa formula bertanda harus berisi kalimat?",
+        "answer": "Kalimat adalah formula tanpa variabel bebas, sehingga punya nilai kebenaran yang pasti di sebuah struktur. Formula seperti $K(x)$ dengan $x$ bebas baru punya nilai setelah $x$ ditugaskan pada suatu penghuni, dan tablo tidak membawa penugasan variabel. Karena itu naskah menyebut formula bertanda sebagai pasangan tanda dan kalimat.",
+        "formula": "\\mathbb{T}\\,\\forall x\\, K(x) \\;\\checkmark \\qquad \\mathbb{T}\\,K(x) \\;\\times"
+      },
+      {
+        "id": "faq-4",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu instans substitusi $\\varphi(t)$?",
+        "answer": "Bila $\\varphi(x)$ formula dengan $x$ bebas, $\\varphi(t)$ adalah singkatan untuk $\\varphi[t/x]$: hasil mengganti setiap kemunculan bebas $x$ dengan term $t$. Di tablo, $t$ adalah term tertutup, yaitu term tanpa variabel, seperti konstanta $a$ atau $f(b)$. Naskah menyebut bahwa aturan kuantor menghasilkan instans substitusi seperti ini.",
+        "formula": "\\varphi(t) = \\varphi[t/x]"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa saja aturan untuk kuantor?",
+        "answer": "Naskah topik ini tidak menuliskannya; aturan berikut adalah pengayaan dari bab Tablo Orde Pertama. $\\mathbb{T}{\\forall}$: dari $\\mathbb{T}\\,\\forall x\\, \\varphi(x)$ tambahkan $\\mathbb{T}\\varphi(t)$, $t$ term tertutup apa saja. $\\mathbb{F}{\\exists}$: dari $\\mathbb{F}\\,\\exists x\\, \\varphi(x)$ tambahkan $\\mathbb{F}\\varphi(t)$, juga $t$ apa saja. $\\mathbb{F}{\\forall}$: dari $\\mathbb{F}\\,\\forall x\\, \\varphi(x)$ tambahkan $\\mathbb{F}\\varphi(a)$, dengan $a$ konstanta segar. $\\mathbb{T}{\\exists}$: dari $\\mathbb{T}\\,\\exists x\\, \\varphi(x)$ tambahkan $\\mathbb{T}\\varphi(a)$, $a$ segar. Keempatnya tidak membelah cabang.",
+        "formula": "\\mathbb{T}{\\forall}, \\mathbb{F}{\\exists}: \\; t \\text{ apa saja} \\qquad \\mathbb{F}{\\forall}, \\mathbb{T}{\\exists}: \\; a \\text{ segar}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa itu variabel eigen dan syarat variabel eigen?",
+        "answer": "Pada aturan $\\mathbb{F}{\\forall}$ dan $\\mathbb{T}{\\exists}$, konstanta $a$ yang dipakai disebut variabel eigen (eigenvariable) dari inferensi itu. Namanya variabel karena alasan sejarah, walaupun ia konstanta. Syarat variabel eigen menuntut bahwa $a$ tidak muncul di mana pun pada cabang di atas inferensi itu. Akibatnya $a$ juga tidak boleh muncul di $\\varphi$ sendiri."
+      },
+      {
+        "id": "faq-7",
+        "category": "Analogi",
+        "question": "Mengapa Abah Karta tidak mau menyebut jejak baru sebagai Ki Lebak?",
+        "answer": "Karena yang diketahui hanya bahwa ada badak yang lewat, bukan siapa. Menyebutnya Ki Lebak berarti diam-diam menambah klaim yang tak pernah diterima. Itulah gagasan nama segar pada $\\mathbb{T}{\\exists}$: penghuni yang hanya diketahui keberadaannya diberi konstanta yang tidak membawa keterangan apa pun. Dalam cerita, Si Jejak Subuh ternyata badak yang belum pernah tercatat."
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Apa yang salah bila nama yang sudah ada dipakai untuk $\\mathbb{T}{\\exists}$ atau $\\mathbb{F}{\\forall}$?",
+        "answer": "Kita bisa mendapat tablo tertutup untuk kalimat yang tidak valid. Contoh dari bab Tablo: untuk $\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x)$, aturan $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}\\,\\exists x\\, \\varphi(x)$ dan $\\mathbb{F}\\,\\forall x\\, \\varphi(x)$. Bila $\\mathbb{T}{\\exists}$ memakai $a$ lalu $\\mathbb{F}{\\forall}$ memakai $a$ lagi, kita mendapat $\\mathbb{T}\\varphi(a)$ dan $\\mathbb{F}\\varphi(a)$, dan cabangnya “tertutup”. Padahal kalimat itu tidak valid. Syarat variabel eigen diperlukan agar sistemnya sehat.",
+        "formula": "\\mathbb{T}\\varphi(a), \\; \\mathbb{F}\\varphi(a) \\;\\otimes \\quad (\\text{palsu})"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathbb{T}B(a)$ dan $\\mathbb{F}B(c)$ menutup cabang?",
+        "answer": "Tidak. Pasangan serasi harus memuat kalimat yang persis sama, simbol demi simbol. $B(a)$ dan $B(c)$ berbeda, dan $a$ serta $c$ boleh menunjuk penghuni yang berbeda. Begitu pula $\\mathbb{T}\\,\\forall x\\, B(x)$ dan $\\mathbb{F}B(a)$ belum menutup apa pun; yang pertama harus diuraikan dulu menjadi $\\mathbb{T}B(a)$."
+      },
+      {
+        "id": "faq-10",
+        "category": "Dasar",
+        "question": "Kapan sebuah tablo disebut tertutup?",
+        "answer": "Bila setiap cabangnya memuat sepasang formula bertanda yang serasi, $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau memuat $\\mathbb{F}\\top$, atau memuat $\\mathbb{T}\\bot$. Satu cabang yang tidak tertutup sudah cukup membuat tablo itu tidak tertutup.",
+        "formula": "\\text{tiap cabang: } \\mathbb{T}\\varphi \\,\\&\\, \\mathbb{F}\\varphi, \\text{ atau } \\mathbb{F}\\top, \\text{ atau } \\mathbb{T}\\bot"
+      },
+      {
+        "id": "faq-11",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana $\\Gamma \\vdash \\varphi$ didefinisikan lewat tablo?",
+        "answer": "$\\Gamma \\vdash \\varphi$ jika dan hanya jika ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ sehingga ada tablo tertutup untuk asumsi $\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$. Bila himpunan itu kosong, $\\vdash \\varphi$ berarti tablo untuk $\\{\\mathbb{F}\\varphi\\}$ saja tertutup, dan $\\varphi$ disebut teorema.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\} \\text{ punya tablo tertutup}"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Mengapa kesimpulan ditandai salah, padahal kita ingin membuktikannya benar?",
+        "answer": "Karena tablo membuktikan dengan menyanggah. Asumsi $\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots$ menggambarkan keadaan di mana semua premis benar dan kesimpulan salah. Bila setiap cabang buntu, keadaan itu mustahil. Bahwa ini sungguh menjamin $\\Gamma \\vDash \\varphi$ adalah soal kesehatan (soundness), yang dibuktikan di bab Tablo Orde Pertama."
+      },
+      {
+        "id": "faq-13",
+        "category": "Lanjutan",
+        "question": "Dalam urutan apa aturan sebaiknya diterapkan?",
+        "answer": "Sebagai pedoman dari bab Tablo: kerjakan lebih dulu aturan yang tunduk pada syarat variabel eigen, yaitu $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$, supaya mereka berada tinggi di tablo. Lalu terapkan $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ dengan term yang sudah muncul di tablo. Kadang aturan tak bersyarat perlu diterapkan berkali-kali dengan term berbeda, jadi barisnya tidak dicentang."
+      },
+      {
+        "id": "faq-14",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana tablo menunjukkan $\\vdash \\exists x\\, \\lnot\\varphi(x) \\to \\lnot\\forall x\\, \\varphi(x)$?",
+        "answer": "Contoh dari bab Tablo. Dari $\\mathbb{F}(\\exists x\\, \\lnot\\varphi(x) \\to \\lnot\\forall x\\, \\varphi(x))$, aturan $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}\\,\\exists x\\, \\lnot\\varphi(x)$ dan $\\mathbb{F}\\,\\lnot\\forall x\\, \\varphi(x)$. $\\mathbb{T}{\\exists}$ dengan $a$ segar memberi $\\mathbb{T}\\lnot\\varphi(a)$. $\\mathbb{F}{\\lnot}$ memberi $\\mathbb{T}\\,\\forall x\\, \\varphi(x)$; $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}\\varphi(a)$; $\\mathbb{T}{\\forall}$ dengan $a$ memberi $\\mathbb{T}\\varphi(a)$. Tertutup.",
+        "formula": "\\mathbb{T}\\lnot\\varphi(a) \\leadsto \\mathbb{F}\\varphi(a); \\quad \\mathbb{T}\\,\\forall x\\, \\varphi(x) \\leadsto \\mathbb{T}\\varphi(a) \\;\\; \\otimes"
+      },
+      {
+        "id": "faq-15",
+        "category": "Dasar",
+        "question": "Kapan sebuah himpunan tak konsisten dalam kalkulus tablo?",
+        "answer": "Bila ada tablo tertutup untuk asumsi $\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}$ untuk suatu $\\psi_i \\in \\Gamma$, tanpa formula bertanda salah di asumsi. Contoh, dengan aturan dari bab Tablo: $\\{\\forall x\\, R(x), \\exists x\\, \\lnot R(x)\\}$ tak konsisten, karena $\\mathbb{T}{\\exists}$ dengan $d$ segar, $\\mathbb{T}{\\lnot}$, dan $\\mathbb{T}{\\forall}$ dengan $d$ menghasilkan $\\mathbb{F}R(d)$ dan $\\mathbb{T}R(d)$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apa yang bisa dibaca dari cabang terbuka?",
+        "answer": "Naskah menyatakan bahwa struktur yang memenuhi asumsi bisa dibaca dari cabang terbuka, asalkan setiap aturan yang mungkin diterapkan pada cabang itu sudah diterapkan. Secara garis besar, sebagai pengayaan: domainnya disusun dari penghuni yang dinamai term-term tertutup di cabang, dan sebuah predikat berlaku untuk penghuni tertentu tepat bila cabang memuat $\\mathbb{T}$ untuk kalimat atom yang bersangkutan. Rinciannya ada di bab Teorema Kelengkapan.",
+        "formula": "\\mathbb{T}P(a), \\mathbb{F}P(c) \\;\\leadsto\\; |\\mathfrak{M}| = \\{\\alpha, \\gamma\\}, \\; P^{\\mathfrak{M}} = \\{\\alpha\\}"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apakah setiap tablo orde pertama pasti selesai?",
+        "answer": "Tidak selalu, dan ini pengayaan di luar naskah. Aturan $\\mathbb{T}{\\forall}$ boleh dipakai untuk setiap term, dan $\\mathbb{T}{\\exists}$ terus memunculkan term baru. Misalnya $\\mathbb{T}\\,\\forall x\\, \\exists y\\, R(x,y)$ menghasilkan $R(a,b_1)$, $R(b_1,b_2)$, dan seterusnya tanpa akhir. Ini sejalan dengan hasil Church dan Turing (1936): validitas orde pertama tak bisa diputuskan secara mekanis."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apa hubungan tablo dengan kalkulus sekuen?",
+        "answer": "Naskah menyebut bahwa pada dasarnya tablo tertutup adalah derivasi kalkulus sekuen yang dipadatkan dan ditulis terbalik. Formula bertanda $\\mathbb{T}$ berpadanan dengan kalimat di kiri sekuen, $\\mathbb{F}$ dengan kalimat di kanan. Sebagai pengayaan: $\\mathbb{F}{\\forall}$ berpadanan dengan aturan $\\forall$ di kanan dan $\\mathbb{T}{\\exists}$ dengan $\\exists$ di kiri, dan di kedua sistem aturan-aturan itulah yang memikul syarat variabel eigen."
+      },
+      {
+        "id": "faq-19",
+        "category": "Dasar",
+        "question": "Siapa yang menemukan tablo, dan apa kelebihan serta kekurangannya?",
+        "answer": "Tablo ditemukan pada tahun 1950-an secara terpisah oleh Evert Beth dan Jaakko Hintikka, lalu disederhanakan dan dipopulerkan oleh Raymond Smullyan. Kelebihannya: sangat mudah dipakai karena prosedurnya sistematis, dan cocok untuk diterapkan di komputer. Kekurangannya: sering sulit dibaca, dan kaitannya dengan bukti kadang tidak mudah dilihat. Pendekatannya sangat umum; banyak logika lain punya sistem tablo."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Bagaimana latihan $\\vdash \\forall x\\, \\varphi(x) \\to \\exists x\\, \\varphi(x)$ dikerjakan?",
+        "answer": "Dari $\\mathbb{F}(\\forall x\\, \\varphi(x) \\to \\exists x\\, \\varphi(x))$, aturan $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}\\,\\forall x\\, \\varphi(x)$ dan $\\mathbb{F}\\,\\exists x\\, \\varphi(x)$. Keduanya tak bersyarat, jadi satu konstanta $a$ cukup: $\\mathbb{T}{\\forall}$ memberi $\\mathbb{T}\\varphi(a)$, $\\mathbb{F}{\\exists}$ memberi $\\mathbb{F}\\varphi(a)$. Tertutup. Teorema ini mencerminkan bahwa domain setiap struktur tak kosong.",
+        "formula": "\\mathbb{T}\\varphi(a), \\; \\mathbb{F}\\varphi(a) \\;\\; \\otimes"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang tablo dalam bab Sistem Derivasi, versi orde pertama: formula bertanda yang berisi kalimat, tablo sebagai pohon yang bercabang ke bawah, aturan yang menambah atau membelah, aturan yang berpasangan dan menuju subformula langsung atau instans substitusinya, contoh aturan $\\mathbb{T}{\\land}$ dan $\\mathbb{F}{\\land}$, tablo tertutup, definisi $\\Gamma \\vdash \\varphi$, contoh tablo tertutup untuk $(\\varphi \\land \\psi) \\to \\varphi$, ketidakkonsistenan, sejarah, penilaian, dan kaitan dengan struktur serta kalkulus sekuen. Sesudahnya ada catatan tambahan yang ditandai: aturan kuantor dan syarat variabel eigen dari bab Tablo Orde Pertama, tablo palsu tanpa syarat itu, dua contoh berkuantor dari bab yang sama, cara membaca struktur dari cabang terbuka, cabang tak berhingga, dan latihan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Tablo",
+        "body": "Bila banyak sistem derivasi bekerja dengan susunan kalimat, tablo bekerja dengan formula bertanda. Formula bertanda adalah pasangan yang terdiri atas sebuah tanda nilai kebenaran ($\\mathbb{T}$ atau $\\mathbb{F}$) dan sebuah kalimat:",
+        "formula": "\\mathbb{T}\\varphi \\quad \\text{atau} \\quad \\mathbb{F}\\varphi."
+      },
+      {
+        "kind": "explain",
+        "title": "Susunan Sebuah Tablo",
+        "body": "Sebuah tablo terdiri atas formula-formula bertanda yang disusun dalam pohon yang bercabang ke bawah. Ia dimulai dengan sejumlah asumsi dan dilanjutkan dengan formula-formula bertanda yang dihasilkan dari salah satu formula bertanda di atasnya dengan menerapkan salah satu aturan inferensi. Setiap aturan mengizinkan kita menambahkan satu atau lebih formula bertanda di ujung sebuah cabang, atau dua formula bertanda berdampingan; dalam kasus ini sebuah cabang terbelah menjadi dua, dan kedua formula bertanda yang ditambahkan menjadi ujung kedua cabang itu."
+      },
+      {
+        "kind": "explain",
+        "title": "Aturan yang Berpasangan",
+        "body": "Sebuah aturan yang diterapkan pada formula bertanda yang majemuk menghasilkan penambahan formula-formula bertanda yang merupakan subformula langsungnya (atau, dalam kasus kuantor, instans substitusi dari subformula langsung itu). Aturan-aturannya datang berpasangan, satu aturan untuk masing-masing dari kedua tanda. Misalnya, aturan $\\mathbb{T}{\\land}$ berlaku untuk $\\mathbb{T}\\,\\varphi \\land \\psi$, dan mengizinkan penambahan kedua formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$ di ujung cabang mana pun yang memuat $\\mathbb{T}\\,\\varphi \\land \\psi$, sedangkan aturan $\\mathbb{F}{\\land}$ mengizinkan sebuah cabang dibelah dengan menambahkan $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$ berdampingan.",
+        "formula": "\\dfrac{\\mathbb{T}\\,\\varphi \\land \\psi}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{T}\\psi\\end{array}} \\; \\mathbb{T}{\\land} \\qquad \\dfrac{\\mathbb{F}\\,\\varphi \\land \\psi}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{F}\\psi} \\; \\mathbb{F}{\\land}"
+      },
+      {
+        "kind": "defn",
+        "title": "Tablo Tertutup",
+        "tag": "Definisi",
+        "body": "Sebuah tablo tertutup bila setiap cabangnya memuat sepasang formula bertanda yang serasi, $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau memuat $\\mathbb{F}\\top$, atau memuat $\\mathbb{T}\\bot$."
+      },
+      {
+        "kind": "defn",
+        "title": "Keterturunan Lewat Tablo",
+        "tag": "Definisi",
+        "body": "Relasi $\\vdash$ berdasarkan tablo didefinisikan sebagai berikut: $\\Gamma \\vdash \\varphi$ jika dan hanya jika ada suatu himpunan berhingga $\\Gamma_0 = \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ sedemikian sehingga ada tablo tertutup untuk asumsi",
+        "formula": "\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}."
+      },
+      {
+        "kind": "ex",
+        "title": "Tablo Tertutup untuk (φ ∧ ψ) → φ",
+        "tag": "Contoh",
+        "body": "Misalnya, berikut ini sebuah tablo tertutup yang menunjukkan bahwa $\\vdash (\\varphi \\land \\psi) \\to \\varphi$. Baris 1 adalah asumsi; baris 2 dan 3 diperoleh dari baris 1 dengan $\\mathbb{F}{\\to}$; baris 4 dan 5 diperoleh dari baris 2 dengan $\\mathbb{T}{\\land}$. Cabangnya tertutup.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(\\varphi \\land \\psi) \\to \\varphi & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi \\land \\psi & \\mathbb{F}{\\to}\\; 1 \\\\ 3. & \\mathbb{F}\\varphi & \\mathbb{F}{\\to}\\; 1 \\\\ 4. & \\mathbb{T}\\varphi & \\mathbb{T}{\\land}\\; 2 \\\\ 5. & \\mathbb{T}\\psi & \\mathbb{T}{\\land}\\; 2 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "defn",
+        "title": "Ketidakkonsistenan",
+        "tag": "Definisi",
+        "body": "Sebuah himpunan $\\Gamma$ tak konsisten dalam kalkulus tablo bila ada tablo tertutup untuk asumsi",
+        "formula": "\\{\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\} \\quad \\text{untuk suatu } \\psi_i \\in \\Gamma."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Sejarah dan Penilaian",
+        "body": "Tablo ditemukan pada tahun 1950-an secara terpisah oleh Evert Beth dan Jaakko Hintikka, lalu disederhanakan dan dipopulerkan oleh Raymond Smullyan. Tablo sangat mudah dipakai, karena membangun sebuah tablo adalah prosedur yang sangat sistematis. Karena sifat sistematis itu, tablo juga cocok untuk diterapkan di komputer. Namun, sebuah tablo sering sulit dibaca, dan kaitannya dengan bukti kadang tidak mudah dilihat. Pendekatannya juga cukup umum, dan banyak logika yang berbeda punya sistem tablo."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Struktur dan Kalkulus Sekuen",
+        "body": "Tablo juga membantu kita menemukan struktur yang memenuhi kalimat atau himpunan kalimat tertentu: bila himpunan itu terpenuhkan, ia tidak akan punya tablo tertutup, artinya setiap tablo untuknya akan punya cabang terbuka. Struktur yang memenuhinya bisa “dibaca” dari sebuah cabang terbuka, asalkan setiap aturan yang mungkin diterapkan pada cabang itu sudah diterapkan. Ada juga kaitan yang sangat dekat dengan kalkulus sekuen: pada dasarnya, tablo tertutup adalah derivasi kalkulus sekuen yang dipadatkan dan ditulis terbalik."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Kalimat, Bukan Formula Bebas",
+        "body": "Catatan tambahan, bukan bagian naskah. Di logika orde pertama, kalimat adalah formula tanpa variabel bebas. Karena formula bertanda berisi kalimat, setiap baris tablo punya nilai kebenaran yang pasti di sebuah struktur, tanpa perlu penugasan variabel. Inilah sebabnya aturan kuantor tidak menghasilkan $\\varphi(x)$ yang telanjang, melainkan instansnya $\\varphi(t)$ dengan $t$ term tertutup: hasilnya tetap kalimat.",
+        "formula": "\\forall x\\, \\varphi(x) \\;\\leadsto\\; \\varphi(t) = \\varphi[t/x], \\quad t \\text{ tertutup}"
+      },
+      {
+        "kind": "defn",
+        "title": "Pengayaan: Aturan untuk ∀",
+        "tag": "Dari bab Tablo",
+        "body": "Pada $\\mathbb{T}{\\forall}$, $t$ adalah term tertutup (yaitu term tanpa variabel). Pada $\\mathbb{F}{\\forall}$, $a$ adalah konstanta yang tidak boleh muncul di mana pun pada cabang di atas aturan $\\mathbb{F}{\\forall}$ itu. Kita menyebut $a$ variabel eigen dari inferensi $\\mathbb{F}{\\forall}$. Istilah variabel eigen dipakai walaupun $a$ di aturan itu sebuah konstanta, karena alasan sejarah.",
+        "formula": "\\dfrac{\\mathbb{T}\\,\\forall x\\, \\varphi(x)}{\\mathbb{T}\\,\\varphi(t)} \\; \\mathbb{T}{\\forall} \\qquad \\dfrac{\\mathbb{F}\\,\\forall x\\, \\varphi(x)}{\\mathbb{F}\\,\\varphi(a)} \\; \\mathbb{F}{\\forall}"
+      },
+      {
+        "kind": "defn",
+        "title": "Pengayaan: Aturan untuk ∃",
+        "tag": "Dari bab Tablo",
+        "body": "Sekali lagi, $t$ adalah term tertutup, dan $a$ adalah konstanta yang tidak muncul pada cabang di atas aturan $\\mathbb{T}{\\exists}$. Kita menyebut $a$ variabel eigen dari inferensi $\\mathbb{T}{\\exists}$. Syarat bahwa variabel eigen tidak muncul pada cabang di atas inferensi $\\mathbb{F}{\\forall}$ atau $\\mathbb{T}{\\exists}$ disebut syarat variabel eigen.",
+        "formula": "\\dfrac{\\mathbb{T}\\,\\exists x\\, \\varphi(x)}{\\mathbb{T}\\,\\varphi(a)} \\; \\mathbb{T}{\\exists} \\qquad \\dfrac{\\mathbb{F}\\,\\exists x\\, \\varphi(x)}{\\mathbb{F}\\,\\varphi(t)} \\; \\mathbb{F}{\\exists}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Term yang Sudah Muncul di φ",
+        "body": "Ingat konvensi bahwa bila $\\varphi$ formula dengan variabel $x$ bebas, kita menuliskannya $\\varphi(x)$, dan dalam konteks yang sama $\\varphi(t)$ adalah singkatan untuk $\\varphi[t/x]$. Perhatikan bahwa $t$ boleh sudah muncul di $\\varphi$; misalnya $\\varphi$ bisa saja $P(t,x)$. Jadi menurunkan $\\mathbb{F}P(t,t)$ dari $\\mathbb{F}\\,\\exists x\\, P(t,x)$ adalah penerapan $\\mathbb{F}{\\exists}$ yang benar. Namun, syarat variabel eigen pada $\\mathbb{F}{\\forall}$ dan $\\mathbb{T}{\\exists}$ menuntut bahwa konstanta $a$ tidak muncul di $\\varphi$. Jadi kita tidak boleh menurunkan $\\mathbb{F}P(a,a)$ dari $\\mathbb{F}\\,\\forall x\\, P(a,x)$ dengan $\\mathbb{F}{\\forall}$."
+      },
+      {
+        "kind": "ex",
+        "title": "Pengayaan: Mengapa Syarat Variabel Eigen Perlu",
+        "tag": "Dari bab Tablo",
+        "body": "Pada $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ tidak ada batasan pada term $t$. Sebaliknya, pada $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$, syarat variabel eigen menuntut bahwa konstanta $a$ tidak muncul di mana pun pada cabang di atas inferensi yang bersangkutan. Syarat ini diperlukan untuk menjamin bahwa sistemnya sehat. Tanpa syarat itu, berikut akan menjadi tablo tertutup untuk $\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x)$. Padahal $\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x)$ tidak valid.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\exists x\\, \\varphi(x) \\to \\forall x\\, \\varphi(x) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\exists x\\, \\varphi(x) & \\mathbb{F}{\\to}\\; 1 \\\\ 3. & \\mathbb{F}\\,\\forall x\\, \\varphi(x) & \\mathbb{F}{\\to}\\; 1 \\\\ 4. & \\mathbb{T}\\varphi(a) & \\mathbb{T}{\\exists}\\; 2 \\\\ 5. & \\mathbb{F}\\varphi(a) & \\mathbb{F}{\\forall}\\; 3 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "ex",
+        "title": "Pengayaan: Tablo untuk ∃x ¬φ(x) → ¬∀x φ(x)",
+        "tag": "Dari bab Tablo",
+        "body": "Bila berurusan dengan kuantor, kita harus memastikan tidak melanggar syarat variabel eigen, dan kadang ini menuntut kita mengatur urutan inferensi. Umumnya, mendahulukan aturan yang tunduk pada syarat variabel eigen akan membantu (aturan itu akan berada lebih tinggi di tablo yang sudah jadi). Penghubung utama asumsinya $\\to$, jadi kita terapkan $\\mathbb{F}{\\to}$. Baris berikutnya yang diurus adalah baris 2, dengan $\\mathbb{T}{\\exists}$; ini butuh konstanta baru, dan konstanta apa saja yang tidak muncul di $\\varphi(x)$ boleh, misalnya $a$. Lalu $\\mathbb{F}{\\lnot}$ pada baris 3. Tablo tertutup diperoleh dengan menerapkan $\\mathbb{T}{\\lnot}$ pada baris 4, lalu $\\mathbb{T}{\\forall}$ pada baris 5.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\exists x\\, \\lnot\\varphi(x) \\to \\lnot\\forall x\\, \\varphi(x) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\exists x\\, \\lnot\\varphi(x) & \\mathbb{F}{\\to}\\; 1 \\\\ 3. & \\mathbb{F}\\,\\lnot\\forall x\\, \\varphi(x) & \\mathbb{F}{\\to}\\; 1 \\\\ 4. & \\mathbb{T}\\lnot\\varphi(a) & \\mathbb{T}{\\exists}\\; 2 \\\\ 5. & \\mathbb{T}\\,\\forall x\\, \\varphi(x) & \\mathbb{F}{\\lnot}\\; 3 \\\\ 6. & \\mathbb{F}\\varphi(a) & \\mathbb{T}{\\lnot}\\; 4 \\\\ 7. & \\mathbb{T}\\varphi(a) & \\mathbb{T}{\\forall}\\; 5 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "ex",
+        "title": "Pengayaan: Tablo dengan Tiga Asumsi",
+        "tag": "Dari bab Tablo",
+        "body": "Asumsinya $\\mathbb{F}\\,\\exists x\\, \\chi(x,b)$, $\\mathbb{T}\\,\\exists x\\,(\\varphi(x) \\land \\psi(x))$, dan $\\mathbb{T}\\,\\forall x\\,(\\psi(x) \\to \\chi(x,b))$. Kita sebaiknya selalu menerapkan aturan bersyarat variabel eigen lebih dulu, di sini $\\mathbb{T}{\\exists}$ pada baris 2. Karena asumsi memuat konstanta $b$, kita harus memakai konstanta lain, misalnya $a$. Bila kini kita menerapkan $\\mathbb{F}{\\exists}$ pada baris 1 atau $\\mathbb{T}{\\forall}$ pada baris 3, kita harus memutuskan term $t$ mana yang disubstitusikan untuk $x$. Karena tak ada syarat variabel eigen untuk aturan ini, kita boleh memilih term apa saja, dan dalam beberapa kasus bahkan perlu menerapkannya berkali-kali dengan $t$ yang berbeda. Sebagai pedoman umum, ada baiknya memilih term yang sudah muncul di tablo, di sini $a$ dan $b$, dan dalam kasus ini $a$ lebih mungkin menghasilkan cabang tertutup. Baris 1 dan 3 tidak dicentang, karena mungkin harus dipakai lagi. Sesudah $\\mathbb{T}{\\land}$ pada baris 4 dan $\\mathbb{T}{\\to}$ pada baris 6, tablonya tertutup.",
+        "formula": "\\begin{array}{rll} 4. & \\mathbb{T}\\,\\varphi(a) \\land \\psi(a) & \\mathbb{T}{\\exists}\\; 2 \\\\ 5. & \\mathbb{F}\\chi(a,b) & \\mathbb{F}{\\exists}\\; 1 \\\\ 6. & \\mathbb{T}\\,\\psi(a) \\to \\chi(a,b) & \\mathbb{T}{\\forall}\\; 3 \\\\ 7. & \\mathbb{T}\\varphi(a) & \\mathbb{T}{\\land}\\; 4 \\\\ 8. & \\mathbb{T}\\psi(a) & \\mathbb{T}{\\land}\\; 4 \\\\ 9. & \\mathbb{F}\\psi(a) \\;\\otimes \\;\\mid\\; \\mathbb{T}\\chi(a,b) \\;\\otimes & \\mathbb{T}{\\to}\\; 6 \\end{array}"
+      },
+      {
+        "kind": "ex",
+        "title": "Pengayaan: Membaca Struktur dari Cabang Terbuka",
+        "tag": "Di luar naskah",
+        "body": "Untuk $\\mathbb{F}(\\exists x\\, P(x) \\to \\forall x\\, P(x))$ dengan aturan yang benar: $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}\\,\\exists x\\, P(x)$ dan $\\mathbb{F}\\,\\forall x\\, P(x)$; $\\mathbb{T}{\\exists}$ dengan $a$ segar memberi $\\mathbb{T}P(a)$; $\\mathbb{F}{\\forall}$ dengan $c$ segar memberi $\\mathbb{F}P(c)$. Tak ada aturan tersisa, dan cabangnya terbuka. Strukturnya: $|\\mathfrak{M}| = \\{\\alpha, \\gamma\\}$, $a^{\\mathfrak{M}} = \\alpha$, $c^{\\mathfrak{M}} = \\gamma$, $P^{\\mathfrak{M}} = \\{\\alpha\\}$. Di $\\mathfrak{M}$, $\\exists x\\, P(x)$ benar dan $\\forall x\\, P(x)$ salah, sehingga $\\mathfrak{M} \\nvDash \\exists x\\, P(x) \\to \\forall x\\, P(x)$. Cara umum membaca struktur dari cabang terbuka, dan buktinya, dikerjakan di bab Teorema Kelengkapan.",
+        "formula": "|\\mathfrak{M}| = \\{\\alpha, \\gamma\\}, \\;\\; a^{\\mathfrak{M}} = \\alpha, \\;\\; c^{\\mathfrak{M}} = \\gamma, \\;\\; P^{\\mathfrak{M}} = \\{\\alpha\\}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Cabang yang Tak Berhingga",
+        "body": "Catatan di luar naskah. Di logika proposisional, setiap formula cukup diuraikan sekali dan setiap aturan menurunkan kerumitan, jadi penguraian pasti berhenti. Di orde pertama, $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ harus diterapkan untuk setiap term di cabang, sedangkan $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ terus memunculkan term baru. Dari $\\mathbb{T}\\,\\forall x\\, \\exists y\\, R(x,y)$ lahir $\\mathbb{T}R(a,b_1)$, $\\mathbb{T}R(b_1,b_2)$, dan seterusnya. Cabang terbuka bisa tak berhingga, dan struktur yang dibacanya pun tak berhingga. Ini sejalan dengan hasil Church dan Turing (1936) bahwa validitas orde pertama tak bisa diputuskan secara mekanis.",
+        "formula": "\\mathbb{T}\\,\\forall x\\, \\exists y\\, R(x,y) \\;\\leadsto\\; \\mathbb{T}R(a,b_1) \\;\\leadsto\\; \\mathbb{T}R(b_1,b_2) \\;\\leadsto\\; \\cdots"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1",
+        "tag": "Di luar naskah",
+        "body": "Bangun tablo tertutup untuk menunjukkan $\\vdash \\forall x\\, \\varphi(x) \\to \\exists x\\, \\varphi(x)$. Jawaban: $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}\\,\\forall x\\, \\varphi(x)$ dan $\\mathbb{F}\\,\\exists x\\, \\varphi(x)$; dengan satu konstanta $a$, $\\mathbb{T}{\\forall}$ memberi $\\mathbb{T}\\varphi(a)$ dan $\\mathbb{F}{\\exists}$ memberi $\\mathbb{F}\\varphi(a)$. Tertutup.",
+        "formula": "\\vdash \\forall x\\, \\varphi(x) \\to \\exists x\\, \\varphi(x)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2",
+        "tag": "Di luar naskah",
+        "body": "Tunjukkan $\\{\\forall x\\,(\\varphi(x) \\land \\psi(x))\\} \\vdash \\forall x\\, \\varphi(x)$. Jawaban: asumsi $\\mathbb{F}\\,\\forall x\\, \\varphi(x)$ dan $\\mathbb{T}\\,\\forall x\\,(\\varphi(x) \\land \\psi(x))$. Dahulukan $\\mathbb{F}{\\forall}$ dengan $a$ segar: $\\mathbb{F}\\varphi(a)$. Lalu $\\mathbb{T}{\\forall}$ dengan $a$: $\\mathbb{T}(\\varphi(a) \\land \\psi(a))$, dan $\\mathbb{T}{\\land}$: $\\mathbb{T}\\varphi(a)$. Tertutup. Mengapa urutan sebaliknya, $\\mathbb{T}{\\forall}$ dengan $a$ lebih dulu, membuat $\\mathbb{F}{\\forall}$ tak boleh lagi memakai $a$?",
+        "formula": "\\{\\forall x\\,(\\varphi(x) \\land \\psi(x))\\} \\vdash \\forall x\\, \\varphi(x)"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\usetoken{P}{tableau}}\n\nWhile many !!{derivation} systems operate with arrangements of\n!!{sentence}s, !!{tableau}s operate with !!{signed formula}s.\n!!^a{signed formula} is a pair consisting of a truth value sign\n($\\True$ or $\\False$) and !!a{sentence}\n\\[\n\\sFmla{\\True}{!A} \\text{ or } \\sFmla{\\False}{!A}.\n\\]\n!!^a{tableau} consists of !!{signed formula}s arranged in a\ndownward-branching tree. It begins with a number of \\emph{assumptions}\nand continues with !!{signed formula}s which result from one of the\n!!{signed formula}s above it by applying one of the rules of\ninference. Each rule allows us to add one or more !!{signed formula}s\nto the end of a branch, or two !!{signed formula}s side by side---in\nthis case a branch splits into two, with the two added !!{signed\n  formula}s forming the ends of the two branches.\n\nA rule applied to a complex !!{signed formula} results in the addition\nof !!{signed formula}s which are immediate sub-!!{formula}s\\iftag{FOL}{\n(or, in the case of the quantifiers, substitution instances of them)}{}.\nThe rules come\nin pairs, one rule for each of the two signs.  For instance, the\n$\\TRule{\\True}{\\land}$ rule applies to $\\sFmla{\\True}{!A \\land !B}$,\nand allows the addition of both the two !!{signed formula}s\n$\\sFmla{\\True}{!A}$ and~$\\sFmla{\\True}{!B}$ to the end of any branch\ncontaining $\\sFmla{\\True}{!A \\land !B}$, and the rule\n$\\TRule{\\False}{\\land}$ allows a branch to be split by adding\n$\\sFmla{\\False}{!A}$ and $\\sFmla{\\False}{!B}$ side-by-side.\n!!^a{tableau} is closed if every one of its branches contains a\nmatching pair of !!{signed formula}s $\\sFmla{\\True}{!A}$ and\n$\\sFmla{\\False}{!A}$\\iftag{prvTrue}{, or\n$\\sFmla{\\False}{\\ltrue}$}{}\\iftag{prvFalse}{, or\n$\\sFmla{\\True}{\\lfalse}$}{}.\n\nThe $\\Proves$ relation based on !!{tableau}s is defined as follows:\n$\\Gamma \\Proves !A$ iff there is some finite set~$\\Gamma_0 = \\{!B_1,\n\\dots, !B_n\\} \\subseteq \\Gamma$ such that there is a closed !!{tableau}\nfor the assumptions\n\\[\n\\{\\sFmla{\\False}{!A}, \\sFmla{\\True}{!B_1}, \\dots, \\sFmla{\\True}{!B_n}\\} \n\\]\nFor instance, here is a closed !!{tableau} that shows that $\\Proves\n(!A \\land !B) \\lif !A$:\n\\begin{oltableau}\n  [\\sFmla{\\False}{(\\formula{A} \\land \\formula{B}) \\lif \\formula{A}}, just = \\TAss\n    [\\sFmla{\\True}{\\formula{A} \\land \\formula{B}}, just = {\\TRule{\\False}{\\lif}[1]}\n      [\\sFmla{\\False}{\\formula{A}}, just = {\\TRule{\\False}{\\lif}[1]}\n        [\\sFmla{\\True}{\\formula{A}}, just = {\\TRule{\\True}{\\land}[2]}\n          [\\sFmla{\\True}{\\formula{B}}, just = {\\TRule{\\True}{\\land}[2]}, close]\n        ]\n      ]\n    ]\n  ]\n\\end{oltableau}\n\nA set $\\Gamma$ is inconsistent in the !!{tableau} calculus if there is\na closed !!{tableau} for assumptions\n\\[\n\\{\\sFmla{\\True}{!B_1}, \\dots, \\sFmla{\\True}{!B_n}\\} \n\\]\nfor some $!B_i \\in \\Gamma$.\n\n!!^{tableau}s were invented in the 1950s independently by Evert\nBeth and Jaakko Hintikka, and simplified and popularized by Raymond\nSmullyan. They are very easy to use, since constructing !!a{tableau} is a\nvery systematic procedure. Because of the systematic nature of\n!!{tableau}s, they also lend themselves to implementation by\ncomputer. However, !!a{tableau} is often hard to read and its\nconnection to proofs is sometimes not easy to see. The approach is\nalso quite general, and many different logics have !!{tableau}\nsystems. !!^{tableau}s also help us to find\n\\iftag{FOL}{!!{structure}s}{!!{valuation}s} that satisfy given (sets of)\n!!{sentence}s: if the set is satisfiable, it\nwon't have a closed !!{tableau}, i.e., any !!{tableau} will have an\nopen branch. The satisfying \\iftag{FOL}{!!{structure}}{!!{valuation}} can be ``read off'' an open\nbranch, provided every rule it is possible to apply has been applied\non that branch.  There is also a very close connection to the sequent\ncalculus: essentially, a closed !!{tableau} is a condensed\n!!{derivation} in the sequent calculus, written upside-down.",
+    "sourceExcerpts": [
+      {
+        "heading": "Signed Formulas",
+        "text": "Tableaux operate with signed formulas: a pair consisting of a truth value sign, T or F, and a sentence.",
+        "formula": "\\mathbb{T}\\varphi \\text{ or } \\mathbb{F}\\varphi"
+      },
+      {
+        "heading": "Rules and Substitution Instances",
+        "text": "A rule applied to a complex signed formula adds signed formulas which are immediate sub-formulas, or, in the case of the quantifiers, substitution instances of them. The rules come in pairs, one for each sign."
+      },
+      {
+        "heading": "Derivability",
+        "text": "Gamma derives A iff there is some finite subset of Gamma such that there is a closed tableau for F A together with T B_1, ..., T B_n.",
+        "formula": "\\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\}"
+      },
+      {
+        "heading": "Open Branches and Structures",
+        "text": "If a set is satisfiable, it won't have a closed tableau; the satisfying structure can be read off an open branch, provided every rule it is possible to apply has been applied on that branch."
+      }
+    ]
+  }
+}

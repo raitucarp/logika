@@ -1,0 +1,1489 @@
+{
+  "sectionId": "fol-tab-ppr",
+  "slug": "keterturunan-dan-perakit-tablo-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "tablo-orde-pertama",
+  "title": "Sembilan Palang di Gerbang Patimban",
+  "originalTitle": "Derivability and the Propositional Connectives",
+  "texPath": "content/first-order-logic/tableaux/provability-propositional.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/tableaux/provability-propositional.tex",
+  "concepts": [
+    {
+      "id": "fppr-why",
+      "kind": "Penjelasan",
+      "label": "Mengapa Bagian Ini Ada",
+      "formula": "\\varphi \\land \\psi \\vdash \\varphi \\qquad \\varphi, \\varphi \\to \\psi \\vdash \\psi",
+      "summary": "Bagian ini menunjukkan bahwa relasi keterturunan $\\vdash$ milik tablo cukup kuat untuk menegakkan beberapa fakta dasar tentang penghubung proposisional, misalnya $\\varphi \\land \\psi \\vdash \\varphi$ dan $\\varphi, \\varphi \\to \\psi \\vdash \\psi$ (modus ponens). Fakta-fakta ini dibutuhkan dalam bukti teorema kelengkapan. Di bab orde pertama, $\\varphi$ dan $\\psi$ adalah kalimat sembarang, termasuk kalimat yang memuat $\\forall$ dan $\\exists$.",
+      "connectionNote": "Teh Rina tidak mau menyalakan Gerbang Lampu di terminal Patimban sebelum sembilan lembar periksa diuji, dan semuanya harus berlaku untuk peti apa pun, termasuk peti bersegel."
+    },
+    {
+      "id": "fppr-sentence",
+      "kind": "Penjelasan",
+      "label": "Yang Baru: Huruf Yunani Mewakili Kalimat",
+      "formula": "\\varphi := \\forall x\\,U(x), \\quad \\psi := \\exists y\\,K(y) \\quad\\Longrightarrow\\quad \\forall x\\,U(x) \\land \\exists y\\,K(y) \\vdash \\forall x\\,U(x)",
+      "summary": "Dalam tablo orde pertama, formula bertanda selalu berisi kalimat, yaitu formula tanpa variabel bebas. Karena itu $\\varphi$ dan $\\psi$ di ketiga proposisi boleh diganti kalimat apa saja, sesederhana $P(c)$ atau serumit $\\forall x\\,\\exists y\\,R(x, y)$. Kesembilan tablo tetap tertutup, sebab tak satu pun memakai aturan kuantor.",
+      "connectionNote": "Peti yang labelnya berbunyi \"semua\" atau \"ada\" disebut peti bersegel. Regu jalur memperlakukannya sebagai satu peti utuh."
+    },
+    {
+      "id": "fppr-signed",
+      "kind": "Definisi",
+      "label": "Formula Bertanda untuk Kalimat",
+      "formula": "\\mathbb{T}\\,\\varphi \\quad \\text{atau} \\quad \\mathbb{F}\\,\\varphi, \\qquad \\varphi \\text{ sebuah kalimat}",
+      "summary": "Formula bertanda adalah pasangan sebuah nilai kebenaran dan sebuah kalimat: $\\mathbb{T}\\,\\varphi$ atau $\\mathbb{F}\\,\\varphi$. Secara intuitif $\\mathbb{T}\\,\\varphi$ dibaca \"$\\varphi$ mungkin benar\" dan $\\mathbb{F}\\,\\varphi$ dibaca \"$\\varphi$ mungkin salah\" dalam suatu struktur. Tanda itu andaian yang diselidiki, bukan putusan.",
+      "connectionNote": "Lampu emas di atas peti berarti \"andaikan labelnya benar\"; lampu nila berarti \"andaikan labelnya salah\"."
+    },
+    {
+      "id": "fppr-rules",
+      "kind": "Penjelasan",
+      "label": "Aturan Penghubung yang Dipakai",
+      "formula": "\\mathbb{T}{\\land},\\ \\mathbb{F}{\\land},\\ \\mathbb{T}{\\lor},\\ \\mathbb{F}{\\lor},\\ \\mathbb{T}{\\to},\\ \\mathbb{F}{\\to},\\ \\mathbb{T}{\\lnot}",
+      "summary": "Kesembilan tablo hanya memakai tujuh aturan penghubung. $\\mathbb{T}{\\land}$, $\\mathbb{F}{\\lor}$, dan $\\mathbb{F}{\\to}$ menambah dua baris di cabang yang sama. $\\mathbb{F}{\\land}$, $\\mathbb{T}{\\lor}$, dan $\\mathbb{T}{\\to}$ membelah cabang. $\\mathbb{T}{\\lnot}$ membalik tanda. Aturan kuantor $\\mathbb{T}{\\forall}$, $\\mathbb{F}{\\forall}$, $\\mathbb{T}{\\exists}$, $\\mathbb{F}{\\exists}$ tidak dipakai sama sekali.",
+      "connectionNote": "Regu jalur hanya boleh melepas tali lasing, membelah jalur di simpang, dan memeriksa rampa. Membuka segel adalah pekerjaan regu lain."
+    },
+    {
+      "id": "fppr-closed",
+      "kind": "Definisi",
+      "label": "Cabang Tertutup pada Kalimat Utuh",
+      "formula": "\\mathbb{T}\\,\\varphi \\text{ dan } \\mathbb{F}\\,\\varphi \\text{ di satu cabang} \\;\\Longrightarrow\\; \\otimes",
+      "summary": "Sebuah cabang tertutup bila memuat $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{F}\\,\\varphi$ untuk kalimat $\\varphi$ yang sama. $\\varphi$ tidak harus atomik: $\\mathbb{T}\\,\\forall x\\,U(x)$ dan $\\mathbb{F}\\,\\forall x\\,U(x)$ sudah menutup cabang tanpa menguraikan kuantornya. Tablo tertutup bila setiap cabangnya tertutup.",
+      "connectionNote": "Palang gerbang turun begitu satu jalur memuat peti dengan label yang sama persis, sekali berlampu emas dan sekali berlampu nila, tanpa segelnya dibuka."
+    },
+    {
+      "id": "fppr-derive-def",
+      "kind": "Definisi",
+      "label": "Keterturunan dalam Tablo Orde Pertama",
+      "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada } \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma \\text{ dengan tablo tertutup untuk } \\{\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}",
+      "summary": "Kalimat $\\varphi$ terturunkan dari himpunan kalimat $\\Gamma$, ditulis $\\Gamma \\vdash \\varphi$, bila ada himpunan bagian berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ sehingga himpunan formula bertanda $\\{\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$ punya tablo tertutup.",
+      "connectionNote": "Untuk menguji apakah sebuah label pasti benar, peti itu diberi lampu nila dan semua peti premis diberi lampu emas. Bila semua jalur berpalang, label itu terturunkan."
+    },
+    {
+      "id": "fppr-incons-def",
+      "kind": "Definisi",
+      "label": "Tak Konsisten dalam Tablo",
+      "formula": "\\Gamma \\text{ tak konsisten} \\iff \\text{ada } \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma \\text{ dengan tablo tertutup untuk } \\{\\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}",
+      "summary": "Himpunan kalimat $\\Gamma$ tak konsisten bila ada himpunan bagian berhingga $\\{\\psi_1, \\dots, \\psi_n\\}$ sehingga $\\{\\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$ punya tablo tertutup. Di sini tidak ada kesimpulan yang diberi tanda $\\mathbb{F}$; semua kalimat diandaikan benar bersamaan, dan andaian itu buntu.",
+      "connectionNote": "Tiga laporan jaga yang semuanya berlampu emas, lalu setiap jalur yang mereka buka berakhir dengan palang: laporan-laporan itu tak mungkin benar bersamaan."
+    },
+    {
+      "id": "fppr-and-elim",
+      "kind": "Proposisi",
+      "label": "Proposisi 1(1): Memetik dari Konjungsi",
+      "formula": "\\varphi \\land \\psi \\vdash \\varphi \\qquad \\varphi \\land \\psi \\vdash \\psi",
+      "summary": "Baik $\\varphi \\land \\psi \\vdash \\varphi$ maupun $\\varphi \\land \\psi \\vdash \\psi$. Buktinya: $\\{\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\varphi \\land \\psi\\}$ dan $\\{\\mathbb{F}\\,\\psi, \\mathbb{T}\\,\\varphi \\land \\psi\\}$ masing-masing punya tablo tertutup. Aturan $\\mathbb{T}{\\land}$ pada baris 2 menambahkan $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{T}\\,\\psi$, dan satu-satunya cabang tertutup.",
+      "connectionNote": "Dua peti yang dilasing jadi satu dan berlampu emas: lepaskan tali lasingnya, dan masing-masing peti turun berlampu emas di jalur yang sama."
+    },
+    {
+      "id": "fppr-and-intro",
+      "kind": "Proposisi",
+      "label": "Proposisi 1(2): Merakit Konjungsi",
+      "formula": "\\varphi, \\psi \\vdash \\varphi \\land \\psi",
+      "summary": "$\\varphi, \\psi \\vdash \\varphi \\land \\psi$. Tablo untuk $\\{\\mathbb{F}\\,\\varphi \\land \\psi, \\mathbb{T}\\,\\varphi, \\mathbb{T}\\,\\psi\\}$ dibelah oleh $\\mathbb{F}{\\land}$ pada baris 1 menjadi $\\mathbb{F}\\,\\varphi$ dan $\\mathbb{F}\\,\\psi$. Cabang kiri bertabrakan dengan $\\mathbb{T}\\,\\varphi$, cabang kanan dengan $\\mathbb{T}\\,\\psi$.",
+      "connectionNote": "Bila ikatan dua peti diandaikan salah, salah satu peti pasti bermasalah, jadi jalur dibelah dua. Kedua belahannya menabrak peti yang sudah berlampu emas."
+    },
+    {
+      "id": "fppr-or-incons",
+      "kind": "Proposisi",
+      "label": "Proposisi 2(1): Disjungsi yang Kedua Sisinya Disangkal",
+      "formula": "\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\} \\text{ tak konsisten}",
+      "summary": "$\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\}$ tak konsisten. Tablo untuk $\\{\\mathbb{T}\\,\\varphi \\lor \\psi, \\mathbb{T}\\,\\lnot\\varphi, \\mathbb{T}\\,\\lnot\\psi\\}$: $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}\\,\\varphi$ dan $\\mathbb{F}\\,\\psi$, lalu $\\mathbb{T}{\\lor}$ membelah menjadi $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{T}\\,\\psi$. Kedua cabang tertutup.",
+      "connectionNote": "\"Ada petugas di menara pandu atau ada petugas di gerbang\", padahal kedua laporan lain menyangkal masing-masing pilihan: tiga laporan itu tak bisa benar bersamaan."
+    },
+    {
+      "id": "fppr-or-intro",
+      "kind": "Proposisi",
+      "label": "Proposisi 2(2): Memasukkan ke Disjungsi",
+      "formula": "\\varphi \\vdash \\varphi \\lor \\psi \\qquad \\psi \\vdash \\varphi \\lor \\psi",
+      "summary": "Baik $\\varphi \\vdash \\varphi \\lor \\psi$ maupun $\\psi \\vdash \\varphi \\lor \\psi$. Pada kedua tablo, $\\mathbb{F}{\\lor}$ pada baris 1 menambahkan $\\mathbb{F}\\,\\varphi$ dan $\\mathbb{F}\\,\\psi$ di cabang yang sama, dan cabang itu bertabrakan dengan asumsi $\\mathbb{T}\\,\\varphi$ atau $\\mathbb{T}\\,\\psi$.",
+      "connectionNote": "Simpang jalur yang diandaikan buntu di kedua arah hanya bisa terjadi bila kedua arah salah, padahal satu arah sudah pasti menyala emas."
+    },
+    {
+      "id": "fppr-mp",
+      "kind": "Proposisi",
+      "label": "Proposisi 3(1): Modus Ponens",
+      "formula": "\\varphi, \\varphi \\to \\psi \\vdash \\psi",
+      "summary": "$\\varphi, \\varphi \\to \\psi \\vdash \\psi$. Tablo untuk $\\{\\mathbb{F}\\,\\psi, \\mathbb{T}\\,\\varphi \\to \\psi, \\mathbb{T}\\,\\varphi\\}$ dibelah oleh $\\mathbb{T}{\\to}$ pada baris 2 menjadi $\\mathbb{F}\\,\\varphi$ dan $\\mathbb{T}\\,\\psi$. Cabang kiri bertabrakan dengan $\\mathbb{T}\\,\\varphi$, cabang kanan dengan $\\mathbb{F}\\,\\psi$.",
+      "connectionNote": "\"Jika semua segel di dek tiga utuh, maka Sinar Pantura boleh berlayar\", dan semua segel memang utuh. Kapal itu tak punya jalan untuk tidak boleh berlayar."
+    },
+    {
+      "id": "fppr-if-intro",
+      "kind": "Proposisi",
+      "label": "Proposisi 3(2): Dua Jalan Menuju Implikasi",
+      "formula": "\\lnot\\varphi \\vdash \\varphi \\to \\psi \\qquad \\psi \\vdash \\varphi \\to \\psi",
+      "summary": "Baik $\\lnot\\varphi \\vdash \\varphi \\to \\psi$ maupun $\\psi \\vdash \\varphi \\to \\psi$. Pada keduanya, $\\mathbb{F}{\\to}$ pada baris 1 menambahkan $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{F}\\,\\psi$. Tablo pertama ditutup sesudah $\\mathbb{T}{\\lnot}$ mengubah $\\mathbb{T}\\,\\lnot\\varphi$ menjadi $\\mathbb{F}\\,\\varphi$; tablo kedua langsung tertutup oleh $\\mathbb{T}\\,\\psi$ dan $\\mathbb{F}\\,\\psi$.",
+      "connectionNote": "Janji di rampa hanya bisa diingkari dengan satu cara: syaratnya terpenuhi tetapi akibatnya tidak. Syarat yang gagal atau akibat yang sudah terjadi menutup cara itu."
+    },
+    {
+      "id": "fppr-main-op",
+      "kind": "Penjelasan",
+      "label": "Operator Utama Memilih Aturan",
+      "formula": "\\exists x\\,M(x) \\lor \\exists x\\,G(x) \\;(\\text{operator utama } \\lor) \\qquad \\exists x\\,(M(x) \\lor G(x)) \\;(\\text{operator utama } \\exists)",
+      "summary": "Aturan tablo dipilih menurut operator utama kalimat bertanda. Aturan $\\mathbb{T}{\\lor}$ boleh diterapkan pada $\\exists x\\,M(x) \\lor \\exists x\\,G(x)$, tetapi tidak pada $\\exists x\\,(M(x) \\lor G(x))$, yang operator utamanya $\\exists$. Proposisi di bagian ini hanya menyentuh kalimat yang operator utamanya penghubung.",
+      "connectionNote": "Tali lasing di luar segel boleh dilepas regu jalur. Tali yang terkunci di dalam segel tidak."
+    },
+    {
+      "id": "fppr-no-eigen",
+      "kind": "Penjelasan",
+      "label": "Tanpa Konstanta Baru",
+      "summary": "Kesembilan tablo tidak memakai $\\mathbb{F}{\\forall}$ atau $\\mathbb{T}{\\exists}$, jadi tidak ada konstanta baru (variabel eigen) yang diperkenalkan dan syarat variabel eigen tak pernah tersentuh. Akibatnya tablo-tablo pendek ini bisa disisipkan ke tablo yang lebih besar tanpa urusan mengganti nama konstanta.",
+      "connectionNote": "Regu jalur tidak pernah menempelkan nomor peti baru. Lembar periksa mereka bisa dijepret ke lembar mana pun tanpa bentrok nomor."
+    },
+    {
+      "id": "fppr-recipe",
+      "kind": "Penjelasan",
+      "label": "Resep Satu Langkah",
+      "summary": "Semua bukti di bagian ini mengikuti resep yang sama: tulis kesimpulan bertanda $\\mathbb{F}$ dan premis bertanda $\\mathbb{T}$ (atau, untuk ketakkonsistenan, semua kalimat bertanda $\\mathbb{T}$), uraikan penghubung utama yang sedang dibicarakan, lalu periksa bahwa setiap cabang memuat satu kalimat dengan kedua tanda.",
+      "connectionNote": "Lampu nila untuk yang diragukan, lampu emas untuk yang dipegang, lepas satu tali, lihat apakah setiap jalur berpalang."
+    },
+    {
+      "id": "fppr-seal-open",
+      "kind": "Contoh",
+      "label": "Pengayaan: Kapan Segel Harus Dibuka",
+      "formula": "\\forall x\\,(P(x) \\to Q(x)),\\; P(c) \\vdash Q(c)",
+      "summary": "Pengayaan di luar naskah. Modus ponens di dalam kuantor, seperti $\\forall x\\,(P(x) \\to Q(x)), P(c) \\vdash Q(c)$, tidak bisa dibuktikan dengan aturan penghubung saja. Lebih dulu $\\mathbb{T}{\\forall}$ harus menurunkan $\\mathbb{T}\\,P(c) \\to Q(c)$; sesudah itu pola modus ponens dari Proposisi 3(1) menutup kedua cabang.",
+      "connectionNote": "Bila janji tertulis di dalam segel, regu segel harus membukanya dulu. Sesudah itu regu jalur bekerja seperti biasa."
+    },
+    {
+      "id": "fppr-semantic",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Pasangan Semantik dalam Struktur",
+      "formula": "\\mathfrak{M} \\vDash \\varphi \\land \\psi \\iff \\mathfrak{M} \\vDash \\varphi \\text{ dan } \\mathfrak{M} \\vDash \\psi",
+      "summary": "Pengayaan di luar naskah. Setiap fakta keterturunan di sini punya pasangan semantik untuk kalimat dalam struktur $\\mathfrak{M}$, misalnya $\\varphi \\land \\psi \\vDash \\varphi$ dan $\\varphi, \\varphi \\to \\psi \\vDash \\psi$. Kesehatan tablo menjamin arah dari $\\vdash$ ke $\\vDash$; teorema kelengkapan, yang buktinya memakai fakta-fakta di bagian ini, menjamin arah sebaliknya.",
+      "connectionNote": "Lembar periksa tidak pernah melihat isi peti, tetapi hasilnya selalu cocok dengan isi peti yang sebenarnya."
+    },
+    {
+      "id": "fppr-exercise",
+      "kind": "Latihan",
+      "label": "Latihan: Tiga Lembar Tambahan",
+      "formula": "\\forall x\\,A(x) \\to \\exists y\\,B(y),\\; \\lnot\\exists y\\,B(y) \\vdash \\lnot\\forall x\\,A(x)",
+      "summary": "Latihan di luar naskah: tunjukkan $\\forall x\\,P(x) \\land \\exists y\\,Q(y) \\vdash \\exists y\\,Q(y) \\land \\forall x\\,P(x)$; $\\exists x\\,A(x) \\lor \\forall y\\,B(y), \\lnot\\exists x\\,A(x) \\vdash \\forall y\\,B(y)$; dan modus tollens $\\forall x\\,A(x) \\to \\exists y\\,B(y), \\lnot\\exists y\\,B(y) \\vdash \\lnot\\forall x\\,A(x)$. Semuanya cukup dengan aturan penghubung.",
+      "connectionNote": "Teh Rina menantang Euis menggambar tiga lembar periksa lagi, semuanya untuk peti bersegel, tanpa membuka satu segel pun."
+    },
+    {
+      "id": "fppr-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Kuantor, Kesehatan, Kelengkapan",
+      "summary": "Bagian sesudah ini menegakkan fakta serupa untuk kuantor: $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$, $\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$, dan generalisasi kuat. Lalu kesehatan menunjukkan bahwa yang terturunkan pasti merupakan konsekuensi semantik, dan bukti kelengkapan memakai fakta-fakta penghubung serta kuantor ini sebagai batu fondasinya.",
+      "connectionNote": "Minggu depan Euis ikut pelatihan regu segel: belajar kapan segel boleh dibuka dan nomor apa yang boleh ditempel."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 21 · Topik 09",
+    "headline": "Peti Bersegel, Tali yang Dilepas, Palang yang Turun",
+    "subheadline": "Di Pelabuhan Patimban, Subang, jalur-jalur pemeriksaan akan dipasangi Gerbang Lampu: lampu emas untuk \"andaikan label peti ini benar\", lampu nila untuk \"andaikan salah\", dan palang yang turun bila satu jalur memuat label yang sama dengan kedua lampu. Sebelum gerbang dinyalakan, sembilan lembar periksa harus diuji, dan semuanya harus berlaku juga untuk peti bersegel, yaitu kalimat yang memuat \"semua\" atau \"ada\". Di sini kamu belajar membuktikan sendiri, dengan tablo tertutup yang pendek, bahwa dari \"dan\" kamu boleh memetik tiap bagian dan merakitnya kembali, bahwa \"atau\" yang kedua pilihannya disangkal menimbulkan pertentangan, bahwa satu pilihan cukup untuk \"atau\", dan bahwa modus ponens serta dua jalan menuju \"jika–maka\" berlaku untuk kalimat orde pertama apa pun, termasuk ∀x U(x) dan ∃y K(y), tanpa membuka kuantornya.",
+    "heroImage": "/images/keterturunan-dan-perakit-tablo-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Tablo orde pertama cukup kuat untuk penghubung",
+        "detail": "Relasi keterturunan $\\vdash$ milik tablo menegakkan fakta dasar tentang $\\land$, $\\lor$, dan $\\to$ untuk kalimat sembarang, misalnya $\\varphi \\land \\psi \\vdash \\varphi$ dan modus ponens $\\varphi, \\varphi \\to \\psi \\vdash \\psi$."
+      },
+      {
+        "title": "Kalimat berkuantor diperlakukan utuh",
+        "detail": "Bila $\\varphi = \\forall x\\,U(x)$ dan $\\psi = \\exists y\\,K(y)$, tablonya sama persis. Cabang tertutup oleh $\\mathbb{T}\\,\\forall x\\,U(x)$ dan $\\mathbb{F}\\,\\forall x\\,U(x)$ tanpa satu pun aturan kuantor."
+      },
+      {
+        "title": "Memetik dan merakit \"dan\"",
+        "detail": "$\\varphi \\land \\psi \\vdash \\varphi$, $\\varphi \\land \\psi \\vdash \\psi$, dan $\\varphi, \\psi \\vdash \\varphi \\land \\psi$. Dua yang pertama ditutup $\\mathbb{T}{\\land}$ tanpa bercabang; yang ketiga oleh $\\mathbb{F}{\\land}$ yang membelah dua."
+      },
+      {
+        "title": "\"Atau\" yang tersudut, \"atau\" yang dimasuki",
+        "detail": "$\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\}$ tak konsisten, sedangkan $\\varphi \\vdash \\varphi \\lor \\psi$ dan $\\psi \\vdash \\varphi \\lor \\psi$."
+      },
+      {
+        "title": "Modus ponens dan dua jalan ke \"jika–maka\"",
+        "detail": "$\\varphi, \\varphi \\to \\psi \\vdash \\psi$; juga $\\lnot\\varphi \\vdash \\varphi \\to \\psi$ dan $\\psi \\vdash \\varphi \\to \\psi$. Implikasi hanya bisa salah lewat satu cara, dan kedua premis menutup cara itu."
+      },
+      {
+        "title": "Batu fondasi kelengkapan",
+        "detail": "Naskah menegaskan bahwa fakta-fakta ini dibutuhkan untuk bukti teorema kelengkapan. Bersama fakta tentang kuantor di bagian berikutnya, mereka memastikan $\\vdash$ berperilaku seperti makna penghubungnya."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Kardus Berlakban di Teras",
+      "body": "Kurir menaruh dua kardus di teras, dilakban jadi satu. Di atasnya tertempel kertas: \"Isi: semua buku pesanan sudah lengkap, dan ada satu bonus pembatas buku.\" Kamu belum membuka satu kardus pun. Tetapi ada satu hal yang sudah bisa kamu katakan dengan yakin: kalau kertas itu jujur, maka \"semua buku pesanan sudah lengkap\" juga jujur.\nPerhatikan apa yang tidak kamu lakukan. Kamu tidak memeriksa buku satu per satu untuk memastikan \"semua\". Kamu tidak mencari pembatas buku untuk memastikan \"ada\". Kamu hanya membaca kata penghubung paling luar, yaitu \"dan\", lalu memetik salah satu bagiannya. Isi bagian itu, dengan \"semua\" dan \"ada\" di dalamnya, kamu biarkan tertutup rapat.\nTablo orde pertama punya kemampuan yang sama. Topik ini mengumpulkan sembilan pohon pendek, satu untuk setiap fakta dasar tentang \"dan\", \"atau\", dan \"jika–maka\". Yang baru di sini: setiap pohon itu berlaku untuk kalimat apa pun, termasuk kalimat yang penuh kuantor, dan tak satu pun perlu membuka kuantornya."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: label peti di Patimban ↔ tablo tertutup",
+      "initialTex": "\\text{“Semua segel utuh”}, \\;\\; \\text{“Jika semua segel utuh, Sinar Pantura boleh berlayar”} \\qquad (\\text{pasti boleh berlayar?})",
+      "swappedTex": "\\mathbb{F}\\,B(s),\\; \\mathbb{T}\\,\\forall x\\,U(x) \\to B(s),\\; \\mathbb{T}\\,\\forall x\\,U(x) \\;\\leadsto\\; \\mathbb{F}\\,\\forall x\\,U(x)\\,\\otimes \\;\\big|\\; \\mathbb{T}\\,B(s)\\,\\otimes \\qquad \\forall x\\,U(x),\\, \\forall x\\,U(x) \\to B(s) \\vdash B(s)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Seminggu Sebelum Gerbang Lampu",
+        "title": "Sembilan Lembar Periksa di Pos Jalur",
+        "analogy": "Kamis sore, angin Laut Jawa membawa bau garam dan solar ke dermaga Patimban. Kapal pengangkut mobil berwarna putih sedang memuntahkan deretan mobil baru lewat rampanya. Di pos jalur pemeriksaan, Teh Rina, pemeriksa muda yang merancang Gerbang Lampu, menaruh map plastik di depan Euis, siswi SMK jurusan logistik yang sedang magang. \"Senin depan Gerbang Lampu dinyalakan,\" katanya. \"Di atas setiap jalur ada lampu yang bisa menyala emas atau nila, dan palang yang bisa turun. Tapi seluruh sistem bersandar pada sembilan lembar periksa ini. Dan aturannya satu: regu jalur tidak boleh membuka segel peti mana pun.\" Euis membuka lembar pertama. Isinya pohon kecil yang tumbuh ke bawah, dan di ujung setiap cabang tergambar palang kecil dalam lingkaran.",
+        "explanation": "Bab ini sudah memberi kita aturan tablo orde pertama, cara menyusun tablo, dan arti \"terturunkan\" serta \"tak konsisten\" dalam bahasa tablo tertutup. Topik sebelumnya menghubungkan keterturunan dengan konsistensi.\nTopik ini membuktikan bahwa relasi keterturunan $\\vdash$ milik tablo cukup kuat untuk menegakkan beberapa fakta dasar yang melibatkan penghubung proposisional. Contohnya $\\varphi \\land \\psi \\vdash \\varphi$, dan $\\varphi, \\varphi \\to \\psi \\vdash \\psi$, yang dikenal sebagai modus ponens.\nNaskah menyebut alasannya: fakta-fakta ini dibutuhkan untuk bukti teorema kelengkapan.\nIsinya tiga proposisi, masing-masing untuk satu penghubung: $\\land$, $\\lor$, dan $\\to$. Setiap proposisi dibuktikan dengan satu atau dua tablo tertutup yang sangat pendek. Semuanya ada sembilan tablo.\nDi bab orde pertama, $\\varphi$ dan $\\psi$ adalah kalimat sembarang. Jadi kesembilan fakta itu berlaku juga untuk kalimat seperti $\\forall x\\,U(x)$ dan $\\exists y\\,K(y)$. Itulah yang akan kita perhatikan baik-baik.",
+        "formula": "\\land: \\; \\varphi \\land \\psi \\vdash \\varphi,\\; \\varphi \\land \\psi \\vdash \\psi,\\; \\varphi, \\psi \\vdash \\varphi \\land \\psi \\qquad \\lor: \\; \\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\} \\text{ tak konsisten},\\; \\varphi \\vdash \\varphi \\lor \\psi,\\; \\psi \\vdash \\varphi \\lor \\psi \\qquad \\to: \\; \\varphi, \\varphi \\to \\psi \\vdash \\psi,\\; \\lnot\\varphi \\vdash \\varphi \\to \\psi,\\; \\psi \\vdash \\varphi \\to \\psi",
+        "formulaCaption": "Sembilan fakta, sembilan tablo tertutup, untuk kalimat orde pertama apa pun.",
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/hero.webp",
+        "imageCaption": "Senja di Pelabuhan Patimban, Subang: kapal pengangkut mobil di dermaga, deretan peti kemas, dan jalur-jalur pemeriksaan yang dinaungi gerbang lampu, sebagian menyala emas, sebagian nila."
+      },
+      {
+        "id": "sec-new",
+        "badge": "Yang Baru · Dari Formula ke Kalimat",
+        "title": "Peti Bersegel Tetap Satu Peti",
+        "analogy": "Di halaman penumpukan, Teh Rina menunjuk dua jenis peti. Peti pertama berlabel \"Peti ini berisi mobil listrik\". Peti kedua berlabel \"Semua mobil di peti ini sudah dicas\", dan pintunya dikunci segel kawat berwarna nila. \"Label yang berbunyi semua atau ada, kami sebut peti bersegel,\" katanya. \"Membuka segel itu pekerjaan regu lain, dengan aturan yang ketat soal nomor peti. Regu jalur hanya boleh melihat tali lasing di luar, simpang jalur, dan rampa. Dan kesembilan lembar ini harus tetap berlaku, apa pun bunyi labelnya.\" Euis mengangkat alis. \"Jadi peti bersegel diperlakukan sama seperti peti biasa?\" \"Persis. Satu peti, satu label, tak peduli isinya.\"",
+        "explanation": "Topik ini punya kembaran di Tahap Logika Proposisional, dengan naskah Open Logic yang sama. Isi matematisnya tidak berubah. Yang berubah adalah jangkauan huruf $\\varphi$ dan $\\psi$.\nDalam tablo orde pertama, bahan formula bertanda adalah kalimat, yaitu formula orde pertama tanpa variabel bebas. Kalimat bisa atomik seperti $P(c)$, bisa berpenghubung seperti $P(c) \\land Q(d)$, dan bisa berkuantor seperti $\\forall x\\,U(x)$ atau $\\forall x\\,\\exists y\\,R(x, y)$.\nKetiga proposisi berlaku untuk setiap pilihan $\\varphi$ dan $\\psi$. Alasannya sederhana: kesembilan tablo hanya memakai aturan penghubung dan syarat tutup cabang. Tak satu pun memakai $\\mathbb{T}{\\forall}$, $\\mathbb{F}{\\forall}$, $\\mathbb{T}{\\exists}$, atau $\\mathbb{F}{\\exists}$.\nJadi kalimat berkuantor di dalam $\\varphi$ dan $\\psi$ ikut terbawa sebagai satu kesatuan, seperti peti yang tak pernah dibuka. Kita akan melihat contoh konkretnya untuk setiap penghubung.\nSatu konvensi penulisan: kuantor hanya menjangkau formula atomik tepat di belakangnya, kecuali ada kurung. Jadi $\\forall x\\,U(x) \\land \\exists y\\,K(y)$ adalah konjungsi dua kalimat, sedangkan $\\forall x\\,(U(x) \\land K(x))$ adalah satu kalimat berkuantor.",
+        "formula": "\\varphi := \\forall x\\,U(x), \\quad \\psi := \\exists y\\,K(y) \\qquad \\Longrightarrow \\qquad \\forall x\\,U(x) \\land \\exists y\\,K(y) \\vdash \\forall x\\,U(x)",
+        "formulaCaption": "Ganti $\\varphi$ dan $\\psi$ dengan kalimat apa pun: tablonya tetap tertutup."
+      },
+      {
+        "id": "sec-signed",
+        "badge": "Ingatan · Formula Bertanda",
+        "title": "Lampu Emas, Lampu Nila di Atas Segel",
+        "analogy": "Teh Rina menekan tombol di panel pos. Lampu di atas peti bersegel menyala emas. Ditekan lagi, menyala nila. \"Emas bukan berarti labelnya benar,\" katanya. \"Emas berarti: andaikan label ini benar. Nila berarti: andaikan salah. Lampu ini tidak tahu isi peti. Ia hanya menyimpan andaian yang sedang kita uji.\" Euis teringat kerja Abah, kakeknya, waktu masih melaut. Sebelum berangkat, Abah selalu berkata, \"Misalkan angin berbalik sore nanti,\" lalu menghitung jalan pulang dari andaian itu.",
+        "explanation": "Bahan dasar tablo adalah formula bertanda: pasangan sebuah nilai kebenaran dan sebuah kalimat, yaitu $\\mathbb{T}\\,\\varphi$ atau $\\mathbb{F}\\,\\varphi$.\nSecara intuitif, $\\mathbb{T}\\,\\varphi$ dibaca \"$\\varphi$ mungkin benar\" dan $\\mathbb{F}\\,\\varphi$ dibaca \"$\\varphi$ mungkin salah\" dalam suatu struktur. Di logika proposisional, yang dibicarakan adalah valuasi; di sini, struktur.\nFormula-formula bertanda disusun dalam pohon yang tumbuh ke bawah. Setiap formula bertanda di pohon itu adalah asumsi, yang ditulis paling atas, atau hasil penerapan aturan pada formula bertanda di atasnya.\nUntuk setiap operator utama ada dua aturan, satu untuk tanda $\\mathbb{T}$ dan satu untuk tanda $\\mathbb{F}$. Operator utama bisa penghubung ($\\lnot, \\land, \\lor, \\to$) atau kuantor ($\\forall, \\exists$). Di topik ini hanya aturan penghubung yang dipakai.\nSebuah aturan boleh diterapkan pada formula bertanda mana pun di cabang antara akar dan tempat aturan dipakai, tidak harus yang tepat di atasnya.",
+        "formula": "\\mathbb{T}\\,\\forall x\\,U(x)\\colon \\;\\text{andaikan } \\forall x\\,U(x) \\text{ benar} \\qquad \\mathbb{F}\\,\\forall x\\,U(x)\\colon \\;\\text{andaikan } \\forall x\\,U(x) \\text{ salah}",
+        "formulaCaption": "Formula bertanda adalah andaian tentang sebuah kalimat, termasuk kalimat berkuantor."
+      },
+      {
+        "id": "sec-rules",
+        "badge": "Ingatan · Tujuh Aturan yang Dipakai",
+        "title": "Tali Lasing, Simpang Jalur, Rampa Kapal",
+        "analogy": "Di papan tulis pos, Teh Rina menggambar tiga benda. Tali lasing yang mengikat dua peti menjadi satu, untuk \"dan\". Simpang jalur berbentuk huruf Y, untuk \"atau\". Rampa kapal yang menghubungkan geladak ke dermaga, untuk \"jika–maka\". Lalu sebuah cap merah soga bertuliskan silang, untuk \"bukan\". \"Ikatan yang berlampu emas dilepas lurus, kedua peti turun di jalur yang sama. Ikatan yang berlampu nila membelah jalur, sebab cukup satu peti yang bermasalah. Simpang jalur kebalikannya. Rampa yang berlampu emas membelah: syaratnya gagal atau akibatnya terjadi. Rampa yang berlampu nila turun lurus: syaratnya terjadi, akibatnya tidak.\"",
+        "explanation": "Kesembilan tablo di topik ini hanya memakai tujuh aturan penghubung.\nTanpa membelah: $\\mathbb{T}{\\land}$ dari $\\mathbb{T}\\,\\varphi \\land \\psi$ menambahkan $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{T}\\,\\psi$. $\\mathbb{F}{\\lor}$ dari $\\mathbb{F}\\,\\varphi \\lor \\psi$ menambahkan $\\mathbb{F}\\,\\varphi$ dan $\\mathbb{F}\\,\\psi$. $\\mathbb{F}{\\to}$ dari $\\mathbb{F}\\,\\varphi \\to \\psi$ menambahkan $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{F}\\,\\psi$.\nMembelah: $\\mathbb{F}{\\land}$ dari $\\mathbb{F}\\,\\varphi \\land \\psi$ membuka cabang $\\mathbb{F}\\,\\varphi$ dan cabang $\\mathbb{F}\\,\\psi$. $\\mathbb{T}{\\lor}$ dari $\\mathbb{T}\\,\\varphi \\lor \\psi$ membuka cabang $\\mathbb{T}\\,\\varphi$ dan cabang $\\mathbb{T}\\,\\psi$. $\\mathbb{T}{\\to}$ dari $\\mathbb{T}\\,\\varphi \\to \\psi$ membuka cabang $\\mathbb{F}\\,\\varphi$ dan cabang $\\mathbb{T}\\,\\psi$.\nMembalik tanda: $\\mathbb{T}{\\lnot}$ dari $\\mathbb{T}\\,\\lnot\\varphi$ menambahkan $\\mathbb{F}\\,\\varphi$. Pasangannya, $\\mathbb{F}{\\lnot}$, tidak diperlukan di sembilan tablo ini, tetapi muncul di latihan.\nAturan Cut juga tersedia di sistem ini, tetapi tidak dipakai di sini.",
+        "formula": "\\frac{\\mathbb{T}\\,\\varphi \\land \\psi}{\\mathbb{T}\\,\\varphi \\;\\; \\mathbb{T}\\,\\psi} \\qquad \\frac{\\mathbb{F}\\,\\varphi \\land \\psi}{\\mathbb{F}\\,\\varphi \\mid \\mathbb{F}\\,\\psi} \\qquad \\frac{\\mathbb{T}\\,\\varphi \\lor \\psi}{\\mathbb{T}\\,\\varphi \\mid \\mathbb{T}\\,\\psi} \\qquad \\frac{\\mathbb{F}\\,\\varphi \\lor \\psi}{\\mathbb{F}\\,\\varphi \\;\\; \\mathbb{F}\\,\\psi} \\qquad \\frac{\\mathbb{T}\\,\\varphi \\to \\psi}{\\mathbb{F}\\,\\varphi \\mid \\mathbb{T}\\,\\psi} \\qquad \\frac{\\mathbb{F}\\,\\varphi \\to \\psi}{\\mathbb{T}\\,\\varphi \\;\\; \\mathbb{F}\\,\\psi} \\qquad \\frac{\\mathbb{T}\\,\\lnot\\varphi}{\\mathbb{F}\\,\\varphi}",
+        "formulaCaption": "Garis tegak $\\mid$ berarti cabang dibelah; dua formula berdampingan tanpa garis tegak berarti keduanya ditambahkan di cabang yang sama."
+      },
+      {
+        "id": "sec-derive",
+        "badge": "Ingatan · Arti Terturunkan dan Tak Konsisten",
+        "title": "Semua Jalur Berpalang",
+        "analogy": "\"Bagaimana kita tahu sebuah label pasti benar, kalau petinya tak boleh dibuka?\" tanya Euis. Teh Rina menjawab dengan menggambar. \"Peti yang mau diuji kita beri lampu nila: andaikan labelnya salah. Peti-peti yang sudah dipegang sebagai pegangan kita beri lampu emas. Lalu tali-talinya dilepas, jalur-jalurnya dibelah. Kalau setiap jalur akhirnya memuat label yang sama dengan lampu emas dan nila sekaligus, palangnya turun di semua jalur. Andaian bahwa label itu salah tidak punya tempat untuk berdiri.\" \"Dan kalau tanpa peti yang diragukan?\" \"Kalau semua diberi emas dan tetap semua jalur berpalang, berarti peti-peti pegangan itu sendiri saling bertentangan.\"",
+        "explanation": "Topik sebelumnya mendefinisikan tiga gagasan teori bukti untuk tablo orde pertama.\nSebuah cabang tertutup bila memuat $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{F}\\,\\varphi$ untuk kalimat $\\varphi$ yang sama. Tablo tertutup bila setiap cabangnya tertutup.\nKalimat $\\varphi$ terturunkan dari himpunan kalimat $\\Gamma$, ditulis $\\Gamma \\vdash \\varphi$, bila ada himpunan bagian berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ sehingga $\\{\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$ punya tablo tertutup.\nHimpunan $\\Gamma$ tak konsisten bila ada himpunan bagian berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ sehingga $\\{\\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$ punya tablo tertutup. Bila tidak, $\\Gamma$ konsisten.\nDi topik ini $\\Gamma$ selalu kecil: satu atau dua kalimat. Menulis $\\varphi, \\psi \\vdash \\chi$ adalah singkatan untuk $\\{\\varphi, \\psi\\} \\vdash \\chi$.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\{\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\} \\text{ punya tablo tertutup, untuk suatu } \\psi_1, \\dots, \\psi_n \\in \\Gamma",
+        "formulaCaption": "Kesimpulan bertanda $\\mathbb{F}$, premis bertanda $\\mathbb{T}$, lalu tunjukkan bahwa setiap cabang tertutup."
+      },
+      {
+        "id": "sec-closure",
+        "badge": "Penjelasan · Menutup Cabang dengan Kalimat Utuh",
+        "title": "Palang Turun Tanpa Membuka Segel",
+        "analogy": "Teh Rina memperagakan di jalur tiga. Di atas, peti bersegel berlabel \"semua segel di dek tiga utuh\" berlampu nila. Beberapa langkah ke bawah, peti dengan label yang sama persis, huruf demi huruf, berlampu emas. Palang langsung turun. \"Tidak perlu membuka segel?\" tanya Euis. \"Tidak. Label yang sama tak mungkin benar dan salah sekaligus. Itu saja cukup.\" Lalu Teh Rina menaruh peti ketiga yang labelnya ditulis dengan huruf lain untuk hal yang sama. Palang tetap terangkat. \"Mesin ini membaca label, bukan maksud. Kalau tulisannya beda, palang menunggu regu segel.\"",
+        "explanation": "Syarat tutup cabang tidak menuntut formula atomik. Cabang tertutup begitu memuat $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{F}\\,\\varphi$ untuk kalimat $\\varphi$ apa pun.\nInilah yang membuat kesembilan tablo berlaku untuk kalimat berkuantor. Pada tablo untuk $\\varphi \\land \\psi \\vdash \\varphi$, cabang tertutup oleh $\\mathbb{F}\\,\\varphi$ dan $\\mathbb{T}\\,\\varphi$. Bila $\\varphi$ adalah $\\forall x\\,U(x)$, kedua baris itu adalah $\\mathbb{F}\\,\\forall x\\,U(x)$ dan $\\mathbb{T}\\,\\forall x\\,U(x)$, dan cabang tertutup tanpa menguraikan $\\forall$.\nSatu peringatan. \"Kalimat yang sama\" berarti sama persis sebagai rangkaian simbol. $\\forall x\\,U(x)$ dan $\\forall y\\,U(y)$ bermakna sama, tetapi keduanya kalimat yang berbeda. Cabang yang memuat $\\mathbb{T}\\,\\forall x\\,U(x)$ dan $\\mathbb{F}\\,\\forall y\\,U(y)$ belum tertutup karena syarat tutup saja.\nCabang semacam itu masih bisa ditutup, tetapi dengan aturan kuantor: $\\mathbb{F}{\\forall}$ dengan konstanta baru $a$, lalu $\\mathbb{T}{\\forall}$ dengan term yang sama. Itu wilayah bagian lain, dan tablonya diberikan di sini hanya sebagai pengayaan.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\forall y\\,U(y) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,U(x) & \\text{Asumsi} \\\\ 3. & \\mathbb{F}\\,U(a) & \\mathbb{F}{\\forall}\\;1 \\\\ 4. & \\mathbb{T}\\,U(a) & \\mathbb{T}{\\forall}\\;2 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Pengayaan: $\\forall x\\,U(x) \\vdash \\forall y\\,U(y)$ membutuhkan dua aturan kuantor, karena kedua kalimat tidak sama huruf demi huruf."
+      },
+      {
+        "id": "sec-and-elim",
+        "badge": "Proposisi 1(1) · Memetik dari \"Dan\"",
+        "title": "Dua Peti Dilasing Jadi Satu",
+        "analogy": "Lembar pertama. Di mulut jalur uji, Euis menaruh dua tanda. Tanda pertama: peti merah soga dengan lampu nila, andaikan labelnya salah. Tanda kedua: peti soga dan peti hijau yang dilasing jadi satu dengan rantai baja, lampunya emas, andaikan \"soga dan hijau\" benar. Abah Oman, yang datang membawa rantang, melepas kunci lasing dengan tangan yang terbiasa membuka simpul jaring. Kedua peti turun di jalur yang sama, masing-masing berlampu emas. Kini jalur itu memuat peti soga yang menyala nila di atas dan emas di bawah. Palang turun. \"Kalau dua-duanya diikat dan diakui ada,\" kata Abah, \"tentu masing-masing ada.\" Lembar kedua sama persis, hanya peti hijau yang berlampu nila di atas.",
+        "explanation": "Proposisi 1, bagian pertama. Baik $\\varphi \\land \\psi \\vdash \\varphi$ maupun $\\varphi \\land \\psi \\vdash \\psi$.\nBukti. Kedua himpunan $\\{\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\varphi \\land \\psi\\}$ dan $\\{\\mathbb{F}\\,\\psi, \\mathbb{T}\\,\\varphi \\land \\psi\\}$ punya tablo tertutup.\nTablo pertama: baris 1 adalah asumsi $\\mathbb{F}\\,\\varphi$, baris 2 asumsi $\\mathbb{T}\\,\\varphi \\land \\psi$. Aturan $\\mathbb{T}{\\land}$ pada baris 2 menambah baris 3, $\\mathbb{T}\\,\\varphi$, dan baris 4, $\\mathbb{T}\\,\\psi$. Hanya ada satu cabang, dan ia memuat $\\mathbb{F}\\,\\varphi$ (baris 1) serta $\\mathbb{T}\\,\\varphi$ (baris 3). Cabang itu tertutup.\nTablo kedua sama, dengan $\\mathbb{F}\\,\\psi$ di baris 1. Cabangnya tertutup oleh baris 1 dan baris 4.\nKarena $\\varphi$ dan $\\psi$ kalimat sembarang, fakta ini berlaku untuk $\\forall x\\,U(x) \\land \\exists y\\,K(y)$, untuk $P(c) \\land \\lnot Q(c)$, dan untuk konjungsi kalimat apa pun.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi \\land \\psi & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\varphi & \\mathbb{T}{\\land}\\;2 \\\\ 4. & \\mathbb{T}\\,\\psi & \\mathbb{T}{\\land}\\;2 \\\\ & \\otimes & \\end{array} \\qquad\\qquad \\begin{array}{rll} 1. & \\mathbb{F}\\,\\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi \\land \\psi & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\varphi & \\mathbb{T}{\\land}\\;2 \\\\ 4. & \\mathbb{T}\\,\\psi & \\mathbb{T}{\\land}\\;2 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Dua tablo tertutup tanpa cabang: $\\varphi \\land \\psi \\vdash \\varphi$ (kiri) dan $\\varphi \\land \\psi \\vdash \\psi$ (kanan).",
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/section-dan.webp",
+        "imageCaption": "Dua peti kemas, merah soga dan hijau lumut, dilasing menjadi satu dengan rantai baja di halaman pelabuhan; lampu di atasnya menyala emas, dan segel kawat nila menggantung di pintu salah satunya."
+      },
+      {
+        "id": "sec-and-intro",
+        "badge": "Proposisi 1(2) · Merakit \"Dan\"",
+        "title": "Ikatan yang Diandaikan Putus",
+        "analogy": "Lembar ketiga membalik arah. Peti soga dan peti hijau masing-masing berlampu emas, berdiri terpisah. Ikatan \"soga dan hijau\" diberi lampu nila: andaikan ikatan itu tidak benar. \"Kalau ikatan dua peti tidak benar,\" kata Teh Rina, \"bisa karena peti soga yang bermasalah, bisa karena peti hijau. Kita tidak tahu yang mana, jadi jalurnya dibelah.\" Di jalur kiri turun peti soga berlampu nila, menabrak peti soga yang emas. Palang. Di jalur kanan turun peti hijau berlampu nila, menabrak peti hijau yang emas. Palang. \"Satu simpang, dua palang,\" gumam Euis.",
+        "explanation": "Proposisi 1, bagian kedua. $\\varphi, \\psi \\vdash \\varphi \\land \\psi$.\nBukti. Berikut tablo tertutup untuk $\\{\\mathbb{F}\\,\\varphi \\land \\psi, \\mathbb{T}\\,\\varphi, \\mathbb{T}\\,\\psi\\}$.\nBaris 1, 2, 3 adalah asumsi $\\mathbb{F}\\,\\varphi \\land \\psi$, $\\mathbb{T}\\,\\varphi$, dan $\\mathbb{T}\\,\\psi$. Aturan $\\mathbb{F}{\\land}$ pada baris 1 membelah cabang: kiri mendapat $\\mathbb{F}\\,\\varphi$, kanan mendapat $\\mathbb{F}\\,\\psi$.\nCabang kiri memuat $\\mathbb{T}\\,\\varphi$ (baris 2) dan $\\mathbb{F}\\,\\varphi$ (baris 4), jadi tertutup. Cabang kanan memuat $\\mathbb{T}\\,\\psi$ (baris 3) dan $\\mathbb{F}\\,\\psi$ (baris 4), jadi tertutup.\nMengapa $\\mathbb{F}{\\land}$ membelah? Karena konjungsi bisa salah lewat dua jalan: bagian kiri salah atau bagian kanan salah. Tablo harus menelusuri keduanya.\nBersama bagian pertama, kita punya dua arah untuk $\\land$: dari konjungsi ke bagian-bagiannya, dan dari bagian-bagian ke konjungsinya.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi \\land \\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\psi & \\text{Asumsi} \\\\ 4. & \\mathbb{F}\\,\\varphi \\;\\otimes \\quad \\big| \\quad \\mathbb{F}\\,\\psi \\;\\otimes & \\mathbb{F}{\\land}\\;1 \\end{array}",
+        "formulaCaption": "Merakit konjungsi $\\varphi, \\psi \\vdash \\varphi \\land \\psi$: satu belahan, dua cabang tertutup."
+      },
+      {
+        "id": "sec-and-quant",
+        "badge": "Contoh · \"Dan\" dengan Kuantor di Dalamnya",
+        "title": "Semua Segel Utuh dan Ada Kapal Bersandar",
+        "analogy": "Malamnya Euis mencoba sendiri dengan label sungguhan dari papan jaga. \"Semua peti di dek tiga segelnya utuh, dan ada kapal yang sedang bersandar di dermaga dua.\" Ia memberi lampu nila pada \"semua peti di dek tiga segelnya utuh\", dan lampu emas pada label gabungannya. Tali lasing dilepas. Turun dua peti bersegel berlampu emas: \"semua segel utuh\" dan \"ada kapal bersandar\". Peti \"semua segel utuh\" kini ada di jalur itu dengan lampu nila dan emas. Palang turun. Euis tertawa kecil. Ia tidak pernah menghitung segel, dan tidak pernah mencari kapal mana yang bersandar.",
+        "explanation": "Contoh ini hanyalah Proposisi 1(1) dengan $\\varphi$ dan $\\psi$ diisi kalimat berkuantor. Tidak ada klaim baru; yang baru hanya cara melihatnya.\nAmbil $U(x)$ untuk \"$x$ segelnya utuh\" dan $K(y)$ untuk \"$y$ kapal yang sedang bersandar\". Kita ingin menunjukkan $\\forall x\\,U(x) \\land \\exists y\\,K(y) \\vdash \\forall x\\,U(x)$.\nBaris 1 adalah $\\mathbb{F}\\,\\forall x\\,U(x)$, baris 2 adalah $\\mathbb{T}\\,\\forall x\\,U(x) \\land \\exists y\\,K(y)$. Operator utama baris 2 adalah $\\land$, jadi $\\mathbb{T}{\\land}$ menambah $\\mathbb{T}\\,\\forall x\\,U(x)$ dan $\\mathbb{T}\\,\\exists y\\,K(y)$.\nBaris 1 dan baris 3 memuat kalimat yang sama, $\\forall x\\,U(x)$, dengan kedua tanda. Cabang tertutup.\nPerhatikan apa yang tidak dilakukan. Kita tidak menerapkan $\\mathbb{F}{\\forall}$ pada baris 1, yang akan memerlukan konstanta baru. Kita juga tidak menerapkan $\\mathbb{T}{\\exists}$ pada baris 4. Keduanya sah, tetapi sama sekali tidak perlu.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\forall x\\,U(x) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,U(x) \\land \\exists y\\,K(y) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\forall x\\,U(x) & \\mathbb{T}{\\land}\\;2 \\\\ 4. & \\mathbb{T}\\,\\exists y\\,K(y) & \\mathbb{T}{\\land}\\;2 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "$\\forall x\\,U(x) \\land \\exists y\\,K(y) \\vdash \\forall x\\,U(x)$: tablo Proposisi 1(1) dengan kalimat berkuantor, tanpa satu pun aturan kuantor."
+      },
+      {
+        "id": "sec-or-incons",
+        "badge": "Proposisi 2(1) · \"Atau\" yang Tersudut",
+        "title": "Petugas yang Tak Ada di Mana-Mana",
+        "analogy": "Lembar keempat datang dari buku laporan jaga malam. Laporan pertama: \"Ada petugas di menara pandu, atau ada petugas di gerbang utama.\" Laporan kedua: \"Tidak ada petugas di menara pandu.\" Laporan ketiga: \"Tidak ada petugas di gerbang utama.\" Ketiganya diberi lampu emas. Tidak ada peti yang diragukan; Teh Rina hanya ingin tahu apakah ketiganya bisa benar bersamaan. Cap soga \"bukan\" dibalik: \"ada petugas di menara\" kini berlampu nila, begitu juga \"ada petugas di gerbang\". Simpang jalur dibuka: kiri ke menara, kanan ke gerbang. Di kiri, \"ada petugas di menara\" berlampu emas, menabrak yang nila. Di kanan, hal yang sama untuk gerbang. \"Salah satu laporan keliru,\" kata Abah. \"Petugas tidak bisa ada di salah satu tempat sambil tidak ada di mana-mana.\"",
+        "explanation": "Proposisi 2, bagian pertama. $\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\}$ tak konsisten.\nBukti. Berikut tablo tertutup untuk $\\{\\mathbb{T}\\,\\varphi \\lor \\psi, \\mathbb{T}\\,\\lnot\\varphi, \\mathbb{T}\\,\\lnot\\psi\\}$.\nBaris 1, 2, 3 adalah asumsi. $\\mathbb{T}{\\lnot}$ pada baris 2 menambah $\\mathbb{F}\\,\\varphi$ (baris 4), dan $\\mathbb{T}{\\lnot}$ pada baris 3 menambah $\\mathbb{F}\\,\\psi$ (baris 5). Lalu $\\mathbb{T}{\\lor}$ pada baris 1 membelah: kiri $\\mathbb{T}\\,\\varphi$, kanan $\\mathbb{T}\\,\\psi$.\nCabang kiri memuat $\\mathbb{F}\\,\\varphi$ (baris 4) dan $\\mathbb{T}\\,\\varphi$ (baris 6). Cabang kanan memuat $\\mathbb{F}\\,\\psi$ (baris 5) dan $\\mathbb{T}\\,\\psi$ (baris 6). Keduanya tertutup.\nPerhatikan bentuknya: ini pernyataan tentang ketakkonsistenan, bukan keterturunan. Tidak ada kesimpulan yang diberi tanda $\\mathbb{F}$. Ketiga kalimat diberi tanda $\\mathbb{T}$, sesuai definisi ketakkonsistenan.\nUrutan langkahnya juga pilihan yang cerdik: $\\mathbb{T}{\\lnot}$ diterapkan dulu sebelum membelah, sehingga $\\mathbb{F}\\,\\varphi$ dan $\\mathbb{F}\\,\\psi$ sudah ada di batang bersama dan bisa dipakai kedua cabang.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}\\,\\varphi \\lor \\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\lnot\\varphi & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\lnot\\psi & \\text{Asumsi} \\\\ 4. & \\mathbb{F}\\,\\varphi & \\mathbb{T}{\\lnot}\\;2 \\\\ 5. & \\mathbb{F}\\,\\psi & \\mathbb{T}{\\lnot}\\;3 \\\\ 6. & \\mathbb{T}\\,\\varphi \\;\\otimes \\quad \\big| \\quad \\mathbb{T}\\,\\psi \\;\\otimes & \\mathbb{T}{\\lor}\\;1 \\end{array}",
+        "formulaCaption": "$\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\}$ tak konsisten: setelah kedua penyangkalan dibalik, kedua pilihan buntu.",
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/section-atau.webp",
+        "imageCaption": "Simpang jalur berbentuk huruf Y di halaman pelabuhan pada malam hari: menara pandu di kiri dan gerbang utama di kanan, dan di ujung kedua jalur palang bergaris soga turun di bawah lampu nila."
+      },
+      {
+        "id": "sec-or-intro",
+        "badge": "Proposisi 2(2) · Satu Pilihan Sudah Cukup",
+        "title": "Simpang yang Diandaikan Buntu Dua-Duanya",
+        "analogy": "Lembar kelima dan keenam. Laporan \"ada petugas di menara pandu\" berlampu emas. Laporan gabungan \"ada petugas di menara atau di gerbang\" diberi lampu nila: andaikan laporan gabungan itu salah. \"Kalau laporan atau salah,\" kata Teh Rina, \"kedua pilihannya pasti salah. Tak perlu dibelah.\" Turun di jalur yang sama: menara berlampu nila, gerbang berlampu nila. Menara yang nila menabrak menara yang emas. Palang. Lembar keenam sama, hanya laporan gerbang yang berlampu emas di atas.",
+        "explanation": "Proposisi 2, bagian kedua. Baik $\\varphi \\vdash \\varphi \\lor \\psi$ maupun $\\psi \\vdash \\varphi \\lor \\psi$.\nBukti. Kedua himpunan $\\{\\mathbb{F}\\,\\varphi \\lor \\psi, \\mathbb{T}\\,\\varphi\\}$ dan $\\{\\mathbb{F}\\,\\varphi \\lor \\psi, \\mathbb{T}\\,\\psi\\}$ punya tablo tertutup.\nPada tablo pertama, $\\mathbb{F}{\\lor}$ pada baris 1 menambah $\\mathbb{F}\\,\\varphi$ (baris 3) dan $\\mathbb{F}\\,\\psi$ (baris 4) di cabang yang sama. Cabang itu memuat $\\mathbb{T}\\,\\varphi$ (baris 2) dan $\\mathbb{F}\\,\\varphi$ (baris 3), jadi tertutup.\nPada tablo kedua, langkahnya sama, dan cabang tertutup oleh $\\mathbb{T}\\,\\psi$ (baris 2) dan $\\mathbb{F}\\,\\psi$ (baris 4).\nMengapa $\\mathbb{F}{\\lor}$ tidak membelah? Disjungsi hanya bisa salah lewat satu jalan: kedua pilihannya salah. Jadi kedua andaian turun bersama di satu cabang.\nDalam contoh Patimban: dari $\\exists x\\,M(x)$ (\"ada petugas di menara pandu\") terturunkan $\\exists x\\,M(x) \\lor \\exists x\\,G(x)$, tanpa perlu tahu siapa petugasnya.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi \\lor \\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi & \\text{Asumsi} \\\\ 3. & \\mathbb{F}\\,\\varphi & \\mathbb{F}{\\lor}\\;1 \\\\ 4. & \\mathbb{F}\\,\\psi & \\mathbb{F}{\\lor}\\;1 \\\\ & \\otimes & \\end{array} \\qquad\\qquad \\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi \\lor \\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\psi & \\text{Asumsi} \\\\ 3. & \\mathbb{F}\\,\\varphi & \\mathbb{F}{\\lor}\\;1 \\\\ 4. & \\mathbb{F}\\,\\psi & \\mathbb{F}{\\lor}\\;1 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "$\\varphi \\vdash \\varphi \\lor \\psi$ (kiri) dan $\\psi \\vdash \\varphi \\lor \\psi$ (kanan): $\\mathbb{F}{\\lor}$ tidak membelah."
+      },
+      {
+        "id": "sec-or-quant",
+        "badge": "Contoh · Di Mana Simpangnya?",
+        "title": "Simpang di Luar Segel, Simpang di Dalam Segel",
+        "analogy": "Euis menyalin laporan jaga ke lembar baru, lalu berhenti. Ada dua cara menulis laporan yang mirip. Yang pertama: \"Ada petugas di menara pandu, atau ada petugas di gerbang.\" Yang kedua, satu label bersegel: \"Ada petugas yang berjaga di menara pandu atau di gerbang.\" Ia bertanya pada Teh Rina, \"Apa bedanya? Bunyinya hampir sama.\" Teh Rina menunjuk ke halaman. \"Yang pertama, simpangnya ada di luar, di jalur kita. Yang kedua, simpangnya terkunci di dalam segel. Kita tidak boleh membelah jalur karena simpang yang ada di dalam peti.\"",
+        "explanation": "Contoh ini menerapkan Proposisi 2(1) pada kalimat berkuantor dan sekaligus menunjukkan batasnya.\nAmbil $M(x)$ untuk \"$x$ berjaga di menara pandu\" dan $G(x)$ untuk \"$x$ berjaga di gerbang\". Himpunan $\\{\\exists x\\,M(x) \\lor \\exists x\\,G(x),\\; \\lnot\\exists x\\,M(x),\\; \\lnot\\exists x\\,G(x)\\}$ tak konsisten: itu Proposisi 2(1) dengan $\\varphi = \\exists x\\,M(x)$ dan $\\psi = \\exists x\\,G(x)$. Tablonya di bawah.\nSekarang ganti kalimat pertama dengan $\\exists x\\,(M(x) \\lor G(x))$. Maknanya serupa, tetapi operator utamanya $\\exists$, bukan $\\lor$. Aturan $\\mathbb{T}{\\lor}$ tidak boleh diterapkan padanya, karena aturan dipilih menurut operator utama.\nHimpunan $\\{\\exists x\\,(M(x) \\lor G(x)), \\lnot\\exists x\\,M(x), \\lnot\\exists x\\,G(x)\\}$ memang juga tak konsisten, tetapi tablonya memerlukan $\\mathbb{T}{\\exists}$ dengan konstanta baru dan $\\mathbb{F}{\\exists}$. Proposisi 2(1) saja tidak cukup.\nPelajarannya: proposisi di topik ini menyentuh kalimat yang operator utamanya penghubung. Begitu penghubung itu ada di dalam jangkauan kuantor, aturan kuantor harus bekerja dulu.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}\\,\\exists x\\,M(x) \\lor \\exists x\\,G(x) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\lnot\\exists x\\,M(x) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\lnot\\exists x\\,G(x) & \\text{Asumsi} \\\\ 4. & \\mathbb{F}\\,\\exists x\\,M(x) & \\mathbb{T}{\\lnot}\\;2 \\\\ 5. & \\mathbb{F}\\,\\exists x\\,G(x) & \\mathbb{T}{\\lnot}\\;3 \\\\ 6. & \\mathbb{T}\\,\\exists x\\,M(x) \\;\\otimes \\quad \\big| \\quad \\mathbb{T}\\,\\exists x\\,G(x) \\;\\otimes & \\mathbb{T}{\\lor}\\;1 \\end{array}",
+        "formulaCaption": "Proposisi 2(1) dengan $\\varphi = \\exists x\\,M(x)$ dan $\\psi = \\exists x\\,G(x)$: kedua cabang tertutup oleh kalimat berkuantor yang utuh."
+      },
+      {
+        "id": "sec-mp",
+        "badge": "Proposisi 3(1) · Modus Ponens",
+        "title": "Rampa Diturunkan, Kapal Berangkat",
+        "analogy": "Lembar ketujuh berasal dari papan tata tertib dermaga: \"Jika semua segel peti di dek tiga utuh, maka Sinar Pantura boleh berlayar.\" Di jalur uji, janji itu menjadi rampa baja dari peti bersegel ke peti biru, dengan lampu emas. Peti bersegel \"semua segel utuh\" juga berlampu emas. Peti biru, \"Sinar Pantura boleh berlayar\", berlampu nila: andaikan kapal itu tidak boleh berlayar. Rampa yang benar menawarkan dua jalan, jadi jalur terbelah. Kiri: peti bersegel berlampu nila, menabrak yang emas. Kanan: peti biru berlampu emas, menabrak yang nila. Abah Oman tersenyum. \"Begitu semua segel beres, kapal itu tidak punya alasan untuk tertahan.\"",
+        "explanation": "Proposisi 3, bagian pertama. $\\varphi, \\varphi \\to \\psi \\vdash \\psi$. Inilah modus ponens.\nBukti. Himpunan $\\{\\mathbb{F}\\,\\psi, \\mathbb{T}\\,\\varphi \\to \\psi, \\mathbb{T}\\,\\varphi\\}$ punya tablo tertutup.\nBaris 1, 2, 3 adalah asumsi $\\mathbb{F}\\,\\psi$, $\\mathbb{T}\\,\\varphi \\to \\psi$, dan $\\mathbb{T}\\,\\varphi$. Aturan $\\mathbb{T}{\\to}$ pada baris 2 membelah cabang: kiri mendapat $\\mathbb{F}\\,\\varphi$, kanan mendapat $\\mathbb{T}\\,\\psi$.\nCabang kiri memuat $\\mathbb{T}\\,\\varphi$ (baris 3) dan $\\mathbb{F}\\,\\varphi$ (baris 4), tertutup. Cabang kanan memuat $\\mathbb{F}\\,\\psi$ (baris 1) dan $\\mathbb{T}\\,\\psi$ (baris 4), tertutup.\nDalam contoh Patimban, $\\varphi = \\forall x\\,U(x)$ dan $\\psi = B(s)$, dengan $s$ konstanta untuk kapal Sinar Pantura dan $B(s)$ untuk \"$s$ boleh berlayar\". Cabang kiri tertutup oleh $\\mathbb{T}\\,\\forall x\\,U(x)$ dan $\\mathbb{F}\\,\\forall x\\,U(x)$, lagi-lagi tanpa membuka kuantor.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi \\to \\psi & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\varphi & \\text{Asumsi} \\\\ 4. & \\mathbb{F}\\,\\varphi \\;\\otimes \\quad \\big| \\quad \\mathbb{T}\\,\\psi \\;\\otimes & \\mathbb{T}{\\to}\\;2 \\end{array}",
+        "formulaCaption": "Modus ponens $\\varphi, \\varphi \\to \\psi \\vdash \\psi$: kedua jalan yang dibuka implikasi sama-sama buntu.",
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/section-jika.webp",
+        "imageCaption": "Rampa baja kapal pengangkut mobil yang diturunkan ke dermaga Patimban; di ujung rampa, peti bersegel nila berlampu emas, dan di dermaga peti biru menunggu di bawah lampu yang berganti dari nila ke emas."
+      },
+      {
+        "id": "sec-mp-quant",
+        "badge": "Contoh · Modus Ponens dengan Peti Bersegel",
+        "title": "Janji di Papan Tata Tertib",
+        "analogy": "\"Tunggu,\" kata Euis. \"Di lembar ini kita tidak pernah memeriksa segel mana pun. Bagaimana kalau ada satu segel yang rusak?\" Teh Rina mengetuk peti bersegel yang berlampu emas. \"Kalau ada segel rusak, peti ini tidak akan berlampu emas sejak awal. Lembar periksa tidak menjamin segelnya utuh. Lembar periksa menjamin hal lain: kalau peti ini dipegang dan janji di papan dipegang, maka kapal itu boleh berlayar. Itu janji tentang hubungan antarlabel, bukan tentang isi peti.\"",
+        "explanation": "Tablo di bawah adalah tablo Proposisi 3(1) dengan $\\varphi = \\forall x\\,U(x)$ dan $\\psi = B(s)$. Ia membuktikan $\\forall x\\,U(x),\\; \\forall x\\,U(x) \\to B(s) \\vdash B(s)$.\nAda dua hal yang perlu dicatat.\nPertama, keterturunan adalah klaim bersyarat. $\\Gamma \\vdash \\varphi$ tidak berkata bahwa premis-premisnya benar. Ia berkata bahwa andaian \"semua premis benar dan kesimpulan salah\" buntu di setiap cabang.\nKedua, kalimat $\\forall x\\,U(x) \\to B(s)$ berbeda dari $\\forall x\\,(U(x) \\to B(s))$. Pada yang pertama, operator utamanya $\\to$, dan $\\forall$ hanya menjangkau $U(x)$. Pada yang kedua, operator utamanya $\\forall$. Modus ponens dalam bentuk Proposisi 3(1) langsung berlaku untuk yang pertama.\nKalimat seperti $\\forall x\\,(P(x) \\to Q(x))$, dengan implikasi di dalam kuantor, dibahas di bagian pengayaan \"Kapan Segel Harus Dibuka\".",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,B(s) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,U(x) \\to B(s) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\forall x\\,U(x) & \\text{Asumsi} \\\\ 4. & \\mathbb{F}\\,\\forall x\\,U(x) \\;\\otimes \\quad \\big| \\quad \\mathbb{T}\\,B(s) \\;\\otimes & \\mathbb{T}{\\to}\\;2 \\end{array}",
+        "formulaCaption": "$\\forall x\\,U(x),\\; \\forall x\\,U(x) \\to B(s) \\vdash B(s)$: modus ponens untuk kalimat berkuantor, tanpa aturan kuantor."
+      },
+      {
+        "id": "sec-if-intro",
+        "badge": "Proposisi 3(2) · Dua Jalan Menuju \"Jika\"",
+        "title": "Janji yang Tak Mungkin Diingkari",
+        "analogy": "Lembar kedelapan dan kesembilan membuat Euis lama terdiam. Di lembar kedelapan, peti \"bukan: semua segel utuh\" berlampu emas, dan rampa \"jika semua segel utuh, kapal boleh berlayar\" berlampu nila. \"Rampa yang salah hanya punya satu cara untuk salah,\" kata Teh Rina. \"Syaratnya terjadi, akibatnya tidak.\" Turun lurus: \"semua segel utuh\" berlampu emas, \"kapal boleh berlayar\" berlampu nila. Lalu cap soga di atas dibalik: \"semua segel utuh\" berlampu nila. Emas dan nila bertemu. Palang. Lembar kesembilan lebih pendek lagi: \"kapal boleh berlayar\" sudah berlampu emas di atas, dan rampa yang dibongkar menurunkan peti yang sama berlampu nila. Palang seketika. Abah Oman mengangguk pelan. \"Janji yang syaratnya tak pernah terjadi tak bisa dituduh ingkar.\"",
+        "explanation": "Proposisi 3, bagian kedua. Baik $\\lnot\\varphi \\vdash \\varphi \\to \\psi$ maupun $\\psi \\vdash \\varphi \\to \\psi$.\nBukti. Kedua himpunan $\\{\\mathbb{F}\\,\\varphi \\to \\psi, \\mathbb{T}\\,\\lnot\\varphi\\}$ dan $\\{\\mathbb{F}\\,\\varphi \\to \\psi, \\mathbb{T}\\,\\psi\\}$ punya tablo tertutup.\nTablo pertama: $\\mathbb{F}{\\to}$ pada baris 1 menambah $\\mathbb{T}\\,\\varphi$ (baris 3) dan $\\mathbb{F}\\,\\psi$ (baris 4). Lalu $\\mathbb{T}{\\lnot}$ pada baris 2 menambah $\\mathbb{F}\\,\\varphi$ (baris 5). Cabang memuat $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{F}\\,\\varphi$, tertutup.\nTablo kedua: $\\mathbb{F}{\\to}$ pada baris 1 menambah $\\mathbb{T}\\,\\varphi$ (baris 3) dan $\\mathbb{F}\\,\\psi$ (baris 4). Cabang memuat $\\mathbb{T}\\,\\psi$ (baris 2) dan $\\mathbb{F}\\,\\psi$ (baris 4), tertutup.\nMengapa $\\mathbb{F}{\\to}$ tidak membelah? Implikasi hanya bisa salah lewat satu jalan: syarat benar dan akibat salah. Jadi menurunkan implikasi cukup dengan menutup jalan tunggal itu, baik dengan menunjukkan syaratnya gagal, baik dengan menunjukkan akibatnya tercapai.\nContoh: $\\lnot\\forall x\\,U(x) \\vdash \\forall x\\,U(x) \\to B(s)$ dan $B(s) \\vdash \\forall x\\,U(x) \\to B(s)$.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi \\to \\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\lnot\\varphi & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\varphi & \\mathbb{F}{\\to}\\;1 \\\\ 4. & \\mathbb{F}\\,\\psi & \\mathbb{F}{\\to}\\;1 \\\\ 5. & \\mathbb{F}\\,\\varphi & \\mathbb{T}{\\lnot}\\;2 \\\\ & \\otimes & \\end{array} \\qquad\\qquad \\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi \\to \\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\psi & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\varphi & \\mathbb{F}{\\to}\\;1 \\\\ 4. & \\mathbb{F}\\,\\psi & \\mathbb{F}{\\to}\\;1 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "$\\lnot\\varphi \\vdash \\varphi \\to \\psi$ (kiri) dan $\\psi \\vdash \\varphi \\to \\psi$ (kanan)."
+      },
+      {
+        "id": "sec-no-eigen",
+        "badge": "Penjelasan · Tanpa Nomor Peti Baru",
+        "title": "Lembar yang Bisa Dijepret ke Mana Saja",
+        "analogy": "Di akhir hari, Teh Rina menunjukkan lembar milik regu segel kepada Euis. Penuh nomor peti baru yang ditempel di tengah jalan, dengan catatan kecil: \"nomor ini belum pernah dipakai di jalur ini\". \"Regu segel harus hati-hati,\" katanya. \"Setiap kali membuka segel 'ada', mereka menempel nomor baru, dan nomor itu tak boleh bentrok dengan nomor yang sudah ada di jalurnya.\" Lalu ia menepuk map kesembilan lembar. \"Lembar-lembar kita tidak menempel nomor apa pun. Karena itu mereka bisa dijepret ke lembar mana saja, kapan saja.\"",
+        "explanation": "Di tablo orde pertama, dua aturan kuantor membawa syarat khusus. $\\mathbb{F}{\\forall}$ dan $\\mathbb{T}{\\exists}$ memperkenalkan sebuah konstanta $a$ yang belum muncul di cabang di atasnya. Syarat ini disebut syarat variabel eigen, dan ia diperlukan supaya sistemnya sehat.\nKesembilan tablo di topik ini tidak memakai satu pun aturan kuantor. Jadi tidak ada konstanta baru yang diperkenalkan, dan syarat variabel eigen tak pernah tersentuh.\nIni catatan tambahan, bukan bagian naskah, tetapi berguna. Ketika fakta-fakta ini disambung dengan fakta lain lewat transitivitas, bukti transitivitas di topik gagasan teori bukti perlu memastikan bahwa konstanta variabel eigen satu tablo tidak muncul di asumsi tablo lain, dan bila perlu menggantinya dengan konstanta baru. Tablo yang tidak punya variabel eigen tidak menimbulkan pekerjaan itu sama sekali.\nJadi kesembilan tablo ini adalah komponen paling mudah dipasang dalam seluruh kalkulus.",
+        "formula": "\\text{aturan yang dipakai} \\subseteq \\{\\mathbb{T}{\\land}, \\mathbb{F}{\\land}, \\mathbb{T}{\\lor}, \\mathbb{F}{\\lor}, \\mathbb{T}{\\to}, \\mathbb{F}{\\to}, \\mathbb{T}{\\lnot}\\} \\quad\\Longrightarrow\\quad \\text{tidak ada variabel eigen}",
+        "formulaCaption": "Tanpa $\\mathbb{F}{\\forall}$ dan $\\mathbb{T}{\\exists}$, tidak ada konstanta baru yang harus dijaga."
+      },
+      {
+        "id": "sec-seal-open",
+        "badge": "Pengayaan · Kapan Segel Harus Dibuka",
+        "title": "Janji yang Terkunci di Dalam Peti",
+        "analogy": "Jumat pagi, sebuah peti tiba dengan label bersegel: \"Setiap mobil di peti ini, jika sudah diuji rem, boleh dikapalkan.\" Di sampingnya ada sertifikat: \"Mobil nomor rangka C sudah diuji rem.\" Euis ingin langsung memakai lembar ketujuh, modus ponens. Teh Rina menggeleng. \"Janjinya terkunci di dalam segel. Rampanya tidak kelihatan dari luar.\" Ia memanggil Kang Ujang dari regu segel. Kang Ujang membuka segel khusus untuk mobil C, dan keluarlah janji kecil: \"Jika mobil C sudah diuji rem, mobil C boleh dikapalkan.\" Baru sekarang rampa itu kelihatan, dan lembar ketujuh bekerja seperti biasa.",
+        "explanation": "Pengayaan di luar naskah, sekilas ke bagian berikutnya.\nKalimat $\\forall x\\,(P(x) \\to Q(x))$ berbeda bentuk dari $\\varphi \\to \\psi$. Operator utamanya $\\forall$, dan implikasinya ada di dalam jangkauan kuantor. Karena itu Proposisi 3(1) tidak bisa langsung dipakai untuk menunjukkan $\\forall x\\,(P(x) \\to Q(x)), P(c) \\vdash Q(c)$.\nTablonya membutuhkan satu aturan kuantor lebih dulu. $\\mathbb{T}{\\forall}$ pada baris 2, dengan term tertutup $c$, menurunkan $\\mathbb{T}\\,P(c) \\to Q(c)$. Aturan ini tidak punya syarat variabel eigen; term apa pun boleh dipakai.\nSesudah itu, pola modus ponens bekerja: $\\mathbb{T}{\\to}$ membelah menjadi $\\mathbb{F}\\,P(c)$, yang tertutup oleh baris 3, dan $\\mathbb{T}\\,Q(c)$, yang tertutup oleh baris 1.\nPembagian kerjanya jelas. Aturan kuantor membuka kuantor menjadi kalimat tentang term tertentu. Fakta-fakta penghubung di topik ini lalu bekerja pada kalimat-kalimat itu. Bagian berikutnya menegakkan fakta dasar untuk kuantor, misalnya $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,Q(c) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,(P(x) \\to Q(x)) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,P(c) & \\text{Asumsi} \\\\ 4. & \\mathbb{T}\\,P(c) \\to Q(c) & \\mathbb{T}{\\forall}\\;2 \\\\ 5. & \\mathbb{F}\\,P(c) \\;\\otimes \\quad \\big| \\quad \\mathbb{T}\\,Q(c) \\;\\otimes & \\mathbb{T}{\\to}\\;4 \\end{array}",
+        "formulaCaption": "Pengayaan: $\\forall x\\,(P(x) \\to Q(x)), P(c) \\vdash Q(c)$. Satu langkah $\\mathbb{T}{\\forall}$ dulu, lalu pola modus ponens."
+      },
+      {
+        "id": "sec-semantic",
+        "badge": "Pengayaan · Cocok dengan Struktur",
+        "title": "Lembar Periksa yang Selaras dengan Isi Peti",
+        "analogy": "\"Teh,\" tanya Euis, \"lembar ini tidak pernah membuka peti. Bagaimana kalau suatu hari hasilnya berbeda dengan isi peti yang sebenarnya?\" Teh Rina tertawa. \"Itu pertanyaan bagus, dan ada dua orang yang menjawabnya. Yang satu memastikan setiap palang yang turun memang benar, tidak pernah menahan kapal yang tak bersalah. Yang lain memastikan setiap hal yang benar tentang isi peti pada akhirnya bisa ditunjukkan oleh palang. Orang kedua itu butuh sembilan lembar kita.\"",
+        "explanation": "Pengayaan di luar naskah. Setiap fakta keterturunan di topik ini punya pasangan semantik. Untuk setiap struktur $\\mathfrak{M}$ dan kalimat $\\varphi, \\psi$: $\\mathfrak{M} \\vDash \\varphi \\land \\psi$ bila dan hanya bila $\\mathfrak{M} \\vDash \\varphi$ dan $\\mathfrak{M} \\vDash \\psi$; $\\mathfrak{M} \\vDash \\varphi \\lor \\psi$ bila $\\mathfrak{M} \\vDash \\varphi$ atau $\\mathfrak{M} \\vDash \\psi$; $\\mathfrak{M} \\vDash \\varphi \\to \\psi$ bila $\\mathfrak{M} \\nvDash \\varphi$ atau $\\mathfrak{M} \\vDash \\psi$.\nDari sini, misalnya, $\\varphi \\land \\psi \\vDash \\varphi$ dan $\\varphi, \\varphi \\to \\psi \\vDash \\psi$, dan $\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\}$ tak terpenuhkan.\nTeorema kesehatan, yang dibahas dua bagian lagi, menjamin bahwa setiap $\\Gamma \\vdash \\varphi$ diikuti $\\Gamma \\vDash \\varphi$. Teorema kelengkapan menjamin arah sebaliknya.\nDi sinilah peran topik ini. Bukti kelengkapan membangun struktur dari himpunan kalimat yang konsisten dan lengkap, lalu menunjukkan bahwa himpunan itu berperilaku seperti kebenaran dalam struktur tersebut. Untuk penghubung, langkah itu memakai persis fakta-fakta keterturunan di sini.",
+        "formula": "\\varphi \\land \\psi \\vDash \\varphi, \\qquad \\varphi, \\psi \\vDash \\varphi \\land \\psi, \\qquad \\varphi \\vDash \\varphi \\lor \\psi, \\qquad \\varphi, \\varphi \\to \\psi \\vDash \\psi, \\qquad \\lnot\\varphi \\vDash \\varphi \\to \\psi, \\qquad \\psi \\vDash \\varphi \\to \\psi",
+        "formulaCaption": "Pasangan semantik dari fakta-fakta keterturunan di topik ini, untuk kalimat dalam struktur sembarang."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Lembar Tambahan untuk Euis",
+        "analogy": "Sabtu pagi, sebelum Gerbang Lampu diuji coba, Teh Rina menantang Euis. \"Sembilan lembar ini sudah lulus. Coba buat tiga lembar tambahan, semuanya untuk peti bersegel, tanpa membuka satu segel pun.\" Ia menuliskan tiga janji di kertas: ikatan dua peti bersegel sama dengan ikatan yang urutannya dibalik; dari simpang dua peti bersegel dan penyangkalan peti kiri, turun peti kanan; dari rampa antar peti bersegel dan penyangkalan peti tujuan, turun penyangkalan peti asal. Euis mengambil pensil dan mulai menggambar pohon kecil di balik kertas manifes.",
+        "explanation": "Latihan di luar naskah. Jawabannya ada sesudah setiap soal, tetapi cobalah dulu dengan resep satu langkah: kesimpulan bertanda $\\mathbb{F}$, premis bertanda $\\mathbb{T}$, uraikan penghubung utama, periksa setiap cabang.\nSoal 1. Tunjukkan $\\forall x\\,P(x) \\land \\exists y\\,Q(y) \\vdash \\exists y\\,Q(y) \\land \\forall x\\,P(x)$. Jawaban: asumsi $\\mathbb{F}\\,\\exists y\\,Q(y) \\land \\forall x\\,P(x)$ (1) dan $\\mathbb{T}\\,\\forall x\\,P(x) \\land \\exists y\\,Q(y)$ (2). $\\mathbb{T}{\\land}$ pada 2 memberi $\\mathbb{T}\\,\\forall x\\,P(x)$ (3) dan $\\mathbb{T}\\,\\exists y\\,Q(y)$ (4). $\\mathbb{F}{\\land}$ pada 1 membelah menjadi $\\mathbb{F}\\,\\exists y\\,Q(y)$, tertutup oleh 4, dan $\\mathbb{F}\\,\\forall x\\,P(x)$, tertutup oleh 3.\nSoal 2. Tunjukkan $\\exists x\\,A(x) \\lor \\forall y\\,B(y), \\lnot\\exists x\\,A(x) \\vdash \\forall y\\,B(y)$. Jawaban: asumsi $\\mathbb{F}\\,\\forall y\\,B(y)$ (1), $\\mathbb{T}\\,\\exists x\\,A(x) \\lor \\forall y\\,B(y)$ (2), $\\mathbb{T}\\,\\lnot\\exists x\\,A(x)$ (3). $\\mathbb{T}{\\lnot}$ pada 3 memberi $\\mathbb{F}\\,\\exists x\\,A(x)$ (4). $\\mathbb{T}{\\lor}$ pada 2 membelah menjadi $\\mathbb{T}\\,\\exists x\\,A(x)$, tertutup oleh 4, dan $\\mathbb{T}\\,\\forall y\\,B(y)$, tertutup oleh 1.\nSoal 3, modus tollens. Tunjukkan $\\forall x\\,A(x) \\to \\exists y\\,B(y), \\lnot\\exists y\\,B(y) \\vdash \\lnot\\forall x\\,A(x)$. Jawabannya ada di tablo di bawah; perhatikan bahwa ia memakai $\\mathbb{F}{\\lnot}$.\nSoal 4, untuk yang penasaran. Mengapa $\\forall x\\,(P(x) \\land Q(x)) \\vdash \\forall x\\,P(x)$ tidak bisa dibuktikan dengan aturan penghubung saja? Jawaban: operator utama kedua kalimat adalah $\\forall$, jadi tak ada aturan penghubung yang bisa diterapkan, dan kedua kalimat berbeda sehingga cabang tidak langsung tertutup. Tablonya memerlukan $\\mathbb{F}{\\forall}$ dengan konstanta baru $a$ (memberi $\\mathbb{F}\\,P(a)$) dan $\\mathbb{T}{\\forall}$ (memberi $\\mathbb{T}\\,P(a) \\land Q(a)$), baru sesudah itu $\\mathbb{T}{\\land}$ menutup cabang.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\lnot\\forall x\\,A(x) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,A(x) \\to \\exists y\\,B(y) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\lnot\\exists y\\,B(y) & \\text{Asumsi} \\\\ 4. & \\mathbb{T}\\,\\forall x\\,A(x) & \\mathbb{F}{\\lnot}\\;1 \\\\ 5. & \\mathbb{F}\\,\\exists y\\,B(y) & \\mathbb{T}{\\lnot}\\;3 \\\\ 6. & \\mathbb{F}\\,\\forall x\\,A(x) \\;\\otimes \\quad \\big| \\quad \\mathbb{T}\\,\\exists y\\,B(y) \\;\\otimes & \\mathbb{T}{\\to}\\;2 \\end{array}",
+        "formulaCaption": "Jawaban Soal 3, modus tollens untuk kalimat berkuantor: $\\forall x\\,A(x) \\to \\exists y\\,B(y), \\lnot\\exists y\\,B(y) \\vdash \\lnot\\forall x\\,A(x)$."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Gerbang Lampu Dinyalakan",
+        "analogy": "Senin pagi, di halaman terminal, rombongan sisingaan dari kampung Abah Oman mengarak empat patung singa kayu dengan anak-anak duduk di punggungnya, diiringi kendang dan tarompet. Di jalur-jalur pemeriksaan, lampu emas dan nila menyala bergantian, dan palang-palang naik turun dengan tenang. Euis berdiri di pos jalur dengan map sembilan lembar di tangannya. Tidak ada satu segel pun yang dibuka untuk membuat lembar-lembar itu. Di papan pengumuman, jadwal minggu depan sudah ditempel: pelatihan regu segel, untuk belajar kapan segel boleh dibuka dan nomor apa yang boleh ditempel.",
+        "explanation": "Kita sudah menegakkan sembilan fakta dasar tentang $\\land$, $\\lor$, dan $\\to$ untuk kalimat orde pertama sembarang, masing-masing dengan tablo tertutup yang pendek.\nBagian berikutnya menegakkan fakta serupa untuk kuantor: generalisasi kuat (bila konstanta $c$ tidak muncul di $\\Gamma$ maupun di $\\varphi(x)$ dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\,\\varphi(x)$), serta $\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$ dan $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$.\nSesudah itu datang teorema kesehatan: setiap kalimat yang terturunkan dari $\\Gamma$ merupakan konsekuensi semantik dari $\\Gamma$.\nDi bab kelengkapan, fakta-fakta penghubung dan kuantor ini menjadi batu fondasi. Mereka memastikan bahwa himpunan kalimat yang konsisten dan lengkap berperilaku seperti kebenaran dalam satu struktur.\nBawalah resep satu langkah: lampu nila untuk yang diragukan, lampu emas untuk yang dipegang, uraikan penghubung utama, dan biarkan kuantor tertutup selama tidak diperlukan.",
+        "formula": "\\text{penghubung} \\;\\longrightarrow\\; \\text{kuantor} \\;\\longrightarrow\\; \\text{kesehatan} \\;\\longrightarrow\\; \\text{kelengkapan}",
+        "formulaCaption": "Peta jalan sesudah topik ini."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Sembilan Lembar Sebelum Gerbang Menyala",
+    "subtitle": "Sebuah cerpen tentang pelabuhan baru di pesisir utara Subang, seorang pemeriksa muda yang merancang gerbang berlampu, seorang siswi magang yang tak boleh membuka segel, dan seorang kakek pengusung sisingaan yang tahu cara melepas simpul tanpa memotong talinya",
+    "setting": "Pelabuhan Patimban dan kampung nelayan di Pusakanagara, Subang, Jawa Barat, pada minggu terakhir sebelum sebuah sistem pemeriksaan baru dinyalakan: kapal pengangkut mobil yang menurunkan rampa baja, lapangan parkir mobil ekspor yang berbaris rapi, peti kemas bersegel kawat, jalur-jalur pemeriksaan beratap dengan lampu emas dan nila di atasnya, palang bergaris soga, pos jalur berdinding kaca, perahu-perahu rajungan di muara, nanas Subang di keranjang bambu, dan bunyi kendang serta tarompet sisingaan dari arah kampung pada sore hari",
+    "backgroundImage": "/images/keterturunan-dan-perakit-tablo-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Dari tanggul kampung di Pusakanagara, pelabuhan baru itu kelihatan seperti kota yang tumbuh dari laut. Dulu, kata Abah Oman, di sini hanya ada tambak, pantai berlumpur, dan perahu-perahu kecil pencari rajungan yang berangkat sebelum subuh. Sekarang ada dermaga panjang, derek-derek setinggi pohon kelapa, dan kapal-kapal putih tanpa jendela yang perutnya penuh mobil baru. Setiap sore, dari tanggul itu, orang kampung bisa melihat mobil-mobil berbaris keluar masuk lewat rampa baja seperti semut yang rapi. Euis, cucu Abah Oman, kini kelas sebelas di SMK jurusan logistik. Sudah dua bulan ia magang di terminal, di pos jalur pemeriksaan yang berdinding kaca. Seragamnya rompi oranye yang kebesaran, dan ia selalu membawa buku saku bersampul plastik.",
+      "Pembimbingnya bernama Teh Rina, pemeriksa muda lulusan teknik industri dari Bandung, yang berbicara cepat dan menggambar lebih cepat lagi. Sudah setahun Teh Rina merancang sesuatu yang ia sebut Gerbang Lampu: di atas setiap jalur pemeriksaan dipasang deretan lampu yang bisa menyala emas atau nila, dan di ujungnya sebuah palang bergaris soga yang bisa turun sendiri. Senin depan gerbang itu akan dinyalakan untuk pertama kali. Kamis sore, Teh Rina menaruh map plastik di meja pos. \"Seluruh sistem bersandar pada sembilan lembar periksa ini,\" katanya. \"Kalau satu saja keliru, palang bisa menahan kapal yang tak bersalah, atau meloloskan yang bermasalah. Minggu ini kita uji semuanya, satu per satu.\"",
+      "Euis membuka lembar pertama. Isinya bukan daftar centang seperti yang ia bayangkan, melainkan gambar pohon kecil yang tumbuh ke bawah. Di setiap simpulnya tertulis label sebuah peti dengan tanda emas atau nila, dan di ujung setiap cabang ada palang kecil dalam lingkaran. \"Ini tablo,\" kata Teh Rina. \"Aku belajar ini di kuliah logika dulu, dan baru sadar gunanya waktu merancang gerbang. Emas artinya: andaikan label peti ini benar. Nila artinya: andaikan salah. Lampu tidak tahu apa-apa tentang isi peti. Ia hanya menyimpan andaian yang sedang kita uji. Kalau ada satu jalur yang memuat label yang sama dengan lampu emas dan nila sekaligus, palangnya turun. Andaian di jalur itu mustahil.\"",
+      "\"Lalu ada satu aturan yang tidak bisa ditawar,\" lanjut Teh Rina, dan ia menunjuk ke halaman penumpukan. Di sana berderet peti kemas yang pintunya diikat segel kawat berwarna nila. Labelnya berbunyi seperti \"Semua mobil di peti ini sudah dicas\" atau \"Ada satu unit cadangan di peti ini\". \"Label yang berbunyi semua atau ada, kami sebut peti bersegel. Membukanya adalah pekerjaan regu segel, dengan aturan ketat soal nomor yang boleh ditempel. Regu jalur, yaitu kita, tidak boleh membuka segel mana pun. Kita hanya boleh melihat yang di luar: tali lasing yang mengikat dua peti, simpang jalur tempat truk memilih arah, dan rampa yang menghubungkan satu peti ke peti lain. Dan kesembilan lembar ini harus tetap berlaku, apa pun bunyi label di dalamnya.\"",
+      "Sore itu Abah Oman datang ke gerbang terminal membawa rantang berisi nasi liwet, ikan asin, dan beberapa iris nanas Subang. Di usianya yang ketujuh puluh, Abah sudah lama berhenti melaut. Kini ia lebih sering di sanggar kampung, memperbaiki patung-patung singa kayu untuk arak-arakan sisingaan dan sesekali ikut mengusungnya. Penjaga gerbang mengenalnya dan membiarkannya duduk di bangku dekat pos. Euis menunjukkan lembar-lembar itu kepadanya. \"Abah, kalau petinya tidak boleh dibuka, bagaimana kita tahu isinya?\" Abah menggaruk dagu. \"Waktu Abah melaut, Abah juga tidak pernah tahu isi laut. Yang Abah tahu cuma: kalau angin barat dan pasang naik bersamaan, jangan berangkat. Itu cukup untuk pulang selamat.\"",
+      "Lembar pertama dan kedua tentang tali lasing. Di jalur uji yang ditutup untuk truk, Teh Rina menaruh peti soga berlampu nila, lalu dua peti, soga dan hijau, yang dilasing jadi satu dengan rantai baja dan diberi lampu emas. \"Andaikan peti soga salah,\" katanya, \"dan andaikan ikatan soga-dan-hijau benar.\" Abah Oman bangkit sebelum ada yang memintanya. Tangannya, yang puluhan tahun membuka simpul jaring, melepas kunci lasing dengan dua putaran. Kedua peti turun di jalur yang sama, masing-masing berlampu emas. Kini peti soga muncul dua kali di jalur itu, sekali nila dan sekali emas. Palang turun dengan bunyi berdecit. \"Kalau dua-duanya diikat dan diakui ada,\" kata Abah, \"tentu masing-masing ada.\" Teh Rina tersenyum. \"Dan perhatikan, Is. Peti hijau itu bersegel. Kita tidak membukanya. Kita tidak perlu.\"",
+      "Lembar ketiga membalik arah. Peti soga dan peti hijau berdiri terpisah, masing-masing berlampu emas, sedangkan ikatan keduanya diberi lampu nila. \"Kalau ikatan dua peti tidak benar,\" kata Teh Rina, \"masalahnya bisa di peti soga, bisa di peti hijau. Kita tidak tahu yang mana, jadi jalurnya kita belah.\" Ia menggeser papan penunjuk sehingga jalur uji bercabang dua. Di kiri turun peti soga berlampu nila, dan ia menabrak peti soga yang emas. Palang. Di kanan turun peti hijau berlampu nila, menabrak peti hijau yang emas. Palang. Euis mencatat di buku sakunya: ikatan yang emas dilepas lurus, ikatan yang nila membelah jalur. Satu simpang, dua palang.",
+      "Jumat pagi giliran simpang jalur. Lembar keempat datang dari buku laporan jaga malam, yang isinya membuat Teh Rina mengerutkan kening. Laporan pertama: \"Ada petugas di menara pandu, atau ada petugas di gerbang utama.\" Laporan kedua: \"Tidak ada petugas di menara pandu.\" Laporan ketiga: \"Tidak ada petugas di gerbang utama.\" Ketiganya diberi lampu emas. Kali ini tidak ada peti yang diragukan; mereka hanya ingin tahu apakah tiga laporan itu bisa benar bersamaan. Cap soga \"bukan\" dibalik lebih dulu, sehingga \"ada petugas di menara\" dan \"ada petugas di gerbang\" kini berlampu nila di batang jalur. Baru sesudah itu simpang dibuka. Di cabang kiri, \"ada petugas di menara\" berlampu emas, dan palang turun. Di cabang kanan, hal yang sama untuk gerbang. \"Ada yang menulis laporan sambil mengantuk,\" kata Teh Rina.",
+      "Lembar kelima dan keenam berjalan cepat. Laporan \"ada petugas di menara pandu\" diberi emas, dan laporan gabungan \"ada petugas di menara atau di gerbang\" diberi nila. Simpang yang diandaikan buntu di kedua arah tidak perlu dibelah: kedua arah sama-sama nila, turun di jalur yang sama. Menara yang nila menabrak menara yang emas, dan palang turun. Lalu Euis menemukan sesuatu sendiri. Di buku laporan ada kalimat lain yang bunyinya mirip: \"Ada petugas yang berjaga di menara atau di gerbang.\" Tetapi di papan, kalimat itu ditempel sebagai satu label bersegel. \"Teh, ini simpang juga?\" Teh Rina menggeleng. \"Simpangnya ada di dalam segel. Dari luar, itu cuma satu peti 'ada'. Kita tidak boleh membelah jalur karena simpang yang terkunci di dalam peti.\"",
+      "Sabtu pagi, lembar ketujuh. Di papan tata tertib dermaga tertulis: \"Jika semua segel peti di dek tiga utuh, maka Sinar Pantura boleh berlayar.\" Di jalur uji, janji itu menjadi rampa baja kecil dari peti bersegel \"semua segel utuh\" ke peti biru \"Sinar Pantura boleh berlayar\", dengan lampu emas. Peti bersegel juga berlampu emas, dan peti biru diberi nila: andaikan kapal itu tidak boleh berlayar. \"Rampa yang benar punya dua kemungkinan,\" kata Teh Rina. \"Syaratnya tidak terjadi, atau akibatnya terjadi. Jadi jalurnya dibelah.\" Di kiri, peti bersegel turun berlampu nila dan menabrak saudaranya yang emas. Di kanan, peti biru berlampu emas menabrak saudaranya yang nila. Abah Oman tertawa. \"Begitu semua segel beres, kapal itu tidak punya alasan untuk tertahan.\"",
+      "Lembar kedelapan dan kesembilan membuat Euis lama terdiam di bangku pos. Di lembar kedelapan, rampa \"jika semua segel utuh, kapal boleh berlayar\" diberi nila, dan di atasnya ada peti berlabel \"tidak benar bahwa semua segel utuh\" dengan lampu emas. \"Masa janji bisa dibuktikan dari segel yang rusak?\" tanyanya. Abah Oman, yang sedang mengamplas kaki patung singa di pangkuannya, menjawab tanpa menoleh. \"Waktu Abah mengusung sisingaan, pemimpin rombongan selalu bilang: kalau hujan turun, arak-arakan berhenti di balai desa. Hari itu tidak hujan. Kamu bisa bilang dia ingkar janji?\" Euis menggeleng. \"Janji yang syaratnya tidak terjadi tidak bisa dituduh ingkar,\" kata Abah. \"Dan janji yang akibatnya sudah terjadi juga tidak.\" Lembar kesembilan memuat persis yang kedua itu, dan palangnya turun paling cepat dari semuanya.",
+      "Sabtu sore, ketika semua lembar sudah lulus, Euis mencoba membuat masalah. Ia menaruh peti bersegel berlabel \"Semua segel di dek tiga utuh\" dengan lampu emas, dan di bawahnya peti lain berlabel \"Setiap segel di dek tiga utuh\" dengan lampu nila. Bunyinya sama, hanya kata pembukanya berbeda. Palang tidak bergerak. \"Rusak, Teh?\" \"Tidak,\" kata Teh Rina. \"Mesin ini membaca label huruf demi huruf, bukan maksudnya. Dua label itu berarti sama, tapi tulisannya beda. Untuk menutup jalur seperti ini, regu segel harus membuka keduanya untuk segel yang sama, lalu membandingkan isinya. Itu pekerjaan minggu depan.\" Euis mencatat: palang turun hanya untuk label yang sama persis. Selebihnya urusan regu segel.",
+      "Malamnya, di rumah panggung di tepi tambak, Euis menggambar ulang kesembilan lembar di buku saku dengan senter ponsel. Di luar, perahu-perahu rajungan bergoyang pelan di muara, dan dari sanggar terdengar latihan kendang untuk arak-arakan Senin. Ia menyadari satu hal yang membuatnya tersenyum sendirian. Di kesembilan lembar itu, tidak ada satu segel pun yang dibuka, dan tidak ada satu nomor peti baru pun yang ditempel. Pagi tadi Teh Rina sempat memperlihatkan lembar milik regu segel, yang penuh nomor baru dengan catatan kecil: nomor ini belum pernah dipakai di jalur ini. Lembar regu jalur tidak punya catatan seperti itu. Karena itu, kata Teh Rina, lembar mereka bisa dijepret ke lembar mana saja tanpa takut bentrok nomor.",
+      "Senin pagi, rombongan sisingaan dari kampung Abah Oman datang ke halaman terminal. Empat patung singa kayu yang baru dicat diusung para pemuda, masing-masing ditunggangi seorang anak berpakaian adat, dan kendang serta tarompet mengiringi langkah para pengusung yang naik turun seirama. Abah Oman berjalan di depan, terlalu tua untuk mengusung tetapi tidak terlalu tua untuk memberi aba-aba. Di jalur-jalur pemeriksaan, Gerbang Lampu menyala untuk pertama kali. Lampu emas dan nila berganti di atas truk-truk yang lewat, dan palang-palang bergaris soga naik turun dengan tenang. Satu truk tertahan di jalur empat karena label manifesnya saling bertentangan. Euis melihat lembar keempat bekerja di depan matanya, dan rasanya seperti melihat pantun yang ia hafal dinyanyikan orang lain.",
+      "Siang itu, ketika arak-arakan sudah pulang dan halaman kembali sepi, Teh Rina menempelkan selembar kertas di papan pos: jadwal pelatihan regu segel minggu depan. \"Kamu ikut,\" katanya kepada Euis. \"Di sana kamu belajar kapan segel 'semua' boleh dibuka untuk peti mana saja, dan kenapa segel 'ada' hanya boleh dibuka dengan nomor yang benar-benar baru.\" Euis menutup buku sakunya. Di halaman terakhir ia menulis satu kalimat dengan huruf kecil-kecil: sembilan lembar, nol segel dibuka. Di luar, kapal Sinar Pantura menarik rampanya pelan-pelan dan mulai bergerak meninggalkan dermaga, menuju laut yang isinya tak seorang pun pernah tahu seluruhnya."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Abah Oman duduk di bangku dekat pos jalur pemeriksaan, rantang terbuka di sampingnya, sementara Euis menunjukkan map lembar periksa dan Teh Rina menunjuk deretan peti bersegel di halaman penumpukan.",
+        "quote": "Yang Abah tahu cuma: kalau angin barat dan pasang naik bersamaan, jangan berangkat."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Euis menggambar pohon-pohon kecil di buku saku dengan senter ponsel di rumah panggung tepi tambak, sementara Abah Oman mengamplas kaki patung singa kayu di sampingnya.",
+        "quote": "Janji yang syaratnya tidak terjadi tidak bisa dituduh ingkar."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Peti kemas berlabel di halaman penumpukan",
+        "texConcept": "Kalimat orde pertama",
+        "formula": "P(c), \\quad \\forall x\\,U(x), \\quad \\exists y\\,K(y)",
+        "explanation": "Setiap label peti adalah satu kalimat: formula tanpa variabel bebas. Tablo orde pertama selalu bekerja dengan kalimat."
+      },
+      {
+        "storyElement": "Peti bersegel kawat nila, berlabel \"semua\" atau \"ada\"",
+        "texConcept": "Kalimat yang operator utamanya kuantor",
+        "formula": "\\forall x\\,U(x), \\quad \\exists y\\,K(y)",
+        "explanation": "Kalimat berkuantor diperlakukan sebagai satu kesatuan oleh aturan penghubung. Hanya aturan kuantor yang boleh membukanya."
+      },
+      {
+        "storyElement": "Lampu emas di atas peti",
+        "texConcept": "Formula bertanda T",
+        "formula": "\\mathbb{T}\\,\\varphi",
+        "explanation": "Andaian bahwa kalimat $\\varphi$ benar dalam suatu struktur, bukan putusan bahwa ia benar."
+      },
+      {
+        "storyElement": "Lampu nila di atas peti",
+        "texConcept": "Formula bertanda F",
+        "formula": "\\mathbb{F}\\,\\varphi",
+        "explanation": "Andaian bahwa kalimat $\\varphi$ salah. Kesimpulan yang ingin diturunkan selalu diberi tanda ini di puncak tablo."
+      },
+      {
+        "storyElement": "Lembar periksa berbentuk pohon yang tumbuh ke bawah",
+        "texConcept": "Tablo",
+        "formula": "\\text{akar: asumsi} \\;\\to\\; \\text{cabang: penerapan aturan}",
+        "explanation": "Pohon formula bertanda: asumsi di puncak, lalu baris-baris hasil aturan, sebagian membelah cabang."
+      },
+      {
+        "storyElement": "Palang bergaris soga yang turun di ujung jalur",
+        "texConcept": "Cabang tertutup",
+        "formula": "\\mathbb{T}\\,\\varphi, \\mathbb{F}\\,\\varphi \\;\\Longrightarrow\\; \\otimes",
+        "explanation": "Cabang yang memuat kalimat yang sama dengan kedua tanda. $\\varphi$ boleh kalimat berkuantor yang utuh."
+      },
+      {
+        "storyElement": "Semua jalur berpalang, gerbang menyatakan label pasti benar",
+        "texConcept": "Keterturunan",
+        "formula": "\\Gamma \\vdash \\varphi",
+        "explanation": "Ada tablo tertutup untuk $\\mathbb{F}\\,\\varphi$ bersama $\\mathbb{T}$ untuk sejumlah berhingga kalimat dari $\\Gamma$."
+      },
+      {
+        "storyElement": "Tiga laporan jaga yang semuanya berlampu emas tetapi semua jalurnya berpalang",
+        "texConcept": "Ketakkonsistenan",
+        "formula": "\\{\\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\} \\text{ tertutup}",
+        "explanation": "Himpunan kalimat yang tak mungkin benar bersamaan: tablo dengan semua kalimatnya bertanda $\\mathbb{T}$ tertutup."
+      },
+      {
+        "storyElement": "Tali lasing yang dilepas Abah Oman, kedua peti turun di jalur yang sama",
+        "texConcept": "Aturan T∧ dan Proposisi 1(1)",
+        "formula": "\\varphi \\land \\psi \\vdash \\varphi",
+        "explanation": "$\\mathbb{T}{\\land}$ menambah kedua bagian konjungsi tanpa membelah; bagian yang diragukan langsung bertabrakan."
+      },
+      {
+        "storyElement": "Ikatan yang diberi lampu nila, jalur dibelah dua",
+        "texConcept": "Aturan F∧ dan Proposisi 1(2)",
+        "formula": "\\varphi, \\psi \\vdash \\varphi \\land \\psi",
+        "explanation": "$\\mathbb{F}{\\land}$ membelah cabang, dan setiap belahan menabrak salah satu premis."
+      },
+      {
+        "storyElement": "Laporan jaga malam tentang menara pandu dan gerbang utama",
+        "texConcept": "Proposisi 2(1)",
+        "formula": "\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\} \\text{ tak konsisten}",
+        "explanation": "Disjungsi yang kedua pilihannya disangkal tak bisa dipegang bersama penyangkalan itu."
+      },
+      {
+        "storyElement": "Simpang yang diandaikan buntu di kedua arah",
+        "texConcept": "Aturan F∨ dan Proposisi 2(2)",
+        "formula": "\\varphi \\vdash \\varphi \\lor \\psi",
+        "explanation": "$\\mathbb{F}{\\lor}$ menambah kedua pilihan bertanda $\\mathbb{F}$ tanpa membelah; satu pilihan yang benar sudah cukup untuk menutup."
+      },
+      {
+        "storyElement": "Simpang yang terkunci di dalam segel",
+        "texConcept": "Operator utama menentukan aturan",
+        "formula": "\\exists x\\,(M(x) \\lor G(x)) \\neq \\exists x\\,M(x) \\lor \\exists x\\,G(x)",
+        "explanation": "Aturan $\\mathbb{T}{\\lor}$ hanya berlaku bila $\\lor$ adalah operator utama. Di dalam kuantor, ia tak tersentuh aturan penghubung."
+      },
+      {
+        "storyElement": "Rampa baja antara peti bersegel dan peti biru Sinar Pantura",
+        "texConcept": "Modus ponens, Proposisi 3(1)",
+        "formula": "\\forall x\\,U(x),\\; \\forall x\\,U(x) \\to B(s) \\vdash B(s)",
+        "explanation": "$\\mathbb{T}{\\to}$ membelah menjadi syarat yang salah dan akibat yang benar; kedua jalan buntu."
+      },
+      {
+        "storyElement": "Janji sisingaan \"kalau hujan, berhenti di balai desa\" pada hari yang tidak hujan",
+        "texConcept": "Proposisi 3(2)",
+        "formula": "\\lnot\\varphi \\vdash \\varphi \\to \\psi, \\qquad \\psi \\vdash \\varphi \\to \\psi",
+        "explanation": "Implikasi hanya salah bila syaratnya benar dan akibatnya salah; syarat yang gagal atau akibat yang tercapai menutup jalan itu."
+      },
+      {
+        "storyElement": "\"Semua segel\" dan \"setiap segel\" yang tidak menurunkan palang",
+        "texConcept": "Syarat tutup menuntut kalimat yang sama persis",
+        "formula": "\\mathbb{T}\\,\\forall x\\,U(x), \\;\\mathbb{F}\\,\\forall y\\,U(y)",
+        "explanation": "Dua kalimat yang bermakna sama tetapi berbeda tulisan tidak menutup cabang dengan sendirinya; aturan kuantor diperlukan."
+      },
+      {
+        "storyElement": "Lembar regu jalur yang tidak pernah menempel nomor peti baru",
+        "texConcept": "Tidak ada variabel eigen",
+        "formula": "\\text{tanpa } \\mathbb{F}{\\forall}, \\mathbb{T}{\\exists}",
+        "explanation": "Kesembilan tablo tidak memperkenalkan konstanta baru, jadi syarat variabel eigen tak pernah tersentuh."
+      },
+      {
+        "storyElement": "Pelatihan regu segel minggu depan",
+        "texConcept": "Keterturunan dan kuantor (bagian berikutnya)",
+        "formula": "\\forall x\\,\\varphi(x) \\vdash \\varphi(t), \\qquad \\varphi(t) \\vdash \\exists x\\,\\varphi(x)",
+        "explanation": "Bagian berikutnya menegakkan fakta dasar untuk $\\forall$ dan $\\exists$, termasuk generalisasi kuat."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Jujun si Rajungan dan Bungkusan yang Tak Dibuka",
+    "subtitle": "Dongeng ceria tentang seekor rajungan kecil di muara Patimban, bungkusan daun pisang yang diikat tali, seekor kuntul tua yang bijak, dan cara tahu banyak hal tanpa membuka satu bungkusan pun",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Pasar Pagi di Pinggir Muara",
+        "text": "Di pinggir muara Patimban, setiap pagi ada pasar kecil para hewan pantai. Jujun si rajungan kecil berwarna biru datang paling awal. Di pasar itu semua barang dibungkus daun pisang dan diikat tali. Nini Kuntul, burung putih yang tua dan bijak, punya satu aturan: \"Bungkusan tidak boleh dibuka sebelum sampai di rumah. Tapi kalian boleh membaca tanda di talinya.\"",
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/fabel-1.webp",
+        "parentTip": "Bungkusan yang tak boleh dibuka seperti kalimat yang tidak kita uraikan. Kita bisa tahu banyak hal hanya dari cara bungkusan itu diikat."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Dua Bungkusan Diikat Jadi Satu",
+        "text": "Si Belanak membawa dua bungkusan yang diikat jadi satu. Tandanya berbunyi: \"nanas dan jambu\". Jujun bertanya, \"Apakah di sini ada nanas?\" Nini Kuntul tersenyum. \"Coba pikir. Kalau dua bungkusan diikat dan tandanya nanas dan jambu, apa yang pasti ada?\" Jujun menjepit capitnya dengan gembira. \"Pasti ada nanas! Dan pasti ada jambu juga!\" Ia tidak membuka apa pun.",
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/fabel-2.webp",
+        "parentTip": "Dari \"nanas dan jambu\" kita boleh mengambil \"nanas\" saja. Dalam logika, dari $\\varphi \\land \\psi$ terturunkan $\\varphi$."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kerang yang Tak Ada di Mana-Mana",
+        "text": "Si Kepiting Bakau berteriak, \"Kerangku ada di keranjang atau di perahu!\" Jujun melihat ke dalam keranjang. Kosong. Ia mengintip ke perahu. Kosong juga. \"Kalau kerangnya tidak di keranjang dan tidak di perahu,\" kata Jujun pelan, \"berarti salah satu ucapan tadi keliru.\" Kepiting Bakau menggaruk cangkangnya, lalu tertawa. Kerangnya ternyata terselip di bawah batu.",
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/fabel-3.webp",
+        "parentTip": "\"Di keranjang atau di perahu\", \"tidak di keranjang\", dan \"tidak di perahu\" tak mungkin benar bersamaan. Dalam logika, $\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\}$ tak konsisten."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Kentongan Sore",
+        "text": "Nini Kuntul punya janji untuk semua hewan pasar: \"Kalau kentongan sore dipukul, semua pulang ke liang.\" Sore itu, Pak Biawak memukul kentongan, tung, tung, tung! Jujun langsung tahu apa yang harus ia lakukan. \"Kentongan sudah dipukul, dan janjinya begitu. Jadi aku pulang!\" Ia berlari menyamping secepat-cepatnya menuju liangnya di lumpur.",
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/fabel-4.webp",
+        "parentTip": "Dari \"kalau kentongan dipukul, semua pulang\" dan \"kentongan dipukul\", kita tahu \"semua pulang\". Inilah modus ponens: dari $\\varphi$ dan $\\varphi \\to \\psi$ terturunkan $\\psi$."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Bungkusan yang Tetap Rapi",
+        "text": "Malam turun di muara. Jujun membawa pulang bungkusan nanas dan jambu, masih terikat rapi. \"Nini,\" katanya, \"hari ini aku tahu banyak hal, tapi tidak membuka satu bungkusan pun.\" Nini Kuntul mengangguk sambil melipat sayapnya. \"Itulah gunanya membaca ikatan dengan teliti, Jujun. Isinya bisa menunggu. Yang penting kau tahu cara ikatannya.\"",
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/fabel-5.webp",
+        "parentTip": "Tablo di topik ini tidak pernah membuka kalimat berkuantor. Ia hanya membaca penghubung paling luar, seperti Jujun membaca ikatan bungkusan."
+      }
+    ],
+    "moral": "Kita bisa tahu banyak hal hanya dengan membaca cara sesuatu diikat: dari dua yang diikat, masing-masing pasti ada; dari dua pilihan yang sama-sama kosong, pasti ada yang keliru; dan dari janji yang syaratnya terjadi, akibatnya pasti datang. Isinya boleh tetap terbungkus rapi."
+  },
+  "poem": {
+    "title": "Sisindiran Gerbang Patimban",
+    "subtitle": "Sepuluh bait pantun bergaya sisindiran Sunda, dengan sampiran dari pesisir dan lereng Subang dan isi tentang tali, simpang, rampa, dan palang",
+    "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Nanas Subang manis rasanya,",
+          "Dipetik pagi di kebun lereng;",
+          "Lampu emas andaian saja,",
+          "Benar atau salah belum terang."
+        ]
+      },
+      {
+        "lines": [
+          "Perahu rajungan pulang ke muara,",
+          "Jaring dijemur di tepi tambak;",
+          "Peti bersegel tetap terjaga,",
+          "Isinya utuh tak usah dibongkar."
+        ]
+      },
+      {
+        "lines": [
+          "Singa kayu diusung berempat,",
+          "Anak menunggang bersorak riang;",
+          "Dua yang diikat dilepas cepat,",
+          "Masing-masing turun berdiri tenang."
+        ]
+      },
+      {
+        "lines": [
+          "Kendang ditabuh di halaman rumah,",
+          "Tarompet ditiup nyaring dan nyata;",
+          "Ikatan bernila jalurnya terbelah,",
+          "Dua cabangnya tertutup semua."
+        ]
+      },
+      {
+        "lines": [
+          "Air Ciater hangat mengepul,",
+          "Uapnya naik di kaki gunung;",
+          "Menara atau gerbang tak ada yang muncul,",
+          "Laporan jaga saling menyandung."
+        ]
+      },
+      {
+        "lines": [
+          "Tangkuban Parahu di ujung selatan,",
+          "Kabut pagi turun perlahan;",
+          "Satu pilihan sudah cukup sebagai jalan,",
+          "Simpang yang nila pasti tertahan."
+        ]
+      },
+      {
+        "lines": [
+          "Kapal putih bersandar diam,",
+          "Rampa baja turun ke dermaga;",
+          "Segel utuh, kapal pun berangkat malam,",
+          "Janji ditepati tak ada dusta."
+        ]
+      },
+      {
+        "lines": [
+          "Hujan tak turun di hari arak,",
+          "Balai desa sepi dan sunyi;",
+          "Syarat gagal janji tak retak,",
+          "Akibat tiba janji pun suci."
+        ]
+      },
+      {
+        "lines": [
+          "Huruf berbeda di label peti,",
+          "Satu semua, satu setiap;",
+          "Palang hanya turun bila sama sejati,",
+          "Selebihnya regu segel yang menetap."
+        ]
+      },
+      {
+        "lines": [
+          "Malam di tambak senter menyala,",
+          "Pohon kecil digambar di buku;",
+          "Sembilan lembar, tak satu segel terbuka,",
+          "Gerbang menyala hari Senin itu."
+        ]
+      }
+    ],
+    "literaryNote": "Sisindiran adalah bentuk puisi lisan Sunda yang dekat dengan pantun: dua baris pertama (cangkang) menyiapkan bunyi, dua baris terakhir (eusi) membawa maksud. Bait-bait di sini meminjam pola itu dalam bahasa Indonesia, dengan sajak yang longgar, seperti sisindiran yang dilantunkan bukan ditulis. Sampirannya diambil dari sekitar Subang: nanas di kebun lereng, perahu rajungan di muara Patimban, arak-arakan sisingaan dengan kendang dan tarompet, air panas Ciater, kabut Tangkuban Parahu, dan kapal pengangkut mobil di dermaga. Isinya berturut-turut: formula bertanda sebagai andaian; kalimat berkuantor yang tak perlu dibuka; $\\mathbb{T}{\\land}$ dan Proposisi 1(1); $\\mathbb{F}{\\land}$ dan Proposisi 1(2); ketakkonsistenan pada Proposisi 2(1); Proposisi 2(2); modus ponens; dua jalan menuju implikasi pada Proposisi 3(2); syarat tutup yang menuntut kalimat yang sama persis; dan kesembilan tablo yang tak membuka satu kuantor pun."
+  },
+  "verse": {
+    "surahTitle": "Peti-Peti yang Tetap Bersegel",
+    "subtitle": "Sembilan ayat alegoris tentang andaian yang dinyalakan, ikatan yang dilepas tanpa membuka isinya, simpang yang buntu, dan janji yang hanya bisa diingkari dengan satu cara",
+    "invocation": "Dengan ketelitian seorang pemeriksa yang tak tergesa, dan kesabaran seorang tua yang tahu bahwa tidak semua isi harus dilihat untuk dipahami.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah peti-peti yang bersegel. Isinya tak kau ketahui, namun labelnya kau baca, dan dari label itu engkau menimbang.",
+        "gloss": "Kalimat berkuantor seperti $\\forall x\\,U(x)$ diperlakukan utuh oleh aturan penghubung."
+      },
+      {
+        "number": 2,
+        "text": "Nyalakan emas bagi yang kau pegang, dan nila bagi yang kau ragukan. Keduanya bukan putusan, melainkan pertanyaan yang diberi cahaya.",
+        "gloss": "Formula bertanda $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{F}\\,\\varphi$ adalah andaian, bukan klaim kebenaran."
+      },
+      {
+        "number": 3,
+        "text": "Apabila dua peti diikat dan ikatan itu benar, lepaskanlah talinya; keduanya turun di jalan yang sama, dan tak ada yang hilang.",
+        "gloss": "$\\mathbb{T}{\\land}$ menambah $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{T}\\,\\psi$ tanpa membelah; maka $\\varphi \\land \\psi \\vdash \\varphi$."
+      },
+      {
+        "number": 4,
+        "text": "Apabila ikatan itu diragukan, belahlah jalannya, sebab cukuplah satu yang cacat untuk meruntuhkan ikatan. Namun bila keduanya telah dipegang, kedua belahan itu buntu.",
+        "gloss": "$\\mathbb{F}{\\land}$ membelah cabang; maka $\\varphi, \\psi \\vdash \\varphi \\land \\psi$."
+      },
+      {
+        "number": 5,
+        "text": "Siapa yang berkata ini atau itu, lalu menyangkal ini dan menyangkal itu, ia telah menutup setiap jalan bagi dirinya sendiri.",
+        "gloss": "$\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\}$ tak konsisten."
+      },
+      {
+        "number": 6,
+        "text": "Dan siapa yang memegang satu pilihan, ia telah memegang pilihan-pilihan yang memuatnya, walau pilihan lain tak pernah ia periksa.",
+        "gloss": "$\\varphi \\vdash \\varphi \\lor \\psi$ dan $\\psi \\vdash \\varphi \\lor \\psi$."
+      },
+      {
+        "number": 7,
+        "text": "Apabila janji telah dipancangkan dan syaratnya telah datang, tiada jalan bagi akibatnya untuk berpaling.",
+        "gloss": "Modus ponens: $\\varphi, \\varphi \\to \\psi \\vdash \\psi$."
+      },
+      {
+        "number": 8,
+        "text": "Janji hanya diingkari dengan satu cara: syarat datang dan akibat tak tiba. Maka syarat yang tak pernah datang, dan akibat yang telah tiba, keduanya menjaga janji itu dari tuduhan.",
+        "gloss": "$\\lnot\\varphi \\vdash \\varphi \\to \\psi$ dan $\\psi \\vdash \\varphi \\to \\psi$, karena $\\mathbb{F}{\\to}$ tidak membelah."
+      },
+      {
+        "number": 9,
+        "text": "Ketahuilah, palang hanya turun bagi yang sama huruf demi huruf. Yang serupa makna namun berbeda tulisan menunggu tangan yang berhak membuka segel.",
+        "gloss": "Cabang tertutup oleh $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{F}\\,\\varphi$ untuk kalimat yang sama persis; $\\forall x\\,U(x)$ dan $\\forall y\\,U(y)$ memerlukan aturan kuantor."
+      }
+    ],
+    "closingReflection": "Ada pengetahuan yang lahir dari membuka, dan ada pengetahuan yang lahir dari membaca ikatan dengan saksama. Sembilan lembar itu tak pernah membuka satu segel pun, namun setiap palangnya jujur. Barangkali begitu pula kebijaksanaan sehari-hari: tidak semua hal perlu dibongkar untuk dipahami, asal kita tahu benar bagaimana hal-hal itu terikat satu sama lain."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Perlukah Segelnya Dibuka?",
+    "setting": "Di bangku pos jalur pemeriksaan Pelabuhan Patimban pada Sabtu sore, ketika kapal pengangkut mobil menurunkan rampanya, map sembilan lembar periksa terbuka di meja, dan deretan peti bersegel kawat nila menunggu di halaman penumpukan",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, untuk menunjukkan $\\varphi \\land \\psi \\vdash \\varphi$ dengan tablo, asumsi apa yang kita tulis di puncak pohon?",
+        "choices": [
+          {
+            "label": "$\\mathbb{F}\\,\\varphi$ dan $\\mathbb{T}\\,\\varphi \\land \\psi$: kesimpulan diandaikan salah, premis diandaikan benar.",
+            "nextId": "t2",
+            "insight": "Tepat. Menurut definisi, $\\Gamma \\vdash \\varphi$ bila ada tablo tertutup untuk $\\mathbb{F}\\,\\varphi$ bersama $\\mathbb{T}$ untuk kalimat-kalimat dari $\\Gamma$."
+          },
+          {
+            "label": "$\\mathbb{T}\\,\\varphi$ dan $\\mathbb{T}\\,\\varphi \\land \\psi$, karena keduanya kita yakini benar.",
+            "nextId": "t2",
+            "insight": "Bila kesimpulan diberi tanda benar, tak ada yang bisa bertabrakan dengannya. Tablo menguji keterturunan dengan mengandaikan kesimpulan salah, lalu menunjukkan bahwa andaian itu buntu di setiap cabang."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Sekarang andaikan $\\varphi$ adalah kalimat $\\forall x\\,U(x)$ dan $\\psi$ adalah $\\exists y\\,K(y)$. Apakah kita perlu aturan kuantor untuk menutup tablonya?",
+        "choices": [
+          {
+            "label": "Tidak. $\\mathbb{T}{\\land}$ menurunkan $\\mathbb{T}\\,\\forall x\\,U(x)$, dan cabang tertutup karena $\\mathbb{F}\\,\\forall x\\,U(x)$ sudah ada di baris 1.",
+            "nextId": "t3",
+            "insight": "Benar. Syarat tutup cabang berlaku untuk kalimat apa pun, tidak hanya kalimat atomik. Kuantornya tak perlu dibuka."
+          },
+          {
+            "label": "Ya. Kita harus menerapkan $\\mathbb{F}{\\forall}$ pada baris 1 dulu, supaya ada kalimat atomik yang bisa bertabrakan.",
+            "nextId": "t3",
+            "insight": "Itu boleh, tetapi tidak perlu. Cabang tertutup begitu memuat $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{F}\\,\\varphi$ untuk kalimat $\\varphi$ yang sama, dan $\\forall x\\,U(x)$ sudah muncul dengan kedua tanda."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Untuk arah sebaliknya, $\\varphi, \\psi \\vdash \\varphi \\land \\psi$, apa yang terjadi bila kita mengandaikan $\\varphi \\land \\psi$ salah?",
+        "choices": [
+          {
+            "label": "$\\mathbb{F}{\\land}$ membelahnya menjadi $\\mathbb{F}\\,\\varphi$ dan $\\mathbb{F}\\,\\psi$. Cabang kiri bertabrakan dengan $\\mathbb{T}\\,\\varphi$, cabang kanan dengan $\\mathbb{T}\\,\\psi$.",
+            "nextId": "t4",
+            "insight": "Tepat. Satu belahan, dua palang. Inilah Proposisi 1(2)."
+          },
+          {
+            "label": "Pohon tertutup seketika, karena $\\mathbb{F}\\,\\varphi \\land \\psi$ bertabrakan dengan $\\mathbb{T}\\,\\varphi$.",
+            "nextId": "t4",
+            "insight": "Belum. Cabang tertutup bila memuat kalimat yang sama dengan kedua tanda. $\\varphi \\land \\psi$ dan $\\varphi$ adalah kalimat yang berbeda; $\\mathbb{F}\\,\\varphi \\land \\psi$ harus diuraikan dulu."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Mengapa $\\mathbb{T}{\\land}$ tidak membelah cabang, sedangkan $\\mathbb{F}{\\land}$ membelah?",
+        "choices": [
+          {
+            "label": "Konjungsi hanya punya satu cara untuk benar (keduanya benar), tetapi dua cara untuk salah (kiri salah atau kanan salah).",
+            "nextId": "t5",
+            "insight": "Benar. Aturan membelah ketika ada lebih dari satu kemungkinan yang harus ditelusuri, dan tidak membelah ketika hanya ada satu."
+          },
+          {
+            "label": "Itu hanya kesepakatan penulisan, tanpa alasan khusus.",
+            "nextId": "t5",
+            "insight": "Ada alasannya. Setiap cabang menggambarkan satu kemungkinan bersama. Konjungsi yang benar hanya punya satu kemungkinan; konjungsi yang salah punya dua, jadi tablo membuka dua cabang."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Pada Proposisi 2(1), kita menunjukkan bahwa $\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\}$ tak konsisten. Mengapa tidak ada kalimat yang diberi tanda $\\mathbb{F}$ di puncaknya?",
+        "choices": [
+          {
+            "label": "Karena yang dibuktikan adalah ketakkonsistenan, yang definisinya meminta tablo tertutup untuk $\\{\\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$ saja.",
+            "nextId": "t6",
+            "insight": "Tepat. Keterturunan memakai satu $\\mathbb{F}$ untuk kesimpulan; ketakkonsistenan tidak punya kesimpulan, jadi semua kalimat diberi $\\mathbb{T}$."
+          },
+          {
+            "label": "Karena kita lupa menulis kesimpulannya.",
+            "nextId": "t6",
+            "insight": "Tidak ada yang lupa. Ketakkonsistenan didefinisikan tanpa kesimpulan: himpunan itu tak konsisten bila semua kalimatnya diandaikan benar dan tablonya tetap tertutup."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Dalam tablo itu, $\\mathbb{T}{\\lnot}$ diterapkan pada baris 2 dan 3 sebelum $\\mathbb{T}{\\lor}$ membelah baris 1. Apa untungnya urutan itu?",
+        "choices": [
+          {
+            "label": "$\\mathbb{F}\\,\\varphi$ dan $\\mathbb{F}\\,\\psi$ sudah ada di batang bersama, sehingga keduanya bisa dipakai oleh kedua cabang sesudah pembelahan.",
+            "nextId": "t7",
+            "insight": "Benar. Bila pembelahan dilakukan dulu, $\\mathbb{T}{\\lnot}$ harus diulang di setiap cabang. Hasilnya tetap tertutup, tetapi lebih panjang."
+          },
+          {
+            "label": "Tanpa urutan itu tablonya tidak akan pernah tertutup.",
+            "nextId": "t7",
+            "insight": "Tidak begitu. Urutan lain juga menghasilkan tablo tertutup, hanya lebih panjang. Sebuah aturan boleh diterapkan pada formula bertanda mana pun di cabang antara akar dan tempat aturan dipakai."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sekarang kalimat $\\exists x\\,(M(x) \\lor G(x))$. Bolehkah kita menerapkan $\\mathbb{T}{\\lor}$ padanya untuk membelah cabang?",
+        "choices": [
+          {
+            "label": "Tidak. Operator utamanya $\\exists$, bukan $\\lor$. Aturan dipilih menurut operator utama, jadi $\\mathbb{T}{\\exists}$ harus bekerja lebih dulu.",
+            "nextId": "t8",
+            "insight": "Tepat. Disjungsi itu ada di dalam jangkauan kuantor. Proposisi 2 hanya menyentuh kalimat berbentuk $\\varphi \\lor \\psi$, misalnya $\\exists x\\,M(x) \\lor \\exists x\\,G(x)$."
+          },
+          {
+            "label": "Boleh, karena kalimat itu mengandung $\\lor$.",
+            "nextId": "t8",
+            "insight": "Mengandung saja tidak cukup. Aturan tablo diterapkan pada operator utama. Di $\\exists x\\,(M(x) \\lor G(x))$, $\\lor$ terkunci di dalam kuantor, seperti simpang yang terkunci di dalam peti bersegel."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Untuk modus ponens $\\varphi, \\varphi \\to \\psi \\vdash \\psi$, setelah $\\mathbb{T}{\\to}$ membelah baris 2, apa yang menutup masing-masing cabang?",
+        "choices": [
+          {
+            "label": "Cabang kiri, $\\mathbb{F}\\,\\varphi$, bertabrakan dengan premis $\\mathbb{T}\\,\\varphi$. Cabang kanan, $\\mathbb{T}\\,\\psi$, bertabrakan dengan andaian $\\mathbb{F}\\,\\psi$.",
+            "nextId": "t9",
+            "insight": "Benar. Implikasi yang benar membuka dua jalan, dan modus ponens menutup keduanya: yang satu dengan premis, yang lain dengan andaian kesimpulan salah."
+          },
+          {
+            "label": "Kedua cabang ditutup oleh $\\mathbb{T}\\,\\varphi \\to \\psi$.",
+            "nextId": "t9",
+            "insight": "Formula bertanda yang sudah diuraikan tidak menutup cabang dengan sendirinya. Penutupan butuh kalimat yang sama dengan tanda berlawanan: $\\mathbb{T}\\,\\varphi$ dengan $\\mathbb{F}\\,\\varphi$ di kiri, $\\mathbb{F}\\,\\psi$ dengan $\\mathbb{T}\\,\\psi$ di kanan."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Bagaimana mungkin $\\lnot\\varphi \\vdash \\varphi \\to \\psi$, padahal $\\psi$ bisa kalimat apa saja, bahkan yang tak ada hubungannya dengan $\\varphi$?",
+        "choices": [
+          {
+            "label": "Karena $\\mathbb{F}\\,\\varphi \\to \\psi$ memaksa $\\mathbb{T}\\,\\varphi$, dan itu bertabrakan dengan $\\mathbb{F}\\,\\varphi$ yang diturunkan dari $\\mathbb{T}\\,\\lnot\\varphi$. Isi $\\psi$ tak pernah dipakai.",
+            "nextId": "t10",
+            "insight": "Tepat. Implikasi hanya salah bila syaratnya benar dan akibatnya salah. Syarat yang gagal menutup satu-satunya jalan menuju kesalahan itu."
+          },
+          {
+            "label": "Itu kesalahan dalam naskah; seharusnya $\\psi$ harus berhubungan dengan $\\varphi$.",
+            "nextId": "t10",
+            "insight": "Bukan kesalahan. Implikasi dalam logika klasik tidak menuntut hubungan isi. Tablonya jelas: $\\mathbb{F}{\\to}$ menurunkan $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{F}\\,\\psi$, dan $\\mathbb{T}\\,\\varphi$ bertabrakan dengan $\\mathbb{F}\\,\\varphi$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Sebuah cabang memuat $\\mathbb{T}\\,\\forall x\\,U(x)$ dan $\\mathbb{F}\\,\\forall y\\,U(y)$. Apakah cabang itu sudah tertutup?",
+        "choices": [
+          {
+            "label": "Belum. Kedua kalimat bermakna sama tetapi berbeda sebagai rangkaian simbol. Cabang itu baru tertutup setelah $\\mathbb{F}{\\forall}$ dan $\\mathbb{T}{\\forall}$ diterapkan.",
+            "nextId": "t11",
+            "insight": "Benar. Syarat tutup menuntut kalimat yang sama persis. $\\mathbb{F}{\\forall}$ memberi $\\mathbb{F}\\,U(a)$ dengan $a$ baru, lalu $\\mathbb{T}{\\forall}$ memberi $\\mathbb{T}\\,U(a)$."
+          },
+          {
+            "label": "Sudah, karena keduanya berarti hal yang sama.",
+            "nextId": "t11",
+            "insight": "Tablo bekerja pada bentuk, bukan makna. Kesamaan makna itu justru yang ditunjukkan oleh aturan kuantor, dengan dua langkah tambahan."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Kesembilan tablo ini tidak memakai $\\mathbb{F}{\\forall}$ atau $\\mathbb{T}{\\exists}$. Apa akibatnya ketika tablo-tablo itu disambung dengan tablo lain?",
+        "choices": [
+          {
+            "label": "Tidak ada konstanta baru yang harus dijaga, jadi syarat variabel eigen tak pernah dilanggar dan tidak perlu mengganti nama konstanta.",
+            "nextId": "t12",
+            "insight": "Tepat. Bukti transitivitas di tablo orde pertama memang harus berhati-hati dengan variabel eigen. Tablo tanpa variabel eigen tidak menimbulkan kesulitan itu."
+          },
+          {
+            "label": "Tablo-tablo itu tidak boleh disambung dengan tablo yang memakai aturan kuantor.",
+            "nextId": "t12",
+            "insight": "Justru sebaliknya. Karena tidak memperkenalkan konstanta baru, tablo-tablo ini paling mudah disambung dengan tablo apa pun."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang sembilan lembar periksa. Dari \"dan\", setiap bagian bisa dipetik, dan dua bagian bisa dirakit kembali. \"Atau\" yang kedua pilihannya disangkal tak bisa dipegang, sedangkan satu pilihan cukup untuk menurunkannya. \"Jika–maka\" menepati modus ponens, dan ia terturunkan dari syarat yang gagal maupun dari akibat yang tercapai. Semuanya berlaku untuk kalimat orde pertama apa pun, karena tak satu pun tablo membuka kuantornya. Bagian berikutnya akan mengajarkan kapan segel itu boleh dibuka. Untuk hari ini, ingatlah bahwa kepastian besar dirakit dari kepastian-kepastian kecil yang diperiksa satu per satu."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Euis · Regu Jalur Patimban",
+    "authorHandle": "@euis_jalur",
+    "authorBio": "Kelas sebelas SMK logistik di Pusakanagara, magang di pos jalur pemeriksaan Patimban. Cucu pengusung sisingaan. Suka nanas, rajungan, dan pohon yang tumbuh ke bawah.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Minggu ini aku bantu Teh Rina nguji SEMBILAN lembar periksa sebelum Gerbang Lampu di Patimban dinyalain. Ternyata itu sembilan tablo tertutup buat fakta dasar \"dan\", \"atau\", \"jika–maka\". Dan semuanya jalan tanpa buka satu segel pun. Utas:",
+        "likes": "734",
+        "reposts": "162"
+      },
+      {
+        "index": 2,
+        "text": "1/ Aturan main: lampu EMAS = andaikan label benar (𝕋), lampu NILA = andaikan salah (𝔽). Mau buktiin Γ ⊢ φ? Kesimpulan dikasih nila, premis dikasih emas, urai penghubung utamanya. Kalau tiap jalur ketemu label yang emas sekaligus nila, palang turun ⊗. Semua jalur berpalang = terbukti.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\{\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\} \\text{ punya tablo tertutup}",
+        "likes": "402",
+        "reposts": "88"
+      },
+      {
+        "index": 3,
+        "text": "2/ Yang bikin seru: label peti bisa berbunyi \"semua\" atau \"ada\" (∀, ∃). Itu peti BERSEGEL. Regu jalur gak boleh buka segel. Tapi gak perlu! Palang turun begitu label yang SAMA PERSIS muncul emas dan nila, mau isinya ∀ atau ∃ juga.",
+        "formula": "\\mathbb{T}\\,\\forall x\\,U(x),\\; \\mathbb{F}\\,\\forall x\\,U(x) \\;\\Longrightarrow\\; \\otimes",
+        "likes": "518",
+        "reposts": "121",
+        "reply": {
+          "handle": "@teh_rina_gerbang",
+          "displayName": "Rina · Gerbang Lampu",
+          "time": "4 jam lalu",
+          "text": "Catatan penting: SAMA PERSIS. ∀x U(x) dan ∀y U(y) artinya sama, tapi palang gak turun. Itu urusan regu segel minggu depan."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ DAN. Dua peti dilasing, lampu emas. Abahku lepas lasingnya, dua-duanya turun di jalur yang sama (𝕋∧ gak membelah). Jadi φ∧ψ ⊢ φ. Kebalikannya, φ, ψ ⊢ φ∧ψ: ikatan dikasih nila, jalur dibelah dua (𝔽∧), dua palang.",
+        "formula": "\\varphi \\land \\psi \\vdash \\varphi, \\qquad \\varphi, \\psi \\vdash \\varphi \\land \\psi",
+        "likes": "311",
+        "reposts": "54"
+      },
+      {
+        "index": 5,
+        "text": "4/ ATAU. Laporan jaga: \"ada petugas di menara ATAU ada petugas di gerbang\", \"gak ada di menara\", \"gak ada di gerbang\". Semua dikasih emas, simpang dibuka, dua-duanya buntu. Tiga laporan itu gak mungkin benar bareng = tak konsisten.",
+        "formula": "\\{\\exists x\\,M(x) \\lor \\exists x\\,G(x),\\; \\lnot\\exists x\\,M(x),\\; \\lnot\\exists x\\,G(x)\\} \\text{ tak konsisten}",
+        "likes": "287",
+        "reposts": "49",
+        "reply": {
+          "handle": "@ujang_regusegel",
+          "displayName": "Kang Ujang",
+          "time": "4 jam lalu",
+          "text": "Jangan lupa: kalau labelnya \"ada petugas yang di menara atau di gerbang\" (satu segel), simpangnya di DALAM peti. Itu bagianku.",
+          "nestedReply": {
+            "handle": "@euis_jalur",
+            "displayName": "Euis · Regu Jalur Patimban",
+            "time": "3 jam lalu",
+            "text": "Iya Kang, operator utamanya ∃ bukan ∨. Regu jalur angkat tangan."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ JIKA–MAKA. Papan dermaga: \"jika semua segel di dek tiga utuh, Sinar Pantura boleh berlayar\". Segel utuh dikasih emas, kapal dikasih nila. Rampa emas membelah: syarat gagal (nabrak) | akibat terjadi (nabrak). Modus ponens beres.",
+        "formula": "\\forall x\\,U(x),\\; \\forall x\\,U(x) \\to B(s) \\vdash B(s)",
+        "likes": "356",
+        "reposts": "77"
+      },
+      {
+        "index": 7,
+        "text": "6/ Yang bikin aku bengong: ¬φ ⊢ φ→ψ dan ψ ⊢ φ→ψ. Kata Abah: \"Pemimpin sisingaan bilang kalau hujan, berhenti di balai. Hari itu gak hujan. Mau nuduh dia ingkar?\" Rampa nila cuma punya satu cara salah: syarat jalan, akibat enggak.",
+        "formula": "\\lnot\\varphi \\vdash \\varphi \\to \\psi, \\qquad \\psi \\vdash \\varphi \\to \\psi",
+        "likes": "449",
+        "reposts": "103",
+        "reply": {
+          "handle": "@abah_oman_sisingaan",
+          "displayName": "Abah Oman",
+          "time": "2 jam lalu",
+          "text": "Abah gak ngerti tablo, tapi Abah ngerti janji. Cucu Abah pinter."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Kesimpulan: sembilan lembar, NOL segel dibuka, NOL nomor peti baru ditempel. Makanya lembar-lembar ini bisa dijepret ke lembar mana aja. Kata Teh Rina, ini batu fondasi buat teorema kelengkapan. Minggu depan aku ikut pelatihan regu segel. Doain!",
+        "formula": "\\text{sembilan tablo} \\;\\cap\\; \\{\\mathbb{T}{\\forall}, \\mathbb{F}{\\forall}, \\mathbb{T}{\\exists}, \\mathbb{F}{\\exists}\\} = \\varnothing",
+        "likes": "621",
+        "reposts": "138"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari jalur-jalur pemeriksaan Patimban.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Lampu bukan hakim; ia pertanyaan yang dinyalakan.",
+        "resonance": "Formula bertanda $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{F}\\,\\varphi$ adalah andaian yang diselidiki, bukan putusan."
+      },
+      {
+        "number": "02",
+        "text": "Tidak semua yang tersegel harus dibuka untuk dipahami.",
+        "resonance": "Kalimat berkuantor ikut dalam kesembilan tablo sebagai kesatuan; tak ada aturan kuantor yang dipakai."
+      },
+      {
+        "number": "03",
+        "text": "Ikatan yang benar dilepas lurus; ikatan yang diragukan membelah jalan.",
+        "resonance": "$\\mathbb{T}{\\land}$ tidak membelah, $\\mathbb{F}{\\land}$ membelah."
+      },
+      {
+        "number": "04",
+        "text": "Siapa menolak semua pilihan yang ia tawarkan sendiri, menutup jalan pulangnya.",
+        "resonance": "$\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\}$ tak konsisten."
+      },
+      {
+        "number": "05",
+        "text": "Satu pintu yang terbuka sudah cukup untuk berkata: ada pintu yang terbuka di sini atau di sana.",
+        "resonance": "$\\varphi \\vdash \\varphi \\lor \\psi$."
+      },
+      {
+        "number": "06",
+        "text": "Janji hanya bisa diingkari dengan satu cara.",
+        "resonance": "$\\mathbb{F}{\\to}$ tidak membelah; maka $\\lnot\\varphi \\vdash \\varphi \\to \\psi$ dan $\\psi \\vdash \\varphi \\to \\psi$."
+      },
+      {
+        "number": "07",
+        "text": "Palang membaca tulisan, bukan niat.",
+        "resonance": "Cabang tertutup hanya oleh kalimat yang sama persis; $\\forall x\\,U(x)$ dan $\\forall y\\,U(y)$ berbeda bagi syarat tutup."
+      },
+      {
+        "number": "08",
+        "text": "Yang tidak menempel nomor baru bisa dipasang di mana saja.",
+        "resonance": "Tanpa variabel eigen, tablo-tablo ini mudah disambung dengan tablo lain."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Simpul yang Dilepas Tanpa Dipotong",
+    "subtitle": "Catatan batin seorang mantan nelayan rajungan dan pengusung sisingaan di Pusakanagara, dari Kamis sore ketika cucunya membawa pulang map plastik sampai Senin pagi ketika gerbang-gerbang itu menyala",
+    "paragraphs": [
+      "Cucuku pulang dengan rompi oranye yang kebesaran dan map plastik yang ia peluk seperti rapor, bicara tentang lampu emas dan nila, tentang peti yang tak boleh dibuka, dan aku pura-pura mengerti padahal yang kupikirkan cuma: anak ini dulu takut naik perahu, sekarang ia bicara tentang kapal sebesar kampung, lalu sore itu aku bawa rantang ke gerbang pelabuhan, nasi liwet dan ikan asin dan nanas yang kupotong miring seperti dulu almarhumah memotongnya, dan perempuan muda dari Bandung itu menggambar pohon terbalik di kertas, pohon yang tumbuh ke bawah, dan aku teringat akar bakau di muara yang juga tumbuh ke bawah, mencari lumpur, mencari pegangan, dan rajungan bersembunyi di sela-selanya.",
+      "Mereka menyuruhku melepas rantai lasing, dan tanganku tahu sendiri caranya, dua putaran, seperti membuka simpul jaring yang basah, jangan dipotong, potong itu gampang tapi jaringnya jadi rusak, dan kedua peti turun berdampingan, lalu palangnya turun dengan bunyi seperti engsel pintu dapur, dan cucuku tertawa, dan aku tak tahu apa yang lucu tapi aku ikut tertawa, sebab memang lucu juga, orang pintar dari kota butuh tablo untuk tahu bahwa kalau nanas dan jambu diikat jadi satu, nanasnya ada, tapi barangkali begitu caranya orang pintar, mereka memeriksa yang sudah jelas supaya yang belum jelas bisa bersandar padanya, seperti kami dulu memeriksa setiap simpul jaring sebelum melaut walau semuanya kelihatan baik.",
+      "Senin pagi kendang dan tarompet berbunyi di halaman pelabuhan, empat singa kayu yang catnya kuperbaiki dua minggu ini diusung anak-anak muda yang belum tahu cara menurunkan bahu bersamaan, dan aku berteriak memberi aba-aba seperti dulu ayahku berteriak, dan di belakang kami lampu-lampu itu menyala, emas, nila, emas, dan palang-palang naik turun seperti pengusung yang menurunkan singa di ujung jalan, dan aku melihat cucuku berdiri di pos kaca dengan map di tangannya, dan ia tidak membuka satu peti pun, katanya, sembilan lembar, tak satu segel dibuka, dan aku berpikir laut juga begitu, kami tak pernah membukanya, kami cuma membaca angin dan pasang dan janji-janji kecil yang ditepatinya, dan itu cukup untuk pulang."
+    ]
+  },
+  "song": {
+    "title": "Gerbang Emas, Gerbang Nila",
+    "artist": "Sanggar Singa Pantura",
+    "album": "Almanak Tablo Orde Pertama · Lagu Kesembilan",
+    "tempo": "96 BPM · Irama arak-arakan sisingaan yang dipelankan",
+    "keySignature": "Laras salendro, terasa seperti D Mayor",
+    "coverImage": "/images/keterturunan-dan-perakit-tablo-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#B43A29",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di pesisir utara angin berlari,",
+          "Peti bersegel berbaris rapi,",
+          "Lampu emas untuk yang dipegang,",
+          "Lampu nila untuk yang ditimbang."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Gerbang emas, gerbang nila,",
+          "Tak satu segel kami buka,",
+          "Bila label bertemu bayangnya,",
+          "Palang turun, jalur pun reda."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua peti diikat rantai,",
+          "Lepas lasingnya, turun berderai,",
+          "Jalur lurus tiada bercabang,",
+          "Yang diragukan pun terhalang."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di menara tiada, di gerbang tiada,",
+          "Simpang dibuka dua-duanya,",
+          "Kiri berpalang, kanan berpalang,",
+          "Laporan jaga saling menghadang."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Rampa turun, kapal berangkat,",
+          "Segel utuh janji pun lekat,",
+          "Janji hanya ingkar satu cara,",
+          "Syarat tiba, akibat tak ada."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Sembilan lembar, nol segel terbuka,", "Gerbang menyala di Patimban kita."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan rombongan sisingaan di halaman pelabuhan: kendang yang memberi langkah, tarompet yang membawa melodi, dan gong kecil di setiap ujung frasa. Bait 1 dibuka dengan kendang sendirian, pelan, seperti lampu pertama yang dinyalakan di atas jalur kosong. Reff dimainkan penuh: tarompet bergantian antara nada terang dan nada redup, seperti lampu emas dan nila. Bait 2 berjalan lurus tanpa jeda, seperti $\\mathbb{T}{\\land}$ yang tidak membelah. Bait 3 dipecah menjadi dua frasa sahut-menyahut antara dua penabuh kendang, seperti $\\mathbb{T}{\\lor}$ yang membelah cabang, dan diakhiri dua pukulan teredam untuk dua palang. Bridge dibuka dengan satu pukulan gong panjang, untuk rampa yang diturunkan, dan Outro kembali ke kendang sendirian, berhenti pada langkah pengusung yang menurunkan singa kayu di ujung jalan."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Jalur Lampu di Pesisir Utara",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari tanggul kampung di Pusakanagara ke jalur-jalur pemeriksaan Pelabuhan Patimban yang diterangi lampu emas dan nila, dan merasakan bagaimana kepastian lahir tanpa harus membuka setiap peti.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Tanggul di Senja Hari",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di tanggul kampung di pesisir Subang. Di belakangmu tambak-tambak berkilau, dan perahu-perahu kecil bergoyang di muara. Di depanmu, pelabuhan besar menjulang dari laut: derek-derek tinggi, kapal putih tanpa jendela, dan deretan peti kemas berwarna-warni. Angin laut membawa bau garam, lumpur, dan sedikit solar.",
+        "sensoryCue": "Rasakan angin pesisir yang hangat di wajahmu, dan dengar kendang samar dari arah kampung.",
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bisakah tablo menegakkan fakta dasar tentang \"dan\", \"atau\", dan \"jika–maka\" untuk kalimat orde pertama apa pun?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dua Peti yang Dilasing",
+        "durationSeconds": 40,
+        "prompt": "Kamu masuk ke halaman penumpukan. Di depanmu dua peti kemas diikat jadi satu dengan rantai baja, dan lampu di atasnya menyala emas. Salah satu peti bersegel kawat nila. Kamu melepas kunci lasing dengan dua putaran. Kedua peti terpisah dan berdiri berdampingan di jalur yang sama, masing-masing di bawah lampu emasnya sendiri. Segelnya tetap utuh.",
+        "sensoryCue": "Rasakan dinginnya rantai baja di tanganmu dan bunyi dentingnya ketika terlepas.",
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/section-dan.webp",
+        "conceptAnchor": "$\\mathbb{T}{\\land}$ tidak membelah: $\\varphi \\land \\psi \\vdash \\varphi$, bahkan bila $\\varphi$ berkuantor."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Simpang yang Buntu",
+        "durationSeconds": 40,
+        "prompt": "Malam turun. Kamu sampai di simpang jalur berbentuk huruf Y. Ke kiri menuju menara pandu, ke kanan menuju gerbang utama. Seseorang berkata ada petugas di salah satunya, tetapi dua laporan lain berkata tidak ada di menara dan tidak ada di gerbang. Kamu menyusuri jalur kiri: palang turun. Kamu kembali dan menyusuri jalur kanan: palang turun juga.",
+        "sensoryCue": "Dengar dua kali bunyi palang yang turun, satu dari kiri, satu dari kanan, lalu sunyi.",
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/section-atau.webp",
+        "conceptAnchor": "$\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\}$ tak konsisten: setiap pilihan buntu."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Rampa yang Diturunkan",
+        "durationSeconds": 40,
+        "prompt": "Di dermaga, sebuah kapal pengangkut mobil menurunkan rampa bajanya perlahan. Di papan tertulis janji: jika semua segel utuh, kapal boleh berlayar. Lampu di atas peti bersegel menyala emas. Kamu mencoba membayangkan kapal itu tertahan, tetapi setiap jalan yang kau bayangkan berakhir dengan palang. Kapal itu bergerak meninggalkan dermaga.",
+        "sensoryCue": "Rasakan getaran rampa baja di bawah kakimu dan dengungan mesin kapal yang menjauh.",
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/section-jika.webp",
+        "conceptAnchor": "Modus ponens: $\\varphi, \\varphi \\to \\psi \\vdash \\psi$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Buku Saku di Bawah Senter",
+        "durationSeconds": 45,
+        "prompt": "Kamu pulang ke rumah panggung di tepi tambak. Di bawah cahaya senter, kamu menggambar ulang pohon-pohon kecil yang tumbuh ke bawah. Kamu menghitung: sembilan lembar, dan tak satu segel pun dibuka. Biarkan rasa tenang itu tinggal sebentar: kamu tahu sesuatu dengan pasti, tanpa harus melihat semua isinya.",
+        "sensoryCue": "Tarik napas dalam-dalam, rasakan kertas buku di ujung jarimu, lalu hembuskan perlahan.",
+        "image": "/images/keterturunan-dan-perakit-tablo-orde-pertama/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Kesembilan tablo hanya memakai aturan penghubung, jadi berlaku untuk kalimat orde pertama apa pun."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang keterturunan dan penghubung dalam tablo orde pertama: dari apa yang baru dibanding versi proposisional, asumsi apa yang ditulis di puncak, dan mengapa sebagian aturan membelah, sampai jebakan tentang operator utama, kalimat yang bermakna sama tetapi berbeda tulisan, variabel eigen, dan peran fakta-fakta ini dalam teorema kelengkapan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan topik ini?",
+        "answer": "Bahwa relasi keterturunan $\\vdash$ dalam tablo orde pertama cukup kuat untuk menegakkan fakta dasar tentang penghubung: memetik dan merakit konjungsi, ketakkonsistenan disjungsi yang kedua pilihannya disangkal, memasukkan ke disjungsi, modus ponens, dan dua cara menurunkan implikasi. Semuanya ada dalam tiga proposisi, dibuktikan dengan sembilan tablo tertutup.",
+        "formula": "\\varphi \\land \\psi \\vdash \\varphi, \\quad \\varphi, \\psi \\vdash \\varphi \\land \\psi, \\quad \\varphi \\vdash \\varphi \\lor \\psi, \\quad \\varphi, \\varphi \\to \\psi \\vdash \\psi, \\quad \\dots"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa bedanya dengan topik kembarannya di Logika Proposisional?",
+        "answer": "Naskah dan tablonya sama persis. Bedanya, di sini $\\varphi$ dan $\\psi$ adalah kalimat orde pertama sembarang, termasuk kalimat berkuantor seperti $\\forall x\\,U(x)$. Topik ini menekankan bahwa kesembilan tablo tetap tertutup untuk kalimat semacam itu tanpa satu pun aturan kuantor."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa fakta sesederhana ini perlu dibuktikan?",
+        "answer": "Karena $\\vdash$ didefinisikan lewat tablo, bukan lewat makna. Kita tidak boleh menganggap tablo pasti berperilaku seperti akal sehat; kita harus menunjukkannya. Naskah juga menyebut alasan praktisnya: fakta-fakta ini dibutuhkan untuk bukti teorema kelengkapan."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa harus kalimat, bukan formula sembarang?",
+        "answer": "Karena di tablo orde pertama formula bertanda didefinisikan sebagai pasangan nilai kebenaran dan kalimat, yaitu formula tanpa variabel bebas. Keterturunan $\\Gamma \\vdash \\varphi$ juga didefinisikan untuk kalimat $\\varphi$ dan himpunan kalimat $\\Gamma$. Formula seperti $U(x)$, dengan $x$ bebas, tidak muncul di tablo."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{F}\\,\\varphi$?",
+        "answer": "Keduanya formula bertanda. $\\mathbb{T}\\,\\varphi$ dibaca \"$\\varphi$ mungkin benar\" dan $\\mathbb{F}\\,\\varphi$ dibaca \"$\\varphi$ mungkin salah\" dalam suatu struktur. Tanda itu andaian yang sedang diuji, bukan klaim."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\forall x\\,U(x) \\land \\exists y\\,K(y)$?",
+        "answer": "Sebagai konjungsi dua kalimat: $\\forall x\\,U(x)$ dan $\\exists y\\,K(y)$. Kuantor hanya menjangkau formula atomik tepat di belakangnya kecuali ada kurung. Operator utamanya $\\land$, jadi aturan $\\mathbb{T}{\\land}$ dan $\\mathbb{F}{\\land}$ berlaku langsung."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti tanda $\\otimes$ dan garis tegak $\\mid$ di tablo?",
+        "answer": "$\\otimes$ menandai cabang yang tertutup, yaitu cabang yang memuat $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{F}\\,\\varphi$ untuk kalimat yang sama. Garis tegak memisahkan dua cabang yang dibuka oleh aturan yang membelah, seperti $\\mathbb{F}{\\land}$, $\\mathbb{T}{\\lor}$, atau $\\mathbb{T}{\\to}$."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti pembenaran seperti \"$\\mathbb{T}{\\land}\\;2$\"?",
+        "answer": "Baris itu diperoleh dengan menerapkan aturan $\\mathbb{T}{\\land}$ pada formula bertanda di baris 2. Aturan boleh diterapkan pada formula bertanda mana pun di cabang antara akar dan tempat aturan dipakai, tidak harus yang tepat di atasnya."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah cabang hanya bisa tertutup oleh kalimat atomik?",
+        "answer": "Tidak. Cabang tertutup begitu memuat $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{F}\\,\\varphi$ untuk kalimat $\\varphi$ apa pun. Justru karena itulah $\\mathbb{T}\\,\\forall x\\,U(x)$ dan $\\mathbb{F}\\,\\forall x\\,U(x)$ sudah cukup, tanpa membuka kuantornya.",
+        "formula": "\\mathbb{T}\\,\\forall x\\,U(x),\\; \\mathbb{F}\\,\\forall x\\,U(x) \\;\\Longrightarrow\\; \\otimes"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah $\\mathbb{T}{\\lor}$ diterapkan pada $\\exists x\\,(M(x) \\lor G(x))$?",
+        "answer": "Tidak. Operator utamanya $\\exists$, dan disjungsinya ada di dalam jangkauan kuantor. Aturan dipilih menurut operator utama, jadi $\\mathbb{T}{\\exists}$ harus diterapkan lebih dulu, dengan konstanta baru. Proposisi 2 hanya menyentuh kalimat berbentuk $\\varphi \\lor \\psi$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Cabang memuat $\\mathbb{T}\\,\\forall x\\,U(x)$ dan $\\mathbb{F}\\,\\forall y\\,U(y)$. Sudah tertutup?",
+        "answer": "Belum. Kedua kalimat bermakna sama tetapi berbeda sebagai rangkaian simbol, dan syarat tutup menuntut kalimat yang sama persis. Cabang itu bisa ditutup dengan $\\mathbb{F}{\\forall}$ (memberi $\\mathbb{F}\\,U(a)$, $a$ baru) lalu $\\mathbb{T}{\\forall}$ (memberi $\\mathbb{T}\\,U(a)$)."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bukankah $\\lnot\\varphi \\vdash \\varphi \\to \\psi$ aneh, karena $\\psi$ bisa apa saja?",
+        "answer": "Terasa aneh, tetapi sah. Implikasi hanya salah bila syaratnya benar dan akibatnya salah. $\\mathbb{F}{\\to}$ memaksa $\\mathbb{T}\\,\\varphi$, dan itu bertabrakan dengan $\\mathbb{F}\\,\\varphi$ dari $\\mathbb{T}\\,\\lnot\\varphi$. Isi $\\psi$ tak pernah dipakai."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Mengapa Proposisi 2(1) tidak ditulis sebagai keterturunan?",
+        "answer": "Karena yang dinyatakan adalah ketakkonsistenan himpunan $\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\}$. Definisinya meminta tablo tertutup untuk $\\mathbb{T}$ dari semua anggotanya, tanpa kesimpulan bertanda $\\mathbb{F}$. Bentuk keterturunan yang serupa, $\\varphi \\lor \\psi, \\lnot\\varphi \\vdash \\psi$, bisa dibuktikan sendiri sebagai latihan."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa yang dilambangkan peti bersegel di Patimban?",
+        "answer": "Kalimat yang operator utamanya kuantor, seperti $\\forall x\\,U(x)$ atau $\\exists y\\,K(y)$. Regu jalur, yaitu aturan penghubung, tidak boleh membukanya. Hanya regu segel, yaitu aturan kuantor, yang boleh. Kesembilan lembar periksa tidak pernah membutuhkan regu segel."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa palang tidak turun untuk \"semua segel\" dan \"setiap segel\"?",
+        "answer": "Karena palang membaca label huruf demi huruf, seperti syarat tutup cabang membaca kalimat simbol demi simbol. Dua label yang bermakna sama tetapi ditulis berbeda, seperti $\\forall x\\,U(x)$ dan $\\forall y\\,U(y)$, perlu dibuka dulu oleh aturan kuantor."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apa hubungan topik ini dengan syarat variabel eigen?",
+        "answer": "Tidak ada, dan itu justru keuntungannya. Syarat variabel eigen hanya muncul pada $\\mathbb{F}{\\forall}$ dan $\\mathbb{T}{\\exists}$. Kesembilan tablo tidak memakai keduanya, jadi tidak memperkenalkan konstanta baru. Saat tablo-tablo ini disambung dengan yang lain, misalnya lewat transitivitas, tidak ada konstanta yang perlu diganti namanya."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana dengan $\\forall x\\,(P(x) \\to Q(x)), P(c) \\vdash Q(c)$?",
+        "answer": "Itu modus ponens di dalam kuantor, dan Proposisi 3(1) tidak langsung berlaku karena operator utama premis pertama adalah $\\forall$. Tablonya membutuhkan $\\mathbb{T}{\\forall}$ dengan term $c$ untuk menurunkan $\\mathbb{T}\\,P(c) \\to Q(c)$; sesudah itu pola modus ponens menutup kedua cabang.",
+        "formula": "\\forall x\\,(P(x) \\to Q(x)),\\; P(c) \\vdash Q(c)"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bisakah fakta-fakta ini disambung menjadi bukti yang lebih panjang?",
+        "answer": "Bisa, lewat transitivitas dari topik gagasan teori bukti: bila $\\Gamma \\vdash \\varphi$ dan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, maka $\\Gamma \\cup \\Delta \\vdash \\psi$. Misalnya dari $\\chi \\vdash \\varphi \\land \\psi$ dan $\\varphi \\land \\psi \\vdash \\varphi$ diperoleh $\\chi \\vdash \\varphi$.",
+        "formula": "\\Gamma \\vdash \\varphi,\\;\\; \\{\\varphi\\} \\cup \\Delta \\vdash \\psi \\;\\Longrightarrow\\; \\Gamma \\cup \\Delta \\vdash \\psi"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah ada pasangan semantiknya?",
+        "answer": "Ada, sebagai pengayaan. Untuk setiap struktur $\\mathfrak{M}$: $\\mathfrak{M} \\vDash \\varphi \\land \\psi$ bila dan hanya bila $\\mathfrak{M} \\vDash \\varphi$ dan $\\mathfrak{M} \\vDash \\psi$, dan seterusnya. Maka $\\varphi \\land \\psi \\vDash \\varphi$, $\\varphi, \\varphi \\to \\psi \\vDash \\psi$, dan sebagainya. Kesehatan menjamin $\\vdash$ tidak pernah melampaui $\\vDash$."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Di mana fakta-fakta ini dipakai dalam teorema kelengkapan?",
+        "answer": "Bukti kelengkapan membangun struktur dari himpunan kalimat yang konsisten dan lengkap, lalu menunjukkan bahwa himpunan itu berperilaku seperti kebenaran di struktur tersebut, misalnya $\\varphi \\land \\psi$ ada di dalamnya bila dan hanya bila $\\varphi$ dan $\\psi$ ada. Langkah untuk penghubung memakai fakta-fakta di topik ini; langkah untuk kuantor memakai fakta di bagian berikutnya."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang keterturunan dan penghubung proposisional dalam tablo: tujuan bagian ini, tiga proposisi tentang $\\land$, $\\lor$, dan $\\to$, serta sembilan tablo tertutup yang membuktikannya. Naskahnya diambil dari bab Tablo pada Open Logic Project, versi orde pertama, dengan teks yang sama seperti versi proposisional. Sesudahnya ada catatan tambahan yang ditandai: kalimat orde pertama sebagai bahan formula bertanda, aturan yang dipakai, definisi keterturunan dan ketakkonsistenan, syarat tutup pada kalimat utuh, operator utama, ketiadaan variabel eigen, contoh berkuantor, kapan kuantor harus dibuka, pasangan semantik, sekilas ke kelengkapan, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Keterturunan dan Penghubung Proposisional",
+        "body": "Kita menunjukkan bahwa relasi keterturunan $\\vdash$ dari tablo cukup kuat untuk menegakkan beberapa fakta dasar yang melibatkan penghubung proposisional, seperti $\\varphi \\land \\psi \\vdash \\varphi$ dan $\\varphi, \\varphi \\to \\psi \\vdash \\psi$ (modus ponens). Fakta-fakta ini dibutuhkan untuk bukti teorema kelengkapan."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi 1",
+        "body": "1. Baik $\\varphi \\land \\psi \\vdash \\varphi$ maupun $\\varphi \\land \\psi \\vdash \\psi$.\n2. $\\varphi, \\psi \\vdash \\varphi \\land \\psi$.",
+        "formula": "\\varphi \\land \\psi \\vdash \\varphi, \\qquad \\varphi \\land \\psi \\vdash \\psi, \\qquad \\varphi, \\psi \\vdash \\varphi \\land \\psi"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti Proposisi 1, Bagian 1",
+        "body": "Baik $\\{\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\varphi \\land \\psi\\}$ maupun $\\{\\mathbb{F}\\,\\psi, \\mathbb{T}\\,\\varphi \\land \\psi\\}$ punya tablo tertutup.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi \\land \\psi & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\varphi & \\mathbb{T}{\\land}\\;2 \\\\ 4. & \\mathbb{T}\\,\\psi & \\mathbb{T}{\\land}\\;2 \\\\ & \\otimes & \\end{array} \\qquad\\qquad \\begin{array}{rll} 1. & \\mathbb{F}\\,\\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi \\land \\psi & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\varphi & \\mathbb{T}{\\land}\\;2 \\\\ 4. & \\mathbb{T}\\,\\psi & \\mathbb{T}{\\land}\\;2 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti Proposisi 1, Bagian 2",
+        "body": "Berikut tablo tertutup untuk $\\{\\mathbb{T}\\,\\varphi, \\mathbb{T}\\,\\psi, \\mathbb{F}\\,\\varphi \\land \\psi\\}$:",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi \\land \\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\psi & \\text{Asumsi} \\\\ 4. & \\mathbb{F}\\,\\varphi \\;\\otimes \\quad \\big| \\quad \\mathbb{F}\\,\\psi \\;\\otimes & \\mathbb{F}{\\land}\\;1 \\end{array}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi 2",
+        "body": "1. $\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\}$ tak konsisten.\n2. Baik $\\varphi \\vdash \\varphi \\lor \\psi$ maupun $\\psi \\vdash \\varphi \\lor \\psi$.",
+        "formula": "\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\} \\text{ tak konsisten}, \\qquad \\varphi \\vdash \\varphi \\lor \\psi, \\qquad \\psi \\vdash \\varphi \\lor \\psi"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti Proposisi 2, Bagian 1",
+        "body": "Kita berikan tablo tertutup untuk $\\{\\mathbb{T}\\,\\varphi \\lor \\psi, \\mathbb{T}\\,\\lnot\\varphi, \\mathbb{T}\\,\\lnot\\psi\\}$:",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}\\,\\varphi \\lor \\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\lnot\\varphi & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\lnot\\psi & \\text{Asumsi} \\\\ 4. & \\mathbb{F}\\,\\varphi & \\mathbb{T}{\\lnot}\\;2 \\\\ 5. & \\mathbb{F}\\,\\psi & \\mathbb{T}{\\lnot}\\;3 \\\\ 6. & \\mathbb{T}\\,\\varphi \\;\\otimes \\quad \\big| \\quad \\mathbb{T}\\,\\psi \\;\\otimes & \\mathbb{T}{\\lor}\\;1 \\end{array}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti Proposisi 2, Bagian 2",
+        "body": "Baik $\\{\\mathbb{F}\\,\\varphi \\lor \\psi, \\mathbb{T}\\,\\varphi\\}$ maupun $\\{\\mathbb{F}\\,\\varphi \\lor \\psi, \\mathbb{T}\\,\\psi\\}$ punya tablo tertutup:",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi \\lor \\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi & \\text{Asumsi} \\\\ 3. & \\mathbb{F}\\,\\varphi & \\mathbb{F}{\\lor}\\;1 \\\\ 4. & \\mathbb{F}\\,\\psi & \\mathbb{F}{\\lor}\\;1 \\\\ & \\otimes & \\end{array} \\qquad\\qquad \\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi \\lor \\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\psi & \\text{Asumsi} \\\\ 3. & \\mathbb{F}\\,\\varphi & \\mathbb{F}{\\lor}\\;1 \\\\ 4. & \\mathbb{F}\\,\\psi & \\mathbb{F}{\\lor}\\;1 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi 3",
+        "body": "1. $\\varphi, \\varphi \\to \\psi \\vdash \\psi$.\n2. Baik $\\lnot\\varphi \\vdash \\varphi \\to \\psi$ maupun $\\psi \\vdash \\varphi \\to \\psi$.",
+        "formula": "\\varphi, \\varphi \\to \\psi \\vdash \\psi, \\qquad \\lnot\\varphi \\vdash \\varphi \\to \\psi, \\qquad \\psi \\vdash \\varphi \\to \\psi"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti Proposisi 3, Bagian 1",
+        "body": "$\\{\\mathbb{F}\\,\\psi, \\mathbb{T}\\,\\varphi \\to \\psi, \\mathbb{T}\\,\\varphi\\}$ punya tablo tertutup:",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi \\to \\psi & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\varphi & \\text{Asumsi} \\\\ 4. & \\mathbb{F}\\,\\varphi \\;\\otimes \\quad \\big| \\quad \\mathbb{T}\\,\\psi \\;\\otimes & \\mathbb{T}{\\to}\\;2 \\end{array}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti Proposisi 3, Bagian 2",
+        "body": "Baik $\\{\\mathbb{F}\\,\\varphi \\to \\psi, \\mathbb{T}\\,\\lnot\\varphi\\}$ maupun $\\{\\mathbb{F}\\,\\varphi \\to \\psi, \\mathbb{T}\\,\\psi\\}$ punya tablo tertutup:",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi \\to \\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\lnot\\varphi & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\varphi & \\mathbb{F}{\\to}\\;1 \\\\ 4. & \\mathbb{F}\\,\\psi & \\mathbb{F}{\\to}\\;1 \\\\ 5. & \\mathbb{F}\\,\\varphi & \\mathbb{T}{\\lnot}\\;2 \\\\ & \\otimes & \\end{array} \\qquad\\qquad \\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi \\to \\psi & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\psi & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\varphi & \\mathbb{F}{\\to}\\;1 \\\\ 4. & \\mathbb{F}\\,\\psi & \\mathbb{F}{\\to}\\;1 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Kalimat sebagai Bahan Formula Bertanda",
+        "tag": "novice",
+        "body": "Catatan tambahan, bukan bagian naskah. Di bab orde pertama, formula bertanda adalah pasangan nilai kebenaran dan kalimat: $\\mathbb{T}\\,\\varphi$ atau $\\mathbb{F}\\,\\varphi$ dengan $\\varphi$ tanpa variabel bebas. Karena itu $\\varphi$ dan $\\psi$ dalam ketiga proposisi berkisar atas semua kalimat, termasuk yang berkuantor.\nKesembilan tablo di atas hanya memakai aturan penghubung dan syarat tutup cabang, jadi berlaku untuk setiap pilihan $\\varphi$ dan $\\psi$. Konvensi penulisan: kuantor menjangkau formula atomik tepat di belakangnya kecuali ada kurung.",
+        "formula": "\\varphi \\in \\{P(c),\\; \\lnot Q(d),\\; \\forall x\\,U(x),\\; \\exists y\\,K(y),\\; \\forall x\\,\\exists y\\,R(x, y), \\dots\\}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Aturan yang Dipakai",
+        "tag": "novice",
+        "body": "Catatan tambahan. Tujuh aturan penghubung muncul di kesembilan tablo. Tanpa membelah: $\\mathbb{T}{\\land}$, $\\mathbb{F}{\\lor}$, $\\mathbb{F}{\\to}$. Membelah: $\\mathbb{F}{\\land}$, $\\mathbb{T}{\\lor}$, $\\mathbb{T}{\\to}$. Membalik tanda: $\\mathbb{T}{\\lnot}$.\nAturan membelah ketika ada lebih dari satu kemungkinan yang harus ditelusuri. Konjungsi yang salah, disjungsi yang benar, dan implikasi yang benar masing-masing punya dua kemungkinan.",
+        "formula": "\\frac{\\mathbb{T}\\,\\varphi \\land \\psi}{\\mathbb{T}\\,\\varphi \\;\\; \\mathbb{T}\\,\\psi} \\qquad \\frac{\\mathbb{F}\\,\\varphi \\land \\psi}{\\mathbb{F}\\,\\varphi \\mid \\mathbb{F}\\,\\psi} \\qquad \\frac{\\mathbb{T}\\,\\varphi \\lor \\psi}{\\mathbb{T}\\,\\varphi \\mid \\mathbb{T}\\,\\psi} \\qquad \\frac{\\mathbb{F}\\,\\varphi \\lor \\psi}{\\mathbb{F}\\,\\varphi \\;\\; \\mathbb{F}\\,\\psi} \\qquad \\frac{\\mathbb{T}\\,\\varphi \\to \\psi}{\\mathbb{F}\\,\\varphi \\mid \\mathbb{T}\\,\\psi} \\qquad \\frac{\\mathbb{F}\\,\\varphi \\to \\psi}{\\mathbb{T}\\,\\varphi \\;\\; \\mathbb{F}\\,\\psi} \\qquad \\frac{\\mathbb{T}\\,\\lnot\\varphi}{\\mathbb{F}\\,\\varphi}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Definisi Keterturunan dan Ketakkonsistenan",
+        "tag": "novice",
+        "body": "Catatan tambahan, dari topik gagasan teori bukti. $\\Gamma \\vdash \\varphi$ bila ada himpunan bagian berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ sehingga $\\{\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$ punya tablo tertutup.\n$\\Gamma$ tak konsisten bila ada himpunan bagian berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ sehingga $\\{\\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$ punya tablo tertutup.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\{\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\} \\text{ tertutup}; \\qquad \\Gamma \\text{ tak konsisten} \\iff \\{\\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\} \\text{ tertutup}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Menutup Cabang dengan Kalimat Utuh",
+        "tag": "novice",
+        "body": "Catatan tambahan. Sebuah cabang tertutup bila memuat $\\mathbb{T}\\,\\varphi$ dan $\\mathbb{F}\\,\\varphi$ untuk kalimat $\\varphi$ yang sama; $\\varphi$ tidak harus atomik. Karena itu, bila $\\varphi = \\forall x\\,U(x)$, cabang tertutup oleh $\\mathbb{T}\\,\\forall x\\,U(x)$ dan $\\mathbb{F}\\,\\forall x\\,U(x)$ tanpa membuka kuantor.\n\"Sama\" berarti sama persis sebagai rangkaian simbol. $\\forall x\\,U(x)$ dan $\\forall y\\,U(y)$ adalah kalimat yang berbeda bagi syarat tutup, walau maknanya sama."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Operator Utama Memilih Aturan",
+        "tag": "novice",
+        "body": "Catatan tambahan. Aturan tablo diterapkan menurut operator utama formula bertanda. $\\exists x\\,M(x) \\lor \\exists x\\,G(x)$ berbentuk $\\varphi \\lor \\psi$, jadi Proposisi 2 berlaku. $\\exists x\\,(M(x) \\lor G(x))$ berbentuk $\\exists x\\,\\chi(x)$, jadi aturan penghubung tidak bisa menyentuhnya sebelum $\\mathbb{T}{\\exists}$ atau $\\mathbb{F}{\\exists}$ diterapkan.",
+        "formula": "\\underbrace{\\exists x\\,M(x) \\lor \\exists x\\,G(x)}_{\\text{operator utama } \\lor} \\qquad \\underbrace{\\exists x\\,(M(x) \\lor G(x))}_{\\text{operator utama } \\exists}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Tanpa Variabel Eigen",
+        "tag": "novice",
+        "body": "Catatan tambahan. $\\mathbb{F}{\\forall}$ dan $\\mathbb{T}{\\exists}$ memperkenalkan konstanta yang tak boleh muncul di cabang di atasnya (syarat variabel eigen). Kesembilan tablo tidak memakai keduanya, jadi tidak ada konstanta baru. Bukti transitivitas di topik gagasan teori bukti harus memastikan bahwa variabel eigen satu tablo tidak muncul di asumsi tablo lain; tablo tanpa variabel eigen tidak menimbulkan pekerjaan itu."
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Contoh dengan Kalimat Berkuantor",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Proposisi 1(1) dengan $\\varphi = \\forall x\\,U(x)$ dan $\\psi = \\exists y\\,K(y)$ memberi $\\forall x\\,U(x) \\land \\exists y\\,K(y) \\vdash \\forall x\\,U(x)$. Tablonya identik; cabang tertutup oleh baris 1 dan baris 3. Kita tidak menerapkan $\\mathbb{F}{\\forall}$ pada baris 1 atau $\\mathbb{T}{\\exists}$ pada baris 4, karena keduanya tidak diperlukan.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\forall x\\,U(x) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,U(x) \\land \\exists y\\,K(y) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\forall x\\,U(x) & \\mathbb{T}{\\land}\\;2 \\\\ 4. & \\mathbb{T}\\,\\exists y\\,K(y) & \\mathbb{T}{\\land}\\;2 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Kapan Kuantor Harus Dibuka",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Untuk $\\forall x\\,(P(x) \\to Q(x)), P(c) \\vdash Q(c)$, operator utama premis pertama adalah $\\forall$. Aturan $\\mathbb{T}{\\forall}$ dengan term $c$ menurunkan $\\mathbb{T}\\,P(c) \\to Q(c)$, dan sesudah itu pola modus ponens dari Proposisi 3(1) menutup kedua cabang. Bagian berikutnya menegakkan fakta dasar untuk kuantor secara umum.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,Q(c) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,(P(x) \\to Q(x)) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,P(c) & \\text{Asumsi} \\\\ 4. & \\mathbb{T}\\,P(c) \\to Q(c) & \\mathbb{T}{\\forall}\\;2 \\\\ 5. & \\mathbb{F}\\,P(c) \\;\\otimes \\quad \\big| \\quad \\mathbb{T}\\,Q(c) \\;\\otimes & \\mathbb{T}{\\to}\\;4 \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Pasangan Semantik dan Kelengkapan",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Untuk setiap struktur $\\mathfrak{M}$: $\\mathfrak{M} \\vDash \\varphi \\land \\psi$ bila dan hanya bila $\\mathfrak{M} \\vDash \\varphi$ dan $\\mathfrak{M} \\vDash \\psi$; $\\mathfrak{M} \\vDash \\varphi \\lor \\psi$ bila dan hanya bila $\\mathfrak{M} \\vDash \\varphi$ atau $\\mathfrak{M} \\vDash \\psi$; $\\mathfrak{M} \\vDash \\varphi \\to \\psi$ bila dan hanya bila $\\mathfrak{M} \\nvDash \\varphi$ atau $\\mathfrak{M} \\vDash \\psi$. Dari situ diperoleh pasangan semantik setiap fakta di atas.\nBukti kelengkapan membangun struktur dari himpunan kalimat yang konsisten dan lengkap. Untuk menunjukkan bahwa himpunan itu berperilaku seperti kebenaran pada penghubung, dipakai fakta-fakta keterturunan di bagian ini."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Menukar Urutan Konjungsi Berkuantor",
+        "body": "Tunjukkan $\\forall x\\,P(x) \\land \\exists y\\,Q(y) \\vdash \\exists y\\,Q(y) \\land \\forall x\\,P(x)$. Petunjuk: $\\mathbb{T}{\\land}$ pada premis, lalu $\\mathbb{F}{\\land}$ pada kesimpulan; kedua cabang tertutup oleh kalimat berkuantor yang utuh.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\exists y\\,Q(y) \\land \\forall x\\,P(x) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,P(x) \\land \\exists y\\,Q(y) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\forall x\\,P(x) & \\mathbb{T}{\\land}\\;2 \\\\ 4. & \\mathbb{T}\\,\\exists y\\,Q(y) & \\mathbb{T}{\\land}\\;2 \\\\ 5. & \\mathbb{F}\\,\\exists y\\,Q(y) \\;\\otimes \\quad \\big| \\quad \\mathbb{F}\\,\\forall x\\,P(x) \\;\\otimes & \\mathbb{F}{\\land}\\;1 \\end{array}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Menyudutkan Satu Pilihan",
+        "body": "Tunjukkan $\\exists x\\,A(x) \\lor \\forall y\\,B(y), \\lnot\\exists x\\,A(x) \\vdash \\forall y\\,B(y)$. Petunjuk: $\\mathbb{T}{\\lnot}$ dulu, lalu $\\mathbb{T}{\\lor}$.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\forall y\\,B(y) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\exists x\\,A(x) \\lor \\forall y\\,B(y) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\lnot\\exists x\\,A(x) & \\text{Asumsi} \\\\ 4. & \\mathbb{F}\\,\\exists x\\,A(x) & \\mathbb{T}{\\lnot}\\;3 \\\\ 5. & \\mathbb{T}\\,\\exists x\\,A(x) \\;\\otimes \\quad \\big| \\quad \\mathbb{T}\\,\\forall y\\,B(y) \\;\\otimes & \\mathbb{T}{\\lor}\\;2 \\end{array}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Modus Tollens",
+        "body": "Tunjukkan $\\forall x\\,A(x) \\to \\exists y\\,B(y), \\lnot\\exists y\\,B(y) \\vdash \\lnot\\forall x\\,A(x)$. Petunjuk: $\\mathbb{F}{\\lnot}$ pada kesimpulan, $\\mathbb{T}{\\lnot}$ pada premis kedua, lalu $\\mathbb{T}{\\to}$.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\lnot\\forall x\\,A(x) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,A(x) \\to \\exists y\\,B(y) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\lnot\\exists y\\,B(y) & \\text{Asumsi} \\\\ 4. & \\mathbb{T}\\,\\forall x\\,A(x) & \\mathbb{F}{\\lnot}\\;1 \\\\ 5. & \\mathbb{F}\\,\\exists y\\,B(y) & \\mathbb{T}{\\lnot}\\;3 \\\\ 6. & \\mathbb{F}\\,\\forall x\\,A(x) \\;\\otimes \\quad \\big| \\quad \\mathbb{T}\\,\\exists y\\,B(y) \\;\\otimes & \\mathbb{T}{\\to}\\;2 \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Gerbang Lampu di Patimban",
+        "tag": "novice",
+        "body": "Di Pelabuhan Patimban, label peti adalah kalimat, peti bersegel adalah kalimat berkuantor, lampu emas dan nila adalah tanda $\\mathbb{T}$ dan $\\mathbb{F}$, tali lasing adalah $\\land$, simpang jalur adalah $\\lor$, rampa kapal adalah $\\to$, cap soga adalah $\\lnot$, dan palang yang turun adalah cabang tertutup. Kesembilan lembar periksa Teh Rina adalah kesembilan tablo naskah, dan tak satu pun membuka segel. Lembar ketujuh, modus ponens untuk \"jika semua segel di dek tiga utuh, Sinar Pantura boleh berlayar\", tampak di bawah.",
+        "formula": "\\forall x\\,U(x),\\; \\forall x\\,U(x) \\to B(s) \\vdash B(s)"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\usetoken{S}{derivability} and the Propositional Connectives}\n\n\\begin{explain}\n  We establish that the !!{derivability} relation~$\\Proves$ of\n  tableaux is strong enough to establish some basic facts involving\n  the propositional connectives, such as that $!A \\land !B \\Proves !A$\n  and $!A, !A \\lif !B \\Proves !B$ (modus ponens). These facts are\n  needed for the proof of the completeness theorem.\n\\end{explain}\n\n\\begin{prop}\\ollabel{prop:provability-land}\n  \\begin{enumerate}\n  \\item \\ollabel{prop:provability-land-left} Both $!A \\land !B \\Proves\n    !A$ and $!A \\land !B \\Proves !B$.\n  \\item \\ollabel{prop:provability-land-right} $!A, !B \\Proves !A \\land\n    !B$.\n  \\end{enumerate}\n\\end{prop}\n\n\\begin{proof}\n  \\begin{enumerate}\n  \\item Both $\\{\\sFmla{\\False}{!A}, \\sFmla{\\True}{!A \\land !B}\\}$ and\n    $\\{\\sFmla{\\False}{!B}, \\sFmla{\\True}{!A \\land !B}\\}$ have closed\n    !!{tableau}s\n    \\begin{oltableau}{}\n      [\\sFmla{\\False}{\\formula{A}}, just=\\TAss\n        [\\sFmla{\\True}{\\formula{A} \\land \\formula{B}}, just=\\TAss\n          [\\sFmla{\\True}{\\formula{A}},just={\\TRule{\\True}{\\land}[2]}\n            [\\sFmla{\\True}{\\formula{B}},just={\\TRule{\\True}{\\land}[2]}, close\n            ]\n          ]\n        ]\n      ]\n    \\end{oltableau}\n    \\begin{oltableau}{}\n      [\\sFmla{\\False}{\\formula{B}}, just=\\TAss\n        [\\sFmla{\\True}{\\formula{A} \\land \\formula{B}}, just=\\TAss\n          [\\sFmla{\\True}{\\formula{A}},just={\\TRule{\\True}{\\land}[2]}\n            [\\sFmla{\\True}{\\formula{B}},just={\\TRule{\\True}{\\land}[2]}, close\n            ]\n          ]\n        ]\n      ]\n    \\end{oltableau}\n    \\item Here is a closed !!{tableau} for $\\{\\sFmla{\\True}{!A},\n      \\sFmla{\\True}{!B}, \\sFmla{\\False}{!A \\land !B}\\}$:\n      \\begin{oltableau}\n        [\\sFmla{\\False}{\\formula{A} \\land \\formula{B}}, just = \\TAss\n          [\\sFmla{\\True}{\\formula{A}}, just = \\TAss\n            [\\sFmla{\\True}{\\formula{B}}, just=\\TAss\n              [\\sFmla{\\False}{\\formula{A}}, just = {\\TRule{\\False}{\\land}[1]}, close]\n              [\\sFmla{\\False}{\\formula{B}}, just = {\\TRule{\\False}{\\land}[1]}, close]\n            ]\n          ]\n        ]\n      \\end{oltableau}     \n  \\end{enumerate}\n\\end{proof}\n\n\\begin{prop}\\ollabel{prop:provability-lor}\n  \\begin{enumerate}\n  \\item $\\{!A \\lor !B, \\lnot !A, \\lnot !B\\}$ is inconsistent.\n  \\item Both $!A \\Proves !A \\lor !B$ and $!B \\Proves !A \\lor !B$.\n  \\end{enumerate}\n\\end{prop}\n\n\\begin{proof}\n  \\begin{enumerate}\n  \\item We give a closed !!{tableau} of $\\{\\sFmla{\\True}{!A \\lor !B},\n    \\sFmla{\\True}{\\lnot !A}, \\sFmla{\\True}{\\lnot !B}\\}$:\n    \\begin{oltableau}\n      [\\sFmla{\\True}{\\formula{A} \\lor \\formula{B}}, just = \\TAss\n        [\\sFmla{\\True}{\\lnot \\formula{A}}, just = \\TAss\n          [\\sFmla{\\True}{\\lnot \\formula{B}}, just = \\TAss\n            [\\sFmla{\\False}{\\formula{A}}, just = {\\TRule{\\True}{\\lnot}[2]}\n              [\\sFmla{\\False}{\\formula{B}}, just = {\\TRule{\\True}{\\lnot}[3]}\n                [\\sFmla{\\True}{\\formula{A}}, just = {\\TRule{\\True}{\\lor}[1]}, close]\n                [\\sFmla{\\True}{\\formula{B}}, just = {\\TRule{\\True}{\\lor}[1]}, close]\n              ]\n            ]\n          ]\n        ]\n      ]\n    \\end{oltableau}\n  \\item Both $\\{\\sFmla{\\False}{!A \\lor !B}, \\sFmla{\\True}{!A}\\}$ and\n    $\\{\\sFmla{\\False}{!A \\lor !B}, \\sFmla{\\True}{!B}\\}$ have closed\n    !!{tableau}s:\n    \\begin{oltableau}{}\n      [\\sFmla{\\False}{\\formula{A} \\lor \\formula{B}}, just=\\TAss\n        [\\sFmla{\\True}{\\formula{A}}, just=\\TAss\n          [\\sFmla{\\False}{\\formula{A}},just={\\TRule{\\False}{\\lor}[1]}\n            [\\sFmla{\\False}{\\formula{B}},just={\\TRule{\\False}{\\lor}[1]}, close\n            ]\n          ]\n        ]\n      ]\n    \\end{oltableau}\n    \\begin{oltableau}{}\n      [\\sFmla{\\False}{\\formula{A} \\lor \\formula{B}}, just=\\TAss\n        [\\sFmla{\\True}{\\formula{B}}, just=\\TAss\n          [\\sFmla{\\False}{\\formula{A}},just={\\TRule{\\False}{\\lor}[1]}\n            [\\sFmla{\\False}{\\formula{B}},just={\\TRule{\\False}{\\lor}[1]}, close\n            ]\n          ]\n        ]\n      ]\n    \\end{oltableau}\n  \\end{enumerate}\n\\end{proof}\n\n\\begin{prop}\\ollabel{prop:provability-lif}\n  \\begin{enumerate}\n  \\item \\ollabel{prop:provability-lif-left}  $!A, !A \\lif !B \\Proves !B$.\n  \\item \\ollabel{prop:provability-lif-right}\n    Both $\\lnot !A \\Proves !A \\lif !B$ and $!B \\Proves !A \\lif !B$.\n  \\end{enumerate}\n\\end{prop}\n\n\\begin{proof}\n  \\begin{enumerate}\n    \\item $\\{\\sFmla{\\False}{!B}, \\sFmla{\\True}{!A \\lif !B},\n      \\sFmla{\\True}{!A}\\}$ has a closed !!{tableau}:\n      \\begin{oltableau}\n        [\\sFmla{\\False}{\\formula{B}}, just=\\TAss\n          [\\sFmla{\\True}{\\formula{A} \\lif \\formula{B}}, just=\\TAss\n            [\\sFmla{\\True}{\\formula{A}}, just=\\TAss\n              [\\sFmla{\\False}{\\formula{A}}, just = {\\TRule{\\True}{\\lif}[2]}, close]\n              [\\sFmla{\\True}{\\formula{B}}, just = {\\TRule{\\True}{\\lif}[2]}, close]\n            ]\n          ]\n        ]\n      \\end{oltableau}\n    \\item Both $\\{\\sFmla{\\False}{!A \\lif !B},\n      \\sFmla{\\True}{\\lnot !A}\\}$ and $\\{\\sFmla{\\False}{!A \\lif !B},\n      \\sFmla{\\True}{!B}\\}$ have closed !!{tableau}s:\n      \\begin{oltableau}\n        [\\sFmla{\\False}{\\formula{A} \\lif \\formula{B}}, just = \\TAss\n          [\\sFmla{\\True}{\\lnot \\formula{A}}, just = \\TAss\n            [\\sFmla{\\True}{\\formula{A}}, just = {\\TRule{\\False}{\\lif}[1]}\n              [\\sFmla{\\False}{\\formula{B}}, just = {\\TRule{\\False}{\\lif}[1]}\n                [\\sFmla{\\False}{\\formula{A}}, just = {\\TRule{\\True}{\\lnot}[2]}, close]\n              ]\n            ]\n          ]\n        ]\n      \\end{oltableau}\n      \\begin{oltableau}\n        [\\sFmla{\\False}{\\formula{A} \\lif \\formula{B}}, just = \\TAss\n          [\\sFmla{\\True}{\\formula{B}}, just = \\TAss\n            [\\sFmla{\\True}{\\formula{A}}, just = {\\TRule{\\False}{\\lif}[1]}\n              [\\sFmla{\\False}{\\formula{B}}, just = {\\TRule{\\False}{\\lif}[1]},close\n              ]\n            ]\n          ]\n        ]\n      \\end{oltableau}\n  \\end{enumerate}\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Derivability and the Propositional Connectives",
+        "text": "The derivability relation of tableaux is strong enough to establish basic facts about the propositional connectives, such as $\\varphi \\land \\psi \\vdash \\varphi$ and modus ponens; these facts are needed for the proof of the completeness theorem."
+      },
+      {
+        "heading": "Conjunction",
+        "text": "Both $\\varphi \\land \\psi \\vdash \\varphi$ and $\\varphi \\land \\psi \\vdash \\psi$, and $\\varphi, \\psi \\vdash \\varphi \\land \\psi$; each is shown by a short closed tableau using the rules for $\\land$.",
+        "formula": "\\{\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\varphi \\land \\psi\\}, \\quad \\{\\mathbb{T}\\,\\varphi, \\mathbb{T}\\,\\psi, \\mathbb{F}\\,\\varphi \\land \\psi\\} \\text{ closed}"
+      },
+      {
+        "heading": "Disjunction",
+        "text": "The set $\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\}$ is inconsistent, and both $\\varphi \\vdash \\varphi \\lor \\psi$ and $\\psi \\vdash \\varphi \\lor \\psi$.",
+        "formula": "\\{\\mathbb{T}\\,\\varphi \\lor \\psi, \\mathbb{T}\\,\\lnot\\varphi, \\mathbb{T}\\,\\lnot\\psi\\} \\text{ closed}"
+      },
+      {
+        "heading": "The Conditional",
+        "text": "Modus ponens $\\varphi, \\varphi \\to \\psi \\vdash \\psi$ holds, and both $\\lnot\\varphi \\vdash \\varphi \\to \\psi$ and $\\psi \\vdash \\varphi \\to \\psi$.",
+        "formula": "\\{\\mathbb{F}\\,\\psi, \\mathbb{T}\\,\\varphi \\to \\psi, \\mathbb{T}\\,\\varphi\\} \\text{ closed}"
+      }
+    ]
+  }
+}

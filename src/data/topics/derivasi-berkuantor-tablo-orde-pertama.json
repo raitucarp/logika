@@ -1,0 +1,1428 @@
+{
+  "sectionId": "fol-tab-prq",
+  "slug": "derivasi-berkuantor-tablo-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "tablo-orde-pertama",
+  "title": "Namai Dulu yang Belum Tiba",
+  "originalTitle": "Tableaux with Quantifiers",
+  "texPath": "content/first-order-logic/tableaux/proving-things-quant.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/tableaux/proving-things-quant.tex",
+  "concepts": [
+    {
+      "id": "bq-strategy",
+      "kind": "Penjelasan",
+      "label": "Dahulukan Aturan yang Menuntut Nama Baru",
+      "formula": "\\mathbb{T}{\\exists},\\; \\mathbb{F}{\\forall} \\;\\text{lebih dulu} \\qquad \\mathbb{T}{\\forall},\\; \\mathbb{F}{\\exists} \\;\\text{ditunda sampai diperlukan}",
+      "summary": "Begitu kuantor masuk ke tablo, urutan langkah tidak lagi sekadar soal selera. Kita harus menjaga agar syarat variabel eigen tidak dilanggar, dan kadang itu berarti mengatur ulang urutan inferensi. Pedoman umumnya: kerjakan lebih dulu aturan yang terkena syarat variabel eigen, yaitu $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$. Dalam tablo yang sudah jadi, aturan-aturan itu akan berada lebih tinggi.",
+      "connectionNote": "Di Pondok Kumpul di Bukit Cengkih, Rahmi belajar mengambil pasak polos dari keranjang dulu untuk warga yang belum dikenal, sebelum memakai aturan yang berlaku bagi semua warga."
+    },
+    {
+      "id": "bq-ex1-goal",
+      "kind": "Contoh",
+      "label": "Contoh 1: Tablo untuk $\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)$",
+      "formula": "1.\\;\\; \\mathbb{F}\\big(\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)\\big) \\qquad \\text{asumsi}",
+      "summary": "Contoh pertama mencari tablo tertutup untuk kalimat $\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)$. Seperti biasa kita mulai dengan mencatat asumsinya, kalimat itu dengan tanda $\\mathbb{F}$. Operator utamanya $\\to$, jadi langkah pertama adalah $\\mathbb{F}{\\to}$, yang memberi $\\mathbb{T}\\exists x\\,\\lnot\\varphi(x)$ pada baris 2 dan $\\mathbb{F}\\lnot\\forall x\\,\\varphi(x)$ pada baris 3.",
+      "connectionNote": "Bang Fadli menguji kabar latihan: kalau ada warga yang belum sampai di bukit, maka tidak semua warga sudah sampai. Tali nila dipasang di tiang pertama: andaikan kabar itu salah."
+    },
+    {
+      "id": "bq-ex1-fresh",
+      "kind": "Contoh",
+      "label": "Contoh 1: $\\mathbb{T}{\\exists}$ dengan Konstanta Baru $a$",
+      "formula": "4.\\;\\; \\mathbb{T}\\lnot\\varphi(a) \\qquad \\mathbb{T}{\\exists}\\;2 \\qquad (a \\text{ tidak muncul dalam } \\varphi(x))",
+      "summary": "Baris berikutnya yang digarap adalah baris 2. Kita memakai $\\mathbb{T}{\\exists}$, yang menuntut sebuah konstanta baru. Konstanta mana saja yang tidak muncul dalam $\\varphi(x)$ boleh dipakai, misalnya $a$. Hasilnya $\\mathbb{T}\\lnot\\varphi(a)$ pada baris 4, dan baris 2 dicentang.",
+      "connectionNote": "Rahmi tidak menebak nama warga yang belum datang. Ia mengambil satu pasak polos yang belum pernah tergantung di papan dan menyebutnya Si Anu."
+    },
+    {
+      "id": "bq-ex1-close",
+      "kind": "Contoh",
+      "label": "Contoh 1: $\\mathbb{F}{\\lnot}$, $\\mathbb{T}{\\lnot}$, lalu $\\mathbb{T}{\\forall}$ Menutup Tablo",
+      "formula": "5.\\;\\mathbb{T}\\forall x\\,\\varphi(x) \\;(\\mathbb{F}{\\lnot}\\,3) \\quad 6.\\;\\mathbb{F}\\varphi(a) \\;(\\mathbb{T}{\\lnot}\\,4) \\quad 7.\\;\\mathbb{T}\\varphi(a) \\;(\\mathbb{T}{\\forall}\\,5) \\;\\;\\otimes",
+      "summary": "Sekarang $\\mathbb{F}{\\lnot}$ diterapkan pada baris 3 dan memberi $\\mathbb{T}\\forall x\\,\\varphi(x)$ pada baris 5. Tablo tertutup diperoleh dengan menerapkan $\\mathbb{T}{\\lnot}$ pada baris 4, yang memberi $\\mathbb{F}\\varphi(a)$, lalu $\\mathbb{T}{\\forall}$ pada baris 5 dengan term $a$, yang memberi $\\mathbb{T}\\varphi(a)$. Cabang satu-satunya memuat $\\mathbb{T}\\varphi(a)$ dan $\\mathbb{F}\\varphi(a)$, jadi tertutup.",
+      "connectionNote": "Kabar “semua sudah sampai” dipakai untuk pasak Si Anu, padahal Si Anu tadi ditetapkan belum sampai. Tali emas dan tali nila bertemu pada pasak yang sama, dan Bang Fadli memasang pita silang di jalur itu."
+    },
+    {
+      "id": "bq-ex2-set",
+      "kind": "Contoh",
+      "label": "Contoh 2: Tablo untuk Tiga Asumsi",
+      "formula": "\\mathbb{F}\\exists x\\,\\chi(x,b), \\quad \\mathbb{T}\\exists x\\,(\\varphi(x) \\land \\psi(x)), \\quad \\mathbb{T}\\forall x\\,(\\psi(x) \\to \\chi(x,b))",
+      "summary": "Contoh kedua menyusun tablo untuk himpunan tiga formula bertanda. Ketiganya ditulis di puncak tablo sebagai asumsi, satu di bawah yang lain. Perhatikan bahwa asumsi-asumsinya sudah memuat konstanta $b$.",
+      "connectionNote": "Kabar kedua menyebut sebuah nama yang sudah dikenal: Bukit Cengkih itu sendiri, yang pasaknya sudah tergantung di papan sejak awal."
+    },
+    {
+      "id": "bq-ex2-avoid-b",
+      "kind": "Penjelasan",
+      "label": "Konstanta yang Sudah Ada di Asumsi Tidak Boleh Menjadi Variabel Eigen",
+      "formula": "4.\\;\\; \\mathbb{T}(\\varphi(a) \\land \\psi(a)) \\qquad \\mathbb{T}{\\exists}\\;2 \\qquad (a \\neq b)",
+      "summary": "Kita selalu sebaiknya menerapkan dulu aturan yang terkena syarat variabel eigen; di sini itu berarti $\\mathbb{T}{\\exists}$ pada baris 2. Karena asumsi-asumsinya memuat konstanta $b$, kita harus memakai konstanta lain. Naskah memilih $a$ lagi, dan memperoleh $\\mathbb{T}(\\varphi(a) \\land \\psi(a))$.",
+      "connectionNote": "Rahmi nyaris menggantungkan pasak Bukit Cengkih untuk warga pesisir yang belum dikenal. Nek Halimah menahan tangannya: pasak itu sudah punya cerita di jalur ini."
+    },
+    {
+      "id": "bq-term-choice",
+      "kind": "Penjelasan",
+      "label": "Memilih Term untuk $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$",
+      "formula": "\\mathbb{F}\\exists x\\,\\chi(x,b) \\;\\leadsto\\; \\mathbb{F}\\chi(t,b), \\qquad \\mathbb{T}\\forall x\\,(\\psi(x) \\to \\chi(x,b)) \\;\\leadsto\\; \\mathbb{T}(\\psi(t) \\to \\chi(t,b)), \\qquad t \\in \\{a, b, \\dots\\}",
+      "summary": "Bila kita menerapkan $\\mathbb{F}{\\exists}$ pada baris 1 atau $\\mathbb{T}{\\forall}$ pada baris 3, kita harus memutuskan term $t$ mana yang menggantikan $x$. Aturan-aturan ini tidak punya syarat variabel eigen, jadi term apa pun boleh dipilih. Sebagai pedoman umum, ada gunanya memilih term yang sudah muncul di tablo, dalam contoh ini $a$ dan $b$. Di sini kita bisa menduga bahwa $a$ lebih mungkin menghasilkan cabang tertutup.",
+      "connectionNote": "Aturan “semua yang mendengar sirene naik ke Bukit Cengkih” boleh dipakai untuk pasak mana pun. Rahmi memilih pasak Si Anu yang baru tergantung, karena kabar-kabar lain sedang membicarakannya."
+    },
+    {
+      "id": "bq-reuse",
+      "kind": "Penjelasan",
+      "label": "Aturan Tanpa Syarat Variabel Eigen Boleh Dipakai Berkali-kali",
+      "formula": "\\mathbb{T}\\forall x\\,\\varphi(x) \\;\\leadsto\\; \\mathbb{T}\\varphi(t_1),\\; \\mathbb{T}\\varphi(t_2),\\; \\dots",
+      "summary": "Karena $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ tidak membatasi term $t$, dalam sebagian kasus kita bahkan harus menerapkan aturan itu beberapa kali dengan term $t$ yang berbeda. Formula bertanda yang sama bisa menghasilkan $\\mathbb{T}\\varphi(a)$, lalu nanti $\\mathbb{T}\\varphi(b)$, dan seterusnya.",
+      "connectionNote": "Aturan smong tidak habis dipakai. Ia berlaku untuk Pak Usman hari ini, untuk Kak Dina besok, dan untuk siapa pun yang belum dinamai."
+    },
+    {
+      "id": "bq-no-check",
+      "kind": "Penjelasan",
+      "label": "Baris $\\mathbb{T}\\forall$ dan $\\mathbb{F}\\exists$ Tidak Dicentang",
+      "formula": "1.\\;\\mathbb{F}\\exists x\\,\\chi(x,b) \\qquad 3.\\;\\mathbb{T}\\forall x\\,(\\psi(x) \\to \\chi(x,b)) \\qquad (\\text{tanpa } \\checkmark)",
+      "summary": "Sesudah $\\mathbb{F}{\\exists}$ diterapkan pada baris 1 dan $\\mathbb{T}{\\forall}$ pada baris 3, kedua baris itu tidak dicentang, sebab mungkin kita perlu memakainya lagi. Tanda centang berarti formula bertanda itu tak perlu dikunjungi lagi, dan itu tidak berlaku bagi formula yang masih bisa diisi term lain.",
+      "connectionNote": "Rahmi menyelipkan kuncup cengkih kering pada setiap kabar yang sudah selesai digarap. Kabar “semua” dan “tidak ada” tidak pernah mendapat cengkih."
+    },
+    {
+      "id": "bq-ex2-close",
+      "kind": "Contoh",
+      "label": "Contoh 2: $\\mathbb{T}{\\land}$ lalu $\\mathbb{T}{\\to}$ Menutup Kedua Cabang",
+      "formula": "7.\\;\\mathbb{T}\\varphi(a) \\quad 8.\\;\\mathbb{T}\\psi(a) \\quad 9.\\;\\mathbb{F}\\psi(a) \\;\\otimes \\;\\mid\\; \\mathbb{T}\\chi(a,b) \\;\\otimes",
+      "summary": "Sesudah baris 5, $\\mathbb{F}\\chi(a,b)$, dan baris 6, $\\mathbb{T}(\\psi(a) \\to \\chi(a,b))$, kita terapkan $\\mathbb{T}{\\land}$ pada baris 4 dan memperoleh $\\mathbb{T}\\varphi(a)$ serta $\\mathbb{T}\\psi(a)$. Bila kini $\\mathbb{T}{\\to}$ diterapkan pada baris 6, tablo bercabang menjadi $\\mathbb{F}\\psi(a)$ dan $\\mathbb{T}\\chi(a,b)$. Cabang kiri bertabrakan dengan baris 8, cabang kanan dengan baris 5. Tablonya tertutup.",
+      "connectionNote": "Jalur setapak ke bukit terbelah dua: warga itu tidak mendengar sirene, atau ia naik ke Bukit Cengkih. Di kedua jalur, Bang Fadli memasang pita silang."
+    },
+    {
+      "id": "bq-defer",
+      "kind": "Penjelasan",
+      "label": "Tunda Aturan Kuantor yang Tak Bersyarat, Tunda Juga Percabangan",
+      "formula": "\\text{dahulukan } \\mathbb{T}{\\exists}, \\mathbb{F}{\\forall} \\;\\Longrightarrow\\; \\text{tunda } \\mathbb{T}{\\forall}, \\mathbb{F}{\\exists} \\text{ sampai diperlukan}; \\;\\text{tunda aturan yang mencabangkan}",
+      "summary": "Akibat dari pedoman “selalu dahulukan aturan bersyarat variabel eigen” adalah pedoman “tunda penerapan aturan kuantor yang tak bersyarat variabel eigen sampai diperlukan”. Naskah menambahkan satu lagi: tunda juga aturan yang membelah cabang.",
+      "connectionNote": "Nek Halimah berpesan: kenali dulu orang-orang yang belum bernama, baru bagikan aturan untuk semua; dan jangan membelah rombongan sebelum perlu."
+    },
+    {
+      "id": "bq-ex3-set",
+      "kind": "Contoh",
+      "label": "Contoh 3: $\\mathbb{T}\\forall x\\,\\varphi(x)$, $\\mathbb{T}(\\forall x\\,\\varphi(x) \\to \\exists y\\,\\psi(y))$, $\\mathbb{T}\\lnot\\exists y\\,\\psi(y)$",
+      "formula": "\\mathbb{T}\\forall x\\,\\varphi(x), \\quad \\mathbb{T}\\big(\\forall x\\,\\varphi(x) \\to \\exists y\\,\\psi(y)\\big), \\quad \\mathbb{T}\\lnot\\exists y\\,\\psi(y)",
+      "summary": "Contoh ketiga menyusun tablo untuk tiga asumsi. Kita mulai dengan menerapkan $\\mathbb{T}{\\lnot}$ pada baris 3 dan memperoleh $\\mathbb{F}\\exists y\\,\\psi(y)$ pada baris 4. Baris 4 menuntut $\\mathbb{F}{\\exists}$, aturan kuantor tanpa syarat variabel eigen, jadi kita menundanya.",
+      "connectionNote": "Pantun nandong Nek Halimah berbunyi: semua warga ikut latihan; kalau semua ikut, ada yang menabuh kedang; padahal tak seorang pun menabuh."
+    },
+    {
+      "id": "bq-ex3-split",
+      "kind": "Contoh",
+      "label": "Contoh 3: $\\mathbb{T}{\\to}$ Membelah Cabang",
+      "formula": "5.\\;\\; \\mathbb{F}\\forall x\\,\\varphi(x) \\;\\;\\mid\\;\\; \\mathbb{T}\\exists y\\,\\psi(y) \\qquad \\mathbb{T}{\\to}\\;2",
+      "summary": "Daripada $\\mathbb{F}{\\exists}$ pada baris 4, kita menerapkan $\\mathbb{T}{\\to}$ pada baris 2. Tablo bercabang: kiri $\\mathbb{F}\\forall x\\,\\varphi(x)$, kanan $\\mathbb{T}\\exists y\\,\\psi(y)$. Kedua formula bertanda baru itu menuntut aturan bersyarat variabel eigen, jadi merekalah yang digarap berikutnya.",
+      "connectionNote": "Rombongan latihan harus berpisah di persimpangan setapak: satu ke jalur kebun, satu ke jalur menara."
+    },
+    {
+      "id": "bq-ex3-eigen",
+      "kind": "Contoh",
+      "label": "Contoh 3: Dua Variabel Eigen, $b$ dan $c$",
+      "formula": "6.\\;\\; \\mathbb{F}\\varphi(b) \\;(\\mathbb{F}{\\forall}\\,5) \\;\\;\\mid\\;\\; \\mathbb{T}\\psi(c) \\;(\\mathbb{T}{\\exists}\\,5)",
+      "summary": "Di cabang kiri, $\\mathbb{F}{\\forall}$ pada baris 5 memberi $\\mathbb{F}\\varphi(b)$. Di cabang kanan, $\\mathbb{T}{\\exists}$ pada baris 5 memberi $\\mathbb{T}\\psi(c)$. Keduanya memakai konstanta yang belum muncul di cabangnya, dan kedua baris 5 dicentang.",
+      "connectionNote": "Di setiap jalur, Rahmi menggantungkan satu pasak polos yang baru: satu untuk warga yang tidak ikut latihan, satu untuk penabuh kedang yang belum dikenal."
+    },
+    {
+      "id": "bq-ex3-close",
+      "kind": "Contoh",
+      "label": "Contoh 3: $\\mathbb{T}{\\forall}$ dengan $b$, $\\mathbb{F}{\\exists}$ dengan $c$",
+      "formula": "7.\\;\\; \\mathbb{T}\\varphi(b) \\;(\\mathbb{T}{\\forall}\\,1) \\;\\otimes \\;\\;\\mid\\;\\; \\mathbb{F}\\psi(c) \\;(\\mathbb{F}{\\exists}\\,4) \\;\\otimes",
+      "summary": "Untuk menutup cabang, kita harus memakai formula bertanda pada baris 1 dan baris 4. Aturan yang bersesuaian, $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$, tidak bersyarat variabel eigen, jadi kita bebas memilih term yang cocok. Dalam contoh ini termnya berturut-turut $b$ dan $c$. Cabang kiri memuat $\\mathbb{F}\\varphi(b)$ dan $\\mathbb{T}\\varphi(b)$; cabang kanan memuat $\\mathbb{T}\\psi(c)$ dan $\\mathbb{F}\\psi(c)$. Tablonya tertutup.",
+      "connectionNote": "Aturan “semua ikut latihan” dipakai untuk pasak di jalur kebun; kabar “tak seorang pun menabuh” dipakai untuk pasak di jalur menara. Dua pita silang terpasang."
+    },
+    {
+      "id": "bq-checks",
+      "kind": "Penjelasan",
+      "label": "Siapa yang Dicentang, Siapa yang Tidak",
+      "formula": "\\mathbb{T}{\\exists},\\, \\mathbb{F}{\\forall},\\, \\text{aturan penghubung} \\;\\Rightarrow\\; \\checkmark \\qquad \\mathbb{T}{\\forall},\\, \\mathbb{F}{\\exists} \\;\\Rightarrow\\; \\text{tanpa } \\checkmark",
+      "summary": "Dalam ketiga contoh, formula bertanda yang aturannya sudah diterapkan di semua cabang terbuka dicentang, kecuali yang aturannya $\\mathbb{T}{\\forall}$ atau $\\mathbb{F}{\\exists}$. Formula $\\mathbb{T}\\exists x\\,\\varphi(x)$ cukup digarap sekali per cabang dengan satu variabel eigen; formula $\\mathbb{T}\\forall x\\,\\varphi(x)$ tetap terbuka untuk term lain. Centang tetap hanya alat bantu, bukan bagian resmi sintaks tablo.",
+      "connectionNote": "Kuncup cengkih diselipkan pada kabar “ada” begitu pasak barunya tergantung; kabar “semua” dibiarkan polos sampai latihan selesai."
+    },
+    {
+      "id": "bq-why-eigen",
+      "kind": "Penjelasan",
+      "label": "Mengapa Syarat Variabel Eigen Dijaga",
+      "formula": "\\exists x\\,\\varphi(x) \\to \\forall x\\,\\varphi(x) \\;\\text{ tidak valid, jadi tak boleh punya tablo tertutup}",
+      "summary": "Syarat variabel eigen ada supaya sistem tablo sehat. Bagian sebelumnya menunjukkan bahwa tanpa syarat itu kita bisa menutup tablo untuk $\\exists x\\,\\varphi(x) \\to \\forall x\\,\\varphi(x)$ dengan memakai konstanta yang sama untuk $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$, padahal kalimat itu tidak valid. Strategi “variabel eigen lebih dulu” adalah cara praktis untuk selalu punya konstanta yang benar-benar baru.",
+      "connectionNote": "Kalau pasak Si Anu boleh dipakai ulang untuk warga yang belum dikenal berikutnya, papan bisa “membuktikan” bahwa karena ada seorang yang sudah sampai, semua orang sudah sampai."
+    },
+    {
+      "id": "bq-meaning",
+      "kind": "Penjelasan",
+      "label": "Apa Arti Tablo Tertutup dalam Orde Pertama",
+      "formula": "\\text{tablo tertutup untuk } \\{\\mathbb{T}\\varphi_1, \\dots, \\mathbb{F}\\psi_1, \\dots\\} \\;\\Longrightarrow\\; \\text{tak ada struktur yang membuat semua } \\varphi_i \\text{ benar dan semua } \\psi_j \\text{ salah}",
+      "summary": "Secara intuitif, setiap cabang menggambarkan satu kemungkinan bersama, dan cabang tertutup berarti kemungkinan itu gugur. Tablo tertutup untuk sebuah kalimat $\\varphi$, yaitu tablo tertutup dengan asumsi tunggal $\\mathbb{F}\\varphi$, menggugurkan semua kemungkinan $\\varphi$ salah: $\\varphi$ harus benar di setiap struktur. Contoh 2 dan 3 menunjukkan bahwa himpunan asumsinya tidak mungkin berlaku bersamaan di struktur mana pun.",
+      "connectionNote": "Ketika semua jalur setapak berpita silang, Rahmi tahu bahwa kabar-kabar itu tidak mungkin berlaku bersamaan di kampung mana pun, bukan hanya di kampungnya."
+    },
+    {
+      "id": "bq-prob1",
+      "kind": "Latihan",
+      "label": "Latihan 1: Enam Tablo Tertutup",
+      "formula": "\\mathbb{F}\\big((\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall z\\,(\\varphi(z) \\land \\psi(z))\\big), \\;\\dots",
+      "summary": "Berikan tablo tertutup untuk enam soal: dua implikasi tentang $\\forall$ dan $\\land$ serta $\\exists$ dan $\\lor$; $\\mathbb{T}\\forall x\\,(\\varphi(x) \\to \\psi)$ bersama $\\mathbb{F}(\\exists y\\,\\varphi(y) \\to \\psi)$; $\\mathbb{T}\\forall x\\,\\lnot\\varphi(x)$ bersama $\\mathbb{F}\\lnot\\exists x\\,\\varphi(x)$; $\\mathbb{F}(\\lnot\\exists x\\,\\varphi(x) \\to \\forall x\\,\\lnot\\varphi(x))$; dan sebuah kalimat tentang relasi dua tempat yang mirip paradoks Russell.",
+      "connectionNote": "Enam kabar latihan yang ditempel Bu Marlina di grup kelas, untuk dikerjakan Rahmi di Pondok Kumpul."
+    },
+    {
+      "id": "bq-prob2",
+      "kind": "Latihan",
+      "label": "Latihan 2: Tiga Tablo Tertutup",
+      "formula": "\\mathbb{F}\\big(\\lnot\\forall x\\,\\varphi(x) \\to \\exists x\\,\\lnot\\varphi(x)\\big), \\quad \\dots, \\quad \\mathbb{F}\\exists x\\,(\\varphi(x) \\to \\forall y\\,\\varphi(y))",
+      "summary": "Berikan tablo tertutup untuk tiga soal: $\\mathbb{F}(\\lnot\\forall x\\,\\varphi(x) \\to \\exists x\\,\\lnot\\varphi(x))$; $\\mathbb{T}(\\forall x\\,\\varphi(x) \\to \\psi)$ bersama $\\mathbb{F}\\exists y\\,(\\varphi(y) \\to \\psi)$; dan $\\mathbb{F}\\exists x\\,(\\varphi(x) \\to \\forall y\\,\\varphi(y))$. Soal terakhir memaksa kita memakai $\\mathbb{F}{\\exists}$ dua kali.",
+      "connectionNote": "Tiga kabar yang paling licin, yang membuat Rahmi harus memakai satu aturan “tidak ada” untuk dua pasak berbeda."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 21 · Topik 06",
+    "headline": "Beri Nama Baru Dulu, Pakai “Semua” Belakangan",
+    "subheadline": "Aturan kuantor tablo sudah kamu kenal. Sekarang saatnya menyusun tablo tertutup yang memuat ∀ dan ∃ tanpa melanggar syarat variabel eigen. Di sebuah kampung pesisir di Teluk Sinabang, Pulau Simeulue, warga berlatih naik ke Bukit Cengkih setiap bulan, dan di Pondok Kumpul ada papan pasak yang mencatat siapa sudah sampai. Lewat tiga contoh dari naskah, kamu akan bisa mendahulukan aturan yang menuntut konstanta baru, memilih term yang sudah muncul untuk aturan “semua” dan “tidak ada”, membiarkan formula semacam itu tanpa centang agar bisa dipakai lagi, menunda percabangan, dan merampungkan tablo tertutup untuk kalimat seperti ∃x ¬φ(x) → ¬∀x φ(x).",
+    "heroImage": "/images/derivasi-berkuantor-tablo-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Nama baru lebih dulu",
+        "detail": "Aturan yang terkena syarat variabel eigen, $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$, sebaiknya dikerjakan lebih dulu. Selagi tablo masih pendek, konstanta yang benar-benar baru mudah ditemukan."
+      },
+      {
+        "title": "Variabel eigen tidak boleh sudah ada",
+        "detail": "Konstanta untuk $\\mathbb{T}{\\exists}$ atau $\\mathbb{F}{\\forall}$ tidak boleh muncul di cabang di atasnya, termasuk di asumsi. Bila asumsi memuat $b$, pilih $a$ atau konstanta lain."
+      },
+      {
+        "title": "“Semua” dan “tidak ada” memilih term bebas",
+        "detail": "$\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ boleh memakai term tertutup apa saja. Pedomannya: pilih term yang sudah muncul di tablo, yang paling mungkin menutup cabang."
+      },
+      {
+        "title": "Tanpa centang, boleh diulang",
+        "detail": "Formula bertanda yang digarap dengan $\\mathbb{T}{\\forall}$ atau $\\mathbb{F}{\\exists}$ tidak dicentang, karena mungkin perlu dipakai lagi dengan term lain."
+      },
+      {
+        "title": "Tunda yang tak bersyarat, tunda percabangan",
+        "detail": "Akibat pedoman pertama: tunda aturan kuantor tanpa syarat variabel eigen sampai diperlukan. Tunda juga aturan yang membelah cabang."
+      },
+      {
+        "title": "Tiga contoh, satu kebiasaan",
+        "detail": "Satu kalimat dengan satu cabang, tiga asumsi dengan dua cabang, dan tiga asumsi dengan dua variabel eigen berbeda di dua cabang. Ketiganya tertutup karena urutannya diatur dengan sadar."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Lobster yang Belum Bernama",
+      "body": "Subuh di dermaga Sinabang, Pak Usman mengangkat keranjang lobster dari perahunya dan berseru, “Ada satu yang bertelur di keranjang ini!” Rahmi, yang membantu menimbang, belum tahu lobster yang mana. Ia tidak menunjuk sembarang lobster yang sudah ia catat. Ia mengambil seutas pita baru yang belum pernah dipakai, lalu mencari lobster bertelur itu dan mengikatkan pita di capitnya. Baru sesudah itu ia memakai aturan yang berlaku bagi semua: setiap lobster yang sedang bertelur dikembalikan ke laut, sebab aturan perikanan memang melarang lobster bertelur dijual. Aturan itu tidak habis dipakai; besok ia berlaku lagi untuk lobster lain. Pita baru untuk yang belum bernama, aturan “semua” untuk nama yang sudah ada, dan aturan itu dibiarkan siap dipakai ulang. Tiga kebiasaan kecil ini adalah seluruh isi topik ini, hanya saja di dalam tablo."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: pasak polos di papan ↔ konstanta baru di cabang tablo",
+      "initialTex": "\\mathbb{T}\\exists x\\,\\lnot\\varphi(x) \\;\\leadsto\\; \\mathbb{T}\\lnot\\varphi(a) \\qquad (a \\text{ belum ada di cabang: pasak polos dari keranjang})",
+      "swappedTex": "\\mathbb{T}\\forall x\\,\\varphi(x) \\;\\leadsto\\; \\mathbb{T}\\varphi(a) \\;\\text{ bertemu }\\; \\mathbb{F}\\varphi(a) \\;\\Longrightarrow\\; \\otimes \\qquad (\\text{aturan semua dipakai pada pasak yang sudah tergantung})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Teluk Sinabang",
+        "title": "Kampung di Bawah Bukit Cengkih",
+        "analogy": "Pulau Simeulue terletak di Samudra Hindia, di lepas pantai barat Aceh. Orang sini menyimpan satu kata dari bahasa Devayan yang diwariskan lewat nandong, nyanyian tutur yang dilantunkan di malam-malam kampung: smong. Kata itu mengingatkan pesan turun-temurun sejak peristiwa tahun 1907: bila gempa kuat terasa dan laut surut tiba-tiba, semua orang lari ke tempat tinggi, tanpa menunggu. Dalam cerita kita, sebuah kampung pesisir di Teluk Sinabang menjadikan pesan itu latihan bulanan. Sirene tenaga surya di Menara Nandong berbunyi, rekaman nandong Nek Halimah mengalun, dan warga berjalan menyusuri setapak di antara kebun cengkih menuju Pondok Kumpul di Bukit Cengkih. Di sana tergantung papan pasak dari kayu, tempat Rahmi, enam belas tahun, mencatat siapa sudah tiba.",
+        "explanation": "Bab ini, Tablo Orde Pertama, membahas sistem tablo untuk bahasa yang punya kuantor $\\forall$ dan $\\exists$.\nDi topik-topik sebelumnya kita sudah mengenal formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, aturan untuk setiap penghubung, dan empat aturan kuantor. Dua di antaranya, $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$, boleh mengisi variabel dengan term tertutup $t$ apa saja. Dua lainnya, $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$, harus memakai konstanta $a$ yang tidak muncul di mana pun pada cabang di atasnya: itulah syarat variabel eigen. Kita juga sudah melihat contoh-contoh tablo tanpa kuantor.\nTopik ini tidak menambah aturan baru. Isinya tiga contoh dari naskah yang memuat kuantor, dan kebiasaan kerja yang membuat syarat variabel eigen selalu terjaga.",
+        "formula": "\\dfrac{\\mathbb{T}\\forall x\\,\\varphi(x)}{\\mathbb{T}\\varphi(t)} \\qquad \\dfrac{\\mathbb{F}\\forall x\\,\\varphi(x)}{\\mathbb{F}\\varphi(a)} \\qquad \\dfrac{\\mathbb{T}\\exists x\\,\\varphi(x)}{\\mathbb{T}\\varphi(a)} \\qquad \\dfrac{\\mathbb{F}\\exists x\\,\\varphi(x)}{\\mathbb{F}\\varphi(t)}",
+        "formulaCaption": "Empat aturan kuantor: $t$ term tertutup apa saja, $a$ konstanta yang belum muncul di cabang di atasnya.",
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/hero.webp",
+        "imageCaption": "Pagi latihan di Teluk Sinabang: warga menyusuri setapak di antara kebun cengkih menuju Pondok Kumpul di puncak bukit, Menara Nandong menjulang di sampingnya, dan perahu lobster tertambat di teluk yang tenang."
+      },
+      {
+        "id": "sec-whats-new",
+        "badge": "Gagasan · Apa yang Baru",
+        "title": "Urutan Kini Ikut Menentukan",
+        "analogy": "Rahmi sudah lancar menyusun tablo tanpa kuantor. Di sana, kata gurunya, urutan langkah bebas: asal setiap formula bertanda akhirnya digarap di setiap cabang, tablo yang tertutup tetap tertutup. Tetapi di papan pasak, Rahmi segera merasakan bedanya. Begitu sebuah pasak sudah tergantung di papan, pasak itu tidak bisa lagi dipakai untuk warga yang belum dikenal. Kalau ia menggantung terlalu banyak pasak di awal, ia harus terus mencari pasak polos yang baru, dan pekerjaannya menjadi panjang.",
+        "explanation": "Pada tablo proposisional, urutan penerapan aturan hanya memengaruhi bentuk dan ukuran pohon. Dengan kuantor, ada hal yang harus dijaga: syarat variabel eigen. Konstanta untuk $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ harus belum muncul di cabang di atasnya, dan makin banyak langkah yang sudah diambil, makin banyak konstanta yang sudah muncul.\nNaskah merumuskannya begini: ketika berurusan dengan kuantor, kita harus memastikan tidak melanggar syarat variabel eigen, dan kadang itu menuntut kita mengotak-atik urutan beberapa inferensi. Secara umum, ada gunanya mengurus lebih dulu aturan yang terkena syarat variabel eigen. Dalam tablo yang sudah jadi, aturan-aturan itu akan berada lebih tinggi.",
+        "formula": "\\text{syarat variabel eigen: } a \\text{ tidak muncul di cabang di atas } \\mathbb{T}{\\exists} \\text{ atau } \\mathbb{F}{\\forall}",
+        "formulaCaption": "Satu-satunya syarat yang membuat urutan langkah dalam tablo berkuantor perlu diatur."
+      },
+      {
+        "id": "sec-two-kinds",
+        "badge": "Pengingat · Dua Jenis Aturan Kuantor",
+        "title": "Pasak Polos dan Pasak yang Sudah Tergantung",
+        "analogy": "Di bawah papan pasak ada sebuah keranjang pandan berisi pasak polos: pasak kayu yang belum pernah dipakai, masing-masing diukir motif berbeda. Bila kabar berbunyi “ada seseorang yang belum sampai”, Rahmi tidak tahu siapa orangnya, jadi ia mengambil pasak polos yang belum pernah tergantung di jalur itu. Bila kabar berbunyi “semua sudah sampai”, ia boleh memakainya untuk pasak mana saja yang ia mau, termasuk yang sudah lama tergantung.",
+        "explanation": "Aturan kuantor terbagi dua. Aturan $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ memperkenalkan saksi yang tidak kita ketahui identitasnya. Untuk saksi itu kita memakai konstanta baru, variabel eigen, yang tidak boleh muncul di mana pun pada cabang di atas inferensi itu.\nAturan $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ menyatakan sesuatu tentang semua objek. Di sini term $t$ tidak dibatasi: ia boleh term tertutup apa saja, termasuk konstanta yang sudah lama ada di tablo. Ingat juga bahwa $\\varphi(t)$ adalah singkatan untuk $\\varphi[t/x]$, hasil mengganti kemunculan bebas $x$ dengan $t$.",
+        "formula": "\\underbrace{\\mathbb{T}{\\exists},\\; \\mathbb{F}{\\forall}}_{\\text{konstanta baru } a} \\qquad\\qquad \\underbrace{\\mathbb{T}{\\forall},\\; \\mathbb{F}{\\exists}}_{\\text{term tertutup apa saja } t}",
+        "formulaCaption": "Yang pertama dibatasi oleh syarat variabel eigen, yang kedua tidak."
+      },
+      {
+        "id": "sec-ex1-start",
+        "badge": "Contoh 1 · Asumsi dan Aturan F→",
+        "title": "Tali Nila di Tiang Pertama",
+        "analogy": "Latihan pagi itu baru selesai ketika Bang Fadli, penjaga Menara Nandong, melontarkan kabar setengah bercanda: “Kalau ada warga yang belum sampai di bukit, maka tidak semua warga sudah sampai.” Rahmi tertawa. Tentu saja benar. Nek Halimah tetap menyuruhnya menggantungkan tali nila di tiang pertama papan. “Kabar yang terang pun kita uji,” katanya, “supaya tanganmu hafal urutannya.” Tali nila berarti satu andaian: kabar ini salah.",
+        "explanation": "Kita mencari tablo tertutup untuk kalimat $\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)$. Seperti biasa, kita mulai dengan mencatat asumsinya: kalimat itu dengan tanda $\\mathbb{F}$.\nKarena operator utamanya $\\to$, kita menerapkan $\\mathbb{F}{\\to}$. Implikasi salah hanya bila bagian kalau benar dan bagian maka salah, jadi kita memperoleh dua baris di cabang yang sama: $\\mathbb{T}\\exists x\\,\\lnot\\varphi(x)$ dan $\\mathbb{F}\\lnot\\forall x\\,\\varphi(x)$. Baris 1 dicentang.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\big(\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)\\big)\\;\\checkmark & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\exists x\\,\\lnot\\varphi(x) & \\mathbb{F}{\\to}\\;1 \\\\ 3. & \\mathbb{F}\\lnot\\forall x\\,\\varphi(x) & \\mathbb{F}{\\to}\\;1 \\end{array}",
+        "formulaCaption": "Tablo sesudah langkah pertama. Dua baris baru menunggu digarap."
+      },
+      {
+        "id": "sec-ex1-fresh",
+        "badge": "Contoh 1 · Aturan T∃ dengan Konstanta Baru",
+        "title": "Pasak Polos untuk Si Anu",
+        "analogy": "Kabar emas di baris kedua berbunyi: ada seseorang yang belum sampai. Rahmi refleks meraih pasak Pak Usman, yang memang sering terlambat. Nek Halimah menahan tangannya. “Kita tidak tahu siapa dia. Pasak yang sudah tergantung sudah punya cerita.” Rahmi lalu mengambil satu pasak polos dari keranjang pandan, pasak yang belum pernah tergantung di jalur ini, dan menyebutnya Si Anu. Kuncup cengkih kering ia selipkan di kabar “ada”: kabar itu sudah selesai digarap.",
+        "explanation": "Baris yang digarap berikutnya adalah baris 2. Kita memakai $\\mathbb{T}{\\exists}$, yang menuntut konstanta baru. Konstanta mana pun yang tidak muncul dalam $\\varphi(x)$ boleh dipakai, misalnya $a$. Kita memperoleh $\\mathbb{T}\\lnot\\varphi(a)$ dan mencentang baris 2.\nMengapa baris 2 digarap sebelum baris 3? Baris 3 akan menghasilkan $\\mathbb{T}\\forall x\\,\\varphi(x)$, yang nanti kita isi dengan sebuah konstanta. Kalau aturan $\\mathbb{T}{\\exists}$ menunggu sampai sesudahnya, konstanta itu sudah muncul di cabang dan tak boleh lagi menjadi variabel eigen. Dengan menggarap $\\mathbb{T}{\\exists}$ lebih dulu, konstanta barunya menjadi bahan bagi aturan “semua” nanti.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\big(\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)\\big)\\;\\checkmark & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\exists x\\,\\lnot\\varphi(x)\\;\\checkmark & \\mathbb{F}{\\to}\\;1 \\\\ 3. & \\mathbb{F}\\lnot\\forall x\\,\\varphi(x) & \\mathbb{F}{\\to}\\;1 \\\\ 4. & \\mathbb{T}\\lnot\\varphi(a) & \\mathbb{T}{\\exists}\\;2 \\end{array}",
+        "formulaCaption": "Variabel eigen $a$ belum muncul di cabang di atas baris 4, jadi syaratnya terpenuhi.",
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/section-pasak-baru.webp",
+        "imageCaption": "Tangan tua Nek Halimah menahan tangan Rahmi di depan papan pasak, sementara pasak polos yang baru diambil dari keranjang pandan menunggu digantung."
+      },
+      {
+        "id": "sec-ex1-close",
+        "badge": "Contoh 1 · F¬, T¬, lalu T∀",
+        "title": "Aturan Semua Bertemu Si Anu",
+        "analogy": "Tinggal kabar nila di baris ketiga: tidak semua sudah sampai, diandaikan salah. Artinya, semua sudah sampai, dan Rahmi menggantung tali emas untuk itu. Kabar Si Anu belum sampai ia balik menjadi tali nila: Si Anu sudah sampai, diandaikan salah. Lalu aturan “semua sudah sampai” ia pakai untuk pasak yang baru tergantung: Si Anu sudah sampai, tali emas. Pada pasak yang sama kini menggantung tali emas dan tali nila untuk kabar yang sama. Bang Fadli memasang pita silang di jalur itu.",
+        "explanation": "Sekarang kita terapkan $\\mathbb{F}{\\lnot}$ pada baris 3 dan memperoleh $\\mathbb{T}\\forall x\\,\\varphi(x)$ pada baris 5; baris 3 dicentang. Tablo tertutup diperoleh dengan menerapkan $\\mathbb{T}{\\lnot}$ pada baris 4, yang memberi $\\mathbb{F}\\varphi(a)$, lalu $\\mathbb{T}{\\forall}$ pada baris 5 dengan term $a$, yang memberi $\\mathbb{T}\\varphi(a)$.\nCabang satu-satunya memuat $\\mathbb{F}\\varphi(a)$ (baris 6) dan $\\mathbb{T}\\varphi(a)$ (baris 7), jadi tertutup. Baris 5 tidak dicentang: $\\mathbb{T}{\\forall}$ boleh diterapkan lagi dengan term lain bila diperlukan.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\big(\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)\\big)\\;\\checkmark & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\exists x\\,\\lnot\\varphi(x)\\;\\checkmark & \\mathbb{F}{\\to}\\;1 \\\\ 3. & \\mathbb{F}\\lnot\\forall x\\,\\varphi(x)\\;\\checkmark & \\mathbb{F}{\\to}\\;1 \\\\ 4. & \\mathbb{T}\\lnot\\varphi(a) & \\mathbb{T}{\\exists}\\;2 \\\\ 5. & \\mathbb{T}\\forall x\\,\\varphi(x) & \\mathbb{F}{\\lnot}\\;3 \\\\ 6. & \\mathbb{F}\\varphi(a) & \\mathbb{T}{\\lnot}\\;4 \\\\ 7. & \\mathbb{T}\\varphi(a) & \\mathbb{T}{\\forall}\\;5 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Tablo tertutup untuk $\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)$, persis seperti dalam naskah. Naskah tidak menulis centang pada baris 4, walaupun aturannya sudah diterapkan."
+      },
+      {
+        "id": "sec-wrong-order",
+        "badge": "Pengayaan · Bila Urutannya Dibalik",
+        "title": "Satu Pasak Terlalu Cepat",
+        "analogy": "Esoknya Rahmi mencoba urutan lain, sekadar ingin tahu. Ia menggarap kabar ketiga lebih dulu, lalu langsung memakai “semua sudah sampai” untuk pasak yang baru ia gantung, katakanlah Si Anu. Ketika tiba giliran kabar “ada yang belum sampai”, pasak Si Anu sudah tergantung di jalur itu, jadi tak boleh dipakai. Ia harus mengambil pasak polos kedua, lalu memakai aturan “semua” sekali lagi untuk pasak kedua itu. Papan tetap berpita silang, hanya lebih ramai.",
+        "explanation": "Catatan ini bukan bagian naskah, melainkan hitungan tambahan untuk memperlihatkan alasan pedomannya. Misalkan sesudah baris 3 kita langsung menerapkan $\\mathbb{F}{\\lnot}$, lalu $\\mathbb{T}{\\forall}$ dengan term $a$, sehingga muncul $\\mathbb{T}\\varphi(a)$. Kini $a$ sudah ada di cabang. Ketika $\\mathbb{T}{\\exists}$ diterapkan pada baris 2, kita tak boleh memakai $a$; kita harus memakai konstanta lain, misalnya $b$, dan memperoleh $\\mathbb{T}\\lnot\\varphi(b)$, lalu $\\mathbb{F}\\varphi(b)$. Untuk menutup cabang, $\\mathbb{T}{\\forall}$ harus diterapkan sekali lagi pada baris 4, kini dengan $b$.\nTablonya tetap tertutup, tetapi satu baris lebih panjang, dan baris $\\mathbb{T}\\varphi(a)$ ternyata sia-sia. Pada tablo yang lebih rumit, kebiasaan seperti ini bisa membuat kita berputar-putar. Yang tidak boleh sama sekali adalah memakai $a$ untuk $\\mathbb{T}{\\exists}$ sesudah $a$ muncul: itu bukan penerapan aturan yang benar.",
+        "formula": "\\begin{array}{rll} 4. & \\mathbb{T}\\forall x\\,\\varphi(x) & \\mathbb{F}{\\lnot}\\;3 \\\\ 5. & \\mathbb{T}\\varphi(a) & \\mathbb{T}{\\forall}\\;4 \\\\ 6. & \\mathbb{T}\\lnot\\varphi(b) & \\mathbb{T}{\\exists}\\;2 \\;\\;(b \\neq a) \\\\ 7. & \\mathbb{F}\\varphi(b) & \\mathbb{T}{\\lnot}\\;6 \\\\ 8. & \\mathbb{T}\\varphi(b) & \\mathbb{T}{\\forall}\\;4 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Pengayaan: urutan yang menunda $\\mathbb{T}{\\exists}$ tetap berhasil, tetapi memakai $\\mathbb{T}{\\forall}$ dua kali dan satu baris lebih banyak."
+      },
+      {
+        "id": "sec-ex2-start",
+        "badge": "Contoh 2 · Tiga Asumsi",
+        "title": "Kabar yang Menyebut Bukit Cengkih",
+        "analogy": "Siangnya Bang Fadli membawa tiga kabar sekaligus dari laporan latihan. Pertama, diandaikan salah: ada orang yang berlindung di Bukit Cengkih. Kedua, diandaikan benar: ada warga yang tinggal di tepi pantai dan mendengar sirene. Ketiga, diandaikan benar: semua yang mendengar sirene berlindung di Bukit Cengkih. Tiga tali digantung di puncak papan: satu nila, dua emas. Di papan itu, sejak awal, sudah tergantung satu pasak khusus berukir daun cengkih: pasak Bukit Cengkih sendiri.",
+        "explanation": "Sekarang kita menyusun tablo untuk himpunan tiga formula bertanda: $\\mathbb{F}\\exists x\\,\\chi(x,b)$, $\\mathbb{T}\\exists x\\,(\\varphi(x) \\land \\psi(x))$, dan $\\mathbb{T}\\forall x\\,(\\psi(x) \\to \\chi(x,b))$. Seperti biasa, ketiganya ditulis di puncak tablo, satu di bawah yang lain.\nPerhatikan bahwa asumsi-asumsinya memuat konstanta $b$. Dalam cerita kita, $b$ adalah Bukit Cengkih, $\\varphi(x)$ berarti $x$ tinggal di tepi pantai, $\\psi(x)$ berarti $x$ mendengar sirene, dan $\\chi(x,b)$ berarti $x$ berlindung di $b$. Penafsiran ini hanya untuk membantu ingatan; tablo bekerja tanpa memedulikannya.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\exists x\\,\\chi(x,b) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\exists x\\,(\\varphi(x) \\land \\psi(x)) & \\text{asumsi} \\\\ 3. & \\mathbb{T}\\forall x\\,(\\psi(x) \\to \\chi(x,b)) & \\text{asumsi} \\end{array}",
+        "formulaCaption": "Tiga asumsi, dan konstanta $b$ sudah ada di cabang sejak baris 1."
+      },
+      {
+        "id": "sec-ex2-fresh",
+        "badge": "Contoh 2 · T∃ Menghindari b",
+        "title": "Bukan Pasak Daun Cengkih",
+        "analogy": "Rahmi sudah belajar dari pagi tadi: kabar “ada” digarap dulu. Untuk warga pesisir yang mendengar sirene, ia hampir mengambil pasak berukir daun cengkih yang paling dekat dengan tangannya. Lalu ia ingat, pasak itu sudah tergantung di papan sejak awal; ia milik Bukit Cengkih. Ia mengambil pasak polos lain dari keranjang, Si Anu lagi, karena jalur ini belum pernah melihatnya.",
+        "explanation": "Kita selalu sebaiknya menerapkan dulu aturan yang terkena syarat variabel eigen. Di sini itu berarti $\\mathbb{T}{\\exists}$ pada baris 2. Karena asumsi-asumsinya memuat konstanta $b$, kita harus memakai konstanta lain. Naskah memilih $a$ lagi, dan memperoleh $\\mathbb{T}(\\varphi(a) \\land \\psi(a))$ pada baris 4. Baris 2 dicentang.\nPerhatikan bahwa yang dilarang bukan hanya konstanta yang muncul dalam formula $\\exists x\\,(\\varphi(x) \\land \\psi(x))$ itu sendiri, melainkan konstanta yang muncul di mana pun pada cabang di atasnya, termasuk di asumsi lain. Memakai $b$ di sini akan diam-diam mengatakan bahwa warga yang mendengar sirene itu adalah Bukit Cengkih sendiri, sesuatu yang tidak kita ketahui.",
+        "formula": "4.\\;\\; \\mathbb{T}(\\varphi(a) \\land \\psi(a)) \\qquad \\mathbb{T}{\\exists}\\;2 \\qquad (a \\text{ tidak muncul di baris } 1\\text{–}3)",
+        "formulaCaption": "Variabel eigen $a$ dipilih karena $b$ sudah ada di cabang."
+      },
+      {
+        "id": "sec-choose-term",
+        "badge": "Strategi · Memilih Term",
+        "title": "Pasak Mana untuk Aturan Semua?",
+        "analogy": "Kini ada dua pasak di papan: Si Anu dan Bukit Cengkih. Kabar “tidak ada yang berlindung di Bukit Cengkih” dan aturan “semua yang mendengar sirene berlindung di Bukit Cengkih” boleh dipakai untuk pasak mana pun, bahkan untuk pasak yang belum diambil. Rahmi menimbang. Bukit Cengkih tidak mendengar sirene; yang sedang dibicarakan adalah Si Anu. Maka ia memakai kedua kabar itu untuk Si Anu.",
+        "explanation": "Bila sekarang kita menerapkan $\\mathbb{F}{\\exists}$ pada baris 1 atau $\\mathbb{T}{\\forall}$ pada baris 3, kita harus memutuskan term $t$ mana yang menggantikan $x$. Karena aturan-aturan ini tidak punya syarat variabel eigen, kita boleh memilih term apa pun. Dalam sebagian kasus kita bahkan harus menerapkan aturan itu beberapa kali dengan term $t$ yang berbeda.\nSebagai pedoman umum, ada gunanya memilih salah satu term yang sudah muncul di tablo, dalam kasus ini $a$ dan $b$. Di sini kita bisa menduga bahwa $a$ lebih mungkin menghasilkan cabang tertutup, karena semua yang sudah kita ketahui tentang saksi baris 2 ditulis dengan $a$. Kita memperoleh $\\mathbb{F}\\chi(a,b)$ dari baris 1 dan $\\mathbb{T}(\\psi(a) \\to \\chi(a,b))$ dari baris 3.",
+        "formula": "\\begin{array}{rll} 5. & \\mathbb{F}\\chi(a,b) & \\mathbb{F}{\\exists}\\;1 \\\\ 6. & \\mathbb{T}(\\psi(a) \\to \\chi(a,b)) & \\mathbb{T}{\\forall}\\;3 \\end{array}",
+        "formulaCaption": "Term $a$ dipilih untuk kedua aturan. Memilih $b$ tidak salah, tetapi tidak membantu menutup cabang."
+      },
+      {
+        "id": "sec-no-check",
+        "badge": "Penjelasan · Tanpa Centang",
+        "title": "Kabar Semua Tidak Pernah Dapat Cengkih",
+        "analogy": "Rahmi menyelipkan kuncup cengkih kering pada kabar “ada warga pesisir yang mendengar sirene”: kabar itu sudah dapat pasaknya, selesai. Tetapi ketika tangannya bergerak ke tali “semua yang mendengar sirene berlindung di Bukit Cengkih”, Nek Halimah menggeleng. “Aturan itu belum habis. Kalau besok ada pasak lain, aturan yang sama dipakai lagi.” Tali “semua” dan tali nila “tidak ada” dibiarkan polos tanpa cengkih.",
+        "explanation": "Kita tidak mencentang formula bertanda pada baris 1 dan 3, karena mungkin kita harus memakainya lagi. Tanda centang berarti aturan sudah diterapkan di setiap cabang terbuka dan formula itu tak perlu dikunjungi lagi. Untuk $\\mathbb{T}\\forall x\\,\\varphi(x)$ atau $\\mathbb{F}\\exists x\\,\\varphi(x)$, hal itu tidak pernah pasti, karena setiap term baru yang muncul di cabang bisa menjadi bahan baru bagi aturan itu.\nSebaliknya, $\\mathbb{T}\\exists x\\,\\varphi(x)$ dan $\\mathbb{F}\\forall x\\,\\varphi(x)$ cukup digarap sekali di setiap cabang dengan satu variabel eigen, sehingga boleh dicentang. Ingat, centang hanyalah alat bantu menyusun tablo, bukan bagian resmi sintaksnya.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\exists x\\,\\chi(x,b) & \\text{asumsi (tanpa } \\checkmark) \\\\ 2. & \\mathbb{T}\\exists x\\,(\\varphi(x) \\land \\psi(x))\\;\\checkmark & \\text{asumsi} \\\\ 3. & \\mathbb{T}\\forall x\\,(\\psi(x) \\to \\chi(x,b)) & \\text{asumsi (tanpa } \\checkmark) \\end{array}",
+        "formulaCaption": "Baris 1 dan 3 sudah dipakai, tetapi sengaja dibiarkan tanpa centang.",
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/section-tanpa-centang.webp",
+        "imageCaption": "Di papan pasak, sebagian tali sudah berhias kuncup cengkih kering, sedangkan tali panjang untuk aturan semua dibiarkan polos, menjuntai melewati beberapa pasak sekaligus."
+      },
+      {
+        "id": "sec-ex2-close",
+        "badge": "Contoh 2 · T∧ lalu T→",
+        "title": "Dua Jalur, Dua Pita Silang",
+        "analogy": "Kabar tentang Si Anu dibuka: Si Anu tinggal di tepi pantai, dan Si Anu mendengar sirene. Lalu aturan untuk Si Anu, “kalau ia mendengar sirene, ia berlindung di Bukit Cengkih”, membelah jalur setapak menjadi dua. Di jalur kiri, Si Anu tidak mendengar sirene, padahal tadi ia mendengarnya: pita silang. Di jalur kanan, Si Anu berlindung di Bukit Cengkih, padahal kabar pertama berkata tak seorang pun berlindung di sana: pita silang lagi.",
+        "explanation": "Sekarang kita terapkan $\\mathbb{T}{\\land}$ pada baris 4 dan memperoleh $\\mathbb{T}\\varphi(a)$ serta $\\mathbb{T}\\psi(a)$; baris 4 dicentang. Bila kini kita menerapkan $\\mathbb{T}{\\to}$ pada baris 6, tablo bercabang menjadi $\\mathbb{F}\\psi(a)$ dan $\\mathbb{T}\\chi(a,b)$, dan baris 6 dicentang.\nCabang kiri memuat $\\mathbb{T}\\psi(a)$ (baris 8) dan $\\mathbb{F}\\psi(a)$, cabang kanan memuat $\\mathbb{F}\\chi(a,b)$ (baris 5) dan $\\mathbb{T}\\chi(a,b)$. Kedua cabang tertutup, jadi tablonya tertutup. Perhatikan pula bahwa percabangan dikerjakan paling akhir, sesudah semua aturan yang tidak mencabangkan.",
+        "formula": "\\begin{array}{c} \\begin{array}{rll} 1. & \\mathbb{F}\\exists x\\,\\chi(x,b) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\exists x\\,(\\varphi(x) \\land \\psi(x))\\;\\checkmark & \\text{asumsi} \\\\ 3. & \\mathbb{T}\\forall x\\,(\\psi(x) \\to \\chi(x,b)) & \\text{asumsi} \\\\ 4. & \\mathbb{T}(\\varphi(a) \\land \\psi(a))\\;\\checkmark & \\mathbb{T}{\\exists}\\;2 \\\\ 5. & \\mathbb{F}\\chi(a,b) & \\mathbb{F}{\\exists}\\;1 \\\\ 6. & \\mathbb{T}(\\psi(a) \\to \\chi(a,b))\\;\\checkmark & \\mathbb{T}{\\forall}\\;3 \\\\ 7. & \\mathbb{T}\\varphi(a) & \\mathbb{T}{\\land}\\;4 \\\\ 8. & \\mathbb{T}\\psi(a) & \\mathbb{T}{\\land}\\;4 \\end{array} \\\\ \\begin{array}{rll|rll} 9. & \\mathbb{F}\\psi(a) & \\mathbb{T}{\\to}\\;6 & 9. & \\mathbb{T}\\chi(a,b) & \\mathbb{T}{\\to}\\;6 \\\\ & \\otimes & & & \\otimes & \\end{array} \\end{array}",
+        "formulaCaption": "Tablo tertutup untuk tiga asumsi contoh kedua, seperti dalam naskah."
+      },
+      {
+        "id": "sec-defer",
+        "badge": "Strategi · Tunda yang Tak Bersyarat",
+        "title": "Kenali Dulu, Bagikan Aturan Kemudian",
+        "analogy": "Malamnya, di serambi rumah panggung, Nek Halimah merangkum pelajaran hari itu dalam satu bait nandong. Kenali dulu orang yang belum bernama, baru bagikan aturan untuk semua. Jangan membelah rombongan sebelum perlu. Rahmi menyalinnya di halaman belakang buku latihannya, di bawah gambar papan pasak.",
+        "explanation": "Pedoman “selalu terapkan aturan bersyarat variabel eigen lebih dulu” punya akibat: “tunda penerapan aturan kuantor yang tidak bersyarat variabel eigen sampai diperlukan.” Aturan $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ paling berguna bila term-term yang akan dipakai sudah ada, dan term-term itu biasanya baru muncul sesudah $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ diterapkan.\nNaskah menambahkan satu pedoman lagi: tunda juga aturan yang membelah cabang. Setiap baris yang ditambahkan sebelum percabangan cukup ditulis sekali dan berlaku untuk semua cabang di bawahnya; sesudah bercabang, pekerjaan yang sama harus diulang di setiap cabang. Semua pedoman ini hanya kiat, bukan aturan resmi. Tablo yang disusun dengan urutan lain tetap sah selama setiap langkahnya penerapan aturan yang benar.",
+        "formula": "\\underbrace{\\mathbb{T}{\\exists},\\; \\mathbb{F}{\\forall}}_{\\text{pertama}} \\;\\prec\\; \\underbrace{\\text{aturan yang tak mencabangkan}}_{\\text{kemudian}} \\;\\prec\\; \\underbrace{\\mathbb{T}{\\forall},\\; \\mathbb{F}{\\exists}}_{\\text{bila diperlukan}}, \\quad \\text{aturan yang mencabangkan ditunda}",
+        "formulaCaption": "Urutan kasar yang disarankan naskah. Di Contoh 3 kita akan melihat bahwa pedoman-pedoman ini kadang harus ditimbang satu terhadap yang lain."
+      },
+      {
+        "id": "sec-ex3-start",
+        "badge": "Contoh 3 · Tiga Asumsi Lagi",
+        "title": "Pantun tentang Kedang yang Tak Ditabuh",
+        "analogy": "Nandong Nek Halimah malam itu berisi tiga kabar. Semua warga ikut latihan. Kalau semua warga ikut latihan, maka ada yang menabuh kedang di Menara Nandong. Dan tak seorang pun menabuh kedang. Rahmi tersenyum: ketiganya tidak mungkin benar bersama, tetapi ia ingin papan pasak yang membuktikannya. Tiga tali emas digantung di puncak papan.",
+        "explanation": "Kita menyusun tablo untuk himpunan $\\mathbb{T}\\forall x\\,\\varphi(x)$, $\\mathbb{T}(\\forall x\\,\\varphi(x) \\to \\exists y\\,\\psi(y))$, dan $\\mathbb{T}\\lnot\\exists y\\,\\psi(y)$. Seperti biasa, kita tuliskan asumsi-asumsinya.\nKita mulai dengan menerapkan $\\mathbb{T}{\\lnot}$ pada baris 3 dan memperoleh $\\mathbb{F}\\exists y\\,\\psi(y)$ pada baris 4; baris 3 dicentang. Aturan $\\mathbb{T}{\\lnot}$ tidak mencabangkan dan tidak menyangkut kuantor, jadi tidak ada alasan menundanya.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{T}\\forall x\\,\\varphi(x) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\big(\\forall x\\,\\varphi(x) \\to \\exists y\\,\\psi(y)\\big) & \\text{asumsi} \\\\ 3. & \\mathbb{T}\\lnot\\exists y\\,\\psi(y)\\;\\checkmark & \\text{asumsi} \\\\ 4. & \\mathbb{F}\\exists y\\,\\psi(y) & \\mathbb{T}{\\lnot}\\;3 \\end{array}",
+        "formulaCaption": "Sesudah langkah pertama: baris 1 dan baris 4 menunggu aturan tanpa syarat variabel eigen."
+      },
+      {
+        "id": "sec-ex3-split",
+        "badge": "Contoh 3 · Aturan T→ Dikerjakan",
+        "title": "Ketika Hanya Percabangan yang Tersisa",
+        "analogy": "Rahmi menimbang. Tali “semua ikut latihan” dan tali nila “ada yang menabuh” boleh menunggu, sebab belum ada pasak yang bisa mereka pakai. Yang tersisa hanya kabar kalau-maka, dan kabar emas berbentuk kalau-maka membelah jalur. “Kan kita disuruh menunda percabangan?” tanyanya. Nek Halimah tertawa. “Menunda bukan berarti tidak pernah. Kalau yang lain belum bisa jalan, rombongan memang harus berpisah.”",
+        "explanation": "Baris 4 yang baru menuntut $\\mathbb{F}{\\exists}$, aturan kuantor tanpa syarat variabel eigen. Jadi kita menundanya, dan sebagai gantinya menerapkan $\\mathbb{T}{\\to}$ pada baris 2. Baris 1 juga menunggu, karena alasan yang sama.\nDi sini dua pedoman saling berhadapan: tunda aturan kuantor tanpa syarat, dan tunda percabangan. Naskah memilih percabangan. Alasannya terlihat sesudahnya: kedua formula bertanda yang dihasilkan percabangan itu menuntut aturan bersyarat variabel eigen, sehingga term-term untuk baris 1 dan 4 baru muncul sesudahnya. $\\mathbb{T}{\\to}$ membelah cabang menjadi $\\mathbb{F}\\forall x\\,\\varphi(x)$ di kiri dan $\\mathbb{T}\\exists y\\,\\psi(y)$ di kanan. Baris 2 dicentang.",
+        "formula": "\\begin{array}{rll|rll} 5. & \\mathbb{F}\\forall x\\,\\varphi(x) & \\mathbb{T}{\\to}\\;2 & 5. & \\mathbb{T}\\exists y\\,\\psi(y) & \\mathbb{T}{\\to}\\;2 \\end{array}",
+        "formulaCaption": "Kedua formula bertanda baru menuntut aturan bersyarat variabel eigen."
+      },
+      {
+        "id": "sec-ex3-branches",
+        "badge": "Contoh 3 · Dua Variabel Eigen",
+        "title": "Satu Pasak Baru di Setiap Jalur",
+        "analogy": "Di jalur kebun, kabar nila berbunyi “semua ikut latihan” diandaikan salah: berarti ada seseorang yang tidak ikut. Rahmi menggantung pasak polos baru di jalur itu. Di jalur menara, kabar emas berbunyi “ada yang menabuh kedang”: Rahmi menggantung pasak polos lain untuk si penabuh yang belum dikenal. Dua pasak, dua jalur, dan tak satu pun pernah tergantung di jalurnya masing-masing.",
+        "explanation": "Kedua formula bertanda baru menuntut aturan bersyarat variabel eigen, jadi merekalah yang digarap berikutnya. Di cabang kiri, $\\mathbb{F}{\\forall}$ pada baris 5 memberi $\\mathbb{F}\\varphi(b)$. Di cabang kanan, $\\mathbb{T}{\\exists}$ pada baris 5 memberi $\\mathbb{T}\\psi(c)$. Kedua baris 5 dicentang.\nTak ada konstanta yang muncul di asumsi, jadi $b$ dan $c$ sama-sama memenuhi syarat variabel eigen. Naskah memakai dua konstanta berbeda untuk dua cabang. Karena syarat variabel eigen hanya menyangkut cabang di atas inferensi, konstanta yang sama sebenarnya juga boleh dipakai di kedua cabang; memakai nama berbeda hanya membuat tablo lebih mudah dibaca.",
+        "formula": "\\begin{array}{rll|rll} 5. & \\mathbb{F}\\forall x\\,\\varphi(x)\\;\\checkmark & \\mathbb{T}{\\to}\\;2 & 5. & \\mathbb{T}\\exists y\\,\\psi(y)\\;\\checkmark & \\mathbb{T}{\\to}\\;2 \\\\ 6. & \\mathbb{F}\\varphi(b) & \\mathbb{F}{\\forall}\\;5 & 6. & \\mathbb{T}\\psi(c) & \\mathbb{T}{\\exists}\\;5 \\end{array}",
+        "formulaCaption": "Satu variabel eigen di setiap cabang: $b$ di kiri, $c$ di kanan.",
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/section-dua-cabang.webp",
+        "imageCaption": "Setapak di lereng Bukit Cengkih terbelah dua di bawah pohon-pohon cengkih: satu menuju kebun, satu menuju Menara Nandong. Di setiap persimpangan tergantung satu pasak polos yang baru."
+      },
+      {
+        "id": "sec-ex3-close",
+        "badge": "Contoh 3 · T∀ dan F∃ Akhirnya Dipakai",
+        "title": "Aturan yang Menunggu Pasaknya",
+        "analogy": "Kini tiba giliran dua tali yang sejak tadi menunggu. Di jalur kebun, aturan “semua ikut latihan” dipakai untuk pasak baru di jalur itu: ia ikut latihan, padahal tadi ia ditetapkan tidak ikut. Pita silang. Di jalur menara, kabar “tidak ada yang menabuh” dipakai untuk pasak si penabuh: ia tidak menabuh, padahal tadi ia menabuh. Pita silang lagi. Kedua tali itu tetap polos, tanpa cengkih.",
+        "explanation": "Untuk menutup cabang-cabang itu, kita harus memakai formula bertanda pada baris 1 dan baris 4. Aturan yang bersesuaian, $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$, tidak punya syarat variabel eigen, jadi kita bebas memilih term yang cocok. Dalam kasus ini termnya berturut-turut $b$ dan $c$.\nCabang kiri memuat $\\mathbb{F}\\varphi(b)$ dan $\\mathbb{T}\\varphi(b)$; cabang kanan memuat $\\mathbb{T}\\psi(c)$ dan $\\mathbb{F}\\psi(c)$. Tablonya tertutup. Perhatikan bahwa baris 1 dipakai hanya di cabang kiri dan baris 4 hanya di cabang kanan: term yang cocok untuk satu cabang belum tentu ada di cabang lain.",
+        "formula": "\\begin{array}{c} \\begin{array}{rll} 1. & \\mathbb{T}\\forall x\\,\\varphi(x) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\big(\\forall x\\,\\varphi(x) \\to \\exists y\\,\\psi(y)\\big)\\;\\checkmark & \\text{asumsi} \\\\ 3. & \\mathbb{T}\\lnot\\exists y\\,\\psi(y)\\;\\checkmark & \\text{asumsi} \\\\ 4. & \\mathbb{F}\\exists y\\,\\psi(y) & \\mathbb{T}{\\lnot}\\;3 \\end{array} \\\\ \\begin{array}{rll|rll} 5. & \\mathbb{F}\\forall x\\,\\varphi(x)\\;\\checkmark & \\mathbb{T}{\\to}\\;2 & 5. & \\mathbb{T}\\exists y\\,\\psi(y)\\;\\checkmark & \\mathbb{T}{\\to}\\;2 \\\\ 6. & \\mathbb{F}\\varphi(b) & \\mathbb{F}{\\forall}\\;5 & 6. & \\mathbb{T}\\psi(c) & \\mathbb{T}{\\exists}\\;5 \\\\ 7. & \\mathbb{T}\\varphi(b) & \\mathbb{T}{\\forall}\\;1 & 7. & \\mathbb{F}\\psi(c) & \\mathbb{F}{\\exists}\\;4 \\\\ & \\otimes & & & \\otimes & \\end{array} \\end{array}",
+        "formulaCaption": "Tablo tertutup untuk tiga asumsi contoh ketiga, seperti dalam naskah."
+      },
+      {
+        "id": "sec-strategy",
+        "badge": "Ringkasan · Kebiasaan Kerja",
+        "title": "Empat Kebiasaan di Depan Papan Pasak",
+        "analogy": "Di sampul dalam buku latihannya, Rahmi menulis empat kebiasaan yang ia pelajari dari Nek Halimah. Pasak polos untuk yang belum dikenal, ambil dulu. Aturan semua, pakai untuk pasak yang sudah tergantung. Aturan semua jangan diberi cengkih. Jalur dibelah belakangan. Bang Fadli memotret halaman itu dan menempelnya di dinding Pondok Kumpul.",
+        "explanation": "Dari ketiga contoh kita memperoleh empat kebiasaan kerja. Pertama, terapkan $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ lebih dulu, dengan konstanta yang belum muncul di cabang. Kedua, terapkan $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ bila diperlukan, dengan term yang sudah muncul di tablo dan yang paling mungkin menutup cabang. Ketiga, jangan centang formula yang digarap dengan $\\mathbb{T}{\\forall}$ atau $\\mathbb{F}{\\exists}$, karena mungkin perlu dipakai lagi dengan term lain. Keempat, tunda aturan yang membelah cabang.\nKebiasaan ini tidak mengubah apa yang disebut tablo. Mereka hanya membantu kita menemukan tablo tertutup lebih cepat dan menghindari langkah yang melanggar syarat variabel eigen.",
+        "formula": "\\begin{array}{ll} 1. & \\mathbb{T}{\\exists},\\, \\mathbb{F}{\\forall} \\text{ dahulu, konstanta baru} \\\\ 2. & \\mathbb{T}{\\forall},\\, \\mathbb{F}{\\exists} \\text{ bila perlu, term yang sudah ada} \\\\ 3. & \\mathbb{T}\\forall x\\,\\varphi(x),\\, \\mathbb{F}\\exists x\\,\\varphi(x) \\text{ tanpa } \\checkmark \\\\ 4. & \\text{percabangan ditunda} \\end{array}",
+        "formulaCaption": "Kiat menyusun, bukan aturan resmi tablo."
+      },
+      {
+        "id": "sec-meaning",
+        "badge": "Makna · Apa yang Sudah Ditunjukkan",
+        "title": "Tak Ada Kampung yang Bisa Begitu",
+        "analogy": "Rahmi bertanya, apa artinya semua jalur berpita silang? Bang Fadli menjawab dengan caranya sendiri: kalau tiga kabar pantun Nek Halimah itu berlaku bersamaan, harus ada sebuah kampung, di Simeulue atau di mana pun, tempat semua warga ikut latihan, kalau semua ikut maka ada penabuh kedang, dan tak seorang pun menabuh. Papan baru saja menunjukkan bahwa kampung seperti itu tidak mungkin ada.",
+        "explanation": "Secara intuitif, setiap cabang tablo menggambarkan satu kemungkinan bersama, dan cabang yang tertutup berarti kemungkinan itu sudah gugur. Tablo tertutup untuk $\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)$ menggugurkan semua kemungkinan kalimat itu salah, jadi kalimat itu harus benar di setiap struktur.\nTablo tertutup untuk contoh kedua dan ketiga menggugurkan semua kemungkinan untuk membuat setiap asumsi bertanda $\\mathbb{T}$ benar dan setiap asumsi bertanda $\\mathbb{F}$ salah sekaligus. Jaminan resmi bahwa makna intuitif ini benar adalah teorema kesehatan (soundness), yang dibahas di bagian lain bab ini.",
+        "formula": "\\text{tablo tertutup untuk } \\varphi \\;\\Longrightarrow\\; \\varphi \\text{ benar di setiap struktur}",
+        "formulaCaption": "Makna intuitif tablo tertutup; buktinya menunggu teorema kesehatan."
+      },
+      {
+        "id": "sec-exercises",
+        "badge": "Latihan · Sembilan Soal",
+        "title": "Kabar-Kabar untuk Dikerjakan Sendiri",
+        "analogy": "Bu Marlina mengirim sembilan kabar ke grup kelas, dua kelompok, dengan pesan pendek: kerjakan di depan papan pasak kalau bisa. Rahmi mencetaknya dan membawanya ke Pondok Kumpul pada latihan berikutnya.",
+        "explanation": "Naskah menutup bagian ini dengan dua kelompok soal. Kelompok pertama meminta tablo tertutup untuk enam soal: $\\mathbb{F}((\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall z\\,(\\varphi(z) \\land \\psi(z)))$; $\\mathbb{F}((\\exists x\\,\\varphi(x) \\lor \\exists y\\,\\psi(y)) \\to \\exists z\\,(\\varphi(z) \\lor \\psi(z)))$; $\\mathbb{T}\\forall x\\,(\\varphi(x) \\to \\psi)$ bersama $\\mathbb{F}(\\exists y\\,\\varphi(y) \\to \\psi)$; $\\mathbb{T}\\forall x\\,\\lnot\\varphi(x)$ bersama $\\mathbb{F}\\lnot\\exists x\\,\\varphi(x)$; $\\mathbb{F}(\\lnot\\exists x\\,\\varphi(x) \\to \\forall x\\,\\lnot\\varphi(x))$; dan $\\mathbb{F}\\lnot\\exists x\\,\\forall y\\,((\\varphi(x,y) \\to \\lnot\\varphi(y,y)) \\land (\\lnot\\varphi(y,y) \\to \\varphi(x,y)))$.\nKelompok kedua berisi tiga soal: $\\mathbb{F}(\\lnot\\forall x\\,\\varphi(x) \\to \\exists x\\,\\lnot\\varphi(x))$; $\\mathbb{T}(\\forall x\\,\\varphi(x) \\to \\psi)$ bersama $\\mathbb{F}\\exists y\\,(\\varphi(y) \\to \\psi)$; dan $\\mathbb{F}\\exists x\\,(\\varphi(x) \\to \\forall y\\,\\varphi(y))$. Di sini $\\psi$ tanpa argumen adalah kalimat yang tidak memuat variabel yang dikuantifikasi.",
+        "formula": "\\mathbb{F}\\exists x\\,(\\varphi(x) \\to \\forall y\\,\\varphi(y))",
+        "formulaCaption": "Soal terakhir: petunjuknya, $\\mathbb{F}{\\exists}$ perlu dipakai dua kali dengan term berbeda."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Selanjutnya · Gagasan Teori Bukti",
+        "title": "Dari Papan Pasak ke Keterturunan",
+        "analogy": "Latihan bulan ini selesai. Papan pasak dibersihkan, pasak-pasak polos dikembalikan ke keranjang pandan, dan tali-tali digulung. Tetapi Rahmi tahu, papan itu akan dipakai untuk hal yang lebih besar: bukan hanya menguji satu kabar, melainkan menimbang seluruh kumpulan kabar sekaligus.",
+        "explanation": "Sekarang kita bisa menyusun tablo tertutup yang memuat kuantor. Bagian berikutnya memakai tablo tertutup untuk mendefinisikan gagasan-gagasan teori bukti: kapan sebuah kalimat terbukti dari sekumpulan kalimat, kapan sebuah teori konsisten, dan sifat-sifat dasar keterturunan seperti refleksivitas, monotonisitas, dan transitivitas.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada tablo tertutup untuk } \\{\\mathbb{F}\\varphi, \\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n\\},\\; \\psi_i \\in \\Gamma",
+        "formulaCaption": "Pratinjau definisi di bagian berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Pasak Polos di Bukit Cengkih",
+    "subtitle": "Sebuah cerpen tentang kampung pesisir di Pulau Simeulue yang berlatih naik ke bukit setiap bulan, papan pasak yang mencatat siapa sudah tiba, seorang nenek penembang nandong yang tak mau menebak nama orang yang belum dikenal, dan cucunya yang menemukan tablo berkuantor di antara pohon cengkih.",
+    "setting": "Sebuah kampung pesisir di tepi Teluk Sinabang, Pulau Simeulue, Aceh, beberapa tahun dari sekarang: rumah-rumah panggung kayu beratap seng dan rumbia, perahu lobster bercadik yang tertambat di teluk, kuncup cengkih yang dijemur di atas terpal di halaman, kerbau yang merumput bebas di tepi jalan, setapak berundak yang mendaki di antara kebun cengkih ke Pondok Kumpul di puncak Bukit Cengkih, dan di samping pondok itu Menara Nandong, menara kayu bertiang tinggi berbentuk rumah panggung bertingkat, dirakit tukang perahu kampung, dengan sirene tenaga surya, kedang besar, dan pengeras suara yang memutar rekaman nandong; di dinding pondok tergantung papan pasak dari kayu tua yang dilapisi kuningan tipis di tepinya, dengan keranjang pandan berisi pasak-pasak polos di bawahnya",
+    "backgroundImage": "/images/derivasi-berkuantor-tablo-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Di kampung kami di tepi Teluk Sinabang, ada satu kata yang diajarkan sebelum anak-anak pandai membaca: smong. Nek Halimah, nenekku, menyanyikannya dalam nandong setiap kali listrik padam dan kami duduk di serambi rumah panggung. Pesannya selalu sama, diwariskan dari orang-orang yang selamat pada tahun 1907. Kalau bumi berguncang kuat dan laut tiba-tiba surut, jangan memunguti ikan yang menggelepar di pasir. Larilah ke tempat tinggi, semuanya, tanpa menunggu siapa pun. Aku Rahmi, enam belas tahun, dan sejak tahun lalu aku diberi tugas mencatat siapa saja yang sudah tiba di Bukit Cengkih setiap kali kampung kami berlatih.",
+      "Latihan diadakan sebulan sekali, selalu pada pagi hari Minggu. Sirene di Menara Nandong meraung tiga kali, lalu pengeras suara memutar rekaman suara Nek Halimah yang melantunkan bait smong, diiringi kedang yang ditabuh Bang Fadli. Orang-orang meninggalkan jemuran cengkih, nelayan menambatkan perahu lobster, dan anak-anak berlari mendahului kerbau yang bingung di tengah jalan. Semua mendaki setapak berundak di antara pohon cengkih menuju Pondok Kumpul di puncak bukit. Di dinding pondok itu tergantung papan pasak, dan di depan papan pasak itulah aku berdiri.",
+      "Papan itu dibuat Bang Fadli dari papan perahu tua yang dibelah dua. Tepinya ia lapisi kuningan tipis bekas lambung kapal, dan permukaannya ia lubangi berbaris-baris. Setiap rumah tangga punya satu pasak kayu dengan ukiran sendiri: ikan, kerang, daun cengkih, tanduk kerbau. Bukit Cengkih sendiri juga punya pasak, berukir daun cengkih besar, yang ikut digantung setiap kali sebuah kabar menyebut bukit itu. Di bawah papan ada keranjang pandan berisi pasak-pasak polos yang belum pernah dipakai, masing-masing diukir motif yang belum dimiliki siapa pun. Untuk setiap kabar tentang latihan, kami menggantung tali di antara pasak-pasak itu: tali emas berarti mungkin benar, tali nila berarti mungkin salah.",
+      "Minggu itu aku membawa pekerjaan rumah dari Bu Marlina, guru matematikaku di Sinabang: tablo dengan kuantor. Tablo tanpa kuantor sudah kukuasai bulan lalu. Tapi begitu muncul kata semua dan ada, kepalaku berputar. Aturan mana yang lebih dulu? Konstanta mana yang boleh dipakai? Kenapa sebagian baris boleh dicentang dan sebagian tidak? Aku duduk di bangku pondok, menatap buku latihan, sementara warga terakhir menaiki undakan dengan napas tersengal.",
+      "Bang Fadli turun dari menara sambil menyeka keringat. Ia melihat bukuku dan tertawa. “Uji saja kabar ini di papan,” katanya. “Kalau ada warga yang belum sampai di bukit, maka tidak semua warga sudah sampai.” Aku mendengus. Kabar itu terang benderang. Tetapi Nek Halimah, yang duduk di tikar pandan sambil mengipasi diri, menyuruhku menggantung tali nila di tiang pertama papan. “Kabar yang terang pun kita uji, Nak, supaya tanganmu hafal urutannya.” Maka aku menggantung tali nila: andaikan kabar itu salah. Kalau kalau-maka itu salah, bagian kalaunya benar dan bagian makanya salah. Aku menggantung tali emas untuk “ada warga yang belum sampai” dan tali nila untuk “tidak semua warga sudah sampai”, lalu menyelipkan kuncup cengkih kering pada tali pertama, tanda kabar itu sudah selesai digarap.",
+      "Lalu aku menatap tali emas “ada warga yang belum sampai”. Siapa? Tanganku refleks meraih pasak berukir tanduk kerbau, pasak Pak Usman, yang hampir selalu datang paling akhir. Nek Halimah memegang pergelangan tanganku. Genggamannya pelan tapi tegas. “Kita tidak tahu siapa dia,” katanya. “Pasak yang sudah tergantung sudah punya cerita. Kalau kau gantungkan kabar ini di pasak Pak Usman, kau sedang menuduh Pak Usman.” Ia menunjuk keranjang pandan. Aku mengambil satu pasak polos berukir bintang laut, pasak yang belum pernah tergantung di jalur ini, dan menyebutnya Si Anu. Kabar “ada yang belum sampai” menjadi kabar tentang Si Anu: Si Anu belum sampai, tali emas. Kuncup cengkih kuselipkan di tali “ada”.",
+      "“Sekarang yang nila,” kata Nek Halimah. Tidak semua sudah sampai, diandaikan salah: berarti semua sudah sampai. Aku menggantung tali emas panjang untuk “semua warga sudah sampai”. Kabar Si Anu kubalik: kalau “Si Anu belum sampai” benar, maka “Si Anu sudah sampai” salah, tali nila. Lalu aku memakai aturan semua untuk satu-satunya pasak yang sedang dibicarakan, Si Anu: Si Anu sudah sampai, tali emas. Pada pasak bintang laut itu kini menggantung tali emas dan tali nila untuk kabar yang sama. Bang Fadli mengambil pita kain merah dan mengikatnya menyilang di jalur itu. “Tutup,” katanya. Aku menatap tali emas “semua sudah sampai”. Tanganku sudah memegang kuncup cengkih. Nek Halimah menggeleng. “Yang itu jangan. Aturan semua belum habis.”",
+      "Aku belum paham benar maksudnya sampai siang, ketika Bang Fadli membawa tiga kabar dari laporan latihan. Pertama, diandaikan salah: ada orang yang berlindung di Bukit Cengkih. Kedua, diandaikan benar: ada warga yang tinggal di tepi pantai dan mendengar sirene. Ketiga, diandaikan benar: semua yang mendengar sirene berlindung di Bukit Cengkih. Satu tali nila dan dua tali emas tergantung di puncak papan, dan karena kabar-kabar itu menyebut bukit kami, pasak daun cengkih yang besar, pasak Bukit Cengkih, ikut tergantung di sana sejak awal. Kali ini aku tahu harus mulai dari mana. Kabar “ada” dulu. Tanganku bergerak ke pasak daun cengkih, lalu berhenti sendiri. Pasak itu sudah tergantung; ia milik bukit ini. Aku mengambil pasak bintang laut lagi dari keranjang, karena jalur baru ini belum pernah melihatnya.",
+      "Si Anu tinggal di tepi pantai dan mendengar sirene. Kini dua pasak tergantung: Si Anu dan Bukit Cengkih. Kabar pertama, “tidak ada yang berlindung di Bukit Cengkih”, dan kabar ketiga, “semua yang mendengar sirene berlindung di Bukit Cengkih”, boleh kupakai untuk pasak mana saja. Bahkan untuk pasak yang belum diambil dari keranjang. Aku menimbang. Bukit Cengkih tidak mendengar sirene; bukit tidak punya telinga. Yang sedang dibicarakan semua kabar adalah Si Anu. Maka kupakai keduanya untuk Si Anu: Si Anu tidak berlindung di Bukit Cengkih, tali nila; kalau Si Anu mendengar sirene, ia berlindung di Bukit Cengkih, tali emas. Kedua kabar besar itu kubiarkan polos, tanpa cengkih. Nek Halimah tersenyum untuk pertama kalinya pagi itu.",
+      "Kabar terakhir tentang Si Anu, yang berbentuk kalau-maka, membelah jalur setapak menjadi dua. Aku sengaja menggarapnya paling akhir, sesudah kabar “tinggal di tepi pantai dan mendengar sirene” kubuka menjadi dua kabar terpisah. Di jalur kiri, Si Anu tidak mendengar sirene, padahal tadi ia mendengarnya. Pita silang. Di jalur kanan, Si Anu berlindung di Bukit Cengkih, padahal kabar pertama berkata tak seorang pun berlindung di sana. Pita silang lagi. Bang Fadli bertepuk tangan dua kali, seperti menabuh kedang.",
+      "Malamnya listrik padam lagi, dan Nek Halimah menembangkan nandong di serambi. Kali ini ia memasukkan tiga kabar ke dalam pantunnya, setengah menggoda aku. Semua warga ikut latihan. Kalau semua warga ikut latihan, ada yang menabuh kedang di menara. Dan tak seorang pun menabuh kedang. Aku membawa lampu senter dan buku latihan, dan kami berdua naik lagi ke Pondok Kumpul. Tiga tali emas kugantung di puncak papan. Kabar “tak seorang pun menabuh” kubuka dulu: ada yang menabuh, diandaikan salah, tali nila. Lalu aku berhenti.",
+      "Tali “semua ikut latihan” dan tali nila “ada yang menabuh” bisa menunggu, karena belum ada pasak yang bisa mereka pakai. Yang tersisa hanya kabar kalau-maka, dan kabar emas berbentuk kalau-maka membelah jalur. “Bukankah kita disuruh menunda percabangan?” tanyaku. Nek Halimah tertawa sampai terbatuk. “Menunda bukan berarti tidak pernah. Kalau yang lain belum bisa jalan, rombongan memang harus berpisah.” Jalur pun terbelah. Di jalur kebun, “semua ikut latihan” diandaikan salah: berarti ada yang tidak ikut, dan untuk orang itu aku menggantung pasak polos berukir penyu. Di jalur menara, “ada yang menabuh kedang” diandaikan benar, dan untuk si penabuh aku menggantung pasak polos berukir burung celepuk. Dua pasak baru, satu di setiap jalur.",
+      "Barulah dua tali yang sejak tadi menunggu mendapat gilirannya. Di jalur kebun, aturan “semua ikut latihan” kupakai untuk pasak penyu: ia ikut latihan, padahal ia ditetapkan tidak ikut. Pita silang. Di jalur menara, kabar “tidak ada yang menabuh” kupakai untuk pasak celepuk: ia tidak menabuh, padahal ia ditetapkan menabuh. Pita silang. Aku memandangi papan itu lama sekali di bawah senter. Kabar “semua” dan kabar “tidak ada” tetap polos tanpa cengkih, menjuntai melewati jalur-jalur, siap dipakai untuk pasak siapa pun yang datang kemudian.",
+      "“Sekarang aku mengerti kenapa kabar semua tidak dapat cengkih,” kataku. “Ia tidak pernah selesai. Ia berlaku untuk Pak Usman hari ini, untuk Kak Dina besok, untuk pasak yang belum diambil dari keranjang.” Nek Halimah mengangguk. “Seperti smong,” katanya pelan. “Pesan itu tidak habis dipakai oleh orang-orang tahun 1907. Ia berlaku untuk nenekku, untuk aku, untukmu, untuk anakmu nanti. Setiap orang yang melihat laut surut, lari ke bukit. Kalau pesan itu kita anggap sudah selesai, kita akan lupa memakainya pada orang berikutnya.”",
+      "Aku menyelesaikan pekerjaan rumah Bu Marlina malam itu juga, ditemani bunyi jangkrik dan lenguh kerbau dari kebun. Pada setiap tablo aku melakukan hal yang sama: mengambil pasak polos dulu untuk yang belum dikenal, memakai aturan semua untuk pasak yang sudah tergantung, membiarkan aturan semua tanpa centang, dan membelah jalur paling akhir. Ketika aku mengirim fotonya ke grup kelas, Bu Marlina membalas dengan satu kalimat: dari mana kamu belajar urutan itu? Aku memotret papan pasak di Pondok Kumpul, lengkap dengan pita-pita silangnya, dan mengirimkannya sebagai jawaban."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Di Pondok Kumpul, Nek Halimah menahan pergelangan tangan Rahmi yang hendak meraih pasak berukir tanduk kerbau, dan menunjuk keranjang pandan berisi pasak-pasak polos.",
+        "quote": "Kita tidak tahu siapa dia. Pasak yang sudah tergantung sudah punya cerita."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Malam di lereng Bukit Cengkih: setapak terbelah dua di bawah pohon cengkih, satu menuju kebun, satu menuju Menara Nandong, dan di setiap cabangnya tergantung satu pasak polos yang baru.",
+        "quote": "Menunda bukan berarti tidak pernah. Kalau yang lain belum bisa jalan, rombongan memang harus berpisah."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Tali emas dan tali nila di papan pasak",
+        "texConcept": "Formula bertanda",
+        "formula": "\\mathbb{T}\\varphi \\quad\\text{dan}\\quad \\mathbb{F}\\varphi",
+        "explanation": "Tali emas berarti kabar itu mungkin benar, tali nila berarti mungkin salah."
+      },
+      {
+        "storyElement": "Tali nila di tiang pertama untuk kabar Bang Fadli",
+        "texConcept": "Asumsi tablo tertutup untuk sebuah kalimat",
+        "formula": "1.\\;\\; \\mathbb{F}\\big(\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)\\big)",
+        "explanation": "Untuk menunjukkan sebuah kalimat tak mungkin salah, kita mulai dengan mengandaikannya salah."
+      },
+      {
+        "storyElement": "Pasak yang sudah tergantung di papan",
+        "texConcept": "Konstanta yang sudah muncul di cabang",
+        "explanation": "Setiap pasak di jalur adalah nama yang sudah dipakai di cabang itu, termasuk yang muncul di asumsi."
+      },
+      {
+        "storyElement": "Pasak polos dari keranjang pandan",
+        "texConcept": "Variabel eigen: konstanta baru untuk $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$",
+        "formula": "\\mathbb{T}\\exists x\\,\\lnot\\varphi(x) \\;\\leadsto\\; \\mathbb{T}\\lnot\\varphi(a)",
+        "explanation": "Untuk saksi yang belum dikenal kita memakai nama yang belum pernah muncul di cabang."
+      },
+      {
+        "storyElement": "Nek Halimah menahan tangan Rahmi dari pasak Pak Usman",
+        "texConcept": "Syarat variabel eigen",
+        "explanation": "Konstanta untuk $\\mathbb{T}{\\exists}$ atau $\\mathbb{F}{\\forall}$ tidak boleh muncul di mana pun pada cabang di atas inferensi itu."
+      },
+      {
+        "storyElement": "Si Anu, pasak berukir bintang laut",
+        "texConcept": "Konstanta $a$ dalam Contoh 1 dan Contoh 2",
+        "formula": "a",
+        "explanation": "Nama yang dipilih untuk saksi kuantor eksistensial yang belum diketahui identitasnya."
+      },
+      {
+        "storyElement": "Pasak daun cengkih, milik Bukit Cengkih",
+        "texConcept": "Konstanta $b$ yang sudah ada di asumsi Contoh 2",
+        "formula": "\\chi(x,b)",
+        "explanation": "Karena $b$ sudah muncul di asumsi, $b$ tidak boleh menjadi variabel eigen; naskah memakai $a$."
+      },
+      {
+        "storyElement": "Kabar “ada” digarap lebih dulu",
+        "texConcept": "Strategi: aturan bersyarat variabel eigen lebih dulu",
+        "formula": "\\mathbb{T}{\\exists},\\; \\mathbb{F}{\\forall} \\text{ dahulu}",
+        "explanation": "Selagi cabang masih pendek, konstanta baru mudah dipenuhi, dan konstanta itu menjadi bahan untuk aturan semua."
+      },
+      {
+        "storyElement": "Aturan semua dipakai untuk pasak yang sedang dibicarakan",
+        "texConcept": "Memilih term untuk $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$",
+        "formula": "\\mathbb{T}\\forall x\\,(\\psi(x) \\to \\chi(x,b)) \\;\\leadsto\\; \\mathbb{T}(\\psi(a) \\to \\chi(a,b))",
+        "explanation": "Term bebas dipilih; yang sudah muncul di tablo dan paling mungkin menutup cabang adalah pilihan yang baik."
+      },
+      {
+        "storyElement": "Kuncup cengkih kering yang diselipkan di tali",
+        "texConcept": "Tanda centang",
+        "formula": "\\checkmark",
+        "explanation": "Penanda bahwa aturan sudah diterapkan di semua cabang terbuka; hanya alat bantu."
+      },
+      {
+        "storyElement": "Tali semua dan tali tidak ada yang tetap polos",
+        "texConcept": "$\\mathbb{T}\\forall$ dan $\\mathbb{F}\\exists$ tidak dicentang",
+        "explanation": "Formula semacam itu mungkin perlu dipakai lagi dengan term lain, jadi tidak pernah dianggap selesai."
+      },
+      {
+        "storyElement": "Jalur setapak yang terbelah",
+        "texConcept": "Aturan yang mencabangkan, misalnya $\\mathbb{T}{\\to}$",
+        "formula": "\\mathbb{F}\\psi(a) \\;\\mid\\; \\mathbb{T}\\chi(a,b)",
+        "explanation": "Kabar emas berbentuk kalau-maka membelah cabang, dan percabangan sebaiknya dikerjakan belakangan."
+      },
+      {
+        "storyElement": "Pita kain merah yang diikat menyilang",
+        "texConcept": "Cabang tertutup",
+        "formula": "\\otimes",
+        "explanation": "Cabang yang memuat $\\mathbb{T}\\theta$ dan $\\mathbb{F}\\theta$ untuk kalimat $\\theta$ yang sama."
+      },
+      {
+        "storyElement": "Pasak penyu di jalur kebun, pasak celepuk di jalur menara",
+        "texConcept": "Variabel eigen $b$ dan $c$ di dua cabang Contoh 3",
+        "formula": "\\mathbb{F}\\varphi(b) \\;\\mid\\; \\mathbb{T}\\psi(c)",
+        "explanation": "Setiap cabang mendapat konstanta barunya sendiri dari $\\mathbb{F}{\\forall}$ atau $\\mathbb{T}{\\exists}$."
+      },
+      {
+        "storyElement": "Tali-tali yang menunggu pasaknya",
+        "texConcept": "Menunda aturan kuantor tanpa syarat variabel eigen",
+        "explanation": "$\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ ditunda sampai term yang cocok sudah muncul."
+      },
+      {
+        "storyElement": "Pesan smong yang berlaku bagi setiap orang, turun-temurun",
+        "texConcept": "Aturan semua yang boleh diterapkan berkali-kali",
+        "formula": "\\mathbb{T}\\forall x\\,\\varphi(x) \\;\\leadsto\\; \\mathbb{T}\\varphi(t_1),\\; \\mathbb{T}\\varphi(t_2),\\; \\dots",
+        "explanation": "Kalimat universal tidak habis dipakai: setiap term baru boleh menjadi bahan bagi aturan yang sama."
+      },
+      {
+        "storyElement": "Semua jalur berpita silang",
+        "texConcept": "Tablo tertutup",
+        "explanation": "Kumpulan kabar itu tidak mungkin berlaku bersamaan di kampung mana pun, yaitu di struktur mana pun."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Kabu dan Daun Bergambar Baru",
+    "subtitle": "Dongeng ceria tentang seekor kerbau kecil di Pulau Simeulue yang belajar memberi daun bergambar baru kepada teman yang belum dikenal, memakai aturan untuk semua kepada setiap teman, dan tidak pernah melipat daun aturan itu.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Kedang di Atas Bukit",
+        "text": "Di pulau hijau di tengah laut biru, tinggallah Kabu, kerbau kecil bertanduk mungil. Setiap kali kedang besar di atas bukit berbunyi dum, dum, dum, semua hewan berjalan naik ke bukit. Di dahan pohon cengkih, Nenek Celepuk menunggu dengan mata bulatnya. Setiap teman yang datang mendapat sehelai daun bergambar: Kabu dapat daun bergambar tanduk, Penyu Pupu dapat daun bergambar cangkang, Monyet Moli dapat daun bergambar pisang.",
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/fabel-1.webp",
+        "parentTip": "Daun bergambar adalah nama. Dalam tablo, setiap konstanta seperti $a$ atau $b$ adalah nama untuk satu benda. Tanyakan kepada anak: kalau ada teman baru, daun apa yang akan ia dapat?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Ada yang Belum Datang!",
+        "text": "Suatu pagi Monyet Moli berteriak dari pucuk pohon, “Ada yang belum datang!” Kabu langsung menunjuk, “Pasti Penyu Pupu, dia kan lambat!” Nenek Celepuk menggeleng pelan. “Kita belum tahu siapa dia, Kabu. Jangan menuduh Pupu.” Nenek mengambil sehelai daun baru yang belum pernah dipakai siapa pun, lalu menggambar bunga di atasnya. “Kita panggil dia Si Bunga dulu, sampai kita tahu siapa dia.”",
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/fabel-2.webp",
+        "parentTip": "Ini aturan $\\mathbb{T}{\\exists}$: untuk sesuatu yang hanya kita tahu ada, kita memakai nama baru yang belum pernah dipakai. Memakai nama yang sudah ada, seperti Pupu, sama dengan menebak tanpa alasan."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Si Bunga Datang dan Tidak Datang",
+        "text": "Monyet Moli lalu berkata lagi, “Tapi tadi semua sudah datang, kok!” Nenek Celepuk mengangkat daun bunga. “Kalau semua sudah datang, Si Bunga juga sudah datang. Tapi tadi kau bilang Si Bunga belum datang.” Kabu tertawa sampai tanduknya bergoyang. “Datang dan tidak datang sekaligus? Tidak bisa!” Nenek menaruh ranting cengkih menyilang di atas daun bunga. Kabar Moli tidak mungkin benar dua-duanya.",
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/fabel-3.webp",
+        "parentTip": "Inilah contoh pertama dalam naskah: dari ada yang belum datang kita beri nama baru, lalu aturan semua sudah datang dipakai untuk nama itu. Hasilnya bertabrakan, jadi cabangnya tertutup."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Daun Aturan Tidak Dilipat",
+        "text": "Nenek Celepuk punya satu daun besar bergambar kedang. Di daun itu ada aturan: semua yang mendengar kedang naik ke bukit. Nenek memakainya untuk Kabu, lalu untuk Pupu, lalu untuk Moli. Daun-daun kecil yang sudah selesai dipakai dilipat rapi. Kabu hendak melipat daun kedang juga. “Jangan,” kata Nenek. “Besok ada teman baru, dan aturan ini harus dipakai lagi untuknya.”",
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/fabel-4.webp",
+        "parentTip": "Aturan untuk semua ($\\mathbb{T}{\\forall}$) boleh dipakai berkali-kali, untuk setiap nama. Karena itu formulanya tidak dicentang. Ajak anak menyebut siapa saja yang bisa memakai aturan daun kedang."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Nama Baru Dulu, Aturan Kemudian",
+        "text": "Sore harinya Kabu menjelaskan kepada adiknya, “Kalau ada teman yang belum kita kenal, beri dia daun baru dulu. Sesudah itu baru kita pakai aturan untuk semua.” Matahari tenggelam di balik laut, perahu-perahu nelayan pulang ke teluk, dan Nenek Celepuk mengedipkan sebelah matanya. Di dahan cengkih, daun kedang masih tergantung, tidak dilipat, menunggu teman yang datang besok.",
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/fabel-5.webp",
+        "parentTip": "Inilah kiat utama bagian ini: kerjakan dulu aturan yang memberi nama baru ($\\mathbb{T}{\\exists}$, $\\mathbb{F}{\\forall}$), baru aturan untuk semua ($\\mathbb{T}{\\forall}$, $\\mathbb{F}{\\exists}$) dengan nama yang sudah ada."
+      }
+    ],
+    "moral": "Kepada teman yang belum kita kenal, berikan nama baru, jangan menebak dan jangan menuduh. Dan aturan yang berlaku untuk semua jangan pernah dianggap selesai, karena besok selalu ada teman baru yang datang."
+  },
+  "poem": {
+    "title": "Nandong Pasak Polos",
+    "subtitle": "Sepuluh bait bergaya pantun nandong tentang nama baru untuk yang belum dikenal, aturan semua yang tak pernah habis, jalur yang dibelah belakangan, dan pita silang di papan pasak Bukit Cengkih.",
+    "image": "/images/derivasi-berkuantor-tablo-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Perahu lobster pulang ke teluk,",
+          "Jaring dijemur di tepi dermaga;",
+          "Kabar diuji, tak langsung dipeluk,",
+          "Tali nila digantung pertama."
+        ]
+      },
+      {
+        "lines": [
+          "Cengkih dijemur di atas tikar,",
+          "Harumnya naik ke rumah panggung;",
+          "Yang belum dikenal jangan ditukar,",
+          "Dengan nama yang sudah tergantung."
+        ]
+      },
+      {
+        "lines": [
+          "Kerbau merumput di tepi jalan,",
+          "Tanduknya hitam berkilat embun;",
+          "Pasak polos ambil duluan,",
+          "Selagi jalur masih tersusun."
+        ]
+      },
+      {
+        "lines": [
+          "Ombak berdebur di karang panjang,",
+          "Kelapa melambai di tanah tinggi;",
+          "Aturan semua dipakai berulang,",
+          "Untuk yang ada, untuk yang nanti."
+        ]
+      },
+      {
+        "lines": [
+          "Kedang ditabuh di atas menara,",
+          "Bunyinya sampai ke kebun cengkih;",
+          "Pilih nama yang sudah tertera,",
+          "Supaya jalur cepat tersisih."
+        ]
+      },
+      {
+        "lines": [
+          "Kuncup cengkih diselip di tali,",
+          "Tanda kabar sudah selesai;",
+          "Tali semua tak dapat lagi,",
+          "Sebab gunanya belum usai."
+        ]
+      },
+      {
+        "lines": [
+          "Setapak berundak di lereng bukit,",
+          "Bercabang dua di bawah dahan;",
+          "Jalur dibelah sedikit-sedikit,",
+          "Paling belakang, sesudah yang ringan."
+        ]
+      },
+      {
+        "lines": [
+          "Penyu bertelur di pasir malam,",
+          "Celepuk mengintai dari dahan;",
+          "Dua jalur, dua nama di dalam,",
+          "Masing-masing baru, tak dipinjamkan."
+        ]
+      },
+      {
+        "lines": [
+          "Emas dan nila di pasak yang sama,",
+          "Pita merah diikat menyilang;",
+          "Kabar bertabrakan tak bisa bersama,",
+          "Jalur pun tutup, tak usah diulang."
+        ]
+      },
+      {
+        "lines": [
+          "Laut surut janganlah ditunggu,",
+          "Naik ke bukit, itulah pesan;",
+          "Semua jalur tertutup satu-satu,",
+          "Kabar yang pasti pulang perlahan."
+        ]
+      }
+    ],
+    "literaryNote": "Nandong adalah tradisi tutur yang dilantunkan di Simeulue, biasanya pada malam hari dan sering diiringi tabuhan kedang dan gesekan biola. Lewat nandong pula pesan smong diwariskan dari generasi ke generasi: bila gempa kuat terasa dan laut surut, larilah ke tempat tinggi. Bait-bait di sini ditulis dalam bahasa Indonesia, memakai bentuk pantun empat baris dengan dua baris sampiran dari kehidupan Teluk Sinabang, seperti perahu lobster, cengkih yang dijemur, kerbau, penyu, dan burung celepuk, lalu dua baris isi tentang tablo berkuantor. Isinya mengikuti urutan naskah: mengandaikan kabar salah, memakai konstanta baru untuk saksi yang belum dikenal, mendahulukan aturan bersyarat variabel eigen, memakai aturan semua berulang kali dengan term yang sudah ada, tidak mencentang formula universal, menunda percabangan, variabel eigen tersendiri di dua cabang contoh ketiga, dan cabang yang tertutup. Bait-bait ini karangan baru, bukan lirik nandong tradisional."
+  },
+  "verse": {
+    "surahTitle": "Nama bagi yang Belum Tiba",
+    "subtitle": "Sembilan ayat alegoris tentang saksi yang diberi nama baru, aturan yang berlaku bagi semua, dan jalur-jalur yang tertutup di lereng bukit.",
+    "invocation": "Dengan kesabaran orang yang menunggu di puncak bukit, dan kejujuran yang tak mau menuduh seseorang hanya karena namanya sudah dikenal.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Bila dikabarkan kepadamu bahwa ada seseorang yang belum tiba, jangan kau tunjuk dia yang sudah kau kenal. Berilah ia nama yang belum pernah kau ucapkan di jalan ini.",
+        "gloss": "Aturan $\\mathbb{T}{\\exists}$ menuntut konstanta $a$ yang tidak muncul di cabang di atasnya: syarat variabel eigen."
+      },
+      {
+        "number": 2,
+        "text": "Dahulukanlah memberi nama kepada yang belum dikenal, selagi jalanmu masih sepi dari nama-nama, maka nama yang baru akan mudah kau temukan.",
+        "gloss": "Kiat naskah: terapkan lebih dulu aturan bersyarat variabel eigen, $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$; dalam tablo jadi mereka berada lebih tinggi."
+      },
+      {
+        "number": 3,
+        "text": "Dan bila dikatakan bahwa tidak semua telah tiba, ketahuilah bahwa ada yang tertinggal, maka ia pun berhak atas nama yang baru.",
+        "gloss": "$\\mathbb{F}{\\forall}$ juga menuntut variabel eigen: dari $\\mathbb{F}\\forall x\\,\\varphi(x)$ kita peroleh $\\mathbb{F}\\varphi(a)$ dengan $a$ baru."
+      },
+      {
+        "number": 4,
+        "text": "Adapun pesan yang berlaku bagi semua, pakailah ia kepada siapa saja yang namanya telah kau sebut, sebab pesan itu tak memilih orang.",
+        "gloss": "$\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ boleh memakai term tertutup apa saja; sebaiknya term yang sudah muncul di tablo."
+      },
+      {
+        "number": 5,
+        "text": "Pesan bagi semua tidak habis oleh satu orang. Ia berlaku hari ini dan esok, maka janganlah kau ikat seakan-akan ia telah selesai.",
+        "gloss": "Formula bertanda yang digarap dengan $\\mathbb{T}{\\forall}$ atau $\\mathbb{F}{\\exists}$ tidak dicentang, karena mungkin perlu dipakai lagi dengan term lain."
+      },
+      {
+        "number": 6,
+        "text": "Tundalah pesan bagi semua sampai ada nama yang memerlukannya, dan tundalah memisahkan rombongan sampai jalan lain telah habis.",
+        "gloss": "Tunda aturan kuantor tanpa syarat variabel eigen sampai diperlukan; tunda juga aturan yang mencabangkan."
+      },
+      {
+        "number": 7,
+        "text": "Bila jalan terbelah, setiap belahannya berhak atas nama barunya sendiri, dan pesan bagi semua mengikuti ke setiap belahan.",
+        "gloss": "Dalam Contoh 3, $\\mathbb{F}{\\forall}$ di cabang kiri memberi $\\mathbb{F}\\varphi(b)$ dan $\\mathbb{T}{\\exists}$ di cabang kanan memberi $\\mathbb{T}\\psi(c)$; baris 1 dan 4 lalu dipakai dengan $b$ dan $c$."
+      },
+      {
+        "number": 8,
+        "text": "Bila satu nama dikabarkan tiba dan tidak tiba di jalan yang sama, jalan itu telah tertutup. Ikatlah tanda silang padanya dan jangan kau susuri lagi.",
+        "gloss": "Cabang yang memuat $\\mathbb{T}\\theta$ dan $\\mathbb{F}\\theta$ untuk kalimat $\\theta$ yang sama tertutup."
+      },
+      {
+        "number": 9,
+        "text": "Dan kumpulan kabar yang semua jalannya telah tertutup, ketahuilah bahwa tak ada negeri mana pun tempat ia berlaku bersama-sama.",
+        "gloss": "Tablo tertutup menggugurkan semua kemungkinan membuat asumsi bertanda $\\mathbb{T}$ benar dan yang bertanda $\\mathbb{F}$ salah di struktur mana pun; jaminan resminya teorema kesehatan."
+      }
+    ],
+    "closingReflection": "Ada kejujuran yang sederhana dalam memberi nama baru kepada yang belum kita kenal. Kita tidak menebak, tidak menuduh, dan tidak meminjam nama yang sudah punya cerita. Ada pula kesetiaan dalam pesan yang berlaku bagi semua: ia tidak pernah kita anggap selesai, karena selalu ada orang berikutnya yang memerlukannya. Di antara keduanya ada kesabaran untuk menunda, menunggu sampai nama yang tepat muncul, dan baru memisahkan jalan ketika tak ada pilihan lain."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Mengapa Urutan Penting Begitu Kuantor Datang?",
+    "setting": "Di Pondok Kumpul di puncak Bukit Cengkih, Pulau Simeulue, sesudah latihan evakuasi bulanan. Papan pasak tergantung di dinding, keranjang pandan berisi pasak polos ada di bawahnya, dan dari kejauhan terdengar kerbau melenguh di kebun cengkih.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kita hendak mencari tablo tertutup untuk $\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)$. Sesudah menulis asumsi $\\mathbb{F}(\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x))$ dan menerapkan $\\mathbb{F}{\\to}$, apa yang kita peroleh?",
+        "choices": [
+          {
+            "label": "$\\mathbb{T}\\exists x\\,\\lnot\\varphi(x)$ dan $\\mathbb{F}\\lnot\\forall x\\,\\varphi(x)$, keduanya di cabang yang sama.",
+            "nextId": "t2",
+            "insight": "Tepat. Implikasi salah hanya bila bagian kalau benar dan bagian maka salah, jadi $\\mathbb{F}{\\to}$ menuliskan keduanya di satu cabang, pada baris 2 dan 3."
+          },
+          {
+            "label": "Dua cabang: satu berisi $\\mathbb{T}\\exists x\\,\\lnot\\varphi(x)$, satu berisi $\\mathbb{F}\\lnot\\forall x\\,\\varphi(x)$.",
+            "nextId": "t2",
+            "insight": "Kalau dicabangkan, kita akan mengatakan bahwa salah satu saja sudah membuat implikasi salah. Padahal keduanya harus terjadi bersamaan, jadi $\\mathbb{F}{\\to}$ tidak mencabangkan."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Kini dua baris menunggu: baris 2 menuntut $\\mathbb{T}{\\exists}$, baris 3 menuntut $\\mathbb{F}{\\lnot}$ yang lalu memberi $\\mathbb{T}\\forall x\\,\\varphi(x)$. Mana yang sebaiknya kau garap dulu, menurut naskah?",
+        "choices": [
+          {
+            "label": "Baris 2, sebab $\\mathbb{T}{\\exists}$ terkena syarat variabel eigen dan sebaiknya dikerjakan lebih dulu.",
+            "nextId": "t3",
+            "insight": "Benar. Naskah menyarankan untuk mengurus lebih dulu aturan yang terkena syarat variabel eigen. Dalam tablo yang sudah jadi, aturan-aturan itu berada lebih tinggi."
+          },
+          {
+            "label": "Tidak menjadi soal, seperti pada tablo tanpa kuantor.",
+            "nextId": "t3",
+            "insight": "Pada tablo tanpa kuantor, urutan memang bebas. Dengan kuantor, urutan bisa membuat kita kehabisan pilihan konstanta baru atau terpaksa mengulang aturan. Karena itu naskah memberi pedoman: aturan bersyarat variabel eigen lebih dulu."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Konstanta apa yang boleh kau pakai untuk $\\mathbb{T}{\\exists}$ pada baris 2?",
+        "choices": [
+          {
+            "label": "Konstanta apa saja yang belum muncul di cabang, misalnya $a$, karena $\\varphi(x)$ tidak memuat konstanta itu.",
+            "nextId": "t4",
+            "insight": "Tepat. Naskah mengatakan konstanta mana pun yang tidak muncul dalam $\\varphi(x)$ boleh dipakai, misalnya $a$. Di sini belum ada konstanta lain di cabang, jadi $a$ memenuhi syarat variabel eigen."
+          },
+          {
+            "label": "Konstanta apa saja, karena kita bebas memilih saksi.",
+            "nextId": "t4",
+            "insight": "Kebebasan itu milik $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$. Untuk $\\mathbb{T}{\\exists}$, konstantanya harus belum muncul di mana pun pada cabang di atasnya. Kalau tidak, kita diam-diam menyamakan saksi yang tak dikenal dengan sesuatu yang sudah kita bicarakan."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sesudah $\\mathbb{T}\\lnot\\varphi(a)$ muncul, kita terapkan $\\mathbb{F}{\\lnot}$ pada baris 3 dan memperoleh $\\mathbb{T}\\forall x\\,\\varphi(x)$, lalu $\\mathbb{T}{\\lnot}$ pada baris 4 memberi $\\mathbb{F}\\varphi(a)$. Term apa yang kau pilih ketika menerapkan $\\mathbb{T}{\\forall}$ pada $\\mathbb{T}\\forall x\\,\\varphi(x)$?",
+        "choices": [
+          {
+            "label": "$a$, supaya muncul $\\mathbb{T}\\varphi(a)$ yang bertabrakan dengan $\\mathbb{F}\\varphi(a)$.",
+            "nextId": "t5",
+            "insight": "Ya. Cabang kini memuat $\\mathbb{T}\\varphi(a)$ dan $\\mathbb{F}\\varphi(a)$, jadi tertutup. Aturan $\\mathbb{T}{\\forall}$ tidak bersyarat variabel eigen, jadi memakai $a$ yang sudah ada sepenuhnya sah."
+          },
+          {
+            "label": "Konstanta baru $b$, karena kuantor selalu menuntut nama baru.",
+            "nextId": "t5",
+            "insight": "Hanya $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ yang menuntut nama baru. $\\mathbb{T}{\\forall}$ boleh memakai term tertutup apa saja, dan dengan $b$ kita memperoleh $\\mathbb{T}\\varphi(b)$ yang tak bertabrakan dengan apa pun. Pilihan yang menutup cabang adalah $a$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Bayangkan seseorang membalik urutannya: ia menerapkan $\\mathbb{T}{\\forall}$ dengan $a$ lebih dulu, lalu baru $\\mathbb{T}{\\exists}$ pada baris 2. Bolehkah ia memakai $a$ untuk $\\mathbb{T}{\\exists}$?",
+        "choices": [
+          {
+            "label": "Tidak, karena $a$ sudah muncul di cabang; ia harus memakai konstanta lain, lalu menerapkan $\\mathbb{T}{\\forall}$ sekali lagi.",
+            "nextId": "t6",
+            "insight": "Tepat. Tablonya masih bisa ditutup, tetapi lebih panjang dan satu baris sia-sia. Inilah alasan praktis di balik pedoman naskah. Hitungan ini tambahan, bukan isi naskah."
+          },
+          {
+            "label": "Boleh, karena $a$ berasal dari $\\mathbb{T}{\\forall}$, bukan dari $\\mathbb{T}{\\exists}$ lain.",
+            "nextId": "t6",
+            "insight": "Syarat variabel eigen tidak peduli dari mana konstanta itu muncul. Asal ia sudah ada di cabang di atas inferensi, ia tak boleh menjadi variabel eigen. Kalau dibolehkan, kita bisa menutup tablo untuk kalimat yang tidak valid seperti $\\exists x\\,\\varphi(x) \\to \\forall x\\,\\varphi(x)$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sekarang contoh kedua, dengan asumsi $\\mathbb{F}\\exists x\\,\\chi(x,b)$, $\\mathbb{T}\\exists x\\,(\\varphi(x) \\land \\psi(x))$, dan $\\mathbb{T}\\forall x\\,(\\psi(x) \\to \\chi(x,b))$. Saat menerapkan $\\mathbb{T}{\\exists}$ pada baris 2, bolehkah kau memakai $b$?",
+        "choices": [
+          {
+            "label": "Tidak, sebab $b$ sudah muncul di asumsi; naskah memakai $a$.",
+            "nextId": "t7",
+            "insight": "Benar. Yang dilarang bukan hanya konstanta dalam formula yang sedang digarap, tetapi konstanta di mana pun pada cabang di atasnya, termasuk asumsi lain."
+          },
+          {
+            "label": "Boleh, karena $b$ tidak muncul dalam $\\exists x\\,(\\varphi(x) \\land \\psi(x))$.",
+            "nextId": "t7",
+            "insight": "Syarat variabel eigen melihat seluruh cabang di atas inferensi, bukan hanya formulanya. Baris 1 dan 3 memuat $b$, jadi $b$ tidak boleh dipakai. Naskah memilih $a$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sesudah $\\mathbb{T}(\\varphi(a) \\land \\psi(a))$ muncul, kau hendak menerapkan $\\mathbb{F}{\\exists}$ pada baris 1 dan $\\mathbb{T}{\\forall}$ pada baris 3. Term $a$ dan $b$ sama-sama sudah ada. Mana yang kau pilih?",
+        "choices": [
+          {
+            "label": "$a$, karena semua yang kita ketahui tentang saksi baris 2 ditulis dengan $a$, jadi $a$ lebih mungkin menutup cabang.",
+            "nextId": "t8",
+            "insight": "Itulah dugaan naskah. Kita memperoleh $\\mathbb{F}\\chi(a,b)$ dan $\\mathbb{T}(\\psi(a) \\to \\chi(a,b))$, yang nanti bertabrakan dengan baris-baris tentang $a$."
+          },
+          {
+            "label": "$b$, karena $b$ sudah ada sejak asumsi.",
+            "nextId": "t8",
+            "insight": "Memilih $b$ tidak salah, karena aturan-aturan ini bebas memilih term. Tetapi $\\mathbb{F}\\chi(b,b)$ dan $\\mathbb{T}(\\psi(b) \\to \\chi(b,b))$ tidak bertabrakan dengan apa pun tentang $a$. Pedomannya: pilih term yang sudah muncul dan yang paling mungkin menutup cabang."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Haruskah baris 1 dan baris 3 dicentang sesudah aturannya diterapkan?",
+        "choices": [
+          {
+            "label": "Tidak, karena kita mungkin harus memakainya lagi dengan term lain.",
+            "nextId": "t9",
+            "insight": "Tepat, begitulah alasan naskah. $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ boleh diterapkan berkali-kali dengan term berbeda, jadi formula semacam itu tidak pernah dianggap selesai."
+          },
+          {
+            "label": "Ya, karena aturannya sudah diterapkan di satu-satunya cabang.",
+            "nextId": "t9",
+            "insight": "Untuk formula dengan penghubung, itu benar. Tetapi $\\mathbb{T}\\forall x$ dan $\\mathbb{F}\\exists x$ bisa diisi term baru yang muncul kemudian. Mencentangnya bisa membuat kita lupa memakainya lagi ketika diperlukan."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Sesudah $\\mathbb{T}{\\land}$ pada baris 4, kita menerapkan $\\mathbb{T}{\\to}$ pada baris 6 dan tablo bercabang. Mengapa percabangan ini dikerjakan paling akhir?",
+        "choices": [
+          {
+            "label": "Karena naskah menyarankan menunda aturan yang membelah cabang; baris yang ditulis sebelum bercabang cukup ditulis sekali.",
+            "nextId": "t10",
+            "insight": "Ya. Bila $\\mathbb{T}{\\land}$ dikerjakan sesudah percabangan, hasilnya harus ditulis di kedua cabang. Menunda percabangan menghemat pekerjaan."
+          },
+          {
+            "label": "Karena $\\mathbb{T}{\\to}$ tidak boleh diterapkan sebelum semua kuantor diurai.",
+            "nextId": "t10",
+            "insight": "Tidak ada larangan seperti itu. Setiap aturan boleh diterapkan kapan saja pada formula bertanda di cabangnya. Menunda percabangan hanyalah kiat untuk menghemat baris."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Contoh ketiga: $\\mathbb{T}\\forall x\\,\\varphi(x)$, $\\mathbb{T}(\\forall x\\,\\varphi(x) \\to \\exists y\\,\\psi(y))$, $\\mathbb{T}\\lnot\\exists y\\,\\psi(y)$. Sesudah $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}\\exists y\\,\\psi(y)$, yang tersisa adalah dua aturan kuantor tanpa syarat variabel eigen dan satu aturan yang mencabangkan. Apa yang dilakukan naskah?",
+        "choices": [
+          {
+            "label": "Menerapkan $\\mathbb{T}{\\to}$ pada baris 2, menunda $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$.",
+            "nextId": "t11",
+            "insight": "Benar. Belum ada term yang berguna bagi baris 1 dan 4. Percabangan memunculkan $\\mathbb{F}\\forall x\\,\\varphi(x)$ dan $\\mathbb{T}\\exists y\\,\\psi(y)$, yang keduanya menuntut aturan bersyarat variabel eigen."
+          },
+          {
+            "label": "Menerapkan $\\mathbb{T}{\\forall}$ pada baris 1 dengan term sembarang, supaya percabangan tetap ditunda.",
+            "nextId": "t11",
+            "insight": "Itu sah, tetapi sia-sia: term sembarang tidak berhubungan dengan apa pun, dan sesudahnya variabel eigen di cabang kiri harus menghindari term itu. Naskah menunda aturan kuantor tanpa syarat sampai diperlukan, dan memilih membelah cabang."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Di cabang kiri muncul $\\mathbb{F}\\varphi(b)$ dari $\\mathbb{F}{\\forall}$, di cabang kanan $\\mathbb{T}\\psi(c)$ dari $\\mathbb{T}{\\exists}$. Bagaimana kedua cabang ditutup?",
+        "choices": [
+          {
+            "label": "Kiri dengan $\\mathbb{T}{\\forall}$ pada baris 1 memakai $b$; kanan dengan $\\mathbb{F}{\\exists}$ pada baris 4 memakai $c$.",
+            "nextId": "t12",
+            "insight": "Tepat. Aturan-aturan itu bebas memilih term, dan term yang cocok berbeda di setiap cabang. Kiri memuat $\\mathbb{F}\\varphi(b)$ dan $\\mathbb{T}\\varphi(b)$, kanan memuat $\\mathbb{T}\\psi(c)$ dan $\\mathbb{F}\\psi(c)$."
+          },
+          {
+            "label": "Kedua cabang dengan term yang sama, misalnya $b$.",
+            "nextId": "t12",
+            "insight": "Di cabang kanan tidak ada $b$; yang ada $c$. $\\mathbb{F}\\psi(b)$ di cabang kanan tidak bertabrakan dengan $\\mathbb{T}\\psi(c)$. Term untuk $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ dipilih per cabang, sesuai apa yang ada di cabang itu."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini tahu cara bekerja dengan kuantor dalam tablo, bukan hanya aturannya. Garap lebih dulu $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$, dengan konstanta yang belum muncul di cabang, termasuk di asumsi. Tunda $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ sampai ada term yang berguna, lalu pilih term yang sudah muncul dan paling mungkin menutup cabang. Jangan centang formula yang digarap dengan kedua aturan itu, sebab mungkin perlu dipakai lagi. Tunda juga percabangan, kecuali bila hanya itu yang tersisa. Semua ini kiat, bukan aturan resmi; yang wajib hanyalah setiap langkah merupakan penerapan aturan yang benar. Bila nanti kau melihat papan pasak di Pondok Kumpul, ingatlah: nama baru untuk yang belum dikenal, dan pesan bagi semua yang tak pernah habis."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Rahmi · Pasak & Logika",
+    "authorHandle": "@rahmi_sinabang",
+    "authorBio": "Kelas sebelas di Sinabang. Pencatat absen latihan evakuasi Bukit Cengkih. Lagi belajar tablo berkuantor, dan ternyata papan pasak di pondok kami sudah lama mengajarkannya.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Tiap bulan aku nyatet absen latihan evakuasi di Bukit Cengkih pakai papan pasak. Minggu ini baru sadar: cara nenekku nyuruh aku gantung pasak itu PERSIS strategi tablo berkuantor. Utas soal URUTAN, karena begitu ada ∀ dan ∃, urutan langkah mulai penting:",
+        "likes": "934",
+        "reposts": "212"
+      },
+      {
+        "index": 2,
+        "text": "1/ Ingat dulu: ada dua jenis aturan kuantor. T∃ dan F∀ wajib pakai konstanta BARU, yang belum muncul di cabang di atasnya (syarat variabel eigen). T∀ dan F∃ boleh pakai term apa aja. Di papan: pasak polos dari keranjang vs pasak yang udah tergantung.",
+        "formula": "\\mathbb{T}{\\exists},\\, \\mathbb{F}{\\forall}: \\text{konstanta baru} \\qquad \\mathbb{T}{\\forall},\\, \\mathbb{F}{\\exists}: \\text{term apa saja}",
+        "likes": "512",
+        "reposts": "98"
+      },
+      {
+        "index": 3,
+        "text": "2/ Kiat #1 dari buku: kerjain yang butuh nama baru DULUAN. Contoh: buktiin “kalau ada yang belum sampai, berarti nggak semua sudah sampai”. Andaikan salah, pecah →, terus langsung kasih nama baru ke si “yang belum sampai”. Aku namain dia Si Anu.",
+        "formula": "\\mathbb{T}\\exists x\\,\\lnot\\varphi(x) \\;\\leadsto\\; \\mathbb{T}\\lnot\\varphi(a)",
+        "likes": "467",
+        "reposts": "81",
+        "reply": {
+          "handle": "@fadli_menara_nandong",
+          "displayName": "Bang Fadli",
+          "time": "4 jam lalu",
+          "text": "Dan hampir aja dia pakai pasak Pak Usman. Untung nenek sigap. Pak Usman udah di pondok dari tadi, btw."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Baru setelah itu “semua sudah sampai” dipakai buat Si Anu. Muncul T φ(a), padahal udah ada F φ(a). TUTUP. Kalau urutannya dibalik (∀ dulu pakai a), T∃ nggak boleh pakai a lagi, harus nama baru lain, terus ∀ dipakai dua kali. Tetap tutup, tapi lebih panjang. (Ini hitunganku sendiri, bukan dari buku.)",
+        "formula": "\\mathbb{T}\\forall x\\,\\varphi(x) \\;\\leadsto\\; \\mathbb{T}\\varphi(a) \\quad \\text{vs} \\quad \\mathbb{F}\\varphi(a) \\;\\;\\otimes",
+        "likes": "388",
+        "reposts": "64"
+      },
+      {
+        "index": 5,
+        "text": "4/ Jebakan: konstanta yang udah ada di ASUMSI juga nggak boleh jadi variabel eigen. Contoh 2 asumsinya nyebut b (di kampungku: Bukit Cengkih). Jadi T∃ harus pakai a, bukan b. Bukit nggak bisa jadi “warga yang dengar sirene”.",
+        "formula": "\\mathbb{T}\\exists x\\,(\\varphi(x) \\land \\psi(x)) \\;\\leadsto\\; \\mathbb{T}(\\varphi(a) \\land \\psi(a)), \\quad a \\neq b",
+        "likes": "401",
+        "reposts": "73"
+      },
+      {
+        "index": 6,
+        "text": "5/ Kiat #2: buat T∀ dan F∃, pilih term yang UDAH ADA dan paling mungkin nutup cabang. Kiat #3: baris T∀ dan F∃ JANGAN dicentang, karena mungkin dipakai lagi dengan term lain. Di papan: tali “semua” nggak pernah dapat kuncup cengkih.",
+        "formula": "1.\\;\\mathbb{F}\\exists x\\,\\chi(x,b) \\;\\;\\; 3.\\;\\mathbb{T}\\forall x\\,(\\psi(x) \\to \\chi(x,b)) \\;\\;(\\text{tanpa } \\checkmark)",
+        "likes": "356",
+        "reposts": "59",
+        "reply": {
+          "handle": "@nek_halimah_nandong",
+          "displayName": "Nek Halimah",
+          "time": "3 jam lalu",
+          "text": "Seperti smong, Nak. Pesan untuk semua orang tidak pernah selesai dipakai."
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Kiat #4: tunda aturan yang bikin cabang. TAPI kalau yang tersisa cuma aturan ∀/∃ yang belum punya term berguna, ya cabangin aja. Contoh 3: setelah dicabang, kiri dapat variabel eigen b, kanan dapat c, baru ∀ dipakai buat b dan ∃ buat c. Dua-duanya tutup.",
+        "formula": "\\mathbb{F}\\varphi(b),\\, \\mathbb{T}\\varphi(b) \\;\\otimes \\quad\\mid\\quad \\mathbb{T}\\psi(c),\\, \\mathbb{F}\\psi(c) \\;\\otimes",
+        "likes": "429",
+        "reposts": "77"
+      },
+      {
+        "index": 8,
+        "text": "7/ Ringkasnya: nama baru dulu, “semua” belakangan pakai nama yang udah ada, “semua” jangan dicentang, cabang paling akhir. Ini semua KIAT, bukan aturan wajib. Yang wajib cuma: tiap langkah harus penerapan aturan yang benar. Besok kerjain 9 soal latihan. Yang terakhir katanya butuh F∃ dua kali. Doakan.",
+        "formula": "\\mathbb{F}\\exists x\\,(\\varphi(x) \\to \\forall y\\,\\varphi(y))",
+        "likes": "611",
+        "reposts": "118"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari Pondok Kumpul di Bukit Cengkih, Pulau Simeulue.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Kepada yang belum kau kenal, berikan nama baru; jangan pinjamkan nama yang sudah punya cerita.",
+        "resonance": "$\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ memakai konstanta yang belum muncul di cabang: syarat variabel eigen."
+      },
+      {
+        "number": "02",
+        "text": "Beri nama selagi jalan masih sepi dari nama.",
+        "resonance": "Aturan bersyarat variabel eigen sebaiknya diterapkan lebih dulu; dalam tablo jadi mereka berada lebih tinggi."
+      },
+      {
+        "number": "03",
+        "text": "Nama yang tertulis di gerbang pun sudah tidak baru lagi.",
+        "resonance": "Konstanta yang muncul di asumsi, seperti $b$ dalam Contoh 2, tidak boleh menjadi variabel eigen."
+      },
+      {
+        "number": "04",
+        "text": "Pesan bagi semua tidak memilih orang, tetapi pilihlah orang yang sedang dibicarakan.",
+        "resonance": "$\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ boleh memakai term apa saja; pilih yang sudah muncul dan paling mungkin menutup cabang."
+      },
+      {
+        "number": "05",
+        "text": "Yang berlaku bagi semua tidak pernah selesai dipakai.",
+        "resonance": "Formula bertanda yang digarap dengan $\\mathbb{T}{\\forall}$ atau $\\mathbb{F}{\\exists}$ tidak dicentang."
+      },
+      {
+        "number": "06",
+        "text": "Simpan pesan bagi semua sampai ada nama yang memerlukannya.",
+        "resonance": "Tunda aturan kuantor tanpa syarat variabel eigen sampai diperlukan."
+      },
+      {
+        "number": "07",
+        "text": "Jangan memisahkan rombongan sebelum jalan lain habis.",
+        "resonance": "Tunda aturan yang mencabangkan; dalam Contoh 3 percabangan dikerjakan karena hanya itu yang bisa memunculkan variabel eigen."
+      },
+      {
+        "number": "08",
+        "text": "Setiap belahan jalan berhak atas nama barunya sendiri.",
+        "resonance": "Di Contoh 3, cabang kiri memakai variabel eigen $b$ dan cabang kanan $c$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Pasak yang Belum Bernama",
+    "subtitle": "Catatan batin Nek Halimah, penembang nandong di Teluk Sinabang, dari pagi latihan di Pondok Kumpul sampai malam ketika listrik padam dan cucunya menggantung pasak di bawah cahaya senter.",
+    "paragraphs": [
+      "Napasku sudah tidak sepanjang dulu, undakan ke Bukit Cengkih rasanya bertambah setiap bulan, padahal Fadli bilang jumlahnya tetap empat puluh dua, anak itu menghitungnya sendiri waktu memasang pegangan bambu, dan di atas sana Rahmi sudah berdiri di depan papan pasak dengan buku di tangan, wajahnya serius seperti ibunya dulu waktu menghitung timbangan cengkih, dan aku duduk di tikar pandan mengipasi diri dengan kipas anyaman, mendengar sirene terakhir mereda, mendengar suaraku sendiri dari pengeras suara menara, aneh rasanya mendengar nandong yang kunyanyikan tiga tahun lalu, suaraku masih lebih muda di rekaman itu, dan Fadli datang membawa kabar lucu, kalau ada yang belum sampai berarti tidak semua sudah sampai, ya tentu saja, tapi biar saja, tangan anak itu harus hafal urutannya sebelum kepalanya sempat ragu, seperti kaki yang hafal jalan ke bukit sebelum telinga sempat bertanya kenapa.",
+      "Dan tangannya langsung meraih pasak tanduk kerbau, pasak Usman, kupegang pergelangannya, pelan saja, anak ini tidak salah niat, ia hanya tergesa, semua orang di kampung ini tahu Usman selalu paling akhir, tapi tahu kebiasaan bukan berarti tahu kejadian, dulu ibuku bercerita tentang orang-orang yang menunggu sanak saudaranya di pantai karena yakin tahu di mana mereka, yakin itu yang membuat orang terlambat, maka kubilang, kita tidak tahu siapa dia, ambil pasak polos, beri ia nama yang belum pernah dipakai di jalur ini, dan ia mengambil pasak bintang laut, Si Anu, katanya, dan aku tertawa karena nama itu tepat sekali, nama untuk seseorang yang ada tetapi belum kita kenal, lalu tali semua sudah sampai ia pakai untuk Si Anu, dan emas dan nila menggantung di pasak yang sama, Fadli mengikat pita merah, dan anak itu sudah memegang kuncup cengkih untuk tali semua, tidak, Nak, yang itu jangan, yang itu belum habis.",
+      "Malam ini listrik padam lagi dan aku menembangkan tiga kabar yang tak mungkin bersama, semua ikut latihan, kalau semua ikut ada yang menabuh, tak ada yang menabuh, sengaja menggoda, dan anak itu mengambil senter dan mengajakku naik lagi, empat puluh dua undakan dalam gelap, kerbau melenguh di kebun, jangkrik di mana-mana, dan di pondok ia berhenti di depan papan dan bertanya kenapa harus membelah jalur padahal disuruh menunda, dan aku tertawa sampai terbatuk karena begitulah hidup, kita menunda memisahkan rombongan sampai tak ada pilihan lain, lalu kita berpisah, dan di setiap jalan masing-masing kita bertemu orang yang belum kita kenal, penyu di satu jalur, celepuk di jalur lain, dan pesan yang sama mengikuti kita ke dua jalan itu, smong, pesan nenekku dan ibuku, yang tidak pernah selesai dipakai, yang tidak boleh kita ikat dengan cengkih seakan-akan sudah tamat, karena besok ada anak baru yang lahir di kampung ini, dan pesan itu harus sampai juga kepadanya."
+    ]
+  },
+  "song": {
+    "title": "Pasak Polos, Pesan untuk Semua",
+    "artist": "Sanggar Nandong Teluk Sinabang",
+    "album": "Almanak Tablo Orde Pertama · Lagu Keenam",
+    "tempo": "76 BPM · Irama nandong",
+    "keySignature": "A Minor",
+    "coverImage": "/images/derivasi-berkuantor-tablo-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ada yang belum tiba di bukit,",
+          "Jangan kau tunjuk walau sedikit,",
+          "Ambil pasak dari keranjang,",
+          "Nama baru untuk yang datang."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pasak polos lebih dahulu,",
+          "Pesan semua menyusul selalu,",
+          "Tali semua tak diberi cengkih,",
+          "Besok dipakai, hari ini masih."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Nama di gerbang sudah terpasang,",
+          "Bukan untuk yang belum datang,",
+          "Pilih nama yang sedang disebut,",
+          "Jalur tertutup, kabar tersudut."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kalau jalan harus berpisah,",
+          "Tunda dulu, jangan resah,",
+          "Penyu di kebun, celepuk di menara,",
+          "Dua nama baru, pita silang di sana."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Laut surut jangan menunggu,",
+          "Naik ke bukit, pesan nenekku,",
+          "Pesan yang sama untuk semua,",
+          "Tak pernah habis, dari dulu sampai nanti jua."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Pita silang di setiap jalan,", "Kabar yang pasti pulang perlahan."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama nandong Simeulue: lantunan bertutur yang panjang dan berayun, dengan tabuhan kedang yang menjaga denyut dan gesekan biola yang mengisi jeda antarbaris. Kedang menandai setiap pasak polos yang diambil dari keranjang, sedangkan biola memanjang setiap kali pesan untuk semua dipakai lagi. Bait pertama mengikuti contoh pertama naskah: saksi yang belum dikenal diberi konstanta baru. Reff memuat dua gagasan utama topik ini: aturan bersyarat variabel eigen lebih dulu, dan formula universal yang tidak dicentang karena mungkin dipakai lagi. Bait kedua adalah contoh kedua: konstanta b yang sudah ada di asumsi tidak boleh menjadi variabel eigen, dan term yang dipilih adalah yang sedang dibicarakan. Bait ketiga adalah contoh ketiga: percabangan yang ditunda, lalu dua variabel eigen di dua cabang. Bridge menyambungkan aturan universal dengan pesan smong yang diwariskan lewat nandong. Lagu dan liriknya karangan baru, bukan nandong tradisional."
+  },
+  "guidedImagery": {
+    "title": "Mendaki ke Pondok Kumpul",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan mendaki setapak berundak di antara pohon cengkih di Pulau Simeulue, sampai ke sebuah pondok di puncak bukit tempat sebuah papan pasak menunggu. Bernapaslah pelan, seirama langkah yang tidak tergesa.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Setapak di Antara Cengkih",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu di kaki bukit pada pagi yang cerah. Di belakangmu teluk tenang, perahu-perahu lobster tertambat, dan kuncup cengkih dijemur di atas terpal di halaman rumah panggung. Di depanmu setapak berundak mendaki di antara pohon cengkih yang daunnya mengilap. Di puncak terlihat atap sebuah pondok dan sebuah menara kayu yang tinggi.",
+        "sensoryCue": "Hirup harum cengkih yang hangat, dan rasakan undakan tanah di bawah kakimu.",
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Tablo berkuantor yang belum dimulai: asumsi menunggu ditulis di puncak"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Pasak dari Keranjang",
+        "durationSeconds": 35,
+        "prompt": "Di dalam pondok tergantung papan kayu tua berlubang-lubang, dan di bawahnya ada keranjang pandan berisi pasak-pasak polos. Seseorang membisikkan kabar: ada yang belum tiba. Kau tidak tahu siapa. Ulurkan tanganmu ke keranjang, ambil satu pasak yang belum pernah tergantung, dan gantungkan di papan. Itulah nama untuk dia yang belum kau kenal.",
+        "sensoryCue": "Rasakan permukaan pasak yang halus dan ukirannya yang belum pernah disentuh orang lain.",
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/section-pasak-baru.webp",
+        "conceptAnchor": "Aturan $\\mathbb{T}{\\exists}$ dengan variabel eigen yang belum muncul di cabang"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Tali yang Tak Diberi Cengkih",
+        "durationSeconds": 40,
+        "prompt": "Sekarang lihat seutas tali emas panjang yang membawa pesan untuk semua orang. Tali itu menjuntai melewati pasak demi pasak, termasuk pasak yang baru kau gantung. Tali-tali pendek di sekitarnya sudah berhias kuncup cengkih kering, tanda selesai. Tali panjang itu sengaja dibiarkan polos, siap untuk pasak berikutnya.",
+        "sensoryCue": "Rasakan ketenangan karena sebuah pesan tidak harus selesai hari ini.",
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/section-tanpa-centang.webp",
+        "conceptAnchor": "$\\mathbb{T}{\\forall}$ diterapkan dengan term yang sudah ada, dan formulanya tidak dicentang"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Jalan yang Terbelah",
+        "durationSeconds": 40,
+        "prompt": "Keluar dari pondok, kau melihat setapak terbelah dua di bawah pohon cengkih: satu menuju kebun, satu menuju menara. Di setiap persimpangan tergantung satu pasak baru yang berbeda. Kau menunda memilih jalan selama mungkin, dan ketika akhirnya harus berpisah, kau tahu setiap jalan membawa nama barunya sendiri dan pesan yang sama untuk semua.",
+        "sensoryCue": "Rasakan perhatianmu terbagi dua dengan tenang, seperti angin yang menyusup ke dua sisi bukit.",
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/section-dua-cabang.webp",
+        "conceptAnchor": "Percabangan yang ditunda, lalu variabel eigen $b$ dan $c$ di dua cabang"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Pita di Setiap Jalan",
+        "durationSeconds": 45,
+        "prompt": "Kini malam, dan kau berdiri di persimpangan dengan cahaya senter. Di kedua jalan sudah terikat pita kain merah yang menyilang. Tak ada lagi jalan yang terbuka. Rasakan bahwa kabar-kabar yang tadi tampak masuk akal ternyata tak mungkin berlaku bersama di mana pun. Dari bawah terdengar ombak teluk yang tenang dan lenguh kerbau di kebun.",
+        "sensoryCue": "Hembuskan napas panjang, seperti seseorang yang akhirnya duduk di puncak bukit sesudah semua orang tiba.",
+        "image": "/images/derivasi-berkuantor-tablo-orde-pertama/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Tablo tertutup: setiap cabang memuat $\\mathbb{T}\\theta$ dan $\\mathbb{F}\\theta$ untuk suatu kalimat $\\theta$"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul ketika orang mulai menyusun tablo yang memuat kuantor: aturan mana yang lebih dulu, konstanta mana yang boleh dipakai, term mana yang sebaiknya dipilih, kapan boleh mencentang, dan apa yang berubah dibandingkan tablo tanpa kuantor. Jawaban yang memuat hal di luar naskah ditandai sebagai pengayaan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa isi bagian ini, kalau tidak ada aturan baru?",
+        "answer": "Tiga contoh tablo yang memuat kuantor, dikerjakan langkah demi langkah, beserta kiat mengatur urutan langkah agar syarat variabel eigen tidak dilanggar: dahulukan aturan bersyarat variabel eigen, pilih term yang sudah muncul untuk $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$, jangan centang formula yang digarap dengan kedua aturan itu, dan tunda percabangan. Bagian ini ditutup dengan sembilan soal latihan."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa yang berbeda dari menyusun tablo tanpa kuantor?",
+        "answer": "Pada tablo tanpa kuantor, urutan penerapan aturan hanya memengaruhi bentuk dan ukuran pohon. Dengan kuantor ada syarat variabel eigen: konstanta untuk $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ harus belum muncul di cabang di atasnya. Makin banyak langkah yang sudah diambil, makin banyak konstanta yang sudah muncul. Karena itu urutan perlu diatur, dan kadang aturan yang sama harus diterapkan lebih dari sekali."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Aturan mana yang terkena syarat variabel eigen?",
+        "answer": "Hanya dua: $\\mathbb{T}{\\exists}$, yang dari $\\mathbb{T}\\exists x\\,\\varphi(x)$ memberi $\\mathbb{T}\\varphi(a)$, dan $\\mathbb{F}{\\forall}$, yang dari $\\mathbb{F}\\forall x\\,\\varphi(x)$ memberi $\\mathbb{F}\\varphi(a)$. Dalam keduanya, $a$ harus konstanta yang tidak muncul di mana pun pada cabang di atas inferensi itu.",
+        "formula": "\\dfrac{\\mathbb{T}\\exists x\\,\\varphi(x)}{\\mathbb{T}\\varphi(a)} \\qquad \\dfrac{\\mathbb{F}\\forall x\\,\\varphi(x)}{\\mathbb{F}\\varphi(a)}"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa pedoman utama yang diberikan naskah?",
+        "answer": "Secara umum, ada gunanya mengurus lebih dulu aturan yang terkena syarat variabel eigen. Dalam tablo yang sudah jadi, aturan-aturan itu akan berada lebih tinggi. Akibatnya: tunda penerapan aturan kuantor yang tidak bersyarat variabel eigen sampai diperlukan. Naskah juga menyarankan menunda aturan yang membelah cabang."
+      },
+      {
+        "id": "faq-5",
+        "category": "Analogi",
+        "question": "Apa padanan pasak polos dan pasak yang sudah tergantung dalam cerita?",
+        "answer": "Pasak yang sudah tergantung di papan adalah konstanta yang sudah muncul di cabang, termasuk di asumsi. Pasak polos dari keranjang adalah konstanta baru yang belum muncul, dan hanya pasak seperti itu yang boleh dipakai untuk $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$. Aturan semua, $\\mathbb{T}{\\forall}$, dan aturan tidak ada, $\\mathbb{F}{\\exists}$, boleh dipakai untuk pasak mana saja."
+      },
+      {
+        "id": "faq-6",
+        "category": "Analogi",
+        "question": "Mengapa Nek Halimah melarang Rahmi memakai pasak Pak Usman?",
+        "answer": "Karena kabarnya hanya mengatakan ada seseorang yang belum sampai, tanpa menyebut siapa. Menggantungkan kabar itu di pasak Pak Usman berarti menambahkan keterangan yang tidak kita miliki, yaitu bahwa orang itu Pak Usman. Dalam tablo, memakai konstanta yang sudah muncul untuk $\\mathbb{T}{\\exists}$ diam-diam menyamakan saksi yang tak dikenal dengan objek yang sudah dibicarakan, dan itulah yang dicegah syarat variabel eigen."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\varphi(a)$ dalam tablo ini?",
+        "answer": "Bila $\\varphi(x)$ adalah formula dengan variabel bebas $x$, maka $\\varphi(t)$ adalah singkatan untuk $\\varphi[t/x]$: hasil mengganti setiap kemunculan bebas $x$ dengan term $t$. Jadi $\\varphi(a)$ adalah $\\varphi$ dengan $x$ diganti konstanta $a$. Naskah menulis formula ini dengan huruf $A$, $B$, $C$; di sini kita memakai $\\varphi$, $\\psi$, $\\chi$.",
+        "formula": "\\varphi(t) \\;=\\; \\varphi[t/x]"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana cara membaca keterangan seperti $\\mathbb{T}{\\exists}\\;2$?",
+        "answer": "Keterangan di kanan setiap baris menyebut aturan yang dipakai dan nomor baris tempat aturan itu diterapkan. $\\mathbb{T}{\\exists}\\;2$ berarti baris ini dihasilkan dengan menerapkan $\\mathbb{T}{\\exists}$ pada formula bertanda di baris 2. Asumsi diberi keterangan asumsi."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu term tertutup, dan mengapa disebut-sebut?",
+        "answer": "Term tertutup adalah term yang tidak memuat variabel, misalnya konstanta $a$ atau $f(b)$. Aturan $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ mengisi variabel dengan term tertutup $t$ apa saja, sehingga hasilnya tetap kalimat. Dalam ketiga contoh naskah, term yang dipakai selalu konstanta."
+      },
+      {
+        "id": "faq-10",
+        "category": "Notasi & Rumus",
+        "question": "Dalam Contoh 2, apa arti $b$ di $\\chi(x,b)$?",
+        "answer": "$b$ adalah konstanta yang sudah muncul di asumsi, dan $\\chi(x,b)$ formula dengan variabel bebas $x$ yang juga menyebut $b$. Karena $b$ sudah ada di cabang sejak baris 1, $b$ tidak boleh menjadi variabel eigen untuk $\\mathbb{T}{\\exists}$ pada baris 2; naskah memakai $a$. Tetapi $b$ tetap boleh dipakai sebagai term untuk $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$.",
+        "formula": "\\mathbb{F}\\exists x\\,\\chi(x,b) \\;\\leadsto\\; \\mathbb{F}\\chi(a,b)"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah konstanta yang ada di asumsi dipakai sebagai variabel eigen, asal tidak ada di formula yang sedang digarap?",
+        "answer": "Tidak. Syarat variabel eigen melarang konstanta yang muncul di mana pun pada cabang di atas inferensi, termasuk di asumsi lain. Dalam Contoh 2, $b$ tidak muncul dalam $\\exists x\\,(\\varphi(x) \\land \\psi(x))$, tetapi muncul di baris 1 dan 3, jadi tidak boleh dipakai."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Saya mencentang baris $\\mathbb{T}\\forall x\\,\\varphi(x)$ sesudah memakainya sekali. Salahkah?",
+        "answer": "Centang hanyalah alat bantu, jadi tablonya tidak menjadi salah. Tetapi naskah sengaja tidak mencentang baris semacam itu, karena mungkin kita perlu memakainya lagi dengan term lain. Mencentangnya bisa membuat kita lupa bahwa baris itu masih bisa menutup cabang ketika term baru muncul."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Untuk $\\mathbb{T}{\\forall}$, apakah saya juga harus memakai konstanta baru?",
+        "answer": "Tidak. $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ tidak punya syarat variabel eigen; term tertutup apa pun boleh dipakai. Justru biasanya kita memilih term yang sudah muncul di tablo, karena term baru tidak berhubungan dengan apa pun dan jarang menutup cabang."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apa yang terjadi kalau saya menerapkan $\\mathbb{T}{\\forall}$ dulu, baru $\\mathbb{T}{\\exists}$?",
+        "answer": "Pengayaan, bukan dari naskah: tablonya biasanya masih bisa ditutup, tetapi lebih panjang. Pada Contoh 1, kalau $\\mathbb{T}{\\forall}$ dipakai lebih dulu dengan $a$, maka $\\mathbb{T}{\\exists}$ tidak boleh lagi memakai $a$ dan harus memakai, misalnya, $b$. Sesudah itu $\\mathbb{T}{\\forall}$ harus diterapkan sekali lagi dengan $b$. Yang tidak boleh sama sekali adalah tetap memakai $a$ untuk $\\mathbb{T}{\\exists}$.",
+        "formula": "\\mathbb{T}\\varphi(a),\\; \\mathbb{T}\\lnot\\varphi(b),\\; \\mathbb{F}\\varphi(b),\\; \\mathbb{T}\\varphi(b) \\;\\otimes"
+      },
+      {
+        "id": "faq-15",
+        "category": "Jebakan Umum",
+        "question": "Kalau naskah menyuruh menunda percabangan, mengapa di Contoh 3 percabangan dikerjakan sebelum $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$?",
+        "answer": "Karena pedoman lain lebih mendesak: aturan kuantor tanpa syarat variabel eigen ditunda sampai diperlukan. Sesudah $\\mathbb{T}{\\lnot}$ pada baris 3, yang tersisa hanya $\\mathbb{T}{\\forall}$ pada baris 1, $\\mathbb{F}{\\exists}$ pada baris 4, dan $\\mathbb{T}{\\to}$ pada baris 2. Naskah memilih $\\mathbb{T}{\\to}$, dan kedua hasilnya menuntut aturan bersyarat variabel eigen yang memunculkan term-term yang dibutuhkan baris 1 dan 4."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa naskah memakai $b$ dan $c$ di dua cabang Contoh 3? Bolehkah satu konstanta untuk keduanya?",
+        "answer": "Syarat variabel eigen hanya menyangkut cabang di atas inferensi. Cabang kiri dan cabang kanan tidak saling memuat, jadi konstanta yang sama sebenarnya memenuhi syarat di kedua cabang. Ini kesimpulan dari bunyi aturannya, bukan pernyataan naskah. Naskah memakai $b$ dan $c$, yang membuat tablo lebih mudah dibaca; asumsi tidak memuat konstanta apa pun, jadi $a$ pun sebenarnya boleh."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Kapan sebuah aturan kuantor perlu diterapkan lebih dari sekali?",
+        "answer": "Naskah menyebut bahwa dalam sebagian kasus kita bahkan harus menerapkan $\\mathbb{T}{\\forall}$ atau $\\mathbb{F}{\\exists}$ beberapa kali dengan term berbeda. Contohnya soal latihan $\\mathbb{F}\\exists x\\,(\\varphi(x) \\to \\forall y\\,\\varphi(y))$: $\\mathbb{F}{\\exists}$ dipakai dulu dengan suatu term, lalu sesudah $\\mathbb{F}{\\forall}$ memunculkan variabel eigen baru, $\\mathbb{F}{\\exists}$ dipakai lagi dengan variabel eigen itu.",
+        "formula": "\\mathbb{F}\\exists x\\,(\\varphi(x) \\to \\forall y\\,\\varphi(y)) \\;\\leadsto\\; \\mathbb{F}(\\varphi(a) \\to \\forall y\\,\\varphi(y)),\\; \\dots,\\; \\mathbb{F}(\\varphi(b) \\to \\forall y\\,\\varphi(y))"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah kiat-kiat ini bagian dari definisi tablo?",
+        "answer": "Tidak. Definisi tablo hanya menuntut bahwa setiap formula bertanda selain asumsi dihasilkan oleh penerapan aturan yang benar pada cabang di atasnya. Kiat-kiat di bagian ini membantu menemukan tablo tertutup dan menghindari penerapan yang melanggar syarat variabel eigen, tetapi tablo yang disusun dengan urutan lain tetap sah selama setiap langkahnya benar."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa yang ditunjukkan oleh tablo tertutup untuk Contoh 2 dan 3?",
+        "answer": "Secara intuitif, tablo tertutup menggugurkan semua kemungkinan membuat setiap asumsi bertanda $\\mathbb{T}$ benar dan setiap asumsi bertanda $\\mathbb{F}$ salah sekaligus. Untuk Contoh 2, berarti tak ada struktur yang membuat $\\exists x\\,(\\varphi(x) \\land \\psi(x))$ dan $\\forall x\\,(\\psi(x) \\to \\chi(x,b))$ benar sementara $\\exists x\\,\\chi(x,b)$ salah. Jaminan resminya adalah teorema kesehatan, di bagian lain bab ini."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Bagaimana mengerjakan soal latihan yang mirip paradoks Russell?",
+        "answer": "Pengayaan, contoh jalan keluar: dari $\\mathbb{F}\\lnot\\exists x\\,\\forall y\\,(\\dots)$ peroleh $\\mathbb{T}\\exists x\\,\\forall y\\,(\\dots)$, lalu dengan $\\mathbb{T}{\\exists}$ beri saksi nama baru $a$. Kuncinya adalah memakai $\\mathbb{T}{\\forall}$ dengan term $a$ itu sendiri, sehingga muncul $\\mathbb{T}((\\varphi(a,a) \\to \\lnot\\varphi(a,a)) \\land (\\lnot\\varphi(a,a) \\to \\varphi(a,a)))$. Sesudah $\\mathbb{T}{\\land}$, dua kali $\\mathbb{T}{\\to}$, dan aturan negasi seperlunya, setiap cabang memuat $\\mathbb{T}\\varphi(a,a)$ dan $\\mathbb{F}\\varphi(a,a)$.",
+        "formula": "\\mathbb{T}\\forall y\\,(\\dots) \\;\\leadsto\\; y := a"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang tablo yang memuat kuantor: pedoman mendahulukan aturan bersyarat variabel eigen, tablo tertutup untuk $\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)$, tablo tertutup untuk himpunan $\\{\\mathbb{F}\\exists x\\,\\chi(x,b),\\; \\mathbb{T}\\exists x\\,(\\varphi(x) \\land \\psi(x)),\\; \\mathbb{T}\\forall x\\,(\\psi(x) \\to \\chi(x,b))\\}$, tablo tertutup untuk himpunan $\\{\\mathbb{T}\\forall x\\,\\varphi(x),\\; \\mathbb{T}(\\forall x\\,\\varphi(x) \\to \\exists y\\,\\psi(y)),\\; \\mathbb{T}\\lnot\\exists y\\,\\psi(y)\\}$, dan dua kelompok soal latihan. Naskah menulis formula dengan huruf $A$, $B$, $C$; di sini ditulis $\\varphi$, $\\psi$, $\\chi$, dan konstanta tetap $a$, $b$, $c$. Tabel tablo ditulis dalam bentuk baris bernomor, dengan cabang sebagai kolom. Sesudahnya ada catatan tambahan yang ditandai: pengingat dua jenis aturan kuantor, akibat membalik urutan, centang dalam tablo berkuantor, konstanta yang sama di dua cabang, contoh jawaban beberapa latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Tablo dengan Kuantor",
+        "body": "Bagian ini memperlihatkan cara menemukan tablo tertutup bila kalimat-kalimatnya memuat kuantor. Ada tiga contoh: sebuah kalimat dengan satu cabang, himpunan tiga asumsi dengan dua cabang, dan himpunan tiga asumsi lain dengan dua cabang yang masing-masing memerlukan variabel eigennya sendiri. Bagian ditutup dengan dua kelompok soal."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1: Tablo Tertutup untuk $\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)$",
+        "body": "Ketika berurusan dengan kuantor, kita harus memastikan tidak melanggar syarat variabel eigen, dan kadang ini menuntut kita mengotak-atik urutan penerapan beberapa inferensi. Secara umum, ada gunanya mengurus lebih dulu aturan yang terkena syarat variabel eigen (dalam tablo yang sudah jadi, aturan-aturan itu akan berada lebih tinggi).\nMari kita lihat bagaimana menyusun tablo untuk kalimat $\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)$. Seperti biasa, kita mulai dengan mencatat asumsinya, $\\mathbb{F}(\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x))$.\nKarena operator utamanya $\\to$, kita menerapkan $\\mathbb{F}{\\to}$ dan memperoleh $\\mathbb{T}\\exists x\\,\\lnot\\varphi(x)$ serta $\\mathbb{F}\\lnot\\forall x\\,\\varphi(x)$.\nBaris berikutnya yang digarap adalah baris 2. Kita memakai $\\mathbb{T}{\\exists}$. Aturan ini menuntut konstanta baru; konstanta mana pun yang tidak muncul dalam $\\varphi(x)$ boleh dipakai, misalnya $a$. Kita memperoleh $\\mathbb{T}\\lnot\\varphi(a)$.\nSekarang kita terapkan $\\mathbb{F}{\\lnot}$ pada baris 3 dan memperoleh $\\mathbb{T}\\forall x\\,\\varphi(x)$.\nKita memperoleh tablo tertutup dengan menerapkan $\\mathbb{T}{\\lnot}$ pada baris 4, lalu $\\mathbb{T}{\\forall}$ pada baris 5.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\big(\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)\\big)\\;\\checkmark & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\exists x\\,\\lnot\\varphi(x)\\;\\checkmark & \\mathbb{F}{\\to}\\;1 \\\\ 3. & \\mathbb{F}\\lnot\\forall x\\,\\varphi(x)\\;\\checkmark & \\mathbb{F}{\\to}\\;1 \\\\ 4. & \\mathbb{T}\\lnot\\varphi(a) & \\mathbb{T}{\\exists}\\;2 \\\\ 5. & \\mathbb{T}\\forall x\\,\\varphi(x) & \\mathbb{F}{\\lnot}\\;3 \\\\ 6. & \\mathbb{F}\\varphi(a) & \\mathbb{T}{\\lnot}\\;4 \\\\ 7. & \\mathbb{T}\\varphi(a) & \\mathbb{T}{\\forall}\\;5 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: Tablo untuk Tiga Asumsi dengan Konstanta $b$",
+        "body": "Mari kita lihat bagaimana menyusun tablo untuk himpunan $\\mathbb{F}\\exists x\\,\\chi(x,b)$, $\\mathbb{T}\\exists x\\,(\\varphi(x) \\land \\psi(x))$, $\\mathbb{T}\\forall x\\,(\\psi(x) \\to \\chi(x,b))$. Seperti biasa, kita mulai dengan asumsi-asumsinya.\nKita selalu sebaiknya menerapkan dulu aturan yang bersyarat variabel eigen; dalam kasus ini, itu adalah $\\mathbb{T}{\\exists}$ pada baris 2. Karena asumsi-asumsinya memuat konstanta $b$, kita harus memakai konstanta lain; mari kita pilih $a$ lagi. Kita memperoleh $\\mathbb{T}(\\varphi(a) \\land \\psi(a))$.\nBila sekarang kita menerapkan $\\mathbb{F}{\\exists}$ pada baris 1 atau $\\mathbb{T}{\\forall}$ pada baris 3, kita harus memutuskan term $t$ mana yang menggantikan $x$. Karena aturan-aturan ini tidak punya syarat variabel eigen, kita boleh memilih term apa pun yang kita suka. Dalam sebagian kasus kita bahkan harus menerapkan aturan itu beberapa kali dengan $t$ yang berbeda. Tetapi sebagai pedoman umum, ada gunanya memilih salah satu term yang sudah muncul di tablo, dalam kasus ini $a$ dan $b$, dan di sini kita bisa menduga bahwa $a$ lebih mungkin menghasilkan cabang tertutup. Kita memperoleh $\\mathbb{F}\\chi(a,b)$ dari baris 1 dan $\\mathbb{T}(\\psi(a) \\to \\chi(a,b))$ dari baris 3.\nKita tidak mencentang formula bertanda pada baris 1 dan 3, karena mungkin kita harus memakainya lagi. Sekarang terapkan $\\mathbb{T}{\\land}$ pada baris 4, yang memberi $\\mathbb{T}\\varphi(a)$ dan $\\mathbb{T}\\psi(a)$.\nBila sekarang kita terapkan $\\mathbb{T}{\\to}$ pada baris 6, tablonya tertutup.",
+        "formula": "\\begin{array}{c} \\begin{array}{rll} 1. & \\mathbb{F}\\exists x\\,\\chi(x,b) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\exists x\\,(\\varphi(x) \\land \\psi(x))\\;\\checkmark & \\text{asumsi} \\\\ 3. & \\mathbb{T}\\forall x\\,(\\psi(x) \\to \\chi(x,b)) & \\text{asumsi} \\\\ 4. & \\mathbb{T}(\\varphi(a) \\land \\psi(a))\\;\\checkmark & \\mathbb{T}{\\exists}\\;2 \\\\ 5. & \\mathbb{F}\\chi(a,b) & \\mathbb{F}{\\exists}\\;1 \\\\ 6. & \\mathbb{T}(\\psi(a) \\to \\chi(a,b))\\;\\checkmark & \\mathbb{T}{\\forall}\\;3 \\\\ 7. & \\mathbb{T}\\varphi(a) & \\mathbb{T}{\\land}\\;4 \\\\ 8. & \\mathbb{T}\\psi(a) & \\mathbb{T}{\\land}\\;4 \\end{array} \\\\ \\begin{array}{rll|rll} 9. & \\mathbb{F}\\psi(a) & \\mathbb{T}{\\to}\\;6 & 9. & \\mathbb{T}\\chi(a,b) & \\mathbb{T}{\\to}\\;6 \\\\ & \\otimes & & & \\otimes & \\end{array} \\end{array}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3: Tablo untuk $\\mathbb{T}\\forall x\\,\\varphi(x)$, $\\mathbb{T}(\\forall x\\,\\varphi(x) \\to \\exists y\\,\\psi(y))$, $\\mathbb{T}\\lnot\\exists y\\,\\psi(y)$",
+        "body": "Kita menyusun tablo untuk himpunan $\\mathbb{T}\\forall x\\,\\varphi(x)$, $\\mathbb{T}(\\forall x\\,\\varphi(x) \\to \\exists y\\,\\psi(y))$, $\\mathbb{T}\\lnot\\exists y\\,\\psi(y)$. Seperti biasa, kita mulai dengan menuliskan asumsi-asumsinya.\nKita mulai dengan menerapkan aturan $\\mathbb{T}{\\lnot}$ pada baris 3. Akibat dari pedoman “selalu terapkan aturan bersyarat variabel eigen lebih dulu” adalah “tunda penerapan aturan kuantor tanpa syarat variabel eigen sampai diperlukan”. Tunda juga aturan yang menghasilkan percabangan.\nBaris 4 yang baru menuntut $\\mathbb{F}{\\exists}$, aturan kuantor tanpa syarat variabel eigen. Jadi kita menundanya, dan sebagai gantinya memakai $\\mathbb{T}{\\to}$ pada baris 2.\nKedua formula bertanda yang baru menuntut aturan bersyarat variabel eigen, jadi merekalah yang digarap berikutnya: $\\mathbb{F}{\\forall}$ di cabang kiri memberi $\\mathbb{F}\\varphi(b)$, dan $\\mathbb{T}{\\exists}$ di cabang kanan memberi $\\mathbb{T}\\psi(c)$.\nUntuk menutup cabang-cabangnya, kita harus memakai formula bertanda pada baris 1 dan 4. Aturan yang bersesuaian ($\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$) tidak punya syarat variabel eigen, jadi kita bebas memilih term mana saja yang cocok. Dalam kasus ini, termnya berturut-turut $b$ dan $c$.",
+        "formula": "\\begin{array}{c} \\begin{array}{rll} 1. & \\mathbb{T}\\forall x\\,\\varphi(x) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\big(\\forall x\\,\\varphi(x) \\to \\exists y\\,\\psi(y)\\big)\\;\\checkmark & \\text{asumsi} \\\\ 3. & \\mathbb{T}\\lnot\\exists y\\,\\psi(y)\\;\\checkmark & \\text{asumsi} \\\\ 4. & \\mathbb{F}\\exists y\\,\\psi(y) & \\mathbb{T}{\\lnot}\\;3 \\end{array} \\\\ \\begin{array}{rll|rll} 5. & \\mathbb{F}\\forall x\\,\\varphi(x)\\;\\checkmark & \\mathbb{T}{\\to}\\;2 & 5. & \\mathbb{T}\\exists y\\,\\psi(y)\\;\\checkmark & \\mathbb{T}{\\to}\\;2 \\\\ 6. & \\mathbb{F}\\varphi(b) & \\mathbb{F}{\\forall}\\;5 & 6. & \\mathbb{T}\\psi(c) & \\mathbb{T}{\\exists}\\;5 \\\\ 7. & \\mathbb{T}\\varphi(b) & \\mathbb{T}{\\forall}\\;1 & 7. & \\mathbb{F}\\psi(c) & \\mathbb{F}{\\exists}\\;4 \\\\ & \\otimes & & & \\otimes & \\end{array} \\end{array}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1",
+        "body": "Berikan tablo tertutup untuk soal-soal berikut.\n1. $\\mathbb{F}((\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall z\\,(\\varphi(z) \\land \\psi(z)))$.\n2. $\\mathbb{F}((\\exists x\\,\\varphi(x) \\lor \\exists y\\,\\psi(y)) \\to \\exists z\\,(\\varphi(z) \\lor \\psi(z)))$.\n3. $\\mathbb{T}\\forall x\\,(\\varphi(x) \\to \\psi)$, $\\mathbb{F}(\\exists y\\,\\varphi(y) \\to \\psi)$.\n4. $\\mathbb{T}\\forall x\\,\\lnot\\varphi(x)$, $\\mathbb{F}\\lnot\\exists x\\,\\varphi(x)$.\n5. $\\mathbb{F}(\\lnot\\exists x\\,\\varphi(x) \\to \\forall x\\,\\lnot\\varphi(x))$.\n6. $\\mathbb{F}\\lnot\\exists x\\,\\forall y\\,((\\varphi(x,y) \\to \\lnot\\varphi(y,y)) \\land (\\lnot\\varphi(y,y) \\to \\varphi(x,y)))$.\nDi soal 3, $\\psi$ adalah kalimat yang tidak memuat $x$ atau $y$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2",
+        "body": "Berikan tablo tertutup untuk soal-soal berikut.\n1. $\\mathbb{F}(\\lnot\\forall x\\,\\varphi(x) \\to \\exists x\\,\\lnot\\varphi(x))$.\n2. $\\mathbb{T}(\\forall x\\,\\varphi(x) \\to \\psi)$, $\\mathbb{F}\\exists y\\,(\\varphi(y) \\to \\psi)$.\n3. $\\mathbb{F}\\exists x\\,(\\varphi(x) \\to \\forall y\\,\\varphi(y))$.\nDi soal 2, $\\psi$ adalah kalimat yang tidak memuat $x$ atau $y$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Jenis Aturan Kuantor",
+        "body": "Catatan tambahan, mengulang bagian sebelumnya. Aturan kuantor tablo ada empat. $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ mengisi variabel dengan term tertutup $t$ apa saja, tanpa batasan. $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ mengisinya dengan konstanta $a$ yang tidak boleh muncul di mana pun pada cabang di atas inferensi itu; $a$ disebut variabel eigen inferensi itu, walaupun ia sebuah konstanta, karena alasan sejarah. Syarat itu diperlukan agar sistem tablo sehat. Tanpa syarat itu, tablo berikut akan tertutup untuk $\\exists x\\,\\varphi(x) \\to \\forall x\\,\\varphi(x)$, padahal kalimat itu tidak valid.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}(\\exists x\\,\\varphi(x) \\to \\forall x\\,\\varphi(x)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\exists x\\,\\varphi(x) & \\mathbb{F}{\\to}\\;1 \\\\ 3. & \\mathbb{F}\\forall x\\,\\varphi(x) & \\mathbb{F}{\\to}\\;1 \\\\ 4. & \\mathbb{T}\\varphi(a) & \\mathbb{T}{\\exists}\\;2 \\\\ 5. & \\mathbb{F}\\varphi(a) & \\mathbb{F}{\\forall}\\;3 \\;\\;(\\text{salah: } a \\text{ sudah muncul}) \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Bila Urutan Contoh 1 Dibalik",
+        "body": "Bukan bagian naskah. Untuk melihat mengapa aturan bersyarat variabel eigen sebaiknya didahulukan, garap Contoh 1 dengan urutan lain: sesudah baris 3, terapkan $\\mathbb{F}{\\lnot}$ lalu langsung $\\mathbb{T}{\\forall}$ dengan term $a$. Ketika $\\mathbb{T}{\\exists}$ akhirnya diterapkan pada baris 2, $a$ sudah muncul di cabang, jadi kita harus memakai konstanta lain, misalnya $b$. Sesudah $\\mathbb{T}{\\lnot}$, kita perlu menerapkan $\\mathbb{T}{\\forall}$ sekali lagi, kini dengan $b$. Tablonya tertutup dengan delapan baris, bukan tujuh, dan baris 5 tidak ikut menutup apa pun. Dalam tablo yang lebih panjang, kebiasaan seperti ini bisa membuat kita mengulang banyak pekerjaan.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\big(\\exists x\\,\\lnot\\varphi(x) \\to \\lnot\\forall x\\,\\varphi(x)\\big)\\;\\checkmark & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\exists x\\,\\lnot\\varphi(x)\\;\\checkmark & \\mathbb{F}{\\to}\\;1 \\\\ 3. & \\mathbb{F}\\lnot\\forall x\\,\\varphi(x)\\;\\checkmark & \\mathbb{F}{\\to}\\;1 \\\\ 4. & \\mathbb{T}\\forall x\\,\\varphi(x) & \\mathbb{F}{\\lnot}\\;3 \\\\ 5. & \\mathbb{T}\\varphi(a) & \\mathbb{T}{\\forall}\\;4 \\\\ 6. & \\mathbb{T}\\lnot\\varphi(b)\\;\\checkmark & \\mathbb{T}{\\exists}\\;2 \\\\ 7. & \\mathbb{F}\\varphi(b) & \\mathbb{T}{\\lnot}\\;6 \\\\ 8. & \\mathbb{T}\\varphi(b) & \\mathbb{T}{\\forall}\\;4 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Centang dalam Tablo Berkuantor",
+        "body": "Catatan tambahan. Dalam ketiga contoh, formula bertanda yang aturannya sudah diterapkan di semua cabang terbuka dicentang, kecuali formula yang digarap dengan $\\mathbb{T}{\\forall}$ atau $\\mathbb{F}{\\exists}$. Alasannya diberikan naskah di Contoh 2: kita mungkin harus memakainya lagi. Formula $\\mathbb{T}\\exists x\\,\\varphi(x)$ dan $\\mathbb{F}\\forall x\\,\\varphi(x)$ cukup digarap sekali per cabang, sehingga boleh dicentang. Dalam gambar akhir Contoh 1, naskah tidak menulis centang pada baris 4, $\\mathbb{T}\\lnot\\varphi(a)$, walaupun $\\mathbb{T}{\\lnot}$ sudah diterapkan padanya; karena centang hanya alat bantu dan bukan bagian resmi sintaks tablo, hal ini tidak memengaruhi apa pun, dan tampilan di atas mengikuti naskah.",
+        "formula": "\\checkmark:\\; \\mathbb{T}\\exists,\\; \\mathbb{F}\\forall,\\; \\text{penghubung} \\qquad \\text{tanpa } \\checkmark:\\; \\mathbb{T}\\forall,\\; \\mathbb{F}\\exists"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Konstanta yang Sama di Dua Cabang",
+        "body": "Catatan tambahan, disimpulkan dari bunyi aturan, bukan dari naskah. Syarat variabel eigen menyatakan bahwa konstanta $a$ tidak boleh muncul di cabang di atas inferensi. Pada Contoh 3, cabang kiri dan kanan baru berpisah sesudah baris 4, dan baris 1 sampai 4 tidak memuat konstanta apa pun. Jadi konstanta yang sama, misalnya $b$, sebenarnya memenuhi syarat di kedua cabang. Naskah memilih $b$ dan $c$, yang membuat tablo lebih mudah dibaca dan tidak mengundang salah paham. Yang tetap terlarang adalah memakai di sebuah cabang konstanta yang sudah muncul di cabang itu sendiri."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Contoh Jawaban Latihan 1.1, 1.3, dan 1.4",
+        "body": "Bukan bagian naskah. Soal 1.1: sesudah $\\mathbb{F}{\\to}$, garap dulu $\\mathbb{F}{\\forall}$ dengan konstanta baru $a$, lalu $\\mathbb{T}{\\land}$, baru percabangan $\\mathbb{F}{\\land}$; di setiap cabang, $\\mathbb{T}{\\forall}$ dengan $a$ menutupnya. Soal 1.3: dari $\\mathbb{F}(\\exists y\\,\\varphi(y) \\to \\psi)$ diperoleh $\\mathbb{T}\\exists y\\,\\varphi(y)$ dan $\\mathbb{F}\\psi$; $\\mathbb{T}{\\exists}$ memberi $\\mathbb{T}\\varphi(a)$; $\\mathbb{T}{\\forall}$ pada asumsi pertama dengan $a$ memberi $\\mathbb{T}(\\varphi(a) \\to \\psi)$; $\\mathbb{T}{\\to}$ membelah menjadi $\\mathbb{F}\\varphi(a)$ dan $\\mathbb{T}\\psi$, keduanya tertutup. Soal 1.4: $\\mathbb{F}{\\lnot}$ memberi $\\mathbb{T}\\exists x\\,\\varphi(x)$, $\\mathbb{T}{\\exists}$ memberi $\\mathbb{T}\\varphi(a)$, $\\mathbb{T}{\\forall}$ dengan $a$ memberi $\\mathbb{T}\\lnot\\varphi(a)$, dan $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}\\varphi(a)$. Di bawah ini tablo lengkap soal 1.1.",
+        "formula": "\\begin{array}{c} \\begin{array}{rll} 1. & \\mathbb{F}\\big((\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall z\\,(\\varphi(z) \\land \\psi(z))\\big)\\;\\checkmark & \\text{asumsi} \\\\ 2. & \\mathbb{T}(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y))\\;\\checkmark & \\mathbb{F}{\\to}\\;1 \\\\ 3. & \\mathbb{F}\\forall z\\,(\\varphi(z) \\land \\psi(z))\\;\\checkmark & \\mathbb{F}{\\to}\\;1 \\\\ 4. & \\mathbb{F}(\\varphi(a) \\land \\psi(a))\\;\\checkmark & \\mathbb{F}{\\forall}\\;3 \\\\ 5. & \\mathbb{T}\\forall x\\,\\varphi(x) & \\mathbb{T}{\\land}\\;2 \\\\ 6. & \\mathbb{T}\\forall y\\,\\psi(y) & \\mathbb{T}{\\land}\\;2 \\end{array} \\\\ \\begin{array}{rll|rll} 7. & \\mathbb{F}\\varphi(a) & \\mathbb{F}{\\land}\\;4 & 7. & \\mathbb{F}\\psi(a) & \\mathbb{F}{\\land}\\;4 \\\\ 8. & \\mathbb{T}\\varphi(a) & \\mathbb{T}{\\forall}\\;5 & 8. & \\mathbb{T}\\psi(a) & \\mathbb{T}{\\forall}\\;6 \\\\ & \\otimes & & & \\otimes & \\end{array} \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Contoh Jawaban Latihan 2.1 dan 2.3",
+        "body": "Bukan bagian naskah. Soal 2.1: sesudah $\\mathbb{F}{\\to}$ dan $\\mathbb{T}{\\lnot}$ muncul $\\mathbb{F}\\forall x\\,\\varphi(x)$; garap dulu $\\mathbb{F}{\\forall}$ dengan konstanta baru $a$, baru $\\mathbb{F}{\\exists}$ pada $\\mathbb{F}\\exists x\\,\\lnot\\varphi(x)$ dengan term $a$. Soal 2.3 menarik karena tidak ada aturan bersyarat variabel eigen yang bisa diterapkan di awal. Kita terpaksa memulai dengan $\\mathbb{F}{\\exists}$, dengan term apa saja, misalnya konstanta $a$. Sesudah $\\mathbb{F}{\\to}$ muncul $\\mathbb{F}\\forall y\\,\\varphi(y)$, dan $\\mathbb{F}{\\forall}$ harus memakai konstanta baru $b \\neq a$. Cabangnya belum tertutup: yang ada $\\mathbb{T}\\varphi(a)$ dan $\\mathbb{F}\\varphi(b)$. Di sinilah baris 1, yang sengaja tidak dicentang, dipakai lagi: $\\mathbb{F}{\\exists}$ dengan term $b$, lalu $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}\\varphi(b)$, dan cabang tertutup.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\exists x\\,(\\varphi(x) \\to \\forall y\\,\\varphi(y)) & \\text{asumsi} \\\\ 2. & \\mathbb{F}(\\varphi(a) \\to \\forall y\\,\\varphi(y))\\;\\checkmark & \\mathbb{F}{\\exists}\\;1 \\\\ 3. & \\mathbb{T}\\varphi(a) & \\mathbb{F}{\\to}\\;2 \\\\ 4. & \\mathbb{F}\\forall y\\,\\varphi(y)\\;\\checkmark & \\mathbb{F}{\\to}\\;2 \\\\ 5. & \\mathbb{F}\\varphi(b) & \\mathbb{F}{\\forall}\\;4 \\\\ 6. & \\mathbb{F}(\\varphi(b) \\to \\forall y\\,\\varphi(y))\\;\\checkmark & \\mathbb{F}{\\exists}\\;1 \\\\ 7. & \\mathbb{T}\\varphi(b) & \\mathbb{F}{\\to}\\;6 \\\\ 8. & \\mathbb{F}\\forall y\\,\\varphi(y) & \\mathbb{F}{\\to}\\;6 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Tablo Bercabang dalam Tampilan Kolom",
+        "body": "Catatan tambahan. Dalam naskah, tablo digambar sebagai pohon yang tumbuh ke bawah. Di sini, bagian sebelum percabangan ditulis sebagai satu daftar bernomor, dan sesudah percabangan setiap cabang ditulis sebagai kolom sendiri, dipisahkan garis tegak. Nomor baris di kedua kolom boleh sama, karena setiap cabang dibaca sendiri-sendiri dari puncak sampai ujungnya. Tanda $\\otimes$ di bawah sebuah kolom berarti cabang itu tertutup."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Tautan: Dari Contoh ke Gagasan Teori Bukti",
+        "body": "Catatan tambahan. Bagian berikutnya memakai tablo tertutup untuk mendefinisikan keterturunan: kalimat $\\varphi$ terturunkan dari himpunan $\\Gamma$, ditulis $\\Gamma \\vdash \\varphi$, bila ada tablo tertutup untuk $\\mathbb{F}\\varphi$ bersama $\\mathbb{T}\\psi_1, \\dots, \\mathbb{T}\\psi_n$ untuk beberapa $\\psi_i \\in \\Gamma$. Contoh 2 dapat dibaca begitu: dari $\\exists x\\,(\\varphi(x) \\land \\psi(x))$ dan $\\forall x\\,(\\psi(x) \\to \\chi(x,b))$ terturunkan $\\exists x\\,\\chi(x,b)$.",
+        "formula": "\\{\\exists x\\,(\\varphi(x) \\land \\psi(x)),\\; \\forall x\\,(\\psi(x) \\to \\chi(x,b))\\} \\vdash \\exists x\\,\\chi(x,b)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Papan Pasak di Bukit Cengkih",
+        "body": "Dalam cerita topik ini, setiap kabar latihan evakuasi digantung sebagai tali di papan pasak: emas untuk mungkin benar, nila untuk mungkin salah. Pasak yang sudah tergantung adalah konstanta yang sudah muncul di cabang; pasak polos dari keranjang adalah variabel eigen. Kabar Bang Fadli, kalau ada warga yang belum sampai maka tidak semua sudah sampai, adalah Contoh 1 dengan $\\varphi(x)$ berarti $x$ sudah sampai di bukit; Si Anu adalah $a$. Kabar kedua adalah Contoh 2 dengan $b$ = Bukit Cengkih, $\\varphi(x)$: $x$ tinggal di tepi pantai, $\\psi(x)$: $x$ mendengar sirene, $\\chi(x,b)$: $x$ berlindung di $b$. Pantun Nek Halimah adalah Contoh 3 dengan $\\varphi(x)$: $x$ ikut latihan dan $\\psi(y)$: $y$ menabuh kedang; pasak penyu adalah $b$ dan pasak celepuk adalah $c$. Kuncup cengkih adalah centang, dan pita silang adalah cabang tertutup."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\usetoken{P}{tableau} with Quantifiers}\n\n\\begin{ex}\nWhen dealing with quantifiers, we have to make sure not to violate the\neigenvariable condition, and sometimes this requires us to play around\nwith the order of carrying out certain inferences. In general, it\nhelps to try and take care of rules subject to the eigenvariable\ncondition first (they will be higher up in the finished !!{tableau}).\n\nLet's see how we'd give !!a{tableau} for the !!{sentence}\n$\\lexists[x][\\lnot !A(x)] \\lif \\lnot \\lforall[x][!A(x)]$.\nStarting as usual, we start by recording the assumption,\n\\begin{oltableau}\n[\\sFmla{\\False}{\\lexists[x][\\lnot \\formula{A}(x)]\\lif \\lnot\n    \\lforall[x][\\formula{A}(x)]}, just=\\TAss]\n\\end{oltableau}\nSince the !!{main operator} is $\\lif$, we apply the\n$\\TRule{\\False}{\\lif}$:\n\\begin{oltableau}\n[\\sFmla{\\False}{\\lexists[x][\\lnot \\formula{A}(x)]\\lif \\lnot\n    \\lforall[x][\\formula{A}(x)]}, just=\\TAss, checked\n  [\\sFmla{\\True}{\\lexists[x][\\lnot \\formula{A}(x)]},\n    just={\\TRule{\\False}{\\lif}[1]}\n    [\\sFmla{\\False}{\\lnot\\lforall[x][\\formula{A}(x)]},\n      just={\\TRule{\\False}{\\lif}[1]}]\n  ]\n]\n\\end{oltableau}\nThe next line to deal with is~$2$. We use\n$\\TRule{\\True}{\\lexists}$. This requires a new !!{constant}; any one that\ndoes not occur in~$!A(x)$ will do, say,~$a$.\n...\nWe obtain a closed !!{tableau} by applying $\\TRule{\\True}{\\lnot}$ to\nline~$4$, followed by $\\TRule{\\True}{\\lforall}$ to line~$5$.\n\\end{ex}",
+    "sourceExcerpts": [
+      {
+        "heading": "Eigenvariable Rules First",
+        "text": "With quantifiers we must not violate the eigenvariable condition, which sometimes means rearranging the order of inferences. In general it helps to take care of rules subject to the eigenvariable condition first; they end up higher in the finished tableau.",
+        "formula": "\\mathbb{T}{\\exists},\\; \\mathbb{F}{\\forall}"
+      },
+      {
+        "heading": "Avoiding Constants Already Present",
+        "text": "Since the assumptions already contain the constant b, the T-exists rule has to use a different constant; the text picks a."
+      },
+      {
+        "heading": "Choosing Terms and Not Checking",
+        "text": "The F-exists and T-forall rules have no eigenvariable condition, so any term may be chosen, sometimes several times with different terms. It pays to pick a term already occurring in the tableau. Such lines are not checked, since they may have to be used again.",
+        "formula": "\\mathbb{T}\\forall x\\,\\varphi(x) \\;\\leadsto\\; \\mathbb{T}\\varphi(t)"
+      },
+      {
+        "heading": "Defer Unrestricted Quantifier Rules and Splits",
+        "text": "A corollary of applying eigenvariable rules first is to defer quantifier rules without the eigenvariable condition until they are needed. Rules that split the branch should also be deferred."
+      }
+    ]
+  }
+}

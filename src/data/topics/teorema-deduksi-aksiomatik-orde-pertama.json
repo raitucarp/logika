@@ -1,0 +1,1524 @@
+{
+  "sectionId": "fol-axd-ded",
+  "slug": "teorema-deduksi-aksiomatik-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "derivasi-aksiomatik-orde-pertama",
+  "title": "Dugaan yang Dilipat Menjadi Syarat",
+  "originalTitle": "The Deduction Theorem",
+  "texPath": "content/first-order-logic/axiomatic-deduction/deduction-theorem.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/axiomatic-deduction/deduction-theorem.tex",
+  "concepts": [
+    {
+      "id": "ded-cumbersome",
+      "kind": "Penjelasan",
+      "label": "Menulis Derivasi Itu Merepotkan",
+      "formula": "\\vdash \\varphi \\to \\varphi \\quad \\text{sudah butuh lima baris}",
+      "summary": "Menyusun derivasi dalam sistem aksiomatik itu merepotkan, dan derivasinya bisa sulit ditemukan. Di logika orde pertama, setiap formula boleh memuat kuantor dan term, sehingga baris-barisnya makin panjang. Karena itu, alih-alih benar-benar menuliskan daftar formula yang panjang, biasanya lebih mudah berargumen bahwa derivasi semacam itu ada, dengan memakai beberapa hasil sederhana tentang $\\vdash$.",
+      "connectionNote": "Buku catatan juri Komang sudah penuh baris derivasi. Pak Ketut, ketua juri makepung, tetap menuntut setiap baris punya alasan."
+    },
+    {
+      "id": "ded-three-results",
+      "kind": "Penjelasan",
+      "label": "Tiga Hasil yang Sudah Dipegang",
+      "formula": "\\varphi \\in \\Gamma \\Rightarrow \\Gamma \\vdash \\varphi; \\qquad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\cup \\{\\psi\\} \\vdash \\varphi; \\qquad \\Gamma \\vdash \\varphi,\\ \\varphi \\vdash \\psi \\Rightarrow \\Gamma \\vdash \\psi",
+      "summary": "Dari bagian Gagasan Teori Bukti kita sudah memegang tiga hasil. Refleksivitas: bila $\\varphi \\in \\Gamma$, maka $\\Gamma \\vdash \\varphi$. Monotonisitas: bila $\\Gamma \\vdash \\varphi$, maka juga $\\Gamma \\cup \\{\\psi\\} \\vdash \\varphi$. Transitivitas berakibat: bila $\\Gamma \\vdash \\varphi$ dan $\\varphi \\vdash \\psi$, maka $\\Gamma \\vdash \\psi$. Ketiganya berlaku sama persis di logika orde pertama, sebab buktinya hanya menyalin, memperluas, atau menyambung derivasi.",
+      "connectionNote": "Aturan di Buku Aturan Makepung boleh langsung dikutip, aturan baru tidak membatalkan keputusan lama, dan dua derivasi boleh disambung."
+    },
+    {
+      "id": "ded-fol-system",
+      "kind": "Definisi",
+      "label": "Sistem Aksiomatik Orde Pertama, Sekilas",
+      "formula": "\\forall x\\, \\varphi(x) \\to \\varphi(t) \\qquad \\varphi(t) \\to \\exists x\\, \\varphi(x) \\qquad \\text{MP} \\qquad \\text{QR}",
+      "summary": "Derivasi dari $\\Gamma$ adalah barisan berhingga formula; setiap baris anggota $\\Gamma$, sebuah aksioma, atau hasil aturan inferensi dari baris sebelumnya. Di orde pertama, aksiomanya adalah keempat belas skema untuk penghubung ditambah dua skema kuantor, Q1: $\\forall x\\, \\varphi(x) \\to \\varphi(t)$ dan Q2: $\\varphi(t) \\to \\exists x\\, \\varphi(x)$, untuk setiap term tertutup $t$. Aturannya modus ponens (MP) dan dua aturan kuantor yang disingkat QR.",
+      "connectionNote": "Buku Aturan Makepung berbicara tentang setiap pasangan kerbau; nama satu pasangan, seperti Jalak, adalah term tertutup."
+    },
+    {
+      "id": "ded-axiom-7-8",
+      "kind": "Definisi",
+      "label": "Mengingat Aksioma 7 dan 8",
+      "formula": "(7)\\;\\; \\varphi \\to (\\psi \\to \\varphi) \\qquad (8)\\;\\; (\\varphi \\to (\\psi \\to \\chi)) \\to ((\\varphi \\to \\psi) \\to (\\varphi \\to \\chi))",
+      "summary": "Dari keempat belas skema aksioma untuk penghubung, dua yang hanya memakai $\\to$ menjadi pemeran utama bagian ini. Aksioma 7 berkata: yang sudah ada tetap ada di bawah syarat apa pun. Aksioma 8 berkata: syarat yang sama boleh dibagikan kepada kedua bahan modus ponens. Karena keduanya skema, $\\varphi$, $\\psi$, $\\chi$ boleh diganti formula orde pertama apa saja, termasuk yang berkuantor.",
+      "connectionNote": "Pekak Made menyebut keduanya dua pegangan tali kekang: yang satu untuk memasang “jika” di depan apa pun yang sudah pasti, yang lain untuk membagi “jika” yang sama."
+    },
+    {
+      "id": "ded-meta-mp",
+      "kind": "Proposisi",
+      "label": "Modus Ponens Tingkat Meta",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\text{ dan }\\; \\Gamma \\vdash \\varphi \\to \\psi \\;\\Longrightarrow\\; \\Gamma \\vdash \\psi",
+      "summary": "Bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi \\to \\psi$, maka $\\Gamma \\vdash \\psi$. Ini versi “meta” dari modus ponens: ia berbicara tentang keterturunan dari $\\Gamma$, bukan tentang dua baris di dalam satu derivasi.",
+      "connectionNote": "Bila buku aturan menurunkan “Jalak keluar lintasan” dan juga “jika Jalak keluar lintasan, Jalak didiskualifikasi”, maka buku itu menurunkan “Jalak didiskualifikasi”."
+    },
+    {
+      "id": "ded-meta-mp-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti Modus Ponens Tingkat Meta",
+      "formula": "\\begin{array}{rll} 1. & \\varphi & \\text{premis} \\\\ 2. & \\varphi \\to \\psi & \\text{premis} \\\\ 3. & \\psi & 1, 2, \\text{MP} \\end{array}",
+      "summary": "Derivasi tiga baris di samping menunjukkan $\\{\\varphi, \\varphi \\to \\psi\\} \\vdash \\psi$. Karena $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi \\to \\psi$, Transitivitas (dalam bentuk umumnya untuk beberapa premis) memberi $\\Gamma \\vdash \\psi$.",
+      "connectionNote": "Komang cukup menyalin dua derivasi lama berurutan, lalu menambah satu baris MP di bawahnya."
+    },
+    {
+      "id": "ded-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema Deduksi",
+      "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\iff \\Gamma \\vdash \\varphi \\to \\psi",
+      "summary": "Teorema terpenting dalam konteks ini: $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ jika dan hanya jika $\\Gamma \\vdash \\varphi \\to \\psi$. Premis tambahan boleh dilipat menjadi syarat “jika” di depan kesimpulan, dan syarat “jika” boleh dibuka kembali menjadi premis. Di orde pertama, $\\Gamma$, $\\varphi$, dan $\\psi$ boleh memuat kuantor dan term.",
+      "connectionNote": "Dugaan “Jalak keluar lintasan” tidak boleh dicatat sebagai keputusan, tetapi boleh dilipat menjadi syarat: “jika Jalak keluar lintasan, maka Jalak tidak mendapat nilai babak itu.”"
+    },
+    {
+      "id": "ded-if-direction",
+      "kind": "Penjelasan",
+      "label": "Arah “Jika” Langsung",
+      "formula": "\\Gamma \\vdash \\varphi \\to \\psi \\;\\Rightarrow\\; \\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi \\to \\psi,\\;\\; \\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi \\;\\Rightarrow\\; \\Gamma \\cup \\{\\varphi\\} \\vdash \\psi",
+      "summary": "Bila $\\Gamma \\vdash \\varphi \\to \\psi$, maka $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi \\to \\psi$ karena Monotonisitas. Juga $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi$ karena Refleksivitas. Jadi, dengan modus ponens tingkat meta, $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$. Tidak ada yang khas orde pertama di sini: arah ini hanya memakai tiga hasil umum tentang $\\vdash$.",
+      "connectionNote": "Bila rekaman tiang ukur kelak membuktikan Jalak memang keluar lintasan, keputusan bersyarat di papan juri langsung memberi kesimpulannya."
+    },
+    {
+      "id": "ded-only-if-induction",
+      "kind": "Penjelasan",
+      "label": "Arah “Hanya Jika” dengan Induksi",
+      "formula": "\\text{induksi pada panjang derivasi } \\psi \\text{ dari } \\Gamma \\cup \\{\\varphi\\}",
+      "summary": "Untuk arah sebaliknya, naskah memakai induksi pada panjang derivasi $\\psi$ dari $\\Gamma \\cup \\{\\varphi\\}$. Dasar induksi menangani derivasi sepanjang satu baris. Langkah induksi menangani derivasi yang baris terakhirnya diperoleh dengan aturan inferensi, dengan andaian bahwa klaimnya berlaku untuk derivasi yang lebih pendek.",
+      "connectionNote": "Komang menulis ulang derivasi juri baris demi baris dari atas, dan setiap baris baru bersandar pada baris yang sudah ditulis ulang."
+    },
+    {
+      "id": "ded-basis-gamma",
+      "kind": "Penjelasan",
+      "label": "Dasar Induksi: Baris dari Γ atau Aksioma",
+      "formula": "\\Gamma \\vdash \\psi,\\;\\; \\Gamma \\vdash \\psi \\to (\\varphi \\to \\psi) \\;\\Rightarrow\\; \\Gamma \\vdash \\varphi \\to \\psi",
+      "summary": "Derivasi sepanjang satu baris hanya berisi $\\psi$; bila benar, $\\psi \\in \\Gamma \\cup \\{\\varphi\\}$ atau $\\psi$ aksioma. Bila $\\psi \\in \\Gamma$ atau $\\psi$ aksioma, maka $\\Gamma \\vdash \\psi$. Aksioma 7 memberi $\\Gamma \\vdash \\psi \\to (\\varphi \\to \\psi)$, dan modus ponens tingkat meta memberi $\\Gamma \\vdash \\varphi \\to \\psi$. Aksioma kuantor Q1 dan Q2 masuk ke kasus ini tanpa perlakuan khusus: mereka aksioma seperti yang lain.",
+      "connectionNote": "Aturan “setiap pasangan yang keluar lintasan didiskualifikasi” sudah tercatat di buku; memasang “jika Jalak keluar lintasan” di depannya tidak mengubah apa pun."
+    },
+    {
+      "id": "ded-basis-phi",
+      "kind": "Penjelasan",
+      "label": "Dasar Induksi: Baris yang Sama dengan φ",
+      "formula": "\\psi \\equiv \\varphi \\;\\Rightarrow\\; \\varphi \\to \\psi \\equiv \\varphi \\to \\varphi,\\;\\; \\vdash \\varphi \\to \\varphi",
+      "summary": "Bila $\\psi \\in \\{\\varphi\\}$, maka formula yang harus diturunkan, $\\varphi \\to \\psi$, sama dengan $\\varphi \\to \\varphi$. Formula itu sudah diturunkan dalam lima baris di bagian Contoh Derivasi, memakai aksioma 7 dan 8. Karena derivasi itu dari himpunan kosong, Monotonisitas memberi $\\Gamma \\vdash \\varphi \\to \\varphi$.",
+      "connectionNote": "Baris dugaan itu sendiri berubah menjadi “jika Jalak keluar lintasan, maka Jalak keluar lintasan”: kalimat yang benar tanpa perlu saksi."
+    },
+    {
+      "id": "ded-step-mp",
+      "kind": "Penjelasan",
+      "label": "Langkah Induksi: Baris Hasil Modus Ponens",
+      "formula": "\\Gamma \\vdash \\varphi \\to (\\chi \\to \\psi),\\;\\; \\Gamma \\vdash \\varphi \\to \\chi,\\;\\; \\vdash (\\varphi \\to (\\chi \\to \\psi)) \\to ((\\varphi \\to \\chi) \\to (\\varphi \\to \\psi))",
+      "summary": "Misalkan baris terakhir $\\psi$ diperoleh dengan MP dari baris sebelumnya $\\chi \\to \\psi$ dan $\\chi$. Derivasi keduanya lebih pendek, jadi hipotesis induksi memberi $\\Gamma \\vdash \\varphi \\to (\\chi \\to \\psi)$ dan $\\Gamma \\vdash \\varphi \\to \\chi$. Aksioma 8 memberi formula ketiga di samping, dan dua kali modus ponens tingkat meta menghasilkan $\\Gamma \\vdash \\varphi \\to \\psi$.",
+      "connectionNote": "Dua bilah jegog yang sudah ditala ulang dipukul bersama; aksioma 8 adalah tangan yang memukul keduanya dengan syarat yang sama."
+    },
+    {
+      "id": "ded-qr-case",
+      "kind": "Penjelasan",
+      "label": "Bagaimana dengan Aturan Kuantor?",
+      "formula": "\\text{baris terakhir dengan QR} \\;\\Rightarrow\\; \\text{bagian berikutnya}",
+      "summary": "Naskah menulis bahwa bila baris terakhir tidak diperoleh dengan MP, ia anggota $\\Gamma$, sama dengan $\\varphi$, atau aksioma. Itu lengkap untuk derivasi yang aturannya hanya MP. Di orde pertama ada aturan QR juga, dan kasus baris terakhir yang diperoleh dengan QR ditangani di bagian berikutnya, Teorema Deduksi dengan Kuantor. Jadi bukti di bagian ini sudah lengkap untuk setiap derivasi yang tidak memakai QR, termasuk derivasi yang memakai aksioma Q1 dan Q2.",
+      "connectionNote": "Derivasi juri tentang Jalak hanya memakai Q1 dan MP, jadi resep bagian ini sudah cukup untuknya."
+    },
+    {
+      "id": "ded-axioms-chosen",
+      "kind": "Penjelasan",
+      "label": "Dua Aksioma yang Dipilih dengan Sengaja",
+      "formula": "\\varphi \\to (\\psi \\to \\varphi), \\qquad (\\varphi \\to (\\psi \\to \\chi)) \\to ((\\varphi \\to \\psi) \\to (\\varphi \\to \\chi))",
+      "summary": "Naskah mencatat bahwa aksioma 7 dan 8 dipilih justru supaya Teorema Deduksi berlaku. Aksioma 7 menangani baris dari $\\Gamma$ dan aksioma, aksioma 8 menangani baris MP, dan keduanya bersama menurunkan $\\varphi \\to \\varphi$ untuk baris andaian.",
+      "connectionNote": "Pekak Made bilang dua pegangan itu ditempa lebih dulu, baru kemudian kereta kerbaunya dirakit di sekitarnya."
+    },
+    {
+      "id": "ded-example-jalak",
+      "kind": "Contoh",
+      "label": "Contoh Berkuantor: Pasangan Jalak",
+      "formula": "\\{\\forall x\\,(K(x) \\to D(x)),\\; \\forall x\\,(D(x) \\to N(x))\\} \\vdash K(j) \\to N(j)",
+      "summary": "Misalkan $K(x)$: $x$ keluar lintasan, $D(x)$: $x$ didiskualifikasi, $N(x)$: $x$ tidak mendapat nilai babak itu, dan $j$ nama pasangan Jalak. Dari $\\Gamma$ ditambah andaian $K(j)$, sembilan baris (dua kali Q1, empat kali MP) menurunkan $N(j)$. Teorema Deduksi lalu memberi $\\Gamma \\vdash K(j) \\to N(j)$ tanpa kita menulis derivasinya.",
+      "connectionNote": "Inilah keputusan bersyarat yang akhirnya digantung di papan juri sirkuit makepung."
+    },
+    {
+      "id": "ded-recipe",
+      "kind": "Contoh",
+      "label": "Bukti sebagai Resep: 29 Baris",
+      "formula": "4 \\times 3 \\;+\\; 5 \\;+\\; 4 \\times 3 \\;=\\; 29",
+      "summary": "Bukti arah “hanya jika” sebenarnya sebuah resep. Untuk derivasi sembilan baris tentang Jalak: empat baris dari $\\Gamma$ atau Q1 masing-masing menjadi tiga baris (aksioma 7, MP), baris andaian menjadi lima baris $K(j) \\to K(j)$, dan empat baris MP masing-masing menjadi tiga baris (aksioma 8, dua MP). Hasilnya derivasi 29 baris tanpa andaian, dan baris terakhirnya $K(j) \\to N(j)$. Ini pengayaan yang mengikuti bukti naskah.",
+      "connectionNote": "Komang menyalin 29 baris itu sampai larut malam, dan Pak Ketut memeriksa satu per satu."
+    },
+    {
+      "id": "ded-two-names",
+      "kind": "Contoh",
+      "label": "Dua Andaian, Dua Lipatan",
+      "formula": "\\{\\forall x\\,(K(x) \\to D(x))\\} \\vdash K(j) \\to (K(m) \\to (D(j) \\land D(m)))",
+      "summary": "Pengayaan. Dari $\\Gamma = \\{\\forall x\\,(K(x) \\to D(x))\\}$ ditambah andaian $K(j)$ dan $K(m)$, Q1 untuk dua nama, aksioma 3, dan MP menurunkan $D(j) \\land D(m)$. Teorema Deduksi dipakai dua kali, mula-mula untuk $K(m)$ lalu untuk $K(j)$, sehingga $\\Gamma \\vdash K(j) \\to (K(m) \\to (D(j) \\land D(m)))$.",
+      "connectionNote": "Ketika Jalak dan Macan Ijo sama-sama diduga keluar lintasan, Komang melipat dua dugaan berurutan."
+    },
+    {
+      "id": "ded-why-condition",
+      "kind": "Penjelasan",
+      "label": "Mengapa Syarat Nama pada QR Penting",
+      "formula": "K(j) \\nvdash \\forall x\\, K(x)",
+      "summary": "Pengayaan. Seandainya ada aturan yang membolehkan dari $\\varphi(a)$ langsung menulis $\\forall x\\, \\varphi(x)$ tanpa syarat, maka $\\{K(j)\\} \\vdash \\forall x\\, K(x)$, dan Teorema Deduksi akan memberi $\\vdash K(j) \\to \\forall x\\, K(x)$, padahal formula itu tidak valid. Aturan QR dalam sistem kita mensyaratkan bahwa nama $a$ tidak muncul di $\\Gamma$, dan bukti di bagian berikutnya juga mensyaratkan $a$ tidak muncul di $\\varphi$. Syarat itulah yang menjaga Teorema Deduksi tetap berlaku di orde pertama.",
+      "connectionNote": "Satu pasangan yang keluar lintasan tidak berarti semua pasangan keluar lintasan; juri tidak boleh menggeneralisasi dari nama yang sedang dibicarakan."
+    },
+    {
+      "id": "ded-facts",
+      "kind": "Proposisi",
+      "label": "Lima Fakta Keterturunan",
+      "formula": "\\{\\varphi, \\lnot\\varphi\\} \\vdash \\psi \\qquad \\{\\lnot\\lnot\\varphi\\} \\vdash \\varphi",
+      "summary": "Naskah meninggalkan lima fakta sebagai latihan: (1) $\\vdash (\\varphi \\to \\psi) \\to ((\\psi \\to \\chi) \\to (\\varphi \\to \\chi))$; (2) bila $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\lnot\\psi$ maka $\\Gamma \\cup \\{\\psi\\} \\vdash \\varphi$ (Kontraposisi); (3) $\\{\\varphi, \\lnot\\varphi\\} \\vdash \\psi$ (Ex Falso Quodlibet, ledakan); (4) $\\{\\lnot\\lnot\\varphi\\} \\vdash \\varphi$ (Eliminasi Negasi Ganda); (5) bila $\\Gamma \\vdash \\lnot\\lnot\\varphi$ maka $\\Gamma \\vdash \\varphi$.",
+      "connectionNote": "Lima pekerjaan rumah dari Pekak Made, semuanya ia tulis dengan contoh pasangan kerbau."
+    },
+    {
+      "id": "ded-contra-exists",
+      "kind": "Contoh",
+      "label": "Tak Seorang pun Keluar, Jadi Jalak Tidak Keluar",
+      "formula": "\\{\\lnot \\exists x\\, K(x)\\} \\vdash \\lnot K(j)",
+      "summary": "Pengayaan dengan aksioma naskah. Q2 memberi $K(j) \\to \\exists x\\, K(x)$. Aksioma 7 dengan premis $\\lnot\\exists x\\, K(x)$ memberi $K(j) \\to \\lnot\\exists x\\, K(x)$. Aksioma 9, $(\\varphi \\to \\psi) \\to ((\\varphi \\to \\lnot\\psi) \\to \\lnot\\varphi)$, dan dua kali MP menghasilkan $\\lnot K(j)$. Derivasinya tujuh baris.",
+      "connectionNote": "Bila tiang ukur mencatat bahwa tak ada satu pasangan pun yang keluar lintasan, keputusan tentang Jalak ikut beres."
+    },
+    {
+      "id": "ded-dne-forall",
+      "kind": "Contoh",
+      "label": "Negasi Ganda pada Kalimat Berkuantor",
+      "formula": "\\{\\lnot\\lnot \\forall x\\, S(x)\\} \\vdash \\forall x\\, S(x)",
+      "summary": "Fakta (4) berlaku untuk formula apa pun, termasuk yang diawali kuantor. “Tidak benar bahwa tidak semua pasangan sampai di garis akhir” menurunkan “semua pasangan sampai di garis akhir”, lewat aksioma 14, $\\lnot\\lnot\\varphi \\to \\varphi$, dengan $\\varphi$ diganti $\\forall x\\, S(x)$, lalu MP.",
+      "connectionNote": "Kalimat berbelit dari pengeras suara sirkuit ternyata hanya cara panjang untuk mengatakan semua pasangan selesai."
+    },
+    {
+      "id": "ded-exercise",
+      "kind": "Latihan",
+      "label": "Latihan dari Naskah",
+      "formula": "\\text{Buktikan lima fakta keterturunan.}",
+      "summary": "Buktikan Proposisi tentang lima fakta keterturunan. Petunjuk: untuk (1), pakai Teorema Deduksi tiga kali; untuk (2), pakai aksioma 7, 9, dan 14; untuk (3), aksioma 10; untuk (4) dan (5), aksioma 14.",
+      "connectionNote": "Komang mengerjakannya di bangku bambu di tepi sirkuit sambil menunggu babak berikutnya."
+    },
+    {
+      "id": "ded-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya",
+      "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\Rightarrow \\Gamma \\vdash \\varphi \\to \\psi \\quad (\\text{juga untuk QR})",
+      "summary": "Bagian berikutnya, Teorema Deduksi dengan Kuantor, menuntaskan kasus baris terakhir yang diperoleh dengan QR, memakai syarat bahwa nama $a$ tidak muncul di $\\Gamma$, $\\varphi$, dan formula lainnya. Sesudah itu, Teorema Deduksi dipakai untuk meneliti hubungan keterturunan dan konsistensi.",
+      "connectionNote": "Pak Ketut bertanya kapan sebuah kalimat tentang satu pasangan boleh diangkat menjadi kalimat tentang setiap pasangan. Itu pelajaran babak berikutnya."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 22 · Topik 07",
+    "headline": "Dugaan Boleh Dilipat Menjadi Syarat",
+    "subheadline": "Di sirkuit makepung Jembrana, Komang mencatat keputusan juri balap kerbau. Seorang penonton menduga pasangan Jalak keluar lintasan. Dari dugaan itu dan Buku Aturan Makepung, yang berbicara tentang setiap pasangan, Komang menurunkan bahwa Jalak tidak mendapat nilai. Tetapi papan keputusan hanya menerima kalimat yang turun dari buku aturan saja, tanpa dugaan. Teorema Deduksi menjembatani keduanya: bila dari Γ ditambah φ kamu bisa menurunkan ψ, maka dari Γ saja kamu bisa menurunkan φ → ψ, dan sebaliknya. Di topik ini kamu belajar membuktikannya dengan induksi pada panjang derivasi, melihat bahwa aksioma kuantor tidak butuh perlakuan khusus, dan menjadikannya jalan pintas untuk derivasi berkuantor yang tadinya panjang.",
+    "heroImage": "/images/teorema-deduksi-aksiomatik-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Berargumen bahwa derivasi ada",
+        "detail": "Derivasi aksiomatik orde pertama panjang dan merepotkan. Lebih mudah menunjukkan bahwa derivasinya ada, memakai hasil sederhana seperti Refleksivitas, Monotonisitas, dan Transitivitas."
+      },
+      {
+        "title": "Modus ponens tingkat meta",
+        "detail": "Bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi \\to \\psi$, maka $\\Gamma \\vdash \\psi$. Buktinya derivasi tiga baris ditambah Transitivitas."
+      },
+      {
+        "title": "Teorema Deduksi",
+        "detail": "$\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ jika dan hanya jika $\\Gamma \\vdash \\varphi \\to \\psi$. Premis tambahan, misalnya $K(j)$, boleh dilipat menjadi syarat “jika”, dan sebaliknya."
+      },
+      {
+        "title": "Aksioma kuantor tanpa perlakuan khusus",
+        "detail": "Dalam bukti induksinya, baris Q1 atau Q2 hanyalah baris aksioma: aksioma 7 memasang syarat di depannya, sama seperti aksioma penghubung."
+      },
+      {
+        "title": "Baris QR menunggu bagian berikutnya",
+        "detail": "Bukti di bagian ini menangani baris hasil MP. Baris yang diperoleh dengan aturan kuantor QR dituntaskan di bagian Teorema Deduksi dengan Kuantor."
+      },
+      {
+        "title": "Lima fakta untuk dikerjakan",
+        "detail": "Rantai implikasi, Kontraposisi, Ex Falso Quodlibet, dan Eliminasi Negasi Ganda menjadi mudah dibuktikan, juga untuk formula berkuantor seperti $\\lnot\\lnot\\forall x\\, S(x)$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Kata Orang di Pinggir Lintasan",
+      "body": "Di sebuah lomba lari antarkelas, seorang penonton berteriak bahwa pelari bernomor tujuh memotong tikungan. Panitia tidak melihatnya sendiri. Apa yang boleh mereka tulis di papan hasil?\nMereka tidak boleh menulis “nomor tujuh didiskualifikasi”, sebab itu menuduh tanpa bukti. Mereka juga tidak perlu diam saja. Aturan lomba berlaku untuk setiap pelari: siapa pun yang memotong tikungan didiskualifikasi, dan siapa pun yang didiskualifikasi tidak mendapat medali. Jadi yang pantas mereka tulis adalah: “Jika nomor tujuh memotong tikungan, maka nomor tujuh tidak mendapat medali.” Kalimat itu benar apa pun yang sebenarnya terjadi di tikungan.\nPanitia memakai aturan tentang setiap pelari, menerapkannya pada satu nama, lalu melipat dugaan penonton menjadi kata “jika”. Dalam derivasi aksiomatik orde pertama, langkah melipat itu bukan sekadar kebiasaan yang adil. Ia sebuah teorema yang harus dibuktikan."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: derivasi dengan dugaan ↔ keputusan bersyarat di papan juri",
+      "initialTex": "\\Gamma \\cup \\{K(j)\\} \\vdash N(j) \\qquad (\\text{andaikan Jalak keluar lintasan; maka Jalak tak dapat nilai})",
+      "swappedTex": "\\Gamma \\vdash K(j) \\to N(j) \\qquad (\\text{jika Jalak keluar lintasan, maka Jalak tak dapat nilai})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Sirkuit Makepung Jembrana",
+        "title": "Debu Merah dan Papan Keputusan",
+        "analogy": "Musim kemarau di Jembrana, ujung barat Pulau Bali. Sawah sudah dipanen dan tanahnya mengeras, dan di pinggiran kota Negara lintasan makepung dibuka lagi. Pasangan-pasangan kerbau berhias menarik kereta kecil beroda dua, dikemudikan seorang sais di atasnya, berlari dua-dua dalam debu merah. Penonton dari blok Ijo Gading Timur dan Ijo Gading Barat bersorak di pematang. Di tepi lintasan kini berdiri tiang-tiang ukur bambu buatan anak-anak SMK, berlampu kecil bertenaga surya, yang mencatat jarak antarpasangan. Di dekat tenda juri tergantung papan keputusan dari kayu kelapa dengan deretan bilah bambu. Ni Komang Ayu, yang dipanggil Komang, enam belas tahun, menjadi juru catat juri. Pekak Made, kakeknya, dulu sais makepung dan kini menabuh jegog.",
+        "explanation": "Bab ini, Derivasi Aksiomatik untuk logika orde pertama, membahas sistem derivasi yang setiap derivasinya berupa barisan formula. Setiap baris adalah anggota himpunan premis $\\Gamma$, sebuah aksioma, atau hasil aturan inferensi dari baris sebelumnya. Aksiomanya keempat belas skema untuk penghubung ditambah dua skema kuantor, dan aturannya modus ponens serta aturan kuantor QR.\nTopik ini membuktikan hasil terpenting untuk bekerja di dalam sistem itu: Teorema Deduksi. Ia berkata bahwa menurunkan $\\psi$ dengan premis tambahan $\\varphi$ sama kuatnya dengan menurunkan $\\varphi \\to \\psi$ tanpa premis tambahan itu. Topik versi proposisional sudah membahas teorema yang sama untuk formula tanpa kuantor. Di sini kita melihat apa yang tetap sama dan apa yang perlu dicermati begitu formula boleh berbicara tentang “setiap” dan “ada”.",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\iff \\Gamma \\vdash \\varphi \\to \\psi",
+        "formulaCaption": "Teorema Deduksi: premis tambahan boleh dilipat menjadi syarat “jika”, dan sebaliknya.",
+        "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/hero.webp",
+        "imageCaption": "Pagi kemarau di lintasan makepung Jembrana: pasangan kerbau berhias berlari dalam debu merah, tiang ukur bambu berlampu di tepi lintasan, dan papan keputusan juri dari kayu kelapa."
+      },
+      {
+        "id": "sec-cumbersome",
+        "badge": "Gagasan · Merepotkan",
+        "title": "Baris yang Makin Panjang karena Kuantor",
+        "analogy": "Minggu lalu Pekak Made meminta Komang menurunkan “jika Jalak sampai di garis akhir, maka Jalak sampai di garis akhir” dari aksioma saja. Komang mengira cukup satu baris. Ternyata lima, dan setiap baris memuat kalimat yang sama berulang-ulang. “Kalau kalimat sejelas ini saja lima baris,” keluhnya, “bagaimana dengan aturan yang bicara tentang setiap pasangan?” Pekak tertawa sambil mengelap pemukul jegognya. “Sais yang baik tak menghitung setiap langkah kerbaunya. Ia cukup tahu kerbaunya bisa sampai.”",
+        "explanation": "Seperti telah kita lihat di bagian Contoh Derivasi, menyusun derivasi dalam sistem aksiomatik itu merepotkan, dan derivasi bisa sulit ditemukan. Formula $\\varphi \\to \\varphi$ yang tampak paling jelas pun memerlukan lima baris. Di orde pertama, $\\varphi$ bisa berupa formula panjang seperti $\\forall x\\,(K(x) \\to D(x))$, dan setiap baris derivasinya menyalin formula itu berkali-kali.\nKarena itu, naskah mengambil jalan lain. Alih-alih benar-benar menuliskan daftar formula yang panjang, biasanya lebih mudah berargumen bahwa derivasi semacam itu ada, dengan memakai beberapa hasil sederhana tentang relasi $\\vdash$. Topik ini menambah dua hasil semacam itu: modus ponens tingkat meta dan Teorema Deduksi.",
+        "formula": "\\begin{array}{rll} 1. & \\varphi \\to ((\\varphi \\to \\varphi) \\to \\varphi) & \\text{Aks. } 7 \\\\ 2. & (\\varphi \\to ((\\varphi \\to \\varphi) \\to \\varphi)) \\to ((\\varphi \\to (\\varphi \\to \\varphi)) \\to (\\varphi \\to \\varphi)) & \\text{Aks. } 8 \\\\ 3. & (\\varphi \\to (\\varphi \\to \\varphi)) \\to (\\varphi \\to \\varphi) & 1, 2, \\text{MP} \\\\ 4. & \\varphi \\to (\\varphi \\to \\varphi) & \\text{Aks. } 7 \\\\ 5. & \\varphi \\to \\varphi & 3, 4, \\text{MP} \\end{array}",
+        "formulaCaption": "Derivasi $\\vdash \\varphi \\to \\varphi$ dari bagian Contoh Derivasi. Karena aksioma berupa skema, $\\varphi$ boleh formula berkuantor apa saja."
+      },
+      {
+        "id": "sec-three",
+        "badge": "Mengingat · Tiga Hasil",
+        "title": "Tiga Pegangan Lama di Halaman Depan",
+        "analogy": "Di halaman depan buku catatan juri, Komang sudah menulis tiga kebiasaan. Aturan yang tercatat di Buku Aturan Makepung boleh langsung dikutip sebagai satu baris. Bila panitia menambah aturan baru, keputusan lama tetap berlaku. Dan bila sebuah kesimpulan sudah diturunkan, ia boleh dipakai sebagai bahan derivasi berikutnya, cukup dengan menyalin derivasinya di atas.",
+        "explanation": "Naskah mengingatkan tiga hasil yang sudah ditetapkan di bagian Gagasan Teori Bukti.\nRefleksivitas: bila $\\varphi \\in \\Gamma$, maka $\\Gamma \\vdash \\varphi$, karena $\\varphi$ sendirian sudah merupakan derivasi.\nMonotonisitas: bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\cup \\{\\psi\\} \\vdash \\varphi$, karena derivasi dari $\\Gamma$ tetap derivasi dari himpunan yang lebih besar.\nTransitivitas berakibat: bila $\\Gamma \\vdash \\varphi$ dan $\\varphi \\vdash \\psi$, maka $\\Gamma \\vdash \\psi$. Lebih umum, bila $\\varphi_1, \\dots, \\varphi_n \\vdash \\psi$ dan $\\Gamma \\vdash \\varphi_i$ untuk setiap $i$, maka $\\Gamma \\vdash \\psi$.\nCatatan pengayaan untuk orde pertama: aturan QR punya syarat tentang $\\Gamma$, yaitu nama $a$ tidak boleh muncul di $\\Gamma$. Bagian Gagasan Teori Bukti tetap menyatakan ketiga hasil ini untuk sistem orde pertama; kalau kamu ingin memeriksa sendiri Monotonisitas dan Transitivitas untuk derivasi yang memakai QR, perhatikan syarat nama itu (bila perlu, nama $a$ diganti nama yang lebih segar).",
+        "formula": "\\varphi \\in \\Gamma \\Rightarrow \\Gamma \\vdash \\varphi \\qquad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\cup \\{\\psi\\} \\vdash \\varphi \\qquad \\Gamma \\vdash \\varphi \\text{ dan } \\{\\varphi\\} \\cup \\Delta \\vdash \\psi \\Rightarrow \\Gamma \\cup \\Delta \\vdash \\psi",
+        "formulaCaption": "Refleksivitas, Monotonisitas, Transitivitas: tiga cara bernalar tentang derivasi tanpa menuliskannya."
+      },
+      {
+        "id": "sec-system",
+        "badge": "Mengingat · Sistem Orde Pertama",
+        "title": "Aturan untuk Setiap Pasangan, Nama untuk Satu Pasangan",
+        "analogy": "Buku Aturan Makepung tidak pernah menyebut nama kerbau. Kalimatnya selalu berbentuk “setiap pasangan yang ... maka ...”. Nama baru muncul di papan keputusan: Jalak, Macan Ijo, Sandat. Tugas juri adalah menerapkan aturan tentang setiap pasangan kepada satu nama, lalu menarik akibatnya.",
+        "explanation": "Sistem aksiomatik orde pertama di bab ini punya dua jenis aksioma. Keempat belas skema untuk penghubung, misalnya aksioma 7 dan 8, berlaku untuk formula orde pertama apa saja. Dua skema kuantor menambahkan:\nQ1: $\\forall x\\, \\varphi(x) \\to \\varphi(t)$ dan Q2: $\\varphi(t) \\to \\exists x\\, \\varphi(x)$, untuk setiap term tertutup $t$.\nAturan inferensinya modus ponens dan aturan kuantor QR: bila $\\psi \\to \\varphi(a)$ sudah muncul dan $a$ tidak muncul di $\\Gamma$, $\\psi$, maupun $\\varphi(x)$, maka $\\psi \\to \\forall x\\, \\varphi(x)$ boleh ditulis; bila $\\varphi(a) \\to \\psi$ sudah muncul dengan syarat yang sama, maka $\\exists x\\, \\varphi(x) \\to \\psi$ boleh ditulis.\nQ1 adalah alat utama untuk menerapkan aturan umum kepada satu nama: dari $\\forall x\\,(K(x) \\to D(x))$ dan Q1 kita mendapat $K(j) \\to D(j)$ dengan satu kali MP. Syarat tentang $\\varphi(x)$ tidak ditulis secara eksplisit di naskah, tetapi diperlukan agar aturan sehat.",
+        "formula": "\\forall x\\,(K(x) \\to D(x)) \\to (K(j) \\to D(j)) \\qquad (\\text{contoh Q1 dengan } t = j)",
+        "formulaCaption": "Contoh aksioma Q1: aturan tentang setiap pasangan diterapkan kepada pasangan bernama $j$."
+      },
+      {
+        "id": "sec-meta-mp",
+        "badge": "Proposisi · Modus Ponens Tingkat Meta",
+        "title": "Dua Derivasi, Satu Kesimpulan",
+        "analogy": "Kemarin juri sudah menurunkan “Sandat sampai di garis akhir” dari buku aturan dan catatan tiang ukur. Hari ini juri menurunkan “jika Sandat sampai di garis akhir, Sandat masuk babak final”. Komang tidak perlu menulis derivasi ketiga dari nol. Ia menyalin kedua derivasi berurutan, lalu menambah satu baris modus ponens.",
+        "explanation": "Naskah menambahkan satu hasil sederhana lagi, sebuah versi “meta” dari modus ponens: bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi \\to \\psi$, maka $\\Gamma \\vdash \\psi$.\nBuktinya: derivasi tiga baris di bawah menunjukkan $\\{\\varphi, \\varphi \\to \\psi\\} \\vdash \\psi$. Karena setiap anggota himpunan itu terturunkan dari $\\Gamma$, Transitivitas memberi $\\Gamma \\vdash \\psi$. Hasil ini berbicara tentang keterturunan, bukan tentang baris, sehingga kita bisa memakainya tanpa melihat isi derivasi $\\varphi$ dan $\\varphi \\to \\psi$.",
+        "formula": "\\begin{array}{rll} 1. & \\varphi & \\text{premis} \\\\ 2. & \\varphi \\to \\psi & \\text{premis} \\\\ 3. & \\psi & 1, 2, \\text{MP} \\end{array}",
+        "formulaCaption": "$\\{\\varphi, \\varphi \\to \\psi\\} \\vdash \\psi$; Transitivitas lalu memberi $\\Gamma \\vdash \\psi$."
+      },
+      {
+        "id": "sec-andai",
+        "badge": "Masalah · Derivasi dengan Dugaan",
+        "title": "Andaikan Jalak Keluar Lintasan",
+        "analogy": "Babak penyisihan sore itu berakhir ricuh. Seorang penonton di pematang barat yakin roda kereta pasangan Jalak melewati batas lintasan di tikungan. Juri garis tidak melihatnya dengan jelas. Komang membuka buku catatan dan menulis derivasi dengan satu andaian: Jalak keluar lintasan. Dari situ dan dua aturan di Buku Aturan Makepung, sembilan baris kemudian, ia sampai pada “Jalak tidak mendapat nilai babak itu”. Pak Ketut, ketua juri, membaca derivasi itu dan menggeleng. “Baris keempat ini bukan dari buku aturan. Ini dugaan orang di pematang.”",
+        "explanation": "Tulis $K(x)$ untuk “$x$ keluar lintasan”, $D(x)$ untuk “$x$ didiskualifikasi”, $N(x)$ untuk “$x$ tidak mendapat nilai babak itu”, dan $j$ untuk nama pasangan Jalak. Buku aturannya $\\Gamma = \\{\\forall x\\,(K(x) \\to D(x)),\\; \\forall x\\,(D(x) \\to N(x))\\}$.\nDerivasi di bawah menunjukkan $\\Gamma \\cup \\{K(j)\\} \\vdash N(j)$. Baris 4 beralasan “premis” karena $K(j)$ anggota $\\Gamma \\cup \\{K(j)\\}$, bukan anggota $\\Gamma$. Jadi derivasi ini bukan derivasi dari $\\Gamma$ saja, dan kita tidak boleh menyimpulkan $\\Gamma \\vdash N(j)$. Memang tidak seharusnya: buku aturan sendiri tidak mengatakan apa pun tentang apakah Jalak keluar lintasan.\nPertanyaannya: apa yang boleh kita simpulkan tentang $\\Gamma$ saja dari derivasi ini?",
+        "formula": "\\begin{array}{rll} 1. & \\forall x\\,(K(x) \\to D(x)) & \\text{premis} \\\\ 2. & \\forall x\\,(K(x) \\to D(x)) \\to (K(j) \\to D(j)) & \\text{Q1} \\\\ 3. & K(j) \\to D(j) & 1, 2, \\text{MP} \\\\ 4. & K(j) & \\text{premis (andaian)} \\\\ 5. & D(j) & 3, 4, \\text{MP} \\\\ 6. & \\forall x\\,(D(x) \\to N(x)) & \\text{premis} \\\\ 7. & \\forall x\\,(D(x) \\to N(x)) \\to (D(j) \\to N(j)) & \\text{Q1} \\\\ 8. & D(j) \\to N(j) & 6, 7, \\text{MP} \\\\ 9. & N(j) & 5, 8, \\text{MP} \\end{array}",
+        "formulaCaption": "$\\Gamma \\cup \\{K(j)\\} \\vdash N(j)$: dua kali Q1 dengan term tertutup $j$, empat kali MP, dan satu baris andaian.",
+        "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/section-dugaan.webp",
+        "imageCaption": "Bekas roda kereta makepung di tikungan lintasan yang berdebu, tepat di garis batas yang samar, dan satu tiang ukur bambu yang lampunya belum menyala."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Teorema Deduksi",
+        "title": "Melipat Dugaan ke Dalam Kata Jika",
+        "analogy": "Pekak Made, yang duduk di bangku bambu di belakang tenda juri, mengambil buku catatan Komang. “Kau tak bisa menggantung ‘Jalak tidak dapat nilai’,” katanya. “Tapi kau bisa menggantung ‘jika Jalak keluar lintasan, maka Jalak tidak dapat nilai’. Kalimat itu tidak menuduh siapa-siapa. Ia turun dari buku aturan saja.” Komang bertanya bagaimana ia bisa yakin. Pekak menunjuk halaman kosong. “Tulis ulang. Setiap baris, pasang syarat di depannya.”",
+        "explanation": "Naskah menyebut Teorema Deduksi sebagai hasil terpenting yang akan dipakai dalam konteks ini: $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ jika dan hanya jika $\\Gamma \\vdash \\varphi \\to \\psi$.\nUntuk contoh Jalak, $\\varphi = K(j)$ dan $\\psi = N(j)$. Teorema itu menjamin $\\Gamma \\vdash K(j) \\to N(j)$: implikasi itu terturunkan dari buku aturan saja, tanpa dugaan apa pun.\nArah “jika” berkata sebaliknya: dari $\\Gamma \\vdash K(j) \\to N(j)$ kita bisa kembali ke $\\Gamma \\cup \\{K(j)\\} \\vdash N(j)$. Kedua pernyataan sama kuat. Di orde pertama, perhatikan bahwa nama $j$ boleh muncul di $\\varphi$ dan $\\psi$; teorema ini tidak melarangnya.",
+        "formula": "\\Gamma \\cup \\{K(j)\\} \\vdash N(j) \\iff \\Gamma \\vdash K(j) \\to N(j)",
+        "formulaCaption": "Teorema Deduksi untuk contoh Jalak: dugaan dilipat menjadi syarat, tanpa dibuang.",
+        "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/section-lipat.webp",
+        "imageCaption": "Papan keputusan juri dari kayu kelapa dengan deretan bilah bambu tergantung; satu bilah terlipat dua dengan simpul tali ijuk di ujungnya, satu-satunya yang berpinggir emas."
+      },
+      {
+        "id": "sec-if",
+        "badge": "Bukti · Arah “Jika”",
+        "title": "Membuka Kembali Lipatan",
+        "analogy": "Seminggu kemudian, rekaman tiang ukur akhirnya dibuka. Seandainya rekaman itu menunjukkan Jalak memang keluar lintasan, juri tidak perlu menulis derivasi baru. Bilah bersyarat di papan, ditambah kenyataan dari rekaman, langsung memberi keputusannya.",
+        "explanation": "Arah “jika” langsung. Bila $\\Gamma \\vdash \\varphi \\to \\psi$, maka juga $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi \\to \\psi$ karena Monotonisitas. Juga $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi$ karena Refleksivitas. Jadi, dengan modus ponens tingkat meta, $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$.\nArah ini sama sekali tidak bergantung pada isi $\\varphi$ dan $\\psi$. Ia hanya memakai tiga hasil umum tentang $\\vdash$ yang sudah ditetapkan di bagian Gagasan Teori Bukti, sehingga bekerja untuk formula berkuantor sama baiknya dengan formula tanpa kuantor.",
+        "formula": "\\begin{array}{ll} \\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi \\to \\psi & \\text{Monotonisitas} \\\\ \\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi & \\text{Refleksivitas} \\\\ \\Gamma \\cup \\{\\varphi\\} \\vdash \\psi & \\text{MP tingkat meta} \\end{array}",
+        "formulaCaption": "Arah “jika”: tiga hasil umum tentang $\\vdash$ sudah cukup."
+      },
+      {
+        "id": "sec-only-if",
+        "badge": "Bukti · Arah “Hanya Jika”",
+        "title": "Baris demi Baris dari Atas",
+        "analogy": "Komang memandangi sembilan barisnya. Ia tidak bisa mencoret baris 4 begitu saja, sebab baris 5 dan seterusnya bersandar padanya. Jalan satu-satunya adalah menulis ulang dari baris 1, memasang syarat “jika Jalak keluar lintasan” di depan setiap baris, dan memastikan setiap baris baru punya alasan dari buku aturan saja.",
+        "explanation": "Untuk arah “hanya jika”, naskah memakai induksi pada panjang derivasi $\\psi$ dari $\\Gamma \\cup \\{\\varphi\\}$. Yang dibuktikan: untuk setiap derivasi $\\psi$ dari $\\Gamma \\cup \\{\\varphi\\}$, berlaku $\\Gamma \\vdash \\varphi \\to \\psi$.\nDasar induksi menangani derivasi sepanjang 1. Langkah induksi menangani derivasi yang lebih panjang dengan melihat baris terakhirnya: bila baris itu diperoleh dengan aturan inferensi dari baris-baris sebelumnya, derivasi baris-baris itu lebih pendek, sehingga klaimnya sudah berlaku untuk mereka.\nAda tiga jenis alasan untuk sebuah baris: anggota $\\Gamma$ atau aksioma, sama dengan $\\varphi$, atau hasil aturan. Bukti menangani masing-masing.",
+        "formula": "\\text{Klaim: untuk setiap derivasi } \\psi \\text{ dari } \\Gamma \\cup \\{\\varphi\\}, \\quad \\Gamma \\vdash \\varphi \\to \\psi",
+        "formulaCaption": "Yang dibuktikan dengan induksi pada panjang derivasi."
+      },
+      {
+        "id": "sec-basis-gamma",
+        "badge": "Bukti · Dasar Induksi (1)",
+        "title": "Aturan dan Aksioma, Termasuk Aksioma Kuantor",
+        "analogy": "Baris 1 derivasi Komang adalah aturan “setiap pasangan yang keluar lintasan didiskualifikasi”. Baris 2 adalah aksioma Q1 yang menerapkan aturan itu kepada Jalak. Keduanya benar tanpa dugaan apa pun. Memasang “jika Jalak keluar lintasan” di depannya tidak mengubah kebenarannya, sama seperti menambahkan syarat pada janji yang sudah pasti ditepati.",
+        "explanation": "Derivasi $\\psi$ dari $\\Gamma \\cup \\{\\varphi\\}$ sepanjang 1 hanya berisi $\\psi$. Bila derivasi itu benar, $\\psi \\in \\Gamma \\cup \\{\\varphi\\}$ atau $\\psi$ aksioma.\nBila $\\psi \\in \\Gamma$ atau $\\psi$ aksioma, maka $\\Gamma \\vdash \\psi$. Kita juga punya $\\Gamma \\vdash \\psi \\to (\\varphi \\to \\psi)$ karena aksioma 7, dan modus ponens tingkat meta memberi $\\Gamma \\vdash \\varphi \\to \\psi$.\nInilah hal pertama yang perlu dicermati di orde pertama: aksioma Q1 dan Q2 juga aksioma, jadi mereka masuk kasus ini tanpa perlakuan khusus. Misalnya, dari baris Q1 $\\forall x\\,(K(x) \\to D(x)) \\to (K(j) \\to D(j))$ kita mendapat $K(j) \\to (\\forall x\\,(K(x) \\to D(x)) \\to (K(j) \\to D(j)))$ lewat aksioma 7 dan MP.",
+        "formula": "\\begin{array}{rll} 1. & \\psi & \\Gamma \\text{ atau aksioma (termasuk Q1, Q2)} \\\\ 2. & \\psi \\to (\\varphi \\to \\psi) & \\text{Aks. } 7 \\\\ 3. & \\varphi \\to \\psi & 1, 2, \\text{MP} \\end{array}",
+        "formulaCaption": "Satu baris dari $\\Gamma$ atau aksioma menjadi tiga baris tanpa andaian."
+      },
+      {
+        "id": "sec-basis-phi",
+        "badge": "Bukti · Dasar Induksi (2)",
+        "title": "Baris Dugaan Itu Sendiri",
+        "analogy": "Lalu baris 4, baris dugaan. Komang tidak bisa memakai aksioma 7 di sini, sebab “Jalak keluar lintasan” tidak turun dari buku aturan. Tetapi yang perlu ia tulis ulang bukan dugaan itu, melainkan “jika Jalak keluar lintasan, maka Jalak keluar lintasan”. Kalimat itu benar apa pun yang terjadi di tikungan.",
+        "explanation": "Bila $\\psi \\in \\{\\varphi\\}$, artinya $\\psi$ sama dengan $\\varphi$, maka formula yang harus diturunkan dari $\\Gamma$, yaitu $\\varphi \\to \\psi$, sama dengan $\\varphi \\to \\varphi$. Formula itu sudah diturunkan di bagian Contoh Derivasi, dalam lima baris dari himpunan kosong. Dengan Monotonisitas, $\\Gamma \\vdash \\varphi \\to \\varphi$.\nKarena derivasi lima baris itu memakai skema aksioma 7 dan 8, ia berlaku untuk $\\varphi$ apa saja. Untuk contoh Jalak, $\\varphi = K(j)$, dan kelima barisnya memakai $K(j)$ di tempat $\\varphi$.",
+        "formula": "\\begin{array}{rll} 1. & K(j) \\to ((K(j) \\to K(j)) \\to K(j)) & \\text{Aks. } 7 \\\\ 2. & (K(j) \\to ((K(j) \\to K(j)) \\to K(j))) \\to ((K(j) \\to (K(j) \\to K(j))) \\to (K(j) \\to K(j))) & \\text{Aks. } 8 \\\\ 3. & (K(j) \\to (K(j) \\to K(j))) \\to (K(j) \\to K(j)) & 1, 2, \\text{MP} \\\\ 4. & K(j) \\to (K(j) \\to K(j)) & \\text{Aks. } 7 \\\\ 5. & K(j) \\to K(j) & 3, 4, \\text{MP} \\end{array}",
+        "formulaCaption": "Baris andaian $K(j)$ menjadi lima baris yang berujung $K(j) \\to K(j)$."
+      },
+      {
+        "id": "sec-step",
+        "badge": "Bukti · Langkah Induksi",
+        "title": "Dua Bilah, Satu Pukulan",
+        "analogy": "Baris 3, 5, 8, dan 9 derivasi Komang diperoleh dengan modus ponens. Pekak Made menjelaskannya dengan jegog, gamelan bambu Jembrana yang bilahnya besar-besar. “Kalau dua bilah sudah ditala ulang dengan nada dasar yang sama, kau tinggal memukul keduanya dengan satu ayunan.” Dua bahan MP sudah ditulis ulang dengan syarat “jika Jalak keluar lintasan”; aksioma 8 memukul keduanya sekaligus.",
+        "explanation": "Misalkan derivasi $\\psi$ dari $\\Gamma \\cup \\{\\varphi\\}$ berakhir dengan baris $\\psi$ yang diperoleh dengan modus ponens. Maka di atasnya ada baris $\\chi \\to \\psi$ dan $\\chi$ untuk suatu formula $\\chi$. Artinya $\\Gamma \\cup \\{\\varphi\\} \\vdash \\chi \\to \\psi$ dan $\\Gamma \\cup \\{\\varphi\\} \\vdash \\chi$, dengan derivasi yang lebih pendek, sehingga hipotesis induksi berlaku untuk keduanya:\n$\\Gamma \\vdash \\varphi \\to (\\chi \\to \\psi)$ dan $\\Gamma \\vdash \\varphi \\to \\chi$.\nAksioma 8 memberi $\\Gamma \\vdash (\\varphi \\to (\\chi \\to \\psi)) \\to ((\\varphi \\to \\chi) \\to (\\varphi \\to \\psi))$. Dua kali modus ponens tingkat meta menghasilkan $\\Gamma \\vdash \\varphi \\to \\psi$, seperti yang diminta.\nUntuk baris 5 derivasi Jalak, $\\chi = K(j)$ dan $\\psi = D(j)$; untuk baris 9, $\\chi = D(j)$ dan $\\psi = N(j)$.",
+        "formula": "\\begin{array}{rll} 1. & \\varphi \\to (\\chi \\to \\psi) & \\text{hipotesis induksi} \\\\ 2. & \\varphi \\to \\chi & \\text{hipotesis induksi} \\\\ 3. & (\\varphi \\to (\\chi \\to \\psi)) \\to ((\\varphi \\to \\chi) \\to (\\varphi \\to \\psi)) & \\text{Aks. } 8 \\\\ 4. & (\\varphi \\to \\chi) \\to (\\varphi \\to \\psi) & 1, 3, \\text{MP} \\\\ 5. & \\varphi \\to \\psi & 2, 4, \\text{MP} \\end{array}",
+        "formulaCaption": "Langkah induksi untuk baris MP: aksioma 8 membagikan syarat $\\varphi$ kepada kedua bahan.",
+        "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/section-jegog.webp",
+        "imageCaption": "Seperangkat jegog di balai bambu: tabung-tabung bambu raksasa berderet dari yang terbesar sampai terkecil, dua pemukul berujung karet terayun bersamaan di atas dua bilah."
+      },
+      {
+        "id": "sec-qr",
+        "badge": "Catatan · Aturan Kuantor",
+        "title": "Bagaimana dengan Baris Hasil QR?",
+        "analogy": "Komang bertanya, “Pekak, bagaimana kalau ada baris yang ditulis dengan aturan ‘untuk setiap’?” Pekak Made mengangguk pelan. “Derivasimu hari ini tidak punya baris seperti itu. Tapi pertanyaanmu benar. Itu urusan babak berikutnya, dan di sana nama Jalak harus dijaga baik-baik.”",
+        "explanation": "Dalam langkah induksi, naskah menulis: bila baris terakhir tidak diperoleh dengan modus ponens, maka $\\psi \\in \\Gamma$, $\\psi$ sama dengan $\\varphi$, atau $\\psi$ aksioma, dan alasan dasar induksi berlaku. Kalimat itu tepat untuk sistem yang aturannya hanya MP.\nDi sistem orde pertama ada aturan QR juga. Kasus ketika baris terakhir diperoleh dengan QR ditangani naskah di bagian berikutnya, Teorema Deduksi dengan Kuantor. Di sana bukti yang sama diulang, ditambah satu kasus baru yang memakai syarat bahwa nama $a$ di aturan QR tidak muncul di $\\Gamma$, $\\varphi$, maupun formula lain di baris itu.\nJadi, bukti di bagian ini sudah lengkap untuk setiap derivasi yang tidak memakai QR, termasuk derivasi Jalak yang memakai Q1. Aksioma kuantor aman; yang masih menunggu hanyalah aturan kuantor.",
+        "formula": "\\text{alasan baris terakhir} \\in \\{\\Gamma,\\; \\varphi,\\; \\text{aksioma (termasuk Q1, Q2)},\\; \\text{MP}\\} \\;\\checkmark \\qquad \\text{QR} \\;\\to\\; \\text{bagian berikutnya}",
+        "formulaCaption": "Yang dituntaskan di bagian ini, dan yang menunggu bagian berikutnya."
+      },
+      {
+        "id": "sec-fol-new",
+        "badge": "Ringkasan · Yang Baru di Orde Pertama",
+        "title": "Apa yang Sama, Apa yang Perlu Dicermati",
+        "analogy": "Pekak Made pernah menjadi juri lomba lari antarkelas sebelum menjadi juri makepung. “Cara menulis keputusannya sama saja,” katanya. “Bedanya, di makepung aturan berbicara tentang setiap pasangan, dan namanya baru muncul di papan. Jadi yang perlu dijaga cuma satu: nama.”",
+        "explanation": "Versi proposisional Teorema Deduksi sudah dibahas di Tahap Logika Proposisional, dengan naskah yang sama. Di orde pertama, ringkasnya:\nYang sama: bunyi teorema; arah “jika” dengan Monotonisitas, Refleksivitas, dan modus ponens tingkat meta; induksi pada panjang derivasi; aksioma 7 untuk baris dari $\\Gamma$ atau aksioma; $\\vdash \\varphi \\to \\varphi$ untuk baris andaian; aksioma 8 untuk baris MP.\nYang baru tetapi tidak merepotkan: formula boleh memuat kuantor dan term; aksioma Q1 dan Q2 masuk kasus “aksioma” di dasar induksi tanpa perlakuan khusus; nama seperti $j$ boleh muncul di $\\varphi$ dan $\\psi$.\nYang baru dan perlu dicermati: aturan QR. Baris yang diperoleh dengan QR belum ditangani di bagian ini, dan penanganannya di bagian berikutnya bergantung pada syarat nama.",
+        "formula": "\\underbrace{\\Gamma,\\ \\text{aksioma (termasuk Q1, Q2)}}_{\\text{Aks. } 7} \\qquad \\underbrace{\\varphi}_{\\vdash \\varphi \\to \\varphi} \\qquad \\underbrace{\\text{MP}}_{\\text{Aks. } 8} \\qquad \\underbrace{\\text{QR}}_{\\text{bagian berikutnya}}",
+        "formulaCaption": "Empat jenis baris dan siapa yang menanganinya dalam bukti Teorema Deduksi orde pertama."
+      },
+      {
+        "id": "sec-chosen",
+        "badge": "Gagasan · Dua Aksioma yang Dipilih",
+        "title": "Pegangan yang Ditempa Lebih Dulu",
+        "analogy": "Kereta makepung dibuat ringan dan sempit supaya pasangan kerbau bisa berlari kencang, dan kuk di leher kerbau dibentuk supaya kekang bisa dibagi rata ke dua ekor. Bentuknya tidak kebetulan; bentuk itu dipilih demi lari yang ingin dicapai. Begitu pula dua aksioma ini.",
+        "explanation": "Naskah mencatat: perhatikan bagaimana aksioma 7 dan 8 dipilih justru supaya Teorema Deduksi berlaku.\nAksioma 7, $\\varphi \\to (\\psi \\to \\varphi)$, menangani baris dari $\\Gamma$ dan aksioma, termasuk aksioma kuantor. Aksioma 8, $(\\varphi \\to (\\psi \\to \\chi)) \\to ((\\varphi \\to \\psi) \\to (\\varphi \\to \\chi))$, menangani baris hasil MP. Dan keduanya bersama menurunkan $\\varphi \\to \\varphi$ untuk baris andaian.\nSistem aksiomatik yang tidak memuat kedua aksioma ini, atau yang setara dengannya, belum tentu memenuhi Teorema Deduksi.",
+        "formula": "(7)\\;\\; \\varphi \\to (\\psi \\to \\varphi) \\qquad (8)\\;\\; (\\varphi \\to (\\psi \\to \\chi)) \\to ((\\varphi \\to \\psi) \\to (\\varphi \\to \\chi))",
+        "formulaCaption": "Dua aksioma yang hanya memakai $\\to$, dipilih supaya Teorema Deduksi berlaku."
+      },
+      {
+        "id": "sec-recipe",
+        "badge": "Pengayaan · Resep 29 Baris",
+        "title": "Menulis Ulang Derivasi Jalak",
+        "analogy": "Malam itu Komang benar-benar menulis ulang. Empat baris aturan dan Q1 menjadi dua belas baris. Baris dugaan menjadi lima baris. Empat baris MP menjadi dua belas baris lagi. Totalnya dua puluh sembilan baris, dan tidak satu pun beralasan dugaan. Pak Ketut memeriksa semuanya keesokan paginya dan menggantung satu bilah bambu baru di papan keputusan.",
+        "explanation": "Bukti arah “hanya jika” sebenarnya sebuah resep untuk menulis ulang derivasi. Kita jalankan pada sembilan baris Jalak dengan $\\varphi = K(j)$:\nBaris 1, 2, 6, 7 (premis dari $\\Gamma$ atau Q1): masing-masing tiga baris, yaitu baris itu sendiri, aksioma 7, dan MP. Jumlahnya 12.\nBaris 4 (andaian $K(j)$): lima baris derivasi $K(j) \\to K(j)$.\nBaris 3, 5, 8, 9 (MP): masing-masing tiga baris, yaitu aksioma 8 dan dua MP. Jumlahnya 12.\nTotal $12 + 5 + 12 = 29$ baris, berakhir dengan $K(j) \\to N(j)$. Menariknya, resep itu tidak “pintar”: baris ke-17 hasilnya $K(j) \\to D(j)$, padahal formula itu sudah turun dari $\\Gamma$ saja di tiga baris pertama derivasi asli, yang tidak memakai andaian. Resep hanya menjamin derivasi ada, bukan derivasi terpendek. Pengayaan ini mengikuti bukti naskah langkah demi langkah.",
+        "formula": "\\underbrace{4 \\times 3}_{\\Gamma,\\ \\text{Q1}} \\;+\\; \\underbrace{5}_{K(j)} \\;+\\; \\underbrace{4 \\times 3}_{\\text{MP}} \\;=\\; 29 \\qquad \\Gamma \\vdash K(j) \\to N(j)",
+        "formulaCaption": "Menghitung panjang derivasi hasil resep untuk contoh Jalak."
+      },
+      {
+        "id": "sec-condition",
+        "badge": "Pengayaan · Syarat Nama",
+        "title": "Satu Pasangan Bukan Setiap Pasangan",
+        "analogy": "Penonton di pematang barat berseru, “Kalau Jalak keluar lintasan, semua pasangan blok timur pasti curang!” Pak Ketut tidak menanggapi. Apa yang benar tentang satu pasangan tidak otomatis benar tentang setiap pasangan. Juri yang menggeneralisasi dari satu nama akan menggantung keputusan yang keliru.",
+        "explanation": "Pengayaan, sebagai pengantar bagian berikutnya. Mengapa aturan QR punya syarat nama? Bayangkan sistem yang membolehkan dari $\\varphi(a)$ langsung menulis $\\forall x\\, \\varphi(x)$, tanpa syarat apa pun. Maka $\\{K(j)\\} \\vdash \\forall x\\, K(x)$, dan Teorema Deduksi akan memberi $\\vdash K(j) \\to \\forall x\\, K(x)$. Padahal formula itu tidak valid: dalam struktur yang hanya pasangan Jalak keluar lintasan, anteseden benar dan konsekuen salah.\nAturan QR di sistem kita mencegah hal itu. Untuk menulis $\\psi \\to \\forall x\\, \\varphi(x)$ dari $\\psi \\to \\varphi(a)$, nama $a$ tidak boleh muncul di $\\Gamma$, $\\psi$, maupun $\\varphi(x)$. Dalam derivasi dari $\\Gamma \\cup \\{K(j)\\}$, nama $j$ muncul di himpunan premis, jadi QR tidak bisa dipakai untuk menggeneralisasi $j$. Bukti di bagian berikutnya menambahkan bahwa $a$ juga tidak muncul di $\\varphi$, dan dengan syarat itu Teorema Deduksi bertahan.",
+        "formula": "K(j) \\to \\forall x\\, K(x) \\;\\text{ tidak valid} \\qquad \\Rightarrow \\qquad \\{K(j)\\} \\nvdash \\forall x\\, K(x)",
+        "formulaCaption": "Syarat nama pada QR menjaga Teorema Deduksi tetap berlaku di orde pertama."
+      },
+      {
+        "id": "sec-facts",
+        "badge": "Proposisi · Fakta Keterturunan",
+        "title": "Lima Pekerjaan Rumah dari Pekak",
+        "analogy": "Sebelum tidur, Pekak Made menulis lima soal di halaman belakang buku Komang, semuanya dengan contoh kerbau. “Kalau kau sudah paham melipat dugaan,” katanya, “kelima soal ini jadi pendek.”",
+        "explanation": "Naskah meninggalkan beberapa fakta berguna tentang keterturunan sebagai latihan:\n(1) $\\vdash (\\varphi \\to \\psi) \\to ((\\psi \\to \\chi) \\to (\\varphi \\to \\chi))$;\n(2) bila $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\lnot\\psi$, maka $\\Gamma \\cup \\{\\psi\\} \\vdash \\varphi$ (Kontraposisi);\n(3) $\\{\\varphi, \\lnot\\varphi\\} \\vdash \\psi$ (Ex Falso Quodlibet, ledakan);\n(4) $\\{\\lnot\\lnot\\varphi\\} \\vdash \\varphi$ (Eliminasi Negasi Ganda);\n(5) bila $\\Gamma \\vdash \\lnot\\lnot\\varphi$, maka $\\Gamma \\vdash \\varphi$.\nSemuanya berlaku untuk formula orde pertama apa saja, karena buktinya hanya memakai skema aksioma penghubung, MP, dan Teorema Deduksi.",
+        "formula": "\\{\\varphi, \\lnot\\varphi\\} \\vdash \\psi \\qquad \\{\\lnot\\lnot\\varphi\\} \\vdash \\varphi \\qquad \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\lnot\\psi \\Rightarrow \\Gamma \\cup \\{\\psi\\} \\vdash \\varphi",
+        "formulaCaption": "Tiga dari lima fakta keterturunan yang ditinggalkan naskah sebagai latihan."
+      },
+      {
+        "id": "sec-facts-solve",
+        "badge": "Latihan · Pembahasan (1), (3), (4), (5)",
+        "title": "Empat Soal yang Jadi Pendek",
+        "analogy": "Komang mengerjakan soal pertama di bangku bambu sambil menunggu babak final. Ia tidak menulis satu derivasi panjang pun. Ia hanya menulis tiga kali “lipat”, dan soalnya selesai.",
+        "explanation": "Pembahasan ini pengayaan; naskah meninggalkannya sebagai latihan.\n(1) $\\{\\varphi \\to \\psi, \\psi \\to \\chi, \\varphi\\} \\vdash \\chi$ dengan dua kali MP. Teorema Deduksi tiga kali berturut-turut memberi $\\{\\varphi \\to \\psi, \\psi \\to \\chi\\} \\vdash \\varphi \\to \\chi$, lalu $\\{\\varphi \\to \\psi\\} \\vdash (\\psi \\to \\chi) \\to (\\varphi \\to \\chi)$, lalu $\\vdash (\\varphi \\to \\psi) \\to ((\\psi \\to \\chi) \\to (\\varphi \\to \\chi))$.\n(3) Aksioma 10, $\\lnot\\varphi \\to (\\varphi \\to \\psi)$, dan dua kali MP dengan premis $\\lnot\\varphi$ dan $\\varphi$.\n(4) Aksioma 14, $\\lnot\\lnot\\varphi \\to \\varphi$, dan MP dengan premis $\\lnot\\lnot\\varphi$.\n(5) $\\Gamma \\vdash \\lnot\\lnot\\varphi \\to \\varphi$ karena aksioma 14, lalu modus ponens tingkat meta.\nContoh orde pertama untuk (4): $\\{\\lnot\\lnot\\forall x\\, S(x)\\} \\vdash \\forall x\\, S(x)$, dengan $S(x)$: $x$ sampai di garis akhir.",
+        "formula": "\\begin{array}{rll} 1. & \\lnot\\lnot\\forall x\\, S(x) & \\text{premis} \\\\ 2. & \\lnot\\lnot\\forall x\\, S(x) \\to \\forall x\\, S(x) & \\text{Aks. } 14 \\\\ 3. & \\forall x\\, S(x) & 1, 2, \\text{MP} \\end{array}",
+        "formulaCaption": "Eliminasi Negasi Ganda untuk kalimat berkuantor: skema aksioma tidak peduli isi $\\varphi$."
+      },
+      {
+        "id": "sec-contra",
+        "badge": "Latihan · Kontraposisi dan Kuantor Ada",
+        "title": "Kalau Tak Seorang pun Keluar",
+        "analogy": "Rekaman tiang ukur akhirnya dibuka di depan kedua blok. Tak ada satu pasangan pun yang keluar lintasan sore itu; roda Jalak menyentuh garis batas, tetapi tidak melewatinya. Komang tersenyum. Dari “tak ada yang keluar lintasan”, ia bisa menurunkan “Jalak tidak keluar lintasan” dalam tujuh baris.",
+        "explanation": "Pembahasan (2), pengayaan. Misalkan $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\lnot\\psi$. Teorema Deduksi memberi $\\Gamma \\vdash \\lnot\\varphi \\to \\lnot\\psi$, dan Monotonisitas memberi $\\Gamma \\cup \\{\\psi\\} \\vdash \\lnot\\varphi \\to \\lnot\\psi$. Dari aksioma 7, $\\psi \\to (\\lnot\\varphi \\to \\psi)$, kita dapat $\\Gamma \\cup \\{\\psi\\} \\vdash \\lnot\\varphi \\to \\psi$. Aksioma 9 dengan $\\lnot\\varphi$ di tempat $\\varphi$ memberi $(\\lnot\\varphi \\to \\psi) \\to ((\\lnot\\varphi \\to \\lnot\\psi) \\to \\lnot\\lnot\\varphi)$; dua kali MP tingkat meta memberi $\\Gamma \\cup \\{\\psi\\} \\vdash \\lnot\\lnot\\varphi$, dan aksioma 14 memberi $\\Gamma \\cup \\{\\psi\\} \\vdash \\varphi$.\nContoh orde pertama dengan pola aksioma 9 yang sama, memakai Q2: $\\{\\lnot\\exists x\\, K(x)\\} \\vdash \\lnot K(j)$.",
+        "formula": "\\begin{array}{rll} 1. & \\lnot\\exists x\\, K(x) & \\text{premis} \\\\ 2. & \\lnot\\exists x\\, K(x) \\to (K(j) \\to \\lnot\\exists x\\, K(x)) & \\text{Aks. } 7 \\\\ 3. & K(j) \\to \\lnot\\exists x\\, K(x) & 1, 2, \\text{MP} \\\\ 4. & K(j) \\to \\exists x\\, K(x) & \\text{Q2} \\\\ 5. & (K(j) \\to \\exists x\\, K(x)) \\to ((K(j) \\to \\lnot\\exists x\\, K(x)) \\to \\lnot K(j)) & \\text{Aks. } 9 \\\\ 6. & (K(j) \\to \\lnot\\exists x\\, K(x)) \\to \\lnot K(j) & 4, 5, \\text{MP} \\\\ 7. & \\lnot K(j) & 3, 6, \\text{MP} \\end{array}",
+        "formulaCaption": "$\\{\\lnot\\exists x\\, K(x)\\} \\vdash \\lnot K(j)$: bila tak ada yang keluar lintasan, Jalak tidak keluar lintasan."
+      },
+      {
+        "id": "sec-try",
+        "badge": "Latihan · Dua Nama, Dua Lipatan",
+        "title": "Bila Jalak dan Macan Ijo Sama-Sama Diduga",
+        "analogy": "Di babak berikutnya, penonton blok timur ganti berteriak: Macan Ijo juga keluar lintasan! Kini ada dua dugaan, tentang dua nama. Komang tidak gentar. Ia menurunkan akibatnya dengan dua andaian, lalu melipatnya satu per satu, yang terakhir masuk dilipat lebih dulu.",
+        "explanation": "Pengayaan dengan aksioma naskah. Tulis $m$ untuk nama pasangan Macan Ijo, dan ambil $\\Gamma = \\{\\forall x\\,(K(x) \\to D(x))\\}$. Kita ingin menunjukkan $\\Gamma \\vdash K(j) \\to (K(m) \\to (D(j) \\land D(m)))$.\nLangkah 1: dari $\\Gamma \\cup \\{K(j), K(m)\\}$ turunkan $D(j)$ (Q1 dengan $t = j$, dua kali MP) dan $D(m)$ (Q1 dengan $t = m$, dua kali MP). Aksioma 3, $\\varphi \\to (\\psi \\to (\\varphi \\land \\psi))$, dan dua kali MP memberi $D(j) \\land D(m)$.\nLangkah 2: Teorema Deduksi untuk andaian $K(m)$ memberi $\\Gamma \\cup \\{K(j)\\} \\vdash K(m) \\to (D(j) \\land D(m))$.\nLangkah 3: Teorema Deduksi sekali lagi untuk $K(j)$ memberi $\\Gamma \\vdash K(j) \\to (K(m) \\to (D(j) \\land D(m)))$.\nDerivasinya tidak memakai QR, jadi bukti di bagian ini sudah menjaminnya. Coba hitung sendiri berapa baris derivasi lengkapnya bila resepnya dijalankan dua kali.",
+        "formula": "\\Gamma \\cup \\{K(j), K(m)\\} \\vdash D(j) \\land D(m) \\;\\Rightarrow\\; \\Gamma \\cup \\{K(j)\\} \\vdash K(m) \\to (D(j) \\land D(m)) \\;\\Rightarrow\\; \\Gamma \\vdash K(j) \\to (K(m) \\to (D(j) \\land D(m)))",
+        "formulaCaption": "Dua andaian dilipat berurutan: yang terakhir ditambahkan dilipat lebih dulu."
+      },
+      {
+        "id": "sec-pitfalls",
+        "badge": "Jebakan · ⊢ dan →",
+        "title": "Tiga Kekeliruan di Tenda Juri",
+        "analogy": "Gede, juri muda dari blok barat, mengusulkan agar Teorema Deduksi ditulis saja di papan keputusan, supaya semua bilah bersyarat langsung sah. Komang menggeleng. Papan itu hanya menerima kalimat tentang kerbau, bukan janji tentang derivasi.",
+        "explanation": "Jebakan pertama: menyamakan $\\vdash$ dengan $\\to$. Tanda $\\to$ adalah penghubung di dalam formula; tanda $\\vdash$ adalah pernyataan tentang formula. Teorema Deduksi menghubungkan keduanya, tetapi ia sendiri bukan formula dan bukan aturan inferensi baru. Sistemnya tetap punya MP dan QR saja.\nJebakan kedua: membuang andaian. Dari $\\Gamma \\cup \\{K(j)\\} \\vdash N(j)$ tidak berarti $\\Gamma \\vdash N(j)$. Andaian tidak dibuang, tetapi dilipat menjadi syarat.\nJebakan ketiga, khas orde pertama: mengira nama di andaian boleh digeneralisasi. Dari $\\Gamma \\vdash K(j) \\to N(j)$ tidak otomatis $\\Gamma \\vdash \\forall x\\,(K(x) \\to N(x))$ lewat cara sembarang; untuk melangkah ke “setiap”, kita harus memenuhi syarat nama pada QR. Pada contoh Jalak, kebetulan $j$ tidak muncul di $\\Gamma$, sehingga generalisasi semacam itu memang mungkin, tetapi lewat QR dengan syaratnya, bukan lewat Teorema Deduksi.",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\;\\not\\Rightarrow\\; \\Gamma \\vdash \\psi \\qquad \\text{tetapi} \\qquad \\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\;\\Rightarrow\\; \\Gamma \\vdash \\varphi \\to \\psi",
+        "formulaCaption": "Andaian tidak boleh dibuang; ia hanya boleh dilipat menjadi syarat."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Babak Berikutnya: Nama yang Dijaga",
+        "analogy": "Hari final tiba. Dua sekaa jegog beradu dalam mebarung, dan debu merah naik setinggi pohon kelapa. Di papan keputusan, bilah bambu bersyarat tentang Jalak masih tergantung, tenang, tidak menuduh siapa-siapa. Komang tahu pertanyaan berikutnya sudah menunggu: kapan kalimat tentang satu pasangan boleh diangkat menjadi kalimat tentang setiap pasangan?",
+        "explanation": "Kita sudah memegang alat terpenting untuk bekerja dengan derivasi aksiomatik orde pertama: modus ponens tingkat meta dan Teorema Deduksi, dengan bukti yang lengkap untuk derivasi yang tidak memakai QR.\nBagian berikutnya, Teorema Deduksi dengan Kuantor, menuntaskan kasus QR: bila baris terakhir $\\psi$ berbentuk $\\chi \\to \\forall x\\, \\theta(x)$ dan diperoleh dengan QR, bukti memakai syarat nama dan sebuah fakta terturunkan tentang $\\land$. Sesudah itu, Teorema Deduksi menjadi alat utama di bagian Keterturunan dan Konsistensi, misalnya untuk menunjukkan bahwa $\\Gamma \\vdash \\varphi$ tepat bila $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten.",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\;\\Rightarrow\\; \\Gamma \\vdash \\varphi \\to \\psi \\qquad (\\text{juga bila } \\psi \\text{ diperoleh dengan QR})",
+        "formulaCaption": "Yang menunggu di bagian Teorema Deduksi dengan Kuantor."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Bilah Bambu yang Tidak Menuduh",
+    "subtitle": "Sebuah cerpen tentang papan keputusan juri makepung di Jembrana, seorang kakek bekas sais yang kini menabuh jegog, dan seorang juru catat enam belas tahun yang belajar melipat dugaan menjadi syarat tanpa membuang satu baris pun",
+    "setting": "Jembrana, ujung barat Pulau Bali, pada puncak musim kemarau ketika sawah sudah dipanen: lintasan makepung di sawah kering pinggiran Negara dan Mendoyo dengan debu merahnya; pasangan kerbau berhias yang menarik kereta kecil beroda dua; dua blok penonton, Ijo Gading Timur dan Ijo Gading Barat, yang dipisahkan Sungai Ijo Gading; tiang ukur bambu berlampu buatan anak-anak SMK di tepi lintasan; papan keputusan juri dari kayu kelapa dengan bilah-bilah bambu tergantung; rumah keluarga di tengah kebun kelapa; balai bambu tempat seperangkat jegog disimpan; dan kampung panggung Loloan di tepi sungai",
+    "backgroundImage": "/images/teorema-deduksi-aksiomatik-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Musim kemarau di Jembrana selalu datang bersama debu merah. Sawah di pinggiran Negara sudah dipanen, tanahnya mengeras dan retak, dan pada hari Minggu lintasan makepung dibuka lagi. Pasangan-pasangan kerbau berhias, menarik kereta kecil beroda dua dengan seorang sais di atasnya, berlari dua-dua sepanjang lintasan, dan debu naik setinggi pohon kelapa. Ni Komang Ayu, yang dipanggil semua orang Komang, duduk di bawah tenda juri dengan buku catatan bersampul kain. Umurnya enam belas, kelas sebelas di sebuah SMA di Negara, dan sejak awal musim ia diberi tugas yang tak diinginkan siapa pun: menjadi juru catat juri. Di tepi lintasan kini berdiri tiang-tiang ukur bambu buatan anak-anak SMK, berlampu kecil bertenaga surya, yang merekam jarak antarpasangan dan letak roda setiap kereta.",
+      "Di samping tenda tergantung papan keputusan, bingkai kayu kelapa setinggi orang dewasa dengan deretan pasak tempat bilah-bilah bambu digantungkan. Setiap bilah memuat satu keputusan. Aturannya ditetapkan Pak Ketut Arsana, ketua juri, dan ia keras soal itu. Sebuah bilah hanya boleh digantung bila kalimatnya turun dari Buku Aturan Makepung saja. Setiap baris derivasinya harus punya alasan: kutipan dari buku aturan, salah satu pegangan dasar di halaman depan buku catatan, atau dua baris di atasnya yang disambung dengan modus ponens. Pegangan dasar itu termasuk satu jenis yang khusus: bila buku aturan berkata sesuatu tentang setiap pasangan, juri boleh menulis bahwa hal itu berlaku bagi pasangan yang bernama. “Papan ini dibaca kedua blok,” kata Pak Ketut. “Tidak boleh ada bilah yang tergantung karena kata orang.”",
+      "Buku Aturan Makepung sendiri tidak pernah menyebut nama kerbau. Kalimatnya selalu berbentuk “setiap pasangan yang begini, maka begitu”. Nama baru muncul di papan keputusan: Jalak, Macan Ijo, Sandat, Garuda Kencana. Pekak Made, kakek Komang, pernah menjadi sais untuk blok Ijo Gading Timur selama dua puluh tahun, lalu mengajar matematika di sebuah SMP sampai pensiun. Kini ia menabuh jegog bersama sekaa di banjarnya, dan sesekali duduk di bangku bambu di belakang tenda juri, menonton cucunya menulis. Ia yang mengajari Komang pegangan-pegangan di halaman depan buku itu, dan ia pula yang selalu berkata bahwa juri yang baik tidak menghitung setiap langkah kerbau, cukup tahu kerbaunya bisa sampai.",
+      "Babak penyisihan sore itu mempertemukan Jalak, pasangan kerbau milik keluarga Pan Sari dari blok timur, dengan Macan Ijo dari blok barat. Jalak menang jauh. Tetapi begitu kereta berhenti, seorang penonton di pematang barat berdiri dan berteriak bahwa roda kiri kereta Jalak melewati garis batas di tikungan kedua. Sorakan berubah menjadi teriakan. Juri garis di tikungan itu mengaku tidak melihat dengan jelas karena debu. Rekaman tiang ukur bisa menjawab, tetapi pengolah datanya dibawa anak-anak SMK ke sebuah lomba di Denpasar, dan baru kembali minggu depan. Pak Ketut mengangkat tangan meminta tenang, lalu menoleh kepada Komang. “Tuliskan apa yang bisa kita turunkan.”",
+      "Komang menulis dengan cepat. Andaikan Jalak keluar lintasan. Buku aturan berkata setiap pasangan yang keluar lintasan didiskualifikasi; pegangan penerapan nama memberi bahwa bila Jalak keluar lintasan, Jalak didiskualifikasi; modus ponens memberi Jalak didiskualifikasi. Buku aturan juga berkata setiap pasangan yang didiskualifikasi tidak mendapat nilai babak itu; sekali lagi penerapan nama dan modus ponens. Sembilan baris kemudian ia sampai pada “Jalak tidak mendapat nilai babak itu”. Ia menyerahkannya kepada Pak Ketut. Ketua juri itu membaca pelan-pelan, lalu menunjuk baris keempat. “Ini alasannya apa?” Komang menjawab bahwa itu andaian. “Andaian siapa?” tanya Pak Ketut. “Andaian orang di pematang. Baris ini bukan dari buku aturan. Bilah ini tidak bisa digantung.”",
+      "Malam itu Komang pulang dengan muka ditekuk. Rumah mereka berdiri di tengah kebun kelapa di Mendoyo, dan Pekak Made sedang duduk di beranda, mengelap pemukul jegog berujung karet. Komang membuka buku catatannya di depan kakeknya. “Semua barisnya benar, Pekak. Semua punya alasan.” Pekak membaca, lalu mengangguk. “Semua benar sebagai derivasi dari buku aturan ditambah dugaan. Tetapi papan itu bukan untuk dugaan. Kau tak bisa menggantung ‘Jalak tidak dapat nilai’. Kau bisa menggantung ‘jika Jalak keluar lintasan, maka Jalak tidak dapat nilai’. Kalimat itu tidak menuduh siapa-siapa, dan ia turun dari buku aturan saja.” Komang bertanya bagaimana ia bisa yakin kalimat itu turun dari buku aturan saja. Pekak membalik ke halaman kosong. “Tulis ulang. Setiap baris, pasang syarat di depannya.”",
+      "Mereka mulai dari baris pertama, aturan tentang setiap pasangan yang keluar lintasan. “Ini dari buku aturan,” kata Pekak. “Ia benar apa pun yang terjadi di tikungan. Kalau kau memasang ‘jika Jalak keluar lintasan’ di depannya, ia tetap benar.” Ia menunjuk pegangan pertama di halaman depan: apa yang sudah ada tetap ada di bawah syarat apa pun. Baris aturan, pegangan pertama, modus ponens: tiga baris baru. Komang menunjuk baris kedua, baris penerapan nama. “Yang ini juga, Pekak? Ini kan bukan dari buku aturan, ini pegangan tentang ‘setiap’.” Pekak tersenyum. “Ia pegangan dasar, sama seperti yang lain. Tidak perlu diistimewakan. Perlakukan persis seperti baris aturan.”",
+      "Lalu sampailah mereka pada baris keempat, baris dugaan itu sendiri. Komang terdiam. Pegangan pertama tidak bisa dipakai di sini, sebab “Jalak keluar lintasan” tidak turun dari buku aturan. “Lihat lagi apa yang harus kau tulis,” kata Pekak. “Bukan dugaannya. Yang harus kau tulis adalah ‘jika Jalak keluar lintasan, maka Jalak keluar lintasan’.” Komang tertawa keras sampai ibunya menoleh dari dapur. Kalimat itu persis soal yang membuatnya kesal minggu lalu, yang ternyata butuh lima baris dari pegangan pertama dan kedua saja. Ia menyalin lima baris lama itu, mengganti isinya dengan kalimat tentang Jalak, dan semuanya tetap sah.",
+      "Yang tersisa adalah baris-baris modus ponens. Pekak Made bangkit, mengajak Komang ke balai bambu di sudut halaman tempat jegog banjar dititipkan. Tabung-tabung bambu raksasa itu berderet dari yang terbesar sampai yang terkecil. “Kalau dua bilah sudah ditala ulang dengan nada dasar yang sama,” katanya sambil mengangkat dua pemukul, “kau tinggal memukul keduanya dengan satu ayunan.” Bunyi berat bergetar sampai ke dada. Kedua bahan modus ponens sudah ditulis ulang dengan syarat “jika Jalak keluar lintasan” di depannya. Pegangan kedua, yang membagikan satu syarat kepada dua bahan, adalah ayunan itu. Satu baris pegangan kedua, dua kali modus ponens, dan baris yang diperlukan muncul, sudah bersyarat.",
+      "Komang menulis sampai larut malam, ditemani suara tonggeret dan sesekali buah kelapa yang jatuh. Empat baris aturan dan penerapan nama menjadi dua belas. Baris dugaan menjadi lima. Empat baris modus ponens menjadi dua belas lagi. Dua puluh sembilan baris, dan tidak satu pun beralasan dugaan. Baris terakhirnya berbunyi: jika Jalak keluar lintasan, maka Jalak tidak mendapat nilai babak itu. Di baris ketujuh belas ia berhenti sebentar dan tertawa kecil: kalimat “jika Jalak keluar lintasan, Jalak didiskualifikasi” itu sudah ada di baris ketiga derivasi pertamanya, tanpa dugaan apa pun. Cara Pekak tidak mencari jalan terpendek. Ia hanya menjamin jalannya ada. “Justru itu gunanya,” kata Pekak dari beranda. “Kau tak perlu pintar. Kau cukup sabar.”",
+      "Keesokan paginya Pak Ketut memeriksa kedua puluh sembilan baris itu dengan pensil di tangan, satu per satu. Setelah baris terakhir ia meletakkan pensilnya, mengambil sebilah bambu baru, dan menggantungnya di papan keputusan. Gede, juri muda dari blok barat, mengusulkan agar cara Pekak Made ditulis saja di papan, supaya lain kali setiap bilah bersyarat langsung sah tanpa perlu ditulis ulang. Komang menggeleng. “Papan itu hanya untuk kalimat tentang kerbau,” katanya. “Cara Pekak bukan kalimat tentang kerbau. Ia janji bahwa tulisan dua puluh sembilan baris itu selalu bisa dibuat. Kalau ada yang ragu, kita tunjukkan tulisannya.” Pak Ketut mengangguk tanpa berkata apa-apa, dan bagi Komang itu sudah cukup.",
+      "Siang itu penonton dari pematang barat datang lagi dan berseru bahwa kalau Jalak keluar lintasan, berarti semua pasangan blok timur curang. Komang mencatat seruan itu di pinggir buku, lalu bertanya kepada Pekak, apakah ada pegangan yang membolehkan kalimat tentang satu pasangan diangkat menjadi kalimat tentang setiap pasangan. “Ada,” kata Pekak, “tapi syaratnya keras. Nama yang mau diangkat tidak boleh muncul di buku aturan, dan tidak boleh muncul di dugaan yang sedang kau pakai. Derivasimu tentang Jalak tidak memakai pegangan itu sama sekali, jadi cara kita semalam sudah cukup. Kalau kau mau tahu cara melipat dugaan melewati pegangan ‘setiap’, itu pelajaran babak berikutnya.”",
+      "Seminggu kemudian anak-anak SMK pulang dari Denpasar, dan rekaman tiang ukur dibuka di depan kedua blok. Garis-garis cahaya di layar kecil itu menunjukkan bahwa roda kiri Jalak menyentuh garis batas di tikungan kedua, tetapi tidak melewatinya. Tidak ada satu pasangan pun yang keluar lintasan sore itu. Komang menurunkan bahwa Jalak tidak keluar lintasan dari catatan “tak ada yang keluar lintasan” dalam tujuh baris, memakai pegangan yang berkata bahwa apa yang berlaku bagi pasangan bernama berarti ada pasangan yang begitu. Bilah bersyarat itu tetap tergantung di papan. Ia tidak perlu dicabut, sebab ia tidak pernah menuduh. Seandainya rekaman menunjukkan sebaliknya, bilah itu bersama rekaman langsung memberi keputusannya, tanpa derivasi baru.",
+      "Malam sebelum final, Pekak Made menulis lima soal di halaman belakang buku Komang, semuanya dengan contoh kerbau. Salah satunya kalimat berbelit dari pengeras suara sirkuit: tidak benar bahwa tidak semua pasangan sampai di garis akhir. Komang membuktikan bahwa dari kalimat itu turun “semua pasangan sampai di garis akhir” hanya dengan satu pegangan dan satu modus ponens. Soal lain lebih licin: dari sebuah kalimat dan sangkalannya, turun kalimat apa saja. “Itulah sebabnya buku aturan tidak boleh bertentangan,” kata Pekak. “Buku yang bertentangan bisa menggantung bilah apa saja di papan.” Komang menuliskan kalimat itu besar-besar di sampul belakang.",
+      "Hari final tiba. Dua sekaa jegog beradu dalam mebarung di panggung bambu, dan bunyi tabung-tabung raksasa itu menggetarkan tanah sawah. Debu merah naik setinggi pohon kelapa, dan Jalak berlari lagi, kali ini tanpa seorang pun berteriak dari pematang. Di papan keputusan, bilah bersyarat tentang Jalak masih tergantung, tenang, berdampingan dengan bilah-bilah lain. Komang memandanginya dari bawah tenda juri. Ia teringat kalimat Pekak di beranda malam itu: dugaan tidak dibuang dan tidak dipercaya begitu saja. Dugaan dilipat menjadi syarat, ditaruh di depan, dengan jujur, dan kalimat yang lahir dari lipatan itu benar apa pun yang terjadi di tikungan."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 7,
+        "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Buku catatan bersampul kain terbuka di beranda rumah di tengah kebun kelapa, lima baris pendek yang diulang, dan pemukul jegog berujung karet tergeletak di sampingnya.",
+        "quote": "Bukan dugaannya yang ditulis, melainkan jika ia, maka ia."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Papan keputusan kayu kelapa di pagi hari, satu bilah bambu baru yang dililit tali ijuk tergantung di antara bilah-bilah lama, debu lintasan berkilau di cahaya rendah.",
+        "quote": "Bilah itu tidak perlu dicabut, sebab ia tidak pernah menuduh."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Buku Aturan Makepung yang hanya berbicara tentang setiap pasangan",
+        "texConcept": "Himpunan premis $\\Gamma$ berisi kalimat berkuantor",
+        "formula": "\\Gamma = \\{\\forall x\\,(K(x) \\to D(x)),\\; \\forall x\\,(D(x) \\to N(x))\\}",
+        "explanation": "Aturan yang boleh dikutip sebagai satu baris derivasi dengan alasan premis."
+      },
+      {
+        "storyElement": "Nama pasangan kerbau Jalak",
+        "texConcept": "Term tertutup $j$ (konstanta)",
+        "formula": "j",
+        "explanation": "Nama satu objek tertentu, tempat aksioma Q1 menerapkan aturan umum."
+      },
+      {
+        "storyElement": "Pegangan penerapan nama di halaman depan",
+        "texConcept": "Aksioma kuantor Q1",
+        "formula": "\\forall x\\, \\varphi(x) \\to \\varphi(t)",
+        "explanation": "Aturan tentang setiap pasangan berlaku bagi pasangan yang bernama."
+      },
+      {
+        "storyElement": "Dugaan penonton bahwa Jalak keluar lintasan",
+        "texConcept": "Premis tambahan $\\varphi$",
+        "formula": "\\varphi = K(j)",
+        "explanation": "Formula yang ditambahkan ke Γ hanya untuk keperluan satu derivasi."
+      },
+      {
+        "storyElement": "Derivasi sembilan baris yang ditolak Pak Ketut",
+        "texConcept": "Derivasi dari $\\Gamma \\cup \\{\\varphi\\}$",
+        "formula": "\\Gamma \\cup \\{K(j)\\} \\vdash N(j)",
+        "explanation": "Setiap barisnya sah, tetapi baris keempat beralasan andaian, bukan Γ."
+      },
+      {
+        "storyElement": "Aturan papan: hanya kalimat dari buku aturan saja",
+        "texConcept": "Keterturunan dari $\\Gamma$",
+        "formula": "\\Gamma \\vdash \\psi",
+        "explanation": "Sebuah bilah boleh digantung hanya bila ada derivasi kalimatnya dari Γ."
+      },
+      {
+        "storyElement": "Bilah bambu bersyarat tentang Jalak",
+        "texConcept": "Kesimpulan Teorema Deduksi",
+        "formula": "\\Gamma \\vdash K(j) \\to N(j)",
+        "explanation": "Dugaan dilipat menjadi syarat, dan implikasinya turun dari Γ saja."
+      },
+      {
+        "storyElement": "Pegangan pertama: yang sudah ada tetap ada di bawah syarat apa pun",
+        "texConcept": "Aksioma 7",
+        "formula": "\\psi \\to (\\varphi \\to \\psi)",
+        "explanation": "Dipakai untuk baris dari Γ dan baris aksioma, termasuk Q1 dan Q2."
+      },
+      {
+        "storyElement": "Pekak berkata baris penerapan nama tidak perlu diistimewakan",
+        "texConcept": "Aksioma kuantor di dasar induksi",
+        "formula": "\\Gamma \\vdash \\varphi \\to (\\forall x\\, \\theta(x) \\to \\theta(t))",
+        "explanation": "Q1 dan Q2 adalah aksioma, jadi ditangani persis seperti aksioma penghubung."
+      },
+      {
+        "storyElement": "Jika Jalak keluar lintasan, maka Jalak keluar lintasan",
+        "texConcept": "Teorema $\\varphi \\to \\varphi$",
+        "formula": "\\vdash K(j) \\to K(j)",
+        "explanation": "Baris andaian ditangani dengan derivasi lima baris dari bagian Contoh Derivasi."
+      },
+      {
+        "storyElement": "Dua bilah jegog yang ditala ulang dan dipukul dengan satu ayunan",
+        "texConcept": "Langkah induksi untuk baris MP, aksioma 8",
+        "formula": "(\\varphi \\to (\\chi \\to \\psi)) \\to ((\\varphi \\to \\chi) \\to (\\varphi \\to \\psi))",
+        "explanation": "Syarat yang sama dibagikan kepada kedua bahan modus ponens."
+      },
+      {
+        "storyElement": "Menulis ulang dari baris pertama, setiap baris bersandar pada yang sudah ditulis ulang",
+        "texConcept": "Induksi pada panjang derivasi",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\Rightarrow \\Gamma \\vdash \\varphi \\to \\psi",
+        "explanation": "Klaim dibuktikan untuk derivasi pendek dulu, lalu untuk yang lebih panjang."
+      },
+      {
+        "storyElement": "Dua puluh sembilan baris tanpa dugaan",
+        "texConcept": "Bukti sebagai resep penulisan ulang",
+        "formula": "4 \\times 3 + 5 + 4 \\times 3 = 29",
+        "explanation": "Resep menjamin derivasi ada, meski bukan yang terpendek (lihat baris ke-17)."
+      },
+      {
+        "storyElement": "Gede ingin menulis cara Pekak di papan",
+        "texConcept": "Teorema Deduksi bukan formula dan bukan aturan inferensi",
+        "formula": "\\vdash \\;\\neq\\; \\to",
+        "explanation": "Teorema itu pernyataan tentang ⊢; sistemnya tetap hanya punya MP dan QR."
+      },
+      {
+        "storyElement": "Seruan “semua pasangan blok timur curang”",
+        "texConcept": "Syarat nama pada aturan QR",
+        "formula": "\\{K(j)\\} \\nvdash \\forall x\\, K(x)",
+        "explanation": "Nama yang muncul di premis atau andaian tidak boleh digeneralisasi."
+      },
+      {
+        "storyElement": "Pertanyaan Komang tentang pegangan “setiap”",
+        "texConcept": "Teorema Deduksi dengan Kuantor, bagian berikutnya",
+        "formula": "\\psi \\text{ diperoleh dengan QR}",
+        "explanation": "Kasus baris QR dituntaskan di bagian berikutnya dengan syarat nama."
+      },
+      {
+        "storyElement": "Rekaman tiang ukur yang seandainya membenarkan dugaan",
+        "texConcept": "Arah “jika” dan modus ponens tingkat meta",
+        "formula": "\\Gamma \\vdash K(j) \\to N(j),\\; \\Gamma' \\vdash K(j) \\Rightarrow \\Gamma \\cup \\Gamma' \\vdash N(j)",
+        "explanation": "Bilah bersyarat ditambah bukti langsung memberi keputusannya."
+      },
+      {
+        "storyElement": "Tak ada yang keluar lintasan, jadi Jalak tidak keluar lintasan",
+        "texConcept": "Contoh dengan Q2 dan aksioma 9",
+        "formula": "\\{\\lnot \\exists x\\, K(x)\\} \\vdash \\lnot K(j)",
+        "explanation": "Derivasi tujuh baris memakai Q2: bila Jalak keluar, ada yang keluar."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Kerbau Cenik dan Pagar Bambu",
+    "subtitle": "Dongeng ceria tentang lomba lari di sawah kering, seekor kerbau kecil yang dituduh melompati pagar, bebek-bebek yang ribut, dan Kuntul Tua yang mengajari semua hewan berkata “kalau” sebelum menuduh",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Aturan yang baik berlaku untuk semua, dan sebelum kita tahu pasti, kita cukup berkata “kalau”. Dengan kata itu, kita tetap adil kepada teman, dan aturannya tetap siap dipakai begitu kebenarannya terlihat.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Lomba Lari di Sawah Kering",
+        "text": "Sawah sudah dipanen, tanahnya kering dan rata. Hewan-hewan berkumpul untuk lomba lari. Kuntul Tua berdiri di atas tonggak dan mengumumkan aturannya: “Siapa pun yang melompati pagar bambu harus mengulang dari awal!” Semua mengangguk. Aturan itu untuk semua, besar maupun kecil, bersayap maupun berkaki empat.",
+        "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/fabel-1.webp",
+        "parentTip": "Aturan Kuntul Tua berbicara tentang “siapa pun”. Dalam logika orde pertama, aturan seperti ini ditulis dengan kuantor “untuk setiap”."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Cenik Sampai Pertama",
+        "text": "Si Cenik, kerbau kecil yang gemuk, berlari sekuat tenaga. Debu beterbangan. Ia sampai pertama! Tetapi Bebek Gendut berkwek-kwek keras: “Cenik melompati pagar! Cenik melompati pagar!” Padahal tidak ada hewan lain yang melihatnya. Cenik menunduk. Telinganya turun.",
+        "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/fabel-2.webp",
+        "parentTip": "Bebek menyampaikan dugaan, bukan sesuatu yang sudah pasti. Ajak anak membedakan “aku melihat” dan “aku kira”."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kuntul Tua Berkata Kalau",
+        "text": "Bebek-bebek lain ikut ribut: “Cenik harus mengulang!” Kuntul Tua mengangkat sayapnya. “Tunggu. Kita belum tahu Cenik melompat atau tidak. Tapi kita tahu aturannya. Jadi yang boleh kita katakan adalah: kalau Cenik melompati pagar, Cenik mengulang dari awal.” Hewan-hewan terdiam. Kalimat itu adil, dan pasti benar.",
+        "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/fabel-3.webp",
+        "parentTip": "Inilah gagasan Teorema Deduksi: dugaan tidak diumumkan sebagai kenyataan, tetapi dilipat menjadi syarat “kalau ... maka ...”. Kalimat bersyaratnya turun dari aturan saja."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Jejak di Samping Pagar",
+        "text": "Kuntul Tua terbang rendah menyusuri pagar bambu. Pagarnya utuh, tak ada yang patah. Di tanah ada jejak kaki Cenik yang besar dan bulat, berjalan memutar di samping pagar, bukan melompatinya. “Lihat,” kata Kuntul Tua. “Jejaknya bercerita.”",
+        "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/fabel-4.webp",
+        "parentTip": "Bukti datang belakangan. Kalimat “kalau” tidak perlu diubah ketika bukti datang; ia tetap benar apa pun hasilnya."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Kalimat di Pohon Kelapa",
+        "text": "Bebek Gendut minta maaf kepada Cenik, dan Cenik memaafkannya sambil tersenyum lebar. Lalu semua hewan menggantung kalimat Kuntul Tua di batang pohon kelapa: kalau ada yang melompati pagar, ia mengulang dari awal. Kalimat itu berlaku untuk semua, juga untuk Bebek Gendut sendiri. Lomba berikutnya pun dimulai, lebih riang dari sebelumnya.",
+        "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/fabel-5.webp",
+        "parentTip": "Aturan untuk semua bisa diterapkan kepada satu nama, misalnya Cenik. Dalam logika, langkah ini memakai aksioma kuantor “untuk setiap”."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Lipatan dari Jembrana",
+    "subtitle": "Sepuluh bait pantun tentang derivasi yang panjang, aturan untuk setiap pasangan, dugaan yang tak boleh naik ke papan, dua pegangan, dan nama yang harus dijaga, dari lintasan makepung di Bali barat",
+    "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Pohon kelapa di tepi Negara,",
+          "Daunnya melambai ditiup angin;",
+          "Derivasi panjang ditulis bersahaja,",
+          "Cukup tahu ada, tak usah disalin."
+        ]
+      },
+      {
+        "lines": [
+          "Jegog dipukul di balai bambu,",
+          "Bunyinya berat menggetar dada;",
+          "Dua derivasi sudah kutahu,",
+          "Modus ponens menyambung yang ada."
+        ]
+      },
+      {
+        "lines": [
+          "Kerbau berlari di sawah kering,",
+          "Debu merah naik ke awan;",
+          "Aturan berlaku bagi setiap yang bersaing,",
+          "Satu nama tinggal diterapkan."
+        ]
+      },
+      {
+        "lines": [
+          "Ke Gilimanuk naik bus malam,",
+          "Menyeberang selat sebelum subuh;",
+          "Dugaan jangan dicatat diam-diam,",
+          "Seolah keputusan yang sudah utuh."
+        ]
+      },
+      {
+        "lines": [
+          "Pura di tebing Rambut Siwi,",
+          "Ombak berdebur di kaki karang;",
+          "Dugaan dilipat menjadi syarat murni,",
+          "Jika di depan, keputusan terang."
+        ]
+      },
+      {
+        "lines": [
+          "Bendungan Palasari airnya tenang,",
+          "Gereja putih di balik bukit;",
+          "Bila dugaan terbukti di lapang,",
+          "Lipatan dibuka, kesimpulan terbit."
+        ]
+      },
+      {
+        "lines": [
+          "Pantai Medewi ombaknya panjang,",
+          "Papan selancar meluncur ke tepi;",
+          "Baris aturan dan aksioma tak perlu ditimbang,",
+          "Pegangan pertama menaruh jika di depan sekali."
+        ]
+      },
+      {
+        "lines": [
+          "Bebek digiring di pematang basah,",
+          "Kuntul hinggap di punggung kerbau;",
+          "Baris dugaan jangan gelisah,",
+          "Jika ia maka ia, lima baris memukau."
+        ]
+      },
+      {
+        "lines": [
+          "Loloan berumah panggung kayu,",
+          "Sungai Ijo Gading mengalir pelan;",
+          "Dua bahan MP bersyarat satu,",
+          "Pegangan kedua yang menyatukan."
+        ]
+      },
+      {
+        "lines": [
+          "Debu makepung turun perlahan,",
+          "Kelapa muda dibelah di tepi;",
+          "Nama di dugaan harus dijaga, kawan,",
+          "Aturan kuantor menunggu babak nanti."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun dipakai di sini karena ia milik bersama banyak daerah Nusantara. Setiap bait bersajak a-b-a-b: dua baris sampiran dari Jembrana dan sekitarnya, seperti kebun kelapa Negara, jegog di balai bambu, lintasan makepung, penyeberangan Gilimanuk, Pura Rambut Siwi di tebing pantai, Bendungan Palasari dengan gerejanya, ombak Pantai Medewi, bebek dan kuntul di sawah, rumah panggung kampung Loloan di tepi Sungai Ijo Gading, dan kelapa muda di tepi lintasan, lalu dua baris isi yang membawa satu gagasan. Berturut-turut: derivasi yang merepotkan dan cukup ditunjukkan ada; modus ponens tingkat meta; aturan berkuantor yang diterapkan kepada satu nama lewat Q1; derivasi dengan andaian yang tidak boleh naik ke papan; Teorema Deduksi; arah “jika”; aksioma 7 untuk baris dari $\\Gamma$ dan aksioma, termasuk aksioma kuantor; derivasi $\\varphi \\to \\varphi$ untuk baris andaian; aksioma 8 untuk baris modus ponens; dan kasus aturan kuantor QR yang menunggu bagian berikutnya, dengan syarat nama yang harus dijaga."
+  },
+  "verse": {
+    "surahTitle": "Syarat yang Dilipat",
+    "subtitle": "Sembilan ayat alegoris tentang aturan yang berlaku bagi semua, nama yang disebut di pematang, dugaan yang tidak dibuang dan tidak dipercaya begitu saja, dan kalimat yang tetap benar apa pun yang terjadi di tikungan",
+    "invocation": "Dengan kesabaran seorang juri yang menulis syarat sebelum keputusan, dan kejujuran seorang anak yang mau menulis ulang derivasinya dari baris pertama.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah aturan yang tidak menyebut nama. Ia berbicara tentang setiap yang berlari, dan karena itu ia berlaku bagi yang mana pun yang kau sebut.",
+        "gloss": "Kalimat berkuantor di $\\Gamma$, misalnya $\\forall x\\,(K(x) \\to D(x))$, dan aksioma Q1 yang menerapkannya kepada term tertutup $j$."
+      },
+      {
+        "number": 2,
+        "text": "Lalu datanglah suara dari pematang, menyebut satu nama dan sebuah dugaan. Dugaan itu boleh kau pakai untuk melangkah, tetapi langkahmu menjadi langkah yang berutang.",
+        "gloss": "Derivasi dari $\\Gamma \\cup \\{K(j)\\}$: andaian $K(j)$ dipakai bersama $\\Gamma$."
+      },
+      {
+        "number": 3,
+        "text": "Janganlah kau gantung kesimpulannya seorang diri, sebab yang diduga belum tentu terjadi. Kesimpulan yang lahir dari dugaan tidak boleh berdiri tanpa dugaannya.",
+        "gloss": "Dari $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ umumnya tidak berlaku $\\Gamma \\vdash \\psi$."
+      },
+      {
+        "number": 4,
+        "text": "Tetapi jangan pula kau buang langkah-langkahmu. Lipatlah dugaan itu, taruhlah di depan, dan katakan: jika demikian, maka demikian. Kalimat itu tidak menuduh, dan ia berdiri di atas aturan saja.",
+        "gloss": "Teorema Deduksi: $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ jika dan hanya jika $\\Gamma \\vdash \\varphi \\to \\psi$."
+      },
+      {
+        "number": 5,
+        "text": "Apa yang sudah tertulis dalam aturan, dan apa yang menjadi pegangan sejak awal, tetap benar di bawah syarat apa pun. Pegangan tentang setiap pun tidak meminta perlakuan istimewa.",
+        "gloss": "Dasar induksi: baris dari $\\Gamma$ atau aksioma, termasuk Q1 dan Q2, ditangani dengan aksioma 7."
+      },
+      {
+        "number": 6,
+        "text": "Dan dugaan itu sendiri, bila dilipat ke dalam dirinya, menjadi kalimat yang tak perlu saksi: jika ia, maka ia.",
+        "gloss": "Baris andaian menjadi $\\varphi \\to \\varphi$, yang terturunkan dari himpunan kosong."
+      },
+      {
+        "number": 7,
+        "text": "Bila dua langkah bertemu menjadi satu, bagikanlah syarat yang sama kepada keduanya. Satu ayunan cukup untuk dua bilah yang ditala sama.",
+        "gloss": "Langkah induksi untuk baris MP memakai aksioma 8."
+      },
+      {
+        "number": 8,
+        "text": "Jagalah nama yang disebut di pematang. Apa yang benar tentang satu tidak serta-merta benar tentang semua, dan siapa yang tergesa mengangkat satu nama menjadi semua akan menggantung keputusan yang keliru.",
+        "gloss": "Syarat nama pada QR: $\\{K(j)\\} \\nvdash \\forall x\\, K(x)$; kasus QR dituntaskan di bagian berikutnya."
+      },
+      {
+        "number": 9,
+        "text": "Maka berbahagialah juri yang menyimpan dugaannya di depan dengan jujur. Ketika kebenaran datang, keputusannya sudah siap; ketika dugaan terbantah, ia tidak perlu mencabut apa pun.",
+        "gloss": "Arah “jika”: $\\Gamma \\vdash \\varphi \\to \\psi$ ditambah $\\varphi$ memberi $\\psi$ lewat modus ponens tingkat meta."
+      }
+    ],
+    "closingReflection": "Ada dua cara keliru menghadapi dugaan: mempercayainya begitu saja, atau membuangnya begitu saja. Di antara keduanya ada satu kata kecil, jika, yang menyimpan dugaan di depan tanpa menuduh dan tanpa melupakan. Barangkali begitulah keadilan bekerja di lintasan mana pun: aturan berlaku untuk semua, nama disebut dengan hati-hati, dan keputusan yang digantung tidak perlu dicabut ketika kebenaran akhirnya terlihat."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Dugaan Digantung di Papan?",
+    "setting": "Di bawah tenda juri lintasan makepung Jembrana menjelang senja, ketika debu merah mulai turun, kerbau-kerbau dimandikan di saluran sawah, dan papan keputusan kayu kelapa menunggu bilah bambu yang baru",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, derivasi aksiomatik orde pertama bisa sangat panjang; untuk $\\varphi \\to \\varphi$ saja kita butuh lima baris, dan bila $\\varphi$ berupa $\\forall x\\,(K(x) \\to D(x))$, setiap barisnya ikut memanjang. Apa yang sebaiknya kita lakukan?",
+        "choices": [
+          {
+            "label": "Berargumen bahwa derivasinya ada, memakai hasil-hasil sederhana tentang $\\vdash$, tanpa menuliskan semua barisnya.",
+            "nextId": "t2",
+            "insight": "Tepat. Itulah jalan naskah. Refleksivitas, Monotonisitas, dan Transitivitas adalah contoh hasil semacam itu, dan topik ini menambah modus ponens tingkat meta serta Teorema Deduksi."
+          },
+          {
+            "label": "Menambah aturan inferensi baru supaya derivasinya lebih pendek.",
+            "nextId": "t2",
+            "insight": "Itu mengubah sistemnya. Naskah tetap memakai MP dan QR saja. Yang ditambah adalah fakta tentang keterturunan, bukan aturan di dalam derivasi."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Buku Aturan Makepung, sebut saja $\\Gamma$, berbicara tentang setiap pasangan: $\\forall x\\,(K(x) \\to D(x))$. Bagaimana juri bisa sampai pada kalimat tentang satu pasangan, Jalak, yang kita beri nama $j$?",
+        "choices": [
+          {
+            "label": "Lewat aksioma Q1: $\\forall x\\,(K(x) \\to D(x)) \\to (K(j) \\to D(j))$, lalu modus ponens dengan baris aturannya.",
+            "nextId": "t3",
+            "insight": "Benar. Q1 berlaku untuk setiap term tertutup $t$, dan nama $j$ adalah term tertutup. Dua baris itu memberi $K(j) \\to D(j)$."
+          },
+          {
+            "label": "Tidak bisa; aturan tentang setiap pasangan tidak berkata apa-apa tentang Jalak.",
+            "nextId": "t3",
+            "insight": "Justru “setiap” mencakup Jalak. Aksioma Q1, $\\forall x\\, \\varphi(x) \\to \\varphi(t)$, adalah pegangan yang menerapkan aturan umum kepada satu nama."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Misalkan dari $\\Gamma$ sudah diturunkan $\\varphi$, dan dari $\\Gamma$ juga sudah diturunkan $\\varphi \\to \\psi$. Apakah $\\psi$ terturunkan dari $\\Gamma$?",
+        "choices": [
+          {
+            "label": "Ya. Naskah menunjukkan $\\{\\varphi, \\varphi \\to \\psi\\} \\vdash \\psi$ dalam tiga baris, lalu memakai Transitivitas.",
+            "nextId": "t4",
+            "insight": "Benar. Inilah modus ponens tingkat meta: bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi \\to \\psi$, maka $\\Gamma \\vdash \\psi$."
+          },
+          {
+            "label": "Belum tentu, sebab MP hanya berlaku untuk dua baris dalam satu derivasi.",
+            "nextId": "t4",
+            "insight": "MP memang berbicara tentang baris, tetapi dua derivasi bisa disambung menjadi satu. Sesudah itu, $\\varphi$ dan $\\varphi \\to \\psi$ ada di derivasi yang sama, dan MP bisa dipakai."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Komang menurunkan $N(j)$, “Jalak tidak mendapat nilai”, dari $\\Gamma$ ditambah dugaan $K(j)$, “Jalak keluar lintasan”. Bolehkah $N(j)$ digantung di papan, yang hanya menerima kalimat yang turun dari $\\Gamma$ saja?",
+        "choices": [
+          {
+            "label": "Tidak. Derivasinya memakai $K(j)$, jadi yang ditunjukkan hanyalah $\\Gamma \\cup \\{K(j)\\} \\vdash N(j)$, bukan $\\Gamma \\vdash N(j)$.",
+            "nextId": "t5",
+            "insight": "Tepat. Dugaan tidak boleh dibuang begitu saja. Buku aturan sendiri tidak mengatakan apa pun tentang apakah Jalak keluar lintasan."
+          },
+          {
+            "label": "Boleh, karena setiap baris derivasinya punya alasan yang sah.",
+            "nextId": "t5",
+            "insight": "Setiap barisnya memang sah, tetapi sebagai derivasi dari $\\Gamma \\cup \\{K(j)\\}$. Baris keempat beralasan andaian, dan alasan itu tidak tersedia bagi derivasi dari $\\Gamma$ saja."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, apa yang boleh digantung? Adakah kalimat yang menyimpan hasil kerja Komang tanpa menuduh Jalak?",
+        "choices": [
+          {
+            "label": "$K(j) \\to N(j)$: “jika Jalak keluar lintasan, maka Jalak tidak mendapat nilai”. Teorema Deduksi menjamin $\\Gamma \\vdash K(j) \\to N(j)$.",
+            "nextId": "t6",
+            "insight": "Ya. Teorema Deduksi: $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ jika dan hanya jika $\\Gamma \\vdash \\varphi \\to \\psi$. Dugaan dilipat menjadi syarat, tidak dibuang."
+          },
+          {
+            "label": "$\\forall x\\, N(x)$: semua pasangan tidak mendapat nilai, supaya adil bagi kedua blok.",
+            "nextId": "t6",
+            "insight": "Itu tidak turun dari $\\Gamma$, dan tidak menyimpan hasil kerja Komang. Yang turun adalah implikasi $K(j) \\to N(j)$, dengan dugaan sebagai syarat di depan."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Mari buktikan arah yang mudah dulu. Bila $\\Gamma \\vdash \\varphi \\to \\psi$, mengapa $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$?",
+        "choices": [
+          {
+            "label": "Monotonisitas memberi $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi \\to \\psi$, Refleksivitas memberi $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi$, lalu modus ponens tingkat meta.",
+            "nextId": "t7",
+            "insight": "Tepat, persis seperti naskah. Arah ini tidak bergantung pada isi $\\varphi$ dan $\\psi$, jadi berlaku sama untuk formula berkuantor."
+          },
+          {
+            "label": "Karena $\\to$ dan $\\vdash$ itu sama saja.",
+            "nextId": "t7",
+            "insight": "Keduanya berbeda: $\\to$ penghubung di dalam formula, $\\vdash$ pernyataan tentang derivasi. Teorema Deduksi menghubungkan keduanya, dan itulah yang sedang kita buktikan."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sekarang arah yang sulit. Naskah memakai induksi pada panjang derivasi $\\psi$ dari $\\Gamma \\cup \\{\\varphi\\}$. Baris pertama derivasi Komang adalah aturan $\\forall x\\,(K(x) \\to D(x))$, dan baris kedua aksioma Q1. Bagaimana menangani keduanya?",
+        "choices": [
+          {
+            "label": "Keduanya terturunkan dari $\\Gamma$. Aksioma 7, $\\psi \\to (\\varphi \\to \\psi)$, dan modus ponens tingkat meta memberi $\\Gamma \\vdash \\varphi \\to \\psi$. Q1 hanyalah aksioma, tanpa perlakuan khusus.",
+            "nextId": "t8",
+            "insight": "Benar. Inilah dasar induksi untuk $\\psi \\in \\Gamma$ atau $\\psi$ aksioma. Aksioma kuantor masuk kasus ini sama seperti aksioma penghubung."
+          },
+          {
+            "label": "Baris Q1 harus ditangani dengan aturan QR karena ia tentang kuantor.",
+            "nextId": "t8",
+            "insight": "Q1 adalah aksioma, bukan hasil aturan. Ia ditangani dengan aksioma 7 seperti aksioma lain. QR adalah aturan inferensi, dan kasusnya berbeda."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Baris keempat adalah dugaan itu sendiri, $K(j)$. Aksioma 7 tidak bisa dipakai, sebab $K(j)$ tidak terturunkan dari $\\Gamma$. Lalu?",
+        "choices": [
+          {
+            "label": "Yang perlu diturunkan adalah $K(j) \\to K(j)$, dan itu sudah diturunkan dalam lima baris dari himpunan kosong.",
+            "nextId": "t9",
+            "insight": "Tepat. Bila $\\psi$ sama dengan $\\varphi$, formula $\\varphi \\to \\psi$ adalah $\\varphi \\to \\varphi$, yang diturunkan di bagian Contoh Derivasi dengan aksioma 7 dan 8."
+          },
+          {
+            "label": "Baris itu dihapus saja dari derivasi.",
+            "nextId": "t9",
+            "insight": "Baris-baris sesudahnya bersandar padanya, jadi ia tak bisa dihapus. Ia diganti dengan derivasi $K(j) \\to K(j)$, yang tidak butuh dugaan."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Baris kelima, $D(j)$, diperoleh dengan MP dari $K(j) \\to D(j)$ dan $K(j)$. Hipotesis induksi sudah memberi $\\Gamma \\vdash K(j) \\to (K(j) \\to D(j))$ dan $\\Gamma \\vdash K(j) \\to K(j)$. Apa yang menyatukan keduanya?",
+        "choices": [
+          {
+            "label": "Aksioma 8: $(\\varphi \\to (\\chi \\to \\psi)) \\to ((\\varphi \\to \\chi) \\to (\\varphi \\to \\psi))$, lalu dua kali modus ponens tingkat meta.",
+            "nextId": "t10",
+            "insight": "Benar. Aksioma 8 membagikan syarat yang sama kepada kedua bahan MP. Naskah mencatat bahwa aksioma 7 dan 8 dipilih justru supaya Teorema Deduksi berlaku."
+          },
+          {
+            "label": "Aksioma Q2, karena ada nama $j$ di sana.",
+            "nextId": "t10",
+            "insight": "Kemunculan nama tidak mengubah apa pun di sini. Baris ini hasil MP, dan kasus MP selalu ditangani aksioma 8."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Di orde pertama ada satu aturan lagi, QR. Bila baris terakhir sebuah derivasi diperoleh dengan QR, apakah bukti di bagian ini sudah menanganinya?",
+        "choices": [
+          {
+            "label": "Belum. Bukti di bagian ini menangani baris dari $\\Gamma$, baris $\\varphi$, baris aksioma, dan baris MP. Kasus QR dituntaskan di bagian Teorema Deduksi dengan Kuantor.",
+            "nextId": "t11",
+            "insight": "Tepat. Derivasi Jalak tidak memakai QR, jadi bukti di bagian ini sudah cukup untuknya. Kasus QR memerlukan syarat bahwa nama di aturan itu tidak muncul di $\\Gamma$ maupun $\\varphi$."
+          },
+          {
+            "label": "Sudah, karena QR hanyalah aksioma kuantor dengan nama lain.",
+            "nextId": "t11",
+            "insight": "QR adalah aturan inferensi dengan syarat nama, berbeda dari aksioma Q1 dan Q2. Kasusnya ditangani di bagian berikutnya."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Seorang penonton berseru: dari “Jalak keluar lintasan” turunlah “semua pasangan keluar lintasan”. Bila seruan itu boleh menjadi derivasi, apa akibatnya bagi Teorema Deduksi?",
+        "choices": [
+          {
+            "label": "Kita akan mendapat $\\{K(j)\\} \\vdash \\forall x\\, K(x)$, lalu $\\vdash K(j) \\to \\forall x\\, K(x)$, padahal formula itu tidak valid. Syarat nama pada QR mencegahnya.",
+            "nextId": "t12",
+            "insight": "Benar, dan ini pengayaan yang menjelaskan mengapa syarat nama penting. Nama yang muncul di premis atau andaian tidak boleh digeneralisasi."
+          },
+          {
+            "label": "Tidak ada akibatnya; Teorema Deduksi tidak peduli aturan apa yang dipakai.",
+            "nextId": "t12",
+            "insight": "Teorema Deduksi bergantung pada aturan sistemnya. Aturan generalisasi tanpa syarat akan menurunkan $\\vdash K(j) \\to \\forall x\\, K(x)$, yang tidak valid."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang alat terpenting untuk bekerja dengan derivasi aksiomatik orde pertama. Menulis derivasi itu merepotkan, jadi kita berargumen bahwa derivasinya ada. Modus ponens tingkat meta: bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi \\to \\psi$, maka $\\Gamma \\vdash \\psi$. Teorema Deduksi: $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ jika dan hanya jika $\\Gamma \\vdash \\varphi \\to \\psi$. Arah “jika” memakai Monotonisitas, Refleksivitas, dan modus ponens tingkat meta. Arah “hanya jika” memakai induksi pada panjang derivasi: aksioma 7 untuk baris dari $\\Gamma$ atau aksioma, termasuk Q1 dan Q2; $\\vdash \\varphi \\to \\varphi$ untuk baris andaian; aksioma 8 untuk baris MP. Baris QR menunggu di bagian berikutnya, bersama syarat nama yang menjaganya. Bila malam ini engkau melihat bilah bambu tergantung di papan juri, ingatlah: dugaan tidak dibuang, tetapi dilipat menjadi syarat."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Komang · Juru Catat Juri",
+    "authorHandle": "@komang_makepung",
+    "authorBio": "Kelas sebelas di Negara. Juru catat juri makepung musim ini. Cucu bekas sais blok Ijo Gading Timur. Suka jegog, kelapa muda, dan derivasi yang setiap barisnya punya alasan.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Semalam aku nulis ulang derivasi juri 9 baris jadi 29 baris biar boleh digantung di papan keputusan makepung. Ternyata yang kulakukan itu persis BUKTI sebuah teorema. Utas soal TEOREMA DEDUKSI versi orde pertama:",
+        "likes": "704",
+        "reposts": "168"
+      },
+      {
+        "index": 2,
+        "text": "1/ Kasusnya: penonton bilang roda Jalak keluar lintasan. Buku aturan: SETIAP pasangan yang keluar lintasan didiskualifikasi, SETIAP yang didiskualifikasi nggak dapat nilai. Andaikan Jalak keluar → 9 baris → Jalak nggak dapat nilai. Tapi papan cuma nerima kalimat dari buku aturan SAJA.",
+        "formula": "\\{\\forall x\\,(K(x) \\to D(x)),\\; \\forall x\\,(D(x) \\to N(x))\\} \\cup \\{K(j)\\} \\vdash N(j)",
+        "likes": "352",
+        "reposts": "61",
+        "reply": {
+          "handle": "@ketut_juri",
+          "displayName": "Pak Ketut Arsana",
+          "time": "3 jam lalu",
+          "text": "Baris keempat itu kata orang di pematang. Papan bukan tempat kata orang."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Cara ke nama Jalak: aksioma Q1. Dari “untuk setiap x” boleh turun ke term tertutup mana pun, termasuk nama j. Dua kali Q1, empat kali MP, satu baris andaian. Itu sembilan barisku.",
+        "formula": "\\forall x\\,(K(x) \\to D(x)) \\to (K(j) \\to D(j))",
+        "likes": "289",
+        "reposts": "47"
+      },
+      {
+        "index": 4,
+        "text": "3/ Teoremanya: Γ ∪ {φ} ⊢ ψ kalau dan hanya kalau Γ ⊢ φ → ψ. Jadi dugaan nggak dibuang, tapi DILIPAT jadi syarat. Yang digantung: jika Jalak keluar lintasan, Jalak nggak dapat nilai. Nggak nuduh siapa-siapa.",
+        "formula": "\\Gamma \\vdash K(j) \\to N(j)",
+        "likes": "512",
+        "reposts": "119",
+        "reply": {
+          "handle": "@gede_blokbarat",
+          "displayName": "Gede · Juri Muda",
+          "time": "2 jam lalu",
+          "text": "Oke ini adil sih. Blok barat juga nggak bisa protes.",
+          "nestedReply": {
+            "handle": "@komang_makepung",
+            "displayName": "Komang · Juru Catat Juri",
+            "time": "2 jam lalu",
+            "text": "Dan kalau rekaman nanti bilang Jalak memang keluar, bilah itu langsung kasih keputusannya. Itu arah “jika”."
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Cara nulis ulangnya (buktinya induksi panjang derivasi): baris aturan atau aksioma → pasang syarat pakai aksioma 7. Q1 juga AKSIOMA, jadi sama aja, nggak usah diistimewakan. Baris dugaan → ganti jadi K(j) → K(j), lima baris. Baris MP → aksioma 8 + dua MP.",
+        "formula": "\\psi \\to (\\varphi \\to \\psi) \\qquad (\\varphi \\to (\\chi \\to \\psi)) \\to ((\\varphi \\to \\chi) \\to (\\varphi \\to \\psi))",
+        "likes": "438",
+        "reposts": "92"
+      },
+      {
+        "index": 6,
+        "text": "5/ Hitungannya: 4 baris (aturan, Q1) × 3 + 5 + 4 baris MP × 3 = 29. Lucunya baris ke-17 ngasih K(j) → D(j) yang sebenernya udah turun di baris 3 derivasi asli. Resepnya nggak pinter, tapi PASTI jalan.",
+        "likes": "377",
+        "reposts": "64"
+      },
+      {
+        "index": 7,
+        "text": "6/ Hal baru di orde pertama: ada aturan QR (“untuk setiap” lewat nama). Bukti di bagian ini cuma nanganin baris MP. Baris QR dituntasin di bagian berikutnya, dan syarat namanya penting banget: kalau boleh generalisasi bebas, dari K(j) turun ∀x K(x), terus teorema ini ngasih ⊢ K(j) → ∀x K(x). Ngaco.",
+        "formula": "\\{K(j)\\} \\nvdash \\forall x\\, K(x)",
+        "likes": "466",
+        "reposts": "103",
+        "reply": {
+          "handle": "@pekak_made_jegog",
+          "displayName": "Pekak Made",
+          "time": "1 jam lalu",
+          "text": "Satu kerbau keluar lintasan bukan berarti semua kerbau keluar lintasan. Juri yang tergesa-gesa itu yang keluar lintasan."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ PR dari Pekak: rantai implikasi, kontraposisi, ex falso, negasi ganda. Favoritku: dari “tak ada yang keluar lintasan” turun “Jalak nggak keluar lintasan”, 7 baris pakai Q2. Kalimat sampul buku catatanku: dugaan nggak dibuang, tapi dilipat jadi syarat.",
+        "formula": "\\{\\lnot \\exists x\\, K(x)\\} \\vdash \\lnot K(j)",
+        "likes": "851",
+        "reposts": "240"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari lintasan makepung Jembrana.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Dugaan tidak dibuang; ia dilipat menjadi syarat.",
+        "resonance": "Teorema Deduksi: $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ jika dan hanya jika $\\Gamma \\vdash \\varphi \\to \\psi$."
+      },
+      {
+        "number": "02",
+        "text": "Kesimpulan yang lahir dari dugaan tak boleh berjalan tanpa dugaannya.",
+        "resonance": "Dari $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ umumnya tidak berlaku $\\Gamma \\vdash \\psi$; yang berlaku adalah $\\Gamma \\vdash \\varphi \\to \\psi$."
+      },
+      {
+        "number": "03",
+        "text": "Aturan yang tidak menyebut nama berlaku bagi setiap nama.",
+        "resonance": "Aksioma Q1: $\\forall x\\, \\varphi(x) \\to \\varphi(t)$ untuk setiap term tertutup $t$."
+      },
+      {
+        "number": "04",
+        "text": "Pegangan tentang “setiap” tidak meminta perlakuan istimewa; ia pegangan seperti yang lain.",
+        "resonance": "Dalam dasar induksi, baris Q1 dan Q2 ditangani dengan aksioma 7, sama seperti aksioma penghubung."
+      },
+      {
+        "number": "05",
+        "text": "Yang sudah pasti tetap pasti di bawah syarat apa pun.",
+        "resonance": "Aksioma 7, $\\psi \\to (\\varphi \\to \\psi)$, untuk baris dari $\\Gamma$ atau aksioma."
+      },
+      {
+        "number": "06",
+        "text": "Satu ayunan cukup untuk dua bilah yang ditala sama.",
+        "resonance": "Aksioma 8 membagikan syarat $\\varphi$ kepada kedua bahan modus ponens."
+      },
+      {
+        "number": "07",
+        "text": "Satu yang keluar lintasan bukan berarti semua keluar lintasan.",
+        "resonance": "$\\{K(j)\\} \\nvdash \\forall x\\, K(x)$; syarat nama pada QR menjaga Teorema Deduksi di orde pertama."
+      },
+      {
+        "number": "08",
+        "text": "Keputusan bersyarat tidak perlu dicabut ketika dugaannya terbantah.",
+        "resonance": "$\\Gamma \\vdash K(j) \\to N(j)$ tetap terturunkan, apa pun yang ternyata terjadi."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Pemukul Jegog dan Bilah yang Tergantung",
+    "subtitle": "Catatan batin seorang bekas sais makepung yang kini menabuh jegog di Jembrana, dari malam ketika cucunya pulang dengan derivasi yang ditolak sampai pagi final ketika debu merah naik lagi",
+    "paragraphs": [
+      "Anak itu pulang dengan muka ditekuk dan buku catatan dipeluk erat seperti kendi yang takut tumpah, dan aku tahu sebelum ia bicara bahwa Ketut menolaknya, Ketut yang dulu duduk paling depan di kelasku dan selalu bertanya alasannya apa, Pak, alasannya apa, dan sekarang ia bertanya hal yang sama kepada cucuku, dan ia benar, tentu saja ia benar, papan itu dibaca dua blok yang sudah berseteru sejak zaman kakekku, dan sekali saja ada bilah yang tergantung karena kata orang di pematang, papan itu tak akan dipercaya lagi, aku masih ingat musim ketika pasanganku sendiri dituduh menyerempet, tiga hari aku tak bisa tidur, dan yang membuatku tenang bukan keputusan juri melainkan cara juri itu menulisnya, jika begini maka begitu, tanpa nama yang ditunjuk sebelum waktunya, pemukul ini perlu diganti karetnya, sudah aus di ujung, seperti pegangan di halaman depan buku itu yang sudah kuajarkan berulang-ulang sampai anak itu bosan.",
+      "Lalu kami menulis ulang dari baris pertama, dan aku melihat matanya berubah ketika sampai pada baris dugaan itu, jika Jalak keluar lintasan maka Jalak keluar lintasan, ia tertawa sampai ibunya menoleh dari dapur, dan aku ikut tertawa karena memang lucu, kalimat yang paling bodoh di dunia ternyata kunci untuk baris yang paling licin, dan baris penerapan nama yang ia kira harus diistimewakan ternyata pegangan biasa saja, setiap tetap setiap, Jalak tetap Jalak, dan yang perlu dijaga hanyalah satu hal yang belum kami sentuh malam itu, yaitu jangan pernah mengangkat nama yang sedang kau duga menjadi semua pasangan, sebab di situlah juri-juri tergesa jatuh, di tikungan kedua, di dalam debu, lalu kubawa ia ke balai bambu dan kupukul dua bilah jegog yang ditala sama, bunyinya turun ke dada, dan aku berharap ia mengerti bahwa pegangan kedua itu seperti ayunan yang membagi tenaga sama rata kepada dua bilah sekaligus.",
+      "Pagi final ini debu naik lagi dan sekaa kami beradu dalam mebarung dengan sekaa dari barat, tabung-tabung bambu sebesar batang kelapa menggetarkan sawah yang retak, dan dari panggung aku bisa melihat papan keputusan dengan bilah barunya yang tergantung tenang, bilah yang tidak perlu dicabut walau rekaman membuktikan Jalak tak pernah keluar lintasan, sebab bilah itu tak pernah menuduh, dan aku memikirkan kakekku yang dulu menyimpan kerbaunya di kandang belakang dan berkata bahwa kerbau yang baik tidak berlari karena dicambuk melainkan karena tahu jalannya, dan mungkin begitu pula derivasi yang baik, tidak ditulis karena takut melainkan karena tahu bahwa jalannya selalu ada, dua puluh sembilan baris, tidak satu pun karena kata orang, dan cucuku duduk di bawah tenda dengan buku bersampul kain di pangkuannya, menulis kalimat berikutnya, dengan syarat di depan, dengan jujur."
+    ]
+  },
+  "song": {
+    "title": "Jika di Depan, Bilah Tergantung",
+    "artist": "Sekaa Jegog Tepi Ijo Gading",
+    "album": "Almanak Derivasi Aksiomatik Orde Pertama · Lagu Ketujuh",
+    "tempo": "92 BPM · Iringan jegog dan suling bambu",
+    "keySignature": "E Minor",
+    "coverImage": "/images/teorema-deduksi-aksiomatik-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B43A29",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Debu merah naik di sawah yang retak,",
+          "Kata di pematang terdengar serak,",
+          "Sembilan baris kutulis dengan sabar,",
+          "Tapi papan menolak, bilah tak bergetar."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jika di depan, bilah tergantung,",
+          "Dugaan dilipat, bukan dibuang murung,",
+          "Dari aturan saja kalimat itu turun,",
+          "Berlaku hari ini, berlaku setahun."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Setiap pasangan, kata buku aturan,",
+          "Nama Jalak tinggal diterapkan,",
+          "Pegangan pertama memasang syarat,",
+          "Aturan dan aksioma tak perlu berat."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jika ia maka ia, aku tertawa,",
+          "Lima baris lama kini berguna,",
+          "Dua bilah ditala, satu ayunan,",
+          "Pegangan kedua menyatukan."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Satu keluar lintasan, bukan semua,",
+          "Nama yang diduga jangan diangkat percuma,",
+          "Aturan setiap menunggu babak nanti,",
+          "Syarat nama dijaga sepenuh hati."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua puluh sembilan baris, tak satu karena kata orang,",
+          "Bilah bambu tergantung tenang,",
+          "Bila dugaan terbukti, keputusan siap,",
+          "Bila terbantah, tak ada yang perlu lenyap."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan diiringi jegog, gamelan bambu khas Jembrana yang tabung-tabung terbesarnya bisa lebih panjang dari tubuh orang dewasa dan dipukul dengan pemukul berujung karet, ditambah suling bambu. Bait 1 dinyanyikan pelan hanya dengan bilah-bilah jegog kecil, dan berhenti pada nada yang tak selesai, seperti bilah yang tak boleh digantung. Reff masuk bersama tabung-tabung jegog besar yang bunyinya berat dan bergetar sampai ke dada: setiap baris diawali satu pukulan rendah sebelum ketukan utama, seperti kata “jika” yang selalu datang lebih dulu. Bait 3 dinyanyikan setengah tertawa pada baris pertama, lalu dua pukulan jegog jatuh bersamaan pada baris ketiga. Bridge meniru mebarung: dua kelompok penabuh bersahutan makin cepat, lalu satu kelompok berhenti dan membiarkan yang lain menyelesaikan kalimatnya. Outro hanya suling dan jegog kecil yang memelan, seperti debu lintasan yang turun perlahan sesudah babak final."
+  },
+  "guidedImagery": {
+    "title": "Menggantung Bilah di Papan Juri",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari sawah kering yang berdebu ke papan keputusan juri di tepi lintasan makepung Jembrana, dan merasakan bagaimana sebuah dugaan bisa dilipat menjadi syarat tanpa dibuang.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Sawah Kering di Bali Barat",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di pematang sawah yang sudah dipanen. Tanahnya kering, retak-retak kecil di bawah kakimu. Matahari pagi masih rendah dan hangat. Pohon-pohon kelapa berbaris di tepi sawah, daunnya bergoyang pelan. Dari kejauhan terdengar lonceng kerbau dan sorak penonton yang belum ramai.",
+        "sensoryCue": "Rasakan hangat matahari di tengkukmu dan bau tanah kering.",
+        "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana sebuah dugaan dilipat tanpa dibuang?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Aturan untuk Setiap Pasangan",
+        "durationSeconds": 35,
+        "prompt": "Di bawah tenda juri ada sebuah buku aturan yang terbuka. Kalimat-kalimatnya tidak menyebut satu nama pun. Semuanya berbicara tentang setiap pasangan yang berlari. Bayangkan aturan itu seperti udara di atas lintasan: ia menyentuh setiap kerbau, besar maupun kecil, yang di depan maupun yang di belakang.",
+        "sensoryCue": "Aturan yang tak menyebut nama terasa ringan, tapi mencakup semuanya.",
+        "conceptAnchor": "Kalimat berkuantor di $\\Gamma$ dan aksioma Q1: $\\forall x\\, \\varphi(x) \\to \\varphi(t)$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Suara dari Pematang",
+        "durationSeconds": 35,
+        "prompt": "Tiba-tiba seseorang berteriak dari pematang: roda Jalak keluar lintasan! Dengarkan suara itu, lalu biarkan ia lewat. Kau tidak perlu mempercayainya, dan tidak perlu membuangnya. Lihatlah bekas roda di tikungan yang berdebu, tepat di garis batas yang samar. Kau belum tahu. Dan itu tidak apa-apa.",
+        "sensoryCue": "Dugaan boleh dipegang dengan tangan terbuka, tidak digenggam erat.",
+        "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/section-dugaan.webp",
+        "conceptAnchor": "Derivasi dengan andaian: $\\Gamma \\cup \\{K(j)\\} \\vdash N(j)$"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Melipat Bilah Bambu",
+        "durationSeconds": 40,
+        "prompt": "Ambillah sebilah bambu tipis di tanganmu. Rasakan seratnya yang halus. Lipatlah perlahan, sampai dugaan tadi ada di lipatan depan dan kesimpulannya di belakang. Ikat ujungnya dengan tali ijuk. Sekarang bilah itu berkata: jika Jalak keluar lintasan, maka Jalak tidak mendapat nilai. Ia tidak menuduh siapa pun.",
+        "sensoryCue": "Rasakan tenangnya kalimat yang benar apa pun yang terjadi.",
+        "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/section-lipat.webp",
+        "conceptAnchor": "Teorema Deduksi: $\\Gamma \\vdash K(j) \\to N(j)$"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Bunyi Jegog di Hari Final",
+        "durationSeconds": 40,
+        "prompt": "Gantunglah bilah itu di papan kayu kelapa. Dari panggung bambu terdengar jegog dipukul, bunyinya berat dan dalam, menggetarkan dadamu dan tanah di bawah kakimu. Debu merah naik lagi ketika pasangan kerbau berlari. Bilahmu tergantung tenang. Apa pun yang kelak terlihat di rekaman, kau tidak perlu mencabutnya. Tarik napas panjang, dan hembuskan perlahan.",
+        "sensoryCue": "Keputusan yang disimpan dengan jujur tidak perlu ditarik kembali.",
+        "image": "/images/teorema-deduksi-aksiomatik-orde-pertama/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Arah “jika”: $\\Gamma \\vdash K(j) \\to N(j)$ dan $K(j)$ memberi $N(j)$ lewat modus ponens tingkat meta"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang Teorema Deduksi dalam derivasi aksiomatik orde pertama: dari bunyi teorema dan modus ponens tingkat meta, cara membaca $\\vdash$ dan $\\to$, peran aksioma 7 dan 8, perlakuan aksioma kuantor Q1 dan Q2, sampai jebakan saat membuang andaian, kasus aturan QR yang menunggu bagian berikutnya, syarat nama, resep 29 baris, latihan naskah, dan kaitan dengan semantik.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa bunyi Teorema Deduksi?",
+        "answer": "$\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ jika dan hanya jika $\\Gamma \\vdash \\varphi \\to \\psi$. Artinya, $\\psi$ terturunkan dari $\\Gamma$ ditambah premis $\\varphi$ tepat ketika implikasi $\\varphi \\to \\psi$ terturunkan dari $\\Gamma$ saja. Di orde pertama, $\\Gamma$, $\\varphi$, dan $\\psi$ boleh memuat kuantor, variabel, dan term.",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\iff \\Gamma \\vdash \\varphi \\to \\psi"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa kita butuh teorema seperti ini?",
+        "answer": "Karena menulis derivasi aksiomatik itu merepotkan dan derivasinya sulit ditemukan; $\\varphi \\to \\varphi$ saja butuh lima baris, dan di orde pertama formulanya sering panjang. Naskah memilih berargumen bahwa derivasi ada, memakai hasil-hasil sederhana tentang $\\vdash$. Teorema Deduksi adalah hasil terpenting di antaranya: untuk menunjukkan $\\Gamma \\vdash \\varphi \\to \\psi$, cukup tunjukkan derivasi $\\psi$ dengan $\\varphi$ sebagai premis tambahan, yang biasanya jauh lebih mudah."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu modus ponens tingkat meta?",
+        "answer": "Pernyataan bahwa bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi \\to \\psi$, maka $\\Gamma \\vdash \\psi$. Modus ponens biasa berbicara tentang dua baris di dalam satu derivasi; versi meta berbicara tentang keterturunan. Buktinya: $\\{\\varphi, \\varphi \\to \\psi\\} \\vdash \\psi$ lewat derivasi tiga baris, lalu Transitivitas.",
+        "formula": "\\Gamma \\vdash \\varphi,\\; \\Gamma \\vdash \\varphi \\to \\psi \\Rightarrow \\Gamma \\vdash \\psi"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa yang berbeda dari versi proposisionalnya?",
+        "answer": "Bunyi teorema dan kerangka buktinya sama. Yang berbeda: formula boleh berkuantor; sistemnya punya aksioma kuantor Q1 dan Q2, yang dalam bukti ditangani persis seperti aksioma lain; dan sistemnya punya aturan QR selain MP. Bukti di bagian ini menangani baris MP; baris QR dituntaskan di bagian Teorema Deduksi dengan Kuantor."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Bagaimana arah “jika” dibuktikan?",
+        "answer": "Bila $\\Gamma \\vdash \\varphi \\to \\psi$, maka $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi \\to \\psi$ karena Monotonisitas, dan $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi$ karena Refleksivitas. Modus ponens tingkat meta memberi $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$. Arah ini tidak bergantung pada isi formula."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa bedanya $\\vdash$ dan $\\to$?",
+        "answer": "$\\to$ adalah penghubung di dalam bahasa: $\\varphi \\to \\psi$ sebuah formula. $\\vdash$ adalah tanda di luar bahasa: $\\Gamma \\vdash \\psi$ adalah pernyataan bahwa ada derivasi $\\psi$ dari $\\Gamma$. Teorema Deduksi menjembatani keduanya: koma (atau $\\cup$) di kiri $\\vdash$ bisa dipindah menjadi $\\to$ di kanan."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $K(j)$, $D(j)$, dan $N(j)$ dalam contoh?",
+        "answer": "$K(x)$: $x$ keluar lintasan; $D(x)$: $x$ didiskualifikasi; $N(x)$: $x$ tidak mendapat nilai babak itu. Simbol $j$ adalah konstanta, nama pasangan kerbau Jalak, jadi $j$ term tertutup. Buku aturannya $\\Gamma = \\{\\forall x\\,(K(x) \\to D(x)),\\; \\forall x\\,(D(x) \\to N(x))\\}$."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu aksioma Q1 dan Q2?",
+        "answer": "Dua skema aksioma kuantor: Q1 $\\forall x\\, \\varphi(x) \\to \\varphi(t)$ dan Q2 $\\varphi(t) \\to \\exists x\\, \\varphi(x)$, untuk setiap term tertutup $t$. Q1 menerapkan kalimat “untuk setiap” kepada satu nama; Q2 menyimpulkan “ada” dari satu contoh.",
+        "formula": "\\forall x\\, \\varphi(x) \\to \\varphi(t) \\qquad \\varphi(t) \\to \\exists x\\, \\varphi(x)"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Bila $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$, bolehkah kita menyimpulkan $\\Gamma \\vdash \\psi$?",
+        "answer": "Tidak, umumnya tidak. Derivasinya memakai $\\varphi$ sebagai premis, dan $\\varphi$ belum tentu terturunkan dari $\\Gamma$. Dalam contoh Jalak, $\\Gamma \\cup \\{K(j)\\} \\vdash N(j)$, tetapi $\\Gamma$ sendiri tidak berkata apa pun tentang apakah Jalak keluar lintasan. Yang boleh disimpulkan adalah $\\Gamma \\vdash K(j) \\to N(j)$."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah aksioma kuantor butuh kasus khusus dalam bukti?",
+        "answer": "Tidak. Q1 dan Q2 adalah aksioma, jadi baris yang berisi salah satunya masuk dasar induksi “$\\psi$ aksioma”: $\\Gamma \\vdash \\psi$, aksioma 7 memberi $\\Gamma \\vdash \\psi \\to (\\varphi \\to \\psi)$, lalu modus ponens tingkat meta. Yang butuh kasus khusus adalah aturan QR, bukan aksioma kuantor."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah Teorema Deduksi adalah aturan inferensi baru?",
+        "answer": "Bukan. Ia teorema tentang sistem, yaitu pernyataan tentang $\\vdash$. Sistemnya tetap hanya punya MP dan QR. Teorema itu menjamin bahwa derivasi tertentu ada; bila perlu, derivasi itu bisa benar-benar ditulis dengan mengikuti buktinya."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Dari $\\Gamma \\vdash K(j) \\to N(j)$, bolehkah langsung menulis $\\Gamma \\vdash \\forall x\\,(K(x) \\to N(x))$?",
+        "answer": "Tidak lewat Teorema Deduksi. Melangkah dari satu nama ke “setiap” hanya bisa lewat aturan QR, dengan syarat nama $j$ tidak muncul di $\\Gamma$, di formula di depan panah, maupun di $\\theta(x)$. Pada contoh ini $j$ memang tidak muncul di $\\Gamma$, jadi generalisasinya mungkin, tetapi itu urusan QR, bukan Teorema Deduksi."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Mengapa papan keputusan juri menjadi analogi yang cocok?",
+        "answer": "Papan itu hanya menerima kalimat yang turun dari Buku Aturan Makepung saja, persis seperti $\\Gamma \\vdash \\psi$. Derivasi dengan dugaan penonton adalah derivasi dari $\\Gamma \\cup \\{\\varphi\\}$. Bilah bersyarat “jika Jalak keluar lintasan, maka Jalak tidak dapat nilai” adalah $\\Gamma \\vdash \\varphi \\to \\psi$: hasil kerja tersimpan, tanpa menuduh."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa hubungan jegog dengan langkah induksi?",
+        "answer": "Pekak Made memukul dua bilah jegog yang sudah ditala dengan nada dasar yang sama dalam satu ayunan. Dalam langkah induksi untuk baris MP, kedua bahan MP sudah ditulis ulang dengan syarat $\\varphi$ yang sama, yaitu $\\varphi \\to (\\chi \\to \\psi)$ dan $\\varphi \\to \\chi$. Aksioma 8 adalah ayunan yang menyatukan keduanya menjadi $\\varphi \\to \\psi$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa bukti di bagian ini belum lengkap untuk orde pertama?",
+        "answer": "Langkah induksinya menangani baris yang diperoleh dengan MP, dan naskah menyebut bahwa baris lain adalah anggota $\\Gamma$, sama dengan $\\varphi$, atau aksioma. Di sistem orde pertama, sebuah baris juga bisa diperoleh dengan QR. Naskah menangani kasus itu di bagian berikutnya, Teorema Deduksi dengan Kuantor, dengan memakai syarat nama dan sebuah fakta terturunkan tentang $\\land$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa syarat nama pada QR penting bagi Teorema Deduksi?",
+        "answer": "Pengayaan. Seandainya generalisasi boleh dilakukan tanpa syarat, maka $\\{K(j)\\} \\vdash \\forall x\\, K(x)$, dan Teorema Deduksi akan memberi $\\vdash K(j) \\to \\forall x\\, K(x)$. Formula itu tidak valid: dalam struktur yang hanya objek bernama $j$ memenuhi $K$, anteseden benar dan konsekuen salah. Syarat bahwa nama tidak muncul di $\\Gamma$ dan di andaian mencegah hal ini.",
+        "formula": "K(j) \\to \\forall x\\, K(x) \\text{ tidak valid}"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Berapa panjang derivasi hasil bukti untuk contoh Jalak?",
+        "answer": "29 baris. Empat baris dari $\\Gamma$ atau Q1 menjadi tiga baris masing-masing (12), baris andaian $K(j)$ menjadi lima baris $K(j) \\to K(j)$, dan empat baris MP menjadi tiga baris masing-masing (12). Resep ini menjamin derivasi ada, bukan yang terpendek; baris ke-17, $K(j) \\to D(j)$, sebenarnya sudah turun dari $\\Gamma$ saja di tiga baris pertama derivasi asli."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan fakta (1), rantai implikasi?",
+        "answer": "Dengan Teorema Deduksi tiga kali. $\\{\\varphi \\to \\psi, \\psi \\to \\chi, \\varphi\\} \\vdash \\chi$ lewat dua kali MP. Lipat $\\varphi$: $\\{\\varphi \\to \\psi, \\psi \\to \\chi\\} \\vdash \\varphi \\to \\chi$. Lipat $\\psi \\to \\chi$: $\\{\\varphi \\to \\psi\\} \\vdash (\\psi \\to \\chi) \\to (\\varphi \\to \\chi)$. Lipat $\\varphi \\to \\psi$: $\\vdash (\\varphi \\to \\psi) \\to ((\\psi \\to \\chi) \\to (\\varphi \\to \\chi))$.",
+        "formula": "\\vdash (\\varphi \\to \\psi) \\to ((\\psi \\to \\chi) \\to (\\varphi \\to \\chi))"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan $\\{\\lnot\\exists x\\, K(x)\\} \\vdash \\lnot K(j)$?",
+        "answer": "Pengayaan dengan aksioma naskah, tujuh baris. Dari premis dan aksioma 7: $K(j) \\to \\lnot\\exists x\\, K(x)$. Dari Q2: $K(j) \\to \\exists x\\, K(x)$. Aksioma 9 memberi $(K(j) \\to \\exists x\\, K(x)) \\to ((K(j) \\to \\lnot\\exists x\\, K(x)) \\to \\lnot K(j))$, dan dua kali MP menghasilkan $\\lnot K(j)$.",
+        "formula": "\\{\\lnot \\exists x\\, K(x)\\} \\vdash \\lnot K(j)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apakah ada kembaran semantik untuk teorema ini?",
+        "answer": "Ada. Di sisi semantik berlaku: $\\Gamma \\cup \\{\\varphi\\} \\vDash \\psi$ jika dan hanya jika $\\Gamma \\vDash \\varphi \\to \\psi$, setidaknya bila $\\varphi$ sebuah kalimat (tanpa variabel bebas). Teorema Deduksi adalah pasangannya di sisi teori bukti. Teorema kesehatan dan kelengkapan nanti menunjukkan bahwa $\\vdash$ dan $\\vDash$ sejalan; ini pengayaan di luar naskah bagian ini.",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\vDash \\psi \\iff \\Gamma \\vDash \\varphi \\to \\psi"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli bagian Teorema Deduksi dari bab Derivasi Aksiomatik: mengapa kita berargumen bahwa derivasi ada alih-alih menuliskannya, tiga hasil yang sudah ditetapkan, modus ponens tingkat meta beserta buktinya, Teorema Deduksi beserta bukti kedua arahnya, catatan bahwa aksioma 7 dan 8 dipilih supaya teorema itu berlaku, dan lima fakta keterturunan yang ditinggalkan sebagai latihan. Naskah aslinya ditulis sekaligus untuk logika orde pertama dan logika proposisi; di sini disajikan versi orde pertama, dengan huruf $\\varphi, \\psi, \\chi$ untuk formula. Sesudahnya ada catatan tambahan yang ditandai: aksioma kuantor dalam dasar induksi, kasus aturan QR yang menunggu bagian berikutnya, resep 29 baris, syarat nama, pembahasan latihan, dan kembaran semantik.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Teorema Deduksi",
+        "body": "Seperti telah kita lihat, menyusun derivasi dalam sistem aksiomatik itu merepotkan, dan derivasi bisa sulit ditemukan. Alih-alih benar-benar menuliskan daftar formula yang panjang, biasanya lebih mudah berargumen bahwa derivasi semacam itu ada, dengan memakai beberapa hasil sederhana. Kita sudah menetapkan tiga hasil semacam itu. Refleksivitas mengatakan bahwa kita selalu boleh menyatakan $\\Gamma \\vdash \\varphi$ bila kita tahu $\\varphi \\in \\Gamma$. Monotonisitas mengatakan bahwa bila $\\Gamma \\vdash \\varphi$, maka juga $\\Gamma \\cup \\{\\psi\\} \\vdash \\varphi$. Dan Transitivitas berakibat bahwa bila $\\Gamma \\vdash \\varphi$ dan $\\varphi \\vdash \\psi$, maka $\\Gamma \\vdash \\psi$. Inilah satu hasil sederhana lagi, sebuah versi “meta” dari modus ponens:"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Modus Ponens Tingkat Meta",
+        "body": "Bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi \\to \\psi$, maka $\\Gamma \\vdash \\psi$.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\text{ dan }\\; \\Gamma \\vdash \\varphi \\to \\psi \\;\\Longrightarrow\\; \\Gamma \\vdash \\psi"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Kita punya $\\{\\varphi, \\varphi \\to \\psi\\} \\vdash \\psi$, lewat derivasi di bawah ini. Dengan Transitivitas, $\\Gamma \\vdash \\psi$.",
+        "formula": "\\begin{array}{rll} 1. & \\varphi & \\text{premis} \\\\ 2. & \\varphi \\to \\psi & \\text{premis} \\\\ 3. & \\psi & 1, 2, \\text{MP} \\end{array}"
+      },
+      {
+        "kind": "paragraph",
+        "body": "Hasil terpenting yang akan kita pakai dalam konteks ini adalah teorema deduksi:"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema (Teorema Deduksi)",
+        "body": "$\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ jika dan hanya jika $\\Gamma \\vdash \\varphi \\to \\psi$.",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\iff \\Gamma \\vdash \\varphi \\to \\psi"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Arah “Jika”",
+        "body": "Arah “jika” langsung. Bila $\\Gamma \\vdash \\varphi \\to \\psi$, maka juga $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi \\to \\psi$ karena Monotonisitas. Juga, $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi$ karena Refleksivitas. Jadi, dengan modus ponens tingkat meta, $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Arah “Hanya Jika”, Dasar Induksi",
+        "body": "Untuk arah “hanya jika”, kita melakukan induksi pada panjang derivasi $\\psi$ dari $\\Gamma \\cup \\{\\varphi\\}$.\nUntuk dasar induksi, kita buktikan klaimnya untuk setiap derivasi sepanjang 1. Derivasi $\\psi$ dari $\\Gamma \\cup \\{\\varphi\\}$ sepanjang 1 terdiri atas $\\psi$ saja; dan bila derivasi itu benar, $\\psi$ anggota $\\Gamma \\cup \\{\\varphi\\}$ atau sebuah aksioma. Bila $\\psi \\in \\Gamma$ atau $\\psi$ aksioma, maka $\\Gamma \\vdash \\psi$. Kita juga punya $\\Gamma \\vdash \\psi \\to (\\varphi \\to \\psi)$ karena aksioma 7, dan modus ponens tingkat meta memberi $\\Gamma \\vdash \\varphi \\to \\psi$. Bila $\\psi \\in \\{\\varphi\\}$, maka $\\Gamma \\vdash \\varphi \\to \\psi$ karena kalimat terakhir, $\\varphi \\to \\psi$, sama dengan $\\varphi \\to \\varphi$, dan kita sudah menurunkannya di contoh derivasi $\\varphi \\to \\varphi$."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Arah “Hanya Jika”, Langkah Induksi",
+        "body": "Untuk langkah induksi, misalkan sebuah derivasi $\\psi$ dari $\\Gamma \\cup \\{\\varphi\\}$ berakhir dengan langkah $\\psi$ yang dibenarkan oleh modus ponens. (Bila tidak dibenarkan oleh modus ponens, maka $\\psi \\in \\Gamma$, $\\psi$ sama dengan $\\varphi$, atau $\\psi$ aksioma, dan penalaran yang sama seperti di dasar induksi berlaku.) Maka beberapa langkah sebelumnya dalam derivasi itu adalah $\\chi \\to \\psi$ dan $\\chi$ untuk suatu formula $\\chi$, yaitu $\\Gamma \\cup \\{\\varphi\\} \\vdash \\chi \\to \\psi$ dan $\\Gamma \\cup \\{\\varphi\\} \\vdash \\chi$, dan derivasi masing-masing lebih pendek, sehingga hipotesis induksi berlaku bagi keduanya. Jadi kita punya $\\Gamma \\vdash \\varphi \\to (\\chi \\to \\psi)$ dan $\\Gamma \\vdash \\varphi \\to \\chi$. Tetapi juga $\\Gamma \\vdash (\\varphi \\to (\\chi \\to \\psi)) \\to ((\\varphi \\to \\chi) \\to (\\varphi \\to \\psi))$ karena aksioma 8, dan dua kali penerapan modus ponens tingkat meta memberi $\\Gamma \\vdash \\varphi \\to \\psi$, seperti yang diminta.",
+        "formula": "\\Gamma \\vdash (\\varphi \\to (\\chi \\to \\psi)) \\to ((\\varphi \\to \\chi) \\to (\\varphi \\to \\psi))"
+      },
+      {
+        "kind": "paragraph",
+        "body": "Perhatikan bagaimana aksioma 7 dan 8 dipilih justru supaya Teorema Deduksi berlaku.\nBerikut beberapa fakta berguna tentang keterturunan, yang kita tinggalkan sebagai latihan."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Fakta-Fakta Keterturunan",
+        "body": "(1) $\\vdash (\\varphi \\to \\psi) \\to ((\\psi \\to \\chi) \\to (\\varphi \\to \\chi))$;\n(2) Bila $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\lnot\\psi$, maka $\\Gamma \\cup \\{\\psi\\} \\vdash \\varphi$ (Kontraposisi);\n(3) $\\{\\varphi, \\lnot\\varphi\\} \\vdash \\psi$ (Ex Falso Quodlibet, Ledakan);\n(4) $\\{\\lnot\\lnot\\varphi\\} \\vdash \\varphi$ (Eliminasi Negasi Ganda);\n(5) Bila $\\Gamma \\vdash \\lnot\\lnot\\varphi$, maka $\\Gamma \\vdash \\varphi$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Buktikan Proposisi tentang fakta-fakta keterturunan di atas."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengingat Sistem Aksiomatik Orde Pertama",
+        "tag": "novice",
+        "body": "Aksioma yang dipakai di atas berasal dari dua bagian sebelumnya. Aksioma untuk penghubung ada empat belas skema; yang dirujuk di bagian ini adalah aksioma 7, $\\varphi \\to (\\psi \\to \\varphi)$; aksioma 8, $(\\varphi \\to (\\psi \\to \\chi)) \\to ((\\varphi \\to \\psi) \\to (\\varphi \\to \\chi))$; aksioma 9, $(\\varphi \\to \\psi) \\to ((\\varphi \\to \\lnot\\psi) \\to \\lnot\\varphi)$; aksioma 10, $\\lnot\\varphi \\to (\\varphi \\to \\psi)$; dan aksioma 14, $\\lnot\\lnot\\varphi \\to \\varphi$. Aksioma kuantor: Q1 $\\forall x\\, \\varphi(x) \\to \\varphi(t)$ dan Q2 $\\varphi(t) \\to \\exists x\\, \\varphi(x)$ untuk term tertutup $t$. Aturan: MP, dan QR dengan syarat bahwa nama $a$ tidak muncul di $\\Gamma$, di formula lain pada baris itu, maupun di $\\varphi(x)$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Aksioma Kuantor dalam Dasar Induksi",
+        "tag": "novice",
+        "body": "Kalimat “bila $\\psi$ aksioma, maka $\\Gamma \\vdash \\psi$” mencakup setiap aksioma sistem, termasuk contoh Q1 dan Q2. Jadi baris seperti $\\forall x\\,(K(x) \\to D(x)) \\to (K(j) \\to D(j))$ ditangani persis seperti aksioma penghubung: aksioma 7 memasang syarat $\\varphi$ di depannya. Kemunculan nama $j$ di $\\varphi$ maupun di aksioma itu tidak menjadi masalah."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Kasus Aturan QR",
+        "tag": "novice",
+        "body": "Kalimat dalam kurung di langkah induksi, “bila tidak dibenarkan oleh modus ponens, maka $\\psi \\in \\Gamma$, $\\psi$ sama dengan $\\varphi$, atau $\\psi$ aksioma”, tepat untuk derivasi yang aturannya hanya MP. Di sistem orde pertama, sebuah baris juga bisa dibenarkan oleh QR. Naskah menangani kasus itu di bagian berikutnya, Teorema Deduksi dengan Kuantor, yang mengulang bukti ini dan menambahkan kasus QR. Jadi, bukti di bagian ini sudah lengkap untuk setiap derivasi yang tidak memakai QR, tetapi belum untuk semua derivasi orde pertama."
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Bukti sebagai Resep Penulisan Ulang",
+        "tag": "novice",
+        "body": "Bukti arah “hanya jika” bisa dijalankan sebagai resep. Untuk $\\Gamma = \\{\\forall x\\,(K(x) \\to D(x)),\\; \\forall x\\,(D(x) \\to N(x))\\}$ dan andaian $K(j)$, derivasi $N(j)$ sembilan baris (dua premis dari $\\Gamma$, dua Q1, satu baris andaian, empat MP) berubah menjadi derivasi $K(j) \\to N(j)$ dari $\\Gamma$ saja sepanjang $4 \\times 3 + 5 + 4 \\times 3 = 29$ baris. Resep itu tidak mencari jalan terpendek: baris ke-17 menghasilkan $K(j) \\to D(j)$, padahal formula itu sudah turun dari $\\Gamma$ saja di baris 1–3 derivasi asli.",
+        "formula": "\\Gamma \\cup \\{K(j)\\} \\vdash N(j) \\;\\leadsto\\; \\Gamma \\vdash K(j) \\to N(j) \\quad (29 \\text{ baris})"
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Dua Puluh Sembilan Baris Lengkap",
+        "tag": "novice",
+        "body": "Inilah hasil resep itu secara utuh. Untuk menghemat tempat, tulis $\\alpha$ untuk $\\forall x\\,(K(x) \\to D(x))$ dan $\\beta$ untuk $\\forall x\\,(D(x) \\to N(x))$. Baris 1–3 berasal dari baris premis $\\alpha$; 4–6 dari baris Q1 pertama; 7–9 dari MP pertama; 10–14 dari baris andaian $K(j)$; 15–17 dari MP kedua; 18–20 dari baris premis $\\beta$; 21–23 dari baris Q1 kedua; 24–26 dan 27–29 dari dua MP terakhir. Tidak ada satu baris pun yang beralasan andaian.",
+        "formula": "\\begin{array}{rll} 1. & \\alpha & \\text{premis} \\\\ 2. & \\alpha \\to (K(j) \\to \\alpha) & \\text{Aks. } 7 \\\\ 3. & K(j) \\to \\alpha & 1, 2, \\text{MP} \\\\ 4. & \\alpha \\to (K(j) \\to D(j)) & \\text{Q1} \\\\ 5. & (\\alpha \\to (K(j) \\to D(j))) \\to (K(j) \\to (\\alpha \\to (K(j) \\to D(j)))) & \\text{Aks. } 7 \\\\ 6. & K(j) \\to (\\alpha \\to (K(j) \\to D(j))) & 4, 5, \\text{MP} \\\\ 7. & (K(j) \\to (\\alpha \\to (K(j) \\to D(j)))) \\to ((K(j) \\to \\alpha) \\to (K(j) \\to (K(j) \\to D(j)))) & \\text{Aks. } 8 \\\\ 8. & (K(j) \\to \\alpha) \\to (K(j) \\to (K(j) \\to D(j))) & 6, 7, \\text{MP} \\\\ 9. & K(j) \\to (K(j) \\to D(j)) & 3, 8, \\text{MP} \\\\ 10. & K(j) \\to ((K(j) \\to K(j)) \\to K(j)) & \\text{Aks. } 7 \\\\ 11. & (K(j) \\to ((K(j) \\to K(j)) \\to K(j))) \\to ((K(j) \\to (K(j) \\to K(j))) \\to (K(j) \\to K(j))) & \\text{Aks. } 8 \\\\ 12. & (K(j) \\to (K(j) \\to K(j))) \\to (K(j) \\to K(j)) & 10, 11, \\text{MP} \\\\ 13. & K(j) \\to (K(j) \\to K(j)) & \\text{Aks. } 7 \\\\ 14. & K(j) \\to K(j) & 12, 13, \\text{MP} \\\\ 15. & (K(j) \\to (K(j) \\to D(j))) \\to ((K(j) \\to K(j)) \\to (K(j) \\to D(j))) & \\text{Aks. } 8 \\\\ 16. & (K(j) \\to K(j)) \\to (K(j) \\to D(j)) & 9, 15, \\text{MP} \\\\ 17. & K(j) \\to D(j) & 14, 16, \\text{MP} \\\\ 18. & \\beta & \\text{premis} \\\\ 19. & \\beta \\to (K(j) \\to \\beta) & \\text{Aks. } 7 \\\\ 20. & K(j) \\to \\beta & 18, 19, \\text{MP} \\\\ 21. & \\beta \\to (D(j) \\to N(j)) & \\text{Q1} \\\\ 22. & (\\beta \\to (D(j) \\to N(j))) \\to (K(j) \\to (\\beta \\to (D(j) \\to N(j)))) & \\text{Aks. } 7 \\\\ 23. & K(j) \\to (\\beta \\to (D(j) \\to N(j))) & 21, 22, \\text{MP} \\\\ 24. & (K(j) \\to (\\beta \\to (D(j) \\to N(j)))) \\to ((K(j) \\to \\beta) \\to (K(j) \\to (D(j) \\to N(j)))) & \\text{Aks. } 8 \\\\ 25. & (K(j) \\to \\beta) \\to (K(j) \\to (D(j) \\to N(j))) & 23, 24, \\text{MP} \\\\ 26. & K(j) \\to (D(j) \\to N(j)) & 20, 25, \\text{MP} \\\\ 27. & (K(j) \\to (D(j) \\to N(j))) \\to ((K(j) \\to D(j)) \\to (K(j) \\to N(j))) & \\text{Aks. } 8 \\\\ 28. & (K(j) \\to D(j)) \\to (K(j) \\to N(j)) & 26, 27, \\text{MP} \\\\ 29. & K(j) \\to N(j) & 17, 28, \\text{MP} \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Mengapa Syarat Nama Penting",
+        "tag": "novice",
+        "body": "Teorema Deduksi bergantung pada aturan yang dimiliki sistem. Seandainya sistem membolehkan dari $\\varphi(a)$ menulis $\\forall x\\, \\varphi(x)$ tanpa syarat, maka $\\{K(j)\\} \\vdash \\forall x\\, K(x)$, dan teorema itu akan memberi $\\vdash K(j) \\to \\forall x\\, K(x)$, yang tidak valid. Aturan QR di sistem ini mensyaratkan nama $a$ tidak muncul di $\\Gamma$, di formula lain pada baris itu, maupun di $\\varphi(x)$, dan bukti kasus QR di bagian berikutnya memakai bahwa $a$ juga tidak muncul di $\\varphi$. Dengan syarat itu, Teorema Deduksi bertahan di orde pertama."
+      },
+      {
+        "kind": "explain",
+        "title": "Pembahasan Latihan: Fakta (1), (3), (4), (5)",
+        "tag": "novice",
+        "body": "(1) $\\{\\varphi \\to \\psi, \\psi \\to \\chi, \\varphi\\} \\vdash \\chi$ dengan dua kali MP; Teorema Deduksi tiga kali memberi $\\vdash (\\varphi \\to \\psi) \\to ((\\psi \\to \\chi) \\to (\\varphi \\to \\chi))$.\n(3) Aksioma 10, $\\lnot\\varphi \\to (\\varphi \\to \\psi)$, lalu MP dengan $\\lnot\\varphi$ dan MP dengan $\\varphi$.\n(4) Aksioma 14, $\\lnot\\lnot\\varphi \\to \\varphi$, lalu MP dengan $\\lnot\\lnot\\varphi$. Contoh: $\\{\\lnot\\lnot\\forall x\\, S(x)\\} \\vdash \\forall x\\, S(x)$.\n(5) Aksioma 14 memberi $\\Gamma \\vdash \\lnot\\lnot\\varphi \\to \\varphi$; modus ponens tingkat meta dengan $\\Gamma \\vdash \\lnot\\lnot\\varphi$ memberi $\\Gamma \\vdash \\varphi$."
+      },
+      {
+        "kind": "explain",
+        "title": "Pembahasan Latihan: Kontraposisi",
+        "tag": "novice",
+        "body": "Misalkan $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\lnot\\psi$. Teorema Deduksi memberi $\\Gamma \\vdash \\lnot\\varphi \\to \\lnot\\psi$, dan Monotonisitas memberi $\\Gamma \\cup \\{\\psi\\} \\vdash \\lnot\\varphi \\to \\lnot\\psi$. Dari aksioma 7, $\\psi \\to (\\lnot\\varphi \\to \\psi)$, dan Refleksivitas, $\\Gamma \\cup \\{\\psi\\} \\vdash \\lnot\\varphi \\to \\psi$. Aksioma 9 dengan $\\lnot\\varphi$ di tempat $\\varphi$ memberi $(\\lnot\\varphi \\to \\psi) \\to ((\\lnot\\varphi \\to \\lnot\\psi) \\to \\lnot\\lnot\\varphi)$, sehingga dua kali modus ponens tingkat meta memberi $\\Gamma \\cup \\{\\psi\\} \\vdash \\lnot\\lnot\\varphi$. Akhirnya, aksioma 14 dan modus ponens tingkat meta memberi $\\Gamma \\cup \\{\\psi\\} \\vdash \\varphi$."
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Tak Ada yang Keluar Lintasan",
+        "tag": "novice",
+        "body": "Pola aksioma 9 juga bekerja bersama aksioma kuantor. Derivasi berikut menunjukkan $\\{\\lnot\\exists x\\, K(x)\\} \\vdash \\lnot K(j)$: bila tidak ada pasangan yang keluar lintasan, Jalak tidak keluar lintasan.",
+        "formula": "\\begin{array}{rll} 1. & \\lnot\\exists x\\, K(x) & \\text{premis} \\\\ 2. & \\lnot\\exists x\\, K(x) \\to (K(j) \\to \\lnot\\exists x\\, K(x)) & \\text{Aks. } 7 \\\\ 3. & K(j) \\to \\lnot\\exists x\\, K(x) & 1, 2, \\text{MP} \\\\ 4. & K(j) \\to \\exists x\\, K(x) & \\text{Q2} \\\\ 5. & (K(j) \\to \\exists x\\, K(x)) \\to ((K(j) \\to \\lnot\\exists x\\, K(x)) \\to \\lnot K(j)) & \\text{Aks. } 9 \\\\ 6. & (K(j) \\to \\lnot\\exists x\\, K(x)) \\to \\lnot K(j) & 4, 5, \\text{MP} \\\\ 7. & \\lnot K(j) & 3, 6, \\text{MP} \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "title": "Tautan: Teorema Deduksi Semantik",
+        "tag": "novice",
+        "body": "Di sisi semantik ada pernyataan yang sejajar: $\\Gamma \\cup \\{\\varphi\\} \\vDash \\psi$ jika dan hanya jika $\\Gamma \\vDash \\varphi \\to \\psi$, setidaknya untuk kalimat $\\varphi$. Teorema Deduksi adalah kembarannya di sisi teori bukti. Teorema kesehatan dan teorema kelengkapan, yang dibahas kemudian, menunjukkan bahwa $\\Gamma \\vdash \\psi$ tepat ketika $\\Gamma \\vDash \\psi$; dengan begitu kedua kembaran ini saling mencerminkan."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{The Deduction Theorem}\n\nAs we've seen, giving !!{derivation}s in an axiomatic system is\ncumbersome, and !!{derivation}s may be hard to find. Rather than\nactually write out long lists of !!{formula}s, it is generally easier\nto argue that such !!{derivation}s exist, by making use of a few\nsimple results. [...] Here's another simple\nresult, a ``meta''-version of modus ponens:\n\n\\begin{prop}\n  \\ollabel{prop:mp} If $\\Gamma \\Proves !A$ and $\\Gamma \\Proves !A \\lif\n  !B$, then $\\Gamma \\Proves !B$.\n\\end{prop}\n\nThe most important result we'll use in this context is the deduction\ntheorem:\n\n\\begin{thm}[Deduction Theorem]\n\\ollabel{thm:deduction-thm} $\\Gamma \\cup \\{!A\\} \\Proves !B$ if and\nonly if $\\Gamma \\Proves !A \\lif !B$.\n\\end{thm}\n\n\\begin{proof}\n[...]\nFor the inductive step, suppose !!a{derivation} of~$!B$ from\n$\\Gamma \\cup \\{!A\\}$ ends with a step~$!B$ which is justified by modus\nponens. (If it is not justified by modus ponens, $!B \\in \\Gamma$, $!B\n\\ident !A$, or $!B$ is an axiom, and the same reasoning as in the\ninduction basis applies.) Then some previous steps in the\n!!{derivation} are $!C \\lif !B$ and $!C$, for some !!{formula}~$!C$,\n[...] and two applications of \\olref{prop:mp} give\n$\\Gamma \\Proves !A \\lif !B$, as required.\n\\end{proof}\n\nNotice how \\olref[prp]{ax:lif1} and \\olref[prp]{ax:lif2} were chosen\nprecisely so that the Deduction Theorem would hold.",
+    "sourceExcerpts": [
+      {
+        "heading": "Arguing that Derivations Exist",
+        "text": "Giving derivations in an axiomatic system is cumbersome, so rather than writing out long lists of formulas it is easier to argue that such derivations exist, using a few simple results such as reflexivity, monotonicity, and transitivity."
+      },
+      {
+        "heading": "Meta-Version of Modus Ponens",
+        "text": "If Γ derives A and Γ derives A → B, then Γ derives B; the proof combines a three-line derivation with transitivity.",
+        "formula": "\\Gamma \\vdash \\varphi,\\; \\Gamma \\vdash \\varphi \\to \\psi \\Rightarrow \\Gamma \\vdash \\psi"
+      },
+      {
+        "heading": "The Deduction Theorem",
+        "text": "Γ ∪ {A} derives B if and only if Γ derives A → B. The “if” direction uses monotonicity, reflexivity, and the meta-version of modus ponens; the “only if” direction is proved by induction on the length of the derivation, treating steps justified by modus ponens with the second axiom for the conditional.",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\iff \\Gamma \\vdash \\varphi \\to \\psi"
+      },
+      {
+        "heading": "Axioms Chosen for the Theorem",
+        "text": "The two axioms for the conditional were chosen precisely so that the Deduction Theorem would hold; further facts such as contraposition, ex falso quodlibet, and double negation elimination are left as exercises."
+      }
+    ]
+  }
+}

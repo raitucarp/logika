@@ -1,0 +1,1488 @@
+{
+  "sectionId": "fol-tab-qpr",
+  "slug": "keterturunan-dan-kuantor-tablo-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "tablo-orde-pertama",
+  "title": "Pohon Si Polan di Repong Damar",
+  "originalTitle": "Derivability and the Quantifiers",
+  "texPath": "content/first-order-logic/tableaux/provability-quantifiers.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/tableaux/provability-quantifiers.tex",
+  "concepts": [
+    {
+      "id": "kqt-why",
+      "kind": "Penjelasan",
+      "label": "Mengapa Bagian Ini Ada",
+      "formula": "\\Gamma \\vdash \\varphi(c) \\;\\Rightarrow\\; \\Gamma \\vdash \\forall x\\,\\varphi(x) \\qquad \\varphi(t) \\vdash \\exists x\\,\\varphi(x) \\qquad \\forall x\\,\\varphi(x) \\vdash \\varphi(t)",
+      "summary": "Teorema kelengkapan membutuhkan beberapa fakta tentang relasi keterturunan $\\vdash$ milik tablo yang melibatkan kuantor. Bagian ini menegakkan tiga fakta itu: hasil tentang sebuah konstanta asing boleh diangkat menjadi pernyataan tentang semua, dari $\\forall x\\,\\varphi(x)$ terturunkan setiap contoh $\\varphi(t)$, dan dari sebuah contoh $\\varphi(t)$ terturunkan $\\exists x\\,\\varphi(x)$.",
+      "connectionNote": "Kak Dita, konservator lukisan dari Jakarta, tidak cukup diberi bukti tentang satu pohon damar. Ia minta jaminan tentang semua pohon di repong, dan Meli harus menunjukkan bahwa buku aturan koperasi memang menjaminnya."
+    },
+    {
+      "id": "kqt-derivable",
+      "kind": "Definisi",
+      "label": "Keterturunan dalam Tablo, Sekali Lagi",
+      "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada } \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma \\text{ dan tablo tertutup untuk } \\{\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}",
+      "summary": "Dari bagian Gagasan Teori Bukti: sebuah kalimat $\\varphi$ terturunkan dari himpunan kalimat $\\Gamma$, ditulis $\\Gamma \\vdash \\varphi$, bila ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ dan sebuah tablo tertutup dengan asumsi $\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n$. Setiap bukti di bagian ini berbentuk sama: tunjukkan satu tablo tertutup.",
+      "connectionNote": "Di buku catatan Meli, setiap klaim diuji dengan cara yang sama: andaikan klaimnya salah, ambil beberapa aturan dari Buku Aturan Repong sebagai benar, lalu tunjukkan bahwa setiap jalur pemeriksaan berujung pada pertentangan."
+    },
+    {
+      "id": "kqt-rules",
+      "kind": "Penjelasan",
+      "label": "Empat Aturan Kuantor",
+      "formula": "\\mathbb{T}{\\forall}: \\dfrac{\\mathbb{T}\\,\\forall x\\,\\varphi(x)}{\\mathbb{T}\\,\\varphi(t)} \\quad \\mathbb{F}{\\forall}: \\dfrac{\\mathbb{F}\\,\\forall x\\,\\varphi(x)}{\\mathbb{F}\\,\\varphi(a)} \\quad \\mathbb{T}{\\exists}: \\dfrac{\\mathbb{T}\\,\\exists x\\,\\varphi(x)}{\\mathbb{T}\\,\\varphi(a)} \\quad \\mathbb{F}{\\exists}: \\dfrac{\\mathbb{F}\\,\\exists x\\,\\varphi(x)}{\\mathbb{F}\\,\\varphi(t)}",
+      "summary": "Dari bagian Aturan Kuantor: pada $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$, $t$ boleh term tertutup apa saja, tanpa batasan. Pada $\\mathbb{F}{\\forall}$ dan $\\mathbb{T}{\\exists}$, $a$ adalah konstanta yang tidak boleh muncul di mana pun pada cabang di atas aturan itu. Konstanta $a$ itu disebut variabel eigen dari inferensi tersebut.",
+      "connectionNote": "Aturan umum tentang semua pohon boleh dipakai untuk pohon bernomor mana saja. Tetapi bila Meli ingin membantah sebuah klaim tentang semua pohon, ia harus menunjuk pohon yang belum disebut siapa pun."
+    },
+    {
+      "id": "kqt-eigen",
+      "kind": "Definisi",
+      "label": "Syarat Variabel Eigen",
+      "formula": "\\mathbb{F}\\,\\forall x\\,\\varphi(x) \\leadsto \\mathbb{F}\\,\\varphi(a), \\qquad a \\text{ tidak muncul di cabang di atasnya}",
+      "summary": "Syarat bahwa variabel eigen tidak muncul di cabang di atas inferensi $\\mathbb{F}{\\forall}$ atau $\\mathbb{T}{\\exists}$ disebut syarat variabel eigen. Istilah variabel eigen (bahasa Inggris eigenvariable) tetap dipakai walaupun $a$ sebenarnya sebuah konstanta, karena alasan sejarah. Syarat ini diperlukan supaya sistem tablo sehat.",
+      "connectionNote": "Meli memilih pohon yang labelnya masih kosong dan menamainya Si Polan, justru karena nama itu tidak tertulis di Buku Aturan Repong maupun di klaim Kak Dita."
+    },
+    {
+      "id": "kqt-question",
+      "kind": "Penjelasan",
+      "label": "Dari Satu Contoh ke Semua: Biasanya Tidak Boleh",
+      "formula": "P(c) \\vdash P(c) \\qquad \\text{tetapi} \\qquad P(c) \\nvdash \\forall x\\,P(x)",
+      "summary": "Pengayaan di luar naskah, sebagai pemanasan. Mengetahui sesuatu tentang satu benda biasanya tidak cukup untuk menyimpulkan hal yang sama tentang semua benda: dari $P(c)$ tidak terturunkan $\\forall x\\,P(x)$. Teorema di bagian ini menjelaskan kapan lompatan dari satu ke semua justru sah: bila $c$ adalah nama asing yang tidak disebut oleh premis maupun oleh kalimat yang hendak disimpulkan.",
+      "connectionNote": "Pohon nomor 31 bergetah bening. Itu tidak berarti semua pohon di repong bergetah bening, dan Kak Dita tahu itu."
+    },
+    {
+      "id": "kqt-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema Generalisasi Kuat",
+      "formula": "c \\text{ tidak muncul di } \\Gamma \\text{ maupun } \\varphi(x), \\;\\; \\Gamma \\vdash \\varphi(c) \\;\\Longrightarrow\\; \\Gamma \\vdash \\forall x\\,\\varphi(x)",
+      "summary": "Teorema. Bila $c$ adalah konstanta yang tidak muncul di $\\Gamma$ maupun di $\\varphi(x)$, dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\,\\varphi(x)$. Naskah memberi teorema ini label strong generalization; di sini disebut teorema generalisasi kuat.",
+      "connectionNote": "Bila Buku Aturan Repong, yang sama sekali tidak menyebut Si Polan, sudah memaksa Si Polan diistirahatkan sesudah panen, maka buku itu memaksa semua pohon diistirahatkan sesudah panen."
+    },
+    {
+      "id": "kqt-have-want",
+      "kind": "Penjelasan",
+      "label": "Bukti: Yang Dimiliki dan yang Dicari",
+      "formula": "\\text{dimiliki: } \\{\\mathbb{F}\\,\\varphi(c), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\} \\text{ tertutup} \\qquad \\text{dicari: } \\{\\mathbb{F}\\,\\forall x\\,\\varphi(x), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\} \\text{ tertutup}",
+      "summary": "Andaikan $\\Gamma \\vdash \\varphi(c)$. Artinya ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan sebuah tablo tertutup untuk $\\{\\mathbb{F}\\,\\varphi(c), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$. Kita harus menunjukkan bahwa ada juga tablo tertutup untuk $\\{\\mathbb{F}\\,\\forall x\\,\\varphi(x), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$. Aturan yang sama dari $\\Gamma$ dipakai; hanya asumsi pertama yang berbeda.",
+      "connectionNote": "Meli sudah punya satu lembar pemeriksaan yang tuntas tentang Si Polan. Ia ingin mengubahnya menjadi lembar pemeriksaan tentang semua pohon tanpa memeriksa ulang dari nol."
+    },
+    {
+      "id": "kqt-surgery",
+      "kind": "Penjelasan",
+      "label": "Bukti: Tukar Satu Baris, Sisipkan Satu Baris",
+      "formula": "\\begin{array}{l} \\mathbb{F}\\,\\varphi(c) \\\\ \\mathbb{T}\\,\\psi_1 \\\\ \\;\\vdots \\\\ \\mathbb{T}\\,\\psi_n \\\\ \\;\\vdots \\end{array} \\qquad \\leadsto \\qquad \\begin{array}{l} \\mathbb{F}\\,\\forall x\\,\\varphi(x) \\\\ \\mathbb{T}\\,\\psi_1 \\\\ \\;\\vdots \\\\ \\mathbb{T}\\,\\psi_n \\\\ \\mathbb{F}\\,\\varphi(c) \\\\ \\;\\vdots \\end{array}",
+      "summary": "Ambil tablo tertutup yang sudah ada. Ganti asumsi pertamanya dengan $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$, lalu sisipkan $\\mathbb{F}\\,\\varphi(c)$ tepat sesudah asumsi-asumsi. Seluruh bagian tablo di bawahnya dibiarkan persis seperti semula.",
+      "connectionNote": "Di lembar lama, baris teratas berbunyi “andaikan Si Polan tidak diistirahatkan”. Meli menggantinya dengan “andaikan tidak semua pohon diistirahatkan”, lalu menulis baris lama itu di bawah aturan-aturan sebagai akibatnya."
+    },
+    {
+      "id": "kqt-still-closed",
+      "kind": "Penjelasan",
+      "label": "Mengapa Tablo Baru Tetap Tertutup",
+      "formula": "\\mathbb{F}\\,\\varphi(c), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n \\;\\text{ tetap tersedia di puncak tablo baru}",
+      "summary": "Tablo baru tetap tertutup, sebab semua kalimat bertanda yang dulu tersedia sebagai asumsi masih tersedia di puncak tablo: $\\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n$ tetap asumsi, dan $\\mathbb{F}\\,\\varphi(c)$ kini muncul sebagai baris sisipan. Setiap langkah lama dan setiap penutupan cabang lama tetap berlaku.",
+      "connectionNote": "Semua yang dulu dipakai Meli di lembar lama masih ada di lembar baru, hanya letak satu baris yang bergeser."
+    },
+    {
+      "id": "kqt-legal",
+      "kind": "Penjelasan",
+      "label": "Mengapa Sisipan Itu Sah",
+      "formula": "\\dfrac{\\mathbb{F}\\,\\forall x\\,\\varphi(x)}{\\mathbb{F}\\,\\varphi(c)}\\;\\mathbb{F}{\\forall}, \\qquad c \\notin \\psi_1, \\dots, \\psi_n, \\forall x\\,\\varphi(x)",
+      "summary": "Baris sisipan $\\mathbb{F}\\,\\varphi(c)$ adalah hasil penerapan $\\mathbb{F}{\\forall}$ yang benar pada asumsi pertama. Syarat variabel eigen terpenuhi karena konstanta $c$ tidak muncul di $\\psi_1, \\dots, \\psi_n$ maupun di $\\forall x\\,\\varphi(x)$, artinya tidak muncul di atas baris sisipan pada tablo baru. Di sinilah kedua syarat teorema dipakai.",
+      "connectionNote": "Si Polan boleh dijadikan saksi bantahan atas “semua pohon diistirahatkan” justru karena namanya tidak tertulis di buku aturan maupun di klaim itu sendiri."
+    },
+    {
+      "id": "kqt-renumber",
+      "kind": "Penjelasan",
+      "label": "Catatan: Nomor Baris Bergeser",
+      "formula": "\\text{baris lama } k > n + 1 \\;\\mapsto\\; \\text{baris baru } k + 1, \\qquad \\text{rujukan ke baris lama 1} \\;\\mapsto\\; \\text{baris baru } n + 2",
+      "summary": "Catatan di luar naskah untuk pembaca yang ingin menulis ulang tablonya. Karena satu baris disisipkan, nomor baris di bawah asumsi naik satu. Langkah yang dulu merujuk baris 1, yaitu $\\mathbb{F}\\,\\varphi(c)$, kini merujuk baris sisipan $n + 2$. Yang berubah hanya nomor, bukan isi langkah.",
+      "connectionNote": "Bu Nur menyalin ulang lembar Meli dengan pena merah, menaikkan setiap nomor rujukan satu angka."
+    },
+    {
+      "id": "kqt-example",
+      "kind": "Contoh",
+      "label": "Contoh: Dari Q(c) ke Semua Q",
+      "formula": "\\{\\forall x\\,(P(x) \\to Q(x)), \\forall x\\,P(x)\\} \\vdash Q(c) \\;\\Longrightarrow\\; \\{\\forall x\\,(P(x) \\to Q(x)), \\forall x\\,P(x)\\} \\vdash \\forall x\\,Q(x)",
+      "summary": "Contoh di luar naskah. Misalkan $\\Gamma = \\{\\forall x\\,(P(x) \\to Q(x)), \\forall x\\,P(x)\\}$. Tablo tertutup untuk $\\mathbb{F}\\,Q(c)$ bersama kedua asumsi itu memakai $\\mathbb{T}{\\forall}$ dua kali dengan term $c$, lalu $\\mathbb{T}{\\to}$. Karena $c$ tidak muncul di $\\Gamma$ maupun di $Q(x)$, teorema memberi $\\Gamma \\vdash \\forall x\\,Q(x)$, dan tablonya diperoleh dengan menukar asumsi pertama dan menyisipkan $\\mathbb{F}\\,Q(c)$.",
+      "connectionNote": "Aturan: setiap pohon yang sudah dipanen wajib diistirahatkan, dan setiap pohon sudah dipanen. Maka Si Polan wajib diistirahatkan, dan karena Si Polan tak disebut di mana pun, semua pohon wajib diistirahatkan."
+    },
+    {
+      "id": "kqt-fail-gamma",
+      "kind": "Contoh",
+      "label": "Pengayaan: Bila c Disebut di Γ",
+      "formula": "\\{P(c)\\} \\vdash P(c) \\qquad \\text{tetapi} \\qquad \\{P(c)\\} \\nvdash \\forall x\\,P(x)",
+      "summary": "Pengayaan di luar naskah. Tanpa syarat bahwa $c$ tidak muncul di $\\Gamma$, teorema salah: $\\{P(c)\\} \\vdash P(c)$, tetapi $\\forall x\\,P(x)$ tidak terturunkan dari $\\{P(c)\\}$. Bila kita mencoba menyisipkan $\\mathbb{F}\\,P(c)$ di bawah $\\mathbb{F}\\,\\forall x\\,P(x)$ dan $\\mathbb{T}\\,P(c)$, penerapan $\\mathbb{F}{\\forall}$ melanggar syarat variabel eigen, karena $c$ sudah muncul di atasnya.",
+      "connectionNote": "Pohon nomor 17 disebut sendiri di Buku Aturan Repong: pohon tua yang hanya boleh disadap oleh keluarga penanamnya. Apa pun yang terturunkan tentang pohon 17 tidak boleh diangkat menjadi aturan bagi semua pohon."
+    },
+    {
+      "id": "kqt-fail-phi",
+      "kind": "Contoh",
+      "label": "Pengayaan: Bila c Bersembunyi di φ(x)",
+      "formula": "\\{\\forall x\\,R(x, x)\\} \\vdash R(c, c), \\;\\; \\varphi(x) = R(x, c) \\qquad \\text{tetapi} \\qquad \\{\\forall x\\,R(x, x)\\} \\nvdash \\forall x\\,R(x, c)",
+      "summary": "Pengayaan di luar naskah. Syarat bahwa $c$ tidak muncul di $\\varphi(x)$ juga perlu. Dari $\\forall x\\,R(x, x)$ terturunkan $R(c, c)$. Kalimat $R(c, c)$ bisa dibaca sebagai $\\varphi(c)$ dengan $\\varphi(x) = R(x, c)$, tetapi $\\forall x\\,R(x, c)$ tidak terturunkan. Di sini $c$ muncul di $\\forall x\\,\\varphi(x)$ sendiri, jadi sisipan $\\mathbb{F}{\\forall}$ tidak sah.",
+      "connectionNote": "Aturan: setiap pemanjat memeriksa pohonnya sendiri. Jadi Pak Ilyas memeriksa pohon Pak Ilyas. Itu tidak berarti setiap pemanjat memeriksa pohon Pak Ilyas."
+    },
+    {
+      "id": "kqt-prop",
+      "kind": "Proposisi",
+      "label": "Proposisi: Turun dari Semua, Naik ke Ada",
+      "formula": "1.\\;\\; \\varphi(t) \\vdash \\exists x\\,\\varphi(x) \\qquad 2.\\;\\; \\forall x\\,\\varphi(x) \\vdash \\varphi(t)",
+      "summary": "Proposisi. (1) $\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$. (2) $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$. Di sini $t$ term tertutup, sehingga $\\varphi(t)$ sebuah kalimat. Masing-masing dibuktikan dengan tablo tertutup tiga baris.",
+      "connectionNote": "Dari aturan “semua pohon yang disadap diberi lingkar cat putih” turun “pohon 31 diberi lingkar cat putih”. Dari “pohon 31 bergetah sebening mata kucing” naik “ada pohon yang bergetah sebening mata kucing”."
+    },
+    {
+      "id": "kqt-prop-ex",
+      "kind": "Contoh",
+      "label": "Tablo untuk φ(t) ⊢ ∃x φ(x)",
+      "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\exists x\\,\\varphi(x) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi(t) & \\text{Asumsi} \\\\ 3. & \\mathbb{F}\\,\\varphi(t) & \\mathbb{F}{\\exists}\\;1 \\\\ & \\otimes & \\end{array}",
+      "summary": "Tablo tertutup untuk $\\mathbb{F}\\,\\exists x\\,\\varphi(x), \\mathbb{T}\\,\\varphi(t)$: terapkan $\\mathbb{F}{\\exists}$ pada baris 1 dengan term $t$, sehingga didapat $\\mathbb{F}\\,\\varphi(t)$ di baris 3. Baris 2 dan baris 3 bertentangan, dan satu-satunya cabang tertutup. Karena $\\mathbb{F}{\\exists}$ tidak membatasi term, $t$ boleh term tertutup mana pun.",
+      "connectionNote": "Andaikan tidak ada pohon yang bergetah bening. Maka pohon 31 pun tidak. Padahal pohon 31 bergetah bening. Lembar itu langsung ditutup."
+    },
+    {
+      "id": "kqt-prop-all",
+      "kind": "Contoh",
+      "label": "Tablo untuk ∀x φ(x) ⊢ φ(t)",
+      "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi(t) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,\\varphi(x) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\varphi(t) & \\mathbb{T}{\\forall}\\;2 \\\\ & \\otimes & \\end{array}",
+      "summary": "Tablo tertutup untuk $\\mathbb{F}\\,\\varphi(t), \\mathbb{T}\\,\\forall x\\,\\varphi(x)$: terapkan $\\mathbb{T}{\\forall}$ pada baris 2 dengan term $t$, sehingga didapat $\\mathbb{T}\\,\\varphi(t)$ di baris 3, yang bertentangan dengan baris 1. Di sini pun $t$ bebas dipilih.",
+      "connectionNote": "Andaikan pohon 31 tidak bercat putih. Padahal semua pohon yang disadap bercat putih, jadi pohon 31 bercat putih. Pertentangan."
+    },
+    {
+      "id": "kqt-free-bound",
+      "kind": "Penjelasan",
+      "label": "Term Bebas Dipilih, Konstanta Terikat Syarat",
+      "formula": "\\mathbb{T}{\\forall}, \\mathbb{F}{\\exists}: \\; t \\text{ apa saja} \\qquad \\mathbb{F}{\\forall}, \\mathbb{T}{\\exists}: \\; a \\text{ segar}",
+      "summary": "Kedua tablo proposisi hanya memakai aturan yang termnya bebas dipilih, $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$. Teorema generalisasi kuat memakai aturan yang terikat syarat variabel eigen, $\\mathbb{F}{\\forall}$. Itulah sebabnya proposisi berlaku untuk term $t$ apa pun, sedangkan teorema hanya berlaku untuk konstanta $c$ yang asing.",
+      "connectionNote": "Meli boleh menunjuk pohon bernomor mana saja untuk memakai aturan umum. Ia hanya perlu nama asing ketika hendak menyimpulkan sesuatu tentang semua pohon."
+    },
+    {
+      "id": "kqt-iff",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Semua dan Nama Asing, Dua Arah",
+      "formula": "c \\text{ tidak muncul di } \\Gamma, \\varphi(x): \\qquad \\Gamma \\vdash \\forall x\\,\\varphi(x) \\iff \\Gamma \\vdash \\varphi(c)",
+      "summary": "Pengayaan di luar naskah. Bila $c$ tidak muncul di $\\Gamma$ maupun $\\varphi(x)$, maka $\\Gamma \\vdash \\forall x\\,\\varphi(x)$ tepat ketika $\\Gamma \\vdash \\varphi(c)$. Dari kanan ke kiri adalah teorema generalisasi kuat. Dari kiri ke kanan: $\\forall x\\,\\varphi(x) \\vdash \\varphi(c)$ menurut proposisi bagian 2, lalu transitivitas dari bagian Gagasan Teori Bukti menggabungkannya. Arah ini bahkan tidak membutuhkan syarat apa pun pada $c$.",
+      "connectionNote": "Bagi Meli, “buku aturan menjamin semua pohon” dan “buku aturan menjamin Si Polan” adalah dua cara mengatakan hal yang sama, asal Si Polan memang asing."
+    },
+    {
+      "id": "kqt-exists-trap",
+      "kind": "Penjelasan",
+      "label": "Jebakan: Ada Bukan Berarti Si Polan",
+      "formula": "\\exists x\\,\\varphi(x) \\nvdash \\varphi(c) \\quad \\text{(umumnya)}",
+      "summary": "Pengayaan di luar naskah. Proposisi bagian 1 naik dari contoh ke ada, tetapi tidak ada jalan turun yang sama dari ada ke sebuah nama tertentu. Dari $\\exists x\\,P(x)$ umumnya tidak terturunkan $P(c)$: di struktur yang hanya membuat $P$ benar untuk benda selain $c$, premisnya benar dan kesimpulannya salah, dan bagian Kesehatan berikutnya menjamin tablo tak pernah menurunkan hal semacam itu.",
+      "connectionNote": "Ada pohon yang tumbang diterpa angin bulan lalu. Itu tidak berarti Si Polan yang tumbang."
+    },
+    {
+      "id": "kqt-exercise",
+      "kind": "Latihan",
+      "label": "Latihan: Mengangkat Separuh Kalimat “Dan”",
+      "formula": "\\forall x\\,(\\varphi(x) \\land \\psi(x)) \\vdash \\forall x\\,\\varphi(x)",
+      "summary": "Latihan di luar naskah. Tunjukkan $\\forall x\\,(\\varphi(x) \\land \\psi(x)) \\vdash \\forall x\\,\\varphi(x)$ tanpa membangun tablo baru dari nol. Petunjuk: pilih konstanta $c$ yang tidak muncul di premis maupun di $\\varphi(x)$. Proposisi bagian 2 memberi $\\varphi(c) \\land \\psi(c)$, fakta dari bagian Keterturunan dan Penghubung memberi $\\varphi(c)$, transitivitas menggabungkannya, lalu teorema generalisasi kuat mengangkatnya.",
+      "connectionNote": "Aturan: setiap pohon diistirahatkan dan diberi cat putih. Maka Si Polan diistirahatkan, dan karena Si Polan asing, semua pohon diistirahatkan."
+    },
+    {
+      "id": "kqt-other-systems",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Padanan di Sistem Lain",
+      "formula": "\\text{tablo: } \\mathbb{F}{\\forall} \\quad \\approx \\quad \\text{deduksi alami: } {\\forall}\\mathrm{Intro} \\quad \\approx \\quad \\text{sekuen: } {\\forall}\\mathrm{R}",
+      "summary": "Pengayaan di luar naskah. Bab-bab Kalkulus Sekuen Orde Pertama dan Deduksi Alami Orde Pertama punya bagian yang sejajar dengan bagian ini, dengan teorema generalisasi kuat yang sama. Di sana teorema itu bersandar pada aturan $\\forall\\mathrm{Intro}$ atau aturan $\\forall$ di sisi kanan, yang juga memakai syarat variabel eigen. Di tablo, peran itu dipegang $\\mathbb{F}{\\forall}$, karena membantah $\\forall$ sama dengan berusaha menunjukkan $\\forall$.",
+      "connectionNote": "Koperasi damar lain mungkin memakai formulir berbeda, tetapi semuanya butuh satu pohon tak bernama untuk menjamin semua pohon."
+    },
+    {
+      "id": "kqt-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Kesehatan, lalu Kelengkapan",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi \\qquad (\\text{kesehatan, bagian berikutnya})",
+      "summary": "Bagian ini menutup daftar fakta tentang $\\vdash$ yang dikumpulkan bab Tablo Orde Pertama untuk bukti kelengkapan, bersama refleksivitas, monotonisitas, transitivitas, dan fakta-fakta tentang penghubung. Bagian berikutnya, Kesehatan, menunjukkan bahwa yang terturunkan lewat tablo memang konsekuensi semantik. Bab Teorema Kelengkapan nanti memakai fakta-fakta ini untuk arah sebaliknya.",
+      "connectionNote": "Lembar-lembar Meli kini tersusun di map koperasi. Kak Dita masih ingin satu hal: kepastian bahwa setiap lembar yang tertutup sungguh berbicara tentang repong yang nyata."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 21 · Topik 10",
+    "headline": "Yang Berlaku bagi Si Polan, Berlaku bagi Semua",
+    "subheadline": "Di repong damar dekat Krui, ribuan pohon damar mata kucing tak mungkin diperiksa satu per satu. Meli, mahasiswi kehutanan yang magang di koperasi damar, memakai jalan pintas yang sah: ia memilih satu pohon yang tak pernah disebut buku aturan dan menamainya Si Polan. Bila aturan sudah memaksa sesuatu bagi Si Polan, aturan itu memaksa hal yang sama bagi semua pohon. Topik ini membuktikan lompatan itu dengan tablo, Γ ⊢ φ(c) menjadi Γ ⊢ ∀x φ(x), lalu menurunkan contoh dari “semua” dan “ada” dari sebuah contoh dengan tablo tiga baris.",
+    "heroImage": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Mengangkat hasil tentang nama asing",
+        "detail": "Bila $c$ tidak muncul di $\\Gamma$ maupun $\\varphi(x)$, dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\,\\varphi(x)$. Inilah teorema generalisasi kuat."
+      },
+      {
+        "title": "Buktinya bedah kecil pada tablo",
+        "detail": "Ganti asumsi $\\mathbb{F}\\,\\varphi(c)$ dengan $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$ dan sisipkan $\\mathbb{F}\\,\\varphi(c)$ sesudah asumsi. Tablonya tetap tertutup."
+      },
+      {
+        "title": "Syarat variabel eigen yang bekerja",
+        "detail": "Sisipan itu penerapan $\\mathbb{F}{\\forall}$ yang sah karena $c$ tidak muncul di atasnya. Bila $c$ disebut di premis atau di $\\varphi(x)$, langkah ini terlarang dan teoremanya memang gagal."
+      },
+      {
+        "title": "Dari semua turun ke contoh",
+        "detail": "$\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$ untuk term tertutup $t$ apa pun: tablo tiga baris dengan $\\mathbb{T}{\\forall}$."
+      },
+      {
+        "title": "Dari contoh naik ke ada",
+        "detail": "$\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$: tablo tiga baris dengan $\\mathbb{F}{\\exists}$. Arah sebaliknya, dari ada ke nama tertentu, umumnya tidak berlaku."
+      },
+      {
+        "title": "Bekal untuk kelengkapan",
+        "detail": "Ketiga fakta ini termasuk bahan yang dibutuhkan bukti teorema kelengkapan, bersama fakta-fakta tentang penghubung dan konsistensi."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Si Polan di Daftar Hadir",
+      "body": "Dalam bahasa sehari-hari kita punya nama untuk orang yang tidak kita sebut: si Polan. “Kalau si Polan datang terlambat, ia harus mengisi daftar hadir di meja depan.” Kalimat itu tidak sedang membicarakan seseorang bernama Polan. Ia sedang membicarakan siapa saja.\nMengapa kita yakin aturan tentang si Polan berlaku bagi siapa saja? Karena kita tidak tahu apa pun tentang si Polan selain bahwa ia orang yang datang. Tak ada catatan khusus tentang dia, tak ada pengecualian yang menyebut namanya. Apa pun yang bisa kita simpulkan tentang dia, kita simpulkan hanya dari aturan umum. Maka kesimpulan yang sama bisa diulang, kata demi kata, untuk Ani, untuk Budi, untuk siapa pun.\nTetapi hati-hati. Bila daftar aturan menulis “Pak Kepala boleh datang kapan saja”, Pak Kepala tidak boleh dipilih sebagai si Polan. Ada sesuatu yang diketahui tentang dia, dan apa yang berlaku baginya belum tentu berlaku bagi semua orang. Si Polan harus benar-benar asing.\nTopik ini menjadikan kebiasaan bahasa itu sebuah teorema tentang tablo: bila sebuah kalimat tentang nama asing terturunkan dari premis yang tidak menyebut nama itu, maka kalimat tentang semua juga terturunkan."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: tablo tentang Si Polan ↔ tablo tentang semua pohon",
+      "initialTex": "\\begin{array}{l} \\mathbb{F}\\,\\varphi(c) \\\\ \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n \\\\ \\quad\\vdots \\\\ \\otimes \\end{array} \\qquad \\Gamma \\vdash \\varphi(c)",
+      "swappedTex": "\\begin{array}{l} \\mathbb{F}\\,\\forall x\\,\\varphi(x) \\\\ \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n \\\\ \\mathbb{F}\\,\\varphi(c) \\quad (\\mathbb{F}{\\forall},\\; c \\text{ segar}) \\\\ \\quad\\vdots \\\\ \\otimes \\end{array} \\qquad \\Gamma \\vdash \\forall x\\,\\varphi(x)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Musim Panen Damar",
+        "title": "Hutan yang Ditanam Tangan",
+        "analogy": "Dari jalan pesisir di Krui, Pesisir Barat, bukit-bukit tampak seperti hutan liar. Padahal sebagian besar adalah repong damar: kebun yang ditanam dan dirawat keluarga-keluarga pekon selama beberapa generasi. Batang damar mata kucing menjulang lurus berpuluh meter, diselingi durian, duku, dan petai. Pada batang-batangnya ada deretan lubang sadap bertingkat, dan di dalamnya getah mengeras menjadi bongkah bening kekuningan, seperti mata kucing. Pak Ilyas, pemanjat senior kelompok, naik dengan sabuk rotan yang melingkari batang dan pinggangnya. Di gudang timbang koperasi, Bu Nur mencatat setiap karung. Dan Meli, mahasiswi kehutanan yang sedang magang di koperasi itu, baru saja menerima pesan dari Kak Dita, konservator lukisan di Jakarta yang memakai damar untuk pernis lukisan tua: ia ingin jaminan tentang semua pohon di repong, bukan hanya pohon yang sempat ia lihat.",
+        "explanation": "Bab Tablo Orde Pertama sedang mengumpulkan fakta tentang relasi keterturunan $\\vdash$. Bagian Gagasan Teori Bukti mendefinisikan $\\Gamma \\vdash \\varphi$ dan konsistensi lewat tablo tertutup, lalu membuktikan refleksivitas, monotonisitas, transitivitas, dan kekompakan. Dua bagian sesudahnya mengaitkan $\\vdash$ dengan konsistensi dan dengan penghubung proposisional.\nBagian ini menambahkan fakta tentang kuantor. Naskah membukanya dengan satu kalimat: teorema kelengkapan juga membutuhkan bahwa aturan-aturan tablo menghasilkan fakta tentang $\\vdash$ yang ditegakkan di bagian ini.\nAda tiga fakta. Yang pertama paling dalam: hasil tentang sebuah konstanta asing boleh diangkat menjadi hasil tentang semua. Dua yang lain lebih ringan: dari $\\forall x\\,\\varphi(x)$ turun setiap contoh $\\varphi(t)$, dan dari sebuah contoh $\\varphi(t)$ naik $\\exists x\\,\\varphi(x)$.",
+        "formula": "\\Gamma \\vdash \\varphi(c) \\;\\Rightarrow\\; \\Gamma \\vdash \\forall x\\,\\varphi(x) \\qquad \\forall x\\,\\varphi(x) \\vdash \\varphi(t) \\qquad \\varphi(t) \\vdash \\exists x\\,\\varphi(x)",
+        "formulaCaption": "Tiga fakta tentang keterturunan dan kuantor yang dibutuhkan bukti kelengkapan.",
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/hero.webp",
+        "imageCaption": "Repong damar di perbukitan dekat Krui menjelang senja: batang-batang damar menjulang lurus, seorang pemanjat bersabuk rotan di tengah batang, dan bongkah getah yang menangkap cahaya emas."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Ingat · Arti Γ ⊢ φ di Tablo",
+        "title": "Setiap Lembar Dimulai dengan Andaian Salah",
+        "analogy": "Buku catatan Meli punya kebiasaan yang sama di setiap halaman. Baris teratas selalu berbunyi “andaikan klaim ini salah”. Di bawahnya ia menyalin beberapa aturan dari Buku Aturan Repong yang dipegang Bu Nur, masing-masing ditandai benar. Lalu ia menurunkan akibat-akibatnya baris demi baris. Bila setiap jalur pemeriksaan berakhir pada dua baris yang saling membantah, ia menggambar tanda silang di ujung jalur, dan klaimnya ia anggap terbukti dari aturan-aturan itu.",
+        "explanation": "Mari ingat definisi dari bagian Gagasan Teori Bukti.\nSebuah kalimat $\\varphi$ terturunkan dari himpunan kalimat $\\Gamma$, ditulis $\\Gamma \\vdash \\varphi$, bila ada himpunan berhingga $\\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma$ dan sebuah tablo tertutup untuk himpunan kalimat bertanda $\\{\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$.\nTablo tertutup berarti setiap cabangnya tertutup: setiap cabang memuat suatu $\\mathbb{T}\\,\\chi$ bersama $\\mathbb{F}\\,\\chi$. Asumsi $\\mathbb{F}\\,\\varphi$ menyatakan andaian bahwa $\\varphi$ salah. Asumsi $\\mathbb{T}\\,\\psi_i$ menyatakan bahwa premis-premis yang dipakai benar. Tablo tertutup menunjukkan bahwa gabungan andaian itu tak bisa dipertahankan di cabang mana pun.\nKarena itu, setiap bukti di bagian ini berbentuk sama: sebut asumsi-asumsinya, lalu tunjukkan tablo tertutup untuk mereka. Di orde pertama, semua baris tablo adalah kalimat, yaitu formula tanpa variabel bebas.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\exists\\, \\{\\psi_1, \\dots, \\psi_n\\} \\subseteq \\Gamma \\;\\text{dengan tablo tertutup untuk}\\; \\{\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}",
+        "formulaCaption": "Terturunkan berarti: andaian bahwa kesimpulan salah, bersama beberapa premis, berakhir tertutup di setiap cabang."
+      },
+      {
+        "id": "sec-rules",
+        "badge": "Ingat · Empat Aturan Kuantor",
+        "title": "Nomor Mana Saja, atau Nama yang Belum Disebut",
+        "analogy": "Bu Nur menjelaskan cara membaca Buku Aturan Repong kepada Kak Dita yang baru datang. “Aturan yang berbunyi ‘setiap pohon’ boleh dipakai untuk pohon mana saja. Pohon 31, pohon 112, terserah Ibu tunjuk.” Meli menambahkan, “Tapi kalau kita ingin membantah klaim ‘setiap pohon’, kita harus menunjuk satu pohon yang gagal. Dan pohon itu tidak boleh pohon yang sudah punya catatan di atas lembar, supaya kita tidak diam-diam memakai keterangan tentang dia.”",
+        "explanation": "Dari bagian Aturan Kuantor, empat aturan berikut berlaku di tablo orde pertama.\n$\\mathbb{T}{\\forall}$: dari $\\mathbb{T}\\,\\forall x\\,\\varphi(x)$ boleh diturunkan $\\mathbb{T}\\,\\varphi(t)$, dengan $t$ term tertutup apa saja.\n$\\mathbb{F}{\\forall}$: dari $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$ boleh diturunkan $\\mathbb{F}\\,\\varphi(a)$, dengan $a$ konstanta yang tidak muncul di mana pun pada cabang di atasnya.\n$\\mathbb{T}{\\exists}$: dari $\\mathbb{T}\\,\\exists x\\,\\varphi(x)$ boleh diturunkan $\\mathbb{T}\\,\\varphi(a)$, dengan syarat yang sama pada $a$.\n$\\mathbb{F}{\\exists}$: dari $\\mathbb{F}\\,\\exists x\\,\\varphi(x)$ boleh diturunkan $\\mathbb{F}\\,\\varphi(t)$, dengan $t$ term tertutup apa saja.\nKonstanta $a$ pada $\\mathbb{F}{\\forall}$ dan $\\mathbb{T}{\\exists}$ disebut variabel eigen inferensi itu, dan syaratnya disebut syarat variabel eigen. Ingat juga konvensinya: $\\varphi(t)$ adalah singkatan untuk $\\varphi[t/x]$, hasil mengganti kemunculan bebas $x$ dengan $t$.",
+        "formula": "\\dfrac{\\mathbb{T}\\,\\forall x\\,\\varphi(x)}{\\mathbb{T}\\,\\varphi(t)}\\,\\mathbb{T}{\\forall} \\qquad \\dfrac{\\mathbb{F}\\,\\forall x\\,\\varphi(x)}{\\mathbb{F}\\,\\varphi(a)}\\,\\mathbb{F}{\\forall} \\qquad \\dfrac{\\mathbb{T}\\,\\exists x\\,\\varphi(x)}{\\mathbb{T}\\,\\varphi(a)}\\,\\mathbb{T}{\\exists} \\qquad \\dfrac{\\mathbb{F}\\,\\exists x\\,\\varphi(x)}{\\mathbb{F}\\,\\varphi(t)}\\,\\mathbb{F}{\\exists}",
+        "formulaCaption": "Term $t$ bebas dipilih; konstanta $a$ harus belum muncul di cabang di atasnya."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Gagasan · Dari Satu ke Semua",
+        "title": "Satu Pohon Bening Bukan Jaminan",
+        "analogy": "Kak Dita datang ke gudang timbang membawa sebongkah damar dari kiriman lama. “Bongkah ini sangat bening,” katanya. “Asalnya dari pohon 31. Tapi saya tidak bisa menulis di laporan bahwa semua pohon di repong ini bergetah sebening ini hanya karena satu pohon begitu.” Bu Nur mengangguk. “Tentu tidak. Tapi kalau yang Kakak tanyakan adalah apa yang diwajibkan aturan, ceritanya lain.” Meli mengangkat kepala dari buku catatannya. Ia sudah lama menunggu kesempatan memakai satu teorema dari kuliahnya.",
+        "explanation": "Pemanasan di luar naskah. Mengetahui sesuatu tentang satu benda biasanya tidak cukup untuk menyimpulkan hal yang sama tentang semua benda. Jelas $P(c) \\vdash P(c)$, tetapi $\\forall x\\,P(x)$ tidak terturunkan dari $P(c)$. Bagian Kesehatan sesudah ini menjamin bahwa tablo tak pernah menurunkan sesuatu yang bukan konsekuensi semantik, dan $P(c) \\nvDash \\forall x\\,P(x)$: ambil struktur dengan dua benda, $c$ menunjuk benda pertama, dan $P$ hanya benar untuk benda pertama.\nJadi kapan lompatan dari satu ke semua sah? Matematikawan sering menulis: ambil sembarang $x$; kita tunjukkan $\\varphi(x)$; karena $x$ sembarang, $\\forall x\\,\\varphi(x)$. Kata sembarang di situ memikul seluruh beban. Ia berarti kita tidak memakai keterangan khusus apa pun tentang $x$.\nTeorema di bagian ini merumuskan kata sembarang itu dengan tepat untuk tablo: konstanta $c$ tidak boleh muncul di premis $\\Gamma$, dan tidak boleh muncul di $\\varphi(x)$.",
+        "formula": "P(c) \\vdash P(c), \\qquad P(c) \\nvdash \\forall x\\,P(x), \\qquad \\text{tetapi: } c \\text{ asing} \\;\\&\\; \\Gamma \\vdash \\varphi(c) \\;\\Rightarrow\\; \\Gamma \\vdash \\forall x\\,\\varphi(x)",
+        "formulaCaption": "Satu contoh tidak cukup, kecuali contoh itu benar-benar sembarang."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Generalisasi Kuat",
+        "title": "Pohon Tanpa Nomor",
+        "analogy": "Meli mengajak Kak Dita naik ke repong. Di antara batang-batang bernomor, ia menunjuk satu pohon yang label aluminiumnya masih kosong; labelnya baru dipaku, belum sempat diberi nomor. “Pohon ini tidak disebut di Buku Aturan Repong,” kata Meli. “Klaim yang Kakak minta juga tidak menyebutnya. Kita panggil dia Si Polan. Kalau dari aturan-aturan umum saja saya bisa menurunkan bahwa Si Polan wajib diistirahatkan sesudah panen, padahal saya tidak tahu apa-apa lagi tentang Si Polan, maka langkah yang sama bisa diulang untuk pohon mana pun. Jadi aturan itu mewajibkan semua pohon diistirahatkan.”",
+        "explanation": "Teorema. Bila $c$ adalah konstanta yang tidak muncul di $\\Gamma$ maupun di $\\varphi(x)$, dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\,\\varphi(x)$.\nBaca pelan-pelan. $\\varphi(x)$ adalah formula dengan variabel $x$ bebas, dan $\\varphi(c)$ adalah hasil mengganti $x$ dengan $c$. Karena $c$ tidak muncul di $\\varphi(x)$, setiap kemunculan $c$ di $\\varphi(c)$ berasal dari penggantian itu, jadi $\\varphi(x)$ bisa dipulihkan dari $\\varphi(c)$ dengan mengganti $c$ kembali menjadi $x$. Karena $c$ tidak muncul di $\\Gamma$, premis tidak mengatakan apa pun yang khusus tentang $c$.\nNaskah memberi teorema ini label strong generalization, generalisasi kuat. Kedua syarat itu adalah rumusan tepat dari kata sembarang.",
+        "formula": "c \\notin \\Gamma, \\;\\; c \\notin \\varphi(x), \\;\\; \\Gamma \\vdash \\varphi(c) \\;\\Longrightarrow\\; \\Gamma \\vdash \\forall x\\,\\varphi(x)",
+        "formulaCaption": "Hasil tentang konstanta yang asing bagi premis dan bagi formulanya boleh diangkat menjadi hasil tentang semua.",
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/section-polan.webp",
+        "imageCaption": "Satu batang damar dengan label logam yang masih kosong, di antara batang-batang lain yang labelnya sudah terisi, dengan sabuk rotan melingkar di kakinya."
+      },
+      {
+        "id": "sec-proof-setup",
+        "badge": "Bukti · Yang Dimiliki, yang Dicari",
+        "title": "Satu Lembar Tuntas tentang Si Polan",
+        "analogy": "Malam itu, di teras gudang timbang, Meli membuka lembar yang sudah ia selesaikan siang tadi. Baris pertama: andaikan Si Polan tidak diistirahatkan sesudah panen. Di bawahnya beberapa aturan dari buku Bu Nur. Lalu langkah-langkah, dan setiap jalur berakhir dengan tanda silang. “Ini sudah beres untuk Si Polan,” katanya. “Sekarang saya butuh lembar yang baris pertamanya berbunyi: andaikan tidak semua pohon diistirahatkan. Dan saya tidak mau mengulang semuanya dari awal.”",
+        "explanation": "Bukti teorema dimulai dengan membuka arti kedua sisi.\nAndaikan $\\Gamma \\vdash \\varphi(c)$. Menurut definisi, ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan sebuah tablo tertutup untuk $\\{\\mathbb{F}\\,\\varphi(c), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$.\nKita harus menunjukkan bahwa ada juga tablo tertutup untuk $\\{\\mathbb{F}\\,\\forall x\\,\\varphi(x), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$. Bila ada, maka menurut definisi $\\Gamma \\vdash \\forall x\\,\\varphi(x)$, dengan himpunan premis berhingga yang sama.\nPerhatikan bahwa kedua himpunan asumsi hanya berbeda di satu baris: $\\mathbb{F}\\,\\varphi(c)$ diganti $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$. Juga perhatikan bahwa kita tidak membutuhkan seluruh $\\Gamma$, cukup premis-premis yang dipakai. Syarat bahwa $c$ tidak muncul di $\\Gamma$ menjamin, khususnya, bahwa $c$ tidak muncul di $\\psi_1, \\dots, \\psi_n$.",
+        "formula": "\\text{dimiliki: tablo tertutup untuk } \\{\\mathbb{F}\\,\\varphi(c), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\} \\qquad \\text{dicari: tablo tertutup untuk } \\{\\mathbb{F}\\,\\forall x\\,\\varphi(x), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}",
+        "formulaCaption": "Premisnya sama; yang berubah hanya andaian tentang kesimpulan."
+      },
+      {
+        "id": "sec-proof-surgery",
+        "badge": "Bukti · Tukar dan Sisipkan",
+        "title": "Satu Baris Diganti, Satu Baris Diselipkan",
+        "analogy": "Meli memotong lembar lamanya tepat di bawah baris-baris aturan. Di atas potongan bawah itu ia menempelkan secarik kertas baru berisi satu baris: Si Polan tidak diistirahatkan. Lalu di puncak lembar ia mencoret “andaikan Si Polan tidak diistirahatkan” dan menulis gantinya: “andaikan tidak semua pohon diistirahatkan”. Bu Nur, yang memperhatikan dari meja timbang, tertawa. “Jadi kau cuma memindahkan satu baris ke bawah aturan?” “Dan mengganti puncaknya,” jawab Meli. “Sisanya tetap.”",
+        "explanation": "Inilah langkah utama bukti naskah. Ambil tablo tertutup yang dimiliki, lalu lakukan dua perubahan.\nPertama, ganti asumsi pertama $\\mathbb{F}\\,\\varphi(c)$ dengan $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$.\nKedua, sisipkan $\\mathbb{F}\\,\\varphi(c)$ tepat sesudah asumsi-asumsi, yaitu di bawah $\\mathbb{T}\\,\\psi_n$.\nSemua yang ada di bawah asumsi pada tablo lama, setiap langkah dan setiap cabang, ditempelkan di bawah baris sisipan tanpa diubah. Naskah melukiskan kedua tablo berdampingan: di kiri tablo lama dengan $\\mathbb{F}\\,\\varphi(c)$ di puncak, di kanan tablo baru dengan $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$ di puncak dan $\\mathbb{F}\\,\\varphi(c)$ di bawah asumsi.\nTinggal dua hal yang perlu diperiksa: apakah tablo baru masih tertutup, dan apakah baris sisipan itu sungguh boleh ditulis.",
+        "formula": "\\begin{array}{l} \\mathbb{F}\\,\\varphi(c) \\\\ \\mathbb{T}\\,\\psi_1 \\\\ \\;\\vdots \\\\ \\mathbb{T}\\,\\psi_n \\\\ \\;\\vdots \\\\ \\otimes \\end{array} \\qquad \\leadsto \\qquad \\begin{array}{l} \\mathbb{F}\\,\\forall x\\,\\varphi(x) \\\\ \\mathbb{T}\\,\\psi_1 \\\\ \\;\\vdots \\\\ \\mathbb{T}\\,\\psi_n \\\\ \\mathbb{F}\\,\\varphi(c) \\\\ \\;\\vdots \\\\ \\otimes \\end{array}",
+        "formulaCaption": "Tablo lama di kiri, tablo baru di kanan: puncak diganti, satu baris disisipkan, sisanya tetap."
+      },
+      {
+        "id": "sec-proof-closed",
+        "badge": "Bukti · Tetap Tertutup",
+        "title": "Semua yang Dulu Ada Masih Ada",
+        "analogy": "Kak Dita membaca lembar hasil tempelan itu dengan teliti, seperti ia memeriksa lapisan cat pada lukisan tua. “Langkah di baris tujuh memakai aturan kedua dan baris Si Polan,” katanya. “Keduanya masih ada di atasnya.” Ia menelusuri setiap jalur sampai ke tanda silang. “Semua tanda silang masih sah. Tidak ada jalur yang kehilangan pegangan.”",
+        "explanation": "Mengapa tablo baru masih tertutup? Naskah menjawab: karena semua kalimat bertanda yang dulu tersedia sebagai asumsi masih tersedia di puncak tablo baru.\nPeriksa satu per satu. Asumsi $\\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n$ tetap asumsi. Asumsi lama $\\mathbb{F}\\,\\varphi(c)$ tidak hilang; ia kini muncul sebagai baris sisipan, masih di atas semua langkah lama. Jadi setiap langkah lama yang dulu memakai salah satu kalimat itu masih bisa memakainya, dan setiap cabang yang dulu tertutup karena memuat $\\mathbb{T}\\,\\chi$ dan $\\mathbb{F}\\,\\chi$ masih memuat keduanya.\nBaris baru $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$ di puncak tidak mengganggu apa pun. Ia hanya menambah satu kalimat di atas semua cabang, dan menambah kalimat tak pernah membuka cabang yang sudah tertutup.\nAda satu hal halus. Langkah lama yang memakai $\\mathbb{F}{\\forall}$ atau $\\mathbb{T}{\\exists}$ harus tetap memenuhi syarat variabel eigen. Itu aman: di atas langkah-langkah lama kini hanya bertambah $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$, dan semua konstanta di kalimat itu sudah muncul di $\\mathbb{F}\\,\\varphi(c)$, yang memang sudah ada di atas langkah-langkah itu sejak dulu.",
+        "formula": "\\{\\mathbb{F}\\,\\varphi(c), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\} \\subseteq \\text{puncak tablo baru}",
+        "formulaCaption": "Bahan yang dulu menutup setiap cabang masih tersedia di atas setiap cabang."
+      },
+      {
+        "id": "sec-proof-legal",
+        "badge": "Bukti · Sisipan yang Sah",
+        "title": "Si Polan Boleh Dipanggil di Sini",
+        "analogy": "Pak Ilyas, yang baru turun dari pohon, ikut melihat lembar itu sambil melepas sabuk rotannya. “Baris yang ditempel itu, dari mana asalnya?” tanyanya. “Dari baris paling atas, Pak,” jawab Meli. “Kalau tidak semua pohon diistirahatkan, pasti ada pohon yang tidak. Saya boleh menamai pohon itu dengan nama yang belum dipakai di atas. Si Polan belum dipakai di atas: aturan-aturan di lembar ini tidak menyebutnya, dan baris paling atas juga tidak.” Pak Ilyas mengangguk pelan. “Seperti memberi nama anak yang baru lahir. Jangan pakai nama yang sudah ada di rumah.”",
+        "explanation": "Baris sisipan $\\mathbb{F}\\,\\varphi(c)$ tidak boleh ditulis begitu saja; setiap baris tablo di bawah asumsi harus lahir dari aturan. Naskah menunjukkan bahwa baris itu adalah hasil penerapan $\\mathbb{F}{\\forall}$ yang benar pada $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$ di puncak.\n$\\mathbb{F}{\\forall}$ mengizinkan kita menurunkan $\\mathbb{F}\\,\\varphi(a)$ dari $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$, asalkan konstanta $a$ tidak muncul di cabang di atas baris itu. Di atas baris sisipan hanya ada asumsi: $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$ dan $\\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n$. Konstanta $c$ tidak muncul di $\\psi_1, \\dots, \\psi_n$, karena $c$ tidak muncul di $\\Gamma$. Dan $c$ tidak muncul di $\\forall x\\,\\varphi(x)$, karena $c$ tidak muncul di $\\varphi(x)$. Jadi syarat variabel eigen terpenuhi dengan $c$ sebagai variabel eigen.\nDi sinilah kedua syarat teorema dipakai, dan hanya di sini. Tablo baru tertutup, jadi $\\Gamma \\vdash \\forall x\\,\\varphi(x)$. Bukti selesai.",
+        "formula": "\\dfrac{\\mathbb{F}\\,\\forall x\\,\\varphi(x)}{\\mathbb{F}\\,\\varphi(c)}\\,\\mathbb{F}{\\forall} \\qquad c \\text{ tidak muncul di } \\forall x\\,\\varphi(x), \\psi_1, \\dots, \\psi_n",
+        "formulaCaption": "Syarat teorema adalah persis syarat variabel eigen untuk baris sisipan."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh · Dari Q(c) ke ∀x Q(x)",
+        "title": "Diistirahatkan Sesudah Panen",
+        "analogy": "Buku Aturan Repong punya dua aturan umum yang dipakai Meli. Aturan pertama: setiap pohon yang sudah dipanen wajib diistirahatkan sebelum disadap lagi. Aturan kedua, khusus musim ini: setiap pohon di repong sudah dipanen. Klaim yang diminta Kak Dita: setiap pohon diistirahatkan. Meli menulis lembar tentang Si Polan lebih dulu, lalu mengubahnya dengan tukar-dan-sisip, dan meletakkan kedua lembar berdampingan di meja timbang.",
+        "explanation": "Contoh di luar naskah. Misalkan $P(x)$ berarti $x$ sudah dipanen dan $Q(x)$ berarti $x$ diistirahatkan, dan $\\Gamma = \\{\\forall x\\,(P(x) \\to Q(x)), \\forall x\\,P(x)\\}$.\nTablo lama menunjukkan $\\Gamma \\vdash Q(c)$: asumsi $\\mathbb{F}\\,Q(c)$, $\\mathbb{T}\\,\\forall x\\,(P(x) \\to Q(x))$, $\\mathbb{T}\\,\\forall x\\,P(x)$; lalu $\\mathbb{T}{\\forall}$ pada baris 2 dengan term $c$ memberi $\\mathbb{T}\\,P(c) \\to Q(c)$; $\\mathbb{T}{\\forall}$ pada baris 3 memberi $\\mathbb{T}\\,P(c)$; dan $\\mathbb{T}{\\to}$ membelah cabang menjadi $\\mathbb{F}\\,P(c)$, yang tertutup oleh baris 5, dan $\\mathbb{T}\\,Q(c)$, yang tertutup oleh baris 1.\nKonstanta $c$ tidak muncul di $\\Gamma$ maupun di $Q(x)$. Maka teorema berlaku, dan tukar-dan-sisip menghasilkan tablo di bawah ini. Baris 4 adalah sisipan $\\mathbb{F}{\\forall}$; di atasnya $c$ belum muncul. Langkah $\\mathbb{T}{\\forall}$ di baris 5 dan 6 boleh memakai $c$, sebab aturan itu tidak membatasi term.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\forall x\\,Q(x) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,(P(x) \\to Q(x)) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\forall x\\,P(x) & \\text{Asumsi} \\\\ 4. & \\mathbb{F}\\,Q(c) & \\mathbb{F}{\\forall}\\;1 \\\\ 5. & \\mathbb{T}\\,P(c) \\to Q(c) & \\mathbb{T}{\\forall}\\;2 \\\\ 6. & \\mathbb{T}\\,P(c) & \\mathbb{T}{\\forall}\\;3 \\\\ 7. & \\mathbb{F}\\,P(c) \\;\\otimes \\quad \\big| \\quad \\mathbb{T}\\,Q(c) \\;\\otimes & \\mathbb{T}{\\to}\\;5 \\end{array}",
+        "formulaCaption": "Tablo hasil tukar-dan-sisip: $\\Gamma \\vdash \\forall x\\,Q(x)$."
+      },
+      {
+        "id": "sec-fail-gamma",
+        "badge": "Pengayaan · Bila c Disebut di Γ",
+        "title": "Pohon Nomor Tujuh Belas",
+        "analogy": "Kak Dita mencoba menguji Meli. “Bagaimana kalau Si Polan kita ganti dengan pohon 17? Yang paling tua itu.” Bu Nur langsung membuka Buku Aturan Repong di halaman depan. “Pohon 17 disebut sendiri di sini: pohon warisan yang hanya boleh disadap keluarga penanamnya.” Meli menggeleng. “Kalau begitu pohon 17 tidak asing. Apa pun yang saya turunkan tentang dia mungkin memakai aturan khusus itu, dan tidak boleh diangkat menjadi aturan untuk semua pohon. Hanya keluarga penanamnya yang boleh menyadap pohon 17, tapi bukan berarti hanya keluarga itu yang boleh menyadap semua pohon.”",
+        "explanation": "Pengayaan di luar naskah, untuk melihat mengapa syarat $c$ tidak muncul di $\\Gamma$ diperlukan.\nAmbil $\\Gamma = \\{P(c)\\}$ dan $\\varphi(x) = P(x)$. Jelas $\\{P(c)\\} \\vdash P(c)$, dengan tablo dua baris: $\\mathbb{F}\\,P(c)$ dan $\\mathbb{T}\\,P(c)$, tertutup. Tetapi $\\forall x\\,P(x)$ bukan konsekuensi semantik dari $P(c)$, dan bagian Kesehatan menjamin bahwa yang bukan konsekuensi semantik tidak terturunkan.\nDi mana bukti teorema patah? Coba tukar-dan-sisip: puncak $\\mathbb{F}\\,\\forall x\\,P(x)$, lalu $\\mathbb{T}\\,P(c)$, lalu sisipan $\\mathbb{F}\\,P(c)$. Sisipan itu bukan penerapan $\\mathbb{F}{\\forall}$ yang sah, karena $c$ sudah muncul di baris 2, di atasnya. Penerapan yang sah harus memakai konstanta baru, misalnya $\\mathbb{F}\\,P(d)$, dan cabang dengan $\\mathbb{T}\\,P(c)$ serta $\\mathbb{F}\\,P(d)$ tidak tertutup.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\forall x\\,P(x) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,P(c) & \\text{Asumsi} \\\\ 3. & \\mathbb{F}\\,P(c) & \\mathbb{F}{\\forall}\\;1 \\;\\; \\text{(terlarang: } c \\text{ di baris 2)} \\end{array} \\qquad \\text{yang sah: } \\mathbb{F}\\,P(d), \\text{ cabang tetap terbuka}",
+        "formulaCaption": "Bila $c$ disebut premis, sisipan $\\mathbb{F}{\\forall}$ melanggar syarat variabel eigen."
+      },
+      {
+        "id": "sec-fail-phi",
+        "badge": "Pengayaan · Bila c Bersembunyi di φ(x)",
+        "title": "Memeriksa Pohon Sendiri",
+        "analogy": "Ada satu aturan lagi di Buku Aturan Repong: setiap pemanjat memeriksa lubang sadap pada pohonnya sendiri. Kak Dita membaca, lalu bertanya dengan nada menggoda, “Jadi Pak Ilyas memeriksa pohon Pak Ilyas. Pak Ilyas tidak disebut di aturan itu. Berarti setiap pemanjat memeriksa pohon Pak Ilyas?” Pak Ilyas tertawa keras. “Kalau begitu pohon saya paling ramai di repong!” Meli ikut tertawa, lalu menunjuk letak kesalahannya: nama Pak Ilyas masih menempel di dalam klaim yang hendak diangkat.",
+        "explanation": "Pengayaan di luar naskah, untuk syarat kedua: $c$ tidak muncul di $\\varphi(x)$.\nMisalkan $R(x, y)$ berarti $x$ memeriksa pohon milik $y$, dan $\\Gamma = \\{\\forall x\\,R(x, x)\\}$. Dengan $\\mathbb{T}{\\forall}$ memakai term $c$, $\\Gamma \\vdash R(c, c)$, dan $c$ memang tidak muncul di $\\Gamma$.\nKalimat $R(c, c)$ bisa dibaca sebagai $\\varphi(c)$ untuk beberapa pilihan $\\varphi(x)$: $R(x, x)$, atau $R(x, c)$, atau $R(c, x)$. Dengan $\\varphi(x) = R(x, x)$, teorema memberi $\\Gamma \\vdash \\forall x\\,R(x, x)$, yang benar tetapi tidak menarik. Dengan $\\varphi(x) = R(x, c)$, kesimpulannya $\\forall x\\,R(x, c)$, setiap orang memeriksa pohon milik $c$, dan itu bukan konsekuensi semantik dari $\\Gamma$: ambil struktur dua orang yang masing-masing hanya memeriksa pohonnya sendiri.\nTeorema tidak berlaku untuk pilihan kedua karena $c$ muncul di $R(x, c)$. Dalam bukti, sisipan $\\mathbb{F}{\\forall}$ dari $\\mathbb{F}\\,\\forall x\\,R(x, c)$ ke $\\mathbb{F}\\,R(c, c)$ terlarang, karena $c$ sudah muncul di baris puncak itu sendiri. Ini cocok dengan peringatan di bagian Aturan Kuantor: dari $\\mathbb{F}\\,\\forall x\\,P(a, x)$ tidak boleh diturunkan $\\mathbb{F}\\,P(a, a)$.",
+        "formula": "\\{\\forall x\\,R(x, x)\\} \\vdash R(c, c) \\qquad \\varphi(x) = R(x, c) \\;\\; (c \\text{ muncul di } \\varphi(x)) \\qquad \\{\\forall x\\,R(x, x)\\} \\nvdash \\forall x\\,R(x, c)",
+        "formulaCaption": "Nama yang masih bersembunyi di dalam $\\varphi(x)$ tidak sembarang."
+      },
+      {
+        "id": "sec-prop",
+        "badge": "Proposisi · Turun dan Naik",
+        "title": "Dua Langkah Pendek",
+        "analogy": "Sesudah teorema yang panjang, Meli menulis dua lembar yang sangat pendek. Lembar pertama untuk Bu Nur, yang sering ditanya pembeli: “Apakah pohon 31 juga wajib dicat putih?” Lembar kedua untuk Kak Dita, yang ingin menulis di laporannya bahwa repong ini menghasilkan getah sebening mata kucing. Masing-masing hanya tiga baris.",
+        "explanation": "Proposisi.\n1. $\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$.\n2. $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$.\nDi sini $t$ term tertutup, misalnya konstanta $a$ atau term $f(a)$, sehingga $\\varphi(t)$ adalah kalimat dan boleh muncul di tablo.\nBagian 2 adalah bentuk tablo dari kebiasaan menurunkan contoh dari aturan umum: bila sesuatu berlaku bagi semua, ia berlaku bagi $t$. Bagian 1 adalah kebalikannya dalam arah yang lain: bila sesuatu berlaku bagi $t$, maka ada yang memenuhinya. Bersama teorema generalisasi kuat, keduanya menghubungkan $\\vdash$ dengan kedua kuantor.",
+        "formula": "\\varphi(t) \\vdash \\exists x\\,\\varphi(x) \\qquad\\qquad \\forall x\\,\\varphi(x) \\vdash \\varphi(t) \\qquad (t \\text{ term tertutup})",
+        "formulaCaption": "Dari contoh naik ke ada; dari semua turun ke contoh."
+      },
+      {
+        "id": "sec-prop-all",
+        "badge": "Bukti · Dari Semua ke Contoh",
+        "title": "Lingkar Cat Putih di Pohon 31",
+        "analogy": "Setiap pohon yang sedang disadap di repong ini diberi lingkar cat putih setinggi dada, supaya pemanjat dari kelompok lain tahu pohon itu sedang dalam giliran. Seorang pembeli bertanya kepada Bu Nur apakah pohon 31 juga bercat. Bu Nur menjawab tanpa menoleh dari timbangan. “Kalau aturan bilang semua, berarti pohon 31 juga. Andaikan pohon 31 tidak bercat. Aturannya bilang semua bercat, jadi pohon 31 bercat. Selesai, bertentangan.”",
+        "explanation": "Bukti bagian 2, persis seperti naskah. Sebuah tablo tertutup untuk $\\mathbb{F}\\,\\varphi(t), \\mathbb{T}\\,\\forall x\\,\\varphi(x)$ adalah tablo di bawah ini.\nBaris 1 dan 2 adalah asumsi. Baris 3 diperoleh dengan menerapkan $\\mathbb{T}{\\forall}$ pada baris 2 dengan term $t$. Aturan itu tidak membatasi term apa pun, jadi $t$ boleh dipilih sesuka kita, termasuk term yang sudah muncul di atas. Baris 3 berisi $\\mathbb{T}\\,\\varphi(t)$, dan baris 1 berisi $\\mathbb{F}\\,\\varphi(t)$, jadi satu-satunya cabang tertutup.\nKarena $\\{\\forall x\\,\\varphi(x)\\}$ adalah himpunan premis berhingga dan tablonya tertutup, $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi(t) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,\\varphi(x) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\varphi(t) & \\mathbb{T}{\\forall}\\;2 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Satu penerapan $\\mathbb{T}{\\forall}$ menutup tablo.",
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/section-semua.webp",
+        "imageCaption": "Deretan batang damar yang masing-masing dililit lingkar cat putih setinggi dada, satu batang di depan diterangi cahaya emas."
+      },
+      {
+        "id": "sec-prop-ex",
+        "badge": "Bukti · Dari Contoh ke Ada",
+        "title": "Sebening Mata Kucing",
+        "analogy": "Kak Dita mengangkat bongkah damar dari pohon 31 ke arah lampu gudang. Cahaya menembusnya, kuning bening seperti mata kucing di malam hari. “Paling tidak, saya boleh menulis bahwa ada pohon di repong ini yang getahnya sebening ini,” katanya. Meli mengangguk dan menulis tiga baris. “Andaikan tidak ada pohon yang bergetah bening. Maka pohon 31 pun tidak. Padahal pohon 31 bergetah bening. Tutup.”",
+        "explanation": "Bukti bagian 1, persis seperti naskah. Sebuah tablo tertutup untuk $\\mathbb{F}\\,\\exists x\\,\\varphi(x), \\mathbb{T}\\,\\varphi(t)$ adalah tablo di bawah ini.\nBaris 1 dan 2 adalah asumsi. Baris 3 diperoleh dengan menerapkan $\\mathbb{F}{\\exists}$ pada baris 1 dengan term $t$. Sama seperti $\\mathbb{T}{\\forall}$, aturan $\\mathbb{F}{\\exists}$ tidak membatasi term. Baris 3 berisi $\\mathbb{F}\\,\\varphi(t)$ dan baris 2 berisi $\\mathbb{T}\\,\\varphi(t)$, jadi cabangnya tertutup.\nMaka $\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$. Perhatikan logika di balik $\\mathbb{F}{\\exists}$: bila tidak ada yang memenuhi $\\varphi$, maka $t$ khususnya tidak memenuhinya. Membantah ada sama dengan menegaskan semua yang negatif, dan karena itu $\\mathbb{F}{\\exists}$ bebas memilih term seperti $\\mathbb{T}{\\forall}$.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\exists x\\,\\varphi(x) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi(t) & \\text{Asumsi} \\\\ 3. & \\mathbb{F}\\,\\varphi(t) & \\mathbb{F}{\\exists}\\;1 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Satu penerapan $\\mathbb{F}{\\exists}$ menutup tablo.",
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/section-ada.webp",
+        "imageCaption": "Sebongkah damar mata kucing yang diangkat ke arah cahaya, kuning bening dengan pantulan emas, di atas meja timbang kayu."
+      },
+      {
+        "id": "sec-free-bound",
+        "badge": "Penjelasan · Bebas dan Terikat",
+        "title": "Nomor Mana Saja, Kecuali Saat Membantah Semua",
+        "analogy": "Pak Ilyas merangkum dengan caranya sendiri sambil menggulung sabuk rotannya. “Kalau aturan bilang semua, kau boleh tunjuk pohon mana saja, yang sudah dikenal juga boleh. Kalau kau mau bilang ada, cukup tunjuk satu yang memang begitu, pohon yang sudah dikenal juga boleh. Tapi kalau kau mau menjamin semua, kau harus pakai pohon yang belum dikenal siapa pun. Itu bedanya.”",
+        "explanation": "Bandingkan aturan yang dipakai di setiap bukti bagian ini.\nKedua tablo proposisi hanya memakai $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$. Kedua aturan itu membolehkan term tertutup apa pun. Karena itu proposisi berlaku untuk setiap term $t$, termasuk term yang sudah muncul di tempat lain dan term majemuk seperti $f(a)$.\nTeorema generalisasi kuat memakai $\\mathbb{F}{\\forall}$, yang terikat syarat variabel eigen. Karena itu teorema hanya berlaku untuk konstanta $c$ yang asing, dan bukan untuk term sembarang.\nPola ini mencerminkan arti kuantor. Menggunakan pernyataan universal yang benar, atau menunjukkan pernyataan eksistensial, cukup dengan satu contoh apa pun. Menunjukkan pernyataan universal membutuhkan contoh yang sembarang, dan di tablo itu berarti membantah $\\forall$ dengan nama segar.",
+        "formula": "\\text{proposisi: } \\mathbb{T}{\\forall}, \\mathbb{F}{\\exists} \\;(t \\text{ apa saja}) \\qquad \\text{teorema: } \\mathbb{F}{\\forall} \\;(c \\text{ segar})",
+        "formulaCaption": "Term bebas untuk memakai semua dan menunjukkan ada; nama segar untuk menunjukkan semua."
+      },
+      {
+        "id": "sec-iff",
+        "badge": "Pengayaan · Dua Arah",
+        "title": "Menjamin Semua Sama dengan Menjamin Si Polan",
+        "analogy": "Di perjalanan turun dari repong, Kak Dita merenung. “Jadi kalau buku aturan menjamin semua pohon, ia pasti menjamin Si Polan. Dan kalau ia menjamin Si Polan, padahal Si Polan tak dikenal, ia menjamin semua pohon.” Meli tersenyum. “Dua kalimat yang sama, Kak. Asal Si Polan benar-benar asing.”",
+        "explanation": "Pengayaan di luar naskah. Bila $c$ tidak muncul di $\\Gamma$ maupun di $\\varphi(x)$, maka $\\Gamma \\vdash \\forall x\\,\\varphi(x)$ jika dan hanya jika $\\Gamma \\vdash \\varphi(c)$.\nDari kanan ke kiri adalah teorema generalisasi kuat.\nDari kiri ke kanan: misalkan $\\Gamma \\vdash \\forall x\\,\\varphi(x)$. Proposisi bagian 2 dengan $t = c$ memberi $\\forall x\\,\\varphi(x) \\vdash \\varphi(c)$. Transitivitas dari bagian Gagasan Teori Bukti, yaitu bila $\\Gamma \\vdash \\varphi$ dan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$ maka $\\Gamma \\cup \\Delta \\vdash \\psi$, dengan $\\Delta$ kosong memberi $\\Gamma \\vdash \\varphi(c)$. Arah ini berlaku untuk term tertutup apa pun, tanpa syarat.\nKesetaraan ini menjelaskan peran teorema dalam bukti kelengkapan nanti: pertanyaan tentang $\\forall$ bisa dialihkan menjadi pertanyaan tentang satu konstanta yang segar.",
+        "formula": "c \\notin \\Gamma, \\varphi(x): \\qquad \\Gamma \\vdash \\forall x\\,\\varphi(x) \\iff \\Gamma \\vdash \\varphi(c)",
+        "formulaCaption": "Generalisasi kuat ke satu arah, contoh dari semua dan transitivitas ke arah lain."
+      },
+      {
+        "id": "sec-trap-exists",
+        "badge": "Jebakan · Ada Bukan Berarti Si Polan",
+        "title": "Pohon yang Tumbang Bulan Lalu",
+        "analogy": "Bu Nur menyela dengan cerita. “Bulan lalu ada satu pohon tumbang di sisi bukit dekat sungai, diterpa angin.” Kak Dita bertanya, “Pohon yang mana?” “Belum dicatat nomornya,” jawab Bu Nur. Meli menahan tawa. “Kalau begitu jangan disimpulkan bahwa Si Polan yang tumbang. Dari ‘ada yang tumbang’ kita tidak tahu siapa.”",
+        "explanation": "Pengayaan di luar naskah. Proposisi bagian 1 membolehkan naik dari $\\varphi(t)$ ke $\\exists x\\,\\varphi(x)$. Langkah turun dari $\\exists x\\,\\varphi(x)$ ke $\\varphi(c)$ untuk nama tertentu umumnya tidak sah: $\\exists x\\,P(x) \\nvdash P(c)$. Secara semantik, ambil struktur dengan dua benda, $c$ menunjuk benda pertama, dan $P$ benar hanya untuk benda kedua; premisnya benar, kesimpulannya salah.\nDi tablo, $\\mathbb{T}{\\exists}$ memang memunculkan sebuah nama, tetapi nama itu harus segar. Jadi dari $\\mathbb{T}\\,\\exists x\\,P(x)$ dan $\\mathbb{F}\\,P(c)$ kita mendapat $\\mathbb{T}\\,P(d)$ dengan $d$ baru, dan cabang dengan $\\mathbb{F}\\,P(c)$ serta $\\mathbb{T}\\,P(d)$ tidak tertutup.\nYang benar: nama segar dari $\\mathbb{T}{\\exists}$ boleh dipakai untuk menurunkan kalimat yang tidak lagi menyebut nama itu. Misalnya $\\exists x\\,(P(x) \\land Q(x)) \\vdash \\exists x\\,P(x)$.",
+        "formula": "\\exists x\\,P(x) \\nvdash P(c) \\qquad \\text{tetapi} \\qquad \\exists x\\,(P(x) \\land Q(x)) \\vdash \\exists x\\,P(x)",
+        "formulaCaption": "Ada tidak menunjuk siapa; nama segarnya hanya boleh dipakai sementara."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Lembar untuk Diisi",
+        "analogy": "Sebelum pulang ke Jakarta, Kak Dita meminta tiga lembar kosong dari buku Meli. “Saya mau mencoba sendiri di pesawat,” katanya. Meli menuliskan tiga soal di puncak lembar-lembar itu, dan di balik setiap lembar, terbalik, jawabannya.",
+        "explanation": "Latihan di luar naskah. Cobalah dulu sebelum membaca jawabannya.\nSoal 1. Tunjukkan $\\forall x\\,\\varphi(x) \\vdash \\exists x\\,\\varphi(x)$ tanpa tablo baru. Jawaban: pilih konstanta $a$. Proposisi bagian 2 memberi $\\forall x\\,\\varphi(x) \\vdash \\varphi(a)$, proposisi bagian 1 memberi $\\varphi(a) \\vdash \\exists x\\,\\varphi(x)$, dan transitivitas menggabungkannya.\nSoal 2. Tunjukkan $\\forall x\\,(\\varphi(x) \\land \\psi(x)) \\vdash \\forall x\\,\\varphi(x)$. Jawaban: pilih $c$ yang tidak muncul di premis maupun di $\\varphi(x)$. Proposisi bagian 2 memberi $\\varphi(c) \\land \\psi(c)$; bagian Keterturunan dan Penghubung memberi $\\varphi(c) \\land \\psi(c) \\vdash \\varphi(c)$; transitivitas memberi $\\forall x\\,(\\varphi(x) \\land \\psi(x)) \\vdash \\varphi(c)$; teorema generalisasi kuat mengangkatnya menjadi $\\forall x\\,\\varphi(x)$.\nSoal 3. Mengapa langkah terakhir Soal 2 gagal bila kita memilih konstanta $c$ yang muncul di $\\psi(x)$, misalnya $\\psi(x) = R(x, c)$? Jawaban: maka $c$ muncul di premis $\\forall x\\,(\\varphi(x) \\land R(x, c))$, dan syarat teorema dilanggar. Pilih saja konstanta lain; dengan anggapan yang lazim bahwa bahasanya punya tak hingga banyak konstanta, konstanta segar selalu tersedia, sebab premis dan formula hanya memuat berhingga banyak konstanta.",
+        "formula": "\\forall x\\,\\varphi(x) \\vdash \\varphi(a) \\vdash \\exists x\\,\\varphi(x) \\qquad \\forall x\\,(\\varphi(x) \\land \\psi(x)) \\vdash \\varphi(c) \\land \\psi(c) \\vdash \\varphi(c) \\;\\leadsto\\; \\forall x\\,\\varphi(x)",
+        "formulaCaption": "Menggabungkan fakta-fakta $\\vdash$ tanpa menggambar tablo baru."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Menuju Kesehatan dan Kelengkapan",
+        "title": "Repong yang Menyala di Malam Hari",
+        "analogy": "Malam terakhir Kak Dita di Krui, Pak Ilyas mengajak mereka ke tepi repong. Dulu, katanya, bongkah damar dibakar sebagai penerang. Di bawah langit tanpa bulan, Meli membayangkan setiap bongkah di setiap lubang sadap menyala seperti pelita kecil, ribuan titik emas di batang-batang yang menjulang, dari pohon 31 sampai pohon yang belum bernomor. Satu nyala cukup untuk mengatakan ada. Seluruh bukit menyala untuk mengatakan semua. Dan Si Polan, pohon yang tak disebut siapa pun, menyala di tengah-tengahnya, sama terangnya dengan yang lain.",
+        "explanation": "Bagian ini menegakkan tiga fakta tentang $\\vdash$ dan kuantor: teorema generalisasi kuat, $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$, dan $\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$. Bukti teorema adalah bedah kecil pada tablo: tukar asumsi pertama, sisipkan satu baris, dan periksa bahwa baris sisipan memenuhi syarat variabel eigen. Kedua proposisi dibuktikan dengan tablo tiga baris.\nBersama refleksivitas, monotonisitas, transitivitas, kekompakan, kaitan dengan konsistensi, dan fakta tentang penghubung dari bagian-bagian sebelumnya, fakta-fakta ini adalah bahan yang dibutuhkan bukti teorema kelengkapan.\nBagian berikutnya, Kesehatan, berjalan ke arah yang lain: ia menunjukkan bahwa setiap kalimat yang terturunkan lewat tablo memang konsekuensi semantik, $\\Gamma \\vdash \\varphi$ berakibat $\\Gamma \\vDash \\varphi$. Di sana syarat variabel eigen yang kita pakai hari ini akan terlihat sebagai penjaga yang membuat sistem tablo sehat.",
+        "formula": "\\Gamma \\vdash \\varphi(c) \\Rightarrow \\Gamma \\vdash \\forall x\\,\\varphi(x), \\quad \\forall x\\,\\varphi(x) \\vdash \\varphi(t), \\quad \\varphi(t) \\vdash \\exists x\\,\\varphi(x) \\qquad \\leadsto \\qquad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Fakta-fakta keterturunan terkumpul; berikutnya kesehatan, lalu kelengkapan."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Si Polan, Pohon yang Tak Disebut Siapa Pun",
+    "subtitle": "Sebuah cerpen tentang repong damar di perbukitan Krui, seorang konservator lukisan yang meminta jaminan tentang semua pohon, buku aturan koperasi, dan seorang mahasiswi magang yang menjamin semua dengan memeriksa satu pohon tak bernomor",
+    "setting": "Sebuah pekon di perbukitan dekat Krui, Pesisir Barat, Lampung, pada musim panen damar: repong damar mata kucing yang ditanam dan dirawat beberapa generasi, batang-batang lurus setinggi puluhan meter dengan deretan lubang sadap, durian dan duku di sela-selanya, pemanjat bersabuk rotan, karung-karung getah di boncengan sepeda motor, gudang timbang koperasi berdinding papan dengan timbangan duduk dan buku besar, kabut Bukit Barisan pada pagi hari, suara siamang dari hutan di atas, ombak Samudra Hindia di pantai bawah, dan seruit serta gulai taboh di meja makan",
+    "backgroundImage": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Kabut belum turun dari punggung Bukit Barisan ketika Pak Ilyas melingkarkan sabuk rotannya pada batang damar yang pertama pagi itu. Satu lingkar memeluk batang, satu lingkar memeluk pinggangnya, dan ia naik dengan kaki menapak pada lubang-lubang sadap yang bertingkat seperti anak tangga. Di setiap lubang, getah damar mata kucing sudah mengeras menjadi bongkah kuning bening. Dari jalan pesisir di bawah, bukit-bukit di sekitar Krui tampak seperti hutan liar. Orang luar jarang tahu bahwa hampir setiap batang di sana ditanam tangan, dirawat oleh kakek dan nenek dari keluarga yang sekarang memanennya, dan bahwa kebun campuran itu punya nama sendiri: repong damar.",
+      "Di gudang timbang koperasi, Bu Nur sudah duduk di balik timbangan duduk dan buku besar bersampul hijau. Meli, mahasiswi kehutanan yang sedang magang di koperasi itu selama satu semester, menyalin angka-angka timbangan kemarin ke laptop. Pukul sembilan sebuah mobil sewaan berhenti di halaman. Perempuan yang turun membawa kotak kecil berisi botol-botol kaca. Namanya Dita, konservator lukisan dari sebuah museum di Jakarta. “Saya memakai damar untuk pernis lukisan tua,” katanya sambil menyalami Bu Nur. “Lapisan pernis damar bisa diangkat lagi tanpa merusak cat di bawahnya. Lembaga saya sekarang hanya mau membeli damar dari kebun yang dikelola lestari. Saya diminta membawa jaminan tentang semua pohon di repong ini, bukan hanya pohon yang sempat saya lihat.”",
+      "Bu Nur mengambil sebuah map tebal dari lemari. Buku Aturan Repong, tulisan tangan yang sudah difotokopi berkali-kali, disusun bersama oleh kelompok-kelompok pemanjat dan pemilik kebun. Kak Dita membacanya halaman demi halaman. Ada aturan yang berbunyi setiap: setiap pohon yang sudah dipanen wajib diistirahatkan sebelum disadap lagi; setiap pohon yang sedang disadap diberi lingkar cat putih setinggi dada; setiap pemanjat memeriksa lubang sadap pada pohonnya sendiri. Ada catatan musim ini: setiap pohon di repong sudah dipanen sekali. Dan ada aturan yang menyebut satu pohon saja: pohon nomor 17, pohon warisan di dekat sungai, hanya boleh disadap oleh keluarga penanamnya. “Jadi,” kata Kak Dita, “apakah buku ini menjamin bahwa setiap pohon diistirahatkan?”",
+      "Meli menutup laptopnya. Di semester lalu ia mengambil mata kuliah pilihan logika, dan sejak itu ia membawa buku catatan bergaris yang ia sebut buku tablo. “Saya tidak bisa memeriksa dua ribu pohon satu per satu, Kak,” katanya. “Tapi pertanyaan Kakak bukan tentang apa yang terjadi di setiap pohon. Pertanyaan Kakak tentang apa yang diwajibkan buku ini. Itu bisa diperiksa di kertas.” Ia membuka halaman kosong dan menjelaskan kebiasaannya. Baris teratas selalu andaian bahwa klaimnya salah. Di bawahnya beberapa aturan dari buku Bu Nur, ditandai benar. Lalu akibat-akibatnya, baris demi baris. Bila setiap jalur berakhir pada dua baris yang saling membantah, klaimnya terturunkan dari aturan-aturan itu.",
+      "Mereka naik ke repong bersama Pak Ilyas, yang baru turun dari pohon pertamanya. Jalan setapak berkelok di antara batang-batang damar yang lurus seperti tiang, dan di sela-selanya pohon durian yang sedang berbunga. Setiap batang damar dipaku label aluminium kecil bernomor. Di dekat sebuah pohon duku, Pak Ilyas menunjuk satu batang yang labelnya masih polos. “Label baru, belum sempat dinomori,” katanya. Meli tersenyum seolah menemukan barang yang ia cari. “Pohon ini tidak disebut di buku aturan. Klaim Kak Dita juga tidak menyebutnya. Kita panggil dia Si Polan, seperti orang menyebut siapa saja yang tak perlu dinamai.”",
+      "Di batang pohon tumbang di pinggir jalan setapak, Meli menulis lembar pertamanya. Baris satu: andaikan Si Polan tidak diistirahatkan. Baris dua: setiap pohon yang sudah dipanen wajib diistirahatkan. Baris tiga: setiap pohon sudah dipanen. Dari baris dua, khusus untuk Si Polan: kalau Si Polan sudah dipanen, Si Polan diistirahatkan. Dari baris tiga: Si Polan sudah dipanen. Lalu jalurnya bercabang: entah Si Polan belum dipanen, dan itu membantah baris sebelumnya, entah Si Polan diistirahatkan, dan itu membantah baris satu. Dua tanda silang. “Buku aturan memaksa Si Polan diistirahatkan,” kata Meli. Kak Dita mengerutkan kening. “Itu tentang Si Polan. Saya minta semua.”",
+      "Malam itu, di teras gudang timbang yang diterangi satu lampu, Meli memotong lembarnya tepat di bawah baris-baris aturan. Di puncak ia mencoret andaian lama dan menulis yang baru: andaikan tidak semua pohon diistirahatkan. Di bawah baris-baris aturan ia menempelkan secarik kertas berisi satu baris: Si Polan tidak diistirahatkan. Lalu potongan bawah lembar lama, dengan semua langkah dan kedua tanda silangnya, ia tempelkan di bawahnya tanpa diubah. Bu Nur, yang menyalin ulang lembar itu dengan pena merah, menaikkan setiap nomor rujukan satu angka. “Jadi kau cuma memindahkan satu baris ke bawah aturan,” katanya sambil tertawa. “Dan mengganti puncaknya,” jawab Meli. “Sisanya tetap.”",
+      "Kak Dita membaca lembar tempelan itu dengan teliti, seperti ia memeriksa lapisan cat pada lukisan tua di bawah lampu ultraungu. Setiap langkah lama masih memakai baris yang masih ada di atasnya. Setiap tanda silang masih menempel pada dua baris yang saling membantah. Pak Ilyas, yang duduk di anak tangga sambil menggulung sabuk rotannya, bertanya satu hal. “Baris yang ditempel itu, dari mana asalnya?” “Dari puncak, Pak,” jawab Meli. “Kalau tidak semua pohon diistirahatkan, ada pohon yang tidak. Saya boleh menamainya dengan nama yang belum dipakai di atas. Si Polan belum dipakai: aturan-aturan itu tidak menyebutnya, dan puncaknya juga tidak.” Pak Ilyas mengangguk. “Seperti menamai anak yang baru lahir. Jangan pakai nama yang sudah ada di rumah.”",
+      "Kak Dita belum menyerah. “Bagaimana kalau Si Polan diganti pohon 17? Yang paling tua di dekat sungai itu.” Bu Nur langsung membuka map di halaman depan dan menunjuk aturan khusus pohon warisan. Meli menggeleng. “Pohon 17 tidak asing, Kak. Ia disebut di buku ini. Kalau saya menurunkan sesuatu tentang pohon 17, mungkin saya diam-diam memakai aturan khususnya. Bahwa pohon 17 hanya boleh disadap keluarga penanamnya tidak berarti semua pohon hanya boleh disadap keluarga itu.” Ia menambahkan bahwa di lembar tempelan, baris pohon 17 tidak boleh ditempel di bawah aturan, karena namanya sudah muncul di atasnya. Si Polan dipilih justru karena tak ada yang tahu apa pun tentang dia.",
+      "Kak Dita tersenyum nakal dan membaca aturan lain. “Setiap pemanjat memeriksa pohonnya sendiri. Jadi Pak Ilyas memeriksa pohon Pak Ilyas. Pak Ilyas tidak disebut di aturan itu. Berarti setiap pemanjat memeriksa pohon Pak Ilyas?” Pak Ilyas tertawa sampai sabuk rotannya jatuh. “Kalau begitu pohon saya yang paling ramai di repong!” Meli ikut tertawa, lalu menjelaskan letak kesalahannya. Nama Pak Ilyas memang tidak ada di aturan, tetapi masih menempel di dalam klaim yang hendak diangkat: setiap orang memeriksa pohon milik Pak Ilyas. Nama yang masih bersembunyi di dalam klaim tidak sembarang. Yang boleh diangkat hanyalah setiap pemanjat memeriksa pohon miliknya sendiri, dan itu memang sudah tertulis di buku.",
+      "Pagi berikutnya seorang pengepul dari Bandar Lampung datang menanyakan pohon 31, yang getahnya paling dicari. “Apakah pohon 31 juga diberi cat putih, Bu? Saya tidak sempat naik.” Bu Nur menjawab tanpa menoleh dari jarum timbangan. “Aturannya setiap pohon yang sedang disadap bercat putih, dan pohon 31 sedang disadap. Andaikan pohon 31 tidak bercat. Padahal aturan bilang semua, jadi pohon 31 bercat. Bertentangan. Selesai.” Meli mencatat jawaban itu di buku tablonya sebagai lembar tiga baris: andaian, aturan, dan satu langkah dari semua ke pohon 31. Aturan tentang semua boleh dipakai untuk pohon mana saja, bahkan pohon yang namanya sudah sering disebut.",
+      "Kak Dita mengangkat sebongkah damar dari pohon 31 ke arah jendela gudang. Cahaya pagi menembusnya, kuning bening seperti mata kucing di malam hari. “Paling tidak saya boleh menulis bahwa ada pohon di repong ini yang getahnya sebening ini,” katanya. “Andaikan tidak ada,” kata Meli, menulis tiga baris lagi. “Maka pohon 31 pun tidak. Padahal pohon 31 bening. Tutup.” Bu Nur menyela dengan kabar lain: bulan lalu ada satu pohon tumbang diterpa angin di sisi bukit, dan nomornya belum dicatat. “Jangan disimpulkan Si Polan yang tumbang,” kata Meli cepat. “Dari ada yang tumbang, kita tidak tahu yang mana.”",
+      "Siang itu mereka makan di rumah Bu Nur: seruit ikan bakar dengan sambal dan lalapan, gulai taboh bersantan, dan nasi yang masih mengepul. Dari jendela terlihat garis pantai yang memutih, dan di kejauhan beberapa peselancar menunggu ombak di Tanjung Setia. Kak Dita bercerita tentang lukisan-lukisan tua di museumnya, yang pernisnya kadang harus diangkat dan diganti tanpa menyentuh cat di bawahnya. “Pernis yang baik bekerja untuk lukisan mana saja,” katanya. “Kami tidak membuat pernis khusus untuk satu lukisan.” Meli tertawa. “Itu juga cara kerja Si Polan, Kak. Apa pun yang kita buktikan tentang dia hanya memakai aturan umum, jadi buktinya bekerja untuk pohon mana saja.”",
+      "Malam terakhir Kak Dita di Krui, Pak Ilyas mengajak mereka ke tepi repong. Dulu, katanya, bongkah damar dibakar sebagai penerang, dan orang tua di pekon masih ingat baunya yang harum. Di bawah langit tanpa bulan, Meli membayangkan setiap bongkah di setiap lubang sadap menyala seperti pelita kecil. Ribuan titik emas menempel pada batang-batang yang menjulang, dari pohon 31 yang terkenal sampai pohon-pohon yang belum bernomor. Satu nyala cukup untuk mengatakan ada. Seluruh bukit yang menyala mengatakan semua. Dan di tengah-tengahnya, Si Polan menyala sama terangnya dengan yang lain, karena tak ada yang membuatnya istimewa.",
+      "Pagi-pagi Kak Dita berangkat ke bandara dengan dua karung kecil damar dan selembar laporan yang ditandatangani koperasi. Sebelum masuk mobil, ia meminta tiga lembar kosong dari buku tablo Meli. “Saya mau mencoba sendiri di pesawat,” katanya. Meli menuliskan tiga soal di puncaknya. Sesudah mobil itu menghilang di tikungan jalan pesisir, Pak Ilyas bertanya apakah label polos di pohon dekat duku itu sebaiknya dinomori hari ini. Meli berpikir sebentar. “Nanti saja, Pak,” jawabnya. “Biar ada satu pohon yang tetap Si Polan. Musim depan pasti ada lagi yang minta jaminan tentang semua.”"
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Meli menulis lembar tentang Si Polan di atas batang tumbang di repong, sementara Pak Ilyas bersandar pada batang damar dengan sabuk rotan melingkar di bahunya.",
+        "quote": "Pohon ini tidak disebut buku aturan, dan klaim Kakak juga tidak menyebutnya."
+      },
+      {
+        "afterParagraphIndex": 13,
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Repong damar pada malam hari dalam bayangan Meli: setiap bongkah getah menyala seperti pelita kecil, dan satu batang berlabel polos menyala sama terangnya dengan yang lain.",
+        "quote": "Satu nyala cukup untuk mengatakan ada. Seluruh bukit yang menyala mengatakan semua."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Kak Dita meminta jaminan tentang semua pohon, bukan hanya yang ia lihat",
+        "texConcept": "Kesimpulan universal",
+        "formula": "\\Gamma \\vdash \\forall x\\,\\varphi(x)",
+        "explanation": "Yang diminta adalah keterturunan kalimat berkuantor universal dari premis."
+      },
+      {
+        "storyElement": "Buku Aturan Repong yang dipegang Bu Nur",
+        "texConcept": "Himpunan premis Γ",
+        "formula": "\\Gamma = \\{\\psi_1, \\psi_2, \\dots\\}",
+        "explanation": "Kalimat-kalimat yang boleh diasumsikan benar dalam setiap tablo."
+      },
+      {
+        "storyElement": "Baris teratas buku tablo: andaikan klaimnya salah",
+        "texConcept": "Asumsi bertanda F",
+        "formula": "\\mathbb{F}\\,\\varphi",
+        "explanation": "Tablo untuk Γ ⊢ φ selalu dimulai dari andaian bahwa kesimpulan salah, bersama premis bertanda T."
+      },
+      {
+        "storyElement": "Dua tanda silang di ujung kedua jalur",
+        "texConcept": "Tablo tertutup",
+        "formula": "\\otimes",
+        "explanation": "Setiap cabang memuat T χ dan F χ untuk suatu χ."
+      },
+      {
+        "storyElement": "Pohon berlabel polos yang dinamai Si Polan",
+        "texConcept": "Konstanta c yang tidak muncul di Γ maupun φ(x)",
+        "formula": "c \\notin \\Gamma, \\; c \\notin \\varphi(x)",
+        "explanation": "Syarat teorema generalisasi kuat: nama yang benar-benar asing."
+      },
+      {
+        "storyElement": "Lembar tuntas: buku aturan memaksa Si Polan diistirahatkan",
+        "texConcept": "Γ ⊢ φ(c)",
+        "formula": "\\Gamma \\vdash Q(c)",
+        "explanation": "Tablo tertutup untuk F Q(c) bersama premis-premisnya."
+      },
+      {
+        "storyElement": "Puncak lembar dicoret dan diganti “andaikan tidak semua pohon diistirahatkan”",
+        "texConcept": "Asumsi pertama ditukar",
+        "formula": "\\mathbb{F}\\,\\varphi(c) \\;\\leadsto\\; \\mathbb{F}\\,\\forall x\\,\\varphi(x)",
+        "explanation": "Langkah pertama bukti teorema."
+      },
+      {
+        "storyElement": "Secarik kertas berisi “Si Polan tidak diistirahatkan” ditempel di bawah aturan",
+        "texConcept": "Sisipan F φ(c) dengan aturan F∀",
+        "formula": "\\dfrac{\\mathbb{F}\\,\\forall x\\,\\varphi(x)}{\\mathbb{F}\\,\\varphi(c)}",
+        "explanation": "Penerapan F∀ yang sah karena c tidak muncul di atas baris sisipan."
+      },
+      {
+        "storyElement": "Kak Dita memeriksa bahwa semua tanda silang masih sah",
+        "texConcept": "Tablo baru tetap tertutup",
+        "explanation": "Semua kalimat yang dulu tersedia sebagai asumsi masih tersedia di puncak tablo baru."
+      },
+      {
+        "storyElement": "Bu Nur menaikkan setiap nomor rujukan satu angka",
+        "texConcept": "Catatan: nomor baris bergeser",
+        "explanation": "Isi langkah tidak berubah; hanya nomornya yang naik karena satu baris disisipkan."
+      },
+      {
+        "storyElement": "Pak Ilyas: jangan pakai nama yang sudah ada di rumah",
+        "texConcept": "Syarat variabel eigen",
+        "explanation": "Konstanta dari F∀ tidak boleh muncul di cabang di atasnya."
+      },
+      {
+        "storyElement": "Pohon 17 yang punya aturan khusus tidak boleh dijadikan Si Polan",
+        "texConcept": "Pengayaan: c muncul di Γ",
+        "formula": "\\{P(c)\\} \\vdash P(c), \\quad \\{P(c)\\} \\nvdash \\forall x\\,P(x)",
+        "explanation": "Tanpa syarat c tidak muncul di Γ, teorema gagal."
+      },
+      {
+        "storyElement": "Setiap pemanjat memeriksa pohon Pak Ilyas?",
+        "texConcept": "Pengayaan: c bersembunyi di φ(x)",
+        "formula": "\\{\\forall x\\,R(x, x)\\} \\vdash R(c, c), \\quad \\nvdash \\forall x\\,R(x, c)",
+        "explanation": "Nama yang masih ada di dalam formula yang diangkat membuat sisipan F∀ terlarang."
+      },
+      {
+        "storyElement": "Bu Nur: aturan bilang semua, jadi pohon 31 bercat",
+        "texConcept": "Proposisi bagian 2",
+        "formula": "\\forall x\\,\\varphi(x) \\vdash \\varphi(t)",
+        "explanation": "Tablo tiga baris dengan T∀ untuk term t mana saja."
+      },
+      {
+        "storyElement": "Bongkah bening dari pohon 31: ada pohon yang bergetah bening",
+        "texConcept": "Proposisi bagian 1",
+        "formula": "\\varphi(t) \\vdash \\exists x\\,\\varphi(x)",
+        "explanation": "Tablo tiga baris dengan F∃."
+      },
+      {
+        "storyElement": "Pohon tumbang yang belum dicatat: jangan disimpulkan Si Polan",
+        "texConcept": "Jebakan di luar naskah",
+        "formula": "\\exists x\\,P(x) \\nvdash P(c)",
+        "explanation": "Dari ada tidak bisa diturunkan pernyataan tentang nama tertentu."
+      },
+      {
+        "storyElement": "Label polos yang sengaja tidak dinomori",
+        "texConcept": "Konstanta segar selalu dibutuhkan untuk menjamin semua",
+        "explanation": "Setiap bukti tentang semua lewat teorema ini butuh satu nama yang asing."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Tupai Tanpa Nama di Bukit Damar",
+    "subtitle": "Dongeng ceria tentang seekor tupai kecil yang belum punya nama, Mak Siamang yang bijak, Kuau yang suka menari, dan aturan Bukit Damar yang berlaku bagi semua penghuninya",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Aturan untuk semua berlaku juga untukmu, siapa pun namamu. Dan bila sesuatu benar tentang teman yang belum dikenal siapa pun, hanya karena aturan bersama, maka hal itu benar tentang semua teman.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Bukit yang Bergetah Emas",
+        "text": "Di Bukit Damar, pohon-pohonnya tinggi sekali. Di batangnya ada tetesan getah kuning yang berkilau seperti mata kucing. Semua penghuni bukit punya satu aturan: “Setiap yang tinggal di Bukit Damar menjaga lubang getah. Tidak boleh dikorek-korek!” Mak Siamang membacakan aturan itu setiap pagi dari dahan tertinggi.",
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/fabel-1.webp",
+        "parentTip": "Aturan ini berbunyi “setiap”: berlaku bagi semua penghuni. Tanyakan kepada anak: siapa saja yang harus menjaga lubang getah?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Si Polan Datang",
+        "text": "Suatu pagi datang seekor tupai kecil. Ekornya lebat, matanya bulat. “Siapa namamu?” tanya Kuau. Tupai itu menggeleng. “Aku belum punya nama.” Mak Siamang tertawa lembut. “Kalau begitu kami panggil kau Si Polan dulu. Si Polan artinya siapa saja.”",
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/fabel-2.webp",
+        "parentTip": "Si Polan adalah sebutan untuk orang yang tidak kita kenal. Dalam matematika, nama seperti ini dipakai untuk membicarakan “siapa saja”."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Aturan untuk Si Polan Juga",
+        "text": "“Apakah aku juga harus menjaga lubang getah?” tanya Si Polan. “Tentu,” kata Mak Siamang. “Aturannya untuk setiap yang tinggal di sini. Kau tinggal di sini, jadi aturan itu untukmu juga.” Si Polan mengangguk dan berjalan hati-hati melewati lubang getah. Lalu ia memekik senang. “Lihat! Ada tetesan getah yang bening sekali!”",
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/fabel-3.webp",
+        "parentTip": "Dua langkah kecil: dari aturan untuk semua, kita tahu aturannya berlaku untuk Si Polan. Dan dari satu tetesan bening yang ditemukan, kita tahu “ada” tetesan yang bening."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Yang Benar untuk Si Polan",
+        "text": "Kuau bertanya, “Mak, kita tidak tahu apa-apa tentang Si Polan. Tapi kita tahu ia harus menjaga lubang getah. Kenapa?” Mak Siamang menjawab, “Karena aturan bersama. Kita tidak memakai cerita apa pun tentang Si Polan sendiri. Jadi apa yang benar untuk Si Polan karena aturan, benar juga untuk semua penghuni bukit.” Semua hewan bersorak.",
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/fabel-4.webp",
+        "parentTip": "Inilah gagasan pokok topik ini. Bila kita menyimpulkan sesuatu tentang teman yang tidak dikenal hanya dari aturan bersama, kesimpulan itu berlaku untuk semua teman."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Tarian Pagi Kuau",
+        "text": "Kuau mengembangkan sayapnya yang berbintik-bintik. “Ada aturan khusus untukku: Kuau boleh menari di tanah lapang setiap pagi!” Si Polan bertanya, “Kalau begitu semua boleh menari di tanah lapang?” Mak Siamang menggeleng sambil tersenyum. “Tidak, Nak. Itu aturan khusus untuk Kuau. Yang khusus untuk satu teman belum tentu untuk semua.” Lalu Si Polan ikut bertepuk tangan melihat Kuau menari.",
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/fabel-5.webp",
+        "parentTip": "Bila sudah ada aturan khusus tentang seseorang, kita tidak boleh memakai orang itu untuk menyimpulkan sesuatu tentang semua. Hanya teman yang benar-benar tak disebut dalam aturan yang boleh mewakili semua."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Repong Damar",
+    "subtitle": "Sepuluh bait pantun tentang satu pohon bening yang belum jadi jaminan, pohon tak bernomor bernama Si Polan, bedah kecil pada lembar tablo, dan pelita damar yang menyala bagi semua, dari perbukitan Krui",
+    "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Ke Tanjung Setia mengejar gelombang,",
+          "Papan diayun di pagi buta;",
+          "Satu pohon bening jangan dipandang,",
+          "Jaminan semua di bukit kita."
+        ]
+      },
+      {
+        "lines": [
+          "Tapis bersulam benang emas,",
+          "Dipakai pengantin di pesta raya;",
+          "Andaikan salah, tulis di kertas,",
+          "Bila tertutup, terbuktilah ia."
+        ]
+      },
+      {
+        "lines": [
+          "Seruit diracik di dapur pesisir,",
+          "Ikan dibakar disantap bersama;",
+          "Pohon tak bernomor di ujung pinggir,",
+          "Si Polan kita jadikan nama."
+        ]
+      },
+      {
+        "lines": [
+          "Bukit Barisan berkabut pagi,",
+          "Siamang bersahut dari dahan;",
+          "Tak disebut aturan, tak disebut janji,",
+          "Itulah nama yang belum dikenalkan."
+        ]
+      },
+      {
+        "lines": [
+          "Sabuk rotan melingkar batang,",
+          "Pemanjat naik tanpa tangga;",
+          "Yang wajib bagi Si Polan seorang,",
+          "Wajib pula bagi semua warga."
+        ]
+      },
+      {
+        "lines": [
+          "Gulai taboh santannya kental,",
+          "Dimasak ibu di tungku kayu;",
+          "Puncak ditukar, sebaris ditambal,",
+          "Lembar tertutup tetap begitu."
+        ]
+      },
+      {
+        "lines": [
+          "Ikan tuhuk dibawa nelayan,",
+          "Dijual orang di tepi muara;",
+          "Pohon yang tertulis di buku aturan,",
+          "Tak boleh mewakili semua saudara."
+        ]
+      },
+      {
+        "lines": [
+          "Lingkar putih di batang damar,",
+          "Tanda giliran pemanjat datang;",
+          "Aturan semua tak pernah samar,",
+          "Pohon mana pun boleh ditunjuk orang."
+        ]
+      },
+      {
+        "lines": [
+          "Bongkah damar diangkat ke pelita,",
+          "Kuning bening serupa mata kucing;",
+          "Satu yang bening di depan mata,",
+          "Cukup bersaksi ada yang bening."
+        ]
+      },
+      {
+        "lines": [
+          "Malam di repong pelita menyala,",
+          "Ribuan titik di batang tinggi;",
+          "Yang tak disebut ikut menyala,",
+          "Itulah semua, tak kurang lagi."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun adalah bentuk yang hidup di seluruh pesisir Melayu, termasuk dalam tradisi lisan Lampung pesisir. Setiap bait di sini bersajak a-b-a-b: dua baris sampiran dari kehidupan di sekitar Krui, seperti ombak Tanjung Setia, kain tapis bersulam benang emas, seruit, kabut Bukit Barisan dan siamang, sabuk rotan pemanjat damar, gulai taboh, ikan tuhuk, lingkar cat di batang damar, bongkah damar mata kucing, dan pelita, lalu dua baris isi yang membawa satu gagasan. Berturut-turut: satu contoh belum menjamin semua; tablo dimulai dengan andaian salah dan berakhir tertutup; konstanta asing dinamai Si Polan; syarat bahwa $c$ tidak muncul di premis maupun di klaim; teorema generalisasi kuat $\\Gamma \\vdash \\varphi(c) \\Rightarrow \\Gamma \\vdash \\forall x\\,\\varphi(x)$; bukti tukar-dan-sisip yang menjaga tablo tetap tertutup; konstanta yang disebut premis tidak boleh dipakai; $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$ untuk term mana pun; $\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$; dan penutup tentang yang tak disebut yang mewakili semua."
+  },
+  "verse": {
+    "surahTitle": "Pohon yang Tak Disebut",
+    "subtitle": "Sembilan ayat alegoris tentang aturan yang berlaku bagi semua, nama yang belum dikenal, satu baris yang disisipkan, dan contoh yang bersaksi bahwa ada",
+    "invocation": "Dengan kesabaran pemanjat yang naik setapak demi setapak, dan kejujuran penimbang yang tak menambah atau mengurangi.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah bukit yang pohonnya tak terhitung oleh matamu. Engkau tak sanggup memeriksa satu demi satu, namun engkau diminta bersaksi tentang semuanya.",
+        "gloss": "Kesimpulan universal $\\forall x\\,\\varphi(x)$ tidak bisa ditegakkan dengan memeriksa setiap benda; ia harus diturunkan dari premis $\\Gamma$."
+      },
+      {
+        "number": 2,
+        "text": "Dan engkau tahu bahwa satu pohon yang bening bukanlah saksi bagi semua. Barang siapa menyamaratakan dari satu yang dikenalnya, ia tergelincir.",
+        "gloss": "Pengayaan: $P(c) \\nvdash \\forall x\\,P(x)$. Satu contoh tidak cukup bila contoh itu disebut dalam premis."
+      },
+      {
+        "number": 3,
+        "text": "Maka pilihlah satu yang belum disebut oleh aturan, dan belum disebut oleh kesaksian yang kau cari. Berilah ia nama sementara, nama bagi siapa saja.",
+        "gloss": "Konstanta $c$ yang tidak muncul di $\\Gamma$ maupun di $\\varphi(x)$."
+      },
+      {
+        "number": 4,
+        "text": "Bila aturan memaksakan sesuatu atas yang tak dikenal itu, sedangkan engkau tak mengetahui apa pun tentangnya selain aturan, maka aturan itu memaksakannya atas semua.",
+        "gloss": "Teorema generalisasi kuat: bila $\\Gamma \\vdash \\varphi(c)$ dengan $c$ asing, maka $\\Gamma \\vdash \\forall x\\,\\varphi(x)$."
+      },
+      {
+        "number": 5,
+        "text": "Gantilah andaianmu yang pertama, dan selipkan yang lama di bawah aturan. Sesungguhnya apa yang dahulu tertutup tetap tertutup, sebab tak satu pun bahannya hilang.",
+        "gloss": "Bukti: asumsi $\\mathbb{F}\\,\\varphi(c)$ diganti $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$, lalu $\\mathbb{F}\\,\\varphi(c)$ disisipkan sesudah asumsi; tablo tetap tertutup."
+      },
+      {
+        "number": 6,
+        "text": "Dan yang diselipkan itu lahir dengan sah dari andaian di puncak, sebab namanya belum pernah diucapkan di atasnya. Janganlah menamai yang baru dengan nama yang telah ada di rumah.",
+        "gloss": "Baris sisipan adalah penerapan $\\mathbb{F}{\\forall}$ yang memenuhi syarat variabel eigen."
+      },
+      {
+        "number": 7,
+        "text": "Adapun yang telah disebut namanya dalam aturan, ia tak boleh mewakili semua. Dan nama yang bersembunyi di dalam kesaksian pun tak menjadikannya sembarang.",
+        "gloss": "Pengayaan: kedua syarat teorema perlu; tanpa salah satunya, ada contoh yang membuatnya gagal."
+      },
+      {
+        "number": 8,
+        "text": "Bila semua telah diwajibkan, tunjuklah yang mana saja, maka kewajiban itu melekat padanya. Dan bila satu telah kau lihat, katakanlah: ada.",
+        "gloss": "Proposisi: $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$ dan $\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$, masing-masing dengan tablo tiga baris."
+      },
+      {
+        "number": 9,
+        "text": "Tetapi dari kabar bahwa ada, janganlah engkau menuduh satu nama. Sebab ada tidak menunjuk siapa, dan nama yang lahir darinya hanya nama sementara.",
+        "gloss": "Pengayaan: $\\exists x\\,P(x) \\nvdash P(c)$; nama dari $\\mathbb{T}{\\exists}$ harus segar."
+      }
+    ],
+    "closingReflection": "Ada keadilan dalam nama yang tak disebut. Si Polan tidak diistimewakan dan tidak dikecualikan; karena itu apa pun yang berlaku baginya berlaku bagi semua. Barangkali begitulah aturan yang baik: ia berbicara kepada siapa saja, dan siapa saja boleh berdiri di tempat Si Polan."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Kapan Satu Contoh Menjamin Semua?",
+    "setting": "Di teras gudang timbang koperasi damar dekat Krui pada malam hari, ketika satu lampu menyala di atas timbangan duduk, karung-karung getah bersandar di dinding papan, buku tablo Meli terbuka di samping map Buku Aturan Repong, dan dari repong di atas bukit terdengar suara jangkrik",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, engkau tahu getah pohon 31 sebening mata kucing. Bolehkah engkau menulis di laporanmu bahwa getah semua pohon di repong ini sebening itu?",
+        "choices": [
+          {
+            "label": "Tidak boleh. Satu contoh yang sudah dikenal tidak cukup untuk menyimpulkan tentang semua.",
+            "nextId": "t2",
+            "insight": "Tepat. Dalam bahasa tablo: $P(c) \\vdash P(c)$, tetapi $\\forall x\\,P(x)$ tidak terturunkan dari $P(c)$. Pertanyaannya: adakah keadaan di mana satu contoh memang cukup?"
+          },
+          {
+            "label": "Boleh, karena pohon-pohon di satu repong biasanya mirip.",
+            "nextId": "t2",
+            "insight": "Kebiasaan bukan bukti. Bisa saja hanya pohon 31 yang begitu. Dari $P(c)$ saja, $\\forall x\\,P(x)$ tidak terturunkan; struktur dengan dua benda, hanya satu yang memenuhi $P$, membantahnya."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Sekarang lain halnya. Meli memilih pohon yang labelnya polos, yang tidak disebut di buku aturan maupun di klaim, dan menamainya Si Polan. Dari aturan-aturan saja ia menurunkan bahwa Si Polan wajib diistirahatkan. Apa bedanya dengan pohon 31 tadi?",
+        "choices": [
+          {
+            "label": "Tak ada keterangan khusus tentang Si Polan yang dipakai. Apa pun yang diturunkan tentangnya hanya bersandar pada aturan umum, jadi bisa diulang untuk pohon mana saja.",
+            "nextId": "t3",
+            "insight": "Inilah kata sembarang yang sering kita pakai dalam bukti. Teorema di bagian ini merumuskannya dengan tepat: $c$ tidak boleh muncul di $\\Gamma$ maupun di $\\varphi(x)$."
+          },
+          {
+            "label": "Tidak ada bedanya; keduanya hanya satu pohon.",
+            "nextId": "t3",
+            "insight": "Jumlahnya sama, satu, tetapi kedudukannya berbeda. Tentang pohon 31 kita memakai pengamatan khusus. Tentang Si Polan kita tidak tahu apa pun selain aturan, jadi kesimpulannya tidak bergantung pada siapa Si Polan sebenarnya."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Rumuskanlah teorema itu.",
+        "choices": [
+          {
+            "label": "Bila konstanta $c$ tidak muncul di $\\Gamma$ maupun di $\\varphi(x)$, dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\,\\varphi(x)$.",
+            "nextId": "t4",
+            "insight": "Tepat. Naskah melabelinya strong generalization, generalisasi kuat."
+          },
+          {
+            "label": "Bila $\\Gamma \\vdash \\varphi(c)$ untuk suatu konstanta $c$, maka $\\Gamma \\vdash \\forall x\\,\\varphi(x)$.",
+            "nextId": "t4",
+            "insight": "Tanpa syarat, rumusan ini salah: $\\{P(c)\\} \\vdash P(c)$ tetapi $\\{P(c)\\} \\nvdash \\forall x\\,P(x)$. Syaratnya: $c$ tidak muncul di $\\Gamma$ maupun di $\\varphi(x)$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bila $\\Gamma \\vdash \\varphi(c)$, apa yang sudah kita pegang, dan apa yang harus kita bangun?",
+        "choices": [
+          {
+            "label": "Kita pegang tablo tertutup untuk $\\{\\mathbb{F}\\,\\varphi(c), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$ dengan $\\psi_i \\in \\Gamma$. Kita harus membangun tablo tertutup untuk $\\{\\mathbb{F}\\,\\forall x\\,\\varphi(x), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$.",
+            "nextId": "t5",
+            "insight": "Benar. Premisnya sama; hanya andaian tentang kesimpulan yang berubah."
+          },
+          {
+            "label": "Kita harus memeriksa setiap konstanta satu per satu dan membuat tablo untuk masing-masing.",
+            "nextId": "t5",
+            "insight": "Itu tak pernah selesai, dan juga tak perlu. Cukup satu tablo tertutup untuk $\\{\\mathbb{F}\\,\\forall x\\,\\varphi(x), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$, dan tablo itu bisa dibuat dari tablo yang sudah kita pegang."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Bagaimana mengubah tablo lama menjadi tablo baru tanpa mengulang dari awal?",
+        "choices": [
+          {
+            "label": "Ganti asumsi pertama $\\mathbb{F}\\,\\varphi(c)$ dengan $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$, lalu sisipkan $\\mathbb{F}\\,\\varphi(c)$ tepat sesudah asumsi-asumsi. Sisanya dibiarkan.",
+            "nextId": "t6",
+            "insight": "Itulah bukti naskah: tukar satu baris, sisipkan satu baris."
+          },
+          {
+            "label": "Hapus asumsi $\\mathbb{F}\\,\\varphi(c)$ dan biarkan sisanya.",
+            "nextId": "t6",
+            "insight": "Tanpa $\\mathbb{F}\\,\\varphi(c)$, langkah-langkah lama yang memakainya kehilangan pegangan, dan cabang yang tertutup karenanya bisa terbuka. Baris itu harus tetap ada, tetapi sebagai akibat dari $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Mengapa tablo baru masih tertutup?",
+        "choices": [
+          {
+            "label": "Semua kalimat bertanda yang dulu tersedia sebagai asumsi masih tersedia di puncak tablo baru, jadi setiap langkah lama dan setiap penutupan lama tetap berlaku.",
+            "nextId": "t7",
+            "insight": "Tepat. $\\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n$ tetap asumsi, dan $\\mathbb{F}\\,\\varphi(c)$ kini baris sisipan, masih di atas semua langkah lama."
+          },
+          {
+            "label": "Karena $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$ sendiri langsung bertentangan dengan salah satu premis.",
+            "nextId": "t7",
+            "insight": "Tidak perlu begitu. Penutupan tetap terjadi jauh di bawah, persis seperti di tablo lama, karena bahan-bahannya masih tersedia di atas setiap cabang."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Setiap baris di bawah asumsi harus lahir dari aturan. Dari aturan apa baris sisipan $\\mathbb{F}\\,\\varphi(c)$ lahir, dan mengapa itu sah?",
+        "choices": [
+          {
+            "label": "Dari $\\mathbb{F}{\\forall}$ pada baris puncak. Sah karena $c$ tidak muncul di $\\psi_1, \\dots, \\psi_n$ maupun di $\\forall x\\,\\varphi(x)$, jadi tidak muncul di atas baris sisipan.",
+            "nextId": "t8",
+            "insight": "Benar. Syarat variabel eigen terpenuhi, dan di sinilah kedua syarat teorema bekerja."
+          },
+          {
+            "label": "Dari $\\mathbb{T}{\\forall}$, yang boleh memakai term apa saja.",
+            "nextId": "t8",
+            "insight": "$\\mathbb{T}{\\forall}$ bekerja pada kalimat bertanda $\\mathbb{T}$. Baris puncak bertanda $\\mathbb{F}$, jadi aturannya $\\mathbb{F}{\\forall}$, yang meminta konstanta segar."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Kak Dita mengusulkan pohon 17, yang punya aturan khusus di buku, sebagai pengganti Si Polan. Apa yang salah?",
+        "choices": [
+          {
+            "label": "Pohon 17 disebut di premis. Sisipan $\\mathbb{F}{\\forall}$ dengan konstanta itu melanggar syarat variabel eigen, dan teoremanya memang bisa gagal: $\\{P(c)\\} \\vdash P(c)$ tetapi $\\{P(c)\\} \\nvdash \\forall x\\,P(x)$.",
+            "nextId": "t9",
+            "insight": "Tepat. Ini pengayaan di luar naskah yang menunjukkan bahwa syarat $c$ tidak muncul di $\\Gamma$ sungguh diperlukan."
+          },
+          {
+            "label": "Tidak ada yang salah; pohon mana pun boleh.",
+            "nextId": "t9",
+            "insight": "Untuk $\\mathbb{T}{\\forall}$ memang pohon mana pun boleh. Tetapi untuk mengangkat ke semua, konstanta harus asing bagi premis. Aturan khusus pohon 17 bisa saja dipakai diam-diam dalam derivasi tentangnya."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Dari setiap pemanjat memeriksa pohonnya sendiri, kita mendapat Pak Ilyas memeriksa pohon Pak Ilyas. Bolehkah kita menyimpulkan setiap pemanjat memeriksa pohon Pak Ilyas?",
+        "choices": [
+          {
+            "label": "Tidak. Bila $\\varphi(x) = R(x, c)$, nama $c$ muncul di $\\varphi(x)$, jadi syarat teorema dilanggar. Yang boleh diangkat hanya $\\forall x\\,R(x, x)$.",
+            "nextId": "t10",
+            "insight": "Benar. Nama yang bersembunyi di dalam formula yang diangkat membuat sisipan $\\mathbb{F}{\\forall}$ terlarang, karena $c$ sudah muncul di baris puncak sendiri."
+          },
+          {
+            "label": "Boleh, karena nama Pak Ilyas tidak disebut di aturan.",
+            "nextId": "t10",
+            "insight": "Syarat pertama memang terpenuhi, tetapi syarat kedua tidak: $c$ muncul di $R(x, c)$. Kesimpulan $\\forall x\\,R(x, c)$ bukan konsekuensi semantik dari $\\forall x\\,R(x, x)$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Sekarang dua langkah pendek. Bagaimana menunjukkan $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$?",
+        "choices": [
+          {
+            "label": "Tablo dengan asumsi $\\mathbb{F}\\,\\varphi(t)$ dan $\\mathbb{T}\\,\\forall x\\,\\varphi(x)$; terapkan $\\mathbb{T}{\\forall}$ dengan term $t$ untuk mendapat $\\mathbb{T}\\,\\varphi(t)$; cabangnya tertutup.",
+            "nextId": "t11",
+            "insight": "Tepat. $\\mathbb{T}{\\forall}$ tidak membatasi term, jadi $t$ boleh term tertutup apa saja."
+          },
+          {
+            "label": "Dengan $\\mathbb{F}{\\forall}$, karena kalimatnya berkuantor universal.",
+            "nextId": "t11",
+            "insight": "Kalimat universal di sini muncul sebagai premis, bertanda $\\mathbb{T}$. Aturannya $\\mathbb{T}{\\forall}$, yang bebas memilih term. $\\mathbb{F}{\\forall}$ dipakai bila kalimat universal sedang disangkal."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dan $\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$? Lalu, bolehkah dibalik: dari $\\exists x\\,\\varphi(x)$ ke $\\varphi(c)$?",
+        "choices": [
+          {
+            "label": "Tablo dengan $\\mathbb{F}\\,\\exists x\\,\\varphi(x)$ dan $\\mathbb{T}\\,\\varphi(t)$; $\\mathbb{F}{\\exists}$ dengan term $t$ memberi $\\mathbb{F}\\,\\varphi(t)$, tertutup. Kebalikannya umumnya tidak boleh: dari ada kita tak tahu yang mana.",
+            "nextId": "t12",
+            "insight": "Benar. Arah balik adalah jebakan di luar naskah: $\\exists x\\,P(x) \\nvdash P(c)$, sebab $\\mathbb{T}{\\exists}$ hanya memberi nama yang segar."
+          },
+          {
+            "label": "Dengan $\\mathbb{T}{\\exists}$ pada $\\mathbb{T}\\,\\varphi(t)$. Dan kebalikannya boleh juga.",
+            "nextId": "t12",
+            "insight": "$\\mathbb{T}\\,\\varphi(t)$ tidak berkuantor di puncaknya. Yang diuraikan adalah $\\mathbb{F}\\,\\exists x\\,\\varphi(x)$ dengan $\\mathbb{F}{\\exists}$. Dan kebalikannya tidak berlaku: bila $P$ hanya benar untuk benda selain $c$, $\\exists x\\,P(x)$ benar tetapi $P(c)$ salah."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang tiga fakta tentang keterturunan dan kuantor yang dibutuhkan bukti kelengkapan. Pertama, teorema generalisasi kuat: bila $c$ tidak muncul di $\\Gamma$ maupun di $\\varphi(x)$, dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\,\\varphi(x)$. Buktinya bedah kecil: tukar asumsi $\\mathbb{F}\\,\\varphi(c)$ dengan $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$, sisipkan $\\mathbb{F}\\,\\varphi(c)$ sesudah asumsi lewat $\\mathbb{F}{\\forall}$ yang sah karena $c$ segar, dan tablonya tetap tertutup. Kedua, $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$ lewat $\\mathbb{T}{\\forall}$. Ketiga, $\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$ lewat $\\mathbb{F}{\\exists}$. Term bebas untuk memakai semua dan menunjukkan ada; nama yang asing untuk menunjukkan semua. Malam ini, bila engkau melihat label polos di sebatang pohon damar, ingatlah bahwa pohon itu sanggup berbicara atas nama seluruh repong, justru karena tak seorang pun mengenalnya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Meli · Buku Tablo Repong",
+    "authorHandle": "@meli_repongdamar",
+    "authorBio": "Mahasiswi kehutanan, magang semester ini di koperasi damar dekat Krui. Suka bongkah damar yang bening, seruit, dan bukti yang tidak perlu memanjat dua ribu pohon.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Kemarin ada konservator lukisan dari Jakarta minta jaminan tentang SEMUA pohon damar di repong kami. Dua ribu pohon, nggak mungkin dicek satu-satu. Akhirnya aku pakai satu pohon berlabel polos yang kunamai Si Polan. Utas soal TEOREMA GENERALISASI KUAT di tablo:",
+        "likes": "612",
+        "reposts": "143"
+      },
+      {
+        "index": 2,
+        "text": "1/ Dulu dulu: Γ ⊢ φ artinya ada beberapa premis ψ₁, …, ψₙ dari Γ dan tablo TERTUTUP untuk F φ, T ψ₁, …, T ψₙ. Andaikan kesimpulan salah, premis benar, dan semua cabang mentok di pertentangan.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\text{tablo tertutup untuk } \\{\\mathbb{F}\\,\\varphi, \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}",
+        "likes": "287",
+        "reposts": "51"
+      },
+      {
+        "index": 3,
+        "text": "2/ Teoremanya: kalau konstanta c NGGAK muncul di Γ dan NGGAK muncul di φ(x), dan Γ ⊢ φ(c), maka Γ ⊢ ∀x φ(x). Versi repong: buku aturan nggak nyebut Si Polan, klaim juga nggak. Kalau aturan maksa Si Polan diistirahatkan, aturan maksa SEMUA pohon diistirahatkan.",
+        "formula": "c \\notin \\Gamma, \\varphi(x), \\;\\; \\Gamma \\vdash \\varphi(c) \\;\\Rightarrow\\; \\Gamma \\vdash \\forall x\\,\\varphi(x)",
+        "likes": "734",
+        "reposts": "201",
+        "reply": {
+          "handle": "@dita_pernislukisan",
+          "displayName": "Dita",
+          "time": "2 jam lalu",
+          "text": "Saksi. Awalnya aku kira ini akal-akalan. Ternyata justru karena Si Polan nggak dikenal siapa-siapa, buktinya berlaku buat semua pohon."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Buktinya cuma bedah kecil. Ambil tablo tertutup buat F φ(c). Ganti puncaknya jadi F ∀x φ(x). Sisipin F φ(c) tepat di bawah premis. Sisanya tempel apa adanya. Semua bahan lama masih ada di atas, jadi tetap tertutup.",
+        "formula": "\\mathbb{F}\\,\\varphi(c) \\;\\leadsto\\; \\mathbb{F}\\,\\forall x\\,\\varphi(x), \\dots, \\mathbb{F}\\,\\varphi(c)",
+        "likes": "455",
+        "reposts": "88",
+        "reply": {
+          "handle": "@bunur_timbang",
+          "displayName": "Bu Nur",
+          "time": "2 jam lalu",
+          "text": "Yang nyalin ulang pakai pena merah dan naikin semua nomor rujukan satu angka itu saya ya. Jangan lupa disebut."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Kenapa baris sisipan itu SAH? Itu aturan F∀ dari baris puncak, dan F∀ minta konstanta yang belum muncul di atas. Si Polan belum muncul di premis maupun di ∀x φ(x). Syarat variabel eigen beres. Dua syarat teorema dipakai persis di sini.",
+        "formula": "\\dfrac{\\mathbb{F}\\,\\forall x\\,\\varphi(x)}{\\mathbb{F}\\,\\varphi(c)}\\;\\mathbb{F}{\\forall}",
+        "likes": "398",
+        "reposts": "72"
+      },
+      {
+        "index": 6,
+        "text": "5/ Bonus (di luar naskah): kenapa nggak boleh pakai pohon 17 yang punya aturan khusus? Karena {P(c)} ⊢ P(c) tapi jelas nggak ⊢ ∀x P(x). Dan nama yang nyelip di dalam φ(x) juga nggak boleh: dari ∀x R(x,x) dapat R(c,c), tapi bukan ∀x R(x,c).",
+        "likes": "341",
+        "reposts": "64",
+        "reply": {
+          "handle": "@pakilyas_sabukrotan",
+          "displayName": "Pak Ilyas",
+          "time": "1 jam lalu",
+          "text": "Untung tidak jadi semua pemanjat memeriksa pohon saya.",
+          "nestedReply": {
+            "handle": "@meli_repongdamar",
+            "displayName": "Meli · Buku Tablo Repong",
+            "time": "55 menit lalu",
+            "text": "Hehe iya Pak, nama Bapak nyelip di klaimnya, jadi nggak sembarang."
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Dua fakta ringan dari naskah, masing-masing tablo 3 baris: ∀x φ(x) ⊢ φ(t) (pakai T∀, t bebas dipilih: semua bercat putih → pohon 31 bercat putih) dan φ(t) ⊢ ∃x φ(x) (pakai F∃: pohon 31 bening → ADA pohon bening).",
+        "formula": "\\forall x\\,\\varphi(x) \\vdash \\varphi(t) \\qquad \\varphi(t) \\vdash \\exists x\\,\\varphi(x)",
+        "likes": "502",
+        "reposts": "97"
+      },
+      {
+        "index": 8,
+        "text": "7/ Ringkasnya: term bebas buat MAKAI ‘semua’ dan NUNJUKIN ‘ada’. Nama asing buat NUNJUKIN ‘semua’. Dan hati-hati: dari ‘ada yang tumbang’ jangan simpulin Si Polan yang tumbang. Semua ini bekal buat bukti kelengkapan. Label polos di pohon dekat duku sengaja nggak kunomori. Buat musim depan.",
+        "likes": "689",
+        "reposts": "176"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari repong damar di perbukitan Krui.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang berlaku bagi orang yang tak dikenal, karena aturan bersama, berlaku bagi semua.",
+        "resonance": "Teorema generalisasi kuat: bila $c$ tidak muncul di $\\Gamma$ maupun $\\varphi(x)$ dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\,\\varphi(x)$."
+      },
+      {
+        "number": "02",
+        "text": "Satu contoh yang sudah dikenal bukan saksi bagi semua.",
+        "resonance": "Pengayaan: $\\{P(c)\\} \\vdash P(c)$, tetapi $\\{P(c)\\} \\nvdash \\forall x\\,P(x)$."
+      },
+      {
+        "number": "03",
+        "text": "Sembarang berarti tak membawa keterangan apa pun selain aturan.",
+        "resonance": "Kedua syarat teorema, $c$ tidak di $\\Gamma$ dan tidak di $\\varphi(x)$, adalah rumusan tepat dari kata sembarang."
+      },
+      {
+        "number": "04",
+        "text": "Kadang bukti baru hanya bukti lama yang puncaknya diganti.",
+        "resonance": "Bukti teorema: ganti $\\mathbb{F}\\,\\varphi(c)$ dengan $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$, sisipkan $\\mathbb{F}\\,\\varphi(c)$ sesudah asumsi, sisanya tetap."
+      },
+      {
+        "number": "05",
+        "text": "Jangan menamai yang baru dengan nama yang sudah ada di rumah.",
+        "resonance": "Syarat variabel eigen untuk $\\mathbb{F}{\\forall}$: konstantanya tidak boleh muncul di cabang di atasnya."
+      },
+      {
+        "number": "06",
+        "text": "Aturan untuk semua boleh ditunjukkan kepada siapa saja.",
+        "resonance": "$\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$ untuk term tertutup $t$ apa pun, dengan $\\mathbb{T}{\\forall}$."
+      },
+      {
+        "number": "07",
+        "text": "Satu yang terlihat cukup untuk berkata: ada.",
+        "resonance": "$\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$, dengan $\\mathbb{F}{\\exists}$."
+      },
+      {
+        "number": "08",
+        "text": "Kabar bahwa ada tidak menunjuk siapa.",
+        "resonance": "Pengayaan: $\\exists x\\,P(x) \\nvdash P(c)$; nama dari $\\mathbb{T}{\\exists}$ harus segar."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Sabuk Rotan dan Pohon yang Belum Bernomor",
+    "subtitle": "Catatan batin seorang pemanjat damar di perbukitan Krui, dari pagi berkabut di batang pertama sampai malam ketika repong dibayangkan menyala",
+    "paragraphs": [
+      "Sabuk rotan ini sudah tiga musim, seratnya mulai licin di bagian yang selalu menggesek pinggang, satu lingkar di batang, satu lingkar di aku, kaki kanan di lubang sadap ketiga, kaki kiri di lubang keempat, naik lagi, bongkah di lubang kelima sudah keras, kuning, bening, kukorek pelan ke dalam keranjang di pinggang, jangan terlalu dalam, kata buku Bu Nur, kata bapakku dulu, kata kakekku yang menanam batang ini sebelum aku lahir, dan dari atas sini kabut Bukit Barisan masih menggantung, siamang bersahut entah di lembah mana, dan di bawah sana anak magang itu, Meli, sedang menunjukkan kepada tamu dari Jakarta sebatang pohon yang labelnya masih polos, pohon dekat duku, yang belum sempat kunomori karena paku labelnya habis minggu lalu.",
+      "Si Polan, katanya, pohon itu dinamai Si Polan, seperti orang tua di pekon menyebut siapa saja yang tak perlu disebut namanya, dan ia menulis di buku kecilnya bahwa apa pun yang dipaksa aturan bagi Si Polan dipaksa juga bagi semua pohon, sebab tak ada yang tahu apa pun tentang Si Polan selain aturan itu, dan aku tertawa di atas batang, hampir terlepas peganganku, sebab memang begitulah aturan yang baik, tidak menyebut nama, tidak membeda-bedakan, kecuali pohon 17 dekat sungai itu, pohon warisan yang punya aturan sendiri, dan tamu dari Jakarta itu malah mencoba memakai pohon 17, dan Meli menggeleng, nama yang sudah tertulis tidak boleh mewakili semua, dan kemudian si tamu bilang setiap pemanjat memeriksa pohonku, dan aku tertawa lagi sampai sabukku jatuh, sungguh, kalau semua orang memeriksa pohonku, kapan mereka memanen pohon mereka sendiri.",
+      "Malam ini aku mengajak mereka ke tepi repong, karena aku ingat bau damar yang dibakar sebagai penerang waktu aku kecil, harum dan agak pedih di mata, dan aku membayangkan seperti Meli membayangkan, setiap bongkah di setiap lubang menyala, ribuan pelita kecil di batang yang menjulang, pohon 31 yang terkenal karena getahnya paling bening, pohon 17 yang tua, pohon-pohon yang kupanjat sejak muda, dan pohon dekat duku yang labelnya masih polos, menyala sama terangnya, tidak lebih, tidak kurang, dan besok pagi tamu itu pulang dengan dua karung kecil damar untuk pernis lukisan-lukisan tua yang tak pernah kulihat, dan Meli bilang label polos itu jangan dinomori dulu, biar tetap Si Polan untuk musim depan, dan aku setuju, sebab di bukit ini selalu baik ada satu pohon yang tak dikenal siapa pun, supaya kita ingat bahwa aturan dibuat untuk semua."
+    ]
+  },
+  "song": {
+    "title": "Si Polan di Repong Damar",
+    "artist": "Sanggar Gitar Tunggal Pesisir Krui",
+    "album": "Almanak Tablo Orde Pertama · Lagu Kesepuluh",
+    "tempo": "84 BPM · Petikan gitar tunggal Lampung pesisir",
+    "keySignature": "D Minor",
+    "coverImage": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F3A3E",
+    "gradientTo": "#C99A3B",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di repong damar pagi berkabut,",
+          "Seribu batang tak sempat disebut,",
+          "Satu per satu tak habis diperiksa,",
+          "Hanya aturan yang bisa bicara."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Si Polan, Si Polan, pohon tak bernama,",
+          "Tak tertulis di buku, tak disebut siapa,",
+          "Yang wajib bagimu wajib bagi semua,",
+          "Dari bukit ke pantai, seluruh repong kita."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Puncak lembar kutukar perlahan,",
+          "Sebaris kusisip di bawah aturan,",
+          "Setiap jalur tetap bersilang,",
+          "Tak satu pun cabang yang hilang."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Aturan semua turun ke satu,",
+          "Pohon tiga puluh satu bercat begitu,",
+          "Satu bongkah bening di bawah pelita,",
+          "Cukup bersaksi ada yang bening di sana."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jangan pilih pohon yang sudah tercatat,",
+          "Aturan khususnya ikut melekat,",
+          "Nama yang terselip jangan dibiarkan,",
+          "Sembarang sejati tanpa tumpangan."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Malam menyala, seribu pelita,", "Si Polan bersinar bersama kita."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam gaya gitar tunggal Lampung pesisir: satu gitar akustik yang dipetik dengan pola berulang, mengiringi satu suara yang bercerita. Bait 1 dinyanyikan pelan, seperti pemanjat yang menatap ribuan batang dari bawah dan tahu ia tak sanggup memeriksa semuanya. Reff dinyanyikan lebih lepas, dengan pola petikan yang sama diulang tanpa perubahan pada setiap baris, seperti aturan yang berlaku sama bagi siapa saja. Bait 2 memakai jeda pendek sebelum baris kedua, tempat satu baris disisipkan. Bait 3 menurunkan nada pada baris tentang pohon 31 dan menaikkannya pada kata ada. Bridge dinyanyikan hampir berbisik, sebagai peringatan. Outro kembali ke petikan awal, lalu berhenti pada satu nada panjang yang dibiarkan bergetar, seperti nyala pelita damar yang tak padam."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Repong Damar",
+    "intro": "Duduklah dengan nyaman, punggung tegak tanpa kaku, tangan terbuka di pangkuan. Kita akan berjalan naik ke repong damar di perbukitan dekat Krui, bertemu satu pohon yang tak bernama, dan merasakan bagaimana satu pohon itu bisa berbicara atas nama semua.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pagi di Kaki Bukit",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di jalan setapak di kaki bukit. Di belakangmu, jauh di bawah, ombak Samudra Hindia memutih di garis pantai. Di depanmu, batang-batang damar menjulang lurus menembus kabut pagi. Hiruplah udara yang basah dan harum getah. Dengarkan siamang bersahut dari arah hutan.",
+        "sensoryCue": "Rasakan betapa banyaknya batang di depanmu, terlalu banyak untuk dihitung.",
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana menegakkan $\\forall x\\,\\varphi(x)$ tanpa memeriksa setiap benda?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Pohon Berlabel Polos",
+        "durationSeconds": 40,
+        "prompt": "Berjalanlah pelan di antara batang-batang. Setiap batang berlabel logam kecil. Lalu berhentilah di depan satu batang yang labelnya polos. Tak ada nomor, tak ada catatan, tak ada yang tahu apa pun tentangnya. Letakkan telapak tanganmu di kulit batangnya yang dingin. Beri ia nama sementara: Si Polan.",
+        "sensoryCue": "Yang tak dikenal tidak membawa keistimewaan apa pun.",
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/section-polan.webp",
+        "conceptAnchor": "Konstanta $c$ yang tidak muncul di $\\Gamma$ maupun di $\\varphi(x)$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Lingkar Putih di Setiap Batang",
+        "durationSeconds": 35,
+        "prompt": "Lihatlah ke sekeliling. Setiap batang yang sedang disadap dililit lingkar cat putih setinggi dada. Pilih satu batang mana saja dengan matamu, yang dekat atau yang jauh. Lingkar putih itu ada di sana, karena aturan berbicara tentang semua. Kau boleh menunjuk ke mana pun.",
+        "sensoryCue": "Aturan untuk semua turun ke setiap yang kau tunjuk.",
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/section-semua.webp",
+        "conceptAnchor": "$\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$ lewat $\\mathbb{T}{\\forall}$"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Satu Bongkah Bening",
+        "durationSeconds": 35,
+        "prompt": "Dari lubang sadap terdekat, ambillah sebongkah getah yang sudah mengeras. Angkat ke arah cahaya. Kuning bening, seperti mata kucing. Rasakan beratnya yang ringan di ujung jarimu. Satu bongkah ini sudah cukup untuk berkata: di bukit ini ada getah sebening ini.",
+        "sensoryCue": "Satu contoh yang nyata cukup untuk mengatakan ada.",
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/section-ada.webp",
+        "conceptAnchor": "$\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$ lewat $\\mathbb{F}{\\exists}$"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Bukit yang Menyala",
+        "durationSeconds": 45,
+        "prompt": "Sekarang malam turun. Bayangkan setiap bongkah getah di setiap batang menyala pelan seperti pelita kecil. Ribuan titik emas memanjat batang-batang yang menjulang. Carilah Si Polan di tengah-tengahnya. Ia menyala sama terangnya dengan yang lain. Apa pun yang berlaku baginya karena aturan, berlaku bagi seluruh bukit. Tarik napas panjang, dan biarkan cahaya itu memenuhi dadamu.",
+        "sensoryCue": "Yang tak disebut siapa pun berdiri atas nama semua.",
+        "image": "/images/keterturunan-dan-kuantor-tablo-orde-pertama/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Teorema generalisasi kuat: $\\Gamma \\vdash \\varphi(c) \\Rightarrow \\Gamma \\vdash \\forall x\\,\\varphi(x)$ untuk $c$ yang asing"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang keterturunan dan kuantor dalam tablo: dari arti teorema generalisasi kuat dan kedua syaratnya, bukti tukar-dan-sisip, dan syarat variabel eigen, sampai tablo tiga baris untuk $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$ dan $\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$, jebakan dari ada ke sebuah nama, latihan, dan kaitannya dengan kelengkapan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa isi bagian ini?",
+        "answer": "Tiga fakta tentang relasi keterturunan $\\vdash$ milik tablo yang melibatkan kuantor, yang dibutuhkan bukti teorema kelengkapan. Pertama, teorema generalisasi kuat. Kedua, $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$. Ketiga, $\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$.",
+        "formula": "\\Gamma \\vdash \\varphi(c) \\Rightarrow \\Gamma \\vdash \\forall x\\,\\varphi(x), \\quad \\forall x\\,\\varphi(x) \\vdash \\varphi(t), \\quad \\varphi(t) \\vdash \\exists x\\,\\varphi(x)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa bunyi teorema generalisasi kuat?",
+        "answer": "Bila $c$ adalah konstanta yang tidak muncul di $\\Gamma$ maupun di $\\varphi(x)$, dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\,\\varphi(x)$. Naskah memberinya label strong generalization.",
+        "formula": "c \\notin \\Gamma, \\; c \\notin \\varphi(x), \\; \\Gamma \\vdash \\varphi(c) \\;\\Longrightarrow\\; \\Gamma \\vdash \\forall x\\,\\varphi(x)"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Bagaimana teorema itu dibuktikan?",
+        "answer": "Dari $\\Gamma \\vdash \\varphi(c)$ kita punya $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan tablo tertutup untuk $\\{\\mathbb{F}\\,\\varphi(c), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$. Ganti asumsi pertama dengan $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$ dan sisipkan $\\mathbb{F}\\,\\varphi(c)$ sesudah asumsi-asumsi. Tablo itu tetap tertutup karena semua bahan lama masih tersedia di puncak, dan baris sisipan adalah penerapan $\\mathbb{F}{\\forall}$ yang sah karena $c$ tidak muncul di atasnya."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Bagaimana tablo untuk $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$?",
+        "answer": "Asumsi $\\mathbb{F}\\,\\varphi(t)$ dan $\\mathbb{T}\\,\\forall x\\,\\varphi(x)$. Terapkan $\\mathbb{T}{\\forall}$ pada baris 2 dengan term $t$, sehingga didapat $\\mathbb{T}\\,\\varphi(t)$ di baris 3. Baris 1 dan 3 bertentangan, cabangnya tertutup.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi(t) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,\\varphi(x) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\varphi(t) & \\mathbb{T}{\\forall}\\;2 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Bagaimana tablo untuk $\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$?",
+        "answer": "Asumsi $\\mathbb{F}\\,\\exists x\\,\\varphi(x)$ dan $\\mathbb{T}\\,\\varphi(t)$. Terapkan $\\mathbb{F}{\\exists}$ pada baris 1 dengan term $t$, sehingga didapat $\\mathbb{F}\\,\\varphi(t)$ di baris 3. Baris 2 dan 3 bertentangan, cabangnya tertutup.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\exists x\\,\\varphi(x) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi(t) & \\text{Asumsi} \\\\ 3. & \\mathbb{F}\\,\\varphi(t) & \\mathbb{F}{\\exists}\\;1 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\varphi(x)$, $\\varphi(c)$, dan $\\varphi(t)$?",
+        "answer": "Menurut konvensi dari bagian Aturan Kuantor, $\\varphi(x)$ menandai formula dengan variabel $x$ bebas, dan $\\varphi(t)$ adalah singkatan untuk $\\varphi[t/x]$, hasil mengganti setiap kemunculan bebas $x$ dengan term $t$. $\\varphi(c)$ adalah kasus khusus dengan $t$ sebuah konstanta $c$. Karena baris tablo harus kalimat, $t$ selalu term tertutup.",
+        "formula": "\\varphi(t) \\;=\\; \\varphi[t/x]"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\mathbb{T}$ dan $\\mathbb{F}$ di depan kalimat?",
+        "answer": "Tablo bekerja dengan kalimat bertanda. $\\mathbb{T}\\,\\varphi$ menyatakan andaian bahwa $\\varphi$ benar, dan $\\mathbb{F}\\,\\varphi$ andaian bahwa $\\varphi$ salah. Cabang yang memuat $\\mathbb{T}\\,\\chi$ dan $\\mathbb{F}\\,\\chi$ sekaligus tertutup, ditandai $\\otimes$."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu variabel eigen?",
+        "answer": "Konstanta yang dimunculkan oleh aturan $\\mathbb{F}{\\forall}$ atau $\\mathbb{T}{\\exists}$. Syarat variabel eigen menuntut bahwa konstanta itu tidak muncul di mana pun pada cabang di atas inferensi itu. Namanya tetap variabel eigen, terjemahan eigenvariable, walaupun ia konstanta, karena alasan sejarah.",
+        "formula": "\\dfrac{\\mathbb{F}\\,\\forall x\\,\\varphi(x)}{\\mathbb{F}\\,\\varphi(a)} \\qquad a \\text{ tidak muncul di atasnya}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Mengapa $c$ tidak boleh muncul di $\\Gamma$?",
+        "answer": "Pengayaan di luar naskah. Tanpa syarat itu teorema salah: $\\{P(c)\\} \\vdash P(c)$, tetapi $\\forall x\\,P(x)$ tidak terturunkan dari $P(c)$. Dalam bukti, sisipan $\\mathbb{F}\\,P(c)$ di bawah $\\mathbb{T}\\,P(c)$ melanggar syarat variabel eigen, karena $c$ sudah muncul di atasnya.",
+        "formula": "\\{P(c)\\} \\vdash P(c), \\qquad \\{P(c)\\} \\nvdash \\forall x\\,P(x)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Mengapa $c$ juga tidak boleh muncul di $\\varphi(x)$?",
+        "answer": "Pengayaan di luar naskah. Dari $\\forall x\\,R(x, x)$ terturunkan $R(c, c)$, dan $c$ tidak muncul di premis. Bila $R(c, c)$ dibaca sebagai $\\varphi(c)$ dengan $\\varphi(x) = R(x, c)$, teorema akan memberi $\\forall x\\,R(x, c)$, yang bukan konsekuensi semantik dari $\\forall x\\,R(x, x)$. Syarat kedua mencegahnya, karena $c$ muncul di $R(x, c)$ dan sisipan $\\mathbb{F}{\\forall}$ menjadi terlarang.",
+        "formula": "\\{\\forall x\\,R(x, x)\\} \\nvdash \\forall x\\,R(x, c)"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah dari $\\exists x\\,\\varphi(x)$ terturunkan $\\varphi(c)$?",
+        "answer": "Umumnya tidak, dan ini pengayaan di luar naskah. Di struktur yang membuat $P$ benar hanya untuk benda selain $c$, kalimat $\\exists x\\,P(x)$ benar tetapi $P(c)$ salah. Di tablo, $\\mathbb{T}{\\exists}$ hanya memberi nama yang segar, jadi cabang dengan $\\mathbb{F}\\,P(c)$ dan $\\mathbb{T}\\,P(d)$ tidak tertutup.",
+        "formula": "\\exists x\\,P(x) \\nvdash P(c)"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Mengapa proposisi berlaku untuk term $t$ apa pun, sedangkan teorema hanya untuk konstanta yang asing?",
+        "answer": "Tablo proposisi hanya memakai $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$, yang tidak membatasi term. Bukti teorema memakai $\\mathbb{F}{\\forall}$, yang hanya membolehkan konstanta yang belum muncul di cabang di atasnya. Memakai semua dan menunjukkan ada cukup dengan contoh apa saja; menunjukkan semua butuh contoh yang sembarang."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Bukankah tablo baru bisa rusak karena nomor barisnya bergeser?",
+        "answer": "Tidak. Ini catatan di luar naskah. Karena satu baris disisipkan, nomor baris di bawah asumsi naik satu, dan langkah yang dulu merujuk asumsi $\\mathbb{F}\\,\\varphi(c)$ kini merujuk baris sisipan. Isi setiap langkah tidak berubah, dan langkah-langkah lama yang memakai $\\mathbb{F}{\\forall}$ atau $\\mathbb{T}{\\exists}$ tetap memenuhi syarat variabel eigen, sebab konstanta di $\\forall x\\,\\varphi(x)$ semuanya sudah muncul di $\\varphi(c)$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa hubungan repong damar dengan topik ini, dan di mana analogi itu berhenti?",
+        "answer": "Buku Aturan Repong adalah $\\Gamma$, klaim Kak Dita adalah $\\forall x\\,\\varphi(x)$, pohon berlabel polos yang dinamai Si Polan adalah konstanta $c$ yang asing, dan lembar tukar-dan-sisip Meli adalah bukti teorema. Analogi berhenti di sini: teorema berbicara tentang apa yang terturunkan dari aturan, bukan tentang apa yang sungguh terjadi di kebun. Aturan bisa saja dilanggar di lapangan; teorema tidak menjamin kepatuhan. Lagi pula, pengelolaan repong damar di Krui diatur oleh kesepakatan keluarga dan pekon yang jauh lebih kaya daripada beberapa aturan dalam cerita ini."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa Si Polan dan bukan nama biasa?",
+        "answer": "Si Polan dalam bahasa sehari-hari menyebut siapa saja yang tak perlu dinamai. Nama itu cocok untuk konstanta yang asing: kita tidak tahu dan tidak memakai apa pun tentangnya selain premis. Dalam matematika, peran yang sama dipikul ungkapan ambil sembarang $x$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apakah $\\Gamma \\vdash \\forall x\\,\\varphi(x)$ setara dengan $\\Gamma \\vdash \\varphi(c)$?",
+        "answer": "Ya, bila $c$ tidak muncul di $\\Gamma$ maupun $\\varphi(x)$; ini pengayaan di luar naskah. Arah dari $\\varphi(c)$ ke $\\forall x\\,\\varphi(x)$ adalah teorema generalisasi kuat. Arah sebaliknya: proposisi bagian 2 memberi $\\forall x\\,\\varphi(x) \\vdash \\varphi(c)$, dan transitivitas dari bagian Gagasan Teori Bukti menggabungkannya dengan $\\Gamma \\vdash \\forall x\\,\\varphi(x)$.",
+        "formula": "\\Gamma \\vdash \\forall x\\,\\varphi(x) \\iff \\Gamma \\vdash \\varphi(c) \\qquad (c \\text{ asing})"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana fakta-fakta ini dipakai bersama?",
+        "answer": "Contoh di luar naskah: untuk $\\forall x\\,(\\varphi(x) \\land \\psi(x)) \\vdash \\forall x\\,\\varphi(x)$, pilih $c$ yang asing. Proposisi bagian 2 memberi $\\varphi(c) \\land \\psi(c)$, bagian Keterturunan dan Penghubung memberi $\\varphi(c)$, transitivitas menggabungkan keduanya, lalu teorema generalisasi kuat mengangkat hasilnya menjadi $\\forall x\\,\\varphi(x)$. Tak perlu menggambar tablo baru."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah sistem bukti lain punya teorema yang sama?",
+        "answer": "Ya. Pengayaan di luar naskah: bab Kalkulus Sekuen Orde Pertama dan Deduksi Alami Orde Pertama punya bagian sejajar dengan teorema generalisasi kuat yang sama. Di sana teorema itu bersandar pada aturan $\\forall$ di sisi kanan sekuen atau aturan $\\forall\\mathrm{Intro}$, yang sama-sama memakai syarat variabel eigen. Di tablo, peran itu dipegang $\\mathbb{F}{\\forall}$."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa hubungan syarat variabel eigen dengan kesehatan?",
+        "answer": "Bagian Aturan Kuantor menunjukkan bahwa tanpa syarat itu kita bisa membuat tablo tertutup untuk $\\exists x\\,\\varphi(x) \\to \\forall x\\,\\varphi(x)$, yang tidak valid. Bagian Kesehatan sesudah ini menunjukkan bahwa dengan syarat itu, setiap yang terturunkan adalah konsekuensi semantik. Teorema di bagian ini memakai syarat yang sama, jadi ia tidak membuka celah baru."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Untuk apa fakta-fakta ini dibutuhkan?",
+        "answer": "Naskah menyebutnya terang-terangan: teorema kelengkapan membutuhkan bahwa aturan tablo menghasilkan fakta-fakta tentang $\\vdash$ ini. Bersama refleksivitas, monotonisitas, transitivitas, kekompakan, kaitan dengan konsistensi, dan fakta tentang penghubung, ketiganya adalah bahan yang dipakai bab Teorema Kelengkapan untuk menunjukkan bahwa setiap konsekuensi semantik juga terturunkan."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang keterturunan dan kuantor dalam tablo: kalimat pembuka tentang kebutuhan teorema kelengkapan, teorema generalisasi kuat beserta buktinya yang mengganti satu asumsi dan menyisipkan satu baris, serta proposisi tentang $\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$ dan $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$ dengan tablo tiga baris. Sesudahnya ada catatan tambahan yang ditandai: mengapa kedua syarat teorema perlu, contoh lengkap, pergeseran nomor baris, kesetaraan dua arah, jebakan dari ada ke sebuah nama, padanan di sistem lain, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Keterturunan dan Kuantor",
+        "body": "Teorema kelengkapan juga membutuhkan bahwa aturan-aturan tablo menghasilkan fakta-fakta tentang $\\vdash$ yang ditegakkan di bagian ini."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema (Generalisasi Kuat)",
+        "body": "Bila $c$ adalah konstanta yang tidak muncul di $\\Gamma$ maupun di $\\varphi(x)$, dan $\\Gamma \\vdash \\varphi(c)$, maka $\\Gamma \\vdash \\forall x\\,\\varphi(x)$.",
+        "formula": "c \\notin \\Gamma, \\; c \\notin \\varphi(x), \\; \\Gamma \\vdash \\varphi(c) \\;\\Longrightarrow\\; \\Gamma \\vdash \\forall x\\,\\varphi(x)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti Teorema",
+        "body": "Andaikan $\\Gamma \\vdash \\varphi(c)$, yaitu ada $\\psi_1, \\dots, \\psi_n \\in \\Gamma$ dan sebuah tablo tertutup untuk $\\{\\mathbb{F}\\,\\varphi(c), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$. Kita harus menunjukkan bahwa ada juga tablo tertutup untuk $\\{\\mathbb{F}\\,\\forall x\\,\\varphi(x), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n\\}$.\nAmbil tablo tertutup itu, ganti asumsi pertamanya dengan $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$, dan sisipkan $\\mathbb{F}\\,\\varphi(c)$ sesudah asumsi-asumsi.",
+        "formula": "\\begin{array}{l} \\mathbb{F}\\,\\varphi(c) \\\\ \\mathbb{T}\\,\\psi_1 \\\\ \\;\\vdots \\\\ \\mathbb{T}\\,\\psi_n \\\\ \\;\\vdots \\end{array} \\qquad\\qquad \\begin{array}{l} \\mathbb{F}\\,\\forall x\\,\\varphi(x) \\\\ \\mathbb{T}\\,\\psi_1 \\\\ \\;\\vdots \\\\ \\mathbb{T}\\,\\psi_n \\\\ \\mathbb{F}\\,\\varphi(c) \\\\ \\;\\vdots \\end{array}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti Teorema, Lanjutan",
+        "body": "Tablo itu masih tertutup, karena semua kalimat yang sebelumnya tersedia sebagai asumsi masih tersedia di puncak tablo. Baris yang disisipkan adalah hasil penerapan $\\mathbb{F}{\\forall}$ yang benar, karena konstanta $c$ tidak muncul di $\\psi_1, \\dots, \\psi_n$ maupun di $\\forall x\\,\\varphi(x)$, artinya tidak muncul di atas baris sisipan pada tablo baru."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi",
+        "body": "1. $\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$.\n2. $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$.",
+        "formula": "\\varphi(t) \\vdash \\exists x\\,\\varphi(x), \\qquad \\forall x\\,\\varphi(x) \\vdash \\varphi(t)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti Proposisi, Bagian 1",
+        "body": "Sebuah tablo tertutup untuk $\\mathbb{F}\\,\\exists x\\,\\varphi(x), \\mathbb{T}\\,\\varphi(t)$ adalah:",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\exists x\\,\\varphi(x) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\varphi(t) & \\text{Asumsi} \\\\ 3. & \\mathbb{F}\\,\\varphi(t) & \\mathbb{F}{\\exists}\\;1 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti Proposisi, Bagian 2",
+        "body": "Sebuah tablo tertutup untuk $\\mathbb{F}\\,\\varphi(t), \\mathbb{T}\\,\\forall x\\,\\varphi(x)$ adalah:",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\varphi(t) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,\\varphi(x) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\varphi(t) & \\mathbb{T}{\\forall}\\;2 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengingat Aturan Kuantor",
+        "body": "Dari bagian Aturan Kuantor: pada $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$, $t$ boleh term tertutup apa saja. Pada $\\mathbb{F}{\\forall}$ dan $\\mathbb{T}{\\exists}$, konstanta $a$ tidak boleh muncul di cabang di atas inferensi itu; $a$ disebut variabel eigen, dan syaratnya syarat variabel eigen. Kedua tablo proposisi hanya memakai aturan yang bebas memilih term. Bukti teorema memakai $\\mathbb{F}{\\forall}$, yang terikat syarat."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Tablo Baru Tetap Tertutup",
+        "body": "Setiap langkah lama memakai baris-baris di atasnya, dan semuanya masih ada: $\\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n$ tetap asumsi, dan $\\mathbb{F}\\,\\varphi(c)$ kini baris sisipan di atas semua langkah lama. Setiap cabang yang dulu memuat $\\mathbb{T}\\,\\chi$ dan $\\mathbb{F}\\,\\chi$ masih memuat keduanya. Langkah lama dengan $\\mathbb{F}{\\forall}$ atau $\\mathbb{T}{\\exists}$ tetap memenuhi syarat variabel eigen, karena satu-satunya kalimat yang bertambah di atasnya, $\\forall x\\,\\varphi(x)$, hanya memuat konstanta yang sudah ada di $\\varphi(c)$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Nomor Baris Bergeser",
+        "body": "Catatan di luar naskah. Karena satu baris disisipkan sesudah $n + 1$ asumsi, baris lama bernomor $k > n + 1$ menjadi baris $k + 1$, dan rujukan ke asumsi lama $\\mathbb{F}\\,\\varphi(c)$, dulu baris 1, kini menunjuk baris sisipan bernomor $n + 2$. Hanya nomor yang berubah.",
+        "formula": "k \\mapsto k + 1 \\;(k > n + 1), \\qquad 1 \\mapsto n + 2"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Dari Q(c) ke ∀x Q(x)",
+        "body": "Contoh di luar naskah. Untuk $\\Gamma = \\{\\forall x\\,(P(x) \\to Q(x)), \\forall x\\,P(x)\\}$, tablo tertutup untuk $\\mathbb{F}\\,Q(c)$ bersama kedua premis memakai $\\mathbb{T}{\\forall}$ dengan $c$ dua kali, lalu $\\mathbb{T}{\\to}$. Karena $c$ tidak muncul di $\\Gamma$ maupun $Q(x)$, tukar-dan-sisip menghasilkan tablo tertutup untuk $\\mathbb{F}\\,\\forall x\\,Q(x)$ di bawah ini, jadi $\\Gamma \\vdash \\forall x\\,Q(x)$.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,\\forall x\\,Q(x) & \\text{Asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,(P(x) \\to Q(x)) & \\text{Asumsi} \\\\ 3. & \\mathbb{T}\\,\\forall x\\,P(x) & \\text{Asumsi} \\\\ 4. & \\mathbb{F}\\,Q(c) & \\mathbb{F}{\\forall}\\;1 \\\\ 5. & \\mathbb{T}\\,P(c) \\to Q(c) & \\mathbb{T}{\\forall}\\;2 \\\\ 6. & \\mathbb{T}\\,P(c) & \\mathbb{T}{\\forall}\\;3 \\\\ 7. & \\mathbb{F}\\,P(c) \\;\\otimes \\quad \\big| \\quad \\mathbb{T}\\,Q(c) \\;\\otimes & \\mathbb{T}{\\to}\\;5 \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Bila c Muncul di Γ",
+        "body": "Untuk $\\Gamma = \\{P(c)\\}$, jelas $\\Gamma \\vdash P(c)$, tetapi $\\forall x\\,P(x)$ bukan konsekuensi semantik dari $P(c)$: ambil struktur dua benda dengan $P$ benar hanya untuk benda yang ditunjuk $c$. Menurut bagian Kesehatan, $\\Gamma \\nvdash \\forall x\\,P(x)$. Bukti teorema patah karena sisipan $\\mathbb{F}\\,P(c)$ di bawah $\\mathbb{T}\\,P(c)$ bukan penerapan $\\mathbb{F}{\\forall}$ yang sah.",
+        "formula": "\\{P(c)\\} \\vdash P(c), \\qquad \\{P(c)\\} \\nvdash \\forall x\\,P(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Bila c Muncul di φ(x)",
+        "body": "Untuk $\\Gamma = \\{\\forall x\\,R(x, x)\\}$, $\\mathbb{T}{\\forall}$ dengan term $c$ memberi $\\Gamma \\vdash R(c, c)$. Bila $\\varphi(x) = R(x, c)$, maka $\\varphi(c) = R(c, c)$, tetapi $\\forall x\\,R(x, c)$ bukan konsekuensi semantik dari $\\Gamma$: ambil struktur dua benda dengan $R$ hanya berisi pasangan $(d, d)$ untuk setiap benda $d$. Sisipan $\\mathbb{F}\\,R(c, c)$ dari $\\mathbb{F}\\,\\forall x\\,R(x, c)$ terlarang karena $c$ muncul di baris puncak itu sendiri, sesuai peringatan di bagian Aturan Kuantor.",
+        "formula": "\\{\\forall x\\,R(x, x)\\} \\vdash R(c, c), \\qquad \\{\\forall x\\,R(x, x)\\} \\nvdash \\forall x\\,R(x, c)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Semua dan Nama Asing, Dua Arah",
+        "body": "Bila $c$ tidak muncul di $\\Gamma$ maupun $\\varphi(x)$, maka $\\Gamma \\vdash \\forall x\\,\\varphi(x)$ jika dan hanya jika $\\Gamma \\vdash \\varphi(c)$. Dari kanan ke kiri adalah teorema. Dari kiri ke kanan, proposisi bagian 2 dengan $t = c$ memberi $\\forall x\\,\\varphi(x) \\vdash \\varphi(c)$, dan transitivitas memberi $\\Gamma \\vdash \\varphi(c)$; arah ini tidak butuh syarat apa pun.",
+        "formula": "\\Gamma \\vdash \\forall x\\,\\varphi(x) \\iff \\Gamma \\vdash \\varphi(c)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Dari Ada ke Sebuah Nama",
+        "body": "Proposisi bagian 1 naik dari contoh ke ada, tetapi tidak ada jalan turun dari ada ke nama tertentu: $\\exists x\\,P(x) \\nvdash P(c)$ secara umum. Di tablo, $\\mathbb{T}{\\exists}$ hanya memberi nama segar $d$, dan cabang dengan $\\mathbb{F}\\,P(c)$ serta $\\mathbb{T}\\,P(d)$ tidak tertutup. Nama segar itu tetap berguna untuk menurunkan kalimat yang tidak menyebutnya, misalnya $\\exists x\\,(P(x) \\land Q(x)) \\vdash \\exists x\\,P(x)$.",
+        "formula": "\\exists x\\,P(x) \\nvdash P(c)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Padanan di Sistem Lain",
+        "body": "Bab Kalkulus Sekuen Orde Pertama dan Deduksi Alami Orde Pertama memuat bagian sejajar dengan teorema generalisasi kuat yang sama. Di sana teorema itu bersandar pada aturan $\\forall$ di sisi kanan sekuen atau aturan $\\forall\\mathrm{Intro}$, yang sama-sama memakai syarat variabel eigen. Di tablo, membantah $\\forall$ dengan $\\mathbb{F}{\\forall}$ memegang peran itu."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Dari Semua ke Ada",
+        "body": "Latihan di luar naskah. Tunjukkan $\\forall x\\,\\varphi(x) \\vdash \\exists x\\,\\varphi(x)$ tanpa tablo baru.\nJawaban: pilih konstanta $a$. Proposisi bagian 2 memberi $\\forall x\\,\\varphi(x) \\vdash \\varphi(a)$, proposisi bagian 1 memberi $\\varphi(a) \\vdash \\exists x\\,\\varphi(x)$, dan transitivitas dari bagian Gagasan Teori Bukti menggabungkannya.",
+        "formula": "\\forall x\\,\\varphi(x) \\vdash \\varphi(a), \\quad \\varphi(a) \\vdash \\exists x\\,\\varphi(x) \\;\\Longrightarrow\\; \\forall x\\,\\varphi(x) \\vdash \\exists x\\,\\varphi(x)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Mengangkat Separuh Kalimat “Dan”",
+        "body": "Latihan di luar naskah. Tunjukkan $\\forall x\\,(\\varphi(x) \\land \\psi(x)) \\vdash \\forall x\\,\\varphi(x)$.\nJawaban: pilih $c$ yang tidak muncul di premis maupun di $\\varphi(x)$. Proposisi bagian 2 memberi $\\forall x\\,(\\varphi(x) \\land \\psi(x)) \\vdash \\varphi(c) \\land \\psi(c)$. Bagian Keterturunan dan Penghubung memberi $\\varphi(c) \\land \\psi(c) \\vdash \\varphi(c)$. Transitivitas memberi $\\forall x\\,(\\varphi(x) \\land \\psi(x)) \\vdash \\varphi(c)$, dan teorema generalisasi kuat mengangkatnya.",
+        "formula": "\\forall x\\,(\\varphi(x) \\land \\psi(x)) \\vdash \\varphi(c) \\;\\Longrightarrow\\; \\forall x\\,(\\varphi(x) \\land \\psi(x)) \\vdash \\forall x\\,\\varphi(x)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Memilih Nama yang Salah",
+        "body": "Latihan di luar naskah. Pada Latihan 2, mengapa langkah terakhir gagal bila kita memilih konstanta yang muncul di $\\psi(x)$, misalnya $\\psi(x) = R(x, c)$?\nJawaban: maka $c$ muncul di premis $\\forall x\\,(\\varphi(x) \\land R(x, c))$, dan syarat teorema dilanggar. Pilihlah konstanta lain yang tidak muncul di premis maupun di $\\varphi(x)$; dengan anggapan lazim bahwa bahasanya punya tak hingga banyak konstanta, pilihan seperti itu selalu ada."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Si Polan di Repong Damar",
+        "body": "Di repong damar dekat Krui, Buku Aturan Repong koperasi berperan sebagai $\\Gamma$, dan klaim bahwa semua pohon diistirahatkan sesudah panen berperan sebagai $\\forall x\\,Q(x)$. Meli memilih pohon berlabel polos yang tidak disebut buku aturan maupun klaim, menamainya Si Polan ($c$), dan menunjukkan $\\Gamma \\vdash Q(c)$. Dengan mengganti puncak lembarnya dan menyisipkan baris tentang Si Polan di bawah aturan, ia mendapat $\\Gamma \\vdash \\forall x\\,Q(x)$. Pohon 17, yang punya aturan khusus, tidak boleh dipakai sebagai Si Polan.",
+        "formula": "c = \\text{Si Polan}: \\quad \\Gamma \\vdash Q(c) \\;\\Longrightarrow\\; \\Gamma \\vdash \\forall x\\,Q(x)"
+      }
+    ],
+    "rawLatexSnippet": "\\olfileid{fol}{tab}{qpr}\n\\olsection{\\usetoken{S}{derivability} and the Quantifiers}\n\n\\begin{explain}\n  The completeness theorem also requires that the tableaux rules yield\n  the facts about~$\\Proves$ established in this section.\n\\end{explain}\n\n\\begin{thm}\n\\ollabel{thm:strong-generalization} If $c$ is a constant not occurring\nin $\\Gamma$ or~$!A(x)$ and $\\Gamma \\Proves !A(c)$, then $\\Gamma\n\\Proves \\lforall[x][!A(x)]$.\n\\end{thm}\n\n\\begin{proof}\nSuppose $\\Gamma \\Proves !A(c)$, i.e., there are $!B_1$, \\dots, $!B_n\n\\in \\Gamma$ and a closed !!{tableau} for\n\\begin{align*}\n\\{ \\sFmla{\\False}{!A(c)}, &\n\\sFmla{\\True}{!B_1}, \\dots, \\sFmla{\\True}{!B_n} \\}.\n\\intertext{We have to show that there is also a closed !!{tableau} for}\n\\{ \\sFmla{\\False}{\\lforall[x][!A(x)]}, &\n\\sFmla{\\True}{!B_1}, \\dots, \\sFmla{\\True}{!B_n} \\}.\n\\end{align*}\nTake the closed !!{tableau} and replace the first assumption with\n$\\sFmla{\\False}{\\lforall[x][!A(x)]}$, and insert\n$\\sFmla{\\False}{!A(c)}$ after the assumptions.\n[...]\nThe tableau is still closed, since all !!{sentence}s available as\nassumptions before are still available at the top of the\n!!{tableau}. The inserted line is the result of a correct application\nof $\\TRule{\\False}{\\lforall}$, since the !!{constant}~$c$ does not\noccur in $!B_1$, \\dots, $!B_n$ or $\\lforall[x][!A(x)]$, i.e., it does\nnot occur above the inserted line in the new !!{tableau}.\n\\end{proof}\n\n\\begin{prop}\n\\ollabel{prop:provability-quantifiers}\n\\begin{tagenumerate}{prvEx,prvAll}\n\\tagitem{prvEx}{$!A(t) \\Proves \\lexists[x][!A(x)]$.}{}\n\\tagitem{prvAll}{$\\lforall[x][!A(x)] \\Proves !A(t)$.}{}\n\\end{tagenumerate}\n\\end{prop}\n\n\\begin{proof}\n\\begin{tagenumerate}{prvEx,prvAll}\n\\tagitem{prvEx}{A closed !!{tableau} for\n  $\\sFmla{\\False}{\\lexists[x][!A(x)]}, \\sFmla{\\True}{!A(t)}$ is:\n  \\begin{oltableau}\n    [\\sFmla{\\False}{\\lexists[x][\\formula{A}(x)]}, just = \\TAss\n      [\\sFmla{\\True}{\\formula{A}(t)}, just = \\TAss\n        [\\sFmla{\\False}{\\formula{A}(t)}, just = {\\TRule{\\False}{\\lexists}[1]}, close]]]\n    \\end{oltableau}}{}\n\\tagitem{prvAll}{A closed !!{tableau} for\n  $\\sFmla{\\False}{\\formula{A}(t)}, \\sFmla{\\True}{\\lforall[x][!A(x)]}$ is:\n  \\begin{oltableau}\n    [\\sFmla{\\False}{\\formula{A}(t)}, just = \\TAss\n      [\\sFmla{\\True}{\\lforall[x][\\formula{A}(x)]}, just = \\TAss\n        [\\sFmla{\\True}{\\formula{A}(t)}, just = {\\TRule{\\True}{\\lforall}[2]}, close]]]\n    \\end{oltableau}}{}\n\\end{tagenumerate}\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Why This Section",
+        "text": "The completeness theorem also requires that the tableaux rules yield the facts about derivability established in this section."
+      },
+      {
+        "heading": "Strong Generalization",
+        "text": "If $c$ is a constant not occurring in $\\Gamma$ or $\\varphi(x)$ and $\\Gamma \\vdash \\varphi(c)$, then $\\Gamma \\vdash \\forall x\\,\\varphi(x)$.",
+        "formula": "c \\notin \\Gamma, \\varphi(x), \\;\\; \\Gamma \\vdash \\varphi(c) \\;\\Rightarrow\\; \\Gamma \\vdash \\forall x\\,\\varphi(x)"
+      },
+      {
+        "heading": "The Proof",
+        "text": "Replace the first assumption of the closed tableau for $\\mathbb{F}\\,\\varphi(c), \\mathbb{T}\\,\\psi_1, \\dots, \\mathbb{T}\\,\\psi_n$ by $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$ and insert $\\mathbb{F}\\,\\varphi(c)$ after the assumptions. The tableau stays closed, and the inserted line is a correct application of the $\\mathbb{F}\\forall$ rule because $c$ does not occur above it."
+      },
+      {
+        "heading": "Instances and Witnesses",
+        "text": "$\\varphi(t) \\vdash \\exists x\\,\\varphi(x)$ and $\\forall x\\,\\varphi(x) \\vdash \\varphi(t)$, each shown by a three-line closed tableau using the $\\mathbb{F}\\exists$ and $\\mathbb{T}\\forall$ rules respectively.",
+        "formula": "\\varphi(t) \\vdash \\exists x\\,\\varphi(x), \\qquad \\forall x\\,\\varphi(x) \\vdash \\varphi(t)"
+      }
+    ]
+  }
+}

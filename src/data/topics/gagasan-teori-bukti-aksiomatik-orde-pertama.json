@@ -1,0 +1,1468 @@
+{
+  "sectionId": "fol-axd-ptn",
+  "slug": "gagasan-teori-bukti-aksiomatik-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "derivasi-aksiomatik-orde-pertama",
+  "title": "Bilah Berlapis dari Kitab Danau",
+  "originalTitle": "Proof-Theoretic Notions",
+  "texPath": "content/first-order-logic/axiomatic-deduction/proof-theoretic-notions.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/axiomatic-deduction/proof-theoretic-notions.tex",
+  "concepts": [
+    {
+      "id": "fptn-two-families",
+      "kind": "Penjelasan",
+      "label": "Dua Keluarga Gagasan, Versi Orde Pertama",
+      "formula": "\\vDash \\varphi \\;\\leftrightsquigarrow\\; \\vdash \\varphi, \\qquad \\Gamma \\vDash \\varphi \\;\\leftrightsquigarrow\\; \\Gamma \\vdash \\varphi, \\qquad \\Gamma \\text{ terpenuhkan} \\;\\leftrightsquigarrow\\; \\Gamma \\nvdash \\bot",
+      "summary": "Di bab Sintaks dan Semantik Orde Pertama kita punya tiga gagasan semantik: validitas, konsekuensi semantik, dan keterpenuhan. Semuanya didefinisikan lewat terpenuhinya kalimat dalam struktur. Topik ini mendefinisikan pasangannya di pihak bukti: teorema, keterturunan, dan konsistensi. Gagasan bukti tidak bertanya tentang struktur mana pun; ia hanya bertanya apakah ada derivasi.",
+      "connectionNote": "Bu Hasna memeriksa kalimat dengan menyelam ke danau dan membayangkan setiap danau yang mungkin. Pak Lamba hanya bertanya satu hal: adakah bilahnya?"
+    },
+    {
+      "id": "fptn-coincide",
+      "kind": "Penjelasan",
+      "label": "Penemuan Penting: Keduanya Bertepatan",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\Longleftrightarrow\\; \\Gamma \\vDash \\varphi \\qquad (\\text{kesehatan dan kelengkapan})",
+      "summary": "Naskah menyebut sebuah penemuan penting: gagasan bukti dan gagasan semantik ternyata bertepatan. Itulah isi teorema kesehatan dan teorema kelengkapan. Untuk logika orde pertama, kelengkapan adalah hasil Gödel tahun 1929. Di topik ini kita belum memakai kenyataan itu. Semua sifat di sini dibuktikan dari bentuk derivasi saja.",
+      "connectionNote": "Bu Hasna yakin setiap bilah Pak Lamba berakhir pada kalimat yang benar di setiap danau. Pak Lamba hanya berkata: membuktikannya urusan bab lain."
+    },
+    {
+      "id": "fptn-system-recall",
+      "kind": "Penjelasan",
+      "label": "Mengingat Kembali: Sistem Aksiomatik Orde Pertama",
+      "formula": "\\text{aksioma: 14 pola penghubung} + \\forall x\\, \\varphi(x) \\to \\varphi(t) + \\varphi(t) \\to \\exists x\\, \\varphi(x); \\qquad \\text{aturan: MP} + \\text{QR}",
+      "summary": "Derivasi dari $\\Gamma$ adalah barisan berhingga yang setiap barisnya anggota $\\Gamma$, aksioma, atau hasil aturan inferensi dari baris sebelumnya. Di orde pertama, aksiomanya adalah keempat belas pola untuk penghubung ditambah dua aksioma kuantor untuk setiap term tertutup $t$. Aturannya modus ponens (MP) dan aturan kuantor QR, yang punya syarat tentang konstanta $a$.",
+      "connectionNote": "Landasan, mesin tempa di Rakit Katalog, hanya mau menempa satu lapis bila lapis itu dari Kitab, dari cetakan baku, lahir dari dua lapis sebelumnya, atau diketuk panjang dengan cap Si Anu."
+    },
+    {
+      "id": "fptn-qr-recall",
+      "kind": "Penjelasan",
+      "label": "Aturan QR dan Syarat Konstantanya",
+      "formula": "\\dfrac{\\psi \\to \\varphi(a)}{\\psi \\to \\forall x\\, \\varphi(x)}\\;\\text{QR} \\qquad \\dfrac{\\varphi(a) \\to \\psi}{\\exists x\\, \\varphi(x) \\to \\psi}\\;\\text{QR} \\qquad a \\text{ tidak muncul di } \\Gamma, \\psi, \\text{ maupun } \\varphi(x)",
+      "summary": "QR membolehkan langkah dari $\\psi \\to \\varphi(a)$ ke $\\psi \\to \\forall x\\, \\varphi(x)$, dan dari $\\varphi(a) \\to \\psi$ ke $\\exists x\\, \\varphi(x) \\to \\psi$, asalkan konstanta $a$ tidak muncul di $\\Gamma$, di $\\psi$, maupun di $\\varphi(x)$. Perhatikan bahwa syarat ini menyebut $\\Gamma$. Inilah yang baru di orde pertama, dan inilah yang membuat dua bukti di topik ini perlu dibaca lebih teliti. Syarat tentang $\\varphi(x)$ tidak ditulis secara eksplisit di naskah, tetapi diperlukan agar aturan sehat.",
+      "connectionNote": "Cap Si Anu hanya boleh dipakai bila nama Si Anu tak tertulis di halaman Kitab mana pun dan tak disebut di syarat lapis itu."
+    },
+    {
+      "id": "fptn-defn-derivable",
+      "kind": "Definisi",
+      "label": "Keterturunan",
+      "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada derivasi dari } \\Gamma \\text{ yang berakhir pada } \\varphi",
+      "summary": "Formula $\\varphi$ terturunkan dari $\\Gamma$, ditulis $\\Gamma \\vdash \\varphi$, bila ada derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$. Contoh orde pertama: dari $\\Gamma = \\{\\forall x\\, (D(x) \\to T(x)),\\; D(l)\\}$ kita mendapat $\\Gamma \\vdash T(l)$ lewat lima baris, dengan aksioma kuantor $\\forall x\\, (D(x) \\to T(x)) \\to (D(l) \\to T(l))$ dan dua kali MP.",
+      "connectionNote": "Dari halaman Kitab “setiap makhluk danau tahan air besi” dan “Lino hidup di danau”, Landasan menempa lima lapis dan lentera apung bertanda “Lino tahan air besi” menyala."
+    },
+    {
+      "id": "fptn-defn-theorem",
+      "kind": "Definisi",
+      "label": "Teorema",
+      "formula": "\\vdash \\varphi \\iff \\emptyset \\vdash \\varphi; \\qquad \\nvdash \\varphi \\iff \\text{tidak ada derivasi } \\varphi \\text{ dari } \\emptyset",
+      "summary": "Formula $\\varphi$ teorema bila ada derivasi $\\varphi$ dari himpunan kosong. Kita menulis $\\vdash \\varphi$ bila $\\varphi$ teorema dan $\\nvdash \\varphi$ bila bukan. Teorema adalah pasangan bukti dari kalimat valid, yaitu kalimat yang benar di setiap struktur.",
+      "connectionNote": "Pada malam Kitab Danau dikunci di peti, beberapa lentera apung tetap menyala. Bilahnya tak memakai satu halaman Kitab pun."
+    },
+    {
+      "id": "fptn-ex-theorems",
+      "kind": "Contoh",
+      "label": "Teorema yang Memakai Kuantor",
+      "formula": "\\vdash \\forall x\\, D(x) \\to D(l) \\;\\; (\\text{1 baris}); \\qquad \\vdash \\forall x\\, (D(x) \\to D(x)) \\;\\; (\\text{10 baris, dengan QR})",
+      "summary": "Setiap aksioma teorema, jadi $\\vdash \\forall x\\, D(x) \\to D(l)$ dalam satu baris (aksioma kuantor pertama). Contoh yang lebih menarik, di luar teks bagian ini: $\\vdash \\forall x\\, (D(x) \\to D(x))$. Turunkan $D(a) \\to D(a)$ dalam lima baris seperti di bagian Contoh Derivasi, ubah menjadi $\\top \\to (D(a) \\to D(a))$, pakai QR untuk mendapat $\\top \\to \\forall x\\, (D(x) \\to D(x))$, lalu MP dengan aksioma $\\top$. Syarat QR terpenuhi karena $a$ tidak muncul di $\\emptyset$ maupun di $\\top$.",
+      "connectionNote": "Lentera “semua yang hidup di danau hidup di danau” menyala tanpa Kitab, berkat sepuluh lapis dan satu ketukan panjang dengan cap Si Anu."
+    },
+    {
+      "id": "fptn-defn-consistent",
+      "kind": "Definisi",
+      "label": "Konsistensi",
+      "formula": "\\Gamma \\text{ konsisten} \\iff \\Gamma \\nvdash \\bot; \\qquad \\Gamma \\text{ tak konsisten} \\iff \\Gamma \\vdash \\bot",
+      "summary": "Himpunan $\\Gamma$ konsisten jika dan hanya jika $\\Gamma \\nvdash \\bot$; bila tidak, ia tak konsisten. Di orde pertama, $\\Gamma$ sering berupa sebuah teori, misalnya aksioma-aksioma tentang bilangan atau tentang makhluk sebuah danau. Teori yang konsisten tak pernah menurunkan kemustahilan. Pasangan semantiknya adalah keterpenuhan: ada struktur yang membuat semua anggota $\\Gamma$ benar.",
+      "connectionNote": "Di titik terdalam Danau Matano mengapung Lentera Retak berwarna soga. Kitab Danau dianggap sehat selama tak ada bilah yang berakhir padanya."
+    },
+    {
+      "id": "fptn-ex-inconsistent",
+      "kind": "Contoh",
+      "label": "Teori Danau yang Saling Membantah",
+      "formula": "\\{\\forall x\\, (D(x) \\to T(x)),\\; D(l),\\; \\lnot T(l)\\} \\vdash \\bot \\quad (9 \\text{ baris})",
+      "summary": "Pengayaan di luar teks bagian ini. Teori $\\{\\forall x\\, (D(x) \\to T(x)), D(l), \\lnot T(l)\\}$ tak konsisten. Lima baris pertama menurunkan $T(l)$. Lalu tulis premis $\\lnot T(l)$, aksioma $\\lnot T(l) \\to (T(l) \\to \\bot)$ dari pola $\\lnot \\varphi \\to (\\varphi \\to \\psi)$, dan dua kali MP memberi $T(l) \\to \\bot$ lalu $\\bot$.",
+      "connectionNote": "Satu halaman salah catat, “Lino tidak tahan air besi”, cukup untuk membuat Lentera Retak menyala pada lapis kesembilan."
+    },
+    {
+      "id": "fptn-reflexivity",
+      "kind": "Proposisi",
+      "label": "Refleksivitas",
+      "formula": "\\varphi \\in \\Gamma \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi",
+      "summary": "Bila $\\varphi \\in \\Gamma$, maka $\\Gamma \\vdash \\varphi$. Buktinya: formula $\\varphi$ sendirian sudah derivasi $\\varphi$ dari $\\Gamma$. Di orde pertama tak ada yang berubah, karena derivasi satu baris ini tidak memakai QR sama sekali.",
+      "connectionNote": "Untuk lentera yang kalimatnya tertulis di Kitab, Landasan cukup menempa satu lapis: halaman Kitab itu sendiri."
+    },
+    {
+      "id": "fptn-monotonicity",
+      "kind": "Proposisi",
+      "label": "Monotonisitas",
+      "formula": "\\Gamma \\subseteq \\Delta, \\;\\; \\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Delta \\vdash \\varphi",
+      "summary": "Bila $\\Gamma \\subseteq \\Delta$ dan $\\Gamma \\vdash \\varphi$, maka $\\Delta \\vdash \\varphi$. Bukti naskah: setiap derivasi $\\varphi$ dari $\\Gamma$ juga derivasi $\\varphi$ dari $\\Delta$. Untuk baris premis, aksioma, dan MP, ini jelas. Untuk baris QR, lihat catatan berikutnya.",
+      "connectionNote": "Halaman baru yang ditambahkan Bu Hasna ke Kitab tidak memadamkan lentera yang sudah menyala, asal cap Si Anu di bilah lama tetap tak tertulis di Kitab."
+    },
+    {
+      "id": "fptn-qr-caveat",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Konstanta QR yang Tak Lagi Segar",
+      "formula": "\\emptyset \\vdash \\forall x\\, (D(x) \\to D(x)) \\text{ lewat } a; \\quad \\Delta = \\{E(a)\\}: \\text{ ganti } a \\text{ dengan } b \\text{ segar}",
+      "summary": "Pengayaan di luar naskah. Syarat QR berbunyi: $a$ tidak muncul di $\\Gamma$. Bila $\\Gamma \\subseteq \\Delta$ dan $a$ muncul di $\\Delta$, baris QR itu tidak lagi sah sebagai langkah derivasi dari $\\Delta$. Perbaikan yang lazim: ganti $a$ di seluruh derivasi dengan konstanta $b$ yang belum muncul di mana pun, asal masih ada konstanta seperti itu. Untuk contoh kita, hasilnya derivasi sah dari $\\Delta$. Naskah tidak membahas hal ini, dan kasus umumnya, misalnya bila $a$ juga muncul di kesimpulan, perlu argumen yang lebih teliti.",
+      "connectionNote": "Saat Bu Hasna mencatat seekor keong bernama Si Anu, Ifa menempa ulang bilah lama dengan cap Si Polan."
+    },
+    {
+      "id": "fptn-transitivity",
+      "kind": "Proposisi",
+      "label": "Transitivitas",
+      "formula": "\\Gamma \\vdash \\varphi, \\;\\; \\{\\varphi\\} \\cup \\Delta \\vdash \\psi \\;\\Longrightarrow\\; \\Gamma \\cup \\Delta \\vdash \\psi",
+      "summary": "Bila $\\Gamma \\vdash \\varphi$ dan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, maka $\\Gamma \\cup \\Delta \\vdash \\psi$. Bukti naskah: tulis derivasi $\\varphi_1, \\dots, \\varphi_k = \\varphi$ dari $\\Gamma$, lalu derivasi $\\psi_1, \\dots, \\psi_l = \\psi$ dari $\\{\\varphi\\} \\cup \\Delta$ di bawahnya. Setiap baris $\\psi_i = \\varphi$ kini dibenarkan oleh aturan yang membenarkan $\\varphi_k$. Contoh: dari $\\Gamma \\vdash T(l)$ dan $\\{T(l)\\} \\vdash \\exists x\\, T(x)$ didapat $\\Gamma \\vdash \\exists x\\, T(x)$.",
+      "connectionNote": "Ifa mengelas ujung bilahnya, yang berakhir pada “Lino tahan air besi”, ke pangkal bilah kedua yang memakai kalimat itu sebagai halaman Kitab."
+    },
+    {
+      "id": "fptn-corollaries",
+      "kind": "Penjelasan",
+      "label": "Dua Akibat Transitivitas",
+      "formula": "\\Gamma \\vdash \\varphi, \\; \\varphi \\vdash \\psi \\Rightarrow \\Gamma \\vdash \\psi; \\qquad \\varphi_1, \\dots, \\varphi_n \\vdash \\psi, \\; \\Gamma \\vdash \\varphi_i \\text{ untuk setiap } i \\Rightarrow \\Gamma \\vdash \\psi",
+      "summary": "Naskah mencatat dua akibat. Pertama, bila $\\Gamma \\vdash \\varphi$ dan $\\varphi \\vdash \\psi$, maka $\\Gamma \\vdash \\psi$; ini kasus $\\Delta = \\emptyset$. Kedua, bila $\\varphi_1, \\dots, \\varphi_n \\vdash \\psi$ dan $\\Gamma \\vdash \\varphi_i$ untuk setiap $i$, maka $\\Gamma \\vdash \\psi$. Hasil yang sudah terturunkan boleh dipakai sebagai bahan derivasi baru.",
+      "connectionNote": "Bilah-bilah dari beberapa penempa bisa dilas berderet, asal bilah terakhir hanya meminjam kalimat yang sudah diakhiri bilah sebelumnya."
+    },
+    {
+      "id": "fptn-explosion",
+      "kind": "Proposisi",
+      "label": "Tak Konsisten Berarti Segalanya Terturunkan",
+      "formula": "\\Gamma \\text{ tak konsisten} \\iff \\Gamma \\vdash \\varphi \\text{ untuk setiap } \\varphi",
+      "summary": "$\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap formula $\\varphi$. Naskah menjadikannya latihan; jawaban berikut bukan teks naskah. Bila $\\Gamma \\vdash \\bot$, tambahkan aksioma $\\bot \\to \\varphi$ dan satu MP. Ini berlaku juga untuk kalimat berkuantor yang tak ada hubungannya dengan $\\Gamma$, misalnya $\\forall x\\, U(x)$, “semua makhluk berwarna ungu”. Sebaliknya, bila setiap formula terturunkan, $\\bot$ pun terturunkan.",
+      "connectionNote": "Begitu Lentera Retak menyala, lentera “semua makhluk danau berwarna ungu” ikut menyala hanya dengan dua lapis tambahan."
+    },
+    {
+      "id": "fptn-compact-1",
+      "kind": "Proposisi",
+      "label": "Kekompakan, Bagian Pertama",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\text{ada } \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga dengan } \\Gamma_0 \\vdash \\varphi",
+      "summary": "Bila $\\Gamma \\vdash \\varphi$, ada $\\Gamma_0 \\subseteq \\Gamma$ yang berhingga dengan $\\Gamma_0 \\vdash \\varphi$. Bukti naskah: derivasinya barisan berhingga, dan setiap barisnya aksioma logika, anggota $\\Gamma$, atau hasil aturan. Ambil $\\Gamma_0$ berisi baris-baris yang anggota $\\Gamma$. Arah ini aman untuk QR: bila $a$ tidak muncul di $\\Gamma$, ia juga tidak muncul di $\\Gamma_0$.",
+      "connectionNote": "Kitab Danau bertambah satu halaman setiap kali ada makhluk baru dicincin, tanpa akhir. Bilah untuk satu lentera tetap hanya meminjam dua halaman."
+    },
+    {
+      "id": "fptn-compact-2",
+      "kind": "Proposisi",
+      "label": "Kekompakan, Bagian Kedua",
+      "formula": "\\text{setiap } \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga konsisten} \\;\\Longrightarrow\\; \\Gamma \\text{ konsisten}",
+      "summary": "Bila setiap himpunan bagian berhingga dari $\\Gamma$ konsisten, maka $\\Gamma$ konsisten. Ini kontraposisi bagian pertama untuk $\\varphi \\equiv \\bot$. Di orde pertama, hasil ini sangat berguna untuk teori yang aksiomanya tak terhingga banyak, misalnya aritmetika Peano dengan skema induksinya.",
+      "connectionNote": "Bila setiap bundel halaman Kitab yang bisa dipegang tangan tak pernah menyalakan Lentera Retak, seluruh Kitab yang tak berujung pun takkan menyalakannya."
+    },
+    {
+      "id": "fptn-nonderivable",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Menunjukkan Tak Terturunkan",
+      "formula": "\\Gamma \\vdash \\varphi: \\text{ cukup satu derivasi}; \\qquad \\Gamma \\nvdash \\varphi: \\text{ semua derivasi harus dikecualikan}",
+      "summary": "Pengayaan di luar naskah. Untuk $\\Gamma \\vdash \\varphi$ cukup satu derivasi. Untuk $\\Gamma \\nvdash \\varphi$, misalnya $\\nvdash \\forall x\\, D(x)$, kita harus yakin tak ada derivasi sama sekali. Alatnya teorema kesehatan: yang terturunkan selalu benar di setiap struktur yang memenuhi $\\Gamma$. Jadi cukup tunjukkan satu struktur, misalnya danau dengan satu batu yang tak hidup, tempat $\\forall x\\, D(x)$ salah.",
+      "connectionNote": "Ifa bisa membuktikan sebuah lentera menyala dengan menunjukkan bilahnya. Untuk membuktikan lentera lain takkan pernah menyala, Bu Hasna harus menunjukkan sebuah danau tempat kalimatnya salah."
+    },
+    {
+      "id": "fptn-practice",
+      "kind": "Latihan",
+      "label": "Latihan: Tiga Soal Pemanasan",
+      "formula": "\\{\\forall x\\, \\lnot T(x),\\; T(l)\\} \\vdash \\bot; \\qquad \\Gamma \\vdash \\varphi(t) \\Rightarrow \\Gamma \\vdash \\exists x\\, \\varphi(x)",
+      "summary": "Latihan di luar naskah. (1) Tunjukkan bahwa $\\{\\forall x\\, \\lnot T(x), T(l)\\}$ tak konsisten. (2) Tunjukkan bahwa bila $\\Gamma \\vdash \\varphi(t)$ untuk term tertutup $t$, maka $\\Gamma \\vdash \\exists x\\, \\varphi(x)$. (3) Tunjukkan bahwa bila $\\Gamma_0 \\subseteq \\Gamma$ dan $\\Gamma_0$ tak konsisten, maka $\\Gamma$ tak konsisten. Jawabannya ada di bagian Latihan.",
+      "connectionNote": "Tiga soal yang diberikan Pak Lamba kepada Ifa sebelum ia boleh memegang kunci Lentera Retak."
+    },
+    {
+      "id": "fptn-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Teorema Deduksi",
+      "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\iff \\Gamma \\vdash \\varphi \\to \\psi",
+      "summary": "Bagian berikutnya memakai refleksivitas, monotonisitas, dan transitivitas untuk berargumen bahwa derivasi ada tanpa menuliskannya baris demi baris. Puncaknya teorema deduksi. Lalu bagian Teorema Deduksi dengan Kuantor memeriksa langkah QR secara khusus, dan di sana syarat konstanta $a$ muncul lagi: $a$ tidak boleh muncul di $\\Gamma$ maupun di formula yang dilipat.",
+      "connectionNote": "Pak Lamba berjanji besok mengajari Ifa cara menyalakan lentera jika-maka tanpa menempa satu lapis pun."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 22 · Topik 06",
+    "headline": "Terturunkan, Bukan Sekadar Benar",
+    "subheadline": "Di Danau Matano, danau purba yang airnya begitu jernih sampai ikan-ikannya terlihat jauh di bawah permukaan, sebuah stasiun riset terapung menyimpan Kitab Danau: kalimat-kalimat tentang semua makhluk danau. Di rakit yang sama, mesin tempa Landasan menempa setiap baris derivasi sebagai satu lapis pamor pada sebilah besi. Lewat bilah-bilah itu kamu akan belajar memakai gagasan teori bukti untuk logika orde pertama: kapan sebuah kalimat terturunkan dari sebuah teori, kapan ia teorema, kapan sebuah teori konsisten, mengapa derivasi bisa ditambah premis dan disambung, mengapa teori yang tak konsisten menurunkan segalanya, dan mengapa setiap derivasi hanya memakai sedikit premis. Kamu juga akan melihat satu hal yang baru di orde pertama: cap nama Si Anu pada aturan QR, yang harus tetap segar.",
+    "heroImage": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Terturunkan, bukan benar di struktur",
+        "detail": "$\\Gamma \\vdash \\varphi$ berarti ada derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$. Definisi ini tidak menyebut struktur, domain, atau penugasan variabel sama sekali. Yang ditanyakan hanya ada atau tidaknya deretan baris yang sah."
+      },
+      {
+        "title": "Teorema dan konsistensi",
+        "detail": "$\\varphi$ teorema, ditulis $\\vdash \\varphi$, bila terturunkan dari himpunan kosong; pasangan semantiknya adalah kalimat valid. Sebuah teori $\\Gamma$ konsisten bila $\\Gamma \\nvdash \\bot$; pasangan semantiknya adalah teori yang terpenuhkan."
+      },
+      {
+        "title": "Refleksivitas dan monotonisitas",
+        "detail": "Setiap anggota $\\Gamma$ terturunkan dari $\\Gamma$ dalam satu baris. Menambah premis tidak membatalkan derivasi lama. Di orde pertama ada satu hal yang perlu dijaga: konstanta yang dipakai QR harus tetap tak muncul di premis-premis yang baru."
+      },
+      {
+        "title": "Transitivitas: derivasi bisa disambung",
+        "detail": "Bila $\\Gamma \\vdash \\varphi$ dan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, maka $\\Gamma \\cup \\Delta \\vdash \\psi$. Tulis derivasi pertama, lalu derivasi kedua di bawahnya, dan baris $\\varphi$ yang dulu premis kini dibenarkan seperti baris terakhir derivasi pertama."
+      },
+      {
+        "title": "Teori yang tak konsisten menurunkan segalanya",
+        "detail": "Dari $\\bot$ dan aksioma $\\bot \\to \\varphi$, satu MP menurunkan $\\varphi$ apa saja, termasuk kalimat berkuantor seperti $\\forall x\\, U(x)$. Sebaliknya, teori yang menurunkan segalanya tentu menurunkan $\\bot$."
+      },
+      {
+        "title": "Kekompakan: derivasi selalu berhingga",
+        "detail": "Bila $\\Gamma \\vdash \\varphi$, ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dengan $\\Gamma_0 \\vdash \\varphi$, betapa pun banyaknya aksioma teori itu. Akibatnya, bila setiap bagian berhingga dari $\\Gamma$ konsisten, $\\Gamma$ sendiri konsisten."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Peneliti yang Belum Menyelam",
+      "body": "Bayangkan seorang peneliti baru tiba di sebuah danau yang belum pernah ia selami. Ia membawa buku catatan dari peneliti sebelumnya. Di halaman pertama tertulis: setiap ikan di danau ini bertelur di dasar berbatu. Di halaman lain: ikan bernama Lino hidup di danau ini. Tanpa membasahi kaki, ia sudah bisa menulis: Lino bertelur di dasar berbatu. Ia tidak tahu apakah itu benar di dalam air. Ia hanya tahu bahwa kalimat itu mengikuti catatan, langkah demi langkah.\nSekarang bayangkan seseorang menyelipkan halaman yang keliru: Lino tidak bertelur di dasar berbatu. Buku catatan itu kini membantah dirinya sendiri. Peneliti yang jujur tahu bahwa dari buku seperti ini ia bisa menulis kesimpulan apa saja, dan karena itu buku tersebut tak lagi bisa dipercaya untuk apa pun.\nAda satu hal lagi. Kadang peneliti ingin menulis sesuatu tentang semua ikan sekaligus. Ia lalu mengambil seekor ikan yang tak pernah disebut di buku, menamainya Si Anu, dan bernalar tentangnya. Karena buku tidak tahu apa-apa tentang Si Anu, apa yang berlaku untuk Si Anu berlaku untuk ikan mana saja. Topik ini merumuskan ketiga kebiasaan itu dengan tepat untuk sistem derivasi aksiomatik orde pertama: ada jalan yang sah dari catatan, ada catatan yang tiba di kemustahilan, dan ada nama yang harus tetap tak dikenal."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: gagasan semantik ↔ gagasan teori bukti",
+      "initialTex": "\\Gamma \\vDash \\varphi: \\quad \\text{setiap struktur yang memenuhi semua anggota } \\Gamma \\text{ juga memenuhi } \\varphi",
+      "swappedTex": "\\Gamma \\vdash \\varphi: \\quad \\text{ada derivasi } \\varphi_1, \\dots, \\varphi_n \\text{ dari } \\Gamma \\text{ dengan } \\varphi_n = \\varphi"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pagi di Danau Matano",
+        "title": "Kitab Danau dan Mesin Tempa",
+        "analogy": "Danau Matano di Luwu Timur, Sulawesi Selatan, adalah danau purba yang dalamnya hampir enam ratus meter, terdalam di Indonesia. Airnya begitu jernih sehingga ikan butini dan udang-udang kecil yang hanya hidup di danau ini terlihat jauh di bawah perahu. Dalam cerita kita, di dekat Desa Nuha di tepi utara mengapung Rakit Katalog, stasiun riset dari kayu ulin dan bambu. Di dalamnya tersimpan Kitab Danau, kumpulan kalimat tentang semua makhluk danau, dirawat Bu Hasna, seorang limnolog atau ahli danau. Di ujung rakit berdiri Landasan, mesin tempa berangka ulin dengan lengan dari besi bernikel. Landasan dijalankan Pak Lamba, pandai besi tua yang leluhurnya menempa besi Matano. Setiap baris derivasi ditempanya sebagai satu lapis pamor pada sebilah besi. Ifa, siswi SMA dari Nuha, magang di rakit itu sepulang sekolah.",
+        "explanation": "Bab Derivasi Aksiomatik Orde Pertama sejauh ini sudah memberi kita empat hal. Bagian Aturan dan Derivasi mendefinisikan derivasi. Bagian Aksioma dan Aturan untuk Penghubung menetapkan empat belas pola aksioma dan modus ponens. Bagian Aksioma dan Aturan untuk Kuantor menambahkan dua aksioma kuantor dan aturan QR. Bagian-bagian Contoh Derivasi memperlihatkan cara merancang derivasi, juga derivasi yang memakai kuantor.\nTopik ini melangkah satu tingkat lebih tinggi. Kita tidak lagi menulis derivasi satu per satu, melainkan memberi nama pada hal-hal yang bisa dikatakan tentang derivasi: kapan sebuah kalimat terturunkan dari sebuah teori, kapan ia terturunkan tanpa premis apa pun, dan kapan sebuah teori tak pernah bisa menurunkan kemustahilan. Lalu kita membuktikan beberapa sifat sederhana yang akan menjadi alat kerja di bagian-bagian berikutnya.\nNaskahnya sama dengan versi proposisional di Tahap 02, kata demi kata. Yang baru adalah isi derivasinya: kini ada kuantor, aksioma kuantor, dan aturan QR dengan syarat konstantanya. Karena itu, di setiap bukti kita akan bertanya: apakah langkah QR masih sah? Sesudah topik ini, kamu bisa mencirikan teori yang konsisten, menambah premis tanpa membatalkan derivasi lama, menyambung dua derivasi, menyusutkan teori tak hingga menjadi premis berhingga, dan menunjukkan bahwa teori yang tak konsisten menurunkan segalanya.",
+        "formula": "\\Gamma \\vdash \\varphi, \\qquad \\vdash \\varphi, \\qquad \\Gamma \\nvdash \\bot",
+        "formulaCaption": "Tiga gagasan teori bukti: keterturunan, teorema, dan konsistensi.",
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/hero.webp",
+        "imageCaption": "Pagi di Danau Matano: Rakit Katalog mengapung di air sebening kaca, mesin tempa Landasan berdiri di ujungnya, dan di bawah permukaan tampak kawanan ikan dan udang endemik."
+      },
+      {
+        "id": "sec-two-worlds",
+        "badge": "Gagasan · Benar di Setiap Danau",
+        "title": "Penyelam dan Penempa",
+        "analogy": "Bu Hasna memeriksa kalimat dengan cara seorang ilmuwan. “Kalau aku ingin tahu apakah sebuah kalimat mengikuti Kitab,” katanya kepada Ifa, “aku tidak cukup menyelam di Matano. Aku membayangkan setiap danau yang mungkin, nyata atau rekaan, yang memenuhi semua halaman Kitab. Kalau kalimat itu benar di setiap danau seperti itu, ia konsekuensi Kitab.” Pak Lamba mendengarkan sambil mengasah pahat. “Aku tak pernah menyelam,” katanya. “Aku bertanya: adakah bilahnya? Kalau ada bilah sah dari halaman-halaman Kitab sampai ke kalimat itu, lenteranya menyala. Kalau tak ada, ia gelap.”",
+        "explanation": "Di bab Sintaks dan Semantik Orde Pertama kita sudah mendefinisikan tiga gagasan semantik: validitas, konsekuensi semantik, dan keterpenuhan. Semuanya didefinisikan lewat terpenuhinya kalimat dalam struktur. Kalimat $\\varphi$ valid, ditulis $\\vDash \\varphi$, bila benar di setiap struktur. $\\Gamma \\vDash \\varphi$ berarti setiap struktur yang memenuhi semua anggota $\\Gamma$ juga memenuhi $\\varphi$. $\\Gamma$ terpenuhkan bila ada struktur yang memenuhi semua anggotanya.\nNaskah kini mendefinisikan gagasan teori bukti yang sejajar. Gagasan ini tidak didefinisikan dengan merujuk pada terpenuhinya kalimat dalam struktur, melainkan pada keterturunan atau ketakterturunan formula tertentu. Teorema sejajar dengan validitas, keterturunan $\\Gamma \\vdash \\varphi$ sejajar dengan konsekuensi semantik $\\Gamma \\vDash \\varphi$, dan konsistensi sejajar dengan keterpenuhan.\nPerhatikan beda besar dengan Tahap 02. Di logika proposisional, $\\vDash$ bisa diperiksa dengan tabel kebenaran yang berhingga. Di orde pertama, strukturnya tak terhingga banyak, dan domainnya bisa tak hingga besarnya, jadi tak ada tabel yang bisa diperiksa sampai habis. Karena itu pihak bukti menjadi sangat berharga: sebuah derivasi berhingga dan bisa diperiksa baris demi baris.\nNaskah menyebut penemuan penting bahwa kedua keluarga gagasan bertepatan. Itulah isi teorema kesehatan dan kelengkapan; untuk orde pertama, kelengkapan dibuktikan Gödel pada 1929. Di topik ini kita sengaja tidak memakainya.",
+        "formula": "\\begin{array}{lcl} \\text{semantik} & & \\text{teori bukti} \\\\ \\hline \\vDash \\varphi \\;(\\text{valid}) & \\leftrightsquigarrow & \\vdash \\varphi \\;(\\text{teorema}) \\\\ \\Gamma \\vDash \\varphi & \\leftrightsquigarrow & \\Gamma \\vdash \\varphi \\\\ \\Gamma \\text{ terpenuhkan} & \\leftrightsquigarrow & \\Gamma \\nvdash \\bot \\end{array}",
+        "formulaCaption": "Setiap gagasan semantik punya pasangan di pihak bukti. Bahwa pasangan-pasangan ini bertepatan adalah isi teorema kesehatan dan kelengkapan."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Pengingat · Derivasi Orde Pertama",
+        "title": "Empat Ketukan Landasan",
+        "analogy": "Landasan menempa satu lapis untuk setiap baris, dan setiap lapis harus punya alasan yang bisa didengar. Satu ketukan berarti lapis itu diambil dari halaman Kitab. Dua ketukan berarti lapis itu dituang dari salah satu cetakan baku yang tergantung di dinding rakit: empat belas cetakan untuk penghubung, dan dua cetakan baru untuk “semua” dan “ada”. Tiga ketukan berarti lapis itu lahir dari dua lapis sebelumnya. Lalu ada ketukan keempat, satu ketukan panjang yang berdengung, yang hanya boleh dipakai dengan cap Si Anu. Bila tak satu pun ketukan bisa dibenarkan, lengan Landasan berhenti di udara.",
+        "explanation": "Mari ingat definisi derivasi dari bagian Aturan dan Derivasi. Bila $\\Gamma$ himpunan formula, derivasi dari $\\Gamma$ adalah barisan berhingga $\\varphi_1, \\dots, \\varphi_n$ sedemikian sehingga untuk setiap $i \\le n$: $\\varphi_i \\in \\Gamma$; atau $\\varphi_i$ aksioma; atau $\\varphi_i$ diperoleh dari baris-baris sebelumnya dengan aturan inferensi.\nAksiomanya ada dua kelompok. Kelompok pertama adalah keempat belas pola untuk penghubung, misalnya $\\varphi \\to (\\psi \\to \\varphi)$, $\\top$, $\\bot \\to \\varphi$, dan $\\lnot \\varphi \\to (\\varphi \\to \\psi)$, kini dengan $\\varphi$, $\\psi$, $\\chi$ boleh diganti formula orde pertama apa pun. Kelompok kedua adalah aksioma kuantor, untuk setiap term tertutup $t$: $\\forall x\\, \\varphi(x) \\to \\varphi(t)$ dan $\\varphi(t) \\to \\exists x\\, \\varphi(x)$.\nAturannya juga dua. Modus ponens (MP): bila $\\psi$ dan $\\psi \\to \\varphi$ sudah muncul, $\\varphi$ boleh ditulis. Aturan kuantor (QR): bila $\\psi \\to \\varphi(a)$ sudah muncul dan konstanta $a$ tidak muncul di $\\Gamma$, $\\psi$, maupun $\\varphi(x)$, maka $\\psi \\to \\forall x\\, \\varphi(x)$ boleh ditulis; bila $\\varphi(a) \\to \\psi$ sudah muncul dengan syarat yang sama, maka $\\exists x\\, \\varphi(x) \\to \\psi$ boleh ditulis.\nIngat baik-baik syarat QR: ia menyebut $\\Gamma$. Artinya, sah atau tidaknya sebuah baris QR bergantung pada himpunan premis tempat derivasi itu dianggap berasal. Ini tidak terjadi pada MP dan aksioma. Di bagian Kesehatan, anggota $\\Gamma$ dan baris-baris derivasi diperlakukan sebagai kalimat, yaitu formula tanpa variabel bebas.",
+        "formula": "\\varphi_i \\in \\Gamma \\;\\;\\text{atau}\\;\\; \\varphi_i \\text{ aksioma} \\;\\;\\text{atau}\\;\\; \\text{MP} \\;\\;\\text{atau}\\;\\; \\dfrac{\\psi \\to \\varphi(a)}{\\psi \\to \\forall x\\, \\varphi(x)}\\,\\text{QR} \\;\\; (a \\notin \\Gamma, \\psi, \\varphi(x))",
+        "formulaCaption": "Empat alasan sebuah baris: premis, aksioma, modus ponens, atau QR dengan konstanta yang tak muncul di $\\Gamma$, $\\psi$, maupun $\\varphi(x)$.",
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/section-lapis.webp",
+        "imageCaption": "Landasan, mesin tempa berangka kayu ulin dan berlengan besi bernikel, menempa sebilah besi berlapis-lapis; setiap lapis pamor adalah satu baris derivasi."
+      },
+      {
+        "id": "sec-derivable",
+        "badge": "Definisi · Keterturunan",
+        "title": "Kapan Sebuah Lentera Menyala",
+        "analogy": "Di sepanjang tepi Rakit Katalog mengapung deretan lentera kecil, masing-masing membawa satu kalimat tentang makhluk danau. Sebuah lentera menyala bila Landasan berhasil menempa bilah yang lapis terakhirnya adalah kalimat lentera itu. Pagi itu Ifa membuka Kitab di dua halaman. Halaman pertama: setiap makhluk yang hidup di Danau Matano tahan air kaya besi. Halaman kedua: Lino, seekor ikan butini bercincin, hidup di Danau Matano. Landasan mengetuk sekali, dua kali, tiga kali, sekali, tiga kali. Lima lapis. Lentera bertanda “Lino tahan air besi” menyala keemasan.",
+        "explanation": "Definisi. Sebuah formula $\\varphi$ terturunkan dari $\\Gamma$, ditulis $\\Gamma \\vdash \\varphi$, bila ada derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$.\nDefinisi ini hanya meminta satu derivasi. Kita tidak perlu mengenal semua derivasi dari $\\Gamma$; cukup satu yang baris terakhirnya $\\varphi$. Dan tanda $\\vdash$ selalu merujuk pada sistem derivasi tertentu, di sini sistem aksiomatik orde pertama dengan aksioma penghubung, aksioma kuantor, MP, dan QR.\nContoh. Misalkan $D(x)$ berarti x hidup di Danau Matano, $T(x)$ berarti x tahan air kaya besi, dan konstanta $l$ menamai Lino. Ambil $\\Gamma = \\{\\forall x\\, (D(x) \\to T(x)),\\; D(l)\\}$. Derivasi berikut menunjukkan $\\Gamma \\vdash T(l)$. Baris 2 adalah contoh aksioma kuantor pertama $\\forall x\\, \\varphi(x) \\to \\varphi(t)$ dengan $\\varphi(x)$ diganti $D(x) \\to T(x)$ dan $t$ diganti $l$. Baris 3 dan 5 adalah MP.\nPerhatikan bahwa aksioma kuantor adalah satu-satunya cara “membuka” $\\forall$ di sistem ini. Modus ponens tidak bisa langsung dipakai pada $\\forall x\\, (D(x) \\to T(x))$ dan $D(l)$, karena $\\forall x\\, (D(x) \\to T(x))$ bukan berbentuk $D(l) \\to \\dots$. Kecocokannya harus persis.",
+        "formula": "\\begin{array}{rll} 1. & \\forall x\\, (D(x) \\to T(x)) & \\text{premis} \\\\ 2. & \\forall x\\, (D(x) \\to T(x)) \\to (D(l) \\to T(l)) & \\text{aksioma kuantor} \\\\ 3. & D(l) \\to T(l) & \\text{MP } 1, 2 \\\\ 4. & D(l) & \\text{premis} \\\\ 5. & T(l) & \\text{MP } 4, 3 \\end{array}",
+        "formulaCaption": "Satu derivasi yang berakhir pada $T(l)$ sudah cukup untuk menyimpulkan $\\Gamma \\vdash T(l)$."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Definisi · Teorema",
+        "title": "Lentera yang Menyala Tanpa Kitab",
+        "analogy": "Setiap malam Jumat, Bu Hasna mengunci Kitab Danau di peti kayu ulin untuk diperiksa ulang. Ifa mengira semua lentera akan padam. Ternyata beberapa tetap menyala. Salah satunya bertuliskan: jika semua makhluk danau berwarna perak, Lino berwarna perak. Bilahnya hanya satu lapis, dituang dari cetakan “semua”. Lentera lain bertuliskan: semua yang hidup di danau hidup di danau. Bilahnya sepuluh lapis, dan di lapis kedelapan ada ketukan panjang dengan cap Si Anu. “Tak satu halaman Kitab pun dipakai,” kata Pak Lamba.",
+        "explanation": "Definisi. Sebuah formula $\\varphi$ adalah teorema bila ada derivasi $\\varphi$ dari himpunan kosong. Kita menulis $\\vdash \\varphi$ bila $\\varphi$ teorema, dan $\\nvdash \\varphi$ bila bukan.\nDerivasi dari himpunan kosong tidak boleh memakai premis. Setiap barisnya aksioma, hasil MP, atau hasil QR. Setiap aksioma adalah teorema; misalnya $\\vdash \\forall x\\, P(x) \\to P(l)$ dalam satu baris, dengan $P(x)$ berarti x berwarna perak.\nContoh berikut di luar teks bagian ini dan memakai QR: $\\vdash \\forall x\\, (D(x) \\to D(x))$. Baris 1 sampai 5 adalah derivasi $D(a) \\to D(a)$ yang sama persis dengan derivasi $\\varphi \\to \\varphi$ di bagian Contoh Derivasi, dengan $\\varphi$ diganti $D(a)$. Baris 6 adalah aksioma pola $\\varphi \\to (\\psi \\to \\varphi)$, dan MP memberi baris 7, $\\top \\to (D(a) \\to D(a))$. Baris 8 adalah QR. Syaratnya terpenuhi: konstanta $a$ tidak muncul di $\\Gamma = \\emptyset$, dan tidak muncul di $\\psi = \\top$. Baris 9 adalah aksioma $\\top$, dan MP memberi $\\forall x\\, (D(x) \\to D(x))$.\nMengapa harus lewat $\\top$? Karena QR hanya bekerja pada formula berbentuk jika-maka $\\psi \\to \\varphi(a)$. Formula $\\top$ dipakai sebagai syarat yang tak berisi apa-apa.\nBagaimana dengan $\\nvdash$? Untuk yakin bahwa $\\forall x\\, D(x)$ bukan teorema, kita harus yakin tak ada derivasi sama sekali yang berakhir padanya. Itu tidak bisa diperiksa satu per satu; alatnya datang di bagian Kesehatan.",
+        "formula": "\\begin{array}{rll} 1\\text{–}5. & D(a) \\to D(a) & \\text{seperti di Contoh Derivasi} \\\\ 6. & (D(a) \\to D(a)) \\to (\\top \\to (D(a) \\to D(a))) & \\text{aksioma} \\\\ 7. & \\top \\to (D(a) \\to D(a)) & \\text{MP } 5, 6 \\\\ 8. & \\top \\to \\forall x\\, (D(x) \\to D(x)) & \\text{QR } 7 \\\\ 9. & \\top & \\text{aksioma} \\\\ 10. & \\forall x\\, (D(x) \\to D(x)) & \\text{MP } 9, 8 \\end{array}",
+        "formulaCaption": "Derivasi tanpa satu premis pun, dengan satu langkah QR: $\\vdash \\forall x\\, (D(x) \\to D(x))$."
+      },
+      {
+        "id": "sec-consistency",
+        "badge": "Definisi · Konsistensi",
+        "title": "Lentera Retak di Titik Terdalam",
+        "analogy": "Di atas titik terdalam Danau Matano, hampir enam ratus meter di atas dasar, mengapung satu lentera yang berbeda. Bingkainya merah soga, dan pada bilah di dalamnya terukir garis retak. Bu Hasna menyebutnya Lentera Retak. Kalimatnya adalah kemustahilan. “Kitab yang sehat,” katanya, “adalah Kitab yang dari situ Landasan tak mungkin menempa bilah sampai ke Lentera Retak. Bukan karena Pak Lamba belum sempat. Karena memang tak ada bilahnya.”",
+        "explanation": "Definisi. Himpunan formula $\\Gamma$ konsisten jika dan hanya jika $\\Gamma \\nvdash \\bot$. Bila tidak, yaitu bila $\\Gamma \\vdash \\bot$, kita sebut $\\Gamma$ tak konsisten.\nDi orde pertama, $\\Gamma$ sering berupa sebuah teori: aksioma-aksioma tentang bilangan, tentang urutan, atau tentang makhluk sebuah danau. Teori yang konsisten adalah teori yang tak pernah menurunkan kemustahilan. Konsistensi adalah gagasan teori bukti: ia tidak menanyakan apakah ada struktur yang memenuhi semua anggota $\\Gamma$, melainkan apakah ada derivasi dari $\\Gamma$ yang berakhir pada $\\bot$.\nContoh, sebagai pengayaan di luar teks bagian ini. Teori $\\{\\forall x\\, (D(x) \\to T(x)),\\; D(l),\\; \\lnot T(l)\\}$ tak konsisten. Lima baris pertama sama dengan derivasi $T(l)$ tadi. Baris 6 premis $\\lnot T(l)$. Baris 7 aksioma $\\lnot T(l) \\to (T(l) \\to \\bot)$, contoh pola $\\lnot \\varphi \\to (\\varphi \\to \\psi)$ dengan $\\psi$ diganti $\\bot$. MP memberi $T(l) \\to \\bot$, lalu $\\bot$.\nPerhatikan bahwa ketakkonsistenan ini tidak tampak di permukaan. Tak ada dua premis yang saling menyangkal secara langsung; kita perlu aksioma kuantor untuk membuka $\\forall$ dulu. Di orde pertama, kontradiksi sering tersembunyi di balik kuantor.\nSebaliknya, untuk menunjukkan bahwa sebuah teori konsisten, misalnya $\\{\\forall x\\, (D(x) \\to T(x)),\\; D(l)\\}$, kita harus menunjukkan bahwa tak ada derivasi $\\bot$ sama sekali. Seperti $\\nvdash$ pada teorema, ini menunggu bagian Kesehatan.",
+        "formula": "\\begin{array}{rll} 1\\text{–}5. & T(l) & \\text{seperti derivasi tadi} \\\\ 6. & \\lnot T(l) & \\text{premis} \\\\ 7. & \\lnot T(l) \\to (T(l) \\to \\bot) & \\text{aksioma} \\\\ 8. & T(l) \\to \\bot & \\text{MP } 6, 7 \\\\ 9. & \\bot & \\text{MP } 5, 8 \\end{array}",
+        "formulaCaption": "Kontradiksi yang tersembunyi di balik kuantor: sembilan baris sampai ke $\\bot$."
+      },
+      {
+        "id": "sec-reflexivity",
+        "badge": "Proposisi · Refleksivitas",
+        "title": "Bilah Satu Lapis",
+        "analogy": "Ifa pernah bertanya hal yang menurutnya terlalu sederhana. “Pak, lentera ‘Lino hidup di Danau Matano’ kalimatnya persis halaman Kitab. Apakah Landasan tetap harus menempa bilah panjang?” Pak Lamba tertawa sampai kopiahnya miring. “Tempa satu lapis saja. Halaman itu sendiri. Satu ketukan, dan selesai. Bilah satu lapis pun bilah.”",
+        "explanation": "Proposisi (Refleksivitas). Bila $\\varphi \\in \\Gamma$, maka $\\Gamma \\vdash \\varphi$.\nBukti. Formula $\\varphi$ sendirian sudah merupakan derivasi $\\varphi$ dari $\\Gamma$. Barisan satu baris itu memenuhi definisi derivasi, sebab satu-satunya barisnya anggota $\\Gamma$, dan baris terakhirnya $\\varphi$.\nDi orde pertama tidak ada yang berubah. Derivasi satu baris ini tidak memakai QR, jadi tidak ada syarat konstanta yang perlu diperiksa. Contoh: dengan $\\Gamma$ dari tadi, $\\Gamma \\vdash D(l)$ dan $\\Gamma \\vdash \\forall x\\, (D(x) \\to T(x))$, masing-masing dalam satu baris.\nSifat ini terlihat sepele, tetapi akan dipakai berkali-kali, misalnya di bagian Teorema Deduksi untuk mendapat $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi$ secara langsung. Namanya diambil dari relasi refleksif di bab Relasi: setiap anggota berelasi dengan dirinya sendiri, dan di sini setiap premis terturunkan dari kumpulan yang memuatnya.",
+        "formula": "\\varphi \\in \\Gamma \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi \\qquad (\\text{derivasi: } \\varphi_1 = \\varphi \\in \\Gamma)",
+        "formulaCaption": "Setiap premis terturunkan dari kumpulannya sendiri, dalam satu baris."
+      },
+      {
+        "id": "sec-monotonicity",
+        "badge": "Proposisi · Monotonisitas",
+        "title": "Halaman Baru Tidak Memadamkan Lentera",
+        "analogy": "Menjelang siang, tim penyelam kembali dengan kabar baru, dan Bu Hasna menambahkan halaman ke Kitab: setiap makhluk yang tahan air besi bisa hidup di Danau Towuti, danau tetangga di hilir. Ifa cemas. “Bu, apakah bilah-bilah tadi pagi harus diperiksa ulang? Jangan-jangan ada lentera yang harus dipadamkan.” Pak Lamba mengangkat bilah Lino dan menunjuk lapisnya satu per satu. “Halaman yang dulu dipakai masih ada di Kitab. Cetakan baku masih cetakan baku. Lapis yang lahir dari dua lapis sebelumnya, kedua lapis itu masih di tempatnya. Halaman baru hanya menambah bahan.”",
+        "explanation": "Proposisi (Monotonisitas). Bila $\\Gamma \\subseteq \\Delta$ dan $\\Gamma \\vdash \\varphi$, maka $\\Delta \\vdash \\varphi$.\nBukti naskah. Setiap derivasi $\\varphi$ dari $\\Gamma$ juga derivasi $\\varphi$ dari $\\Delta$. Periksa barisnya satu per satu. Baris yang dibenarkan karena anggota $\\Gamma$ juga anggota $\\Delta$, sebab $\\Gamma \\subseteq \\Delta$. Aksioma tetap aksioma. Hasil MP tetap hasil MP, karena kedua baris yang dirujuk masih di tempat yang sama.\nContoh. Misalkan $W(x)$ berarti x bisa hidup di Danau Towuti. Dari $\\Gamma \\vdash T(l)$ kita langsung mendapat $\\Gamma \\cup \\{\\forall x\\, (T(x) \\to W(x))\\} \\vdash T(l)$, dengan lima baris yang sama persis. Premis tambahan tidak harus dipakai.\nNamun ada satu jenis baris yang belum diperiksa: baris QR. Syaratnya berbunyi bahwa konstanta $a$ tidak muncul di himpunan premis. Bila himpunan premisnya membesar dari $\\Gamma$ menjadi $\\Delta$, syarat itu ikut berubah. Bagian berikutnya membahas kehalusan ini. Naskah tidak menyebutnya; bukti satu kalimat dalam naskah langsung sah untuk derivasi tanpa QR, dan untuk derivasi dengan QR selama konstanta yang dipakai QR tidak muncul di $\\Delta$.\nNama monotonisitas berasal dari kata monoton: bila premis bertambah, yang terturunkan bertambah atau tetap, tak pernah berkurang.",
+        "formula": "\\Gamma \\subseteq \\Delta, \\;\\; \\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Delta \\vdash \\varphi; \\qquad \\Gamma \\vdash T(l) \\;\\Longrightarrow\\; \\Gamma \\cup \\{\\forall x\\, (T(x) \\to W(x))\\} \\vdash T(l)",
+        "formulaCaption": "Menambah premis tak pernah membatalkan derivasi yang sudah ada; langkah QR perlu satu pemeriksaan tambahan."
+      },
+      {
+        "id": "sec-qr-caveat",
+        "badge": "Pengayaan · Hal Baru di Orde Pertama",
+        "title": "Cap Si Anu yang Tak Lagi Segar",
+        "analogy": "Suatu sore, tim penyelam mencincin seekor keong endemik dan, karena kehabisan nama, menamainya Si Anu. Bu Hasna mencatatnya di Kitab: Si Anu adalah keong. Pak Lamba langsung pucat. “Bilah ‘semua yang hidup di danau hidup di danau’,” katanya. “Lapis kedelapannya memakai cap Si Anu, waktu nama itu belum tertulis di mana pun.” Ifa mengambil bilah itu, memanaskannya, dan menempanya ulang dari lapis pertama dengan cap lain yang masih kosong: Si Polan. Sepuluh lapis, isi yang sama, hanya namanya berganti. Lentera itu tetap menyala.",
+        "explanation": "Pengayaan di luar naskah, karena di sinilah orde pertama berbeda dari Tahap 02.\nAmbil derivasi sepuluh baris untuk $\\vdash \\forall x\\, (D(x) \\to D(x))$ tadi. Baris 8 sah karena $a$ tidak muncul di $\\emptyset$ maupun di $\\top$. Sekarang ambil $\\Delta = \\{E(a)\\}$, dengan $E(x)$ berarti x seekor keong. Memang $\\emptyset \\subseteq \\Delta$. Tetapi bila derivasi yang sama dibaca sebagai derivasi dari $\\Delta$, baris 8 tidak lagi memenuhi syarat QR, sebab $a$ muncul di $\\Delta$. Jadi kalimat bukti naskah, “setiap derivasi dari $\\Gamma$ juga derivasi dari $\\Delta$”, tidak berlaku secara harfiah untuk derivasi ini.\nPerbaikannya mudah untuk contoh kita: ganti $a$ dengan konstanta $b$ yang tidak muncul di derivasi maupun di $\\Delta$. Penggantian ini menjaga semuanya. Aksioma tetap aksioma, karena contoh sebuah pola tetap contoh pola yang sama. MP tetap MP. Baris 8 kini berbunyi $\\top \\to \\forall x\\, (D(x) \\to D(x))$ dari $\\top \\to (D(b) \\to D(b))$, dan $b$ tidak muncul di $\\Delta$ maupun $\\top$. Kesimpulannya tidak memuat $a$, jadi tidak berubah. Maka $\\Delta \\vdash \\forall x\\, (D(x) \\to D(x))$.\nDua catatan jujur. Pertama, perbaikan ini memerlukan konstanta segar, yaitu konstanta yang belum muncul di mana pun; bila bahasanya hanya punya sedikit konstanta dan semuanya sudah terpakai di $\\Delta$, cara ini tak bisa dijalankan. Kedua, kasus umum, misalnya bila $a$ juga muncul di kesimpulan, memerlukan argumen yang lebih teliti daripada satu kalimat. Banyak buku menghindari masalah ini dengan menganggap bahasa selalu punya persediaan konstanta yang tak terbatas, seperti yang nanti dilakukan bab Teorema Kelengkapan ketika menambahkan konstanta-konstanta baru.",
+        "formula": "\\begin{array}{rll} 7. & \\top \\to (D(a) \\to D(a)) & \\\\ 8. & \\top \\to \\forall x\\, (D(x) \\to D(x)) & \\text{QR: sah dari } \\emptyset, \\text{ tidak sah dari } \\{E(a)\\} \\\\ \\hline 7'. & \\top \\to (D(b) \\to D(b)) & \\\\ 8'. & \\top \\to \\forall x\\, (D(x) \\to D(x)) & \\text{QR: sah dari } \\{E(a)\\} \\end{array}",
+        "formulaCaption": "Bila konstanta QR muncul di premis baru, ganti dengan konstanta segar; kesimpulannya tetap sama.",
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/section-anu.webp",
+        "imageCaption": "Ifa menempa ulang sebilah pamor di atas landasan besi, sementara di sampingnya tergeletak dua cap logam kecil: yang satu sudah tercatat di Kitab, yang lain masih kosong."
+      },
+      {
+        "id": "sec-transitivity",
+        "badge": "Proposisi · Transitivitas",
+        "title": "Mengelas Dua Bilah",
+        "analogy": "Sore itu datang perahu dari Towuti membawa sebilah pamor dari penempa di sana. Bilah itu dimulai dengan lapis “Lino tahan air besi”, diambil sebagai halaman Kitab Towuti, lalu memakai halaman baru tadi untuk sampai pada “Lino bisa hidup di Danau Towuti”. “Masalahnya,” kata Bu Hasna, “halaman ‘Lino tahan air besi’ tidak ada di Kitab Matano.” Ifa mengambil bilahnya sendiri dari pagi, yang berakhir pada kalimat itu. Ia meletakkan kedua bilah ujung ke pangkal dan mengelasnya dengan satu sambungan bernikel. “Sekarang lapis itu tak perlu halaman lagi,” katanya. “Ia sudah diturunkan tepat di atasnya.”",
+        "explanation": "Proposisi (Transitivitas). Bila $\\Gamma \\vdash \\varphi$ dan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, maka $\\Gamma \\cup \\Delta \\vdash \\psi$.\nBukti, mengikuti naskah. Misalkan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$. Maka ada derivasi $\\psi_1, \\dots, \\psi_l = \\psi$ dari $\\{\\varphi\\} \\cup \\Delta$. Beberapa langkahnya mungkin benar karena sebuah aturan yang merujuk pada baris sebelumnya $\\psi_i = \\varphi$. Menurut hipotesis, ada pula derivasi $\\varphi_1, \\dots, \\varphi_k = \\varphi$ dari $\\Gamma$, yaitu barisan yang setiap barisnya aksioma, anggota $\\Gamma$, atau benar menurut aturan inferensi. Perhatikan barisan gabungan $\\varphi_1, \\dots, \\varphi_k = \\varphi, \\psi_1, \\dots, \\psi_l = \\psi$. Ini derivasi $\\psi$ dari $\\Gamma \\cup \\Delta$ yang sah, karena setiap $\\psi_i = \\varphi$ kini dibenarkan oleh aturan yang sama dengan yang membenarkan $\\varphi_k = \\varphi$.\nContoh. Ambil $\\Gamma = \\{\\forall x\\, (D(x) \\to T(x)),\\; D(l)\\}$, $\\varphi = T(l)$, $\\Delta = \\{\\forall x\\, (T(x) \\to W(x))\\}$, dan $\\psi = W(l)$. Derivasi pertama lima baris. Derivasi kedua, dari $\\{T(l)\\} \\cup \\Delta$, juga lima baris: $T(l)$ sebagai premis, lalu premis $\\forall x\\, (T(x) \\to W(x))$, aksioma kuantor, dan dua kali MP. Gabungannya sepuluh baris. Baris 6, yaitu $T(l)$, kini dibenarkan dengan MP dari baris 4 dan 3, persis seperti baris 5.",
+        "formula": "\\begin{array}{rll} 1. & \\forall x\\, (D(x) \\to T(x)) & \\text{premis} \\\\ 2. & \\forall x\\, (D(x) \\to T(x)) \\to (D(l) \\to T(l)) & \\text{aksioma} \\\\ 3. & D(l) \\to T(l) & \\text{MP } 1, 2 \\\\ 4. & D(l) & \\text{premis} \\\\ 5. & T(l) & \\text{MP } 4, 3 \\\\ \\hline 6. & T(l) & \\text{MP } 4, 3 \\;\\; (\\text{dulu premis}) \\\\ 7. & \\forall x\\, (T(x) \\to W(x)) & \\text{premis} \\\\ 8. & \\forall x\\, (T(x) \\to W(x)) \\to (T(l) \\to W(l)) & \\text{aksioma} \\\\ 9. & T(l) \\to W(l) & \\text{MP } 7, 8 \\\\ 10. & W(l) & \\text{MP } 6, 9 \\end{array}",
+        "formulaCaption": "Derivasi pertama ditulis dulu, derivasi kedua disambung di bawahnya; garis pemisah hanya penanda sambungan las."
+      },
+      {
+        "id": "sec-transitivity-detail",
+        "badge": "Penjelasan · Memeriksa Sambungan",
+        "title": "Nomor Lapis yang Bergeser",
+        "analogy": "Landasan tidak langsung menerima bilah yang dilas. Lengannya mengetuk-ngetuk pelan sepanjang bilah, seperti orang menghitung ulang. Lapis-lapis bilah Towuti tadinya bernomor satu sampai lima; kini enam sampai sepuluh. Lapis yang dulu berkata “lahir dari lapis satu dan empat” kini harus berkata “lahir dari lapis enam dan sembilan”. Ifa mengganti tanda alasan di pinggir setiap lapis dengan kapur. Lalu ia memeriksa satu hal lagi: adakah ketukan panjang di bilah Towuti? Tidak ada. Bagus, katanya dalam hati.",
+        "explanation": "Ada tiga hal teknis dalam bukti transitivitas yang patut diperiksa.\nPertama, penomoran. Derivasi kedua kini dimulai di baris $k + 1$. Setiap rujukan MP di bagian kedua ke baris j dibaca sebagai rujukan ke baris $k + j$. Urutan di dalam bagian kedua tidak berubah, jadi syarat bahwa baris yang dirujuk muncul lebih atas tetap terpenuhi.\nKedua, baris $\\psi_i = \\varphi$. Di derivasi dari $\\{\\varphi\\} \\cup \\Delta$, formula $\\varphi$ boleh ditulis sebagai premis. Di barisan gabungan, $\\varphi$ belum tentu anggota $\\Gamma \\cup \\Delta$. Naskah menyelesaikannya: baris itu dibenarkan oleh aturan yang sama dengan yang membenarkan $\\varphi_k$. Bila $\\varphi_k$ aksioma, $\\psi_i$ pun aksioma; bila $\\varphi_k$ hasil MP dari dua baris di bagian pertama, $\\psi_i$ hasil MP dari dua baris yang sama.\nKetiga, catatan di luar naskah: langkah QR. Sebuah baris QR di bagian pertama sah karena konstantanya tidak muncul di $\\Gamma$; di barisan gabungan, syaratnya menjadi tidak muncul di $\\Gamma \\cup \\Delta$. Begitu pula baris QR di bagian kedua: konstantanya dulu tidak muncul di $\\{\\varphi\\} \\cup \\Delta$, kini harus tidak muncul di $\\Gamma \\cup \\Delta$. Bila syarat itu gagal, kita pakai jalan keluar yang sama seperti pada monotonisitas: ganti konstanta itu dengan konstanta segar sebelum menyambung. Pada contoh kita tak ada baris QR, jadi tak ada yang perlu diganti. Ada pula satu kasus khusus yang bisa membuat baris $\\psi_i = \\varphi$ dibenarkan oleh QR, yaitu bila $\\varphi_k$ sendiri hasil QR; syaratnya pun perlu diperiksa terhadap $\\Gamma \\cup \\Delta$.",
+        "formula": "\\text{MP } j, j' \\;\\leadsto\\; \\text{MP } k + j, \\, k + j'; \\qquad \\psi_i = \\varphi: \\text{ alasan sama dengan } \\varphi_k; \\qquad \\text{QR}: a \\notin \\Gamma \\cup \\Delta",
+        "formulaCaption": "Menyambung derivasi menggeser nomor, mengganti alasan baris yang dulu premis, dan memeriksa ulang syarat QR."
+      },
+      {
+        "id": "sec-corollaries",
+        "badge": "Akibat · Rantai Bilah",
+        "title": "Bilah dari Banyak Penempa",
+        "analogy": "Menjelang magrib, tiga penempa dari tiga kampung di tepi danau datang membawa bilah masing-masing. Bilah dari Nuha berakhir pada “Lino tahan air besi”. Bilah dari Sorowako berakhir pada “Lino bisa hidup di Danau Towuti”. Bilah dari Matano berakhir pada “ada makhluk tahan air besi”. Semuanya ditempa dari Kitab yang sama. Lalu Pak Lamba mengeluarkan bilah keempat, bilah lama yang hanya memakai ketiga kalimat itu sebagai halaman dan berakhir pada kalimat lentera baru. “Las ketiganya berderet,” katanya, “lalu las bilah keempat di ujungnya.”",
+        "explanation": "Naskah mencatat dua akibat transitivitas.\nAkibat pertama: bila $\\Gamma \\vdash \\varphi$ dan $\\varphi \\vdash \\psi$, maka $\\Gamma \\vdash \\psi$. Di sini $\\varphi \\vdash \\psi$ singkatan dari $\\{\\varphi\\} \\vdash \\psi$, dan ini transitivitas dengan $\\Delta = \\emptyset$. Contoh: $\\{T(l)\\} \\vdash \\exists x\\, T(x)$ dalam tiga baris, yaitu premis $T(l)$, aksioma kuantor kedua $T(l) \\to \\exists x\\, T(x)$, dan MP. Karena $\\Gamma \\vdash T(l)$, didapat $\\Gamma \\vdash \\exists x\\, T(x)$: ada makhluk yang tahan air besi.\nAkibat kedua: bila $\\varphi_1, \\dots, \\varphi_n \\vdash \\psi$ dan $\\Gamma \\vdash \\varphi_i$ untuk setiap i, maka $\\Gamma \\vdash \\psi$. Penjelasan berikut di luar teks naskah. Tulis derivasi $\\varphi_1$ dari $\\Gamma$, lalu derivasi $\\varphi_2$, dan seterusnya, lalu sambung dengan derivasi $\\psi$ dari $\\{\\varphi_1, \\dots, \\varphi_n\\}$. Setiap baris premis $\\varphi_i$ di bagian terakhir dibenarkan oleh aturan yang membenarkan akhir derivasi $\\varphi_i$. Bila ada langkah QR, periksa syarat konstantanya terhadap $\\Gamma$ seperti di atas.\nAkibat kedua inilah yang membolehkan kita memakai hasil-hasil yang sudah terturunkan sebagai bahan derivasi baru.",
+        "formula": "\\Gamma \\vdash T(l), \\;\\; T(l) \\vdash \\exists x\\, T(x) \\;\\Longrightarrow\\; \\Gamma \\vdash \\exists x\\, T(x); \\qquad \\varphi_1, \\dots, \\varphi_n \\vdash \\psi, \\;\\; \\Gamma \\vdash \\varphi_i \\;\\Longrightarrow\\; \\Gamma \\vdash \\psi",
+        "formulaCaption": "Hasil yang sudah terturunkan boleh dipakai sebagai premis derivasi berikutnya."
+      },
+      {
+        "id": "sec-explosion",
+        "badge": "Proposisi · Satu Retak, Semua Menyala",
+        "title": "Malam Seluruh Danau Menyala",
+        "analogy": "Suatu malam berangin, sebuah kesalahan terjadi. Seorang petugas yang lelah menyalin hasil uji dari ikan lain ke halaman Lino, sehingga Kitab kini memuat: Lino tidak tahan air besi. Landasan menempa sembilan lapis, dan Lentera Retak di titik terdalam menyala untuk pertama kalinya. Lalu Landasan terus bekerja. Untuk setiap lentera ia hanya menambah dua lapis: cetakan “dari kemustahilan, apa saja”, lalu satu lapis yang lahir dari dua sebelumnya. Lentera demi lentera menyala, sampai lentera paling ganjil pun menyala: semua makhluk Danau Matano berwarna ungu. Pak Lamba menghela napas. “Kalau semua menyala, lentera-lentera ini tak lagi memberi tahu kita apa pun.”",
+        "explanation": "Proposisi. $\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap formula $\\varphi$.\nNaskah menjadikan bukti proposisi ini latihan. Jawaban berikut adalah jawaban latihan, bukan teks naskah.\nDari kiri ke kanan. Misalkan $\\Gamma$ tak konsisten, jadi ada derivasi $\\varphi_1, \\dots, \\varphi_k = \\bot$ dari $\\Gamma$. Ambil formula $\\varphi$ apa saja. Tambahkan baris $k + 1$ berupa $\\bot \\to \\varphi$, yang merupakan aksioma, dan baris $k + 2$ berupa $\\varphi$, hasil MP dari baris k dan $k + 1$. Tidak ada langkah QR yang ditambahkan, jadi tidak ada syarat konstanta yang perlu diperiksa.\nDari kanan ke kiri. Bila $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$, khususnya $\\Gamma \\vdash \\bot$.\nContoh. Dari teori danau yang tak konsisten tadi, sembilan baris menurunkan $\\bot$. Misalkan $U(x)$ berarti x berwarna ungu. Baris 10, aksioma $\\bot \\to \\forall x\\, U(x)$, dan baris 11, $\\forall x\\, U(x)$ dengan MP. Kalimat berkuantor yang tak ada hubungannya dengan isi teori itu kini terturunkan, begitu pula sangkalannya.\nArti proposisi ini penting untuk teori orde pertama. Teori yang tak konsisten tidak membedakan apa pun: setiap kalimat dan setiap sangkalannya terturunkan. Karena itu konsistensi adalah syarat minimal agar sebuah teori berguna. Dalam bentuk kontraposisinya: $\\Gamma$ konsisten jika dan hanya jika ada setidaknya satu formula yang tidak terturunkan dari $\\Gamma$.",
+        "formula": "\\begin{array}{rll} 1\\text{–}9. & \\bot & \\text{teori danau yang tak konsisten} \\\\ 10. & \\bot \\to \\forall x\\, U(x) & \\text{aksioma} \\\\ 11. & \\forall x\\, U(x) & \\text{MP } 9, 10 \\end{array} \\qquad \\Gamma \\vdash \\bot \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Sekali $\\bot$ terturunkan, dua baris lagi cukup untuk menurunkan formula apa pun, juga yang berkuantor.",
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/section-retak.webp",
+        "imageCaption": "Malam di Danau Matano: Lentera Retak berbingkai soga di titik terdalam menyala, dan gelombang cahaya keemasan menjalar ke semua lentera apung sampai seluruh permukaan danau benderang."
+      },
+      {
+        "id": "sec-compact-1",
+        "badge": "Proposisi · Kekompakan (1)",
+        "title": "Kitab yang Tak Pernah Selesai",
+        "analogy": "Kitab Danau tak pernah selesai. Setiap kali tim penyelam mencincin makhluk baru, Bu Hasna menambah satu halaman: makhluk bercincin nomor nol hidup di danau, nomor satu hidup di danau, nomor dua, dan seterusnya. Dalam cerita kita, cincin-cincin itu dibuat oleh mesin yang tak pernah kehabisan nomor, jadi halamannya pun tak berujung. Ifa bingung. “Pak, kalau Kitabnya tak berujung, bagaimana Landasan bisa menempa dari semuanya?” Pak Lamba mengetuk landasan. “Landasan tak pernah menempa dari semuanya. Untuk lentera ‘makhluk nomor dua tahan air besi’, ambil dua halaman saja. Bilah selalu ada ujungnya.”",
+        "explanation": "Proposisi (Kekompakan), bagian pertama. Bila $\\Gamma \\vdash \\varphi$, maka ada himpunan bagian berhingga $\\Gamma_0 \\subseteq \\Gamma$ sedemikian sehingga $\\Gamma_0 \\vdash \\varphi$.\nBukti naskah. Bila $\\Gamma \\vdash \\varphi$, ada barisan berhingga formula $\\varphi_1, \\dots, \\varphi_n$ dengan $\\varphi \\equiv \\varphi_n$, dan setiap $\\varphi_i$ adalah aksioma logika, anggota $\\Gamma$, atau diperoleh dari formula sebelumnya dengan aturan. Naskah menulis “dengan modus ponens”, karena bukti ini sama dengan versi proposisional; di orde pertama, baris QR juga termasuk. Ambil $\\Gamma_0$ berisi $\\varphi_i$ yang anggota $\\Gamma$. Maka derivasi itu juga derivasi dari $\\Gamma_0$.\nApakah langkah QR tetap sah? Ya, dan inilah arah yang aman. Bila konstanta $a$ tidak muncul di $\\Gamma$, ia pasti tidak muncul di $\\Gamma_0 \\subseteq \\Gamma$. Menyusutkan himpunan premis tak pernah merusak syarat QR; yang bisa merusaknya hanya menambah premis.\nContoh. Ambil $\\Gamma = \\{\\forall x\\, (D(x) \\to T(x))\\} \\cup \\{D(c_n) : n \\in \\mathbb{N}\\}$, dengan $c_0, c_1, c_2, \\dots$ nama untuk makhluk bercincin. Himpunan ini tak hingga. Derivasi $T(c_2)$ hanya memakai dua premis: $\\Gamma_0 = \\{\\forall x\\, (D(x) \\to T(x)),\\; D(c_2)\\}$.\nDi luar contoh danau: aritmetika Peano punya tak hingga banyak aksioma, karena skema induksinya memberi satu aksioma untuk setiap formula. Tetapi setiap teorema aritmetika Peano diturunkan dari berhingga banyak aksioma saja.",
+        "formula": "\\Gamma = \\{\\forall x\\, (D(x) \\to T(x))\\} \\cup \\{D(c_n) : n \\in \\mathbb{N}\\} \\vdash T(c_2) \\quad\\text{lewat}\\quad \\Gamma_0 = \\{\\forall x\\, (D(x) \\to T(x)),\\; D(c_2)\\}",
+        "formulaCaption": "Derivasi berhingga hanya bisa memakai berhingga banyak premis, betapa pun besarnya teori $\\Gamma$."
+      },
+      {
+        "id": "sec-compact-2",
+        "badge": "Proposisi · Kekompakan (2)",
+        "title": "Setiap Bundel yang Sehat",
+        "analogy": "Bu Hasna bertanya sesuatu yang lebih sulit. “Kalau aku mengambil sebundel halaman Kitab, bundel apa saja yang bisa kupegang, dan dari bundel itu Landasan tak pernah bisa menempa sampai ke Lentera Retak, bolehkah aku yakin seluruh Kitab pun takkan menyalakannya?” Ifa berpikir sebentar. “Boleh, Bu. Kalau seluruh Kitab menyalakan Lentera Retak, bilahnya pasti berujung, jadi ia hanya memakai sebundel halaman. Padahal kata Ibu setiap bundel sehat.”",
+        "explanation": "Proposisi (Kekompakan), bagian kedua. Bila setiap himpunan bagian berhingga dari $\\Gamma$ konsisten, maka $\\Gamma$ konsisten.\nBukti naskah: ini kontraposisi bagian pertama untuk kasus khusus $\\varphi \\equiv \\bot$. Uraiannya: andaikan $\\Gamma$ tak konsisten, jadi $\\Gamma \\vdash \\bot$. Menurut bagian pertama, ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dengan $\\Gamma_0 \\vdash \\bot$. Maka $\\Gamma_0$ himpunan bagian berhingga yang tak konsisten.\nArah sebaliknya, catatan di luar naskah: bila $\\Gamma$ konsisten, setiap himpunan bagiannya juga konsisten. Sebab bila $\\Gamma_0 \\subseteq \\Gamma$ dan $\\Gamma_0 \\vdash \\bot$, monotonisitas memberi $\\Gamma \\vdash \\bot$. Untuk derivasi yang memakai QR, berlaku catatan tentang konstanta segar tadi.\nUntuk teori orde pertama, hasil ini sangat berguna. Untuk meyakini bahwa sebuah teori dengan tak hingga banyak aksioma konsisten, cukup meyakini bahwa setiap potongan berhingganya konsisten. Nanti akan ada pula teorema kekompakan di pihak semantik, tentang keterpenuhan, dan di orde pertama teorema itu punya akibat yang mengejutkan, misalnya keberadaan model aritmetika yang tak standar. Versi teori bukti di sini jauh lebih mudah: ia hanya akibat dari kenyataan bahwa derivasi itu berhingga.",
+        "formula": "\\big(\\forall \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga}\\; (\\Gamma_0 \\nvdash \\bot)\\big) \\;\\Longrightarrow\\; \\Gamma \\nvdash \\bot",
+        "formulaCaption": "Kontraposisi kekompakan bagian pertama untuk $\\varphi \\equiv \\bot$."
+      },
+      {
+        "id": "sec-traps",
+        "badge": "Jebakan · Empat Salah Paham",
+        "title": "Gelap Belum Tentu Mustahil",
+        "analogy": "Di akhir pekan pertamanya, Ifa menulis empat kesalahan yang hampir ia lakukan di halaman belakang buku catatannya. Ia mengira lentera yang belum menyala pasti takkan pernah menyala. Ia mengira membuang halaman Kitab tak mengubah apa-apa. Ia mengira Kitab yang tak menyalakan Lentera Retak pasti benar tentang Danau Matano. Dan ia mengira cap Si Anu boleh dipakai kapan saja.",
+        "explanation": "Pengayaan di luar naskah: empat salah paham yang sering muncul.\nPertama, belum menemukan derivasi tidak sama dengan tak terturunkan. Untuk $\\Gamma \\vdash \\varphi$, satu derivasi cukup. Untuk $\\Gamma \\nvdash \\varphi$, kita harus yakin tak ada derivasi sama sekali. Alatnya teorema kesehatan: bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$. Jadi, untuk menunjukkan $\\nvdash \\forall x\\, D(x)$, cukup tunjukkan satu struktur tempat $\\forall x\\, D(x)$ salah, misalnya struktur dengan satu anggota yang tidak memenuhi $D$.\nKedua, monotonisitas hanya berlaku ke satu arah. Derivasi $T(l)$ dari $\\{\\forall x\\, (D(x) \\to T(x)), D(l)\\}$ memakai $D(l)$; tanpa premis itu, $T(l)$ tidak terturunkan.\nKetiga, konsisten tidak berarti benar di dunia nyata. Teori $\\{\\forall x\\, U(x)\\}$, semua makhluk berwarna ungu, konsisten, karena ada struktur yang memenuhinya dan teorema kesehatan menjamin bahwa teori seperti itu tak menurunkan $\\bot$, meskipun ia salah tentang Danau Matano. Konsistensi hanya berkata bahwa kemustahilan tak bisa diturunkan.\nKeempat, khusus orde pertama: syarat QR bukan hiasan. Tanpa syarat itu, dari premis $D(l)$ kita bisa menulis $\\top \\to D(l)$ lalu $\\top \\to \\forall x\\, D(x)$, dan dari satu ikan yang hidup di danau kita menyimpulkan semua benda hidup di danau. Konstanta $a$ harus tidak muncul di $\\Gamma$ justru supaya ia berperan sebagai benda sembarang yang tak kita ketahui apa-apa tentangnya.",
+        "formula": "\\text{belum ditemukan} \\neq \\nvdash; \\qquad \\text{konsisten} \\neq \\text{benar di Matano}; \\qquad \\{D(l)\\} \\nvdash \\forall x\\, D(x)",
+        "formulaCaption": "Keterturunan ditunjukkan dengan contoh; ketakterturunan butuh alat lain, dan QR butuh konstanta yang benar-benar tak dikenal."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Soal Sebelum Kunci Merah",
+        "analogy": "Sebelum Ifa boleh memegang kunci Lentera Retak, Pak Lamba memberinya tiga soal yang digoreskan dengan kapur di papan kayu. “Jangan tempa dulu,” pesannya. “Pikirkan dulu. Besi yang salah tempa sulit diluruskan.”",
+        "explanation": "Latihan di luar naskah. Jawabannya ada di bawah setiap soal, tetapi cobalah dulu sendiri.\nSoal 1. Tunjukkan bahwa $\\{\\forall x\\, \\lnot T(x),\\; T(l)\\}$ tak konsisten. Jawaban: $\\forall x\\, \\lnot T(x)$ (premis), $\\forall x\\, \\lnot T(x) \\to \\lnot T(l)$ (aksioma kuantor), $\\lnot T(l)$ (MP), $\\lnot T(l) \\to (T(l) \\to \\bot)$ (aksioma), $T(l) \\to \\bot$ (MP), $T(l)$ (premis), $\\bot$ (MP).\nSoal 2. Tunjukkan bahwa bila $\\Gamma \\vdash \\varphi(t)$ untuk term tertutup $t$, maka $\\Gamma \\vdash \\exists x\\, \\varphi(x)$. Jawaban: tulis derivasi $\\varphi(t)$ dari $\\Gamma$, lalu aksioma kuantor kedua $\\varphi(t) \\to \\exists x\\, \\varphi(x)$, lalu MP. Tidak ada QR yang ditambahkan.\nSoal 3. Tunjukkan bahwa bila $\\Gamma_0 \\subseteq \\Gamma$ dan $\\Gamma_0$ tak konsisten, maka $\\Gamma$ tak konsisten. Jawaban: $\\Gamma_0 \\vdash \\bot$, dan monotonisitas memberi $\\Gamma \\vdash \\bot$; bila derivasinya memakai QR dengan konstanta yang muncul di $\\Gamma$, ganti dulu konstanta itu dengan konstanta segar.",
+        "formula": "\\{\\forall x\\, \\lnot T(x),\\; T(l)\\} \\vdash \\bot; \\qquad \\Gamma \\vdash \\varphi(t) \\;\\Longrightarrow\\; \\Gamma \\vdash \\exists x\\, \\varphi(x)",
+        "formulaCaption": "Latihan pemanasan: konsistensi, aksioma kuantor, dan monotonisitas."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Besok, Lentera Jika-Maka",
+        "analogy": "Malam turun di Danau Matano. Lampu-lampu Sorowako berkelip di tepi selatan, dan di sekitar Rakit Katalog, lentera-lentera yang memang punya bilah menyala tenang; Lentera Retak kembali gelap sejak halaman keliru disingkirkan. Ifa menutup buku catatannya. “Pak, menempa bilah panjang itu melelahkan. Tak adakah cara tahu sebuah lentera akan menyala tanpa menempa semuanya?” Pak Lamba memadamkan bara Landasan. “Ada. Kau baru saja mempelajari alatnya. Besok kita pakai untuk lentera jika-maka, dan lusa untuk lentera yang memakai cap Si Anu.”",
+        "explanation": "Topik ini memberi nama pada gagasan teori bukti untuk sistem aksiomatik orde pertama dan membuktikan sifat-sifat dasarnya. Ringkasnya:\n$\\Gamma \\vdash \\varphi$ berarti ada derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$; $\\vdash \\varphi$ berarti $\\varphi$ teorema; $\\Gamma$ konsisten berarti $\\Gamma \\nvdash \\bot$. Refleksivitas, monotonisitas, dan transitivitas berlaku, dan buktinya hanya memakai bentuk derivasi, dengan satu pemeriksaan tambahan untuk syarat konstanta QR. Teori yang tak konsisten menurunkan segalanya. Dan karena derivasi berhingga, setiap keterturunan hanya memakai berhingga banyak premis.\nBagian berikutnya, Teorema Deduksi, memakai alat-alat ini untuk berargumen bahwa derivasi ada tanpa menuliskannya. Puncaknya: $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ jika dan hanya jika $\\Gamma \\vdash \\varphi \\to \\psi$. Sesudahnya, bagian Teorema Deduksi dengan Kuantor memeriksa kasus ketika langkah terakhir adalah QR. Di sana syarat konstanta muncul lagi: $a$ tidak boleh muncul di $\\Gamma$, di formula yang dilipat, maupun di syarat jika-maka.",
+        "formula": "\\text{refleksivitas} + \\text{monotonisitas} + \\text{transitivitas} \\;\\leadsto\\; \\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\iff \\Gamma \\vdash \\varphi \\to \\psi",
+        "formulaCaption": "Alat-alat dari topik ini menjadi bahan teorema deduksi di bagian berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Cap Si Anu di Rakit Katalog",
+    "subtitle": "Sebuah cerpen tentang seorang siswi dari Nuha, mesin tempa yang menolak menempa lapis tanpa alasan, lentera-lentera apung yang hanya menyala oleh bilah pamor, sebuah nama samaran yang harus tetap tak dikenal, dan satu malam ketika Lentera Retak menyala di atas titik terdalam Danau Matano, pada masa yang tak jauh di depan",
+    "setting": "Danau Matano di Luwu Timur, Sulawesi Selatan, pada masa yang tak jauh di depan: danau purba sedalam hampir enam ratus meter dengan air sebening kaca, ikan butini, udang, dan keong yang hanya hidup di sini; Desa Nuha di tepi utara dan kota tambang nikel Sorowako di tepi selatan; Rakit Katalog, stasiun riset terapung dari kayu ulin dan bambu yang menyimpan Kitab Danau; Landasan, mesin tempa berangka ulin dengan lengan besi bernikel yang menempa setiap baris derivasi sebagai satu lapis pamor, warisan tradisi besi Matano; deretan lentera apung di sekeliling rakit yang menyala bila sebuah bilah berakhir pada kalimatnya; Lentera Retak berbingkai soga di atas titik terdalam danau; dan, di hilir, Sungai Petea yang mengalir ke Danau Mahalona dan Danau Towuti",
+    "backgroundImage": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Pagi di Danau Matano selalu dimulai dengan kejernihan. Kabut tipis terangkat dari permukaan, dan dari pinggir Rakit Katalog Ifa bisa melihat kawanan ikan kecil berenang jauh di bawah, seolah air hanyalah kaca yang sangat tebal. Rakit Katalog adalah stasiun riset terapung dari kayu ulin dan bambu, ditambatkan tak jauh dari Desa Nuha di tepi utara. Ifa, siswi kelas sebelas dari Nuha, magang di sana sepulang sekolah. Di ruang tengah rakit tersimpan Kitab Danau, kumpulan kalimat tentang semua makhluk danau, dirawat Bu Hasna, ahli danau yang sudah dua puluh tahun menyelam di Matano. Di ujung rakit berdiri Landasan, mesin tempa setinggi pintu. Rangkanya kayu ulin hitam yang disambung pasak, lengannya besi bernikel yang mengilap di bagian yang sering disentuh, dan baranya menyala di tungku kecil dari tanah liat. Landasan dijalankan Pak Lamba, pandai besi tua yang leluhurnya menempa besi Matano, besi yang konon pernah dibawa jauh ke barat untuk pamor keris. Setiap baris derivasi ditempa Landasan sebagai satu lapis pamor pada sebilah besi. Di sekeliling rakit mengapung deretan lentera kecil, masing-masing membawa satu kalimat. Sebuah lentera menyala bila ada bilah yang lapis terakhirnya adalah kalimat lentera itu.",
+      "Aturan Landasan tidak bisa ditawar. Setiap lapis harus punya alasan, dan alasannya terdengar dari ketukan palunya. Satu ketukan: lapis itu halaman Kitab. Dua ketukan: lapis itu dituang dari cetakan baku yang tergantung di dinding rakit, empat belas cetakan untuk penghubung dan dua cetakan yang lebih baru untuk “semua” dan “ada”. Tiga ketukan: lapis itu lahir dari dua lapis sebelumnya, satu berbunyi sesuatu dan satu lagi berbunyi jika sesuatu itu maka ini. Dan satu ketukan panjang yang berdengung, yang hanya boleh dipakai dengan cap nama yang belum pernah tertulis di Kitab. Pagi itu Ifa membuka Kitab di dua halaman. Setiap makhluk yang hidup di Danau Matano tahan air kaya besi. Lino, seekor ikan butini bercincin, hidup di Danau Matano. Landasan mengetuk sekali untuk halaman pertama. Dua kali untuk cetakan “semua”, yang menuang lapis: jika setiap makhluk danau tahan air besi, maka jika Lino hidup di danau, Lino tahan air besi. Tiga kali. Sekali untuk halaman kedua. Tiga kali lagi. Lima lapis. Di permukaan danau, lentera bertanda “Lino tahan air besi” menyala keemasan.",
+      "Bu Hasna keluar dari ruang tengah dengan rambut masih basah. “Kau tahu, Ifa,” katanya, “aku juga bisa menyalakan lentera itu dengan caraku sendiri. Aku membayangkan setiap danau yang mungkin, Matano, Towuti, danau rekaan dengan ikan bersayap sekalipun, asal semua halaman Kitab benar di sana. Kalau Lino tahan air besi di setiap danau seperti itu, kalimatnya mengikuti Kitab.” Pak Lamba tidak mengangkat kepala dari landasan. “Danau yang mungkin tak terhitung, Bu,” katanya. “Ada yang ikannya tak terhingga banyaknya. Kau takkan selesai membayangkan. Aku hanya bertanya: adakah bilahnya? Bilah itu pendek, dan setiap lapisnya bisa didengar.” Bu Hasna tertawa. “Lalu apakah lentera-lenteramu selalu menyala tepat ketika kalimatnya benar di setiap danau?” Pak Lamba akhirnya menoleh. “Orang pintar sudah membuktikannya, hampir seratus tahun lalu. Tapi itu urusan bab lain.”",
+      "Sesudah makan siang, Ifa menunjuk lentera yang masih gelap. Kalimatnya persis halaman Kitab: Lino hidup di Danau Matano. “Pak, apakah Landasan harus menempa bilah panjang untuk itu?” Pak Lamba tertawa sampai kopiahnya miring. “Satu lapis saja. Halaman itu sendiri.” Landasan mengetuk sekali. Bilahnya hanya selebar telapak tangan, tetapi lentera itu menyala. “Bilah satu lapis pun bilah,” kata Pak Lamba. “Setiap halaman Kitab selalu bisa menyalakan lenteranya sendiri. Tak ada cap, tak ada ketukan panjang, tak ada yang perlu diperiksa. Ingat itu; kelak kau akan memakainya tanpa sadar.”",
+      "Menjelang sore, tim penyelam kembali dari hilir dengan kabar baru, dan Bu Hasna menambah satu halaman ke Kitab: setiap makhluk yang tahan air besi bisa hidup di Danau Towuti. Ifa memandangi lentera Lino yang sudah menyala, lalu memandangi halaman baru itu, dan wajahnya cemas. “Bu, apakah bilah tadi pagi harus diperiksa ulang? Jangan-jangan lenteranya harus dipadamkan.” Pak Lamba mengangkat bilah Lino dan menunjuk lapisnya satu per satu. “Halaman yang dulu dipakai masih ada di Kitab. Cetakan baku masih cetakan baku. Lapis yang lahir dari dua lapis sebelumnya, kedua lapis itu masih di tempatnya. Halaman baru hanya menambah bahan; ia tidak mencabut lapis yang sudah ditempa.” Lalu ia menambahkan, lebih pelan: “Kecuali satu hal. Kalau bilah lama memakai ketukan panjang, periksa capnya. Cap itu harus tetap tak tertulis di Kitab yang baru.” Ifa mencatat kalimat terakhir itu dengan garis bawah dua kali.",
+      "Keesokan harinya datang perahu dari Towuti membawa sebilah pamor dari penempa di sana. Bilah itu dimulai dengan lapis satu ketukan: Lino tahan air besi, yang di Kitab Towuti memang tertulis sebagai halaman. Lalu halaman tentang Danau Towuti, satu cetakan “semua”, dan dua lapis tiga ketukan, sampai pada: Lino bisa hidup di Danau Towuti. “Penempa Towuti memintaku menyalakan lentera ini di sini,” kata pengemudi perahu. Bu Hasna menggeleng. “Halaman ‘Lino tahan air besi’ tidak ada di Kitab Matano.” Ifa mengambil bilahnya sendiri dari kemarin, yang berakhir tepat pada kalimat itu. Ia meletakkan kedua bilah ujung ke pangkal di atas landasan dan mengelasnya dengan satu sambungan bernikel yang berkilau. “Sekarang lapis Lino di bilah Towuti tak perlu halaman lagi,” katanya. “Ia sudah ditempa tepat di atasnya, dengan alasan yang sama seperti lapis terakhir bilahku.”",
+      "Landasan tidak langsung menerima bilah yang dilas. Lengannya mengetuk-ngetuk pelan sepanjang bilah, seperti orang yang menghitung ulang di kepalanya. Ifa mengerti. Lapis-lapis bilah Towuti tadinya bernomor satu sampai lima; kini enam sampai sepuluh. Lapis yang dulu berkata lahir dari lapis satu dan empat kini harus berkata lahir dari lapis enam dan sembilan. Dan lapis enam, Lino tahan air besi, yang dulu satu ketukan, kini tiga ketukan, lahir dari lapis empat dan tiga, persis seperti lapis lima. Ifa mengganti tanda alasan di pinggir setiap lapis dengan kapur. Lalu ia memeriksa satu hal yang dipesankan Pak Lamba: adakah ketukan panjang di kedua bilah? Tidak ada. Landasan berdengung pelan, dan di permukaan danau lentera bertanda “Lino bisa hidup di Danau Towuti” menyala. Pengemudi perahu bertepuk tangan. “Jadi bilah bisa disambung,” katanya, “asal bilah kedua hanya meminjam kalimat yang sudah diakhiri bilah pertama.”",
+      "Malam Jumat, Bu Hasna mengunci Kitab Danau di peti ulin untuk diperiksa ulang. Ifa ikut menginap, mengira semua lentera akan padam. Ternyata tidak. Lentera bertanda “jika semua makhluk danau berwarna perak, Lino berwarna perak” tetap menyala; bilahnya satu lapis, dituang dari cetakan “semua”. Lentera bertanda “semua yang hidup di danau hidup di danau” juga menyala. Pak Lamba mengeluarkan bilahnya dari lemari: sepuluh lapis, dan di lapis kedelapan ada bekas ketukan panjang dengan cap Si Anu. “Malam ini Kitab terkunci,” katanya, “jadi tak ada halaman yang menyebut Si Anu. Kutempa dulu bahwa Si Anu hidup di danau kalau ia hidup di danau, lalu kuketuk panjang. Karena Kitab tak tahu apa-apa tentang Si Anu, yang berlaku untuknya berlaku untuk siapa saja.” Ifa bertanya apakah lentera “semua makhluk hidup di danau” juga bisa menyala tanpa Kitab. Pak Lamba menggeleng. “Tidak. Tapi jangan tanya aku bagaimana tahu pasti. Bahwa sebuah lentera takkan pernah menyala, itu tak bisa dibuktikan dengan menempa.”",
+      "Senin pagi Kitab dibuka lagi, dan tim penyelam membawa kabar: mereka mencincin seekor keong endemik, dan karena kehabisan nama, menamainya Si Anu. Bu Hasna mencatatnya. Pak Lamba, yang sedang memeriksa bilah-bilah lama, tiba-tiba berhenti. “Bilah ‘semua yang hidup di danau hidup di danau’,” katanya. “Dulu ditempa ketika Kitab terkunci. Kalau sekarang kita anggap bilah itu ditempa dari Kitab, ketukan panjangnya tidak sah lagi. Si Anu sudah tertulis.” Ifa tidak panik. Ia mengambil laci cap, mencari nama yang belum pernah dipakai di mana pun, dan menemukan Si Polan. Ia memanaskan bilah itu dan menempanya ulang dari lapis pertama, mengganti Si Anu dengan Si Polan di setiap lapis. Sepuluh lapis, isi yang sama, kalimat terakhir yang sama. Ketukan panjang di lapis kedelapan kini sah: Si Polan tak tertulis di Kitab mana pun. Pak Lamba mengangguk pelan. “Untung laci cap kita tak pernah kosong,” katanya.",
+      "Seminggu kemudian, malam datang dengan angin kencang dari pegunungan, dan sebuah kesalahan kecil terjadi. Seorang petugas yang lelah menyalin hasil uji dari ikan lain ke halaman Lino, sehingga Kitab kini memuat: Lino tidak tahan air besi. Tak seorang pun memperhatikannya sampai Landasan mulai menempa sendiri. Lima lapis sampai Lino tahan air besi. Satu ketukan untuk halaman keliru. Dua ketukan untuk cetakan: jika Lino tidak tahan air besi, maka jika Lino tahan air besi, kemustahilan. Tiga ketukan, tiga ketukan. Pada lapis kesembilan, Lentera Retak berbingkai soga di atas titik terdalam danau menyala untuk pertama kalinya. Ifa menahan napas. Landasan tidak berhenti. Untuk setiap lentera ia hanya menambah dua lapis: cetakan “dari kemustahilan, apa saja”, lalu tiga ketukan. Satu per satu, lalu semuanya sekaligus, lentera-lentera di Danau Matano menyala, sampai lentera paling ganjil pun benderang: semua makhluk Danau Matano berwarna ungu. Lentera “Lino tahan air besi” dan “Lino tidak tahan air besi” menyala berdampingan.",
+      "Orang-orang di Nuha keluar rumah. Dari tepi, danau tampak seperti dilapisi emas cair, dan pantulannya bergetar sampai ke lereng bukit. Pak Lamba tidak panik. Ia berjalan ke Kitab, menemukan halaman yang keliru, dan menyelipkannya ke map merah. “Landasan, mulai lagi dari halaman-halaman yang benar-benar ada,” katanya. Pelan-pelan lentera yang hanya dinyalakan halaman keliru padam, dan Lentera Retak kembali gelap. Ifa duduk di lantai rakit, masih gemetar. “Pak, tadi semuanya menyala. Bukankah itu bagus?” Pak Lamba menggeleng. “Kalau semua lentera menyala, lentera-lentera ini tak lagi memberi tahu kita apa pun. Kitab yang bisa menyalakan Lentera Retak bisa menyalakan apa saja, bahkan ikan ungu. Dan Kitab yang bisa menyalakan apa saja tentu bisa menyalakan Lentera Retak. Kitab yang sehat kita sebut konsisten: tak ada bilah darinya ke Lentera Retak.” Bu Hasna menambahkan, “Dan perhatikan, Ifa, tak ada dua halaman yang saling membantah langsung. Kontradiksinya bersembunyi di balik kata ‘setiap’.”",
+      "Bulan berikutnya, rakit mendapat mesin pencincin baru dari Sorowako. Dalam cerita kita, mesin itu tak pernah kehabisan nomor: setiap makhluk yang lewat di bawah rakit dicincin, dan Kitab bertambah satu halaman. Makhluk nomor nol hidup di danau. Nomor satu hidup di danau. Nomor dua, nomor tiga, dan seterusnya, tanpa akhir. Ifa memandangi Kitab yang terus menebal dan merasa kecil. “Pak, kalau Kitabnya tak berujung, bagaimana Landasan bisa menempa dari semuanya?” Pak Lamba mengetuk landasan dengan buku jarinya. “Landasan tak pernah menempa dari semuanya. Untuk lentera ‘makhluk nomor dua tahan air besi’, ambil dua halaman saja: halaman ‘setiap makhluk danau tahan air besi’ dan halaman nomor dua. Bilah selalu ada ujungnya, jadi halaman yang dipakainya selalu bisa dihitung dengan jari.” Lalu ia menambahkan sesuatu yang membuat Ifa tersenyum: “Dan kalau kau membuang halaman yang tak terpakai, cap Si Anu tak pernah jadi masalah. Membuang halaman tak pernah membuat sebuah nama jadi tertulis.”",
+      "Bu Hasna, yang ikut mendengarkan, bertanya sesuatu yang lebih sulit. “Kalau aku mengambil sebundel halaman Kitab, bundel apa saja yang bisa kupegang dengan dua tangan, dan dari bundel itu Landasan tak pernah bisa menempa sampai ke Lentera Retak, bolehkah aku yakin seluruh Kitab yang tak berujung pun takkan menyalakannya?” Ifa memandangi kawanan ikan bercincin di bawah rakit untuk waktu yang lama. Lalu ia mengangguk. “Boleh, Bu. Andaikan seluruh Kitab menyalakan Lentera Retak. Bilah yang menyalakannya pasti berujung, jadi ia hanya memakai sebundel halaman. Bundel itu menyalakan Lentera Retak, padahal kata Ibu tak ada bundel yang bisa. Jadi andaian tadi mustahil.” Bu Hasna menepuk bahunya. “Di pihakku,” katanya, “ada juga sifat seperti itu untuk danau-danau yang mungkin. Tapi membuktikannya jauh lebih sukar, dan akibatnya jauh lebih aneh.”",
+      "Malam itu Ifa menulis empat kesalahan yang hampir ia lakukan di halaman belakang buku catatannya. Ia hampir mengira lentera yang belum menyala pasti takkan pernah menyala; padahal belum menemukan bilah tidak sama dengan tak ada bilah. Ia hampir mengira membuang halaman tak mengubah apa-apa; padahal malam halaman keliru itu, membuang satu halaman memadamkan banyak lentera. Ia hampir mengira Kitab yang tak menyalakan Lentera Retak pasti benar tentang Danau Matano; padahal Kitab yang hanya berisi “semua makhluk berwarna ungu” pun takkan menyalakannya. Dan ia hampir mengira cap Si Anu boleh dipakai kapan saja; padahal cap itu hanya sah selama namanya tak tertulis di Kitab, dan bila Kitab bertambah, cap itu harus diganti. Di halaman depan, dengan huruf rapi, ia menulis definisi-definisinya: terturunkan, teorema, konsisten. Pak Lamba membacanya sambil memadamkan bara. “Besok,” katanya, “kau belajar menyalakan lentera jika-maka tanpa menempa satu lapis pun.” Di luar, lentera-lentera yang memang punya bilah menyala tenang, sementara Lentera Retak di atas titik terdalam tetap gelap."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 2,
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Bu Hasna, baru naik dari menyelam, dan Pak Lamba di depan Landasan: yang satu membayangkan setiap danau yang mungkin, yang lain hanya bertanya adakah bilahnya.",
+        "quote": "Aku hanya bertanya: adakah bilahnya? Bilah itu pendek, dan setiap lapisnya bisa didengar."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Di bawah Rakit Katalog, kawanan makhluk bercincin berenang tanpa ujung di air sebening kaca, sementara di atas landasan hanya dua lembar halaman Kitab yang dipakai untuk satu bilah.",
+        "quote": "Bilah selalu ada ujungnya, jadi halaman yang dipakainya selalu bisa dihitung dengan jari."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Aturan Landasan: satu, dua, tiga ketukan, dan ketukan panjang dengan cap",
+        "texConcept": "Derivasi aksiomatik orde pertama dari $\\Gamma$",
+        "formula": "\\varphi_i \\in \\Gamma \\;\\text{atau aksioma atau MP atau QR}",
+        "explanation": "Setiap baris derivasi punya alasan yang bisa diperiksa tanpa memikirkan struktur mana pun."
+      },
+      {
+        "storyElement": "Halaman-halaman Kitab Danau",
+        "texConcept": "Teori atau himpunan premis",
+        "formula": "\\Gamma",
+        "explanation": "Kalimat-kalimat yang boleh ditulis sebagai baris derivasi tanpa alasan lain."
+      },
+      {
+        "storyElement": "Empat belas cetakan penghubung dan dua cetakan “semua” dan “ada”",
+        "texConcept": "Aksioma penghubung dan aksioma kuantor",
+        "formula": "\\forall x\\, \\varphi(x) \\to \\varphi(t), \\qquad \\varphi(t) \\to \\exists x\\, \\varphi(x)",
+        "explanation": "Formula yang berbentuk salah satu pola boleh ditulis kapan saja, untuk term tertutup $t$ apa pun."
+      },
+      {
+        "storyElement": "Lentera “Lino tahan air besi” menyala sesudah lima lapis",
+        "texConcept": "Keterturunan",
+        "formula": "\\{\\forall x\\, (D(x) \\to T(x)),\\; D(l)\\} \\vdash T(l)",
+        "explanation": "Ada derivasi dari $\\Gamma$ yang berakhir pada $T(l)$, lewat aksioma kuantor dan dua kali MP."
+      },
+      {
+        "storyElement": "Bu Hasna membayangkan setiap danau yang mungkin",
+        "texConcept": "Konsekuensi semantik",
+        "formula": "\\Gamma \\vDash \\varphi",
+        "explanation": "Setiap struktur yang memenuhi $\\Gamma$ juga memenuhi $\\varphi$; pasangan semantik dari $\\Gamma \\vdash \\varphi$."
+      },
+      {
+        "storyElement": "Orang pintar yang membuktikan bahwa lentera dan danau-danau selalu sejalan",
+        "texConcept": "Teorema kesehatan dan kelengkapan",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi",
+        "explanation": "Penemuan penting yang disebut naskah; untuk orde pertama, kelengkapan dibuktikan Gödel pada 1929."
+      },
+      {
+        "storyElement": "Bilah satu lapis untuk halaman “Lino hidup di Danau Matano”",
+        "texConcept": "Refleksivitas",
+        "formula": "\\varphi \\in \\Gamma \\Rightarrow \\Gamma \\vdash \\varphi",
+        "explanation": "Formula $\\varphi$ sendirian sudah derivasi $\\varphi$ dari $\\Gamma$."
+      },
+      {
+        "storyElement": "Halaman Towuti tidak memadamkan lentera Lino",
+        "texConcept": "Monotonisitas",
+        "formula": "\\Gamma \\subseteq \\Delta, \\; \\Gamma \\vdash \\varphi \\Rightarrow \\Delta \\vdash \\varphi",
+        "explanation": "Setiap derivasi dari $\\Gamma$ juga derivasi dari $\\Delta$, asal konstanta QR-nya tetap tak muncul di $\\Delta$."
+      },
+      {
+        "storyElement": "Bilah Ifa dilas ke bilah dari Towuti",
+        "texConcept": "Transitivitas",
+        "formula": "\\Gamma \\vdash \\varphi, \\; \\{\\varphi\\} \\cup \\Delta \\vdash \\psi \\Rightarrow \\Gamma \\cup \\Delta \\vdash \\psi",
+        "explanation": "Derivasi kedua ditulis di bawah derivasi pertama, dan barisan gabungannya derivasi dari $\\Gamma \\cup \\Delta$."
+      },
+      {
+        "storyElement": "Ifa mengganti tanda alasan dengan kapur dan memeriksa ketukan panjang",
+        "texConcept": "Baris $\\psi_i = \\varphi$ dibenarkan seperti $\\varphi_k$; syarat QR diperiksa ulang",
+        "explanation": "Rujukan MP bergeser nomornya, baris yang dulu premis mendapat alasan dari bagian pertama, dan setiap baris QR diperiksa terhadap $\\Gamma \\cup \\Delta$."
+      },
+      {
+        "storyElement": "Lentera yang tetap menyala pada malam Kitab dikunci",
+        "texConcept": "Teorema",
+        "formula": "\\vdash \\forall x\\, P(x) \\to P(l), \\qquad \\vdash \\forall x\\, (D(x) \\to D(x))",
+        "explanation": "Formula yang terturunkan dari himpunan kosong, dari aksioma, MP, dan QR saja."
+      },
+      {
+        "storyElement": "Cap Si Anu, nama yang tak tertulis di Kitab",
+        "texConcept": "Konstanta pada aturan QR",
+        "formula": "\\dfrac{\\psi \\to \\varphi(a)}{\\psi \\to \\forall x\\, \\varphi(x)} \\quad a \\notin \\Gamma, \\psi, \\varphi(x)",
+        "explanation": "Karena $\\Gamma$ tak mengatakan apa pun tentang $a$, apa yang terturunkan untuk $a$ berlaku untuk benda sembarang."
+      },
+      {
+        "storyElement": "Keong bernama Si Anu dicatat, dan bilah ditempa ulang dengan cap Si Polan",
+        "texConcept": "Pengayaan: konstanta QR yang tak lagi segar",
+        "formula": "\\emptyset \\vdash \\forall x\\, (D(x) \\to D(x)), \\; \\{E(a)\\}\\colon a \\leadsto b",
+        "explanation": "Bila konstanta QR muncul di premis baru, ganti dengan konstanta segar; naskah tidak membahas kehalusan ini."
+      },
+      {
+        "storyElement": "Lentera Retak berbingkai soga di atas titik terdalam",
+        "texConcept": "Konsistensi",
+        "formula": "\\Gamma \\text{ konsisten} \\iff \\Gamma \\nvdash \\bot",
+        "explanation": "Kitab yang sehat adalah teori yang tak punya derivasi sampai ke $\\bot$."
+      },
+      {
+        "storyElement": "Halaman keliru “Lino tidak tahan air besi” dan sembilan lapis",
+        "texConcept": "Pengayaan: teori yang tak konsisten",
+        "formula": "\\{\\forall x\\, (D(x) \\to T(x)),\\; D(l),\\; \\lnot T(l)\\} \\vdash \\bot",
+        "explanation": "Kontradiksi yang tersembunyi di balik kuantor, dibuka dengan aksioma kuantor."
+      },
+      {
+        "storyElement": "Seluruh danau menyala, sampai “semua makhluk berwarna ungu”",
+        "texConcept": "Tak konsisten berarti segalanya terturunkan",
+        "formula": "\\Gamma \\vdash \\bot \\iff \\Gamma \\vdash \\varphi \\text{ untuk setiap } \\varphi",
+        "explanation": "Aksioma $\\bot \\to \\varphi$ dan satu MP cukup, juga untuk $\\varphi = \\forall x\\, U(x)$. Latihan di naskah; jawabannya di topik ini."
+      },
+      {
+        "storyElement": "Kitab tak berujung dari mesin pencincin, dua halaman untuk satu bilah",
+        "texConcept": "Kekompakan, bagian pertama",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma_0 \\vdash \\varphi \\text{ untuk suatu } \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga}",
+        "explanation": "Derivasi berhingga hanya memakai berhingga banyak premis, dan menyusutkan premis tak merusak syarat QR."
+      },
+      {
+        "storyElement": "Pertanyaan Bu Hasna tentang setiap bundel halaman yang sehat",
+        "texConcept": "Kekompakan, bagian kedua",
+        "formula": "\\text{setiap } \\Gamma_0 \\text{ berhingga konsisten} \\Rightarrow \\Gamma \\text{ konsisten}",
+        "explanation": "Kontraposisi bagian pertama untuk $\\varphi \\equiv \\bot$, persis seperti penalaran Ifa."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Menara Kerikil Si Butini",
+    "subtitle": "Dongeng ceria tentang seekor ikan butini kecil yang menyusun menara kerikil di dasar Danau Matano yang jernih, udang kecil yang suka menggambar, kakek kepiting yang menyimpan kerikil-kerikil ajaib, dan lampion-lampion kecil yang hanya menyala bila menaranya disusun dengan benar",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Setiap kerikil di menara harus punya alasan: diberi teman, diambil dari kotak ajaib, atau lahir dari dua kerikil di bawahnya. Kerikil baru di keranjang tak merobohkan menara lama, asal kerikil kosong tetap kosong. Dua menara boleh disambung jadi satu. Tetapi kerikil merah tak boleh pernah muncul, sebab begitu ia muncul, semua lampion menyala dan tak ada yang bisa membedakan apa pun lagi.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Menara Kerikil dan Lampion Kecil",
+        "text": "Di dasar Danau Matano yang bening tinggal Buti, ikan butini kecil yang suka menyusun menara kerikil. Setiap kerikil ada gambarnya. Di sekeliling batu besar berjajar lampion-lampion kecil. “Lampion matahari menyala kalau menaraku berpuncak kerikil matahari,” kata Buti. Tapi aturannya tegas! Setiap kerikil harus pemberian teman, atau dari kotak ajaib Kakek Kepiting, atau lahir dari dua kerikil di bawahnya. Buti punya kerikil pagi dan kerikil kalau pagi, matahari terbit. Klik! Lahirlah kerikil matahari. Lampion matahari menyala!",
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/fabel-1.webp",
+        "parentTip": "Menara kerikil ini seperti derivasi dalam logika: setiap langkah harus punya alasan. Kerikil baru boleh lahir dari dua kerikil di bawahnya, seperti aturan modus ponens: dari A dan kalau A maka B, kita boleh menulis B."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Satu Kerikil Saja",
+        "text": "Dangdang, udang kecil yang tembus pandang, datang membawa keranjang. Di dalamnya ada kerikil bergambar bulan. “Buti, aku ingin lampion bulan menyala. Apa kita harus menyusun menara tinggi?” Buti tertawa sampai gelembungnya naik. “Tidak perlu! Kerikil bulan ada di keranjangmu. Letakkan satu saja.” Dangdang meletakkan satu kerikil bulan di atas pasir. Menaranya pendek sekali. Tapi lampion bulan langsung menyala. “Menara satu kerikil pun menara!” seru Buti.",
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/fabel-2.webp",
+        "parentTip": "Kalau sesuatu sudah ada di antara bahan yang kita punya, satu langkah cukup untuk sampai padanya. Dalam logika ini disebut refleksivitas. Ajak anak menunjuk benda yang sudah ada di keranjang dan benda yang harus dibuat dulu."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kerikil Kosong Harus Tetap Kosong",
+        "text": "Siang harinya Dangdang membawa lebih banyak kerikil, dan Buti cemas. “Apakah menara tadi pagi jadi salah?” Kakek Kepiting memeriksanya. “Kerikil tadi pagi masih ada, Nak. Menara lama tetap benar.” Lalu Kakek melihat sesuatu. Di satu menara ada kerikil kosong tanpa gambar, yang dulu Buti pakai sebagai kerikil siapa saja. Dangdang baru saja menggambar ikan di atasnya! “Kerikil kosong harus tetap kosong,” kata Kakek lembut. Buti menukarnya dengan kerikil kosong lain yang masih bersih. Lampion-lampion tetap menyala.",
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/fabel-3.webp",
+        "parentTip": "Menambah bahan tidak membuat langkah lama salah. Tapi kadang kita memakai benda kosong untuk mewakili siapa saja. Benda itu harus tetap kosong, tanpa ciri apa pun. Dalam logika orde pertama, ini syarat aturan kuantor: namanya tak boleh disebut di premis."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Dua Menara Disambung",
+        "text": "Dangdang punya menara yang dasarnya kerikil matahari dan kerikil kalau matahari terbit, bunga mekar. Puncaknya kerikil bunga. “Tapi kerikil matahari bukan dari keranjangku,” kata Dangdang sedih. “Lampion bunga tak mau menyala.” Buti punya ide. Menaranya sendiri berpuncak kerikil matahari! Pelan-pelan, menara Dangdang diangkat dan diletakkan tepat di atas menara Buti. Sekarang kerikil matahari di menara Dangdang punya alasan. Lampion bunga menyala!",
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/fabel-4.webp",
+        "parentTip": "Dua rangkaian langkah bisa disambung: yang pertama menghasilkan sesuatu, yang kedua memakainya. Dalam logika ini disebut transitivitas. Ajak anak menyusun dua tumpukan balok lalu menumpuk yang satu di atas yang lain."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Kerikil Merah",
+        "text": "Di kotak Kakek Kepiting ada satu kerikil merah. “Kerikil ini artinya mustahil,” kata Kakek. “Jangan sampai ia lahir di menara mana pun.” Suatu malam, Dangdang tanpa sengaja membawa kerikil hujan dan kerikil bukan hujan sekaligus. Dari keduanya, lahirlah kerikil merah! Lalu semua lampion menyala bersamaan, bahkan lampion ikan ungu, padahal tak ada ikan ungu di danau. “Kalau semua menyala, kita tak tahu apa-apa lagi,” kata Kakek. Dangdang mengeluarkan kerikil yang keliru. Lampion-lampion kembali tenang, dan semua tertawa lega.",
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/fabel-5.webp",
+        "parentTip": "Kalau bahan kita saling bertentangan, kita bisa sampai ke kesimpulan apa saja, juga yang jelas keliru, dan semua kesimpulan jadi tak berarti. Dalam logika, kumpulan yang tak bisa sampai ke kemustahilan disebut konsisten."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Lentera Danau Matano",
+    "subtitle": "Sepuluh bait pantun tentang lapis yang beralasan, lentera yang menyala oleh bilah, Kitab yang terkunci, nama yang harus tetap tak dikenal, Lentera Retak yang tak boleh menyala, dan bilah yang selalu berujung, dari tepi Danau Matano",
+    "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Air Matano bening sekali,",
+          "Ikan butini tampak di dasar;",
+          "Lapis ditempa satu per kali,",
+          "Tiap lapisnya punya dasar."
+        ]
+      },
+      {
+        "lines": [
+          "Perahu kayu menuju Nuha,",
+          "Membawa ikan dari seberang;",
+          "Bila bilah sampai tak kena,",
+          "Lentera menyala, derivasi terang."
+        ]
+      },
+      {
+        "lines": [
+          "Peti ulin dikunci rapat,",
+          "Kitab disimpan semalam suntuk;",
+          "Walau tak ada satu halaman dicatat,",
+          "Teorema menyala tak pernah takluk."
+        ]
+      },
+      {
+        "lines": [
+          "Merica tumbuh di Towuti,",
+          "Pedasnya sampai ke ujung lidah;",
+          "Halaman sendiri sudah bukti,",
+          "Satu lapis pun bilah yang sah."
+        ]
+      },
+      {
+        "lines": [
+          "Sungai Petea mengalir pelan,",
+          "Ke Mahalona airnya tenang;",
+          "Halaman baru boleh ditambahkan,",
+          "Lentera lama tetap terang."
+        ]
+      },
+      {
+        "lines": [
+          "Keong kecil di batu karang,",
+          "Diberi cincin, diberi nama;",
+          "Cap Si Anu menjadi terlarang,",
+          "Bila Kitab menyebut nama yang sama."
+        ]
+      },
+      {
+        "lines": [
+          "Besi Matano ditempa pamor,",
+          "Dibawa jauh ke tanah Jawa;",
+          "Dua bilah dilas tanpa kabur,",
+          "Ujung ke pangkal menjadi satu jiwa."
+        ]
+      },
+      {
+        "lines": [
+          "Angin kencang dari Verbeek,",
+          "Ombak kecil memukul rakit;",
+          "Sekali retak menyala sedetik,",
+          "Semua lentera ikut bangkit."
+        ]
+      },
+      {
+        "lines": [
+          "Udang endemik di air jernih,",
+          "Tak terhitung banyak kawannya;",
+          "Kitab tak berujung, bilah tetap bersih,",
+          "Dua halaman cukup bekalnya."
+        ]
+      },
+      {
+        "lines": [
+          "Senja turun di kota tambang,",
+          "Lampu Sorowako berkelip di air;",
+          "Benar dan derivasi berjalan seimbang,",
+          "Esok dibuktikan sampai ke akhir."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun adalah bentuk puisi lisan yang hidup di banyak daerah Nusantara, termasuk di kampung-kampung Bugis dan Luwu di Sulawesi Selatan. Setiap bait di sini berpola a-b-a-b: dua baris sampiran dari kehidupan di sekitar Danau Matano, seperti air yang bening, perahu menuju Nuha, peti kayu ulin, merica dari sekitar Towuti, Sungai Petea yang mengalir ke Danau Mahalona, keong endemik yang dicincin, tradisi besi Matano, angin dari Pegunungan Verbeek, udang endemik, dan senja di Sorowako, lalu dua baris isi yang membawa satu gagasan. Berturut-turut: setiap baris derivasi punya alasan; $\\Gamma \\vdash \\varphi$ bila ada derivasi yang berakhir pada $\\varphi$; teorema terturunkan tanpa premis; refleksivitas; monotonisitas; syarat konstanta pada aturan QR; transitivitas sebagai penyambungan derivasi; teori yang tak konsisten menurunkan segalanya; kekompakan, karena derivasi selalu berhingga; dan penemuan bahwa gagasan bukti dan gagasan semantik bertepatan, yang dibuktikan lewat teorema kesehatan dan kelengkapan."
+  },
+  "verse": {
+    "surahTitle": "Nama yang Tak Dikenal",
+    "subtitle": "Sembilan ayat alegoris tentang catatan yang setiap lapisnya dapat dipertanggungjawabkan, nama yang dipinjam justru karena tak dikenal, dan kemustahilan yang menelan segala pembedaan",
+    "invocation": "Dengan kesabaran penempa yang tak menambah satu lapis pun tanpa alasan, dan kerendahan hati seorang penyelam yang tahu bahwa danau yang dibayangkannya tak pernah habis.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah bilah yang ditempa lapis demi lapis. Tiap lapis diambil dari kitab yang dipercayakan, atau dituang dari cetakan yang ditetapkan sejak semula, atau lahir dari dua lapis yang mendahuluinya, atau dicap dengan nama yang tak dikenal kitab itu.",
+        "gloss": "Derivasi orde pertama dari $\\Gamma$: setiap baris anggota $\\Gamma$, aksioma (penghubung atau kuantor), hasil MP, atau hasil QR."
+      },
+      {
+        "number": 2,
+        "text": "Katakanlah: sebuah kalimat telah sampai bila ada satu bilah yang berakhir padanya. Satu saja telah cukup, dan tak perlu engkau menyelami semua danau yang mungkin.",
+        "gloss": "$\\Gamma \\vdash \\varphi$ bila ada derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$; tidak perlu memeriksa semua struktur."
+      },
+      {
+        "number": 3,
+        "text": "Dan ada kalimat yang sampai walau kitab dikunci di dalam peti. Itulah yang benar di setiap danau, yang tak meminta kesaksian dari halaman mana pun.",
+        "gloss": "Teorema: $\\vdash \\varphi$, misalnya $\\vdash \\forall x\\, (D(x) \\to D(x))$. Pasangan semantiknya adalah kalimat valid."
+      },
+      {
+        "number": 4,
+        "text": "Halaman yang telah tertulis, ia sendiri adalah bilahnya. Tak perlu jalan panjang menuju apa yang sudah ada di hadapanmu.",
+        "gloss": "Refleksivitas: bila $\\varphi \\in \\Gamma$, maka $\\Gamma \\vdash \\varphi$."
+      },
+      {
+        "number": 5,
+        "text": "Bila bertambah halaman kitabmu, janganlah engkau takut bilah lamamu runtuh. Hanya periksalah nama yang dahulu engkau pinjam, apakah ia masih tak dikenal.",
+        "gloss": "Monotonisitas: bila $\\Gamma \\subseteq \\Delta$ dan $\\Gamma \\vdash \\varphi$, maka $\\Delta \\vdash \\varphi$, dengan konstanta QR yang tetap tak muncul di $\\Delta$."
+      },
+      {
+        "number": 6,
+        "text": "Sesungguhnya nama yang tak dikenal itu berdiri bagi siapa saja. Apa yang terbukti tentang dia, tanpa engkau mengetahui apa pun tentangnya, terbukti tentang semuanya.",
+        "gloss": "Aturan QR: dari $\\psi \\to \\varphi(a)$ ke $\\psi \\to \\forall x\\, \\varphi(x)$, asal $a$ tidak muncul di $\\Gamma$, $\\psi$, maupun $\\varphi(x)$."
+      },
+      {
+        "number": 7,
+        "text": "Dan sambungkanlah bilah dengan bilah, ujung dengan pangkal. Apa yang dipinjam bilah kedua telah dilunasi oleh bilah pertama.",
+        "gloss": "Transitivitas: bila $\\Gamma \\vdash \\varphi$ dan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, maka $\\Gamma \\cup \\Delta \\vdash \\psi$."
+      },
+      {
+        "number": 8,
+        "text": "Peliharalah kitabmu dari kemustahilan. Sebab barang siapa sampai kepada kemustahilan, ia sampai kepada segala sesuatu, juga kepada ikan yang tak pernah ada, dan apa yang membenarkan segala sesuatu tak lagi membedakan apa pun.",
+        "gloss": "$\\Gamma$ konsisten bila $\\Gamma \\nvdash \\bot$; dan $\\Gamma \\vdash \\bot$ jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$, termasuk $\\forall x\\, U(x)$."
+      },
+      {
+        "number": 9,
+        "text": "Walau halaman kitab tak berkesudahan seperti makhluk di kedalaman, setiap bilah ada ujungnya, dan ia hanya memegang segenggam halaman. Dan janganlah engkau berkata tentang bilah yang belum kau temukan: ia tidak ada.",
+        "gloss": "Kekompakan: bila $\\Gamma \\vdash \\varphi$, ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dengan $\\Gamma_0 \\vdash \\varphi$. Dan $\\Gamma \\nvdash \\varphi$ memerlukan alat lain, yaitu teorema kesehatan."
+      }
+    ],
+    "closingReflection": "Ada perbedaan antara apa yang benar di setiap danau dan apa yang dapat dipertanggungjawabkan lapis demi lapis. Penyelam tak pernah selesai membayangkan danau-danau yang mungkin; penempa selesai begitu bilahnya berujung. Dan di antara keduanya ada satu kebijaksanaan kecil yang baru muncul ketika kita berbicara tentang semua: untuk berkata sesuatu tentang siapa saja, pinjamlah nama yang tak dikenal, dan jagalah agar ia tetap tak dikenal."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bila Kitab Tak Mengenal Namanya",
+    "setting": "Di Rakit Katalog pada senja hari, ketika bara Landasan sudah meredup, bilah-bilah hari itu tergantung di rak ulin, Kitab Danau terbuka di meja, dan di sekeliling rakit lentera-lentera apung menyala satu per satu di atas air Danau Matano yang bening, sementara Lentera Retak di atas titik terdalam tetap gelap",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, di bab Sintaks dan Semantik Orde Pertama kita berkata $\\Gamma \\vDash \\varphi$ bila setiap struktur yang memenuhi semua anggota $\\Gamma$ juga memenuhi $\\varphi$. Bila kini kita menulis $\\Gamma \\vdash \\varphi$, apakah kita sedang membicarakan struktur lagi?",
+        "choices": [
+          {
+            "label": "Tidak. $\\Gamma \\vdash \\varphi$ berarti ada derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$; struktur tidak disebut sama sekali.",
+            "nextId": "t2",
+            "insight": "Tepat. Gagasan teori bukti didefinisikan lewat keterturunan formula, bukan lewat terpenuhinya kalimat dalam struktur. Di orde pertama ini sangat berharga, karena strukturnya tak terhingga banyak dan tak bisa diperiksa sampai habis, sedangkan derivasi selalu berhingga."
+          },
+          {
+            "label": "Ya, $\\vdash$ hanyalah cara lain menulis $\\vDash$.",
+            "nextId": "t2",
+            "insight": "Bukan begitu definisinya. $\\vDash$ didefinisikan lewat struktur, $\\vdash$ lewat derivasi. Bahwa keduanya bertepatan adalah isi teorema kesehatan dan kelengkapan, sebuah penemuan penting yang harus dibuktikan; untuk orde pertama, kelengkapan dibuktikan Gödel."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Apa saja alasan yang boleh dimiliki sebuah baris dalam derivasi aksiomatik orde pertama dari $\\Gamma$?",
+        "choices": [
+          {
+            "label": "Empat: anggota $\\Gamma$, aksioma (penghubung atau kuantor), hasil modus ponens, atau hasil QR dengan konstanta yang tak muncul di $\\Gamma$, $\\psi$, maupun $\\varphi(x)$.",
+            "nextId": "t3",
+            "insight": "Benar. Perhatikan bahwa syarat QR menyebut $\\Gamma$. Inilah satu-satunya alasan yang sahnya bergantung pada himpunan premis, dan karena itu kita harus waspada setiap kali himpunan premisnya berubah."
+          },
+          {
+            "label": "Tiga, sama seperti di logika proposisional: premis, aksioma, atau modus ponens.",
+            "nextId": "t3",
+            "insight": "Di orde pertama ada aturan kedua, QR: dari $\\psi \\to \\varphi(a)$ ke $\\psi \\to \\forall x\\, \\varphi(x)$, atau dari $\\varphi(a) \\to \\psi$ ke $\\exists x\\, \\varphi(x) \\to \\psi$, asal $a$ tidak muncul di $\\Gamma$, $\\psi$, maupun $\\varphi(x)$. Aksiomanya pun bertambah dua: aksioma kuantor."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Misalkan $\\Gamma = \\{\\forall x\\, (D(x) \\to T(x)),\\; D(l)\\}$. Bolehkah kita langsung memakai modus ponens pada kedua premis itu untuk mendapat $T(l)$?",
+        "choices": [
+          {
+            "label": "Tidak langsung. Kita perlu aksioma kuantor $\\forall x\\, (D(x) \\to T(x)) \\to (D(l) \\to T(l))$ dulu; dua kali MP lalu memberi $T(l)$.",
+            "nextId": "t4",
+            "insight": "Tepat. MP menuntut kecocokan persis: dari $\\psi$ dan $\\psi \\to \\varphi$. Premis $\\forall x\\, (D(x) \\to T(x))$ tidak berbentuk $D(l) \\to \\dots$. Aksioma kuantor pertama membuka $\\forall$ untuk term tertutup $l$, dan derivasinya lima baris. Jadi $\\Gamma \\vdash T(l)$."
+          },
+          {
+            "label": "Boleh, karena jelas bahwa $T(l)$ mengikuti.",
+            "nextId": "t4",
+            "insight": "Memang $T(l)$ terturunkan, tetapi tidak dengan satu MP. MP hanya bekerja pada pasangan $\\psi$ dan $\\psi \\to \\varphi$ yang cocok persis. Kita perlu baris aksioma $\\forall x\\, (D(x) \\to T(x)) \\to (D(l) \\to T(l))$, lalu MP dua kali."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Sekarang bayangkan Kitab terkunci, jadi tak ada premis sama sekali. Dapatkah kita menurunkan kalimat yang memakai $\\forall$, misalnya $\\forall x\\, (D(x) \\to D(x))$?",
+        "choices": [
+          {
+            "label": "Dapat. Turunkan $\\top \\to (D(a) \\to D(a))$, pakai QR untuk mendapat $\\top \\to \\forall x\\, (D(x) \\to D(x))$, lalu MP dengan aksioma $\\top$. Itu teorema.",
+            "nextId": "t5",
+            "insight": "Benar. Syarat QR terpenuhi karena $a$ tidak muncul di $\\emptyset$ maupun di $\\top$. Derivasinya sepuluh baris, tanpa premis. Teorema adalah pasangan bukti dari kalimat valid."
+          },
+          {
+            "label": "Tidak dapat. Tanpa premis, tak ada yang bisa dikatakan tentang semua benda.",
+            "nextId": "t5",
+            "insight": "Aksioma dan aturan bekerja tanpa premis. Dengan QR, dari $\\top \\to (D(a) \\to D(a))$ kita mendapat $\\top \\to \\forall x\\, (D(x) \\to D(x))$, karena $a$ tak muncul di himpunan kosong. Lalu MP dengan $\\top$. Jadi $\\vdash \\forall x\\, (D(x) \\to D(x))$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Teori $\\{\\forall x\\, (D(x) \\to T(x)),\\; D(l),\\; \\lnot T(l)\\}$ tidak memuat dua premis yang saling menyangkal secara langsung. Apakah ia konsisten?",
+        "choices": [
+          {
+            "label": "Tidak. Lima baris menurunkan $T(l)$, lalu dengan $\\lnot T(l)$ dan aksioma $\\lnot T(l) \\to (T(l) \\to \\bot)$, dua kali MP memberi $\\bot$.",
+            "nextId": "t6",
+            "insight": "Tepat. Kontradiksinya tersembunyi di balik kuantor dan baru tampak setelah $\\forall$ dibuka dengan aksioma kuantor. Contoh ini pengayaan di luar teks bagian ini."
+          },
+          {
+            "label": "Ya, karena tak ada $\\varphi$ dan $\\lnot \\varphi$ yang sama-sama tertulis sebagai premis.",
+            "nextId": "t6",
+            "insight": "Konsistensi bukan soal apa yang tertulis, melainkan apa yang terturunkan. Dari $\\forall x\\, (D(x) \\to T(x))$ dan $D(l)$ terturunkan $T(l)$, dan bersama $\\lnot T(l)$, $\\bot$ terturunkan dalam sembilan baris."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Bila $\\varphi$ salah satu anggota $\\Gamma$, berapa panjang derivasi terpendek untuk menunjukkan $\\Gamma \\vdash \\varphi$, dan adakah syarat QR yang perlu diperiksa?",
+        "choices": [
+          {
+            "label": "Satu baris, $\\varphi$ sendiri dengan alasan premis. Tak ada QR, jadi tak ada syarat konstanta.",
+            "nextId": "t7",
+            "insight": "Benar. Inilah refleksivitas, dan buktinya sama persis dengan versi proposisional."
+          },
+          {
+            "label": "Paling sedikit tiga baris, karena kita perlu aksioma dan modus ponens.",
+            "nextId": "t7",
+            "insight": "Barisan satu baris $\\varphi$ sudah memenuhi definisi derivasi, karena barisnya anggota $\\Gamma$ dan baris terakhirnya $\\varphi$. Itulah refleksivitas."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Misalkan $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\subseteq \\Delta$. Naskah berkata setiap derivasi dari $\\Gamma$ juga derivasi dari $\\Delta$. Untuk baris apa kalimat itu langsung benar, dan untuk baris apa ia perlu diperiksa?",
+        "choices": [
+          {
+            "label": "Langsung benar untuk baris premis, aksioma, dan MP. Baris QR perlu diperiksa, karena syaratnya menyebut himpunan premis, dan konstantanya mungkin muncul di $\\Delta$.",
+            "nextId": "t8",
+            "insight": "Tepat. Ini kehalusan yang baru muncul di orde pertama dan tidak dibahas naskah. Selama konstanta QR tidak muncul di $\\Delta$, derivasi lama tetap sah dari $\\Delta$ tanpa perubahan."
+          },
+          {
+            "label": "Semua baris langsung benar, seperti di logika proposisional.",
+            "nextId": "t8",
+            "insight": "Untuk premis, aksioma, dan MP, ya. Tetapi baris QR sah karena konstanta $a$ tidak muncul di $\\Gamma$. Bila $a$ muncul di $\\Delta$, baris itu tak lagi memenuhi syarat QR sebagai langkah derivasi dari $\\Delta$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Derivasi sepuluh baris kita untuk $\\vdash \\forall x\\, (D(x) \\to D(x))$ memakai QR dengan konstanta $a$. Bila $\\Delta = \\{E(a)\\}$, apa yang engkau lakukan agar $\\Delta \\vdash \\forall x\\, (D(x) \\to D(x))$?",
+        "choices": [
+          {
+            "label": "Ganti $a$ di seluruh derivasi dengan konstanta $b$ yang tak muncul di mana pun. Aksioma tetap aksioma, MP tetap MP, QR kini sah, dan kesimpulannya tidak berubah.",
+            "nextId": "t9",
+            "insight": "Benar, dengan catatan: ini memerlukan persediaan konstanta segar, dan kasus umumnya, misalnya bila konstanta itu juga muncul di kesimpulan, perlu argumen yang lebih teliti. Banyak buku menganggap bahasa selalu punya tak hingga banyak konstanta cadangan."
+          },
+          {
+            "label": "Tak ada yang bisa dilakukan; menambah $E(a)$ membatalkan teorema itu.",
+            "nextId": "t9",
+            "insight": "Kalimatnya tetap terturunkan; hanya derivasinya yang perlu ditulis ulang. Ganti $a$ dengan konstanta segar $b$ di seluruh derivasi, maka syarat QR terpenuhi terhadap $\\{E(a)\\}$, dan baris terakhirnya tetap $\\forall x\\, (D(x) \\to D(x))$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Engkau punya derivasi $T(l)$ dari $\\Gamma$, dan derivasi $W(l)$ dari $\\{T(l), \\forall x\\, (T(x) \\to W(x))\\}$. Bagaimana engkau mendapat derivasi $W(l)$ dari $\\Gamma \\cup \\{\\forall x\\, (T(x) \\to W(x))\\}$?",
+        "choices": [
+          {
+            "label": "Tulis derivasi pertama, lalu derivasi kedua di bawahnya. Baris $T(l)$ yang dulu premis kini dibenarkan seperti baris terakhir derivasi pertama, dan rujukan MP digeser.",
+            "nextId": "t10",
+            "insight": "Benar, begitulah bukti transitivitas di naskah. Karena kedua derivasi tak memakai QR, tak ada syarat konstanta yang perlu diperiksa ulang; bila ada, syaratnya kini harus terpenuhi terhadap $\\Gamma \\cup \\Delta$."
+          },
+          {
+            "label": "Tidak bisa, karena $T(l)$ bukan anggota himpunan premis yang baru.",
+            "nextId": "t10",
+            "insight": "$T(l)$ memang tidak perlu menjadi premis lagi; ia sudah diturunkan di bagian pertama. Setiap baris $T(l)$ di bagian kedua dibenarkan oleh aturan yang membenarkan $T(l)$ di akhir bagian pertama."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Andaikan sebuah teori tentang danau menurunkan $\\bot$. Bisakah ia menurunkan $\\forall x\\, U(x)$, “semua makhluk berwarna ungu”, padahal tak satu premisnya pun menyebut warna?",
+        "choices": [
+          {
+            "label": "Bisa. Sesudah derivasi $\\bot$, tambahkan aksioma $\\bot \\to \\forall x\\, U(x)$, lalu $\\forall x\\, U(x)$ dengan MP.",
+            "nextId": "t11",
+            "insight": "Tepat. Pola $\\bot \\to \\varphi$ berlaku untuk setiap formula, juga yang berkuantor, dan tak ada QR yang dipakai. Jadi $\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$. Naskah menjadikan ini latihan; jawaban ini bukan teks naskah."
+          },
+          {
+            "label": "Tidak, karena untuk menurunkan kalimat dengan $\\forall$ kita selalu butuh QR.",
+            "nextId": "t11",
+            "insight": "QR bukan satu-satunya jalan menuju kalimat berkuantor. $\\bot \\to \\forall x\\, U(x)$ adalah contoh aksioma $\\bot \\to \\varphi$, dan satu MP sesudah $\\bot$ memberi $\\forall x\\, U(x)$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Misalkan $\\Gamma$ punya tak hingga banyak anggota, seperti aksioma aritmetika Peano, dan $\\Gamma \\vdash \\varphi$. Bila kita membuang semua anggota yang tak dipakai derivasinya, apakah langkah-langkah QR di derivasi itu tetap sah?",
+        "choices": [
+          {
+            "label": "Tetap sah. Yang tersisa adalah $\\Gamma_0$ berhingga, dan konstanta yang tak muncul di $\\Gamma$ pasti tak muncul di $\\Gamma_0 \\subseteq \\Gamma$.",
+            "nextId": "t12",
+            "insight": "Benar. Inilah kekompakan bagian pertama. Menyusutkan himpunan premis tak pernah merusak syarat QR; hanya menambah premis yang bisa. Dan dengan $\\varphi \\equiv \\bot$, didapat bagian kedua: bila setiap bagian berhingga konsisten, $\\Gamma$ konsisten."
+          },
+          {
+            "label": "Belum tentu, karena syarat QR berubah bila himpunan premis berubah.",
+            "nextId": "t12",
+            "insight": "Syarat QR memang berubah, tetapi ke arah yang lebih mudah. Bila $a$ tidak muncul di $\\Gamma$, $a$ juga tidak muncul di bagian mana pun dari $\\Gamma$. Jadi derivasi dari $\\Gamma$ tetap derivasi dari $\\Gamma_0$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang gagasan teori bukti untuk logika orde pertama. $\\Gamma \\vdash \\varphi$ berarti ada derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$; $\\vdash \\varphi$ berarti $\\varphi$ teorema; $\\Gamma$ konsisten berarti $\\Gamma \\nvdash \\bot$. Engkau tahu bahwa setiap premis terturunkan dari teorinya, bahwa premis tambahan tak membatalkan derivasi selama nama yang dipinjam QR tetap tak dikenal, bahwa derivasi bisa disambung, bahwa teori yang tak konsisten menurunkan segalanya, dan bahwa setiap derivasi hanya memakai berhingga banyak premis. Semua itu engkau buktikan dari bentuk derivasi saja, tanpa sekali pun menyelam ke dalam struktur. Ingatlah satu hal lagi: menunjukkan sebuah kalimat terturunkan cukup dengan satu derivasi, tetapi menunjukkan ia tak terturunkan memerlukan alat lain, yang datang bersama teorema kesehatan. Malam ini, bila engkau melihat lentera-lentera di atas danau, tanyakanlah bukan apakah kalimatnya benar di setiap danau, melainkan adakah bilahnya, dan nama siapa yang dipinjamnya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ifa · Magang Rakit Katalog",
+    "authorHandle": "@ifa_rakitkatalog",
+    "authorBio": "Kelas sebelas dari Nuha, tepi utara Danau Matano. Magang di stasiun riset terapung tiap sore. Suka ikan butini, bau bara, dan bilah yang setiap lapisnya punya alasan.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Dua minggu magang di Rakit Katalog, dan aku baru ngerti kenapa lentera di Danau Matano nggak pernah dinyalain dengan nyelam. Ternyata itu persis GAGASAN TEORI BUKTI di logika orde pertama. Utas:",
+        "likes": "641",
+        "reposts": "139"
+      },
+      {
+        "index": 2,
+        "text": "1/ Mesin tempa kami (namanya Landasan) cuma mau menempa satu lapis kalau lapis itu (a) halaman Kitab Danau, (b) dari cetakan baku, termasuk 2 cetakan kuantor, (c) lahir dari dua lapis sebelumnya pakai modus ponens, atau (d) QR. Lentera nyala kalau ADA bilah yang lapis terakhirnya kalimat lentera itu. Itu KETERTURUNAN:",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada derivasi dari } \\Gamma \\text{ yang berakhir pada } \\varphi",
+        "likes": "462",
+        "reposts": "101",
+        "reply": {
+          "handle": "@hasna_limnologi",
+          "displayName": "Bu Hasna",
+          "time": "2 jam lalu",
+          "text": "Aku tetap menyelam dan membayangkan semua danau yang mungkin. Beda definisi, tapi hasilnya selalu sama. Sudah dibuktikan Gödel, jauh sebelum Landasan dibuat."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Fakta yang bikin aku kaget: dari “setiap makhluk danau tahan air besi” dan “Lino hidup di danau”, kamu NGGAK bisa langsung modus ponens. Harus ada lapis cetakan “semua” dulu: ∀x(D(x)→T(x)) → (D(l)→T(l)). Baru dua kali MP. Lima lapis total.",
+        "formula": "\\{\\forall x\\, (D(x) \\to T(x)),\\; D(l)\\} \\vdash T(l)",
+        "likes": "398",
+        "reposts": "76"
+      },
+      {
+        "index": 4,
+        "text": "3/ Malam Jumat Kitab dikunci, tapi lentera “semua yang hidup di danau hidup di danau” tetap nyala. Bilahnya 10 lapis, nol halaman Kitab, dengan satu ketukan panjang pakai cap SI ANU. Itu TEOREMA. Si Anu boleh dipakai karena Kitab nggak nyebut namanya sama sekali.",
+        "formula": "\\vdash \\forall x\\, (D(x) \\to D(x))",
+        "likes": "517",
+        "reposts": "112",
+        "reply": {
+          "handle": "@landasan_tempa",
+          "displayName": "Landasan",
+          "time": "2 jam lalu",
+          "text": "Ketukan panjang. Cap tak tertulis di Kitab. Cap tak tertulis di syarat. Sah."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Plot twist hari Senin: tim penyelam namain keong baru “Si Anu”. Bilah teorema tadi, kalau dibaca sebagai bilah dari Kitab yang baru, ketukan panjangnya JADI NGGAK SAH. Solusinya: tempa ulang dengan cap Si Polan. Isi sama, kesimpulan sama. Ini hal yang BARU di orde pertama: menambah premis nggak membatalkan derivasi, tapi cap QR harus tetap segar.",
+        "formula": "\\Gamma \\subseteq \\Delta, \\; \\Gamma \\vdash \\varphi \\Rightarrow \\Delta \\vdash \\varphi \\quad (a \\leadsto b \\text{ segar bila perlu})",
+        "likes": "734",
+        "reposts": "201",
+        "reply": {
+          "handle": "@paklamba_pandai",
+          "displayName": "Pak Lamba",
+          "time": "1 jam lalu",
+          "text": "Laci cap jangan sampai kosong, Nak. Itu saja rahasianya.",
+          "nestedReply": {
+            "handle": "@ifa_rakitkatalog",
+            "displayName": "Ifa · Magang Rakit Katalog",
+            "time": "55 menit lalu",
+            "text": "Siap Pak. Si Polan, Si Fulan, Si Badu, masih banyak."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Yang bikin satu desa keluar rumah: halaman salah catat “Lino TIDAK tahan air besi”. Nggak ada dua halaman yang bertentangan langsung, tapi 9 lapis kemudian LENTERA RETAK nyala. Terus semua lentera ikut nyala, termasuk “semua makhluk danau berwarna ungu”. Soalnya ⊥ → φ itu cetakan baku, juga buat φ yang ada ∀-nya.",
+        "formula": "\\Gamma \\vdash \\bot \\iff \\Gamma \\vdash \\varphi \\text{ untuk setiap } \\varphi",
+        "likes": "902",
+        "reposts": "263"
+      },
+      {
+        "index": 7,
+        "text": "6/ Mesin pencincin baru bikin Kitab nambah halaman TANPA HABIS. Tapi bilah selalu berujung, jadi cuma pakai berhingga halaman. Itu KEKOMPAKAN. Bonus: buang halaman yang nggak kepakai nggak pernah bikin cap Si Anu jadi tertulis, jadi QR aman.",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\exists \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga}, \\; \\Gamma_0 \\vdash \\varphi",
+        "likes": "488",
+        "reposts": "104"
+      },
+      {
+        "index": 8,
+        "text": "7/ Catatan buat diriku sendiri: belum nemu bilah ≠ nggak ada bilah. Buat nunjukin lentera NYALA cukup satu bilah. Buat nunjukin lentera NGGAK AKAN PERNAH nyala, Bu Hasna harus nunjukin satu danau tempat kalimatnya salah (itu pakai teorema kesehatan, nanti). Besok: lentera jika-maka tanpa menempa. Lanjut di utas berikutnya!",
+        "likes": "571",
+        "reposts": "127"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari tepi Danau Matano.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang benar di setiap danau tak bisa diselami sampai habis; yang terturunkan selalu punya ujung.",
+        "resonance": "$\\Gamma \\vDash \\varphi$ menyangkut tak hingga banyak struktur, sedangkan $\\Gamma \\vdash \\varphi$ disaksikan oleh satu derivasi berhingga. Bahwa keduanya bertepatan adalah isi teorema kesehatan dan kelengkapan."
+      },
+      {
+        "number": "02",
+        "text": "Satu bilah sudah cukup untuk berkata sampai.",
+        "resonance": "$\\Gamma \\vdash \\varphi$ bila ada satu derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$."
+      },
+      {
+        "number": "03",
+        "text": "Untuk bicara tentang siapa saja, pinjamlah nama yang tak dikenal siapa pun.",
+        "resonance": "Aturan QR: dari $\\psi \\to \\varphi(a)$ ke $\\psi \\to \\forall x\\, \\varphi(x)$, asal $a$ tidak muncul di $\\Gamma$, $\\psi$, maupun $\\varphi(x)$."
+      },
+      {
+        "number": "04",
+        "text": "Ada kalimat yang menyala walau kitab terkunci.",
+        "resonance": "Teorema: $\\vdash \\varphi$, misalnya $\\vdash \\forall x\\, (D(x) \\to D(x))$; pasangan semantiknya kalimat valid."
+      },
+      {
+        "number": "05",
+        "text": "Halaman baru tak meruntuhkan bilah lama, asal nama pinjaman tetap asing.",
+        "resonance": "Monotonisitas: bila $\\Gamma \\subseteq \\Delta$ dan $\\Gamma \\vdash \\varphi$, maka $\\Delta \\vdash \\varphi$; konstanta QR yang muncul di $\\Delta$ diganti dengan konstanta segar."
+      },
+      {
+        "number": "06",
+        "text": "Utang bilah kedua dilunasi bilah pertama.",
+        "resonance": "Transitivitas: bila $\\Gamma \\vdash \\varphi$ dan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, maka $\\Gamma \\cup \\Delta \\vdash \\psi$."
+      },
+      {
+        "number": "07",
+        "text": "Kitab yang membenarkan ikan ungu tak lagi membedakan apa pun.",
+        "resonance": "$\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$, termasuk $\\forall x\\, U(x)$, karena $\\bot \\to \\varphi$ adalah aksioma."
+      },
+      {
+        "number": "08",
+        "text": "Kitab boleh tak berujung, tetapi setiap bilah ada ujungnya.",
+        "resonance": "Kekompakan: bila $\\Gamma \\vdash \\varphi$, ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dengan $\\Gamma_0 \\vdash \\varphi$; menyusutkan premis tak merusak syarat QR."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Danau yang Tak Pernah Habis Diselami",
+    "subtitle": "Catatan batin seorang ahli danau di Rakit Katalog, dari pagi ketika ia naik dari menyelam sampai malam ketika Lentera Retak di atas titik terdalam menyala dan padam kembali",
+    "paragraphs": [
+      "Air Matano dingin di kulit dan bening seperti tak ada, dua puluh tahun aku menyelam di sini dan setiap kali naik aku masih merasa danau ini lebih dalam dari yang bisa dibayangkan, hampir enam ratus meter, dan di bawah sana ada keong yang tak ada di tempat lain di bumi, udang yang tak ada di tempat lain, ikan butini yang matanya seperti manik-manik, dan setiap kali aku menulis satu halaman di Kitab aku sebenarnya sedang berjanji, kalimat ini benar di danau ini, tapi kalau aku ingin tahu apa yang mengikuti Kitab, danau ini saja tak cukup, aku harus membayangkan setiap danau yang mungkin, danau dengan satu ikan, danau dengan tak terhingga ikan, danau rekaan yang ikannya bersayap, asal semua halaman Kitab benar di sana, dan aku tak pernah selesai membayangkan, sedangkan di ujung rakit Pak Lamba mengetuk-ngetuk besinya, satu, dua, tiga, satu, tiga, lima lapis, dan lentera Lino menyala, dan ia tak pernah menyelam sekali pun, dan kadang aku iri padanya karena bilahnya berujung dan danau-danauku tidak.",
+      "Ifa bertanya hal-hal yang dulu tak berani kutanyakan pada guruku, misalnya mengapa lentera yang kalimatnya sudah tertulis di Kitab tetap harus ditempa, dan Pak Lamba tertawa sampai kopiahnya miring, satu lapis saja, katanya, dan aku memperhatikan anak itu ketika ia mengelas bilahnya ke bilah dari Towuti dan mengganti tanda-tanda alasan dengan kapur, teliti seperti penyelam yang menghitung napasnya, lalu malam Jumat ketika Kitab kukunci ia melihat lentera semua yang hidup di danau hidup di danau tetap menyala, dengan cap Si Anu di lapis kedelapan, nama yang dipinjam justru karena tak dikenal, dan aku berpikir betapa anehnya, untuk bicara tentang semua makhluk kita meminjam seekor makhluk yang tak kita ketahui apa-apa tentangnya, lalu hari Senin anak buahku menamai seekor keong Si Anu, tanpa tahu apa-apa, dan Pak Lamba pucat, dan Ifa dengan tenang mengambil cap Si Polan dan menempa ulang sepuluh lapis, dan aku tertawa sendiri di ruang tengah karena kesalahan kecil di Kitabku ternyata bisa merusak sebuah bilah yang ditempa ketika Kitab itu terkunci.",
+      "Lalu malam itu, angin dari Pegunungan Verbeek, petugas yang lelah, halaman Lino yang tertukar, Lino tidak tahan air besi, padahal aku sendiri yang menulis bahwa setiap makhluk danau tahan air besi, dan tak ada dua halaman yang saling membantah langsung, kontradiksinya bersembunyi di balik kata setiap, dan Landasan menempa sembilan lapis dan Lentera Retak menyala di atas titik terdalam, tempat aku tak pernah bisa menyelam sampai dasar, dan sesudah itu semuanya, lentera demi lentera, bahkan lentera ikan ungu, padahal dua puluh tahun aku tak pernah melihat satu pun ikan ungu di Matano, dan orang-orang Nuha keluar rumah, dan aku berdiri di pinggir rakit dengan malu yang hangat di wajahku, karena Kitab itu Kitabku, dan Pak Lamba dengan tenang menyelipkan halaman keliru ke map merah dan lentera-lentera padam kembali, dan malam ini, sesudah semuanya tenang, aku membuka Kitab dan membaca setiap halaman sekali lagi, pelan, seperti menyelam, dan aku berjanji pada diriku sendiri satu hal saja: aku boleh tak pernah selesai membayangkan semua danau yang mungkin, tapi aku tak boleh sekali pun menulis halaman yang membuat Lentera Retak menyala."
+    ]
+  },
+  "song": {
+    "title": "Nama yang Tak Tertulis",
+    "artist": "Sanggar Tepi Matano",
+    "album": "Almanak Derivasi Aksiomatik Orde Pertama · Lagu Keenam",
+    "tempo": "88 BPM · Irama pop danau dengan kecapi dan ketukan besi",
+    "keySignature": "E Minor",
+    "coverImage": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Halaman Kitab, cetakan di dinding,",
+          "Dua lapis lahirkan yang ketiga di samping,",
+          "Satu lapis satu alasan,",
+          "Begitulah bilah ditempakan."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jangan selami semua danau,",
+          "Tanyakan bilahnya, jangan risau,",
+          "Lentera Matano menyala terang,",
+          "Karena lapis yang ditempa orang."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pinjam nama yang tak tertulis,",
+          "Si Anu yang asing, bersih, dan tipis,",
+          "Yang benar untuknya tanpa diketahui,",
+          "Benar untuk semua yang berenang di sini."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Halaman baru boleh bertambah,",
+          "Bilah lama tak akan patah,",
+          "Hanya periksa cap yang dipinjam,",
+          "Kalau tertulis, ganti sebelum malam."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lentera Retak, jangan menyala,",
+          "Sekali menyala, semua menyala pula,",
+          "Kitab tak berujung di dasar danau,",
+          "Tapi bilah berujung, dua halaman pun mau."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Belum kutemukan bukan berarti tiada,", "Esok kucari danau tempat ia tak ada."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai pop danau dengan kecapi dan ketukan logam pada besi, seperti bunyi Landasan di ujung rakit. Bait 1 dinyanyikan pelan dengan satu ketukan besi untuk setiap lapis. Reff dinyanyikan bersama, dan pada kata bilahnya semua alat berhenti sejenak, seolah semua orang menunggu jawaban. Bait 2 adalah jantung lagu: kecapi memainkan nada yang belum pernah muncul sebelumnya, untuk nama yang belum pernah tertulis, dan ketukan besi berubah menjadi satu dengung panjang pada baris terakhir, seperti ketukan QR. Bait 3 kembali ke irama semula, dengan satu jeda kecil pada kata ganti. Pada Bridge, ketukan besi memukul makin cepat, meniru lentera yang menyala beruntun sesudah Lentera Retak, lalu tiba-tiba hanya kecapi yang tersisa pada baris tentang bilah yang berujung. Outro dinyanyikan satu suara tanpa iringan dan berhenti pada nada yang menggantung, karena untuk tahu sebuah kalimat tak terturunkan, kita memang harus mencari sebuah danau tempat kalimat itu salah."
+  },
+  "guidedImagery": {
+    "title": "Mengapung di Atas Danau yang Bening",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan mengapung di atas Danau Matano pada pagi hari, masuk ke ruang tempa Rakit Katalog, lalu kembali ke tepi rakit pada malam hari, dan merasakan bagaimana sebuah lentera bisa menyala bukan karena kita menyelami semua danau, melainkan karena ada bilahnya.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Air Sebening Kaca",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berbaring di tepi Rakit Katalog pada pagi buta, wajah menghadap ke air. Kabut tipis terangkat pelan. Di bawahmu, air Danau Matano begitu bening sehingga kau bisa melihat kawanan ikan kecil berenang jauh di bawah, dan lebih jauh lagi, kegelapan biru yang tak berdasar. Hiruplah udara pagi yang dingin dan bau kayu ulin yang basah. Rasakan betapa banyaknya makhluk di bawah sana, lebih banyak dari yang bisa kau hitung.",
+        "sensoryCue": "Rasakan papan kayu yang sejuk di bawah tubuhmu dan kedalaman yang tak terlihat ujungnya.",
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: apa artinya sebuah kalimat terturunkan dari sebuah teori, bila bukan benar di setiap struktur?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Satu Lapis, Satu Alasan",
+        "durationSeconds": 35,
+        "prompt": "Sekarang berjalanlah ke ujung rakit, ke dekat Landasan. Rasakan hangat bara di wajahmu. Dengarkan ketukannya: sekali, lalu dua kali, lalu tiga kali. Setiap ketukan menempa satu lapis pada bilah, dan setiap lapis punya alasan: halaman Kitab, cetakan baku, atau lahir dari dua lapis sebelumnya. Perhatikan bahwa tak satu lapis pun ditempa tanpa ketukan yang bisa didengar. Biarkan iramanya menenangkanmu: satu lapis, satu alasan.",
+        "sensoryCue": "Setiap langkah yang beralasan terasa ringan, karena ia bisa diperiksa siapa saja yang mendengarkan.",
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/section-lapis.webp",
+        "conceptAnchor": "Derivasi aksiomatik orde pertama: setiap baris premis, aksioma, hasil MP, atau hasil QR; $\\Gamma \\vdash \\varphi$ bila ada derivasi yang berakhir pada $\\varphi$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Cap Nama yang Masih Kosong",
+        "durationSeconds": 40,
+        "prompt": "Di samping Landasan ada laci kayu berisi cap-cap logam kecil. Ambillah satu, dan rasakan dinginnya di telapak tanganmu. Nama di cap ini belum pernah tertulis di Kitab, belum pernah disebut siapa pun. Karena tak ada yang tahu apa-apa tentangnya, ia bisa berdiri bagi siapa saja. Tekankan cap itu ke bilah, lalu dengarkan satu ketukan panjang yang berdengung. Kini yang tadinya tentang satu nama menjadi tentang semua. Bila suatu hari nama itu tertulis di Kitab, kembalikan cap ke laci dan ambil yang lain.",
+        "sensoryCue": "Ada kebebasan dalam sesuatu yang belum diberi ciri apa pun.",
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/section-anu.webp",
+        "conceptAnchor": "Aturan QR: dari $\\psi \\to \\varphi(a)$ ke $\\psi \\to \\forall x\\, \\varphi(x)$, asal $a$ tidak muncul di $\\Gamma$, $\\psi$, maupun $\\varphi(x)$; konstanta yang tak lagi segar diganti"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Lentera Retak di Atas Kedalaman",
+        "durationSeconds": 40,
+        "prompt": "Malam telah turun. Kau duduk di tepi rakit dan memandang ke tengah danau. Lentera-lentera apung bergoyang pelan, sebagian menyala keemasan, sebagian gelap. Jauh di tengah, di atas titik terdalam, mengapung satu lentera berbingkai merah soga, dan ia gelap. Pandangilah sebentar. Bayangkan apa yang terjadi bila ia menyala: seluruh danau ikut menyala, bahkan lentera kalimat yang jelas keliru, dan tak satu cahaya pun bisa lagi membedakan apa-apa. Rasakan betapa berharganya kegelapan lentera itu.",
+        "sensoryCue": "Kegelapan satu lentera menjaga arti semua lentera yang lain.",
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/section-retak.webp",
+        "conceptAnchor": "$\\Gamma$ konsisten bila $\\Gamma \\nvdash \\bot$; dan $\\Gamma \\vdash \\bot$ jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Segenggam dari yang Tak Berujung",
+        "durationSeconds": 40,
+        "prompt": "Pandanglah sekali lagi ke dalam air. Di bawah rakit, makhluk-makhluk bercincin berenang tanpa henti, begitu banyak sampai kau tak bisa menghitungnya, dan untuk setiap makhluk ada satu halaman di Kitab. Kau tak perlu menghitung. Ulurkan tanganmu dan ambil dua halaman saja. Itu sudah cukup untuk satu bilah. Tarik napas panjang, lalu lepaskan pelan-pelan, sambil mengingat bahwa setiap bilah, sepanjang apa pun, selalu ada ujungnya.",
+        "sensoryCue": "Dari yang tak berujung, yang kau butuhkan selalu segenggam saja.",
+        "image": "/images/gagasan-teori-bukti-aksiomatik-orde-pertama/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Kekompakan: bila $\\Gamma \\vdash \\varphi$, ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dengan $\\Gamma_0 \\vdash \\varphi$"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang sering muncul ketika pertama kali bertemu gagasan teori bukti untuk sistem aksiomatik orde pertama, dari arti $\\vdash$ sampai syarat konstanta pada aturan QR.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dimaksud dengan gagasan teori bukti?",
+        "answer": "Gagasan yang didefinisikan lewat keterturunan formula dalam sebuah sistem derivasi, bukan lewat terpenuhinya kalimat dalam struktur. Topik ini membahas tiga: keterturunan $\\Gamma \\vdash \\varphi$, teorema $\\vdash \\varphi$, dan konsistensi $\\Gamma \\nvdash \\bot$. Ketiganya sejajar dengan gagasan semantik orde pertama: konsekuensi semantik, validitas, dan keterpenuhan.",
+        "formula": "\\Gamma \\vdash \\varphi, \\qquad \\vdash \\varphi, \\qquad \\Gamma \\nvdash \\bot"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti $\\Gamma \\vdash \\varphi$ di sistem aksiomatik orde pertama?",
+        "answer": "Ada derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$: barisan berhingga yang setiap barisnya anggota $\\Gamma$, aksioma (empat belas pola penghubung atau dua aksioma kuantor), hasil modus ponens, atau hasil QR. Satu derivasi sudah cukup.",
+        "formula": "\\{\\forall x\\, (D(x) \\to T(x)),\\; D(l)\\} \\vdash T(l)"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu teorema, dan apa contohnya yang memakai kuantor?",
+        "answer": "Formula yang terturunkan dari himpunan kosong, ditulis $\\vdash \\varphi$. Setiap aksioma teorema, misalnya $\\vdash \\forall x\\, P(x) \\to P(l)$. Contoh yang memakai QR: $\\vdash \\forall x\\, (D(x) \\to D(x))$, lewat $\\top \\to (D(a) \\to D(a))$, QR, dan MP dengan aksioma $\\top$. Pasangan semantik teorema adalah kalimat valid.",
+        "formula": "\\vdash \\forall x\\, P(x) \\to P(l), \\qquad \\vdash \\forall x\\, (D(x) \\to D(x))"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Kapan sebuah teori disebut konsisten?",
+        "answer": "Himpunan $\\Gamma$ konsisten jika dan hanya jika $\\bot$ tidak terturunkan darinya. Bila $\\Gamma \\vdash \\bot$, ia tak konsisten. Definisi ini hanya bicara tentang ada atau tidaknya derivasi, bukan tentang struktur. Pasangan semantiknya adalah keterpenuhan: ada struktur yang memenuhi semua anggota $\\Gamma$.",
+        "formula": "\\Gamma \\text{ konsisten} \\iff \\Gamma \\nvdash \\bot"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Sifat-sifat apa saja yang dibuktikan di topik ini?",
+        "answer": "Refleksivitas: setiap anggota $\\Gamma$ terturunkan dari $\\Gamma$. Monotonisitas: menambah premis tak membatalkan keterturunan. Transitivitas: derivasi bisa disambung. Teori yang tak konsisten menurunkan setiap formula. Kekompakan: setiap keterturunan hanya memakai berhingga banyak premis, dan bila setiap bagian berhingga konsisten, seluruhnya konsisten.",
+        "formula": "\\varphi \\in \\Gamma \\Rightarrow \\Gamma \\vdash \\varphi; \\quad \\Gamma \\subseteq \\Delta, \\Gamma \\vdash \\varphi \\Rightarrow \\Delta \\vdash \\varphi"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa bedanya $\\vdash$ dan $\\vDash$ di orde pertama?",
+        "answer": "$\\Gamma \\vDash \\varphi$ berarti setiap struktur yang memenuhi $\\Gamma$ memenuhi $\\varphi$; strukturnya tak terhingga banyak dan bisa berdomain tak hingga. $\\Gamma \\vdash \\varphi$ berarti ada derivasi berhingga. Teorema kesehatan memberi arah dari kiri ke kanan, teorema kelengkapan Gödel memberi arah sebaliknya.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longleftrightarrow\\; \\Gamma \\vDash \\varphi"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana bunyi aksioma kuantor dan aturan QR?",
+        "answer": "Untuk setiap term tertutup $t$: $\\forall x\\, \\varphi(x) \\to \\varphi(t)$ dan $\\varphi(t) \\to \\exists x\\, \\varphi(x)$. Aturan QR: dari $\\psi \\to \\varphi(a)$ boleh ditulis $\\psi \\to \\forall x\\, \\varphi(x)$, dan dari $\\varphi(a) \\to \\psi$ boleh ditulis $\\exists x\\, \\varphi(x) \\to \\psi$, asalkan konstanta $a$ tidak muncul di $\\Gamma$, $\\psi$, maupun $\\varphi(x)$.",
+        "formula": "\\dfrac{\\psi \\to \\varphi(a)}{\\psi \\to \\forall x\\, \\varphi(x)} \\qquad \\dfrac{\\varphi(a) \\to \\psi}{\\exists x\\, \\varphi(x) \\to \\psi} \\qquad a \\notin \\Gamma, \\psi, \\varphi(x)"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\varphi \\equiv \\varphi_n$ dalam bukti kekompakan?",
+        "answer": "Tanda $\\equiv$ berarti identik sebagai formula: $\\varphi_n$ adalah formula $\\varphi$ itu sendiri, simbol demi simbol. Ia bukan pernyataan bahwa keduanya ekuivalen secara logis.",
+        "formula": "\\varphi \\equiv \\varphi_n"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\varphi \\vdash \\psi$ dan $\\varphi_1, \\dots, \\varphi_n \\vdash \\psi$?",
+        "answer": "Keduanya singkatan. $\\varphi \\vdash \\psi$ berarti $\\{\\varphi\\} \\vdash \\psi$, dan $\\varphi_1, \\dots, \\varphi_n \\vdash \\psi$ berarti $\\{\\varphi_1, \\dots, \\varphi_n\\} \\vdash \\psi$. Contoh: $T(l) \\vdash \\exists x\\, T(x)$, lewat aksioma kuantor kedua dan satu MP.",
+        "formula": "T(l) \\vdash \\exists x\\, T(x)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bila saya tak berhasil menemukan derivasi, bolehkah saya menyimpulkan $\\Gamma \\nvdash \\varphi$?",
+        "answer": "Tidak. Gagal menemukan derivasi bukan bukti bahwa derivasi tak ada. Untuk menunjukkan $\\Gamma \\nvdash \\varphi$, pakai teorema kesehatan: cari satu struktur yang memenuhi $\\Gamma$ tetapi tidak memenuhi $\\varphi$. Misalnya $\\nvdash \\forall x\\, D(x)$, karena ada struktur dengan anggota yang tidak memenuhi $D$.",
+        "formula": "\\mathfrak{M} \\vDash \\Gamma, \\; \\mathfrak{M} \\nvDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\nvdash \\varphi"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bukti monotonisitas di naskah hanya satu kalimat. Apakah benar-benar selesai untuk orde pertama?",
+        "answer": "Untuk baris premis, aksioma, dan MP, ya. Untuk baris QR, perlu satu pemeriksaan: syaratnya, konstanta $a$ tidak muncul di himpunan premis, bisa gagal bila $a$ muncul di $\\Delta$. Naskah tidak membahasnya. Perbaikan yang lazim: ganti $a$ di seluruh derivasi dengan konstanta segar. Untuk contoh $\\vdash \\forall x\\, (D(x) \\to D(x))$ dan $\\Delta = \\{E(a)\\}$, penggantian $a$ dengan $b$ langsung berhasil; kasus umum perlu argumen lebih teliti dan persediaan konstanta yang cukup.",
+        "formula": "\\emptyset \\vdash \\forall x\\, (D(x) \\to D(x)) \\;\\leadsto\\; \\{E(a)\\} \\vdash \\forall x\\, (D(x) \\to D(x)) \\quad (a \\leadsto b)"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Mengapa syarat QR tidak boleh diabaikan?",
+        "answer": "Tanpa syarat itu, dari premis $D(l)$ kita bisa menurunkan $\\top \\to D(l)$, lalu dengan QR pada konstanta $l$ menulis $\\top \\to \\forall x\\, D(x)$, dan akhirnya $\\forall x\\, D(x)$. Dari satu ikan yang hidup di danau kita menyimpulkan semua benda hidup di danau. Syarat bahwa $a$ tidak muncul di $\\Gamma$ menjamin bahwa $a$ benar-benar mewakili benda sembarang.",
+        "formula": "\\{D(l)\\} \\nvdash \\forall x\\, D(x)"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah teori yang konsisten pasti benar tentang dunia nyata?",
+        "answer": "Tidak. $\\{\\forall x\\, U(x)\\}$, semua makhluk berwarna ungu, konsisten, karena ada struktur yang memenuhinya, meskipun ia salah tentang Danau Matano. Konsistensi hanya berkata bahwa kemustahilan tak bisa diturunkan. Bahwa teori yang terpenuhkan pasti konsisten adalah akibat teorema kesehatan.",
+        "formula": "\\{\\forall x\\, U(x)\\} \\nvdash \\bot"
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa hubungan lentera dan bilah di Danau Matano dengan topik ini?",
+        "answer": "Kitab Danau adalah teori $\\Gamma$. Setiap lapis bilah adalah satu baris derivasi, dan ketukan Landasan adalah alasannya: halaman Kitab, cetakan baku, lahir dari dua lapis, atau ketukan panjang dengan cap nama untuk QR. Lentera menyala bila ada bilah yang berakhir pada kalimatnya, yaitu $\\Gamma \\vdash \\varphi$. Lentera Retak adalah $\\bot$, dan Kitab yang sehat adalah teori yang konsisten.",
+        "formula": "\\text{Kitab} = \\Gamma, \\quad \\text{lentera menyala} = \\Gamma \\vdash \\varphi, \\quad \\text{Lentera Retak} = \\bot"
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Di mana analogi Danau Matano berhenti?",
+        "answer": "Pertama, lentera tidak benar-benar menyala atau padam di dunia; keterturunan tidak berubah dari waktu ke waktu, ia hanya bergantung pada $\\Gamma$. Kedua, Landasan menempa bilah yang memang dicarinya, sedangkan definisi $\\Gamma \\vdash \\varphi$ hanya meminta bahwa derivasi ada, entah sudah ditemukan entah belum. Ketiga, Kitab yang tak berujung dan laci cap yang tak pernah kosong adalah khayalan cerita; dalam matematika, keduanya adalah himpunan tak hingga dan persediaan konstanta.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\text{tidak bergantung pada waktu atau pada siapa yang mencari}"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan bahwa $\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$?",
+        "answer": "Ini soal latihan di naskah. Bila $\\Gamma \\vdash \\bot$, sambung derivasi $\\bot$ dengan aksioma $\\bot \\to \\varphi$ dan satu MP; tidak ada QR yang ditambahkan, jadi tak ada syarat konstanta yang terganggu. Sebaliknya, bila $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$, khususnya $\\Gamma \\vdash \\bot$.",
+        "formula": "\\Gamma \\vdash \\bot, \\;\\; \\vdash \\bot \\to \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa kekompakan aman untuk QR, padahal monotonisitas perlu pemeriksaan tambahan?",
+        "answer": "Kekompakan menyusutkan himpunan premis dari $\\Gamma$ ke $\\Gamma_0 \\subseteq \\Gamma$. Bila konstanta $a$ tidak muncul di $\\Gamma$, ia tidak muncul di $\\Gamma_0$, jadi syarat QR tetap terpenuhi. Monotonisitas memperbesar himpunan premis, dan premis baru bisa menyebut $a$. Menyusutkan aman, memperbesar perlu dijaga.",
+        "formula": "a \\notin \\Gamma, \\;\\; \\Gamma_0 \\subseteq \\Gamma \\;\\Longrightarrow\\; a \\notin \\Gamma_0"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Untuk apa kekompakan keterturunan dipakai pada teori orde pertama?",
+        "answer": "Banyak teori penting punya tak hingga banyak aksioma, misalnya aritmetika Peano dengan skema induksinya. Kekompakan menjamin bahwa setiap teorema teori itu hanya memakai berhingga banyak aksioma, dan bahwa untuk meyakini konsistensinya cukup meyakini konsistensi setiap potongan berhingga. Nanti, lewat teorema kelengkapan, versi ini memberi teorema kekompakan semantik.",
+        "formula": "\\big(\\forall \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga}\\; (\\Gamma_0 \\nvdash \\bot)\\big) \\Rightarrow \\Gamma \\nvdash \\bot"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah sifat-sifat ini khusus untuk sistem aksiomatik?",
+        "answer": "Tidak. Open Logic membuktikan sifat yang sama untuk kalkulus sekuen, deduksi alami, dan tablo, masing-masing dengan definisi derivasinya sendiri. Di setiap sistem untuk orde pertama, langkah kuantornya punya syarat variabel eigen atau konstanta segar, jadi kehalusan yang sama perlu dijaga ketika himpunan premis bertambah.",
+        "formula": "\\vdash_{\\text{aksiomatik}}, \\;\\; \\vdash_{\\text{deduksi alami}}, \\;\\; \\vdash_{\\text{sekuen}}, \\;\\; \\vdash_{\\text{tablo}}"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Untuk apa sifat-sifat ini dipakai sesudahnya?",
+        "answer": "Bagian Teorema Deduksi memakai refleksivitas, monotonisitas, dan transitivitas untuk membuktikan $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ jika dan hanya jika $\\Gamma \\vdash \\varphi \\to \\psi$. Bagian Teorema Deduksi dengan Kuantor menangani langkah QR. Lalu bagian Keterturunan dan Konsistensi, serta bukti kelengkapan, memakai konsistensi dan kekompakan sebagai bahan utama.",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\iff \\Gamma \\vdash \\varphi \\to \\psi"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang gagasan teori bukti dalam derivasi aksiomatik, versi orde pertama: mengapa gagasan bukti didefinisikan sejajar dengan gagasan semantik, definisi keterturunan, teorema, dan konsistensi, proposisi refleksivitas, monotonisitas, dan transitivitas beserta buktinya, catatan tentang akibat transitivitas, proposisi tentang himpunan yang tak konsisten beserta soal latihannya, dan kekompakan. Teks naskahnya sama dengan versi proposisional, kecuali bahwa gagasan semantiknya kini validitas, konsekuensi semantik, dan keterpenuhan dalam struktur. Sesudahnya ada catatan tambahan yang ditandai: pengingat sistem aksiomatik orde pertama, contoh-contoh berkuantor, kehalusan syarat konstanta QR pada monotonisitas dan transitivitas, jawaban latihan, contoh kekompakan, pengayaan tentang ketakterturunan, latihan pemanasan, serta contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Gagasan Teori Bukti",
+        "body": "Sebagaimana kita telah mendefinisikan sejumlah gagasan semantik yang penting (validitas, konsekuensi semantik, keterpenuhan), kini kita mendefinisikan gagasan-gagasan teori bukti yang sejajar dengannya. Gagasan ini tidak didefinisikan dengan merujuk pada terpenuhinya kalimat dalam struktur, melainkan dengan merujuk pada keterturunan atau ketakterturunan formula tertentu. Merupakan sebuah penemuan penting bahwa gagasan-gagasan ini bertepatan. Bahwa keduanya bertepatan adalah isi teorema kesehatan dan teorema kelengkapan."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Keterturunan",
+        "body": "Sebuah formula $\\varphi$ terturunkan dari $\\Gamma$, ditulis $\\Gamma \\vdash \\varphi$, bila ada derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada derivasi dari } \\Gamma \\text{ yang berakhir pada } \\varphi"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Teorema",
+        "body": "Sebuah formula $\\varphi$ adalah teorema bila ada derivasi $\\varphi$ dari himpunan kosong. Kita menulis $\\vdash \\varphi$ bila $\\varphi$ teorema dan $\\nvdash \\varphi$ bila bukan.",
+        "formula": "\\vdash \\varphi \\iff \\emptyset \\vdash \\varphi"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Konsistensi",
+        "body": "Sebuah himpunan formula $\\Gamma$ konsisten jika dan hanya jika $\\Gamma \\nvdash \\bot$; bila tidak, ia tak konsisten.",
+        "formula": "\\Gamma \\text{ konsisten} \\iff \\Gamma \\nvdash \\bot"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Refleksivitas",
+        "body": "Bila $\\varphi \\in \\Gamma$, maka $\\Gamma \\vdash \\varphi$.\nBukti. Formula $\\varphi$ sendiri adalah derivasi $\\varphi$ dari $\\Gamma$.",
+        "formula": "\\varphi \\in \\Gamma \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Monotonisitas",
+        "body": "Bila $\\Gamma \\subseteq \\Delta$ dan $\\Gamma \\vdash \\varphi$, maka $\\Delta \\vdash \\varphi$.\nBukti. Setiap derivasi $\\varphi$ dari $\\Gamma$ juga merupakan derivasi $\\varphi$ dari $\\Delta$.",
+        "formula": "\\Gamma \\subseteq \\Delta, \\;\\; \\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Delta \\vdash \\varphi"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Transitivitas",
+        "body": "Bila $\\Gamma \\vdash \\varphi$ dan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, maka $\\Gamma \\cup \\Delta \\vdash \\psi$.\nBukti. Misalkan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$. Maka ada derivasi $\\psi_1, \\dots, \\psi_l = \\psi$ dari $\\{\\varphi\\} \\cup \\Delta$. Sebagian langkah dalam derivasi itu akan sah karena sebuah aturan yang merujuk pada baris sebelumnya $\\psi_i = \\varphi$. Menurut hipotesis, ada derivasi $\\varphi$ dari $\\Gamma$, yaitu derivasi $\\varphi_1, \\dots, \\varphi_k = \\varphi$ yang setiap $\\varphi_i$-nya aksioma, anggota $\\Gamma$, atau sah menurut aturan inferensi. Sekarang perhatikan barisan\n$\\varphi_1, \\dots, \\varphi_k = \\varphi, \\psi_1, \\dots, \\psi_l = \\psi$.\nIni derivasi $\\psi$ dari $\\Gamma \\cup \\Delta$ yang sah, sebab setiap $\\psi_i = \\varphi$ kini dibenarkan oleh aturan yang sama dengan yang membenarkan $\\varphi_k = \\varphi$.",
+        "formula": "\\varphi_1, \\dots, \\varphi_k = \\varphi, \\; \\psi_1, \\dots, \\psi_l = \\psi"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Akibat Transitivitas",
+        "body": "Perhatikan bahwa ini berarti, khususnya, bila $\\Gamma \\vdash \\varphi$ dan $\\varphi \\vdash \\psi$, maka $\\Gamma \\vdash \\psi$. Dari sini juga diperoleh bahwa bila $\\varphi_1, \\dots, \\varphi_n \\vdash \\psi$ dan $\\Gamma \\vdash \\varphi_i$ untuk setiap i, maka $\\Gamma \\vdash \\psi$.",
+        "formula": "\\varphi_1, \\dots, \\varphi_n \\vdash \\psi, \\;\\; \\Gamma \\vdash \\varphi_i \\; (1 \\le i \\le n) \\;\\Longrightarrow\\; \\Gamma \\vdash \\psi"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Himpunan yang Tak Konsisten",
+        "body": "$\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$.\nBukti. Latihan.",
+        "formula": "\\Gamma \\vdash \\bot \\iff \\Gamma \\vdash \\varphi \\text{ untuk setiap } \\varphi"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal dari Naskah",
+        "body": "Buktikan proposisi tentang himpunan yang tak konsisten di atas: $\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Kekompakan",
+        "body": "1. Bila $\\Gamma \\vdash \\varphi$, maka ada himpunan bagian berhingga $\\Gamma_0 \\subseteq \\Gamma$ sedemikian sehingga $\\Gamma_0 \\vdash \\varphi$.\n2. Bila setiap himpunan bagian berhingga dari $\\Gamma$ konsisten, maka $\\Gamma$ konsisten.\nBukti. (1) Bila $\\Gamma \\vdash \\varphi$, maka ada barisan berhingga formula $\\varphi_1, \\dots, \\varphi_n$ sedemikian sehingga $\\varphi \\equiv \\varphi_n$ dan setiap $\\varphi_i$ adalah aksioma logika, anggota $\\Gamma$, atau diperoleh dari formula-formula sebelumnya dengan modus ponens. Ambil $\\Gamma_0$ berisi $\\varphi_i$ yang anggota $\\Gamma$. Maka derivasi itu juga derivasi dari $\\Gamma_0$, jadi $\\Gamma_0 \\vdash \\varphi$.\n(2) Ini kontraposisi dari (1) untuk kasus khusus $\\varphi \\equiv \\bot$.",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\exists \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga}, \\; \\Gamma_0 \\vdash \\varphi; \\qquad \\forall \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga}, \\; \\Gamma_0 \\nvdash \\bot \\Rightarrow \\Gamma \\nvdash \\bot"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Sistem Aksiomatik Orde Pertama",
+        "body": "Dari bagian-bagian sebelumnya di bab ini: derivasi dari $\\Gamma$ adalah barisan berhingga $\\varphi_1, \\dots, \\varphi_n$ dengan setiap $\\varphi_i$ anggota $\\Gamma$, aksioma, atau hasil aturan inferensi dari baris-baris sebelumnya. Aksiomanya keempat belas pola untuk penghubung, kini diisi formula orde pertama, ditambah dua aksioma kuantor untuk setiap term tertutup $t$: $\\forall x\\, \\varphi(x) \\to \\varphi(t)$ dan $\\varphi(t) \\to \\exists x\\, \\varphi(x)$. Aturannya modus ponens dan QR. QR membolehkan $\\psi \\to \\forall x\\, \\varphi(x)$ sesudah $\\psi \\to \\varphi(a)$, dan $\\exists x\\, \\varphi(x) \\to \\psi$ sesudah $\\varphi(a) \\to \\psi$, asalkan konstanta $a$ tidak muncul di $\\Gamma$, $\\psi$, maupun $\\varphi(x)$.",
+        "formula": "\\dfrac{\\psi \\to \\varphi(a)}{\\psi \\to \\forall x\\, \\varphi(x)}\\;\\text{QR} \\qquad \\dfrac{\\varphi(a) \\to \\psi}{\\exists x\\, \\varphi(x) \\to \\psi}\\;\\text{QR} \\qquad a \\notin \\Gamma, \\psi, \\varphi(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Sebuah Keterturunan dengan Aksioma Kuantor",
+        "body": "Misalkan $D(x)$ berarti x hidup di Danau Matano, $T(x)$ berarti x tahan air kaya besi, dan $l$ menamai ikan Lino. Dari $\\Gamma = \\{\\forall x\\, (D(x) \\to T(x)),\\; D(l)\\}$: (1) $\\forall x\\, (D(x) \\to T(x))$, premis; (2) $\\forall x\\, (D(x) \\to T(x)) \\to (D(l) \\to T(l))$, aksioma kuantor; (3) $D(l) \\to T(l)$, MP 1, 2; (4) $D(l)$, premis; (5) $T(l)$, MP 4, 3. Jadi $\\Gamma \\vdash T(l)$. Modus ponens tidak bisa langsung dipakai pada baris 1 dan 4, karena baris 1 tidak berbentuk $D(l) \\to \\dots$.",
+        "formula": "\\{\\forall x\\, (D(x) \\to T(x)),\\; D(l)\\} \\vdash T(l)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Sebuah Teorema dengan QR",
+        "body": "Derivasi $\\vdash \\forall x\\, (D(x) \\to D(x))$: baris 1 sampai 5 menurunkan $D(a) \\to D(a)$ dari dua pola aksioma dan dua kali MP, seperti contoh $\\varphi \\to \\varphi$ di bagian Contoh Derivasi. (6) $(D(a) \\to D(a)) \\to (\\top \\to (D(a) \\to D(a)))$, aksioma; (7) $\\top \\to (D(a) \\to D(a))$, MP 5, 6; (8) $\\top \\to \\forall x\\, (D(x) \\to D(x))$, QR 7, sah karena $a$ tidak muncul di $\\emptyset$ maupun di $\\top$; (9) $\\top$, aksioma; (10) $\\forall x\\, (D(x) \\to D(x))$, MP 9, 8.",
+        "formula": "\\vdash \\forall x\\, (D(x) \\to D(x))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Teori yang Tak Konsisten",
+        "body": "Di luar teks bagian ini. Teori $\\{\\forall x\\, (D(x) \\to T(x)),\\; D(l),\\; \\lnot T(l)\\}$ tak konsisten: lima baris di atas menurunkan $T(l)$; lalu (6) $\\lnot T(l)$, premis; (7) $\\lnot T(l) \\to (T(l) \\to \\bot)$, aksioma pola $\\lnot \\varphi \\to (\\varphi \\to \\psi)$; (8) $T(l) \\to \\bot$, MP 6, 7; (9) $\\bot$, MP 5, 8. Tak ada dua premis yang saling menyangkal secara langsung; kontradiksinya baru tampak sesudah $\\forall$ dibuka dengan aksioma kuantor.",
+        "formula": "\\{\\forall x\\, (D(x) \\to T(x)),\\; D(l),\\; \\lnot T(l)\\} \\vdash \\bot"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Syarat QR dan Monotonisitas",
+        "body": "Di luar naskah. Bukti monotonisitas di naskah, “setiap derivasi dari $\\Gamma$ juga derivasi dari $\\Delta$”, langsung berlaku untuk baris premis, aksioma, dan MP. Baris QR sah karena konstanta $a$ tidak muncul di $\\Gamma$; bila $a$ muncul di $\\Delta$, baris itu tak lagi memenuhi syarat QR sebagai langkah derivasi dari $\\Delta$. Contoh: derivasi $\\vdash \\forall x\\, (D(x) \\to D(x))$ di atas, dibaca sebagai derivasi dari $\\Delta = \\{E(a)\\}$. Perbaikan yang lazim adalah mengganti $a$ di seluruh derivasi dengan konstanta $b$ yang tak muncul di derivasi maupun di $\\Delta$. Penggantian ini menjaga aksioma, MP, dan QR, dan pada contoh ini kesimpulannya tidak berubah, jadi $\\Delta \\vdash \\forall x\\, (D(x) \\to D(x))$. Untuk kasus umum, misalnya bila $a$ juga muncul di kesimpulan, dan bila persediaan konstanta terbatas, diperlukan argumen yang lebih teliti; naskah tidak membahasnya.",
+        "formula": "a \\in \\Delta \\;\\Longrightarrow\\; \\text{ganti } a \\text{ dengan } b \\text{ segar di seluruh derivasi}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Memeriksa Bukti Transitivitas",
+        "body": "Di luar naskah. Dalam barisan gabungan, derivasi kedua mulai di baris $k + 1$, jadi setiap rujukan MP ke baris j di bagian kedua dibaca sebagai rujukan ke baris $k + j$. Baris $\\psi_i = \\varphi$ yang tadinya premis kini dibenarkan seperti $\\varphi_k$. Untuk orde pertama, ada satu pemeriksaan lagi: setiap baris QR di kedua bagian kini harus memenuhi syarat terhadap $\\Gamma \\cup \\Delta$. Konstanta QR di bagian pertama mungkin muncul di $\\Delta$, dan konstanta QR di bagian kedua mungkin muncul di $\\Gamma$; bila begitu, ganti dulu dengan konstanta segar, seperti pada monotonisitas.",
+        "formula": "\\text{MP } j, j' \\;\\leadsto\\; \\text{MP } k + j, \\, k + j'; \\qquad \\text{QR}: \\; a \\notin \\Gamma \\cup \\Delta"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Menyambung Dua Derivasi",
+        "body": "Dengan $\\Gamma = \\{\\forall x\\, (D(x) \\to T(x)),\\; D(l)\\}$, $\\varphi = T(l)$, $\\Delta = \\{\\forall x\\, (T(x) \\to W(x))\\}$, dan $\\psi = W(l)$: baris 1 sampai 5 menurunkan $T(l)$ dari $\\Gamma$. Baris 6 adalah $T(l)$, dulu premis, kini MP 4, 3. (7) $\\forall x\\, (T(x) \\to W(x))$, premis; (8) $\\forall x\\, (T(x) \\to W(x)) \\to (T(l) \\to W(l))$, aksioma kuantor; (9) $T(l) \\to W(l)$, MP 7, 8; (10) $W(l)$, MP 6, 9. Jadi $\\Gamma \\cup \\Delta \\vdash W(l)$.",
+        "formula": "\\{\\forall x\\, (D(x) \\to T(x)),\\; D(l)\\} \\cup \\{\\forall x\\, (T(x) \\to W(x))\\} \\vdash W(l)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Jawaban Latihan: Himpunan yang Tak Konsisten",
+        "body": "Bukan teks naskah. Dari kiri ke kanan: bila $\\varphi_1, \\dots, \\varphi_k = \\bot$ derivasi dari $\\Gamma$, tambahkan baris $\\bot \\to \\varphi$ (aksioma) dan $\\varphi$ (MP dari baris k dan $k + 1$). Tak ada QR yang ditambahkan, jadi tak ada syarat konstanta yang terganggu. Ini berlaku untuk setiap formula, juga yang berkuantor, misalnya $\\forall x\\, U(x)$. Dari kanan ke kiri: bila $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$, khususnya $\\Gamma \\vdash \\bot$.",
+        "formula": "\\Gamma \\vdash \\bot, \\;\\; \\vdash \\bot \\to \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Kekompakan pada Teori Tak Hingga",
+        "body": "Ambil $\\Gamma = \\{\\forall x\\, (D(x) \\to T(x))\\} \\cup \\{D(c_n) : n \\in \\mathbb{N}\\}$, dengan $c_0, c_1, c_2, \\dots$ konstanta. Derivasi $T(c_2)$ hanya memakai $\\Gamma_0 = \\{\\forall x\\, (D(x) \\to T(x)),\\; D(c_2)\\}$. Bukti kekompakan di naskah menyebut modus ponens saja, karena teksnya sama dengan versi proposisional; di orde pertama, baris QR juga termasuk, dan ia tetap sah dari $\\Gamma_0$, sebab konstanta yang tak muncul di $\\Gamma$ juga tak muncul di $\\Gamma_0 \\subseteq \\Gamma$.",
+        "formula": "\\Gamma \\vdash T(c_2) \\quad\\text{lewat}\\quad \\Gamma_0 = \\{\\forall x\\, (D(x) \\to T(x)),\\; D(c_2)\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Menunjukkan Ketakterturunan",
+        "body": "Di luar naskah. Untuk $\\Gamma \\vdash \\varphi$ cukup satu derivasi. Untuk $\\Gamma \\nvdash \\varphi$ kita perlu teorema kesehatan: bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$. Jadi cukup tunjukkan satu struktur yang memenuhi $\\Gamma$ tetapi tidak memenuhi $\\varphi$. Contoh: $\\{D(l)\\} \\nvdash \\forall x\\, D(x)$, karena struktur dengan dua anggota, hanya satu di antaranya memenuhi $D$ dan dinamai $l$, memenuhi $D(l)$ tetapi tidak $\\forall x\\, D(x)$.",
+        "formula": "\\mathfrak{M} \\vDash \\Gamma, \\; \\mathfrak{M} \\nvDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\nvdash \\varphi"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Pemanasan",
+        "body": "Di luar naskah. (1) Tunjukkan bahwa $\\{\\forall x\\, \\lnot T(x),\\; T(l)\\}$ tak konsisten. (2) Tunjukkan bahwa bila $\\Gamma \\vdash \\varphi(t)$ untuk term tertutup $t$, maka $\\Gamma \\vdash \\exists x\\, \\varphi(x)$. (3) Tunjukkan bahwa bila $\\Gamma_0 \\subseteq \\Gamma$ dan $\\Gamma_0$ tak konsisten, maka $\\Gamma$ tak konsisten. Jawabannya ada di bagian Latihan di halaman utama topik ini."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Bilah dan Lentera di Danau Matano",
+        "body": "Di Rakit Katalog, mesin tempa Landasan hanya menempa lapis yang berupa halaman Kitab Danau ($\\Gamma$), dituang dari cetakan baku (aksioma penghubung dan kuantor), lahir dari dua lapis sebelumnya (MP), atau diketuk panjang dengan cap nama yang tak tertulis di Kitab (QR). Lentera apung menyala bila ada bilah yang berakhir pada kalimatnya ($\\Gamma \\vdash \\varphi$); beberapa lentera menyala walau Kitab dikunci (teorema); dan Lentera Retak ($\\bot$) tak boleh menyala (konsistensi). Ifa menempa bilah satu lapis (refleksivitas), mendapati halaman baru tak memadamkan lentera (monotonisitas), menempa ulang bilah dengan cap Si Polan ketika Si Anu tercatat di Kitab (syarat QR), mengelas bilahnya ke bilah dari Towuti (transitivitas), menyaksikan seluruh danau menyala sesudah Lentera Retak menyala, dan hanya memakai dua halaman dari Kitab yang tak berujung (kekompakan).",
+        "formula": "\\Gamma \\vdash \\varphi, \\quad \\vdash \\varphi, \\quad \\Gamma \\nvdash \\bot"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Proof-Theoretic Notions}\n\n\\begin{explain}\nJust as we've defined a number of important semantic notions\n(\\iftag{FOL}{validity}{tautology}, entailment, satisfiability), we now\ndefine corresponding \\emph{proof-theoretic notions}.  These are not\ndefined by appeal to satisfaction of !!{sentence}s in !!{structure}s,\nbut by appeal to the !!{derivability} or !!{nonderivability} of\ncertain formulas.  It was an important discovery that these notions\ncoincide.  That they do is the content of the \\emph{soundness} and\n\\emph{completeness theorems}.\n\\end{explain}\n\n\\begin{defn}[!!^{derivability}]\n!!^a{formula}~$!A$ is \\emph{!!{derivable}} from $\\Gamma$, written\n$\\Gamma \\Proves !A$, if there is !!a{derivation} from~$\\Gamma$ ending\nin~$!A$.\n\\end{defn}\n\n\\begin{defn}[Theorems]\n!!^a{formula}~$!A$ is a \\emph{theorem} if there is !!a{derivation} of\n$!A$ from the empty set.  We write $\\Proves !A$ if $!A$ is a theorem\nand $\\Proves/ !A$ if it is not.\n\\end{defn}\n\n\\begin{defn}[Consistency]\nA set $\\Gamma$ of !!{formula}s is \\emph{consistent} if and only if\n$\\Gamma\\Proves/ \\lfalse$; it is \\emph{inconsistent} otherwise.\n\\end{defn}\n\n\\begin{prop}[Reflexivity]\n\\ollabel{prop:reflexivity}\nIf $!A \\in \\Gamma$, then $\\Gamma \\Proves !A$.\n\\end{prop}\n\n\\begin{proof}\n  The !!{formula}~$!A$ by itself is !!a{derivation} of~$!A$ from~$\\Gamma$.\n\\end{proof}\n\n\\begin{prop}[Monotonicity]\n\\ollabel{prop:monotonicity}\nIf $\\Gamma \\subseteq \\Delta$ and $\\Gamma \\Proves !A$, then $\\Delta\n\\Proves !A$.\n\\end{prop}\n\n\\begin{proof}\nAny !!{derivation} of $!A$ from $\\Gamma$ is also !!a{derivation} of\n$!A$ from~$\\Delta$.\n\\end{proof}\n\n\\begin{prop}[Transitivity]\n\\ollabel{prop:transitivity}\nIf $\\Gamma \\Proves !A$ and $\\{!A\\} \\cup \\Delta \\Proves\n!B$, then $\\Gamma \\cup \\Delta \\Proves !B$.\n\\end{prop}\n\n\\begin{proof}\n  Suppose $\\{!A\\} \\cup \\Delta \\Proves !B$. Then there is\n  !!a{derivation} $!B_1$, \\dots, $!B_l = !B$ from~$\\{!A\\} \\cup\n  \\Delta$. Some of the steps in that !!{derivation} will be correct\n  because of a rule which refers to a prior line~$!B_i = !A$. By\n  hypothesis, there is !!a{derivation} of~$!A$ from~$\\Gamma$, i.e.,\n  !!a{derivation}~$!A_1$, \\dots, $!A_k = !A$ where every $!A_i$ is an\n  axiom, !!a{element} of~$\\Gamma$, or correct by a rule of\n  inference. Now consider the sequence\n  \\[\n  !A_1, \\dots, !A_k = !A, !B_1, \\dots, !B_l = !B.\n  \\]\n  This is a correct !!{derivation} of~$!B$ from $\\Gamma \\cup \\Delta$\n  since every $B_i = !A$ is now justified by the same rule which\n  justifies~$!A_k = !A$.\n\\end{proof}\n\nNote that this means that in particular if $\\Gamma \\Proves !A$ and $!A\n\\Proves !B$, then $\\Gamma \\Proves !B$. It follows also that if $!A_1,\n\\dots, !A_n \\Proves !B$ and $\\Gamma \\Proves !A_i$ for each~$i$, then\n$\\Gamma \\Proves !B$.\n\n\\begin{prop}\n\\ollabel{prop:incons}\n$\\Gamma$ is inconsistent iff $\\Gamma \\Proves !A$ for every~$!A$.\n\\end{prop}\n\n\\begin{proof}\nExercise.\n\\end{proof}\n\n\\tagprob{FOL}\n\\begin{prob}\nProve \\olref[fol][axd][ptn]{prop:incons}.\n\\end{prob}\n\\tagendprob\n\n\\tagprob{notFOL}\n\\begin{prob}\nProve \\olref[pl][axd][ptn]{prop:incons}.\n\\end{prob}\n\\tagendprob\n\n\\begin{prop}[Compactness]\n\\ollabel{prop:proves-compact}\n  \\begin{enumerate}\n  \\item If $\\Gamma \\Proves !A$ then there is a finite subset $\\Gamma_0\n    \\subseteq \\Gamma$ such that $\\Gamma_0 \\Proves !A$.\n  \\item If every finite subset of~$\\Gamma$ is\n    consistent, then $\\Gamma$ is consistent.\n  \\end{enumerate}\n\\end{prop}\n\n\\begin{proof}\n  \\begin{enumerate}\n    \\item If $\\Gamma \\Proves !A$, then there is a finite sequence of\n      !!{formula}s $!A_1$, \\dots,~$!A_n$ so that $!A \\ident !A_n$ and\n      each $!A_i$ is either a logical axiom, !!a{element} of~$\\Gamma$\n      or follows from previous !!{formula}s by modus ponens.  Take\n      $\\Gamma_0$ to be those $!A_i$ which are in~$\\Gamma$.  Then the\n      !!{derivation} is likewise !!a{derivation} from~$\\Gamma_0$, and\n      so $\\Gamma_0 \\Proves !A$.\n    \\item This is the contrapositive of~(1) for the special case $!A\n      \\ident \\lfalse$.\n\\end{enumerate}\n\\end{proof}"
+  }
+}

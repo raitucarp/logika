@@ -1,0 +1,1580 @@
+{
+  "sectionId": "fol-tab-prl",
+  "slug": "aturan-perakit-tablo-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "tablo-orde-pertama",
+  "title": "Kerak Dipecah, Karung Tetap Dijahit",
+  "originalTitle": "Propositional Rules",
+  "texPath": "content/first-order-logic/tableaux/propositional-rules.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/tableaux/propositional-rules.tex",
+  "concepts": [
+    {
+      "id": "fpt-recall-signed",
+      "kind": "Penjelasan",
+      "label": "Ingat: Formula Bertanda dari Sebuah Kalimat",
+      "formula": "\\mathbb{T}\\varphi \\qquad \\mathbb{F}\\varphi \\qquad (\\varphi \\text{ sebuah kalimat})",
+      "summary": "Di tablo orde pertama, formula bertanda adalah pasangan sebuah tanda nilai kebenaran dan sebuah kalimat, yaitu formula tanpa variabel bebas. $\\mathbb{T}\\varphi$ dibaca “$\\varphi$ mungkin benar” dan $\\mathbb{F}\\varphi$ dibaca “$\\varphi$ mungkin salah”, kali ini di suatu struktur, bukan di suatu valuasi.",
+      "connectionNote": "Di ruang cicip koperasi kopi di Sempol, setiap klaim pembeli ditulis di kartu lot. Kartu yang dijepit label kuning belerang berarti “anggap benar”, yang dijepit label biru api berarti “anggap salah”."
+    },
+    {
+      "id": "fpt-same-rules",
+      "kind": "Penjelasan",
+      "label": "Aturan yang Sama, Bahan yang Baru",
+      "formula": "\\mathbb{T}{\\lnot},\\; \\mathbb{F}{\\lnot},\\; \\mathbb{T}{\\land},\\; \\mathbb{F}{\\land},\\; \\mathbb{T}{\\lor},\\; \\mathbb{F}{\\lor},\\; \\mathbb{T}{\\to},\\; \\mathbb{F}{\\to},\\; \\mathrm{Cut}",
+      "summary": "Naskah orde pertama memakai persis delapan aturan penghubung dan satu aturan potong yang sama dengan tablo proposisional. Yang berubah adalah bahannya: huruf $\\varphi$ dan $\\psi$ di aturan kini berdiri untuk kalimat orde pertama, yang boleh memuat kuantor, predikat, dan konstanta.",
+      "connectionNote": "Bu Mah memakai cara memecah kerak yang sama untuk kopi Blawan maupun kopi rakyat; yang berbeda hanya isi cangkirnya."
+    },
+    {
+      "id": "fpt-main-operator",
+      "kind": "Penjelasan",
+      "label": "Jahitan Terluar Menentukan Aturan",
+      "formula": "\\forall x\\,(P(x) \\land Q(x)) \\;\\;\\text{utama: } \\forall \\qquad \\forall x\\,P(x) \\land Q(a) \\;\\;\\text{utama: } \\land",
+      "summary": "Aturan yang berlaku ditentukan oleh tanda dan operator utama kalimatnya. Bila operator utamanya penghubung, satu aturan penghubung berlaku. Bila operator utamanya kuantor, tak satu pun aturan di topik ini berlaku, walaupun di dalam cakupan kuantor itu ada $\\land$, $\\lor$, atau $\\to$.",
+      "connectionNote": "Bu Mah selalu bertanya: jahitan mana yang paling luar? Karung yang dijahit dengan benang “semua” tidak dibuka di meja cicip, walau di dalamnya ada kata “dan”."
+    },
+    {
+      "id": "fpt-t-not",
+      "kind": "Definisi",
+      "label": "Aturan T¬",
+      "formula": "\\dfrac{\\mathbb{T}\\lnot\\varphi}{\\mathbb{F}\\varphi} \\; \\mathbb{T}{\\lnot}",
+      "summary": "Dari $\\mathbb{T}\\lnot\\varphi$ tambahkan $\\mathbb{F}\\varphi$ di cabang yang sama. Untuk kalimat orde pertama, misalnya, $\\mathbb{T}\\lnot\\forall x\\,P(x)$ memberi $\\mathbb{F}\\forall x\\,P(x)$.",
+      "connectionNote": "“Tidak benar bahwa semua karung kering”, berlabel kuning, menjadi “semua karung kering” berlabel biru. Satu kata “tidak” hilang, labelnya berganti."
+    },
+    {
+      "id": "fpt-f-not",
+      "kind": "Definisi",
+      "label": "Aturan F¬",
+      "formula": "\\dfrac{\\mathbb{F}\\lnot\\varphi}{\\mathbb{T}\\varphi} \\; \\mathbb{F}{\\lnot}",
+      "summary": "Dari $\\mathbb{F}\\lnot\\varphi$ tambahkan $\\mathbb{T}\\varphi$ di cabang yang sama. Misalnya $\\mathbb{F}\\lnot\\exists x\\,Q(x)$ memberi $\\mathbb{T}\\exists x\\,Q(x)$.",
+      "connectionNote": "Klaim “tidak ada biji berjamur” yang dianggap salah berarti “ada biji berjamur” dianggap benar."
+    },
+    {
+      "id": "fpt-t-and",
+      "kind": "Definisi",
+      "label": "Aturan T∧",
+      "formula": "\\dfrac{\\mathbb{T}(\\varphi \\land \\psi)}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{T}\\psi\\end{array}} \\; \\mathbb{T}{\\land}",
+      "summary": "Dari $\\mathbb{T}(\\varphi \\land \\psi)$ tambahkan $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$, berurutan di cabang yang sama. Misalnya $\\mathbb{T}(\\forall x\\,P(x) \\land Q(a))$ memberi $\\mathbb{T}\\forall x\\,P(x)$ dan $\\mathbb{T}Q(a)$.",
+      "connectionNote": "“Semua karung kering dan karung tujuh harum”, berlabel kuning, menjadi dua cangkir berlabel kuning di baris yang sama."
+    },
+    {
+      "id": "fpt-f-and",
+      "kind": "Definisi",
+      "label": "Aturan F∧",
+      "formula": "\\dfrac{\\mathbb{F}(\\varphi \\land \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{F}\\psi} \\; \\mathbb{F}{\\land}",
+      "summary": "Dari $\\mathbb{F}(\\varphi \\land \\psi)$ belah cabangnya: cabang kiri mendapat $\\mathbb{F}\\varphi$, cabang kanan mendapat $\\mathbb{F}\\psi$. Konjungsi yang salah bisa salah karena bagian mana pun.",
+      "connectionNote": "Bila klaim “dan” dianggap salah, Bu Mah menggelar baris cangkir kedua: satu baris untuk tiap bagian yang mungkin gagal."
+    },
+    {
+      "id": "fpt-t-or",
+      "kind": "Definisi",
+      "label": "Aturan T∨",
+      "formula": "\\dfrac{\\mathbb{T}(\\varphi \\lor \\psi)}{\\mathbb{T}\\varphi \\;\\mid\\; \\mathbb{T}\\psi} \\; \\mathbb{T}{\\lor}",
+      "summary": "Dari $\\mathbb{T}(\\varphi \\lor \\psi)$ belah cabangnya menjadi $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$. Misalnya $\\mathbb{T}(\\forall x\\,P(x) \\lor \\exists x\\,Q(x))$ dibelah menjadi $\\mathbb{T}\\forall x\\,P(x) \\mid \\mathbb{T}\\exists x\\,Q(x)$.",
+      "connectionNote": "“Lot ini dijemur di para-para atau ada karung yang dijemur di rumah jemur”, berlabel kuning, punya dua jalan untuk benar, jadi barisnya dibelah."
+    },
+    {
+      "id": "fpt-f-or",
+      "kind": "Definisi",
+      "label": "Aturan F∨",
+      "formula": "\\dfrac{\\mathbb{F}(\\varphi \\lor \\psi)}{\\begin{array}{c}\\mathbb{F}\\varphi \\\\ \\mathbb{F}\\psi\\end{array}} \\; \\mathbb{F}{\\lor}",
+      "summary": "Dari $\\mathbb{F}(\\varphi \\lor \\psi)$ tambahkan $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$, berurutan di cabang yang sama. Disjungsi hanya salah bila kedua bagiannya salah.",
+      "connectionNote": "Klaim “atau” yang dianggap salah menuntut kedua bagiannya salah, jadi dua cangkir berlabel biru di satu baris."
+    },
+    {
+      "id": "fpt-t-if",
+      "kind": "Definisi",
+      "label": "Aturan T→",
+      "formula": "\\dfrac{\\mathbb{T}(\\varphi \\to \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{T}\\psi} \\; \\mathbb{T}{\\to}",
+      "summary": "Dari $\\mathbb{T}(\\varphi \\to \\psi)$ belah cabangnya: kiri $\\mathbb{F}\\varphi$, kanan $\\mathbb{T}\\psi$. Kondisional benar bila anteseden salah atau konsekuennya benar.",
+      "connectionNote": "Janji pembeli “jika ada karung lembap, semua lot dikembalikan” ditepati dengan dua cara: tak ada karung lembap, atau lotnya memang dikembalikan."
+    },
+    {
+      "id": "fpt-f-if",
+      "kind": "Definisi",
+      "label": "Aturan F→",
+      "formula": "\\dfrac{\\mathbb{F}(\\varphi \\to \\psi)}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{F}\\psi\\end{array}} \\; \\mathbb{F}{\\to}",
+      "summary": "Dari $\\mathbb{F}(\\varphi \\to \\psi)$ tambahkan $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\psi$, berurutan di cabang yang sama. Misalnya $\\mathbb{F}(\\exists x\\,P(x) \\to \\forall x\\,P(x))$ memberi $\\mathbb{T}\\exists x\\,P(x)$ dan $\\mathbb{F}\\forall x\\,P(x)$.",
+      "connectionNote": "Janji yang diingkari hanya punya satu wajah: syaratnya terjadi, tetapi akibatnya tidak."
+    },
+    {
+      "id": "fpt-stack-split",
+      "kind": "Penjelasan",
+      "label": "Memanjang atau Membelah",
+      "formula": "\\underbrace{\\mathbb{T}{\\lnot}, \\mathbb{F}{\\lnot}, \\mathbb{T}{\\land}, \\mathbb{F}{\\lor}, \\mathbb{F}{\\to}}_{\\text{memanjang}} \\qquad \\underbrace{\\mathbb{F}{\\land}, \\mathbb{T}{\\lor}, \\mathbb{T}{\\to}}_{\\text{membelah}}",
+      "summary": "Hasil yang ditulis bersusun ditambahkan di cabang yang sama. Hasil yang dipisah garis tegak membelah cabang dua. Pembagian ini sama persis dengan di tablo proposisional, karena kuantor tidak ikut campur dalam aturan penghubung.",
+      "connectionNote": "Cangkir baru diletakkan di ujung baris yang sama, atau Bu Mah menggelar baris kedua di sebelahnya."
+    },
+    {
+      "id": "fpt-sentence-in-out",
+      "kind": "Penjelasan",
+      "label": "Kalimat Masuk, Kalimat Keluar",
+      "formula": "\\varphi \\land \\psi \\text{ kalimat} \\;\\Longrightarrow\\; \\varphi, \\psi \\text{ kalimat}",
+      "summary": "Catatan di luar naskah bagian ini. Variabel bebas $\\varphi \\land \\psi$ adalah gabungan variabel bebas $\\varphi$ dan $\\psi$, dan hal serupa berlaku untuk $\\lnot$, $\\lor$, $\\to$. Jadi bila premis sebuah aturan penghubung adalah kalimat, semua hasilnya juga kalimat. Aturan penghubung tak pernah memunculkan variabel bebas.",
+      "connectionNote": "Kartu yang keluar dari kartu lot selalu kartu lot juga: lengkap, bisa diperiksa sendiri, tak ada yang menggantung."
+    },
+    {
+      "id": "fpt-sealed",
+      "kind": "Penjelasan",
+      "label": "Kalimat Berkuantor Tak Diurai Aturan Penghubung",
+      "formula": "\\mathbb{T}\\forall x\\,\\varphi(x), \\;\\; \\mathbb{F}\\forall x\\,\\varphi(x), \\;\\; \\mathbb{T}\\exists x\\,\\varphi(x), \\;\\; \\mathbb{F}\\exists x\\,\\varphi(x)",
+      "summary": "Bagi delapan aturan penghubung, kalimat yang operator utamanya $\\forall$ atau $\\exists$ sama tertutupnya dengan kalimat atomik seperti $P(a)$: tak ada aturan di topik ini yang mengurainya. Untuk itu ada empat aturan kuantor di topik berikutnya.",
+      "connectionNote": "Karung yang dijahit dengan benang “semua” atau “ada” tidak dibuka di meja cicip. Ia dibawa ke meja sortir, tempat Si Gabah memeriksa biji demi biji."
+    },
+    {
+      "id": "fpt-close-whole",
+      "kind": "Penjelasan",
+      "label": "Menutup Cabang dengan Kalimat Utuh",
+      "formula": "\\mathbb{T}\\forall x\\,P(x), \\;\\ldots,\\; \\mathbb{F}\\forall x\\,P(x) \\;\\Longrightarrow\\; \\otimes",
+      "summary": "Cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk kalimat $\\varphi$ yang sama, termasuk kalimat berkuantor. Jadi sebagian tablo orde pertama sudah bisa tertutup hanya dengan aturan penghubung, tanpa pernah membuka satu kuantor pun.",
+      "connectionNote": "Dua karung berjahit yang persis sama, yang satu berlabel kuning dan yang lain biru, cukup untuk menutup baris. Tak perlu dibuka."
+    },
+    {
+      "id": "fpt-scope",
+      "kind": "Penjelasan",
+      "label": "Penghubung di Dalam Cakupan Kuantor",
+      "formula": "\\forall x\\,(P(x) \\to Q(x)) \\;\\neq\\; \\forall x\\,P(x) \\to \\forall x\\,Q(x)",
+      "summary": "Pada $\\forall x\\,(P(x) \\to Q(x))$, penghubung $\\to$ berada di dalam cakupan $\\forall$, jadi bukan operator utama. Aturan $\\mathbb{T}{\\to}$ tidak boleh dipakai padanya. Pada $\\forall x\\,P(x) \\to \\forall x\\,Q(x)$, operator utamanya $\\to$, jadi $\\mathbb{T}{\\to}$ atau $\\mathbb{F}{\\to}$ berlaku.",
+      "connectionNote": "“Semua karung, bila lembap, ditolak” berbeda dari “bila semua karung lembap, semua ditolak”. Jahitan terluarnya lain."
+    },
+    {
+      "id": "fpt-cut",
+      "kind": "Definisi",
+      "label": "Aturan Potong",
+      "formula": "\\dfrac{}{\\mathbb{T}\\varphi \\;\\mid\\; \\mathbb{F}\\varphi} \\; \\mathrm{Cut}",
+      "summary": "Tanpa premis, setiap cabang boleh dibelah dua: satu cabang memuat $\\mathbb{T}\\varphi$, cabang lain $\\mathbb{F}\\varphi$. Di orde pertama, $\\varphi$ boleh kalimat apa saja, termasuk kalimat berkuantor seperti $\\forall x\\,P(x)$.",
+      "connectionNote": "Bu Mah menyeduh satu sampel di dua baris: di baris kiri ia menganggap “semua karung Blawan harum” benar, di baris kanan salah."
+    },
+    {
+      "id": "fpt-cut-not-applied",
+      "kind": "Penjelasan",
+      "label": "Potong Tidak Diterapkan pada Apa Pun",
+      "summary": "Menurut naskah, aturan potong tidak diterapkan “pada” formula bertanda sebelumnya. Ia mengizinkan setiap cabang dibelah dua, satu cabang memuat $\\mathbb{T}\\varphi$ dan cabang lainnya $\\mathbb{F}\\varphi$.",
+      "connectionNote": "Tak ada kartu lot di atas belahan Bu Mah. Ia membelah karena ingin, bukan karena disuruh kartu."
+    },
+    {
+      "id": "fpt-cut-optional",
+      "kind": "Penjelasan",
+      "label": "Potong Tidak Perlu, tetapi Nyaman",
+      "summary": "Naskah menyatakan bahwa potong tidak perlu: setiap himpunan formula bertanda yang punya tablo tertutup juga punya tablo tertutup yang tidak memakai potong. Namun potong memungkinkan kita menggabungkan tablo dengan cara yang nyaman.",
+      "connectionNote": "Dengan satu belahan, Rahma bisa menyambung pemeriksaan kemarin dan pemeriksaan hari ini menjadi satu lembar."
+    },
+    {
+      "id": "fpt-why-correct",
+      "kind": "Penjelasan",
+      "label": "Setiap Aturan Setia pada Struktur",
+      "formula": "\\mathfrak{M} \\nvDash \\varphi \\land \\psi \\iff \\mathfrak{M} \\nvDash \\varphi \\text{ atau } \\mathfrak{M} \\nvDash \\psi",
+      "summary": "Pengayaan di luar naskah bagian ini. Katakan struktur $\\mathfrak{M}$ sesuai dengan $\\mathbb{T}\\varphi$ bila $\\mathfrak{M} \\vDash \\varphi$, dan sesuai dengan $\\mathbb{F}\\varphi$ bila $\\mathfrak{M} \\nvDash \\varphi$. Untuk setiap aturan penghubung, $\\mathfrak{M}$ sesuai dengan premisnya tepat bila $\\mathfrak{M}$ sesuai dengan semua formula di paling sedikit satu cabang hasil. Sifat ini dipakai di topik Kesehatan.",
+      "connectionNote": "Bu Mah tak pernah menambah atau mengurangi kemungkinan: setiap baris yang ia gelar setia pada isi gudang yang sebenarnya."
+    },
+    {
+      "id": "fpt-ex-contradiction",
+      "kind": "Contoh",
+      "label": "Tablo Tertutup untuk 𝕋(∀x P(x) ∧ ¬∀x P(x))",
+      "formula": "\\begin{array}{lll} 1. & \\mathbb{T}(\\forall x\\,P(x) \\land \\lnot\\forall x\\,P(x)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\forall x\\,P(x) & \\mathbb{T}{\\land}\\;1 \\\\ 3. & \\mathbb{T}\\lnot\\forall x\\,P(x) & \\mathbb{T}{\\land}\\;1 \\\\ 4. & \\mathbb{F}\\forall x\\,P(x) & \\mathbb{T}{\\lnot}\\;3 \\\\ & \\otimes & \\end{array}",
+      "summary": "Contoh naskah di topik Bentuk Tablo memakai $\\mathbb{T}(\\varphi \\land \\lnot\\varphi)$. Bila $\\varphi$ kita ganti dengan kalimat berkuantor $\\forall x\\,P(x)$, langkahnya sama persis: $\\mathbb{T}{\\land}$, lalu $\\mathbb{T}{\\lnot}$. Baris 2 dan 4 bertentangan, jadi tablonya tertutup tanpa membuka kuantor.",
+      "connectionNote": "Kartu “semua karung kering, dan tidak benar bahwa semua karung kering” langsung ketahuan janggal di meja cicip."
+    },
+    {
+      "id": "fpt-ex-tautology",
+      "kind": "Contoh",
+      "label": "Tablo Tertutup dengan Belahan",
+      "formula": "\\begin{array}{lll} 1. & \\mathbb{F}((\\forall x\\,P(x) \\lor \\exists y\\,Q(y)) \\to (\\exists y\\,Q(y) \\lor \\forall x\\,P(x))) & \\text{asumsi} \\\\ 2. & \\mathbb{T}(\\forall x\\,P(x) \\lor \\exists y\\,Q(y)) & \\mathbb{F}{\\to}\\;1 \\\\ 3. & \\mathbb{F}(\\exists y\\,Q(y) \\lor \\forall x\\,P(x)) & \\mathbb{F}{\\to}\\;1 \\\\ 4. & \\mathbb{F}\\exists y\\,Q(y) & \\mathbb{F}{\\lor}\\;3 \\\\ 5. & \\mathbb{F}\\forall x\\,P(x) & \\mathbb{F}{\\lor}\\;3 \\\\ 6. & \\mathbb{T}\\forall x\\,P(x) \\;\\otimes \\;\\mid\\; \\mathbb{T}\\exists y\\,Q(y) \\;\\otimes & \\mathbb{T}{\\lor}\\;2 \\end{array}",
+      "summary": "Pengayaan di luar naskah bagian ini. Cabang kiri tertutup oleh baris 5, cabang kanan oleh baris 4. Kalimat berkuantor diperlakukan sebagai satu kesatuan dari awal sampai akhir.",
+      "connectionNote": "Dua baris cangkir, masing-masing ditutup oleh sepasang karung berjahit yang sama dengan label berlawanan."
+    },
+    {
+      "id": "fpt-ex-open",
+      "kind": "Contoh",
+      "label": "Valid, tetapi Belum Bisa Ditutup",
+      "formula": "\\begin{array}{lll} 1. & \\mathbb{F}(\\forall x\\,P(x) \\to P(a)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\forall x\\,P(x) & \\mathbb{F}{\\to}\\;1 \\\\ 3. & \\mathbb{F}P(a) & \\mathbb{F}{\\to}\\;1 \\end{array}",
+      "summary": "Pengayaan di luar naskah bagian ini. Kalimat $\\forall x\\,P(x) \\to P(a)$ valid, tetapi aturan penghubung saja berhenti di baris 3: $\\forall x\\,P(x)$ dan $P(a)$ adalah kalimat yang berbeda, jadi cabangnya belum tertutup. Aturan $\\mathbb{T}{\\forall}$ di topik berikutnya menambahkan $\\mathbb{T}P(a)$ dan menutupnya.",
+      "connectionNote": "“Jika semua karung lolos uji, karung tujuh lolos uji” jelas benar, tetapi Rahma tak bisa menutup barisnya tanpa membuka karung “semua” di meja sortir."
+    },
+    {
+      "id": "fpt-practice",
+      "kind": "Latihan",
+      "label": "Latihan: Pilih Aturan yang Tepat",
+      "formula": "\\mathbb{T}\\lnot\\forall x\\,P(x), \\quad \\mathbb{T}\\forall x\\,(P(x) \\lor Q(x)), \\quad \\mathbb{F}(\\exists x\\,P(x) \\land R(a,b))",
+      "summary": "Latihan di luar naskah. Untuk setiap formula bertanda, sebutkan aturan penghubung yang berlaku, atau katakan bahwa tidak ada. Jawaban: $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}\\forall x\\,P(x)$; yang kedua tidak punya aturan penghubung karena operator utamanya $\\forall$; yang ketiga dibelah oleh $\\mathbb{F}{\\land}$ menjadi $\\mathbb{F}\\exists x\\,P(x) \\mid \\mathbb{F}R(a,b)$.",
+      "connectionNote": "Latihan pertama Rahma di ruang cicip: menemukan jahitan terluar sebelum menyentuh sendok."
+    },
+    {
+      "id": "fpt-next",
+      "kind": "Penjelasan",
+      "label": "Berikutnya: Aturan Kuantor",
+      "formula": "\\dfrac{\\mathbb{T}\\forall x\\,\\varphi(x)}{\\mathbb{T}\\varphi(t)} \\qquad \\dfrac{\\mathbb{F}\\forall x\\,\\varphi(x)}{\\mathbb{F}\\varphi(a)}",
+      "summary": "Topik berikutnya memberi empat aturan untuk $\\forall$ dan $\\exists$, termasuk syarat variabel eigen. Dengan itu, kalimat berkuantor yang di topik ini hanya bisa ditunggu kini bisa dibuka, dan tablo seperti $\\mathbb{F}(\\forall x\\,P(x) \\to P(a))$ bisa ditutup.",
+      "connectionNote": "Besok pagi, karung-karung berjahit dibawa ke meja sortir. Si Gabah akan menamai biji demi biji."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 21 · Topik 02",
+    "headline": "Pecah Kerak Terluar, Biarkan Karung Tetap Dijahit",
+    "subheadline": "Di ruang cicip sebuah koperasi kopi di Sempol, dataran tinggi Ijen, Rahma belajar memeriksa klaim pembeli seperti Bu Mah memecah kerak kopi: lapisan terluar dulu. Klaim yang diawali “semua” atau “ada” dibiarkan utuh, seperti karung yang masih dijahit. Dari situ kamu belajar memakai delapan aturan penghubung tablo dan aturan potong pada kalimat orde pertama. Sesudahnya kamu bisa menemukan operator utama sebuah kalimat berkuantor, mengurai ¬, ∧, ∨, → di luar cakupan kuantor, menutup cabang dengan dua kalimat berkuantor yang sama tanpa membukanya, dan tahu kapan aturan penghubung saja belum cukup.",
+    "heroImage": "/images/aturan-perakit-tablo-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Delapan aturan yang sama",
+        "detail": "Untuk $\\lnot, \\land, \\lor, \\to$ masing-masing ada aturan bertanda $\\mathbb{T}$ dan $\\mathbb{F}$, persis seperti di tablo proposisional. Bedanya, $\\varphi$ dan $\\psi$ kini kalimat orde pertama, dan tanda dibaca “benar atau salah di suatu struktur”."
+      },
+      {
+        "title": "Operator utama menentukan segalanya",
+        "detail": "Aturan penghubung hanya berlaku bila operator utama kalimatnya penghubung. Pada $\\forall x\\,(P(x) \\land Q(x))$ operator utamanya $\\forall$, jadi $\\mathbb{T}{\\land}$ tidak boleh dipakai walau ada $\\land$ di dalamnya."
+      },
+      {
+        "title": "Kalimat berkuantor tetap utuh",
+        "detail": "Bagi aturan penghubung, $\\forall x\\,\\varphi(x)$ dan $\\exists x\\,\\varphi(x)$ seperti kalimat atomik: tak diurai. Membukanya adalah tugas aturan kuantor di topik berikutnya."
+      },
+      {
+        "title": "Menutup tanpa membuka",
+        "detail": "Cabang yang memuat $\\mathbb{T}\\forall x\\,P(x)$ dan $\\mathbb{F}\\forall x\\,P(x)$ sudah tertutup. Banyak tablo orde pertama tertutup hanya dengan aturan penghubung."
+      },
+      {
+        "title": "Potong untuk kalimat apa saja",
+        "detail": "Aturan potong membelah cabang menjadi $\\mathbb{T}\\varphi \\mid \\mathbb{F}\\varphi$ untuk kalimat $\\varphi$ apa saja, termasuk kalimat berkuantor. Ia tidak wajib, tetapi nyaman untuk menggabungkan tablo."
+      },
+      {
+        "title": "Aturan penghubung belum cukup",
+        "detail": "$\\forall x\\,P(x) \\to P(a)$ valid, tetapi aturan penghubung saja meninggalkan cabang terbuka dengan $\\mathbb{T}\\forall x\\,P(x)$ dan $\\mathbb{F}P(a)$. Di situlah aturan kuantor dibutuhkan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Surat Kontrak dari Kota",
+      "body": "Seorang pemilik kedai kopi di kota mengirim syarat pembelian: “Jika ada satu karung yang kadar airnya lebih dari dua belas persen, maka semua karung dalam lot ini dikembalikan.” Kamu ingin tahu apakah syarat itu sudah dilanggar. Dari mana kamu mulai?\nKamu tidak langsung membongkar gudang. Kamu mulai dari kata sambung yang paling luar: “jika ... maka ...”. Syarat itu dilanggar hanya dengan satu cara: bagian “ada satu karung yang terlalu basah” benar, tetapi bagian “semua karung dikembalikan” tidak terjadi. Dua klaim itu sekarang kamu catat terpisah.\nLalu kamu berhenti sejenak. Klaim “ada satu karung yang terlalu basah” berbicara tentang karung-karung di gudang. Untuk memeriksanya kamu harus membuka karung, satu per satu. Klaim “semua karung dikembalikan” juga begitu. Kata sambung terluar sudah kamu urai, tetapi karungnya masih dijahit.\nTopik ini tentang langkah pertama tadi: mengurai kata sambung terluar sebuah kalimat orde pertama, sambil membiarkan “semua” dan “ada” tetap utuh sampai saatnya dibuka."
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Dataran Tinggi Ijen",
+        "title": "Ruang Cicip di Kaki Kawah",
+        "analogy": "Sempol adalah desa di dataran tinggi Ijen, Bondowoso, Jawa Timur, dikelilingi kebun kopi arabika yang sudah ditanam sejak zaman Belanda, seperti Kebun Blawan dan Kebun Kalisat Jampit. Di atasnya berdiri Kawah Ijen, tempat penambang memikul bongkah belerang kuning dan, menjelang subuh, api biru menyala dari celah batu. Di sebuah bangunan kayu milik koperasi kopi rakyat, ada ruang cicip: meja panjang, deretan cangkir, timbangan, dan ketel air panas. Bu Salamah, yang semua orang panggil Bu Mah, adalah penguji cita rasa paling senior di sana. Rahma, dua puluh tahun, baru tiga bulan menjadi muridnya. Hari ini datang sebuah lembar klaim dari pembeli di kota, dan Bu Mah menyuruh Rahma memeriksanya dengan cara ruang cicip: lapisan terluar dulu.",
+        "explanation": "Topik ini adalah topik kedua bab Tablo Orde Pertama. Di topik sebelumnya, Aturan dan Tablo, kita bertemu lagi dengan formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, kini untuk kalimat orde pertama, dan dengan syarat cabang tertutup.\nNaskah bagian ini, Propositional Rules, memberi aturan untuk penghubung $\\lnot$, $\\land$, $\\lor$, $\\to$, dua untuk setiap penghubung, ditambah aturan potong. Isinya sama persis dengan aturan tablo proposisional yang mungkin sudah kamu pelajari di Tahap Logika Proposisional.\nLalu apa yang baru? Bahannya. Formula yang diurai kini kalimat orde pertama, yang boleh memuat $\\forall$, $\\exists$, predikat, dan konstanta. Topik ini memusatkan perhatian pada pertanyaan yang muncul karena itu: kapan sebuah aturan penghubung boleh dipakai pada kalimat berkuantor, apa yang terjadi pada bagian yang berkuantor, dan seberapa jauh aturan penghubung saja bisa membawa kita.",
+        "formula": "\\mathbb{F}(\\exists x\\,P(x) \\to \\forall x\\,Q(x)) \\;\\xrightarrow{\\mathbb{F}{\\to}}\\; \\mathbb{T}\\exists x\\,P(x),\\;\\; \\mathbb{F}\\forall x\\,Q(x)",
+        "formulaCaption": "Aturan penghubung mengurai lapisan terluar; kalimat berkuantor yang dihasilkannya dibiarkan utuh.",
+        "image": "/images/aturan-perakit-tablo-orde-pertama/hero.webp",
+        "imageCaption": "Fajar di dataran tinggi Ijen: kebun kopi di lereng, asap tipis dari kawah di kejauhan, dan di dalam ruang cicip koperasi deretan cangkir dengan kartu lot berjepit kuning belerang dan biru api."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Ingat · Formula Bertanda",
+        "title": "Label Kuning Belerang, Label Biru Api",
+        "analogy": "Setiap klaim di lembar pembeli Rahma salin ke kartu lot, lalu kartu itu dijepit ke bibir cangkir. Bu Mah punya dua warna jepit. Kuning, seperti belerang yang dipikul Pak Sahlan, ayah Rahma, dulu dari dasar kawah, berarti “anggap klaim ini benar, lalu periksa”. Biru, seperti api biru yang menyala sebelum subuh, berarti “anggap klaim ini salah, lalu periksa”. Klaim yang sama bisa dijepit kuning di satu cangkir dan biru di cangkir lain. Yang diperiksa bukan klaimnya saja, melainkan klaim bersama warnanya.",
+        "explanation": "Formula bertanda adalah pasangan sebuah tanda nilai kebenaran dan sebuah kalimat: $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$. Di bab ini $\\varphi$ selalu kalimat, yaitu formula orde pertama tanpa variabel bebas.\nSecara intuitif, $\\mathbb{T}\\varphi$ dibaca “$\\varphi$ mungkin benar” dan $\\mathbb{F}\\varphi$ dibaca “$\\varphi$ mungkin salah”, di suatu struktur. Di tablo proposisional yang dibicarakan adalah valuasi; di sini struktur $\\mathfrak{M}$, dengan domain dan tafsiran untuk setiap simbol.\nSetiap formula bertanda di tablo adalah asumsi, yang ditulis paling atas, atau hasil penerapan aturan pada formula bertanda lain di cabang yang sama. Cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk kalimat $\\varphi$ yang sama.",
+        "formula": "\\mathbb{T}\\varphi \\;\\;(\\varphi \\text{ mungkin benar di suatu struktur}) \\qquad \\mathbb{F}\\varphi \\;\\;(\\varphi \\text{ mungkin salah di suatu struktur})",
+        "formulaCaption": "Tanda bukan bagian dari kalimat. Ia catatan tentang kemungkinan yang sedang diselidiki."
+      },
+      {
+        "id": "sec-same",
+        "badge": "Gagasan · Aturan Lama, Bahan Baru",
+        "title": "Cara Memecah Kerak Tak Berubah",
+        "analogy": "Bu Mah sudah menguji kopi dari mana-mana: arabika Blawan, kopi rakyat Sumberwringin, kiriman petani lereng Raung. Caranya selalu sama. Bubuk diseduh air panas, ditunggu empat menit sampai kerak terbentuk di permukaan, lalu kerak dipecah dengan sendok dan aromanya dihirup. “Kopinya yang berganti, Nduk,” katanya pada Rahma, “caranya tidak.” Klaim yang Rahma periksa hari ini memang lain dari latihan minggu lalu: bukan lagi “cangkir ini asam dan manis”, melainkan “semua karung dari Blawan harum” atau “ada karung yang terlalu basah”. Tetapi cara memecah kata sambungnya tetap sama.",
+        "explanation": "Delapan aturan penghubung di naskah orde pertama sama huruf demi huruf dengan versi proposisional: $\\mathbb{T}{\\lnot}$, $\\mathbb{F}{\\lnot}$, $\\mathbb{T}{\\land}$, $\\mathbb{F}{\\land}$, $\\mathbb{T}{\\lor}$, $\\mathbb{F}{\\lor}$, $\\mathbb{T}{\\to}$, $\\mathbb{F}{\\to}$, ditambah aturan potong. Naskah Open Logic bahkan memakai satu berkas yang sama untuk kedua buku.\nYang berubah adalah jangkauan huruf $\\varphi$ dan $\\psi$. Di tablo proposisional keduanya berdiri untuk formula proposisional. Di sini keduanya berdiri untuk kalimat orde pertama apa saja, misalnya $\\forall x\\,P(x)$, $R(a,b)$, atau $\\exists x\\,(P(x) \\land \\lnot Q(x))$.\nJadi $\\mathbb{T}(\\forall x\\,P(x) \\land R(a,b))$ diurai oleh $\\mathbb{T}{\\land}$ dengan $\\varphi = \\forall x\\,P(x)$ dan $\\psi = R(a,b)$. Aturannya tak peduli seberapa rumit bagian-bagiannya; ia hanya melihat penghubung terluar.",
+        "formula": "\\dfrac{\\mathbb{T}(\\forall x\\,P(x) \\land R(a,b))}{\\begin{array}{c}\\mathbb{T}\\forall x\\,P(x) \\\\ \\mathbb{T}R(a,b)\\end{array}} \\; \\mathbb{T}{\\land}",
+        "formulaCaption": "Aturan $\\mathbb{T}{\\land}$ dengan $\\varphi = \\forall x\\,P(x)$ dan $\\psi = R(a,b)$."
+      },
+      {
+        "id": "sec-shape",
+        "badge": "Gagasan · Bentuk Sebuah Aturan",
+        "title": "Satu Kartu di Atas, Cangkir Baru di Bawah",
+        "analogy": "Di buku catatannya Rahma menggambar setiap aturan dengan pola yang sama. Di atas satu kartu lot beserta warna jepitnya. Lalu garis mendatar. Di bawah garis, cangkir-cangkir baru yang boleh ia letakkan sesudahnya. Kadang dua cangkir di baris yang sama, satu di belakang yang lain. Kadang Bu Mah menggelar baris kedua di sebelahnya, dan satu cangkir masuk baris kiri, satu lagi baris kanan.",
+        "explanation": "Setiap aturan tablo ditulis dengan satu formula bertanda di atas garis, premisnya, dan formula bertanda hasilnya di bawah garis.\nBila hasilnya ditulis bersusun, misalnya $\\mathbb{T}\\varphi$ di atas $\\mathbb{T}\\psi$, keduanya ditambahkan berurutan di ujung cabang yang sama. Bila hasilnya dipisah garis tegak, misalnya $\\mathbb{F}\\varphi \\mid \\mathbb{F}\\psi$, cabangnya dibelah dua.\nSebuah aturan boleh, dan sering harus, diterapkan pada formula bertanda mana pun di cabang dari akar sampai tempat aturan itu dipakai, bukan hanya pada baris tepat di atasnya. Hasilnya ditambahkan di ujung setiap cabang yang memuat formula itu.",
+        "formula": "\\dfrac{\\text{premis bertanda}}{\\begin{array}{c}\\text{hasil}_1 \\\\ \\text{hasil}_2\\end{array}} \\qquad \\text{atau} \\qquad \\dfrac{\\text{premis bertanda}}{\\text{hasil kiri} \\;\\mid\\; \\text{hasil kanan}}",
+        "formulaCaption": "Hasil bersusun memanjangkan cabang; hasil yang dipisah $\\mid$ membelah cabang."
+      },
+      {
+        "id": "sec-not",
+        "badge": "Aturan · Negasi",
+        "title": "Satu “Tidak” Hilang, Warna Jepitnya Berganti",
+        "analogy": "Kartu pertama Rahma berbunyi “tidak benar bahwa semua karung dari Blawan kering”, dijepit kuning. Rahma mengerutkan dahi. Bu Mah menunjuk kata “tidak” di depan. “Itu lapisan paling luar. Buang ‘tidak’-nya, ganti jepitnya jadi biru.” Kartu baru: “semua karung dari Blawan kering”, berjepit biru. Kalimat “semua ...” di dalamnya tak disentuh sama sekali.",
+        "explanation": "Aturan untuk negasi tidak membelah cabang. Dari $\\mathbb{T}\\lnot\\varphi$ tambahkan $\\mathbb{F}\\varphi$; dari $\\mathbb{F}\\lnot\\varphi$ tambahkan $\\mathbb{T}\\varphi$.\nUntuk kalimat orde pertama, $\\varphi$ bisa berkuantor. $\\mathbb{T}\\lnot\\forall x\\,K(x)$ memberi $\\mathbb{F}\\forall x\\,K(x)$, dan $\\mathbb{F}\\lnot\\exists x\\,B(x)$ memberi $\\mathbb{T}\\exists x\\,B(x)$. Aturan negasi hanya membuang satu $\\lnot$ terluar dan membalik tanda.\nHati-hati: $\\exists x\\,\\lnot B(x)$ bukan negasi. Operator utamanya $\\exists$, dan $\\lnot$ berada di dalam cakupannya. Aturan $\\mathbb{T}{\\lnot}$ dan $\\mathbb{F}{\\lnot}$ tidak berlaku padanya.",
+        "formula": "\\dfrac{\\mathbb{T}\\lnot\\varphi}{\\mathbb{F}\\varphi} \\; \\mathbb{T}{\\lnot} \\qquad \\dfrac{\\mathbb{F}\\lnot\\varphi}{\\mathbb{T}\\varphi} \\; \\mathbb{F}{\\lnot} \\qquad\\qquad \\mathbb{T}\\lnot\\forall x\\,K(x) \\;\\leadsto\\; \\mathbb{F}\\forall x\\,K(x)",
+        "formulaCaption": "Negasi terluar dibuang dan tandanya dibalik; kalimat berkuantor di dalamnya tetap utuh."
+      },
+      {
+        "id": "sec-and",
+        "badge": "Aturan · Konjungsi",
+        "title": "Kuning Berbaris Satu, Biru Dibelah Dua",
+        "analogy": "Kartu berikutnya: “semua karung dari Blawan kering, dan karung tujuh harum”, dijepit kuning. Rahma meletakkan dua cangkir di baris yang sama: “semua karung dari Blawan kering” berjepit kuning, “karung tujuh harum” berjepit kuning. Lalu Bu Mah menukar jepitnya dengan biru, sekadar menguji. “Kalau klaim ‘dan’ itu salah, mana yang salah?” Rahma tak tahu. Bisa yang pertama, bisa yang kedua. Bu Mah menggelar baris kedua di sebelahnya.",
+        "explanation": "Dari $\\mathbb{T}(\\varphi \\land \\psi)$ tambahkan $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$ di cabang yang sama (aturan $\\mathbb{T}{\\land}$). Konjungsi benar menuntut kedua bagiannya benar bersama.\nDari $\\mathbb{F}(\\varphi \\land \\psi)$ belah cabangnya: kiri $\\mathbb{F}\\varphi$, kanan $\\mathbb{F}\\psi$ (aturan $\\mathbb{F}{\\land}$). Konjungsi salah bila paling sedikit satu bagiannya salah, dan kita tak tahu yang mana.\nContoh orde pertama: $\\mathbb{F}(\\forall x\\,K(x) \\land H(a))$ dibelah menjadi $\\mathbb{F}\\forall x\\,K(x) \\mid \\mathbb{F}H(a)$. Cabang kiri berbicara tentang semua karung, cabang kanan tentang satu karung bernama $a$.",
+        "formula": "\\dfrac{\\mathbb{T}(\\varphi \\land \\psi)}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{T}\\psi\\end{array}} \\; \\mathbb{T}{\\land} \\qquad\\qquad \\dfrac{\\mathbb{F}(\\varphi \\land \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{F}\\psi} \\; \\mathbb{F}{\\land}",
+        "formulaCaption": "Konjungsi bertanda $\\mathbb{T}$ memanjang; bertanda $\\mathbb{F}$ membelah."
+      },
+      {
+        "id": "sec-or",
+        "badge": "Aturan · Disjungsi",
+        "title": "Cermin dari Konjungsi",
+        "analogy": "“Lot ini dijemur di para-para, atau ada karung yang dijemur di rumah jemur plastik.” Dijepit kuning, klaim ini punya dua jalan untuk benar, jadi barisnya dibelah. Dijepit biru, ia hanya salah bila kedua bagiannya salah: lot ini tidak dijemur di para-para, dan tidak ada karung yang dijemur di rumah jemur. Dua cangkir biru, satu baris. Rahma tertawa kecil. “Kebalikan dari ‘dan’, Bu.” Bu Mah mengangguk. “Cerminnya.”",
+        "explanation": "Dari $\\mathbb{T}(\\varphi \\lor \\psi)$ belah cabangnya menjadi $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$ (aturan $\\mathbb{T}{\\lor}$). Dari $\\mathbb{F}(\\varphi \\lor \\psi)$ tambahkan $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$ di cabang yang sama (aturan $\\mathbb{F}{\\lor}$).\nDisjungsi adalah cermin konjungsi: yang bertanda $\\mathbb{T}$ membelah, yang bertanda $\\mathbb{F}$ memanjang.\nContoh orde pertama: $\\mathbb{T}(J(c) \\lor \\exists x\\,G(x))$ dibelah menjadi $\\mathbb{T}J(c) \\mid \\mathbb{T}\\exists x\\,G(x)$. Bagian kanan, kalimat berkuantor, masuk ke cabangnya utuh.",
+        "formula": "\\dfrac{\\mathbb{T}(\\varphi \\lor \\psi)}{\\mathbb{T}\\varphi \\;\\mid\\; \\mathbb{T}\\psi} \\; \\mathbb{T}{\\lor} \\qquad\\qquad \\dfrac{\\mathbb{F}(\\varphi \\lor \\psi)}{\\begin{array}{c}\\mathbb{F}\\varphi \\\\ \\mathbb{F}\\psi\\end{array}} \\; \\mathbb{F}{\\lor}",
+        "formulaCaption": "Disjungsi bertanda $\\mathbb{T}$ membelah; bertanda $\\mathbb{F}$ memanjang."
+      },
+      {
+        "id": "sec-if",
+        "badge": "Aturan · Kondisional",
+        "title": "Janji Pembeli Ditepati dengan Dua Cara",
+        "analogy": "Syarat pembeli: “jika ada karung yang kadar airnya lebih dari dua belas persen, maka semua karung lot ini dikembalikan.” Bila syarat itu dijepit kuning, ia ditepati dengan dua cara: tak ada karung yang terlalu basah, atau semua karung memang dikembalikan. Dua baris. Bila dijepit biru, syarat itu dilanggar hanya dengan satu cara: ada karung yang terlalu basah, tetapi tidak semua karung dikembalikan. Satu baris, dua cangkir.",
+        "explanation": "Dari $\\mathbb{T}(\\varphi \\to \\psi)$ belah cabangnya: kiri $\\mathbb{F}\\varphi$, kanan $\\mathbb{T}\\psi$ (aturan $\\mathbb{T}{\\to}$). Kondisional benar bila antesedennya salah atau konsekuennya benar.\nDari $\\mathbb{F}(\\varphi \\to \\psi)$ tambahkan $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\psi$ di cabang yang sama (aturan $\\mathbb{F}{\\to}$). Kondisional hanya salah bila antesedennya benar dan konsekuennya salah.\nDengan $B(x)$ untuk “$x$ terlalu basah” dan $D(x)$ untuk “$x$ dikembalikan”, syarat pembeli adalah $\\exists x\\,B(x) \\to \\forall x\\,D(x)$. $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}\\exists x\\,B(x)$ dan $\\mathbb{F}\\forall x\\,D(x)$, dua kalimat berkuantor yang menunggu dibuka.",
+        "formula": "\\dfrac{\\mathbb{T}(\\varphi \\to \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{T}\\psi} \\; \\mathbb{T}{\\to} \\qquad\\qquad \\dfrac{\\mathbb{F}(\\varphi \\to \\psi)}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{F}\\psi\\end{array}} \\; \\mathbb{F}{\\to}",
+        "formulaCaption": "Kondisional bertanda $\\mathbb{T}$ membelah; bertanda $\\mathbb{F}$ memanjang."
+      },
+      {
+        "id": "sec-stack-split",
+        "badge": "Ringkasan · Lima dan Tiga",
+        "title": "Baris yang Memanjang, Baris yang Dibelah",
+        "analogy": "Di papan tulis kecil di dinding ruang cicip, Rahma membuat dua kolom. Kiri: aturan yang cukup meletakkan cangkir di baris yang sama. Kanan: aturan yang menyuruh Bu Mah menggelar baris baru. Lima di kiri, tiga di kanan. Bu Mah menambahkan satu kalimat di bawahnya: “Yang di kanan kerjakan belakangan. Baris yang sudah dibelah harus diisi dua kali.”",
+        "explanation": "Lima aturan memanjangkan cabang: $\\mathbb{T}{\\lnot}$, $\\mathbb{F}{\\lnot}$, $\\mathbb{T}{\\land}$, $\\mathbb{F}{\\lor}$, $\\mathbb{F}{\\to}$. Tiga aturan membelahnya: $\\mathbb{F}{\\land}$, $\\mathbb{T}{\\lor}$, $\\mathbb{T}{\\to}$. Aturan membelah tepat ketika formula bertanda itu bisa terjadi dengan dua cara.\nPembagian ini tidak berubah di orde pertama, sebab aturan penghubung tak pernah melihat ke dalam bagian-bagiannya.\nSaran kerja di luar definisi: dahulukan aturan yang memanjang, sebab formula yang diurai sesudah sebuah belahan harus diurai di setiap cabang.",
+        "formula": "\\underbrace{\\mathbb{T}{\\lnot}, \\mathbb{F}{\\lnot}, \\mathbb{T}{\\land}, \\mathbb{F}{\\lor}, \\mathbb{F}{\\to}}_{\\text{memanjang}} \\qquad \\underbrace{\\mathbb{F}{\\land}, \\mathbb{T}{\\lor}, \\mathbb{T}{\\to}}_{\\text{membelah}}",
+        "formulaCaption": "Lima aturan menambah di cabang yang sama; tiga aturan membelah cabang."
+      },
+      {
+        "id": "sec-main-operator",
+        "badge": "Baru · Operator Utama",
+        "title": "Jahitan Mana yang Paling Luar?",
+        "analogy": "Rahma menyalin kartu ketiga: “semua karung dari Blawan kering dan harum”, berjepit biru. Ia langsung hendak menggelar dua baris, satu untuk “kering”, satu untuk “harum”. Bu Mah menahan tangannya. “Baca lagi. Kata paling luarnya apa?” Rahma membaca pelan. “Semua.” “Nah. ‘Dan’-nya ada di dalam ‘semua’. Itu bukan keraknya. Kartu ini kita sisihkan dulu.” Di meja cicip, kerak selalu dipecah dari atas, bukan dari dasar cangkir.",
+        "explanation": "Aturan yang berlaku pada sebuah formula bertanda ditentukan oleh tandanya dan operator utama kalimatnya: penghubung atau kuantor yang diterapkan paling akhir ketika kalimat itu dibangun.\nPada $\\forall x\\,(K(x) \\land H(x))$, kalimat itu dibangun dengan menerapkan $\\forall x$ pada $K(x) \\land H(x)$. Operator utamanya $\\forall$. Aturan $\\mathbb{F}{\\land}$ tidak boleh dipakai, walaupun $\\land$ tampak di dalamnya.\nPada $\\forall x\\,K(x) \\land H(a)$, menurut konvensi kurung, kalimat itu adalah $(\\forall x\\,K(x)) \\land H(a)$. Operator utamanya $\\land$, jadi aturan konjungsi berlaku.\nSimbol pertama yang terlihat belum tentu operator utama. Sebelum memakai aturan apa pun, tentukan dulu operator utamanya.",
+        "formula": "\\underbrace{\\forall x\\,(K(x) \\land H(x))}_{\\text{utama: }\\forall \\;\\Rightarrow\\; \\text{tak ada aturan penghubung}} \\qquad \\underbrace{\\forall x\\,K(x) \\land H(a)}_{\\text{utama: }\\land \\;\\Rightarrow\\; \\mathbb{T}{\\land} \\text{ atau } \\mathbb{F}{\\land}}",
+        "formulaCaption": "Penghubung di dalam cakupan kuantor bukan operator utama.",
+        "image": "/images/aturan-perakit-tablo-orde-pertama/section-kerak.webp",
+        "imageCaption": "Sendok perak memecah kerak bubuk kopi di permukaan cangkir; lapisan teratas retak dan terangkat, sementara isi cangkir di bawahnya tetap gelap dan tenang."
+      },
+      {
+        "id": "sec-scope-trap",
+        "badge": "Jebakan · Cakupan",
+        "title": "“Semua, Bila Basah” Tidak Sama dengan “Bila Semua Basah”",
+        "analogy": "Dua kartu terletak berdampingan. Kartu kiri: “semua karung, bila basah, dikembalikan.” Kartu kanan: “bila semua karung basah, maka semua dikembalikan.” Rahma mengira keduanya sama. Bu Mah menggeleng. “Yang kiri bicara tentang setiap karung, satu per satu. Yang kanan baru bicara kalau seluruh gudang basah. Lihat jahitannya. Yang kiri dijahit ‘semua’ di luar. Yang kanan dijahit ‘bila ... maka ...’ di luar.”",
+        "explanation": "$\\forall x\\,(B(x) \\to D(x))$ dan $\\forall x\\,B(x) \\to \\forall x\\,D(x)$ adalah dua kalimat berbeda, dengan operator utama berbeda.\nYang pertama berkuantor di luar. Tak ada aturan penghubung yang berlaku padanya, bertanda apa pun.\nYang kedua kondisional di luar. $\\mathbb{T}{\\to}$ membelahnya menjadi $\\mathbb{F}\\forall x\\,B(x) \\mid \\mathbb{T}\\forall x\\,D(x)$, dan $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}\\forall x\\,B(x)$ dan $\\mathbb{F}\\forall x\\,D(x)$.\nKesalahan yang sering terjadi adalah “menembus” kuantor: memakai $\\mathbb{T}{\\to}$ pada $\\forall x\\,(B(x) \\to D(x))$ seolah-olah $\\forall x$ tidak ada. Hasilnya, $B(x)$ dan $D(x)$, bahkan bukan kalimat, karena $x$ bebas.",
+        "formula": "\\mathbb{T}\\forall x\\,(B(x) \\to D(x)) \\;\\not\\leadsto\\; \\mathbb{F}B(x) \\mid \\mathbb{T}D(x) \\qquad \\mathbb{T}(\\forall x\\,B(x) \\to \\forall x\\,D(x)) \\;\\leadsto\\; \\mathbb{F}\\forall x\\,B(x) \\mid \\mathbb{T}\\forall x\\,D(x)",
+        "formulaCaption": "Kiri: penerapan yang keliru, menembus kuantor. Kanan: penerapan $\\mathbb{T}{\\to}$ yang benar."
+      },
+      {
+        "id": "sec-sealed",
+        "badge": "Baru · Kalimat Berkuantor",
+        "title": "Karung yang Masih Dijahit",
+        "analogy": "Di sudut ruang cicip, karung-karung goni berisi biji kopi hijau masih tertumpuk, mulutnya dijahit rapat dengan benang rami. Bu Mah menunjuk tumpukan itu. “Kartu yang dimulai dengan ‘semua karung’ atau ‘ada karung’ bicara tentang isi gudang. Di meja ini kita tak membuka karung. Besok pagi, di meja sortir, karung dibuka satu-satu dan Si Gabah memeriksa bijinya. Sekarang, kartu-kartu itu kita biarkan utuh. Jangan dicoret, jangan dipecah.”",
+        "explanation": "Bagi delapan aturan penghubung, empat bentuk formula bertanda tidak punya aturan: $\\mathbb{T}\\forall x\\,\\varphi(x)$, $\\mathbb{F}\\forall x\\,\\varphi(x)$, $\\mathbb{T}\\exists x\\,\\varphi(x)$, $\\mathbb{F}\\exists x\\,\\varphi(x)$. Begitu pula kalimat atomik seperti $\\mathbb{T}P(a)$ atau $\\mathbb{F}R(a,b)$.\nDi tablo proposisional, ujung penguraian adalah variabel proposisi. Di tablo orde pertama yang hanya memakai aturan penghubung, ujung penguraian adalah kalimat atomik dan kalimat berkuantor.\nKalimat berkuantor ini tidak hilang dan tidak dibuang. Ia tetap di cabang, menunggu salah satu dari dua hal: ditutup oleh pasangannya yang bertanda berlawanan, atau dibuka oleh aturan kuantor di topik berikutnya.",
+        "formula": "\\mathbb{T}\\forall x\\,\\varphi(x),\\;\\; \\mathbb{F}\\forall x\\,\\varphi(x),\\;\\; \\mathbb{T}\\exists x\\,\\varphi(x),\\;\\; \\mathbb{F}\\exists x\\,\\varphi(x),\\;\\; \\mathbb{T}P(a),\\;\\; \\mathbb{F}P(a) \\qquad \\text{tidak punya aturan penghubung}",
+        "formulaCaption": "Kalimat atomik dan kalimat berkuantor adalah ujung penguraian aturan penghubung.",
+        "image": "/images/aturan-perakit-tablo-orde-pertama/section-karung.webp",
+        "imageCaption": "Tumpukan karung goni berisi biji kopi hijau di sudut gudang kayu, mulutnya dijahit rapat dengan benang rami; di atas setiap tumpukan terjepit kartu klaim, sebagian berjepit kuning, sebagian biru."
+      },
+      {
+        "id": "sec-close-whole",
+        "badge": "Baru · Menutup Tanpa Membuka",
+        "title": "Dua Karung yang Sama, Dua Label yang Berlawanan",
+        "analogy": "Menjelang siang, di ujung satu baris, Rahma menemukan dua cangkir: “semua karung dari Blawan kering” berjepit kuning, dan beberapa cangkir di depannya, kartu yang persis sama berjepit biru. Ia menoleh ke tumpukan karung. “Perlu dibuka, Bu?” Bu Mah menelungkupkan cangkir terakhir di baris itu. “Tak perlu. Klaim yang sama tak mungkin benar dan salah sekaligus. Baris ini selesai.”",
+        "explanation": "Syarat cabang tertutup tidak peduli bentuk kalimatnya: cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk kalimat $\\varphi$ yang sama. Kalimat itu boleh atomik, boleh berkuantor, boleh rumit.\nAkibatnya, banyak tablo orde pertama sudah tertutup hanya dengan aturan penghubung. Contohnya, tablo untuk $\\mathbb{T}(\\forall x\\,P(x) \\land \\lnot\\forall x\\,P(x))$ memakai $\\mathbb{T}{\\land}$ lalu $\\mathbb{T}{\\lnot}$, dan cabangnya tertutup oleh $\\mathbb{T}\\forall x\\,P(x)$ dan $\\mathbb{F}\\forall x\\,P(x)$.\nYang penting, kedua kalimat harus sama persis. $\\mathbb{T}\\forall x\\,P(x)$ dan $\\mathbb{F}\\forall y\\,P(y)$ tidak menutup cabang menurut definisi, walaupun maknanya sama, karena keduanya kalimat yang berbeda.",
+        "formula": "\\begin{array}{lll} 1. & \\mathbb{T}(\\forall x\\,P(x) \\land \\lnot\\forall x\\,P(x)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\forall x\\,P(x) & \\mathbb{T}{\\land}\\;1 \\\\ 3. & \\mathbb{T}\\lnot\\forall x\\,P(x) & \\mathbb{T}{\\land}\\;1 \\\\ 4. & \\mathbb{F}\\forall x\\,P(x) & \\mathbb{T}{\\lnot}\\;3 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Baris 2 dan 4 menutup cabang tanpa membuka $\\forall$."
+      },
+      {
+        "id": "sec-sentences",
+        "badge": "Catatan · Kalimat Tetap Kalimat",
+        "title": "Kartu yang Lahir dari Kartu Lot",
+        "analogy": "Rahma memperhatikan sesuatu. Setiap kartu baru yang ia tulis bisa dibaca sendiri, tanpa melihat kartu asalnya. “Karung tujuh harum.” “Semua karung dari Blawan kering.” Tak ada yang menggantung seperti “ia harum” tanpa jelas “ia” itu siapa. Bu Mah mengangguk. “Kalau kartunya menggantung, mana bisa kau cicipi?”",
+        "explanation": "Catatan di luar naskah bagian ini. Formula bertanda di tablo orde pertama selalu berisi kalimat. Apakah aturan penghubung menjaga sifat itu?\nYa. Variabel bebas $\\lnot\\varphi$ sama dengan variabel bebas $\\varphi$. Variabel bebas $\\varphi \\land \\psi$, $\\varphi \\lor \\psi$, dan $\\varphi \\to \\psi$ adalah gabungan variabel bebas $\\varphi$ dan $\\psi$. Jadi bila premisnya kalimat, tanpa variabel bebas, bagian-bagiannya juga kalimat.\nItulah sebabnya aturan penghubung boleh dipakai pada kalimat orde pertama tanpa syarat tambahan. Aturan kuantor lain ceritanya: membuang $\\forall x$ dari $\\forall x\\,\\varphi(x)$ akan meninggalkan $x$ bebas, sehingga aturan kuantor harus mengganti $x$ dengan term tertutup.",
+        "formula": "\\mathrm{FV}(\\varphi \\land \\psi) = \\mathrm{FV}(\\varphi) \\cup \\mathrm{FV}(\\psi) \\;\\Longrightarrow\\; \\big(\\mathrm{FV}(\\varphi \\land \\psi) = \\varnothing \\Rightarrow \\mathrm{FV}(\\varphi) = \\mathrm{FV}(\\psi) = \\varnothing\\big)",
+        "formulaCaption": "$\\mathrm{FV}$ adalah himpunan variabel bebas. Aturan penghubung tidak pernah memunculkan variabel bebas."
+      },
+      {
+        "id": "sec-cut",
+        "badge": "Aturan · Potong",
+        "title": "Satu Sampel, Dua Baris",
+        "analogy": "Seorang pengepul dari bawah bersumpah bahwa semua karung kirimannya dari Kebun Blawan. Bu Mah ragu, tetapi tak ada kartu apa pun yang menyuruhnya ragu. Ia menyeduh sampel kiriman itu di dua baris. Di baris kiri ia menjepit kartu “semua karung kiriman ini dari Blawan” dengan kuning; di baris kanan dengan biru. “Pasti salah satunya,” katanya. “Klaim itu benar atau salah. Belahan begini tak mungkin keliru.”",
+        "explanation": "Selain delapan aturan penghubung, naskah memberi aturan potong, dalam naskah bernama Cut. Aturan ini tidak punya premis. Ia mengizinkan setiap cabang dibelah dua: satu cabang memuat $\\mathbb{T}\\varphi$, cabang lain memuat $\\mathbb{F}\\varphi$.\nDi tablo orde pertama, $\\varphi$ boleh kalimat apa saja, tak harus sudah muncul di tablo. Kalimat berkuantor seperti $\\forall x\\,A(x)$ juga boleh, karena aturan potong tak perlu membuka apa pun.\nNaskah menekankan bahwa potong tidak diterapkan “pada” formula bertanda sebelumnya. Kedelapan aturan lain mengurai sesuatu yang sudah ada di cabang; potong tidak mengurai apa pun.",
+        "formula": "\\dfrac{}{\\mathbb{T}\\varphi \\;\\mid\\; \\mathbb{F}\\varphi} \\; \\mathrm{Cut} \\qquad\\qquad \\dfrac{}{\\mathbb{T}\\forall x\\,A(x) \\;\\mid\\; \\mathbb{F}\\forall x\\,A(x)} \\; \\mathrm{Cut}",
+        "formulaCaption": "Aturan potong, umum dan untuk sebuah kalimat berkuantor.",
+        "image": "/images/aturan-perakit-tablo-orde-pertama/section-potong.webp",
+        "imageCaption": "Satu kantong sampel biji kopi di tengah meja, dan dua baris cangkir yang menjauh darinya ke dua arah: baris kiri berjepit kuning belerang, baris kanan berjepit biru api."
+      },
+      {
+        "id": "sec-cut-why",
+        "badge": "Aturan · Mengapa Potong",
+        "title": "Tidak Perlu, tetapi Menyambung",
+        "analogy": "Kemarin Rahma sudah memeriksa satu lembar klaim dan sampai pada “semua karung kiriman ini dari Blawan”. Hari ini ia memeriksa lembar lain yang justru dimulai dari klaim itu. Bu Mah menunjukkan caranya menyatukan dua pemeriksaan: belah satu baris pada klaim itu, lalu tempelkan pemeriksaan kemarin di satu sisi dan pemeriksaan hari ini di sisi lain. “Tanpa belahan pun bisa,” kata Bu Mah, “tapi kau harus mengulang semuanya dari awal.”",
+        "explanation": "Naskah menyatakan bahwa aturan potong tidak perlu: setiap himpunan formula bertanda yang punya tablo tertutup juga punya tablo tertutup yang tidak memakai potong. Tetapi potong memungkinkan kita menggabungkan tablo-tablo dengan cara yang nyaman.\nContoh penggabungan dipakai di topik Gagasan Teori Bukti bab ini. Bila ada tablo tertutup yang menunjukkan $\\Gamma \\vdash \\varphi$, dan tablo tertutup yang menunjukkan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, potong pada $\\varphi$ menempelkan keduanya menjadi tablo tertutup untuk $\\Gamma \\cup \\Delta \\vdash \\psi$.\nMengapa potong aman? Pengayaan: di setiap struktur $\\mathfrak{M}$, sebuah kalimat $\\varphi$ entah benar entah salah. Jadi struktur yang sesuai dengan sebuah cabang tetap sesuai dengan salah satu dari dua cabang hasil potong.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\text{ dan }\\; \\{\\varphi\\} \\cup \\Delta \\vdash \\psi \\;\\Longrightarrow\\; \\Gamma \\cup \\Delta \\vdash \\psi",
+        "formulaCaption": "Potong menyambung dua tablo tertutup menjadi satu."
+      },
+      {
+        "id": "sec-why-correct",
+        "badge": "Pengayaan · Mengapa Aturan Ini Benar",
+        "title": "Setiap Baris Setia pada Isi Gudang",
+        "analogy": "Rahma bertanya kenapa Bu Mah begitu yakin pada caranya. Bu Mah menjawab dengan gudang. “Isi gudang itu satu dan sudah pasti, walau kita belum tahu. Setiap kali Ibu membelah baris, salah satu baris pasti cocok dengan gudang. Setiap kali Ibu menambah cangkir, cangkir itu pasti cocok bila kartu asalnya cocok. Ibu tak pernah menambah kemungkinan, tak pernah membuang.”",
+        "explanation": "Pengayaan di luar naskah bagian ini. Katakan struktur $\\mathfrak{M}$ sesuai dengan $\\mathbb{T}\\varphi$ bila $\\mathfrak{M} \\vDash \\varphi$, dan sesuai dengan $\\mathbb{F}\\varphi$ bila $\\mathfrak{M} \\nvDash \\varphi$.\nDari definisi keterpenuhan orde pertama, untuk kalimat berlaku: $\\mathfrak{M} \\vDash \\lnot\\varphi$ tepat bila $\\mathfrak{M} \\nvDash \\varphi$; $\\mathfrak{M} \\vDash \\varphi \\land \\psi$ tepat bila keduanya terpenuhi; $\\mathfrak{M} \\vDash \\varphi \\lor \\psi$ tepat bila paling sedikit satu terpenuhi; $\\mathfrak{M} \\vDash \\varphi \\to \\psi$ tepat bila $\\mathfrak{M} \\nvDash \\varphi$ atau $\\mathfrak{M} \\vDash \\psi$.\nAkibatnya, untuk setiap aturan penghubung: $\\mathfrak{M}$ sesuai dengan premisnya tepat bila $\\mathfrak{M}$ sesuai dengan semua formula di paling sedikit satu cabang hasil. Untuk potong, setiap $\\mathfrak{M}$ sesuai dengan $\\mathbb{T}\\varphi$ atau dengan $\\mathbb{F}\\varphi$. Sifat inilah yang dipakai di topik Kesehatan untuk membuktikan bahwa tablo tertutup hanya ada bila asumsinya tak bisa dipenuhi bersama.",
+        "formula": "\\mathfrak{M} \\nvDash \\varphi \\to \\psi \\iff \\mathfrak{M} \\vDash \\varphi \\text{ dan } \\mathfrak{M} \\nvDash \\psi",
+        "formulaCaption": "Aturan $\\mathbb{F}{\\to}$ membaca persis klausul ini."
+      },
+      {
+        "id": "sec-example-branching",
+        "badge": "Contoh · Dua Baris Tertutup",
+        "title": "Atau yang Dibalik Urutannya",
+        "analogy": "Klaim pembeli berikutnya: “jika semua karung kering atau ada karung beraroma buah, maka ada karung beraroma buah atau semua karung kering.” Rahma tertawa. “Ini kan sama saja, Bu, cuma dibalik.” Bu Mah menjepitnya biru. “Buktikan.” Rahma mengurai: satu baris, lalu dua cangkir biru di baris yang sama, lalu belahan. Dua baris, dua kali ditelungkupkan.",
+        "explanation": "Pengayaan di luar naskah bagian ini. Kita buktikan $(\\forall x\\,K(x) \\lor \\exists y\\,A(y)) \\to (\\exists y\\,A(y) \\lor \\forall x\\,K(x))$ dengan tablo yang hanya memakai aturan penghubung.\nMulai dari $\\mathbb{F}$ seluruh kalimat. $\\mathbb{F}{\\to}$ memberi baris 2 dan 3. $\\mathbb{F}{\\lor}$ pada baris 3 memberi $\\mathbb{F}\\exists y\\,A(y)$ dan $\\mathbb{F}\\forall x\\,K(x)$. Terakhir, $\\mathbb{T}{\\lor}$ pada baris 2 membelah cabang. Cabang kiri, $\\mathbb{T}\\forall x\\,K(x)$, tertutup oleh baris 5; cabang kanan, $\\mathbb{T}\\exists y\\,A(y)$, oleh baris 4.\nPerhatikan bahwa $\\mathbb{F}{\\lor}$ dikerjakan sebelum $\\mathbb{T}{\\lor}$. Bila urutannya dibalik, $\\mathbb{F}{\\lor}$ harus dikerjakan dua kali, sekali di tiap cabang.",
+        "formula": "\\begin{array}{lll} 1. & \\mathbb{F}((\\forall x\\,K(x) \\lor \\exists y\\,A(y)) \\to (\\exists y\\,A(y) \\lor \\forall x\\,K(x))) & \\text{asumsi} \\\\ 2. & \\mathbb{T}(\\forall x\\,K(x) \\lor \\exists y\\,A(y)) & \\mathbb{F}{\\to}\\;1 \\\\ 3. & \\mathbb{F}(\\exists y\\,A(y) \\lor \\forall x\\,K(x)) & \\mathbb{F}{\\to}\\;1 \\\\ 4. & \\mathbb{F}\\exists y\\,A(y) & \\mathbb{F}{\\lor}\\;3 \\\\ 5. & \\mathbb{F}\\forall x\\,K(x) & \\mathbb{F}{\\lor}\\;3 \\\\ 6. & \\mathbb{T}\\forall x\\,K(x) \\;\\otimes \\;\\mid\\; \\mathbb{T}\\exists y\\,A(y) \\;\\otimes & \\mathbb{T}{\\lor}\\;2 \\end{array}",
+        "formulaCaption": "Kalimat berkuantor diperlakukan sebagai satu kesatuan dari awal sampai akhir."
+      },
+      {
+        "id": "sec-example-contraposition",
+        "badge": "Contoh · Kontraposisi",
+        "title": "Syarat Pembeli Dibaca Terbalik",
+        "analogy": "Rahma ingin tahu apakah syarat “jika ada karung terlalu basah, semua karung dikembalikan” sama kuatnya dengan “jika tidak semua karung dikembalikan, tak ada karung yang terlalu basah”. Ia menuliskan kalimat jika-maka yang menghubungkan keduanya, menjepitnya biru, dan mengurai. Semua lapisan terluar terkupas, belahan terakhir menghasilkan dua baris, dan keduanya tertutup oleh pasangan kartu berkuantor yang sama.",
+        "explanation": "Pengayaan di luar naskah bagian ini. Kita tunjukkan ada tablo tertutup untuk $(\\exists x\\,B(x) \\to \\forall x\\,D(x)) \\to (\\lnot\\forall x\\,D(x) \\to \\lnot\\exists x\\,B(x))$.\n$\\mathbb{F}{\\to}$ pada baris 1 memberi baris 2 dan 3. $\\mathbb{F}{\\to}$ pada baris 3 memberi $\\mathbb{T}\\lnot\\forall x\\,D(x)$ dan $\\mathbb{F}\\lnot\\exists x\\,B(x)$. $\\mathbb{T}{\\lnot}$ dan $\\mathbb{F}{\\lnot}$ memberi $\\mathbb{F}\\forall x\\,D(x)$ dan $\\mathbb{T}\\exists x\\,B(x)$. Terakhir $\\mathbb{T}{\\to}$ pada baris 2 membelah: $\\mathbb{F}\\exists x\\,B(x)$ bertentangan dengan baris 7, $\\mathbb{T}\\forall x\\,D(x)$ bertentangan dengan baris 6.\nIni kontraposisi, dengan kalimat berkuantor di tempat variabel proposisi.",
+        "formula": "\\begin{array}{lll} 1. & \\mathbb{F}((\\exists x\\,B(x) \\to \\forall x\\,D(x)) \\to (\\lnot\\forall x\\,D(x) \\to \\lnot\\exists x\\,B(x))) & \\text{asumsi} \\\\ 2. & \\mathbb{T}(\\exists x\\,B(x) \\to \\forall x\\,D(x)) & \\mathbb{F}{\\to}\\;1 \\\\ 3. & \\mathbb{F}(\\lnot\\forall x\\,D(x) \\to \\lnot\\exists x\\,B(x)) & \\mathbb{F}{\\to}\\;1 \\\\ 4. & \\mathbb{T}\\lnot\\forall x\\,D(x) & \\mathbb{F}{\\to}\\;3 \\\\ 5. & \\mathbb{F}\\lnot\\exists x\\,B(x) & \\mathbb{F}{\\to}\\;3 \\\\ 6. & \\mathbb{F}\\forall x\\,D(x) & \\mathbb{T}{\\lnot}\\;4 \\\\ 7. & \\mathbb{T}\\exists x\\,B(x) & \\mathbb{F}{\\lnot}\\;5 \\\\ 8. & \\mathbb{F}\\exists x\\,B(x) \\;\\otimes \\;\\mid\\; \\mathbb{T}\\forall x\\,D(x) \\;\\otimes & \\mathbb{T}{\\to}\\;2 \\end{array}",
+        "formulaCaption": "Cabang kiri ditutup oleh baris 7, cabang kanan oleh baris 6."
+      },
+      {
+        "id": "sec-example-open",
+        "badge": "Batas · Belum Cukup",
+        "title": "Klaim yang Jelas Benar tetapi Barisnya Tetap Terbuka",
+        "analogy": "Sore hari Rahma menulis kartu iseng: “jika semua karung lolos uji, maka karung tujuh lolos uji”, dijepit biru. Ia mengurai: satu baris, dua cangkir. “Semua karung lolos uji” kuning, “karung tujuh lolos uji” biru. Lalu ia berhenti. Tak ada lagi kerak yang bisa dipecah. Kedua kartunya berbeda, jadi barisnya tak bisa ditelungkupkan. “Padahal ini jelas benar, Bu.” Bu Mah tersenyum. “Jelas. Tapi untuk melihatnya, karung ‘semua’ itu harus dibuka, dan karung tujuh diambil darinya. Itu kerja meja sortir.”",
+        "explanation": "Pengayaan di luar naskah bagian ini. Kalimat $\\forall x\\,L(x) \\to L(a)$ valid: di setiap struktur, bila semua anggota domain memenuhi $L$, anggota yang ditunjuk $a$ juga memenuhinya.\nTetapi dengan aturan penghubung saja, tablo untuk $\\mathbb{F}(\\forall x\\,L(x) \\to L(a))$ berhenti di baris 3. Cabangnya memuat $\\mathbb{T}\\forall x\\,L(x)$ dan $\\mathbb{F}L(a)$, dua kalimat yang berbeda, jadi belum tertutup, dan tak ada aturan penghubung yang bisa dipakai lagi.\nIni bukan kegagalan sistem tablo. Ini tanda bahwa aturan penghubung baru separuh perkakas. Di topik berikutnya, aturan $\\mathbb{T}{\\forall}$ mengizinkan kita menambahkan $\\mathbb{T}L(a)$ dari $\\mathbb{T}\\forall x\\,L(x)$, dan cabangnya tertutup.",
+        "formula": "\\begin{array}{lll} 1. & \\mathbb{F}(\\forall x\\,L(x) \\to L(a)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\forall x\\,L(x) & \\mathbb{F}{\\to}\\;1 \\\\ 3. & \\mathbb{F}L(a) & \\mathbb{F}{\\to}\\;1 \\\\ & \\text{(belum tertutup)} & \\end{array}",
+        "formulaCaption": "Aturan penghubung tidak bisa melihat bahwa $L(a)$ adalah salah satu “isi” dari $\\forall x\\,L(x)$."
+      },
+      {
+        "id": "sec-instances",
+        "badge": "Pengayaan · Tautologi Berbaju Kuantor",
+        "title": "Resep Lama untuk Kopi Baru",
+        "analogy": "Rahma menemukan buku latihan lamanya dari kelas logika di sekolah: tablo-tablo untuk kalimat dengan p dan q. Ia mencoba mengganti setiap p dengan “semua karung kering” dan setiap q dengan “ada karung beraroma buah”. Setiap tablo lama masih tertutup, langkah demi langkah. “Resepnya sama,” katanya. Bu Mah menambahkan: “Asal yang kau ganti itu p seluruhnya, bukan separuh.”",
+        "explanation": "Pengayaan di luar naskah. Ambil tablo proposisional tertutup untuk sebuah tautologi, misalnya $(p_0 \\land p_1) \\to p_0$. Ganti setiap variabel proposisi, di seluruh tablo secara seragam, dengan sebuah kalimat orde pertama, misalnya $p_0$ dengan $\\forall x\\,K(x)$ dan $p_1$ dengan $\\exists y\\,A(y)$.\nSetiap langkah tetap penerapan aturan penghubung yang sah, karena aturan hanya melihat penghubung terluar. Setiap pasangan penutup $\\mathbb{T}p_0, \\mathbb{F}p_0$ menjadi pasangan $\\mathbb{T}\\forall x\\,K(x), \\mathbb{F}\\forall x\\,K(x)$. Jadi hasilnya tablo orde pertama yang tertutup.\nDengan kata lain, setiap kalimat orde pertama yang berbentuk instans substitusi tautologi punya tablo tertutup yang hanya memakai aturan penghubung.",
+        "formula": "(p_0 \\land p_1) \\to p_0 \\quad\\leadsto\\quad (\\forall x\\,K(x) \\land \\exists y\\,A(y)) \\to \\forall x\\,K(x)",
+        "formulaCaption": "Penggantian seragam membawa tablo tertutup ke tablo tertutup."
+      },
+      {
+        "id": "sec-iff-bot",
+        "badge": "Catatan · ↔, ⊥, dan ⊤",
+        "title": "Kartu yang Tak Punya Laci Sendiri",
+        "analogy": "Di lembar pembeli ada satu klaim dengan kata “jika dan hanya jika”. Rahma mencari aturannya di catatan Bu Mah dan tak menemukannya. “Pecah saja jadi dua janji,” kata Bu Mah. “Jika begini maka begitu, dan jika begitu maka begini.” Ada pula kartu yang isinya sudah pasti mustahil. Kartu itu, kalau dijepit kuning, langsung membuat barisnya ditelungkupkan.",
+        "explanation": "Naskah bagian ini tidak memberi aturan untuk $\\leftrightarrow$. Cara yang aman adalah menulis $\\varphi \\leftrightarrow \\psi$ sebagai $(\\varphi \\to \\psi) \\land (\\psi \\to \\varphi)$, lalu memakai aturan yang ada. Banyak buku lain juga memberi aturan khusus untuk $\\leftrightarrow$, yang diturunkan dari tabel kebenarannya.\nKonstanta $\\bot$ dan $\\top$ juga tidak punya aturan penghubung. Dalam versi naskah yang dipakai situs ini, syarat tertutup diperluas: cabang yang memuat $\\mathbb{T}\\bot$ atau $\\mathbb{F}\\top$ juga tertutup.\nKalimat atomik orde pertama seperti $P(a)$ dan $R(a,b)$, seperti variabel proposisi di tablo proposisional, tidak diurai lagi.",
+        "formula": "\\varphi \\leftrightarrow \\psi \\;\\;\\text{ditulis sebagai}\\;\\; (\\varphi \\to \\psi) \\land (\\psi \\to \\varphi) \\qquad \\mathbb{T}\\bot,\\; \\mathbb{F}\\top \\;\\Rightarrow\\; \\otimes",
+        "formulaCaption": "Biimplikasi diurai lewat bentuk panjangnya; $\\mathbb{T}\\bot$ dan $\\mathbb{F}\\top$ langsung menutup cabang."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Temukan Keraknya",
+        "title": "Lima Kartu untuk Rahma",
+        "analogy": "Sebelum pulang, Bu Mah menyodorkan lima kartu kepada Rahma, masing-masing sudah dijepit. Tugasnya bukan mencicipi, melainkan menunjuk: lapisan mana yang terluar, aturan mana yang berlaku, dan apakah barisnya memanjang, dibelah, atau dibiarkan menunggu meja sortir.",
+        "explanation": "Untuk setiap formula bertanda, sebutkan operator utamanya, aturan penghubung yang berlaku (atau katakan tidak ada), dan hasilnya.\n(a) $\\mathbb{T}\\lnot\\forall x\\,P(x)$. Jawaban: operator utama $\\lnot$; $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}\\forall x\\,P(x)$, memanjang.\n(b) $\\mathbb{T}\\forall x\\,(P(x) \\lor Q(x))$. Jawaban: operator utama $\\forall$; tidak ada aturan penghubung.\n(c) $\\mathbb{F}(\\exists x\\,P(x) \\land R(a,b))$. Jawaban: operator utama $\\land$; $\\mathbb{F}{\\land}$ membelah menjadi $\\mathbb{F}\\exists x\\,P(x) \\mid \\mathbb{F}R(a,b)$.\n(d) $\\mathbb{T}(P(a) \\to \\exists x\\,P(x))$. Jawaban: operator utama $\\to$; $\\mathbb{T}{\\to}$ membelah menjadi $\\mathbb{F}P(a) \\mid \\mathbb{T}\\exists x\\,P(x)$.\n(e) $\\mathbb{F}\\exists x\\,\\lnot P(x)$. Jawaban: operator utama $\\exists$; tidak ada aturan penghubung, walau ada $\\lnot$ di dalamnya.",
+        "formula": "\\mathbb{T}\\lnot\\forall x\\,P(x),\\;\\; \\mathbb{T}\\forall x\\,(P(x) \\lor Q(x)),\\;\\; \\mathbb{F}(\\exists x\\,P(x) \\land R(a,b)),\\;\\; \\mathbb{T}(P(a) \\to \\exists x\\,P(x)),\\;\\; \\mathbb{F}\\exists x\\,\\lnot P(x)",
+        "formulaCaption": "Lima formula bertanda; dua di antaranya tidak punya aturan penghubung."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Berikutnya · Meja Sortir",
+        "title": "Besok Pagi, Karung Dibuka",
+        "analogy": "Malam turun di Sempol. Pak Sahlan berangkat ke kaki Ijen untuk mendorong troli wisatawan yang ingin melihat api biru. Di ruang cicip, cangkir-cangkir sudah dicuci, tetapi beberapa kartu masih terjepit di papan: “semua karung lolos uji” berjepit kuning, “ada karung terlalu basah” berjepit kuning, “semua karung dikembalikan” berjepit biru. Semuanya menunggu pagi, ketika karung dibuka di meja sortir dan Si Gabah mulai menamai biji demi biji.",
+        "explanation": "Kita kini punya separuh perkakas tablo orde pertama. Aturan penghubung mengurai setiap lapisan terluar yang berupa $\\lnot$, $\\land$, $\\lor$, atau $\\to$. Hasilnya kalimat-kalimat atomik dan kalimat-kalimat berkuantor yang tetap utuh.\nTopik berikutnya, Aturan Kuantor, memberi empat aturan untuk membuka kalimat berkuantor: $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ mengisikan term tertutup apa saja, sedangkan $\\mathbb{F}{\\forall}$ dan $\\mathbb{T}{\\exists}$ memunculkan konstanta segar yang memenuhi syarat variabel eigen.\nDengan kedua jenis aturan, tablo seperti $\\mathbb{F}(\\forall x\\,L(x) \\to L(a))$ yang di topik ini masih terbuka akan tertutup.",
+        "formula": "\\dfrac{\\mathbb{T}\\forall x\\,\\varphi(x)}{\\mathbb{T}\\varphi(t)} \\qquad \\dfrac{\\mathbb{F}\\forall x\\,\\varphi(x)}{\\mathbb{F}\\varphi(a)} \\qquad \\dfrac{\\mathbb{T}\\exists x\\,\\varphi(x)}{\\mathbb{T}\\varphi(a)} \\qquad \\dfrac{\\mathbb{F}\\exists x\\,\\varphi(x)}{\\mathbb{F}\\varphi(t)}",
+        "formulaCaption": "Pratinjau topik berikutnya: $t$ term tertutup, $a$ konstanta yang belum muncul di cabang."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Kerak Pertama Rahma",
+    "subtitle": "Sebuah cerita pendek tentang klaim yang diurai dari luar, dan karung yang dibiarkan tetap dijahit",
+    "setting": "Sempol, desa di dataran tinggi Ijen, Bondowoso, Jawa Timur, pada musim petik kopi: kebun arabika di lereng yang berkabut pagi, para-para bambu tempat biji dijemur, rumah jemur beratap plastik, bangunan kayu koperasi kopi rakyat dengan ruang cicip berisi meja panjang, deretan cangkir, ketel, dan papan tulis kecil, tumpukan karung goni berisi biji hijau yang mulutnya dijahit benang rami, sebuah mesin sortir rakitan pemuda koperasi dari corong bambu dan kamera ponsel bekas, dan di atas semuanya Kawah Ijen, tempat belerang kuning dipikul turun dan api biru menyala menjelang subuh",
+    "backgroundImage": "/images/aturan-perakit-tablo-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Pak Sahlan pulang menjelang pukul enam, jaketnya basah embun dan baunya masih bau belerang. Dulu, selama hampir dua puluh tahun, ia memikul bongkah belerang kuning dari dasar Kawah Ijen, dua keranjang di ujung sebatang bambu, puluhan kilo sekali jalan. Sekarang punggungnya tak kuat lagi. Ia mendorong troli beroda tiga yang membawa wisatawan naik ke bibir kawah, berangkat tengah malam supaya mereka sempat melihat api biru sebelum matahari terbit. Rahma sudah menunggunya di dapur dengan kopi tubruk dan singkong rebus. “Apinya bagus semalam, Pak?” Pak Sahlan mengangguk. “Biru sekali. Belerangnya kuning sekali. Dua warna itu saja yang Bapak lihat dua puluh tahun.”",
+      "Pukul tujuh Rahma sudah di koperasi. Bangunannya kayu, di pinggir jalan desa Sempol, dikelilingi para-para bambu tempat biji kopi dijemur dan dua rumah jemur beratap plastik. Di dalam ada ruang cicip: meja panjang berlapis seng, deretan cangkir kaca, timbangan kecil, ketel listrik, dan papan tulis di dinding. Bu Salamah, Bu Mah, sudah di sana, membaca selembar kertas dari kedai pemanggang di Surabaya. “Pembeli kita kirim syarat,” katanya, “dan beberapa klaim tentang lot kita yang mereka dengar dari pengepul. Kita periksa dengan cara ruang cicip.” Ia mengeluarkan sekotak jepit kayu. Separuh dicat kuning, separuh biru. “Kuning artinya anggap benar. Biru artinya anggap salah. Lalu kita urai, lapisan terluar dulu.”",
+      "Rahma menyalin klaim pertama ke kartu lot: “tidak benar bahwa semua karung dari Blawan kering.” Bu Mah menjepitnya kuning dan meletakkannya di depan cangkir pertama. “Mana keraknya?” Rahma menatap kalimat itu lama. Ada “semua”, ada “kering”, ada “Blawan”. Bu Mah mengetuk kata yang paling depan. “Ini. ‘Tidak benar bahwa.’ Itu lapisan paling luar. Klaim ‘tidak’ yang dianggap benar sama dengan klaim di dalamnya dianggap salah.” Rahma menulis kartu baru, “semua karung dari Blawan kering”, menjepitnya biru, dan meletakkannya di cangkir berikutnya, di baris yang sama. Kalimat “semua ...” itu tak ia sentuh. “Sudah?” tanyanya. “Untuk kartu ini, sudah.”",
+      "Kartu kedua berbunyi “semua karung dari Blawan kering dan harum”, dan pembeli menulisnya sebagai klaim yang mereka ragukan, jadi Bu Mah menjepitnya biru. Rahma langsung meraih cangkir-cangkir kosong untuk menggelar baris kedua. Klaim “dan” yang salah, pikirnya, berarti salah satu bagiannya salah: “kering” atau “harum”. Dua kemungkinan, dua baris. Tangan Bu Mah menahan pergelangannya. “Baca lagi pelan-pelan. Kata paling luarnya apa?” Rahma membaca. “Semua.” “Nah. ‘Dan’-nya di dalam ‘semua’. Yang dibilang salah bukan ‘kering dan harum’, tapi ‘semua karung kering dan harum’. Mungkin satu karung saja yang lembap. Kau tak bisa membelah di sini.”",
+      "Bu Mah menunjuk tumpukan karung goni di sudut ruangan, berisi biji kopi hijau yang sudah dikupas dan dijemur, mulutnya dijahit rapat dengan benang rami. “Kartu yang dimulai dengan ‘semua karung’ atau ‘ada karung’ bicara tentang isi karung-karung itu. Untuk memeriksanya, karungnya harus dibuka, satu-satu. Di meja ini kita tidak membuka karung.” Rahma meletakkan kartu itu di baris dengan jepit birunya, tak diurai. Ia merasa seperti meletakkan karung yang masih dijahit di atas meja. Dari jendela kelihatan kabut mulai naik dari kebun, dan di kejauhan asap tipis dari kawah.",
+      "“Lalu kapan dibukanya, Bu?” “Besok pagi, di meja sortir.” Meja sortir ada di bangunan sebelah. Di sana berdiri Si Gabah, mesin sortir yang dirakit pemuda-pemuda koperasi tahun lalu: corong-corong bambu, sabuk karet yang berjalan pelan, lengan kayu sengon, dan sepasang mata dari kamera ponsel bekas yang bisa membedakan biji sehat dari biji hitam atau berlubang. Biji dituang dari karung, Si Gabah memeriksa satu per satu, dan biji yang cacat ditiup keluar oleh semburan udara. “Klaim tentang semua karung diperiksa di sana, karung demi karung,” kata Bu Mah. “Di sini kita cuma memecah kata sambungnya. Jangan dicampur.”",
+      "Klaim ketiga adalah syarat utama pembeli: “jika ada karung yang kadar airnya lebih dari dua belas persen, maka semua karung lot ini dikembalikan.” Bu Mah ingin tahu apakah syarat itu sudah dilanggar, jadi ia menjepitnya biru. “Janji yang diingkari,” katanya, “cuma punya satu wajah. Syaratnya terjadi, akibatnya tidak.” Rahma meletakkan dua cangkir di baris yang sama: “ada karung yang kadar airnya lebih dari dua belas persen” berjepit kuning, dan “semua karung lot ini dikembalikan” berjepit biru. Lalu ia menunggu kerak berikutnya. Tak ada. Kedua kartu dimulai dengan “ada” dan “semua”. “Cuma segini, Bu?” “Cuma segini, untuk hari ini. Sisanya menunggu karung dibuka.”",
+      "Klaim keempat dari pengepul: “lot ini dijemur di para-para, atau ada karung yang dijemur di rumah jemur.” Bu Mah menjepitnya kuning. Kali ini Rahma tak buru-buru. Kata terluarnya “atau”, bukan “ada”. Klaim “atau” yang benar punya dua jalan untuk benar, jadi ia menggelar baris kedua di sebelah baris pertama, dan meletakkan satu kartu di tiap baris: “lot ini dijemur di para-para” di kiri, “ada karung yang dijemur di rumah jemur” di kanan, keduanya berjepit kuning. Bu Mah memandang papan tulis, tempat Rahma kemarin mencatat lima aturan yang memanjang dan tiga yang membelah. “Lain kali,” katanya, “kerjakan yang memanjang dulu. Setelah baris dibelah, semua yang kau urai harus ditulis dua kali.”",
+      "Menjelang siang, Rahma mengurai klaim kelima, yang panjang dan berbelit. Di ujung salah satu baris, ia mendapati dua kartu yang membuatnya berhenti: “semua karung dari Blawan kering” berjepit biru, dari klaim pertama tadi, dan beberapa cangkir di depannya, kartu yang persis sama, berjepit kuning, dari klaim kelima. Ia menoleh ke tumpukan karung. “Perlu dibuka, Bu, untuk tahu yang mana yang benar?” Bu Mah mengambil cangkir terakhir di baris itu dan menelungkupkannya. “Tak perlu. Klaim yang sama tak bisa benar dan salah sekaligus. Apa pun isi karungnya, baris ini mustahil. Selesai.”",
+      "Rahma memandang cangkir yang telungkup itu lama sekali. Ia baru sadar bahwa sebagian klaim pengepul bisa dibantah tanpa menyentuh satu karung pun. Bukan karena kopinya buruk, melainkan karena klaim-klaim itu saling bertabrakan. Kalimat “semua karung dari Blawan kering” tak pernah dibuka; ia diperlakukan sebagai satu kesatuan, seperti karung yang masih dijahit, dan itu cukup. “Jadi meja ini bisa menutup baris,” katanya pelan, “walau tak pernah membuka karung.” “Kadang bisa,” kata Bu Mah. “Kadang tidak. Nanti kau lihat bedanya.”",
+      "Sesudah makan siang, seorang pengepul dari kecamatan bawah datang membawa sekantong sampel. Ia bersumpah semua karung kirimannya berasal dari Kebun Blawan. Bu Mah tidak membantah dan tidak mengiyakan. Ia menyeduh sampel itu di dua baris baru. Di baris kiri ia menjepit kartu “semua karung kiriman ini dari Blawan” dengan kuning, di baris kanan dengan biru. Rahma bingung. “Tak ada kartu yang menyuruh Ibu membelah.” “Memang tidak,” jawab Bu Mah. “Tapi klaim itu pasti benar atau salah. Belahan begini tak mungkin keliru.” Lalu ia menarik catatan pemeriksaan kemarin, yang berakhir dengan klaim yang sama, dan menempelkannya di baris kiri. “Begini dua pemeriksaan bisa disambung tanpa diulang dari awal.”",
+      "Sore hari, ketika cangkir-cangkir sudah dicuci, Rahma iseng menulis satu kartu sendiri: “jika semua karung lolos uji, maka karung tujuh lolos uji.” Ia menjepitnya biru dan mengurai. Janji yang diingkari: dua cangkir di baris yang sama, “semua karung lolos uji” berjepit kuning dan “karung tujuh lolos uji” berjepit biru. Lalu ia berhenti. Kerak sudah habis. Kedua kartu berbeda bunyinya, jadi barisnya tak bisa ditelungkupkan. “Padahal ini jelas benar, Bu. Karung tujuh kan salah satu dari semua karung.” Bu Mah tersenyum. “Jelas. Tapi untuk melihatnya, karung ‘semua’ itu harus dibuka, dan karung tujuh diambil darinya. Meja ini tak bisa. Itu kerja meja sortir.”",
+      "Malamnya, di dapur, Rahma bercerita kepada bapaknya tentang kerak, jepit kuning dan biru, dan karung yang tak boleh dibuka di meja cicip. Pak Sahlan mendengarkan sambil mengikat tali sepatunya. “Di kawah juga begitu,” katanya. “Wisatawan sering tanya, ‘Pak, semua jalur ke bawah aman?’ Bapak tak bisa jawab dari bibir kawah. Bapak harus tahu jalur demi jalur. Tapi kalau mereka tanya, ‘Jalur ini aman dan jalur itu aman?’, Bapak bisa bilang: itu dua pertanyaan, tanya satu-satu.” Rahma tertawa. Bapaknya, yang tak pernah sekolah tinggi, baru saja menjelaskan aturan konjungsi.",
+      "Rahma ikut bapaknya naik malam itu, untuk pertama kalinya sejak kecil. Mereka berangkat pukul satu, troli kosong berderak di jalan setapak, senter di kepala. Di bibir kawah angin menusuk dan bau belerang menyengat, dan jauh di bawah, di antara asap, api biru menyala seperti lidah yang tenang. Di sampingnya, di jalur turun, bongkah-bongkah belerang kuning ditumpuk para penambang. Kuning dan biru, pikir Rahma. Anggap benar, anggap salah. Dua warna itu tidak saling meniadakan apa pun sampai keduanya jatuh pada kalimat yang sama.",
+      "Pagi berikutnya, karung-karung dibawa ke meja sortir. Benang rami di mulut karung pertama digunting, biji hijau dituang ke corong bambu, dan Si Gabah mulai berdengung. Rahma berdiri di sampingnya dengan kartu-kartu kemarin yang belum selesai: “ada karung yang kadar airnya lebih dari dua belas persen”, “semua karung lot ini dikembalikan”, “semua karung lolos uji”. Bu Mah menepuk bahunya. “Kemarin kau belajar memecah kerak. Hari ini kau belajar membuka karung. Tapi ingat urutannya, Nduk. Kerak dulu. Karung belakangan.”"
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/aturan-perakit-tablo-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Di ruang cicip koperasi, Bu Mah menahan pergelangan tangan Rahma di atas deretan cangkir, sementara di sudut ruangan tumpukan karung goni berisi biji hijau masih dijahit rapat.",
+        "quote": "Baca lagi pelan-pelan. Kata paling luarnya apa?"
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/aturan-perakit-tablo-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Di ujung sebuah baris cangkir, Bu Mah menelungkupkan cangkir terakhir; dua kartu dengan bunyi yang sama, satu berjepit kuning belerang dan satu berjepit biru api, terletak di baris itu.",
+        "quote": "Klaim yang sama tak bisa benar dan salah sekaligus. Apa pun isi karungnya, baris ini mustahil."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Kartu lot berisi satu klaim",
+        "texConcept": "Kalimat orde pertama",
+        "formula": "\\varphi",
+        "explanation": "Formula tanpa variabel bebas. Setiap kartu bisa dibaca sendiri, tanpa “ia” yang menggantung."
+      },
+      {
+        "storyElement": "Jepit kuning belerang",
+        "texConcept": "Formula bertanda T",
+        "formula": "\\mathbb{T}\\varphi",
+        "explanation": "Kalimat yang sedang dianggap mungkin benar di suatu struktur."
+      },
+      {
+        "storyElement": "Jepit biru api",
+        "texConcept": "Formula bertanda F",
+        "formula": "\\mathbb{F}\\varphi",
+        "explanation": "Kalimat yang sedang dianggap mungkin salah di suatu struktur."
+      },
+      {
+        "storyElement": "Satu baris cangkir di meja panjang",
+        "texConcept": "Cabang tablo",
+        "explanation": "Satu kemungkinan gabungan yang sedang diselidiki, dari asumsi di atas sampai ujungnya."
+      },
+      {
+        "storyElement": "Memecah kerak",
+        "texConcept": "Menerapkan aturan penghubung",
+        "explanation": "Mengurai satu formula bertanda menurut operator utamanya dan menambahkan hasilnya di ujung cabang."
+      },
+      {
+        "storyElement": "Kata paling luar, “jahitan terluar”",
+        "texConcept": "Operator utama",
+        "formula": "\\forall x\\,(K(x) \\land H(x)) \\;\\; \\text{utama: } \\forall",
+        "explanation": "Penghubung atau kuantor yang diterapkan paling akhir ketika kalimat dibangun. Ia menentukan aturan mana yang berlaku."
+      },
+      {
+        "storyElement": "Membuang “tidak benar bahwa” dan mengganti warna jepit",
+        "texConcept": "Aturan T¬ dan F¬",
+        "formula": "\\dfrac{\\mathbb{T}\\lnot\\varphi}{\\mathbb{F}\\varphi} \\qquad \\dfrac{\\mathbb{F}\\lnot\\varphi}{\\mathbb{T}\\varphi}",
+        "explanation": "Negasi terluar dibuang dan tandanya dibalik; tidak ada belahan."
+      },
+      {
+        "storyElement": "Dua cangkir di baris yang sama",
+        "texConcept": "Aturan yang memanjang: T∧, F∨, F→",
+        "formula": "\\dfrac{\\mathbb{T}(\\varphi \\land \\psi)}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{T}\\psi\\end{array}}",
+        "explanation": "Formula bertanda yang hanya bisa terjadi dengan satu cara menambahkan kedua bagiannya di cabang yang sama."
+      },
+      {
+        "storyElement": "Menggelar baris kedua",
+        "texConcept": "Aturan yang membelah: F∧, T∨, T→",
+        "formula": "\\dfrac{\\mathbb{T}(\\varphi \\lor \\psi)}{\\mathbb{T}\\varphi \\;\\mid\\; \\mathbb{T}\\psi}",
+        "explanation": "Formula bertanda yang bisa terjadi dengan dua cara membelah cabang."
+      },
+      {
+        "storyElement": "Syarat pembeli yang dijepit biru",
+        "texConcept": "Aturan F→",
+        "formula": "\\dfrac{\\mathbb{F}(\\exists x\\,B(x) \\to \\forall x\\,D(x))}{\\begin{array}{c}\\mathbb{T}\\exists x\\,B(x) \\\\ \\mathbb{F}\\forall x\\,D(x)\\end{array}}",
+        "explanation": "Kondisional yang salah: antesedennya benar dan konsekuennya salah. Kedua hasilnya kalimat berkuantor."
+      },
+      {
+        "storyElement": "Karung goni yang masih dijahit",
+        "texConcept": "Kalimat berkuantor tidak diurai aturan penghubung",
+        "formula": "\\mathbb{T}\\forall x\\,\\varphi(x), \\; \\mathbb{F}\\exists x\\,\\varphi(x), \\; \\ldots",
+        "explanation": "Kalimat dengan operator utama $\\forall$ atau $\\exists$ tidak punya aturan penghubung; ia tetap utuh di cabang."
+      },
+      {
+        "storyElement": "Kartu tentang satu karung bernomor",
+        "texConcept": "Kalimat atomik",
+        "formula": "L(a)",
+        "explanation": "Seperti variabel proposisi di tablo proposisional, kalimat atomik tidak diurai lagi."
+      },
+      {
+        "storyElement": "Dua kartu sama bunyi, jepit berlawanan, di satu baris",
+        "texConcept": "Cabang tertutup",
+        "formula": "\\mathbb{T}\\forall x\\,K(x), \\; \\mathbb{F}\\forall x\\,K(x)",
+        "explanation": "Cabang yang memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ tertutup, juga bila $\\varphi$ berkuantor, tanpa perlu membukanya."
+      },
+      {
+        "storyElement": "Cangkir yang ditelungkupkan",
+        "texConcept": "Tanda cabang tertutup",
+        "formula": "\\otimes",
+        "explanation": "Penanda bahwa kemungkinan yang digambarkan cabang itu sudah disingkirkan."
+      },
+      {
+        "storyElement": "Belahan Bu Mah untuk klaim pengepul",
+        "texConcept": "Aturan potong (Cut)",
+        "formula": "\\dfrac{}{\\mathbb{T}\\varphi \\;\\mid\\; \\mathbb{F}\\varphi}",
+        "explanation": "Membelah cabang tanpa premis, untuk kalimat apa saja, termasuk kalimat berkuantor."
+      },
+      {
+        "storyElement": "Menempelkan catatan kemarin ke baris kiri",
+        "texConcept": "Menggabungkan tablo dengan potong",
+        "explanation": "Potong tidak perlu, tetapi memudahkan menyambung tablo tertutup yang sudah ada."
+      },
+      {
+        "storyElement": "Kartu iseng tentang karung tujuh",
+        "texConcept": "Tablo yang belum tertutup dengan aturan penghubung saja",
+        "formula": "\\mathbb{F}(\\forall x\\,L(x) \\to L(a))",
+        "explanation": "Kalimatnya valid, tetapi aturan penghubung berhenti di $\\mathbb{T}\\forall x\\,L(x)$ dan $\\mathbb{F}L(a)$. Aturan kuantor dibutuhkan."
+      },
+      {
+        "storyElement": "Meja sortir dan Si Gabah",
+        "texConcept": "Aturan kuantor (topik berikutnya)",
+        "explanation": "Aturan yang membuka kalimat berkuantor dengan mengisikan term tertutup atau konstanta segar."
+      },
+      {
+        "storyElement": "Isi gudang yang sudah pasti walau belum diketahui",
+        "texConcept": "Struktur",
+        "formula": "\\mathfrak{M}",
+        "explanation": "Setiap kalimat benar atau salah di sebuah struktur; setiap aturan setia pada struktur mana pun."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Lulung dan Bungkusan Daun Pisang",
+    "subtitle": "Dongeng dari hutan lereng Ijen tentang membuka ikatan yang paling luar lebih dulu",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Bungkusan dari Burung Sepah",
+        "text": "Di hutan lereng Gunung Ijen tinggal seekor lutung kecil bernama Lulung. Bulunya hitam mengilap, ekornya panjang sekali. Suatu pagi berkabut, Burung Sepah yang merah menyala hinggap di dahan dan menjatuhkan sebuah bungkusan daun pisang yang diikat rumput. Di ikatannya terselip sekuntum bunga kuning. “Kabar untukmu, Lulung!” Lulung girang sekali. Ia ingin merobek semuanya sekaligus. Nek Duri, landak tua yang tinggal di bawah akar beringin, mengangkat satu durinya. “Pelan, Cu. Buka ikatan yang paling luar dulu.”",
+        "image": "/images/aturan-perakit-tablo-orde-pertama/fabel-1.webp",
+        "parentTip": "Bunga kuning di cerita ini berarti “kabar ini benar”. Ajak anak memperhatikan bahwa yang dibuka lebih dulu adalah ikatan paling luar, bukan isinya yang paling dalam."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Ikatan Paling Luar",
+        "text": "Lulung membuka ikatan rumput itu dengan hati-hati. Di dalamnya ada dua bungkusan kecil yang terikat jadi satu dengan tali bertulisan “dan”. Bungkusan pertama berkata, “Ada buah arbei hutan di bukit.” Bungkusan kedua berkata, “Semua pohon jambu di lembah berbunga.” “Dua-duanya benar,” kata Nek Duri, “karena tali ‘dan’-nya berbunga kuning.” Lulung menaruh kedua bungkusan berjajar di atas batu, satu di belakang yang lain, dua-duanya dengan bunga kuning.",
+        "image": "/images/aturan-perakit-tablo-orde-pertama/fabel-2.webp",
+        "parentTip": "Kabar “ini dan itu” yang benar berarti kedua bagiannya benar. Itulah sebabnya Lulung cukup menjajarkan keduanya di satu tempat."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Bungkusan Bertali Semua",
+        "text": "Lulung meraih bungkusan “semua pohon jambu berbunga” dan hendak merobeknya juga. Nek Duri menggeleng. “Yang ini diikat dengan simpul lain, Cu. Simpul ‘semua’. Untuk membukanya, kita harus berjalan ke lembah dan melihat pohon jambu satu per satu. Itu besok.” “Yang ‘ada arbei’ juga?” tanya Lulung. “Juga. Simpul ‘ada’ dibuka dengan mencari di bukit. Sekarang biarkan keduanya tetap terikat.” Lulung cemberut, tapi ia menurut.",
+        "image": "/images/aturan-perakit-tablo-orde-pertama/fabel-3.webp",
+        "parentTip": "Kabar tentang “semua” atau “ada” tidak bisa diperiksa dengan membuka bungkusannya saja. Kita harus melihat benda-bendanya satu per satu. Dalam tablo, itu pekerjaan aturan lain yang dipelajari sesudahnya."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Bunga Kuning dan Bunga Biru",
+        "text": "Siang hari, Kak Kijang datang membawa bungkusan lain. “Ini dari Pak Musang,” katanya. Bunyinya: “Semua pohon jambu di lembah berbunga.” Tapi bunganya biru, artinya “kabar ini bohong”. Lulung menaruhnya di samping bungkusan yang tadi, lalu terdiam. “Nek, isinya sama persis! Yang satu bunganya kuning, bilang benar. Yang satu bunganya biru, bilang bohong. Tidak mungkin dua-duanya!” Nek Duri tertawa sampai durinya bergoyang. “Pintar. Kau tahu ada yang keliru, padahal belum membuka satu bungkusan pun.”",
+        "image": "/images/aturan-perakit-tablo-orde-pertama/fabel-4.webp",
+        "parentTip": "Satu kabar yang sama tidak bisa benar dan bohong sekaligus. Lulung menemukan pertentangan tanpa memeriksa satu pohon pun, persis seperti cabang tablo yang tertutup oleh dua kalimat yang sama dengan tanda berlawanan."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Besok Kita Berjalan",
+        "text": "Malam turun. Dari puncak gunung tampak cahaya biru kecil yang berkedip, dan Lulung meringkuk di dahan dekat Nek Duri. Bungkusan-bungkusan bertali “semua” dan “ada” tersimpan rapi di lubang pohon, masih terikat. “Besok kita berjalan ke lembah dan ke bukit,” bisik Nek Duri, “dan kita buka simpul-simpul itu satu per satu.” Lulung mengangguk mengantuk. Ia sudah belajar dua hal hari ini: buka yang paling luar dulu, dan kadang kau tak perlu membuka semuanya untuk tahu ada yang keliru.",
+        "image": "/images/aturan-perakit-tablo-orde-pertama/fabel-5.webp",
+        "parentTip": "Tanyakan kepada anak: apa yang dibuka Lulung lebih dulu, dan apa yang ia biarkan terikat? Bagaimana ia tahu ada kabar yang keliru?"
+      }
+    ],
+    "moral": "Bukalah ikatan yang paling luar lebih dulu. Simpul “semua” dan “ada” punya caranya sendiri, dan kadang dua bungkusan yang sama sudah cukup untuk menunjukkan bahwa ada yang keliru."
+  },
+  "poem": {
+    "title": "Kerak, Karung, dan Api Biru",
+    "subtitle": "Sepuluh bait dari ruang cicip di dataran tinggi Ijen",
+    "image": "/images/aturan-perakit-tablo-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di kaki kawah, kabut turun ke kebun,",
+          "biji merah dipetik satu demi satu,",
+          "dan di ruang kayu yang menghadap lembah",
+          "sebuah klaim menunggu untuk diuji."
+        ]
+      },
+      {
+        "lines": [
+          "Kuning seperti belerang di punggung ayah,",
+          "biru seperti api yang menyala sebelum subuh:",
+          "dua jepit untuk setiap kartu,",
+          "anggap benar, anggap salah, lalu periksa."
+        ]
+      },
+      {
+        "lines": [
+          "Air dituang, empat menit ditunggu,",
+          "kerak terbentuk di permukaan yang gelap.",
+          "Sendok tidak menyelam ke dasar cangkir;",
+          "ia memecah yang paling atas lebih dulu."
+        ]
+      },
+      {
+        "lines": [
+          "“Tidak” di depan dibuang dari kalimat,",
+          "dan warna jepit pun berganti.",
+          "Yang tersisa di dalamnya tak disentuh,",
+          "walau di sana ada “semua” yang menunggu."
+        ]
+      },
+      {
+        "lines": [
+          "“Dan” yang benar menjajar di satu baris,",
+          "“dan” yang salah menggelar baris kedua;",
+          "“atau” adalah cerminnya di air,",
+          "dan janji diingkari hanya dengan satu cara."
+        ]
+      },
+      {
+        "lines": [
+          "Tetapi baca dulu jahitan terluar.",
+          "Bila kata pertama adalah “semua”,",
+          "“dan” yang tinggal di dalamnya",
+          "bukan kerak, dan bukan urusan sendok."
+        ]
+      },
+      {
+        "lines": [
+          "Karung goni di sudut ruangan",
+          "masih dijahit benang rami.",
+          "Kartu “semua” dan kartu “ada”",
+          "kita letakkan utuh, seperti karung itu."
+        ]
+      },
+      {
+        "lines": [
+          "Dan bila di satu baris bertemu",
+          "dua kartu yang sama bunyinya,",
+          "satu kuning dan satu biru,",
+          "cangkir ditelungkupkan tanpa membuka apa pun."
+        ]
+      },
+      {
+        "lines": [
+          "Kadang Bu Mah membelah tanpa disuruh kartu,",
+          "satu sampel, dua baris, kuning dan biru:",
+          "sebab setiap klaim pasti benar atau salah,",
+          "dan belahan begitu tak mungkin keliru."
+        ]
+      },
+      {
+        "lines": [
+          "Ada kartu yang jelas benar",
+          "tetapi barisnya tetap terbuka.",
+          "Besok karung dibuka di meja sortir.",
+          "Kerak dulu, Nduk. Karung belakangan."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini ditulis dalam bentuk bebas berbait empat, tanpa pola rima yang tetap, supaya setiap bait bisa membawa satu langkah penalaran utuh, seperti satu kartu yang diurai. Urutan baitnya mengikuti urutan topik: suasana dataran tinggi Ijen; tanda $\\mathbb{T}$ dan $\\mathbb{F}$ sebagai jepit kuning belerang dan biru api; gagasan memecah lapisan terluar; aturan negasi; aturan konjungsi, disjungsi, dan kondisional; jebakan operator utama ketika $\\land$ berada di dalam cakupan $\\forall$; kalimat berkuantor yang dibiarkan utuh; cabang yang tertutup oleh dua kalimat berkuantor yang sama; aturan potong; dan tablo $\\mathbb{F}(\\forall x\\,L(x) \\to L(a))$ yang masih terbuka sampai aturan kuantor datang. Baris terakhir meminjam sapaan “Nduk”, panggilan sayang untuk anak perempuan yang lazim di Jawa Timur."
+  },
+  "verse": {
+    "surahTitle": "Lapisan yang Terluar",
+    "subtitle": "Sembilan ayat alegoris tentang kalimat yang diurai dari luar dan yang dibiarkan utuh",
+    "invocation": "Dengan kesabaran seorang penguji yang menunggu kerak terbentuk, dan kejujuran seorang pemeriksa yang tak membuka apa yang belum waktunya dibuka.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah setiap kalimat yang diuji. Ia datang dengan satu tanda: diandaikan benar, atau diandaikan salah.",
+        "gloss": "Formula bertanda $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$, dengan $\\varphi$ sebuah kalimat orde pertama."
+      },
+      {
+        "number": 2,
+        "text": "Mulailah dari kulitnya yang terluar, sebab kulit itulah yang menentukan cara ia dikupas.",
+        "gloss": "Aturan yang berlaku ditentukan oleh tanda dan operator utama kalimat."
+      },
+      {
+        "number": 3,
+        "text": "Bila kulit itu “tidak”, lepaskanlah, dan balikkan tandanya. Tak ada jalan yang bercabang.",
+        "gloss": "$\\mathbb{T}\\lnot\\varphi$ memberi $\\mathbb{F}\\varphi$; $\\mathbb{F}\\lnot\\varphi$ memberi $\\mathbb{T}\\varphi$."
+      },
+      {
+        "number": 4,
+        "text": "Ada kalimat yang hanya terjadi dengan satu cara; tulislah bagian-bagiannya berurutan. Ada yang terjadi dengan dua cara; bentangkanlah dua jalan.",
+        "gloss": "$\\mathbb{T}{\\land}$, $\\mathbb{F}{\\lor}$, $\\mathbb{F}{\\to}$ memanjangkan cabang; $\\mathbb{F}{\\land}$, $\\mathbb{T}{\\lor}$, $\\mathbb{T}{\\to}$ membelahnya."
+      },
+      {
+        "number": 5,
+        "text": "Dan bila kulit terluar adalah “semua” atau “ada”, jangan kau robek dengan tangan yang sama. Biarkan ia utuh di jalanmu.",
+        "gloss": "Kalimat dengan operator utama $\\forall$ atau $\\exists$ tidak diurai oleh aturan penghubung."
+      },
+      {
+        "number": 6,
+        "text": "Jangan tertipu oleh kata sambung yang bersembunyi di dalam. Yang di dalam cakupan bukanlah kulit.",
+        "gloss": "Pada $\\forall x\\,(\\varphi(x) \\land \\psi(x))$, penghubung $\\land$ bukan operator utama; $\\mathbb{T}{\\land}$ tidak berlaku."
+      },
+      {
+        "number": 7,
+        "text": "Bila di satu jalan bertemu dua kalimat yang serupa, yang satu diandaikan benar dan yang lain salah, tutuplah jalan itu, walau tak satu pun telah kau buka.",
+        "gloss": "Cabang yang memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ tertutup, juga bila $\\varphi$ berkuantor."
+      },
+      {
+        "number": 8,
+        "text": "Engkau boleh membelah jalan tanpa diperintah, sebab setiap kalimat pasti benar atau salah. Belahan itu tak menambah dusta.",
+        "gloss": "Aturan potong: $\\mathbb{T}\\varphi \\mid \\mathbb{F}\\varphi$ tanpa premis, untuk kalimat apa saja."
+      },
+      {
+        "number": 9,
+        "text": "Dan ketahuilah, ada kebenaran yang tak tampak dari kulitnya saja. Untuk melihatnya, yang utuh itu harus dibuka pada waktunya.",
+        "gloss": "Tablo untuk $\\mathbb{F}(\\forall x\\,L(x) \\to L(a))$ belum tertutup dengan aturan penghubung saja; aturan kuantor dibutuhkan."
+      }
+    ],
+    "closingReflection": "Kesabaran seorang penguji bukan menebak isi karung dari luar, melainkan tahu batas pekerjaannya: memecah yang bisa dipecah, membiarkan utuh yang belum waktunya dibuka, dan berhenti ketika dua klaim yang sama sudah saling meniadakan. Barangkali begitu pula kearifan dalam menimbang kata orang: dengarkan dulu kata sambungnya, sebelum memeriksa siapa saja yang dibicarakan."
+  },
+  "socratic": {
+    "title": "Di Mana Kerak Sebuah Kalimat Berkuantor?",
+    "setting": "Di ruang cicip sebuah koperasi kopi di Sempol, dataran tinggi Ijen, menjelang sore, ketika cangkir-cangkir sudah dicuci, karung-karung goni berisi biji hijau masih dijahit di sudut, dan dari jendela tampak asap tipis Kawah Ijen di atas kebun",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, engkau sudah mengenal delapan aturan penghubung dari tablo proposisional. Kini kalimat yang kita uji boleh memuat $\\forall$ dan $\\exists$. Menurutmu, perlukah kita membuat delapan aturan baru untuk kalimat semacam itu?",
+        "choices": [
+          {
+            "label": "Tidak. Aturannya sama; hanya saja $\\varphi$ dan $\\psi$ kini boleh kalimat orde pertama apa saja.",
+            "nextId": "t2",
+            "insight": "Tepat. Naskah orde pertama memakai delapan aturan yang sama persis, ditambah potong. Yang berubah jangkauan huruf $\\varphi$ dan $\\psi$, dan arti tanda: benar atau salah di suatu struktur."
+          },
+          {
+            "label": "Ya, sebab kalimat dengan kuantor jauh lebih rumit.",
+            "nextId": "t2",
+            "insight": "Kerumitannya ada di dalam bagian-bagian kalimat, bukan pada penghubung terluarnya. Aturan $\\mathbb{T}{\\land}$ tidak peduli apakah $\\varphi$ berkuantor; ia hanya melihat $\\land$ di luar. Untuk kuantor sendiri memang ada aturan tambahan, tetapi itu topik berikutnya."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Andaikan sebuah cabang memuat $\\mathbb{T}(\\forall x\\,K(x) \\land H(a))$: “semua karung kering, dan karung $a$ harum” dianggap benar. Apa yang boleh kita tambahkan?",
+        "choices": [
+          {
+            "label": "$\\mathbb{T}\\forall x\\,K(x)$ dan $\\mathbb{T}H(a)$, berurutan di cabang yang sama.",
+            "nextId": "t3",
+            "insight": "Benar. Ini aturan $\\mathbb{T}{\\land}$ dengan $\\varphi = \\forall x\\,K(x)$ dan $\\psi = H(a)$. Bagian kiri tetap utuh sebagai kalimat berkuantor."
+          },
+          {
+            "label": "$\\mathbb{T}K(a)$ dan $\\mathbb{T}H(a)$, sebab karung $a$ termasuk semua karung.",
+            "nextId": "t3",
+            "insight": "Kesimpulan itu memang benar secara makna, tetapi bukan hasil aturan $\\mathbb{T}{\\land}$. Mengambil $K(a)$ dari $\\forall x\\,K(x)$ adalah pekerjaan aturan kuantor $\\mathbb{T}{\\forall}$, di topik berikutnya. Aturan penghubung hanya menghasilkan $\\mathbb{T}\\forall x\\,K(x)$ dan $\\mathbb{T}H(a)$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sekarang lihat $\\mathbb{F}\\forall x\\,(K(x) \\land H(x))$: “semua karung kering dan harum” dianggap salah. Bolehkah kita memakai $\\mathbb{F}{\\land}$ dan membelah cabang menjadi $\\mathbb{F}K(x) \\mid \\mathbb{F}H(x)$?",
+        "choices": [
+          {
+            "label": "Tidak. Operator utamanya $\\forall$, bukan $\\land$. Aturan penghubung tidak berlaku padanya.",
+            "nextId": "t4",
+            "insight": "Tepat. $\\land$ berada di dalam cakupan $\\forall$. Lagi pula, $K(x)$ dan $H(x)$ mengandung $x$ bebas, jadi bukan kalimat dan tak boleh muncul sebagai formula bertanda di tablo ini."
+          },
+          {
+            "label": "Boleh, sebab di dalamnya memang ada $\\land$ yang dianggap salah.",
+            "nextId": "t4",
+            "insight": "Yang dianggap salah adalah kalimat “semua karung kering dan harum”, bukan “kering dan harum” tentang satu karung tertentu. Mungkin hanya satu karung yang lembap. Aturan dipilih menurut operator utama, dan di sini operator utamanya $\\forall$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bagaimana dengan $\\mathbb{T}\\lnot\\forall x\\,K(x)$ dan $\\mathbb{T}\\forall x\\,\\lnot K(x)$? Apakah keduanya diurai dengan aturan yang sama?",
+        "choices": [
+          {
+            "label": "Tidak. Yang pertama berawal $\\lnot$, jadi $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}\\forall x\\,K(x)$. Yang kedua berawal $\\forall$, jadi tak ada aturan penghubung.",
+            "nextId": "t5",
+            "insight": "Benar. Letak $\\lnot$ relatif terhadap kuantor mengubah operator utama. “Tidak semua karung kering” berbeda dari “semua karung tidak kering”."
+          },
+          {
+            "label": "Ya, keduanya diurai dengan $\\mathbb{T}{\\lnot}$.",
+            "nextId": "t5",
+            "insight": "Hanya yang pertama. Pada $\\forall x\\,\\lnot K(x)$, negasinya berada di dalam cakupan $\\forall$. Operator utamanya $\\forall$, dan aturan $\\mathbb{T}{\\lnot}$ tidak boleh menembus kuantor."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Syarat pembeli berbunyi $\\exists x\\,B(x) \\to \\forall x\\,D(x)$, dan kita mengandaikannya salah. Apa yang ditambahkan $\\mathbb{F}{\\to}$, dan apa yang terjadi sesudahnya?",
+        "choices": [
+          {
+            "label": "$\\mathbb{T}\\exists x\\,B(x)$ dan $\\mathbb{F}\\forall x\\,D(x)$ di cabang yang sama; sesudah itu tak ada lagi aturan penghubung yang berlaku.",
+            "nextId": "t6",
+            "insight": "Tepat. Kedua hasil adalah kalimat berkuantor. Aturan penghubung sudah mengupas semua yang bisa dikupas; sisanya menunggu aturan kuantor."
+          },
+          {
+            "label": "Cabangnya dibelah menjadi $\\mathbb{F}\\exists x\\,B(x) \\mid \\mathbb{T}\\forall x\\,D(x)$.",
+            "nextId": "t6",
+            "insight": "Itu aturan $\\mathbb{T}{\\to}$, untuk kondisional yang dianggap benar. Kondisional yang salah hanya mungkin dengan satu cara, antesedennya benar dan konsekuennya salah, jadi $\\mathbb{F}{\\to}$ tidak membelah."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sebuah cabang memuat $\\mathbb{T}\\forall x\\,K(x)$ di satu baris dan $\\mathbb{F}\\forall x\\,K(x)$ di baris lain. Perlukah kita membuka kuantornya untuk menutup cabang itu?",
+        "choices": [
+          {
+            "label": "Tidak. Cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk kalimat yang sama, apa pun bentuknya.",
+            "nextId": "t7",
+            "insight": "Benar. Syarat tertutup tidak melihat ke dalam kalimat. Dua kalimat berkuantor yang sama dengan tanda berlawanan sudah menyingkirkan kemungkinan itu."
+          },
+          {
+            "label": "Perlu, sebab kita belum tahu apakah semua karung memang kering.",
+            "nextId": "t7",
+            "insight": "Kita memang tak tahu, dan tak perlu tahu. Apa pun strukturnya, $\\forall x\\,K(x)$ tidak bisa benar dan salah sekaligus. Cabang itu tertutup tanpa membuka apa pun."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Bagaimana bila cabang memuat $\\mathbb{T}\\forall x\\,K(x)$ dan $\\mathbb{F}\\forall y\\,K(y)$? Maknanya sama. Apakah cabangnya tertutup?",
+        "choices": [
+          {
+            "label": "Menurut definisi, belum. Syaratnya kalimat yang sama, dan $\\forall x\\,K(x)$ serta $\\forall y\\,K(y)$ adalah dua untai simbol yang berbeda.",
+            "nextId": "t8",
+            "insight": "Tepat, bila kita membaca definisi secara harfiah. Sistem tablo masih bisa menutup cabang ini lewat aturan kuantor di topik berikutnya, tetapi bukan dengan syarat tertutup secara langsung."
+          },
+          {
+            "label": "Ya, sebab keduanya berarti sama.",
+            "nextId": "t8",
+            "insight": "Tablo bekerja dengan bentuk, bukan dengan makna. Syarat tertutup menuntut kalimat yang sama, untai simbol demi untai simbol. Cabang ini memang bisa ditutup, tetapi dengan bantuan aturan kuantor."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Coba tablo untuk $\\mathbb{F}(\\forall x\\,L(x) \\to L(a))$. Dengan aturan penghubung saja, sampai di mana engkau?",
+        "choices": [
+          {
+            "label": "$\\mathbb{F}{\\to}$ memberi $\\mathbb{T}\\forall x\\,L(x)$ dan $\\mathbb{F}L(a)$. Lalu macet: kedua kalimat berbeda, dan tak ada aturan penghubung yang berlaku.",
+            "nextId": "t9",
+            "insight": "Benar. Kalimatnya valid, tetapi aturan penghubung tidak bisa melihat bahwa $L(a)$ adalah salah satu instans dari $\\forall x\\,L(x)$. Cabangnya terbuka sampai aturan $\\mathbb{T}{\\forall}$ menambahkan $\\mathbb{T}L(a)$."
+          },
+          {
+            "label": "Cabangnya langsung tertutup, sebab $L(a)$ dan $\\forall x\\,L(x)$ berbicara tentang hal yang sama.",
+            "nextId": "t9",
+            "insight": "Keduanya kalimat yang berbeda. Syarat tertutup menuntut $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk $\\varphi$ yang sama persis. Di sini kita butuh aturan kuantor."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Jadi apakah aturan penghubung tidak berguna di orde pertama, karena tak bisa membuka kuantor?",
+        "choices": [
+          {
+            "label": "Tetap berguna: ia mengupas semua lapisan penghubung di luar kuantor, dan banyak tablo sudah tertutup hanya dengannya, misalnya setiap instans tautologi.",
+            "nextId": "t10",
+            "insight": "Tepat. Ganti setiap variabel proposisi di sebuah tautologi dengan kalimat orde pertama, dan tablo proposisional tertutupnya tetap tertutup langkah demi langkah. Aturan penghubung adalah separuh perkakas, separuh yang selalu dipakai lebih dulu."
+          },
+          {
+            "label": "Benar, ia hanya berguna untuk logika proposisional.",
+            "nextId": "t10",
+            "insight": "Hampir setiap tablo orde pertama memakai aturan penghubung, biasanya untuk langkah pertamanya. Bahkan contoh tablo yang salah di topik berikutnya, untuk $\\exists x\\,A(x) \\to \\forall x\\,A(x)$, dimulai dengan $\\mathbb{F}{\\to}$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Aturan potong membelah cabang menjadi $\\mathbb{T}\\varphi \\mid \\mathbb{F}\\varphi$. Bolehkah $\\varphi$ di sini kalimat berkuantor, misalnya $\\forall x\\,A(x)$?",
+        "choices": [
+          {
+            "label": "Boleh. $\\varphi$ boleh kalimat apa saja, dan potong tidak diterapkan pada formula apa pun di cabang.",
+            "nextId": "t11",
+            "insight": "Benar. Potong tidak mengurai apa pun, jadi tidak peduli operator utamanya. Ia aman karena di setiap struktur sebuah kalimat entah benar entah salah."
+          },
+          {
+            "label": "Tidak, sebab potong hanya untuk kalimat yang bisa diurai aturan penghubung.",
+            "nextId": "t11",
+            "insight": "Potong tidak mengurai, jadi tidak membutuhkan penghubung. Naskah menyebut $\\varphi$ tanpa batasan, dan di bab ini $\\varphi$ berdiri untuk kalimat apa saja."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Mengapa tanda di tablo orde pertama ditempelkan pada kalimat, bukan pada formula yang boleh punya variabel bebas? Pikirkan aturan potong.",
+        "choices": [
+          {
+            "label": "Sebab kalimat punya nilai kebenaran yang pasti di sebuah struktur, sehingga “benar atau salah” bermakna, dan belahan $\\mathbb{T}\\varphi \\mid \\mathbb{F}\\varphi$ pasti menangkap salah satunya.",
+            "nextId": "t12",
+            "insight": "Tepat, sebagai pengayaan. Formula dengan variabel bebas bisa terpenuhi oleh satu penugasan dan tidak oleh yang lain, jadi “$\\varphi$ benar di $\\mathfrak{M}$” tidak lagi sederhana. Dengan kalimat, setiap struktur memutuskan."
+          },
+          {
+            "label": "Itu hanya kebiasaan penulisan.",
+            "nextId": "t12",
+            "insight": "Ada alasannya. Kalimat benar atau salah di sebuah struktur tanpa bergantung pada penugasan variabel. Itulah yang membuat tanda $\\mathbb{T}$ dan $\\mathbb{F}$, dan aturan potong, bermakna."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang separuh perkakas tablo orde pertama. Delapan aturan penghubung bekerja persis seperti dulu, tetapi hanya pada operator utama. Penghubung yang bersembunyi di dalam cakupan kuantor tidak boleh disentuh. Kalimat berkuantor dan kalimat atomik adalah ujung penguraian: mereka tetap utuh, menunggu pasangan yang bertanda berlawanan untuk menutup cabang, atau menunggu aturan kuantor untuk dibuka. Aturan potong boleh membelah pada kalimat apa saja, karena setiap kalimat pasti benar atau salah di setiap struktur. Dan bila sebuah cabang tetap terbuka padahal kalimatnya valid, itu bukan kegagalan, melainkan undangan ke topik berikutnya. Besok, bila engkau melihat karung yang masih dijahit, tanyakan: apa yang bisa kuketahui sebelum membukanya?"
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Rahma · Ruang Cicip Sempol",
+    "authorHandle": "@rahma_kerakpertama",
+    "authorBio": "Murid penguji cita rasa di koperasi kopi rakyat, dataran tinggi Ijen. Anak penambang belerang. Lagi belajar logika lewat cangkir.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Hari ini aku belajar memeriksa klaim pembeli kopi pakai TABLO. Kata Bu Mah, guruku di ruang cicip: pecah keraknya dulu, karungnya belakangan. Utas soal ATURAN PENGHUBUNG TABLO buat kalimat yang ada “semua” dan “ada”-nya:",
+        "likes": "584",
+        "reposts": "131"
+      },
+      {
+        "index": 2,
+        "text": "1/ Setiap klaim kutulis di kartu, terus dijepit. Jepit KUNING (kayak belerang yang dulu dipikul bapakku) = anggap benar, T. Jepit BIRU (kayak api biru di kawah) = anggap salah, F. Klaimnya harus kalimat utuh, nggak boleh ada “ia” yang menggantung.",
+        "formula": "\\mathbb{T}\\varphi \\qquad \\mathbb{F}\\varphi \\qquad \\varphi \\text{ kalimat}",
+        "likes": "312",
+        "reposts": "58"
+      },
+      {
+        "index": 3,
+        "text": "2/ Kabar baiknya: aturannya SAMA PERSIS kayak tablo proposisional. Tidak: buang, balik warnanya. Dan kuning, atau biru, jika-maka biru: dua cangkir satu baris. Dan biru, atau kuning, jika-maka kuning: gelar baris kedua.",
+        "formula": "\\dfrac{\\mathbb{F}(\\varphi \\land \\psi)}{\\mathbb{F}\\varphi \\mid \\mathbb{F}\\psi} \\qquad \\dfrac{\\mathbb{F}(\\varphi \\to \\psi)}{\\mathbb{T}\\varphi,\\; \\mathbb{F}\\psi}",
+        "likes": "407",
+        "reposts": "88"
+      },
+      {
+        "index": 4,
+        "text": "3/ JEBAKAN yang aku jatuhin tadi pagi: “semua karung kering DAN harum”, dijepit biru. Aku langsung mau belah dua. Salah! Kata paling luarnya SEMUA, bukan DAN. “Dan”-nya ada di dalam. Aturan dipilih dari operator utama, bukan dari kata sambung yang kelihatan.",
+        "formula": "\\forall x\\,(K(x) \\land H(x)) \\;\\;\\text{utama: } \\forall",
+        "likes": "655",
+        "reposts": "176",
+        "reply": {
+          "handle": "@bu_mah_cupper",
+          "displayName": "Bu Mah",
+          "time": "4 jam lalu",
+          "text": "Kerak itu di atas, Nduk. Sendok jangan langsung ke dasar.",
+          "nestedReply": {
+            "handle": "@rahma_kerakpertama",
+            "displayName": "Rahma · Ruang Cicip Sempol",
+            "time": "4 jam lalu",
+            "text": "Iya Bu. Sudah kutempel di papan tulis: JAHITAN TERLUAR DULU."
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Kartu yang dimulai “semua” atau “ada” itu kayak karung yang masih dijahit. Di meja cicip NGGAK dibuka. Diletakkan utuh. Membukanya nanti di meja sortir (= aturan kuantor, topik berikutnya).",
+        "formula": "\\mathbb{T}\\forall x\\,\\varphi(x),\\; \\mathbb{F}\\exists x\\,\\varphi(x),\\; \\ldots \\;\\; \\text{tak punya aturan penghubung}",
+        "likes": "289",
+        "reposts": "51"
+      },
+      {
+        "index": 6,
+        "text": "5/ Yang bikin aku kaget: baris bisa DITUTUP tanpa buka karung. Kalau ada “semua karung dari Blawan kering” jepit kuning dan kartu yang PERSIS SAMA jepit biru di satu baris, cangkirnya langsung ditelungkupkan. Klaim yang sama nggak bisa benar dan salah sekaligus.",
+        "formula": "\\mathbb{T}\\forall x\\,K(x),\\; \\mathbb{F}\\forall x\\,K(x) \\;\\Rightarrow\\; \\otimes",
+        "likes": "521",
+        "reposts": "119"
+      },
+      {
+        "index": 7,
+        "text": "6/ Tapi ada batasnya. Kartu iseng: “kalau semua karung lolos uji, karung tujuh lolos uji”, jepit biru. Hasilnya: “semua lolos” kuning + “karung tujuh lolos” biru. Bunyinya beda, jadi nggak bisa ditutup. Padahal jelas benar! Butuh buka karung dulu.",
+        "formula": "\\mathbb{F}(\\forall x\\,L(x) \\to L(a)) \\;\\leadsto\\; \\mathbb{T}\\forall x\\,L(x),\\; \\mathbb{F}L(a)",
+        "likes": "376",
+        "reposts": "72",
+        "reply": {
+          "handle": "@sahlan_troli_ijen",
+          "displayName": "Pak Sahlan",
+          "time": "3 jam lalu",
+          "text": "Sama kayak tamu tanya “semua jalur aman?”. Bapak harus lihat jalurnya satu-satu, Nak."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus: aturan POTONG. Bu Mah boleh belah baris jadi kuning dan biru buat klaim apa aja, tanpa disuruh kartu, termasuk klaim “semua”. Nggak wajib, tapi praktis buat nyambung pemeriksaan kemarin. Ringkasnya: kerak dulu, karung belakangan. Sekian dari Sempol.",
+        "formula": "\\dfrac{}{\\mathbb{T}\\varphi \\;\\mid\\; \\mathbb{F}\\varphi}\\;\\mathrm{Cut}",
+        "likes": "703",
+        "reposts": "164"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat pendek dari ruang cicip di dataran tinggi Ijen, masing-masing dengan maknanya dalam tablo orde pertama.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Kerak dipecah dari atas, bukan dari dasar cangkir.",
+        "resonance": "Aturan dipilih menurut operator utama sebuah kalimat, yaitu penghubung atau kuantor terluarnya."
+      },
+      {
+        "number": "02",
+        "text": "Kata sambung yang bersembunyi di dalam “semua” bukan urusan sendok.",
+        "resonance": "Pada $\\forall x\\,(\\varphi(x) \\land \\psi(x))$, penghubung $\\land$ berada di dalam cakupan kuantor dan tidak boleh diurai dengan $\\mathbb{T}{\\land}$ atau $\\mathbb{F}{\\land}$."
+      },
+      {
+        "number": "03",
+        "text": "Karung yang masih dijahit tetap karung yang utuh.",
+        "resonance": "Bagi aturan penghubung, kalimat berkuantor sama tertutupnya dengan kalimat atomik: ia tetap di cabang tanpa diurai."
+      },
+      {
+        "number": "04",
+        "text": "Kopinya berganti, cara memecah keraknya tidak.",
+        "resonance": "Delapan aturan penghubung tablo orde pertama sama persis dengan versi proposisional; hanya bahannya yang kini kalimat orde pertama."
+      },
+      {
+        "number": "05",
+        "text": "Dua karung yang sama dengan dua label berlawanan tak perlu dibuka untuk dinyatakan mustahil.",
+        "resonance": "Cabang yang memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ tertutup, juga bila $\\varphi$ berkuantor."
+      },
+      {
+        "number": "06",
+        "text": "Janji diingkari dengan satu cara, tetapi ditepati dengan dua.",
+        "resonance": "$\\mathbb{F}{\\to}$ memanjangkan cabang dengan $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\psi$; $\\mathbb{T}{\\to}$ membelahnya menjadi $\\mathbb{F}\\varphi \\mid \\mathbb{T}\\psi$."
+      },
+      {
+        "number": "07",
+        "text": "Setiap klaim pasti benar atau salah, jadi membelah pada klaim mana pun tak pernah berbohong.",
+        "resonance": "Aturan potong menambahkan $\\mathbb{T}\\varphi \\mid \\mathbb{F}\\varphi$ untuk kalimat apa saja; di setiap struktur salah satu cabangnya tetap mungkin."
+      },
+      {
+        "number": "08",
+        "text": "Ada kebenaran yang tak terlihat dari kerak; untuk melihatnya, karung harus dibuka.",
+        "resonance": "Tablo untuk $\\mathbb{F}(\\forall x\\,L(x) \\to L(a))$ belum tertutup dengan aturan penghubung saja; dibutuhkan aturan kuantor."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Tiga Puluh Tahun Memecah Kerak",
+    "subtitle": "Arus pikiran Bu Mah, penguji cita rasa di Sempol, pada sore ketika muridnya pertama kali menelungkupkan cangkir sendiri",
+    "paragraphs": [
+      "Tiga puluh tahun aku memecah kerak dan tak pernah kupikir itu ada hubungannya dengan sekolah, dulu aku pemetik di Blawan, umur lima belas sudah naik turun lereng dengan keranjang di pinggang, yang dipetik cuma yang merah, yang hijau dibiarkan, itu pelajaran pertamaku, jangan ambil yang belum waktunya, lalu mandor melihat hidungku tajam dan aku dipindah ke gudang, mencium karung, lalu ke ruang cicip, dan sekarang ada anak Pak Sahlan di sebelahku, Rahma, yang menulis segala yang kukatakan di buku bergaris dan menyebutnya aturan, aturan T-dan, aturan F-jika, katanya, aku tertawa, dari dulu memang begitu kalau orang bilang dua hal sekaligus dan kau mau tahu apakah dia bohong, kau tak tahu yang mana yang bohong, ya kau periksa dua-duanya, dua baris, apa susahnya, tapi tadi pagi dia hampir membelah kartu yang salah, “semua karung kering dan harum”, tangannya sudah meraih cangkir kosong, dan aku menahannya, karena kata pertamanya “semua”, dan “semua” itu bukan kerak, itu karung.",
+      "Karung itu yang orang kota tak mengerti, mereka kira kita bisa menjawab apa saja dari meja ini, padahal meja ini cuma bisa memecah kata sambung, “semua karung dari Blawan” itu bicara tentang empat puluh karung di gudang, kau tak bisa tahu dari mencicipi satu cangkir, kau harus buka karungnya satu-satu, dan itu kerja Si Gabah dengan corong bambunya dan mata kamera yang dipasang anak-anak muda koperasi, aku sendiri tak mengerti mesin itu tapi aku mengerti urutannya, kerak dulu, karung belakangan, jangan dicampur, dan anehnya, kadang meja ini cukup, tadi siang Rahma menemukan dua kartu yang persis sama, satu kuning satu biru, “semua karung dari Blawan kering”, dia menoleh ke tumpukan karung seperti mau membuka, dan aku menelungkupkan cangkir, karena tak ada isi gudang mana pun yang bisa membuat satu klaim benar dan salah sekaligus, si pengepul itu cuma bertabrakan dengan omongannya sendiri, dan wajah Rahma waktu itu, seperti orang yang baru lihat api biru pertama kali.",
+      "Sore ini dia menulis kartu sendiri, kartu iseng, kalau semua karung lolos uji maka karung tujuh lolos, dia urai, dua cangkir, lalu diam lama, dan bertanya kenapa baris itu tak bisa ditutup padahal jelas benar, dan aku senang dia bertanya, karena itu pertanyaan yang benar, meja ini tak bisa melihat karung tujuh di dalam karung semua, untuk itu karungnya harus dibuka, besok, di meja sortir, aku ingat bapaknya dulu, Sahlan, memikul dua keranjang belerang turun dari kawah, kuning, berat, dan sekarang dia mendorong troli orang-orang kota yang ingin lihat api biru, kuning dan biru, anaknya memakai dua warna itu untuk jepit kartu, aku yang menyuruh, entah kenapa, mungkin karena di sini dua warna itu yang paling jujur, satu benar, satu salah, dan tak ada yang ketiga, besok pagi kubiarkan dia menggunting benang rami karung pertama, biar dia tahu rasanya, membuka sesuatu yang sudah lama menunggu dibuka."
+    ]
+  },
+  "song": {
+    "title": "Kerak Dulu, Karung Belakangan",
+    "artist": "Kelompok Patrol Lereng Ijen",
+    "album": "Almanak Tablo Orde Pertama · Lagu Kedua",
+    "tempo": "104 BPM · Irama patrol",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/aturan-perakit-tablo-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kabut turun di kebun Blawan,",
+          "Kartu dijepit, kuning dan biru tertahan,",
+          "Anggap ia benar, anggap ia salah,",
+          "Pecah keraknya, jangan gelisah."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-A-A",
+        "lines": [
+          "Kerak dulu, karung belakangan,",
+          "Kata sambung terluar yang dipecahkan,",
+          "“Semua” dan “ada” biar dijahitkan,",
+          "Tunggu besok di meja sortiran."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "“Dan” yang kuning sebaris berdua,",
+          "“Dan” yang biru dibelah dua,",
+          "“Atau” cerminnya di air kolam,",
+          "Janji diingkari satu jalan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Semua karung kering dan harum,",
+          "Jangan dibelah, Nduk, jangan dicium,",
+          "Jahitan luarnya bernama “semua”,",
+          "“Dan” di dalamnya biar di sana."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Dua kartu sama, kuning dan biru,",
+          "Cangkir ditelungkup tanpa membuka,",
+          "Satu sampel dibelah jadi dua baris,",
+          "Benar atau salah, tak mungkin keliru."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Api biru menyala, belerang kuning di bahu,", "Kerak dulu, karung belakangan, esok yang baru."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama patrol, musik arak-arakan malam yang hidup di wilayah tapal kuda Jawa Timur, termasuk Bondowoso, dengan kentongan bambu berbagai ukuran yang dipukul bersahutan, seruling, dan kendang. Bait 1 dibuka satu kentongan kecil sendirian, pelan, seperti ketukan sendok di bibir cangkir. Reff dinyanyikan bersama, dan kentongan besar masuk dengan pola dua bagian: satu pukulan panjang untuk baris yang memanjang, dua pukulan pendek berdampingan untuk baris yang dibelah. Bait 2 menyanyikan aturan-aturan penghubung bergantian antara penyanyi perempuan dan laki-laki. Bait 3 melambat pada jebakan operator utama, dan semua kentongan berhenti pada kata “semua”, seperti tangan yang ditahan sebelum membelah. Bridge hanya diiringi seruling yang terbelah menjadi dua suara, untuk aturan potong. Outro kembali ke satu kentongan dan berhenti pada satu pukulan kering, seperti cangkir yang ditelungkupkan."
+  },
+  "guidedImagery": {
+    "title": "Menunggu Kerak di Ruang Cicip",
+    "intro": "Latihan membayangkan ini mengajakmu duduk di ruang cicip sebuah koperasi kopi di dataran tinggi Ijen dan merasakan sendiri cara mengurai kalimat dari lapisan terluarnya, sambil membiarkan kalimat berkuantor tetap utuh. Duduklah dengan nyaman, tarik napas pelan, dan ikuti setiap langkah tanpa terburu-buru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Kabut di Atas Kebun",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di beranda kayu sebuah koperasi kopi di Sempol, pagi-pagi sekali. Kabut tipis naik dari kebun arabika di lereng. Di kejauhan, di atas punggung gunung, asap putih Kawah Ijen bergerak pelan. Di belakangmu, di ruang cicip, deretan cangkir kaca sudah menunggu di meja panjang.",
+        "sensoryCue": "Rasakan udara dingin di pipimu dan cium aroma biji kopi yang baru disangrai dari dalam ruangan.",
+        "image": "/images/aturan-perakit-tablo-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana mengurai kalimat orde pertama dengan aturan penghubung tablo?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Sendok di Atas Kerak",
+        "durationSeconds": 40,
+        "prompt": "Masuklah dan duduk di depan cangkir pertama. Air panas sudah dituang empat menit lalu, dan permukaan kopinya tertutup kerak bubuk yang padat. Di depan cangkir terjepit sebuah kartu dengan jepit kuning. Angkat sendokmu. Jangan menyelam ke dasar. Sentuh kerak di permukaan, dan pecahkan pelan-pelan. Itulah lapisan terluar.",
+        "sensoryCue": "Dengarkan bunyi kecil kerak yang retak, dan hirup aroma yang naik dari celahnya.",
+        "image": "/images/aturan-perakit-tablo-orde-pertama/section-kerak.webp",
+        "conceptAnchor": "Aturan penghubung hanya berlaku pada operator utama kalimat, lapisan terluarnya."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Karung yang Dibiarkan Dijahit",
+        "durationSeconds": 40,
+        "prompt": "Pandanglah sudut ruangan. Karung-karung goni berisi biji hijau tertumpuk, mulutnya dijahit rapat dengan benang rami. Beberapa kartu di mejamu dimulai dengan kata “semua” atau “ada”. Letakkan kartu-kartu itu di barisnya, utuh, tanpa diurai. Biarkan karungnya tetap dijahit. Belum waktunya dibuka.",
+        "sensoryCue": "Rasakan kasarnya serat goni di ujung jarimu, dan biarkan tanganmu diam di atasnya.",
+        "image": "/images/aturan-perakit-tablo-orde-pertama/section-karung.webp",
+        "conceptAnchor": "Kalimat dengan operator utama $\\forall$ atau $\\exists$ tidak diurai aturan penghubung; ia tetap utuh di cabang."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Satu Sampel, Dua Baris",
+        "durationSeconds": 40,
+        "prompt": "Sekarang bayangkan sekantong sampel di tengah meja. Engkau tak yakin dari mana asalnya. Gelarlah dua baris cangkir dari kantong itu: satu ke kiri dengan jepit kuning, satu ke kanan dengan jepit biru. Tak ada kartu yang menyuruhmu membelah. Tetapi klaim itu pasti benar atau salah, jadi salah satu baris pasti setia pada kenyataan.",
+        "sensoryCue": "Rasakan berat kantong sampel di telapak tanganmu, lalu ringannya ketika isinya dibagi dua.",
+        "image": "/images/aturan-perakit-tablo-orde-pertama/section-potong.webp",
+        "conceptAnchor": "Aturan potong membelah cabang menjadi $\\mathbb{T}\\varphi \\mid \\mathbb{F}\\varphi$ untuk kalimat apa saja."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Cangkir yang Ditelungkupkan",
+        "durationSeconds": 45,
+        "prompt": "Di ujung salah satu baris, engkau menemukan dua kartu yang bunyinya sama persis, satu berjepit kuning dan satu berjepit biru. Tak perlu membuka karung apa pun. Angkat cangkir terakhir di baris itu dan telungkupkan pelan di atas meja. Kemungkinan itu sudah selesai. Lalu tarik napas panjang, dan bayangkan besok pagi, ketika karung-karung dibuka di meja sortir.",
+        "sensoryCue": "Dengar bunyi pelan cangkir kaca menyentuh seng meja, lalu sunyi.",
+        "conceptAnchor": "Cabang yang memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ tertutup, juga bila $\\varphi$ berkuantor."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang sering muncul ketika aturan penghubung tablo dipakai pada kalimat orde pertama, dari arti dasarnya, notasi, jebakan operator utama, sampai hubungannya dengan aturan kuantor dan kesehatan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu aturan penghubung tablo orde pertama?",
+        "answer": "Aturan yang mengambil satu formula bertanda di sebuah cabang, yang operator utamanya $\\lnot$, $\\land$, $\\lor$, atau $\\to$, lalu mengizinkan kita menambahkan formula bertanda yang lebih pendek di ujung cabang itu. Ada dua aturan untuk setiap penghubung, satu untuk tanda $\\mathbb{T}$ dan satu untuk tanda $\\mathbb{F}$. Bedanya dengan versi proposisional hanya bahannya: kalimat orde pertama.",
+        "formula": "\\dfrac{\\mathbb{T}(\\varphi \\land \\psi)}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{T}\\psi\\end{array}} \\qquad \\dfrac{\\mathbb{F}(\\varphi \\land \\psi)}{\\mathbb{F}\\varphi \\mid \\mathbb{F}\\psi}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apakah aturannya berbeda dari tablo proposisional?",
+        "answer": "Tidak. Naskah Open Logic memakai satu berkas yang sama untuk buku logika proposisional dan buku logika orde pertama. Delapan aturan dan aturan potong sama huruf demi huruf. Yang berbeda adalah apa yang boleh menggantikan $\\varphi$ dan $\\psi$: kini kalimat orde pertama, dan tanda dibaca “benar atau salah di suatu struktur”, bukan “di suatu valuasi”."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa formula bertanda di bab ini harus berisi kalimat?",
+        "answer": "Naskah mendefinisikan formula bertanda sebagai pasangan sebuah nilai kebenaran dan sebuah kalimat. Kalimat, formula tanpa variabel bebas, benar atau salah di sebuah struktur tanpa bergantung pada penugasan variabel. Karena itu “mungkin benar” dan “mungkin salah” punya arti yang jelas. Formula dengan variabel bebas, seperti $P(x)$, tidak punya nilai kebenaran tunggal di sebuah struktur."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Aturan mana yang memanjangkan cabang dan mana yang membelahnya?",
+        "answer": "Lima memanjang: $\\mathbb{T}{\\lnot}$, $\\mathbb{F}{\\lnot}$, $\\mathbb{T}{\\land}$, $\\mathbb{F}{\\lor}$, $\\mathbb{F}{\\to}$. Tiga membelah: $\\mathbb{F}{\\land}$, $\\mathbb{T}{\\lor}$, $\\mathbb{T}{\\to}$. Aturan membelah tepat ketika formula bertanda itu bisa terjadi dengan dua cara. Pembagian ini sama dengan di tablo proposisional.",
+        "formula": "\\underbrace{\\mathbb{T}{\\lnot}, \\mathbb{F}{\\lnot}, \\mathbb{T}{\\land}, \\mathbb{F}{\\lor}, \\mathbb{F}{\\to}}_{\\text{memanjang}} \\quad \\underbrace{\\mathbb{F}{\\land}, \\mathbb{T}{\\lor}, \\mathbb{T}{\\to}}_{\\text{membelah}}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\mathbb{T}{\\land}$ dan $\\mathbb{F}{\\to}$?",
+        "answer": "Tanda lebih dulu, lalu penghubung: $\\mathbb{T}{\\land}$ adalah aturan untuk konjungsi bertanda $\\mathbb{T}$, $\\mathbb{F}{\\to}$ aturan untuk kondisional bertanda $\\mathbb{F}$. Situs ini memakai urutan itu di semua topik tablo. Naskah cetak Open Logic menulisnya dengan penghubung lebih dahulu, misalnya $\\land\\mathbb{T}$."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti garis tegak di bawah garis aturan?",
+        "answer": "Garis tegak memisahkan dua cabang baru. $\\mathbb{F}\\varphi \\mid \\mathbb{F}\\psi$ berarti cabang dibelah: cabang kiri mendapat $\\mathbb{F}\\varphi$, cabang kanan $\\mathbb{F}\\psi$. Hasil yang ditulis bersusun tanpa garis tegak ditambahkan berurutan di cabang yang sama.",
+        "formula": "\\dfrac{\\mathbb{T}(\\varphi \\to \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{T}\\psi}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menuliskan sebuah tablo orde pertama baris demi baris?",
+        "answer": "Seperti di tablo proposisional: setiap baris diberi nomor, formula bertandanya, dan pembenarannya, yaitu “asumsi” atau nama aturan beserta nomor baris yang diurai. Belahan ditulis dengan garis tegak, dan cabang tertutup diberi tanda $\\otimes$. Kalimat berkuantor ditulis utuh di barisnya.",
+        "formula": "\\begin{array}{lll} 1. & \\mathbb{F}(\\forall x\\,P(x) \\to P(a)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\forall x\\,P(x) & \\mathbb{F}{\\to}\\;1 \\\\ 3. & \\mathbb{F}P(a) & \\mathbb{F}{\\to}\\;1 \\end{array}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah $\\mathbb{T}{\\land}$ dipakai pada $\\mathbb{T}\\forall x\\,(P(x) \\land Q(x))$?",
+        "answer": "Tidak. Operator utama kalimat itu $\\forall$, bukan $\\land$. Konjungsinya berada di dalam cakupan kuantor. Aturan penghubung hanya berlaku pada operator utama. Lagi pula, hasilnya, $P(x)$ dan $Q(x)$, mengandung variabel bebas, jadi bukan kalimat. Untuk kalimat ini dibutuhkan aturan $\\mathbb{T}{\\forall}$ lebih dulu, di topik berikutnya."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apa beda $\\mathbb{T}\\lnot\\exists x\\,P(x)$ dan $\\mathbb{T}\\exists x\\,\\lnot P(x)$?",
+        "answer": "Yang pertama berawal negasi, jadi $\\mathbb{T}{\\lnot}$ berlaku dan memberi $\\mathbb{F}\\exists x\\,P(x)$: tidak ada yang memenuhi $P$. Yang kedua berawal kuantor eksistensial, jadi tak ada aturan penghubung yang berlaku: ada sesuatu yang tidak memenuhi $P$. Kedua kalimat itu tidak setara, dan diurai dengan aturan yang berbeda."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bagaimana kalau $\\forall x\\,P(x) \\to Q(a)$? Apakah operator utamanya $\\forall$?",
+        "answer": "Bukan. Menurut konvensi kurung yang biasa, kuantor mengikat paling erat, jadi kalimat itu dibaca $(\\forall x\\,P(x)) \\to Q(a)$. Operator utamanya $\\to$, dan $\\mathbb{T}{\\to}$ atau $\\mathbb{F}{\\to}$ berlaku. Bila yang dimaksud $\\forall x\\,(P(x) \\to Q(a))$, kurungnya harus ditulis, dan operator utamanya menjadi $\\forall$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathbb{T}\\forall x\\,P(x)$ dan $\\mathbb{F}\\forall y\\,P(y)$ menutup cabang?",
+        "answer": "Menurut definisi, tidak langsung. Syarat tertutup menuntut $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk kalimat yang sama, dan $\\forall x\\,P(x)$ serta $\\forall y\\,P(y)$ adalah dua untai simbol berbeda walau maknanya sama. Cabang ini bisa ditutup dengan aturan kuantor: $\\mathbb{F}{\\forall}$ memberi $\\mathbb{F}P(a)$ untuk konstanta segar $a$, lalu $\\mathbb{T}{\\forall}$ memberi $\\mathbb{T}P(a)$."
+      },
+      {
+        "id": "faq-12",
+        "category": "Analogi",
+        "question": "Mengapa memecah kerak kopi menjadi analogi aturan penghubung?",
+        "answer": "Dalam cupping, kerak bubuk di permukaan cangkir dipecah dengan sendok dari atas, bukan dengan menyelam ke dasar. Aturan penghubung juga hanya menyentuh lapisan terluar kalimat, operator utamanya. Apa yang ada di bawah, termasuk kuantor dan penghubung di dalam cakupannya, tidak disentuh oleh aturan itu."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Mengapa kalimat berkuantor diibaratkan karung yang masih dijahit?",
+        "answer": "Klaim “semua karung kering” atau “ada karung yang basah” hanya bisa diperiksa dengan membuka karung-karung di gudang, satu per satu. Di meja cicip, klaim itu diletakkan utuh. Begitu pula di tablo: aturan penghubung tidak membuka kalimat berkuantor. Kalimat itu tetap di cabang sampai ditutup pasangannya atau dibuka aturan kuantor."
+      },
+      {
+        "id": "faq-14",
+        "category": "Lanjutan",
+        "question": "Bisakah sebuah tablo orde pertama tertutup hanya dengan aturan penghubung?",
+        "answer": "Bisa. Cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk kalimat apa saja, termasuk kalimat berkuantor. Misalnya tablo untuk $\\mathbb{T}(\\forall x\\,P(x) \\land \\lnot\\forall x\\,P(x))$ tertutup sesudah $\\mathbb{T}{\\land}$ dan $\\mathbb{T}{\\lnot}$. Pengayaan: setiap instans substitusi tautologi punya tablo tertutup yang hanya memakai aturan penghubung.",
+        "formula": "\\mathbb{T}\\forall x\\,P(x),\\; \\mathbb{F}\\forall x\\,P(x) \\;\\Rightarrow\\; \\otimes"
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa tablo untuk $\\forall x\\,P(x) \\to P(a)$ tidak tertutup di topik ini?",
+        "answer": "Sesudah $\\mathbb{F}{\\to}$, cabangnya memuat $\\mathbb{T}\\forall x\\,P(x)$ dan $\\mathbb{F}P(a)$. Keduanya kalimat berbeda, dan tak ada aturan penghubung yang berlaku pada keduanya. Kalimat itu valid, tetapi untuk menutup cabang kita perlu aturan $\\mathbb{T}{\\forall}$ di topik berikutnya, yang menambahkan $\\mathbb{T}P(a)$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apa itu aturan potong, dan bolehkah dipakai pada kalimat berkuantor?",
+        "answer": "Aturan potong (Cut) tidak punya premis. Ia membelah cabang mana saja menjadi $\\mathbb{T}\\varphi \\mid \\mathbb{F}\\varphi$ untuk kalimat $\\varphi$ apa saja, termasuk kalimat berkuantor. Menurut naskah, potong tidak diterapkan “pada” formula bertanda sebelumnya. Ia tidak perlu, tetapi memudahkan penggabungan tablo.",
+        "formula": "\\dfrac{}{\\mathbb{T}\\varphi \\;\\mid\\; \\mathbb{F}\\varphi}\\;\\mathrm{Cut}"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Kalau potong tidak perlu, mengapa ada?",
+        "answer": "Naskah menyatakan bahwa setiap himpunan formula bertanda yang punya tablo tertutup juga punya tablo tertutup tanpa potong. Tetapi potong membuat penggabungan tablo mudah: dua tablo tertutup yang sudah ada bisa ditempel di dua cabang hasil potong. Topik Gagasan Teori Bukti memakainya, misalnya untuk menunjukkan bahwa dari $\\Gamma \\vdash \\varphi$ dan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$ diperoleh $\\Gamma \\cup \\Delta \\vdash \\psi$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa aturan-aturan ini benar untuk struktur orde pertama?",
+        "answer": "Pengayaan. Untuk kalimat, keterpenuhan di sebuah struktur $\\mathfrak{M}$ mengikuti tabel kebenaran penghubung: $\\mathfrak{M} \\vDash \\varphi \\land \\psi$ tepat bila $\\mathfrak{M} \\vDash \\varphi$ dan $\\mathfrak{M} \\vDash \\psi$, dan seterusnya. Akibatnya, untuk setiap aturan penghubung, $\\mathfrak{M}$ sesuai dengan premisnya tepat bila $\\mathfrak{M}$ sesuai dengan semua formula di paling sedikit satu cabang hasil. Inilah inti bukti kesehatan (soundness) tablo.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi \\lor \\psi \\iff \\mathfrak{M} \\vDash \\varphi \\text{ atau } \\mathfrak{M} \\vDash \\psi"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana dengan $\\leftrightarrow$, $\\bot$, dan $\\top$?",
+        "answer": "Naskah bagian ini tidak memberi aturan untuk $\\leftrightarrow$. Cara aman: tulis $\\varphi \\leftrightarrow \\psi$ sebagai $(\\varphi \\to \\psi) \\land (\\psi \\to \\varphi)$. Konstanta $\\bot$ dan $\\top$ juga tidak punya aturan; dalam versi naskah yang dipakai situs ini, cabang yang memuat $\\mathbb{T}\\bot$ atau $\\mathbb{F}\\top$ langsung tertutup."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Siapa yang memperkenalkan tablo bertanda?",
+        "answer": "Pengayaan sejarah. Gagasan tablo semantik dikembangkan secara terpisah oleh Evert W. Beth dan Jaakko Hintikka pada pertengahan 1950-an. Bentuk tablo analitik dengan formula bertanda, yang dipakai naskah ini, dipopulerkan oleh Raymond Smullyan dalam bukunya First-Order Logic (1968). Bentuk Smullyan bekerja sama baiknya untuk logika proposisional dan orde pertama, karena aturan penghubungnya sama."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang aturan penghubung tablo: aturan untuk negasi, konjungsi, disjungsi, dan kondisional, masing-masing untuk tanda $\\mathbb{T}$ dan $\\mathbb{F}$, serta aturan potong dan penjelasan naskah tentangnya. Bab aslinya dari buku Open Logic, bab Tableaux, versi orde pertama. Sesudahnya ada catatan tambahan yang ditandai: konteks dari topik sebelumnya, apa yang berubah ketika bahannya kalimat orde pertama, operator utama dan cakupan kuantor, kalimat berkuantor sebagai ujung penguraian, alasan setiap aturan lewat struktur, contoh, batas aturan penghubung, latihan, sejarah singkat, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Aturan Penghubung",
+        "body": "Bagian ini memberi aturan-aturan inferensi tablo untuk penghubung $\\lnot$, $\\land$, $\\lor$, dan $\\to$. Untuk setiap penghubung utama ada dua aturan: satu untuk formula bertanda $\\mathbb{T}$ dan satu untuk formula bertanda $\\mathbb{F}$. Hasil yang ditulis bersusun ditambahkan berurutan di cabang yang sama; hasil yang dipisah garis tegak membelah cabang. Di bab orde pertama, huruf $\\varphi$ dan $\\psi$ berdiri untuk kalimat."
+      },
+      {
+        "kind": "defn",
+        "title": "Aturan untuk ¬",
+        "body": "Dari $\\mathbb{T}\\lnot\\varphi$ diperoleh $\\mathbb{F}\\varphi$ (aturan $\\mathbb{T}{\\lnot}$). Dari $\\mathbb{F}\\lnot\\varphi$ diperoleh $\\mathbb{T}\\varphi$ (aturan $\\mathbb{F}{\\lnot}$).",
+        "formula": "\\dfrac{\\mathbb{T}\\lnot\\varphi}{\\mathbb{F}\\varphi} \\; \\mathbb{T}{\\lnot} \\qquad\\qquad \\dfrac{\\mathbb{F}\\lnot\\varphi}{\\mathbb{T}\\varphi} \\; \\mathbb{F}{\\lnot}"
+      },
+      {
+        "kind": "defn",
+        "title": "Aturan untuk ∧",
+        "body": "Dari $\\mathbb{T}(\\varphi \\land \\psi)$ diperoleh $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$, berurutan di cabang yang sama (aturan $\\mathbb{T}{\\land}$). Dari $\\mathbb{F}(\\varphi \\land \\psi)$ cabangnya dibelah menjadi $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$ (aturan $\\mathbb{F}{\\land}$).",
+        "formula": "\\dfrac{\\mathbb{T}(\\varphi \\land \\psi)}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{T}\\psi\\end{array}} \\; \\mathbb{T}{\\land} \\qquad\\qquad \\dfrac{\\mathbb{F}(\\varphi \\land \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{F}\\psi} \\; \\mathbb{F}{\\land}"
+      },
+      {
+        "kind": "defn",
+        "title": "Aturan untuk ∨",
+        "body": "Dari $\\mathbb{T}(\\varphi \\lor \\psi)$ cabangnya dibelah menjadi $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$ (aturan $\\mathbb{T}{\\lor}$). Dari $\\mathbb{F}(\\varphi \\lor \\psi)$ diperoleh $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$, berurutan di cabang yang sama (aturan $\\mathbb{F}{\\lor}$).",
+        "formula": "\\dfrac{\\mathbb{T}(\\varphi \\lor \\psi)}{\\mathbb{T}\\varphi \\;\\mid\\; \\mathbb{T}\\psi} \\; \\mathbb{T}{\\lor} \\qquad\\qquad \\dfrac{\\mathbb{F}(\\varphi \\lor \\psi)}{\\begin{array}{c}\\mathbb{F}\\varphi \\\\ \\mathbb{F}\\psi\\end{array}} \\; \\mathbb{F}{\\lor}"
+      },
+      {
+        "kind": "defn",
+        "title": "Aturan untuk →",
+        "body": "Dari $\\mathbb{T}(\\varphi \\to \\psi)$ cabangnya dibelah menjadi $\\mathbb{F}\\varphi$ dan $\\mathbb{T}\\psi$ (aturan $\\mathbb{T}{\\to}$). Dari $\\mathbb{F}(\\varphi \\to \\psi)$ diperoleh $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\psi$, berurutan di cabang yang sama (aturan $\\mathbb{F}{\\to}$).",
+        "formula": "\\dfrac{\\mathbb{T}(\\varphi \\to \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{T}\\psi} \\; \\mathbb{T}{\\to} \\qquad\\qquad \\dfrac{\\mathbb{F}(\\varphi \\to \\psi)}{\\begin{array}{c}\\mathbb{T}\\varphi \\\\ \\mathbb{F}\\psi\\end{array}} \\; \\mathbb{F}{\\to}"
+      },
+      {
+        "kind": "defn",
+        "title": "Aturan Potong",
+        "body": "Tanpa premis, sebuah cabang boleh dibelah menjadi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ (aturan potong, dalam naskah Cut).",
+        "formula": "\\dfrac{}{\\mathbb{T}\\varphi \\;\\mid\\; \\mathbb{F}\\varphi} \\; \\mathrm{Cut}"
+      },
+      {
+        "kind": "explain",
+        "title": "Tentang Aturan Potong",
+        "body": "Aturan potong tidak diterapkan “pada” sebuah formula bertanda sebelumnya; sebaliknya, aturan ini mengizinkan setiap cabang dalam sebuah tablo dibelah dua, satu cabang memuat $\\mathbb{T}\\varphi$, cabang lainnya $\\mathbb{F}\\varphi$. Aturan ini tidak perlu, sebab setiap himpunan formula bertanda yang punya tablo tertutup juga punya tablo tertutup yang tidak memakai potong, tetapi aturan ini memungkinkan kita menggabungkan tablo-tablo dengan cara yang nyaman."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Nama Aturan",
+        "body": "Di situs ini nama aturan ditulis tanda lalu penghubung: $\\mathbb{T}{\\land}$, $\\mathbb{F}{\\to}$, dan seterusnya, sama dengan topik-topik tablo lain dan Pohon Kemahiran bab ini. Naskah cetak Open Logic menulisnya dengan penghubung lebih dahulu, misalnya $\\land\\mathbb{T}$ dan $\\to\\mathbb{F}$. Tanda $\\mathbb{T}$ dan $\\mathbb{F}$ berasal dari kata Inggris true dan false; di cerita kita, jepit kuning belerang dan jepit biru api.",
+        "formula": "\\mathbb{T}{\\land} \\;\\equiv\\; \\land\\mathbb{T}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Konteks: Dari Topik Aturan dan Tablo Orde Pertama",
+        "body": "Topik sebelumnya menjelaskan bahwa tablo adalah survei sistematis tentang cara-cara yang mungkin bagi sebuah kalimat untuk benar atau salah di sebuah struktur. Bahan dasarnya formula bertanda: sebuah kalimat beserta tanda $\\mathbb{T}$ atau $\\mathbb{F}$. Setiap formula bertanda di pohon adalah asumsi di puncak, atau diperoleh dari formula bertanda di atasnya lewat aturan. Ada dua aturan untuk setiap operator utama yang mungkin, satu untuk tiap tanda. Sebuah cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$. Tablo tertutup untuk $\\varphi$ adalah tablo tertutup dengan asumsi tunggal $\\mathbb{F}\\varphi$; bila ada, $\\varphi$ benar di setiap struktur."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kalimat Masuk, Kalimat Keluar",
+        "body": "Di luar naskah bagian ini. Karena formula bertanda di tablo orde pertama selalu berisi kalimat, perlu dicek bahwa aturan penghubung tidak pernah menghasilkan formula dengan variabel bebas. Memang tidak: variabel bebas $\\lnot\\varphi$ sama dengan variabel bebas $\\varphi$, dan variabel bebas $\\varphi \\land \\psi$, $\\varphi \\lor \\psi$, $\\varphi \\to \\psi$ adalah gabungan variabel bebas $\\varphi$ dan $\\psi$. Jadi bila premisnya kalimat, hasilnya juga kalimat. Aturan kuantor tidak semudah itu: membuang $\\forall x$ meninggalkan $x$ bebas, sehingga $x$ harus diganti term tertutup.",
+        "formula": "\\mathrm{FV}(\\varphi \\to \\psi) = \\mathrm{FV}(\\varphi) \\cup \\mathrm{FV}(\\psi)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Operator Utama dan Cakupan Kuantor",
+        "body": "Aturan dipilih menurut tanda dan operator utama kalimat, yaitu penghubung atau kuantor yang diterapkan paling akhir ketika kalimat itu dibangun. Pada $\\forall x\\,(P(x) \\land Q(x))$ operator utamanya $\\forall$; konjungsinya berada di dalam cakupan kuantor dan tidak boleh diurai dengan $\\mathbb{T}{\\land}$ atau $\\mathbb{F}{\\land}$. Pada $\\forall x\\,P(x) \\land Q(a)$, yang dibaca $(\\forall x\\,P(x)) \\land Q(a)$, operator utamanya $\\land$. Begitu pula $\\lnot\\forall x\\,P(x)$ berawal negasi, sedangkan $\\forall x\\,\\lnot P(x)$ berawal kuantor.",
+        "formula": "\\lnot\\forall x\\,P(x) \\;\\;(\\text{utama } \\lnot) \\qquad \\forall x\\,\\lnot P(x) \\;\\;(\\text{utama } \\forall)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Ujung Penguraian Aturan Penghubung",
+        "body": "Di tablo proposisional, penguraian berhenti pada variabel proposisi. Di tablo orde pertama yang hanya memakai aturan penghubung, penguraian berhenti pada dua jenis kalimat: kalimat atomik seperti $P(a)$ dan $R(a,b)$, dan kalimat berkuantor seperti $\\forall x\\,\\varphi(x)$ dan $\\exists x\\,\\varphi(x)$, bertanda apa pun. Kalimat-kalimat ini tidak dibuang. Ia tetap di cabang, menunggu pasangan bertanda berlawanan untuk menutup cabang, atau menunggu aturan kuantor di topik berikutnya.",
+        "formula": "\\mathbb{T}P(a),\\; \\mathbb{F}P(a),\\; \\mathbb{T}\\forall x\\,\\varphi(x),\\; \\mathbb{F}\\forall x\\,\\varphi(x),\\; \\mathbb{T}\\exists x\\,\\varphi(x),\\; \\mathbb{F}\\exists x\\,\\varphi(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Menutup Cabang dengan Kalimat Berkuantor",
+        "body": "Syarat tertutup tidak melihat ke dalam kalimat. Cabang yang memuat $\\mathbb{T}\\forall x\\,P(x)$ dan $\\mathbb{F}\\forall x\\,P(x)$ tertutup tanpa membuka kuantornya. Syaratnya kalimat yang sama persis: $\\mathbb{T}\\forall x\\,P(x)$ dan $\\mathbb{F}\\forall y\\,P(y)$ tidak langsung menutup cabang, walau keduanya bisa ditutup lewat aturan kuantor."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Setiap Aturan Setia pada Struktur",
+        "body": "Di luar naskah bagian ini. Katakan struktur $\\mathfrak{M}$ sesuai dengan $\\mathbb{T}\\varphi$ bila $\\mathfrak{M} \\vDash \\varphi$, dan sesuai dengan $\\mathbb{F}\\varphi$ bila $\\mathfrak{M} \\nvDash \\varphi$. Untuk kalimat, keterpenuhan di $\\mathfrak{M}$ mengikuti tabel kebenaran: $\\mathfrak{M} \\vDash \\lnot\\varphi$ tepat bila $\\mathfrak{M} \\nvDash \\varphi$, $\\mathfrak{M} \\vDash \\varphi \\land \\psi$ tepat bila keduanya, dan seterusnya. Akibatnya, untuk setiap aturan penghubung, $\\mathfrak{M}$ sesuai dengan premisnya tepat bila $\\mathfrak{M}$ sesuai dengan semua formula di paling sedikit satu cabang hasil. Untuk potong, setiap $\\mathfrak{M}$ sesuai dengan $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$. Sifat ini dipakai di topik Kesehatan bab ini.",
+        "formula": "\\mathfrak{M} \\nvDash \\varphi \\land \\psi \\iff \\mathfrak{M} \\nvDash \\varphi \\text{ atau } \\mathfrak{M} \\nvDash \\psi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: ↔, ⊥, dan ⊤",
+        "body": "Naskah bagian ini tidak memberi aturan untuk $\\leftrightarrow$. Cara aman adalah menulis $\\varphi \\leftrightarrow \\psi$ sebagai $(\\varphi \\to \\psi) \\land (\\psi \\to \\varphi)$. Konstanta $\\bot$ dan $\\top$ tidak punya aturan penghubung; dalam versi naskah yang dipakai situs ini, syarat tertutup diperluas sehingga cabang yang memuat $\\mathbb{T}\\bot$ atau $\\mathbb{F}\\top$ juga tertutup.",
+        "formula": "\\varphi \\leftrightarrow \\psi \\;\\leadsto\\; (\\varphi \\to \\psi) \\land (\\psi \\to \\varphi)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Tablo untuk T(∀x P(x) ∧ ¬∀x P(x))",
+        "body": "Contoh naskah di topik Bentuk Tablo memakai asumsi $\\mathbb{T}(\\varphi \\land \\lnot\\varphi)$; di sini $\\varphi$ adalah kalimat berkuantor $\\forall x\\,P(x)$. Aturan $\\mathbb{T}{\\land}$ pada baris 1 memberi $\\mathbb{T}\\forall x\\,P(x)$ dan $\\mathbb{T}\\lnot\\forall x\\,P(x)$. Dari keduanya, hanya baris 3 yang bisa diurai aturan penghubung; $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}\\forall x\\,P(x)$. Cabang tunggalnya memuat $\\mathbb{T}\\forall x\\,P(x)$ dan $\\mathbb{F}\\forall x\\,P(x)$, jadi tablonya tertutup tanpa membuka kuantor.",
+        "formula": "\\begin{array}{lll} 1. & \\mathbb{T}(\\forall x\\,P(x) \\land \\lnot\\forall x\\,P(x)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\forall x\\,P(x) & \\mathbb{T}{\\land}\\;1 \\\\ 3. & \\mathbb{T}\\lnot\\forall x\\,P(x) & \\mathbb{T}{\\land}\\;1 \\\\ 4. & \\mathbb{F}\\forall x\\,P(x) & \\mathbb{T}{\\lnot}\\;3 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Belahan dengan Kalimat Berkuantor",
+        "body": "Contoh di luar naskah bagian ini. Asumsi $\\mathbb{F}((\\forall x\\,P(x) \\lor \\exists y\\,Q(y)) \\to (\\exists y\\,Q(y) \\lor \\forall x\\,P(x)))$. $\\mathbb{F}{\\to}$ memberi baris 2 dan 3. $\\mathbb{F}{\\lor}$ pada baris 3 memberi $\\mathbb{F}\\exists y\\,Q(y)$ dan $\\mathbb{F}\\forall x\\,P(x)$. $\\mathbb{T}{\\lor}$ pada baris 2 membelah cabang. Cabang kiri tertutup oleh baris 5, cabang kanan oleh baris 4.",
+        "formula": "\\begin{array}{lll} 1. & \\mathbb{F}((\\forall x\\,P(x) \\lor \\exists y\\,Q(y)) \\to (\\exists y\\,Q(y) \\lor \\forall x\\,P(x))) & \\text{asumsi} \\\\ 2. & \\mathbb{T}(\\forall x\\,P(x) \\lor \\exists y\\,Q(y)) & \\mathbb{F}{\\to}\\;1 \\\\ 3. & \\mathbb{F}(\\exists y\\,Q(y) \\lor \\forall x\\,P(x)) & \\mathbb{F}{\\to}\\;1 \\\\ 4. & \\mathbb{F}\\exists y\\,Q(y) & \\mathbb{F}{\\lor}\\;3 \\\\ 5. & \\mathbb{F}\\forall x\\,P(x) & \\mathbb{F}{\\lor}\\;3 \\\\ 6. & \\mathbb{T}\\forall x\\,P(x) \\;\\otimes \\;\\mid\\; \\mathbb{T}\\exists y\\,Q(y) \\;\\otimes & \\mathbb{T}{\\lor}\\;2 \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Valid tetapi Belum Tertutup",
+        "body": "Di luar naskah bagian ini. Kalimat $\\forall x\\,P(x) \\to P(a)$ valid. Tablo untuk $\\mathbb{F}(\\forall x\\,P(x) \\to P(a))$ dengan aturan penghubung saja berhenti sesudah $\\mathbb{F}{\\to}$: cabangnya memuat $\\mathbb{T}\\forall x\\,P(x)$ dan $\\mathbb{F}P(a)$, dua kalimat berbeda, dan tak ada aturan penghubung yang berlaku. Cabangnya terbuka. Aturan $\\mathbb{T}{\\forall}$ di topik berikutnya menambahkan $\\mathbb{T}P(a)$ dan menutupnya. Aturan penghubung baru separuh perkakas tablo orde pertama.",
+        "formula": "\\mathbb{F}(\\forall x\\,P(x) \\to P(a)) \\;\\xrightarrow{\\mathbb{F}{\\to}}\\; \\mathbb{T}\\forall x\\,P(x),\\; \\mathbb{F}P(a) \\quad (\\text{terbuka})"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pratinjau: Langkah Pertama Contoh Naskah Berikutnya",
+        "body": "Dari topik Aturan Kuantor. Naskah memperlihatkan mengapa syarat variabel eigen diperlukan dengan sebuah tablo yang keliru untuk $\\exists x\\,A(x) \\to \\forall x\\,A(x)$, kalimat yang tidak valid. Langkah pertamanya adalah aturan penghubung: $\\mathbb{F}{\\to}$ pada asumsi memberi $\\mathbb{T}\\exists x\\,A(x)$ dan $\\mathbb{F}\\forall x\\,A(x)$. Langkah-langkah sesudahnya memakai aturan kuantor, dan di sanalah kesalahannya: konstanta yang sama dipakai dua kali sebagai variabel eigen. Hampir setiap tablo orde pertama dimulai dengan mengupas penghubung seperti ini.",
+        "formula": "\\mathbb{F}(\\exists x\\,A(x) \\to \\forall x\\,A(x)) \\;\\xrightarrow{\\mathbb{F}{\\to}}\\; \\mathbb{T}\\exists x\\,A(x),\\; \\mathbb{F}\\forall x\\,A(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Tautologi Berbaju Kuantor",
+        "body": "Di luar naskah. Ambil tablo proposisional tertutup untuk sebuah tautologi, lalu ganti setiap variabel proposisi secara seragam di seluruh tablo dengan sebuah kalimat orde pertama. Setiap langkah tetap penerapan aturan penghubung yang sah, karena aturan hanya melihat penghubung terluar, dan setiap pasangan penutup tetap pasangan penutup. Jadi setiap instans substitusi tautologi punya tablo tertutup yang hanya memakai aturan penghubung. Misalnya, dari $(p_0 \\land p_1) \\to p_0$ diperoleh $(\\forall x\\,P(x) \\land \\exists y\\,Q(y)) \\to \\forall x\\,P(x)$.",
+        "formula": "(p_0 \\land p_1) \\to p_0 \\;\\leadsto\\; (\\forall x\\,P(x) \\land \\exists y\\,Q(y)) \\to \\forall x\\,P(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Tautan: Potong untuk Menyambung Tablo",
+        "body": "Topik Gagasan Teori Bukti bab ini memakai potong seperti yang dijanjikan naskah. Misalkan ada tablo tertutup untuk $\\mathbb{F}\\varphi$ bersama kalimat-kalimat $\\Gamma$ yang bertanda $\\mathbb{T}$, dan tablo tertutup untuk $\\mathbb{F}\\psi$ bersama $\\mathbb{T}\\varphi$ dan kalimat-kalimat $\\Delta$ yang bertanda $\\mathbb{T}$. Mulai dari $\\mathbb{F}\\psi$ dan semua kalimat $\\Gamma$ dan $\\Delta$ bertanda $\\mathbb{T}$, lalu potong pada $\\varphi$. Di cabang $\\mathbb{T}\\varphi$ tempelkan tablo kedua; di cabang $\\mathbb{F}\\varphi$ tempelkan tablo pertama. Hasilnya tablo tertutup yang menunjukkan $\\Gamma \\cup \\Delta \\vdash \\psi$. Di orde pertama, $\\varphi$ boleh berkuantor.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\text{ dan }\\; \\{\\varphi\\} \\cup \\Delta \\vdash \\psi \\;\\Longrightarrow\\; \\Gamma \\cup \\Delta \\vdash \\psi"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Temukan Operator Utama",
+        "body": "Latihan di luar naskah. Untuk setiap formula bertanda, sebutkan operator utamanya dan aturan penghubung yang berlaku, atau katakan tidak ada: (a) $\\mathbb{F}\\lnot\\exists x\\,P(x)$, (b) $\\mathbb{F}\\forall x\\,(P(x) \\to Q(x))$, (c) $\\mathbb{T}(\\forall x\\,P(x) \\to Q(a))$, (d) $\\mathbb{T}\\exists x\\,P(x) \\land \\lnot Q(b)$.\nJawaban: (a) operator utama $\\lnot$; $\\mathbb{F}{\\lnot}$ memberi $\\mathbb{T}\\exists x\\,P(x)$. (b) operator utama $\\forall$; tidak ada aturan penghubung. (c) operator utama $\\to$; $\\mathbb{T}{\\to}$ membelah menjadi $\\mathbb{F}\\forall x\\,P(x) \\mid \\mathbb{T}Q(a)$. (d) dibaca $\\mathbb{T}(\\exists x\\,P(x) \\land \\lnot Q(b))$, operator utama $\\land$; $\\mathbb{T}{\\land}$ memberi $\\mathbb{T}\\exists x\\,P(x)$ dan $\\mathbb{T}\\lnot Q(b)$, lalu $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}Q(b)$.",
+        "formula": "\\mathbb{F}\\lnot\\exists x\\,P(x), \\quad \\mathbb{F}\\forall x\\,(P(x) \\to Q(x)), \\quad \\mathbb{T}(\\forall x\\,P(x) \\to Q(a)), \\quad \\mathbb{T}(\\exists x\\,P(x) \\land \\lnot Q(b))"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: De Morgan dengan Kalimat Berkuantor",
+        "body": "Latihan di luar naskah. Tunjukkan bahwa ada tablo tertutup untuk $\\lnot(\\forall x\\,P(x) \\land \\exists x\\,Q(x)) \\to (\\lnot\\forall x\\,P(x) \\lor \\lnot\\exists x\\,Q(x))$, hanya dengan aturan penghubung.\nJawaban: mulai dari $\\mathbb{F}$ seluruh kalimat. $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}\\lnot(\\forall x\\,P(x) \\land \\exists x\\,Q(x))$ dan $\\mathbb{F}(\\lnot\\forall x\\,P(x) \\lor \\lnot\\exists x\\,Q(x))$. $\\mathbb{F}{\\lor}$ memberi $\\mathbb{F}\\lnot\\forall x\\,P(x)$ dan $\\mathbb{F}\\lnot\\exists x\\,Q(x)$. Dua kali $\\mathbb{F}{\\lnot}$ memberi $\\mathbb{T}\\forall x\\,P(x)$ dan $\\mathbb{T}\\exists x\\,Q(x)$. $\\mathbb{T}{\\lnot}$ memberi $\\mathbb{F}(\\forall x\\,P(x) \\land \\exists x\\,Q(x))$, lalu $\\mathbb{F}{\\land}$ membelah menjadi $\\mathbb{F}\\forall x\\,P(x) \\mid \\mathbb{F}\\exists x\\,Q(x)$. Cabang kiri bertentangan dengan $\\mathbb{T}\\forall x\\,P(x)$, cabang kanan dengan $\\mathbb{T}\\exists x\\,Q(x)$. Tak ada kuantor yang dibuka.",
+        "formula": "\\mathbb{F}\\big(\\lnot(\\forall x\\,P(x) \\land \\exists x\\,Q(x)) \\to (\\lnot\\forall x\\,P(x) \\lor \\lnot\\exists x\\,Q(x))\\big) \\;\\leadsto\\; \\cdots \\;\\leadsto\\; \\mathbb{F}\\forall x\\,P(x) \\;\\otimes \\mid \\mathbb{F}\\exists x\\,Q(x) \\;\\otimes"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Sampai Mana Aturan Penghubung?",
+        "body": "Latihan di luar naskah. Terapkan aturan penghubung pada $\\mathbb{F}(\\forall x\\,(P(x) \\land Q(x)) \\to \\forall x\\,P(x))$ sampai tak ada lagi yang bisa diurai. Apakah cabangnya tertutup? Apakah kalimatnya valid?\nJawaban: $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}\\forall x\\,(P(x) \\land Q(x))$ dan $\\mathbb{F}\\forall x\\,P(x)$. Keduanya berawal $\\forall$, jadi tak ada aturan penghubung lagi, dan cabangnya belum tertutup karena kedua kalimat berbeda. Kalimatnya valid. Pratinjau topik berikutnya: $\\mathbb{F}{\\forall}$ dengan konstanta segar $a$ memberi $\\mathbb{F}P(a)$; $\\mathbb{T}{\\forall}$ dengan term $a$ memberi $\\mathbb{T}(P(a) \\land Q(a))$; barulah $\\mathbb{T}{\\land}$ memberi $\\mathbb{T}P(a)$ dan cabangnya tertutup. Perhatikan bahwa $\\mathbb{T}{\\land}$ baru boleh dipakai setelah kuantornya dibuka.",
+        "formula": "\\mathbb{F}(\\forall x\\,(P(x) \\land Q(x)) \\to \\forall x\\,P(x)) \\;\\xrightarrow{\\mathbb{F}{\\to}}\\; \\mathbb{T}\\forall x\\,(P(x) \\land Q(x)),\\; \\mathbb{F}\\forall x\\,P(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Sejarah Singkat",
+        "body": "Di luar naskah. Metode tablo semantik dikembangkan secara terpisah oleh Evert W. Beth dan Jaakko Hintikka pada pertengahan 1950-an, sebagai cara mencari model yang menyangkal sebuah kalimat secara sistematis. Bentuk yang dipakai naskah ini, tablo analitik dengan formula bertanda, dipopulerkan oleh Raymond Smullyan dalam bukunya First-Order Logic (1968). Karena aturan penghubung dan aturan kuantor terpisah rapi, bentuk ini bekerja sama baiknya untuk logika proposisional dan orde pertama."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Ruang Cicip di Sempol",
+        "body": "Rahma belajar menguji klaim pembeli kopi di ruang cicip koperasi di dataran tinggi Ijen, di bawah bimbingan Bu Mah. Setiap klaim ditulis di kartu lot dan dijepit kuning belerang, tanda $\\mathbb{T}$, atau biru api, tanda $\\mathbb{F}$. Satu baris cangkir adalah satu cabang. Memecah kerak adalah menerapkan aturan pada operator utama: “tidak” dibuang sambil membalik warna jepit; “dan” kuning, “atau” biru, dan “jika-maka” biru menambah cangkir di baris yang sama; “dan” biru, “atau” kuning, dan “jika-maka” kuning menggelar baris kedua. Kartu yang dimulai “semua” atau “ada” adalah karung yang masih dijahit: tidak diurai, menunggu meja sortir dan Si Gabah, yaitu aturan kuantor. Dua kartu yang sama dengan jepit berlawanan membuat cangkir ditelungkupkan: cabang tertutup. Belahan Bu Mah tanpa kartu adalah aturan potong."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Propositional Rules}\n\n\\subsection{Rules for $\\lnot$}\n\n\\begin{defish}\n\\AxiomC{\\sFmla{\\True}{\\lnot !A}}\n\\RightLabel{\\TRule{\\True}{\\lnot}}\n\\UnaryInfC{\\sFmla{\\False}{!A}}\n\\DisplayProof\n\\hfill\n\\AxiomC{\\sFmla{\\False}{\\lnot !A}}\n\\RightLabel{\\TRule{\\False}{\\lnot}}\n\\UnaryInfC{\\sFmla{\\True}{!A}}\n\\DisplayProof\n\\end{defish}\n\n\\subsection{Rules for $\\land$}\n\n\\begin{defish}\\noindent\n\\AxiomC{\\sFmla{\\True}{!A \\land !B}}\n\\RightLabel{\\TRule{\\True}{\\land}}\n\\UnaryInfC{\\sFmla{\\True}{!A}}\n\\noLine\n\\UnaryInfC{\\sFmla{\\True}{!B}}\n\\DisplayProof\n\\hfill\n\\AxiomC{\\sFmla{\\False}{!A \\land !B}}\n\\RightLabel{\\TRule{\\False}{\\land}}\n\\UnaryInfC{$\\sFmla{\\False}{!A} \\quad \\mid \\quad \\sFmla{\\False}{!B}$}\n\\DisplayProof\n\\end{defish}\n\n\\subsection{Rules for $\\lor$}\n\n\\begin{defish}\n\\AxiomC{\\sFmla{\\True}{!A \\lor !B}}\n\\RightLabel{\\TRule{\\True}{\\lor}}\n\\UnaryInfC{$\\sFmla{\\True}{!A} \\quad \\mid \\quad \\sFmla{\\True}{!B}$}\n\\DisplayProof\n\\hfill\n\\AxiomC{\\sFmla{\\False}{!A \\lor !B}}\n\\RightLabel{\\TRule{\\False}{\\lor}}\n\\UnaryInfC{\\sFmla{\\False}{!A}}\n\\noLine\n\\UnaryInfC{\\sFmla{\\False}{!B}}\n\\DisplayProof\n\\end{defish}\n\n\\subsection{Rules for $\\lif$}\n\n\\begin{defish}\n\\AxiomC{\\sFmla{\\True}{!A \\lif !B}}\n\\RightLabel{\\TRule{\\True}{\\lif}}\n\\UnaryInfC{$\\sFmla{\\False}{!A} \\quad \\mid \\quad \\sFmla{\\True}{!B}$}\n\\DisplayProof\n\\hfill\n\\AxiomC{\\sFmla{\\False}{!A \\lif !B}}\n\\RightLabel{\\TRule{\\False}{\\lif}}\n\\UnaryInfC{\\sFmla{\\True}{!A}}\n\\noLine\n\\UnaryInfC{\\sFmla{\\False}{!B}}\n\\DisplayProof\n\\end{defish}\n\n\\subsection{The Cut Rule}\n\n\\begin{defish}\n\\AxiomC{}\n\\RightLabel{\\Cut}\n\\UnaryInfC{$\\sFmla{\\True}{!A} \\quad \\mid \\quad \\sFmla{\\False}{!A}$}\n\\DisplayProof\n\\end{defish}\n\nThe \\Cut{} rule is not applied ``to'' a previous !!{signed formula}; rather,\nit allows every branch in !!a{tableau} to be split in two, one branch\ncontaining $\\sFmla{\\True}{!A}$, the other~$\\sFmla{\\False}{!A}$. It is\nnot necessary---any set of !!{signed formula}s with a closed\n!!{tableau} has one not using \\Cut---but it allows us to combine\n!!{tableau}s in a convenient way.",
+    "sourceExcerpts": [
+      {
+        "heading": "Rules for Negation",
+        "text": "From a signed formula T¬A one may add F A; from F¬A one may add T A. Neither rule splits the branch. In the first-order chapter, A ranges over sentences.",
+        "formula": "\\dfrac{\\mathbb{T}\\lnot\\varphi}{\\mathbb{F}\\varphi} \\qquad \\dfrac{\\mathbb{F}\\lnot\\varphi}{\\mathbb{T}\\varphi}"
+      },
+      {
+        "heading": "Rules for Conjunction and Disjunction",
+        "text": "T(A ∧ B) adds T A and T B on the same branch, while F(A ∧ B) splits the branch into F A and F B. Dually, T(A ∨ B) splits into T A and T B, while F(A ∨ B) adds F A and F B on the same branch.",
+        "formula": "\\dfrac{\\mathbb{F}(\\varphi \\land \\psi)}{\\mathbb{F}\\varphi \\mid \\mathbb{F}\\psi} \\qquad \\dfrac{\\mathbb{T}(\\varphi \\lor \\psi)}{\\mathbb{T}\\varphi \\mid \\mathbb{T}\\psi}"
+      },
+      {
+        "heading": "Rules for the Conditional",
+        "text": "T(A → B) splits the branch into F A and T B; F(A → B) adds T A and F B on the same branch.",
+        "formula": "\\dfrac{\\mathbb{T}(\\varphi \\to \\psi)}{\\mathbb{F}\\varphi \\mid \\mathbb{T}\\psi} \\qquad \\dfrac{\\mathbb{F}(\\varphi \\to \\psi)}{\\mathbb{T}\\varphi,\\; \\mathbb{F}\\psi}"
+      },
+      {
+        "heading": "The Cut Rule",
+        "text": "The Cut rule is not applied to a previous signed formula; it allows every branch of a tableau to be split in two, one branch containing T A, the other F A. It is not necessary, since any set of signed formulas with a closed tableau has one not using Cut, but it allows tableaux to be combined in a convenient way.",
+        "formula": "\\dfrac{}{\\mathbb{T}\\varphi \\mid \\mathbb{F}\\varphi}\\;\\mathrm{Cut}"
+      }
+    ]
+  }
+}

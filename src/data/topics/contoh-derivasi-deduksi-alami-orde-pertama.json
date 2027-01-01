@@ -1,0 +1,1542 @@
+{
+  "sectionId": "fol-ntd-pro",
+  "slug": "contoh-derivasi-deduksi-alami-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "deduksi-alami-orde-pertama",
+  "title": "Lapangan Pendaratan Ditentukan Lebih Dulu",
+  "originalTitle": "Examples of Derivations",
+  "texPath": "content/first-order-logic/natural-deduction/proving-things.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/natural-deduction/proving-things.tex",
+  "concepts": [
+    {
+      "id": "cdo-find-not-check",
+      "kind": "Penjelasan",
+      "label": "Menemukan Derivasi, Bukan Hanya Memeriksanya",
+      "summary": "Bagian-bagian sebelumnya memberi aturan deduksi alami dan menjelaskan kapan sebuah pohon kalimat layak disebut derivasi. Memeriksa pohon yang sudah jadi itu pekerjaan mekanis: cocokkan setiap langkah dengan aturannya. Bagian ini mengajarkan pekerjaan yang lebih sulit: menemukan derivasi sendiri. Naskah memberi tiga contoh yang dikerjakan tahap demi tahap, lalu tiga kelompok latihan. Sesudah bagian ini kamu bisa menghadapi kalimat yang belum pernah kamu lihat dan tahu langkah pertama yang masuk akal.",
+      "connectionNote": "Fadhil hafal semua aturan seperti ia hafal nama-nama bagian parasut. Yang belum ia punya adalah kebiasaan Uni Rahmi: menentukan dulu di mana ia akan mendarat."
+    },
+    {
+      "id": "cdo-sentences",
+      "kind": "Penjelasan",
+      "label": "Di Orde Pertama, Simpul Derivasi Adalah Kalimat",
+      "formula": "\\varphi,\\ \\psi,\\ \\chi \\;\\in\\; \\{\\exists x\\, K(x),\\ \\forall x\\,(P(x) \\to T(x)),\\ \\lnot \\forall y\\, R(y, a),\\ \\dots\\}",
+      "summary": "Naskah yang sama dipakai di buku Logika Proposisional dan di buku Logika Orde Pertama. Di versi orde pertama, setiap simpul pohon derivasi adalah kalimat, yaitu formula tanpa variabel bebas. Huruf $\\varphi$, $\\psi$, $\\chi$ dalam contoh berdiri untuk kalimat apa saja, termasuk kalimat yang memuat kuantor seperti $\\exists x\\, K(x)$ atau $\\forall x\\,(P(x) \\to T(x))$. Jadi setiap contoh di bagian ini sebenarnya adalah sebuah skema: satu pola derivasi yang berlaku untuk tak hingga banyak kalimat orde pertama sekaligus.",
+      "connectionNote": "Di papan tulis kecil di pos Puncak Lawang, Uni Rahmi menulis aturan keselamatan dalam kata \"semua\" dan \"ada\". Fadhil sadar bahwa pola penalarannya sama dengan pola di buku kuliahnya, hanya isinya lebih kaya."
+    },
+    {
+      "id": "cdo-same-rules",
+      "kind": "Penjelasan",
+      "label": "Aturan Penghubung Tetap Bekerja di Kalimat Berkuantor",
+      "formula": "\\dfrac{\\dfrac{[\\exists x\\, K(x) \\land \\forall x\\,(P(x) \\to T(x))]^{1}}{\\exists x\\, K(x)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{(\\exists x\\, K(x) \\land \\forall x\\,(P(x) \\to T(x))) \\to \\exists x\\, K(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+      "summary": "Aturan untuk penghubung ($\\land$, $\\lor$, $\\to$, $\\lnot$, $\\bot$) tidak peduli apa yang ada di dalam kalimat yang dihubungkannya. Bila sebuah kalimat berbentuk $\\exists x\\, K(x) \\land \\forall x\\,(P(x) \\to T(x))$, aturan $\\land\\mathrm{Elim}$ boleh mengambil konjung kirinya utuh-utuh, tanpa menyentuh kuantor di dalamnya. Selama penghubung utama sebuah kalimat adalah penghubung, strategi di bagian ini berlaku persis seperti di Tahap Logika Proposisional. Bagian berikutnya membahas apa yang berubah bila penghubung utamanya justru kuantor.",
+      "connectionNote": "Kalimat berkuantor diperlakukan seperti keramba dengan jaring tertutup di Danau Maninjau: perahu bisa menarik dan menambatkannya tanpa perlu membuka jaringnya."
+    },
+    {
+      "id": "cdo-bottom-first",
+      "kind": "Penjelasan",
+      "label": "Tulis Kesimpulan di Dasar Derivasi",
+      "formula": "\\begin{matrix}\\vdots \\\\ (\\varphi \\land \\psi) \\to \\varphi\\end{matrix}",
+      "summary": "Langkah pertama selalu sama: tulis kesimpulan yang diinginkan di bagian paling bawah derivasi. Pohon derivasi tumbuh terbalik. Akarnya, yaitu kesimpulan, ada di bawah, dan daunnya, yaitu andaian, ada di atas. Menemukan derivasi berarti bekerja dari akar ke atas: aturan apa yang bisa menghasilkan kalimat ini sebagai kesimpulannya? Bekerja dari andaian ke bawah juga mungkin, tetapi dari satu andaian ada terlalu banyak hal yang bisa diturunkan, dan sebagian besar tidak menuju ke mana-mana.",
+      "connectionNote": "Sebelum Fadhil boleh berlari di landasan Puncak Lawang, Uni Rahmi menyuruhnya turun dulu ke lapangan pendaratan di tepi danau, berjalan mengelilinginya, dan baru sesudah itu merancang penerbangan ke atas."
+    },
+    {
+      "id": "cdo-main-operator",
+      "kind": "Penjelasan",
+      "label": "Operator Utama Menunjuk Aturan Terakhir",
+      "formula": "\\underbrace{(\\lnot\\varphi \\lor \\psi)}_{\\text{anteseden}} \\;\\underset{\\text{operator utama}}{\\to}\\; \\underbrace{(\\varphi \\to \\psi)}_{\\text{konsekuen}}",
+      "summary": "Untuk memilih aturan terakhir, lihat operator utama kesimpulan, yaitu operator paling luar yang tidak berada dalam lingkup operator lain. Pada $(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)$ ada empat penghubung, tetapi yang menentukan sekarang hanya $\\to$ yang pertama. Penghubung $\\lnot$, $\\lor$, dan $\\to$ yang kedua berada di dalam lingkup $\\to$ itu, jadi diurus belakangan. Bila operator utamanya $\\to$, coba $\\to\\mathrm{Intro}$; bila $\\land$, coba $\\land\\mathrm{Intro}$; begitu seterusnya. Di orde pertama, operator utama bisa juga $\\forall$ atau $\\exists$; strategi untuk kasus itu ada di bagian berikutnya.",
+      "connectionNote": "Uni Rahmi membaca langit pagi dengan cara yang sama: yang pertama ia tanyakan bukan awan kecil di seberang danau, melainkan arah angin utama yang menentukan sisi mana pilot berlari."
+    },
+    {
+      "id": "cdo-bookkeeping",
+      "kind": "Penjelasan",
+      "label": "Catat Andaian dan Label Sambil Bekerja",
+      "formula": "\\dfrac{\\begin{matrix}[\\varphi \\land \\psi]^{1} \\\\ \\vdots \\\\ \\varphi\\end{matrix}}{(\\varphi \\land \\psi) \\to \\varphi}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+      "summary": "Naskah menyarankan dua kebiasaan kecil: tulis andaian-andaian yang terlibat, dan beri label setiap aturan yang dipakai sejak awal. Andaian yang akan digugurkan ditulis dalam kurung siku dengan nomor, seperti $[\\varphi \\land \\psi]^{1}$, dan nomor yang sama ditulis di samping aturan yang menggugurkannya. Dengan begitu, di akhir pekerjaan mudah diperiksa apakah semua andaian sudah digugurkan, dan oleh langkah mana.",
+      "connectionNote": "Setiap pilot di Puncak Lawang mencatat nomor sayapnya di buku terbang sebelum naik, dan mencoretnya ketika sudah mendarat. Di akhir hari, Uni Rahmi cukup membaca satu halaman untuk tahu tidak ada yang tertinggal di udara."
+    },
+    {
+      "id": "cdo-ex1",
+      "kind": "Contoh",
+      "label": "Contoh 1: Derivasi (φ ∧ ψ) → φ",
+      "formula": "\\dfrac{\\dfrac{[\\varphi \\land \\psi]^{1}}{\\varphi}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{(\\varphi \\land \\psi) \\to \\varphi}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+      "summary": "Kesimpulan $(\\varphi \\land \\psi) \\to \\varphi$ ditulis di dasar. Operator utamanya $\\to$, jadi langkah terakhir $\\to\\mathrm{Intro}$: andaikan $\\varphi \\land \\psi$ dengan label 1 dan cari derivasi $\\varphi$. Celah antara $\\varphi \\land \\psi$ dan $\\varphi$ hanya punya satu penghubung, $\\land$, jadi aturannya pasti $\\land\\mathrm{Elim}$. Derivasi selesai, dan andaian berlabel 1 digugurkan oleh $\\to\\mathrm{Intro}$. Di orde pertama, $\\varphi$ dan $\\psi$ boleh kalimat berkuantor apa saja: pohonnya tetap sama.",
+      "connectionNote": "\"Kalau ada embusan kencang dan semua pilot menunda, maka ada embusan kencang.\" Fadhil tertawa: kalimat itu terlalu jelas untuk dibuktikan. Uni Rahmi menjawab bahwa justru karena jelas, ia cocok untuk latihan pertama."
+    },
+    {
+      "id": "cdo-ex2-start",
+      "kind": "Contoh",
+      "label": "Contoh 2: Menuju (¬φ ∨ ψ) → (φ → ψ)",
+      "formula": "\\dfrac{\\begin{matrix}[\\lnot\\varphi \\lor \\psi]^{1} \\\\ \\vdots \\\\ \\varphi \\to \\psi\\end{matrix}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+      "summary": "Kesimpulannya lebih panjang, tetapi cara mulainya sama. Tulis kalimat itu di dasar. Operator utamanya $\\to$ yang pertama, jadi aturan terakhir $\\to\\mathrm{Intro}$: andaikan $\\lnot\\varphi \\lor \\psi$ dengan label 1, lalu cari derivasi $\\varphi \\to \\psi$. Pekerjaan yang tersisa adalah celah antara andaian itu dan kalimat $\\varphi \\to \\psi$.",
+      "connectionNote": "Aturan keselamatan di pos: \"Tidak ada embusan kencang, atau semua pilot menunda.\" Fadhil diminta membuktikan bahwa dari aturan itu mengikuti \"Jika ada embusan kencang, semua pilot menunda.\""
+    },
+    {
+      "id": "cdo-two-directions",
+      "kind": "Penjelasan",
+      "label": "Dua Arah: Terus dari Bawah atau Mulai dari Atas",
+      "summary": "Setelah langkah pertama Contoh 2, ada dua kemungkinan. Kita bisa terus bekerja dari bawah ke atas dan mencari penerapan $\\to\\mathrm{Intro}$ berikutnya untuk $\\varphi \\to \\psi$. Atau kita bisa bekerja dari atas ke bawah dan memakai andaian $\\lnot\\varphi \\lor \\psi$ lewat aturan $\\lor\\mathrm{Elim}$. Naskah memilih yang kedua. Keduanya sah. Yang penting, setiap pilihan membuat celah yang tersisa lebih kecil.",
+      "connectionNote": "Dari lapangan pendaratan, Uni Rahmi bisa merancang penerbangan mundur ke tebing, atau mulai dari apa yang sudah pasti di tebing pagi itu: angin datang dari danau atau dari lembah."
+    },
+    {
+      "id": "cdo-or-elim",
+      "kind": "Penjelasan",
+      "label": "Bentuk Penerapan ∨Elim: Dua Kasus, Satu Tujuan",
+      "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi \\lor \\psi]^{1}\\quad \\begin{matrix}[\\lnot\\varphi]^{2} \\\\ \\vdots \\\\ \\varphi \\to \\psi\\end{matrix}\\quad \\begin{matrix}[\\psi]^{2} \\\\ \\vdots \\\\ \\varphi \\to \\psi\\end{matrix}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+      "summary": "Andaian $\\lnot\\varphi \\lor \\psi$ menjadi premis paling kiri $\\lor\\mathrm{Elim}$. Agar penerapannya sah, dua premis lainnya harus sama persis dengan kesimpulan, yaitu $\\varphi \\to \\psi$. Masing-masing boleh diturunkan dari andaian tambahan, yaitu salah satu disjung: $\\lnot\\varphi$ di cabang tengah dan $\\psi$ di cabang kanan. Keduanya diberi label 2, dan $\\lor\\mathrm{Elim}$ menggugurkan keduanya sekaligus.",
+      "connectionNote": "Angin pagi di Puncak Lawang datang dari danau atau dari lembah. Uni Rahmi menyiapkan dua rencana terbang, satu untuk setiap arah angin, dan keduanya harus berakhir di lapangan pendaratan yang sama."
+    },
+    {
+      "id": "cdo-branch-intro",
+      "kind": "Penjelasan",
+      "label": "→Intro di Kedua Cabang",
+      "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi \\lor \\psi]^{1}\\quad \\dfrac{\\begin{matrix}[\\lnot\\varphi]^{2},\\ [\\varphi]^{3} \\\\ \\vdots \\\\ \\psi\\end{matrix}}{\\varphi \\to \\psi}\\;{\\scriptstyle 3\\;\\to\\mathrm{Intro}}\\quad \\dfrac{\\begin{matrix}[\\psi]^{2},\\ [\\varphi]^{4} \\\\ \\vdots \\\\ \\psi\\end{matrix}}{\\varphi \\to \\psi}\\;{\\scriptstyle 4\\;\\to\\mathrm{Intro}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+      "summary": "Di kedua cabang, tujuannya $\\varphi \\to \\psi$, yang paling mudah dicapai dengan $\\to\\mathrm{Intro}$. Di cabang tengah, andaikan $\\varphi$ dengan label 3 dan cari $\\psi$ dari $\\lnot\\varphi$ dan $\\varphi$. Di cabang kanan, andaikan $\\varphi$ dengan label 4 dan cari $\\psi$ dari $\\psi$ dan $\\varphi$. Satu pekerjaan besar kini terpecah menjadi dua pekerjaan kecil yang jauh lebih mudah dibaca.",
+      "connectionNote": "Untuk setiap rencana terbang, Uni Rahmi menulis satu kartu kecil bernomor dan menyelipkannya di bawah tali harness, supaya jelas kartu mana menutup rencana mana."
+    },
+    {
+      "id": "cdo-middle",
+      "kind": "Penjelasan",
+      "label": "Cabang Tengah: ¬Elim lalu ⊥I",
+      "formula": "\\begin{matrix}\\dfrac{[\\lnot\\varphi]^{2}\\quad [\\varphi]^{3}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}} \\\\ \\vdots \\\\ \\psi\\end{matrix}",
+      "summary": "Di cabang tengah, $\\lnot\\varphi$ dan $\\varphi$ adalah dua premis $\\lnot\\mathrm{Elim}$, yang menghasilkan $\\bot$. Dari $\\bot$, aturan $\\bot_{I}$ memberi kesimpulan apa saja, termasuk $\\psi$. Cabang ini pun lengkap. Keadaan mustahil, yaitu $\\lnot\\varphi$ dan $\\varphi$ sekaligus, boleh menutup cabang dengan kesimpulan apa pun yang dibutuhkan.",
+      "connectionNote": "\"Tak ada embusan kencang\" dan \"ada embusan kencang\" tidak mungkin benar bersamaan. Uni Rahmi menyebut keadaan itu cuaca yang tak pernah datang, dan rencana untuk cuaca yang tak pernah datang boleh berbunyi apa saja."
+    },
+    {
+      "id": "cdo-permission",
+      "kind": "Penjelasan",
+      "label": "Menggugurkan Itu Izin, Bukan Kewajiban",
+      "formula": "\\dfrac{[\\psi]^{2}}{\\varphi \\to \\psi}\\;{\\scriptstyle \\to\\mathrm{Intro}}",
+      "summary": "Di cabang kanan, pelajaran pentingnya: definisi derivasi membolehkan andaian digugurkan, tetapi tidak mewajibkannya. Bila kita bisa menurunkan $\\psi$ dari salah satu andaian $\\varphi$ dan $\\psi$ tanpa memakai yang lain, itu sah. Menurunkan $\\psi$ dari $\\psi$ itu sepele: $\\psi$ sendiri sudah merupakan derivasi tanpa satu inferensi pun. Jadi andaian $\\varphi$ cukup dihapus, dan $\\to\\mathrm{Intro}$ di cabang kanan tidak menggugurkan andaian apa pun.",
+      "connectionNote": "Fadhil menyiapkan sawah kecil di Nagari Maninjau sebagai lapangan cadangan, tetapi pada rencana angin lembah ia tidak pernah memerlukannya. Uni Rahmi bilang itu tidak apa-apa: cadangan boleh disiapkan tanpa dipakai."
+    },
+    {
+      "id": "cdo-ex2-full",
+      "kind": "Contoh",
+      "label": "Contoh 2 Utuh",
+      "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi \\lor \\psi]^{1}\\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot\\varphi]^{2}\\quad [\\varphi]^{3}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\psi}\\;{\\scriptstyle \\bot_{I}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 3\\;\\to\\mathrm{Intro}}\\quad \\dfrac{[\\psi]^{2}}{\\varphi \\to \\psi}\\;{\\scriptstyle \\to\\mathrm{Intro}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+      "summary": "Inilah derivasi lengkap $(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)$. Label 1 digugurkan oleh $\\to\\mathrm{Intro}$ paling bawah, label 2 oleh $\\lor\\mathrm{Elim}$, label 3 oleh $\\to\\mathrm{Intro}$ di cabang tengah, dan $\\to\\mathrm{Intro}$ di cabang kanan tidak menggugurkan apa pun. Tidak ada andaian yang tersisa, jadi kalimat ini adalah teorema: $\\vdash (\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)$.",
+      "connectionNote": "Pohon yang selesai di buku Fadhil mirip peta terbang Uni Rahmi: satu lapangan di bawah, dua jalur angin yang bertemu, dan setiap kartu bernomor sudah dicabut dari harness."
+    },
+    {
+      "id": "cdo-ex2-fol",
+      "kind": "Contoh",
+      "label": "Pengayaan: Contoh 2 dengan Kalimat Berkuantor",
+      "formula": "\\dfrac{\\dfrac{[\\lnot \\exists x\\, K(x) \\lor \\forall x\\,(P(x) \\to T(x))]^{1}\\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot \\exists x\\, K(x)]^{2}\\quad [\\exists x\\, K(x)]^{3}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle \\bot_{I}}}{\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle 3\\;\\to\\mathrm{Intro}}\\quad \\dfrac{[\\forall x\\,(P(x) \\to T(x))]^{2}}{\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle \\to\\mathrm{Intro}}}{\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot \\exists x\\, K(x) \\lor \\forall x\\,(P(x) \\to T(x))) \\to (\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x)))}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+      "summary": "Pengayaan, bukan bagian naskah. Ganti $\\varphi$ dengan $\\exists x\\, K(x)$ (\"ada embusan kencang\") dan $\\psi$ dengan $\\forall x\\,(P(x) \\to T(x))$ (\"setiap pilot menunda terbang\"). Pohon yang sama, dengan aturan yang sama di tempat yang sama, adalah derivasi yang sah untuk kalimat orde pertama itu. Tidak satu pun aturan kuantor dipakai, karena kuantor-kuantor itu selalu berada di dalam lingkup penghubung yang sedang dikerjakan.",
+      "connectionNote": "Inilah kalimat di papan tulis pos Puncak Lawang. Fadhil menyalin pohonnya dari buku dan hanya mengganti huruf-hurufnya: tidak ada satu langkah pun yang berubah."
+    },
+    {
+      "id": "cdo-raa-special",
+      "kind": "Penjelasan",
+      "label": "Keistimewaan Aturan ⊥C",
+      "formula": "\\dfrac{\\begin{matrix}[\\lnot\\varphi]^{n} \\\\ \\vdots \\\\ \\bot\\end{matrix}}{\\varphi}\\;{\\scriptstyle n\\;\\bot_{C}} \\qquad \\dfrac{\\bot}{\\varphi}\\;{\\scriptstyle \\bot_{I}}",
+      "summary": "Dua contoh pertama tidak memerlukan aturan $\\bot_{C}$. Aturan ini istimewa: ia membolehkan kita menggugurkan andaian yang bukan subformula kesimpulannya, yaitu $\\lnot\\varphi$. Ia berkerabat dekat dengan $\\bot_{I}$; malah $\\bot_{I}$ adalah kasus khusus $\\bot_{C}$. Ada logika bernama logika intuisionistik yang hanya mengizinkan $\\bot_{I}$. Naskah menyebut $\\bot_{C}$ sebagai upaya terakhir, dipakai bila tidak ada cara lain yang berhasil.",
+      "connectionNote": "Setiap pilot paralayang membawa parasut cadangan di harnessnya. Parasut itu tidak pernah menjadi rencana pertama, tetapi tanpa dia ada penerbangan yang tak boleh dimulai."
+    },
+    {
+      "id": "cdo-why-stuck",
+      "kind": "Penjelasan",
+      "label": "Mengapa ∨Intro Buntu untuk φ ∨ ¬φ",
+      "formula": "\\dfrac{\\;?\\;}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}} \\quad\\Longrightarrow\\quad \\vdash \\varphi \\;\\;\\text{atau}\\;\\; \\vdash \\lnot\\varphi \\;\\;(\\text{tak bisa})",
+      "summary": "Untuk $\\varphi \\lor \\lnot\\varphi$, strategi biasa adalah mencoba $\\lor\\mathrm{Intro}$. Tetapi itu menuntut derivasi $\\varphi$ atau derivasi $\\lnot\\varphi$ tanpa andaian sama sekali, dan itu tidak bisa dilakukan. Dalam bahasa orde pertama: bila $\\varphi$ adalah $\\exists x\\, H(x)$ (\"ada termal\"), tak ada derivasi tanpa andaian yang menunjukkan ada termal, dan tak ada pula yang menunjukkan tidak ada termal. Strategi operator utama buntu, dan saatnya $\\bot_{C}$ menolong.",
+      "connectionNote": "Fadhil tidak bisa membuktikan sebelum subuh bahwa akan ada termal pagi itu, dan juga tidak bisa membuktikan bahwa tidak akan ada. Tetapi ia tahu pasti salah satunya terjadi."
+    },
+    {
+      "id": "cdo-ex3-start",
+      "kind": "Contoh",
+      "label": "Contoh 3: ⊥C Datang Menolong",
+      "formula": "\\dfrac{\\dfrac{\\begin{matrix}[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1} \\\\ \\vdots \\\\ \\lnot\\varphi\\end{matrix}\\quad \\begin{matrix}[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1} \\\\ \\vdots \\\\ \\varphi\\end{matrix}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}",
+      "summary": "Andaikan kebalikan tujuan, $\\lnot(\\varphi \\lor \\lnot\\varphi)$, dengan label 1, lalu cari derivasi $\\bot$; $\\bot_{C}$ akan menggugurkan andaian itu dan memberi $\\varphi \\lor \\lnot\\varphi$. Karena $\\bot$ adalah kesimpulan $\\lnot\\mathrm{Elim}$, coba aturan itu: kita perlu derivasi $\\lnot\\varphi$ dan derivasi $\\varphi$, masing-masing dari andaian berlabel 1.",
+      "connectionNote": "Uni Rahmi mengajari Fadhil satu kebiasaan sebelum lepas landas: bayangkan dulu kebalikan dari yang kamu harapkan, lalu lihat apakah bayangan itu bisa bertahan."
+    },
+    {
+      "id": "cdo-ex3-left",
+      "kind": "Contoh",
+      "label": "Contoh 3: Cabang Kiri lewat ¬Intro dan ∨Intro",
+      "formula": "\\dfrac{\\dfrac{\\dfrac{\\dfrac{[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1}\\quad \\dfrac{[\\varphi]^{2}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\varphi}\\;{\\scriptstyle 2\\;\\lnot\\mathrm{Intro}}\\quad \\begin{matrix}[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1} \\\\ \\vdots \\\\ \\varphi\\end{matrix}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}",
+      "summary": "Untuk $\\lnot\\varphi$, strategi kita menghendaki $\\lnot\\mathrm{Intro}$: andaikan $\\varphi$ dengan label 2 dan cari $\\bot$. Di sini $\\bot$ mudah didapat: dari andaian baru $\\varphi$, aturan $\\lor\\mathrm{Intro}$ memberi $\\varphi \\lor \\lnot\\varphi$, dan $\\lnot\\mathrm{Elim}$ dengan andaian $\\lnot(\\varphi \\lor \\lnot\\varphi)$ memberi $\\bot$. Andaian berlabel 2 digugurkan oleh $\\lnot\\mathrm{Intro}$.",
+      "connectionNote": "Andaikan ada termal. Maka \"ada termal atau tidak ada termal\" benar, padahal kita sedang mengandaikan kalimat itu salah. Bayangan itu runtuh di tempat."
+    },
+    {
+      "id": "cdo-ex3-full",
+      "kind": "Contoh",
+      "label": "Contoh 3 Utuh: ⊢ φ ∨ ¬φ",
+      "formula": "\\dfrac{\\dfrac{\\dfrac{\\dfrac{[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1}\\quad \\dfrac{[\\varphi]^{2}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\varphi}\\;{\\scriptstyle 2\\;\\lnot\\mathrm{Intro}}\\quad \\dfrac{\\dfrac{[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1}\\quad \\dfrac{[\\lnot\\varphi]^{3}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi}\\;{\\scriptstyle 3\\;\\bot_{C}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}",
+      "summary": "Di cabang kanan dipakai strategi yang sama, kecuali bahwa $\\varphi$ didapat lewat $\\bot_{C}$: andaikan $\\lnot\\varphi$ dengan label 3, pakai $\\lor\\mathrm{Intro}$ dan $\\lnot\\mathrm{Elim}$ untuk mendapat $\\bot$, lalu $\\bot_{C}$ menggugurkan label 3 dan memberi $\\varphi$. Dua $\\bot_{C}$ dipakai di derivasi ini. Di orde pertama, pohon yang sama membuktikan $\\vdash \\exists x\\, H(x) \\lor \\lnot\\exists x\\, H(x)$, atau kalimat lain mana pun di tempat $\\varphi$.",
+      "connectionNote": "Derivasi lengkap di buku Fadhil memakai dua parasut cadangan. Uni Rahmi tersenyum: di dunia nyata satu saja sudah cukup, tetapi di atas kertas parasut cadangan tidak pernah robek."
+    },
+    {
+      "id": "cdo-practice",
+      "kind": "Latihan",
+      "label": "Tiga Kelompok Latihan",
+      "formula": "\\lnot(\\varphi \\to \\psi) \\vdash \\varphi \\qquad \\vdash \\lnot\\lnot\\varphi \\to \\varphi \\qquad (\\varphi \\to \\psi) \\to \\varphi \\vdash \\varphi \\qquad \\vdash (\\varphi \\to \\psi) \\lor (\\psi \\to \\chi)",
+      "summary": "Naskah menutup dengan tiga kelompok latihan. Kelompok pertama berisi empat derivasi pemanasan, misalnya $\\varphi \\lor (\\psi \\lor \\chi) \\vdash (\\varphi \\lor \\psi) \\lor \\chi$. Kelompok kedua berisi dua belas derivasi yang bisa diselesaikan tanpa $\\bot_{C}$, misalnya $\\varphi \\lor \\psi,\\ \\lnot\\psi \\vdash \\varphi$. Kelompok ketiga berisi delapan derivasi yang semuanya memerlukan $\\bot_{C}$, misalnya $(\\varphi \\to \\psi) \\to \\varphi \\vdash \\varphi$. Karena setiap huruf boleh diganti kalimat berkuantor, semuanya juga latihan untuk logika orde pertama.",
+      "connectionNote": "Malam itu Fadhil menyalin dua puluh empat soal ke buku terbangnya, tepat di bawah daftar arah angin minggu itu."
+    },
+    {
+      "id": "cdo-next",
+      "kind": "Penjelasan",
+      "label": "Sesudah Ini: Operator Utama yang Berupa Kuantor",
+      "formula": "\\dfrac{\\dfrac{[\\forall x\\, P(x)]^{1}}{P(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}}}{\\forall x\\, P(x) \\to P(a)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+      "summary": "Strategi bagian ini berhenti bekerja dengan sendirinya ketika operator utama sebuah kalimat adalah $\\forall$ atau $\\exists$. Bagian berikutnya, Derivasi Berkuantor, menerapkan cara yang sama pada aturan kuantor, lengkap dengan syarat nama segar untuk $\\forall\\mathrm{Intro}$ dan $\\exists\\mathrm{Elim}$. Sebagai cicipan (pengayaan): $\\forall x\\, P(x) \\to P(a)$ diturunkan dengan $\\to\\mathrm{Intro}$ di bawah dan $\\forall\\mathrm{Elim}$ di atas, persis menurut resep \"mulai dari operator utama\".",
+      "connectionNote": "Penerbangan pertama Fadhil sudah selesai di lapangan tepi danau. Penerbangan berikutnya akan melintasi seluruh lingkar danau, tempat \"semua\" dan \"ada\" terlihat dari ketinggian."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 20 · Topik 05",
+    "headline": "Tentukan Dulu di Mana Kamu Mendarat",
+    "subheadline": "Memeriksa derivasi yang sudah jadi itu mudah. Menemukannya sendiri itu lain soal. Bagian ini memberi tiga contoh yang dikerjakan tahap demi tahap, dan bersama Fadhil di Puncak Lawang kamu akan belajar kebiasaan seorang pilot paralayang: tentukan lapangan pendaratan lebih dulu, baru rancang jalan ke atas. Tulis kesimpulan di dasar derivasi, baca operator utamanya, belah disjungsi menjadi dua kasus yang berakhir sama, dan simpan ⊥C sebagai parasut cadangan. Di orde pertama, huruf φ dan ψ boleh berupa kalimat berkuantor seperti ∃x K(x) atau ∀x (P(x) → T(x)); selama operator utamanya penghubung, setiap langkah tetap sama.",
+    "heroImage": "/images/contoh-derivasi-deduksi-alami-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Mulai dari tujuan",
+        "detail": "Tulis kesimpulan di bagian paling bawah derivasi, lalu tanyakan aturan apa yang bisa menghasilkannya. Dari andaian ada terlalu banyak yang bisa diturunkan; dari tujuan, pilihannya sedikit."
+      },
+      {
+        "title": "Operator utama menunjuk aturan",
+        "detail": "Operator paling luar menentukan aturan terakhir: $\\to$ meminta $\\to\\mathrm{Intro}$, $\\land$ meminta $\\land\\mathrm{Intro}$. Penghubung dan kuantor di dalam lingkupnya diurus belakangan."
+      },
+      {
+        "title": "Disjungsi dibelah dua",
+        "detail": "Andaian berbentuk $\\varphi \\lor \\psi$ dipakai lewat $\\lor\\mathrm{Elim}$: turunkan tujuan yang sama dari $\\varphi$ dan dari $\\psi$, dan kedua andaian itu digugurkan sekaligus."
+      },
+      {
+        "title": "Menggugurkan itu izin",
+        "detail": "Sebuah aturan boleh menggugurkan andaian, tetapi tidak wajib. Andaian yang tidak dipakai cukup dihapus dari derivasi."
+      },
+      {
+        "title": "⊥C sebagai upaya terakhir",
+        "detail": "Bila tak ada cara lain, andaikan $\\lnot\\varphi$, turunkan $\\bot$, dan $\\bot_{C}$ memberi $\\varphi$. Begitulah $\\varphi \\lor \\lnot\\varphi$ diturunkan."
+      },
+      {
+        "title": "Kalimat berkuantor ikut",
+        "detail": "Di orde pertama, $\\varphi$ dan $\\psi$ adalah kalimat apa saja. Pohon untuk $(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)$ juga membuktikan versi berkuantornya tanpa satu pun aturan kuantor."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Pilot yang Turun Dulu Sebelum Naik",
+      "body": "Ada kebiasaan aneh di kalangan pilot paralayang. Sebelum terbang dari tebing, mereka justru turun dulu. Mereka menyusuri jalan berkelok ke bawah, berdiri di lapangan pendaratan, melihat pohon-pohon di sekelilingnya, kabel listrik di pinggirnya, dan arah riak air di dekatnya. Baru sesudah itu mereka naik lagi ke landasan dan memasang sayap. Orang yang baru belajar sering tidak sabar: bukankah yang menegangkan adalah lepas landas? Para pilot berpengalaman tahu sebaliknya. Lepas landas bisa ke seribu arah; mendarat hanya di satu tempat. Siapa yang tahu persis tempat itu bisa merancang seluruh penerbangannya mundur, dari rumput lapangan sampai ke bibir tebing. Mencari derivasi dalam deduksi alami memakai kebiasaan yang sama. Kesimpulan ditulis lebih dulu, di bagian paling bawah, dan seluruh pohon dirancang ke atas dari sana."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: skema proposisional ↔ kalimat orde pertama",
+      "initialTex": "\\dfrac{\\dfrac{[\\lnot\\varphi \\lor \\psi]^{1}\\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot\\varphi]^{2}\\quad [\\varphi]^{3}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\psi}\\;{\\scriptstyle \\bot_{I}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 3\\;\\to\\mathrm{Intro}}\\quad \\dfrac{[\\psi]^{2}}{\\varphi \\to \\psi}\\;{\\scriptstyle \\to\\mathrm{Intro}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+      "swappedTex": "\\dfrac{\\dfrac{[\\lnot \\exists x\\, K(x) \\lor \\forall x\\,(P(x) \\to T(x))]^{1}\\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot \\exists x\\, K(x)]^{2}\\quad [\\exists x\\, K(x)]^{3}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle \\bot_{I}}}{\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle 3\\;\\to\\mathrm{Intro}}\\quad \\dfrac{[\\forall x\\,(P(x) \\to T(x))]^{2}}{\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle \\to\\mathrm{Intro}}}{\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot \\exists x\\, K(x) \\lor \\forall x\\,(P(x) \\to T(x))) \\to (\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x)))}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Puncak Lawang, Danau Maninjau",
+        "title": "Subuh di Bibir Kaldera",
+        "analogy": "Puncak Lawang berada di bibir kaldera Danau Maninjau, di Kabupaten Agam, Sumatera Barat. Dari sana danau terlihat utuh: air biru gelap yang dikelilingi dinding bukit, jalan Kelok 44 yang turun berliku ke tepinya, dan petak-petak keramba yang mengapung seperti kotak-kotak kecil. Setiap pagi yang cerah, para pilot paralayang membentangkan sayap di landasan rumput dan menunggu angin naik dari danau. Fadhil, mahasiswa matematika dari Padang, sedang belajar terbang di sini. Ia juga sedang tersendat di pekerjaan rumah kuliah Logika Orde Pertama. Ia hafal aturan deduksi alami, tetapi setiap kali disuruh membuat derivasi sendiri, kertasnya penuh coretan dan kesimpulannya tidak pernah muncul.",
+        "explanation": "Bagian-bagian sebelumnya menjelaskan aturan deduksi alami dan apa artinya sebuah pohon kalimat menjadi derivasi. Memeriksa derivasi yang sudah jadi adalah pekerjaan mekanis. Bagian ini menjawab pertanyaan yang lebih sulit: bagaimana menemukan derivasi sendiri?\nNaskah menjawabnya lewat tiga contoh yang dikerjakan tahap demi tahap: $(\\varphi \\land \\psi) \\to \\varphi$, lalu $(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)$, lalu $\\varphi \\lor \\lnot\\varphi$. Setiap contoh memperlihatkan satu kebiasaan baru.\nKarena ini versi orde pertama, ingat satu hal sejak awal: huruf $\\varphi$ dan $\\psi$ berdiri untuk kalimat apa saja, termasuk kalimat yang memuat $\\forall$ dan $\\exists$.",
+        "formula": "(\\varphi \\land \\psi) \\to \\varphi \\qquad (\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi) \\qquad \\varphi \\lor \\lnot\\varphi",
+        "formulaCaption": "Tiga kesimpulan yang derivasinya akan ditemukan bersama, langkah demi langkah.",
+        "image": "/images/contoh-derivasi-deduksi-alami-orde-pertama/hero.webp",
+        "imageCaption": "Subuh di Puncak Lawang: sayap-sayap paralayang terbentang di rumput basah, dan jauh di bawah, Danau Maninjau masih berselimut kabut."
+      },
+      {
+        "id": "sec-sentences",
+        "badge": "Orde Pertama · Apa yang Baru",
+        "title": "Huruf yang Menyimpan Seluruh Kalimat",
+        "analogy": "Di pos pilot ada papan tulis kecil berisi aturan keselamatan. Uni Rahmi, instruktur Fadhil, menulisnya dengan kalimat yang memakai kata \"semua\" dan \"ada\": \"Tidak ada embusan kencang di landasan, atau semua pilot menunda terbang.\" Fadhil memotretnya, lalu membandingkannya dengan soal di buku kuliahnya. Bentuknya sama dengan soal kedua: sesuatu atau sesuatu, jadi jika ini maka itu. Bedanya, di papan tulis setiap \"sesuatu\" adalah kalimat utuh dengan kuantor di dalamnya.",
+        "explanation": "Naskah ini dipakai bersama oleh buku Logika Proposisional dan buku Logika Orde Pertama. Di versi orde pertama, setiap simpul pohon derivasi adalah kalimat: formula tanpa variabel bebas.\nAkibatnya, setiap contoh di bagian ini adalah skema. Huruf $\\varphi$ boleh diganti $\\exists x\\, K(x)$, huruf $\\psi$ boleh diganti $\\forall x\\,(P(x) \\to T(x))$, dan pohon derivasinya tetap sah.\nMengapa? Karena aturan penghubung hanya melihat bentuk paling luar kalimat yang dihubungkannya. Isi di dalam $\\varphi$ dan $\\psi$ tidak pernah disentuh.",
+        "formula": "\\varphi := \\exists x\\, K(x) \\qquad \\psi := \\forall x\\,(P(x) \\to T(x))",
+        "formulaCaption": "Dua kalimat orde pertama dari papan tulis pos: \"ada embusan kencang\" dan \"setiap pilot menunda terbang\"."
+      },
+      {
+        "id": "sec-bottom",
+        "badge": "Strategi · Mulai dari Bawah",
+        "title": "Lapangan Pendaratan Didatangi Lebih Dulu",
+        "analogy": "Pagi pertama Fadhil boleh terbang sendiri, Uni Rahmi tidak membawanya ke landasan. Ia membawanya turun lewat Kelok 44, ke lapangan pendaratan di tepi danau. \"Kelilingi lapangan ini,\" katanya. \"Lihat pohon kelapanya, kabel listriknya, arah riak airnya.\" Fadhil heran. \"Bukankah kita terbang dari atas, Uni?\" Uni Rahmi menjawab, \"Terbang bisa ke mana saja. Mendarat cuma di sini. Kalau kau tahu persis tempat ini, seluruh penerbanganmu bisa kau rancang mundur.\"",
+        "explanation": "Langkah pertama mencari derivasi: tulis kesimpulan yang diinginkan di bagian paling bawah derivasi.\nIni terasa terbalik. Andaian ada di atas, jadi bukankah kita mulai dari sana? Masalahnya, dari satu andaian ada sangat banyak kalimat yang bisa diturunkan, dan sebagian besar tidak menuju kesimpulan. Bekerja dari bawah membatasi pilihan: hanya sedikit aturan yang bisa menghasilkan kalimat dengan bentuk tertentu.\nPerhatikan satu perbedaan dengan cerita: di peta, lapangan pendaratan berada di bawah dan tebing di atas, sama seperti pohon derivasi. Akar ada di bawah, daun ada di atas. Arah berpikirnya pun sama: dari tujuan ke titik berangkat.",
+        "formula": "\\begin{matrix}\\vdots \\\\ (\\varphi \\land \\psi) \\to \\varphi\\end{matrix}",
+        "formulaCaption": "Tahap pertama Contoh 1: hanya kesimpulan, ditulis di dasar derivasi.",
+        "image": "/images/contoh-derivasi-deduksi-alami-orde-pertama/section-lapangan.webp",
+        "imageCaption": "Lapangan pendaratan di tepi Danau Maninjau, dilihat dari atas: rumput berembun, kantong angin di tiang bambu, dan jalur-jalur tipis yang naik dari satu titik menuju bibir tebing."
+      },
+      {
+        "id": "sec-main-op",
+        "badge": "Strategi · Operator Utama",
+        "title": "Angin Utama Dibaca Sebelum Awan Kecil",
+        "analogy": "Di landasan, Uni Rahmi tidak memandang awan-awan kecil di seberang danau lebih dulu. Ia menatap kantong angin di ujung tiang bambu. \"Itu yang menentukan kau berlari ke arah mana,\" katanya. \"Awan kecil, burung elang, asap dari dapur di bawah sana, semuanya nanti. Angin utama dulu.\"",
+        "explanation": "Setelah kesimpulan tertulis, tanyakan: inferensi macam apa yang bisa menghasilkan kalimat berbentuk seperti ini?\nJawabannya ditentukan oleh operator utama, yaitu operator paling luar yang tidak berada di dalam lingkup operator lain. Pada $(\\varphi \\land \\psi) \\to \\varphi$, operator utamanya $\\to$, jadi kita mencoba $\\to\\mathrm{Intro}$.\nBila operator utamanya $\\land$, coba $\\land\\mathrm{Intro}$; bila $\\lor$, coba $\\lor\\mathrm{Intro}$; bila $\\lnot$, coba $\\lnot\\mathrm{Intro}$. Penghubung lain di dalam kurung menunggu giliran.\nDi orde pertama ada dua kemungkinan baru: operator utamanya $\\forall$ atau $\\exists$. Untuk kalimat seperti itu, resepnya menunjuk aturan kuantor. Itu bahan bagian berikutnya. Di bagian ini, semua kesimpulan punya penghubung sebagai operator utama.",
+        "formula": "\\underbrace{(\\varphi \\land \\psi)}_{\\text{di dalam lingkup}} \\;\\underset{\\text{operator utama}}{\\to}\\; \\varphi",
+        "formulaCaption": "Operator utama $(\\varphi \\land \\psi) \\to \\varphi$ adalah $\\to$; penghubung $\\land$ berada di dalam lingkupnya."
+      },
+      {
+        "id": "sec-labels",
+        "badge": "Strategi · Andaian dan Label",
+        "title": "Kartu Bernomor di Bawah Tali Harness",
+        "analogy": "Uni Rahmi punya kebiasaan yang ia tularkan ke semua muridnya. Setiap kali ia mengandaikan sesuatu tentang penerbangan, misalnya \"anggap angin berbelok ke selatan\", ia menulisnya di kartu kecil bernomor dan menyelipkannya di bawah tali harness. Kartu itu baru dicabut ketika rencana yang memakainya sudah selesai. \"Kalau mendarat masih ada kartu yang menempel,\" katanya, \"berarti ada andaian yang belum kau pertanggungjawabkan.\"",
+        "explanation": "Naskah menyarankan agar kita menulis andaian-andaian yang terlibat dan memberi label pada setiap aturan sambil bekerja.\nUntuk Contoh 1, aturan $\\to\\mathrm{Intro}$ meminta kita mengandaikan anteseden $\\varphi \\land \\psi$ dan menurunkan konsekuen $\\varphi$. Andaian itu ditulis $[\\varphi \\land \\psi]^{1}$, dan nomor 1 ditulis juga di samping $\\to\\mathrm{Intro}$.\nDengan pencatatan ini, di akhir pekerjaan mudah diperiksa apakah semua andaian sudah digugurkan. Dalam derivasi panjang dengan banyak andaian, kebiasaan ini mencegah kesalahan yang sulit dilacak.",
+        "formula": "\\dfrac{\\begin{matrix}[\\varphi \\land \\psi]^{1} \\\\ \\vdots \\\\ \\varphi\\end{matrix}}{(\\varphi \\land \\psi) \\to \\varphi}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "formulaCaption": "Tahap kedua Contoh 1: $\\to\\mathrm{Intro}$ dengan andaian $\\varphi \\land \\psi$ berlabel 1, dan celah yang belum terisi."
+      },
+      {
+        "id": "sec-ex1",
+        "badge": "Contoh 1 · (φ ∧ ψ) → φ",
+        "title": "Satu Penghubung, Satu Pilihan",
+        "analogy": "\"Kalau ada embusan kencang dan semua pilot menunda, maka ada embusan kencang,\" baca Fadhil keras-keras dari bukunya. Alya, adiknya yang berumur sebelas tahun, mencibir dari bangku lepau. \"Itu kan sudah jelas, Uda.\" Fadhil mengangguk. \"Justru karena jelas, Uni Rahmi bilang ini cocok untuk latihan pertama. Kita tahu ke mana harus pergi. Yang dilatih cara perginya.\"",
+        "explanation": "Sekarang celah antara andaian $\\varphi \\land \\psi$ dan kalimat $\\varphi$ harus diisi.\nHanya ada satu penghubung yang perlu diurus, yaitu $\\land$. Jadi kita harus memakai aturan $\\land\\mathrm{Elim}$, yang dari $\\varphi \\land \\psi$ memberi $\\varphi$.\nHasilnya derivasi yang benar untuk $(\\varphi \\land \\psi) \\to \\varphi$. Satu-satunya andaian, $[\\varphi \\land \\psi]^{1}$, digugurkan oleh $\\to\\mathrm{Intro}$, jadi kalimat ini teorema.\nVersi orde pertamanya: $(\\exists x\\, K(x) \\land \\forall x\\,(P(x) \\to T(x))) \\to \\exists x\\, K(x)$. Aturan $\\land\\mathrm{Elim}$ mengambil konjung kiri utuh-utuh. Tidak perlu menyentuh $\\exists$ di dalamnya.",
+        "formula": "\\dfrac{\\dfrac{[\\varphi \\land \\psi]^{1}}{\\varphi}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{(\\varphi \\land \\psi) \\to \\varphi}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "formulaCaption": "Contoh 1 selesai: $\\land\\mathrm{Elim}$ mengisi celah, $\\to\\mathrm{Intro}$ menggugurkan andaian berlabel 1."
+      },
+      {
+        "id": "sec-ex2-start",
+        "badge": "Contoh 2 · Langkah Pertama",
+        "title": "Aturan di Papan Tulis Pos",
+        "analogy": "Soal kedua sama dengan aturan di papan tulis pos. \"Tidak ada embusan kencang, atau semua pilot menunda. Jadi, jika ada embusan kencang, semua pilot menunda.\" Fadhil yakin itu benar, karena setiap hari ia melihat aturan itu dijalankan. Tetapi meyakini dan menurunkan adalah dua hal yang berbeda. Kali ini ia tidak mencoret-coret dari atas. Ia menulis kesimpulannya di bagian bawah halaman, lalu menunggu.",
+        "explanation": "Kesimpulan Contoh 2, $(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)$, ditulis di dasar.\nAda empat penghubung di dalamnya: $\\lnot$, $\\lor$, dan dua $\\to$. Untuk saat ini yang penting hanya kemunculan pertama $\\to$, karena itulah operator utamanya. Penghubung $\\lnot$, $\\lor$, dan $\\to$ yang kedua berada di dalam lingkup penghubung lain, jadi diurus nanti.\nMaka kita mulai dengan $\\to\\mathrm{Intro}$. Penerapan yang benar harus berbentuk seperti skema di bawah: andaikan $\\lnot\\varphi \\lor \\psi$ dengan label 1, lalu cari derivasi $\\varphi \\to \\psi$.",
+        "formula": "\\dfrac{\\begin{matrix}[\\lnot\\varphi \\lor \\psi]^{1} \\\\ \\vdots \\\\ \\varphi \\to \\psi\\end{matrix}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "formulaCaption": "Tahap kedua Contoh 2: $\\to\\mathrm{Intro}$ dengan andaian $\\lnot\\varphi \\lor \\psi$ berlabel 1."
+      },
+      {
+        "id": "sec-ex2-choice",
+        "badge": "Contoh 2 · Dua Arah Lanjut",
+        "title": "Angin dari Danau atau Angin dari Lembah",
+        "analogy": "Di Puncak Lawang, angin pagi biasanya datang dari salah satu dari dua arah: naik dari permukaan danau, atau menyusup dari lembah di belakang tebing. Uni Rahmi tidak pernah menebak arah mana yang akan datang. Ia menyiapkan dua rencana. \"Kalau angin danau, kau belok kiri di atas keramba. Kalau angin lembah, kau melebar ke kanan di atas sawah. Dua-duanya harus berakhir di lapangan yang sama. Kalau salah satu tidak sampai, rencanamu belum jadi.\"",
+        "explanation": "Sekarang ada dua kemungkinan. Kita bisa terus bekerja dari bawah ke atas dan mencari penerapan $\\to\\mathrm{Intro}$ berikutnya untuk $\\varphi \\to \\psi$. Atau kita bisa bekerja dari atas ke bawah dan memakai aturan $\\lor\\mathrm{Elim}$ pada andaian kita.\nNaskah memilih yang kedua. Andaian $\\lnot\\varphi \\lor \\psi$ menjadi premis paling kiri $\\lor\\mathrm{Elim}$.\nSupaya penerapan $\\lor\\mathrm{Elim}$ sah, dua premis lainnya harus sama persis dengan kesimpulannya, yaitu $\\varphi \\to \\psi$. Masing-masing boleh diturunkan dari andaian lain, yaitu salah satu disjung dari $\\lnot\\varphi \\lor \\psi$.",
+        "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi \\lor \\psi]^{1}\\quad \\begin{matrix}[\\lnot\\varphi]^{2} \\\\ \\vdots \\\\ \\varphi \\to \\psi\\end{matrix}\\quad \\begin{matrix}[\\psi]^{2} \\\\ \\vdots \\\\ \\varphi \\to \\psi\\end{matrix}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "formulaCaption": "Tahap ketiga Contoh 2: $\\lor\\mathrm{Elim}$ dengan dua cabang, andaian $\\lnot\\varphi$ dan $\\psi$ sama-sama berlabel 2.",
+        "image": "/images/contoh-derivasi-deduksi-alami-orde-pertama/section-dua-angin.webp",
+        "imageCaption": "Dua jalur angin di atas Danau Maninjau, satu menyisir keramba dan satu melebar di atas sawah, bertemu di satu lapangan kecil di tepi air."
+      },
+      {
+        "id": "sec-ex2-branches",
+        "badge": "Contoh 2 · →Intro di Tiap Cabang",
+        "title": "Setiap Rencana Mendapat Kartunya Sendiri",
+        "analogy": "Fadhil menulis dua kartu baru. Kartu nomor tiga untuk rencana angin danau, kartu nomor empat untuk rencana angin lembah. \"Kenapa tidak nomor tiga dua-duanya?\" tanya Alya, yang sekarang ikut duduk di bangku pos. \"Boleh saja,\" kata Uni Rahmi. \"Tapi dua langkah yang berbeda lebih aman diberi nomor berbeda. Nanti jelas kartu mana dicabut oleh langkah mana.\"",
+        "explanation": "Di kedua cabang, kita ingin menurunkan $\\varphi \\to \\psi$. Cara terbaik adalah $\\to\\mathrm{Intro}$, karena operator utamanya $\\to$.\nDi cabang tengah, andaikan $\\varphi$ dengan label 3, lalu cari derivasi $\\psi$ dari $\\lnot\\varphi$ dan $\\varphi$. Di cabang kanan, andaikan $\\varphi$ dengan label 4, lalu cari derivasi $\\psi$ dari $\\psi$ dan $\\varphi$.\nKini dua bagian yang hilang tinggal derivasi kecil. Satu pekerjaan besar sudah terpecah menjadi dua pekerjaan yang masing-masing bisa dibaca dalam sekali pandang.",
+        "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi \\lor \\psi]^{1}\\quad \\dfrac{\\begin{matrix}[\\lnot\\varphi]^{2},\\ [\\varphi]^{3} \\\\ \\vdots \\\\ \\psi\\end{matrix}}{\\varphi \\to \\psi}\\;{\\scriptstyle 3\\;\\to\\mathrm{Intro}}\\quad \\dfrac{\\begin{matrix}[\\psi]^{2},\\ [\\varphi]^{4} \\\\ \\vdots \\\\ \\psi\\end{matrix}}{\\varphi \\to \\psi}\\;{\\scriptstyle 4\\;\\to\\mathrm{Intro}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "formulaCaption": "Tahap keempat Contoh 2: $\\to\\mathrm{Intro}$ di kedua cabang, dengan andaian $\\varphi$ berlabel 3 dan 4."
+      },
+      {
+        "id": "sec-ex2-middle",
+        "badge": "Contoh 2 · Cabang Tengah",
+        "title": "Cuaca yang Tak Pernah Datang",
+        "analogy": "Cabang tengah membuat Fadhil tertegun. Di sana ia mengandaikan \"tidak ada embusan kencang\" dan sekaligus \"ada embusan kencang\". \"Ini tidak mungkin terjadi, Uni.\" Uni Rahmi mengangguk. \"Betul. Itu cuaca yang tak pernah datang. Untuk cuaca yang tak pernah datang, rencanamu boleh berbunyi apa saja. Tulis saja kesimpulan yang kau perlukan. Tidak akan ada pilot yang tersesat karenanya.\"",
+        "explanation": "Untuk cabang tengah, kita perlu derivasi $\\psi$ dari $\\lnot\\varphi$ dan $\\varphi$.\nKalimat $\\lnot\\varphi$ dan $\\varphi$ persis dua premis aturan $\\lnot\\mathrm{Elim}$, yang menghasilkan $\\bot$.\nLalu, dengan $\\bot_{I}$, dari $\\bot$ kita boleh menyimpulkan kalimat apa pun, termasuk $\\psi$. Cabang tengah selesai, dan andaian berlabel 3 digugurkan oleh $\\to\\mathrm{Intro}$ di cabang itu.",
+        "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi \\lor \\psi]^{1}\\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot\\varphi]^{2}\\quad [\\varphi]^{3}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\psi}\\;{\\scriptstyle \\bot_{I}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 3\\;\\to\\mathrm{Intro}}\\quad \\dfrac{\\begin{matrix}[\\psi]^{2},\\ [\\varphi]^{4} \\\\ \\vdots \\\\ \\psi\\end{matrix}}{\\varphi \\to \\psi}\\;{\\scriptstyle 4\\;\\to\\mathrm{Intro}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "formulaCaption": "Tahap kelima Contoh 2: cabang tengah lengkap dengan $\\lnot\\mathrm{Elim}$ dan $\\bot_{I}$; cabang kanan masih menunggu."
+      },
+      {
+        "id": "sec-ex2-right",
+        "badge": "Contoh 2 · Cabang Kanan",
+        "title": "Lapangan Cadangan yang Tak Terpakai",
+        "analogy": "Untuk rencana angin lembah, Fadhil sudah menyiapkan sawah kecil di dekat jalan sebagai lapangan cadangan. Ia menandainya di peta dengan pensil. Tetapi rencana itu ternyata berakhir di lapangan utama tanpa pernah melewati sawah tadi. \"Hapus saja tandanya?\" tanyanya. \"Boleh,\" kata Uni Rahmi. \"Menyiapkan cadangan itu izin, bukan kewajiban untuk memakainya.\"",
+        "explanation": "Di cabang kanan, penting untuk menyadari bahwa definisi derivasi membolehkan andaian digugurkan, tetapi tidak mewajibkannya.\nArtinya, bila kita bisa menurunkan $\\psi$ dari salah satu andaian $\\varphi$ dan $\\psi$ tanpa memakai yang lain, itu sah. Menurunkan $\\psi$ dari $\\psi$ itu sepele: $\\psi$ sendiri sudah merupakan derivasi, tanpa satu inferensi pun.\nJadi andaian $\\varphi$ dengan label 4 cukup dihapus. Dalam derivasi yang selesai, $\\to\\mathrm{Intro}$ paling kanan sebenarnya tidak menggugurkan andaian apa pun.",
+        "formula": "\\dfrac{[\\psi]^{2}}{\\varphi \\to \\psi}\\;{\\scriptstyle \\to\\mathrm{Intro}}",
+        "formulaCaption": "Cabang kanan: $\\to\\mathrm{Intro}$ tanpa pengguguran, karena andaian $\\varphi$ tidak diperlukan."
+      },
+      {
+        "id": "sec-ex2-full",
+        "badge": "Contoh 2 · Pohon Utuh",
+        "title": "Dua Jalur Angin, Satu Lapangan",
+        "analogy": "Malam itu, di lepau Amak di tepi danau, Fadhil menyalin pohon yang sudah lengkap ke buku terbangnya. Di sebelahnya ia menggambar peta rencana terbang esok pagi. Alya membandingkan keduanya dan berseru, \"Gambarnya mirip, Uda! Satu lapangan di bawah, dua jalan bertemu.\" Amak, yang sedang menggoreng rinuak, ikut melirik dan tersenyum tanpa berkata apa-apa.",
+        "explanation": "Inilah derivasi lengkap $(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)$.\nPeriksa label satu per satu. Label 1 digugurkan oleh $\\to\\mathrm{Intro}$ paling bawah. Label 2, pada kedua disjung, digugurkan oleh $\\lor\\mathrm{Elim}$. Label 3 digugurkan oleh $\\to\\mathrm{Intro}$ di cabang tengah. Aturan $\\to\\mathrm{Intro}$ di cabang kanan tidak menggugurkan apa pun.\nTidak ada andaian yang tersisa. Jadi $\\vdash (\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)$.",
+        "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi \\lor \\psi]^{1}\\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot\\varphi]^{2}\\quad [\\varphi]^{3}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\psi}\\;{\\scriptstyle \\bot_{I}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 3\\;\\to\\mathrm{Intro}}\\quad \\dfrac{[\\psi]^{2}}{\\varphi \\to \\psi}\\;{\\scriptstyle \\to\\mathrm{Intro}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "formulaCaption": "Derivasi utuh Contoh 2, dengan semua andaian sudah digugurkan."
+      },
+      {
+        "id": "sec-ex2-fol",
+        "badge": "Pengayaan · Versi Berkuantor",
+        "title": "Pohon yang Sama untuk Aturan di Papan Tulis",
+        "analogy": "Fadhil lalu mencoba sesuatu yang tidak diminta dosennya. Ia menyalin pohon tadi sekali lagi, tetapi setiap φ ia ganti dengan \"ada embusan kencang\" dan setiap ψ dengan \"setiap pilot menunda terbang\". Ia menunggu ada langkah yang patah. Tidak ada yang patah. Setiap garis tetap sah, setiap label tetap di tempatnya.",
+        "explanation": "Bagian ini pengayaan, bukan isi naskah.\nGanti $\\varphi$ dengan $\\exists x\\, K(x)$ dan $\\psi$ dengan $\\forall x\\,(P(x) \\to T(x))$. Pohon di bawah adalah derivasi yang sah untuk aturan di papan tulis pos.\nPerhatikan: tidak satu pun aturan kuantor dipakai. Kuantor $\\exists$ dan $\\forall$ selalu berada di dalam lingkup penghubung yang sedang dikerjakan, jadi tidak pernah menjadi operator utama kalimat yang sedang diturunkan.\nInilah inti versi orde pertama bagian ini: strategi untuk penghubung tetap berlaku, apa pun isi kalimat yang dihubungkan.",
+        "formula": "\\dfrac{\\dfrac{[\\lnot \\exists x\\, K(x) \\lor \\forall x\\,(P(x) \\to T(x))]^{1}\\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot \\exists x\\, K(x)]^{2}\\quad [\\exists x\\, K(x)]^{3}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle \\bot_{I}}}{\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle 3\\;\\to\\mathrm{Intro}}\\quad \\dfrac{[\\forall x\\,(P(x) \\to T(x))]^{2}}{\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle \\to\\mathrm{Intro}}}{\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot \\exists x\\, K(x) \\lor \\forall x\\,(P(x) \\to T(x))) \\to (\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x)))}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "formulaCaption": "Contoh 2 dengan $\\varphi := \\exists x\\, K(x)$ dan $\\psi := \\forall x\\,(P(x) \\to T(x))$."
+      },
+      {
+        "id": "sec-raa",
+        "badge": "Contoh 3 · Aturan ⊥C",
+        "title": "Parasut Cadangan di Punggung",
+        "analogy": "Di harness setiap pilot ada kantong yang tidak pernah dibuka di hari biasa: parasut cadangan. Uni Rahmi memeriksanya setiap pagi, melipatnya ulang setiap beberapa bulan, dan hampir tidak pernah memakainya. \"Ini bukan rencana,\" katanya kepada Fadhil. \"Ini yang kau tarik ketika semua rencana sudah gagal. Tapi tanpa dia, ada penerbangan yang tidak boleh kau mulai.\"",
+        "explanation": "Sejauh ini kita belum memerlukan aturan $\\bot_{C}$. Aturan ini istimewa: ia membolehkan kita menggugurkan andaian yang bukan subformula kesimpulan aturan itu.\nAturan $\\bot_{C}$ berkerabat dekat dengan $\\bot_{I}$. Malah $\\bot_{I}$ adalah kasus khusus $\\bot_{C}$. Ada logika bernama logika intuisionistik yang hanya mengizinkan $\\bot_{I}$.\nAturan $\\bot_{C}$ adalah upaya terakhir, dipakai ketika tidak ada cara lain yang berhasil.",
+        "formula": "\\dfrac{\\begin{matrix}[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1} \\\\ \\vdots \\\\ \\bot\\end{matrix}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}",
+        "formulaCaption": "Langkah pertama Contoh 3: andaikan $\\lnot(\\varphi \\lor \\lnot\\varphi)$ dengan label 1, cari $\\bot$, lalu tutup dengan $\\bot_{C}$.",
+        "image": "/images/contoh-derivasi-deduksi-alami-orde-pertama/section-cadangan.webp",
+        "imageCaption": "Parasut cadangan yang baru dilipat ulang di atas tikar pandan di pos pilot, dengan pin emas kecil yang mengunci kantongnya."
+      },
+      {
+        "id": "sec-ex3-why",
+        "badge": "Contoh 3 · Strategi yang Buntu",
+        "title": "Termal yang Belum Bisa Diramalkan",
+        "analogy": "Subuh itu Fadhil bertanya, \"Uni, akan ada termal pagi ini?\" Termal adalah kolom udara hangat yang naik dari lereng dan membuat sayap bisa terangkat. Uni Rahmi menggeleng. \"Tak ada yang bisa membuktikan sekarang bahwa akan ada termal. Tak ada juga yang bisa membuktikan bahwa tidak akan ada. Tapi satu hal pasti: ada termal atau tidak ada termal. Kalimat itu benar sebelum matahari naik.\"",
+        "explanation": "Contoh 3 adalah $\\varphi \\lor \\lnot\\varphi$. Strategi biasa kita adalah mencoba $\\lor\\mathrm{Intro}$, karena operator utamanya $\\lor$.\nTetapi $\\lor\\mathrm{Intro}$ menuntut kita menurunkan $\\varphi$ atau $\\lnot\\varphi$ tanpa andaian sama sekali, dan itu tidak bisa dilakukan. Untuk kalimat orde pertama seperti $\\exists x\\, H(x)$, tidak ada derivasi tanpa andaian yang menunjukkan $\\exists x\\, H(x)$, dan tidak ada pula yang menunjukkan $\\lnot\\exists x\\, H(x)$.\nStrategi operator utama buntu. Di sinilah $\\bot_{C}$ datang menolong.",
+        "formula": "\\dfrac{\\;?\\;}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}} \\qquad \\text{menuntut} \\qquad \\vdash \\varphi \\;\\text{ atau }\\; \\vdash \\lnot\\varphi",
+        "formulaCaption": "Mengapa $\\lor\\mathrm{Intro}$ tidak bisa menjadi langkah terakhir untuk $\\varphi \\lor \\lnot\\varphi$."
+      },
+      {
+        "id": "sec-ex3-start",
+        "badge": "Contoh 3 · Andaikan Kebalikannya",
+        "title": "Membayangkan Pagi yang Salah",
+        "analogy": "Uni Rahmi mengajari Fadhil cara berpikir yang ia pakai sebelum hari-hari sulit. \"Bayangkan kebalikan dari yang kau yakini. Bayangkan sampai tuntas. Kalau bayangan itu runtuh dengan sendirinya, keyakinanmu aman.\" Fadhil mencobanya pada kalimat termal: bayangkan bahwa \"ada termal atau tidak ada termal\" itu salah.",
+        "explanation": "Dengan $\\bot_{C}$, kita mengandaikan $\\lnot(\\varphi \\lor \\lnot\\varphi)$ dengan label 1 dan mencari derivasi $\\bot$ darinya.\nKarena $\\bot$ adalah kesimpulan aturan $\\lnot\\mathrm{Elim}$, kita coba aturan itu. Maka kita memerlukan dua derivasi, keduanya dari andaian berlabel 1: satu derivasi $\\lnot\\varphi$, dan satu derivasi $\\varphi$.",
+        "formula": "\\dfrac{\\dfrac{\\begin{matrix}[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1} \\\\ \\vdots \\\\ \\lnot\\varphi\\end{matrix}\\quad \\begin{matrix}[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1} \\\\ \\vdots \\\\ \\varphi\\end{matrix}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}",
+        "formulaCaption": "Tahap kedua Contoh 3: $\\lnot\\mathrm{Elim}$ di atas $\\bot_{C}$, dengan dua celah."
+      },
+      {
+        "id": "sec-ex3-left",
+        "badge": "Contoh 3 · Cabang Kiri",
+        "title": "Andaian yang Langsung Bertabrakan",
+        "analogy": "\"Andaikan ada termal,\" tulis Fadhil. \"Kalau ada termal, maka ada termal atau tidak ada termal. Padahal aku sedang membayangkan kalimat itu salah.\" Ia berhenti. \"Bayangannya runtuh. Jadi, dalam bayangan ini, tidak ada termal.\" Uni Rahmi mengangguk pelan. \"Satu sisi sudah. Sisi lainnya sama, tapi kau butuh parasut cadangan sekali lagi.\"",
+        "explanation": "Strategi untuk menemukan derivasi $\\lnot\\varphi$ menghendaki $\\lnot\\mathrm{Intro}$: andaikan $\\varphi$ dengan label 2 dan cari $\\bot$.\nDi sini $\\bot$ mudah didapat. Dari andaian baru $\\varphi$, aturan $\\lor\\mathrm{Intro}$ memberi $\\varphi \\lor \\lnot\\varphi$. Lalu $\\lnot\\mathrm{Elim}$ diterapkan pada andaian $\\lnot(\\varphi \\lor \\lnot\\varphi)$ dan kalimat $\\varphi \\lor \\lnot\\varphi$ itu, dan hasilnya $\\bot$.\nAturan $\\lnot\\mathrm{Intro}$ lalu menggugurkan andaian berlabel 2 dan memberi $\\lnot\\varphi$.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{\\dfrac{[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1}\\quad \\dfrac{[\\varphi]^{2}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\varphi}\\;{\\scriptstyle 2\\;\\lnot\\mathrm{Intro}}\\quad \\begin{matrix}[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1} \\\\ \\vdots \\\\ \\varphi\\end{matrix}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}",
+        "formulaCaption": "Tahap keempat Contoh 3: cabang kiri lengkap lewat $\\lor\\mathrm{Intro}$, $\\lnot\\mathrm{Elim}$, dan $\\lnot\\mathrm{Intro}$."
+      },
+      {
+        "id": "sec-ex3-right",
+        "badge": "Contoh 3 · Cabang Kanan",
+        "title": "Parasut Cadangan Kedua",
+        "analogy": "Untuk sisi kanan, Fadhil membayangkan \"tidak ada termal\". Kalimat itu juga membuat \"ada termal atau tidak ada termal\" benar, dan lagi-lagi bayangan besarnya runtuh. \"Jadi tidak benar bahwa tidak ada termal,\" katanya. \"Tapi aku butuh 'ada termal', bukan 'tidak benar bahwa tidak ada'.\" Uni Rahmi menepuk kantong parasut cadangannya. \"Itulah gunanya ini.\"",
+        "explanation": "Di cabang kanan dipakai strategi yang sama, kecuali bahwa $\\varphi$ didapat lewat $\\bot_{C}$.\nAndaikan $\\lnot\\varphi$ dengan label 3. Dari andaian itu, $\\lor\\mathrm{Intro}$ memberi $\\varphi \\lor \\lnot\\varphi$, dan $\\lnot\\mathrm{Elim}$ dengan andaian berlabel 1 memberi $\\bot$. Kini $\\bot_{C}$ menggugurkan label 3 dan memberi $\\varphi$.\nKedua cabang lengkap. Aturan $\\lnot\\mathrm{Elim}$ memberi $\\bot$, dan $\\bot_{C}$ paling bawah menggugurkan label 1. Derivasi selesai: $\\vdash \\varphi \\lor \\lnot\\varphi$. Di orde pertama, pohon ini membuktikan $\\vdash \\exists x\\, H(x) \\lor \\lnot\\exists x\\, H(x)$, juga kalimat lain mana pun di tempat $\\varphi$.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{\\dfrac{[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1}\\quad \\dfrac{[\\varphi]^{2}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\varphi}\\;{\\scriptstyle 2\\;\\lnot\\mathrm{Intro}}\\quad \\dfrac{\\dfrac{[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1}\\quad \\dfrac{[\\lnot\\varphi]^{3}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi}\\;{\\scriptstyle 3\\;\\bot_{C}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}",
+        "formulaCaption": "Derivasi utuh Contoh 3, dengan $\\bot_{C}$ dipakai dua kali."
+      },
+      {
+        "id": "sec-recipe",
+        "badge": "Pengayaan · Resep Mencari Derivasi",
+        "title": "Daftar Periksa Sebelum Lepas Landas",
+        "analogy": "Di sampul belakang buku terbangnya, Uni Rahmi menempelkan daftar periksa yang sudah lusuh: lapangan, angin utama, dua rencana, kartu bernomor, parasut cadangan. Fadhil menyalinnya ke sampul buku kuliahnya, lalu mengganti setiap baris dengan istilah deduksi alami.",
+        "explanation": "Ringkasan ini adalah pengayaan, disusun dari ketiga contoh naskah.\n1. Tulis kesimpulan di dasar derivasi.\n2. Lihat operator utamanya, dan coba aturan pengenalan yang sesuai.\n3. Bila ada andaian berbentuk $\\varphi \\lor \\psi$, pertimbangkan $\\lor\\mathrm{Elim}$: dua cabang yang berakhir dengan kesimpulan sama.\n4. Bila andaian berupa $\\lnot\\varphi$ dan $\\varphi$ bertemu, $\\lnot\\mathrm{Elim}$ memberi $\\bot$, dan $\\bot_{I}$ memberi apa saja.\n5. Andaian yang tidak diperlukan boleh dibiarkan tidak digugurkan.\n6. Bila semua cara buntu, andaikan negasi tujuan dan cari $\\bot$; tutup dengan $\\bot_{C}$.\n7. Di orde pertama: bila operator utamanya kuantor, pakai strategi bagian berikutnya.",
+        "formula": "\\text{tujuan} \\to \\text{operator utama} \\to \\text{aturan} \\to \\text{celah lebih kecil} \\;\\cdots\\; \\bot_{C}",
+        "formulaCaption": "Urutan kerja mencari derivasi, dari langkah pertama sampai upaya terakhir."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Dua Puluh Empat Rencana Terbang",
+        "analogy": "Uni Rahmi tidak membiarkan muridnya terbang sendiri sebelum mereka merancang puluhan rencana di atas kertas. Fadhil menerima dua puluh empat soal dari dosennya, dan ia memperlakukan setiap soal seperti satu rencana terbang: lapangan dulu, angin utama, lalu jalur ke atas.",
+        "explanation": "Naskah memberi tiga kelompok latihan.\nKelompok 1 berisi empat derivasi pemanasan tentang $\\land$, $\\lor$, $\\to$, dan negasi ganda.\nKelompok 2 berisi dua belas derivasi yang bisa diselesaikan tanpa $\\bot_{C}$, seperti $\\vdash \\lnot(\\varphi \\land \\lnot\\varphi)$ dan $\\varphi \\lor \\psi,\\ \\lnot\\psi \\vdash \\varphi$.\nKelompok 3 berisi delapan derivasi yang semuanya memerlukan $\\bot_{C}$, seperti $\\vdash \\lnot\\lnot\\varphi \\to \\varphi$ dan $(\\varphi \\to \\psi) \\to \\varphi \\vdash \\varphi$.\nIngat: karena setiap huruf boleh diganti kalimat berkuantor, setiap jawabanmu sekaligus menjawab tak hingga banyak soal orde pertama.",
+        "formula": "(\\varphi \\lor \\psi) \\to \\chi \\vdash \\varphi \\to \\chi \\qquad \\vdash \\lnot(\\varphi \\land \\lnot\\varphi) \\qquad \\varphi \\lor \\psi,\\ \\lnot\\psi \\vdash \\varphi \\qquad \\vdash \\lnot(\\varphi \\lor \\psi) \\to (\\lnot\\varphi \\land \\lnot\\psi)",
+        "formulaCaption": "Empat soal dari Kelompok 2. Daftar lengkapnya ada di format Pelajari."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Penerbangan yang Melintasi Seluruh Lingkar Danau",
+        "analogy": "Penerbangan sendiri pertama Fadhil berakhir di lapangan tepi danau, persis di titik yang ia kelilingi sehari sebelumnya. Parasut cadangannya tidak pernah ditarik. Sore itu Uni Rahmi menunjuk lingkar kaldera dari landasan. \"Minggu depan kita terbang lebih jauh. Dari atas sana kau bisa melihat semua keramba sekaligus, dan menemukan apakah ada perahu yang belum pulang.\"",
+        "explanation": "Bagian ini memakai kalimat yang operator utamanya selalu penghubung. Bagian berikutnya, Derivasi Berkuantor, menerapkan strategi yang sama pada kalimat yang operator utamanya $\\forall$ atau $\\exists$, lengkap dengan syarat nama segar pada $\\forall\\mathrm{Intro}$ dan $\\exists\\mathrm{Elim}$.\nSebagai cicipan (pengayaan): untuk $\\forall x\\, P(x) \\to P(a)$, operator utamanya $\\to$, jadi $\\to\\mathrm{Intro}$ di bawah. Celah antara $\\forall x\\, P(x)$ dan $P(a)$ diisi $\\forall\\mathrm{Elim}$. Resepnya tetap: mulai dari operator utama.",
+        "formula": "\\dfrac{\\dfrac{[\\forall x\\, P(x)]^{1}}{P(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}}}{\\forall x\\, P(x) \\to P(a)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "formulaCaption": "Cicipan bagian berikutnya: $\\to\\mathrm{Intro}$ di bawah, $\\forall\\mathrm{Elim}$ di atas."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Kartu Bernomor di Bawah Tali Harness",
+    "subtitle": "Sebuah cerpen tentang mahasiswa yang hafal semua aturan deduksi alami tetapi tak pernah menemukan derivasinya sendiri, sampai seorang instruktur paralayang di Puncak Lawang menyuruhnya turun ke lapangan pendaratan sebelum boleh naik ke tebing.",
+    "setting": "Puncak Lawang dan tepi Danau Maninjau, Kabupaten Agam, Sumatera Barat, pada musim kemarau. Landasan paralayang di bibir kaldera, jalan Kelok 44 yang turun ke tepi danau, lapangan pendaratan berumput di dekat air, keramba ikan nila yang mengapung, dan lepau kecil milik Amak Fadhil yang menjual kopi, rinuak goreng, dan pensi. Masa kini, dengan sedikit bayangan masa depan: kantong angin dari anyaman pandan yang dilengkapi sensor tenaga surya, dan papan tulis kapur di pos pilot yang tetap dipakai walau semua pilot membawa ponsel.",
+    "backgroundImage": "/images/contoh-derivasi-deduksi-alami-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Orang yang pertama kali datang ke Puncak Lawang biasanya terdiam beberapa saat. Dari bibir kaldera itu Danau Maninjau terhampar utuh, biru gelap, dikelilingi dinding bukit yang hijau. Jalan Kelok 44 turun berliku-liku ke tepinya seperti benang yang dijatuhkan dari atas. Fadhil sudah sering melihat pemandangan itu, karena ia lahir di salah satu nagari di tepi danau. Tetapi pagi itu ia tidak memandang danau. Ia memandang buku tulisnya, yang penuh coretan sampai ke pinggir halaman, dan kalimat di bagian atasnya yang belum juga terbukti.",
+      "Fadhil kuliah matematika di Padang. Semester ini ia mengambil Logika Orde Pertama, dan minggu ini pekerjaan rumahnya adalah deduksi alami. Ia hafal semua aturannya. Ia bisa menjelaskan →Intro dan ∨Elim dan ⊥C tanpa membuka buku. Ia bisa memeriksa derivasi teman-temannya dan menemukan kesalahan label dalam sekali lirik. Tetapi setiap kali ia sendiri disuruh menemukan derivasi, ia mulai dari andaian dan menurunkan apa saja yang bisa diturunkan. Halaman penuh, kesimpulan tidak muncul. Libur semester ini ia pulang kampung dengan tiga soal yang belum selesai dan satu rencana lain: belajar terbang paralayang.",
+      "Instrukturnya bernama Uni Rahmi. Ia pilot tandem yang sudah belasan tahun terbang dari Puncak Lawang, dan sebelum itu ia guru fisika di sebuah SMA di Lubuk Basung. Murid-muridnya mengenalnya dari dua hal: suaranya yang tidak pernah meninggi, dan kartu-kartu kecil bernomor yang selalu terselip di bawah tali harnessnya. Pagi pertama Fadhil dijadwalkan terbang sendiri, ia sudah menunggu di landasan dengan sayap terlipat di punggung. Uni Rahmi datang, melihatnya, lalu berkata, \"Turun dulu. Kita ke lapangan pendaratan.\"",
+      "Mereka menuruni Kelok 44 dengan sepeda motor, tikungan demi tikungan, sampai ke tepi danau. Lapangan pendaratan hanyalah petak rumput di antara jalan dan air, dengan beberapa pohon kelapa di satu sisi dan kabel listrik di sisi lain. Di tengahnya berdiri tiang bambu dengan kantong angin dari anyaman pandan. \"Kelilingi,\" kata Uni Rahmi. Fadhil berjalan mengelilingi lapangan, merasa bodoh. Ia menghitung pohon kelapa, mengukur jarak kabel dengan langkah, memperhatikan riak air yang bergerak ke arah barat. Ketika ia kembali, Uni Rahmi bertanya, \"Sekarang, dari mana kau akan masuk ke lapangan ini?\"",
+      "Fadhil menunjuk ke arah danau. \"Dari atas keramba, karena kabelnya di sisi jalan.\" Uni Rahmi mengangguk. \"Dan sebelum itu?\" Fadhil menunjuk sedikit lebih tinggi, ke lereng di atas sawah. \"Dan sebelum itu?\" Fadhil menengadah, mengikuti jalur yang belum ada itu ke atas sampai ke bibir kaldera, tempat landasan berada. Ia berhenti. Ia baru saja merancang seluruh penerbangannya mundur, dari rumput ini sampai ke tebing. \"Terbang bisa ke seribu arah,\" kata Uni Rahmi. \"Mendarat cuma di satu tempat. Orang yang tahu tempat itu tidak tersesat.\"",
+      "Siang itu, di lepau Amak di tepi danau, Fadhil membuka buku tulisnya di halaman yang baru. Ia tidak menulis andaian di atas. Ia menulis kesimpulan di bawah: (φ ∧ ψ) → φ. Ia menatap operator utamanya, panah itu, dan tahu bahwa langkah terakhir pasti →Intro. Ia menulis andaian φ ∧ ψ di atas dalam kurung siku dan memberinya nomor 1, persis seperti kartu Uni Rahmi. Celah yang tersisa hanya berisi satu penghubung, ∧, jadi aturannya pasti ∧Elim. Derivasi pertama selesai dalam tiga baris. Alya, adiknya, yang membaca dari balik bahunya, berkomentar bahwa itu terlalu mudah. Fadhil tertawa. Untuk pertama kalinya, yang mudah benar-benar terasa mudah.",
+      "Soal kedua lebih panjang, dan bunyinya mengingatkan Fadhil pada papan tulis kapur di pos pilot. Di sana Uni Rahmi menulis aturan keselamatan yang wajib dibaca setiap pagi: tidak ada embusan kencang di landasan, atau semua pilot menunda terbang. Soal di buku meminta Fadhil menurunkan bahwa dari aturan seperti itu mengikuti: jika ada embusan kencang, semua pilot menunda. Dalam lambang, (¬φ ∨ ψ) → (φ → ψ). Ia menulisnya di bawah halaman. Ada empat penghubung di sana, tetapi ia hanya memandang yang paling luar. Panah pertama. Jadi →Intro, dengan andaian ¬φ ∨ ψ bernomor 1.",
+      "Lalu ia macet lagi, tetapi kali ini macetnya lain. Ia tahu persis apa yang ia cari: φ → ψ, dari andaian ¬φ ∨ ψ. Sore itu, kembali di landasan, ia bertanya kepada Uni Rahmi bagaimana memakai kalimat yang berbentuk \"ini atau itu\". Uni Rahmi menunjuk ke danau. \"Pagi-pagi angin datang dari danau atau dari lembah. Aku tidak menebak yang mana. Aku membuat dua rencana. Satu untuk angin danau, satu untuk angin lembah. Dua-duanya harus sampai di lapangan yang sama. Kalau satu saja tidak sampai, aku tidak terbang.\"",
+      "Fadhil membelah halamannya menjadi dua cabang. Di cabang tengah ia mengandaikan ¬φ, di cabang kanan ia mengandaikan ψ, dan keduanya diberi nomor 2, karena satu ∨Elim akan menggugurkan keduanya sekaligus. Di setiap cabang ia harus sampai ke φ → ψ, dan panah lagi-lagi berarti →Intro. Ia memberi nomor 3 untuk andaian φ di cabang tengah dan nomor 4 untuk andaian φ di cabang kanan. Alya bertanya kenapa nomornya tidak sama. Uni Rahmi, yang ikut duduk di bangku pos sambil menunggu angin, menjawab bahwa dua langkah berbeda lebih aman diberi nomor berbeda.",
+      "Cabang tengah membuat Fadhil tertegun. Di sana ia memegang ¬φ dan φ sekaligus: tidak ada embusan kencang, dan ada embusan kencang. \"Ini tidak bisa terjadi,\" katanya. \"Betul,\" kata Uni Rahmi. \"Itu cuaca yang tak pernah datang. Rencana untuk cuaca yang tak pernah datang boleh berbunyi apa saja.\" Fadhil menulis ¬Elim, lalu ⊥, lalu ⊥I, lalu ψ. Cabang itu tertutup. Di cabang kanan ia memegang ψ dan φ, dan ia memerlukan ψ. Ia sudah memegangnya. Andaian φ bernomor 4 tidak pernah dipakai.",
+      "\"Boleh begitu?\" tanyanya. \"Andaian yang disiapkan tapi tidak dipakai?\" Uni Rahmi bercerita tentang sawah kecil di dekat jalan yang selalu ia tandai di peta sebagai lapangan cadangan. Hampir setiap hari, rencananya berakhir di lapangan utama tanpa pernah melewati sawah itu. \"Menyiapkan itu izin,\" katanya. \"Bukan kewajiban untuk memakai.\" Fadhil menghapus andaian bernomor 4. Aturan →Intro di cabang kanan kini tidak menggugurkan apa pun, dan itu sah. Pohon lengkapnya ia salin ke buku terbang, di sebelah peta rencana terbang esok pagi. Kedua gambar itu mirip: satu lapangan di bawah, dua jalur yang bertemu.",
+      "Malam itu Fadhil mencoba sesuatu yang tidak diminta dosennya. Ia menyalin pohon tadi sekali lagi, tetapi setiap φ ia ganti dengan ∃x K(x), ada embusan kencang, dan setiap ψ dengan ∀x (P(x) → T(x)), setiap pilot menunda terbang. Ia menunggu ada langkah yang patah, karena kuantor selama ini terasa seperti bahan yang lain sama sekali. Tidak ada yang patah. Kuantor-kuantor itu selalu berada di dalam kalimat yang sedang dihubungkan, seperti ikan di dalam keramba yang jaringnya tertutup. Perahu bisa menarik keramba itu ke mana-mana tanpa membuka jaringnya.",
+      "Soal ketiga adalah yang paling pendek dan paling keras kepala: φ ∨ ¬φ. Fadhil menulisnya di bawah, melihat operator utamanya, dan mencoba ∨Intro. Tetapi itu berarti menurunkan φ, atau menurunkan ¬φ, dari tidak ada apa-apa. Subuh berikutnya ia bertanya kepada Uni Rahmi apakah akan ada termal pagi itu. Uni Rahmi menggeleng. Tak ada yang bisa membuktikan sekarang bahwa akan ada termal, dan tak ada yang bisa membuktikan bahwa tidak akan ada. \"Tapi satu hal pasti,\" katanya. \"Ada termal atau tidak ada termal.\" Lalu ia menepuk kantong kecil di punggung harnessnya. \"Kalau semua cara buntu, ini yang kau tarik.\"",
+      "Parasut cadangan. Fadhil mengerti. Ia mengandaikan kebalikan tujuannya, ¬(φ ∨ ¬φ), dan mencari ⊥. Di sisi kiri ia mengandaikan φ, dan dari φ ia langsung mendapat φ ∨ ¬φ, yang bertabrakan dengan andaian besarnya. Jadi ¬φ. Di sisi kanan ia mengandaikan ¬φ, dan tabrakan yang sama terjadi lagi. Tetapi kali ini ia membutuhkan φ, bukan sekadar \"tidak benar bahwa tidak φ\". Ia menarik parasut cadangan kedua: ⊥C. Dua sisi bertemu di ¬Elim, dan ⊥C yang terakhir menggugurkan andaian bernomor 1. Ketika ia mendongak, matahari sudah naik di atas dinding kaldera, dan udara di atas lereng mulai bergetar.",
+      "Penerbangan sendiri pertama Fadhil berlangsung dua puluh menit. Ia berlari di landasan, sayapnya terangkat, dan danau tiba-tiba ada di bawah kakinya. Angin datang dari danau, jadi ia memakai rencana pertama: belok kiri di atas keramba. Ia tidak pernah melewati sawah cadangan. Parasut cadangannya tidak pernah ia sentuh. Ia mendarat di lapangan berumput, persis di titik yang ia kelilingi sehari sebelumnya, dan kartu-kartu bernomornya ia cabut satu per satu. Sore itu, di lepau Amak, Alya bertanya apakah terbang itu menakutkan. Fadhil berpikir sebentar. \"Tidak, kalau kau sudah tahu di mana akan mendarat.\""
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/contoh-derivasi-deduksi-alami-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Uni Rahmi dan Fadhil di lapangan pendaratan tepi Danau Maninjau. Di atas mereka, jalur yang belum diterbangi digambar mundur dengan jari, dari rumput sampai ke bibir kaldera.",
+        "quote": "Terbang bisa ke seribu arah. Mendarat cuma di satu tempat. Orang yang tahu tempat itu tidak tersesat."
+      },
+      {
+        "afterParagraphIndex": 12,
+        "image": "/images/contoh-derivasi-deduksi-alami-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Subuh di landasan Puncak Lawang: Uni Rahmi menepuk kantong parasut cadangan di punggung harness, sementara kabut masih menyelimuti danau.",
+        "quote": "Kalau semua cara buntu, ini yang kau tarik. Tapi jangan pernah menariknya lebih dulu."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Fadhil hafal semua aturan dan bisa memeriksa derivasi orang lain, tetapi tak bisa menemukan derivasinya sendiri",
+        "texConcept": "Memeriksa derivasi berbeda dengan menemukannya",
+        "explanation": "Mencocokkan langkah dengan aturan itu mekanis. Menemukan derivasi memerlukan strategi: dari mana mulai, aturan apa yang dicoba lebih dulu."
+      },
+      {
+        "storyElement": "Menurunkan apa saja dari andaian sampai halaman penuh",
+        "texConcept": "Bekerja dari atas tanpa arah",
+        "explanation": "Dari satu andaian ada sangat banyak kalimat yang bisa diturunkan. Tanpa melihat kesimpulan, kita mudah tersesat di antara kalimat-kalimat yang tidak menuju ke mana-mana."
+      },
+      {
+        "storyElement": "Turun dulu ke lapangan pendaratan sebelum boleh naik ke tebing",
+        "texConcept": "Tulis kesimpulan di dasar derivasi",
+        "formula": "\\begin{matrix}\\vdots \\\\ (\\varphi \\land \\psi) \\to \\varphi\\end{matrix}",
+        "explanation": "Langkah pertama mencari derivasi: tulis kesimpulan di bagian paling bawah, lalu kerjakan pohonnya ke atas."
+      },
+      {
+        "storyElement": "Merancang penerbangan mundur, dari rumput lapangan sampai bibir kaldera",
+        "texConcept": "Pencarian dari bawah ke atas",
+        "explanation": "Setiap aturan yang dipilih untuk kesimpulan meninggalkan celah yang lebih kecil di atasnya. Celah itu dikerjakan dengan cara yang sama sampai yang tersisa hanya andaian."
+      },
+      {
+        "storyElement": "Kantong angin di tiang bambu dibaca sebelum awan-awan kecil",
+        "texConcept": "Operator utama menunjuk aturan terakhir",
+        "explanation": "Operator paling luar menentukan aturan pengenalan yang dicoba: $\\to$ meminta $\\to\\mathrm{Intro}$. Penghubung di dalam lingkupnya diurus kemudian."
+      },
+      {
+        "storyElement": "Kartu bernomor yang diselipkan di bawah tali harness dan dicabut ketika rencana selesai",
+        "texConcept": "Andaian berlabel dan pengguguran",
+        "formula": "[\\varphi \\land \\psi]^{1} \\quad\\cdots\\quad {\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "explanation": "Andaian yang akan digugurkan diberi nomor, dan nomor yang sama ditulis di samping aturan yang menggugurkannya. Di akhir, mudah diperiksa apakah semua sudah digugurkan."
+      },
+      {
+        "storyElement": "\"Kalau ada embusan kencang dan semua pilot menunda, maka ada embusan kencang\"",
+        "texConcept": "Contoh 1: $(\\varphi \\land \\psi) \\to \\varphi$",
+        "formula": "\\dfrac{\\dfrac{[\\varphi \\land \\psi]^{1}}{\\varphi}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{(\\varphi \\land \\psi) \\to \\varphi}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "explanation": "Satu $\\to\\mathrm{Intro}$ di bawah dan satu $\\land\\mathrm{Elim}$ di atas. Konjung kiri diambil utuh, walaupun di dalamnya ada kuantor."
+      },
+      {
+        "storyElement": "Aturan keselamatan di papan tulis kapur pos pilot",
+        "texConcept": "Contoh 2 dalam versi orde pertama",
+        "formula": "(\\lnot \\exists x\\, K(x) \\lor \\forall x\\,(P(x) \\to T(x))) \\to (\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x)))",
+        "explanation": "Huruf $\\varphi$ dan $\\psi$ dalam naskah berdiri untuk kalimat orde pertama apa saja. Kalimat di papan tulis adalah salah satu contohnya (pengayaan)."
+      },
+      {
+        "storyElement": "Angin datang dari danau atau dari lembah; dua rencana harus berakhir di lapangan yang sama",
+        "texConcept": "$\\lor\\mathrm{Elim}$: dua kasus, satu kesimpulan",
+        "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi \\lor \\psi]^{1}\\quad \\begin{matrix}[\\lnot\\varphi]^{2} \\\\ \\vdots \\\\ \\varphi \\to \\psi\\end{matrix}\\quad \\begin{matrix}[\\psi]^{2} \\\\ \\vdots \\\\ \\varphi \\to \\psi\\end{matrix}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "explanation": "Premis kiri adalah disjungsinya. Dua premis lainnya harus sama persis dengan kesimpulan, masing-masing diturunkan dari salah satu disjung."
+      },
+      {
+        "storyElement": "Kartu nomor 3 dan nomor 4 untuk dua rencana yang berbeda",
+        "texConcept": "$\\to\\mathrm{Intro}$ di kedua cabang dengan label berbeda",
+        "explanation": "Dua aturan yang berbeda diberi label berbeda, supaya jelas andaian mana digugurkan oleh langkah mana."
+      },
+      {
+        "storyElement": "\"Cuaca yang tak pernah datang\": tidak ada embusan kencang dan ada embusan kencang sekaligus",
+        "texConcept": "$\\lnot\\mathrm{Elim}$ lalu $\\bot_{I}$",
+        "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi]^{2} \\quad [\\varphi]^{3}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\psi}\\;{\\scriptstyle \\bot_{I}}",
+        "explanation": "Dari $\\lnot\\varphi$ dan $\\varphi$ didapat $\\bot$, dan dari $\\bot$ kalimat apa saja boleh disimpulkan."
+      },
+      {
+        "storyElement": "Sawah cadangan yang ditandai di peta tetapi tak pernah dilewati",
+        "texConcept": "Menggugurkan itu izin, bukan kewajiban",
+        "formula": "\\dfrac{[\\psi]^{2}}{\\varphi \\to \\psi}\\;{\\scriptstyle \\to\\mathrm{Intro}}",
+        "explanation": "Aturan $\\to\\mathrm{Intro}$ boleh diterapkan tanpa menggugurkan andaian apa pun. Andaian $\\varphi$ yang tak dipakai cukup dihapus."
+      },
+      {
+        "storyElement": "Ikan di dalam keramba yang jaringnya tertutup",
+        "texConcept": "Kuantor di dalam lingkup penghubung",
+        "explanation": "Selama operator utama kalimat yang sedang dikerjakan adalah penghubung, kuantor di dalamnya tidak perlu disentuh. Aturan penghubung memindahkan kalimat berkuantor utuh-utuh."
+      },
+      {
+        "storyElement": "Tak bisa membuktikan akan ada termal, tak bisa pula membuktikan tak akan ada",
+        "texConcept": "Mengapa $\\lor\\mathrm{Intro}$ buntu untuk $\\varphi \\lor \\lnot\\varphi$",
+        "explanation": "Untuk memakai $\\lor\\mathrm{Intro}$, kita perlu derivasi $\\varphi$ atau $\\lnot\\varphi$ tanpa andaian, dan itu tidak bisa dilakukan."
+      },
+      {
+        "storyElement": "Parasut cadangan di punggung harness",
+        "texConcept": "$\\bot_{C}$ sebagai upaya terakhir",
+        "formula": "\\dfrac{\\begin{matrix}[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1} \\\\ \\vdots \\\\ \\bot\\end{matrix}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}",
+        "explanation": "Aturan $\\bot_{C}$ menggugurkan andaian $\\lnot\\varphi$, yang bukan subformula kesimpulannya. Ia dipakai bila cara lain tidak berhasil."
+      },
+      {
+        "storyElement": "Membayangkan kebalikan sampai bayangan itu runtuh",
+        "texConcept": "Andaikan $\\lnot(\\varphi \\lor \\lnot\\varphi)$ dan cari $\\bot$",
+        "explanation": "Karena $\\bot$ adalah kesimpulan $\\lnot\\mathrm{Elim}$, kita mencari derivasi $\\lnot\\varphi$ dan $\\varphi$ dari andaian itu."
+      },
+      {
+        "storyElement": "Parasut cadangan kedua: butuh \"ada termal\", bukan \"tidak benar bahwa tidak ada\"",
+        "texConcept": "$\\bot_{C}$ di cabang kanan Contoh 3",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{\\dfrac{[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1}\\quad \\dfrac{[\\varphi]^{2}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\varphi}\\;{\\scriptstyle 2\\;\\lnot\\mathrm{Intro}}\\quad \\dfrac{\\dfrac{[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1}\\quad \\dfrac{[\\lnot\\varphi]^{3}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi}\\;{\\scriptstyle 3\\;\\bot_{C}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}",
+        "explanation": "Dari $\\lnot\\varphi$ diturunkan $\\bot$, lalu $\\bot_{C}$ memberi $\\varphi$. Derivasi utuh memakai $\\bot_{C}$ dua kali."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Upik Rinuak dan Lampu di Tepi Danau",
+    "subtitle": "Dongeng ceria tentang seekor ikan rinuak kecil di Danau Maninjau yang selalu tersesat ketika pulang, sampai seekor kerang tua mengajarinya mencari lampu rumah lebih dulu, baru mencari jalannya.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Upik yang Berenang ke Mana Saja",
+        "text": "Di Danau Maninjau yang luas dan biru, tinggal seekor ikan kecil bernama Upik. Upik adalah ikan rinuak, ikan yang ukurannya tidak lebih besar dari sebutir beras panjang. Upik suka sekali bermain. Ia berenang ke kiri, ke kanan, ke bawah keramba, ke dekat perahu. Tetapi setiap sore, ketika ibunya memanggil pulang, Upik bingung. Jalan mana yang menuju rumah? Ia berenang ke sana, lalu ke sini, lalu ke sana lagi, dan makin lama makin jauh.",
+        "image": "/images/contoh-derivasi-deduksi-alami-orde-pertama/fabel-1.webp",
+        "parentTip": "Upik mulai dari tempatnya bermain dan berenang ke mana saja. Ada terlalu banyak jalan, dan sebagian besar tidak menuju rumah. Dalam deduksi alami, menurunkan apa saja dari andaian juga sering berakhir seperti ini. Tanyakan pada anak: kalau kamu tersesat, apa yang sebaiknya kamu cari lebih dulu?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Nek Pensi Menunjuk Lampu",
+        "text": "Di pasir dekat tepi danau, tinggal seekor kerang tua bernama Nek Pensi. \"Upik,\" kata Nek Pensi dengan suara pelan, \"jangan langsung berenang. Lihat dulu ke atas. Apa yang menyala di tepi danau?\" Upik melihat ke atas permukaan air. Ada satu lampu kuning di lepau kecil di tepi danau. \"Rumahmu di bawah lampu itu,\" kata Nek Pensi. \"Sekarang pikirkan: dari mana kamu bisa sampai ke bawah lampu itu?\"",
+        "image": "/images/contoh-derivasi-deduksi-alami-orde-pertama/fabel-2.webp",
+        "parentTip": "Nek Pensi mengajari Upik melihat tujuan lebih dulu, baru mencari jalannya. Begitulah derivasi ditemukan: kesimpulan ditulis lebih dulu di bawah, lalu kita bertanya langkah apa yang bisa sampai ke sana. Ajak anak menyebut tujuannya dulu sebelum mulai mengerjakan sesuatu, misalnya membereskan mainan."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Dua Jalan di Samping Keramba",
+        "text": "Di antara Upik dan lampu itu ada sebuah keramba besar. \"Aku lewat kiri atau kanan, Nek?\" tanya Upik. \"Kalau arus dari kiri, lewat kanan. Kalau arus dari kanan, lewat kiri,\" jawab Nek Pensi. \"Kedua jalan itu sama-sama sampai di bawah lampu. Jadi tidak perlu takut, arus mana pun yang datang.\" Upik mengingat kedua jalan itu baik-baik, satu di sirip kanan dan satu di sirip kiri.",
+        "image": "/images/contoh-derivasi-deduksi-alami-orde-pertama/fabel-3.webp",
+        "parentTip": "Upik menyiapkan dua jalan, dan keduanya berakhir di tempat yang sama. Dalam logika ini disebut bukti per kasus: bila salah satu dari dua hal pasti terjadi, tunjukkan bahwa keduanya menuju kesimpulan yang sama. Tanyakan pada anak: kalau hujan atau tidak hujan, bagaimana kita tetap bisa sampai ke sekolah?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Batu Istirahat yang Tak Disinggahi",
+        "text": "Nek Pensi juga menunjuk sebuah batu bulat di tengah jalan. \"Kalau kamu capek, kamu boleh istirahat di batu itu.\" Sore itu arus datang dari kiri, jadi Upik berenang lewat kanan. Ternyata ia sama sekali tidak capek, dan ia tidak pernah singgah di batu itu. \"Aku salah, ya, Nek, tidak mampir ke batu?\" tanya Upik. Nek Pensi tertawa sampai cangkangnya bergoyang. \"Tidak, Upik. Batu itu boleh dipakai, bukan harus dipakai.\"",
+        "image": "/images/contoh-derivasi-deduksi-alami-orde-pertama/fabel-4.webp",
+        "parentTip": "Batu istirahat itu seperti andaian yang disiapkan tetapi tidak dipakai. Dalam deduksi alami, aturan boleh menggugurkan andaian, tetapi tidak wajib memakainya. Ceritakan pada anak bahwa membawa payung tetapi tidak membukanya itu tidak salah."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Jalan Terakhir Ketika Air Keruh",
+        "text": "Suatu sore hujan turun dan air menjadi keruh. Upik tidak bisa melihat lampu sama sekali. Ia ingat pesan terakhir Nek Pensi: \"Kalau semua cara sudah gagal, pakai jalan terakhir. Bayangkan kamu sedang menjauhi rumah. Kalau begitu, dasar danau di bawahmu akan makin dalam. Lihat ke bawah.\" Upik melihat ke bawah. Pasir di bawahnya makin dekat, bukan makin jauh. Bayangan \"aku sedang menjauh\" tidak cocok dengan pasir itu. Jadi ia tidak sedang menjauh. Ia terus berenang, dan tak lama kemudian, cahaya kuning muncul di atas kepalanya. Upik sudah pulang.",
+        "image": "/images/contoh-derivasi-deduksi-alami-orde-pertama/fabel-5.webp",
+        "parentTip": "Jalan terakhir Upik adalah membayangkan kebalikan dari yang ia harapkan, lalu melihat bahwa bayangan itu tidak cocok dengan kenyataan. Dalam logika, aturan seperti ini disimpan untuk saat semua cara lain gagal. Ajak anak berlatih: kalau kamu tidak yakin, bayangkan kebalikannya, lalu periksa apakah bayangan itu masuk akal."
+      }
+    ],
+    "moral": "Kalau ingin pulang, lihat dulu lampu rumahmu, baru cari jalannya. Siapkan dua jalan bila arus bisa datang dari dua arah. Yang disiapkan tak harus dipakai. Dan jalan terakhir disimpan untuk saat semua jalan lain gagal."
+  },
+  "poem": {
+    "title": "Talibun Lapangan Pendaratan",
+    "subtitle": "Sepuluh bait talibun enam larik tentang kesimpulan yang dikunjungi lebih dulu, angin utama, dua rencana yang bertemu, andaian yang tak terpakai, dan parasut cadangan di punggung pilot.",
+    "image": "/images/contoh-derivasi-deduksi-alami-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kelok empat puluh empat berliku,",
+          "turun ke danau di pagi hari,",
+          "keramba mengapung berjajar panjang.",
+          "Hendak terbang jangan terburu,",
+          "lapangan dulu dikelilingi,",
+          "dari sana jalan ke tebing dirancang."
+        ]
+      },
+      {
+        "lines": [
+          "Kantong angin di tiang bambu",
+          "menunjuk arah angin utama,",
+          "awan kecil menunggu giliran.",
+          "Kalimat panjang jangan diburu,",
+          "panah terluar dibaca pertama,",
+          "yang di dalam kurung belakangan."
+        ]
+      },
+      {
+        "lines": [
+          "Kartu kecil diselip di tali,",
+          "bernomor satu, dua, dan tiga,",
+          "dicabut ketika rencana tuntas.",
+          "Andaian dicatat berhati-hati,",
+          "nomornya ditulis di aturan juga,",
+          "di ujung pohon semuanya lunas."
+        ]
+      },
+      {
+        "lines": [
+          "Angin danau atau angin lembah,",
+          "mana yang datang siapa menduga,",
+          "dua rencana disusun sejak subuh.",
+          "Disjungsi dibelah, jangan gundah,",
+          "tiap cabang ke tujuan yang sama,",
+          "satu aturan menggugurkan keduanya utuh."
+        ]
+      },
+      {
+        "lines": [
+          "Ada embusan, tiada embusan,",
+          "dua kabar tak mungkin bersatu,",
+          "cuaca begitu tak pernah tiba.",
+          "Dari yang mustahil turun kesimpulan",
+          "apa saja, ke mana pun mau,",
+          "tak seorang pilot tersesat karenanya."
+        ]
+      },
+      {
+        "lines": [
+          "Sawah kecil di tepi jalan",
+          "ditandai pensil sebagai cadangan,",
+          "hari itu tak pernah disinggahi.",
+          "Andaian boleh disiapkan;",
+          "menggugurkan itu izin, bukan kewajiban,",
+          "yang tak terpakai, hapus sendiri."
+        ]
+      },
+      {
+        "lines": [
+          "Parasut cadangan dalam kantong,",
+          "dilipat ulang berbulan-bulan,",
+          "hampir tak pernah ditarik keluar.",
+          "Bila semua jalan buntu dan kosong,",
+          "andaikan kebalikan, cari kemustahilan,",
+          "dari runtuhnya, tujuan terbukti benar."
+        ]
+      },
+      {
+        "lines": [
+          "Ada termal atau tiada termal,",
+          "tak satu pun terbukti sebelum terang,",
+          "namun salah satunya pasti tiba.",
+          "Jalan biasa buntu dan gagal,",
+          "dua parasut ditarik berselang,",
+          "barulah kalimat itu terbukti nyata."
+        ]
+      },
+      {
+        "lines": [
+          "Dari Lawang tampak danau semua,",
+          "keramba, perahu, sawah, dan sungai,",
+          "ada yang pulang, ada yang singgah.",
+          "Kuantor di dalam dibawa saja,",
+          "seperti keramba ditarik ke pantai,",
+          "jaringnya utuh, tak perlu dibelah."
+        ]
+      },
+      {
+        "lines": [
+          "Lepau Amak di tepi danau,",
+          "rinuak goreng, kopi, dan pensi,",
+          "Alya bertanya, takutkah terbang.",
+          "Tidak, jawab Uda, tak pernah risau,",
+          "asal lapangan sudah dikenali,",
+          "dari sana semua jalan terbentang."
+        ]
+      }
+    ],
+    "literaryNote": "Talibun adalah bentuk puisi lama Melayu yang juga hidup dalam tradisi lisan Minangkabau. Ia mirip pantun, tetapi lariknya lebih banyak dan selalu genap: enam, delapan, sepuluh, atau lebih. Separuh larik pertama adalah sampiran, separuh berikutnya adalah isi, dan rimanya berpasangan menyilang. Pada talibun enam larik, polanya a-b-c-a-b-c: larik pertama berima dengan larik keempat, larik kedua dengan kelima, larik ketiga dengan keenam. Bentuk ini dipilih karena strukturnya sendiri sudah mirip derivasi dengan dua cabang: tiga larik sampiran dan tiga larik isi berjalan sejajar, dan setiap larik isi harus \"mendarat\" pada bunyi yang sudah ditetapkan larik pasangannya. Penyair talibun yang baik, seperti pilot yang baik, tahu bunyi akhir lebih dulu sebelum menyusun jalan ke sana. Sampiran-sampirannya diambil dari Danau Maninjau: Kelok 44, kantong angin di tiang bambu, keramba, sawah, dan lepau di tepi air. Isinya mengikuti tiga contoh naskah: menulis kesimpulan di bawah, membaca operator utama, memberi label pada andaian, membelah disjungsi dengan $\\lor\\mathrm{Elim}$, $\\bot_{I}$ dari keadaan mustahil, pengguguran yang boleh tetapi tidak wajib, dan $\\bot_{C}$ sebagai upaya terakhir untuk $\\varphi \\lor \\lnot\\varphi$. Bait kesembilan menyinggung versi orde pertama: kalimat berkuantor dibawa utuh oleh aturan penghubung, seperti keramba yang ditarik tanpa membuka jaringnya."
+  },
+  "verse": {
+    "surahTitle": "Lapangan Pendaratan",
+    "subtitle": "Sembilan ayat alegoris tentang tujuan yang dikunjungi lebih dulu, angin yang dibaca dari yang paling luar, dua jalan yang bertemu, dan cadangan yang disimpan sampai akhir.",
+    "invocation": "Dengan ketenangan seorang pilot yang menunggu angin di bibir kaldera, dan dengan kesabaran seorang guru yang menyuruh muridnya turun sebelum naik.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah orang yang terbang tanpa mengenal tempat mendaratnya. Setiap embusan membawanya ke arah baru, dan tak satu pun arah itu membawanya pulang.",
+        "gloss": "Menurunkan apa saja dari andaian tanpa memandang kesimpulan jarang menghasilkan derivasi."
+      },
+      {
+        "number": 2,
+        "text": "Maka turunlah dahulu ke lapangan tempat engkau hendak berhenti. Kelilingilah ia, kenalilah pohon dan kabelnya, lalu naiklah dengan peta yang dibaca terbalik.",
+        "gloss": "Tulis kesimpulan di dasar derivasi, lalu kerjakan pohonnya ke atas."
+      },
+      {
+        "number": 3,
+        "text": "Bacalah angin yang paling besar sebelum awan yang paling kecil. Yang besar menentukan arah larimu; yang kecil menunggu giliran di dalam lingkupnya.",
+        "gloss": "Operator utama menunjuk aturan terakhir. Pada $(\\varphi \\land \\psi) \\to \\varphi$, yang menentukan adalah $\\to$."
+      },
+      {
+        "number": 4,
+        "text": "Tulislah setiap andaian pada kartu bernomor, dan cabutlah kartu itu ketika rencananya tuntas. Pada akhir hari, hitunglah kartu yang masih menempel.",
+        "gloss": "Andaian yang akan digugurkan diberi label, seperti $[\\varphi \\land \\psi]^{1}$, dengan nomor yang sama di samping aturan yang menggugurkannya."
+      },
+      {
+        "number": 5,
+        "text": "Bila angin bisa datang dari dua arah, janganlah menebak. Siapkanlah dua jalan, dan pastikan keduanya mendarat di rumput yang sama.",
+        "gloss": "Dengan $\\lor\\mathrm{Elim}$, kesimpulan yang sama diturunkan dari masing-masing disjung, dan kedua andaian itu digugurkan sekaligus."
+      },
+      {
+        "number": 6,
+        "text": "Ada cuaca yang tak pernah datang, sebab ia ada dan tiada sekaligus. Bagi cuaca semacam itu, rencana apa pun boleh dituliskan, dan tak seorang pun tersesat karenanya.",
+        "gloss": "Dari $\\lnot\\varphi$ dan $\\varphi$, aturan $\\lnot\\mathrm{Elim}$ memberi $\\bot$, dan $\\bot_{I}$ memberi kalimat apa saja."
+      },
+      {
+        "number": 7,
+        "text": "Sawah yang engkau tandai sebagai cadangan tidak menuntut untuk disinggahi. Yang disiapkan adalah izin, bukan beban.",
+        "gloss": "Sebuah aturan boleh menggugurkan andaian, tetapi tidak wajib. Andaian yang tak dipakai cukup dihapus."
+      },
+      {
+        "number": 8,
+        "text": "Dan di punggungmu ada kantong yang jarang dibuka. Bila semua jalan buntu, bayangkanlah kebalikan dari harapanmu, dan biarkan bayangan itu runtuh sendiri. Dari runtuhnya, harapanmu berdiri.",
+        "gloss": "Aturan $\\bot_{C}$: andaikan $\\lnot\\varphi$, turunkan $\\bot$, lalu simpulkan $\\varphi$. Ia upaya terakhir, dipakai untuk $\\varphi \\lor \\lnot\\varphi$."
+      },
+      {
+        "number": 9,
+        "text": "Dari ketinggian, seluruh lingkar danau tampak sekaligus: semua keramba dan perahu yang ada. Namun jalan yang benar untuk hal kecil tetap benar bagi hal yang besar, selama yang besar dibawa utuh.",
+        "gloss": "Di orde pertama, $\\varphi$ dan $\\psi$ boleh kalimat berkuantor. Aturan penghubung membawanya utuh, dan pohon derivasinya tidak berubah."
+      }
+    ],
+    "closingReflection": "Ada kebiasaan yang tampak terbalik tetapi justru menuntun: mengunjungi tempat berakhir sebelum memulai. Pilot paralayang di Puncak Lawang melakukannya setiap pagi, dan pencari derivasi melakukannya di setiap halaman. Yang jauh di ujung, yaitu kesimpulan, menjadi satu-satunya titik yang pasti; dari sana setiap langkah ke atas memperkecil celah yang tersisa. Ayat-ayat ini tidak menambahkan apa pun pada naskah. Ia hanya mengingatkan bahwa strategi yang baik sering kali berbunyi sederhana: lihat tujuanmu, baca yang paling luar, siapkan dua jalan bila perlu, dan simpan cadanganmu sampai akhir."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Dari Mana Sebuah Derivasi Dicari?",
+    "setting": "Di bangku kayu pos pilot Puncak Lawang, menjelang subuh, ketika sayap-sayap paralayang masih terlipat dan kabut menutupi Danau Maninjau. Seorang mahasiswa yang hafal semua aturan deduksi alami, tetapi tak pernah berhasil menemukan derivasinya sendiri, duduk di samping Sokrates sambil memandangi kantong angin yang belum bergerak.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, engkau diminta menurunkan $(\\varphi \\land \\psi) \\to \\varphi$ tanpa andaian. Dari andaian $\\varphi \\land \\psi$ engkau bisa mendapat $\\varphi$, $\\psi$, $\\psi \\land \\varphi$, $\\varphi \\lor \\chi$, dan seterusnya tanpa akhir. Haruskah kita mulai dengan menurunkan apa saja dari andaian itu?",
+        "choices": [
+          {
+            "label": "Tidak. Terlalu banyak yang bisa diturunkan, dan kebanyakan tidak menuju kesimpulan.",
+            "nextId": "t2",
+            "insight": "Tepat. Naskah menyarankan arah sebaliknya: tulis kesimpulan di dasar derivasi lebih dulu, seperti pilot yang mengelilingi lapangan pendaratan sebelum naik ke tebing."
+          },
+          {
+            "label": "Ya, lama-lama kesimpulannya pasti muncul.",
+            "nextId": "t2",
+            "insight": "Mungkin muncul, mungkin tidak, dan tak ada jaminan kapan. Untuk kalimat yang lebih panjang, cara ini cepat tersesat. Mulailah dari kesimpulan."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Maka kita tulis $(\\varphi \\land \\psi) \\to \\varphi$ di bagian bawah. Apa yang kita perhatikan pada kalimat itu untuk memilih aturan terakhir?",
+        "choices": [
+          {
+            "label": "Operator utamanya, yaitu operator paling luar. Di sini $\\to$.",
+            "nextId": "t3",
+            "insight": "Benar. Penghubung $\\land$ berada di dalam lingkup $\\to$, jadi menunggu giliran. Operator utama $\\to$ menunjuk aturan $\\to\\mathrm{Intro}$."
+          },
+          {
+            "label": "Penghubung yang paling kiri, yaitu $\\land$.",
+            "nextId": "t3",
+            "insight": "Yang paling kiri belum tentu yang paling luar. $\\land$ ada di dalam kurung, dalam lingkup $\\to$. Operator utamanya $\\to$, dan itulah yang menentukan aturan terakhir."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Engkau belajar logika orde pertama. Bila $\\varphi$ adalah $\\exists x\\, K(x)$ dan $\\psi$ adalah $\\forall x\\,(P(x) \\to T(x))$, apakah operator utama kalimat $(\\varphi \\land \\psi) \\to \\varphi$ berubah?",
+        "choices": [
+          {
+            "label": "Tidak. Kuantor-kuantor itu ada di dalam $\\varphi$ dan $\\psi$, jauh di dalam lingkup $\\to$. Operator utamanya tetap $\\to$.",
+            "nextId": "t4",
+            "insight": "Tepat. Kuantor hanya menjadi operator utama bila ia yang paling luar, misalnya pada $\\forall x\\,(P(x) \\to P(x))$. Di bagian ini hal itu tidak terjadi."
+          },
+          {
+            "label": "Ya, sekarang operator utamanya $\\exists$, karena ia muncul paling awal.",
+            "nextId": "t4",
+            "insight": "Kuantor $\\exists$ memang muncul di awal $\\varphi$, tetapi $\\varphi$ sendiri ada di dalam kurung, dalam lingkup $\\land$ dan $\\to$. Operator utama ditentukan oleh lingkup, bukan oleh urutan dari kiri."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Aturan $\\to\\mathrm{Intro}$ meminta kita mengandaikan $\\varphi \\land \\psi$ dan menurunkan $\\varphi$. Mengapa naskah menyarankan kita menulis andaian itu dengan label, $[\\varphi \\land \\psi]^{1}$, sejak awal?",
+        "choices": [
+          {
+            "label": "Supaya di akhir mudah diperiksa apakah semua andaian sudah digugurkan, dan oleh langkah mana.",
+            "nextId": "t5",
+            "insight": "Benar. Nomor yang sama di samping $\\to\\mathrm{Intro}$ menandakan langkah itulah yang menggugurkan andaian berlabel 1, seperti kartu bernomor yang dicabut dari harness."
+          },
+          {
+            "label": "Supaya derivasinya tampak lebih rapi.",
+            "nextId": "t5",
+            "insight": "Kerapian hanya bonus. Label adalah alat pencatat. Tanpa label, dalam derivasi panjang kita mudah lupa andaian mana yang masih berlaku."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang kita menuju $(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)$. Setelah $\\to\\mathrm{Intro}$ di bawah, kita memegang andaian $\\lnot\\varphi \\lor \\psi$ dan mencari $\\varphi \\to \\psi$. Naskah memilih memakai andaian itu dengan $\\lor\\mathrm{Elim}$. Apa syarat penerapan yang sah?",
+        "choices": [
+          {
+            "label": "Dua premis lainnya harus sama persis dengan kesimpulan $\\varphi \\to \\psi$, masing-masing diturunkan dari salah satu disjung.",
+            "nextId": "t6",
+            "insight": "Tepat. Cabang tengah dari $\\lnot\\varphi$, cabang kanan dari $\\psi$, dan keduanya berakhir di $\\varphi \\to \\psi$. Dua rencana angin, satu lapangan."
+          },
+          {
+            "label": "Cukup satu cabang, dari disjung yang paling mudah.",
+            "nextId": "t6",
+            "insight": "Satu cabang tidak cukup. Kita tidak tahu disjung mana yang benar, jadi kesimpulan harus diturunkan dari keduanya. Itu syarat $\\lor\\mathrm{Elim}$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Apakah naskah mewajibkan $\\lor\\mathrm{Elim}$ di sini? Bukankah kita bisa saja terus bekerja dari bawah dan langsung mencari $\\to\\mathrm{Intro}$ untuk $\\varphi \\to \\psi$?",
+        "choices": [
+          {
+            "label": "Bisa. Naskah menyebut dua kemungkinan dan hanya memilih salah satunya.",
+            "nextId": "t7",
+            "insight": "Benar. Bekerja dari bawah dan bekerja dari atas sama-sama sah. Yang penting setiap langkah memperkecil celah yang tersisa."
+          },
+          {
+            "label": "Tidak bisa. Andaian berbentuk disjungsi wajib langsung dipakai.",
+            "nextId": "t7",
+            "insight": "Tidak ada kewajiban seperti itu. Naskah sendiri berkata ada dua kemungkinan untuk melanjutkan, dan memilih $\\lor\\mathrm{Elim}$ karena memudahkan, bukan karena wajib."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Di cabang tengah, engkau memegang $\\lnot\\varphi$ dan $\\varphi$, dan engkau membutuhkan $\\psi$. Kalimat $\\psi$ tidak muncul di mana pun di cabang itu. Bagaimana mungkin?",
+        "choices": [
+          {
+            "label": "$\\lnot\\varphi$ dan $\\varphi$ memberi $\\bot$ lewat $\\lnot\\mathrm{Elim}$, dan dari $\\bot$ aturan $\\bot_{I}$ memberi apa saja, termasuk $\\psi$.",
+            "nextId": "t8",
+            "insight": "Tepat. Keadaan mustahil boleh menutup cabang dengan kesimpulan apa pun yang dibutuhkan. Itulah cuaca yang tak pernah datang."
+          },
+          {
+            "label": "Tidak mungkin. Cabang tengah harus diganti.",
+            "nextId": "t8",
+            "insight": "Cabang itu baik-baik saja. Andaian $\\lnot\\varphi$ dan $\\varphi$ bertentangan, jadi $\\lnot\\mathrm{Elim}$ memberi $\\bot$, lalu $\\bot_{I}$ memberi $\\psi$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Di cabang kanan, engkau mengandaikan $\\varphi$ dengan label 4, padahal $\\psi$ sudah di tanganmu. Apakah andaian $\\varphi$ itu wajib dipakai dan digugurkan?",
+        "choices": [
+          {
+            "label": "Tidak. Menggugurkan itu izin, bukan kewajiban. $\\psi$ sendiri sudah derivasi, jadi andaian $\\varphi$ cukup dihapus.",
+            "nextId": "t9",
+            "insight": "Benar. $\\to\\mathrm{Intro}$ di cabang kanan sah walaupun tidak menggugurkan apa pun. Sawah cadangan tidak harus disinggahi."
+          },
+          {
+            "label": "Wajib. Setiap $\\to\\mathrm{Intro}$ harus menggugurkan sebuah andaian.",
+            "nextId": "t9",
+            "insight": "Naskah menegaskan sebaliknya: definisi derivasi membolehkan andaian digugurkan, tetapi tidak mewajibkannya. Di derivasi yang selesai, $\\to\\mathrm{Intro}$ paling kanan tidak menggugurkan apa pun."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Sekarang $\\varphi \\lor \\lnot\\varphi$. Operator utamanya $\\lor$, jadi resep kita menyarankan $\\lor\\mathrm{Intro}$. Apa yang terjadi bila kita mencobanya?",
+        "choices": [
+          {
+            "label": "Kita perlu menurunkan $\\varphi$ atau $\\lnot\\varphi$ tanpa andaian sama sekali, dan itu tidak bisa.",
+            "nextId": "t10",
+            "insight": "Tepat. Tak ada derivasi tanpa andaian untuk $\\exists x\\, H(x)$, dan tak ada pula untuk $\\lnot\\exists x\\, H(x)$. Strategi biasa buntu."
+          },
+          {
+            "label": "Kita cukup menurunkan $\\varphi$ dari $\\varphi$.",
+            "nextId": "t10",
+            "insight": "Itu menjadikan $\\varphi$ andaian yang tidak digugurkan, sehingga yang terbukti hanya $\\varphi \\vdash \\varphi \\lor \\lnot\\varphi$, bukan $\\vdash \\varphi \\lor \\lnot\\varphi$. Strategi biasa buntu."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bila strategi biasa buntu, naskah menyebut $\\bot_{C}$ sebagai upaya terakhir. Apa yang istimewa dari aturan itu?",
+        "choices": [
+          {
+            "label": "Ia menggugurkan andaian $\\lnot\\varphi$, yang bukan subformula kesimpulannya $\\varphi$.",
+            "nextId": "t11",
+            "insight": "Benar. Aturan lain hanya menggugurkan andaian yang berupa bagian dari kalimat yang terlibat. $\\bot_{C}$ boleh mengandaikan kebalikan tujuan. Dalam logika intuisionistik, aturan ini tidak diizinkan; hanya $\\bot_{I}$."
+          },
+          {
+            "label": "Ia sama saja dengan $\\bot_{I}$.",
+            "nextId": "t11",
+            "insight": "Berkerabat, tetapi tidak sama. $\\bot_{I}$ adalah kasus khusus $\\bot_{C}$. $\\bot_{C}$ lebih kuat karena boleh menggugurkan andaian $\\lnot\\varphi$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Kita andaikan $\\lnot(\\varphi \\lor \\lnot\\varphi)$ dan mencari $\\bot$ lewat $\\lnot\\mathrm{Elim}$. Untuk itu kita perlu $\\lnot\\varphi$ dan $\\varphi$. Mengapa $\\lnot\\varphi$ mudah, sedangkan $\\varphi$ memerlukan $\\bot_{C}$ sekali lagi?",
+        "choices": [
+          {
+            "label": "$\\lnot\\varphi$ didapat lewat $\\lnot\\mathrm{Intro}$, yang memang aturan untuk negasi. Untuk $\\varphi$ tak ada aturan pengenalan yang cocok, jadi kita andaikan $\\lnot\\varphi$ dan memakai $\\bot_{C}$.",
+            "nextId": "t12",
+            "insight": "Tepat. Kedua sisi memakai tabrakan yang sama dengan andaian besar, tetapi hanya sisi kanan yang perlu parasut cadangan untuk keluar dari negasi."
+          },
+          {
+            "label": "Karena $\\varphi$ lebih panjang daripada $\\lnot\\varphi$.",
+            "nextId": "t12",
+            "insight": "Panjang bukan alasannya. $\\lnot\\varphi$ punya aturan pengenalannya sendiri, $\\lnot\\mathrm{Intro}$. Kalimat $\\varphi$ yang tak diketahui bentuknya tidak punya, jadi kita memakai $\\bot_{C}$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Kantong angin mulai bergerak, sahabatku. Engkau kini tidak hanya bisa memeriksa derivasi, tetapi juga menemukannya. Tulislah kesimpulan di dasar, bacalah operator utamanya, pilihlah aturan yang menghasilkannya, dan catatlah setiap andaian dengan nomor. Bila andaianmu sebuah disjungsi, belahlah menjadi dua kasus yang berakhir di kesimpulan yang sama. Ingatlah bahwa menggugurkan andaian adalah izin, bukan kewajiban. Bila semua jalan buntu, andaikanlah negasi tujuanmu, turunkan $\\bot$, lalu tutuplah dengan $\\bot_{C}$, parasut cadangan yang ditarik paling akhir. Dan karena engkau belajar logika orde pertama, ingatlah bahwa $\\varphi$ dan $\\psi$ boleh menyimpan \"semua\" dan \"ada\" di dalamnya: selama operator utamanya penghubung, jalanmu tidak berubah. Sekarang berlarilah. Engkau sudah tahu di mana akan mendarat."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Fadhil · Logika di Bibir Kaldera",
+    "authorHandle": "@fadhil_kelok44",
+    "authorBio": "Matematika tingkat dua di Padang. Libur semester belajar paralayang di Puncak Lawang. Menulis derivasi di buku terbang.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Utas: seminggu macet di PR deduksi alami (Logika Orde Pertama). Selesainya malah di lapangan pendaratan paralayang di tepi Danau Maninjau. Ceritanya begini.",
+        "likes": "1,2 rb",
+        "reposts": "214"
+      },
+      {
+        "index": 2,
+        "text": "1/ Masalahku: aku bisa MEMERIKSA derivasi orang. Tapi kalau disuruh MEMBUAT, aku mulai dari andaian dan menurunkan apa saja. Halaman penuh, kesimpulan nggak muncul.",
+        "formula": "\\varphi \\land \\psi \\;\\leadsto\\; \\varphi,\\ \\psi,\\ \\psi \\land \\varphi,\\ \\varphi \\lor \\chi,\\ \\dots",
+        "likes": "486",
+        "reposts": "61",
+        "reply": {
+          "handle": "@alya_rinuak",
+          "displayName": "Alya",
+          "time": "4 jam lalu",
+          "text": "Bukunya Uda sampai dipakai alas gorengan sama Amak saking penuhnya."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Instruktur paralayangku, Uni Rahmi, nggak mengizinkan terbang sebelum aku turun ke LAPANGAN PENDARATAN dan mengelilinginya. Terbang bisa ke mana saja, mendarat cuma di satu tempat. Jadi: tulis kesimpulan di bawah dulu.",
+        "formula": "\\begin{matrix}\\vdots \\\\ (\\varphi \\land \\psi) \\to \\varphi\\end{matrix}",
+        "likes": "731",
+        "reposts": "120"
+      },
+      {
+        "index": 4,
+        "text": "3/ Lalu baca OPERATOR UTAMA, yang paling luar. Kalau $\\to$, aturannya $\\to\\mathrm{Intro}$: andaikan antesedennya, beri nomor. Untuk $(\\varphi \\land \\psi) \\to \\varphi$, sisanya cuma $\\land\\mathrm{Elim}$. Tiga baris. Seminggu kubuang untuk tiga baris.",
+        "formula": "\\dfrac{\\dfrac{[\\varphi \\land \\psi]^{1}}{\\varphi}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{(\\varphi \\land \\psi) \\to \\varphi}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "likes": "655",
+        "reposts": "98"
+      },
+      {
+        "index": 5,
+        "text": "4/ Soal kedua: $(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)$. Kuncinya $\\lor\\mathrm{Elim}$: angin datang dari danau ATAU lembah, siapkan dua rencana, dua-duanya harus sampai di lapangan yang sama. Satu cabang tutup lewat $\\lnot\\mathrm{Elim}$ + $\\bot_{I}$, satu cabang langsung selesai.",
+        "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi \\lor \\psi]^{1}\\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot\\varphi]^{2}\\quad [\\varphi]^{3}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\psi}\\;{\\scriptstyle \\bot_{I}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 3\\;\\to\\mathrm{Intro}}\\quad \\dfrac{[\\psi]^{2}}{\\varphi \\to \\psi}\\;{\\scriptstyle \\to\\mathrm{Intro}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "likes": "802",
+        "reposts": "143",
+        "reply": {
+          "handle": "@uni_rahmi_tandem",
+          "displayName": "Rahmi",
+          "time": "3 jam lalu",
+          "text": "Jangan lupa cabang kanan: andaian yang nggak dipakai boleh dihapus. Sama seperti sawah cadangan yang nggak pernah kita singgahi.",
+          "nestedReply": {
+            "handle": "@fadhil_kelok44",
+            "displayName": "Fadhil",
+            "time": "3 jam lalu",
+            "text": "Iya Uni. Menggugurkan itu izin, bukan kewajiban. Sudah kutulis di sampul buku."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Bagian orde pertamanya: aku ganti $\\varphi$ dengan $\\exists x\\, K(x)$ (ada embusan kencang) dan $\\psi$ dengan $\\forall x\\,(P(x) \\to T(x))$ (semua pilot menunda). Pohonnya SAMA PERSIS. Nggak ada aturan kuantor sama sekali. Kuantornya dibawa utuh kayak keramba yang ditarik tanpa buka jaring.",
+        "formula": "(\\lnot \\exists x\\, K(x) \\lor \\forall x\\,(P(x) \\to T(x))) \\to (\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x)))",
+        "likes": "944",
+        "reposts": "187"
+      },
+      {
+        "index": 7,
+        "text": "6/ Soal ketiga: $\\varphi \\lor \\lnot\\varphi$. $\\lor\\mathrm{Intro}$ buntu, karena nggak ada yang bisa membuktikan \"ada termal\" atau \"nggak ada termal\" sebelum pagi. Solusinya parasut cadangan: $\\bot_{C}$. Andaikan kebalikannya, cari $\\bot$. Di derivasi ini parasutnya ditarik DUA kali.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{\\dfrac{[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1}\\quad \\dfrac{[\\varphi]^{2}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\varphi}\\;{\\scriptstyle 2\\;\\lnot\\mathrm{Intro}}\\quad \\dfrac{\\dfrac{[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1}\\quad \\dfrac{[\\lnot\\varphi]^{3}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi}\\;{\\scriptstyle 3\\;\\bot_{C}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}",
+        "likes": "1,1 rb",
+        "reposts": "205"
+      },
+      {
+        "index": 8,
+        "text": "7/ Ringkasan: tujuan di bawah, operator utama, disjungsi dibelah dua, pengguguran itu izin, $\\bot_{C}$ paling akhir. Kemarin terbang sendiri pertama kali. Mendarat persis di titik yang kukelilingi. Parasut cadangan nggak kusentuh.",
+        "likes": "2,3 rb",
+        "reposts": "412"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari bibir kaldera Danau Maninjau.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Terbang bisa ke seribu arah; mendarat hanya di satu tempat.",
+        "resonance": "Dari andaian ada banyak sekali yang bisa diturunkan, tetapi kesimpulan hanya satu. Mulailah dari yang satu itu."
+      },
+      {
+        "number": "02",
+        "text": "Baca angin yang paling besar sebelum awan yang paling kecil.",
+        "resonance": "Operator utama, bukan penghubung di dalam kurung, yang menentukan aturan terakhir."
+      },
+      {
+        "number": "03",
+        "text": "Kartu yang tak dicabut adalah janji yang belum ditepati.",
+        "resonance": "Andaian yang masih tersisa di akhir derivasi ikut masuk ke kiri tanda $\\vdash$. Untuk teorema, semua label harus sudah digugurkan."
+      },
+      {
+        "number": "04",
+        "text": "Bila tak tahu angin mana yang datang, siapkan rencana untuk keduanya.",
+        "resonance": "Dengan $\\lor\\mathrm{Elim}$, kesimpulan yang sama diturunkan dari setiap disjung."
+      },
+      {
+        "number": "05",
+        "text": "Untuk cuaca yang tak pernah datang, rencana apa pun benar.",
+        "resonance": "Dari $\\lnot\\varphi$ dan $\\varphi$ didapat $\\bot$, dan dari $\\bot$ aturan $\\bot_{I}$ menyimpulkan apa saja."
+      },
+      {
+        "number": "06",
+        "text": "Yang disiapkan tak harus dipakai.",
+        "resonance": "Menggugurkan andaian itu izin, bukan kewajiban. Andaian yang tak diperlukan cukup dihapus."
+      },
+      {
+        "number": "07",
+        "text": "Parasut cadangan bukan rencana; ia yang tersisa ketika semua rencana gagal.",
+        "resonance": "Aturan $\\bot_{C}$ adalah upaya terakhir, seperti pada derivasi $\\varphi \\lor \\lnot\\varphi$."
+      },
+      {
+        "number": "08",
+        "text": "Keramba ditarik tanpa membuka jaringnya.",
+        "resonance": "Di orde pertama, aturan penghubung membawa kalimat berkuantor utuh-utuh, tanpa menyentuh $\\forall$ dan $\\exists$ di dalamnya."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Panah, Kantong Angin, dan Dua Parasut di Atas Kertas",
+    "subtitle": "Catatan batin seorang mahasiswa matematika yang tergantung di harness paralayang di atas Danau Maninjau, sementara di kepalanya tiga derivasi menyusun diri dari bawah ke atas.",
+    "paragraphs": [
+      "Lari, lari, sayapnya terangkat, kakiku masih berlari di udara padahal rumput sudah tak ada, dan tiba-tiba danau ada di bawah, biru gelap, keramba-keramba kecil seperti petak di buku kotak-kotak, dan aku ingat halaman-halaman yang penuh coretan, phi dan psi, jadi phi, jadi psi, jadi psi dan phi, jadi phi atau chi, terus begitu ke bawah sampai pinggir kertas dan tidak pernah sampai ke mana-mana, seperti orang yang terbang tanpa tahu di mana mendarat, dan Uni Rahmi bilang turun dulu, kelilingi lapangan, hitung pohon kelapanya, dan aku merasa bodoh berjalan memutari rumput sementara sayapku tertinggal di atas, tetapi sekarang dari sini aku bisa melihat lapangan itu, kecil, hijau, di samping kabel listrik, dan aku tahu persis bagaimana aku akan sampai di sana.",
+      "Angin danau, jadi rencana pertama, belok kiri di atas keramba, kartu nomor tiga di bawah tali, kartu nomor empat masih di situ untuk rencana yang tidak terpakai, dan itu tidak apa-apa, sawah cadangan di dekat jalan kelihatan dari sini, petaknya kecil, aku tidak akan pernah menyentuhnya hari ini, menggugurkan itu izin, bukan kewajiban, dan aku teringat cabang tengah, tidak ada embusan dan ada embusan sekaligus, cuaca yang tak pernah datang, dan dari cuaca seperti itu apa pun boleh, dan anehnya itu menenangkan, karena berarti ada keadaan yang tidak perlu kutakutkan sama sekali, keadaan yang tidak akan pernah datang, dan di bawah sana ada perahu kecil, ada yang pulang, ada yang singgah, semua keramba, dan aku ingat bahwa huruf phi tadi malam adalah ada embusan kencang dan huruf psi adalah semua pilot menunda dan pohonnya tidak berubah sedikit pun.",
+      "Tanganku menyentuh kantong di punggung, tidak menarik, hanya menyentuh, parasut cadangan, upaya terakhir, ada termal atau tidak ada termal, tidak ada yang bisa membuktikan salah satunya sebelum pagi, tapi salah satunya pasti, dan di atas kertas aku menariknya dua kali, sekali untuk membuang bayangan besar, sekali untuk keluar dari tidak benar bahwa tidak, dan di udara aku tidak menariknya sama sekali, dan lapangan makin dekat, rumputnya makin jelas, kantong angin pandan di tiang bambu menunjuk ke arah yang sudah kuduga, kaki turun, lari pelan, berhenti, dan aku berdiri tepat di titik yang kemarin kukelilingi, dan aku mencabut kartu satu per satu, satu, dua, tiga, dan yang keempat kubuang saja karena memang tidak pernah dipakai, dan tak ada satu pun yang tertinggal di udara."
+    ]
+  },
+  "song": {
+    "title": "Mendarat di Tepi Danau",
+    "artist": "Kelompok Saluang Bibir Kaldera",
+    "album": "Almanak Deduksi Alami Orde Pertama · Lagu Kelima",
+    "tempo": "76 BPM · Irama dendang saluang yang dipercepat",
+    "keySignature": "A Minor",
+    "coverImage": "/images/contoh-derivasi-deduksi-alami-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Halamanku penuh dari atas ke bawah,",
+          "andaian kuturunkan ke segala arah,",
+          "tujuanku tak muncul walau sekali,",
+          "aku tersesat di kertasku sendiri."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Uni berkata, turunlah dahulu,",
+          "kelilingi lapangan di tepi biru,",
+          "tulis tujuan di dasar halaman,",
+          "dari sana naik, pelan-pelan."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Mendarat di tepi danau,",
+          "baca angin yang paling luar,",
+          "dua jalan tak membuat risau,",
+          "keduanya pulang ke lapangan benar."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-A-A",
+        "lines": [
+          "Kartu bernomor di bawah tali,",
+          "dicabut satu bila rencana jadi,",
+          "sawah cadangan tak perlu disinggahi,",
+          "izin bukan kewajiban, kata Uni."
+        ]
+      },
+      {
+        "label": "Bait 4",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Ada termal atau tiada,",
+          "tak terbukti sebelum pagi,",
+          "parasut cadangan kutarik juga,",
+          "dua kali, lalu tujuanku berdiri."
+        ]
+      },
+      {
+        "label": "Coda",
+        "rhymePattern": "A-A",
+        "lines": ["Huruf-huruf boleh menyimpan semua dan ada,", "jalanku sama, tujuanku sama."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam tradisi saluang dan dendang Minangkabau. Saluang adalah suling bambu tipis yang ditiup dengan teknik napas berkesinambungan, sehingga bunyinya mengalir tanpa putus, dan dendang adalah nyanyian yang mengiringinya, biasanya dibawakan larut malam dalam pertunjukan yang disebut bersaluang. Di sini temponya sedikit dipercepat menjadi 76 ketukan per menit, supaya terasa seperti langkah pilot yang berlari di landasan sebelum sayapnya terangkat. Nada dasar A minor dipilih untuk suasana subuh di bibir kaldera. Bait pertama menggambarkan kebiasaan buruk menurunkan apa saja dari andaian. Bait kedua adalah nasihat inti naskah: tulis kesimpulan di bawah. Reff memadatkan dua kebiasaan, membaca operator utama dan membelah disjungsi dengan $\\lor\\mathrm{Elim}$. Bait ketiga tentang label andaian dan pengguguran yang bersifat izin. Bait keempat tentang $\\bot_{C}$, yang dipakai dua kali untuk $\\varphi \\lor \\lnot\\varphi$. Coda menyinggung versi orde pertama: huruf $\\varphi$ dan $\\psi$ boleh menyimpan kalimat dengan \"semua\" dan \"ada\", dan jalan derivasinya tetap sama."
+  },
+  "guidedImagery": {
+    "title": "Menuruni Kelok, Lalu Terbang dari Bibir Kaldera",
+    "intro": "Duduklah dengan nyaman, bahu turun, napas pelan. Kita akan pergi ke Danau Maninjau, tetapi dengan urutan yang mungkin terasa terbalik: kita turun lebih dulu ke tempat kita akan berhenti, baru naik ke tempat kita berangkat. Biarkan setiap gambaran datang tanpa dipaksa.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Lapangan di Tepi Air",
+        "durationSeconds": 40,
+        "prompt": "Bayangkan dirimu berdiri di sebuah lapangan berumput kecil di tepi danau yang tenang. Di satu sisi ada pohon-pohon kelapa, di sisi lain kabel listrik membentang rendah. Di tengah lapangan berdiri tiang bambu dengan kantong angin dari anyaman pandan. Berjalanlah pelan mengelilingi lapangan itu. Kenali setiap sudutnya. Inilah tempat semuanya akan berakhir.",
+        "sensoryCue": "Rasakan rumput yang masih basah oleh embun di telapak kakimu, dan dengarkan riak kecil air danau di tepinya.",
+        "image": "/images/contoh-derivasi-deduksi-alami-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Langkah pertama mencari derivasi: tulis kesimpulan di dasar derivasi, dan kenali ia baik-baik."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Membaca Angin Utama",
+        "durationSeconds": 35,
+        "prompt": "Pandanglah kantong angin itu. Ia mengembang dan menunjuk ke satu arah. Di langit ada awan-awan kecil dan seekor elang yang berputar, tetapi biarkan mereka dulu. Perhatikan hanya satu hal: dari mana angin utama datang. Arah itulah yang akan menentukan langkah terakhirmu sebelum menyentuh rumput ini.",
+        "sensoryCue": "Rasakan angin menyentuh satu sisi wajahmu lebih kuat daripada sisi yang lain.",
+        "conceptAnchor": "Operator utama, yang paling luar, menunjuk aturan terakhir. Penghubung dan kuantor di dalam lingkupnya menunggu giliran."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Dua Jalan yang Bertemu",
+        "durationSeconds": 45,
+        "prompt": "Sekarang mendongaklah, ikuti jalan yang belum ada itu ke atas. Bayangkan dua jalur di udara: satu menyisir di atas keramba yang mengapung, satu melebar di atas sawah hijau. Kau tidak tahu jalur mana yang akan kau tempuh besok, tetapi lihatlah: keduanya turun dan bertemu di lapangan yang sama, tepat di tempatmu berdiri. Di bawah tali bajumu, bayangkan dua kartu kecil bernomor, satu untuk setiap jalur.",
+        "sensoryCue": "Rasakan ringannya kartu-kartu kecil itu, dan tenangnya mengetahui bahwa kedua jalan sampai di tempat yang sama.",
+        "conceptAnchor": "Dengan $\\lor\\mathrm{Elim}$, kesimpulan yang sama diturunkan dari setiap disjung, dan andaian di setiap cabang diberi label."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Sawah yang Tak Disinggahi",
+        "durationSeconds": 30,
+        "prompt": "Di dekat jalan ada sebuah sawah kecil yang kau tandai sebagai cadangan. Lihatlah ia dari kejauhan. Hari ini kau tidak akan singgah di sana, dan itu sama sekali tidak apa-apa. Biarkan tanda pensil di petamu memudar pelan-pelan tanpa rasa bersalah.",
+        "sensoryCue": "Hiruplah bau lumpur sawah yang samar dari kejauhan, lalu biarkan bau itu pergi bersama angin.",
+        "conceptAnchor": "Menggugurkan andaian itu izin, bukan kewajiban. Andaian yang tak dipakai cukup dihapus."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Kantong di Punggung",
+        "durationSeconds": 45,
+        "prompt": "Kini kau berada di bibir kaldera, di Puncak Lawang, dengan sayap terbentang di belakangmu. Seluruh danau terlihat dari sini: semua keramba, perahu-perahu yang ada, dan lapangan kecil yang kau kenal. Sentuhlah kantong kecil di punggung harnessmu. Itu parasut cadangan. Kau tidak akan menariknya, tetapi kau tahu ia ada. Tarik napas dalam-dalam, berlarilah beberapa langkah, dan rasakan tanah melepaskanmu.",
+        "sensoryCue": "Rasakan tali harness menegang lembut, lalu rasa ringan ketika kakimu tak lagi menyentuh tanah.",
+        "conceptAnchor": "Aturan $\\bot_{C}$ adalah upaya terakhir: andaikan $\\lnot\\varphi$, turunkan $\\bot$, simpulkan $\\varphi$. Ia disimpan sampai semua cara lain gagal."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang sering muncul ketika belajar menemukan derivasi deduksi alami di logika orde pertama: dari mengapa mulai dari kesimpulan, cara membaca operator utama kalimat berkuantor, bentuk $\\lor\\mathrm{Elim}$, andaian yang tak perlu digugurkan, sampai aturan $\\bot_{C}$, logika intuisionistik, dan cara mendekati latihan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa isi bagian Contoh Derivasi ini?",
+        "answer": "Tiga contoh derivasi deduksi alami yang ditemukan tahap demi tahap, yaitu $(\\varphi \\land \\psi) \\to \\varphi$, $(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)$, dan $\\varphi \\lor \\lnot\\varphi$, lalu tiga kelompok latihan berisi 24 soal. Tujuannya mengajarkan cara menemukan derivasi, bukan sekadar memeriksanya.",
+        "formula": "(\\varphi \\land \\psi) \\to \\varphi \\qquad (\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi) \\qquad \\varphi \\lor \\lnot\\varphi"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa bedanya dengan versi bagian ini di Tahap Logika Proposisional?",
+        "answer": "Naskahnya sama. Bedanya ada pada apa yang diwakili huruf-hurufnya. Di versi orde pertama, setiap simpul derivasi adalah kalimat (formula tanpa variabel bebas), dan $\\varphi$, $\\psi$ boleh berupa kalimat berkuantor apa saja. Jadi setiap contoh adalah skema yang berlaku untuk tak hingga banyak kalimat orde pertama."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa harus mulai dari kesimpulan, bukan dari andaian?",
+        "answer": "Karena dari andaian ada terlalu banyak kalimat yang bisa diturunkan, dan sebagian besar tidak menuju kesimpulan. Dari kesimpulan, pilihannya sedikit: hanya beberapa aturan yang bisa menghasilkan kalimat dengan bentuk tertentu. Naskah selalu mulai dengan menulis kesimpulan di bagian bawah derivasi."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apakah strategi ini dijamin selalu berhasil?",
+        "answer": "Naskah tidak menjanjikan itu. Contoh 3 justru memperlihatkan strategi operator utama yang buntu: untuk $\\varphi \\lor \\lnot\\varphi$, aturan $\\lor\\mathrm{Intro}$ tidak bisa dipakai. Karena itu naskah menyediakan $\\bot_{C}$ sebagai upaya terakhir. Strategi ini adalah pedoman yang baik, bukan algoritma yang pasti."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu operator utama?",
+        "answer": "Operator paling luar sebuah kalimat, yaitu operator yang tidak berada dalam lingkup operator lain. Pada $(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)$, operator utamanya kemunculan pertama $\\to$. Penghubung $\\lnot$, $\\lor$, dan $\\to$ yang kedua berada di dalam lingkupnya.",
+        "formula": "(\\lnot\\varphi \\lor \\psi) \\;\\underset{\\text{utama}}{\\to}\\; (\\varphi \\to \\psi)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana operator utama kalimat seperti $\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))$?",
+        "answer": "Operator utamanya $\\to$ di tengah, karena kedua kuantor hanya menguasai bagiannya masing-masing. Jadi strategi bagian ini berlaku: $\\to\\mathrm{Intro}$ di bawah. Bandingkan dengan $\\forall x\\,(P(x) \\to T(x))$ sendiri, yang operator utamanya $\\forall$; untuk kalimat seperti itu, strateginya ada di bagian Derivasi Berkuantor.",
+        "formula": "\\exists x\\, K(x) \\;\\underset{\\text{utama}}{\\to}\\; \\forall x\\,(P(x) \\to T(x))"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti titik-titik vertikal $\\vdots$ dalam tahap-tahap derivasi?",
+        "answer": "Titik-titik itu menandai celah yang belum diisi: kita tahu kalimat di atas dan di bawahnya, tetapi belum tahu derivasi di antaranya. Setiap tahap pencarian mengganti satu celah dengan aturan, dan biasanya menyisakan celah yang lebih kecil. Derivasi selesai bila tak ada celah lagi.",
+        "formula": "\\begin{matrix}[\\varphi \\land \\psi]^{1} \\\\ \\vdots \\\\ \\varphi\\end{matrix}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\bot_{I}$ dan $\\bot_{C}$?",
+        "answer": "$\\bot_{I}$ menyimpulkan kalimat apa pun dari $\\bot$ tanpa menggugurkan apa-apa. $\\bot_{C}$ menyimpulkan $\\varphi$ dari derivasi $\\bot$ yang memakai andaian $\\lnot\\varphi$, dan menggugurkan andaian itu. Naskah mencatat bahwa $\\bot_{I}$ adalah kasus khusus $\\bot_{C}$.",
+        "formula": "\\dfrac{\\bot}{\\varphi}\\;{\\scriptstyle \\bot_{I}} \\qquad \\dfrac{\\begin{matrix}[\\lnot\\varphi]^{n} \\\\ \\vdots \\\\ \\bot\\end{matrix}}{\\varphi}\\;{\\scriptstyle n\\;\\bot_{C}}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Di $\\lor\\mathrm{Elim}$, bolehkah kedua cabang berakhir di kalimat yang berbeda?",
+        "answer": "Tidak. Dua premis selain disjungsi harus sama persis dengan kesimpulan $\\lor\\mathrm{Elim}$. Di Contoh 2, kedua cabang berakhir di $\\varphi \\to \\psi$, dan itulah kesimpulan $\\lor\\mathrm{Elim}$. Bila salah satu cabang berakhir di kalimat lain, penerapan itu tidak sah."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah setiap $\\to\\mathrm{Intro}$ wajib menggugurkan sebuah andaian?",
+        "answer": "Tidak. Definisi derivasi membolehkan andaian digugurkan tetapi tidak mewajibkannya. Di Contoh 2, $\\to\\mathrm{Intro}$ di cabang kanan tidak menggugurkan apa pun, karena $\\psi$ didapat langsung dari andaian $\\psi$ tanpa memakai $\\varphi$.",
+        "formula": "\\dfrac{[\\psi]^{2}}{\\varphi \\to \\psi}\\;{\\scriptstyle \\to\\mathrm{Intro}}"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Kalau kalimatnya memuat kuantor, apakah saya harus memakai aturan kuantor?",
+        "answer": "Tidak selalu. Aturan kuantor hanya diperlukan bila sebuah kuantor menjadi operator utama kalimat yang sedang diturunkan atau dipakai. Pada versi berkuantor Contoh 2, kuantor selalu berada di dalam lingkup penghubung, jadi derivasinya tidak memakai aturan kuantor sama sekali. Memakai $\\forall\\mathrm{Elim}$ atau $\\exists\\mathrm{Elim}$ tanpa perlu hanya memperpanjang derivasi."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah saya memakai $\\bot_{C}$ sejak awal, supaya aman?",
+        "answer": "Boleh secara aturan, tetapi naskah menyebut $\\bot_{C}$ sebagai upaya terakhir. Memakainya tanpa perlu membuat derivasi lebih panjang dan sulit dibaca. Dua contoh pertama selesai tanpa $\\bot_{C}$, dan dua belas latihan di kelompok kedua juga bisa."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Mengapa label di cabang tengah dan cabang kanan Contoh 2 berbeda, 3 dan 4?",
+        "answer": "Karena itu dua penerapan $\\to\\mathrm{Intro}$ yang berbeda. Memberi nomor berbeda membuat jelas andaian mana digugurkan oleh langkah mana. Sebaliknya, kedua disjung di $\\lor\\mathrm{Elim}$ sama-sama berlabel 2, karena satu penerapan $\\lor\\mathrm{Elim}$ menggugurkan keduanya sekaligus."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Mengapa cerita bagian ini memakai paralayang di Danau Maninjau?",
+        "answer": "Pilot paralayang di Puncak Lawang mengenal lapangan pendaratan sebelum naik ke tebing, persis seperti pencari derivasi menulis kesimpulan di dasar lebih dulu. Lapangan pendaratan bahkan benar-benar berada di bawah, seperti akar pohon derivasi. Dua arah angin cocok dengan $\\lor\\mathrm{Elim}$, sawah cadangan yang tak disinggahi dengan andaian yang tak digugurkan, dan parasut cadangan dengan $\\bot_{C}$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Di mana analogi paralayang tidak tepat?",
+        "answer": "Pilot hanya menempuh satu jalur, sedangkan derivasi dengan $\\lor\\mathrm{Elim}$ harus memuat kedua cabang sekaligus. Parasut cadangan di dunia nyata dipakai karena bahaya, sedangkan $\\bot_{C}$ dipakai karena strategi lain buntu, bukan karena ada yang salah. Dan di derivasi, $\\bot_{C}$ boleh dipakai berkali-kali, seperti di Contoh 3."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apa itu logika intuisionistik yang disebut naskah?",
+        "answer": "Naskah hanya menyebut bahwa ada logika bernama logika intuisionistik yang mengizinkan $\\bot_{I}$ saja, tanpa $\\bot_{C}$. Catatan di luar naskah: dalam logika itu, $\\varphi \\lor \\lnot\\varphi$ tidak bisa diturunkan untuk kalimat sembarang, termasuk kalimat orde pertama seperti $\\exists x\\, H(x) \\lor \\lnot\\exists x\\, H(x)$."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa $\\bot_{C}$ disebut istimewa?",
+        "answer": "Karena ia membolehkan kita menggugurkan andaian yang bukan subformula kesimpulannya. Aturan $\\bot_{C}$ menyimpulkan $\\varphi$ sambil menggugurkan $\\lnot\\varphi$, dan $\\lnot\\varphi$ bukan bagian dari $\\varphi$. Aturan lain dalam contoh ini hanya menggugurkan andaian yang merupakan bagian dari kalimat yang terlibat."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah pohon Contoh 3 juga membuktikan $\\forall x\\, P(x) \\lor \\lnot\\forall x\\, P(x)$?",
+        "answer": "Ya (pengayaan). Ganti setiap $\\varphi$ di pohon Contoh 3 dengan $\\forall x\\, P(x)$. Semua aturannya, yaitu $\\lor\\mathrm{Intro}$, $\\lnot\\mathrm{Elim}$, $\\lnot\\mathrm{Intro}$, dan $\\bot_{C}$, hanya melihat bentuk paling luar, jadi setiap langkah tetap sah. Tidak ada aturan kuantor yang diperlukan.",
+        "formula": "\\vdash \\forall x\\, P(x) \\lor \\lnot\\forall x\\, P(x)"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana sebaiknya mendekati latihan di akhir naskah?",
+        "answer": "Kerjakan berurutan. Kelompok 1 adalah pemanasan. Kelompok 2 bisa diselesaikan tanpa $\\bot_{C}$, jadi cobalah dulu dengan aturan pengenalan dan penghapusan biasa. Kelompok 3, menurut naskah, semuanya memerlukan $\\bot_{C}$: biasanya andaikan negasi kesimpulan dan cari $\\bot$. Untuk setiap soal, tulis kesimpulan di bawah dan baca operator utamanya."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas sesudah bagian ini?",
+        "answer": "Bagian berikutnya, Derivasi Berkuantor, memberi contoh derivasi yang operator utamanya $\\forall$ atau $\\exists$, misalnya $\\exists x\\, \\lnot A(x) \\to \\lnot\\forall x\\, A(x)$. Strateginya sama, ditambah perhatian pada syarat nama segar dalam $\\forall\\mathrm{Intro}$ dan $\\exists\\mathrm{Elim}$."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang contoh-contoh derivasi dalam deduksi alami: derivasi $(\\varphi \\land \\psi) \\to \\varphi$ yang memperkenalkan strategi mulai dari kesimpulan, derivasi $(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)$ dengan bukti per kasus dan andaian yang tak perlu digugurkan, derivasi $\\varphi \\lor \\lnot\\varphi$ dengan aturan $\\bot_{C}$, serta tiga kelompok latihan. Naskahnya berasal dari bab Natural Deduction dalam Open Logic Project, dalam versi orde pertama: setiap simpul derivasi adalah kalimat, dan huruf $\\varphi$, $\\psi$, $\\chi$ berdiri untuk kalimat apa saja, termasuk yang memuat kuantor. Sesudah terjemahan ada catatan tambahan yang ditandai sebagai pengayaan: ringkasan aturan yang dipakai, versi berkuantor dari ketiga contoh, beberapa contoh jawaban latihan, catatan tentang logika intuisionistik, dan contoh berjalan dari Danau Maninjau.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Contoh Derivasi",
+        "body": "Bagian ini memberi tiga contoh derivasi deduksi alami, masing-masing dikembangkan tahap demi tahap dari kesimpulannya, lalu tiga kelompok latihan. Dalam versi orde pertama naskah ini, yang diturunkan adalah kalimat. Contoh-contohnya memakai huruf skematis $\\varphi$ dan $\\psi$, sehingga setiap derivasi berlaku untuk kalimat apa pun yang menggantikan huruf-huruf itu."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1: Kesimpulan di Dasar",
+        "body": "Mari kita berikan sebuah derivasi untuk kalimat $(\\varphi \\land \\psi) \\to \\varphi$. Kita mulai dengan menulis kesimpulan yang diinginkan di bagian bawah derivasi. Berikutnya, kita perlu mencari tahu inferensi macam apa yang bisa menghasilkan kalimat berbentuk seperti ini. Operator utama kesimpulan adalah $\\to$, jadi kita akan mencoba sampai ke kesimpulan dengan aturan $\\to\\mathrm{Intro}$. Sebaiknya kita menuliskan andaian-andaian yang terlibat dan memberi label pada aturan inferensi sambil bekerja, supaya di akhir bukti mudah terlihat apakah semua andaian sudah digugurkan.",
+        "formula": "\\dfrac{\\begin{matrix}[\\varphi \\land \\psi]^{1} \\\\ \\vdots \\\\ \\varphi\\end{matrix}}{(\\varphi \\land \\psi) \\to \\varphi}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1: Mengisi Celah",
+        "body": "Sekarang kita perlu mengisi langkah-langkah dari andaian $\\varphi \\land \\psi$ ke $\\varphi$. Karena hanya ada satu penghubung yang perlu diurus, yaitu $\\land$, kita harus memakai aturan penghapusan $\\land$. Ini memberi kita bukti berikut. Sekarang kita punya derivasi yang benar untuk $(\\varphi \\land \\psi) \\to \\varphi$.",
+        "formula": "\\dfrac{\\dfrac{[\\varphi \\land \\psi]^{1}}{\\varphi}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{(\\varphi \\land \\psi) \\to \\varphi}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: Langkah Pertama",
+        "body": "Sekarang mari kita berikan sebuah derivasi untuk $(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)$. Kita mulai dengan menulis kesimpulan yang diinginkan di bagian bawah derivasi. Untuk menemukan aturan logika yang bisa memberi kesimpulan ini, kita melihat penghubung-penghubung logika dalam kesimpulan: $\\lnot$, $\\lor$, dan $\\to$. Untuk saat ini kita hanya peduli pada kemunculan pertama $\\to$, karena ia adalah operator utama kesimpulan, sedangkan $\\lnot$, $\\lor$, dan kemunculan kedua $\\to$ berada di dalam lingkup penghubung lain, jadi akan kita urus belakangan. Karena itu kita mulai dengan aturan $\\to\\mathrm{Intro}$. Penerapan yang benar harus berbentuk seperti ini.",
+        "formula": "\\dfrac{\\begin{matrix}[\\lnot\\varphi \\lor \\psi]^{1} \\\\ \\vdots \\\\ \\varphi \\to \\psi\\end{matrix}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: Memakai ∨Elim",
+        "body": "Ini menyisakan dua kemungkinan untuk melanjutkan. Kita bisa terus bekerja dari bawah ke atas dan mencari penerapan lain aturan $\\to\\mathrm{Intro}$, atau kita bisa bekerja dari atas ke bawah dan menerapkan aturan $\\lor\\mathrm{Elim}$. Mari kita terapkan yang kedua. Kita akan memakai andaian $\\lnot\\varphi \\lor \\psi$ sebagai premis paling kiri $\\lor\\mathrm{Elim}$. Agar penerapan $\\lor\\mathrm{Elim}$ sah, dua premis lainnya harus identik dengan kesimpulan $\\varphi \\to \\psi$, tetapi masing-masing boleh diturunkan dari andaian lain, yaitu salah satu dari dua disjung $\\lnot\\varphi \\lor \\psi$. Jadi derivasi kita akan tampak seperti ini.",
+        "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi \\lor \\psi]^{1}\\quad \\begin{matrix}[\\lnot\\varphi]^{2} \\\\ \\vdots \\\\ \\varphi \\to \\psi\\end{matrix}\\quad \\begin{matrix}[\\psi]^{2} \\\\ \\vdots \\\\ \\varphi \\to \\psi\\end{matrix}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: →Intro di Kedua Cabang",
+        "body": "Di masing-masing dari dua cabang di sebelah kanan, kita ingin menurunkan $\\varphi \\to \\psi$, dan itu paling baik dilakukan dengan $\\to\\mathrm{Intro}$. Untuk dua bagian derivasi yang masih hilang, kita memerlukan derivasi $\\psi$ dari $\\lnot\\varphi$ dan $\\varphi$ di tengah, dan dari $\\varphi$ dan $\\psi$ di kanan.",
+        "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi \\lor \\psi]^{1}\\quad \\dfrac{\\begin{matrix}[\\lnot\\varphi]^{2},\\ [\\varphi]^{3} \\\\ \\vdots \\\\ \\psi\\end{matrix}}{\\varphi \\to \\psi}\\;{\\scriptstyle 3\\;\\to\\mathrm{Intro}}\\quad \\dfrac{\\begin{matrix}[\\psi]^{2},\\ [\\varphi]^{4} \\\\ \\vdots \\\\ \\psi\\end{matrix}}{\\varphi \\to \\psi}\\;{\\scriptstyle 4\\;\\to\\mathrm{Intro}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: Cabang Tengah",
+        "body": "Mari kita kerjakan yang pertama lebih dulu. $\\lnot\\varphi$ dan $\\varphi$ adalah dua premis $\\lnot\\mathrm{Elim}$. Dengan memakai $\\bot_{I}$, kita bisa mendapat $\\psi$ sebagai kesimpulan dan melengkapi cabang itu.",
+        "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi \\lor \\psi]^{1}\\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot\\varphi]^{2}\\quad [\\varphi]^{3}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\psi}\\;{\\scriptstyle \\bot_{I}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 3\\;\\to\\mathrm{Intro}}\\quad \\dfrac{\\begin{matrix}[\\psi]^{2},\\ [\\varphi]^{4} \\\\ \\vdots \\\\ \\psi\\end{matrix}}{\\varphi \\to \\psi}\\;{\\scriptstyle 4\\;\\to\\mathrm{Intro}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: Cabang Kanan dan Derivasi Utuh",
+        "body": "Sekarang mari kita lihat cabang paling kanan. Di sini penting untuk menyadari bahwa definisi derivasi membolehkan andaian digugurkan, tetapi tidak mewajibkannya. Dengan kata lain, bila kita bisa menurunkan $\\psi$ dari salah satu andaian $\\varphi$ dan $\\psi$ tanpa memakai yang lain, itu tidak masalah. Dan menurunkan $\\psi$ dari $\\psi$ itu sepele: $\\psi$ sendiri adalah derivasi seperti itu, dan tidak ada inferensi yang diperlukan. Jadi kita cukup menghapus andaian $\\varphi$. Perhatikan bahwa dalam derivasi yang sudah selesai, inferensi $\\to\\mathrm{Intro}$ paling kanan sebenarnya tidak menggugurkan andaian apa pun.",
+        "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi \\lor \\psi]^{1}\\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot\\varphi]^{2}\\quad [\\varphi]^{3}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\psi}\\;{\\scriptstyle \\bot_{I}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 3\\;\\to\\mathrm{Intro}}\\quad \\dfrac{[\\psi]^{2}}{\\varphi \\to \\psi}\\;{\\scriptstyle \\to\\mathrm{Intro}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3: ⊥C Datang Menolong",
+        "body": "Sejauh ini kita belum memerlukan aturan $\\bot_{C}$. Aturan ini istimewa karena membolehkan kita menggugurkan andaian yang bukan subformula kesimpulan aturan itu. Aturan ini berkerabat dekat dengan aturan $\\bot_{I}$. Bahkan, aturan $\\bot_{I}$ adalah kasus khusus aturan $\\bot_{C}$; ada logika yang disebut \"logika intuisionistik\" yang hanya mengizinkan $\\bot_{I}$. Aturan $\\bot_{C}$ adalah upaya terakhir ketika tidak ada cara lain yang berhasil. Misalnya, andaikan kita ingin menurunkan $\\varphi \\lor \\lnot\\varphi$. Strategi biasa kita adalah mencoba menurunkan $\\varphi \\lor \\lnot\\varphi$ dengan $\\lor\\mathrm{Intro}$. Tetapi itu menuntut kita menurunkan $\\varphi$ atau $\\lnot\\varphi$ tanpa andaian sama sekali, dan ini tidak bisa dilakukan. $\\bot_{C}$ datang menolong!",
+        "formula": "\\dfrac{\\begin{matrix}[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1} \\\\ \\vdots \\\\ \\bot\\end{matrix}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3: Mencoba ¬Elim",
+        "body": "Sekarang kita mencari derivasi $\\bot$ dari $\\lnot(\\varphi \\lor \\lnot\\varphi)$. Karena $\\bot$ adalah kesimpulan $\\lnot\\mathrm{Elim}$, kita bisa mencoba itu.",
+        "formula": "\\dfrac{\\dfrac{\\begin{matrix}[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1} \\\\ \\vdots \\\\ \\lnot\\varphi\\end{matrix}\\quad \\begin{matrix}[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1} \\\\ \\vdots \\\\ \\varphi\\end{matrix}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3: Strategi untuk ¬φ",
+        "body": "Strategi kita untuk menemukan derivasi $\\lnot\\varphi$ menghendaki penerapan $\\lnot\\mathrm{Intro}$.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{\\begin{matrix}[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1},\\ [\\varphi]^{2} \\\\ \\vdots \\\\ \\bot\\end{matrix}}{\\lnot\\varphi}\\;{\\scriptstyle 2\\;\\lnot\\mathrm{Intro}}\\quad \\begin{matrix}[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1} \\\\ \\vdots \\\\ \\varphi\\end{matrix}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3: Mendapat ⊥ di Kiri",
+        "body": "Di sini kita bisa mendapat $\\bot$ dengan mudah, dengan menerapkan $\\lnot\\mathrm{Elim}$ pada andaian $\\lnot(\\varphi \\lor \\lnot\\varphi)$ dan pada $\\varphi \\lor \\lnot\\varphi$, yang mengikuti dari andaian baru kita $\\varphi$ lewat $\\lor\\mathrm{Intro}$.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{\\dfrac{[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1}\\quad \\dfrac{[\\varphi]^{2}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\varphi}\\;{\\scriptstyle 2\\;\\lnot\\mathrm{Intro}}\\quad \\begin{matrix}[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1} \\\\ \\vdots \\\\ \\varphi\\end{matrix}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3: Sisi Kanan dengan ⊥C",
+        "body": "Di sisi kanan kita memakai strategi yang sama, kecuali bahwa kita mendapat $\\varphi$ lewat $\\bot_{C}$.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{\\dfrac{[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1}\\quad \\dfrac{[\\varphi]^{2}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\varphi}\\;{\\scriptstyle 2\\;\\lnot\\mathrm{Intro}}\\quad \\dfrac{\\dfrac{[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1}\\quad \\dfrac{[\\lnot\\varphi]^{3}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi}\\;{\\scriptstyle 3\\;\\bot_{C}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1",
+        "body": "Berikan derivasi yang menunjukkan hal-hal berikut. (1) $\\varphi \\land (\\psi \\land \\chi) \\vdash (\\varphi \\land \\psi) \\land \\chi$. (2) $\\varphi \\lor (\\psi \\lor \\chi) \\vdash (\\varphi \\lor \\psi) \\lor \\chi$. (3) $\\varphi \\to (\\psi \\to \\chi) \\vdash \\psi \\to (\\varphi \\to \\chi)$. (4) $\\varphi \\vdash \\lnot\\lnot\\varphi$.",
+        "formula": "\\varphi \\land (\\psi \\land \\chi) \\vdash (\\varphi \\land \\psi) \\land \\chi \\qquad \\varphi \\lor (\\psi \\lor \\chi) \\vdash (\\varphi \\lor \\psi) \\lor \\chi \\qquad \\varphi \\to (\\psi \\to \\chi) \\vdash \\psi \\to (\\varphi \\to \\chi) \\qquad \\varphi \\vdash \\lnot\\lnot\\varphi"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2",
+        "body": "Berikan derivasi yang menunjukkan hal-hal berikut. (1) $(\\varphi \\lor \\psi) \\to \\chi \\vdash \\varphi \\to \\chi$. (2) $(\\varphi \\to \\chi) \\land (\\psi \\to \\chi) \\vdash (\\varphi \\lor \\psi) \\to \\chi$. (3) $\\vdash \\lnot(\\varphi \\land \\lnot\\varphi)$. (4) $\\psi \\to \\varphi \\vdash \\lnot\\varphi \\to \\lnot\\psi$. (5) $\\vdash (\\varphi \\to \\lnot\\varphi) \\to \\lnot\\varphi$. (6) $\\vdash \\lnot(\\varphi \\to \\psi) \\to \\lnot\\psi$. (7) $\\varphi \\to \\chi \\vdash \\lnot(\\varphi \\land \\lnot\\chi)$. (8) $\\varphi \\land \\lnot\\chi \\vdash \\lnot(\\varphi \\to \\chi)$. (9) $\\varphi \\lor \\psi,\\ \\lnot\\psi \\vdash \\varphi$. (10) $\\lnot\\varphi \\lor \\lnot\\psi \\vdash \\lnot(\\varphi \\land \\psi)$. (11) $\\vdash (\\lnot\\varphi \\land \\lnot\\psi) \\to \\lnot(\\varphi \\lor \\psi)$. (12) $\\vdash \\lnot(\\varphi \\lor \\psi) \\to (\\lnot\\varphi \\land \\lnot\\psi)$.",
+        "formula": "(\\varphi \\lor \\psi) \\to \\chi \\vdash \\varphi \\to \\chi \\qquad \\vdash \\lnot(\\varphi \\land \\lnot\\varphi) \\qquad \\varphi \\lor \\psi,\\ \\lnot\\psi \\vdash \\varphi \\qquad \\vdash \\lnot(\\varphi \\lor \\psi) \\to (\\lnot\\varphi \\land \\lnot\\psi)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3",
+        "body": "Berikan derivasi yang menunjukkan hal-hal berikut. (1) $\\lnot(\\varphi \\to \\psi) \\vdash \\varphi$. (2) $\\lnot(\\varphi \\land \\psi) \\vdash \\lnot\\varphi \\lor \\lnot\\psi$. (3) $\\varphi \\to \\psi \\vdash \\lnot\\varphi \\lor \\psi$. (4) $\\vdash \\lnot\\lnot\\varphi \\to \\varphi$. (5) $\\varphi \\to \\psi,\\ \\lnot\\varphi \\to \\psi \\vdash \\psi$. (6) $(\\varphi \\land \\psi) \\to \\chi \\vdash (\\varphi \\to \\chi) \\lor (\\psi \\to \\chi)$. (7) $(\\varphi \\to \\psi) \\to \\varphi \\vdash \\varphi$. (8) $\\vdash (\\varphi \\to \\psi) \\lor (\\psi \\to \\chi)$. (Semua ini memerlukan aturan $\\bot_{C}$.)",
+        "formula": "\\lnot(\\varphi \\to \\psi) \\vdash \\varphi \\qquad \\vdash \\lnot\\lnot\\varphi \\to \\varphi \\qquad (\\varphi \\to \\psi) \\to \\varphi \\vdash \\varphi \\qquad \\vdash (\\varphi \\to \\psi) \\lor (\\psi \\to \\chi)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Aturan yang Dipakai dalam Contoh",
+        "body": "Catatan di luar naskah, sebagai pengingat. $\\to\\mathrm{Intro}$ mengandaikan anteseden dan menurunkan konsekuen, lalu menggugurkan andaian itu. $\\land\\mathrm{Elim}$ mengambil salah satu konjung. $\\lor\\mathrm{Intro}$ membentuk disjungsi dari salah satu disjungnya. $\\lor\\mathrm{Elim}$ memakai disjungsi dan dua derivasi kesimpulan yang sama, satu dari setiap disjung. $\\lnot\\mathrm{Elim}$ menghasilkan $\\bot$ dari $\\lnot\\varphi$ dan $\\varphi$. $\\lnot\\mathrm{Intro}$ menggugurkan andaian $\\varphi$ dari derivasi $\\bot$ dan menyimpulkan $\\lnot\\varphi$. $\\bot_{I}$ menyimpulkan apa saja dari $\\bot$. $\\bot_{C}$ menggugurkan andaian $\\lnot\\varphi$ dari derivasi $\\bot$ dan menyimpulkan $\\varphi$. Tak satu pun aturan ini melihat isi $\\varphi$ dan $\\psi$, jadi semuanya berlaku untuk kalimat berkuantor.",
+        "formula": "\\dfrac{\\varphi \\lor \\psi \\quad \\begin{matrix}[\\varphi]^{n} \\\\ \\vdots \\\\ \\chi\\end{matrix} \\quad \\begin{matrix}[\\psi]^{n} \\\\ \\vdots \\\\ \\chi\\end{matrix}}{\\chi}\\;{\\scriptstyle n\\;\\lor\\mathrm{Elim}} \\qquad \\dfrac{\\lnot\\varphi \\quad \\varphi}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}} \\qquad \\dfrac{\\begin{matrix}[\\varphi]^{n} \\\\ \\vdots \\\\ \\bot\\end{matrix}}{\\lnot\\varphi}\\;{\\scriptstyle n\\;\\lnot\\mathrm{Intro}}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Contoh 1 dan Contoh 2 dengan Kalimat Berkuantor",
+        "body": "Catatan di luar naskah. Ambil $\\varphi := \\exists x\\, K(x)$ dan $\\psi := \\forall x\\,(P(x) \\to T(x))$. Derivasi Contoh 1 menjadi derivasi $(\\exists x\\, K(x) \\land \\forall x\\,(P(x) \\to T(x))) \\to \\exists x\\, K(x)$, dengan $\\land\\mathrm{Elim}$ yang mengambil $\\exists x\\, K(x)$ utuh. Derivasi Contoh 2 menjadi derivasi di bawah ini. Tak satu pun aturan kuantor dipakai, karena kuantor-kuantor itu selalu berada di dalam lingkup penghubung yang sedang dikerjakan.",
+        "formula": "\\dfrac{\\dfrac{[\\lnot \\exists x\\, K(x) \\lor \\forall x\\,(P(x) \\to T(x))]^{1}\\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot \\exists x\\, K(x)]^{2}\\quad [\\exists x\\, K(x)]^{3}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle \\bot_{I}}}{\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle 3\\;\\to\\mathrm{Intro}}\\quad \\dfrac{[\\forall x\\,(P(x) \\to T(x))]^{2}}{\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle \\to\\mathrm{Intro}}}{\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot \\exists x\\, K(x) \\lor \\forall x\\,(P(x) \\to T(x))) \\to (\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x)))}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Contoh 3 dengan Kalimat Berkuantor",
+        "body": "Catatan di luar naskah. Ganti setiap $\\varphi$ di pohon Contoh 3 dengan $\\exists x\\, H(x)$. Langkah pertamanya menjadi seperti di bawah, dan semua langkah sesudahnya juga tetap sah. Jadi $\\vdash \\exists x\\, H(x) \\lor \\lnot\\exists x\\, H(x)$. Perhatikan bahwa kita tidak perlu tahu apa pun tentang $H$ atau tentang domain.",
+        "formula": "\\dfrac{\\begin{matrix}[\\lnot(\\exists x\\, H(x) \\lor \\lnot \\exists x\\, H(x))]^{1} \\\\ \\vdots \\\\ \\bot\\end{matrix}}{\\exists x\\, H(x) \\lor \\lnot \\exists x\\, H(x)}\\;{\\scriptstyle 1\\;\\bot_{C}}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Jawaban Latihan 1 (2)",
+        "body": "Satu kemungkinan jawaban, di luar naskah. Kesimpulan $(\\varphi \\lor \\psi) \\lor \\chi$ ditulis di bawah. Premisnya disjungsi, jadi kita belah dengan $\\lor\\mathrm{Elim}$. Kasus $\\varphi$: dua kali $\\lor\\mathrm{Intro}$. Kasus $\\psi \\lor \\chi$: belah lagi dengan $\\lor\\mathrm{Elim}$ kedua; kasus $\\psi$ dengan dua kali $\\lor\\mathrm{Intro}$, kasus $\\chi$ dengan satu kali $\\lor\\mathrm{Intro}$.",
+        "formula": "\\dfrac{\\varphi \\lor (\\psi \\lor \\chi)\\quad \\dfrac{\\dfrac{[\\varphi]^{1}}{\\varphi \\lor \\psi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{(\\varphi \\lor \\psi) \\lor \\chi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}\\quad \\dfrac{[\\psi \\lor \\chi]^{1}\\quad \\dfrac{\\dfrac{[\\psi]^{2}}{\\varphi \\lor \\psi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{(\\varphi \\lor \\psi) \\lor \\chi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}\\quad \\dfrac{[\\chi]^{2}}{(\\varphi \\lor \\psi) \\lor \\chi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{(\\varphi \\lor \\psi) \\lor \\chi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\varphi \\lor \\psi) \\lor \\chi}\\;{\\scriptstyle 1\\;\\lor\\mathrm{Elim}}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Jawaban Latihan 2 (3) dan 2 (9)",
+        "body": "Satu kemungkinan jawaban, di luar naskah. Untuk $\\vdash \\lnot(\\varphi \\land \\lnot\\varphi)$, operator utamanya $\\lnot$, jadi $\\lnot\\mathrm{Intro}$: andaikan $\\varphi \\land \\lnot\\varphi$, ambil kedua konjungnya dengan $\\land\\mathrm{Elim}$, lalu $\\lnot\\mathrm{Elim}$ memberi $\\bot$. Untuk $\\varphi \\lor \\psi,\\ \\lnot\\psi \\vdash \\varphi$, belah premis disjungsinya: kasus $\\varphi$ selesai seketika, kasus $\\psi$ bertabrakan dengan $\\lnot\\psi$ dan ditutup dengan $\\bot_{I}$. Tidak ada $\\bot_{C}$, sesuai kelompok kedua.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{[\\varphi \\land \\lnot\\varphi]^{1}}{\\lnot\\varphi}\\;{\\scriptstyle \\land\\mathrm{Elim}}\\quad \\dfrac{[\\varphi \\land \\lnot\\varphi]^{1}}{\\varphi}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot(\\varphi \\land \\lnot\\varphi)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}} \\qquad \\dfrac{\\varphi \\lor \\psi\\quad [\\varphi]^{1}\\quad \\dfrac{\\dfrac{\\lnot\\psi\\quad [\\psi]^{1}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi}\\;{\\scriptstyle \\bot_{I}}}{\\varphi}\\;{\\scriptstyle 1\\;\\lor\\mathrm{Elim}}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Jawaban Latihan 3 (7)",
+        "body": "Satu kemungkinan jawaban, di luar naskah. Untuk $(\\varphi \\to \\psi) \\to \\varphi \\vdash \\varphi$, kesimpulannya $\\varphi$ yang bentuknya tidak diketahui, dan premisnya hanya bisa dipakai lewat $\\to\\mathrm{Elim}$ bila kita punya $\\varphi \\to \\psi$. Strategi biasa buntu, jadi kita pakai $\\bot_{C}$: andaikan $\\lnot\\varphi$. Dari $\\lnot\\varphi$ dan andaian $\\varphi$ didapat $\\bot$, lalu $\\bot_{I}$ memberi $\\psi$, dan $\\to\\mathrm{Intro}$ memberi $\\varphi \\to \\psi$. Kini $\\to\\mathrm{Elim}$ memberi $\\varphi$, yang bertabrakan dengan $\\lnot\\varphi$.",
+        "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi]^{1}\\quad \\dfrac{(\\varphi \\to \\psi) \\to \\varphi\\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot\\varphi]^{1}\\quad [\\varphi]^{2}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\psi}\\;{\\scriptstyle \\bot_{I}}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\to\\mathrm{Intro}}}{\\varphi}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Jawaban Latihan 3 (5)",
+        "body": "Satu kemungkinan jawaban, di luar naskah. Untuk $\\varphi \\to \\psi,\\ \\lnot\\varphi \\to \\psi \\vdash \\psi$, andaikan $\\lnot\\psi$ dengan label 1. Andaikan juga $\\varphi$ dengan label 2: dari $\\varphi \\to \\psi$ didapat $\\psi$, yang bertabrakan dengan $\\lnot\\psi$, jadi $\\lnot\\mathrm{Intro}$ memberi $\\lnot\\varphi$. Lalu $\\lnot\\varphi \\to \\psi$ memberi $\\psi$, yang bertabrakan lagi dengan $\\lnot\\psi$. Aturan $\\bot_{C}$ menggugurkan label 1.",
+        "formula": "\\dfrac{\\dfrac{[\\lnot\\psi]^{1}\\quad \\dfrac{\\lnot\\varphi \\to \\psi\\quad \\dfrac{\\dfrac{[\\lnot\\psi]^{1}\\quad \\dfrac{\\varphi \\to \\psi\\quad [\\varphi]^{2}}{\\psi}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\varphi}\\;{\\scriptstyle 2\\;\\lnot\\mathrm{Intro}}}{\\psi}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\psi}\\;{\\scriptstyle 1\\;\\bot_{C}}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Latihan 2 (9) dalam Bahasa Orde Pertama",
+        "body": "Catatan di luar naskah. Karena latihan juga berupa skema, setiap jawaban langsung memberi jawaban untuk versi berkuantornya. Misalnya, dengan $\\varphi := \\forall x\\, A(x)$ dan $\\psi := \\exists y\\, B(y)$, jawaban Latihan 2 (9) menjadi derivasi $\\forall x\\, A(x) \\lor \\exists y\\, B(y),\\ \\lnot\\exists y\\, B(y) \\vdash \\forall x\\, A(x)$.",
+        "formula": "\\dfrac{\\forall x\\, A(x) \\lor \\exists y\\, B(y)\\quad [\\forall x\\, A(x)]^{1}\\quad \\dfrac{\\dfrac{\\lnot\\exists y\\, B(y)\\quad [\\exists y\\, B(y)]^{1}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\forall x\\, A(x)}\\;{\\scriptstyle \\bot_{I}}}{\\forall x\\, A(x)}\\;{\\scriptstyle 1\\;\\lor\\mathrm{Elim}}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: φ ∨ ¬φ dan Logika Intuisionistik",
+        "body": "Catatan di luar naskah. Naskah hanya menyebut bahwa logika intuisionistik mengizinkan $\\bot_{I}$ saja. Dalam logika itu, $\\varphi \\lor \\lnot\\varphi$ tidak bisa diturunkan untuk kalimat sembarang, karena satu-satunya jalan langsung ke sebuah disjungsi tanpa andaian adalah $\\lor\\mathrm{Intro}$, dan jalan itu buntu seperti di Contoh 3. Hal yang sama berlaku untuk kalimat orde pertama, misalnya $\\exists x\\, H(x) \\lor \\lnot\\exists x\\, H(x)$. Latihan di kelompok ketiga, yang menurut naskah semuanya memerlukan $\\bot_{C}$, juga termasuk wilayah ini.",
+        "formula": "\\bot_{I} \\text{ saja} \\;\\;\\Rightarrow\\;\\; \\nvdash \\varphi \\lor \\lnot\\varphi \\text{ untuk } \\varphi \\text{ sembarang}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Cicipan Bagian Berikutnya",
+        "body": "Catatan di luar naskah. Bila operator utama sebuah kalimat adalah kuantor, strategi yang sama menunjuk aturan kuantor. Untuk $\\forall x\\, P(x) \\to P(a)$, operator utamanya $\\to$, jadi $\\to\\mathrm{Intro}$ di bawah; celah antara $\\forall x\\, P(x)$ dan $P(a)$ diisi $\\forall\\mathrm{Elim}$. Contoh yang memerlukan syarat nama segar ada di bagian Derivasi Berkuantor.",
+        "formula": "\\dfrac{\\dfrac{[\\forall x\\, P(x)]^{1}}{P(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}}}{\\forall x\\, P(x) \\to P(a)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Paralayang di Danau Maninjau",
+        "body": "Dalam cerita, kesimpulan yang ditulis di dasar adalah lapangan pendaratan di tepi Danau Maninjau yang dikelilingi Fadhil sebelum ia boleh naik ke Puncak Lawang. Operator utama adalah angin utama yang ditunjuk kantong angin. Kartu bernomor di bawah tali harness adalah andaian berlabel, dan mencabutnya adalah pengguguran. Angin dari danau atau dari lembah adalah $\\lor\\mathrm{Elim}$. \"Cuaca yang tak pernah datang\" adalah $\\bot$. Sawah cadangan yang tak disinggahi adalah andaian yang tak perlu digugurkan. Parasut cadangan adalah $\\bot_{C}$. Keramba yang ditarik tanpa membuka jaringnya adalah kalimat berkuantor yang dibawa utuh oleh aturan penghubung.",
+        "formula": "\\dfrac{\\dfrac{[\\lnot \\exists x\\, K(x) \\lor \\forall x\\,(P(x) \\to T(x))]^{1}\\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot \\exists x\\, K(x)]^{2}\\quad [\\exists x\\, K(x)]^{3}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle \\bot_{I}}}{\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle 3\\;\\to\\mathrm{Intro}}\\quad \\dfrac{[\\forall x\\,(P(x) \\to T(x))]^{2}}{\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle \\to\\mathrm{Intro}}}{\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x))}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot \\exists x\\, K(x) \\lor \\forall x\\,(P(x) \\to T(x))) \\to (\\exists x\\, K(x) \\to \\forall x\\,(P(x) \\to T(x)))}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Examples of \\usetoken{P}{derivation}}\n\n\\begin{ex}\nLet's give !!a{derivation} of the !!{sentence} $(!A \\land !B) \\lif !A$.\n\nWe begin by writing the desired conclusion at the bottom of the\n!!{derivation}.\n\\begin{prooftree}\n\\AxiomC{}\n\\UnaryInfC{$(!A\\land !B) \\lif !A$}\n\\end{prooftree}\n\nNext, we need to figure out what kind of inference could result in\n!!a{sentence} of this form. The !!{main operator} of the\nconclusion is $\\lif$, so we'll try to arrive at the\nconclusion using the \\Intro{\\lif} rule. It is best to write down\nthe assumptions involved and label the inference rules as you\nprogress, so it is easy to see whether all assumptions have been\n!!{discharged} at the end of the proof.\n\\begin{prooftree}\n\\AxiomC{$\\Discharge{!A \\land !B}{1}$}\n\\DeduceC{$!A$}\n\\DischargeRule{\\Intro{\\lif}}{1}\n\\UnaryInfC{$(!A\\land !B) \\lif !A$}\n\\end{prooftree}",
+    "sourceExcerpts": [
+      {
+        "heading": "Start at the Bottom",
+        "text": "Write the desired conclusion at the bottom of the derivation, then ask what kind of inference could result in a sentence of this form. The main operator of the conclusion decides which rule to try.",
+        "formula": "\\dfrac{\\begin{matrix}[\\varphi \\land \\psi]^{1} \\\\ \\vdots \\\\ \\varphi\\end{matrix}}{(\\varphi \\land \\psi) \\to \\varphi}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "heading": "Two Ways to Continue",
+        "text": "After the first step one may keep working from the bottom up, or work from the top down and apply ∨Elim to the assumption. For ∨Elim, the other two premises must be identical to the conclusion, each derived from one of the disjuncts.",
+        "formula": "\\dfrac{\\dfrac{[\\lnot\\varphi \\lor \\psi]^{1}\\quad \\begin{matrix}[\\lnot\\varphi]^{2} \\\\ \\vdots \\\\ \\varphi \\to \\psi\\end{matrix}\\quad \\begin{matrix}[\\psi]^{2} \\\\ \\vdots \\\\ \\varphi \\to \\psi\\end{matrix}}{\\varphi \\to \\psi}\\;{\\scriptstyle 2\\;\\lor\\mathrm{Elim}}}{(\\lnot\\varphi \\lor \\psi) \\to (\\varphi \\to \\psi)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "heading": "Discharging Is Allowed, Not Required",
+        "text": "The definition of derivation allows assumptions to be discharged but does not require them to be. In the finished derivation, the rightmost →Intro inference discharges no assumptions.",
+        "formula": "\\dfrac{[\\psi]^{2}}{\\varphi \\to \\psi}\\;{\\scriptstyle \\to\\mathrm{Intro}}"
+      },
+      {
+        "heading": "The Last Resort",
+        "text": "The ⊥C rule allows discharging an assumption that is not a subformula of its conclusion; ⊥I is a special case of it, and intuitionistic logic allows only ⊥I. ⊥C is used when nothing else works, as in deriving φ ∨ ¬φ.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{\\dfrac{[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1}\\quad \\dfrac{[\\varphi]^{2}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\varphi}\\;{\\scriptstyle 2\\;\\lnot\\mathrm{Intro}}\\quad \\dfrac{\\dfrac{[\\lnot(\\varphi \\lor \\lnot\\varphi)]^{1}\\quad \\dfrac{[\\lnot\\varphi]^{3}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle \\lor\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi}\\;{\\scriptstyle 3\\;\\bot_{C}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\varphi \\lor \\lnot\\varphi}\\;{\\scriptstyle 1\\;\\bot_{C}}"
+      }
+    ]
+  }
+}

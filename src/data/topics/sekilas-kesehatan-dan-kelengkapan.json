@@ -1,0 +1,1511 @@
+{
+  "sectionId": "fol-int-scp",
+  "slug": "sekilas-kesehatan-dan-kelengkapan",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "pengantar-orde-pertama",
+  "title": "Dacin yang Pas di Kedua Arah",
+  "originalTitle": "Soundness and Completeness",
+  "texPath": "content/first-order-logic/introduction/soundness-completeness.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/introduction/soundness-completeness.tex",
+  "concepts": [
+    {
+      "id": "scp-derivation-systems",
+      "kind": "Penjelasan",
+      "label": "Banyak Sistem, Satu Relasi",
+      "formula": "\\text{deduksi alami}, \\; \\text{kalkulus sekuen}, \\; \\text{tablo}, \\; \\text{derivasi aksiomatik} \\;\\leadsto\\; \\text{relasi } \\vdash \\text{ yang sama}",
+      "summary": "Untuk logika orde pertama kita juga akan memperkenalkan sistem derivasi. Para ahli logika sudah mengembangkan banyak sistem semacam itu, tetapi semuanya mendefinisikan relasi keterturunan yang sama di antara kalimat-kalimat. Bentuk derivasinya berbeda-beda; yang bisa diturunkan dari apa, sama.",
+      "connectionNote": "Gedogan Nenek Saria dan Mesin Kampua buatan klub robotika Nur menenun dengan cara yang berbeda, tetapi pesanan yang bisa diselesaikan keduanya sama."
+    },
+    {
+      "id": "scp-derives",
+      "kind": "Definisi",
+      "label": "Γ Menurunkan φ",
+      "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada derivasi } \\varphi \\text{ dari } \\Gamma \\text{ yang bentuknya ditentukan dengan tepat}",
+      "summary": "Kita katakan bahwa $\\Gamma$ menurunkan $\\varphi$, ditulis $\\Gamma \\vdash \\varphi$, bila ada sebuah derivasi dari jenis tertentu yang didefinisikan dengan tepat. Apa persisnya jenis itu bergantung pada sistem derivasinya, dan akan dirumuskan di bab-bab sistem derivasi orde pertama.",
+      "connectionNote": "Pesanan dari Γ ke φ dianggap bisa ditenun bila Mesin Kampua bisa menyelesaikan sehelai kain yang baris pertamanya premis dan baris terakhirnya φ, menurut pasak-pasak aturan yang sudah ditetapkan."
+    },
+    {
+      "id": "scp-finite",
+      "kind": "Penjelasan",
+      "label": "Derivasi Selalu Berhingga",
+      "formula": "\\varphi_1, \\; \\varphi_2, \\; \\dots, \\; \\varphi_n \\qquad (n \\text{ berhingga})",
+      "summary": "Derivasi selalu berupa susunan simbol yang berhingga: barangkali sebuah daftar kalimat, atau struktur yang lebih rumit seperti pohon. Inilah yang membuat derivasi bisa diperiksa orang, atau mesin, langkah demi langkah sampai selesai.",
+      "connectionNote": "Kampua selalu sehelai kain kecil yang ujungnya jelas. Mesin Kampua tak pernah menenun kain yang tak selesai-selesai."
+    },
+    {
+      "id": "scp-purpose",
+      "kind": "Penjelasan",
+      "label": "Untuk Apa Sistem Derivasi",
+      "formula": "\\Gamma \\vDash \\varphi \\iff \\Gamma \\vdash \\varphi",
+      "summary": "Tujuan sistem derivasi adalah menyediakan alat untuk menentukan apakah sebuah kalimat diakibatkan oleh suatu himpunan $\\Gamma$. Supaya bisa melayani tujuan itu, harus benar bahwa $\\Gamma \\vDash \\varphi$ jika dan hanya jika $\\Gamma \\vdash \\varphi$.",
+      "connectionNote": "Dacin di pasar hanya berguna bila angka yang ditunjuknya sama dengan berat barang yang sebenarnya."
+    },
+    {
+      "id": "scp-entails-recall",
+      "kind": "Penjelasan",
+      "label": "Mengingat: Konsekuensi Semantik",
+      "formula": "\\Gamma \\vDash \\varphi \\iff \\text{untuk setiap struktur } \\mathfrak{M}: \\; \\mathfrak{M} \\vDash \\Gamma \\Rightarrow \\mathfrak{M} \\vDash \\varphi",
+      "summary": "Dari topik Gagasan Semantik orde pertama: $\\Gamma \\vDash \\varphi$ berarti setiap struktur yang memenuhi semua kalimat di $\\Gamma$ juga memenuhi $\\varphi$. Relasi ini berbicara tentang makna dan tentang semua struktur. Relasi $\\vdash$ berbicara tentang tulisan dan aturan. Topik ini tentang hubungan keduanya.",
+      "connectionNote": "Berat sebenarnya sebuah karung tidak bergantung pada dacin mana yang dipakai. Dacin hanya alat untuk mengetahuinya."
+    },
+    {
+      "id": "scp-too-strong",
+      "kind": "Penjelasan",
+      "label": "Terlalu Kuat: Menurunkan Terlalu Banyak",
+      "formula": "\\Gamma \\vdash \\varphi \\quad \\text{tetapi} \\quad \\Gamma \\nvDash \\varphi",
+      "summary": "Bila $\\Gamma \\vdash \\varphi$ tetapi tidak $\\Gamma \\vDash \\varphi$, sistem derivasi kita terlalu kuat: ia membuktikan terlalu banyak. Ada sebuah kalimat yang bisa ia turunkan padahal ada struktur yang membuat semua premis benar dan kalimat itu salah.",
+      "connectionNote": "Dacin yang menunjuk dua kilo untuk ikan yang beratnya satu setengah kilo memberi lebih dari yang sebenarnya ada."
+    },
+    {
+      "id": "scp-soundness",
+      "kind": "Definisi",
+      "label": "Kesehatan (Soundness)",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+      "summary": "Sifat bahwa bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$ disebut kesehatan (soundness). Kesehatan adalah syarat minimal bagi setiap sistem derivasi yang baik: sistem itu tidak pernah menurunkan sesuatu yang tidak sungguh-sungguh mengikuti.",
+      "connectionNote": "Syarat pertama Pak Rahim saat menera dacin: angka yang ditunjuk tidak boleh lebih dari berat sebenarnya."
+    },
+    {
+      "id": "scp-too-weak",
+      "kind": "Penjelasan",
+      "label": "Terlalu Lemah: Menurunkan Terlalu Sedikit",
+      "formula": "\\Gamma \\vDash \\varphi \\quad \\text{tetapi} \\quad \\Gamma \\nvdash \\varphi",
+      "summary": "Sebaliknya, bila $\\Gamma \\vDash \\varphi$ tetapi tidak $\\Gamma \\vdash \\varphi$, sistem derivasi kita terlalu lemah: ia tidak membuktikan cukup banyak. Ada konsekuensi semantik yang sah, tetapi sistem itu tak sanggup menurunkannya.",
+      "connectionNote": "Dacin yang lengan ukurnya terlalu pendek tak bisa menunjukkan berat karung kasuami yang besar, padahal karung itu jelas punya berat."
+    },
+    {
+      "id": "scp-completeness",
+      "kind": "Definisi",
+      "label": "Kelengkapan (Completeness)",
+      "formula": "\\Gamma \\vDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi",
+      "summary": "Sifat bahwa bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$ disebut kelengkapan (completeness). Sistem yang lengkap sanggup menurunkan setiap konsekuensi semantik. Sistem yang sehat sekaligus lengkap memenuhi $\\Gamma \\vDash \\varphi \\iff \\Gamma \\vdash \\varphi$, persis yang dibutuhkan.",
+      "connectionNote": "Syarat kedua Pak Rahim: setiap berat yang sebenarnya, dalam batas dacin itu, harus bisa ditunjukkan. Dacin yang pas lolos di kedua arah."
+    },
+    {
+      "id": "scp-ex-bad-rule",
+      "kind": "Contoh",
+      "label": "Pengayaan: Aturan yang Membuat Sistem Tak Sehat",
+      "formula": "\\exists x\\,P(x) \\nvDash \\forall x\\,P(x)\\colon \\quad |\\mathfrak{M}| = \\{1, 2\\}, \\;\\; P^{\\mathfrak{M}} = \\{1\\}",
+      "summary": "Contoh di luar naskah. Andaikan sebuah sistem punya aturan: dari $\\exists x\\,P(x)$ boleh diturunkan $\\forall x\\,P(x)$. Maka $\\exists x\\,P(x) \\vdash \\forall x\\,P(x)$. Tetapi struktur dengan domain $\\{1, 2\\}$ dan $P^{\\mathfrak{M}} = \\{1\\}$ memenuhi $\\exists x\\,P(x)$ dan tidak memenuhi $\\forall x\\,P(x)$. Jadi sistem itu tidak sehat. Satu struktur penggugur sudah cukup untuk membuktikannya.",
+      "connectionNote": "La Midu menunjuk dua perahu di dermaga Murhum, hanya satu yang dicat biru. Pasak yang menenun “semua biru” dari “ada yang biru” langsung terbukti curang."
+    },
+    {
+      "id": "scp-ex-missing-rule",
+      "kind": "Contoh",
+      "label": "Pengayaan: Sistem yang Kekurangan Aturan",
+      "formula": "\\forall x\\,(P(x) \\to Q(x)), \\; P(a) \\vDash \\exists x\\,Q(x)",
+      "summary": "Contoh di luar naskah. Setiap struktur yang memenuhi $\\forall x\\,(P(x) \\to Q(x))$ dan $P(a)$ menempatkan $a^{\\mathfrak{M}}$ di $Q^{\\mathfrak{M}}$, jadi memenuhi $\\exists x\\,Q(x)$. Tetapi bayangkan sistem yang setiap barisnya harus berupa premis atau hasil aturan, dan tak satu aturan pun menghasilkan kalimat berbentuk $\\exists x\\,\\psi$. Sistem itu tak mungkin menurunkan $\\exists x\\,Q(x)$ dari kedua premis itu, jadi ia tidak lengkap.",
+      "connectionNote": "Sesudah pasak curang dicabut, Nur tak sengaja ikut mencabut satu-satunya pasak yang bisa menenun baris berawalan “ada”. Mesinnya jadi jujur, tetapi terlalu pemalu."
+    },
+    {
+      "id": "scp-easy-hard",
+      "kind": "Penjelasan",
+      "label": "Kesehatan Mudah, Kelengkapan Sulit",
+      "formula": "\\text{kesehatan: induksi pada struktur derivasi} \\qquad \\text{kelengkapan: jauh lebih sulit}",
+      "summary": "Kesehatan biasanya relatif mudah dibuktikan, dengan induksi pada struktur derivasi, yang didefinisikan secara induktif: cukup diperiksa bahwa setiap aturan membawa kebenaran dari premis ke kesimpulannya. Kelengkapan lebih sulit dibuktikan, sebab kita harus menjamin bahwa untuk setiap konsekuensi semantik ada derivasi yang menghasilkannya.",
+      "connectionNote": "Pak Rahim memeriksa pasak Mesin Kampua satu per satu dalam satu sore. Membuktikan bahwa mesin itu sanggup menenun setiap pesanan yang benar butuh pekerjaan yang jauh lebih panjang."
+    },
+    {
+      "id": "scp-why-fol-harder",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Mengapa di Orde Pertama Lebih Mencengangkan",
+      "formula": "\\Gamma \\vDash \\varphi: \\text{ semua struktur, termasuk yang domainnya tak hingga}",
+      "summary": "Pengayaan di luar naskah. Di logika proposisional, sebuah formula hanya memuat berhingga banyak variabel, jadi kebenarannya bisa diperiksa dengan tabel kebenaran. Di logika orde pertama, $\\Gamma \\vDash \\varphi$ berbicara tentang semua struktur, dan banyak di antaranya punya domain tak hingga; tak ada tabel yang bisa mendaftar semuanya. Bahwa derivasi yang berhingga tetap sanggup menangkap semua konsekuensi semantik adalah hal yang mengagumkan.",
+      "connectionNote": "Di Tahap proposisi, Nur bisa memeriksa semua kemungkinan nyala-padam lentera satu per satu. Pelabuhan dengan perahu yang tak habis-habis tak bisa diperiksa dengan cara itu."
+    },
+    {
+      "id": "scp-inconsistent",
+      "kind": "Definisi",
+      "label": "Tak Konsisten",
+      "formula": "\\Gamma \\text{ tak konsisten} \\iff \\Gamma \\vdash \\varphi \\land \\lnot \\varphi \\text{ untuk suatu } \\varphi",
+      "summary": "Bila sebuah himpunan kalimat $\\Gamma$ menurunkan sebuah kontradiksi, seperti $\\varphi \\land \\lnot \\varphi$, $\\Gamma$ disebut tak konsisten. Bila tidak, $\\Gamma$ disebut konsisten. Perhatikan bahwa ini gagasan tentang derivasi, bukan tentang makna.",
+      "connectionNote": "Kumpulan aturan adat yang, bila ditenun sampai habis, menghasilkan baris “boleh sekaligus tidak boleh”."
+    },
+    {
+      "id": "scp-inconsistent-no-model",
+      "kind": "Proposisi",
+      "label": "Yang Tak Konsisten Tak Punya Model",
+      "formula": "\\Gamma \\vdash \\varphi \\land \\lnot \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi \\land \\lnot \\varphi \\;\\Longrightarrow\\; \\text{tak ada } \\mathfrak{M} \\vDash \\Gamma",
+      "summary": "Himpunan $\\Gamma$ yang tak konsisten tidak bisa punya model; ia tak terpenuhkan. Alasannya kesehatan: bila $\\Gamma \\vdash \\varphi \\land \\lnot \\varphi$, maka $\\Gamma \\vDash \\varphi \\land \\lnot \\varphi$. Bila ada $\\mathfrak{M} \\vDash \\Gamma$, maka $\\mathfrak{M}$ memenuhi $\\varphi$ dan sekaligus tidak memenuhi $\\varphi$, dan itu mustahil.",
+      "connectionNote": "Kata Nenek Saria, tak ada kampung yang bisa hidup menurut aturan yang menyuruh dan melarang hal yang sama."
+    },
+    {
+      "id": "scp-consistent-model",
+      "kind": "Proposisi",
+      "label": "Yang Konsisten Punya Model",
+      "formula": "\\Gamma \\nvdash \\varphi \\land \\lnot \\varphi \\text{ untuk setiap } \\varphi \\;\\Longrightarrow\\; \\text{ada } \\mathfrak{M} \\vDash \\Gamma",
+      "summary": "Dari kelengkapan, arah sebaliknya mengikuti: setiap $\\Gamma$ yang tidak tak konsisten, atau konsisten, punya model. Bila $\\Gamma$ tak punya model, maka setiap struktur yang memenuhi $\\Gamma$, dan tak ada satu pun, memenuhi $\\varphi \\land \\lnot \\varphi$; jadi $\\Gamma \\vDash \\varphi \\land \\lnot \\varphi$, dan kelengkapan memberi $\\Gamma \\vdash \\varphi \\land \\lnot \\varphi$.",
+      "connectionNote": "Dalam kaba Nenek Saria, setiap ikat aturan yang tak pernah menenun “boleh sekaligus tidak boleh” menemukan satu dunia kecil yang hidup persis menurutnya."
+    },
+    {
+      "id": "scp-equivalent",
+      "kind": "Penjelasan",
+      "label": "Bentuk Kelengkapan yang Sebenarnya Dibuktikan",
+      "formula": "\\bigl(\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi\\bigr) \\iff \\bigl(\\Gamma \\text{ konsisten} \\Rightarrow \\Gamma \\text{ punya model}\\bigr)",
+      "summary": "Pernyataan bahwa setiap himpunan konsisten punya model ternyata setara dengan kelengkapan, dan inilah bentuk kelengkapan yang akan benar-benar dibuktikan. Arah dari kelengkapan sudah kita lihat. Arah sebaliknya, sebagai pengayaan: bila $\\Gamma \\vDash \\varphi$, maka $\\Gamma \\cup \\{\\lnot \\varphi\\}$ tak punya model, jadi tak konsisten, dan dalam sistem derivasi yang biasa dipakai itu berarti $\\Gamma \\vdash \\varphi$.",
+      "connectionNote": "Nur menulis dua kalimat di bukunya dan menghubungkannya dengan panah dua arah: menenun semua yang benar, dan menemukan dunia bagi setiap aturan yang damai."
+    },
+    {
+      "id": "scp-which-models",
+      "kind": "Penjelasan",
+      "label": "Himpunan Mana yang Punya Model?",
+      "formula": "\\Gamma \\text{ punya model} \\iff \\Gamma \\text{ konsisten}",
+      "summary": "Hasil ini dalam dan barangkali mengejutkan: hanya karena kita tidak bisa membuktikan $\\varphi \\land \\lnot \\varphi$ dari $\\Gamma$, terjaminlah adanya sebuah struktur yang persis seperti yang digambarkan $\\Gamma$. Jadi kelengkapan menjawab pertanyaan himpunan kalimat mana yang punya model. Jawabannya: semua himpunan yang konsisten, dan hanya mereka.",
+      "connectionNote": "Pak Rahim tak percaya pada awalnya: tidak menemukan pertentangan cukup untuk menjamin ada dunianya?"
+    },
+    {
+      "id": "scp-compact-ls",
+      "kind": "Penjelasan",
+      "label": "Dua Akibat: Kekompakan dan Löwenheim–Skolem",
+      "formula": "\\text{kekompakan}, \\;\\; \\text{Löwenheim–Skolem} \\;\\Longrightarrow\\; \\text{“domain berhingga” dan “domain tak terbilang” tak terungkapkan}",
+      "summary": "Teorema kesehatan dan kelengkapan punya dua akibat penting: teorema kekompakan dan teorema Löwenheim–Skolem. Keduanya hasil penting dalam teori model. Dua akibatnya sudah disebut di topik sebelumnya: logika orde pertama tidak bisa menyatakan bahwa domain sebuah struktur berhingga, dan tidak bisa menyatakan bahwa domainnya tak terbilang.",
+      "connectionNote": "La Midu berusaha menulis seikat kalimat yang memaksa banyak perahu di Murhum berhingga, dan Nur memberitahunya bahwa usaha itu pasti gagal."
+    },
+    {
+      "id": "scp-history",
+      "kind": "Penjelasan",
+      "label": "Jalan Panjang Menuju Rincian yang Benar",
+      "formula": "\\text{Hilbert–Ackermann } 1928 \\;\\to\\; \\text{Gödel } 1929 \\;\\to\\; \\text{Henkin } 1949",
+      "summary": "Semua ini, yaitu cara mendefinisikan sintaks dan semantik logika orde pertama, cara mendefinisikan sistem derivasi yang baik, cara membuktikan kesehatan dan kelengkapannya, dan kejelasan tentang apa yang bisa dan tak bisa diungkapkan, butuh waktu lama untuk ditemukan dan dibenahi. Tahun-tahun di formula ini pengayaan di luar naskah: pertanyaan kelengkapan diajukan Hilbert dan Ackermann tahun 1928, dijawab Kurt Gödel dalam disertasinya tahun 1929, dan dibuktikan ulang dengan cara yang kini lazim oleh Leon Henkin tahun 1949.",
+      "connectionNote": "Tera timbangan pun lahir dari perjalanan panjang: dari takaran yang berbeda di tiap pasar sampai satuan yang sama di seluruh negeri."
+    },
+    {
+      "id": "scp-payoff",
+      "kind": "Penjelasan",
+      "label": "Rincian yang Berbuah",
+      "summary": "Kini kita tahu caranya, tetapi menelusuri semua rinciannya masih bisa membingungkan dan melelahkan. Meski begitu, rincian itu penting, karena metode yang dikembangkan untuk bahasa formal logika orde pertama dipakai di mana-mana dalam logika, ilmu komputer, dan linguistik. Jadi bersusah payah menelusurinya akan terbayar dalam jangka panjang.",
+      "connectionNote": "Nenek Saria menenun setiap helai lungsin dengan sabar. Kata Nenek, kain yang rapi tak pernah lahir dari benang yang dilompati."
+    },
+    {
+      "id": "scp-ex-practice",
+      "kind": "Latihan",
+      "label": "Latihan: Menimbang Dua Arah",
+      "formula": "\\{\\forall x\\,(P(x) \\to Q(x)), \\; P(a), \\; \\lnot Q(a)\\} \\text{ konsisten?}",
+      "summary": "Latihan di luar naskah. (1) Tunjukkan dengan sebuah struktur bahwa aturan “dari $P(a)$ turunkan $\\forall x\\,P(x)$” membuat sistem tak sehat. (2) Tunjukkan bahwa $\\{\\forall x\\,(P(x) \\to Q(x)), P(a), \\lnot Q(a)\\}$ tak punya model, lalu jelaskan apa artinya bagi konsistensinya dalam sistem yang lengkap. (3) Cari model bagi $\\{\\forall x\\,\\exists y\\,R(x, y), \\lnot R(a, a)\\}$.",
+      "connectionNote": "Soal-soal yang Pak Rahim tinggalkan di papan Balai Tera sebelum Pekan Sains Keraton."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 14 · Topik 09",
+    "headline": "Tak Memberi Lebih, Tak Memberi Kurang",
+    "subheadline": "Sistem derivasi hanya menata simbol menurut aturan, sedangkan kebenaran ditentukan oleh struktur. Supaya derivasi berguna, keduanya harus sejalan: yang bisa diturunkan harus sungguh mengikuti, dan yang sungguh mengikuti harus bisa diturunkan. Di Baubau, Pulau Buton, kita mengikuti seorang juru tera yang menguji dacin dari dua arah, sebuah mesin tenun yang menenun derivasi sehelai demi sehelai, dan kaba tentang padang tempat setiap ikat aturan yang damai menemukan dunianya. Sesudahnya kamu bisa menimbang apakah sebuah sistem bukti terlalu kuat atau terlalu lemah, dan menjelaskan mengapa himpunan kalimat yang bebas kontradiksi pasti punya model.",
+    "heroImage": "/images/sekilas-kesehatan-dan-kelengkapan/hero.webp",
+    "takeaways": [
+      {
+        "title": "Banyak sistem derivasi, satu relasi",
+        "detail": "Deduksi alami, kalkulus sekuen, tablo, dan derivasi aksiomatik bentuknya berbeda, tetapi semuanya mendefinisikan relasi keterturunan $\\Gamma \\vdash \\varphi$ yang sama. Derivasinya selalu susunan simbol yang berhingga."
+      },
+      {
+        "title": "Kesehatan: tidak membuktikan terlalu banyak",
+        "detail": "Bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$. Sistem yang menurunkan sesuatu yang tak sungguh mengikuti terlalu kuat. Kesehatan adalah syarat minimal, dan biasanya cukup mudah dibuktikan dengan induksi pada derivasi."
+      },
+      {
+        "title": "Kelengkapan: tidak membuktikan terlalu sedikit",
+        "detail": "Bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$. Sistem yang gagal menurunkan konsekuensi semantik yang sah terlalu lemah. Kelengkapan jauh lebih sulit dibuktikan."
+      },
+      {
+        "title": "Konsisten berarti punya model",
+        "detail": "$\\Gamma$ tak konsisten bila menurunkan kontradiksi seperti $\\varphi \\land \\lnot \\varphi$. Yang tak konsisten tak punya model; yang konsisten pasti punya model. Bentuk inilah yang setara dengan kelengkapan dan yang nanti dibuktikan."
+      },
+      {
+        "title": "Dua akibat besar",
+        "detail": "Kesehatan dan kelengkapan melahirkan teorema kekompakan dan teorema Löwenheim–Skolem, yang menunjukkan bahwa logika orde pertama tak bisa menyatakan “domainnya berhingga” atau “domainnya tak terbilang”."
+      },
+      {
+        "title": "Apa yang baru di orde pertama",
+        "detail": "Di Tahap proposisi, kebenaran bisa diperiksa dengan tabel. Di sini $\\vDash$ berbicara tentang semua struktur, termasuk yang tak hingga. Bahwa derivasi berhingga tetap sanggup menangkap semuanya adalah hasil yang dalam."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Timbangan yang Ditera Ulang",
+      "body": "Pernahkah kamu melihat stiker kecil bertanda tera di timbangan pedagang pasar? Stiker itu tanda bahwa seorang petugas metrologi sudah mengujinya. Caranya sederhana tetapi teliti. Petugas meletakkan anak timbangan standar, yang beratnya sudah pasti, lalu membaca angka yang ditunjuk timbangan. Bila timbangan menunjuk lebih dari berat sebenarnya, pembeli dirugikan. Bila timbangan menunjuk kurang, pedagang yang dirugikan, atau barang yang berat tak bisa ditimbang sama sekali.\nTimbangan yang baik harus lolos di dua arah: angka yang ditunjuknya tidak pernah melebihi berat sebenarnya, dan setiap berat sebenarnya bisa ditunjukkan. Kedua syarat itu berbeda. Timbangan yang selalu menunjuk nol tidak pernah memberi lebih, tetapi jelas tak berguna. Timbangan yang selalu menunjuk sepuluh kilo bisa menunjukkan berat apa pun yang sepuluh kilo, tetapi jelas curang.\nSistem derivasi dalam logika diuji dengan cara yang sama. Ia membaca premis dan menunjuk kesimpulan. Ia tidak boleh menunjuk kesimpulan yang tak sungguh mengikuti, dan ia harus sanggup menunjuk setiap kesimpulan yang sungguh mengikuti. Dua syarat itu punya nama: kesehatan dan kelengkapan."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: kesehatan ↔ kelengkapan",
+      "initialTex": "\\text{kesehatan:} \\quad \\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi \\qquad (\\text{yang diturunkan pasti mengikuti})",
+      "swappedTex": "\\text{kelengkapan:} \\quad \\Gamma \\vDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi \\qquad (\\text{yang mengikuti pasti bisa diturunkan})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Benteng di Atas Bukit",
+        "title": "Pekan Tera Ulang di Kaki Benteng Wolio",
+        "analogy": "Dari Pelabuhan Murhum, jalan menanjak ke Bukit Wolio, tempat Benteng Keraton Buton melingkari puncak bukit dengan dinding batu kapur yang panjang. Di bawahnya, Kota Baubau sibuk seperti biasa: perahu ikan merapat, kasuami dijajakan di lapak, dan pada pekan tera ulang, petugas metrologi berkeliling pasar memeriksa timbangan. Wa Ode Nur, siswi kelas sebelas yang sedang magang di Balai Tera, mengikuti Pak La Ode Rahim, juru tera yang sudah dua puluh tahun menguji dacin. Di sekolah, Nur dan klub robotikanya sedang menyiapkan sebuah mesin tenun kecil untuk Pekan Sains Keraton. Mesin itu tidak menenun sarung. Ia menenun derivasi.",
+        "explanation": "Inilah topik terakhir bab Pengantar Orde Pertama. Sepanjang bab ini kita sudah melihat sekilas bahasa logika orde pertama: simbol-simbolnya, formula dan kalimatnya, struktur dan keterpenuhan, gagasan-gagasan semantik seperti $\\Gamma \\vDash \\varphi$, substitusi, serta model dan teori.\nTopik ini menyambungkan semua itu dengan sisi yang lain: derivasi. Kalau kamu sudah menempuh Tahap Logika Proposisional, kamu pernah bertemu sistem derivasi, kesehatan, dan kelengkapan untuk formula proposisi. Di Tahap ini semuanya muncul lagi, tetapi untuk bahasa yang memuat “semua” dan “ada”, dan dengan struktur, bukan valuasi, sebagai penentu kebenaran.\nPertanyaannya tetap sederhana: apakah yang bisa kita turunkan dengan aturan sama persis dengan yang sungguh mengikuti? Jawabannya ya, untuk sistem-sistem yang akan kita pelajari. Tetapi membuktikannya, terutama ke satu arah, adalah salah satu pekerjaan terbesar dalam logika.",
+        "formula": "\\Gamma \\vdash \\varphi \\quad \\overset{?}{\\Longleftrightarrow} \\quad \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Keterturunan berbicara tentang tulisan dan aturan; konsekuensi semantik berbicara tentang struktur. Topik ini tentang hubungan keduanya.",
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/hero.webp",
+        "imageCaption": "Senja di Bukit Wolio: dinding batu Benteng Keraton Buton melingkari puncak bukit, sebuah dacin kayu raksasa tergantung di atas baluara, dan di bawahnya lampu-lampu Pelabuhan Murhum mulai menyala."
+      },
+      {
+        "id": "sec-systems",
+        "badge": "Gagasan · Banyak Sistem, Satu Relasi",
+        "title": "Gedogan Nenek dan Mesin Kampua",
+        "analogy": "Nenek Saria, nenek Nur, menenun dengan gedogan di rumahnya di dalam benteng. Klub robotika Nur menenun dengan Mesin Kampua, rangka kayu jati dengan sisir bambu dan lengan-lengan servo. Gedogan bergerak karena tangan dan pinggang Nenek; Mesin Kampua bergerak karena pasak-pasak aturan yang diprogram Nur. Suatu sore Nur membandingkan keduanya dan tertawa. “Caranya beda sekali, Nek. Tapi kalau Nenek bisa menyelesaikan sebuah pola, mesin kami juga bisa. Kalau mesin kami tak bisa, Nenek juga tak bisa.”",
+        "explanation": "Naskah memulai dengan janji: untuk logika orde pertama kita juga akan memperkenalkan sistem derivasi. Para ahli logika sudah mengembangkan banyak sistem semacam itu. Di Tahap ini akan ada empat: kalkulus sekuen, deduksi alami, tablo, dan derivasi aksiomatik.\nYang mengejutkan adalah kalimat berikutnya: semuanya mendefinisikan relasi keterturunan yang sama di antara kalimat-kalimat. Bentuk derivasinya berbeda. Ada yang berupa daftar, ada yang berupa pohon, ada yang bekerja dengan sekuen, ada yang bekerja mundur dari penyangkalan. Tetapi pertanyaan “apakah $\\varphi$ bisa diturunkan dari $\\Gamma$?” punya jawaban yang sama di keempatnya.\nIni mirip dengan bahasa pemrograman yang berbeda-beda tetapi sanggup menghitung fungsi yang sama. Kesamaan itu bukan kebetulan: ia akan menjadi akibat dari kesehatan dan kelengkapan, sebab setiap sistem yang sehat dan lengkap menurunkan tepat kalimat-kalimat yang diakibatkan.",
+        "formula": "\\Gamma \\vdash_{\\mathrm{DA}} \\varphi \\iff \\Gamma \\vdash_{\\mathrm{KS}} \\varphi \\iff \\Gamma \\vdash_{\\mathrm{T}} \\varphi \\iff \\Gamma \\vdash_{\\mathrm{AK}} \\varphi",
+        "formulaCaption": "Deduksi alami, kalkulus sekuen, tablo, dan derivasi aksiomatik: empat cara, satu relasi keterturunan. Singkatan di indeks hanya penanda di halaman ini."
+      },
+      {
+        "id": "sec-derives",
+        "badge": "Definisi · Γ Menurunkan φ",
+        "title": "Kain yang Baris Terakhirnya φ",
+        "analogy": "Nur menjelaskan cara kerja Mesin Kampua kepada La Midu, sahabatnya sejak SD, anak nelayan dari kampung dekat pelabuhan. “Pesanan dimasukkan sebagai premis. Mesin menenun premis-premis itu sebagai baris-baris pertama. Sesudahnya, setiap baris baru hanya boleh ditenun kalau ada pasak aturan yang mengizinkannya dari baris-baris sebelumnya. Kalau baris terakhirnya kalimat yang kita minta, pesanan selesai.” La Midu mengangguk. “Jadi mesinmu tidak tahu apa artinya. Ia hanya tahu pasak.” “Persis,” kata Nur. “Dan itu justru kelebihannya.”",
+        "explanation": "Kita katakan bahwa $\\Gamma$ menurunkan $\\varphi$, dan menulisnya $\\Gamma \\vdash \\varphi$, bila ada sebuah derivasi dari jenis tertentu yang didefinisikan dengan tepat. Kata kuncinya adalah tepat. Setiap sistem derivasi menetapkan bentuk derivasi yang sah, aturan-aturan yang boleh dipakai, dan bagaimana premis dari $\\Gamma$ boleh muncul.\nPerhatikan bahwa definisi ini tidak menyebut struktur, domain, atau kebenaran. Memeriksa apakah sebuah derivasi sah hanya membutuhkan kemampuan mencocokkan simbol dengan pola aturan. Seorang pemeriksa tak perlu memahami arti $\\forall$ atau $\\exists$ untuk melakukannya; mesin pun bisa.\nDi topik pertama bab ini, naskah sudah menyinggung contohnya: sebuah derivasi deduksi alami dengan premis $\\forall x\\,(\\varphi(x) \\to \\psi(x))$ dan $\\exists x\\,\\varphi(x)$ dan kesimpulan $\\exists x\\,\\psi(x)$ memastikan bahwa kesimpulan itu mengikuti dari premisnya. Rincian aturannya menunggu di bab-bab sistem derivasi.",
+        "formula": "\\Gamma \\vdash \\varphi \\;:\\Longleftrightarrow\\; \\text{ada derivasi yang sah dari premis di } \\Gamma \\text{ yang berakhir pada } \\varphi",
+        "formulaCaption": "Keterturunan didefinisikan sepenuhnya lewat bentuk tulisan, tanpa menyebut makna."
+      },
+      {
+        "id": "sec-finite",
+        "badge": "Penjelasan · Selalu Berhingga",
+        "title": "Kampua Selalu Punya Ujung",
+        "analogy": "Nenek Saria menunjukkan sehelai kampua tua yang disimpan dalam kotak kayu. Kainnya kecil, tidak lebih lebar dari telapak tangan, bergaris-garis halus. “Dulu, di Kesultanan Buton, kain seperti ini dipakai sebagai uang,” katanya. “Siapa yang boleh menenunnya dan seberapa besar ukurannya diatur ketat, supaya tak ada kampua palsu.” Nur memperhatikan ujung-ujung kain yang rapi. Sehelai kampua bisa dihitung barisnya, bisa diperiksa dari awal sampai akhir. Tak ada kampua yang tak selesai-selesai.",
+        "explanation": "Naskah menegaskan bahwa derivasi selalu berupa susunan simbol yang berhingga. Barangkali sebuah daftar kalimat, seperti dalam derivasi aksiomatik. Barangkali struktur yang lebih rumit, seperti pohon dalam deduksi alami atau kalkulus sekuen.\nKeberhinggaan ini penting. Karena berhingga, sebuah derivasi bisa diperiksa sampai selesai: baris demi baris, atau simpul demi simpul. Pemeriksaan itu tidak memerlukan kecerdikan, hanya ketelitian. Karena berhingga pula, setiap derivasi hanya memakai berhingga banyak premis dari $\\Gamma$, walaupun $\\Gamma$ sendiri tak hingga. Fakta kecil ini kelak menjadi kunci teorema kekompakan.\nBandingkan dengan sisi semantik. Untuk memastikan $\\Gamma \\vDash \\varphi$ langsung dari definisinya, kita harus memikirkan semua struktur, dan banyak struktur punya domain tak hingga. Derivasi menukar tugas yang tak berujung itu dengan selembar tulisan yang berujung.",
+        "formula": "\\text{derivasi} = \\text{susunan berhingga}: \\quad \\varphi_1, \\varphi_2, \\dots, \\varphi_n \\quad \\text{atau sebuah pohon berhingga}",
+        "formulaCaption": "Daftar atau pohon, derivasi selalu berujung dan bisa diperiksa sampai selesai.",
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/section-tenun.webp",
+        "imageCaption": "Mesin Kampua di ruang klub robotika: rangka kayu jati berpasak, sisir bambu, lengan servo kuningan, dan sehelai kain sempit bergaris yang baris terakhirnya baru saja dirapatkan."
+      },
+      {
+        "id": "sec-purpose",
+        "badge": "Gagasan · Untuk Apa Derivasi",
+        "title": "Dacin Hanya Berguna Bila Jujur",
+        "analogy": "Di pasar dekat pelabuhan, Pak Rahim menggantungkan sebuah dacin pada tiang lapak ikan. Batang kayunya bergaris-garis ukuran, dan sebuah bandul kuningan digeser sampai batangnya mendatar. “Nur, apa gunanya dacin ini?” tanyanya. “Untuk tahu berat ikan, Pak.” “Bukan,” kata Pak Rahim sambil tersenyum. “Beratnya ikan sudah ada sebelum dacin ini dibuat. Dacin hanya alat supaya kita bisa tahu berat itu tanpa menebak. Dacin yang tidak jujur lebih buruk daripada tidak punya dacin.”",
+        "explanation": "Mengapa kita peduli pada sistem derivasi? Naskah menjawab: tujuan sistem derivasi adalah menyediakan alat untuk menentukan apakah sebuah kalimat diakibatkan oleh suatu himpunan $\\Gamma$.\nKonsekuensi semantik $\\Gamma \\vDash \\varphi$ sudah ada sebelum sistem derivasi mana pun dibuat. Ia ditentukan oleh semua struktur: $\\varphi$ diakibatkan oleh $\\Gamma$ bila setiap struktur yang memenuhi semua kalimat di $\\Gamma$ juga memenuhi $\\varphi$. Sistem derivasi adalah alat untuk mengetahuinya lewat tulisan.\nSupaya bisa melayani tujuan itu, naskah menuntut satu hal: harus benar bahwa $\\Gamma \\vDash \\varphi$ jika dan hanya jika $\\Gamma \\vdash \\varphi$. Tuntutan ini punya dua arah, dan masing-masing arah gagal dengan cara yang berbeda.",
+        "formula": "\\Gamma \\vDash \\varphi \\iff \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Syarat agar sistem derivasi berguna: keterturunan dan konsekuensi semantik harus berimpit."
+      },
+      {
+        "id": "sec-too-strong",
+        "badge": "Definisi · Kesehatan",
+        "title": "Dacin yang Memberi Lebih",
+        "analogy": "Pak Rahim mengaitkan anak timbangan standar satu kilogram ke dacin seorang pedagang. Bandulnya ia geser sampai batang mendatar. Angkanya: satu seperempat. Pedagang itu tersipu. “Dacin ini menunjuk lebih dari berat sebenarnya,” kata Pak Rahim kepada Nur sambil mencatat. “Pembeli membayar untuk ikan yang tidak ada. Ini kesalahan yang pertama kali harus disingkirkan. Dacin yang begini tidak boleh dipakai, sebagus apa pun ukirannya.”",
+        "explanation": "Arah pertama: bila $\\Gamma \\vdash \\varphi$ tetapi tidak $\\Gamma \\vDash \\varphi$, sistem derivasi kita terlalu kuat. Ia membuktikan terlalu banyak. Ia menurunkan sebuah kalimat padahal ada struktur yang membuat semua premis benar dan kalimat itu salah. Sistem semacam itu akan meyakinkan kita tentang hal yang keliru.\nSifat sebaliknya, yaitu bahwa bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$, disebut kesehatan (soundness). Naskah menyebut kesehatan sebagai syarat minimal bagi setiap sistem derivasi yang baik. Sistem yang tak sehat tak bisa dipercaya sama sekali, sebab setiap derivasinya mungkin menunjuk ke kesimpulan yang tidak ada.\nDengan kata lain, sistem yang sehat hanya menurunkan akibat yang sungguh mengikuti. Ia boleh saja belum sanggup menurunkan semuanya, tetapi apa pun yang ia turunkan bisa dipegang.",
+        "formula": "\\textbf{Kesehatan:} \\quad \\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Yang bisa diturunkan pasti diakibatkan: sistem tidak menunjuk lebih dari yang sebenarnya ada.",
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/section-dacin.webp",
+        "imageCaption": "Pak Rahim menera dacin di lapak ikan dekat Pelabuhan Murhum: batang kayu bergaris ukuran, bandul kuningan, dan anak timbangan standar yang bercahaya keemasan di kait."
+      },
+      {
+        "id": "sec-too-weak",
+        "badge": "Definisi · Kelengkapan",
+        "title": "Dacin yang Memberi Kurang",
+        "analogy": "Di lapak berikutnya, seorang ibu penjual kasuami memakai dacin kecil berbatang pendek. Pak Rahim mengaitkan anak timbangan lima kilogram. Bandul digeser sampai ke ujung batang, dan batangnya tetap terangkat. “Dacin ini jujur,” kata Pak Rahim, “sebab ia tak pernah menunjuk lebih. Tapi ada berat yang sungguh ada, yang tak sanggup ia tunjukkan. Karung kasuami yang besar tak bisa ditimbang di sini.” Nur mencatat: jujur belum tentu cukup.",
+        "explanation": "Arah kedua: bila $\\Gamma \\vDash \\varphi$ tetapi tidak $\\Gamma \\vdash \\varphi$, sistem derivasi kita terlalu lemah. Ia tidak membuktikan cukup banyak. Ada konsekuensi semantik yang sah, yang benar di setiap struktur yang memenuhi $\\Gamma$, tetapi tak ada derivasi yang menghasilkannya.\nSifat sebaliknya, yaitu bahwa bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$, disebut kelengkapan (completeness). Sistem yang lengkap tidak pernah kehabisan cara: setiap konsekuensi semantik bisa ia turunkan.\nKesehatan dan kelengkapan saling melengkapi. Sistem yang tak menurunkan apa pun selain premisnya sendiri pasti sehat, tetapi sangat tak lengkap. Sistem yang menurunkan semua kalimat dari premis apa pun pasti “lengkap” dalam arti ini, tetapi sangat tak sehat. Yang kita inginkan adalah sistem yang pas di kedua arah.",
+        "formula": "\\textbf{Kelengkapan:} \\quad \\Gamma \\vDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Yang diakibatkan pasti bisa diturunkan: sistem tidak gagal menunjukkan yang sebenarnya ada."
+      },
+      {
+        "id": "sec-four-cases",
+        "badge": "Penjelasan · Empat Kemungkinan",
+        "title": "Tabel Tera di Buku Catatan Nur",
+        "analogy": "Malamnya Nur menggambar tabel di buku catatannya. Baris atas: dacin menunjuk berat itu, atau tidak. Kolom kiri: berat itu sungguh ada, atau tidak. Empat kotak. Dua kotak aman: menunjuk yang ada, dan tidak menunjuk yang tidak ada. Satu kotak ia warnai merah: menunjuk yang tidak ada, dacin yang memberi lebih. Satu kotak ia warnai biru: tidak menunjuk yang ada, dacin yang memberi kurang. “Dacin yang ditera lolos,” tulisnya, “kalau kotak merah dan kotak biru sama-sama kosong.”",
+        "explanation": "Untuk setiap pasangan $\\Gamma$ dan $\\varphi$ ada empat kemungkinan, tergantung apakah $\\Gamma \\vdash \\varphi$ dan apakah $\\Gamma \\vDash \\varphi$.\nBila keduanya berlaku, sistem berhasil menurunkan sebuah akibat yang sah. Bila keduanya tidak berlaku, sistem dengan benar tidak menurunkan sesuatu yang memang tidak mengikuti. Dua kemungkinan ini aman.\nKemungkinan ketiga, $\\Gamma \\vdash \\varphi$ tanpa $\\Gamma \\vDash \\varphi$, adalah kegagalan kesehatan. Kemungkinan keempat, $\\Gamma \\vDash \\varphi$ tanpa $\\Gamma \\vdash \\varphi$, adalah kegagalan kelengkapan. Teorema kesehatan mengosongkan kotak ketiga; teorema kelengkapan mengosongkan kotak keempat. Bersama-sama keduanya memberi $\\Gamma \\vDash \\varphi \\iff \\Gamma \\vdash \\varphi$.",
+        "formula": "\\begin{array}{c|cc} & \\Gamma \\vDash \\varphi & \\Gamma \\nvDash \\varphi \\\\ \\hline \\Gamma \\vdash \\varphi & \\text{aman} & \\text{tak sehat} \\\\ \\Gamma \\nvdash \\varphi & \\text{tak lengkap} & \\text{aman} \\end{array}",
+        "formulaCaption": "Kesehatan mengosongkan kotak kanan atas; kelengkapan mengosongkan kotak kiri bawah."
+      },
+      {
+        "id": "sec-bad-rule",
+        "badge": "Pengayaan · Pasak yang Curang",
+        "title": "Dua Perahu, Satu yang Biru",
+        "analogy": "La Midu datang ke ruang klub dengan wajah jahil. Ia memasukkan satu premis ke Mesin Kampua: “Ada perahu yang dicat biru.” Mesin berdetak, lalu menenun baris kedua: “Semua perahu dicat biru.” La Midu tertawa keras. “Ayo ke dermaga!” Di Pelabuhan Murhum, dua perahu ayahnya tertambat berdampingan. Yang satu biru, yang satu putih dengan lis merah. “Premismu benar di sini,” kata La Midu sambil menunjuk. “Kesimpulanmu salah di sini. Mesinmu curang.” Nur membuka kode dan menemukan pasak yang salah ketik: aturan untuk “ada” tertukar dengan aturan untuk “semua”.",
+        "explanation": "Contoh ini di luar naskah, untuk melihat kegagalan kesehatan dengan mata sendiri. Andaikan sebuah sistem punya aturan: dari $\\exists x\\,P(x)$ boleh diturunkan $\\forall x\\,P(x)$. Maka dalam sistem itu $\\exists x\\,P(x) \\vdash \\forall x\\,P(x)$.\nUntuk menunjukkan bahwa $\\exists x\\,P(x) \\nvDash \\forall x\\,P(x)$, cukup satu struktur penggugur. Ambil struktur $\\mathfrak{M}$ dengan domain $|\\mathfrak{M}| = \\{1, 2\\}$, dua perahu, dan $P^{\\mathfrak{M}} = \\{1\\}$, hanya perahu pertama yang biru. Karena $1 \\in P^{\\mathfrak{M}}$, berlaku $\\mathfrak{M} \\vDash \\exists x\\,P(x)$. Karena $2 \\notin P^{\\mathfrak{M}}$, tidak berlaku $\\mathfrak{M} \\vDash \\forall x\\,P(x)$.\nJadi sistem dengan aturan itu menurunkan sesuatu yang tidak mengikuti. Ia tidak sehat. Perhatikan pelajarannya: untuk menunjukkan ketidaksehatan, kita tidak perlu memeriksa semua struktur. Satu derivasi dan satu struktur penggugur sudah cukup.",
+        "formula": "\\exists x\\,P(x) \\vdash_{\\text{curang}} \\forall x\\,P(x), \\qquad |\\mathfrak{M}| = \\{1, 2\\}, \\; P^{\\mathfrak{M}} = \\{1\\}: \\; \\mathfrak{M} \\vDash \\exists x\\,P(x), \\; \\mathfrak{M} \\nvDash \\forall x\\,P(x)",
+        "formulaCaption": "Satu derivasi ditambah satu struktur penggugur membuktikan bahwa sebuah sistem tidak sehat."
+      },
+      {
+        "id": "sec-missing-rule",
+        "badge": "Pengayaan · Pasak yang Hilang",
+        "title": "Mesin yang Terlalu Pemalu",
+        "analogy": "Nur mencabut pasak yang salah. Karena terburu-buru, ia ikut mencabut satu-satunya pasak yang bisa menenun baris berawalan “ada”. Esoknya La Midu memasukkan dua premis: “Semua perahu yang berlabuh di Murhum membayar retribusi” dan “Perahu Sinar Laut berlabuh di Murhum.” Ia meminta kesimpulan: “Ada perahu yang membayar retribusi.” Mesin berdetak lama, lalu berhenti tanpa menenun apa pun. “Sekarang mesinmu jujur,” kata La Midu, “tapi terlalu pemalu. Jelas Sinar Laut membayar, jadi jelas ada yang membayar.”",
+        "explanation": "Contoh ini juga di luar naskah. Perhatikan bahwa $\\forall x\\,(P(x) \\to Q(x)), P(a) \\vDash \\exists x\\,Q(x)$. Ambil struktur $\\mathfrak{M}$ mana pun yang memenuhi kedua premis. Karena $\\mathfrak{M} \\vDash P(a)$, anggota $a^{\\mathfrak{M}}$ ada di $P^{\\mathfrak{M}}$. Karena $\\mathfrak{M} \\vDash \\forall x\\,(P(x) \\to Q(x))$, anggota yang sama ada di $Q^{\\mathfrak{M}}$. Jadi ada anggota di $Q^{\\mathfrak{M}}$, dan $\\mathfrak{M} \\vDash \\exists x\\,Q(x)$.\nSekarang bayangkan sistem yang setiap baris derivasinya harus berupa premis atau hasil sebuah aturan, dan tak satu aturan pun menghasilkan kalimat berbentuk $\\exists x\\,\\psi$. Kalimat $\\exists x\\,Q(x)$ bukan premis, dan tak ada aturan yang bisa menghasilkannya. Jadi sistem itu tak bisa menurunkannya, walaupun kalimat itu diakibatkan. Sistem itu tidak lengkap.\nBedanya dengan contoh sebelumnya penting. Ketidaksehatan ditunjukkan dengan satu derivasi dan satu struktur. Ketidaklengkapan menuntut kita menunjukkan bahwa tak ada derivasi sama sekali, dan itu biasanya pekerjaan yang lebih halus.",
+        "formula": "\\forall x\\,(P(x) \\to Q(x)), \\; P(a) \\;\\vDash\\; \\exists x\\,Q(x), \\qquad \\text{tetapi tanpa aturan untuk } \\exists\\colon \\;\\; \\nvdash",
+        "formulaCaption": "Sistem yang kekurangan aturan bisa tetap sehat, tetapi gagal menurunkan akibat yang sah."
+      },
+      {
+        "id": "sec-easy",
+        "badge": "Penjelasan · Kesehatan Itu Mudah",
+        "title": "Memeriksa Pasak Satu per Satu",
+        "analogy": "Pak Rahim datang ke ruang klub sepulang kerja, masih berseragam. Ia tidak menguji Mesin Kampua dengan ratusan pesanan. Ia meminta Nur membuka daftar pasaknya, lalu memeriksa satu per satu. “Pasak ini menenun ‘dan’ dari dua baris. Kalau kedua baris itu benar di sebuah dunia, apakah barisan barunya juga benar di dunia itu?” “Benar, Pak.” “Pasak berikutnya.” Begitu terus sampai pasak terakhir. “Kalau setiap pasak membawa kebenaran ke baris baru,” katanya, “dan setiap kain mulai dari premis, maka setiap kain yang selesai pasti jujur. Tak perlu menunggu La Midu mencari perahu biru lagi.”",
+        "explanation": "Naskah mencatat bahwa kesehatan biasanya relatif mudah dibuktikan, dengan induksi pada struktur derivasi.\nAlasannya: derivasi didefinisikan secara induktif. Derivasi paling sederhana hanya terdiri atas premis, atau aksioma. Derivasi yang lebih panjang dibangun dari derivasi-derivasi yang lebih pendek dengan menerapkan satu aturan. Jadi untuk membuktikan bahwa setiap derivasi sehat, cukup dua langkah. Pertama, periksa bahwa titik awalnya sehat: premis benar di setiap struktur yang memenuhi $\\Gamma$, dan aksioma, bila ada, benar di setiap struktur. Kedua, periksa bahwa setiap aturan mempertahankan kebenaran: bila premis-premis aturan benar di sebuah struktur, kesimpulannya juga benar di struktur itu.\nIni sama dengan induksi struktural yang kamu pakai di Teori Himpunan Naif dan di Tahap proposisi. Di orde pertama, aturan untuk $\\forall$ dan $\\exists$ butuh pemeriksaan yang lebih hati-hati, misalnya syarat bahwa sebuah konstanta tidak boleh muncul di premis, tetapi polanya sama.",
+        "formula": "\\text{(dasar)}\\; \\mathfrak{M} \\vDash \\Gamma \\Rightarrow \\mathfrak{M} \\vDash \\text{premis}; \\qquad \\text{(langkah)}\\; \\mathfrak{M} \\vDash \\psi_1, \\dots, \\psi_k \\Rightarrow \\mathfrak{M} \\vDash \\chi \\text{ untuk setiap aturan } \\tfrac{\\psi_1 \\; \\cdots \\; \\psi_k}{\\chi}",
+        "formulaCaption": "Kesehatan dibuktikan dengan induksi: titik awal sehat, dan setiap aturan mempertahankan kebenaran."
+      },
+      {
+        "id": "sec-hard",
+        "badge": "Penjelasan · Kelengkapan Itu Sulit",
+        "title": "Semua Pelabuhan yang Mungkin",
+        "analogy": "La Midu duduk di tepi baluara, memandangi perahu-perahu di selat. “Kesehatan tadi gampang,” katanya. “Tapi bagaimana kau tahu mesinmu sanggup menenun setiap kesimpulan yang benar? Kau tak bisa mencoba semua pesanan.” Nur terdiam. Di Tahap proposisi dulu, ia bisa memeriksa semua kemungkinan nyala-padam lentera satu per satu dengan tabel. Tapi kalimat tentang perahu berbicara tentang semua pelabuhan yang mungkin: pelabuhan dengan dua perahu, dengan seribu perahu, dengan perahu yang tak habis-habis. Tak ada tabel yang muat untuk semua itu.",
+        "explanation": "Naskah hanya berkata singkat: kelengkapan lebih sulit dibuktikan. Mengapa?\nUntuk kesehatan, kita mulai dari sebuah derivasi, benda berhingga yang sudah ada di tangan, dan memeriksanya. Untuk kelengkapan, kita mulai dari $\\Gamma \\vDash \\varphi$, sebuah pernyataan tentang semua struktur, dan harus menghasilkan sebuah derivasi yang belum ada. Kita harus menunjukkan bahwa aturan-aturan sistem cukup kaya untuk setiap kemungkinan.\nPengayaan di luar naskah: di sinilah orde pertama berbeda tajam dari logika proposisional. Formula proposisi hanya memuat berhingga banyak variabel, sehingga $\\vDash$ bisa diputuskan dengan tabel kebenaran. Kalimat orde pertama dinilai di struktur dengan domain sebesar apa pun, termasuk tak hingga. Bahkan sudah dibuktikan, oleh Church dan Turing pada tahun 1936, bahwa tak ada prosedur mekanis yang selalu bisa memutuskan apakah sebuah kalimat orde pertama valid. Karena itu kelengkapan di orde pertama terasa nyaris ajaib: walaupun tak bisa diputuskan, setiap kalimat valid tetap punya derivasi berhingga.",
+        "formula": "\\text{proposisi: } 2^{n} \\text{ baris tabel} \\qquad \\text{orde pertama: semua struktur, sebesar apa pun domainnya}",
+        "formulaCaption": "Di orde pertama, konsekuensi semantik berbicara tentang tak terhingga banyak struktur, banyak di antaranya tak hingga."
+      },
+      {
+        "id": "sec-inconsistent",
+        "badge": "Definisi · Tak Konsisten",
+        "title": "Aturan yang Menyuruh dan Melarang",
+        "analogy": "Malam itu Nur menginap di rumah Nenek Saria di dalam benteng. Sambil menggulung benang, Nenek bercerita tentang Martabat Tujuh, undang-undang Kesultanan Buton yang dulu mengatur siapa memegang jabatan apa dan bagaimana keputusan diambil. “Aturan yang baik,” kata Nenek, “tak pernah menyuruh dan melarang hal yang sama. Pernah ada perjanjian dagang yang pasal-pasalnya ditulis oleh terlalu banyak tangan. Satu pasal bilang perahu dari selatan wajib singgah di Murhum. Pasal lain bilang semua perahu yang singgah wajib berasal dari utara. Pasal ketiga bilang Perahu Bintang Timur dari selatan. Kalau kau ikuti sampai habis, keluarlah: Bintang Timur wajib singgah dan tidak boleh singgah.”",
+        "explanation": "Kesehatan dan kelengkapan punya beberapa akibat penting, dan untuk melihatnya kita butuh satu gagasan baru.\nBila sebuah himpunan kalimat $\\Gamma$ menurunkan sebuah kontradiksi, seperti $\\varphi \\land \\lnot \\varphi$, $\\Gamma$ disebut tak konsisten. Bila $\\Gamma$ tidak tak konsisten, $\\Gamma$ disebut konsisten.\nPerhatikan dari sisi mana gagasan ini datang. Konsisten dan tak konsisten didefinisikan lewat $\\vdash$, yaitu lewat derivasi. Sebaliknya, terpenuhkan dan tak terpenuhkan didefinisikan lewat struktur: $\\Gamma$ terpenuhkan bila ada struktur yang memenuhi semua kalimatnya sekaligus. Dua pasang gagasan ini lahir di dua dunia yang berbeda. Kesehatan dan kelengkapan akan mempertemukannya.\nPerjanjian dagang Nenek adalah contoh himpunan yang tak konsisten. Dengan pasal-pasal itu sebagai premis, aturan-aturan logika yang biasa menurunkan “Bintang Timur wajib singgah” dan “Bintang Timur tidak wajib singgah”, dan dari keduanya, konjungsi yang saling bertentangan.",
+        "formula": "\\Gamma \\text{ tak konsisten} \\;:\\Longleftrightarrow\\; \\Gamma \\vdash \\varphi \\land \\lnot \\varphi \\text{ untuk suatu kalimat } \\varphi",
+        "formulaCaption": "Ketakkonsistenan adalah gagasan derivasi: dari Γ bisa ditenun sebuah kontradiksi."
+      },
+      {
+        "id": "sec-no-model",
+        "badge": "Proposisi · Tak Konsisten, Tak Punya Model",
+        "title": "Tak Ada Kampung yang Bisa Menjalaninya",
+        "analogy": "“Lalu bagaimana perjanjian itu, Nek?” tanya Nur. Nenek Saria tertawa kecil. “Tak ada pelabuhan yang bisa menjalankannya. Coba bayangkan pelabuhan mana pun, sebesar apa pun, dengan perahu sebanyak apa pun. Kalau semua pasal itu berlaku di sana, Bintang Timur harus singgah dan sekaligus tidak singgah. Itu tak mungkin terjadi di mana pun. Jadi perjanjian itu tak pernah dijalankan. Akhirnya diganti.”",
+        "explanation": "Naskah menyatakan: himpunan $\\Gamma$ yang tak konsisten tidak bisa punya model; ia tak terpenuhkan.\nIni akibat langsung dari kesehatan. Misalkan $\\Gamma$ tak konsisten, jadi $\\Gamma \\vdash \\varphi \\land \\lnot \\varphi$ untuk suatu $\\varphi$. Karena sistemnya sehat, $\\Gamma \\vDash \\varphi \\land \\lnot \\varphi$. Andaikan ada struktur $\\mathfrak{M}$ yang memenuhi semua kalimat di $\\Gamma$. Maka $\\mathfrak{M} \\vDash \\varphi \\land \\lnot \\varphi$, yang berarti $\\mathfrak{M} \\vDash \\varphi$ dan $\\mathfrak{M} \\vDash \\lnot \\varphi$, yaitu $\\mathfrak{M} \\vDash \\varphi$ dan sekaligus tidak. Itu mustahil. Jadi tak ada struktur yang memenuhi $\\Gamma$.\nDibaca terbalik, hasil ini juga berguna: bila kamu menemukan satu model bagi $\\Gamma$, kamu tahu $\\Gamma$ konsisten, tanpa perlu memeriksa semua derivasi yang mungkin. Cara ini, menunjukkan konsistensi lewat sebuah model, akan sering dipakai.",
+        "formula": "\\Gamma \\vdash \\varphi \\land \\lnot \\varphi \\;\\overset{\\text{sehat}}{\\Longrightarrow}\\; \\Gamma \\vDash \\varphi \\land \\lnot \\varphi \\;\\Longrightarrow\\; \\text{tak ada } \\mathfrak{M} \\text{ dengan } \\mathfrak{M} \\vDash \\Gamma",
+        "formulaCaption": "Dari kesehatan: himpunan yang tak konsisten tak terpenuhkan. Sebaliknya, punya model berarti konsisten."
+      },
+      {
+        "id": "sec-has-model",
+        "badge": "Proposisi · Konsisten, Punya Model",
+        "title": "Padang Tempat Setiap Ikat Aturan Menemukan Dunianya",
+        "analogy": "Sebelum tidur, Nenek Saria membawakan kaba lama. “Konon, kalau bulan purnama jatuh di selat, dinding benteng ini memandang ke sebuah padang yang tak tampak di siang hari. Padang itu penuh makhluk dan pulau-pulau kecil. Siapa pun boleh melempar seikat aturan ke padang itu. Kalau aturan itu, ditenun sampai habis, tak pernah menghasilkan ‘boleh sekaligus tidak boleh’, maka dari padang itu bangkit sebuah dunia kecil yang hidup persis menurut aturan itu. Kalau aturan itu bertentangan, padang tetap gelap.” Nur memeluk bantalnya. Ia tahu kaba itu khayal. Tapi ia juga tahu, dari buku pelajarannya, bahwa isinya benar.",
+        "explanation": "Dari kelengkapan, arah sebaliknya mengikuti: setiap $\\Gamma$ yang tidak tak konsisten, atau seperti yang akan kita katakan, konsisten, punya model.\nBuktinya pendek dan layak diresapi. Misalkan $\\Gamma$ tak punya model. Maka pernyataan “setiap struktur yang memenuhi $\\Gamma$ juga memenuhi $\\varphi \\land \\lnot \\varphi$” benar dengan sendirinya, sebab tak ada struktur yang memenuhi $\\Gamma$. Jadi $\\Gamma \\vDash \\varphi \\land \\lnot \\varphi$. Menurut kelengkapan, $\\Gamma \\vdash \\varphi \\land \\lnot \\varphi$, artinya $\\Gamma$ tak konsisten. Dibalik: bila $\\Gamma$ konsisten, $\\Gamma$ punya model.\nGabungkan dengan hasil sebelumnya, dan kita mendapat jawaban yang rapi untuk sebuah pertanyaan besar: himpunan kalimat mana yang punya model? Naskah menjawab: semua dan hanya himpunan yang konsisten.\nNaskah menyebut hasil ini dalam dan barangkali mengejutkan. Hanya karena kita tidak bisa membuktikan $\\varphi \\land \\lnot \\varphi$ dari $\\Gamma$, terjaminlah adanya sebuah struktur yang persis seperti yang digambarkan $\\Gamma$. Ketiadaan sesuatu di sisi tulisan menjamin keberadaan sesuatu di sisi dunia.",
+        "formula": "\\Gamma \\text{ punya model} \\iff \\Gamma \\text{ konsisten}",
+        "formulaCaption": "Kesehatan memberi arah ke kanan; kelengkapan memberi arah ke kiri.",
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/section-dataran.webp",
+        "imageCaption": "Kaba Nenek Saria: dari dinding benteng di bawah purnama, selat berubah menjadi padang luas penuh makhluk, dan di atasnya bangkit pulau-pulau kecil yang bercahaya, satu untuk setiap ikat aturan yang tak bertentangan."
+      },
+      {
+        "id": "sec-equivalent",
+        "badge": "Penjelasan · Bentuk yang Dibuktikan",
+        "title": "Dua Kalimat dengan Panah Dua Arah",
+        "analogy": "Pagi harinya Nur menulis di bukunya dua kalimat besar. Kalimat atas: “Mesin yang pas menenun setiap kesimpulan yang benar.” Kalimat bawah: “Setiap ikat aturan yang damai punya dunia.” Di antara keduanya ia menggambar panah ke bawah, karena itulah yang ia pahami semalam. Lalu ia ragu, dan menambahkan panah ke atas dengan pensil. “Kalau setiap aturan yang damai punya dunia,” gumamnya, “apakah mesinnya pasti sanggup menenun semuanya?”",
+        "explanation": "Naskah melangkah lebih jauh: pernyataan bahwa setiap himpunan konsisten punya model sebenarnya setara dengan kelengkapan, dan inilah bentuk kelengkapan yang akan benar-benar dibuktikan.\nArah pertama sudah kita lihat: kelengkapan memberi “konsisten berarti punya model”. Arah kedua adalah pengayaan di luar naskah, yang bergantung pada satu sifat sistem derivasi yang dibuktikan di bab-bab berikutnya: $\\Gamma \\cup \\{\\lnot \\varphi\\}$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$. Sifat ini berlaku di keempat sistem yang akan kita pelajari, seperti di Tahap proposisi.\nDengan sifat itu: misalkan setiap himpunan konsisten punya model, dan misalkan $\\Gamma \\vDash \\varphi$. Maka tak ada struktur yang memenuhi $\\Gamma$ sekaligus $\\lnot \\varphi$, jadi $\\Gamma \\cup \\{\\lnot \\varphi\\}$ tak punya model. Karena itu ia tak konsisten, sebab kalau konsisten ia punya model. Jadi $\\Gamma \\vdash \\varphi$.\nMengapa bentuk ini lebih enak dibuktikan? Karena tugasnya menjadi membangun: diberi sebuah himpunan yang konsisten, bangunlah satu struktur yang memenuhinya. Membangun satu benda lebih mudah dibayangkan daripada menjamin sesuatu tentang semua struktur.",
+        "formula": "\\Gamma \\vDash \\varphi \\;\\Rightarrow\\; \\Gamma \\cup \\{\\lnot \\varphi\\} \\text{ tak punya model} \\;\\Rightarrow\\; \\Gamma \\cup \\{\\lnot \\varphi\\} \\text{ tak konsisten} \\;\\Rightarrow\\; \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Bila setiap himpunan konsisten punya model, kelengkapan mengikuti; langkah terakhir memakai sifat sistem derivasi yang dibuktikan kemudian."
+      },
+      {
+        "id": "sec-witness",
+        "badge": "Pengayaan · Apa yang Baru di Orde Pertama",
+        "title": "Satu Nama untuk Setiap “Ada”",
+        "analogy": "La Midu membaca catatan Nur dan mengerutkan dahi. “Membangun dunia dari aturan? Dari mana penghuninya?” Nur menjawab dengan contoh. “Kalau aturannya bilang ‘ada perahu yang membawa rumput laut’, dunia kita harus punya perahu itu. Jadi kita beri dia nama dulu, katakanlah Si Penenun, lalu tambahkan aturan ‘Si Penenun membawa rumput laut’. Setiap kali aturan bilang ‘ada’, kita sediakan satu nama sebagai saksi. Dunianya kita bangun dari nama-nama itu.”",
+        "explanation": "Pengayaan di luar naskah, sebagai bocoran bab Teorema Kelengkapan Orde Pertama.\nDi Tahap proposisi, membangun model bagi himpunan yang konsisten berarti membangun sebuah valuasi: cukup menentukan benar atau salah untuk setiap variabel proposisi. Di orde pertama, kita harus membangun sebuah struktur lengkap dengan domainnya. Dari mana anggota-anggota domain itu?\nGagasan yang dipakai naskah, yang berasal dari Leon Henkin, adalah membangun domain dari bahasa itu sendiri. Untuk setiap kalimat $\\exists x\\,\\psi(x)$, kita sediakan sebuah konstanta baru $c$ sebagai saksi dan menambahkan $\\exists x\\,\\psi(x) \\to \\psi(c)$. Sesudah himpunan itu diperluas secara hati-hati, tetap konsisten, dan memutuskan setiap kalimat, kita membangun struktur yang domainnya terdiri atas term-term tertutup, dan setiap term menunjuk dirinya sendiri.\nKebutuhan akan saksi bagi “ada” inilah yang baru dibanding logika proposisional, dan menjadi salah satu alasan kelengkapan orde pertama lebih sulit.",
+        "formula": "\\exists x\\,\\psi(x) \\to \\psi(c) \\qquad (c \\text{ konstanta baru sebagai saksi})",
+        "formulaCaption": "Setiap kalimat “ada” diberi saksi bernama; domain model dibangun dari nama-nama itu."
+      },
+      {
+        "id": "sec-consequences",
+        "badge": "Akibat · Kekompakan dan Löwenheim–Skolem",
+        "title": "Kalimat yang Tak Pernah Bisa Ditulis La Midu",
+        "analogy": "La Midu suka tantangan. “Aku akan menulis seikat kalimat yang benar hanya di pelabuhan yang perahunya berhingga,” katanya. “Pelabuhan Murhum yang sungguhan, bukan pelabuhan kaba yang perahunya tak habis-habis.” Ia mencoret-coret sampai sore. Nur akhirnya menunjukkan halaman buku pelajarannya. “Sudah ada teoremanya, Midu. Ikatan kalimat orde pertama seperti itu tidak mungkin ada.” La Midu menatap buku itu lama. “Jadi ada hal tentang pelabuhan yang tak bisa dikatakan bahasa ini?” “Ada. Dan kita tahu persis yang mana.”",
+        "explanation": "Naskah menyebut dua akibat penting dari teorema kesehatan dan kelengkapan: teorema kekompakan dan teorema Löwenheim–Skolem. Keduanya hasil penting dalam teori model, dan bisa dipakai untuk membuktikan banyak hasil yang menarik.\nDua di antaranya sudah disebut di topik Model dan Teori: logika orde pertama tidak bisa menyatakan bahwa domain sebuah struktur berhingga, dan tidak bisa menyatakan bahwa domainnya tak terbilang.\nPengayaan di luar naskah tentang bunyinya. Kekompakan: sebuah himpunan kalimat punya model jika dan hanya jika setiap himpunan bagiannya yang berhingga punya model. Akarnya sudah kita lihat: setiap derivasi berhingga, jadi hanya memakai berhingga banyak premis. Löwenheim–Skolem, dalam bentuk yang dipakai naskah: setiap himpunan kalimat yang konsisten punya model yang domainnya terbilang. Akarnya adalah domain yang dibangun dari term-term bahasa, dan term-term itu bisa didaftar.\nJadi kalimat yang dicari La Midu tidak mungkin ada. Bila seikat kalimat benar di semua pelabuhan berhingga yang cukup besar, kekompakan memaksanya juga benar di sebuah pelabuhan tak hingga.",
+        "formula": "\\Gamma \\text{ punya model} \\iff \\text{setiap } \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga punya model}; \\qquad \\Gamma \\text{ konsisten} \\Rightarrow \\Gamma \\text{ punya model terbilang}",
+        "formulaCaption": "Kekompakan dan Löwenheim–Skolem, yang dibuktikan di bab Teorema Kelengkapan; bunyinya di sini pengayaan."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Sejarah · Jalan yang Panjang",
+        "title": "Dari Takaran Pasar ke Satuan Bersama",
+        "analogy": "Di Balai Tera, Pak Rahim menunjukkan lemari kaca berisi anak-anak timbangan tua dari kuningan dan besi. “Dulu setiap pasar punya takarannya sendiri,” katanya. “Gantang di sini, gantang di sana, tak pernah persis sama. Butuh waktu sangat lama sampai orang sepakat pada satuan bersama dan cara mengujinya. Sekarang kita tinggal memakai. Tapi kalau kau tahu sejarahnya, kau mengerti kenapa setiap langkah tera tak boleh dilompati.”",
+        "explanation": "Naskah mencatat bahwa secara historis, semua ini butuh waktu lama untuk ditemukan dan dibenahi: cara mendefinisikan sintaks dan semantik logika orde pertama, cara mendefinisikan sistem derivasi yang baik, cara membuktikan bahwa sistem itu sehat dan lengkap, dan kejelasan tentang apa yang bisa dan tak bisa diungkapkan dalam bahasa orde pertama.\nPengayaan sejarah di luar naskah. Gottlob Frege menyusun bahasa logika dengan kuantor pada tahun 1879. Leopold Löwenheim membuktikan bentuk awal teorema Löwenheim–Skolem pada tahun 1915, dan Thoralf Skolem menyempurnakannya sekitar tahun 1920. David Hilbert dan Wilhelm Ackermann, dalam buku tahun 1928, mengajukan pertanyaan apakah sistem aksioma mereka untuk logika orde pertama lengkap. Kurt Gödel menjawabnya dalam disertasi tahun 1929, terbit tahun 1930, dan dari buktinya muncul pula teorema kekompakan untuk bahasa yang terbilang. Alfred Tarski merumuskan definisi kebenaran dan keterpenuhan yang cermat pada tahun 1930-an. Leon Henkin memberi bukti kelengkapan yang baru pada tahun 1949, dan buktinya itulah yang kini diajarkan di kebanyakan buku, termasuk naskah ini.",
+        "formula": "1879 \\;\\text{Frege} \\;\\to\\; 1915 \\;\\text{Löwenheim} \\;\\to\\; 1928 \\;\\text{Hilbert–Ackermann} \\;\\to\\; 1929 \\;\\text{Gödel} \\;\\to\\; 1949 \\;\\text{Henkin}",
+        "formulaCaption": "Tonggak-tonggak sejarah, pengayaan di luar naskah."
+      },
+      {
+        "id": "sec-payoff",
+        "badge": "Penjelasan · Rincian yang Berbuah",
+        "title": "Kain Rapi dari Benang yang Tak Dilompati",
+        "analogy": "Nur mengeluh kepada Nenek Saria. “Bab ini panjang sekali, Nek. Sintaks, semantik, substitusi, derivasi, semuanya harus tepat. Kadang membosankan.” Nenek tidak menghentikan tangannya. Benang lungsin di gedogan tetap ia rapatkan satu per satu. “Kain yang rapi,” katanya tanpa menoleh, “tak pernah lahir dari benang yang dilompati. Kalau kau sudah bisa menenun dengan rapi, kain apa pun bisa kau buat. Sarung, kampua, apa saja.”",
+        "explanation": "Naskah jujur tentang perasaan pembaca: kini kita tahu caranya, tetapi menelusuri semua rinciannya masih bisa membingungkan dan melelahkan.\nNamun rincian itu penting. Metode yang dikembangkan untuk bahasa formal logika orde pertama dipakai di mana-mana: dalam logika, ilmu komputer, dan linguistik. Jadi menelusuri rinciannya akan terbayar dalam jangka panjang.\nContoh di luar naskah: bahasa kueri basis data berakar pada logika orde pertama; alat verifikasi program dan pembukti teorema otomatis bekerja dengan sistem derivasi yang kesehatannya sudah dibuktikan; dan para ahli linguistik memakai struktur dan keterpenuhan untuk memodelkan makna kalimat bahasa manusia. Cara berpikir yang sama, sintaks yang dirumuskan dengan induksi, semantik yang didefinisikan lewat struktur, dan derivasi yang dijamin sehat, muncul lagi di semua tempat itu.",
+        "formula": "\\text{sintaks} \\;+\\; \\text{semantik} \\;+\\; \\text{derivasi} \\;+\\; \\text{kesehatan dan kelengkapan} \\;\\leadsto\\; \\text{logika, ilmu komputer, linguistik}",
+        "formulaCaption": "Rincian yang ditekuni di Tahap ini menjadi perkakas di banyak bidang."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Soal di Papan Balai Tera",
+        "analogy": "Sebelum Pekan Sains Keraton, Pak Rahim menulis tiga soal di papan tulis Balai Tera dan meminta Nur serta La Midu mengerjakannya tanpa membuka buku. “Penera yang baik,” katanya, “tahu cara menangkap dacin curang, dan tahu cara membuktikan sebuah perjanjian bisa dijalankan.”",
+        "explanation": "Latihan di luar naskah. Cobalah dulu sebelum membaca jawabannya.\nSoal 1. Sebuah sistem punya aturan: dari $P(a)$ turunkan $\\forall x\\,P(x)$. Tunjukkan bahwa sistem itu tidak sehat. Jawaban: ambil domain $\\{1, 2\\}$, $a^{\\mathfrak{M}} = 1$, $P^{\\mathfrak{M}} = \\{1\\}$. Maka $\\mathfrak{M} \\vDash P(a)$ tetapi $\\mathfrak{M} \\nvDash \\forall x\\,P(x)$, jadi $P(a) \\nvDash \\forall x\\,P(x)$ walaupun $P(a) \\vdash \\forall x\\,P(x)$ dalam sistem itu.\nSoal 2. Tunjukkan bahwa $\\Gamma = \\{\\forall x\\,(P(x) \\to Q(x)), P(a), \\lnot Q(a)\\}$ tak punya model. Dalam sistem yang lengkap, apa artinya? Jawaban: bila $\\mathfrak{M} \\vDash \\Gamma$, maka $a^{\\mathfrak{M}} \\in P^{\\mathfrak{M}}$, jadi $a^{\\mathfrak{M}} \\in Q^{\\mathfrak{M}}$, padahal $\\mathfrak{M} \\vDash \\lnot Q(a)$ berarti $a^{\\mathfrak{M}} \\notin Q^{\\mathfrak{M}}$. Mustahil. Karena tak punya model, kelengkapan menjamin $\\Gamma$ tak konsisten: ada derivasi kontradiksi darinya.\nSoal 3. Tunjukkan bahwa $\\{\\forall x\\,\\exists y\\,R(x, y), \\lnot R(a, a)\\}$ konsisten. Jawaban: cari model. Ambil domain $\\{1, 2\\}$, $a^{\\mathfrak{M}} = 1$, dan $R^{\\mathfrak{M}} = \\{\\langle 1, 2 \\rangle, \\langle 2, 1 \\rangle\\}$. Setiap anggota berelasi dengan anggota lain, dan $\\langle 1, 1 \\rangle \\notin R^{\\mathfrak{M}}$. Karena punya model, menurut kesehatan himpunan itu konsisten.",
+        "formula": "\\text{tak sehat: satu derivasi} + \\text{satu penggugur}; \\qquad \\text{konsisten: satu model}",
+        "formulaCaption": "Struktur adalah alat utama untuk menangkap sistem yang tak sehat dan untuk menunjukkan konsistensi."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Dacin yang Lolos Tera",
+        "analogy": "Di Pekan Sains Keraton, Mesin Kampua dipajang di bawah tenda dekat masjid agung keraton. Para juri memasukkan pesanan demi pesanan. Mesin menenun yang mengikuti dan berhenti pada yang tidak mengikuti. Seorang juri bertanya, “Bagaimana kalian tahu mesin ini tak pernah curang?” Nur menjawab, “Pak Rahim memeriksa setiap pasaknya, Pak. Itulah yang kami sebut kesehatan sistem.” “Dan apakah ia sanggup menenun semua yang benar?” Nur tersenyum. “Untuk aturan buku pelajaran yang kami tiru, sudah ada teoremanya. Buktinya ada di bab-bab berikutnya. Itulah yang akan kami pelajari.”",
+        "explanation": "Topik ini menutup bab Pengantar Orde Pertama. Ringkasnya:\nAda banyak sistem derivasi untuk logika orde pertama, dan semuanya mendefinisikan relasi keterturunan $\\Gamma \\vdash \\varphi$ yang sama, lewat derivasi yang selalu berhingga. Supaya berguna, keterturunan harus berimpit dengan konsekuensi semantik. Kesehatan, $\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$, menjaga agar sistem tak terlalu kuat; buktinya relatif mudah, dengan induksi pada derivasi. Kelengkapan, $\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi$, menjaga agar sistem tak terlalu lemah; buktinya lebih sulit. Himpunan yang tak konsisten tak punya model, dan himpunan yang konsisten pasti punya model; bentuk terakhir ini setara dengan kelengkapan. Dari semua ini lahir teorema kekompakan dan Löwenheim–Skolem.\nBab-bab berikutnya mengisi rinciannya: sintaks dan semantik orde pertama yang tepat, lalu sistem-sistem derivasi beserta bukti kesehatannya, dan akhirnya bab Teorema Kelengkapan Orde Pertama, tempat kita membangun model dari himpunan yang konsisten, satu saksi untuk setiap “ada”.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi, \\qquad \\Gamma \\text{ konsisten} \\iff \\Gamma \\text{ punya model}",
+        "formulaCaption": "Dua kalimat yang dijanjikan bab ini dan dibuktikan di bab-bab berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Tera Dua Arah di Bukit Wolio",
+    "subtitle": "Sebuah cerpen tentang seorang juru tera yang menguji dacin dari dua arah, sebuah mesin tenun kecil yang menenun derivasi, seorang sahabat yang gemar mencari perahu penggugur, dan kaba seorang nenek penenun tentang padang tempat setiap ikat aturan yang damai menemukan dunianya, di Baubau, Pulau Buton",
+    "setting": "Kota Baubau di Pulau Buton, Sulawesi Tenggara, pada pekan tera ulang menjelang Pekan Sains Keraton, di masa kini yang sedikit condong ke masa depan: Benteng Keraton Buton yang dinding batu kapurnya melingkari puncak Bukit Wolio, baluara dan lawa yang diterpa angin selat, rumah-rumah panggung kayu di dalam benteng, masjid agung keraton, Pelabuhan Murhum dengan perahu-perahu ikan bercat cerah, lapak kasuami dan ikan di pasar dekat dermaga, ruang klub robotika sekolah tempat sebuah mesin tenun berpasak kayu jati dan lengan servo kuningan menenun kain sempit bergaris, Balai Tera dengan lemari kaca berisi anak timbangan tua, dan gedogan seorang nenek yang masih menenun kampua untuk museum",
+    "backgroundImage": "/images/sekilas-kesehatan-dan-kelengkapan/cerpen-latar.webp",
+    "paragraphs": [
+      "Setiap pagi pada pekan tera ulang, Pak La Ode Rahim turun dari Bukit Wolio membawa koper hitam yang berat. Isinya anak-anak timbangan standar dari kuningan, dibungkus kain flanel, masing-masing dengan beratnya sendiri yang tak boleh diragukan. Wa Ode Nur, siswi kelas sebelas yang sedang magang di Balai Tera, membawakan buku catatan dan stiker tanda tera. Pasar dekat Pelabuhan Murhum sudah ramai sejak subuh. Perahu-perahu ikan bercat biru, hijau, dan merah merapat, ibu-ibu menata kasuami yang dikukus berbentuk kerucut di atas daun, dan di setiap lapak tergantung sebuah dacin, batang kayu bergaris ukuran dengan bandul kuningan. “Ingat, Nur,” kata Pak Rahim pada hari pertama, “dacin diuji dari dua arah. Ia tak boleh memberi lebih, dan ia tak boleh memberi kurang. Lolos satu arah saja belum lolos.”",
+      "Di sekolah, Nur punya pekerjaan lain. Klub robotikanya sedang menyiapkan Mesin Kampua untuk Pekan Sains Keraton. Rangkanya dari kayu jati bekas kusen, dipasak tanpa paku seperti cara Nenek Saria menyambung gedogan. Sisirnya dari bambu, lengan-lengannya servo bekas yang dilapisi kuningan supaya tidak berkarat oleh angin laut. Mesin itu tidak menenun sarung. Setiap pesanan dimasukkan sebagai premis, dan mesin menenun premis-premis itu sebagai baris-baris pertama sehelai kain sempit. Sesudahnya, setiap baris baru hanya boleh ditenun bila ada pasak aturan yang mengizinkannya dari baris-baris sebelumnya. Bila baris terakhirnya kalimat yang diminta, pesanan selesai. Kainnya selalu kecil dan berujung, seperti kampua, kain uang Kesultanan Buton yang dulu ditenun di dalam benteng dan diatur ketat supaya tak ada yang palsu.",
+      "“Jadi mesinmu tidak tahu artinya,” kata La Midu, sahabat Nur sejak SD, anak nelayan dari kampung dekat dermaga, ketika pertama kali melihat mesin itu bekerja. “Ia hanya tahu pasak.” Nur mengangguk bangga. Bagi Nur, itu justru kelebihannya. Siapa pun bisa memeriksa sehelai kain dari Mesin Kampua, baris demi baris, tanpa perlu menebak-nebak. Ia sudah mencobanya dengan pesanan pertama dari buku pelajaran: semua perahu yang berlabuh di Murhum membayar retribusi, ada perahu yang berlabuh di Murhum, jadi ada perahu yang membayar retribusi. Mesin berdetak empat kali dan menenun empat baris. Nur tahu kesimpulan itu memang mengikuti: di pelabuhan mana pun, sebesar apa pun, kalau kedua premis benar, kesimpulannya pasti benar. Yang ditenun mesin dan yang sungguh mengikuti, pikirnya, ternyata sama. Ia belum tahu bahwa kalimat terakhir itu akan diuji habis-habisan minggu itu.",
+      "Ujian pertama datang dari La Midu sendiri. Sore itu ia memasukkan satu premis saja: ada perahu yang dicat biru. Mesin berdetak dan menenun baris kedua: semua perahu dicat biru. La Midu tertawa sampai terbatuk. “Ayo ke dermaga!” Mereka berlari menuruni jalan berbatu dari sekolah ke Pelabuhan Murhum. Dua perahu ayah La Midu tertambat berdampingan, yang satu biru laut, yang satu putih dengan lis merah. La Midu menunjuk keduanya dengan gaya juri. “Di dermaga ini, premismu benar. Ada yang biru. Kesimpulanmu salah. Yang putih ini tidak biru. Satu dermaga cukup untuk membuktikan mesinmu curang.” Nur membuka laptopnya di atas tumpukan jaring dan menemukan sebabnya: satu pasak salah ketik. Aturan untuk “ada” tertukar dengan aturan untuk “semua”.",
+      "Malamnya Nur menceritakan kejadian itu kepada Pak Rahim di Balai Tera. Pak Rahim tidak tertawa. “Mesinmu tadi seperti dacin yang memberi lebih,” katanya sambil membuka lemari kaca berisi anak-anak timbangan tua. “Itu kesalahan yang paling berbahaya. Pembeli membayar untuk ikan yang tidak ada. Dacin seperti itu tak boleh dipakai sama sekali, sebagus apa pun ukirannya. Tak memberi lebih adalah syarat paling dasar. Di bukumu, apa namanya?” Nur membuka bukunya. “Kesehatan, Pak. Kalau sesuatu bisa diturunkan, ia pasti mengikuti.” Pak Rahim mengangguk. “Bagus. Itu baru satu arah.”",
+      "Nur mencabut pasak yang salah keesokan harinya. Karena terburu-buru sebelum jam pelajaran pertama, ia ikut mencabut satu-satunya pasak yang bisa menenun baris berawalan “ada”. Siangnya La Midu kembali dengan pesanan lama: semua perahu yang berlabuh di Murhum membayar retribusi, Perahu Sinar Laut berlabuh di Murhum, jadi ada perahu yang membayar retribusi. Mesin berdetak lama, maju mundur, lalu berhenti tanpa menenun apa pun. La Midu bersedekap. “Sekarang mesinmu jujur, tapi terlalu pemalu. Jelas Sinar Laut membayar. Jadi jelas ada yang membayar. Di pelabuhan mana pun.” Nur menghela napas. Mesinnya tak lagi memberi lebih. Sekarang mesinnya memberi kurang.",
+      "Sore itu, di lapak penjual kasuami, Pak Rahim menunjukkan kepada Nur dacin yang sama pemalunya. Batangnya pendek. Ketika anak timbangan lima kilogram dikaitkan, bandul digeser sampai ke ujung batang dan batangnya tetap terangkat. “Dacin ini jujur,” kata Pak Rahim. “Ia tak pernah menunjuk lebih. Tapi ada berat yang sungguh ada, yang tak sanggup ia tunjukkan. Karung kasuami yang besar tak bisa ditimbang di sini.” Ia menempelkan stiker kuning, bukan stiker tera. “Dacin yang baik pas di kedua arah. Tak memberi lebih, tak memberi kurang.” Nur menulis di bukunya: kesehatan, kalau ditenun pasti mengikuti; kelengkapan, kalau mengikuti pasti bisa ditenun. Lalu ia menggambar tabel empat kotak, dan mewarnai dua kotak yang tak boleh berisi: merah untuk yang memberi lebih, biru untuk yang memberi kurang.",
+      "Pak Rahim datang ke ruang klub keesokan sorenya, masih berseragam. Nur sudah memasang kembali pasak ‘ada’, kali ini yang benar, dan ingin tahu apakah mesinnya kini bisa dipercaya. Pak Rahim tidak mencoba ratusan pesanan. Ia meminta Nur membuka daftar pasak, lalu memeriksanya satu per satu. “Pasak ini menenun ‘dan’ dari dua baris. Kalau kedua baris itu benar di sebuah pelabuhan, apakah baris barunya benar di pelabuhan itu?” “Benar, Pak.” “Pasak ini menenun ‘ada perahu yang membayar’ dari ‘Sinar Laut membayar’. Kalau Sinar Laut membayar di sebuah pelabuhan, apakah ada yang membayar di sana?” “Pasti, Pak.” Begitu terus sampai pasak terakhir. Pak Rahim menutup buku catatannya. “Setiap kain mulai dari premis, dan setiap pasak membawa kebenaran ke baris baru. Jadi setiap kain yang selesai pasti jujur, sepanjang apa pun. Itu cara menera mesin tenun: periksa pasaknya, bukan kainnya satu per satu.”",
+      "La Midu, yang sejak tadi duduk di jendela, tidak puas. “Itu satu arah. Bagaimana kau tahu mesinmu sanggup menenun setiap kesimpulan yang benar? Kau tak bisa mencoba semua pesanan.” Nur terdiam lama. Di Tahap proposisi dulu, ia bisa memeriksa semua kemungkinan nyala-padam lentera dengan tabel, baris demi baris, dan tabel itu selalu selesai. Kalimat tentang perahu berbeda. Ia berbicara tentang semua pelabuhan yang mungkin: pelabuhan dengan dua perahu, dengan seribu perahu, dengan perahu yang tak habis-habis seperti dalam kaba. Tak ada tabel yang muat untuk semua itu. “Arah yang ini,” akhirnya Nur mengakui, “jauh lebih sulit. Kata bukuku, ada teoremanya, tapi buktinya baru di bab-bab nanti.”",
+      "Malam itu Nur menginap di rumah Nenek Saria, rumah panggung kayu di dalam benteng yang lantainya berderit dan jendelanya menghadap ke selat. Nenek masih menenun di gedogan, menenun kampua tiruan untuk museum, garis-garisnya halus dan ujungnya rapi. Sambil menggulung benang, Nenek bercerita tentang Martabat Tujuh, undang-undang Kesultanan Buton yang dulu mengatur jabatan dan cara mengambil keputusan. “Aturan yang baik tak pernah menyuruh dan melarang hal yang sama,” katanya. Lalu ia bercerita tentang sebuah perjanjian dagang yang pasal-pasalnya ditulis terlalu banyak tangan. Satu pasal bilang perahu dari selatan wajib singgah di Murhum. Pasal lain bilang yang singgah hanya boleh perahu dari utara. Pasal ketiga bilang Bintang Timur datang dari selatan. “Ikuti sampai habis,” kata Nenek, “dan Bintang Timur wajib singgah sekaligus tidak boleh singgah. Tak ada pelabuhan di mana pun yang bisa menjalankannya. Jadi perjanjian itu diganti.”",
+      "Nur mengangguk pelan. Dari buku pelajarannya ia tahu nama untuk itu: himpunan yang tak konsisten, himpunan yang darinya bisa diturunkan sebuah kontradiksi. Dan ia tahu mengapa tak ada pelabuhan yang bisa menjalankannya. Kalau mesin yang sehat bisa menenun “boleh dan tidak boleh” dari pasal-pasal itu, maka “boleh dan tidak boleh” itu benar di setiap pelabuhan yang menjalankan semua pasal. Padahal tak ada pelabuhan di mana sesuatu boleh dan sekaligus tidak boleh. Jadi tak ada pelabuhan yang menjalankan semua pasal. Lampu minyak berkedip. Di luar, bulan hampir purnama menggantung di atas selat, dan Nenek Saria, seperti setiap kali ia mulai berkaba, meletakkan benangnya.",
+      "“Konon,” kata Nenek, “kalau bulan purnama jatuh di selat, dinding benteng ini memandang ke sebuah padang yang tak tampak di siang hari. Padang itu penuh makhluk: ada yang bersisik seperti ikan, ada yang bertanduk seperti anoa, ada yang bersayap seperti julang. Siapa pun boleh melempar seikat aturan ke padang itu. Kalau aturan itu, ditenun sampai habis, tak pernah menghasilkan ‘boleh sekaligus tidak boleh’, maka dari padang itu bangkit sebuah pulau kecil, dan di pulau itu makhluk-makhluk hidup persis menurut aturan itu. Kalau aturan itu bertentangan, padang tetap gelap.” Nur memeluk bantalnya. Ia tahu kaba itu khayal. Tetapi isinya, ia sadar dengan dada berdebar, persis kalimat di bukunya: setiap himpunan yang konsisten punya model. Hanya karena sebuah kontradiksi tak bisa ditenun, sebuah dunia pasti ada.",
+      "Pagi harinya Nur menulis di bukunya dua kalimat besar. Atas: mesin yang pas menenun setiap kesimpulan yang benar. Bawah: setiap ikat aturan yang damai punya dunia. Ia menarik panah ke bawah, karena itu yang ia pahami semalam: kalau sebuah ikat aturan tak punya dunia, maka secara hampa “boleh dan tidak boleh” mengikuti darinya, dan mesin yang pas pasti sanggup menenunnya, jadi aturan itu tak damai. Lalu ia ragu dan menambahkan panah ke atas. Kalau sebuah kesimpulan mengikuti, maka aturan ditambah lawan kesimpulan itu tak punya dunia, jadi tak damai, dan dari ketakdamaian itu kesimpulannya bisa ditenun. Ia membaca ulang bukunya: bentuk yang bawah itulah yang nanti benar-benar dibuktikan. La Midu, yang membaca dari balik bahunya, bertanya dari mana penghuni dunia itu didapat. “Dari nama,” jawab Nur. “Setiap kali aturan bilang ‘ada’, kita sediakan satu nama sebagai saksinya.”",
+      "La Midu tidak menyerah. Sepanjang hari terakhir sebelum Pekan Sains, ia mencoba menulis seikat kalimat yang benar hanya di pelabuhan yang perahunya berhingga, pelabuhan seperti Murhum yang sungguhan, bukan pelabuhan kaba. Ia mencoret-coret sampai kertasnya penuh. Nur akhirnya menunjukkan halaman di bukunya. “Sudah ada teoremanya, Midu. Kekompakan. Kalau ikatan kalimatmu benar di semua pelabuhan berhingga yang cukup besar, ia pasti juga benar di sebuah pelabuhan tak hingga. Jadi tak ada kalimat orde pertama yang bisa memaksa perahunya berhingga.” La Midu memandangi halaman itu lama. “Jadi ada hal tentang pelabuhan yang tak bisa dikatakan bahasa ini.” “Ada. Dan hebatnya, kita tahu persis yang mana.”",
+      "Pekan Sains Keraton digelar di halaman dekat masjid agung keraton, di bawah tenda-tenda yang berkibar oleh angin selat. Mesin Kampua, dengan semua pasak yang sudah diperiksa Pak Rahim, menenun pesanan demi pesanan para juri: menenun yang mengikuti, berhenti pada yang tidak. Seorang juri bertanya bagaimana mereka tahu mesin itu tak pernah curang. “Setiap pasaknya sudah ditera, Pak,” jawab Nur. “Itulah yang kami sebut kesehatan sistem.” “Dan apakah ia sanggup menenun semua yang benar?” Nur melirik Pak Rahim di barisan penonton, yang mengangkat jempol. “Untuk aturan buku pelajaran yang kami tiru, sudah ada teoremanya, Pak. Buktinya panjang dan sulit. Itulah yang akan kami pelajari tahun ini.” Malamnya, di atas baluara, Nur memandangi lampu-lampu perahu di selat. Di bukunya ia menulis satu kalimat terakhir, kecil-kecil: dacin yang lolos tera, pas di kedua arah."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 3,
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/cerpen-intermezzo-1.webp",
+        "caption": "La Midu menunjuk dua perahu ayahnya di Pelabuhan Murhum, yang satu biru laut dan yang satu putih berlis merah, sementara Nur membuka laptop di atas tumpukan jaring.",
+        "quote": "Satu dermaga cukup untuk membuktikan mesinmu curang."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/cerpen-intermezzo-2.webp",
+        "caption": "Nenek Saria meletakkan benang di samping gedogan dan berkaba di bawah lampu minyak, sementara di jendela rumah panggung itu selat berubah menjadi padang yang menumbuhkan pulau-pulau kecil.",
+        "quote": "Kalau aturan itu tak pernah menghasilkan ‘boleh sekaligus tidak boleh’, bangkitlah sebuah dunia."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Mesin Kampua yang menenun premis lalu baris demi baris menurut pasak",
+        "texConcept": "Sistem derivasi dan derivasi",
+        "formula": "\\Gamma \\vdash \\varphi",
+        "explanation": "Derivasi adalah susunan simbol yang dibangun menurut aturan yang ditetapkan dengan tepat, berawal dari premis."
+      },
+      {
+        "storyElement": "Gedogan Nenek dan Mesin Kampua: cara berbeda, pola yang bisa diselesaikan sama",
+        "texConcept": "Banyak sistem derivasi, satu relasi keterturunan",
+        "explanation": "Semua sistem derivasi untuk logika orde pertama mendefinisikan relasi keterturunan yang sama."
+      },
+      {
+        "storyElement": "Kain yang selalu kecil dan berujung seperti kampua",
+        "texConcept": "Derivasi selalu berhingga",
+        "formula": "\\varphi_1, \\dots, \\varphi_n",
+        "explanation": "Derivasi adalah susunan berhingga, daftar atau pohon, sehingga bisa diperiksa sampai selesai."
+      },
+      {
+        "storyElement": "Mesin tidak tahu arti, hanya tahu pasak",
+        "texConcept": "Keterturunan didefinisikan tanpa menyebut makna",
+        "explanation": "Memeriksa derivasi hanya membutuhkan pencocokan simbol dengan pola aturan."
+      },
+      {
+        "storyElement": "Di pelabuhan mana pun, kalau kedua premis benar, kesimpulannya benar",
+        "texConcept": "Konsekuensi semantik",
+        "formula": "\\Gamma \\vDash \\varphi",
+        "explanation": "Setiap struktur yang memenuhi semua kalimat di Γ juga memenuhi φ."
+      },
+      {
+        "storyElement": "Berat ikan sudah ada sebelum dacin dibuat",
+        "texConcept": "Tujuan sistem derivasi",
+        "formula": "\\Gamma \\vDash \\varphi \\iff \\Gamma \\vdash \\varphi",
+        "explanation": "Sistem derivasi adalah alat untuk mengetahui konsekuensi semantik, jadi keduanya harus berimpit."
+      },
+      {
+        "storyElement": "Pasak yang menenun “semua biru” dari “ada yang biru”",
+        "texConcept": "Pengayaan: aturan yang tak sehat",
+        "formula": "\\exists x\\,P(x) \\vdash \\forall x\\,P(x)",
+        "explanation": "Sistem dengan aturan itu menurunkan sesuatu yang tak mengikuti."
+      },
+      {
+        "storyElement": "Dua perahu ayah La Midu, hanya satu yang biru",
+        "texConcept": "Struktur penggugur",
+        "formula": "|\\mathfrak{M}| = \\{1, 2\\}, \\; P^{\\mathfrak{M}} = \\{1\\}",
+        "explanation": "Satu struktur yang membuat premis benar dan kesimpulan salah cukup untuk menunjukkan bahwa kesimpulan tak mengikuti."
+      },
+      {
+        "storyElement": "Dacin yang memberi lebih tak boleh dipakai sama sekali",
+        "texConcept": "Kesehatan sebagai syarat minimal",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi",
+        "explanation": "Sistem yang terlalu kuat membuktikan terlalu banyak dan tak bisa dipercaya."
+      },
+      {
+        "storyElement": "Mesin yang terlalu pemalu, gagal menenun “ada yang membayar”",
+        "texConcept": "Pengayaan: sistem yang tak lengkap",
+        "formula": "\\forall x\\,(P(x) \\to Q(x)), P(a) \\vDash \\exists x\\,Q(x)",
+        "explanation": "Akibat yang sah tak bisa diturunkan bila tak ada aturan yang menghasilkan kalimat “ada”."
+      },
+      {
+        "storyElement": "Dacin berbatang pendek yang jujur tetapi tak sanggup menimbang karung besar",
+        "texConcept": "Kelengkapan",
+        "formula": "\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi",
+        "explanation": "Sistem yang terlalu lemah tidak membuktikan cukup banyak."
+      },
+      {
+        "storyElement": "Pak Rahim memeriksa pasak satu per satu, bukan kain satu per satu",
+        "texConcept": "Kesehatan dibuktikan dengan induksi pada derivasi",
+        "explanation": "Premis sehat dan setiap aturan mempertahankan kebenaran, jadi setiap derivasi sehat."
+      },
+      {
+        "storyElement": "Semua pelabuhan yang mungkin, sampai yang perahunya tak habis-habis",
+        "texConcept": "Kelengkapan lebih sulit; pengayaan: tak ada tabel untuk semua struktur",
+        "explanation": "Konsekuensi semantik orde pertama berbicara tentang semua struktur, termasuk yang tak hingga."
+      },
+      {
+        "storyElement": "Perjanjian dagang yang membuat Bintang Timur wajib singgah sekaligus tidak boleh singgah",
+        "texConcept": "Himpunan tak konsisten",
+        "formula": "\\Gamma \\vdash \\varphi \\land \\lnot \\varphi",
+        "explanation": "Dari Γ bisa diturunkan sebuah kontradiksi."
+      },
+      {
+        "storyElement": "Tak ada pelabuhan yang bisa menjalankan perjanjian itu",
+        "texConcept": "Himpunan tak konsisten tak punya model",
+        "explanation": "Akibat kesehatan: bila Γ menurunkan kontradiksi, tak ada struktur yang memenuhinya."
+      },
+      {
+        "storyElement": "Kaba padang yang menumbuhkan pulau bagi setiap ikat aturan yang damai",
+        "texConcept": "Himpunan konsisten punya model",
+        "formula": "\\Gamma \\text{ konsisten} \\Rightarrow \\text{ada } \\mathfrak{M} \\vDash \\Gamma",
+        "explanation": "Akibat kelengkapan, dan setara dengannya; bentuk inilah yang nanti dibuktikan."
+      },
+      {
+        "storyElement": "Satu nama sebagai saksi untuk setiap “ada”",
+        "texConcept": "Pengayaan: saksi Henkin",
+        "formula": "\\exists x\\,\\psi(x) \\to \\psi(c)",
+        "explanation": "Model bagi himpunan konsisten dibangun dari nama-nama dalam bahasa, dengan saksi bagi setiap kalimat “ada”."
+      },
+      {
+        "storyElement": "Kalimat La Midu yang memaksa perahu berhingga tak pernah bisa ditulis",
+        "texConcept": "Akibat kekompakan",
+        "explanation": "Logika orde pertama tak bisa menyatakan bahwa domain berhingga; Löwenheim–Skolem juga menunjukkan bahwa ia tak bisa menyatakan domain tak terbilang."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Anoa dan Timbangan Hutan Lambusango",
+    "subtitle": "Dongeng ceria tentang pasar kecil di hutan Buton, seekor anoa penjaga timbangan, kera yang suka iseng, kuskus yang tak suka dirugikan, dan julang tua yang tahu cara menguji timbangan dari dua arah",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Timbangan yang baik tidak memberi lebih dan tidak memberi kurang. Dan aturan yang baik tidak pernah menyuruh sekaligus melarang hal yang sama, sehingga selalu ada tempat di mana semua bisa hidup menurutnya.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Pasar di Bawah Pohon Beringin",
+        "text": "Di hutan Lambusango, di Pulau Buton, ada pasar kecil di bawah pohon beringin. Kera Buton menjual buah ara, Kuskus menjual daun muda, dan Burung Julang menjual biji-bijian. Di tengah pasar berdiri timbangan kayu milik Si Anoa. “Timbanganku selalu jujur,” kata Si Anoa sambil mengibaskan ekornya. “Berapa beratnya, segitu yang ditunjuk.”",
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/fabel-1.webp",
+        "parentTip": "Timbangan adalah alat untuk mengetahui berat yang sebenarnya. Dalam logika, sistem bukti adalah alat untuk mengetahui kesimpulan mana yang benar-benar mengikuti dari alasan-alasannya."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Timbangan Si Berat-Berat",
+        "text": "Suatu hari Kera Buton membawa timbangan buatannya sendiri. “Pakai timbanganku saja, lebih cepat!” Kuskus menaruh seikat daun muda. Jarum timbangan Kera melonjak tinggi. “Wah, berat sekali! Bayar tiga buah ara!” Kuskus mengangkat daunnya. Ringan sekali! “Timbanganmu memberi lebih dari yang sebenarnya,” kata Kuskus cemberut. “Aku rugi!”",
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/fabel-2.webp",
+        "parentTip": "Timbangan yang menunjuk lebih dari berat sebenarnya ibarat sistem bukti yang “membuktikan” hal yang tidak benar. Para ahli logika menuntut sistem bukti yang sehat: yang dibuktikannya pasti benar."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Timbangan Si Ringan-Ringan",
+        "text": "Kera Buton membuat timbangan kedua yang sangat hati-hati. Kali ini Burung Julang menaruh sebutir nangka hutan yang besar. Timbangan berderit, tapi jarumnya diam saja. “Timbanganku tak pernah curang,” kata Kera. “Tapi nangkamu terlalu berat, tak bisa ditimbang.” Julang menggaruk kepalanya dengan paruh. “Nangkaku jelas punya berat. Kenapa tak bisa ditunjukkan?”",
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/fabel-3.webp",
+        "parentTip": "Timbangan ini tidak curang, tetapi tidak sanggup menunjukkan berat yang sungguh ada. Sistem bukti yang tak sanggup membuktikan hal yang benar disebut tidak lengkap. Ajak anak menebak: timbangan mana yang lebih baik, yang curang atau yang tak sanggup?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Julang Tua Menguji Dua Arah",
+        "text": "Julang Tua turun dari dahan tertinggi membawa batu-batu kali yang beratnya sudah pasti. Ia menaruh batu kecil di timbangan Si Anoa. Pas! Ia menaruh batu besar. Pas juga! “Timbangan yang baik diuji dari dua arah,” kata Julang Tua. “Tak boleh memberi lebih, dan tak boleh memberi kurang.” Semua bersorak. Kera Buton tersipu dan berjanji memperbaiki timbangannya.",
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/fabel-4.webp",
+        "parentTip": "Inilah dua syarat yang dicari para ahli logika: sistem bukti yang sehat, tak memberi lebih, dan lengkap, tak memberi kurang. Batu yang beratnya pasti mirip “anak timbangan” yang dipakai petugas tera di pasar."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Aturan Pasar yang Damai",
+        "text": "Malamnya, para hewan menulis aturan pasar di selembar daun pisang yang lebar. Kera Buton mengusulkan, “Semua boleh berjualan, tapi tak ada yang boleh berjualan!” Semua tertawa. “Itu tak bisa dijalankan di mana pun,” kata Si Anoa. Lalu mereka menulis aturan yang tak saling bertentangan. Julang Tua mengangguk. “Aturan yang damai selalu punya tempat untuk dijalankan.” Dan pasar di bawah beringin pun ramai lagi esok paginya.",
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/fabel-5.webp",
+        "parentTip": "Aturan yang menyuruh dan melarang hal yang sama tak bisa dijalankan di mana pun. Para ahli logika membuktikan hal yang mengejutkan: kumpulan aturan yang tak pernah menghasilkan pertentangan pasti punya “dunia” tempat semuanya berlaku."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Syair Dacin dan Kampua",
+    "subtitle": "Sepuluh bait syair nasihat tentang dacin yang ditera dari dua arah, kain yang ditenun menurut pasak, aturan yang tak menyuruh dan melarang hal yang sama, dan dunia yang bangkit bagi setiap aturan yang damai, dari Bukit Wolio di Pulau Buton",
+    "image": "/images/sekilas-kesehatan-dan-kelengkapan/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Dengarlah nasihat dari puncak benteng batuan,",
+          "Tentang dacin dan kampua yang ditenun perlahan,",
+          "Pasak dirapatkan menurut aturan,",
+          "Kebenaran ditimbang tanpa tebakan."
+        ]
+      },
+      {
+        "lines": [
+          "Banyak gedogan banyak pula caranya,",
+          "Ada yang berderet ada yang bercabang rupanya,",
+          "Namun yang dapat diselesaikan sama semuanya,",
+          "Satu relasi turunan di balik bentuknya."
+        ]
+      },
+      {
+        "lines": [
+          "Kampua kecil ujungnya rapi,",
+          "Barisnya dapat dihitung pasti,",
+          "Derivasi pun berhingga sejati,",
+          "Diperiksa sampai baris terakhir nanti."
+        ]
+      },
+      {
+        "lines": [
+          "Dacin yang memberi lebih dari yang ada,",
+          "Pembeli membayar ikan yang tiada,",
+          "Sistem yang menurunkan yang tak berlaku di mana-mana,",
+          "Tak sehat ia, buanglah segera."
+        ]
+      },
+      {
+        "lines": [
+          "Dacin pendek jujur memang,",
+          "Tapi karung besar tak tertimbang,",
+          "Sistem yang tak sanggup menurunkan yang terang,",
+          "Tak lengkap ia, tangannya kurang panjang."
+        ]
+      },
+      {
+        "lines": [
+          "Periksa pasak satu per satu,",
+          "Kebenaran terbawa setiap waktu,",
+          "Seluruh kain jujur menentu,",
+          "Kesehatan terbukti dengan begitu."
+        ]
+      },
+      {
+        "lines": [
+          "Ke arah lain jalannya panjang,",
+          "Semua pelabuhan harus ditimbang,",
+          "Yang tak terhingga tak bisa dibentang,",
+          "Kelengkapan dibuktikan dengan tenang."
+        ]
+      },
+      {
+        "lines": [
+          "Aturan yang menyuruh sekaligus melarang,",
+          "Tak satu pelabuhan sanggup memegang,",
+          "Yang tak konsisten tak punya ruang,",
+          "Tak satu model datang bertandang."
+        ]
+      },
+      {
+        "lines": [
+          "Aturan damai dilempar ke padang,",
+          "Pulau kecil bangkit di bawah bulan terang,",
+          "Setiap “ada” diberi saksi seorang,",
+          "Dunia tersedia bagi yang tak bertentang."
+        ]
+      },
+      {
+        "lines": [
+          "Dacin yang pas di kedua arah,",
+          "Itulah tera yang lama dicari dengan susah,",
+          "Dari Gödel sampai Henkin sejarahnya megah,",
+          "Rincian ditempuh, buahnya melimpah."
+        ]
+      }
+    ],
+    "literaryNote": "Buton punya tradisi sastra nasihat yang kaya, kabanti, puisi berbahasa Wolio yang dulu ditulis dengan aksara Arab, dan salah satu yang paling dikenal adalah Kabanti Bula Malino karya Sultan Muhammad Idrus Kaimuddin. Syair di sini tidak meniru bentuk kabanti; ia ditulis dalam bahasa Indonesia sebagai syair empat baris yang meminjam semangat nasihatnya. Setiap bait bersajak a-a-a-a seperti syair, dan tiap baitnya utuh membawa satu gagasan, tanpa sampiran. Berturut-turut baitnya membawa: pembuka tentang dacin, kampua, dan dunia; banyak sistem derivasi dengan satu relasi keterturunan; derivasi yang selalu berhingga; kesehatan, $\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$; kelengkapan, $\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi$; bukti kesehatan dengan memeriksa setiap aturan; kelengkapan yang lebih sulit karena menyangkut semua struktur; himpunan tak konsisten yang tak punya model; himpunan konsisten yang punya model, dibangun dengan saksi bernama untuk setiap “ada”; dan jalan sejarah yang panjang, pengayaan di luar naskah, menuju sistem yang pas di kedua arah."
+  },
+  "verse": {
+    "surahTitle": "Timbangan yang Ditera",
+    "subtitle": "Sembilan ayat alegoris tentang alat yang menata tanda, kebenaran yang ada sebelum alat dibuat, dua arah kejujuran, aturan yang tak bertentangan, dan dunia yang dijamin oleh ketiadaan pertentangan",
+    "invocation": "Dengan ketelitian seorang juru tera yang tak melompati satu anak timbangan pun, dan kesabaran seorang penenun yang merapatkan setiap helai benang.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah alat-alat yang menata tanda menurut aturan. Bentuknya bermacam-macam, ada yang berderet dan ada yang bercabang, namun yang dapat diselesaikannya satu dan sama.",
+        "gloss": "Banyak sistem derivasi untuk logika orde pertama, dan semuanya mendefinisikan relasi keterturunan $\\vdash$ yang sama."
+      },
+      {
+        "number": 2,
+        "text": "Setiap tulisan yang dihasilkannya mempunyai awal dan akhir. Tak ada di antaranya yang tak selesai, maka setiap tulisan dapat diperiksa sampai ujungnya.",
+        "gloss": "Derivasi selalu berupa susunan simbol yang berhingga, daftar kalimat atau struktur yang lebih rumit."
+      },
+      {
+        "number": 3,
+        "text": "Ketahuilah, kebenaran telah ada sebelum alat itu dibuat. Alat itu hanyalah jalan untuk mengetahuinya tanpa menebak.",
+        "gloss": "Tujuan sistem derivasi adalah menentukan apakah $\\Gamma \\vDash \\varphi$; karena itu harus berlaku $\\Gamma \\vDash \\varphi \\iff \\Gamma \\vdash \\varphi$."
+      },
+      {
+        "number": 4,
+        "text": "Celakalah timbangan yang memberi lebih dari yang ada, sebab ia membuat orang membayar untuk yang tiada. Itulah cela yang pertama-tama harus disingkirkan.",
+        "gloss": "Sistem yang terlalu kuat membuktikan terlalu banyak. Kesehatan, $\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$, adalah syarat minimal."
+      },
+      {
+        "number": 5,
+        "text": "Dan timbangan yang jujur namun tak sanggup menunjukkan yang ada, ia belum sempurna. Yang benar ada, sedang tangannya tak sampai.",
+        "gloss": "Sistem yang terlalu lemah tak membuktikan cukup banyak. Kelengkapan: $\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi$."
+      },
+      {
+        "number": 6,
+        "text": "Periksalah setiap pasaknya, maka kau ketahui kejujuran seluruh kainnya. Namun untuk mengetahui bahwa tak satu kebenaran pun luput, jalannya panjang dan mendaki.",
+        "gloss": "Kesehatan relatif mudah dibuktikan dengan induksi pada struktur derivasi; kelengkapan lebih sulit."
+      },
+      {
+        "number": 7,
+        "text": "Barang siapa menyusun aturan yang menyuruh dan melarang perkara yang sama, tak ada negeri yang sanggup menjalankannya, sebesar apa pun negeri itu.",
+        "gloss": "Himpunan yang menurunkan kontradiksi seperti $\\varphi \\land \\lnot \\varphi$ disebut tak konsisten, dan tak punya model."
+      },
+      {
+        "number": 8,
+        "text": "Dan barang siapa menyusun aturan yang tak pernah bertentangan, baginya tersedia sebuah dunia yang hidup persis menurut aturannya. Ketiadaan pertentangan menjadi jaminan keberadaan.",
+        "gloss": "Dari kelengkapan: setiap himpunan konsisten punya model. Bentuk ini setara dengan kelengkapan dan yang nanti dibuktikan."
+      },
+      {
+        "number": 9,
+        "text": "Dari dua kejujuran itu lahir pengetahuan tentang batas: ada perkara yang tak dapat diucapkan oleh bahasa ini, dan diketahui pula dengan pasti yang mana.",
+        "gloss": "Akibat kesehatan dan kelengkapan: teorema kekompakan dan Löwenheim–Skolem; logika orde pertama tak bisa menyatakan domain berhingga atau tak terbilang."
+      }
+    ],
+    "closingReflection": "Ada alat yang hanya mengenal bentuk, dan ada kebenaran yang hanya mengenal keadaan. Keduanya bertemu bila alat itu jujur ke dua arah: tak pernah mengaku lebih, tak pernah menyerah kurang. Barangkali begitu pula kata-kata kita: berharga bila tak melebihi kenyataan, dan cukup berani untuk menyebut semua yang nyata."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Tulisan Menjamin Dunia?",
+    "setting": "Di atas baluara Benteng Keraton Buton menjelang malam, ketika angin selat menggoyang tali-tali tenda Pekan Sains Keraton, lampu-lampu perahu mulai menyala di Pelabuhan Murhum, dan sehelai kain sempit hasil Mesin Kampua tergulung di samping sebuah dacin kayu",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, sebuah sistem derivasi hanya menata simbol menurut aturan, tanpa menyebut struktur atau kebenaran. Lalu untuk apa kita membuatnya?",
+        "choices": [
+          {
+            "label": "Sebagai alat untuk menentukan apakah sebuah kalimat diakibatkan oleh himpunan Γ.",
+            "nextId": "t2",
+            "insight": "Tepat. Konsekuensi semantik $\\Gamma \\vDash \\varphi$ sudah ada lebih dulu, ditentukan oleh semua struktur. Sistem derivasi adalah alat untuk mengetahuinya lewat tulisan yang bisa diperiksa."
+          },
+          {
+            "label": "Untuk menggantikan makna, supaya kita tak perlu lagi memikirkan struktur.",
+            "nextId": "t2",
+            "insight": "Derivasi tidak menggantikan makna; ia melayaninya. Naskah berkata tujuan sistem derivasi adalah menentukan apakah sebuah kalimat diakibatkan oleh Γ. Maka derivasi harus setia pada makna."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Para ahli logika sudah membuat banyak sistem derivasi: deduksi alami, kalkulus sekuen, tablo, derivasi aksiomatik. Apakah kalimat yang bisa diturunkan dari Γ berbeda-beda di tiap sistem?",
+        "choices": [
+          {
+            "label": "Tidak. Bentuk derivasinya berbeda, tetapi semuanya mendefinisikan relasi keterturunan yang sama.",
+            "nextId": "t3",
+            "insight": "Benar, itulah kata naskah. Gedogan dan Mesin Kampua bekerja dengan cara berbeda, tetapi pola yang bisa diselesaikan keduanya sama."
+          },
+          {
+            "label": "Ya. Sistem yang aturannya lebih banyak pasti menurunkan lebih banyak kalimat.",
+            "nextId": "t3",
+            "insight": "Banyaknya aturan tidak menentukan. Naskah menegaskan bahwa semua sistem itu mendefinisikan relasi keterturunan yang sama. Aturan yang sedikit tetapi kuat bisa menurunkan sama banyak dengan aturan yang banyak."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sebuah derivasi bisa berupa daftar kalimat atau pohon. Apa yang selalu sama pada semua derivasi, apa pun sistemnya?",
+        "choices": [
+          {
+            "label": "Derivasi selalu berupa susunan simbol yang berhingga.",
+            "nextId": "t4",
+            "insight": "Tepat. Karena berhingga, derivasi bisa diperiksa sampai selesai, dan setiap derivasi hanya memakai berhingga banyak premis dari Γ, walaupun Γ sendiri tak hingga."
+          },
+          {
+            "label": "Derivasi selalu tepat sepuluh langkah.",
+            "nextId": "t4",
+            "insight": "Panjang derivasi bisa berapa saja. Yang selalu sama adalah bahwa ia berhingga: ia punya ujung, seperti sehelai kampua."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Andaikan $\\Gamma \\vdash \\varphi$, tetapi ada struktur yang memenuhi semua kalimat di Γ sementara φ salah di sana. Apa yang salah dengan sistem itu?",
+        "choices": [
+          {
+            "label": "Sistem itu terlalu kuat: ia membuktikan terlalu banyak, jadi tidak sehat.",
+            "nextId": "t5",
+            "insight": "Benar. Sifat bahwa $\\Gamma \\vdash \\varphi$ selalu membawa $\\Gamma \\vDash \\varphi$ disebut kesehatan. Naskah menyebutnya syarat minimal bagi setiap sistem derivasi yang baik."
+          },
+          {
+            "label": "Sistem itu terlalu lemah: ia membuktikan terlalu sedikit.",
+            "nextId": "t5",
+            "insight": "Kebalikannya. Sistem itu menurunkan sesuatu yang tak mengikuti, jadi ia memberi lebih, bukan kurang. Ia terlalu kuat, dan tidak sehat."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sebuah sistem punya aturan: dari $\\exists x\\,P(x)$ turunkan $\\forall x\\,P(x)$. Bagaimana kau meyakinkan pembuatnya bahwa sistem itu tak sehat?",
+        "choices": [
+          {
+            "label": "Dengan satu struktur: domain $\\{1, 2\\}$ dan $P^{\\mathfrak{M}} = \\{1\\}$. Premisnya benar, kesimpulannya salah.",
+            "nextId": "t6",
+            "insight": "Tepat, seperti dua perahu ayah La Midu yang hanya satu biru. Untuk menangkap ketidaksehatan, cukup satu derivasi dan satu struktur penggugur. Contoh ini pengayaan di luar naskah."
+          },
+          {
+            "label": "Dengan memeriksa semua struktur yang mungkin satu per satu.",
+            "nextId": "t6",
+            "insight": "Itu tak perlu, dan tak mungkin. Untuk menunjukkan bahwa sesuatu tidak mengikuti, satu struktur penggugur sudah cukup: domain $\\{1, 2\\}$ dengan $P^{\\mathfrak{M}} = \\{1\\}$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sekarang andaikan $\\Gamma \\vDash \\varphi$, tetapi tak ada derivasi φ dari Γ. Apa nama cacat ini?",
+        "choices": [
+          {
+            "label": "Sistem itu tidak lengkap: terlalu lemah, tidak membuktikan cukup banyak.",
+            "nextId": "t7",
+            "insight": "Benar. Kelengkapan adalah sifat bahwa $\\Gamma \\vDash \\varphi$ selalu membawa $\\Gamma \\vdash \\varphi$. Sistem yang sehat dan lengkap pas di kedua arah."
+          },
+          {
+            "label": "Sistem itu tidak sehat.",
+            "nextId": "t7",
+            "insight": "Sistem itu tidak menurunkan apa pun yang salah, jadi kesehatannya tidak terganggu. Cacatnya ada di arah lain: ada akibat sah yang tak bisa ia turunkan. Itu kegagalan kelengkapan."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Naskah berkata kesehatan biasanya relatif mudah dibuktikan, sedangkan kelengkapan lebih sulit. Apa yang membuat kesehatan mudah?",
+        "choices": [
+          {
+            "label": "Derivasi didefinisikan secara induktif, jadi cukup diperiksa bahwa titik awalnya sehat dan setiap aturan mempertahankan kebenaran.",
+            "nextId": "t8",
+            "insight": "Tepat. Itulah induksi pada struktur derivasi, seperti Pak Rahim yang memeriksa pasak satu per satu, bukan kain satu per satu."
+          },
+          {
+            "label": "Karena kita bisa mencoba semua derivasi yang mungkin.",
+            "nextId": "t8",
+            "insight": "Derivasi yang mungkin tak terhingga banyaknya. Yang membuat kesehatan mudah adalah induksi: cukup memeriksa titik awal dan setiap aturan, karena setiap derivasi dibangun dari keduanya."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Dan mengapa kelengkapan di orde pertama lebih sulit daripada memeriksa tabel kebenaran di logika proposisional?",
+        "choices": [
+          {
+            "label": "Karena $\\Gamma \\vDash \\varphi$ berbicara tentang semua struktur, termasuk yang domainnya tak hingga, dan kita harus menghasilkan derivasi untuk setiap akibat itu.",
+            "nextId": "t9",
+            "insight": "Benar. Penjelasan ini pengayaan di luar naskah: tak ada tabel yang muat untuk semua struktur. Bahkan tak ada prosedur mekanis yang selalu memutuskan validitas orde pertama, namun setiap kalimat valid tetap punya derivasi berhingga."
+          },
+          {
+            "label": "Karena kalimat orde pertama lebih panjang.",
+            "nextId": "t9",
+            "insight": "Panjang bukan masalahnya. Kesulitannya adalah bahwa $\\vDash$ di orde pertama berbicara tentang semua struktur, sebesar apa pun domainnya, dan untuk setiap akibat kita harus menjamin ada derivasinya."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Bila Γ menurunkan sebuah kontradiksi seperti $\\varphi \\land \\lnot \\varphi$, Γ disebut tak konsisten. Dengan kesehatan, apa yang bisa kau katakan tentang model Γ?",
+        "choices": [
+          {
+            "label": "Γ tak punya model: kalau ada, model itu memenuhi φ dan sekaligus tidak memenuhi φ.",
+            "nextId": "t10",
+            "insight": "Tepat. Kesehatan memberi $\\Gamma \\vDash \\varphi \\land \\lnot \\varphi$, dan tak ada struktur yang memenuhi sebuah kontradiksi. Seperti perjanjian dagang Nenek Saria: tak ada pelabuhan yang bisa menjalankannya."
+          },
+          {
+            "label": "Γ punya banyak model, karena dari kontradiksi apa pun bisa diturunkan.",
+            "nextId": "t10",
+            "insight": "Dari kontradiksi memang apa pun bisa diturunkan, tetapi itu tentang derivasi, bukan model. Menurut kesehatan, Γ yang tak konsisten justru tak punya model sama sekali."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Sekarang arah sebaliknya. Andaikan Γ tak punya model. Benarkah $\\Gamma \\vDash \\varphi \\land \\lnot \\varphi$?",
+        "choices": [
+          {
+            "label": "Benar, dengan sendirinya: setiap struktur yang memenuhi Γ, padahal tak ada, memenuhi apa pun.",
+            "nextId": "t11",
+            "insight": "Tepat. Lalu kelengkapan memberi $\\Gamma \\vdash \\varphi \\land \\lnot \\varphi$, jadi Γ tak konsisten. Dibalik: setiap Γ yang konsisten punya model."
+          },
+          {
+            "label": "Tidak, karena tak ada struktur yang bisa diperiksa.",
+            "nextId": "t11",
+            "insight": "Justru karena tak ada struktur yang memenuhi Γ, syarat “setiap struktur yang memenuhi Γ juga memenuhi $\\varphi \\land \\lnot \\varphi$” terpenuhi dengan hampa. Jadi $\\Gamma \\vDash \\varphi \\land \\lnot \\varphi$, dan kelengkapan membuat Γ tak konsisten."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Jadi himpunan kalimat mana yang punya model? Dan mengapa naskah menyebut jawabannya mengejutkan?",
+        "choices": [
+          {
+            "label": "Semua dan hanya himpunan yang konsisten. Mengejutkan karena ketiadaan derivasi kontradiksi menjamin adanya sebuah struktur.",
+            "nextId": "t12",
+            "insight": "Benar. Bentuk ini setara dengan kelengkapan dan yang nanti benar-benar dibuktikan, dengan membangun model dari nama-nama dalam bahasa dan saksi untuk setiap kalimat “ada”."
+          },
+          {
+            "label": "Hanya himpunan yang berhingga.",
+            "nextId": "t12",
+            "insight": "Banyak himpunan tak hingga punya model, misalnya himpunan semua kalimat yang benar di sebuah struktur. Jawaban naskah: semua dan hanya himpunan yang konsisten."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Maka kita sampai di ujung pengantar ini, sahabatku. Sistem derivasi adalah dacin bagi kebenaran: kesehatan menjamin ia tak memberi lebih, kelengkapan menjamin ia tak memberi kurang. Dari keduanya lahir jawaban tentang himpunan mana yang punya model, dan dua teorema besar, kekompakan dan Löwenheim–Skolem, yang memberi tahu apa yang tak bisa diucapkan bahasa orde pertama. Rinciannya panjang dan kadang melelahkan. Tetapi seperti kata Nenek Saria, kain yang rapi tak pernah lahir dari benang yang dilompati."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Nur · Tera & Tenun",
+    "authorHandle": "@nur_bukitwolio",
+    "authorBio": "Kelas sebelas di Baubau. Magang di Balai Tera, sore-sore ngoding mesin tenun di klub robotika. Suka kasuami, kaba nenek, dan dacin yang jujur.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Minggu ini aku magang tera ulang dacin di pasar Murhum, terus mesin tenun bukti buatan klubku ketahuan curang sama sahabatku sendiri. Ternyata dua kejadian itu persis isi bab KESEHATAN dan KELENGKAPAN logika orde pertama. Utas:",
+        "likes": "612",
+        "reposts": "143"
+      },
+      {
+        "index": 2,
+        "text": "1/ Sistem derivasi = alat yang cuma nata simbol pakai aturan. Nggak ngerti arti. Ada banyak: deduksi alami, kalkulus sekuen, tablo, aksiomatik. Bentuknya beda-beda, tapi yang bisa diturunkan SAMA semua. Dan derivasinya selalu BERHINGGA, kayak kampua yang selalu ada ujungnya.",
+        "formula": "\\Gamma \\vdash \\varphi",
+        "likes": "341",
+        "reposts": "58"
+      },
+      {
+        "index": 3,
+        "text": "2/ Gunanya? Buat tahu apakah φ beneran mengikuti dari Γ, yaitu benar di SETIAP struktur yang bikin Γ benar. Syaratnya cuma satu: dua relasi ini harus berimpit.",
+        "formula": "\\Gamma \\vDash \\varphi \\iff \\Gamma \\vdash \\varphi",
+        "likes": "289",
+        "reposts": "47"
+      },
+      {
+        "index": 4,
+        "text": "3/ Arah pertama: KESEHATAN. Kalau bisa diturunkan, pasti mengikuti. Mesinku gagal di sini: dari “ada perahu biru” dia nenun “semua perahu biru”. Sahabatku nunjuk dua perahu bapaknya di dermaga, satu biru satu putih. Selesai. Mesinku tak sehat.",
+        "formula": "|\\mathfrak{M}| = \\{1, 2\\}, \\; P^{\\mathfrak{M}} = \\{1\\}: \\quad \\mathfrak{M} \\vDash \\exists x\\,P(x), \\; \\mathfrak{M} \\nvDash \\forall x\\,P(x)",
+        "likes": "803",
+        "reposts": "211",
+        "reply": {
+          "handle": "@midu_murhum",
+          "displayName": "La Midu",
+          "time": "2 jam lalu",
+          "text": "Perahu putih itu namanya Sinar Laut ya, bukan “anggota 2”. Hormati perahu bapakku."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Arah kedua: KELENGKAPAN. Kalau mengikuti, pasti bisa diturunkan. Pas aku cabut pasak yang curang, aku ikut nyabut pasak “ada”. Mesinnya jadi jujur tapi PEMALU: nggak bisa nenun “ada perahu yang bayar retribusi” padahal jelas mengikuti.",
+        "formula": "\\forall x\\,(P(x) \\to Q(x)), \\; P(a) \\vDash \\exists x\\,Q(x)",
+        "likes": "455",
+        "reposts": "92"
+      },
+      {
+        "index": 6,
+        "text": "5/ Kata Pak Rahim, juru tera: dacin diuji DUA ARAH. Nggak boleh ngasih lebih (tak sehat), nggak boleh ngasih kurang (tak lengkap). Kesehatan gampang dibuktiin: cek tiap aturan satu-satu, induksi beres. Kelengkapan susah: harus jamin SEMUA akibat bisa diturunkan, padahal strukturnya bisa tak hingga.",
+        "likes": "517",
+        "reposts": "104",
+        "reply": {
+          "handle": "@juru_tera_rahim",
+          "displayName": "Pak Rahim",
+          "time": "1 jam lalu",
+          "text": "Dan yang memberi lebih itu yang paling dulu disingkirkan. Catat."
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Bagian favoritku. Γ disebut TAK KONSISTEN kalau bisa nurunin kontradiksi φ ∧ ¬φ. Dari kesehatan: yang tak konsisten nggak punya model. Dari kelengkapan: yang KONSISTEN PASTI punya model. Cuma karena nggak bisa nurunin kontradiksi, sebuah dunia DIJAMIN ada. Merinding.",
+        "formula": "\\Gamma \\text{ punya model} \\iff \\Gamma \\text{ konsisten}",
+        "likes": "964",
+        "reposts": "287",
+        "reply": {
+          "handle": "@nek_saria_tenun",
+          "displayName": "Nenek Saria",
+          "time": "50 menit lalu",
+          "text": "Nenek sudah bilang dari dulu. Aturan yang damai selalu punya kampungnya.",
+          "nestedReply": {
+            "handle": "@nur_bukitwolio",
+            "displayName": "Nur · Tera & Tenun",
+            "time": "45 menit lalu",
+            "text": "Iya Nek. Bedanya, buku ini membuktikannya, bukan cuma berkaba."
+          }
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Bentuk “konsisten ⇒ punya model” itu SETARA sama kelengkapan, dan itu yang nanti dibuktiin beneran. Caranya (bocoran, di luar naskah): bangun dunianya dari nama-nama di bahasa itu sendiri, kasih satu nama saksi buat tiap kalimat “ada”.",
+        "formula": "\\exists x\\,\\psi(x) \\to \\psi(c)",
+        "likes": "402",
+        "reposts": "76"
+      },
+      {
+        "index": 9,
+        "text": "8/ Bonus: dari dua teorema ini lahir KEKOMPAKAN dan LÖWENHEIM–SKOLEM. Akibatnya, bahasa orde pertama nggak bisa bilang “domainnya berhingga” atau “domainnya tak terbilang”. Sahabatku nyoba seharian nulis kalimat “perahu di Murhum berhingga”. Gagal, dan memang pasti gagal. Utas berikutnya: masuk bab sintaks beneran!",
+        "likes": "577",
+        "reposts": "131"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari Bukit Wolio.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Alat yang jujur tidak menciptakan kebenaran; ia hanya mengizinkan kita mengetahuinya tanpa menebak.",
+        "resonance": "Tujuan sistem derivasi adalah menentukan apakah $\\Gamma \\vDash \\varphi$; karena itu harus berlaku $\\Gamma \\vDash \\varphi \\iff \\Gamma \\vdash \\varphi$."
+      },
+      {
+        "number": "02",
+        "text": "Banyak tangan, satu kain: cara boleh berbeda, asal hasilnya sama.",
+        "resonance": "Semua sistem derivasi orde pertama mendefinisikan relasi keterturunan yang sama."
+      },
+      {
+        "number": "03",
+        "text": "Yang memberi lebih harus disingkirkan lebih dulu daripada yang memberi kurang.",
+        "resonance": "Kesehatan, $\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$, adalah syarat minimal bagi setiap sistem derivasi yang baik."
+      },
+      {
+        "number": "04",
+        "text": "Jujur belum tentu cukup; yang jujur juga harus sanggup.",
+        "resonance": "Sistem yang sehat bisa tetap terlalu lemah. Kelengkapan menuntut $\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi$."
+      },
+      {
+        "number": "05",
+        "text": "Satu penggugur cukup untuk menjatuhkan sebuah aturan; tak ada jumlah contoh yang cukup untuk menegakkannya.",
+        "resonance": "Ketidaksehatan ditunjukkan dengan satu derivasi dan satu struktur; kesehatan dibuktikan dengan induksi pada derivasi, bukan dengan mencoba."
+      },
+      {
+        "number": "06",
+        "text": "Periksa pasaknya, maka kau tahu seluruh kainnya.",
+        "resonance": "Kesehatan relatif mudah: premis sehat, dan setiap aturan mempertahankan kebenaran."
+      },
+      {
+        "number": "07",
+        "text": "Tidak menemukan pertentangan bukan sekadar kelegaan; itu jaminan bahwa sebuah dunia ada.",
+        "resonance": "Dari kelengkapan: setiap himpunan konsisten punya model. Bentuk ini setara dengan kelengkapan."
+      },
+      {
+        "number": "08",
+        "text": "Mengetahui batas sebuah bahasa juga sebuah pengetahuan.",
+        "resonance": "Kekompakan dan Löwenheim–Skolem menunjukkan bahwa logika orde pertama tak bisa menyatakan domain berhingga atau tak terbilang."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Anak Timbangan dan Pasak Kayu",
+    "subtitle": "Catatan batin seorang juru tera di Baubau, dari pagi tera ulang di pasar Murhum sampai malam Pekan Sains Keraton di atas baluara",
+    "paragraphs": [
+      "Koper ini makin berat tiap tahun atau aku yang makin tua, satu kilo, dua kilo, lima kilo, anak timbangan kuningan yang tak pernah bohong, dibungkus flanel seperti bayi, dan anak magang ini, Nur, cucunya Wa Saria si penenun, mencatat semuanya dengan tulisan yang rapi sekali, dacin pertama pagi ini memberi lebih, satu kilo jadi satu seperempat, pedagangnya tersipu, selalu tersipu, padahal pembelinya yang rugi, dan aku bilang lagi kalimat yang sudah dua puluh tahun kuucapkan, dacin yang memberi lebih harus disingkirkan dulu, baru kita bicara yang lain, lalu dacin ibu kasuami yang batangnya pendek, jujur tapi tak sampai, lima kilo tak sanggup ia tunjukkan, stiker kuning, bukan stiker tera, dan Nur bertanya apakah itu sama dengan mesinnya yang pemalu, mesin apa, mesin tenun katanya, mesin yang menenun bukti, anak sekarang menenun bukti dengan servo, dulu neneknya menenun kampua dengan pinggang.",
+      "Sore tadi aku naik ke ruang klubnya dan memeriksa pasak-pasaknya satu per satu seperti memeriksa anak timbangan, pasak ini menenun dan dari dua baris, kalau dua barisnya benar apa barunya benar, benar, pasak berikutnya, pasak yang menenun ada dari sebuah nama, kalau Sinar Laut membayar apakah ada yang membayar, pasti, dan begitu terus sampai habis, dan aku sadar ini memang cara menera mesin, bukan dengan seribu pesanan, karena pesanan tak ada habisnya, tapi dengan memastikan setiap langkah membawa kebenaran, maka setiap kain yang lahir dari langkah-langkah itu jujur, sepanjang apa pun, lalu anak La Midu itu bertanya dari jendela bagaimana kau tahu mesinmu sanggup menenun semua yang benar, dan aku diam, karena itu bukan pertanyaan tera, itu pertanyaan yang lebih besar, semua pelabuhan yang mungkin, perahu yang tak habis-habis, dan Nur bilang ada teoremanya, buktinya panjang, dan aku percaya karena wajahnya seperti wajahku dulu waktu pertama kali menera dacin raksasa di gudang kopra.",
+      "Malam ini di atas baluara angin selat dingin dan tenda-tenda sudah dilipat, mesin itu lolos di depan juri, jawaban Nur tadi masih kuingat, setiap pasaknya sudah ditera, Pak, itu kesehatan, dan yang satu lagi, kelengkapan, ada teoremanya, dan aku mengangkat jempol dari barisan penonton seperti orang tua yang bangga, lalu Wa Saria bercerita bahwa semalam ia mengkabakan padang di bawah purnama tempat setiap aturan yang damai mendapat pulaunya sendiri, dan cucunya bilang kaba itu benar, ada di buku, konsisten berarti punya model, aku tak paham kata-katanya, tapi aku paham rasanya, karena di pasar pun begitu, perjanjian dagang yang saling bertentangan tak pernah bisa dijalankan di pelabuhan mana pun, dan yang tidak bertentangan selalu menemukan pelabuhannya, dan di bawah sana lampu-lampu perahu di selat berkelip seperti pulau-pulau kecil dalam kaba itu, satu-satu, dan aku berpikir, mungkin tugasku selama dua puluh tahun memang sama dengan tugas buku anak itu, memastikan alat tidak memberi lebih dan tidak memberi kurang, supaya orang bisa tahu yang benar tanpa harus menebak."
+    ]
+  },
+  "song": {
+    "title": "Pas di Kedua Arah",
+    "artist": "Sanggar Gambus Pantai Kamali",
+    "album": "Almanak Pengantar Orde Pertama · Lagu Kesembilan",
+    "tempo": "88 BPM · Irama gambus pesisir",
+    "keySignature": "D Minor",
+    "coverImage": "/images/sekilas-kesehatan-dan-kelengkapan/lagu-cover.webp",
+    "gradientFrom": "#1F3A4A",
+    "gradientTo": "#C9963A",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di pasar Murhum dacin bergantung,",
+          "Bandul digeser pelan ke ujung,",
+          "Kalau memberi lebih dari yang ada,",
+          "Pembeli rugi tak tahu sebabnya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pas, pas, pas, tak lebih tak kurang,",
+          "Batang mendatar, hati pun tenang,",
+          "Yang diturunkan pasti mengikuti,",
+          "Yang mengikuti pasti dinanti."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Mesin kampua menenun baris,",
+          "Pasak demi pasak, rapi dan habis,",
+          "Periksa pasaknya satu per satu,",
+          "Seluruh kain jujur selalu."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Aturan menyuruh sekaligus melarang,",
+          "Tak satu pelabuhan sanggup memegang,",
+          "Aturan damai dilempar ke padang,",
+          "Bangkitlah dunia di bulan terang."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Semua pelabuhan, sebesar apa pun,",
+          "Tak satu tabel sanggup menampung,",
+          "Namun kain berhingga tetap sampai,",
+          "Tiap yang benar ada tenunnya, usai."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Dacin di baluara ditera bersama,", "Pas di kedua arah, selamanya."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama gambus pesisir, dengan petikan gambus, tabuhan rebana, dan sesekali gong kecil, seperti yang terdengar di acara-acara keluarga di pesisir Buton. Bait 1 dinyanyikan pelan, hampir bercerita, seperti juru tera yang menggeser bandul dacin sedikit demi sedikit. Reff dinyanyikan bersama, dengan dua ketukan rebana yang selalu seimbang di kiri dan kanan, seperti batang dacin yang mendatar: satu ketukan untuk tak memberi lebih, satu untuk tak memberi kurang. Bait 2 memakai petikan gambus yang berulang rapat seperti sisir tenun yang dirapatkan baris demi baris. Bait 3 turun ke nada rendah pada kalimat tentang aturan yang bertentangan, lalu naik terang pada dunia yang bangkit di padang. Bridge dibiarkan menggantung, tanpa rebana, untuk kesulitan memeriksa semua pelabuhan, lalu ditutup dengan satu pukulan gong ketika kain berhingga tetap sampai. Outro kembali ke gambus sendirian dan berhenti tepat di nada dasar, pas, tidak lebih dan tidak kurang."
+  },
+  "guidedImagery": {
+    "title": "Menera Dacin di Atas Bukit Wolio",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari dermaga Pelabuhan Murhum ke atas Bukit Wolio, ke dinding Benteng Keraton Buton, dan merasakan bagaimana sebuah alat bisa jujur ke dua arah, dan bagaimana aturan yang damai selalu menemukan dunianya.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pagi di Kaki Bukit",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di dermaga Pelabuhan Murhum pada pagi hari. Perahu-perahu ikan bercat biru dan merah bergoyang pelan, bau laut dan asap kukusan kasuami bercampur di udara. Di atasmu, Bukit Wolio menjulang, dan dinding batu benteng melingkari puncaknya seperti kalung kapur yang memutih ditimpa matahari. Mulailah berjalan menanjak, langkah demi langkah.",
+        "sensoryCue": "Rasakan papan dermaga yang lembap di bawah kakimu dan angin selat di pipimu.",
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: apakah yang bisa diturunkan sama persis dengan yang sungguh mengikuti?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dacin yang Mendatar",
+        "durationSeconds": 35,
+        "prompt": "Di sebuah lapak, sebuah dacin kayu tergantung. Bayangkan tanganmu mengaitkan anak timbangan kuningan yang beratnya pasti, lalu menggeser bandul pelan-pelan sampai batangnya mendatar sempurna. Perhatikan angkanya. Tidak lebih. Tidak kurang. Rasakan kepuasan kecil ketika batang itu diam tepat di tengah.",
+        "sensoryCue": "Alat yang jujur tak memberi lebih dan tak memberi kurang.",
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/section-dacin.webp",
+        "conceptAnchor": "Kesehatan dan kelengkapan: $\\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Kain yang Berujung",
+        "durationSeconds": 40,
+        "prompt": "Masuklah ke sebuah ruang kecil di dalam benteng, tempat sebuah mesin tenun berangka kayu jati sedang bekerja. Dengarkan detak sisir bambunya, satu baris, satu baris lagi. Setiap baris hanya ditenun bila pasak aturannya mengizinkan. Bayangkan kau memeriksa setiap pasak itu, satu per satu, dan merasakan setiap pasak membawa kebenaran ke baris berikutnya. Kainnya kecil dan selesai. Kau bisa memeriksanya sampai ujung.",
+        "sensoryCue": "Derivasi berhingga, dan setiap langkahnya bisa diperiksa.",
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/section-tenun.webp",
+        "conceptAnchor": "Derivasi selalu berhingga; kesehatan dibuktikan dengan induksi pada derivasi"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Padang di Bawah Purnama",
+        "durationSeconds": 40,
+        "prompt": "Malam turun. Naiklah ke atas baluara dan pandanglah selat di bawah purnama. Bayangkan air selat perlahan berubah menjadi padang luas yang penuh makhluk. Lemparkan seikat aturan yang tak pernah bertentangan ke padang itu, dan saksikan sebuah pulau kecil bangkit bercahaya, tempat semua makhluk hidup persis menurut aturanmu. Lemparkan aturan yang menyuruh dan melarang hal yang sama, dan padang itu tetap gelap.",
+        "sensoryCue": "Tak ada pertentangan, maka ada dunia.",
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/section-dataran.webp",
+        "conceptAnchor": "Himpunan konsisten punya model; himpunan tak konsisten tidak"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Lampu-Lampu di Selat",
+        "durationSeconds": 40,
+        "prompt": "Padang itu kembali menjadi selat. Lampu-lampu perahu berkelip di kejauhan, satu-satu, seperti pulau-pulau kecil dalam kaba. Tarik napas panjang. Kau tahu kini bahwa tulisan yang berhingga bisa setia pada kebenaran yang tak berhingga, dan bahwa bahasa yang kau pakai punya batas yang bisa kau kenali dengan pasti. Biarkan rasa tenang itu tinggal, lalu buka matamu perlahan.",
+        "sensoryCue": "Alat yang pas di kedua arah membuat kita berani mengetahui.",
+        "image": "/images/sekilas-kesehatan-dan-kelengkapan/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Akibat kesehatan dan kelengkapan: kekompakan dan Löwenheim–Skolem"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang kesehatan dan kelengkapan logika orde pertama: dari apa itu sistem derivasi, arti $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\vDash \\varphi$, dan mengapa keduanya harus berimpit, sampai ketakkonsistenan, hubungan konsisten dengan punya model, jebakan yang sering muncul, kekompakan dan Löwenheim–Skolem, sejarah, latihan, dan apa yang menunggu di bab-bab berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu sistem derivasi?",
+        "answer": "Sistem derivasi adalah sekumpulan aturan yang menetapkan dengan tepat bentuk derivasi yang sah. Kita katakan $\\Gamma$ menurunkan $\\varphi$, ditulis $\\Gamma \\vdash \\varphi$, bila ada derivasi semacam itu dari premis di $\\Gamma$ yang berakhir pada $\\varphi$. Derivasi selalu berupa susunan simbol yang berhingga, misalnya daftar kalimat atau pohon.",
+        "formula": "\\Gamma \\vdash \\varphi"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Ada berapa sistem derivasi untuk logika orde pertama?",
+        "answer": "Banyak. Di Tahap ini akan dipelajari empat: kalkulus sekuen, deduksi alami, tablo, dan derivasi aksiomatik. Naskah menegaskan bahwa semuanya mendefinisikan relasi keterturunan yang sama di antara kalimat-kalimat, walaupun bentuk derivasinya berbeda."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu kesehatan?",
+        "answer": "Kesehatan (soundness) adalah sifat bahwa bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$: apa pun yang bisa diturunkan sungguh mengikuti. Sistem yang tidak sehat terlalu kuat, membuktikan terlalu banyak. Kesehatan adalah syarat minimal bagi setiap sistem derivasi yang baik.",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu kelengkapan?",
+        "answer": "Kelengkapan (completeness) adalah sifat bahwa bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$: setiap konsekuensi semantik bisa diturunkan. Sistem yang tidak lengkap terlalu lemah, tidak membuktikan cukup banyak.",
+        "formula": "\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa arti tak konsisten dan konsisten?",
+        "answer": "Himpunan kalimat $\\Gamma$ tak konsisten bila menurunkan sebuah kontradiksi, seperti $\\varphi \\land \\lnot \\varphi$. Bila tidak, $\\Gamma$ konsisten. Ini gagasan tentang derivasi, bukan tentang struktur.",
+        "formula": "\\Gamma \\vdash \\varphi \\land \\lnot \\varphi"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\vdash$ dan $\\vDash$?",
+        "answer": "$\\Gamma \\vdash \\varphi$ berarti ada derivasi $\\varphi$ dari $\\Gamma$; ia berbicara tentang tulisan dan aturan. $\\Gamma \\vDash \\varphi$ berarti setiap struktur yang memenuhi semua kalimat di $\\Gamma$ juga memenuhi $\\varphi$; ia berbicara tentang makna. Kesehatan dan kelengkapan bersama-sama menyatakan bahwa keduanya berimpit.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\Gamma \\nvdash \\varphi$ dan $\\Gamma \\nvDash \\varphi$?",
+        "answer": "Garis miring berarti tidak. $\\Gamma \\nvdash \\varphi$: tak ada derivasi $\\varphi$ dari $\\Gamma$. $\\Gamma \\nvDash \\varphi$: ada setidaknya satu struktur yang memenuhi $\\Gamma$ tetapi tidak memenuhi $\\varphi$. Sistem tak sehat bila ada $\\Gamma, \\varphi$ dengan $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\nvDash \\varphi$; tak lengkap bila ada $\\Gamma, \\varphi$ dengan $\\Gamma \\vDash \\varphi$ dan $\\Gamma \\nvdash \\varphi$."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa kontradiksinya ditulis $\\varphi \\land \\lnot \\varphi$? Apakah harus bentuk itu?",
+        "answer": "Naskah memakai $\\varphi \\land \\lnot \\varphi$ sebagai contoh kontradiksi. Di bab-bab sistem derivasi, ketakkonsistenan biasanya dirumuskan dengan konstanta $\\bot$: $\\Gamma \\vdash \\bot$. Di sistem-sistem yang akan kita pelajari, keduanya setara: bila salah satu bisa diturunkan, yang lain juga.",
+        "formula": "\\Gamma \\vdash \\varphi \\land \\lnot \\varphi \\iff \\Gamma \\vdash \\bot"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Bukankah sistem yang tak menurunkan apa pun selain premisnya pasti baik, karena tak pernah salah?",
+        "answer": "Sistem itu memang sehat, tetapi sangat tidak lengkap. Ia ibarat dacin yang selalu menunjuk nol: tak pernah memberi lebih, tetapi tak berguna. Sistem yang baik harus pas di kedua arah."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Kalau sebuah sistem sudah menurunkan banyak akibat yang benar, bukankah itu bukti bahwa ia sehat?",
+        "answer": "Tidak. Sebanyak apa pun contoh yang benar tidak menjamin kesehatan, karena mungkin ada satu derivasi yang salah. Kesehatan dibuktikan dengan induksi pada struktur derivasi: periksa bahwa titik awal sehat dan setiap aturan mempertahankan kebenaran. Sebaliknya, ketidaksehatan cukup ditunjukkan dengan satu derivasi dan satu struktur penggugur."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah “tak konsisten” sama dengan “tak terpenuhkan”?",
+        "answer": "Definisinya berbeda. Tak konsisten didefinisikan lewat derivasi: $\\Gamma$ menurunkan kontradiksi. Tak terpenuhkan didefinisikan lewat struktur: tak ada struktur yang memenuhi $\\Gamma$. Kesehatan menjamin yang tak konsisten tak terpenuhkan; kelengkapan menjamin yang tak terpenuhkan tak konsisten. Jadi untuk sistem yang sehat dan lengkap keduanya berimpit, tetapi itu sebuah teorema, bukan definisi."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Kalau aku belum menemukan derivasi kontradiksi dari $\\Gamma$, apakah $\\Gamma$ pasti konsisten?",
+        "answer": "Belum tentu. Konsisten berarti tak ada derivasi kontradiksi sama sekali, bukan bahwa kamu belum menemukannya. Cara yang lebih andal untuk menunjukkan konsistensi adalah menemukan satu model: menurut kesehatan, himpunan yang punya model pasti konsisten."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Mengapa dacin dipakai sebagai analogi?",
+        "answer": "Berat barang sudah ada sebelum dacin dibuat, seperti konsekuensi semantik yang ditentukan oleh struktur. Dacin adalah alat untuk mengetahuinya, seperti sistem derivasi. Dacin yang memberi lebih adalah sistem yang tak sehat; dacin berbatang pendek yang tak sanggup menimbang barang berat adalah sistem yang tak lengkap. Juru tera menguji dacin dari dua arah, sebagaimana logika menuntut kesehatan dan kelengkapan."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa yang digambarkan kaba padang di bawah purnama dalam cerita?",
+        "answer": "Kaba Nenek Saria menggambarkan hasil bahwa setiap himpunan konsisten punya model: setiap ikat aturan yang tak pernah menghasilkan “boleh sekaligus tidak boleh” mendapat sebuah pulau tempat semua makhluk hidup menurut aturan itu. Kabanya khayal; teoremanya nyata, dan akan dibuktikan di bab Teorema Kelengkapan Orde Pertama."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa kesehatan mudah tetapi kelengkapan sulit?",
+        "answer": "Untuk kesehatan, kita mulai dari derivasi yang sudah ada, benda berhingga yang didefinisikan secara induktif, lalu memeriksanya dengan induksi. Untuk kelengkapan, kita mulai dari pernyataan tentang semua struktur dan harus menghasilkan derivasi yang belum ada. Pengayaan di luar naskah: di orde pertama, struktur bisa punya domain tak hingga, sehingga tak ada tabel kebenaran untuk memeriksa semuanya, dan sejak 1936 diketahui bahwa validitas orde pertama tak bisa diputuskan secara mekanis."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa “setiap himpunan konsisten punya model” setara dengan kelengkapan?",
+        "answer": "Dari kelengkapan: bila $\\Gamma$ tak punya model, maka $\\Gamma \\vDash \\varphi \\land \\lnot \\varphi$ dengan hampa, jadi $\\Gamma \\vdash \\varphi \\land \\lnot \\varphi$, dan $\\Gamma$ tak konsisten. Sebaliknya, sebagai pengayaan: bila $\\Gamma \\vDash \\varphi$, maka $\\Gamma \\cup \\{\\lnot \\varphi\\}$ tak punya model, jadi tak konsisten, dan dalam sistem-sistem yang akan kita pelajari itu berarti $\\Gamma \\vdash \\varphi$.",
+        "formula": "\\Gamma \\cup \\{\\lnot \\varphi\\} \\text{ tak konsisten} \\iff \\Gamma \\vdash \\varphi"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana model bagi himpunan yang konsisten dibangun?",
+        "answer": "Pengayaan di luar naskah, bocoran bab Teorema Kelengkapan Orde Pertama. Gagasan Leon Henkin: tambahkan sebuah konstanta baru sebagai saksi untuk setiap kalimat $\\exists x\\,\\psi(x)$, perluas himpunannya agar tetap konsisten dan memutuskan setiap kalimat, lalu bangun struktur yang domainnya terdiri atas term-term tertutup bahasa itu.",
+        "formula": "\\exists x\\,\\psi(x) \\to \\psi(c)"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apa itu teorema kekompakan dan Löwenheim–Skolem, dan apa hubungannya dengan topik ini?",
+        "answer": "Naskah menyebut keduanya sebagai akibat penting dari kesehatan dan kelengkapan. Bunyinya, sebagai pengayaan: himpunan kalimat punya model jika dan hanya jika setiap himpunan bagiannya yang berhingga punya model (kekompakan); dan setiap himpunan konsisten punya model yang domainnya terbilang (Löwenheim–Skolem, dalam bentuk yang dipakai naskah). Akibatnya, logika orde pertama tak bisa menyatakan bahwa domain berhingga, atau bahwa domain tak terbilang."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Siapa yang pertama kali membuktikan kelengkapan logika orde pertama?",
+        "answer": "Pengayaan sejarah di luar naskah. Hilbert dan Ackermann mengajukan pertanyaannya dalam buku tahun 1928. Kurt Gödel membuktikannya dalam disertasinya tahun 1929, yang terbit tahun 1930. Leon Henkin memberi bukti baru pada tahun 1949, dan cara Henkin itulah yang dipakai naskah ini. Naskah sendiri hanya mencatat bahwa semua ini butuh waktu lama untuk dibenahi."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Latihan: sistem dengan aturan “dari $P(a)$ turunkan $\\forall x\\,P(x)$” sehat atau tidak?",
+        "answer": "Tidak sehat. Ambil struktur dengan domain $\\{1, 2\\}$, $a^{\\mathfrak{M}} = 1$, dan $P^{\\mathfrak{M}} = \\{1\\}$. Maka $\\mathfrak{M} \\vDash P(a)$ tetapi $\\mathfrak{M} \\nvDash \\forall x\\,P(x)$. Jadi $P(a) \\nvDash \\forall x\\,P(x)$, padahal sistem itu menurunkannya. Perhatikan bahwa di sistem yang benar, aturan untuk $\\forall$ hanya boleh dipakai bila konstanta yang diganti tidak muncul di premis, justru untuk mencegah kesalahan ini.",
+        "formula": "|\\mathfrak{M}| = \\{1, 2\\}, \\; a^{\\mathfrak{M}} = 1, \\; P^{\\mathfrak{M}} = \\{1\\}"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang kesehatan dan kelengkapan, bagian penutup bab pengantar logika orde pertama: sistem derivasi yang semuanya mendefinisikan relasi keterturunan yang sama, derivasi sebagai susunan simbol yang berhingga, tuntutan bahwa $\\Gamma \\vDash \\varphi$ jika dan hanya jika $\\Gamma \\vdash \\varphi$, definisi kesehatan dan kelengkapan, ketakkonsistenan dan hubungannya dengan adanya model, akibat berupa teorema kekompakan dan Löwenheim–Skolem, serta catatan tentang sejarah dan manfaatnya. Kata kalimat dalam naskah berarti kalimat orde pertama, dan formula yang dalam naskah ditulis dengan huruf seperti A di sini ditulis $\\varphi$. Sesudahnya ada catatan tambahan yang ditandai: empat kemungkinan, contoh sistem yang tak sehat dan yang tak lengkap, sketsa bukti, apa yang baru di orde pertama, bocoran tentang saksi Henkin, sejarah, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Kesehatan dan Kelengkapan",
+        "body": "Kita juga akan memperkenalkan sistem derivasi untuk logika orde pertama. Ada banyak sistem derivasi yang telah dikembangkan para ahli logika, tetapi semuanya mendefinisikan relasi keterturunan yang sama di antara kalimat-kalimat. Kita katakan bahwa $\\Gamma$ menurunkan $\\varphi$, $\\Gamma \\vdash \\varphi$, bila ada sebuah derivasi dari jenis tertentu yang didefinisikan dengan tepat. Derivasi selalu berupa susunan simbol yang berhingga: barangkali sebuah daftar kalimat, atau struktur yang lebih rumit. Tujuan sistem derivasi adalah menyediakan alat untuk menentukan apakah sebuah kalimat diakibatkan oleh suatu himpunan $\\Gamma$. Supaya bisa melayani tujuan itu, haruslah benar bahwa $\\Gamma \\vDash \\varphi$ jika, dan hanya jika, $\\Gamma \\vdash \\varphi$.",
+        "formula": "\\Gamma \\vDash \\varphi \\iff \\Gamma \\vdash \\varphi"
+      },
+      {
+        "kind": "explain",
+        "title": "Terlalu Kuat dan Terlalu Lemah",
+        "body": "Bila $\\Gamma \\vdash \\varphi$ tetapi tidak $\\Gamma \\vDash \\varphi$, sistem derivasi kita akan terlalu kuat, membuktikan terlalu banyak. Sifat bahwa bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$ disebut kesehatan (soundness), dan itu adalah syarat minimal bagi setiap sistem derivasi yang baik. Di sisi lain, bila $\\Gamma \\vDash \\varphi$ tetapi tidak $\\Gamma \\vdash \\varphi$, maka sistem derivasi kita terlalu lemah, tidak membuktikan cukup banyak. Sifat bahwa bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$ disebut kelengkapan (completeness). Kesehatan biasanya relatif mudah dibuktikan (dengan induksi pada struktur derivasi, yang didefinisikan secara induktif). Kelengkapan lebih sulit dibuktikan."
+      },
+      {
+        "kind": "defn",
+        "title": "Kesehatan",
+        "body": "Sebuah sistem derivasi sehat bila untuk setiap himpunan kalimat $\\Gamma$ dan setiap kalimat $\\varphi$: bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi"
+      },
+      {
+        "kind": "defn",
+        "title": "Kelengkapan",
+        "body": "Sebuah sistem derivasi lengkap bila untuk setiap himpunan kalimat $\\Gamma$ dan setiap kalimat $\\varphi$: bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$.",
+        "formula": "\\Gamma \\vDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi"
+      },
+      {
+        "kind": "explain",
+        "title": "Konsisten dan Punya Model",
+        "body": "Kesehatan dan kelengkapan memiliki sejumlah akibat penting. Bila sebuah himpunan kalimat $\\Gamma$ menurunkan sebuah kontradiksi (seperti $\\varphi \\land \\lnot \\varphi$), $\\Gamma$ disebut tak konsisten. $\\Gamma$ yang tak konsisten tidak bisa punya model; ia tak terpenuhkan. Dari kelengkapan, kebalikannya mengikuti: setiap $\\Gamma$ yang tidak tak konsisten, atau, seperti yang akan kita katakan, konsisten, punya model. Bahkan, ini setara dengan kelengkapan, dan inilah bentuk kelengkapan yang akan benar-benar kita buktikan. Ini hasil yang dalam dan barangkali mengejutkan: hanya karena kamu tidak bisa membuktikan $\\varphi \\land \\lnot \\varphi$ dari $\\Gamma$, terjaminlah bahwa ada sebuah struktur yang persis seperti yang digambarkan $\\Gamma$. Jadi kelengkapan memberi jawaban atas pertanyaan: himpunan kalimat mana yang punya model? Jawaban: semua dan hanya himpunan yang konsisten."
+      },
+      {
+        "kind": "defn",
+        "title": "Tak Konsisten dan Konsisten",
+        "body": "Himpunan kalimat $\\Gamma$ tak konsisten bila $\\Gamma$ menurunkan sebuah kontradiksi, seperti $\\varphi \\land \\lnot \\varphi$. $\\Gamma$ konsisten bila ia tidak tak konsisten.",
+        "formula": "\\Gamma \\text{ tak konsisten} \\iff \\Gamma \\vdash \\varphi \\land \\lnot \\varphi \\text{ untuk suatu } \\varphi"
+      },
+      {
+        "kind": "explain",
+        "title": "Kekompakan dan Löwenheim–Skolem",
+        "body": "Teorema kesehatan dan kelengkapan memiliki dua akibat penting: teorema kekompakan dan teorema Löwenheim–Skolem. Keduanya hasil penting dalam teori model, dan bisa dipakai untuk menetapkan banyak hasil yang menarik. Dua di antaranya sudah kita sebut: logika orde pertama tidak bisa menyatakan bahwa domain sebuah struktur berhingga, atau bahwa domain itu tak terbilang."
+      },
+      {
+        "kind": "explain",
+        "title": "Jalan yang Panjang, Rincian yang Berbuah",
+        "body": "Secara historis, semua ini, yaitu bagaimana mendefinisikan sintaks dan semantik logika orde pertama, bagaimana mendefinisikan sistem derivasi yang baik, bagaimana membuktikan bahwa sistem itu sehat dan lengkap, dan kejelasan tentang apa yang bisa dan tak bisa diungkapkan dalam bahasa orde pertama, butuh waktu lama untuk ditemukan dan dibenahi. Kini kita tahu caranya, tetapi menelusuri semua rinciannya masih bisa membingungkan dan melelahkan. Namun hal itu juga penting, karena metode yang dikembangkan di sini untuk bahasa formal logika orde pertama diterapkan di mana-mana dalam logika, ilmu komputer, dan linguistik. Jadi menelusuri rinciannya akan terbayar dalam jangka panjang."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Empat Kemungkinan",
+        "body": "Untuk setiap $\\Gamma$ dan $\\varphi$, bisa saja $\\Gamma \\vdash \\varphi$ atau tidak, dan bisa saja $\\Gamma \\vDash \\varphi$ atau tidak. Dari empat kombinasi, dua aman: keduanya berlaku, atau keduanya tidak. Kombinasi $\\Gamma \\vdash \\varphi$ tanpa $\\Gamma \\vDash \\varphi$ adalah kegagalan kesehatan. Kombinasi $\\Gamma \\vDash \\varphi$ tanpa $\\Gamma \\vdash \\varphi$ adalah kegagalan kelengkapan. Sistem yang sehat dan lengkap tak pernah jatuh ke dua kombinasi yang terakhir.",
+        "formula": "\\begin{array}{c|cc} & \\vDash & \\nvDash \\\\ \\hline \\vdash & \\text{aman} & \\text{tak sehat} \\\\ \\nvdash & \\text{tak lengkap} & \\text{aman} \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Sistem yang Tak Sehat",
+        "body": "Contoh di luar naskah. Bila sebuah sistem punya aturan “dari $\\exists x\\,P(x)$ turunkan $\\forall x\\,P(x)$”, maka $\\exists x\\,P(x) \\vdash \\forall x\\,P(x)$. Struktur dengan domain $\\{1, 2\\}$ dan $P^{\\mathfrak{M}} = \\{1\\}$ memenuhi $\\exists x\\,P(x)$ tetapi tidak memenuhi $\\forall x\\,P(x)$, jadi $\\exists x\\,P(x) \\nvDash \\forall x\\,P(x)$. Sistem itu tidak sehat. Satu derivasi dan satu struktur penggugur sudah cukup.",
+        "formula": "|\\mathfrak{M}| = \\{1, 2\\}, \\; P^{\\mathfrak{M}} = \\{1\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Sistem yang Tak Lengkap",
+        "body": "Contoh di luar naskah. Setiap struktur yang memenuhi $\\forall x\\,(P(x) \\to Q(x))$ dan $P(a)$ menempatkan $a^{\\mathfrak{M}}$ di $Q^{\\mathfrak{M}}$, jadi memenuhi $\\exists x\\,Q(x)$. Bila sebuah sistem mewajibkan setiap baris berupa premis atau hasil aturan, dan tak satu aturan pun menghasilkan kalimat berbentuk $\\exists x\\,\\psi$, sistem itu tak bisa menurunkan $\\exists x\\,Q(x)$ dari kedua premis tadi. Sistem itu mungkin sehat, tetapi tidak lengkap.",
+        "formula": "\\forall x\\,(P(x) \\to Q(x)), \\; P(a) \\vDash \\exists x\\,Q(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Kesehatan Dibuktikan dengan Induksi",
+        "body": "Derivasi didefinisikan secara induktif: derivasi paling sederhana hanya berisi premis atau aksioma, dan derivasi yang lebih besar dibangun dari yang lebih kecil dengan menerapkan satu aturan. Karena itu, untuk menunjukkan bahwa kesimpulan setiap derivasi dari $\\Gamma$ benar di setiap struktur yang memenuhi $\\Gamma$, cukup diperiksa bahwa premis dan aksioma memenuhi syarat itu, dan bahwa setiap aturan mempertahankannya. Di orde pertama, aturan untuk $\\forall$ dan $\\exists$ memerlukan pemeriksaan tambahan, misalnya syarat bahwa konstanta yang diganti tidak muncul di premis."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Arah Antara Konsisten dan Punya Model",
+        "body": "Sketsa bukti untuk pernyataan naskah. Dari kesehatan: bila $\\Gamma \\vdash \\varphi \\land \\lnot \\varphi$, maka $\\Gamma \\vDash \\varphi \\land \\lnot \\varphi$; model $\\Gamma$ akan memenuhi $\\varphi$ dan sekaligus tidak, jadi tak ada model. Dari kelengkapan: bila $\\Gamma$ tak punya model, maka $\\Gamma \\vDash \\varphi \\land \\lnot \\varphi$ dengan hampa, jadi $\\Gamma \\vdash \\varphi \\land \\lnot \\varphi$. Untuk kesetaraan dengan kelengkapan, arah sebaliknya memakai sifat sistem derivasi yang dibuktikan di bab-bab berikutnya: $\\Gamma \\cup \\{\\lnot \\varphi\\}$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$. Bila setiap himpunan konsisten punya model dan $\\Gamma \\vDash \\varphi$, maka $\\Gamma \\cup \\{\\lnot \\varphi\\}$ tak punya model, jadi tak konsisten, jadi $\\Gamma \\vdash \\varphi$.",
+        "formula": "\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\cup \\{\\lnot \\varphi\\} \\text{ tak punya model} \\Rightarrow \\Gamma \\cup \\{\\lnot \\varphi\\} \\text{ tak konsisten} \\Rightarrow \\Gamma \\vdash \\varphi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Apa yang Baru di Orde Pertama",
+        "body": "Di logika proposisional, $\\vDash$ bisa diperiksa dengan tabel kebenaran karena setiap formula hanya memuat berhingga banyak variabel. Di orde pertama, $\\Gamma \\vDash \\varphi$ berbicara tentang semua struktur, banyak di antaranya dengan domain tak hingga. Alonzo Church dan Alan Turing membuktikan pada tahun 1936 bahwa tak ada prosedur mekanis yang selalu memutuskan apakah sebuah kalimat orde pertama valid. Kelengkapan tetap menjamin bahwa setiap kalimat valid punya derivasi berhingga, sehingga semua kalimat valid bisa didaftar satu per satu, walaupun tak bisa diputuskan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Saksi untuk Setiap “Ada”",
+        "body": "Bocoran bab Teorema Kelengkapan Orde Pertama. Untuk membangun model bagi himpunan konsisten, naskah mengikuti gagasan Leon Henkin: untuk setiap kalimat $\\exists x\\,\\psi(x)$ ditambahkan konstanta baru $c$ dan kalimat $\\exists x\\,\\psi(x) \\to \\psi(c)$, himpunannya diperluas sehingga tetap konsisten dan memuat setiap kalimat atau negasinya, lalu dibangun struktur yang domainnya term-term tertutup. Kebutuhan akan saksi inilah yang tidak ada di logika proposisional, tempat model cukup berupa valuasi.",
+        "formula": "\\exists x\\,\\psi(x) \\to \\psi(c)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Bunyi Kekompakan dan Löwenheim–Skolem",
+        "body": "Kekompakan: himpunan kalimat $\\Gamma$ punya model jika dan hanya jika setiap himpunan bagian $\\Gamma_0 \\subseteq \\Gamma$ yang berhingga punya model. Löwenheim–Skolem, dalam bentuk yang dipakai naskah: setiap himpunan kalimat yang konsisten punya model yang domainnya terbilang. Dari kekompakan: bila sebuah himpunan kalimat benar di struktur berhingga sebesar apa pun, ia juga benar di sebuah struktur tak hingga, jadi “domain berhingga” tak bisa diungkapkan. Dari Löwenheim–Skolem: himpunan kalimat yang punya model tak terbilang juga punya model terbilang, jadi “domain tak terbilang” tak bisa diungkapkan.",
+        "formula": "\\Gamma \\text{ punya model} \\iff \\forall \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga}, \\; \\Gamma_0 \\text{ punya model}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan Sejarah: Dari Frege sampai Henkin",
+        "body": "Frege menyusun bahasa logika dengan kuantor pada tahun 1879. Löwenheim membuktikan bentuk awal teorema Löwenheim–Skolem pada tahun 1915, dan Skolem menyempurnakannya sekitar tahun 1920. Hilbert dan Ackermann, dalam buku tahun 1928, bertanya apakah sistem aksioma logika orde pertama mereka lengkap. Gödel menjawab ya dalam disertasi tahun 1929, terbit tahun 1930, dan dari situ pula lahir teorema kekompakan untuk bahasa terbilang. Tarski merumuskan definisi kebenaran yang cermat pada tahun 1930-an, dan Henkin memberi bukti kelengkapan yang baru pada tahun 1949."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Menangkap Aturan Curang",
+        "body": "Sebuah sistem punya aturan: dari $P(a)$ turunkan $\\forall x\\,P(x)$. Tunjukkan dengan sebuah struktur bahwa sistem itu tidak sehat. Petunjuk: cari struktur yang memenuhi $P(a)$ tetapi tidak memenuhi $\\forall x\\,P(x)$, misalnya domain $\\{1, 2\\}$ dengan $a^{\\mathfrak{M}} = 1$ dan $P^{\\mathfrak{M}} = \\{1\\}$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Tak Punya Model",
+        "body": "Tunjukkan bahwa $\\{\\forall x\\,(P(x) \\to Q(x)), P(a), \\lnot Q(a)\\}$ tak punya model. Lalu jelaskan, dengan kelengkapan, mengapa himpunan itu tak konsisten. Petunjuk: model mana pun harus menempatkan $a^{\\mathfrak{M}}$ di $Q^{\\mathfrak{M}}$ dan sekaligus di luarnya."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Menunjukkan Konsistensi dengan Model",
+        "body": "Tunjukkan bahwa $\\{\\forall x\\,\\exists y\\,R(x, y), \\lnot R(a, a)\\}$ konsisten. Petunjuk: menurut kesehatan, cukup temukan satu model, misalnya domain $\\{1, 2\\}$, $a^{\\mathfrak{M}} = 1$, dan $R^{\\mathfrak{M}} = \\{\\langle 1, 2 \\rangle, \\langle 2, 1 \\rangle\\}$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Dacin, Kampua, dan Padang di Bukit Wolio",
+        "body": "Mesin Kampua klub robotika Nur adalah sistem derivasi: premis ditenun sebagai baris pertama, setiap baris baru harus diizinkan sebuah pasak, dan kainnya selalu berujung. Gedogan Nenek Saria adalah sistem lain yang menyelesaikan pola yang sama. Pasak yang menenun “semua biru” dari “ada yang biru”, digugurkan oleh dua perahu ayah La Midu, adalah kegagalan kesehatan; mesin pemalu yang tak bisa menenun “ada yang membayar” adalah kegagalan kelengkapan. Pak Rahim yang memeriksa pasak satu per satu adalah bukti kesehatan dengan induksi. Perjanjian dagang yang membuat Bintang Timur wajib dan sekaligus dilarang singgah adalah himpunan tak konsisten tanpa model, dan kaba padang di bawah purnama adalah teorema bahwa setiap himpunan konsisten punya model.",
+        "formula": "\\text{dacin pas di kedua arah} \\;\\leftrightarrow\\; \\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Soundness and Completeness}\n\nWe'll also introduce !!{derivation} systems for first-order logic.  There are\nmany !!{derivation} systems that logicians have developed, but they all define\nthe same !!{derivability} relation between !!{sentence}s. We say that\n$\\Gamma$ \\emph{!!{derive}s}~$!A$, $\\Gamma \\Proves !A$, if there is\n!!a{derivation} of a certain precisely defined sort. !!^{derivation}s\nare always finite arrangements of symbols---perhaps a list of\n!!{sentence}s, or some more complicated structure.  The purpose of\n!!{derivation} systems is to provide a tool to determine if !!a{sentence} is\nentailed by some set~$\\Gamma$.  In order to serve that purpose, it\nmust be true that $\\Gamma \\Entails !A$ if, and only if, $\\Gamma\n\\Proves !A$.\n\nIf $\\Gamma \\Proves !A$ but not $\\Gamma \\Entails !A$, our !!{derivation} system\nwould be too strong, prove too much.  The property that if $\\Gamma\n\\Proves !A$ then $\\Gamma \\Entails !A$ is called \\emph{soundness}, and\nit is a minimal requirement on any good !!{derivation} system. On the other\nhand, if $\\Gamma \\Entails !A$ but not $\\Gamma \\Proves !A$, then our\n!!{derivation} system is too weak, it doesn't prove enough.  The property that\nif $\\Gamma \\Entails !A$ then $\\Gamma \\Proves !A$ is called\n\\emph{completeness}. Soundness is usually relatively easy to prove (by\ninduction on the structure of !!{derivation}s, which are inductively\ndefined). Completeness is harder to prove.\n\nSoundness and completeness have a number of important consequences. If\na set of !!{sentence}s~$\\Gamma$ !!{derive}s a contradiction (such as\n$!A \\land \\lnot !A$) it is called \\emph{inconsistent}. Inconsistent\n$\\Gamma$s cannot have any models, they are unsatisfiable. From\ncompleteness the converse follows: any $\\Gamma$ that is not\ninconsistent---or, as we will say, \\emph{consistent}---has a model. In\nfact, this is equivalent to completeness, and is the form of\ncompleteness we will actually prove.  It is a deep and perhaps\nsurprising result: just because you cannot prove $!A \\land \\lnot !A$\nfrom $\\Gamma$ guarantees that there is !!a{structure} that is as\n$\\Gamma$ describes it.  So completeness gives an answer to the\nquestion: which sets of !!{sentence}s have models? Answer: all and only\nconsistent sets do.\n\nThe soundness and completeness theorems have two important\nconsequences: the compactness and the L\\\"owenheim--Skolem theorem.\nThese are important results in the theory of models, and can be used\nto establish many interesting results. We've already mentioned two:\nfirst-order logic cannot express that the !!{domain} of !!a{structure}\nis finite or that it is !!{nonenumerable}.\n\nHistorically, all of this---how to define syntax and semantics of\nfirst-order logic, how to define good !!{derivation} systems, how to prove that\nthey are sound and complete, getting clear about what can and cannot\nbe expressed in first-order languages---took a long time to figure out\nand get right.  We now know how to do it, but going through all the\ndetails can still be confusing and tedious.  But it's also important,\nbecause the methods developed here for the formal language of\nfirst-order logic are applied all over the place in logic, computer\nscience, and linguistics. So working through the details pays off in\nthe long run.",
+    "sourceExcerpts": [
+      {
+        "heading": "Derivation Systems",
+        "text": "There are many derivation systems for first-order logic, but they all define the same derivability relation. Γ derives A if there is a derivation of a precisely defined sort; derivations are always finite arrangements of symbols.",
+        "formula": "\\Gamma \\vdash \\varphi"
+      },
+      {
+        "heading": "Soundness and Completeness",
+        "text": "A derivation system serves its purpose only if Γ entails A iff Γ derives A. If it derives what is not entailed, it is too strong; the property excluding this is soundness, a minimal requirement. If it fails to derive what is entailed, it is too weak; the property excluding this is completeness. Soundness is usually relatively easy (by induction on derivations); completeness is harder.",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi, \\qquad \\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi"
+      },
+      {
+        "heading": "Consistency and Models",
+        "text": "A set that derives a contradiction such as A ∧ ¬A is inconsistent and has no models. By completeness, every consistent set has a model; this is equivalent to completeness and is the form actually proved. So exactly the consistent sets have models.",
+        "formula": "\\Gamma \\text{ has a model} \\iff \\Gamma \\text{ is consistent}"
+      },
+      {
+        "heading": "Consequences and History",
+        "text": "Soundness and completeness yield the compactness and Löwenheim–Skolem theorems, which show that first-order logic cannot express that a domain is finite or nonenumerable. Getting all of this right took a long time, and the methods pay off across logic, computer science, and linguistics."
+      }
+    ]
+  }
+}

@@ -1,0 +1,1501 @@
+{
+  "sectionId": "fol-seq-rul",
+  "slug": "aturan-dan-derivasi-sekuen-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "kalkulus-sekuen-orde-pertama",
+  "title": "Papan Taksir di Kebun Berkabut",
+  "originalTitle": "Rules and Derivations",
+  "texPath": "content/first-order-logic/sequent-calculus/rules-and-proofs.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/sequent-calculus/rules-and-proofs.tex",
+  "concepts": [
+    {
+      "id": "sqr-sequences",
+      "kind": "Penjelasan",
+      "label": "Barisan Kalimat",
+      "formula": "\\Gamma, \\Delta, \\Pi, \\Lambda \\qquad \\text{barisan berhingga kalimat}",
+      "summary": "Di sepanjang bab ini, huruf $\\Gamma$, $\\Delta$, $\\Pi$, dan $\\Lambda$ menyatakan barisan kalimat yang berhingga. Di logika orde pertama, kalimat adalah formula tanpa variabel bebas, misalnya $\\forall x\\, P(x)$ atau $P(a)$, bukan $P(x)$. Barisan boleh kosong, urutannya tercatat, dan kalimat yang sama boleh muncul dua kali.",
+      "connectionNote": "Lajur di papan taksir Nek Hasnah berisi keping-keping kalimat yang berjajar. Setiap keping harus berupa klaim utuh; keping bertuliskan “ia sudah dipetik” ditolak, sebab tak jelas siapa “ia”."
+    },
+    {
+      "id": "sqr-sequent",
+      "kind": "Definisi",
+      "label": "Sekuen",
+      "formula": "\\Gamma \\Rightarrow \\Delta",
+      "summary": "Sebuah sekuen adalah ungkapan berbentuk $\\Gamma \\Rightarrow \\Delta$, dengan $\\Gamma$ dan $\\Delta$ barisan kalimat yang berhingga (mungkin kosong) dalam bahasa $\\mathcal{L}$. $\\Gamma$ disebut anteseden, $\\Delta$ disebut suksedens.",
+      "connectionNote": "Satu papan taksir: lajur kiri berisi anggapan, lajur kanan berisi kemungkinan kesimpulan, dan palang kayu kopi berprada di tengah adalah tanda $\\Rightarrow$."
+    },
+    {
+      "id": "sqr-intuition",
+      "kind": "Penjelasan",
+      "label": "Arti Intuitif Sebuah Sekuen",
+      "summary": "Gagasan di balik sekuen: bila semua kalimat di anteseden berlaku, paling tidak satu kalimat di suksedens berlaku. Sisi kiri dibaca seperti “dan”, sisi kanan seperti “atau”. Di orde pertama, “berlaku” berarti benar di sebuah struktur $\\mathfrak{M}$.",
+      "connectionNote": "Di atas meja kabut, palang papan berubah nila hanya bila di kebun yang tampak semua keping kiri benar dan semua keping kanan salah."
+    },
+    {
+      "id": "sqr-corresponding",
+      "kind": "Penjelasan",
+      "label": "Kalimat Padanan",
+      "formula": "\\Gamma \\Rightarrow \\Delta \\quad\\leftrightsquigarrow\\quad (\\varphi_1 \\land \\cdots \\land \\varphi_m) \\to (\\psi_1 \\lor \\cdots \\lor \\psi_n)",
+      "summary": "Bila $\\Gamma = \\langle \\varphi_1, \\dots, \\varphi_m \\rangle$ dan $\\Delta = \\langle \\psi_1, \\dots, \\psi_n \\rangle$, sekuen $\\Gamma \\Rightarrow \\Delta$ berlaku jika dan hanya jika kalimat $(\\varphi_1 \\land \\cdots \\land \\varphi_m) \\to (\\psi_1 \\lor \\cdots \\lor \\psi_n)$ berlaku. Karena semua $\\varphi_i$ dan $\\psi_j$ kalimat, padanannya juga kalimat.",
+      "connectionNote": "Nek Hasnah membaca setiap papan sebagai satu kalimat panjang: “jika semua yang di kiri, maka salah satu yang di kanan”."
+    },
+    {
+      "id": "sqr-empty-left",
+      "kind": "Penjelasan",
+      "label": "Anteseden Kosong",
+      "formula": "\\Rightarrow \\psi_1, \\dots, \\psi_n \\quad\\text{berlaku} \\iff \\psi_1 \\lor \\cdots \\lor \\psi_n \\text{ berlaku}",
+      "summary": "Bila $\\Gamma$ kosong ($m = 0$), sekuen $\\Rightarrow \\Delta$ berlaku jika dan hanya jika $\\psi_1 \\lor \\cdots \\lor \\psi_n$ berlaku. Tak ada syarat yang ditunggu; paling tidak satu kalimat kanan harus benar begitu saja.",
+      "connectionNote": "Papan tanpa keping kiri dipasang di gerbang Balai Kabut: ia menjamin sesuatu di setiap kebun, tanpa menunggu apa pun."
+    },
+    {
+      "id": "sqr-empty-right",
+      "kind": "Penjelasan",
+      "label": "Suksedens Kosong",
+      "formula": "\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\quad\\text{berlaku} \\iff \\lnot(\\varphi_1 \\land \\cdots \\land \\varphi_m) \\text{ berlaku}",
+      "summary": "Bila $\\Delta$ kosong ($n = 0$), sekuen $\\Gamma \\Rightarrow$ berlaku jika dan hanya jika $\\lnot(\\varphi_1 \\land \\cdots \\land \\varphi_m)$ berlaku. Isinya sebuah larangan: kalimat-kalimat di kiri tidak mungkin benar bersamaan.",
+      "connectionNote": "Papan pengaman di pos timbang: “semua pohon sudah dipetik” dan “Pohon Tua belum dipetik” tak boleh dipasang bersama."
+    },
+    {
+      "id": "sqr-valid-sentence",
+      "kind": "Penjelasan",
+      "label": "Bekal: Kalimat Valid",
+      "formula": "\\vDash \\varphi \\iff \\mathfrak{M} \\vDash \\varphi \\text{ untuk setiap struktur } \\mathfrak{M}",
+      "summary": "Dari bab Semantik Orde Pertama: sebuah kalimat $\\varphi$ valid bila ia benar di setiap struktur $\\mathfrak{M}$ untuk bahasanya, apa pun domainnya (asal tak kosong) dan apa pun tafsiran simbol-simbolnya.",
+      "connectionNote": "Kebun kabut yang tampak di meja Kak Laras tak ada habisnya: kecil, besar, bahkan tak berujung. Valid berarti benar di semuanya."
+    },
+    {
+      "id": "sqr-valid",
+      "kind": "Definisi",
+      "label": "Sekuen Valid",
+      "formula": "\\Gamma \\Rightarrow \\Delta \\text{ valid} \\iff (\\textstyle\\bigwedge \\Gamma) \\to (\\bigvee \\Delta) \\text{ valid}",
+      "summary": "Sebuah sekuen disebut valid jika dan hanya jika kalimat padanannya valid. Artinya: di setiap struktur $\\mathfrak{M}$, bila $\\mathfrak{M}$ membuat semua kalimat di $\\Gamma$ benar, maka $\\mathfrak{M}$ membuat paling tidak satu kalimat di $\\Delta$ benar.",
+      "connectionNote": "Papan yang valid adalah papan yang palangnya tak pernah berubah nila, di kebun mana pun yang bisa diperlihatkan kabut Latimojong."
+    },
+    {
+      "id": "sqr-ex-valid",
+      "kind": "Contoh",
+      "label": "Semua Berarti Ada",
+      "formula": "\\forall x\\, P(x) \\Rightarrow \\exists x\\, P(x)",
+      "summary": "Sekuen ini valid. Ambil struktur sembarang $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\forall x\\, P(x)$. Domain $|\\mathfrak{M}|$ tak pernah kosong, jadi ada anggota $m$; karena semua anggota ada di $P^{\\mathfrak{M}}$, $m \\in P^{\\mathfrak{M}}$, sehingga $\\mathfrak{M} \\vDash \\exists x\\, P(x)$. Bukti ini berlaku untuk struktur mana pun sekaligus.",
+      "connectionNote": "Kak Laras tidak menonton semua kebun kabut. Ia bernalar tentang “kebun mana saja”, dan alasan itu berlaku di setiap kebun."
+    },
+    {
+      "id": "sqr-ex-counter",
+      "kind": "Contoh",
+      "label": "Satu Struktur Pembantah",
+      "formula": "|\\mathfrak{M}| = \\{1, 2\\},\\; P^{\\mathfrak{M}} = \\{1\\} \\;\\Longrightarrow\\; \\exists x\\, P(x) \\Rightarrow \\forall x\\, P(x) \\text{ tidak valid}",
+      "summary": "Sekuen $\\exists x\\, P(x) \\Rightarrow \\forall x\\, P(x)$ tidak valid. Di struktur dengan domain $\\{1, 2\\}$ dan $P^{\\mathfrak{M}} = \\{1\\}$, anteseden benar (ada yang $P$) tetapi suksedens salah (tidak semua $P$). Satu struktur pembantah sudah cukup.",
+      "connectionNote": "Kabut memperlihatkan kebun berisi dua pohon, satu sudah dipetik dan satu belum. Palang papan langsung berubah nila."
+    },
+    {
+      "id": "sqr-ex-named",
+      "kind": "Contoh",
+      "label": "Dua Nama Belum Berarti Semua",
+      "formula": "P(a), P(b) \\Rightarrow \\forall x\\, P(x)",
+      "summary": "Sekuen ini juga tidak valid. Struktur pembantahnya: domain $\\{1, 2, 3\\}$, $a^{\\mathfrak{M}} = 1$, $b^{\\mathfrak{M}} = 2$, $P^{\\mathfrak{M}} = \\{1, 2\\}$. Dua benda yang punya nama sudah $P$, tetapi benda ketiga yang tak bernama belum.",
+      "connectionNote": "Pohon Tua dan Pohon Sudut sudah dipetik, tetapi di kebun kabut itu masih ada pohon tanpa nama yang belum disentuh."
+    },
+    {
+      "id": "sqr-no-table",
+      "kind": "Penjelasan",
+      "label": "Tak Ada Tabel untuk Semua Struktur",
+      "summary": "Di logika proposisional, kevalidan sebuah sekuen bisa diperiksa dengan tabel kebenaran yang berhingga. Di orde pertama, strukturnya tak terhingga banyaknya dan domainnya boleh tak hingga, jadi pemeriksaan satu per satu mustahil. Itulah salah satu alasan sistem derivasi seperti $\\mathbf{LK}$ sangat berharga di sini.",
+      "connectionNote": "Di Semenanjung Proposisi, meja uji cukup menyalakan semua kombinasi lampu. Di Dataran Kuantor, kabut tak pernah selesai memperlihatkan kebun."
+    },
+    {
+      "id": "sqr-comma",
+      "kind": "Penjelasan",
+      "label": "Notasi Koma",
+      "formula": "\\Gamma, \\varphi \\qquad \\varphi, \\Gamma \\qquad \\Gamma, \\Delta",
+      "summary": "$\\Gamma, \\varphi$ adalah hasil menambahkan $\\varphi$ di ujung kanan $\\Gamma$, dan $\\varphi, \\Gamma$ hasil menambahkannya di ujung kiri. Bila $\\Delta$ juga barisan kalimat, $\\Gamma, \\Delta$ adalah sambungan kedua barisan itu.",
+      "connectionNote": "Menambah keping di ujung lajur, atau menyambung dua lajur menjadi satu, seperti menyambung dua papan di bangku kerja."
+    },
+    {
+      "id": "sqr-initial",
+      "kind": "Definisi",
+      "label": "Sekuen Awal",
+      "formula": "\\varphi \\Rightarrow \\varphi \\qquad \\Rightarrow \\top \\qquad \\bot \\Rightarrow",
+      "summary": "Sekuen awal adalah sekuen berbentuk $\\varphi \\Rightarrow \\varphi$, $\\Rightarrow \\top$, atau $\\bot \\Rightarrow$, untuk kalimat $\\varphi$ mana pun dalam bahasa itu, termasuk kalimat berkuantor seperti $\\forall x\\, P(x) \\Rightarrow \\forall x\\, P(x)$.",
+      "connectionNote": "Papan cermin, papan siang, dan papan mustahil: tiga papan yang tidak perlu diuji di meja kabut."
+    },
+    {
+      "id": "sqr-initial-valid",
+      "kind": "Penjelasan",
+      "label": "Mengapa Sekuen Awal Valid",
+      "summary": "Pengayaan. Padanan $\\varphi \\Rightarrow \\varphi$ adalah $\\varphi \\to \\varphi$, benar di setiap struktur. Padanan $\\Rightarrow \\top$ adalah $\\top$, benar di setiap struktur. Padanan $\\bot \\Rightarrow$ adalah $\\lnot \\bot$, juga benar di setiap struktur. Tak perlu tahu isi $\\varphi$ sama sekali.",
+      "connectionNote": "Nek Hasnah: “Papan cermin tak bisa ingkar, sebab ia hanya mengulang apa yang sudah kau anggap.”"
+    },
+    {
+      "id": "sqr-tree",
+      "kind": "Penjelasan",
+      "label": "Derivasi sebagai Pohon",
+      "summary": "Derivasi dalam kalkulus sekuen adalah pohon sekuen tertentu. Sekuen paling atas adalah sekuen awal, dan setiap sekuen yang berdiri di bawah satu atau dua sekuen lain harus mengikuti darinya secara benar menurut sebuah aturan inferensi.",
+      "connectionNote": "Seperti mata-mata air di lereng Latimojong yang mengalir turun, bertemu di pertemuan parit, dan berakhir di satu sungai."
+    },
+    {
+      "id": "sqr-two-kinds",
+      "kind": "Penjelasan",
+      "label": "Aturan Logis dan Aturan Struktural",
+      "summary": "Aturan $\\mathbf{LK}$ terbagi dua jenis utama: aturan logis dan aturan struktural. Aturan logis dinamai menurut operator utama kalimat yang memuat $\\varphi$ dan/atau $\\psi$ di sekuen bawah. Di orde pertama, operator utama itu bisa penghubung ($\\lnot, \\land, \\lor, \\to$) atau kuantor ($\\forall, \\exists$).",
+      "connectionNote": "Ada aturan yang memahat keping baru, ada pula aturan yang hanya menggeser, merapatkan, atau menambah keping di papan."
+    },
+    {
+      "id": "sqr-left-right",
+      "kind": "Penjelasan",
+      "label": "Dua Versi: Kiri dan Kanan",
+      "formula": "\\forall\\mathrm{L},\\ \\forall\\mathrm{R},\\ \\exists\\mathrm{L},\\ \\exists\\mathrm{R},\\ \\lnot\\mathrm{L},\\ \\lnot\\mathrm{R},\\ \\dots",
+      "summary": "Setiap aturan logis hadir dalam dua versi: satu untuk menyimpulkan sekuen yang kalimat beroperatornya berada di kiri, satu lagi untuk yang berada di kanan. Jadi ada $\\forall\\mathrm{L}$ dan $\\forall\\mathrm{R}$, $\\exists\\mathrm{L}$ dan $\\exists\\mathrm{R}$, dan seterusnya.",
+      "connectionNote": "Setiap pahatan keping punya dua cara pasang: di lajur anggapan atau di lajur kesimpulan."
+    },
+    {
+      "id": "sqr-preview",
+      "kind": "Contoh",
+      "label": "Pratinjau: Satu Langkah Berkuantor",
+      "formula": "\\dfrac{P(a) \\Rightarrow P(a)}{P(a) \\Rightarrow \\exists x\\, P(x)}\\;\\exists\\mathrm{R}",
+      "summary": "Pratinjau aturan yang baru dibahas di topik Aturan Kuantor. Dari sekuen awal $P(a) \\Rightarrow P(a)$, aturan $\\exists\\mathrm{R}$ menyimpulkan $P(a) \\Rightarrow \\exists x\\, P(x)$. Pohon dua tingkat ini sudah sebuah derivasi.",
+      "connectionNote": "Dari papan cermin “Pohon Tua sudah dipetik”, Aco memahat keping kanan baru: “ada pohon yang sudah dipetik”."
+    },
+    {
+      "id": "sqr-lk",
+      "kind": "Penjelasan",
+      "label": "Sejarah Singkat LK",
+      "summary": "Pengayaan. Kalkulus sekuen diperkenalkan Gerhard Gentzen dalam makalah 1934–1935, “Untersuchungen über das logische Schließen”. Ia menamai kalkulus klasiknya $\\mathbf{LK}$ (dari logistischer klassischer Kalkül) dan versi intuisionistiknya $\\mathbf{LJ}$. Sejak awal $\\mathbf{LK}$ sudah mencakup kuantor.",
+      "connectionNote": "Papan taksir di Balai Kabut meneruskan rancangan yang jauh lebih tua dari kebun kopi Latimojong."
+    },
+    {
+      "id": "sqr-exercise",
+      "kind": "Latihan",
+      "label": "Latihan",
+      "summary": "Tulis kalimat padanan $\\forall x\\,(P(x) \\to Q(x)), P(a) \\Rightarrow Q(a)$, lalu tunjukkan bahwa sekuen itu valid. Untuk $P(a) \\Rightarrow P(b)$, cari struktur pembantah. Tentukan mana yang sekuen awal: $\\exists x\\, P(x) \\Rightarrow \\exists x\\, P(x)$; $P(a) \\Rightarrow P(b)$; $\\Rightarrow \\top$.",
+      "connectionNote": "Empat papan di bangku Aco sebelum Kak Laras berangkat pagi-pagi."
+    },
+    {
+      "id": "sqr-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya",
+      "summary": "Topik berikutnya membahas aturan logis untuk penghubung $\\lnot, \\land, \\lor, \\to$. Sesudahnya datang aturan kuantor beserta syarat variabel eigen, lalu aturan struktural, dan akhirnya definisi resmi derivasi $\\mathbf{LK}$.",
+      "connectionNote": "Besok Aco mulai belajar memahat keping-keping penghubung."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 19 · Topik 01",
+    "headline": "Semua di Kiri, Satu di Kanan, di Setiap Kebun",
+    "subheadline": "Di kebun kopi lereng Gunung Latimojong, Enrekang, beberapa dasawarsa dari sekarang, kabut pagi bisa dibaca. Lewat meja kabut di Balai Kabut, para juru ukur Dataran Kuantor melihat kebun-kebun yang mungkin ada: kecil, besar, bahkan tak berujung. Mereka memeriksa papan taksir, deret keping kalimat di kiri dan di kanan dengan palang berprada di tengah. Lewat papan itu kamu akan bisa membaca sekuen kalimat orde pertama sebagai janji bersyarat, menerjemahkannya menjadi satu kalimat jika-maka, menguji kevalidannya di semua struktur atau membantahnya dengan satu struktur, mengenali sekuen awal, dan membedakan aturan yang membentuk kalimat baru dari aturan yang hanya menata baris.",
+    "heroImage": "/images/aturan-dan-derivasi-sekuen-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Sekuen orde pertama berisi kalimat",
+        "detail": "$\\Gamma \\Rightarrow \\Delta$ terdiri atas dua barisan kalimat bahasa $\\mathcal{L}$ yang berhingga. Kalimat tak punya variabel bebas, jadi benar-salahnya ditentukan oleh struktur saja."
+      },
+      {
+        "title": "Semua di kiri, paling tidak satu di kanan",
+        "detail": "$\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n$ berlaku tepat ketika $(\\varphi_1 \\land \\cdots \\land \\varphi_m) \\to (\\psi_1 \\lor \\cdots \\lor \\psi_n)$ berlaku. Anteseden kosong memberi disjungsi; suksedens kosong memberi $\\lnot(\\varphi_1 \\land \\cdots \\land \\varphi_m)$."
+      },
+      {
+        "title": "Valid berarti benar di setiap struktur",
+        "detail": "Sekuen valid bila kalimat padanannya valid: setiap $\\mathfrak{M}$ yang membuat semua anteseden benar juga membuat paling tidak satu suksedens benar. $\\forall x\\, P(x) \\Rightarrow \\exists x\\, P(x)$ valid karena domain tak pernah kosong."
+      },
+      {
+        "title": "Satu struktur cukup untuk membantah",
+        "detail": "$\\exists x\\, P(x) \\Rightarrow \\forall x\\, P(x)$ tidak valid: domain $\\{1, 2\\}$ dengan $P^{\\mathfrak{M}} = \\{1\\}$ membuat kiri benar dan kanan salah. Tetapi untuk menyatakan valid, kita harus bernalar tentang semua struktur sekaligus."
+      },
+      {
+        "title": "Sekuen awal di pucuk pohon",
+        "detail": "Setiap derivasi bermula dari sekuen awal $\\varphi \\Rightarrow \\varphi$, $\\Rightarrow \\top$, atau $\\bot \\Rightarrow$, untuk kalimat $\\varphi$ apa pun, termasuk yang berkuantor."
+      },
+      {
+        "title": "Aturan logis kini juga untuk kuantor",
+        "detail": "Derivasi $\\mathbf{LK}$ adalah pohon sekuen. Aturan logis dinamai menurut operator utama, kini termasuk $\\forall$ dan $\\exists$, masing-masing dengan versi kiri dan kanan; aturan struktural hanya menata isi sekuen."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Taksiran Mandor di Pos Timbang",
+      "body": "Setiap siang di kebun kopi, para pemetik membawa keranjang buah kopi ke pos timbang. Seorang mandor yang sudah puluhan tahun bekerja di sana pernah berkata, “Kalau semua blok di lereng atas sudah dipetik dan hujan tidak turun, sore ini truk pertama atau truk kedua pasti penuh.” Kapan taksirannya keliru? Bukan ketika hujan turun. Bukan pula ketika ada blok yang belum dipetik. Dalam kedua keadaan itu ia tidak menjanjikan apa-apa. Taksirannya hanya keliru bila semua blok sudah dipetik, hujan tidak turun, tetapi kedua truk berangkat setengah kosong.\nAda yang lebih halus. Kalimat “semua blok sudah dipetik” bicara tentang semua blok, padahal mandor itu tidak menyebut satu per satu. Hari ini kebunnya punya dua puluh blok. Tahun depan bisa tiga puluh. Taksiran yang baik adalah taksiran yang tetap benar berapa pun bloknya dan bagaimanapun keadaannya.\nPara ahli logika menulis bentuk taksiran ini sebagai sekuen: daftar anggapan di kiri, panah ganda, daftar kemungkinan kesimpulan di kanan. Di logika orde pertama, anggapan dan kesimpulannya boleh memuat “semua” dan “ada”, dan pertanyaan “kapan taksiran ini tak pernah keliru?” berubah menjadi pertanyaan tentang semua struktur yang mungkin."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: sekuen ↔ kalimat padanannya",
+      "initialTex": "\\forall x\\,(P(x) \\to Q(x)),\\; P(a) \\;\\Rightarrow\\; Q(a) \\qquad (\\text{semua yang dipetik ditimbang, Pohon Tua dipetik} \\Rightarrow \\text{Pohon Tua ditimbang})",
+      "swappedTex": "\\big(\\forall x\\,(P(x) \\to Q(x)) \\land P(a)\\big) \\to Q(a) \\qquad (\\text{jika semua yang dipetik ditimbang dan Pohon Tua dipetik, maka Pohon Tua ditimbang})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Enrekang, Beberapa Dasawarsa Lagi",
+        "title": "Kebun Kopi yang Kabutnya Bisa Dibaca",
+        "analogy": "Di Enrekang, di pegunungan Massenrempulu, Sulawesi Selatan, kebun-kebun kopi Kalosi menghampar di perbukitan dan lereng Gunung Latimojong, sementara di lembah Sungai Saddang bertemu Sungai Mata Allo. Beberapa dasawarsa dari sekarang, para pemetik masih memilih buah kopi yang merah masak satu per satu, mobil bak masih antre di pos timbang koperasi, kerbau dan sapi masih merumput di padang lereng, dan dangke, keju susu khas Enrekang yang dibungkus daun pisang, masih dijual hangat di pasar. Yang baru adalah Balai Kabut di tepi kebun. Di sana, di atas meja anyaman bambu yang permukaannya menampung selapis kabut Latimojong, para juru ukur Dataran Kuantor bisa melihat kebun-kebun yang mungkin ada. Kak Laras, salah satu juru ukur, datang ke rumah Nek Hasnah, bekas juru taksir panen koperasi kopi yang kini memahat papan taksir dari kayu kopi tua. Aco, cucu Nek Hasnah yang duduk di kelas delapan, membantu di pos timbang koperasi sepulang sekolah.",
+        "explanation": "Bab ini, Kalkulus Sekuen Orde Pertama, menyajikan sistem bukti $\\mathbf{LK}$ untuk logika orde pertama klasik.\nKalau kamu sudah menempuh Tahap Logika Proposisional, kerangka bab ini akan terasa akrab: sekuen, sekuen awal, aturan kiri dan kanan, pohon derivasi. Yang berubah adalah bahannya. Isi sekuen kini kalimat orde pertama, yang boleh memuat konstanta, predikat, dan kuantor $\\forall$ dan $\\exists$. Ukuran benarnya bukan lagi valuasi yang memberi nilai kepada variabel proposisi, melainkan struktur: domain benda-benda beserta tafsiran setiap simbol.\nTopik pertama ini memperkenalkan bahan dasarnya: apa itu sekuen, apa artinya kalau isinya kalimat berkuantor, kapan sekuen disebut valid, sekuen mana yang menjadi titik awal, dan bagaimana derivasi tersusun sebagai pohon.",
+        "formula": "\\Gamma \\Rightarrow \\Delta \\qquad \\Gamma, \\Delta \\text{ barisan kalimat bahasa } \\mathcal{L}",
+        "formulaCaption": "Bahan dasar kalkulus sekuen orde pertama: barisan kalimat di kiri, barisan kalimat di kanan.",
+        "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/hero.webp",
+        "imageCaption": "Senja di perbukitan Enrekang: hamparan kebun kopi, Balai Kabut beratap seng di tepi kebun, kerbau di padang lereng, dan di atas lembah kabut yang memperlihatkan kebun-kebun lain."
+      },
+      {
+        "id": "sec-new",
+        "badge": "Gagasan · Apa yang Baru di Orde Pertama",
+        "title": "Dari Lampu Gerbang ke Kebun-Kebun Kabut",
+        "analogy": "Kak Laras pernah bertugas di kota gerbang Semenanjung Proposisi. “Di sana pekerjaannya rapi,” katanya kepada Aco sambil membuka meja kabutnya. “Setiap papan hanya bicara tentang beberapa lampu. Lampu menyala atau padam, jadi semua kemungkinannya bisa dijajarkan di satu meja uji. Di Dataran Kuantor lain cerita. Keping-kepingnya bicara tentang semua pohon, atau tentang ada pohon yang begini. Kebun yang bisa diperlihatkan kabut tak ada habisnya.”",
+        "explanation": "Di logika proposisional, sekuen berisi formula yang dibangun dari variabel proposisi, dan arti sebuah formula ditentukan oleh valuasi $\\mathfrak{v}$. Karena formula hanya memuat berhingga banyak variabel, hanya ada berhingga banyak valuasi yang perlu diperiksa.\nDi logika orde pertama ada tiga perubahan penting.\nPertama, isi sekuen adalah kalimat bahasa orde pertama $\\mathcal{L}$, misalnya $\\forall x\\,(P(x) \\to Q(x))$ atau $\\exists x\\, R(a, x)$.\nKedua, kalimat ditafsirkan di struktur $\\mathfrak{M}$: domain tak kosong $|\\mathfrak{M}|$ dan tafsiran untuk setiap konstanta, predikat, dan simbol fungsi. Struktur bisa sangat banyak ragamnya, dan domainnya boleh tak hingga.\nKetiga, operator utama sebuah kalimat kini bisa berupa kuantor. Karena aturan logis dinamai menurut operator utama, $\\mathbf{LK}$ orde pertama punya aturan tambahan untuk $\\forall$ dan $\\exists$.\nDefinisi sekuen, sekuen awal, dan bentuk pohon derivasi tetap sama bunyinya. Bedanya terletak pada apa yang diisikan dan pada ukuran benarnya.",
+        "formula": "\\text{proposisional: } p_0, p_1 \\Rightarrow p_2 \\qquad \\text{orde pertama: } \\forall x\\, P(x), P(a) \\Rightarrow \\exists x\\, Q(x)",
+        "formulaCaption": "Kerangka yang sama, bahan yang baru: kalimat berkuantor dan struktur sebagai ukuran benar."
+      },
+      {
+        "id": "sec-sequences",
+        "badge": "Notasi · Barisan Kalimat",
+        "title": "Keping-Keping yang Berjajar di Lajur",
+        "analogy": "Papan taksir buatan Nek Hasnah panjangnya kira-kira sejengkal setengah. Di kiri dan di kanan ada lajur beralur tempat menyelipkan keping-keping kecil dari kayu kopi yang sudah dipahat. Aco memperhatikan bahwa jumlah keping di setiap lajur berbeda-beda. Ada papan dengan tiga keping di kiri dan satu di kanan, ada yang lajur kirinya kosong, dan ada pula yang memasang keping yang sama dua kali berturut-turut. “Itu tidak salah pasang, Nek?” tanyanya. “Tidak,” jawab Nek Hasnah. “Urutannya tercatat. Keping kembar boleh berdampingan.”",
+        "explanation": "Naskah memulai dengan kesepakatan notasi: huruf Yunani kapital $\\Gamma$, $\\Delta$, $\\Pi$, dan $\\Lambda$ menyatakan barisan kalimat yang berhingga.\nIngat dari Teori Himpunan Naif bahwa barisan berbeda dari himpunan. Barisan $\\langle \\varphi, \\psi \\rangle$ dan $\\langle \\psi, \\varphi \\rangle$ berbeda, dan $\\langle \\varphi, \\varphi \\rangle$ adalah barisan dengan dua suku. Barisan juga boleh kosong.\nDalam sekuen, kurung sudut tidak ditulis. Kalimat-kalimatnya cukup dideretkan dengan koma, seperti $\\forall x\\, P(x), P(a), \\lnot Q(b)$.\nKata yang dipakai naskah orde pertama di sini adalah kalimat (sentence), bukan formula sembarang. Perbedaan ini kecil di atas kertas, tetapi penting, seperti yang dijelaskan di bagian berikutnya.",
+        "formula": "\\Gamma = \\langle \\varphi_1, \\dots, \\varphi_m \\rangle, \\qquad \\Delta = \\langle \\psi_1, \\dots, \\psi_n \\rangle, \\qquad m, n \\geq 0",
+        "formulaCaption": "Barisan kalimat yang berhingga, boleh kosong, dengan urutan yang diperhatikan."
+      },
+      {
+        "id": "sec-why-sentences",
+        "badge": "Penjelasan · Mengapa Kalimat",
+        "title": "Keping yang Bertanya “Ia Siapa?”",
+        "analogy": "Hari pertama, Aco memahat keping sendiri: gambar sebatang pohon dengan keranjang di sampingnya, maksudnya “ia sudah dipetik”. Kak Laras menyelipkannya ke papan dan meletakkannya di meja kabut. Palangnya berkedip ragu, tak jadi emas, tak jadi nila. “Kabut tidak tahu ‘ia’ itu pohon yang mana,” kata Kak Laras. “Di setiap kebun ada banyak pohon. Keping ini baru bisa dinilai kalau kamu menunjuk pohonnya, atau kalau kamu berkata ‘semua pohon’ atau ‘ada pohon’.”",
+        "explanation": "Ingat dari bab Sintaks Orde Pertama: sebuah formula seperti $P(x)$ memuat variabel bebas $x$. Di sebuah struktur $\\mathfrak{M}$, formula itu belum benar atau salah. Benar-salahnya baru ditentukan setelah kita memilih penugasan variabel $s$ yang memberi $x$ sebuah anggota domain.\nSebaliknya, kalimat tidak punya variabel bebas. $P(a)$ menunjuk benda bernama $a$; $\\forall x\\, P(x)$ dan $\\exists x\\, P(x)$ mengikat $x$ dengan kuantor. Untuk kalimat, struktur saja sudah cukup untuk menentukan benar atau salah, dan kita menulis $\\mathfrak{M} \\vDash \\varphi$.\nCatatan pengayaan: naskah tidak menjelaskan alasan pemilihan kalimat, tetapi akibatnya terlihat jelas. Arti sekuen dirumuskan lewat sebuah kalimat padanan, dan kevalidannya lewat struktur. Dengan isi berupa kalimat, kedua hal itu tidak perlu menyebut penugasan variabel sama sekali. Nanti, di aturan kuantor, kita akan melihat bahwa $\\mathbf{LK}$ memakai konstanta, bukan variabel bebas, untuk mewakili “benda sembarang”, sehingga isi sekuen tetap kalimat di setiap langkah.",
+        "formula": "P(x) \\;\\text{(bukan kalimat)} \\qquad P(a),\\;\\; \\forall x\\, P(x),\\;\\; \\exists x\\, P(x) \\;\\text{(kalimat)}",
+        "formulaCaption": "Hanya kalimat, formula tanpa variabel bebas, yang boleh menjadi isi sebuah sekuen di bab ini."
+      },
+      {
+        "id": "sec-defn",
+        "badge": "Definisi · Sekuen",
+        "title": "Papan Taksir: Dua Lajur dan Satu Palang",
+        "analogy": "Papan taksir yang dibawa Kak Laras dari Balai Kabut memuat dua keping di kiri: pahatan deretan pohon yang masing-masing berkeranjang di atas timbangan, artinya “semua pohon yang sudah dipetik, buahnya sudah ditimbang”, dan pahatan pohon berdahan bengkok yang di kebun ini dipanggil Pohon Tua, dengan keranjang di kakinya, artinya “Pohon Tua sudah dipetik”. Di kanan ada satu keping: Pohon Tua dengan keranjangnya di atas timbangan, “buah Pohon Tua sudah ditimbang”. Di tengahnya melintang palang dari kayu kopi yang dilapisi prada emas tipis. “Palang itu yang membuatnya papan taksir,” kata Nek Hasnah. “Tanpa palang, ia cuma deretan keping.”",
+        "explanation": "Inilah definisi pertama bab ini.\nDefinisi (Sekuen). Sebuah sekuen adalah ungkapan berbentuk $\\Gamma \\Rightarrow \\Delta$, dengan $\\Gamma$ dan $\\Delta$ barisan kalimat yang berhingga (mungkin kosong) dalam bahasa $\\mathcal{L}$. $\\Gamma$ disebut anteseden, sedangkan $\\Delta$ disebut suksedens.\nAnteseden berarti yang mendahului, suksedens berarti yang menyusul. Tanda $\\Rightarrow$ bukan penghubung dan tidak pernah muncul di dalam kalimat. Sebuah sekuen bukan kalimat; ia memuat satu tanda $\\Rightarrow$ di tingkat paling atas yang memisahkan dua barisan.\nContoh sekuen dalam bahasa dengan konstanta $a, b$ dan predikat satu tempat $P, Q$: $\\forall x\\, P(x), P(a) \\Rightarrow P(a)$; juga $\\exists x\\, P(x) \\Rightarrow \\forall x\\, P(x)$; juga $\\Rightarrow \\exists x\\, P(x), \\exists x\\, \\lnot P(x)$ dengan anteseden kosong; juga $\\forall x\\, P(x), \\lnot P(a) \\Rightarrow$ dengan suksedens kosong. Tidak semuanya valid, tetapi semuanya sekuen.",
+        "formula": "\\underbrace{\\varphi_1, \\dots, \\varphi_m}_{\\text{anteseden } \\Gamma} \\;\\Rightarrow\\; \\underbrace{\\psi_1, \\dots, \\psi_n}_{\\text{suksedens } \\Delta}",
+        "formulaCaption": "Sekuen: barisan kalimat di kiri tanda panah ganda, barisan kalimat di kanannya.",
+        "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/section-papan.webp",
+        "imageCaption": "Papan taksir dari kayu kopi: keping-keping berpahat di lajur kiri dan kanan, dan palang berprada di tengahnya."
+      },
+      {
+        "id": "sec-meaning",
+        "badge": "Penjelasan · Arti Intuitif",
+        "title": "Kapan Palang Berubah Nila",
+        "analogy": "Kak Laras meletakkan papan itu di meja kabut. Kabut di permukaan meja berpusar pelan, lalu memperlihatkan sebuah kebun kecil: tujuh pohon, Pohon Tua yang bengkok sudah dipetik, dan setiap keranjang sudah naik timbangan. Palang papan menyala emas. Kabut bergeser dan memperlihatkan kebun lain, tempat Pohon Tua masih lebat dengan buah merah. Palangnya tetap emas. “Di kebun ini anggapan keduanya tidak terpenuhi,” jelas Kak Laras. “Papan taksir hanya bisa keliru di kebun tempat semua keping kiri benar tetapi semua keping kanan salah. Hanya di kebun semacam itu palangnya berubah nila.”",
+        "explanation": "Naskah menjelaskan gagasan intuitif di balik sekuen: bila semua kalimat di anteseden berlaku, maka paling tidak satu kalimat di suksedens berlaku.\nDi logika orde pertama, “berlaku” diukur di sebuah struktur. Jadi sekuen $\\Gamma \\Rightarrow \\Delta$ berlaku di struktur $\\mathfrak{M}$ tepat ketika: bila $\\mathfrak{M} \\vDash \\varphi$ untuk setiap $\\varphi$ di $\\Gamma$, maka $\\mathfrak{M} \\vDash \\psi$ untuk paling tidak satu $\\psi$ di $\\Delta$.\nCara lain membacanya: sekuen hanya gagal di sebuah struktur bila struktur itu membuat setiap kalimat di kiri benar dan setiap kalimat di kanan salah. Di struktur lain mana pun, sekuen itu berlaku.\nKoma di kiri berperan seperti “dan”: semua anggapan harus terpenuhi. Koma di kanan berperan seperti “atau”: satu kesimpulan saja sudah cukup.",
+        "formula": "\\Gamma \\Rightarrow \\Delta \\text{ gagal di } \\mathfrak{M} \\iff \\mathfrak{M} \\vDash \\varphi \\text{ untuk semua } \\varphi \\in \\Gamma \\text{ dan } \\mathfrak{M} \\nvDash \\psi \\text{ untuk semua } \\psi \\in \\Delta",
+        "formulaCaption": "Satu-satunya cara sebuah sekuen gagal: kiri benar semua, kanan salah semua."
+      },
+      {
+        "id": "sec-corresponding",
+        "badge": "Penjelasan · Kalimat Padanan",
+        "title": "Membaca Papan Menjadi Satu Kalimat",
+        "analogy": "Malam itu Nek Hasnah mengajari Aco cara lama yang ia pakai sejak menjadi juru taksir panen: menuliskan taksiran sebagai satu kalimat panjang di buku catatan. “Kalau semua yang di kiri, maka salah satu yang di kanan. Gabungkan keping kiri dengan ‘dan’, gabungkan keping kanan dengan ‘atau’, lalu taruh ‘jika … maka’ di antaranya.” Aco mencoba pada papan Kak Laras dan mendapat: jika semua pohon yang sudah dipetik buahnya sudah ditimbang, dan Pohon Tua sudah dipetik, maka buah Pohon Tua sudah ditimbang.",
+        "explanation": "Naskah merumuskan arti intuitif itu dengan tepat. Bila $\\Gamma = \\langle \\varphi_1, \\dots, \\varphi_m \\rangle$ dan $\\Delta = \\langle \\psi_1, \\dots, \\psi_n \\rangle$, maka $\\Gamma \\Rightarrow \\Delta$ berlaku jika dan hanya jika kalimat\n$(\\varphi_1 \\land \\cdots \\land \\varphi_m) \\to (\\psi_1 \\lor \\cdots \\lor \\psi_n)$\nberlaku. Kita menyebutnya kalimat padanan sekuen itu.\nKarena semua $\\varphi_i$ dan $\\psi_j$ adalah kalimat, padanannya juga kalimat: penghubung $\\land$, $\\lor$, $\\to$ tidak menambahkan variabel bebas.\nContoh. Sekuen $\\forall x\\,(P(x) \\to Q(x)), P(a) \\Rightarrow Q(a)$ berpadanan dengan $(\\forall x\\,(P(x) \\to Q(x)) \\land P(a)) \\to Q(a)$. Sekuen $\\forall x\\, P(x) \\Rightarrow \\exists x\\, P(x)$ berpadanan dengan $\\forall x\\, P(x) \\to \\exists x\\, P(x)$. Sekuen $P(a), P(b) \\Rightarrow \\forall x\\, P(x), Q(a)$ berpadanan dengan $(P(a) \\land P(b)) \\to (\\forall x\\, P(x) \\lor Q(a))$.\nPerhatikan kurung pada kuantor. Di $\\forall x\\,(P(x) \\to Q(x))$, kuantornya mencakup seluruh kondisional; kalimat padanan tidak mengubah cakupan itu, ia hanya merangkai kalimat-kalimat utuh.",
+        "formula": "\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\psi_1, \\dots, \\psi_n \\quad\\text{berlaku} \\iff (\\varphi_1 \\land \\cdots \\land \\varphi_m) \\to (\\psi_1 \\lor \\cdots \\lor \\psi_n) \\text{ berlaku}",
+        "formulaCaption": "Kalimat padanan: konjungsi anteseden sebagai syarat, disjungsi suksedens sebagai akibat."
+      },
+      {
+        "id": "sec-empty-left",
+        "badge": "Kasus Khusus · Anteseden Kosong",
+        "title": "Papan di Gerbang Balai Kabut",
+        "analogy": "Di atas pintu Balai Kabut tergantung papan taksir yang lajur kirinya licin tanpa keping. Di kanan ada dua keping: “ada pohon yang sudah dipetik” dan “ada pohon yang belum dipetik”. Aco bingung. “Papan ini tidak menunggu apa-apa?” Kak Laras tersenyum. “Coba pikir. Kebun apa pun yang diperlihatkan kabut punya paling tidak satu pohon. Pohon itu sudah dipetik atau belum. Jadi salah satu keping kanan pasti benar.”",
+        "explanation": "Naskah menyebut dua kasus khusus. Yang pertama: bila $\\Gamma$ kosong, yaitu $m = 0$, maka $\\Rightarrow \\Delta$ berlaku jika dan hanya jika $\\psi_1 \\lor \\cdots \\lor \\psi_n$ berlaku.\nTak ada anggapan yang ditunggu. Sekuen dengan anteseden kosong menyatakan bahwa paling tidak satu kalimat di kanan berlaku begitu saja.\nContoh dari papan di gerbang: $\\Rightarrow \\exists x\\, P(x), \\exists x\\, \\lnot P(x)$ berlaku di struktur $\\mathfrak{M}$ jika dan hanya jika $\\mathfrak{M} \\vDash \\exists x\\, P(x) \\lor \\exists x\\, \\lnot P(x)$. Ini benar di setiap struktur: domain tak kosong, jadi ada anggota $m$, dan $m$ berada di $P^{\\mathfrak{M}}$ atau tidak.\nSatu kalimat saja di kanan juga boleh. $\\Rightarrow \\forall x\\,(P(x) \\to P(x))$ menyatakan bahwa kalimat itu berlaku tanpa syarat.",
+        "formula": "\\Rightarrow \\psi_1, \\dots, \\psi_n \\quad\\text{berlaku} \\iff \\psi_1 \\lor \\cdots \\lor \\psi_n \\text{ berlaku}",
+        "formulaCaption": "Anteseden kosong: yang tersisa hanya disjungsi suksedens."
+      },
+      {
+        "id": "sec-empty-right",
+        "badge": "Kasus Khusus · Suksedens Kosong",
+        "title": "Papan Pengaman di Pos Timbang",
+        "analogy": "Di tiang pos timbang, Pak Rahim sang mandor memaku papan yang lajur kanannya kosong. Di kiri ada dua keping: “semua pohon sudah dipetik” dan “Pohon Tua belum dipetik”. “Papan ini bukan taksiran,” kata Pak Rahim. “Ini pengaman. Kalau ada yang melapor dua-duanya sekaligus, berarti laporannya kacau. Dua hal itu tidak mungkin benar bersama.”",
+        "explanation": "Kasus khusus kedua: bila $\\Delta$ kosong, yaitu $n = 0$, maka $\\Gamma \\Rightarrow$ berlaku jika dan hanya jika $\\lnot(\\varphi_1 \\land \\cdots \\land \\varphi_m)$ berlaku.\nSekuen dengan suksedens kosong berisi larangan: kalimat-kalimat di kiri tidak boleh benar bersamaan.\nContoh dari papan pengaman: $\\forall x\\, P(x), \\lnot P(a) \\Rightarrow$ berlaku di $\\mathfrak{M}$ jika dan hanya jika $\\mathfrak{M} \\vDash \\lnot(\\forall x\\, P(x) \\land \\lnot P(a))$. Ini benar di setiap struktur: bila semua anggota domain ada di $P^{\\mathfrak{M}}$, maka $a^{\\mathfrak{M}}$ juga, sehingga $\\lnot P(a)$ salah.\nBandingkan dengan $P(a), \\lnot P(b) \\Rightarrow$. Sekuen ini gagal di struktur yang memberi $a$ dan $b$ dua benda berbeda, satu di $P^{\\mathfrak{M}}$ dan satu tidak. Dua nama berbeda tidak harus menunjuk benda yang sama.",
+        "formula": "\\varphi_1, \\dots, \\varphi_m \\Rightarrow \\quad\\text{berlaku} \\iff \\lnot(\\varphi_1 \\land \\cdots \\land \\varphi_m) \\text{ berlaku}",
+        "formulaCaption": "Suksedens kosong: kalimat-kalimat di kiri tidak mungkin benar bersamaan."
+      },
+      {
+        "id": "sec-valid",
+        "badge": "Definisi · Sekuen Valid",
+        "title": "Palang yang Tak Pernah Nila, di Kebun Mana Pun",
+        "analogy": "“Balai Kabut tidak butuh papan yang benar di kebun ini saja,” kata Kak Laras. “Kami butuh papan yang tak pernah keliru, di kebun mana pun yang bisa diperlihatkan kabut. Kebun tujuh pohon, kebun seribu pohon, kebun yang pohonnya berbaris tanpa ujung ke balik bukit. Papan semacam itu kami sebut valid.” Aco menatap kabut yang terus bergeser. “Tapi kebunnya tidak habis-habis, Kak.” “Justru itu,” jawab Kak Laras.",
+        "explanation": "Naskah menutup penjelasannya dengan definisi: sebuah sekuen valid jika dan hanya jika kalimat padanannya valid.\nIngat dari bab Semantik Orde Pertama bahwa kalimat $\\chi$ valid, ditulis $\\vDash \\chi$, bila $\\mathfrak{M} \\vDash \\chi$ untuk setiap struktur $\\mathfrak{M}$.\nJika kedua definisi itu dirangkai, kita mendapat bacaan yang sangat berguna: $\\Gamma \\Rightarrow \\Delta$ valid jika dan hanya jika di setiap struktur $\\mathfrak{M}$, bila $\\mathfrak{M}$ membuat semua kalimat di $\\Gamma$ benar, maka $\\mathfrak{M}$ membuat paling tidak satu kalimat di $\\Delta$ benar. Dengan kata lain, tak ada struktur yang membuat kiri benar semua dan kanan salah semua.\nBacaan ini mengikuti langsung dari klausa keterpenuhan untuk $\\land$, $\\lor$, dan $\\to$: kalimat padanan benar di $\\mathfrak{M}$ tepat ketika sekuennya berlaku di $\\mathfrak{M}$.\nKasus khusus. Untuk anteseden tunggal dan suksedens tunggal, $\\varphi \\Rightarrow \\psi$ valid tepat ketika $\\varphi \\vDash \\psi$, yaitu $\\psi$ konsekuensi semantik dari $\\varphi$. Untuk anteseden kosong, $\\Rightarrow \\psi$ valid tepat ketika $\\psi$ valid.",
+        "formula": "\\Gamma \\Rightarrow \\Delta \\text{ valid} \\iff \\text{untuk setiap } \\mathfrak{M}: \\text{ jika } \\mathfrak{M} \\vDash \\varphi \\text{ untuk semua } \\varphi \\in \\Gamma, \\text{ maka } \\mathfrak{M} \\vDash \\psi \\text{ untuk suatu } \\psi \\in \\Delta",
+        "formulaCaption": "Valid berarti tak ada satu pun struktur yang membuat kiri benar semua dan kanan salah semua."
+      },
+      {
+        "id": "sec-check-valid",
+        "badge": "Contoh · Membuktikan Valid",
+        "title": "Bernalar tentang Kebun Mana Saja",
+        "analogy": "Aco ingin menonton kabut sampai semua kebun habis, supaya yakin papan “semua pohon sudah dipetik ⇒ ada pohon yang sudah dipetik” tak pernah nila. Kak Laras menutup meja kabutnya. “Kamu tidak akan selesai. Coba begini: bayangkan kebun mana saja, kebun yang belum kau lihat. Kalau semua pohonnya sudah dipetik, apakah pasti ada pohon yang sudah dipetik?” Aco berpikir. “Pasti, Kak. Kebunnya tidak mungkin kosong. Ambil satu pohon, ia sudah dipetik.” “Nah. Alasanmu tidak bergantung pada kebun tertentu. Itu sebabnya ia berlaku di semuanya.”",
+        "explanation": "Untuk menunjukkan sebuah sekuen valid, kita tidak memeriksa struktur satu per satu. Kita mengambil struktur sembarang dan bernalar tentangnya dengan alasan yang tidak memakai ciri khusus apa pun dari struktur itu.\nContoh. Sekuen $\\forall x\\, P(x) \\Rightarrow \\exists x\\, P(x)$ valid.\nBukti. Ambil struktur sembarang $\\mathfrak{M}$ dan andaikan $\\mathfrak{M} \\vDash \\forall x\\, P(x)$, artinya setiap anggota $|\\mathfrak{M}|$ berada di $P^{\\mathfrak{M}}$. Domain sebuah struktur tidak pernah kosong, jadi ada anggota $m \\in |\\mathfrak{M}|$. Maka $m \\in P^{\\mathfrak{M}}$, sehingga $\\mathfrak{M} \\vDash \\exists x\\, P(x)$. Karena $\\mathfrak{M}$ sembarang, sekuen itu valid.\nContoh kedua. $\\forall x\\,(P(x) \\to Q(x)), P(a) \\Rightarrow Q(a)$ valid. Bila $\\mathfrak{M}$ membuat kedua anteseden benar, maka $a^{\\mathfrak{M}} \\in P^{\\mathfrak{M}}$, dan karena setiap anggota domain yang ada di $P^{\\mathfrak{M}}$ juga ada di $Q^{\\mathfrak{M}}$, berlaku $a^{\\mathfrak{M}} \\in Q^{\\mathfrak{M}}$, yaitu $\\mathfrak{M} \\vDash Q(a)$.\nCatatan: contoh ini adalah pengayaan; naskah bagian ini memberi definisi tanpa contoh semantik.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, P(x) \\;\\Longrightarrow\\; m \\in P^{\\mathfrak{M}} \\text{ untuk suatu } m \\in |\\mathfrak{M}| \\neq \\emptyset \\;\\Longrightarrow\\; \\mathfrak{M} \\vDash \\exists x\\, P(x)",
+        "formulaCaption": "Satu alasan untuk struktur sembarang menggantikan pemeriksaan yang tak pernah selesai."
+      },
+      {
+        "id": "sec-counter",
+        "badge": "Contoh · Struktur Pembantah",
+        "title": "Kebun Dua Pohon yang Membuat Palang Nila",
+        "analogy": "Aco membalik papan tadi: kini “ada pohon yang sudah dipetik” di kiri dan “semua pohon sudah dipetik” di kanan. Ia menaruhnya di meja kabut. Beberapa kebun lewat dan palangnya emas. Lalu kabut memperlihatkan kebun mungil berisi dua pohon saja. Yang satu keranjangnya penuh, yang satu masih lebat dengan buah merah. Palangnya berubah nila. “Satu kebun ini cukup,” kata Kak Laras. “Papan ini tidak valid, tak peduli berapa banyak kebun lain yang membuatnya emas.”",
+        "explanation": "Untuk menunjukkan sebuah sekuen tidak valid, cukup satu struktur yang membuat semua anteseden benar dan semua suksedens salah. Struktur seperti itu kita sebut struktur pembantah.\nContoh. $\\exists x\\, P(x) \\Rightarrow \\forall x\\, P(x)$ tidak valid. Ambil $|\\mathfrak{M}| = \\{1, 2\\}$ dan $P^{\\mathfrak{M}} = \\{1\\}$. Karena $1 \\in P^{\\mathfrak{M}}$, $\\mathfrak{M} \\vDash \\exists x\\, P(x)$. Karena $2 \\notin P^{\\mathfrak{M}}$, $\\mathfrak{M} \\nvDash \\forall x\\, P(x)$. Kiri benar semua, kanan salah semua.\nSekuen ini akan muncul lagi di topik Aturan Kuantor. Di sana naskah memakainya untuk menunjukkan mengapa aturan kuantor perlu syarat variabel eigen: tanpa syarat itu, sekuen yang tidak valid ini bisa diturunkan.\nContoh lain. $P(a), P(b) \\Rightarrow \\forall x\\, P(x)$ tidak valid: ambil domain $\\{1, 2, 3\\}$, $a^{\\mathfrak{M}} = 1$, $b^{\\mathfrak{M}} = 2$, $P^{\\mathfrak{M}} = \\{1, 2\\}$. Benda ketiga tidak punya nama dalam bahasa ini, tetapi tetap anggota domain, dan $\\forall x$ mencakupnya.",
+        "formula": "|\\mathfrak{M}| = \\{1, 2\\},\\; P^{\\mathfrak{M}} = \\{1\\}: \\quad \\mathfrak{M} \\vDash \\exists x\\, P(x), \\quad \\mathfrak{M} \\nvDash \\forall x\\, P(x)",
+        "formulaCaption": "Satu struktur pembantah: anteseden benar, suksedens salah.",
+        "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/section-kabut.webp",
+        "imageCaption": "Meja kabut dari anyaman bambu memperlihatkan kebun dua pohon, satu sudah dipetik dan satu belum, sementara palang papan taksir di sampingnya berubah nila."
+      },
+      {
+        "id": "sec-no-table",
+        "badge": "Penjelasan · Mengapa Butuh Derivasi",
+        "title": "Kabut yang Tak Pernah Selesai",
+        "analogy": "“Di Semenanjung Proposisi,” kata Kak Laras sambil melipat meja kabut, “papan dengan tiga lampu cukup diuji delapan kali. Semua kombinasi nyala-padam bisa dijajarkan. Di sini, kabut Latimojong bisa memperlihatkan kebun dengan berapa pun pohon, dan setiap pohon bisa dipetik atau tidak, ditimbang atau tidak. Ada kebun yang pohonnya berbaris tanpa ujung. Kalau kami hanya menunggu kabut, papan valid tidak akan pernah bisa dinyatakan valid.”",
+        "explanation": "Di logika proposisional, sebuah sekuen hanya memuat berhingga banyak variabel proposisi, jadi kevalidannya bisa diperiksa dengan tabel kebenaran berhingga: untuk $k$ variabel, cukup $2^k$ baris.\nDi logika orde pertama, keadaannya lain. Struktur untuk sebuah bahasa bisa punya domain dengan ukuran berapa pun, berhingga maupun tak hingga, dan tafsiran predikat atas domain itu juga beragam sekali. Tidak ada daftar berhingga yang memuat semua struktur, jadi tidak ada tabel yang bisa diisi sampai selesai.\nInilah salah satu alasan sistem derivasi sangat berharga di orde pertama. Derivasi adalah objek berhingga yang bisa diperiksa langkah demi langkah. Bila setiap aturannya menjaga kevalidan, sebuah derivasi menjadi jaminan bahwa sekuen di ujungnya valid di semua struktur, tanpa menonton satu struktur pun. Jaminan itu adalah teorema kesehatan (soundness), yang dibuktikan di akhir bab ini.\nCatatan pengayaan: fakta yang lebih dalam, bahwa memang tidak ada prosedur mekanis yang selalu bisa memutuskan kevalidan kalimat orde pertama, dibahas jauh kemudian di bagian Komputabilitas dan Ketidakterputusan.",
+        "formula": "\\text{proposisional: } 2^k \\text{ valuasi} \\qquad \\text{orde pertama: struktur dengan domain berukuran berapa pun}",
+        "formulaCaption": "Tabel kebenaran berhingga tidak punya padanan untuk semua struktur orde pertama."
+      },
+      {
+        "id": "sec-comma",
+        "badge": "Notasi · Menambah dan Menyambung",
+        "title": "Menyelipkan Keping di Ujung Lajur",
+        "analogy": "Di bangku kerja, Nek Hasnah sering memanjangkan papan. Kadang ia menyelipkan satu keping baru di ujung kanan lajur, kadang di ujung kiri. Kadang ia menyambung dua papan pendek dengan pasak kayu, sehingga isi lajur papan yang satu langsung disusul isi lajur papan yang lain. “Yang penting kau tahu keping baru itu masuk di ujung mana,” katanya.",
+        "explanation": "Naskah juga menetapkan notasi koma. Bila $\\Gamma$ barisan kalimat, kita menulis $\\Gamma, \\varphi$ untuk hasil menambahkan $\\varphi$ di ujung kanan $\\Gamma$, dan $\\varphi, \\Gamma$ untuk hasil menambahkan $\\varphi$ di ujung kiri $\\Gamma$. Bila $\\Delta$ juga barisan kalimat, maka $\\Gamma, \\Delta$ adalah sambungan (konkatenasi) kedua barisan itu.\nContoh. Bila $\\Gamma = \\langle \\forall x\\, P(x), P(a) \\rangle$ dan $\\varphi = \\lnot Q(b)$, maka $\\Gamma, \\varphi = \\langle \\forall x\\, P(x), P(a), \\lnot Q(b) \\rangle$ dan $\\varphi, \\Gamma = \\langle \\lnot Q(b), \\forall x\\, P(x), P(a) \\rangle$.\nNotasi ini dipakai terus dalam aturan-aturan. Misalnya aturan $\\forall\\mathrm{L}$ nanti berbentuk “dari $\\varphi(t), \\Gamma \\Rightarrow \\Delta$ simpulkan $\\forall x\\, \\varphi(x), \\Gamma \\Rightarrow \\Delta$”: kalimat yang diolah berdiri di ujung kiri anteseden, dan $\\Gamma$ adalah sisanya.",
+        "formula": "\\Gamma, \\varphi \\qquad \\varphi, \\Gamma \\qquad \\Gamma, \\Delta",
+        "formulaCaption": "Menambah di ujung kanan, menambah di ujung kiri, dan menyambung dua barisan."
+      },
+      {
+        "id": "sec-order",
+        "badge": "Pengayaan · Barisan, Bukan Himpunan",
+        "title": "Dua Papan yang Tampak Kembar",
+        "analogy": "Aco menemukan dua papan di rak yang isinya sama: “semua pohon sudah dipetik” dan “Pohon Tua sudah dipetik” di kiri, “Pohon Tua sudah dipetik” di kanan. Hanya urutan dua keping kirinya yang tertukar. “Ini papan yang sama, Nek?” Nek Hasnah menggeleng pelan. “Di meja kabut, nyala palangnya selalu sama. Tapi di bangku kerja ini, mereka dua papan. Untuk menukar urutan keping, ada aturannya sendiri.”",
+        "explanation": "Karena $\\Gamma$ dan $\\Delta$ barisan, sekuen $\\forall x\\, P(x), P(a) \\Rightarrow P(a)$ dan $P(a), \\forall x\\, P(x) \\Rightarrow P(a)$ adalah dua sekuen yang berbeda. Begitu pula $P(a) \\Rightarrow P(a)$ dan $P(a), P(a) \\Rightarrow P(a)$.\nSecara semantik keduanya selalu berlaku di struktur yang sama, sebab urutan dan pengulangan tidak mengubah benar-salahnya konjungsi atau disjungsi. Tetapi secara sintaksis keduanya berbeda, dan sebuah derivasi harus tepat menyebut sekuen mana yang dihasilkannya.\nAturan struktural yang akan datang, yaitu penukaran (exchange), kontraksi, dan pelemahan, adalah alat untuk berpindah di antara sekuen-sekuen yang semacam ini. Catatan ini pengayaan; naskah cukup menyebut barisan.",
+        "formula": "\\forall x\\, P(x), P(a) \\Rightarrow P(a) \\quad\\neq\\quad P(a), \\forall x\\, P(x) \\Rightarrow P(a)",
+        "formulaCaption": "Sebagai barisan, urutan berbeda berarti sekuen berbeda, walau artinya sama."
+      },
+      {
+        "id": "sec-initial",
+        "badge": "Definisi · Sekuen Awal",
+        "title": "Papan Cermin, Papan Siang, Papan Mustahil",
+        "analogy": "Malamnya, Nek Hasnah mengeluarkan tiga papan dari kotak kayu. Yang pertama papan cermin: keping kiri dan keping kanannya kembar, dipahat dari satu potong kayu lalu dibelah dua. Yang kedua papan siang: lajur kirinya kosong, di kanan hanya ada keping bergambar matahari di atas kebun, keping yang selalu benar. Yang ketiga papan mustahil: lajur kanannya kosong, di kiri ada keping hitam pekat yang tak pernah benar di kebun mana pun. “Tiga ini tak perlu ditaruh di meja kabut,” kata Nek Hasnah. “Semua papan lain di Balai Kabut dimulai dari mereka.”",
+        "explanation": "Definisi (Sekuen Awal). Sebuah sekuen awal adalah sekuen yang berbentuk salah satu dari:\n1. $\\varphi \\Rightarrow \\varphi$,\n2. $\\Rightarrow \\top$,\n3. $\\bot \\Rightarrow$,\nuntuk kalimat $\\varphi$ mana pun dalam bahasa itu.\nBentuk pertama berlaku untuk setiap kalimat, sependek atau sepanjang apa pun. Jadi $P(a) \\Rightarrow P(a)$, $\\forall x\\, P(x) \\Rightarrow \\forall x\\, P(x)$, dan $\\exists x\\,(P(x) \\land \\lnot Q(x)) \\Rightarrow \\exists x\\,(P(x) \\land \\lnot Q(x))$ semuanya sekuen awal.\nYang bukan sekuen awal: $P(a) \\Rightarrow P(b)$ (dua kalimat berbeda), $\\forall x\\, P(x) \\Rightarrow P(a)$ (valid, tetapi bentuknya bukan cermin), dan $P(a), Q(a) \\Rightarrow P(a)$ (ada kalimat tambahan). Sekuen awal ditentukan oleh bentuknya, bukan oleh kevalidannya.\nCatatan: Open Logic memungkinkan buku tanpa $\\top$ dan $\\bot$ sebagai simbol dasar; dalam versi itu sekuen awal hanyalah $\\varphi \\Rightarrow \\varphi$. Buku logika orde pertama yang kita ikuti memuat ketiganya.",
+        "formula": "\\varphi \\Rightarrow \\varphi \\qquad\\qquad \\Rightarrow \\top \\qquad\\qquad \\bot \\Rightarrow",
+        "formulaCaption": "Tiga bentuk sekuen awal, titik mula setiap derivasi."
+      },
+      {
+        "id": "sec-initial-valid",
+        "badge": "Pengayaan · Mengapa Sekuen Awal Valid",
+        "title": "Papan yang Tak Mungkin Ingkar",
+        "analogy": "Aco tetap penasaran dan diam-diam menaruh papan cermin “semua pohon sudah dipetik ⇒ semua pohon sudah dipetik” di meja kabut. Kebun demi kebun lewat. Kadang kiri dan kanan sama-sama benar, kadang sama-sama salah, tetapi tak pernah kiri benar sementara kanan salah. “Sudah Nenek bilang,” kata Nek Hasnah dari dapur tanpa menoleh. “Papan cermin hanya mengulang apa yang sudah kau anggap. Ia tak bisa ingkar.”",
+        "explanation": "Naskah tidak membuktikannya di bagian ini, tetapi mudah dilihat bahwa ketiga bentuk sekuen awal valid di setiap struktur.\nUntuk $\\varphi \\Rightarrow \\varphi$: kalimat padanannya $\\varphi \\to \\varphi$. Di struktur mana pun, bila $\\mathfrak{M} \\vDash \\varphi$ maka tentu $\\mathfrak{M} \\vDash \\varphi$. Kita tak perlu tahu apa isi $\\varphi$, berapa kuantornya, atau seberapa besar domainnya.\nUntuk $\\Rightarrow \\top$: padanannya $\\top$, dan $\\mathfrak{M} \\vDash \\top$ di setiap struktur.\nUntuk $\\bot \\Rightarrow$: padanannya $\\lnot \\bot$. Karena $\\mathfrak{M} \\nvDash \\bot$ di setiap struktur, $\\mathfrak{M} \\vDash \\lnot \\bot$.\nFakta ini adalah langkah pertama bukti kesehatan di akhir bab: pucuk-pucuk setiap derivasi valid, dan setiap aturan meneruskan kevalidan ke bawah.",
+        "formula": "\\vDash \\varphi \\to \\varphi \\qquad \\vDash \\top \\qquad \\vDash \\lnot \\bot",
+        "formulaCaption": "Kalimat padanan ketiga sekuen awal valid di setiap struktur."
+      },
+      {
+        "id": "sec-tree",
+        "badge": "Penjelasan · Derivasi sebagai Pohon",
+        "title": "Mata Air di Lereng, Satu Sungai di Lembah",
+        "analogy": "Pagi-pagi Kak Laras mengajak Aco naik ke bukit kecil di atas kebun. Dari sana tampak parit-parit air yang turun dari mata-mata air di lereng Latimojong. Setiap parit bermula di sebuah mata air, berkelok ke bawah, kadang berjalan sendiri, kadang bertemu parit lain di sebuah pertemuan dan menyatu, sampai semuanya bermuara di satu sungai di lembah. “Begitulah papan-papan di Balai Kabut disusun,” kata Kak Laras. “Mata airnya papan awal. Setiap kelokan dan pertemuan diatur oleh satu aturan. Sungai di bawah adalah papan yang ingin kami jamin.”",
+        "explanation": "Naskah menggambarkan bentuk derivasi: derivasi dalam kalkulus sekuen adalah pohon sekuen tertentu, dengan sekuen-sekuen paling atas berupa sekuen awal, dan bila sebuah sekuen berdiri di bawah satu atau dua sekuen lain, ia harus mengikuti dengan benar dari sekuen-sekuen itu menurut sebuah aturan inferensi.\nJadi pohon derivasi tumbuh dari atas ke bawah. Di pucuk ada sekuen awal. Setiap langkah mengambil satu sekuen (aturan bercabang satu) atau dua sekuen (aturan bercabang dua) di atasnya dan menghasilkan sekuen di bawahnya. Di dasar pohon berdiri satu sekuen, yaitu sekuen yang diturunkan.\nDefinisi resmi derivasi $\\mathbf{LK}$, beserta istilah sekuen akhir dan terturunkan, diberikan di topik Derivasi. Di sini cukup bentuknya.\nPohon derivasi biasanya digambar dengan garis mendatar: premis di atas garis, kesimpulan di bawahnya, nama aturan di sebelah kanan garis.",
+        "formula": "\\dfrac{S_1}{S}\\;\\text{aturan bercabang satu} \\qquad\\qquad \\dfrac{S_1 \\qquad S_2}{S}\\;\\text{aturan bercabang dua}",
+        "formulaCaption": "Setiap sekuen di bawah garis mengikuti dari satu atau dua sekuen di atasnya.",
+        "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/section-aliran.webp",
+        "imageCaption": "Parit-parit dari mata air di lereng Latimojong turun berkelok, bertemu dua-dua di pertemuan berbatu, dan bermuara di satu sungai di lembah kebun kopi."
+      },
+      {
+        "id": "sec-rule-kinds",
+        "badge": "Penjelasan · Dua Jenis Aturan",
+        "title": "Memahat Keping Baru, Menata Keping Lama",
+        "analogy": "Di bengkel Nek Hasnah ada dua macam pekerjaan. Yang pertama memahat keping baru: dari keping “Pohon Tua sudah dipetik”, Nek Hasnah bisa memahat keping “ada pohon yang sudah dipetik”, atau dari dua keping ia memahat satu keping gabungan “ini dan itu”. Yang kedua hanya menata: menggeser keping ke ujung lajur, merapatkan dua keping kembar menjadi satu, atau menyelipkan keping tambahan. “Pekerjaan pertama mengubah isi taksiran,” katanya. “Pekerjaan kedua hanya merapikan papannya.”",
+        "explanation": "Naskah menyebut bahwa aturan $\\mathbf{LK}$ terbagi menjadi dua jenis utama: aturan logis dan aturan struktural.\nAturan logis dinamai menurut operator utama kalimat yang memuat $\\varphi$ dan/atau $\\psi$ di sekuen bawah. Ingat dari bab Sintaks Orde Pertama bahwa operator utama sebuah formula adalah penghubung atau kuantor yang paling akhir dipakai ketika formula itu dibangun. Di orde pertama, operator utama bisa berupa $\\lnot$, $\\land$, $\\lor$, $\\to$, atau kuantor $\\forall$ dan $\\exists$. Misalnya operator utama $\\forall x\\,(P(x) \\to Q(x))$ adalah $\\forall$, sedangkan operator utama $(\\forall x\\, P(x) \\to Q(a))$ adalah $\\to$.\nSetiap aturan logis hadir dalam dua versi: satu untuk menyimpulkan sekuen dengan kalimat beroperator itu di kiri, satu lagi untuk sekuen dengan kalimat itu di kanan. Nama-namanya ditulis dengan akhiran L (kiri, left) atau R (kanan, right): $\\lnot\\mathrm{L}$, $\\lnot\\mathrm{R}$, $\\land\\mathrm{L}$, $\\land\\mathrm{R}$, dan seterusnya sampai $\\forall\\mathrm{L}$, $\\forall\\mathrm{R}$, $\\exists\\mathrm{L}$, $\\exists\\mathrm{R}$.\nAturan struktural tidak membentuk kalimat baru. Mereka menata ulang isi sisi kiri dan kanan: menukar urutan, merapatkan dua kemunculan kalimat yang sama, atau menambahkan kalimat. Semuanya dibahas di topik Aturan Struktural.",
+        "formula": "\\text{logis: } \\lnot, \\land, \\lor, \\to, \\forall, \\exists \\;\\times\\; \\{\\mathrm{L}, \\mathrm{R}\\} \\qquad \\text{struktural: menata isi sekuen}",
+        "formulaCaption": "Aturan logis dinamai menurut operator utama dan sisinya; aturan struktural hanya menata."
+      },
+      {
+        "id": "sec-preview",
+        "badge": "Pratinjau · Satu Langkah Berkuantor",
+        "title": "Dari Papan Cermin ke Keping “Ada”",
+        "analogy": "Sebelum tidur, Aco mengambil papan cermin “Pohon Tua sudah dipetik ⇒ Pohon Tua sudah dipetik”. Ia memahat keping baru untuk lajur kanan: “ada pohon yang sudah dipetik”, lalu menggantikan keping kanan yang lama dengannya. “Boleh begitu, Nek?” Nek Hasnah mengangguk. “Kalau Pohon Tua sudah dipetik, tentu ada pohon yang sudah dipetik. Pahatanmu tidak membuat papan itu bisa ingkar.”",
+        "explanation": "Sebagai pratinjau, inilah derivasi kecil yang memakai satu aturan kuantor. Aturannya, $\\exists\\mathrm{R}$, baru dibahas lengkap di topik Aturan Kuantor; bentuknya: dari $\\Gamma \\Rightarrow \\Delta, \\varphi(t)$ simpulkan $\\Gamma \\Rightarrow \\Delta, \\exists x\\, \\varphi(x)$, dengan $t$ term tertutup.\nMulai dari sekuen awal $P(a) \\Rightarrow P(a)$. Dengan $\\Gamma = \\langle P(a) \\rangle$, $\\Delta$ kosong, $\\varphi(x) = P(x)$, dan $t = a$, aturan $\\exists\\mathrm{R}$ menghasilkan $P(a) \\Rightarrow \\exists x\\, P(x)$.\nPohon dua tingkat ini sudah sebuah derivasi: pucuknya sekuen awal, dan satu-satunya sekuen di bawahnya mengikuti dengan benar menurut sebuah aturan. Kalimat $\\exists x\\, P(x)$ yang beroperator utama $\\exists$ muncul di kanan, maka aturannya bernama $\\exists$ kanan.\nTidak semua aturan kuantor sebebas ini. Dua di antaranya, $\\forall\\mathrm{R}$ dan $\\exists\\mathrm{L}$, membawa syarat variabel eigen: konstanta yang dipakai harus segar. Syarat itulah yang mencegah sekuen tidak valid $\\exists x\\, P(x) \\Rightarrow \\forall x\\, P(x)$ ikut terturunkan.",
+        "formula": "\\dfrac{P(a) \\Rightarrow P(a)}{P(a) \\Rightarrow \\exists x\\, P(x)}\\;\\exists\\mathrm{R}",
+        "formulaCaption": "Derivasi dua tingkat: sekuen awal di pucuk, satu langkah $\\exists\\mathrm{R}$ di bawahnya."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Sejarah · Gentzen dan LK",
+        "title": "Rancangan yang Lebih Tua dari Kebun",
+        "analogy": "Di dinding Balai Kabut tergantung foto lama seorang lelaki muda berkacamata. Kak Laras menunjuknya. “Papan taksir kami meneruskan rancangannya. Ia menulisnya hampir seratus tahun sebelum Balai ini berdiri, dan sejak awal rancangannya sudah memuat ‘semua’ dan ‘ada’.”",
+        "explanation": "Catatan sejarah (pengayaan, di luar naskah bagian ini). Kalkulus sekuen diperkenalkan oleh ahli logika Jerman Gerhard Gentzen dalam makalah “Untersuchungen über das logische Schließen” (Penyelidikan tentang Penalaran Logis), terbit 1934–1935. Di makalah yang sama ia juga memperkenalkan deduksi alami.\nGentzen menamai kalkulus sekuen klasiknya $\\mathbf{LK}$, dari logistischer klassischer Kalkül, dan versi intuisionistiknya $\\mathbf{LJ}$. Kalkulus itu sejak awal mencakup logika orde pertama dengan kuantor; versi proposisional yang dipelajari di Tahap sebelumnya adalah potongannya.\nHasil terkenalnya tentang $\\mathbf{LK}$ adalah Hauptsatz atau teorema eliminasi potong: setiap sekuen yang terturunkan dengan aturan potong juga terturunkan tanpanya. Teorema itu dibahas di bagian Teori Pembuktian.",
+        "formula": "\\mathbf{LK}: \\text{logistischer klassischer Kalkül} \\qquad \\mathbf{LJ}: \\text{versi intuisionistik}",
+        "formulaCaption": "Nama-nama yang diberikan Gentzen untuk kalkulus sekuennya."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Empat Papan Sebelum Kak Laras Berangkat",
+        "analogy": "Pagi terakhir, Kak Laras meninggalkan empat papan di bangku kerja Aco. “Periksa dulu sebelum truk kopi berangkat. Mana yang bisa kau jamin di semua kebun, mana yang bisa kau bantah dengan satu kebun, dan mana yang boleh jadi papan awal.”",
+        "explanation": "Latihan.\n1. Tulis kalimat padanan $\\forall x\\,(P(x) \\to Q(x)), \\exists x\\, P(x) \\Rightarrow \\exists x\\, Q(x)$, lalu tunjukkan bahwa sekuen itu valid dengan bernalar tentang struktur sembarang.\n2. Tunjukkan bahwa $P(a) \\Rightarrow P(b)$ tidak valid dengan memberi struktur pembantah. Petunjuk: konstanta yang berbeda boleh menunjuk benda yang berbeda.\n3. Tunjukkan bahwa $\\forall x\\, P(x) \\lor \\forall x\\, Q(x) \\Rightarrow \\forall x\\,(P(x) \\lor Q(x))$ valid, tetapi sekuen kebalikannya, $\\forall x\\,(P(x) \\lor Q(x)) \\Rightarrow \\forall x\\, P(x) \\lor \\forall x\\, Q(x)$, tidak valid.\n4. Manakah yang sekuen awal? (a) $\\exists x\\, P(x) \\Rightarrow \\exists x\\, P(x)$; (b) $\\forall x\\, P(x) \\Rightarrow P(a)$; (c) $\\Rightarrow \\top$; (d) $\\bot \\Rightarrow P(a)$.\nKunci singkat. (2) Domain $\\{1, 2\\}$, $a^{\\mathfrak{M}} = 1$, $b^{\\mathfrak{M}} = 2$, $P^{\\mathfrak{M}} = \\{1\\}$. (3) Untuk kebalikannya: domain $\\{1, 2\\}$, $P^{\\mathfrak{M}} = \\{1\\}$, $Q^{\\mathfrak{M}} = \\{2\\}$. (4) Hanya (a) dan (c); (b) valid tetapi bukan bentuk cermin, (d) valid tetapi suksedensnya tidak kosong.\nCatatan: latihan ini disusun untuk topik ini; naskah bagian ini tidak memuat latihan.",
+        "formula": "\\forall x\\,(P(x) \\to Q(x)), \\exists x\\, P(x) \\Rightarrow \\exists x\\, Q(x) \\qquad P(a) \\Rightarrow P(b)",
+        "formulaCaption": "Satu untuk dibuktikan valid, satu untuk dibantah."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Besok, Keping Penghubung",
+        "analogy": "Truk pucuk berangkat, dan Kak Laras ikut menumpang sampai kota. Di bangku kerja, Aco menyimpan satu papan cermin kecil di sakunya. Nek Hasnah menyiapkan pahat-pahat halus. “Besok kita mulai dari keping ‘bukan’, ‘dan’, ‘atau’, ‘jika’,” katanya. “Setelah itu baru keping ‘semua’ dan ‘ada’. Yang dua terakhir itu paling rewel.”",
+        "explanation": "Topik ini meletakkan bahan dasar: sekuen kalimat orde pertama, artinya lewat kalimat padanan, kevalidan di semua struktur, sekuen awal, dan bentuk pohon derivasi dengan dua jenis aturannya.\nTopik-topik berikutnya mengisi aturannya satu per satu. Pertama aturan logis untuk penghubung $\\lnot$, $\\land$, $\\lor$, $\\to$, yang bentuknya sama dengan versi proposisional, kini dengan kalimat sebagai isi. Kedua aturan kuantor $\\forall\\mathrm{L}$, $\\forall\\mathrm{R}$, $\\exists\\mathrm{L}$, $\\exists\\mathrm{R}$ beserta syarat variabel eigen. Ketiga aturan struktural: pelemahan, kontraksi, penukaran, dan potong. Sesudah itu datang definisi resmi derivasi $\\mathbf{LK}$, contoh-contoh derivasi, gagasan teori bukti, dan akhirnya bukti bahwa $\\mathbf{LK}$ sehat: setiap sekuen yang terturunkan valid.",
+        "formula": "\\text{sekuen} \\to \\text{aturan penghubung} \\to \\text{aturan kuantor} \\to \\text{aturan struktural} \\to \\text{derivasi} \\to \\text{kesehatan}",
+        "formulaCaption": "Jalur bab Kalkulus Sekuen Orde Pertama."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Papan Taksir untuk Dataran Kuantor",
+    "subtitle": "Sebuah cerpen tentang kebun kopi di perbukitan Enrekang beberapa dasawarsa dari sekarang, seorang juru ukur yang membaca kebun-kebun di dalam kabut, seorang nenek bekas juru taksir panen yang memahat papan dari kayu kopi tua, dan seorang anak yang belajar kapan sebuah taksiran tak pernah keliru",
+    "setting": "Enrekang, pegunungan Massenrempulu, Sulawesi Selatan, beberapa dasawarsa dari sekarang: hamparan kebun kopi Kalosi di perbukitan dan lereng Gunung Latimojong, pos timbang koperasi tempat mobil bak antre setiap siang, rumah panggung kayu Nek Hasnah di tepi kebun dengan bangku kerja dan kotak pahat, kerbau dan sapi di padang lereng, dangke hangat dari pasar, parit-parit dari mata air di lereng yang turun ke lembah tempat Sungai Saddang bertemu Sungai Mata Allo, Balai Kabut beratap seng dengan meja anyaman bambu yang menampung kabut, kopi Kalosi yang diseduh malam hari, dan kabut Latimojong yang bila dibaca memperlihatkan kebun-kebun yang mungkin ada",
+    "backgroundImage": "/images/aturan-dan-derivasi-sekuen-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Kabut turun dari Gunung Latimojong setiap pagi, pelan seperti selimut yang ditarik ke bawah, dan beberapa dasawarsa dari sekarang kebun kopi Enrekang masih bangun di dalamnya. Para pemetik masih menyandang keranjang di pinggang, jari-jari mereka masih memilih buah kopi yang merah masak satu per satu, dan siangnya mobil-mobil bak masih antre di pos timbang koperasi, tempat Pak Rahim mencatat berat setiap karung. Aco, kelas delapan, membantu di pos itu sepulang sekolah. Ia tinggal bersama neneknya, Nek Hasnah, di rumah panggung kayu di tepi kebun. Nek Hasnah dulu juru taksir panen di koperasi kopi. Taksirannya terkenal jujur: sebelum panen ia berjalan di antara barisan pohon, menghitung buah di dahan-dahan contoh, dan tak pernah menaksir lebih dari yang bisa ia pertanggungjawabkan.",
+      "Yang berubah dari kebun itu adalah Balai Kabut, bangunan beratap seng di ujung jalan kebun. Orang Dataran Kuantor mendirikannya setelah tahu bahwa kabut Latimojong bisa dibaca. Di atas meja anyaman bambu yang permukaannya menampung selapis kabut, tampak kebun-kebun yang mungkin ada: kebun tujuh pohon, kebun seribu pohon, kebun yang pohonnya berbaris tanpa ujung ke balik bukit. Suatu sore seorang perempuan berjaket kerja warna lumut turun dari ojek di depan rumah Nek Hasnah, membawa meja kabut lipat di punggung dan sekotak papan taksir. Namanya Laras, juru ukur Balai Kabut. “Nek Hasnah? Papan-papan ini buatan Nenek, kan? Ada yang perlu saya tanyakan.”",
+      "Papan taksir itu panjangnya sejengkal setengah, dipahat dari kayu kopi tua yang keras dan berserat rapat. Di kiri dan di kanan ada lajur beralur, tempat menyelipkan keping-keping kecil berpahat. Di tengahnya melintang palang berlapis prada emas tipis. Setiap keping menyatakan satu klaim tentang kebun: pohon berdahan bengkok berarti “Pohon Tua”, pohon tertua di dekat pos timbang; pohon dengan keranjang di kakinya berarti “sudah dipetik”; keranjang di atas timbangan berarti “buahnya sudah ditimbang”; deretan pohon di bawah satu lengkung kabut berarti “semua pohon”, dan satu pohon yang menyembul dari kabut berarti “ada pohon”. “Lajur kiri berisi anggapan,” jelas Kak Laras kepada Aco. “Lajur kanan berisi kemungkinan kesimpulan. Palang di tengah menyatakan taksirannya: kalau semua yang di kiri benar, paling tidak satu yang di kanan benar.”",
+      "Aco ingin ikut. Malam itu ia memahat keping sendiri, sebatang pohon dengan keranjang di sampingnya, maksudnya “ia sudah dipetik”. Kak Laras menyelipkannya ke sebuah papan dan menaruh papan itu di meja kabut. Palangnya berkedip ragu, tak jadi emas, tak jadi nila. “Kabut tidak tahu ‘ia’ itu pohon yang mana,” kata Kak Laras lembut. “Di setiap kebun ada banyak pohon. Keping harus berupa klaim yang utuh. Tunjuk pohonnya dengan nama, atau katakan ‘semua pohon’, atau ‘ada pohon’. Di buku-buku logika, keping yang utuh seperti itu disebut kalimat.” Aco memahat ulang: pohon berdahan bengkok dengan keranjang. Pohon Tua sudah dipetik. Palangnya menyala tenang.",
+      "Lalu Kak Laras menunjukkan kerjanya. Ia menaruh papan berisi “semua pohon yang sudah dipetik, buahnya sudah ditimbang” dan “Pohon Tua sudah dipetik” di kiri, “buah Pohon Tua sudah ditimbang” di kanan. Kabut di meja berpusar, lalu memperlihatkan sebuah kebun kecil: tujuh pohon, Pohon Tua yang bengkok sudah berkeranjang, dan setiap keranjang sudah naik timbangan. Palangnya emas. Kabut bergeser: kebun lain, Pohon Tua masih lebat dengan buah merah. Palangnya tetap emas. “Di kebun ini anggapan keduanya tidak benar,” kata Kak Laras. “Papan taksir hanya bisa keliru di kebun tempat semua keping kiri benar dan semua keping kanan salah. Hanya di kebun seperti itu palangnya berubah nila.” Nek Hasnah, yang mengupas kentang di dekat tungku, tersenyum. “Seperti taksiran Pak Rahim tentang mobil bak di pos timbang.”",
+      "Malam itu Nek Hasnah mengajari Aco cara lamanya: menulis taksiran sebagai satu kalimat panjang di buku catatan. “Gabungkan keping kiri dengan ‘dan’. Gabungkan keping kanan dengan ‘atau’. Taruh ‘jika … maka’ di antaranya.” Aco mencoba dan menulis: jika semua pohon yang sudah dipetik buahnya sudah ditimbang, dan Pohon Tua sudah dipetik, maka buah Pohon Tua sudah ditimbang. Kak Laras menyalin kalimat itu dalam lambang yang dipakai di Balai: (∀x (P(x) → Q(x)) ∧ P(a)) → Q(a). “Kalimat padanan,” katanya. “Papan berlaku di sebuah kebun tepat ketika kalimat padanannya benar di kebun itu.”",
+      "“Kenapa Balai Kabut repot-repot menguji papan Nenek?” tanya Aco. Kak Laras menyeruput kopi Kalosi yang disuguhkan Nek Hasnah. “Karena Dataran Kuantor butuh papan yang tak pernah keliru, bukan di satu kebun saja, tapi di kebun mana pun yang bisa diperlihatkan kabut. Papan semacam itu kami sebut valid. Di Semenanjung Proposisi, tempat saya dulu bertugas, papan hanya bicara tentang beberapa lampu. Papan tiga lampu cukup diuji delapan kali, semua kombinasi nyala dan padam. Di sini lain. Kabut tak pernah selesai memperlihatkan kebun. Ada kebun yang pohonnya tak berujung.”",
+      "Aco bertekad menonton kabut sampai habis untuk papan “semua pohon sudah dipetik ⇒ ada pohon yang sudah dipetik”. Setelah seratus kebun lewat dan matanya pedas, Kak Laras menutup meja. “Kamu tidak akan selesai. Coba begini. Bayangkan kebun mana saja, kebun yang belum pernah kau lihat. Kalau semua pohonnya sudah dipetik, apakah pasti ada pohon yang sudah dipetik?” Aco berpikir lama. “Pasti, Kak. Kebun tidak mungkin tanpa pohon. Ambil satu pohon, ia sudah dipetik.” “Nah. Alasanmu tidak memakai ciri kebun tertentu. Karena itu ia berlaku di semua kebun sekaligus.”",
+      "Penasaran, Aco membalik papan itu: “ada pohon yang sudah dipetik” di kiri, “semua pohon sudah dipetik” di kanan. Kebun-kebun lewat, palangnya emas, emas, emas. Lalu kabut memperlihatkan kebun mungil berisi dua pohon saja. Yang satu sudah dipetik, keranjangnya penuh. Yang satu masih lebat dengan buah merah. Palangnya berubah nila. Aco terdiam. “Seratus kebun emas, satu kebun nila.” “Dan satu itu cukup,” kata Kak Laras. “Untuk membantah, satu kebun sudah cukup. Untuk menjamin, kita harus bernalar tentang semuanya.”",
+      "Malam makin dingin. Nek Hasnah mengeluarkan kotak kayu tua dan membuka tiga papan di atas tikar. Yang pertama papan cermin: keping kiri dan kanannya kembar, dipahat dari satu potong kayu lalu dibelah dua. Yang kedua papan siang: lajur kirinya kosong, di kanan hanya ada keping bergambar matahari di atas kebun, keping yang benar di kebun mana pun. Yang ketiga papan mustahil: lajur kanannya kosong, di kiri ada keping hitam pekat yang tak pernah benar di kebun mana pun. “Tiga ini tak perlu ditaruh di meja kabut,” katanya. “Papan cermin hanya mengulang apa yang sudah kau anggap. Ia tak bisa ingkar, berapa pun pohonnya, keping apa pun yang kau belah dua.”",
+      "“Lalu bagaimana Balai Kabut menjamin papan-papan lain, kalau kabutnya tidak pernah habis?” tanya Aco. Kak Laras mengajaknya keluar pagi-pagi, naik ke bukit kecil di atas kebun. Dari sana tampak parit-parit air yang turun dari mata-mata air di lereng Latimojong. Setiap parit bermula di sebuah mata air, berkelok ke bawah, kadang bertemu parit lain dan menyatu, sampai semuanya bermuara di satu sungai di lembah. “Kami mulai dari papan awal, papan cermin, siang, dan mustahil, seperti mata air. Lalu kami memakai aturan, satu langkah demi satu langkah. Setiap aturan menjaga supaya papan di bawah tak pernah nila kalau papan di atasnya tak pernah nila. Sungai di bawah adalah papan yang ingin kami jamin. Kami tak perlu menonton satu kebun pun.”",
+      "Di bengkel, Nek Hasnah menunjukkan dua macam pekerjaan. Yang pertama memahat keping baru: dari dua keping ia memahat keping gabungan “ini dan itu”, dari keping “Pohon Tua sudah dipetik” ia memahat keping “ada pohon yang sudah dipetik”. “Setiap pahatan dinamai menurut kata terakhir yang ditambahkan: ‘bukan’, ‘dan’, ‘atau’, ‘jika’, ‘semua’, ‘ada’. Dan setiap pahatan punya dua cara pasang, di lajur kiri atau di lajur kanan.” Pekerjaan kedua hanya menata: menggeser keping ke ujung lajur, merapatkan dua keping kembar, menyelipkan keping tambahan. “Yang pertama mengubah isi taksiran. Yang kedua cuma merapikan papan.”",
+      "Aco mencoba sendiri. Ia mengambil papan cermin “Pohon Tua sudah dipetik ⇒ Pohon Tua sudah dipetik”, memahat keping “ada pohon yang sudah dipetik”, lalu memasangnya di lajur kanan menggantikan keping lama. “Boleh, Nek?” “Boleh,” jawab Nek Hasnah. “Kalau Pohon Tua sudah dipetik, tentu ada pohon yang sudah dipetik. Itu pahatan ‘ada’ di kanan.” Aco lalu bertanya apakah ia boleh memahat keping “semua pohon sudah dipetik” dari keping Pohon Tua dengan cara yang sama. Nek Hasnah menggeleng. “Yang itu rewel. Ada syaratnya. Kalau sembarangan, papan yang dibalik tadi, yang nila di kebun dua pohon, bisa ikut lolos. Nanti Kak Laras yang menjelaskan.”",
+      "Pagi terakhir, Kak Laras meninggalkan empat papan di bangku Aco. Papan pertama, “Pohon Tua sudah dipetik ⇒ Pohon Sudut sudah dipetik”, Aco bantah dengan kebun dua pohon: Pohon Tua berkeranjang, Pohon Sudut belum. Papan kedua, “semua pohon sudah dipetik ⇒ Pohon Tua sudah dipetik”, ia jamin dengan alasan untuk kebun mana saja. Papan ketiga, keping “ada pohon yang dipetik” di kiri dan keping kembarnya di kanan, ia tandai sebagai papan cermin. Papan keempat lajurnya kosong di kiri, hanya keping matahari di kanan. “Papan siang,” gumamnya. “Papan awal juga.”",
+      "Truk kopi berangkat, dan Kak Laras ikut menumpang sampai kota dengan papan-papan yang sudah diperiksa. Kabut naik dari lembah, memperlihatkan kebun demi kebun yang tak seorang pun akan sempat menonton semuanya. Aco menyimpan satu papan cermin kecil di saku seragamnya. Di bangku kerja, Nek Hasnah menyiapkan pahat-pahat halus untuk besok. “Kita mulai dari keping ‘bukan’, ‘dan’, ‘atau’, ‘jika’,” katanya. “Setelah itu baru ‘semua’ dan ‘ada’.” Aco mengangguk. Ia kini tahu bahwa taksiran yang baik tidak perlu menunggu semua kebun lewat. Ia cukup dimulai dari cermin, lalu dijaga di setiap langkah."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Kak Laras membuka meja kabut di beranda rumah panggung, Aco mencondongkan badan melihat kebun kecil di dalam kabut, dan Nek Hasnah memperhatikan sambil mengupas kentang di dekat tungku.",
+        "quote": "Semua di kiri benar, semua di kanan salah. Hanya di kebun seperti itu palangnya nila."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Nek Hasnah membuka kotak kayu tua di atas tikar pada malam hari: papan cermin, papan siang, dan papan mustahil, diterangi lampu minyak.",
+        "quote": "Papan cermin hanya mengulang apa yang sudah kau anggap. Ia tak bisa ingkar."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Keping-keping berpahat yang berjajar di lajur, boleh banyak, boleh satu, boleh tidak ada",
+        "texConcept": "Barisan kalimat yang berhingga, mungkin kosong",
+        "formula": "\\Gamma, \\Delta, \\Pi, \\Lambda",
+        "explanation": "Huruf Yunani kapital menyatakan barisan kalimat yang berhingga."
+      },
+      {
+        "storyElement": "Keping “ia sudah dipetik” yang membuat palang berkedip ragu",
+        "texConcept": "Formula dengan variabel bebas, bukan kalimat",
+        "formula": "P(x)",
+        "explanation": "Formula dengan variabel bebas belum benar atau salah di sebuah struktur tanpa penugasan; isi sekuen di bab ini harus kalimat."
+      },
+      {
+        "storyElement": "Papan taksir: lajur kiri, palang berprada, lajur kanan",
+        "texConcept": "Sekuen",
+        "formula": "\\Gamma \\Rightarrow \\Delta",
+        "explanation": "Dua barisan kalimat dipisahkan tanda panah ganda."
+      },
+      {
+        "storyElement": "Lajur anggapan di kiri dan lajur kemungkinan kesimpulan di kanan",
+        "texConcept": "Anteseden dan suksedens",
+        "formula": "\\underbrace{\\Gamma}_{\\text{anteseden}} \\Rightarrow \\underbrace{\\Delta}_{\\text{suksedens}}",
+        "explanation": "$\\Gamma$ disebut anteseden, $\\Delta$ disebut suksedens."
+      },
+      {
+        "storyElement": "Satu kebun yang diperlihatkan kabut, dengan pohon-pohonnya dan keadaannya",
+        "texConcept": "Struktur",
+        "formula": "\\mathfrak{M} = \\langle |\\mathfrak{M}|, a^{\\mathfrak{M}}, P^{\\mathfrak{M}}, \\dots \\rangle",
+        "explanation": "Domain tak kosong beserta tafsiran setiap simbol; kalimat benar atau salah di sebuah struktur."
+      },
+      {
+        "storyElement": "Palang hanya berubah nila bila semua keping kiri benar dan semua keping kanan salah",
+        "texConcept": "Arti intuitif sekuen",
+        "explanation": "Bila semua kalimat di anteseden berlaku, paling tidak satu kalimat di suksedens berlaku."
+      },
+      {
+        "storyElement": "Taksiran yang ditulis Nek Hasnah sebagai satu kalimat panjang dengan “dan”, “atau”, “jika … maka”",
+        "texConcept": "Kalimat padanan",
+        "formula": "(\\varphi_1 \\land \\cdots \\land \\varphi_m) \\to (\\psi_1 \\lor \\cdots \\lor \\psi_n)",
+        "explanation": "Sekuen berlaku tepat ketika kalimat padanannya berlaku."
+      },
+      {
+        "storyElement": "Papan di gerbang Balai Kabut yang lajur kirinya licin",
+        "texConcept": "Anteseden kosong",
+        "formula": "\\Rightarrow \\exists x\\, P(x), \\exists x\\, \\lnot P(x)",
+        "explanation": "Sekuen dengan anteseden kosong berlaku tepat ketika disjungsi suksedensnya berlaku."
+      },
+      {
+        "storyElement": "Papan pengaman Pak Rahim yang lajur kanannya kosong",
+        "texConcept": "Suksedens kosong",
+        "formula": "\\forall x\\, P(x), \\lnot P(a) \\Rightarrow",
+        "explanation": "Sekuen dengan suksedens kosong berlaku tepat ketika $\\lnot(\\varphi_1 \\land \\cdots \\land \\varphi_m)$ berlaku."
+      },
+      {
+        "storyElement": "Papan yang palangnya tak pernah nila di kebun mana pun yang bisa diperlihatkan kabut",
+        "texConcept": "Sekuen valid",
+        "formula": "\\Gamma \\Rightarrow \\Delta \\text{ valid} \\iff (\\textstyle\\bigwedge\\Gamma) \\to (\\bigvee\\Delta) \\text{ valid}",
+        "explanation": "Sekuen valid bila kalimat padanannya benar di setiap struktur."
+      },
+      {
+        "storyElement": "Alasan Aco tentang “kebun mana saja” yang tidak memakai ciri kebun tertentu",
+        "texConcept": "Membuktikan kevalidan lewat struktur sembarang",
+        "formula": "\\forall x\\, P(x) \\Rightarrow \\exists x\\, P(x)",
+        "explanation": "Penalaran tentang struktur sembarang berlaku untuk semua struktur sekaligus; domain yang tak kosong menjamin sekuen ini valid."
+      },
+      {
+        "storyElement": "Kebun mungil dua pohon yang membuat papan terbalik berubah nila",
+        "texConcept": "Struktur pembantah",
+        "formula": "|\\mathfrak{M}| = \\{1, 2\\},\\; P^{\\mathfrak{M}} = \\{1\\}",
+        "explanation": "Satu struktur yang membuat anteseden benar dan suksedens salah sudah cukup untuk menunjukkan $\\exists x\\, P(x) \\Rightarrow \\forall x\\, P(x)$ tidak valid."
+      },
+      {
+        "storyElement": "Kabut yang tak pernah selesai memperlihatkan kebun, berbeda dengan meja uji lampu di Semenanjung Proposisi",
+        "texConcept": "Tak ada tabel kebenaran untuk semua struktur",
+        "explanation": "Struktur orde pertama tak terhingga ragamnya dan domainnya boleh tak hingga, sehingga kevalidan tidak bisa diperiksa satu per satu."
+      },
+      {
+        "storyElement": "Papan cermin, papan siang, dan papan mustahil di kotak kayu Nek Hasnah",
+        "texConcept": "Sekuen awal",
+        "formula": "\\varphi \\Rightarrow \\varphi \\qquad \\Rightarrow \\top \\qquad \\bot \\Rightarrow",
+        "explanation": "Tiga bentuk sekuen awal, untuk kalimat $\\varphi$ apa pun, termasuk yang berkuantor."
+      },
+      {
+        "storyElement": "Parit-parit dari mata air di lereng yang bertemu dan bermuara di satu sungai",
+        "texConcept": "Derivasi sebagai pohon sekuen",
+        "formula": "\\dfrac{S_1 \\qquad S_2}{S}",
+        "explanation": "Pucuknya sekuen awal; setiap sekuen di bawah mengikuti dari satu atau dua sekuen di atasnya menurut sebuah aturan."
+      },
+      {
+        "storyElement": "Memahat keping baru (“bukan”, “dan”, “atau”, “jika”, “semua”, “ada”) di lajur kiri atau kanan, dibandingkan dengan sekadar menata keping",
+        "texConcept": "Aturan logis kiri-kanan dan aturan struktural",
+        "explanation": "Aturan logis dinamai menurut operator utama, termasuk kuantor, dan punya versi kiri dan kanan; aturan struktural hanya menata isi sekuen."
+      },
+      {
+        "storyElement": "Pahatan “ada pohon yang sudah dipetik” dari papan cermin Pohon Tua, dan pahatan “semua” yang rewel",
+        "texConcept": "Pratinjau aturan kuantor dan syarat variabel eigen",
+        "formula": "\\dfrac{P(a) \\Rightarrow P(a)}{P(a) \\Rightarrow \\exists x\\, P(x)}\\;\\exists\\mathrm{R}",
+        "explanation": "$\\exists\\mathrm{R}$ bebas memakai term tertutup apa pun; $\\forall\\mathrm{R}$ dan $\\exists\\mathrm{L}$ membawa syarat variabel eigen yang mencegah sekuen tidak valid ikut terturunkan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Cici dan Janji di Kebun Kopi",
+    "subtitle": "Dongeng riang tentang seekor tarsius kecil di kebun kopi lereng gunung, burung madu yang suka berjanji, anoa kecil yang terlalu cepat berkata “semua”, dan Nenek Kuskus yang tahu kapan sebuah janji benar-benar dilanggar",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Janji “kalau ini dan itu terjadi, aku akan melakukan ini atau itu” hanya dilanggar bila semua syaratnya terjadi tetapi tak satu pun pilihannya dilakukan. Dan untuk berkata “semua”, satu contoh tidak cukup; tetapi untuk membantah “semua”, satu contoh sudah cukup.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Kebun Kopi di Lereng Gunung",
+        "text": "Di lereng gunung yang sering berkabut, ada kebun kopi yang berbaris rapi, buahnya hijau dan merah seperti manik-manik. Di sana tinggal Cici, tarsius kecil bermata bulat besar yang pandai melompat. Ia punya sahabat: Lolo si burung madu yang suka bernyanyi, dan Bubu si anoa kecil yang suka terburu-buru. Di dahan pohon kopi paling tua tinggallah Nenek Kuskus, yang bulunya tebal, geraknya pelan, dan pikirannya sangat sabar.",
+        "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/fabel-1.webp",
+        "parentTip": "Ajak anak menghitung pohon kopi di gambar. Di kebun ini ada banyak pohon, dan nanti kita akan bicara tentang “semua pohon” dan “ada pohon”."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Janji Lolo",
+        "text": "Suatu sore Lolo berkicau, “Aku berjanji! Kalau besok matahari terbit dan semua pohon sudah berbuah merah, aku akan bernyanyi di pohon tua atau di pagar bambu!” Cici mengangguk-angguk. Janji itu punya dua syarat di depan, dan dua pilihan di belakang. Lolo tidak berjanji bernyanyi di dua tempat. Cukup di salah satunya.",
+        "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/fabel-2.webp",
+        "parentTip": "Tanyakan: apa saja syarat janji Lolo? Apa saja pilihannya? Syarat di depan semuanya harus terjadi; pilihan di belakang cukup salah satu. Ini seperti sisi kiri dan sisi kanan sebuah sekuen."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Pagi yang Hujan",
+        "text": "Besok paginya hujan turun dan matahari bersembunyi. Lolo tidak bernyanyi. Bubu menghentakkan kaki, “Lolo ingkar janji!” Nenek Kuskus menggeleng pelan sekali. “Matahari belum terbit, Bubu. Syarat janjinya belum lengkap. Janji Lolo belum ditagih, jadi belum dilanggar.” Cici mencatat dalam hati: janji hanya dilanggar kalau semua syaratnya terjadi, tetapi tak satu pun pilihannya dilakukan.",
+        "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/fabel-3.webp",
+        "parentTip": "Ajak anak berpikir: kapan janji Lolo benar-benar dilanggar? Hanya bila matahari terbit, semua pohon berbuah merah, tetapi Lolo tidak bernyanyi di mana pun."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Kata “Semua” Bubu",
+        "text": "Siangnya Bubu menemukan satu pohon yang penuh buah merah. “Lihat! Semua pohon sudah berbuah merah!” serunya. Cici melompat dari dahan ke dahan, dari pohon ke pohon, sampai menemukan satu pohon kecil di pojok kebun yang buahnya masih hijau semua. “Bubu, yang ini belum!” Nenek Kuskus tersenyum. “Satu pohon berbuah merah belum berarti semua. Tetapi satu pohon yang masih hijau sudah cukup untuk membantah ‘semua’.”",
+        "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/fabel-4.webp",
+        "parentTip": "Ini gagasan penting di logika orde pertama: “ada” tidak berarti “semua”. Untuk membantah “semua”, cukup satu contoh yang tidak cocok, seperti satu pohon yang buahnya masih hijau."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Janji Cermin Nenek Kuskus",
+        "text": "Sore harinya Nenek Kuskus berkata, “Aku juga punya janji. Kalau hari ini kau gembira, maka hari ini kau gembira.” Semua tertawa. “Itu kan sama saja, Nek!” kata Cici. “Justru itu,” jawab Nenek. “Janji ini tak mungkin dilanggar di kebun mana pun, hari apa pun. Janji-janji yang baik bisa dibangun dari janji seperti ini, langkah demi langkah.” Kabut turun, dan para sahabat pulang ke sarang masing-masing.",
+        "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/fabel-5.webp",
+        "parentTip": "Janji “kalau A maka A” seperti sekuen awal $\\varphi \\Rightarrow \\varphi$: tak pernah dilanggar. Bukti dalam kalkulus sekuen dimulai dari janji-janji cermin seperti ini."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Lembah Kalosi",
+    "subtitle": "Sepuluh bait pantun tentang papan taksir, lajur kiri dan lajur kanan, kalimat yang utuh, kebun-kebun di dalam kabut, satu kebun pembantah, papan cermin, dan parit-parit yang bermuara di satu sungai, dari perbukitan kopi Enrekang",
+    "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Buah kopi merah dipetik,",
+          "Satu per satu masuk keranjang;",
+          "Bila semua di kiri terbukti,",
+          "Satu di kanan pasti datang."
+        ]
+      },
+      {
+        "lines": [
+          "Karung kopi naik timbangan,",
+          "Dicatat rapi di pos koperasi;",
+          "Kiri diikat “dan” berpasangan,",
+          "Kanan dirangkai “atau” yang memberi."
+        ]
+      },
+      {
+        "lines": [
+          "Kopi Kalosi diseduh malam,",
+          "Harum menguar di rumah panggung;",
+          "“Ia” tanpa nama jangan ditanam,",
+          "Kalimat utuh baru dihitung."
+        ]
+      },
+      {
+        "lines": [
+          "Kabut turun dari Latimojong,",
+          "Memperlihatkan kebun tak berbilang;",
+          "Ukuran benar tak lagi lampu,",
+          "Tetapi struktur yang silih datang."
+        ]
+      },
+      {
+        "lines": [
+          "Dangke dibungkus daun pisang,",
+          "Dijual hangat di pasar pagi;",
+          "Papan yang valid tak pernah malang,",
+          "Di kebun mana pun ia tak ingkari."
+        ]
+      },
+      {
+        "lines": [
+          "Seratus kebun berpalang emas,",
+          "Belum menjamin papan selamanya;",
+          "Satu kebun nila sudah tegas,",
+          "Membantah taksiran sekali saja."
+        ]
+      },
+      {
+        "lines": [
+          "Kerbau merumput di padang lereng,",
+          "Ekornya mengibas lalat yang lalu;",
+          "Kebun tak kosong, itu yang terang,",
+          "Semua dipetik, ada pula begitu."
+        ]
+      },
+      {
+        "lines": [
+          "Kayu kopi dibelah dua,",
+          "Dua keping kembar rupanya;",
+          "Papan cermin tak bisa dusta,",
+          "Mengulang anggapan sebagai kesimpulannya."
+        ]
+      },
+      {
+        "lines": [
+          "Saddang bertemu Mata Allo,",
+          "Dua sungai menjadi satu;",
+          "Pohon derivasi tumbuh ke hilir,",
+          "Dari papan awal ke ujung yang satu."
+        ]
+      },
+      {
+        "lines": [
+          "Pahat halus di bangku kerja,",
+          "Ada yang memahat, ada yang menata;",
+          "Kata “semua” dan “ada” punya aturannya,",
+          "Kiri dan kanan, dua versi semua."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun adalah bentuk puisi lama yang hidup di banyak daerah Nusantara: empat baris per bait, dua baris pertama berupa sampiran yang diambil dari alam dan kehidupan sehari-hari, dua baris berikutnya berupa isi, dengan bunyi akhir yang bersahutan. Di Sulawesi Selatan, puisi lisan berbalas seperti ini juga hidup dalam tradisi Bugis dan Makassar. Di sini pantun ditulis dalam bahasa Indonesia, dengan sajak yang kadang longgar seperti pantun yang dilantunkan. Sampirannya diambil dari Enrekang: buah kopi merah, karung kopi di pos koperasi, kopi Kalosi, kabut Latimojong, dangke yang dibungkus daun pisang, kerbau di padang lereng, kayu kopi, pertemuan Sungai Saddang dan Sungai Mata Allo, dan pahat di bangku kerja. Isinya berturut-turut: arti intuitif sekuen; kiri dibaca “dan”, kanan dibaca “atau”; isi sekuen harus kalimat; struktur sebagai ukuran benar; sekuen valid; struktur pembantah; kevalidan $\\forall x\\, P(x) \\Rightarrow \\exists x\\, P(x)$ karena domain tak kosong; sekuen awal $\\varphi \\Rightarrow \\varphi$; derivasi sebagai pohon; dan dua jenis aturan, dengan aturan kuantor kiri dan kanan."
+  },
+  "verse": {
+    "surahTitle": "Taksiran yang Jujur",
+    "subtitle": "Sembilan ayat alegoris tentang anggapan yang dikumpulkan di kiri, kemungkinan yang dibentangkan di kanan, kata “semua” yang tak boleh tergesa, satu kebun yang membantah, dan kepastian yang tumbuh dari cermin",
+    "invocation": "Dengan kejujuran seorang juru taksir panen yang tak pernah menaksir lebih dari yang bisa dipertanggungjawabkannya, dan kesabaran seorang anak yang ingin tahu kapan sebuah taksiran tak pernah keliru.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah orang yang menaksir. Di sebelah kiri ia letakkan anggapan-anggapannya, di sebelah kanan ia bentangkan kemungkinan-kemungkinannya, dan di antara keduanya ia pasang sebuah palang.",
+        "gloss": "Sekuen $\\Gamma \\Rightarrow \\Delta$: barisan anteseden di kiri, barisan suksedens di kanan."
+      },
+      {
+        "number": 2,
+        "text": "Setiap anggapannya adalah perkataan yang utuh. Ia tidak berkata “ia” tanpa menunjuk siapa, sebab perkataan yang menggantung tak bisa dinilai benar atau salah.",
+        "gloss": "Isi sekuen adalah kalimat, formula tanpa variabel bebas; $P(x)$ bukan kalimat, sedangkan $P(a)$ dan $\\forall x\\, P(x)$ kalimat."
+      },
+      {
+        "number": 3,
+        "text": "Bila semua anggapannya terbukti, paling tidak satu kemungkinannya terwujud. Bila satu anggapan pun belum terbukti, taksirannya belum ditagih.",
+        "gloss": "Arti intuitif: bila $\\mathfrak{M}$ membuat semua kalimat di $\\Gamma$ benar, maka $\\mathfrak{M}$ membuat paling tidak satu kalimat di $\\Delta$ benar."
+      },
+      {
+        "number": 4,
+        "text": "Kumpulkanlah anggapan-anggapan itu dengan “dan”, rangkailah kemungkinan-kemungkinan itu dengan “atau”, dan taruhlah “jika … maka” di antara keduanya. Itulah taksiran dalam satu tarikan napas.",
+        "gloss": "Kalimat padanan: $(\\varphi_1 \\land \\cdots \\land \\varphi_m) \\to (\\psi_1 \\lor \\cdots \\lor \\psi_n)$."
+      },
+      {
+        "number": 5,
+        "text": "Kebun-kebun yang mungkin tak terhingga banyaknya: yang kecil, yang luas, yang tak berujung. Taksiran yang jujur tidak keliru di satu pun di antaranya.",
+        "gloss": "Sekuen valid: kalimat padanannya benar di setiap struktur $\\mathfrak{M}$, berapa pun ukuran domainnya."
+      },
+      {
+        "number": 6,
+        "text": "Seratus kebun yang membenarkan belum menjadi jaminan. Satu kebun yang membantah sudah menjadi keputusan.",
+        "gloss": "Satu struktur pembantah cukup untuk menunjukkan sekuen tidak valid, misalnya $|\\mathfrak{M}| = \\{1, 2\\}$, $P^{\\mathfrak{M}} = \\{1\\}$ untuk $\\exists x\\, P(x) \\Rightarrow \\forall x\\, P(x)$."
+      },
+      {
+        "number": 7,
+        "text": "Sebab itu, janganlah menunggu semua kebun lewat. Bernalarlah tentang kebun mana saja, dengan alasan yang tidak bergantung pada satu kebun pun.",
+        "gloss": "Kevalidan dibuktikan dengan bernalar tentang struktur sembarang, seperti untuk $\\forall x\\, P(x) \\Rightarrow \\exists x\\, P(x)$."
+      },
+      {
+        "number": 8,
+        "text": "Mulailah dari cermin, dari yang selalu benar, dan dari yang tak pernah benar. Ketiganya tidak perlu diuji di musim apa pun.",
+        "gloss": "Sekuen awal: $\\varphi \\Rightarrow \\varphi$, $\\Rightarrow \\top$, dan $\\bot \\Rightarrow$."
+      },
+      {
+        "number": 9,
+        "text": "Lalu melangkahlah dengan aturan yang menjaga kejujuran, seperti air yang turun dari mata air, bertemu di persimpangan, dan bermuara di satu sungai.",
+        "gloss": "Derivasi $\\mathbf{LK}$: pohon sekuen dengan sekuen awal di pucuk, setiap langkah memakai aturan logis atau aturan struktural."
+      }
+    ],
+    "closingReflection": "Taksiran yang baik tidak menjanjikan segalanya. Ia jujur tentang anggapannya, lapang tentang kemungkinannya, dan berhati-hati dengan kata “semua”. Ia tahu bahwa dunia-dunia yang mungkin terlalu banyak untuk ditonton satu per satu, maka ia tidak bersandar pada tontonan. Ia bersandar pada cermin dan pada langkah-langkah yang tak pernah mengkhianati, sampai kepastian di ujungnya berlaku di setiap kebun, juga di kebun yang belum pernah dilihat siapa pun."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Kapan Taksiran Tak Pernah Keliru?",
+    "setting": "Di beranda rumah panggung Nek Hasnah di tepi kebun kopi Enrekang, beberapa dasawarsa dari sekarang, ketika kabut Latimojong naik dari lembah, meja kabut Kak Laras terbuka dengan kebun-kebun kecil yang berganti di permukaannya, papan-papan taksir berjajar di bangku kerja, dan kopi Kalosi mengepul di gelas",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, lihatlah papan ini: di kiri “semua pohon yang sudah dipetik, buahnya sudah ditimbang” dan “Pohon Tua sudah dipetik”, di kanan “buah Pohon Tua sudah ditimbang”. Apa yang ditaksirkannya?",
+        "choices": [
+          {
+            "label": "Bila kedua anggapan di kiri benar di sebuah kebun, maka buah Pohon Tua sudah ditimbang di kebun itu.",
+            "nextId": "t2",
+            "insight": "Tepat. Bila semua kalimat di anteseden berlaku, paling tidak satu kalimat di suksedens berlaku; di sini suksedensnya hanya satu."
+          },
+          {
+            "label": "Bila salah satu anggapan di kiri benar, maka buah Pohon Tua sudah ditimbang.",
+            "nextId": "t2",
+            "insight": "Belum tepat. Koma di kiri dibaca “dan”: semua anggapan harus berlaku bersama, bukan salah satunya."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Aco memahat keping “ia sudah dipetik” dan menyelipkannya ke papan. Palangnya berkedip ragu di meja kabut. Mengapa?",
+        "choices": [
+          {
+            "label": "Karena “ia” tidak menunjuk pohon tertentu; keping itu seperti formula dengan variabel bebas, yang belum benar atau salah di sebuah struktur.",
+            "nextId": "t3",
+            "insight": "Benar. $P(x)$ dengan $x$ bebas butuh penugasan variabel. Isi sekuen di bab ini adalah kalimat, misalnya $P(a)$, $\\forall x\\, P(x)$, atau $\\exists x\\, P(x)$."
+          },
+          {
+            "label": "Karena pahatan Aco kurang rapi.",
+            "nextId": "t3",
+            "insight": "Kerapian bukan soalnya. Yang kurang adalah rujukannya: kalimat harus utuh, tanpa variabel bebas, supaya struktur saja cukup untuk menentukan benar-salahnya."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Nek Hasnah menulis papan pertama tadi sebagai satu kalimat. Dengan $P(x)$ untuk “$x$ sudah dipetik”, $Q(x)$ untuk “buah $x$ sudah ditimbang”, dan $a$ untuk Pohon Tua, kalimat manakah padanannya?",
+        "choices": [
+          {
+            "label": "$(\\forall x\\,(P(x) \\to Q(x)) \\land P(a)) \\to Q(a)$.",
+            "nextId": "t4",
+            "insight": "Tepat. Konjungsi anteseden sebagai syarat, disjungsi suksedens sebagai akibat; karena suksedensnya tunggal, disjungsinya hanya $Q(a)$."
+          },
+          {
+            "label": "$\\forall x\\,((P(x) \\to Q(x)) \\land P(a) \\to Q(a))$.",
+            "nextId": "t4",
+            "insight": "Kalimat padanan tidak memasukkan apa pun ke dalam cakupan kuantor. Ia hanya merangkai kalimat-kalimat utuh: $(\\varphi_1 \\land \\cdots \\land \\varphi_m) \\to (\\psi_1 \\lor \\cdots \\lor \\psi_n)$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Di logika proposisional, sebuah formula berlaku atau tidak menurut valuasi. Di Dataran Kuantor, menurut apakah sebuah kalimat benar atau salah?",
+        "choices": [
+          {
+            "label": "Menurut struktur: domain tak kosong beserta tafsiran konstanta, predikat, dan simbol fungsinya.",
+            "nextId": "t5",
+            "insight": "Benar. Satu kebun di dalam kabut adalah satu struktur $\\mathfrak{M}$, dan kita menulis $\\mathfrak{M} \\vDash \\varphi$ bila kalimat $\\varphi$ benar di sana."
+          },
+          {
+            "label": "Menurut valuasi yang memberi nilai benar atau salah kepada setiap kuantor.",
+            "nextId": "t5",
+            "insight": "Kuantor tidak diberi nilai. Kalimat berkuantor dinilai di sebuah struktur: $\\forall x\\, P(x)$ benar bila setiap anggota domain ada di $P^{\\mathfrak{M}}$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Kak Laras menyebut sebuah papan valid. Apa artinya?",
+        "choices": [
+          {
+            "label": "Kalimat padanannya benar di setiap struktur; tak ada struktur yang membuat kiri benar semua dan kanan salah semua.",
+            "nextId": "t6",
+            "insight": "Tepat. Sekuen valid jika dan hanya jika kalimat padanannya valid, yaitu benar di setiap $\\mathfrak{M}$."
+          },
+          {
+            "label": "Palangnya emas di kebun yang sedang tampak di meja kabut.",
+            "nextId": "t6",
+            "insight": "Itu baru berarti sekuennya berlaku di satu struktur. Valid menuntut lebih: berlaku di setiap struktur, termasuk yang belum pernah diperlihatkan kabut."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Aco ingin menonton kabut sampai semua kebun habis, supaya yakin bahwa $\\forall x\\, P(x) \\Rightarrow \\exists x\\, P(x)$ valid. Apa nasihatmu?",
+        "choices": [
+          {
+            "label": "Bernalarlah tentang struktur sembarang: domainnya tak kosong, jadi ada anggota; bila semua anggota $P$, anggota itu juga $P$.",
+            "nextId": "t7",
+            "insight": "Benar. Alasan yang tidak memakai ciri khusus sebuah struktur berlaku untuk semua struktur. Domain yang tak pernah kosong adalah kuncinya."
+          },
+          {
+            "label": "Tontonlah seratus kebun; kalau semuanya emas, papan itu valid.",
+            "nextId": "t7",
+            "insight": "Seratus kebun belum semua kebun. Strukturnya tak terhingga banyaknya, dan domainnya boleh tak hingga. Kevalidan harus dibuktikan dengan penalaran, bukan dengan tontonan."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kini papannya dibalik: $\\exists x\\, P(x) \\Rightarrow \\forall x\\, P(x)$. Kabut memperlihatkan kebun dua pohon, yang satu sudah dipetik dan yang satu belum. Apa yang kau simpulkan?",
+        "choices": [
+          {
+            "label": "Sekuen itu tidak valid; struktur dengan domain $\\{1, 2\\}$ dan $P^{\\mathfrak{M}} = \\{1\\}$ membuat kiri benar dan kanan salah.",
+            "nextId": "t8",
+            "insight": "Tepat. Satu struktur pembantah sudah cukup, tak peduli berapa banyak struktur lain yang membuat sekuen itu berlaku."
+          },
+          {
+            "label": "Belum bisa disimpulkan; harus dilihat dulu apakah kebun lain juga membuatnya nila.",
+            "nextId": "t8",
+            "insight": "Untuk membantah kevalidan, satu struktur sudah cukup. Kevalidan adalah klaim tentang semua struktur, jadi satu pengecualian menggugurkannya."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Di pintu Balai Kabut tergantung papan $\\Rightarrow \\exists x\\, P(x), \\exists x\\, \\lnot P(x)$, tanpa keping di kiri. Kapan papan seperti itu berlaku?",
+        "choices": [
+          {
+            "label": "Tepat ketika $\\exists x\\, P(x) \\lor \\exists x\\, \\lnot P(x)$ berlaku; dan ini benar di setiap struktur karena domain tak kosong.",
+            "nextId": "t9",
+            "insight": "Benar. Anteseden kosong berarti tak ada syarat; yang tersisa hanya disjungsi suksedens."
+          },
+          {
+            "label": "Tidak pernah, karena papan tanpa anggapan tidak menaksir apa-apa.",
+            "nextId": "t9",
+            "insight": "Justru sebaliknya. Sekuen dengan anteseden kosong menaksir tanpa syarat: $\\Rightarrow \\Delta$ berlaku jika dan hanya jika $\\psi_1 \\lor \\cdots \\lor \\psi_n$ berlaku."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Pak Rahim memaku papan $\\forall x\\, P(x), \\lnot P(a) \\Rightarrow$ di pos timbang, tanpa keping di kanan. Apa yang dinyatakannya?",
+        "choices": [
+          {
+            "label": "Bahwa $\\forall x\\, P(x)$ dan $\\lnot P(a)$ tidak mungkin benar bersama; padanannya $\\lnot(\\forall x\\, P(x) \\land \\lnot P(a))$.",
+            "nextId": "t10",
+            "insight": "Tepat. Suksedens kosong berarti larangan: kalimat-kalimat di kiri tak boleh benar bersamaan. Yang ini valid, sebab $a^{\\mathfrak{M}}$ selalu anggota domain."
+          },
+          {
+            "label": "Bahwa semua pohon sudah dipetik dan Pohon Tua belum dipetik.",
+            "nextId": "t10",
+            "insight": "Itu justru keadaan yang dilarangnya. $\\Gamma \\Rightarrow$ berlaku jika dan hanya jika $\\lnot(\\varphi_1 \\land \\cdots \\land \\varphi_m)$ berlaku."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Nek Hasnah membuka tiga papan dari kotak kayu: papan cermin, papan siang, dan papan mustahil. Manakah di antara berikut yang sekuen awal?",
+        "choices": [
+          {
+            "label": "$\\forall x\\, P(x) \\Rightarrow \\forall x\\, P(x)$, juga $\\Rightarrow \\top$ dan $\\bot \\Rightarrow$.",
+            "nextId": "t11",
+            "insight": "Benar. Sekuen awal berbentuk $\\varphi \\Rightarrow \\varphi$ untuk kalimat apa pun, termasuk yang berkuantor, atau $\\Rightarrow \\top$, atau $\\bot \\Rightarrow$."
+          },
+          {
+            "label": "$\\forall x\\, P(x) \\Rightarrow P(a)$, karena sekuen itu jelas valid.",
+            "nextId": "t11",
+            "insight": "Sekuen itu memang valid, tetapi sekuen awal ditentukan oleh bentuknya. $\\forall x\\, P(x) \\Rightarrow P(a)$ bukan bentuk cermin; ia harus diturunkan dengan aturan $\\forall\\mathrm{L}$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dari papan cermin $P(a) \\Rightarrow P(a)$, Aco memahat keping baru di kanan dan mendapat $P(a) \\Rightarrow \\exists x\\, P(x)$. Aturan semacam ini dinamai menurut apa?",
+        "choices": [
+          {
+            "label": "Menurut operator utama kalimat baru itu dan sisinya: $\\exists$ di kanan, jadi $\\exists\\mathrm{R}$.",
+            "nextId": "t12",
+            "insight": "Tepat. Aturan logis dinamai menurut operator utama, kini termasuk kuantor, dan setiap aturan punya versi kiri dan kanan."
+          },
+          {
+            "label": "Menurut konstanta yang dipakai, yaitu aturan-$a$.",
+            "nextId": "t12",
+            "insight": "Konstanta bukan nama aturan. Aturan logis dinamai menurut operator utama kalimat yang dibentuknya, di sini $\\exists$, dan menurut sisinya, di sini kanan."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, kita sudah melihat bahan dasarnya: sekuen kalimat, bacaannya lewat kalimat padanan, kevalidan di semua struktur, satu struktur yang cukup untuk membantah, dan tiga papan awal yang tak pernah ingkar. Karena kebun di dalam kabut tak pernah habis, Balai Kabut tidak menonton; ia menurunkan papan dari papan awal dengan aturan yang menjaga kejujuran. Topik berikutnya akan memperlihatkan aturan-aturan itu satu per satu, dimulai dari aturan untuk penghubung, lalu untuk “semua” dan “ada”."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Aco · Kebun Latimojong",
+    "authorHandle": "@aco_poskopi",
+    "authorBio": "Kelas delapan. Bantu di pos timbang kopi sepulang sekolah. Cucu juru taksir panen. Lagi belajar memahat papan taksir.",
+    "timestamp": "2 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Juru ukur dari Balai Kabut datang ke rumah nenekku bawa meja yang bisa memperlihatkan kebun-kebun di dalam kabut. Ternyata papan taksir buatan nenekku itu SEKUEN dalam logika orde pertama. Utas soal sekuen, kevalidan, dan papan awal:",
+        "likes": "512",
+        "reposts": "118"
+      },
+      {
+        "index": 2,
+        "text": "1/ Papan taksir = keping kalimat di lajur kiri, keping kalimat di lajur kanan, palang berprada di tengah. Aturannya: SEMUA di kiri benar → PALING TIDAK SATU di kanan benar. Kiri namanya anteseden, kanan namanya suksedens.",
+        "formula": "\\Gamma \\Rightarrow \\Delta",
+        "likes": "344",
+        "reposts": "72"
+      },
+      {
+        "index": 3,
+        "text": "2/ Kepingnya harus KALIMAT. Aku sempat memahat keping “ia sudah dipetik” dan palangnya bingung. Ia siapa? P(x) dengan x bebas belum benar atau salah. Yang boleh: P(a), ∀x P(x), ∃x P(x).",
+        "formula": "P(x) \\;(\\text{bukan kalimat}) \\qquad P(a),\\; \\forall x\\, P(x),\\; \\exists x\\, P(x) \\;(\\text{kalimat})",
+        "likes": "298",
+        "reposts": "55",
+        "reply": {
+          "handle": "@laras_balaikabut",
+          "displayName": "Kak Laras",
+          "time": "1 jam lalu",
+          "text": "Betul. Kalimat tidak punya variabel bebas, jadi satu kebun (struktur) sudah cukup untuk menentukan benar-salahnya."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Nenekku membaca papan jadi satu kalimat: keping kiri digabung “dan”, keping kanan digabung “atau”, lalu “jika … maka”. Itu kalimat padanannya.",
+        "formula": "(\\varphi_1 \\land \\cdots \\land \\varphi_m) \\to (\\psi_1 \\lor \\cdots \\lor \\psi_n)",
+        "likes": "276",
+        "reposts": "49"
+      },
+      {
+        "index": 5,
+        "text": "4/ VALID artinya palangnya tak pernah nila di kebun MANA PUN. Masalahnya kebunnya nggak habis-habis: ada yang tujuh pohon, seribu pohon, sampai yang pohonnya tak berujung. Jadi nggak bisa dicek satu-satu kayak tabel kebenaran.",
+        "formula": "\\Gamma \\Rightarrow \\Delta \\text{ valid} \\iff \\text{benar di setiap struktur } \\mathfrak{M}",
+        "likes": "401",
+        "reposts": "96",
+        "reply": {
+          "handle": "@pakrahim_timbang",
+          "displayName": "Pak Rahim",
+          "time": "1 jam lalu",
+          "text": "Kayak taksiran truk. Bagus kalau benar berapa pun blok kebunnya.",
+          "nestedReply": {
+            "handle": "@aco_poskopi",
+            "displayName": "Aco",
+            "time": "58 menit lalu",
+            "text": "Persis, Pak. Taksiran yang valid itu yang benar di semua kebun yang mungkin."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Cara menjamin: bernalar tentang kebun SEMBARANG. Contoh ∀x P(x) ⇒ ∃x P(x). Kebun nggak pernah kosong, ambil satu pohon, kalau semua sudah dipetik ya yang itu juga. Valid. Cara membantah: cukup SATU kebun. ∃x P(x) ⇒ ∀x P(x) gagal di kebun dua pohon, satu dipetik, satu belum.",
+        "formula": "|\\mathfrak{M}| = \\{1, 2\\},\\; P^{\\mathfrak{M}} = \\{1\\}",
+        "likes": "367",
+        "reposts": "88"
+      },
+      {
+        "index": 7,
+        "text": "6/ Papan awal ada tiga: papan cermin (keping kiri = keping kanan, kalimat apa pun, termasuk yang pakai ∀ dan ∃), papan siang (⇒ ⊤), papan mustahil (⊥ ⇒). Ketiganya nggak perlu diuji, pasti valid.",
+        "formula": "\\varphi \\Rightarrow \\varphi \\qquad \\Rightarrow \\top \\qquad \\bot \\Rightarrow",
+        "likes": "322",
+        "reposts": "64"
+      },
+      {
+        "index": 8,
+        "text": "7/ Derivasi = pohon papan yang tumbuh ke bawah, kayak parit dari mata air di lereng Latimojong yang bertemu dan bermuara ke satu sungai. Aturannya dua jenis: aturan logis (memahat keping baru, dinamai menurut operator utama: ¬ ∧ ∨ → dan sekarang juga ∀ ∃, versi kiri dan kanan) dan aturan struktural (cuma menata). Besok aku belajar keping “bukan” dan “dan”.",
+        "formula": "\\dfrac{P(a) \\Rightarrow P(a)}{P(a) \\Rightarrow \\exists x\\, P(x)}\\;\\exists\\mathrm{R}",
+        "likes": "455",
+        "reposts": "103"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari kebun kopi di lereng Latimojong.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Taksiran yang jujur memegang semua anggapannya dan cukup menepati satu kemungkinannya.",
+        "resonance": "Sekuen $\\Gamma \\Rightarrow \\Delta$: semua kalimat di anteseden, paling tidak satu kalimat di suksedens."
+      },
+      {
+        "number": "02",
+        "text": "Perkataan yang tak menunjuk siapa pun belum bisa disebut benar atau salah.",
+        "resonance": "Isi sekuen adalah kalimat; formula dengan variabel bebas seperti $P(x)$ butuh penugasan variabel sebelum dinilai."
+      },
+      {
+        "number": "03",
+        "text": "Di kiri, “dan” yang mengikat; di kanan, “atau” yang membebaskan.",
+        "resonance": "Kalimat padanan $(\\varphi_1 \\land \\cdots \\land \\varphi_m) \\to (\\psi_1 \\lor \\cdots \\lor \\psi_n)$."
+      },
+      {
+        "number": "04",
+        "text": "Yang benar di satu kebun hanya berlaku; yang benar di semua kebun barulah valid.",
+        "resonance": "Sekuen berlaku di $\\mathfrak{M}$ versus sekuen valid: berlaku di setiap struktur."
+      },
+      {
+        "number": "05",
+        "text": "Seratus kebun yang membenarkan tak sanggup menjamin; satu kebun yang membantah sanggup memutuskan.",
+        "resonance": "Satu struktur pembantah cukup untuk menunjukkan sekuen tidak valid, misalnya untuk $\\exists x\\, P(x) \\Rightarrow \\forall x\\, P(x)$."
+      },
+      {
+        "number": "06",
+        "text": "Jangan menunggu semua dunia lewat; bernalarlah tentang dunia mana saja.",
+        "resonance": "Kevalidan dibuktikan lewat struktur sembarang, karena struktur orde pertama tak bisa diperiksa satu per satu."
+      },
+      {
+        "number": "07",
+        "text": "Cermin tak pernah ingkar, sebab ia hanya mengulang yang sudah dipegang.",
+        "resonance": "Sekuen awal $\\varphi \\Rightarrow \\varphi$, untuk kalimat apa pun, valid di setiap struktur."
+      },
+      {
+        "number": "08",
+        "text": "Kepastian di hilir lahir dari mata air yang jernih dan kelokan yang jujur.",
+        "resonance": "Derivasi $\\mathbf{LK}$: pohon dengan sekuen awal di pucuk, setiap langkah dijaga aturan logis atau struktural."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Kebun-Kebun di Dalam Kabut",
+    "subtitle": "Catatan batin seorang bekas juru taksir panen di Enrekang, dari sore ketika juru ukur Balai Kabut datang membawa papan-papannya sampai pagi ketika truk kopi berangkat",
+    "paragraphs": [
+      "Juru ukur itu datang dengan jaket warna lumut dan meja lipat di punggung, dan sebelum ia membuka mulut aku sudah tahu ia datang karena papan-papanku, sebab siapa lagi di lereng ini yang memahat palang dari kayu kopi tua, kayu yang keras dan seratnya rapat seperti orang yang tak mau berbohong, dan aku teringat empat puluh tahun menjadi juru taksir panen di koperasi, berjalan di antara barisan pohon sebelum musim petik, menghitung buah merah di dahan-dahan contoh, menulis angka di buku bersampul plastik, dan Pak Ketua yang selalu bertanya “kau yakin?” sampai aku belajar hanya menyebut yang benar-benar bisa kupertanggungjawabkan, sekian karung, tak pernah lebih, dan sekarang perempuan muda ini bertanya hal yang sama dengan cara lain, bukan “kau yakin?” tetapi “benar di kebun mana saja?”, dan aku melihat Aco memahat keping “ia sudah dipetik”, ia siapa, Nak, ia siapa, di kebun ada ribuan pohon, kalau kau tidak menunjuk, kabut pun bingung, dan aku hampir tertawa karena dulu aku juga begitu, menulis “buahnya lebat” tanpa menyebut pohon yang mana, lalu ditegur.",
+      "Malamnya kabut masuk lewat celah dinding papan dan aku menuang kopi untuk tiga orang, dan di meja anyaman itu kebun-kebun berganti seperti mimpi yang tak mau berhenti, tujuh pohon, dua pohon, kebun yang pohonnya berbaris terus ke balik bukit sampai mataku pedas, dan aku berpikir tentang semua kebun yang pernah kulihat sepanjang hidup, yang sebenarnya cuma satu, kebun ini, berganti musim, dan tentang semua kebun yang tak akan pernah kulihat, yang jumlahnya, kata juru ukur itu, tak ada habisnya, dan bagaimana mungkin orang menjamin sesuatu tentang yang tak pernah dilihatnya, lalu Aco menjawab sendiri, ambil kebun mana saja, kebun tak pernah kosong, ambil satu pohon, dan aku terdiam karena itu persis cara aku dulu menjamin taksiran tanpa menghitung setiap buah di setiap dahan, bukan dengan menghitung semuanya, tetapi dengan alasan yang tak bergantung pada dahan mana yang kebetulan kupilih, dan anak itu membalik papannya dan kabut memperlihatkan kebun dua pohon, yang satu sudah, yang satu belum, dan palangnya nila, dan aku ingin bilang padanya, ya, begitulah, satu pohon yang buahnya masih hijau sudah cukup untuk membatalkan kata “semua”.",
+      "Aku mengeluarkan kotak kayu itu, yang sudah lama tak kubuka, papan cermin yang kubelah dari satu potong kayu supaya dua kepingnya benar-benar kembar, papan siang dengan matahari kecilnya, papan mustahil dengan keping hitam yang tak pernah benar di kebun mana pun, tiga papan yang tak pernah kuuji karena memang tak perlu, dan aku memberitahu Aco bahwa semua papan lain di Balai itu, yang panjang-panjang, yang kepingnya penuh “semua” dan “ada”, dimulai dari tiga ini, seperti air di parit-parit kebun yang semuanya bermula di mata air di atas sana, dan paginya juru ukur itu membawa anak itu naik bukit dan aku melihat mereka dari dapur, dua sosok kecil di antara kabut, menunjuk ke bawah, ke parit-parit yang bertemu, dan aku menyiapkan pahat halus untuk besok, untuk keping “bukan”, “dan”, “atau”, dan nanti keping “semua” yang rewel itu, dan aku berpikir bahwa taksiran yang jujur dan papan yang valid barangkali satu keluarga, keduanya tak pernah berkata lebih dari yang bisa dipertanggungjawabkan, di musim mana pun, di kebun mana pun."
+    ]
+  },
+  "song": {
+    "title": "Kabut Latimojong, Papan Taksir",
+    "artist": "Kacaping Lembah Kalosi",
+    "album": "Almanak Kalkulus Sekuen Orde Pertama · Lagu Pertama",
+    "tempo": "76 BPM · Irama petik kacaping",
+    "keySignature": "A Minor",
+    "coverImage": "/images/aturan-dan-derivasi-sekuen-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kabut turun dari puncak Latimojong,",
+          "Kebun kopi hijau menyimpan rahasia,",
+          "Keping di kiri, keping di kanan,",
+          "Palang berprada di tengahnya setia."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Semua di kiri, satu di kanan,",
+          "Di kebun mana pun ia tak ingkar,",
+          "Kalau anggapannya belum lengkap,",
+          "Taksiran belum ditagih, palang tetap bersinar."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jangan berkata “ia” tanpa nama,",
+          "Kabut tak tahu pohon yang mana,",
+          "Sebut Pohon Tua, sebut “semua”,",
+          "Atau “ada”, barulah kalimat sempurna."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Seratus kebun berpalang emas,",
+          "Belum menjamin taksiran yang jujur,",
+          "Satu kebun nila, dua pohon saja,",
+          "Cukup untuk membantah dengan teratur."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kayu pohon dibelah dua,",
+          "Cermin tak pernah berdusta,",
+          "Mata air turun ke lembah,",
+          "Bertemu di hilir menjadi satu kata."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Semua di kiri, satu di kanan,", "Di setiap kebun, di setiap zaman."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan diiringi kacaping, kecapi petik berbentuk perahu dari tradisi Bugis dan Makassar di Sulawesi Selatan, yang biasa mengiringi penutur yang bernyanyi sambil bercerita, dengan pola petikan berulang. Bait 1 dibuka dengan petikan bas yang turun perlahan seperti kabut dari puncak Latimojong. Reff memakai pola tanya-jawab: frasa pertama dipetik di nada rendah seperti lajur kiri, frasa kedua menjawab di nada tinggi seperti lajur kanan. Pada Bait 2, baris tentang “ia tanpa nama” dinyanyikan menggantung tanpa nada penutup, seperti formula dengan variabel bebas yang belum bisa dinilai. Bait 3 menurun ke nada yang lebih gelap tepat pada kata “nila”. Bridge memakai pola cermin: satu frasa melodi dipetik lalu diulang persis, seperti papan cermin, sebelum mengalir turun ke nada dasar seperti dua sungai yang bertemu di bawah Enrekang. Outro berakhir pada satu petikan yang dibiarkan bergetar lama, seperti kabut yang terus memperlihatkan kebun."
+  },
+  "guidedImagery": {
+    "title": "Membaca Kebun di Dalam Kabut",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan ke kebun kopi di lereng Latimojong, memegang sebuah papan taksir, melihat kebun-kebun yang mungkin di dalam kabut, dan merasakan kapan sebuah taksiran tak pernah keliru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Kabut di Lereng Kebun",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di jalan setapak di antara pohon-pohon kopi pada pagi hari. Kabut turun pelan dari puncak gunung, membuat barisan pohon di kejauhan memudar seperti tinta yang diencerkan. Di kejauhan terdengar suara pemetik yang bercakap pelan dan bunyi keranjang rotan yang diletakkan di tanah. Hiruplah bau daun kopi yang basah, buah kopi yang masak, dan tanah yang dingin.",
+        "sensoryCue": "Rasakan embun dingin di punggung tanganmu dan cahaya pagi yang keemasan di sela kabut.",
+        "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Hamparan benda-benda yang bisa dibicarakan: domain sebuah struktur"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Papan di Telapak Tangan",
+        "durationSeconds": 35,
+        "prompt": "Seseorang meletakkan sebuah papan kayu di telapak tanganmu. Rasakan seratnya yang rapat dan beratnya yang ringan. Di kiri ada dua keping berpahat, di kanan satu keping, dan di tengah sebuah palang berlapis emas tipis. Setiap keping adalah klaim utuh tentang kebun, yang menunjuk pohon dengan nama, atau berkata “semua”, atau berkata “ada”. Ingatlah aturannya dengan tenang: semua di kiri, paling tidak satu di kanan.",
+        "sensoryCue": "Semua di kiri, paling tidak satu di kanan.",
+        "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/section-papan.webp",
+        "conceptAnchor": "Sekuen kalimat dan kalimat padanannya $(\\varphi_1 \\land \\cdots \\land \\varphi_m) \\to (\\psi_1 \\lor \\cdots \\lor \\psi_n)$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Kebun-Kebun yang Berganti",
+        "durationSeconds": 40,
+        "prompt": "Letakkan papan itu di atas meja anyaman bambu yang permukaannya berkabut. Lihatlah kabut berpusar dan memperlihatkan sebuah kebun kecil, lalu kebun lain yang lebih luas, lalu kebun yang pohonnya berbaris tanpa ujung. Di setiap kebun, palang papanmu tetap menyala emas. Biarkan kebun-kebun itu terus berganti. Sadari bahwa kamu tak perlu menonton semuanya. Cukup satu alasan yang berlaku di kebun mana saja.",
+        "sensoryCue": "Tarik napas: kebun mana saja. Hembuskan: alasan yang sama.",
+        "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/hero.webp",
+        "conceptAnchor": "Sekuen valid: benar di setiap struktur, dibuktikan lewat struktur sembarang"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Satu Kebun yang Membantah",
+        "durationSeconds": 35,
+        "prompt": "Kini balikkan papannya, keping kiri ke kanan, keping kanan ke kiri. Kabut memperlihatkan sebuah kebun mungil dengan dua pohon saja. Yang satu keranjangnya penuh, yang satu masih lebat dengan buah merah. Lihatlah palangnya meredup menjadi biru nila. Rasakan kejelasan itu tanpa kecewa: satu kebun ini sudah cukup untuk menjawab.",
+        "sensoryCue": "Cahaya emas yang perlahan berubah menjadi nila yang tenang.",
+        "conceptAnchor": "Struktur pembantah untuk $\\exists x\\, P(x) \\Rightarrow \\forall x\\, P(x)$"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Mata Air dan Satu Sungai",
+        "durationSeconds": 40,
+        "prompt": "Berjalanlah naik ke bukit kecil di atas kebun. Dari sana lihatlah parit-parit air yang turun dari mata-mata air di lereng, berkelok, bertemu dua-dua, dan akhirnya bermuara di satu sungai di lembah. Bayangkan setiap mata air adalah papan cermin yang tak pernah ingkar, dan setiap pertemuan adalah satu langkah yang menjaga kejujuran. Biarkan pandanganmu mengikuti air sampai ke sungai di bawah, lalu kembalilah perlahan ke ruanganmu.",
+        "sensoryCue": "Dengarkan gemericik air yang turun, lalu buka matamu perlahan.",
+        "image": "/images/aturan-dan-derivasi-sekuen-orde-pertama/section-aliran.webp",
+        "conceptAnchor": "Derivasi sebagai pohon: sekuen awal di pucuk, aturan di setiap langkah"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang sekuen dan derivasi dalam kalkulus sekuen orde pertama: dari arti $\\Gamma \\Rightarrow \\Delta$ ketika isinya kalimat berkuantor, kalimat padanannya, dan sisi yang kosong, sampai kevalidan di semua struktur, struktur pembantah, jebakan seputar variabel bebas dan nama, sekuen awal, nama-nama aturan, dan apa yang menunggu di topik berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu sekuen dalam logika orde pertama?",
+        "answer": "Sebuah sekuen adalah ungkapan berbentuk $\\Gamma \\Rightarrow \\Delta$, dengan $\\Gamma$ dan $\\Delta$ barisan kalimat bahasa $\\mathcal{L}$ yang berhingga dan boleh kosong. $\\Gamma$ disebut anteseden, $\\Delta$ disebut suksedens.",
+        "formula": "\\Gamma \\Rightarrow \\Delta"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa bedanya dengan sekuen di logika proposisional?",
+        "answer": "Definisinya sama bunyinya. Bedanya ada pada isi dan ukuran benarnya: isinya kalimat orde pertama, yang boleh memuat konstanta, predikat, simbol fungsi, dan kuantor; dan benar-salahnya diukur di struktur $\\mathfrak{M}$, bukan dengan valuasi $\\mathfrak{v}$."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa arti sebuah sekuen secara intuitif?",
+        "answer": "Bila semua kalimat di anteseden berlaku, maka paling tidak satu kalimat di suksedens berlaku. Di sebuah struktur $\\mathfrak{M}$: bila $\\mathfrak{M}$ membuat semua kalimat di $\\Gamma$ benar, maka $\\mathfrak{M}$ membuat paling tidak satu kalimat di $\\Delta$ benar."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Kapan sebuah sekuen disebut valid?",
+        "answer": "Sebuah sekuen valid jika dan hanya jika kalimat padanannya valid, yaitu benar di setiap struktur. Dengan kata lain, tidak ada struktur yang membuat semua kalimat di kiri benar dan semua kalimat di kanan salah.",
+        "formula": "\\Gamma \\Rightarrow \\Delta \\text{ valid} \\iff \\vDash (\\textstyle\\bigwedge\\Gamma) \\to (\\bigvee\\Delta)"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa itu sekuen awal?",
+        "answer": "Sekuen berbentuk $\\varphi \\Rightarrow \\varphi$, $\\Rightarrow \\top$, atau $\\bot \\Rightarrow$, untuk kalimat $\\varphi$ apa pun dalam bahasa itu. Setiap derivasi bermula dari sekuen-sekuen awal di pucuknya.",
+        "formula": "\\varphi \\Rightarrow \\varphi \\qquad \\Rightarrow \\top \\qquad \\bot \\Rightarrow"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menulis kalimat padanan sebuah sekuen?",
+        "answer": "Gabungkan anteseden dengan $\\land$, gabungkan suksedens dengan $\\lor$, lalu hubungkan dengan $\\to$. Misalnya $\\forall x\\,(P(x) \\to Q(x)), P(a) \\Rightarrow Q(a)$ berpadanan dengan $(\\forall x\\,(P(x) \\to Q(x)) \\land P(a)) \\to Q(a)$.",
+        "formula": "(\\varphi_1 \\land \\cdots \\land \\varphi_m) \\to (\\psi_1 \\lor \\cdots \\lor \\psi_n)"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti sekuen yang salah satu sisinya kosong?",
+        "answer": "Bila anteseden kosong, $\\Rightarrow \\Delta$ berlaku tepat ketika $\\psi_1 \\lor \\cdots \\lor \\psi_n$ berlaku. Bila suksedens kosong, $\\Gamma \\Rightarrow$ berlaku tepat ketika $\\lnot(\\varphi_1 \\land \\cdots \\land \\varphi_m)$ berlaku. Contoh: $\\Rightarrow \\exists x\\, P(x), \\exists x\\, \\lnot P(x)$ dan $\\forall x\\, P(x), \\lnot P(a) \\Rightarrow$, keduanya valid."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\Gamma, \\varphi$ dan $\\Gamma, \\Delta$?",
+        "answer": "$\\Gamma, \\varphi$ adalah barisan $\\Gamma$ dengan $\\varphi$ ditambahkan di ujung kanan; $\\varphi, \\Gamma$ menambahkannya di ujung kiri. $\\Gamma, \\Delta$ adalah sambungan dua barisan: isi $\\Gamma$ lalu isi $\\Delta$.",
+        "formula": "\\Gamma, \\varphi \\qquad \\varphi, \\Gamma \\qquad \\Gamma, \\Delta"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti nama seperti $\\forall\\mathrm{L}$ atau $\\exists\\mathrm{R}$?",
+        "answer": "Aturan logis dinamai menurut operator utama kalimat yang dibentuknya di sekuen bawah, dan menurut sisinya: L untuk kiri (left), R untuk kanan (right). $\\exists\\mathrm{R}$ adalah aturan yang memunculkan kalimat beroperator utama $\\exists$ di suksedens."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah $P(x)$ menjadi isi sebuah sekuen?",
+        "answer": "Tidak, bila $x$ bebas. Dalam bab ini isi sekuen adalah kalimat, yaitu formula tanpa variabel bebas. $P(x)$ belum benar atau salah di sebuah struktur tanpa penugasan variabel. Yang boleh misalnya $P(a)$, $\\forall x\\, P(x)$, atau $\\exists x\\, P(x)$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Kalau sebuah sekuen berlaku di banyak struktur yang saya coba, apakah ia valid?",
+        "answer": "Belum tentu. Valid berarti berlaku di setiap struktur, dan struktur orde pertama tak terhingga ragamnya, termasuk yang domainnya tak hingga. Untuk menunjukkan valid, bernalarlah tentang struktur sembarang. Untuk menunjukkan tidak valid, satu struktur pembantah sudah cukup."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\forall x\\, P(x) \\Rightarrow P(a)$ sekuen awal? Bukankah ia jelas valid?",
+        "answer": "Ia valid, tetapi bukan sekuen awal. Sekuen awal ditentukan oleh bentuknya: $\\varphi \\Rightarrow \\varphi$ dengan kalimat yang sama persis di kedua sisi, atau $\\Rightarrow \\top$, atau $\\bot \\Rightarrow$. Sekuen $\\forall x\\, P(x) \\Rightarrow P(a)$ diperoleh dari sekuen awal $P(a) \\Rightarrow P(a)$ dengan aturan $\\forall\\mathrm{L}$."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah $P(a), \\lnot P(b) \\Rightarrow$ valid?",
+        "answer": "Tidak. Dua konstanta berbeda boleh menunjuk dua benda berbeda. Struktur dengan domain $\\{1, 2\\}$, $a^{\\mathfrak{M}} = 1$, $b^{\\mathfrak{M}} = 2$, $P^{\\mathfrak{M}} = \\{1\\}$ membuat $P(a)$ dan $\\lnot P(b)$ sama-sama benar, padahal suksedens yang kosong menuntut keduanya tak boleh benar bersama."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa padanan sekuen dalam cerita kebun kopi Latimojong?",
+        "answer": "Papan taksir: keping-keping kalimat di lajur kiri (anteseden), keping di lajur kanan (suksedens), dan palang berprada di tengah (tanda $\\Rightarrow$). Setiap kebun yang diperlihatkan kabut adalah satu struktur; palang berubah nila hanya di kebun tempat semua keping kiri benar dan semua keping kanan salah."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa derivasi dibandingkan dengan parit dari mata air?",
+        "answer": "Derivasi adalah pohon yang tumbuh ke bawah. Pucuknya sekuen awal, seperti mata air di lereng. Setiap langkah mengambil satu atau dua sekuen di atasnya, seperti kelokan atau pertemuan dua parit. Di dasar pohon ada satu sekuen, seperti satu sungai di lembah."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa isi sekuen dibatasi pada kalimat?",
+        "answer": "Naskah tidak menyebut alasannya, tetapi akibatnya jelas: arti dan kevalidan sekuen bisa dirumuskan lewat kalimat padanan dan struktur saja, tanpa penugasan variabel. Di aturan kuantor, $\\mathbf{LK}$ memakai konstanta segar untuk mewakili benda sembarang, sehingga setiap sekuen dalam derivasi tetap berisi kalimat. Konstanta itu disebut variabel eigen, walau ia konstanta, karena alasan sejarah."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Perlukah anggapan seperti “Pohon Tua ada di kebun” ditulis di anteseden?",
+        "answer": "Tidak. Di logika orde pertama setiap konstanta $a$ selalu ditafsirkan sebagai anggota domain, $a^{\\mathfrak{M}} \\in |\\mathfrak{M}|$, dan domain tidak pernah kosong. Karena itu $\\forall x\\, P(x) \\Rightarrow P(a)$ dan $\\forall x\\, P(x) \\Rightarrow \\exists x\\, P(x)$ valid tanpa anggapan tambahan."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana dengan sekuen yang kedua sisinya kosong?",
+        "answer": "Naskah tidak membahasnya. Menurut bacaan intuitifnya, sekuen $\\Rightarrow$ menuntut paling tidak satu kalimat di suksedens yang kosong berlaku bila semua kalimat di anteseden yang kosong berlaku. Syarat “semua dari tak ada” selalu terpenuhi, sedangkan “satu dari tak ada” tak pernah terpenuhi, jadi sekuen kosong tidak berlaku di struktur mana pun. Catatan ini pengayaan."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Mengapa tidak memeriksa kevalidan dengan tabel kebenaran saja?",
+        "answer": "Di orde pertama tidak ada tabel yang berhingga. Struktur bisa punya domain berukuran berapa pun, berhingga atau tak hingga, dengan beragam tafsiran. Derivasi adalah objek berhingga yang bisa dicek langkah demi langkah, dan bila sistemnya sehat, derivasi menjamin kevalidan di semua struktur sekaligus."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas di topik-topik berikutnya?",
+        "answer": "Aturan logis untuk penghubung $\\lnot, \\land, \\lor, \\to$; lalu aturan kuantor $\\forall\\mathrm{L}, \\forall\\mathrm{R}, \\exists\\mathrm{L}, \\exists\\mathrm{R}$ dengan syarat variabel eigennya; lalu aturan struktural (pelemahan, kontraksi, penukaran, potong); lalu definisi resmi derivasi $\\mathbf{LK}$, contoh-contoh, gagasan teori bukti, dan bukti kesehatan."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang aturan dan derivasi dalam kalkulus sekuen, versi logika orde pertama: kesepakatan notasi untuk barisan kalimat, definisi sekuen beserta anteseden dan suksedensnya, arti intuitif sekuen lewat kalimat padanannya dan dua kasus khususnya, notasi koma, definisi sekuen awal, serta gambaran derivasi sebagai pohon dengan aturan logis dan aturan struktural. Sesudahnya ada catatan tambahan yang ditandai: mengapa isinya kalimat, kevalidan di semua struktur, contoh bukti kevalidan dan struktur pembantah, alasan derivasi berharga di orde pertama, kevalidan sekuen awal, pratinjau aturan kuantor, sejarah singkat, dan latihan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Aturan dan Derivasi",
+        "body": "Untuk pembahasan berikut, misalkan $\\Gamma, \\Delta, \\Pi, \\Lambda$ menyatakan barisan kalimat yang berhingga."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Sekuen",
+        "body": "Sebuah sekuen adalah ungkapan berbentuk $\\Gamma \\Rightarrow \\Delta$, dengan $\\Gamma$ dan $\\Delta$ barisan kalimat yang berhingga (mungkin kosong) dalam bahasa $\\mathcal{L}$. $\\Gamma$ disebut anteseden, sedangkan $\\Delta$ disebut suksedens.",
+        "formula": "\\Gamma \\Rightarrow \\Delta"
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan: Gagasan di Balik Sekuen",
+        "body": "Gagasan intuitif di balik sebuah sekuen adalah: bila semua kalimat di anteseden berlaku, maka paling tidak satu kalimat di suksedens berlaku. Artinya, bila $\\Gamma = \\langle \\varphi_1, \\dots, \\varphi_m \\rangle$ dan $\\Delta = \\langle \\psi_1, \\dots, \\psi_n \\rangle$, maka $\\Gamma \\Rightarrow \\Delta$ berlaku jika dan hanya jika\n$(\\varphi_1 \\land \\cdots \\land \\varphi_m) \\to (\\psi_1 \\lor \\cdots \\lor \\psi_n)$\nberlaku. Ada dua kasus khusus: ketika $\\Gamma$ kosong dan ketika $\\Delta$ kosong. Bila $\\Gamma$ kosong, yaitu $m = 0$, maka $\\Rightarrow \\Delta$ berlaku jika dan hanya jika $\\psi_1 \\lor \\cdots \\lor \\psi_n$ berlaku. Bila $\\Delta$ kosong, yaitu $n = 0$, maka $\\Gamma \\Rightarrow$ berlaku jika dan hanya jika $\\lnot(\\varphi_1 \\land \\cdots \\land \\varphi_m)$ berlaku. Kita katakan sebuah sekuen valid jika dan hanya jika kalimat padanannya valid.",
+        "formula": "\\Gamma \\Rightarrow \\Delta \\text{ berlaku} \\iff (\\varphi_1 \\land \\cdots \\land \\varphi_m) \\to (\\psi_1 \\lor \\cdots \\lor \\psi_n) \\text{ berlaku}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Notasi Koma",
+        "body": "Bila $\\Gamma$ barisan kalimat, kita menulis $\\Gamma, \\varphi$ untuk hasil menambahkan $\\varphi$ di ujung kanan $\\Gamma$ (dan $\\varphi, \\Gamma$ untuk hasil menambahkan $\\varphi$ di ujung kiri $\\Gamma$). Bila $\\Delta$ juga barisan kalimat, maka $\\Gamma, \\Delta$ adalah sambungan kedua barisan itu."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Sekuen Awal",
+        "body": "Sebuah sekuen awal adalah sekuen yang berbentuk salah satu dari:\n1. $\\varphi \\Rightarrow \\varphi$\n2. $\\Rightarrow \\top$\n3. $\\bot \\Rightarrow$\nuntuk kalimat $\\varphi$ mana pun dalam bahasa itu.",
+        "formula": "\\varphi \\Rightarrow \\varphi \\qquad \\Rightarrow \\top \\qquad \\bot \\Rightarrow"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Derivasi dan Dua Jenis Aturan",
+        "body": "Derivasi dalam kalkulus sekuen adalah pohon-pohon sekuen tertentu, dengan sekuen-sekuen paling atas berupa sekuen awal, dan bila sebuah sekuen berdiri di bawah satu atau dua sekuen lain, ia harus mengikuti dengan benar menurut sebuah aturan inferensi. Aturan-aturan $\\mathbf{LK}$ terbagi menjadi dua jenis utama: aturan logis dan aturan struktural. Aturan logis dinamai menurut operator utama kalimat yang memuat $\\varphi$ dan/atau $\\psi$ di sekuen bawah. Masing-masing hadir dalam dua versi, satu untuk menyimpulkan sekuen dengan kalimat beroperator itu di kiri, dan satu dengan kalimat itu di kanan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Mengapa Kalimat",
+        "body": "Formula dengan variabel bebas, seperti $P(x)$, belum benar atau salah di sebuah struktur; ia butuh penugasan variabel $s$. Kalimat tidak punya variabel bebas, sehingga struktur saja sudah menentukan benar-salahnya, dan kita menulis $\\mathfrak{M} \\vDash \\varphi$. Karena isi sekuen berupa kalimat, kalimat padanannya juga kalimat, dan arti serta kevalidan sekuen dapat dirumuskan tanpa menyebut penugasan. Penjelasan ini tambahan; naskah cukup menyatakan bahwa isinya kalimat.",
+        "formula": "P(x) \\text{ bukan kalimat} \\qquad P(a), \\forall x\\, P(x), \\exists x\\, P(x) \\text{ kalimat}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Berlaku di Sebuah Struktur",
+        "body": "Di logika orde pertama, “berlaku” diukur di struktur. Sekuen $\\Gamma \\Rightarrow \\Delta$ berlaku di $\\mathfrak{M}$ tepat ketika kalimat padanannya benar di $\\mathfrak{M}$, yaitu: bila $\\mathfrak{M} \\vDash \\varphi$ untuk setiap $\\varphi$ di $\\Gamma$, maka $\\mathfrak{M} \\vDash \\psi$ untuk paling tidak satu $\\psi$ di $\\Delta$. Sekuen hanya gagal di $\\mathfrak{M}$ bila semua kalimat di kiri benar dan semua kalimat di kanan salah di $\\mathfrak{M}$.",
+        "formula": "\\mathfrak{M} \\vDash (\\textstyle\\bigwedge\\Gamma) \\to (\\bigvee\\Delta)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Valid di Setiap Struktur",
+        "body": "Ingat bahwa kalimat $\\chi$ valid, $\\vDash \\chi$, bila $\\mathfrak{M} \\vDash \\chi$ untuk setiap struktur $\\mathfrak{M}$. Jadi $\\Gamma \\Rightarrow \\Delta$ valid jika dan hanya jika tidak ada struktur yang membuat semua kalimat di $\\Gamma$ benar dan semua kalimat di $\\Delta$ salah. Kasus khusus: $\\varphi \\Rightarrow \\psi$ valid tepat ketika $\\varphi \\vDash \\psi$, dan $\\Rightarrow \\psi$ valid tepat ketika $\\vDash \\psi$.",
+        "formula": "\\Gamma \\Rightarrow \\Delta \\text{ valid} \\iff \\text{tak ada } \\mathfrak{M} \\text{ dengan } \\mathfrak{M} \\vDash \\Gamma \\text{ dan } \\mathfrak{M} \\nvDash \\psi \\text{ untuk semua } \\psi \\in \\Delta"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Contoh Kalimat Padanan",
+        "body": "$\\forall x\\,(P(x) \\to Q(x)), P(a) \\Rightarrow Q(a)$ berpadanan dengan $(\\forall x\\,(P(x) \\to Q(x)) \\land P(a)) \\to Q(a)$. $P(a), P(b) \\Rightarrow \\forall x\\, P(x), Q(a)$ berpadanan dengan $(P(a) \\land P(b)) \\to (\\forall x\\, P(x) \\lor Q(a))$. Kalimat padanan hanya merangkai kalimat-kalimat utuh; ia tidak mengubah cakupan kuantor mana pun."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Membuktikan Kevalidan",
+        "body": "Untuk menunjukkan $\\forall x\\, P(x) \\Rightarrow \\exists x\\, P(x)$ valid, ambil struktur sembarang $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\forall x\\, P(x)$. Domain tak kosong, jadi ada $m \\in |\\mathfrak{M}|$, dan $m \\in P^{\\mathfrak{M}}$, sehingga $\\mathfrak{M} \\vDash \\exists x\\, P(x)$. Karena $\\mathfrak{M}$ sembarang, sekuen itu valid. Dengan cara serupa, $\\forall x\\,(P(x) \\to Q(x)), P(a) \\Rightarrow Q(a)$ valid: bila $a^{\\mathfrak{M}} \\in P^{\\mathfrak{M}}$ dan setiap anggota $P^{\\mathfrak{M}}$ ada di $Q^{\\mathfrak{M}}$, maka $a^{\\mathfrak{M}} \\in Q^{\\mathfrak{M}}$.",
+        "formula": "\\vDash \\forall x\\, P(x) \\to \\exists x\\, P(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Struktur Pembantah",
+        "body": "Untuk menunjukkan sebuah sekuen tidak valid, cukup satu struktur yang membuat kiri benar semua dan kanan salah semua. Untuk $\\exists x\\, P(x) \\Rightarrow \\forall x\\, P(x)$: $|\\mathfrak{M}| = \\{1, 2\\}$, $P^{\\mathfrak{M}} = \\{1\\}$. Untuk $P(a), P(b) \\Rightarrow \\forall x\\, P(x)$: $|\\mathfrak{M}| = \\{1, 2, 3\\}$, $a^{\\mathfrak{M}} = 1$, $b^{\\mathfrak{M}} = 2$, $P^{\\mathfrak{M}} = \\{1, 2\\}$. Sekuen pertama muncul lagi di naskah bagian Aturan Kuantor sebagai alasan perlunya syarat variabel eigen.",
+        "formula": "|\\mathfrak{M}| = \\{1, 2\\},\\; P^{\\mathfrak{M}} = \\{1\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Mengapa Derivasi Berharga di Orde Pertama",
+        "body": "Di logika proposisional, kevalidan sebuah sekuen dapat diperiksa dengan tabel kebenaran berhingga. Di orde pertama, struktur dapat memiliki domain berukuran berapa pun, termasuk tak hingga, sehingga tidak ada pemeriksaan satu per satu yang selesai. Derivasi adalah objek berhingga yang bisa dicek langkah demi langkah; bila setiap aturan menjaga kevalidan, sebuah derivasi menjamin kevalidan di semua struktur. Jaminan itu adalah teorema kesehatan yang dibuktikan di akhir bab."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Contoh Sekuen dengan Sisi Kosong",
+        "body": "$\\Rightarrow \\exists x\\, P(x), \\exists x\\, \\lnot P(x)$ valid, sebab di setiap struktur ada anggota domain, dan anggota itu ada di $P^{\\mathfrak{M}}$ atau tidak. $\\forall x\\, P(x), \\lnot P(a) \\Rightarrow$ valid, sebab bila semua anggota ada di $P^{\\mathfrak{M}}$, maka $a^{\\mathfrak{M}}$ juga. Sebaliknya $P(a), \\lnot P(b) \\Rightarrow$ tidak valid, sebab $a$ dan $b$ boleh menunjuk benda yang berbeda."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Barisan, Bukan Himpunan",
+        "body": "Karena $\\Gamma$ dan $\\Delta$ barisan, $\\forall x\\, P(x), P(a) \\Rightarrow P(a)$ dan $P(a), \\forall x\\, P(x) \\Rightarrow P(a)$ adalah dua sekuen yang berbeda, walau selalu berlaku di struktur yang sama. Berpindah di antara sekuen semacam itu adalah tugas aturan struktural."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Kevalidan Sekuen Awal",
+        "body": "Padanan $\\varphi \\Rightarrow \\varphi$ adalah $\\varphi \\to \\varphi$, benar di setiap struktur untuk kalimat $\\varphi$ apa pun. Padanan $\\Rightarrow \\top$ adalah $\\top$, dan padanan $\\bot \\Rightarrow$ adalah $\\lnot \\bot$; keduanya benar di setiap struktur. Sekuen awal ditentukan oleh bentuknya: $\\forall x\\, P(x) \\Rightarrow P(a)$ valid, tetapi bukan sekuen awal.",
+        "formula": "\\vDash \\varphi \\to \\varphi \\qquad \\vDash \\top \\qquad \\vDash \\lnot\\bot"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Operator Utama Kini Termasuk Kuantor",
+        "body": "Operator utama sebuah kalimat adalah penghubung atau kuantor yang terakhir dipakai ketika kalimat itu dibangun. Operator utama $\\forall x\\,(P(x) \\to Q(x))$ adalah $\\forall$; operator utama $(\\forall x\\, P(x) \\to Q(a))$ adalah $\\to$. Karena aturan logis dinamai menurut operator utama, $\\mathbf{LK}$ orde pertama memiliki $\\forall\\mathrm{L}$, $\\forall\\mathrm{R}$, $\\exists\\mathrm{L}$, $\\exists\\mathrm{R}$ di samping aturan untuk $\\lnot, \\land, \\lor, \\to$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Pratinjau Satu Langkah Berkuantor",
+        "body": "Aturan $\\exists\\mathrm{R}$ (dibahas di topik Aturan Kuantor) menyimpulkan $\\Gamma \\Rightarrow \\Delta, \\exists x\\, \\varphi(x)$ dari $\\Gamma \\Rightarrow \\Delta, \\varphi(t)$, dengan $t$ term tertutup. Dari sekuen awal $P(a) \\Rightarrow P(a)$ kita mendapat derivasi dua tingkat yang berakhir pada $P(a) \\Rightarrow \\exists x\\, P(x)$. Aturan $\\forall\\mathrm{R}$ dan $\\exists\\mathrm{L}$ membawa syarat variabel eigen.",
+        "formula": "\\dfrac{P(a) \\Rightarrow P(a)}{P(a) \\Rightarrow \\exists x\\, P(x)}\\;\\exists\\mathrm{R}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan Tambahan: Sejarah Singkat",
+        "body": "Kalkulus sekuen diperkenalkan Gerhard Gentzen dalam “Untersuchungen über das logische Schließen” (1934–1935). Ia menamai kalkulus klasiknya $\\mathbf{LK}$ (logistischer klassischer Kalkül) dan versi intuisionistiknya $\\mathbf{LJ}$. $\\mathbf{LK}$ sejak awal mencakup kuantor."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1",
+        "body": "Tulis kalimat padanan $\\forall x\\,(P(x) \\to Q(x)), \\exists x\\, P(x) \\Rightarrow \\exists x\\, Q(x)$, lalu tunjukkan bahwa sekuen itu valid dengan bernalar tentang struktur sembarang."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2",
+        "body": "Tunjukkan bahwa $P(a) \\Rightarrow P(b)$ dan $\\forall x\\,(P(x) \\lor Q(x)) \\Rightarrow \\forall x\\, P(x), \\forall x\\, Q(x)$ tidak valid dengan memberi struktur pembantah untuk masing-masing."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3",
+        "body": "Manakah yang sekuen awal? (a) $\\exists x\\, P(x) \\Rightarrow \\exists x\\, P(x)$; (b) $\\forall x\\, P(x) \\Rightarrow P(a)$; (c) $\\Rightarrow \\top$; (d) $\\bot \\Rightarrow P(a)$; (e) $P(a), P(a) \\Rightarrow P(a)$. Untuk yang bukan, sebutkan apakah ia tetap valid."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Rules and \\usetoken{P}{derivation}}\n\nFor the following, let $\\Gamma, \\Delta, \\Pi, \\Lambda$ represent finite\nsequences of !!{sentence}s.\n\n\\begin{defn}[Sequent]\nA \\emph{sequent} is an expression of the form\n\\[\n\\Gamma \\Sequent \\Delta\n\\]\nwhere $\\Gamma$ and $\\Delta$ are finite (possibly empty) sequences of\n!!{sentence}s of the language $\\Lang L$. $\\Gamma$ is called the\n\\emph{antecedent}, while $\\Delta$ is the \\emph{succedent}.\n\\end{defn}\n\n\\begin{explain}\nThe intuitive idea behind a sequent is: if all of the !!{sentence}s in\nthe antecedent hold, then at least one of the !!{sentence}s in the\nsuccedent holds. That is, if $\\Gamma = \\tuple{!A_1, \\dots, !A_m}$ and\n$\\Delta = \\tuple{!B_1, \\dots, !B_n}$, then $\\Gamma \\Sequent \\Delta$\nholds iff\n\\[\n(!A_1 \\land \\cdots \\land !A_m) \\lif (!B_1 \\lor \\cdots \\lor\n!B_n)\n\\]\nholds. There are two special cases: where $\\Gamma$ is empty and when\n$\\Delta$~is empty. When $\\Gamma$ is empty, i.e., $m = 0$, $\\quad\n\\Sequent \\Delta$ holds iff $!B_1 \\lor \\dots \\lor !B_n$ holds. When\n$\\Delta$ is empty, i.e., $n = 0$, $\\Gamma \\Sequent \\quad$ holds iff\n$\\lnot(!A_1 \\land \\dots \\land !A_m)$ does.  We say a sequent is valid\niff the corresponding !!{sentence} is valid.\n\\end{explain}\n\nIf $\\Gamma$ is a sequence of !!{sentence}s, we write $\\Gamma, !A$ for\nthe result of appending $!A$ to the right end of~$\\Gamma$ (and $!A,\n\\Gamma$ for the result of appending $!A$ to the left end\nof~$\\Gamma$). If $\\Delta$ is a sequence of !!{sentence}s also, then $\\Gamma,\n\\Delta$ is the concatenation of the two sequences.\n\n\\begin{defn}[Initial Sequent]\nAn \\emph{initial sequent} is a sequent\n\\iftag{prvFalse,prvTrue}{of one of the following forms:\n  \\begin{enumerate}\n    \\item $!A \\Sequent !A$\n    \\tagitem{prvTrue}{$\\quad \\Sequent \\ltrue$}{}\n    \\tagitem{prvFalse}{$\\lfalse \\Sequent \\quad$}{}\n  \\end{enumerate}}\n{of the form $!A \\Sequent !A$} for any !!{sentence} $!A$ in the language.\n\\end{defn}\n\n!!^{derivation}s in the sequent calculus are certain trees of\nsequents, where the topmost sequents are initial sequents, and if a\nsequent stands below one or two other sequents, it must follow\ncorrectly by a rule of inference.  The rules for $\\Log{LK}$ are\ndivided into two main types: \\emph{logical} rules and\n\\emph{structural} rules.  The logical rules are named for the !!{main\n  operator} of the !!{sentence} containing $!A$ and/or $!B$ in the\nlower sequent. Each one comes in two versions, one for inferring a\nsequent with the !!{sentence} containing the !!{operator} on the left,\nand one with the !!{sentence} on the right.",
+    "sourceExcerpts": [
+      {
+        "heading": "Sequents",
+        "text": "A sequent is an expression $\\Gamma \\Rightarrow \\Delta$ where $\\Gamma$ (the antecedent) and $\\Delta$ (the succedent) are finite, possibly empty, sequences of sentences of the language $\\mathcal{L}$.",
+        "formula": "\\Gamma \\Rightarrow \\Delta"
+      },
+      {
+        "heading": "What a Sequent Says",
+        "text": "Intuitively, if all sentences in the antecedent hold, at least one sentence in the succedent holds. A sequent holds iff its corresponding conditional sentence holds; with an empty antecedent it reduces to a disjunction, with an empty succedent to a negated conjunction. A sequent is valid iff the corresponding sentence is valid.",
+        "formula": "(\\varphi_1 \\land \\cdots \\land \\varphi_m) \\to (\\psi_1 \\lor \\cdots \\lor \\psi_n)"
+      },
+      {
+        "heading": "Initial Sequents",
+        "text": "Every derivation starts from initial sequents of the forms $\\varphi \\Rightarrow \\varphi$, $\\Rightarrow \\top$, and $\\bot \\Rightarrow$, for any sentence $\\varphi$ of the language.",
+        "formula": "\\varphi \\Rightarrow \\varphi \\qquad \\Rightarrow \\top \\qquad \\bot \\Rightarrow"
+      },
+      {
+        "heading": "Derivations as Trees",
+        "text": "Derivations are trees of sequents whose topmost sequents are initial and in which every lower sequent follows from the one or two above it by a rule. The rules of LK are logical (named for the main operator, each with a left and a right version) or structural."
+      }
+    ]
+  }
+}

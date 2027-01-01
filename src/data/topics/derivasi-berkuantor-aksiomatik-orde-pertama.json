@@ -1,0 +1,1518 @@
+{
+  "sectionId": "fol-axd-prq",
+  "slug": "derivasi-berkuantor-aksiomatik-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "derivasi-aksiomatik-orde-pertama",
+  "title": "Penari yang Tak Dipilih Siapa Pun",
+  "originalTitle": "Derivations with Quantifiers",
+  "texPath": "content/first-order-logic/axiomatic-deduction/proving-things-quant.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/axiomatic-deduction/proving-things-quant.tex",
+  "concepts": [
+    {
+      "id": "prq-bahan",
+      "kind": "Penjelasan",
+      "label": "Bahan yang Sudah Tersedia",
+      "formula": "\\begin{array}{rl} 1. & (\\varphi \\land \\psi) \\to \\varphi \\\\ 2. & (\\varphi \\land \\psi) \\to \\psi \\\\ 3. & \\varphi \\to (\\psi \\to (\\varphi \\land \\psi)) \\\\ 7. & \\varphi \\to (\\psi \\to \\varphi) \\\\ 8. & (\\varphi \\to (\\psi \\to \\chi)) \\to ((\\varphi \\to \\psi) \\to (\\varphi \\to \\chi)) \\\\ \\text{Q1.} & \\forall x\\,\\alpha(x) \\to \\alpha(t) \\\\ \\text{Q2.} & \\alpha(t) \\to \\exists x\\,\\alpha(x) \\end{array}",
+      "summary": "Derivasi aksiomatik orde pertama tetap barisan formula yang setiap barisnya anggota $\\Gamma$, sebuah aksioma, atau hasil aturan inferensi dari baris-baris sebelumnya. Bedanya ada pada bahannya. Empat belas skema aksioma penghubung kini boleh diisi formula orde pertama, ditambah dua skema aksioma kuantor, Q1 dan Q2. Aturannya dua: modus ponens (MP) dan aturan kuantor (QR). Contoh di topik ini memakai Aksioma 1, 2, 3, 7, 8, dan Q1.",
+      "connectionNote": "Di lamin Pampang, Ibu Lusang hanya mau memasang satu manik pada tali catatan bila Uyang bisa menyebut alasannya: manik kuning untuk aksioma penghubung, manik putih untuk aksioma kuantor, manik hitam untuk modus ponens, dan manik merah untuk aturan kuantor."
+    },
+    {
+      "id": "prq-q1",
+      "kind": "Definisi",
+      "label": "Aksioma Q1: dari Semua ke Satu",
+      "formula": "\\forall x\\,\\alpha(x) \\to \\alpha(t) \\qquad t \\text{ term tertutup}",
+      "summary": "Setiap formula berbentuk $\\forall x\\,\\alpha(x) \\to \\alpha(t)$ adalah aksioma, untuk term tertutup $t$ apa pun. Tulisan $\\alpha(t)$ berarti hasil mengganti kemunculan bebas $x$ di $\\alpha(x)$ dengan $t$. Aksioma ini menurunkan kabar tentang semua menjadi kabar tentang satu benda yang bernama.",
+      "connectionNote": "Bila setiap penari di lamin sudah memakai rompi manik, maka penari bernama apa pun yang kamu tunjuk, Uyang, Ping, atau Si Anu, sudah memakai rompi manik."
+    },
+    {
+      "id": "prq-q2",
+      "kind": "Definisi",
+      "label": "Aksioma Q2: dari Satu ke Ada",
+      "formula": "\\alpha(t) \\to \\exists x\\,\\alpha(x) \\qquad t \\text{ term tertutup}",
+      "summary": "Pasangan Q1 untuk kuantor eksistensial. Bila sebuah benda bernama $t$ memenuhi $\\alpha$, maka ada sesuatu yang memenuhi $\\alpha$. Contoh utama naskah tidak memakainya, tetapi latihan dan pengayaan di topik ini memakainya.",
+      "connectionNote": "Bila Ping memegang seikat bulu, maka ada penari yang memegang seikat bulu."
+    },
+    {
+      "id": "prq-qr",
+      "kind": "Definisi",
+      "label": "Aturan QR dan Syaratnya",
+      "formula": "\\dfrac{\\chi \\to \\alpha(a)}{\\chi \\to \\forall x\\,\\alpha(x)}\\;\\text{QR} \\qquad \\dfrac{\\alpha(a) \\to \\chi}{\\exists x\\,\\alpha(x) \\to \\chi}\\;\\text{QR} \\qquad a \\text{ tidak muncul di } \\Gamma \\text{ maupun di } \\chi",
+      "summary": "Aturan kuantor punya dua bentuk. Bila $\\chi \\to \\alpha(a)$ sudah ada di derivasi dan konstanta $a$ tidak muncul di $\\Gamma$ maupun di $\\chi$, maka $\\chi \\to \\forall x\\,\\alpha(x)$ adalah langkah yang sah. Bila $\\alpha(a) \\to \\chi$ sudah ada dengan syarat yang sama, maka $\\exists x\\,\\alpha(x) \\to \\chi$ sah. Naskah menyingkat keduanya sebagai QR.",
+      "connectionNote": "Uyang hanya boleh mengangkat kabar tentang Si Anu menjadi kabar tentang semua penari bila Si Anu tidak pernah disebut di buku catatan Ibu Lusang dan tidak disebut di bagian depan kalimatnya."
+    },
+    {
+      "id": "prq-term-tertutup",
+      "kind": "Penjelasan",
+      "label": "Term Tertutup dan Tulisan α(t)",
+      "formula": "a, \\;\\; b, \\;\\; f(a), \\;\\; g(a, f(b)) \\qquad \\alpha(t) = \\alpha[t/x]",
+      "summary": "Term tertutup adalah term tanpa variabel: sebuah konstanta, atau simbol fungsi yang diterapkan pada term tertutup. Dalam setiap struktur, term tertutup menunjuk tepat satu benda. Bila $\\alpha(x)$ adalah formula dengan variabel bebas $x$, tulisan $\\alpha(t)$ adalah singkatan dari $\\alpha[t/x]$. Karena $t$ tak memuat variabel, tak ada variabel di $t$ yang bisa tertangkap kuantor.",
+      "connectionNote": "\"Si Anu\" dan \"penari di sebelah kiri Si Anu\" sama-sama menunjuk satu penari tertentu. \"Seorang penari\" tidak; itu belum nama."
+    },
+    {
+      "id": "prq-sasaran",
+      "kind": "Contoh",
+      "label": "Sasaran Contoh Naskah",
+      "formula": "(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))",
+      "summary": "Naskah memberi satu contoh derivasi berkuantor: $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$. Bacalah: bila semua memenuhi $\\varphi$ dan semua memenuhi $\\psi$, maka semua memenuhi $\\varphi$ dan $\\psi$ sekaligus. Kita menyingkat bagian depannya sebagai $\\theta$.",
+      "connectionNote": "Bila setiap penari sudah bermanik dan setiap penari sudah memegang bulu, maka setiap penari sudah bermanik dan memegang bulu. Jelas benar, tetapi tali catatan Ibu Lusang menuntut setiap manik beralasan."
+    },
+    {
+      "id": "prq-mundur",
+      "kind": "Penjelasan",
+      "label": "Langkah Terakhir Pasti QR",
+      "formula": "\\theta \\to (\\varphi(a) \\land \\psi(a)) \\;\\xrightarrow{\\text{QR}}\\; \\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))",
+      "summary": "Sasaran bukan instans aksioma mana pun. Ekornya formula berkuantor universal, dan satu-satunya cara memasukkan $\\forall$ ke ekor sebuah implikasi adalah QR bentuk pertama. Jadi kita bekerja mundur: cukup turunkan $\\theta \\to (\\varphi(a) \\land \\psi(a))$ untuk sebuah konstanta $a$ yang tidak muncul di $\\theta$, lalu angkat dengan QR.",
+      "connectionNote": "Uyang memulai dari baris terakhir di tali, manik merah, lalu bertanya: kabar tentang satu penari macam apa yang harus sudah ada di depannya?"
+    },
+    {
+      "id": "prq-konstanta-segar",
+      "kind": "Penjelasan",
+      "label": "Memilih Konstanta yang Belum Dipakai",
+      "formula": "a \\text{ tidak muncul di } \\varphi(x), \\; \\psi(y) \\quad\\Longrightarrow\\quad a \\text{ tidak muncul di } \\theta",
+      "summary": "Naskah memakai konstanta $a$ tanpa komentar. Agar QR boleh dipakai di akhir, $a$ harus tidak muncul di $\\theta$, jadi kita memilih konstanta yang tidak muncul di $\\varphi(x)$ maupun $\\psi(y)$. Himpunan premisnya kosong, jadi syarat tentang $\\Gamma$ terpenuhi dengan sendirinya.",
+      "connectionNote": "Uyang tidak memilih dirinya sendiri, juga tidak memilih Ping. Ia menulis \"Si Anu\", nama untuk penari yang tak pernah dicatat apa pun."
+    },
+    {
+      "id": "prq-rantai",
+      "kind": "Proposisi",
+      "label": "Proposisi Rantai, Dipakai Lagi",
+      "formula": "\\Gamma \\vdash \\varphi \\to \\psi \\;\\text{ dan }\\; \\Gamma \\vdash \\psi \\to \\chi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi \\to \\chi",
+      "summary": "Dari topik contoh derivasi sebelumnya: jika $\\Gamma \\vdash \\varphi \\to \\psi$ dan $\\Gamma \\vdash \\psi \\to \\chi$, maka $\\Gamma \\vdash \\varphi \\to \\chi$. Buktinya menyambung kedua derivasi lalu menambah lima baris tetap: satu instans Aksioma 7, satu instans Aksioma 8, dan tiga MP. Naskah memakai proposisi ini dua kali dalam contoh berkuantor.",
+      "connectionNote": "Ibu Lusang menyebutnya ikatan lima manik: kuning, hitam, kuning, hitam, hitam. Pola itu muncul lagi setiap kali dua kalimat jika disambung."
+    },
+    {
+      "id": "prq-kiri",
+      "kind": "Contoh",
+      "label": "Separuh Pertama: θ → φ(a)",
+      "formula": "\\begin{array}{rll} 1. & \\theta \\to \\forall x\\,\\varphi(x) & \\text{Aks. } 1 \\\\ 2. & \\forall x\\,\\varphi(x) \\to \\varphi(a) & \\text{Q1} \\\\ 3. & (\\forall x\\,\\varphi(x) \\to \\varphi(a)) \\to (\\theta \\to (\\forall x\\,\\varphi(x) \\to \\varphi(a))) & \\text{Aks. } 7 \\\\ 4. & \\theta \\to (\\forall x\\,\\varphi(x) \\to \\varphi(a)) & \\text{MP } 2, 3 \\\\ 5. & (\\theta \\to (\\forall x\\,\\varphi(x) \\to \\varphi(a))) \\to ((\\theta \\to \\forall x\\,\\varphi(x)) \\to (\\theta \\to \\varphi(a))) & \\text{Aks. } 8 \\\\ 6. & (\\theta \\to \\forall x\\,\\varphi(x)) \\to (\\theta \\to \\varphi(a)) & \\text{MP } 4, 5 \\\\ 7. & \\theta \\to \\varphi(a) & \\text{MP } 1, 6 \\end{array}",
+      "summary": "$\\theta \\to \\forall x\\,\\varphi(x)$ adalah instans Aksioma 1, dan $\\forall x\\,\\varphi(x) \\to \\varphi(a)$ adalah instans Q1. Dengan Proposisi Rantai, $\\theta \\to \\varphi(a)$ terturunkan. Ditulis lengkap, itu tujuh baris.",
+      "connectionNote": "Dari daftar Ibu Lusang, \"setiap penari sudah bermanik\", Uyang turun ke satu penari: Si Anu sudah bermanik."
+    },
+    {
+      "id": "prq-kanan",
+      "kind": "Contoh",
+      "label": "Separuh Kedua: θ → ψ(a)",
+      "formula": "\\begin{array}{rll} 8. & \\theta \\to \\forall y\\,\\psi(y) & \\text{Aks. } 2 \\\\ 9. & \\forall y\\,\\psi(y) \\to \\psi(a) & \\text{Q1} \\\\ 10. & (\\forall y\\,\\psi(y) \\to \\psi(a)) \\to (\\theta \\to (\\forall y\\,\\psi(y) \\to \\psi(a))) & \\text{Aks. } 7 \\\\ 11. & \\theta \\to (\\forall y\\,\\psi(y) \\to \\psi(a)) & \\text{MP } 9, 10 \\\\ 12. & (\\theta \\to (\\forall y\\,\\psi(y) \\to \\psi(a))) \\to ((\\theta \\to \\forall y\\,\\psi(y)) \\to (\\theta \\to \\psi(a))) & \\text{Aks. } 8 \\\\ 13. & (\\theta \\to \\forall y\\,\\psi(y)) \\to (\\theta \\to \\psi(a)) & \\text{MP } 11, 12 \\\\ 14. & \\theta \\to \\psi(a) & \\text{MP } 8, 13 \\end{array}",
+      "summary": "Dengan cara yang sama, $\\theta \\to \\forall y\\,\\psi(y)$ adalah instans Aksioma 2 dan $\\forall y\\,\\psi(y) \\to \\psi(a)$ instans Q1, jadi $\\theta \\to \\psi(a)$ terturunkan dengan Proposisi Rantai. Perhatikan: Q1 di sini mengganti variabel $y$, bukan $x$, dengan konstanta yang sama, $a$.",
+      "connectionNote": "Daftar Jalung memakai huruf $y$ untuk penarinya. Tidak masalah: Si Anu juga tercakup oleh daftar itu, jadi Si Anu sudah memegang bulu."
+    },
+    {
+      "id": "prq-gabung",
+      "kind": "Contoh",
+      "label": "Menggabungkan: θ → (φ(a) ∧ ψ(a))",
+      "formula": "\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))) \\quad (\\text{Aks. } 3) \\qquad \\leadsto \\qquad \\theta \\to (\\varphi(a) \\land \\psi(a))",
+      "summary": "Naskah berkata: dengan instans Aksioma 3 yang sesuai dan dua kali MP, $\\theta \\to (\\varphi(a) \\land \\psi(a))$ terturunkan. Bila ditulis rinci, langkah ini juga memakai Proposisi Rantai sekali dan sebuah instans Aksioma 8, karena kedua bahan yang digabung masih berbentuk implikasi dengan bagian depan $\\theta$. Dua MP yang disebut naskah adalah dua MP yang melepas ekor Aksioma 8.",
+      "connectionNote": "Dua kabar tentang Si Anu, bermanik dan memegang bulu, disatukan menjadi satu kabar. Ibu Lusang menghitung sembilan manik untuk penyatuan itu."
+    },
+    {
+      "id": "prq-gabung-rinci",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Langkah Gabung Ditulis Utuh",
+      "formula": "\\begin{array}{rll} 15. & \\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))) & \\text{Aks. } 3 \\\\ 16. & (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) \\to (\\theta \\to (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))))) & \\text{Aks. } 7 \\\\ 17. & \\theta \\to (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) & \\text{MP } 15, 16 \\\\ 18. & (\\theta \\to (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))))) \\to {} & \\\\ & \\qquad ((\\theta \\to \\varphi(a)) \\to (\\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))))) & \\text{Aks. } 8 \\\\ 19. & (\\theta \\to \\varphi(a)) \\to (\\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) & \\text{MP } 17, 18 \\\\ 20. & \\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))) & \\text{MP } 7, 19 \\\\ 21. & (\\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) \\to ((\\theta \\to \\psi(a)) \\to (\\theta \\to (\\varphi(a) \\land \\psi(a)))) & \\text{Aks. } 8 \\\\ 22. & (\\theta \\to \\psi(a)) \\to (\\theta \\to (\\varphi(a) \\land \\psi(a))) & \\text{MP } 20, 21 \\\\ 23. & \\theta \\to (\\varphi(a) \\land \\psi(a)) & \\text{MP } 14, 22 \\end{array}",
+      "summary": "Rincian di luar naskah. Baris 15 adalah instans Aksioma 3. Baris 16 sampai 20 adalah lima baris rantai yang menyambung $\\theta \\to \\varphi(a)$ (baris 7) dengan baris 15. Baris 21 instans Aksioma 8, dan dua MP di baris 22 dan 23 melepas ekornya memakai baris 20 dan baris 14.",
+      "connectionNote": "Jalung menghitung: dua kabar sudah ada, tetapi tetap butuh sembilan manik untuk menyatukannya. \"Sistem yang hemat aturan,\" kata Uyang, \"selalu boros baris.\""
+    },
+    {
+      "id": "prq-angkat",
+      "kind": "Contoh",
+      "label": "Mengangkat dengan QR",
+      "formula": "\\begin{array}{rll} 23. & \\theta \\to (\\varphi(a) \\land \\psi(a)) & \\text{MP } 14, 22 \\\\ 24. & \\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x)) & \\text{QR } 23 \\end{array} \\qquad a \\notin \\Gamma = \\varnothing, \\quad a \\text{ tidak muncul di } \\theta",
+      "summary": "Baris 23 berbentuk $\\chi \\to \\alpha(a)$ dengan $\\chi := \\theta$ dan $\\alpha(a) := \\varphi(a) \\land \\psi(a)$. Konstanta $a$ tidak muncul di $\\theta$, dan $\\Gamma$ kosong. Maka QR membenarkan $\\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$, dan derivasinya selesai: sasaran adalah sebuah teorema.",
+      "connectionNote": "Manik merah dipasang terakhir. Karena tak ada yang istimewa tentang Si Anu, apa yang benar tentang Si Anu benar tentang penari mana saja."
+    },
+    {
+      "id": "prq-utuh",
+      "kind": "Contoh",
+      "label": "Pengayaan: Derivasi Dua Puluh Empat Baris",
+      "formula": "\\begin{array}{rll} 1. & \\theta \\to \\forall x\\,\\varphi(x) & \\text{Aks. } 1 \\\\ 2. & \\forall x\\,\\varphi(x) \\to \\varphi(a) & \\text{Q1} \\\\ 3. & (\\forall x\\,\\varphi(x) \\to \\varphi(a)) \\to (\\theta \\to (\\forall x\\,\\varphi(x) \\to \\varphi(a))) & \\text{Aks. } 7 \\\\ 4. & \\theta \\to (\\forall x\\,\\varphi(x) \\to \\varphi(a)) & \\text{MP } 2, 3 \\\\ 5. & (\\theta \\to (\\forall x\\,\\varphi(x) \\to \\varphi(a))) \\to ((\\theta \\to \\forall x\\,\\varphi(x)) \\to (\\theta \\to \\varphi(a))) & \\text{Aks. } 8 \\\\ 6. & (\\theta \\to \\forall x\\,\\varphi(x)) \\to (\\theta \\to \\varphi(a)) & \\text{MP } 4, 5 \\\\ 7. & \\theta \\to \\varphi(a) & \\text{MP } 1, 6 \\\\ 8. & \\theta \\to \\forall y\\,\\psi(y) & \\text{Aks. } 2 \\\\ 9. & \\forall y\\,\\psi(y) \\to \\psi(a) & \\text{Q1} \\\\ 10. & (\\forall y\\,\\psi(y) \\to \\psi(a)) \\to (\\theta \\to (\\forall y\\,\\psi(y) \\to \\psi(a))) & \\text{Aks. } 7 \\\\ 11. & \\theta \\to (\\forall y\\,\\psi(y) \\to \\psi(a)) & \\text{MP } 9, 10 \\\\ 12. & (\\theta \\to (\\forall y\\,\\psi(y) \\to \\psi(a))) \\to ((\\theta \\to \\forall y\\,\\psi(y)) \\to (\\theta \\to \\psi(a))) & \\text{Aks. } 8 \\\\ 13. & (\\theta \\to \\forall y\\,\\psi(y)) \\to (\\theta \\to \\psi(a)) & \\text{MP } 11, 12 \\\\ 14. & \\theta \\to \\psi(a) & \\text{MP } 8, 13 \\\\ 15. & \\varphi(a) \\to (\\psi(a) \\to \\kappa) & \\text{Aks. } 3 \\\\ 16. & (\\varphi(a) \\to (\\psi(a) \\to \\kappa)) \\to (\\theta \\to (\\varphi(a) \\to (\\psi(a) \\to \\kappa))) & \\text{Aks. } 7 \\\\ 17. & \\theta \\to (\\varphi(a) \\to (\\psi(a) \\to \\kappa)) & \\text{MP } 15, 16 \\\\ 18. & (\\theta \\to (\\varphi(a) \\to (\\psi(a) \\to \\kappa))) \\to ((\\theta \\to \\varphi(a)) \\to (\\theta \\to (\\psi(a) \\to \\kappa))) & \\text{Aks. } 8 \\\\ 19. & (\\theta \\to \\varphi(a)) \\to (\\theta \\to (\\psi(a) \\to \\kappa)) & \\text{MP } 17, 18 \\\\ 20. & \\theta \\to (\\psi(a) \\to \\kappa) & \\text{MP } 7, 19 \\\\ 21. & (\\theta \\to (\\psi(a) \\to \\kappa)) \\to ((\\theta \\to \\psi(a)) \\to (\\theta \\to \\kappa)) & \\text{Aks. } 8 \\\\ 22. & (\\theta \\to \\psi(a)) \\to (\\theta \\to \\kappa) & \\text{MP } 20, 21 \\\\ 23. & \\theta \\to \\kappa & \\text{MP } 14, 22 \\\\ 24. & \\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x)) & \\text{QR } 23 \\end{array} \\qquad \\kappa := \\varphi(a) \\land \\psi(a)",
+      "summary": "Bila semua langkah yang diringkas naskah ditulis, derivasinya dua puluh empat baris: tujuh baris untuk $\\theta \\to \\varphi(a)$, tujuh baris untuk $\\theta \\to \\psi(a)$, sembilan baris untuk menggabungkan, dan satu baris QR. Hanya satu baris yang benar-benar baru dibanding logika proposisional: baris terakhir. Q1 di baris 2 dan 9 juga baru, tetapi ia hanya aksioma tambahan.",
+      "connectionNote": "Tali catatan Ibu Lusang berakhir dengan dua puluh empat manik: sepuluh kuning, dua putih, sebelas hitam, satu merah."
+    },
+    {
+      "id": "prq-syarat-depan",
+      "kind": "Penjelasan",
+      "label": "Mengapa a Tak Boleh Muncul di Bagian Depan",
+      "formula": "\\vdash \\varphi(a) \\to \\varphi(a) \\quad \\not\\leadsto \\quad \\varphi(a) \\to \\forall x\\,\\varphi(x) \\qquad (a \\text{ muncul di bagian depan})",
+      "summary": "Pengayaan di luar naskah. Tanpa syarat itu, dari teorema $\\varphi(a) \\to \\varphi(a)$ kita bisa menulis $\\varphi(a) \\to \\forall x\\,\\varphi(x)$: bila $a$ memenuhi $\\varphi$, semua memenuhi $\\varphi$. Itu salah di struktur yang punya satu benda bersifat $\\varphi$ dan satu benda yang tidak. Syarat QR mencegahnya karena $a$ muncul di bagian depan.",
+      "connectionNote": "\"Jika Si Anu bermanik, maka semua bermanik\" tidak boleh diangkat dari \"jika Si Anu bermanik, maka Si Anu bermanik\". Bagian depannya sudah membicarakan Si Anu."
+    },
+    {
+      "id": "prq-syarat-gamma",
+      "kind": "Penjelasan",
+      "label": "Mengapa a Tak Boleh Muncul di Γ",
+      "formula": "\\{\\varphi(a)\\} \\vdash \\top \\to \\varphi(a) \\quad \\not\\leadsto \\quad \\top \\to \\forall x\\,\\varphi(x) \\qquad (a \\text{ muncul di } \\Gamma)",
+      "summary": "Pengayaan di luar naskah. Dari premis $\\varphi(a)$, Aksioma 7 dan MP memberi $\\top \\to \\varphi(a)$. Bila QR boleh dipakai di sini, kita mendapat $\\top \\to \\forall x\\,\\varphi(x)$, lalu dengan Aksioma 11 dan MP, $\\forall x\\,\\varphi(x)$. Jadi dari satu kabar tentang $a$ kita menyimpulkan kabar tentang semua. Syarat QR melarangnya karena $a$ muncul di $\\Gamma$.",
+      "connectionNote": "Buku catatan Ibu Lusang memuat \"Uyang sudah bermanik\". Karena itu Uyang tidak boleh menjadi penari sembarang: Ping datang terlambat tanpa rompi manik."
+    },
+    {
+      "id": "prq-nama-variabel",
+      "kind": "Penjelasan",
+      "label": "x dan y Hanya Tempat",
+      "formula": "\\forall x\\,\\varphi(x) \\to \\varphi(a), \\qquad \\forall y\\,\\psi(y) \\to \\psi(a), \\qquad \\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))",
+      "summary": "Sasaran memakai $y$ di bagian depan dan $x$ di ekor. Itu tidak mengganggu, karena variabel terikat hanya menandai tempat. Q1 mengganti $x$ di satu baris dan $y$ di baris lain dengan konstanta yang sama, $a$. Di akhir, QR menaruh kuantor baru dengan variabel $x$ di tempat $a$.",
+      "connectionNote": "Ibu Lusang menulis \"setiap penari x\", Jalung menulis \"setiap penari y\". Keduanya membicarakan penari yang sama di lantai lamin yang sama."
+    },
+    {
+      "id": "prq-semantik",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Mengapa Sasaran Benar di Setiap Struktur",
+      "formula": "\\mathfrak{M} \\vDash \\theta \\;\\Longrightarrow\\; \\text{setiap anggota } |\\mathfrak{M}| \\text{ memenuhi } \\varphi \\text{ dan } \\psi \\;\\Longrightarrow\\; \\mathfrak{M} \\vDash \\forall x\\,(\\varphi(x) \\land \\psi(x))",
+      "summary": "Pengayaan di luar naskah. Bila sebuah struktur $\\mathfrak{M}$ memenuhi $\\theta$, setiap anggota domainnya memenuhi $\\varphi$ dan setiap anggotanya memenuhi $\\psi$, jadi setiap anggota memenuhi keduanya. Maka sasaran valid. Topik Kesehatan nanti membuktikan bahwa setiap teorema valid; contoh ini mencocokkan derivasi kita dengan semantiknya.",
+      "connectionNote": "Ibu Lusang tidak perlu tali manik untuk yakin. Tetapi tali manik membuktikan bahwa keyakinan itu bisa ditunjukkan langkah demi langkah."
+    },
+    {
+      "id": "prq-cermin-ada",
+      "kind": "Contoh",
+      "label": "Pengayaan: Cermin dengan ∃",
+      "formula": "\\begin{array}{rll} 1. & \\varphi(a) \\to (\\varphi(a) \\lor \\psi(a)) & \\text{Aks. } 4 \\\\ 2. & (\\varphi(a) \\lor \\psi(a)) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x)) & \\text{Q2} \\\\ 3\\text{–}7. & \\varphi(a) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x)) & \\text{rantai (Aks. 7, 8, MP)} \\\\ 8. & \\exists x\\,\\varphi(x) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x)) & \\text{QR } 7 \\end{array}",
+      "summary": "Contoh di luar naskah untuk QR bentuk kedua. $\\varphi(a) \\to (\\varphi(a) \\lor \\psi(a))$ instans Aksioma 4, dan $(\\varphi(a) \\lor \\psi(a)) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x))$ instans Q2. Rantai memberi $\\varphi(a) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x))$. Karena $a$ tidak muncul di ekornya, QR mengubah bagian depannya menjadi $\\exists x\\,\\varphi(x)$.",
+      "connectionNote": "Bila ada penari yang bermanik, maka ada penari yang bermanik atau memegang bulu. Uyang membuktikannya dengan Si Anu lagi, kali ini di bagian depan."
+    },
+    {
+      "id": "prq-latihan",
+      "kind": "Latihan",
+      "label": "Latihan: Tiga Derivasi Berkuantor",
+      "formula": "\\vdash \\forall x\\,\\varphi(x) \\to \\exists x\\,\\varphi(x) \\qquad \\vdash \\exists x\\,(\\varphi(x) \\land \\psi(x)) \\to \\exists x\\,\\varphi(x) \\qquad \\vdash \\forall x\\,(\\varphi(x) \\land \\psi(x)) \\to \\theta",
+      "summary": "Latihan di luar naskah, dengan jawaban di bagian Pelajari. Yang pertama hanya butuh Q1, Q2, dan rantai, tanpa QR. Yang kedua butuh QR bentuk kedua. Yang ketiga adalah kebalikan contoh naskah dan butuh QR dua kali, sekali dengan variabel $x$ dan sekali dengan $y$.",
+      "connectionNote": "Sesudah pertunjukan, Jalung menantang Uyang dengan tiga tali kosong."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 22 · Topik 05",
+    "headline": "Turunkan untuk Satu Penari Sembarang, lalu Angkat untuk Semua",
+    "subheadline": "Di sistem aksiomatik orde pertama, kuantor hanya punya dua pintu: aksioma Q1 dan Q2 yang menurunkan \"semua\" menjadi \"yang satu ini\", dan aturan QR yang mengangkat \"yang satu ini\" kembali menjadi \"semua\", asalkan yang satu itu tidak istimewa. Di lamin adat Desa Budaya Pampang, Samarinda, seorang penari muda menyusun derivasi itu manik demi manik bersama bibinya yang merias para penari. Setelah topik ini kamu bisa menurunkan (∀x φ(x) ∧ ∀y ψ(y)) → ∀x (φ(x) ∧ ψ(x)) dari aksioma, memeriksa syarat konstanta pada QR, dan menjelaskan mengapa syarat itu tak boleh dilanggar.",
+    "heroImage": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Dua pintu untuk kuantor",
+        "detail": "Aksioma Q1, $\\forall x\\,\\alpha(x) \\to \\alpha(t)$, turun dari semua ke satu benda bernama. Aturan QR naik dari $\\chi \\to \\alpha(a)$ ke $\\chi \\to \\forall x\\,\\alpha(x)$. Semua langkah lain tetap Aksioma 1–14 dan MP."
+      },
+      {
+        "title": "Bekerja mundur dari QR",
+        "detail": "Ekor sasaran berkuantor universal, jadi langkah terakhir pasti QR. Yang perlu diturunkan lebih dulu adalah $\\theta \\to (\\varphi(a) \\land \\psi(a))$ untuk konstanta $a$ yang belum dipakai."
+      },
+      {
+        "title": "Dua separuh, satu pola",
+        "detail": "$\\theta \\to \\varphi(a)$ lahir dari Aksioma 1, Q1, dan Proposisi Rantai; $\\theta \\to \\psi(a)$ dari Aksioma 2, Q1, dan Proposisi Rantai. Polanya sama, hanya variabelnya berbeda."
+      },
+      {
+        "title": "Menggabungkan butuh lebih dari kelihatannya",
+        "detail": "Naskah menyebut Aksioma 3 dan dua MP. Ditulis rinci, penggabungan juga memakai rantai dan Aksioma 8, karena kedua bahannya berbentuk $\\theta \\to \\dots$."
+      },
+      {
+        "title": "Syarat QR: yang diangkat harus sembarang",
+        "detail": "Konstanta $a$ tidak boleh muncul di $\\Gamma$, di bagian depan $\\chi$, maupun di $\\varphi(x)$. Tanpa syarat itu, dari $\\varphi(a)$ kita bisa menyimpulkan $\\forall x\\,\\varphi(x)$, dan itu salah."
+      },
+      {
+        "title": "Nama variabel terikat bebas dipilih",
+        "detail": "Q1 boleh mengganti $x$ di satu baris dan $y$ di baris lain dengan konstanta yang sama. QR boleh menaruh variabel $x$ di akhir. Yang penting bendanya, bukan hurufnya."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Segitiga di Papan Tulis",
+      "body": "Seorang guru menggambar sebuah segitiga di papan tulis. Garisnya miring sedikit, sudut kirinya lancip, sisi bawahnya kira-kira sejengkal. Lalu ia membuktikan bahwa jumlah ketiga sudutnya seratus delapan puluh derajat, dan di akhir pelajaran ia berkata: \"Jadi, untuk setiap segitiga, jumlah sudutnya seratus delapan puluh derajat.\"\nSeorang murid mengangkat tangan. \"Bu, yang dibuktikan kan cuma segitiga yang di papan itu?\"\nPertanyaan itu bagus, dan jawabannya halus. Bukti sang guru memang memakai satu segitiga. Tetapi bukti itu tidak memakai apa pun yang khusus tentang segitiga itu: tidak memakai panjang sisinya, tidak memakai bahwa sudut kirinya lancip, tidak memakai letaknya di papan. Setiap langkahnya akan berjalan persis sama untuk segitiga lain mana pun. Karena itu, segitiga di papan itu sebenarnya berperan sebagai segitiga sembarang, dan kesimpulannya berlaku untuk semua.\nSistem derivasi aksiomatik orde pertama menangkap gagasan itu dengan satu aturan, QR, dan satu syarat. Kita boleh menurunkan sesuatu tentang sebuah konstanta $a$, lalu menggantinya dengan \"untuk setiap $x$\", asalkan tak ada premis dan tak ada bagian depan kalimat yang membicarakan $a$. Topik ini mengikuti satu contoh dari naskah, langkah demi langkah, sampai syarat itu terasa wajar."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: kabar tentang satu penari ↔ kabar tentang semua penari",
+      "initialTex": "\\theta \\to (\\varphi(a) \\land \\psi(a)) \\qquad a \\text{ tidak muncul di } \\theta, \\;\\; \\Gamma = \\varnothing",
+      "swappedTex": "\\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x)) \\qquad \\text{oleh QR}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pampang, Samarinda",
+        "title": "Lamin di Ujung Jalan Pampang",
+        "analogy": "Di Desa Budaya Pampang, di utara Kota Samarinda, sebuah lamin adat Dayak Kenyah berdiri di atas tiang-tiang kayu yang kokoh. Dinding depannya penuh lukisan bermotif lengkung, hitam, putih, kuning, dan merah: sulur-sulur yang saling membelit, burung enggang dengan paruh melengkung, dan wajah-wajah penjaga yang menatap lebar. Setiap Minggu siang, lantai papannya yang lebar menjadi panggung. Pemetik sape' duduk di tepi, para penari muda berbaris dengan rompi bermanik dan seikat bulu hitam putih di kedua tangan. Pagi itu, di ruang belakang lamin, Ibu Lusang merias para penari seperti biasa. Keponakannya, Uyang, duduk di dekatnya dengan buku logika terbuka di pangkuan. Tugas sekolahnya hari itu tidak bisa ditunda: menurunkan sebuah kalimat berkuantor dari aksioma, baris demi baris.",
+        "explanation": "Bab ini, Derivasi Aksiomatik Orde Pertama, memakai sistem derivasi yang sama bentuknya dengan bab derivasi aksiomatik proposisional. Sebuah derivasi dari $\\Gamma$ adalah barisan formula berhingga yang setiap barisnya anggota $\\Gamma$, sebuah aksioma, atau hasil aturan inferensi dari baris-baris sebelumnya. Formula $\\varphi$ terturunkan dari $\\Gamma$, ditulis $\\Gamma \\vdash \\varphi$, bila ada derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$.\nYang baru ada dua. Pertama, aksiomanya bertambah: selain empat belas skema untuk penghubung, kini ada dua skema untuk kuantor, Q1 dan Q2. Kedua, aturannya bertambah: selain modus ponens, ada aturan kuantor QR, yang punya syarat tentang sebuah konstanta.\nTopik ini mengikuti satu-satunya contoh dalam naskah bagian ini: derivasi $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$. Contohnya pendek di naskah, karena naskah meringkas beberapa langkah dengan merujuk ke contoh dan proposisi sebelumnya. Kita akan membacanya pelan-pelan, menuliskan setiap langkah yang diringkas, lalu menguji mengapa syarat QR diperlukan. Di akhir ada latihan dengan $\\exists$.",
+        "formula": "(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))",
+        "formulaCaption": "Sasaran contoh naskah: bila semua memenuhi $\\varphi$ dan semua memenuhi $\\psi$, maka semua memenuhi keduanya.",
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/hero.webp",
+        "imageCaption": "Minggu pagi di lamin adat Pampang: dinding bermotif enggang dan sulur, para penari muda berompi manik, dan seorang perias yang memasang manik satu per satu pada seutas tali."
+      },
+      {
+        "id": "sec-bahan",
+        "badge": "Ingat · Aksioma dan Aturan Kuantor",
+        "title": "Empat Warna Manik",
+        "analogy": "Ibu Lusang punya kebiasaan yang ia pelajari dari ibunya: setiap kali menghitung sesuatu yang penting, ia memasang manik pada seutas tali. Pagi itu ia menawarkan kebiasaan itu untuk tugas Uyang. \"Setiap baris yang kau sebut, Bibi pasang satu manik. Tapi sebutkan dulu alasannya.\" Ia menyiapkan empat mangkuk kecil. Manik kuning untuk baris yang diambil dari daftar empat belas pola kalimat jika di buku Uyang. Manik putih untuk dua pola baru tentang \"semua\" dan \"ada\". Manik hitam untuk melepas ekor sebuah jika. Dan manik merah, yang paling jarang, untuk satu aturan yang mengangkat kabar tentang satu penari menjadi kabar tentang semua penari. \"Manik merah ini mahal,\" kata Ibu Lusang. \"Bibi tidak pasang kalau syaratnya tidak terpenuhi.\"",
+        "explanation": "Inilah bahan derivasi aksiomatik orde pertama, dari dua topik sebelumnya.\nAksioma penghubung. Semua formula yang berbentuk salah satu dari empat belas skema, kini dengan huruf skema boleh diisi formula orde pertama apa pun. Contoh kita memakai Aksioma 1, $(\\varphi \\land \\psi) \\to \\varphi$; Aksioma 2, $(\\varphi \\land \\psi) \\to \\psi$; Aksioma 3, $\\varphi \\to (\\psi \\to (\\varphi \\land \\psi))$; Aksioma 7, $\\varphi \\to (\\psi \\to \\varphi)$; dan Aksioma 8, $(\\varphi \\to (\\psi \\to \\chi)) \\to ((\\varphi \\to \\psi) \\to (\\varphi \\to \\chi))$.\nAksioma kuantor. Semua instans dari Q1, $\\forall x\\,\\alpha(x) \\to \\alpha(t)$, dan Q2, $\\alpha(t) \\to \\exists x\\,\\alpha(x)$, untuk term tertutup $t$ apa pun.\nModus ponens (MP). Bila $\\psi$ dan $\\psi \\to \\varphi$ sudah muncul di derivasi, $\\varphi$ adalah langkah yang sah.\nAturan kuantor (QR). Bila $\\chi \\to \\alpha(a)$ sudah muncul di derivasi dan konstanta $a$ tidak muncul di $\\Gamma$ maupun di $\\chi$, maka $\\chi \\to \\forall x\\,\\alpha(x)$ sah. Bila $\\alpha(a) \\to \\chi$ sudah muncul dengan syarat yang sama, maka $\\exists x\\,\\alpha(x) \\to \\chi$ sah.\nDi topik ini kita memakai huruf $\\alpha$ dan $\\chi$ untuk menyatakan skema kuantor, supaya tidak tertukar dengan $\\varphi$ dan $\\psi$ yang dipakai di contoh.",
+        "formula": "\\text{Aks. } 1\\text{–}14 \\;+\\; \\text{Q1, Q2} \\qquad \\dfrac{\\psi \\qquad \\psi \\to \\varphi}{\\varphi}\\;\\text{MP} \\qquad \\dfrac{\\chi \\to \\alpha(a)}{\\chi \\to \\forall x\\,\\alpha(x)}\\;\\text{QR} \\qquad \\dfrac{\\alpha(a) \\to \\chi}{\\exists x\\,\\alpha(x) \\to \\chi}\\;\\text{QR}",
+        "formulaCaption": "Bahan lengkap: aksioma penghubung, aksioma kuantor, modus ponens, dan aturan kuantor dengan syarat $a \\notin \\Gamma$ serta $a$ tidak muncul di $\\chi$ maupun di $\\alpha(x)$."
+      },
+      {
+        "id": "sec-baru",
+        "badge": "Gagasan · Apa yang Baru",
+        "title": "Turun dengan Aksioma, Naik dengan Aturan",
+        "analogy": "Uyang menggambar dua anak panah di pinggir bukunya. Panah yang turun ia beri tulisan \"dari semua penari ke satu penari\", panah yang naik ia beri tulisan \"dari satu penari ke semua penari\". \"Yang turun gampang, Bi. Kalau semua penari sudah bermanik, ya Ping pasti bermanik, Si Anu pasti bermanik. Tapi yang naik itu berbahaya.\" Ibu Lusang mengangguk sambil mengikat rambut seorang penari kecil. \"Kalau Bibi lihat satu anak sudah bermanik, Bibi tidak boleh bilang semua sudah bermanik. Bisa ada yang rompinya masih tertinggal di rumah.\"",
+        "explanation": "Perhatikan pembagian kerja dalam sistem ini.\nArah turun, dari kabar tentang semua ke kabar tentang satu benda, ditangani aksioma. Q1 berkata $\\forall x\\,\\alpha(x) \\to \\alpha(t)$ untuk term tertutup apa saja. Tak ada syarat apa pun, karena arah turun selalu aman: apa yang benar untuk semua benar untuk yang satu ini.\nArah naik, dari kabar tentang satu benda ke kabar tentang semua, ditangani aturan QR. Arah ini pada umumnya tidak aman, jadi QR memberi syarat: benda itu harus diwakili konstanta yang tidak muncul di premis, di bagian depan implikasinya, maupun di formula yang diangkat. Konstanta seperti itu tak membawa informasi khusus apa pun. Apa pun yang terbukti tentangnya pasti terbukti dengan alasan yang berlaku untuk semua benda.\nUntuk kuantor eksistensial pembagiannya serupa. Q2 naik dari satu benda ke \"ada\" tanpa syarat. QR bentuk kedua memakai $\\exists x\\,\\alpha(x)$ di bagian depan dengan syarat yang sama.\nPerhatikan juga bentuk QR. Ia tidak berbunyi \"dari $\\alpha(a)$ simpulkan $\\forall x\\,\\alpha(x)$\" saja, melainkan bekerja di dalam sebuah implikasi, $\\chi \\to \\alpha(a)$. Dengan begitu, semua informasi yang dipakai untuk menurunkan $\\alpha(a)$ tercatat di $\\chi$, dan syarat QR bisa memeriksanya.",
+        "formula": "\\underbrace{\\forall x\\,\\alpha(x) \\to \\alpha(t)}_{\\text{turun: aksioma Q1, tanpa syarat}} \\qquad \\underbrace{\\dfrac{\\chi \\to \\alpha(a)}{\\chi \\to \\forall x\\,\\alpha(x)}}_{\\text{naik: aturan QR, dengan syarat}}",
+        "formulaCaption": "Turun ke satu benda selalu aman; naik ke semua benda hanya aman bila benda itu sembarang."
+      },
+      {
+        "id": "sec-sasaran",
+        "badge": "Contoh · Sasaran",
+        "title": "Dua Daftar, Satu Kalimat",
+        "analogy": "Menjelang siang, dua daftar tergantung di tiang ruang belakang. Daftar pertama tulisan tangan Ibu Lusang: \"Setiap penari x sudah memakai rompi manik\", dicentang tebal. Daftar kedua dicetak Jalung, pemetik sape' yang kuliah informatika di Samarinda: \"Setiap penari y sudah memegang seikat bulu di kedua tangan\", juga dicentang. Uyang memandangi keduanya lalu menulis kalimat tugasnya di buku: jika setiap penari bermanik dan setiap penari memegang bulu, maka setiap penari bermanik dan memegang bulu. \"Itu kan sudah jelas,\" kata Jalung. \"Jelas,\" jawab Uyang. \"Tapi kata buku ini, jelas bukan alasan. Harus ada tali maniknya.\"",
+        "explanation": "Contoh naskah dimulai begini: mari kita berikan derivasi untuk $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$.\nDi sini $\\varphi(x)$ adalah formula dengan variabel bebas $x$, dan $\\psi(y)$ formula dengan variabel bebas $y$. Bila $\\varphi(x)$ berarti \"$x$ bermanik\" dan $\\psi(y)$ berarti \"$y$ memegang bulu\", dengan domain para penari di lamin hari itu, sasarannya berbunyi seperti kalimat Uyang.\nSupaya ringkas, kita singkat bagian depannya: $\\theta$ adalah $\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)$. Jadi sasarannya $\\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$.\nSasaran ini bukan instans aksioma mana pun. Ekornya formula berkuantor, bukan implikasi, konjungsi, disjungsi, atau negasi, jadi skema penghubung yang mungkin hanyalah yang ekornya berupa huruf skema sendirian: Aksioma 1, 2, 12, dan 14. Aksioma 12 menuntut bagian depan $\\bot$ dan Aksioma 14 menuntut bagian depan berupa negasi ganda, padahal bagian depan kita konjungsi. Aksioma 1 dan 2 menuntut ekornya sama dengan salah satu bagian konjungsi di depan, yaitu $\\forall x\\,\\varphi(x)$ atau $\\forall y\\,\\psi(y)$, dan ekor kita berbeda dari keduanya. Q1 menuntut bagian depan berkuantor universal, dan Q2 menuntut ekor berkuantor eksistensial. Jadi kita harus memakai aturan inferensi.",
+        "formula": "\\underbrace{\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)}_{\\theta} \\;\\to\\; \\forall x\\,(\\varphi(x) \\land \\psi(x))",
+        "formulaCaption": "Sasaran contoh naskah, dengan bagian depannya disingkat $\\theta$."
+      },
+      {
+        "id": "sec-mundur",
+        "badge": "Strategi · Bekerja Mundur",
+        "title": "Manik Merah Dipasang Paling Akhir",
+        "analogy": "Uyang meminta Ibu Lusang meletakkan sebutir manik merah di ujung kanan meja, jauh dari tali yang masih kosong. \"Itu baris terakhir, Bi. Pasti merah.\" Ibu Lusang mengangkat alis. \"Belum ada satu manik pun, kau sudah tahu yang terakhir?\" \"Sudah. Kalimatku berakhir dengan 'setiap penari'. Satu-satunya jalan untuk memasukkan 'setiap' di belakang sebuah jika adalah aturan manik merah. Jadi sebelum manik merah, harus ada kalimat yang sama, tapi tentang satu penari saja.\"",
+        "explanation": "Seperti di contoh-contoh derivasi proposisional, cara menemukan derivasi adalah bekerja mundur dari sasaran.\nEkor sasaran kita, $\\forall x\\,(\\varphi(x) \\land \\psi(x))$, berkuantor universal. Formula berbentuk $\\theta \\to \\forall x\\,(\\dots)$ hanya bisa muncul sebagai premis, sebagai instans aksioma, atau sebagai hasil aturan. Premis tidak ada, dan kita sudah melihat bahwa ia bukan aksioma. MP bisa saja menghasilkannya, tetapi hanya bila ada implikasi lain yang ekornya formula ini, dan itu sekadar memindahkan masalah. Jalan paling langsung adalah QR bentuk pertama: dari $\\theta \\to \\alpha(a)$ ke $\\theta \\to \\forall x\\,\\alpha(x)$.\nDengan $\\alpha(x) := \\varphi(x) \\land \\psi(x)$, kita butuh baris $\\theta \\to (\\varphi(a) \\land \\psi(a))$ untuk sebuah konstanta $a$, dan $a$ harus memenuhi syarat QR: tidak muncul di $\\Gamma$, di $\\theta$, maupun di $\\alpha(x)$. Di sini $\\Gamma$ kosong.\nSasaran baru ini, $\\theta \\to (\\varphi(a) \\land \\psi(a))$, tidak lagi memuat kuantor di ekornya. Masalahnya sekarang mirip masalah proposisional: dari $\\theta$ kita perlu sampai ke sebuah konjungsi. Jalan yang wajar adalah menurunkan kedua bagiannya terpisah, $\\theta \\to \\varphi(a)$ dan $\\theta \\to \\psi(a)$, lalu menggabungkannya. Begitulah naskah menyusun derivasinya.",
+        "formula": "\\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x)) \\;\\xleftarrow{\\text{QR}}\\; \\theta \\to (\\varphi(a) \\land \\psi(a)) \\;\\xleftarrow{\\text{Aks. 3, \\dots}}\\; \\theta \\to \\varphi(a), \\;\\; \\theta \\to \\psi(a)",
+        "formulaCaption": "Rencana mundur: QR di akhir, penggabungan sebelumnya, dan dua separuh di awal."
+      },
+      {
+        "id": "sec-sembarang",
+        "badge": "Strategi · Konstanta yang Belum Dipakai",
+        "title": "Si Anu, Penari yang Tak Pernah Dicatat",
+        "analogy": "\"Satu penari yang mana?\" tanya Jalung. Uyang hampir menulis namanya sendiri. Ibu Lusang menahan pensilnya. \"Jangan kamu. Tadi pagi Bibi sudah tulis di buku: Uyang sudah bermanik. Kalau kamu yang dipilih, nanti orang bilang kamu bisa karena Bibi sudah periksa kamu.\" Uyang berpikir sebentar, lalu menulis huruf a, dan di sebelahnya: Si Anu. \"Penari yang tak pernah kita catat apa-apa. Bukan aku, bukan Ping, bukan yang paling pandai, bukan yang paling kecil. Siapa saja.\" Jalung tertawa. \"Si Anu. Seperti di surat edaran kantor desa.\"",
+        "explanation": "Naskah langsung memakai sebuah konstanta $a$ tanpa komentar. Tetapi pilihan itu penting, dan kita perlu memeriksanya sejak awal, bukan di akhir.\nAgar QR boleh dipakai di langkah terakhir, $a$ tidak boleh muncul di $\\theta$. Karena $\\theta$ dibangun dari $\\varphi(x)$ dan $\\psi(y)$, kita memilih konstanta yang tidak muncul di $\\varphi(x)$ maupun $\\psi(y)$. Kita mengandaikan, seperti biasa, bahwa bahasa kita punya cukup banyak konstanta, sehingga konstanta seperti itu selalu tersedia; contoh naskah diam-diam mengandaikan pilihan seperti itu.\nSyarat lainnya, $a$ tidak muncul di $\\Gamma$, terpenuhi dengan sendirinya karena kita menurunkan dari himpunan kosong. Bila kelak kita menurunkan dari premis, kita juga harus memilih konstanta yang tidak muncul di premis-premis itu.\nMengapa memeriksanya sejak awal? Karena memilih ulang di akhir berarti menulis ulang seluruh derivasi. Kebiasaan yang baik: sebelum menulis baris pertama, tanyakan dulu, konstanta mana yang belum dipakai di mana pun?\nKonstanta seperti itu sering disebut konstanta sembarang. Dalam deduksi alami ia berperan seperti variabel eigen pada aturan $\\forall\\mathrm{Intro}$.",
+        "formula": "a \\notin \\varphi(x), \\quad a \\notin \\psi(y) \\quad\\Longrightarrow\\quad a \\text{ tidak muncul di } \\theta; \\qquad \\Gamma = \\varnothing",
+        "formulaCaption": "Pilih konstanta sembarang sejak awal: konstanta yang belum dipakai di mana pun.",
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/section-sembarang.webp",
+        "imageCaption": "Sebarisan penari muda berompi manik di lantai papan lamin, masing-masing memegang seikat bulu hitam putih; satu penari di tengah barisan, tanpa tanda apa pun, disorot cahaya emas tipis."
+      },
+      {
+        "id": "sec-kiri",
+        "badge": "Contoh · Separuh Pertama",
+        "title": "Dari Daftar Ibu Lusang ke Si Anu",
+        "analogy": "Uyang menunjuk daftar Ibu Lusang. \"Baris satu: kalau dua daftar itu benar, daftar Bibi benar. Itu pola nomor satu di bukuku.\" Manik kuning. \"Baris dua: kalau setiap penari bermanik, Si Anu bermanik. Pola baru, Q1.\" Manik putih. \"Sekarang aku punya dua jika yang bisa disambung: dua daftar ke daftar Bibi, daftar Bibi ke Si Anu.\" Ibu Lusang memasang lima manik berikutnya tanpa ditanya, kuning, hitam, kuning, hitam, hitam. \"Ikatan lima,\" katanya. \"Kau pakai itu di tugas yang lalu juga.\"",
+        "explanation": "Langkah pertama naskah: perhatikan bahwa $\\theta \\to \\forall x\\,\\varphi(x)$ adalah instans Aksioma 1, $(\\varphi \\land \\psi) \\to \\varphi$, dengan huruf pertama diisi $\\forall x\\,\\varphi(x)$ dan huruf kedua diisi $\\forall y\\,\\psi(y)$.\nLalu $\\forall x\\,\\varphi(x) \\to \\varphi(a)$ adalah instans Q1, dengan $\\alpha(x) := \\varphi(x)$ dan term tertutup $t := a$.\nKedua formula itu adalah aksioma, jadi masing-masing terturunkan dari himpunan kosong. Bentuknya $\\theta \\to \\forall x\\,\\varphi(x)$ dan $\\forall x\\,\\varphi(x) \\to \\varphi(a)$: dua implikasi yang sambung-menyambung. Maka, kata naskah, menurut Proposisi Rantai dari topik contoh derivasi, $\\theta \\to \\varphi(a)$ terturunkan.\nDitulis lengkap, derivasinya tujuh baris. Baris 1 dan 2 adalah kedua aksioma tadi. Baris 3 sampai 7 adalah lima baris tetap dari bukti Proposisi Rantai: Aksioma 7 menyelipkan $\\theta$ di depan baris 2, Aksioma 8 membagikan $\\theta$, dan tiga MP menyelesaikannya.\nPerhatikan bahwa sampai sini belum ada yang benar-benar orde pertama selain Q1 di baris 2. Lima baris rantai itu sama persis dengan versi proposisionalnya; hanya isinya yang kini memuat kuantor.",
+        "formula": "\\begin{array}{rll} 1. & \\theta \\to \\forall x\\,\\varphi(x) & \\text{Aks. } 1 \\\\ 2. & \\forall x\\,\\varphi(x) \\to \\varphi(a) & \\text{Q1} \\\\ 3. & (\\forall x\\,\\varphi(x) \\to \\varphi(a)) \\to (\\theta \\to (\\forall x\\,\\varphi(x) \\to \\varphi(a))) & \\text{Aks. } 7 \\\\ 4. & \\theta \\to (\\forall x\\,\\varphi(x) \\to \\varphi(a)) & \\text{MP } 2, 3 \\\\ 5. & (\\theta \\to (\\forall x\\,\\varphi(x) \\to \\varphi(a))) \\to ((\\theta \\to \\forall x\\,\\varphi(x)) \\to (\\theta \\to \\varphi(a))) & \\text{Aks. } 8 \\\\ 6. & (\\theta \\to \\forall x\\,\\varphi(x)) \\to (\\theta \\to \\varphi(a)) & \\text{MP } 4, 5 \\\\ 7. & \\theta \\to \\varphi(a) & \\text{MP } 1, 6 \\end{array}",
+        "formulaCaption": "Separuh pertama, ditulis lengkap: Aksioma 1, Q1, lalu lima baris Proposisi Rantai.",
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/section-manik.webp",
+        "imageCaption": "Tangan seorang perias Dayak Kenyah memasang manik kuning, putih, dan hitam satu per satu pada seutas tali di atas nampan rotan anyam, di samping mangkuk-mangkuk kecil berisi manik empat warna."
+      },
+      {
+        "id": "sec-rantai",
+        "badge": "Ingat · Proposisi Rantai",
+        "title": "Ikatan Lima Manik",
+        "analogy": "Ibu Lusang mengangkat tali yang baru berisi tujuh manik dan menunjuk lima yang terakhir. \"Kuning, hitam, kuning, hitam, hitam. Bibi sudah hafal. Setiap kali kau punya 'jika A maka B' dan 'jika B maka C', kau minta lima manik ini, lalu dapat 'jika A maka C'.\" Uyang tersenyum. \"Bukuku menyebutnya Proposisi Rantai. Dibuktikan sekali, dipakai di mana-mana.\"",
+        "explanation": "Proposisi Rantai berasal dari topik contoh derivasi di bab ini. Bunyinya: jika $\\Gamma \\vdash \\varphi \\to \\psi$ dan $\\Gamma \\vdash \\psi \\to \\chi$, maka $\\Gamma \\vdash \\varphi \\to \\chi$.\nBuktinya: sambungkan derivasi $\\varphi \\to \\psi$ dan derivasi $\\psi \\to \\chi$ menjadi satu barisan, lalu tambahkan lima baris berikut. Pertama, instans Aksioma 7, $(\\psi \\to \\chi) \\to (\\varphi \\to (\\psi \\to \\chi))$. Kedua, $\\varphi \\to (\\psi \\to \\chi)$ dengan MP. Ketiga, instans Aksioma 8, $(\\varphi \\to (\\psi \\to \\chi)) \\to ((\\varphi \\to \\psi) \\to (\\varphi \\to \\chi))$. Keempat, $(\\varphi \\to \\psi) \\to (\\varphi \\to \\chi)$ dengan MP. Kelima, $\\varphi \\to \\chi$ dengan MP.\nBukti ini tidak bergantung pada isi $\\varphi$, $\\psi$, dan $\\chi$, jadi ia tetap berlaku di logika orde pertama, ketika ketiga huruf itu diisi formula berkuantor. Ia juga tidak memakai QR, jadi tak ada syarat konstanta yang perlu diperiksa.\nDalam contoh naskah, Proposisi Rantai dipakai dua kali, sekali untuk setiap separuh. Di penggabungan nanti kita akan memakainya sekali lagi.",
+        "formula": "\\Gamma \\vdash \\varphi \\to \\psi \\;\\text{ dan }\\; \\Gamma \\vdash \\psi \\to \\chi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi \\to \\chi",
+        "formulaCaption": "Proposisi Rantai: lima baris tetap yang menyambung dua implikasi. Berlaku juga untuk formula orde pertama."
+      },
+      {
+        "id": "sec-kanan",
+        "badge": "Contoh · Separuh Kedua",
+        "title": "Daftar Jalung Memakai Huruf Lain",
+        "analogy": "\"Daftarku pakai y,\" kata Jalung, agak khawatir. \"Apa harus kuganti jadi x supaya cocok?\" Uyang menggeleng. \"Huruf itu cuma tempat, Bang. 'Setiap penari y memegang bulu' dan 'setiap penari x memegang bulu' itu kabar yang sama. Pola Q1 boleh dipakai untuk y juga.\" Ia mendiktekan: pola nomor dua, manik kuning; Q1 untuk daftar Jalung, manik putih; ikatan lima. Ibu Lusang memasang tujuh manik lagi. Kini tali itu berisi empat belas manik, dan dua bagiannya kelihatan kembar.",
+        "explanation": "Separuh kedua mengikuti pola yang sama. Kata naskah: demikian juga, karena $\\theta \\to \\forall y\\,\\psi(y)$ dan $\\forall y\\,\\psi(y) \\to \\psi(a)$ masing-masing instans Aksioma 2 dan Q1, maka $\\theta \\to \\psi(a)$ terturunkan menurut Proposisi Rantai.\nInstans Aksioma 2, $(\\varphi \\land \\psi) \\to \\psi$, di sini memakai isian yang sama seperti tadi: huruf pertama $\\forall x\\,\\varphi(x)$, huruf kedua $\\forall y\\,\\psi(y)$.\nInstans Q1 kali ini memakai variabel $y$: $\\alpha(y) := \\psi(y)$, dan $t := a$. Q1 berlaku untuk variabel apa pun; huruf $x$ dalam rumusan skema hanya contoh. Yang penting, konstanta yang dipakai sama dengan separuh pertama, $a$, karena kita ingin menggabungkan dua kabar tentang benda yang sama.\nDitulis lengkap, separuh kedua menjadi baris 8 sampai 14 derivasi utuh. Strukturnya kembar dengan baris 1 sampai 7.\nBayangkan sejenak bila kita memakai konstanta lain di sini, misalnya $b$. Kita akan mendapat $\\theta \\to \\varphi(a)$ dan $\\theta \\to \\psi(b)$, lalu $\\theta \\to (\\varphi(a) \\land \\psi(b))$. QR tidak bisa mengangkat itu menjadi $\\forall x\\,(\\varphi(x) \\land \\psi(x))$, karena formula di ekor tidak berbentuk $\\alpha(a)$ untuk $\\alpha(x) = \\varphi(x) \\land \\psi(x)$.",
+        "formula": "\\begin{array}{rll} 8. & \\theta \\to \\forall y\\,\\psi(y) & \\text{Aks. } 2 \\\\ 9. & \\forall y\\,\\psi(y) \\to \\psi(a) & \\text{Q1} \\\\ 10. & (\\forall y\\,\\psi(y) \\to \\psi(a)) \\to (\\theta \\to (\\forall y\\,\\psi(y) \\to \\psi(a))) & \\text{Aks. } 7 \\\\ 11. & \\theta \\to (\\forall y\\,\\psi(y) \\to \\psi(a)) & \\text{MP } 9, 10 \\\\ 12. & (\\theta \\to (\\forall y\\,\\psi(y) \\to \\psi(a))) \\to ((\\theta \\to \\forall y\\,\\psi(y)) \\to (\\theta \\to \\psi(a))) & \\text{Aks. } 8 \\\\ 13. & (\\theta \\to \\forall y\\,\\psi(y)) \\to (\\theta \\to \\psi(a)) & \\text{MP } 11, 12 \\\\ 14. & \\theta \\to \\psi(a) & \\text{MP } 8, 13 \\end{array}",
+        "formulaCaption": "Separuh kedua: Aksioma 2, Q1 untuk variabel $y$ dengan konstanta yang sama $a$, lalu lima baris rantai."
+      },
+      {
+        "id": "sec-gabung",
+        "badge": "Contoh · Menggabungkan",
+        "title": "Dua Kabar tentang Si Anu",
+        "analogy": "\"Sekarang aku tahu dua hal tentang Si Anu,\" kata Uyang, \"kalau dua daftar itu benar, Si Anu bermanik, dan kalau dua daftar itu benar, Si Anu memegang bulu. Aku mau satu kalimat: kalau dua daftar itu benar, Si Anu bermanik dan memegang bulu.\" Ia membaca kalimat naskah: satu instans pola nomor tiga yang sesuai, dan dua kali lepas ekor. Ia mencoba. Pola nomor tiga, manik kuning: kalau Si Anu bermanik, maka kalau Si Anu memegang bulu, Si Anu bermanik dan memegang bulu. Lalu ia berhenti. \"Bi, ini tidak bisa langsung dilepas. Aku tidak punya 'Si Anu bermanik' sendirian. Yang kupunya selalu diawali 'kalau dua daftar itu benar'.\"",
+        "explanation": "Naskah melanjutkan: dengan memakai sebuah instans Aksioma 3 yang sesuai dan dua kali MP, kita melihat bahwa $\\theta \\to (\\varphi(a) \\land \\psi(a))$ terturunkan.\nInstans yang dimaksud adalah $\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))$, Aksioma 3 dengan huruf pertama diisi $\\varphi(a)$ dan huruf kedua diisi $\\psi(a)$.\nDi sinilah kita perlu membaca dengan cermat. Bila kita sudah punya $\\varphi(a)$ dan $\\psi(a)$ sendirian, dua MP memang langsung memberi $\\varphi(a) \\land \\psi(a)$. Tetapi yang kita punya adalah $\\theta \\to \\varphi(a)$ dan $\\theta \\to \\psi(a)$: keduanya masih diawali $\\theta$. Modus ponens tidak bisa melepas ekor Aksioma 3 memakai $\\theta \\to \\varphi(a)$.\nJadi kalimat naskah adalah ringkasan. Satu tafsiran yang setia adalah ini. Pertama, sambungkan $\\theta \\to \\varphi(a)$ dengan instans Aksioma 3 tadi memakai Proposisi Rantai, sehingga didapat $\\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))$. Kedua, ambil instans Aksioma 8 yang membagikan $\\theta$: $(\\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) \\to ((\\theta \\to \\psi(a)) \\to (\\theta \\to (\\varphi(a) \\land \\psi(a))))$. Dua MP, dengan hasil langkah pertama lalu dengan $\\theta \\to \\psi(a)$, melepas ekornya. Dua MP itulah yang disebut naskah.\nTopik Teorema Deduksi nanti menjelaskan mengapa bekerja di bawah bagian depan $\\theta$ selalu mungkin. Untuk sekarang, cukup tahu bahwa Aksioma 7 dan 8 adalah alat untuk membawa sebuah bagian depan ikut serta.",
+        "formula": "\\theta \\to \\varphi(a), \\;\\; \\varphi(a) \\to (\\psi(a) \\to \\kappa) \\;\\xrightarrow{\\text{rantai}}\\; \\theta \\to (\\psi(a) \\to \\kappa) \\;\\xrightarrow{\\text{Aks. 8, MP, MP}}\\; \\theta \\to \\kappa \\qquad \\kappa := \\varphi(a) \\land \\psi(a)",
+        "formulaCaption": "Aksioma 3 tidak bisa dilepas langsung karena bahannya masih berbagian depan $\\theta$; rantai dan Aksioma 8 membawanya ikut serta."
+      },
+      {
+        "id": "sec-gabung-rinci",
+        "badge": "Pengayaan · Sembilan Baris Penggabungan",
+        "title": "Sembilan Manik untuk Satu Kata Dan",
+        "analogy": "Ibu Lusang memasang manik satu per satu sementara Uyang membaca. Kuning untuk pola nomor tiga. Kuning, hitam untuk menyelipkan \"kalau dua daftar itu benar\" di depannya. Kuning, hitam, hitam untuk menyambungnya dengan kabar bermanik. Kuning, hitam, hitam untuk menyambungnya dengan kabar memegang bulu. Jalung menghitung dengan jari. \"Sembilan manik untuk satu kata dan.\" Ibu Lusang tidak terkejut. \"Merias penari juga begitu. Memasang satu gelang butuh sepuluh gerakan kecil yang tak dilihat penonton.\"",
+        "explanation": "Rincian di luar naskah: inilah langkah penggabungan, ditulis sebagai baris 15 sampai 23.\nBaris 15 adalah instans Aksioma 3: $\\varphi(a) \\to (\\psi(a) \\to \\kappa)$, dengan $\\kappa$ menyingkat $\\varphi(a) \\land \\psi(a)$.\nBaris 16 sampai 20 adalah Proposisi Rantai yang menyambung baris 7, $\\theta \\to \\varphi(a)$, dengan baris 15. Baris 16 instans Aksioma 7 yang menyelipkan $\\theta$; baris 17 MP; baris 18 instans Aksioma 8; baris 19 MP; baris 20 MP dengan baris 7, menghasilkan $\\theta \\to (\\psi(a) \\to \\kappa)$.\nBaris 21 adalah instans Aksioma 8 dengan huruf pertama $\\theta$, huruf kedua $\\psi(a)$, huruf ketiga $\\kappa$.\nBaris 22, $(\\theta \\to \\psi(a)) \\to (\\theta \\to \\kappa)$, didapat dengan MP dari baris 20 dan 21. Baris 23, $\\theta \\to \\kappa$, didapat dengan MP dari baris 14 dan 22.\nBandingkan dengan dua separuh tadi. Setiap kali kita ingin memakai sebuah aksioma di bawah bagian depan $\\theta$, kita membayar dengan beberapa baris Aksioma 7, Aksioma 8, dan MP. Biaya itulah yang membuat derivasi aksiomatik panjang, dan itulah yang kelak dihemat oleh Teorema Deduksi.",
+        "formula": "\\begin{array}{rll} 15. & \\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))) & \\text{Aks. } 3 \\\\ 16. & (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) \\to (\\theta \\to (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))))) & \\text{Aks. } 7 \\\\ 17. & \\theta \\to (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) & \\text{MP } 15, 16 \\\\ 18. & (\\theta \\to (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))))) \\to {} & \\\\ & \\qquad ((\\theta \\to \\varphi(a)) \\to (\\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))))) & \\text{Aks. } 8 \\\\ 19. & (\\theta \\to \\varphi(a)) \\to (\\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) & \\text{MP } 17, 18 \\\\ 20. & \\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))) & \\text{MP } 7, 19 \\\\ 21. & (\\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) \\to ((\\theta \\to \\psi(a)) \\to (\\theta \\to (\\varphi(a) \\land \\psi(a)))) & \\text{Aks. } 8 \\\\ 22. & (\\theta \\to \\psi(a)) \\to (\\theta \\to (\\varphi(a) \\land \\psi(a))) & \\text{MP } 20, 21 \\\\ 23. & \\theta \\to (\\varphi(a) \\land \\psi(a)) & \\text{MP } 14, 22 \\end{array}",
+        "formulaCaption": "Penggabungan ditulis utuh: Aksioma 3, lima baris rantai, Aksioma 8, dan dua MP."
+      },
+      {
+        "id": "sec-angkat",
+        "badge": "Contoh · Langkah QR",
+        "title": "Manik Merah untuk Semua Penari",
+        "analogy": "Kini tali itu berisi dua puluh tiga manik, dan baris terakhirnya berbunyi: kalau dua daftar itu benar, Si Anu bermanik dan memegang bulu. Ibu Lusang memegang manik merah di antara dua jari, tapi belum memasangnya. \"Periksa dulu,\" katanya. Uyang membaca pelan. \"Bagian depan kalimat ini cuma dua daftar. Di daftar Bibi tidak ada nama Si Anu. Di daftar Jalung juga tidak. Buku catatan Bibi tidak dipakai sama sekali di tugas ini. Jadi tidak ada yang tahu apa pun tentang Si Anu selain dari dua daftar itu.\" Ibu Lusang memasang manik merah. \"Kalau begitu, Si Anu itu siapa saja.\"",
+        "explanation": "Langkah terakhir naskah: kita sekarang bisa menerapkan QR untuk mendapatkan $\\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$.\nMari periksa syaratnya satu per satu.\nBentuk. Baris 23 adalah $\\theta \\to (\\varphi(a) \\land \\psi(a))$. Ini berbentuk $\\chi \\to \\alpha(a)$ dengan $\\chi := \\theta$ dan $\\alpha(x) := \\varphi(x) \\land \\psi(x)$, karena mengganti $x$ dengan $a$ di $\\varphi(x) \\land \\psi(x)$ menghasilkan $\\varphi(a) \\land \\psi(a)$.\nSyarat $\\Gamma$. Derivasi ini dari himpunan kosong, jadi $a$ tidak muncul di $\\Gamma$.\nSyarat bagian depan. $\\theta$ adalah $\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)$, dan kita memilih $a$ yang tidak muncul di $\\varphi(x)$ maupun $\\psi(y)$. Jadi $a$ tidak muncul di $\\theta$.\nKetiganya terpenuhi, jadi baris 24, $\\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$, adalah langkah yang sah. Baris terakhirnya sasaran kita, dan tak ada premis: $\\vdash (\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$.\nPerhatikan apa yang terjadi pada $a$: ia lenyap. Konstanta itu hanya alat bantu di tengah derivasi, seperti Si Anu yang tak pernah tampil di pertunjukan mana pun.",
+        "formula": "\\begin{array}{rll} 23. & \\theta \\to (\\varphi(a) \\land \\psi(a)) & \\text{MP } 14, 22 \\\\ 24. & \\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x)) & \\text{QR } 23 \\end{array} \\qquad a \\notin \\Gamma = \\varnothing, \\quad a \\text{ tidak muncul di } \\theta",
+        "formulaCaption": "QR mengangkat baris 23 karena $a$ tidak muncul di $\\Gamma$ maupun di $\\theta$.",
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/section-dataran.webp",
+        "imageCaption": "Lantai papan lamin yang membentang menjadi dataran luas tak berujung, penuh penari berompi manik yang memegang bulu hitam putih, semuanya serupa dan tak satu pun ditandai; di cakrawala, siluet enggang tinta terbang rendah."
+      },
+      {
+        "id": "sec-utuh",
+        "badge": "Pengayaan · Derivasi Utuh",
+        "title": "Dua Puluh Empat Manik di Satu Tali",
+        "analogy": "Ibu Lusang mengangkat tali itu ke cahaya jendela. Dua puluh empat manik: sepuluh kuning, dua putih, sebelas hitam, satu merah di ujung. Jalung memotretnya dengan ponsel. \"Lucu. Yang merah cuma satu, tapi itu yang membuat semua ini tentang setiap penari.\" Uyang mengangguk. \"Dan yang putih cuma dua. Sisanya sama persis dengan tugasku bulan lalu, waktu belum ada kata 'setiap'.\"",
+        "explanation": "Inilah derivasi lengkapnya, di luar naskah, dengan semua langkah yang diringkas naskah ditulis. Kita menyingkat $\\kappa := \\varphi(a) \\land \\psi(a)$.\nBaris 1 sampai 7: separuh pertama, $\\theta \\to \\varphi(a)$.\nBaris 8 sampai 14: separuh kedua, $\\theta \\to \\psi(a)$.\nBaris 15 sampai 23: penggabungan, $\\theta \\to \\kappa$.\nBaris 24: QR.\nPeriksa sendiri bahwa setiap baris sah: setiap instans aksioma benar-benar berbentuk skemanya, setiap MP merujuk dua baris di atasnya yang berbentuk $\\psi$ dan $\\psi \\to \\varphi$, dan QR memenuhi syaratnya.\nHitungan itu juga mengajarkan sesuatu. Dari dua puluh empat baris, hanya tiga yang memakai bahan orde pertama: dua instans Q1 dan satu QR. Sisanya murni proposisional, sebuah tiruan dari teknik yang sudah kita kenal. Inilah pola umum derivasi aksiomatik berkuantor: kuantor dilepas di awal dengan Q1, pekerjaan proposisional dilakukan di tengah, dan kuantor dipasang kembali di akhir dengan QR.",
+        "formula": "\\begin{array}{rll} 1. & \\theta \\to \\forall x\\,\\varphi(x) & \\text{Aks. } 1 \\\\ 2. & \\forall x\\,\\varphi(x) \\to \\varphi(a) & \\text{Q1} \\\\ 3. & (\\forall x\\,\\varphi(x) \\to \\varphi(a)) \\to (\\theta \\to (\\forall x\\,\\varphi(x) \\to \\varphi(a))) & \\text{Aks. } 7 \\\\ 4. & \\theta \\to (\\forall x\\,\\varphi(x) \\to \\varphi(a)) & \\text{MP } 2, 3 \\\\ 5. & (\\theta \\to (\\forall x\\,\\varphi(x) \\to \\varphi(a))) \\to ((\\theta \\to \\forall x\\,\\varphi(x)) \\to (\\theta \\to \\varphi(a))) & \\text{Aks. } 8 \\\\ 6. & (\\theta \\to \\forall x\\,\\varphi(x)) \\to (\\theta \\to \\varphi(a)) & \\text{MP } 4, 5 \\\\ 7. & \\theta \\to \\varphi(a) & \\text{MP } 1, 6 \\\\ 8. & \\theta \\to \\forall y\\,\\psi(y) & \\text{Aks. } 2 \\\\ 9. & \\forall y\\,\\psi(y) \\to \\psi(a) & \\text{Q1} \\\\ 10. & (\\forall y\\,\\psi(y) \\to \\psi(a)) \\to (\\theta \\to (\\forall y\\,\\psi(y) \\to \\psi(a))) & \\text{Aks. } 7 \\\\ 11. & \\theta \\to (\\forall y\\,\\psi(y) \\to \\psi(a)) & \\text{MP } 9, 10 \\\\ 12. & (\\theta \\to (\\forall y\\,\\psi(y) \\to \\psi(a))) \\to ((\\theta \\to \\forall y\\,\\psi(y)) \\to (\\theta \\to \\psi(a))) & \\text{Aks. } 8 \\\\ 13. & (\\theta \\to \\forall y\\,\\psi(y)) \\to (\\theta \\to \\psi(a)) & \\text{MP } 11, 12 \\\\ 14. & \\theta \\to \\psi(a) & \\text{MP } 8, 13 \\\\ 15. & \\varphi(a) \\to (\\psi(a) \\to \\kappa) & \\text{Aks. } 3 \\\\ 16. & (\\varphi(a) \\to (\\psi(a) \\to \\kappa)) \\to (\\theta \\to (\\varphi(a) \\to (\\psi(a) \\to \\kappa))) & \\text{Aks. } 7 \\\\ 17. & \\theta \\to (\\varphi(a) \\to (\\psi(a) \\to \\kappa)) & \\text{MP } 15, 16 \\\\ 18. & (\\theta \\to (\\varphi(a) \\to (\\psi(a) \\to \\kappa))) \\to ((\\theta \\to \\varphi(a)) \\to (\\theta \\to (\\psi(a) \\to \\kappa))) & \\text{Aks. } 8 \\\\ 19. & (\\theta \\to \\varphi(a)) \\to (\\theta \\to (\\psi(a) \\to \\kappa)) & \\text{MP } 17, 18 \\\\ 20. & \\theta \\to (\\psi(a) \\to \\kappa) & \\text{MP } 7, 19 \\\\ 21. & (\\theta \\to (\\psi(a) \\to \\kappa)) \\to ((\\theta \\to \\psi(a)) \\to (\\theta \\to \\kappa)) & \\text{Aks. } 8 \\\\ 22. & (\\theta \\to \\psi(a)) \\to (\\theta \\to \\kappa) & \\text{MP } 20, 21 \\\\ 23. & \\theta \\to \\kappa & \\text{MP } 14, 22 \\\\ 24. & \\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x)) & \\text{QR } 23 \\end{array} \\qquad \\kappa := \\varphi(a) \\land \\psi(a)",
+        "formulaCaption": "Derivasi lengkap, dua puluh empat baris. Hanya baris 2, 9, dan 24 yang memakai bahan orde pertama."
+      },
+      {
+        "id": "sec-syarat-depan",
+        "badge": "Jebakan · Bagian Depan",
+        "title": "Kalimat yang Sudah Menyebut Si Anu",
+        "analogy": "Jalung, yang suka menguji aturan, menulis di bukunya: \"Kalau Si Anu bermanik, maka Si Anu bermanik.\" \"Ini pasti benar, kan?\" katanya. \"Pasti,\" kata Uyang. \"Lalu aku pasang manik merah: kalau Si Anu bermanik, maka setiap penari bermanik.\" Ibu Lusang langsung menutup mangkuk manik merah dengan telapak tangannya. \"Tidak boleh. Bagian depan kalimatmu sudah bicara soal Si Anu. Si Anu-mu bukan siapa saja lagi. Dia anak yang sudah Bibi lihat rompinya.\"",
+        "explanation": "Penjelasan di luar naskah: mari kita lihat apa yang salah bila syarat QR diabaikan.\nSyarat pertama yang bisa dilanggar: $a$ muncul di bagian depan. Formula $\\varphi(a) \\to \\varphi(a)$ adalah teorema; derivasinya lima baris dari Aksioma 7 dan 8, seperti derivasi $\\theta \\to \\theta$ di topik contoh derivasi. Bentuknya $\\chi \\to \\alpha(a)$ dengan $\\chi := \\varphi(a)$ dan $\\alpha(x) := \\varphi(x)$.\nBila QR tidak punya syarat, kita boleh menulis $\\varphi(a) \\to \\forall x\\,\\varphi(x)$. Bacalah: bila $a$ bersifat $\\varphi$, semua bersifat $\\varphi$. Ambil struktur dengan domain $\\{1, 2\\}$ yang menafsirkan $a$ sebagai $1$ dan $\\varphi(x)$ sebagai \"$x$ sama dengan $1$\". Bagian depannya benar dan ekornya salah, jadi formula itu tidak valid.\nTopik Kesehatan nanti membuktikan bahwa setiap teorema valid. Maka $\\varphi(a) \\to \\forall x\\,\\varphi(x)$ tidak boleh terturunkan, dan QR memang menolaknya: $a$ muncul di $\\chi$.\nInilah alasan syarat pada bagian depan. Bagian depan $\\chi$ adalah tempat informasi tentang benda yang sedang dibicarakan. Bila $a$ disebut di sana, informasi khusus tentang $a$ bisa ikut dipakai, dan $a$ berhenti menjadi sembarang.",
+        "formula": "\\vdash \\varphi(a) \\to \\varphi(a) \\quad \\not\\leadsto \\quad \\varphi(a) \\to \\forall x\\,\\varphi(x) \\qquad (a \\text{ muncul di bagian depan})",
+        "formulaCaption": "Tanpa syarat bagian depan, teorema $\\varphi(a) \\to \\varphi(a)$ akan memberi formula yang tidak valid."
+      },
+      {
+        "id": "sec-syarat-gamma",
+        "badge": "Jebakan · Premis",
+        "title": "Catatan Pagi tentang Uyang",
+        "analogy": "Menjelang pukul satu, Ping datang berlari dari arah jalan, rambutnya basah, tanpa rompi. \"Rompiku tertinggal di rumah nenek, Bu!\" Ibu Lusang menggeleng sambil membuka peti kayu berisi rompi cadangan. Uyang memandangi buku catatan bibinya yang terbuka di meja: \"Uyang sudah bermanik\", ditulis pagi tadi. \"Bi, untung tadi Bibi larang aku pakai namaku sendiri. Kalau dari catatan itu aku pasang manik merah, aku akan menyimpulkan semua penari bermanik. Padahal Ping belum.\"",
+        "explanation": "Penjelasan di luar naskah untuk syarat kedua: $a$ tidak boleh muncul di $\\Gamma$.\nMisalkan $\\Gamma = \\{\\varphi(a)\\}$. Derivasi berikut sah: baris 1, $\\varphi(a)$, premis; baris 2, $\\varphi(a) \\to (\\top \\to \\varphi(a))$, instans Aksioma 7; baris 3, $\\top \\to \\varphi(a)$, MP dari baris 1 dan 2.\nBaris 3 berbentuk $\\chi \\to \\alpha(a)$ dengan $\\chi := \\top$, dan $a$ tidak muncul di $\\top$. Syarat bagian depan terpenuhi. Bila QR tak punya syarat tentang $\\Gamma$, kita boleh menulis baris 4, $\\top \\to \\forall x\\,\\varphi(x)$. Lalu baris 5, $\\top$, instans Aksioma 11, dan baris 6, $\\forall x\\,\\varphi(x)$, MP dari baris 4 dan 5.\nHasilnya $\\{\\varphi(a)\\} \\vdash \\forall x\\,\\varphi(x)$: dari kabar tentang satu benda, kabar tentang semua benda. Struktur dengan domain $\\{1, 2\\}$, $a$ ditafsirkan $1$, dan $\\varphi(x)$ berarti \"$x$ sama dengan $1$\" memenuhi premis tetapi tidak memenuhi kesimpulan.\nJadi syarat bagian depan saja tidak cukup. Premis juga bisa membawa informasi khusus tentang $a$, dan informasi itu bisa diselundupkan ke derivasi tanpa pernah muncul di bagian depan. Itulah sebabnya QR memeriksa $\\Gamma$ juga.",
+        "formula": "\\{\\varphi(a)\\} \\vdash \\top \\to \\varphi(a) \\quad \\not\\leadsto \\quad \\top \\to \\forall x\\,\\varphi(x) \\qquad (a \\text{ muncul di } \\Gamma)",
+        "formulaCaption": "Tanpa syarat $\\Gamma$, satu premis tentang $a$ akan menghasilkan kesimpulan tentang semua benda."
+      },
+      {
+        "id": "sec-variabel",
+        "badge": "Gagasan · Variabel Terikat",
+        "title": "Huruf x, Huruf y, Lantai yang Sama",
+        "analogy": "Jalung masih penasaran dengan hurufnya. \"Kalau di akhir kau pakai x, kenapa tidak y? Toh daftarku pakai y.\" Uyang membalik bukunya. \"Boleh saja. Manik merah tidak peduli huruf. Yang penting penari yang dibicarakan. Kalau aku tulis 'setiap penari y bermanik dan memegang bulu', itu kalimat yang sama dengan 'setiap penari x bermanik dan memegang bulu'.\" Ibu Lusang menimpali sambil merapikan bulu di tangan Ping, \"Di lamin ini, penari dipanggil dengan banyak nama. Tetap anak yang sama.\"",
+        "explanation": "Sasaran naskah memakai dua variabel berbeda: $x$ di $\\forall x\\,\\varphi(x)$ dan di ekor, $y$ di $\\forall y\\,\\psi(y)$. Pilihan ini tampaknya disengaja, untuk menunjukkan bahwa nama variabel terikat tidak penting.\nAda tiga hal yang perlu diperhatikan.\nPertama, Q1 berlaku untuk variabel apa pun. Baris 2 memakainya untuk $x$, baris 9 untuk $y$, dan keduanya mengganti variabel itu dengan konstanta yang sama, $a$.\nKedua, sesudah Q1 dipakai, variabelnya lenyap. Di baris 7, 14, dan 23 tak ada $x$ maupun $y$ yang bebas; yang ada hanya $a$. Jadi tak ada lagi bedanya apakah $a$ datang dari $x$ atau dari $y$.\nKetiga, QR menaruh kuantor baru. Naskah memilih $x$, tetapi variabel lain yang belum terpakai di $\\varphi(a) \\land \\psi(a)$ juga boleh, misalnya $y$ atau $z$. Hasilnya, $\\forall y\\,(\\varphi(y) \\land \\psi(y))$, setara secara logis dengan $\\forall x\\,(\\varphi(x) \\land \\psi(x))$, karena keduanya hanya berbeda nama variabel terikat.\nSatu catatan hati-hati di luar naskah: variabel yang dipakai QR sebaiknya tidak muncul sama sekali di $\\alpha(a)$, supaya tak ada kemunculan lain yang tiba-tiba ikut terikat.",
+        "formula": "\\forall x\\,\\varphi(x) \\to \\varphi(a), \\quad \\forall y\\,\\psi(y) \\to \\psi(a) \\quad\\leadsto\\quad \\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x)) \\;\\;\\text{atau}\\;\\; \\theta \\to \\forall z\\,(\\varphi(z) \\land \\psi(z))",
+        "formulaCaption": "Variabel terikat hanya penanda tempat: Q1 menghapusnya, QR memasang yang baru."
+      },
+      {
+        "id": "sec-semantik",
+        "badge": "Pengayaan · Semantik",
+        "title": "Mengapa Tali Manik Itu Tidak Bohong",
+        "analogy": "Selesai pertunjukan, ketika para penari kecil berebut kue di serambi, Ibu Lusang bertanya pelan, \"Kalau begitu, tali manik ini untuk apa? Bibi kan sudah tahu kalimatmu benar sebelum ada manik satu pun.\" Uyang berpikir. \"Bibi tahu karena Bibi melihat semua penari. Tali manik tidak melihat siapa pun. Dia cuma memeriksa bentuk kalimat. Hebatnya, apa yang dia terima ternyata selalu cocok dengan apa yang Bibi lihat.\"",
+        "explanation": "Pengayaan di luar naskah, yang menghubungkan contoh ini dengan semantik orde pertama.\nSasaran kita valid: ia benar di setiap struktur. Misalkan $\\mathfrak{M}$ adalah sebuah struktur dengan $\\mathfrak{M} \\vDash \\theta$. Maka $\\mathfrak{M} \\vDash \\forall x\\,\\varphi(x)$ dan $\\mathfrak{M} \\vDash \\forall y\\,\\psi(y)$. Artinya, setiap anggota domain $|\\mathfrak{M}|$ memenuhi $\\varphi(x)$, dan setiap anggota domain memenuhi $\\psi(y)$. Jadi setiap anggota memenuhi keduanya, dan $\\mathfrak{M} \\vDash \\forall x\\,(\\varphi(x) \\land \\psi(x))$.\nPenalaran semantik ini juga memakai \"anggota sembarang\": ambil anggota mana saja, ia memenuhi $\\varphi$ dan $\\psi$. Derivasi kita menirunya dengan konstanta sembarang $a$.\nTopik Kesehatan di akhir bab ini membuktikan bahwa sistem derivasi aksiomatik orde pertama sehat (soundness): setiap teorema valid. Bagian penting buktinya adalah memeriksa bahwa QR, dengan syaratnya, menjaga kevalidan. Kedua jebakan tadi menunjukkan bahwa tanpa syarat itu, kesehatan akan runtuh.",
+        "formula": "\\mathfrak{M} \\vDash \\theta \\;\\Longrightarrow\\; \\text{setiap anggota memenuhi } \\varphi \\text{ dan } \\psi \\;\\Longrightarrow\\; \\mathfrak{M} \\vDash \\forall x\\,(\\varphi(x) \\land \\psi(x))",
+        "formulaCaption": "Sasaran valid, sesuai dengan janji kesehatan: yang terturunkan pasti valid."
+      },
+      {
+        "id": "sec-cermin",
+        "badge": "Pengayaan · QR Bentuk Kedua",
+        "title": "Bila Ada Satu yang Bermanik",
+        "analogy": "Sore itu, sambil membantu mengembalikan rompi ke peti, Uyang menemukan selembar kertas di saku salah satu rompi: \"Ada penari yang bermanik.\" Ia tertawa. \"Bi, kalau ada penari bermanik, pasti ada penari yang bermanik atau memegang bulu, kan?\" \"Pasti.\" \"Kali ini Si Anu kutaruh di depan. Kalau Si Anu bermanik, ada penari yang bermanik atau memegang bulu. Ekornya tidak menyebut Si Anu, jadi aku boleh mengganti Si Anu di depan dengan 'ada penari'.\" Ibu Lusang mengambil manik merah lagi.",
+        "explanation": "Contoh di luar naskah, untuk QR bentuk kedua: dari $\\alpha(a) \\to \\chi$ ke $\\exists x\\,\\alpha(x) \\to \\chi$, bila $a$ tidak muncul di $\\Gamma$ maupun di $\\chi$.\nSasaran: $\\vdash \\exists x\\,\\varphi(x) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x))$.\nBekerja mundur: bagian depan berkuantor eksistensial, jadi langkah terakhir adalah QR bentuk kedua. Kita butuh $\\varphi(a) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x))$ untuk konstanta $a$ yang tidak muncul di $\\varphi(x)$ maupun $\\psi(x)$.\nBaris 1, $\\varphi(a) \\to (\\varphi(a) \\lor \\psi(a))$, instans Aksioma 4. Baris 2, $(\\varphi(a) \\lor \\psi(a)) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x))$, instans Q2 dengan $\\alpha(x) := \\varphi(x) \\lor \\psi(x)$ dan $t := a$. Baris 3 sampai 7, Proposisi Rantai. Baris 8, QR.\nPeriksa syaratnya: $\\Gamma$ kosong, dan ekor $\\exists x\\,(\\varphi(x) \\lor \\psi(x))$ tidak memuat $a$. Mengapa syaratnya di ekor kali ini? Karena dalam bentuk kedua, $\\chi$ adalah ekornya. Informasi yang tak boleh membicarakan $a$ adalah kesimpulan yang ingin kita ambil dari \"ada\".\nPenalarannya sama dengan bentuk pertama, hanya dicerminkan: bila dari sebuah benda sembarang yang bersifat $\\varphi$ kita bisa menyimpulkan $\\chi$, dan $\\chi$ tidak membicarakan benda itu, maka dari \"ada yang bersifat $\\varphi$\" kita bisa menyimpulkan $\\chi$.",
+        "formula": "\\begin{array}{rll} 1. & \\varphi(a) \\to (\\varphi(a) \\lor \\psi(a)) & \\text{Aks. } 4 \\\\ 2. & (\\varphi(a) \\lor \\psi(a)) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x)) & \\text{Q2} \\\\ 3\\text{–}7. & \\varphi(a) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x)) & \\text{rantai (Aks. 7, 8, MP)} \\\\ 8. & \\exists x\\,\\varphi(x) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x)) & \\text{QR } 7 \\end{array}",
+        "formulaCaption": "QR bentuk kedua: Aksioma 4, Q2, rantai, lalu $\\varphi(a)$ di depan diganti $\\exists x\\,\\varphi(x)$."
+      },
+      {
+        "id": "sec-pola",
+        "badge": "Gagasan · Pola Umum",
+        "title": "Lepas, Kerjakan, Pasang Kembali",
+        "analogy": "Malam harinya Uyang menulis ringkasan di halaman terakhir bukunya, dengan gambar tiga manik: putih di kiri, deretan kuning dan hitam di tengah, merah di kanan. Di bawahnya ia menulis: lepas kuantor, kerjakan seperti biasa, pasang kembali. Lalu ia menambahkan satu kalimat dengan huruf kapital: PILIH SI ANU SEBELUM MULAI.",
+        "explanation": "Contoh naskah menunjukkan pola yang sering muncul dalam derivasi aksiomatik berkuantor. Kita merumuskannya di luar naskah.\nLepas. Pakai Q1 untuk mengubah $\\forall x\\,\\alpha(x)$ di bagian depan menjadi $\\alpha(a)$, atau Q2 untuk mengubah $\\alpha(a)$ menjadi $\\exists x\\,\\alpha(x)$ di ekor. Q1 dan Q2 tak bersyarat, jadi term-nya bebas dipilih; pilih konstanta yang sama di setiap tempat yang ingin digabung.\nKerjakan. Di tengah, derivasi bekerja dengan formula tanpa kuantor terluar, memakai teknik proposisional: aksioma penghubung, MP, Proposisi Rantai, dan Aksioma 7 serta 8 untuk membawa bagian depan ikut serta.\nPasang kembali. Pakai QR untuk mengganti $a$ dengan kuantor: $\\forall$ di ekor, atau $\\exists$ di bagian depan. Periksa syaratnya: $a$ tidak di $\\Gamma$, $a$ tidak di $\\chi$.\nUrutannya penting. Konstanta untuk QR harus dipilih sebelum derivasi dimulai, karena syaratnya bergantung pada seluruh premis dan bagian depan. Konstanta untuk Q1 atau Q2 yang tidak akan diangkat boleh apa saja, termasuk konstanta yang sudah muncul di premis.\nPola ini sejajar dengan deduksi alami: Q1 seperti $\\forall\\mathrm{Elim}$, Q2 seperti $\\exists\\mathrm{Intro}$, QR bentuk pertama seperti $\\forall\\mathrm{Intro}$, dan QR bentuk kedua seperti $\\exists\\mathrm{Elim}$, lengkap dengan syarat variabel eigennya.",
+        "formula": "\\underbrace{\\forall x\\,\\alpha(x) \\to \\alpha(a)}_{\\text{lepas: Q1}} \\;\\leadsto\\; \\underbrace{\\dots \\text{Aks. 1--14, MP} \\dots}_{\\text{kerjakan}} \\;\\leadsto\\; \\underbrace{\\chi \\to \\forall x\\,\\beta(x)}_{\\text{pasang: QR}}",
+        "formulaCaption": "Pola umum: lepas kuantor dengan Q1/Q2, kerjakan secara proposisional, pasang kembali dengan QR."
+      },
+      {
+        "id": "sec-latihan",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Tali Kosong dari Jalung",
+        "analogy": "Sebelum pulang ke Samarinda, Jalung meletakkan tiga utas tali kosong di meja. \"Tantangan,\" katanya. \"Tali pertama: kalau setiap penari bermanik, ada penari bermanik. Tali kedua: kalau ada penari yang bermanik dan memegang bulu, ada penari bermanik. Tali ketiga: kebalikan tugasmu hari ini.\" Uyang mengambil ketiganya. \"Yang pertama kayaknya tidak butuh manik merah.\" \"Coba saja,\" kata Jalung sambil mengemas sape'-nya.",
+        "explanation": "Latihan di luar naskah. Jawaban lengkap ada di bagian Pelajari; cobalah dulu sendiri.\nLatihan 1. $\\vdash \\forall x\\,\\varphi(x) \\to \\exists x\\,\\varphi(x)$. Petunjuk: Q1 memberi $\\forall x\\,\\varphi(x) \\to \\varphi(a)$, Q2 memberi $\\varphi(a) \\to \\exists x\\,\\varphi(x)$. Sambungkan dengan Proposisi Rantai. Tak perlu QR, jadi $a$ boleh konstanta apa saja. Derivasinya tujuh baris, dan tertulis lengkap di tampilan formula di bawah.\nLatihan 2. $\\vdash \\exists x\\,(\\varphi(x) \\land \\psi(x)) \\to \\exists x\\,\\varphi(x)$. Petunjuk: bagian depan berkuantor eksistensial, jadi langkah terakhir QR bentuk kedua. Turunkan $(\\varphi(a) \\land \\psi(a)) \\to \\exists x\\,\\varphi(x)$ dari Aksioma 1, Q2, dan rantai.\nLatihan 3. $\\vdash \\forall x\\,(\\varphi(x) \\land \\psi(x)) \\to (\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y))$, kebalikan contoh naskah. Petunjuk: turunkan $\\eta \\to \\forall x\\,\\varphi(x)$ dan $\\eta \\to \\forall y\\,\\psi(y)$ dengan dua QR, di mana $\\eta := \\forall x\\,(\\varphi(x) \\land \\psi(x))$, lalu gabungkan dengan Aksioma 3 seperti contoh. Perhatikan bahwa di sini QR dipakai di tengah derivasi, bukan di akhir.\nTantangan. $\\vdash \\forall x\\,(\\varphi(x) \\to \\psi(x)) \\to (\\forall x\\,\\varphi(x) \\to \\forall x\\,\\psi(x))$. Rencana di bagian Pelajari.",
+        "formula": "\\begin{array}{rll} 1. & \\forall x\\,\\varphi(x) \\to \\varphi(a) & \\text{Q1} \\\\ 2. & \\varphi(a) \\to \\exists x\\,\\varphi(x) & \\text{Q2} \\\\ 3. & (\\varphi(a) \\to \\exists x\\,\\varphi(x)) \\to (\\forall x\\,\\varphi(x) \\to (\\varphi(a) \\to \\exists x\\,\\varphi(x))) & \\text{Aks. } 7 \\\\ 4. & \\forall x\\,\\varphi(x) \\to (\\varphi(a) \\to \\exists x\\,\\varphi(x)) & \\text{MP } 2, 3 \\\\ 5. & (\\forall x\\,\\varphi(x) \\to (\\varphi(a) \\to \\exists x\\,\\varphi(x))) \\to ((\\forall x\\,\\varphi(x) \\to \\varphi(a)) \\to (\\forall x\\,\\varphi(x) \\to \\exists x\\,\\varphi(x))) & \\text{Aks. } 8 \\\\ 6. & (\\forall x\\,\\varphi(x) \\to \\varphi(a)) \\to (\\forall x\\,\\varphi(x) \\to \\exists x\\,\\varphi(x)) & \\text{MP } 4, 5 \\\\ 7. & \\forall x\\,\\varphi(x) \\to \\exists x\\,\\varphi(x) & \\text{MP } 1, 6 \\end{array}",
+        "formulaCaption": "Jawaban Latihan 1 di luar naskah: Q1, Q2, dan lima baris rantai, tanpa QR."
+      },
+      {
+        "id": "sec-sejarah",
+        "badge": "Pengayaan · Sejarah",
+        "title": "Dua Aksioma dan Dua Aturan yang Sudah Tua",
+        "analogy": "Jalung mengirim pesan malam itu: foto halaman sebuah buku tua dari perpustakaan kampusnya, penuh lambang yang aneh. \"Ini buku Hilbert dan Ackermann, tahun 1928. Aksioma kuantornya mirip punyamu.\" Uyang membalas dengan foto tali manik. \"Berarti tali Bibi umurnya hampir seratus tahun.\" Ibu Lusang, yang membaca dari balik bahunya, berkata, \"Manik di lamin ini lebih tua lagi.\"",
+        "explanation": "Pengayaan sejarah di luar naskah.\nGottlob Frege, dalam Begriffsschrift tahun 1879, sudah memperkenalkan kuantor universal dan sebuah aturan generalisasi. Tetapi bentuk yang dekat dengan sistem kita muncul dalam buku David Hilbert dan Wilhelm Ackermann, Grundzüge der theoretischen Logik, tahun 1928. Sistem mereka untuk logika orde pertama memuat dua aksioma kuantor yang sejalan dengan Q1 dan Q2, serta dua aturan yang sejalan dengan dua bentuk QR, lengkap dengan syarat bahwa variabel bebas yang diangkat tidak muncul di bagian lain implikasinya. Bedanya, mereka memakai variabel bebas di tempat konstanta $a$ kita.\nBuku itu juga mengajukan pertanyaan apakah sistem tersebut lengkap: apakah setiap formula valid bisa diturunkan. Kurt Gödel menjawab ya dalam disertasinya tahun 1929, yang terbit tahun 1930. Teorema kelengkapan itu kelak juga dibuktikan untuk sistem kita.\nSistem aksiomatik seperti ini sering disebut sistem bergaya Hilbert: banyak aksioma, sedikit aturan. Harganya, seperti yang kita lihat, derivasi yang panjang. Hadiahnya, bukti tentang sistem itu, seperti kesehatan, menjadi pendek, karena hanya sedikit aturan yang perlu diperiksa.",
+        "formula": "\\text{Frege 1879} \\;\\longrightarrow\\; \\text{Hilbert–Ackermann 1928} \\;\\longrightarrow\\; \\text{Gödel 1929/1930: kelengkapan}",
+        "formulaCaption": "Aksioma dan aturan kuantor bergaya Hilbert, dan pertanyaan kelengkapan yang dijawab Gödel."
+      },
+      {
+        "id": "sec-berikutnya",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Gelang untuk Penari Paling Baru",
+        "analogy": "Malam itu Ibu Lusang mengikat kedua ujung tali manik menjadi sebuah gelang. Dua puluh empat manik, satu merah. Minggu berikutnya, seorang anak perempuan berumur delapan tahun datang ke lamin untuk pertama kali, malu-malu, belum hafal satu gerakan pun. Ibu Lusang memasangkan gelang itu di pergelangannya. \"Ini untuk siapa saja,\" katanya kepada Uyang. \"Hari ini dia. Minggu depan anak lain.\" Uyang tersenyum. Gelang itu, pikirnya, adalah Si Anu yang akhirnya punya nama.",
+        "explanation": "Topik ini melatih satu keterampilan: menyusun derivasi aksiomatik yang memakai kuantor. Ringkasnya:\nKuantor masuk ke sistem lewat dua aksioma dan satu aturan. Q1 dan Q2 tak bersyarat. QR punya syarat: konstanta yang diangkat tidak muncul di $\\Gamma$, di bagian $\\chi$ yang tetap, maupun di $\\alpha(x)$.\nContoh naskah menurunkan $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$ dengan pola lepas, kerjakan, pasang kembali. Kita menuliskan semua langkah yang diringkas: dua puluh empat baris, hanya tiga di antaranya orde pertama.\nKita juga melihat mengapa syarat QR tak bisa dibuang: tanpa syarat bagian depan, $\\varphi(a) \\to \\forall x\\,\\varphi(x)$ terturunkan; tanpa syarat $\\Gamma$, $\\{\\varphi(a)\\} \\vdash \\forall x\\,\\varphi(x)$.\nTopik berikutnya, Gagasan Teori Bukti, mengumpulkan sifat-sifat umum $\\vdash$ untuk sistem ini. Sesudahnya Teorema Deduksi akan menghemat banyak baris, dan topik Teorema Deduksi dengan Kuantor akan menunjukkan bagaimana syarat QR berinteraksi dengan memindahkan premis ke bagian depan. Di akhir bab, topik Kesehatan membuktikan bahwa QR, dengan syaratnya, tidak pernah menghasilkan formula yang tidak valid.",
+        "formula": "\\vdash (\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x)) \\quad \\leadsto \\quad \\text{Teorema Deduksi} \\quad \\leadsto \\quad \\text{Kesehatan}",
+        "formulaCaption": "Satu contoh naskah, dua puluh empat baris, dan syarat yang akan diuji lagi di topik-topik berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Gelang Dua Puluh Empat Manik",
+    "subtitle": "Sebuah cerpen tentang lamin adat di Pampang, seorang perias yang memasang manik hanya untuk langkah yang beralasan, keponakannya yang harus menurunkan kalimat tentang setiap penari, dan seorang penari tanpa nama yang mewakili siapa saja",
+    "setting": "Desa Budaya Pampang, Samarinda Utara, Kalimantan Timur, pada masa kini: sebuah lamin adat Dayak Kenyah bertiang kayu dengan dinding berlukis motif sulur, enggang, dan wajah penjaga dalam warna hitam, putih, kuning, dan merah; lantai papan lebar yang setiap Minggu siang menjadi panggung; ruang belakang tempat para penari dirias, dengan peti kayu berisi rompi bermanik, nampan rotan anyam, mangkuk-mangkuk kecil berisi manik empat warna, dan seikat-seikat bulu hitam berujung putih; dentingan sape' dari serambi; dan pada saat-saat tertentu, bayangan khayal lantai lamin yang membentang menjadi dataran luas penuh penari yang serupa",
+    "backgroundImage": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Setiap Minggu pagi, sebelum matahari terlalu tinggi, lamin adat di Desa Budaya Pampang sudah berbau minyak rambut dan kayu yang hangat. Lamin itu berdiri di atas tiang-tiang yang kokoh, dindingnya penuh lukisan sulur yang saling membelit, burung enggang dengan paruh melengkung, dan wajah-wajah penjaga bermata lebar dalam warna hitam, putih, kuning, dan merah. Para wisatawan baru akan datang lewat tengah hari. Pagi adalah milik ruang belakang, tempat Ibu Lusang merias para penari: menyisir, mengikat, mengencangkan tali rompi bermanik, dan memeriksa bahwa setiap anak memegang dua ikat bulu hitam berujung putih, satu di tiap tangan. Ibu Lusang sudah menari di lantai lamin itu sejak remaja. Kini lututnya tak lagi sekuat dulu, jadi ia memilih pekerjaan yang menurutnya lebih sulit: memastikan semua penari siap.",
+      "Uyang, keponakannya, duduk di bangku pendek di sudut ruang, setengah sudah berias, dengan buku logika terbuka di pangkuan. Ia kelas dua belas di sebuah SMA di Samarinda dan ikut kelas tambahan logika yang diajar seorang guru muda dengan semangat yang kadang berlebihan. Tugas minggu ini hanya satu kalimat, tetapi kalimat itu harus diturunkan dari aksioma, baris demi baris, tanpa satu pun langkah yang tak beralasan: jika setiap x memenuhi φ dan setiap y memenuhi ψ, maka setiap x memenuhi φ dan ψ. \"Kalimat yang anak kecil pun tahu benar,\" keluh Uyang. \"Tapi gurunya bilang, tahu benar dan bisa menurunkan itu dua hal yang berbeda.\"",
+      "Ibu Lusang meletakkan sisir dan menarik sebuah nampan rotan dari bawah meja. Di atasnya ada empat mangkuk kecil berisi manik: kuning, putih, hitam, dan merah. \"Ibu dulu mengajari Bibi menghitung dengan manik,\" katanya. \"Setiap hitungan yang benar, satu manik dipasang. Kalau tak bisa ditunjukkan, tak dipasang.\" Ia mengambil seutas tali dan menyimpul ujungnya. \"Sebutkan barismu, sebutkan alasannya. Kuning untuk empat belas pola jika di bukumu. Putih untuk pola semua dan ada. Hitam untuk melepas ekor. Merah untuk aturan yang mengangkat satu penari jadi semua penari.\" Uyang menatap mangkuk merah. Isinya paling sedikit. \"Kenapa merah cuma sedikit, Bi?\" \"Karena itu aturan yang paling sering disalahgunakan orang.\"",
+      "Di tiang ruang belakang tergantung dua daftar. Daftar pertama tulisan tangan Ibu Lusang: setiap penari x sudah memakai rompi manik, dicentang tebal. Daftar kedua dicetak Jalung, pemetik sape' yang kuliah informatika di Samarinda dan suka menulis segala hal seperti program: setiap penari y sudah memegang seikat bulu di kedua tangan. \"Kenapa y?\" tanya Uyang. \"Kebiasaan,\" kata Jalung sambil menyetem dawai sape'-nya. \"x sudah dipakai Bibi.\" Uyang tertawa, lalu berhenti. Dua daftar itu persis bagian depan kalimat tugasnya. Dan ekor kalimatnya adalah sesuatu yang belum tertulis di mana pun: setiap penari bermanik dan memegang bulu.",
+      "Uyang memulai dari belakang, seperti yang ia pelajari bulan lalu. Ia meminta bibinya meletakkan sebutir manik merah di ujung kanan meja, jauh dari tali yang masih kosong. \"Kalimatku berakhir dengan kata setiap. Satu-satunya jalan untuk menaruh setiap di belakang sebuah jika adalah aturan merah. Jadi sebelum manik merah, aku harus punya kalimat yang sama, tapi tentang satu penari saja.\" \"Satu penari yang mana?\" tanya Jalung. Uyang hampir menulis namanya sendiri. Ibu Lusang menahan pensilnya. \"Jangan kamu. Tadi pagi Bibi sudah tulis di buku catatan: Uyang sudah bermanik. Kalau kamu yang dipilih, kamu bukan siapa saja. Kamu anak yang sudah Bibi periksa.\"",
+      "Uyang menulis huruf a, dan di sebelahnya: Si Anu. \"Penari yang tak pernah kita catat apa pun. Bukan aku, bukan Ping, bukan yang paling pandai, bukan yang paling kecil.\" Ia menunjuk daftar bibinya. \"Baris satu: kalau dua daftar itu benar, daftar Bibi benar. Pola nomor satu.\" Manik kuning. \"Baris dua: kalau setiap penari bermanik, Si Anu bermanik. Pola semua, yang bukuku sebut Q1.\" Manik putih. \"Sekarang aku punya dua jika yang bisa disambung: dari dua daftar ke daftar Bibi, dari daftar Bibi ke Si Anu.\" Tanpa ditanya, Ibu Lusang memasang lima manik berikutnya: kuning, hitam, kuning, hitam, hitam. \"Ikatan lima,\" katanya. \"Kau pakai itu juga di tugas bulan lalu. Bibi hafal warnanya.\"",
+      "Separuh kedua berjalan lebih cepat. \"Daftar Jalung pakai y,\" kata Uyang. \"Tapi huruf itu cuma tempat. Setiap penari y memegang bulu, jadi Si Anu memegang bulu. Pola semua lagi, kali ini untuk y.\" Kuning untuk pola nomor dua, putih untuk Q1, lalu ikatan lima. Ibu Lusang mengangkat tali itu: empat belas manik, dan dua bagiannya kelihatan kembar, seperti dua sisi motif di dinding lamin yang dilukis bercermin. Di luar, suara sape' Jalung mulai berulang-ulang pada satu frasa pendek, seperti orang yang menghitung dalam hati. Beberapa penari kecil berlarian masuk, minta diikat rambutnya.",
+      "Lalu Uyang macet. Ia punya dua kabar tentang Si Anu: kalau dua daftar itu benar, Si Anu bermanik; kalau dua daftar itu benar, Si Anu memegang bulu. Ia ingin satu kabar: kalau dua daftar itu benar, Si Anu bermanik dan memegang bulu. Bukunya berkata cukup satu pola nomor tiga yang sesuai dan dua kali lepas ekor. Ia mencoba. Pola nomor tiga: kalau Si Anu bermanik, maka kalau Si Anu memegang bulu, Si Anu bermanik dan memegang bulu. Tapi untuk melepas ekornya, ia butuh Si Anu bermanik sendirian, dan yang ia punya selalu diawali kalau dua daftar itu benar. \"Bukunya meringkas, Bi,\" katanya akhirnya. \"Bagian depan itu harus dibawa-bawa. Dan membawanya butuh manik.\"",
+      "Ia menghitung sambil berbicara, dan Ibu Lusang memasang sambil mendengarkan. Kuning untuk pola nomor tiga. Lalu ikatan lima untuk menyambungnya dengan kabar bermanik. Lalu satu kuning lagi, pola nomor delapan, yang membagikan bagian depan ke dua sisi. Lalu dua hitam, satu dengan hasil sambungan tadi, satu dengan kabar memegang bulu. Jalung, yang sudah masuk lagi dan berdiri di ambang pintu, menghitung dengan jari. \"Sembilan manik untuk satu kata dan.\" Ibu Lusang tidak terkejut. \"Memasang satu gelang di tangan penari juga sepuluh gerakan kecil yang tak dilihat penonton. Yang dilihat orang cuma gelangnya.\"",
+      "Tali itu kini berisi dua puluh tiga manik. Baris terakhirnya: kalau dua daftar itu benar, Si Anu bermanik dan memegang bulu. Ibu Lusang mengambil manik merah dari ujung meja dan menjepitnya di antara dua jari, tapi tidak langsung memasangnya. \"Periksa dulu.\" Uyang membaca pelan. \"Bagian depan kalimat ini cuma dua daftar. Di daftar Bibi tak ada nama Si Anu. Di daftar Jalung juga tidak. Buku catatan Bibi tidak dipakai di tugas ini. Jadi tak ada yang tahu apa pun tentang Si Anu selain dari dua daftar itu.\" Untuk sesaat, ruang belakang terasa sangat sunyi. Lalu Ibu Lusang memasang manik merah. \"Kalau begitu, Si Anu itu siapa saja.\"",
+      "Uyang memandangi lantai papan di balik pintu, dan untuk sekejap ia melihat sesuatu yang aneh. Lantai lamin itu seolah memanjang, melewati tiang-tiang, melewati halaman, melewati kebun-kebun di tepi jalan, menjadi dataran yang tak berujung. Di atasnya berdiri penari-penari yang tak terhitung, semua berompi manik, semua memegang bulu hitam berujung putih, tak satu pun ditandai. Di cakrawala, enggang-enggang dari lukisan dinding terbang rendah seperti goresan tinta. Ia mengedip, dan yang ada hanya lantai papan biasa dengan beberapa penari kecil yang sedang berlatih langkah. Tapi kalimat tugasnya terasa berbeda sekarang. Bukan lagi tentang Si Anu. Tentang semua yang berdiri di dataran itu.",
+      "Jalung tidak puas. Ia suka menguji aturan sampai patah. Ia menulis di bukunya: kalau Si Anu bermanik, maka Si Anu bermanik. \"Ini pasti bisa diturunkan, kan?\" \"Bisa. Lima baris.\" \"Kalau begitu aku pasang manik merah: kalau Si Anu bermanik, maka setiap penari bermanik.\" Ibu Lusang langsung menutup mangkuk merah dengan telapak tangannya. \"Tidak boleh. Bagian depan kalimatmu sudah menyebut Si Anu. Si Anu-mu bukan siapa saja lagi. Dia anak yang sudah kau lihat rompinya.\" Jalung tertawa dan mengangkat kedua tangan. \"Aturan yang bagus,\" katanya. \"Aturan yang bagus itu aturan yang menolak programku yang curang.\"",
+      "Menjelang pukul satu, ketika bus wisatawan pertama berhenti di depan lamin, Ping datang berlari dari arah jalan, rambutnya masih basah, tanpa rompi. \"Rompiku tertinggal di rumah nenek, Bu!\" Ibu Lusang menggeleng dan membuka peti kayu berisi rompi cadangan. Uyang memandangi buku catatan bibinya yang terbuka di meja: Uyang sudah bermanik, ditulis pagi tadi. \"Bi,\" bisiknya, \"kalau tadi aku pakai namaku sendiri lalu pasang manik merah, aku akan menyimpulkan semua penari bermanik. Padahal Ping belum.\" Ibu Lusang mengencangkan tali rompi cadangan di punggung Ping. \"Catatan tentang satu anak tak boleh jadi catatan tentang semua anak. Itu sebabnya Bibi tetap memeriksa.\"",
+      "Pertunjukan siang itu berjalan seperti biasa. Sape' Jalung membuka dengan denting yang pelan, para penari melangkah ke lantai papan dengan bulu di kedua tangan, bergerak lambat seperti burung yang menimbang angin. Di antara penonton, Uyang menari di barisan kedua dan, untuk pertama kalinya, tidak menghitung langkah. Ia menghitung penari. Semua bermanik. Semua memegang bulu. Ia tahu itu bukan karena tali manik di meja belakang, tapi karena ia melihat mereka. Namun tali manik itu memberinya sesuatu yang lain: kepastian bahwa siapa pun yang berdiri di lantai itu, bila dua daftar itu benar, pasti bermanik dan memegang bulu, bahkan penari yang belum pernah ia lihat.",
+      "Malam harinya Ibu Lusang mengikat kedua ujung tali menjadi sebuah gelang: dua puluh empat manik, sepuluh kuning, dua putih, sebelas hitam, satu merah. Minggu berikutnya, seorang anak perempuan berumur delapan tahun datang ke lamin untuk pertama kalinya, malu-malu, belum hafal satu gerakan pun. Ibu Lusang memasangkan gelang itu di pergelangannya. \"Ini untuk siapa saja,\" katanya kepada Uyang. \"Hari ini dia. Minggu depan anak lain.\" Anak itu memandangi manik merah di gelangnya, lalu berlari ke lantai papan untuk ikut berlatih. Uyang tersenyum. Gelang itu, pikirnya, adalah Si Anu yang akhirnya punya nama."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Di ruang belakang lamin, seorang perias menahan pensil keponakannya di atas buku, sementara sebutir manik merah menunggu sendirian di ujung nampan rotan.",
+        "quote": "Jangan kamu. Kamu bukan siapa saja. Kamu anak yang sudah Bibi periksa."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Lantai papan lamin seolah membentang menjadi dataran tak berujung, penuh penari berompi manik yang tak satu pun ditandai, dengan enggang tinta terbang di cakrawala.",
+        "quote": "Bukan lagi tentang Si Anu. Tentang semua yang berdiri di dataran itu."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Tali manik yang setiap maniknya hanya dipasang bila alasannya disebut",
+        "texConcept": "Derivasi aksiomatik",
+        "formula": "\\varphi_1, \\; \\varphi_2, \\; \\dots, \\; \\varphi_n",
+        "explanation": "Barisan formula yang setiap barisnya anggota $\\Gamma$, instans aksioma, atau hasil MP atau QR dari baris-baris sebelumnya."
+      },
+      {
+        "storyElement": "Manik kuning untuk empat belas pola jika di buku Uyang",
+        "texConcept": "Aksioma penghubung (Aksioma 1–14)",
+        "formula": "(\\varphi \\land \\psi) \\to \\varphi, \\;\\; \\varphi \\to (\\psi \\to \\varphi), \\;\\; \\dots",
+        "explanation": "Skema yang sama dengan logika proposisional, kini diisi formula orde pertama."
+      },
+      {
+        "storyElement": "Manik putih untuk pola semua dan ada",
+        "texConcept": "Aksioma kuantor Q1 dan Q2",
+        "formula": "\\text{Q1: } \\forall x\\,\\alpha(x) \\to \\alpha(t) \\qquad \\text{Q2: } \\alpha(t) \\to \\exists x\\,\\alpha(x) \\qquad (t \\text{ term tertutup})",
+        "explanation": "Dua skema baru untuk orde pertama. Keduanya tanpa syarat, untuk term tertutup apa pun."
+      },
+      {
+        "storyElement": "Manik hitam untuk melepas ekor",
+        "texConcept": "Modus ponens",
+        "formula": "\\dfrac{\\psi \\qquad \\psi \\to \\varphi}{\\varphi}",
+        "explanation": "Aturan yang sama seperti di logika proposisional."
+      },
+      {
+        "storyElement": "Manik merah, paling jarang dan paling mahal",
+        "texConcept": "Aturan kuantor QR",
+        "formula": "\\dfrac{\\chi \\to \\alpha(a)}{\\chi \\to \\forall x\\,\\alpha(x)}",
+        "explanation": "Satu-satunya cara memasang kuantor universal di ekor sebuah implikasi, dengan syarat $a$ tidak muncul di $\\Gamma$, di $\\chi$, maupun di $\\alpha(x)$."
+      },
+      {
+        "storyElement": "Daftar Ibu Lusang: setiap penari x sudah memakai rompi manik",
+        "texConcept": "Formula berkuantor universal",
+        "formula": "\\forall x\\,\\varphi(x)",
+        "explanation": "Kabar tentang semua anggota domain, dengan $\\varphi(x)$ dibaca \"$x$ bermanik\"."
+      },
+      {
+        "storyElement": "Daftar Jalung yang memakai huruf y",
+        "texConcept": "Nama variabel terikat",
+        "formula": "\\forall y\\,\\psi(y)",
+        "explanation": "Huruf variabel terikat hanya penanda tempat. Q1 berlaku untuk $y$ sama seperti untuk $x$."
+      },
+      {
+        "storyElement": "Kalimat tugas Uyang",
+        "texConcept": "Sasaran contoh naskah",
+        "formula": "(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))",
+        "explanation": "Bagian depannya, kedua daftar, disingkat $\\theta$."
+      },
+      {
+        "storyElement": "Manik merah diletakkan di ujung meja sebelum tali dimulai",
+        "texConcept": "Bekerja mundur: langkah terakhir adalah QR",
+        "formula": "\\theta \\to (\\varphi(a) \\land \\psi(a)) \\;\\leadsto\\; \\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))",
+        "explanation": "Ekor berkuantor universal hanya bisa dipasang dengan QR, jadi kita butuh kalimat yang sama tentang satu konstanta."
+      },
+      {
+        "storyElement": "Si Anu, penari yang tak pernah dicatat apa pun",
+        "texConcept": "Konstanta sembarang $a$",
+        "formula": "a \\text{ tidak muncul di } \\Gamma \\text{ maupun di } \\theta",
+        "explanation": "Konstanta yang tidak membawa informasi khusus, sehingga apa pun yang terbukti tentangnya berlaku untuk semua."
+      },
+      {
+        "storyElement": "Kalau setiap penari bermanik, Si Anu bermanik",
+        "texConcept": "Instans Q1",
+        "formula": "\\forall x\\,\\varphi(x) \\to \\varphi(a)",
+        "explanation": "Turun dari semua ke satu benda bernama. Tanpa syarat."
+      },
+      {
+        "storyElement": "Ikatan lima manik: kuning, hitam, kuning, hitam, hitam",
+        "texConcept": "Proposisi Rantai",
+        "formula": "\\Gamma \\vdash \\varphi \\to \\psi \\;\\text{ dan }\\; \\Gamma \\vdash \\psi \\to \\chi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi \\to \\chi",
+        "explanation": "Lima baris tetap: Aksioma 7, MP, Aksioma 8, MP, MP. Dipakai tiga kali dalam derivasi utuh."
+      },
+      {
+        "storyElement": "Dua bagian tali yang kelihatan kembar",
+        "texConcept": "Dua separuh derivasi",
+        "formula": "\\theta \\to \\varphi(a) \\qquad \\theta \\to \\psi(a)",
+        "explanation": "Baris 1–7 dan baris 8–14 punya struktur yang sama: Aksioma 1 atau 2, Q1, lalu rantai."
+      },
+      {
+        "storyElement": "Bukunya meringkas: bagian depan harus dibawa-bawa",
+        "texConcept": "Langkah Aksioma 3 dan dua MP, ditulis rinci",
+        "formula": "\\theta \\to (\\psi(a) \\to \\kappa) \\;\\xrightarrow{\\text{Aks. 8, MP, MP}}\\; \\theta \\to \\kappa",
+        "explanation": "Aksioma 3 tidak bisa langsung dilepas karena bahannya masih berbagian depan $\\theta$; rantai dan Aksioma 8 membawanya ikut serta."
+      },
+      {
+        "storyElement": "Sembilan manik untuk satu kata dan",
+        "texConcept": "Baris 15–23",
+        "formula": "\\theta \\to (\\varphi(a) \\land \\psi(a))",
+        "explanation": "Penggabungan dua kabar tentang $a$ membutuhkan sembilan baris di sistem aksiomatik."
+      },
+      {
+        "storyElement": "Uyang memeriksa dua daftar dan buku catatan sebelum manik merah dipasang",
+        "texConcept": "Memeriksa syarat QR",
+        "formula": "\\begin{array}{rll} 23. & \\theta \\to (\\varphi(a) \\land \\psi(a)) & \\text{MP } 14, 22 \\\\ 24. & \\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x)) & \\text{QR } 23 \\end{array} \\qquad a \\notin \\Gamma = \\varnothing, \\quad a \\text{ tidak muncul di } \\theta",
+        "explanation": "$\\Gamma$ kosong dan $a$ tidak muncul di $\\theta$, jadi QR sah."
+      },
+      {
+        "storyElement": "Jalung ingin mengangkat \"kalau Si Anu bermanik, maka Si Anu bermanik\"",
+        "texConcept": "Pelanggaran syarat bagian depan",
+        "formula": "\\vdash \\varphi(a) \\to \\varphi(a) \\quad \\not\\leadsto \\quad \\varphi(a) \\to \\forall x\\,\\varphi(x) \\qquad (a \\text{ muncul di bagian depan})",
+        "explanation": "Bila $a$ muncul di bagian depan, QR tidak boleh dipakai. Tanpa syarat ini, formula yang tidak valid akan terturunkan."
+      },
+      {
+        "storyElement": "Catatan pagi \"Uyang sudah bermanik\" dan Ping yang datang tanpa rompi",
+        "texConcept": "Pelanggaran syarat $\\Gamma$",
+        "formula": "\\{\\varphi(a)\\} \\vdash \\top \\to \\varphi(a) \\quad \\not\\leadsto \\quad \\top \\to \\forall x\\,\\varphi(x) \\qquad (a \\text{ muncul di } \\Gamma)",
+        "explanation": "Premis tentang $a$ membuat $a$ tidak lagi sembarang. Tanpa syarat ini, $\\{\\varphi(a)\\} \\vdash \\forall x\\,\\varphi(x)$."
+      },
+      {
+        "storyElement": "Gelang untuk penari paling baru",
+        "texConcept": "Teorema yang berlaku untuk setiap struktur",
+        "formula": "\\vdash \\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))",
+        "explanation": "Sasaran terturunkan tanpa premis, dan karena sistemnya sehat, ia benar di setiap struktur, untuk anggota domain mana pun."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Ayun si Owa Kecil dan Nyanyian Pagi",
+    "subtitle": "Dongeng riang dari hutan di pinggir Samarinda tentang owa kecil yang ingin tahu apakah semua owa di bukitnya bisa bernyanyi dan berayun, seekor teman yang dipilih dengan mata terpejam, dan Nenek Owa yang mengajarinya mengapa teman terpandai tak boleh dipilih",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Dua Kabar dari Kakek dan Nenek",
+        "text": "Di bukit berhutan di pinggir Samarinda tinggal sekelompok owa, kera kecil berlengan panjang yang suka bernyanyi setiap pagi. Yang paling kecil bernama Ayun. Suatu pagi Kakek Owa berkata, \"Semua owa di bukit ini bisa bernyanyi.\" Lalu Nenek Owa berkata, \"Semua owa di bukit ini bisa berayun dari dahan ke dahan.\" Ayun memiringkan kepala. \"Kalau begitu, apakah semua owa bisa bernyanyi dan berayun sekaligus?\"",
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/fabel-1.webp",
+        "parentTip": "Ayun punya dua kabar tentang semua owa. Dalam logika, ini seperti dua kalimat berkuantor, \"semua bisa bernyanyi\" dan \"semua bisa berayun\", dan Ayun ingin menggabungkannya menjadi satu kalimat tentang semua."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Ayun Memejamkan Mata",
+        "text": "\"Aku tidak bisa menanyai semua owa satu per satu,\" kata Ayun. \"Bukit ini terlalu besar.\" Nenek Owa tersenyum. \"Pejamkan matamu, lalu tunjuk satu owa. Jangan yang kau kenal. Jangan yang paling pandai. Siapa saja.\" Ayun memejamkan mata dan menunjuk. Yang ia tunjuk adalah owa yang belum pernah ia ajak bicara. \"Namanya siapa, Nek?\" \"Kita panggil saja Si Entah.\"",
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/fabel-2.webp",
+        "parentTip": "Si Entah adalah owa sembarang: Ayun tidak tahu apa pun yang istimewa tentangnya. Dalam logika, ia seperti konstanta yang belum pernah disebut di mana pun."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Si Entah Bernyanyi dan Berayun",
+        "text": "\"Sekarang pikirkan,\" kata Nenek Owa. \"Kakek bilang semua owa bisa bernyanyi. Apakah Si Entah bisa bernyanyi?\" \"Bisa! Dia kan owa.\" \"Aku bilang semua owa bisa berayun. Apakah Si Entah bisa berayun?\" \"Bisa juga!\" \"Jadi?\" Ayun melompat di dahannya. \"Jadi Si Entah bisa bernyanyi dan berayun!\" Pagi itu, dari kejauhan, terdengar nyanyian owa yang panjang, naik turun seperti ayunan.",
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/fabel-3.webp",
+        "parentTip": "Dari \"semua\" Ayun turun ke satu owa, lalu menggabungkan dua kabar tentang owa itu. Inilah langkah-langkah tengah derivasi di topik ini."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Bulu Ingin Memilih Dirinya Sendiri",
+        "text": "Teman Ayun, Bulu, yang pandai melompat paling jauh, ikut mendengar. \"Aku juga mau begitu! Aku bisa melompat jauh sekali. Jadi semua owa bisa melompat jauh sekali!\" Nenek Owa menggeleng pelan. \"Bulu, kau memilih dirimu sendiri, owa yang paling jauh lompatannya. Itu bukan siapa saja. Lihat, adikmu yang kecil itu baru bisa melompat sejengkal.\" Bulu tertawa malu, lalu melompat jauh lagi, hanya untuk dirinya sendiri.",
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/fabel-4.webp",
+        "parentTip": "Bulu memilih owa yang istimewa, jadi kesimpulannya tidak boleh berlaku untuk semua. Dalam logika, inilah syarat aturan QR: yang diangkat menjadi \"semua\" tidak boleh sudah dikenal secara khusus."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Nyanyian untuk Siapa Saja",
+        "text": "Sore harinya Ayun bernyanyi di dahan tertinggi. \"Si Entah bisa bernyanyi dan berayun. Dan Si Entah bisa siapa saja. Jadi semua owa di bukit ini bisa bernyanyi dan berayun!\" Kakek dan Nenek Owa saling pandang dan tersenyum. Dari balik daun-daun, owa-owa lain menjawab nyanyian Ayun, satu per satu, sampai seluruh bukit ikut bernyanyi.",
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/fabel-5.webp",
+        "parentTip": "Karena Si Entah dipilih tanpa ciri khusus, apa yang benar tentang Si Entah benar tentang semua owa. Ajak anak bertanya: kalau yang dipilih owa yang istimewa, apakah kesimpulannya masih boleh?"
+      }
+    ],
+    "moral": "Kalau kamu ingin tahu sesuatu tentang semua, pilihlah satu yang biasa saja, bukan yang paling pandai atau yang paling kamu kenal. Apa yang benar tentang siapa saja, benar tentang semuanya."
+  },
+  "poem": {
+    "title": "Syair Manik Siapa Saja",
+    "subtitle": "Sembilan bait syair dari lamin Pampang tentang turun dari semua ke satu, dua daftar dengan huruf yang berbeda, bagian depan yang harus dibawa, manik merah yang paling mahal, dan penari tanpa nama yang mewakili semua",
+    "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di lamin tua bertiang kayu ulin,",
+          "Manik dipasang satu demi satu dengan yakin,",
+          "Tiap butir harus membawa alasan,",
+          "Seperti langkah tari yang tak boleh lepas tuntunan."
+        ]
+      },
+      {
+        "lines": [
+          "Bila semua penari sudah bermanik,",
+          "Si Anu pun bermanik, tak perlu dicari pelik,",
+          "Turun dari semua ke yang satu,",
+          "Manik putih menjaganya, tanpa syarat, tanpa ragu."
+        ]
+      },
+      {
+        "lines": [
+          "Daftar Bibi bertulis huruf eks,",
+          "Daftar Jalung memakai ye di setiap teks,",
+          "Huruf hanyalah tempat menaruh nama,",
+          "Penari yang dibicarakan tetaplah sama."
+        ]
+      },
+      {
+        "lines": [
+          "Dua jika disambung jadi satu,",
+          "Ikatan lima manik, hitam kuning berpadu,",
+          "Dari dua daftar ke daftar Bibi,",
+          "Dari daftar Bibi ke Si Anu yang tak dikenali."
+        ]
+      },
+      {
+        "lines": [
+          "Pola nomor tiga tak bisa dilepas langsung,",
+          "Sebab bagian depan masih ikut menanggung,",
+          "Sembilan manik untuk satu kata dan,",
+          "Seperti gelang yang dipasang dengan sepuluh gerakan."
+        ]
+      },
+      {
+        "lines": [
+          "Manik merah ditaruh paling akhir,",
+          "Bagian depan diperiksa, catatan disisir,",
+          "Bila Si Anu tak pernah disebut,",
+          "Kabar tentangnya boleh untuk semua disambut."
+        ]
+      },
+      {
+        "lines": [
+          "Jangan pilih dirimu yang sudah dicatat,",
+          "Jangan pilih yang di depan sudah tersurat,",
+          "Ping datang berlari tanpa rompinya,",
+          "Catatan satu anak bukan catatan semua."
+        ]
+      },
+      {
+        "lines": [
+          "Dua puluh empat manik di satu tali,",
+          "Hanya tiga yang membawa kuantor sendiri,",
+          "Lepas di awal, kerjakan di tengah,",
+          "Pasang kembali di akhir dengan langkah yang sah."
+        ]
+      },
+      {
+        "lines": [
+          "Gelang diikat untuk penari terbaru,",
+          "Manik merahnya berkilau di pergelangan yang malu,",
+          "Hari ini dia, esok yang lain lagi,",
+          "Si Anu kini bernama, dan berarti siapa pun yang menari."
+        ]
+      }
+    ],
+    "literaryNote": "Syair dipilih karena bentuknya yang berulang, empat baris bersajak sama, cocok dengan derivasi aksiomatik yang juga berulang: pola yang sama, ikatan lima manik yang sama, dipakai lagi dan lagi. Rima a-a-a-a dijaga longgar, seperti syair Melayu lisan yang dilantunkan. Isinya berturut-turut mengikuti topik: derivasi sebagai barisan langkah beralasan; aksioma Q1 yang turun dari $\\forall x\\,\\varphi(x)$ ke $\\varphi(a)$ tanpa syarat; variabel terikat $x$ dan $y$ yang hanya penanda tempat; Proposisi Rantai sebagai ikatan lima manik; langkah Aksioma 3 yang di naskah diringkas tetapi bila ditulis rinci membutuhkan sembilan baris; QR dan pemeriksaan syaratnya; dua jebakan, $a$ di $\\Gamma$ dan $a$ di bagian depan; pola lepas, kerjakan, pasang kembali, dengan hanya tiga dari dua puluh empat baris memakai bahan orde pertama; dan teorema yang berlaku untuk setiap anggota domain. Huruf \"eks\" dan \"ye\" di bait ketiga adalah cara membaca $x$ dan $y$."
+  },
+  "verse": {
+    "surahTitle": "Yang Tak Dipilih",
+    "subtitle": "Sembilan ayat alegoris tentang turun dari semua ke yang satu, membawa syarat ke mana pun pergi, dan mengangkat yang satu kembali menjadi semua hanya bila yang satu itu tak pernah dipilih",
+    "invocation": "Dengan kesabaran tangan yang memasang manik satu per satu, dan kejujuran mata yang tidak memilih yang paling dikenalnya.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah tali yang setiap maniknya punya asal: dari pola yang tertulis, dari kabar yang dititipkan, atau dari dua manik yang mendahuluinya.",
+        "gloss": "Sebuah derivasi dari $\\Gamma$: setiap baris aksioma, anggota $\\Gamma$, atau hasil MP atau QR dari baris sebelumnya."
+      },
+      {
+        "number": 2,
+        "text": "Apa yang benar tentang semua, benar tentang yang satu ini. Turunlah dengan tenang, sebab jalan turun tidak memerlukan izin.",
+        "gloss": "Aksioma Q1: $\\forall x\\,\\alpha(x) \\to \\alpha(t)$, untuk term tertutup apa pun, tanpa syarat."
+      },
+      {
+        "number": 3,
+        "text": "Nama yang kau pakai untuk menyebut semua hanyalah tempat. Sebutlah dengan huruf ini atau huruf itu, yang dibicarakan tetap sama.",
+        "gloss": "Variabel terikat hanya penanda tempat: $\\forall x\\,\\varphi(x)$ dan $\\forall y\\,\\varphi(y)$ membicarakan hal yang sama; Q1 berlaku untuk keduanya."
+      },
+      {
+        "number": 4,
+        "text": "Dua jalan yang bersambung adalah satu jalan. Tetapi untuk menyambungnya, bawalah bekalmu di setiap langkah.",
+        "gloss": "Proposisi Rantai: dari $\\Gamma \\vdash \\varphi \\to \\psi$ dan $\\Gamma \\vdash \\psi \\to \\chi$, $\\Gamma \\vdash \\varphi \\to \\chi$, dengan Aksioma 7 dan 8 membawa bagian depan."
+      },
+      {
+        "number": 5,
+        "text": "Dan bila kau mengumpulkan dua kabar tentang yang satu, ingatlah syarat yang menaungi keduanya. Ia tidak boleh ditinggalkan di tengah jalan.",
+        "gloss": "Menggabungkan $\\theta \\to \\varphi(a)$ dan $\\theta \\to \\psi(a)$ menjadi $\\theta \\to (\\varphi(a) \\land \\psi(a))$ butuh Aksioma 3, rantai, dan Aksioma 8, karena bagian depan $\\theta$ harus ikut."
+      },
+      {
+        "number": 6,
+        "text": "Jalan naik dari yang satu kepada semua adalah jalan yang sempit. Ia hanya terbuka bagi yang tidak pernah disebut namanya dalam catatanmu.",
+        "gloss": "QR: dari $\\chi \\to \\alpha(a)$ ke $\\chi \\to \\forall x\\,\\alpha(x)$, hanya bila $a$ tidak muncul di $\\Gamma$."
+      },
+      {
+        "number": 7,
+        "text": "Dan tidak pula bagi yang namanya telah kau sebut di awal kalimatmu. Sebab yang telah kau kenali, tidak lagi mewakili siapa saja.",
+        "gloss": "Syarat kedua QR: $a$ tidak muncul di bagian depan $\\chi$. Tanpa itu, $\\varphi(a) \\to \\forall x\\,\\varphi(x)$ akan terturunkan."
+      },
+      {
+        "number": 8,
+        "text": "Maka yang tidak dipilih siapa pun, dialah yang boleh berbicara atas nama semua. Dan setelah ia berbicara, namanya pun lenyap dari kalimat.",
+        "gloss": "Konstanta sembarang $a$ hanya alat bantu: setelah QR, sasaran $\\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$ tidak lagi memuat $a$."
+      },
+      {
+        "number": 9,
+        "text": "Lihatlah dataran yang penuh dengan mereka yang serupa. Yang benar tentang satu yang tak dipilih, benar tentang seluruh dataran.",
+        "gloss": "$\\vdash (\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$: teorema yang, karena sistemnya sehat, benar di setiap struktur."
+      }
+    ],
+    "closingReflection": "Ada kesimpulan yang hanya boleh ditarik oleh orang yang tidak memihak. Memilih yang paling kita kenal terasa aman, tetapi justru di situ kita kehilangan hak berbicara atas nama semua. Barangkali kerendahan hati dalam bernalar adalah ini: mau berpikir tentang siapa saja, bukan tentang dia yang sudah kita sukai."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Kapan Satu Boleh Mewakili Semua?",
+    "setting": "Di ruang belakang sebuah lamin adat Dayak Kenyah di Pampang, Samarinda, pada Minggu sore selepas pertunjukan, ketika rompi-rompi bermanik sudah dilipat ke dalam peti kayu, seikat-seikat bulu disandarkan di dinding, dan seutas tali berisi dua puluh empat manik tergeletak di atas nampan rotan",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, di derivasi aksiomatik proposisional kita hanya punya aksioma penghubung dan modus ponens. Di logika orde pertama, apa saja yang ditambahkan agar kita bisa bernalar tentang kuantor?",
+        "choices": [
+          {
+            "label": "Dua skema aksioma, Q1 dan Q2, dan satu aturan baru, QR, yang punya dua bentuk.",
+            "nextId": "t2",
+            "insight": "Tepat. Q1: $\\forall x\\,\\alpha(x) \\to \\alpha(t)$. Q2: $\\alpha(t) \\to \\exists x\\,\\alpha(x)$. QR: dari $\\chi \\to \\alpha(a)$ ke $\\chi \\to \\forall x\\,\\alpha(x)$, atau dari $\\alpha(a) \\to \\chi$ ke $\\exists x\\,\\alpha(x) \\to \\chi$, dengan syarat tentang $a$."
+          },
+          {
+            "label": "Satu aturan baru: dari $\\alpha(a)$ boleh langsung menulis $\\forall x\\,\\alpha(x)$.",
+            "nextId": "t2",
+            "insight": "Aturan seperti itu terlalu murah dan, tanpa syarat, berbahaya. Sistem kita menambahkan dua aksioma, Q1 dan Q2, dan aturan QR yang bekerja di dalam implikasi, $\\chi \\to \\alpha(a)$, dengan syarat bahwa $a$ tidak muncul di $\\Gamma$, di $\\chi$, maupun di $\\alpha(x)$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Mengapa Q1, yang turun dari semua ke satu benda, tidak memerlukan syarat apa pun, sedangkan QR, yang naik dari satu benda ke semua, memerlukan syarat?",
+        "choices": [
+          {
+            "label": "Karena apa yang benar tentang semua selalu benar tentang yang satu, tetapi apa yang benar tentang satu benda belum tentu benar tentang semua.",
+            "nextId": "t3",
+            "insight": "Benar. Arah turun selalu aman. Arah naik hanya aman bila benda itu sembarang, yaitu tak ada informasi khusus tentangnya yang dipakai. Syarat QR memastikan hal itu."
+          },
+          {
+            "label": "Karena Q1 aksioma dan QR aturan; aksioma tak pernah punya syarat.",
+            "nextId": "t3",
+            "insight": "Q1 memang aksioma, tetapi alasannya lebih dalam: arah turun selalu benar di setiap struktur. Arah naik tidak; $\\varphi(a) \\to \\forall x\\,\\varphi(x)$ misalnya tidak valid. Karena itu QR harus dibatasi."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Naskah ingin menurunkan $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$. Kita singkat bagian depannya $\\theta$. Bila kita bekerja mundur, langkah apa yang pasti menjadi langkah terakhir?",
+        "choices": [
+          {
+            "label": "QR, karena ekornya berkuantor universal. Sebelumnya kita butuh $\\theta \\to (\\varphi(a) \\land \\psi(a))$.",
+            "nextId": "t4",
+            "insight": "Tepat. QR bentuk pertama mengubah $\\theta \\to \\alpha(a)$ menjadi $\\theta \\to \\forall x\\,\\alpha(x)$, dengan $\\alpha(x) := \\varphi(x) \\land \\psi(x)$."
+          },
+          {
+            "label": "Q1, karena sasaran memuat $\\forall$.",
+            "nextId": "t4",
+            "insight": "Q1 menghilangkan kuantor universal, mengubah $\\forall x\\,\\alpha(x)$ menjadi $\\alpha(t)$. Ekor sasaran justru harus mendapatkan kuantor. Itu pekerjaan QR, dan QR menjadi langkah terakhir."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Konstanta $a$ mana yang boleh kita pakai? Apakah sembarang konstanta di bahasa kita?",
+        "choices": [
+          {
+            "label": "Konstanta yang tidak muncul di $\\varphi(x)$ maupun $\\psi(y)$, supaya $a$ tidak muncul di $\\theta$. $\\Gamma$ kosong, jadi syarat lainnya terpenuhi.",
+            "nextId": "t5",
+            "insight": "Benar. Dan pilihan itu sebaiknya dibuat sebelum derivasi dimulai, supaya kita tak perlu menulis ulang bila di akhir ternyata syarat QR gagal."
+          },
+          {
+            "label": "Konstanta apa saja, karena $\\Gamma$ kosong.",
+            "nextId": "t5",
+            "insight": "$\\Gamma$ kosong hanya memenuhi satu syarat. Syarat lainnya, $a$ tidak muncul di bagian depan $\\theta$, bergantung pada isi $\\varphi(x)$ dan $\\psi(y)$. Bila $a$ muncul di salah satunya, QR tak boleh dipakai."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Bagaimana kita mendapatkan $\\theta \\to \\varphi(a)$?",
+        "choices": [
+          {
+            "label": "$\\theta \\to \\forall x\\,\\varphi(x)$ adalah instans Aksioma 1, $\\forall x\\,\\varphi(x) \\to \\varphi(a)$ instans Q1, lalu Proposisi Rantai menyambung keduanya.",
+            "nextId": "t6",
+            "insight": "Tepat, seperti naskah. Ditulis lengkap, itu tujuh baris: dua aksioma, lalu lima baris rantai dengan Aksioma 7, Aksioma 8, dan tiga MP."
+          },
+          {
+            "label": "Dengan Q1 langsung: $\\theta \\to \\varphi(a)$ adalah instans Q1.",
+            "nextId": "t6",
+            "insight": "Q1 menuntut bagian depan berbentuk $\\forall x\\,\\alpha(x)$. Bagian depan kita, $\\theta$, adalah konjungsi. Kita perlu Aksioma 1 lebih dulu untuk mengambil $\\forall x\\,\\varphi(x)$ dari $\\theta$, lalu Q1, lalu Proposisi Rantai."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Untuk separuh kedua, bagian depan memakai variabel $y$: $\\forall y\\,\\psi(y)$. Apakah kita perlu konstanta lain, misalnya $b$, untuk Q1 di sini?",
+        "choices": [
+          {
+            "label": "Tidak. Kita justru harus memakai konstanta yang sama, $a$: $\\forall y\\,\\psi(y) \\to \\psi(a)$. Huruf $y$ hanya penanda tempat.",
+            "nextId": "t7",
+            "insight": "Benar. Dengan $a$ yang sama, kita bisa menggabungkan menjadi $\\varphi(a) \\land \\psi(a)$, yang berbentuk $\\alpha(a)$ untuk $\\alpha(x) = \\varphi(x) \\land \\psi(x)$."
+          },
+          {
+            "label": "Ya, karena variabelnya berbeda, konstantanya juga harus berbeda.",
+            "nextId": "t7",
+            "insight": "Bila kita memakai $b$, kita akan mendapat $\\theta \\to (\\varphi(a) \\land \\psi(b))$, dan QR tak bisa mengangkatnya menjadi $\\forall x\\,(\\varphi(x) \\land \\psi(x))$. Q1 boleh memakai term apa pun, jadi pakailah $a$ lagi."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kini kita punya $\\theta \\to \\varphi(a)$ dan $\\theta \\to \\psi(a)$. Naskah berkata: dengan instans Aksioma 3 yang sesuai dan dua kali MP, $\\theta \\to (\\varphi(a) \\land \\psi(a))$ terturunkan. Bisakah dua MP itu langsung diterapkan pada $\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))$?",
+        "choices": [
+          {
+            "label": "Tidak langsung, karena kita tak punya $\\varphi(a)$ dan $\\psi(a)$ sendirian. Bagian depan $\\theta$ harus dibawa dengan rantai dan Aksioma 8; dua MP itu melepas ekor Aksioma 8.",
+            "nextId": "t8",
+            "insight": "Tepat. Kalimat naskah adalah ringkasan. Ditulis rinci, penggabungan memakai Aksioma 3, lima baris rantai, satu instans Aksioma 8, dan dua MP: sembilan baris."
+          },
+          {
+            "label": "Bisa. MP dengan $\\theta \\to \\varphi(a)$, lalu MP dengan $\\theta \\to \\psi(a)$.",
+            "nextId": "t8",
+            "insight": "MP menuntut bagian depan implikasinya sama persis dengan baris yang dirujuk. Bagian depan Aksioma 3 di sini adalah $\\varphi(a)$, bukan $\\theta \\to \\varphi(a)$. Kita perlu Aksioma 7 dan 8 untuk bekerja di bawah bagian depan $\\theta$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Sebelum menerapkan QR pada $\\theta \\to (\\varphi(a) \\land \\psi(a))$, apa yang harus diperiksa?",
+        "choices": [
+          {
+            "label": "Bahwa barisnya berbentuk $\\chi \\to \\alpha(a)$, bahwa $a$ tidak muncul di $\\Gamma$, dan bahwa $a$ tidak muncul di $\\chi = \\theta$.",
+            "nextId": "t9",
+            "insight": "Benar. Ketiganya terpenuhi: $\\Gamma$ kosong dan $a$ dipilih segar. Maka $\\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$ sah, dan derivasi selesai."
+          },
+          {
+            "label": "Bahwa $\\varphi(a) \\land \\psi(a)$ benar untuk semua $a$.",
+            "nextId": "t9",
+            "insight": "Itu justru yang ingin disimpulkan, bukan yang diperiksa. QR hanya memeriksa hal-hal sintaktis: bentuk baris dan tempat-tempat munculnya $a$. Bila $a$ tak muncul di $\\Gamma$ maupun di $\\theta$, kesimpulan umum dibenarkan."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Seorang temanmu berkata: \"$\\varphi(a) \\to \\varphi(a)$ adalah teorema, jadi dengan QR aku dapat $\\varphi(a) \\to \\forall x\\,\\varphi(x)$.\" Apa jawabmu?",
+        "choices": [
+          {
+            "label": "QR tidak boleh dipakai karena $a$ muncul di bagian depan. Lagi pula $\\varphi(a) \\to \\forall x\\,\\varphi(x)$ tidak valid.",
+            "nextId": "t10",
+            "insight": "Tepat. Di struktur dengan domain $\\{1, 2\\}$, $a$ ditafsirkan $1$, dan $\\varphi(x)$ berarti \"$x$ sama dengan $1$\", bagian depannya benar dan ekornya salah. Syarat QR menjaga agar formula seperti itu tak terturunkan."
+          },
+          {
+            "label": "Itu sah, karena $\\Gamma$ kosong.",
+            "nextId": "t10",
+            "insight": "$\\Gamma$ kosong memenuhi satu syarat saja. Syarat lainnya, $a$ tidak muncul di bagian depan, dilanggar: bagian depannya $\\varphi(a)$ sendiri. Dan memang hasilnya tidak valid."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bila syarat bagian depan dipenuhi, apakah syarat tentang $\\Gamma$ masih diperlukan? Pikirkan $\\Gamma = \\{\\varphi(a)\\}$.",
+        "choices": [
+          {
+            "label": "Masih. Dari $\\varphi(a)$ dan Aksioma 7 kita dapat $\\top \\to \\varphi(a)$, yang bagian depannya tak memuat $a$. Tanpa syarat $\\Gamma$, QR memberi $\\top \\to \\forall x\\,\\varphi(x)$, lalu $\\forall x\\,\\varphi(x)$.",
+            "nextId": "t11",
+            "insight": "Benar. Premis bisa menyelundupkan informasi khusus tentang $a$ tanpa pernah muncul di bagian depan. Karena itu QR memeriksa $\\Gamma$ juga."
+          },
+          {
+            "label": "Tidak, cukup syarat bagian depan.",
+            "nextId": "t11",
+            "insight": "Coba derivasi ini: $\\varphi(a)$ (premis), $\\varphi(a) \\to (\\top \\to \\varphi(a))$ (Aksioma 7), $\\top \\to \\varphi(a)$ (MP). Bagian depannya $\\top$, tanpa $a$. Tanpa syarat $\\Gamma$, kita akan menyimpulkan $\\forall x\\,\\varphi(x)$ dari satu kabar tentang $a$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Untuk QR bentuk kedua, dari $\\alpha(a) \\to \\chi$ ke $\\exists x\\,\\alpha(x) \\to \\chi$, bagian mana yang tidak boleh memuat $a$?",
+        "choices": [
+          {
+            "label": "Ekornya, $\\chi$, dan juga $\\Gamma$. Kesimpulan yang ditarik dari \"ada\" tidak boleh membicarakan benda itu.",
+            "nextId": "t12",
+            "insight": "Tepat. Contohnya: dari $\\varphi(a) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x))$, karena ekornya tak memuat $a$, kita boleh menulis $\\exists x\\,\\varphi(x) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x))$."
+          },
+          {
+            "label": "Bagian depannya, $\\alpha(a)$.",
+            "nextId": "t12",
+            "insight": "Bagian depan $\\alpha(a)$ justru harus memuat $a$; itulah yang akan diganti dengan $\\exists x\\,\\alpha(x)$. Yang tidak boleh memuat $a$ adalah $\\chi$, yang dalam bentuk kedua berada di ekor, dan $\\Gamma$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini bisa menyusun derivasi aksiomatik berkuantor. Kuantor masuk lewat Q1 dan Q2, yang tak bersyarat, dan lewat QR, yang mensyaratkan konstanta sembarang. Contoh naskah, $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$, mengikuti pola lepas, kerjakan, pasang kembali: Q1 di awal, Aksioma 1, 2, 3, 7, 8 dan MP di tengah, QR di akhir. Bila semua langkah ditulis, derivasinya dua puluh empat baris, hanya tiga di antaranya orde pertama. Dan engkau tahu mengapa syarat QR tak bisa dibuang: tanpanya, satu benda yang sudah dikenal akan berbicara atas nama semua. Pilihlah yang tak dipilih siapa pun, sebelum mulai."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Uyang · Manik & Kuantor",
+    "authorHandle": "@uyang_pampang",
+    "authorBio": "Kelas dua belas di Samarinda. Minggu siang menari di lamin Pampang, Minggu pagi bantu Bibi merias. Lagi belajar logika orde pertama, pakai manik.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Tugas logikaku minggu ini satu kalimat yang SEMUA orang tahu benar: kalau setiap penari bermanik dan setiap penari pegang bulu, maka setiap penari bermanik dan pegang bulu. Tapi harus DITURUNKAN dari aksioma. Hasilnya 24 manik di tali Bibi. Utas soal derivasi berkuantor:",
+        "likes": "742",
+        "reposts": "168"
+      },
+      {
+        "index": 2,
+        "text": "1/ Bahan barunya cuma tiga. Q1: kalau semua φ, maka a juga φ. Q2: kalau a φ, maka ada yang φ. Dua-duanya TANPA syarat. Terus QR: dari χ → φ(a) boleh ke χ → ∀x φ(x). Yang ini ADA syaratnya, nanti kubahas.",
+        "formula": "\\text{Q1: } \\forall x\\,\\alpha(x) \\to \\alpha(t) \\qquad \\text{Q2: } \\alpha(t) \\to \\exists x\\,\\alpha(x) \\qquad (t \\text{ term tertutup})",
+        "likes": "389",
+        "reposts": "71",
+        "reply": {
+          "handle": "@jalung_sape",
+          "displayName": "Jalung",
+          "time": "4 jam lalu",
+          "text": "Bibi kasih warna: kuning aksioma penghubung, putih Q1/Q2, hitam MP, merah QR. Merahnya paling sedikit di mangkuk wkwk"
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Mulai dari BELAKANG. Kalimatnya berakhir dengan ∀x (...). Satu-satunya cara masang ∀ di ekor sebuah jika adalah QR. Jadi sebelum itu aku butuh kalimat yang sama tapi tentang SATU penari: θ → (φ(a) ∧ ψ(a)).",
+        "formula": "\\theta \\to (\\varphi(a) \\land \\psi(a)) \\;\\xrightarrow{\\text{QR}}\\; \\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))",
+        "likes": "301",
+        "reposts": "54"
+      },
+      {
+        "index": 4,
+        "text": "3/ Penari yang mana? Aku hampir pakai namaku sendiri. Bibi larang: dia udah nyatat 'Uyang sudah bermanik' pagi itu. Jadi aku pilih Si Anu, penari yang GA PERNAH dicatat apa-apa. Itu syarat QR: a nggak boleh muncul di premis, di bagian depan, maupun di formula yang diangkat.",
+        "likes": "455",
+        "reposts": "97",
+        "reply": {
+          "handle": "@ping_penari",
+          "displayName": "Ping",
+          "time": "3 jam lalu",
+          "text": "Untung kamu nggak pakai namamu. Aku hari itu datang tanpa rompi",
+          "nestedReply": {
+            "handle": "@uyang_pampang",
+            "displayName": "Uyang",
+            "time": "3 jam lalu",
+            "text": "Nah itu dia. Catatan tentang satu anak bukan catatan tentang semua anak."
+          }
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Separuh pertama: θ → ∀x φ(x) itu Aksioma 1, ∀x φ(x) → φ(a) itu Q1, sambung pakai Proposisi Rantai. Separuh kedua sama, tapi daftar Jalung pakai huruf y. GAPAPA. Q1 boleh buat y juga, asal konstantanya tetap a.",
+        "formula": "\\theta \\to \\varphi(a) \\qquad \\theta \\to \\psi(a)",
+        "likes": "276",
+        "reposts": "43"
+      },
+      {
+        "index": 6,
+        "text": "5/ Bagian yang bikin aku macet: naskahnya bilang 'pakai Aksioma 3 dan dua MP'. Ternyata itu RINGKASAN. Bahannya masih diawali θ, jadi harus dibawa pakai rantai + Aksioma 8. Sembilan baris buat satu kata 'dan'",
+        "formula": "\\theta \\to (\\psi(a) \\to \\kappa) \\;\\xrightarrow{\\text{Aks. 8, MP, MP}}\\; \\theta \\to \\kappa",
+        "likes": "512",
+        "reposts": "121"
+      },
+      {
+        "index": 7,
+        "text": "6/ Kenapa syarat QR penting? Jalung iseng: φ(a) → φ(a) kan teorema, terus dia mau QR jadi φ(a) → ∀x φ(x). DITOLAK, karena a muncul di depan. Dan bener aja itu salah: kalau satu penari bermanik, bukan berarti semua bermanik.",
+        "formula": "\\vdash \\varphi(a) \\to \\varphi(a) \\quad \\not\\leadsto \\quad \\varphi(a) \\to \\forall x\\,\\varphi(x) \\qquad (a \\text{ muncul di bagian depan})",
+        "likes": "398",
+        "reposts": "88"
+      },
+      {
+        "index": 8,
+        "text": "7/ Kesimpulan: dari 24 baris, cuma 3 yang 'orde pertama' (dua Q1, satu QR). Sisanya teknik proposisional yang udah kupelajari bulan lalu. Polanya: LEPAS kuantor, KERJAKAN di tengah, PASANG LAGI. Dan pilih Si Anu SEBELUM mulai. Talinya sekarang jadi gelang buat penari paling baru",
+        "formula": "\\vdash (\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))",
+        "likes": "803",
+        "reposts": "190"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari lamin di Pampang.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Turun dari semua ke satu tak perlu izin; naik dari satu ke semua perlu alasan.",
+        "resonance": "Q1, $\\forall x\\,\\alpha(x) \\to \\alpha(t)$, tanpa syarat; QR, dari $\\chi \\to \\alpha(a)$ ke $\\chi \\to \\forall x\\,\\alpha(x)$, dengan syarat."
+      },
+      {
+        "number": "02",
+        "text": "Yang boleh berbicara atas nama semua adalah yang tak pernah dipilih siapa pun.",
+        "resonance": "Konstanta $a$ untuk QR tidak boleh muncul di $\\Gamma$, di bagian depan $\\chi$, maupun di $\\alpha(x)$."
+      },
+      {
+        "number": "03",
+        "text": "Pilih yang sembarang sebelum mulai, bukan setelah selesai.",
+        "resonance": "Syarat QR bergantung pada seluruh premis dan bagian depan, jadi konstanta segar dipilih sebelum baris pertama ditulis."
+      },
+      {
+        "number": "04",
+        "text": "Huruf hanyalah tempat duduk; yang duduk di sana tetap sama.",
+        "resonance": "Variabel terikat bisa diganti: Q1 memakai $x$ di satu baris dan $y$ di baris lain dengan konstanta yang sama, $a$."
+      },
+      {
+        "number": "05",
+        "text": "Bekal yang kau bawa sejak awal harus ikut sampai akhir.",
+        "resonance": "Bagian depan $\\theta$ dibawa ke setiap langkah dengan Aksioma 7 dan 8; itulah sebabnya Aksioma 3 dan dua MP menjadi sembilan baris."
+      },
+      {
+        "number": "06",
+        "text": "Satu catatan tentang seorang anak bukan catatan tentang semua anak.",
+        "resonance": "Tanpa syarat $\\Gamma$, $\\{\\varphi(a)\\} \\vdash \\forall x\\,\\varphi(x)$ akan terturunkan."
+      },
+      {
+        "number": "07",
+        "text": "Kalimat yang sudah menyebut namamu tidak bisa lagi berbicara tentang siapa saja.",
+        "resonance": "Tanpa syarat bagian depan, dari $\\varphi(a) \\to \\varphi(a)$ kita akan mendapat $\\varphi(a) \\to \\forall x\\,\\varphi(x)$."
+      },
+      {
+        "number": "08",
+        "text": "Lepas, kerjakan, pasang kembali: begitulah semua diturunkan dari satu.",
+        "resonance": "Pola derivasi berkuantor: Q1/Q2 di awal, aksioma penghubung dan MP di tengah, QR di akhir."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Rompi, Bulu, dan Si Anu",
+    "subtitle": "Catatan batin seorang perias penari di lamin Pampang, dari pagi ketika keponakannya membuka buku logika sampai malam ketika seutas tali manik diikat menjadi gelang",
+    "paragraphs": [
+      "Sisir dulu, ikat dulu, rompi dulu, jangan sampai talinya terlalu kencang, anak ini napasnya pendek kalau gugup. Uyang di pojok dengan bukunya lagi, mulutnya komat-kamit, setiap penari x, setiap penari y, seperti orang membaca mantra yang tidak ia percayai. Dulu Ibu menghitung padi dengan manik, satu karung satu manik, dan tak pernah ada yang berani bilang hitungannya salah, karena setiap manik ada karungnya. Mungkin itu yang dicari anak ini, manik yang ada karungnya. Kuning, putih, hitam, merah. Merah paling sedikit, memang begitu dari dulu, merah untuk hal-hal yang tak boleh sembarangan. Bulu di tangan kiri anak ini miring, betulkan dulu. Lukisan enggang di dinding itu sudah pudar di bagian paruhnya, harus minta dicat ulang sebelum musim kemarau.",
+      "Dia hampir menulis namanya sendiri, anak itu. Pagi tadi aku sudah tulis di buku, Uyang sudah bermanik, dan ia hampir memakai dirinya untuk bicara tentang semua penari. Aku tahu rasanya. Waktu muda aku juga mengira kalau aku bisa, semua bisa. Lalu ada anak-anak yang lututnya tak sekuat lututku, yang hafalannya tak secepat hafalanku, dan aku belajar bahwa aku bukan siapa saja. Si Anu. Lucu sekali, Si Anu, seperti surat edaran desa. Tapi justru itu, Si Anu tidak punya muka, tidak punya cerita, tidak pernah dicatat, jadi apa pun yang benar tentang dia pasti benar tentang semua. Sembilan manik untuk satu kata dan. Jalung menghitung dengan jarinya seperti anak kecil. Begitulah kerja yang tidak dilihat penonton. Mereka hanya melihat gelangnya.",
+      "Ping datang tanpa rompi, tentu saja Ping, selalu Ping, rambutnya basah, neneknya pasti menahannya sarapan. Peti cadangan di bawah meja, rompi yang manik birunya sudah lepas dua butir, nanti malam kujahit. Dan Uyang memandangi buku catatanku dengan muka orang yang baru selamat dari jurang kecil. Bagus. Biar dia ingat. Catatan tentang satu anak bukan catatan tentang semua anak. Itulah sebabnya aku masih memeriksa, padahal daftar sudah dicentang. Sape' Jalung mulai, pelan, denting yang naik lalu turun lagi. Anak-anak melangkah ke lantai, bulu di kedua tangan. Semua bermanik, semua memegang bulu, kulihat sendiri. Malam nanti tali itu kuikat jadi gelang. Untuk siapa? Untuk siapa saja. Untuk anak berikutnya yang datang malu-malu dan belum hafal satu gerakan pun."
+    ]
+  },
+  "song": {
+    "title": "Siapa Saja",
+    "artist": "Sanggar Sape' Lamin Pampang",
+    "album": "Almanak Derivasi Aksiomatik Orde Pertama · Lagu Kelima",
+    "tempo": "84 BPM · balada sape' petik",
+    "keySignature": "A Minor",
+    "coverImage": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Setiap penari sudah bermanik,",
+          "Maka Si Anu pun ikut bermanik,",
+          "Turun dari semua ke yang satu,",
+          "Manik putih, tak perlu ragu."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Siapa saja, siapa saja,",
+          "Yang tak pernah disebut namanya,",
+          "Apa yang benar tentang dia seorang,",
+          "Benar tentang seluruh lantai yang terbentang."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Daftar Bibi pakai huruf eks,",
+          "Daftar Jalung pakai ye di teks,",
+          "Huruf hanya tempat untuk duduk,",
+          "Penarinya sama, tak perlu dirujuk."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Bagian depan dibawa ke mana-mana,",
+          "Sembilan manik untuk satu kata dan saja,",
+          "Kuning, hitam, kuning, hitam lagi,",
+          "Gelang tak jadi tanpa gerakan sunyi."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jangan pilih dirimu yang sudah dicatat,",
+          "Jangan pilih yang di depan sudah tersurat,",
+          "Manik merah mahal, jarang dipasang,",
+          "Hanya untuk yang sembarang."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Hari ini dia, esok yang lain,", "Gelang dua puluh empat manik di tangan yang ingin."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai balada yang dibuka sape' petik sendirian, dengan pola dua nada yang berulang seperti orang menghitung manik. Bait 1 dinyanyikan pelan dan rendah, hampir berbisik. Pada Reff, suara paduan muda masuk, dan sape' kedua menjawab dengan frasa yang sama tetapi naik satu oktaf, seperti satu suara yang menjadi semua suara. Bait 2 menambah ketukan kayu yang ringan, dan Bait 3 menambah satu pukulan gong kecil setiap empat birama, seperti manik hitam yang jatuh ke tali. Bridge melambat hampir berhenti; satu nada tinggi ditahan lama, seperti manik merah yang dijepit di antara dua jari sebelum dipasang. Outro kembali ke sape' sendirian dan berakhir pada satu dentingan yang dibiarkan bergema di lantai papan."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Lamin di Pampang",
+    "intro": "Duduklah dengan nyaman, bahu turun, napas pelan. Kita akan masuk ke sebuah lamin adat di pinggir Samarinda, merasakan bagaimana satu yang sembarang bisa mewakili semua, dan mengapa yang sudah kita kenal tidak bisa.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Tangga Kayu ke Lantai Papan",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di depan sebuah lamin bertiang kayu di Pampang pada Minggu pagi. Dinding depannya penuh lukisan sulur dan enggang dalam warna hitam, putih, kuning, dan merah. Naiki tangga kayunya perlahan. Rasakan setiap anak tangga di telapak kakimu. Dari ruang belakang terdengar suara sisir, tawa anak-anak, dan denting sape' yang sedang disetem.",
+        "sensoryCue": "Rasakan papan kayu yang hangat di bawah kakimu dan bau minyak rambut yang samar di udara.",
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana menurunkan kalimat tentang semua dari aksioma dan aturan?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Satu Penari Tanpa Nama",
+        "durationSeconds": 35,
+        "prompt": "Masuklah ke ruang belakang. Di depanmu berbaris penari-penari muda dengan rompi bermanik dan seikat bulu di kedua tangan. Pejamkan mata, lalu bayangkan kau menunjuk satu penari. Jangan yang kau kenal, jangan yang paling pandai, jangan yang paling kecil. Buka matamu. Penari yang kau tunjuk tidak punya nama di benakmu. Sebut saja dia Si Anu.",
+        "sensoryCue": "Rasakan bagaimana pikiranmu sengaja tidak memberi Si Anu wajah atau cerita apa pun.",
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/section-sembarang.webp",
+        "conceptAnchor": "Konstanta sembarang $a$: tidak muncul di $\\Gamma$ maupun di bagian depan."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Manik demi Manik",
+        "durationSeconds": 40,
+        "prompt": "Kini lihat nampan rotan di meja. Seorang perias memasang manik satu per satu pada seutas tali. Setiap kali ia memasang, ia mendengar satu alasan: kuning untuk pola jika, putih untuk turun dari semua ke Si Anu, hitam untuk melepas ekor. Ikuti tangannya. Kuning, putih, lalu lima manik yang selalu sama, kuning, hitam, kuning, hitam, hitam. Tarik napas di setiap manik, hembuskan di manik berikutnya.",
+        "sensoryCue": "Dengarkan bunyi kecil manik yang berdetak pelan saat menyentuh manik sebelumnya.",
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/section-manik.webp",
+        "conceptAnchor": "Derivasi: Q1 memberi $\\forall x\\,\\varphi(x) \\to \\varphi(a)$, Proposisi Rantai menyambung implikasi."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Lantai yang Membentang",
+        "durationSeconds": 40,
+        "prompt": "Perias itu kini memegang sebutir manik merah. Ia memeriksa: apakah Si Anu pernah disebut dalam catatan? Tidak. Apakah ia disebut di awal kalimat? Tidak. Manik merah dipasang. Sekarang lihat ke arah lantai papan. Bayangkan lantai itu memanjang, melewati tiang-tiang, melewati halaman, menjadi dataran yang tak berujung, penuh penari yang semuanya bermanik dan memegang bulu, tak satu pun ditandai.",
+        "sensoryCue": "Rasakan ruang di sekelilingmu melebar, dan napasmu ikut melebar bersamanya.",
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/section-dataran.webp",
+        "conceptAnchor": "QR: dari $\\theta \\to (\\varphi(a) \\land \\psi(a))$ ke $\\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Gelang untuk Siapa Saja",
+        "durationSeconds": 40,
+        "prompt": "Dataran itu perlahan kembali menjadi lantai papan biasa. Perias mengikat kedua ujung tali menjadi gelang dan memasangkannya di pergelangan seorang anak yang baru pertama kali datang. Manik merahnya berkilau sebentar. Bawalah pulang satu kalimat: yang benar tentang siapa saja, benar tentang semuanya. Lalu tarik napas panjang, dan buka matamu perlahan.",
+        "sensoryCue": "Rasakan sesuatu yang ringan melingkar di pergelangan tanganmu, lalu biarkan rasa itu memudar.",
+        "image": "/images/derivasi-berkuantor-aksiomatik-orde-pertama/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Teorema: $\\vdash (\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul ketika mulai menyusun derivasi aksiomatik dengan kuantor: dari bahan baru di sistem ini, cara bekerja mundur dari QR, dan langkah-langkah yang diringkas naskah, sampai syarat konstanta, jebakan, variabel terikat, kuantor eksistensial, dan apa yang menunggu di topik berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dilatih di topik ini?",
+        "answer": "Menyusun derivasi aksiomatik yang memakai kuantor. Naskah memberi satu contoh: derivasi $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$ dari aksioma, dengan Q1, Proposisi Rantai, Aksioma 3, dan QR. Sesudah topik ini kamu bisa menurunkan formula berkuantor dengan pola lepas, kerjakan, pasang kembali, dan memeriksa syarat QR.",
+        "formula": "(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa yang baru dibanding derivasi aksiomatik proposisional?",
+        "answer": "Dua aksioma dan satu aturan. Aksioma Q1, $\\forall x\\,\\alpha(x) \\to \\alpha(t)$, dan Q2, $\\alpha(t) \\to \\exists x\\,\\alpha(x)$, untuk term tertutup $t$. Aturan QR mengubah $\\chi \\to \\alpha(a)$ menjadi $\\chi \\to \\forall x\\,\\alpha(x)$, atau $\\alpha(a) \\to \\chi$ menjadi $\\exists x\\,\\alpha(x) \\to \\chi$, bila $a$ tidak muncul di $\\Gamma$ maupun di $\\chi$. Empat belas skema penghubung dan MP tetap ada, kini diisi formula orde pertama.",
+        "formula": "\\dfrac{\\chi \\to \\alpha(a)}{\\chi \\to \\forall x\\,\\alpha(x)}\\;\\text{QR} \\qquad \\dfrac{\\alpha(a) \\to \\chi}{\\exists x\\,\\alpha(x) \\to \\chi}\\;\\text{QR} \\qquad a \\text{ tidak muncul di } \\Gamma \\text{ maupun di } \\chi"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa langkah terakhir derivasi contoh pasti QR?",
+        "answer": "Karena ekor sasaran berkuantor universal, $\\forall x\\,(\\varphi(x) \\land \\psi(x))$, dan sasaran bukan instans aksioma. Satu-satunya cara langsung memasang $\\forall$ di ekor sebuah implikasi adalah QR bentuk pertama. Maka kita butuh $\\theta \\to (\\varphi(a) \\land \\psi(a))$ lebih dulu."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu term tertutup, dan mengapa Q1 memintanya?",
+        "answer": "Term tanpa variabel: sebuah konstanta, atau fungsi yang diterapkan pada term tertutup, misalnya $a$ atau $f(a)$. Term tertutup selalu menunjuk satu benda tertentu di setiap struktur. Dengan term tertutup, mengganti $x$ di $\\alpha(x)$ tak pernah membuat variabel tertangkap kuantor."
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Berapa baris derivasi contoh bila semua langkah ditulis?",
+        "answer": "Dua puluh empat: tujuh baris untuk $\\theta \\to \\varphi(a)$, tujuh untuk $\\theta \\to \\psi(a)$, sembilan untuk menggabungkan keduanya, dan satu baris QR. Naskah meringkasnya dengan merujuk Proposisi Rantai dan menyebut Aksioma 3 serta dua MP."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\varphi(a)$ bila $\\varphi(x)$ adalah formula?",
+        "answer": "Hasil mengganti setiap kemunculan bebas $x$ di $\\varphi(x)$ dengan $a$; dengan notasi substitusi, $\\varphi[a/x]$. Jadi bila $\\varphi(x)$ berarti \"$x$ bermanik\", $\\varphi(a)$ berarti \"$a$ bermanik\".",
+        "formula": "\\varphi(a) = \\varphi[a/x]"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa yang disingkat $\\theta$ dan $\\kappa$ di topik ini?",
+        "answer": "$\\theta$ menyingkat bagian depan sasaran, $\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)$. $\\kappa$ menyingkat $\\varphi(a) \\land \\psi(a)$. Keduanya singkatan kita sendiri supaya baris-baris derivasi muat dibaca; naskah menulis formulanya utuh.",
+        "formula": "\\theta := \\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y), \\qquad \\kappa := \\varphi(a) \\land \\psi(a)"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa skema kuantor ditulis dengan $\\alpha$ dan $\\chi$, bukan $\\varphi$ dan $\\psi$?",
+        "answer": "Supaya tidak tertukar dengan $\\varphi$ dan $\\psi$ di contoh. Naskah menulis Q1 sebagai $\\forall x\\,\\psi \\to \\psi(t)$ dan QR dengan $\\psi \\to \\varphi(a)$. Bila huruf yang sama dipakai untuk skema dan untuk contoh, membaca \"QR dengan $\\psi := \\theta$\" menjadi membingungkan."
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana instans Q1 untuk variabel $y$ ditulis?",
+        "answer": "$\\forall y\\,\\psi(y) \\to \\psi(a)$. Q1 berlaku untuk variabel apa pun: $\\alpha(y) := \\psi(y)$, $t := a$. Rumusan skema dengan $x$ hanya contoh huruf.",
+        "formula": "\\forall y\\,\\psi(y) \\to \\psi(a)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah konstanta $a$ dipilih setelah derivasi selesai?",
+        "answer": "Sebaiknya tidak. Syarat QR bergantung pada $\\Gamma$ dan bagian depan $\\chi$, jadi $a$ harus dipilih sejak awal sebagai konstanta yang tidak muncul di sana. Bila di akhir ternyata $a$ melanggar syarat, seluruh derivasi harus ditulis ulang dengan konstanta lain."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Mengapa tidak boleh memakai konstanta berbeda untuk kedua separuh?",
+        "answer": "Karena hasilnya $\\theta \\to (\\varphi(a) \\land \\psi(b))$, yang tidak berbentuk $\\alpha(a)$ untuk $\\alpha(x) = \\varphi(x) \\land \\psi(x)$. QR tidak bisa mengangkatnya menjadi $\\forall x\\,(\\varphi(x) \\land \\psi(x))$. Q1 boleh memakai term apa saja, jadi pakailah $a$ di kedua separuh."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bukankah Aksioma 3 dan dua MP langsung memberi $\\varphi(a) \\land \\psi(a)$?",
+        "answer": "Hanya bila $\\varphi(a)$ dan $\\psi(a)$ sudah ada sendirian. Kita hanya punya $\\theta \\to \\varphi(a)$ dan $\\theta \\to \\psi(a)$. MP tidak bisa melepas ekor $\\varphi(a) \\to (\\psi(a) \\to \\kappa)$ memakai $\\theta \\to \\varphi(a)$. Kalimat naskah adalah ringkasan; rinciannya memakai rantai dan Aksioma 8.",
+        "formula": "\\begin{array}{rll} 15. & \\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))) & \\text{Aks. } 3 \\\\ 16. & (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) \\to (\\theta \\to (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))))) & \\text{Aks. } 7 \\\\ 17. & \\theta \\to (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) & \\text{MP } 15, 16 \\\\ 18. & (\\theta \\to (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))))) \\to {} & \\\\ & \\qquad ((\\theta \\to \\varphi(a)) \\to (\\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))))) & \\text{Aks. } 8 \\\\ 19. & (\\theta \\to \\varphi(a)) \\to (\\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) & \\text{MP } 17, 18 \\\\ 20. & \\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))) & \\text{MP } 7, 19 \\\\ 21. & (\\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) \\to ((\\theta \\to \\psi(a)) \\to (\\theta \\to (\\varphi(a) \\land \\psi(a)))) & \\text{Aks. } 8 \\\\ 22. & (\\theta \\to \\psi(a)) \\to (\\theta \\to (\\varphi(a) \\land \\psi(a))) & \\text{MP } 20, 21 \\\\ 23. & \\theta \\to (\\varphi(a) \\land \\psi(a)) & \\text{MP } 14, 22 \\end{array}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apa salahnya mengangkat $\\varphi(a) \\to \\varphi(a)$ menjadi $\\varphi(a) \\to \\forall x\\,\\varphi(x)$?",
+        "answer": "$a$ muncul di bagian depan, jadi syarat QR dilanggar. Dan hasilnya memang tidak valid: di struktur dengan domain $\\{1, 2\\}$, $a$ ditafsirkan $1$, dan $\\varphi(x)$ berarti \"$x$ sama dengan $1$\", bagian depan benar dan ekor salah.",
+        "formula": "\\vdash \\varphi(a) \\to \\varphi(a) \\quad \\not\\leadsto \\quad \\varphi(a) \\to \\forall x\\,\\varphi(x) \\qquad (a \\text{ muncul di bagian depan})"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Bila $a$ tidak muncul di bagian depan, apakah QR selalu boleh?",
+        "answer": "Tidak; $a$ juga tak boleh muncul di $\\Gamma$. Dari premis $\\varphi(a)$, Aksioma 7 dan MP memberi $\\top \\to \\varphi(a)$, yang bagian depannya bebas dari $a$. Tanpa syarat $\\Gamma$, QR lalu Aksioma 11 dan MP akan memberi $\\forall x\\,\\varphi(x)$ dari satu kabar tentang $a$.",
+        "formula": "\\{\\varphi(a)\\} \\vdash \\top \\to \\varphi(a) \\quad \\not\\leadsto \\quad \\top \\to \\forall x\\,\\varphi(x) \\qquad (a \\text{ muncul di } \\Gamma)"
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Apa peran Si Anu dalam kisah lamin Pampang?",
+        "answer": "Si Anu adalah konstanta sembarang $a$: penari yang tak pernah dicatat apa pun, tidak di buku catatan Ibu Lusang ($\\Gamma$) dan tidak di kedua daftar ($\\theta$). Karena tak ada yang istimewa tentang Si Anu, apa yang terbukti tentang Si Anu berlaku untuk penari mana saja. Uyang sendiri tak boleh menjadi Si Anu karena sudah ada catatan \"Uyang sudah bermanik\"."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Apa arti empat warna manik?",
+        "answer": "Setiap manik adalah satu baris derivasi, dan warnanya alasannya: kuning untuk Aksioma 1–14, putih untuk Q1 dan Q2, hitam untuk MP, merah untuk QR. Tali dua puluh empat manik berisi sepuluh kuning, dua putih, sebelas hitam, dan satu merah, sama dengan susunan derivasi utuh."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana QR bentuk kedua dipakai?",
+        "answer": "Dari $\\alpha(a) \\to \\chi$ ke $\\exists x\\,\\alpha(x) \\to \\chi$, bila $a$ tidak muncul di $\\Gamma$ maupun di $\\chi$. Contoh: dari $\\varphi(a) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x))$, yang didapat dari Aksioma 4, Q2, dan rantai, QR memberi $\\exists x\\,\\varphi(x) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x))$.",
+        "formula": "\\begin{array}{rll} 1. & \\varphi(a) \\to (\\varphi(a) \\lor \\psi(a)) & \\text{Aks. } 4 \\\\ 2. & (\\varphi(a) \\lor \\psi(a)) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x)) & \\text{Q2} \\\\ 3\\text{–}7. & \\varphi(a) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x)) & \\text{rantai (Aks. 7, 8, MP)} \\\\ 8. & \\exists x\\,\\varphi(x) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x)) & \\text{QR } 7 \\end{array}"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apa hubungan QR dengan aturan deduksi alami?",
+        "answer": "QR bentuk pertama sejalan dengan $\\forall\\mathrm{Intro}$, dan bentuk keduanya dengan $\\exists\\mathrm{Elim}$; syarat konstantanya sejalan dengan syarat variabel eigen. Q1 sejalan dengan $\\forall\\mathrm{Elim}$, Q2 dengan $\\exists\\mathrm{Intro}$. Bedanya, sistem aksiomatik tak punya andaian yang digugurkan, jadi QR bekerja di dalam implikasi, dan \"yang diandaikan\" tercatat di bagian depan $\\chi$."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Mengapa derivasi aksiomatik berkuantor begitu panjang?",
+        "answer": "Karena setiap langkah di bawah bagian depan $\\theta$ harus dibayar dengan Aksioma 7, Aksioma 8, dan MP. Dari dua puluh empat baris contoh, dua puluh satu adalah pekerjaan proposisional seperti itu. Teorema Deduksi, beberapa topik lagi, menghemat banyak baris dengan membolehkan kita memakai $\\theta$ sebagai premis lalu memindahkannya ke bagian depan."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang menunggu sesudah topik ini?",
+        "answer": "Gagasan Teori Bukti untuk sistem ini, Teorema Deduksi, lalu Teorema Deduksi dengan Kuantor, yang memeriksa bagaimana syarat QR berinteraksi dengan memindahkan premis ke bagian depan. Di akhir bab, topik Kesehatan membuktikan bahwa setiap formula yang terturunkan valid, dan bagian penting buktinya adalah memeriksa QR dengan syaratnya."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang derivasi berkuantor dalam sistem aksiomatik: satu contoh, derivasi $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$ dengan Aksioma 1, 2, 3, Q1, Proposisi Rantai, MP, dan QR. Huruf formula $\\varphi, \\psi$ mengikuti tampilan baku naskah Open Logic. Karena naskah bagian ini sangat ringkas, kami menyertakan rujukan dari bagian sebelumnya (aksioma dan aturan kuantor, Proposisi Rantai), lalu catatan tambahan yang ditandai: cara bekerja mundur, pemilihan konstanta, rincian langkah yang diringkas, derivasi utuh dua puluh empat baris, mengapa syarat QR diperlukan, variabel terikat, semantik, QR bentuk kedua, latihan dengan jawaban, sejarah, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Derivasi dengan Kuantor",
+        "body": "Bagian naskah ini hanya berisi satu contoh. Ia memperlihatkan bagaimana aksioma dan aturan kuantor bekerja bersama aksioma penghubung, modus ponens, dan Proposisi Rantai dari contoh-contoh sebelumnya. Rujukan \"Aks. 1\", \"Aks. 2\", \"Aks. 3\" mengikuti penomoran empat belas skema aksioma penghubung; \"Q1\" adalah aksioma kuantor yang pertama."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: (∀x φ(x) ∧ ∀y ψ(y)) → ∀x (φ(x) ∧ ψ(x))",
+        "body": "Mari kita berikan derivasi untuk $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$.\nPertama, perhatikan bahwa $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,\\varphi(x)$ adalah instans Aksioma 1, dan $\\forall x\\,\\varphi(x) \\to \\varphi(a)$ adalah instans Q1. Jadi, menurut Proposisi Rantai, kita tahu bahwa $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\varphi(a)$ terturunkan.\nDemikian juga, karena $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall y\\,\\psi(y)$ dan $\\forall y\\,\\psi(y) \\to \\psi(a)$ berturut-turut adalah instans Aksioma 2 dan Q1, maka $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\psi(a)$ terturunkan menurut Proposisi Rantai.\nDengan memakai sebuah instans Aksioma 3 yang sesuai dan dua kali MP, kita melihat bahwa $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to (\\varphi(a) \\land \\psi(a))$ terturunkan.\nSekarang kita bisa menerapkan QR untuk memperoleh $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$.",
+        "formula": "\\begin{array}{rll} & \\theta \\to \\forall x\\,\\varphi(x) & \\text{Aks. } 1 \\\\ & \\forall x\\,\\varphi(x) \\to \\varphi(a) & \\text{Q1} \\\\ \\Rightarrow & \\theta \\to \\varphi(a) & \\text{Proposisi Rantai} \\\\ & \\theta \\to \\forall y\\,\\psi(y) & \\text{Aks. } 2 \\\\ & \\forall y\\,\\psi(y) \\to \\psi(a) & \\text{Q1} \\\\ \\Rightarrow & \\theta \\to \\psi(a) & \\text{Proposisi Rantai} \\\\ \\Rightarrow & \\theta \\to (\\varphi(a) \\land \\psi(a)) & \\text{Aks. } 3, \\text{ dua kali MP} \\\\ \\Rightarrow & \\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x)) & \\text{QR} \\end{array}"
+      },
+      {
+        "kind": "defn",
+        "title": "Rujukan: Aksioma untuk Kuantor",
+        "tag": "dari bagian sebelumnya",
+        "body": "Dari bagian Aksioma dan Aturan untuk Kuantor. Aksioma yang mengatur kuantor adalah semua instans dari $\\forall x\\,\\psi \\to \\psi(t)$ (Q1) dan $\\psi(t) \\to \\exists x\\,\\psi$ (Q2), untuk term tertutup $t$ apa pun. Di topik ini kami menulisnya dengan huruf $\\alpha$: $\\forall x\\,\\alpha(x) \\to \\alpha(t)$ dan $\\alpha(t) \\to \\exists x\\,\\alpha(x)$.",
+        "formula": "\\text{Q1: } \\forall x\\,\\alpha(x) \\to \\alpha(t) \\qquad \\text{Q2: } \\alpha(t) \\to \\exists x\\,\\alpha(x) \\qquad (t \\text{ term tertutup})"
+      },
+      {
+        "kind": "defn",
+        "title": "Rujukan: Aturan untuk Kuantor (QR)",
+        "tag": "dari bagian sebelumnya",
+        "body": "Dari bagian yang sama. Pertama: bila $\\psi \\to \\varphi(a)$ sudah muncul di derivasi dan $a$ tidak muncul di $\\Gamma$, di $\\psi$, maupun di $\\varphi(x)$, maka $\\psi \\to \\forall x\\,\\varphi(x)$ adalah langkah inferensi yang benar. Kedua: bila $\\varphi(a) \\to \\psi$ sudah muncul di derivasi dan $a$ tidak muncul di $\\Gamma$, di $\\psi$, maupun di $\\varphi(x)$, maka $\\exists x\\,\\varphi(x) \\to \\psi$ adalah langkah inferensi yang benar. Keduanya disingkat QR. Di topik ini kami menulis $\\chi$ untuk $\\psi$ dan $\\alpha$ untuk $\\varphi$. Syarat tentang $\\varphi(x)$ tidak ditulis secara eksplisit di naskah, tetapi diperlukan agar aturan sehat.",
+        "formula": "\\dfrac{\\chi \\to \\alpha(a)}{\\chi \\to \\forall x\\,\\alpha(x)}\\;\\text{QR} \\qquad \\dfrac{\\alpha(a) \\to \\chi}{\\exists x\\,\\alpha(x) \\to \\chi}\\;\\text{QR} \\qquad a \\text{ tidak muncul di } \\Gamma \\text{ maupun di } \\chi"
+      },
+      {
+        "kind": "prop",
+        "title": "Rujukan: Proposisi Rantai",
+        "tag": "dari bagian sebelumnya",
+        "body": "Dari bagian Contoh-Contoh Derivasi. Jika $\\Gamma \\vdash \\varphi \\to \\psi$ dan $\\Gamma \\vdash \\psi \\to \\chi$, maka $\\Gamma \\vdash \\varphi \\to \\chi$. Bukti: sambungkan derivasi $\\varphi \\to \\psi$ dan derivasi $\\psi \\to \\chi$ dari $\\Gamma$, lalu tambahkan lima baris: $(\\psi \\to \\chi) \\to (\\varphi \\to (\\psi \\to \\chi))$ (Aksioma 7), $\\varphi \\to (\\psi \\to \\chi)$ (MP), $(\\varphi \\to (\\psi \\to \\chi)) \\to ((\\varphi \\to \\psi) \\to (\\varphi \\to \\chi))$ (Aksioma 8), $(\\varphi \\to \\psi) \\to (\\varphi \\to \\chi)$ (MP), dan $\\varphi \\to \\chi$ (MP), dengan rujukan diarahkan ke baris terakhir kedua derivasi.",
+        "formula": "\\Gamma \\vdash \\varphi \\to \\psi \\;\\text{ dan }\\; \\Gamma \\vdash \\psi \\to \\chi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi \\to \\chi"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Membaca φ(x), φ(a), dan θ",
+        "tag": "novice",
+        "body": "Catatan di luar naskah. $\\varphi(x)$ adalah formula dengan variabel bebas $x$, dan $\\psi(y)$ formula dengan variabel bebas $y$. Tulisan $\\varphi(a)$ berarti hasil mengganti kemunculan bebas $x$ dengan konstanta $a$, dan $\\psi(a)$ hasil mengganti kemunculan bebas $y$ dengan $a$. Kami menyingkat $\\theta := \\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)$ dan $\\kappa := \\varphi(a) \\land \\psi(a)$. Kami juga mengandaikan $a$ tidak muncul di $\\varphi(x)$ maupun $\\psi(y)$; naskah tidak menyebutnya, tetapi QR di langkah terakhir membutuhkannya.",
+        "formula": "\\theta \\;:=\\; \\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y), \\qquad \\kappa := \\varphi(a) \\land \\psi(a)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Bekerja Mundur dari QR",
+        "tag": "novice",
+        "body": "Catatan di luar naskah. Sasaran bukan instans aksioma, dan ekornya berkuantor universal. Formula $\\theta \\to \\forall x\\,\\alpha(x)$ paling langsung diperoleh dengan QR dari $\\theta \\to \\alpha(a)$, jadi naskah menyusun derivasinya mundur: pertama $\\theta \\to \\varphi(a)$ dan $\\theta \\to \\psi(a)$, lalu penggabungan, lalu QR. Konstanta $a$ harus dipilih sebelum mulai, sebagai konstanta yang tidak muncul di $\\theta$ (dan, bila ada premis, di $\\Gamma$).",
+        "formula": "\\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x)) \\;\\xleftarrow{\\text{QR}}\\; \\theta \\to \\kappa \\;\\leftarrow\\; \\theta \\to \\varphi(a), \\;\\; \\theta \\to \\psi(a)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Aksioma 3 dan Dua MP, Dibaca Rinci",
+        "tag": "novice",
+        "body": "Catatan di luar naskah. Instans Aksioma 3 yang sesuai adalah $\\varphi(a) \\to (\\psi(a) \\to \\kappa)$. Dua MP tak bisa langsung melepas ekornya, karena yang kita punya adalah $\\theta \\to \\varphi(a)$ dan $\\theta \\to \\psi(a)$, bukan $\\varphi(a)$ dan $\\psi(a)$ sendirian. Tafsiran yang setia: sambungkan $\\theta \\to \\varphi(a)$ dengan instans Aksioma 3 lewat Proposisi Rantai, sehingga didapat $\\theta \\to (\\psi(a) \\to \\kappa)$; lalu pakai instans Aksioma 8, $(\\theta \\to (\\psi(a) \\to \\kappa)) \\to ((\\theta \\to \\psi(a)) \\to (\\theta \\to \\kappa))$. Dua MP yang disebut naskah melepas ekor Aksioma 8 ini. Total sembilan baris.",
+        "formula": "\\begin{array}{rll} 15. & \\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))) & \\text{Aks. } 3 \\\\ 16. & (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) \\to (\\theta \\to (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))))) & \\text{Aks. } 7 \\\\ 17. & \\theta \\to (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) & \\text{MP } 15, 16 \\\\ 18. & (\\theta \\to (\\varphi(a) \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))))) \\to {} & \\\\ & \\qquad ((\\theta \\to \\varphi(a)) \\to (\\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))))) & \\text{Aks. } 8 \\\\ 19. & (\\theta \\to \\varphi(a)) \\to (\\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) & \\text{MP } 17, 18 \\\\ 20. & \\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a))) & \\text{MP } 7, 19 \\\\ 21. & (\\theta \\to (\\psi(a) \\to (\\varphi(a) \\land \\psi(a)))) \\to ((\\theta \\to \\psi(a)) \\to (\\theta \\to (\\varphi(a) \\land \\psi(a)))) & \\text{Aks. } 8 \\\\ 22. & (\\theta \\to \\psi(a)) \\to (\\theta \\to (\\varphi(a) \\land \\psi(a))) & \\text{MP } 20, 21 \\\\ 23. & \\theta \\to (\\varphi(a) \\land \\psi(a)) & \\text{MP } 14, 22 \\end{array}"
+      },
+      {
+        "kind": "ex",
+        "title": "Pengayaan: Derivasi Utuh Dua Puluh Empat Baris",
+        "body": "Derivasi lengkap di luar naskah, dengan semua langkah yang diringkas ditulis. Baris 1–7: $\\theta \\to \\varphi(a)$. Baris 8–14: $\\theta \\to \\psi(a)$. Baris 15–23: penggabungan. Baris 24: QR. Hanya baris 2, 9 (Q1), dan 24 (QR) yang memakai bahan orde pertama; selebihnya aksioma penghubung dan MP.",
+        "formula": "\\begin{array}{rll} 1. & \\theta \\to \\forall x\\,\\varphi(x) & \\text{Aks. } 1 \\\\ 2. & \\forall x\\,\\varphi(x) \\to \\varphi(a) & \\text{Q1} \\\\ 3. & (\\forall x\\,\\varphi(x) \\to \\varphi(a)) \\to (\\theta \\to (\\forall x\\,\\varphi(x) \\to \\varphi(a))) & \\text{Aks. } 7 \\\\ 4. & \\theta \\to (\\forall x\\,\\varphi(x) \\to \\varphi(a)) & \\text{MP } 2, 3 \\\\ 5. & (\\theta \\to (\\forall x\\,\\varphi(x) \\to \\varphi(a))) \\to ((\\theta \\to \\forall x\\,\\varphi(x)) \\to (\\theta \\to \\varphi(a))) & \\text{Aks. } 8 \\\\ 6. & (\\theta \\to \\forall x\\,\\varphi(x)) \\to (\\theta \\to \\varphi(a)) & \\text{MP } 4, 5 \\\\ 7. & \\theta \\to \\varphi(a) & \\text{MP } 1, 6 \\\\ 8. & \\theta \\to \\forall y\\,\\psi(y) & \\text{Aks. } 2 \\\\ 9. & \\forall y\\,\\psi(y) \\to \\psi(a) & \\text{Q1} \\\\ 10. & (\\forall y\\,\\psi(y) \\to \\psi(a)) \\to (\\theta \\to (\\forall y\\,\\psi(y) \\to \\psi(a))) & \\text{Aks. } 7 \\\\ 11. & \\theta \\to (\\forall y\\,\\psi(y) \\to \\psi(a)) & \\text{MP } 9, 10 \\\\ 12. & (\\theta \\to (\\forall y\\,\\psi(y) \\to \\psi(a))) \\to ((\\theta \\to \\forall y\\,\\psi(y)) \\to (\\theta \\to \\psi(a))) & \\text{Aks. } 8 \\\\ 13. & (\\theta \\to \\forall y\\,\\psi(y)) \\to (\\theta \\to \\psi(a)) & \\text{MP } 11, 12 \\\\ 14. & \\theta \\to \\psi(a) & \\text{MP } 8, 13 \\\\ 15. & \\varphi(a) \\to (\\psi(a) \\to \\kappa) & \\text{Aks. } 3 \\\\ 16. & (\\varphi(a) \\to (\\psi(a) \\to \\kappa)) \\to (\\theta \\to (\\varphi(a) \\to (\\psi(a) \\to \\kappa))) & \\text{Aks. } 7 \\\\ 17. & \\theta \\to (\\varphi(a) \\to (\\psi(a) \\to \\kappa)) & \\text{MP } 15, 16 \\\\ 18. & (\\theta \\to (\\varphi(a) \\to (\\psi(a) \\to \\kappa))) \\to ((\\theta \\to \\varphi(a)) \\to (\\theta \\to (\\psi(a) \\to \\kappa))) & \\text{Aks. } 8 \\\\ 19. & (\\theta \\to \\varphi(a)) \\to (\\theta \\to (\\psi(a) \\to \\kappa)) & \\text{MP } 17, 18 \\\\ 20. & \\theta \\to (\\psi(a) \\to \\kappa) & \\text{MP } 7, 19 \\\\ 21. & (\\theta \\to (\\psi(a) \\to \\kappa)) \\to ((\\theta \\to \\psi(a)) \\to (\\theta \\to \\kappa)) & \\text{Aks. } 8 \\\\ 22. & (\\theta \\to \\psi(a)) \\to (\\theta \\to \\kappa) & \\text{MP } 20, 21 \\\\ 23. & \\theta \\to \\kappa & \\text{MP } 14, 22 \\\\ 24. & \\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x)) & \\text{QR } 23 \\end{array} \\qquad \\kappa := \\varphi(a) \\land \\psi(a)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Memeriksa Syarat QR di Baris 24",
+        "tag": "novice",
+        "body": "Catatan di luar naskah. Baris 23 berbentuk $\\chi \\to \\alpha(a)$ dengan $\\chi := \\theta$ dan $\\alpha(x) := \\varphi(x) \\land \\psi(x)$. Syarat pertama: $a$ tidak muncul di $\\Gamma$; derivasinya dari himpunan kosong. Syarat kedua: $a$ tidak muncul di $\\chi = \\theta$; dipenuhi karena $a$ dipilih tidak muncul di $\\varphi(x)$ maupun $\\psi(y)$. Maka baris 24 sah, dan $\\vdash \\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$.",
+        "formula": "\\begin{array}{rll} 23. & \\theta \\to (\\varphi(a) \\land \\psi(a)) & \\text{MP } 14, 22 \\\\ 24. & \\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x)) & \\text{QR } 23 \\end{array} \\qquad a \\notin \\Gamma = \\varnothing, \\quad a \\text{ tidak muncul di } \\theta"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Bila a Muncul di Bagian Depan",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. $\\varphi(a) \\to \\varphi(a)$ adalah teorema (lima baris dari Aksioma 7 dan 8). Bila QR tak mensyaratkan apa pun tentang bagian depan, kita boleh menulis $\\varphi(a) \\to \\forall x\\,\\varphi(x)$. Formula itu tidak valid: di struktur dengan domain $\\{1, 2\\}$, $a$ ditafsirkan $1$, dan $\\varphi(x)$ berarti \"$x$ sama dengan $1$\", bagian depannya benar dan ekornya salah. Karena sistemnya sehat (topik Kesehatan), formula itu memang tak boleh terturunkan.",
+        "formula": "\\vdash \\varphi(a) \\to \\varphi(a) \\quad \\not\\leadsto \\quad \\varphi(a) \\to \\forall x\\,\\varphi(x) \\qquad (a \\text{ muncul di bagian depan})"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Bila a Muncul di Γ",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Dengan $\\Gamma = \\{\\varphi(a)\\}$: baris 1, $\\varphi(a)$ (premis); baris 2, $\\varphi(a) \\to (\\top \\to \\varphi(a))$ (Aksioma 7); baris 3, $\\top \\to \\varphi(a)$ (MP). Bagian depan $\\top$ tidak memuat $a$. Tanpa syarat $\\Gamma$, QR memberi $\\top \\to \\forall x\\,\\varphi(x)$, dan dengan $\\top$ (Aksioma 11) serta MP, $\\forall x\\,\\varphi(x)$. Jadi $\\{\\varphi(a)\\} \\vdash \\forall x\\,\\varphi(x)$, padahal struktur yang sama dengan pengayaan sebelumnya memenuhi premis dan tidak memenuhi kesimpulan.",
+        "formula": "\\{\\varphi(a)\\} \\vdash \\top \\to \\varphi(a) \\quad \\not\\leadsto \\quad \\top \\to \\forall x\\,\\varphi(x) \\qquad (a \\text{ muncul di } \\Gamma)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Variabel x dan y",
+        "tag": "novice",
+        "body": "Catatan di luar naskah. Sasaran memakai $x$ dan $y$. Q1 dipakai untuk $x$ di baris 2 dan untuk $y$ di baris 9, keduanya dengan konstanta $a$. Sesudahnya tak ada variabel bebas di baris-baris tengah. QR memasang variabel $x$ di baris 24; variabel lain yang belum muncul di $\\kappa$ juga boleh, dan hasilnya hanya berbeda nama variabel terikat.",
+        "formula": "\\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x)) \\quad\\text{atau}\\quad \\theta \\to \\forall z\\,(\\varphi(z) \\land \\psi(z))"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Sasaran Valid",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Bila $\\mathfrak{M} \\vDash \\theta$, setiap anggota $|\\mathfrak{M}|$ memenuhi $\\varphi(x)$ dan setiap anggota memenuhi $\\psi(y)$, jadi setiap anggota memenuhi $\\varphi(x) \\land \\psi(x)$, dan $\\mathfrak{M} \\vDash \\forall x\\,(\\varphi(x) \\land \\psi(x))$. Derivasi kita meniru penalaran semantik ini: \"anggota sembarang\" di semantik menjadi konstanta sembarang $a$ di derivasi.",
+        "formula": "\\mathfrak{M} \\vDash \\theta \\;\\Longrightarrow\\; \\mathfrak{M} \\vDash \\forall x\\,(\\varphi(x) \\land \\psi(x))"
+      },
+      {
+        "kind": "ex",
+        "title": "Pengayaan: QR Bentuk Kedua",
+        "body": "Contoh di luar naskah: $\\vdash \\exists x\\,\\varphi(x) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x))$. Baris 1, $\\varphi(a) \\to (\\varphi(a) \\lor \\psi(a))$, instans Aksioma 4. Baris 2, $(\\varphi(a) \\lor \\psi(a)) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x))$, instans Q2. Baris 3–7, Proposisi Rantai, memberi $\\varphi(a) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x))$. Baris 8, QR bentuk kedua: $a$ tidak muncul di $\\Gamma = \\varnothing$ maupun di ekor $\\exists x\\,(\\varphi(x) \\lor \\psi(x))$.",
+        "formula": "\\begin{array}{rll} 1. & \\varphi(a) \\to (\\varphi(a) \\lor \\psi(a)) & \\text{Aks. } 4 \\\\ 2. & (\\varphi(a) \\lor \\psi(a)) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x)) & \\text{Q2} \\\\ 3\\text{–}7. & \\varphi(a) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x)) & \\text{rantai (Aks. 7, 8, MP)} \\\\ 8. & \\exists x\\,\\varphi(x) \\to \\exists x\\,(\\varphi(x) \\lor \\psi(x)) & \\text{QR } 7 \\end{array}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: ∀x φ(x) → ∃x φ(x)",
+        "body": "Latihan di luar naskah. Tunjukkan $\\vdash \\forall x\\,\\varphi(x) \\to \\exists x\\,\\varphi(x)$. Jawaban: Q1 memberi $\\forall x\\,\\varphi(x) \\to \\varphi(a)$ dan Q2 memberi $\\varphi(a) \\to \\exists x\\,\\varphi(x)$; lima baris rantai menyambungnya. QR tak diperlukan, jadi $a$ boleh konstanta apa saja. Derivasi ini memakai bahwa bahasa kita punya setidaknya satu term tertutup; sejalan dengan itu, domain setiap struktur tak kosong.",
+        "formula": "\\begin{array}{rll} 1. & \\forall x\\,\\varphi(x) \\to \\varphi(a) & \\text{Q1} \\\\ 2. & \\varphi(a) \\to \\exists x\\,\\varphi(x) & \\text{Q2} \\\\ 3. & (\\varphi(a) \\to \\exists x\\,\\varphi(x)) \\to (\\forall x\\,\\varphi(x) \\to (\\varphi(a) \\to \\exists x\\,\\varphi(x))) & \\text{Aks. } 7 \\\\ 4. & \\forall x\\,\\varphi(x) \\to (\\varphi(a) \\to \\exists x\\,\\varphi(x)) & \\text{MP } 2, 3 \\\\ 5. & (\\forall x\\,\\varphi(x) \\to (\\varphi(a) \\to \\exists x\\,\\varphi(x))) \\to ((\\forall x\\,\\varphi(x) \\to \\varphi(a)) \\to (\\forall x\\,\\varphi(x) \\to \\exists x\\,\\varphi(x))) & \\text{Aks. } 8 \\\\ 6. & (\\forall x\\,\\varphi(x) \\to \\varphi(a)) \\to (\\forall x\\,\\varphi(x) \\to \\exists x\\,\\varphi(x)) & \\text{MP } 4, 5 \\\\ 7. & \\forall x\\,\\varphi(x) \\to \\exists x\\,\\varphi(x) & \\text{MP } 1, 6 \\end{array}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: ∃x (φ(x) ∧ ψ(x)) → ∃x φ(x)",
+        "body": "Latihan di luar naskah. Jawaban: Aksioma 1 memberi $(\\varphi(a) \\land \\psi(a)) \\to \\varphi(a)$, Q2 memberi $\\varphi(a) \\to \\exists x\\,\\varphi(x)$, dan rantai memberi $(\\varphi(a) \\land \\psi(a)) \\to \\exists x\\,\\varphi(x)$. Karena $a$ tidak muncul di ekornya, QR bentuk kedua memberi $\\exists x\\,(\\varphi(x) \\land \\psi(x)) \\to \\exists x\\,\\varphi(x)$, dengan $\\alpha(x) := \\varphi(x) \\land \\psi(x)$.",
+        "formula": "\\begin{array}{rll} 1. & (\\varphi(a) \\land \\psi(a)) \\to \\varphi(a) & \\text{Aks. } 1 \\\\ 2. & \\varphi(a) \\to \\exists x\\,\\varphi(x) & \\text{Q2} \\\\ 3\\text{–}7. & (\\varphi(a) \\land \\psi(a)) \\to \\exists x\\,\\varphi(x) & \\text{rantai (Aks. 7, 8, MP)} \\\\ 8. & \\exists x\\,(\\varphi(x) \\land \\psi(x)) \\to \\exists x\\,\\varphi(x) & \\text{QR } 7 \\end{array}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Kebalikan Contoh Naskah",
+        "body": "Latihan di luar naskah. Tunjukkan $\\vdash \\forall x\\,(\\varphi(x) \\land \\psi(x)) \\to (\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y))$. Jawaban, dengan $\\eta := \\forall x\\,(\\varphi(x) \\land \\psi(x))$: Q1 memberi $\\eta \\to \\kappa$. Aksioma 1 dan rantai memberi $\\eta \\to \\varphi(a)$, lalu QR memberi $\\eta \\to \\forall x\\,\\varphi(x)$ karena $a$ tidak muncul di $\\eta$. Aksioma 2, rantai, dan QR dengan variabel $y$ memberi $\\eta \\to \\forall y\\,\\psi(y)$. Penggabungan dengan Aksioma 3, rantai, Aksioma 8, dan dua MP seperti contoh naskah memberi $\\eta \\to \\theta$. Total dua puluh empat baris; di sini QR dipakai dua kali, di tengah derivasi.",
+        "formula": "\\begin{array}{rll} 1. & \\eta \\to (\\varphi(a) \\land \\psi(a)) & \\text{Q1} \\\\ 2. & (\\varphi(a) \\land \\psi(a)) \\to \\varphi(a) & \\text{Aks. } 1 \\\\ 3\\text{–}7. & \\eta \\to \\varphi(a) & \\text{rantai} \\\\ 8. & \\eta \\to \\forall x\\,\\varphi(x) & \\text{QR } 7 \\\\ 9. & (\\varphi(a) \\land \\psi(a)) \\to \\psi(a) & \\text{Aks. } 2 \\\\ 10\\text{–}14. & \\eta \\to \\psi(a) & \\text{rantai} \\\\ 15. & \\eta \\to \\forall y\\,\\psi(y) & \\text{QR } 14 \\\\ 16. & \\forall x\\,\\varphi(x) \\to (\\forall y\\,\\psi(y) \\to \\theta) & \\text{Aks. } 3 \\\\ 17\\text{–}21. & \\eta \\to (\\forall y\\,\\psi(y) \\to \\theta) & \\text{rantai dengan baris } 8 \\\\ 22. & (\\eta \\to (\\forall y\\,\\psi(y) \\to \\theta)) \\to ((\\eta \\to \\forall y\\,\\psi(y)) \\to (\\eta \\to \\theta)) & \\text{Aks. } 8 \\\\ 23. & (\\eta \\to \\forall y\\,\\psi(y)) \\to (\\eta \\to \\theta) & \\text{MP } 21, 22 \\\\ 24. & \\eta \\to \\theta & \\text{MP } 15, 23 \\end{array} \\qquad \\eta := \\forall x\\,(\\varphi(x) \\land \\psi(x))"
+      },
+      {
+        "kind": "prob",
+        "title": "Tantangan: ∀x (φ(x) → ψ(x)) → (∀x φ(x) → ∀x ψ(x))",
+        "body": "Tantangan di luar naskah, dengan rencana. Tulis $\\eta := \\forall x\\,(\\varphi(x) \\to \\psi(x))$ dan $\\beta := \\forall x\\,\\varphi(x)$. Pertama, turunkan $(\\eta \\land \\beta) \\to (\\varphi(a) \\to \\psi(a))$ dari Aksioma 1, Q1, dan rantai, serta $(\\eta \\land \\beta) \\to \\varphi(a)$ dari Aksioma 2, Q1, dan rantai. Kedua, dengan instans Aksioma 8 dan dua MP, dapatkan $(\\eta \\land \\beta) \\to \\psi(a)$. Ketiga, QR: $(\\eta \\land \\beta) \\to \\forall x\\,\\psi(x)$. Keempat, pakai teorema proposisional $((\\varphi \\land \\psi) \\to \\chi) \\to (\\varphi \\to (\\psi \\to \\chi))$ (soal kedua di contoh derivasi proposisional) dan MP untuk mendapat $\\eta \\to (\\beta \\to \\forall x\\,\\psi(x))$. Mengapa tidak langsung QR pada $\\eta \\to (\\beta \\to \\psi(a))$? Karena QR akan memasang kuantor pada seluruh $\\beta \\to \\psi(a)$, menghasilkan $\\eta \\to \\forall x\\,(\\beta \\to \\psi(x))$, bukan yang kita mau.",
+        "formula": "(\\eta \\land \\beta) \\to \\psi(a) \\;\\xrightarrow{\\text{QR}}\\; (\\eta \\land \\beta) \\to \\forall x\\,\\psi(x) \\;\\leadsto\\; \\eta \\to (\\beta \\to \\forall x\\,\\psi(x))"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan Sejarah: Gaya Hilbert",
+        "tag": "novice",
+        "body": "Pengayaan di luar naskah. Frege (Begriffsschrift, 1879) sudah memperkenalkan kuantor universal dan aturan generalisasi. Hilbert dan Ackermann (Grundzüge der theoretischen Logik, 1928) menyusun sistem orde pertama dengan dua aksioma kuantor yang sejalan dengan Q1 dan Q2 serta dua aturan yang sejalan dengan dua bentuk QR, memakai variabel bebas di tempat konstanta. Mereka juga bertanya apakah sistem itu lengkap; Gödel menjawab ya dalam disertasinya tahun 1929, terbit 1930."
+      },
+      {
+        "kind": "explain",
+        "title": "Pratinjau: Teorema Deduksi dan Kuantor",
+        "tag": "novice",
+        "body": "Pratinjau topik berikutnya. Teorema Deduksi akan menyatakan bahwa $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ jika dan hanya jika $\\Gamma \\vdash \\varphi \\to \\psi$. Dengan itu, kita bisa menurunkan $\\varphi(a) \\land \\psi(a)$ dari premis $\\theta$, lalu memindahkan $\\theta$ ke bagian depan, tanpa sembilan baris penggabungan. Tetapi syarat QR tentang $\\Gamma$ membuat teorema itu perlu diperiksa ulang bila QR dipakai di dalamnya; itulah isi topik Teorema Deduksi dengan Kuantor."
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Lamin di Pampang",
+        "tag": "novice",
+        "body": "Di kisah topik ini, domainnya para penari di lamin adat Pampang pada suatu Minggu, $\\varphi(x)$ berarti \"$x$ memakai rompi manik\", dan $\\psi(y)$ berarti \"$y$ memegang seikat bulu\". Daftar Ibu Lusang adalah $\\forall x\\,\\varphi(x)$, daftar Jalung adalah $\\forall y\\,\\psi(y)$. Si Anu adalah konstanta sembarang $a$; Uyang tidak boleh menjadi Si Anu karena buku catatan pagi memuat $\\varphi(\\text{Uyang})$. Setiap baris derivasi adalah satu manik: kuning untuk Aksioma 1–14, putih untuk Q1/Q2, hitam untuk MP, merah untuk QR. Tali dua puluh empat manik itu akhirnya menjadi gelang untuk penari paling baru, siapa pun dia."
+      }
+    ],
+    "rawLatexSnippet": "% content/first-order-logic/axiomatic-deduction/proving-things-quant.tex\n\\olfileid{fol}{axd}{prq}\n\n\\olsection{\\usetoken{P}{derivation} with Quantifiers}\n\n\\begin{ex}\nLet us give !!a{derivation} of $(\\lforall[x][!A(x)] \\land\n\\lforall[y][!B(y)]) \\lif \\lforall[x][(!A(x) \\land !B(x))]$.\n\nFirst, note that\n\\begin{align*}\n  (\\lforall[x][!A(x)] \\land \\lforall[y][!B(y)]) & \\lif \\lforall[x][!A(x)]\\\\\n  \\intertext{is an instance of \\olref[prp]{ax:land1}, and}\n  \\lforall[x][!A(x)] & \\lif !A(a) \\\\\n  \\intertext{of \\olref[qua]{ax:q1}. So, by \\olref[pro]{prop:chain}, we know that}\n  (\\lforall[x][!A(x)] \\land \\lforall[y][!B(y)]) & \\lif !A(a) \\\\\n  \\intertext{is !!{derivable}. Likewise, since}\n  (\\lforall[x][!A(x)] \\land \\lforall[y][!B(y)]) & \\lif \\lforall[y][!B(y)] \\qquad\\text{and}\\\\\n    \\lforall[y][!B(y)] & \\lif !B(a)\\\\\n    \\intertext{are instances of \\olref[prp]{ax:land2} and \\olref[qua]{ax:q1}, respectively,}\n    (\\lforall[x][!A(x)] \\land \\lforall[y][!B(y)]) & \\lif !B(a)\\\\\n    \\intertext{is derivable by \\olref[pro]{prop:chain}. Using an appropriate instance of \\olref[prp]{ax:land3} and two applications of~\\MP, we see that}\n    (\\lforall[x][!A(x)] \\land \\lforall[y][!B(y)]) & \\lif (!A(a) \\land !B(a))\\\\\n    \\intertext{is derivable. We can now apply \\QR{} to obtain}\n(\\lforall[x][!A(x)] \\land \\lforall[y][!B(y)]) & \\lif \\lforall[x][(!A(x) \\land !B(x))].\n\\end{align*}\n\\end{ex}\n\n% Dirujuk dari content/first-order-logic/axiomatic-deduction/axioms-rules-quantifiers.tex\n\\olfileid{fol}{axd}{qua}\n\n\\olsection{Axioms and Rules for Quantifiers}\n\n\\begin{defn}[Axioms for quantifiers]\nThe \\emph{axioms} governing quantifiers are\nall instances of the following:\n\\begin{align}\n\\ollabel{ax:q1} & \\lforall[x][!B] \\lif !B(t), \\\\\n\\ollabel{ax:q2} & !B(t) \\lif \\lexists[x][!B].\n\\end{align}\nfor any closed term~$t$.\n\\end{defn}\n\n\\begin{defn}[Rules for quantifiers]\n\\begin{enumerate}\n\\item If $!B \\lif !A(a)$ already occurs in the !!{derivation} and $a$\n  does not occur in~$\\Gamma$ or~$!B$, then $!B \\lif\n  \\lforall[x][!A(x)]$ is a correct inference step.\n\\item If $!A(a) \\lif !B$ already occurs in the !!{derivation} and $a$\n  does not occur in~$\\Gamma$ or~$!B$, then $\\lexists[x][!A(x)] \\lif\n  !B$ is a correct inference step.\n\\end{enumerate}\n\\end{defn}\n\nWe'll abbreviate either of these by ``\\QR.''",
+    "sourceExcerpts": [
+      {
+        "heading": "The Goal",
+        "text": "Give a derivation of $(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))$.",
+        "formula": "(\\forall x\\,\\varphi(x) \\land \\forall y\\,\\psi(y)) \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))"
+      },
+      {
+        "heading": "First Half by the Chain Proposition",
+        "text": "The conditional to $\\forall x\\,\\varphi(x)$ is an instance of the first conjunction axiom, and $\\forall x\\,\\varphi(x) \\to \\varphi(a)$ is an instance of the first quantifier axiom; chaining them yields a derivable conditional to $\\varphi(a)$.",
+        "formula": "\\theta \\to \\forall x\\,\\varphi(x), \\quad \\forall x\\,\\varphi(x) \\to \\varphi(a) \\;\\Longrightarrow\\; \\theta \\to \\varphi(a)"
+      },
+      {
+        "heading": "Second Half, Likewise",
+        "text": "In the same way, the second conjunction axiom and the first quantifier axiom, now for $y$, give a derivable conditional to $\\psi(a)$.",
+        "formula": "\\theta \\to \\forall y\\,\\psi(y), \\quad \\forall y\\,\\psi(y) \\to \\psi(a) \\;\\Longrightarrow\\; \\theta \\to \\psi(a)"
+      },
+      {
+        "heading": "Combining the Halves",
+        "text": "An appropriate instance of the third conjunction axiom together with two applications of modus ponens shows that the conditional to $\\varphi(a) \\land \\psi(a)$ is derivable.",
+        "formula": "\\theta \\to (\\varphi(a) \\land \\psi(a))"
+      },
+      {
+        "heading": "Applying QR",
+        "text": "Finally, the quantifier rule turns the conditional about $a$ into the conditional about every $x$.",
+        "formula": "\\theta \\to \\forall x\\,(\\varphi(x) \\land \\psi(x))"
+      }
+    ]
+  }
+}

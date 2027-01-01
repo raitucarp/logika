@@ -1,0 +1,1555 @@
+{
+  "sectionId": "fol-sem-sat",
+  "slug": "keterpenuhan-formula-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "semantik-orde-pertama",
+  "title": "Senter yang Menyapu Setiap Pohon",
+  "originalTitle": "Satisfaction of a Formula in a Structure",
+  "texPath": "content/first-order-logic/syntax-and-semantics/satisfaction.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/syntax-and-semantics/satisfaction.tex",
+  "concepts": [
+    {
+      "id": "ks-two-notions",
+      "kind": "Penjelasan",
+      "label": "Dua Jembatan: Nilai dan Keterpenuhan",
+      "formula": "t \\;\\leadsto\\; \\mathrm{Val}^{\\mathfrak{M}}_s(t) \\in |\\mathfrak{M}|, \\qquad \\varphi \\;\\leadsto\\; \\mathfrak{M} \\vDash \\varphi\\,[s] \\text{ atau } \\mathfrak{M} \\nvDash \\varphi\\,[s]",
+      "summary": "Dua gagasan dasar menghubungkan ungkapan bahasa orde pertama dengan struktur. Yang pertama adalah nilai sebuah term: anggota domain yang ditunjuk term itu. Yang kedua adalah keterpenuhan sebuah formula: formula itu terpenuhi di sebuah struktur bila tafsiran predikat-predikatnya membuat formula itu benar di domain struktur tersebut.",
+      "connectionNote": "Di jalur tangkasi Tangkoko, nama pohon menunjuk sebatang pohon ara, dan kalimat di buku jaga Om Herman benar atau salah menurut apa yang sungguh terjadi di hutan."
+    },
+    {
+      "id": "ks-inductive",
+      "kind": "Penjelasan",
+      "label": "Dirumuskan secara Induktif",
+      "summary": "Keterpenuhan didefinisikan secara induktif. Struktur langsung menentukan kapan formula atomik terpenuhi. Untuk formula majemuk, keterpenuhan ditentukan oleh penghubung atau kuantor utamanya dan oleh terpenuhi atau tidaknya subformula langsungnya. Nilai term juga didefinisikan secara induktif: konstanta dan variabel langsung, term yang lebih rumit dihitung dari bagian-bagiannya.",
+      "connectionNote": "Vina belajar membaca kalimat panjang di buku jaga dari luar ke dalam: lihat dulu penghubung utamanya, lalu turun ke bagian-bagiannya sampai tinggal catatan lompatan yang bisa diperiksa langsung."
+    },
+    {
+      "id": "ks-quantifier-problem",
+      "kind": "Penjelasan",
+      "label": "Masalah Kuantor: Huruf yang Lepas",
+      "formula": "\\forall x\\, \\underbrace{R(a, x)}_{x \\text{ bebas}}",
+      "summary": "Kuantor membuat urusan sedikit rumit. Subformula langsung dari formula berkuantor bisa punya variabel bebas, misalnya $R(a, x)$ di dalam $\\forall x\\, R(a, x)$. Struktur tidak menentukan nilai variabel. Maka keterpenuhan tidak didefinisikan terhadap struktur saja, tetapi terhadap struktur ditambah sebuah penugasan variabel.",
+      "connectionNote": "Buku jaga mencatat nama dua pohon, Ara Induk dan Ara Kembar, tetapi tidak mencatat ke mana senter berpita merah sedang menunjuk."
+    },
+    {
+      "id": "ks-assignment",
+      "kind": "Definisi",
+      "label": "Penugasan Variabel",
+      "formula": "s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|",
+      "summary": "Sebuah penugasan variabel $s$ untuk struktur $\\mathfrak{M}$ adalah fungsi yang memetakan setiap variabel ke sebuah anggota domain $|\\mathfrak{M}|$. Struktur memberi nilai kepada setiap konstanta; penugasan variabel memberi nilai kepada setiap variabel.",
+      "connectionNote": "Setiap senter di rak pos jaga punya pita kain Bentenan sendiri, dan setiap senter menyorot tepat satu pohon. Saat senja, semua senter diarahkan ke Ara Induk."
+    },
+    {
+      "id": "ks-value",
+      "kind": "Definisi",
+      "label": "Nilai Term",
+      "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(c) = c^{\\mathfrak{M}}, \\quad \\mathrm{Val}^{\\mathfrak{M}}_s(x) = s(x), \\quad \\mathrm{Val}^{\\mathfrak{M}}_s(f(t_1, \\dots, t_n)) = f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n))",
+      "summary": "Bila $t$ term bahasa $\\mathcal{L}$, $\\mathfrak{M}$ struktur untuk $\\mathcal{L}$, dan $s$ penugasan variabel untuk $\\mathfrak{M}$, nilai $\\mathrm{Val}^{\\mathfrak{M}}_s(t)$ didefinisikan begini. Bila $t$ konstanta $c$, nilainya $c^{\\mathfrak{M}}$. Bila $t$ variabel $x$, nilainya $s(x)$. Bila $t$ berbentuk $f(t_1, \\dots, t_n)$, nilainya $f^{\\mathfrak{M}}$ yang diterapkan pada nilai-nilai $t_1, \\dots, t_n$.",
+      "connectionNote": "Nama pohon menunjuk pohon menurut buku jaga, senter menunjuk pohon menurut ke mana ia diarahkan, dan aturan titik temu menghitung pohon dari dua pohon lain."
+    },
+    {
+      "id": "ks-value-example",
+      "kind": "Contoh",
+      "label": "Menghitung Nilai Term",
+      "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(f(a, b)) = f^{\\mathfrak{M}}(1, 2) = 3, \\qquad \\mathrm{Val}^{\\mathfrak{M}}_s(f(f(a, b), a)) = f^{\\mathfrak{M}}(3, 1) = 3",
+      "summary": "Ambil $\\mathcal{L} = \\{a, b, f, R\\}$ dengan struktur $\\mathfrak{M}$: domain $\\{1, 2, 3, 4\\}$, $a^{\\mathfrak{M}} = 1$, $b^{\\mathfrak{M}} = 2$, $f^{\\mathfrak{M}}(x, y) = x + y$ bila $x + y \\le 3$ dan $3$ bila tidak. Dengan $s(x) = 1$ untuk setiap variabel, $f(a, b)$ bernilai $1 + 2 = 3$. Lalu $f(f(a, b), a)$ bernilai $f^{\\mathfrak{M}}(3, 1) = 3$, karena $3 + 1 > 3$. Karena $s(x) = 1$, term $f(f(a, b), x)$ juga bernilai $3$.",
+      "connectionNote": "Rombongan dari Ara Induk dan rombongan dari Ara Kembar bertemu di pohon ketiga. Jalur berakhir di pohon ketiga dekat pos, jadi titik temu yang lebih jauh dari itu tetap jatuh di sana."
+    },
+    {
+      "id": "ks-variant",
+      "kind": "Definisi",
+      "label": "Varian-x",
+      "formula": "s' \\sim_x s \\iff s'(y) = s(y) \\text{ untuk setiap variabel } y \\neq x",
+      "summary": "Bila $s$ penugasan variabel untuk struktur $\\mathfrak{M}$, setiap penugasan $s'$ untuk $\\mathfrak{M}$ yang berbeda dari $s$ paling banyak pada apa yang diberikannya kepada $x$ disebut varian-$x$ dari $s$. Bila $s'$ varian-$x$ dari $s$, kita menulis $s' \\sim_x s$.",
+      "connectionNote": "Vina boleh menggeser senter berpita merah ke pohon mana saja, asalkan senter-senter lain tidak disentuh."
+    },
+    {
+      "id": "ks-variant-self",
+      "kind": "Penjelasan",
+      "label": "Tidak Harus Berbeda",
+      "formula": "s \\sim_x s",
+      "summary": "Varian-$x$ dari $s$ tidak harus memberi sesuatu yang berbeda kepada $x$. Kata kuncinya paling banyak. Setiap penugasan dihitung sebagai varian-$x$ dari dirinya sendiri.",
+      "connectionNote": "Membiarkan senter merah tetap menyorot Ara Induk juga dihitung sebagai satu kemungkinan geseran: geseran nol langkah."
+    },
+    {
+      "id": "ks-subst-assign",
+      "kind": "Definisi",
+      "label": "Penugasan s[m/x]",
+      "formula": "s[m/x](y) = \\begin{cases} m & \\text{bila } y \\equiv x \\\\ s(y) & \\text{bila tidak} \\end{cases}",
+      "summary": "Bila $s$ penugasan variabel untuk $\\mathfrak{M}$ dan $m \\in |\\mathfrak{M}|$, maka $s[m/x]$ adalah penugasan yang memberi $m$ kepada $x$ dan memberi kepada variabel lain apa yang diberikan $s$. Dengan kata lain, $s[m/x]$ adalah varian-$x$ tertentu dari $s$ yang menunjuk $m$ dengan $x$.",
+      "connectionNote": "Perintah Om Herman, arahkan senter merah ke pohon tebing, menghasilkan satu penugasan baru yang persis: merah ke pohon tebing, yang lain tetap."
+    },
+    {
+      "id": "ks-sat-atomic",
+      "kind": "Definisi",
+      "label": "Keterpenuhan Formula Atomik",
+      "formula": "\\mathfrak{M} \\vDash R(t_1, \\dots, t_n)\\,[s] \\iff \\langle \\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n) \\rangle \\in R^{\\mathfrak{M}}",
+      "summary": "Keterpenuhan formula $\\varphi$ di struktur $\\mathfrak{M}$ relatif terhadap penugasan $s$, ditulis $\\mathfrak{M} \\vDash \\varphi\\,[s]$, didefinisikan secara rekursif. Kasus dasarnya: $\\mathfrak{M} \\nvDash \\bot\\,[s]$; $\\mathfrak{M} \\vDash \\top\\,[s]$; $R(t_1, \\dots, t_n)$ terpenuhi bila tupel nilai argumennya anggota $R^{\\mathfrak{M}}$; dan $t_1 = t_2$ terpenuhi bila $\\mathrm{Val}^{\\mathfrak{M}}_s(t_1) = \\mathrm{Val}^{\\mathfrak{M}}_s(t_2)$.",
+      "connectionNote": "Catatan lompat dari pohon ini ke pohon itu benar bila pasangan pohon itu tertulis di buku jaga."
+    },
+    {
+      "id": "ks-sat-connectives",
+      "kind": "Definisi",
+      "label": "Keterpenuhan dan Penghubung",
+      "formula": "\\mathfrak{M} \\vDash (\\psi \\to \\chi)\\,[s] \\iff \\mathfrak{M} \\nvDash \\psi\\,[s] \\text{ atau } \\mathfrak{M} \\vDash \\chi\\,[s]",
+      "summary": "Untuk penghubung: $\\lnot \\psi$ terpenuhi bila $\\psi$ tidak terpenuhi; $(\\psi \\land \\chi)$ bila keduanya terpenuhi; $(\\psi \\lor \\chi)$ bila salah satu atau keduanya terpenuhi; $(\\psi \\to \\chi)$ bila $\\psi$ tidak terpenuhi atau $\\chi$ terpenuhi (atau keduanya); $(\\psi \\leftrightarrow \\chi)$ bila keduanya terpenuhi atau keduanya tidak terpenuhi. Semuanya relatif terhadap penugasan $s$ yang sama.",
+      "connectionNote": "Selama Vina hanya membongkar penghubung, tak satu senter pun bergeser."
+    },
+    {
+      "id": "ks-sat-quantifiers",
+      "kind": "Definisi",
+      "label": "Keterpenuhan dan Kuantor",
+      "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\psi\\,[s] \\iff \\text{untuk setiap } m \\in |\\mathfrak{M}|,\\; \\mathfrak{M} \\vDash \\psi\\,[s[m/x]]",
+      "summary": "Untuk kuantor: $\\forall x\\, \\psi$ terpenuhi relatif terhadap $s$ bila untuk setiap anggota $m \\in |\\mathfrak{M}|$, $\\psi$ terpenuhi relatif terhadap $s[m/x]$. Lalu $\\exists x\\, \\psi$ terpenuhi relatif terhadap $s$ bila untuk paling sedikit satu anggota $m \\in |\\mathfrak{M}|$, $\\psi$ terpenuhi relatif terhadap $s[m/x]$.",
+      "connectionNote": "Semua berarti senter merah menyapu setiap pohon dan kalimatnya harus benar di setiap sorotan. Ada berarti cukup satu sorotan yang membuatnya benar."
+    },
+    {
+      "id": "ks-why-assign",
+      "kind": "Penjelasan",
+      "label": "Mengapa Tidak Memakai Nama Saja",
+      "formula": "m \\in |\\mathfrak{M}| \\text{ bukan simbol bahasa} \\;\\Longrightarrow\\; \\psi(m) \\text{ bukan formula}",
+      "summary": "Kita tidak bisa mendefinisikan keterpenuhan $\\forall x\\, \\psi(x)$ sebagai: untuk setiap $m \\in |\\mathfrak{M}|$, $\\mathfrak{M} \\vDash \\psi(m)$. Sebab $m$ adalah anggota domain, bukan simbol bahasa, jadi $\\psi(m)$ bukan formula. Kita juga tidak bisa menganggap selalu ada konstanta atau term yang menamai setiap anggota; definisi struktur tidak menuntutnya. Dalam bahasa standar, konstanta hanya terbilang banyaknya, jadi bila domainnya tak terbilang, konstanta bahkan tidak cukup.",
+      "connectionNote": "Pohon di tebing tidak punya nama di buku jaga, dan pohon itu sendiri tak bisa ditulis di dalam buku. Tetapi senter tetap bisa menyorotnya."
+    },
+    {
+      "id": "ks-ex-atomic",
+      "kind": "Contoh",
+      "label": "Memeriksa Formula Atomik",
+      "formula": "\\mathfrak{M} \\vDash R(b, f(a, b))\\,[s] \\;\\; (\\langle 2, 3 \\rangle \\in R^{\\mathfrak{M}}), \\qquad \\mathfrak{M} \\nvDash R(x, f(a, b))\\,[s] \\;\\; (\\langle 1, 3 \\rangle \\notin R^{\\mathfrak{M}})",
+      "summary": "Pada struktur contoh, $R^{\\mathfrak{M}} = \\{\\langle 1, 1 \\rangle, \\langle 1, 2 \\rangle, \\langle 2, 3 \\rangle, \\langle 2, 4 \\rangle\\}$. Formula $R(b, f(a, b))$ terpenuhi relatif terhadap $s$, sebab pasangan nilainya $\\langle 2, 3 \\rangle$ anggota $R^{\\mathfrak{M}}$. Formula $R(x, f(a, b))$ tidak terpenuhi, sebab $\\langle 1, 3 \\rangle$ bukan anggota $R^{\\mathfrak{M}}$.",
+      "connectionNote": "Buku jaga mencatat lompatan dari Ara Kembar ke pohon dekat pos, tetapi tidak dari Ara Induk ke pohon dekat pos."
+    },
+    {
+      "id": "ks-ex-connective",
+      "kind": "Contoh",
+      "label": "Turun Mengikuti Penghubung Utama",
+      "formula": "\\mathfrak{M} \\vDash R(a, a) \\to (R(b, x) \\lor R(x, b))\\,[s]",
+      "summary": "Penghubung utama $R(a, a) \\to (R(b, x) \\lor R(x, b))$ adalah $\\to$. Formula ini terpenuhi bila $R(a, a)$ tidak terpenuhi atau $R(b, x) \\lor R(x, b)$ terpenuhi. Karena $\\langle 1, 1 \\rangle \\in R^{\\mathfrak{M}}$, bagian kiri terpenuhi, jadi kita harus turun ke bagian kanan. Disjungsi itu terpenuhi karena $R(x, b)$ terpenuhi: $\\langle 1, 2 \\rangle \\in R^{\\mathfrak{M}}$.",
+      "connectionNote": "Vina memeriksa catatan Ara Induk ke dirinya sendiri dulu, lalu menemukan bahwa dari arah senter merah ada lompatan ke Ara Kembar."
+    },
+    {
+      "id": "ks-ex-variants",
+      "kind": "Contoh",
+      "label": "Keempat Varian-x",
+      "formula": "s_1 = s[1/x], \\;\\; s_2 = s[2/x], \\;\\; s_3 = s[3/x], \\;\\; s_4 = s[4/x], \\qquad s_1 = s",
+      "summary": "Untuk setiap anggota domain ada satu varian-$x$ dari $s$ yang menunjuk anggota itu dengan $x$. Karena domainnya $\\{1, 2, 3, 4\\}$, keempat penugasan $s_1, \\dots, s_4$ adalah semua varian-$x$ dari $s$. Misalnya $s_2(x) = 2$ dan $s_2(y) = s(y) = 1$ untuk setiap variabel $y$ selain $x$. Perhatikan bahwa $s_1 = s$.",
+      "connectionNote": "Empat pohon, empat posisi senter merah. Posisi pertama sama dengan keadaan semula, ketika semua senter menyorot Ara Induk."
+    },
+    {
+      "id": "ks-ex-exists",
+      "kind": "Contoh",
+      "label": "Memeriksa Ada",
+      "formula": "\\mathfrak{M} \\vDash \\exists x\\, (R(b, x) \\lor R(x, b))\\,[s], \\qquad \\mathfrak{M} \\nvDash \\exists x\\, (R(b, x) \\land R(x, b))\\,[s]",
+      "summary": "Formula $\\exists x\\, (R(b, x) \\lor R(x, b))$ terpenuhi relatif terhadap $s$, karena $R(b, x) \\lor R(x, b)$ terpenuhi relatif terhadap $s[1/x]$ ($s[3/x]$ juga cocok). Tetapi $\\exists x\\, (R(b, x) \\land R(x, b))$ tidak terpenuhi: anggota $m$ mana pun yang kita pilih, $R(b, x) \\land R(x, b)$ tidak terpenuhi relatif terhadap $s[m/x]$.",
+      "connectionNote": "Ada pohon yang berhubungan lompat dengan Ara Kembar ke salah satu arah, tetapi tak ada pohon yang saling lompat bolak-balik dengannya."
+    },
+    {
+      "id": "ks-ex-forall",
+      "kind": "Contoh",
+      "label": "Memeriksa Semua",
+      "formula": "\\mathfrak{M} \\vDash \\forall x\\, (R(x, a) \\to R(a, x))\\,[s], \\qquad \\mathfrak{M} \\nvDash \\forall x\\, (R(a, x) \\to R(x, a))\\,[s]",
+      "summary": "Formula $\\forall x\\, (R(x, a) \\to R(a, x))$ terpenuhi: untuk $m = 1$, $R(a, x)$ terpenuhi relatif terhadap $s[1/x]$, jadi konsekuennya benar; untuk $m = 2, 3, 4$, $R(x, a)$ tidak terpenuhi, jadi antesedennya salah. Tetapi $\\forall x\\, (R(a, x) \\to R(x, a))$ tidak terpenuhi, sebab relatif terhadap $s[2/x]$, $R(a, x)$ terpenuhi sedangkan $R(x, a)$ tidak.",
+      "connectionNote": "Senter merah menyapu keempat pohon. Satu sorotan ke Ara Kembar cukup untuk menggugurkan klaim bahwa setiap lompatan dari Ara Induk pasti dibalas."
+    },
+    {
+      "id": "ks-ex-nested",
+      "kind": "Contoh",
+      "label": "Dua Kuantor Bersarang",
+      "formula": "\\mathfrak{M} \\vDash \\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))\\,[s], \\qquad \\mathfrak{M} \\nvDash \\exists x\\, (R(a, x) \\land \\forall y\\, R(x, y))\\,[s]",
+      "summary": "Untuk $\\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))$, kasus $m = 3$ dan $m = 4$ beres karena antesedennya salah. Untuk $m = 1$, ambil $n = 1$: $s[1/x][1/y] = s$, dan $\\langle 1, 1 \\rangle \\in R^{\\mathfrak{M}}$. Untuk $m = 2$, $n = 1$ gagal karena $\\langle 2, 1 \\rangle \\notin R^{\\mathfrak{M}}$, tetapi $n = 3$ berhasil karena $\\langle 2, 3 \\rangle \\in R^{\\mathfrak{M}}$. Jadi formula itu terpenuhi. Sebaliknya $\\exists x\\, (R(a, x) \\land \\forall y\\, R(x, y))$ tidak terpenuhi: $R(a, x)$ hanya terpenuhi untuk $m = 1, 2$, dan untuk keduanya ada $n$ yang menggagalkan $R(x, y)$, misalnya $n = 4$ bila $m = 1$ dan $n = 1$ bila $m = 2$.",
+      "connectionNote": "Senter merah menyapu pohon, dan di setiap pemberhentiannya senter biru mencari pohon tujuan lompatan."
+    },
+    {
+      "id": "ks-prop-variant",
+      "kind": "Proposisi",
+      "label": "Semua dan Ada lewat Varian-x",
+      "formula": "\\mathfrak{M} \\vDash \\exists x\\, \\psi(x)\\,[s] \\iff \\text{ada } s' \\sim_x s \\text{ dengan } \\mathfrak{M} \\vDash \\psi(x)\\,[s']",
+      "summary": "Naskah memuat dua proposisi ini untuk versi bahasa yang menjadikan salah satu kuantor singkatan dari kuantor lain. $\\mathfrak{M} \\vDash \\exists x\\, \\psi(x)\\,[s]$ bila dan hanya bila ada varian-$x$ $s'$ dari $s$ dengan $\\mathfrak{M} \\vDash \\psi(x)\\,[s']$. Begitu pula $\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)\\,[s]$ bila dan hanya bila $\\mathfrak{M} \\vDash \\psi(x)\\,[s']$ untuk setiap varian-$x$ $s'$ dari $s$. Pada versi yang memakai kedua kuantor sebagai simbol dasar, keduanya segera mengikuti definisi, karena varian-$x$ dari $s$ tepat penugasan-penugasan $s[m/x]$.",
+      "connectionNote": "Menyapu dengan senter merah sama saja dengan mencoba setiap cara menggeser senter merah saja."
+    },
+    {
+      "id": "ks-unnamed",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Anggota yang Tak Bernama",
+      "formula": "\\mathrm{Val}^{\\mathfrak{M}}(a) = 1, \\;\\; \\mathrm{Val}^{\\mathfrak{M}}(b) = 2, \\;\\; f^{\\mathfrak{M}}(u, v) \\in \\{2, 3\\} \\;\\Longrightarrow\\; 4 \\text{ tak dinamai term tertutup mana pun}",
+      "summary": "Pengamatan di luar naskah, dari contoh naskah sendiri. Term tertutup bahasa $\\{a, b, f, R\\}$ hanya bisa bernilai $1$, $2$, atau $3$: $a$ bernilai $1$, $b$ bernilai $2$, dan $f^{\\mathfrak{M}}$ selalu menghasilkan $2$ atau $3$. Anggota $4$ tidak dinamai oleh term tertutup mana pun. Namun $\\exists x\\, (R(b, x) \\lor R(x, b))$ juga terpenuhi lewat $s[4/x]$, karena $\\langle 2, 4 \\rangle \\in R^{\\mathfrak{M}}$. Penugasan variabel menjangkau anggota yang tak bernama.",
+      "connectionNote": "Pohon di tebing tidak punya nama, dan aturan titik temu tak pernah jatuh di sana. Hanya senter yang bisa menyorotnya."
+    },
+    {
+      "id": "ks-exercise",
+      "kind": "Latihan",
+      "label": "Latihan Naskah: Satu Formula, Dua Dunia",
+      "formula": "\\exists x\\, (A(f(z), c) \\to \\forall y\\, (A(y, x) \\lor A(f(y), x)))",
+      "summary": "Latihan dari naskah. Ambil $\\mathcal{L} = \\{c, f, A\\}$ dengan domain $\\{1, 2, 3\\}$, $c^{\\mathfrak{M}} = 3$, $f^{\\mathfrak{M}}(1) = 2$, $f^{\\mathfrak{M}}(2) = 3$, $f^{\\mathfrak{M}}(3) = 2$, dan $A^{\\mathfrak{M}} = \\{\\langle 1, 2 \\rangle, \\langle 2, 3 \\rangle, \\langle 3, 3 \\rangle\\}$, serta $s(v) = 1$ untuk setiap variabel. Periksa apakah formula di atas terpenuhi, lalu rancang struktur dan penugasan lain yang tidak memenuhinya. Jawaban: terpenuhi, dengan $m = 3$ sebagai saksi untuk $x$; struktur saksi dibahas di bagian Pelajari.",
+      "connectionNote": "Formula yang benar di hutan Tangkoko belum tentu benar di hutan lain. Merancang hutan tandingan adalah cara menguji seberapa kuat sebuah kalimat."
+    },
+    {
+      "id": "ks-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya",
+      "formula": "s_1(x) = s_2(x) \\text{ untuk setiap } x \\text{ bebas di } \\varphi \\;\\Longrightarrow\\; (\\mathfrak{M} \\vDash \\varphi\\,[s_1] \\iff \\mathfrak{M} \\vDash \\varphi\\,[s_2])",
+      "summary": "Definisi keterpenuhan memakai penugasan untuk semua variabel, padahal sebuah formula hanya memuat sedikit variabel. Topik berikutnya, tentang penugasan variabel, menunjukkan bahwa hanya nilai variabel bebas yang berpengaruh. Akibatnya, kebenaran sebuah kalimat, formula tanpa variabel bebas, sama sekali tidak bergantung pada penugasan.",
+      "connectionNote": "Senter berpita yang tidak disebut dalam sebuah kalimat boleh menyorot ke mana saja; kalimat itu tidak peduli."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 16 · Topik 04",
+    "headline": "Benar atau Salah, Tergantung ke Mana Senter Menunjuk",
+    "subheadline": "Di jalur tangkasi Cagar Alam Tangkoko, dekat Batuputih, Bitung, empat pohon ara menjadi sebuah dunia kecil: dua pohon punya nama, satu aturan menghitung titik temu, dan buku jaga mencatat ke mana tangkasi melompat. Kalimat seperti \"setiap pohon yang dicapai dari Ara Induk punya lompatan keluar\" bisa diuji, tetapi huruf x di dalamnya tidak menunjuk apa-apa sampai ada senter yang menyorotnya. Topik ini mengajarkan cara menguji kebenaran formula orde pertama di sebuah struktur: memberi nilai kepada variabel lewat penugasan, menghitung nilai term, menggeser satu variabel saja, lalu menyapu seluruh domain untuk ∀ dan mencari satu saksi untuk ∃.",
+    "heroImage": "/images/keterpenuhan-formula-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Variabel butuh penugasan",
+        "detail": "Struktur memberi arti kepada konstanta, simbol fungsi, dan predikat, tetapi tidak kepada variabel. Penugasan $s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|$ menunjuk satu anggota domain untuk setiap variabel."
+      },
+      {
+        "title": "Nilai term dihitung dari dalam",
+        "detail": "$\\mathrm{Val}^{\\mathfrak{M}}_s(c) = c^{\\mathfrak{M}}$, $\\mathrm{Val}^{\\mathfrak{M}}_s(x) = s(x)$, dan nilai $f(t_1, \\dots, t_n)$ adalah $f^{\\mathfrak{M}}$ yang diterapkan pada nilai-nilai argumennya."
+      },
+      {
+        "title": "Varian-x: geser satu, diamkan yang lain",
+        "detail": "$s' \\sim_x s$ bila $s'$ berbeda dari $s$ paling banyak pada $x$. Penugasan $s[m/x]$ menunjuk $m$ dengan $x$ dan membiarkan variabel lain seperti semula."
+      },
+      {
+        "title": "Atom diperiksa, penghubung diuraikan",
+        "detail": "$R(t_1, \\dots, t_n)$ terpenuhi bila tupel nilai argumennya ada di $R^{\\mathfrak{M}}$; formula majemuk diuraikan menurut penghubung utamanya, dengan penugasan yang sama."
+      },
+      {
+        "title": "Semua menyapu, ada mencari saksi",
+        "detail": "$\\mathfrak{M} \\vDash \\forall x\\, \\psi\\,[s]$ bila $\\mathfrak{M} \\vDash \\psi\\,[s[m/x]]$ untuk setiap $m \\in |\\mathfrak{M}|$; untuk $\\exists x\\, \\psi$, cukup paling sedikit satu $m$."
+      },
+      {
+        "title": "Mengapa bukan lewat nama",
+        "detail": "Anggota domain bukan simbol bahasa, jadi $\\psi(m)$ bukan formula, dan tak ada jaminan setiap anggota punya nama. Penugasan menghubungkan variabel langsung dengan anggota domain."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Dia Siapa?",
+      "body": "Di grup percakapan warga, seseorang menulis, “Dia belum bayar iuran kebersihan.” Benarkah kalimat itu? Tak ada yang bisa menjawab sebelum tahu siapa yang dimaksud dengan dia. Kalau dia itu Pak RT, kalimatnya salah, karena Pak RT selalu membayar paling awal. Kalau dia itu tetangga yang baru pindah, mungkin benar. Kalimatnya sama persis; yang berubah hanya ke mana kata dia menunjuk.\nLalu Bu Bendahara menulis, “Semua warga sudah bayar.” Untuk memeriksanya, kita tidak perlu nama setiap orang. Cukup arahkan dia kepada setiap warga, satu per satu: dia sudah bayar? Yang ini sudah. Yang ini sudah. Yang ini belum. Satu warga yang belum sudah cukup untuk membuat kalimat Bu Bendahara salah. Sebaliknya, untuk memeriksa “Ada warga yang belum bayar,” kita cukup menemukan satu orang.\nKata dia bekerja seperti variabel dalam logika orde pertama. Bahasa saja tidak menentukan siapa yang ditunjuknya. Yang menentukan adalah penunjukan dari luar, dan kata semua serta ada diperiksa dengan menggeser penunjukan itu ke setiap anggota. Itulah isi topik ini."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: senter merah di Ara Induk ↔ senter merah digeser ke Ara Kembar",
+      "initialTex": "s(x) = 1: \\quad \\mathfrak{M} \\vDash R(a, x) \\to R(x, a)\\,[s] \\qquad (\\langle 1, 1 \\rangle \\in R^{\\mathfrak{M}})",
+      "swappedTex": "s[2/x](x) = 2: \\quad \\mathfrak{M} \\nvDash R(a, x) \\to R(x, a)\\,[s[2/x]] \\qquad (\\langle 1, 2 \\rangle \\in R^{\\mathfrak{M}}, \\; \\langle 2, 1 \\rangle \\notin R^{\\mathfrak{M}})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Senja di Batuputih",
+        "title": "Empat Pohon Ara di Jalur Tangkasi",
+        "analogy": "Setiap sore menjelang pukul enam, rombongan pengunjung berkumpul di depan sebatang pohon ara tua di Cagar Alam Tangkoko, tidak jauh dari Desa Batuputih, Bitung. Di dalam rongga akar pohon itu tidur sekeluarga tangkasi, tarsius kecil bermata besar yang baru bangun ketika gelap turun. Om Herman, pemandu yang sudah tiga puluh tahun keluar-masuk hutan ini, menyebut pohon itu Ara Induk. Tak jauh darinya berdiri Ara Kembar, dua batang yang tumbuh menyatu. Dua pohon ara lain di jalur itu tak punya nama: satu dekat pos jaga, satu lagi di tepi tebing. Vina, keponakan Om Herman yang duduk di kelas sebelas di Bitung, membantu memandu sepulang sekolah. Malam ini ada tamu istimewa, Kak Tirta, peneliti muda yang membawa buku jaga para pemandu dan setumpuk pertanyaan tentang kalimat-kalimat di dalamnya.",
+        "explanation": "Topik sebelumnya menyediakan struktur: sebuah domain tak kosong $|\\mathfrak{M}|$, serta tafsiran untuk setiap konstanta, simbol fungsi, dan simbol predikat. Kita juga sudah bisa menghitung nilai term tertutup, term tanpa variabel.\nSekarang kita ingin tahu kapan sebuah formula orde pertama benar di sebuah struktur. Untuk formula tanpa kuantor dan tanpa variabel, caranya mirip valuasi di logika proposisional: periksa formula atomik, lalu ikuti penghubungnya. Yang baru adalah variabel dan kuantor. Formula seperti $\\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))$ berbicara tentang semua anggota domain dan tentang adanya anggota tertentu. Topik ini memberi definisi tepat untuk keterpenuhan formula semacam itu.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi\\,[s]",
+        "formulaCaption": "Dibaca: formula φ terpenuhi di struktur 𝔐 relatif terhadap penugasan variabel s.",
+        "image": "/images/keterpenuhan-formula-orde-pertama/hero.webp",
+        "imageCaption": "Senja di jalur tangkasi Tangkoko: empat pohon ara pencekik di hutan dataran rendah, rombongan kecil dengan senter berpita kain Bentenan, dan Laut Maluku yang mulai gelap di balik pepohonan."
+      },
+      {
+        "id": "sec-two-notions",
+        "badge": "Gagasan · Dua Jembatan",
+        "title": "Nilai Term dan Keterpenuhan Formula",
+        "analogy": "Kak Tirta membuka buku jaga di bawah lampu pos. Isinya dua macam tulisan. Ada sebutan, seperti Ara Induk atau titik temu Ara Induk dan Ara Kembar, yang menunjuk sebatang pohon. Ada pula kalimat, seperti dari Ara Kembar tangkasi melompat ke pohon dekat pos, yang bisa benar atau salah. “Sebutan menunjuk benda,” kata Kak Tirta. “Kalimat menyatakan sesuatu tentang benda. Dua-duanya perlu dihubungkan dengan hutan yang sebenarnya.”",
+        "explanation": "Ada dua gagasan dasar yang menghubungkan ungkapan bahasa orde pertama dengan struktur.\nYang pertama adalah nilai sebuah term. Secara informal, nilai term adalah anggota domain struktur. Bila term itu hanya sebuah konstanta, nilainya adalah benda yang diberikan struktur kepada konstanta itu. Bila term dibangun dengan simbol fungsi, nilainya dihitung dari nilai konstanta dan fungsi-fungsi yang diberikan struktur kepada simbol fungsi dalam term itu.\nYang kedua adalah keterpenuhan sebuah formula. Sebuah formula terpenuhi di sebuah struktur bila tafsiran yang diberikan kepada predikat-predikatnya membuat formula itu benar di domain struktur tersebut.",
+        "formula": "\\text{term } t \\;\\longmapsto\\; \\text{anggota domain}, \\qquad \\text{formula } \\varphi \\;\\longmapsto\\; \\text{terpenuhi atau tidak}",
+        "formulaCaption": "Term menunjuk anggota domain; formula terpenuhi atau tidak terpenuhi."
+      },
+      {
+        "id": "sec-inductive",
+        "badge": "Gagasan · Dari Atom ke Majemuk",
+        "title": "Dirumuskan Lapis demi Lapis",
+        "analogy": "Vina menyalin satu kalimat panjang dari buku jaga ke buku catatannya: jika tangkasi Ara Induk melompat di pohonnya sendiri, maka dari Ara Kembar ada lompatan ke arah senter merah atau dari arah senter merah ada lompatan ke Ara Kembar. “Kalimat sepanjang ini diperiksa dari mana, Om?” Om Herman menunjuk kata jika. “Dari sambungan yang paling luar. Kupas satu lapis, periksa bagian-bagiannya. Terus kupas sampai tinggal catatan lompatan yang bisa dicocokkan dengan buku jaga.”",
+        "explanation": "Keterpenuhan didefinisikan secara induktif, seperti valuasi di logika proposisional. Struktur menyatakan secara langsung kapan formula atomik terpenuhi. Untuk formula majemuk, kita mendefinisikan kapan ia terpenuhi berdasarkan penghubung atau kuantor utamanya dan berdasarkan terpenuhi atau tidaknya subformula langsungnya.\nNilai term juga didefinisikan secara induktif. Untuk konstanta dan variabel, nilainya langsung ditetapkan. Untuk term yang lebih rumit, nilainya dihitung secara rekursif memakai fungsi-fungsi yang diberikan struktur kepada simbol fungsi.\nKarena setiap formula terbaca tunggal, penghubung atau kuantor utamanya selalu jelas, jadi definisi induktif ini tidak pernah memberi dua jawaban yang berbeda.",
+        "formula": "\\underbrace{R(a, a)}_{\\text{atom}} \\to \\underbrace{(R(b, x) \\lor R(x, b))}_{\\text{diuraikan lagi}}",
+        "formulaCaption": "Operator utama, penghubung atau kuantor, menentukan klausa mana yang dipakai; subformula langsungnya diperiksa dengan cara yang sama."
+      },
+      {
+        "id": "sec-problem",
+        "badge": "Masalah · Huruf yang Lepas",
+        "title": "Struktur Tidak Tahu Nilai x",
+        "analogy": "Kak Tirta menunjuk kalimat lain di buku jaga: untuk setiap pohon, jika tangkasi Ara Induk melompat ke pohon itu, maka dari pohon itu ada lompatan ke suatu pohon. “Kalau kalimat ini kukupas satu lapis,” katanya, “yang tersisa adalah: jika tangkasi Ara Induk melompat ke x, maka dari x ada lompatan. Nah, x itu pohon yang mana?” Vina membuka-buka buku jaga. Di sana ada nama Ara Induk, nama Ara Kembar, aturan titik temu, dan daftar lompatan. Tak ada satu baris pun tentang x.",
+        "explanation": "Kasus kuantor sedikit lebih rumit. Subformula langsung dari formula berkuantor bisa memuat variabel bebas. Misalnya subformula langsung $\\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))$ adalah $R(a, x) \\to \\exists y\\, R(x, y)$, dan di situ $x$ bebas.\nStruktur tidak menentukan nilai variabel. Struktur memberi tafsiran kepada $a$, $b$, $f$, dan $R$, tetapi tidak kepada $x$, $y$, atau $z$. Jadi pertanyaan apakah $R(a, x)$ benar di $\\mathfrak{M}$ belum punya jawaban.\nUntuk mengatasi kesulitan ini, kita memperkenalkan penugasan variabel, dan mendefinisikan keterpenuhan bukan terhadap struktur saja, melainkan terhadap struktur ditambah sebuah penugasan variabel.",
+        "formula": "\\mathfrak{M} \\vDash R(a, x)\\; ? \\qquad \\leadsto \\qquad \\mathfrak{M} \\vDash R(a, x)\\,[s]",
+        "formulaCaption": "Dengan variabel bebas, keterpenuhan baru bermakna bila ada penugasan yang memberi nilai kepada variabel itu."
+      },
+      {
+        "id": "sec-assignment",
+        "badge": "Definisi · Penugasan Variabel",
+        "title": "Setiap Senter Menyorot Satu Pohon",
+        "analogy": "Om Herman mengambil senter-senter dari rak di dinding pos jaga. Setiap senter dililit sehelai pita tenun Bentenan dengan warna sendiri: merah soga untuk senter x, biru nila untuk senter y, kuning emas untuk senter z, dan masih banyak lagi di rak itu. “Di hutan ini, huruf di buku jaga dibaca lewat senter,” katanya. Saat senja, semua pengunjung menunggu tangkasi keluar dari Ara Induk, jadi semua senter diarahkan ke sana. Setiap senter menyorot tepat satu pohon. Dua senter boleh menyorot pohon yang sama, tetapi tak ada senter yang menyorot dua pohon sekaligus, dan tak ada senter yang menganggur.",
+        "explanation": "Definisi (penugasan variabel). Sebuah penugasan variabel $s$ untuk struktur $\\mathfrak{M}$ adalah fungsi yang memetakan setiap variabel ke sebuah anggota $|\\mathfrak{M}|$, yaitu $s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|$.\nPerhatikan tiga hal. Pertama, $s$ fungsi, jadi setiap variabel mendapat tepat satu nilai. Kedua, $s$ memberi nilai kepada semua variabel, bukan hanya yang muncul di formula yang sedang diperiksa. Ketiga, $s$ tidak harus injektif: banyak variabel boleh menunjuk anggota yang sama.\nPenugasan selalu ada, karena domain struktur tidak kosong. Contohnya, bila $1 \\in |\\mathfrak{M}|$, fungsi $s(v) = 1$ untuk setiap variabel $v$ adalah penugasan variabel.",
+        "formula": "s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|, \\qquad \\text{misalnya } s(v) = 1 \\text{ untuk setiap variabel } v",
+        "formulaCaption": "Penugasan memberi setiap variabel satu anggota domain; struktur memberi setiap konstanta satu anggota domain.",
+        "image": "/images/keterpenuhan-formula-orde-pertama/section-senter.webp",
+        "imageCaption": "Rak senter di pos jaga Tangkoko: setiap senter berselubung bambu dililit pita tenun Bentenan berwarna sendiri, semuanya diarahkan ke pohon ara yang sama."
+      },
+      {
+        "id": "sec-value",
+        "badge": "Definisi · Nilai Term",
+        "title": "Nama, Senter, dan Aturan Titik Temu",
+        "analogy": "Buku jaga punya sebutan titik temu untuk rombongan pengunjung. Om Herman menghitungnya dengan urutan pohon dari pintu masuk: Ara Induk pertama, Ara Kembar kedua, pohon dekat pos ketiga, pohon di tebing keempat. Kalau satu rombongan berangkat dari pohon urutan m dan rombongan lain dari pohon urutan n, mereka bertemu di pohon urutan m tambah n. Tetapi jalur setapak berakhir di pohon ketiga dekat pos; pohon di tebing hanya bisa dilihat dari pos dengan senter. Jadi kalau jumlahnya lebih dari tiga, mereka bertemu di pohon ketiga. Vina mencatat cara menentukan pohon yang ditunjuk sebuah sebutan. Nama menunjuk pohon menurut buku jaga. Huruf menunjuk pohon menurut senternya. Titik temu dihitung dari pohon-pohon asal.",
+        "explanation": "Struktur memberi nilai kepada setiap konstanta, dan penugasan variabel memberi nilai kepada setiap variabel. Kita ingin memakai term yang dibangun dari keduanya untuk menamai anggota domain juga.\nDefinisi (nilai term). Bila $t$ term bahasa $\\mathcal{L}$, $\\mathfrak{M}$ struktur untuk $\\mathcal{L}$, dan $s$ penugasan variabel untuk $\\mathfrak{M}$, nilai $\\mathrm{Val}^{\\mathfrak{M}}_s(t)$ didefinisikan sebagai berikut.\n1. Bila $t$ konstanta $c$: $\\mathrm{Val}^{\\mathfrak{M}}_s(t) = c^{\\mathfrak{M}}$.\n2. Bila $t$ variabel $x$: $\\mathrm{Val}^{\\mathfrak{M}}_s(t) = s(x)$.\n3. Bila $t$ berbentuk $f(t_1, \\dots, t_n)$: $\\mathrm{Val}^{\\mathfrak{M}}_s(t) = f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n))$.\nUntuk term tertutup, penugasan tidak berpengaruh, dan hasilnya sama dengan nilai term tertutup dari topik sebelumnya.",
+        "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(f(t_1, \\dots, t_n)) = f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n))",
+        "formulaCaption": "Nilai term majemuk dihitung dari nilai argumen-argumennya, dari dalam ke luar."
+      },
+      {
+        "id": "sec-value-ex",
+        "badge": "Contoh · Menghitung Titik Temu",
+        "title": "Struktur Empat Anggota",
+        "analogy": "Kak Tirta menuliskan hutan kecil itu sebagai struktur. Keempat pohon ia beri nomor 1 sampai 4 di buku catatannya, mengikuti urutan dari pintu masuk, hanya supaya mudah dibicarakan; nomor itu bukan sebutan di buku jaga. Ara Induk 1, Ara Kembar 2, pohon dekat pos 3, pohon di tebing 4. “Titik temu Ara Induk dan Ara Kembar?” tanyanya. Vina menjawab cepat, “Satu tambah dua, pohon tiga.” “Titik temu dari titik temu itu dengan Ara Induk?” “Tiga tambah satu, empat. Lebih dari tiga, jadi pohon tiga lagi.” “Dan titik temu dari titik temu itu dengan senter merah?” Vina melirik senter merah yang menyorot Ara Induk. “Sama, pohon tiga.”",
+        "explanation": "Contoh dari naskah. Misalkan $\\mathcal{L} = \\{a, b, f, R\\}$, dengan $a$ dan $b$ konstanta, $f$ simbol fungsi dua tempat, dan $R$ simbol predikat dua tempat. Struktur $\\mathfrak{M}$ didefinisikan oleh:\n1. $|\\mathfrak{M}| = \\{1, 2, 3, 4\\}$;\n2. $a^{\\mathfrak{M}} = 1$ dan $b^{\\mathfrak{M}} = 2$;\n3. $f^{\\mathfrak{M}}(x, y) = x + y$ bila $x + y \\le 3$, dan $= 3$ bila tidak;\n4. $R^{\\mathfrak{M}} = \\{\\langle 1, 1 \\rangle, \\langle 1, 2 \\rangle, \\langle 2, 3 \\rangle, \\langle 2, 4 \\rangle\\}$.\nFungsi $s(x) = 1$ untuk setiap variabel adalah penugasan variabel untuk $\\mathfrak{M}$. Maka $\\mathrm{Val}^{\\mathfrak{M}}_s(f(a, b)) = f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_s(a), \\mathrm{Val}^{\\mathfrak{M}}_s(b))$. Karena $a$ dan $b$ konstanta, nilainya $a^{\\mathfrak{M}} = 1$ dan $b^{\\mathfrak{M}} = 2$, jadi $\\mathrm{Val}^{\\mathfrak{M}}_s(f(a, b)) = f^{\\mathfrak{M}}(1, 2) = 3$.\nUntuk $f(f(a, b), a)$, nilainya $f^{\\mathfrak{M}}(3, 1) = 3$, karena $3 + 1 > 3$. Karena $\\mathrm{Val}^{\\mathfrak{M}}_s(x) = s(x) = 1$, kita juga mendapat $\\mathrm{Val}^{\\mathfrak{M}}_s(f(f(a, b), x)) = f^{\\mathfrak{M}}(3, 1) = 3$.",
+        "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(f(f(a, b), x)) = f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_s(f(a, b)), s(x)) = f^{\\mathfrak{M}}(3, 1) = 3",
+        "formulaCaption": "Nilai term yang memuat variabel bergantung pada penugasan; di sini s(x) = 1."
+      },
+      {
+        "id": "sec-variant",
+        "badge": "Definisi · Varian-x",
+        "title": "Geser Satu Senter, Diamkan yang Lain",
+        "analogy": "“Sekarang coba geser,” kata Om Herman. Vina mengangkat senter berpita merah dan mengarahkannya ke Ara Kembar. Senter biru dan senter kuning tetap menyorot Ara Induk; tak ada yang menyentuhnya. “Itu satu geseran,” kata Om Herman. “Arahkan ke pohon dekat pos, geseran lain lagi. Ke pohon di tebing, satu lagi.” Vina bertanya, “Kalau senter merahnya tidak kugeser?” Om Herman tertawa. “Itu juga geseran. Geseran yang tidak ke mana-mana. Aturannya cuma satu: hanya senter merah yang boleh disentuh.”",
+        "explanation": "Definisi (varian-x). Bila $s$ penugasan variabel untuk struktur $\\mathfrak{M}$, maka setiap penugasan variabel $s'$ untuk $\\mathfrak{M}$ yang berbeda dari $s$ paling banyak pada apa yang diberikannya kepada $x$ disebut varian-$x$ dari $s$. Bila $s'$ varian-$x$ dari $s$, kita menulis $s' \\sim_x s$.\nPerhatikan bahwa varian-$x$ dari $s$ tidak harus memberi sesuatu yang berbeda kepada $x$. Bahkan, setiap penugasan dihitung sebagai varian-$x$ dari dirinya sendiri.\nSyarat $s' \\sim_x s$ bisa ditulis lengkap: $s'(y) = s(y)$ untuk setiap variabel $y$ selain $x$. Tentang $s'(x)$ tidak ada syarat apa pun.",
+        "formula": "s' \\sim_x s \\iff s'(y) = s(y) \\text{ untuk setiap } y \\neq x, \\qquad s \\sim_x s",
+        "formulaCaption": "Varian-x boleh mengubah nilai x saja, dan boleh juga tidak mengubah apa-apa.",
+        "image": "/images/keterpenuhan-formula-orde-pertama/section-varian.webp",
+        "imageCaption": "Malam di jalur tangkasi: satu senter berpita merah soga berpindah sorotan ke pohon ara kembar, sementara senter-senter berpita lain tetap menyorot pohon semula."
+      },
+      {
+        "id": "sec-subst",
+        "badge": "Definisi · Penugasan s[m/x]",
+        "title": "Perintah yang Persis: Merah ke Pohon Itu",
+        "analogy": "Om Herman tidak pernah berkata, “Geser senter merah ke salah satu pohon.” Ia selalu menyebut tujuannya. “Merah ke tebing.” “Merah ke Ara Kembar.” Setiap perintah semacam itu menghasilkan satu keadaan senter yang pasti: senter merah ke pohon yang disebut, semua senter lain persis seperti sebelumnya. Vina menulis di catatannya: dari keadaan senter s, perintah merah ke pohon m menghasilkan keadaan baru, dan ia menamainya s dengan m di tempat x.",
+        "explanation": "Definisi. Bila $s$ penugasan variabel untuk struktur $\\mathfrak{M}$ dan $m \\in |\\mathfrak{M}|$, maka penugasan $s[m/x]$ adalah penugasan variabel yang didefinisikan oleh\n$s[m/x](y) = m$ bila $y \\equiv x$, dan $s[m/x](y) = s(y)$ bila tidak.\nDengan kata lain, $s[m/x]$ adalah varian-$x$ tertentu dari $s$: ia memberi anggota domain $m$ kepada $x$, dan memberi kepada variabel selain $x$ hal yang sama dengan yang diberikan $s$.\nSebaliknya, setiap varian-$x$ $s'$ dari $s$ berbentuk $s[m/x]$, yaitu dengan $m = s'(x)$. Jadi varian-$x$ dari $s$ tepat penugasan-penugasan $s[m/x]$, satu untuk setiap $m \\in |\\mathfrak{M}|$.",
+        "formula": "s[m/x](y) = \\begin{cases} m & \\text{bila } y \\equiv x \\\\ s(y) & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "s[m/x] menunjuk m dengan x dan membiarkan semua variabel lain seperti pada s."
+      },
+      {
+        "id": "sec-sat-atomic",
+        "badge": "Definisi · Keterpenuhan, Kasus Dasar",
+        "title": "Mencocokkan dengan Buku Jaga",
+        "analogy": "Halaman tengah buku jaga berisi daftar lompatan yang pernah disaksikan para pemandu: tangkasi Ara Induk melompat di antara dahan pohonnya sendiri; dari Ara Induk ke Ara Kembar; dari Ara Kembar ke pohon dekat pos; dari Ara Kembar ke pohon di tebing. Empat baris, tak lebih. “Kalimat lompat yang paling sederhana diperiksa begini,” kata Kak Tirta. “Cari pohon yang ditunjuk sebutan pertama, cari pohon yang ditunjuk sebutan kedua, lalu lihat apakah pasangan itu tertulis.” Kalimat bahwa dua sebutan menunjuk pohon yang sama juga mudah: cukup lihat apakah kedua sorotan jatuh di batang yang sama.",
+        "explanation": "Definisi (keterpenuhan). Keterpenuhan formula $\\varphi$ di struktur $\\mathfrak{M}$ relatif terhadap penugasan variabel $s$, ditulis $\\mathfrak{M} \\vDash \\varphi\\,[s]$, didefinisikan secara rekursif. Kita menulis $\\mathfrak{M} \\nvDash \\varphi\\,[s]$ untuk tidak $\\mathfrak{M} \\vDash \\varphi\\,[s]$. Kasus-kasus dasarnya:\n1. $\\varphi \\equiv \\bot$: $\\mathfrak{M} \\nvDash \\varphi\\,[s]$.\n2. $\\varphi \\equiv \\top$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$.\n3. $\\varphi \\equiv R(t_1, \\dots, t_n)$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika $\\langle \\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n) \\rangle \\in R^{\\mathfrak{M}}$.\n4. $\\varphi \\equiv t_1 = t_2$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika $\\mathrm{Val}^{\\mathfrak{M}}_s(t_1) = \\mathrm{Val}^{\\mathfrak{M}}_s(t_2)$.\nPerhatikan bahwa tanda $=$ di dalam formula adalah simbol bahasa, sedangkan $=$ di sisi kanan adalah kesamaan benda di domain.",
+        "formula": "\\mathfrak{M} \\vDash R(t_1, \\dots, t_n)\\,[s] \\iff \\langle \\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n) \\rangle \\in R^{\\mathfrak{M}}",
+        "formulaCaption": "Formula atomik terpenuhi bila tupel nilai argumennya termasuk dalam tafsiran predikatnya."
+      },
+      {
+        "id": "sec-sat-connective",
+        "badge": "Definisi · Keterpenuhan dan Penghubung",
+        "title": "Penghubung Tidak Menggeser Senter",
+        "analogy": "Untuk kalimat bersambungan dan, atau, jika, dan tidak, Vina memakai cara yang sudah ia kenal dari tabel kebenaran di bab logika proposisional. Bedanya hanya satu: semua bagian kalimat diperiksa dengan senter yang sama. Selama ia mengupas sambungan, tak satu senter pun bergeser. Om Herman mengangguk. “Senter baru bergerak kalau kalimatnya bilang setiap atau ada.”",
+        "explanation": "Lanjutan definisi keterpenuhan, untuk penghubung:\n5. $\\varphi \\equiv \\lnot \\psi$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\nvDash \\psi\\,[s]$.\n6. $\\varphi \\equiv (\\psi \\land \\chi)$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\vDash \\psi\\,[s]$ dan $\\mathfrak{M} \\vDash \\chi\\,[s]$.\n7. $\\varphi \\equiv (\\psi \\lor \\chi)$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\vDash \\psi\\,[s]$ atau $\\mathfrak{M} \\vDash \\chi\\,[s]$ (atau keduanya).\n8. $\\varphi \\equiv (\\psi \\to \\chi)$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\nvDash \\psi\\,[s]$ atau $\\mathfrak{M} \\vDash \\chi\\,[s]$ (atau keduanya).\n9. $\\varphi \\equiv (\\psi \\leftrightarrow \\chi)$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika keduanya, $\\mathfrak{M} \\vDash \\psi\\,[s]$ dan $\\mathfrak{M} \\vDash \\chi\\,[s]$, atau tidak satu pun dari keduanya.\nKlausa-klausa ini sama bentuknya dengan klausa valuasi proposisional; yang baru hanyalah tambahan $[s]$ yang sama di kedua sisi.",
+        "formula": "\\mathfrak{M} \\vDash (\\psi \\land \\chi)\\,[s] \\iff \\mathfrak{M} \\vDash \\psi\\,[s] \\text{ dan } \\mathfrak{M} \\vDash \\chi\\,[s]",
+        "formulaCaption": "Penghubung diuraikan seperti di logika proposisional, dengan penugasan yang tetap sama."
+      },
+      {
+        "id": "sec-sat-quant",
+        "badge": "Definisi · Keterpenuhan dan Kuantor",
+        "title": "Menyapu Setiap Pohon, Mencari Satu Saksi",
+        "analogy": "“Untuk kalimat setiap pohon,” kata Om Herman, “senter merah harus berkeliling.” Ia mengarahkan senter merah ke Ara Induk, lalu Ara Kembar, lalu pohon dekat pos, lalu pohon di tebing, sementara senter lain tetap diam. Di setiap sorotan, sisa kalimat harus benar. “Satu sorotan saja gagal, kalimatnya gugur.” Untuk kalimat ada pohon, cara kerjanya lain. Senter merah berkeliling sampai menemukan satu sorotan yang membuat sisa kalimat benar. Begitu ketemu, pencarian boleh berhenti.",
+        "explanation": "Dua klausa terakhir definisi keterpenuhan, untuk kuantor:\n10. $\\varphi \\equiv \\forall x\\, \\psi$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika untuk setiap anggota $m \\in |\\mathfrak{M}|$, $\\mathfrak{M} \\vDash \\psi\\,[s[m/x]]$.\n11. $\\varphi \\equiv \\exists x\\, \\psi$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika untuk paling sedikit satu anggota $m \\in |\\mathfrak{M}|$, $\\mathfrak{M} \\vDash \\psi\\,[s[m/x]]$.\nPenugasan variabel penting di dua klausa terakhir ini. Kuantor $\\forall x$ dan $\\exists x$ menggeser nilai $x$ saja; nilai variabel lain dibiarkan seperti dalam $s$. Karena itu, di dalam $\\psi$ variabel lain tetap punya nilai yang sama, dan kuantor yang bersarang bisa bekerja satu per satu.\nDengan sebelas klausa ini, setiap formula punya jawaban yang pasti: terpenuhi atau tidak, relatif terhadap $s$.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\psi\\,[s] \\iff \\text{untuk setiap } m \\in |\\mathfrak{M}|\\colon \\mathfrak{M} \\vDash \\psi\\,[s[m/x]]; \\qquad \\mathfrak{M} \\vDash \\exists x\\, \\psi\\,[s] \\iff \\text{untuk suatu } m \\in |\\mathfrak{M}|\\colon \\mathfrak{M} \\vDash \\psi\\,[s[m/x]]",
+        "formulaCaption": "Semua: setiap posisi x harus berhasil. Ada: cukup satu posisi x yang berhasil.",
+        "image": "/images/keterpenuhan-formula-orde-pertama/section-sapu.webp",
+        "imageCaption": "Satu sorotan senter merah soga menyapu keempat pohon ara di jalur tangkasi, meninggalkan jejak cahaya emas yang samar di setiap batang."
+      },
+      {
+        "id": "sec-why",
+        "badge": "Penjelasan · Mengapa Penugasan",
+        "title": "Pohon Tak Bisa Ditulis di Buku",
+        "analogy": "Vina masih ragu. “Kenapa repot dengan senter? Untuk setiap pohon, tinggal tulis kalimatnya dengan nama pohon itu.” Kak Tirta membalik buku jaga ke halaman daftar nama. “Nama apa yang kau tulis untuk pohon di tebing?” Vina terdiam. Pohon itu tak punya nama di buku jaga. “Kau tak bisa memasukkan batang pohonnya ke dalam buku,” lanjut Kak Tirta. “Yang bisa ditulis hanya kata. Dan hutan ini punya jauh lebih banyak batang daripada nama yang pernah diberikan orang. Senter tidak perlu nama. Ia cukup diarahkan.”",
+        "explanation": "Mengapa tidak mendefinisikan keterpenuhan $\\forall x\\, \\psi(x)$ sebagai: untuk setiap $m \\in |\\mathfrak{M}|$, $\\mathfrak{M} \\vDash \\psi(m)$? Atau keterpenuhan $\\exists x\\, \\psi(x)$ sebagai: untuk paling sedikit satu $m \\in |\\mathfrak{M}|$, $\\mathfrak{M} \\vDash \\psi(m)$?\nAlasannya, bila $m \\in |\\mathfrak{M}|$, maka $m$ bukan simbol bahasa, jadi $\\psi(m)$ bukan formula. Substitusi $\\psi[m/x]$ tidak terdefinisi, sebab substitusi hanya mengganti variabel dengan term.\nKita juga tidak bisa menganggap selalu tersedia konstanta atau term yang menamai setiap anggota $\\mathfrak{M}$, sebab definisi struktur tidak menuntut apa pun semacam itu. Dalam bahasa standar, himpunan konstanta terbilang tak hingga. Jadi bila $|\\mathfrak{M}|$ tak terbilang, konstanta-konstanta itu bahkan tidak cukup untuk menamai setiap benda.\nKita memecahkan masalah ini dengan penugasan variabel, yang menghubungkan variabel langsung dengan anggota domain. Alih-alih berkata $\\forall x\\, \\psi(x)$ terpenuhi bila $\\mathfrak{M} \\vDash \\psi(m)$ untuk setiap $m$, kita berkata ia terpenuhi relatif terhadap $s$ bila $\\psi(x)$ terpenuhi relatif terhadap $s[m/x]$ untuk setiap $m \\in |\\mathfrak{M}|$.",
+        "formula": "\\text{bukan: } \\mathfrak{M} \\vDash \\psi(m) \\qquad \\text{melainkan: } \\mathfrak{M} \\vDash \\psi(x)\\,[s[m/x]]",
+        "formulaCaption": "Anggota domain tidak dimasukkan ke dalam formula; variabelnya yang diarahkan ke anggota itu."
+      },
+      {
+        "id": "sec-ex-atomic",
+        "badge": "Contoh · Formula Atomik",
+        "title": "Lompatan yang Tercatat dan yang Tidak",
+        "analogy": "Kak Tirta menguji Vina dengan dua kalimat. Pertama: dari Ara Kembar ada lompatan ke titik temu Ara Induk dan Ara Kembar. Vina menghitung titik temunya, pohon tiga, lalu mencari baris dari Ara Kembar ke pohon dekat pos. Ada. Benar. Kedua: dari arah senter merah ada lompatan ke titik temu Ara Induk dan Ara Kembar. Senter merah menyorot Ara Induk. Dari Ara Induk ke pohon dekat pos? Vina menelusuri keempat baris. Tak ada. Salah.",
+        "explanation": "Formula atomik $R(t_1, t_2)$ terpenuhi bila tupel nilai argumennya, yaitu $\\langle \\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\mathrm{Val}^{\\mathfrak{M}}_s(t_2) \\rangle$, adalah anggota $R^{\\mathfrak{M}}$.\nJadi $\\mathfrak{M} \\vDash R(b, f(a, b))\\,[s]$, sebab $\\langle \\mathrm{Val}^{\\mathfrak{M}}(b), \\mathrm{Val}^{\\mathfrak{M}}(f(a, b)) \\rangle = \\langle 2, 3 \\rangle \\in R^{\\mathfrak{M}}$.\nTetapi $\\mathfrak{M} \\nvDash R(x, f(a, b))\\,[s]$, sebab $s(x) = 1$ dan $\\langle 1, 3 \\rangle \\notin R^{\\mathfrak{M}}$.\nPerhatikan bahwa formula pertama tidak memuat variabel, jadi jawabannya tidak bergantung pada $s$. Formula kedua memuat $x$, jadi jawabannya bisa berubah bila $s(x)$ berubah. Misalnya relatif terhadap $s[2/x]$ ia terpenuhi, karena $\\langle 2, 3 \\rangle \\in R^{\\mathfrak{M}}$.",
+        "formula": "\\mathfrak{M} \\vDash R(b, f(a, b))\\,[s], \\qquad \\mathfrak{M} \\nvDash R(x, f(a, b))\\,[s], \\qquad \\mathfrak{M} \\vDash R(x, f(a, b))\\,[s[2/x]]",
+        "formulaCaption": "Formula yang memuat variabel bebas bisa berganti terpenuhi atau tidak ketika penugasannya berganti."
+      },
+      {
+        "id": "sec-ex-connective",
+        "badge": "Contoh · Penghubung Utama",
+        "title": "Kalimat Panjang dari Buku Jaga",
+        "analogy": "Vina kembali ke kalimat panjang yang tadi ia salin. Sambungan paling luar adalah jika. Bagian jika: tangkasi Ara Induk melompat di pohonnya sendiri. Tercatat, jadi bagian ini benar, dan ia belum bisa menyimpulkan apa-apa. Ia harus turun ke bagian maka: dari Ara Kembar ke arah senter merah, atau dari arah senter merah ke Ara Kembar. Senter merah menyorot Ara Induk. Dari Ara Kembar ke Ara Induk? Tidak tercatat. Dari Ara Induk ke Ara Kembar? Tercatat. Satu sisi atau sudah cukup, dan seluruh kalimat benar.",
+        "explanation": "Untuk menentukan apakah formula tak atomik $\\varphi$ terpenuhi, terapkan klausa definisi induktif yang sesuai dengan operator utamanya, entah penghubung entah kuantor. Penghubung utama $R(a, a) \\to (R(b, x) \\lor R(x, b))$ adalah $\\to$, dan\n$\\mathfrak{M} \\vDash R(a, a) \\to (R(b, x) \\lor R(x, b))\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\nvDash R(a, a)\\,[s]$ atau $\\mathfrak{M} \\vDash R(b, x) \\lor R(x, b)\\,[s]$.\nKarena $\\mathfrak{M} \\vDash R(a, a)\\,[s]$ (sebab $\\langle 1, 1 \\rangle \\in R^{\\mathfrak{M}}$), kita belum bisa menentukan jawabannya dan harus lebih dulu memeriksa apakah $\\mathfrak{M} \\vDash R(b, x) \\lor R(x, b)\\,[s]$. Itu berlaku jika dan hanya jika $\\mathfrak{M} \\vDash R(b, x)\\,[s]$ atau $\\mathfrak{M} \\vDash R(x, b)\\,[s]$. Dan memang demikian, karena $\\mathfrak{M} \\vDash R(x, b)\\,[s]$ (sebab $\\langle 1, 2 \\rangle \\in R^{\\mathfrak{M}}$).\nJadi seluruh formula terpenuhi relatif terhadap $s$.",
+        "formula": "\\underbrace{R(a, a)}_{\\langle 1, 1 \\rangle \\in R^{\\mathfrak{M}}} \\to (\\underbrace{R(b, x)}_{\\langle 2, 1 \\rangle \\notin R^{\\mathfrak{M}}} \\lor \\underbrace{R(x, b)}_{\\langle 1, 2 \\rangle \\in R^{\\mathfrak{M}}})",
+        "formulaCaption": "Anteseden benar, jadi konsekuennya diperiksa; disjungsi benar karena disjung kanannya benar."
+      },
+      {
+        "id": "sec-ex-variants",
+        "badge": "Contoh · Daftar Varian",
+        "title": "Empat Posisi Senter Merah",
+        "analogy": "Vina menggambar empat kotak kecil di buku catatannya, satu untuk setiap posisi senter merah: di Ara Induk, di Ara Kembar, di pohon dekat pos, di pohon di tebing. Di setiap kotak, senter biru dan senter kuning tetap di Ara Induk. Lalu ia menyadari sesuatu: kotak pertama sama persis dengan keadaan sebelum ada yang digeser. “Jadi keadaan semula juga salah satu geseran,” gumamnya. Om Herman, yang sedang menyalakan obat nyamuk, mengangguk tanpa menoleh.",
+        "explanation": "Ingat bahwa varian-$x$ dari $s$ adalah penugasan yang berbeda dari $s$ paling banyak pada apa yang diberikannya kepada $x$. Untuk setiap anggota $|\\mathfrak{M}|$ ada satu varian-$x$ dari $s$:\n$s_1 = s[1/x]$, $s_2 = s[2/x]$, $s_3 = s[3/x]$, $s_4 = s[4/x]$.\nJadi, misalnya, $s_2(x) = 2$ dan $s_2(y) = s(y) = 1$ untuk setiap variabel $y$ selain $x$. Inilah semua varian-$x$ dari $s$ untuk struktur $\\mathfrak{M}$, karena $|\\mathfrak{M}| = \\{1, 2, 3, 4\\}$.\nPerhatikan khususnya bahwa $s_1 = s$: $s$ selalu varian-$x$ dari dirinya sendiri. Banyaknya varian-$x$ sama dengan banyaknya anggota domain, berapa pun banyaknya variabel lain.",
+        "formula": "s_1 = s[1/x] = s, \\quad s_2 = s[2/x], \\quad s_3 = s[3/x], \\quad s_4 = s[4/x]",
+        "formulaCaption": "Satu varian-x untuk setiap anggota domain; yang pertama adalah s sendiri."
+      },
+      {
+        "id": "sec-ex-exists",
+        "badge": "Contoh · Kuantor Eksistensial",
+        "title": "Adakah Pohon yang Terhubung dengan Ara Kembar?",
+        "analogy": "Kalimat berikutnya di buku jaga: ada pohon yang menjadi tujuan lompatan dari Ara Kembar atau asal lompatan ke Ara Kembar. Vina mengarahkan senter merah ke Ara Induk lebih dulu. Dari Ara Induk ke Ara Kembar, tercatat. Selesai, kalimatnya benar. Kak Tirta lalu memberi kalimat yang lebih menuntut: ada pohon yang saling lompat bolak-balik dengan Ara Kembar. Kali ini Vina harus berkeliling penuh. Di Ara Induk, hanya satu arah. Di Ara Kembar sendiri, tidak ada. Di pohon dekat pos dan di tebing, hanya satu arah. Empat sorotan, tak satu pun berhasil. Salah.",
+        "explanation": "Untuk menentukan apakah formula berkuantor eksistensial $\\exists x\\, \\psi(x)$ terpenuhi, kita harus menentukan apakah $\\mathfrak{M} \\vDash \\psi(x)\\,[s[m/x]]$ untuk paling sedikit satu $m \\in |\\mathfrak{M}|$. Jadi\n$\\mathfrak{M} \\vDash \\exists x\\, (R(b, x) \\lor R(x, b))\\,[s]$,\nsebab $\\mathfrak{M} \\vDash R(b, x) \\lor R(x, b)\\,[s[1/x]]$ ($s[3/x]$ juga cocok).\nTetapi\n$\\mathfrak{M} \\nvDash \\exists x\\, (R(b, x) \\land R(x, b))\\,[s]$,\nsebab $m \\in |\\mathfrak{M}|$ mana pun yang kita pilih, $\\mathfrak{M} \\nvDash R(b, x) \\land R(x, b)\\,[s[m/x]]$. Untuk menyatakan bahwa sebuah formula eksistensial tidak terpenuhi, kita harus memeriksa semua varian-$x$; untuk menyatakan bahwa ia terpenuhi, satu saksi cukup.",
+        "formula": "\\mathfrak{M} \\vDash \\exists x\\, (R(b, x) \\lor R(x, b))\\,[s], \\qquad \\mathfrak{M} \\nvDash \\exists x\\, (R(b, x) \\land R(x, b))\\,[s]",
+        "formulaCaption": "Ada terpenuhi oleh satu saksi; ketiadaan saksi baru pasti setelah semua anggota diperiksa."
+      },
+      {
+        "id": "sec-ex-forall",
+        "badge": "Contoh · Kuantor Universal",
+        "title": "Apakah Setiap Lompatan Dibalas?",
+        "analogy": "Kalimat yang ditulis seorang pemandu lama: untuk setiap pohon, jika ada lompatan dari pohon itu ke Ara Induk, maka ada lompatan dari Ara Induk ke pohon itu. Vina menyapu. Ara Induk: lompatan ke dirinya sendiri tercatat, dan baliknya juga, karena itu baris yang sama. Ara Kembar, pohon dekat pos, pohon di tebing: tak satu pun pernah melompat ke Ara Induk, jadi bagian jika-nya salah dan kalimatnya tidak bisa gagal di sana. Benar untuk keempatnya. Lalu Kak Tirta membalik arahnya: jika ada lompatan dari Ara Induk ke pohon itu, maka ada lompatan balik. Senter merah baru sampai di Ara Kembar, dan Vina sudah berhenti. Ada lompatan dari Ara Induk ke Ara Kembar, tetapi tak ada baliknya. Kalimat itu gugur.",
+        "explanation": "Untuk menentukan apakah formula berkuantor universal $\\forall x\\, \\psi(x)$ terpenuhi, kita harus menentukan apakah $\\mathfrak{M} \\vDash \\psi(x)\\,[s[m/x]]$ untuk semua $m \\in |\\mathfrak{M}|$. Jadi\n$\\mathfrak{M} \\vDash \\forall x\\, (R(x, a) \\to R(a, x))\\,[s]$,\nsebab $\\mathfrak{M} \\vDash R(x, a) \\to R(a, x)\\,[s[m/x]]$ untuk semua $m \\in |\\mathfrak{M}|$. Untuk $m = 1$, kita punya $\\mathfrak{M} \\vDash R(a, x)\\,[s[1/x]]$, jadi konsekuennya benar; untuk $m = 2$, $3$, dan $4$, kita punya $\\mathfrak{M} \\nvDash R(x, a)\\,[s[m/x]]$, jadi antesedennya salah.\nTetapi\n$\\mathfrak{M} \\nvDash \\forall x\\, (R(a, x) \\to R(x, a))\\,[s]$,\nsebab $\\mathfrak{M} \\nvDash R(a, x) \\to R(x, a)\\,[s[2/x]]$: kita punya $\\mathfrak{M} \\vDash R(a, x)\\,[s[2/x]]$ dan $\\mathfrak{M} \\nvDash R(x, a)\\,[s[2/x]]$.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, (R(x, a) \\to R(a, x))\\,[s], \\qquad \\mathfrak{M} \\nvDash \\forall x\\, (R(a, x) \\to R(x, a))\\,[s]",
+        "formulaCaption": "Semua terpenuhi bila setiap varian-x berhasil; satu varian-x yang gagal sudah menggugurkannya."
+      },
+      {
+        "id": "sec-ex-nested-forall",
+        "badge": "Contoh · Dua Senter Bekerja Bersama",
+        "title": "Setiap Pohon Tujuan Punya Lompatan Keluar",
+        "analogy": "Kalimat yang dibawa Kak Tirta sejak awal: untuk setiap pohon, jika tangkasi Ara Induk melompat ke pohon itu, maka dari pohon itu ada lompatan ke suatu pohon. Kini dua senter bekerja. Senter merah menyapu pohon. Di pohon dekat pos dan di tebing, tak ada lompatan dari Ara Induk, jadi beres. Di Ara Induk, senter biru mencari tujuan lompatan: di posisi awalnya pun, Ara Induk, sudah ada catatan. Di Ara Kembar, senter biru mencoba Ara Induk dulu dan gagal, lalu bergeser ke pohon dekat pos dan berhasil. Setiap pemberhentian senter merah lolos. Kalimat itu benar.",
+        "explanation": "Kasus yang lebih rumit: $\\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))$.\nKarena $\\mathfrak{M} \\nvDash R(a, x)\\,[s[3/x]]$ dan $\\mathfrak{M} \\nvDash R(a, x)\\,[s[4/x]]$, kasus menarik yang mengharuskan kita memeriksa konsekuennya hanya $m = 1$ dan $m = 2$.\nApakah $\\mathfrak{M} \\vDash \\exists y\\, R(x, y)\\,[s[1/x]]$? Ya, bila ada paling sedikit satu $n \\in |\\mathfrak{M}|$ dengan $\\mathfrak{M} \\vDash R(x, y)\\,[s[1/x][n/y]]$. Ambil $n = 1$: $s[1/x][1/y] = s$. Karena $s(x) = 1$, $s(y) = 1$, dan $\\langle 1, 1 \\rangle \\in R^{\\mathfrak{M}}$, jawabannya ya.\nUntuk $\\mathfrak{M} \\vDash \\exists y\\, R(x, y)\\,[s[2/x]]$, kita melihat penugasan $s[2/x][n/y]$. Untuk $n = 1$, penugasan ini adalah $s_2 = s[2/x]$, yang tidak memenuhi $R(x, y)$, karena $s_2(x) = 2$, $s_2(y) = 1$, dan $\\langle 2, 1 \\rangle \\notin R^{\\mathfrak{M}}$. Tetapi $\\mathfrak{M} \\vDash R(x, y)\\,[s_2[3/y]]$, sebab $\\langle 2, 3 \\rangle \\in R^{\\mathfrak{M}}$; jadi $\\mathfrak{M} \\vDash \\exists y\\, R(x, y)\\,[s_2]$.\nJadi untuk setiap $m$, $\\mathfrak{M} \\nvDash R(a, x)\\,[s[m/x]]$ (bila $m = 3, 4$) atau $\\mathfrak{M} \\vDash \\exists y\\, R(x, y)\\,[s[m/x]]$ (bila $m = 1, 2$), sehingga formula itu terpenuhi.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))\\,[s]",
+        "formulaCaption": "Kuantor luar menggeser x; di setiap posisi x, kuantor dalam menggeser y sambil membiarkan x di tempatnya."
+      },
+      {
+        "id": "sec-ex-nested-exists",
+        "badge": "Contoh · Saksi yang Tak Pernah Ditemukan",
+        "title": "Adakah Pohon yang Melompat ke Mana Saja?",
+        "analogy": "Kalimat terakhir malam itu: ada pohon yang dicapai dari Ara Induk dan yang darinya tangkasi melompat ke setiap pohon. Senter merah hanya perlu singgah di pohon yang dicapai dari Ara Induk, yaitu Ara Induk sendiri dan Ara Kembar. Di Ara Induk, senter biru menyapu dan berhenti di pohon di tebing: dari Ara Induk ke tebing tidak tercatat. Di Ara Kembar, senter biru langsung gagal di Ara Induk. Tak ada saksi. Kalimat itu salah.",
+        "explanation": "Di sisi lain,\n$\\mathfrak{M} \\nvDash \\exists x\\, (R(a, x) \\land \\forall y\\, R(x, y))\\,[s]$.\nKita punya $\\mathfrak{M} \\vDash R(a, x)\\,[s[m/x]]$ hanya untuk $m = 1$ dan $m = 2$. Tetapi untuk masing-masing nilai $m$ ini, ada $n \\in |\\mathfrak{M}|$ sehingga $\\mathfrak{M} \\nvDash R(x, y)\\,[s[m/x][n/y]]$, misalnya $n = 4$ bila $m = 1$ dan $n = 1$ bila $m = 2$. Akibatnya $\\mathfrak{M} \\nvDash \\forall y\\, R(x, y)\\,[s[m/x]]$ untuk $m = 1$ dan $m = 2$.\nRingkasnya, tidak ada $m \\in |\\mathfrak{M}|$ sehingga $\\mathfrak{M} \\vDash R(a, x) \\land \\forall y\\, R(x, y)\\,[s[m/x]]$.\nPerhatikan pola umumnya: untuk menolak $\\exists x$, setiap posisi $x$ harus gagal; untuk menolak $\\forall y$ di posisi itu, cukup satu posisi $y$ yang gagal.",
+        "formula": "\\mathfrak{M} \\nvDash \\exists x\\, (R(a, x) \\land \\forall y\\, R(x, y))\\,[s]",
+        "formulaCaption": "Kedua calon saksi untuk x gugur, masing-masing karena satu posisi y yang gagal."
+      },
+      {
+        "id": "sec-variant-prop",
+        "badge": "Proposisi · Lewat Varian-x",
+        "title": "Menyapu sama dengan Mencoba Semua Geseran",
+        "analogy": "Om Herman punya cara lain mengucapkan aturan yang sama. “Setiap pohon artinya: coba semua cara menggeser senter merah saja, dan kalimatnya harus benar di setiap cara. Ada pohon artinya: ada satu cara menggeser senter merah saja yang membuat kalimatnya benar.” Vina mencocokkan dengan catatannya. Setiap cara menggeser senter merah saja memang berakhir di salah satu pohon, dan setiap pohon bisa dicapai dengan satu cara. Dua rumusan itu bicara tentang hal yang sama.",
+        "explanation": "Naskah memuat dua proposisi berikut untuk versi bahasa yang menjadikan salah satu kuantor singkatan dari yang lain, misalnya $\\exists x\\, \\psi$ sebagai singkatan $\\lnot \\forall x\\, \\lnot \\psi$. Buktinya dijadikan latihan.\nProposisi. $\\mathfrak{M} \\vDash \\exists x\\, \\psi(x)\\,[s]$ jika dan hanya jika ada varian-$x$ $s'$ dari $s$ sehingga $\\mathfrak{M} \\vDash \\psi(x)\\,[s']$.\nProposisi. $\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)\\,[s]$ jika dan hanya jika untuk setiap varian-$x$ $s'$ dari $s$, $\\mathfrak{M} \\vDash \\psi(x)\\,[s']$.\nDalam versi yang kita pakai, dengan kedua kuantor sebagai simbol dasar, keduanya langsung mengikuti definisi. Setiap $s[m/x]$ adalah varian-$x$ dari $s$, dan setiap varian-$x$ $s'$ sama dengan $s[s'(x)/x]$. Jadi mengambil semua $m \\in |\\mathfrak{M}|$ sama saja dengan mengambil semua varian-$x$.",
+        "formula": "\\{\\, s' : s' \\sim_x s \\,\\} = \\{\\, s[m/x] : m \\in |\\mathfrak{M}| \\,\\}",
+        "formulaCaption": "Varian-x dari s tepat penugasan-penugasan s[m/x]; karena itu kedua rumusan setara."
+      },
+      {
+        "id": "sec-unnamed",
+        "badge": "Pengayaan · Anggota Tanpa Nama",
+        "title": "Pohon di Tebing",
+        "analogy": "Menjelang pulang, Vina mencoba menamai pohon di tebing lewat sebutan-sebutan di buku jaga. Ara Induk menunjuk pohon satu, Ara Kembar pohon dua. Titik temu dua pohon paling kecil satu tambah satu, pohon dua, dan paling jauh dipangkas di pohon tiga. Ia mencoba titik temu dari titik temu, berkali-kali. Hasilnya selalu pohon dua atau pohon tiga. “Tak ada sebutan di buku jaga yang menunjuk pohon di tebing,” katanya. Kak Tirta tersenyum. “Tapi tadi senter merah menyorotnya, dan dari Ara Kembar memang ada lompatan ke sana.”",
+        "explanation": "Pengamatan di luar naskah, memakai contoh naskah sendiri. Dalam struktur $\\mathfrak{M}$, term tertutup hanya bisa bernilai $1$, $2$, atau $3$. Sebab $a$ bernilai $1$, $b$ bernilai $2$, dan untuk $u, v \\in \\{1, 2, 3, 4\\}$, $f^{\\mathfrak{M}}(u, v)$ adalah $u + v$ bila paling banyak $3$, dan $3$ bila tidak; karena $u + v \\ge 2$, hasilnya selalu $2$ atau $3$. Dengan induksi pada term, tak ada term tertutup yang bernilai $4$.\nJadi anggota $4$ tidak punya nama dalam bahasa ini. Meski begitu, kuantor menjangkaunya: $\\mathfrak{M} \\vDash R(b, x) \\lor R(x, b)\\,[s[4/x]]$, karena $\\langle 2, 4 \\rangle \\in R^{\\mathfrak{M}}$, jadi $s[4/x]$ juga saksi untuk $\\exists x\\, (R(b, x) \\lor R(x, b))$. Inilah alasan naskah dalam skala kecil: struktur tidak menjamin setiap anggota bernama, tetapi penugasan variabel bisa menunjuk anggota mana pun.",
+        "formula": "\\{\\mathrm{Val}^{\\mathfrak{M}}(t) : t \\text{ term tertutup}\\} = \\{1, 2, 3\\} \\subsetneq |\\mathfrak{M}|, \\qquad \\mathfrak{M} \\vDash R(b, x)\\,[s[4/x]]",
+        "formulaCaption": "Anggota 4 tak bernama, tetapi tetap terjangkau oleh penugasan variabel."
+      },
+      {
+        "id": "sec-tandingan",
+        "badge": "Latihan · Merancang Struktur Saksi",
+        "title": "Kalimat yang Benar di Sini, Salah di Sana",
+        "analogy": "Vina bertanya apakah kalimat bawaan Kak Tirta, setiap pohon tujuan dari Ara Induk punya lompatan keluar, juga benar di hutan lereng Dua Sudara. Kak Tirta menggeleng. “Itu tergantung buku jaga hutan sana.” Ia menggambar hutan rekaan: empat pohon yang sama, tetapi buku jaganya hanya mencatat dua lompatan, dari Ara Induk ke dirinya sendiri dan dari Ara Induk ke Ara Kembar. Senter merah singgah di Ara Kembar. Lompatan dari Ara Induk ke sana ada, tetapi dari Ara Kembar tak ada lompatan ke mana pun. Kalimat yang sama, hutan berbeda, jawaban berbeda.",
+        "explanation": "Keterpenuhan selalu relatif terhadap sebuah struktur dan sebuah penugasan. Menguji sebuah formula juga berarti bertanya: adakah struktur atau penugasan lain tempat formula itu gagal?\nContoh di luar naskah. Ambil struktur $\\mathfrak{M}'$ yang sama dengan $\\mathfrak{M}$ kecuali $R^{\\mathfrak{M}'} = \\{\\langle 1, 1 \\rangle, \\langle 1, 2 \\rangle\\}$. Maka $\\mathfrak{M}' \\nvDash \\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))\\,[s]$, sebab relatif terhadap $s[2/x]$, $R(a, x)$ terpenuhi tetapi tidak ada $n$ dengan $\\langle 2, n \\rangle \\in R^{\\mathfrak{M}'}$.\nLatihan naskah meminta hal serupa: setelah memeriksa sebuah formula di satu struktur, berikan struktur dan penugasan lain yang tidak memenuhinya. Jawaban lengkapnya ada di bagian Pelajari.",
+        "formula": "R^{\\mathfrak{M}'} = \\{\\langle 1, 1 \\rangle, \\langle 1, 2 \\rangle\\}: \\qquad \\mathfrak{M}' \\nvDash \\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))\\,[s]",
+        "formulaCaption": "Satu formula, dua struktur: terpenuhi di 𝔐, tidak terpenuhi di 𝔐′."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Senter yang Tidak Disebut",
+        "analogy": "Saat rombongan berjalan pulang, Vina memperhatikan senter berpita kuning yang sepanjang malam tetap menyorot Ara Induk. Tak satu pun kalimat malam itu menyebut huruf z. “Kalau senter kuning tadi kuarahkan ke tebing,” tanyanya, “apa ada kalimat yang berubah jawabannya?” Om Herman berpikir sebentar. “Kalimat yang tidak menyebut z tidak peduli z menyorot ke mana.” Kak Tirta menambahkan, “Dan kalimat yang semua hurufnya sudah diikat setiap atau ada tidak peduli pada senter mana pun.”",
+        "explanation": "Definisi keterpenuhan memakai penugasan yang memberi nilai kepada semua variabel, padahal sebuah formula hanya memuat sedikit variabel. Wajar bila kita menduga bahwa hanya variabel bebas dalam formula itu yang berpengaruh.\nTopik berikutnya, tentang penugasan variabel, membuktikan dugaan itu dengan induksi: bila dua penugasan sepakat pada semua variabel bebas $\\varphi$, maka keduanya sepakat tentang terpenuhi atau tidaknya $\\varphi$. Akibatnya, kalimat, yaitu formula tanpa variabel bebas, terpenuhi relatif terhadap satu penugasan bila dan hanya bila terpenuhi relatif terhadap semua penugasan. Dari situ kita boleh menulis $\\mathfrak{M} \\vDash \\varphi$ tanpa $[s]$ untuk kalimat, dan membicarakan model, validitas, dan konsekuensi semantik orde pertama.",
+        "formula": "\\varphi \\text{ kalimat} \\;\\Longrightarrow\\; (\\mathfrak{M} \\vDash \\varphi\\,[s_1] \\iff \\mathfrak{M} \\vDash \\varphi\\,[s_2])",
+        "formulaCaption": "Hanya variabel bebas yang berpengaruh; kalimat tidak bergantung pada penugasan sama sekali."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Pita Merah di Pohon Tebing",
+    "subtitle": "Sebuah cerpen tentang seorang pemandu tua, keponakannya yang belajar logika, dan seorang peneliti yang menguji kalimat-kalimat di buku jaga dengan senter berpita, di jalur tangkasi Cagar Alam Tangkoko, Bitung",
+    "setting": "Cagar Alam Tangkoko Batuangus di dekat Desa Batuputih, Kota Bitung, Sulawesi Utara, pada masa kini: hutan dataran rendah di kaki Gunung Tangkoko dan Gunung Dua Sudara, pohon-pohon ara pencekik dengan akar menjuntai dan rongga tempat tangkasi tidur, pos jaga kayu beratap seng dengan rak senter berselubung bambu buatan bengkel di Bitung yang dililit pita tenun Bentenan, kawanan yaki berjambul hitam di lantai hutan, julang Sulawesi yang melintas di atas tajuk, pantai pasir hitam Batuputih, dan lampu perahu pajeko di Laut Maluku ketika malam turun",
+    "backgroundImage": "/images/keterpenuhan-formula-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Pukul lima sore, matahari sudah condong di balik Gunung Dua Sudara, dan hutan Tangkoko mulai berbunyi. Jangkrik, serangga yang tak kelihatan, sesekali pekik yaki dari kejauhan. Vina Sondakh mengikat tali sepatunya di depan pos jaga sambil memperhatikan Om Herman mengelap senter satu per satu. Om Herman sudah tiga puluh tahun memandu di jalur ini, sejak masih bujang di Batuputih. Vina, kelas sebelas di sebuah SMA di Bitung, baru setahun ikut membantunya setiap Sabtu. Senter-senter di rak pos jaga itu baru dua bulan dipakai. Selubungnya dari bambu, lensanya dari kaca lampu perahu bekas, dibuat sebuah bengkel kecil di Bitung yang biasa memperbaiki mesin pajeko. Setiap senter dililit sehelai pita tenun Bentenan dengan warnanya sendiri. Om Herman yang memasang pita-pita itu. “Supaya tidak tertukar,” katanya dulu. Tetapi malam ini Vina akan tahu bahwa pita-pita itu punya guna lain.",
+      "Tamu malam itu bukan wisatawan biasa. Kak Tirta, peneliti muda dari sebuah kampus di Makassar, datang untuk meneliti tangkasi. Ia juga membawa sesuatu yang membuat Om Herman tertawa malu: fotokopi buku jaga para pemandu, buku tebal bersampul plastik yang sudah dipakai sejak sebelum Vina lahir. “Om, kalimat-kalimat di buku ini rapi sekali,” kata Kak Tirta. “Saya ingin tahu, mana yang benar dan mana yang tidak.” Vina langsung tertarik. Di sekolah, lewat kelas daring yang diikutinya, ia sedang belajar logika dengan semua dan ada, dan gurunya bilang bagian tersulit adalah memeriksa kapan kalimat semacam itu benar. Kak Tirta membuka halaman pertama. Di sana tertulis dua nama pohon, Ara Induk dan Ara Kembar, sebuah aturan bernama titik temu, dan daftar lompatan tangkasi yang pernah disaksikan para pemandu.",
+      "Jalur tangkasi melewati empat pohon ara pencekik. Yang pertama dari pintu masuk adalah Ara Induk, pohon tua yang akarnya membelit pohon inangnya sampai inang itu lenyap, meninggalkan rongga tempat sekeluarga tangkasi tidur. Yang kedua, Ara Kembar, dua batang yang tumbuh menyatu. Yang ketiga berdiri dekat pos jaga, dan yang keempat di tepi tebing, tempat jalur setapak berakhir. Dua pohon terakhir tak punya nama di buku jaga. Para pemandu hanya menyebutnya pohon dekat pos dan pohon di tebing. Daftar lompatannya pendek: tangkasi Ara Induk melompat di antara dahan pohonnya sendiri, dari Ara Induk ke Ara Kembar, dari Ara Kembar ke pohon dekat pos, dan dari Ara Kembar ke pohon di tebing. “Empat baris,” kata Om Herman. “Kami cuma menulis yang sungguh kami lihat.”",
+      "Sambil berjalan ke Ara Induk, Kak Tirta menjelaskan aturan titik temu yang tertulis di buku jaga. Om Herman memakainya untuk mengatur dua rombongan yang berangkat dari tempat berbeda. Pohon-pohon dihitung urutannya dari pintu masuk. Bila satu rombongan berangkat dari pohon urutan m dan yang lain dari urutan n, mereka bertemu di pohon urutan m tambah n. Tetapi rombongan tak pernah dibawa ke tebing, karena jalannya licin, jadi bila jumlahnya lebih dari tiga, mereka bertemu di pohon dekat pos. “Titik temu Ara Induk dan Ara Kembar?” tanya Kak Tirta. Vina menghitung: satu tambah dua, pohon dekat pos. “Titik temu dari titik temu itu dengan Ara Induk?” Tiga tambah satu, empat, terlalu jauh. Pohon dekat pos lagi. Kak Tirta mengangguk. “Sebutan menunjuk pohon. Yang rumit dihitung dari yang sederhana.”",
+      "Di depan Ara Induk, rombongan kecil wisatawan dari Jakarta sudah menunggu, duduk di atas batang kayu tumbang. Matahari tenggelam. Om Herman membagikan senter dan, seperti setiap senja, meminta semua orang mengarahkan senternya ke rongga akar Ara Induk. Merah, biru, kuning, hijau, ungu, semua cahaya berkumpul di satu titik. Lalu sepasang mata bulat yang sangat besar muncul dari kegelapan. Tangkasi pertama, sebesar kepalan tangan, menempel tegak di batang, kepalanya berputar hampir setengah lingkaran. Para tamu menahan napas. Dari dalam rongga terdengar nyanyian melengking bersahut-sahutan, suara keluarga tangkasi yang saling memanggil sebelum berburu serangga. Vina sudah ratusan kali melihatnya, dan tetap tersenyum.",
+      "Kak Tirta menunggu para wisatawan selesai memotret, lalu menunjuk kalimat yang ia tandai di buku jaga: untuk setiap pohon, jika tangkasi Ara Induk melompat ke pohon itu, maka dari pohon itu ada lompatan ke suatu pohon. “Kalimat ini benar atau salah?” tanyanya. Vina mencoba mengupasnya seperti yang diajarkan gurunya. Sambungan paling luar adalah untuk setiap pohon. Kalau itu dikupas, sisanya jika tangkasi Ara Induk melompat ke x, maka dari x ada lompatan. Vina berhenti. “Kak, x itu pohon yang mana?” Kak Tirta tersenyum, seakan memang menunggu pertanyaan itu. “Buku jaga tidak tahu. Buku jaga hanya menyimpan nama dan catatan lompatan. Tidak ada baris tentang x.”",
+      "Om Herman mengangkat senter berpita merah. “Di sini huruf dibaca dengan senter,” katanya. “Senter merah ini x. Yang biru y. Yang kuning z. Masih banyak di rak, satu untuk setiap huruf yang mungkin dipakai.” Sekarang semua senter menyorot Ara Induk, jadi x menunjuk Ara Induk, y menunjuk Ara Induk, z juga. Kalimat jika tangkasi Ara Induk melompat ke x, maka dari x ada lompatan kini punya arti, karena x menunjuk pohon tertentu. Vina mengerti. Struktur hutan, yaitu pohon-pohonnya, nama-namanya, aturan titik temu, dan daftar lompatan, belum cukup. Ia perlu tahu ke mana setiap senter menyorot. Gurunya menyebutnya penugasan variabel: setiap huruf mendapat tepat satu pohon.",
+      "“Coba periksa yang mudah dulu,” kata Kak Tirta. “Dari arah senter merah ada lompatan ke titik temu Ara Induk dan Ara Kembar.” Vina menghitung titik temunya, pohon dekat pos, lalu melihat senter merah, yang menyorot Ara Induk. Dari Ara Induk ke pohon dekat pos? Ia membaca keempat baris. Tidak ada. “Salah.” “Kalau dari Ara Kembar ke titik temu yang sama?” Dari Ara Kembar ke pohon dekat pos, ada di baris ketiga. “Benar.” Kak Tirta lalu membacakan kalimat yang lebih panjang: jika tangkasi Ara Induk melompat di pohonnya sendiri, maka dari Ara Kembar ada lompatan ke arah senter merah atau dari arah senter merah ada lompatan ke Ara Kembar. Vina mulai dari jika. Bagian depannya tercatat, jadi ia harus memeriksa bagian belakang. Dari Ara Kembar ke Ara Induk, tidak; dari Ara Induk ke Ara Kembar, ya. Satu sisi atau sudah cukup. Benar.",
+      "Lalu Om Herman melakukan sesuatu yang membuat Vina tertegun. Ia mengambil senter merah dari tangan Vina dan mengarahkannya ke Ara Kembar. Senter biru, kuning, dan semua senter lain tetap menyorot Ara Induk. “Ini satu cara menggeser,” katanya. Ia mengarahkannya ke pohon dekat pos. “Ini cara lain.” Lalu ke tepi tebing, jauh di sana, tempat sorotan merah jatuh di batang pohon keempat yang samar. “Ini cara ketiga.” Ia mengembalikan senter merah ke Ara Induk. “Dan ini cara keempat. Tidak menggeser juga dihitung.” Vina mengulang di kepalanya: hanya senter merah yang boleh disentuh, dan ia boleh diarahkan ke pohon mana saja, termasuk tetap di tempat. Gurunya menyebut setiap hasil geseran semacam itu varian-x.",
+      "“Sekarang kalimat yang tadi,” kata Kak Tirta. “Untuk setiap pohon artinya senter merah harus singgah di setiap pohon, dan di setiap pemberhentian sisa kalimatnya harus benar.” Vina mengambil alih senter merah. Pemberhentian pertama, Ara Induk. Apakah tangkasi Ara Induk melompat ke Ara Induk? Ya. Maka dari Ara Induk harus ada lompatan ke suatu pohon. Untuk itu, kata Kak Tirta, senter biru yang bekerja: ia harus menemukan satu pohon tujuan. Senter biru masih di Ara Induk, dan lompatan dari Ara Induk ke Ara Induk tercatat. Ketemu, bahkan tanpa digeser. Pemberhentian kedua, Ara Kembar. Ada lompatan dari Ara Induk ke sana, jadi senter biru harus mencari lagi. Di Ara Induk, gagal. Vina menggesernya ke pohon dekat pos. Berhasil. Pemberhentian ketiga dan keempat lebih mudah: dari Ara Induk tak ada lompatan ke pohon dekat pos atau ke tebing, jadi bagian jika-nya salah, dan kalimatnya tak mungkin gagal di sana. “Benar,” kata Vina, setengah tak percaya bahwa ia baru saja memeriksa kalimat sepanjang itu.",
+      "Kak Tirta bertanya, “Kenapa tidak begini saja: untuk setiap pohon, tulis kalimatnya dengan nama pohon itu, lalu periksa?” Vina hampir setuju, sampai Kak Tirta menunjuk tepi tebing. “Nama apa yang kau tulis untuk pohon itu?” Vina membuka halaman nama. Hanya Ara Induk dan Ara Kembar. Ia mencoba sebutan titik temu, berkali-kali, titik temu dari titik temu dari titik temu. Hasilnya selalu Ara Kembar atau pohon dekat pos. Tak satu pun sebutan di buku jaga menunjuk pohon di tebing. “Kau juga tidak bisa memasukkan batang pohonnya ke dalam buku,” kata Kak Tirta. “Yang masuk buku hanya kata. Dan di hutan ini ada jauh lebih banyak batang daripada nama yang pernah diberikan orang.” Om Herman menyorotkan senter merah ke tebing sekali lagi. “Senter tidak perlu nama,” katanya. “Senter cukup diarahkan.”",
+      "Kalimat berikutnya membuat Vina belajar kesabaran. Ada pohon yang saling lompat bolak-balik dengan Ara Kembar. Untuk ada, kata Kak Tirta, cukup satu pemberhentian senter merah yang berhasil. Tetapi untuk menyatakan kalimat itu salah, senter merah harus singgah di semua pohon dan gagal di semuanya. Vina menyapu. Ara Induk: ada lompatan ke Ara Kembar, tetapi tak ada baliknya. Ara Kembar: tak ada lompatan ke dirinya sendiri. Pohon dekat pos: dari Ara Kembar ke sana ada, tetapi tak ada baliknya. Tebing: sama. Empat kali gagal. “Salah,” katanya. Kak Tirta memberi kebalikannya: ada pohon yang dicapai dari Ara Kembar atau yang mencapai Ara Kembar. Senter merah baru di posisi pertama, Ara Induk, dan Vina sudah berhenti. “Benar. Satu saja cukup.”",
+      "Malam makin pekat. Para wisatawan sudah kembali ke penginapan di Batuputih, dan dari arah pantai terdengar debur ombak Laut Maluku. Di pos jaga, Om Herman menyeduh kopi, dan Kak Tirta mengeluarkan dua bungkus panada isi cakalang. Vina menulis di bawah lampu. Ia ingin menuliskan aturannya dengan rapi, seperti di buku pelajaran. Setiap huruf disorot satu senter, dan itu penugasan, s. Sebutan menunjuk pohon: nama lewat buku jaga, huruf lewat senter, titik temu dihitung dari bagian-bagiannya. Kalimat lompat benar bila pasangan pohonnya tercatat. Sambungan dan, atau, jika, tidak diperiksa tanpa menggeser senter. Untuk setiap x, senter x singgah di setiap pohon, senter lain diam, dan sisanya harus benar di setiap pemberhentian. Untuk ada x, cukup satu pemberhentian.",
+      "Kak Tirta membaca catatan itu dan menunjuk satu baris. “Kalimat ini ditulis pemandu lama: untuk setiap pohon, jika ada lompatan dari pohon itu ke Ara Induk, maka ada lompatan dari Ara Induk ke pohon itu.” Vina menyapu dengan senter merah dan menemukan bahwa kalimat itu benar: hanya Ara Induk yang pernah melompat ke Ara Induk, dan lompatan itu sekaligus baliknya. Lalu Kak Tirta membalik arahnya. Jika ada lompatan dari Ara Induk ke pohon itu, maka ada lompatan balik. Senter merah baru sampai di Ara Kembar ketika Vina berseru, “Gugur!” Dari Ara Induk ke Ara Kembar ada, dari Ara Kembar ke Ara Induk tidak. Om Herman tergelak. “Tangkasi tidak wajib membalas kunjungan.”",
+      "Vina lalu bertanya apakah kalimat Kak Tirta yang pertama, setiap pohon tujuan dari Ara Induk punya lompatan keluar, juga benar di hutan lain, misalnya di lereng Dua Sudara yang lebih tinggi. “Itu tergantung buku jaga di sana,” jawab Kak Tirta. Ia menggambar hutan rekaan di kertas: empat pohon yang sama, tetapi catatannya hanya dua, Ara Induk ke dirinya sendiri dan Ara Induk ke Ara Kembar. Vina menyapu. Di Ara Kembar, bagian jika-nya benar, dan senter biru tak menemukan satu pun tujuan dari Ara Kembar. Gagal. “Kalimat yang sama, hutan yang berbeda, jawaban yang berbeda,” kata Kak Tirta. “Kalau kau ingin tahu seberapa kuat sebuah kalimat, carilah hutan tempat ia gagal.”",
+      "Larut malam, ketika berbaring di tikar pos jaga, Vina membayangkan hutan Tangkoko melebar tanpa batas menjadi sebuah dataran yang dipenuhi makhluk: tangkasi, yaki, kuskus, julang, dan ribuan makhluk lain yang tak punya nama. Di atas dataran itu, senter-senter berpita melayang seperti bintang yang bisa diarahkan, masing-masing menjatuhkan satu titik cahaya. Setiap kali sebuah kalimat berkata semua, satu sorotan menyapu seluruh dataran, dan sorotan lain tetap diam di tempatnya. Setiap kali sebuah kalimat berkata ada, satu sorotan mencari sampai menemukan satu makhluk yang cocok. Tak ada yang perlu dinamai. Yang perlu hanyalah senter yang bisa diarahkan ke mana saja, dan kesabaran untuk menggesernya satu per satu.",
+      "Pagi harinya, sebelum Kak Tirta kembali ke Bitung, Vina memperhatikan senter berpita kuning di rak. Sepanjang malam senter itu tak pernah digeser, karena tak satu pun kalimat menyebut z. “Kalau senter kuning kuarahkan ke tebing semalam, apakah ada jawaban yang berubah?” tanyanya. Kak Tirta berpikir sejenak. “Untuk kalimat-kalimat tadi, tidak. Huruf yang tidak disebut tak bisa mengubah apa pun. Dan kalimat yang semua hurufnya sudah diikat setiap atau ada tidak bergantung pada senter mana pun. Itu pelajaranmu berikutnya.” Vina menulisnya di halaman terakhir buku catatannya, di bawah gambar empat pohon ara dan satu garis merah yang menjulur sampai ke tepi tebing."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 6,
+        "image": "/images/keterpenuhan-formula-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Om Herman mengangkat senter berpita merah di depan Ara Induk, sementara Vina dan Kak Tirta memegang buku jaga dan senter-senter lain tetap menyorot rongga akar tempat tangkasi keluar.",
+        "quote": "Di sini huruf dibaca dengan senter."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/keterpenuhan-formula-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Sorotan merah jatuh di batang pohon ara di tepi tebing, satu-satunya pohon di jalur itu yang tak punya nama di buku jaga.",
+        "quote": "Senter tidak perlu nama. Senter cukup diarahkan."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Empat pohon ara di jalur tangkasi",
+        "texConcept": "Domain struktur",
+        "formula": "|\\mathfrak{M}| = \\{1, 2, 3, 4\\}",
+        "explanation": "Kumpulan benda yang dibicarakan, tak kosong; nomor 1 sampai 4 hanya cara kita menyebutnya di luar bahasa."
+      },
+      {
+        "storyElement": "Nama Ara Induk dan Ara Kembar di buku jaga",
+        "texConcept": "Konstanta dan tafsirannya",
+        "formula": "a^{\\mathfrak{M}} = 1, \\quad b^{\\mathfrak{M}} = 2",
+        "explanation": "Struktur memberi setiap konstanta satu anggota domain."
+      },
+      {
+        "storyElement": "Aturan titik temu yang dipangkas di pohon dekat pos",
+        "texConcept": "Simbol fungsi dua tempat dan tafsirannya",
+        "formula": "f^{\\mathfrak{M}}(x, y) = \\begin{cases} x + y & x + y \\le 3 \\\\ 3 & \\text{bila tidak} \\end{cases}",
+        "explanation": "Setiap pasangan anggota domain mendapat tepat satu hasil di domain."
+      },
+      {
+        "storyElement": "Daftar empat lompatan tangkasi di buku jaga",
+        "texConcept": "Simbol predikat dua tempat dan tafsirannya",
+        "formula": "R^{\\mathfrak{M}} = \\{\\langle 1, 1 \\rangle, \\langle 1, 2 \\rangle, \\langle 2, 3 \\rangle, \\langle 2, 4 \\rangle\\}",
+        "explanation": "Tafsiran predikat adalah himpunan pasangan anggota domain."
+      },
+      {
+        "storyElement": "Senter-senter berpita, semuanya menyorot Ara Induk saat senja",
+        "texConcept": "Penugasan variabel",
+        "formula": "s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|, \\quad s(v) = 1",
+        "explanation": "Setiap variabel mendapat tepat satu anggota domain; banyak variabel boleh menunjuk anggota yang sama."
+      },
+      {
+        "storyElement": "Buku jaga tidak punya baris tentang x",
+        "texConcept": "Struktur tidak memberi nilai kepada variabel",
+        "explanation": "Karena itu keterpenuhan didefinisikan relatif terhadap struktur dan penugasan."
+      },
+      {
+        "storyElement": "Menghitung titik temu dari titik temu",
+        "texConcept": "Nilai term, didefinisikan secara induktif",
+        "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(f(f(a, b), a)) = f^{\\mathfrak{M}}(3, 1) = 3",
+        "explanation": "Nilai term majemuk dihitung dari nilai argumennya."
+      },
+      {
+        "storyElement": "Dari arah senter merah ke titik temu: tidak tercatat",
+        "texConcept": "Keterpenuhan formula atomik",
+        "formula": "\\mathfrak{M} \\nvDash R(x, f(a, b))\\,[s]",
+        "explanation": "Pasangan nilai $\\langle 1, 3 \\rangle$ bukan anggota tafsiran $R$."
+      },
+      {
+        "storyElement": "Mengupas kalimat panjang dari sambungan jika",
+        "texConcept": "Klausa keterpenuhan untuk penghubung",
+        "formula": "\\mathfrak{M} \\vDash R(a, a) \\to (R(b, x) \\lor R(x, b))\\,[s]",
+        "explanation": "Penghubung utama menentukan klausa yang dipakai; penugasan tidak berubah."
+      },
+      {
+        "storyElement": "Om Herman menggeser senter merah saja, termasuk tidak menggesernya",
+        "texConcept": "Varian-x",
+        "formula": "s' \\sim_x s, \\qquad s \\sim_x s",
+        "explanation": "Penugasan yang berbeda dari s paling banyak pada x; s sendiri termasuk."
+      },
+      {
+        "storyElement": "Perintah merah ke tebing",
+        "texConcept": "Penugasan s[m/x]",
+        "formula": "s[4/x](x) = 4, \\quad s[4/x](y) = s(y) \\;\\; (y \\neq x)",
+        "explanation": "Varian-x tertentu yang menunjuk m dengan x."
+      },
+      {
+        "storyElement": "Senter merah singgah di setiap pohon",
+        "texConcept": "Klausa keterpenuhan untuk kuantor universal",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\psi\\,[s] \\iff \\mathfrak{M} \\vDash \\psi\\,[s[m/x]] \\text{ untuk setiap } m",
+        "explanation": "Semua posisi x harus berhasil."
+      },
+      {
+        "storyElement": "Ada pohon yang terhubung dengan Ara Kembar: berhenti di sorotan pertama",
+        "texConcept": "Klausa keterpenuhan untuk kuantor eksistensial",
+        "formula": "\\mathfrak{M} \\vDash \\exists x\\, (R(b, x) \\lor R(x, b))\\,[s]",
+        "explanation": "Satu saksi, di sini $s[1/x]$, sudah cukup."
+      },
+      {
+        "storyElement": "Senter biru mencari tujuan di setiap pemberhentian senter merah",
+        "texConcept": "Kuantor bersarang",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))\\,[s]",
+        "explanation": "Kuantor dalam menggeser y sambil membiarkan nilai x dari kuantor luar."
+      },
+      {
+        "storyElement": "Pohon di tebing tak bisa dinamai dengan sebutan mana pun",
+        "texConcept": "Mengapa keterpenuhan memakai penugasan, bukan nama",
+        "formula": "m \\in |\\mathfrak{M}| \\text{ bukan simbol}, \\quad \\psi(m) \\text{ bukan formula}",
+        "explanation": "Tak ada jaminan setiap anggota punya nama; penugasan menjangkau semuanya."
+      },
+      {
+        "storyElement": "Hutan rekaan di lereng Dua Sudara dengan dua lompatan saja",
+        "texConcept": "Struktur saksi",
+        "formula": "R^{\\mathfrak{M}'} = \\{\\langle 1, 1 \\rangle, \\langle 1, 2 \\rangle\\}",
+        "explanation": "Formula yang sama bisa terpenuhi di satu struktur dan tidak di struktur lain."
+      },
+      {
+        "storyElement": "Senter kuning yang tak pernah digeser",
+        "texConcept": "Pratinjau: hanya variabel bebas yang berpengaruh",
+        "explanation": "Topik berikutnya membuktikan bahwa nilai variabel yang tidak bebas di sebuah formula tidak mengubah keterpenuhannya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Kunang-Kunang Merah dan Empat Pohon Ara",
+    "subtitle": "Dongeng ceria tentang tangkasi kecil yang ingin tahu, kunang-kunang yang masing-masing menerangi satu pohon, yaki yang suka berkata semua, dan julang tua yang tahu cara memeriksanya",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Untuk tahu apakah sesuatu benar di semua tempat, datangi setiap tempat satu per satu. Untuk tahu apakah ada, cukup temukan satu. Dan bila kau hanya ingin memeriksa satu hal, gerakkan satu cahaya saja, biarkan cahaya yang lain tetap di tempatnya.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Empat Pohon di Hutan Tangkoko",
+        "text": "Di hutan Tangkoko berdiri empat pohon ara besar. Di rongga pohon pertama tinggal Tangkasi kecil, yang matanya bulat dan besar seperti dua bulan purnama. Setiap senja, Tangkasi bangun dan melompat-lompat. Teman-temannya kunang-kunang. Ada Kunang Merah, Kunang Biru, dan Kunang Kuning. Setiap kunang-kunang selalu hinggap di satu pohon dan meneranginya.",
+        "image": "/images/keterpenuhan-formula-orde-pertama/fabel-1.webp",
+        "parentTip": "Setiap kunang-kunang menerangi tepat satu pohon. Dalam logika, ini seperti penugasan variabel: setiap huruf menunjuk tepat satu benda."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Kata Om Yaki",
+        "text": "Om Yaki yang berjambul hitam duduk di akar pohon. “Semua pohon di sini punya buah ara yang matang!” katanya yakin. Tangkasi berkedip. “Benarkah, Om?” Tak ada yang tahu. Malam itu ketiga kunang-kunang sedang hinggap di pohon pertama, dan buahnya memang matang. Tapi bagaimana dengan pohon-pohon lainnya?",
+        "image": "/images/keterpenuhan-formula-orde-pertama/fabel-2.webp",
+        "parentTip": "Melihat satu pohon belum cukup untuk memeriksa kata semua. Tanyakan kepada anak: bagaimana caranya kita tahu semua pohon punya buah matang?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kunang Merah Berkeliling",
+        "text": "Datanglah Kakek Julang, burung besar bertanduk merah di atas paruhnya yang kuning. “Biar Kunang Merah saja yang berkeliling,” katanya. “Kunang Biru dan Kunang Kuning tetap di tempat.” Kunang Merah terbang ke pohon pertama: buahnya matang. Ke pohon kedua: matang. Ke pohon ketiga: matang. Ke pohon keempat, yang jauh di tepi tebing: wah, buahnya masih hijau semua!",
+        "image": "/images/keterpenuhan-formula-orde-pertama/fabel-3.webp",
+        "parentTip": "Hanya satu kunang-kunang yang bergerak, dan ia singgah di setiap pohon. Begitulah logika memeriksa kata semua: satu huruf digeser ke setiap benda, huruf lain tetap diam."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Satu Pohon Sudah Cukup",
+        "text": "“Jadi tidak semua pohon punya buah matang,” kata Tangkasi. Om Yaki menggaruk kepala. “Kalau begitu, ada pohon yang buahnya matang?” tanya Kakek Julang. Kunang Merah tertawa. “Tidak perlu berkeliling lagi! Pohon pertama tadi buahnya matang. Satu saja sudah cukup.” Tangkasi melompat kegirangan.",
+        "image": "/images/keterpenuhan-formula-orde-pertama/fabel-4.webp",
+        "parentTip": "Untuk kata ada, cukup menemukan satu contoh. Untuk kata semua, satu contoh yang gagal sudah membuatnya salah."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Pohon yang Tak Bernama",
+        "text": "“Pohon di tebing itu namanya apa?” tanya Tangkasi. Semua saling pandang. Tak ada yang pernah memberinya nama. “Tidak apa-apa,” kata Kakek Julang. “Kunang Merah tetap bisa hinggap di sana dan meneranginya.” Malam itu keempat pohon bersinar lembut, dan Tangkasi bernyanyi bersama keluarganya sampai bulan tinggi.",
+        "image": "/images/keterpenuhan-formula-orde-pertama/fabel-5.webp",
+        "parentTip": "Tidak setiap benda punya nama, tetapi huruf dalam logika tetap bisa menunjuknya. Itulah sebabnya kata semua dan ada diperiksa dengan menggeser huruf, bukan dengan menyebut nama."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Senter di Hutan Tangkoko",
+    "subtitle": "Sepuluh bait pantun tentang senter berpita, pohon ara yang disinggahi satu per satu, kata semua dan kata ada, dan pohon di tebing yang tak bernama, dari Batuputih di kaki Gunung Tangkoko",
+    "image": "/images/keterpenuhan-formula-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Ombak berdebur di Batuputih,",
+          "Pasir hitam basah di tepian;",
+          "Nama dan aturan sudah dipilih,",
+          "Huruf belum punya tujuan."
+        ]
+      },
+      {
+        "lines": [
+          "Panada hangat isinya cakalang,",
+          "Dibawa pulang dari Bitung;",
+          "Satu senter, satu pohon dipandang,",
+          "Tak ada huruf yang terkatung-katung."
+        ]
+      },
+      {
+        "lines": [
+          "Julang melintas di atas tajuk,",
+          "Sayapnya berdesir di langit senja;",
+          "Titik temu dihitung, sabar dan khusyuk,",
+          "Dari bagian kecil sampai sempurna."
+        ]
+      },
+      {
+        "lines": [
+          "Yaki berjambul duduk di dahan,",
+          "Mengunyah ara di pagi buta;",
+          "Pasangan tercatat, kalimat dibenarkan,",
+          "Tak tercatat, salahlah kata."
+        ]
+      },
+      {
+        "lines": [
+          "Kain Bentenan ditenun rapi,",
+          "Merah dan biru beradu warna;",
+          "Satu senter digeser sendiri,",
+          "Yang lain diam di tempat semula."
+        ]
+      },
+      {
+        "lines": [
+          "Kapal pajeko pulang ke dermaga,",
+          "Lampunya kecil di Laut Maluku;",
+          "Bila semua, singgahi segala,",
+          "Satu yang gagal, gugurlah itu."
+        ]
+      },
+      {
+        "lines": [
+          "Kuskus beruang memeluk batang,",
+          "Lambat merayap di malam sunyi;",
+          "Bila ada, satu saksi datang,",
+          "Cukuplah itu, carian berhenti."
+        ]
+      },
+      {
+        "lines": [
+          "Dua Sudara gunung kembar,",
+          "Puncaknya tinggi diselimut awan;",
+          "Merah menyapu, biru mencari benar,",
+          "Dua kuantor bergiliran jalan."
+        ]
+      },
+      {
+        "lines": [
+          "Akar ara membelit inang,",
+          "Rongganya teduh tempat bermalam;",
+          "Pohon di tebing tak dinamai orang,",
+          "Senter menjangkaunya di dalam kelam."
+        ]
+      },
+      {
+        "lines": [
+          "Tangkasi bernyanyi di malam hari,",
+          "Suaranya nyaring bersahut-sahutan;",
+          "Hutan lain boleh dicari,",
+          "Tempat kalimat diuji ketahanan."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun hidup di seluruh pesisir Nusantara, termasuk di Manado dan Bitung, tempat orang berbalas pantun dalam pesta dan acara keluarga. Setiap bait di sini bersajak a-b-a-b: dua baris sampiran dari sekitar Batuputih dan Tangkoko, seperti pantai pasir hitam, panada isi cakalang, julang Sulawesi, yaki berjambul, kain tenun Bentenan, perahu pajeko di Laut Maluku, kuskus beruang, Gunung Dua Sudara, akar ara pencekik, dan nyanyian tangkasi, lalu dua baris isi yang membawa satu gagasan. Berturut-turut: struktur memberi arti kepada nama dan aturan, tetapi tidak kepada variabel; penugasan memberi setiap variabel tepat satu anggota; nilai term dihitung dari dalam ke luar; keterpenuhan formula atomik dicocokkan dengan tafsiran predikat; varian-$x$ menggeser satu variabel saja; klausa $\\forall$ menuntut setiap $s[m/x]$ berhasil; klausa $\\exists$ cukup dengan satu; kuantor bersarang bekerja bergiliran; anggota tanpa nama tetap dijangkau penugasan; dan struktur saksi sebagai cara menguji sebuah formula."
+  },
+  "verse": {
+    "surahTitle": "Cahaya yang Digeser",
+    "subtitle": "Sembilan ayat alegoris tentang hutan yang dibaca, cahaya yang menunjuk, satu cahaya yang berkeliling sementara yang lain diam, dan kebenaran yang diuji di setiap tempat",
+    "invocation": "Dengan kesabaran seorang pemandu yang menunggu senja di depan pohon tua, dan kejernihan seorang murid yang bertanya ke mana sebuah huruf menunjuk.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah hutan yang telah diberi nama-nama dan catatan. Nama menunjuk pohon, catatan menyimpan lompatan, tetapi huruf-huruf belum menunjuk apa pun.",
+        "gloss": "Struktur menafsirkan konstanta, simbol fungsi, dan predikat, tetapi tidak menafsirkan variabel."
+      },
+      {
+        "number": 2,
+        "text": "Maka diberikanlah kepada setiap huruf satu cahaya, dan setiap cahaya jatuh pada satu batang. Tak ada huruf yang dibiarkan tanpa cahaya.",
+        "gloss": "Penugasan variabel $s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|$ memberi setiap variabel tepat satu anggota domain."
+      },
+      {
+        "number": 3,
+        "text": "Sebutan yang tersusun ditimbang dari bagian-bagiannya, yang kecil lebih dahulu, sampai ditemukan batang yang ditunjuknya.",
+        "gloss": "Nilai term dihitung secara induktif: $\\mathrm{Val}^{\\mathfrak{M}}_s(f(t_1, \\dots, t_n)) = f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n))$."
+      },
+      {
+        "number": 4,
+        "text": "Kalimat yang paling sederhana dicocokkan dengan catatan. Bila pasangan itu tertulis, ia benar; bila tidak, ia salah, dan tak ada yang ketiga.",
+        "gloss": "$\\mathfrak{M} \\vDash R(t_1, t_2)\\,[s]$ bila $\\langle \\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\mathrm{Val}^{\\mathfrak{M}}_s(t_2) \\rangle \\in R^{\\mathfrak{M}}$."
+      },
+      {
+        "number": 5,
+        "text": "Kalimat yang bersambung diurai dari sambungan terluarnya, dan selama menguraikannya, tak satu cahaya pun dipindahkan.",
+        "gloss": "Klausa untuk $\\lnot, \\land, \\lor, \\to, \\leftrightarrow$ memakai penugasan $s$ yang sama di kedua sisi."
+      },
+      {
+        "number": 6,
+        "text": "Bila engkau hendak menguji kata semua, gerakkanlah satu cahaya ke setiap batang, dan biarkan cahaya yang lain di tempatnya. Satu batang yang menolak sudah cukup untuk menggugurkannya.",
+        "gloss": "$\\mathfrak{M} \\vDash \\forall x\\, \\psi\\,[s]$ bila $\\mathfrak{M} \\vDash \\psi\\,[s[m/x]]$ untuk setiap $m \\in |\\mathfrak{M}|$; $s[m/x]$ hanya mengubah nilai $x$."
+      },
+      {
+        "number": 7,
+        "text": "Bila engkau hendak menguji kata ada, carilah satu batang saja yang membenarkannya. Bila telah kau temukan, berhentilah, sebab yang satu itu sudah menjadi saksi.",
+        "gloss": "$\\mathfrak{M} \\vDash \\exists x\\, \\psi\\,[s]$ bila $\\mathfrak{M} \\vDash \\psi\\,[s[m/x]]$ untuk paling sedikit satu $m$."
+      },
+      {
+        "number": 8,
+        "text": "Janganlah berkata: akan kutulis batang itu ke dalam kalimat. Batang bukan kata, dan tak setiap batang diberi nama. Tetapi cahaya sampai juga kepada yang tak bernama.",
+        "gloss": "Anggota domain bukan simbol, jadi $\\psi(m)$ bukan formula, dan struktur tidak menjamin setiap anggota bernama; penugasan menjangkau semua anggota."
+      },
+      {
+        "number": 9,
+        "text": "Dan carilah hutan yang lain, tempat kalimatmu mungkin tidak bertahan. Sebab kebenaran di satu hutan adalah kebenaran di hutan itu, sampai engkau menguji yang lain.",
+        "gloss": "Keterpenuhan relatif terhadap struktur dan penugasan; struktur saksi menunjukkan bahwa sebuah formula tidak terpenuhi di semua struktur."
+      }
+    ],
+    "closingReflection": "Ada kalimat yang tidak bisa dinilai sebelum kita tahu ke mana katanya menunjuk. Kata dia, kata itu, dan huruf x menunggu sebuah penunjukan dari luar. Dan ada kata yang meminta kita berkeliling, semua dan ada, yang hanya bisa diperiksa dengan kesabaran untuk menggeser satu penunjukan ke setiap tempat sambil membiarkan yang lain tetap diam. Barangkali begitu pula cara yang adil untuk menilai: tidak dengan menyebut nama, tetapi dengan bersedia mendatangi setiap yang ada, juga yang tak pernah diberi nama."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Memeriksa Semua dan Ada?",
+    "setting": "Di pos jaga kayu Cagar Alam Tangkoko pada malam hari, ketika rak senter berpita Bentenan tergantung di dinding, buku jaga terbuka di bawah lampu, empat pohon ara berdiri gelap di sepanjang jalur, dan nyanyian tangkasi terdengar bersahut-sahutan dari rongga Ara Induk",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, sebuah struktur $\\mathfrak{M}$ memberi arti kepada $a$, $b$, $f$, dan $R$. Apakah dengan itu saja kita sudah bisa menjawab apakah $R(a, x)$ benar di $\\mathfrak{M}$?",
+        "choices": [
+          {
+            "label": "Belum. Struktur tidak memberi nilai kepada variabel, jadi kita belum tahu anggota mana yang ditunjuk $x$.",
+            "nextId": "t2",
+            "insight": "Tepat. Struktur menafsirkan konstanta, simbol fungsi, dan predikat, tetapi tidak menafsirkan variabel. Karena itu keterpenuhan didefinisikan relatif terhadap struktur ditambah sebuah penugasan variabel."
+          },
+          {
+            "label": "Sudah. $R(a, x)$ benar bila benar untuk semua nilai $x$.",
+            "nextId": "t2",
+            "insight": "Itu berarti membaca $R(a, x)$ seolah-olah $\\forall x\\, R(a, x)$. Formula dengan variabel bebas tidak menyatakan apa pun tentang semua; ia baru bisa dinilai setelah $x$ diberi nilai lewat sebuah penugasan."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Lalu apa itu penugasan variabel?",
+        "choices": [
+          {
+            "label": "Fungsi $s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|$ yang memberi setiap variabel satu anggota domain.",
+            "nextId": "t3",
+            "insight": "Benar. Penugasan memberi nilai kepada semua variabel sekaligus, bukan hanya yang muncul di formula. Ia tidak harus injektif: semua variabel boleh menunjuk anggota yang sama, seperti semua senter yang menyorot Ara Induk saat senja."
+          },
+          {
+            "label": "Daftar variabel yang muncul di sebuah formula.",
+            "nextId": "t3",
+            "insight": "Bukan daftar, melainkan fungsi. Penugasan $s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|$ memasangkan setiap variabel dengan satu anggota domain, entah variabel itu muncul di formula atau tidak."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Ambil domain $\\{1, 2, 3, 4\\}$, $a^{\\mathfrak{M}} = 1$, $b^{\\mathfrak{M}} = 2$, dan $f^{\\mathfrak{M}}(x, y) = x + y$ bila $x + y \\le 3$, dan $3$ bila tidak. Dengan $s(v) = 1$ untuk setiap variabel, berapa nilai $f(f(a, b), x)$?",
+        "choices": [
+          {
+            "label": "$3$. Nilai $f(a, b)$ adalah $f^{\\mathfrak{M}}(1, 2) = 3$, nilai $x$ adalah $s(x) = 1$, dan $f^{\\mathfrak{M}}(3, 1) = 3$ karena $3 + 1 > 3$.",
+            "nextId": "t4",
+            "insight": "Tepat. Nilai term dihitung dari dalam ke luar: konstanta lewat struktur, variabel lewat penugasan, simbol fungsi lewat tafsirannya."
+          },
+          {
+            "label": "$4$, karena $1 + 2 + 1 = 4$.",
+            "nextId": "t4",
+            "insight": "Penjumlahan itu lupa pada pemangkasan. $f^{\\mathfrak{M}}(3, 1)$ bernilai $3$, karena $3 + 1$ lebih dari $3$. Bahkan tak ada term tertutup di bahasa ini yang bernilai $4$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Dengan $R^{\\mathfrak{M}} = \\{\\langle 1, 1 \\rangle, \\langle 1, 2 \\rangle, \\langle 2, 3 \\rangle, \\langle 2, 4 \\rangle\\}$, apakah $\\mathfrak{M} \\vDash R(x, f(a, b))\\,[s]$?",
+        "choices": [
+          {
+            "label": "Tidak. Pasangan nilainya $\\langle 1, 3 \\rangle$, dan pasangan itu bukan anggota $R^{\\mathfrak{M}}$.",
+            "nextId": "t5",
+            "insight": "Benar. Formula atomik terpenuhi tepat bila tupel nilai argumennya termasuk dalam tafsiran predikatnya. Bandingkan $R(b, f(a, b))$, yang terpenuhi karena $\\langle 2, 3 \\rangle \\in R^{\\mathfrak{M}}$."
+          },
+          {
+            "label": "Ya, karena $R^{\\mathfrak{M}}$ memuat pasangan yang diawali $1$.",
+            "nextId": "t5",
+            "insight": "Yang diperiksa adalah pasangan utuh, bukan anggota pertamanya saja. Pasangan $\\langle 1, 3 \\rangle$ tidak ada di $R^{\\mathfrak{M}}$, jadi formula itu tidak terpenuhi relatif terhadap $s$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Ketika kita menguraikan $R(a, a) \\to (R(b, x) \\lor R(x, b))$ menurut penghubungnya, apakah penugasan $s$ berubah di tengah jalan?",
+        "choices": [
+          {
+            "label": "Tidak. Klausa untuk penghubung memakai penugasan $s$ yang sama di kedua sisi.",
+            "nextId": "t6",
+            "insight": "Tepat. Hanya kuantor yang mengubah penugasan. Di sini $R(a, a)$ terpenuhi, jadi kita turun ke disjungsi, dan $R(x, b)$ terpenuhi karena $\\langle 1, 2 \\rangle \\in R^{\\mathfrak{M}}$. Seluruh formula terpenuhi."
+          },
+          {
+            "label": "Ya, setiap kali turun satu lapis, $x$ diberi nilai baru.",
+            "nextId": "t6",
+            "insight": "Tidak demikian. $\\lnot$, $\\land$, $\\lor$, $\\to$, dan $\\leftrightarrow$ tidak menyentuh penugasan. Yang menggeser nilai variabel hanya $\\forall$ dan $\\exists$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Apa artinya $s'$ adalah varian-$x$ dari $s$?",
+        "choices": [
+          {
+            "label": "$s'$ berbeda dari $s$ paling banyak pada nilai $x$: $s'(y) = s(y)$ untuk setiap variabel $y$ selain $x$.",
+            "nextId": "t7",
+            "insight": "Benar. Kata paling banyak penting: $s'$ boleh juga sama persis dengan $s$. Setiap penugasan adalah varian-$x$ dari dirinya sendiri."
+          },
+          {
+            "label": "$s'$ harus memberi nilai yang berbeda kepada $x$.",
+            "nextId": "t7",
+            "insight": "Definisinya tidak menuntut itu. Varian-$x$ boleh tidak mengubah apa pun, jadi $s \\sim_x s$. Yang dilarang hanyalah mengubah variabel selain $x$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Bagaimana definisi keterpenuhan memperlakukan $\\forall x\\, \\psi$?",
+        "choices": [
+          {
+            "label": "$\\mathfrak{M} \\vDash \\forall x\\, \\psi\\,[s]$ bila untuk setiap $m \\in |\\mathfrak{M}|$, $\\mathfrak{M} \\vDash \\psi\\,[s[m/x]]$.",
+            "nextId": "t8",
+            "insight": "Tepat. Penugasan $s[m/x]$ menunjuk $m$ dengan $x$ dan membiarkan variabel lain seperti dalam $s$. Kuantor universal menuntut setiap posisi $x$ berhasil."
+          },
+          {
+            "label": "$\\mathfrak{M} \\vDash \\forall x\\, \\psi\\,[s]$ bila $\\mathfrak{M} \\vDash \\psi\\,[s]$.",
+            "nextId": "t8",
+            "insight": "Itu hanya memeriksa satu posisi $x$, yaitu $s(x)$. Untuk semua, kita harus memeriksa $\\psi$ relatif terhadap $s[m/x]$ untuk setiap anggota $m$ domain."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Mengapa tidak kita katakan saja: $\\forall x\\, \\psi(x)$ terpenuhi bila $\\mathfrak{M} \\vDash \\psi(m)$ untuk setiap $m \\in |\\mathfrak{M}|$?",
+        "choices": [
+          {
+            "label": "Karena $m$ anggota domain, bukan simbol bahasa, jadi $\\psi(m)$ bukan formula. Dan tak ada jaminan setiap anggota punya nama.",
+            "nextId": "t9",
+            "insight": "Benar. Definisi struktur tidak menuntut setiap anggota bernama, dan bila domainnya tak terbilang, konstanta yang terbilang banyaknya pasti tidak cukup. Penugasan menghubungkan variabel langsung dengan anggota."
+          },
+          {
+            "label": "Karena cara itu terlalu lambat untuk domain yang besar.",
+            "nextId": "t9",
+            "insight": "Masalahnya bukan kecepatan. Masalahnya, $\\psi(m)$ sama sekali bukan formula, sebab anggota domain tidak termasuk simbol bahasa. Kita juga tidak bisa mengandalkan nama untuk setiap anggota."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Apakah $\\mathfrak{M} \\vDash \\exists x\\, (R(b, x) \\land R(x, b))\\,[s]$?",
+        "choices": [
+          {
+            "label": "Tidak. Untuk $m = 1, 2, 3, 4$, tak satu pun memenuhi $\\langle 2, m \\rangle \\in R^{\\mathfrak{M}}$ dan $\\langle m, 2 \\rangle \\in R^{\\mathfrak{M}}$ sekaligus.",
+            "nextId": "t10",
+            "insight": "Tepat. Untuk menolak sebuah formula eksistensial, setiap varian-$x$ harus gagal. Sebaliknya $\\exists x\\, (R(b, x) \\lor R(x, b))$ terpenuhi, cukup dengan saksi $s[1/x]$."
+          },
+          {
+            "label": "Ya, karena $\\langle 1, 2 \\rangle \\in R^{\\mathfrak{M}}$.",
+            "nextId": "t10",
+            "insight": "Pasangan itu hanya memenuhi $R(x, b)$ untuk $x = 1$. Konjungsi juga menuntut $R(b, x)$, yaitu $\\langle 2, 1 \\rangle$, dan pasangan itu tidak ada. Tak ada $m$ yang memenuhi keduanya."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Apakah $\\mathfrak{M} \\vDash \\forall x\\, (R(a, x) \\to R(x, a))\\,[s]$?",
+        "choices": [
+          {
+            "label": "Tidak. Relatif terhadap $s[2/x]$, $R(a, x)$ terpenuhi karena $\\langle 1, 2 \\rangle \\in R^{\\mathfrak{M}}$, tetapi $R(x, a)$ tidak, karena $\\langle 2, 1 \\rangle \\notin R^{\\mathfrak{M}}$.",
+            "nextId": "t11",
+            "insight": "Benar. Satu varian-$x$ yang gagal sudah menggugurkan formula universal. Arah sebaliknya, $\\forall x\\, (R(x, a) \\to R(a, x))$, justru terpenuhi."
+          },
+          {
+            "label": "Ya, karena untuk $m = 1$ keduanya terpenuhi.",
+            "nextId": "t11",
+            "insight": "Satu posisi yang berhasil cukup untuk ada, tetapi tidak untuk semua. Di $m = 2$ antesedennya benar dan konsekuennya salah, jadi formula universal itu tidak terpenuhi."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dalam $\\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))$, ketika kuantor $\\exists y$ menggeser $y$, apa yang terjadi pada nilai $x$?",
+        "choices": [
+          {
+            "label": "Nilai $x$ tetap seperti yang dipilih kuantor luar, sebab $s[m/x][n/y]$ hanya mengubah $y$ dari $s[m/x]$.",
+            "nextId": "t12",
+            "insight": "Tepat. Untuk $m = 2$, $n = 1$ gagal tetapi $n = 3$ berhasil, karena $\\langle 2, 3 \\rangle \\in R^{\\mathfrak{M}}$. Untuk $m = 1$, $n = 1$ langsung berhasil. Untuk $m = 3, 4$, antesedennya salah. Jadi formula itu terpenuhi."
+          },
+          {
+            "label": "Nilai $x$ kembali ke $s(x) = 1$.",
+            "nextId": "t12",
+            "insight": "Tidak. Varian-$y$ dari $s[m/x]$ hanya boleh mengubah $y$, jadi nilai $x$ tetap $m$. Itulah sebabnya kuantor bersarang bisa bekerja bergiliran."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Formula yang sama terpenuhi di $\\mathfrak{M}$. Apakah itu berarti ia terpenuhi di setiap struktur?",
+        "choices": [
+          {
+            "label": "Tidak. Bila $R$ hanya ditafsirkan sebagai $\\{\\langle 1, 1 \\rangle, \\langle 1, 2 \\rangle\\}$, posisi $x = 2$ gagal, karena tak ada $n$ dengan $\\langle 2, n \\rangle$ di tafsiran itu.",
+            "nextId": "t13",
+            "insight": "Benar. Keterpenuhan selalu relatif terhadap struktur dan penugasan. Merancang struktur saksi adalah cara menunjukkan bahwa sebuah formula tidak terpenuhi di semua struktur."
+          },
+          {
+            "label": "Ya, karena definisi keterpenuhannya sama untuk semua struktur.",
+            "nextId": "t13",
+            "insight": "Definisinya memang sama, tetapi bahannya berbeda: domain dan tafsiran simbol berubah dari struktur ke struktur. Formula yang sama bisa terpenuhi di satu struktur dan tidak di struktur lain."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini bisa menguji kebenaran formula orde pertama di sebuah struktur. Struktur saja tidak cukup, sebab ia tidak memberi nilai kepada variabel; maka kita menambahkan penugasan $s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|$. Nilai term dihitung dari dalam: konstanta lewat struktur, variabel lewat $s$, simbol fungsi lewat tafsirannya. Formula atomik dicocokkan dengan tafsiran predikat, penghubung diuraikan tanpa menyentuh $s$, dan kuantor menggeser satu variabel saja: $\\forall x$ menuntut $\\psi$ terpenuhi relatif terhadap setiap $s[m/x]$, $\\exists x$ cukup dengan satu. Kita memakai penugasan, bukan nama, karena anggota domain bukan simbol dan tak setiap anggota bernama. Malam ini, bila engkau melihat senter berpita di pos jaga, ingatlah bahwa sebuah huruf baru bermakna setelah ia menyorot sesuatu, dan bahwa kata semua menuntut kesabaran untuk menyorot segalanya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Vina · Senter & Semesta",
+    "authorHandle": "@vina_jalurtangkasi",
+    "authorBio": "Kelas sebelas di Bitung. Tiap Sabtu bantu Om Herman memandu di jalur tangkasi Tangkoko. Suka panada, nyanyian tangkasi, dan kalimat yang bisa diperiksa sampai tuntas.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Semalam di Tangkoko, peneliti dari Makassar ngajak aku nguji kalimat-kalimat di buku jaga pemandu pakai SENTER. Ternyata itu persis cara logika orde pertama ngecek kalimat dengan SEMUA dan ADA. Utas soal KETERPENUHAN:",
+        "likes": "487",
+        "reposts": "112"
+      },
+      {
+        "index": 2,
+        "text": "1/ Buku jaga punya 2 nama pohon (Ara Induk, Ara Kembar), 1 aturan titik temu, dan daftar lompatan tangkasi. Itu STRUKTUR. Tapi kalimat kayak \"dari x ada lompatan\" nggak bisa dinilai. Buku jaga nggak tahu x itu pohon yang mana.",
+        "formula": "\\mathfrak{M} \\vDash R(a, x)\\;? \\quad \\text{belum bisa dijawab}",
+        "likes": "264",
+        "reposts": "48"
+      },
+      {
+        "index": 3,
+        "text": "2/ Solusinya: tiap huruf dipegang satu senter berpita. Merah = x, biru = y, kuning = z. Tiap senter nyorot TEPAT SATU pohon. Itu PENUGASAN VARIABEL. Pas senja semua senter nyorot Ara Induk, jadi s(v) = 1 buat semua variabel.",
+        "formula": "s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|",
+        "likes": "331",
+        "reposts": "71",
+        "reply": {
+          "handle": "@om_herman_tangkoko",
+          "displayName": "Om Herman",
+          "time": "2 jam lalu",
+          "text": "Pita Bentenan itu kupasang biar senter nda tertukar. Rupanya jadi pelajaran logika. Bagus sudah."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Nilai sebutan dihitung dari dalam. Titik temu Ara Induk & Ara Kembar = pohon 1+2 = 3. Titik temu itu sama Ara Induk = 3+1 = 4, tapi dipangkas jadi 3 karena jalur berhenti di pos. Huruf? Lihat senternya.",
+        "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(f(f(a, b), x)) = f^{\\mathfrak{M}}(3, 1) = 3",
+        "likes": "198",
+        "reposts": "33"
+      },
+      {
+        "index": 5,
+        "text": "4/ Bagian paling keren: VARIAN-x. Geser senter MERAH aja, senter lain jangan disentuh. Dan nggak digeser pun dihitung satu varian. Om Herman nyebutnya \"geseran yang nggak ke mana-mana\".",
+        "formula": "s' \\sim_x s \\iff s'(y) = s(y) \\text{ untuk } y \\neq x",
+        "likes": "402",
+        "reposts": "95"
+      },
+      {
+        "index": 6,
+        "text": "5/ SEMUA x: senter merah singgah di SETIAP pohon, kalimatnya harus benar di tiap sorotan. Satu gagal = gugur. ADA x: cari SATU sorotan yang berhasil, terus boleh berhenti. Contoh: \"tiap lompatan dari Ara Induk dibalas\" gugur di Ara Kembar.",
+        "formula": "\\mathfrak{M} \\nvDash \\forall x\\, (R(a, x) \\to R(x, a))\\,[s] \\quad \\text{(gagal di } s[2/x])",
+        "likes": "356",
+        "reposts": "80",
+        "reply": {
+          "handle": "@tirta_tarsius",
+          "displayName": "Kak Tirta",
+          "time": "2 jam lalu",
+          "text": "Dan untuk bilang ADA itu salah, kamu harus nyapu semuanya. Kemarin kamu sabar banget nyapu empat pohon buat kalimat bolak-balik itu."
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Kenapa nggak pakai nama pohon aja? Karena pohon di TEBING nggak punya nama di buku jaga. Titik temu juga nggak pernah jatuh di sana. Dan pohon itu sendiri nggak bisa dimasukin ke dalam kalimat. Tapi senter tetap bisa nyorot dia.",
+        "formula": "\\psi(m) \\text{ bukan formula}; \\quad \\text{pakai } \\mathfrak{M} \\vDash \\psi(x)\\,[s[m/x]]",
+        "likes": "289",
+        "reposts": "61"
+      },
+      {
+        "index": 8,
+        "text": "7/ PR dari Kak Tirta: kalimat yang benar di Tangkoko belum tentu benar di hutan lain. Bikin \"hutan tandingan\" tempat kalimatnya gagal. Aku bikin hutan dengan 2 lompatan aja, dan \"setiap pohon tujuan punya lompatan keluar\" langsung gugur. Sampai jumpa di Batuputih!",
+        "formula": "R^{\\mathfrak{M}'} = \\{\\langle 1, 1 \\rangle, \\langle 1, 2 \\rangle\\} \\;\\Rightarrow\\; \\mathfrak{M}' \\nvDash \\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))\\,[s]",
+        "likes": "341",
+        "reposts": "77"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari jalur tangkasi di kaki Gunung Tangkoko.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Huruf baru bermakna setelah ia menyorot sesuatu.",
+        "resonance": "Struktur tidak memberi nilai kepada variabel; keterpenuhan $\\mathfrak{M} \\vDash \\varphi\\,[s]$ selalu relatif terhadap sebuah penugasan $s$."
+      },
+      {
+        "number": "02",
+        "text": "Setiap huruf disorot satu cahaya, tetapi satu benda boleh disorot banyak cahaya.",
+        "resonance": "Penugasan $s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|$ adalah fungsi, tetapi tidak harus injektif, misalnya $s(v) = 1$ untuk semua $v$."
+      },
+      {
+        "number": "03",
+        "text": "Sebutan yang tersusun ditimbang dari bagian terkecilnya.",
+        "resonance": "$\\mathrm{Val}^{\\mathfrak{M}}_s(f(t_1, \\dots, t_n)) = f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n))$."
+      },
+      {
+        "number": "04",
+        "text": "Sambungan kalimat diurai tanpa memindahkan satu cahaya pun.",
+        "resonance": "Klausa untuk penghubung memakai penugasan $s$ yang sama; hanya kuantor yang mengubahnya."
+      },
+      {
+        "number": "05",
+        "text": "Menggeser satu dan mendiamkan yang lain adalah seluruh rahasia kata semua.",
+        "resonance": "$\\mathfrak{M} \\vDash \\forall x\\, \\psi\\,[s]$ bila $\\mathfrak{M} \\vDash \\psi\\,[s[m/x]]$ untuk setiap $m$; $s[m/x]$ adalah varian-$x$ dari $s$."
+      },
+      {
+        "number": "06",
+        "text": "Tidak bergeser pun termasuk geseran.",
+        "resonance": "Setiap penugasan adalah varian-$x$ dari dirinya sendiri: $s \\sim_x s$, dan $s[s(x)/x] = s$."
+      },
+      {
+        "number": "07",
+        "text": "Satu saksi cukup untuk ada; satu penolak cukup untuk menggugurkan semua.",
+        "resonance": "$\\exists x$ butuh paling sedikit satu $m$ yang berhasil; $\\forall x$ gugur oleh satu $m$ yang gagal."
+      },
+      {
+        "number": "08",
+        "text": "Yang tak bernama tetap bisa disorot.",
+        "resonance": "Anggota domain bukan simbol, jadi $\\psi(m)$ bukan formula, dan tak setiap anggota punya nama; penugasan menjangkau semuanya, seperti anggota $4$ pada contoh naskah."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Tiga Puluh Tahun Menyorot Ara Induk",
+    "subtitle": "Catatan batin seorang pemandu tua di jalur tangkasi Tangkoko, dari senja ketika semua senter menyorot satu pohon sampai pagi ketika senter kuning masih tergantung di rak",
+    "paragraphs": [
+      "Pukul lima lewat sedikit, cahaya sudah oranye di balik Dua Sudara, dan aku mengelap senter satu per satu seperti setiap sore, yang merah dulu karena paling sering kupegang, lalu yang biru, lalu yang kuning, pita Bentenan yang kupasang dua bulan lalu sudah mulai kusam di ujungnya, nanti kuminta Vina menggantinya, anak itu sekarang datang setiap Sabtu dan banyak bertanya, lebih banyak dari aku waktu seumurnya, waktu itu aku cuma ikut almarhum Papa masuk hutan membawa parang, tidak ada senter berpita, tidak ada buku jaga, cuma mata dan telinga, dan sekarang ada peneliti dari Makassar yang membawa fotokopi buku jaga kami dan bertanya mana kalimat yang benar, aku malu sedikit, kalimat-kalimat itu kutulis sambil minum kopi, tapi kata Kak Tirta rapi, katanya bisa diperiksa, dan aku jadi ingin tahu juga, apakah kalimat-kalimat yang kutulis tiga puluh tahun ini benar semua.",
+      "Senja turun dan seperti biasa kuminta semua orang mengarahkan senter ke Ara Induk, merah biru kuning hijau ungu, semua cahaya berkumpul di rongga akar itu, dan aku selalu berpikir pohon itu seperti panggung, lalu mata tangkasi muncul, dua bulan kecil, dan tamu-tamu dari Jakarta menahan napas, aku sudah melihatnya ribuan kali dan tetap saja dadaku hangat, lalu Vina bertanya x itu pohon yang mana, dan aku tertawa dalam hati karena pertanyaan itu bagus, buku jaga memang tidak tahu x, buku jaga cuma tahu nama, maka kuangkat senter merah dan kubilang di sini huruf dibaca dengan senter, dan aku sendiri kaget betapa pasnya, senter merah kugeser ke Ara Kembar, ke dekat pos, ke tebing, jauh sekali sorotnya, pohon di tebing yang tak pernah kami beri nama karena rombongan tak pernah dibawa ke sana, jalannya licin, dulu Papa hampir jatuh di situ, dan sekarang pohon itu jadi bintang pelajaran malam ini, pohon tanpa nama yang tetap bisa disorot.",
+      "Malam ini anak itu memeriksa kalimat-kalimatku satu per satu, menyapu dengan senter merah, mencari dengan senter biru, dan ternyata ada yang gugur, tiap lompatan dari Ara Induk dibalas, tidak, tangkasi tidak wajib membalas kunjungan, aku tertawa keras sampai yaki di kejauhan ikut berteriak, lalu ia menyapu empat pohon untuk satu kalimat yang salah dan aku melihat kesabarannya, kesabaran yang sama yang kubutuhkan tiga puluh tahun menunggu tangkasi keluar, mungkin logika itu memang kesabaran yang diberi aturan, dan pagi ini kulihat senter kuning masih tergantung di rak, tak tersentuh sepanjang malam, tak satu kalimat pun menyebutnya, dan Vina bertanya apakah ada yang berubah kalau senter kuning digeser, aku tidak tahu jawabannya, tapi Kak Tirta bilang tidak, huruf yang tidak disebut tidak bisa mengubah apa-apa, dan itu terdengar seperti nasihat yang baik juga untuk orang tua seperti aku, kalau namamu tidak disebut, tetaplah di tempatmu, dan biarkan anak-anak menyorot ke mana mereka mau."
+    ]
+  },
+  "song": {
+    "title": "Senter Merah, Senter Biru",
+    "artist": "Ansambel Musik Bambu Batuputih",
+    "album": "Almanak Semantik Orde Pertama · Lagu Keempat",
+    "tempo": "84 BPM · Irama musik bambu Minahasa",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/keterpenuhan-formula-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F3A2E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Senja turun di Batuputih, empat ara berdiri diam,",
+          "Nama tertulis di buku jaga, tapi huruf masih kelam;",
+          "Ke mana x menunjuk, buku itu tak tahu,",
+          "Maka senter dibagikan, satu huruf satu."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Senter merah, senter biru, sorotlah satu batang,",
+          "Geser satu, diamkan yang lain, biar tetap tenang;",
+          "Semua, singgahi segala, jangan ada yang terlewat,",
+          "Ada, cari satu saksi, lalu berhenti sesaat."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Titik temu dihitung dari pohon yang terdekat,",
+          "Lebih dari tiga dipangkas, di dekat pos ia menetap;",
+          "Pasangan yang tercatat membuat kalimat benar,",
+          "Dan dan atau dan jika, senter tak usah bergeser."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pohon di tebing tak bernama, tak ada yang menyebut,",
+          "Batangnya tak masuk buku, kata tak dapat merebut;",
+          "Tapi sorot merah jatuh juga di kulitnya yang tua,",
+          "Yang tak bernama pun dijangkau, cahaya untuk semua."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Merah menyapu, biru mencari, dua kuantor bergantian,",
+          "Di setiap singgah merah, biru berjalan perlahan;",
+          "Di hutan lain catatan beda, kalimat bisa tumbang,",
+          "Carilah hutan tandingan, biar terang yang kau timbang."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": [
+          "Senter kuning tetap di rak, tak disebut sepanjang malam,",
+          "Tangkasi bernyanyi pulang, hutan kembali diam."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan ansambel musik bambu khas Minahasa, dengan suling dan tiup bambu berbagai ukuran yang memainkan harmoni bersama. Bait 1 dibuka oleh satu suling bambu kecil, pelan, seperti senja yang turun di hutan. Reff dimainkan seluruh ansambel: satu suara bambu bergerak naik-turun menyapu nada, sementara suara lain menahan satu nada panjang, seperti satu senter yang bergeser dan senter lain yang diam. Bait 3 melambat dan dinyanyikan hampir berbisik pada baris tentang pohon tanpa nama. Bridge memakai dua kelompok bambu yang bersahutan, satu menyapu dan satu mencari, seperti dua kuantor bersarang. Outro kembali ke satu suling, menirukan nyanyian tangkasi yang melengking pendek, lalu berhenti tiba-tiba seperti hutan yang kembali sunyi."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Jalur Tangkasi dengan Satu Senter",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari pantai pasir hitam Batuputih ke hutan Tangkoko saat senja, memegang satu senter berpita merah, dan merasakan bagaimana sebuah kalimat diuji dengan menyorot setiap pohon satu per satu.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Senja di Kaki Tangkoko",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di tepi hutan di kaki Gunung Tangkoko. Di belakangmu, ombak Laut Maluku berdebur di pantai pasir hitam. Di depanmu, batang-batang pohon ara menjulang dengan akar yang menjuntai seperti tirai. Udara lembap dan hangat, berbau daun basah dan tanah. Jangkrik mulai berbunyi.",
+        "sensoryCue": "Rasakan tanah lembut di bawah kakimu dan udara hutan yang lembap di kulitmu.",
+        "image": "/images/keterpenuhan-formula-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Struktur: sebuah dunia dengan benda-benda, nama, dan catatan hubungan."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Senter di Tanganmu",
+        "durationSeconds": 35,
+        "prompt": "Seseorang memberimu senter berselubung bambu yang dililit pita tenun berwarna merah. Rasakan beratnya, permukaan bambunya yang halus karena sering dipegang. Di sekitarmu, orang lain juga memegang senter dengan pita warna lain. Semua senter diarahkan ke pohon ara pertama, dan cahayanya berkumpul di satu titik pada rongga akarnya.",
+        "sensoryCue": "Setiap senter menyorot tepat satu pohon. Huruf mendapat makna dari ke mana ia menunjuk.",
+        "image": "/images/keterpenuhan-formula-orde-pertama/section-senter.webp",
+        "conceptAnchor": "Penugasan variabel: setiap variabel menunjuk tepat satu anggota domain."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Hanya Senter Merah yang Bergerak",
+        "durationSeconds": 40,
+        "prompt": "Perlahan, gerakkan senter merahmu ke pohon kedua. Perhatikan: senter-senter lain tidak bergerak, cahayanya tetap di pohon pertama. Hanya cahayamu yang berpindah. Lalu kembalikan ke pohon pertama, dan rasakan bahwa tidak bergerak pun adalah satu pilihan yang sah.",
+        "sensoryCue": "Satu cahaya berpindah, yang lain tetap tenang. Napasmu ikut tenang.",
+        "image": "/images/keterpenuhan-formula-orde-pertama/section-varian.webp",
+        "conceptAnchor": "Varian-x: penugasan yang berbeda paling banyak pada nilai x."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Menyapu Setiap Pohon",
+        "durationSeconds": 45,
+        "prompt": "Sekarang sapukan senter merahmu perlahan dari pohon pertama ke pohon kedua, ketiga, sampai pohon keempat di tepi tebing yang jauh, pohon yang tak pernah diberi nama. Di setiap pohon, berhentilah sejenak dan tanyakan: apakah kalimatku benar di sini? Bila semuanya menjawab ya, kalimat tentang semua itu benar. Bila satu saja menjawab tidak, cukup.",
+        "sensoryCue": "Rasakan lenganmu bergerak pelan, satu pemberhentian demi satu pemberhentian, tanpa terburu-buru.",
+        "image": "/images/keterpenuhan-formula-orde-pertama/section-sapu.webp",
+        "conceptAnchor": "Kuantor universal: φ harus terpenuhi relatif terhadap setiap s[m/x]."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Cahaya di Pohon Tanpa Nama",
+        "durationSeconds": 40,
+        "prompt": "Biarkan sorotan merahmu beristirahat di pohon di tepi tebing. Tak ada yang pernah menamainya, tetapi cahayamu sampai di kulit batangnya yang tua. Dari rongganya, sepasang mata kecil yang bulat memandang balik. Tarik napas dalam-dalam. Lalu turunkan senter, dan biarkan hutan kembali gelap dan tenang.",
+        "sensoryCue": "Yang tak bernama tetap bisa dijangkau. Rasakan kelegaan itu sebelum membuka mata.",
+        "image": "/images/keterpenuhan-formula-orde-pertama/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Penugasan menjangkau anggota domain yang tidak dinamai oleh term mana pun."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang keterpenuhan formula orde pertama: dari mengapa struktur saja tidak cukup, apa itu penugasan variabel dan nilai term, dan arti varian-$x$ serta $s[m/x]$, sampai cara memeriksa $\\forall$ dan $\\exists$, kuantor bersarang, jebakan umum, anggota tanpa nama, struktur saksi, dan apa yang menunggu di topik berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa arti $\\mathfrak{M} \\vDash \\varphi\\,[s]$?",
+        "answer": "Formula $\\varphi$ terpenuhi di struktur $\\mathfrak{M}$ relatif terhadap penugasan variabel $s$. Artinya, bila konstanta, simbol fungsi, dan predikat ditafsirkan menurut $\\mathfrak{M}$, dan setiap variabel diberi nilai menurut $s$, maka $\\varphi$ benar. Tulisan $\\mathfrak{M} \\nvDash \\varphi\\,[s]$ berarti tidak demikian.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi\\,[s] \\quad \\text{atau} \\quad \\mathfrak{M} \\nvDash \\varphi\\,[s]"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa keterpenuhan tidak didefinisikan terhadap struktur saja?",
+        "answer": "Karena struktur tidak memberi nilai kepada variabel. Subformula langsung dari formula berkuantor biasanya memuat variabel bebas, misalnya $R(a, x)$ di dalam $\\forall x\\, R(a, x)$. Agar definisi induktif bisa turun ke subformula semacam itu, kita membutuhkan sesuatu yang memberi nilai kepada $x$. Itulah penugasan variabel."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu penugasan variabel?",
+        "answer": "Penugasan variabel untuk $\\mathfrak{M}$ adalah fungsi $s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|$ yang memetakan setiap variabel ke sebuah anggota domain. Ia memberi nilai kepada semua variabel sekaligus, dan tidak harus injektif. Contoh paling sederhana: $s(v) = 1$ untuk setiap variabel $v$, bila $1 \\in |\\mathfrak{M}|$.",
+        "formula": "s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Bagaimana menghitung nilai sebuah term?",
+        "answer": "Secara induktif. Konstanta $c$ bernilai $c^{\\mathfrak{M}}$; variabel $x$ bernilai $s(x)$; term $f(t_1, \\dots, t_n)$ bernilai $f^{\\mathfrak{M}}$ yang diterapkan pada nilai $t_1, \\dots, t_n$. Misalnya pada contoh naskah, $\\mathrm{Val}^{\\mathfrak{M}}_s(f(a, b)) = f^{\\mathfrak{M}}(1, 2) = 3$.",
+        "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(f(t_1, \\dots, t_n)) = f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n))"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Bagaimana memeriksa $\\forall x\\, \\psi$ dan $\\exists x\\, \\psi$?",
+        "answer": "Untuk $\\forall x\\, \\psi$, periksa $\\psi$ relatif terhadap $s[m/x]$ untuk setiap anggota $m$ domain; semuanya harus berhasil. Untuk $\\exists x\\, \\psi$, cukup temukan satu $m$ sehingga $\\psi$ terpenuhi relatif terhadap $s[m/x]$. Dalam kedua kasus, hanya nilai $x$ yang digeser.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\psi\\,[s] \\iff \\forall m \\in |\\mathfrak{M}|\\; \\mathfrak{M} \\vDash \\psi\\,[s[m/x]]"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $s[m/x]$, dan apa bedanya dengan substitusi $\\varphi[t/x]$?",
+        "answer": "$s[m/x]$ adalah penugasan: sama dengan $s$, kecuali $x$ diberi nilai $m$, sebuah anggota domain. Substitusi $\\varphi[t/x]$ adalah operasi sintaktis: mengganti kemunculan bebas $x$ dalam formula dengan term $t$. Yang pertama mengubah ke mana huruf menunjuk; yang kedua mengubah tulisan formulanya. Karena $m$ bukan term, $\\varphi[m/x]$ tidak terdefinisi.",
+        "formula": "s[m/x](y) = \\begin{cases} m & y \\equiv x \\\\ s(y) & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $s' \\sim_x s$?",
+        "answer": "$s'$ adalah varian-$x$ dari $s$: kedua penugasan sepakat pada setiap variabel selain $x$. Nilai $x$ boleh sama, boleh berbeda. Setiap varian-$x$ dari $s$ adalah $s[m/x]$ untuk $m = s'(x)$, dan setiap $s[m/x]$ adalah varian-$x$ dari $s$.",
+        "formula": "s' \\sim_x s \\iff s'(y) = s(y) \\text{ untuk setiap } y \\neq x"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa ada dua tanda sama dengan pada klausa $t_1 = t_2$?",
+        "answer": "Di sisi kiri, $=$ adalah simbol bahasa orde pertama, bagian dari formula $t_1 = t_2$. Di sisi kanan, $\\mathrm{Val}^{\\mathfrak{M}}_s(t_1) = \\mathrm{Val}^{\\mathfrak{M}}_s(t_2)$ adalah pernyataan biasa bahwa dua benda di domain sama. Klausa itu menerjemahkan simbol identitas menjadi kesamaan sungguhan.",
+        "formula": "\\mathfrak{M} \\vDash t_1 = t_2\\,[s] \\iff \\mathrm{Val}^{\\mathfrak{M}}_s(t_1) = \\mathrm{Val}^{\\mathfrak{M}}_s(t_2)"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $s[1/x][3/y]$?",
+        "answer": "Dari kiri ke kanan: mulai dari $s$, beri $x$ nilai $1$, lalu dari hasilnya beri $y$ nilai $3$. Penugasan akhirnya memberi $1$ kepada $x$, $3$ kepada $y$, dan nilai dari $s$ kepada variabel lain. Bentuk bertingkat ini muncul ketika memeriksa kuantor bersarang seperti $\\forall x\\, \\exists y$."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bukankah varian-$x$ harus mengubah nilai $x$?",
+        "answer": "Tidak. Definisinya berkata berbeda paling banyak pada $x$. Jadi $s$ sendiri adalah varian-$x$ dari $s$. Ini penting: saat memeriksa $\\forall x\\, \\psi$, posisi $x$ yang semula, $s(x)$, juga harus diperiksa. Pada contoh naskah, $s_1 = s[1/x] = s$."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah penghubung juga mengubah penugasan?",
+        "answer": "Tidak. Klausa untuk $\\lnot$, $\\land$, $\\lor$, $\\to$, dan $\\leftrightarrow$ memakai penugasan $s$ yang sama di kedua sisi. Hanya kuantor yang menggeser nilai variabel, dan itu pun hanya variabel yang diikatnya."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bila $\\mathfrak{M} \\vDash \\psi\\,[s]$, apakah otomatis $\\mathfrak{M} \\vDash \\forall x\\, \\psi\\,[s]$?",
+        "answer": "Tidak. Satu posisi $x$ yang berhasil belum cukup untuk semua. Pada contoh naskah, $\\mathfrak{M} \\vDash R(a, x) \\to R(x, a)\\,[s]$ karena $s(x) = 1$, tetapi $\\mathfrak{M} \\nvDash \\forall x\\, (R(a, x) \\to R(x, a))\\,[s]$, sebab posisi $x = 2$ gagal. Arah sebaliknya benar: bila $\\forall x\\, \\psi$ terpenuhi relatif terhadap $s$, maka $\\psi$ terpenuhi relatif terhadap $s$, karena $s$ varian-$x$ dari dirinya sendiri."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Untuk menyatakan bahwa $\\exists x\\, \\psi$ tidak terpenuhi, apakah cukup menemukan satu $m$ yang gagal?",
+        "answer": "Tidak. Satu $m$ yang gagal tidak membuktikan apa-apa tentang ada. Untuk menolak $\\exists x\\, \\psi$, setiap $m \\in |\\mathfrak{M}|$ harus gagal. Pada contoh naskah, $\\exists x\\, (R(b, x) \\land R(x, b))$ ditolak setelah keempat anggota domain diperiksa dan gagal semuanya."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Mengapa tidak menulis saja $\\psi(m)$ untuk setiap anggota $m$?",
+        "answer": "Karena $m$ adalah anggota domain, bukan simbol bahasa, jadi $\\psi(m)$ bukan formula. Kita juga tidak bisa mengandalkan nama: definisi struktur tidak menuntut setiap anggota dinamai konstanta atau term, dan bila domainnya tak terbilang, konstanta yang hanya terbilang banyaknya tidak mungkin cukup. Penugasan menghubungkan variabel langsung dengan anggota domain."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Apa hubungan senter berpita di Tangkoko dengan topik ini, dan di mana analogi itu berhenti?",
+        "answer": "Empat pohon ara adalah domain, nama Ara Induk dan Ara Kembar adalah konstanta, aturan titik temu adalah simbol fungsi, daftar lompatan adalah tafsiran predikat, dan senter berpita adalah penugasan: setiap huruf menyorot satu pohon. Menggeser senter merah saja adalah varian-$x$. Analogi berhenti di dua tempat: bahasa orde pertama punya tak hingga banyak variabel, jadi raknya harus tak berujung; dan domain bisa tak hingga, bahkan tak terbilang, sehingga menyapu satu per satu hanya gambaran, bukan prosedur yang selalu selesai."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Adakah contoh sehari-hari untuk variabel dan penugasan?",
+        "answer": "Kata ganti seperti dia atau itu. Kalimat dia belum bayar iuran tidak bisa dinilai sebelum kita tahu siapa yang dimaksud; konteks percakapan memberi penugasannya. Kalimat semua warga sudah bayar diperiksa dengan mengarahkan dia kepada setiap warga satu per satu, persis seperti klausa $\\forall$."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana kuantor bersarang seperti $\\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))$ diperiksa?",
+        "answer": "Kuantor luar menggeser $x$ ke setiap $m$. Di setiap posisi itu, kuantor dalam menggeser $y$ dari penugasan $s[m/x]$, menghasilkan $s[m/x][n/y]$; nilai $x$ tetap $m$. Pada contoh naskah, posisi $m = 3, 4$ beres karena antesedennya salah, $m = 1$ berhasil dengan $n = 1$, dan $m = 2$ berhasil dengan $n = 3$. Jadi formula itu terpenuhi.",
+        "formula": "\\mathfrak{M} \\vDash R(x, y)\\,[s[2/x][3/y]] \\quad (\\langle 2, 3 \\rangle \\in R^{\\mathfrak{M}})"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah setiap anggota domain pada contoh naskah punya nama?",
+        "answer": "Tidak, dan ini pengamatan di luar naskah. Term tertutup bahasa $\\{a, b, f, R\\}$ hanya bisa bernilai $1$, $2$, atau $3$, sebab $f^{\\mathfrak{M}}$ selalu menghasilkan $2$ atau $3$. Anggota $4$ tak dinamai term tertutup mana pun. Namun kuantor tetap menjangkaunya: $s[4/x]$ adalah saksi untuk $\\exists x\\, (R(b, x) \\lor R(x, b))$, karena $\\langle 2, 4 \\rangle \\in R^{\\mathfrak{M}}$."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana menunjukkan bahwa sebuah formula tidak terpenuhi di semua struktur?",
+        "answer": "Rancang struktur saksi beserta penugasannya, tempat formula itu gagal. Misalnya $\\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))$ terpenuhi di struktur contoh, tetapi gagal bila $R$ ditafsirkan sebagai $\\{\\langle 1, 1 \\rangle, \\langle 1, 2 \\rangle\\}$: di posisi $x = 2$ antesedennya benar, dan tak ada $n$ dengan $\\langle 2, n \\rangle$ di tafsiran itu. Latihan naskah meminta keterampilan yang sama."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Untuk apa definisi ini dipakai sesudahnya?",
+        "answer": "Topik berikutnya membuktikan bahwa keterpenuhan hanya bergantung pada nilai variabel bebas. Akibatnya kalimat, formula tanpa variabel bebas, benar atau salah di sebuah struktur tanpa bergantung pada penugasan, sehingga kita bisa menulis $\\mathfrak{M} \\vDash \\varphi$. Dari situ dibangun gagasan model, validitas, keterpenuhan himpunan kalimat, dan konsekuensi semantik orde pertama, yang kelak menjadi tolok ukur kesehatan dan kelengkapan sistem bukti."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang keterpenuhan formula di sebuah struktur: mengapa nilai term dan keterpenuhan formula didefinisikan secara induktif, mengapa kuantor menuntut penugasan variabel, definisi penugasan variabel, nilai term, varian-$x$, penugasan $s[m/x]$, dan keterpenuhan, alasan naskah memakai penugasan alih-alih nama, contoh panjang naskah dengan struktur empat anggota, dua proposisi untuk versi bahasa dengan kuantor terdefinisi, dan latihan naskah. Sesudahnya ada catatan tambahan yang ditandai: cara membaca notasi, kaitan dengan valuasi proposisional, anggota domain yang tak bernama, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Keterpenuhan Formula di Sebuah Struktur",
+        "body": "Gagasan dasar yang menghubungkan ungkapan seperti term dan formula, di satu sisi, dengan struktur, di sisi lain, adalah gagasan nilai sebuah term dan keterpenuhan sebuah formula. Secara informal, nilai sebuah term adalah anggota sebuah struktur. Bila term itu hanya sebuah konstanta, nilainya adalah benda yang diberikan struktur kepada konstanta itu; bila term dibangun memakai simbol fungsi, nilainya dihitung dari nilai konstanta dan fungsi-fungsi yang diberikan kepada simbol fungsi dalam term itu. Sebuah formula terpenuhi di sebuah struktur bila tafsiran yang diberikan kepada predikat-predikatnya membuat formula itu benar di domain struktur tersebut. Gagasan keterpenuhan ini dirumuskan secara induktif: rumusan struktur langsung menyatakan kapan formula atomik terpenuhi, dan kita mendefinisikan kapan formula majemuk terpenuhi berdasarkan penghubung atau kuantor utamanya serta terpenuhi atau tidaknya subformula langsungnya."
+      },
+      {
+        "kind": "explain",
+        "title": "Masalah Kuantor",
+        "body": "Kasus kuantor di sini agak rumit, sebab subformula langsung dari formula berkuantor bisa memuat variabel bebas, sedangkan struktur tidak menentukan nilai variabel. Untuk mengatasi kesulitan ini, kita juga memperkenalkan penugasan variabel, dan mendefinisikan keterpenuhan bukan terhadap struktur saja, melainkan terhadap struktur ditambah sebuah penugasan variabel."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Penugasan Variabel",
+        "body": "Sebuah penugasan variabel $s$ untuk struktur $\\mathfrak{M}$ adalah fungsi yang memetakan setiap variabel ke sebuah anggota $|\\mathfrak{M}|$, yaitu $s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|$.",
+        "formula": "s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|"
+      },
+      {
+        "kind": "explain",
+        "title": "Dari Konstanta dan Variabel ke Term",
+        "body": "Sebuah struktur memberi nilai kepada setiap konstanta, dan sebuah penugasan variabel memberi nilai kepada setiap variabel. Tetapi kita ingin memakai term yang dibangun dari keduanya untuk menamai anggota domain juga. Untuk itu kita mendefinisikan nilai term secara induktif. Untuk konstanta dan variabel, nilainya persis seperti yang ditetapkan struktur atau penugasan variabel; untuk term yang lebih rumit, nilainya dihitung secara rekursif memakai fungsi-fungsi yang diberikan struktur kepada simbol fungsi."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Nilai Term",
+        "body": "Bila $t$ term bahasa $\\mathcal{L}$, $\\mathfrak{M}$ struktur untuk $\\mathcal{L}$, dan $s$ penugasan variabel untuk $\\mathfrak{M}$, nilai $\\mathrm{Val}^{\\mathfrak{M}}_s(t)$ didefinisikan sebagai berikut:\n1. $t \\equiv c$: $\\mathrm{Val}^{\\mathfrak{M}}_s(t) = c^{\\mathfrak{M}}$.\n2. $t \\equiv x$: $\\mathrm{Val}^{\\mathfrak{M}}_s(t) = s(x)$.\n3. $t \\equiv f(t_1, \\dots, t_n)$: $\\mathrm{Val}^{\\mathfrak{M}}_s(t) = f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n))$.",
+        "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(c) = c^{\\mathfrak{M}}, \\quad \\mathrm{Val}^{\\mathfrak{M}}_s(x) = s(x), \\quad \\mathrm{Val}^{\\mathfrak{M}}_s(f(t_1, \\dots, t_n)) = f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n))"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Varian-x",
+        "body": "Bila $s$ penugasan variabel untuk struktur $\\mathfrak{M}$, maka setiap penugasan variabel $s'$ untuk $\\mathfrak{M}$ yang berbeda dari $s$ paling banyak pada apa yang diberikannya kepada $x$ disebut varian-$x$ dari $s$. Bila $s'$ varian-$x$ dari $s$, kita menulis $s' \\sim_x s$.\nPerhatikan bahwa varian-$x$ dari penugasan $s$ tidak harus memberi sesuatu yang berbeda kepada $x$. Bahkan, setiap penugasan dihitung sebagai varian-$x$ dari dirinya sendiri.",
+        "formula": "s' \\sim_x s"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Penugasan s[m/x]",
+        "body": "Bila $s$ penugasan variabel untuk struktur $\\mathfrak{M}$ dan $m \\in |\\mathfrak{M}|$, maka penugasan $s[m/x]$ adalah penugasan variabel yang didefinisikan oleh: $s[m/x](y) = m$ bila $y \\equiv x$, dan $s[m/x](y) = s(y)$ bila tidak.\nDengan kata lain, $s[m/x]$ adalah varian-$x$ tertentu dari $s$ yang memberi anggota domain $m$ kepada $x$, dan memberi kepada variabel selain $x$ hal yang sama dengan yang diberikan $s$.",
+        "formula": "s[m/x](y) = \\begin{cases} m & \\text{bila } y \\equiv x \\\\ s(y) & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Keterpenuhan",
+        "body": "Keterpenuhan formula $\\varphi$ di struktur $\\mathfrak{M}$ relatif terhadap penugasan variabel $s$, dalam lambang $\\mathfrak{M} \\vDash \\varphi\\,[s]$, didefinisikan secara rekursif sebagai berikut. (Kita menulis $\\mathfrak{M} \\nvDash \\varphi\\,[s]$ untuk tidak $\\mathfrak{M} \\vDash \\varphi\\,[s]$.)\n1. $\\varphi \\equiv \\bot$: $\\mathfrak{M} \\nvDash \\varphi\\,[s]$.\n2. $\\varphi \\equiv \\top$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$.\n3. $\\varphi \\equiv R(t_1, \\dots, t_n)$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika $\\langle \\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n) \\rangle \\in R^{\\mathfrak{M}}$.\n4. $\\varphi \\equiv t_1 = t_2$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika $\\mathrm{Val}^{\\mathfrak{M}}_s(t_1) = \\mathrm{Val}^{\\mathfrak{M}}_s(t_2)$.\n5. $\\varphi \\equiv \\lnot \\psi$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\nvDash \\psi\\,[s]$.\n6. $\\varphi \\equiv (\\psi \\land \\chi)$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\vDash \\psi\\,[s]$ dan $\\mathfrak{M} \\vDash \\chi\\,[s]$.\n7. $\\varphi \\equiv (\\psi \\lor \\chi)$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\vDash \\psi\\,[s]$ atau $\\mathfrak{M} \\vDash \\chi\\,[s]$ (atau keduanya).\n8. $\\varphi \\equiv (\\psi \\to \\chi)$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika $\\mathfrak{M} \\nvDash \\psi\\,[s]$ atau $\\mathfrak{M} \\vDash \\chi\\,[s]$ (atau keduanya).\n9. $\\varphi \\equiv (\\psi \\leftrightarrow \\chi)$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika keduanya, $\\mathfrak{M} \\vDash \\psi\\,[s]$ dan $\\mathfrak{M} \\vDash \\chi\\,[s]$, atau tidak satu pun dari $\\mathfrak{M} \\vDash \\psi\\,[s]$ dan $\\mathfrak{M} \\vDash \\chi\\,[s]$.\n10. $\\varphi \\equiv \\forall x\\, \\psi$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika untuk setiap anggota $m \\in |\\mathfrak{M}|$, $\\mathfrak{M} \\vDash \\psi\\,[s[m/x]]$.\n11. $\\varphi \\equiv \\exists x\\, \\psi$: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ jika dan hanya jika untuk paling sedikit satu anggota $m \\in |\\mathfrak{M}|$, $\\mathfrak{M} \\vDash \\psi\\,[s[m/x]]$.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\psi\\,[s] \\iff \\forall m \\in |\\mathfrak{M}|\\; \\mathfrak{M} \\vDash \\psi\\,[s[m/x]], \\qquad \\mathfrak{M} \\vDash \\exists x\\, \\psi\\,[s] \\iff \\exists m \\in |\\mathfrak{M}|\\; \\mathfrak{M} \\vDash \\psi\\,[s[m/x]]"
+      },
+      {
+        "kind": "explain",
+        "title": "Mengapa Penugasan Variabel",
+        "body": "Penugasan variabel penting dalam dua klausa terakhir. Kita tidak bisa mendefinisikan keterpenuhan $\\forall x\\, \\psi(x)$ dengan untuk semua $m \\in |\\mathfrak{M}|$, $\\mathfrak{M} \\vDash \\psi(m)$. Kita juga tidak bisa mendefinisikan keterpenuhan $\\exists x\\, \\psi(x)$ dengan untuk paling sedikit satu $m \\in |\\mathfrak{M}|$, $\\mathfrak{M} \\vDash \\psi(m)$. Alasannya, bila $m \\in |\\mathfrak{M}|$, ia bukan simbol bahasa, jadi $\\psi(m)$ bukan formula (yakni, $\\psi[m/x]$ tidak terdefinisi). Kita juga tidak bisa menganggap tersedia konstanta atau term yang menamai setiap anggota $\\mathfrak{M}$, sebab tak ada apa pun dalam definisi struktur yang menuntutnya. Dalam bahasa standar, himpunan konstanta terbilang tak hingga, jadi bila $|\\mathfrak{M}|$ tak terbilang, konstanta bahkan tidak cukup untuk menamai setiap benda.\nKita memecahkan masalah ini dengan memperkenalkan penugasan variabel, yang menghubungkan variabel langsung dengan anggota domain. Maka alih-alih berkata, misalnya, $\\exists x\\, \\psi(x)$ terpenuhi di $\\mathfrak{M}$ jika dan hanya jika $\\mathfrak{M} \\vDash \\psi(m)$ untuk paling sedikit satu $m \\in |\\mathfrak{M}|$, kita berkata bahwa ia terpenuhi di $\\mathfrak{M}$ relatif terhadap $s$ jika dan hanya jika $\\psi(x)$ terpenuhi relatif terhadap $s[m/x]$ untuk paling sedikit satu $m \\in |\\mathfrak{M}|$."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Struktur, Nilai Term, dan Formula Tanpa Kuantor",
+        "body": "Misalkan $\\mathcal{L} = \\{a, b, f, R\\}$, dengan $a$ dan $b$ konstanta, $f$ simbol fungsi dua tempat, dan $R$ simbol predikat dua tempat. Pandang struktur $\\mathfrak{M}$ yang didefinisikan oleh: $|\\mathfrak{M}| = \\{1, 2, 3, 4\\}$; $a^{\\mathfrak{M}} = 1$; $b^{\\mathfrak{M}} = 2$; $f^{\\mathfrak{M}}(x, y) = x + y$ bila $x + y \\le 3$ dan $= 3$ bila tidak; $R^{\\mathfrak{M}} = \\{\\langle 1, 1 \\rangle, \\langle 1, 2 \\rangle, \\langle 2, 3 \\rangle, \\langle 2, 4 \\rangle\\}$. Fungsi $s(x) = 1$ yang memberi $1 \\in |\\mathfrak{M}|$ kepada setiap variabel adalah penugasan variabel untuk $\\mathfrak{M}$.\nMaka $\\mathrm{Val}^{\\mathfrak{M}}_s(f(a, b)) = f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_s(a), \\mathrm{Val}^{\\mathfrak{M}}_s(b))$. Karena $a$ dan $b$ konstanta, $\\mathrm{Val}^{\\mathfrak{M}}_s(a) = a^{\\mathfrak{M}} = 1$ dan $\\mathrm{Val}^{\\mathfrak{M}}_s(b) = b^{\\mathfrak{M}} = 2$. Jadi $\\mathrm{Val}^{\\mathfrak{M}}_s(f(a, b)) = f^{\\mathfrak{M}}(1, 2) = 1 + 2 = 3$. Untuk menghitung nilai $f(f(a, b), a)$ kita harus memperhatikan $\\mathrm{Val}^{\\mathfrak{M}}_s(f(f(a, b), a)) = f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_s(f(a, b)), \\mathrm{Val}^{\\mathfrak{M}}_s(a)) = f^{\\mathfrak{M}}(3, 1) = 3$, karena $3 + 1 > 3$. Karena $s(x) = 1$ dan $\\mathrm{Val}^{\\mathfrak{M}}_s(x) = s(x)$, kita juga punya $\\mathrm{Val}^{\\mathfrak{M}}_s(f(f(a, b), x)) = f^{\\mathfrak{M}}(3, 1) = 3$.\nFormula atomik $R(t_1, t_2)$ terpenuhi bila tupel nilai argumennya, yaitu $\\langle \\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\mathrm{Val}^{\\mathfrak{M}}_s(t_2) \\rangle$, adalah anggota $R^{\\mathfrak{M}}$. Jadi, misalnya, $\\mathfrak{M} \\vDash R(b, f(a, b))\\,[s]$ karena $\\langle 2, 3 \\rangle \\in R^{\\mathfrak{M}}$, tetapi $\\mathfrak{M} \\nvDash R(x, f(a, b))\\,[s]$ karena $\\langle 1, 3 \\rangle \\notin R^{\\mathfrak{M}}$.\nUntuk menentukan apakah formula tak atomik terpenuhi, terapkan klausa definisi induktif untuk operator utamanya, entah penghubung entah kuantor. Misalnya penghubung utama $R(a, a) \\to (R(b, x) \\lor R(x, b))$ adalah $\\to$, dan formula itu terpenuhi relatif terhadap $s$ jika dan hanya jika $\\mathfrak{M} \\nvDash R(a, a)\\,[s]$ atau $\\mathfrak{M} \\vDash R(b, x) \\lor R(x, b)\\,[s]$. Karena $\\mathfrak{M} \\vDash R(a, a)\\,[s]$ (sebab $\\langle 1, 1 \\rangle \\in R^{\\mathfrak{M}}$), kita belum bisa menentukan jawabannya dan harus lebih dulu memeriksa disjungsinya, yang terpenuhi jika dan hanya jika $\\mathfrak{M} \\vDash R(b, x)\\,[s]$ atau $\\mathfrak{M} \\vDash R(x, b)\\,[s]$. Dan memang demikian, karena $\\mathfrak{M} \\vDash R(x, b)\\,[s]$ (sebab $\\langle 1, 2 \\rangle \\in R^{\\mathfrak{M}}$).",
+        "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(f(a, b)) = 3, \\quad \\mathfrak{M} \\vDash R(b, f(a, b))\\,[s], \\quad \\mathfrak{M} \\nvDash R(x, f(a, b))\\,[s]"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Lanjutan: Varian-x, Ada, dan Semua",
+        "body": "Ingat bahwa varian-$x$ dari $s$ adalah penugasan variabel yang berbeda dari $s$ paling banyak pada apa yang diberikannya kepada $x$. Untuk setiap anggota $|\\mathfrak{M}|$ ada sebuah varian-$x$ dari $s$: $s_1 = s[1/x]$, $s_2 = s[2/x]$, $s_3 = s[3/x]$, $s_4 = s[4/x]$. Jadi, misalnya, $s_2(x) = 2$ dan $s_2(y) = s(y) = 1$ untuk semua variabel $y$ selain $x$. Inilah semua varian-$x$ dari $s$ untuk struktur $\\mathfrak{M}$, karena $|\\mathfrak{M}| = \\{1, 2, 3, 4\\}$. Perhatikan khususnya bahwa $s_1 = s$ ($s$ selalu varian-$x$ dari dirinya sendiri).\nUntuk menentukan apakah formula berkuantor eksistensial $\\exists x\\, \\varphi(x)$ terpenuhi, kita harus menentukan apakah $\\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]$ untuk paling sedikit satu $m \\in |\\mathfrak{M}|$. Jadi $\\mathfrak{M} \\vDash \\exists x\\, (R(b, x) \\lor R(x, b))\\,[s]$, karena $\\mathfrak{M} \\vDash R(b, x) \\lor R(x, b)\\,[s[1/x]]$ ($s[3/x]$ juga cocok). Tetapi $\\mathfrak{M} \\nvDash \\exists x\\, (R(b, x) \\land R(x, b))\\,[s]$, karena $m \\in |\\mathfrak{M}|$ mana pun yang kita pilih, $\\mathfrak{M} \\nvDash R(b, x) \\land R(x, b)\\,[s[m/x]]$.\nUntuk menentukan apakah formula berkuantor universal $\\forall x\\, \\varphi(x)$ terpenuhi, kita harus menentukan apakah $\\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]$ untuk semua $m \\in |\\mathfrak{M}|$. Jadi $\\mathfrak{M} \\vDash \\forall x\\, (R(x, a) \\to R(a, x))\\,[s]$, karena $\\mathfrak{M} \\vDash R(x, a) \\to R(a, x)\\,[s[m/x]]$ untuk semua $m \\in |\\mathfrak{M}|$. Untuk $m = 1$, kita punya $\\mathfrak{M} \\vDash R(a, x)\\,[s[1/x]]$, jadi konsekuennya benar; untuk $m = 2$, $3$, dan $4$, kita punya $\\mathfrak{M} \\nvDash R(x, a)\\,[s[m/x]]$, jadi antesedennya salah. Tetapi $\\mathfrak{M} \\nvDash \\forall x\\, (R(a, x) \\to R(x, a))\\,[s]$, karena $\\mathfrak{M} \\nvDash R(a, x) \\to R(x, a)\\,[s[2/x]]$ (sebab $\\mathfrak{M} \\vDash R(a, x)\\,[s[2/x]]$ dan $\\mathfrak{M} \\nvDash R(x, a)\\,[s[2/x]]$).",
+        "formula": "\\mathfrak{M} \\vDash \\exists x\\, (R(b, x) \\lor R(x, b))\\,[s], \\quad \\mathfrak{M} \\vDash \\forall x\\, (R(x, a) \\to R(a, x))\\,[s], \\quad \\mathfrak{M} \\nvDash \\forall x\\, (R(a, x) \\to R(x, a))\\,[s]"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Lanjutan: Kuantor Bersarang",
+        "body": "Untuk kasus yang lebih rumit, pandang $\\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))$. Karena $\\mathfrak{M} \\nvDash R(a, x)\\,[s[3/x]]$ dan $\\mathfrak{M} \\nvDash R(a, x)\\,[s[4/x]]$, kasus menarik yang mengharuskan kita memikirkan konsekuen kondisionalnya hanya $m = 1$ dan $m = 2$. Apakah $\\mathfrak{M} \\vDash \\exists y\\, R(x, y)\\,[s[1/x]]$? Ya, bila ada paling sedikit satu $n \\in |\\mathfrak{M}|$ sehingga $\\mathfrak{M} \\vDash R(x, y)\\,[s[1/x][n/y]]$. Bahkan, bila kita ambil $n = 1$, kita punya $s[1/x][n/y] = s[1/y] = s$. Karena $s(x) = 1$, $s(y) = 1$, dan $\\langle 1, 1 \\rangle \\in R^{\\mathfrak{M}}$, jawabannya ya.\nUntuk menentukan apakah $\\mathfrak{M} \\vDash \\exists y\\, R(x, y)\\,[s[2/x]]$, kita harus melihat penugasan variabel $s[2/x][n/y]$. Di sini, untuk $n = 1$, penugasan ini adalah $s_2 = s[2/x]$, yang tidak memenuhi $R(x, y)$ ($s_2(x) = 2$, $s_2(y) = 1$, dan $\\langle 2, 1 \\rangle \\notin R^{\\mathfrak{M}}$). Namun, pandang $s[2/x][3/y] = s_2[3/y]$. $\\mathfrak{M} \\vDash R(x, y)\\,[s_2[3/y]]$ karena $\\langle 2, 3 \\rangle \\in R^{\\mathfrak{M}}$, jadi $\\mathfrak{M} \\vDash \\exists y\\, R(x, y)\\,[s_2]$.\nJadi, untuk semua $m \\in |\\mathfrak{M}|$, berlaku $\\mathfrak{M} \\nvDash R(a, x)\\,[s[m/x]]$ (bila $m = 3, 4$) atau $\\mathfrak{M} \\vDash \\exists y\\, R(x, y)\\,[s[m/x]]$ (bila $m = 1, 2$), sehingga $\\mathfrak{M} \\vDash \\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))\\,[s]$.\nDi sisi lain, $\\mathfrak{M} \\nvDash \\exists x\\, (R(a, x) \\land \\forall y\\, R(x, y))\\,[s]$. Kita punya $\\mathfrak{M} \\vDash R(a, x)\\,[s[m/x]]$ hanya untuk $m = 1$ dan $m = 2$. Tetapi untuk masing-masing nilai $m$ ini, ada pula $n \\in |\\mathfrak{M}|$ sehingga $\\mathfrak{M} \\nvDash R(x, y)\\,[s[m/x][n/y]]$, misalnya $n = 4$ bila $m = 1$ dan $n = 1$ bila $m = 2$. Akibatnya $\\mathfrak{M} \\nvDash \\forall y\\, R(x, y)\\,[s[m/x]]$ untuk $m = 1$ dan $m = 2$. Ringkasnya, tidak ada $m \\in |\\mathfrak{M}|$ sehingga $\\mathfrak{M} \\vDash R(a, x) \\land \\forall y\\, R(x, y)\\,[s[m/x]]$.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))\\,[s], \\qquad \\mathfrak{M} \\nvDash \\exists x\\, (R(a, x) \\land \\forall y\\, R(x, y))\\,[s]"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (versi dengan ∃ terdefinisi)",
+        "body": "Dalam versi naskah yang menjadikan $\\exists$ singkatan, berlaku: $\\mathfrak{M} \\vDash \\exists x\\, \\psi(x)\\,[s]$ jika dan hanya jika ada varian-$x$ $s'$ dari $s$ sehingga $\\mathfrak{M} \\vDash \\psi(x)\\,[s']$. Naskah menjadikan buktinya latihan.\nPenjabaran untuk versi yang kita pakai, dengan $\\exists$ sebagai simbol dasar (pengayaan). Bila $\\mathfrak{M} \\vDash \\exists x\\, \\psi(x)\\,[s]$, ada $m$ dengan $\\mathfrak{M} \\vDash \\psi(x)\\,[s[m/x]]$, dan $s[m/x]$ adalah varian-$x$ dari $s$. Sebaliknya, bila $s' \\sim_x s$ dan $\\mathfrak{M} \\vDash \\psi(x)\\,[s']$, ambil $m = s'(x)$; maka $s' = s[m/x]$, sebab keduanya memberi $m$ kepada $x$ dan memberi $s(y)$ kepada setiap $y$ lain. Jadi klausa $\\exists$ terpenuhi dengan saksi $m$.",
+        "formula": "\\mathfrak{M} \\vDash \\exists x\\, \\psi(x)\\,[s] \\iff \\exists s' \\sim_x s\\;\\; \\mathfrak{M} \\vDash \\psi(x)\\,[s']"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (versi dengan ∀ terdefinisi)",
+        "body": "Dalam versi naskah yang menjadikan $\\forall$ singkatan, berlaku: $\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)\\,[s]$ jika dan hanya jika untuk setiap varian-$x$ $s'$ dari $s$, $\\mathfrak{M} \\vDash \\psi(x)\\,[s']$. Naskah menjadikan buktinya latihan.\nPenjabaran untuk versi dengan $\\forall$ sebagai simbol dasar (pengayaan). Varian-$x$ dari $s$ tepat penugasan-penugasan $s[m/x]$ dengan $m \\in |\\mathfrak{M}|$, seperti ditunjukkan pada proposisi sebelumnya. Jadi meminta $\\psi(x)$ terpenuhi relatif terhadap setiap varian-$x$ sama dengan meminta $\\psi(x)$ terpenuhi relatif terhadap $s[m/x]$ untuk setiap $m$, dan itulah klausa $\\forall$.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)\\,[s] \\iff \\forall s' \\sim_x s\\;\\; \\mathfrak{M} \\vDash \\psi(x)\\,[s']"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Naskah",
+        "body": "Misalkan $\\mathcal{L} = \\{c, f, A\\}$ dengan satu konstanta, satu simbol fungsi satu tempat, dan satu simbol predikat dua tempat, dan misalkan struktur $\\mathfrak{M}$ diberikan oleh: $|\\mathfrak{M}| = \\{1, 2, 3\\}$; $c^{\\mathfrak{M}} = 3$; $f^{\\mathfrak{M}}(1) = 2$, $f^{\\mathfrak{M}}(2) = 3$, $f^{\\mathfrak{M}}(3) = 2$; $A^{\\mathfrak{M}} = \\{\\langle 1, 2 \\rangle, \\langle 2, 3 \\rangle, \\langle 3, 3 \\rangle\\}$.\n(a) Misalkan $s(v) = 1$ untuk semua variabel $v$. Tentukan apakah $\\mathfrak{M} \\vDash \\exists x\\, (A(f(z), c) \\to \\forall y\\, (A(y, x) \\lor A(f(y), x)))\\,[s]$. Jelaskan mengapa ya atau mengapa tidak.\n(b) Berikan struktur dan penugasan variabel lain yang tidak memenuhi formula itu.\nJawaban (a), di luar naskah: anteseden $A(f(z), c)$ bernilai sama untuk setiap varian-$x$, karena tidak memuat $x$; nilainya $\\langle f^{\\mathfrak{M}}(1), 3 \\rangle = \\langle 2, 3 \\rangle \\in A^{\\mathfrak{M}}$, jadi benar. Maka kita butuh satu $m$ sehingga $A(y, x) \\lor A(f(y), x)$ terpenuhi untuk setiap nilai $y$ ketika $x$ bernilai $m$. Untuk $m = 3$: $y = 1$ memberi $\\langle f^{\\mathfrak{M}}(1), 3 \\rangle = \\langle 2, 3 \\rangle \\in A^{\\mathfrak{M}}$; $y = 2$ memberi $\\langle 2, 3 \\rangle \\in A^{\\mathfrak{M}}$; $y = 3$ memberi $\\langle 3, 3 \\rangle \\in A^{\\mathfrak{M}}$. Jadi formula itu terpenuhi, dengan saksi $m = 3$. (Untuk $m = 1$ gagal di $y = 1$, untuk $m = 2$ gagal di $y = 2$.)\nJawaban (b), salah satu kemungkinan: $|\\mathfrak{M}'| = \\{1, 2\\}$, $c^{\\mathfrak{M}'} = 1$, $f^{\\mathfrak{M}'}(1) = 1$, $f^{\\mathfrak{M}'}(2) = 2$, $A^{\\mathfrak{M}'} = \\{\\langle 1, 1 \\rangle\\}$, dan $s(v) = 1$. Antesedennya benar, sebab $\\langle 1, 1 \\rangle \\in A^{\\mathfrak{M}'}$. Untuk $x = 1$, $y = 2$ gagal: $\\langle 2, 1 \\rangle \\notin A^{\\mathfrak{M}'}$. Untuk $x = 2$, $y = 1$ gagal: $\\langle 1, 2 \\rangle \\notin A^{\\mathfrak{M}'}$. Jadi tak ada saksi untuk $x$, dan formula itu tidak terpenuhi.",
+        "formula": "\\exists x\\, (A(f(z), c) \\to \\forall y\\, (A(y, x) \\lor A(f(y), x)))"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Notasi",
+        "body": "$|\\mathfrak{M}|$ dibaca domain $\\mathfrak{M}$. $c^{\\mathfrak{M}}$, $f^{\\mathfrak{M}}$, $R^{\\mathfrak{M}}$ dibaca tafsiran $c$, $f$, $R$ di $\\mathfrak{M}$. $\\mathrm{Val}^{\\mathfrak{M}}_s(t)$ dibaca nilai $t$ di $\\mathfrak{M}$ relatif terhadap $s$. $s[m/x]$ dibaca $s$ dengan $m$ untuk $x$. $s' \\sim_x s$ dibaca $s'$ varian-$x$ dari $s$. $\\mathfrak{M} \\vDash \\varphi\\,[s]$ dibaca $\\mathfrak{M}$ memenuhi $\\varphi$ relatif terhadap $s$, atau $\\varphi$ terpenuhi di $\\mathfrak{M}$ relatif terhadap $s$. Tanda $\\equiv$ di antara dua ungkapan berarti keduanya ungkapan yang sama persis, simbol demi simbol.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi\\,[s]"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kaitan dengan Valuasi Proposisional",
+        "body": "Di logika proposisional, sebuah valuasi $\\mathfrak{v}$ memberi nilai kebenaran kepada variabel proposisi, dan $\\mathfrak{v} \\vDash \\varphi$ didefinisikan secara induktif dengan klausa untuk $\\bot$, $\\top$, dan penghubung. Di logika orde pertama, peran valuasi dipecah menjadi dua: struktur $\\mathfrak{M}$ memberi arti kepada simbol nonlogis, dan penugasan $s$ memberi nilai kepada variabel. Klausa untuk penghubung tidak berubah bentuknya. Yang benar-benar baru adalah formula atomik yang dibangun dari term, identitas, dan klausa kuantor yang menggeser penugasan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Anggota yang Tak Bernama",
+        "body": "Pengamatan di luar naskah, dari contoh naskah sendiri. Term tertutup bahasa $\\{a, b, f, R\\}$ hanya bernilai $1$, $2$, atau $3$ di $\\mathfrak{M}$. Buktinya dengan induksi pada term: $a$ bernilai $1$, $b$ bernilai $2$, dan untuk $u, v \\in |\\mathfrak{M}|$ kita punya $u + v \\ge 2$, jadi $f^{\\mathfrak{M}}(u, v)$ selalu $2$ atau $3$. Anggota $4$ tidak dinamai term tertutup mana pun. Tetapi $\\mathfrak{M} \\vDash R(b, x) \\lor R(x, b)\\,[s[4/x]]$, karena $\\langle 2, 4 \\rangle \\in R^{\\mathfrak{M}}$. Jadi bahkan pada struktur sekecil ini, mendefinisikan $\\exists$ lewat nama akan kehilangan satu saksi yang sah.",
+        "formula": "4 \\notin \\{\\mathrm{Val}^{\\mathfrak{M}}(t) : t \\text{ term tertutup}\\}, \\qquad \\mathfrak{M} \\vDash R(b, x)\\,[s[4/x]]"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Hukum Kecil tentang s[m/x]",
+        "body": "Beberapa sifat yang sering dipakai diam-diam, semuanya langsung dari definisi. Pertama, $s[s(x)/x] = s$: memberi $x$ nilainya sendiri tidak mengubah apa-apa. Kedua, $s[m/x][n/x] = s[n/x]$: geseran kedua pada variabel yang sama menimpa geseran pertama. Ketiga, bila $x \\not\\equiv y$, maka $s[m/x][n/y] = s[n/y][m/x]$: geseran pada dua variabel berbeda boleh ditukar urutannya. Sifat pertama menjelaskan mengapa $s_1 = s$ pada contoh naskah, dan mengapa $s[1/x][1/y] = s$.",
+        "formula": "s[s(x)/x] = s, \\qquad s[m/x][n/x] = s[n/x], \\qquad s[m/x][n/y] = s[n/y][m/x] \\;\\; (x \\not\\equiv y)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Setiap Pohon Punya Tujuan?",
+        "body": "Latihan di luar naskah, memakai struktur $\\mathfrak{M}$ dari contoh naskah dan $s(v) = 1$. Tentukan apakah $\\mathfrak{M} \\vDash \\forall x\\, \\exists y\\, R(x, y)\\,[s]$.\nJawaban: tidak. Relatif terhadap $s[3/x]$, tidak ada $n$ dengan $\\langle 3, n \\rangle \\in R^{\\mathfrak{M}}$, jadi $\\mathfrak{M} \\nvDash \\exists y\\, R(x, y)\\,[s[3/x]]$. Satu varian-$x$ yang gagal sudah cukup. Bandingkan dengan $\\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))$, yang terpenuhi karena antesedennya menyaring $m = 3$ dan $m = 4$.",
+        "formula": "\\mathfrak{M} \\nvDash \\forall x\\, \\exists y\\, R(x, y)\\,[s]"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Pohon yang Tak Pernah Didatangi",
+        "body": "Latihan di luar naskah. Tentukan apakah $\\mathfrak{M} \\vDash \\exists x\\, \\forall y\\, \\lnot R(y, x)\\,[s]$, dan apakah $\\mathfrak{M} \\vDash \\exists x\\, (x = f(a, b) \\land R(b, x))\\,[s]$.\nJawaban: yang pertama tidak terpenuhi. Setiap anggota domain muncul sebagai anggota kedua sebuah pasangan di $R^{\\mathfrak{M}}$: $1$ lewat $\\langle 1, 1 \\rangle$, $2$ lewat $\\langle 1, 2 \\rangle$, $3$ lewat $\\langle 2, 3 \\rangle$, $4$ lewat $\\langle 2, 4 \\rangle$. Jadi untuk setiap $m$ ada $n$ yang menggagalkan $\\lnot R(y, x)$. Yang kedua terpenuhi dengan saksi $m = 3$: $\\mathrm{Val}^{\\mathfrak{M}}_{s[3/x]}(x) = 3 = \\mathrm{Val}^{\\mathfrak{M}}_{s[3/x]}(f(a, b))$, dan $\\langle 2, 3 \\rangle \\in R^{\\mathfrak{M}}$.",
+        "formula": "\\mathfrak{M} \\nvDash \\exists x\\, \\forall y\\, \\lnot R(y, x)\\,[s], \\qquad \\mathfrak{M} \\vDash \\exists x\\, (x = f(a, b) \\land R(b, x))\\,[s]"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Struktur Saksi",
+        "body": "Latihan di luar naskah. Temukan struktur $\\mathfrak{M}'$ untuk bahasa $\\{a, b, f, R\\}$ dan penugasan $s$ sehingga $\\mathfrak{M}' \\nvDash \\forall x\\, (R(a, x) \\to \\exists y\\, R(x, y))\\,[s]$.\nJawaban, salah satu kemungkinan: ambil semua seperti $\\mathfrak{M}$, kecuali $R^{\\mathfrak{M}'} = \\{\\langle 1, 1 \\rangle, \\langle 1, 2 \\rangle\\}$. Relatif terhadap $s[2/x]$, $R(a, x)$ terpenuhi karena $\\langle 1, 2 \\rangle \\in R^{\\mathfrak{M}'}$, tetapi tidak ada $n$ dengan $\\langle 2, n \\rangle \\in R^{\\mathfrak{M}'}$, jadi konsekuennya gagal.",
+        "formula": "R^{\\mathfrak{M}'} = \\{\\langle 1, 1 \\rangle, \\langle 1, 2 \\rangle\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Jalur Tangkasi di Tangkoko",
+        "body": "Di jalur tangkasi Cagar Alam Tangkoko, empat pohon ara pencekik membentuk domain: Ara Induk ($1$), Ara Kembar ($2$), pohon dekat pos ($3$), dan pohon di tebing ($4$). Buku jaga para pemandu menamai dua yang pertama, yaitu konstanta $a$ dan $b$; aturan titik temu yang dipangkas di pohon dekat pos adalah $f^{\\mathfrak{M}}$; dan daftar empat lompatan tangkasi adalah $R^{\\mathfrak{M}}$. Senter-senter berpita tenun Bentenan di rak pos jaga adalah variabel, dan ke mana senter-senter itu menyorot adalah penugasan $s$; saat senja semuanya menyorot Ara Induk, jadi $s(v) = 1$. Menggeser senter merah saja menghasilkan varian-$x$, menyapu keempat pohon dengan senter merah adalah klausa $\\forall$, dan berhenti di sorotan pertama yang berhasil adalah klausa $\\exists$. Pohon di tebing, yang tak bisa dicapai sebutan mana pun di buku jaga, adalah anggota $4$ yang tak bernama.",
+        "formula": "|\\mathfrak{M}| = \\{1, 2, 3, 4\\}, \\quad a^{\\mathfrak{M}} = 1, \\quad b^{\\mathfrak{M}} = 2, \\quad s(v) = 1"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Satisfaction of \\article{formula} \\printtoken{S}{formula}\n  in \\article{structure} \\printtoken{S}{structure}}\n\n\\begin{explain}\nThe basic notions that relate expressions such as terms and\n!!{formula}s, on the one hand, and !!{structure}s on the other, are\nthose of \\emph{!!{value}} of a term and \\emph{satisfaction} of \n!!a{formula}.  Informally, the !!{value} of a term is an !!{element} of\n!!a{structure}---if the term is just a constant, its !!{value} is the\nobject assigned to the constant by the !!{structure}, and if it is\nbuilt up using !!{function}s, the !!{value} is computed from the\n!!{value}s of constants and the functions assigned to the functions in\nthe term.  !!^a{formula} is \\emph{satisfied} in !!a{structure} if the\ninterpretation given to the predicates makes the !!{formula} true in\nthe domain of the !!{structure}. This notion of satisfaction is\nspecified inductively: the specification of the !!{structure} directly\nstates when atomic !!{formula}s are satisfied, and we define when a\ncomplex !!{formula} is satisfied depending on the main connective or\nquantifier and whether or not the immediate !!{subformula}s are\nsatisfied. \n\nThe case of the quantifiers here is a bit tricky, as the\nimmediate !!{subformula} of a quantified !!{formula} may have a free\n!!{variable}, and !!{structure}s don't specify the !!{value}s of\n!!{variable}s.  In order to deal with this difficulty, we also\nintroduce \\emph{variable assignments} and define satisfaction not with\nrespect to !!a{structure} alone, but with respect to !!a{structure}\nplus !!a{variable} assignment.\n\\end{explain}\n\n\\begin{defn}[Variable Assignment]\nA \\emph{variable assignment}~$s$ for !!a{structure}~$\\Struct{M}$ is a\nfunction which maps each !!{variable} to !!a{element} of~$\\Domain M$,\ni.e., $s\\colon \\Var \\to \\Domain M$.\n\\end{defn}\n\n\\begin{explain}\n!!^a{structure} assigns !!a{value} to each !!{constant}, and a\nvariable assignment to each variable.  But we want to use terms built\nup from them to also name !!{element}s of the !!{domain}.  For this we\ndefine the !!{value} of terms inductively. For !!{constant}s and\nvariables the value is just as the !!{structure} or the variable\nassignment specifies it; for more complex terms it is computed\nrecursively using the functions the !!{structure} assigns to the\n!!{function}s.\n\\end{explain}\n\n\\begin{defn}[!!^{value} of Terms]\nIf $t$ is a term of the language~$\\Lang L$, $\\Struct M$ is a\n!!{structure} for~$\\Lang L$, and $s$ is !!a{variable} assignment\nfor~$\\Struct M$, the \\emph{!!{value}}~$\\Value{t}{M}[s]$ is defined as\nfollows:\n\\begin{enumerate}\n\\item \\indcase{t}{c}{$\\Value{\\indfrm}{M}[s] = \\Assign{\\indcomplex}{M}$.}\n\\item \\indcase{t}{x}{$\\Value{\\indfrm}{M}[s] = s(\\indcomplex)$.}\n\\item \\indcase{t}{\\Atom{f}{t_1, \\ldots, t_n}}{\n\\[\n\\Value{\\indfrm}{M}[s] = \\Assign{f}{M}(\\Value{t_1}{M}[s], \\ldots,\n\\Value{t_n}{M}[s]).\n\\]}\n\\end{enumerate}\n\\end{defn}\n\n\\begin{defn}[$x$-Variant]\nIf $s$ is !!a{variable} assignment for !!a{structure}~$\\Struct M$, then any\n!!{variable} assignment~$s'$ for~$\\Struct M$ which differs from~$s$ at most\nin what it assigns to~$x$ is called an \\emph{$x$-variant} of~$s$.  If\n$s'$ is an $x$-variant of~$s$ we write $\\varAssign{s'}{s}{x}$.\n\\end{defn}\n\n\\begin{explain}\nNote that an $x$-variant of an assignment~$s$ does not \\emph{have} to\nassign something different to~$x$.  In fact, every assignment counts\nas an $x$-variant of itself.\n\\end{explain}\n\n\\begin{defn}\n  If $s$ is !!a{variable} assignment for !!a{structure}~$\\Struct M$\n  and $m \\in \\Domain{M}$, then the assignment~$\\Subst{s}{m}{x}$ is the\n  variable assignment defined by\n  \\[\\Subst{s}{m}{x}(y) = \\begin{cases}\n    m & \\text{if } y \\ident x\\\\\n    s(y) & \\text{otherwise}.\n  \\end{cases}\\]\n\\end{defn}\n\nIn other words, $\\Subst{s}{m}{x}$ is the particular $x$-variant of~$s$\nwhich assigns the domain !!{element}~$m$ to~$x$, and assigns the same\nthings to !!{variable}s other than~$x$ that $s$ does.\n\n\\begin{defn}[Satisfaction]\n\\ollabel{defn:satisfaction}\nSatisfaction of !!a{formula}~$!A$ in !!a{structure}~$\\Struct M$\nrelative to !!a{variable} assignment~$s$, in symbols:\n$\\Sat{M}{!A}[s]$, is defined recursively as follows. (We write\n$\\Sat/{M}{!A}[s]$ to mean ``not $\\Sat{M}{!A}[s]$.'')\n\\begin{enumerate}\n\\tagitem{prvFalse}{%\n  \\indcase{!A}{\\lfalse}{$\\Sat/{M}{\\indfrm}[s]$.}}{}\n\n\\tagitem{prvTrue}{%\n  \\indcase{!A}{\\ltrue}{$\\Sat{M}{\\indfrm}[s]$.}}{}\n\n\\item \\indcase{!A}{\\Atom{R}{t_1, \\dots, t_n}}{$\\Sat{M}{\\indfrm}[s]$\n  iff $\\langle \\Value{t_1}{M}[s], \\dots, \\Value{t_n}{M}[s] \\rangle \\in\n  \\Assign{R}{M}$.}\n\n\\item \\indcase{!A}{\\eq[t_1][t_2]}{$\\Sat{M}{\\indfrm}[s]$ iff\n  $\\Value{t_1}{M}[s] = \\Value{t_2}{M}[s]$.}\n\n\\tagitem{prvNot}{%\n  \\indcase{!A}{\\lnot !B}{$\\Sat{M}{\\indfrm}[s]$ iff\n    $\\Sat/{M}{!B}[s]$.}}{}\n\n\\tagitem{prvAnd}{%\n  \\indcase{!A}{(!B \\land !C)}{$\\Sat{M}{\\indfrm}[s]$ iff $\\Sat{M}{!B}[s]$\n    and $\\Sat{M}{!C}[s]$.}}{}\n\n\\tagitem{prvOr}{%\n  \\indcase{!A}{(!B \\lor !C)}{$\\Sat{M}{\\indfrm}[s]$ iff\n    $\\Sat{M}{!B}[s]$ or $\\Sat{M}{!C}[s]$ (or both).}}{}\n\n\\tagitem{prvIf}{%\n  \\indcase{!A}{(!B \\lif !C)}{$\\Sat{M}{\\indfrm}[s]$ iff $\\Sat/{M}{!B}[s]$\n    or $\\Sat{M}{!C}[s]$ (or both).}}{}\n\n\\tagitem{prvIff}{%\n  \\indcase{!A}{(!B \\liff !C)}{$\\Sat{M}{\\indfrm}[s]$ iff either both\n    $\\Sat{M}{!B}[s]$ and $\\Sat{M}{!C}[s]$, or neither $\\Sat{M}{!B}[s]$\n    nor $\\Sat{M}{!C}[s]$.}}{}\n\n\\tagitem{prvAll}{%\n  \\indcase{!A}{\\lforall[x][!B]}{$\\Sat{M}{\\indfrm}[s]$ iff for every\n    !!{element}~$m \\in \\Domain M$, $\\Sat{M}{!B}[\\Subst{s}{m}{x}]$.}}{}\n\n\\tagitem{prvEx}{%\n  \\indcase{!A}{\\lexists[x][!B]}{$\\Sat{M}{\\indfrm}[s]$ iff for at least\n  one !!{element}~$m \\in \\Domain M$, $\\Sat{M}{!B}[\\Subst{s}{m}{x}]$.}}{}\n\\end{enumerate}\n\\end{defn}",
+    "sourceExcerpts": [
+      {
+        "heading": "Value and Satisfaction",
+        "text": "The basic notions that relate terms and formulas to structures are the value of a term and the satisfaction of a formula. Satisfaction is specified inductively, from atomic formulas to complex ones, following the main connective or quantifier."
+      },
+      {
+        "heading": "Why Variable Assignments",
+        "text": "The immediate subformula of a quantified formula may have a free variable, and structures don't specify the values of variables. So satisfaction is defined relative to a structure plus a variable assignment.",
+        "formula": "s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|"
+      },
+      {
+        "heading": "x-Variants",
+        "text": "An x-variant of an assignment s differs from s at most in what it assigns to x. It does not have to assign something different to x: every assignment counts as an x-variant of itself.",
+        "formula": "s' \\sim_x s"
+      },
+      {
+        "heading": "The Quantifier Clauses",
+        "text": "A universally quantified formula is satisfied relative to s iff its matrix is satisfied relative to s[m/x] for every element m of the domain; an existentially quantified one iff for at least one.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\psi\\,[s] \\iff \\text{for every } m \\in |\\mathfrak{M}|,\\; \\mathfrak{M} \\vDash \\psi\\,[s[m/x]]"
+      },
+      {
+        "heading": "Not Enough Names",
+        "text": "An element m of the domain is not a symbol of the language, so B(m) is not a formula; and nothing in the definition of structures requires every element to be named. If the domain is not enumerable, there aren't even enough constants."
+      }
+    ]
+  }
+}

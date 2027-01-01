@@ -1,0 +1,1524 @@
+{
+  "sectionId": "fol-axd-sou",
+  "slug": "kesehatan-aksiomatik-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "derivasi-aksiomatik-orde-pertama",
+  "title": "Benar di Setiap Pementasan",
+  "originalTitle": "Soundness",
+  "texPath": "content/first-order-logic/axiomatic-deduction/soundness.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/axiomatic-deduction/soundness.tex",
+  "concepts": [
+    {
+      "id": "sou-safety",
+      "kind": "Penjelasan",
+      "label": "Kesehatan sebagai Jaminan Keamanan",
+      "formula": "\\text{sistem derivasi sehat} \\iff \\text{ia tak pernah menurunkan hal yang sebenarnya tidak berlaku}",
+      "summary": "Sebuah sistem derivasi, misalnya derivasi aksiomatik orde pertama, disebut sehat (soundness dalam bahasa Inggris) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Naskah menyebut kesehatan semacam sifat keamanan yang dijamin: apa pun yang keluar dari derivasi boleh dipercaya, kini bukan lagi di setiap valuasi, melainkan di setiap struktur.",
+      "connectionNote": "Catatan panggung Arum hanya berguna bagi Mas Tejo bila tak pernah sekali pun salah tentang pementasan yang menaati pakem."
+    },
+    {
+      "id": "sou-three-wishes",
+      "kind": "Penjelasan",
+      "label": "Tiga Hal yang Ingin Dipastikan",
+      "formula": "\\vdash \\varphi \\Rightarrow \\varphi \\text{ valid}; \\qquad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi; \\qquad \\Gamma \\text{ tak konsisten} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}",
+      "summary": "Bergantung pada gagasan teori bukti yang dipersoalkan, kita ingin tahu misalnya bahwa (1) setiap $\\varphi$ yang terturunkan valid; (2) bila $\\varphi$ terturunkan dari formula-formula $\\Gamma$, maka $\\varphi$ juga konsekuensi semantik dari $\\Gamma$; (3) bila himpunan $\\Gamma$ tak konsisten, maka $\\Gamma$ tak terpenuhkan. Di logika orde pertama, “valid” berarti benar di setiap struktur.",
+      "connectionNote": "Mas Tejo meminta tiga hal: catatan tanpa pakem selalu benar, catatan dari pakem benar setiap kali pakem ditaati, dan adegan mustahil tak pernah muncul di catatan pakem yang bisa dipentaskan."
+    },
+    {
+      "id": "sou-deficient",
+      "kind": "Penjelasan",
+      "label": "Sistem yang Menurunkan Terlalu Banyak",
+      "summary": "Ketiga sifat itu penting bagi sebuah sistem derivasi. Bila salah satunya tidak berlaku, sistem derivasi itu cacat: ia menurunkan terlalu banyak. Karena itu, membuktikan kesehatan sebuah sistem derivasi adalah hal yang sangat penting.",
+      "connectionNote": "Satu catatan keliru di musim lalu membuat seorang pemain yang tak bisa nembang mendapat giliran tembang tunggal."
+    },
+    {
+      "id": "sou-review-system",
+      "kind": "Penjelasan",
+      "label": "Bekal: Mesin Aksiomatik Orde Pertama",
+      "formula": "\\forall x\\, \\psi \\to \\psi(t) \\qquad \\psi(t) \\to \\exists x\\, \\psi \\qquad \\frac{\\psi \\quad \\psi \\to \\varphi}{\\varphi}\\,\\text{MP} \\qquad \\frac{\\chi \\to \\psi(c)}{\\chi \\to \\forall x\\, \\psi(x)}\\,\\text{QR}",
+      "summary": "Derivasi dari $\\Gamma$ adalah barisan berhingga formula; setiap barisnya anggota $\\Gamma$, isian aksioma, atau hasil aturan dari baris-baris sebelumnya. Di orde pertama, aksiomanya adalah empat belas skema penghubung ditambah dua aksioma kuantor, $\\forall x\\, \\psi \\to \\psi(t)$ dan $\\psi(t) \\to \\exists x\\, \\psi$ untuk term tertutup $t$. Aturannya dua: modus ponens (MP) dan aturan kuantor (QR), yang boleh menggeneralisasi sebuah konstanta $c$ asalkan $c$ tidak muncul di $\\Gamma$ dan di bagian lain formula.",
+      "connectionNote": "Pakem, kebiasaan panggung yang berlaku di mana saja, aturan sambung, dan aturan Peran Sulih: empat sumber catatan Arum."
+    },
+    {
+      "id": "sou-review-semantics",
+      "kind": "Penjelasan",
+      "label": "Bekal: Struktur, Penugasan, dan Keterpenuhan",
+      "formula": "\\mathfrak{M} \\vDash \\varphi\\,[s], \\qquad \\mathfrak{M} \\vDash \\varphi \\iff \\mathfrak{M} \\vDash \\varphi\\,[s] \\text{ untuk setiap } s, \\qquad \\Gamma \\vDash \\varphi",
+      "summary": "Sebuah struktur $\\mathfrak{M}$ memberi domain $|\\mathfrak{M}|$, menafsirkan setiap konstanta $c$ sebagai anggota $c^{\\mathfrak{M}}$, dan setiap predikat sebagai relasi. Penugasan $s$ memberi nilai kepada variabel. Sebuah kalimat benar di $\\mathfrak{M}$ bila ia terpenuhi oleh setiap penugasan. $\\Gamma \\vDash \\varphi$ berarti setiap struktur yang memenuhi seluruh $\\Gamma$ juga memenuhi $\\varphi$; $\\varphi$ valid bila $\\mathfrak{M} \\vDash \\varphi$ untuk setiap $\\mathfrak{M}$.",
+      "connectionNote": "Satu pementasan adalah satu struktur: siapa saja yang naik panggung malam itu, siapa memerankan siapa, dan siapa yang bisa nembang."
+    },
+    {
+      "id": "sou-axioms-valid",
+      "kind": "Proposisi",
+      "label": "Setiap Aksioma Benar di Setiap Struktur",
+      "formula": "\\varphi \\text{ aksioma} \\;\\Longrightarrow\\; \\mathfrak{M} \\vDash \\varphi\\,[s] \\text{ untuk setiap } \\mathfrak{M} \\text{ dan } s",
+      "summary": "Bila $\\varphi$ sebuah aksioma, maka $\\mathfrak{M} \\vDash \\varphi\\,[s]$ untuk setiap struktur $\\mathfrak{M}$ dan setiap penugasan $s$. Naskah meminta kita memeriksa semua aksioma, dan sebagai contoh mengerjakan kasus aksioma kuantor pertama, $\\forall x\\, \\varphi \\to \\varphi(t)$.",
+      "connectionNote": "Kebiasaan panggung yang dipakai Arum harus benar di pementasan mana pun, dengan pemeran siapa pun."
+    },
+    {
+      "id": "sou-q1-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti untuk Aksioma Kuantor Pertama",
+      "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\varphi\\,[s] \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\varphi\\,[s'] \\text{ dengan } s'(x) = \\mathrm{Val}^{\\mathfrak{M}}_s(t) \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\varphi[t/x]\\,[s]",
+      "summary": "Misalkan $t$ bebas untuk $x$ di $\\varphi$ dan $\\mathfrak{M} \\vDash \\forall x\\, \\varphi\\,[s]$. Menurut definisi keterpenuhan, $\\mathfrak{M} \\vDash \\varphi\\,[s']$ untuk setiap varian-$x$ $s'$ dari $s$, khususnya yang memberi $x$ nilai $\\mathrm{Val}^{\\mathfrak{M}}_s(t)$. Menurut Proposisi Substitusi, $\\mathfrak{M} \\vDash \\varphi[t/x]\\,[s]$. Jadi $\\mathfrak{M} \\vDash (\\forall x\\, \\varphi \\to \\varphi[t/x])\\,[s]$.",
+      "connectionNote": "Bila semua pemain bisa nembang, pemeran Adipati bisa nembang, sebab siapa pun pemeran Adipati, ia salah satu pemain."
+    },
+    {
+      "id": "sou-q2",
+      "kind": "Contoh",
+      "label": "Pengayaan: Aksioma Kuantor Kedua",
+      "formula": "\\mathfrak{M} \\vDash \\varphi[t/x]\\,[s] \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\varphi\\,[s[\\mathrm{Val}^{\\mathfrak{M}}_s(t)/x]] \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\exists x\\, \\varphi\\,[s]",
+      "summary": "Naskah hanya mengerjakan $\\forall x\\, \\varphi \\to \\varphi(t)$. Kasus $\\varphi(t) \\to \\exists x\\, \\varphi$ serupa: bila $\\mathfrak{M} \\vDash \\varphi[t/x]\\,[s]$, Proposisi Substitusi memberi $\\mathfrak{M} \\vDash \\varphi\\,[s']$ untuk varian-$x$ $s'$ yang memberi $x$ nilai $\\mathrm{Val}^{\\mathfrak{M}}_s(t)$. Varian itu menjadi saksi, jadi $\\mathfrak{M} \\vDash \\exists x\\, \\varphi\\,[s]$. (Pengayaan, bukan bagian naskah.)",
+      "connectionNote": "Bila pemeran Patih membawa keris, ada pemain yang membawa keris: pemeran Patih sendiri saksinya."
+    },
+    {
+      "id": "sou-connective-axioms",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Aksioma Penghubung Tetap Valid",
+      "formula": "\\mathfrak{M} \\vDash (\\varphi \\to (\\psi \\to \\varphi))\\,[s] \\text{ untuk setiap } \\mathfrak{M}, s",
+      "summary": "Klausa keterpenuhan untuk $\\lnot, \\land, \\lor, \\to, \\bot, \\top$ meniru tabel kebenaran: di bawah $\\mathfrak{M}$ dan $s$, setiap subformula hanya benar atau salah. Jadi setiap isian empat belas skema penghubung benar di bawah setiap $\\mathfrak{M}$ dan $s$, dengan pemeriksaan yang sama seperti tabel kebenaran di logika proposisional, meskipun $\\varphi$ dan $\\psi$ kini boleh memuat kuantor.",
+      "connectionNote": "Kebiasaan seperti “kalau sebuah adegan sudah terjadi, ia terjadi apa pun gendhingnya” tak bergantung pada siapa yang bermain."
+    },
+    {
+      "id": "sou-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema Kesehatan",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+      "summary": "Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$. Setiap kalimat yang terturunkan secara aksiomatik dari $\\Gamma$ benar di setiap struktur yang memenuhi seluruh $\\Gamma$. Buktinya dengan induksi pada panjang derivasi, dengan tiga kasus: tanpa aturan, modus ponens, dan QR.",
+      "connectionNote": "Setiap catatan panggung yang diturunkan dari pakem benar di setiap pementasan yang menaati pakem."
+    },
+    {
+      "id": "sou-proof-base",
+      "kind": "Penjelasan",
+      "label": "Langkah Dasar: Aksioma dan Anggota Γ",
+      "formula": "\\varphi \\text{ aksioma} \\Rightarrow \\Gamma \\vDash \\varphi; \\qquad \\varphi \\in \\Gamma \\Rightarrow \\Gamma \\vDash \\varphi",
+      "summary": "Bila tak ada langkah yang dibenarkan aturan, setiap formula derivasi adalah isian aksioma atau anggota $\\Gamma$. Aksioma valid menurut proposisi sebelumnya, jadi $\\Gamma \\vDash \\varphi$. Bila $\\varphi \\in \\Gamma$, dengan sendirinya $\\Gamma \\vDash \\varphi$.",
+      "connectionNote": "Catatan yang disalin dari pakem atau dari kebiasaan panggung tak mungkin salah di pementasan yang taat."
+    },
+    {
+      "id": "sou-proof-mp",
+      "kind": "Penjelasan",
+      "label": "Kasus Modus Ponens",
+      "formula": "\\Gamma \\vDash \\psi, \\;\\; \\Gamma \\vDash \\psi \\to \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+      "summary": "Bila langkah terakhir modus ponens dari $\\psi$ dan $\\psi \\to \\varphi$, hipotesis induksi berlaku untuk bagian derivasi yang berakhir di keduanya, sebab bagian itu memuat sedikitnya satu langkah inferensi lebih sedikit. Jadi $\\Gamma \\vDash \\psi$ dan $\\Gamma \\vDash \\psi \\to \\varphi$, sehingga $\\Gamma \\vDash \\varphi$ menurut Teorema Deduksi Semantik. Kasus ini sama persis dengan versi proposisional, hanya valuasi diganti struktur.",
+      "connectionNote": "Aturan sambung Arum tak pernah membuat catatan salah dari dua catatan yang benar."
+    },
+    {
+      "id": "sou-proof-qr-setup",
+      "kind": "Penjelasan",
+      "label": "Kasus QR: Menyiapkan Bukti",
+      "formula": "\\frac{\\chi \\to \\psi(c)}{\\chi \\to \\forall x\\, \\psi(x)}\\;\\; c \\notin \\Gamma, \\chi, \\forall x\\, \\psi(x) \\qquad \\Gamma \\vDash \\chi \\to \\psi(c) \\Rightarrow \\Gamma \\cup \\{\\chi\\} \\vDash \\psi(c)",
+      "summary": "Bila langkah terakhir dibenarkan QR, langkah itu berbentuk $\\chi \\to \\forall x\\, \\psi(x)$ dan ada langkah sebelumnya $\\chi \\to \\psi(c)$ dengan $c$ tidak muncul di $\\Gamma$, $\\chi$, atau $\\forall x\\, \\psi(x)$. Menurut hipotesis induksi, $\\Gamma \\vDash \\chi \\to \\psi(c)$, dan menurut Teorema Deduksi Semantik, $\\Gamma \\cup \\{\\chi\\} \\vDash \\psi(c)$. Kasus inilah yang benar-benar baru di orde pertama.",
+      "connectionNote": "Catatan “kalau keprak dipukul, Sulih naik panggung” hendak dijadikan “kalau keprak dipukul, semua pemain naik panggung”."
+    },
+    {
+      "id": "sou-proof-qr-swap",
+      "kind": "Penjelasan",
+      "label": "Kasus QR: Memindah Arti Nama",
+      "formula": "\\mathfrak{M}' = \\mathfrak{M} \\text{ kecuali } c^{\\mathfrak{M}'} = s(x); \\qquad \\mathfrak{M}' \\vDash \\Gamma \\cup \\{\\chi\\} \\Rightarrow \\mathfrak{M}' \\vDash \\psi(c) \\Rightarrow \\mathfrak{M}' \\vDash \\psi(x)\\,[s]",
+      "summary": "Ambil struktur $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\Gamma \\cup \\{\\chi\\}$ dan penugasan sembarang $s$. Bentuk $\\mathfrak{M}'$, sama dengan $\\mathfrak{M}$ kecuali $c^{\\mathfrak{M}'} = s(x)$. Karena $c$ tak muncul di $\\Gamma$ dan $\\chi$, $\\mathfrak{M}' \\vDash \\Gamma \\cup \\{\\chi\\}$ menurut ekstensionalitas. Maka $\\mathfrak{M}' \\vDash \\psi(c)$, jadi $\\mathfrak{M}' \\vDash \\psi(c)\\,[s]$, dan menurut Proposisi Substitusi $\\mathfrak{M}' \\vDash \\psi(x)\\,[s]$.",
+      "connectionNote": "Papan nama Sulih yang kosong digantungkan di atas pemain mana saja; pakem tak menyebut Sulih, jadi pakem tetap ditaati."
+    },
+    {
+      "id": "sou-proof-qr-return",
+      "kind": "Penjelasan",
+      "label": "Kasus QR: Kembali ke Struktur Semula",
+      "formula": "c \\notin \\psi(x) \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\psi(x)\\,[s]; \\quad s \\text{ sembarang} \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\forall x\\, \\psi(x)",
+      "summary": "Karena $c$ tidak muncul di $\\psi(x)$, ekstensionalitas memberi $\\mathfrak{M} \\vDash \\psi(x)\\,[s]$. Penugasan $s$ sembarang, jadi $\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)$. Maka $\\Gamma \\cup \\{\\chi\\} \\vDash \\forall x\\, \\psi(x)$, dan menurut Teorema Deduksi Semantik, $\\Gamma \\vDash \\chi \\to \\forall x\\, \\psi(x)$.",
+      "connectionNote": "Papan Sulih diturunkan lagi; pemain itu tetap naik panggung, dan karena ia dipilih sembarang, semua pemain naik panggung."
+    },
+    {
+      "id": "sou-proof-qr-exists",
+      "kind": "Latihan",
+      "label": "Latihan: Kasus QR untuk ∃",
+      "formula": "\\frac{\\psi(c) \\to \\chi}{\\exists x\\, \\psi(x) \\to \\chi}\\;\\; c \\notin \\Gamma, \\chi, \\exists x\\, \\psi(x)",
+      "summary": "Naskah meninggalkan kasus kedua sebagai latihan: langkah terakhir $\\exists x\\, \\psi(x) \\to \\chi$ yang dibenarkan QR dari $\\psi(c) \\to \\chi$. Kuncinya sama: ambil saksi $\\exists x\\, \\psi(x)$ di $\\mathfrak{M}$, jadikan ia arti baru bagi $c$ di $\\mathfrak{M}'$, lalu pakai ekstensionalitas dua kali.",
+      "connectionNote": "Bila ada pemain yang lupa dialog, papan Sulih digantungkan di atas pemain itu."
+    },
+    {
+      "id": "sou-why-conditions",
+      "kind": "Contoh",
+      "label": "Pengayaan: Mengapa Nama Harus Segar",
+      "formula": "\\{B(c)\\} \\nvDash K(w) \\to \\forall x\\, B(x); \\qquad \\nvDash \\forall y\\, R(y,y) \\to \\forall x\\, R(x,c)",
+      "summary": "Bukti kasus QR memakai ketiga syarat. Bila $c$ muncul di $\\Gamma$, memindah arti $c$ bisa merusak $\\Gamma$: dari $\\Gamma = \\{B(c)\\}$ kita bisa menurunkan $K(w) \\to B(c)$, tetapi $K(w) \\to \\forall x\\, B(x)$ tidak mengikuti dari $\\Gamma$. Bila $c$ tertinggal di $\\forall x\\, \\psi(x)$, langkah kembali ke $\\mathfrak{M}$ gagal: $\\forall y\\, R(y,y) \\to R(c,c)$ valid, tetapi $\\forall y\\, R(y,y) \\to \\forall x\\, R(x,c)$ tidak. (Pengayaan, bukan bagian naskah.)",
+      "connectionNote": "Bila pakem menyebut Sulih, papan Sulih tak boleh dipindah-pindah tanpa melanggar pakem."
+    },
+    {
+      "id": "sou-weak",
+      "kind": "Proposisi",
+      "label": "Akibat: Setiap Teorema Valid",
+      "formula": "\\vdash \\varphi \\;\\Longrightarrow\\; \\varphi \\text{ valid}",
+      "summary": "Bila $\\vdash \\varphi$, maka $\\varphi$ valid: benar di setiap struktur. Ini teorema kesehatan dengan $\\Gamma = \\emptyset$, sebab setiap struktur memenuhi himpunan kosong. Di logika proposisional akibat yang sama berbunyi “setiap teorema tautologi”; di orde pertama ia mencakup kalimat seperti $\\forall x\\, P(x) \\to \\exists x\\, P(x)$ yang bukan bentuk tautologi.",
+      "connectionNote": "Catatan yang diturunkan tanpa pakem sama sekali benar di setiap pementasan ketoprak, di desa mana pun."
+    },
+    {
+      "id": "sou-consistency",
+      "kind": "Proposisi",
+      "label": "Akibat: Terpenuhkan Berarti Konsisten",
+      "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\nvdash \\bot",
+      "summary": "Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten. Bukti dengan kontraposisi: bila $\\Gamma \\vdash \\bot$, teorema kesehatan memaksa setiap struktur yang memenuhi $\\Gamma$ memenuhi $\\bot$. Tetapi $\\mathfrak{M} \\nvDash \\bot$ untuk setiap $\\mathfrak{M}$, jadi tak ada struktur yang memenuhi $\\Gamma$.",
+      "connectionNote": "Pakem yang pernah sungguh dipentaskan, sekali saja, tak mungkin menghasilkan catatan “adegan mustahil”."
+    },
+    {
+      "id": "sou-nonderivable",
+      "kind": "Contoh",
+      "label": "Pengayaan: Satu Struktur Pembantah",
+      "formula": "|\\mathfrak{M}| = \\{1, 2\\},\\; B^{\\mathfrak{M}} = \\{1\\} \\;\\Rightarrow\\; \\{\\exists x\\, B(x)\\} \\nvdash \\forall x\\, B(x)",
+      "summary": "Kesehatan memberi alat baru. Untuk menunjukkan $\\Gamma \\nvdash \\varphi$, cukup satu struktur yang memenuhi $\\Gamma$ tetapi tidak memenuhi $\\varphi$. Contoh: struktur berdomain $\\{1, 2\\}$ dengan $B^{\\mathfrak{M}} = \\{1\\}$ memenuhi $\\exists x\\, B(x)$ tetapi tidak $\\forall x\\, B(x)$, jadi $\\exists x\\, B(x) \\nvdash \\forall x\\, B(x)$. Untuk menunjukkan $\\Gamma$ konsisten, cukup satu struktur yang memenuhi $\\Gamma$.",
+      "connectionNote": "Satu malam pementasan dengan dua pemain, hanya satu yang naik panggung, cukup untuk menolak catatan yang serakah."
+    },
+    {
+      "id": "sou-exercise",
+      "kind": "Latihan",
+      "label": "Latihan dari Naskah",
+      "summary": "Naskah memberi satu soal: lengkapi bukti teorema kesehatan, yaitu kasus langkah terakhir $\\exists x\\, \\psi(x) \\to \\chi$ yang dibenarkan QR. Bagian Pelajari memuat soal tambahan tentang aksioma kedua dan struktur pembantah.",
+      "connectionNote": "Arum menulis sendiri bagian yang ditinggalkan Bu Warsini di buku catatannya."
+    },
+    {
+      "id": "sou-next",
+      "kind": "Penjelasan",
+      "label": "Arah Sebaliknya dan Identitas",
+      "formula": "\\Gamma \\vDash \\varphi \\;\\overset{?}{\\Longrightarrow}\\; \\Gamma \\vdash \\varphi",
+      "summary": "Kesehatan baru separuh jembatan antara $\\vdash$ dan $\\vDash$. Arah sebaliknya, bahwa setiap konsekuensi semantik bisa diturunkan, adalah Teorema Kelengkapan dan jauh lebih sulit. Topik berikutnya menambahkan aksioma identitas; kevalidannya membuat teorema kesehatan tetap berlaku untuk bahasa dengan $=$.",
+      "connectionNote": "Kesehatan menjamin catatan tak pernah salah; ia belum menjamin semua yang benar tentang pementasan tercatat."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 22 · Topik 12",
+    "headline": "Benar di Setiap Pementasan",
+    "subheadline": "Di Pati, grup ketoprak desa berpindah dari satu sedekah bumi ke sedekah bumi berikutnya, dan setiap malam pemerannya berganti. Arum, juru naskah grup itu, menurunkan catatan panggung dari pakem dengan aturan yang tetap, dan Mas Tejo, penata lampu, menuntut satu jaminan: catatan itu harus benar di setiap pementasan yang menaati pakem, siapa pun pemerannya. Begitu pula derivasi aksiomatik orde pertama. Di topik ini kamu membuktikan teorema kesehatan, Γ ⊢ φ ⇒ Γ ⊨ φ: aksioma kuantor benar di setiap struktur, modus ponens menjaga kebenaran, dan aturan kuantor QR aman karena arti sebuah nama segar boleh dipindah ke anggota mana saja. Sesudahnya kamu bisa menolak sebuah derivasi yang mustahil hanya dengan satu struktur, dan tahu bahwa teori yang punya model pasti konsisten.",
+    "heroImage": "/images/kesehatan-aksiomatik-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Sehat berarti tak menurunkan terlalu banyak",
+        "detail": "Sistem derivasi sehat bila ia tidak bisa menurunkan hal yang sebenarnya tidak berlaku. Di orde pertama, “berlaku” berarti benar di setiap struktur yang memenuhi premisnya, bukan hanya di setiap valuasi."
+      },
+      {
+        "title": "Aksioma kuantor benar di setiap struktur",
+        "detail": "$\\forall x\\, \\varphi \\to \\varphi(t)$ benar di setiap $\\mathfrak{M}$ dan $s$, sebab $t$ selalu menunjuk salah satu anggota domain. Buktinya memakai varian-$x$ dan Proposisi Substitusi; aksioma $\\varphi(t) \\to \\exists x\\, \\varphi$ serupa."
+      },
+      {
+        "title": "Modus ponens tetap menjaga kebenaran",
+        "detail": "Kasus modus ponens sama dengan versi proposisional: dari $\\Gamma \\vDash \\psi$ dan $\\Gamma \\vDash \\psi \\to \\varphi$ diperoleh $\\Gamma \\vDash \\varphi$."
+      },
+      {
+        "title": "QR aman karena arti nama segar boleh dipindah",
+        "detail": "Dari $\\chi \\to \\psi(c)$ ke $\\chi \\to \\forall x\\, \\psi(x)$: ambil anggota sembarang $s(x)$, bentuk $\\mathfrak{M}'$ dengan $c^{\\mathfrak{M}'} = s(x)$. Karena $c$ tak disebut di $\\Gamma$ dan $\\chi$, keduanya tetap benar, sehingga $\\psi$ berlaku untuk anggota itu."
+      },
+      {
+        "title": "Teorema Kesehatan: Γ ⊢ φ ⇒ Γ ⊨ φ",
+        "detail": "Dibuktikan dengan induksi pada panjang derivasi, dengan tiga kasus: tanpa aturan, modus ponens, dan QR. Akibatnya, setiap teorema valid dan setiap himpunan kalimat yang terpenuhkan konsisten."
+      },
+      {
+        "title": "Satu struktur mengalahkan pencarian tanpa akhir",
+        "detail": "Untuk menunjukkan $\\Gamma \\nvdash \\varphi$, cukup satu struktur yang membuat $\\Gamma$ benar dan $\\varphi$ salah. Untuk menunjukkan sebuah teori konsisten, cukup tunjukkan satu modelnya."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Siapa Pun yang Memakai Kostumnya",
+      "body": "Di panggung ketoprak, peran lebih tua daripada pemainnya. Adipati selalu duduk di kursi yang sama, Patih selalu berdiri setengah langkah di belakangnya, Emban selalu datang membawa kabar dari keputren. Malam ini Adipati diperankan seorang petani tebu, besok malam oleh guru SD, lusa oleh penjual bandeng dari Juwana. Penonton tak pernah bingung, sebab yang mereka tonton adalah peran, dan peran punya aturan.\nDi grup-grup ketoprak desa, sutradara jarang tahu siapa yang akan datang malam itu. Pemainnya bekerja di sawah, di tambak, di bengkel kuningan, dan datang kalau sempat. Maka orang panggung belajar berpikir tentang peran, bukan tentang orang: apa pun yang benar untuk siapa pun pemerannya, boleh dipersiapkan sejak sore.\nCara berpikir itu ternyata inti logika orde pertama. Sebuah pementasan adalah sebuah struktur: domainnya para pemain, nama-nama perannya adalah konstanta, dan sifat-sifat seperti bisa nembang adalah predikat. Topik ini bertanya: bila sebuah catatan diturunkan dari pakem dengan aturan yang tetap, apakah ia benar di setiap pementasan yang menaati pakem, siapa pun pemerannya? Jawabannya ya. Itulah teorema kesehatan, dan bagian tersulitnya justru bergantung pada satu peran kosong yang boleh dipakai siapa saja."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: terturunkan ↔ konsekuensi semantik",
+      "initialTex": "\\{\\forall x\\, N(x)\\} \\vdash N(a) \\qquad (\\text{ada derivasi: } \\forall x\\, N(x) \\to N(a), \\;\\; \\forall x\\, N(x), \\;\\; N(a))",
+      "swappedTex": "\\{\\forall x\\, N(x)\\} \\vDash N(a) \\qquad (\\text{setiap } \\mathfrak{M} \\text{ yang memenuhi } \\forall x\\, N(x) \\text{ juga memenuhi } N(a))"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Musim Sedekah Bumi",
+        "title": "Panggung yang Berpindah dari Desa ke Desa",
+        "analogy": "Selepas panen, desa-desa di Pati menggelar sedekah bumi, dan banyak yang menanggap ketoprak. Grup Ketoprak Krida Mina dari pinggiran Juwana punya jadwal hampir setiap malam. Pemainnya petani tebu, nelayan, pembatik Bakaran, dan perajin kuningan, dan siapa yang datang malam itu baru ketahuan sore hari. Bu Warsini, pemimpin grup, memegang pakem lakon. Arum, cucunya yang duduk di kelas dua belas SMA, menjadi juru naskah. Mas Tejo, perajin kuningan, menata lampu dan merakit papan lakon: papan jati di sisi panggung berisi pelat-pelat nama peran yang digantungkan di atas pemainnya, dengan lampu kecil yang menyala emas bila sebuah catatan benar malam itu dan nila bila salah.",
+        "explanation": "Topik ini menutup bagian inti bab Derivasi Aksiomatik Orde Pertama. Kita sudah punya aksioma penghubung, aksioma kuantor, modus ponens, dan aturan QR; kita sudah menurunkan kalimat berkuantor, mendefinisikan $\\Gamma \\vdash \\varphi$ dan konsistensi, dan membuktikan Teorema Deduksi.\nSemua itu permainan bentuk. Derivasi hanya memeriksa apakah sebuah baris isian skema, anggota $\\Gamma$, atau hasil aturan. Ia tidak pernah membuka satu struktur pun.\nPertanyaan topik ini: bila $\\varphi$ terturunkan dari $\\Gamma$, apakah $\\varphi$ benar di setiap struktur yang memenuhi $\\Gamma$? Versi proposisionalnya sudah kita jawab di Bab 12. Di sini ada dua hal baru: aksioma harus diperiksa di semua struktur dan penugasan, bukan dengan tabel kebenaran, dan aturan QR memerlukan argumen yang sama sekali baru.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\overset{?}{\\Longrightarrow}\\; \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Dari permainan bentuk ke kebenaran di setiap struktur.",
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/hero.webp",
+        "imageCaption": "Malam sedekah bumi di sebuah desa di Pati: panggung ketoprak di lapangan, penonton duduk melingkar di atas tikar, dan di sisi panggung papan lakon dari jati dengan pelat-pelat kuningan yang lampunya menyala emas."
+      },
+      {
+        "id": "sec-why",
+        "badge": "Gagasan · Jaminan Keamanan",
+        "title": "Catatan yang Tak Boleh Salah Sekali Pun",
+        "analogy": "Musim lalu terjadi kekacauan kecil. Sebuah catatan panggung mengatakan bahwa pemeran Emban akan menyanyikan tembang tunggal, dan Mas Tejo menyiapkan lampu sorot untuknya. Ternyata malam itu Emban diperankan Pak Sukar, nelayan yang suaranya hanya cocok untuk memanggil perahu. Penonton tertawa, Pak Sukar malu, dan Mas Tejo datang ke rumah Bu Warsini keesokan harinya. “Saya menyiapkan lampu sebelum tahu siapa yang main,” katanya. “Jadi catatan itu harus benar siapa pun pemainnya. Tidak boleh salah sekali pun.”",
+        "explanation": "Naskah membuka bagian ini dengan sebuah pengertian. Sebuah sistem derivasi, seperti derivasi aksiomatik, disebut sehat (sound) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku.\nKesehatan adalah semacam sifat keamanan yang dijamin. Ia tidak menjanjikan bahwa semua yang benar bisa diturunkan; sistem yang tak menurunkan apa pun juga sehat. Ia hanya melarang satu hal: menurunkan terlalu banyak.\nDi orde pertama, “hal yang sebenarnya berlaku” diukur dengan struktur. Sebuah struktur menafsirkan domain, konstanta, predikat, dan fungsi. Kesehatan menuntut bahwa apa pun yang terturunkan dari $\\Gamma$ benar di setiap struktur seperti itu, asalkan struktur itu memenuhi $\\Gamma$. Jumlah struktur tak berhingga, dan domainnya boleh berukuran berapa saja. Itulah sebabnya jaminan ini tak bisa diperiksa satu per satu dan harus dibuktikan.",
+        "formula": "\\text{sehat: } \\text{yang terturunkan dari } \\Gamma \\text{ benar di setiap } \\mathfrak{M} \\vDash \\Gamma",
+        "formulaCaption": "Kesehatan adalah jaminan: derivasi tak pernah menghasilkan kalimat yang gagal di salah satu struktur."
+      },
+      {
+        "id": "sec-three",
+        "badge": "Naskah · Tiga Harapan",
+        "title": "Tiga Hal yang Ingin Dipastikan",
+        "analogy": "Arum mencatat permintaan Mas Tejo malam itu dalam tiga butir. Pertama, catatan yang ia turunkan tanpa memakai pakem sama sekali harus benar di setiap pementasan ketoprak, di mana pun. Kedua, catatan yang ia turunkan dari pakem harus benar di setiap pementasan yang menaati pakem itu. Ketiga, di papan lakon ada satu pelat bertanda adegan mustahil, yang lampunya tak pernah menyala. Bila catatan dari sebuah pakem sampai menyebut adegan mustahil, berarti pakem itu tak mungkin dipentaskan.",
+        "explanation": "Naskah merinci kesehatan menurut gagasan teori bukti yang dipersoalkan. Kita ingin tahu, misalnya, bahwa:\n(1) setiap $\\varphi$ yang terturunkan valid;\n(2) bila $\\varphi$ terturunkan dari formula-formula $\\Gamma$, maka $\\varphi$ juga konsekuensi semantik dari $\\Gamma$;\n(3) bila himpunan formula $\\Gamma$ tak konsisten, maka $\\Gamma$ tak terpenuhkan.\nKetiganya menghubungkan gagasan teori bukti dengan pasangan semantiknya: teorema dengan kalimat valid, keterturunan dengan konsekuensi semantik, ketakkonsistenan dengan ketakterpenuhan. Butir (2) yang paling umum. Butir (1) adalah kasus $\\Gamma = \\emptyset$, dan butir (3) adalah kasus $\\varphi = \\bot$. Di akhir topik kita akan melihat bahwa ketiganya terbukti sekaligus.",
+        "formula": "(1)\\; \\vdash \\varphi \\Rightarrow \\vDash \\varphi \\qquad (2)\\; \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi \\qquad (3)\\; \\Gamma \\vdash \\bot \\Rightarrow \\Gamma \\text{ tak terpenuhkan}",
+        "formulaCaption": "Tiga wajah kesehatan: untuk teorema, untuk keterturunan, dan untuk konsistensi."
+      },
+      {
+        "id": "sec-deficient",
+        "badge": "Penjelasan · Bila Kesehatan Gagal",
+        "title": "Satu Aturan Serakah Cukup untuk Merusak Segalanya",
+        "analogy": "Bu Warsini menelusuri catatan yang keliru musim lalu. Ternyata asalnya sebuah kebiasaan lama yang ditulis tergesa-gesa: “Kalau pemeran Adipati bisa nembang, semua pemain bisa nembang.” Malam itu pemeran Adipati memang penembang yang bagus, dan catatan itu menyimpulkan Emban juga bisa. “Satu kebiasaan yang ngawur,” kata Bu Warsini, “dan semua catatan yang lahir darinya ikut tak bisa dipercaya.”",
+        "explanation": "Naskah menegaskan: ketiga sifat itu penting. Bila salah satunya tidak berlaku, sistem derivasi itu cacat, karena ia akan menurunkan terlalu banyak. Karena itu, membuktikan kesehatan sebuah sistem derivasi adalah hal yang sangat penting.\nKebiasaan Bu Warsini yang keliru berbentuk $N(a) \\to \\forall x\\, N(x)$: dari satu nama ke semua. Bila kalimat seperti itu dijadikan aksioma, sistemnya tidak sehat. Struktur dengan dua pemain, hanya satu yang bisa nembang dan dialah pemeran Adipati, membuat $N(a)$ benar tetapi $\\forall x\\, N(x)$ salah.\nSatu aksioma yang tidak valid, atau satu aturan yang tidak menjaga kebenaran, sudah cukup untuk merusak seluruh sistem: setiap derivasi yang memakainya kehilangan jaminan.",
+        "formula": "N(a) \\to \\forall x\\, N(x) \\text{ tidak valid: } |\\mathfrak{M}| = \\{1,2\\},\\; a^{\\mathfrak{M}} = 1,\\; N^{\\mathfrak{M}} = \\{1\\}",
+        "formulaCaption": "Aksioma yang serakah: dari satu nama melompat ke semua."
+      },
+      {
+        "id": "sec-review-system",
+        "badge": "Bekal · Mesin Derivasi",
+        "title": "Empat Sumber Catatan Arum",
+        "analogy": "Arum menulis catatan panggung hanya dengan empat cara. Ia menyalin dari pakem. Ia memakai kebiasaan panggung yang berlaku di ketoprak mana pun. Ia menyambung dua catatan dengan aturan “kalau ini maka itu; ini; jadi itu”. Dan ada satu cara khusus yang ia pelajari dari Bu Warsini: memakai pelat Sulih, papan nama kosong yang tak pernah disebut di pakem, untuk menulis sesuatu tentang semua pemain.",
+        "explanation": "Mari ingat sistem aksiomatik orde pertama dari topik-topik sebelumnya.\nDerivasi dari $\\Gamma$ adalah barisan berhingga formula $\\varphi_1, \\dots, \\varphi_n$; setiap $\\varphi_i$ anggota $\\Gamma$, isian aksioma, atau hasil aturan dari formula sebelumnya.\nAksiomanya: empat belas skema penghubung (misalnya $\\varphi \\to (\\psi \\to \\varphi)$ dan $\\bot \\to \\varphi$), ditambah dua aksioma kuantor untuk setiap term tertutup $t$: $\\forall x\\, \\psi \\to \\psi(t)$ dan $\\psi(t) \\to \\exists x\\, \\psi$.\nAturannya dua. Modus ponens: dari $\\psi$ dan $\\psi \\to \\varphi$, tulis $\\varphi$. Aturan kuantor QR: dari $\\psi \\to \\varphi(a)$, tulis $\\psi \\to \\forall x\\, \\varphi(x)$; dan dari $\\varphi(a) \\to \\psi$, tulis $\\exists x\\, \\varphi(x) \\to \\psi$; asalkan konstanta $a$ tidak muncul di $\\Gamma$, $\\psi$, maupun $\\varphi(x)$.\nSyarat tentang $\\varphi(x)$ tidak ditulis secara eksplisit di definisi QR pada naskah, tetapi diperlukan agar aturan sehat. Dalam bukti kesehatan, naskah menulis konstantanya $c$ dan menyebut syaratnya lengkap: $c$ tidak muncul di $\\Gamma$, di $\\chi$, dan di $\\forall x\\, \\psi(x)$.",
+        "formula": "\\forall x\\, \\psi \\to \\psi(t) \\qquad \\psi(t) \\to \\exists x\\, \\psi \\qquad \\frac{\\psi \\quad \\psi \\to \\varphi}{\\varphi} \\qquad \\frac{\\chi \\to \\psi(c)}{\\chi \\to \\forall x\\, \\psi(x)}",
+        "formulaCaption": "Aksioma kuantor, modus ponens, dan aturan QR: bahan derivasi aksiomatik orde pertama."
+      },
+      {
+        "id": "sec-review-semantics",
+        "badge": "Bekal · Struktur dan Penugasan",
+        "title": "Satu Malam, Satu Struktur",
+        "analogy": "Setiap malam pementasan berbeda. Di Desa A ada tujuh pemain, di Desa B hanya lima. Malam ini Adipati diperankan Pak Ngadimin, besok oleh Bu Siti. Di sisi panggung, Mas Tejo memegang lampu sorot yang bisa diarahkan ke siapa saja; ia menamai arah sorot itu x. Arum mulai melihat setiap malam sebagai satu dunia kecil: siapa saja yang hadir, siapa memerankan siapa, siapa bisa nembang, dan ke mana lampu sorot sedang menunjuk.",
+        "explanation": "Ingat bahasa semantik orde pertama dari bab Semantik.\nStruktur $\\mathfrak{M}$ terdiri atas domain tak kosong $|\\mathfrak{M}|$, arti $c^{\\mathfrak{M}} \\in |\\mathfrak{M}|$ untuk setiap konstanta, arti $R^{\\mathfrak{M}}$ untuk setiap predikat, dan arti untuk setiap simbol fungsi.\nPenugasan variabel $s$ memberi setiap variabel sebuah anggota domain. Nilai term $\\mathrm{Val}^{\\mathfrak{M}}_s(t)$ dihitung dari keduanya. $\\mathfrak{M} \\vDash \\varphi\\,[s]$ berarti $\\varphi$ terpenuhi di $\\mathfrak{M}$ oleh $s$; untuk kuantor, $\\mathfrak{M} \\vDash \\forall x\\, \\varphi\\,[s]$ bila $\\mathfrak{M} \\vDash \\varphi\\,[s']$ untuk setiap varian-$x$ $s'$ dari $s$.\nSebuah kalimat $\\varphi$ benar di $\\mathfrak{M}$, $\\mathfrak{M} \\vDash \\varphi$, bila terpenuhi oleh setiap penugasan (untuk kalimat, satu penugasan sudah cukup, sebab semuanya memberi hasil yang sama). Untuk himpunan kalimat $\\Gamma$: $\\mathfrak{M} \\vDash \\Gamma$ bila setiap anggotanya benar di $\\mathfrak{M}$; $\\Gamma \\vDash \\varphi$ bila setiap $\\mathfrak{M} \\vDash \\Gamma$ juga memenuhi $\\varphi$; $\\Gamma$ terpenuhkan bila ada $\\mathfrak{M} \\vDash \\Gamma$; dan $\\varphi$ valid bila $\\mathfrak{M} \\vDash \\varphi$ untuk setiap $\\mathfrak{M}$.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\varphi\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi\\,[s'] \\text{ untuk setiap } s' \\sim_x s",
+        "formulaCaption": "Struktur, penugasan, dan klausa kuantor: alat ukur kebenaran di orde pertama."
+      },
+      {
+        "id": "sec-axioms",
+        "badge": "Proposisi · Aksioma Benar di Mana Saja",
+        "title": "Kebiasaan yang Benar di Setiap Pementasan",
+        "analogy": "Arum membuka buku kebiasaan panggung yang ditulis Mbah Kasmo, pengendang tertua grup. Salah satunya berbunyi: “Kalau semua pemain bisa nembang, pemeran Adipati bisa nembang.” Mas Tejo mengujinya di papan lakon. Ia menggantungkan pelat Adipati di atas pemain yang berbeda-beda, menambah dan mengurangi pemain, mengubah siapa yang bisa nembang. Lampu kebiasaan itu tak pernah padam. Ketika tak semua pemain bisa nembang, bagian “kalau” sudah salah, dan seluruh kalimat tetap benar. Ketika semua bisa, pemeran Adipati salah satunya.",
+        "explanation": "Naskah lalu menyatakan proposisi pertama.\nProposisi. Bila $\\varphi$ sebuah aksioma, maka $\\mathfrak{M} \\vDash \\varphi\\,[s]$ untuk setiap struktur $\\mathfrak{M}$ dan setiap penugasan $s$.\nDi logika proposisional, proposisi yang sama dibuktikan dengan tabel kebenaran. Di sini tabel tidak cukup: struktur bisa berdomain sangat besar, bahkan tak berhingga, dan aksioma kuantor membicarakan semua anggota domain sekaligus. Kita harus bernalar langsung dari definisi keterpenuhan.\nNaskah tidak memeriksa setiap aksioma satu per satu. Ia berkata, “kita harus memeriksa bahwa semua aksioma valid,” lalu mengerjakan satu kasus sebagai contoh, yaitu aksioma kuantor pertama. Bagian berikut menguraikannya, lalu dua bagian pengayaan memeriksa sisanya.",
+        "formula": "\\varphi \\text{ aksioma} \\;\\Longrightarrow\\; \\mathfrak{M} \\vDash \\varphi\\,[s] \\text{ untuk setiap } \\mathfrak{M} \\text{ dan } s",
+        "formulaCaption": "Setiap aksioma benar di setiap struktur, di bawah setiap penugasan.",
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/section-semua.webp",
+        "imageCaption": "Papan lakon dari jati di sisi panggung: pelat kuningan peran Adipati digantungkan di atas pemain yang berbeda-beda, dan lampu kebiasaan Mbah Kasmo tetap menyala emas."
+      },
+      {
+        "id": "sec-q1",
+        "badge": "Bukti · Aksioma Kuantor Pertama",
+        "title": "Siapa Pun Pemeran Adipati, Ia Salah Satu Pemain",
+        "analogy": "“Kenapa lampunya tak pernah padam?” tanya Mas Tejo. Arum menjawab dengan lampu sorot. “Misalkan semua pemain bisa nembang. Artinya, ke mana pun lampu sorot diarahkan, orang yang disorot bisa nembang. Sekarang arahkan lampu sorot ke pemeran Adipati, siapa pun dia malam ini. Ia pasti bisa nembang. Nama Adipati selalu menunjuk salah satu orang di panggung, jadi ia tak bisa lolos dari kata ‘semua’.”",
+        "explanation": "Inilah bukti naskah untuk aksioma $\\forall x\\, \\varphi \\to \\varphi(t)$, dengan $\\varphi(t)$ berarti $\\varphi[t/x]$.\nMisalkan $t$ bebas untuk $x$ di $\\varphi$, dan misalkan $\\mathfrak{M} \\vDash \\forall x\\, \\varphi\\,[s]$. Menurut definisi keterpenuhan, untuk setiap varian-$x$ $s'$ dari $s$, juga $\\mathfrak{M} \\vDash \\varphi\\,[s']$. Khususnya, ini berlaku ketika $s'(x) = \\mathrm{Val}^{\\mathfrak{M}}_s(t)$. Menurut Proposisi Substitusi (dari topik Ekstensionalitas), $\\mathfrak{M} \\vDash \\varphi[t/x]\\,[s]$. Ini menunjukkan $\\mathfrak{M} \\vDash (\\forall x\\, \\varphi \\to \\varphi[t/x])\\,[s]$.\nDua catatan kecil. Pertama, bukti ini hanya mengurus kasus ketika bagian “kalau” benar; bila $\\mathfrak{M} \\nvDash \\forall x\\, \\varphi\\,[s]$, implikasinya benar dengan sendirinya. Kedua, definisi aksioma meminta $t$ term tertutup, dan term tertutup tidak memuat variabel, jadi ia selalu bebas untuk $x$. Syarat “bebas untuk” di bukti naskah tidak menambah beban.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\varphi\\,[s] \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\varphi\\,[s[\\mathrm{Val}^{\\mathfrak{M}}_s(t)/x]] \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\varphi[t/x]\\,[s]",
+        "formulaCaption": "Lampu sorot diarahkan ke arti t; Proposisi Substitusi menerjemahkannya kembali ke φ(t)."
+      },
+      {
+        "id": "sec-q2",
+        "badge": "Pengayaan · Aksioma Kuantor Kedua",
+        "title": "Pemeran Patih Menjadi Saksinya",
+        "analogy": "Kebiasaan kedua di buku Mbah Kasmo: “Kalau pemeran Patih membawa keris, ada pemain yang membawa keris.” Mas Tejo tertawa. “Itu jelas sekali.” Arum mengangguk. “Jelas karena kita tahu siapa saksinya. Orang yang memerankan Patih malam itu, siapa pun dia. Kata ‘ada’ cukup dibuktikan dengan satu orang, dan orangnya sudah disebut di bagian ‘kalau’.”",
+        "explanation": "Naskah tidak menulis bukti untuk aksioma kuantor kedua, $\\varphi(t) \\to \\exists x\\, \\varphi$. Inilah buktinya, sebagai pengayaan yang mengikuti pola yang sama.\nMisalkan $\\mathfrak{M} \\vDash \\varphi[t/x]\\,[s]$. Menurut Proposisi Substitusi, $\\mathfrak{M} \\vDash \\varphi\\,[s']$ dengan $s' = s[\\mathrm{Val}^{\\mathfrak{M}}_s(t)/x]$. Penugasan $s'$ adalah varian-$x$ dari $s$. Menurut klausa keterpenuhan untuk $\\exists$, adanya satu varian-$x$ yang memenuhi $\\varphi$ sudah cukup, jadi $\\mathfrak{M} \\vDash \\exists x\\, \\varphi\\,[s]$.\nKedua aksioma kuantor bersandar pada fakta yang sama: sebuah term tertutup selalu bernilai salah satu anggota domain. Domain struktur tidak pernah kosong dan setiap konstanta harus diberi arti, jadi tak ada term yang “tidak menunjuk apa-apa”.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi[t/x]\\,[s] \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\varphi\\,[s[\\mathrm{Val}^{\\mathfrak{M}}_s(t)/x]] \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\exists x\\, \\varphi\\,[s]",
+        "formulaCaption": "Arti t sendiri menjadi saksi untuk ∃x φ."
+      },
+      {
+        "id": "sec-connective-axioms",
+        "badge": "Pengayaan · Aksioma Penghubung",
+        "title": "Kebiasaan yang Tak Peduli Siapa Pemainnya",
+        "analogy": "Sebagian kebiasaan di buku Mbah Kasmo bahkan tak menyebut pemain sama sekali. “Kalau sebuah adegan sudah terjadi, maka kalau gendhing apa pun dimainkan, adegan itu tetap sudah terjadi.” Mas Tejo mengangkat bahu. “Itu benar di panggung mana saja.” Arum setuju. Kebiasaan semacam itu hanya bergantung pada benar-salahnya bagian-bagiannya, seperti tabel kebenaran yang dulu ia hafalkan.",
+        "explanation": "Empat belas skema aksioma penghubung juga harus diperiksa. Pemeriksaannya mengikuti pola logika proposisional.\nKlausa keterpenuhan untuk penghubung bersifat fungsi kebenaran: $\\mathfrak{M} \\vDash (\\varphi \\to \\psi)\\,[s]$ bila $\\mathfrak{M} \\nvDash \\varphi\\,[s]$ atau $\\mathfrak{M} \\vDash \\psi\\,[s]$; $\\mathfrak{M} \\vDash (\\varphi \\land \\psi)\\,[s]$ bila keduanya terpenuhi; $\\mathfrak{M} \\nvDash \\bot\\,[s]$ dan $\\mathfrak{M} \\vDash \\top\\,[s]$ selalu; dan seterusnya.\nJadi untuk $\\mathfrak{M}$ dan $s$ yang tetap, setiap subformula $\\varphi, \\psi, \\chi$ hanya punya dua kemungkinan: terpenuhi atau tidak. Baris-baris tabel kebenaran sebuah skema meliputi semua kemungkinan itu. Karena setiap skema benar di setiap baris, setiap isiannya terpenuhi di setiap $\\mathfrak{M}$ dan $s$, meskipun $\\varphi$ dan $\\psi$ sekarang boleh berupa formula berkuantor yang rumit.",
+        "formula": "\\mathfrak{M} \\vDash (\\varphi \\to (\\psi \\to \\varphi))\\,[s] \\;\\text{ untuk setiap } \\mathfrak{M}, s, \\text{ dan formula } \\varphi, \\psi",
+        "formulaCaption": "Aksioma penghubung valid karena klausa keterpenuhannya meniru tabel kebenaran."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Kesehatan",
+        "title": "Teorema Kesehatan",
+        "analogy": "Dengan buku kebiasaan yang sudah teruji, Arum menulis kalimat yang ingin ia serahkan kepada Mas Tejo: setiap catatan panggung yang ia turunkan dari pakem akan benar di setiap pementasan yang menaati pakem, siapa pun pemerannya dan berapa pun jumlah pemainnya. Mas Tejo membacanya pelan-pelan. “Itu yang saya butuhkan,” katanya. “Sekarang buktikan untuk catatan sepanjang apa pun.”",
+        "explanation": "Naskah menyatakan teorema utama.\nTeorema (Kesehatan). Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$.\nBagian kiri berbicara tentang keberadaan sebuah barisan formula yang tersusun menurut aturan. Bagian kanan berbicara tentang semua struktur yang memenuhi $\\Gamma$, termasuk struktur yang domainnya tak berhingga.\nBuktinya dengan induksi pada panjang derivasi, lebih tepatnya pada banyaknya langkah yang dibenarkan aturan. Dibandingkan versi proposisional, ada satu kasus tambahan. Ada tiga kemungkinan untuk langkah terakhir: tidak ada aturan sama sekali, modus ponens, atau QR. Kasus QR memakan hampir seluruh bukti.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Teorema kesehatan untuk derivasi aksiomatik orde pertama."
+      },
+      {
+        "id": "sec-proof-base",
+        "badge": "Bukti · Langkah Dasar",
+        "title": "Catatan yang Disalin, Bukan Disambung",
+        "analogy": "Arum mulai dari catatan yang paling sederhana: catatan yang tidak memakai aturan sambung atau pelat Sulih sama sekali. Setiap barisnya disalin dari pakem atau dari buku kebiasaan. “Yang dari buku kebiasaan pasti benar, kita sudah mengujinya di semua pementasan. Yang dari pakem benar setiap kali pakem ditaati, sebab memang begitulah arti menaati pakem.”",
+        "explanation": "Langkah dasar: tidak ada langkah dalam derivasi yang dibenarkan aturan inferensi. Maka semua formula di dalam derivasi adalah isian aksioma atau anggota $\\Gamma$.\nBila $\\varphi$ aksioma: menurut proposisi sebelumnya, semua aksioma valid. Jadi setiap struktur memenuhi $\\varphi$, termasuk setiap struktur yang memenuhi $\\Gamma$. Maka $\\Gamma \\vDash \\varphi$.\nBila $\\varphi \\in \\Gamma$: setiap struktur yang memenuhi seluruh $\\Gamma$ memenuhi setiap anggotanya, termasuk $\\varphi$. Maka, dengan sendirinya, $\\Gamma \\vDash \\varphi$.",
+        "formula": "\\varphi \\text{ aksioma} \\;\\Rightarrow\\; \\vDash \\varphi \\;\\Rightarrow\\; \\Gamma \\vDash \\varphi; \\qquad \\varphi \\in \\Gamma \\;\\Rightarrow\\; \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Langkah dasar: aksioma valid dan premis benar di setiap struktur yang memenuhi Γ."
+      },
+      {
+        "id": "sec-proof-mp",
+        "badge": "Bukti · Modus Ponens",
+        "title": "Dua Catatan Benar, Sambungannya Benar",
+        "analogy": "Lalu Arum mengambil catatan yang langkah terakhirnya memakai aturan sambung. “Catatan ini lahir dari dua catatan sebelumnya. Masing-masing punya riwayat yang lebih pendek. Kalau dua catatan itu benar di setiap pementasan yang taat, sambungannya juga benar. Aturan sambung tidak pernah mengarang.”",
+        "explanation": "Langkah induksi, kasus pertama: langkah terakhir derivasi $\\varphi$ dibenarkan modus ponens.\nMaka ada formula $\\psi$ dan $\\psi \\to \\varphi$ di dalam derivasi. Hipotesis induksi berlaku untuk bagian derivasi yang berakhir di masing-masing formula itu, sebab bagian itu memuat sedikitnya satu langkah inferensi lebih sedikit. Jadi $\\Gamma \\vDash \\psi$ dan $\\Gamma \\vDash \\psi \\to \\varphi$.\nMaka $\\Gamma \\vDash \\varphi$ menurut Teorema Deduksi Semantik dari bab Semantik Orde Pertama. Alasan langsungnya sederhana: setiap struktur yang memenuhi $\\Gamma$ memenuhi $\\psi$ dan $\\psi \\to \\varphi$, jadi memenuhi $\\varphi$.\nKasus ini sama persis dengan bukti proposisional di Bab 12; yang berganti hanya valuasi menjadi struktur.",
+        "formula": "\\underbrace{\\Gamma \\vDash \\psi \\quad \\Gamma \\vDash \\psi \\to \\varphi}_{\\text{hipotesis induksi}} \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Kasus modus ponens: tak ada yang baru dibanding logika proposisional."
+      },
+      {
+        "id": "sec-proof-qr",
+        "badge": "Bukti · Kasus QR",
+        "title": "Dari Satu Nama Kosong ke Semua Pemain",
+        "analogy": "Catatan berikutnya lebih sulit. Dari pakem, Arum sudah menurunkan: “Kalau Bu Warsini memukul keprak, Sulih naik panggung.” Sulih adalah pelat kosong, nama yang tak pernah muncul di pakem. Dengan aturan khusus, ia menulis: “Kalau Bu Warsini memukul keprak, semua pemain naik panggung.” Mas Tejo mengernyit. “Dari satu orang, kok jadi semua? Bukankah itu persis kebiasaan ngawur musim lalu?”",
+        "explanation": "Langkah induksi, kasus kedua: langkah terakhir dibenarkan QR. Maka langkah itu berbentuk $\\chi \\to \\forall x\\, \\psi(x)$, dan ada langkah sebelumnya $\\chi \\to \\psi(c)$ dengan $c$ tidak muncul di $\\Gamma$, di $\\chi$, atau di $\\forall x\\, \\psi(x)$.\nMenurut hipotesis induksi, $\\Gamma \\vDash \\chi \\to \\psi(c)$. Menurut Teorema Deduksi Semantik, $\\Gamma \\cup \\{\\chi\\} \\vDash \\psi(c)$.\nTujuan kita: $\\Gamma \\vDash \\chi \\to \\forall x\\, \\psi(x)$, atau, lagi-lagi menurut Teorema Deduksi Semantik, $\\Gamma \\cup \\{\\chi\\} \\vDash \\forall x\\, \\psi(x)$.\nMas Tejo benar untuk curiga. Kalimat $\\psi(c) \\to \\forall x\\, \\psi(x)$ sama sekali tidak valid. Yang membuat QR aman bukan bentuk kalimatnya, melainkan syarat bahwa $c$ tidak disebut di mana pun yang penting. Bagian berikut menunjukkan cara syarat itu bekerja.",
+        "formula": "\\frac{\\chi \\to \\psi(c)}{\\chi \\to \\forall x\\, \\psi(x)}\\,\\text{QR}, \\quad c \\notin \\Gamma, \\chi, \\forall x\\, \\psi(x); \\qquad \\text{hipotesis: } \\Gamma \\cup \\{\\chi\\} \\vDash \\psi(c)",
+        "formulaCaption": "Kasus QR: dari keterangan tentang satu nama segar ke keterangan tentang semua.",
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/section-sulih.webp",
+        "imageCaption": "Pelat kuningan Sulih yang kosong, tanpa ukiran nama, tergantung di tangan Mas Tejo di depan deretan pemain yang sedang berias di balik panggung."
+      },
+      {
+        "id": "sec-proof-qr-swap",
+        "badge": "Bukti · Memindah Arti Nama",
+        "title": "Pelat Sulih Boleh Digantung di Atas Siapa Saja",
+        "analogy": "Arum mengambil pelat Sulih dan berjalan ke balik panggung. “Ambil malam mana saja yang menaati pakem, dan keprak sedang dipukul. Sorot pemain mana saja. Sekarang gantungkan pelat Sulih di atasnya. Apakah pakem dilanggar?” Mas Tejo berpikir. “Tidak. Pakem tak pernah menyebut Sulih. Keprak juga tetap dipukul.” “Berarti malam yang baru ini juga menaati pakem,” kata Arum, “dan catatan kita bilang, di malam seperti itu, Sulih naik panggung. Sulih sekarang orang yang kita sorot.”",
+        "explanation": "Naskah melanjutkan. Ambil sembarang struktur $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\Gamma \\cup \\{\\chi\\}$. Kita perlu menunjukkan $\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)$. Karena $\\forall x\\, \\psi(x)$ kalimat, artinya kita harus menunjukkan bahwa untuk setiap penugasan $s$, $\\mathfrak{M} \\vDash \\psi(x)\\,[s]$. Karena $\\Gamma \\cup \\{\\chi\\}$ seluruhnya terdiri atas kalimat, $\\mathfrak{M} \\vDash \\theta\\,[s]$ untuk setiap $\\theta \\in \\Gamma$.\nMisalkan $\\mathfrak{M}'$ seperti $\\mathfrak{M}$ kecuali $c^{\\mathfrak{M}'} = s(x)$. Karena $c$ tidak muncul di $\\Gamma$ atau $\\chi$, $\\mathfrak{M}' \\vDash \\Gamma \\cup \\{\\chi\\}$ menurut Akibat Ekstensionalitas untuk kalimat. Karena $\\Gamma \\cup \\{\\chi\\} \\vDash \\psi(c)$, maka $\\mathfrak{M}' \\vDash \\psi(c)$. Karena $\\psi(c)$ kalimat, $\\mathfrak{M}' \\vDash \\psi(c)\\,[s]$.\nLalu $\\mathfrak{M}' \\vDash \\psi(x)\\,[s]$ bila dan hanya bila $\\mathfrak{M}' \\vDash \\psi(c)\\,[s]$, menurut Proposisi Substitusi (ingat bahwa $\\psi(c)$ hanyalah $\\psi(x)[c/x]$, dan di $\\mathfrak{M}'$ nilai $c$ sama dengan $s(x)$). Jadi $\\mathfrak{M}' \\vDash \\psi(x)\\,[s]$.",
+        "formula": "\\mathfrak{M}' \\vDash \\Gamma \\cup \\{\\chi\\} \\;\\Rightarrow\\; \\mathfrak{M}' \\vDash \\psi(c) \\;\\Rightarrow\\; \\mathfrak{M}' \\vDash \\psi(c)\\,[s] \\;\\Rightarrow\\; \\mathfrak{M}' \\vDash \\psi(x)\\,[s]",
+        "formulaCaption": "Struktur baru 𝔐′: arti c dipindah ke s(x); premis tetap benar karena tak menyebut c."
+      },
+      {
+        "id": "sec-proof-qr-return",
+        "badge": "Bukti · Kembali ke Struktur Semula",
+        "title": "Pelat Diturunkan, Pemainnya Tetap di Panggung",
+        "analogy": "“Lalu pelatnya kita turunkan lagi,” kata Arum. “Apakah orang yang tadi kita sorot tiba-tiba turun dari panggung? Tidak. Kalimat ‘ia naik panggung’ tidak menyebut Sulih. Jadi di malam yang asli, orang itu tetap naik panggung. Dan orang itu kita pilih sembarang. Berarti semua pemain naik panggung.” Mas Tejo diam lama, lalu menepuk pelat kuningan itu. “Jadi kekuatannya ada di kekosongannya.”",
+        "explanation": "Langkah terakhir bukti. Karena $c$ tidak muncul di $\\psi(x)$, menurut Proposisi Ekstensionalitas, $\\mathfrak{M} \\vDash \\psi(x)\\,[s]$: struktur $\\mathfrak{M}$ dan $\\mathfrak{M}'$ hanya berbeda pada arti $c$, dan $\\psi(x)$ tidak memakai $c$.\nTetapi $s$ penugasan sembarang. Jadi $\\mathfrak{M} \\vDash \\psi(x)\\,[s]$ untuk setiap $s$, yang berarti $\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)$. Struktur $\\mathfrak{M}$ juga sembarang, jadi $\\Gamma \\cup \\{\\chi\\} \\vDash \\forall x\\, \\psi(x)$. Menurut Teorema Deduksi Semantik, $\\Gamma \\vDash \\chi \\to \\forall x\\, \\psi(x)$.\nPerhatikan peran setiap syarat. Syarat $c \\notin \\Gamma, \\chi$ dipakai saat berpindah dari $\\mathfrak{M}$ ke $\\mathfrak{M}'$: premis tetap benar. Syarat $c \\notin \\forall x\\, \\psi(x)$ dipakai saat kembali dari $\\mathfrak{M}'$ ke $\\mathfrak{M}$: kesimpulan tetap benar.",
+        "formula": "c \\notin \\psi(x) \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\psi(x)\\,[s]; \\quad s \\text{ sembarang} \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\forall x\\, \\psi(x) \\;\\Rightarrow\\; \\Gamma \\vDash \\chi \\to \\forall x\\, \\psi(x)",
+        "formulaCaption": "Kembali dari 𝔐′ ke 𝔐 tanpa kehilangan apa pun, lalu generalisasi atas s."
+      },
+      {
+        "id": "sec-exists",
+        "badge": "Latihan · Kasus ∃",
+        "title": "Bila Ada yang Lupa Dialog",
+        "analogy": "Bu Warsini membaca bukti Arum dan mengangguk. “Bagus. Tapi pelat Sulih juga dipakai ke arah sebaliknya,” katanya. Dari pakem pernah diturunkan: “Kalau Sulih lupa dialog, sinden menembang pengisi.” Lalu ditulis: “Kalau ada pemain yang lupa dialog, sinden menembang pengisi.” “Buktikan yang ini sendiri,” kata Bu Warsini sambil tersenyum. “Petunjuknya: gantungkan pelat Sulih di atas pemain yang lupa itu.”",
+        "explanation": "Naskah menutup bukti dengan kalimat: kasus ketika $\\varphi$ dibenarkan QR tetapi berbentuk $\\exists x\\, \\psi(x) \\to \\chi$ ditinggalkan sebagai latihan. Soal di akhir bagian naskah memintanya: lengkapi bukti teorema kesehatan.\nKasusnya: ada langkah sebelumnya $\\psi(c) \\to \\chi$ dengan $c$ tidak muncul di $\\Gamma$, $\\chi$, atau $\\exists x\\, \\psi(x)$, dan hipotesis induksi memberi $\\Gamma \\vDash \\psi(c) \\to \\chi$.\nPetunjuk: ambil $\\mathfrak{M} \\vDash \\Gamma$ dan misalkan $\\mathfrak{M} \\vDash \\exists x\\, \\psi(x)$. Maka ada penugasan $s$ dengan $\\mathfrak{M} \\vDash \\psi(x)\\,[s]$. Bentuk $\\mathfrak{M}'$ dengan $c^{\\mathfrak{M}'} = s(x)$. Periksa bahwa $\\mathfrak{M}' \\vDash \\Gamma$, bahwa $\\mathfrak{M}' \\vDash \\psi(c)$, lalu bahwa $\\mathfrak{M}' \\vDash \\chi$, dan akhirnya kembali ke $\\mathfrak{M}$. Jawaban lengkapnya ada di bagian Pelajari, ditandai sebagai pengayaan.",
+        "formula": "\\frac{\\psi(c) \\to \\chi}{\\exists x\\, \\psi(x) \\to \\chi}\\,\\text{QR}, \\quad c \\notin \\Gamma, \\chi, \\exists x\\, \\psi(x)",
+        "formulaCaption": "Kasus QR yang kedua: naskah meninggalkannya sebagai latihan."
+      },
+      {
+        "id": "sec-conditions",
+        "badge": "Pengayaan · Mengapa Nama Harus Segar",
+        "title": "Tiga Cara Pelat Sulih Bisa Berbohong",
+        "analogy": "Mas Tejo ingin menguji batasnya. “Bagaimana kalau pakem menyebut Sulih? Misalnya, ‘Sulih naik panggung’.” Arum menggeleng. “Kalau begitu pelatnya tak boleh dipindah-pindah. Memindahnya ke orang yang tak naik panggung akan melanggar pakem.” Lalu ia menunjukkan dua pementasan kecil di papan lakon, masing-masing dengan dua pemain, tempat aturan Sulih yang dipakai sembarangan menghasilkan catatan yang salah.",
+        "explanation": "Ketiga syarat QR bukan hiasan; masing-masing mencegah ketaksehatan. Contoh berikut pengayaan, bukan bagian naskah. Pakai $B(x)$ untuk “$x$ naik panggung”, $K(w)$ untuk “Bu Warsini memukul keprak”, dan $R(x,y)$ untuk “$x$ mengenal $y$”.\nBila $c$ muncul di $\\Gamma$: dari $\\Gamma = \\{B(c)\\}$ kita bisa menurunkan $K(w) \\to B(c)$ (dengan aksioma $\\varphi \\to (\\psi \\to \\varphi)$ dan modus ponens). QR tanpa syarat akan memberi $K(w) \\to \\forall x\\, B(x)$. Struktur berdomain $\\{1, 2\\}$ dengan $c^{\\mathfrak{M}} = w^{\\mathfrak{M}} = 1$, $B^{\\mathfrak{M}} = K^{\\mathfrak{M}} = \\{1\\}$ memenuhi $\\Gamma$ tetapi tidak memenuhi kesimpulan itu.\nBila $c$ muncul di $\\chi$: $\\vdash B(c) \\to B(c)$, tetapi $B(c) \\to \\forall x\\, B(x)$ tidak valid; struktur yang sama membantahnya.\nBila $c$ tertinggal di $\\forall x\\, \\psi(x)$: $\\forall y\\, R(y,y) \\to R(c,c)$ adalah aksioma kuantor. Menggeneralisasi hanya satu kemunculan $c$ akan memberi $\\forall y\\, R(y,y) \\to \\forall x\\, R(x,c)$. Struktur berdomain $\\{1, 2\\}$ dengan $R^{\\mathfrak{M}} = \\{\\langle 1,1\\rangle, \\langle 2,2\\rangle\\}$ dan $c^{\\mathfrak{M}} = 1$ membantahnya, sebab $2$ tidak mengenal $1$.",
+        "formula": "\\{B(c)\\} \\nvDash K(w) \\to \\forall x\\, B(x), \\qquad \\nvDash B(c) \\to \\forall x\\, B(x), \\qquad \\nvDash \\forall y\\, R(y,y) \\to \\forall x\\, R(x,c)",
+        "formulaCaption": "Tanpa syarat nama segar, QR akan menurunkan kalimat yang dibantah struktur kecil."
+      },
+      {
+        "id": "sec-weak",
+        "badge": "Akibat · Teorema Pasti Valid",
+        "title": "Catatan Tanpa Pakem Benar di Desa Mana Saja",
+        "analogy": "Arum memperhatikan catatan-catatan yang ia turunkan tanpa pakem sama sekali, hanya dari buku kebiasaan, aturan sambung, dan pelat Sulih. Catatan-catatan itu tidak membicarakan lakon tertentu. “Kalau semua pemain naik panggung, ada pemain yang naik panggung,” misalnya. Catatan semacam itu boleh dibawa ke grup ketoprak mana pun, di desa mana pun. Ia benar di setiap pementasan.",
+        "explanation": "Naskah lalu menurunkan dua akibat. Yang pertama:\nAkibat. Bila $\\vdash \\varphi$, maka $\\varphi$ valid.\nNaskah tidak menuliskan buktinya, sebab ia langsung. Ambil $\\Gamma = \\emptyset$ dalam teorema kesehatan: $\\emptyset \\vdash \\varphi$ memberi $\\emptyset \\vDash \\varphi$. Setiap struktur memenuhi himpunan kosong, jadi setiap struktur memenuhi $\\varphi$.\nDi Bab 12 akibat yang sama berbunyi “setiap teorema tautologi”. Di orde pertama cakupannya lebih luas. Misalnya $\\forall x\\, B(x) \\to \\exists x\\, B(x)$ terturunkan, dan karena itu valid, padahal bentuknya bukan tautologi: dipandang sebagai formula proposisional ia hanya $p \\to q$. Kevalidannya bergantung pada domain yang tak pernah kosong, dan kesehatan menjamin bahwa derivasi menghormati fakta itu.",
+        "formula": "\\vdash \\varphi \\;\\Longrightarrow\\; \\emptyset \\vDash \\varphi \\;\\Longrightarrow\\; \\mathfrak{M} \\vDash \\varphi \\text{ untuk setiap } \\mathfrak{M}",
+        "formulaCaption": "Kesehatan lemah: setiap teorema valid, benar di setiap struktur."
+      },
+      {
+        "id": "sec-consistency",
+        "badge": "Akibat · Punya Model Berarti Konsisten",
+        "title": "Pakem yang Pernah Dipentaskan Tak Mungkin Mustahil",
+        "analogy": "Di sudut papan lakon ada pelat yang tak pernah menyala: adegan mustahil, misalnya pemain yang sekaligus naik dan tidak naik panggung. Bu Warsini menunjuknya. “Ada pakem dari grup lain yang katanya bisa menurunkan adegan ini. Apakah pakem kita juga bisa?” Arum menggeleng. “Pakem kita sudah dipentaskan puluhan kali, dan setiap kali taat. Kalau pakem ini bisa menurunkan adegan mustahil, pelat itu harus menyala di setiap malam yang taat. Pelat itu tak pernah menyala. Jadi pakem kita tak bisa menurunkannya.”",
+        "explanation": "Akibat kedua:\nAkibat. Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten.\nBukti (naskah). Kita buktikan kontraposisinya. Misalkan $\\Gamma$ tak konsisten. Maka $\\Gamma \\vdash \\bot$, yaitu ada derivasi $\\bot$ dari $\\Gamma$. Menurut teorema kesehatan, setiap struktur $\\mathfrak{M}$ yang memenuhi $\\Gamma$ harus memenuhi $\\bot$. Karena $\\mathfrak{M} \\nvDash \\bot$ untuk setiap struktur $\\mathfrak{M}$, tidak ada $\\mathfrak{M}$ yang dapat memenuhi $\\Gamma$; artinya $\\Gamma$ tak terpenuhkan.\nDalam bahasa teori: setiap teori yang punya model konsisten. Inilah butir (3) dari tiga harapan di awal.",
+        "formula": "\\Gamma \\vdash \\bot \\;\\Rightarrow\\; \\Gamma \\vDash \\bot \\;\\Rightarrow\\; \\text{tak ada } \\mathfrak{M} \\vDash \\Gamma \\qquad\\text{jadi}\\qquad \\Gamma \\text{ terpenuhkan} \\Rightarrow \\Gamma \\nvdash \\bot",
+        "formulaCaption": "Bila Γ punya model, ⊥ tak terturunkan dari Γ.",
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/section-mustahil.webp",
+        "imageCaption": "Di sudut papan lakon, satu pelat kuningan tetap gelap bernuansa nila sementara semua lampu lain menyala emas di atas panggung yang ramai."
+      },
+      {
+        "id": "sec-nonderivable",
+        "badge": "Pengayaan · Satu Struktur Pembantah",
+        "title": "Dua Pemain Cukup untuk Menolak",
+        "analogy": "Seorang pemain muda, Bagus, menyodorkan catatannya sendiri: “Kalau ada pemain yang naik panggung, semua pemain naik panggung.” Ia yakin bisa menurunkannya, hanya belum ketemu caranya. Arum tak perlu mencoba ratusan derivasi. Ia menyusun pementasan kecil di papan lakon: dua pemain, hanya satu yang naik panggung. Lampu catatan Bagus menyala nila. “Kalau catatanmu bisa diturunkan, lampu ini tak akan pernah nila,” kata Arum. “Jadi jangan dicari lagi.”",
+        "explanation": "Teorema kesehatan memberi alat yang sangat praktis, sama seperti di logika proposisional, tetapi kini dengan struktur sebagai saksi. Ini pengayaan, bukan bagian naskah.\nUntuk menunjukkan $\\Gamma \\nvdash \\varphi$, cukup temukan satu struktur $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\Gamma$ tetapi $\\mathfrak{M} \\nvDash \\varphi$. Bila $\\Gamma \\vdash \\varphi$, kesehatan akan memaksa $\\mathfrak{M} \\vDash \\varphi$.\nContoh: struktur berdomain $\\{1, 2\\}$ dengan $B^{\\mathfrak{M}} = \\{1\\}$ memenuhi $\\exists x\\, B(x)$ tetapi tidak $\\forall x\\, B(x)$. Jadi $\\exists x\\, B(x) \\nvdash \\forall x\\, B(x)$, dan juga $\\nvdash \\exists x\\, B(x) \\to \\forall x\\, B(x)$.\nUntuk menunjukkan bahwa $\\Gamma$ konsisten, cukup temukan satu struktur yang memenuhinya. Misalnya $\\{\\exists x\\, B(x), \\exists x\\, \\lnot B(x)\\}$ konsisten, sebab struktur yang sama memenuhi keduanya.\nTanpa kesehatan, klaim “tak terturunkan” harus dibuktikan dengan memeriksa semua derivasi yang mungkin, dan itu tak berhingga banyaknya.",
+        "formula": "|\\mathfrak{M}| = \\{1, 2\\},\\; B^{\\mathfrak{M}} = \\{1\\}: \\quad \\mathfrak{M} \\vDash \\exists x\\, B(x), \\;\\; \\mathfrak{M} \\nvDash \\forall x\\, B(x) \\;\\Rightarrow\\; \\exists x\\, B(x) \\nvdash \\forall x\\, B(x)",
+        "formulaCaption": "Satu struktur kecil membuktikan ketakterturunan."
+      },
+      {
+        "id": "sec-running",
+        "badge": "Contoh Berjalan · Menelusuri Satu Catatan",
+        "title": "Empat Baris dari Pakem Keprak",
+        "analogy": "Sebelum pementasan malam terakhir, Arum menelusuri satu catatan dari awal sampai akhir bersama Mas Tejo, dengan lampu-lampu papan lakon menyala satu per satu. Pakemnya satu kalimat: “Untuk setiap pemain, kalau Bu Warsini memukul keprak, pemain itu naik panggung.” Catatannya empat baris.",
+        "explanation": "Misalkan $\\Gamma = \\{\\forall x\\, (K(w) \\to B(x))\\}$. Derivasi berikut menurunkan $K(w) \\to \\forall x\\, B(x)$:\n1. $\\forall x\\, (K(w) \\to B(x)) \\to (K(w) \\to B(c))$ (aksioma kuantor, $t = c$)\n2. $\\forall x\\, (K(w) \\to B(x))$ (anggota $\\Gamma$)\n3. $K(w) \\to B(c)$ (modus ponens dari 2 dan 1)\n4. $K(w) \\to \\forall x\\, B(x)$ (QR dari 3; $c$ tidak muncul di $\\Gamma$, di $K(w)$, atau di $\\forall x\\, B(x)$)\nMenelusuri kesehatannya: baris 1 valid menurut proposisi aksioma; baris 2 benar di setiap model $\\Gamma$; baris 3 benar di setiap model $\\Gamma$ menurut kasus modus ponens; baris 4 benar di setiap model $\\Gamma$ menurut kasus QR, dengan memindah arti $c$ ke pemain mana saja.\nJadi $\\Gamma \\vDash K(w) \\to \\forall x\\, B(x)$, dan memang begitu: bila setiap pemain naik panggung saat keprak dipukul, dan keprak dipukul, semua pemain naik panggung.",
+        "formula": "\\{\\forall x\\, (K(w) \\to B(x))\\} \\vdash K(w) \\to \\forall x\\, B(x) \\;\\Longrightarrow\\; \\{\\forall x\\, (K(w) \\to B(x))\\} \\vDash K(w) \\to \\forall x\\, B(x)",
+        "formulaCaption": "Aksioma kuantor, premis, modus ponens, dan QR dalam satu derivasi pendek."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Giliranmu di Balik Panggung",
+        "analogy": "Malam terakhir musim sedekah bumi, Arum menulis tiga soal di halaman belakang buku catatannya untuk Bagus, yang ingin menggantikannya sebagai juru naskah tahun depan. “Kalau kamu bisa mengerjakan ketiganya,” tulisnya, “kamu boleh memegang pelat Sulih.”",
+        "explanation": "Coba kerjakan sebelum membuka bagian Pelajari.\n1. (Soal naskah.) Lengkapi bukti teorema kesehatan untuk kasus langkah terakhir $\\exists x\\, \\psi(x) \\to \\chi$ yang dibenarkan QR dari $\\psi(c) \\to \\chi$.\n2. Buktikan bahwa aksioma $\\psi(t) \\to \\exists x\\, \\psi$ terpenuhi di setiap $\\mathfrak{M}$ dan $s$.\n3. Tunjukkan dengan satu struktur bahwa $\\nvdash \\exists x\\, B(x) \\to B(c)$, lalu jelaskan mengapa derivasi $\\psi(c) \\to \\chi$ dengan $\\chi = B(c)$ tidak boleh diteruskan dengan QR menjadi $\\exists x\\, B(x) \\to B(c)$.",
+        "formula": "\\text{Latihan: } \\exists x\\, \\psi(x) \\to \\chi; \\qquad \\psi(t) \\to \\exists x\\, \\psi; \\qquad \\nvdash \\exists x\\, B(x) \\to B(c)",
+        "formulaCaption": "Tiga latihan: satu dari naskah, dua tambahan."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Arah Sebaliknya",
+        "title": "Catatan yang Tak Pernah Salah Belum Tentu Lengkap",
+        "analogy": "Mas Tejo kini menyiapkan lampu sejak sore tanpa ragu. Tetapi suatu malam ia bertanya, “Apakah semua yang benar tentang pementasan yang taat bisa kamu turunkan dari pakem?” Arum tertawa. “Itu pertanyaan yang jauh lebih sulit. Aturanku tak pernah berbohong. Apakah ia tak pernah kehabisan kata, itu soal lain.”",
+        "explanation": "Teorema kesehatan hanya separuh jembatan antara $\\vdash$ dan $\\vDash$. Ia menjamin bahwa derivasi tidak menurunkan terlalu banyak.\nArah sebaliknya, bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$, adalah Teorema Kelengkapan. Untuk orde pertama, Gödel membuktikannya pada 1929; buktinya jauh lebih panjang, karena kita harus membangun sebuah struktur dari bahan sintaksis.\nTopik berikutnya menambahkan identitas $=$ ke sistem aksiomatik dengan dua skema aksioma baru. Kevalidan kedua aksioma itu, yang dijadikan latihan di sana, adalah satu-satunya hal yang perlu ditambahkan agar teorema kesehatan tetap berlaku.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\overset{\\text{kesehatan}}{\\Longrightarrow}\\; \\Gamma \\vDash \\varphi \\;\\overset{\\text{kelengkapan}}{\\Longrightarrow}\\; \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Kesehatan dan kelengkapan, dua separuh jembatan."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Pelat Kosong di Balik Panggung",
+    "subtitle": "Sebuah cerpen tentang grup ketoprak desa yang pemerannya berganti setiap malam, papan lakon berlampu yang menguji catatan panggung, seorang penata lampu yang menuntut jaminan, dan seorang juru naskah yang membuktikan bahwa sebuah nama kosong bisa membawa kebenaran tentang semua pemain, di Pati pada musim sedekah bumi",
+    "setting": "Kabupaten Pati, Jawa Tengah, beberapa tahun dari sekarang, pada musim sedekah bumi selepas panen: desa-desa pesisir di sekitar Juwana dengan tambak bandeng dan perahu nelayan di muara, rumah-rumah pembatik Bakaran dengan kain bernuansa soga gelap yang dijemur di halaman, bengkel-bengkel kuningan Juwana, ladang tebu dan singkong yang membentang ke arah Pegunungan Kendeng di selatan, lapangan desa dengan panggung ketoprak dari bambu dan papan jati, gamelan di sisi panggung, penonton di atas tikar pandan, dan papan lakon buatan Mas Tejo: papan jati berukir dengan pelat-pelat kuningan nama peran yang bisa digantungkan di atas pemain mana saja, masing-masing dengan lampu kecil yang menyala emas atau nila",
+    "backgroundImage": "/images/kesehatan-aksiomatik-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Lapangan desa itu sudah penuh sejak magrib. Tikar pandan digelar sampai ke pinggir tambak, anak-anak berlarian di antara penjual kacang rebus dan bandeng asap, dan dari pengeras suara di tiang bambu terdengar gending pembuka. Sedekah bumi tahun ini menanggap Ketoprak Krida Mina, grup dari pinggiran Juwana yang sudah tiga puluh tahun berkeliling dari desa ke desa. Di balik panggung, di antara peti kostum dan kain batik Bakaran yang dijadikan layar, Arum duduk bersila dengan buku catatan di pangkuan. Ia kelas dua belas SMA dan juru naskah grup itu. Di sebelahnya berdiri benda yang membuat grup mereka terkenal di Pati: papan lakon buatan Mas Tejo, papan jati setinggi orang dewasa dengan pelat-pelat kuningan nama peran dan deretan lampu kecil di bawahnya.",
+      "Krida Mina tidak punya pemain tetap. Para pemainnya petani tebu, nelayan, pembatik, dan perajin kuningan, dan mereka datang kalau pekerjaan mengizinkan. Siapa yang memerankan Adipati, Patih, atau Emban malam ini baru ketahuan sore hari. Bu Warsini, nenek Arum dan pemimpin grup, memegang pakem: daftar kalimat yang harus benar di setiap pementasan lakon itu. Dari pakem, Arum menurunkan catatan panggung dengan empat cara saja: menyalin dari pakem, memakai kebiasaan panggung dari buku Mbah Kasmo, menyambung dua catatan, dan satu cara khusus dengan pelat kosong bernama Sulih. Catatan-catatan itulah yang dipakai Mas Tejo untuk menata lampu sejak sore, sebelum ia tahu siapa yang akan naik panggung.",
+      "Masalahnya datang musim lalu. Sebuah catatan mengatakan bahwa pemeran Emban akan menembang sendirian di adegan keputren, dan Mas Tejo menyiapkan lampu sorot hijau pucat untuknya. Malam itu Emban diperankan Pak Sukar, nelayan yang suaranya hanya cocok untuk memanggil perahu dari muara. Penonton tertawa sampai tikar bergeser, Pak Sukar menunduk sepanjang adegan, dan keesokan harinya Mas Tejo datang ke rumah Bu Warsini dengan wajah kusut. “Saya menyiapkan lampu sebelum tahu siapa yang main,” katanya. “Jadi catatan Arum harus benar siapa pun pemainnya, di desa mana pun, berapa pun jumlah pemainnya. Tidak boleh salah sekali pun. Kalau tidak bisa dijamin, saya kembali ke cara lama: menunggu sampai semua pemain datang.”",
+      "Arum mencatat tuntutan itu dalam tiga butir. Catatan tanpa pakem harus benar di setiap pementasan ketoprak mana pun. Catatan dari pakem harus benar di setiap pementasan yang menaati pakem. Dan pelat adegan mustahil di sudut papan lakon, yang lampunya tak pernah menyala, tak boleh muncul di catatan pakem yang pernah sungguh dipentaskan. Lalu ia termenung. Menguji setiap malam tidak mungkin. Desa di Pati ada ratusan, pemainnya berganti-ganti, dan Mas Tejo bahkan ingin jaminan untuk pementasan yang belum pernah terjadi, dengan pemain yang belum lahir. “Aku tak bisa memeriksa semua malam,” katanya kepada Mbah Kasmo, pengendang tertua grup. Lelaki tua itu tersenyum sambil membetulkan tali kendangnya. “Ya jangan diperiksa malamnya, Nduk. Periksa caramu menulis.”",
+      "Maka Arum mulai dari buku kebiasaan Mbah Kasmo. Salah satunya berbunyi: kalau semua pemain bisa nembang, pemeran Adipati bisa nembang. Mas Tejo mengujinya di papan lakon. Ia menggantungkan pelat Adipati di atas pemain yang berbeda-beda, menambah dan mengurangi pemain, mengubah siapa yang bisa nembang. Lampu kebiasaan itu tak pernah padam. Arum menjelaskan dengan lampu sorot di tangannya. “Kalau semua bisa nembang, ke mana pun lampu ini kuarahkan, orangnya bisa nembang. Arahkan ke pemeran Adipati, siapa pun dia. Nama Adipati selalu menunjuk salah satu orang di panggung. Ia tak bisa lolos dari kata semua.” Kebiasaan berikutnya, kalau pemeran Patih membawa keris maka ada pemain yang membawa keris, lebih mudah lagi. Pemeran Patih sendiri saksinya.",
+      "Di halaman terakhir buku itu Bu Warsini menemukan sumber kekacauan musim lalu: sebuah kebiasaan yang ditulis tergesa-gesa bertahun-tahun silam. Kalau pemeran Adipati bisa nembang, semua pemain bisa nembang. Pada malam Pak Sukar menjadi Emban, pemeran Adipati penembang yang bagus, dan catatan itu menyimpulkan semua pemain juga bisa. Bu Warsini mencoretnya dengan tinta merah. “Satu kebiasaan ngawur,” katanya, “dan setiap catatan yang memakainya ikut tak bisa dipercaya.” Mas Tejo mengujinya di papan lakon dengan dua pemain saja, satu penembang yang memakai pelat Adipati dan satu yang tidak bisa nembang. Lampu kebiasaan itu menyala nila. Satu malam kecil sudah cukup untuk membuangnya.",
+      "Dengan buku kebiasaan yang sudah bersih, Arum menyusun jalan pikirannya seperti menyusun adegan. Catatan yang hanya disalin dari pakem atau dari buku kebiasaan pasti benar di setiap malam yang taat. Catatan yang lahir dari aturan sambung, kalau ini maka itu, ini, jadi itu, bersandar pada dua catatan yang lebih pendek. Kalau kedua catatan itu sudah benar di setiap malam yang taat, sambungannya juga. “Jadi aku tidak memeriksa malamnya,” katanya kepada Mas Tejo. “Aku memeriksa catatan dari yang paling pendek, lalu menunjukkan bahwa setiap langkah baru tidak pernah merusak yang sudah benar.” Mas Tejo mengangguk pelan. Itu cara orang membuat cetakan kuningan, katanya. Kalau cetakannya benar dan tuangannya bersih, hasilnya tak perlu diperiksa satu per satu.",
+      "Lalu tiba bagian yang paling sulit. Dari pakem, Arum pernah menurunkan catatan: kalau Bu Warsini memukul keprak, Sulih naik panggung. Sulih adalah pelat kuningan kosong, tanpa ukiran, nama yang tak pernah disebut di pakem mana pun. Dari catatan itu ia menulis: kalau Bu Warsini memukul keprak, semua pemain naik panggung. Mas Tejo mengernyit. “Dari satu orang kok jadi semua? Bukankah itu persis kebiasaan ngawur yang baru saja dicoret?” Arum mengambil pelat Sulih dan berjalan ke deretan pemain yang sedang berias. “Ambil malam mana saja yang taat, dan keprak sedang dipukul. Sorot pemain mana saja. Gantungkan pelat ini di atasnya. Apakah pakem dilanggar?” Mas Tejo berpikir lama. Pakem tak pernah menyebut Sulih. Keprak tetap dipukul. Malam yang baru itu tetap taat.",
+      "“Dan di malam yang taat,” lanjut Arum, “catatan kita bilang Sulih naik panggung. Sulih sekarang orang yang kita sorot.” Lalu ia menurunkan pelat itu. “Apakah orang ini tiba-tiba turun dari panggung karena pelatnya kuambil? Tidak. Kalimat ‘ia naik panggung’ tidak menyebut Sulih. Di malam yang asli pun ia naik panggung.” Ia mengangkat lampu sorotnya. “Dan orang ini kupilih sembarang. Siapa pun yang kusorot, ceritanya sama. Jadi semua pemain naik panggung.” Mas Tejo diam lama. Lalu ia menimang pelat kuningan itu di telapak tangannya, pelat yang ia buat sendiri dan tak pernah ia ukir. “Jadi kekuatannya ada di kekosongannya,” katanya. Arum tersenyum. Ia tidak pernah memikirkannya begitu, tetapi kalimat itu ia tulis di pinggir halaman.",
+      "Mas Tejo belum puas. Ia ingin tahu kapan pelat Sulih bisa berbohong. “Bagaimana kalau pakem menyebut Sulih, misalnya Sulih naik panggung?” Arum menyusun malam kecil di papan lakon: dua pemain, hanya satu yang naik panggung, dan dialah yang memakai pelat Sulih. Pakem itu ditaati, keprak dipukul, tetapi tidak semua pemain naik panggung. Lampu catatan menyala nila. Lalu ia menyusun malam kedua untuk catatan yang menyebut Sulih di bagian kalau, dan malam ketiga untuk catatan yang menggeneralisasi hanya separuh kemunculan Sulih. Tiga lampu nila, tiga pelanggaran. “Pelat ini hanya jujur kalau benar-benar kosong,” kata Arum. “Tidak disebut di pakem, tidak disebut di bagian kalau, dan tidak tertinggal di kesimpulan.”",
+      "Malam itu, setelah pementasan bubar dan gamelan dimasukkan ke peti, Arum duduk di pematang tambak dengan senter ponsel dan menulis semuanya dengan rapi. Di halaman terakhir Bu Warsini meninggalkan satu soal: pelat Sulih juga dipakai ke arah sebaliknya. Dari pakem pernah diturunkan bahwa kalau Sulih lupa dialog, sinden menembang pengisi, lalu ditulis: kalau ada pemain yang lupa dialog, sinden menembang pengisi. Arum menggigit pulpennya. Petunjuk neneknya hanya satu kalimat: gantungkan pelat Sulih di atas pemain yang lupa itu. Menjelang subuh, ketika perahu-perahu pertama mulai keluar dari muara Juwana, ia menemukan jalannya. Bila ada yang lupa, gantungkan pelat Sulih di atasnya; pakem tetap taat; sinden menembang; dan kalimat tentang sinden tidak menyebut Sulih.",
+      "Beberapa hari kemudian, seorang pemimpin grup dari kecamatan lain datang membawa pakemnya sendiri. Katanya, dari pakem itu bisa diturunkan adegan mustahil: seorang pemain yang sekaligus naik dan tidak naik panggung. Bu Warsini bertanya apakah pakem Krida Mina juga bisa. Arum menunjuk pelat adegan mustahil di sudut papan lakon, satu-satunya yang lampunya tak pernah menyala. “Pakem kita sudah dipentaskan puluhan kali, dan setiap malam taat. Kalau pakem kita bisa menurunkan adegan mustahil, pelat itu harus menyala di setiap malam yang taat, termasuk malam-malam yang sudah kita jalani. Pelat itu tak pernah menyala.” Pemimpin grup tamu itu terdiam. Pakemnya sendiri, ternyata, belum pernah sekali pun berhasil dipentaskan sampai selesai.",
+      "Bagus, pemain muda yang ingin menjadi juru naskah tahun depan, menyodorkan catatan yang ia yakini bisa diturunkan: kalau ada pemain yang naik panggung, semua pemain naik panggung. Ia sudah semalaman mencari derivasinya. Arum tidak ikut mencari. Ia menyusun malam kecil di papan lakon dengan dua pemain, satu naik panggung dan satu menunggu di balik layar. Pakem kosong, tak ada yang dilanggar. Lampu catatan Bagus menyala nila. “Kalau catatanmu bisa diturunkan tanpa pakem, lampu ini tak akan pernah nila, di malam mana pun,” kata Arum. “Satu malam kecil cukup. Jangan dicari lagi.” Bagus menatap lampu itu lama, lalu tertawa dan menyobek halaman coretannya. “Berarti mencari itu tidak selalu cara tercepat,” katanya.",
+      "Pementasan terakhir musim itu digelar di sebuah desa dekat ladang tebu, dengan latar Pegunungan Kendeng yang membiru di selatan. Mas Tejo menata semua lampu sejak pukul empat sore, berdasarkan catatan Arum saja, sebelum satu pemain pun datang. Malamnya Adipati diperankan seorang guru SD, Emban oleh seorang pembatik Bakaran yang suaranya merdu, dan Pak Sukar memerankan prajurit yang tidak perlu menembang. Setiap lampu menyala tepat pada waktunya. Di tengah adegan, Bu Warsini memukul keprak, dan semua pemain naik panggung, persis seperti yang tertulis. Pak Sukar, dengan tombak kayunya, mengedipkan mata kepada Mas Tejo dari tepi panggung, dan Mas Tejo membalasnya dengan lampu sorot yang menyapu sebentar ke arahnya.",
+      "Setelah penonton pulang, Mas Tejo duduk di samping Arum di tepi panggung. “Catatanmu tak pernah salah,” katanya. “Tapi apakah semua yang benar tentang malam-malam yang taat bisa kamu turunkan dari pakem?” Arum tertawa. “Itu pertanyaan yang jauh lebih sulit, Mas. Aturanku tak pernah berbohong. Apakah ia tak pernah kehabisan kata, itu soal lain.” Mereka memandang lapangan yang mulai kosong, tikar-tikar yang digulung, dan sisa penonton yang berjalan pulang di bawah lampu jalan. Dari atas panggung, kerumunan itu tadi tampak seperti satu hamparan, dan di hamparan itu kata semua dan kata ada seolah bisa dilihat dengan mata. Arum menutup buku catatannya, dan pelat Sulih yang kosong ia selipkan di antara halaman terakhir."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Sore di balik panggung: Mas Tejo menggantungkan pelat kuningan Adipati di atas pemain yang berbeda-beda, Arum mengarahkan lampu sorot, dan Mbah Kasmo membetulkan tali kendang di sudut.",
+        "quote": "Nama Adipati selalu menunjuk salah satu orang di panggung. Ia tak bisa lolos dari kata semua."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Arum menulis di pematang tambak dekat Juwana pada malam hari, diterangi senter ponsel, dengan pelat Sulih yang kosong di sampingnya dan perahu-perahu nelayan di muara.",
+        "quote": "Pelat ini hanya jujur kalau benar-benar kosong."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Satu malam pementasan: siapa yang hadir, siapa memerankan siapa, siapa bisa nembang",
+        "texConcept": "Struktur orde pertama",
+        "formula": "\\mathfrak{M} = \\langle |\\mathfrak{M}|, c^{\\mathfrak{M}}, N^{\\mathfrak{M}}, \\dots \\rangle",
+        "explanation": "Setiap malam adalah satu struktur: domainnya para pemain, dan setiap simbol diberi arti."
+      },
+      {
+        "storyElement": "Pelat nama peran (Adipati, Patih, Emban) yang digantungkan di atas seorang pemain",
+        "texConcept": "Konstanta dan artinya di struktur",
+        "formula": "a^{\\mathfrak{M}} \\in |\\mathfrak{M}|",
+        "explanation": "Nama peran selalu menunjuk tepat satu pemain malam itu, tetapi pemainnya bisa berbeda dari malam ke malam."
+      },
+      {
+        "storyElement": "Lampu sorot Mas Tejo yang bisa diarahkan ke siapa saja",
+        "texConcept": "Penugasan variabel",
+        "formula": "s(x) \\in |\\mathfrak{M}|",
+        "explanation": "Lampu sorot memberi variabel x seorang pemain; menggeser sorot berarti berpindah ke varian-x."
+      },
+      {
+        "storyElement": "Pakem lakon Bu Warsini",
+        "texConcept": "Himpunan kalimat Γ",
+        "formula": "\\Gamma",
+        "explanation": "Kalimat-kalimat yang harus benar di setiap pementasan yang taat."
+      },
+      {
+        "storyElement": "Malam yang menaati pakem",
+        "texConcept": "Struktur yang memenuhi Γ",
+        "formula": "\\mathfrak{M} \\vDash \\Gamma",
+        "explanation": "Struktur yang membuat setiap anggota Γ benar."
+      },
+      {
+        "storyElement": "Catatan panggung yang ditulis Arum baris demi baris",
+        "texConcept": "Derivasi aksiomatik dari Γ",
+        "formula": "\\varphi_1, \\dots, \\varphi_n",
+        "explanation": "Barisan berhingga yang setiap barisnya punya alasan yang sah."
+      },
+      {
+        "storyElement": "Buku kebiasaan Mbah Kasmo",
+        "texConcept": "Aksioma",
+        "formula": "\\forall x\\, \\psi \\to \\psi(t), \\quad \\psi(t) \\to \\exists x\\, \\psi, \\quad \\dots",
+        "explanation": "Kalimat yang benar di setiap pementasan, dengan pemeran siapa pun."
+      },
+      {
+        "storyElement": "“Kalau semua bisa nembang, pemeran Adipati bisa nembang”",
+        "texConcept": "Kevalidan aksioma kuantor pertama",
+        "formula": "\\mathfrak{M} \\vDash (\\forall x\\, N(x) \\to N(a))\\,[s]",
+        "explanation": "Nama Adipati menunjuk salah satu pemain, jadi tak lolos dari kata semua."
+      },
+      {
+        "storyElement": "Kebiasaan ngawur yang dicoret dengan tinta merah",
+        "texConcept": "Kalimat tak valid yang merusak kesehatan",
+        "formula": "N(a) \\to \\forall x\\, N(x)",
+        "explanation": "Satu aksioma yang tidak valid cukup untuk membuat seluruh sistem tidak sehat."
+      },
+      {
+        "storyElement": "Aturan sambung: kalau ini maka itu; ini; jadi itu",
+        "texConcept": "Modus ponens",
+        "formula": "\\frac{\\psi \\quad \\psi \\to \\varphi}{\\varphi}",
+        "explanation": "Aturan yang tak pernah membuat kesimpulan salah dari dua catatan benar."
+      },
+      {
+        "storyElement": "Memeriksa catatan dari yang paling pendek",
+        "texConcept": "Induksi pada panjang derivasi",
+        "formula": "\\text{hipotesis induksi untuk derivasi yang lebih pendek}",
+        "explanation": "Bukti tidak memeriksa struktur satu per satu, melainkan memeriksa setiap jenis langkah."
+      },
+      {
+        "storyElement": "Pelat Sulih yang kosong, tak pernah disebut di pakem",
+        "texConcept": "Konstanta c dalam aturan QR",
+        "formula": "\\frac{\\chi \\to \\psi(c)}{\\chi \\to \\forall x\\, \\psi(x)}",
+        "explanation": "Konstanta yang tidak muncul di Γ, χ, atau ∀x ψ(x)."
+      },
+      {
+        "storyElement": "Menggantungkan pelat Sulih di atas pemain yang disorot",
+        "texConcept": "Struktur baru dengan arti c dipindah",
+        "formula": "c^{\\mathfrak{M}'} = s(x)",
+        "explanation": "𝔐′ sama dengan 𝔐 kecuali c kini menunjuk anggota yang dipilih penugasan s."
+      },
+      {
+        "storyElement": "Pakem tetap ditaati walau pelat Sulih dipindah",
+        "texConcept": "Ekstensionalitas untuk kalimat",
+        "formula": "c \\notin \\Gamma, \\chi \\;\\Rightarrow\\; \\mathfrak{M}' \\vDash \\Gamma \\cup \\{\\chi\\}",
+        "explanation": "Kalimat yang tidak menyebut c tidak terpengaruh oleh perubahan arti c."
+      },
+      {
+        "storyElement": "Menurunkan pelat lagi; pemain itu tetap di panggung",
+        "texConcept": "Kembali ke 𝔐 dengan ekstensionalitas",
+        "formula": "c \\notin \\psi(x) \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\psi(x)\\,[s]",
+        "explanation": "Karena ψ(x) tak memuat c, kebenarannya di 𝔐′ terbawa kembali ke 𝔐."
+      },
+      {
+        "storyElement": "Pelat adegan mustahil yang tak pernah menyala",
+        "texConcept": "Konstanta ⊥",
+        "formula": "\\mathfrak{M} \\nvDash \\bot",
+        "explanation": "⊥ tidak terpenuhi di struktur mana pun."
+      },
+      {
+        "storyElement": "Pakem yang sudah puluhan kali dipentaskan dengan taat",
+        "texConcept": "Γ terpenuhkan, jadi konsisten",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\Rightarrow \\Gamma \\nvdash \\bot",
+        "explanation": "Teori yang punya model tidak menurunkan ⊥."
+      },
+      {
+        "storyElement": "Malam kecil dua pemain yang menolak catatan Bagus",
+        "texConcept": "Struktur pembantah untuk ketakterturunan",
+        "formula": "\\exists x\\, B(x) \\nvdash \\forall x\\, B(x)",
+        "explanation": "Satu struktur yang memenuhi premis tetapi tidak kesimpulan membuktikan bahwa kesimpulan itu tak terturunkan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Mbok Mentok dan Topi Kosong",
+    "subtitle": "Dongeng ceria tentang hewan-hewan sebuah desa di Pati yang bermain ketoprak pada pesta panen, topi-topi peran yang bisa dipakai siapa saja, seekor ayam jago yang suka menebak, dan topi tanpa hiasan yang ternyata paling jujur",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Topi-Topi Peran",
+        "text": "Selepas panen, hewan-hewan di sebuah desa di Pati membuat pentas ketoprak di bawah pohon asam. Mbok Mentok, bebek tua yang bijak, membawa sekeranjang topi. Ada Topi Raja dari daun kelapa, ada Topi Patih dari kain batik. “Siapa pun yang memakai Topi Raja, dialah Raja,” kata Mbok Mentok. Malam ini Kelinci yang memakainya, besok mungkin Kambing. Lalu Mbok Mentok berkata, “Semua pemain malam ini suka kacang. Jadi yang memakai Topi Raja pasti suka kacang.” Kelinci mengangguk sambil mengunyah.",
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/fabel-1.webp",
+        "parentTip": "Topi peran mirip nama di logika: ia selalu menunjuk satu pemain, tetapi pemainnya bisa berganti. Tanyakan kepada anak: kalau semua temannya suka kacang, apakah teman yang memakai topi raja juga suka kacang?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Tebakan Ayam Jago",
+        "text": "Ayam Jago suka menebak cepat-cepat. Esok malamnya ia melihat Raja suka jagung. “Raja suka jagung, berarti semua suka jagung!” kokoknya. Ia membagikan jagung ke semua pemain. Tapi Kucing Belang mengeong sedih. Ia tidak suka jagung sama sekali, ia suka ikan bandeng. Pentas jadi berantakan karena Kucing merajuk di pojok. Mbok Mentok menggeleng pelan. “Satu teman suka, belum tentu semua suka, Jago.”",
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/fabel-2.webp",
+        "parentTip": "Ayam Jago melompat dari satu teman ke semua teman. Ajak anak mencari contoh: apakah kalau satu temannya suka sayur, semua temannya pasti suka sayur?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Topi Tanpa Hiasan",
+        "text": "Dari dasar keranjang Mbok Mentok mengeluarkan topi yang aneh. Topi itu polos, tanpa hiasan, tanpa nama. “Ini Topi Kosong,” katanya. “Di buku aturan pentas kita, Topi Kosong tidak pernah disebut.” Lalu ia bertanya, “Kalau gong dipukul, apakah semua pemain menari?” Ayam Jago mau menebak lagi, tapi Mbok Mentok mengangkat sayapnya. “Jangan menebak. Kita coba dengan Topi Kosong.”",
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/fabel-3.webp",
+        "parentTip": "Topi Kosong boleh dipakai siapa saja karena aturan tidak membicarakannya. Tanyakan kepada anak: kenapa topi yang tidak disebut di aturan boleh dipindah-pindah tanpa membuat aturan jadi salah?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Semua Mendapat Giliran",
+        "text": "Gong dipukul, dung! Mbok Mentok memakaikan Topi Kosong kepada Kelinci. Kelinci menari. Lalu Topi Kosong dipindah ke Kambing. Kambing menari. Lalu ke Kucing Belang, lalu ke Ayam Jago sendiri. Siapa pun yang memakai Topi Kosong ikut menari saat gong berbunyi. “Topi ini bisa dipakai siapa saja,” kata Mbok Mentok, “dan siapa saja yang memakainya menari. Berarti semua pemain menari!” Ayam Jago terdiam, lalu ikut berputar-putar.",
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/fabel-4.webp",
+        "parentTip": "Karena Topi Kosong bisa jatuh ke siapa saja, apa yang berlaku untuk pemakainya berlaku untuk semua. Ajak anak bermain: pakaikan topi kepada setiap anggota keluarga bergantian saat lagu diputar."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Topi yang Tak Pernah Dipakai",
+        "text": "Di keranjang masih ada satu topi lagi, Topi Mustahil. Topi itu untuk pemain yang menari dan tidak menari sekaligus. Tidak ada yang pernah memakainya, sebab hal seperti itu tidak bisa terjadi. “Buku aturan kita sudah dipakai untuk pentas sungguhan,” kata Mbok Mentok, “jadi aturannya tidak akan pernah menyuruh kita memakai Topi Mustahil.” Malam itu pentas selesai dengan riang. Semua pemain makan kacang bersama, dan Kucing Belang mendapat bandeng.",
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/fabel-5.webp",
+        "parentTip": "Aturan yang sudah terbukti bisa dijalankan tidak mungkin meminta hal yang mustahil. Tanyakan kepada anak: bisakah seseorang menari dan tidak menari pada saat yang sama?"
+      }
+    ],
+    "moral": "Jangan menebak dari satu teman untuk semua teman. Kalau kita ingin tahu sesuatu tentang semua, cobalah pada siapa saja tanpa memilih-milih, dan aturan yang jujur akan selalu membawa kita pada hal yang benar."
+  },
+  "poem": {
+    "title": "Syair Pelat Sulih",
+    "subtitle": "Sepuluh bait syair tentang panggung ketoprak yang pemerannya berganti setiap malam, kebiasaan yang benar di setiap pementasan, nama kosong yang boleh dipakai siapa saja, dan kebenaran yang terjaga dari pakem sampai catatan terakhir, dari desa-desa di Pati",
+    "image": "/images/kesehatan-aksiomatik-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Di Pati panen sudah dituai,",
+          "Sedekah bumi digelar ramai,",
+          "Panggung ketoprak berdiri landai,",
+          "Pemerannya berganti tak kunjung usai."
+        ]
+      },
+      {
+        "lines": [
+          "Malam ini Adipati seorang petani,",
+          "Esok seorang guru, lusa nelayan di sini,",
+          "Peran itu tetap, pemainnya berganti,",
+          "Nama menunjuk siapa saja yang hadir nanti."
+        ]
+      },
+      {
+        "lines": [
+          "Catatan disusun dari pakem tertulis,",
+          "Satu demi satu, baris demi baris,",
+          "Tak boleh ada yang meleset tipis,",
+          "Di malam mana pun lakon dimainkan habis."
+        ]
+      },
+      {
+        "lines": [
+          "Kebiasaan lama benar di semua panggung,",
+          "Bila semua menembang, Adipati pun bersenandung,",
+          "Siapa pun pemerannya tak bisa luput terhitung,",
+          "Sebab nama peran pada pemain selalu bergantung."
+        ]
+      },
+      {
+        "lines": [
+          "Ada kebiasaan ditulis tergesa,",
+          "Satu bisa menembang, dikira semua bisa,",
+          "Tinta merah mencoretnya dengan terasa,",
+          "Satu yang ngawur merusak semua yang ada."
+        ]
+      },
+      {
+        "lines": [
+          "Dua catatan benar disambung rapi,",
+          "Kalau ini maka itu, ini terjadi,",
+          "Itu pun benar tak usah dicari,",
+          "Sambungan yang jujur tak pernah mencurangi."
+        ]
+      },
+      {
+        "lines": [
+          "Pelat Sulih kosong tiada berukir,",
+          "Tak disebut pakem, tak masuk syair,",
+          "Digantung pada siapa pun yang hadir,",
+          "Pakem tetap taat dari awal sampai akhir."
+        ]
+      },
+      {
+        "lines": [
+          "Pelat diturunkan, pemain tetap berdiri,",
+          "Kalimat tentangnya tak menyebut nama tadi,",
+          "Yang disorot dipilih sembarang, tanpa pilih kasih lagi,",
+          "Maka semua naik panggung, terbukti pasti."
+        ]
+      },
+      {
+        "lines": [
+          "Di sudut papan ada lampu tak menyala,",
+          "Adegan mustahil tak pernah ada,",
+          "Pakem yang dipentaskan tak membawa cela,",
+          "Yang punya pementasan pasti tak berdusta."
+        ]
+      },
+      {
+        "lines": [
+          "Yang terturunkan benar di setiap malam,",
+          "Bagi setiap panggung yang taat pada pakem yang digenggam,",
+          "Kesehatan namanya, janji yang dalam,",
+          "Dari Pati ia mengalir sampai ke Kendeng yang kelam."
+        ]
+      }
+    ],
+    "literaryNote": "Syair adalah bentuk puisi lama Melayu yang tiap baitnya empat baris dan bersajak a-a-a-a, dan keempat barisnya sama-sama membawa isi, tidak seperti pantun yang memakai sampiran. Bentuk ini cocok untuk bercerita runtut, seperti dalang atau pemimpin ketoprak yang membuka lakon. Bait-baitnya mengikuti urutan bukti: musim sedekah bumi dan pemeran yang berganti; nama peran yang menunjuk pemain, yaitu konstanta yang diberi arti di sebuah struktur; derivasi yang disusun baris demi baris; aksioma kuantor $\\forall x\\, \\varphi \\to \\varphi(t)$ yang benar di setiap struktur; kalimat serakah $N(a) \\to \\forall x\\, N(x)$ yang tidak valid; modus ponens; aturan QR dengan konstanta $c$ yang tak disebut di $\\Gamma$; langkah kembali dari $\\mathfrak{M}'$ ke $\\mathfrak{M}$ dengan ekstensionalitas; $\\bot$ yang tak pernah terpenuhi sehingga teori yang punya model konsisten; dan teorema kesehatan $\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$ sebagai penutup. Beberapa bait melonggarkan sajaknya sedikit, seperti syair yang dinyanyikan di panggung rakyat."
+  },
+  "verse": {
+    "surahTitle": "Nama yang Kosong",
+    "subtitle": "Sembilan ayat alegoris tentang peran yang lebih tua daripada pemainnya, kebiasaan yang benar di setiap panggung, nama kosong yang dipinjamkan kepada siapa saja, dan kemustahilan yang tak pernah dijangkau oleh jalan yang lurus",
+    "invocation": "Dengan ketelitian seorang juru naskah yang menulis untuk malam-malam yang belum terjadi, dan kerendahan hati seorang penata lampu yang tak mau menebak siapa yang akan datang.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah orang yang menurunkan catatan dari pakem. Ia hanya memeriksa bentuk tulisannya, dan tidak pernah menengok panggung.",
+        "gloss": "Derivasi aksiomatik adalah urusan sintaksis: setiap baris diperiksa bentuknya, tanpa membuka satu struktur pun."
+      },
+      {
+        "number": 2,
+        "text": "Maka mintalah kepadanya satu jaminan: bahwa catatannya benar di setiap malam yang menaati pakem, siapa pun yang naik panggung.",
+        "gloss": "Kesehatan: bila Γ ⊢ φ, maka φ benar di setiap struktur yang memenuhi Γ."
+      },
+      {
+        "number": 3,
+        "text": "Ketahuilah, nama peran selalu jatuh kepada salah satu yang hadir. Maka apa yang benar bagi semua yang hadir, benar pula bagi pemilik nama itu.",
+        "gloss": "Aksioma ∀x φ → φ(t) valid, sebab setiap term tertutup bernilai salah satu anggota domain."
+      },
+      {
+        "number": 4,
+        "text": "Dan janganlah melompat dari satu nama kepada semua yang hadir, sebab satu yang bersuara merdu tidak menjadikan semua penembang.",
+        "gloss": "Kalimat seperti N(a) → ∀x N(x) tidak valid; aksioma semacam itu akan merusak kesehatan."
+      },
+      {
+        "number": 5,
+        "text": "Dua catatan yang benar, bila disambung dengan jujur, tidak melahirkan yang dusta.",
+        "gloss": "Modus ponens menjaga kebenaran di setiap struktur."
+      },
+      {
+        "number": 6,
+        "text": "Ambillah sebuah nama yang tak pernah disebut, lalu pinjamkan kepada siapa saja. Yang tak disebut tidak akan terganggu oleh pinjaman itu.",
+        "gloss": "Kasus QR: arti konstanta c dipindah ke s(x); karena c tidak muncul di Γ dan χ, keduanya tetap benar di 𝔐′."
+      },
+      {
+        "number": 7,
+        "text": "Lalu kembalikanlah nama itu. Apa yang telah kau saksikan pada yang memakainya tetap tinggal padanya, sebab kesaksianmu tidak menyebut nama itu.",
+        "gloss": "Karena c tidak muncul di ψ(x), kebenaran ψ(x) di 𝔐′ terbawa kembali ke 𝔐; karena s sembarang, ∀x ψ(x) benar."
+      },
+      {
+        "number": 8,
+        "text": "Pakem yang pernah sungguh dimainkan tidak akan menuntun kepada yang mustahil, sebab yang mustahil tak pernah terjadi di malam mana pun.",
+        "gloss": "Bila Γ terpenuhkan, maka Γ konsisten: ⊥ tidak terpenuhi di struktur mana pun."
+      },
+      {
+        "number": 9,
+        "text": "Dan bila engkau ragu apakah sesuatu dapat diturunkan, cukuplah satu malam yang taat tempat ia gagal. Satu kesaksian yang jujur lebih kuat daripada seribu pencarian.",
+        "gloss": "Satu struktur yang memenuhi Γ tetapi tidak φ membuktikan Γ ⊬ φ."
+      }
+    ],
+    "closingReflection": "Kita sering ingin tahu sesuatu tentang semua orang, padahal kita hanya pernah bertemu beberapa. Ada godaan untuk menebak dari satu wajah yang kita kenal. Ada cara yang lebih jujur: memikirkan seseorang tanpa memilih, tanpa memberinya sifat yang sudah kita duga, lalu melihat apa yang pasti berlaku baginya. Barangkali begitu pula keadilan dalam berpikir: tidak membedakan sebelum ada alasan, dan tidak menyamakan sebelum ada bukti."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Satu Nama Mewakili Semua?",
+    "setting": "Di balik panggung ketoprak di lapangan sebuah desa di Pati, pada malam sedekah bumi, ketika para pemain berias di depan cermin kecil, gamelan sedang ditata, dan papan lakon dari jati berdiri di sisi panggung dengan pelat-pelat kuningan nama peran, satu pelat kosong bernama Sulih, dan satu pelat adegan mustahil yang lampunya tak pernah menyala",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, Mas Tejo menuntut agar setiap catatan panggung benar di setiap malam yang menaati pakem. Bila yang kita bicarakan derivasi aksiomatik orde pertama, tuntutan itu disebut kesehatan. Apa yang sebenarnya dijanjikan oleh sistem yang sehat?",
+        "choices": [
+          {
+            "label": "Bila Γ ⊢ φ, maka φ benar di setiap struktur yang memenuhi Γ.",
+            "nextId": "t2",
+            "insight": "Tepat. Itulah teorema kesehatan, $\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$. Di orde pertama, yang diukur adalah struktur, bukan lagi valuasi."
+          },
+          {
+            "label": "Bila φ benar di setiap struktur yang memenuhi Γ, maka Γ ⊢ φ.",
+            "nextId": "t2",
+            "insight": "Itu arah sebaliknya, kelengkapan. Kesehatan hanya melarang menurunkan terlalu banyak; sistem yang tak menurunkan apa pun pun sehat."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Di logika proposisional, kita memeriksa bahwa setiap aksioma benar dengan tabel kebenaran. Mengapa cara itu tidak cukup untuk aksioma $\\forall x\\, \\varphi \\to \\varphi(t)$?",
+        "choices": [
+          {
+            "label": "Karena kebenarannya bergantung pada domain dan arti t, dan struktur bisa berdomain besar, bahkan tak berhingga.",
+            "nextId": "t3",
+            "insight": "Benar. Tabel kebenaran hanya melihat benar-salahnya bagian-bagian. Aksioma kuantor membicarakan semua anggota domain sekaligus, jadi kita harus bernalar dari definisi keterpenuhan."
+          },
+          {
+            "label": "Karena tabelnya terlalu panjang untuk ditulis.",
+            "nextId": "t3",
+            "insight": "Masalahnya bukan panjang. Dipandang sebagai formula proposisional, $\\forall x\\, \\varphi \\to \\varphi(t)$ hanyalah $p \\to q$, dan tabel kebenaran akan menganggapnya tidak valid. Kevalidannya baru terlihat bila kita membuka arti kuantornya."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Misalkan $\\mathfrak{M} \\vDash \\forall x\\, \\varphi\\,[s]$. Ke mana engkau mengarahkan lampu sorot $x$ untuk menunjukkan $\\mathfrak{M} \\vDash \\varphi(t)\\,[s]$?",
+        "choices": [
+          {
+            "label": "Ke anggota yang menjadi arti t, yaitu Val(t) di 𝔐 dengan s. Lalu Proposisi Substitusi menerjemahkannya kembali.",
+            "nextId": "t4",
+            "insight": "Tepat. Varian-$x$ $s'$ dengan $s'(x) = \\mathrm{Val}^{\\mathfrak{M}}_s(t)$ memenuhi $\\varphi$, dan Proposisi Substitusi memberi $\\mathfrak{M} \\vDash \\varphi[t/x]\\,[s]$."
+          },
+          {
+            "label": "Ke sembarang anggota domain, lalu berharap ia sama dengan arti t.",
+            "nextId": "t4",
+            "insight": "Tidak perlu berharap. Klausa $\\forall$ menjamin setiap varian-$x$ memenuhi $\\varphi$, jadi kita boleh memilih varian yang tepat: yang memberi $x$ arti $t$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bu Warsini mencoret kebiasaan “kalau pemeran Adipati bisa nembang, semua pemain bisa nembang”. Bagaimana engkau meyakinkan seseorang bahwa $N(a) \\to \\forall x\\, N(x)$ tidak valid?",
+        "choices": [
+          {
+            "label": "Dengan satu struktur: dua pemain, hanya pemeran Adipati yang bisa nembang.",
+            "nextId": "t5",
+            "insight": "Benar. Di struktur itu $N(a)$ benar tetapi $\\forall x\\, N(x)$ salah. Satu struktur pembantah cukup untuk menolak sebuah kalimat sebagai aksioma."
+          },
+          {
+            "label": "Dengan mencoba menurunkannya dan gagal.",
+            "nextId": "t5",
+            "insight": "Kegagalan mencari tidak membuktikan apa-apa; mungkin kita kurang cerdik. Struktur pembantah memberi bukti yang tuntas."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Teorema kesehatan dibuktikan dengan induksi pada panjang derivasi. Kasus apa saja yang harus kita periksa untuk langkah terakhir?",
+        "choices": [
+          {
+            "label": "Tiga: tidak ada aturan (aksioma atau anggota Γ), modus ponens, dan QR.",
+            "nextId": "t6",
+            "insight": "Tepat. Kasus QR yang baru di orde pertama; dua kasus lainnya hampir sama dengan versi proposisional."
+          },
+          {
+            "label": "Dua: aksioma dan modus ponens.",
+            "nextId": "t6",
+            "insight": "Itu cukup untuk logika proposisional. Di orde pertama ada aturan kedua, QR, dan justru kasus itulah yang paling sulit. Jangan lupa pula anggota $\\Gamma$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Kasus modus ponens: hipotesis induksi memberi $\\Gamma \\vDash \\psi$ dan $\\Gamma \\vDash \\psi \\to \\varphi$. Apakah ada yang berbeda dari versi proposisional?",
+        "choices": [
+          {
+            "label": "Tidak. Setiap struktur yang memenuhi Γ memenuhi ψ dan ψ → φ, jadi memenuhi φ.",
+            "nextId": "t7",
+            "insight": "Benar. Naskah membenarkannya dengan Teorema Deduksi Semantik; yang berganti hanya valuasi menjadi struktur."
+          },
+          {
+            "label": "Ya, kita perlu memeriksa setiap penugasan s secara terpisah.",
+            "nextId": "t7",
+            "insight": "Untuk kalimat, kebenaran di sebuah struktur tidak bergantung pada penugasan, dan derivasi di sini terdiri atas kalimat. Jadi tak ada pekerjaan tambahan."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Kini kasus yang sulit. Dari $\\chi \\to \\psi(c)$ diturunkan $\\chi \\to \\forall x\\, \\psi(x)$. Mas Tejo curiga: dari satu nama, kok jadi semua? Apa jawabanmu?",
+        "choices": [
+          {
+            "label": "Bentuknya memang tidak valid sendirian; yang membuatnya aman adalah syarat bahwa c tidak disebut di Γ, χ, atau ∀x ψ(x).",
+            "nextId": "t8",
+            "insight": "Tepat. $\\psi(c) \\to \\forall x\\, \\psi(x)$ tidak valid. QR aman karena $c$ adalah nama segar, dan bukti kesehatan memanfaatkan kesegaran itu."
+          },
+          {
+            "label": "Karena c adalah nama khusus yang menunjuk semua anggota sekaligus.",
+            "nextId": "t8",
+            "insight": "Sebuah konstanta selalu menunjuk tepat satu anggota. Rahasianya bukan bahwa $c$ menunjuk semua, melainkan bahwa $c$ boleh dibuat menunjuk siapa saja tanpa mengganggu premis."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Ambil $\\mathfrak{M} \\vDash \\Gamma \\cup \\{\\chi\\}$ dan penugasan sembarang $s$. Naskah membentuk struktur $\\mathfrak{M}'$. Apa bedanya dengan $\\mathfrak{M}$, dan mengapa $\\mathfrak{M}'$ masih memenuhi $\\Gamma \\cup \\{\\chi\\}$?",
+        "choices": [
+          {
+            "label": "𝔐′ sama dengan 𝔐 kecuali c menunjuk s(x). Karena c tidak muncul di Γ dan χ, ekstensionalitas menjaga kebenaran keduanya.",
+            "nextId": "t9",
+            "insight": "Benar. Inilah pelat Sulih yang digantungkan di atas pemain yang disorot. Pakem tak menyebut Sulih, jadi pakem tetap ditaati."
+          },
+          {
+            "label": "𝔐′ punya domain yang lebih besar, dengan satu anggota baru untuk c.",
+            "nextId": "t9",
+            "insight": "Domainnya tidak berubah. Yang berubah hanya arti $c$: $c^{\\mathfrak{M}'} = s(x)$, anggota yang sudah ada di $|\\mathfrak{M}|$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Dari $\\Gamma \\cup \\{\\chi\\} \\vDash \\psi(c)$ kita tahu $\\mathfrak{M}' \\vDash \\psi(c)$. Bagaimana kita sampai ke $\\mathfrak{M} \\vDash \\psi(x)\\,[s]$?",
+        "choices": [
+          {
+            "label": "Proposisi Substitusi memberi 𝔐′ ⊨ ψ(x)[s], sebab c bernilai s(x) di 𝔐′. Lalu, karena c tidak muncul di ψ(x), ekstensionalitas membawanya ke 𝔐.",
+            "nextId": "t10",
+            "insight": "Tepat. Pelat diturunkan, pemainnya tetap di panggung. Karena $s$ sembarang, $\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)$."
+          },
+          {
+            "label": "Langsung, karena 𝔐 dan 𝔐′ adalah struktur yang sama.",
+            "nextId": "t10",
+            "insight": "Keduanya berbeda pada arti $c$. Kita boleh berpindah karena $\\psi(x)$ tidak memuat $c$; tanpa syarat itu, perpindahannya bisa gagal."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Andaikan pakem menyebut Sulih, misalnya $\\Gamma = \\{B(c)\\}$. Apa yang salah bila QR tetap dipakai?",
+        "choices": [
+          {
+            "label": "Memindah arti c bisa membuat B(c) salah di 𝔐′, jadi 𝔐′ tak lagi memenuhi Γ, dan buktinya runtuh. Memang ada struktur pembantah.",
+            "nextId": "t11",
+            "insight": "Benar. Dari $\\{B(c)\\}$ kita bisa menurunkan $K(w) \\to B(c)$, tetapi $K(w) \\to \\forall x\\, B(x)$ dibantah oleh struktur dua anggota dengan hanya $c$ yang naik panggung."
+          },
+          {
+            "label": "Tidak ada yang salah; QR selalu boleh dipakai.",
+            "nextId": "t11",
+            "insight": "Syarat QR bukan hiasan. Tanpa $c \\notin \\Gamma$, sistemnya akan menurunkan kalimat yang salah di sebuah model $\\Gamma$, dan kesehatan gagal."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Teorema sudah terbukti. Mengapa sebuah teori yang punya model pasti konsisten?",
+        "choices": [
+          {
+            "label": "Bila Γ ⊢ ⊥, kesehatan memaksa setiap model Γ memenuhi ⊥. Tak ada struktur yang memenuhi ⊥, jadi Γ tak punya model.",
+            "nextId": "t12",
+            "insight": "Tepat, dan itu bukti naskah dengan kontraposisi. Pakem yang pernah dipentaskan dengan taat tak mungkin menurunkan adegan mustahil."
+          },
+          {
+            "label": "Karena model selalu memuat semua kalimat yang terturunkan.",
+            "nextId": "t12",
+            "insight": "Itu hanya separuhnya. Kuncinya ada pada $\\bot$: ia tak terpenuhi di struktur mana pun, jadi ia tak bisa terturunkan dari himpunan yang punya model."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang separuh jembatan antara bentuk dan kebenaran di orde pertama. Aksioma penghubung valid karena klausanya meniru tabel kebenaran; aksioma kuantor valid karena setiap term menunjuk salah satu anggota domain; modus ponens menjaga kebenaran; dan QR aman karena arti sebuah nama segar boleh dipindah ke anggota mana saja tanpa mengganggu premis. Dengan induksi pada panjang derivasi, semuanya memberi teorema kesehatan: bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$. Dari sana mengalir dua akibat: setiap teorema valid, dan setiap teori yang punya model konsisten. Dan engkau mendapat alat baru: untuk menolak sebuah klaim keterturunan, cukup satu struktur. Separuh jembatan yang lain menunggu di bab Kelengkapan. Malam ini, bila pelat Sulih digantungkan di atas siapa pun, ingatlah bahwa kekuatannya ada di kekosongannya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Arum · Juru Naskah Ketoprak",
+    "authorHandle": "@arum_kridamina",
+    "authorBio": "Kelas dua belas SMA di Pati. Juru naskah Ketoprak Krida Mina, grup keliling dari pinggiran Juwana. Suka bukti yang bisa dibawa ke balik panggung, dan kacang rebus.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Musim lalu catatan panggungku bikin Pak Sukar, nelayan yang suaranya cuma cocok buat manggil perahu, disuruh nembang sendirian. Mas Tejo penata lampu langsung minta jaminan: catatanku harus benar SIAPA PUN pemainnya. Ternyata itu persis TEOREMA KESEHATAN untuk derivasi aksiomatik orde pertama. Utas:",
+        "likes": "804",
+        "reposts": "211"
+      },
+      {
+        "index": 2,
+        "text": "1/ Tiap malam pementasan itu satu STRUKTUR. Domainnya = pemain yang datang. Nama peran (Adipati, Patih, Emban) = konstanta, artinya pemain yang memerankannya malam itu. ‘Bisa nembang’ = predikat. Pakem = Γ. Malam yang taat pakem = struktur yang memenuhi Γ.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+        "likes": "466",
+        "reposts": "97",
+        "reply": {
+          "handle": "@tejo_kuningan",
+          "displayName": "Mas Tejo",
+          "time": "4 jam lalu",
+          "text": "Intinya saya bisa pasang lampu jam 4 sore tanpa nunggu orangnya datang. Itu saja yang saya minta."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Langkah pertama: aksioma harus benar di SETIAP struktur. Contoh ∀x N(x) → N(a): kalau semua bisa nembang, pemeran Adipati bisa nembang. Kenapa? Arahkan lampu sorot x ke pemeran Adipati. Nama selalu nunjuk salah satu pemain, jadi nggak bisa lolos dari kata ‘semua’. Tabel kebenaran nggak cukup di sini.",
+        "formula": "\\mathfrak{M} \\vDash \\forall x\\, \\varphi\\,[s] \\Rightarrow \\mathfrak{M} \\vDash \\varphi(t)\\,[s]",
+        "likes": "389",
+        "reposts": "80"
+      },
+      {
+        "index": 4,
+        "text": "3/ Modus ponens aman kayak biasa: dua catatan benar disambung, hasilnya benar. Buktinya induksi: cek catatan dari yang paling pendek. Sampai sini sama kayak versi proposisional. Yang bikin pusing itu aturan QR.",
+        "likes": "302",
+        "reposts": "54"
+      },
+      {
+        "index": 5,
+        "text": "4/ QR: dari ‘kalau keprak dipukul, SULIH naik panggung’ boleh nulis ‘kalau keprak dipukul, SEMUA pemain naik panggung’. Sulih = pelat kosong yang nggak pernah disebut di pakem. Kelihatannya kayak lompat dari satu ke semua, kan? Tapi triknya: pelat Sulih boleh digantung di atas SIAPA SAJA.",
+        "formula": "\\frac{\\chi \\to \\psi(c)}{\\chi \\to \\forall x\\, \\psi(x)}",
+        "likes": "531",
+        "reposts": "126",
+        "reply": {
+          "handle": "@bagus_prajurit",
+          "displayName": "Bagus",
+          "time": "4 jam lalu",
+          "text": "Jadi bukan karena Sulih itu semua orang, tapi karena Sulih bisa jadi siapa aja?",
+          "nestedReply": {
+            "handle": "@arum_kridamina",
+            "displayName": "Arum",
+            "time": "4 jam lalu",
+            "text": "Persis. Satu nama, tapi boleh dipinjamkan ke siapa pun tanpa bikin pakem dilanggar."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Buktinya: ambil malam taat 𝔐, sorot pemain mana aja (itu s(x)). Bikin malam baru 𝔐′, sama persis cuma pelat Sulih digantung di atas pemain itu. Pakem & ‘keprak dipukul’ nggak nyebut Sulih, jadi tetap benar. Berarti Sulih (= pemain itu) naik panggung. Turunin pelatnya: ‘ia naik panggung’ nggak nyebut Sulih, jadi tetap benar. Pemainnya sembarang ⇒ semua naik.",
+        "formula": "c^{\\mathfrak{M}'} = s(x)",
+        "likes": "612",
+        "reposts": "150"
+      },
+      {
+        "index": 7,
+        "text": "6/ Syaratnya penting banget: Sulih nggak boleh disebut di pakem, di bagian ‘kalau’, dan nggak boleh ketinggalan di kesimpulan. Kalau pakem bilang ‘Sulih naik panggung’, pelatnya nggak bisa dipindah sembarangan. Aku tunjukin ke Mas Tejo pakai malam kecil dua pemain: lampunya langsung nila.",
+        "likes": "277",
+        "reposts": "49"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus: pakem yang pernah sukses dipentaskan PASTI konsisten. Kalau bisa nurunin adegan mustahil (⊥), adegan itu harus terjadi di tiap malam taat, padahal nggak mungkin. Dan buat nolak klaim ‘ini bisa diturunkan’, cukup SATU malam kecil yang bikin klaimnya salah. Kesehatan = catatan nggak pernah bohong. Kelengkapan beda cerita. Selesai, mau bantu gulung tikar dulu.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\Rightarrow \\Gamma \\nvdash \\bot",
+        "likes": "698",
+        "reposts": "173",
+        "reply": {
+          "handle": "@warsini_bakaran",
+          "displayName": "Bu Warsini",
+          "time": "3 jam lalu",
+          "text": "Latihan kasus ∃-nya sudah dikerjakan belum, Nduk?"
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari panggung ketoprak di Pati.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Sistem yang sehat boleh diam, tetapi tak boleh berdusta di panggung mana pun.",
+        "resonance": "Kesehatan hanya melarang menurunkan yang tidak berlaku. Di orde pertama, “tidak berlaku” berarti gagal di salah satu struktur yang memenuhi $\\Gamma$."
+      },
+      {
+        "number": "02",
+        "text": "Nama selalu jatuh kepada salah satu yang hadir; karena itu ia tak bisa lolos dari kata semua.",
+        "resonance": "Aksioma $\\forall x\\, \\varphi \\to \\varphi(t)$ valid karena arti $t$ selalu anggota domain."
+      },
+      {
+        "number": "03",
+        "text": "Satu suara yang merdu tidak menjadikan seluruh panggung penembang.",
+        "resonance": "$N(a) \\to \\forall x\\, N(x)$ tidak valid; satu struktur dua anggota membantahnya."
+      },
+      {
+        "number": "04",
+        "text": "Kekuatan sebuah nama kosong ada pada kekosongannya.",
+        "resonance": "Aturan QR aman justru karena $c$ tidak disebut di $\\Gamma$, $\\chi$, atau kesimpulan; arti $c$ boleh dipindah ke anggota mana saja."
+      },
+      {
+        "number": "05",
+        "text": "Pinjamkan nama kepada siapa saja, lalu ambil kembali: yang kau saksikan tetap tinggal.",
+        "resonance": "Bukti kasus QR: berpindah ke $\\mathfrak{M}'$ dengan $c^{\\mathfrak{M}'} = s(x)$, lalu kembali ke $\\mathfrak{M}$ dengan ekstensionalitas."
+      },
+      {
+        "number": "06",
+        "text": "Jangan periksa setiap malam; periksa caramu menulis.",
+        "resonance": "Induksi pada panjang derivasi menggantikan pemeriksaan tak berhingga banyak struktur dengan pemeriksaan tiga jenis langkah."
+      },
+      {
+        "number": "07",
+        "text": "Lakon yang pernah dimainkan tak mungkin mustahil.",
+        "resonance": "Bila Γ terpenuhkan, maka Γ konsisten: setiap teori yang punya model tidak menurunkan ⊥."
+      },
+      {
+        "number": "08",
+        "text": "Satu malam yang jujur lebih meyakinkan daripada seribu malam mencari.",
+        "resonance": "Untuk menunjukkan Γ ⊬ φ, cukup satu struktur yang memenuhi Γ tetapi tidak φ."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Lampu yang Dipasang Sebelum Orangnya Datang",
+    "subtitle": "Catatan batin seorang perajin kuningan yang menata lampu ketoprak, dari malam ketika Pak Sukar disuruh menembang sampai sore ketika ia memasang semua lampu tanpa menunggu siapa pun, pada musim sedekah bumi di Pati",
+    "paragraphs": [
+      "Pukul empat sore dan lapangan masih kosong, hanya bau tanah yang baru disiram dan anak-anak yang bermain bola di dekat tambak, dan aku berdiri di tangga bambu dengan obeng di mulut, menghitung lampu, dua belas, tiga belas, dan dulu aku selalu menunggu, menunggu sampai magrib, sampai pemain datang satu-satu dengan motor dan sarung dan bau solar dari perahu, baru aku tahu siapa Adipati, siapa Emban, siapa yang suaranya bisa diangkat lampu sorot dan siapa yang lebih baik dibiarkan dalam gelap, dan musim lalu aku tidak menunggu, aku percaya catatan, dan Pak Sukar berdiri di bawah sorotku seperti ikan yang tersesat di sawah, dan penonton tertawa, dan aku yang memasang lampunya, aku, bukan catatannya, begitu rasaku waktu itu, malu yang menempel di tangan seperti karat di kuningan yang tak pernah dipoles.",
+      "Lalu anak itu, cucu Bu Warsini, datang dengan pelat yang kubuat sendiri, pelat polos yang dulu kubiarkan kosong karena aku kehabisan waktu mengukir, dan ia menggantungnya di atas kepala orang-orang yang sedang berias, satu, lalu yang lain, lalu yang lain lagi, dan bertanya apakah pakem dilanggar, dan aku menjawab tidak, tidak, tidak, sampai aku sendiri mendengar betapa sederhananya, pakem tidak pernah menyebut pelat itu, jadi pelat itu bebas, seperti cetakan pasir yang belum dituangi, bisa menjadi apa saja, dan apa pun yang benar bagi yang memakainya tetap benar setelah pelatnya diambil, karena yang benar itu tidak menyebut namanya, dan aku memegang pelat itu lama sekali, dingin, ringan, dan aku bilang kekuatannya ada di kekosongannya, dan anak itu menulisnya di pinggir halaman seperti aku baru saja mengatakan sesuatu yang pintar.",
+      "Sore ini aku memasang semua lampu tanpa melihat siapa pun, lampu sorot untuk tembang keputren, lampu biru untuk adegan malam, lampu kuning untuk saat keprak dipukul dan semua pemain naik, semua, siapa pun mereka nanti, guru atau nelayan atau pembatik dari Bakaran, dan tanganku tidak gemetar, sebab catatan itu bukan lagi tebakan, ia diturunkan dengan cara yang tidak bisa berbohong, dan di sudut papan lakon ada satu lampu yang tak pernah kunyalakan, lampu adegan mustahil, dan untuk pertama kalinya aku tidak melihatnya sebagai lampu yang rusak tetapi sebagai lampu yang menjaga, lampu yang membuktikan bahwa lakon kita bisa dimainkan, dan nanti malam Pak Sukar akan berdiri dengan tombak kayu di tepi panggung, diam, gagah, dan aku akan menyapukan sorot sebentar ke arahnya, hanya sebentar, supaya ia tahu aku tidak lupa."
+    ]
+  },
+  "song": {
+    "title": "Sapa Wae Sing Dadi Sulih",
+    "artist": "Campursari Krida Mina",
+    "album": "Almanak Derivasi Aksiomatik Orde Pertama · Lagu Kedua Belas",
+    "tempo": "84 BPM · Irama campursari",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/kesehatan-aksiomatik-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di lapangan desa panggung berdiri,",
+          "Malam ini siapa yang datang ke sini,",
+          "Adipati petani, Emban penembang,",
+          "Peran tetap, pemainnya berganti datang."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Sapa wae sing dadi Sulih, siapa saja yang jadi Sulih,",
+          "Pakem tak pernah menyebut, pakem tetap bersih,",
+          "Gantung pelatnya di atas siapa pun yang hadir,",
+          "Yang benar baginya benar bagi semua sampai akhir."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kalau semua bisa menembang merdu,",
+          "Adipati pun menembang, tak usah ragu,",
+          "Nama selalu jatuh pada yang ada,",
+          "Tak bisa lolos dari kata semua."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua catatan benar disambung pelan,",
+          "Hasilnya benar di setiap pementasan,",
+          "Dari yang pendek sampai yang panjang,",
+          "Tak satu pun langkah membuat timpang."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ada lampu di sudut tak pernah menyala,",
+          "Adegan mustahil tak pernah ada,",
+          "Pakem yang pernah dimainkan sungguh,",
+          "Tak akan menuntun ke sana, tak akan runtuh."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": [
+          "Sapa wae sing dadi Sulih, catatan tak pernah dusta,",
+          "Di setiap malam yang taat, di desa mana saja."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai campursari, perpaduan gamelan Jawa dengan keyboard, gitar, dan kendang yang akrab di hajatan dan sedekah bumi di pesisir utara Jawa Tengah. Judulnya berbahasa Jawa, artinya “siapa saja yang menjadi Sulih”. Bait 1 dibuka dengan bonang dan saron yang bersahutan pelan, seperti gamelan yang baru ditata di sisi panggung. Reff dinyanyikan bersama, dengan kendang yang menghentak pada kata “siapa saja”, dan pada setiap pengulangannya keyboard memindahkan melodi ke register yang berbeda, seperti pelat Sulih yang berpindah dari satu pemain ke pemain lain tanpa mengubah lagunya. Bait 2 dan Bait 3 dibawakan sinden dengan cengkok yang lembut. Bridge berpindah ke nada minor sesaat, dengan gong yang ditahan lama seperti lampu yang tak pernah menyala, lalu kembali ke mayor. Outro ditutup keprak tiga kali, tanda adegan berganti, dan gong terakhir yang bergaung sampai tikar-tikar digulung."
+  },
+  "guidedImagery": {
+    "title": "Di Balik Panggung Ketoprak",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan ke sebuah lapangan desa di Pati pada malam sedekah bumi, masuk ke balik panggung ketoprak, dan merasakan bagaimana sebuah nama yang kosong bisa membawa kebenaran tentang semua orang di panggung.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Lapangan pada Malam Panen",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu duduk di atas tikar pandan di lapangan desa. Udara malam membawa bau kacang rebus, bandeng asap, dan tanah yang baru disiram. Di depanmu berdiri panggung dari bambu dan papan jati, berlatar kain batik. Gamelan mulai ditabuh pelan. Di sekelilingmu ratusan orang duduk berdesakan, dan dari tempatmu mereka tampak seperti satu hamparan yang hidup.",
+        "sensoryCue": "Rasakan tekstur tikar di telapak tanganmu, dan dengar dentang saron yang pertama.",
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Satu malam pementasan adalah satu struktur dengan domainnya sendiri"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Pelat yang Berpindah",
+        "durationSeconds": 35,
+        "prompt": "Kini kau berada di balik panggung. Di sisi panggung berdiri papan lakon dari jati, dengan pelat-pelat kuningan nama peran. Sebuah tangan mengangkat pelat Adipati dan menggantungkannya di atas seorang pemain, lalu memindahkannya ke pemain lain. Lampu kecil di bawah sebuah kebiasaan panggung tetap menyala emas, ke mana pun pelat itu dipindah.",
+        "sensoryCue": "Rasakan dinginnya kuningan dan bunyi dentingnya saat pelat itu digantung.",
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/section-semua.webp",
+        "conceptAnchor": "Aksioma ∀x φ → φ(t) benar di setiap struktur, siapa pun arti t"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Nama yang Kosong",
+        "durationSeconds": 40,
+        "prompt": "Seseorang menyerahkan sebuah pelat polos ke tanganmu. Tak ada ukiran di atasnya. Pelat ini tak pernah disebut di pakem. Bayangkan kau menggantungkannya di atas seorang pemain yang sedang berias, siapa saja, tanpa memilih. Keprak dipukul. Pemain itu berdiri dan naik ke panggung. Lalu pelat itu kau turunkan. Pemain itu tetap di panggung.",
+        "sensoryCue": "Rasakan ringannya pelat itu, dan perhatikan bahwa tak ada yang berubah ketika ia diambil kembali.",
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/section-sulih.webp",
+        "conceptAnchor": "Kasus QR: arti c dipindah ke s(x), lalu kembali dengan ekstensionalitas"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Menulis di Tepi Tambak",
+        "durationSeconds": 35,
+        "prompt": "Pementasan sudah usai. Kau duduk di pematang tambak, di bawah langit yang mulai pucat menjelang subuh. Di kejauhan perahu-perahu pertama keluar dari muara. Di pangkuanmu ada buku catatan, dan kau menelusuri setiap langkah yang tadi kau saksikan: kebiasaan yang benar di setiap malam, sambungan yang jujur, dan pelat kosong yang boleh dipinjamkan kepada siapa saja.",
+        "sensoryCue": "Rasakan angin laut yang asin dan dingin di pipimu, dan dengar suara mesin perahu yang menjauh.",
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Induksi pada panjang derivasi: setiap langkah menjaga kebenaran"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Lampu yang Tak Pernah Menyala",
+        "durationSeconds": 40,
+        "prompt": "Kembali ke papan lakon. Semua lampu menyala emas, kecuali satu di sudut: lampu adegan mustahil, yang selalu bernuansa nila. Kau tahu lampu itu tak akan pernah menyala, sebab lakon ini sudah sungguh dimainkan dari awal sampai akhir. Biarkan keyakinan itu turun pelan ke dadamu: yang diturunkan dengan jujur tak pernah membawa kepada yang mustahil. Tarik napas dalam, lalu buka matamu perlahan.",
+        "sensoryCue": "Rasakan ketenangan seperti gong terakhir yang bergaung lalu diam.",
+        "image": "/images/kesehatan-aksiomatik-orde-pertama/section-mustahil.webp",
+        "conceptAnchor": "Γ terpenuhkan ⇒ Γ konsisten; Teorema Kesehatan Γ ⊢ φ ⇒ Γ ⊨ φ"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang kesehatan derivasi aksiomatik orde pertama: dari arti sistem yang sehat dan bedanya dengan versi proposisional, kevalidan aksioma kuantor, garis besar bukti dengan induksi, kasus aturan QR dan peran nama segar, sampai jebakan seputar $\\mathfrak{M}'$, kasus $\\exists$ yang dijadikan latihan, cara membuktikan ketakterturunan dengan satu struktur, dan arah sebaliknya, kelengkapan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa arti sistem derivasi yang sehat di logika orde pertama?",
+        "answer": "Sistem derivasi disebut sehat (sound) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Di orde pertama, “berlaku” diukur dengan struktur: apa pun yang terturunkan dari $\\Gamma$ harus benar di setiap struktur yang memenuhi seluruh $\\Gamma$."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa bunyi teorema kesehatan untuk derivasi aksiomatik orde pertama?",
+        "answer": "Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$. Bila ada derivasi aksiomatik yang berakhir pada $\\varphi$ dengan premis dari $\\Gamma$, maka setiap struktur $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\Gamma$ juga memenuhi $\\mathfrak{M} \\vDash \\varphi$.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa yang baru dibandingkan teorema kesehatan proposisional di Bab 12?",
+        "answer": "Dua hal. Pertama, kevalidan aksioma tidak bisa diperiksa dengan tabel kebenaran; aksioma kuantor harus dibuktikan dari definisi keterpenuhan, dengan penugasan dan Proposisi Substitusi. Kedua, ada aturan inferensi kedua, QR, yang memerlukan argumen baru: membentuk struktur $\\mathfrak{M}'$ dengan arti konstanta $c$ yang dipindah. Kasus modus ponens tetap sama."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa kesehatan penting?",
+        "answer": "Naskah menyebutnya sifat keamanan yang dijamin. Bila sistem tidak sehat, ia cacat: ia menurunkan terlalu banyak, sehingga sebuah derivasi tak lagi menjamin kebenaran. Selain itu, kesehatan memberi alat praktis: ketakterturunan dan konsistensi bisa dibuktikan dengan menunjukkan satu struktur."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\mathfrak{M} \\vDash \\varphi\\,[s]$ dan apa bedanya dengan $\\mathfrak{M} \\vDash \\varphi$?",
+        "answer": "$\\mathfrak{M} \\vDash \\varphi\\,[s]$ berarti formula $\\varphi$ terpenuhi di struktur $\\mathfrak{M}$ oleh penugasan variabel $s$. $\\mathfrak{M} \\vDash \\varphi$ berarti $\\varphi$ terpenuhi oleh setiap penugasan. Untuk kalimat (tanpa variabel bebas), keduanya sama, karena penugasan tidak berpengaruh."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\mathfrak{M}'$ dengan $c^{\\mathfrak{M}'} = s(x)$?",
+        "answer": "Struktur yang sama persis dengan $\\mathfrak{M}$, dengan domain dan arti semua simbol yang sama, kecuali konstanta $c$: di $\\mathfrak{M}'$, $c$ menunjuk anggota yang diberikan penugasan $s$ kepada variabel $x$. Domainnya tidak berubah; hanya satu nama yang dipindah artinya.",
+        "formula": "|\\mathfrak{M}'| = |\\mathfrak{M}|, \\quad c^{\\mathfrak{M}'} = s(x), \\quad \\text{simbol lain sama}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa hubungan $\\psi(c)$ dan $\\psi(x)$ dalam bukti?",
+        "answer": "$\\psi(c)$ hanyalah $\\psi(x)[c/x]$: hasil mengganti kemunculan bebas $x$ dengan $c$. Menurut Proposisi Substitusi, $\\mathfrak{M}' \\vDash \\psi(x)[c/x]\\,[s]$ bila dan hanya bila $\\mathfrak{M}' \\vDash \\psi(x)\\,[s[\\mathrm{Val}^{\\mathfrak{M}'}_s(c)/x]]$. Karena $c^{\\mathfrak{M}'} = s(x)$, penugasan $s[s(x)/x]$ sama dengan $s$, jadi keduanya setara.",
+        "formula": "\\mathfrak{M}' \\vDash \\psi(c)\\,[s] \\iff \\mathfrak{M}' \\vDash \\psi(x)\\,[s]"
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Bukankah $\\psi(c) \\to \\forall x\\, \\psi(x)$ tidak valid? Mengapa QR boleh dipakai?",
+        "answer": "Benar, $\\psi(c) \\to \\forall x\\, \\psi(x)$ tidak valid, dan QR tidak pernah menurunkannya begitu saja. QR hanya boleh dipakai bila $c$ tidak muncul di $\\Gamma$, di $\\chi$, dan di $\\forall x\\, \\psi(x)$. Syarat itulah yang membuat arti $c$ boleh dipindah ke anggota mana saja tanpa merusak premis, dan bukti kesehatan memakainya."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathfrak{M}'$ punya domain yang lebih besar, dengan anggota baru untuk $c$?",
+        "answer": "Tidak. Domainnya sama dengan $\\mathfrak{M}$. Yang berubah hanya arti $c$, yang kini menunjuk $s(x)$, anggota yang sudah ada. Membuat anggota baru justru akan merusak argumen, sebab kita ingin menyimpulkan sesuatu tentang anggota $\\mathfrak{M}$."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Mengapa syarat $c$ tidak muncul di $\\forall x\\, \\psi(x)$ diperlukan?",
+        "answer": "Syarat itu dipakai saat kembali dari $\\mathfrak{M}'$ ke $\\mathfrak{M}$. Bila $\\psi(x)$ masih memuat $c$, kebenarannya di $\\mathfrak{M}'$ bergantung pada arti baru $c$ dan tidak terbawa ke $\\mathfrak{M}$. Contoh: $\\forall y\\, R(y,y) \\to R(c,c)$ valid, tetapi $\\forall y\\, R(y,y) \\to \\forall x\\, R(x,c)$ tidak. (Contoh pengayaan.)"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah bukti untuk aksioma kuantor perlu memeriksa setiap struktur satu per satu?",
+        "answer": "Tidak, dan memang tidak mungkin, sebab strukturnya tak berhingga banyak. Bukti naskah mengambil struktur $\\mathfrak{M}$ dan penugasan $s$ sembarang, lalu bernalar dari definisi keterpenuhan. Karena $\\mathfrak{M}$ dan $s$ sembarang, hasilnya berlaku untuk semua."
+      },
+      {
+        "id": "faq-12",
+        "category": "Analogi",
+        "question": "Mengapa pementasan ketoprak cocok sebagai gambaran struktur?",
+        "answer": "Di ketoprak desa, peran tetap tetapi pemainnya berganti setiap malam. Nama peran seperti Adipati selalu menunjuk satu pemain, persis seperti konstanta yang diberi arti di sebuah struktur. Setiap malam berbeda domainnya, berbeda pemerannya, berbeda siapa yang bisa nembang: masing-masing satu struktur."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa yang digambarkan oleh pelat Sulih?",
+        "answer": "Pelat Sulih adalah konstanta $c$ dalam aturan QR: nama yang tidak disebut di pakem ($\\Gamma$), di bagian “kalau” ($\\chi$), atau di kesimpulan. Menggantungkannya di atas pemain yang disorot adalah membentuk $\\mathfrak{M}'$ dengan $c^{\\mathfrak{M}'} = s(x)$; menurunkannya lagi adalah kembali ke $\\mathfrak{M}$ dengan ekstensionalitas."
+      },
+      {
+        "id": "faq-14",
+        "category": "Lanjutan",
+        "question": "Bagaimana bukti kasus QR untuk $\\exists x\\, \\psi(x) \\to \\chi$, yang dijadikan latihan oleh naskah?",
+        "answer": "Hipotesis induksi memberi $\\Gamma \\vDash \\psi(c) \\to \\chi$. Ambil $\\mathfrak{M} \\vDash \\Gamma$ dengan $\\mathfrak{M} \\vDash \\exists x\\, \\psi(x)$; ada $s$ dengan $\\mathfrak{M} \\vDash \\psi(x)\\,[s]$. Bentuk $\\mathfrak{M}'$ dengan $c^{\\mathfrak{M}'} = s(x)$. Maka $\\mathfrak{M}' \\vDash \\Gamma$ (ekstensionalitas), $\\mathfrak{M}' \\vDash \\psi(x)\\,[s]$ (ekstensionalitas, $c \\notin \\psi(x)$), jadi $\\mathfrak{M}' \\vDash \\psi(c)$ (substitusi), sehingga $\\mathfrak{M}' \\vDash \\chi$, dan $\\mathfrak{M} \\vDash \\chi$ karena $c \\notin \\chi$. Uraian lengkapnya ada di bagian Pelajari."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Apakah aksioma penghubung juga perlu diperiksa ulang di orde pertama?",
+        "answer": "Ya, tetapi pemeriksaannya mengikuti tabel kebenaran. Klausa keterpenuhan untuk $\\lnot, \\land, \\lor, \\to, \\bot, \\top$ bersifat fungsi kebenaran, jadi untuk $\\mathfrak{M}$ dan $s$ tetap, setiap subformula hanya benar atau salah. Karena setiap skema benar di setiap baris tabelnya, setiap isiannya terpenuhi di setiap $\\mathfrak{M}$ dan $s$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apa akibat teorema kesehatan untuk teorema tanpa premis?",
+        "answer": "Bila $\\vdash \\varphi$, maka $\\varphi$ valid, benar di setiap struktur. Di orde pertama ini mencakup kalimat seperti $\\forall x\\, B(x) \\to \\exists x\\, B(x)$, yang valid tetapi bentuknya bukan tautologi; kevalidannya bergantung pada domain yang tak pernah kosong.",
+        "formula": "\\vdash \\varphi \\;\\Longrightarrow\\; \\mathfrak{M} \\vDash \\varphi \\text{ untuk setiap } \\mathfrak{M}"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa teori yang punya model pasti konsisten?",
+        "answer": "Misalkan $\\Gamma \\vdash \\bot$. Menurut teorema kesehatan, setiap struktur yang memenuhi $\\Gamma$ harus memenuhi $\\bot$. Tetapi tak ada struktur yang memenuhi $\\bot$. Jadi tak ada struktur yang memenuhi $\\Gamma$. Dengan kontraposisi: bila $\\Gamma$ terpenuhkan, $\\Gamma$ konsisten.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\nvdash \\bot"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana kesehatan membantu menunjukkan bahwa $\\Gamma \\nvdash \\varphi$?",
+        "answer": "Temukan satu struktur yang memenuhi $\\Gamma$ tetapi tidak memenuhi $\\varphi$. Bila $\\Gamma \\vdash \\varphi$, kesehatan akan memaksa struktur itu memenuhi $\\varphi$. Contoh: domain $\\{1, 2\\}$ dengan $B^{\\mathfrak{M}} = \\{1\\}$ menunjukkan $\\exists x\\, B(x) \\nvdash \\forall x\\, B(x)$."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah teorema kesehatan tetap berlaku bila bahasa memuat identitas?",
+        "answer": "Ya, asalkan aksioma identitas yang ditambahkan di topik berikutnya, $t = t$ dan $t_1 = t_2 \\to (\\psi(t_1) \\to \\psi(t_2))$, juga valid. Naskah menjadikan kevalidan keduanya latihan di topik itu. Sisa bukti tidak berubah, karena definisi derivasi dan aturannya tetap sama."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apakah kebalikannya, $\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi$, juga benar?",
+        "answer": "Ya, untuk logika orde pertama, tetapi itu teorema yang berbeda dan jauh lebih sulit: Teorema Kelengkapan, yang dibuktikan Gödel pada 1929. Buktinya harus membangun sebuah struktur dari bahan sintaksis. Kesehatan saja tidak memberikannya."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang kesehatan derivasi aksiomatik, versi logika orde pertama: arti sistem derivasi yang sehat dan tiga hal yang ingin dipastikan, proposisi bahwa setiap aksioma terpenuhi di setiap struktur dan penugasan (dengan bukti untuk aksioma kuantor pertama), teorema kesehatan dengan buktinya lewat induksi pada panjang derivasi termasuk kasus aturan QR, soal latihan naskah, dan dua akibatnya. Sesudahnya ada catatan tambahan yang ditandai: rujukan-rujukan naskah ke bab Semantik, aksioma kuantor kedua dan aksioma penghubung, rincian langkah substitusi, penyelesaian kasus $\\exists$, mengapa syarat nama segar diperlukan, struktur pembantah, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Kesehatan",
+        "body": "Sebuah sistem derivasi, seperti derivasi aksiomatik, disebut sehat (sound) bila ia tidak dapat menurunkan hal-hal yang sebenarnya tidak berlaku. Jadi kesehatan adalah semacam sifat keamanan yang dijamin bagi sistem derivasi. Bergantung pada sifat teori bukti mana yang dipersoalkan, kita ingin tahu, misalnya, bahwa\n1. setiap $\\varphi$ yang terturunkan valid;\n2. bila $\\varphi$ terturunkan dari sejumlah formula lain $\\Gamma$, maka $\\varphi$ juga konsekuensi dari formula-formula itu;\n3. bila sebuah himpunan formula $\\Gamma$ tak konsisten, maka $\\Gamma$ tak terpenuhkan.\nIni adalah sifat-sifat penting sebuah sistem derivasi. Bila salah satunya tidak berlaku, sistem derivasi itu cacat: ia akan menurunkan terlalu banyak. Karena itu, membuktikan kesehatan sebuah sistem derivasi adalah hal yang sangat penting."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Aksioma Terpenuhi di Setiap Struktur",
+        "body": "Bila $\\varphi$ sebuah aksioma, maka $\\mathfrak{M} \\vDash \\varphi\\,[s]$ untuk setiap struktur $\\mathfrak{M}$ dan penugasan $s$.",
+        "formula": "\\varphi \\text{ aksioma} \\;\\Longrightarrow\\; \\mathfrak{M} \\vDash \\varphi\\,[s] \\text{ untuk setiap } \\mathfrak{M}, s"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Kita harus memeriksa bahwa semua aksioma valid. Misalnya, inilah kasus untuk aksioma kuantor $\\forall x\\, \\varphi \\to \\varphi(t)$: misalkan $t$ bebas untuk $x$ di $\\varphi$, dan misalkan $\\mathfrak{M} \\vDash \\forall x\\, \\varphi\\,[s]$. Maka menurut definisi keterpenuhan, untuk setiap $s' \\sim_x s$, juga $\\mathfrak{M} \\vDash \\varphi\\,[s']$, dan khususnya ini berlaku ketika $s'(x) = \\mathrm{Val}^{\\mathfrak{M}}_s(t)$. Menurut Proposisi Substitusi, $\\mathfrak{M} \\vDash \\varphi[t/x]\\,[s]$. Ini menunjukkan bahwa $\\mathfrak{M} \\vDash (\\forall x\\, \\varphi \\to \\varphi[t/x])\\,[s]$."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema Kesehatan",
+        "body": "Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema Kesehatan: Langkah Dasar dan Modus Ponens",
+        "body": "Dengan induksi pada panjang derivasi $\\varphi$ dari $\\Gamma$. Bila tidak ada langkah yang dibenarkan inferensi, maka semua formula dalam derivasi adalah isian aksioma atau anggota $\\Gamma$. Menurut proposisi sebelumnya, semua aksioma valid, dan karena itu bila $\\varphi$ aksioma maka $\\Gamma \\vDash \\varphi$. Bila $\\varphi \\in \\Gamma$, maka dengan sendirinya $\\Gamma \\vDash \\varphi$.\nBila langkah terakhir derivasi $\\varphi$ dibenarkan modus ponens, maka ada formula $\\psi$ dan $\\psi \\to \\varphi$ dalam derivasi, dan hipotesis induksi berlaku untuk bagian derivasi yang berakhir pada formula-formula itu (karena bagian itu memuat sedikitnya satu langkah lebih sedikit yang dibenarkan inferensi). Jadi, menurut hipotesis induksi, $\\Gamma \\vDash \\psi$ dan $\\Gamma \\vDash \\psi \\to \\varphi$. Maka $\\Gamma \\vDash \\varphi$ menurut Teorema Deduksi Semantik."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema Kesehatan: Kasus QR",
+        "body": "Sekarang misalkan langkah terakhir dibenarkan QR. Maka langkah itu berbentuk $\\chi \\to \\forall x\\, \\psi(x)$ dan ada langkah sebelumnya $\\chi \\to \\psi(c)$ dengan $c$ tidak muncul di $\\Gamma$, $\\chi$, atau $\\forall x\\, \\psi(x)$. Menurut hipotesis induksi, $\\Gamma \\vDash \\chi \\to \\psi(c)$. Menurut Teorema Deduksi Semantik, $\\Gamma \\cup \\{\\chi\\} \\vDash \\psi(c)$.\nTinjau sebuah struktur $\\mathfrak{M}$ sehingga $\\mathfrak{M} \\vDash \\Gamma \\cup \\{\\chi\\}$. Kita perlu menunjukkan bahwa $\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)$. Karena $\\forall x\\, \\psi(x)$ sebuah kalimat, ini berarti kita harus menunjukkan bahwa untuk setiap penugasan variabel $s$, $\\mathfrak{M} \\vDash \\psi(x)\\,[s]$. Karena $\\Gamma \\cup \\{\\chi\\}$ seluruhnya terdiri atas kalimat, $\\mathfrak{M} \\vDash \\theta\\,[s]$ untuk semua $\\theta \\in \\Gamma$, menurut definisi keterpenuhan. Misalkan $\\mathfrak{M}'$ seperti $\\mathfrak{M}$ kecuali $c^{\\mathfrak{M}'} = s(x)$. Karena $c$ tidak muncul di $\\Gamma$ atau $\\chi$, $\\mathfrak{M}' \\vDash \\Gamma \\cup \\{\\chi\\}$ menurut Akibat Ekstensionalitas untuk kalimat. Karena $\\Gamma \\cup \\{\\chi\\} \\vDash \\psi(c)$, $\\mathfrak{M}' \\vDash \\psi(c)$. Karena $\\psi(c)$ sebuah kalimat, $\\mathfrak{M}' \\vDash \\psi(c)\\,[s]$. $\\mathfrak{M}' \\vDash \\psi(x)\\,[s]$ bila dan hanya bila $\\mathfrak{M}' \\vDash \\psi(c)\\,[s]$ menurut Proposisi Substitusi (ingat bahwa $\\psi(c)$ hanyalah $\\psi(x)[c/x]$). Jadi $\\mathfrak{M}' \\vDash \\psi(x)\\,[s]$. Karena $c$ tidak muncul di $\\psi(x)$, menurut Proposisi Ekstensionalitas, $\\mathfrak{M} \\vDash \\psi(x)\\,[s]$. Tetapi $s$ sebuah penugasan variabel sembarang, jadi $\\mathfrak{M} \\vDash \\forall x\\, \\psi(x)$. Jadi $\\Gamma \\cup \\{\\chi\\} \\vDash \\forall x\\, \\psi(x)$. Menurut Teorema Deduksi Semantik, $\\Gamma \\vDash \\chi \\to \\forall x\\, \\psi(x)$.\nKasus ketika $\\varphi$ dibenarkan oleh QR tetapi berbentuk $\\exists x\\, \\psi(x) \\to \\chi$ ditinggalkan sebagai latihan."
+      },
+      {
+        "kind": "prob",
+        "title": "Soal (Naskah)",
+        "body": "Lengkapi bukti teorema kesehatan."
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat: Kesehatan Lemah",
+        "body": "Bila $\\vdash \\varphi$, maka $\\varphi$ valid.",
+        "formula": "\\vdash \\varphi \\;\\Longrightarrow\\; \\vDash \\varphi"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat: Terpenuhkan Berarti Konsisten",
+        "body": "Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\nvdash \\bot"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Kita buktikan kontraposisinya. Misalkan $\\Gamma$ tak konsisten. Maka $\\Gamma \\vdash \\bot$, yaitu ada derivasi $\\bot$ dari $\\Gamma$. Menurut teorema kesehatan, setiap struktur $\\mathfrak{M}$ yang memenuhi $\\Gamma$ harus memenuhi $\\bot$. Karena $\\mathfrak{M} \\nvDash \\bot$ untuk setiap struktur $\\mathfrak{M}$, tidak ada $\\mathfrak{M}$ yang dapat memenuhi $\\Gamma$; artinya, $\\Gamma$ tak terpenuhkan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rujukan Naskah ke Bab Semantik",
+        "body": "Bukti naskah bersandar pada beberapa hasil dari bab Semantik Orde Pertama (Bab 16). Berikut ringkasannya, dengan nama yang dipakai di situs ini.\nTeorema Deduksi Semantik (topik Gagasan Semantik): $\\Gamma \\cup \\{\\varphi\\} \\vDash \\psi$ bila dan hanya bila $\\Gamma \\vDash \\varphi \\to \\psi$. Dipakai di kasus modus ponens dan dua kali di kasus QR.\nProposisi Substitusi (topik Ekstensionalitas): $\\mathfrak{M} \\vDash \\varphi[t/x]\\,[s]$ bila dan hanya bila $\\mathfrak{M} \\vDash \\varphi\\,[s[\\mathrm{Val}^{\\mathfrak{M}}_s(t)/x]]$. Dipakai untuk aksioma kuantor dan untuk berpindah antara $\\psi(c)$ dan $\\psi(x)$.\nProposisi Ekstensionalitas dan akibatnya untuk kalimat (topik Ekstensionalitas): dua struktur dengan domain yang sama, yang sepakat tentang arti semua simbol yang muncul di sebuah formula, sepakat pula tentang keterpenuhan formula itu. Dipakai untuk berpindah dari $\\mathfrak{M}$ ke $\\mathfrak{M}'$ dan kembali.\nHasil tentang kalimat (topik Keterpenuhan Formula): untuk kalimat, $\\mathfrak{M} \\vDash \\varphi$ bila dan hanya bila $\\mathfrak{M} \\vDash \\varphi\\,[s]$ untuk suatu (dan karena itu setiap) penugasan $s$; dan $\\mathfrak{M} \\vDash \\forall x\\, \\varphi(x)$ bila dan hanya bila $\\mathfrak{M} \\vDash \\varphi(x)\\,[s]$ untuk setiap $s$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Notasi dalam Terjemahan",
+        "body": "Naskah memakai huruf tebal $A, B, C, D$ untuk formula. Terjemahan ini memakai $\\varphi, \\psi, \\chi, \\theta$ secara berurutan, sesuai kebiasaan di situs ini. Jadi dalam kasus QR, naskah menulis $C \\to \\forall x\\, B(x)$ dan $C \\to B(c)$; di sini ditulis $\\chi \\to \\forall x\\, \\psi(x)$ dan $\\chi \\to \\psi(c)$.\nDefinisi aturan QR di naskah memakai konstanta $a$ dan hanya menulis syarat untuk $\\Gamma$ dan formula samping. Dalam bukti kesehatan, naskah menulis konstantanya $c$ dan menyebut syaratnya sedikit lebih lengkap: $c$ tidak muncul di $\\Gamma$, $\\chi$, atau $\\forall x\\, \\psi(x)$. Syarat terakhir memastikan bahwa $\\psi(c)$ memang hasil mengganti semua kemunculan bebas $x$ dalam $\\psi(x)$ dengan $c$; tanpa syarat itu aturan tidak sehat."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Aksioma Kuantor Kedua",
+        "body": "Naskah hanya mengerjakan aksioma $\\forall x\\, \\varphi \\to \\varphi(t)$. Bukti untuk $\\varphi(t) \\to \\exists x\\, \\varphi$ mengikuti pola yang sama.\nMisalkan $\\mathfrak{M} \\vDash \\varphi[t/x]\\,[s]$. Menurut Proposisi Substitusi, $\\mathfrak{M} \\vDash \\varphi\\,[s']$ dengan $s' = s[\\mathrm{Val}^{\\mathfrak{M}}_s(t)/x]$. Penugasan $s'$ adalah varian-$x$ dari $s$, jadi menurut klausa keterpenuhan untuk $\\exists$, $\\mathfrak{M} \\vDash \\exists x\\, \\varphi\\,[s]$. Bila $\\mathfrak{M} \\nvDash \\varphi[t/x]\\,[s]$, implikasinya terpenuhi dengan sendirinya. Jadi $\\mathfrak{M} \\vDash (\\varphi(t) \\to \\exists x\\, \\varphi)\\,[s]$ untuk setiap $\\mathfrak{M}$ dan $s$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Aksioma Penghubung",
+        "body": "Keempat belas skema aksioma penghubung juga harus valid. Klausa keterpenuhan untuk penghubung bersifat fungsi kebenaran: misalnya $\\mathfrak{M} \\vDash (\\varphi \\to \\psi)\\,[s]$ bila dan hanya bila $\\mathfrak{M} \\nvDash \\varphi\\,[s]$ atau $\\mathfrak{M} \\vDash \\psi\\,[s]$, sedangkan $\\mathfrak{M} \\nvDash \\bot\\,[s]$ dan $\\mathfrak{M} \\vDash \\top\\,[s]$ selalu.\nUntuk $\\mathfrak{M}$ dan $s$ yang tetap, setiap formula $\\varphi, \\psi, \\chi$ yang mengisi skema hanya punya dua kemungkinan: terpenuhi atau tidak. Pilih baris tabel kebenaran skema itu yang sesuai dengan kemungkinan-kemungkinan tersebut. Klausa keterpenuhan untuk penghubung menghitung persis seperti baris itu, jadi isian skema terpenuhi oleh $\\mathfrak{M}$ dan $s$ bila dan hanya bila skema benar di baris itu. Karena setiap skema tautologi (diperiksa di Bab 12), setiap isiannya terpenuhi di setiap $\\mathfrak{M}$ dan $s$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Langkah Substitusi dalam Kasus QR",
+        "body": "Satu kalimat dalam bukti naskah layak dirinci: $\\mathfrak{M}' \\vDash \\psi(x)\\,[s]$ bila dan hanya bila $\\mathfrak{M}' \\vDash \\psi(c)\\,[s]$.\nKarena $\\psi(c)$ adalah $\\psi(x)[c/x]$, Proposisi Substitusi memberi: $\\mathfrak{M}' \\vDash \\psi(x)[c/x]\\,[s]$ bila dan hanya bila $\\mathfrak{M}' \\vDash \\psi(x)\\,[s[\\mathrm{Val}^{\\mathfrak{M}'}_s(c)/x]]$.\nNilai konstanta tidak bergantung pada penugasan: $\\mathrm{Val}^{\\mathfrak{M}'}_s(c) = c^{\\mathfrak{M}'} = s(x)$. Penugasan $s[s(x)/x]$ memberi $x$ nilai $s(x)$ dan variabel lain nilai lamanya, jadi sama dengan $s$. Dengan demikian kedua sisi setara. Di sinilah pilihan $c^{\\mathfrak{M}'} = s(x)$ membuahkan hasil.",
+        "formula": "\\mathfrak{M}' \\vDash \\psi(x)[c/x]\\,[s] \\iff \\mathfrak{M}' \\vDash \\psi(x)\\,[s[c^{\\mathfrak{M}'}/x]] = \\mathfrak{M}' \\vDash \\psi(x)\\,[s]"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Penyelesaian Soal Naskah (Kasus ∃)",
+        "body": "Misalkan langkah terakhir $\\exists x\\, \\psi(x) \\to \\chi$ dibenarkan QR dari langkah sebelumnya $\\psi(c) \\to \\chi$, dengan $c$ tidak muncul di $\\Gamma$, $\\chi$, atau $\\exists x\\, \\psi(x)$. Menurut hipotesis induksi, $\\Gamma \\vDash \\psi(c) \\to \\chi$. Kita tunjukkan $\\Gamma \\cup \\{\\exists x\\, \\psi(x)\\} \\vDash \\chi$; Teorema Deduksi Semantik lalu memberi $\\Gamma \\vDash \\exists x\\, \\psi(x) \\to \\chi$.\nAmbil struktur $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\Gamma$ dan $\\mathfrak{M} \\vDash \\exists x\\, \\psi(x)$. Karena $\\exists x\\, \\psi(x)$ kalimat, ada penugasan $s$ dengan $\\mathfrak{M} \\vDash \\psi(x)\\,[s]$. Misalkan $\\mathfrak{M}'$ seperti $\\mathfrak{M}$ kecuali $c^{\\mathfrak{M}'} = s(x)$.\n(a) Karena $c$ tidak muncul di $\\Gamma$, $\\mathfrak{M}' \\vDash \\Gamma$ menurut Akibat Ekstensionalitas.\n(b) Karena $c$ tidak muncul di $\\psi(x)$, $\\mathfrak{M}' \\vDash \\psi(x)\\,[s]$ menurut Proposisi Ekstensionalitas.\n(c) Menurut Proposisi Substitusi, seperti dalam catatan sebelumnya, $\\mathfrak{M}' \\vDash \\psi(c)\\,[s]$; karena $\\psi(c)$ kalimat, $\\mathfrak{M}' \\vDash \\psi(c)$.\n(d) Dari (a) dan hipotesis induksi, $\\mathfrak{M}' \\vDash \\psi(c) \\to \\chi$; bersama (c), $\\mathfrak{M}' \\vDash \\chi$.\n(e) Karena $c$ tidak muncul di $\\chi$, $\\mathfrak{M} \\vDash \\chi$ menurut Akibat Ekstensionalitas.\nJadi setiap struktur yang memenuhi $\\Gamma \\cup \\{\\exists x\\, \\psi(x)\\}$ memenuhi $\\chi$. (Penyelesaian ini disusun untuk situs ini, bukan bagian naskah.)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Mengapa Nama Harus Segar",
+        "body": "Setiap syarat QR mencegah ketaksehatan. Pakai $B(x)$ untuk “$x$ naik panggung”, $K(w)$ untuk “Bu Warsini memukul keprak”, $R(x,y)$ untuk “$x$ mengenal $y$”.\n1. Tanpa $c \\notin \\Gamma$: dari $\\Gamma = \\{B(c)\\}$ terturunkan $K(w) \\to B(c)$ lewat $B(c)$, aksioma $B(c) \\to (K(w) \\to B(c))$, dan modus ponens. QR yang salah memberi $K(w) \\to \\forall x\\, B(x)$. Struktur: $|\\mathfrak{M}| = \\{1,2\\}$, $c^{\\mathfrak{M}} = w^{\\mathfrak{M}} = 1$, $B^{\\mathfrak{M}} = K^{\\mathfrak{M}} = \\{1\\}$. Ia memenuhi $\\Gamma$ dan $K(w)$, tetapi tidak $\\forall x\\, B(x)$.\n2. Tanpa $c \\notin \\chi$: $B(c) \\to B(c)$ terturunkan (bahkan teorema), tetapi QR yang salah memberi $B(c) \\to \\forall x\\, B(x)$, yang dibantah struktur yang sama.\n3. Tanpa $c \\notin \\forall x\\, \\psi(x)$: $\\forall y\\, R(y,y) \\to R(c,c)$ adalah aksioma kuantor. Dengan $\\psi(x) = R(x,c)$, QR yang salah memberi $\\forall y\\, R(y,y) \\to \\forall x\\, R(x,c)$. Struktur: $|\\mathfrak{M}| = \\{1,2\\}$, $R^{\\mathfrak{M}} = \\{\\langle 1,1\\rangle, \\langle 2,2\\rangle\\}$, $c^{\\mathfrak{M}} = 1$. Bagian kiri benar, tetapi $\\langle 2, 1\\rangle \\notin R^{\\mathfrak{M}}$.\nDi dalam bukti, syarat pertama dan kedua dipakai saat berpindah ke $\\mathfrak{M}'$, dan syarat ketiga saat kembali ke $\\mathfrak{M}$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Membuktikan Ketakterturunan dan Konsistensi",
+        "body": "Kontraposisi teorema kesehatan: bila ada struktur $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\Gamma$ tetapi $\\mathfrak{M} \\nvDash \\varphi$, maka $\\Gamma \\nvdash \\varphi$.\nContoh 1. $\\exists x\\, B(x) \\nvdash \\forall x\\, B(x)$: ambil $|\\mathfrak{M}| = \\{1, 2\\}$ dan $B^{\\mathfrak{M}} = \\{1\\}$.\nContoh 2. $\\nvdash \\forall x\\, B(x) \\lor \\forall x\\, \\lnot B(x)$: struktur yang sama membuat kedua disjungnya salah.\nContoh 3. $\\{\\exists x\\, B(x), \\exists x\\, \\lnot B(x)\\}$ konsisten: struktur yang sama memenuhi keduanya, jadi menurut akibat kedua, himpunan itu konsisten.\nTanpa kesehatan, pernyataan seperti ini harus dibuktikan dengan menunjukkan bahwa tak satu pun dari tak berhingga banyak derivasi yang mungkin berakhir di kalimat yang dimaksud."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Aksioma Kuantor Kedua",
+        "body": "Tanpa melihat catatan pengayaan di atas, buktikan bahwa $\\mathfrak{M} \\vDash (\\varphi(t) \\to \\exists x\\, \\varphi)\\,[s]$ untuk setiap struktur $\\mathfrak{M}$, penugasan $s$, dan term tertutup $t$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Struktur Pembantah",
+        "body": "Tunjukkan dengan satu struktur bahwa $\\nvdash \\exists x\\, B(x) \\to B(c)$. Lalu jelaskan syarat QR mana yang melarang kita menurunkan kalimat itu dari teorema $B(c) \\to B(c)$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Teori yang Punya Model",
+        "body": "Misalkan $\\Gamma = \\{\\forall x\\, (B(x) \\to K(w)), \\; \\exists x\\, B(x), \\; \\lnot K(w)\\}$. Tunjukkan bahwa $\\Gamma$ tidak punya model. Apakah dari kesehatan saja kamu bisa menyimpulkan bahwa $\\Gamma$ tak konsisten? Jelaskan mengapa tidak, dan sebutkan teorema apa yang diperlukan untuk arah itu."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Pakem Keprak di Pati",
+        "body": "Di grup Ketoprak Krida Mina, setiap malam pementasan adalah satu struktur: domainnya para pemain yang datang, konstanta $a$ (Adipati), $w$ (Bu Warsini), dan $c$ (Sulih) menunjuk pemain tertentu, $B(x)$ berarti “$x$ naik panggung”, dan $K(w)$ berarti “Bu Warsini memukul keprak”.\nPakemnya $\\Gamma = \\{\\forall x\\, (K(w) \\to B(x))\\}$. Arum menurunkan:\n1. $\\forall x\\, (K(w) \\to B(x)) \\to (K(w) \\to B(c))$ — aksioma kuantor\n2. $\\forall x\\, (K(w) \\to B(x))$ — anggota $\\Gamma$\n3. $K(w) \\to B(c)$ — modus ponens dari 2 dan 1\n4. $K(w) \\to \\forall x\\, B(x)$ — QR dari 3; $c$ tidak muncul di $\\Gamma$, $K(w)$, atau $\\forall x\\, B(x)$\nMenurut teorema kesehatan, $\\Gamma \\vDash K(w) \\to \\forall x\\, B(x)$: di setiap malam yang menaati pakem, bila keprak dipukul, semua pemain naik panggung. Mas Tejo boleh menyiapkan lampu untuk adegan itu sejak sore, siapa pun yang nanti datang."
+      }
+    ],
+    "rawLatexSnippet": "\\iftag{FOL}\n      {\\olfileid{fol}{axd}{sou}}\n      {\\olfileid{pl}{axd}{sou}}\n\n\\olsection{Soundness}\n\n\\begin{explain}\n!!^a{derivation} system, such as axiomatic deduction, is \\emph{sound}\nif it cannot !!{derive} things that do not actually hold.  Soundness is\nthus a kind of guaranteed safety property for !!{derivation} systems.\nDepending on which proof theoretic property is in question, we would\nlike to know for instance, that\n\\begin{enumerate}\n\\item every !!{derivable}~$!A$ is valid;\n\\item if $!A$ is !!{derivable} from some others~$\\Gamma$, it is also a\n  consequence of them;\n\\item if a set of !!{formula}s~$\\Gamma$ is inconsistent, it is\n  unsatisfiable.\n\\end{enumerate}\n\\end{explain}\n\n\\begin{prop}\n  If $!A$ is an axiom, then\n  \\iftag{FOL}\n    {$\\Sat{M}{!A}[s]$ for each !!{structure}~$\\Struct{M}$ and assignment~$s$.}\n    {$\\pSat{v}{!A}$ for each !!{valuation}~$\\pAssign{v}$.}\n\\end{prop}\n\n\\begin{thm}[Soundness]\n\\ollabel{thm:soundness}\nIf $\\Gamma \\Proves !A$ then $\\Gamma \\Entails !A$.\n\\end{thm}\n\n\\begin{proof}\nBy induction on the length of the !!{derivation} of $!A$ from\n$\\Gamma$. ...\n\\iftag{FOL}{Now suppose the last step is justified by\n\\QR. Then that step has the form $!C \\lif \\lforall[x][!B(x)]$ and\nthere is a preceding step $!C \\lif !B(c)$ with $c$ not in $\\Gamma$,\n$!C$, or $\\lforall[x][!B(x)]$. ...\nLet $\\Struct{M'}$ be\nlike $\\Struct{M}$ except that $\\Assign{c}{M'} = s(x)$. ...\nThe case where $!A$ is justified by \\QR{} but is of the form\n$\\lexists[x][!B(x)] \\lif !C$ is left as an exercise.}{}\n\\end{proof}\n\n\\begin{cor}\n\\ollabel{cor:weak-soundness}\nIf $\\Proves !A$, then $!A$ is \\iftag{FOL}{valid}{a tautology}.\n\\end{cor}\n\n\\begin{cor}\n\\ollabel{cor:consistency-soundness}\nIf $\\Gamma$ is satisfiable, then it is consistent.\n\\end{cor}",
+    "sourceExcerpts": [
+      {
+        "heading": "Soundness",
+        "text": "A derivation system, such as axiomatic deduction, is sound if it cannot derive things that do not actually hold. Soundness is thus a kind of guaranteed safety property for derivation systems; if it fails, the system is deficient and would derive too much."
+      },
+      {
+        "heading": "Axioms are valid",
+        "text": "If A is an axiom, then it is satisfied in each structure under each assignment. For the first quantifier axiom, the proof picks the x-variant that assigns x the value of t and applies the substitution result.",
+        "formula": "\\mathfrak{M} \\vDash (\\forall x\\, \\varphi \\to \\varphi[t/x])\\,[s]"
+      },
+      {
+        "heading": "The QR case",
+        "text": "The last step has the form C → ∀x B(x), with a preceding step C → B(c) where c does not occur in Γ, C, or ∀x B(x). Let M′ be like M except that c is interpreted as s(x); extensionality carries the premises over to M′ and the conclusion back to M.",
+        "formula": "c^{\\mathfrak{M}'} = s(x)"
+      },
+      {
+        "heading": "Corollaries",
+        "text": "If A is derivable without premises, then A is valid. If Γ is satisfiable, then it is consistent: an inconsistent Γ derives ⊥, and no structure satisfies ⊥.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\Rightarrow \\Gamma \\nvdash \\bot"
+      }
+    ]
+  }
+}

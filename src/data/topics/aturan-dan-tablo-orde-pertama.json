@@ -1,0 +1,1587 @@
+{
+  "sectionId": "fol-tab-rul",
+  "slug": "aturan-dan-tablo-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "tablo-orde-pertama",
+  "title": "Simpul Mati di Bawah Laut Bintang",
+  "originalTitle": "Rules and Tableaux",
+  "texPath": "content/first-order-logic/tableaux/rules-and-proofs.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/tableaux/rules-and-proofs.tex",
+  "concepts": [
+    {
+      "id": "tfr-survey",
+      "kind": "Penjelasan",
+      "label": "Tablo: Survei atas Semua Struktur",
+      "formula": "\\text{tablo} \\;=\\; \\text{survei sistematis semua cara sebuah kalimat bisa benar atau salah dalam suatu struktur}",
+      "summary": "Sebuah tablo adalah survei yang sistematis tentang cara-cara sebuah kalimat bisa benar atau salah dalam suatu struktur. Di logika orde pertama yang disurvei bukan lagi valuasi, melainkan struktur: domain beserta tafsiran setiap konstanta, fungsi, dan predikat. Survei ini tidak memeriksa struktur satu per satu. Ia bekerja di atas kertas, dengan aturan yang sama untuk semua orang, sehingga tak ada kemungkinan yang terlewat.",
+      "connectionNote": "Om Rudi tidak menyelam ke satu terumbu untuk menguji sebuah kalimat. Tali susurnya turun ke air gelap di bawah rakit, dan lewat aturan ia menyentuh setiap terumbu yang mungkin ada, setiap bintang yang terpantul di laut Bunaken."
+    },
+    {
+      "id": "tfr-structures",
+      "kind": "Penjelasan",
+      "label": "Dari Valuasi ke Struktur",
+      "formula": "\\text{proposisional: } \\mathfrak{v} \\vDash \\varphi \\qquad\\longrightarrow\\qquad \\text{orde pertama: } \\mathfrak{M} \\vDash \\varphi",
+      "summary": "Naskah bagian ini sama untuk kedua logika, kecuali satu kata: di Bab 11 tablo menyurvei valuasi, di sini tablo menyurvei struktur. Sebuah struktur $\\mathfrak{M}$ punya domain tak kosong $|\\mathfrak{M}|$ yang boleh berhingga atau tak berhingga, dan menafsirkan setiap simbol bukan-logis bahasa itu. Semua yang lain, yaitu tanda, pohon, cabang tertutup, dan tablo tertutup, berpindah utuh dari Bab 11.",
+      "connectionNote": "Satu bintang di laut malam Bunaken adalah satu terumbu yang mungkin: bisa berisi satu ikan saja, bisa berisi ikan tak berhingga banyaknya, bisa berisi napoleon tua yang dilindungi atau tidak."
+    },
+    {
+      "id": "tfr-signed",
+      "kind": "Definisi",
+      "label": "Formula Bertanda: Tanda dan Kalimat",
+      "formula": "\\mathbb{T}\\varphi \\quad \\text{atau} \\quad \\mathbb{F}\\varphi \\qquad (\\varphi \\text{ sebuah kalimat})",
+      "summary": "Sebuah formula bertanda adalah pasangan yang terdiri atas sebuah nilai kebenaran dan sebuah kalimat, yaitu $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$. Kata yang dipakai naskah adalah kalimat: formula tanpa variabel bebas. Jadi $\\mathbb{T}\\,\\forall x\\,D(x)$ dan $\\mathbb{F}\\,D(a)$ adalah formula bertanda, sedangkan $\\mathbb{T}\\,D(x)$ tidak, sebab $D(x)$ memuat variabel bebas $x$.",
+      "connectionNote": "Setiap kalimat ditulis di sebuah sabak selam: sabak bercat emas untuk $\\mathbb{T}$, sabak bercat nila untuk $\\mathbb{F}$. Om Rudi menolak menjepit sabak yang tulisannya masih berlubang."
+    },
+    {
+      "id": "tfr-why-sentence",
+      "kind": "Penjelasan",
+      "label": "Mengapa Harus Kalimat",
+      "formula": "\\mathfrak{M} \\vDash \\varphi \\text{ bermakna tanpa penugasan bila } \\varphi \\text{ kalimat}; \\qquad \\mathfrak{M} \\vDash D(x)\\,[s] \\text{ bergantung pada } s(x)",
+      "summary": "Dari Bab 16 kita tahu bahwa sebuah kalimat punya nilai kebenaran di sebuah struktur tanpa perlu penugasan variabel: $\\mathfrak{M} \\vDash \\varphi$ atau $\\mathfrak{M} \\nvDash \\varphi$. Formula dengan variabel bebas, seperti $D(x)$, baru bernilai setelah kita tahu $x$ menunjuk anggota domain yang mana, dan bisa benar untuk satu anggota tetapi salah untuk anggota lain. Tanda $\\mathbb{T}$ atau $\\mathbb{F}$ pada formula seperti itu tak punya arti yang jelas. Karena itulah tablo orde pertama hanya memuat kalimat bertanda.",
+      "connectionNote": "Kezia menulis “dia dilindungi” di sabak. “Dia siapa?” tanya Om Rudi. “Si Tua dilindungi, boleh. Semua ikan dilindungi, boleh. Dia, belum boleh.”"
+    },
+    {
+      "id": "tfr-stay-sentence",
+      "kind": "Penjelasan",
+      "label": "Pratinjau: Tablo Tetap Berisi Kalimat",
+      "formula": "\\frac{\\mathbb{T}\\,\\forall x\\,\\varphi(x)}{\\mathbb{T}\\,\\varphi(t)} \\;\\; (t \\text{ term tertutup}) \\qquad \\frac{\\mathbb{F}\\,\\forall x\\,\\varphi(x)}{\\mathbb{F}\\,\\varphi(a)} \\;\\; (a \\text{ konstanta baru})",
+      "summary": "Pratinjau dari bagian Aturan Kuantor. Bila sebuah aturan mengupas kuantor, variabel yang terikat tidak dibiarkan bebas. Ia diganti dengan term tertutup $t$, misalnya sebuah konstanta, atau dengan konstanta $a$ yang belum muncul di cabang itu. Akibatnya, bila semua asumsi adalah kalimat, setiap formula bertanda yang muncul di tablo juga kalimat. Syarat “kalimat” pada definisi tidak pernah dilanggar di tengah jalan.",
+      "connectionNote": "Saat Om Rudi membuka sabak “semua ikan di terumbu dilindungi”, ia tidak menulis “dia dilindungi”. Ia menulis nama: “Si Tua dilindungi.”"
+    },
+    {
+      "id": "tfr-reading",
+      "kind": "Penjelasan",
+      "label": "Mungkin Benar dalam Suatu Struktur",
+      "formula": "\\mathbb{T}\\varphi: \\; \\varphi \\text{ mungkin benar}; \\qquad \\mathbb{F}\\varphi: \\; \\varphi \\text{ mungkin salah} \\qquad (\\text{dalam suatu struktur})",
+      "summary": "Secara intuitif, $\\mathbb{T}\\varphi$ dibaca “$\\varphi$ mungkin benar” dan $\\mathbb{F}\\varphi$ dibaca “$\\varphi$ mungkin salah”, dalam suatu struktur. Formula bertanda bukan klaim bahwa $\\varphi$ memang benar atau memang salah. Ia andaian yang sedang diperiksa: adakah struktur yang membuatnya begitu?",
+      "connectionNote": "Sabak nila yang dijepit Om Rudi bukan vonis. Ia pertanyaan yang diturunkan ke laut: adakah satu terumbu saja, di bawah bintang mana pun, tempat kalimat ini salah?"
+    },
+    {
+      "id": "tfr-sign-outside",
+      "kind": "Penjelasan",
+      "label": "Catatan: Tanda di Luar, Kuantor di Dalam",
+      "formula": "\\mathbb{F}\\,\\forall x\\,D(x) \\;\\checkmark \\qquad \\forall x\\,\\mathbb{F}\\,D(x) \\;\\times \\qquad \\mathbb{T}\\,\\lnot\\exists x\\,D(x) \\;\\checkmark",
+      "summary": "Catatan di luar naskah. Tanda $\\mathbb{T}$ atau $\\mathbb{F}$ dipasang sekali di depan seluruh kalimat. Ia bukan penghubung dan bukan kuantor, jadi tidak bisa muncul di dalam kalimat dan tidak bisa diikat kuantor. $\\mathbb{F}\\,\\forall x\\,D(x)$ sah dan dibaca “mungkin salah bahwa semua dilindungi”. Ungkapan $\\forall x\\,\\mathbb{F}\\,D(x)$ bukan apa-apa.",
+      "connectionNote": "Warna cat ada di bingkai sabak, bukan di tulisan. Tulisan boleh berisi “semua”, “ada”, dan “tidak”, tetapi warna tidak bisa ditulis ke dalamnya."
+    },
+    {
+      "id": "tfr-tree",
+      "kind": "Penjelasan",
+      "label": "Pohon yang Tumbuh ke Bawah",
+      "formula": "\\text{akar di atas} \\;\\longrightarrow\\; \\text{cabang ke bawah}; \\qquad \\text{cabang} = \\text{jalur dari akar sampai ujung}",
+      "summary": "Formula-formula bertanda disusun menjadi pohon yang tumbuh ke bawah. Akarnya di puncak; pohon memanjang ketika aturan menambahkan formula bertanda, dan melebar ketika aturan membelahnya. Satu cabang adalah jalur dari akar sampai salah satu ujung di bawah.",
+      "connectionNote": "Rakit adalah akar. Tali susur turun dari rakit ke air gelap, dan di beberapa titik ia dipilin menjadi dua tali. Jalur satu tali dari rakit sampai ujungnya adalah satu cabang."
+    },
+    {
+      "id": "tfr-assumption",
+      "kind": "Definisi",
+      "label": "Asumsi di Pucuk Pohon",
+      "formula": "\\mathbb{S}_1\\varphi_1, \\; \\dots, \\; \\mathbb{S}_n\\varphi_n \\qquad (\\mathbb{S}_i \\in \\{\\mathbb{T}, \\mathbb{F}\\}, \\; \\varphi_i \\text{ kalimat})",
+      "summary": "Setiap formula bertanda di tablo adalah salah satu dari dua jenis. Ia asumsi, dan semua asumsi didaftar di paling atas pohon. Atau ia diperoleh dari formula bertanda di atasnya lewat salah satu aturan inferensi. Di orde pertama, setiap asumsi adalah kalimat bertanda.",
+      "connectionNote": "Sabak yang dijepit di tali sebelum tali diturunkan dari rakit adalah asumsi. Sabak lain hanya boleh dijepit di tengah jalan, dan masing-masing harus lahir dari sabak yang sudah ada di tali itu."
+    },
+    {
+      "id": "tfr-two-rules",
+      "kind": "Penjelasan",
+      "label": "Dua Aturan untuk Setiap Operator Utama",
+      "formula": "\\star \\in \\{\\lnot, \\land, \\lor, \\to, \\forall, \\exists\\}: \\qquad \\mathbb{T}{\\star} \\text{ dan } \\mathbb{F}{\\star}",
+      "summary": "Ada dua aturan untuk setiap operator yang mungkin menjadi operator utama sebuah kalimat: satu untuk tanda $\\mathbb{T}$, satu untuk tanda $\\mathbb{F}$. Di orde pertama, operator utama bisa berupa penghubung $\\lnot, \\land, \\lor, \\to$ atau kuantor $\\forall, \\exists$. Jadi ada aturan $\\mathbb{T}{\\forall}$, $\\mathbb{F}{\\forall}$, $\\mathbb{T}{\\exists}$, dan $\\mathbb{F}{\\exists}$ di samping delapan aturan penghubung. Aturannya diberikan di dua bagian berikutnya.",
+      "connectionNote": "Di dinding rakit tergantung dua belas jepit kayu berukir, dua untuk setiap jenis kata pengikat: satu bila sabaknya emas, satu bila sabaknya nila. Empat di antaranya baru: untuk “semua” dan “ada”."
+    },
+    {
+      "id": "tfr-branching",
+      "kind": "Penjelasan",
+      "label": "Aturan yang Bercabang dan yang Memanjang",
+      "formula": "\\text{memanjang: } \\frac{\\mathbb{T}(\\varphi \\land \\psi)}{\\mathbb{T}\\varphi, \\; \\mathbb{T}\\psi} \\qquad \\text{bercabang: } \\frac{\\mathbb{T}(\\varphi \\to \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{T}\\psi} \\qquad \\text{memanjang: } \\frac{\\mathbb{T}\\,\\forall x\\,\\varphi(x)}{\\mathbb{T}\\,\\varphi(t)}",
+      "summary": "Sebagian aturan membelah cabang menjadi dua; sebagian hanya menambahkan formula bertanda ke cabang yang sama. Semua aturan kuantor termasuk jenis kedua: mereka memanjangkan cabang dengan satu kalimat bertanda baru, tanpa membelahnya.",
+      "connectionNote": "Sabak “jika ... maka ...” yang emas memaksa tali dipilin menjadi dua tali yang turun ke dua celah karang. Sabak “semua” yang emas cukup menambah satu sabak bernama di tali yang sama."
+    },
+    {
+      "id": "tfr-anywhere",
+      "kind": "Penjelasan",
+      "label": "Boleh Memakai Formula Mana Saja di Cabang",
+      "formula": "\\text{aturan boleh diterapkan pada formula bertanda mana pun di jalur dari akar sampai titik penerapan}",
+      "summary": "Sebuah aturan boleh diterapkan, dan sering kali harus diterapkan, bukan pada formula bertanda yang tepat di atasnya, melainkan pada formula bertanda mana saja di cabang itu, dari akar sampai tempat aturan dipakai. Di orde pertama hal ini sangat terasa: satu kalimat $\\mathbb{T}\\,\\forall x\\,\\varphi(x)$ di dekat akar bisa dipakai lagi jauh di bawah, untuk term yang baru muncul.",
+      "connectionNote": "Tangan Om Rudi menelusuri tali sampai ke sabak pertama dekat rakit, lalu menyalin isinya ke sabak baru di bawah. Tetapi ia tidak pernah mengambil sabak dari tali tetangga."
+    },
+    {
+      "id": "tfr-closed-branch",
+      "kind": "Definisi",
+      "label": "Cabang Tertutup",
+      "formula": "\\text{cabang tertutup} \\iff \\text{memuat } \\mathbb{T}\\varphi \\text{ dan } \\mathbb{F}\\varphi, \\;\\; \\text{atau } \\mathbb{F}\\top, \\;\\; \\text{atau } \\mathbb{T}\\bot",
+      "summary": "Sebuah cabang tertutup bila ia memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk suatu kalimat $\\varphi$, atau memuat $\\mathbb{F}\\top$, atau memuat $\\mathbb{T}\\bot$. Ujungnya biasa ditandai $\\otimes$. Cabang yang tidak tertutup disebut terbuka. Definisinya persis sama dengan di Bab 11; yang berubah hanya jenis $\\varphi$, kini sebuah kalimat orde pertama.",
+      "connectionNote": "Begitu satu tali memuat dua sabak bertulisan sama, satu emas dan satu nila, Om Rudi mengikat ujungnya dengan simpul mati. Tali itu tak diturunkan lagi."
+    },
+    {
+      "id": "tfr-same-sentence",
+      "kind": "Penjelasan",
+      "label": "Jebakan: Kalimat Kembar Harus Persis Sama",
+      "formula": "\\mathbb{T}D(a), \\; \\mathbb{F}D(a) \\;\\Rightarrow\\; \\otimes \\qquad\\qquad \\mathbb{T}D(a), \\; \\mathbb{F}D(b) \\;\\Rightarrow\\; \\text{belum tertutup}",
+      "summary": "Catatan di luar naskah. Syarat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ menuntut kalimat yang persis sama sebagai untaian simbol. $\\mathbb{T}D(a)$ dan $\\mathbb{F}D(b)$ tidak menutup cabang, karena ada struktur yang menafsirkan $a$ dan $b$ sebagai dua anggota domain yang berbeda. Begitu pula $\\mathbb{T}\\,\\forall x\\,D(x)$ dan $\\mathbb{F}\\,\\forall y\\,D(y)$ belum menutup cabang secara langsung, walaupun aturan kuantor kelak bisa menutupnya.",
+      "connectionNote": "“Si Tua dilindungi” di sabak emas dan “si Kuning dilindungi” di sabak nila tidak saling membantah. Si Tua dan si Kuning bisa saja dua ikan yang berbeda."
+    },
+    {
+      "id": "tfr-joint",
+      "kind": "Penjelasan",
+      "label": "Cabang sebagai Kemungkinan Bersama",
+      "formula": "\\text{satu cabang} = \\text{satu kemungkinan bersama}; \\qquad \\mathbb{T}\\varphi \\text{ dan } \\mathbb{F}\\varphi \\text{ tidak mungkin bersama dalam satu struktur}",
+      "summary": "Menurut tafsiran intuitifnya, setiap cabang melukiskan satu kemungkinan bersama: satu struktur yang membuat semua kalimat bertanda $\\mathbb{T}$ di cabang itu benar dan semua yang bertanda $\\mathbb{F}$ salah. Tetapi tak ada struktur yang membuat $\\varphi$ benar sekaligus salah, membuat $\\bot$ benar, atau membuat $\\top$ salah. Jadi cabang tertutup melukiskan kemungkinan yang sudah disingkirkan.",
+      "connectionNote": "Satu tali, satu rupa terumbu. Tali yang menuntut “si Tua dilindungi” benar dan salah sekaligus tidak menunjuk terumbu mana pun, di bawah bintang mana pun."
+    },
+    {
+      "id": "tfr-closed-tableau",
+      "kind": "Definisi",
+      "label": "Tablo Tertutup",
+      "formula": "\\text{tablo tertutup} \\iff \\text{setiap cabangnya tertutup}",
+      "summary": "Sebuah tablo tertutup bila setiap cabangnya tertutup. Tablo tertutup menyingkirkan semua kemungkinan untuk sekaligus membuat setiap asumsi bertanda $\\mathbb{T}$ benar dan setiap asumsi bertanda $\\mathbb{F}$ salah, di struktur mana pun.",
+      "connectionNote": "Survei selesai dengan kabar penting bila semua tali berujung simpul mati: di bawah bintang mana pun, tak ada terumbu yang cocok dengan sabak-sabak rakit."
+    },
+    {
+      "id": "tfr-for-phi",
+      "kind": "Definisi",
+      "label": "Tablo Tertutup untuk φ",
+      "formula": "\\text{tablo tertutup untuk } \\varphi \\;=\\; \\text{tablo tertutup berasumsi tunggal } \\mathbb{F}\\varphi \\;\\;\\leadsto\\;\\; \\mathfrak{M} \\vDash \\varphi \\text{ untuk setiap struktur } \\mathfrak{M}",
+      "summary": "Tablo tertutup untuk $\\varphi$ adalah tablo tertutup yang asumsinya hanya $\\mathbb{F}\\varphi$. Bila tablo semacam itu ada, semua kemungkinan bagi $\\varphi$ untuk salah sudah disingkirkan, jadi $\\varphi$ pasti benar di setiap struktur. Dalam bahasa Bab 16, $\\varphi$ valid: $\\vDash \\varphi$.",
+      "connectionNote": "Satu sabak nila di rakit, lalu semua tali berujung simpul mati. Bintang-bintang tempat kalimat itu bisa salah padam semuanya, dan kalimat itu boleh dipahat di Batu Gerbang Alung Banua."
+    },
+    {
+      "id": "tfr-ex-prop",
+      "kind": "Contoh",
+      "label": "Pratinjau: Tertutup Tanpa Menyentuh Kuantor",
+      "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(\\forall x\\,D(x) \\lor \\lnot\\forall x\\,D(x)) & \\text{asumsi} \\\\ 2. & \\mathbb{F}\\,\\forall x\\,D(x) & \\mathbb{F}{\\lor}\\ 1 \\\\ 3. & \\mathbb{F}\\,\\lnot\\forall x\\,D(x) & \\mathbb{F}{\\lor}\\ 1 \\\\ 4. & \\mathbb{T}\\,\\forall x\\,D(x) & \\mathbb{F}{\\lnot}\\ 3 \\\\ & \\otimes & \\end{array}",
+      "summary": "Pratinjau dengan aturan dari bagian berikutnya. Aturan $\\mathbb{F}{\\lor}$ menambahkan $\\mathbb{F}\\,\\forall x\\,D(x)$ dan $\\mathbb{F}\\,\\lnot\\forall x\\,D(x)$, lalu $\\mathbb{F}{\\lnot}$ menambahkan $\\mathbb{T}\\,\\forall x\\,D(x)$. Baris 2 dan 4 adalah pasangan kembar, jadi cabang tertutup. Kalimat berkuantor $\\forall x\\,D(x)$ diperlakukan sebagai satu kesatuan dan tak pernah dikupas. Tablo tertutup: kalimat itu benar di setiap struktur.",
+      "connectionNote": "Kalimat pertama malam itu, “semua ikan di terumbu dilindungi, atau tidak semuanya dilindungi”, selesai sebelum tali mencapai lekuk karang pertama."
+    },
+    {
+      "id": "tfr-ex-quant",
+      "kind": "Contoh",
+      "label": "Pratinjau: Satu Langkah Kuantor",
+      "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(\\forall x\\,D(x) \\to D(a)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,D(x) & \\mathbb{F}{\\to}\\ 1 \\\\ 3. & \\mathbb{F}\\,D(a) & \\mathbb{F}{\\to}\\ 1 \\\\ 4. & \\mathbb{T}\\,D(a) & \\mathbb{T}{\\forall}\\ 2 \\\\ & \\otimes & \\end{array}",
+      "summary": "Pratinjau dengan aturan dari dua bagian berikutnya. Aturan $\\mathbb{F}{\\to}$ menambahkan $\\mathbb{T}\\,\\forall x\\,D(x)$ dan $\\mathbb{F}\\,D(a)$. Aturan $\\mathbb{T}{\\forall}$ pada baris 2, dengan term tertutup $a$, menambahkan $\\mathbb{T}\\,D(a)$. Baris 3 dan 4 kembar, cabang tertutup. Jadi $\\forall x\\,D(x) \\to D(a)$ benar di setiap struktur.",
+      "connectionNote": "“Kalau semua ikan di terumbu dilindungi, si Tua dilindungi.” Om Rudi menulis nama si Tua di sabak emas baru, dan tali langsung diikat mati."
+    },
+    {
+      "id": "tfr-ex-branch",
+      "kind": "Contoh",
+      "label": "Pratinjau: Dua Tali, Dua Simpul Mati",
+      "formula": "\\begin{array}{c} 1.\\ \\mathbb{T}\\,(\\forall x\\,B(x) \\to \\exists y\\,A(y)) \\;\\; \\text{asumsi} \\\\ 2.\\ \\mathbb{T}\\,\\forall x\\,B(x) \\;\\; \\text{asumsi} \\\\ 3.\\ \\mathbb{F}\\,\\exists y\\,A(y) \\;\\; \\text{asumsi} \\\\ \\swarrow \\qquad\\qquad \\searrow \\\\ \\begin{array}{cc} 4.\\ \\mathbb{F}\\,\\forall x\\,B(x) \\;\\; \\mathbb{T}{\\to}\\ 1 \\quad & \\quad 4.\\ \\mathbb{T}\\,\\exists y\\,A(y) \\;\\; \\mathbb{T}{\\to}\\ 1 \\\\ \\otimes & \\otimes \\end{array} \\end{array}",
+      "summary": "Aturan $\\mathbb{T}{\\to}$ diterapkan pada baris 1, bukan pada baris 3 yang tepat di atasnya, dan membelah pohon. Cabang kiri tertutup karena baris 2, cabang kanan karena baris 3. Tak ada struktur yang membuat $\\forall x\\,B(x) \\to \\exists y\\,A(y)$ dan $\\forall x\\,B(x)$ benar tetapi $\\exists y\\,A(y)$ salah.",
+      "connectionNote": "Tali dipilin menjadi dua di lekuk pertama dinding Lekuan, dan kedua tali berujung simpul mati sebelum mencapai lekuk kedua."
+    },
+    {
+      "id": "tfr-eigen-preview",
+      "kind": "Contoh",
+      "label": "Pratinjau: Tablo Palsu Tanpa Nama Segar",
+      "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(\\exists x\\,B(x) \\to \\forall x\\,B(x)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\exists x\\,B(x) & \\mathbb{F}{\\to}\\ 1 \\\\ 3. & \\mathbb{F}\\,\\forall x\\,B(x) & \\mathbb{F}{\\to}\\ 1 \\\\ 4. & \\mathbb{T}\\,B(a) & \\mathbb{T}{\\exists}\\ 2 \\\\ 5. & \\mathbb{F}\\,B(a) & \\mathbb{F}{\\forall}\\ 3 \\;\\; (\\text{melanggar syarat}) \\\\ & \\otimes \\;(\\text{palsu}) & \\end{array}",
+      "summary": "Contoh dari bagian Aturan Kuantor, dipakai di sini sebagai pratinjau. Aturan $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ menuntut konstanta yang belum muncul di cabang. Baris 5 melanggarnya, sebab $a$ sudah muncul di baris 4. Tanpa syarat itu, tablo ini akan tertutup, padahal $\\exists x\\,B(x) \\to \\forall x\\,B(x)$ tidak valid: di terumbu berisi satu ikan badut dan satu napoleon, ada ikan badut tetapi tidak semua ikan adalah ikan badut.",
+      "connectionNote": "Kezia ingin memakai nama si Kuning untuk dua sabak sekaligus. Om Rudi menahan tangannya: “Ikan yang baru diduga ada harus diberi nama baru.”"
+    },
+    {
+      "id": "tfr-no-table",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Mengapa Tak Ada Tabel Kebenaran di Sini",
+      "formula": "\\text{proposisional: } 2^n \\text{ valuasi yang relevan} \\qquad \\text{orde pertama: struktur tak terhingga banyaknya, domain boleh tak berhingga}",
+      "summary": "Pengayaan di luar naskah. Untuk formula proposisional dengan $n$ variabel, hanya ada $2^n$ valuasi yang relevan, jadi tabel kebenaran selalu selesai. Untuk kalimat orde pertama, struktur yang harus dipertimbangkan tak terhingga banyaknya, dan domainnya sendiri boleh tak berhingga. Tak ada daftar yang bisa diperiksa baris demi baris. Tablo menggantikan penjelajahan mustahil itu dengan pohon berhingga yang bisa diperiksa. Harganya: Church dan Turing (1936) menunjukkan bahwa validitas orde pertama tidak dapat diputuskan secara mekanis, sehingga penyusunan tablo untuk kalimat yang tidak valid bisa tak pernah selesai.",
+      "connectionNote": "Kak Nanda bisa menyelami Lekuan seratus kali, tetapi ia tak bisa menyelami setiap bintang. Tali susur bisa."
+    },
+    {
+      "id": "tfr-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Aturan Penghubung dan Kuantor",
+      "formula": "\\mathbb{T}{\\lnot}, \\mathbb{F}{\\lnot}, \\mathbb{T}{\\land}, \\mathbb{F}{\\land}, \\mathbb{T}{\\lor}, \\mathbb{F}{\\lor}, \\mathbb{T}{\\to}, \\mathbb{F}{\\to}, \\text{potong} \\quad;\\quad \\mathbb{T}{\\forall}, \\mathbb{F}{\\forall}, \\mathbb{T}{\\exists}, \\mathbb{F}{\\exists}",
+      "summary": "Bagian ini menetapkan bahan dan aturan main tablo orde pertama: kalimat bertanda, asumsi, pohon, cabang tertutup, dan tablo tertutup. Bagian berikutnya, Aturan Penghubung, memberi aturan untuk empat penghubung dan aturan potong. Sesudahnya, Aturan Kuantor memberi empat aturan untuk $\\forall$ dan $\\exists$ beserta syarat variabel eigen.",
+      "connectionNote": "Malam ini Kezia baru belajar menjepit sabak dan mengikat simpul mati. Besok Om Rudi akan menurunkan dua belas jepit kayu dari dinding rakit, satu per satu."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 21 · Topik 01",
+    "headline": "Coret Setiap Dunia Tempat Sebuah Kalimat Bisa Salah",
+    "subheadline": "Di Pulau Bunaken, beberapa dasawarsa dari sekarang, dinding karang Lekuan masih terjun tegak ke laut biru gelap, tetapi di atasnya kini terapung rakit survei Alung Banua. Laut ini sudah menjadi tepian Dataran Kuantor, tempat kalimat tentang “semua” dan “ada” diuji sebelum dipahat di Batu Gerbang. Ujiannya bukan menyelam ke satu terumbu. Om Rudi, pemandu selam tertua di kampung, menurunkan tali susur yang dijepiti sabak emas untuk “mungkin benar” dan sabak nila untuk “mungkin salah”, dan mengikat simpul mati pada setiap tali yang memuat dua sabak saling membantah. Lewat survei itu kamu akan bisa menandai kalimat orde pertama sebagai mungkin benar atau mungkin salah, menjelaskan mengapa yang ditandai harus kalimat dan bukan formula berlubang, menyusun tablo sebagai pohon yang tumbuh ke bawah, mengenali cabang tertutup, dan membaca arti tablo tertutup: kalimat yang benar di setiap struktur.",
+    "heroImage": "/images/aturan-dan-tablo-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Tablo menyurvei struktur",
+        "detail": "Sebuah tablo menelusuri secara sistematis semua cara sebuah kalimat bisa benar atau salah dalam suatu struktur, tanpa memeriksa struktur satu per satu."
+      },
+      {
+        "title": "Yang ditandai adalah kalimat",
+        "detail": "Formula bertanda adalah pasangan nilai kebenaran dan kalimat: $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$ dengan $\\varphi$ tanpa variabel bebas. Formula seperti $D(x)$ tak punya nilai kebenaran tanpa penugasan, jadi tak bisa diberi tanda."
+      },
+      {
+        "title": "Pohon yang tumbuh ke bawah",
+        "detail": "Asumsi didaftar di puncak. Setiap formula bertanda lain diperoleh dari formula bertanda mana saja di atasnya pada cabang yang sama, lewat aturan yang memanjangkan atau membelah cabang."
+      },
+      {
+        "title": "Dua aturan untuk setiap operator utama",
+        "detail": "Penghubung $\\lnot, \\land, \\lor, \\to$ dan kuantor $\\forall, \\exists$ masing-masing punya satu aturan untuk tanda $\\mathbb{T}$ dan satu untuk tanda $\\mathbb{F}$. Aturan kuantor mengganti variabel dengan term tertutup, sehingga tablo tetap berisi kalimat."
+      },
+      {
+        "title": "Cabang tertutup, tablo tertutup",
+        "detail": "Cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk kalimat yang persis sama, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$. Tablo tertutup bila semua cabangnya tertutup."
+      },
+      {
+        "title": "Tablo tertutup untuk φ",
+        "detail": "Bila tablo berasumsi tunggal $\\mathbb{F}\\varphi$ tertutup, semua kemungkinan bagi $\\varphi$ untuk salah sudah disingkirkan: $\\varphi$ benar di setiap struktur, yaitu valid."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Tiketmu Pasti Terjual, Kalau Semua Tiket Terjual",
+      "body": "Seorang teman berkata, “Kalau semua tiket konser itu sudah terjual, tiketmu juga sudah terjual.” Kamu tidak perlu menelepon loket untuk tahu bahwa kalimat itu benar. Kamu juga tidak perlu tahu konser yang mana, berapa kursinya, atau di kota apa. Kalimat itu benar di konser mana pun, di gedung sebesar apa pun, bahkan di gedung khayalan yang kursinya tak berhingga.\nBagaimana kita bisa seyakin itu tanpa memeriksa satu konser pun? Coba andaikan kalimat itu salah. Kalimat “kalau A maka B” hanya salah bila A benar dan B salah. Jadi semua tiket terjual, tetapi tiketmu tidak terjual. Padahal tiketmu termasuk “semua tiket”. Andaian itu bertabrakan dengan dirinya sendiri, dan karena tak ada jalan lain bagi kalimat itu untuk salah, kalimat itu benar di mana-mana.\nBandingkan dengan kalimat lain: “Kalau ada tiket yang terjual, semua tiket terjual.” Andaikan salah: ada tiket terjual, tetapi tidak semua. Kali ini tak ada tabrakan. Bayangkan konser yang baru menjual satu tiket. Kemungkinan itu nyata, jadi kalimatnya bisa salah.\nLogika orde pertama punya cara yang persis seperti ini, dirapikan sampai setiap langkahnya bisa diperiksa orang lain. Namanya tablo. Kita menandai kalimat sebagai mungkin benar atau mungkin salah, mengupasnya menurut kata pengikatnya, dan mencoret setiap kemungkinan yang memuat kalimat yang benar sekaligus salah. Bila kita mulai dengan mengandaikan sebuah kalimat salah dan semua kemungkinan tercoret, kalimat itu benar di setiap dunia yang bisa dibayangkan."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: andaian awal ↔ cabang yang gugur",
+      "initialTex": "\\mathbb{F}\\,(\\forall x\\,D(x) \\to D(a)) \\qquad (\\text{andaikan: “kalau semua dilindungi, si Tua dilindungi” salah})",
+      "swappedTex": "\\mathbb{T}\\,\\forall x\\,D(x), \\;\\; \\mathbb{F}\\,D(a), \\;\\; \\mathbb{T}\\,D(a) \\;\\;\\Longrightarrow\\;\\; \\otimes \\qquad (D(a) \\text{ benar sekaligus salah: cabang tertutup})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Bunaken, Beberapa Dasawarsa Lagi",
+        "title": "Rakit di Atas Dinding Lekuan",
+        "analogy": "Di sisi selatan Pulau Bunaken, di depan Kampung Alung Banua, dataran karang dangkal berakhir tiba-tiba. Di tepinya, dinding karang Lekuan terjun tegak ke laut yang biru kehitaman, dan di seberang air kerucut Gunung Manado Tua berdiri seperti penjaga. Beberapa dasawarsa dari sekarang, perahu bercadik bermesin masih membawa penyelam dari Manado, tetapi di atas dinding itu kini terapung sebuah rakit survei: lantai bambu di atas cadik-cadik perahu tua, atap rumbia berselang panel surya, dan dua belas jepit kayu berukir tergantung di dinding tiangnya. Laut ini telah menjadi tepian Dataran Kuantor, hamparan tempat “semua” dan “ada” bisa dilihat. Setiap kalimat tentang makhluk laut yang hendak dipahat di Batu Gerbang Alung Banua harus diuji dulu di rakit ini. Pengujinya Om Rudi Lumentut, pemandu selam tertua di kampung. Malam ini keponakannya, Kezia, yang duduk di kelas sebelas di Manado, ikut naik ke rakit untuk pertama kali. Kak Nanda, peneliti terumbu dari Bitung, ikut membawa robot selam kecilnya.",
+        "explanation": "Bab ini, Tablo Orde Pertama, membangun tablo untuk kalimat yang memuat “semua” dan “ada”. Kalau kamu sudah menyelesaikan Bab 11, sebagian besar bahannya akan terasa akrab: tanda $\\mathbb{T}$ dan $\\mathbb{F}$, pohon yang tumbuh ke bawah, cabang tertutup. Gambaran singkat tablo orde pertama juga sudah muncul di Bab 18.\nYang baru ada dua. Pertama, kalimat yang diuji kini berbicara tentang struktur: domain berisi benda-benda, dengan konstanta, fungsi, dan predikat yang ditafsirkan di dalamnya. Kedua, kalimat itu boleh memuat kuantor $\\forall$ dan $\\exists$, sehingga tablo butuh aturan untuk mengupas kuantor.\nTopik ini menetapkan bahan dan aturan mainnya: formula bertanda yang isinya kalimat, asumsi, pohon, aturan inferensi, cabang tertutup, dan tablo tertutup. Aturan untuk penghubung dan kuantor menyusul di dua topik berikutnya.",
+        "formula": "\\vDash \\varphi \\iff \\text{tak ada struktur } \\mathfrak{M} \\text{ dengan } \\mathfrak{M} \\nvDash \\varphi \\qquad \\leadsto \\qquad \\text{buru semua cara } \\varphi \\text{ bisa salah}",
+        "formulaCaption": "Tablo memburu struktur yang membuat sebuah kalimat salah, dengan cara yang tidak melewatkan satu kemungkinan pun.",
+        "image": "/images/aturan-dan-tablo-orde-pertama/hero.webp",
+        "imageCaption": "Senja di Bunaken: rakit survei beratap rumbia terapung di atas dinding karang Lekuan, tali-tali susur berjepit sabak emas dan nila turun ke air gelap, dan kerucut Manado Tua di seberang."
+      },
+      {
+        "id": "sec-what-new",
+        "badge": "Gagasan · Yang Sama dan yang Baru",
+        "title": "Tali yang Sama, Laut yang Lebih Luas",
+        "analogy": "Kezia pernah membaca tentang survei lentera di Rammang-Rammang, di buku logika kelas sepuluh. “Om, ini sama dengan tablo yang di buku. Tanda benar, tanda salah, cabang ditutup.” Om Rudi mengangguk sambil memilin tali. “Talinya sama, Kez. Yang beda lautnya. Di buku kau menguji kalimat seperti ‘air pasang atau tidak pasang’. Di sini kalimatnya bilang ‘semua ikan’ dan ‘ada ikan’. Dan ikan di laut ini tak bisa kau hitung habis.”",
+        "explanation": "Naskah Open Logic untuk bagian ini ditulis sekali untuk dua buku: buku logika proposisional dan buku logika orde pertama. Perbedaannya hanya beberapa kata. Di buku proposisional, tablo menyurvei valuasi dan yang ditandai adalah formula. Di buku orde pertama, tablo menyurvei struktur, dan yang ditandai adalah kalimat.\nMasih sama: tanda $\\mathbb{T}$ dan $\\mathbb{F}$ dan bacaan “mungkin benar” serta “mungkin salah”; pohon yang tumbuh ke bawah dengan asumsi di puncak; dua aturan untuk setiap operator utama; syarat cabang tertutup; dan arti tablo tertutup untuk $\\varphi$.\nBaru: kalimat boleh memuat predikat, konstanta, fungsi, dan kuantor; operator utama bisa berupa kuantor, sehingga ada aturan $\\mathbb{T}{\\forall}$, $\\mathbb{F}{\\forall}$, $\\mathbb{T}{\\exists}$, $\\mathbb{F}{\\exists}$; dan kesimpulan dari tablo tertutup untuk $\\varphi$ bukan lagi “benar di setiap valuasi”, melainkan “benar di setiap struktur”.",
+        "formula": "\\begin{array}{lcc} & \\text{Bab 11} & \\text{Bab 21} \\\\ \\text{yang disurvei} & \\text{valuasi } \\mathfrak{v} & \\text{struktur } \\mathfrak{M} \\\\ \\text{yang ditandai} & \\text{formula} & \\text{kalimat} \\\\ \\text{operator utama} & \\lnot, \\land, \\lor, \\to & \\lnot, \\land, \\lor, \\to, \\forall, \\exists \\\\ \\text{tablo tertutup untuk } \\varphi & \\varphi \\text{ tautologi} & \\varphi \\text{ valid} \\end{array}",
+        "formulaCaption": "Kerangkanya sama; yang berubah adalah apa yang disurvei dan apa yang boleh ditandai."
+      },
+      {
+        "id": "sec-survey",
+        "badge": "Definisi Gagasan · Survei Sistematis",
+        "title": "Bukan Satu Terumbu, Melainkan Semua Terumbu",
+        "analogy": "Kak Nanda menyalakan layar robot selamnya. “Om, robot ini bisa memotret seluruh dinding Lekuan dalam satu jam. Kalau mau tahu apakah semua ikan badut di sini tinggal di anemon, kita lihat saja.” Om Rudi tersenyum. “Itu menjawab Lekuan, Nak. Batu Gerbang tidak bertanya tentang Lekuan. Ia bertanya tentang setiap terumbu yang mungkin ada. Lihat ke atas.” Langit sudah gelap, dan laut yang tenang memantulkan bintang sampai ke cakrawala. “Di laut ini, setiap bintang yang terpantul adalah satu terumbu. Robotmu tak akan sampai ke semuanya.”",
+        "explanation": "Naskah membuka dengan kalimat yang merangkum seluruh bab: sebuah tablo adalah survei sistematis tentang cara-cara yang mungkin bagi sebuah kalimat untuk benar atau salah dalam suatu struktur.\nSurvei berarti kita tidak sedang memeriksa satu struktur, misalnya struktur yang domainnya ikan-ikan di Lekuan malam ini. Kita bertanya tentang semua struktur sekaligus. Sistematis berarti caranya mengikuti aturan yang sama setiap kali, sehingga dua orang yang menyusun tablo untuk kalimat yang sama akan sepakat apakah tablo itu tertutup.\nIngat kembali dari Bab 16: sebuah struktur $\\mathfrak{M}$ terdiri atas domain tak kosong $|\\mathfrak{M}|$ dan tafsiran setiap simbol bukan-logis. Konstanta $a$ ditafsirkan sebagai satu anggota domain $a^{\\mathfrak{M}}$, predikat satu tempat $D$ sebagai himpunan bagian $D^{\\mathfrak{M}} \\subseteq |\\mathfrak{M}|$, dan seterusnya. Domainnya boleh berisi satu benda, seribu benda, atau tak berhingga banyaknya.",
+        "formula": "\\text{tablo} \\;=\\; \\text{survei sistematis cara } \\varphi \\text{ bisa benar atau salah dalam suatu struktur } \\mathfrak{M} = \\langle |\\mathfrak{M}|, a^{\\mathfrak{M}}, D^{\\mathfrak{M}}, \\dots \\rangle",
+        "formulaCaption": "Survei atas semua struktur, bukan pemeriksaan atas satu struktur."
+      },
+      {
+        "id": "sec-no-table",
+        "badge": "Pengayaan · Mengapa Tak Ada Tabel Kebenaran",
+        "title": "Bintang yang Tak Habis Dihitung",
+        "analogy": "Kezia mencoba menghitung bintang di permukaan laut, lalu menyerah di angka dua ratus. “Di Rammang-Rammang, katanya juru petanya punya peta semua lorong. Kenapa di sini tidak ada peta semua terumbu?” Om Rudi menggeleng. “Lorong sungai ada habisnya, Kez. Terumbu yang mungkin tidak. Ada terumbu berisi satu ikan. Ada terumbu yang ikannya tak berhingga, terus dan terus. Peta tak bisa memuat semuanya. Tali bisa, karena tali tidak mendatangi terumbu satu per satu.”",
+        "explanation": "Pengayaan di luar naskah bagian ini, untuk menjelaskan mengapa tablo jauh lebih penting di orde pertama daripada di logika proposisional.\nDi Bab 7 kita bisa memeriksa tautologi dengan tabel kebenaran. Nilai sebuah formula hanya bergantung pada variabel proposisi yang muncul di dalamnya, jadi untuk $n$ variabel cukup $2^n$ baris, dan tabel selalu selesai.\nDi orde pertama tak ada tabel seperti itu. Struktur yang harus dipertimbangkan tak terhingga banyaknya: domain boleh berukuran berapa saja, termasuk tak berhingga, dan setiap predikat bisa ditafsirkan dengan banyak cara di setiap domain. Tak ada daftar yang bisa diperiksa baris demi baris.\nTablo menggantikan penjelajahan mustahil itu dengan pohon berhingga yang bisa diperiksa dengan mata. Harganya juga perlu diketahui. Church dan Turing pada tahun 1936 menunjukkan bahwa tidak ada prosedur mekanis yang selalu bisa memutuskan apakah sebuah kalimat orde pertama valid. Untuk kalimat yang valid, tablo tertutup selalu ada; untuk kalimat yang tidak valid, penyusunan tablo bisa saja tak pernah selesai.",
+        "formula": "\\text{proposisional: } 2^n \\text{ valuasi} \\qquad\\qquad \\text{orde pertama: domain berukuran } 1, 2, 3, \\dots, \\aleph_0, \\dots \\text{, masing-masing dengan banyak tafsiran}",
+        "formulaCaption": "Struktur tak bisa didaftar habis; yang bisa disusun hanyalah pohon berhingga yang mewakili semuanya."
+      },
+      {
+        "id": "sec-signed",
+        "badge": "Definisi · Formula Bertanda",
+        "title": "Sabak Emas dan Sabak Nila",
+        "analogy": "Om Rudi membuka peti kayu di sudut rakit. Isinya sabak selam: lempeng tipis dari damar dan serat kelapa, bingkainya dicat, satu tumpuk emas dan satu tumpuk nila. Masing-masing diberi pensil grafit yang diikat tali. “Satu sabak, satu kalimat, satu warna,” katanya. Ia menulis “semua ikan di terumbu dilindungi” di sabak berbingkai nila. “Emas artinya: andaikan kalimat ini benar. Nila artinya: andaikan kalimat ini salah. Tulisannya boleh panjang. Warnanya cuma dua.”",
+        "explanation": "Bahan dasar sebuah tablo adalah formula bertanda: kalimat ditambah sebuah tanda nilai kebenaran, benar atau salah.\nDefinisi. Sebuah formula bertanda adalah pasangan yang terdiri atas sebuah nilai kebenaran dan sebuah kalimat, yaitu salah satu dari $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$.\nPerhatikan kata yang dipakai naskah: kalimat. Di Bab 15 kalimat didefinisikan sebagai formula yang tidak memuat variabel bebas. Jadi $\\forall x\\,D(x)$, $D(a)$, $\\exists y\\,(A(y) \\land R(b, y))$, dan $\\forall x\\,D(x) \\to D(a)$ semuanya kalimat, dan $\\mathbb{T}\\,\\forall x\\,D(x)$, $\\mathbb{F}\\,D(a)$, $\\mathbb{T}\\,\\exists y\\,(A(y) \\land R(b, y))$ semuanya formula bertanda.\nSebaliknya, $D(x)$ dan $\\exists y\\,(A(y) \\land R(x, y))$ memuat variabel bebas $x$, jadi bukan kalimat. Ungkapan $\\mathbb{T}\\,D(x)$ bukan formula bertanda.\nNamanya tetap formula bertanda, bukan kalimat bertanda, karena naskah memakai satu istilah untuk kedua buku. Di bab ini kamu boleh membacanya sebagai kalimat bertanda.",
+        "formula": "\\mathbb{T}\\varphi = \\langle \\mathbb{T}, \\varphi \\rangle, \\;\\; \\mathbb{F}\\varphi = \\langle \\mathbb{F}, \\varphi \\rangle \\qquad \\text{misalnya } \\mathbb{T}\\,\\forall x\\,D(x), \\;\\; \\mathbb{F}\\,D(a); \\quad \\text{bukan } \\mathbb{T}\\,D(x)",
+        "formulaCaption": "Sebuah formula bertanda adalah pasangan: satu nilai kebenaran dan satu kalimat.",
+        "image": "/images/aturan-dan-tablo-orde-pertama/section-sabak.webp",
+        "imageCaption": "Dua sabak selam dari damar dan serat kelapa di lantai bambu rakit: satu berbingkai emas, satu berbingkai nila, masing-masing dengan pensil grafit terikat tali."
+      },
+      {
+        "id": "sec-why-sentence",
+        "badge": "Penjelasan · Mengapa Harus Kalimat",
+        "title": "“Dia Dilindungi”, Dia Siapa?",
+        "analogy": "Kezia menulis di sabak emas: “dia dilindungi”, lalu menyodorkannya untuk dijepit. Om Rudi tidak mengambilnya. “Dia siapa, Kez?” “Ya, ikannya.” “Ikan yang mana? Kalau dia si Tua, napoleon yang tinggal di celah Lekuan sejak Om kecil, mungkin benar. Kalau dia ikan kakap yang dijual di pasar Bersehati, mungkin salah. Sabak ini belum bilang apa-apa. Tulis nama, atau tulis ‘semua’, atau tulis ‘ada’. Baru Om jepit.”",
+        "explanation": "Mengapa naskah bersikeras bahwa yang ditandai adalah kalimat, bukan sembarang formula?\nIngat dari Bab 16. Untuk menentukan apakah sebuah formula benar di struktur $\\mathfrak{M}$, kita butuh penugasan variabel $s$ yang memberi setiap variabel satu anggota domain. Formula $D(x)$ dipenuhi oleh $\\mathfrak{M}$ relatif terhadap $s$ bila $s(x) \\in D^{\\mathfrak{M}}$. Untuk satu penugasan ia bisa terpenuhi, untuk penugasan lain tidak.\nKalimat berbeda. Karena tak punya variabel bebas, kalimat dipenuhi oleh semua penugasan atau tidak oleh satu pun. Itulah sebabnya kita bisa menulis $\\mathfrak{M} \\vDash \\varphi$ tanpa menyebut penugasan.\nJadi “$\\varphi$ mungkin benar dalam suatu struktur” punya arti yang jelas bila $\\varphi$ kalimat: ada struktur $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\varphi$. Bila $\\varphi$ adalah $D(x)$, bacaan itu menggantung, karena kebenarannya bergantung pada siapa $x$. Tablo menghindari soal itu dengan hanya memuat kalimat.",
+        "formula": "\\mathfrak{M} \\vDash D(x)\\,[s] \\iff s(x) \\in D^{\\mathfrak{M}} \\;\\;(\\text{bergantung pada } s) \\qquad \\mathfrak{M} \\vDash \\forall x\\,D(x) \\;\\;(\\text{tidak bergantung pada } s)",
+        "formulaCaption": "Kalimat punya nilai kebenaran di sebuah struktur; formula berlubang baru bernilai setelah lubangnya diisi."
+      },
+      {
+        "id": "sec-stay-sentence",
+        "badge": "Pratinjau · Tetap Kalimat Sampai Akhir",
+        "title": "Membuka “Semua” dengan Sebuah Nama",
+        "analogy": "Om Rudi mengambil sabak emas bertulisan “semua ikan di terumbu dilindungi”, yang sudah dijepit di tali. “Nanti kau akan belajar membuka sabak seperti ini, Kez. Tapi lihat dulu caranya.” Ia mengambil sabak emas baru dan menulis: “si Tua dilindungi”. “Om tidak menulis ‘dia dilindungi’. Kalau semua dilindungi, siapa pun yang punya nama ikut dilindungi. Om pilih satu nama.” Ia menjepitnya di bawah sabak pertama.",
+        "explanation": "Pratinjau dari bagian Aturan Kuantor, untuk menunjukkan bahwa syarat “kalimat” tidak pernah dilanggar di tengah tablo.\nAturan $\\mathbb{T}{\\forall}$ membolehkan kita menambahkan $\\mathbb{T}\\,\\varphi(t)$ dari $\\mathbb{T}\\,\\forall x\\,\\varphi(x)$, dengan $t$ sebuah term tertutup, yaitu term tanpa variabel seperti konstanta $a$ atau $f(b)$. Aturan $\\mathbb{F}{\\forall}$ membolehkan kita menambahkan $\\mathbb{F}\\,\\varphi(a)$ dari $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$, dengan $a$ sebuah konstanta yang belum muncul di cabang di atasnya. Aturan $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\exists}$ serupa.\nDalam keempat aturan, variabel yang tadinya terikat diganti dengan sesuatu yang tertutup, bukan dilepas menjadi variabel bebas. Jadi bila $\\forall x\\,\\varphi(x)$ kalimat, $\\varphi(t)$ juga kalimat. Mulai dari asumsi yang semuanya kalimat, setiap aturan menghasilkan kalimat lagi.\nItulah sebabnya tablo orde pertama memakai konstanta, bukan variabel bebas, untuk menamai benda yang diduga ada. Konstanta itu disebut variabel eigen karena alasan sejarah, walaupun sebenarnya ia konstanta.",
+        "formula": "\\frac{\\mathbb{T}\\,\\forall x\\,\\varphi(x)}{\\mathbb{T}\\,\\varphi(t)}\\;\\mathbb{T}{\\forall} \\qquad \\frac{\\mathbb{F}\\,\\forall x\\,\\varphi(x)}{\\mathbb{F}\\,\\varphi(a)}\\;\\mathbb{F}{\\forall} \\qquad \\frac{\\mathbb{T}\\,\\exists x\\,\\varphi(x)}{\\mathbb{T}\\,\\varphi(a)}\\;\\mathbb{T}{\\exists} \\qquad \\frac{\\mathbb{F}\\,\\exists x\\,\\varphi(x)}{\\mathbb{F}\\,\\varphi(t)}\\;\\mathbb{F}{\\exists}",
+        "formulaCaption": "Pratinjau: $t$ term tertutup apa saja; $a$ konstanta yang belum muncul di cabang. Hasilnya selalu kalimat."
+      },
+      {
+        "id": "sec-reading",
+        "badge": "Penjelasan · Arti Intuitif",
+        "title": "Mungkin Benar, Mungkin Salah, di Suatu Terumbu",
+        "analogy": "Kezia memegang sabak nila yang baru ditulis Om Rudi. “Om, jadi kita bilang semua ikan di terumbu tidak dilindungi?” Om Rudi menggeleng. “Bukan itu, dan bukan juga bilang kalimatnya salah. Sabak nila itu bertanya: adakah terumbu, di bawah bintang mana pun, tempat kalimat ini salah? Mungkin ada, mungkin tidak. Tali inilah yang akan mencari tahu.”",
+        "explanation": "Naskah memberi bacaan intuitif: $\\mathbb{T}\\varphi$ boleh dibaca “$\\varphi$ mungkin benar” dan $\\mathbb{F}\\varphi$ dibaca “$\\varphi$ mungkin salah”, dalam suatu struktur.\nAda dua jebakan dalam membaca $\\mathbb{F}\\,\\forall x\\,D(x)$. Jebakan pertama: menganggapnya klaim bahwa kalimat itu salah. Bukan; ia andaian yang belum diputuskan. Jebakan kedua: menganggapnya sama dengan “semua tidak dilindungi”. Juga bukan. $\\mathbb{F}\\,\\forall x\\,D(x)$ mengandaikan bahwa tidak semua dilindungi, artinya mungkin ada satu yang tidak dilindungi. Itu jauh lebih lemah daripada $\\forall x\\,\\lnot D(x)$.\nKarena formula bertanda hanyalah andaian, sebuah tablo bisa dimulai dengan $\\mathbb{F}\\varphi$ walaupun kita curiga $\\varphi$ valid. Kita mengandaikan $\\varphi$ salah di suatu struktur, lalu melihat apakah andaian itu runtuh.\nPengayaan di luar naskah bagian ini: di bagian Kesehatan, bacaan ini dibuat tepat. Sebuah struktur $\\mathfrak{M}$ memenuhi $\\mathbb{T}\\varphi$ bila $\\mathfrak{M} \\vDash \\varphi$, dan memenuhi $\\mathbb{F}\\varphi$ bila $\\mathfrak{M} \\nvDash \\varphi$.",
+        "formula": "\\mathbb{F}\\,\\forall x\\,D(x)\\colon \\; \\text{“mungkin tidak semua dilindungi”} \\qquad \\neq \\qquad \\mathbb{T}\\,\\forall x\\,\\lnot D(x)\\colon \\; \\text{“mungkin semua tidak dilindungi”}",
+        "formulaCaption": "Formula bertanda adalah andaian; tanda F menyangkal seluruh kalimat, bukan masuk ke dalam kuantornya."
+      },
+      {
+        "id": "sec-sign-outside",
+        "badge": "Catatan · Tanda di Luar Kalimat",
+        "title": "Warna di Bingkai, Bukan di Tulisan",
+        "analogy": "Kezia mencoba menulis “semua ikan nila-dilindungi” dengan pensil nila pinjaman. Om Rudi tertawa. “Warna itu milik bingkai sabak, Kez. Kau boleh menulis ‘tidak’, ‘semua’, ‘ada’ di dalam tulisan. Tapi warna tidak bisa masuk ke tulisan, dan tidak bisa diikat oleh ‘semua’.”",
+        "explanation": "Catatan di luar naskah, untuk mencegah salah baca.\nTanda $\\mathbb{T}$ dan $\\mathbb{F}$ bukan penghubung dan bukan kuantor. Tanda dipasang sekali, di depan seluruh kalimat. Akibatnya $\\mathbb{F}\\,\\forall x\\,D(x)$ dan $\\mathbb{T}\\,\\lnot\\exists x\\,D(x)$ sah, sedangkan $\\forall x\\,\\mathbb{F}\\,D(x)$, $\\lnot\\mathbb{T}\\,D(a)$, dan $\\mathbb{T}\\,D(a) \\land \\mathbb{F}\\,D(b)$ bukan formula bertanda dan bukan formula.\nSecara arti, $\\mathbb{F}\\varphi$ sejalan dengan $\\mathbb{T}\\,\\lnot\\varphi$, sebab $\\mathfrak{M} \\nvDash \\varphi$ tepat ketika $\\mathfrak{M} \\vDash \\lnot\\varphi$. Secara bentuk keduanya berbeda, dan aturan $\\mathbb{T}{\\lnot}$ di bagian berikutnya yang menghubungkannya.",
+        "formula": "\\mathbb{F}\\,\\forall x\\,D(x) \\;\\checkmark \\qquad \\mathbb{T}\\,\\lnot\\exists x\\,D(x) \\;\\checkmark \\qquad \\forall x\\,\\mathbb{F}\\,D(x) \\;\\times \\qquad \\lnot\\,\\mathbb{T}\\,D(a) \\;\\times",
+        "formulaCaption": "Tanda dipasang sekali di depan seluruh kalimat, tak pernah di bawah kuantor."
+      },
+      {
+        "id": "sec-tree",
+        "badge": "Penjelasan · Pohon yang Tumbuh ke Bawah",
+        "title": "Dari Rakit ke Air Dalam",
+        "analogy": "Kak Nanda menggambar di buku lapangannya yang tahan air. Rakit di paling atas halaman. Tali turun ke bawah, lalu di satu titik dipilin menjadi dua tali, dan masing-masing bisa dipilin lagi. “Seperti akar bakau yang menggantung,” katanya. Om Rudi mengangguk. “Rakit di atas, air dalam di bawah. Jalan satu tali dari rakit sampai ujungnya, itu yang kami sebut satu tali susur.”",
+        "explanation": "Formula-formula bertanda dalam tablo disusun menjadi sebuah pohon yang tumbuh ke bawah: akar di puncak, dan setiap simpul selain akar punya tepat satu simpul di atasnya.\nPohon memanjang ke bawah ketika sebuah aturan menambahkan formula bertanda, dan melebar ketika sebuah aturan membelahnya menjadi dua. Ujung-ujung di bawah disebut daun.\nSatu cabang adalah jalur dari akar sampai salah satu daun. Cabang-cabang berbagi bagian atasnya: semua cabang memuat akar, dan dua cabang yang berpisah di satu titik memuat semua yang ada di atas titik itu. Struktur pohonnya persis sama dengan di Bab 11; hanya isinya yang kini kalimat orde pertama.",
+        "formula": "\\text{akar (puncak)} \\;\\to\\; \\dots \\;\\to\\; \\text{daun (bawah)}; \\qquad \\text{cabang} = \\text{satu jalur akar–daun}",
+        "formulaCaption": "Tablo adalah pohon terbalik: akarnya di atas, cabangnya ke bawah."
+      },
+      {
+        "id": "sec-assumption",
+        "badge": "Definisi · Asumsi",
+        "title": "Sabak yang Dijepit Sebelum Tali Turun",
+        "analogy": "Sebelum tali pertama diturunkan, Om Rudi menjepit tiga sabak berurutan di ujung atasnya, satu di bawah yang lain. “Tiga ini titipan Batu Gerbang. Semua yang nanti dijepit di bawahnya harus lahir dari sabak yang sudah ada di tali ini, lewat salah satu jepit di dinding. Tidak boleh ada sabak yang datang entah dari mana.”",
+        "explanation": "Naskah membedakan dua jenis formula bertanda di sebuah tablo.\nJenis pertama adalah asumsi. Semua asumsi didaftar di paling atas pohon, satu di bawah yang lain. Di orde pertama, setiap asumsi adalah kalimat bertanda, misalnya $\\mathbb{T}\\,(\\forall x\\,B(x) \\to \\exists y\\,A(y))$, $\\mathbb{T}\\,\\forall x\\,B(x)$, $\\mathbb{F}\\,\\exists y\\,A(y)$.\nJenis kedua adalah formula bertanda yang diperoleh dari sebuah formula bertanda di atasnya lewat salah satu aturan inferensi.\nTak ada jenis ketiga. Setiap baris tablo bisa dipertanggungjawabkan: ia asumsi, atau ia hasil aturan dari baris di atasnya. Itulah yang membuat tablo bisa diperiksa orang lain baris demi baris.",
+        "formula": "\\underbrace{\\mathbb{S}_1\\varphi_1, \\; \\dots, \\; \\mathbb{S}_n\\varphi_n}_{\\text{asumsi di puncak}} \\qquad \\underbrace{\\text{baris lain}}_{\\text{hasil aturan dari baris di atasnya}}",
+        "formulaCaption": "Setiap baris tablo adalah asumsi atau hasil aturan; tak ada yang lain."
+      },
+      {
+        "id": "sec-rules",
+        "badge": "Penjelasan · Aturan Inferensi",
+        "title": "Dua Belas Jepit di Dinding Tiang",
+        "analogy": "Di dinding tiang rakit tergantung jepit-jepit kayu berukir, berpasangan. “Delapan ini sudah tua,” kata Om Rudi, menyentuh pasangan untuk “tidak”, “dan”, “atau”, dan “jika”. “Empat ini lebih muda, dibuat waktu laut ini jadi bagian Dataran Kuantor.” Ukiran pada dua pasang jepit baru itu berbeda: satu pasang bergambar rombongan ikan, satu pasang bergambar seekor ikan yang mengintip dari celah. “Untuk ‘semua’ dan untuk ‘ada’. Satu bila sabaknya emas, satu bila sabaknya nila.”",
+        "explanation": "Naskah menetapkan: ada dua aturan untuk setiap operator yang mungkin menjadi operator utama sebuah kalimat, satu untuk kasus tandanya $\\mathbb{T}$ dan satu untuk kasus tandanya $\\mathbb{F}$.\nDi Bab 15 operator utama sebuah formula didefinisikan sebagai operator yang terakhir dipakai ketika formula itu dibangun. Di orde pertama operator utama bisa berupa penghubung atau kuantor. Pada $\\forall x\\,D(x) \\to D(a)$ operator utamanya $\\to$; pada $\\forall x\\,(D(x) \\to B(x))$ operator utamanya $\\forall$; pada $\\lnot\\exists y\\,A(y)$ operator utamanya $\\lnot$.\nJadi ada aturan $\\mathbb{T}{\\lnot}, \\mathbb{F}{\\lnot}, \\mathbb{T}{\\land}, \\mathbb{F}{\\land}, \\mathbb{T}{\\lor}, \\mathbb{F}{\\lor}, \\mathbb{T}{\\to}, \\mathbb{F}{\\to}$ untuk penghubung, dan $\\mathbb{T}{\\forall}, \\mathbb{F}{\\forall}, \\mathbb{T}{\\exists}, \\mathbb{F}{\\exists}$ untuk kuantor. Aturannya diberikan di bagian Aturan Penghubung dan Aturan Kuantor, bersama aturan potong.\nKalimat atomik seperti $D(a)$ dan $R(a, b)$, serta $\\bot$ dan $\\top$, tidak punya operator utama, jadi tak ada aturan yang mengupasnya. Di sanalah pengupasan berhenti dan cabang diperiksa apakah tertutup. Bila bahasa memuat tanda identitas $=$, bagian Tablo dengan Identitas menambahkan aturan khusus untuknya.",
+        "formula": "\\star \\in \\{\\lnot, \\land, \\lor, \\to\\} \\cup \\{\\forall, \\exists\\}: \\qquad \\mathbb{T}{\\star} \\text{ untuk } \\mathbb{T}(\\dots\\star\\dots), \\qquad \\mathbb{F}{\\star} \\text{ untuk } \\mathbb{F}(\\dots\\star\\dots)",
+        "formulaCaption": "Enam operator, dua tanda, dua belas aturan; empat di antaranya baru di orde pertama."
+      },
+      {
+        "id": "sec-branching",
+        "badge": "Penjelasan · Bercabang atau Memanjang",
+        "title": "Tali yang Dipilin Menjadi Dua",
+        "analogy": "Om Rudi meraih sabak emas bertulisan “jika semua ikan di terumbu ini ikan badut, maka ada anemon”. “Sabak ‘jika’ yang emas punya dua jalan untuk benar,” katanya. “Bagian depannya salah, atau bagian belakangnya benar. Kita tak tahu yang mana, jadi tali dipilin dua.” Ia mengurai ujung tali menjadi dua untai, menjepit sabak nila di untai kiri dan sabak emas di untai kanan, lalu menurunkan keduanya ke dua celah karang yang berbeda. “Sabak ‘semua’ yang emas lain lagi. Ia cukup menambah satu sabak bernama, di tali yang sama.”",
+        "explanation": "Sebagian aturan membolehkan tablo bercabang; sebagian hanya menambahkan formula bertanda ke cabang yang sama.\nContoh aturan yang memanjangkan: dari $\\mathbb{T}(\\varphi \\land \\psi)$ tambahkan $\\mathbb{T}\\varphi$ dan $\\mathbb{T}\\psi$ di cabang yang sama, sebab konjungsi benar hanya bila kedua bagiannya benar.\nContoh aturan yang membelah: dari $\\mathbb{T}(\\varphi \\to \\psi)$ belah cabang menjadi $\\mathbb{F}\\varphi$ di satu sisi dan $\\mathbb{T}\\psi$ di sisi lain, sebab kondisional benar bila anteseden salah atau konsekuen benar, dan kita belum tahu yang mana.\nKeempat aturan kuantor termasuk jenis yang memanjangkan. Dari $\\mathbb{T}\\,\\forall x\\,\\varphi(x)$ kita tambahkan satu kalimat $\\mathbb{T}\\,\\varphi(t)$ di cabang yang sama. Kuantor tidak pernah memaksa pohon bercabang; yang membelah hanya beberapa aturan penghubung.",
+        "formula": "\\frac{\\mathbb{T}(\\varphi \\land \\psi)}{\\mathbb{T}\\varphi, \\; \\mathbb{T}\\psi} \\qquad \\frac{\\mathbb{T}(\\varphi \\to \\psi)}{\\mathbb{F}\\varphi \\;\\mid\\; \\mathbb{T}\\psi} \\qquad \\frac{\\mathbb{T}\\,\\forall x\\,\\varphi(x)}{\\mathbb{T}\\,\\varphi(t)}",
+        "formulaCaption": "Satu aturan membelah; aturan lain, termasuk semua aturan kuantor, cukup memanjangkan.",
+        "image": "/images/aturan-dan-tablo-orde-pertama/section-cabang.webp",
+        "imageCaption": "Di bawah rakit, satu tali susur terurai menjadi dua untai di lekuk dinding karang Lekuan; masing-masing turun ke celah yang berbeda dengan sabak emas dan nila terjepit di sepanjangnya."
+      },
+      {
+        "id": "sec-anywhere",
+        "badge": "Penjelasan · Meraih ke Atas",
+        "title": "Sabak Pertama Masih Bisa Dipakai",
+        "analogy": "Tali kanan sudah turun empat sabak ketika Om Rudi menelusurinya dengan tangan, naik lagi sampai ke sabak paling atas, “semua ikan di terumbu dilindungi”. “Tadi Om pakai sabak ini untuk si Tua. Sekarang di bawah ada nama baru, si Kuning. Sabak yang sama boleh dipakai lagi untuk si Kuning.” Kezia menunjuk tali kiri. “Kalau sabak di tali itu?” “Itu milik tali lain. Tanganmu tak boleh menyeberang.”",
+        "explanation": "Naskah menekankan: sebuah aturan boleh diterapkan, dan sering kali harus diterapkan, bukan pada formula bertanda yang tepat di atasnya, melainkan pada formula bertanda mana saja di cabang itu, dari akar sampai tempat aturan dipakai.\nDi orde pertama kebebasan ini sangat terasa. Kalimat $\\mathbb{T}\\,\\forall x\\,\\varphi(x)$ di dekat akar mengatakan sesuatu tentang setiap anggota domain. Bila jauh di bawah muncul nama baru, misalnya konstanta $b$, kita boleh kembali ke kalimat itu dan menambahkan $\\mathbb{T}\\,\\varphi(b)$. Pratinjau dari bagian berikutnya: aturan $\\mathbb{T}{\\forall}$ boleh dipakai berkali-kali pada kalimat yang sama, untuk term yang berbeda.\nYang tidak boleh hanya satu: memakai formula bertanda dari cabang lain. Setiap cabang adalah satu kemungkinan yang terpisah.",
+        "formula": "\\mathbb{T}\\,\\forall x\\,D(x) \\;\\leadsto\\; \\mathbb{T}\\,D(a), \\;\\; \\dots, \\;\\; \\mathbb{T}\\,D(b), \\;\\; \\dots \\qquad (\\text{semua di cabang yang sama})",
+        "formulaCaption": "Satu kalimat “semua” di puncak bisa melayani setiap nama yang muncul di bawahnya, asal di cabang yang sama."
+      },
+      {
+        "id": "sec-closed",
+        "badge": "Definisi · Cabang Tertutup",
+        "title": "Simpul Mati",
+        "analogy": "Di tali kanan, di bawah sabak nila “si Tua dilindungi”, Om Rudi baru saja menjepit sabak emas dengan tulisan persis sama. Kezia melihatnya lebih dulu. “Om, kembar! Satu emas, satu nila!” Om Rudi mengangguk, menarik tali sedikit, lalu mengikat ujungnya dengan simpul mati yang rapat. “Tali ini menuntut si Tua dilindungi dan tidak dilindungi sekaligus. Tak ada terumbu seperti itu. Tali ini tak usah diturunkan lagi.”",
+        "explanation": "Definisi. Sebuah cabang tertutup bila ia memuat sekaligus $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk suatu kalimat $\\varphi$, atau memuat $\\mathbb{F}\\top$, atau memuat $\\mathbb{T}\\bot$. Cabang yang tidak tertutup disebut terbuka. Dalam gambar tablo, ujung cabang tertutup ditandai dengan $\\otimes$.\nSyarat pertama adalah pasangan kembar berlainan tanda. Kalimatnya tidak harus atomik: $\\mathbb{T}\\,\\forall x\\,D(x)$ dan $\\mathbb{F}\\,\\forall x\\,D(x)$ juga menutup cabang, tanpa perlu mengupas kuantornya.\nSyarat kedua dan ketiga menyangkut konstanta logika. Di setiap struktur, $\\top$ benar dan $\\bot$ salah. Jadi andaian $\\mathbb{F}\\top$ dan $\\mathbb{T}\\bot$ tak pernah bisa dipenuhi, bahkan tanpa pasangan kembar.\nDefinisi ini sama persis dengan di Bab 11. Penutupan cabang tidak peduli apakah kalimatnya berkuantor atau tidak; ia hanya melihat bentuk kalimat dan tandanya.",
+        "formula": "\\text{cabang tertutup} \\iff \\text{memuat } \\mathbb{T}\\varphi \\text{ dan } \\mathbb{F}\\varphi, \\;\\; \\text{atau } \\mathbb{F}\\top, \\;\\; \\text{atau } \\mathbb{T}\\bot",
+        "formulaCaption": "Satu kalimat yang ditandai benar sekaligus salah, atau konstanta logika yang diberi tanda yang mustahil.",
+        "image": "/images/aturan-dan-tablo-orde-pertama/section-simpul.webp",
+        "imageCaption": "Tangan tua mengikat simpul mati pada ujung tali susur basah; di atasnya terjepit dua sabak bertulisan kembar, satu berbingkai emas dan satu berbingkai nila."
+      },
+      {
+        "id": "sec-same-sentence",
+        "badge": "Jebakan · Kembar Harus Persis",
+        "title": "Si Tua Bukan Si Kuning",
+        "analogy": "Di tali lain, Kezia menemukan sabak emas “si Tua dilindungi” dan sabak nila “si Kuning dilindungi”. Ia sudah memegang ujung tali untuk mengikatnya. Om Rudi menahan tangannya. “Itu dua nama, Kez. Di satu terumbu si Tua dan si Kuning bisa saja ikan yang sama, di terumbu lain dua ikan berbeda: yang satu dilindungi, yang lain tidak. Simpul mati hanya untuk tulisan yang persis kembar.”",
+        "explanation": "Catatan di luar naskah, tentang jebakan yang lebih sering muncul di orde pertama daripada di logika proposisional.\nSyarat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ menuntut kalimat yang persis sama sebagai untaian simbol. $\\mathbb{T}\\,D(a)$ dan $\\mathbb{F}\\,D(b)$ tidak menutup cabang. Alasannya semantik: ada struktur dengan $a^{\\mathfrak{M}} \\neq b^{\\mathfrak{M}}$, $a^{\\mathfrak{M}} \\in D^{\\mathfrak{M}}$, dan $b^{\\mathfrak{M}} \\notin D^{\\mathfrak{M}}$, yang membuat kedua andaian terpenuhi bersama.\nBegitu pula $\\mathbb{T}\\,\\forall x\\,D(x)$ dan $\\mathbb{F}\\,\\forall y\\,D(y)$. Artinya sama, tetapi untaian simbolnya berbeda, jadi cabang belum tertutup secara langsung. Aturan kuantor bisa menutupnya: $\\mathbb{F}{\\forall}$ memberi $\\mathbb{F}\\,D(c)$ dengan $c$ konstanta baru, lalu $\\mathbb{T}{\\forall}$ memberi $\\mathbb{T}\\,D(c)$.\nPelajaran praktisnya: cocokkan huruf demi huruf, konstanta demi konstanta.",
+        "formula": "\\mathbb{T}\\,D(a), \\; \\mathbb{F}\\,D(a) \\;\\Rightarrow\\; \\otimes \\qquad \\mathbb{T}\\,D(a), \\; \\mathbb{F}\\,D(b) \\;\\Rightarrow\\; \\text{terbuka} \\qquad \\mathbb{T}\\,\\forall x\\,D(x), \\; \\mathbb{F}\\,\\forall y\\,D(y) \\;\\Rightarrow\\; \\text{belum, tetapi bisa ditutup}",
+        "formulaCaption": "Penutupan cabang memeriksa bentuk, bukan arti; dua nama berbeda boleh menunjuk dua benda berbeda."
+      },
+      {
+        "id": "sec-joint",
+        "badge": "Penjelasan · Satu Cabang, Satu Kemungkinan",
+        "title": "Satu Tali, Satu Rupa Terumbu",
+        "analogy": "Kak Nanda memperhatikan tali-tali yang masih menggantung di air. “Jadi tiap tali itu gambaran satu terumbu?” Om Rudi mengangguk. “Satu rupa terumbu, Nak. Semua sabak di satu tali harus berlaku bersama di terumbu itu. Emas benar, nila salah, semuanya sekaligus. Kalau ada dua sabak yang saling membantah, tali itu tak menggambarkan terumbu mana pun. Bintangnya padam.”",
+        "explanation": "Naskah memberi tafsiran intuitif bagi cabang: setiap cabang melukiskan satu kemungkinan bersama. Di orde pertama, kemungkinan itu adalah sebuah struktur yang membuat semua kalimat bertanda $\\mathbb{T}$ di cabang itu benar dan semua kalimat bertanda $\\mathbb{F}$ salah.\nTetapi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ tidak mungkin terpenuhi bersama oleh satu struktur, $\\bot$ tidak mungkin benar, dan $\\top$ tidak mungkin salah. Jadi bila sebuah cabang tertutup, kemungkinan yang dilukiskannya sudah disingkirkan: tak ada struktur yang cocok dengan cabang itu.\nCabang terbuka, sebaliknya, belum disingkirkan. Bila sudah dikupas dengan tuntas, cabang terbuka menunjuk sebuah struktur yang memenuhi semua formula bertandanya. Membangun struktur itu dengan tepat adalah pekerjaan bab Teorema Kelengkapan.",
+        "formula": "\\text{cabang } \\mathcal{B} \\text{ melukiskan } \\mathfrak{M} \\text{ dengan } \\mathfrak{M} \\vDash \\varphi \\text{ untuk setiap } \\mathbb{T}\\varphi \\in \\mathcal{B}, \\;\\; \\mathfrak{M} \\nvDash \\psi \\text{ untuk setiap } \\mathbb{F}\\psi \\in \\mathcal{B}",
+        "formulaCaption": "Cabang tertutup tidak melukiskan struktur apa pun; kemungkinan itu sudah dicoret."
+      },
+      {
+        "id": "sec-closed-tableau",
+        "badge": "Definisi · Tablo Tertutup",
+        "title": "Semua Tali Berujung Simpul Mati",
+        "analogy": "Menjelang tengah malam, Om Rudi menarik tali-tali itu satu per satu ke atas rakit. Setiap ujung berakhir dengan simpul mati. Kezia menengok ke laut: bintang-bintang yang tadi terpantul di sekitar rakit seperti meredup. “Semua padam?” Om Rudi menggulung tali terakhir. “Semua tempat yang cocok dengan sabak-sabak titipan itu. Tak ada satu terumbu pun, di bawah bintang mana pun, yang membuat ketiganya berlaku bersama.”",
+        "explanation": "Definisi. Sebuah tablo tertutup bila setiap cabangnya tertutup.\nKarena setiap cabang tertutup menyingkirkan satu kemungkinan, tablo tertutup menyingkirkan semuanya. Naskah merumuskannya begini: tablo tertutup menyingkirkan semua kemungkinan untuk sekaligus membuat setiap asumsi berbentuk $\\mathbb{T}\\varphi$ benar dan setiap asumsi berbentuk $\\mathbb{F}\\varphi$ salah.\nDi orde pertama, “semua kemungkinan” berarti semua struktur, termasuk yang domainnya tak berhingga. Tablo tertutup adalah benda berhingga yang berbicara tentang tak terhingga banyaknya struktur. Itu klaim yang besar, dan bagian Kesehatan di bab ini akan membuktikan bahwa klaim itu bisa dipercaya.",
+        "formula": "\\text{tablo tertutup} \\iff \\text{setiap cabangnya tertutup} \\;\\;\\leadsto\\;\\; \\text{tak ada } \\mathfrak{M} \\text{ yang memenuhi semua asumsi bersama}",
+        "formulaCaption": "Satu cabang terbuka saja sudah cukup untuk membuat tablo terbuka."
+      },
+      {
+        "id": "sec-for-phi",
+        "badge": "Definisi · Tablo Tertutup untuk φ",
+        "title": "Satu Sabak Nila di Rakit",
+        "analogy": "Untuk kalimat yang hendak dipahat di Batu Gerbang, aturannya selalu sama. Om Rudi menjepit satu sabak saja di ujung atas tali, dan selalu yang nila. “Batu Gerbang hanya memuat kalimat yang benar di setiap terumbu. Jadi kita andaikan kalimatnya salah, cuma itu. Kalau semua tali berujung simpul mati, tak ada terumbu tempat ia salah. Baru boleh dipahat.”",
+        "explanation": "Definisi. Tablo tertutup untuk $\\varphi$ adalah tablo tertutup yang asumsinya hanya satu, yaitu $\\mathbb{F}\\varphi$.\nBila tablo semacam itu ada, kata naskah, semua kemungkinan bagi $\\varphi$ untuk salah sudah disingkirkan, jadi $\\varphi$ pasti benar di setiap struktur. Dalam bahasa Bab 16, $\\varphi$ valid, ditulis $\\vDash \\varphi$.\nPerhatikan arah pembuktiannya. Kita tidak membangun $\\varphi$ dari aksioma. Kita mengandaikan kebalikannya, bahwa ada struktur yang membuat $\\varphi$ salah, lalu menunjukkan bahwa setiap upaya untuk melukiskan struktur seperti itu bertabrakan dengan dirinya sendiri. Ini bukti tak langsung yang dijadikan sistem.\nDi orde pertama kalimat valid adalah pengganti tautologi. Setiap tautologi yang variabel proposisinya diganti kalimat orde pertama tetap valid, tetapi ada juga kalimat valid yang validitasnya bergantung pada kuantor, seperti $\\forall x\\,D(x) \\to D(a)$.",
+        "formula": "\\text{tablo tertutup berasumsi tunggal } \\mathbb{F}\\varphi \\;\\;\\leadsto\\;\\; \\mathfrak{M} \\vDash \\varphi \\text{ untuk setiap struktur } \\mathfrak{M}, \\text{ yaitu } \\vDash \\varphi",
+        "formulaCaption": "Andaikan salah, tutup semua cabang, dan kalimat itu terbukti valid."
+      },
+      {
+        "id": "sec-example-prop",
+        "badge": "Contoh · Kuantor Tak Perlu Disentuh",
+        "title": "Kalimat Pertama Malam Itu",
+        "analogy": "Kalimat titipan pertama mudah: “semua ikan di terumbu dilindungi, atau tidak semuanya dilindungi”. Om Rudi menjepit sabak nila, lalu memakai jepit “atau” yang nila: dua sabak nila baru, satu untuk “semua dilindungi”, satu untuk “tidak semuanya dilindungi”. Lalu jepit “tidak” yang nila mengubah sabak kedua menjadi sabak emas “semua dilindungi”. Kezia berteriak sebelum Om Rudi sempat berkata apa-apa: “Kembar!”",
+        "explanation": "Pratinjau dengan aturan dari bagian berikutnya: $\\mathbb{F}{\\lor}$ menambahkan $\\mathbb{F}\\varphi$ dan $\\mathbb{F}\\psi$ dari $\\mathbb{F}(\\varphi \\lor \\psi)$, dan $\\mathbb{F}{\\lnot}$ menambahkan $\\mathbb{T}\\varphi$ dari $\\mathbb{F}\\,\\lnot\\varphi$.\nMulai dari $\\mathbb{F}\\,(\\forall x\\,D(x) \\lor \\lnot\\forall x\\,D(x))$. Aturan $\\mathbb{F}{\\lor}$ pada baris 1 memberi baris 2 dan 3. Aturan $\\mathbb{F}{\\lnot}$ pada baris 3 memberi baris 4. Baris 2 dan 4 adalah pasangan kembar, jadi satu-satunya cabang tertutup.\nPelajaran dari contoh ini: kalimat berkuantor $\\forall x\\,D(x)$ tidak pernah dikupas. Ia diperlakukan sebagai satu kesatuan, seperti variabel proposisi. Banyak kalimat orde pertama valid hanya karena bentuk penghubungnya, dan tablonya hanya memakai aturan penghubung.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(\\forall x\\,D(x) \\lor \\lnot\\forall x\\,D(x)) & \\text{asumsi} \\\\ 2. & \\mathbb{F}\\,\\forall x\\,D(x) & \\mathbb{F}{\\lor}\\ 1 \\\\ 3. & \\mathbb{F}\\,\\lnot\\forall x\\,D(x) & \\mathbb{F}{\\lor}\\ 1 \\\\ 4. & \\mathbb{T}\\,\\forall x\\,D(x) & \\mathbb{F}{\\lnot}\\ 3 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Satu cabang, tertutup oleh baris 2 dan 4, tanpa satu pun aturan kuantor."
+      },
+      {
+        "id": "sec-example-quant",
+        "badge": "Contoh · Satu Langkah Kuantor",
+        "title": "Kalau Semua Dilindungi, Si Tua Dilindungi",
+        "analogy": "Kalimat kedua: “kalau semua ikan di terumbu dilindungi, si Tua dilindungi”. Sabak nila, lalu jepit “jika” yang nila: sabak emas “semua dilindungi” dan sabak nila “si Tua dilindungi”. Kali ini tak ada yang kembar. Om Rudi menurunkan jepit “semua” yang emas untuk pertama kalinya. Ia menyalin sabak emas “semua dilindungi” menjadi sabak emas bernama: “si Tua dilindungi”. Kezia tertawa. “Sekarang kembar!”",
+        "explanation": "Pratinjau dengan aturan dari dua bagian berikutnya: $\\mathbb{F}{\\to}$ menambahkan $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\psi$ dari $\\mathbb{F}(\\varphi \\to \\psi)$, dan $\\mathbb{T}{\\forall}$ menambahkan $\\mathbb{T}\\,\\varphi(t)$ dari $\\mathbb{T}\\,\\forall x\\,\\varphi(x)$ untuk term tertutup $t$.\nMulai dari $\\mathbb{F}\\,(\\forall x\\,D(x) \\to D(a))$. Aturan $\\mathbb{F}{\\to}$ memberi baris 2 dan 3. Kini kita memilih term untuk $\\mathbb{T}{\\forall}$. Pilihan yang cerdik adalah $a$, karena $a$ sudah muncul di baris 3. Hasilnya baris 4, $\\mathbb{T}\\,D(a)$, kembar dengan baris 3.\nTablo tertutup untuk $\\forall x\\,D(x) \\to D(a)$, jadi kalimat itu benar di setiap struktur. Masuk akal: di struktur mana pun, $a$ menunjuk salah satu anggota domain, dan bila semua anggota ada di $D^{\\mathfrak{M}}$, anggota itu juga.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(\\forall x\\,D(x) \\to D(a)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,D(x) & \\mathbb{F}{\\to}\\ 1 \\\\ 3. & \\mathbb{F}\\,D(a) & \\mathbb{F}{\\to}\\ 1 \\\\ 4. & \\mathbb{T}\\,D(a) & \\mathbb{T}{\\forall}\\ 2 \\\\ & \\otimes & \\end{array}",
+        "formulaCaption": "Aturan T-semua mengisi variabel dengan nama yang sudah ada di cabang, dan cabang langsung tertutup."
+      },
+      {
+        "id": "sec-example-branch",
+        "badge": "Contoh · Dua Cabang",
+        "title": "Ikan Badut dan Anemon",
+        "analogy": "Titipan ketiga datang dari para penyelam muda: tiga sabak sekaligus. Emas: “jika semua ikan di terumbu ini ikan badut, maka ada anemon”. Emas: “semua ikan di terumbu ini ikan badut”. Nila: “ada anemon”. Mereka ingin tahu apakah ada terumbu tempat ketiganya berlaku. Om Rudi memakai jepit “jika” yang emas pada sabak paling atas, dan tali dipilin dua. Di untai kiri, sabak nila “semua ikan badut” langsung kembar dengan sabak kedua. Di untai kanan, sabak emas “ada anemon” langsung kembar dengan sabak ketiga.",
+        "explanation": "Pratinjau dengan aturan bercabang $\\mathbb{T}{\\to}$: dari $\\mathbb{T}(\\varphi \\to \\psi)$ belah cabang menjadi $\\mathbb{F}\\varphi$ dan $\\mathbb{T}\\psi$.\nAsumsinya tiga: $\\mathbb{T}\\,(\\forall x\\,B(x) \\to \\exists y\\,A(y))$, $\\mathbb{T}\\,\\forall x\\,B(x)$, dan $\\mathbb{F}\\,\\exists y\\,A(y)$. Aturan $\\mathbb{T}{\\to}$ diterapkan pada baris 1, bukan pada baris 3 yang tepat di atasnya. Cabang kiri memperoleh $\\mathbb{F}\\,\\forall x\\,B(x)$ dan tertutup karena baris 2. Cabang kanan memperoleh $\\mathbb{T}\\,\\exists y\\,A(y)$ dan tertutup karena baris 3.\nTablo tertutup untuk ketiga asumsi ini: tak ada struktur yang membuat dua kalimat pertama benar dan kalimat ketiga salah. Sekali lagi tak ada kuantor yang dikupas. Bentuk modus ponens sudah cukup.",
+        "formula": "\\begin{array}{c} 1.\\ \\mathbb{T}\\,(\\forall x\\,B(x) \\to \\exists y\\,A(y)) \\;\\; \\text{asumsi} \\\\ 2.\\ \\mathbb{T}\\,\\forall x\\,B(x) \\;\\; \\text{asumsi} \\\\ 3.\\ \\mathbb{F}\\,\\exists y\\,A(y) \\;\\; \\text{asumsi} \\\\ \\swarrow \\qquad\\qquad \\searrow \\\\ \\begin{array}{cc} 4.\\ \\mathbb{F}\\,\\forall x\\,B(x) \\;\\; \\mathbb{T}{\\to}\\ 1 \\quad & \\quad 4.\\ \\mathbb{T}\\,\\exists y\\,A(y) \\;\\; \\mathbb{T}{\\to}\\ 1 \\\\ \\otimes & \\otimes \\end{array} \\end{array}",
+        "formulaCaption": "Dua cabang, dua pasangan kembar: dengan baris 2 di kiri, dengan baris 3 di kanan."
+      },
+      {
+        "id": "sec-eigen-preview",
+        "badge": "Pratinjau · Mengapa Nama Harus Segar",
+        "title": "Tablo Palsu untuk “Ada Berarti Semua”",
+        "analogy": "Kezia mencoba kalimatnya sendiri: “kalau ada ikan badut di terumbu, semua ikan di terumbu adalah ikan badut”. Sabak nila, jepit “jika” nila: emas “ada ikan badut”, nila “semua ikan badut”. Ia membuka sabak “ada” dengan nama si Kuning: emas “si Kuning ikan badut”. Lalu ia membuka sabak “semua” yang nila, juga dengan si Kuning: nila “si Kuning ikan badut”. “Kembar! Simpul mati!” Om Rudi menggeleng pelan. “Ikan yang tidak ikan badut itu belum kau kenal, Kez. Ia butuh nama baru. Kau memaksanya bernama si Kuning.”",
+        "explanation": "Pratinjau dari bagian Aturan Kuantor, yang memakai contoh persis ini. Aturan $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ hanya boleh memakai konstanta $a$ yang belum muncul di mana pun pada cabang di atasnya. Konstanta itu disebut variabel eigen, dan syaratnya disebut syarat variabel eigen.\nPada tablo di samping, baris 4 memakai $a$ yang segar, sah. Baris 5 memakai $a$ lagi untuk $\\mathbb{F}{\\forall}$, padahal $a$ sudah muncul di baris 4. Itu pelanggaran. Tanpa syarat ini, tablo itu akan tertutup.\nPadahal $\\exists x\\,B(x) \\to \\forall x\\,B(x)$ tidak valid. Ambil struktur dengan domain dua ikan, si Kuning dan si Tua, dengan $B^{\\mathfrak{M}}$ hanya berisi si Kuning. Ada ikan badut, tetapi tidak semua ikan adalah ikan badut. Syarat variabel eigen ada supaya tablo tertutup benar-benar berarti valid.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(\\exists x\\,B(x) \\to \\forall x\\,B(x)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\exists x\\,B(x) & \\mathbb{F}{\\to}\\ 1 \\\\ 3. & \\mathbb{F}\\,\\forall x\\,B(x) & \\mathbb{F}{\\to}\\ 1 \\\\ 4. & \\mathbb{T}\\,B(a) & \\mathbb{T}{\\exists}\\ 2 \\\\ 5. & \\mathbb{F}\\,B(a) & \\mathbb{F}{\\forall}\\ 3 \\;\\; \\text{(melanggar)} \\\\ & \\otimes \\;\\text{palsu} & \\end{array}",
+        "formulaCaption": "Baris 5 tidak sah: konstanta untuk F-semua harus baru, dan a sudah muncul di baris 4."
+      },
+      {
+        "id": "sec-why-trust",
+        "badge": "Pengayaan · Mengapa Bisa Dipercaya",
+        "title": "Janji yang Ditepati di Bagian Kesehatan",
+        "analogy": "Kak Nanda masih ragu. “Om, simpul mati itu kan cuma di tali. Bagaimana kita tahu bintang-bintangnya benar-benar padam?” Om Rudi memandang Batu Gerbang di dermaga, yang berlumut di bagian bawahnya. “Para pemahat batu itu dulu juga bertanya begitu, Nak. Mereka memeriksa setiap jepit di dinding: kalau sabak di atas berlaku di sebuah terumbu, sabak yang dilahirkan jepit itu juga berlaku, di salah satu untai. Kalau semua jepit jujur, simpul mati tak bisa bohong.”",
+        "explanation": "Pengayaan di luar naskah bagian ini, sebagai peta ke bagian-bagian berikutnya.\nNaskah menyatakan bahwa tablo tertutup untuk $\\varphi$ berarti $\\varphi$ benar di setiap struktur, berdasarkan tafsiran intuitifnya. Pernyataan itu dibuktikan dengan teliti di bagian Kesehatan (soundness) bab ini. Gagasannya: setiap aturan mempertahankan keterpenuhan. Bila sebuah struktur memenuhi semua formula bertanda di sebuah cabang, struktur itu, atau struktur yang hanya berbeda pada tafsiran konstanta baru, memenuhi semua formula bertanda di salah satu cabang hasil aturan itu. Cabang tertutup tak bisa dipenuhi, jadi tablo tertutup tak bisa berangkat dari asumsi yang terpenuhi.\nSyarat variabel eigen dipakai tepat di langkah ini: karena konstanta $a$ baru, tafsirannya bebas diubah tanpa mengganggu kalimat lain di cabang.\nArah sebaliknya, bahwa setiap kalimat valid punya tablo tertutup, adalah teorema kelengkapan, dibuktikan di Bab 23.",
+        "formula": "\\text{kesehatan: } \\text{tablo tertutup untuk } \\varphi \\Rightarrow \\vDash \\varphi \\qquad \\text{kelengkapan: } \\vDash \\varphi \\Rightarrow \\text{ada tablo tertutup untuk } \\varphi",
+        "formulaCaption": "Kesehatan dibuktikan di bab ini; kelengkapan menyusul di Bab 23."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Empat Tali Sebelum Tidur",
+        "analogy": "Sebelum Kezia turun ke perahu yang akan mengantarnya pulang, Om Rudi menyerahkan empat potong tali pendek, masing-masing sudah dijepiti beberapa sabak. “Periksa di rumah. Tali mana yang harus diikat mati, mana yang belum.” Kezia menyalinnya ke buku dengan huruf D, a, b, dan tanda T dan F seperti di buku pelajarannya.",
+        "explanation": "Latihan di luar naskah, untuk menguji definisi bagian ini. Jawaban ada di bawah setiap soal; cobalah dulu sendiri.\nSoal 1. Mana yang formula bertanda? (a) $\\mathbb{T}\\,\\forall x\\,D(x)$; (b) $\\mathbb{F}\\,D(x)$; (c) $\\forall x\\,\\mathbb{T}\\,D(x)$; (d) $\\mathbb{F}\\,\\exists y\\,R(a, y)$. Jawaban: (a) dan (d). (b) memuat variabel bebas $x$, jadi bukan kalimat; (c) menaruh tanda di bawah kuantor.\nSoal 2. Cabang mana yang tertutup? (a) $\\mathbb{T}\\,D(a), \\mathbb{F}\\,D(b)$; (b) $\\mathbb{T}\\,\\exists x\\,D(x), \\mathbb{F}\\,\\exists x\\,D(x)$; (c) $\\mathbb{T}\\,\\bot$; (d) $\\mathbb{T}\\,\\forall x\\,D(x), \\mathbb{F}\\,D(a)$. Jawaban: (b) dan (c). Cabang (a) terbuka karena $a$ dan $b$ bisa menunjuk benda berbeda; cabang (d) belum tertutup, walaupun aturan $\\mathbb{T}{\\forall}$ dengan term $a$ akan segera menutupnya.\nSoal 3. Untuk menunjukkan bahwa $D(a) \\to \\exists x\\,D(x)$ valid, asumsi apa yang dipakai? Jawaban: satu asumsi, $\\mathbb{F}\\,(D(a) \\to \\exists x\\,D(x))$. (Dengan $\\mathbb{F}{\\to}$ lalu $\\mathbb{F}{\\exists}$ dengan term $a$, cabangnya memuat $\\mathbb{T}\\,D(a)$ dan $\\mathbb{F}\\,D(a)$.)\nSoal 4. Sebuah tablo berasumsi tunggal $\\mathbb{F}\\varphi$ punya satu cabang terbuka yang sudah tak bisa dikupas lagi. Apakah $\\varphi$ valid? Jawaban: tablo itu tidak menunjukkan validitas. Cabang terbuka yang tuntas justru menunjuk struktur tempat $\\varphi$ salah, seperti yang akan dibuktikan dalam teorema kelengkapan.",
+        "formula": "\\text{soal 3: } \\mathbb{F}\\,(D(a) \\to \\exists x\\,D(x)), \\;\\; \\mathbb{T}\\,D(a), \\;\\; \\mathbb{F}\\,\\exists x\\,D(x), \\;\\; \\mathbb{F}\\,D(a), \\;\\; \\otimes",
+        "formulaCaption": "Jawaban soal 3 dalam satu baris: F-jika, lalu F-ada dengan nama yang sudah ada."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Besok, Dua Belas Jepit Satu per Satu",
+        "analogy": "Rakit sudah sepi. Di dermaga Alung Banua, seorang pemahat tua mulai menggores kalimat pertama malam itu di Batu Gerbang, di bawah cahaya lampu kepala. Kalimat Kezia, yang tablonya ternyata palsu, tetap di sabak, belum boleh dipahat. Kezia memandang dua belas jepit di dinding tiang. “Om, besok ajari aku yang empat baru itu.” Om Rudi menggantung gulungan tali terakhir. “Besok. Malam ini kau sudah tahu cara menjepit sabak, mengapa sabak harus bernama, kapan tali diikat mati, dan apa artinya bila semua tali mati. Itu bagian yang paling sulit dijelaskan, Kez. Jepit-jepitnya tinggal dihafal tangan.”",
+        "explanation": "Topik ini menetapkan bahan dan aturan main tablo orde pertama. Ringkasnya:\nTablo adalah survei sistematis tentang semua cara sebuah kalimat bisa benar atau salah dalam suatu struktur. Bahan dasarnya formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ dengan $\\varphi$ sebuah kalimat, dibaca “mungkin benar” dan “mungkin salah”. Formula bertanda disusun menjadi pohon yang tumbuh ke bawah: asumsi di puncak, dan setiap formula bertanda lain diperoleh dari formula bertanda mana saja di atasnya pada cabang yang sama, lewat salah satu dari dua aturan untuk operator utamanya.\nCabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$; tablo tertutup bila semua cabangnya tertutup. Tablo tertutup untuk $\\varphi$, yang berasumsi tunggal $\\mathbb{F}\\varphi$, menunjukkan bahwa $\\varphi$ benar di setiap struktur.\nTopik berikutnya, Aturan Penghubung, memberi delapan aturan untuk empat penghubung dan aturan potong, kini diterapkan pada kalimat orde pertama. Sesudahnya, Aturan Kuantor memberi $\\mathbb{T}{\\forall}$, $\\mathbb{F}{\\forall}$, $\\mathbb{T}{\\exists}$, $\\mathbb{F}{\\exists}$ beserta syarat variabel eigen.",
+        "formula": "\\mathbb{F}\\varphi \\;\\leadsto\\; \\text{semua cabang } \\otimes \\;\\leadsto\\; \\vDash \\varphi \\qquad\\qquad \\text{berikutnya: aturan penghubung, lalu } \\mathbb{T}{\\forall}, \\mathbb{F}{\\forall}, \\mathbb{T}{\\exists}, \\mathbb{F}{\\exists}",
+        "formulaCaption": "Bahan dan aturan main sudah lengkap; daftar aturan menyusul di dua topik berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Sabak yang Belum Bernama",
+    "subtitle": "Sebuah cerpen tentang pemandu selam tua yang menguji kalimat untuk Batu Gerbang, keponakannya yang belajar bahwa “dia” belum boleh diberi warna, dan seorang peneliti terumbu yang bertanya mengapa simpul di seutas tali bisa memadamkan bintang di seluruh laut",
+    "setting": "Pulau Bunaken, Manado, Sulawesi Utara, beberapa dasawarsa dari sekarang: dataran karang dangkal di depan Kampung Alung Banua yang berakhir di dinding karang Lekuan, terjun tegak ke laut biru kehitaman; kerucut Gunung Manado Tua di seberang air; lampu-lampu kota Manado di cakrawala timur; sebuah rakit survei dari bambu di atas cadik-cadik perahu tua, beratap rumbia berselang panel surya; dan pada malam yang tenang, laut yang memantulkan bintang sampai ke cakrawala, tempat setiap pantulan adalah satu terumbu yang mungkin ada.",
+    "backgroundImage": "/images/aturan-dan-tablo-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Perahu bercadik dari Manado merapat di dermaga Alung Banua ketika matahari tinggal sejengkal di atas Manado Tua. Kezia melompat ke papan dermaga dengan tas sekolah masih di punggung. Sudah enam belas tahun ia mengenal pulau ini, tetapi baru malam ini ia diizinkan naik ke rakit survei. Rakit itu terapung tepat di atas tepi dinding Lekuan, tempat dataran karang yang hijau keemasan tiba-tiba berubah menjadi biru tanpa dasar. Dari dermaga ia bisa melihat atap rumbianya, panel-panel surya yang menyala jingga diterpa senja, dan sosok kecil yang sedang menggulung tali di lantai bambunya. Om Rudi, kakak tertua ibunya. Ia sudah memandu penyelam di dinding itu sejak sebelum Kezia lahir, dan kini, di usia enam puluhan, ia satu-satunya orang di kampung yang dipercaya menguji kalimat untuk Batu Gerbang.",
+      "Batu Gerbang berdiri di ujung dermaga: batu andesit setinggi dua orang, separuh bawahnya berlumut hijau, separuh atasnya penuh pahatan halus. Sejak laut di depan Bunaken menjadi tepian Dataran Kuantor, para penyelam yang hendak turun ke terumbu-terumbu jauh membaca batu itu lebih dulu. Yang dipahat di sana hanya kalimat tentang makhluk laut yang benar di setiap terumbu, bukan hanya di Lekuan. Kalimat yang cuma benar di Lekuan cukup dicatat di buku pemandu. Kalimat yang benar di mana pun dipahat di batu, dan sebelum dipahat, kalimat itu harus melewati rakit Om Rudi. Malam ini ada tiga titipan. Kezia membaca daftarnya di ponsel sambil menunggu sampan yang menjemputnya ke rakit.",
+      "Di rakit sudah ada orang lain: Kak Nanda, peneliti terumbu dari Bitung, dengan kotak kedap air dan robot selam kecil berbentuk ikan pari. “Om, saya masih belum paham,” katanya sambil menyalakan layar. “Robot ini bisa memotret seluruh dinding Lekuan dalam satu jam. Kalau mau tahu kalimat tentang ikan itu benar atau tidak, kenapa tidak dilihat saja?” Om Rudi menunjuk ke atas. Langit sudah gelap, angin mati, dan laut di sekeliling rakit memantulkan bintang sampai ke cakrawala. “Robotmu menjawab Lekuan, Nak. Batu Gerbang bertanya tentang setiap terumbu. Di laut ini, setiap bintang yang terpantul adalah satu terumbu yang mungkin ada. Ada yang ikannya cuma satu. Ada yang ikannya tak habis-habis. Robotmu tak akan sampai ke semuanya. Tali bisa, karena tali tidak mendatangi terumbu satu per satu.”",
+      "Om Rudi membuka peti kayu di sudut rakit. Isinya sabak selam dari damar dan serat kelapa, bingkainya dicat: setumpuk emas, setumpuk nila, masing-masing dengan pensil grafit yang diikat tali. “Satu sabak, satu kalimat, satu warna. Emas artinya: andaikan kalimat ini benar. Nila artinya: andaikan kalimat ini salah. Bukan putusan. Pertanyaan.” Kezia mengambil sabak emas dan menulis cepat: dia dilindungi. Om Rudi tidak menerimanya. “Dia siapa?” “Ikannya, Om.” “Ikan yang mana? Kalau dia si Tua, napoleon yang tinggal di celah Lekuan sejak Om kecil, mungkin benar. Kalau dia kakap di pasar Bersehati, mungkin salah. Sabak ini belum bilang apa-apa. Tulis nama, atau tulis semua, atau tulis ada. Baru Om jepit.” Kezia menghapus tulisannya dengan ibu jari, setengah malu, setengah penasaran.",
+      "Titipan pertama mudah. Om Rudi menulis di sabak nila: semua ikan di terumbu dilindungi, atau tidak semuanya dilindungi. Ia menjepitnya di ujung atas tali susur dan menurunkan tali itu sedepa ke air. Lalu ia mengambil jepit kayu “atau” yang nila dari dinding tiang. “Kalimat atau hanya salah kalau kedua bagiannya salah.” Dua sabak nila baru dijepit di bawah: semua dilindungi, dan tidak semuanya dilindungi. Jepit “tidak” yang nila mengubah sabak kedua menjadi sabak emas: semua dilindungi. Kezia berteriak sebelum Om Rudi sempat bicara. “Kembar! Yang emas sama dengan yang nila!” Om Rudi mengangguk dan mengikat ujung tali dengan simpul mati yang rapat. “Tali ini menuntut semua dilindungi, benar dan salah sekaligus. Tak ada terumbu seperti itu. Dan karena cuma ada satu tali, kalimat ini tak punya terumbu tempat ia salah.” Di bukunya Kezia menulis: 𝔽(∀x D(x) ∨ ¬∀x D(x)), 𝔽∀x D(x), 𝔽¬∀x D(x), 𝕋∀x D(x), ⊗.",
+      "“Satu simpul sudah cukup?” tanya Kak Nanda. “Satu tali yang mati, maksud saya. Tidak perlu dicek di terumbu sungguhan?” Om Rudi duduk di bangku bambu dan menuang teh dari termos. “Satu tali itu satu rupa terumbu, Nak. Semua sabak di satu tali harus berlaku bersama: yang emas benar, yang nila salah, semuanya di terumbu yang sama. Kalau ada dua sabak yang saling membantah, tali itu tidak menggambarkan terumbu mana pun. Bukan cuma tidak menggambarkan Lekuan. Tidak menggambarkan satu bintang pun.” Kak Nanda mengetuk layar robotnya, lalu mematikannya. “Jadi talinya tidak mengamati. Talinya menyingkirkan.” Om Rudi tersenyum. “Itu kalimat yang bagus. Tulis di bukumu.”",
+      "Titipan kedua: kalau semua ikan di terumbu dilindungi, si Tua dilindungi. Sabak nila di atas, lalu jepit “jika” yang nila, yang menghasilkan dua sabak di tali yang sama: emas, semua dilindungi; nila, si Tua dilindungi. Kali ini tak ada yang kembar. Om Rudi menurunkan jepit yang belum pernah Kezia lihat dipakai: jepit “semua” yang emas, ukirannya serombongan ikan. Ia mengambil sabak emas baru dan menulis: si Tua dilindungi. “Kalau semua dilindungi, siapa pun yang punya nama ikut dilindungi. Om pilih nama yang sudah ada di tali ini.” Ia menjepitnya. Kezia tertawa. “Sekarang kembar!” “Kenapa si Tua, bukan si Kuning?” tanya Kak Nanda. “Boleh si Kuning,” kata Om Rudi. “Tapi si Kuning tidak membantah siapa-siapa di tali ini. Pilih nama yang membuat tali cepat mati.”",
+      "Om Rudi menunjukkan satu hal lagi sebelum tali kedua diikat. Ia menelusuri tali dengan tangan, naik sampai ke sabak emas semua dilindungi di dekat rakit. “Sabak di atas ini tak habis dipakai. Kalau nanti di bawah muncul nama baru, Om boleh naik lagi ke sini dan menyalinnya untuk nama itu. Sabak mana pun di tali ini boleh dipakai, yang paling atas sekalipun, bukan cuma yang terakhir dijepit.” Kezia menunjuk tali pertama yang sudah mati, tergantung di sisi rakit. “Kalau sabak di tali itu?” “Itu milik tali lain. Tanganmu tak boleh menyeberang. Setiap tali satu rupa terumbu, dan terumbu yang satu tidak meminjam ikan dari terumbu yang lain.” Lalu ia mengikat simpul mati kedua, dan Kezia menulis 𝕋D(a) di bawah 𝔽D(a), lalu tanda silang dalam lingkaran.",
+      "Titipan ketiga datang dari para penyelam muda Alung Banua, tiga sabak sekaligus, sebab mereka ingin tahu apakah ada terumbu tempat ketiganya berlaku bersama. Emas: jika semua ikan di terumbu ini ikan badut, maka ada anemon. Emas: semua ikan di terumbu ini ikan badut. Nila: ada anemon. Om Rudi menjepit ketiganya di ujung atas tali, satu di bawah yang lain, lalu meraih jepit “jika” yang emas. “Jika yang benar punya dua jalan. Bagian depannya salah, atau bagian belakangnya benar.” Ia mengurai ujung tali menjadi dua untai. Di untai kiri ia menjepit sabak nila semua ikan badut, di untai kanan sabak emas ada anemon. Kedua untai turun ke dua celah karang yang berbeda. Belum sedepa, Kezia sudah melihatnya. “Kiri kembar dengan sabak kedua. Kanan kembar dengan sabak ketiga.” Dua simpul mati diikat bersamaan.",
+      "Kak Nanda berdiri di tepi rakit dan memandang laut. Mungkin karena matanya lelah, mungkin bukan, bintang-bintang yang terpantul di sekitar rakit tampak meredup satu demi satu, seperti lampu kampung yang dimatikan dari ujung jalan. “Om, kalau semua tali mati, berarti apa?” “Berarti tak ada satu terumbu pun yang cocok dengan sabak-sabak di atas,” jawab Om Rudi. “Bukan di Lekuan saja. Di bawah bintang mana pun. Yang emas tak bisa benar bersama, sementara yang nila salah.” Kezia menyalin ketiga asumsi itu ke bukunya, lalu menggambar pohon terbalik dengan dua cabang yang masing-masing berakhir dengan ⊗. Di bawahnya ia menulis dengan huruf besar: TABLO TERTUTUP = SEMUA CABANG TERTUTUP.",
+      "Sambil menunggu titipan berikutnya, Kezia memeriksa tali-tali latihan yang dibuat Om Rudi untuknya. Di satu tali ia menemukan sabak emas si Tua dilindungi dan sabak nila si Kuning dilindungi. Ia sudah memegang ujung tali untuk mengikatnya. Om Rudi menahan tangannya. “Itu dua nama, Kez.” “Tapi sama-sama dilindungi.” “Yang satu emas, yang satu nila, tapi untuk ikan yang berbeda. Di satu terumbu si Tua dan si Kuning bisa saja ikan yang sama. Di terumbu lain mereka dua ikan, yang satu dilindungi, yang lain tidak. Tali ini masih menggambarkan terumbu seperti itu. Simpul mati hanya untuk tulisan yang persis kembar, huruf demi huruf.” Kezia melepaskan tali itu dan membiarkannya tergantung, terbuka.",
+      "Lalu Kezia meminta izin menguji kalimatnya sendiri. Ia menulis di sabak nila: kalau ada ikan badut di terumbu, semua ikan di terumbu adalah ikan badut. Jepit “jika” yang nila memberinya dua sabak: emas, ada ikan badut; nila, semua ikan badut. Ia mengambil jepit “ada” yang emas, ukirannya seekor ikan yang mengintip dari celah, dan menulis: si Kuning ikan badut. Lalu jepit “semua” yang nila, dan dengan semangat yang sama ia menulis lagi: si Kuning ikan badut, di sabak nila. “Kembar! Simpul mati!” Tangannya sudah di ujung tali ketika Om Rudi berkata pelan, “Tunggu.”",
+      "“Sabak nila semua ikan badut berkata: ada ikan yang bukan ikan badut,” kata Om Rudi. “Ikan itu belum kau kenal. Ia butuh nama baru, nama yang belum pernah muncul di tali ini. Kau memaksanya bernama si Kuning, padahal si Kuning sudah kau pakai untuk ikan badut.” Ia mengambil sabak nila Kezia, menghapus nama si Kuning, dan menulis nama yang belum pernah dipakai malam itu: si Belang. Sabak itu tidak kembar dengan apa pun. Tali Kezia terus turun, terbuka. Kak Nanda menyalakan robotnya lagi, kali ini sambil tertawa, dan memutar layarnya ke arah Kezia. Di layar, di sebuah ceruk di dinding Lekuan, seekor ikan badut bersembunyi di antara tentakel anemon, sementara seekor napoleon besar melintas di depannya. “Ini terumbu tempat kalimatmu salah,” kata Kak Nanda. “Ada ikan badut. Tapi tidak semua ikan ikan badut.”",
+      "“Ada tali yang tidak pernah mati, Om?” tanya Kak Nanda kemudian, memandang tali Kezia yang masih turun. Om Rudi memandang air lama sebelum menjawab. “Ada. Kalau kalimatnya memang bisa salah, kadang talinya berhenti sendiri, tak ada lagi sabak yang bisa dibuka, dan kita tahu di bawah sana ada terumbu tempat kalimat itu salah. Tapi kadang talinya turun terus, nama baru lahir terus, dan kita tak pernah tahu kapan harus berhenti menunggu. Laut ini dalam, Nak. Para pemahat Batu Gerbang sudah lama menerima itu. Kalimat yang benar di setiap terumbu selalu punya tali yang mati semuanya. Kalimat yang tidak, belum tentu bisa kita kenali malam ini.”",
+      "Menjelang tengah malam, Om Rudi bercerita tentang para pemahat pertama Batu Gerbang. Mereka tidak langsung percaya pada simpul mati. Mereka memeriksa setiap jepit di dinding tiang, satu per satu, dengan pertanyaan yang sama: kalau sabak di atas berlaku di sebuah terumbu, apakah sabak yang dilahirkan jepit ini juga berlaku, di salah satu untai? Untuk jepit “ada” yang emas dan jepit “semua” yang nila, mereka menemukan bahwa jawabannya hanya ya kalau nama yang dipakai benar-benar baru. “Karena itu Om menahan tanganmu tadi,” katanya kepada Kezia. “Bukan karena aturan itu kaku. Karena tanpa nama baru, jepit itu berbohong, dan simpul mati jadi tak berarti.”",
+      "Tali-tali ditarik satu per satu ke atas rakit, kecuali tali Kezia yang masih tergantung terbuka. Setiap ujung tali yang ditarik berakhir dengan simpul mati, basah dan rapat. Kezia duduk di tepi rakit dengan kaki di air. Ia memikirkan sabak pertamanya yang ditolak. Dia dilindungi. Sekarang ia mengerti mengapa: kalimat itu belum kalimat. Ia seperti tali tanpa ujung atas, tak bisa dijepit di mana pun. Semua sabak malam itu bernama atau berkata semua atau ada, dan bahkan ketika Om Rudi membuka kata semua, ia tidak pernah menulis dia. Ia selalu menulis nama. Kezia membuka buku dan menulis di pinggir halaman: yang ditandai harus kalimat, dan aturan selalu menghasilkan kalimat lagi.",
+      "Di dermaga, seorang pemahat tua sudah menunggu di bawah cahaya lampu kepala. Ia menggores kalimat pertama malam itu di bagian Batu Gerbang yang masih kosong, lalu kalimat kedua. Titipan ketiga tidak dipahat; itu bukan satu kalimat, melainkan tiga sabak yang terbukti tak bisa berlaku bersama, dan jawaban itu cukup dicatat di buku para penyelam muda. Kalimat Kezia tetap di sabak, di dalam peti, dengan nama si Belang yang ditulis Om Rudi. Kezia memandangi sabak itu dan tidak merasa kalah. Kalimatnya gugur dengan jujur, dan ia tahu di terumbu mana kalimat itu gugur: terumbu dengan satu ikan badut dan satu napoleon yang lewat.",
+      "Sebelum tidur di rumah panggung om-nya, Kezia menulis halaman terakhir malam itu. Sabak emas: 𝕋φ, mungkin benar di suatu terumbu. Sabak nila: 𝔽φ, mungkin salah di suatu terumbu. φ harus kalimat. Tali: cabang. Simpul mati: ⊗, bila ada 𝕋φ dan 𝔽φ yang persis kembar, atau 𝔽⊤, atau 𝕋⊥. Semua tali mati dari satu sabak nila: φ benar di setiap struktur. Di bawahnya ia menggambar dinding tiang dengan dua belas jepit, dan melingkari empat yang baru. Besok, tulisnya. Dari jendela ia masih bisa melihat rakit di atas Lekuan, dan laut bintang yang perlahan menyala lagi."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/aturan-dan-tablo-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Om Rudi mengikat simpul mati pertama malam itu di ujung tali susur, sementara Kezia menunjuk dua sabak kembar, satu emas dan satu nila, yang terjepit di atasnya.",
+        "quote": "Tali ini tidak mengamati. Tali ini menyingkirkan."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/aturan-dan-tablo-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Di bawah rakit, satu tali terurai menjadi dua untai yang turun ke dua celah dinding Lekuan; di permukaan laut, pantulan bintang di sekitar rakit meredup satu demi satu.",
+        "quote": "Bukan di Lekuan saja. Di bawah bintang mana pun."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Tali susur yang tidak mendatangi terumbu satu per satu, tetapi menjawab untuk setiap bintang",
+        "texConcept": "Tablo sebagai survei sistematis atas struktur",
+        "explanation": "Tablo menelusuri semua cara sebuah kalimat bisa benar atau salah dalam suatu struktur, tanpa memeriksa struktur satu per satu."
+      },
+      {
+        "storyElement": "Laut bintang: setiap pantulan bintang satu terumbu yang mungkin, ada yang ikannya satu, ada yang tak habis-habis",
+        "texConcept": "Struktur dengan domain berukuran berapa saja",
+        "explanation": "Struktur yang harus dipertimbangkan tak terhingga banyaknya, dan domainnya boleh berhingga atau tak berhingga."
+      },
+      {
+        "storyElement": "Robot selam Kak Nanda yang hanya bisa memotret Lekuan",
+        "texConcept": "Memeriksa satu struktur bukan bukti validitas",
+        "explanation": "Kebenaran di satu struktur tidak menunjukkan kebenaran di setiap struktur.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi \\not\\Rightarrow \\; \\vDash \\varphi"
+      },
+      {
+        "storyElement": "Sabak emas dan sabak nila, satu kalimat satu warna",
+        "texConcept": "Formula bertanda",
+        "explanation": "Pasangan satu nilai kebenaran dan satu kalimat, dibaca “mungkin benar” atau “mungkin salah”.",
+        "formula": "\\mathbb{T}\\varphi, \\; \\mathbb{F}\\varphi"
+      },
+      {
+        "storyElement": "Sabak “dia dilindungi” yang ditolak Om Rudi",
+        "texConcept": "Formula dengan variabel bebas bukan kalimat",
+        "explanation": "$D(x)$ tak punya nilai kebenaran di sebuah struktur tanpa penugasan variabel, jadi tak bisa ditandai.",
+        "formula": "\\mathbb{T}\\,D(x) \\;\\times"
+      },
+      {
+        "storyElement": "Om Rudi membuka “semua” dengan menulis nama si Tua, bukan “dia”",
+        "texConcept": "Aturan kuantor memakai term tertutup",
+        "explanation": "Aturan $\\mathbb{T}{\\forall}$ mengganti variabel dengan term tertutup, sehingga hasilnya tetap kalimat.",
+        "formula": "\\mathbb{T}\\,\\forall x\\,D(x) \\;\\leadsto\\; \\mathbb{T}\\,D(a)"
+      },
+      {
+        "storyElement": "Sabak-sabak yang dijepit di ujung atas tali sebelum diturunkan",
+        "texConcept": "Asumsi",
+        "explanation": "Asumsi didaftar di puncak tablo; formula bertanda lain diperoleh lewat aturan."
+      },
+      {
+        "storyElement": "Dua belas jepit kayu di dinding tiang, dua untuk setiap kata pengikat",
+        "texConcept": "Dua aturan untuk setiap operator utama",
+        "explanation": "Setiap penghubung dan kuantor punya aturan untuk tanda $\\mathbb{T}$ dan untuk tanda $\\mathbb{F}$."
+      },
+      {
+        "storyElement": "Tali yang diurai menjadi dua untai oleh jepit “jika” yang emas",
+        "texConcept": "Aturan bercabang",
+        "explanation": "Aturan $\\mathbb{T}{\\to}$ membelah cabang menjadi $\\mathbb{F}\\varphi$ dan $\\mathbb{T}\\psi$.",
+        "formula": "\\mathbb{T}(\\varphi \\to \\psi) \\;\\leadsto\\; \\mathbb{F}\\varphi \\mid \\mathbb{T}\\psi"
+      },
+      {
+        "storyElement": "Om Rudi naik lagi ke sabak paling atas, tetapi tak menyeberang ke tali lain",
+        "texConcept": "Aturan diterapkan pada formula mana saja di cabang yang sama",
+        "explanation": "Formula bertanda mana pun dari akar sampai titik penerapan boleh dipakai; formula di cabang lain tidak."
+      },
+      {
+        "storyElement": "Simpul mati pada tali yang memuat dua sabak kembar berlainan warna",
+        "texConcept": "Cabang tertutup",
+        "explanation": "Cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$.",
+        "formula": "\\otimes"
+      },
+      {
+        "storyElement": "Si Tua di sabak emas dan si Kuning di sabak nila yang tak boleh diikat",
+        "texConcept": "Kalimat kembar harus persis sama",
+        "explanation": "$\\mathbb{T}\\,D(a)$ dan $\\mathbb{F}\\,D(b)$ tidak menutup cabang, karena $a$ dan $b$ bisa menunjuk benda berbeda."
+      },
+      {
+        "storyElement": "Satu tali, satu rupa terumbu",
+        "texConcept": "Cabang sebagai kemungkinan bersama",
+        "explanation": "Setiap cabang melukiskan sebuah struktur yang memenuhi semua formula bertanda di cabang itu sekaligus."
+      },
+      {
+        "storyElement": "Semua tali berujung simpul mati, dan bintang-bintang meredup",
+        "texConcept": "Tablo tertutup",
+        "explanation": "Setiap cabang tertutup: tak ada struktur yang memenuhi semua asumsi bersama."
+      },
+      {
+        "storyElement": "Satu sabak nila di rakit, lalu semua tali mati, lalu kalimat dipahat di Batu Gerbang",
+        "texConcept": "Tablo tertutup untuk φ dan validitas",
+        "explanation": "Tablo tertutup berasumsi tunggal $\\mathbb{F}\\varphi$ menunjukkan bahwa $\\varphi$ benar di setiap struktur.",
+        "formula": "\\vDash \\varphi"
+      },
+      {
+        "storyElement": "Si Kuning yang dipaksa dipakai dua kali, lalu diganti si Belang",
+        "texConcept": "Syarat variabel eigen (pratinjau)",
+        "explanation": "Aturan $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ menuntut konstanta yang belum muncul di cabang; tanpa itu, tablo palsu bisa tertutup."
+      },
+      {
+        "storyElement": "Para pemahat pertama yang memeriksa setiap jepit sebelum percaya pada simpul mati",
+        "texConcept": "Kesehatan sistem tablo (pengayaan)",
+        "explanation": "Setiap aturan mempertahankan keterpenuhan, jadi tablo tertutup menjamin validitas; dibuktikan di bagian Kesehatan."
+      },
+      {
+        "storyElement": "Tali yang turun terus tanpa pernah mati",
+        "texConcept": "Ketakterputusan validitas orde pertama (pengayaan)",
+        "explanation": "Tak ada prosedur mekanis yang selalu memutuskan validitas; tablo untuk kalimat tak valid bisa tak pernah selesai."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Kepe dan Kerang Penanya",
+    "subtitle": "Dongeng ceria tentang ikan kepe-kepe kecil yang suka bertanya “mungkinkah salah?”, gurita yang suka berteriak, penyu sisik tua yang membawa kerang emas dan biru, dan tali rumput laut yang terikat sendiri di dinding karang Bunaken",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Kepe yang Suka Bertanya",
+        "text": "Di dinding karang Bunaken yang tinggi dan biru, tinggal seekor ikan kepe-kepe kecil bernama Kepe. Sisiknya kuning bergaris hitam, dan mulutnya runcing seperti pinset. Kepe punya satu kebiasaan. Setiap kali ada yang berkata sesuatu dengan sangat yakin, Kepe berenang mendekat dan bertanya, “Mungkinkah itu salah?”",
+        "image": "/images/aturan-dan-tablo-orde-pertama/fabel-1.webp",
+        "parentTip": "Ikan kepe-kepe (butterflyfish) memang hidup di terumbu karang Bunaken. Pertanyaan Kepe, “mungkinkah itu salah?”, adalah awal cara berpikir yang dipakai ahli logika untuk memeriksa kalimat. Ajak anak menirukan pertanyaannya."
+      },
+      {
+        "pageNumber": 2,
+        "title": "“Dia Lapar!” Kata Tata",
+        "text": "Suatu pagi Tata si gurita berteriak dari lubangnya, “Dia lapar! Dia lapar sekali!” Kepe berenang mendekat. “Dia siapa, Tata?” Tata menggaruk kepala dengan tiga lengannya sekaligus. “Ya, dia!” Nenek Sisik, penyu tua yang lewat, tertawa pelan. “Kalimat yang belum bilang siapa, belum bisa ditanya benar atau salah, Tata. Sebut namanya dulu.”",
+        "image": "/images/aturan-dan-tablo-orde-pertama/fabel-2.webp",
+        "parentTip": "“Dia lapar” belum bisa dinilai benar atau salah sebelum kita tahu siapa “dia”. Para ahli logika hanya memeriksa kalimat yang lengkap. Tanyakan kepada anak: bagaimana membuat kalimat Tata lengkap? Misalnya “Si Kepiting lapar” atau “Semua ikan lapar”."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kerang Emas dan Kerang Biru",
+        "text": "Tata mencoba lagi. “Semua bintang laut di sini berwarna biru, atau tidak semuanya biru!” Nenek Sisik membuka kantong rumput lautnya. Di dalamnya ada kerang emas dan kerang biru. “Kerang emas berarti: andaikan ya. Kerang biru berarti: andaikan tidak.” Ia mengikat kerang biru di tali rumput laut, di samping kalimat Tata. “Kita andaikan kalimatmu salah. Mari lihat apa yang terjadi.”",
+        "image": "/images/aturan-dan-tablo-orde-pertama/fabel-3.webp",
+        "parentTip": "Kerang biru adalah tanda “mungkin salah”, kerang emas tanda “mungkin benar”. Kita sengaja mengandaikan kalimat Tata salah, untuk melihat apakah andaian itu masuk akal. Biarkan anak menebak dulu: mungkinkah kalimat Tata salah?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Tali yang Terikat Sendiri",
+        "text": "“Kalau kalimat ‘atau’ salah, dua bagiannya salah,” kata Nenek Sisik. Dua kerang biru turun di tali: “semua biru” salah, dan “tidak semua biru” juga salah. “Kalau ‘tidak semua biru’ salah, berarti semua biru!” seru Kepe. Kerang emas turun untuk “semua biru”. Kini di tali yang sama ada kerang emas dan kerang biru untuk kata yang sama. Tali rumput laut itu tiba-tiba mengikat dirinya sendiri, simpul!",
+        "image": "/images/aturan-dan-tablo-orde-pertama/fabel-4.webp",
+        "parentTip": "Satu hal ditandai ya dan tidak sekaligus, dan itu tidak mungkin terjadi di karang mana pun. Ahli logika menyebutnya cabang tertutup. Karena tali itu satu-satunya tali, kalimat Tata ternyata tidak mungkin salah."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Benar di Karang Mana Pun",
+        "text": "“Semua tali terikat!” seru Kepe. “Kalimatmu tak mungkin salah, Tata. Di karang ini, di karang seberang, bahkan di karang yang jauh di bawah bintang.” Tata menari dengan delapan lengannya. Lalu Kepe mencoba kalimat lain: “Semua ikan di sini kuning.” Kerang biru turun, dan seekor ikan biru lewat sambil melambai. Talinya tidak terikat. “Oh,” kata Kepe, “yang ini bisa salah.”",
+        "image": "/images/aturan-dan-tablo-orde-pertama/fabel-5.webp",
+        "parentTip": "Kalau semua tali terikat, kalimatnya benar di mana pun, bukan hanya di karang tempat Kepe tinggal. Kalau ada tali yang tetap terbuka, kalimatnya bisa salah. Cara memeriksa seperti ini disebut tablo."
+      }
+    ],
+    "moral": "Kalimat yang lengkap bisa ditanya “mungkinkah salah?”. Andaikan ia salah, lalu ikuti setiap tali. Kalau setiap tali terikat karena ada yang ya sekaligus tidak, kalimat itu benar di karang mana pun."
+  },
+  "poem": {
+    "title": "Pantun Dinding Lekuan",
+    "subtitle": "Sepuluh bait empat baris tentang sabak emas dan nila, kalimat yang harus bernama, tali yang dipilin dua, dan simpul mati yang memadamkan bintang, dari rakit survei di atas dinding karang Bunaken",
+    "image": "/images/aturan-dan-tablo-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Dari Manado perahu berlayar,",
+          "Manado Tua tegak di seberang;",
+          "Kalimat diuji sebelum bersinar,",
+          "Di semua terumbu, bukan sebarang."
+        ]
+      },
+      {
+        "lines": [
+          "Sabak berbingkai damar dan sabut,",
+          "Emas dan nila di dalam peti;",
+          "Mungkin benar, mungkin luput,",
+          "Andaian ditanya, bukan dipasti."
+        ]
+      },
+      {
+        "lines": [
+          "Ikan napoleon di celah karang,",
+          "Si Tua namanya sejak dulu kala;",
+          "Kata dia belumlah terang,",
+          "Sebutkan nama, atau semua, atau ada."
+        ]
+      },
+      {
+        "lines": [
+          "Dua belas jepit di tiang tergantung,",
+          "Kayu berukir rombongan ikan;",
+          "Semua dibuka, nama ditanggung,",
+          "Kalimat tetap utuh, tak berlubang, kawan."
+        ]
+      },
+      {
+        "lines": [
+          "Arus Lekuan turun ke bawah,",
+          "Tali menjulur menembus biru;",
+          "Jika yang benar membelah arah,",
+          "Dua untai turun ke celah baru."
+        ]
+      },
+      {
+        "lines": [
+          "Rumput laut bergoyang perlahan,",
+          "Penyu sisik lewat bertamu;",
+          "Sabak di puncak tetap pegangan,",
+          "Asal di talimu, bukan talinya tamu."
+        ]
+      },
+      {
+        "lines": [
+          "Ombak memecah di dataran karang,",
+          "Pasir putih di Alung Banua;",
+          "Emas dan nila kembar terpasang,",
+          "Simpul mati diikat, tali tak turun jua."
+        ]
+      },
+      {
+        "lines": [
+          "Si Kuning bersembunyi di balik karang,",
+          "Si Tua melintas di arus deras;",
+          "Dua nama bisa dua yang berenang,",
+          "Kembar sejati hurufnya selaras."
+        ]
+      },
+      {
+        "lines": [
+          "Ikan yang baru diduga ada,",
+          "Berilah nama yang belum disebut;",
+          "Bila dipaksa nama yang sama,",
+          "Simpul pun bohong, tali pun kusut."
+        ]
+      },
+      {
+        "lines": [
+          "Bintang di laut padam semua,",
+          "Batu Gerbang dipahat malam;",
+          "Satu sabak nila, tali tak bersisa,",
+          "Benar di setiap terumbu dalam."
+        ]
+      }
+    ],
+    "literaryNote": "Bait-bait ini memakai bentuk pantun: empat baris, rima akhir a-b-a-b, dua baris pertama sebagai sampiran dan dua baris terakhir sebagai isi. Pantun hidup di banyak pesisir yang berbahasa Melayu, termasuk dalam tuturan Melayu Manado. Sampirannya diambil dari laut Bunaken: perahu dari Manado, kerucut Manado Tua, napoleon di celah karang, penyu sisik, rumput laut, dan pasir Alung Banua. Isinya mengikuti urutan naskah: kalimat diuji di semua struktur (bait 1), formula bertanda sebagai andaian (bait 2), mengapa yang ditandai harus kalimat (bait 3), aturan kuantor yang menjaga kalimat tetap kalimat (bait 4), aturan yang membelah cabang (bait 5), aturan yang boleh meraih formula di atasnya pada cabang yang sama (bait 6), cabang tertutup (bait 7), kalimat kembar yang harus persis sama, seperti $D(a)$ dan $D(b)$ yang tidak saling membantah (bait 8), pratinjau syarat variabel eigen (bait 9), dan tablo tertutup untuk sebuah kalimat (bait 10)."
+  },
+  "verse": {
+    "surahTitle": "Sabak yang Bertanya",
+    "subtitle": "Sembilan ayat alegoris tentang kalimat yang harus bernama, tali yang diturunkan ke laut tanpa dasar, sabak yang saling membantah, dan kepastian yang menjangkau setiap dunia",
+    "invocation": "Dengan kesabaran seorang pemandu tua yang menurunkan tali ke air gelap, dan kejujuran seorang anak yang mau memberi nama baru kepada sesuatu yang belum ia kenal.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kalimat yang hendak dipahat di batu gerbang. Janganlah engkau memahatnya karena ia benar di satu terumbu yang engkau kenal.",
+        "gloss": "Tablo menyurvei semua cara sebuah kalimat bisa benar atau salah dalam suatu struktur, bukan satu struktur saja."
+      },
+      {
+        "number": 2,
+        "text": "Jangan engkau memberi warna kepada kata “dia” sebelum engkau tahu siapa dia. Sebab kata yang belum bernama tidak benar dan tidak salah.",
+        "gloss": "Yang ditandai harus kalimat; formula dengan variabel bebas tak punya nilai kebenaran tanpa penugasan."
+      },
+      {
+        "number": 3,
+        "text": "Gantungkanlah padanya satu dari dua warna, emas atau nila. Itu bukan putusan atasnya, melainkan pertanyaan kepadanya.",
+        "gloss": "Formula bertanda $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$, dibaca “mungkin benar” atau “mungkin salah” dalam suatu struktur."
+      },
+      {
+        "number": 4,
+        "text": "Apabila engkau membuka kata “semua”, sebutlah sebuah nama. Dan apabila engkau membuka kata “ada” yang belum engkau kenal, berilah ia nama yang baru.",
+        "gloss": "Aturan kuantor mengganti variabel dengan term tertutup; $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ menuntut konstanta baru."
+      },
+      {
+        "number": 5,
+        "text": "Ada kata yang membelah jalan menjadi dua, dan engkau wajib menurunkan tali ke keduanya. Sebab engkau tidak tahu di celah mana kebenaran bersembunyi.",
+        "gloss": "Aturan bercabang seperti $\\mathbb{T}{\\to}$ membelah cabang; setiap cabang harus ditelusuri."
+      },
+      {
+        "number": 6,
+        "text": "Peganglah sabak yang dijepit paling awal, sebab ia tidak habis dipakai. Tetapi janganlah engkau meminjam sabak dari tali saudaramu.",
+        "gloss": "Aturan boleh diterapkan pada formula bertanda mana saja di cabang yang sama, tetapi tidak pada cabang lain."
+      },
+      {
+        "number": 7,
+        "text": "Apabila di satu tali engkau dapati emas dan nila atas kalimat yang sama, ikatlah tali itu. Tidak ada dunia yang membantah dirinya sendiri.",
+        "gloss": "Cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$."
+      },
+      {
+        "number": 8,
+        "text": "Dua nama tidaklah sama karena engkau berharap keduanya sama. Ikatlah hanya yang kembar sampai ke hurufnya.",
+        "gloss": "Penutupan cabang menuntut kalimat yang persis sama; $\\mathbb{T}\\,D(a)$ dan $\\mathbb{F}\\,D(b)$ tidak menutup cabang."
+      },
+      {
+        "number": 9,
+        "text": "Dan apabila engkau mulai dari satu warna nila, lalu setiap tali terikat, ketahuilah bahwa kalimat itu tidak punya satu dunia pun untuk salah, di bawah bintang mana pun.",
+        "gloss": "Tablo tertutup berasumsi tunggal $\\mathbb{F}\\varphi$ menunjukkan bahwa $\\varphi$ benar di setiap struktur, yaitu valid."
+      }
+    ],
+    "closingReflection": "Ada kepastian yang tidak kita peroleh dengan mendatangi setiap tempat, sebab tempat-tempat itu tak habis didatangi. Kita memperolehnya dengan mengandaikan diri keliru, menamai dengan jujur setiap hal yang belum kita kenal, dan menelusuri setiap akibatnya sampai ia membantah dirinya sendiri. Bila tak satu jalan pun tersisa bagi kekeliruan, kepastian itu menjangkau dunia-dunia yang tak pernah kita lihat."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Memastikan Kalimat Benar di Setiap Dunia?",
+    "setting": "Di rakit survei bambu di atas dinding karang Lekuan menjelang malam, ketika kerucut Manado Tua menghitam di langit senja, peti sabak emas dan nila terbuka di lantai rakit, dua belas jepit kayu berukir tergantung di dinding tiang, dan laut mulai memantulkan bintang pertama",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, di Bab 11 engkau menyusun tablo untuk formula proposisional. Kini naskah berkata: sebuah tablo adalah survei sistematis tentang cara-cara sebuah kalimat bisa benar atau salah. Benar atau salah di mana?",
+        "choices": [
+          {
+            "label": "Dalam suatu struktur: tablo menyurvei semua struktur, bukan satu struktur tertentu.",
+            "nextId": "t2",
+            "insight": "Tepat. Di orde pertama yang disurvei adalah struktur, dan yang dicari adalah semua cara, bukan satu contoh. Robot yang memotret Lekuan hanya menjawab satu struktur."
+          },
+          {
+            "label": "Dalam struktur yang sedang kita amati, misalnya terumbu Lekuan malam ini.",
+            "nextId": "t2",
+            "insight": "Kebenaran di satu struktur tidak menunjukkan kebenaran di setiap struktur. Tablo menelusuri semua cara sebuah kalimat bisa benar atau salah, di struktur mana pun."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Naskah bagian ini ditulis sekali untuk dua buku, proposisional dan orde pertama. Apa yang berubah ketika kita berpindah ke orde pertama?",
+        "choices": [
+          {
+            "label": "Valuasi diganti struktur, formula yang ditandai diganti kalimat, dan kuantor ikut menjadi operator utama yang punya aturan.",
+            "nextId": "t3",
+            "insight": "Benar. Tanda, pohon, syarat cabang tertutup, dan arti tablo tertutup tetap sama. Yang baru adalah apa yang disurvei, apa yang ditandai, dan empat aturan kuantor."
+          },
+          {
+            "label": "Semuanya berubah: cabang tertutup didefinisikan ulang dengan syarat khusus untuk kuantor.",
+            "nextId": "t3",
+            "insight": "Definisi cabang tertutup sama persis: $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$. Penutupan tidak peduli apakah kalimatnya berkuantor."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Bahan dasar tablo adalah formula bertanda. Apakah itu, menurut naskah orde pertama?",
+        "choices": [
+          {
+            "label": "Pasangan satu nilai kebenaran dan satu kalimat: $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$.",
+            "nextId": "t4",
+            "insight": "Benar. Seperti sabak Om Rudi: satu warna, satu kalimat. Kalimat yang sama dengan tanda berbeda adalah dua formula bertanda yang berbeda."
+          },
+          {
+            "label": "Sembarang formula yang diberi tanda, termasuk formula seperti $D(x)$.",
+            "nextId": "t4",
+            "insight": "Naskah sengaja memakai kata kalimat. $D(x)$ memuat variabel bebas, jadi bukan kalimat, dan $\\mathbb{T}\\,D(x)$ bukan formula bertanda."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Mengapa $\\mathbb{T}\\,D(x)$ tidak diizinkan, padahal $\\mathbb{T}\\,D(a)$ diizinkan?",
+        "choices": [
+          {
+            "label": "Karena $D(x)$ baru bernilai setelah penugasan memberi $x$ sebuah anggota domain, dan bisa benar untuk satu anggota tetapi salah untuk yang lain. Andaian “mungkin benar dalam suatu struktur” jadi menggantung.",
+            "nextId": "t5",
+            "insight": "Tepat. Kalimat dipenuhi oleh semua penugasan atau tak satu pun, jadi $\\mathfrak{M} \\vDash \\varphi$ bermakna tanpa penugasan. Itulah syarat agar tanda punya arti yang jelas."
+          },
+          {
+            "label": "Karena $D(x)$ atomik, dan formula atomik tak boleh ditandai.",
+            "nextId": "t5",
+            "insight": "Formula atomik boleh ditandai bila ia kalimat: $\\mathbb{T}\\,D(a)$ sah. Masalah $D(x)$ adalah variabel bebasnya, bukan keatomikannya."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Bila kelak sebuah aturan mengupas $\\mathbb{T}\\,\\forall x\\,D(x)$, apa yang terjadi pada variabel $x$?",
+        "choices": [
+          {
+            "label": "Ia diganti dengan term tertutup, misalnya $a$, sehingga hasilnya $\\mathbb{T}\\,D(a)$, tetap sebuah kalimat.",
+            "nextId": "t6",
+            "insight": "Benar. Keempat aturan kuantor mengganti variabel terikat dengan term tertutup atau konstanta baru. Mulai dari asumsi yang kalimat, tablo tak pernah memuat formula berlubang."
+          },
+          {
+            "label": "Kuantornya dibuang dan $x$ dibiarkan bebas, sehingga hasilnya $\\mathbb{T}\\,D(x)$.",
+            "nextId": "t6",
+            "insight": "Itu akan menghasilkan formula bertanda yang tidak sah. Tablo orde pertama selalu mengisi variabel dengan nama: “si Tua dilindungi”, bukan “dia dilindungi”."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Om Rudi menjepit sabak nila bertulisan “semua ikan di terumbu dilindungi”, yaitu $\\mathbb{F}\\,\\forall x\\,D(x)$. Apa yang sedang ia andaikan?",
+        "choices": [
+          {
+            "label": "Bahwa di suatu struktur tidak semua ikan dilindungi: mungkin ada satu yang tidak dilindungi.",
+            "nextId": "t7",
+            "insight": "Tepat. Tanda $\\mathbb{F}$ menyangkal seluruh kalimat. Ini jauh lebih lemah daripada mengandaikan bahwa tak ada satu ikan pun yang dilindungi."
+          },
+          {
+            "label": "Bahwa semua ikan di terumbu tidak dilindungi.",
+            "nextId": "t7",
+            "insight": "Itu andaian $\\mathbb{T}\\,\\forall x\\,\\lnot D(x)$, yang jauh lebih kuat. $\\mathbb{F}\\,\\forall x\\,D(x)$ hanya mengandaikan bahwa “semua dilindungi” salah, yaitu ada yang tidak dilindungi."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Naskah berkata ada dua aturan untuk setiap operator utama yang mungkin. Di orde pertama, operator apa saja itu?",
+        "choices": [
+          {
+            "label": "Penghubung $\\lnot, \\land, \\lor, \\to$ dan kuantor $\\forall, \\exists$, masing-masing dengan aturan $\\mathbb{T}$ dan $\\mathbb{F}$.",
+            "nextId": "t8",
+            "insight": "Benar. Dua belas aturan: delapan untuk penghubung, empat untuk kuantor, ditambah aturan potong. Kalimat atomik dan $\\bot$, $\\top$ tidak punya operator utama dan tidak dikupas."
+          },
+          {
+            "label": "Hanya penghubung; kalimat berkuantor diperlakukan seperti variabel proposisi dan tak pernah dikupas.",
+            "nextId": "t8",
+            "insight": "Kadang kalimat berkuantor memang tak perlu dikupas, seperti pada $\\forall x\\,D(x) \\lor \\lnot\\forall x\\,D(x)$. Tetapi tablo orde pertama punya aturan $\\mathbb{T}{\\forall}$, $\\mathbb{F}{\\forall}$, $\\mathbb{T}{\\exists}$, $\\mathbb{F}{\\exists}$, dan tanpa itu $\\forall x\\,D(x) \\to D(a)$ tak bisa dibuktikan."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Bolehkah sebuah aturan diterapkan pada formula bertanda yang jauh di atas, misalnya pada asumsi, padahal sudah ada banyak baris di bawahnya?",
+        "choices": [
+          {
+            "label": "Boleh, asal formula itu berada di cabang yang sama, di jalur dari akar sampai titik penerapan.",
+            "nextId": "t9",
+            "insight": "Tepat. Naskah bahkan berkata aturan sering kali harus diterapkan begitu. Di orde pertama, satu $\\mathbb{T}\\,\\forall x\\,\\varphi(x)$ di puncak bisa dipakai lagi untuk setiap nama yang muncul di bawahnya."
+          },
+          {
+            "label": "Tidak, aturan hanya boleh diterapkan pada baris yang terakhir ditambahkan.",
+            "nextId": "t9",
+            "insight": "Naskah justru menekankan sebaliknya: aturan boleh diterapkan pada formula bertanda mana saja di cabang itu. Yang dilarang hanyalah memakai formula dari cabang lain."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Kapan sebuah cabang tertutup?",
+        "choices": [
+          {
+            "label": "Bila ia memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk suatu kalimat $\\varphi$, atau memuat $\\mathbb{F}\\top$, atau memuat $\\mathbb{T}\\bot$.",
+            "nextId": "t10",
+            "insight": "Benar. Tak ada struktur yang membuat $\\varphi$ benar sekaligus salah, membuat $\\top$ salah, atau membuat $\\bot$ benar. Cabang seperti itu tidak melukiskan struktur apa pun."
+          },
+          {
+            "label": "Bila semua kuantornya sudah dikupas dan hanya tersisa kalimat atomik.",
+            "nextId": "t10",
+            "insight": "Cabang bisa tertutup jauh sebelum itu, bahkan oleh $\\mathbb{T}\\,\\forall x\\,D(x)$ dan $\\mathbb{F}\\,\\forall x\\,D(x)$ tanpa mengupas apa pun. Sebaliknya, cabang yang semua kuantornya sudah dikupas bisa tetap terbuka."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Kezia menemukan $\\mathbb{T}\\,D(a)$ dan $\\mathbb{F}\\,D(b)$ di satu cabang. Haruskah cabang itu diikat mati?",
+        "choices": [
+          {
+            "label": "Belum. Kalimatnya tidak persis sama, dan ada struktur tempat $a$ dan $b$ menunjuk dua benda berbeda, yang satu di $D$ dan yang lain tidak.",
+            "nextId": "t11",
+            "insight": "Tepat. Penutupan cabang memeriksa bentuk huruf demi huruf. Dua nama yang berbeda boleh menunjuk dua benda yang berbeda."
+          },
+          {
+            "label": "Ya, karena predikatnya sama, dan $D$ tidak bisa benar sekaligus salah.",
+            "nextId": "t11",
+            "insight": "Yang benar dan salah di sini adalah dua kalimat berbeda: $D(a)$ dan $D(b)$. Di struktur dengan $a^{\\mathfrak{M}} \\in D^{\\mathfrak{M}}$ dan $b^{\\mathfrak{M}} \\notin D^{\\mathfrak{M}}$, keduanya terpenuhi bersama."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Untuk menunjukkan bahwa sebuah kalimat $\\varphi$ benar di setiap struktur, asumsi apa yang diletakkan di puncak tablo?",
+        "choices": [
+          {
+            "label": "Satu asumsi saja: $\\mathbb{F}\\varphi$. Bila tablonya tertutup, semua kemungkinan bagi $\\varphi$ untuk salah sudah disingkirkan.",
+            "nextId": "t12",
+            "insight": "Benar. Itulah tablo tertutup untuk $\\varphi$. Kita mengandaikan $\\varphi$ salah di suatu struktur, lalu menunjukkan bahwa andaian itu runtuh di setiap cabang."
+          },
+          {
+            "label": "Satu asumsi saja: $\\mathbb{T}\\varphi$. Bila semua cabang tertutup, $\\varphi$ benar.",
+            "nextId": "t12",
+            "insight": "Tablo tertutup dari $\\mathbb{T}\\varphi$ justru menunjukkan bahwa $\\varphi$ tak bisa benar di struktur mana pun. Untuk validitas, mulailah dari $\\mathbb{F}\\varphi$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Kezia membuka $\\mathbb{T}\\,\\exists x\\,B(x)$ menjadi $\\mathbb{T}\\,B(a)$, lalu membuka $\\mathbb{F}\\,\\forall x\\,B(x)$ menjadi $\\mathbb{F}\\,B(a)$ dengan nama yang sama, dan cabangnya tertutup. Mengapa Om Rudi menahan tangannya?",
+        "choices": [
+          {
+            "label": "Karena aturan $\\mathbb{F}{\\forall}$ menuntut konstanta yang belum muncul di cabang. Tanpa syarat itu, tablo bisa tertutup untuk $\\exists x\\,B(x) \\to \\forall x\\,B(x)$, padahal kalimat itu tidak valid.",
+            "nextId": "t13",
+            "insight": "Tepat. Ini pratinjau syarat variabel eigen dari bagian Aturan Kuantor. Struktur dengan satu ikan badut dan satu napoleon membuat kalimat Kezia salah."
+          },
+          {
+            "label": "Karena memakai nama yang sama dua kali hanya soal kerapian, tanpa akibat bagi hasilnya.",
+            "nextId": "t13",
+            "insight": "Akibatnya besar: tablo palsu yang tertutup untuk kalimat yang tidak valid. Syarat nama baru adalah yang menjaga agar tablo tertutup benar-benar berarti valid."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang bahan dan aturan main tablo orde pertama. Sebuah tablo adalah survei sistematis tentang semua cara sebuah kalimat bisa benar atau salah dalam suatu struktur. Bahannya formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ dengan $\\varphi$ sebuah kalimat, andaian “mungkin benar” dan “mungkin salah”. Yang ditandai harus kalimat, sebab formula berlubang tak punya nilai kebenaran tanpa penugasan, dan aturan kuantor menjaga agar setiap baris tetap kalimat dengan mengisi variabel dengan nama. Asumsi diletakkan di puncak pohon yang tumbuh ke bawah, dan setiap formula bertanda lain diperoleh dari formula bertanda mana saja di atasnya pada cabang yang sama, lewat dua aturan untuk setiap penghubung dan kuantor. Cabang tertutup bila memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ yang persis kembar, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$. Bila tablo berasumsi tunggal $\\mathbb{F}\\varphi$ tertutup, $\\varphi$ benar di setiap struktur, termasuk struktur yang tak pernah engkau lihat. Pergilah ke bagian berikutnya; di sana jepit-jepit itu diturunkan satu per satu."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Kezia · Dinding Lekuan",
+    "authorHandle": "@kezia_lekuan",
+    "authorBio": "Kelas sebelas di Manado, pulang ke Bunaken tiap akhir pekan. Keponakan pemandu selam Alung Banua. Suka sabak, simpul tali, dan kalimat yang benar di setiap terumbu.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Semalam pertama kali naik rakit survei om-ku di atas dinding Lekuan. Ternyata caranya nguji kalimat buat Batu Gerbang itu PERSIS tablo orde pertama di buku logikaku. Utas soal sabak emas, sabak nila, “dia” yang ditolak, dan simpul mati.",
+        "likes": "734",
+        "reposts": "168"
+      },
+      {
+        "index": 2,
+        "text": "1/ Tablo = survei SISTEMATIS semua cara sebuah kalimat bisa benar atau salah dalam suatu STRUKTUR. Bukan valuasi lagi kayak di bab proposisional. Dan bukan satu struktur doang. Robot Kak Nanda bisa motret Lekuan, tapi Batu Gerbang nanya soal SETIAP terumbu yang mungkin ada.",
+        "likes": "352",
+        "reposts": "61"
+      },
+      {
+        "index": 3,
+        "text": "2/ Bahannya formula bertanda: sabak emas = 𝕋φ (“mungkin benar”), sabak nila = 𝔽φ (“mungkin salah”). Tapi φ HARUS kalimat, nggak boleh ada variabel bebas. Aku nulis “dia dilindungi” dan langsung ditolak. Dia siapa?? 😅",
+        "formula": "\\mathbb{T}\\,\\forall x\\,D(x) \\;\\checkmark \\qquad \\mathbb{F}\\,D(a) \\;\\checkmark \\qquad \\mathbb{T}\\,D(x) \\;\\times",
+        "likes": "498",
+        "reposts": "97",
+        "reply": {
+          "handle": "@nanda_karang",
+          "displayName": "Nanda · Peneliti Terumbu",
+          "time": "4 jam",
+          "text": "Dan alasannya bukan cuma “aturan”. D(x) itu bisa benar buat satu ikan, salah buat ikan lain. Tandanya jadi nggak jelas maksudnya. Kalimat punya nilai kebenaran sendiri di tiap struktur."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Yang keren: waktu Om Rudi “membuka” sabak semua ikan dilindungi, dia nggak nulis “dia dilindungi”. Dia nulis NAMA: “si Tua dilindungi”. Aturan kuantor selalu ngisi variabel pakai term tertutup, jadi isi tablo tetap kalimat sampai bawah.",
+        "likes": "287",
+        "reposts": "44"
+      },
+      {
+        "index": 5,
+        "text": "4/ Simpul mati = cabang tertutup. Satu tali punya 𝕋φ dan 𝔽φ yang PERSIS kembar, atau 𝔽⊤, atau 𝕋⊥. Hati-hati: “si Tua dilindungi” emas + “si Kuning dilindungi” nila BUKAN kembar. Dua nama bisa dua ikan beda.",
+        "formula": "\\mathbb{T}\\,D(a), \\; \\mathbb{F}\\,D(a) \\Rightarrow \\otimes \\qquad \\mathbb{T}\\,D(a), \\; \\mathbb{F}\\,D(b) \\Rightarrow \\text{terbuka}",
+        "likes": "411",
+        "reposts": "83",
+        "reply": {
+          "handle": "@bayu.selam",
+          "displayName": "Bayu · Penyelam Muda Alung Banua",
+          "time": "3 jam",
+          "text": "Ini juga yang bikin aku salah ujian kemarin 🙃 nyocokin predikatnya doang, lupa nyocokin konstantanya."
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Tablo tertutup untuk φ = mulai dari SATU sabak nila 𝔽φ, terus semua tali berakhir simpul mati. Artinya nggak ada struktur mana pun tempat φ salah. φ valid. Contoh malam itu: “kalau semua ikan dilindungi, si Tua dilindungi”. Tiga langkah, mati.",
+        "formula": "\\mathbb{F}\\,(\\forall x\\,D(x) \\to D(a)), \\;\\; \\mathbb{T}\\,\\forall x\\,D(x), \\;\\; \\mathbb{F}\\,D(a), \\;\\; \\mathbb{T}\\,D(a), \\;\\; \\otimes",
+        "likes": "329",
+        "reposts": "58"
+      },
+      {
+        "index": 7,
+        "text": "6/ Lalu aku nyoba kalimatku sendiri: “kalau ada ikan badut, semua ikan ikan badut”. Aku pakai nama si Kuning DUA KALI dan talinya mati. Om Rudi nahan tanganku. Ikan yang “bukan ikan badut” itu harus dikasih nama BARU. Pakai nama baru, talinya tetap terbuka.",
+        "formula": "\\mathbb{T}\\,B(a), \\; \\mathbb{F}\\,B(a) \\;(\\text{palsu}) \\qquad \\mathbb{T}\\,B(a), \\; \\mathbb{F}\\,B(c) \\;(\\text{terbuka})",
+        "likes": "562",
+        "reposts": "124",
+        "reply": {
+          "handle": "@nanda_karang",
+          "displayName": "Nanda · Peneliti Terumbu",
+          "time": "2 jam",
+          "text": "Dan robotku nemu terumbunya: satu ikan badut di anemon, satu napoleon lewat. Ada ikan badut, tapi nggak semua ikan ikan badut. Kalimatmu salah di situ.",
+          "nestedReply": {
+            "handle": "@kezia_lekuan",
+            "displayName": "Kezia · Dinding Lekuan",
+            "time": "2 jam",
+            "text": "Gugur dengan jujur 🫡 Itu namanya syarat variabel eigen, nanti dibahas di bagian Aturan Kuantor."
+          }
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Ringkasnya: tanda cuma dua, yang ditandai harus kalimat, aturan boleh ngambil sabak mana aja di tali yang sama, simpul mati kalau ada kembar, dan semua tali mati dari 𝔽φ berarti φ benar di SETIAP struktur. Besok: belajar dua belas jepit satu per satu. 🪢",
+        "formula": "\\mathbb{F}\\varphi \\;\\leadsto\\; \\text{semua cabang } \\otimes \\;\\leadsto\\; \\vDash \\varphi",
+        "likes": "618",
+        "reposts": "139"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari rakit survei di atas dinding karang Lekuan.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Untuk tahu sesuatu benar di mana-mana, jangan datangi setiap tempat; telusurilah setiap cara ia bisa salah.",
+        "resonance": "Tablo menyurvei semua struktur sekaligus lewat aturan, bukan dengan memeriksa struktur satu per satu."
+      },
+      {
+        "number": "02",
+        "text": "Kata “dia” belum bisa benar, belum bisa salah.",
+        "resonance": "Formula bertanda memuat kalimat; $D(x)$ dengan variabel bebas tak punya nilai kebenaran tanpa penugasan."
+      },
+      {
+        "number": "03",
+        "text": "Andaian bukan pengakuan.",
+        "resonance": "$\\mathbb{F}\\varphi$ dibaca “$\\varphi$ mungkin salah dalam suatu struktur”: andaian yang diperiksa, bukan putusan."
+      },
+      {
+        "number": "04",
+        "text": "Saat membuka kata “semua”, sebutlah nama, jangan menyebut “dia”.",
+        "resonance": "Aturan $\\mathbb{T}{\\forall}$ mengganti variabel dengan term tertutup, sehingga hasilnya tetap kalimat."
+      },
+      {
+        "number": "05",
+        "text": "Yang belum kau kenal berhak atas nama yang baru.",
+        "resonance": "Aturan $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ menuntut konstanta yang belum muncul di cabang; tanpa itu, tablo palsu bisa tertutup."
+      },
+      {
+        "number": "06",
+        "text": "Dua nama tidak menjadi satu hanya karena kita berharap begitu.",
+        "resonance": "$\\mathbb{T}\\,D(a)$ dan $\\mathbb{F}\\,D(b)$ tidak menutup cabang; penutupan menuntut kalimat yang persis sama."
+      },
+      {
+        "number": "07",
+        "text": "Dunia yang membantah dirinya sendiri tak perlu dicari di peta mana pun.",
+        "resonance": "Cabang yang memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ tertutup: tak ada struktur yang cocok dengannya."
+      },
+      {
+        "number": "08",
+        "text": "Satu warna nila, semua tali terikat, dan kepastian menjangkau dunia yang tak pernah kau lihat.",
+        "resonance": "Tablo tertutup berasumsi tunggal $\\mathbb{F}\\varphi$ menunjukkan bahwa $\\varphi$ benar di setiap struktur."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Tali yang Turun ke Air Gelap",
+    "subtitle": "Catatan batin seorang pemandu selam tua di Bunaken, dari senja ketika peneliti dari Bitung menyalakan robotnya sampai tengah malam ketika tali keponakannya masih tergantung terbuka di atas dinding Lekuan",
+    "paragraphs": [
+      "Robot itu bagus, bentuknya pari, matanya kamera, dan anak dari Bitung itu bertanya kenapa tidak dilihat saja, dan aku ingat ayahku dulu menjawab pertanyaan yang sama kepadaku dengan menunjuk ke langit, jadi aku menunjuk ke langit, dan laut sedang tenang, bintang turun semua ke air, satu bintang satu terumbu, begitu kata para pemahat pertama, ada terumbu yang ikannya cuma satu dan ada yang tak habis-habis dan robot mana yang bisa sampai ke sana, tak ada, tapi tali bisa, sebab tali tidak berenang, tali berpikir, dan Kezia datang dengan tas sekolah masih di punggung seperti ibunya dulu, langsung menulis dia dilindungi, dia, dia siapa, empat puluh tahun aku memandu orang di dinding ini dan setiap penyelam baru selalu bilang dia, dia di sana, dia besar, dan aku selalu bertanya yang mana, sebab di laut kata dia bisa menunjuk ke seratus ikan sekaligus.",
+      "Kalimat pertama selesai sebelum talinya basah sampai lutut, semua atau tidak semua, nila jadi dua nila, nila jadi emas, kembar, dan anak itu berteriak sebelum aku buka mulut, matanya cepat seperti adikku waktu kecil, kuikat simpul mati yang diajarkan ayahku, simpul yang tak bisa lepas walau ditarik arus Lekuan yang paling kencang, lalu kalimat kedua, si Tua, napoleon itu sudah di celah yang sama sejak aku kecil dan kini bibirnya sudah tebal dan matanya sudah tua, kutulis namanya di sabak emas dan kubayangkan ia di setiap bintang, di setiap terumbu yang mungkin, kalau semua dilindungi ia pun dilindungi, di mana pun ia berenang, dan aku tersenyum karena ia tak tahu bahwa malam ini ia ikut menguji kalimat untuk batu.",
+      "Lalu kalimat anak itu sendiri, ada ikan badut berarti semua ikan badut, dan aku sudah tahu sebelum ia membuka sabak kedua bahwa ia akan memakai si Kuning dua kali, semua anak memakai nama yang sama dua kali pada malam pertama, aku juga, ayahku juga, dan kutahan tangannya pelan karena simpul yang bohong lebih berbahaya daripada tali yang terbuka, tali terbuka masih jujur, ia bilang aku belum selesai, tapi simpul bohong bilang selesai padahal tidak, dan anak dari Bitung memutar layar robotnya dan di sana ada ikan badut di anemon dan napoleon lewat, mungkin si Tua, mungkin bukan, dua nama bisa dua ikan, dan Kezia tertawa, dan kini sudah tengah malam dan talinya masih tergantung di sisi rakit, turun ke air gelap, terbuka, dan aku membiarkannya, besok ia akan menariknya sendiri, dan besok aku akan menurunkan dua belas jepit dari dinding tiang satu per satu, dimulai dari yang paling tua."
+    ]
+  },
+  "song": {
+    "title": "Simpul Mati di Lekuan",
+    "artist": "Kelompok Musik Bambu Alung Banua",
+    "album": "Almanak Tablo Orde Pertama · Lagu Pertama",
+    "tempo": "92 BPM · Irama musik bambu",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/aturan-dan-tablo-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Sabak emas, sabak nila,",
+          "Dijepit di tali dari rakit kita,",
+          "Bukan putusan, hanya bertanya,",
+          "Mungkinkah salah di terumbu mana."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Simpul mati, simpul mati di Lekuan,",
+          "Emas dan nila kembar berpasangan,",
+          "Terumbu yang membantah tak pernah ada,",
+          "Bintangnya padam, tenang saja."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Jangan kau tulis dia saja,",
+          "Sebut namanya, si Tua di karang,",
+          "Semua dan ada boleh dibawa,",
+          "Kalimat utuh baru terang."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Jika yang benar membelah tali,",
+          "Dua untai turun ke celah,",
+          "Raih sabak di puncak sekali lagi,",
+          "Asal di talimu, jangan berpindah."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ikan yang baru, nama yang baru,",
+          "Jangan si Kuning dipakai dua,",
+          "Satu nila di rakit, semua tali kaku,",
+          "Benar ia di bawah bintang semua."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Batu Gerbang dipahat malam ini,", "Tali demi tali sudah menjawab pasti."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan oleh kelompok musik bambu, ansambel tiup khas Minahasa yang alat-alatnya dibuat dari bambu: suling-suling kecil untuk melodi, dan tabung-tabung bambu besar untuk nada bas yang berdengung seperti tali ditarik arus. Bait-baitnya dinyanyikan bersahutan antara suara anak dan suara tua, seperti Kezia dan Om Rudi di rakit. Reff dinyanyikan bersama, dengan tabung bas yang berhenti tiba-tiba pada kata “mati”, seperti simpul yang dikencangkan. Isinya mengikuti naskah: formula bertanda sebagai andaian (bait 1), cabang tertutup dan kemungkinan yang disingkirkan (reff), mengapa yang ditandai harus kalimat (bait 2), aturan yang membelah dan aturan yang meraih ke atas pada cabang yang sama (bait 3), pratinjau syarat variabel eigen dan tablo tertutup untuk sebuah kalimat (bridge). Kata “kaku” di bridge menunjuk tali yang sudah diikat mati dan tak diturunkan lagi."
+  },
+  "guidedImagery": {
+    "title": "Menurunkan Tali ke Laut Bintang",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan naik ke rakit survei di atas dinding karang Bunaken, dan merasakan bagaimana sebuah kalimat diuji bukan di satu terumbu, melainkan di setiap terumbu yang mungkin ada.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Rakit di Tepi Biru",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di lantai bambu sebuah rakit kecil pada senja hari. Di bawahmu, air hijau keemasan di atas dataran karang berubah tiba-tiba menjadi biru kehitaman: di sinilah dinding karang Lekuan terjun ke kedalaman. Di seberang air, kerucut Manado Tua menggelap. Angin berhenti, dan laut mulai memantulkan bintang pertama.",
+        "sensoryCue": "Rasakan rakit bergoyang pelan di bawah kakimu, dan udara asin yang mendingin.",
+        "image": "/images/aturan-dan-tablo-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana memastikan sebuah kalimat benar di setiap struktur, tanpa memeriksa struktur satu per satu?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Sabak di Tanganmu",
+        "durationSeconds": 35,
+        "prompt": "Seseorang menyerahkan dua sabak kepadamu. Yang satu berbingkai emas, hangat seperti cahaya terakhir di puncak Manado Tua. Yang lain berbingkai nila, dalam seperti air di bawah rakit. Di permukaannya ada ruang untuk satu kalimat. Coba tulis kata “dia” di sana, dan rasakan bagaimana sabak itu menolak: kata itu tidak menunjuk siapa pun. Hapus, lalu tulis sebuah nama.",
+        "sensoryCue": "Andaian bisa digenggam ringan; tetapi ia harus bernama.",
+        "image": "/images/aturan-dan-tablo-orde-pertama/section-sabak.webp",
+        "conceptAnchor": "Formula bertanda $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$, dengan $\\varphi$ sebuah kalimat"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Tali yang Dipilin Dua",
+        "durationSeconds": 40,
+        "prompt": "Jepit sabak nila di ujung tali, lalu turunkan tali itu ke air. Ikuti ia dengan matamu, turun menyusuri dinding karang. Di satu lekuk, tali terurai menjadi dua untai, dan masing-masing masuk ke celah yang berbeda. Kamu tak perlu memilih. Kedua untai turun bersama, dan kamu bisa merasakan keduanya sekaligus di ujung jarimu.",
+        "sensoryCue": "Dua tarikan halus, satu di kiri dan satu di kanan, seperti dua pertanyaan yang ditanyakan bersamaan.",
+        "image": "/images/aturan-dan-tablo-orde-pertama/section-cabang.webp",
+        "conceptAnchor": "Pohon tablo tumbuh ke bawah; aturan bercabang membelah satu cabang menjadi dua"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Dua Sabak Kembar",
+        "durationSeconds": 40,
+        "prompt": "Di salah satu untai, kamu melihat dua sabak dengan tulisan yang persis sama, huruf demi huruf, tetapi yang satu emas dan yang lain nila. Tanganmu tahu apa yang harus dilakukan. Tarik tali sedikit, lalu ikat ujungnya dengan simpul mati yang rapat. Rasakan simpul itu mengencang. Tali ini tidak menggambarkan terumbu mana pun.",
+        "sensoryCue": "Simpul basah yang mengeras di antara jari-jarimu, lalu ketenangan.",
+        "image": "/images/aturan-dan-tablo-orde-pertama/section-simpul.webp",
+        "conceptAnchor": "Cabang tertutup: $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk kalimat yang persis sama"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Bintang yang Padam",
+        "durationSeconds": 40,
+        "prompt": "Tarik semua tali ke atas rakit. Setiap ujungnya berakhir dengan simpul mati. Lalu pandanglah laut di sekelilingmu. Bintang-bintang yang terpantul di air, setiap terumbu yang mungkin ada, yang dekat maupun yang tak terhingga jauhnya, tak satu pun yang cocok dengan sabak nila pertamamu. Kalimat itu tidak punya tempat untuk salah. Bernapaslah pelan, dan biarkan kepastian itu menetap.",
+        "sensoryCue": "Laut yang luas dan tenang, dan rasa yakin yang tidak membutuhkan perjalanan ke setiap bintang.",
+        "image": "/images/aturan-dan-tablo-orde-pertama/hero.webp",
+        "conceptAnchor": "Tablo tertutup berasumsi tunggal $\\mathbb{F}\\varphi$: $\\varphi$ benar di setiap struktur"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang aturan dan tablo orde pertama: dari apa itu tablo dan formula bertanda, mengapa yang ditandai harus kalimat, cara membaca $\\mathbb{T}\\,\\forall x\\,\\varphi(x)$ dan $\\mathbb{F}\\,\\forall x\\,\\varphi(x)$, asumsi, dua aturan untuk setiap penghubung dan kuantor, sampai cabang tertutup, tablo tertutup untuk sebuah kalimat, jebakan nama yang berbeda, dan mengapa tak ada tabel kebenaran di orde pertama.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu tablo orde pertama?",
+        "answer": "Sebuah tablo adalah survei sistematis tentang semua cara sebuah kalimat bisa benar atau salah dalam suatu struktur. Bentuknya pohon formula bertanda yang tumbuh ke bawah: asumsi di puncak, dan setiap formula bertanda lain diperoleh lewat aturan dari formula bertanda di atasnya pada cabang yang sama. Di orde pertama kalimatnya boleh memuat predikat, konstanta, fungsi, dan kuantor.",
+        "formula": "\\text{tablo} = \\text{pohon formula bertanda, asumsi di puncak}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa itu formula bertanda?",
+        "answer": "Pasangan yang terdiri atas sebuah nilai kebenaran dan sebuah kalimat, yaitu $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$. Tanda $\\mathbb{T}$ untuk benar dan $\\mathbb{F}$ untuk salah. Kalimat yang sama dengan tanda yang berbeda menghasilkan dua formula bertanda yang berbeda.",
+        "formula": "\\mathbb{T}\\varphi = \\langle \\mathbb{T}, \\varphi \\rangle, \\qquad \\mathbb{F}\\varphi = \\langle \\mathbb{F}, \\varphi \\rangle \\qquad (\\varphi \\text{ kalimat})"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa bedanya dengan tablo di Bab 11?",
+        "answer": "Kerangkanya sama: tanda, pohon, asumsi, cabang tertutup, dan tablo tertutup. Bedanya ada tiga. Yang disurvei adalah struktur, bukan valuasi. Yang ditandai adalah kalimat orde pertama, bukan formula proposisional. Dan karena kuantor bisa menjadi operator utama, ada empat aturan tambahan: $\\mathbb{T}{\\forall}$, $\\mathbb{F}{\\forall}$, $\\mathbb{T}{\\exists}$, $\\mathbb{F}{\\exists}$. Akibatnya, tablo tertutup untuk $\\varphi$ menunjukkan bahwa $\\varphi$ valid, bukan sekadar tautologi."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa yang ditandai harus kalimat, bukan sembarang formula?",
+        "answer": "Karena formula dengan variabel bebas, seperti $D(x)$, tidak punya nilai kebenaran di sebuah struktur tanpa penugasan variabel. Ia bisa terpenuhi bila $x$ menunjuk satu anggota domain dan tidak terpenuhi bila $x$ menunjuk anggota lain. Kalimat dipenuhi oleh semua penugasan atau tak satu pun, jadi $\\mathfrak{M} \\vDash \\varphi$ bermakna tanpa menyebut penugasan. Hanya untuk kalimat, bacaan “mungkin benar dalam suatu struktur” punya arti yang jelas.",
+        "formula": "\\mathbb{T}\\,D(a) \\;\\checkmark \\qquad \\mathbb{T}\\,D(x) \\;\\times"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa itu asumsi dalam tablo?",
+        "answer": "Asumsi adalah formula bertanda yang didaftar di paling atas pohon, satu di bawah yang lain, sebelum aturan apa pun diterapkan. Setiap formula bertanda lain di tablo harus diperoleh dari formula bertanda di atasnya lewat aturan inferensi. Di orde pertama setiap asumsi adalah kalimat bertanda."
+      },
+      {
+        "id": "faq-6",
+        "category": "Dasar",
+        "question": "Apa itu tablo tertutup untuk sebuah kalimat φ?",
+        "answer": "Tablo tertutup yang asumsinya hanya satu, yaitu $\\mathbb{F}\\varphi$. Bila tablo seperti itu ada, semua kemungkinan bagi $\\varphi$ untuk salah sudah disingkirkan, jadi $\\varphi$ benar di setiap struktur. Dengan kata lain, $\\varphi$ valid.",
+        "formula": "\\mathbb{F}\\varphi \\;\\leadsto\\; \\text{semua cabang } \\otimes \\;\\leadsto\\; \\vDash \\varphi"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\mathbb{T}\\,\\forall x\\,D(x)$ dan $\\mathbb{F}\\,\\forall x\\,D(x)$?",
+        "answer": "$\\mathbb{T}\\,\\forall x\\,D(x)$ dibaca “mungkin benar bahwa semua $x$ memenuhi $D$”: andaikan ada struktur yang membuat kalimat itu benar. $\\mathbb{F}\\,\\forall x\\,D(x)$ dibaca “mungkin salah bahwa semua $x$ memenuhi $D$”: andaikan ada struktur tempat tidak semua anggota domain memenuhi $D$. Tanda selalu berlaku untuk seluruh kalimat, termasuk kuantornya.",
+        "formula": "\\mathbb{F}\\,\\forall x\\,D(x)\\colon \\; \\text{“mungkin tidak semua memenuhi } D\\text{”}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti lambang ⊗ di ujung sebuah cabang?",
+        "answer": "Lambang $\\otimes$ menandai bahwa cabang itu tertutup: ia memuat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ untuk kalimat yang sama, atau $\\mathbb{F}\\top$, atau $\\mathbb{T}\\bot$. Cabang bertanda $\\otimes$ tidak perlu diteruskan, karena kemungkinan yang dilukiskannya sudah disingkirkan.",
+        "formula": "\\mathbb{T}\\,D(a), \\; \\mathbb{F}\\,D(a) \\;\\Rightarrow\\; \\otimes"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti catatan seperti “$\\mathbb{T}{\\forall}\\ 2$” di samping sebuah baris?",
+        "answer": "Catatan itu memberi tahu dari mana baris tersebut berasal: hasil aturan $\\mathbb{T}{\\forall}$ yang diterapkan pada formula bertanda di baris 2. Baris asumsi diberi catatan “asumsi”. Dengan catatan seperti ini, setiap orang bisa memeriksa tablo baris demi baris. Untuk aturan kuantor, sering kali juga disebutkan term yang dipakai, misalnya $t = a$."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathbb{F}\\,\\forall x\\,D(x)$ sama dengan $\\mathbb{T}\\,\\forall x\\,\\lnot D(x)$?",
+        "answer": "Tidak. $\\mathbb{F}\\,\\forall x\\,D(x)$ mengandaikan bahwa tidak semua anggota domain memenuhi $D$, artinya ada setidaknya satu yang tidak. $\\mathbb{T}\\,\\forall x\\,\\lnot D(x)$ mengandaikan bahwa tak satu pun memenuhi $D$. Yang kedua jauh lebih kuat. Secara arti, $\\mathbb{F}\\,\\forall x\\,D(x)$ sejalan dengan $\\mathbb{T}\\,\\exists x\\,\\lnot D(x)$, bukan dengan $\\mathbb{T}\\,\\forall x\\,\\lnot D(x)$.",
+        "formula": "\\mathbb{F}\\,\\forall x\\,D(x) \\;\\approx\\; \\mathbb{T}\\,\\exists x\\,\\lnot D(x) \\;\\neq\\; \\mathbb{T}\\,\\forall x\\,\\lnot D(x)"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Cabang saya memuat $\\mathbb{T}\\,D(a)$ dan $\\mathbb{F}\\,D(b)$. Apakah tertutup?",
+        "answer": "Tidak. Penutupan menuntut kalimat yang persis sama. Konstanta $a$ dan $b$ boleh menunjuk dua anggota domain yang berbeda, dan ada struktur dengan $a^{\\mathfrak{M}} \\in D^{\\mathfrak{M}}$ tetapi $b^{\\mathfrak{M}} \\notin D^{\\mathfrak{M}}$. Di struktur itu kedua andaian terpenuhi bersama, jadi cabangnya masih melukiskan sebuah kemungkinan.",
+        "formula": "\\mathbb{T}\\,D(a), \\; \\mathbb{F}\\,D(b) \\;\\Rightarrow\\; \\text{terbuka}"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah saya menerapkan aturan pada asumsi, padahal sudah ada banyak baris di bawahnya?",
+        "answer": "Boleh, dan sering kali harus. Naskah menegaskan bahwa aturan boleh diterapkan pada formula bertanda mana saja di cabang itu, dari akar sampai tempat aturan dipakai. Di orde pertama hal ini sangat sering: satu $\\mathbb{T}\\,\\forall x\\,\\varphi(x)$ di puncak bisa dipakai berulang untuk nama-nama yang muncul jauh di bawah. Yang tidak boleh hanyalah memakai formula bertanda dari cabang lain."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Kalau tablo berasumsi $\\mathbb{T}\\varphi$ tertutup, apakah $\\varphi$ valid?",
+        "answer": "Justru sebaliknya. Tablo tertutup dari $\\mathbb{T}\\varphi$ menunjukkan bahwa tak ada struktur yang membuat $\\varphi$ benar, artinya $\\varphi$ tak terpenuhkan. Untuk menunjukkan bahwa $\\varphi$ valid, asumsinya harus $\\mathbb{F}\\varphi$.",
+        "formula": "\\mathbb{T}\\varphi \\leadsto \\otimes: \\;\\varphi \\text{ tak terpenuhkan} \\qquad \\mathbb{F}\\varphi \\leadsto \\otimes: \\;\\varphi \\text{ valid}"
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah saya memakai nama yang sudah ada saat membuka $\\mathbb{T}\\,\\exists x\\,\\varphi(x)$?",
+        "answer": "Tidak. Ini pratinjau dari bagian Aturan Kuantor. Aturan $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ hanya boleh memakai konstanta yang belum muncul di mana pun pada cabang di atasnya. Sebaliknya, $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ boleh memakai term tertutup apa saja, termasuk yang sudah ada. Tanpa syarat nama baru, tablo bisa tertutup untuk $\\exists x\\,B(x) \\to \\forall x\\,B(x)$, padahal kalimat itu tidak valid.",
+        "formula": "\\mathbb{T}\\,\\exists x\\,\\varphi(x) \\;\\leadsto\\; \\mathbb{T}\\,\\varphi(a), \\;\\; a \\text{ baru di cabang}"
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa ceritanya memakai sabak dan tali susur?",
+        "answer": "Sabak selam adalah papan tulis kecil yang dibawa penyelam; di cerita, bingkainya dicat emas atau nila, cocok untuk formula bertanda: satu warna, satu kalimat. Tali susur yang turun dari rakit dan bisa diurai menjadi dua untai cocok untuk pohon yang tumbuh ke bawah, dan simpul mati di ujung tali cocok untuk cabang tertutup. Penolakan Om Rudi terhadap sabak “dia dilindungi” menggambarkan syarat bahwa yang ditandai harus kalimat."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Apa arti laut bintang dalam cerita?",
+        "answer": "Setiap bintang yang terpantul di laut adalah satu terumbu yang mungkin ada, yaitu satu struktur. Bintangnya tak terhitung, dan sebagian terumbunya berisi ikan tak berhingga banyaknya, seperti struktur yang domainnya tak berhingga. Tali susur tidak mendatangi bintang satu per satu; ia bekerja lewat aturan, dan bila semua tali mati, setiap bintang tempat kalimat itu bisa salah padam. Itulah arti “benar di setiap struktur”."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa tidak memakai tabel kebenaran saja seperti di logika proposisional?",
+        "answer": "Pengayaan di luar naskah. Tabel kebenaran berhasil di logika proposisional karena untuk $n$ variabel hanya ada $2^n$ valuasi yang relevan. Di orde pertama struktur yang harus dipertimbangkan tak terhingga banyaknya, dan domainnya boleh tak berhingga, jadi tak ada daftar yang bisa diperiksa habis. Church dan Turing (1936) bahkan menunjukkan bahwa tak ada prosedur mekanis yang selalu bisa memutuskan validitas orde pertama.",
+        "formula": "2^n \\text{ valuasi} \\quad\\text{vs}\\quad \\text{tak terhingga banyaknya struktur}"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah setiap kalimat valid punya tablo tertutup?",
+        "answer": "Ya, dan inilah teorema kelengkapan, yang dibuktikan di Bab 23. Arah sebaliknya, bahwa tablo tertutup hanya ada untuk kalimat yang valid, adalah kesehatan sistem tablo, yang dibuktikan di bagian Kesehatan bab ini. Yang tidak dijamin adalah cara menemukan tablo tertutup dalam waktu yang bisa ditentukan lebih dulu: untuk kalimat yang tidak valid, penyusunan tablo bisa tak pernah selesai."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bagaimana dengan kalimat yang memuat tanda identitas $=$?",
+        "answer": "Definisi di bagian ini tetap berlaku: kalimat dengan $=$ juga bisa ditandai, dan cabang tertutup dengan syarat yang sama. Tetapi untuk mengolah $=$ dengan benar dibutuhkan aturan tambahan, yang diberikan di bagian Tablo dengan Identitas, bersama bukti kesehatannya di bagian sesudahnya."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas di topik berikutnya?",
+        "answer": "Topik berikutnya, Aturan Penghubung, memberi aturan untuk empat penghubung, $\\mathbb{T}{\\lnot}$ sampai $\\mathbb{F}{\\to}$, dan aturan potong, kini diterapkan pada kalimat orde pertama. Sesudahnya, Aturan Kuantor memberi $\\mathbb{T}{\\forall}$, $\\mathbb{F}{\\forall}$, $\\mathbb{T}{\\exists}$, $\\mathbb{F}{\\exists}$ beserta syarat variabel eigen. Lalu definisi tablo dirumuskan dengan lengkap, dan kita mulai menyusun tablo untuk kalimat yang lebih menantang.",
+        "formula": "\\mathbb{T}{\\forall}, \\; \\mathbb{F}{\\forall}, \\; \\mathbb{T}{\\exists}, \\; \\mathbb{F}{\\exists}"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang aturan dan tablo, versi logika orde pertama: tablo sebagai survei sistematis atas cara sebuah kalimat bisa benar atau salah dalam suatu struktur, definisi formula bertanda yang isinya kalimat, bacaan intuitifnya, asumsi dan aturan inferensi, dua aturan untuk setiap operator utama, aturan yang membelah dan yang memanjangkan, kebolehan memakai formula bertanda mana saja di cabang yang sama, definisi cabang tertutup, tafsirannya sebagai kemungkinan yang disingkirkan, tablo tertutup, dan tablo tertutup untuk sebuah kalimat. Blok-blok bertanda catatan, contoh, pratinjau, dan pengayaan adalah tambahan untuk pembaca pemula; contoh-contohnya memakai aturan dari bagian Aturan Penghubung dan Aturan Kuantor, dan dinyatakan begitu.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Aturan dan Tablo",
+        "body": "Sebuah tablo adalah survei sistematis tentang cara-cara yang mungkin bagi sebuah kalimat untuk benar atau salah dalam suatu struktur. Bahan penyusun sebuah tablo adalah formula bertanda: kalimat ditambah sebuah “tanda” nilai kebenaran, yaitu $\\mathbb{T}$ atau $\\mathbb{F}$. Formula-formula bertanda ini disusun dalam sebuah pohon yang tumbuh ke bawah."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Formula Bertanda",
+        "body": "Sebuah formula bertanda adalah pasangan yang terdiri atas sebuah nilai kebenaran dan sebuah kalimat, yaitu salah satu dari: $\\mathbb{T}\\varphi$ atau $\\mathbb{F}\\varphi$.",
+        "formula": "\\mathbb{T}\\varphi \\quad \\text{atau} \\quad \\mathbb{F}\\varphi"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bacaan Intuitif",
+        "body": "Secara intuitif, kita bisa membaca $\\mathbb{T}\\varphi$ sebagai “$\\varphi$ mungkin benar” dan $\\mathbb{F}\\varphi$ sebagai “$\\varphi$ mungkin salah” (dalam suatu struktur)."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Asumsi dan Aturan Inferensi",
+        "body": "Setiap formula bertanda di dalam pohon adalah sebuah asumsi, dan asumsi didaftar di paling atas pohon, atau ia diperoleh dari sebuah formula bertanda di atasnya lewat salah satu dari sejumlah aturan inferensi. Ada dua aturan untuk setiap operator utama yang mungkin dari formula yang bersangkutan: satu untuk kasus tandanya $\\mathbb{T}$, dan satu untuk kasus tandanya $\\mathbb{F}$. Sebagian aturan membolehkan pohon bercabang, dan sebagian hanya menambahkan formula bertanda ke cabang. Sebuah aturan boleh (dan sering kali harus) diterapkan bukan pada formula bertanda yang tepat di atasnya, melainkan pada formula bertanda mana saja di cabang itu, dari akar sampai tempat aturan itu diterapkan."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Cabang Tertutup dan Tablo Tertutup",
+        "body": "Sebuah cabang tertutup bila ia memuat $\\mathbb{T}\\varphi$ sekaligus $\\mathbb{F}\\varphi$, atau memuat $\\mathbb{F}\\top$, atau memuat $\\mathbb{T}\\bot$. Sebuah tablo tertutup adalah tablo yang setiap cabangnya tertutup.",
+        "formula": "\\text{cabang tertutup} \\iff \\mathbb{T}\\varphi, \\mathbb{F}\\varphi \\text{ atau } \\mathbb{F}\\top \\text{ atau } \\mathbb{T}\\bot \\text{ ada di dalamnya}"
+      },
+      {
+        "kind": "explain",
+        "title": "Tafsiran Intuitif Cabang Tertutup",
+        "body": "Menurut tafsiran intuitifnya, setiap cabang melukiskan sebuah kemungkinan bersama, tetapi $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ tidak mungkin terjadi bersama, $\\bot$ tidak mungkin benar, dan $\\top$ tidak mungkin salah. Dengan kata lain, bila sebuah cabang tertutup, kemungkinan yang dilukiskannya sudah disingkirkan. Secara khusus, itu berarti sebuah tablo tertutup menyingkirkan semua kemungkinan untuk sekaligus membuat setiap asumsi berbentuk $\\mathbb{T}\\varphi$ benar dan setiap asumsi berbentuk $\\mathbb{F}\\varphi$ salah."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Tablo Tertutup untuk φ",
+        "body": "Sebuah tablo tertutup untuk $\\varphi$ adalah tablo tertutup dengan asumsi tunggal $\\mathbb{F}\\varphi$. Bila tablo tertutup seperti itu ada, semua kemungkinan bagi $\\varphi$ untuk salah sudah disingkirkan; artinya, $\\varphi$ pasti benar di setiap struktur.",
+        "formula": "\\mathbb{F}\\varphi \\;\\leadsto\\; \\text{semua cabang } \\otimes \\;\\leadsto\\; \\mathfrak{M} \\vDash \\varphi \\text{ untuk setiap } \\mathfrak{M}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kalimat, Bukan Formula Berlubang",
+        "body": "Naskah memakai kata kalimat: formula tanpa variabel bebas. Alasannya semantik. Sebuah formula seperti $D(x)$ hanya terpenuhi relatif terhadap penugasan $s$: $\\mathfrak{M} \\vDash D(x)\\,[s]$ bila $s(x) \\in D^{\\mathfrak{M}}$. Untuk satu penugasan ia terpenuhi, untuk yang lain tidak. Kalimat dipenuhi oleh semua penugasan atau oleh tak satu pun, sehingga $\\mathfrak{M} \\vDash \\varphi$ bermakna tanpa menyebut penugasan. Bacaan “$\\varphi$ mungkin benar dalam suatu struktur” hanya jelas bila $\\varphi$ kalimat.",
+        "formula": "\\mathbb{T}\\,\\forall x\\,D(x), \\; \\mathbb{F}\\,D(a) \\;\\checkmark \\qquad \\mathbb{T}\\,D(x), \\; \\mathbb{F}\\,\\exists y\\,R(x, y) \\;\\times"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Aturan Kuantor Menjaga Kalimat",
+        "body": "Pratinjau dari bagian Aturan Kuantor. Aturan $\\mathbb{T}{\\forall}$ dan $\\mathbb{F}{\\exists}$ mengganti variabel terikat dengan term tertutup $t$ apa saja; aturan $\\mathbb{F}{\\forall}$ dan $\\mathbb{T}{\\exists}$ menggantinya dengan konstanta $a$ yang belum muncul di cabang di atasnya. Karena yang dimasukkan selalu tertutup, hasil aturan kuantor dari sebuah kalimat selalu kalimat. Jadi bila semua asumsi kalimat, setiap formula bertanda di tablo juga kalimat.",
+        "formula": "\\frac{\\mathbb{T}\\,\\forall x\\,\\varphi(x)}{\\mathbb{T}\\,\\varphi(t)} \\qquad \\frac{\\mathbb{F}\\,\\forall x\\,\\varphi(x)}{\\mathbb{F}\\,\\varphi(a)} \\qquad \\frac{\\mathbb{T}\\,\\exists x\\,\\varphi(x)}{\\mathbb{T}\\,\\varphi(a)} \\qquad \\frac{\\mathbb{F}\\,\\exists x\\,\\varphi(x)}{\\mathbb{F}\\,\\varphi(t)}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tanda Bukan Penghubung",
+        "body": "Tanda $\\mathbb{T}$ dan $\\mathbb{F}$ dipasang sekali di depan seluruh kalimat. Ia bukan penghubung dan bukan kuantor, jadi tidak bisa muncul di dalam kalimat dan tidak bisa diikat kuantor. $\\mathbb{F}\\,\\forall x\\,D(x)$ dan $\\mathbb{T}\\,\\lnot\\exists x\\,D(x)$ sah; $\\forall x\\,\\mathbb{F}\\,D(x)$ dan $\\lnot\\mathbb{T}\\,D(a)$ bukan apa-apa.",
+        "formula": "\\mathbb{F}\\,\\forall x\\,D(x) \\;\\checkmark \\qquad \\forall x\\,\\mathbb{F}\\,D(x) \\;\\times"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Operator Utama di Orde Pertama",
+        "body": "Operator utama sebuah formula adalah operator yang terakhir dipakai ketika formula itu dibangun. Di orde pertama ia bisa berupa penghubung atau kuantor: pada $\\forall x\\,D(x) \\to D(a)$ operator utamanya $\\to$, pada $\\forall x\\,(D(x) \\to B(x))$ operator utamanya $\\forall$. Jadi aturan tablo orde pertama terdiri atas delapan aturan penghubung dan empat aturan kuantor. Kalimat atomik, $\\bot$, dan $\\top$ tidak punya operator utama dan tidak dikupas.",
+        "formula": "\\star \\in \\{\\lnot, \\land, \\lor, \\to, \\forall, \\exists\\}: \\;\\; \\mathbb{T}{\\star}, \\; \\mathbb{F}{\\star}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kembar Harus Persis",
+        "body": "Syarat $\\mathbb{T}\\varphi$ dan $\\mathbb{F}\\varphi$ menuntut kalimat yang sama sebagai untaian simbol. $\\mathbb{T}\\,D(a)$ dan $\\mathbb{F}\\,D(b)$ tidak menutup cabang, karena $a$ dan $b$ bisa menunjuk benda berbeda. $\\mathbb{T}\\,\\forall x\\,D(x)$ dan $\\mathbb{F}\\,\\forall y\\,D(y)$ juga belum menutup cabang secara langsung, walaupun $\\mathbb{F}{\\forall}$ lalu $\\mathbb{T}{\\forall}$ dengan konstanta baru yang sama akan menutupnya.",
+        "formula": "\\mathbb{T}\\,D(a), \\mathbb{F}\\,D(a) \\Rightarrow \\otimes \\qquad \\mathbb{T}\\,D(a), \\mathbb{F}\\,D(b) \\Rightarrow \\text{terbuka}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Tertutup Tanpa Menyentuh Kuantor",
+        "body": "Memakai aturan $\\mathbb{F}{\\lor}$ dan $\\mathbb{F}{\\lnot}$ dari bagian berikutnya. Dari $\\mathbb{F}\\,(\\forall x\\,D(x) \\lor \\lnot\\forall x\\,D(x))$, aturan $\\mathbb{F}{\\lor}$ memberi $\\mathbb{F}\\,\\forall x\\,D(x)$ dan $\\mathbb{F}\\,\\lnot\\forall x\\,D(x)$, lalu $\\mathbb{F}{\\lnot}$ memberi $\\mathbb{T}\\,\\forall x\\,D(x)$. Cabang tertutup oleh baris 2 dan 4. Kalimat berkuantor diperlakukan sebagai satu kesatuan.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(\\forall x\\,D(x) \\lor \\lnot\\forall x\\,D(x)) & \\text{asumsi} \\\\ 2. & \\mathbb{F}\\,\\forall x\\,D(x) & \\mathbb{F}{\\lor}\\ 1 \\\\ 3. & \\mathbb{F}\\,\\lnot\\forall x\\,D(x) & \\mathbb{F}{\\lor}\\ 1 \\\\ 4. & \\mathbb{T}\\,\\forall x\\,D(x) & \\mathbb{F}{\\lnot}\\ 3 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Satu Langkah Kuantor",
+        "body": "Memakai aturan $\\mathbb{F}{\\to}$ dan $\\mathbb{T}{\\forall}$ dari dua bagian berikutnya. Dari $\\mathbb{F}\\,(\\forall x\\,D(x) \\to D(a))$, aturan $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}\\,\\forall x\\,D(x)$ dan $\\mathbb{F}\\,D(a)$. Aturan $\\mathbb{T}{\\forall}$ dengan term $a$ memberi $\\mathbb{T}\\,D(a)$. Cabang tertutup: $\\forall x\\,D(x) \\to D(a)$ benar di setiap struktur.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(\\forall x\\,D(x) \\to D(a)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\forall x\\,D(x) & \\mathbb{F}{\\to}\\ 1 \\\\ 3. & \\mathbb{F}\\,D(a) & \\mathbb{F}{\\to}\\ 1 \\\\ 4. & \\mathbb{T}\\,D(a) & \\mathbb{T}{\\forall}\\ 2 \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Dua Cabang, Keduanya Tertutup",
+        "body": "Memakai aturan bercabang $\\mathbb{T}{\\to}$. Asumsinya $\\mathbb{T}\\,(\\forall x\\,B(x) \\to \\exists y\\,A(y))$, $\\mathbb{T}\\,\\forall x\\,B(x)$, dan $\\mathbb{F}\\,\\exists y\\,A(y)$. Aturan $\\mathbb{T}{\\to}$ pada baris 1 membelah pohon: $\\mathbb{F}\\,\\forall x\\,B(x)$ di kiri, tertutup oleh baris 2; $\\mathbb{T}\\,\\exists y\\,A(y)$ di kanan, tertutup oleh baris 3. Tablo tertutup: tak ada struktur yang memenuhi ketiga asumsi bersama.",
+        "formula": "\\begin{array}{c} 1.\\ \\mathbb{T}\\,(\\forall x\\,B(x) \\to \\exists y\\,A(y)) \\\\ 2.\\ \\mathbb{T}\\,\\forall x\\,B(x) \\\\ 3.\\ \\mathbb{F}\\,\\exists y\\,A(y) \\\\ \\swarrow \\qquad \\searrow \\\\ \\begin{array}{cc} \\mathbb{F}\\,\\forall x\\,B(x) & \\mathbb{T}\\,\\exists y\\,A(y) \\\\ \\otimes & \\otimes \\end{array} \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pratinjau: Tablo Palsu Tanpa Syarat Variabel Eigen",
+        "body": "Contoh dari bagian Aturan Kuantor. Aturan $\\mathbb{T}{\\exists}$ dan $\\mathbb{F}{\\forall}$ menuntut konstanta yang tidak muncul di mana pun pada cabang di atasnya. Tanpa syarat itu, tablo berikut akan tertutup untuk $\\exists x\\,B(x) \\to \\forall x\\,B(x)$: baris 4 memakai $a$ untuk $\\mathbb{T}{\\exists}$, lalu baris 5 memakai $a$ lagi untuk $\\mathbb{F}{\\forall}$. Padahal kalimat itu tidak valid: di struktur dengan domain dua benda yang hanya satu di antaranya memenuhi $B$, antesedennya benar dan konsekuennya salah.",
+        "formula": "\\begin{array}{rll} 1. & \\mathbb{F}\\,(\\exists x\\,B(x) \\to \\forall x\\,B(x)) & \\text{asumsi} \\\\ 2. & \\mathbb{T}\\,\\exists x\\,B(x) & \\mathbb{F}{\\to}\\ 1 \\\\ 3. & \\mathbb{F}\\,\\forall x\\,B(x) & \\mathbb{F}{\\to}\\ 1 \\\\ 4. & \\mathbb{T}\\,B(a) & \\mathbb{T}{\\exists}\\ 2 \\\\ 5. & \\mathbb{F}\\,B(a) & \\mathbb{F}{\\forall}\\ 3 \\;(\\text{tidak sah}) \\\\ & \\otimes & \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Mengapa Tak Ada Tabel Kebenaran",
+        "body": "Di logika proposisional, nilai sebuah formula hanya bergantung pada variabel proposisinya, jadi $2^n$ baris tabel kebenaran sudah cukup. Di orde pertama struktur yang harus dipertimbangkan tak terhingga banyaknya, dan domainnya boleh tak berhingga. Tablo menggantikan penjelajahan mustahil itu dengan pohon berhingga. Church dan Turing (1936) menunjukkan bahwa validitas orde pertama tidak dapat diputuskan secara mekanis; karena itu, penyusunan tablo untuk kalimat yang tidak valid bisa tak pernah selesai."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Kesehatan dan Kelengkapan",
+        "body": "Naskah menyimpulkan, berdasarkan tafsiran intuitif, bahwa tablo tertutup untuk $\\varphi$ berarti $\\varphi$ benar di setiap struktur. Bagian Kesehatan di bab ini membuktikannya: setiap aturan mempertahankan keterpenuhan, dan syarat variabel eigen menjamin bahwa tafsiran konstanta baru bisa dipilih bebas. Arah sebaliknya, bahwa setiap kalimat valid punya tablo tertutup, adalah teorema kelengkapan di Bab 23.",
+        "formula": "\\text{tablo tertutup untuk } \\varphi \\;\\Longleftrightarrow\\; \\vDash \\varphi \\qquad (\\Rightarrow \\text{ kesehatan}, \\;\\Leftarrow \\text{ kelengkapan})"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Mengenali Formula Bertanda",
+        "body": "Mana yang formula bertanda? (a) $\\mathbb{T}\\,\\forall x\\,D(x)$; (b) $\\mathbb{F}\\,D(x)$; (c) $\\forall x\\,\\mathbb{T}\\,D(x)$; (d) $\\mathbb{F}\\,\\exists y\\,R(a, y)$. Jawaban: (a) dan (d). (b) memuat variabel bebas; (c) menaruh tanda di bawah kuantor."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Cabang Mana yang Tertutup",
+        "body": "(a) $\\mathbb{T}\\,D(a), \\mathbb{F}\\,D(b)$; (b) $\\mathbb{T}\\,\\exists x\\,D(x), \\mathbb{F}\\,\\exists x\\,D(x)$; (c) $\\mathbb{T}\\,\\bot$; (d) $\\mathbb{T}\\,\\forall x\\,D(x), \\mathbb{F}\\,D(a)$. Jawaban: (b) dan (c). Cabang (a) terbuka; cabang (d) belum tertutup, tetapi akan tertutup setelah $\\mathbb{T}{\\forall}$ dengan term $a$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Memilih Asumsi",
+        "body": "Untuk menunjukkan bahwa $D(a) \\to \\exists x\\,D(x)$ valid, asumsi apa yang dipakai, dan bagaimana tablonya tertutup? Jawaban: asumsi tunggal $\\mathbb{F}\\,(D(a) \\to \\exists x\\,D(x))$. Aturan $\\mathbb{F}{\\to}$ memberi $\\mathbb{T}\\,D(a)$ dan $\\mathbb{F}\\,\\exists x\\,D(x)$; aturan $\\mathbb{F}{\\exists}$ dengan term $a$ memberi $\\mathbb{F}\\,D(a)$. Cabang tertutup.",
+        "formula": "\\mathbb{F}\\,(D(a) \\to \\exists x\\,D(x)), \\; \\mathbb{T}\\,D(a), \\; \\mathbb{F}\\,\\exists x\\,D(x), \\; \\mathbb{F}\\,D(a), \\; \\otimes"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Terbuka atau Tertutup",
+        "body": "Sebuah tablo berasumsi tunggal $\\mathbb{F}\\varphi$ punya tiga cabang: dua tertutup, satu terbuka dan tak bisa dikupas lagi. Apakah tablo itu menunjukkan bahwa $\\varphi$ valid? Jawaban: tidak. Tablo tertutup bila setiap cabangnya tertutup. Cabang terbuka yang tuntas justru menunjuk struktur tempat $\\varphi$ salah, seperti yang akan dibuktikan dalam teorema kelengkapan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Survei Malam di Bunaken",
+        "body": "Om Rudi menguji tiga titipan untuk Batu Gerbang. Pertama, $\\mathbb{F}\\,(\\forall x\\,D(x) \\lor \\lnot\\forall x\\,D(x))$: satu tali, tertutup tanpa mengupas kuantor. Kedua, $\\mathbb{F}\\,(\\forall x\\,D(x) \\to D(a))$ dengan $a$ untuk si Tua: satu tali, tertutup setelah $\\mathbb{T}{\\forall}$ dengan term $a$. Ketiga, tiga asumsi tentang ikan badut dan anemon: dua tali, keduanya tertutup. Kalimat Kezia, $\\exists x\\,B(x) \\to \\forall x\\,B(x)$, hanya tampak tertutup karena nama si Kuning dipakai dua kali; dengan nama baru untuk $\\mathbb{F}{\\forall}$, talinya tetap terbuka, dan robot Kak Nanda menemukan struktur tempat kalimat itu salah.",
+        "formula": "D(x): x \\text{ dilindungi}; \\quad B(x): x \\text{ ikan badut}; \\quad A(y): y \\text{ anemon}; \\quad a: \\text{si Tua}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Rules and \\usetoken{P}{tableau}}\n\n!!^a{tableau} is a systematic survey of the possible ways\n!!a{sentence} can be true or false in \\iftag{FOL}{!!a{structure}}{!!a{valuation}}. The building\nblocks of a tableau are !!{signed formula}s: !!{sentence}s plus a\ntruth value ``sign,'' either $\\True$ or~$\\False$. These signed\n!!{formula}s are arranged in a (downward growing) tree.\n\n\\begin{defn}\n  A \\emph{!!{signed formula}} is a pair consisting of a truth value\n  and !!a{sentence}, i.e., either:\n  \\[\n  \\sFmla{\\True}{!A} \\text{ or } \\sFmla{\\False}{!A}.\n  \\]\n\\end{defn}\n\nIntuitively, we might read $\\sFmla{\\True}{!A}$ as ``$!A$ might be\ntrue'' and $\\sFmla{\\False}{!A}$ as ``$!A$ might be false'' (in some\n\\iftag{FOL}{!!{structure}}{!!{valuation}}).\n\nEach !!{signed formula} in the tree is either an \\emph{assumption}\n(which are listed at the very top of the tree), or it is obtained from\n!!a{signed formula} above it by one of a number of rules of\ninference. There are two rules for each possible !!{main operator} of\nthe preceding !!{formula}, one for the case where the sign is~$\\True$,\nand one for the case where the sign is~$\\False$. Some rules allow the\ntree to branch, and some only add !!{signed formula}s to the branch.\nA rule may be (and often must be) applied not to the immediately\npreceding !!{signed formula}, but to any !!{signed formula} in the\nbranch from the root to the place the rule is applied.\n\nA branch is \\emph{closed} when it contains both $\\sFmla{\\True}{!A}$\nand $\\sFmla{\\False}{!A}$\\iftag{prvTrue}{, or contains\n$\\sFmla{\\False}{\\ltrue}$}{}\\iftag{prvFalse}{, or contains\n$\\sFmla{\\True}{\\lfalse}$}{}. A closed !!{tableau} is one where every branch\nis closed.  Under the intuitive interpretation, any branch describes a\njoint possibility, but $\\sFmla{\\True}{!A}$ and $\\sFmla{\\False}{!A}$\nare not jointly possible\\iftag{prvFalse}{, and $\\lfalse$ cannot be\ntrue}{}\\iftag{prvTrue}{, and $\\ltrue$ cannot be false}{}. In other words, if a branch is closed, the\npossibility it describes has been ruled out. In particular, that means\nthat a closed !!{tableau} rules out all possibilities of simultaneously\nmaking every assumption of the form $\\sFmla{\\True}{!A}$ true and every\nassumption of the form~$\\sFmla{\\False}{!A}$ false.\n\nA closed !!{tableau} \\emph{for $!A$} is a closed !!{tableau} with\nsole assumption~$\\sFmla{\\False}{!A}$. If such a closed !!{tableau} exists, all\npossibilities for~$!A$ being false have been ruled out; i.e., $!A$\nmust be true in every \\iftag{FOL}{!!{structure}}{!!{valuation}}.",
+    "sourceExcerpts": [
+      {
+        "heading": "What a Tableau Is",
+        "text": "A tableau is a systematic survey of the possible ways a sentence can be true or false in a structure. Its building blocks are signed formulas, sentences plus a truth value sign, arranged in a downward-growing tree."
+      },
+      {
+        "heading": "Signed Formulas",
+        "text": "A signed formula is a pair of a truth value and a sentence, either $\\mathbb{T}\\varphi$ or $\\mathbb{F}\\varphi$; intuitively, “$\\varphi$ might be true” or “$\\varphi$ might be false” in some structure.",
+        "formula": "\\mathbb{T}\\varphi \\quad \\text{or} \\quad \\mathbb{F}\\varphi"
+      },
+      {
+        "heading": "Assumptions and Rules",
+        "text": "Each signed formula is either an assumption, listed at the top, or obtained from a signed formula above it on the same branch by a rule. There are two rules for each possible main operator, one per sign; some rules branch, some only extend the branch."
+      },
+      {
+        "heading": "Closed Branches and Closed Tableaux",
+        "text": "A branch is closed when it contains both $\\mathbb{T}\\varphi$ and $\\mathbb{F}\\varphi$, or $\\mathbb{F}\\top$, or $\\mathbb{T}\\bot$. A closed tableau, in which every branch is closed, rules out every way of making all $\\mathbb{T}$-assumptions true and all $\\mathbb{F}$-assumptions false at once.",
+        "formula": "\\mathbb{T}\\varphi, \\mathbb{F}\\varphi \\;\\Rightarrow\\; \\otimes"
+      },
+      {
+        "heading": "A Closed Tableau for a Sentence",
+        "text": "A closed tableau for $\\varphi$ is one whose sole assumption is $\\mathbb{F}\\varphi$. If it exists, all possibilities for $\\varphi$ being false are ruled out: $\\varphi$ is true in every structure.",
+        "formula": "\\mathbb{F}\\varphi \\;\\leadsto\\; \\otimes \\;\\leadsto\\; \\vDash \\varphi"
+      }
+    ]
+  }
+}

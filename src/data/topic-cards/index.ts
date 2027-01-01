@@ -1,4 +1,5 @@
 import { PROPOSITION_TOPIC_CARDS } from "./proposition-topic-cards";
+import { FIRST_ORDER_TOPIC_CARDS } from "./first-order-topic-cards";
 import type { TopicCards } from "./topic-card-types";
 import ekstensionalitas from "./ekstensionalitas.json";
 import himpunanBagian from "./himpunan-bagian.json";
@@ -85,6 +86,7 @@ const TOPIC_CARDS: Record<string, TopicCards> = {
   "bukti-dedekind": buktiDedekind,
   "bukti-schroder-bernstein": buktiSchroderBernstein,
   "gelanggang-dan-medan": gelanggangDanMedan,
+  ...FIRST_ORDER_TOPIC_CARDS,
 };
 
 export type { TopicCard, TopicCards } from "./topic-card-types";

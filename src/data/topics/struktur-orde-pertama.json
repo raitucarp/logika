@@ -1,0 +1,1489 @@
+{
+  "sectionId": "fol-sem-str",
+  "slug": "struktur-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "semantik-orde-pertama",
+  "title": "Kotak Wayang untuk Naskah Kosong",
+  "originalTitle": "Structures for First-order Languages",
+  "texPath": "content/first-order-logic/syntax-and-semantics/structures.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/syntax-and-semantics/structures.tex",
+  "concepts": [
+    {
+      "id": "st-uninterpreted",
+      "kind": "Penjelasan",
+      "label": "Bahasa yang Belum Bermakna",
+      "formula": "\\mathcal{L} = \\{a, b, B, H, f\\} \\qquad \\text{simbol tanpa arti tertentu}",
+      "summary": "Bahasa orde pertama, dengan sendirinya, belum ditafsirkan. Simbol konstanta, simbol fungsi, dan simbol predikatnya tidak membawa arti tertentu. Simbol $a$ tidak otomatis menunjuk siapa pun, dan simbol $H$ tidak otomatis berarti apa pun. Arti baru datang ketika kita menetapkan sebuah struktur.",
+      "connectionNote": "Naskah kosong dari panitia festival hanya berisi nama peran seperti Sang Utusan dan kata kerja seperti menghormat kepada. Belum ada wayang yang memerankannya."
+    },
+    {
+      "id": "st-what",
+      "kind": "Penjelasan",
+      "label": "Apa yang Ditetapkan Sebuah Struktur",
+      "summary": "Sebuah struktur menetapkan domain, yaitu kumpulan benda yang ditunjuk oleh simbol konstanta, yang diolah oleh simbol fungsi, dan yang dijelajahi oleh kuantor. Selain itu ia menetapkan simbol konstanta mana menunjuk benda mana, bagaimana setiap simbol fungsi memetakan benda ke benda, dan benda-benda mana yang dikenai setiap simbol predikat.",
+      "connectionNote": "Mbah Harjo memilih wayang mana yang masuk kotak pentas, Lintang menempelkan nama peran pada wayang, dan Mas Danang menuliskan siapa menghormat kepada siapa."
+    },
+    {
+      "id": "st-names",
+      "kind": "Penjelasan",
+      "label": "Struktur, Interpretasi, Model",
+      "summary": "Benda yang sama disebut dengan banyak nama dalam pustaka logika: struktur, interpretasi, atau model. Naskah Open Logic memakai kata struktur. Di topik-topik berikutnya kata model akan sering muncul untuk struktur yang membuat kalimat-kalimat tertentu benar.",
+      "connectionNote": "Orang Kepuhsari menyebutnya pemeranan, panitia menyebutnya tafsiran sanggar, dan Mas Danang menyebutnya panggung. Isinya sama."
+    },
+    {
+      "id": "st-basis",
+      "kind": "Penjelasan",
+      "label": "Pijakan Gagasan Semantik",
+      "formula": "\\text{struktur} \\;\\leadsto\\; \\text{konsekuensi, validitas, keterpenuhan}",
+      "summary": "Struktur adalah pijakan semua gagasan semantik dalam logika orde pertama: konsekuensi semantik, validitas, dan keterpenuhan. Sebuah kalimat valid bila benar di setiap struktur, dan sebuah himpunan kalimat terpenuhkan bila ada struktur yang membuat semuanya benar. Arti benar di sebuah struktur dirumuskan dua topik lagi.",
+      "connectionNote": "Juri festival tidak menilai apakah lakon itu bagus. Mereka hanya memeriksa apakah pemeranan setiap sanggar sah, karena hanya pemeranan yang sah yang bisa dinilai benar-salahnya."
+    },
+    {
+      "id": "st-from-valuation",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Dari Valuasi ke Struktur",
+      "formula": "\\mathfrak{v} \\colon \\{p_0, p_1, \\dots\\} \\to \\{\\mathbb{T}, \\mathbb{F}\\} \\qquad \\leadsto \\qquad \\mathfrak{M} = \\big(\\lvert \\mathfrak{M} \\rvert,\\; c^{\\mathfrak{M}},\\; R^{\\mathfrak{M}},\\; f^{\\mathfrak{M}}\\big)",
+      "summary": "Tautan ke Tahap Logika Proposisional, di luar naskah. Di sana sebuah valuasi cukup memberi setiap variabel proposisi nilai benar atau salah. Bahasa orde pertama lebih kaya: ia berbicara tentang benda, nama benda, cara mengolah benda, dan hubungan antarbenda. Karena itu penafsirnya juga harus lebih kaya: bukan sederet nilai kebenaran, melainkan sebuah dunia kecil lengkap dengan penghuninya.",
+      "connectionNote": "Dulu, di lomba logika sekolah, Lintang cukup mencentang benar atau salah untuk setiap kalimat. Naskah festival memintanya menyediakan sekotak wayang."
+    },
+    {
+      "id": "st-defn",
+      "kind": "Definisi",
+      "label": "Struktur",
+      "formula": "\\mathfrak{M}: \\quad \\lvert \\mathfrak{M} \\rvert \\neq \\emptyset, \\quad c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert, \\quad R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^{n}, \\quad f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^{n} \\to \\lvert \\mathfrak{M} \\rvert",
+      "summary": "Sebuah struktur $\\mathfrak{M}$ untuk bahasa orde pertama $\\mathcal{L}$ terdiri atas: (1) domain, sebuah himpunan tak kosong $\\lvert \\mathfrak{M} \\rvert$; (2) untuk setiap simbol konstanta $c$ dari $\\mathcal{L}$, sebuah anggota $c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert$; (3) untuk setiap simbol predikat $n$-tempat $R$ dari $\\mathcal{L}$ selain $=$, sebuah relasi $n$-tempat $R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n$; (4) untuk setiap simbol fungsi $n$-tempat $f$ dari $\\mathcal{L}$, sebuah fungsi $n$-tempat $f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert$.",
+      "connectionNote": "Kotak pentas yang tak kosong, satu wayang untuk setiap nama peran, daftar pasangan untuk setiap kata hubungan, dan aturan pamong yang selalu menunjuk wayang di kotak yang sama."
+    },
+    {
+      "id": "st-domain",
+      "kind": "Penjelasan",
+      "label": "Domain: Himpunan Tak Kosong",
+      "formula": "\\lvert \\mathfrak{M} \\rvert \\neq \\emptyset",
+      "summary": "Domain boleh himpunan apa saja: bilangan, orang, wayang, himpunan, berhingga atau tak hingga. Satu-satunya syarat adalah bahwa domain tidak kosong. Domain inilah yang dijelajahi kuantor: kata semua berarti semua anggota domain, dan kata ada berarti ada anggota domain.",
+      "connectionNote": "Kata Mbah Harjo, kelir tanpa wayang bukan pentas. Kotak pentas sanggar Kepuhsari berisi empat wayang: Arjuna, Bima, Semar, dan Petruk."
+    },
+    {
+      "id": "st-const",
+      "kind": "Penjelasan",
+      "label": "Setiap Simbol Konstanta Menunjuk Satu Anggota",
+      "formula": "c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert",
+      "summary": "Setiap simbol konstanta ditafsirkan sebagai tepat satu anggota domain. Dua simbol konstanta boleh menunjuk anggota yang sama, dan sebaliknya tidak setiap anggota domain harus punya nama. Yang dilarang hanya dua hal: konstanta yang tidak menunjuk apa pun, dan konstanta yang menunjuk sesuatu di luar domain.",
+      "connectionNote": "Sang Utusan diperankan Arjuna dan Sang Penjaga diperankan Bima. Semar dan Petruk tidak memerankan nama mana pun, dan itu boleh."
+    },
+    {
+      "id": "st-pred",
+      "kind": "Penjelasan",
+      "label": "Simbol Predikat Menjadi Relasi",
+      "formula": "R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^{n}, \\qquad H^{\\mathfrak{M}} = \\{\\langle \\text{Arjuna}, \\text{Semar} \\rangle, \\langle \\text{Bima}, \\text{Semar} \\rangle, \\dots\\}",
+      "summary": "Simbol predikat $n$-tempat ditafsirkan sebagai relasi $n$-tempat pada domain, yaitu himpunan $n$-tupel anggota domain, seperti di bab Relasi. Predikat satu tempat menjadi himpunan bagian domain, dan predikat dua tempat menjadi himpunan pasangan terurut. Pasangan yang termuat adalah pasangan yang dikenai predikat itu.",
+      "connectionNote": "Menghormat kepada ditafsirkan sebagai daftar pasangan yang ditulis Lintang di balik lembar sunggingan: Arjuna kepada Semar, Bima kepada Semar, Petruk kepada Semar, Arjuna kepada Bima."
+    },
+    {
+      "id": "st-func",
+      "kind": "Penjelasan",
+      "label": "Simbol Fungsi Menjadi Fungsi pada Domain",
+      "formula": "f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^{n} \\to \\lvert \\mathfrak{M} \\rvert",
+      "summary": "Simbol fungsi $n$-tempat ditafsirkan sebagai fungsi $n$-tempat pada domain: masukannya $n$ anggota domain, hasilnya satu anggota domain. Dua tuntutan tersembunyi di sini: fungsi itu harus memberi hasil untuk setiap masukan dari domain, dan hasilnya harus jatuh di dalam domain. Aturan yang pada suatu masukan tak punya hasil, atau hasilnya di luar domain, tidak sah sebagai tafsiran.",
+      "connectionNote": "Pamong Arjuna adalah Semar, tetapi siapa pamong Semar? Wayang yang biasa dianggap demikian tertinggal di rumah. Sanggar Kepuhsari memutuskan Semar menjadi pamong dirinya sendiri, supaya aturan pamong tetap jatuh di kotak."
+    },
+    {
+      "id": "st-eq",
+      "kind": "Penjelasan",
+      "label": "Identitas Tidak Ditafsirkan Ulang",
+      "formula": "t_1 = t_2 \\text{ benar} \\iff t_1 \\text{ dan } t_2 \\text{ menunjuk benda yang sama}",
+      "summary": "Definisi struktur menafsirkan setiap simbol predikat kecuali $=$. Simbol identitas adalah simbol logis: artinya tidak diserahkan kepada struktur, melainkan selalu kesamaan sungguhan, yaitu $t_1 = t_2$ benar tepat ketika keduanya menunjuk benda yang sama. Ketentuan itu dirumuskan dalam definisi keterpenuhan di topik berikutnya.",
+      "connectionNote": "Sanggar boleh menafsirkan menghormat kepada sesukanya, tetapi tak ada sanggar yang boleh menafsirkan sama dengan sebagai sesuatu selain wayang yang sama."
+    },
+    {
+      "id": "st-ex-la",
+      "kind": "Contoh",
+      "label": "Bahan Struktur untuk Bahasa Aritmetika",
+      "formula": "0^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert, \\quad {\\prime}^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert \\to \\lvert \\mathfrak{M} \\rvert, \\quad +^{\\mathfrak{M}}, \\times^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^2 \\to \\lvert \\mathfrak{M} \\rvert, \\quad <^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^2",
+      "summary": "Sebuah struktur $\\mathfrak{M}$ untuk bahasa aritmetika $\\mathcal{L}_A$ terdiri atas sebuah himpunan, satu anggotanya $0^{\\mathfrak{M}}$ sebagai tafsiran simbol konstanta $0$, sebuah fungsi satu tempat ${\\prime}^{\\mathfrak{M}}$, dua fungsi dua tempat $+^{\\mathfrak{M}}$ dan $\\times^{\\mathfrak{M}}$, dan sebuah relasi dua tempat $<^{\\mathfrak{M}}$.",
+      "connectionNote": "Naskah wayang bilangan Mas Danang memuat satu nama, satu aturan langkah, dua aturan gabung, dan satu kata hubungan."
+    },
+    {
+      "id": "st-ex-n",
+      "kind": "Contoh",
+      "label": "Model Standar Aritmetika",
+      "formula": "\\lvert \\mathfrak{N} \\rvert = \\mathbb{N}, \\;\\; 0^{\\mathfrak{N}} = 0, \\;\\; {\\prime}^{\\mathfrak{N}}(n) = n + 1, \\;\\; +^{\\mathfrak{N}}(n, m) = n + m, \\;\\; \\times^{\\mathfrak{N}}(n, m) = n \\cdot m, \\;\\; <^{\\mathfrak{N}} = \\{\\langle n, m \\rangle : n < m\\}",
+      "summary": "Struktur $\\mathfrak{N}$ untuk $\\mathcal{L}_A$ dengan domain $\\mathbb{N}$, $0^{\\mathfrak{N}} = 0$, ${\\prime}^{\\mathfrak{N}}(n) = n + 1$, $+^{\\mathfrak{N}}(n, m) = n + m$, $\\times^{\\mathfrak{N}}(n, m) = n \\cdot m$, dan $<^{\\mathfrak{N}} = \\{\\langle n, m \\rangle : n \\in \\mathbb{N}, m \\in \\mathbb{N}, n < m\\}$ disebut model standar aritmetika, karena ia menafsirkan simbol-simbol nonlogis $\\mathcal{L}_A$ persis seperti yang kita harapkan.",
+      "connectionNote": "Di kelir LED Mas Danang, nol diperankan nol, langkah berarti tambah satu, dan kurang dari berarti kurang dari. Pemeranan yang paling wajar."
+    },
+    {
+      "id": "st-ex-z",
+      "kind": "Contoh",
+      "label": "Domain Bilangan Bulat",
+      "formula": "\\lvert \\mathfrak{M} \\rvert = \\mathbb{Z}, \\quad {\\prime}^{\\mathfrak{M}}(z) = z + 1, \\quad \\dots",
+      "summary": "Ada banyak struktur lain untuk $\\mathcal{L}_A$. Misalnya domainnya himpunan bilangan bulat $\\mathbb{Z}$, bukan $\\mathbb{N}$, dan tafsiran $0$, ${\\prime}$, $+$, $\\times$, $<$ disesuaikan: nol, tambah satu, penjumlahan, perkalian, dan urutan kurang dari pada bilangan bulat. Semuanya fungsi dan relasi yang sah pada $\\mathbb{Z}$.",
+      "connectionNote": "Murid SD di pentas Mas Danang bertanya bagaimana dengan utang. Mas Danang menambah bilangan negatif ke panggungnya, dan naskah yang sama tetap bisa dipentaskan."
+    },
+    {
+      "id": "st-ex-nonnum",
+      "kind": "Contoh",
+      "label": "Suplemen: Aritmetika yang Diperankan Gareng dan Petruk",
+      "formula": "\\lvert \\mathfrak{G} \\rvert = \\{\\text{Gareng}, \\text{Petruk}\\}, \\quad 0^{\\mathfrak{G}} = \\text{Gareng}, \\quad {\\prime}^{\\mathfrak{G}}: \\text{Gareng} \\mapsto \\text{Petruk} \\mapsto \\text{Gareng}",
+      "summary": "Naskah menyatakan bahwa ada struktur untuk $\\mathcal{L}_A$ yang sama sekali tak berhubungan dengan bilangan. Contoh konkret di luar naskah: domain $\\{\\text{Gareng}, \\text{Petruk}\\}$, $0^{\\mathfrak{G}} = \\text{Gareng}$, ${\\prime}^{\\mathfrak{G}}$ menukar keduanya, $+^{\\mathfrak{G}}(x, y)$ bernilai Gareng bila $x = y$ dan Petruk bila tidak, $\\times^{\\mathfrak{G}}(x, y)$ bernilai Petruk hanya bila keduanya Petruk, dan $<^{\\mathfrak{G}} = \\{\\langle \\text{Gareng}, \\text{Petruk} \\rangle\\}$. Setiap syarat definisi terpenuhi, jadi ini struktur yang sah.",
+      "connectionNote": "Mas Danang mementaskan naskah bilangan dengan dua panakawan saja, dan anak-anak tertawa ketika nol ternyata Gareng."
+    },
+    {
+      "id": "st-ex-lz",
+      "kind": "Contoh",
+      "label": "Bahasa Teori Himpunan dengan Tafsiran Tak Lazim",
+      "formula": "\\in^{\\mathfrak{M}} = \\{\\langle x, y \\rangle : x \\text{ lebih tua dari } y\\} \\quad \\text{atau} \\quad \\in^{\\mathfrak{M}} = \\{\\langle n, m \\rangle : n \\geq m\\}",
+      "summary": "Struktur untuk bahasa teori himpunan $\\mathcal{L}_Z$ hanya memerlukan sebuah himpunan dan satu relasi dua tempat. Jadi, secara teknis, himpunan orang bersama relasi $x$ lebih tua dari $y$ bisa dipakai sebagai struktur untuk $\\mathcal{L}_Z$, begitu pula $\\mathbb{N}$ bersama relasi $n \\geq m$. Lambang $\\in$ tidak dipaksa berarti menjadi anggota.",
+      "connectionNote": "Mbah Harjo berkelakar bahwa lambang keanggotaan di buku Lintang bisa dibaca lebih tua dari, asalkan domainnya warga Kepuhsari."
+    },
+    {
+      "id": "st-ex-hf",
+      "kind": "Contoh",
+      "label": "Struktur Himpunan Berhingga Turun-temurun",
+      "formula": "\\lvert \\mathfrak{HF} \\rvert = \\emptyset \\cup \\wp(\\emptyset) \\cup \\wp(\\wp(\\emptyset)) \\cup \\wp(\\wp(\\wp(\\emptyset))) \\cup \\dots, \\qquad \\in^{\\mathfrak{HF}} = \\{\\langle x, y \\rangle : x, y \\in \\lvert \\mathfrak{HF} \\rvert,\\; x \\in y\\}",
+      "summary": "Struktur yang sangat menarik untuk $\\mathcal{L}_Z$ adalah $\\mathfrak{HF}$, struktur himpunan berhingga turun-temurun (hereditarily finite sets). Anggota domainnya sungguh-sungguh himpunan, yaitu $\\emptyset$, $\\{\\emptyset\\}$, $\\{\\{\\emptyset\\}\\}$, $\\{\\emptyset, \\{\\emptyset\\}\\}$, dan seterusnya, dan tafsiran $\\in$ sungguh-sungguh relasi menjadi anggota.",
+      "connectionNote": "Di gudang, Mbah Harjo menyimpan kotak kecil di dalam kotak di dalam kotak. Lintang membaca kotak kosong sebagai ∅, kotak yang berisi kotak kosong sebagai {∅}, dan seterusnya."
+    },
+    {
+      "id": "st-digress-empty",
+      "kind": "Penjelasan",
+      "label": "Domain Tak Kosong Membuat Satu Kalimat Valid",
+      "formula": "\\vDash \\exists x\\, (\\varphi(x) \\lor \\lnot \\varphi(x))",
+      "summary": "Ketentuan tentang apa yang dihitung sebagai struktur ikut menentukan logika kita. Karena domain tak boleh kosong, dengan tafsiran keterpenuhan kalimat berkuantor yang biasa, kalimat $\\exists x\\, (\\varphi(x) \\lor \\lnot \\varphi(x))$ valid, yaitu sebuah kebenaran logis: di setiap domain ada paling sedikit satu anggota, dan anggota itu memenuhi $\\varphi$ atau tidak.",
+      "connectionNote": "Kotak pentas yang mana pun pasti berisi paling sedikit satu wayang, dan wayang itu berani atau tidak berani."
+    },
+    {
+      "id": "st-digress-eg",
+      "kind": "Penjelasan",
+      "label": "Nama Bertuan dan Generalisasi Eksistensial",
+      "formula": "\\varphi(a) \\;\\therefore\\; \\exists x\\, \\varphi(x)",
+      "summary": "Ketentuan bahwa setiap simbol konstanta harus menunjuk sebuah benda di domain menjamin bahwa generalisasi eksistensial adalah pola inferensi yang sehat (sound), yaitu selalu menjaga kebenaran: dari $\\varphi(a)$ disimpulkan $\\exists x\\, \\varphi(x)$.",
+      "connectionNote": "Bila Sang Penjaga berani di pentas, berarti ada yang berani di pentas, sebab Sang Penjaga pasti diperankan wayang yang ada di kotak."
+    },
+    {
+      "id": "st-free-logic",
+      "kind": "Penjelasan",
+      "label": "Logika Bebas",
+      "formula": "\\varphi(a), \\;\\; \\exists x\\,(x = a) \\;\\therefore\\; \\exists x\\, \\varphi(x)",
+      "summary": "Bila nama boleh menunjuk sesuatu di luar domain, atau tidak menunjuk apa pun, kita sedang menuju logika bebas (free logic). Di sana generalisasi eksistensial memerlukan premis tambahan: dari $\\varphi(a)$ dan $\\exists x\\,(x = a)$, barulah disimpulkan $\\exists x\\, \\varphi(x)$.",
+      "connectionNote": "Bagas ingin naskahnya punya Sang Raja Langit, tokoh yang hanya disebut tanpa pernah tampil. Kalau begitu, kata Mas Danang, dari Sang Raja Langit berani kita belum boleh menyimpulkan ada yang berani."
+    },
+    {
+      "id": "st-latihan",
+      "kind": "Latihan",
+      "label": "Latihan: Sah sebagai Struktur atau Tidak?",
+      "formula": "\\lvert \\mathfrak{M} \\rvert = \\{1, 2, 3\\}, \\;\\; f^{\\mathfrak{M}}(n) = n + 1 \\;\\Longrightarrow\\; f^{\\mathfrak{M}}(3) = 4 \\notin \\lvert \\mathfrak{M} \\rvert",
+      "summary": "Latihan di luar naskah. Periksalah calon-calon struktur: domain $\\{1, 2, 3\\}$ dengan $f^{\\mathfrak{M}}(n) = n + 1$ gagal, karena $f^{\\mathfrak{M}}(3) = 4$ di luar domain; domain $\\{\\text{Semar}, \\text{Petruk}\\}$ dengan $a^{\\mathfrak{M}} = \\text{Bagong}$ gagal, karena konstanta menunjuk ke luar domain; domain kosong selalu gagal; dua konstanta yang menunjuk anggota yang sama tidak apa-apa.",
+      "connectionNote": "Juri festival memeriksa pemeranan setiap sanggar dengan pertanyaan yang sama persis."
+    },
+    {
+      "id": "st-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Nilai Term dan Keterpenuhan",
+      "formula": "\\mathfrak{M} \\;\\leadsto\\; \\mathrm{Val}^{\\mathfrak{M}}(t) \\;\\leadsto\\; \\mathfrak{M} \\vDash \\varphi\\,[s]",
+      "summary": "Struktur memberi arti pada simbol-simbol dasar. Topik berikutnya memakainya untuk menghitung nilai term tertutup, misalnya $f(f(a))$, dari dalam ke luar, dan memperkenalkan struktur terliput, yaitu struktur yang setiap anggotanya punya nama. Sesudah itu datang keterpenuhan: kapan sebuah formula benar di sebuah struktur.",
+      "connectionNote": "Begitu pemeranan sah, pertanyaan berikutnya adalah siapa pamong dari pamong Sang Utusan, dan apakah kalimat-kalimat di naskah benar di panggung Kepuhsari."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 16 · Topik 02",
+    "headline": "Satu Naskah, Banyak Panggung",
+    "subheadline": "Panitia festival mengirim naskah yang sama ke setiap sanggar di Wonogiri: dua nama peran, satu sifat, satu hubungan, satu aturan pamong, dan tak satu wayang pun. Di Kampung Wayang Kepuhsari, Lintang, kakeknya yang penatah, dan seorang dalang muda harus mengisi naskah kosong itu dengan wayang dari kotak mereka sendiri. Begitulah logika orde pertama memberi arti pada bahasanya: sebuah struktur menyediakan domain yang tak kosong, menunjuk satu penghuni untuk setiap nama, menyusun daftar pasangan untuk setiap predikat, dan menetapkan fungsi yang selalu mendarat di domain itu. Sesudah topik ini kamu bisa menyusun struktur sendiri untuk bahasa apa pun, memeriksa apakah sebuah calon struktur sah, dan menjelaskan mengapa satu bahasa punya banyak dunia.",
+    "heroImage": "/images/struktur-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Bahasa orde pertama belum bermakna",
+        "detail": "Simbol konstanta, simbol fungsi, dan simbol predikat tidak membawa arti tertentu. Artinya baru ada setelah kita menetapkan sebuah struktur."
+      },
+      {
+        "title": "Empat bahan sebuah struktur",
+        "detail": "Domain tak kosong $\\lvert \\mathfrak{M} \\rvert$, satu anggota $c^{\\mathfrak{M}}$ untuk setiap konstanta, relasi $R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n$ untuk setiap predikat, dan fungsi $f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert$ untuk setiap simbol fungsi."
+      },
+      {
+        "title": "Fungsi harus selalu mendarat di domain",
+        "detail": "Setiap masukan dari domain harus punya hasil, dan hasilnya harus anggota domain. Aturan yang macet atau melompat keluar domain bukan tafsiran yang sah."
+      },
+      {
+        "title": "Model standar aritmetika",
+        "detail": "$\\mathfrak{N}$ menafsirkan $0$, ${\\prime}$, $+$, $\\times$, $<$ persis seperti yang kita harapkan pada $\\mathbb{N}$. Tetapi bahasa yang sama juga punya struktur pada $\\mathbb{Z}$, bahkan struktur yang tak ada hubungannya dengan bilangan."
+      },
+      {
+        "title": "Satu lambang, banyak tafsiran",
+        "detail": "Lambang $\\in$ dari bahasa teori himpunan boleh ditafsirkan sebagai lebih tua dari pada warga kampung, sebagai $\\geq$ pada $\\mathbb{N}$, atau sebagai keanggotaan sungguhan pada struktur $\\mathfrak{HF}$."
+      },
+      {
+        "title": "Ketentuan struktur membentuk logika",
+        "detail": "Karena domain tak kosong, $\\exists x\\, (\\varphi(x) \\lor \\lnot \\varphi(x))$ valid. Karena setiap nama menunjuk penghuni domain, dari $\\varphi(a)$ boleh disimpulkan $\\exists x\\, \\varphi(x)$. Logika bebas melonggarkan ketentuan itu dan membayar dengan premis tambahan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Naskah Lomba yang Tak Menyebut Siapa-siapa",
+      "body": "Pernahkah kamu ikut lomba drama yang naskahnya sudah ditentukan panitia? Semua sekolah menerima naskah yang sama. Di dalamnya ada peran Ibu, peran Anak, dan peran Penjual, dengan dialog yang sudah tertulis. Tetapi naskah itu tidak menyebut siapa Ibu, siapa Anak, siapa Penjual. Di satu sekolah, Ibu diperankan ketua OSIS. Di sekolah lain, Ibu diperankan anak kelas tujuh yang paling pendek. Naskahnya satu, pentasnya puluhan.\nNaskah itu sendiri belum bercerita tentang siapa-siapa. Ia baru menjadi cerita tentang seseorang setelah sebuah sekolah memilih pemainnya. Dan ada aturan diam-diam yang dipatuhi semua sekolah: setiap peran harus dimainkan seseorang yang benar-benar naik panggung, dan panggungnya tidak boleh kosong.\nBahasa logika orde pertama persis seperti naskah lomba itu. Ia punya nama-nama, kata-kata hubungan, dan aturan-aturan, tetapi belum menunjuk benda apa pun. Yang mengisi naskah itu dengan pemain disebut struktur. Topik ini membahas apa saja yang harus disediakan sebuah struktur, dan aturan diam-diam apa yang harus dipatuhinya."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: naskah kosong ↔ naskah yang sudah diperankan",
+      "initialTex": "\\mathcal{L} = \\{a, b, B, H, f\\}: \\quad a, b \\text{ nama}, \\;\\; B \\text{ sifat}, \\;\\; H \\text{ hubungan}, \\;\\; f \\text{ aturan} \\qquad (\\text{belum menunjuk apa pun})",
+      "swappedTex": "\\lvert \\mathfrak{M} \\rvert = \\{\\text{Arjuna}, \\text{Bima}, \\text{Semar}, \\text{Petruk}\\}, \\;\\; a^{\\mathfrak{M}} = \\text{Arjuna}, \\;\\; b^{\\mathfrak{M}} = \\text{Bima}, \\;\\; f^{\\mathfrak{M}}(x) = \\text{Semar} \\qquad (\\text{sebuah struktur})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kampung Wayang",
+        "title": "Bunyi Tatah dari Lereng Manyaran",
+        "analogy": "Di Desa Kepuhsari, Kecamatan Manyaran, Wonogiri, pagi hari terdengar seperti hujan kecil yang tak berhenti: tak-tak-tak, bunyi tatah besi yang dipukul ganden kayu di atas kulit kerbau. Hampir di setiap teras ada lembaran kulit yang dijemur di bingkai, ada pola tokoh yang digambar dengan pensil, dan ada orang yang menatah lubang-lubang kecil mengikuti pola itu. Orang menyebut desa ini Kampung Wayang. Lintang, enam belas tahun, menyungging wayang sepulang sekolah dan mengurus pesanan daring bengkel keluarganya. Kakeknya, Mbah Harjo, sudah menatah sejak sebelum jalan desa diaspal. Sore itu, Mas Danang, dalang muda sanggar desa, datang membawa amplop dari panitia festival wayang pelajar se-Kabupaten Wonogiri.",
+        "explanation": "Topik ini adalah bagian kedua bab Semantik Orde Pertama.\nDi Tahap Logika Proposisional, semantik cukup sederhana. Sebuah valuasi memberi setiap variabel proposisi nilai benar atau salah, dan dari situ setiap formula mendapat nilai. Bab Sintaks Orde Pertama memperkenalkan bahasa yang jauh lebih kaya: simbol konstanta yang menamai benda, simbol fungsi yang mengolah benda menjadi benda, simbol predikat yang menyatakan sifat dan hubungan, variabel, serta kuantor $\\forall$ dan $\\exists$.\nBahasa sekaya itu tidak bisa ditafsirkan dengan sederet nilai kebenaran. Kalimat $\\exists x\\, B(x)$ berkata bahwa ada sesuatu yang bersifat $B$. Untuk menilainya, kita perlu tahu sesuatu itu dicari di mana, dan benda mana saja yang bersifat $B$. Yang menyediakan semua itu adalah sebuah struktur. Topik ini mendefinisikan struktur, memberi contoh, dan menunjukkan bagaimana ketentuan-ketentuan kecil dalam definisinya ikut membentuk logika kita.",
+        "formula": "\\text{proposisional: } \\mathfrak{v}(p_i) \\in \\{\\mathbb{T}, \\mathbb{F}\\} \\qquad \\text{orde pertama: } \\mathfrak{M} = \\big(\\lvert \\mathfrak{M} \\rvert, \\; c^{\\mathfrak{M}}, \\; R^{\\mathfrak{M}}, \\; f^{\\mathfrak{M}}\\big)",
+        "formulaCaption": "Penafsir bahasa orde pertama bukan sederet nilai kebenaran, melainkan sebuah dunia kecil lengkap dengan penghuninya.",
+        "image": "/images/struktur-orde-pertama/hero.webp",
+        "imageCaption": "Senja di Kampung Wayang Kepuhsari: teras-teras bengkel tatah di lereng berbukit, lembaran kulit kerbau dijemur di bingkai bambu, dan sebuah kelir putih yang mulai dipasang di pendapa sanggar."
+      },
+      {
+        "id": "sec-uninterpreted",
+        "badge": "Gagasan · Bahasa Tanpa Tafsir",
+        "title": "Naskah yang Belum Menyebut Siapa Pun",
+        "analogy": "Lintang membuka amplop panitia. Isinya selembar naskah yang aneh. Ada dua nama peran, Sang Utusan dan Sang Penjaga. Ada satu sifat, berani. Ada satu hubungan, menghormat kepada. Ada satu aturan, pamong dari. Lalu tiga kalimat lakon: Sang Utusan menghormat kepada pamong dari Sang Penjaga; ada yang berani; setiap tokoh menghormat kepada seseorang. “Sang Utusan itu siapa, Mas? Arjuna? Hanoman?” tanya Lintang. Mas Danang tertawa. “Tidak siapa-siapa. Naskah ini belum bermakna. Kita yang harus memberinya arti, dengan wayang dari kotak kita sendiri.”",
+        "explanation": "Naskah membuka bagian ini dengan pengamatan sederhana: bahasa orde pertama, dengan sendirinya, belum ditafsirkan. Simbol konstanta, simbol fungsi, dan simbol predikatnya tidak membawa arti tertentu.\nAmbil bahasa $\\mathcal{L}$ dari naskah festival. Ia punya dua simbol konstanta $a$ dan $b$, satu simbol predikat satu tempat $B$, satu simbol predikat dua tempat $H$, dan satu simbol fungsi satu tempat $f$. Dari simbol-simbol itu kita bisa menyusun term seperti $f(b)$ dan $f(f(a))$, dan formula seperti $H(a, f(b))$, $\\exists x\\, B(x)$, dan $\\forall x\\, \\exists y\\, H(x, y)$, persis menurut aturan pembentukan di bab Sintaks Orde Pertama.\nTetapi apa yang dikatakan $H(a, f(b))$? Tanpa keterangan lebih lanjut, tidak ada. $a$ belum menunjuk siapa pun, $f$ belum mengolah apa pun, dan $H$ belum menghubungkan apa pun. Bahasa itu seperti naskah yang tokoh-tokohnya belum diperankan. Arti diberikan dengan menetapkan sebuah struktur.",
+        "formula": "\\mathcal{L} = \\{a, b, B, H, f\\}: \\qquad H(a, f(b)), \\quad \\exists x\\, B(x), \\quad \\forall x\\, \\exists y\\, H(x, y) \\qquad (\\text{belum benar, belum salah})",
+        "formulaCaption": "Tiga kalimat lakon dalam bahasa naskah festival. Tanpa struktur, ketiganya belum berkata apa-apa tentang siapa pun."
+      },
+      {
+        "id": "sec-from-valuation",
+        "badge": "Tautan · Dari Valuasi ke Dunia Kecil",
+        "title": "Dulu Cukup Mencentang, Kini Harus Menyediakan Wayang",
+        "analogy": "Lintang teringat lomba logika di sekolahnya tahun lalu. Soalnya berupa kalimat-kalimat pendek, dan setiap peserta cukup menentukan mana yang benar dan mana yang salah, lalu menghitung akibatnya. “Dulu cukup mencentang,” katanya. Mas Danang mengetuk naskah festival. “Coba centang kalimat ada yang berani. Benar atau salah?” Lintang membuka mulut, lalu menutupnya lagi. Ia tidak bisa menjawab sebelum tahu wayang mana yang ada di kotak, dan siapa di antara mereka yang berani.",
+        "explanation": "Tautan ke Tahap Logika Proposisional, di luar naskah bagian ini.\nDi sana, sebuah valuasi $\\mathfrak{v}$ adalah fungsi dari variabel proposisi ke dua nilai kebenaran. Itu cukup, karena sebuah variabel proposisi tidak punya bagian dalam. Ia hanya bisa benar atau salah.\nFormula orde pertama punya bagian dalam. $B(a)$ terdiri atas nama $a$ dan predikat $B$, dan benar-salahnya bergantung pada siapa yang dinamai $a$ dan apakah benda itu bersifat $B$. $\\exists x\\, B(x)$ bahkan tidak menyebut nama siapa pun; ia bertanya apakah di antara semua benda yang dibicarakan ada yang bersifat $B$. Jadi penafsirnya harus menyediakan kumpulan benda yang dibicarakan, arti untuk setiap nama, arti untuk setiap predikat, dan arti untuk setiap simbol fungsi.\nDengan kata lain, penafsir orde pertama adalah sebuah dunia kecil. Itulah yang disebut struktur.",
+        "formula": "\\mathfrak{v} \\colon \\{p_0, p_1, \\dots\\} \\to \\{\\mathbb{T}, \\mathbb{F}\\} \\qquad \\text{lawan} \\qquad \\mathfrak{M} \\text{ dengan } \\lvert \\mathfrak{M} \\rvert, \\; a^{\\mathfrak{M}}, \\; B^{\\mathfrak{M}}, \\; H^{\\mathfrak{M}}, \\; f^{\\mathfrak{M}}",
+        "formulaCaption": "Variabel proposisi cukup diberi nilai; bahasa orde pertama butuh penghuni, nama, sifat, hubungan, dan aturan."
+      },
+      {
+        "id": "sec-what",
+        "badge": "Penjelasan · Apa yang Ditetapkan Struktur",
+        "title": "Kotak, Nama, Aturan, dan Hubungan",
+        "analogy": "Mbah Harjo ikut membaca naskah sambil mengelap tatahnya. “Untuk mementaskan ini,” katanya pelan, “kalian harus memutuskan empat hal. Wayang mana yang masuk kotak pentas. Wayang mana yang memerankan Sang Utusan dan Sang Penjaga. Siapa pamong dari siapa. Siapa berani dan siapa menghormat kepada siapa.” Bagas, adik Lintang yang masih kelas tiga, menghitung dengan jari. “Empat, Mbah. Kayak empat kaki kotak.”",
+        "explanation": "Naskah merumuskan apa yang diberikan sebuah struktur.\nPertama, ia menetapkan domain: benda-benda yang ditunjuk simbol konstanta, yang diolah simbol fungsi, dan yang dijelajahi kuantor. Bila kita berkata semua atau ada, yang dimaksud adalah semua atau ada di antara anggota domain.\nKedua, ia menetapkan simbol konstanta mana menunjuk benda mana.\nKetiga, ia menetapkan bagaimana sebuah simbol fungsi memetakan benda ke benda.\nKeempat, ia menetapkan benda-benda mana yang dikenai setiap simbol predikat.\nStruktur adalah pijakan gagasan-gagasan semantik dalam logika: konsekuensi semantik, validitas, dan keterpenuhan. Dalam pustaka logika, struktur juga disebut interpretasi atau model; ketiga kata itu menunjuk hal yang sama.",
+        "formula": "\\text{domain } \\lvert \\mathfrak{M} \\rvert, \\qquad c \\mapsto c^{\\mathfrak{M}}, \\qquad f \\mapsto f^{\\mathfrak{M}}, \\qquad R \\mapsto R^{\\mathfrak{M}}",
+        "formulaCaption": "Sebuah struktur menetapkan domain lalu memberi tafsiran pada setiap simbol nonlogis."
+      },
+      {
+        "id": "sec-defn",
+        "badge": "Definisi · Struktur",
+        "title": "Empat Syarat dari Panitia",
+        "analogy": "Di balik naskah, panitia menulis empat syarat dengan huruf kecil. Satu: kotak pentas tidak boleh kosong. Dua: setiap nama peran diperankan tepat satu wayang dari kotak pentas. Tiga: setiap sifat dan hubungan ditulis sebagai daftar wayang, atau daftar pasangan wayang, dari kotak pentas. Empat: aturan pamong harus menunjuk, untuk setiap wayang di kotak pentas, satu wayang di kotak yang sama. Lintang membacanya dua kali. “Ini persis definisi di buku logikaku,” katanya, lalu mengambil bukunya dari tas.",
+        "explanation": "Definisi. Sebuah struktur $\\mathfrak{M}$ untuk sebuah bahasa orde pertama $\\mathcal{L}$ terdiri atas unsur-unsur berikut.\n1. Domain: sebuah himpunan tak kosong, $\\lvert \\mathfrak{M} \\rvert$.\n2. Tafsiran simbol konstanta: untuk setiap simbol konstanta $c$ dari $\\mathcal{L}$, sebuah anggota $c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert$.\n3. Tafsiran simbol predikat: untuk setiap simbol predikat $n$-tempat $R$ dari $\\mathcal{L}$ (selain $=$), sebuah relasi $n$-tempat $R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n$.\n4. Tafsiran simbol fungsi: untuk setiap simbol fungsi $n$-tempat $f$ dari $\\mathcal{L}$, sebuah fungsi $n$-tempat $f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert$.\nCara membaca lambangnya: $\\lvert \\mathfrak{M} \\rvert$ dibaca domain M, dan $c^{\\mathfrak{M}}$ dibaca tafsiran c di M. Huruf gotik $\\mathfrak{M}$ hanya kebiasaan untuk menamai struktur, sama seperti $\\mathfrak{v}$ untuk valuasi. Ingat juga dari bab Relasi bahwa $\\lvert \\mathfrak{M} \\rvert^n$ adalah himpunan semua $n$-tupel anggota domain.",
+        "formula": "\\mathfrak{M}: \\quad \\lvert \\mathfrak{M} \\rvert \\neq \\emptyset, \\qquad c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert, \\qquad R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^{n}, \\qquad f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^{n} \\to \\lvert \\mathfrak{M} \\rvert",
+        "formulaCaption": "Domain tak kosong, satu anggota untuk setiap konstanta, satu relasi untuk setiap predikat, satu fungsi untuk setiap simbol fungsi.",
+        "image": "/images/struktur-orde-pertama/section-kotak.webp",
+        "imageCaption": "Kotak wayang kayu yang terbuka di lantai bengkel: empat wayang kulit pilihan berdiri di gedebog di depannya, sementara wayang-wayang lain tetap terbaring di dalam kotak."
+      },
+      {
+        "id": "sec-domain",
+        "badge": "Penjelasan · Domain",
+        "title": "Kelir Tanpa Wayang Bukan Pentas",
+        "analogy": "Mereka mulai dari kotak pentas. Mbah Harjo membuka kotak besar sanggar dan mengeluarkan wayang satu per satu. Setelah berdebat sebentar, mereka memutuskan kotak pentas berisi empat wayang saja: Arjuna, Bima, Semar, dan Petruk. Bagas mengusulkan kotak kosong saja supaya tidak repot. Mbah Harjo menggeleng sambil tersenyum. “Kelir tanpa wayang bukan pentas, Le. Orang datang menonton apa?”",
+        "explanation": "Syarat pertama: domain adalah himpunan tak kosong. Selain itu tidak ada batasan. Domain boleh berhingga, seperti empat wayang di kotak pentas, atau tak hingga, seperti himpunan bilangan asli. Anggotanya boleh bilangan, orang, wayang, himpunan, atau apa saja.\nDomain menentukan jangkauan kuantor. Di struktur $\\mathfrak{M}$ milik sanggar Kepuhsari, $\\exists x\\, B(x)$ bertanya apakah di antara Arjuna, Bima, Semar, dan Petruk ada yang berani, bukan apakah di seluruh dunia wayang ada yang berani. Gatotkaca yang tertinggal di kotak besar tidak dihitung.\nMengapa domain tak boleh kosong? Naskah membahasnya di akhir bagian: ketentuan ini membuat beberapa kalimat menjadi kebenaran logis. Kita kembali ke sana nanti.",
+        "formula": "\\lvert \\mathfrak{M} \\rvert = \\{\\text{Arjuna}, \\text{Bima}, \\text{Semar}, \\text{Petruk}\\} \\neq \\emptyset",
+        "formulaCaption": "Domain struktur sanggar Kepuhsari: empat wayang di kotak pentas. Kuantor hanya menjelajahi keempatnya."
+      },
+      {
+        "id": "sec-constants",
+        "badge": "Penjelasan · Simbol Konstanta",
+        "title": "Setiap Nama Peran Punya Wayangnya",
+        "analogy": "Lintang menempelkan secarik kertas bertuliskan Sang Utusan pada gapit Arjuna, dan Sang Penjaga pada gapit Bima. “Semar dan Petruk tidak dapat nama?” tanya Bagas. “Tidak harus,” kata Mas Danang. “Mereka tetap ada di panggung, hanya saja naskah tidak menyebut mereka dengan nama.” Ia menambahkan bahwa di sanggar lain, kabarnya, Sang Utusan dan Sang Penjaga sama-sama diperankan Gatotkaca. “Boleh juga. Satu wayang boleh memerankan dua nama. Yang tidak boleh: nama tanpa wayang, atau nama yang wayangnya tertinggal di rumah.”",
+        "explanation": "Syarat kedua: untuk setiap simbol konstanta $c$, struktur menetapkan satu anggota domain $c^{\\mathfrak{M}}$. Di struktur sanggar Kepuhsari, $a^{\\mathfrak{M}} = \\text{Arjuna}$ dan $b^{\\mathfrak{M}} = \\text{Bima}$.\nPerhatikan apa yang dibolehkan dan apa yang tidak. Dua konstanta boleh menunjuk anggota yang sama: struktur dengan $a^{\\mathfrak{M}'} = b^{\\mathfrak{M}'} = \\text{Gatotkaca}$ sah. Tidak setiap anggota domain harus punya nama: Semar dan Petruk tidak ditunjuk konstanta mana pun. Tetapi setiap konstanta harus menunjuk tepat satu anggota, dan anggota itu harus berada di dalam domain. Konstanta tanpa rujukan, atau yang menunjuk ke luar domain, melanggar definisi.\nKetentuan ini, sama seperti domain tak kosong, punya akibat bagi logika, yang juga dibahas di akhir bagian.",
+        "formula": "a^{\\mathfrak{M}} = \\text{Arjuna} \\in \\lvert \\mathfrak{M} \\rvert, \\qquad b^{\\mathfrak{M}} = \\text{Bima} \\in \\lvert \\mathfrak{M} \\rvert",
+        "formulaCaption": "Setiap nama peran menunjuk satu wayang di kotak pentas. Dua nama boleh berbagi wayang; wayang boleh tanpa nama."
+      },
+      {
+        "id": "sec-predicates",
+        "badge": "Penjelasan · Simbol Predikat",
+        "title": "Daftar Pasangan di Balik Lembar Sunggingan",
+        "analogy": "Untuk sifat berani, Lintang menulis daftar di balik lembar latihan sunggingnya: Arjuna, Bima, Petruk. “Semar tidak berani?” protes Bagas. “Semar bijak, itu lain,” jawab Lintang, lalu tertawa karena ia sendiri yang memutuskan. Untuk hubungan menghormat kepada, ia menulis pasangan-pasangan: Arjuna kepada Semar, Bima kepada Semar, Petruk kepada Semar, Arjuna kepada Bima. Mas Danang menancapkan keempat wayang di gedebog, lalu menarik benang merah dari setiap wayang ke wayang yang dihormatinya. Benang-benang itu adalah daftar pasangan Lintang, dibentangkan di udara.",
+        "explanation": "Syarat ketiga: untuk setiap simbol predikat $n$-tempat $R$, selain identitas, struktur menetapkan sebuah relasi $n$-tempat $R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n$, yaitu sebuah himpunan $n$-tupel anggota domain.\nUntuk predikat satu tempat, $\\lvert \\mathfrak{M} \\rvert^1$ boleh dipandang sebagai domain itu sendiri, jadi tafsirannya sebuah himpunan bagian domain: anggota-anggota yang memiliki sifat itu. Di struktur Kepuhsari, $B^{\\mathfrak{M}} = \\{\\text{Arjuna}, \\text{Bima}, \\text{Petruk}\\}$.\nUntuk predikat dua tempat, tafsirannya himpunan pasangan terurut, seperti relasi di bab Relasi. Di struktur Kepuhsari, $H^{\\mathfrak{M}}$ berisi empat pasangan. Urutan dalam pasangan penting: $\\langle \\text{Arjuna}, \\text{Semar} \\rangle \\in H^{\\mathfrak{M}}$ tidak berarti $\\langle \\text{Semar}, \\text{Arjuna} \\rangle \\in H^{\\mathfrak{M}}$.\nSyarat ini tidak menuntut relasi itu masuk akal atau adil. Himpunan bagian apa pun dari $\\lvert \\mathfrak{M} \\rvert^n$ sah, termasuk himpunan kosong dan seluruh $\\lvert \\mathfrak{M} \\rvert^n$. Yang dituntut hanya bahwa semua anggotanya diambil dari domain.",
+        "formula": "B^{\\mathfrak{M}} = \\{\\text{Arjuna}, \\text{Bima}, \\text{Petruk}\\}, \\qquad H^{\\mathfrak{M}} = \\{\\langle \\text{Arjuna}, \\text{Semar} \\rangle, \\langle \\text{Bima}, \\text{Semar} \\rangle, \\langle \\text{Petruk}, \\text{Semar} \\rangle, \\langle \\text{Arjuna}, \\text{Bima} \\rangle\\}",
+        "formulaCaption": "Sifat menjadi himpunan bagian domain; hubungan dua tempat menjadi himpunan pasangan terurut dari domain.",
+        "image": "/images/struktur-orde-pertama/section-simpingan.webp",
+        "imageCaption": "Empat wayang kulit berdiri di gedebog pisang di depan kelir, dihubungkan benang-benang merah tipis dari satu wayang ke wayang lain, dan bayangan mereka di kelir menjadi hamparan tokoh-tokoh yang saling menunjuk."
+      },
+      {
+        "id": "sec-functions",
+        "badge": "Penjelasan · Simbol Fungsi",
+        "title": "Pamong dari Semar Itu Siapa?",
+        "analogy": "Aturan pamong paling mudah, pikir Lintang. Pamong Arjuna adalah Semar, pamong Bima adalah Semar, pamong Petruk juga Semar. Lalu Bagas bertanya, “Pamongnya Semar siapa?” Semua terdiam. Wayang yang biasa dianggap demikian dalam lakon-lakon tertentu tersimpan di kotak besar, bukan di kotak pentas. “Kalau aturan pamong menunjuk wayang di luar kotak pentas, kita gugur,” kata Mas Danang. “Dan kalau Semar dibiarkan tanpa pamong, aturan kita bolong.” Mbah Harjo yang memutuskan. “Semar mengemong dirinya sendiri. Sudah, beres.”",
+        "explanation": "Syarat keempat: untuk setiap simbol fungsi $n$-tempat $f$, struktur menetapkan sebuah fungsi $f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert$.\nKata fungsi di sini memakai arti dari bab Fungsi, dan arti itu membawa dua tuntutan. Pertama, setiap masukan harus punya keluaran: untuk setiap $n$-tupel anggota domain, $f^{\\mathfrak{M}}$ harus memberi hasil. Kedua, keluarannya harus anggota domain. Aturan pamong yang tidak memberi hasil untuk Semar gagal memenuhi tuntutan pertama. Aturan yang menjawab dengan wayang dari kotak besar gagal memenuhi tuntutan kedua.\nPilihan Mbah Harjo memenuhi keduanya: $f^{\\mathfrak{M}}(x) = \\text{Semar}$ untuk setiap $x$ di domain, termasuk Semar sendiri. Fungsi itu konstan, dan itu sah. Definisi tidak menuntut fungsi yang menarik, hanya fungsi yang utuh dari domain ke domain.\nMengapa tuntutan ini penting? Karena nanti setiap term, seperti $f(f(a))$, harus punya nilai di domain. Bila $f^{\\mathfrak{M}}$ macet di suatu anggota atau melompat keluar domain, term seperti itu bisa kehilangan nilai.",
+        "formula": "f^{\\mathfrak{M}}: \\quad \\text{Arjuna} \\mapsto \\text{Semar}, \\;\\; \\text{Bima} \\mapsto \\text{Semar}, \\;\\; \\text{Petruk} \\mapsto \\text{Semar}, \\;\\; \\text{Semar} \\mapsto \\text{Semar}",
+        "formulaCaption": "Fungsi tafsiran harus memberi hasil untuk setiap anggota domain, dan hasilnya harus tetap di domain."
+      },
+      {
+        "id": "sec-equality",
+        "badge": "Penjelasan · Selain Identitas",
+        "title": "Yang Tak Boleh Ditafsirkan Ulang",
+        "analogy": "Bagas, yang mulai menikmati permainan ini, mengusulkan sesuatu yang nakal. “Kalau begitu, kata sama dengan juga boleh kita artikan sesuka kita, Mas? Misalnya Arjuna sama dengan Bima karena sama-sama Pandawa?” Mas Danang menggeleng. “Itu satu-satunya kata yang tidak boleh diutak-atik. Sama dengan selalu berarti wayang yang sama, di sanggar mana pun.”",
+        "explanation": "Perhatikan sisipan kecil di syarat ketiga: simbol predikat selain $=$. Bila bahasa memuat simbol identitas, struktur tidak menafsirkannya.\nAlasannya, identitas adalah simbol logis, seperti penghubung dan kuantor. Artinya tetap di semua struktur: $t_1 = t_2$ benar tepat ketika $t_1$ dan $t_2$ menunjuk benda yang sama di domain. Ketentuan itu ditulis dalam definisi keterpenuhan di topik tentang keterpenuhan, bukan dalam definisi struktur.\nJadi sebuah struktur bebas menafsirkan $H$, $B$, $<$, atau bahkan $\\in$, tetapi tidak bebas menafsirkan $=$.",
+        "formula": "R^{\\mathfrak{M}} \\text{ ditetapkan struktur untuk setiap } R \\text{ selain } =, \\qquad t_1 = t_2 \\text{ selalu berarti kesamaan sungguhan}",
+        "formulaCaption": "Identitas adalah simbol logis: artinya tidak diserahkan kepada struktur."
+      },
+      {
+        "id": "sec-ex-la",
+        "badge": "Contoh · Bahasa Aritmetika",
+        "title": "Naskah Wayang Bilangan",
+        "analogy": "Mas Danang punya pentas lain yang lebih sering ia mainkan: wayang bilangan untuk murid SD. Naskahnya pendek sekali. Ada satu nama, nol. Ada satu aturan langkah, ditulis dengan tanda aksen kecil. Ada dua aturan gabung, tambah dan kali. Dan ada satu hubungan, kurang dari. “Naskah ini juga kosong,” katanya kepada Lintang. “Orang mengira isinya pasti bilangan. Padahal naskahnya sendiri tidak berkata begitu.”",
+        "explanation": "Contoh dari naskah. Bahasa aritmetika $\\mathcal{L}_A$ punya simbol konstanta $0$, simbol fungsi satu tempat ${\\prime}$, simbol fungsi dua tempat $+$ dan $\\times$, dan simbol predikat dua tempat $<$.\nMaka sebuah struktur $\\mathfrak{M}$ untuk $\\mathcal{L}_A$ terdiri atas:\nsebuah himpunan $\\lvert \\mathfrak{M} \\rvert$;\nsebuah anggota $0^{\\mathfrak{M}}$ dari $\\lvert \\mathfrak{M} \\rvert$, sebagai tafsiran simbol konstanta $0$;\nsebuah fungsi satu tempat ${\\prime}^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert \\to \\lvert \\mathfrak{M} \\rvert$;\ndua fungsi dua tempat $+^{\\mathfrak{M}}$ dan $\\times^{\\mathfrak{M}}$, keduanya $\\lvert \\mathfrak{M} \\rvert^2 \\to \\lvert \\mathfrak{M} \\rvert$;\ndan sebuah relasi dua tempat $<^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^2$.\nPerhatikan bahwa simbol $0$, ${\\prime}$, $+$, $\\times$, $<$ di sini adalah simbol bahasa, bukan bilangan atau operasi yang sudah kita kenal. Bentuknya sengaja dipilih supaya mengingatkan pada aritmetika, tetapi daftar di atas tidak memaksa $0^{\\mathfrak{M}}$ menjadi bilangan nol.",
+        "formula": "0^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert, \\quad {\\prime}^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert \\to \\lvert \\mathfrak{M} \\rvert, \\quad +^{\\mathfrak{M}}, \\times^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^2 \\to \\lvert \\mathfrak{M} \\rvert, \\quad <^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^2",
+        "formulaCaption": "Bahan yang harus disediakan setiap struktur untuk bahasa aritmetika."
+      },
+      {
+        "id": "sec-ex-n",
+        "badge": "Contoh · Model Standar 𝔑",
+        "title": "Pemeranan yang Paling Wajar",
+        "analogy": "Di pentas wayang bilangan, kelir Mas Danang bukan kain putih biasa, melainkan kelir LED yang ia rakit sendiri dari bilah bambu dan lampu-lampu kecil. Bayangan pertama yang muncul selalu sebutir biji saga merah: nol. Setiap kali dalang menepuk kotak, sebutir biji ditambahkan: aturan langkah. Anak-anak berteriak menghitung. “Pemeranan ini yang paling wajar,” kata Mas Danang. “Nol diperankan nol, tambah diperankan tambah. Tapi kotak bilangan asli tidak muat di kotak kayu mana pun. Untung yang tak hingga cukup ditulis aturannya.”",
+        "explanation": "Contoh yang paling jelas dari struktur untuk $\\mathcal{L}_A$ adalah struktur $\\mathfrak{N}$ berikut.\n1. $\\lvert \\mathfrak{N} \\rvert = \\mathbb{N}$.\n2. $0^{\\mathfrak{N}} = 0$.\n3. ${\\prime}^{\\mathfrak{N}}(n) = n + 1$ untuk semua $n \\in \\mathbb{N}$.\n4. $+^{\\mathfrak{N}}(n, m) = n + m$ untuk semua $n, m \\in \\mathbb{N}$.\n5. $\\times^{\\mathfrak{N}}(n, m) = n \\cdot m$ untuk semua $n, m \\in \\mathbb{N}$.\n6. $<^{\\mathfrak{N}} = \\{\\langle n, m \\rangle : n \\in \\mathbb{N}, m \\in \\mathbb{N}, n < m\\}$.\nStruktur $\\mathfrak{N}$ untuk $\\mathcal{L}_A$ yang didefinisikan seperti ini disebut model standar aritmetika, karena ia menafsirkan simbol-simbol nonlogis $\\mathcal{L}_A$ persis seperti yang akan kamu harapkan.\nPeriksalah keempat syarat: $\\mathbb{N}$ tak kosong; $0 \\in \\mathbb{N}$; $n + 1$, $n + m$, dan $n \\cdot m$ selalu bilangan asli, jadi ketiga fungsi itu memang dari $\\mathbb{N}$ ke $\\mathbb{N}$; dan $<^{\\mathfrak{N}}$ adalah himpunan pasangan bilangan asli. Perhatikan pula pembedaan halus pada baris kedua: di kiri, $0$ adalah simbol bahasa; di kanan, $0$ adalah bilangan nol.",
+        "formula": "\\lvert \\mathfrak{N} \\rvert = \\mathbb{N}, \\;\\; 0^{\\mathfrak{N}} = 0, \\;\\; {\\prime}^{\\mathfrak{N}}(n) = n + 1, \\;\\; +^{\\mathfrak{N}}(n, m) = n + m, \\;\\; \\times^{\\mathfrak{N}}(n, m) = n \\cdot m, \\;\\; <^{\\mathfrak{N}} = \\{\\langle n, m \\rangle : n < m\\}",
+        "formulaCaption": "Model standar aritmetika menafsirkan setiap simbol seperti arti sehari-harinya."
+      },
+      {
+        "id": "sec-ex-z",
+        "badge": "Contoh · Domain Lain",
+        "title": "Bagaimana dengan Utang?",
+        "analogy": "Seorang murid kelas lima mengangkat tangan di tengah pentas. “Pak Dalang, kalau aku punya utang tiga biji, itu bilangan berapa?” Mas Danang tidak menjawab dengan kata-kata. Ia menggeser kelir LED-nya ke kiri, dan di sebelah kiri biji nol muncul biji-biji berwarna nila: utang satu, utang dua, utang tiga. “Naskahnya sama,” katanya. “Nol tetap nol, langkah tetap tambah satu. Hanya kotaknya kini lebih besar ke kiri.”",
+        "explanation": "Tetapi ada banyak struktur lain yang mungkin untuk $\\mathcal{L}_A$. Misalnya, kita bisa mengambil himpunan bilangan bulat $\\mathbb{Z}$ sebagai domain, menggantikan $\\mathbb{N}$, lalu mendefinisikan tafsiran $0$, ${\\prime}$, $+$, $\\times$, $<$ dengan cara yang sesuai.\nCara yang paling wajar: $0^{\\mathfrak{M}} = 0$, ${\\prime}^{\\mathfrak{M}}(z) = z + 1$, $+^{\\mathfrak{M}}$ dan $\\times^{\\mathfrak{M}}$ penjumlahan dan perkalian bilangan bulat, dan $<^{\\mathfrak{M}}$ urutan kurang dari pada $\\mathbb{Z}$. Keempat syarat terpenuhi, karena jumlah dan hasil kali dua bilangan bulat selalu bilangan bulat.\nStruktur ini berbeda dari $\\mathfrak{N}$, dan perbedaan itu nanti terasa pada benar-salahnya kalimat. Contohnya, di $\\mathfrak{N}$ tidak ada anggota yang kurang dari tafsiran $0$, sedangkan di struktur bilangan bulat ada, misalnya $-1$. Naskahnya satu, tetapi dunianya berbeda.",
+        "formula": "\\lvert \\mathfrak{M} \\rvert = \\mathbb{Z}, \\quad 0^{\\mathfrak{M}} = 0, \\quad {\\prime}^{\\mathfrak{M}}(z) = z + 1, \\quad \\langle -1, 0 \\rangle \\in <^{\\mathfrak{M}}",
+        "formulaCaption": "Bahasa aritmetika yang sama juga punya struktur dengan domain bilangan bulat."
+      },
+      {
+        "id": "sec-ex-nonnum",
+        "badge": "Suplemen · Tanpa Bilangan Sama Sekali",
+        "title": "Ketika Nol Ternyata Gareng",
+        "analogy": "Untuk penutup pentas, Mas Danang mencabut semua biji saga dari kelir dan menancapkan dua wayang saja: Gareng dan Petruk. “Sekarang naskah bilangan kita pentaskan dengan mereka berdua. Nol adalah Gareng.” Anak-anak terbahak. “Langkah artinya bertukar: dari Gareng ke Petruk, dari Petruk ke Gareng. Tambah: kalau dua yang datang sama, hasilnya Gareng; kalau beda, Petruk. Kali: hasilnya Petruk hanya kalau keduanya Petruk. Dan kurang dari hanya berlaku untuk Gareng terhadap Petruk.” Seorang anak berteriak, “Itu bukan bilangan!” Mas Danang mengangguk puas. “Betul. Tapi naskahnya tetap terpentaskan dengan sah.”",
+        "explanation": "Naskah menutup contoh aritmetika dengan satu kalimat: kita juga bisa mendefinisikan struktur untuk $\\mathcal{L}_A$ yang sama sekali tak berhubungan dengan bilangan. Suplemen di luar naskah ini memberi satu contoh konkret.\nAmbil domain $\\lvert \\mathfrak{G} \\rvert = \\{\\text{Gareng}, \\text{Petruk}\\}$. Tetapkan $0^{\\mathfrak{G}} = \\text{Gareng}$. Biarkan ${\\prime}^{\\mathfrak{G}}$ menukar keduanya. Tetapkan $+^{\\mathfrak{G}}(x, y) = \\text{Gareng}$ bila $x = y$ dan $\\text{Petruk}$ bila $x \\neq y$. Tetapkan $\\times^{\\mathfrak{G}}(x, y) = \\text{Petruk}$ bila $x = y = \\text{Petruk}$, dan $\\text{Gareng}$ dalam tiga kasus lainnya. Terakhir, $<^{\\mathfrak{G}} = \\{\\langle \\text{Gareng}, \\text{Petruk} \\rangle\\}$.\nPeriksa syaratnya. Domain tak kosong. $0^{\\mathfrak{G}}$ anggota domain. Ketiga fungsi memberi hasil untuk setiap masukan, dan hasilnya selalu Gareng atau Petruk. $<^{\\mathfrak{G}}$ himpunan pasangan dari domain. Jadi $\\mathfrak{G}$ struktur yang sah untuk $\\mathcal{L}_A$.\nPembaca yang jeli mungkin melihat pola genap-ganjil tersembunyi di sini, dengan Gareng sebagai genap dan Petruk sebagai ganjil. Pola itu sengaja dipilih agar mudah diperiksa. Definisi struktur tidak peduli: domainnya dua wayang, bukan dua bilangan.",
+        "formula": "\\lvert \\mathfrak{G} \\rvert = \\{\\text{G}, \\text{P}\\}: \\quad 0^{\\mathfrak{G}} = \\text{G}, \\quad {\\prime}^{\\mathfrak{G}}(\\text{G}) = \\text{P}, \\; {\\prime}^{\\mathfrak{G}}(\\text{P}) = \\text{G}, \\quad +^{\\mathfrak{G}}(x, y) = \\begin{cases} \\text{G} & x = y \\\\ \\text{P} & x \\neq y \\end{cases}, \\quad <^{\\mathfrak{G}} = \\{\\langle \\text{G}, \\text{P} \\rangle\\}",
+        "formulaCaption": "Sebuah struktur untuk bahasa aritmetika yang penghuninya dua panakawan, bukan bilangan. G untuk Gareng, P untuk Petruk."
+      },
+      {
+        "id": "sec-ex-lz",
+        "badge": "Contoh · Bahasa Teori Himpunan",
+        "title": "Lambang Keanggotaan yang Dibaca Lebih Tua",
+        "analogy": "Malamnya, Lintang mengerjakan PR di teras sambil Mbah Harjo menatah. Bukunya membahas bahasa teori himpunan, yang hanya punya satu lambang hubungan, lambang keanggotaan. Mbah Harjo melirik. “Satu lambang saja? Kalau begitu boleh dibaca apa saja, to? Misalnya lebih tua dari, dan yang dibicarakan warga Kepuhsari.” Lintang tertawa. “Mbah ini anggota dari Mas Danang, karena Mbah lebih tua.” “Lho, betul to?” Mbah Harjo tidak berhenti menatah.",
+        "explanation": "Contoh dari naskah. Bahasa teori himpunan $\\mathcal{L}_Z$ hanya punya satu simbol predikat dua tempat, $\\in$, dan tak punya simbol konstanta atau simbol fungsi. Maka sebuah struktur $\\mathfrak{M}$ untuk $\\mathcal{L}_Z$ hanya memerlukan sebuah himpunan dan satu relasi dua tempat.\nJadi, secara teknis, himpunan orang bersama relasi $x$ lebih tua dari $y$ bisa dipakai sebagai struktur untuk $\\mathcal{L}_Z$. Domainnya warga sebuah kampung, misalnya Kepuhsari, dan $\\in^{\\mathfrak{M}}$ berisi pasangan $\\langle x, y \\rangle$ dengan $x$ lebih tua dari $y$. Begitu pula $\\mathbb{N}$ bersama relasi $n \\geq m$: $\\in^{\\mathfrak{M}} = \\{\\langle n, m \\rangle : n, m \\in \\mathbb{N}, n \\geq m\\}$.\nKedua struktur ini sah, walau lambang $\\in$ di dalamnya tidak berarti menjadi anggota. Pelajarannya: bentuk lambang tidak mengikat artinya. Yang menentukan arti adalah struktur.",
+        "formula": "\\in^{\\mathfrak{M}_1} = \\{\\langle x, y \\rangle : x \\text{ lebih tua dari } y\\}, \\qquad \\in^{\\mathfrak{M}_2} = \\{\\langle n, m \\rangle : n, m \\in \\mathbb{N}, \\; n \\geq m\\}",
+        "formulaCaption": "Dua struktur yang sah untuk bahasa teori himpunan, walau lambang keanggotaannya ditafsirkan sebagai hubungan lain."
+      },
+      {
+        "id": "sec-ex-hf",
+        "badge": "Contoh · Struktur HF",
+        "title": "Kotak di dalam Kotak di dalam Kotak",
+        "analogy": "Di gudang bengkel, Mbah Harjo menyimpan tatah-tatah kecilnya di kotak-kotak kayu jati yang bisa saling dimasukkan. Lintang menemukan satu kotak kecil yang kosong, satu kotak yang hanya berisi kotak kosong itu, dan satu kotak lagi yang berisi keduanya. Ia mengangkat kotak terbesar. “Mbah, ini himpunan!” Mbah Harjo bingung. Lintang membuka satu per satu. “Kotak kosong itu himpunan kosong. Kotak yang isinya kotak kosong itu himpunan yang anggotanya himpunan kosong. Dan semua isinya, sampai ke dalam-dalamnya, berhingga.”",
+        "explanation": "Contoh dari naskah. Ada satu struktur untuk $\\mathcal{L}_Z$ yang sangat menarik, karena di dalamnya anggota domain sungguh-sungguh himpunan dan tafsiran $\\in$ sungguh-sungguh relasi $x$ adalah anggota dari $y$. Struktur itu adalah $\\mathfrak{HF}$, struktur himpunan berhingga turun-temurun (hereditarily finite sets):\n1. $\\lvert \\mathfrak{HF} \\rvert = \\emptyset \\cup \\wp(\\emptyset) \\cup \\wp(\\wp(\\emptyset)) \\cup \\wp(\\wp(\\wp(\\emptyset))) \\cup \\dots$;\n2. $\\in^{\\mathfrak{HF}} = \\{\\langle x, y \\rangle : x, y \\in \\lvert \\mathfrak{HF} \\rvert, x \\in y\\}$.\nMari kita buka gabungan itu, memakai himpunan kuasa $\\wp$ dari bab Himpunan. $\\wp(\\emptyset) = \\{\\emptyset\\}$. $\\wp(\\wp(\\emptyset)) = \\{\\emptyset, \\{\\emptyset\\}\\}$. $\\wp(\\wp(\\wp(\\emptyset)))$ punya empat anggota: $\\emptyset$, $\\{\\emptyset\\}$, $\\{\\{\\emptyset\\}\\}$, dan $\\{\\emptyset, \\{\\emptyset\\}\\}$. Jadi domain $\\mathfrak{HF}$ memuat $\\emptyset$, $\\{\\emptyset\\}$, $\\{\\{\\emptyset\\}\\}$, $\\{\\emptyset, \\{\\emptyset\\}\\}$, dan seterusnya.\nNama turun-temurun menjelaskan dirinya: setiap anggota domain adalah himpunan berhingga, anggota-anggotanya juga himpunan berhingga, anggota dari anggotanya juga, sampai ke dasar yang kosong. Contohnya, $\\langle \\emptyset, \\{\\emptyset\\} \\rangle \\in\\, \\in^{\\mathfrak{HF}}$, tetapi $\\langle \\{\\emptyset\\}, \\emptyset \\rangle \\notin\\, \\in^{\\mathfrak{HF}}$.\nAnalogi kotak Mbah Harjo punya batas: dua kotak kayu yang sama-sama kosong tetap dua benda, sedangkan himpunan kosong hanya ada satu.",
+        "formula": "\\lvert \\mathfrak{HF} \\rvert = \\emptyset \\cup \\wp(\\emptyset) \\cup \\wp(\\wp(\\emptyset)) \\cup \\dots = \\{\\emptyset, \\{\\emptyset\\}, \\{\\{\\emptyset\\}\\}, \\{\\emptyset, \\{\\emptyset\\}\\}, \\dots\\}, \\qquad \\in^{\\mathfrak{HF}} = \\{\\langle x, y \\rangle : x \\in y\\}",
+        "formulaCaption": "Di struktur HF, anggota domain adalah himpunan dan lambang keanggotaan berarti keanggotaan sungguhan.",
+        "image": "/images/struktur-orde-pertama/section-bertingkat.webp",
+        "imageCaption": "Kotak-kotak kayu jati berukir di meja bengkel, terbuka bertingkat: kotak kecil yang kosong di dalam kotak yang lebih besar, di dalam kotak yang lebih besar lagi."
+      },
+      {
+        "id": "sec-digress-empty",
+        "badge": "Renungan · Mengapa Domain Tak Kosong",
+        "title": "Pasti Ada Satu Wayang di Kelir",
+        "analogy": "Dalam perjalanan pulang dari latihan, Bagas masih penasaran dengan usul kotak kosongnya. Mas Danang mengajaknya bermain tebakan. “Kalimat ini benar di kotak pentas mana pun: ada wayang yang berani atau tidak berani. Setuju?” Bagas berpikir. “Setuju. Wayang mana pun pasti berani atau tidak.” “Nah, di kotak kosong kalimat itu salah. Tidak ada wayang sama sekali, jadi tidak ada yang berani, dan tidak ada yang tidak berani.” Bagas terdiam, lalu berkata pelan, “Pantas Mbah bilang kelir tanpa wayang bukan pentas.”",
+        "explanation": "Naskah menutup bagian ini dengan sebuah renungan: ketentuan tentang apa yang dihitung sebagai struktur berdampak pada logika kita.\nContoh pertama: pilihan untuk melarang domain kosong menjamin, dengan tafsiran keterpenuhan kalimat berkuantor yang biasa, bahwa\n$\\exists x\\, (\\varphi(x) \\lor \\lnot \\varphi(x))$\nvalid, yaitu sebuah kebenaran logis. Alasannya, di setiap struktur domainnya punya paling sedikit satu anggota. Anggota itu memenuhi $\\varphi$ atau tidak memenuhinya, jadi ia memenuhi $\\varphi(x) \\lor \\lnot \\varphi(x)$, dan karena itu ada sesuatu yang memenuhinya.\nSeandainya domain kosong diizinkan, kalimat itu salah di domain kosong, sebab ada di sana tidak pernah terpenuhi. Kebenaran logis berarti benar di setiap struktur, jadi kalimat itu tak lagi menjadi kebenaran logis. Pilihan tentang struktur mengubah daftar kebenaran logis.",
+        "formula": "\\lvert \\mathfrak{M} \\rvert \\neq \\emptyset \\text{ untuk setiap } \\mathfrak{M} \\;\\Longrightarrow\\; \\vDash \\exists x\\, (\\varphi(x) \\lor \\lnot \\varphi(x))",
+        "formulaCaption": "Larangan domain kosong menjadikan kalimat ini benar di setiap struktur."
+      },
+      {
+        "id": "sec-digress-names",
+        "badge": "Renungan · Nama yang Bertuan",
+        "title": "Bila Sang Penjaga Berani, Ada yang Berani",
+        "analogy": "Esoknya, saat latihan, Lintang membacakan kalimat dari naskahnya sendiri: Sang Penjaga berani. Bagas menyahut, “Berarti ada yang berani.” Mas Danang menunjuk Bima di gedebog. “Kenapa kamu yakin?” “Karena Sang Penjaga itu Bima, dan Bima ada di sini.” “Tepat. Kesimpulanmu aman karena panitia mewajibkan setiap nama peran diperankan wayang yang ada di kotak pentas.”",
+        "explanation": "Contoh kedua dari renungan naskah: ketentuan bahwa setiap simbol konstanta harus menunjuk sebuah benda di domain menjamin bahwa generalisasi eksistensial adalah pola inferensi yang sehat (sound), yaitu pola yang selalu menjaga kebenaran:\ndari $\\varphi(a)$, simpulkan $\\exists x\\, \\varphi(x)$.\nAlasannya: bila $\\varphi(a)$ benar di sebuah struktur $\\mathfrak{M}$, maka benda $a^{\\mathfrak{M}}$ memenuhi $\\varphi$. Benda itu anggota domain, karena definisi struktur mewajibkannya. Jadi ada anggota domain yang memenuhi $\\varphi$, dan $\\exists x\\, \\varphi(x)$ benar di $\\mathfrak{M}$.\nDi struktur Kepuhsari: $B(b)$ benar karena $b^{\\mathfrak{M}} = \\text{Bima} \\in B^{\\mathfrak{M}}$. Bima anggota domain, jadi $\\exists x\\, B(x)$ juga benar. Langkah terakhir itulah yang bersandar pada syarat kedua definisi.",
+        "formula": "\\varphi(a) \\;\\therefore\\; \\exists x\\, \\varphi(x) \\qquad \\text{sehat karena } a^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert",
+        "formulaCaption": "Generalisasi eksistensial menjaga kebenaran karena setiap nama menunjuk anggota domain."
+      },
+      {
+        "id": "sec-free-logic",
+        "badge": "Renungan · Logika Bebas",
+        "title": "Sang Raja Langit yang Tak Pernah Tampil",
+        "analogy": "Bagas mengusulkan naskah tandingan. “Aku mau tambah satu nama: Sang Raja Langit. Dia cuma disebut-sebut, tidak pernah ada wayangnya.” Lintang hampir menolak, tetapi Mas Danang tertarik. “Boleh saja, di naskahmu sendiri. Tapi aturannya berubah. Kalau ada yang bilang Sang Raja Langit berani, kamu tidak bisa langsung menyimpulkan ada yang berani di panggung. Kamu perlu satu keterangan lagi: bahwa Sang Raja Langit memang salah satu wayang di kotak.”",
+        "explanation": "Naskah melanjutkan: seandainya kita membolehkan nama menunjuk sesuatu di luar domain, atau tidak menunjuk apa pun, kita sedang menuju logika bebas (free logic), logika yang membebaskan nama dari kewajiban punya rujukan di domain.\nDalam logika bebas, generalisasi eksistensial memerlukan premis tambahan:\ndari $\\varphi(a)$ dan $\\exists x\\,(x = a)$, simpulkan $\\exists x\\, \\varphi(x)$.\nPremis $\\exists x\\,(x = a)$ berkata bahwa ada anggota domain yang sama dengan $a$, yaitu $a$ sungguh menunjuk penghuni domain. Tanpa premis itu, $\\varphi(a)$ bisa benar atau dianggap benar tentang sesuatu yang tak ada di domain, dan kesimpulan $\\exists x\\, \\varphi(x)$ tak terjamin.\nNaskah berhenti di sini; logika bebas tidak dikembangkan lebih jauh dalam bab ini. Yang perlu dicatat adalah pelajarannya: setiap syarat dalam definisi struktur yang tampak remeh punya harga dan manfaat bagi logika.",
+        "formula": "\\varphi(a), \\;\\; \\exists x\\,(x = a) \\;\\therefore\\; \\exists x\\, \\varphi(x)",
+        "formulaCaption": "Dalam logika bebas, generalisasi eksistensial membutuhkan jaminan bahwa nama itu menunjuk sesuatu di domain."
+      },
+      {
+        "id": "sec-latihan",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Menjadi Juri Festival",
+        "analogy": "Pada hari festival, juri memeriksa pemeranan setiap sanggar sebelum pentas dimulai. Lintang diizinkan duduk di belakang meja juri, dan Bu Wening, guru seni yang memimpin penjurian, membisikkan catatannya. Satu sanggar menunjuk Gatotkaca untuk kedua nama peran, dan lolos. Satu sanggar lain menulis bahwa pamong dari Semar adalah wayang yang ditinggal di rumah, dan gugur. Sanggar ketiga lupa membawa satu wayang yang memerankan Sang Penjaga.",
+        "explanation": "Latihan di luar naskah. Untuk setiap calon struktur, tentukan apakah ia struktur yang sah. Jawabannya ada di bawah setiap soal, tetapi cobalah dulu sendiri.\nSoal 1. Bahasa $\\{a, f\\}$ dengan $a$ konstanta dan $f$ fungsi satu tempat. Domain $\\{1, 2, 3\\}$, $a^{\\mathfrak{M}} = 1$, $f^{\\mathfrak{M}}(n) = n + 1$. Jawaban: tidak sah, karena $f^{\\mathfrak{M}}(3) = 4$ bukan anggota domain. Perbaikannya, misalnya, $f^{\\mathfrak{M}}(3) = 3$ atau $f^{\\mathfrak{M}}(3) = 1$.\nSoal 2. Bahasa $\\{a, b\\}$. Domain $\\{\\text{Semar}, \\text{Petruk}\\}$, $a^{\\mathfrak{M}} = \\text{Semar}$, $b^{\\mathfrak{M}} = \\text{Bagong}$. Jawaban: tidak sah, karena Bagong bukan anggota domain.\nSoal 3. Bahasa $\\{a, b, H\\}$. Domain $\\{\\text{Gatotkaca}\\}$, $a^{\\mathfrak{M}} = b^{\\mathfrak{M}} = \\text{Gatotkaca}$, $H^{\\mathfrak{M}} = \\emptyset$. Jawaban: sah. Dua konstanta boleh berbagi rujukan, dan relasi kosong adalah himpunan bagian dari $\\lvert \\mathfrak{M} \\rvert^2$.\nSoal 4. Bahasa $\\mathcal{L}_A$. Domain $\\{0, 1, \\dots, 9\\}$ dengan tambah dan kali biasa. Jawaban: tidak sah, karena $+^{\\mathfrak{M}}(9, 1) = 10$ di luar domain, dan ${\\prime}^{\\mathfrak{M}}(9) = 10$ juga. Bila semua hasil diambil sisa baginya oleh 10, seperti angka satuan pada jam digital, strukturnya menjadi sah.\nSoal 5. Bahasa $\\mathcal{L}_Z$. Domain kosong, $\\in^{\\mathfrak{M}} = \\emptyset$. Jawaban: tidak sah, karena domain harus tak kosong.",
+        "formula": "\\{1, 2, 3\\}, \\; n \\mapsto n + 1: \\; 3 \\mapsto 4 \\notin \\lvert \\mathfrak{M} \\rvert \\qquad \\{\\text{Gatotkaca}\\}, \\; a^{\\mathfrak{M}} = b^{\\mathfrak{M}}: \\; \\text{sah}",
+        "formulaCaption": "Memeriksa sebuah struktur berarti memeriksa keempat syarat satu per satu."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Dari Pemeranan ke Benar dan Salah",
+        "analogy": "Sanggar Kepuhsari tampil paling akhir. Kelir LED Mas Danang memperlihatkan bayangan keempat wayang membesar menjadi hamparan luas, sebuah dataran penuh tokoh tempat setiap orang bisa melihat siapa menghormat kepada siapa. Ketika dalang membacakan kalimat ketiga, setiap tokoh menghormat kepada seseorang, penonton yang jeli tertawa: Semar tidak menghormat kepada siapa pun di panggung ini. Di sanggar lain, kalimat yang sama benar. Dalam perjalanan pulang, Lintang memandangi bukit-bukit Manyaran dalam gelap. Naskahnya satu, pikirnya. Benar-salahnya ditentukan panggung.",
+        "explanation": "Ringkasan topik ini. Bahasa orde pertama, dengan sendirinya, belum bermakna. Sebuah struktur $\\mathfrak{M}$ memberinya arti: domain tak kosong $\\lvert \\mathfrak{M} \\rvert$, anggota $c^{\\mathfrak{M}}$ untuk setiap simbol konstanta, relasi $R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n$ untuk setiap simbol predikat selain identitas, dan fungsi $f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert$ untuk setiap simbol fungsi. Satu bahasa punya banyak struktur: $\\mathcal{L}_A$ punya $\\mathfrak{N}$, struktur pada $\\mathbb{Z}$, dan struktur tanpa bilangan; $\\mathcal{L}_Z$ punya warga kampung, $\\geq$ pada $\\mathbb{N}$, dan $\\mathfrak{HF}$. Dan ketentuan-ketentuan definisi ikut membentuk logika: domain tak kosong dan nama yang bertuan.\nLangkah berikutnya, topik tentang struktur terliput, memakai struktur untuk menghitung nilai term tertutup dari dalam ke luar, misalnya nilai $f(f(a))$, dan bertanya kapan setiap anggota domain punya nama. Sesudah itu, topik tentang keterpenuhan mendefinisikan kapan sebuah formula benar di sebuah struktur, dengan bantuan penugasan variabel. Pengamatan penonton tentang Semar adalah contoh pertama dari gagasan itu.",
+        "formula": "\\mathfrak{M} \\;\\leadsto\\; \\mathrm{Val}^{\\mathfrak{M}}(t) \\;\\leadsto\\; \\mathfrak{M} \\vDash \\varphi\\,[s] \\;\\leadsto\\; \\vDash \\varphi, \\;\\; \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Struktur adalah fondasi; nilai term, keterpenuhan, dan gagasan semantik dibangun di atasnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Pamong dari Semar",
+    "subtitle": "Sebuah cerpen tentang naskah festival yang tak menyebut siapa pun, sekotak wayang yang harus dipilih, aturan pamong yang hampir bolong, dan seorang penyungging muda yang menemukan apa artinya memberi makna pada sebuah bahasa, di Kampung Wayang Kepuhsari",
+    "setting": "Desa Kepuhsari, Kecamatan Manyaran, Kabupaten Wonogiri, Jawa Tengah, pada masa kini, di musim kemarau menjelang festival wayang pelajar se-kabupaten: bukit-bukit kapur berhutan jati, teras-teras rumah yang menjadi bengkel tatah sungging, lembaran kulit kerbau yang dijemur di bingkai bambu, bunyi tatah dan ganden sejak pagi, sanggar desa dengan pendapa kecil, kelir putih, gedebog pisang, dan kotak wayang kayu, kelir LED buatan dalang muda dari bilah bambu, serta pesanan wayang yang dikemas untuk dikirim ke luar kota",
+    "backgroundImage": "/images/struktur-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Kepuhsari, pagi tidak dibuka oleh ayam, melainkan oleh tatah. Tak-tak-tak, besi kecil dipukul ganden kayu di atas kulit kerbau, dari satu teras ke teras berikutnya, sampai bunyinya terdengar seperti hujan yang tak mau reda. Lembaran kulit dijemur di bingkai-bingkai bambu di halaman, pola tokoh digambar dengan pensil, dan di beberapa teras ada orang yang menyungging, memoles warna lapis demi lapis dengan kuas kecil. Lintang, enam belas tahun, termasuk yang menyungging. Sepulang sekolah ia duduk di teras bengkel keluarganya, mewarnai kain dodot Bima dengan gradasi yang ia pelajari dari ibunya, lalu memotret wayang yang sudah jadi untuk toko daringnya. Di sebelahnya, Mbah Harjo, kakeknya, menatah tanpa kacamata. Ia sudah menatah sejak jalan desa masih berbatu, dan tangannya tahu letak setiap lubang sebelum matanya melihat.",
+      "Sore itu Mas Danang datang dengan sepeda motor yang knalpotnya terlalu berisik untuk ukuran desa. Ia dalang muda sanggar desa, pernah belajar pedalangan di Solo, dan dikenal anak-anak sebagai dalang wayang bilangan karena suka mementaskan hitungan di kelir LED buatannya sendiri. Ia membawa amplop cokelat dari panitia festival wayang pelajar se-Kabupaten Wonogiri. “Tahun ini lain,” katanya, meletakkan amplop di samping cawan cat Lintang. “Semua sanggar dapat naskah yang sama. Tugas kita mementaskannya dengan wayang dari kotak kita sendiri.”",
+      "Lintang membuka amplop itu. Naskahnya aneh. Ada dua nama peran, Sang Utusan dan Sang Penjaga. Ada satu sifat, berani. Ada satu hubungan, menghormat kepada. Ada satu aturan, pamong dari. Lalu tiga kalimat lakon: Sang Utusan menghormat kepada pamong dari Sang Penjaga. Ada yang berani. Setiap tokoh menghormat kepada seseorang. Tak ada nama Arjuna, tak ada Gatotkaca, tak ada Hanoman. “Sang Utusan itu siapa, Mas?” tanya Lintang. “Tidak siapa-siapa,” jawab Mas Danang. “Naskah ini belum bermakna. Kitalah yang memberinya arti.” Mbah Harjo berhenti menatah dan mengulurkan tangan untuk ikut membaca.",
+      "Di balik naskah ada empat syarat dari panitia, ditulis dengan huruf kecil. Kotak pentas tidak boleh kosong. Setiap nama peran diperankan tepat satu wayang dari kotak pentas. Setiap sifat dan hubungan ditulis sebagai daftar wayang, atau daftar pasangan wayang, dari kotak pentas. Aturan pamong harus menunjuk, untuk setiap wayang di kotak pentas, satu wayang di kotak yang sama. Lintang membacanya dua kali, lalu mengambil buku catatan logikanya dari tas. Minggu lalu gurunya menjelaskan apa itu struktur untuk bahasa orde pertama: domain yang tak kosong, satu anggota untuk setiap konstanta, satu relasi untuk setiap predikat, satu fungsi untuk setiap simbol fungsi. “Mas,” katanya pelan, “panitia ini menyalin definisi dari bukuku.”",
+      "Mereka mulai dari kotak. Malam itu, di pendapa sanggar, Mbah Harjo membuka kotak wayang besar milik desa, peti kayu tua yang sisinya digantungi keprak, dan mengeluarkan wayang satu per satu: Arjuna yang ramping, Bima yang besar, Semar yang bulat, Petruk yang jangkung, Gatotkaca, Kresna, beberapa raksasa. Bagas, adik Lintang yang masih kelas tiga, mengusulkan agar kotak pentasnya kosong saja, supaya tidak repot. Mbah Harjo tertawa sampai terbatuk. “Kelir tanpa wayang bukan pentas, Le. Orang datang mau menonton apa?” Setelah berdebat soal ukuran dan waktu, mereka memilih empat saja untuk kotak pentas: Arjuna, Bima, Semar, Petruk. Gatotkaca dan yang lain kembali ke kotak besar, tidak ikut ke festival.",
+      "Lalu nama peran. Lintang menempelkan secarik kertas bertuliskan Sang Utusan pada gapit Arjuna, dan Sang Penjaga pada gapit Bima. “Semar sama Petruk tidak dapat nama?” protes Bagas. “Tidak harus,” kata Mas Danang. “Mereka tetap naik panggung. Naskah saja yang tidak menyebut mereka dengan nama.” Ia bercerita bahwa sanggar dari Pracimantoro, kabarnya, memerankan Sang Utusan dan Sang Penjaga dengan satu wayang yang sama, Gatotkaca. “Itu boleh?” tanya Lintang. “Boleh. Satu wayang memerankan dua nama, tidak ada syarat yang dilanggar. Yang tidak boleh itu nama tanpa wayang, atau nama yang wayangnya tidak ada di kotak pentas.”",
+      "Untuk sifat berani, Lintang menulis daftar di balik lembar latihan sunggingnya: Arjuna, Bima, Petruk. Bagas langsung protes atas nama Semar. “Semar itu bijak, bukan tidak berani,” jawab Lintang, lalu tertawa sendiri karena sadar keputusan itu sepenuhnya miliknya. Untuk hubungan menghormat kepada, ia menulis pasangan-pasangan: Arjuna kepada Semar, Bima kepada Semar, Petruk kepada Semar, Arjuna kepada Bima. Mas Danang menancapkan keempat wayang di gedebog pisang di depan kelir, lalu, karena suka hal-hal yang kelihatan, mengikat benang merah dari setiap wayang ke wayang yang dihormatinya. Benang-benang itu bersilang di bawah lampu. “Ini daftarmu,” katanya kepada Lintang, “dibentangkan di udara.”",
+      "Aturan pamong terasa paling gampang. Pamong Arjuna adalah Semar, pamong Bima adalah Semar, pamong Petruk juga Semar. Lintang sudah mau menulisnya ketika Bagas bertanya, “Terus pamongnya Semar siapa?” Pendapa mendadak sunyi. Dalam beberapa lakon, ada tokoh yang bisa dianggap demikian, tetapi wayangnya tertinggal di kotak besar. “Kalau aturan pamong menunjuk wayang yang tidak ada di kotak pentas, kita gugur,” kata Mas Danang. “Kalau Semar dibiarkan tanpa pamong, aturan kita bolong. Syarat keempat minta setiap wayang punya pamong di kotak yang sama.” Lintang mengusulkan menambah satu wayang ke kotak pentas, tetapi segera melihat masalahnya: wayang baru itu juga butuh pamong. Mbah Harjo, yang sejak tadi diam, akhirnya bicara. “Semar mengemong dirinya sendiri. Sudah, beres.” Dan memang beres: pamong setiap wayang di kotak adalah Semar, termasuk Semar sendiri.",
+      "Malam berikutnya, Lintang ikut Mas Danang mementaskan wayang bilangan di SD desa sebelah. Naskahnya pendek: satu nama, nol; satu aturan langkah; dua aturan gabung, tambah dan kali; satu hubungan, kurang dari. Kelir LED Mas Danang, rakitan bilah bambu dan lampu-lampu kecil, menampilkan bayangan sebutir biji saga merah untuk nol. Setiap kali ia mengetuk kotak dengan cempala, sebutir biji ditambahkan, dan anak-anak berteriak menghitung. Seorang murid kelas lima bertanya bagaimana dengan utang. Mas Danang menggeser kelirnya, dan di sebelah kiri nol muncul biji-biji berwarna nila: utang satu, utang dua, utang tiga. “Naskahnya sama,” katanya. “Kotaknya saja yang kini lebih besar ke kiri.”",
+      "Untuk penutup, Mas Danang mencabut semua biji dari kelir dan menancapkan dua wayang saja, Gareng dan Petruk. “Sekarang naskah bilangan kita pentaskan dengan mereka. Nol adalah Gareng.” Anak-anak terbahak. Ia menjelaskan aturannya sambil menggerakkan kedua wayang: langkah berarti bertukar; tambah menghasilkan Gareng kalau dua yang datang sama, dan Petruk kalau beda; kali menghasilkan Petruk hanya kalau keduanya Petruk; kurang dari hanya berlaku untuk Gareng terhadap Petruk. “Itu bukan bilangan!” teriak seorang anak. “Betul,” jawab Mas Danang. “Tapi setiap syarat panitia terpenuhi. Naskahnya terpentaskan dengan sah.” Lintang mencatat di bukunya: satu bahasa, banyak struktur, dan sebagian sama sekali tak berhubungan dengan bilangan.",
+      "Di rumah, Lintang mengerjakan PR tentang bahasa teori himpunan, yang hanya punya satu lambang hubungan, lambang keanggotaan. Mbah Harjo melirik dari balik kulit kerbau yang sedang ditatahnya. “Satu lambang saja? Berarti boleh dibaca apa saja, to? Lebih tua dari, misalnya, dan yang dibicarakan warga Kepuhsari.” Lintang tertawa dan menulisnya sebagai contoh. Lalu ia teringat kotak-kotak jati di gudang, tempat Mbah menyimpan tatah-tatah kecilnya: kotak kosong, kotak yang hanya berisi kotak kosong, kotak yang berisi keduanya. Ia mengambilnya, membukanya satu per satu di meja, dan menunjukkannya kepada Mbah. “Ini himpunan sungguhan, Mbah. Himpunan kosong, himpunan yang isinya himpunan kosong, dan seterusnya. Semuanya berhingga sampai ke dalam-dalamnya.” Mbah Harjo mengangkat bahu. “Dua kotak kosong itu tetap dua kotak, Nduk.” Lintang mengangguk. Analogi selalu punya batas.",
+      "Dalam perjalanan pulang dari latihan, Bagas masih belum rela usul kotak kosongnya ditolak. Mas Danang mengajaknya main tebakan. “Kalimat ini benar di kotak pentas mana pun: ada wayang yang berani atau tidak berani. Setuju?” Bagas setuju. “Di kotak kosong, kalimat itu salah. Tak ada wayang, jadi tak ada yang berani dan tak ada yang tidak berani.” Bagas diam lama. Lalu ia mengusulkan hal baru: naskah tandingan dengan satu nama tambahan, Sang Raja Langit, yang hanya disebut-sebut dan tak pernah ada wayangnya. Mas Danang tidak menolak. “Boleh, di naskahmu sendiri. Tapi kalau seseorang bilang Sang Raja Langit berani, kamu tidak bisa langsung menyimpulkan ada yang berani di panggung. Kamu butuh satu keterangan lagi: bahwa Sang Raja Langit memang salah satu wayang di kotak.”",
+      "Hari festival tiba. Pendapa kabupaten penuh kotak wayang dari berbagai kecamatan. Sebelum pentas, juri memeriksa pemeranan setiap sanggar. Lintang diizinkan duduk di belakang meja juri, dan Bu Wening, guru seni yang memimpin penjurian, membisikkan catatannya. Sanggar dari Pracimantoro dengan Gatotkaca untuk dua nama lolos. Sanggar dari Baturetno menulis bahwa pamong dari Semar adalah wayang yang ditinggal di rumah, dan gugur. “Aturan pamongnya melompat keluar kotak,” bisik Bu Wening. Sanggar ketiga lupa membawa wayang yang memerankan Sang Penjaga; nama itu tak bertuan, dan sanggar itu juga gugur. Lintang menyadari bahwa juri tidak menilai keindahan apa pun pada tahap ini. Mereka hanya memeriksa empat syarat.",
+      "Sanggar Kepuhsari tampil paling akhir. Mas Danang menyalakan kelir LED-nya, dan bayangan keempat wayang membesar memenuhi layar, menjadi semacam dataran luas penuh tokoh tempat semua orang bisa melihat siapa menghormat kepada siapa. Ketika dalang membacakan kalimat pertama, Sang Utusan menghormat kepada pamong dari Sang Penjaga, penonton mengangguk: pamong Bima adalah Semar, dan Arjuna memang menghormat kepada Semar. Kalimat kedua, ada yang berani, jelas benar. Ketika kalimat ketiga dibacakan, setiap tokoh menghormat kepada seseorang, beberapa penonton tertawa: Semar tak menghormat kepada siapa pun di panggung itu. Di panggung sanggar lain, kalimat yang sama benar. Naskahnya satu. Benar-salahnya ditentukan pemeranan.",
+      "Malamnya, di teras, Lintang menulis di halaman belakang buku catatannya. Sebuah bahasa hanyalah naskah kosong. Sebuah struktur adalah kotak pentas yang tak kosong, satu wayang untuk setiap nama, satu daftar untuk setiap sifat dan hubungan, dan aturan yang selalu menunjuk wayang di kotak yang sama. Di bawahnya ia menulis pertanyaan untuk dirinya sendiri: kalau pamong dari pamong dari Sang Utusan, siapa itu, dan bagaimana menghitungnya? Di sebelahnya, Mbah Harjo menyelesaikan lubang terakhir pada kulit Semar yang baru. Ia mengangkat wayang yang belum diwarnai itu ke arah lampu, dan bayangannya jatuh di dinding: bulat, tenang, mengemong dirinya sendiri."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/struktur-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Mbah Harjo membuka kotak wayang besar di pendapa sanggar pada malam hari, sementara Lintang dan Bagas memilih empat wayang untuk kotak pentas.",
+        "quote": "Kelir tanpa wayang bukan pentas."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/struktur-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Di depan kelir LED dari bilah bambu, Mas Danang memainkan Gareng dan Petruk di hadapan murid-murid SD yang tertawa.",
+        "quote": "Itu bukan bilangan, tapi naskahnya terpentaskan dengan sah."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Naskah festival yang hanya berisi nama peran, sifat, hubungan, dan aturan",
+        "texConcept": "Bahasa orde pertama yang belum ditafsirkan",
+        "formula": "\\mathcal{L} = \\{a, b, B, H, f\\}",
+        "explanation": "Simbol konstanta, simbol predikat, dan simbol fungsi belum menunjuk apa pun."
+      },
+      {
+        "storyElement": "Empat syarat panitia di balik naskah",
+        "texConcept": "Definisi struktur",
+        "formula": "\\lvert \\mathfrak{M} \\rvert \\neq \\emptyset, \\; c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert, \\; R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n, \\; f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert",
+        "explanation": "Setiap syarat panitia adalah satu butir definisi struktur."
+      },
+      {
+        "storyElement": "Kotak pentas berisi Arjuna, Bima, Semar, dan Petruk",
+        "texConcept": "Domain",
+        "formula": "\\lvert \\mathfrak{M} \\rvert = \\{\\text{Arjuna}, \\text{Bima}, \\text{Semar}, \\text{Petruk}\\}",
+        "explanation": "Himpunan benda yang dibicarakan dan dijelajahi kuantor. Wayang di kotak besar tidak ikut dihitung."
+      },
+      {
+        "storyElement": "Usul Bagas agar kotak pentas kosong, ditolak Mbah Harjo",
+        "texConcept": "Domain harus tak kosong",
+        "formula": "\\lvert \\mathfrak{M} \\rvert \\neq \\emptyset",
+        "explanation": "Definisi melarang domain kosong."
+      },
+      {
+        "storyElement": "Kertas Sang Utusan di gapit Arjuna, Sang Penjaga di gapit Bima",
+        "texConcept": "Tafsiran simbol konstanta",
+        "formula": "a^{\\mathfrak{M}} = \\text{Arjuna}, \\quad b^{\\mathfrak{M}} = \\text{Bima}",
+        "explanation": "Setiap konstanta menunjuk tepat satu anggota domain."
+      },
+      {
+        "storyElement": "Sanggar Pracimantoro: Gatotkaca memerankan dua nama",
+        "texConcept": "Dua konstanta boleh berbagi rujukan",
+        "formula": "a^{\\mathfrak{M}'} = b^{\\mathfrak{M}'}",
+        "explanation": "Definisi tidak melarang dua nama menunjuk benda yang sama."
+      },
+      {
+        "storyElement": "Semar dan Petruk naik panggung tanpa nama peran",
+        "texConcept": "Anggota domain tak harus bernama",
+        "explanation": "Struktur yang setiap anggotanya bernama disebut terliput; itu dibahas di topik berikutnya."
+      },
+      {
+        "storyElement": "Daftar berani di balik lembar sunggingan",
+        "texConcept": "Tafsiran predikat satu tempat",
+        "formula": "B^{\\mathfrak{M}} = \\{\\text{Arjuna}, \\text{Bima}, \\text{Petruk}\\}",
+        "explanation": "Sebuah himpunan bagian domain."
+      },
+      {
+        "storyElement": "Benang merah dari wayang ke wayang yang dihormatinya",
+        "texConcept": "Tafsiran predikat dua tempat",
+        "formula": "H^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^2",
+        "explanation": "Himpunan pasangan terurut; arah benang adalah urutan pasangan."
+      },
+      {
+        "storyElement": "Pertanyaan Bagas: pamongnya Semar siapa?",
+        "texConcept": "Fungsi tafsiran harus total",
+        "formula": "f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert \\to \\lvert \\mathfrak{M} \\rvert",
+        "explanation": "Setiap anggota domain harus punya hasil."
+      },
+      {
+        "storyElement": "Sanggar Baturetno gugur: pamong Semar wayang yang ditinggal di rumah",
+        "texConcept": "Hasil fungsi harus di dalam domain",
+        "explanation": "Aturan yang melompat keluar domain bukan fungsi dari domain ke domain."
+      },
+      {
+        "storyElement": "Semar mengemong dirinya sendiri",
+        "texConcept": "Fungsi konstan yang sah",
+        "formula": "f^{\\mathfrak{M}}(x) = \\text{Semar} \\text{ untuk semua } x",
+        "explanation": "Definisi tidak menuntut fungsi yang menarik, hanya fungsi yang utuh dari domain ke domain."
+      },
+      {
+        "storyElement": "Wayang bilangan dengan biji saga di kelir LED",
+        "texConcept": "Model standar aritmetika",
+        "formula": "\\lvert \\mathfrak{N} \\rvert = \\mathbb{N}, \\; 0^{\\mathfrak{N}} = 0, \\; {\\prime}^{\\mathfrak{N}}(n) = n + 1",
+        "explanation": "Pemeranan yang menafsirkan setiap simbol seperti arti sehari-harinya."
+      },
+      {
+        "storyElement": "Biji nila untuk utang di sebelah kiri nol",
+        "texConcept": "Struktur untuk bahasa aritmetika dengan domain bilangan bulat",
+        "formula": "\\lvert \\mathfrak{M} \\rvert = \\mathbb{Z}",
+        "explanation": "Naskah yang sama, domain yang lebih besar."
+      },
+      {
+        "storyElement": "Nol adalah Gareng",
+        "texConcept": "Suplemen: struktur aritmetika tanpa bilangan",
+        "formula": "\\lvert \\mathfrak{G} \\rvert = \\{\\text{Gareng}, \\text{Petruk}\\}",
+        "explanation": "Contoh konkret di luar naskah untuk klaim naskah bahwa ada struktur yang tak berhubungan dengan bilangan."
+      },
+      {
+        "storyElement": "Lambang keanggotaan dibaca lebih tua dari; kotak-kotak jati bertingkat",
+        "texConcept": "Struktur untuk bahasa teori himpunan, termasuk HF",
+        "formula": "\\in^{\\mathfrak{HF}} = \\{\\langle x, y \\rangle : x \\in y\\}",
+        "explanation": "Satu lambang, banyak tafsiran; di HF tafsirannya keanggotaan sungguhan."
+      },
+      {
+        "storyElement": "Ada wayang yang berani atau tidak berani, benar di kotak mana pun",
+        "texConcept": "Domain tak kosong membuat kalimat ini valid",
+        "formula": "\\vDash \\exists x\\, (\\varphi(x) \\lor \\lnot \\varphi(x))",
+        "explanation": "Di domain kosong kalimat itu akan salah."
+      },
+      {
+        "storyElement": "Sang Raja Langit yang tak pernah punya wayang",
+        "texConcept": "Logika bebas",
+        "formula": "\\varphi(a), \\; \\exists x\\,(x = a) \\;\\therefore\\; \\exists x\\, \\varphi(x)",
+        "explanation": "Bila nama boleh tak bertuan, generalisasi eksistensial butuh premis tambahan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Kancil dan Kotak Panggung",
+    "subtitle": "Dongeng ceria tentang Kancil yang ingin bermain sandiwara, naskah yang tak menyebut siapa pun, kotak panggung yang tak boleh kosong, dan Kura-kura yang tahu bahwa setiap nama harus punya pemerannya",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Sebuah cerita baru hidup ketika setiap nama di dalamnya diperankan teman yang benar-benar ada di panggung, dan panggungnya tidak pernah kosong.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Naskah dari Burung Hantu",
+        "text": "Di hutan jati dekat bukit kapur, Kancil menemukan selembar daun jati yang lebar di depan sarangnya. Burung Hantu menulis di situ: “Mainkan sandiwara ini! Ada Si Pemberani dan Si Penolong. Si Penolong menolong temannya.” Kancil melompat senang. “Tapi siapa Si Pemberani? Siapa Si Penolong?” Daun itu tidak menjawab.",
+        "image": "/images/struktur-orde-pertama/fabel-1.webp",
+        "parentTip": "Naskah itu punya nama-nama, tetapi belum menunjuk siapa pun. Dalam logika, bahasa juga seperti ini: namanya belum berarti apa-apa sebelum kita memilih siapa pemerannya."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Kotak Panggung Kosong",
+        "text": "Kancil menyiapkan kotak kayu besar sebagai panggung. “Aku mulai sekarang!” serunya. Tapi di atas kotak itu tidak ada siapa-siapa. Kura-kura merayap mendekat. “Kancil, panggungmu kosong. Siapa yang mau ditonton?” Kancil menggaruk telinganya. “Oh iya. Panggung kosong bukan sandiwara.”",
+        "image": "/images/struktur-orde-pertama/fabel-2.webp",
+        "parentTip": "Panggung harus berisi paling sedikit satu pemain. Ajak anak menghitung: kalau tidak ada pemain sama sekali, bisakah ada yang berani atau yang menolong?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Teman-teman Naik Panggung",
+        "text": "Kancil memanggil teman-temannya. Monyet naik ke kotak panggung, lalu Ayam Hutan, lalu Kura-kura sendiri. “Monyet jadi Si Pemberani!” kata Kancil. “Kura-kura jadi Si Penolong!” Ayam Hutan berkokok kecewa. “Aku tidak dapat nama?” Kancil tersenyum. “Kamu tetap main. Tidak semua pemain harus punya nama di naskah.”",
+        "image": "/images/struktur-orde-pertama/fabel-3.webp",
+        "parentTip": "Setiap nama diperankan satu teman di panggung. Ada teman yang ikut bermain tanpa nama, dan itu tidak apa-apa."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Teman Siapa yang Ditolong?",
+        "text": "“Si Penolong menolong temannya,” baca Kancil. Kura-kura menolong Monyet. Monyet menolong Ayam Hutan. “Ayam Hutan menolong siapa?” tanya Monyet. Ayam Hutan menunjuk Banteng yang sedang tidur jauh di sungai. Kura-kura menggeleng. “Banteng tidak di panggung. Pilih yang ada di sini.” Ayam Hutan berpikir, lalu menolong Kura-kura.",
+        "image": "/images/struktur-orde-pertama/fabel-4.webp",
+        "parentTip": "Aturan menolong harus selalu menunjuk teman yang ada di panggung yang sama. Dalam logika, ini syarat bahwa fungsi harus memberi hasil di dalam domain."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Sandiwara Pertama di Hutan Jati",
+        "text": "Sandiwara pun dimulai. Monyet melompat berani, Kura-kura menolong, Ayam Hutan berkokok, dan semua hewan bertepuk tangan. Burung Hantu mengangguk dari dahan. “Naskahku sama untuk semua hutan. Tapi di sini, Monyet yang berani.” Kancil tertawa. “Besok kita main lagi, dengan pemeran yang lain!”",
+        "image": "/images/struktur-orde-pertama/fabel-5.webp",
+        "parentTip": "Naskah yang sama bisa dimainkan dengan pemeran yang berbeda. Dalam logika, satu bahasa punya banyak struktur, dan setiap struktur adalah satu cara memerankan naskahnya."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Kotak Pentas",
+    "subtitle": "Sepuluh bait pantun tentang naskah yang belum bermakna, kotak wayang yang tak boleh kosong, nama yang harus bertuan, dan satu bahasa yang dipentaskan di banyak panggung, dari bengkel tatah Kepuhsari",
+    "image": "/images/struktur-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Tatah dipukul ganden jati,",
+          "Kulit kerbau dilubangi rapi;",
+          "Naskah dibaca belum berarti,",
+          "Sebelum wayang dipilih pasti."
+        ]
+      },
+      {
+        "lines": [
+          "Kelir putih dibentang lebar,",
+          "Blencong menyala di malam hari;",
+          "Kotak pentas jangan dibiar,",
+          "Kosong tak ada yang menari."
+        ]
+      },
+      {
+        "lines": [
+          "Gapit tanduk dijepit kencang,",
+          "Arjuna ramping di gedebog pisang;",
+          "Satu nama satu wayang,",
+          "Tak boleh nama tanpa pasangan."
+        ]
+      },
+      {
+        "lines": [
+          "Prada emas di mahkota Kresna,",
+          "Sungging lapis berwarna-warni;",
+          "Dua nama boleh satu rupa,",
+          "Wayang tak bernama pun menari."
+        ]
+      },
+      {
+        "lines": [
+          "Benang merah diikat erat,",
+          "Dari Arjuna ke arah Semar;",
+          "Hubungan ditulis pasangan tepat,",
+          "Dari kotak, tak dari luar."
+        ]
+      },
+      {
+        "lines": [
+          "Bukit kapur di Manyaran,",
+          "Hutan jati menghijau sepi;",
+          "Setiap wayang diberi pamongan,",
+          "Di kotak sama, tak lari pergi."
+        ]
+      },
+      {
+        "lines": [
+          "Biji saga merah menyala,",
+          "Satu-satu ditambah dalang;",
+          "Nol dan langkah tafsiran biasa,",
+          "Model standar disebut orang."
+        ]
+      },
+      {
+        "lines": [
+          "Gareng berlari, Petruk menari,",
+          "Anak-anak tertawa riang;",
+          "Naskah bilangan tanpa bilangan sejati,",
+          "Tetap sah dipentaskan orang."
+        ]
+      },
+      {
+        "lines": [
+          "Kotak jati di dalam kotak,",
+          "Kotak kosong di paling dalam;",
+          "Lambang anggota boleh ditebak,",
+          "Strukturlah yang memberi makna dalam."
+        ]
+      },
+      {
+        "lines": [
+          "Kayon diputar tanda usai,",
+          "Penonton pulang lewat pematang;",
+          "Naskah satu, panggung tak selesai,",
+          "Benar-salah ditentukan panggung."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun dikenal luas di seluruh Nusantara, dan di tanah Jawa ia bersaudara dengan parikan, sajak pendek bersampiran yang sering terdengar dalam lawakan panakawan di tengah pentas wayang. Setiap bait di sini bersajak a-b-a-b atau mendekatinya: dua baris sampiran dari bengkel tatah sungging dan panggung wayang di Kepuhsari, seperti tatah dan ganden, kelir dan blencong, gapit dari tanduk, prada di mahkota, bukit kapur dan hutan jati Manyaran, kotak jati bertingkat, dan kayon penutup pentas, lalu dua baris isi yang membawa satu gagasan. Berturut-turut: bahasa yang belum ditafsirkan; domain yang tak boleh kosong; setiap konstanta menunjuk satu anggota domain; dua konstanta boleh berbagi rujukan dan anggota tak harus bernama; predikat sebagai himpunan pasangan dari domain; fungsi yang selalu mendarat di domain; model standar aritmetika $\\mathfrak{N}$; struktur untuk $\\mathcal{L}_A$ yang tak berhubungan dengan bilangan; tafsiran lambang $\\in$ dan struktur $\\mathfrak{HF}$; dan satu naskah yang benar-salahnya ditentukan oleh struktur."
+  },
+  "verse": {
+    "surahTitle": "Kotak yang Tak Pernah Kosong",
+    "subtitle": "Sembilan ayat alegoris tentang naskah yang belum berarti, para pemeran yang dipilih, aturan yang tak boleh melompat keluar, dan satu bahasa yang menghidupi banyak dunia",
+    "invocation": "Dengan ketelitian seorang penatah yang tahu letak setiap lubang, dan kerendahan hati seorang dalang yang tahu bahwa naskah tak berarti tanpa pemerannya.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah naskah yang ditulis tanpa menyebut siapa pun. Nama-namanya menunggu, hubungannya menggantung, dan kalimat-kalimatnya belum benar, belum pula salah.",
+        "gloss": "Bahasa orde pertama, dengan sendirinya, belum ditafsirkan. Simbol konstanta, fungsi, dan predikat tidak membawa arti tertentu."
+      },
+      {
+        "number": 2,
+        "text": "Maka sediakanlah sebuah kotak, dan janganlah kotak itu kosong, sebab kelir tanpa pemeran bukanlah pentas.",
+        "gloss": "Syarat pertama definisi struktur: domain $\\lvert \\mathfrak{M} \\rvert$ adalah himpunan tak kosong."
+      },
+      {
+        "number": 3,
+        "text": "Berilah setiap nama satu pemeran dari dalam kotak. Dua nama boleh berbagi satu rupa, dan tak setiap pemeran harus dipanggil dengan nama.",
+        "gloss": "Untuk setiap konstanta $c$, sebuah anggota $c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert$. Dua konstanta boleh menunjuk anggota yang sama; anggota domain tak harus bernama."
+      },
+      {
+        "number": 4,
+        "text": "Tuliskanlah siapa bersifat apa dan siapa terhubung kepada siapa, dan ambillah mereka semua dari kotak yang sama.",
+        "gloss": "Untuk setiap predikat $n$-tempat $R$ selain identitas, sebuah relasi $R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n$."
+      },
+      {
+        "number": 5,
+        "text": "Dan bila engkau menetapkan aturan, biarlah ia menjawab bagi setiap pemeran, dan janganlah jawabannya melompat keluar dari kotak.",
+        "gloss": "Untuk setiap simbol fungsi $n$-tempat $f$, sebuah fungsi $f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert$: total, dan nilainya di domain."
+      },
+      {
+        "number": 6,
+        "text": "Hanya satu kata yang tak boleh kau tafsirkan sendiri: kata yang menyatakan sama. Sebab yang sama tetaplah sama di setiap panggung.",
+        "gloss": "Definisi struktur menafsirkan setiap predikat selain $=$. Identitas adalah simbol logis dan selalu berarti kesamaan sungguhan."
+      },
+      {
+        "number": 7,
+        "text": "Satu naskah dipentaskan di banyak panggung: dengan bilangan yang biasa, dengan bilangan yang berutang, bahkan dengan dua pemeran yang bukan bilangan sama sekali. Semuanya sah selama syaratnya dipenuhi.",
+        "gloss": "$\\mathcal{L}_A$ punya model standar $\\mathfrak{N}$, struktur dengan domain $\\mathbb{Z}$, dan struktur yang tak berhubungan dengan bilangan; yang terakhir dicontohkan di luar naskah dengan Gareng dan Petruk."
+      },
+      {
+        "number": 8,
+        "text": "Bentuk lambang tidak mengikat maknanya. Tanda keanggotaan boleh dibaca lebih tua dari, dan boleh pula dibaca keanggotaan sejati di antara kotak-kotak yang bersarang sampai ke kekosongan.",
+        "gloss": "Struktur untuk $\\mathcal{L}_Z$: warga dengan relasi lebih tua dari, $\\mathbb{N}$ dengan $\\geq$, dan $\\mathfrak{HF}$, struktur himpunan berhingga turun-temurun."
+      },
+      {
+        "number": 9,
+        "text": "Ketahuilah, aturan kecil tentang kotak menentukan hukum besar tentang kebenaran. Karena kotak tak pernah kosong, sesuatu selalu ada; karena setiap nama bertuan, yang dinamai pasti ada.",
+        "gloss": "Domain tak kosong menjadikan $\\exists x\\, (\\varphi(x) \\lor \\lnot \\varphi(x))$ valid; nama yang wajib merujuk ke domain menjadikan generalisasi eksistensial sehat. Logika bebas melonggarkan syarat kedua."
+      }
+    ],
+    "closingReflection": "Sebuah naskah menunggu pemerannya, dan sebuah bahasa menunggu dunianya. Kita sering mengira kata-kata sudah membawa arti sejak lahir, padahal arti datang dari pilihan yang kita buat: siapa yang naik panggung, siapa memerankan siapa, dan aturan apa yang kita pegang. Barangkali kebijaksanaan dimulai dari kesadaran itu: bahwa naskah yang sama bisa benar di satu panggung dan keliru di panggung lain, dan bahwa memeriksa pemeranan adalah langkah pertama sebelum menilai."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Apa yang Dibutuhkan Sebuah Bahasa agar Bermakna?",
+    "setting": "Di pendapa sanggar desa Kepuhsari pada malam sebelum festival, ketika empat wayang sudah tertancap di gedebog di depan kelir, benang-benang merah membentang di antara mereka, dan kotak wayang besar masih terbuka di samping dalang",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, naskah festival memuat kalimat $H(a, f(b))$: Sang Utusan menghormat kepada pamong dari Sang Penjaga. Sebelum sanggar memilih wayangnya, benarkah kalimat itu, atau salah?",
+        "choices": [
+          {
+            "label": "Belum keduanya. Bahasa orde pertama belum ditafsirkan; $a$, $b$, $f$, dan $H$ belum berarti apa-apa.",
+            "nextId": "t2",
+            "insight": "Tepat. Simbol konstanta, simbol fungsi, dan simbol predikat tidak membawa arti tertentu. Arti diberikan dengan menetapkan sebuah struktur."
+          },
+          {
+            "label": "Benar, karena kalimatnya tersusun menurut aturan pembentukan.",
+            "nextId": "t2",
+            "insight": "Tersusun dengan benar hanya berarti kalimat itu sebuah formula. Benar atau salah adalah soal arti, dan bahasa orde pertama, dengan sendirinya, belum punya arti."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Di logika proposisional, sebuah valuasi cukup memberi setiap variabel proposisi nilai benar atau salah. Mengapa itu tidak cukup untuk $\\exists x\\, B(x)$?",
+        "choices": [
+          {
+            "label": "Karena kalimat itu bertanya tentang benda: kita perlu tahu benda apa saja yang dibicarakan dan mana yang bersifat $B$.",
+            "nextId": "t3",
+            "insight": "Benar. Formula orde pertama punya bagian dalam: nama, sifat, hubungan, aturan, dan kuantor yang menjelajahi kumpulan benda. Penafsirnya harus sebuah dunia kecil, yaitu struktur."
+          },
+          {
+            "label": "Sebenarnya cukup; beri saja $\\exists x\\, B(x)$ nilai benar.",
+            "nextId": "t3",
+            "insight": "Nilai yang diberikan begitu saja tidak menjelaskan mengapa ia benar, dan tidak terhubung dengan $B(a)$ atau $B(b)$. Struktur menyediakan benda-benda sehingga nilai kebenaran ditentukan oleh isi dunianya."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Apa saja yang harus ditetapkan sebuah struktur untuk bahasa $\\mathcal{L}$?",
+        "choices": [
+          {
+            "label": "Domain tak kosong, satu anggota untuk setiap simbol konstanta, satu relasi untuk setiap simbol predikat selain identitas, dan satu fungsi untuk setiap simbol fungsi.",
+            "nextId": "t4",
+            "insight": "Tepat: $\\lvert \\mathfrak{M} \\rvert \\neq \\emptyset$, $c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert$, $R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n$, dan $f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert$."
+          },
+          {
+            "label": "Cukup nilai benar atau salah untuk setiap kalimat di naskah.",
+            "nextId": "t4",
+            "insight": "Itu akibatnya, bukan bahannya. Struktur menetapkan domain dan tafsiran simbol-simbol dasar; benar-salahnya kalimat kemudian dihitung dari situ, di topik tentang keterpenuhan."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bagas mengusulkan kotak pentas yang kosong. Bolehkah domain sebuah struktur berupa himpunan kosong?",
+        "choices": [
+          {
+            "label": "Tidak. Definisi menuntut domain yang tak kosong.",
+            "nextId": "t5",
+            "insight": "Benar. Lagi pula, simbol konstanta tak akan punya anggota untuk ditunjuk. Di akhir bagian, naskah menunjukkan bahwa larangan ini juga membentuk logika kita."
+          },
+          {
+            "label": "Boleh, asal bahasanya tidak punya simbol konstanta.",
+            "nextId": "t5",
+            "insight": "Masuk akal sebagai gagasan, tetapi definisi struktur dalam naskah melarangnya tanpa kecuali: domain selalu himpunan tak kosong."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sanggar Pracimantoro memerankan Sang Utusan dan Sang Penjaga dengan satu wayang, Gatotkaca. Sedangkan di sanggar Kepuhsari, Semar dan Petruk tak memerankan nama apa pun. Adakah yang melanggar definisi?",
+        "choices": [
+          {
+            "label": "Tidak ada. Dua konstanta boleh menunjuk anggota yang sama, dan anggota domain tak harus bernama.",
+            "nextId": "t6",
+            "insight": "Tepat. Yang dituntut hanya bahwa setiap konstanta menunjuk tepat satu anggota domain. Struktur yang setiap anggotanya bernama punya nama khusus, struktur terliput, dan dibahas di topik berikutnya."
+          },
+          {
+            "label": "Pracimantoro melanggar, karena satu wayang tak boleh memerankan dua nama.",
+            "nextId": "t6",
+            "insight": "Definisi tidak melarangnya: $a^{\\mathfrak{M}} = b^{\\mathfrak{M}}$ diperbolehkan. Yang dilarang adalah nama tanpa rujukan atau nama yang menunjuk ke luar domain."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sifat berani ditafsirkan sebagai $B^{\\mathfrak{M}} = \\{\\text{Arjuna}, \\text{Bima}, \\text{Petruk}\\}$. Benda macam apa tafsiran sebuah predikat dua tempat seperti menghormat kepada?",
+        "choices": [
+          {
+            "label": "Himpunan pasangan terurut anggota domain, yaitu himpunan bagian dari $\\lvert \\mathfrak{M} \\rvert^2$.",
+            "nextId": "t7",
+            "insight": "Benar. Urutan dalam pasangan penting: $\\langle \\text{Arjuna}, \\text{Semar} \\rangle$ berbeda dari $\\langle \\text{Semar}, \\text{Arjuna} \\rangle$, seperti arah benang merah di gedebog."
+          },
+          {
+            "label": "Sebuah fungsi dari domain ke domain.",
+            "nextId": "t7",
+            "insight": "Fungsi adalah tafsiran simbol fungsi. Predikat dua tempat menjadi relasi: himpunan pasangan, yang boleh membuat satu anggota terhubung ke banyak anggota, ke satu, atau ke tak satu pun."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Bagas bertanya siapa pamong Semar. Sanggar Baturetno menjawab dengan wayang yang tertinggal di rumah. Mengapa mereka gugur?",
+        "choices": [
+          {
+            "label": "Karena $f^{\\mathfrak{M}}$ harus fungsi dari domain ke domain: setiap anggota harus punya hasil, dan hasilnya harus di dalam domain.",
+            "nextId": "t8",
+            "insight": "Tepat. Aturan yang melompat keluar domain tak memenuhi $f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert$. Jawaban Mbah Harjo, Semar mengemong dirinya sendiri, memenuhi keduanya."
+          },
+          {
+            "label": "Karena tidak sopan menjadikan wayang yang tak hadir sebagai pamong.",
+            "nextId": "t8",
+            "insight": "Kesopanan bukan urusan definisi. Alasannya teknis: tafsiran simbol fungsi harus memberi hasil di dalam domain untuk setiap masukan dari domain."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Bila bahasa memuat lambang $=$, bolehkah sebuah struktur menafsirkannya sebagai sama-sama Pandawa?",
+        "choices": [
+          {
+            "label": "Tidak. Definisi menafsirkan setiap predikat selain $=$; identitas simbol logis dan selalu berarti kesamaan sungguhan.",
+            "nextId": "t9",
+            "insight": "Benar. $t_1 = t_2$ benar tepat ketika keduanya menunjuk benda yang sama. Ketentuan itu ditulis dalam definisi keterpenuhan, bukan diserahkan kepada struktur."
+          },
+          {
+            "label": "Boleh, sama seperti predikat lainnya.",
+            "nextId": "t9",
+            "insight": "Lihat sisipan kecil di definisi: predikat selain $=$. Identitas tidak ikut ditafsirkan ulang oleh struktur."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Struktur $\\mathfrak{N}$ dengan domain $\\mathbb{N}$, $0^{\\mathfrak{N}} = 0$, ${\\prime}^{\\mathfrak{N}}(n) = n + 1$, penjumlahan, perkalian, dan kurang dari yang biasa disebut model standar aritmetika. Apakah itu satu-satunya struktur untuk $\\mathcal{L}_A$?",
+        "choices": [
+          {
+            "label": "Bukan. Ada struktur dengan domain $\\mathbb{Z}$, bahkan struktur yang tak berhubungan dengan bilangan, misalnya dua wayang Gareng dan Petruk.",
+            "nextId": "t10",
+            "insight": "Tepat. Naskah menyebut $\\mathbb{Z}$ dan menegaskan bahwa ada struktur yang sama sekali tak berhubungan dengan bilangan. Struktur Gareng-Petruk adalah contoh konkret di luar naskah."
+          },
+          {
+            "label": "Ya, karena simbol-simbolnya jelas berarti bilangan.",
+            "nextId": "t10",
+            "insight": "Bentuk simbol hanya mengingatkan pada bilangan; ia tidak memaksa. Struktur apa pun yang memenuhi empat syarat sah, dan $\\mathfrak{N}$ disebut standar justru karena ada yang tak standar."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bahasa teori himpunan $\\mathcal{L}_Z$ hanya punya lambang $\\in$. Bolehkah domainnya warga Kepuhsari, dengan $\\in$ ditafsirkan sebagai lebih tua dari?",
+        "choices": [
+          {
+            "label": "Boleh. Struktur untuk $\\mathcal{L}_Z$ hanya butuh sebuah himpunan dan satu relasi dua tempat.",
+            "nextId": "t11",
+            "insight": "Benar, secara teknis itu struktur yang sah, begitu pula $\\mathbb{N}$ dengan $n \\geq m$. Ada juga $\\mathfrak{HF}$, yang domainnya himpunan berhingga turun-temurun dan tafsiran $\\in$-nya keanggotaan sungguhan."
+          },
+          {
+            "label": "Tidak boleh, karena $\\in$ berarti menjadi anggota.",
+            "nextId": "t11",
+            "insight": "Itu tafsiran yang kita harapkan, seperti di $\\mathfrak{HF}$. Tetapi $\\in$ simbol nonlogis, dan struktur bebas menafsirkannya sebagai relasi dua tempat apa pun."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Mengapa $\\exists x\\, (\\varphi(x) \\lor \\lnot \\varphi(x))$ valid, dan mengapa dari $\\varphi(a)$ boleh disimpulkan $\\exists x\\, \\varphi(x)$?",
+        "choices": [
+          {
+            "label": "Yang pertama karena domain tak pernah kosong; yang kedua karena setiap konstanta menunjuk anggota domain.",
+            "nextId": "t12",
+            "insight": "Tepat. Ketentuan tentang struktur membentuk logika. Bila nama boleh tak bertuan, kita menuju logika bebas, dan generalisasi eksistensial butuh premis tambahan $\\exists x\\,(x = a)$."
+          },
+          {
+            "label": "Keduanya berlaku begitu saja, apa pun definisi strukturnya.",
+            "nextId": "t12",
+            "insight": "Tidak. Di domain kosong, kalimat pertama salah. Bila nama boleh menunjuk ke luar domain, $\\varphi(a)$ tak menjamin $\\exists x\\, \\varphi(x)$. Keduanya bersandar pada syarat definisi."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang fondasi semantik orde pertama. Sebuah bahasa, dengan sendirinya, adalah naskah kosong. Sebuah struktur $\\mathfrak{M}$ mengisinya: domain tak kosong $\\lvert \\mathfrak{M} \\rvert$, satu anggota $c^{\\mathfrak{M}}$ untuk setiap nama, relasi $R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n$ untuk setiap predikat selain identitas, dan fungsi $f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert$ untuk setiap simbol fungsi. Satu bahasa punya banyak struktur, dan setiap ketentuan kecil dalam definisi membawa akibat bagi logika. Selanjutnya kita akan menghitung nilai term seperti $f(f(a))$ dan bertanya kapan sebuah formula benar di sebuah struktur. Esok, ketika kayon diputar di depan kelir, ingatlah bahwa naskah yang sama menunggu banyak panggung."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Lintang · Tatah & Tafsir",
+    "authorHandle": "@lintang_nyungging",
+    "authorBio": "Kelas sebelas. Nyungging wayang di Kepuhsari, Manyaran, Wonogiri. Urus toko daring bengkel Mbah. Lagi belajar logika orde pertama.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Panitia festival wayang pelajar ngirim naskah yang SAMA ke semua sanggar se-Wonogiri. Isinya cuma nama peran, sifat, hubungan, dan aturan. Nggak ada satu wayang pun. Ternyata ini persis materi logikaku minggu ini: STRUKTUR orde pertama. Utas:",
+        "likes": "612",
+        "reposts": "143"
+      },
+      {
+        "index": 2,
+        "text": "1/ Naskahnya: dua nama (Sang Utusan, Sang Penjaga), satu sifat (berani), satu hubungan (menghormat kepada), satu aturan (pamong dari). Bahasa orde pertama juga gitu: simbol-simbolnya BELUM BERMAKNA. Artinya datang dari struktur.",
+        "formula": "\\mathcal{L} = \\{a, b, B, H, f\\}",
+        "likes": "331",
+        "reposts": "58"
+      },
+      {
+        "index": 3,
+        "text": "2/ Struktur = 4 hal. (1) domain, harus NGGAK KOSONG. (2) tiap konstanta nunjuk 1 anggota domain. (3) tiap predikat jadi himpunan tupel dari domain. (4) tiap simbol fungsi jadi fungsi dari domain KE domain. Syarat panitia festival = definisi ini, kata per kata.",
+        "formula": "\\lvert \\mathfrak{M} \\rvert \\neq \\emptyset, \\; c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert, \\; R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n, \\; f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert",
+        "likes": "804",
+        "reposts": "219",
+        "reply": {
+          "handle": "@mbah_harjo_natah",
+          "displayName": "Mbah Harjo",
+          "time": "2 jam lalu",
+          "text": "Kelir tanpa wayang bukan pentas. Itu syarat nomor satu sejak zaman Mbah muda."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Kotak pentas kami: Arjuna, Bima, Semar, Petruk. Sang Utusan = Arjuna, Sang Penjaga = Bima. Semar & Petruk nggak dapat nama, dan itu BOLEH. Sanggar Pracimantoro malah pakai Gatotkaca buat dua nama sekaligus. Juga boleh.",
+        "formula": "a^{\\mathfrak{M}} = \\text{Arjuna}, \\quad b^{\\mathfrak{M}} = \\text{Bima}",
+        "likes": "377",
+        "reposts": "61"
+      },
+      {
+        "index": 5,
+        "text": "4/ Plot twist dari adikku: “pamongnya Semar siapa?” Aturan fungsi harus kasih hasil buat SETIAP anggota, dan hasilnya harus DI DALAM kotak. Sanggar Baturetno gugur gara-gara pamong Semar-nya wayang yang ketinggalan di rumah. Kami: Semar ngemong dirinya sendiri. Sah.",
+        "formula": "f^{\\mathfrak{M}}(\\text{Semar}) = \\text{Semar}",
+        "likes": "958",
+        "reposts": "274",
+        "reply": {
+          "handle": "@bagas_kelas3",
+          "displayName": "Bagas",
+          "time": "2 jam lalu",
+          "text": "Aku yang nanya. Masukin namaku di kredit.",
+          "nestedReply": {
+            "handle": "@lintang_nyungging",
+            "displayName": "Lintang · Tatah & Tafsir",
+            "time": "1 jam lalu",
+            "text": "Sudah. Penanya terbaik se-Kepuhsari."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Mas Danang pentas wayang bilangan. Naskahnya bahasa aritmetika: 0, langkah, +, ×, <. Pemeranan paling wajar = MODEL STANDAR 𝔑. Tapi dia juga main pakai bilangan bulat (ada utang!), dan yang paling lucu: pakai Gareng & Petruk doang. Nol = Gareng. Tetap sah.",
+        "formula": "\\lvert \\mathfrak{N} \\rvert = \\mathbb{N}, \\; 0^{\\mathfrak{N}} = 0, \\; {\\prime}^{\\mathfrak{N}}(n) = n + 1",
+        "likes": "689",
+        "reposts": "167",
+        "reply": {
+          "handle": "@danang_dalangbilangan",
+          "displayName": "Mas Danang",
+          "time": "1 jam lalu",
+          "text": "Gareng-Petruk itu contoh tambahanku, ya. Bukunya cuma bilang struktur kayak gitu ada."
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Bahasa teori himpunan cuma punya ∈. Kata Mbah, boleh dibaca “lebih tua dari” buat warga kampung. Dan ada struktur HF: domainnya himpunan yang berhingga sampai ke dalam-dalamnya, kayak kotak jati Mbah yang bersarang. Di situ ∈ artinya beneran “anggota dari”.",
+        "formula": "\\lvert \\mathfrak{HF} \\rvert = \\emptyset \\cup \\wp(\\emptyset) \\cup \\wp(\\wp(\\emptyset)) \\cup \\dots",
+        "likes": "452",
+        "reposts": "97"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bagian paling filosofis: syarat kecil ngebentuk logika. Domain nggak boleh kosong → “ada sesuatu yang φ atau bukan φ” selalu benar. Tiap nama harus bertuan → dari “Sang Penjaga berani” boleh nyimpulin “ada yang berani”. Kalau nama boleh tak bertuan (logika bebas), butuh premis tambahan. Lanjut di utas keterpenuhan!",
+        "formula": "\\vDash \\exists x\\, (\\varphi(x) \\lor \\lnot \\varphi(x)), \\qquad \\varphi(a) \\;\\therefore\\; \\exists x\\, \\varphi(x)",
+        "likes": "733",
+        "reposts": "188"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari bengkel tatah Kepuhsari.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Naskah tidak bercerita tentang siapa pun sebelum ada yang memerankannya.",
+        "resonance": "Bahasa orde pertama, dengan sendirinya, belum ditafsirkan. Arti datang dari sebuah struktur $\\mathfrak{M}$."
+      },
+      {
+        "number": "02",
+        "text": "Kelir tanpa wayang bukan pentas.",
+        "resonance": "Domain sebuah struktur selalu tak kosong: $\\lvert \\mathfrak{M} \\rvert \\neq \\emptyset$."
+      },
+      {
+        "number": "03",
+        "text": "Setiap nama harus punya pemeran, tetapi tak setiap pemeran harus punya nama.",
+        "resonance": "$c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert$ untuk setiap konstanta; anggota domain boleh tak dinamai, dan dua konstanta boleh menunjuk anggota yang sama."
+      },
+      {
+        "number": "04",
+        "text": "Aturan yang baik menjawab untuk semua, dan tak pernah menjawab dengan yang tak hadir.",
+        "resonance": "$f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert$: total, dan nilainya selalu di domain."
+      },
+      {
+        "number": "05",
+        "text": "Hubungan adalah daftar pasangan, dan arah menentukan siapa menghormat kepada siapa.",
+        "resonance": "$R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n$, himpunan tupel terurut dari domain."
+      },
+      {
+        "number": "06",
+        "text": "Bentuk lambang hanya mengingatkan; struktur yang memutuskan.",
+        "resonance": "$\\mathcal{L}_A$ punya $\\mathfrak{N}$, struktur pada $\\mathbb{Z}$, dan struktur tanpa bilangan; $\\in$ di $\\mathcal{L}_Z$ boleh dibaca lebih tua dari."
+      },
+      {
+        "number": "07",
+        "text": "Yang sama tetap sama di panggung mana pun.",
+        "resonance": "Struktur menafsirkan setiap predikat selain $=$; identitas selalu berarti kesamaan sungguhan."
+      },
+      {
+        "number": "08",
+        "text": "Aturan kecil tentang panggung menentukan hukum besar tentang kebenaran.",
+        "resonance": "Domain tak kosong menjadikan $\\exists x\\, (\\varphi(x) \\lor \\lnot \\varphi(x))$ valid; nama yang bertuan menjadikan generalisasi eksistensial sehat."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Pamong yang Mengemong Dirinya",
+    "subtitle": "Catatan batin seorang penatah sepuh di Kepuhsari, dari sore amplop festival datang sampai malam ia menyelesaikan kulit Semar yang baru",
+    "paragraphs": [
+      "Tatah nomor tiga untuk bubukan, tatah nomor tujuh untuk ujung rambut, ganden dari kayu sawo yang sudah licin di tempat jempolku menekan, kulit kerbau ini masih agak tebal di bahu, harus pelan, dan anak muda itu datang lagi dengan motornya yang berisik, Danang, dalang yang suka main lampu-lampu, membawa amplop, dan cucuku membacanya keras-keras, Sang Utusan, Sang Penjaga, berani, menghormat kepada, pamong dari, lho, naskah apa ini, tidak ada Arjuna, tidak ada Bima, tidak ada siapa-siapa, seperti kulit yang baru dipola pensil, belum ditatah, belum jadi tokoh, dan Lintang bilang ini persis di bukunya, struktur namanya, harus ada kotak, kotaknya tidak boleh kosong, ya jelas, kelir tanpa wayang bukan pentas, simbahku dulu juga bilang begitu, walau beliau tidak pernah sekolah logika, dan kuambil kotak besar sanggar, kukeluarkan satu-satu, Arjuna yang lehernya pernah kubetulkan, Bima yang gapitnya kuganti tahun lalu, Semar yang perutnya selalu paling susah ditatah.",
+      "Empat saja, kata mereka, Arjuna, Bima, Semar, Petruk, dan Lintang menempelkan kertas nama di gapit, Sang Utusan di Arjuna, Sang Penjaga di Bima, dan Bagas protes Semar tidak dapat nama, anak itu memang selalu membela Semar, lalu daftar yang berani, lalu benang merah Danang yang malang-melintang di depan kelir seperti jemuran, siapa menghormat kepada siapa, dan semuanya lancar sampai Bagas bertanya pamongnya Semar siapa, dan pendapa sunyi, aku ingat simbahku pernah bercerita ada yang dituakan Semar, tapi wayangnya tidak di kotak pentas, dan Danang bilang kalau aturan menunjuk keluar kotak sanggar kita gugur, dan kalau Semar dibiarkan tanpa pamong aturannya bolong, dan aku memandangi Semar yang bulat dan tenang itu, yang sejak dulu mengemong para ksatria, dan kupikir, siapa yang mengemong pengemong, barangkali dirinya sendiri, maka kubilang Semar mengemong dirinya sendiri, sudah, beres, dan cucuku tertawa dan bilang itu fungsi konstan, entah apa artinya, tapi juri katanya akan menerimanya.",
+      "Malam ini festival sudah lewat, sanggar kami tidak juara, tapi tidak gugur, itu sudah bagus, kata Bu Wening ada sanggar yang gugur karena pamongnya tertinggal di rumah, lucu, seperti orang yang bilang saudaranya akan datang padahal saudaranya tidak pernah berangkat, dan Lintang di sebelahku menulis di buku belakang, bahasa itu naskah kosong, struktur itu kotak pentas, dan aku menatah lubang terakhir di kulit Semar yang baru, tatah nomor tiga lagi, pelan di bagian kuncung, lalu kuangkat ke lampu, belum disungging, belum berprada, masih kulit putih kekuningan penuh lubang, dan bayangannya jatuh di dinding, bulat, tenang, dan aku berpikir naskah apa pun yang datang tahun depan, wayang ini akan memerankan sesuatu, mungkin Sang Penjaga, mungkin cuma berdiri tanpa nama di gedebog, dan dua-duanya sah, asal kotaknya tidak kosong, asal setiap nama punya wayangnya, asal setiap aturan menunjuk ke dalam, bukan ke luar."
+    ]
+  },
+  "song": {
+    "title": "Kotak Jangan Kosong",
+    "artist": "Campursari Lereng Manyaran",
+    "album": "Almanak Semantik Orde Pertama · Lagu Kedua",
+    "tempo": "84 BPM · Irama langgam campursari",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/struktur-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Naskah datang tanpa nama,",
+          "Tak ada Arjuna, tak ada siapa-siapa,",
+          "Nama peran menggantung sepi,",
+          "Menunggu wayang yang mengisi."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kotak jangan kosong, kelir jangan sepi,",
+          "Satu nama satu wayang yang berdiri,",
+          "Aturan menunjuk ke dalam kotak,",
+          "Tak boleh lari ke luar jejak."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Benang merah dari tangan ke tangan,",
+          "Siapa menghormat, siapa junjungan,",
+          "Pamong Semar siapa gerangan?",
+          "Semar sendiri, pamong teladan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Nol dan langkah di kelir lampu,",
+          "Biji saga merah satu-satu,",
+          "Gareng dan Petruk pun boleh main,",
+          "Naskah satu, panggungnya lain."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kotak di dalam kotak di dalam kotak,",
+          "Yang paling dalam kosong tak bergerak,",
+          "Nama yang tak bertuan, bebas melayang,",
+          "Butuh bukti ia ada di panggung terang."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Naskah satu, panggung tak terbilang,", "Benar dan salah, panggunglah yang menimbang."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai langgam campursari, perpaduan gamelan dan alat musik Barat yang akrab di telinga orang Wonogiri dan sekitarnya. Bait 1 dibuka dengan siter dan suling saja, pelan dan sedikit ragu, seperti naskah yang belum punya pemeran. Reff masuk bersama kendang ciblon dan bas, dan pada baris tentang kotak, penyanyi menahan nada sementara keprak berbunyi tiga kali, meniru ketukan dalang pada kotak wayang. Bait 2 memakai saron yang memainkan pola bolak-balik seperti benang merah dari wayang ke wayang, dan berhenti sejenak pada pertanyaan tentang pamong Semar sebelum menjawabnya dengan nada yang kembali ke nada dasar, seperti fungsi yang kembali ke dirinya sendiri. Bait 3 riang, dengan keyboard yang memainkan nada naik satu-satu. Bridge melambat dan berlapis, setiap baris turun satu nada seperti membuka kotak yang lebih kecil. Outro dinyanyikan bersama, diakhiri satu pukulan gong."
+  },
+  "guidedImagery": {
+    "title": "Mengisi Kotak Pentas",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari teras bengkel tatah di lereng Manyaran ke pendapa sanggar, dan merasakan bagaimana sebuah naskah kosong perlahan mendapat arti.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Teras yang Berbunyi Tatah",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan di jalan desa yang menanjak di antara bukit kapur dan pohon jati. Dari setiap teras terdengar tak-tak-tak, bunyi tatah pada kulit kerbau. Lembaran kulit yang dijemur berkilau kekuningan ditimpa matahari sore. Hiruplah bau kulit, cat, dan daun jati kering.",
+        "sensoryCue": "Rasakan irama tatah itu menenangkan napasmu.",
+        "image": "/images/struktur-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana sebuah bahasa mendapat arti?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Kotak yang Dibuka",
+        "durationSeconds": 35,
+        "prompt": "Masuklah ke pendapa sanggar. Di lantai ada kotak wayang kayu yang terbuka, wayang-wayang tersusun di dalamnya. Ambil satu, lalu satu lagi, dan tancapkan di gedebog pisang di depan kelir. Perhatikan: panggung kini tidak kosong. Ada sesuatu untuk dibicarakan.",
+        "sensoryCue": "Kotak pentas yang terisi adalah dunia kecil yang siap diberi arti.",
+        "image": "/images/struktur-orde-pertama/section-kotak.webp",
+        "conceptAnchor": "Domain: himpunan tak kosong $\\lvert \\mathfrak{M} \\rvert$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Nama di Gapit",
+        "durationSeconds": 40,
+        "prompt": "Ambil secarik kertas bertuliskan sebuah nama peran, dan tempelkan pada gapit salah satu wayang. Rasakan kertas itu menempel pada satu wayang saja. Biarkan wayang lain berdiri tanpa nama; mereka tetap di panggung. Lalu bentangkan benang merah tipis dari satu wayang ke wayang lain, dan lihat benang-benang itu bersilang di bawah lampu.",
+        "sensoryCue": "Setiap nama menunjuk satu pemeran; setiap benang adalah satu pasangan.",
+        "image": "/images/struktur-orde-pertama/section-simpingan.webp",
+        "conceptAnchor": "$c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert$ dan $R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n$"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Aturan yang Kembali ke Dalam",
+        "durationSeconds": 40,
+        "prompt": "Sekarang bayangkan sebuah aturan: setiap wayang menunjuk pamongnya. Ikuti telunjuk setiap wayang, satu per satu, dan pastikan setiap telunjuk mendarat pada wayang yang ada di panggung ini, tidak ke kotak besar di sudut, tidak ke luar pendapa. Ketika sampai pada wayang yang tak punya pamong lain, biarkan telunjuknya menunjuk dirinya sendiri. Rasakan lingkaran itu menutup dengan tenang.",
+        "sensoryCue": "Aturan yang utuh selalu kembali ke dalam dunianya sendiri.",
+        "image": "/images/struktur-orde-pertama/cerpen-intermezzo-1.webp",
+        "conceptAnchor": "$f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert$, total dan bernilai di domain"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Banyak Panggung, Satu Naskah",
+        "durationSeconds": 40,
+        "prompt": "Mundurlah perlahan sampai pendapa itu tampak kecil. Bayangkan di bukit-bukit sekitar menyala pendapa-pendapa lain, masing-masing dengan kelir dan kotaknya sendiri, memainkan naskah yang sama dengan wayang yang berbeda. Di satu panggung nol diperankan biji saga, di panggung lain oleh Gareng. Tarik napas panjang, dan dengarkan bunyi keprak dari kejauhan.",
+        "sensoryCue": "Satu bahasa, banyak dunia; setiap dunia sah selama syaratnya dipenuhi.",
+        "image": "/images/struktur-orde-pertama/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Satu bahasa punya banyak struktur: $\\mathfrak{N}$, struktur pada $\\mathbb{Z}$, struktur tanpa bilangan, $\\mathfrak{HF}$"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang struktur untuk bahasa orde pertama: dari apa artinya bahasa belum ditafsirkan, empat bahan sebuah struktur, dan cara membaca $\\lvert \\mathfrak{M} \\rvert$ serta $c^{\\mathfrak{M}}$, sampai jebakan tentang fungsi yang tak utuh, identitas, model standar aritmetika, struktur $\\mathfrak{HF}$, domain kosong, logika bebas, dan apa yang menunggu di topik berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa itu struktur untuk bahasa orde pertama?",
+        "answer": "Sebuah struktur $\\mathfrak{M}$ untuk bahasa $\\mathcal{L}$ terdiri atas domain, yaitu himpunan tak kosong $\\lvert \\mathfrak{M} \\rvert$; untuk setiap simbol konstanta $c$, sebuah anggota $c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert$; untuk setiap simbol predikat $n$-tempat $R$ selain $=$, sebuah relasi $R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n$; dan untuk setiap simbol fungsi $n$-tempat $f$, sebuah fungsi $f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert$.",
+        "formula": "\\lvert \\mathfrak{M} \\rvert \\neq \\emptyset, \\quad c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert, \\quad R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^{n}, \\quad f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^{n} \\to \\lvert \\mathfrak{M} \\rvert"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa maksudnya bahasa orde pertama belum ditafsirkan?",
+        "answer": "Simbol-simbol nonlogisnya, yaitu simbol konstanta, simbol fungsi, dan simbol predikat, tidak membawa arti tertentu. Simbol $a$ tidak otomatis menunjuk siapa pun, dan $H(a, b)$ belum benar atau salah. Arti baru muncul setelah kita menetapkan sebuah struktur. Penghubung, kuantor, dan identitas lain halnya: artinya tetap dan dirumuskan dalam definisi keterpenuhan."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa bedanya struktur, interpretasi, dan model?",
+        "answer": "Dalam pustaka logika, ketiganya dipakai untuk hal yang sama. Naskah Open Logic memakai kata struktur. Nanti kata model akan sering dipakai untuk struktur yang membuat kalimat-kalimat tertentu benar, misalnya model dari sebuah teori."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa valuasi seperti di logika proposisional tidak cukup?",
+        "answer": "Tautan ke Tahap Logika Proposisional. Variabel proposisi tidak punya bagian dalam, jadi cukup diberi nilai benar atau salah. Formula orde pertama berbicara tentang benda: $B(a)$ bergantung pada siapa $a$ dan apakah ia bersifat $B$, dan $\\exists x\\, B(x)$ bergantung pada benda-benda apa saja yang ada. Penafsirnya harus menyediakan benda-benda itu beserta arti setiap simbol, dan itulah struktur."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\lvert \\mathfrak{M} \\rvert$, $c^{\\mathfrak{M}}$, dan $R^{\\mathfrak{M}}$?",
+        "answer": "$\\mathfrak{M}$ adalah huruf M gotik, nama yang lazim untuk struktur. $\\lvert \\mathfrak{M} \\rvert$ dibaca domain M. $c^{\\mathfrak{M}}$ dibaca tafsiran c di M, yaitu anggota domain yang ditunjuk konstanta $c$. Begitu pula $R^{\\mathfrak{M}}$ dan $f^{\\mathfrak{M}}$ adalah relasi dan fungsi yang menjadi tafsiran $R$ dan $f$. Tanda pangkat di sini bukan perpangkatan, melainkan penanda struktur yang dipakai.",
+        "formula": "a^{\\mathfrak{M}} = \\text{Arjuna}, \\qquad \\lvert \\mathfrak{M} \\rvert = \\{\\text{Arjuna}, \\text{Bima}, \\text{Semar}, \\text{Petruk}\\}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\lvert \\mathfrak{M} \\rvert^n$?",
+        "answer": "Himpunan semua $n$-tupel anggota domain, seperti pangkat Cartesius di bab Relasi. $\\lvert \\mathfrak{M} \\rvert^2$ adalah himpunan semua pasangan terurut $\\langle x, y \\rangle$ dengan $x, y$ di domain. Tafsiran predikat dua tempat adalah himpunan bagian dari $\\lvert \\mathfrak{M} \\rvert^2$, dan tafsiran simbol fungsi dua tempat adalah fungsi yang menerima pasangan dari $\\lvert \\mathfrak{M} \\rvert^2$.",
+        "formula": "\\lvert \\mathfrak{M} \\rvert^2 = \\{\\langle x, y \\rangle : x, y \\in \\lvert \\mathfrak{M} \\rvert\\}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Dalam $0^{\\mathfrak{N}} = 0$, mengapa nol muncul dua kali?",
+        "answer": "Karena keduanya berbeda. Di kiri, $0$ adalah simbol konstanta dalam bahasa $\\mathcal{L}_A$, sepotong tulisan yang belum berarti. Di kanan, $0$ adalah bilangan nol, anggota $\\mathbb{N}$. Persamaan itu berkata bahwa struktur $\\mathfrak{N}$ menafsirkan simbol $0$ sebagai bilangan nol. Di struktur lain, simbol yang sama boleh ditafsirkan sebagai anggota lain, misalnya Gareng.",
+        "formula": "0^{\\mathfrak{N}} = 0 \\qquad (\\text{kiri: simbol bahasa } \\mathcal{L}_A; \\;\\; \\text{kanan: bilangan nol})"
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah dua simbol konstanta menunjuk anggota yang sama? Haruskah setiap anggota domain punya nama?",
+        "answer": "Dua konstanta boleh menunjuk anggota yang sama; definisi tidak melarang $a^{\\mathfrak{M}} = b^{\\mathfrak{M}}$. Dan tidak setiap anggota domain harus punya nama. Di struktur sanggar Kepuhsari, Semar dan Petruk tidak ditunjuk konstanta mana pun. Struktur yang setiap anggotanya merupakan nilai sebuah term tertutup punya nama khusus, struktur terliput, yang dibahas di topik berikutnya."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah sebuah aturan yang tak memberi hasil untuk beberapa anggota dijadikan tafsiran simbol fungsi?",
+        "answer": "Tidak. $f^{\\mathfrak{M}}$ harus fungsi $\\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert$: setiap $n$-tupel anggota domain harus punya hasil, dan hasil itu harus anggota domain. Contohnya, pada domain $\\{1, 2, 3\\}$, aturan $n \\mapsto n + 1$ bukan tafsiran yang sah, karena $3 \\mapsto 4$ dan $4$ di luar domain. Perbaikannya, misalnya, tetapkan $3 \\mapsto 3$.",
+        "formula": "\\{1, 2, 3\\}: \\quad 3 \\mapsto 4 \\notin \\{1, 2, 3\\}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Mengapa identitas dikecualikan dari tafsiran predikat?",
+        "answer": "Karena $=$ adalah simbol logis. Artinya tidak boleh berubah dari struktur ke struktur: $t_1 = t_2$ selalu benar tepat ketika $t_1$ dan $t_2$ menunjuk benda yang sama. Ketentuan itu ditulis dalam definisi keterpenuhan, bukan dalam definisi struktur. Jadi sebuah struktur tidak bisa menafsirkan $=$ sebagai sama-sama Pandawa."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah relasi kosong boleh menjadi tafsiran sebuah predikat?",
+        "answer": "Boleh. Definisi hanya menuntut $R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n$, dan himpunan kosong adalah himpunan bagian dari himpunan apa pun. Begitu pula seluruh $\\lvert \\mathfrak{M} \\rvert^n$. Yang tidak boleh kosong adalah domainnya, bukan tafsiran predikatnya."
+      },
+      {
+        "id": "faq-12",
+        "category": "Analogi",
+        "question": "Apa hubungan naskah festival dan kotak wayang dengan topik ini, dan di mana analogi itu berhenti?",
+        "answer": "Naskah festival adalah bahasa $\\mathcal{L}$, kotak pentas adalah domain, kertas nama di gapit adalah tafsiran konstanta, daftar dan benang merah adalah tafsiran predikat, dan aturan pamong adalah tafsiran simbol fungsi. Analogi berhenti di beberapa tempat. Domain boleh tak hingga, seperti $\\mathbb{N}$, sedangkan kotak kayu selalu berhingga. Dan dua kotak kosong adalah dua benda, sedangkan himpunan kosong hanya ada satu. Siapa pamong siapa juga keputusan sanggar dalam cerita ini, bukan pakem pedalangan."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Adakah contoh sehari-hari untuk satu bahasa dengan banyak struktur?",
+        "answer": "Ada: naskah lomba drama yang sama dipentaskan puluhan sekolah dengan pemain berbeda. Contoh lain, aturan permainan kartu yang sama dimainkan dengan dek bergambar apa pun. Selama setiap peran punya pemain, panggungnya tidak kosong, dan aturan-aturannya selalu menunjuk pemain di panggung itu, setiap pementasan adalah satu struktur untuk naskah yang sama."
+      },
+      {
+        "id": "faq-14",
+        "category": "Lanjutan",
+        "question": "Mengapa $\\mathfrak{N}$ disebut model standar aritmetika?",
+        "answer": "Karena ia menafsirkan simbol-simbol nonlogis $\\mathcal{L}_A$ persis seperti yang kita harapkan: domain $\\mathbb{N}$, $0^{\\mathfrak{N}} = 0$, ${\\prime}^{\\mathfrak{N}}(n) = n + 1$, $+^{\\mathfrak{N}}$ penjumlahan, $\\times^{\\mathfrak{N}}$ perkalian, dan $<^{\\mathfrak{N}}$ urutan kurang dari. Kata standar sekaligus mengisyaratkan bahwa ada struktur lain untuk bahasa yang sama, misalnya pada $\\mathbb{Z}$, atau yang tak berhubungan dengan bilangan.",
+        "formula": "\\lvert \\mathfrak{N} \\rvert = \\mathbb{N}, \\;\\; 0^{\\mathfrak{N}} = 0, \\;\\; {\\prime}^{\\mathfrak{N}}(n) = n + 1, \\;\\; <^{\\mathfrak{N}} = \\{\\langle n, m \\rangle : n < m\\}"
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Seperti apa struktur untuk $\\mathcal{L}_A$ yang sama sekali tak berhubungan dengan bilangan?",
+        "answer": "Naskah hanya menyatakan bahwa struktur semacam itu ada. Contoh di luar naskah: domain $\\{\\text{Gareng}, \\text{Petruk}\\}$, $0$ ditafsirkan Gareng, ${\\prime}$ menukar keduanya, $+$ bernilai Gareng bila kedua masukan sama dan Petruk bila berbeda, $\\times$ bernilai Petruk hanya bila keduanya Petruk, dan $<$ hanya berisi pasangan $\\langle \\text{Gareng}, \\text{Petruk} \\rangle$. Keempat syarat terpenuhi, jadi ini struktur yang sah."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apa itu struktur $\\mathfrak{HF}$?",
+        "answer": "Struktur himpunan berhingga turun-temurun untuk bahasa teori himpunan $\\mathcal{L}_Z$. Domainnya $\\emptyset \\cup \\wp(\\emptyset) \\cup \\wp(\\wp(\\emptyset)) \\cup \\dots$, yaitu himpunan-himpunan seperti $\\emptyset$, $\\{\\emptyset\\}$, $\\{\\{\\emptyset\\}\\}$, $\\{\\emptyset, \\{\\emptyset\\}\\}$, yang berhingga dan anggota-anggotanya juga berhingga sampai ke dasar. Tafsiran $\\in$ adalah keanggotaan sungguhan: $\\in^{\\mathfrak{HF}} = \\{\\langle x, y \\rangle : x, y \\in \\lvert \\mathfrak{HF} \\rvert, x \\in y\\}$.",
+        "formula": "\\wp(\\emptyset) = \\{\\emptyset\\}, \\quad \\wp(\\wp(\\emptyset)) = \\{\\emptyset, \\{\\emptyset\\}\\}"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa domain kosong dilarang, dan apa akibatnya?",
+        "answer": "Naskah menunjukkan akibatnya: dengan tafsiran keterpenuhan yang biasa, larangan itu menjadikan $\\exists x\\, (\\varphi(x) \\lor \\lnot \\varphi(x))$ valid, yaitu benar di setiap struktur. Di domain mana pun ada paling sedikit satu anggota, dan anggota itu memenuhi $\\varphi$ atau tidak. Seandainya domain kosong diizinkan, kalimat itu salah di sana, dan tak lagi menjadi kebenaran logis.",
+        "formula": "\\vDash \\exists x\\, (\\varphi(x) \\lor \\lnot \\varphi(x))"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa dari $\\varphi(a)$ boleh disimpulkan $\\exists x\\, \\varphi(x)$?",
+        "answer": "Karena setiap simbol konstanta wajib menunjuk anggota domain. Bila $\\varphi(a)$ benar di $\\mathfrak{M}$, anggota $a^{\\mathfrak{M}}$ memenuhi $\\varphi$, dan karena $a^{\\mathfrak{M}}$ ada di domain, ada anggota domain yang memenuhi $\\varphi$. Pola ini disebut generalisasi eksistensial, dan ketentuan tentang konstanta menjadikannya pola inferensi yang sehat.",
+        "formula": "\\varphi(a) \\;\\therefore\\; \\exists x\\, \\varphi(x)"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa itu logika bebas?",
+        "answer": "Logika yang membolehkan nama menunjuk sesuatu di luar domain, atau tidak menunjuk apa pun. Naskah menyebutnya sebagai arah yang terbuka bila kita melonggarkan definisi struktur. Di logika bebas, generalisasi eksistensial memerlukan premis tambahan $\\exists x\\,(x = a)$, yang menjamin bahwa $a$ sungguh menunjuk anggota domain. Logika bebas tidak dikembangkan lebih jauh di bab ini.",
+        "formula": "\\varphi(a), \\;\\; \\exists x\\,(x = a) \\;\\therefore\\; \\exists x\\, \\varphi(x)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Untuk apa struktur dipakai sesudah ini?",
+        "answer": "Struktur adalah fondasi semua gagasan semantik orde pertama. Topik berikutnya memakainya untuk menghitung nilai term tertutup, misalnya nilai $f(f(a))$, dari dalam ke luar, dan memperkenalkan struktur terliput. Sesudah itu datang keterpenuhan, $\\mathfrak{M} \\vDash \\varphi\\,[s]$, dengan bantuan penugasan variabel, lalu validitas, konsekuensi semantik, dan keterpenuhan himpunan kalimat.",
+        "formula": "\\mathfrak{M} \\;\\leadsto\\; \\mathrm{Val}^{\\mathfrak{M}}(t) \\;\\leadsto\\; \\mathfrak{M} \\vDash \\varphi\\,[s]"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang struktur untuk bahasa orde pertama: mengapa bahasa orde pertama belum ditafsirkan, apa yang ditetapkan sebuah struktur, definisi struktur, contoh struktur untuk bahasa aritmetika termasuk model standar $\\mathfrak{N}$, contoh struktur untuk bahasa teori himpunan termasuk $\\mathfrak{HF}$, dan renungan tentang domain tak kosong, nama yang bertuan, dan logika bebas. Bagian ini berasal dari bab Semantics of First-Order Logic di Open Logic. Sesudahnya ada catatan tambahan yang ditandai: membaca lambang, syarat fungsi yang tersembunyi, identitas, contoh-contoh konkret, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Struktur untuk Bahasa Orde Pertama",
+        "body": "Bahasa orde pertama, dengan sendirinya, belum ditafsirkan: simbol konstanta, simbol fungsi, dan simbol predikatnya tidak membawa arti tertentu. Arti diberikan dengan menetapkan sebuah struktur. Struktur menetapkan domain, yaitu benda-benda yang ditunjuk simbol konstanta, yang diolah simbol fungsi, dan yang dijelajahi kuantor. Selain itu, ia menetapkan simbol konstanta mana menunjuk benda mana, bagaimana sebuah simbol fungsi memetakan benda ke benda, dan benda-benda mana yang dikenai simbol predikat. Struktur adalah dasar gagasan-gagasan semantik dalam logika, misalnya gagasan konsekuensi, validitas, dan keterpenuhan. Dalam pustaka, struktur disebut dengan beberapa nama: struktur, interpretasi, atau model."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Struktur",
+        "body": "Sebuah struktur $\\mathfrak{M}$ untuk bahasa orde pertama $\\mathcal{L}$ terdiri atas unsur-unsur berikut:\n1. Domain: sebuah himpunan tak kosong, $\\lvert \\mathfrak{M} \\rvert$.\n2. Tafsiran simbol konstanta: untuk setiap simbol konstanta $c$ dari $\\mathcal{L}$, sebuah anggota $c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert$.\n3. Tafsiran simbol predikat: untuk setiap simbol predikat $n$-tempat $R$ dari $\\mathcal{L}$ (selain $=$), sebuah relasi $n$-tempat $R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n$.\n4. Tafsiran simbol fungsi: untuk setiap simbol fungsi $n$-tempat $f$ dari $\\mathcal{L}$, sebuah fungsi $n$-tempat $f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert$.",
+        "formula": "\\lvert \\mathfrak{M} \\rvert \\neq \\emptyset, \\quad c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert, \\quad R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^{n}, \\quad f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^{n} \\to \\lvert \\mathfrak{M} \\rvert"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Struktur untuk Bahasa Aritmetika",
+        "body": "Sebuah struktur $\\mathfrak{M}$ untuk bahasa aritmetika terdiri atas sebuah himpunan, sebuah anggota $\\lvert \\mathfrak{M} \\rvert$, yaitu $0^{\\mathfrak{M}}$, sebagai tafsiran simbol konstanta $0$, sebuah fungsi satu tempat ${\\prime}^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert \\to \\lvert \\mathfrak{M} \\rvert$, dua fungsi dua tempat $+^{\\mathfrak{M}}$ dan $\\times^{\\mathfrak{M}}$, keduanya $\\lvert \\mathfrak{M} \\rvert^2 \\to \\lvert \\mathfrak{M} \\rvert$, dan sebuah relasi dua tempat $<^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^2$.\nContoh yang jelas dari struktur semacam itu adalah berikut:\n1. $\\lvert \\mathfrak{N} \\rvert = \\mathbb{N}$\n2. $0^{\\mathfrak{N}} = 0$\n3. ${\\prime}^{\\mathfrak{N}}(n) = n + 1$ untuk semua $n \\in \\mathbb{N}$\n4. $+^{\\mathfrak{N}}(n, m) = n + m$ untuk semua $n, m \\in \\mathbb{N}$\n5. $\\times^{\\mathfrak{N}}(n, m) = n \\cdot m$ untuk semua $n, m \\in \\mathbb{N}$\n6. $<^{\\mathfrak{N}} = \\{\\langle n, m \\rangle : n \\in \\mathbb{N}, m \\in \\mathbb{N}, n < m\\}$\nStruktur $\\mathfrak{N}$ untuk $\\mathcal{L}_A$ yang didefinisikan demikian disebut model standar aritmetika, karena ia menafsirkan konstanta-konstanta nonlogis $\\mathcal{L}_A$ persis seperti yang akan kamu harapkan.\nNamun ada banyak struktur lain yang mungkin untuk $\\mathcal{L}_A$. Misalnya, kita bisa mengambil himpunan bilangan bulat $\\mathbb{Z}$ sebagai domain, menggantikan $\\mathbb{N}$, lalu mendefinisikan tafsiran $0$, ${\\prime}$, $+$, $\\times$, $<$ dengan cara yang sesuai. Tetapi kita juga bisa mendefinisikan struktur untuk $\\mathcal{L}_A$ yang sama sekali tak berhubungan dengan bilangan.",
+        "formula": "\\lvert \\mathfrak{N} \\rvert = \\mathbb{N}, \\;\\; 0^{\\mathfrak{N}} = 0, \\;\\; {\\prime}^{\\mathfrak{N}}(n) = n + 1, \\;\\; +^{\\mathfrak{N}}(n, m) = n + m, \\;\\; \\times^{\\mathfrak{N}}(n, m) = n \\cdot m, \\;\\; <^{\\mathfrak{N}} = \\{\\langle n, m \\rangle : n < m\\}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Struktur untuk Bahasa Teori Himpunan",
+        "body": "Sebuah struktur $\\mathfrak{M}$ untuk bahasa teori himpunan $\\mathcal{L}_Z$ hanya memerlukan sebuah himpunan dan satu relasi dua tempat. Jadi, secara teknis, misalnya himpunan orang bersama relasi $x$ lebih tua dari $y$ bisa dipakai sebagai struktur untuk $\\mathcal{L}_Z$, begitu pula $\\mathbb{N}$ bersama $n \\geq m$ untuk $n, m \\in \\mathbb{N}$.\nSebuah struktur yang sangat menarik untuk $\\mathcal{L}_Z$, yang anggota-anggota domainnya sungguh himpunan dan tafsiran $\\in$-nya sungguh relasi $x$ adalah anggota dari $y$, adalah struktur $\\mathfrak{HF}$ himpunan berhingga turun-temurun (hereditarily finite sets):\n1. $\\lvert \\mathfrak{HF} \\rvert = \\emptyset \\cup \\wp(\\emptyset) \\cup \\wp(\\wp(\\emptyset)) \\cup \\wp(\\wp(\\wp(\\emptyset))) \\cup \\dots$;\n2. $\\in^{\\mathfrak{HF}} = \\{\\langle x, y \\rangle : x, y \\in \\lvert \\mathfrak{HF} \\rvert, x \\in y\\}$.",
+        "formula": "\\lvert \\mathfrak{HF} \\rvert = \\emptyset \\cup \\wp(\\emptyset) \\cup \\wp(\\wp(\\emptyset)) \\cup \\dots, \\qquad \\in^{\\mathfrak{HF}} = \\{\\langle x, y \\rangle : x, y \\in \\lvert \\mathfrak{HF} \\rvert, \\; x \\in y\\}"
+      },
+      {
+        "kind": "explain",
+        "title": "Renungan: Ketentuan Struktur Membentuk Logika",
+        "body": "Ketentuan yang kita buat tentang apa yang dihitung sebagai struktur berdampak pada logika kita. Misalnya, pilihan untuk mencegah domain kosong menjamin, dengan tafsiran keterpenuhan (atau kebenaran) kalimat berkuantor yang biasa, bahwa $\\exists x\\, (\\varphi(x) \\lor \\lnot \\varphi(x))$ valid, yaitu sebuah kebenaran logis. Dan ketentuan bahwa semua simbol konstanta harus menunjuk sebuah benda di domain menjamin bahwa generalisasi eksistensial adalah pola inferensi yang sehat: $\\varphi(a)$, maka $\\exists x\\, \\varphi(x)$. Seandainya kita membolehkan nama menunjuk ke luar domain, atau tidak menunjuk apa pun, kita sedang menuju logika bebas, yang di dalamnya generalisasi eksistensial memerlukan premis tambahan: $\\varphi(a)$ dan $\\exists x\\,(x = a)$, maka $\\exists x\\, \\varphi(x)$.",
+        "formula": "\\vDash \\exists x\\, (\\varphi(x) \\lor \\lnot \\varphi(x)); \\qquad \\varphi(a) \\;\\therefore\\; \\exists x\\, \\varphi(x); \\qquad \\varphi(a), \\; \\exists x\\,(x = a) \\;\\therefore\\; \\exists x\\, \\varphi(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$\\mathfrak{M}$, $\\mathfrak{N}$, $\\mathfrak{HF}$ adalah huruf gotik untuk nama struktur. $\\lvert \\mathfrak{M} \\rvert$ dibaca domain M. $c^{\\mathfrak{M}}$, $R^{\\mathfrak{M}}$, $f^{\\mathfrak{M}}$ dibaca tafsiran c, R, f di M; tanda di atas menandai struktur, bukan pangkat. $\\lvert \\mathfrak{M} \\rvert^n$ adalah himpunan $n$-tupel anggota domain. Pada $0^{\\mathfrak{N}} = 0$, nol di kiri simbol bahasa dan nol di kanan bilangan. Naskah menulis formula dengan huruf Yunani seperti $\\varphi$, sama seperti di Tahap Logika Proposisional."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dari Valuasi ke Struktur",
+        "body": "Tautan di luar naskah. Valuasi di logika proposisional memberi setiap variabel proposisi nilai $\\mathbb{T}$ atau $\\mathbb{F}$. Bahasa orde pertama berbicara tentang benda, jadi penafsirnya harus menyediakan benda-benda itu: sebuah domain, beserta tafsiran setiap nama, sifat, hubungan, dan simbol fungsi. Nilai kebenaran formula dihitung dari struktur, di topik tentang keterpenuhan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Tuntutan dalam Kata Fungsi",
+        "body": "Syarat $f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert$ memuat dua tuntutan dari bab Fungsi: setiap masukan punya hasil, dan setiap hasil berada di domain. Pada domain $\\{1, 2, 3\\}$, aturan $n \\mapsto n + 1$ gagal karena $3 \\mapsto 4$. Pada domain $\\{0, 1, \\dots, 9\\}$, penjumlahan biasa gagal karena $9 + 1 = 10$. Fungsi konstan, misalnya $f^{\\mathfrak{M}}(x) = \\text{Semar}$ untuk semua $x$, selalu memenuhi kedua tuntutan asal Semar anggota domain.",
+        "formula": "\\{1, 2, 3\\}: \\; 3 \\mapsto 4 \\notin \\lvert \\mathfrak{M} \\rvert"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Yang Boleh dan yang Tidak",
+        "body": "Boleh: dua konstanta menunjuk anggota yang sama; anggota domain tanpa nama; relasi kosong atau relasi penuh; fungsi konstan; domain berhingga atau tak hingga. Tidak boleh: domain kosong; konstanta tanpa rujukan atau yang menunjuk ke luar domain; relasi yang memuat tupel dengan komponen di luar domain; fungsi yang macet pada suatu masukan atau yang hasilnya di luar domain. Identitas tidak ditafsirkan oleh struktur sama sekali."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Identitas Dikecualikan",
+        "body": "Simbol $=$ adalah simbol logis. Artinya tetap di setiap struktur: $t_1 = t_2$ benar tepat ketika keduanya menunjuk benda yang sama. Ketentuan itu dirumuskan dalam definisi keterpenuhan. Karena itu butir ketiga definisi struktur berbunyi untuk setiap predikat selain $=$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Struktur pada ℤ",
+        "body": "Contoh yang disebut naskah, dirinci di sini. Domain $\\mathbb{Z}$, $0^{\\mathfrak{M}} = 0$, ${\\prime}^{\\mathfrak{M}}(z) = z + 1$, penjumlahan dan perkalian bilangan bulat, serta urutan kurang dari pada $\\mathbb{Z}$. Keempat syarat terpenuhi. Struktur ini berbeda dari $\\mathfrak{N}$: misalnya, di sini ada anggota yang kurang dari tafsiran $0$, yaitu $-1$, sedangkan di $\\mathfrak{N}$ tidak ada.",
+        "formula": "\\lvert \\mathfrak{M} \\rvert = \\mathbb{Z}, \\quad \\langle -1, 0 \\rangle \\in <^{\\mathfrak{M}}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Struktur Aritmetika Tanpa Bilangan",
+        "body": "Contoh di luar naskah untuk klaim naskah bahwa ada struktur $\\mathcal{L}_A$ yang tak berhubungan dengan bilangan. Domain $\\{\\text{Gareng}, \\text{Petruk}\\}$. $0^{\\mathfrak{G}} = \\text{Gareng}$. ${\\prime}^{\\mathfrak{G}}$ menukar keduanya. $+^{\\mathfrak{G}}(x, y)$ = Gareng bila $x = y$, Petruk bila tidak. $\\times^{\\mathfrak{G}}(x, y)$ = Petruk bila $x = y = \\text{Petruk}$, Gareng dalam kasus lain. $<^{\\mathfrak{G}} = \\{\\langle \\text{Gareng}, \\text{Petruk} \\rangle\\}$. Domain tak kosong, konstanta menunjuk anggota domain, ketiga fungsi total dan bernilai di domain, dan $<^{\\mathfrak{G}} \\subseteq \\lvert \\mathfrak{G} \\rvert^2$. Jadi $\\mathfrak{G}$ struktur yang sah."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Suplemen: Membuka Domain HF",
+        "body": "$\\wp(\\emptyset) = \\{\\emptyset\\}$. $\\wp(\\wp(\\emptyset)) = \\{\\emptyset, \\{\\emptyset\\}\\}$. $\\wp(\\wp(\\wp(\\emptyset))) = \\{\\emptyset, \\{\\emptyset\\}, \\{\\{\\emptyset\\}\\}, \\{\\emptyset, \\{\\emptyset\\}\\}\\}$. Gabungannya memuat semua himpunan yang dibangun dari $\\emptyset$ dalam berhingga langkah dengan mengambil himpunan bagian. Setiap anggota domain berhingga, dan setiap anggotanya juga anggota domain yang berhingga. Contohnya, $\\langle \\emptyset, \\{\\emptyset\\} \\rangle \\in\\, \\in^{\\mathfrak{HF}}$, tetapi $\\langle \\{\\emptyset\\}, \\emptyset \\rangle \\notin\\, \\in^{\\mathfrak{HF}}$.",
+        "formula": "\\wp(\\wp(\\wp(\\emptyset))) = \\{\\emptyset, \\{\\emptyset\\}, \\{\\{\\emptyset\\}\\}, \\{\\emptyset, \\{\\emptyset\\}\\}\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Kalimat Itu Valid",
+        "body": "Di setiap struktur $\\mathfrak{M}$, domainnya tak kosong, jadi ada anggota $m$. Anggota $m$ memenuhi $\\varphi(x)$ atau tidak; dalam kedua kasus ia memenuhi $\\varphi(x) \\lor \\lnot \\varphi(x)$. Maka $\\exists x\\, (\\varphi(x) \\lor \\lnot \\varphi(x))$ benar di $\\mathfrak{M}$. Di domain kosong tak ada anggota yang bisa dipilih, sehingga kalimat ada di sana salah. Arti tepat benar di sebuah struktur dirumuskan dua topik lagi; catatan ini hanya menunjukkan gagasannya."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Calon Struktur",
+        "body": "Latihan di luar naskah. Bahasa punya konstanta $a$ dan simbol fungsi satu tempat $f$. Manakah yang struktur sah? (a) Domain $\\{1, 2, 3\\}$, $a^{\\mathfrak{M}} = 1$, $f^{\\mathfrak{M}}(n) = n + 1$. (b) Domain $\\{1, 2, 3\\}$, $a^{\\mathfrak{M}} = 1$, $f^{\\mathfrak{M}}(n) = 1$ untuk semua $n$. (c) Domain $\\{\\text{Semar}, \\text{Petruk}\\}$, $a^{\\mathfrak{M}} = \\text{Bagong}$, $f^{\\mathfrak{M}}$ identitas.\nJawaban: (a) tidak sah, $f^{\\mathfrak{M}}(3) = 4$ di luar domain. (b) sah, fungsi konstan. (c) tidak sah, Bagong bukan anggota domain."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Struktur Sendiri",
+        "body": "Latihan di luar naskah. Susunlah sebuah struktur untuk bahasa $\\{a, b, B, H, f\\}$ dari naskah festival dengan domain tiga anggota pilihanmu sendiri, sehingga $a$ dan $b$ menunjuk anggota yang sama, $B$ ditafsirkan sebagai himpunan kosong, dan $f$ bukan fungsi konstan.\nSalah satu jawaban: domain $\\{\\text{Kresna}, \\text{Arjuna}, \\text{Semar}\\}$, $a^{\\mathfrak{M}} = b^{\\mathfrak{M}} = \\text{Arjuna}$, $B^{\\mathfrak{M}} = \\emptyset$, $H^{\\mathfrak{M}} = \\{\\langle \\text{Arjuna}, \\text{Kresna} \\rangle\\}$, dan $f^{\\mathfrak{M}}$ memetakan Kresna ke Arjuna, Arjuna ke Semar, Semar ke Kresna."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Bahasa Aritmetika pada Sepuluh Angka",
+        "body": "Latihan di luar naskah. Apakah domain $\\{0, 1, \\dots, 9\\}$ dengan $0^{\\mathfrak{M}} = 0$, ${\\prime}^{\\mathfrak{M}}(n) = n + 1$, penjumlahan dan perkalian biasa, serta kurang dari biasa, sebuah struktur untuk $\\mathcal{L}_A$? Bila tidak, perbaikilah.\nJawaban: tidak, karena ${\\prime}^{\\mathfrak{M}}(9) = 10$ dan $+^{\\mathfrak{M}}(9, 1) = 10$ di luar domain. Perbaikan: ambil sisa bagi oleh 10 untuk ${\\prime}$, $+$, dan $\\times$, sehingga ${\\prime}^{\\mathfrak{M}}(9) = 0$ dan $+^{\\mathfrak{M}}(7, 5) = 2$. Relasi kurang dari biasa tetap sah."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Mengapa Logika Bebas Butuh Premis Tambahan",
+        "body": "Latihan di luar naskah. Salah satu cara merumuskan logika bebas memakai dua domain: domain dalam, yang dijelajahi kuantor, dan domain luar, tempat nama boleh menunjuk. Ambil domain dalam $\\{\\text{Arjuna}\\}$, domain luar yang juga memuat Sang Raja Langit, nama $a$ yang menunjuk Sang Raja Langit, dan tafsiran $B$ berupa $\\{\\text{Sang Raja Langit}\\}$. Jelaskan mengapa $B(a)$ benar sementara $\\exists x\\, B(x)$ salah.\nJawaban: $B(a)$ benar karena yang ditunjuk $a$ termasuk tafsiran $B$. Tetapi $\\exists x\\, B(x)$ hanya memeriksa anggota domain dalam, dan Arjuna tidak termasuk tafsiran $B$. Jadi generalisasi eksistensial gagal. Premis $\\exists x\\,(x = a)$ justru menjamin bahwa $a$ menunjuk anggota domain dalam, dan dengan premis itu kesimpulannya aman. Logika bebas punya beberapa rumusan; latihan ini hanya menangkap gagasannya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Kotak Pentas Sanggar Kepuhsari",
+        "body": "Bahasa naskah festival: $\\mathcal{L} = \\{a, b, B, H, f\\}$, dengan $a$ Sang Utusan, $b$ Sang Penjaga, $B$ berani, $H$ menghormat kepada, $f$ pamong dari. Struktur sanggar Kepuhsari: $\\lvert \\mathfrak{M} \\rvert = \\{\\text{Arjuna}, \\text{Bima}, \\text{Semar}, \\text{Petruk}\\}$, $a^{\\mathfrak{M}} = \\text{Arjuna}$, $b^{\\mathfrak{M}} = \\text{Bima}$, $B^{\\mathfrak{M}} = \\{\\text{Arjuna}, \\text{Bima}, \\text{Petruk}\\}$, $H^{\\mathfrak{M}} = \\{\\langle \\text{Arjuna}, \\text{Semar} \\rangle, \\langle \\text{Bima}, \\text{Semar} \\rangle, \\langle \\text{Petruk}, \\text{Semar} \\rangle, \\langle \\text{Arjuna}, \\text{Bima} \\rangle\\}$, dan $f^{\\mathfrak{M}}(x) = \\text{Semar}$ untuk setiap $x$. Keempat syarat terpenuhi. Di struktur ini, kalimat setiap tokoh menghormat kepada seseorang tidak benar, karena Semar tak menghormat kepada siapa pun; arti tepatnya menunggu topik keterpenuhan.",
+        "formula": "\\lvert \\mathfrak{M} \\rvert = \\{\\text{Arjuna}, \\text{Bima}, \\text{Semar}, \\text{Petruk}\\}, \\;\\; a^{\\mathfrak{M}} = \\text{Arjuna}, \\;\\; b^{\\mathfrak{M}} = \\text{Bima}, \\;\\; f^{\\mathfrak{M}}(x) = \\text{Semar}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\printtoken{P}{structure} for First-order Languages}\n\n\\begin{explain}\nFirst-order languages are, by themselves, \\emph{uninterpreted:} the\n!!{constant}s, !!{function}s, and !!{predicate}s have no specific\nmeaning attached to them.  Meanings are given by specifying\n\\article{structure} \\emph{!!{structure}}. It specifies the\n\\emph{domain}, i.e., the objects which the !!{constant}s pick out, the\n!!{function}s operate on, and the quantifiers range over. In addition,\nit specifies which !!{constant}s pick out which objects, how\n!!a{function} maps objects to objects, and which objects the\n!!{predicate}s apply to.  !!^{structure}s are the basis for\n\\emph{semantic} notions in logic, e.g., the notion of consequence,\nvalidity, satisfiability. They are variously called ``structures,''\n``interpretations,'' or ``models'' in the literature.\n\\end{explain}\n\n\\begin{defn}[!!^{structure}s]\n\\Article{structure} \\emph{!!{structure}}~$\\Struct M$, for a language\n$\\Lang{L}$ of first-order logic consists of the following elements:\n\\begin{enumerate}\n\\item \\emph{Domain:} a non-empty set, $\\Domain M$\n\\item \\emph{Interpretation of !!{constant}s:} for each !!{constant}~$c$ of\n  $\\Lang{L}$, !!a{element} $\\Assign{c}{M} \\in \\Domain M$\n\\item \\emph{Interpretation of !!{predicate}s:} for each $n$-place\n  !!{predicate}~$R$ of $\\Lang{L}$ (other than $\\eq$), an $n$-place\n  relation $\\Assign{R}{M} \\subseteq \\Domain{M}^n$\n\\item \\emph{Interpretation of !!{function}s:} for each $n$-place\n  !!{function}~$f$ of $\\Lang{L}$, an $n$-place function $\\Assign{f}{M}\n  \\colon \\Domain{M}^n \\to \\Domain{M}$\n\\end{enumerate}\n\\end{defn}\n\n\\begin{ex}\n!!^a{structure}~$\\Struct M$ for the language of arithmetic consists of a\n  set, an element of $\\Domain M$, $\\Assign{\\Obj 0}{M}$, as\n  interpretation of the !!{constant}~$\\Obj 0$, a one-place function\n  $\\Assign{\\Obj \\prime}{M} \\colon \\Domain{M} \\to \\Domain M$, two\n  two-place functions $\\Assign{\\Obj +}{M}$ and $\\Assign{\\Obj\n    \\times}{M}$, both $\\Domain M^2 \\to \\Domain M$, and a two-place\n  relation $\\Assign{\\Obj <}{M} \\subseteq \\Domain{M}^2$.\n\nAn obvious example of such a structure is the following:\n\\begin{enumerate}\n\\item $\\Domain N = \\Nat$\n\\item $\\Assign{\\Obj 0}{N} = 0$\n\\item $\\Assign{\\Obj \\prime}{N}(n) = n + 1$ for all $n \\in \\Nat$\n\\item $\\Assign{\\Obj +}{N}(n, m) = n + m$ for all $n, m \\in \\Nat$\n\\item $\\Assign{\\Obj \\times}{N}(n, m) = n\\cdot m$ for all $n, m \\in \\Nat$\n\\item $\\Assign{\\Obj <}{N} = \\Setabs{\\tuple{n, m}}{n \\in \\Nat, m \\in\n  \\Nat, n < m}$\n\\end{enumerate}\nThe structure~$\\Struct N$ for $\\Lang L_A$ so defined is called the\n\\emph{standard model of arithmetic}, because it interprets the\nnon-logical constants of~$\\Lang L_A$ exactly how you would expect.\n\nHowever, there are many other possible !!{structure}s for~$\\Lang\nL_A$. For instance, we might take as the domain the set~$\\Int$ of\nintegers instead of~$\\Nat$, and define the interpretations of $\\Obj\n0$, $\\Obj \\prime$, $\\Obj +$, $\\Obj \\times$, $\\Obj <$ accordingly.  But\nwe can also define structures for~$\\Lang L_A$ which have nothing even\nremotely to do with numbers.\n\\end{ex}\n\n\\begin{ex}\nA structure~$\\Struct M$ for the language~$\\Lang L_Z$ of set theory requires\njust a set and a single two-place relation. So technically, e.g., the\nset of people plus the relation ``$x$ is older than $y$'' could be\nused as !!a{structure} for $\\Lang L_Z$, as well as $\\Nat$ together\nwith $n \\ge m$ for $n, m \\in \\Nat$.\n\nA particularly interesting !!{structure} for $\\Lang L_Z$ in which the\n!!{element}s of the domain are actually sets, and the interpretation\nof $\\Obj \\in$ actually is the relation ``$x$ is !!a{element} of~$y$''\nis the !!{structure}~$\\Struct{{HF}}$ of \\emph{hereditarily finite sets}:\n\\begin{enumerate}\n\\item $\\Domain{{{HF}}} = \\emptyset \\cup \\Pow{\\emptyset} \\cup\n  \\Pow{\\Pow{\\emptyset}} \\cup \\Pow{\\Pow{\\Pow{\\emptyset}}} \\cup \\dots$;\n\\item $\\Assign{\\Obj \\in}{{{HF}}} = \\Setabs{\\tuple{x, y}}{x, y \\in\n  \\Domain{{{HF}}}, x \\in y}$.\n\\end{enumerate}\n\\end{ex}\n\n\\begin{digress}\nThe stipulations we make as to what counts as !!a{structure} impact\nour logic. For example, the choice to prevent empty domains ensures,\ngiven the usual account of satisfaction (or truth) for quantified\nsentences, that $\\lexists[x][(!A(x) \\lor \\lnot !A(x))]$ is\nvalid---that is, a logical truth. And the stipulation that all\n!!{constant}s must refer to an object in the domain ensures that the\nexistential generalization is a sound pattern of inference: $!A(a)$,\ntherefore $\\lexists[x][!A(x)]$. If we allowed names to refer outside\nthe domain, or to not refer, then we would be on our way to a\n\\emph{free logic}, in which existential generalization requires an\nadditional premise: $!A(a)$ and $\\lexists[x][\\eq[x][a]]$, therefore\n$\\lexists[x][!A(x)]$.\n\\end{digress}",
+    "sourceExcerpts": [
+      {
+        "heading": "Uninterpreted Languages",
+        "text": "First-order languages carry no meaning of their own. A structure supplies it: a domain for the constants to pick out, the functions to act on, and the quantifiers to range over, plus the referents of the constants, the behaviour of the functions, and the extensions of the predicates. Structures are also called interpretations or models."
+      },
+      {
+        "heading": "Structures",
+        "text": "A structure for a first-order language consists of a non-empty domain, an element of the domain for each constant, an n-place relation on the domain for each n-place predicate other than identity, and an n-place function from the domain to itself for each n-place function symbol.",
+        "formula": "\\lvert \\mathfrak{M} \\rvert \\neq \\emptyset, \\; c^{\\mathfrak{M}} \\in \\lvert \\mathfrak{M} \\rvert, \\; R^{\\mathfrak{M}} \\subseteq \\lvert \\mathfrak{M} \\rvert^n, \\; f^{\\mathfrak{M}} \\colon \\lvert \\mathfrak{M} \\rvert^n \\to \\lvert \\mathfrak{M} \\rvert"
+      },
+      {
+        "heading": "Many Structures for One Language",
+        "text": "The standard model of arithmetic interprets the non-logical symbols of the language of arithmetic as expected, but the integers, or things unrelated to numbers, also give structures. For set theory, people with the older-than relation, the naturals with greater-or-equal, and the hereditarily finite sets all qualify.",
+        "formula": "\\lvert \\mathfrak{N} \\rvert = \\mathbb{N}, \\qquad \\lvert \\mathfrak{HF} \\rvert = \\bigcup_{k} \\wp^{k}(\\emptyset)"
+      },
+      {
+        "heading": "Stipulations Shape the Logic",
+        "text": "Forbidding empty domains makes an existential law valid, and requiring constants to refer makes existential generalization sound. Allowing non-referring names leads to free logic, where existential generalization needs the extra premise that the name refers.",
+        "formula": "\\varphi(a), \\; \\exists x\\,(x = a) \\;\\therefore\\; \\exists x\\, \\varphi(x)"
+      }
+    ]
+  }
+}

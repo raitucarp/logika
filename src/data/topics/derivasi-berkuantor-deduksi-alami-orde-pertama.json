@@ -1,0 +1,1529 @@
+{
+  "sectionId": "fol-ntd-prq",
+  "slug": "derivasi-berkuantor-deduksi-alami-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "deduksi-alami-orde-pertama",
+  "title": "Nama Baru untuk Sirip yang Belum Dikenal",
+  "originalTitle": "Derivations with Quantifiers",
+  "texPath": "content/first-order-logic/natural-deduction/proving-things-quant.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/natural-deduction/proving-things-quant.tex",
+  "concepts": [
+    {
+      "id": "prq-whats-new",
+      "kind": "Penjelasan",
+      "label": "Apa yang Baru Ketika Kuantor Masuk",
+      "formula": "\\dfrac{\\varphi(a)}{\\forall x\\,\\varphi(x)}\\;{\\scriptstyle \\forall\\mathrm{Intro}} \\quad \\dfrac{\\forall x\\,\\varphi(x)}{\\varphi(t)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{\\varphi(t)}{\\exists x\\,\\varphi(x)}\\;{\\scriptstyle \\exists\\mathrm{Intro}} \\quad \\dfrac{\\exists x\\,\\varphi(x) \\quad \\begin{matrix}[\\varphi(a)]^{n} \\\\ \\vdots \\\\ \\chi\\end{matrix}}{\\chi}\\;{\\scriptstyle n\\;\\exists\\mathrm{Elim}}",
+      "summary": "Strategi mencari derivasi dari topik Contoh Derivasi tetap berlaku: tulis kesimpulan di bawah, baca operator utamanya, catat setiap andaian dengan label. Yang baru adalah empat aturan kuantor, dan dua di antaranya, $\\forall\\mathrm{Intro}$ dan $\\exists\\mathrm{Elim}$, terikat syarat variabel eigen. Menurut naskah, syarat ini kadang memaksa kita mengatur urutan inferensi.",
+      "connectionNote": "Rani sudah lancar memakai aturan penghubung. Di Teluk Kiluan ia belajar hal baru: memberi nama sementara kepada lumba-lumba yang belum dikenal, dan kapan nama itu boleh dipakai."
+    },
+    {
+      "id": "prq-eigen",
+      "kind": "Penjelasan",
+      "label": "Syarat Variabel Eigen, Diingat Lagi",
+      "formula": "\\dfrac{\\varphi(a)}{\\forall x\\,\\varphi(x)}\\;{\\scriptstyle \\forall\\mathrm{Intro}} \\qquad \\dfrac{\\exists x\\,\\varphi(x) \\quad \\begin{matrix}[\\varphi(a)]^{n} \\\\ \\vdots \\\\ \\chi\\end{matrix}}{\\chi}\\;{\\scriptstyle n\\;\\exists\\mathrm{Elim}}",
+      "summary": "Pada $\\forall\\mathrm{Intro}$, konstanta $a$ tidak boleh muncul di kesimpulan $\\forall x\\,\\varphi(x)$ atau di andaian yang belum digugurkan dalam derivasi premis $\\varphi(a)$. Pada $\\exists\\mathrm{Elim}$, $a$ tidak boleh muncul di premis $\\exists x\\,\\varphi(x)$, di kesimpulan $\\chi$, atau di andaian yang belum digugurkan dalam derivasi kedua premis, selain andaian $\\varphi(a)$ itu sendiri. Konstanta $a$ itu disebut variabel eigen.",
+      "connectionNote": "Nama sementara di katalog sirip harus nama yang belum dipakai siapa pun, tidak tercantum di kalimat yang hendak disimpulkan, dan tidak tercantum di catatan lain yang masih dipegang."
+    },
+    {
+      "id": "prq-free-rules",
+      "kind": "Penjelasan",
+      "label": "∀Elim dan ∃Intro Tanpa Syarat",
+      "formula": "\\dfrac{\\forall x\\,\\varphi(x)}{\\varphi(t)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\qquad \\dfrac{\\varphi(t)}{\\exists x\\,\\varphi(x)}\\;{\\scriptstyle \\exists\\mathrm{Intro}}",
+      "summary": "Aturan $\\forall\\mathrm{Elim}$ dan $\\exists\\mathrm{Intro}$ tidak punya syarat variabel eigen. Term tertutup $t$ boleh apa saja, termasuk konstanta yang sudah dipakai di tempat lain dalam derivasi. Dalam Contoh 1, naskah menyebut $\\forall\\mathrm{Elim}$ sebagai aturan yang paling mudah diterapkan, justru karena tak bersyarat.",
+      "connectionNote": "Kalau semua lumba-lumba di teluk bersiul, Rani boleh menyimpulkan siulan untuk lumba-lumba mana pun yang ia sebut, termasuk Si Anu."
+    },
+    {
+      "id": "prq-order",
+      "kind": "Penjelasan",
+      "label": "Dahulukan Aturan yang Bersyarat",
+      "formula": "\\dfrac{\\dfrac{\\;\\vdots\\;}{\\;\\cdots\\;}\\;{\\scriptstyle \\forall\\mathrm{Elim}}}{\\;\\cdots\\;}\\;{\\scriptstyle n\\;\\exists\\mathrm{Elim}} \\qquad (\\exists\\mathrm{Elim}\\ \\text{dipasang dulu, letaknya lebih bawah})",
+      "summary": "Naskah memberi saran umum: urus lebih dulu aturan yang terikat syarat variabel eigen. Karena kita mencari derivasi dari bawah ke atas, aturan yang dipasang lebih dulu akan berada lebih bawah dalam derivasi yang sudah jadi. Aturan bebas syarat seperti $\\forall\\mathrm{Elim}$ diterapkan kemudian, di atasnya, dan boleh memakai nama yang sudah dipilih.",
+      "connectionNote": "Wak Hasan selalu menulis nama sementara di buku katalog lebih dulu, baru kemudian mencocokkan sirip itu dengan aturan umum tentang semua lumba-lumba."
+    },
+    {
+      "id": "prq-ex1-goal",
+      "kind": "Contoh",
+      "label": "Contoh 1: Menuju ∃x ¬A(x) → ¬∀x A(x)",
+      "formula": "\\dfrac{\\begin{matrix}[\\exists x\\,\\lnot A(x)]^{1} \\\\ \\vdots \\\\ \\lnot\\forall x\\,A(x)\\end{matrix}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+      "summary": "Kita mencari derivasi $\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)$ tanpa andaian. Seperti biasa kesimpulan ditulis di bawah. Operator utamanya $\\to$, jadi langkah terakhir $\\to\\mathrm{Intro}$ yang menggugurkan andaian $\\exists x\\,\\lnot A(x)$ berlabel 1. Untuk $\\lnot\\forall x\\,A(x)$ tak ada aturan yang langsung tampak cocok.",
+      "connectionNote": "“Kalau ada lumba-lumba yang belum tercatat, maka tidak semua lumba-lumba tercatat.” Rani menulis kalimat itu di dasar halaman."
+    },
+    {
+      "id": "prq-ex1-exists",
+      "kind": "Contoh",
+      "label": "Contoh 1: ∃Elim Dipasang Lebih Dulu",
+      "formula": "\\dfrac{\\dfrac{[\\exists x\\,\\lnot A(x)]^{1} \\quad \\begin{matrix}[\\lnot A(a)]^{2} \\\\ \\vdots \\\\ \\lnot\\forall x\\,A(x)\\end{matrix}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+      "summary": "Naskah memilih menyiapkan $\\exists\\mathrm{Elim}$ pada andaian $\\exists x\\,\\lnot A(x)$. Untuk itu kita mengandaikan $\\lnot A(a)$ dengan label 2 dan harus menurunkan kesimpulan yang sama, $\\lnot\\forall x\\,A(x)$. Konstanta $a$ harus dipilih supaya tidak muncul di $\\exists x\\,\\lnot A(x)$, di kesimpulan, atau di andaian lain yang belum digugurkan.",
+      "connectionNote": "“Ada satu yang belum tercatat. Kita belum tahu yang mana. Sebut saja Si Anu,” kata Wak Hasan."
+    },
+    {
+      "id": "prq-fresh",
+      "kind": "Penjelasan",
+      "label": "Konstanta Segar Apa Saja Boleh",
+      "formula": "a \\notin \\exists x\\,\\lnot A(x), \\quad a \\notin \\lnot\\forall x\\,A(x) \\quad\\Longleftarrow\\quad a \\text{ tidak muncul di } A(x)",
+      "summary": "Syarat variabel eigen di Contoh 1 mudah dipenuhi. Naskah mencatat bahwa konstanta $a$ apa saja yang tidak muncul di $A(x)$ sudah cukup, sebab tak ada andaian lain yang memuat konstanta. Pilihan nama tidak penting, asal segar.",
+      "connectionNote": "Si Anu, Si Polan, atau kode kosong mana pun di katalog boleh dipakai, asal belum pernah menjadi nama lumba-lumba lain."
+    },
+    {
+      "id": "prq-ex1-neg",
+      "kind": "Contoh",
+      "label": "Contoh 1: ¬Intro dengan Andaian ∀x A(x)",
+      "formula": "\\dfrac{\\dfrac{[\\exists x\\,\\lnot A(x)]^{1} \\quad \\dfrac{\\begin{matrix}[\\lnot A(a)]^{2},\\ [\\forall x\\,A(x)]^{3} \\\\ \\vdots \\\\ \\bot\\end{matrix}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 3\\;\\lnot\\mathrm{Intro}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+      "summary": "Untuk menurunkan $\\lnot\\forall x\\,A(x)$ kita mencoba $\\lnot\\mathrm{Intro}$: andaikan $\\forall x\\,A(x)$ dengan label 3 dan cari kemustahilan $\\bot$. Kemustahilan itu boleh memakai andaian $\\lnot A(a)$, yang nanti digugurkan oleh $\\exists\\mathrm{Elim}$.",
+      "connectionNote": "Rani mencoba mengandaikan kebalikannya: semua lumba-lumba sudah tercatat. Andaian itu harus runtuh."
+    },
+    {
+      "id": "prq-ex1-full",
+      "kind": "Contoh",
+      "label": "Contoh 1 Utuh: ∀Elim Memakai Nama yang Sama",
+      "formula": "\\dfrac{\\dfrac{[\\exists x\\,\\lnot A(x)]^{1} \\quad \\dfrac{\\dfrac{[\\lnot A(a)]^{2} \\quad \\dfrac{[\\forall x\\,A(x)]^{3}}{A(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 3\\;\\lnot\\mathrm{Intro}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+      "summary": "Aturan termudah sekarang adalah $\\forall\\mathrm{Elim}$, yang tak punya syarat variabel eigen. Kita boleh mengganti $x$ dengan term apa pun, dan paling masuk akal memakai $a$ lagi: dari $\\forall x\\,A(x)$ diperoleh $A(a)$. Bersama $\\lnot A(a)$, aturan $\\lnot\\mathrm{Elim}$ memberi $\\bot$, lalu $\\lnot\\mathrm{Intro}$, $\\exists\\mathrm{Elim}$, dan $\\to\\mathrm{Intro}$ menggugurkan andaian 3, 2, dan 1.",
+      "connectionNote": "Kalau semua tercatat, Si Anu pun tercatat. Padahal Si Anu justru yang belum tercatat. Tabrakan."
+    },
+    {
+      "id": "prq-ex1-check",
+      "kind": "Penjelasan",
+      "label": "Periksa Ulang Syarat di Akhir",
+      "formula": "\\exists\\mathrm{Elim}\\colon \\quad a \\notin \\exists x\\,\\lnot A(x), \\quad a \\notin \\lnot\\forall x\\,A(x), \\quad a \\notin \\forall x\\,A(x)\\ (\\text{andaian 3 sudah gugur})",
+      "summary": "Naskah menekankan: terutama bila ada kuantor, periksa ulang pada akhirnya bahwa syarat variabel eigen tidak dilanggar. Di Contoh 1 satu-satunya aturan bersyarat adalah $\\exists\\mathrm{Elim}$, dan $a$ tidak muncul di kesimpulannya maupun di andaian yang menjadi sandarannya. Jadi derivasinya benar.",
+      "connectionNote": "Sebelum menyimpan halaman katalog, Rani memeriksa sekali lagi: nama Si Anu tidak boleh tertinggal di kalimat kesimpulan."
+    },
+    {
+      "id": "prq-ex2-goal",
+      "kind": "Contoh",
+      "label": "Contoh 2: Dua Premis yang Tetap Terbuka",
+      "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}[A(a) \\land B(a)]^{1} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}",
+      "summary": "Sekarang kita menurunkan $\\exists x\\,C(x,b)$ dari andaian $\\exists x\\,(A(x) \\land B(x))$ dan $\\forall x\\,(B(x) \\to C(x,b))$. Kedua andaian ini tidak digugurkan; keduanya premis. Naskah mengingatkan: catat andaian sekaligus tujuan akhirnya. Karena $\\exists\\mathrm{Elim}$ bersyarat, kita memasangnya lebih dulu.",
+      "connectionNote": "Pak Komang bilang: ada lumba-lumba yang muncul pagi ini dan bertakik lama. Setiap yang bertakik lama ia kenali."
+    },
+    {
+      "id": "prq-ex2-b",
+      "kind": "Penjelasan",
+      "label": "Konstanta b Sudah Terpakai",
+      "formula": "b \\in \\forall x\\,(B(x) \\to C(x,b)), \\quad b \\in \\exists x\\,C(x,b) \\quad\\Longrightarrow\\quad \\text{pilih } a \\neq b",
+      "summary": "Andaian dan kesimpulan Contoh 2 memuat konstanta $b$. Karena itu $b$ tidak boleh menjadi variabel eigen $\\exists\\mathrm{Elim}$. Naskah memilih konstanta lain, $a$, dan mengandaikan $A(a) \\land B(a)$ dengan label 1.",
+      "connectionNote": "Putu ingin memberi lumba-lumba misterius itu nama “Pak Komang”. Semua tertawa: nama itu sudah dipakai, dan justru muncul di kalimat yang hendak disimpulkan."
+    },
+    {
+      "id": "prq-ex2-and",
+      "kind": "Contoh",
+      "label": "Contoh 2: ∧Elim Memisahkan B(a)",
+      "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}\\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}",
+      "summary": "Kedua andaian sama-sama memuat $B$. Naskah menyarankan memakai $\\land\\mathrm{Elim}$ pada $A(a) \\land B(a)$ untuk memisahkan $B(a)$, supaya nanti bisa dipertemukan dengan andaian kedua.",
+      "connectionNote": "Dari “muncul pagi ini dan bertakik lama”, Rani hanya perlu bagian “bertakik lama”."
+    },
+    {
+      "id": "prq-ex2-forall",
+      "kind": "Contoh",
+      "label": "Contoh 2: ∀Elim dengan a, lalu →Elim",
+      "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}\\dfrac{\\dfrac{\\forall x\\,(B(x) \\to C(x,b))}{B(a) \\to C(a,b)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{C(a,b)}\\;{\\scriptstyle \\to\\mathrm{Elim}} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}",
+      "summary": "Andaian kedua, $\\forall x\\,(B(x) \\to C(x,b))$, boleh dipakai dengan $\\forall\\mathrm{Elim}$ tanpa syarat. Kita mengganti $x$ dengan $a$ dan memperoleh $B(a) \\to C(a,b)$. Bersama $B(a)$, aturan $\\to\\mathrm{Elim}$ memberi $C(a,b)$.",
+      "connectionNote": "Aturan umum tentang semua lumba-lumba bertakik lama diterapkan kepada Si Anu: Si Anu dikenali Pak Komang."
+    },
+    {
+      "id": "prq-ex2-full",
+      "kind": "Contoh",
+      "label": "Contoh 2 Utuh: ∃Intro Menutup Celah",
+      "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\dfrac{\\dfrac{\\dfrac{\\forall x\\,(B(x) \\to C(x,b))}{B(a) \\to C(a,b)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{C(a,b)}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}",
+      "summary": "Satu penerapan $\\exists\\mathrm{Intro}$ pada $C(a,b)$ memberi $\\exists x\\,C(x,b)$, dan celahnya tertutup. Lalu $\\exists\\mathrm{Elim}$ berlabel 1 menggugurkan $A(a) \\land B(a)$. Karena syarat variabel eigen dijaga di setiap langkah, derivasi ini benar. Kedua premis tetap sebagai andaian terbuka, jadi derivasi ini memperlihatkan $\\exists x\\,(A(x) \\land B(x)),\\ \\forall x\\,(B(x) \\to C(x,b)) \\vdash \\exists x\\,C(x,b)$.",
+      "connectionNote": "Kalimat akhir di katalog hanya berbunyi “ada yang dikenali Pak Komang”. Nama Si Anu tidak ikut tertulis."
+    },
+    {
+      "id": "prq-ex3",
+      "kind": "Contoh",
+      "label": "Contoh 3: ¬∀x A(x) dari Dua Premis",
+      "formula": "\\dfrac{\\dfrac{\\lnot\\exists y\\,B(y) \\quad \\dfrac{\\forall x\\,A(x) \\to \\exists y\\,B(y) \\quad [\\forall x\\,A(x)]^{1}}{\\exists y\\,B(y)}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}}",
+      "summary": "Dari $\\forall x\\,A(x) \\to \\exists y\\,B(y)$ dan $\\lnot\\exists y\\,B(y)$ kita menurunkan $\\lnot\\forall x\\,A(x)$. Kesimpulannya negasi, jadi kita mencoba $\\lnot\\mathrm{Intro}$ dengan andaian $\\forall x\\,A(x)$ berlabel 1. Andaian itu bersama premis pertama memberi $\\exists y\\,B(y)$ lewat $\\to\\mathrm{Elim}$, dan premis kedua menabraknya lewat $\\lnot\\mathrm{Elim}$.",
+      "connectionNote": "“Kalau semua jukung mematikan mesin, ada lumba-lumba yang mendekat. Pagi ini tak ada yang mendekat. Jadi tidak semua jukung mematikan mesin.”"
+    },
+    {
+      "id": "prq-whole",
+      "kind": "Penjelasan",
+      "label": "Kalimat Berkuantor Boleh Dipakai Utuh",
+      "formula": "\\underbrace{\\forall x\\,A(x)}_{\\text{utuh}} \\to \\underbrace{\\exists y\\,B(y)}_{\\text{utuh}}, \\quad \\lnot\\underbrace{\\exists y\\,B(y)}_{\\text{utuh}}",
+      "summary": "Pengamatan atas Contoh 3, bukan kalimat naskah: derivasinya sama sekali tidak memakai aturan kuantor. Naskah sendiri mencatat bahwa $\\forall\\mathrm{Elim}$ bisa dipakai tetapi tidak jelas membantu. Kalimat $\\forall x\\,A(x)$ dan $\\exists y\\,B(y)$ diperlakukan sebagai satu kesatuan, seperti variabel proposisi, dan cukup aturan penghubung.",
+      "connectionNote": "Wak Hasan tidak perlu memeriksa jukung satu per satu. Dua kalimat utuh sudah cukup untuk menyimpulkan."
+    },
+    {
+      "id": "prq-prob-1",
+      "kind": "Latihan",
+      "label": "Latihan 1: Enam Derivasi Berkuantor",
+      "formula": "\\forall x\\,(A(x) \\to B) \\vdash \\exists y\\,A(y) \\to B \\qquad \\forall x\\,\\lnot A(x) \\vdash \\lnot\\exists x\\,A(x) \\qquad \\vdash \\lnot\\exists x\\,A(x) \\to \\forall x\\,\\lnot A(x)",
+      "summary": "Berikan derivasi untuk enam keterturunan, antara lain $\\forall x\\,(A(x) \\to B) \\vdash \\exists y\\,A(y) \\to B$, $\\forall x\\,\\lnot A(x) \\vdash \\lnot\\exists x\\,A(x)$, dan $\\vdash \\lnot\\exists x\\,A(x) \\to \\forall x\\,\\lnot A(x)$. Soal terakhir, $\\vdash \\lnot\\exists x\\,\\forall y\\,((A(x,y) \\to \\lnot A(y,y)) \\land (\\lnot A(y,y) \\to A(x,y)))$, adalah kerabat paradoks Russell.",
+      "connectionNote": "Enam soal yang Rani salin ke buku katalognya sebelum jukung berangkat."
+    },
+    {
+      "id": "prq-prob-2",
+      "kind": "Latihan",
+      "label": "Latihan 2: Tiga Derivasi yang Memerlukan ⊥C",
+      "formula": "\\vdash \\lnot\\forall x\\,A(x) \\to \\exists x\\,\\lnot A(x) \\qquad (\\forall x\\,A(x) \\to B) \\vdash \\exists y\\,(A(y) \\to B) \\qquad \\vdash \\exists x\\,(A(x) \\to \\forall y\\,A(y))",
+      "summary": "Tiga keterturunan yang menurut naskah semuanya memerlukan aturan $\\bot_{C}$: $\\vdash \\lnot\\forall x\\,A(x) \\to \\exists x\\,\\lnot A(x)$, $(\\forall x\\,A(x) \\to B) \\vdash \\exists y\\,(A(y) \\to B)$, dan $\\vdash \\exists x\\,(A(x) \\to \\forall y\\,A(y))$.",
+      "connectionNote": "Tiga soal yang hanya bisa dituntaskan dengan mengandaikan kebalikannya."
+    },
+    {
+      "id": "prq-pitfall-b",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Bila b Dipakai sebagai Variabel Eigen",
+      "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}[A(b) \\land B(b)]^{1} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;{}^{*}\\exists\\mathrm{Elim}}",
+      "summary": "Pengayaan di luar naskah. Andaikan di Contoh 2 kita mengandaikan $A(b) \\land B(b)$. Penerapan $\\exists\\mathrm{Elim}$ itu cacat (bertanda bintang), sebab $b$ muncul di kesimpulan $\\exists x\\,C(x,b)$ dan di premis $\\forall x\\,(B(x) \\to C(x,b))$. Inilah sebabnya naskah berkata kita harus memakai konstanta lain.",
+      "connectionNote": "Kalau Si Anu diberi nama Pak Komang, catatan “Pak Komang mengenali Pak Komang” menyelinap masuk, dan katalognya kacau."
+    },
+    {
+      "id": "prq-pitfall-twice",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Satu Nama untuk Dua Saksi",
+      "formula": "\\dfrac{\\exists x\\,A(x) \\quad \\dfrac{\\exists x\\,B(x) \\quad \\dfrac{\\dfrac{[A(a)]^{1} \\quad [B(a)]^{2}}{A(a) \\land B(a)}\\;{\\scriptstyle \\land\\mathrm{Intro}}}{\\exists x\\,(A(x) \\land B(x))}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\exists x\\,(A(x) \\land B(x))}\\;{\\scriptstyle 2\\;{}^{*}\\exists\\mathrm{Elim}}}{\\exists x\\,(A(x) \\land B(x))}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}",
+      "summary": "Pengayaan di luar naskah. Dari $\\exists x\\,A(x)$ dan $\\exists x\\,B(x)$ tidak boleh disimpulkan $\\exists x\\,(A(x) \\land B(x))$. Upaya di samping memakai $a$ untuk kedua saksi. $\\exists\\mathrm{Elim}$ yang dalam (bertanda bintang) melanggar syarat, sebab andaian $A(a)$ masih terbuka dalam derivasi premisnya dan memuat $a$. Setiap $\\exists\\mathrm{Elim}$ butuh nama segarnya sendiri.",
+      "connectionNote": "Ada yang melompat dan ada yang berenang di buritan; belum tentu itu lumba-lumba yang sama. Dua sirip asing, dua nama sementara."
+    },
+    {
+      "id": "prq-negshift",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Menggeser Negasi Melewati Kuantor",
+      "formula": "\\dfrac{\\dfrac{[\\exists x\\,A(x)]^{1} \\quad \\dfrac{\\dfrac{\\forall x\\,\\lnot A(x)}{\\lnot A(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad [A(a)]^{2}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\lnot\\exists x\\,A(x)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}} \\qquad \\dfrac{\\dfrac{\\dfrac{[\\lnot\\forall x\\,A(x)]^{1} \\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot\\exists x\\,\\lnot A(x)]^{2} \\quad \\dfrac{[\\lnot A(a)]^{3}}{\\exists x\\,\\lnot A(x)}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{A(a)}\\;{\\scriptstyle 3\\;\\bot_{C}}}{\\forall x\\,A(x)}\\;{\\scriptstyle \\forall\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x)}\\;{\\scriptstyle 2\\;\\bot_{C}}}{\\lnot\\forall x\\,A(x) \\to \\exists x\\,\\lnot A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+      "summary": "Pengayaan di luar naskah: jawaban dua latihan. $\\forall x\\,\\lnot A(x) \\vdash \\lnot\\exists x\\,A(x)$ memakai $\\lnot\\mathrm{Intro}$ lalu $\\exists\\mathrm{Elim}$ dengan nama segar $a$. Arah $\\vdash \\lnot\\forall x\\,A(x) \\to \\exists x\\,\\lnot A(x)$ memerlukan $\\bot_{C}$ dua kali, dan $\\forall\\mathrm{Intro}$ sah karena andaian $\\lnot A(a)$ sudah digugurkan sebelum $\\forall\\mathrm{Intro}$ diterapkan.",
+      "connectionNote": "“Tidak ada bintang jatuh malam ini” sama dengan “setiap bintang tidak jatuh malam ini”. Arah “tidak semua” ke “ada yang tidak” butuh jurus pamungkas."
+    },
+    {
+      "id": "prq-next",
+      "kind": "Penjelasan",
+      "label": "Sesudah Contoh: Gagasan Teori Bukti",
+      "formula": "\\vdash \\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x) \\qquad \\exists x\\,(A(x) \\land B(x)),\\ \\forall x\\,(B(x) \\to C(x,b)) \\vdash \\exists x\\,C(x,b)",
+      "summary": "Contoh 1 berakhir tanpa andaian tersisa, jadi memperlihatkan sebuah teorema. Contoh 2 dan 3 menyisakan premis, jadi memperlihatkan keterturunan dari sebuah himpunan. Topik berikutnya mendefinisikan gagasan-gagasan itu secara resmi untuk logika orde pertama: teorema, keterturunan, dan konsistensi.",
+      "connectionNote": "Halaman katalog yang tuntas tanpa nama sementara tertinggal layak disimpan di lemari kantor kelompok sadar wisata."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 20 · Topik 06",
+    "headline": "Beri Nama yang Belum Dipakai Siapa Pun",
+    "subheadline": "Begitu kuantor masuk ke derivasi, strategi lama masih berlaku, tetapi ada satu kebiasaan baru: setiap kali kita memakai kalimat “ada”, saksinya diberi nama sementara yang benar-benar segar. Di Teluk Kiluan, seorang mahasiswi yang menyusun katalog sirip lumba-lumba belajar kebiasaan itu dari nelayan tua. Lewat tiga contoh dari naskah, ∃x ¬A(x) → ¬∀x A(x), lalu ∃x C(x, b) dari dua premis, lalu ¬∀x A(x) dari dua premis, sekarang kamu bisa memasang ∃Elim lebih dulu dengan konstanta yang segar, memakai ∀Elim pada nama yang sama tanpa takut, merangkai premis “ada” dan “semua” menuju kesimpulan “ada”, dan memeriksa sendiri apakah syarat variabel eigen terlanggar.",
+    "heroImage": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Strategi lama tetap berlaku",
+        "detail": "Tulis kesimpulan di bawah, baca operator utamanya, catat setiap andaian dengan label. Kuantor hanya menambah empat aturan: $\\forall\\mathrm{Intro}$, $\\forall\\mathrm{Elim}$, $\\exists\\mathrm{Intro}$, $\\exists\\mathrm{Elim}$."
+      },
+      {
+        "title": "Dahulukan yang bersyarat",
+        "detail": "$\\forall\\mathrm{Intro}$ dan $\\exists\\mathrm{Elim}$ terikat syarat variabel eigen. Pasang keduanya lebih dulu; dalam derivasi jadi, keduanya terletak lebih bawah."
+      },
+      {
+        "title": "Nama sementara harus segar",
+        "detail": "Variabel eigen $a$ tidak boleh muncul di kesimpulan, di premis $\\exists x\\,\\varphi(x)$, atau di andaian terbuka lain. Bila $b$ sudah terpakai, pilih $a$."
+      },
+      {
+        "title": "∀Elim boleh memakai nama apa pun",
+        "detail": "$\\forall\\mathrm{Elim}$ dan $\\exists\\mathrm{Intro}$ tak bersyarat. Paling masuk akal memakai nama eigen yang sama, supaya kemustahilan atau sambungan muncul."
+      },
+      {
+        "title": "Periksa ulang di akhir",
+        "detail": "Sesudah derivasi jadi, periksa setiap $\\forall\\mathrm{Intro}$ dan $\\exists\\mathrm{Elim}$: apakah nama eigennya muncul di tempat terlarang? Naskah menekankan langkah ini."
+      },
+      {
+        "title": "Kadang kuantor tak perlu dibuka",
+        "detail": "Di Contoh 3, $\\forall x\\,A(x)$ dan $\\exists y\\,B(y)$ dipakai utuh. Cukup $\\to\\mathrm{Elim}$, $\\lnot\\mathrm{Elim}$, dan $\\lnot\\mathrm{Intro}$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Sebut Saja Mawar",
+      "body": "Di koran dan berita daring kita sering membaca kalimat seperti ini: seorang saksi, sebut saja Mawar (bukan nama sebenarnya), melihat kejadian itu dari seberang jalan. Wartawan tahu ada seseorang yang melihat. Ia tidak menyebut siapa. Maka ia meminjamkan sebuah nama, dan nama itu dipilih dengan hati-hati: bukan nama tersangka, bukan nama polisi, bukan nama orang lain yang sudah muncul di berita yang sama. Kalau saksi itu disebut dengan nama kepala desa, pembaca akan menyimpulkan hal-hal yang tidak benar tentang kepala desa.\nPerhatikan juga bahwa kesimpulan beritanya tidak bergantung pada nama Mawar. Yang penting adalah bahwa ada saksi, bukan bahwa saksi itu bernama Mawar. Nama pinjaman hanya alat untuk bercerita, dan ia tidak ikut masuk ke kesimpulan.\nDeduksi alami untuk logika orde pertama punya kebiasaan yang persis sama. Bila kita tahu ada sesuatu yang bersifat tertentu, kita boleh memberinya nama sementara, sebuah konstanta, asal nama itu segar: tidak muncul di kesimpulan dan tidak muncul di andaian lain yang masih kita pegang. Bagian ini memperlihatkan, lewat tiga contoh, cara memakai kebiasaan itu dan mengapa urutan langkah menjadi penting."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: nama yang sudah terpakai ↔ nama yang segar",
+      "initialTex": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}[A(b) \\land B(b)]^{1} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;{}^{*}\\exists\\mathrm{Elim}} \\qquad (b \\text{ sudah muncul: cacat})",
+      "swappedTex": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\dfrac{\\dfrac{\\dfrac{\\forall x\\,(B(x) \\to C(x,b))}{B(a) \\to C(a,b)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{C(a,b)}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}} \\qquad (a \\text{ segar: sah})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Teluk Kiluan, Tanggamus",
+        "title": "Subuh di Teluk yang Penuh Sirip",
+        "analogy": "Teluk Kiluan di pesisir selatan Lampung tenang sebelum subuh. Jukung-jukung bercadik sudah berjajar di pasir dekat Pulau Kelapa, dan para tukang jukung menunggu tamu yang ingin melihat lumba-lumba di laut lepas. Rani, mahasiswi matematika dari Bandar Lampung, datang sebagai relawan untuk menyusun katalog sirip: setiap lumba-lumba punya takik dan goresan yang khas di sirip punggungnya, dan dari foto takik itu seekor lumba-lumba bisa dikenali lagi. Ia menumpang di rumah Pak Komang, tukang jukung dari kampung Bali di tepi teluk. Malam pertama, sambil menunggu kopi, Rani membuka pekerjaan rumah logikanya dan mengeluh, “Aturannya sudah kupahami. Tapi begitu ada ‘semua’ dan ‘ada’, aku tak tahu harus memakai nama apa.” Wak Hasan, nelayan tua yang duduk di serambi, tertawa pelan. “Kalau belum kenal, beri nama yang belum dipakai siapa-siapa.”",
+        "explanation": "Topik-topik sebelumnya memperkenalkan aturan deduksi alami untuk kuantor dan memperlihatkan cara menemukan derivasi untuk kalimat yang hanya memuat penghubung. Bagian ini, Derivasi Berkuantor, menggabungkan keduanya: tiga contoh dari naskah yang memakai aturan kuantor, dikerjakan tahap demi tahap.\nStrategi lama tetap berlaku. Kita menulis kesimpulan di bawah, membaca operator utamanya, dan mencatat setiap andaian dengan label. Yang baru, menurut naskah, adalah syarat variabel eigen pada $\\forall\\mathrm{Intro}$ dan $\\exists\\mathrm{Elim}$. Syarat itu kadang memaksa kita bermain-main dengan urutan inferensi.\nTiga contohnya adalah $\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)$ tanpa andaian, lalu $\\exists x\\,C(x,b)$ dari $\\exists x\\,(A(x) \\land B(x))$ dan $\\forall x\\,(B(x) \\to C(x,b))$, lalu $\\lnot\\forall x\\,A(x)$ dari $\\forall x\\,A(x) \\to \\exists y\\,B(y)$ dan $\\lnot\\exists y\\,B(y)$. Semua formula di sini adalah kalimat: tak ada variabel bebas yang tertinggal.",
+        "formula": "\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x) \\qquad \\exists x\\,(A(x) \\land B(x)),\\ \\forall x\\,(B(x) \\to C(x,b)) \\vdash \\exists x\\,C(x,b) \\qquad \\forall x\\,A(x) \\to \\exists y\\,B(y),\\ \\lnot\\exists y\\,B(y) \\vdash \\lnot\\forall x\\,A(x)",
+        "formulaCaption": "Tiga hasil yang derivasinya kita temukan bersama, langkah demi langkah.",
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/hero.webp",
+        "imageCaption": "Subuh di Teluk Kiluan: jukung bercadik berjajar di pasir dekat Pulau Kelapa, dan jauh di laut lepas sirip-sirip lumba-lumba mulai tampak di permukaan."
+      },
+      {
+        "id": "sec-new",
+        "badge": "Ingat Lagi · Empat Aturan Kuantor",
+        "title": "Dua Aturan Bebas, Dua Aturan Bersyarat",
+        "analogy": "Rani membuka buku katalog di meja serambi. Di halaman depan ia menulis dua aturan yang ia pelajari dari Wak Hasan. Aturan pertama: kalau sesuatu berlaku untuk semua lumba-lumba di teluk, kamu boleh mengatakannya tentang lumba-lumba mana saja yang kamu sebut, tanpa syarat. Aturan kedua: kalau kamu tahu ada lumba-lumba yang begini, tetapi belum tahu yang mana, beri ia nama sementara, dan nama itu harus nama yang belum pernah dipakai. “Yang kedua itu yang sering salah,” kata Wak Hasan. “Orang suka meminjam nama yang sudah ada.”",
+        "explanation": "Ingat empat aturan kuantor. Pada $\\forall\\mathrm{Elim}$ dan $\\exists\\mathrm{Intro}$, $t$ adalah term tertutup apa saja, dan tak ada syarat lain. Pada $\\forall\\mathrm{Intro}$ dan $\\exists\\mathrm{Elim}$, $a$ adalah konstanta yang terikat syarat variabel eigen.\nUntuk $\\forall\\mathrm{Intro}$, $a$ tidak boleh muncul di kesimpulan $\\forall x\\,\\varphi(x)$ atau di andaian yang belum digugurkan dalam derivasi yang berakhir di premis $\\varphi(a)$. Untuk $\\exists\\mathrm{Elim}$, $a$ tidak boleh muncul di premis $\\exists x\\,\\varphi(x)$, di kesimpulan $\\chi$, atau di andaian yang belum digugurkan dalam derivasi kedua premis, kecuali andaian $\\varphi(a)$ yang digugurkan oleh $\\exists\\mathrm{Elim}$ itu sendiri.\nIstilah \"variabel eigen\" dipakai walaupun $a$ sebenarnya konstanta; alasannya sejarah. Syarat ini diperlukan agar sistemnya sehat. Tanpa syarat itu, kita bisa menurunkan $\\forall x\\,A(x)$ dari $\\exists x\\,A(x)$, padahal yang kedua tidak berakibat yang pertama.",
+        "formula": "\\dfrac{\\varphi(a)}{\\forall x\\,\\varphi(x)}\\;{\\scriptstyle \\forall\\mathrm{Intro}} \\quad \\dfrac{\\forall x\\,\\varphi(x)}{\\varphi(t)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{\\varphi(t)}{\\exists x\\,\\varphi(x)}\\;{\\scriptstyle \\exists\\mathrm{Intro}} \\quad \\dfrac{\\exists x\\,\\varphi(x) \\quad \\begin{matrix}[\\varphi(a)]^{n} \\\\ \\vdots \\\\ \\chi\\end{matrix}}{\\chi}\\;{\\scriptstyle n\\;\\exists\\mathrm{Elim}}",
+        "formulaCaption": "Empat aturan kuantor. Hanya $\\forall\\mathrm{Intro}$ dan $\\exists\\mathrm{Elim}$ yang terikat syarat variabel eigen pada $a$."
+      },
+      {
+        "id": "sec-order",
+        "badge": "Strategi · Urutan Langkah",
+        "title": "Nama Sementara Ditulis Lebih Dulu",
+        "analogy": "Wak Hasan punya kebiasaan yang membuat Rani heran. Setiap kali tukang jukung melapor “ada satu sirip asing di dekat tanjung”, ia langsung membuka halaman baru di buku katalog dan menulis nama sementara di bagian bawah halaman, sebelum mencatat apa pun tentang sirip itu. “Kenapa di bawah, Wak?” tanya Rani. “Supaya semua catatan sesudahnya berdiri di atas nama itu,” jawabnya. “Kalau namanya ditulis belakangan, kamu bisa tak sadar sudah memakai nama yang sama untuk hal lain.”",
+        "explanation": "Naskah memberi saran umum untuk derivasi berkuantor: urus lebih dulu aturan yang terikat syarat variabel eigen. Dalam derivasi yang sudah jadi, aturan-aturan itu akan terletak lebih bawah.\nMengapa begitu? Kita mencari derivasi dari bawah ke atas, jadi aturan yang kita pasang lebih dulu berada lebih dekat ke akar. Bila $\\exists\\mathrm{Elim}$ dipasang lebih dulu, kita memilih nama eigennya ketika baru sedikit yang tertulis: cukup periksa premis $\\exists$, kesimpulan, dan andaian yang sudah ada. Aturan bebas syarat, seperti $\\forall\\mathrm{Elim}$, lalu diterapkan di atasnya dan boleh memakai nama yang sudah dipilih itu. Hasil $\\forall\\mathrm{Elim}$ bukan andaian, jadi tidak mengganggu syarat apa pun.\nYang perlu dijaga adalah andaian yang masih terbuka. Syarat variabel eigen melarang nama eigen muncul di andaian terbuka lain. Kalau sebuah langkah di bawah sudah memasukkan nama itu ke sebuah andaian yang belum digugurkan, aturan bersyarat di atasnya tidak boleh memakainya lagi. Bagian pengayaan di akhir memperlihatkan contohnya.",
+        "formula": "\\text{pasang dulu: } \\forall\\mathrm{Intro},\\ \\exists\\mathrm{Elim} \\ (\\text{bersyarat, lebih bawah}) \\qquad \\text{kemudian: } \\forall\\mathrm{Elim},\\ \\exists\\mathrm{Intro} \\ (\\text{bebas, lebih atas})",
+        "formulaCaption": "Saran umum naskah tentang urutan: aturan bersyarat diurus lebih dulu."
+      },
+      {
+        "id": "sec-ex1-start",
+        "badge": "Contoh 1 · Langkah Pertama",
+        "title": "Kalimat Akhir di Dasar Halaman",
+        "analogy": "Soal pertama Rani: kalau ada lumba-lumba yang belum tercatat, maka tidak semua lumba-lumba tercatat. “Itu kan jelas sekali,” kata Putu, anak Pak Komang yang ikut duduk di serambi sambil memegang senter. “Jelas belum tentu terbukti,” kata Rani, menirukan dosennya. Ia menulis kalimat itu di dasar halaman. Panah di tengah adalah penghubung paling luar, jadi ia menggantung andaian pertama: ada lumba-lumba yang belum tercatat.",
+        "explanation": "Contoh pertama: derivasi formula $\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)$. Seperti biasa kita mulai dengan menulis kesimpulan di dasar.\nOperator utamanya $\\to$. Kita menuliskan apa yang diperlukan untuk membenarkan langkah terakhir itu dengan aturan $\\to\\mathrm{Intro}$: andaikan $\\exists x\\,\\lnot A(x)$ dengan label 1, lalu turunkan $\\lnot\\forall x\\,A(x)$.\nDi sini kita macet sebentar. Naskah mencatat bahwa tak ada aturan yang jelas untuk diterapkan pada $\\lnot\\forall x\\,A(x)$. Kita bisa mencoba $\\lnot\\mathrm{Intro}$, tetapi naskah memilih jalan lain lebih dulu: menyiapkan $\\exists\\mathrm{Elim}$, karena aturan itulah yang bersyarat.",
+        "formula": "\\dfrac{\\begin{matrix}[\\exists x\\,\\lnot A(x)]^{1} \\\\ \\vdots \\\\ \\lnot\\forall x\\,A(x)\\end{matrix}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "formulaCaption": "Tahap awal Contoh 1: $\\to\\mathrm{Intro}$ dengan andaian $\\exists x\\,\\lnot A(x)$ berlabel 1."
+      },
+      {
+        "id": "sec-ex1-exists",
+        "badge": "Contoh 1 · ∃Elim dan Nama Segar",
+        "title": "Sebut Saja Si Anu",
+        "analogy": "“Ada satu yang belum tercatat,” ulang Wak Hasan. “Kita belum tahu yang mana. Jadi kita sebut saja Si Anu.” Putu mengangkat tangan. “Kenapa tidak Si Belang, Wak? Itu lumba-lumba yang kemarin.” Wak Hasan menggeleng. “Si Belang sudah punya halaman di katalog. Kalau Si Anu kita sebut Si Belang, semua yang kita tahu tentang Si Belang ikut menempel, padahal belum tentu benar. Nama sementara harus nama yang belum dipakai.” Rani menulis Si Anu di halaman baru, dan di soalnya menulis huruf a.",
+        "explanation": "Untuk memakai andaian $\\exists x\\,\\lnot A(x)$, kita menyiapkan aturan $\\exists\\mathrm{Elim}$. Bentuknya: premis kiri $\\exists x\\,\\lnot A(x)$, premis kanan adalah derivasi kesimpulan yang sama, $\\lnot\\forall x\\,A(x)$, dari andaian $\\lnot A(a)$ berlabel 2. Langkah $\\exists\\mathrm{Elim}$ menggugurkan andaian berlabel 2.\nDi sini kita harus memperhatikan syarat variabel eigen. Kita memilih konstanta yang tidak muncul di $\\exists x\\,\\lnot A(x)$, di kesimpulan, atau di andaian lain yang belum digugurkan. Naskah mencatat: konstanta $a$ apa pun yang tidak muncul di $A(x)$ sudah cukup.\nPerhatikan apa yang terjadi pada kesimpulan. $\\exists\\mathrm{Elim}$ meminta kita menurunkan $\\lnot\\forall x\\,A(x)$, kalimat yang tidak menyebut $a$ sama sekali. Nama sementara hanya dipakai di tengah jalan; ia tidak boleh keluar ke kesimpulan.",
+        "formula": "\\dfrac{\\dfrac{[\\exists x\\,\\lnot A(x)]^{1} \\quad \\begin{matrix}[\\lnot A(a)]^{2} \\\\ \\vdots \\\\ \\lnot\\forall x\\,A(x)\\end{matrix}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "formulaCaption": "Contoh 1 dengan $\\exists\\mathrm{Elim}$ terpasang: andaian $\\lnot A(a)$ berlabel 2, dengan $a$ konstanta segar.",
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/section-nama.webp",
+        "imageCaption": "Halaman baru di buku katalog sirip: deretan siluet sirip yang sudah dikenal, dan satu kartu kosong untuk sirip asing yang belum bernama."
+      },
+      {
+        "id": "sec-ex1-neg",
+        "badge": "Contoh 1 · ¬Intro",
+        "title": "Andaikan Semua Sudah Tercatat",
+        "analogy": "“Sekarang kamu butuh ‘tidak semua tercatat’,” kata Rani pada dirinya sendiri. “Bagaimana mendapat sebuah ‘tidak’?” Putu sudah hafal jawabannya dari malam sebelumnya. “Andaikan kebalikannya, Kak, lalu cari tabrakan.” Rani menulis andaian ketiga: semua lumba-lumba sudah tercatat. Ia menyadari sesuatu yang menarik. Tabrakan yang ia cari boleh memakai Si Anu, sebab andaian tentang Si Anu baru akan digugurkan nanti, di bawah.",
+        "explanation": "Untuk menurunkan $\\lnot\\forall x\\,A(x)$, kita mencoba aturan $\\lnot\\mathrm{Intro}$. Aturan ini meminta kita menurunkan kemustahilan $\\bot$, boleh dengan memakai $\\forall x\\,A(x)$ sebagai andaian tambahan berlabel 3.\nNaskah menambahkan catatan penting: kemustahilan itu boleh melibatkan andaian $\\lnot A(a)$, yang akan digugurkan oleh inferensi $\\exists\\mathrm{Elim}$ di bawahnya. Jadi di puncak cabang kanan kini ada dua andaian: $\\lnot A(a)$ berlabel 2 dan $\\forall x\\,A(x)$ berlabel 3, dan dari keduanya kita mencari $\\bot$.\nUrutannya di dalam pohon menjadi: $\\lnot\\mathrm{Intro}$ di atas, $\\exists\\mathrm{Elim}$ di bawahnya, $\\to\\mathrm{Intro}$ paling bawah.",
+        "formula": "\\dfrac{\\dfrac{[\\exists x\\,\\lnot A(x)]^{1} \\quad \\dfrac{\\begin{matrix}[\\lnot A(a)]^{2},\\ [\\forall x\\,A(x)]^{3} \\\\ \\vdots \\\\ \\bot\\end{matrix}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 3\\;\\lnot\\mathrm{Intro}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "formulaCaption": "Contoh 1: $\\lnot\\mathrm{Intro}$ dengan andaian $\\forall x\\,A(x)$ berlabel 3. Yang tersisa adalah derivasi $\\bot$."
+      },
+      {
+        "id": "sec-ex1-forall",
+        "badge": "Contoh 1 · ∀Elim dengan Nama yang Sama",
+        "title": "Kalau Semua, Si Anu Juga",
+        "analogy": "“Kalau semua lumba-lumba tercatat,” kata Wak Hasan sambil mengetuk meja, “maka Si Anu juga tercatat. Itu bebas, tak usah takut. Aturan ‘semua’ boleh kau pakai untuk nama apa saja.” Rani mengangguk. “Dan Si Anu justru yang belum tercatat. Tabrakan.” Putu bertepuk tangan. Rani menurunkan tiga tanda andaian satu per satu: andaian semua tercatat, lalu andaian tentang Si Anu, lalu andaian pertama.",
+        "explanation": "Kita sudah dekat dengan kemustahilan. Aturan yang paling mudah diterapkan adalah $\\forall\\mathrm{Elim}$, karena tak punya syarat variabel eigen. Kita boleh mengganti $x$ yang terikat kuantor universal dengan term apa pun. Paling masuk akal terus memakai $a$, supaya kita bisa mencapai kemustahilan: dari $\\forall x\\,A(x)$ diperoleh $A(a)$.\nSekarang $\\lnot A(a)$ dan $A(a)$ adalah dua premis $\\lnot\\mathrm{Elim}$, yang memberi $\\bot$. Langkah $\\lnot\\mathrm{Intro}$ berlabel 3 menggugurkan $\\forall x\\,A(x)$ dan memberi $\\lnot\\forall x\\,A(x)$. Langkah $\\exists\\mathrm{Elim}$ berlabel 2 menggugurkan $\\lnot A(a)$. Terakhir, $\\to\\mathrm{Intro}$ berlabel 1 menggugurkan $\\exists x\\,\\lnot A(x)$.\nPelajaran urutannya: $\\exists\\mathrm{Elim}$, yang bersyarat, dipasang lebih dulu dan berada di bawah. $\\forall\\mathrm{Elim}$, yang bebas, dipasang belakangan, berada di atas, dan memakai nama $a$ yang sudah dipilih.",
+        "formula": "\\dfrac{\\dfrac{[\\exists x\\,\\lnot A(x)]^{1} \\quad \\dfrac{\\dfrac{[\\lnot A(a)]^{2} \\quad \\dfrac{[\\forall x\\,A(x)]^{3}}{A(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 3\\;\\lnot\\mathrm{Intro}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "formulaCaption": "Derivasi lengkap Contoh 1. $\\forall\\mathrm{Elim}$ memakai nama $a$ yang sama; ketiga andaian digugurkan."
+      },
+      {
+        "id": "sec-ex1-check",
+        "badge": "Contoh 1 · Periksa Syarat",
+        "title": "Sebelum Halaman Disimpan",
+        "analogy": "Sebelum menutup buku katalog, Wak Hasan selalu membaca ulang kalimat terakhir di dasar halaman dengan senter. “Nama Si Anu tidak boleh ada di sini,” katanya, menunjuk baris paling bawah. “Kalau tertulis, berarti ada yang salah di tengah jalan.” Rani memeriksa soalnya dengan cara yang sama: huruf a tidak ada di kesimpulan, tidak ada di andaian pertama, dan andaian ketiga sudah gugur sebelum langkah Si Anu.",
+        "explanation": "Naskah menekankan: terutama ketika berurusan dengan kuantor, penting untuk memeriksa ulang di titik ini bahwa syarat variabel eigen tidak dilanggar.\nDi Contoh 1, satu-satunya aturan yang terikat syarat adalah $\\exists\\mathrm{Elim}$. Variabel eigennya $a$ tidak muncul di premis $\\exists x\\,\\lnot A(x)$, tidak muncul di kesimpulan $\\lnot\\forall x\\,A(x)$, dan tidak muncul di andaian lain yang menjadi sandaran kesimpulan itu. Andaian $\\forall x\\,A(x)$ sudah digugurkan oleh $\\lnot\\mathrm{Intro}$ di atas $\\exists\\mathrm{Elim}$, dan lagi pula tak memuat $a$. Jadi ini derivasi yang benar.\nSemua andaian sudah digugurkan, sehingga derivasi ini memperlihatkan $\\vdash \\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)$.",
+        "formula": "\\exists\\mathrm{Elim}\\text{ berlabel 2}\\colon \\quad a \\notin \\exists x\\,\\lnot A(x), \\quad a \\notin \\lnot\\forall x\\,A(x) \\qquad \\Longrightarrow \\qquad \\vdash \\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)",
+        "formulaCaption": "Pemeriksaan akhir: variabel eigen tidak muncul di tempat terlarang."
+      },
+      {
+        "id": "sec-ex2-start",
+        "badge": "Contoh 2 · Premis yang Tetap Terbuka",
+        "title": "Dua Kabar dari Pak Komang",
+        "analogy": "Esok subuh, di atas jukung, Pak Komang membawa dua kabar. Kabar pertama: ada lumba-lumba yang muncul di dekat Pulau Kelapa pagi ini dan siripnya bertakik lama. Kabar kedua, ia ucapkan dengan bangga: “Setiap lumba-lumba yang bertakik lama, pasti saya kenali.” Rani menulis keduanya di atas halaman. “Dua kabar ini tidak akan kucoret,” katanya. “Ini premis. Kesimpulanku: ada lumba-lumba yang dikenali Pak Komang.”",
+        "explanation": "Contoh kedua memperlihatkan bahwa kadang kita menurunkan sebuah formula dari formula-formula lain, sehingga ada andaian yang tidak digugurkan. Naskah menekankan pentingnya mencatat andaian sekaligus tujuan akhirnya.\nKita mencari derivasi $\\exists x\\,C(x,b)$ dari andaian $\\exists x\\,(A(x) \\land B(x))$ dan $\\forall x\\,(B(x) \\to C(x,b))$. Kesimpulan ditulis di bawah. Ada dua premis yang bisa dipakai.\nUntuk memakai premis pertama, kita perlu aturan $\\exists\\mathrm{Elim}$. Karena aturan itu bersyarat, kita menerapkannya lebih dulu: premis kiri $\\exists x\\,(A(x) \\land B(x))$, premis kanan derivasi $\\exists x\\,C(x,b)$ dari andaian $A(a) \\land B(a)$ berlabel 1.",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}[A(a) \\land B(a)]^{1} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}",
+        "formulaCaption": "Tahap awal Contoh 2: $\\exists\\mathrm{Elim}$ dipasang lebih dulu, andaian $A(a) \\land B(a)$ berlabel 1."
+      },
+      {
+        "id": "sec-ex2-name",
+        "badge": "Contoh 2 · Jangan Pinjam Nama b",
+        "title": "Lumba-Lumba Itu Bukan Pak Komang",
+        "analogy": "“Kita beri nama apa lumba-lumba yang muncul tadi?” tanya Rani. Putu, yang duduk di haluan, langsung menjawab, “Pak Komang!” Seisi jukung tertawa, termasuk Pak Komang sendiri. “Jangan,” kata Rani sambil tersenyum. “Nama Pak Komang sudah ada di kabar kedua, dan ada di kesimpulan kita. Kalau lumba-lumba itu kita sebut Pak Komang, kita seakan-akan bilang Pak Komang mengenali dirinya sendiri.” Ia menulis Si Anu lagi, huruf a, bukan b.",
+        "explanation": "Premis kedua dan kesimpulan memuat konstanta $b$. Karena itu, naskah mencatat, kita harus memakai konstanta lain sebagai variabel eigen $\\exists\\mathrm{Elim}$, misalnya $a$.\nMari periksa syaratnya. Konstanta $a$ tidak boleh muncul di premis $\\exists x\\,(A(x) \\land B(x))$: memang tidak. Tidak boleh muncul di kesimpulan $\\exists x\\,C(x,b)$: memang tidak. Tidak boleh muncul di andaian terbuka lain dalam derivasi premis-premisnya, yaitu $\\forall x\\,(B(x) \\to C(x,b))$: memang tidak. Semuanya aman.\nBila kita memakai $b$, dua dari tiga syarat itu langsung terlanggar. Andaian $A(b) \\land B(b)$ akan mengaitkan saksi yang tak dikenal dengan konstanta yang sudah punya peran di premis dan kesimpulan.",
+        "formula": "a \\notin \\exists x\\,(A(x) \\land B(x)), \\quad a \\notin \\exists x\\,C(x,b), \\quad a \\notin \\forall x\\,(B(x) \\to C(x,b)) \\qquad (b \\text{ gagal di dua tempat})",
+        "formulaCaption": "Mengapa naskah memilih $a$: konstanta $b$ sudah muncul di premis kedua dan di kesimpulan."
+      },
+      {
+        "id": "sec-ex2-and",
+        "badge": "Contoh 2 · ∧Elim",
+        "title": "Ambil Bagian yang Bertakik",
+        "analogy": "“Dari kabar pertama, aku cuma butuh separuhnya,” gumam Rani. Lumba-lumba itu muncul di dekat Pulau Kelapa, dan siripnya bertakik lama. Bagian pertama tidak berguna untuk kesimpulannya. Bagian kedua justru menyambung ke kabar Pak Komang. Ia menyalin “Si Anu bertakik lama” ke baris tersendiri, persis di bawah andaian tentang Si Anu.",
+        "explanation": "Dua andaian yang kita pegang sama-sama memuat $B$: andaian $A(a) \\land B(a)$ dan premis $\\forall x\\,(B(x) \\to C(x,b))$. Naskah menyarankan, pada titik ini mungkin berguna menerapkan $\\land\\mathrm{Elim}$ untuk memisahkan $B(a)$.\nLangkah ini hanya memakai aturan penghubung, persis seperti di topik Contoh Derivasi. Dari $A(a) \\land B(a)$, aturan $\\land\\mathrm{Elim}$ memberi $B(a)$. Konjung $A(a)$ tidak kita perlukan dan boleh diabaikan.\nCelah yang tersisa: dari $B(a)$, bersama premis kedua, menuju $\\exists x\\,C(x,b)$.",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}\\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}",
+        "formulaCaption": "Contoh 2: $\\land\\mathrm{Elim}$ memisahkan $B(a)$ dari andaian berlabel 1."
+      },
+      {
+        "id": "sec-ex2-forall",
+        "badge": "Contoh 2 · ∀Elim lalu →Elim",
+        "title": "Aturan Umum untuk Si Anu",
+        "analogy": "Di laut lepas, ratusan sirip muncul dan tenggelam sejauh mata memandang. Pak Komang mematikan mesin dan menunjuk ke kiri. “Semua yang bertakik lama saya kenal,” katanya lagi. Rani menerapkan kalimat itu kepada Si Anu: kalau Si Anu bertakik lama, Pak Komang mengenalinya. Dan Si Anu memang bertakik lama. “Jadi Pak Komang mengenali Si Anu,” katanya. Pak Komang mengangkat bahu. “Saya kenal semuanya, Dik. Saya cuma belum tahu yang mana yang kalian maksud.”",
+        "explanation": "Premis kedua adalah $\\forall x\\,(B(x) \\to C(x,b))$. Karena $\\forall\\mathrm{Elim}$ tak bersyarat, kita boleh menggantikan $x$ dengan konstanta $a$ dan memperoleh $B(a) \\to C(a,b)$.\nSekarang kita memegang $B(a) \\to C(a,b)$ dan $B(a)$. Langkah berikutnya, kata naskah, adalah penerapan langsung aturan $\\to\\mathrm{Elim}$, yang memberi $C(a,b)$.\nPerhatikan lagi urutannya. $\\forall\\mathrm{Elim}$ memakai nama $a$, nama yang sudah dipilih untuk $\\exists\\mathrm{Elim}$ di bawah. Kalau kita menerapkan $\\forall\\mathrm{Elim}$ lebih dulu dengan $b$, kita akan mendapat $B(b) \\to C(b,b)$, yang tidak menyambung dengan $B(a)$.",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}\\dfrac{\\dfrac{\\forall x\\,(B(x) \\to C(x,b))}{B(a) \\to C(a,b)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{C(a,b)}\\;{\\scriptstyle \\to\\mathrm{Elim}} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}",
+        "formulaCaption": "Contoh 2: $\\forall\\mathrm{Elim}$ dengan $a$, lalu $\\to\\mathrm{Elim}$ memberi $C(a,b)$.",
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/section-semua.webp",
+        "imageCaption": "Laut lepas di mulut Teluk Kiluan: ratusan sirip muncul dan tenggelam, dan satu sirip bertakik tertimpa cahaya emas pagi."
+      },
+      {
+        "id": "sec-ex2-full",
+        "badge": "Contoh 2 · ∃Intro Menutup",
+        "title": "Kesimpulan yang Tak Menyebut Si Anu",
+        "analogy": "Malamnya, Rani menulis kesimpulan di katalog: ada lumba-lumba yang dikenali Pak Komang. Putu protes. “Kenapa tidak ditulis Si Anu dikenali Pak Komang? Kan sudah ketahuan.” Rani menggeleng. “Si Anu cuma nama pinjaman. Besok bisa saja ternyata dia si Belang, atau lumba-lumba lain. Yang pasti cuma ini: ada yang dikenali Pak Komang.” Wak Hasan mengangguk dari kursi rotannya. “Nama pinjaman dikembalikan sebelum pulang.”",
+        "explanation": "Kita hampir sampai. Satu penerapan $\\exists\\mathrm{Intro}$ pada $C(a,b)$ memberi $\\exists x\\,C(x,b)$, dan tujuan kita tercapai. Aturan $\\exists\\mathrm{Intro}$ tak bersyarat: kita mengganti kemunculan $a$ dengan variabel terikat $x$.\nSekarang $\\exists\\mathrm{Elim}$ berlabel 1 menggugurkan andaian $A(a) \\land B(a)$. Kesimpulannya, $\\exists x\\,C(x,b)$, tidak memuat $a$, persis seperti yang dituntut syarat variabel eigen. Karena syarat dijaga di setiap langkah, kata naskah, kita boleh yakin bahwa derivasi ini benar.\nKedua premis tetap terbuka. Jadi derivasi ini tidak memperlihatkan sebuah teorema, melainkan keterturunan dari premis: $\\exists x\\,(A(x) \\land B(x)),\\ \\forall x\\,(B(x) \\to C(x,b)) \\vdash \\exists x\\,C(x,b)$.",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\dfrac{\\dfrac{\\dfrac{\\forall x\\,(B(x) \\to C(x,b))}{B(a) \\to C(a,b)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{C(a,b)}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}",
+        "formulaCaption": "Derivasi lengkap Contoh 2. Hanya andaian berlabel 1 yang digugurkan; kedua premis tetap terbuka."
+      },
+      {
+        "id": "sec-ex3-start",
+        "badge": "Contoh 3 · ¬Intro",
+        "title": "Pagi yang Tak Ada Lumba-Lumbanya",
+        "analogy": "Hari ketiga, laut kosong. Jukung-jukung berputar-putar sejam, tak satu sirip pun muncul. Di pantai, Wak Hasan menyimpulkan dengan tenang. “Kalau semua jukung mematikan mesin waktu mendekat, ada lumba-lumba yang datang mendekat. Itu sudah empat puluh tahun saya lihat. Pagi ini tak ada yang mendekat. Jadi tidak semua jukung mematikan mesin.” Rani menulis kalimat terakhir itu di dasar halaman. Tidak semua: sebuah negasi.",
+        "explanation": "Contoh ketiga: turunkan $\\lnot\\forall x\\,A(x)$ dari andaian $\\forall x\\,A(x) \\to \\exists y\\,B(y)$ dan $\\lnot\\exists y\\,B(y)$. Seperti biasa, formula sasaran ditulis di bawah.\nBaris terakhir derivasi adalah negasi, jadi kita mencoba $\\lnot\\mathrm{Intro}$. Itu menuntut kita mencari cara menurunkan kemustahilan $\\bot$, dengan andaian tambahan $\\forall x\\,A(x)$ berlabel 1.\nSejauh ini lancar. Tak ada konstanta, tak ada nama sementara.",
+        "formula": "\\dfrac{\\begin{matrix}[\\forall x\\,A(x)]^{1} \\\\ \\vdots \\\\ \\bot\\end{matrix}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}}",
+        "formulaCaption": "Tahap awal Contoh 3: $\\lnot\\mathrm{Intro}$ dengan andaian $\\forall x\\,A(x)$ berlabel 1."
+      },
+      {
+        "id": "sec-ex3-use",
+        "badge": "Contoh 3 · →Elim",
+        "title": "Tak Usah Memeriksa Jukung Satu per Satu",
+        "analogy": "Putu ingin memeriksa setiap jukung: jukung Pak Komang, jukung Bli Wayan, jukung Wak Hasan sendiri. Wak Hasan menahannya. “Tak usah, Tu. Kalimat ‘semua jukung mematikan mesin’ cukup dipegang utuh. Kalau itu benar, ada lumba-lumba yang mendekat. Titik.” Rani tersenyum. Ia baru sadar bahwa ia tak perlu membuka ‘semua’ menjadi satu per satu jukung. Kalimat berkuantor itu bisa dipakai seperti satu batu bata.",
+        "explanation": "Kita bisa memakai $\\forall\\mathrm{Elim}$ pada andaian $\\forall x\\,A(x)$, tetapi naskah mencatat bahwa tidak jelas apakah itu akan membantu. Sebagai gantinya, kita memakai salah satu premis.\nPremis $\\forall x\\,A(x) \\to \\exists y\\,B(y)$ bersama andaian $\\forall x\\,A(x)$ memungkinkan penerapan $\\to\\mathrm{Elim}$, yang memberi $\\exists y\\,B(y)$.\nDi sini aturan $\\to\\mathrm{Elim}$ diterapkan pada formula yang anteseden dan konsekuennya formula berkuantor. Aturan penghubung tidak peduli isi bagian-bagiannya: $\\forall x\\,A(x)$ dan $\\exists y\\,B(y)$ diperlakukan sebagai satu kesatuan.",
+        "formula": "\\dfrac{\\begin{matrix}\\dfrac{\\forall x\\,A(x) \\to \\exists y\\,B(y) \\quad [\\forall x\\,A(x)]^{1}}{\\exists y\\,B(y)}\\;{\\scriptstyle \\to\\mathrm{Elim}} \\\\ \\vdots \\\\ \\bot\\end{matrix}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}}",
+        "formulaCaption": "Contoh 3: $\\to\\mathrm{Elim}$ pada premis pertama dan andaian berlabel 1 memberi $\\exists y\\,B(y)$.",
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/section-mesin.webp",
+        "imageCaption": "Pagi tanpa sirip: jukung-jukung berputar di laut yang licin, dan satu mesin di buritan masih mengepulkan asap tipis."
+      },
+      {
+        "id": "sec-ex3-full",
+        "badge": "Contoh 3 · ¬Elim",
+        "title": "Tabrakan Tanpa Membuka Kuantor",
+        "analogy": "“Ada lumba-lumba yang mendekat,” kata Rani, membaca hasil langkahnya. “Padahal premis kedua bilang tidak ada yang mendekat. Tabrakan.” Ia menurunkan tanda andaian semua-jukung-mematikan-mesin. Wak Hasan sudah berdiri, berjalan ke jukung yang mesinnya masih berasap di ujung pantai, dan mulai berbicara pelan dengan pemiliknya, seorang anak muda dari luar teluk yang baru seminggu membawa tamu.",
+        "explanation": "Tinggal satu premis lagi, $\\lnot\\exists y\\,B(y)$, dan tampaknya ia akan membantu kita mencapai kemustahilan dengan $\\lnot\\mathrm{Elim}$. Memang: $\\lnot\\exists y\\,B(y)$ dan $\\exists y\\,B(y)$ adalah dua premis $\\lnot\\mathrm{Elim}$, yang memberi $\\bot$. Lalu $\\lnot\\mathrm{Intro}$ berlabel 1 menggugurkan $\\forall x\\,A(x)$ dan memberi $\\lnot\\forall x\\,A(x)$.\nPengamatan yang bukan dari naskah, tetapi bisa dilihat langsung di pohonnya: derivasi ini sama sekali tidak memakai aturan kuantor. Bentuknya sama persis dengan derivasi proposisional $\\varphi \\to \\psi,\\ \\lnot\\psi \\vdash \\lnot\\varphi$, dengan $\\varphi$ diganti $\\forall x\\,A(x)$ dan $\\psi$ diganti $\\exists y\\,B(y)$.\nPelajarannya: sebelum membuka kuantor, lihat dulu apakah kalimat berkuantor bisa dipakai utuh.",
+        "formula": "\\dfrac{\\dfrac{\\lnot\\exists y\\,B(y) \\quad \\dfrac{\\forall x\\,A(x) \\to \\exists y\\,B(y) \\quad [\\forall x\\,A(x)]^{1}}{\\exists y\\,B(y)}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}}",
+        "formulaCaption": "Derivasi lengkap Contoh 3. Kedua premis tetap terbuka, dan tak satu pun aturan kuantor dipakai."
+      },
+      {
+        "id": "sec-pitfall",
+        "badge": "Pengayaan · Satu Nama untuk Dua Saksi",
+        "title": "Dua Sirip Asing, Dua Nama Sementara",
+        "analogy": "Suatu pagi dua tukang jukung melapor hampir bersamaan. Yang satu melihat lumba-lumba asing yang melompat tinggi. Yang lain melihat lumba-lumba asing berenang di buritan. Putu buru-buru menulis: “Si Anu melompat, Si Anu berenang di buritan. Jadi ada yang melompat dan berenang di buritan.” Rani menggeleng. “Belum tentu lumba-lumba yang sama, Tu. Dua laporan, dua nama sementara: Si Anu dan Si Polan.”",
+        "explanation": "Pengayaan di luar naskah, untuk melatih pemeriksaan syarat. Dari $\\exists x\\,A(x)$ dan $\\exists x\\,B(x)$ kita tidak boleh menyimpulkan $\\exists x\\,(A(x) \\land B(x))$: bisa saja yang bersifat $A$ dan yang bersifat $B$ adalah dua benda yang berbeda.\nUpaya di samping memakai konstanta $a$ untuk kedua saksi. $\\exists\\mathrm{Elim}$ luar, berlabel 1, sah. Tetapi $\\exists\\mathrm{Elim}$ dalam, berlabel 2, melanggar syarat variabel eigen: dalam derivasi premis kanannya masih ada andaian terbuka $A(a)$, selain $B(a)$, yang memuat $a$. Tanda bintang menandai penerapan yang cacat.\nBila kita memakai konstanta lain untuk saksi kedua, misalnya $c$, kita mendapat $A(a) \\land B(c)$, dan $\\exists\\mathrm{Intro}$ tidak bisa menyatukannya menjadi $\\exists x\\,(A(x) \\land B(x))$. Setiap $\\exists\\mathrm{Elim}$ butuh nama segarnya sendiri, dan itulah yang menghalangi kesimpulan yang tak valid.",
+        "formula": "\\dfrac{\\exists x\\,A(x) \\quad \\dfrac{\\exists x\\,B(x) \\quad \\dfrac{\\dfrac{[A(a)]^{1} \\quad [B(a)]^{2}}{A(a) \\land B(a)}\\;{\\scriptstyle \\land\\mathrm{Intro}}}{\\exists x\\,(A(x) \\land B(x))}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\exists x\\,(A(x) \\land B(x))}\\;{\\scriptstyle 2\\;{}^{*}\\exists\\mathrm{Elim}}}{\\exists x\\,(A(x) \\land B(x))}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}",
+        "formulaCaption": "Pengayaan: derivasi yang cacat. $\\exists\\mathrm{Elim}$ bertanda bintang memakai $a$ padahal $A(a)$ masih terbuka."
+      },
+      {
+        "id": "sec-negshift",
+        "badge": "Pengayaan · Menggeser Negasi",
+        "title": "Tak Ada Bintang Jatuh Malam Ini",
+        "analogy": "Malam terakhir, langit di atas teluk bersih. Putu berbaring di pasir menunggu bintang jatuh, lalu menyerah. “Tak ada bintang jatuh malam ini.” Rani, di sebelahnya, membalik kalimat itu: “Berarti setiap bintang tidak jatuh malam ini.” “Sama saja, Kak.” “Sama. Tapi coba yang ini: ‘tidak semua bintang diam’. Apakah berarti ‘ada bintang yang tidak diam’?” Putu berpikir lama. Rani tertawa. “Yang itu butuh jurus pamungkas.”",
+        "explanation": "Pengayaan di luar naskah: jawaban untuk dua latihan, dikerjakan dengan strategi yang sama. Untuk $\\forall x\\,\\lnot A(x) \\vdash \\lnot\\exists x\\,A(x)$, operator utama kesimpulan adalah $\\lnot$, jadi kita mengandaikan $\\exists x\\,A(x)$ berlabel 1 dan mencari $\\bot$. Andaian itu kita pakai lewat $\\exists\\mathrm{Elim}$, dipasang lebih dulu dengan andaian $A(a)$ berlabel 2. Di atasnya, $\\forall\\mathrm{Elim}$ pada premis memberi $\\lnot A(a)$, dan $\\lnot\\mathrm{Elim}$ memberi $\\bot$.\nUntuk $\\vdash \\lnot\\forall x\\,A(x) \\to \\exists x\\,\\lnot A(x)$, menurut naskah $\\bot_{C}$ diperlukan. Andaikan $\\lnot\\forall x\\,A(x)$ (label 1) dan, untuk $\\bot_{C}$, $\\lnot\\exists x\\,\\lnot A(x)$ (label 2). Kita perlu $\\forall x\\,A(x)$, lewat $\\forall\\mathrm{Intro}$ dari $A(a)$. Untuk $A(a)$ kita pakai $\\bot_{C}$ lagi dengan andaian $\\lnot A(a)$ (label 3), yang lewat $\\exists\\mathrm{Intro}$ menabrak andaian 2.\nPeriksa syarat $\\forall\\mathrm{Intro}$: andaian $\\lnot A(a)$ sudah digugurkan sebelum $\\forall\\mathrm{Intro}$, dan andaian terbuka yang tersisa, $\\lnot\\exists x\\,\\lnot A(x)$, tidak memuat $a$. Jadi sah.",
+        "formula": "\\dfrac{\\dfrac{[\\exists x\\,A(x)]^{1} \\quad \\dfrac{\\dfrac{\\forall x\\,\\lnot A(x)}{\\lnot A(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad [A(a)]^{2}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\lnot\\exists x\\,A(x)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}} \\qquad \\dfrac{\\dfrac{\\dfrac{[\\lnot\\forall x\\,A(x)]^{1} \\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot\\exists x\\,\\lnot A(x)]^{2} \\quad \\dfrac{[\\lnot A(a)]^{3}}{\\exists x\\,\\lnot A(x)}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{A(a)}\\;{\\scriptstyle 3\\;\\bot_{C}}}{\\forall x\\,A(x)}\\;{\\scriptstyle \\forall\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x)}\\;{\\scriptstyle 2\\;\\bot_{C}}}{\\lnot\\forall x\\,A(x) \\to \\exists x\\,\\lnot A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "formulaCaption": "Pengayaan: $\\forall x\\,\\lnot A(x) \\vdash \\lnot\\exists x\\,A(x)$ dan $\\vdash \\lnot\\forall x\\,A(x) \\to \\exists x\\,\\lnot A(x)$."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Sembilan Soal di Sampul Belakang Katalog",
+        "analogy": "Sebelum pulang ke Bandar Lampung, Rani menyalin sembilan soal latihan ke sampul belakang buku katalog, untuk dikerjakan di bus. Di samping tiga soal terakhir ia menggambar bintang kecil: butuh jurus pamungkas. Soal keenam ia lingkari. Bunyinya mengingatkannya pada kuliah teori himpunan: tidak ada sesuatu yang berhubungan dengan tepat semua hal yang tidak berhubungan dengan dirinya sendiri. Wak Hasan membacanya dari balik bahu Rani dan berkata, “Seperti tukang cukur yang mencukur semua orang yang tak mencukur diri sendiri. Siapa yang mencukur dia?”",
+        "explanation": "Naskah memberi dua kelompok latihan. Kelompok pertama: (1) $\\vdash (\\forall x\\,A(x) \\land \\forall y\\,B(y)) \\to \\forall z\\,(A(z) \\land B(z))$; (2) $\\vdash (\\exists x\\,A(x) \\lor \\exists y\\,B(y)) \\to \\exists z\\,(A(z) \\lor B(z))$; (3) $\\forall x\\,(A(x) \\to B) \\vdash \\exists y\\,A(y) \\to B$; (4) $\\forall x\\,\\lnot A(x) \\vdash \\lnot\\exists x\\,A(x)$; (5) $\\vdash \\lnot\\exists x\\,A(x) \\to \\forall x\\,\\lnot A(x)$; (6) $\\vdash \\lnot\\exists x\\,\\forall y\\,((A(x,y) \\to \\lnot A(y,y)) \\land (\\lnot A(y,y) \\to A(x,y)))$.\nKelompok kedua, yang menurut naskah semuanya memerlukan $\\bot_{C}$: (1) $\\vdash \\lnot\\forall x\\,A(x) \\to \\exists x\\,\\lnot A(x)$; (2) $(\\forall x\\,A(x) \\to B) \\vdash \\exists y\\,(A(y) \\to B)$; (3) $\\vdash \\exists x\\,(A(x) \\to \\forall y\\,A(y))$.\nPengayaan di luar naskah: derivasi di samping menjawab soal (1) kelompok pertama. Inilah pertama kalinya kita melihat $\\forall\\mathrm{Intro}$ dipakai. Syaratnya terpenuhi, karena andaian terbuka $\\forall x\\,A(x) \\land \\forall y\\,B(y)$ dan kesimpulan $\\forall z\\,(A(z) \\land B(z))$ tidak memuat $a$.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{\\dfrac{\\dfrac{[\\forall x\\,A(x) \\land \\forall y\\,B(y)]^{1}}{\\forall x\\,A(x)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{A(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{\\dfrac{[\\forall x\\,A(x) \\land \\forall y\\,B(y)]^{1}}{\\forall y\\,B(y)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{B(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}}}{A(a) \\land B(a)}\\;{\\scriptstyle \\land\\mathrm{Intro}}}{\\forall z\\,(A(z) \\land B(z))}\\;{\\scriptstyle \\forall\\mathrm{Intro}}}{(\\forall x\\,A(x) \\land \\forall y\\,B(y)) \\to \\forall z\\,(A(z) \\land B(z))}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "formulaCaption": "Pengayaan: jawaban latihan 1 (1). $\\forall\\mathrm{Intro}$ sah karena $a$ tidak muncul di andaian terbuka maupun di kesimpulannya."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Katalog yang Bersih dari Nama Pinjaman",
+        "analogy": "Pada hari terakhir, Rani menyerahkan buku katalog kepada kelompok sadar wisata di kantor desa. Di setiap halaman, nama sementara hanya muncul di tengah catatan, tak pernah di kalimat penutup. Wak Hasan membalik-balik halaman itu dengan jari yang kasar oleh tali pancing, lalu berhenti di satu halaman yang hanya berisi satu kalimat di dasarnya, tanpa catatan kabar apa pun di atas. “Yang ini benar tanpa perlu kabar dari siapa-siapa,” katanya. Rani mengangguk. “Di kuliah, Wak, kalimat seperti itu punya nama sendiri.”",
+        "explanation": "Bagian ini memperlihatkan cara menemukan derivasi bila kuantor terlibat. Strategi lama tetap berlaku. Yang baru: dahulukan aturan bersyarat, $\\forall\\mathrm{Intro}$ dan $\\exists\\mathrm{Elim}$; pilih variabel eigen yang segar, berbeda dari konstanta yang sudah muncul seperti $b$; pakai $\\forall\\mathrm{Elim}$ dan $\\exists\\mathrm{Intro}$ dengan bebas, biasanya dengan nama eigen yang sama; dan periksa ulang syaratnya di akhir. Kadang, seperti Contoh 3, kalimat berkuantor cukup dipakai utuh.\nContoh 1 berakhir tanpa andaian tersisa, jadi memperlihatkan $\\vdash \\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)$. Contoh 2 dan 3 menyisakan premis, jadi memperlihatkan keterturunan dari sebuah himpunan premis. Topik berikutnya, Gagasan Teori Bukti, mendefinisikan gagasan-gagasan itu secara resmi: teorema, keterturunan dari $\\Gamma$, dan konsistensi.",
+        "formula": "\\vdash \\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x) \\qquad \\exists x\\,(A(x) \\land B(x)),\\ \\forall x\\,(B(x) \\to C(x,b)) \\vdash \\exists x\\,C(x,b) \\qquad \\forall x\\,A(x) \\to \\exists y\\,B(y),\\ \\lnot\\exists y\\,B(y) \\vdash \\lnot\\forall x\\,A(x)",
+        "formulaCaption": "Satu teorema dan dua keterturunan dari premis. Topik berikutnya menamai gagasan-gagasan ini."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Nama Pinjaman di Mulut Teluk",
+    "subtitle": "Sebuah cerpen tentang mahasiswi yang menyusun katalog sirip lumba-lumba, nelayan tua yang tak pernah meminjam nama orang, dan anak tukang jukung yang ingin menamai lumba-lumba dengan nama ayahnya, di Teluk Kiluan",
+    "setting": "Teluk Kiluan, Kecamatan Kelumbayan, Kabupaten Tanggamus, Lampung, pada pekan libur semester di musim kemarau: jukung bercadik yang berangkat sebelum pukul enam pagi dari pasir dekat Pulau Kelapa, laut lepas tempat ratusan lumba-lumba spinner dan hidung botol muncul dan menyelam, kampung Bali di tepi teluk dengan pura kecil dan canang di ambang pintu, serambi rumah panggung nelayan pesisir, seruit ikan bakar dan kopi robusta, jalan berkelok dari Bandar Lampung, buku katalog sirip bersampul plastik, dan langit malam yang bersih dari lampu kota",
+    "backgroundImage": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Jalan ke Teluk Kiluan berkelok-kelok menyusuri bukit dari Bandar Lampung, dan setiap tikungan membuka sebentar pemandangan laut yang biru tua sebelum menutupnya lagi dengan kebun kakao dan pohon kelapa. Rani tiba menjelang magrib, menumpang mobil bak yang membawa galon air. Ia mahasiswi matematika tingkat dua, dan pekan libur semester ini ia habiskan sebagai relawan: menyusun katalog sirip lumba-lumba. Setiap lumba-lumba punya takik, sobekan, dan goresan yang khas di sirip punggungnya. Dari foto takik itu, seekor lumba-lumba bisa dikenali lagi bertahun-tahun kemudian, seperti orang dikenali dari sidik jarinya. Teluk itu tenang di bawah langit jingga. Pulau Kelapa tampak seperti punggung kura-kura di tengahnya, dan jukung-jukung bercadik berjajar di pasir, menunggu subuh.",
+      "Ia menumpang di rumah Pak Komang, tukang jukung dari kampung Bali di tepi teluk. Bu Made menyambutnya dengan teh manis, lalu kembali menata canang di ambang pintu. Putu, anak mereka yang duduk di kelas lima, langsung ingin tahu isi tas Rani: kamera dengan lensa panjang, laptop, buku katalog bersampul plastik, dan sebuah buku tipis berjudul Logika Orde Pertama. Buku terakhir itu yang membuat Rani muram. Dosennya memberi tiga soal untuk dikumpulkan sesudah libur, semuanya derivasi deduksi alami yang memakai kuantor. Aturan-aturannya sudah ia pahami. Yang membuatnya macet adalah satu hal kecil: setiap kali ada kalimat “ada”, ia harus memilih sebuah konstanta, dan ia tak pernah yakin konstanta mana yang boleh.",
+      "Malam itu di serambi, Wak Hasan datang membawa sekantong ikan asin untuk Bu Made. Ia orang pesisir Lampung, nelayan sejak remaja, dan sudah empat puluh tahun melihat lumba-lumba di mulut teluk, jauh sebelum ada tamu dari kota yang mau membayar untuk melihat mereka. Kini ia membantu kelompok sadar wisata dan menjadi orang yang paling dipercaya soal sirip. Ia duduk di kursi rotan, mendengarkan Rani mengeluh tentang konstanta, dan tertawa pelan. “Kalau belum kenal,” katanya, “beri nama yang belum dipakai siapa-siapa.”",
+      "Rani meminta penjelasan, dan Wak Hasan bercerita. Dulu, katanya, kalau ada perahu asing masuk teluk dan belum ada yang tahu pemiliknya, para nelayan menyebutnya perahu si anu. Tidak pernah mereka menyebutnya dengan nama orang yang sudah dikenal. “Kalau kau sebut perahu itu perahu Pak Komang, lalu perahu itu merusak jaring, besok seluruh kampung marah kepada Pak Komang. Utang dan salah orang yang namanya dipinjam ikut menempel.” Pak Komang, yang sedang memperbaiki tali cadik di ujung serambi, mengangguk keras-keras. Rani menatap soal pertamanya lama. Kalau ada yang tidak A, maka tidak semua A. Ia menulis ∃x ¬A(x) → ¬∀x A(x) di dasar halaman, mengandaikan ∃x ¬A(x) karena penghubung terluarnya panah, lalu berhenti di ¬∀x A(x). Tak ada aturan yang langsung cocok. “Ada yang belum tercatat,” kata Wak Hasan, seolah membaca pikirannya. “Belum tahu yang mana. Jadi sebut saja Si Anu.” Rani menulis andaian ¬A(a) di atas, dan aturan eliminasi ada di bawah, lebih dulu dari apa pun.",
+      "Putu, yang sejak tadi menyimak sambil menyorotkan senter ke langit-langit, mengusulkan nama lain. “Si Belang saja, Kak. Lumba-lumba yang kemarin.” Wak Hasan menggeleng. “Si Belang sudah punya halaman sendiri. Kalau Si Anu kau sebut Si Belang, semua yang kau tahu tentang Si Belang ikut menempel, padahal belum tentu benar.” Rani melanjutkan. Untuk mendapat ¬∀x A(x), ia mengandaikan kebalikannya: semua lumba-lumba sudah tercatat. Lalu aturan semua, yang tak punya syarat apa pun, ia terapkan kepada Si Anu. Kalau semua tercatat, Si Anu tercatat. Padahal Si Anu justru yang belum tercatat. Tabrakan. Satu per satu ia mencoret tanda andaiannya: andaian semua tercatat, lalu andaian tentang Si Anu, lalu andaian pertama. Sebelum menutup buku, ia memeriksa lagi baris paling bawah. Huruf a tak ada di sana. Wak Hasan menepuk lututnya. “Nama pinjaman dikembalikan sebelum pulang.”",
+      "Pukul setengah enam pagi, jukung Pak Komang sudah didorong ke air. Mesinnya menyalak sebentar lalu menderum rendah, dan perahu kecil itu keluar dari teluk melewati Pulau Kelapa, menuju laut lepas tempat ombak Samudra Hindia mulai terasa. Rani duduk di tengah dengan kamera di pangkuan, Putu di haluan, Pak Komang di buritan memegang kemudi. Setengah jam kemudian, laut di depan mereka tiba-tiba hidup. Ratusan sirip muncul dan tenggelam sejauh mata memandang, sebagian melompat berputar di udara lalu jatuh dengan bunyi seperti tepukan. Pak Komang memperlambat mesin sampai hampir diam. Rani memotret secepat yang ia bisa, sirip demi sirip, takik demi takik.",
+      "Di tengah kawanan itu Pak Komang menunjuk ke kiri. “Itu ada yang bertakik lama, muncul dekat Pulau Kelapa tadi juga.” Lalu ia menambahkan dengan bangga, “Setiap lumba-lumba yang bertakik lama, pasti saya kenali.” Rani mencatat dua kabar itu di buku katalog sebagai premis, yang tidak akan ia coret. Soal keduanya, kebetulan, bentuknya sama: dari ∃x (A(x) ∧ B(x)) dan ∀x (B(x) → C(x, b)), turunkan ∃x C(x, b). Ia memasang aturan eliminasi ada lebih dulu dan bertanya, “Kita beri nama apa lumba-lumba yang bertakik itu?” Putu menjawab paling cepat. “Pak Komang!” Seisi jukung tertawa, Pak Komang paling keras sampai jukungnya bergoyang. “Jangan,” kata Rani. “Nama Pak Komang sudah ada di kabar kedua, dan ada di kesimpulan kita. Kalau lumba-lumba itu kita sebut Pak Komang, kita seakan bilang Pak Komang mengenali dirinya sendiri.” Ia menulis Si Anu, huruf a, bukan b.",
+      "Sisanya hampir mengalir sendiri. Dari kabar pertama, Rani hanya butuh separuhnya, yang bertakik lama. Kabar kedua, tentang semua lumba-lumba bertakik lama, ia terapkan kepada Si Anu tanpa ragu: kalau Si Anu bertakik lama, Pak Komang mengenalinya. Si Anu memang bertakik lama, jadi Pak Komang mengenali Si Anu. Lalu, dengan aturan pengenalan ada, ia menulis kesimpulannya: ada lumba-lumba yang dikenali Pak Komang. Putu protes. “Kenapa tidak ditulis Si Anu saja? Kan sudah ketahuan.” Rani menggeleng. “Besok bisa saja ternyata dia si Belang, atau yang lain. Yang pasti cuma ini: ada yang dikenali Pak Komang.” Pak Komang mengangkat bahu di buritan. “Saya kenal semuanya, Dik. Saya cuma belum tahu yang mana yang kalian maksud.”",
+      "Hari ketiga, laut kosong. Jukung-jukung berputar-putar di mulut teluk selama sejam, dan tak satu sirip pun muncul. Di antara mereka ada satu jukung yang mesinnya tak pernah diperlahankan, dikemudikan anak muda dari luar teluk yang baru seminggu membawa tamu. Ia mengejar setiap riak yang mirip sirip, dan asap tipis mengepul dari buritannya. Ketika semua jukung pulang dengan tangan hampa, Wak Hasan sudah menunggu di pasir. Ia tidak marah. Ia hanya berkata kepada Rani, cukup keras supaya anak muda itu ikut mendengar, “Kalau semua jukung mematikan mesin waktu mendekat, ada lumba-lumba yang datang mendekat. Itu sudah empat puluh tahun saya lihat. Pagi ini tak ada yang mendekat. Jadi tidak semua jukung mematikan mesin.”",
+      "Rani mencatat kalimat terakhir itu dan menyadari bahwa itulah soal ketiganya: dari ∀x A(x) → ∃y B(y) dan ¬∃y B(y), turunkan ¬∀x A(x). Ia mengandaikan semua jukung mematikan mesin, karena yang dicari sebuah negasi. Dari andaian itu dan premis pertama, ada lumba-lumba yang mendekat. Premis kedua menabraknya. Selesai. Putu ingin memastikan dengan memeriksa jukung satu per satu, jukung ayahnya, jukung Bli Wayan, jukung Wak Hasan sendiri. Wak Hasan menahannya. “Tak usah, Tu. Kalimat ‘semua jukung mematikan mesin’ cukup dipegang utuh.” Rani menatap derivasinya dan tersenyum. Tak ada satu pun aturan kuantor di sana. Kalimat-kalimat berkuantor itu dipakai seperti batu bata, tanpa dibongkar.",
+      "Sore itu Wak Hasan duduk lama di jukung anak muda tadi. Rani tak mendengar apa yang mereka bicarakan, hanya melihat Wak Hasan sesekali menunjuk mesin, lalu laut, lalu dadanya sendiri. Bu Made, yang lewat membawa sesajen ke pura kecil di ujung kampung, berkata pelan kepada Rani bahwa orang pesisir di sini menjaga nama baik dengan sungguh-sungguh. Menegur orang di depan banyak orang bisa membuatnya malu, jadi Wak Hasan menegur dengan kalimat umum, tentang semua jukung, tanpa menyebut nama siapa pun. Rani tertegun. Bahkan cara Wak Hasan menegur pun tak meminjam nama orang.",
+      "Esok paginya laut ramai lagi, dan dua tukang jukung melapor hampir bersamaan lewat radio genggam. Yang satu melihat lumba-lumba asing melompat sangat tinggi di dekat tanjung. Yang lain melihat lumba-lumba asing berenang tepat di buritannya. Putu buru-buru menulis di buku katalog: Si Anu melompat tinggi, Si Anu berenang di buritan, jadi ada yang melompat tinggi dan berenang di buritan. Rani tertawa dan meminjam pensilnya. “Belum tentu lumba-lumba yang sama, Tu. Dua laporan, dua nama sementara.” Ia mencoret satu Si Anu dan menggantinya dengan Si Polan. “Kalau nama yang sama dipakai untuk dua saksi, kita menyelundupkan kesimpulan yang tak pernah kita lihat.”",
+      "Malam terakhir, langit di atas teluk bersih sekali. Putu berbaring di pasir menunggu bintang jatuh, lalu menyerah. “Tak ada bintang jatuh malam ini.” Rani, di sebelahnya, membalik kalimat itu: berarti setiap bintang tidak jatuh malam ini. Itu salah satu latihan di bukunya, ∀x ¬A(x) ⊢ ¬∃x A(x) dan kebalikannya, dan ia mengerjakannya di kepala sambil menatap langit: andaikan ada yang jatuh, beri nama segar, tabrakkan dengan “setiap bintang tidak jatuh”. Lalu ia mencoba arah yang lain: kalau tidak semua bintang diam, adakah bintang yang tidak diam? Yang itu ternyata tak bisa diselesaikan tanpa mengandaikan kebalikannya, dua kali. Putu sudah tertidur sebelum Rani selesai.",
+      "Pada hari terakhir, Rani menyerahkan buku katalog kepada kelompok sadar wisata di kantor desa. Di setiap halaman, nama sementara hanya muncul di tengah catatan, tak pernah di kalimat penutup. Wak Hasan membalik-balik halamannya dengan jari yang kasar oleh tali pancing, lalu berhenti di satu halaman yang hanya berisi satu kalimat di dasar, tanpa kabar siapa pun di atasnya: kalau ada yang belum tercatat, tidak semua tercatat. “Yang ini benar tanpa perlu kabar dari siapa-siapa,” katanya. “Di kuliah, Wak, kalimat seperti itu punya nama sendiri,” jawab Rani. “Teorema.” Wak Hasan mengulang kata itu pelan, seperti mencicipi ikan yang belum pernah ia makan.",
+      "Di bus menuju Bandar Lampung, Rani membuka pesan dari Pak Komang. Isinya satu foto: jukung anak muda dari luar teluk, mesinnya terangkat, dan di sampingnya tiga sirip muncul dari air yang licin. Di bawah foto ada satu kalimat dari Putu, ditulis dengan ejaan anak kelas lima: Kak, yang ini kita sebut apa? Rani tersenyum dan mengetik jawabannya. Beri nama yang belum dipakai siapa pun, Tu. Lalu ia membuka buku logikanya, mencari latihan yang ia beri bintang, dan mulai menulis kesimpulan di dasar halaman."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Malam di serambi rumah panggung: Wak Hasan di kursi rotan, Rani dengan buku katalog di pangkuan, dan Putu menyorotkan senter ke deretan siluet sirip yang tertempel di dinding papan.",
+        "quote": "Kalau belum kenal, beri nama yang belum dipakai siapa-siapa."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Sore di pasir Teluk Kiluan: Wak Hasan duduk berbincang di haluan sebuah jukung yang mesinnya terangkat, sementara jukung-jukung lain sudah ditarik ke darat.",
+        "quote": "Tak usah memeriksa satu per satu. Kalimat ‘semua’ cukup dipegang utuh."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Rani paham aturannya tetapi macet setiap kali harus memilih konstanta",
+        "texConcept": "Syarat variabel eigen membuat urutan dan pilihan nama menjadi penting",
+        "explanation": "Naskah membuka bagian ini dengan peringatan: dengan kuantor, kita harus menjaga syarat variabel eigen, dan kadang itu menuntut kita mengatur urutan inferensi."
+      },
+      {
+        "storyElement": "Perahu asing yang disebut perahu si anu, bukan perahu Pak Komang",
+        "texConcept": "Variabel eigen harus konstanta segar",
+        "formula": "a \\notin \\exists x\\,\\varphi(x), \\quad a \\notin \\chi, \\quad a \\notin \\Gamma",
+        "explanation": "Nama sementara tidak boleh muncul di premis $\\exists x\\,\\varphi(x)$, di kesimpulan, atau di andaian terbuka lain. Nama yang sudah dipakai membawa serta semua yang kita ketahui tentang pemiliknya."
+      },
+      {
+        "storyElement": "Andaian tentang Si Anu ditulis di atas, aturan eliminasi ada dipasang paling dulu",
+        "texConcept": "Dahulukan $\\exists\\mathrm{Elim}$; dalam derivasi jadi ia terletak lebih bawah",
+        "formula": "\\dfrac{\\dfrac{[\\exists x\\,\\lnot A(x)]^{1} \\quad \\begin{matrix}[\\lnot A(a)]^{2} \\\\ \\vdots \\\\ \\lnot\\forall x\\,A(x)\\end{matrix}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "explanation": "Aturan bersyarat diurus lebih dulu. Dalam pohon yang sudah jadi, $\\exists\\mathrm{Elim}$ berada di bawah $\\lnot\\mathrm{Intro}$ dan $\\forall\\mathrm{Elim}$."
+      },
+      {
+        "storyElement": "Putu ingin menyebut Si Anu dengan nama Si Belang",
+        "texConcept": "Nama yang sudah punya peran tidak boleh dipinjam",
+        "explanation": "Bila konstanta eigen sudah muncul di andaian terbuka lain, sifat-sifat yang diandaikan tentangnya ikut menempel, dan $\\exists\\mathrm{Elim}$ menjadi cacat."
+      },
+      {
+        "storyElement": "Kalau semua tercatat, Si Anu tercatat",
+        "texConcept": "$\\forall\\mathrm{Elim}$ dengan nama eigen yang sama",
+        "formula": "\\dfrac{\\forall x\\,A(x)}{A(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}}",
+        "explanation": "$\\forall\\mathrm{Elim}$ tak bersyarat. Naskah memilih $a$ lagi agar kemustahilan bisa dicapai bersama $\\lnot A(a)$."
+      },
+      {
+        "storyElement": "Huruf a tak ada di baris paling bawah",
+        "texConcept": "Pemeriksaan ulang syarat variabel eigen",
+        "formula": "\\vdash \\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)",
+        "explanation": "Satu-satunya aturan bersyarat di Contoh 1 adalah $\\exists\\mathrm{Elim}$, dan $a$ tidak muncul di kesimpulan atau di andaian sandarannya. Derivasinya benar."
+      },
+      {
+        "storyElement": "“Nama pinjaman dikembalikan sebelum pulang”",
+        "texConcept": "Kesimpulan $\\exists\\mathrm{Elim}$ tidak memuat variabel eigen",
+        "formula": "\\dfrac{\\exists x\\,\\varphi(x) \\quad \\begin{matrix}[\\varphi(a)]^{n} \\\\ \\vdots \\\\ \\chi\\end{matrix}}{\\chi}\\;{\\scriptstyle n\\;\\exists\\mathrm{Elim}}",
+        "explanation": "Kesimpulan $\\chi$ tidak boleh menyebut $a$. Nama sementara hanya hidup di cabang kanan, di antara andaian $\\varphi(a)$ dan $\\chi$."
+      },
+      {
+        "storyElement": "Dua kabar Pak Komang yang tidak dicoret",
+        "texConcept": "Premis yang tetap terbuka",
+        "formula": "\\exists x\\,(A(x) \\land B(x)),\\ \\forall x\\,(B(x) \\to C(x,b)) \\vdash \\exists x\\,C(x,b)",
+        "explanation": "Di Contoh 2 kedua andaian tidak digugurkan. Derivasinya memperlihatkan keterturunan dari premis, bukan teorema."
+      },
+      {
+        "storyElement": "Putu ingin menamai lumba-lumba itu “Pak Komang”",
+        "texConcept": "Konstanta $b$ tidak boleh menjadi variabel eigen",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}[A(b) \\land B(b)]^{1} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;{}^{*}\\exists\\mathrm{Elim}}",
+        "explanation": "$b$ muncul di premis kedua dan di kesimpulan. Naskah karena itu memilih konstanta lain, $a$."
+      },
+      {
+        "storyElement": "Dari kabar pertama Rani hanya butuh separuhnya",
+        "texConcept": "$\\land\\mathrm{Elim}$ memisahkan $B(a)$",
+        "formula": "\\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}}",
+        "explanation": "Kedua andaian sama-sama memuat $B$, jadi $B(a)$ dipisahkan untuk dipertemukan dengan premis kedua."
+      },
+      {
+        "storyElement": "“Kalau Si Anu bertakik lama, Pak Komang mengenalinya”",
+        "texConcept": "$\\forall\\mathrm{Elim}$ dengan $a$, lalu $\\to\\mathrm{Elim}$",
+        "formula": "\\dfrac{\\dfrac{\\forall x\\,(B(x) \\to C(x,b))}{B(a) \\to C(a,b)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{C(a,b)}\\;{\\scriptstyle \\to\\mathrm{Elim}}",
+        "explanation": "Premis berkuantor universal diturunkan ke kasus $a$, lalu $\\to\\mathrm{Elim}$ memberi $C(a,b)$."
+      },
+      {
+        "storyElement": "“Ada lumba-lumba yang dikenali Pak Komang”, tanpa menyebut Si Anu",
+        "texConcept": "$\\exists\\mathrm{Intro}$ lalu $\\exists\\mathrm{Elim}$ menutup derivasi",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\dfrac{\\dfrac{\\dfrac{\\forall x\\,(B(x) \\to C(x,b))}{B(a) \\to C(a,b)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{C(a,b)}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}",
+        "explanation": "$\\exists\\mathrm{Intro}$ mengganti $a$ dengan variabel terikat. Kesimpulan bebas dari $a$, sehingga $\\exists\\mathrm{Elim}$ sah."
+      },
+      {
+        "storyElement": "Kesimpulan Wak Hasan tentang jukung yang tak mematikan mesin",
+        "texConcept": "Contoh 3 dengan $\\lnot\\mathrm{Intro}$, $\\to\\mathrm{Elim}$, $\\lnot\\mathrm{Elim}$",
+        "formula": "\\dfrac{\\dfrac{\\lnot\\exists y\\,B(y) \\quad \\dfrac{\\forall x\\,A(x) \\to \\exists y\\,B(y) \\quad [\\forall x\\,A(x)]^{1}}{\\exists y\\,B(y)}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}}",
+        "explanation": "Dari $\\forall x\\,A(x) \\to \\exists y\\,B(y)$ dan $\\lnot\\exists y\\,B(y)$ diperoleh $\\lnot\\forall x\\,A(x)$."
+      },
+      {
+        "storyElement": "Wak Hasan melarang Putu memeriksa jukung satu per satu",
+        "texConcept": "Kalimat berkuantor dipakai utuh",
+        "explanation": "Pengamatan atas Contoh 3: tak ada aturan kuantor yang dipakai. Kalimat berkuantor diperlakukan seperti formula utuh dalam aturan penghubung."
+      },
+      {
+        "storyElement": "Si Anu dan Si Polan untuk dua laporan berbeda",
+        "texConcept": "Setiap $\\exists\\mathrm{Elim}$ memerlukan nama segarnya sendiri",
+        "formula": "\\dfrac{\\exists x\\,A(x) \\quad \\dfrac{\\exists x\\,B(x) \\quad \\dfrac{\\dfrac{[A(a)]^{1} \\quad [B(a)]^{2}}{A(a) \\land B(a)}\\;{\\scriptstyle \\land\\mathrm{Intro}}}{\\exists x\\,(A(x) \\land B(x))}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\exists x\\,(A(x) \\land B(x))}\\;{\\scriptstyle 2\\;{}^{*}\\exists\\mathrm{Elim}}}{\\exists x\\,(A(x) \\land B(x))}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}",
+        "explanation": "Pengayaan: memakai $a$ untuk dua saksi melanggar syarat pada $\\exists\\mathrm{Elim}$ yang dalam, dan memang $\\exists x\\,A(x),\\ \\exists x\\,B(x)$ tidak berakibat $\\exists x\\,(A(x) \\land B(x))$."
+      },
+      {
+        "storyElement": "“Tak ada bintang jatuh” dan “setiap bintang tidak jatuh”",
+        "texConcept": "Menggeser negasi melewati kuantor",
+        "formula": "\\dfrac{\\dfrac{[\\exists x\\,A(x)]^{1} \\quad \\dfrac{\\dfrac{\\forall x\\,\\lnot A(x)}{\\lnot A(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad [A(a)]^{2}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\lnot\\exists x\\,A(x)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}}",
+        "explanation": "Latihan $\\forall x\\,\\lnot A(x) \\vdash \\lnot\\exists x\\,A(x)$. Arah $\\lnot\\forall x\\,A(x) \\to \\exists x\\,\\lnot A(x)$ memerlukan $\\bot_{C}$."
+      },
+      {
+        "storyElement": "Halaman katalog yang benar tanpa kabar dari siapa pun",
+        "texConcept": "Teorema: derivasi tanpa andaian tersisa",
+        "formula": "\\vdash \\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)",
+        "explanation": "Contoh 1 menggugurkan semua andaian. Topik berikutnya mendefinisikan teorema dan keterturunan secara resmi."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Kilu dan Penyanyi di Balik Karang",
+    "subtitle": "Dongeng ceria tentang seekor lumba-lumba kecil di Teluk Kiluan yang mendengar nyanyian dari balik karang, seekor penyu tua yang mengajarinya memberi nama baru, dan seekor kepiting yang selalu ingin meminjam nama temannya",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Nyanyian dari Balik Karang",
+        "text": "Di Teluk Kiluan tinggal seekor lumba-lumba kecil bernama Kilu. Suatu pagi Kilu mendengar nyanyian merdu dari balik karang. Ngiiing, ngiiing! Kilu ingin bercerita kepada teman-temannya. Tapi siapa yang menyanyi? Kilu tidak tahu. “Ada yang menyanyi di balik karang!” serunya. Kepiting Merah langsung menyahut, “Pasti itu Nek Sisik!” Nek Sisik, penyu tua yang sedang berjemur, membuka sebelah matanya. “Aku dari tadi tidur di sini, Nak.”",
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/fabel-1.webp",
+        "parentTip": "Kilu tahu ada yang menyanyi, tetapi belum tahu siapa. Kepiting Merah langsung meminjam nama Nek Sisik, padahal itu salah. Dalam logika, kalau kita tahu “ada sesuatu” tetapi tak tahu yang mana, kita tidak boleh memakai nama yang sudah dipakai."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Nama yang Belum Dipakai",
+        "text": "Nek Sisik tersenyum. “Kalau belum tahu siapa, beri saja nama baru, Kilu. Nama yang belum dipakai siapa-siapa.” Kilu berpikir. Nama Kepiting Merah sudah dipakai. Nama Nek Sisik sudah dipakai. Nama Kilu? Itu namanya sendiri! “Si Ngiing!” kata Kilu akhirnya. “Karena nyanyiannya ngiing-ngiing.” Semua setuju. Mulai pagi itu, penyanyi di balik karang dipanggil Si Ngiing, sampai mereka tahu siapa sebenarnya.",
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/fabel-2.webp",
+        "parentTip": "Kilu memilih nama yang belum dipakai siapa pun. Ini mirip aturan logika tentang “ada”: saksinya diberi nama sementara yang benar-benar baru. Ajak anak mencari nama baru untuk benda yang belum ia kenal."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Semua yang Menyanyi Bisa Bersiul",
+        "text": "Elang Laut terbang rendah di atas teluk. “Di teluk ini, semua yang menyanyi bisa bersiul,” katanya. Kilu langsung gembira. “Berarti Si Ngiing juga bisa bersiul!” Ia mencoba bersiul ke arah karang. Fiuuit! Dari balik karang terdengar jawaban. Fiuuit, fiuuit! “Dia membalas!” teriak Kepiting Merah, sampai capitnya terangkat tinggi.",
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/fabel-3.webp",
+        "parentTip": "Kalau sesuatu berlaku untuk semua, ia juga berlaku untuk Si Ngiing. Untuk kata “semua”, kita boleh memakai nama apa pun, termasuk nama baru tadi. Tanyakan kepada anak: kalau semua burung punya sayap, apakah burung yang belum kita kenal juga punya sayap?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Perahu yang Berisik",
+        "text": "Siang itu sebuah perahu datang dengan mesin berbunyi keras. Brrrm, brrrm! Si Ngiing berhenti menyanyi. Tak ada yang berani keluar dari balik karang. Nek Sisik berkata pelan, “Kalau semua perahu diam, pasti ada teman yang datang bermain. Sekarang tak ada yang datang. Jadi tidak semua perahu diam.” Kilu berenang ke perahu itu dan menyembur air ke atas. Pruuut! Tukang perahu tertawa, lalu mematikan mesinnya.",
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/fabel-4.webp",
+        "parentTip": "Nek Sisik tidak perlu memeriksa perahu satu per satu. Dari dua kalimat saja ia tahu: tidak semua perahu diam. Ajak anak menebak dari petunjuk, misalnya: kalau semua lampu mati, kamar gelap; kamar tidak gelap, jadi tidak semua lampu mati."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Si Ngiing Keluar dari Karang",
+        "text": "Begitu teluk sepi, nyanyian itu terdengar lagi. Pelan-pelan, dari balik karang muncul seekor lumba-lumba kecil yang malu-malu. Siripnya ada lekuk kecil seperti bulan sabit. “Namaku Tuni,” katanya. “Aku baru datang dari laut jauh.” Kilu tertawa. “Kami memanggilmu Si Ngiing!” “Boleh juga,” kata Tuni. Sore itu mereka melompat bersama di bawah langit jingga, dan nama Si Ngiing dikembalikan, karena sekarang semua sudah kenal Tuni.",
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/fabel-5.webp",
+        "parentTip": "Nama sementara dipakai hanya sampai kita tahu siapa sebenarnya. Dalam logika, nama sementara juga tidak boleh tertinggal di kesimpulan akhir. Ajak anak mengingat: apa yang Kilu ketahui pasti sejak awal? Bahwa ada yang menyanyi."
+      }
+    ],
+    "moral": "Kalau kamu tahu ada seseorang tetapi belum tahu siapa, beri ia nama baru, jangan pinjam nama temanmu. Dan apa yang berlaku untuk semua, berlaku juga untuk dia."
+  },
+  "poem": {
+    "title": "Segata Sirip Tanpa Nama",
+    "subtitle": "Sepuluh bait segata tentang kesimpulan yang ditulis lebih dulu, nama sementara yang segar, aturan semua yang bebas dipakai, nama yang tak boleh dipinjam, dan kalimat berkuantor yang dipegang utuh",
+    "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Jukung bercadik turun ke laut,",
+          "Subuh di Kiluan masih bertabir;",
+          "Kesimpulan ditulis dulu, tak usah kalut,",
+          "Langkah pertama dicari terakhir."
+        ]
+      },
+      {
+        "lines": [
+          "Ombak memecah di Pulau Kelapa,",
+          "Pasir putih menyimpan jejak;",
+          "Ada yang belum dikenal rupanya,",
+          "Beri nama yang belum bertapak."
+        ]
+      },
+      {
+        "lines": [
+          "Canang disusun di ambang pintu,",
+          "Bunga kenanga harum semerbak;",
+          "Si Belang jangan dipinjam begitu,",
+          "Kisahnya ikut menempel serentak."
+        ]
+      },
+      {
+        "lines": [
+          "Kain tapis bersulam emas,",
+          "Dipakai gadis di hari raya;",
+          "Aturan semua tak punya batas,",
+          "Si Anu pun boleh disebut juga."
+        ]
+      },
+      {
+        "lines": [
+          "Seruit ikan di atas daun,",
+          "Sambal terasi dimakan berdua;",
+          "Yang bersyarat dipasang dulu, letaknya turun,",
+          "Yang bebas datang di atasnya."
+        ]
+      },
+      {
+        "lines": [
+          "Gamolan bambu dipukul pelan,",
+          "Bunyinya sampai ke tepi tanjung;",
+          "Nama yang tertera di kesimpulan,",
+          "Jangan dipinjam saksi yang tak dikenal kampung."
+        ]
+      },
+      {
+        "lines": [
+          "Kopi robusta di gelas kaca,",
+          "Asapnya naik di serambi kayu;",
+          "Nama pinjaman dipakai sementara,",
+          "Dikembalikan sebelum berlalu."
+        ]
+      },
+      {
+        "lines": [
+          "Mesin jukung dimatikan semua,",
+          "Lumba-lumba datang mendekati;",
+          "Kalimat semua dipegang saja,",
+          "Tak perlu dibongkar satu per satu lagi."
+        ]
+      },
+      {
+        "lines": [
+          "Dua sirip di dua tempat,",
+          "Satu melompat, satu berenang;",
+          "Dua saksi, dua nama didapat,",
+          "Satu nama bisa menyesatkan orang."
+        ]
+      },
+      {
+        "lines": [
+          "Bintang malam di atas teluk,",
+          "Tak satu pun jatuh ke air;",
+          "Sebelum menutup, baca dengan khusyuk,",
+          "Tak ada nama tertinggal di baris akhir."
+        ]
+      }
+    ],
+    "literaryNote": "Segata adalah salah satu ragam puisi lisan masyarakat Lampung yang sekerabat dengan pantun Melayu: empat baris, dua baris sampiran dan dua baris isi, biasa dilantunkan dalam pergaulan muda-mudi dan acara adat. Di sini segata ditulis dalam bahasa Indonesia supaya mudah dibaca, dengan rima yang dibiarkan longgar seperti dalam tradisi lisan. Sampirannya diambil dari kehidupan di sekitar Teluk Kiluan, tempat orang pesisir Lampung dan warga kampung Bali hidup berdampingan: jukung bercadik, Pulau Kelapa, canang dan bunga kenanga, kain tapis bersulam emas, seruit, gamolan bambu, kopi robusta, mesin jukung, sirip lumba-lumba, dan langit malam. Isinya mengikuti naskah: kesimpulan ditulis lebih dulu; nama segar untuk saksi $\\exists\\mathrm{Elim}$; larangan meminjam nama yang sudah punya peran; $\\forall\\mathrm{Elim}$ yang bebas; urutan aturan bersyarat; konstanta $b$ yang sudah muncul di kesimpulan; kesimpulan yang tak memuat variabel eigen; Contoh 3 yang memakai kalimat berkuantor utuh; pengayaan tentang dua saksi; dan pemeriksaan ulang di akhir."
+  },
+  "verse": {
+    "surahTitle": "Nama yang Belum Dipakai",
+    "subtitle": "Sembilan ayat alegoris tentang saksi yang belum dikenal, nama yang tak boleh dipinjam, ketentuan yang berlaku untuk semua, urutan yang menjaga, dan kesimpulan yang tak menyimpan nama sementara",
+    "invocation": "Dengan kehati-hatian seorang nelayan tua yang tak pernah meminjam nama orang untuk perahu yang belum ia kenal, dan keteguhan seorang pencatat yang memeriksa baris terakhirnya sebelum menutup buku.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kabar tentang seseorang yang belum dikenal. Engkau tahu ia ada, tetapi engkau tak tahu siapa dia.",
+        "gloss": "Kalimat $\\exists x\\,\\varphi(x)$ menjamin ada saksi, tetapi tidak menyebut saksi yang mana."
+      },
+      {
+        "number": 2,
+        "text": "Maka berilah ia nama yang belum disandang siapa pun, supaya tak ada beban orang lain yang ikut terpikul olehnya.",
+        "gloss": "Variabel eigen $\\exists\\mathrm{Elim}$ harus konstanta segar: tidak muncul di premis, kesimpulan, atau andaian terbuka lain."
+      },
+      {
+        "number": 3,
+        "text": "Janganlah engkau pinjam nama orang yang telah disebut dalam kabar, dan jangan pula nama yang hendak engkau tuju di akhir perjalanan.",
+        "gloss": "Di Contoh 2, konstanta $b$ sudah muncul di premis dan kesimpulan, jadi naskah memilih $a$."
+      },
+      {
+        "number": 4,
+        "text": "Tuliskanlah nama itu lebih dahulu, di bagian bawah, sebelum engkau mencatat apa pun tentangnya.",
+        "gloss": "Aturan bersyarat, $\\exists\\mathrm{Elim}$ dan $\\forall\\mathrm{Intro}$, diurus lebih dulu; dalam derivasi jadi keduanya terletak lebih bawah."
+      },
+      {
+        "number": 5,
+        "text": "Dan apa yang telah ditetapkan atas semua, tetapkanlah atas dia tanpa ragu, sebab ketentuan bagi semua tak memilih-milih.",
+        "gloss": "$\\forall\\mathrm{Elim}$ tak bersyarat; naskah memakai nama $a$ yang sama untuk mencapai kemustahilan."
+      },
+      {
+        "number": 6,
+        "text": "Bila ia yang belum tercatat bertemu dengan ketetapan bahwa semua telah tercatat, maka salah satunya runtuh, dan runtuhlah andaianmu.",
+        "gloss": "Contoh 1: $\\lnot A(a)$ dan $A(a)$ memberi $\\bot$, lalu $\\lnot\\mathrm{Intro}$ memberi $\\lnot\\forall x\\,A(x)$."
+      },
+      {
+        "number": 7,
+        "text": "Kembalikanlah nama pinjaman sebelum engkau pulang. Kesimpulanmu tak boleh menyimpannya.",
+        "gloss": "Kesimpulan $\\exists\\mathrm{Elim}$ tidak memuat variabel eigen: $\\exists x\\,C(x,b)$, bukan $C(a,b)$."
+      },
+      {
+        "number": 8,
+        "text": "Ada kalanya engkau tak perlu menghitung satu per satu. Peganglah kalimat tentang semua itu utuh, dan ia akan cukup bagimu.",
+        "gloss": "Contoh 3 tidak memakai aturan kuantor; $\\forall x\\,A(x)$ dan $\\exists y\\,B(y)$ dipakai sebagai formula utuh."
+      },
+      {
+        "number": 9,
+        "text": "Dan sebelum engkau menutup kitabmu, bacalah sekali lagi baris yang terakhir, kalau-kalau ada nama yang tertinggal di sana.",
+        "gloss": "Naskah menekankan: periksa ulang bahwa syarat variabel eigen tidak dilanggar."
+      }
+    ],
+    "closingReflection": "Ada kesopanan yang tersembunyi dalam cara kita menyebut yang belum kita kenal. Seorang nelayan tua tidak meminjam nama tetangganya untuk perahu asing, sebab nama membawa serta utang, kisah, dan kehormatan pemiliknya. Seorang pencari bukti pun memberi saksi yang belum dikenal sebuah nama yang segar, memakainya hanya di tengah jalan, dan mengembalikannya sebelum menulis kesimpulan. Di antara keduanya ada satu kebiasaan yang sama: menjaga agar yang belum diketahui tidak tercampur dengan yang sudah diketahui."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Nama Apa yang Boleh Dipakai?",
+    "setting": "Di serambi rumah panggung di tepi Teluk Kiluan, lewat pukul sembilan malam, ketika jukung-jukung sudah ditarik ke pasir, bau kopi robusta dan ikan bakar masih tertinggal, buku katalog sirip terbuka di meja, dan lampu-lampu kampung Bali berkelip di seberang teluk. Seorang murid yang baru belajar derivasi berkuantor duduk bersama Sokrates.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, engkau sudah pandai mencari derivasi untuk kalimat yang hanya memuat penghubung. Sekarang ada kuantor. Apakah strategi lama, menulis kesimpulan di bawah dan membaca operator utamanya, masih berguna?",
+        "choices": [
+          {
+            "label": "Masih. Yang bertambah hanyalah aturan kuantor, dan syarat variabel eigen pada dua di antaranya.",
+            "nextId": "t2",
+            "insight": "Tepat. Naskah tetap menulis kesimpulan di bawah lebih dulu. Yang baru: syarat variabel eigen kadang memaksa kita mengatur urutan inferensi."
+          },
+          {
+            "label": "Tidak. Kuantor menuntut strategi yang sama sekali lain.",
+            "nextId": "t2",
+            "insight": "Tidak sejauh itu. Ketiga contoh naskah dimulai dengan cara yang sama: kesimpulan di bawah, operator utama, andaian berlabel. Yang ditambahkan hanyalah perhatian pada syarat variabel eigen."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Dari empat aturan kuantor, mana yang terikat syarat variabel eigen?",
+        "choices": [
+          {
+            "label": "$\\forall\\mathrm{Intro}$ dan $\\exists\\mathrm{Elim}$.",
+            "nextId": "t3",
+            "insight": "Benar. Pada keduanya, konstanta $a$ tidak boleh muncul di kesimpulan atau di andaian terbuka tertentu. $\\forall\\mathrm{Elim}$ dan $\\exists\\mathrm{Intro}$ bebas syarat."
+          },
+          {
+            "label": "$\\forall\\mathrm{Elim}$ dan $\\exists\\mathrm{Intro}$.",
+            "nextId": "t3",
+            "insight": "Terbalik. $\\forall\\mathrm{Elim}$ dan $\\exists\\mathrm{Intro}$ boleh memakai term tertutup apa saja. Yang bersyarat adalah $\\forall\\mathrm{Intro}$ dan $\\exists\\mathrm{Elim}$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Naskah menyarankan agar aturan bersyarat diurus lebih dulu. Di mana aturan-aturan itu akan berada dalam derivasi yang sudah jadi?",
+        "choices": [
+          {
+            "label": "Lebih bawah, karena kita membangun derivasi dari bawah ke atas.",
+            "nextId": "t4",
+            "insight": "Tepat. Yang dipasang lebih dulu berada lebih dekat ke akar. Aturan bebas syarat diterapkan kemudian, di atasnya."
+          },
+          {
+            "label": "Lebih atas, dekat andaian.",
+            "nextId": "t4",
+            "insight": "Kita mencari dari kesimpulan ke atas, jadi aturan yang kita pasang lebih dulu berada lebih bawah. Naskah menyatakannya terang-terangan: aturan bersyarat akan terletak lebih bawah."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Mari ambil $\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)$. Sesudah $\\to\\mathrm{Intro}$, kita perlu $\\lnot\\forall x\\,A(x)$ dari andaian $\\exists x\\,\\lnot A(x)$. Langkah apa yang dipilih naskah lebih dulu?",
+        "choices": [
+          {
+            "label": "Menyiapkan $\\exists\\mathrm{Elim}$ pada andaian itu, dengan andaian baru $\\lnot A(a)$ untuk konstanta $a$ yang segar.",
+            "nextId": "t5",
+            "insight": "Benar. $\\exists\\mathrm{Elim}$ bersyarat, jadi dipasang lebih dulu. Kesimpulannya tetap $\\lnot\\forall x\\,A(x)$, kalimat yang tidak menyebut $a$."
+          },
+          {
+            "label": "Langsung menerapkan $\\forall\\mathrm{Elim}$.",
+            "nextId": "t5",
+            "insight": "Kita belum punya $\\forall x\\,A(x)$ di tangan. Naskah memilih menyiapkan $\\exists\\mathrm{Elim}$ dulu, karena aturan itu bersyarat, dan baru nanti memakai $\\forall\\mathrm{Elim}$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Konstanta mana yang boleh menjadi variabel eigen di sini?",
+        "choices": [
+          {
+            "label": "Konstanta apa pun yang tidak muncul di $A(x)$, karena tak ada andaian lain yang memuat konstanta.",
+            "nextId": "t6",
+            "insight": "Tepat, persis catatan naskah. Pilihan namanya bebas, asal segar."
+          },
+          {
+            "label": "Harus konstanta yang sudah dipakai di soal, supaya nyambung.",
+            "nextId": "t6",
+            "insight": "Justru sebaliknya. Variabel eigen harus segar: tidak muncul di premis $\\exists x\\,\\lnot A(x)$, di kesimpulan, atau di andaian lain yang masih terbuka."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Kita mengandaikan $\\forall x\\,A(x)$ untuk $\\lnot\\mathrm{Intro}$. Bagaimana mencapai kemustahilan?",
+        "choices": [
+          {
+            "label": "$\\forall\\mathrm{Elim}$ dengan nama $a$ memberi $A(a)$, yang bertabrakan dengan $\\lnot A(a)$ lewat $\\lnot\\mathrm{Elim}$.",
+            "nextId": "t7",
+            "insight": "Benar. $\\forall\\mathrm{Elim}$ tak bersyarat, dan naskah berkata paling masuk akal terus memakai $a$ supaya kemustahilan tercapai."
+          },
+          {
+            "label": "$\\forall\\mathrm{Elim}$ dengan konstanta baru $c$, supaya aman.",
+            "nextId": "t7",
+            "insight": "Itu sah, tetapi tidak membantu: $A(c)$ tidak bertabrakan dengan $\\lnot A(a)$. $\\forall\\mathrm{Elim}$ tak bersyarat, jadi tak ada alasan menghindari $a$. Naskah memakai $a$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Derivasi Contoh 1 sudah jadi. Apa yang menurut naskah penting dilakukan sekarang?",
+        "choices": [
+          {
+            "label": "Memeriksa ulang bahwa syarat variabel eigen tidak dilanggar: $a$ tidak muncul di kesimpulan $\\exists\\mathrm{Elim}$ atau di andaian sandarannya.",
+            "nextId": "t8",
+            "insight": "Tepat. Satu-satunya aturan bersyarat adalah $\\exists\\mathrm{Elim}$, dan syaratnya terpenuhi. Jadi derivasinya benar."
+          },
+          {
+            "label": "Tidak ada; kalau semua andaian sudah gugur, pasti benar.",
+            "nextId": "t8",
+            "insight": "Andaian yang gugur belum menjamin apa-apa tentang variabel eigen. Naskah menekankan pemeriksaan ulang, terutama bila ada kuantor."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Contoh 2: dari $\\exists x\\,(A(x) \\land B(x))$ dan $\\forall x\\,(B(x) \\to C(x,b))$, turunkan $\\exists x\\,C(x,b)$. Bolehkah kita memakai $b$ sebagai variabel eigen $\\exists\\mathrm{Elim}$?",
+        "choices": [
+          {
+            "label": "Tidak. $b$ sudah muncul di premis kedua dan di kesimpulan, jadi kita harus memakai konstanta lain, misalnya $a$.",
+            "nextId": "t9",
+            "insight": "Benar. Itulah alasan naskah memilih $a$."
+          },
+          {
+            "label": "Boleh, karena $b$ hanya sebuah konstanta.",
+            "nextId": "t9",
+            "insight": "Variabel eigen memang konstanta, tetapi harus segar. $b$ muncul di $\\exists x\\,C(x,b)$ dan di $\\forall x\\,(B(x) \\to C(x,b))$, jadi $\\exists\\mathrm{Elim}$ dengan $b$ cacat."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Sesudah mengandaikan $A(a) \\land B(a)$, langkah apa yang menyambungkannya dengan premis kedua?",
+        "choices": [
+          {
+            "label": "$\\land\\mathrm{Elim}$ memberi $B(a)$; $\\forall\\mathrm{Elim}$ dengan $a$ memberi $B(a) \\to C(a,b)$; lalu $\\to\\mathrm{Elim}$ memberi $C(a,b)$.",
+            "nextId": "t10",
+            "insight": "Tepat. Tinggal $\\exists\\mathrm{Intro}$, dan $\\exists x\\,C(x,b)$ tercapai."
+          },
+          {
+            "label": "$\\forall\\mathrm{Intro}$ pada $B(a)$.",
+            "nextId": "t10",
+            "insight": "Kita tidak sedang mencari formula universal. Yang dibutuhkan adalah menerapkan premis universal ke kasus $a$: $\\forall\\mathrm{Elim}$, lalu $\\to\\mathrm{Elim}$ bersama $B(a)$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Mengapa kesimpulan akhirnya $\\exists x\\,C(x,b)$, bukan $C(a,b)$?",
+        "choices": [
+          {
+            "label": "Karena kesimpulan $\\exists\\mathrm{Elim}$ tidak boleh memuat variabel eigennya. $\\exists\\mathrm{Intro}$ mengubah $C(a,b)$ menjadi $\\exists x\\,C(x,b)$ sebelum $\\exists\\mathrm{Elim}$ diterapkan.",
+            "nextId": "t11",
+            "insight": "Benar. Nama sementara hanya hidup di tengah jalan. Kesimpulan yang bebas dari $a$ itulah yang membuat $\\exists\\mathrm{Elim}$ sah."
+          },
+          {
+            "label": "Hanya soal selera; keduanya sama baiknya.",
+            "nextId": "t11",
+            "insight": "Bukan selera. Kalau kesimpulannya $C(a,b)$, $\\exists\\mathrm{Elim}$ melanggar syarat variabel eigen, dan memang $C(a,b)$ tidak mengikuti dari premis: kita tak tahu saksinya bernama $a$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Contoh 3: dari $\\forall x\\,A(x) \\to \\exists y\\,B(y)$ dan $\\lnot\\exists y\\,B(y)$, turunkan $\\lnot\\forall x\\,A(x)$. Aturan kuantor apa yang kita perlukan?",
+        "choices": [
+          {
+            "label": "Tidak ada. $\\lnot\\mathrm{Intro}$, $\\to\\mathrm{Elim}$, dan $\\lnot\\mathrm{Elim}$ cukup; kalimat berkuantor dipakai utuh.",
+            "nextId": "t12",
+            "insight": "Tepat. Naskah sendiri mencatat bahwa $\\forall\\mathrm{Elim}$ tidak jelas membantu, dan memilih memakai premis. Pohon akhirnya tak memuat aturan kuantor."
+          },
+          {
+            "label": "$\\forall\\mathrm{Elim}$ pada andaian $\\forall x\\,A(x)$, lalu $\\exists\\mathrm{Elim}$ pada $\\exists y\\,B(y)$.",
+            "nextId": "t12",
+            "insight": "Bisa dicoba, tetapi tak perlu. Andaian $\\forall x\\,A(x)$ dan premis pertama langsung memberi $\\exists y\\,B(y)$ lewat $\\to\\mathrm{Elim}$, yang bertabrakan dengan premis kedua."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini bisa mencari derivasi berkuantor. Tulislah kesimpulan di bawah dan bacalah operator utamanya, seperti dulu. Uruslah lebih dulu aturan yang bersyarat, $\\exists\\mathrm{Elim}$ dan $\\forall\\mathrm{Intro}$, dan berilah saksi yang belum dikenal sebuah nama yang segar, yang tak muncul di kesimpulan, di premisnya, atau di andaian lain yang masih kau pegang. Pakailah $\\forall\\mathrm{Elim}$ dan $\\exists\\mathrm{Intro}$ dengan leluasa, biasanya dengan nama yang sama. Ingatlah bahwa kadang kalimat berkuantor cukup dipegang utuh. Dan sebelum menutup bukumu, periksalah sekali lagi baris terakhir, kalau-kalau ada nama pinjaman yang tertinggal. Malam ini, bila engkau mendengar seseorang berkata “sebut saja Si Anu”, ingatlah bahwa logika pun punya kesopanan yang sama."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Rani · Katalog Sirip",
+    "authorHandle": "@rani_siripkiluan",
+    "authorBio": "Matematika tingkat dua di Bandar Lampung. Relawan foto-identifikasi lumba-lumba Teluk Kiluan. Mengoleksi takik sirip dan soal logika yang belum selesai.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Seminggu di Teluk Kiluan nyusun katalog sirip lumba-lumba. Pulang-pulang PR derivasi berkuantor beres, gara-gara nelayan tua yang nggak pernah belajar logika formal. Kuncinya: cara kasih NAMA ke yang belum dikenal. Utas:",
+        "likes": "728",
+        "reposts": "164"
+      },
+      {
+        "index": 2,
+        "text": "1/ Masalahku: tiap ketemu kalimat “ada” (∃), aku harus pilih konstanta buat saksinya. Dan aku selalu ragu: boleh pakai b? Boleh pakai a? Ternyata aturannya simpel: pakai nama yang BELUM DIPAKAI di mana pun yang penting.",
+        "formula": "\\dfrac{\\exists x\\,\\varphi(x) \\quad \\begin{matrix}[\\varphi(a)]^{n} \\\\ \\vdots \\\\ \\chi\\end{matrix}}{\\chi}\\;{\\scriptstyle n\\;\\exists\\mathrm{Elim}}",
+        "likes": "344",
+        "reposts": "71",
+        "reply": {
+          "handle": "@putu_jukung",
+          "displayName": "Putu",
+          "time": "4 jam lalu",
+          "text": "Aku usul Pak Komang. Ditolak."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Wak Hasan: “Kalau belum kenal, beri nama yang belum dipakai siapa-siapa.” Perahu asing disebut perahu si anu, bukan perahu tetangga. Kalau pinjam nama tetangga, utang dan salahnya ikut nempel. Itu PERSIS syarat variabel eigen.",
+        "formula": "a \\notin \\exists x\\,\\varphi(x), \\quad a \\notin \\chi, \\quad a \\notin \\text{andaian terbuka lain}",
+        "likes": "512",
+        "reposts": "118"
+      },
+      {
+        "index": 4,
+        "text": "3/ Contoh 1: ∃x ¬A(x) → ¬∀x A(x). Trik dari naskahnya: pasang ∃Elim DULUAN (dia bersyarat), nanti letaknya lebih bawah. Baru sesudahnya ∀Elim pakai nama yang sama, a. Tabrakan, selesai.",
+        "formula": "\\dfrac{\\dfrac{[\\exists x\\,\\lnot A(x)]^{1} \\quad \\dfrac{\\dfrac{[\\lnot A(a)]^{2} \\quad \\dfrac{[\\forall x\\,A(x)]^{3}}{A(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 3\\;\\lnot\\mathrm{Intro}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}",
+        "likes": "467",
+        "reposts": "102"
+      },
+      {
+        "index": 5,
+        "text": "4/ Contoh 2 premisnya nyebut konstanta b. Jadi saksi ∃Elim HARUS pakai nama lain. Kalau pakai b, ∃Elim-nya cacat: b muncul di premis dan kesimpulan. Anaknya Pak Komang ngakak waktu aku jelasin kenapa lumba-lumba nggak boleh dinamai bapaknya.",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}[A(b) \\land B(b)]^{1} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;{}^{*}\\exists\\mathrm{Elim}}",
+        "likes": "603",
+        "reposts": "131",
+        "reply": {
+          "handle": "@komang_jukungkiluan",
+          "displayName": "Pak Komang",
+          "time": "3 jam lalu",
+          "text": "Saya kenal semua yang bertakik lama. Tapi saya bukan lumba-lumba.",
+          "nestedReply": {
+            "handle": "@rani_siripkiluan",
+            "displayName": "Rani",
+            "time": "3 jam lalu",
+            "text": "Makanya, Pak. Itu intinya."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Yang paling bikin lega: kesimpulan ∃Elim nggak boleh nyebut nama sementaranya. Makanya ditutup pakai ∃Intro dulu: dari C(a, b) jadi ∃x C(x, b). Kata Wak Hasan: nama pinjaman dikembalikan sebelum pulang.",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\dfrac{\\dfrac{\\dfrac{\\forall x\\,(B(x) \\to C(x,b))}{B(a) \\to C(a,b)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{C(a,b)}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}",
+        "likes": "389",
+        "reposts": "84"
+      },
+      {
+        "index": 7,
+        "text": "6/ Contoh 3 malah nggak pakai aturan kuantor SAMA SEKALI. ∀x A(x) dan ∃y B(y) dipegang utuh kayak batu bata. Cukup →Elim, ¬Elim, ¬Intro. Pelajaran: jangan buru-buru bongkar kuantor.",
+        "formula": "\\dfrac{\\dfrac{\\lnot\\exists y\\,B(y) \\quad \\dfrac{\\forall x\\,A(x) \\to \\exists y\\,B(y) \\quad [\\forall x\\,A(x)]^{1}}{\\exists y\\,B(y)}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}}",
+        "likes": "455",
+        "reposts": "97",
+        "reply": {
+          "handle": "@wak_hasan_pesisir",
+          "displayName": "Wak Hasan",
+          "time": "2 jam lalu",
+          "text": "Jukung tak perlu diperiksa satu-satu. Lautnya sudah bicara."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Ringkasnya: strategi lama tetap jalan, dahulukan ∃Elim dan ∀Intro, nama eigen harus segar, ∀Elim dan ∃Intro bebas, dan PERIKSA ULANG di akhir. Bonus: satu nama buat dua saksi itu haram, Si Anu dan Si Polan harus beda. Sampai jumpa di Kiluan, matikan mesin kalau mendekat.",
+        "likes": "841",
+        "reposts": "219"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari serambi di tepi Teluk Kiluan.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang belum dikenal diberi nama baru, bukan nama pinjaman.",
+        "resonance": "Variabel eigen $\\exists\\mathrm{Elim}$ harus konstanta segar, yang tak muncul di premis, kesimpulan, atau andaian terbuka lain."
+      },
+      {
+        "number": "02",
+        "text": "Nama pinjaman membawa serta utang pemiliknya.",
+        "resonance": "Bila konstanta eigen sudah punya peran, misalnya $b$ di Contoh 2, sifat-sifatnya ikut masuk dan $\\exists\\mathrm{Elim}$ menjadi cacat."
+      },
+      {
+        "number": "03",
+        "text": "Tulis nama sementara lebih dulu; semua catatan berdiri di atasnya.",
+        "resonance": "Aturan bersyarat diurus lebih dulu dan terletak lebih bawah dalam derivasi jadi."
+      },
+      {
+        "number": "04",
+        "text": "Ketetapan untuk semua tak memilih-milih nama.",
+        "resonance": "$\\forall\\mathrm{Elim}$ dan $\\exists\\mathrm{Intro}$ boleh memakai term tertutup apa pun, termasuk nama eigen yang sudah dipilih."
+      },
+      {
+        "number": "05",
+        "text": "Nama pinjaman dikembalikan sebelum pulang.",
+        "resonance": "Kesimpulan $\\exists\\mathrm{Elim}$ tidak memuat variabel eigen: $\\exists x\\,C(x,b)$, bukan $C(a,b)$."
+      },
+      {
+        "number": "06",
+        "text": "Dua saksi yang belum dikenal berhak atas dua nama.",
+        "resonance": "Pengayaan: memakai satu konstanta untuk dua $\\exists\\mathrm{Elim}$ melanggar syarat, dan memang $\\exists x\\,A(x),\\ \\exists x\\,B(x) \\nvdash \\exists x\\,(A(x) \\land B(x))$."
+      },
+      {
+        "number": "07",
+        "text": "Kadang kalimat tentang semua cukup dipegang utuh, tak usah dibongkar.",
+        "resonance": "Contoh 3 tidak memakai aturan kuantor; $\\forall x\\,A(x)$ dan $\\exists y\\,B(y)$ dipakai sebagai formula utuh."
+      },
+      {
+        "number": "08",
+        "text": "Baca sekali lagi baris terakhir sebelum buku ditutup.",
+        "resonance": "Naskah menekankan pemeriksaan ulang syarat variabel eigen, terutama bila ada kuantor."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Si Anu, Si Polan, dan Satu Huruf yang Tak Boleh Tertinggal",
+    "subtitle": "Catatan batin seorang mahasiswi matematika di serambi dan di atas jukung di Teluk Kiluan, dari konstanta yang membingungkan sampai halaman katalog tanpa nama pinjaman",
+    "paragraphs": [
+      "Ada yang tidak A, jadi tidak semua A, gampang diucapkan, susah ditulis, ada x yang tidak A, eliminasi ada, pilih konstanta, konstanta apa, a, b, c, kenapa a, kenapa bukan b, dosenku bilang syarat variabel eigen dan aku mengangguk di kelas seperti mengerti padahal yang kuingat cuma kata eigen yang terdengar seperti nama makanan Jerman, dan sekarang Wak Hasan di kursi rotan bilang kalau belum kenal beri nama yang belum dipakai siapa-siapa, perahu si anu, bukan perahu Pak Komang, karena kalau pinjam nama Pak Komang utangnya ikut menempel, dan tiba-tiba syarat itu bukan lagi daftar larangan, syarat itu kesopanan, jangan pinjam nama orang, Putu mau menyebutnya Si Belang dan Wak Hasan menggeleng, Si Belang punya halaman sendiri, punya kisah sendiri, jangan dicampur, dan aku menulis a di atas dan eliminasi ada di bawah, paling dulu, paling bawah.",
+      "Subuh, mesin jukung menyalak, Pulau Kelapa lewat di kiri seperti punggung kura-kura, lalu laut lepas, lalu sirip, ratusan sirip, satu melompat berputar dan jatuh seperti tepuk tangan, kameraku berbunyi klik klik klik, takik, sobekan, goresan, setiap sirip satu nama, kecuali yang belum dikenal, yang belum dikenal Si Anu, Pak Komang bilang ada yang bertakik lama dan semua yang bertakik lama ia kenal, premis, premis, jangan dicoret, Putu teriak Pak Komang sebagai nama lumba-lumba dan jukungnya bergoyang karena tawa, dan aku sadar kenapa tidak boleh, b ada di premis, b ada di kesimpulan, kalau saksinya kunamai b aku seolah bilang Pak Komang mengenali Pak Komang, dan dari C a b ke ada x C x b, eksistensial masuk, nama pinjaman dikembalikan, Si Anu menghilang dari baris terakhir seperti sirip yang menyelam.",
+      "Hari ketiga laut kosong, laut licin seperti kaca, satu mesin di buritan masih mengepul, anak muda dari luar teluk, dan Wak Hasan tidak marah, ia bicara tentang semua jukung tanpa menyebut satu nama pun, kalau semua mematikan mesin ada yang mendekat, tak ada yang mendekat, jadi tidak semua, dan aku menurunkannya tanpa membongkar satu kuantor pun, batu bata utuh, lalu Putu mencampur Si Anu yang melompat dengan Si Anu yang berenang dan aku menggantinya jadi Si Polan, dua saksi dua nama, dan malam terakhir langit bersih, tak ada bintang jatuh, setiap bintang tidak jatuh, dan arah sebaliknya butuh jurus pamungkas dua kali, Putu tertidur, gamolan dari rumah sebelah berhenti, dan di buku katalog setiap halaman berakhir tanpa nama pinjaman, kecuali tak ada yang perlu dikecualikan, karena memang begitulah seharusnya, dan aku membaca baris terakhir sekali lagi sebelum menutupnya."
+    ]
+  },
+  "song": {
+    "title": "Sebut Saja Si Anu",
+    "artist": "Sanggar Gamolan dan Rindik Teluk Kiluan",
+    "album": "Almanak Deduksi Alami Orde Pertama · Lagu Keenam",
+    "tempo": "84 BPM · Irama gamolan bersahut rindik",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ada sirip di mulut teluk,",
+          "Takiknya asing, belum kukenal betul;",
+          "Jangan kau pinjam nama tetangga,",
+          "Beri nama baru, biar tak ternoda."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Sebut saja Si Anu, sebut saja,",
+          "Nama yang belum dipakai siapa-siapa;",
+          "Tulis di bawah, tulis dahulu,",
+          "Nanti dikembalikan sebelum berlalu."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kalau semua yang bertakik dikenal,",
+          "Si Anu pun dikenal, tak usah sangsi;",
+          "Aturan semua bebas memanggil,",
+          "Nama apa saja, sampai ke tepi."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jukung dimatikan, laut pun tenang,",
+          "Ada yang mendekat kalau semua diam;",
+          "Kalimat semua dipegang utuh,",
+          "Tak usah dibongkar di tengah malam."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua sirip, dua nama,",
+          "Si Anu dan Si Polan tak sama;",
+          "Baca lagi baris terakhir,",
+          "Tak ada nama yang tertinggal di pasir."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Sebut saja Si Anu, sebut saja,", "Subuh di Kiluan, kembali semua."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan oleh dua alat musik bambu bertangga nada yang bersahut-sahutan, cerminan dua komunitas yang hidup berdampingan di Teluk Kiluan: gamolan, gambang bambu dari Lampung, dan rindik, gambang bambu dari Bali. Bait 1 dibuka gamolan sendirian, ragu-ragu, seperti sirip asing yang belum bernama. Reff membawa rindik masuk dengan pola tetap yang berulang, sebab di sinilah aturannya ditemukan: nama baru, ditulis lebih dulu, dikembalikan di akhir. Bait 2 berjalan lancar dan ringan, karena $\\forall\\mathrm{Elim}$ tak punya syarat. Bait 3 melambat hampir diam, meniru jukung yang mematikan mesin, dan iringannya tak berubah sepanjang bait, seperti kalimat berkuantor yang tak dibongkar. Bridge memecah iringan menjadi dua pola yang sengaja tidak serempak, gamolan di kiri dan rindik di kanan, untuk dua saksi dengan dua nama. Outro ditutup dengan satu pukulan gamolan yang panjang, seperti baris terakhir yang dibaca ulang sebelum buku ditutup."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Teluk Sebelum Subuh",
+    "intro": "Duduklah dengan nyaman, bahu turun, napas pelan. Kita akan pergi ke sebuah teluk di pesisir selatan Lampung sebelum matahari terbit, menyaksikan sirip-sirip yang belum dikenal, memberinya nama yang segar, dan melihat bagaimana nama itu dikembalikan sebelum kita pulang.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pasir Sebelum Subuh",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di pasir yang dingin. Di depanmu teluk yang tenang, dan di tengahnya sebuah pulau kecil seperti punggung kura-kura. Jukung-jukung bercadik berjajar di tepi air, tali-talinya masih basah. Di timur, langit baru mulai pucat, dan di atasmu bintang-bintang terakhir belum padam.",
+        "sensoryCue": "Dengarkan riak kecil yang menyentuh lambung jukung, dan rasakan udara asin di wajahmu.",
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana mencari derivasi bila kuantor terlibat?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Sirip yang Belum Bernama",
+        "durationSeconds": 35,
+        "prompt": "Jukung membawamu keluar teluk. Di laut lepas, sirip-sirip muncul dan tenggelam. Kamu mengenali beberapa dari takiknya. Lalu muncul satu sirip yang asing. Kamu tak tahu siapa dia. Bayangkan kamu membuka halaman kosong dan menuliskan nama baru di bagian paling bawah, nama yang belum pernah dipakai siapa pun.",
+        "sensoryCue": "Rasakan kelegaan memberi nama tanpa harus tahu segalanya.",
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/section-nama.webp",
+        "conceptAnchor": "$\\exists\\mathrm{Elim}$: andaikan $\\varphi(a)$ dengan konstanta $a$ yang segar, dipasang lebih dulu"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Semua Sirip di Laut",
+        "durationSeconds": 35,
+        "prompt": "Sekarang laut di sekelilingmu penuh. Ratusan sirip berkilau di bawah cahaya pagi yang keemasan, sejauh mata memandang. Apa pun yang berlaku untuk semua sirip ini, berlaku juga untuk sirip asing yang baru kamu beri nama. Kamu tak perlu ragu memanggilnya.",
+        "sensoryCue": "Rasakan betapa ringannya ketentuan yang berlaku untuk semua.",
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/section-semua.webp",
+        "conceptAnchor": "$\\forall\\mathrm{Elim}$ tak bersyarat: dari $\\forall x\\,\\varphi(x)$ turunkan $\\varphi(a)$"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Laut yang Sunyi",
+        "durationSeconds": 40,
+        "prompt": "Bayangkan pagi yang lain. Laut licin seperti kaca, dan tak satu sirip pun muncul. Satu mesin di kejauhan masih berbunyi. Tanpa memeriksa perahu satu per satu, kamu tahu: kalau semua perahu diam, ada yang datang; tak ada yang datang; jadi tidak semua perahu diam. Kalimat-kalimat itu kamu pegang utuh, seperti batu yang halus di telapak tangan.",
+        "sensoryCue": "Rasakan ketenangan menyimpulkan tanpa membongkar.",
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/section-mesin.webp",
+        "conceptAnchor": "Contoh 3: $\\lnot\\mathrm{Intro}$, $\\to\\mathrm{Elim}$, $\\lnot\\mathrm{Elim}$ tanpa aturan kuantor"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Nama yang Dikembalikan",
+        "durationSeconds": 40,
+        "prompt": "Kembali di pasir, kamu membuka halaman catatanmu sekali lagi. Nama sementara itu ada di tengah halaman, di antara catatan-catatan. Di baris paling bawah hanya tertulis: ada sirip yang dikenali. Nama pinjaman sudah dikembalikan. Tarik napas panjang. Langit sudah terang, dan teluk kembali tenang.",
+        "sensoryCue": "Rasakan dirimu kembali ke ruangan, membawa satu kebiasaan: beri nama yang segar, dan kembalikan sebelum pulang.",
+        "image": "/images/derivasi-berkuantor-deduksi-alami-orde-pertama/hero.webp",
+        "conceptAnchor": "Kesimpulan $\\exists\\mathrm{Elim}$ tidak memuat variabel eigen; periksa ulang syaratnya di akhir"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul ketika belajar mencari derivasi deduksi alami yang memuat kuantor: dari apa yang baru dibanding contoh-contoh proposisional, urutan aturan, cara memilih variabel eigen, konstanta yang sudah terpakai, sampai kalimat berkuantor yang dipakai utuh dan latihan-latihan di akhir naskah.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa isi bagian Derivasi Berkuantor ini?",
+        "answer": "Tiga contoh derivasi deduksi alami yang memuat kuantor, dikerjakan tahap demi tahap: $\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)$ tanpa andaian; $\\exists x\\,C(x,b)$ dari dua premis; dan $\\lnot\\forall x\\,A(x)$ dari dua premis. Di akhir ada dua kelompok latihan, sembilan soal semuanya.",
+        "formula": "\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x) \\qquad \\exists x\\,(A(x) \\land B(x)),\\ \\forall x\\,(B(x) \\to C(x,b)) \\vdash \\exists x\\,C(x,b) \\qquad \\forall x\\,A(x) \\to \\exists y\\,B(y),\\ \\lnot\\exists y\\,B(y) \\vdash \\lnot\\forall x\\,A(x)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa yang berubah dibanding mencari derivasi tanpa kuantor?",
+        "answer": "Strateginya sama: kesimpulan di bawah, operator utama, andaian berlabel. Yang baru adalah syarat variabel eigen pada $\\forall\\mathrm{Intro}$ dan $\\exists\\mathrm{Elim}$. Menurut naskah, syarat ini kadang menuntut kita mengatur urutan inferensi.",
+        "formula": "\\dfrac{\\varphi(a)}{\\forall x\\,\\varphi(x)}\\;{\\scriptstyle \\forall\\mathrm{Intro}} \\qquad \\dfrac{\\exists x\\,\\varphi(x) \\quad \\begin{matrix}[\\varphi(a)]^{n} \\\\ \\vdots \\\\ \\chi\\end{matrix}}{\\chi}\\;{\\scriptstyle n\\;\\exists\\mathrm{Elim}}"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu variabel eigen?",
+        "answer": "Konstanta $a$ dalam aturan $\\forall\\mathrm{Intro}$ dan $\\exists\\mathrm{Elim}$ yang harus memenuhi syarat tertentu: tidak muncul di kesimpulan, dan tidak muncul di andaian terbuka tertentu (untuk $\\exists\\mathrm{Elim}$, juga tidak di premis $\\exists x\\,\\varphi(x)$). Namanya \"variabel\" walaupun $a$ konstanta, karena alasan sejarah."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa aturan bersyarat sebaiknya diurus lebih dulu?",
+        "answer": "Itu saran umum naskah. Bila $\\exists\\mathrm{Elim}$ atau $\\forall\\mathrm{Intro}$ dipasang lebih dulu, kita memilih nama eigennya ketika masih sedikit yang tertulis, sehingga mudah menjamin nama itu segar. Dalam derivasi jadi, aturan-aturan itu terletak lebih bawah."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa di Contoh 1 andaian $\\lnot A(a)$ tidak muncul di kesimpulan?",
+        "answer": "Karena $\\exists\\mathrm{Elim}$ meminta kita menurunkan kesimpulan yang sama dengan kesimpulan akhirnya, $\\lnot\\forall x\\,A(x)$, dan kesimpulan itu tidak boleh memuat variabel eigen $a$. Andaian $\\lnot A(a)$ hanya hidup di cabang kanan dan digugurkan oleh $\\exists\\mathrm{Elim}$ berlabel 2.",
+        "formula": "\\dfrac{\\dfrac{[\\exists x\\,\\lnot A(x)]^{1} \\quad \\begin{matrix}[\\lnot A(a)]^{2} \\\\ \\vdots \\\\ \\lnot\\forall x\\,A(x)\\end{matrix}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda andaian berkurung siku dan premis tanpa kurung di Contoh 2?",
+        "answer": "Andaian berkurung siku bernomor, seperti $[A(a) \\land B(a)]^{1}$, digugurkan oleh inferensi berlabel sama. Premis $\\exists x\\,(A(x) \\land B(x))$ dan $\\forall x\\,(B(x) \\to C(x,b))$ tidak digugurkan; keduanya tetap terbuka, sehingga derivasinya memperlihatkan keterturunan dari premis.",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\dfrac{\\dfrac{\\dfrac{\\forall x\\,(B(x) \\to C(x,b))}{B(a) \\to C(a,b)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{C(a,b)}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti tanda bintang di samping nama aturan?",
+        "answer": "Di naskah Open Logic, tanda bintang menandai penerapan aturan yang cacat, misalnya $\\forall\\mathrm{Intro}$ yang melanggar syarat variabel eigen. Di topik ini tanda yang sama dipakai dalam contoh pengayaan yang sengaja salah.",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}[A(b) \\land B(b)]^{1} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;{}^{*}\\exists\\mathrm{Elim}}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah konstanta $b$ dipakai sebagai variabel eigen di Contoh 2?",
+        "answer": "Tidak. $b$ muncul di premis $\\forall x\\,(B(x) \\to C(x,b))$ dan di kesimpulan $\\exists x\\,C(x,b)$. Naskah karena itu memakai konstanta lain, $a$. Dengan $b$, penerapan $\\exists\\mathrm{Elim}$ cacat.",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}[A(b) \\land B(b)]^{1} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;{}^{*}\\exists\\mathrm{Elim}}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah $\\forall\\mathrm{Elim}$ memakai konstanta yang sudah menjadi variabel eigen?",
+        "answer": "Boleh, bahkan itulah yang dilakukan naskah. $\\forall\\mathrm{Elim}$ tak punya syarat variabel eigen; term $t$ boleh apa saja. Di Contoh 1 dan 2, $\\forall\\mathrm{Elim}$ sengaja memakai $a$ supaya hasilnya bertemu dengan andaian $\\lnot A(a)$ atau $B(a)$.",
+        "formula": "\\dfrac{\\forall x\\,\\varphi(x)}{\\varphi(t)}\\;{\\scriptstyle \\forall\\mathrm{Elim}}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah satu konstanta dipakai untuk dua penerapan $\\exists\\mathrm{Elim}$ sekaligus?",
+        "answer": "Pengayaan di luar naskah: tidak, bila keduanya bersarang dan andaian yang pertama masih terbuka. $\\exists\\mathrm{Elim}$ yang dalam akan melihat $A(a)$ sebagai andaian terbuka yang memuat $a$, sehingga syaratnya terlanggar. Memang $\\exists x\\,A(x),\\ \\exists x\\,B(x)$ tidak berakibat $\\exists x\\,(A(x) \\land B(x))$.",
+        "formula": "\\dfrac{\\exists x\\,A(x) \\quad \\dfrac{\\exists x\\,B(x) \\quad \\dfrac{\\dfrac{[A(a)]^{1} \\quad [B(a)]^{2}}{A(a) \\land B(a)}\\;{\\scriptstyle \\land\\mathrm{Intro}}}{\\exists x\\,(A(x) \\land B(x))}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\exists x\\,(A(x) \\land B(x))}\\;{\\scriptstyle 2\\;{}^{*}\\exists\\mathrm{Elim}}}{\\exists x\\,(A(x) \\land B(x))}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah kesimpulan $\\exists\\mathrm{Elim}$ di Contoh 2 berupa $C(a,b)$?",
+        "answer": "Tidak. Kesimpulan $\\exists\\mathrm{Elim}$ tidak boleh memuat variabel eigen. Karena itu $C(a,b)$ lebih dulu diubah dengan $\\exists\\mathrm{Intro}$ menjadi $\\exists x\\,C(x,b)$, baru kemudian $\\exists\\mathrm{Elim}$ diterapkan."
+      },
+      {
+        "id": "faq-12",
+        "category": "Analogi",
+        "question": "Apa hubungan katalog sirip lumba-lumba dengan variabel eigen?",
+        "answer": "Dalam cerita, lumba-lumba yang diketahui ada tetapi belum dikenali diberi nama sementara, Si Anu, yang belum pernah dipakai di katalog. Itulah variabel eigen: konstanta segar untuk saksi kalimat $\\exists$. Analogi ini hanya membantu membayangkan; isi matematikanya ada pada syarat aturan."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Mengapa Putu tidak boleh menamai lumba-lumba itu “Pak Komang”?",
+        "answer": "Karena Pak Komang adalah konstanta $b$ yang sudah muncul di premis kedua dan di kesimpulan. Menamai saksi dengan $b$ melanggar syarat variabel eigen, dan dalam cerita akan berarti “Pak Komang mengenali Pak Komang”, kalimat yang tidak pernah dikabarkan siapa pun."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa maksud “nama pinjaman dikembalikan sebelum pulang”?",
+        "answer": "Nama sementara hanya dipakai di tengah derivasi, di cabang $\\exists\\mathrm{Elim}$. Kesimpulan yang keluar dari $\\exists\\mathrm{Elim}$ tidak boleh menyebutnya. Itulah sebabnya kesimpulan Contoh 2 berbunyi $\\exists x\\,C(x,b)$, bukan $C(a,b)$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa Contoh 3 tidak memakai aturan kuantor sama sekali?",
+        "answer": "Karena kalimat berkuantor bisa dipakai utuh dalam aturan penghubung. Naskah mencatat bahwa $\\forall\\mathrm{Elim}$ bisa dipakai tetapi tidak jelas membantu, lalu memakai premis. Derivasinya berbentuk sama dengan $\\varphi \\to \\psi,\\ \\lnot\\psi \\vdash \\lnot\\varphi$. Pengamatan ini dari kita, bukan kalimat naskah.",
+        "formula": "\\dfrac{\\dfrac{\\lnot\\exists y\\,B(y) \\quad \\dfrac{\\forall x\\,A(x) \\to \\exists y\\,B(y) \\quad [\\forall x\\,A(x)]^{1}}{\\exists y\\,B(y)}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}}"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Di mana $\\forall\\mathrm{Intro}$ dipakai, kalau ketiga contoh tidak memakainya?",
+        "answer": "Ketiga contoh naskah memang hanya memakai $\\exists\\mathrm{Elim}$ sebagai aturan bersyarat. $\\forall\\mathrm{Intro}$ muncul di latihan, misalnya $\\vdash (\\forall x\\,A(x) \\land \\forall y\\,B(y)) \\to \\forall z\\,(A(z) \\land B(z))$. Pengayaan: di sana $\\forall\\mathrm{Intro}$ sah karena $a$ tidak muncul di andaian terbuka atau di kesimpulannya.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{\\dfrac{\\dfrac{[\\forall x\\,A(x) \\land \\forall y\\,B(y)]^{1}}{\\forall x\\,A(x)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{A(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{\\dfrac{[\\forall x\\,A(x) \\land \\forall y\\,B(y)]^{1}}{\\forall y\\,B(y)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{B(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}}}{A(a) \\land B(a)}\\;{\\scriptstyle \\land\\mathrm{Intro}}}{\\forall z\\,(A(z) \\land B(z))}\\;{\\scriptstyle \\forall\\mathrm{Intro}}}{(\\forall x\\,A(x) \\land \\forall y\\,B(y)) \\to \\forall z\\,(A(z) \\land B(z))}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana mendekati latihan $\\forall x\\,\\lnot A(x) \\vdash \\lnot\\exists x\\,A(x)$?",
+        "answer": "Pengayaan di luar naskah. Kesimpulannya negasi: andaikan $\\exists x\\,A(x)$ (label 1) dan cari $\\bot$. Pasang $\\exists\\mathrm{Elim}$ lebih dulu dengan andaian $A(a)$ (label 2). Di atasnya, $\\forall\\mathrm{Elim}$ pada premis dengan nama $a$ memberi $\\lnot A(a)$, dan $\\lnot\\mathrm{Elim}$ memberi $\\bot$.",
+        "formula": "\\dfrac{\\dfrac{[\\exists x\\,A(x)]^{1} \\quad \\dfrac{\\dfrac{\\forall x\\,\\lnot A(x)}{\\lnot A(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad [A(a)]^{2}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\lnot\\exists x\\,A(x)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}}"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa $\\vdash \\lnot\\forall x\\,A(x) \\to \\exists x\\,\\lnot A(x)$ memerlukan $\\bot_{C}$?",
+        "answer": "Naskah menyatakan ketiga soal kelompok kedua memerlukan $\\bot_{C}$. Pengayaan: dari $\\lnot\\forall x\\,A(x)$ tak ada jalan langsung ke sebuah saksi. Kita mengandaikan $\\lnot\\exists x\\,\\lnot A(x)$, membangun $\\forall x\\,A(x)$ lewat $\\forall\\mathrm{Intro}$ dari $A(a)$, dan $A(a)$ sendiri diperoleh dengan $\\bot_{C}$ lagi.",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{[\\lnot\\forall x\\,A(x)]^{1} \\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot\\exists x\\,\\lnot A(x)]^{2} \\quad \\dfrac{[\\lnot A(a)]^{3}}{\\exists x\\,\\lnot A(x)}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{A(a)}\\;{\\scriptstyle 3\\;\\bot_{C}}}{\\forall x\\,A(x)}\\;{\\scriptstyle \\forall\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x)}\\;{\\scriptstyle 2\\;\\bot_{C}}}{\\lnot\\forall x\\,A(x) \\to \\exists x\\,\\lnot A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa hubungan latihan $\\vdash \\lnot\\exists x\\,\\forall y\\,((A(x,y) \\to \\lnot A(y,y)) \\land (\\lnot A(y,y) \\to A(x,y)))$ dengan paradoks Russell?",
+        "answer": "Pengayaan: bacalah $A(x,y)$ sebagai “$y$ anggota $x$”. Formula itu berkata tidak ada $x$ yang anggotanya tepat semua $y$ yang bukan anggota dirinya sendiri, inti paradoks Russell dari teori himpunan naif. Derivasinya: andaikan saksi $a$, terapkan $\\forall\\mathrm{Elim}$ dengan $y := a$, dan $A(a,a)$ bertabrakan dengan negasinya sendiri.",
+        "formula": "\\vdash \\lnot\\exists x\\,\\forall y\\,\\big((A(x,y) \\to \\lnot A(y,y)) \\land (\\lnot A(y,y) \\to A(x,y))\\big)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa langkah berikutnya sesudah contoh-contoh ini?",
+        "answer": "Contoh 1 memperlihatkan sebuah teorema, sedangkan Contoh 2 dan 3 memperlihatkan keterturunan dari premis. Topik berikutnya, Gagasan Teori Bukti, mendefinisikan teorema, keterturunan dari $\\Gamma$, dan konsistensi untuk logika orde pertama.",
+        "formula": "\\vdash \\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang derivasi berkuantor dalam deduksi alami: derivasi $\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)$ yang memperlihatkan mengapa aturan bersyarat didahulukan, derivasi $\\exists x\\,C(x,b)$ dari dua premis dengan konstanta $b$ yang sudah terpakai, derivasi $\\lnot\\forall x\\,A(x)$ dari dua premis, serta dua kelompok latihan. Naskahnya berasal dari bab Natural Deduction dalam Open Logic Project, versi orde pertama. Sesudahnya ada catatan tambahan yang ditandai: ringkasan aturan kuantor, beberapa contoh jawaban latihan, dua jebakan variabel eigen, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Derivasi Berkuantor",
+        "body": "Bagian ini memberi tiga contoh derivasi deduksi alami yang memuat kuantor, masing-masing dibangun tahap demi tahap, disusul latihan. Dalam penyajian ini, $A$, $B$, $C$ mewakili formula sembarang dengan variabel bebas yang ditunjukkan, $a$ dan $b$ adalah konstanta, $[\\varphi]^{n}$ menandai andaian yang digugurkan oleh inferensi berlabel $n$, dan titik-titik vertikal menandai bagian yang belum diisi."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1: Syarat Variabel Eigen dan Urutan",
+        "body": "Ketika berurusan dengan kuantor, kita harus memastikan tidak melanggar syarat variabel eigen, dan kadang ini menuntut kita bermain-main dengan urutan pelaksanaan inferensi tertentu. Secara umum, ada gunanya mencoba mengurus lebih dulu aturan yang terikat syarat variabel eigen (aturan-aturan itu akan terletak lebih bawah dalam bukti yang sudah jadi). Mari kita lihat bagaimana kita memberi derivasi formula $\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)$. Kita mulai seperti biasa.",
+        "formula": "\\dfrac{\\;}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1: →Intro",
+        "body": "Kita mulai dengan menuliskan apa yang diperlukan untuk membenarkan langkah terakhir itu dengan aturan $\\to\\mathrm{Intro}$.",
+        "formula": "\\dfrac{\\begin{matrix}[\\exists x\\,\\lnot A(x)]^{1} \\\\ \\vdots \\\\ \\lnot\\forall x\\,A(x)\\end{matrix}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1: Menyiapkan ∃Elim",
+        "body": "Karena tidak ada aturan yang jelas untuk diterapkan pada $\\lnot\\forall x\\,A(x)$, kita akan melanjutkan dengan menyiapkan derivasi supaya kita bisa memakai aturan $\\exists\\mathrm{Elim}$. Di sini kita harus memperhatikan syarat variabel eigen, dan memilih konstanta yang tidak muncul di $\\exists x\\,\\lnot A(x)$, di kesimpulan, atau di andaian lain yang belum digugurkan. (Jadi konstanta $a$ apa pun yang tidak muncul di $A(x)$ sudah cukup.)",
+        "formula": "\\dfrac{\\dfrac{[\\exists x\\,\\lnot A(x)]^{1} \\quad \\begin{matrix}[\\lnot A(a)]^{2} \\\\ \\vdots \\\\ \\lnot\\forall x\\,A(x)\\end{matrix}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1: Mencoba ¬Intro",
+        "body": "Untuk menurunkan $\\lnot\\forall x\\,A(x)$, kita akan mencoba memakai aturan $\\lnot\\mathrm{Intro}$: ini menuntut kita menurunkan sebuah kontradiksi, mungkin dengan memakai $\\forall x\\,A(x)$ sebagai andaian tambahan. Tentu saja kontradiksi ini boleh melibatkan andaian $\\lnot A(a)$, yang akan digugurkan oleh inferensi $\\exists\\mathrm{Elim}$. Kita bisa menyiapkannya seperti ini.",
+        "formula": "\\dfrac{\\dfrac{[\\exists x\\,\\lnot A(x)]^{1} \\quad \\dfrac{\\begin{matrix}[\\lnot A(a)]^{2},\\ [\\forall x\\,A(x)]^{3} \\\\ \\vdots \\\\ \\bot\\end{matrix}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 3\\;\\lnot\\mathrm{Intro}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1: ∀Elim dan Derivasi Utuh",
+        "body": "Tampaknya kita sudah dekat dengan kontradiksi. Aturan yang paling mudah diterapkan adalah $\\forall\\mathrm{Elim}$, yang tidak punya syarat variabel eigen. Karena kita boleh memakai term apa pun untuk menggantikan $x$ yang terkuantifikasi universal, paling masuk akal terus memakai $a$ supaya kita bisa mencapai kontradiksi.",
+        "formula": "\\dfrac{\\dfrac{[\\exists x\\,\\lnot A(x)]^{1} \\quad \\dfrac{\\dfrac{[\\lnot A(a)]^{2} \\quad \\dfrac{[\\forall x\\,A(x)]^{3}}{A(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 3\\;\\lnot\\mathrm{Intro}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 1: Pemeriksaan Ulang",
+        "body": "Penting, terutama ketika berurusan dengan kuantor, untuk memeriksa ulang pada titik ini bahwa syarat variabel eigen tidak dilanggar. Karena satu-satunya aturan yang kita terapkan yang terikat syarat variabel eigen adalah $\\exists\\mathrm{Elim}$, dan variabel eigen $a$ tidak muncul di kesimpulan atau di andaian mana pun yang menjadi sandarannya, ini adalah derivasi yang benar."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: Andaian yang Tak Digugurkan",
+        "body": "Kadang kita menurunkan sebuah formula dari formula-formula lain. Dalam kasus seperti ini, kita mungkin punya andaian yang tidak digugurkan. Penting untuk melacak andaian-andaian kita sekaligus tujuan akhirnya. Mari kita lihat bagaimana kita memberi derivasi formula $\\exists x\\,C(x,b)$ dari andaian $\\exists x\\,(A(x) \\land B(x))$ dan $\\forall x\\,(B(x) \\to C(x,b))$. Kita mulai seperti biasa, dengan menulis kesimpulan di bawah.",
+        "formula": "\\dfrac{\\;}{\\exists x\\,C(x,b)}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: ∃Elim dengan Konstanta Lain",
+        "body": "Kita punya dua premis untuk dipakai. Untuk memakai yang pertama, yaitu mencoba menemukan derivasi $\\exists x\\,C(x,b)$ dari $\\exists x\\,(A(x) \\land B(x))$, kita akan memakai aturan $\\exists\\mathrm{Elim}$. Karena aturan itu punya syarat variabel eigen, kita akan menerapkannya lebih dulu. Karena andaian-andaiannya memuat konstanta $b$, kita harus memakai konstanta yang berbeda, misalnya $a$. Kita memperoleh yang berikut.",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}[A(a) \\land B(a)]^{1} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: Memisahkan B(a)",
+        "body": "Kedua andaian yang sedang kita pakai sama-sama memuat $B$. Mungkin berguna pada titik ini untuk menerapkan $\\land\\mathrm{Elim}$ untuk memisahkan $B(a)$.",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}\\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: ∀Elim dan →Elim",
+        "body": "Andaian kedua yang harus kita pakai adalah $\\forall x\\,(B(x) \\to C(x,b))$. Karena tidak ada syarat variabel eigen, kita bisa menginstansiasi $x$ dengan konstanta $a$ memakai $\\forall\\mathrm{Elim}$ untuk memperoleh $B(a) \\to C(a,b)$. Sekarang kita punya $B(a) \\to C(a,b)$ sekaligus $B(a)$. Langkah berikutnya seharusnya penerapan langsung aturan $\\to\\mathrm{Elim}$.",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}\\dfrac{\\dfrac{\\forall x\\,(B(x) \\to C(x,b))}{B(a) \\to C(a,b)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{C(a,b)}\\;{\\scriptstyle \\to\\mathrm{Elim}} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 2: ∃Intro dan Derivasi Utuh",
+        "body": "Kita sudah sangat dekat! Satu penerapan $\\exists\\mathrm{Intro}$, dan kita mencapai tujuan. Karena kita memastikan di setiap langkah bahwa syarat variabel eigen tidak dilanggar, kita boleh yakin bahwa ini derivasi yang benar.",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\dfrac{\\dfrac{\\dfrac{\\forall x\\,(B(x) \\to C(x,b))}{B(a) \\to C(a,b)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{C(a,b)}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3: Kesimpulan Negasi",
+        "body": "Berikan derivasi formula $\\lnot\\forall x\\,A(x)$ dari andaian $\\forall x\\,A(x) \\to \\exists y\\,B(y)$ dan $\\lnot\\exists y\\,B(y)$. Kita mulai seperti biasa, menulis formula sasaran di bawah. Baris terakhir derivasi adalah negasi, jadi mari kita coba memakai $\\lnot\\mathrm{Intro}$. Ini menuntut kita mencari cara menurunkan kontradiksi.",
+        "formula": "\\dfrac{\\begin{matrix}[\\forall x\\,A(x)]^{1} \\\\ \\vdots \\\\ \\bot\\end{matrix}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3: Memakai Premis Pertama",
+        "body": "Sejauh ini lancar. Kita bisa memakai $\\forall\\mathrm{Elim}$, tetapi tidak jelas apakah itu akan membantu kita mencapai tujuan. Sebagai gantinya, mari kita pakai salah satu andaian kita. $\\forall x\\,A(x) \\to \\exists y\\,B(y)$ bersama $\\forall x\\,A(x)$ akan memungkinkan kita memakai aturan $\\to\\mathrm{Elim}$.",
+        "formula": "\\dfrac{\\begin{matrix}\\dfrac{\\forall x\\,A(x) \\to \\exists y\\,B(y) \\quad [\\forall x\\,A(x)]^{1}}{\\exists y\\,B(y)}\\;{\\scriptstyle \\to\\mathrm{Elim}} \\\\ \\vdots \\\\ \\bot\\end{matrix}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh 3: Kontradiksi",
+        "body": "Sekarang kita punya satu andaian terakhir untuk dipakai, dan tampaknya ia akan membantu kita mencapai kontradiksi dengan memakai $\\lnot\\mathrm{Elim}$.",
+        "formula": "\\dfrac{\\dfrac{\\lnot\\exists y\\,B(y) \\quad \\dfrac{\\forall x\\,A(x) \\to \\exists y\\,B(y) \\quad [\\forall x\\,A(x)]^{1}}{\\exists y\\,B(y)}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1",
+        "body": "Berikan derivasi yang memperlihatkan hal-hal berikut. (1) $\\vdash (\\forall x\\,A(x) \\land \\forall y\\,B(y)) \\to \\forall z\\,(A(z) \\land B(z))$. (2) $\\vdash (\\exists x\\,A(x) \\lor \\exists y\\,B(y)) \\to \\exists z\\,(A(z) \\lor B(z))$. (3) $\\forall x\\,(A(x) \\to B) \\vdash \\exists y\\,A(y) \\to B$. (4) $\\forall x\\,\\lnot A(x) \\vdash \\lnot\\exists x\\,A(x)$. (5) $\\vdash \\lnot\\exists x\\,A(x) \\to \\forall x\\,\\lnot A(x)$. (6) $\\vdash \\lnot\\exists x\\,\\forall y\\,((A(x,y) \\to \\lnot A(y,y)) \\land (\\lnot A(y,y) \\to A(x,y)))$.",
+        "formula": "\\forall x\\,(A(x) \\to B) \\vdash \\exists y\\,A(y) \\to B \\qquad \\forall x\\,\\lnot A(x) \\vdash \\lnot\\exists x\\,A(x)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2",
+        "body": "Berikan derivasi yang memperlihatkan hal-hal berikut. (1) $\\vdash \\lnot\\forall x\\,A(x) \\to \\exists x\\,\\lnot A(x)$. (2) $(\\forall x\\,A(x) \\to B) \\vdash \\exists y\\,(A(y) \\to B)$. (3) $\\vdash \\exists x\\,(A(x) \\to \\forall y\\,A(y))$. (Semuanya memerlukan aturan $\\bot_{C}$.)",
+        "formula": "\\vdash \\lnot\\forall x\\,A(x) \\to \\exists x\\,\\lnot A(x) \\qquad (\\forall x\\,A(x) \\to B) \\vdash \\exists y\\,(A(y) \\to B) \\qquad \\vdash \\exists x\\,(A(x) \\to \\forall y\\,A(y))"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Empat Aturan Kuantor",
+        "body": "Ringkasan dari topik Aturan Kuantor. Pada $\\forall\\mathrm{Elim}$ dan $\\exists\\mathrm{Intro}$, $t$ term tertutup apa saja. Pada $\\forall\\mathrm{Intro}$, $a$ tidak muncul di kesimpulan $\\forall x\\,\\varphi(x)$ atau di andaian terbuka dalam derivasi premis $\\varphi(a)$. Pada $\\exists\\mathrm{Elim}$, $a$ tidak muncul di premis $\\exists x\\,\\varphi(x)$, di kesimpulan $\\chi$, atau di andaian terbuka dalam derivasi kedua premis selain $\\varphi(a)$. Tanpa syarat ini sistemnya tidak sehat: kita bisa menurunkan $\\forall x\\,A(x)$ dari $\\exists x\\,A(x)$.",
+        "tag": "novice",
+        "formula": "\\dfrac{\\varphi(a)}{\\forall x\\,\\varphi(x)}\\;{\\scriptstyle \\forall\\mathrm{Intro}} \\quad \\dfrac{\\forall x\\,\\varphi(x)}{\\varphi(t)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{\\varphi(t)}{\\exists x\\,\\varphi(x)}\\;{\\scriptstyle \\exists\\mathrm{Intro}} \\quad \\dfrac{\\exists x\\,\\varphi(x) \\quad \\begin{matrix}[\\varphi(a)]^{n} \\\\ \\vdots \\\\ \\chi\\end{matrix}}{\\chi}\\;{\\scriptstyle n\\;\\exists\\mathrm{Elim}}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Jawaban Latihan 1 (1)",
+        "body": "Contoh jawaban, tidak ada di naskah. Operator utama $\\to$: andaikan $\\forall x\\,A(x) \\land \\forall y\\,B(y)$ (label 1). Kesimpulan antaranya universal, jadi pakai $\\forall\\mathrm{Intro}$ dari $A(a) \\land B(a)$, yang disusun dengan $\\land\\mathrm{Intro}$ dari $A(a)$ dan $B(a)$, masing-masing lewat $\\land\\mathrm{Elim}$ dan $\\forall\\mathrm{Elim}$. Syarat $\\forall\\mathrm{Intro}$ terpenuhi: $a$ tidak muncul di andaian 1 maupun di $\\forall z\\,(A(z) \\land B(z))$.",
+        "tag": "novice",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{\\dfrac{\\dfrac{[\\forall x\\,A(x) \\land \\forall y\\,B(y)]^{1}}{\\forall x\\,A(x)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{A(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{\\dfrac{[\\forall x\\,A(x) \\land \\forall y\\,B(y)]^{1}}{\\forall y\\,B(y)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{B(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}}}{A(a) \\land B(a)}\\;{\\scriptstyle \\land\\mathrm{Intro}}}{\\forall z\\,(A(z) \\land B(z))}\\;{\\scriptstyle \\forall\\mathrm{Intro}}}{(\\forall x\\,A(x) \\land \\forall y\\,B(y)) \\to \\forall z\\,(A(z) \\land B(z))}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Jawaban Latihan 1 (3) dan 1 (4)",
+        "body": "Contoh jawaban, tidak ada di naskah. Untuk $\\forall x\\,(A(x) \\to B) \\vdash \\exists y\\,A(y) \\to B$: andaikan $\\exists y\\,A(y)$ (label 1), pasang $\\exists\\mathrm{Elim}$ dengan andaian $A(a)$ (label 2), lalu $\\forall\\mathrm{Elim}$ dan $\\to\\mathrm{Elim}$ memberi $B$. Syaratnya terpenuhi asalkan $a$ tidak muncul di $B$. Untuk $\\forall x\\,\\lnot A(x) \\vdash \\lnot\\exists x\\,A(x)$: andaikan $\\exists x\\,A(x)$, pasang $\\exists\\mathrm{Elim}$ dengan $A(a)$, dan tabrakkan dengan $\\lnot A(a)$ dari premis.",
+        "tag": "novice",
+        "formula": "\\dfrac{\\dfrac{[\\exists y\\,A(y)]^{1} \\quad \\dfrac{\\dfrac{\\forall x\\,(A(x) \\to B)}{A(a) \\to B}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad [A(a)]^{2}}{B}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{B}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\exists y\\,A(y) \\to B}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}} \\qquad \\dfrac{\\dfrac{[\\exists x\\,A(x)]^{1} \\quad \\dfrac{\\dfrac{\\forall x\\,\\lnot A(x)}{\\lnot A(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad [A(a)]^{2}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\lnot\\exists x\\,A(x)}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Jawaban Latihan 2 (1)",
+        "body": "Contoh jawaban, tidak ada di naskah. Andaikan $\\lnot\\forall x\\,A(x)$ (label 1) dan, untuk $\\bot_{C}$, $\\lnot\\exists x\\,\\lnot A(x)$ (label 2). Untuk menabrak andaian 1 kita butuh $\\forall x\\,A(x)$, lewat $\\forall\\mathrm{Intro}$ dari $A(a)$. $A(a)$ diperoleh dengan $\\bot_{C}$: andaikan $\\lnot A(a)$ (label 3), $\\exists\\mathrm{Intro}$ memberi $\\exists x\\,\\lnot A(x)$, yang menabrak andaian 2. Saat $\\forall\\mathrm{Intro}$ diterapkan, andaian 3 sudah gugur dan andaian 2 tidak memuat $a$, jadi syaratnya terpenuhi.",
+        "tag": "novice",
+        "formula": "\\dfrac{\\dfrac{\\dfrac{[\\lnot\\forall x\\,A(x)]^{1} \\quad \\dfrac{\\dfrac{\\dfrac{[\\lnot\\exists x\\,\\lnot A(x)]^{2} \\quad \\dfrac{[\\lnot A(a)]^{3}}{\\exists x\\,\\lnot A(x)}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{A(a)}\\;{\\scriptstyle 3\\;\\bot_{C}}}{\\forall x\\,A(x)}\\;{\\scriptstyle \\forall\\mathrm{Intro}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x)}\\;{\\scriptstyle 2\\;\\bot_{C}}}{\\lnot\\forall x\\,A(x) \\to \\exists x\\,\\lnot A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Latihan 1 (6) dan Paradoks Russell",
+        "body": "Catatan di luar naskah. Andaikan $\\exists x\\,\\forall y\\,((A(x,y) \\to \\lnot A(y,y)) \\land (\\lnot A(y,y) \\to A(x,y)))$ (label 1) dan pasang $\\exists\\mathrm{Elim}$ dengan andaian berlabel 2 untuk konstanta segar $a$. $\\forall\\mathrm{Elim}$ dengan $y := a$ memberi $(A(a,a) \\to \\lnot A(a,a)) \\land (\\lnot A(a,a) \\to A(a,a))$. Andaikan $A(a,a)$: konjung pertama memberi $\\lnot A(a,a)$, tabrakan, jadi $\\lnot\\mathrm{Intro}$ memberi $\\lnot A(a,a)$. Konjung kedua lalu memberi $A(a,a)$, tabrakan lagi: $\\bot$. $\\exists\\mathrm{Elim}$ dan $\\lnot\\mathrm{Intro}$ menutup derivasi. Bila $A(x,y)$ dibaca “$y$ anggota $x$”, ini adalah paradoks Russell: tak ada himpunan yang anggotanya tepat semua himpunan yang bukan anggota dirinya sendiri.",
+        "tag": "novice",
+        "formula": "\\forall y\\,(\\ldots) \\;\\leadsto\\; (A(a,a) \\to \\lnot A(a,a)) \\land (\\lnot A(a,a) \\to A(a,a)) \\;\\leadsto\\; \\bot"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Dua Jebakan Variabel Eigen",
+        "body": "Catatan di luar naskah. Jebakan pertama: memakai konstanta yang sudah muncul, seperti $b$ di Contoh 2; $\\exists\\mathrm{Elim}$ menjadi cacat karena $b$ ada di premis dan kesimpulan. Jebakan kedua: memakai satu konstanta untuk dua saksi. Dari $\\exists x\\,A(x)$ dan $\\exists x\\,B(x)$, upaya memakai $a$ dua kali membuat $\\exists\\mathrm{Elim}$ yang dalam melanggar syarat, sebab $A(a)$ masih terbuka. Memang $\\exists x\\,A(x),\\ \\exists x\\,B(x) \\nvDash \\exists x\\,(A(x) \\land B(x))$.",
+        "tag": "novice",
+        "formula": "\\dfrac{\\exists x\\,A(x) \\quad \\dfrac{\\exists x\\,B(x) \\quad \\dfrac{\\dfrac{[A(a)]^{1} \\quad [B(a)]^{2}}{A(a) \\land B(a)}\\;{\\scriptstyle \\land\\mathrm{Intro}}}{\\exists x\\,(A(x) \\land B(x))}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\exists x\\,(A(x) \\land B(x))}\\;{\\scriptstyle 2\\;{}^{*}\\exists\\mathrm{Elim}}}{\\exists x\\,(A(x) \\land B(x))}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}"
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Kalimat Berkuantor Dipakai Utuh",
+        "body": "Catatan di luar naskah. Contoh 3 tidak memakai satu pun aturan kuantor. Bila $\\forall x\\,A(x)$ diganti $\\varphi$ dan $\\exists y\\,B(y)$ diganti $\\psi$, derivasinya adalah derivasi proposisional $\\varphi \\to \\psi,\\ \\lnot\\psi \\vdash \\lnot\\varphi$. Aturan penghubung bekerja pada formula apa pun, termasuk yang berkuantor. Sebelum membongkar kuantor, ada baiknya melihat apakah kalimat berkuantor bisa dipakai utuh.",
+        "tag": "novice",
+        "formula": "\\dfrac{\\dfrac{\\lnot\\psi \\quad \\dfrac{\\varphi \\to \\psi \\quad [\\varphi]^{1}}{\\psi}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\varphi}\\;{\\scriptstyle 1\\;\\lnot\\mathrm{Intro}}"
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Katalog Sirip di Teluk Kiluan",
+        "body": "Dalam cerita, lumba-lumba yang diketahui ada tetapi belum dikenali adalah saksi kalimat $\\exists$, dan nama sementaranya, Si Anu, adalah variabel eigen $a$. Pak Komang adalah konstanta $b$ yang sudah muncul di premis dan kesimpulan, sehingga namanya tak boleh dipinjam. Kabar “setiap yang bertakik lama dikenali Pak Komang” adalah premis universal yang diterapkan kepada Si Anu dengan $\\forall\\mathrm{Elim}$. Kalimat Wak Hasan tentang semua jukung adalah Contoh 3, yang dipegang utuh. Si Anu dan Si Polan adalah dua nama segar untuk dua saksi.",
+        "tag": "novice",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\dfrac{\\dfrac{\\dfrac{\\forall x\\,(B(x) \\to C(x,b))}{B(a) \\to C(a,b)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{C(a,b)}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\usetoken{P}{derivation} with Quantifiers}\n\n\\begin{ex}\nWhen dealing with quantifiers, we have to make sure not to violate the\neigenvariable condition, and sometimes this requires us to play around\nwith the order of carrying out certain inferences. In general, it\nhelps to try and take care of rules subject to the eigenvariable\ncondition first (they will be lower down in the finished proof).\n\nLet's see how we'd give !!a{derivation} of the !!{formula}\n$\\lexists[x][\\lnot !A(x)] \\lif \\lnot \\lforall[x][!A(x)]$.\nStarting as usual, we write\n\\begin{prooftree}\n\\AxiomC{}\n\\UnaryInfC{$\\lexists[x][\\lnot !A(x)]\\lif \\lnot \\lforall[x][!A(x)]$}\n\\end{prooftree}\nWe start by writing down what it would take to justify that last step\nusing the \\Intro{\\lif} rule.\n\\begin{prooftree}\n\\AxiomC{$\\Discharge{\\lexists[x][\\lnot !A(x)]}{1}$}\n\\DeduceC{$\\lnot \\lforall[x][!A(x)]$}\n\\DischargeRule{\\Intro{\\lif}}{1}\n\\UnaryInfC{$\\lexists[x][\\lnot !A(x)]\\lif \\lnot \\lforall[x][!A(x)]$}\n\\end{prooftree}\nSince there is no obvious rule to apply to $\\lnot \\lforall[x][!A(x)]$,\nwe will proceed by setting up the !!{derivation} so we can use the\n\\Elim{\\lexists} rule. Here we must pay attention to the eigenvariable\ncondition, and choose a constant that does not appear in\n$\\lexists[x][\\lnot !A(x)]$, the conclusion, or any other\n!!{undischarged} assumptions. (So any !!{constant}~$a$ that does not\noccur in~$!A(x)$ will do fine.)\n\\begin{prooftree}\n\\AxiomC{$\\Discharge{\\lexists[x][\\lnot !A(x)]}{1}$}\n\\AxiomC{$\\Discharge{\\lnot !A(a)}{2}$}\n\\DeduceC{$\\lnot \\lforall[x][!A(x)]$}\n\\DischargeRule{\\Elim{\\lexists}}{2}\n\\BinaryInfC{$\\lnot \\lforall[x][!A(x)]$}\n\\DischargeRule{\\Intro{\\lif}}{1}\n\\UnaryInfC{$\\lexists[x][\\lnot !A(x)] \\lif \\lnot \\lforall[x][!A(x)]$}\n\\end{prooftree}\nIn order to derive $\\lnot \\lforall[x][!A(x)]$, we will attempt to use\nthe \\Intro{\\lnot} rule: this requires that we derive a contradiction,\npossibly using $\\lforall[x][!A(x)]$ as an additional assumption. Of\ncourse, this contradiction may involve the assumption $\\lnot !A(a)$\nwhich will be discharged by the \\Elim{\\lexists} inference. We can set it\nup as follows:\n\\begin{prooftree}\n\\AxiomC{$\\Discharge{\\lexists[x][\\lnot !A(x)]}{1}$}\n\\AxiomC{$\\Discharge{\\lnot !A(a)}{2}, \\Discharge{\\lforall[x][!A(x)]}{3}$}\n\\DeduceC{$\\lfalse$}\n\\DischargeRule{\\Intro{\\lnot}}{3}\n\\UnaryInfC{$\\lnot \\lforall[x][!A(x)]$}\n\\DischargeRule{\\Elim{\\lexists}}{2}\n\\BinaryInfC{$\\lnot \\lforall[x][!A(x)]$}\n\\DischargeRule{\\Intro{\\lif}}{1}\n\\UnaryInfC{$\\lexists[x][\\lnot !A(x)]\\lif \\lnot \\lforall[x][!A(x)]$}\n\\end{prooftree}\nIt looks like we are close to getting a contradiction. The easiest\nrule to apply is the \\Elim{\\lforall}, which has no eigenvariable\nconditions. Since we can use any term we want to replace the\nuniversally quantified~$x$, it makes the most sense to continue\nusing~$a$ so we can reach a contradiction.\n\\begin{prooftree}\n\\AxiomC{$\\Discharge{\\lexists[x][\\lnot !A(x)]}{1}$}\n\\AxiomC{$\\Discharge{\\lnot !A(a)}{2}$}\n\\AxiomC{$\\Discharge{\\lforall[x][!A(x)]}{3}$}\n\\RightLabel{\\Elim{\\lforall}}\n\\UnaryInfC{$!A(a)$}\n\\RightLabel{\\Elim{\\lnot}}\n\\BinaryInfC{$\\lfalse$}\n\\DischargeRule{\\Intro{\\lnot}}{3}\n\\UnaryInfC{$\\lnot \\lforall[x][!A(x)]$}\n\\DischargeRule{\\Elim{\\lexists}}{2}\n\\BinaryInfC{$\\lnot \\lforall[x][!A(x)]$}\n\\DischargeRule{\\Intro{\\lif}}{1}\n\\UnaryInfC{$\\lexists[x][\\lnot !A(x)]\\lif \\lnot \\lforall[x][!A(x)]$}\n\\end{prooftree}\n\nIt is important, especially when dealing with quantifiers, to double\ncheck at this point that the eigenvariable condition has not been\nviolated. Since the only rule we applied that is subject to the\neigenvariable condition was \\Elim{\\exists}, and the eigenvariable~$a$\ndoes not occur in the conclusion or any assumptions it depends on, this is a\ncorrect !!{derivation}.\n\\end{ex}",
+    "sourceExcerpts": [
+      {
+        "heading": "Order Matters",
+        "text": "With quantifiers, the eigenvariable condition sometimes forces us to rearrange the order of inferences. It helps to take care of the rules subject to that condition first; they end up lower in the finished proof.",
+        "formula": "\\dfrac{\\dfrac{[\\exists x\\,\\lnot A(x)]^{1} \\quad \\begin{matrix}[\\lnot A(a)]^{2} \\\\ \\vdots \\\\ \\lnot\\forall x\\,A(x)\\end{matrix}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "heading": "Choosing the Constant",
+        "text": "For the existential elimination, pick a constant that does not occur in the existential premise, the conclusion, or any other undischarged assumption. When the assumptions already contain b, use a different constant such as a.",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\begin{matrix}[A(a) \\land B(a)]^{1} \\\\ \\vdots \\\\ \\exists x\\,C(x,b)\\end{matrix}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}"
+      },
+      {
+        "heading": "Universal Elimination Is Free",
+        "text": "Universal elimination has no eigenvariable condition, so any term may replace the bound variable. It makes the most sense to keep using the eigenvariable already chosen, so that the pieces meet.",
+        "formula": "\\dfrac{\\dfrac{[\\exists x\\,\\lnot A(x)]^{1} \\quad \\dfrac{\\dfrac{[\\lnot A(a)]^{2} \\quad \\dfrac{[\\forall x\\,A(x)]^{3}}{A(a)}\\;{\\scriptstyle \\forall\\mathrm{Elim}}}{\\bot}\\;{\\scriptstyle \\lnot\\mathrm{Elim}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 3\\;\\lnot\\mathrm{Intro}}}{\\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 2\\;\\exists\\mathrm{Elim}}}{\\exists x\\,\\lnot A(x) \\to \\lnot\\forall x\\,A(x)}\\;{\\scriptstyle 1\\;\\to\\mathrm{Intro}}"
+      },
+      {
+        "heading": "Double-Check at the End",
+        "text": "Especially with quantifiers, check once the derivation is finished that no eigenvariable condition has been violated: the eigenvariable must not occur in the conclusion or the assumptions it depends on.",
+        "formula": "\\dfrac{\\exists x\\,(A(x) \\land B(x)) \\quad \\dfrac{\\dfrac{\\dfrac{\\forall x\\,(B(x) \\to C(x,b))}{B(a) \\to C(a,b)}\\;{\\scriptstyle \\forall\\mathrm{Elim}} \\quad \\dfrac{[A(a) \\land B(a)]^{1}}{B(a)}\\;{\\scriptstyle \\land\\mathrm{Elim}}}{C(a,b)}\\;{\\scriptstyle \\to\\mathrm{Elim}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle \\exists\\mathrm{Intro}}}{\\exists x\\,C(x,b)}\\;{\\scriptstyle 1\\;\\exists\\mathrm{Elim}}"
+      }
+    ]
+  }
+}

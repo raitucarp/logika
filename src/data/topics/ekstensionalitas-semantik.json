@@ -1,0 +1,1484 @@
+{
+  "sectionId": "fol-sem-ext",
+  "slug": "ekstensionalitas-semantik",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "semantik-orde-pertama",
+  "title": "Cat Kuning yang Tak Ikut Bicara",
+  "originalTitle": "Extensionality",
+  "texPath": "content/first-order-logic/syntax-and-semantics/extensionality.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/syntax-and-semantics/extensionality.tex",
+  "concepts": [
+    {
+      "id": "es-recall-struct",
+      "kind": "Penjelasan",
+      "label": "Bekal dari Bagian Sebelumnya",
+      "formula": "\\mathfrak{M} = \\langle |\\mathfrak{M}|,\\; c^{\\mathfrak{M}},\\; R^{\\mathfrak{M}},\\; f^{\\mathfrak{M}} \\rangle, \\qquad s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|",
+      "summary": "Sebuah struktur $\\mathfrak{M}$ memberi domain $|\\mathfrak{M}|$ yang tak kosong, lalu memberi arti kepada setiap simbol non-logis: konstanta $c$ menunjuk anggota $c^{\\mathfrak{M}}$, simbol relasi $R$ menjadi relasi $R^{\\mathfrak{M}}$, simbol fungsi $f$ menjadi fungsi $f^{\\mathfrak{M}}$. Penugasan variabel $s$ memberi setiap variabel satu anggota domain. Dari keduanya kita menghitung nilai term $\\mathrm{Val}^{\\mathfrak{M}}_s(t)$ dan menentukan apakah $\\mathfrak{M} \\vDash \\varphi\\,[s]$, yaitu apakah formula $\\varphi$ terpenuhi di $\\mathfrak{M}$ relatif terhadap $s$.",
+      "connectionNote": "Di Jodipan, domainnya tujuh rumah di satu lorong tangga, dan sebuah rancangan warna memberi arti kepada kata biru, kuning, rumah Bu RT, dan rumah di bawahnya."
+    },
+    {
+      "id": "es-recall-variant",
+      "kind": "Penjelasan",
+      "label": "Penugasan yang Digeser di Satu Variabel",
+      "formula": "s[m/x](y) = \\begin{cases} m & \\text{bila } y \\equiv x \\\\ s(y) & \\text{selainnya} \\end{cases} \\qquad \\mathfrak{M} \\vDash \\forall x\\, \\psi\\,[s] \\iff \\mathfrak{M} \\vDash \\psi\\,[s[m/x]] \\text{ untuk setiap } m \\in |\\mathfrak{M}|",
+      "summary": "Penugasan $s[m/x]$ sama dengan $s$ kecuali di $x$, yang kini diberi anggota $m$. Klausa kuantor memakai penugasan ini: $\\forall x\\, \\psi$ terpenuhi relatif terhadap $s$ bila $\\psi$ terpenuhi relatif terhadap $s[m/x]$ untuk setiap $m$ di domain, dan $\\exists x\\, \\psi$ bila untuk paling sedikit satu $m$. Penugasan bergeser inilah yang kelak menjadi jembatan antara mengganti variabel dengan term dan menitipkan nilai kepada variabel.",
+      "connectionNote": "Satu anak berpindah berdiri ke rumah lain, sedangkan anak-anak yang lain tetap di tempatnya."
+    },
+    {
+      "id": "es-idea",
+      "kind": "Penjelasan",
+      "label": "Gagasan Ekstensionalitas",
+      "formula": "\\mathfrak{M} \\vDash \\varphi\\,[s] \\text{ hanya bergantung pada } |\\mathfrak{M}| \\text{ dan arti simbol yang muncul di } \\varphi",
+      "summary": "Ekstensionalitas, kadang disebut relevansi, berkata: satu-satunya hal yang ikut menentukan apakah $\\varphi$ terpenuhi di $\\mathfrak{M}$ relatif terhadap $s$ adalah domain dan arti yang diberikan $\\mathfrak{M}$ dan $s$ kepada unsur bahasa yang benar-benar muncul di $\\varphi$. Simbol yang tidak disebut $\\varphi$ tidak ikut bicara. Pernyataan resminya meminta domain yang persis sama.",
+      "connectionNote": "Kalimat di papan kampung hanya menyebut biru, maka cat kuning di rancangan mana pun tak bisa mengubah benar-salahnya."
+    },
+    {
+      "id": "es-ex-plans",
+      "kind": "Contoh",
+      "label": "Dua Rancangan untuk Lorong Tangga",
+      "formula": "|\\mathfrak{M}_1| = |\\mathfrak{M}_2| = \\{1, \\dots, 7\\},\\; c^{\\mathfrak{M}_i} = 3,\\; B^{\\mathfrak{M}_i} = \\{2, 4, 5\\},\\; K^{\\mathfrak{M}_1} = \\{1, 3, 6\\},\\; K^{\\mathfrak{M}_2} = \\{7\\}",
+      "summary": "Bahasa $\\mathcal{L} = \\{c, f, B, K\\}$: konstanta $c$ (rumah Bu RT), simbol fungsi satu tempat $f$ (rumah tepat di bawahnya), predikat satu tempat $B$ (biru) dan $K$ (kuning). Dua struktur punya domain $\\{1, \\dots, 7\\}$, $c$ menunjuk $3$, dan $f(n) = n + 1$ untuk $n < 7$ serta $f(7) = 7$. Keduanya sepakat $B = \\{2, 4, 5\\}$, tetapi berbeda di $K$: $\\{1, 3, 6\\}$ pada $\\mathfrak{M}_1$ dan $\\{7\\}$ pada $\\mathfrak{M}_2$.",
+      "connectionNote": "Rancangan Siang mengikuti cat yang ada di dinding; Rancangan Bulan menyulap kuning menjadi ungu dan menaruh bulan kuning di rumah tepi sungai."
+    },
+    {
+      "id": "es-prop-ext",
+      "kind": "Proposisi",
+      "label": "Proposisi Ekstensionalitas",
+      "formula": "|\\mathfrak{M}_1| = |\\mathfrak{M}_2|,\\; c^{\\mathfrak{M}_1} = c^{\\mathfrak{M}_2},\\; R^{\\mathfrak{M}_1} = R^{\\mathfrak{M}_2},\\; f^{\\mathfrak{M}_1} = f^{\\mathfrak{M}_2} \\text{ untuk simbol di } \\varphi \\;\\Longrightarrow\\; \\bigl(\\mathfrak{M}_1 \\vDash \\varphi\\,[s] \\iff \\mathfrak{M}_2 \\vDash \\varphi\\,[s]\\bigr)",
+      "summary": "Misalkan $\\varphi$ formula, $\\mathfrak{M}_1$ dan $\\mathfrak{M}_2$ struktur dengan $|\\mathfrak{M}_1| = |\\mathfrak{M}_2|$, dan $s$ penugasan variabel pada domain bersama itu. Bila $c^{\\mathfrak{M}_1} = c^{\\mathfrak{M}_2}$, $R^{\\mathfrak{M}_1} = R^{\\mathfrak{M}_2}$, dan $f^{\\mathfrak{M}_1} = f^{\\mathfrak{M}_2}$ untuk setiap konstanta $c$, simbol relasi $R$, dan simbol fungsi $f$ yang muncul di $\\varphi$, maka $\\mathfrak{M}_1 \\vDash \\varphi\\,[s]$ bila dan hanya bila $\\mathfrak{M}_2 \\vDash \\varphi\\,[s]$.",
+      "connectionNote": "Dua rancangan yang sama-sama menjaga biru, rumah Bu RT, dan urutan rumah pasti sepakat tentang setiap kalimat yang hanya memakai ketiganya."
+    },
+    {
+      "id": "es-proof-terms",
+      "kind": "Penjelasan",
+      "label": "Langkah Pertama: Nilai Term Tak Berubah",
+      "formula": "\\mathrm{Val}^{\\mathfrak{M}_1}_s(t) = \\mathrm{Val}^{\\mathfrak{M}_2}_s(t)",
+      "summary": "Bukti naskah dimulai dengan induksi pada term: untuk setiap term $t$ yang konstanta dan simbol fungsinya disepakati kedua struktur, nilainya sama. Konstanta: $c^{\\mathfrak{M}_1} = c^{\\mathfrak{M}_2}$. Variabel: keduanya memakai $s(x)$ yang sama. Term $f(t_1, \\dots, t_n)$: hipotesis induksi menyamakan nilai $t_i$, dan $f^{\\mathfrak{M}_1} = f^{\\mathfrak{M}_2}$ menyamakan hasilnya.",
+      "connectionNote": "Rumah di bawah dari rumah di bawah rumah Bu RT tetap rumah nomor 5, rancangan mana pun yang dinyalakan."
+    },
+    {
+      "id": "es-proof-formulas",
+      "kind": "Penjelasan",
+      "label": "Langkah Kedua: Induksi pada Formula",
+      "formula": "\\mathfrak{M}_1 \\vDash \\forall x\\, \\psi\\,[s] \\iff \\text{untuk setiap } m \\in |\\mathfrak{M}_1| = |\\mathfrak{M}_2|,\\; \\mathfrak{M}_2 \\vDash \\psi\\,[s[m/x]] \\iff \\mathfrak{M}_2 \\vDash \\forall x\\, \\psi\\,[s]",
+      "summary": "Proposisi lalu dibuktikan dengan induksi pada $\\varphi$, untuk semua penugasan sekaligus. Kasus atom memakai langkah pertama. Kasus penghubung langsung dari hipotesis induksi, karena simbol subformula termuat dalam simbol $\\varphi$. Kasus kuantor memerlukan domain yang sama: $m$ berjalan di domain yang sama, dan $s[m/x]$ adalah penugasan yang sah untuk kedua struktur.",
+      "connectionNote": "Kata semua dan ada menjelajahi rumah-rumah yang sama di kedua rancangan, karena lorongnya tetap tujuh rumah."
+    },
+    {
+      "id": "es-ex-domain",
+      "kind": "Contoh",
+      "label": "Bila Domainnya Berbeda",
+      "formula": "\\mathfrak{M}_1 \\vDash \\exists x\\, \\exists y\\, (x \\neq y), \\qquad \\mathfrak{M}_0 \\nvDash \\exists x\\, \\exists y\\, (x \\neq y) \\quad (|\\mathfrak{M}_0| = \\{1\\})",
+      "summary": "Kalimat $\\exists x\\, \\exists y\\, (x \\neq y)$ tidak memuat satu pun simbol non-logis, jadi syarat kesepakatan simbol terpenuhi begitu saja. Tetapi ia benar di $\\mathfrak{M}_1$ yang berdomain tujuh rumah dan salah di struktur $\\mathfrak{M}_0$ yang berdomain satu rumah. Syarat domain yang sama tidak bisa dibuang. Contoh ini tambahan kita sendiri, bukan isi naskah.",
+      "connectionNote": "Maket kardus berisi satu rumah tidak bisa dipakai untuk menguji kalimat tentang lorong tujuh rumah."
+    },
+    {
+      "id": "es-cor-sentence",
+      "kind": "Proposisi",
+      "label": "Akibat: Ekstensionalitas untuk Kalimat",
+      "formula": "\\varphi \\text{ kalimat} \\;\\Longrightarrow\\; \\bigl(\\mathfrak{M}_1 \\vDash \\varphi \\iff \\mathfrak{M}_2 \\vDash \\varphi\\bigr)",
+      "summary": "Bila $\\varphi$ kalimat dan $\\mathfrak{M}_1$, $\\mathfrak{M}_2$ seperti dalam proposisi, maka $\\mathfrak{M}_1 \\vDash \\varphi$ bila dan hanya bila $\\mathfrak{M}_2 \\vDash \\varphi$. Buktinya: kalimat tidak punya variabel bebas, jadi keterpenuhannya tidak bergantung pada penugasan (akibat di bagian Penugasan Variabel). Pilih sembarang $s$, lalu pakai proposisi.",
+      "connectionNote": "Kalimat di papan kampung tidak memakai anak penunjuk mana pun, jadi cukup ditanya: benar di rancangan ini atau tidak."
+    },
+    {
+      "id": "es-ex-board",
+      "kind": "Contoh",
+      "label": "Kalimat di Papan Kampung",
+      "formula": "\\mathfrak{M}_1 \\vDash B(f(c)) \\text{ dan } \\mathfrak{M}_2 \\vDash B(f(c)); \\qquad \\mathfrak{M}_1 \\vDash K(c) \\text{ tetapi } \\mathfrak{M}_2 \\nvDash K(c)",
+      "summary": "$B(f(c))$ hanya memuat $B$, $f$, dan $c$, yang disepakati kedua rancangan; nilainya sama: $f(3) = 4 \\in \\{2, 4, 5\\}$. Begitu pula $\\exists x\\,(B(x) \\land B(f(x)))$, dengan saksi $x = 4$. Sebaliknya $K(c)$ memuat $K$, tempat kedua rancangan berbeda, dan memang benar di $\\mathfrak{M}_1$ tetapi salah di $\\mathfrak{M}_2$.",
+      "connectionNote": "Papan bertuliskan rumah di bawah rumah Bu RT berwarna biru tetap jujur pada malam festival, apa pun rancangan yang dipilih."
+    },
+    {
+      "id": "es-two-relevances",
+      "kind": "Penjelasan",
+      "label": "Dua Wajah Relevansi",
+      "formula": "\\text{penugasan: hanya variabel bebas di } \\varphi \\qquad \\text{struktur: hanya simbol yang muncul di } \\varphi",
+      "summary": "Bagian Penugasan Variabel menunjukkan bahwa dari penugasan $s$, hanya nilai pada variabel bebas $\\varphi$ yang penting. Bagian ini menunjukkan sisi lainnya: dari struktur $\\mathfrak{M}$, hanya domain dan arti simbol yang muncul di $\\varphi$ yang penting. Bersama-sama, keduanya mengatakan bahwa keterpenuhan $\\varphi$ ditentukan oleh hal-hal yang memang disebut oleh $\\varphi$.",
+      "connectionNote": "Anak yang tidak disebut boleh berdiri di mana saja, dan cat yang tidak disebut boleh berwarna apa saja."
+    },
+    {
+      "id": "es-prop-terms",
+      "kind": "Proposisi",
+      "label": "Substitusi dan Nilai Term",
+      "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(t[t'/x]) = \\mathrm{Val}^{\\mathfrak{M}}_{s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]}(t)",
+      "summary": "Misalkan $\\mathfrak{M}$ struktur, $t$ dan $t'$ term, dan $s$ penugasan variabel. Maka nilai $t[t'/x]$ relatif terhadap $s$ sama dengan nilai $t$ relatif terhadap $s[m/x]$, dengan $m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')$. Menulis $t'$ di tempat $x$ sama saja dengan menitipkan nilai $t'$ kepada $x$.",
+      "connectionNote": "Menyebut rumah di bawah rumah Bu RT sama dengan menyuruh seorang anak berlari ke rumah 4 lalu menunjuknya."
+    },
+    {
+      "id": "es-proof-terms-subst",
+      "kind": "Penjelasan",
+      "label": "Bukti dengan Empat Kasus",
+      "formula": "t \\equiv c,\\quad t \\equiv y \\not\\equiv x,\\quad t \\equiv x,\\quad t \\equiv f(t_1, \\dots, t_n)",
+      "summary": "Induksi pada $t$. Bila $t$ konstanta $c$, substitusi tak mengubah apa pun dan nilainya $c^{\\mathfrak{M}}$ di kedua sisi. Bila $t$ variabel $y$ selain $x$, nilainya $s(y)$, sama dengan nilai $y$ di $s[m/x]$. Bila $t \\equiv x$, maka $t[t'/x] = t'$, dan nilai $x$ di $s[m/x]$ adalah $m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')$. Bila $t \\equiv f(t_1, \\dots, t_n)$, substitusi masuk ke setiap argumen dan hipotesis induksi menyelesaikannya.",
+      "connectionNote": "Empat kasus itu seperti empat macam petunjuk jalan: nama tetap, anak lain, anak yang dititipi, dan petunjuk bertingkat."
+    },
+    {
+      "id": "es-ex-terms",
+      "kind": "Contoh",
+      "label": "Dua Jalan ke Rumah Nomor 5",
+      "formula": "\\mathrm{Val}^{\\mathfrak{M}_1}_s(f(f(c))) = 5 = \\mathrm{Val}^{\\mathfrak{M}_1}_{s[4/x]}(f(x))",
+      "summary": "Ambil $t = f(x)$, $t' = f(c)$, dan $s$ yang memberi setiap variabel nilai $1$. Jalan pertama: ganti dulu, $t[t'/x] = f(f(c))$, nilainya $f(f(3)) = f(4) = 5$. Jalan kedua: hitung dulu $m = \\mathrm{Val}_s(f(c)) = 4$, lalu hitung $f(x)$ relatif terhadap $s[4/x]$: $f(4) = 5$. Dua jalan, satu rumah.",
+      "connectionNote": "Bayu boleh menyebut petunjuknya panjang-panjang atau berlari dulu ke rumah 4; tamunya tetap tiba di rumah 5."
+    },
+    {
+      "id": "es-prop-formulas",
+      "kind": "Proposisi",
+      "label": "Substitusi dan Keterpenuhan",
+      "formula": "\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi\\,[s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]]",
+      "summary": "Misalkan $\\mathfrak{M}$ struktur, $\\varphi$ formula, $t'$ term, dan $s$ penugasan variabel. Maka $\\varphi[t'/x]$ terpenuhi relatif terhadap $s$ bila dan hanya bila $\\varphi$ terpenuhi relatif terhadap $s[m/x]$ dengan $m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')$. Naskah menyerahkan buktinya sebagai latihan. Karena $\\varphi[t'/x]$ hanya didefinisikan bila $t'$ bebas untuk $x$ di $\\varphi$, syarat itu ikut terbawa.",
+      "connectionNote": "Bertanya apakah rumah di bawah rumah Bu RT punya tetangga biru sama dengan menitipkan rumah 4 kepada x lalu bertanya hal yang sama tentang x."
+    },
+    {
+      "id": "es-free-for",
+      "kind": "Penjelasan",
+      "label": "Syarat Bebas Untuk",
+      "formula": "t' \\text{ bebas untuk } x \\text{ di } \\varphi: \\text{ tak ada kemunculan bebas } x \\text{ di dalam cakupan kuantor yang mengikat variabel di } t'",
+      "summary": "Substitusi pada formula didefinisikan di bagian Substitusi hanya untuk term yang bebas untuk $x$: tidak ada kemunculan bebas $x$ yang berada dalam cakupan kuantor pengikat variabel di $t'$. Tanpa syarat ini, variabel di $t'$ bisa tertangkap kuantor dan arti formula berubah. Pada bukti, syarat inilah yang menjamin langkah kuantor berjalan.",
+      "connectionNote": "Bila nama anak yang dititipi sama dengan nama anak yang sedang disuruh berkeliling, petunjuknya jadi kacau."
+    },
+    {
+      "id": "es-ex-capture",
+      "kind": "Contoh",
+      "label": "Variabel yang Tertangkap",
+      "formula": "\\mathfrak{M}_1 \\nvDash \\exists y\\,(f(y) = x)\\,[s[1/x]] \\quad\\text{tetapi}\\quad \\mathfrak{M}_1 \\vDash \\exists y\\,(f(y) = y)\\,[s]",
+      "summary": "Formula $\\exists y\\,(f(y) = x)$ berkata x punya rumah tepat di atasnya. Term $y$ tidak bebas untuk $x$ di situ. Dengan $s(y) = 1$, jalan menitipkan memberi $s[1/x]$, dan rumah 1 tidak punya rumah di atasnya, jadi salah. Penggantian buta menghasilkan $\\exists y\\,(f(y) = y)$, yang benar karena $f(7) = 7$. Kedua jalan berbeda, dan itulah sebabnya syarat bebas untuk diperlukan. Contoh ini tambahan kita sendiri.",
+      "connectionNote": "Bayu mengganti nama anak dengan nama temannya yang sedang dipakai untuk permainan lain, dan petunjuknya berubah arti."
+    },
+    {
+      "id": "es-two-routes",
+      "kind": "Penjelasan",
+      "label": "Ganti Dulu atau Hitung Dulu",
+      "formula": "\\varphi[t'/x] \\text{ di } s \\quad\\equiv\\quad \\varphi \\text{ di } s[m/x], \\quad m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')",
+      "summary": "Inilah maksud kedua proposisi substitusi. Kita ingin tahu nilai $t[t'/x]$ atau apakah $\\varphi[t'/x]$ terpenuhi. Kita boleh mengganti dulu lalu menilai relatif terhadap $\\mathfrak{M}$ dan $s$, atau menghitung dulu nilai $m$ dari $t'$, menggeser penugasan menjadi $s[m/x]$, lalu menilai $t$ atau $\\varphi$. Kedua proposisi menjamin jawabannya sama, cara mana pun yang kita tempuh.",
+      "connectionNote": "Menyebut alamat lengkap atau langsung menunjuk rumahnya: tamu sampai di pintu yang sama."
+    },
+    {
+      "id": "es-prob-ext",
+      "kind": "Latihan",
+      "label": "Latihan: Bukti Ekstensionalitas Secara Rinci",
+      "formula": "\\text{induksi pada } t, \\text{ lalu induksi pada } \\varphi",
+      "summary": "Naskah meminta kita menjalankan bukti Proposisi Ekstensionalitas secara rinci: lebih dulu induksi pada term untuk menyamakan nilai, lalu induksi pada formula dengan kasus atom, setiap penghubung, dan kedua kuantor. Jawaban lengkapnya ada di bagian Pelajari Lebih Lanjut.",
+      "connectionNote": "Laras menulis bukti itu di buku tulisnya, satu kasus per anak tangga."
+    },
+    {
+      "id": "es-prob-formulas",
+      "kind": "Latihan",
+      "label": "Latihan: Buktikan Substitusi pada Formula",
+      "formula": "\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi\\,[s[m/x]]",
+      "summary": "Naskah meminta bukti proposisi substitusi untuk formula. Kuncinya induksi pada $\\varphi$ untuk semua penugasan sekaligus. Kasus atom memakai proposisi untuk term. Kasus kuantor $\\forall y$ terbagi: $y \\equiv x$, $x$ tidak bebas di badan kuantor, atau $x$ bebas sehingga $y$ tidak muncul di $t'$. Jawaban yang kita susun sendiri ada di bagian Pelajari Lebih Lanjut.",
+      "connectionNote": "Kasus tersulit adalah ketika dua anak berpindah sekaligus; urutan perpindahannya ternyata tidak penting."
+    },
+    {
+      "id": "es-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Dari Semua ke Satu Contoh",
+      "formula": "\\forall x\\, \\varphi(x) \\vDash \\varphi(t)",
+      "summary": "Bagian berikutnya, Gagasan Semantik, memakai proposisi substitusi untuk membuktikan bahwa dari $\\forall x\\, \\varphi(x)$ ikut $\\varphi(t)$, dan dari $\\varphi(t)$ ikut $\\exists x\\, \\varphi(x)$. Ekstensionalitas akan terus dipakai diam-diam setiap kali kita mengubah arti simbol yang tak muncul di kalimat yang sedang dibahas.",
+      "connectionNote": "Bila semua rumah di lorong tangga punya pot bunga, rumah di bawah rumah Bu RT pasti punya pot bunga."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 16 · Topik 06",
+    "headline": "Yang Tak Disebut Tak Ikut Menentukan",
+    "subheadline": "Di Kampung Warna-Warni Jodipan, Malang, rumah-rumah bercat cerah menempel di tebing Sungai Brantas, dan malam ini dua rancangan cahaya bersaing untuk mewarnai satu lorong tangga. Keduanya menjaga biru tetap biru, tetapi berbeda soal kuning. Di topik ini kamu belajar memastikan kapan dua struktur pasti sepakat tentang sebuah formula, hanya dengan memeriksa domain dan simbol yang benar-benar disebut formula itu, lalu menghitung nilai sebuah substitusi dengan dua jalan yang selalu bertemu: mengganti dulu, atau menitipkan nilainya dulu kepada variabel.",
+    "heroImage": "/images/ekstensionalitas-semantik/hero.webp",
+    "takeaways": [
+      {
+        "title": "Hanya yang disebut yang menentukan",
+        "detail": "Apakah $\\mathfrak{M} \\vDash \\varphi\\,[s]$ hanya bergantung pada domain $|\\mathfrak{M}|$ dan arti simbol yang muncul di $\\varphi$. Simbol yang tidak disebut boleh diberi arti apa saja tanpa mengubah jawabannya."
+      },
+      {
+        "title": "Membandingkan dua struktur",
+        "detail": "Bila $|\\mathfrak{M}_1| = |\\mathfrak{M}_2|$ dan keduanya memberi arti yang sama kepada setiap konstanta, simbol relasi, dan simbol fungsi di $\\varphi$, maka $\\mathfrak{M}_1 \\vDash \\varphi\\,[s]$ tepat bila $\\mathfrak{M}_2 \\vDash \\varphi\\,[s]$."
+      },
+      {
+        "title": "Domain tidak boleh berbeda",
+        "detail": "Kalimat $\\exists x\\, \\exists y\\, (x \\neq y)$ tak memuat simbol non-logis, tetapi benar di domain tujuh anggota dan salah di domain satu anggota. Kesepakatan simbol saja tidak cukup."
+      },
+      {
+        "title": "Untuk kalimat, penugasan tak perlu disebut",
+        "detail": "Bila $\\varphi$ kalimat, ekstensionalitas langsung berbunyi $\\mathfrak{M}_1 \\vDash \\varphi$ tepat bila $\\mathfrak{M}_2 \\vDash \\varphi$."
+      },
+      {
+        "title": "Ganti dulu sama dengan titip dulu",
+        "detail": "$\\mathrm{Val}^{\\mathfrak{M}}_s(t[t'/x]) = \\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(t)$ dan $\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s]$ tepat bila $\\mathfrak{M} \\vDash \\varphi\\,[s[m/x]]$, dengan $m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')$."
+      },
+      {
+        "title": "Awas variabel yang tertangkap",
+        "detail": "Proposisi substitusi untuk formula hanya berlaku bila $t'$ bebas untuk $x$ di $\\varphi$. Mengganti $x$ dengan $y$ di dalam $\\exists y\\,(f(y) = x)$ mengubah arti formulanya."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Resep yang Tak Menyebut Garam",
+      "body": "Seorang ibu menitipkan resep kepada dua tetangganya untuk dicoba di dapur masing-masing. Resepnya hanya menyebut tiga bahan: tepung, gula, dan telur. Dapur tetangga pertama penuh garam laut kasar. Dapur tetangga kedua sama sekali tidak menyimpan garam. Apakah kuenya akan berbeda? Selama tepung, gula, dan telurnya sama, dan oven keduanya sama, tidak. Resep itu tidak menyebut garam, jadi garam tidak bisa ikut menentukan hasilnya.\nKita jarang memikirkan hal sesederhana ini, padahal kita terus mengandalkannya. Ketika memeriksa apakah sebuah kalimat benar di suatu dunia, kita tidak menelusuri seluruh isi dunia itu. Kita hanya memeriksa hal-hal yang disebut kalimatnya.\nLogika orde pertama membuktikan kebiasaan itu dengan cermat dan memberinya nama: ekstensionalitas. Ia juga membuktikan saudaranya, yaitu bahwa menyebut sesuatu dengan nama panjangnya sama saja dengan menunjuk langsung barangnya. Dua hal yang tampak remeh ini akan menjadi alat kerja yang dipakai diam-diam di hampir setiap bukti tentang semantik."
+    },
+    "quickDemo": {
+      "swapLabel": "Nyalakan: Rancangan Siang ↔ Rancangan Bulan",
+      "initialTex": "\\mathfrak{M}_1:\\; K = \\{1, 3, 6\\} \\qquad B(f(c)) \\mapsto \\text{benar} \\qquad K(c) \\mapsto \\text{benar}",
+      "swappedTex": "\\mathfrak{M}_2:\\; K = \\{7\\} \\qquad B(f(c)) \\mapsto \\text{benar (tak memuat } K) \\qquad K(c) \\mapsto \\text{salah}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kampung di Tebing Brantas",
+        "title": "Tujuh Rumah di Satu Lorong Tangga",
+        "analogy": "Dari jembatan kaca yang melintang di atas Sungai Brantas, Kampung Warna-Warni Jodipan tampak seperti kotak cat yang tumpah di tebing. Rumah-rumah kecil bertumpuk dari bibir jalan sampai ke tepi air, dindingnya biru, kuning, merah jambu, hijau, dengan mural di setiap sudut dan payung warna-warni tergantung di atas lorong. Sesekali kereta melintas di jembatan rel, dan seluruh kampung bergetar pelan. Laras, siswi kelas dua belas, tinggal di rumah nomor 5 di sebuah lorong tangga yang menurun curam ke sungai. Lorong itu hanya punya tujuh rumah: nomor 1 di atas, warung kopi kakeknya, Mbah Kasan, sampai nomor 7 di tepi air. Malam Minggu nanti kampung berulang tahun, dan seorang mahasiswa desain akan melukis lorong itu dengan cahaya.",
+        "explanation": "Topik ini adalah bagian keenam bab Semantik Orde Pertama.\nBagian-bagian sebelumnya membangun mesin semantik. Sebuah struktur $\\mathfrak{M}$ memberi domain dan arti bagi simbol-simbol bahasa. Sebuah penugasan variabel $s$ memberi setiap variabel satu anggota domain. Dari keduanya kita menghitung nilai term dan menentukan apakah sebuah formula terpenuhi, $\\mathfrak{M} \\vDash \\varphi\\,[s]$.\nBagian ini menjawab pertanyaan tentang mesin itu sendiri: bagian mana saja dari $\\mathfrak{M}$ dan $s$ yang sungguh ikut menentukan jawabannya? Jawabannya ada dua. Pertama, ekstensionalitas: hanya domain dan arti simbol yang muncul di $\\varphi$. Kedua, dua proposisi substitusi: mengganti variabel dengan term memberi hasil yang sama dengan menitipkan nilai term itu kepada variabelnya.\nIni hal baru dibanding logika proposisional. Di sana, sebuah valuasi hanya memberi nilai benar-salah kepada variabel proposisi. Di sini, sebuah struktur memberi arti kepada konstanta, relasi, dan fungsi di atas sebuah domain, sehingga ada lebih banyak hal yang bisa berbeda di antara dua struktur.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi\\,[s] \\quad \\text{bergantung pada apa saja?}",
+        "formulaCaption": "Pertanyaan pokok bagian ini: dari seluruh isi struktur dan penugasan, bagian mana yang benar-benar dipakai.",
+        "image": "/images/ekstensionalitas-semantik/hero.webp",
+        "imageCaption": "Kampung Warna-Warni Jodipan dari jembatan kaca: rumah-rumah bercat cerah di tebing Brantas, satu lorong tangga yang menurun ke sungai, dan kereta yang melintas di atas."
+      },
+      {
+        "id": "sec-recall",
+        "badge": "Bekal · Struktur, Term, dan Penugasan",
+        "title": "Apa yang Dibawa Sebuah Rancangan",
+        "analogy": "Mas Rendra, mahasiswa desain dari sebuah kampus di Malang, memasang dua proyektor di pagar jembatan. Di laptopnya ada berkas rancangan. Setiap berkas menjawab pertanyaan yang sama: dinding mana diterangi warna apa. “Proyektor ini tidak tahu apa-apa soal kampung,” katanya kepada Laras. “Ia hanya tahu daftar. Rumah ini biru, rumah itu kuning, rumah Bu RT yang ini, rumah di bawahnya yang itu.” Laras mengangguk. Buku semantik di pangkuannya menyebut daftar semacam itu sebuah struktur.",
+        "explanation": "Sebuah struktur $\\mathfrak{M}$ untuk bahasa $\\mathcal{L}$ terdiri dari:\n1. domain $|\\mathfrak{M}|$, himpunan tak kosong;\n2. untuk setiap konstanta $c$, anggota $c^{\\mathfrak{M}} \\in |\\mathfrak{M}|$;\n3. untuk setiap simbol relasi $n$ tempat $R$, relasi $R^{\\mathfrak{M}} \\subseteq |\\mathfrak{M}|^n$;\n4. untuk setiap simbol fungsi $n$ tempat $f$, fungsi $f^{\\mathfrak{M}} \\colon |\\mathfrak{M}|^n \\to |\\mathfrak{M}|$.\nPenugasan variabel $s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|$ memberi setiap variabel satu anggota domain. Nilai term dihitung dari dalam ke luar: $\\mathrm{Val}^{\\mathfrak{M}}_s(c) = c^{\\mathfrak{M}}$, $\\mathrm{Val}^{\\mathfrak{M}}_s(x) = s(x)$, dan $\\mathrm{Val}^{\\mathfrak{M}}_s(f(t_1, \\dots, t_n)) = f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n))$.\nKeterpenuhan $\\mathfrak{M} \\vDash \\varphi\\,[s]$ didefinisikan per bentuk formula: atom $R(t_1, \\dots, t_n)$ terpenuhi bila tupel nilai argumennya ada di $R^{\\mathfrak{M}}$, identitas $t_1 = t_2$ bila kedua nilainya sama, $\\bot$ tak pernah dan $\\top$ selalu, penghubung mengikuti tabel kebenarannya, dan kuantor memakai penugasan $s[m/x]$, yang sama dengan $s$ kecuali memberi $x$ nilai $m$.",
+        "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(f(t_1, \\dots, t_n)) = f^{\\mathfrak{M}}\\bigl(\\mathrm{Val}^{\\mathfrak{M}}_s(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n)\\bigr)",
+        "formulaCaption": "Nilai term dihitung dari dalam ke luar, memakai arti simbol fungsi yang diberikan struktur."
+      },
+      {
+        "id": "sec-question",
+        "badge": "Gagasan · Apa Saja yang Ikut Menentukan?",
+        "title": "Cat yang Tak Ikut Bicara",
+        "analogy": "Bu Ratmi, ketua RT, naik ke jembatan dengan setumpuk kartu di tangan. Anak-anak lorong tangga membuat papan teka-teki untuk pengunjung, dan kartu itu kunci jawabannya. “Kalau malam nanti warnanya diganti cahaya, kartu ini masih benar atau tidak?” tanyanya. “Saya tidak mau mencetak ulang semuanya.” Mbah Kasan, yang sudah empat puluh tahun melukis papan reklame bioskop sebelum membuka warung, menjawab sambil menyeruput kopi. “Bu, cat yang tidak disebut tidak ikut bicara.”",
+        "explanation": "Naskah merumuskan gagasan ekstensionalitas, yang kadang disebut relevansi, kira-kira begini. Satu-satunya hal yang ikut menentukan apakah formula $\\varphi$ terpenuhi di struktur $\\mathfrak{M}$ relatif terhadap penugasan $s$ adalah domain, serta arti yang diberikan $\\mathfrak{M}$ dan $s$ kepada unsur-unsur bahasa yang benar-benar muncul di $\\varphi$.\nAkibat langsungnya: bila dua struktur $\\mathfrak{M}$ dan $\\mathfrak{M}'$ sepakat tentang semua unsur bahasa yang muncul di sebuah kalimat $\\varphi$, dan domain keduanya sama, maka $\\mathfrak{M}$ dan $\\mathfrak{M}'$ juga harus sepakat apakah $\\varphi$ benar.\nPerhatikan dua hal. Pertama, domain ikut disebut, dan pernyataan resmi di bawah meminta domain yang persis sama. Kedua, unsur bahasa di sini mencakup konstanta, simbol relasi, simbol fungsi, dan, lewat penugasan, variabel bebas. Simbol logis seperti penghubung, kuantor, dan identitas tidak perlu disepakati, karena artinya sudah tetap di semua struktur.",
+        "formula": "\\text{yang menentukan } \\mathfrak{M} \\vDash \\varphi\\,[s]: \\quad |\\mathfrak{M}|, \\;\\; \\text{arti simbol yang muncul di } \\varphi",
+        "formulaCaption": "Simbol yang tidak muncul di formula tidak ikut menentukan apakah formula itu terpenuhi."
+      },
+      {
+        "id": "sec-plans",
+        "badge": "Contoh · Dua Rancangan Warna",
+        "title": "Rancangan Siang dan Rancangan Bulan",
+        "analogy": "Mas Rendra membuka dua berkas. Rancangan Siang menyalin cat yang memang ada di dinding: rumah 1, 3, dan 6 kuning; rumah 2, 4, dan 5 biru; rumah 7 merah jambu. Rancangan Bulan lebih berani. Semua dinding kuning diterangi ungu, dan di rumah 7, tepat di tepi sungai, ia menaruh bulan purnama kuning raksasa. “Biru tidak saya sentuh,” katanya. “Bu Ratmi sudah pesan dari awal: biru itu warna Brantas, jangan diganti.” Laras menyalin kedua daftar itu ke buku tulisnya, berdampingan.",
+        "explanation": "Mari kita jadikan kedua rancangan itu struktur. Bahasanya $\\mathcal{L} = \\{c, f, B, K\\}$:\n1. konstanta $c$, dibaca rumah Bu RT;\n2. simbol fungsi satu tempat $f$, dibaca rumah tepat di bawah;\n3. predikat satu tempat $B$, dibaca biru, dan $K$, dibaca kuning.\nStruktur $\\mathfrak{M}_1$ (Rancangan Siang) dan $\\mathfrak{M}_2$ (Rancangan Bulan) sama-sama punya domain $\\{1, 2, 3, 4, 5, 6, 7\\}$, nomor rumah dari atas ke bawah. Keduanya memberi $c^{\\mathfrak{M}_1} = c^{\\mathfrak{M}_2} = 3$ dan fungsi yang sama: $f(n) = n + 1$ untuk $n < 7$, sedangkan $f(7) = 7$, karena rumah tepi sungai tidak punya rumah di bawahnya dan kita sepakat menunjuk dirinya sendiri. Fungsi dalam struktur harus terdefinisi untuk setiap anggota domain, jadi kesepakatan seperti ini memang diperlukan.\nKeduanya juga sepakat $B^{\\mathfrak{M}_1} = B^{\\mathfrak{M}_2} = \\{2, 4, 5\\}$. Perbedaannya hanya di $K$: $K^{\\mathfrak{M}_1} = \\{1, 3, 6\\}$, sedangkan $K^{\\mathfrak{M}_2} = \\{7\\}$. Contoh berjalan ini kita pakai di seluruh topik.",
+        "formula": "\\mathfrak{M}_1, \\mathfrak{M}_2: \\; c \\mapsto 3,\\;\\; f(n) = \\min(n + 1, 7),\\;\\; B = \\{2, 4, 5\\}; \\qquad K^{\\mathfrak{M}_1} = \\{1, 3, 6\\} \\neq \\{7\\} = K^{\\mathfrak{M}_2}",
+        "formulaCaption": "Dua struktur dengan domain sama yang hanya berbeda pada arti predikat kuning.",
+        "image": "/images/ekstensionalitas-semantik/section-rancangan.webp",
+        "imageCaption": "Dua proyektor di pagar jembatan menerangi lorong tangga yang sama: dinding biru tetap biru di kedua rancangan, sedangkan dinding kuning berubah menjadi ungu dan bulan kuning muncul di rumah tepi sungai."
+      },
+      {
+        "id": "sec-prop",
+        "badge": "Proposisi · Ekstensionalitas",
+        "title": "Sepakat di Yang Disebut, Sepakat di Jawabannya",
+        "analogy": "Laras membaca keras-keras dari bukunya, dan Bayu, adiknya yang berumur sembilan tahun, menirukan dengan suara berat seperti pembaca berita. “Bila dua struktur punya domain yang sama dan memberi arti yang sama kepada setiap simbol yang muncul di formula, maka keduanya sepakat apakah formula itu terpenuhi.” Bayu berhenti. “Mbak, itu kan sama dengan yang Mbah bilang tadi.” Laras tertawa. “Oyi. Bedanya, Mbah tidak membuktikannya.”",
+        "explanation": "Proposisi (Ekstensionalitas). Misalkan $\\varphi$ formula, $\\mathfrak{M}_1$ dan $\\mathfrak{M}_2$ struktur dengan $|\\mathfrak{M}_1| = |\\mathfrak{M}_2|$, dan $s$ penugasan variabel pada $|\\mathfrak{M}_1| = |\\mathfrak{M}_2|$. Bila $c^{\\mathfrak{M}_1} = c^{\\mathfrak{M}_2}$, $R^{\\mathfrak{M}_1} = R^{\\mathfrak{M}_2}$, dan $f^{\\mathfrak{M}_1} = f^{\\mathfrak{M}_2}$ untuk setiap konstanta $c$, simbol relasi $R$, dan simbol fungsi $f$ yang muncul di $\\varphi$, maka $\\mathfrak{M}_1 \\vDash \\varphi\\,[s]$ bila dan hanya bila $\\mathfrak{M}_2 \\vDash \\varphi\\,[s]$.\nTiga hal patut dicatat. Penugasannya satu dan sama, $s$, karena domainnya sama; jadi $s$ sah untuk kedua struktur. Kesepakatan hanya diminta untuk simbol yang muncul di $\\varphi$; di luar itu kedua struktur boleh berbeda sesukanya. Dan kesepakatannya berupa kesamaan objek: $R^{\\mathfrak{M}_1}$ dan $R^{\\mathfrak{M}_2}$ harus himpunan tupel yang sama persis, bukan sekadar mirip.\nDalam contoh berjalan, setiap formula yang simbol non-logisnya hanya di antara $c$, $f$, dan $B$ pasti mendapat jawaban yang sama di $\\mathfrak{M}_1$ dan $\\mathfrak{M}_2$.",
+        "formula": "\\bigl(|\\mathfrak{M}_1| = |\\mathfrak{M}_2| \\;\\text{dan}\\; \\mathfrak{M}_1, \\mathfrak{M}_2 \\text{ sepakat pada simbol di } \\varphi\\bigr) \\Longrightarrow \\bigl(\\mathfrak{M}_1 \\vDash \\varphi\\,[s] \\iff \\mathfrak{M}_2 \\vDash \\varphi\\,[s]\\bigr)",
+        "formulaCaption": "Proposisi Ekstensionalitas: domain sama dan kesepakatan pada simbol yang muncul sudah cukup."
+      },
+      {
+        "id": "sec-terms",
+        "badge": "Bukti · Langkah Pertama, Nilai Term",
+        "title": "Rumah yang Ditunjuk Tetap Sama",
+        "analogy": "Bayu menguji kedua rancangan dengan caranya sendiri. Ia berdiri di depan rumah Bu RT, lalu turun satu rumah, lalu turun satu lagi. “Rancangan Siang: rumah lima. Rancangan Bulan: rumah lima juga!” teriaknya dari bawah. Tentu saja. Kedua rancangan sepakat siapa rumah Bu RT dan sepakat rumah mana di bawah rumah mana. Warna yang berubah tidak menggeser satu rumah pun.",
+        "explanation": "Bukti naskah dimulai dengan klaim tentang term: nilai sebuah term sama di kedua struktur, $\\mathrm{Val}^{\\mathfrak{M}_1}_s(t) = \\mathrm{Val}^{\\mathfrak{M}_2}_s(t)$. Klaim ini berlaku untuk term yang konstanta dan simbol fungsinya disepakati kedua struktur, dan itulah semua term yang muncul di $\\varphi$. Buktinya induksi pada $t$.\n1. $t \\equiv c$. Maka $\\mathrm{Val}^{\\mathfrak{M}_1}_s(c) = c^{\\mathfrak{M}_1} = c^{\\mathfrak{M}_2} = \\mathrm{Val}^{\\mathfrak{M}_2}_s(c)$.\n2. $t \\equiv x$. Maka kedua nilai sama dengan $s(x)$. Di sinilah penugasan yang sama dipakai.\n3. $t \\equiv f(t_1, \\dots, t_n)$. Hipotesis induksi memberi $\\mathrm{Val}^{\\mathfrak{M}_1}_s(t_i) = \\mathrm{Val}^{\\mathfrak{M}_2}_s(t_i)$ untuk setiap $i$. Karena $f^{\\mathfrak{M}_1} = f^{\\mathfrak{M}_2}$, hasil penerapannya pada argumen yang sama juga sama.\nDalam contoh berjalan: $\\mathrm{Val}^{\\mathfrak{M}_1}_s(f(f(c))) = f(f(3)) = f(4) = 5$, dan perhitungan yang persis sama berlaku di $\\mathfrak{M}_2$.",
+        "formula": "\\mathrm{Val}^{\\mathfrak{M}_1}_s(f(t_1, \\dots, t_n)) = f^{\\mathfrak{M}_1}(\\dots, \\mathrm{Val}^{\\mathfrak{M}_1}_s(t_i), \\dots) = f^{\\mathfrak{M}_2}(\\dots, \\mathrm{Val}^{\\mathfrak{M}_2}_s(t_i), \\dots) = \\mathrm{Val}^{\\mathfrak{M}_2}_s(f(t_1, \\dots, t_n))",
+        "formulaCaption": "Langkah induksi untuk term: hipotesis induksi menyamakan argumen, kesepakatan pada f menyamakan hasilnya."
+      },
+      {
+        "id": "sec-atomic",
+        "badge": "Bukti · Kasus Atom",
+        "title": "Satu Dinding, Satu Warna",
+        "analogy": "Laras menunjuk rumah 4 dari jembatan. Di kedua rancangan, dindingnya biru. “Kalau pertanyaannya hanya apakah rumah di bawah rumah Bu RT biru,” katanya, “kita cukup tahu dua hal. Rumah mana yang ditunjuk, dan apakah rumah itu ada di daftar biru. Dua-duanya sama di kedua berkas.” Mbah Kasan mengangguk dari balik gerobak kopinya. Ia tidak pernah membaca buku logika, tetapi ia tahu cara membaca daftar cat.",
+        "explanation": "Sekarang induksi pada formula $\\varphi$. Agar langkah kuantor nanti berjalan, kita buktikan pernyataannya untuk semua penugasan $s$ sekaligus. Kasus dasarnya formula atom.\n1. $\\varphi \\equiv R(t_1, \\dots, t_n)$. Maka $\\mathfrak{M}_1 \\vDash \\varphi\\,[s]$ bila dan hanya bila $\\langle \\mathrm{Val}^{\\mathfrak{M}_1}_s(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}_1}_s(t_n) \\rangle \\in R^{\\mathfrak{M}_1}$. Langkah pertama mengganti setiap nilai dengan nilai di $\\mathfrak{M}_2$, dan $R$ muncul di $\\varphi$ sehingga $R^{\\mathfrak{M}_1} = R^{\\mathfrak{M}_2}$. Jadi syarat itu sama dengan $\\langle \\mathrm{Val}^{\\mathfrak{M}_2}_s(t_1), \\dots \\rangle \\in R^{\\mathfrak{M}_2}$, yaitu $\\mathfrak{M}_2 \\vDash \\varphi\\,[s]$.\n2. $\\varphi \\equiv t_1 = t_2$. Syaratnya $\\mathrm{Val}^{\\mathfrak{M}_1}_s(t_1) = \\mathrm{Val}^{\\mathfrak{M}_1}_s(t_2)$, yang menurut langkah pertama sama dengan $\\mathrm{Val}^{\\mathfrak{M}_2}_s(t_1) = \\mathrm{Val}^{\\mathfrak{M}_2}_s(t_2)$. Identitas adalah simbol logis, artinya selalu kesamaan sungguhan, jadi tak perlu disepakati.\n3. $\\varphi \\equiv \\bot$ atau $\\varphi \\equiv \\top$, bila bahasanya memuat keduanya. $\\bot$ tak terpenuhi di struktur mana pun dan $\\top$ terpenuhi di mana pun.",
+        "formula": "\\mathfrak{M}_1 \\vDash B(f(c))\\,[s] \\iff f(3) = 4 \\in B^{\\mathfrak{M}_1} = B^{\\mathfrak{M}_2} \\iff \\mathfrak{M}_2 \\vDash B(f(c))\\,[s]",
+        "formulaCaption": "Kasus atom: nilai argumen sama, arti predikat sama, jadi jawabannya sama."
+      },
+      {
+        "id": "sec-connectives",
+        "badge": "Bukti · Kasus Penghubung",
+        "title": "Menyambung Jawaban yang Sudah Sama",
+        "analogy": "Pengunjung pertama sore itu, sepasang mahasiswa dari Surabaya, membaca papan teka-teki kedua: rumah Bu RT tidak biru, dan rumah di bawahnya biru. Mereka menebak benar. Bayu memeriksa kunci jawaban lalu berbisik kepada Laras, “Ini juga tidak usah dicetak ulang, kan, Mbak? Dua potongnya sudah sama di kedua rancangan.” Laras mengacungkan jempol. Kalau dua bagian kalimat sudah pasti sama jawabannya, sambungannya juga pasti sama.",
+        "explanation": "Untuk formula majemuk, kita misalkan pernyataannya sudah berlaku untuk setiap formula yang lebih sederhana daripada $\\varphi$, untuk semua penugasan. Setiap simbol yang muncul di subformula juga muncul di $\\varphi$, jadi kedua struktur sepakat pula pada simbol subformula, dan hipotesis induksi bisa dipakai.\n1. $\\varphi \\equiv \\lnot \\psi$. $\\mathfrak{M}_1 \\vDash \\varphi\\,[s]$ bila dan hanya bila $\\mathfrak{M}_1 \\nvDash \\psi\\,[s]$, bila dan hanya bila (hipotesis induksi) $\\mathfrak{M}_2 \\nvDash \\psi\\,[s]$, bila dan hanya bila $\\mathfrak{M}_2 \\vDash \\varphi\\,[s]$.\n2. $\\varphi \\equiv \\psi \\land \\chi$. Keduanya terpenuhi di $\\mathfrak{M}_1$ bila dan hanya bila keduanya terpenuhi di $\\mathfrak{M}_2$, menurut hipotesis induksi untuk $\\psi$ dan untuk $\\chi$.\n3. $\\varphi \\equiv \\psi \\lor \\chi$, $\\psi \\to \\chi$, $\\psi \\leftrightarrow \\chi$ berjalan dengan cara yang sama, karena klausa keterpenuhannya hanya memakai jawaban untuk $\\psi$ dan $\\chi$ relatif terhadap $s$ yang sama.\nContoh papan kedua: $\\lnot B(c) \\land B(f(c))$. Di kedua struktur, $3 \\notin B$ dan $4 \\in B$, jadi keduanya memenuhinya.",
+        "formula": "\\mathfrak{M}_1 \\vDash \\psi \\land \\chi\\,[s] \\iff \\mathfrak{M}_1 \\vDash \\psi\\,[s] \\text{ dan } \\mathfrak{M}_1 \\vDash \\chi\\,[s] \\iff \\mathfrak{M}_2 \\vDash \\psi\\,[s] \\text{ dan } \\mathfrak{M}_2 \\vDash \\chi\\,[s] \\iff \\mathfrak{M}_2 \\vDash \\psi \\land \\chi\\,[s]",
+        "formulaCaption": "Kasus penghubung: jawaban untuk bagian-bagiannya sudah sama, jadi sambungannya pun sama."
+      },
+      {
+        "id": "sec-quantifiers",
+        "badge": "Bukti · Kasus Kuantor",
+        "title": "Semua Rumah yang Sama",
+        "analogy": "Teka-teki ketiga paling disukai anak-anak: ada rumah biru yang rumah di bawahnya juga biru. Untuk memeriksanya, Bayu harus berlari ke setiap rumah, satu per satu, dari nomor 1 sampai nomor 7. “Kalau Mas Rendra pakai Rancangan Bulan, aku larinya lewat rumah yang sama, kan?” tanyanya. “Sama,” kata Mas Rendra. “Lorongnya tidak tambah panjang. Saya cuma mengganti cahaya.”",
+        "explanation": "Kasus kuantor adalah tempat syarat domain sama bekerja.\n$\\varphi \\equiv \\forall x\\, \\psi$. Menurut definisi, $\\mathfrak{M}_1 \\vDash \\forall x\\, \\psi\\,[s]$ bila dan hanya bila $\\mathfrak{M}_1 \\vDash \\psi\\,[s[m/x]]$ untuk setiap $m \\in |\\mathfrak{M}_1|$. Ambil sembarang $m$. Penugasan $s[m/x]$ adalah penugasan pada domain bersama, jadi hipotesis induksi untuk $\\psi$ berlaku padanya: $\\mathfrak{M}_1 \\vDash \\psi\\,[s[m/x]]$ bila dan hanya bila $\\mathfrak{M}_2 \\vDash \\psi\\,[s[m/x]]$. Karena $|\\mathfrak{M}_1| = |\\mathfrak{M}_2|$, kata untuk setiap $m$ menjelajahi anggota yang persis sama di kedua sisi. Hasilnya: $\\mathfrak{M}_2 \\vDash \\forall x\\, \\psi\\,[s]$.\n$\\varphi \\equiv \\exists x\\, \\psi$ sama saja, dengan untuk paling sedikit satu $m$ menggantikan untuk setiap $m$.\nPerhatikan mengapa induksi harus berlaku untuk semua penugasan: hipotesis induksi dipakai pada $s[m/x]$, bukan pada $s$. Dengan ini bukti selesai. Contoh papan ketiga, $\\exists x\\,(B(x) \\land B(f(x)))$, terpenuhi di kedua struktur dengan saksi $m = 4$, karena $4 \\in B$ dan $f(4) = 5 \\in B$.",
+        "formula": "\\mathfrak{M}_1 \\vDash \\exists x\\,(B(x) \\land B(f(x)))\\,[s] \\iff \\text{ada } m \\in \\{1, \\dots, 7\\}\\colon m \\in B,\\; f(m) \\in B \\iff \\mathfrak{M}_2 \\vDash \\exists x\\,(B(x) \\land B(f(x)))\\,[s]",
+        "formulaCaption": "Kasus kuantor: anggota yang dijelajahi sama, dan hipotesis induksi berlaku untuk setiap penugasan bergeser."
+      },
+      {
+        "id": "sec-domain",
+        "badge": "Penjelasan · Mengapa Domain Harus Sama",
+        "title": "Maket Kardus Satu Rumah",
+        "analogy": "Mas Rendra mengaku bahwa ia sempat menguji rancangannya di kamar kos, pada maket kardus. Karena terburu-buru, maketnya hanya satu rumah: warung Mbah Kasan. “Rancangannya sama, Mbah. Rumah Bu RT, rumah di bawahnya, biru, kuning, semuanya menunjuk ke rumah satu-satunya itu.” Laras menggeleng. “Tapi teka-teki keempat bilang ada dua rumah yang berbeda. Di maket Mas, itu salah. Di sini, itu benar.” Mas Rendra menatap tebing di depannya. Tujuh rumah tidak bisa diuji di atas satu rumah.",
+        "explanation": "Mengapa proposisi meminta $|\\mathfrak{M}_1| = |\\mathfrak{M}_2|$? Lihat kalimat $\\exists x\\, \\exists y\\, (x \\neq y)$, ada dua anggota yang berbeda. Kalimat ini tidak memuat satu pun konstanta, simbol relasi, atau simbol fungsi. Jadi syarat kesepakatan simbol terpenuhi begitu saja untuk struktur mana pun.\nAmbil $\\mathfrak{M}_0$ dengan $|\\mathfrak{M}_0| = \\{1\\}$, $c^{\\mathfrak{M}_0} = 1$, $f^{\\mathfrak{M}_0}(1) = 1$, dan $B^{\\mathfrak{M}_0} = K^{\\mathfrak{M}_0} = \\emptyset$. Kalimat tadi salah di $\\mathfrak{M}_0$, karena satu-satunya pilihan untuk $x$ dan $y$ adalah $1$. Tetapi kalimat itu benar di $\\mathfrak{M}_1$: ambil $x = 1$ dan $y = 2$.\nJadi kesepakatan simbol saja tidak cukup; domain ikut bicara, karena kuantor menjelajahinya. Ini sejalan dengan rumusan informal naskah yang menyebut domain sebagai faktor yang berpengaruh. Contoh ini kita susun sendiri untuk memperlihatkan bahwa syaratnya tidak bisa dibuang; naskah tidak memuatnya.\nAda juga alasan teknis. Arti $c^{\\mathfrak{M}}$, $R^{\\mathfrak{M}}$, dan $f^{\\mathfrak{M}}$ hidup di atas domainnya. Bila domain berbeda, $R^{\\mathfrak{M}_1} = R^{\\mathfrak{M}_2}$ bahkan sulit dibandingkan, dan $s$ belum tentu penugasan untuk keduanya.",
+        "formula": "\\mathfrak{M}_1 \\vDash \\exists x\\, \\exists y\\, (x \\neq y) \\qquad \\text{tetapi} \\qquad \\mathfrak{M}_0 \\nvDash \\exists x\\, \\exists y\\, (x \\neq y)",
+        "formulaCaption": "Kalimat tanpa simbol non-logis pun bisa berbeda nilainya bila domainnya berbeda.",
+        "image": "/images/ekstensionalitas-semantik/section-semesta.webp",
+        "imageCaption": "Maket kardus berisi satu rumah kecil di atas meja lipat, berlatar tebing Jodipan dengan puluhan rumah bercat: satu rumah tidak bisa mewakili seluruh lorong."
+      },
+      {
+        "id": "sec-sentence",
+        "badge": "Akibat · Ekstensionalitas untuk Kalimat",
+        "title": "Teka-Teki Tanpa Anak Penunjuk",
+        "analogy": "Di lorong tangga, anak-anak punya permainan titip rumah: setiap anak berdiri di depan satu rumah, dan teka-teki boleh menyebut rumah tempat Bayu berdiri atau rumah tempat Yudi berdiri. Tetapi teka-teki di papan untuk pengunjung tidak pernah menyebut anak. Bu Ratmi senang sekali mendengarnya. “Jadi kalau tidak menyebut anak, kita tidak perlu tahu anak-anak sedang berdiri di mana?” “Betul, Bu,” kata Laras. “Cukup tahu rancangan mana yang menyala.”",
+        "explanation": "Akibat (Ekstensionalitas untuk kalimat). Misalkan $\\varphi$ kalimat, dan $\\mathfrak{M}_1$, $\\mathfrak{M}_2$ seperti dalam proposisi. Maka $\\mathfrak{M}_1 \\vDash \\varphi$ bila dan hanya bila $\\mathfrak{M}_2 \\vDash \\varphi$.\nBukti. Ingat dari bagian Penugasan Variabel: kalimat tidak punya variabel bebas, jadi bila kalimat terpenuhi relatif terhadap satu penugasan, ia terpenuhi relatif terhadap setiap penugasan, dan $\\mathfrak{M} \\vDash \\varphi$ berarti $\\mathfrak{M} \\vDash \\varphi\\,[s]$ untuk semua $s$. Pilih sembarang penugasan $s$ pada domain bersama; ada, karena domain tak kosong. Maka $\\mathfrak{M}_1 \\vDash \\varphi$ bila dan hanya bila $\\mathfrak{M}_1 \\vDash \\varphi\\,[s]$, bila dan hanya bila (proposisi) $\\mathfrak{M}_2 \\vDash \\varphi\\,[s]$, bila dan hanya bila $\\mathfrak{M}_2 \\vDash \\varphi$.\nInilah bentuk yang paling sering dipakai: dua struktur berdomain sama yang sepakat pada simbol sebuah kalimat sepakat pula apakah kalimat itu benar.",
+        "formula": "\\mathfrak{M}_1 \\vDash \\varphi \\iff \\mathfrak{M}_1 \\vDash \\varphi\\,[s] \\iff \\mathfrak{M}_2 \\vDash \\varphi\\,[s] \\iff \\mathfrak{M}_2 \\vDash \\varphi",
+        "formulaCaption": "Untuk kalimat, penugasan bisa dipilih sembarang lalu dilupakan."
+      },
+      {
+        "id": "sec-board",
+        "badge": "Contoh · Kalimat di Papan Kampung",
+        "title": "Kartu Mana yang Perlu Dicetak Ulang",
+        "analogy": "Bu Ratmi menggelar semua kartu jawaban di meja warung. Laras memeriksanya satu per satu. Kartu yang hanya bicara soal biru, rumah Bu RT, dan rumah di bawahnya ia sisihkan ke kiri: aman. Hanya dua kartu yang menyebut kuning. Ia menaruhnya di kanan. “Yang kanan ini, Bu, coba kita periksa di kedua rancangan.” Ternyata satu dari dua kartu kanan memang berubah jawabannya. Bu Ratmi menghela napas lega. Satu kartu jauh lebih murah daripada dua puluh.",
+        "explanation": "Mari terapkan akibat tadi pada beberapa kalimat dalam contoh berjalan.\n1. $B(f(c))$: rumah di bawah rumah Bu RT biru. Simbolnya $B$, $f$, $c$, semuanya disepakati. Benar di kedua struktur, karena $f(3) = 4 \\in \\{2, 4, 5\\}$.\n2. $\\exists x\\,(B(x) \\land B(f(x)))$: ada rumah biru yang rumah di bawahnya biru. Benar di keduanya, saksinya $4$.\n3. $\\forall x\\,(x = c \\to \\lnot B(x))$: rumah Bu RT tidak biru. Benar di keduanya.\n4. $K(c)$: rumah Bu RT kuning. Memuat $K$, jadi ekstensionalitas tidak menjamin apa pun. Memang benar di $\\mathfrak{M}_1$, karena $3 \\in \\{1, 3, 6\\}$, tetapi salah di $\\mathfrak{M}_2$, karena $3 \\notin \\{7\\}$.\n5. $\\forall x\\,(B(x) \\to \\lnot K(x))$: tak ada rumah yang biru sekaligus kuning. Memuat $K$, tetapi kebetulan benar di keduanya.\nKalimat 5 mengajarkan hal penting. Ekstensionalitas memberi syarat yang cukup untuk kesepakatan, bukan syarat yang perlu. Struktur yang berbeda pada sebuah simbol masih bisa kebetulan sepakat tentang kalimat yang memuatnya; hanya saja kita harus memeriksanya sendiri.",
+        "formula": "\\mathfrak{M}_1 \\vDash K(c), \\quad \\mathfrak{M}_2 \\nvDash K(c); \\qquad \\mathfrak{M}_1, \\mathfrak{M}_2 \\vDash \\forall x\\,(B(x) \\to \\lnot K(x))",
+        "formulaCaption": "Kalimat yang memuat simbol yang diperselisihkan harus diperiksa sendiri; ia bisa berubah, bisa juga kebetulan tetap."
+      },
+      {
+        "id": "sec-relevance",
+        "badge": "Penjelasan · Dua Wajah Relevansi",
+        "title": "Anak yang Tak Disebut, Cat yang Tak Disebut",
+        "analogy": "Malam turun. Anak-anak masih bermain titip rumah di lorong tangga. Yudi berdiri di rumah 6, Zaki di rumah 2, dan Bayu menunggu giliran di warung. Teka-teki malam itu hanya menyebut Bayu. “Yudi, kamu boleh pulang,” kata Laras. “Kamu tidak disebut.” Lalu ia memandang ke atas, ke proyektor yang mulai berkedip. Kuning juga tidak disebut. Malam itu ia menulis dua kalimat berdampingan di buku tulisnya: anak yang tak disebut tak ikut menentukan; cat yang tak disebut tak ikut menentukan.",
+        "explanation": "Bagian sebelumnya, Penugasan Variabel, membuktikan: bila $s_1$ dan $s_2$ sepakat pada semua variabel bebas $\\varphi$, maka $\\mathfrak{M} \\vDash \\varphi\\,[s_1]$ bila dan hanya bila $\\mathfrak{M} \\vDash \\varphi\\,[s_2]$. Di sana strukturnya tetap dan penugasannya berubah.\nBagian ini membuktikan pasangannya: bila $\\mathfrak{M}_1$ dan $\\mathfrak{M}_2$ berdomain sama dan sepakat pada semua simbol non-logis di $\\varphi$, maka mereka sepakat tentang $\\varphi$ relatif terhadap $s$ yang sama. Di sini penugasannya tetap dan strukturnya berubah.\nKalau digabung, kita dapat gambaran utuh: keterpenuhan $\\varphi$ hanya bergantung pada domain, arti simbol non-logis yang muncul di $\\varphi$, dan nilai variabel bebas $\\varphi$. Itulah persis bunyi rumusan informal naskah: penugasan yang dibuat oleh $\\mathfrak{M}$ dan $s$ kepada unsur bahasa yang benar-benar muncul di $\\varphi$.\nPola pembuktiannya pun sama: induksi pada term, lalu induksi pada formula, dengan kasus kuantor sebagai tempat yang paling perlu diperhatikan.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi\\,[s] \\text{ ditentukan oleh: } |\\mathfrak{M}|,\\;\\; \\{\\sigma^{\\mathfrak{M}} : \\sigma \\text{ simbol non-logis di } \\varphi\\},\\;\\; \\{s(x) : x \\text{ bebas di } \\varphi\\}",
+        "formulaCaption": "Gabungan kedua hasil: hanya domain, simbol yang disebut, dan variabel bebas yang disebut yang ikut menentukan."
+      },
+      {
+        "id": "sec-subst-terms",
+        "badge": "Proposisi · Substitusi dan Nilai Term",
+        "title": "Menyebut atau Menunjuk",
+        "analogy": "Seorang pengunjung bertanya kepada Bayu, “Dik, rumah di bawah rumah di bawah rumah Bu RT itu yang mana?” Bayu punya dua cara menjawab. Ia bisa mengulang petunjuk itu sambil menghitung dari rumah 3. Atau ia bisa berlari dulu ke rumah 4, rumah di bawah rumah Bu RT, berdiri di sana, lalu berkata, “Yang di bawah tempat saya berdiri, Mas.” Pengunjung itu tiba di rumah 5 dengan kedua cara. Bayu lebih suka cara kedua. Ia memang suka berlari.",
+        "explanation": "Naskah lalu mencatat hal lain yang bersifat sama: nilai sebuah term, dan apakah sebuah struktur memenuhi sebuah formula, hanya bergantung pada nilai subterm-subtermnya.\nProposisi. Misalkan $\\mathfrak{M}$ struktur, $t$ dan $t'$ term, dan $s$ penugasan variabel. Maka\n$\\mathrm{Val}^{\\mathfrak{M}}_s(t[t'/x]) = \\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(t)$, dengan $m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')$.\nIngat, $t[t'/x]$ adalah hasil mengganti setiap kemunculan $x$ di $t$ dengan $t'$, dan $s[m/x]$ adalah penugasan yang sama dengan $s$ kecuali memberi $x$ nilai $m$.\nRuas kiri adalah cara pertama Bayu: tulis dulu petunjuk lengkapnya, lalu hitung. Ruas kanan adalah cara kedua: hitung dulu rumah yang ditunjuk $t'$, titipkan kepada $x$, lalu hitung $t$ dengan titipan itu. Proposisi ini menjamin keduanya tiba di anggota domain yang sama. Untuk term tidak ada syarat tambahan, karena term tidak memuat kuantor yang bisa menangkap variabel.",
+        "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(t[t'/x]) = \\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(t), \\qquad m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')",
+        "formulaCaption": "Mengganti x dengan t' sama dengan menitipkan nilai t' kepada x.",
+        "image": "/images/ekstensionalitas-semantik/section-titipan.webp",
+        "imageCaption": "Bayu berdiri di depan sebuah rumah biru di tengah lorong tangga dan menunjuk ke rumah di bawahnya, sementara seorang pengunjung di atas mengikuti petunjuk yang dibacakan Laras."
+      },
+      {
+        "id": "sec-subst-proof",
+        "badge": "Bukti · Empat Kasus Term",
+        "title": "Empat Macam Petunjuk Jalan",
+        "analogy": "Laras membagi petunjuk jalan di lorong itu menjadi empat macam. Ada nama tetap, seperti warung Mbah Kasan, yang tidak peduli siapa berdiri di mana. Ada tempat anak lain berdiri, seperti tempat Yudi, yang tidak berubah ketika Bayu berpindah. Ada tempat Bayu sendiri, yang berubah persis menjadi rumah titipannya. Dan ada petunjuk bertingkat, rumah di bawah dari sesuatu, yang tinggal mengikuti bagian-bagiannya. Empat macam, empat kasus.",
+        "explanation": "Bukti naskah adalah induksi pada $t$. Tulis $m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')$.\n1. $t \\equiv c$, konstanta. Maka $t[t'/x] = c$, dan $\\mathrm{Val}^{\\mathfrak{M}}_s(c) = c^{\\mathfrak{M}} = \\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(c)$.\n2. $t \\equiv y$, variabel selain $x$. Maka $t[t'/x] = y$, dan $\\mathrm{Val}^{\\mathfrak{M}}_s(y) = s(y) = \\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(y)$, karena $s[m/x]$ adalah varian-$x$ dari $s$ dan tidak mengubah nilai $y$.\n3. $t \\equiv x$. Maka $t[t'/x] = t'$. Di sisi lain $\\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(x) = m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')$ menurut definisi $s[m/x]$.\n4. $t \\equiv f(t_1, \\dots, t_n)$. Menurut definisi substitusi, $t[t'/x] = f(t_1[t'/x], \\dots, t_n[t'/x])$. Menurut definisi nilai, nilainya $f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_s(t_1[t'/x]), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n[t'/x]))$. Hipotesis induksi mengubah setiap argumen menjadi $\\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(t_i)$, dan menurut definisi nilai lagi hasilnya $\\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(f(t_1, \\dots, t_n))$.",
+        "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(f(t_1, \\dots, t_n)[t'/x]) = f^{\\mathfrak{M}}\\bigl(\\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(t_n)\\bigr) = \\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(f(t_1, \\dots, t_n))",
+        "formulaCaption": "Langkah induksi: substitusi masuk ke setiap argumen, hipotesis induksi menyelesaikan sisanya."
+      },
+      {
+        "id": "sec-subst-example",
+        "badge": "Contoh · Dua Jalan ke Rumah Nomor 5",
+        "title": "Bayu Berlari, Laras Menghitung",
+        "analogy": "Mereka mengujinya sungguhan. Semua anak mulai dari warung, rumah 1. Laras membaca petunjuk lengkap dan menghitung di kertas, sementara Bayu berlari ke rumah 4 lalu menunjuk ke bawah. Laras selesai lebih dulu, tetapi Bayu tiba lebih dulu. Mereka bertemu di depan rumah 5, rumah mereka sendiri, dan ibu mereka keluar membawa dua gelas es. “Kalian ini dari tadi naik turun tangga terus,” katanya. “Kami sedang membuktikan sesuatu, Bu,” jawab Bayu, terengah-engah.",
+        "explanation": "Ambil $\\mathfrak{M} = \\mathfrak{M}_1$ dan penugasan $s$ yang memberi setiap variabel nilai $1$, semua anak mulai di warung. Ambil $t = f(x)$ dan $t' = f(c)$.\nJalan ganti dulu: $t[t'/x] = f(f(c))$. Nilainya $f(f(3)) = f(4) = 5$.\nJalan titip dulu: $m = \\mathrm{Val}_s(f(c)) = f(3) = 4$. Penugasan $s[4/x]$ menaruh Bayu di rumah 4. Lalu $\\mathrm{Val}_{s[4/x]}(f(x)) = f(4) = 5$.\nSekarang term yang memuat variabel lain: $t = f(y)$. Penggantian tidak menyentuhnya, $t[t'/x] = f(y)$, dan nilainya $f(s(y)) = f(1) = 2$. Di $s[4/x]$, nilai $y$ tetap $1$, jadi $\\mathrm{Val}_{s[4/x]}(f(y)) = 2$ juga. Ini kasus variabel selain $x$.\nSatu lagi, ketika $t'$ sendiri memuat variabel: $t = f(x)$ dan $t' = y$. Jalan pertama memberi $f(y)$ yang bernilai $2$. Jalan kedua memberi $m = s(y) = 1$ dan $\\mathrm{Val}_{s[1/x]}(f(x)) = f(1) = 2$. Selalu sama.",
+        "formula": "\\mathrm{Val}_s(f(f(c))) = f(4) = 5 = \\mathrm{Val}_{s[4/x]}(f(x))",
+        "formulaCaption": "Ganti dulu atau titip dulu: keduanya tiba di rumah nomor 5."
+      },
+      {
+        "id": "sec-subst-formulas",
+        "badge": "Proposisi · Substitusi dan Keterpenuhan",
+        "title": "Pertanyaan yang Dititipkan",
+        "analogy": "Teka-teki favorit Bayu berbunyi: rumah tempatku berdiri punya rumah biru tepat di bawahnya. Kalau Bayu berdiri di rumah 4, jawabannya benar. Pengunjung yang cerdik bertanya, “Bagaimana kalau aku ganti saja tempatmu berdiri dengan rumah di bawah rumah Bu RT?” Bayu berpikir sebentar, lalu berlari ke rumah 4. “Sama saja, Mas. Mas sebut panjang, aku berdiri di sini. Jawabannya sama.”",
+        "explanation": "Proposisi. Misalkan $\\mathfrak{M}$ struktur, $\\varphi$ formula, $t'$ term, dan $s$ penugasan variabel. Maka\n$\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s]$ bila dan hanya bila $\\mathfrak{M} \\vDash \\varphi\\,[s[m/x]]$, dengan $m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')$.\nNaskah menyerahkan buktinya sebagai latihan. Satu hal perlu diingat: di bagian Substitusi, $\\varphi[t'/x]$ hanya didefinisikan bila $t'$ bebas untuk $x$ di $\\varphi$. Jadi proposisi ini diam-diam mengandaikan syarat itu. Bagian berikutnya memperlihatkan apa yang terjadi bila syarat itu dilanggar.\nContoh. Ambil $\\varphi = \\exists y\\,(y = f(x) \\land B(y))$, rumah di bawah x biru, dan $t' = f(c)$. Term $t'$ tidak memuat variabel, jadi pasti bebas untuk $x$. Jalan ganti dulu: $\\varphi[t'/x] = \\exists y\\,(y = f(f(c)) \\land B(y))$, dan di $\\mathfrak{M}_1$ saksinya $y = 5 \\in B$. Jalan titip dulu: $m = 4$, dan di $s[4/x]$ kita perlu $y$ dengan $y = f(4) = 5$ dan $5 \\in B$. Keduanya benar.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi\\,[s[m/x]], \\qquad m = \\mathrm{Val}^{\\mathfrak{M}}_s(t'), \\quad t' \\text{ bebas untuk } x \\text{ di } \\varphi",
+        "formulaCaption": "Proposisi substitusi untuk formula, dengan syarat bebas untuk yang terbawa dari definisi substitusi."
+      },
+      {
+        "id": "sec-capture",
+        "badge": "Jebakan · Variabel yang Tertangkap",
+        "title": "Ketika Yudi Sedang Dipakai",
+        "analogy": "Bayu iseng. Teka-teki di papannya berbunyi: ada anak yang berdiri tepat di atas Bayu. Di papan itu, huruf y dipakai untuk anak yang berkeliling mencari, padahal y juga huruf panggilan Yudi. Lalu Bayu menghapus namanya sendiri dan menulis y untuk Yudi, yang sedang berdiri di warung, rumah 1. Maksudnya: ada rumah tepat di atas rumah Yudi? Itu salah, warung tidak punya rumah di atasnya. Tetapi tulisan barunya kini terbaca: ada anak yang berdiri tepat di atas dirinya sendiri. Dan karena rumah tepi sungai menunjuk dirinya sendiri, kalimat itu malah benar. Laras menepuk dahinya.",
+        "explanation": "Ambil $\\varphi = \\exists y\\,(f(y) = x)$: ada rumah yang rumah di bawahnya adalah x, yaitu x punya rumah tepat di atasnya. Ambil $t' = y$, dan $s(y) = 1$.\nJalan titip dulu: $m = s(y) = 1$. Apakah $\\mathfrak{M}_1 \\vDash \\exists y\\,(f(y) = x)\\,[s[1/x]]$? Kita butuh $k$ dengan $f(k) = 1$. Tetapi $f(k) \\geq 2$ untuk setiap $k$. Jadi salah.\nPenggantian buta: tulis $y$ di tempat $x$ dan dapatkan $\\exists y\\,(f(y) = y)$. Kini $y$ yang kita masukkan tertangkap oleh $\\exists y$. Kalimat ini benar di $\\mathfrak{M}_1$, saksinya $7$, karena $f(7) = 7$.\nKedua jalan berbeda. Inilah sebabnya substitusi pada formula hanya didefinisikan bila $t'$ bebas untuk $x$: tak boleh ada kemunculan bebas $x$ di dalam cakupan kuantor yang mengikat variabel di $t'$. Di sini $x$ berada dalam cakupan $\\exists y$ dan $t'$ memuat $y$, jadi $y$ tidak bebas untuk $x$, dan $\\varphi[y/x]$ memang tidak terdefinisi.\nJalan keluarnya, sebagai pengayaan: ganti dulu nama variabel terikatnya, misalnya $\\exists z\\,(f(z) = x)$, yang artinya sama. Sekarang $y$ bebas untuk $x$, dan $\\exists z\\,(f(z) = y)$ relatif terhadap $s$ salah, sama dengan jalan titip dulu.",
+        "formula": "\\mathfrak{M}_1 \\nvDash \\exists y\\,(f(y) = x)\\,[s[1/x]] \\qquad \\text{tetapi} \\qquad \\mathfrak{M}_1 \\vDash \\exists y\\,(f(y) = y)\\,[s]",
+        "formulaCaption": "Variabel yang tertangkap kuantor mengubah arti formula; karena itu syarat bebas untuk wajib dipenuhi."
+      },
+      {
+        "id": "sec-routes",
+        "badge": "Penjelasan · Ganti Dulu atau Hitung Dulu",
+        "title": "Dua Jalan yang Selalu Bertemu",
+        "analogy": "Menjelang tengah malam, Mbah Kasan menutup warung dan duduk di anak tangga teratas. Ia bercerita tentang zaman melukis papan reklame bioskop. Kadang pemilik bioskop memberi foto bintang film, kadang hanya menyebut namanya. “Kalau dikasih nama, Mbah cari dulu wajahnya di majalah. Kalau dikasih foto, langsung Mbah lukis. Lukisannya ya sama saja.” Laras tersenyum. Menyebut nama lalu mencari wajahnya, atau langsung memegang wajahnya: dua jalan ke lukisan yang sama.",
+        "explanation": "Naskah menutup bagian ini dengan menjelaskan maksud kedua proposisi substitusi.\nMisalkan kita punya term $t$ atau formula $\\varphi$, serta term $t'$, dan kita ingin tahu nilai $t[t'/x]$, atau apakah $\\varphi[t'/x]$ terpenuhi di struktur $\\mathfrak{M}$ relatif terhadap penugasan $s$. Ada dua jalan.\n1. Lakukan substitusinya dulu, lalu tentukan nilai atau keterpenuhannya relatif terhadap $\\mathfrak{M}$ dan $s$.\n2. Tentukan dulu nilai $m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')$ dari $t'$ di $\\mathfrak{M}$ relatif terhadap $s$, ubah penugasannya menjadi $s[m/x]$, lalu tentukan nilai $t$ di $\\mathfrak{M}$ dan $s[m/x]$, atau apakah $\\mathfrak{M} \\vDash \\varphi\\,[s[m/x]]$.\nKedua proposisi menjamin bahwa jawabannya sama, jalan mana pun yang kita tempuh.\nMengapa ini penting? Jalan pertama bekerja dengan tulisan, yaitu sintaks. Jalan kedua bekerja dengan anggota domain, yaitu semantik. Proposisi ini adalah jembatan antara keduanya, dan jembatan inilah yang akan kita lewati setiap kali bukti menyangkut kuantor dan contoh-contohnya.",
+        "formula": "\\underbrace{\\varphi[t'/x] \\text{ di } s}_{\\text{ganti dulu (sintaks)}} \\quad \\Longleftrightarrow \\quad \\underbrace{\\varphi \\text{ di } s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]}_{\\text{hitung dulu (semantik)}}",
+        "formulaCaption": "Proposisi substitusi menjembatani mengganti tulisan dan menggeser penugasan."
+      },
+      {
+        "id": "sec-exercises",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Untuk Dikerjakan di Anak Tangga",
+        "analogy": "Sebelum tidur, Laras menulis daftar soal untuk dirinya sendiri di halaman belakang buku. Dua soal dari naskah, empat soal dari lorong tangga. Bayu membaca daftar itu dari balik bahunya dan menambahkan satu soal dengan tulisan cakar ayam: berapa kali aku naik turun tangga hari ini? Laras tidak menjawab soal itu. Ia tahu jawabannya terlalu besar.",
+        "explanation": "Latihan dari naskah:\n1. Jalankan bukti Proposisi Ekstensionalitas secara rinci.\n2. Buktikan proposisi substitusi untuk formula: $\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s]$ bila dan hanya bila $\\mathfrak{M} \\vDash \\varphi\\,[s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]]$.\nLatihan tambahan dengan contoh berjalan:\n3. Tentukan apakah $\\forall x\\,(B(x) \\to B(f(x)))$ benar di $\\mathfrak{M}_1$. Tanpa menghitung lagi, apa jawabannya di $\\mathfrak{M}_2$? Mengapa?\n4. Buat struktur $\\mathfrak{M}_3$ berdomain $\\{1, \\dots, 7\\}$ yang sepakat dengan $\\mathfrak{M}_1$ pada $c$ dan $B$ tetapi tidak pada $f$, lalu cari kalimat yang benar di $\\mathfrak{M}_1$ dan salah di $\\mathfrak{M}_3$.\n5. Dengan $s(v) = 1$ untuk semua $v$, periksa proposisi substitusi untuk $\\varphi = B(f(x)) \\lor K(x)$ dan $t' = f(f(c))$ di $\\mathfrak{M}_2$, lewat kedua jalan.\n6. Apakah $f(x)$ bebas untuk $y$ di $\\forall x\\, B(f(y))$? Tunjukkan apa yang salah bila kita menggantinya secara buta.\nJawaban dan bukti lengkap latihan 1 dan 2 ada di bagian Pelajari Lebih Lanjut.",
+        "formula": "\\mathfrak{M}_1 \\vDash \\forall x\\,(B(x) \\to B(f(x)))\\;? \\qquad \\mathfrak{M}_2 \\vDash \\forall x\\,(B(x) \\to B(f(x)))\\;?",
+        "formulaCaption": "Latihan 3: jawaban kedua pertanyaan pasti sama, dan ekstensionalitas menjelaskan alasannya."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Dari Semua Rumah ke Satu Rumah",
+        "analogy": "Malam festival akhirnya tiba. Mas Rendra menyalakan Rancangan Bulan, dan lorong tangga berubah: dinding kuning menjadi ungu, bulan kuning raksasa terbit di rumah tepi sungai, dan biru tetap biru seperti air Brantas di siang hari. Pengunjung berdesakan di jembatan kaca, membaca papan teka-teki, memeriksa kunci jawaban. Semua kartu tetap benar, kecuali satu kartu kuning yang sudah dicetak ulang Bu Ratmi tadi sore. Laras menatap lorongnya dari atas. Kalau semua rumah di lorong ini punya pot bunga, pikirnya, rumah di bawah rumah Bu RT pasti punya pot bunga.",
+        "explanation": "Ekstensionalitas dan proposisi substitusi adalah alat kerja. Keduanya jarang menjadi tujuan, tetapi hampir selalu dipakai.\nBagian berikutnya, Gagasan Semantik, memakai proposisi substitusi untuk membuktikan dua hal yang terasa jelas tetapi butuh jembatan antara tulisan dan domain: dari $\\forall x\\, \\varphi(x)$ ikut $\\varphi(t)$, dan dari $\\varphi(t)$ ikut $\\exists x\\, \\varphi(x)$, untuk term tertutup $t$. Nilai $t$ cukup dititipkan kepada $x$.\nEkstensionalitas akan muncul setiap kali kita mengubah arti sebuah simbol yang tidak ada di kalimat yang sedang dibahas, misalnya ketika menambahkan konstanta baru ke bahasa, memperluas struktur dengan arti untuk konstanta itu, dan ingin yakin kalimat lama tetap benar. Langkah semacam itu akan sering kita temui, sampai ke bukti teorema kelengkapan.",
+        "formula": "\\forall x\\, \\varphi(x) \\vDash \\varphi(t) \\qquad \\varphi(t) \\vDash \\exists x\\, \\varphi(x)",
+        "formulaCaption": "Bagian berikutnya memakai proposisi substitusi untuk menurunkan contoh dari semua, dan ada dari contoh."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Dua Rancangan untuk Lorong Tangga",
+    "subtitle": "Sebuah cerpen tentang seorang siswi yang membaca buku semantik di jembatan kaca, kakeknya yang dulu melukis papan reklame bioskop, seorang mahasiswa desain dengan dua rancangan cahaya, adiknya yang tak bisa berhenti berlari naik turun tangga, dan sebuah mimpi tentang dataran rumah yang tak berujung, di Kampung Warna-Warni Jodipan, Malang",
+    "setting": "Kampung Warna-Warni Jodipan di tebing Sungai Brantas, Kota Malang, pada masa kini, dua hari menjelang malam ulang tahun kampung: rumah-rumah kecil bercat biru, kuning, merah jambu, dan hijau yang bertumpuk dari bibir jalan sampai ke tepi air; mural di dinding dan payung warna-warni yang digantung di atas lorong; jembatan kaca penyeberangan yang menghubungkan kampung dengan seberang sungai; jembatan rel tempat kereta sesekali melintas; satu lorong tangga curam berisi tujuh rumah bernomor 1 sampai 7 dari atas ke bawah, dengan warung kopi di puncaknya; dua proyektor cahaya yang dipasang di pagar jembatan untuk melukis dinding dengan cahaya; papan-papan teka-teki buatan anak-anak untuk pengunjung; dan, dalam mimpi seorang siswi, sebuah dataran tanpa tepi bernama Dataran Kuantor, tempat rumah-rumah bercat tumbuh sampai ke cakrawala di bawah dua menara lampion",
+    "backgroundImage": "/images/ekstensionalitas-semantik/cerpen-latar.webp",
+    "paragraphs": [
+      "Kereta sore melintas di jembatan rel, dan seluruh tebing bergetar pelan, seperti biasa. Laras tidak mengangkat kepala dari bukunya. Ia duduk di bangku jembatan kaca, di atas Sungai Brantas yang cokelat dan malas, dengan buku semantik orde pertama terbuka di pangkuan dan sebungkus cilok yang sudah dingin. Di depannya, Kampung Warna-Warni Jodipan menempel di tebing seperti kotak cat yang tumpah: rumah-rumah kecil bercat biru, kuning, merah jambu, hijau, bertumpuk dari bibir jalan sampai ke tepi air. Laras tinggal di salah satu lorong tangga yang paling curam. Lorong itu hanya punya tujuh rumah, dinomori dari atas ke bawah. Nomor 1 di puncak adalah warung kopi kakeknya, Mbah Kasan. Nomor 7 di tepi sungai adalah rumah Mak Inah, yang dindingnya merah jambu. Laras tinggal di nomor 5, yang biru.",
+      "Mas Rendra datang dengan dua tas berat dan wajah orang yang belum tidur. Ia mahasiswa desain dari sebuah kampus di Malang, dan untuk malam ulang tahun kampung lusa, ia diminta melukis lorong tangga dengan cahaya. Dua proyektor ia ikat ke pagar jembatan dengan tali rafia dan kabel tis. Di laptopnya ada dua berkas. “Rancangan Siang,” katanya sambil menunjuk layar, “menyalin cat yang sudah ada. Rancangan Bulan lebih berani. Yang kuning saya jadikan ungu, dan di rumah Mak Inah saya taruh bulan kuning besar, seolah terbit dari sungai.” Laras melihat kedua daftar warnanya. Biru di keduanya sama persis. “Bu Ratmi sudah pesan,” kata Mas Rendra, “biru itu warna Brantas. Tidak boleh diganti.”",
+      "Bu Ratmi sendiri muncul tidak lama kemudian, ketua RT yang tinggal di rumah nomor 3, membawa setumpuk kartu yang diikat karet. Anak-anak lorong tangga membuat papan teka-teki untuk pengunjung, dan kartu-kartu itu kunci jawabannya: rumah di bawah rumah Bu RT berwarna biru, benar atau salah? Ada rumah biru yang rumah di bawahnya juga biru, benar atau salah? Dua puluh kartu, dicetak di fotokopian dekat pasar. “Kalau warnanya diganti cahaya, kartu ini masih benar atau tidak?” tanya Bu Ratmi. “Saya tidak mau mencetak ulang semuanya.” Mbah Kasan, yang sedang mengelap gelas di warung, menjawab tanpa menoleh. “Bu, cat yang tidak disebut tidak ikut bicara.” Bu Ratmi mengerutkan kening. Laras justru tersenyum, karena halaman yang sedang ia baca mengatakan hal yang persis sama.",
+      "Halaman itu berjudul Ekstensionalitas. Laras membacanya keras-keras, dan Bayu, adiknya yang berumur sembilan tahun, menirukan dengan suara berat seperti pembaca berita. Bila dua struktur punya domain yang sama, dan memberi arti yang sama kepada setiap simbol yang muncul di sebuah formula, maka keduanya sepakat apakah formula itu terpenuhi. Laras menerjemahkannya untuk Bu Ratmi. Domainnya tujuh rumah di lorong tangga, sama di kedua rancangan. Simbolnya biru, kuning, rumah Bu RT, dan rumah tepat di bawah. Kedua rancangan sepakat soal biru, soal rumah Bu RT, soal urutan rumah. Mereka hanya berbeda soal kuning. “Jadi kartu yang tidak menyebut kuning,” katanya, “jawabannya pasti sama di kedua rancangan, Bu. Tidak perlu diperiksa satu per satu.”",
+      "Mereka pindah ke warung. Bu Ratmi menggelar kedua puluh kartu di meja kayu yang lengket oleh gula, dan Laras menyortirnya. Kartu yang hanya menyebut biru, rumah Bu RT, dan rumah di bawahnya ia geser ke kiri: aman. Kartu yang menyebut kuning ia geser ke kanan. Hanya dua kartu di kanan. Kartu pertama berbunyi rumah Bu RT kuning: benar di Rancangan Siang, salah di Rancangan Bulan, karena di sana rumah nomor 3 menyala ungu. Kartu kedua berbunyi tak ada rumah yang biru sekaligus kuning: benar di keduanya, kebetulan saja. “Yang ini perlu diganti,” kata Laras, menyerahkan kartu pertama. Bu Ratmi menghela napas panjang, lega. Mbah Kasan menuangkan kopi tubruk ke tiga gelas, lalu mengeluarkan buku tua bersampul kain, buku warnanya, tempat ia mencatat setiap cat yang pernah dipakai di lorong itu.",
+      "Mas Rendra mendengarkan sambil mengunyah pisang goreng, lalu tiba-tiba tertawa kecil. “Saya mau mengaku,” katanya. “Rancangan ini sempat saya uji di kamar kos, di atas maket kardus. Tapi saya terburu-buru, jadi maketnya cuma satu rumah, warung ini.” Ia menunjuk meja di bawah tangannya. “Rancangannya sama. Rumah Bu RT, rumah di bawahnya, biru, kuning, semua menunjuk ke rumah yang satu itu.” Laras membalik kartu terakhir di tumpukan kiri: ada dua rumah yang berbeda. “Di maket Mas, kartu ini salah,” katanya. “Di sini benar.” Kartu itu bahkan tidak menyebut warna atau rumah Bu RT. Mas Rendra memandang tebing di depannya, tujuh rumah di lorong tangga dan ratusan rumah lain di sekelilingnya. “Domainnya harus sama,” gumamnya. “Ya. Kata semua dan ada berjalan di atas rumah-rumah itu.”",
+      "Menjelang magrib, Mas Rendra menguji kedua rancangan langsung di dinding. Proyektor berdengung, dan lorong tangga berganti rupa setiap sepuluh detik: kuning, lalu ungu, lalu kuning lagi; bulan kuning muncul di rumah Mak Inah, lalu hilang. Biru tidak pernah bergeming. Bayu berlari menuruni tangga untuk memeriksa teka-teki ketiga, ada rumah biru yang rumah di bawahnya juga biru. Ia berhenti di setiap pintu, dari nomor 1 sampai nomor 7, berteriak warnanya, lalu berlari naik lagi saat cahaya berganti. “Rumah empat biru, rumah lima biru!” serunya dari bawah, dua kali, sekali untuk setiap rancangan. “Kamu lewat rumah yang sama terus, Bay,” kata Laras. “Lorongnya tidak tambah panjang.” “Oyi, Mbak,” jawab Bayu, terengah-engah. “Tapi capeknya tambah.”",
+      "Setelah magrib, anak-anak lorong tangga memainkan permainan kesukaan mereka, titip rumah. Setiap anak berdiri di depan satu rumah, dan teka-teki boleh menyebut rumah tempat seorang anak berdiri. Semua mulai dari warung. Seorang pengunjung dari Surabaya ikut bermain dan bertanya, “Rumah di bawah dari rumah di bawah rumah Bu RT itu yang mana?” Laras menghitung di kertas: rumah Bu RT nomor 3, di bawahnya 4, di bawahnya lagi 5. Bayu tidak menghitung. Ia berlari ke rumah 4, rumah di bawah rumah Bu RT, berdiri di sana, lalu menunjuk ke bawah. “Yang di bawah tempat saya berdiri, Mas!” Laras selesai menghitung lebih dulu, tetapi Bayu yang lebih dulu tiba. Mereka bertemu di depan rumah 5, rumah mereka sendiri, dan ibu mereka keluar membawa dua gelas es teh.",
+      "Bayu, yang tidak pernah puas dengan satu kemenangan, menulis teka-teki baru di papan kapur: ada anak yang berdiri tepat di atas Bayu. Di permainan itu, huruf y dipakai untuk anak yang berkeliling mencari. Lalu, iseng, ia menghapus namanya sendiri dan menulis y, huruf panggilan Yudi, yang sedang berdiri di warung. Maksudnya: ada rumah tepat di atas rumah Yudi. Itu salah, karena warung tidak punya rumah di atasnya. Tetapi tulisan barunya kini terbaca lain: ada anak y yang berdiri tepat di atas dirinya sendiri. Dan karena rumah Mak Inah, rumah paling bawah, dalam permainan dianggap menunjuk dirinya sendiri, kalimat itu malah benar. Laras menepuk dahinya, lalu tertawa. “Yudi tertangkap, Bay. Hurufnya dipakai dua kali.” Ia menulis ulang teka-teki itu dengan huruf z untuk si pencari, dan semuanya kembali masuk akal.",
+      "Menjelang tengah malam, Mbah Kasan menutup warung dan duduk di anak tangga teratas. Ia bercerita tentang zaman melukis papan reklame bioskop di Malang, ketika poster film masih dilukis tangan dengan cat minyak, setinggi dua orang dewasa. Kadang pemilik bioskop memberinya foto bintang film. Kadang hanya menyebut namanya. “Kalau cuma dikasih nama, Mbah cari dulu wajahnya di majalah. Kalau dikasih foto, langsung Mbah lukis. Lukisannya ya sama saja.” Laras merapatkan jaket. Menyebut nama lalu mencari wajahnya, atau langsung memegang wajahnya: dua jalan ke lukisan yang sama. Mengganti dulu, atau menitipkan nilainya dulu. Ia ingin mengatakannya kepada Mbah, tetapi kereta malam lewat, dan suaranya tenggelam di bawah getaran rel.",
+      "Malam itu Laras bermimpi. Lorong tangga memanjang, terus memanjang, lalu merebah menjadi sebuah dataran tanpa tepi. Rumah-rumah bercat tumbuh di mana-mana seperti padang bunga, sampai ke cakrawala yang terbuat dari serat kertas. Di antara rumah-rumah itu berjalan makhluk-makhluk kecil berbentuk lampion, masing-masing membawa sebutir cahaya. Seseorang di mimpi itu menyebut tempat ini Dataran Kuantor, tempat kata semua dan kata ada bisa dilihat dengan mata. Di dua ujung dataran berdiri dua menara lampion yang tinggi, dibangun dari bambu dan rotan seperti rangka layang-layang raksasa. Menara pertama memancarkan cahaya siang. Menara kedua memancarkan cahaya bulan. Keduanya menyorot dataran yang sama.",
+      "Seekor makhluk lampion berhenti di depan Laras dan bertanya, dengan suara seperti kertas yang dilipat, “Apakah setiap rumah biru punya tetangga biru?” Laras memandang ke sekeliling. Di bawah menara siang, kuning menyala di mana-mana. Di bawah menara bulan, kuning menjadi ungu. Tetapi biru tidak berubah, dan rumah-rumah tidak berpindah. Ia tidak perlu memilih menara mana untuk menjawab. Lalu dataran itu bergetar, dan sebagian rumah di bawah menara bulan memudar, menyisakan satu rumah saja. Makhluk lampion itu bertanya lagi, “Apakah ada dua rumah yang berbeda?” Kali ini jawabannya terbelah dua. “Itu curang,” kata Laras di dalam mimpinya. “Kalau rumahnya hilang, kata semua berjalan di dataran yang lain.”",
+      "Pagi harinya, Bu Ratmi mencetak ulang satu kartu, hanya satu, dan menempelkannya di papan dengan selotip bening. Mas Rendra memutuskan memakai Rancangan Bulan. Ia menghabiskan siang dengan menyetel ulang proyektor agar bulan kuningnya jatuh tepat di dinding rumah Mak Inah, tidak meluber ke air. Mak Inah sendiri mengintip dari jendela dan berkata bulan itu terlalu besar untuk rumahnya yang kecil. Bayu membantu menggulung kabel, lalu menghilang, lalu muncul lagi di jembatan dengan teman-temannya, semuanya memakai kaus yang dicat sendiri. Laras menulis bukti ekstensionalitas di buku tulisnya, satu kasus per baris: kasus atom, kasus penghubung, kasus kuantor. Di kasus kuantor ia menggarisbawahi dua kata, domain sama, dua kali.",
+      "Malam festival tiba. Pukul tujuh, Mas Rendra menekan satu tombol, dan lorong tangga menyala. Dinding kuning berubah menjadi ungu yang dalam, bulan kuning raksasa terbit di rumah Mak Inah dan memantul di permukaan Brantas, dan biru tetap biru seperti air sungai di siang hari. Pengunjung berdesakan di jembatan kaca, memotret, membaca papan teka-teki, memeriksa kunci jawaban di balik kartu. Semuanya benar, termasuk kartu yang dicetak ulang tadi pagi. Bu Ratmi berdiri di samping Laras, kedua tangannya di pagar. “Saya kira semuanya bakal berantakan,” katanya. Laras menggeleng. “Kartu-kartu itu tidak pernah menyebut kuning, Bu. Yang tidak disebut tidak ikut menentukan.”",
+      "Setelah pengunjung pulang, Laras duduk di anak tangga teratas, di samping Mbah Kasan, menatap lorongnya yang masih menyala ungu dan biru. Kereta terakhir melintas, dan bulan kuning bergetar sedikit di dinding Mak Inah. Laras teringat bab berikutnya di bukunya, tentang dari semua ke satu. Kalau semua rumah di lorong ini punya pot bunga, pikirnya, rumah di bawah rumah Bu RT pasti punya pot bunga. Cukup titipkan rumah itu kepada x. Mbah Kasan membuka buku warnanya yang bersampul kain dan menulis satu baris baru dengan pensil: Rancangan Bulan, ungu untuk kuning, biru tetap. “Biar tahun depan orang tahu,” katanya, “apa saja yang berubah, dan apa yang tidak.”"
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/ekstensionalitas-semantik/cerpen-intermezzo-1.webp",
+        "caption": "Di warung kopi di puncak lorong tangga, Laras menyortir kartu teka-teki ke dua tumpukan, Bu Ratmi memperhatikan, dan Mbah Kasan membuka buku warna bersampul kain di bawah lampu gantung.",
+        "quote": "Cat yang tidak disebut tidak ikut bicara."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/ekstensionalitas-semantik/cerpen-intermezzo-2.webp",
+        "caption": "Dalam mimpi Laras, Dataran Kuantor membentang tanpa tepi: rumah-rumah bercat tumbuh sampai ke cakrawala, makhluk lampion berjalan di antaranya, dan dua menara bambu memancarkan cahaya siang dan cahaya bulan ke dataran yang sama.",
+        "quote": "Keduanya menyorot dataran yang sama."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Tujuh rumah di lorong tangga, bernomor 1 sampai 7",
+        "texConcept": "Domain struktur",
+        "formula": "|\\mathfrak{M}_1| = |\\mathfrak{M}_2| = \\{1, \\dots, 7\\}",
+        "explanation": "Kedua rancangan menyorot rumah-rumah yang sama, seperti dua struktur dengan domain yang sama."
+      },
+      {
+        "storyElement": "Rancangan Siang dan Rancangan Bulan di laptop Mas Rendra",
+        "texConcept": "Dua struktur $\\mathfrak{M}_1$ dan $\\mathfrak{M}_2$ untuk bahasa yang sama",
+        "formula": "\\mathcal{L} = \\{c, f, B, K\\}",
+        "explanation": "Setiap berkas memberi arti kepada kata biru, kuning, rumah Bu RT, dan rumah di bawah, seperti struktur memberi arti kepada simbol non-logis."
+      },
+      {
+        "storyElement": "Rumah Bu RT, rumah nomor 3",
+        "texConcept": "Konstanta dan artinya",
+        "formula": "c^{\\mathfrak{M}_1} = c^{\\mathfrak{M}_2} = 3",
+        "explanation": "Kedua rancangan sepakat rumah mana yang ditunjuk nama rumah Bu RT."
+      },
+      {
+        "storyElement": "Rumah tepat di bawah; rumah Mak Inah menunjuk dirinya sendiri",
+        "texConcept": "Simbol fungsi dan artinya yang total",
+        "formula": "f(n) = n + 1 \\;(n < 7), \\quad f(7) = 7",
+        "explanation": "Fungsi dalam struktur harus terdefinisi di setiap anggota domain, jadi rumah paling bawah perlu kesepakatan sendiri."
+      },
+      {
+        "storyElement": "Pesan Bu Ratmi: biru itu warna Brantas, tidak boleh diganti",
+        "texConcept": "Kesepakatan arti predikat",
+        "formula": "B^{\\mathfrak{M}_1} = B^{\\mathfrak{M}_2} = \\{2, 4, 5\\}",
+        "explanation": "Kedua struktur memberi predikat biru himpunan anggota yang persis sama."
+      },
+      {
+        "storyElement": "Kuning menjadi ungu, bulan kuning di rumah Mak Inah",
+        "texConcept": "Simbol tempat kedua struktur berbeda",
+        "formula": "K^{\\mathfrak{M}_1} = \\{1, 3, 6\\} \\neq \\{7\\} = K^{\\mathfrak{M}_2}",
+        "explanation": "Perbedaan di simbol yang tak muncul di sebuah formula tidak memengaruhi formula itu."
+      },
+      {
+        "storyElement": "Cat yang tidak disebut tidak ikut bicara",
+        "texConcept": "Gagasan ekstensionalitas (relevansi)",
+        "formula": "\\mathfrak{M}_1 \\vDash \\varphi\\,[s] \\iff \\mathfrak{M}_2 \\vDash \\varphi\\,[s]",
+        "explanation": "Kata-kata Mbah Kasan adalah rumusan sehari-hari dari Proposisi Ekstensionalitas."
+      },
+      {
+        "storyElement": "Kartu yang digeser ke kiri: aman",
+        "texConcept": "Kalimat yang hanya memuat simbol yang disepakati",
+        "formula": "\\mathfrak{M}_1 \\vDash B(f(c)) \\iff \\mathfrak{M}_2 \\vDash B(f(c))",
+        "explanation": "Akibat untuk kalimat menjamin jawabannya sama tanpa perlu dihitung di setiap rancangan."
+      },
+      {
+        "storyElement": "Kartu rumah Bu RT kuning yang dicetak ulang",
+        "texConcept": "Kalimat yang memuat simbol yang diperselisihkan",
+        "formula": "\\mathfrak{M}_1 \\vDash K(c), \\quad \\mathfrak{M}_2 \\nvDash K(c)",
+        "explanation": "Ekstensionalitas tidak menjamin apa pun bagi kalimat yang memuat K, dan di sini nilainya memang berubah."
+      },
+      {
+        "storyElement": "Kartu tak ada rumah yang biru sekaligus kuning, benar di keduanya",
+        "texConcept": "Syarat cukup, bukan syarat perlu",
+        "formula": "\\mathfrak{M}_1, \\mathfrak{M}_2 \\vDash \\forall x\\,(B(x) \\to \\lnot K(x))",
+        "explanation": "Kalimat yang memuat simbol yang berbeda masih bisa kebetulan sepakat, tetapi harus diperiksa sendiri."
+      },
+      {
+        "storyElement": "Maket kardus berisi satu rumah",
+        "texConcept": "Mengapa domain harus sama",
+        "formula": "\\mathfrak{M}_0 \\nvDash \\exists x\\, \\exists y\\, (x \\neq y)",
+        "explanation": "Kalimat tanpa simbol non-logis berbeda nilainya di domain satu anggota dan tujuh anggota."
+      },
+      {
+        "storyElement": "Bayu berlari ke setiap rumah untuk kedua rancangan",
+        "texConcept": "Kasus kuantor dalam bukti",
+        "formula": "m \\in |\\mathfrak{M}_1| = |\\mathfrak{M}_2|",
+        "explanation": "Kuantor menjelajahi anggota yang sama di kedua struktur, karena domainnya sama."
+      },
+      {
+        "storyElement": "Permainan titip rumah: setiap anak berdiri di satu rumah",
+        "texConcept": "Penugasan variabel",
+        "formula": "s \\colon \\mathrm{Var} \\to |\\mathfrak{M}|, \\quad s(v) = 1",
+        "explanation": "Setiap huruf anak menunjuk satu rumah; semua mulai dari warung, rumah 1."
+      },
+      {
+        "storyElement": "Laras menghitung, Bayu berlari ke rumah 4 lalu menunjuk ke bawah",
+        "texConcept": "Proposisi substitusi untuk term",
+        "formula": "\\mathrm{Val}_s(f(f(c))) = 5 = \\mathrm{Val}_{s[4/x]}(f(x))",
+        "explanation": "Mengganti x dengan f(c) sama dengan menitipkan nilai f(c), yaitu rumah 4, kepada x."
+      },
+      {
+        "storyElement": "Huruf y Yudi tertangkap di teka-teki Bayu",
+        "texConcept": "Syarat bebas untuk; variabel yang tertangkap",
+        "formula": "\\exists y\\,(f(y) = x) \\;\\leadsto\\; \\exists y\\,(f(y) = y)",
+        "explanation": "Penggantian buta membuat y terikat kuantor dan mengubah arti formula; syarat bebas untuk mencegahnya."
+      },
+      {
+        "storyElement": "Mbah Kasan melukis dari nama atau dari foto",
+        "texConcept": "Ganti dulu atau hitung dulu",
+        "formula": "\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi\\,[s[m/x]]",
+        "explanation": "Menyebut nama lalu mencari wajah, atau langsung memegang wajah, sama seperti mengganti dulu atau menitipkan nilai dulu."
+      },
+      {
+        "storyElement": "Dataran Kuantor dan dua menara lampion",
+        "texConcept": "Dua struktur di atas domain yang sama",
+        "formula": "|\\mathfrak{M}_1| = |\\mathfrak{M}_2|",
+        "explanation": "Dua cahaya menyorot dataran yang sama; ketika sebagian rumah menghilang, jawaban untuk kalimat tentang semua dan ada bisa terbelah."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Tupai dan Dua Kuas Ajaib",
+    "subtitle": "Dongeng ceria tentang bukit rumah warna-warni di tepi sungai, dua tukang cat yang mewarnai dengan cara berbeda, seekor tupai kecil yang suka bertanya, dan burung hantu tua yang tahu warna mana yang penting",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Untuk menjawab sebuah pertanyaan, kita cukup memperhatikan hal-hal yang ditanyakan. Hal yang tidak ditanyakan boleh berubah sesukanya. Tetapi tempat yang ditanyakan harus tetap tempat yang sama.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Bukit Rumah Warna-Warni",
+        "text": "Di tepi sebuah sungai ada bukit kecil yang penuh rumah. Tujuh rumah berjajar dari atas sampai ke air. Ada yang biru, ada yang kuning, ada yang merah jambu. Si Tupai kecil tinggal di rumah biru. Setiap hari ia berlari naik turun bukit. “Satu, dua, tiga …” ia menghitung rumah sambil melompat.",
+        "image": "/images/ekstensionalitas-semantik/fabel-1.webp",
+        "parentTip": "Tujuh rumah di bukit adalah dunia kecil yang sedang kita bicarakan. Dalam logika, kumpulan benda yang dibicarakan disebut domain."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Dua Tukang Cat",
+        "text": "Di bukit itu ada dua tukang cat. Kak Bunglon mengecat waktu pagi. Kak Kunang-Kunang mengecat waktu malam, dengan cahaya dari ekornya. Mereka punya satu janji: rumah biru harus tetap biru. Tapi soal kuning, mereka berbeda. Kak Bunglon suka kuning. Kak Kunang-Kunang suka mengganti kuning menjadi ungu.",
+        "image": "/images/ekstensionalitas-semantik/fabel-2.webp",
+        "parentTip": "Dua tukang cat adalah dua cara memberi warna kepada rumah yang sama. Mereka sepakat tentang biru, tetapi tidak tentang kuning."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Pertanyaan Si Tupai",
+        "text": "Si Tupai bertanya, “Apakah rumah di bawah rumah Pak Burung Hantu berwarna biru?” Kak Bunglon menjawab, “Biru!” Kak Kunang-Kunang menjawab, “Biru juga!” Si Tupai bingung. “Kok jawabannya sama, padahal warnanya beda?” Pak Burung Hantu tertawa dari jendelanya. “Kamu tidak bertanya soal kuning, Tupai kecil. Jadi kuning tidak ikut menjawab.”",
+        "image": "/images/ekstensionalitas-semantik/fabel-3.webp",
+        "parentTip": "Pertanyaan itu hanya menyebut biru, rumah Pak Burung Hantu, dan rumah di bawahnya. Karena kedua tukang cat sepakat soal itu semua, jawabannya pasti sama."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Bukit yang Terlalu Kecil",
+        "text": "Kak Kunang-Kunang ingin mencoba di bukit mainan. Tapi bukit mainan itu hanya punya satu rumah! Si Tupai bertanya, “Apakah ada dua rumah yang berbeda?” Di bukit besar jawabannya ya. Di bukit mainan jawabannya tidak. “Oh,” kata Kak Kunang-Kunang. “Bukitnya harus sama, ya, supaya jawabannya sama.”",
+        "image": "/images/ekstensionalitas-semantik/fabel-4.webp",
+        "parentTip": "Dua cara mewarnai hanya pasti sepakat bila keduanya mewarnai bukit yang sama. Bila jumlah rumahnya berbeda, pertanyaan tentang semua atau ada bisa berbeda jawabannya."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Berlari atau Menyebut",
+        "text": "Teman Si Tupai bertanya, “Rumah di bawah dari rumah di bawah rumah Pak Burung Hantu itu yang mana?” Si Tupai tidak menghitung. Ia berlari ke rumah di bawah rumah Pak Burung Hantu, berdiri di sana, lalu menunjuk ke bawah. “Yang itu!” Temannya menghitung pelan-pelan dan sampai di rumah yang sama. Mereka tertawa, lalu makan kacang bersama.",
+        "image": "/images/ekstensionalitas-semantik/fabel-5.webp",
+        "parentTip": "Menyebut petunjuk yang panjang, atau berlari dulu ke rumah antaranya lalu menunjuk, selalu sampai di rumah yang sama. Dalam logika, ini disebut proposisi substitusi."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Parikan Lorong Tangga Jodipan",
+    "subtitle": "Sepuluh bait bersampiran tebing Brantas, jembatan kaca, dan cat warna-warni tentang dua rancangan yang sepakat di yang disebut, domain yang harus sama, dan dua jalan yang selalu bertemu",
+    "image": "/images/ekstensionalitas-semantik/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kereta lewat di jembatan rel,",
+          "Tebing bergetar, payung bergoyang;",
+          "Tujuh rumah di lorong yang terjal,",
+          "Itulah dunia yang kita timbang."
+        ]
+      },
+      {
+        "lines": [
+          "Dua proyektor diikat rafia,",
+          "Siang dan bulan berganti warna;",
+          "Satu dunia, dua tafsirnya,",
+          "Biru tetap biru di keduanya."
+        ]
+      },
+      {
+        "lines": [
+          "Kopi tubruk di gelas kaca,",
+          "Mbah bicara tanpa menoleh;",
+          "Cat yang tak disebut tak ikut bicara,",
+          "Kuning berganti, jawaban tak boleh."
+        ]
+      },
+      {
+        "lines": [
+          "Cilok dingin di bangku jembatan,",
+          "Buku terbuka di pangkuan gadis;",
+          "Sepakat di simbol yang disebutkan,",
+          "Sepakat pula di benar dan tepis."
+        ]
+      },
+      {
+        "lines": [
+          "Kartu disortir di meja kayu,",
+          "Kiri aman, kanan diperiksa;",
+          "Yang menyebut kuning harus ditunggu,",
+          "Bisa berubah, bisa tetap sama."
+        ]
+      },
+      {
+        "lines": [
+          "Maket kardus di kamar kos,",
+          "Satu rumah mewakili semua;",
+          "Ada dua rumah, jawabnya lolos,",
+          "Di maket salah, di tebing nyata."
+        ]
+      },
+      {
+        "lines": [
+          "Bayu berlari tujuh pintu,",
+          "Siang dan bulan, rumah yang sama;",
+          "Semua dan ada menjelajah situ,",
+          "Domain sama, jawaban serupa."
+        ]
+      },
+      {
+        "lines": [
+          "Es teh manis di depan pintu,",
+          "Ibu memanggil dari beranda;",
+          "Sebut panjang atau tunjuk dulu,",
+          "Rumah lima tak pernah beda."
+        ]
+      },
+      {
+        "lines": [
+          "Papan kapur ditulis iseng,",
+          "Huruf Yudi dipakai dua;",
+          "Bila tertangkap kuantor yang genting,",
+          "Arti kalimat ikut berubah rupa."
+        ]
+      },
+      {
+        "lines": [
+          "Bulan kuning di rumah tepi,",
+          "Memantul pelan di air Brantas;",
+          "Yang tak disebut tak menentukan lagi,",
+          "Yang disebut menjaga batas."
+        ]
+      }
+    ],
+    "literaryNote": "Sajak ini meminjam bentuk parikan, pantun Jawa yang hidup dalam kidungan ludruk Jawa Timuran: empat baris, dua baris pertama berupa sampiran dari kehidupan sehari-hari, dua baris terakhir membawa isi. Rimanya dibuat longgar, a-b-a-b, agar bahasa Indonesianya tetap wajar. Sampirannya diambil dari Kampung Warna-Warni Jodipan masa kini: kereta yang melintas di jembatan rel, payung yang digantung di atas lorong, proyektor yang diikat rafia, kopi tubruk di warung, cilok di bangku jembatan kaca, maket kardus di kamar kos mahasiswa, es teh di depan pintu, dan bulan kuning yang dilukis dengan cahaya. Isinya berturut-turut membawa: domain struktur; dua struktur di atas domain yang sama; gagasan ekstensionalitas; Proposisi Ekstensionalitas $\\mathfrak{M}_1 \\vDash \\varphi\\,[s] \\iff \\mathfrak{M}_2 \\vDash \\varphi\\,[s]$; kalimat yang memuat simbol yang diperselisihkan, yang bisa berubah atau kebetulan tetap; mengapa domain harus sama, dengan $\\exists x\\, \\exists y\\, (x \\neq y)$; kasus kuantor dalam bukti; proposisi substitusi $\\mathrm{Val}_s(t[t'/x]) = \\mathrm{Val}_{s[m/x]}(t)$; syarat bebas untuk dan variabel yang tertangkap; dan penutup tentang relevansi."
+  },
+  "verse": {
+    "surahTitle": "Yang Tak Disebut",
+    "subtitle": "Sembilan ayat alegoris tentang dua cahaya di atas dunia yang sama, kata-kata yang hanya bertanggung jawab atas yang mereka sebut, dan nama yang bisa diganti dengan yang dinamainya",
+    "invocation": "Dengan ketelitian seorang pelukis tua yang mencatat setiap warna di buku bersampul kain, dan kegembiraan seorang anak yang berlari naik turun tangga untuk memastikan.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah dunia yang sedang dibicarakan. Ia punya penghuni, dan setiap kata diberi arti di atasnya: nama menunjuk penghuni, sifat memilih penghuni, petunjuk mengantar dari satu penghuni ke penghuni lain.",
+        "gloss": "Sebuah struktur $\\mathfrak{M}$ memberi domain $|\\mathfrak{M}|$ dan arti $c^{\\mathfrak{M}}$, $R^{\\mathfrak{M}}$, $f^{\\mathfrak{M}}$ bagi konstanta, simbol relasi, dan simbol fungsi."
+      },
+      {
+        "number": 2,
+        "text": "Dua cahaya boleh menyinari dunia yang sama dengan cara berbeda. Yang satu menamai kuning, yang lain menamai ungu. Dunianya tidak berpindah.",
+        "gloss": "Dua struktur $\\mathfrak{M}_1$, $\\mathfrak{M}_2$ dengan $|\\mathfrak{M}_1| = |\\mathfrak{M}_2|$ yang memberi arti berbeda pada sebagian simbol."
+      },
+      {
+        "number": 3,
+        "text": "Setiap kalimat hanya bertanggung jawab atas kata yang ia ucapkan. Kata yang tak ia ucapkan tak dapat menghakiminya.",
+        "gloss": "Gagasan ekstensionalitas: keterpenuhan sebuah formula hanya bergantung pada domain dan arti simbol yang muncul di dalamnya."
+      },
+      {
+        "number": 4,
+        "text": "Maka bila dua cahaya sepakat tentang setiap kata dalam sebuah kalimat, keduanya akan sepakat tentang kalimat itu, walau mereka berselisih tentang segala yang lain.",
+        "gloss": "Proposisi Ekstensionalitas: $\\mathfrak{M}_1 \\vDash \\varphi\\,[s] \\iff \\mathfrak{M}_2 \\vDash \\varphi\\,[s]$ bila keduanya sepakat pada setiap simbol di $\\varphi$."
+      },
+      {
+        "number": 5,
+        "text": "Tetapi jangan menguji kalimat tentang seluruh negeri di atas satu rumah. Kata semua dan kata ada berjalan di atas tanah, dan tanahnya harus sama.",
+        "gloss": "Syarat domain sama tidak bisa dibuang: $\\exists x\\, \\exists y\\, (x \\neq y)$ benar di domain tujuh anggota dan salah di domain satu anggota."
+      },
+      {
+        "number": 6,
+        "text": "Kalimat yang tidak menunjuk siapa pun tidak perlu tahu di mana para penunjuk berdiri. Cukup ditanya: cahaya mana yang sedang menyala.",
+        "gloss": "Ekstensionalitas untuk kalimat: $\\mathfrak{M}_1 \\vDash \\varphi \\iff \\mathfrak{M}_2 \\vDash \\varphi$, tanpa menyebut penugasan."
+      },
+      {
+        "number": 7,
+        "text": "Barang siapa menyebut sebuah tempat dengan petunjuk panjang, dan barang siapa berjalan dulu ke tempat itu lalu menunjuknya, keduanya akan berdiri di depan pintu yang sama.",
+        "gloss": "Proposisi substitusi untuk term: $\\mathrm{Val}^{\\mathfrak{M}}_s(t[t'/x]) = \\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(t)$ dengan $m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')$."
+      },
+      {
+        "number": 8,
+        "text": "Dan pertanyaan yang diajukan tentang nama panjang itu sama jawabannya dengan pertanyaan yang diajukan tentang penunjuk yang dititipi, asalkan nama itu tidak dicuri oleh pencari yang lain.",
+        "gloss": "Proposisi substitusi untuk formula: $\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi\\,[s[m/x]]$, dengan $t'$ bebas untuk $x$ di $\\varphi$."
+      },
+      {
+        "number": 9,
+        "text": "Catatlah apa yang berubah dan apa yang tetap, supaya orang sesudahmu tahu: yang tak disebut boleh berganti rupa, sedangkan yang disebut menjaga kebenaran kalimatnya.",
+        "gloss": "Ringkasan: keterpenuhan ditentukan oleh domain, arti simbol yang muncul, dan nilai variabel bebas, tidak lebih."
+      }
+    ],
+    "closingReflection": "Kita sering mengira bahwa untuk memastikan sesuatu benar, kita harus mengetahui segalanya. Padahal sebuah kalimat hanya meminta kita memperhatikan apa yang ia sebut. Selebihnya boleh berubah, boleh berganti cahaya, boleh tak kita ketahui sama sekali. Ada kelegaan di situ, dan juga tanggung jawab: memastikan bahwa yang disebut memang tetap, dan bahwa tanah tempat kata semua dan ada berjalan memang tanah yang sama."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Apa Saja yang Ikut Menentukan Kebenaran?",
+    "setting": "Di bangku jembatan kaca di atas Sungai Brantas, menjelang magrib, ketika dua proyektor bergantian melukis lorong tangga Kampung Warna-Warni Jodipan dengan cahaya siang dan cahaya bulan, dan kereta sore baru saja melintas",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, sebuah struktur $\\mathfrak{M}$ memberi domain dan arti bagi setiap simbol bahasa. Sebuah penugasan $s$ memberi nilai bagi setiap variabel. Untuk memeriksa apakah $\\mathfrak{M} \\vDash B(f(c))\\,[s]$, apakah kita perlu tahu arti predikat $K$?",
+        "choices": [
+          {
+            "label": "Tidak. $B(f(c))$ hanya memuat $B$, $f$, dan $c$.",
+            "nextId": "t2",
+            "insight": "Tepat. Kita cukup menghitung $f^{\\mathfrak{M}}(c^{\\mathfrak{M}})$ lalu memeriksa apakah ia ada di $B^{\\mathfrak{M}}$. $K$ tidak pernah disentuh."
+          },
+          {
+            "label": "Perlu, karena struktur memberi arti kepada semua simbol.",
+            "nextId": "t2",
+            "insight": "Struktur memang memberi arti kepada semua simbol, tetapi klausa keterpenuhan untuk $B(f(c))$ hanya memakai arti $B$, $f$, dan $c$."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Sekarang ada dua struktur, $\\mathfrak{M}_1$ dan $\\mathfrak{M}_2$, dengan domain yang sama, sepakat pada $c$, $f$, dan $B$, tetapi berbeda pada $K$. Apa yang bisa kita katakan tentang $B(f(c))$ di keduanya?",
+        "choices": [
+          {
+            "label": "Nilainya pasti sama di kedua struktur.",
+            "nextId": "t3",
+            "insight": "Benar. Inilah isi Proposisi Ekstensionalitas: kesepakatan pada simbol yang muncul dan domain yang sama menjamin kesepakatan tentang formulanya."
+          },
+          {
+            "label": "Kita harus menghitungnya di masing-masing struktur.",
+            "nextId": "t3",
+            "insight": "Menghitung tentu boleh, tetapi tidak perlu. Ekstensionalitas menjamin hasilnya sama sebelum kita menghitung."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Bagaimana dengan $K(c)$? Apakah ekstensionalitas juga menjamin nilainya sama di $\\mathfrak{M}_1$ dan $\\mathfrak{M}_2$?",
+        "choices": [
+          {
+            "label": "Tidak, karena $K$ muncul di formula itu dan kedua struktur berbeda pada $K$.",
+            "nextId": "t4",
+            "insight": "Tepat. Syarat proposisi tidak terpenuhi. Dalam contoh Jodipan, $K(c)$ memang benar di $\\mathfrak{M}_1$ dan salah di $\\mathfrak{M}_2$."
+          },
+          {
+            "label": "Ya, karena domainnya sama.",
+            "nextId": "t4",
+            "insight": "Domain yang sama saja tidak cukup. Proposisi meminta kesepakatan pada setiap simbol yang muncul, dan $K$ muncul di $K(c)$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, apakah setiap formula yang memuat $K$ pasti berbeda nilainya di kedua struktur? Pikirkan $\\forall x\\,(B(x) \\to \\lnot K(x))$.",
+        "choices": [
+          {
+            "label": "Tidak pasti. Kalimat itu kebetulan benar di keduanya.",
+            "nextId": "t5",
+            "insight": "Benar. Ekstensionalitas memberi syarat cukup untuk kesepakatan, bukan syarat perlu. Kalimat yang memuat simbol yang diperselisihkan harus diperiksa sendiri."
+          },
+          {
+            "label": "Ya, setiap formula yang memuat K pasti berbeda.",
+            "nextId": "t5",
+            "insight": "Tidak demikian. Di $\\mathfrak{M}_1$ dan $\\mathfrak{M}_2$ tak ada rumah yang biru sekaligus kuning, jadi kalimat itu benar di keduanya walau memuat $K$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Andaikan ada struktur $\\mathfrak{M}_0$ berdomain satu anggota. Kalimat $\\exists x\\, \\exists y\\, (x \\neq y)$ tidak memuat simbol non-logis apa pun. Apakah ia pasti bernilai sama di $\\mathfrak{M}_0$ dan $\\mathfrak{M}_1$?",
+        "choices": [
+          {
+            "label": "Tidak. Di domain satu anggota ia salah, di domain tujuh anggota ia benar.",
+            "nextId": "t6",
+            "insight": "Tepat. Itulah mengapa proposisi meminta domain yang sama. Kuantor menjelajahi domain, jadi domain ikut bicara."
+          },
+          {
+            "label": "Ya, karena tidak ada simbol yang perlu disepakati.",
+            "nextId": "t6",
+            "insight": "Kesepakatan simbol memang terpenuhi begitu saja, tetapi domainnya berbeda. Di domain satu anggota, tak ada dua anggota yang berbeda."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Bukti proposisi dimulai dengan term. Mengapa $\\mathrm{Val}^{\\mathfrak{M}_1}_s(f(c)) = \\mathrm{Val}^{\\mathfrak{M}_2}_s(f(c))$?",
+        "choices": [
+          {
+            "label": "Karena $c^{\\mathfrak{M}_1} = c^{\\mathfrak{M}_2}$ dan $f^{\\mathfrak{M}_1} = f^{\\mathfrak{M}_2}$.",
+            "nextId": "t7",
+            "insight": "Benar. Induksi pada term: konstanta dan variabel memberi nilai sama, dan simbol fungsi yang disepakati menjaga kesamaan itu ke atas."
+          },
+          {
+            "label": "Karena domainnya sama.",
+            "nextId": "t7",
+            "insight": "Domain yang sama diperlukan, tetapi nilai $f(c)$ ditentukan oleh arti $c$ dan $f$. Kesepakatan pada keduanya yang menjamin nilainya sama."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Dalam induksi pada formula, di kasus mana syarat $|\\mathfrak{M}_1| = |\\mathfrak{M}_2|$ benar-benar bekerja?",
+        "choices": [
+          {
+            "label": "Di kasus kuantor.",
+            "nextId": "t8",
+            "insight": "Tepat. $\\forall x\\, \\psi$ meminta $\\psi$ terpenuhi untuk setiap $m$ di domain. Bila domainnya sama, $m$ menjelajahi anggota yang sama, dan $s[m/x]$ sah untuk kedua struktur."
+          },
+          {
+            "label": "Di kasus penghubung.",
+            "nextId": "t8",
+            "insight": "Kasus penghubung hanya menyambung jawaban untuk subformula relatif terhadap penugasan yang sama. Domain baru benar-benar dipakai di kasus kuantor."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Mengapa induksinya harus berlaku untuk semua penugasan sekaligus, bukan hanya untuk $s$ yang tertentu?",
+        "choices": [
+          {
+            "label": "Karena di kasus kuantor, hipotesis induksi dipakai pada $s[m/x]$, bukan pada $s$.",
+            "nextId": "t9",
+            "insight": "Benar. Pernyataan yang lebih kuat, untuk semua penugasan, justru membuat induksinya berjalan."
+          },
+          {
+            "label": "Supaya buktinya lebih panjang.",
+            "nextId": "t9",
+            "insight": "Bukan itu alasannya. Klausa kuantor mengganti $s$ dengan $s[m/x]$, jadi hipotesis induksi harus berlaku untuk penugasan bergeser itu."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Sekarang hal yang lain. Ambil $t = f(x)$, $t' = f(c)$, dan penugasan $s$ yang memberi setiap variabel nilai $1$. Berapa $\\mathrm{Val}_s(f(f(c)))$, dan berapa $\\mathrm{Val}_{s[4/x]}(f(x))$?",
+        "choices": [
+          {
+            "label": "Keduanya 5.",
+            "nextId": "t10",
+            "insight": "Tepat. $f(f(3)) = f(4) = 5$, dan $f(4) = 5$. Ganti dulu atau titipkan $m = \\mathrm{Val}_s(f(c)) = 4$ dulu kepada $x$: hasilnya sama."
+          },
+          {
+            "label": "Yang pertama 5, yang kedua 2.",
+            "nextId": "t10",
+            "insight": "Yang kedua memakai $s[4/x]$, jadi $x$ bernilai $4$, bukan $1$. Maka $f(x)$ bernilai $f(4) = 5$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Proposisi untuk formula berbunyi $\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s]$ bila dan hanya bila $\\mathfrak{M} \\vDash \\varphi\\,[s[m/x]]$. Apakah boleh kita ganti $x$ dengan $y$ di $\\exists y\\,(f(y) = x)$?",
+        "choices": [
+          {
+            "label": "Tidak. $y$ tidak bebas untuk $x$ di situ; ia akan tertangkap oleh $\\exists y$.",
+            "nextId": "t11",
+            "insight": "Benar. Penggantian buta memberi $\\exists y\\,(f(y) = y)$, yang di contoh Jodipan benar, padahal jalan titip dulu memberi salah. Substitusi hanya didefinisikan untuk term yang bebas untuk $x$."
+          },
+          {
+            "label": "Boleh, substitusi selalu boleh.",
+            "nextId": "t11",
+            "insight": "Pada term memang selalu boleh, tetapi pada formula ada syarat: $t'$ harus bebas untuk $x$. Di sini $x$ berada dalam cakupan $\\exists y$, dan $t'$ memuat $y$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Mengapa dua proposisi substitusi ini penting, menurutmu? Bukankah keduanya tampak jelas?",
+        "choices": [
+          {
+            "label": "Karena keduanya menjembatani penggantian tulisan dengan penggeseran nilai di domain.",
+            "nextId": "t12",
+            "insight": "Tepat. Penggantian bekerja di sintaks, penugasan bergeser bekerja di semantik. Jembatan inilah yang dipakai untuk membuktikan, misalnya, $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$."
+          },
+          {
+            "label": "Tidak terlalu penting, hanya catatan kecil.",
+            "nextId": "t12",
+            "insight": "Keduanya kecil, tetapi dipakai terus. Bagian berikutnya membutuhkannya untuk membuktikan $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$ dan $\\varphi(t) \\vDash \\exists x\\, \\varphi(x)$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang dua alat kerja. Ekstensionalitas: dua struktur berdomain sama yang sepakat pada setiap konstanta, simbol relasi, dan simbol fungsi di $\\varphi$ sepakat pula apakah $\\mathfrak{M} \\vDash \\varphi\\,[s]$; untuk kalimat, penugasan bahkan tak perlu disebut. Domainnya harus sama, karena kuantor menjelajahinya. Proposisi substitusi: $\\mathrm{Val}^{\\mathfrak{M}}_s(t[t'/x]) = \\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(t)$ dan $\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi\\,[s[m/x]]$, asal $t'$ bebas untuk $x$. Bila nanti engkau melihat lorong yang berganti cahaya, ingatlah bahwa kalimat hanya mendengar kata-kata yang ia ucapkan."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Laras · Lorong Tangga",
+    "authorHandle": "@larasjodipan",
+    "authorBio": "Kera Ngalam, kelas XII, tinggal di rumah biru nomor 5 di Kampung Warna-Warni Jodipan. Belajar semantik orde pertama di jembatan kaca, ditemani cilok dan kereta lewat.",
+    "timestamp": "2 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Kampungku mau ulang tahun, ada dua rancangan cahaya buat ngecat lorong tangga, dan Bu RT panik soal 20 kartu jawaban teka-teki. Ternyata solusinya satu bab logika: EKSTENSIONALITAS. Utas:",
+        "likes": "734",
+        "reposts": "158"
+      },
+      {
+        "index": 2,
+        "text": "1/ Lorong tanggaku isinya 7 rumah, nomor 1 di atas sampai 7 di tepi Brantas. Rancangan Siang: kuning di 1, 3, 6; biru di 2, 4, 5. Rancangan Bulan: biru SAMA, tapi kuning diganti ungu, plus bulan kuning di rumah 7. Di logika, tiap rancangan = satu STRUKTUR. Domainnya sama: 7 rumah.",
+        "formula": "|\\mathfrak{M}_1| = |\\mathfrak{M}_2| = \\{1, \\dots, 7\\}, \\quad B = \\{2, 4, 5\\}",
+        "likes": "402",
+        "reposts": "71"
+      },
+      {
+        "index": 3,
+        "text": "2/ Intinya: kebenaran sebuah formula cuma tergantung DOMAIN + arti simbol yang MUNCUL di formula itu. Kartu “rumah di bawah rumah Bu RT biru” cuma pakai biru, rumah Bu RT, rumah di bawah. Dua rancangan sepakat soal itu semua → jawabannya pasti sama. Nggak perlu cetak ulang.",
+        "formula": "\\mathfrak{M}_1 \\vDash B(f(c)) \\iff \\mathfrak{M}_2 \\vDash B(f(c))",
+        "likes": "566",
+        "reposts": "119",
+        "reply": {
+          "handle": "@mbahkasan_warung",
+          "displayName": "Mbah Kasan",
+          "time": "1 jam lalu",
+          "text": "Cat yang tidak disebut tidak ikut bicara. Itu sudah Mbah bilang sejak zaman papan bioskop, Nduk."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Kartu yang nyebut KUNING harus dicek sendiri. “Rumah Bu RT kuning”: benar di Siang, salah di Bulan. Tapi “nggak ada rumah yang biru sekaligus kuning” kebetulan benar di dua-duanya. Jadi ekstensionalitas itu syarat CUKUP, bukan syarat perlu.",
+        "formula": "\\mathfrak{M}_1 \\vDash K(c), \\quad \\mathfrak{M}_2 \\nvDash K(c)",
+        "likes": "318",
+        "reposts": "52"
+      },
+      {
+        "index": 5,
+        "text": "4/ Jebakan: domainnya HARUS sama. Mas desainernya sempat uji di maket kardus isi 1 rumah. Kartu “ada dua rumah yang berbeda” nggak nyebut simbol apa pun, tapi di maket salah, di kampung benar. Kuantor jalan-jalan di domain, jadi domain ikut ngomong.",
+        "formula": "\\mathfrak{M}_0 \\nvDash \\exists x\\, \\exists y\\, (x \\neq y)",
+        "likes": "451",
+        "reposts": "88"
+      },
+      {
+        "index": 6,
+        "text": "5/ Bagian kedua: SUBSTITUSI. Ditanya “rumah di bawah dari rumah di bawah rumah Bu RT?” Aku ngitung: f(f(3)) = 5. Adikku lari ke rumah 4, berdiri, nunjuk ke bawah: rumah 5. Ganti dulu atau titip nilai dulu ke x, hasilnya SELALU sama.",
+        "formula": "\\mathrm{Val}_s(f(f(c))) = 5 = \\mathrm{Val}_{s[4/x]}(f(x))",
+        "likes": "389",
+        "reposts": "64",
+        "reply": {
+          "handle": "@bayu_pemandu_cilik",
+          "displayName": "Bayu",
+          "time": "50 menit lalu",
+          "text": "Aku nyampe duluan. Oyi, Mbak ngitungnya selesai duluan, tapi aku nyampe duluan.",
+          "nestedReply": {
+            "handle": "@larasjodipan",
+            "displayName": "Laras · Lorong Tangga",
+            "time": "45 menit lalu",
+            "text": "Dua jalan, satu rumah. Itu poinnya, Bay."
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Hati-hati sama formula ber-kuantor. Ganti x pakai y di “∃y (f(y) = x)” → jadinya “∃y (f(y) = y)”, artinya berubah total! y-nya ketangkep kuantor. Makanya substitusi cuma boleh kalau term-nya BEBAS UNTUK x. Solusi: ganti dulu nama variabel terikatnya, misal pakai z.",
+        "formula": "\\exists y\\,(f(y) = x) \\;\\not\\leadsto\\; \\exists y\\,(f(y) = y)",
+        "likes": "276",
+        "reposts": "47"
+      },
+      {
+        "index": 8,
+        "text": "7/ Ringkasnya: yang nggak disebut nggak ikut nentuin. Dan nyebut nama panjang = nunjuk langsung barangnya. Malam festival, semua kartu benar kecuali satu yang udah dicetak ulang. Bab depan: dari “semua” ke satu contoh. Sampai jumpa di jembatan kaca!",
+        "formula": "\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi\\,[s[m/x]]",
+        "likes": "612",
+        "reposts": "134"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari lorong tangga Jodipan.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Sebuah kalimat hanya mendengar kata-kata yang ia ucapkan.",
+        "resonance": "Keterpenuhan $\\varphi$ di $\\mathfrak{M}$ hanya bergantung pada domain dan arti simbol yang muncul di $\\varphi$. Itulah ekstensionalitas."
+      },
+      {
+        "number": "02",
+        "text": "Dua dunia boleh berselisih tentang segalanya, asal sepakat tentang yang disebut.",
+        "resonance": "Bila $|\\mathfrak{M}_1| = |\\mathfrak{M}_2|$ dan keduanya sepakat pada setiap simbol di $\\varphi$, maka $\\mathfrak{M}_1 \\vDash \\varphi\\,[s] \\iff \\mathfrak{M}_2 \\vDash \\varphi\\,[s]$."
+      },
+      {
+        "number": "03",
+        "text": "Kata semua tidak bisa diuji di atas satu rumah.",
+        "resonance": "Domain harus sama: $\\exists x\\, \\exists y\\, (x \\neq y)$ benar di domain tujuh anggota dan salah di domain satu anggota."
+      },
+      {
+        "number": "04",
+        "text": "Yang berbeda belum tentu membuat berbeda; ia hanya kehilangan jaminan.",
+        "resonance": "Ekstensionalitas adalah syarat cukup. Kalimat yang memuat simbol yang diperselisihkan bisa berubah, bisa juga kebetulan tetap."
+      },
+      {
+        "number": "05",
+        "text": "Kalimat yang tak menunjuk siapa pun tak perlu tahu di mana para penunjuk berdiri.",
+        "resonance": "Untuk kalimat, penugasan tidak berperan, jadi ekstensionalitas berbunyi $\\mathfrak{M}_1 \\vDash \\varphi \\iff \\mathfrak{M}_2 \\vDash \\varphi$."
+      },
+      {
+        "number": "06",
+        "text": "Menyebut nama panjang dan menunjuk langsung selalu tiba di pintu yang sama.",
+        "resonance": "$\\mathrm{Val}^{\\mathfrak{M}}_s(t[t'/x]) = \\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(t)$ dengan $m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')$."
+      },
+      {
+        "number": "07",
+        "text": "Jangan meminjam nama yang sedang dipakai pencari lain.",
+        "resonance": "Substitusi pada formula hanya sah bila $t'$ bebas untuk $x$; bila tidak, variabel di $t'$ tertangkap kuantor dan artinya berubah."
+      },
+      {
+        "number": "08",
+        "text": "Tulisan dan dunia bertemu di satu jembatan: ganti dulu atau hitung dulu.",
+        "resonance": "$\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi\\,[s[m/x]]$ menghubungkan sintaks dan semantik."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Buku Warna Bersampul Kain",
+    "subtitle": "Catatan batin seorang pelukis papan reklame bioskop yang kini menjaga warung kopi di puncak lorong tangga, dari sore ketika dua proyektor diikat ke pagar jembatan sampai malam festival ketika ia menulis satu baris baru di buku warnanya",
+    "paragraphs": [
+      "Dua proyektor diikat rafia ke pagar jembatan, anak muda itu tidak tidur semalaman kelihatan dari matanya, aku tawari kopi ia minta teh, ya sudah, teh, dan Bu Ratmi datang membawa kartu-kartu seperti membawa surat utang, takut dicetak ulang, padahal apa yang perlu ditakutkan, cat yang tidak disebut tidak ikut bicara, itu pelajaran pertama yang kudapat dari Pak Darmo, juragan papan reklame di bioskop dekat alun-alun, empat puluh tahun lalu, ketika aku masih mengaduk cat minyak di kaleng susu, katanya kalau pemilik bioskop hanya minta wajah bintangnya diperbesar, jangan sentuh langit di belakangnya, langit tidak ditanya, langit tidak ikut dinilai, dan benar, tak pernah ada yang protes soal langit, Laras di sebelahku membaca bukunya keras-keras, struktur, domain, simbol, aku tidak mengerti kata-katanya tapi mengerti nadanya, nada orang yang baru menemukan bahwa hal yang ia kira remeh ternyata bisa dibuktikan, nada yang sama dengan Pak Darmo dulu.",
+      "Anak muda itu mengaku mengujinya di maket kardus satu rumah, satu rumah, aduh, seperti melukis wajah bintang film di kertas seukuran perangko lalu berharap papan setinggi dua orang akan sama, dan Laras langsung tahu di mana salahnya, ada dua rumah yang berbeda, katanya, di maket salah, di sini benar, tanahnya harus sama, cucuku, cucuku, ibunya dulu tidak suka hitungan, entah dari mana ia dapat kepala seperti itu, mungkin dari menghitung anak tangga setiap pulang sekolah, tujuh rumah, empat puluh dua anak tangga, aku pernah menghitungnya waktu lututku masih kuat, sekarang aku hanya naik sampai warung lalu menunggu orang datang, dan orang memang datang, tamu dari Surabaya, dari Jakarta, kemarin ada yang dari Belanda, semuanya memotret dinding yang dulu kucat dengan tangan, dan Bayu berlari naik turun memeriksa warna, berteriak rumah empat biru, rumah lima biru, dua kali, sekali untuk setiap cahaya, anak itu tidak akan pernah kehabisan napas.",
+      "Malam festival, bulan kuning terbit di rumah Inah, terlalu besar untuk rumah sekecil itu, Inah sendiri yang bilang, tapi bagus, memantul di air seperti bulan sungguhan yang turun mandi, dan biru tetap biru, aku melihatnya dan merasa lega seperti dulu ketika papan selesai dipasang dan wajah bintangnya tidak miring, semua kartu benar kecuali satu yang sudah dicetak ulang, Laras berdiri di samping Bu Ratmi dan berkata yang tidak disebut tidak ikut menentukan, kalimatku, tapi dengan bahasa buku, dan aku pura-pura tidak mendengar supaya ia tidak tahu aku bangga, lalu aku buka buku warnaku, sampulnya kain batik yang sudah pudar, isinya semua cat yang pernah menempel di lorong ini sejak kampung ini belum berwarna, dan kutulis satu baris dengan pensil, Rancangan Bulan, ungu untuk kuning, biru tetap, biar tahun depan orang tahu apa yang berubah dan apa yang tidak, sebab itulah gunanya catatan, bukan mengingat segalanya, tapi mengingat yang perlu."
+    ]
+  },
+  "song": {
+    "title": "Biru Tetap Biru",
+    "artist": "Pengamen Jembatan Kaca",
+    "album": "Almanak Semantik Orde Pertama · Lagu Keenam",
+    "tempo": "96 BPM · Akustik gitar dan kendang",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/ekstensionalitas-semantik/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kereta lewat, tebing bergetar,",
+          "Tujuh rumah di lorong yang terjal,",
+          "Dua cahaya menunggu diputar,",
+          "Siang dan bulan, mana yang kekal."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Biru tetap biru, kuning boleh berganti,",
+          "Yang tak disebut tak ikut menanti,",
+          "Sepakat di kata, sepakat di jawaban,",
+          "Asal tanahnya sama, tak ada keraguan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Maket kardus cuma satu rumah,",
+          "Ada dua rumah, jawabnya salah,",
+          "Kata semua berjalan di tanah,",
+          "Tanah yang beda, jawaban berpisah."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Sebut panjang, rumah di bawahnya,",
+          "Atau lari dulu, tunjuk saja,",
+          "Dua jalan, satu pintunya,",
+          "Rumah lima, es teh di beranda."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jangan pinjam huruf yang sedang mencari,",
+          "Nanti tertangkap, artinya lari,",
+          "Ganti dulu nama yang terikat,",
+          "Baru titipkan, semuanya tepat."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Bulan kuning di air Brantas,", "Biru tetap biru, sampai batas."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dinyanyikan pengamen di jembatan kaca Kampung Warna-Warni Jodipan, dengan gitar akustik, kendang kecil, dan sesekali seruling bambu, gaya musik jalanan Malang yang santai tetapi berderap. Bait 1 dibuka pelan dengan petikan gitar, menirukan getaran kereta di jembatan rel lewat ketukan kendang yang rendah dan berulang. Reff dinyanyikan bersama-sama oleh penonton: baris pertama mantap di nada tinggi untuk biru yang tak berubah, baris kedua turun setengah nada untuk kuning yang boleh berganti. Pada Bait 2, gitar berhenti tepat di kata satu rumah, menyisakan kendang sendirian, seperti maket yang terlalu kecil. Bait 3 dipercepat, seperti anak yang berlari menuruni tangga. Bridge memakai seruling bambu yang memainkan dua melodi bergantian, dua huruf yang hampir tertukar, lalu menyatu kembali pada baris terakhir. Outro dinyanyikan pelan oleh satu suara, ditutup satu petikan gitar yang dibiarkan bergaung di atas sungai."
+  },
+  "guidedImagery": {
+    "title": "Menuruni Lorong Tangga Warna-Warni",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan ke sebuah kampung bercat cerah di tebing sungai di Malang, memperhatikan dua cahaya yang bergantian mewarnai dinding yang sama, dan merasakan bagaimana sebuah kalimat hanya mendengar kata-kata yang ia sebut.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Di Puncak Lorong",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di anak tangga teratas sebuah lorong sempit. Di bawahmu, tujuh rumah kecil menurun curam sampai ke tepi sungai yang cokelat dan tenang. Dindingnya biru, kuning, merah jambu. Payung warna-warni tergantung di atas kepalamu. Dari kejauhan terdengar kereta melintas, dan tebing bergetar pelan di bawah kakimu.",
+        "sensoryCue": "Rasakan pegangan tangga besi yang hangat oleh matahari sore dan cium aroma kopi dari warung di sampingmu.",
+        "image": "/images/ekstensionalitas-semantik/guided-1.webp",
+        "conceptAnchor": "Domain: tujuh rumah di lorong tangga, dunia yang sedang dibicarakan."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dua Cahaya",
+        "durationSeconds": 35,
+        "prompt": "Senja turun. Dari jembatan di atas sungai, dua lampu besar menyala bergantian. Cahaya pertama mewarnai dinding seperti siang hari. Cahaya kedua mengubah setiap dinding kuning menjadi ungu, dan memasang bulan kuning di rumah paling bawah. Perhatikan dinding-dinding biru. Di kedua cahaya, biru tetap biru. Rumah-rumah tidak berpindah sedikit pun.",
+        "sensoryCue": "Ada ketenangan pada sesuatu yang tetap ketika yang lain berganti rupa.",
+        "image": "/images/ekstensionalitas-semantik/section-rancangan.webp",
+        "conceptAnchor": "Dua struktur $\\mathfrak{M}_1$, $\\mathfrak{M}_2$ berdomain sama yang sepakat pada $B$ dan berbeda pada $K$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Kalimat yang Hanya Mendengar",
+        "durationSeconds": 40,
+        "prompt": "Ucapkan dalam hati: rumah di bawah rumah Bu RT berwarna biru. Biarkan cahaya terus bergantian. Kuning menjadi ungu, ungu menjadi kuning. Kalimatmu tidak bergeming, karena ia tidak menyebut kuning. Ia hanya mendengar kata-kata yang ia ucapkan. Rasakan betapa ringannya tidak harus memperhatikan segalanya.",
+        "sensoryCue": "Tarik napas pelan. Yang tidak disebut boleh berubah tanpa mengusikmu.",
+        "conceptAnchor": "Ekstensionalitas: $\\mathfrak{M}_1 \\vDash B(f(c)) \\iff \\mathfrak{M}_2 \\vDash B(f(c))$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Tanah yang Sama",
+        "durationSeconds": 35,
+        "prompt": "Sekarang bayangkan seseorang meletakkan sebuah maket kardus di sampingmu, berisi satu rumah kecil saja. Tanyakan pada dirimu: adakah dua rumah yang berbeda? Di lorong ini, ya. Di maket itu, tidak. Rasakan bagaimana kata semua dan kata ada berjalan di atas tanah, dan bagaimana tanah yang berbeda memberi jawaban yang berbeda.",
+        "sensoryCue": "Tekankan telapak kakimu ke anak tangga. Inilah tanah yang sama untuk kedua cahaya.",
+        "image": "/images/ekstensionalitas-semantik/section-semesta.webp",
+        "conceptAnchor": "Domain harus sama: $|\\mathfrak{M}_1| = |\\mathfrak{M}_2|$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Dua Jalan ke Satu Pintu",
+        "durationSeconds": 40,
+        "prompt": "Seorang anak kecil berlari menuruni tangga, berhenti di depan rumah keempat, lalu menunjuk ke bawah. Pada saat yang sama, seseorang di sampingmu membaca petunjuk: rumah di bawah dari rumah di bawah rumah Bu RT. Ikuti keduanya dengan matamu. Mereka bertemu di depan pintu yang sama. Biarkan gambaran itu tinggal sebentar, lalu perlahan kembali ke ruanganmu, membawa dua jalan yang selalu bertemu.",
+        "sensoryCue": "Dengarkan langkah kaki kecil di anak tangga, lalu hening.",
+        "image": "/images/ekstensionalitas-semantik/section-titipan.webp",
+        "conceptAnchor": "Proposisi substitusi: $\\mathrm{Val}_s(f(f(c))) = \\mathrm{Val}_{s[4/x]}(f(x)) = 5$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang ekstensionalitas dan proposisi substitusi: dari arti relevansi dan bunyi tepat proposisinya, mengapa domain harus sama, dan bentuknya untuk kalimat, sampai jebakan pada simbol yang diperselisihkan, syarat bebas untuk, bukti kedua proposisi, latihan naskah, dan bagaimana keduanya dipakai di bagian berikutnya untuk $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dimaksud ekstensionalitas dalam semantik orde pertama?",
+        "answer": "Ekstensionalitas, kadang disebut relevansi, adalah kenyataan bahwa keterpenuhan formula $\\varphi$ di struktur $\\mathfrak{M}$ relatif terhadap penugasan $s$ hanya bergantung pada domain dan arti yang diberikan $\\mathfrak{M}$ dan $s$ kepada unsur bahasa yang benar-benar muncul di $\\varphi$. Simbol lain tidak ikut menentukan."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa bunyi tepat Proposisi Ekstensionalitas?",
+        "answer": "Misalkan $\\varphi$ formula, $\\mathfrak{M}_1$ dan $\\mathfrak{M}_2$ struktur dengan $|\\mathfrak{M}_1| = |\\mathfrak{M}_2|$, dan $s$ penugasan variabel pada domain itu. Bila $c^{\\mathfrak{M}_1} = c^{\\mathfrak{M}_2}$, $R^{\\mathfrak{M}_1} = R^{\\mathfrak{M}_2}$, dan $f^{\\mathfrak{M}_1} = f^{\\mathfrak{M}_2}$ untuk setiap konstanta, simbol relasi, dan simbol fungsi yang muncul di $\\varphi$, maka $\\mathfrak{M}_1 \\vDash \\varphi\\,[s]$ bila dan hanya bila $\\mathfrak{M}_2 \\vDash \\varphi\\,[s]$.",
+        "formula": "\\mathfrak{M}_1 \\vDash \\varphi\\,[s] \\iff \\mathfrak{M}_2 \\vDash \\varphi\\,[s]"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa disebut ekstensionalitas?",
+        "answer": "Ekstensi sebuah simbol adalah apa yang ditunjuknya di struktur: anggota untuk konstanta, himpunan tupel untuk simbol relasi, fungsi untuk simbol fungsi. Proposisi ini mengatakan bahwa hanya ekstensi simbol-simbol yang muncul yang penting, bukan cara lain apa pun untuk membedakan struktur. Naskah juga menyebutnya relevansi: hanya yang relevan, yaitu yang disebut, yang menentukan."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa bentuk ekstensionalitas untuk kalimat?",
+        "answer": "Bila $\\varphi$ kalimat dan $\\mathfrak{M}_1$, $\\mathfrak{M}_2$ memenuhi syarat proposisi, maka $\\mathfrak{M}_1 \\vDash \\varphi$ bila dan hanya bila $\\mathfrak{M}_2 \\vDash \\varphi$. Buktinya memakai fakta dari bagian Penugasan Variabel bahwa keterpenuhan kalimat tidak bergantung pada penugasan.",
+        "formula": "\\mathfrak{M}_1 \\vDash \\varphi \\iff \\mathfrak{M}_2 \\vDash \\varphi"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Apa isi proposisi substitusi untuk term?",
+        "answer": "Untuk struktur $\\mathfrak{M}$, term $t$ dan $t'$, serta penugasan $s$: nilai $t[t'/x]$ relatif terhadap $s$ sama dengan nilai $t$ relatif terhadap $s[m/x]$, dengan $m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')$. Mengganti $x$ dengan $t'$ sama dengan menitipkan nilai $t'$ kepada $x$.",
+        "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(t[t'/x]) = \\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(t)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $s[m/x]$?",
+        "answer": "$s[m/x]$ adalah penugasan yang memberi $x$ nilai $m$ dan memberi setiap variabel lain nilai yang sama seperti $s$. Ia adalah varian-$x$ dari $s$ yang khusus menaruh $m$ di $x$. Dalam cerita Jodipan, satu anak berpindah berdiri ke rumah $m$, anak-anak lain tetap di tempatnya.",
+        "formula": "s[m/x](y) = \\begin{cases} m & y \\equiv x \\\\ s(y) & \\text{selainnya} \\end{cases}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca $\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s]$?",
+        "answer": "Bacalah dari dalam: ambil formula $\\varphi$, ganti setiap kemunculan bebas $x$ dengan term $t'$, lalu tanyakan apakah formula hasilnya terpenuhi di $\\mathfrak{M}$ relatif terhadap $s$. Kurung siku pertama, $[t'/x]$, adalah substitusi pada tulisan; kurung siku kedua, $[s]$, adalah penugasan."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $t[t'/x]$ dan $s[m/x]$?",
+        "answer": "Keduanya memakai lambang yang mirip tetapi bekerja di dunia berbeda. $t[t'/x]$ adalah term baru, hasil mengganti $x$ dengan term $t'$; ia urusan sintaks. $s[m/x]$ adalah penugasan baru yang menaruh anggota domain $m$ di $x$; ia urusan semantik. Proposisi substitusi justru menyatakan bahwa keduanya memberi hasil yang sama."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah dua struktur yang berbeda pada sebuah simbol pasti berbeda nilainya untuk formula yang memuat simbol itu?",
+        "answer": "Tidak. Ekstensionalitas hanya syarat cukup. Dalam contoh Jodipan, $\\mathfrak{M}_1$ dan $\\mathfrak{M}_2$ berbeda pada $K$, tetapi $\\forall x\\,(B(x) \\to \\lnot K(x))$ benar di keduanya. Yang hilang hanya jaminannya; kalimat seperti itu harus diperiksa sendiri."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bukankah cukup bila kedua struktur sepakat pada semua simbol, tanpa domain yang sama?",
+        "answer": "Tidak cukup. Kalimat $\\exists x\\, \\exists y\\, (x \\neq y)$ tidak memuat simbol non-logis, jadi kesepakatan simbol terpenuhi begitu saja, tetapi ia benar di domain berisi dua anggota atau lebih dan salah di domain satu anggota. Lagi pula, arti simbol hidup di atas domainnya, jadi kesamaan arti baru bermakna bila domainnya sama.",
+        "formula": "\\mathfrak{M}_0 \\nvDash \\exists x\\, \\exists y\\, (x \\neq y), \\quad |\\mathfrak{M}_0| = \\{1\\}"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah identitas, penghubung, dan kuantor juga harus disepakati?",
+        "answer": "Tidak. Simbol-simbol itu logis: artinya ditetapkan oleh definisi keterpenuhan, sama di semua struktur. Identitas $t_1 = t_2$ selalu berarti kedua nilai sama. Yang perlu disepakati hanya simbol non-logis: konstanta, simbol relasi, dan simbol fungsi."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah mengganti $x$ dengan term apa saja di sebuah formula?",
+        "answer": "Tidak. Substitusi pada formula hanya didefinisikan bila $t'$ bebas untuk $x$ di $\\varphi$: tidak ada kemunculan bebas $x$ yang berada dalam cakupan kuantor yang mengikat variabel di $t'$. Contoh: $y$ tidak bebas untuk $x$ di $\\exists y\\,(f(y) = x)$. Penggantian buta memberi $\\exists y\\,(f(y) = y)$ yang artinya lain sama sekali.",
+        "formula": "\\exists y\\,(f(y) = x) \\;\\leadsto\\; \\exists y\\,(f(y) = y) \\quad (\\text{tertangkap})"
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Bagaimana menjelaskan ekstensionalitas dengan contoh sehari-hari?",
+        "answer": "Sebuah resep yang hanya menyebut tepung, gula, dan telur akan menghasilkan kue yang sama di dua dapur yang bahan-bahan itu sama dan ovennya sama, walau dapur pertama penuh garam dan dapur kedua tidak menyimpan garam. Garam tidak disebut, jadi garam tidak ikut menentukan. Di Jodipan, kartu teka-teki yang tidak menyebut kuning tetap benar walau kuning diganti ungu."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Bagaimana menjelaskan proposisi substitusi dengan contoh sehari-hari?",
+        "answer": "Menyebut alamat lengkap, rumah di bawah dari rumah di bawah rumah Bu RT, sama dengan berjalan dulu ke rumah di bawah rumah Bu RT, berdiri di sana, lalu berkata: yang di bawah tempat saya berdiri. Atau, seperti Mbah Kasan: melukis wajah bintang film dari namanya, dengan mencari dulu fotonya, atau langsung dari fotonya. Hasilnya sama."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Bagaimana bukti Proposisi Ekstensionalitas berjalan?",
+        "answer": "Pertama, induksi pada term: untuk term yang simbolnya disepakati, $\\mathrm{Val}^{\\mathfrak{M}_1}_s(t) = \\mathrm{Val}^{\\mathfrak{M}_2}_s(t)$. Kedua, induksi pada formula untuk semua penugasan sekaligus. Kasus atom memakai klaim term dan kesepakatan pada $R$. Kasus penghubung langsung dari hipotesis induksi. Kasus kuantor memakai domain yang sama dan hipotesis induksi pada $s[m/x]$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa induksi pada formula harus berlaku untuk semua penugasan?",
+        "answer": "Karena klausa kuantor mengganti $s$ dengan $s[m/x]$. Untuk menyimpulkan tentang $\\forall x\\, \\psi$ relatif terhadap $s$, kita perlu hipotesis induksi tentang $\\psi$ relatif terhadap $s[m/x]$ untuk setiap $m$. Pernyataan yang lebih kuat inilah yang bisa dibuktikan dengan induksi."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan proposisi substitusi untuk formula?",
+        "answer": "Induksi pada $\\varphi$ untuk semua penugasan. Kasus atom memakai proposisi untuk term. Kasus penghubung dari hipotesis induksi. Untuk $\\forall y\\, \\psi$: bila $y \\equiv x$, substitusi tak mengubah apa pun dan $x$ tak bebas, jadi $s$ dan $s[m/x]$ memberi jawaban sama. Bila $y \\not\\equiv x$ dan $x$ bebas di $\\psi$, syarat bebas untuk menjamin $y$ tak muncul di $t'$, sehingga $\\mathrm{Val}_{s[k/y]}(t') = m$ dan $s[k/y][m/x] = s[m/x][k/y]$. Bukti lengkapnya ada di Pelajari Lebih Lanjut."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apa hubungan bagian ini dengan bagian Penugasan Variabel?",
+        "answer": "Bagian Penugasan Variabel menunjukkan bahwa dari penugasan, hanya nilai variabel bebas $\\varphi$ yang penting. Bagian ini menunjukkan bahwa dari struktur, hanya domain dan arti simbol yang muncul di $\\varphi$ yang penting. Keduanya dua wajah dari relevansi yang sama, dan dibuktikan dengan pola yang sama."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Untuk apa kedua proposisi ini dipakai nanti?",
+        "answer": "Bagian berikutnya, Gagasan Semantik, memakai proposisi substitusi untuk membuktikan $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$ dan $\\varphi(t) \\vDash \\exists x\\, \\varphi(x)$. Ekstensionalitas dipakai setiap kali kita menambah konstanta baru ke bahasa dan memperluas struktur, lalu ingin yakin kalimat lama tetap benar, sebuah langkah yang sering muncul sampai bukti teorema kelengkapan.",
+        "formula": "\\forall x\\, \\varphi(x) \\vDash \\varphi(t)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Latihan apa saja yang diberikan naskah?",
+        "answer": "Ada dua. Pertama, jalankan bukti Proposisi Ekstensionalitas secara rinci. Kedua, buktikan proposisi substitusi untuk formula, $\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s]$ bila dan hanya bila $\\mathfrak{M} \\vDash \\varphi\\,[s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]]$. Jawaban keduanya, yang kita susun sendiri, ada di Pelajari Lebih Lanjut."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang ekstensionalitas dalam semantik orde pertama: penjelasan gagasan relevansi, Proposisi Ekstensionalitas beserta sketsa buktinya, akibatnya untuk kalimat, proposisi substitusi untuk term beserta bukti empat kasusnya, proposisi substitusi untuk formula, dan penjelasan naskah tentang maksud kedua proposisi substitusi. Naskah menyerahkan bukti rinci ekstensionalitas dan bukti substitusi untuk formula sebagai latihan. Sesudahnya ada catatan tambahan yang ditandai: rumusan informal dan resmi, jawaban kedua latihan yang kita susun sendiri, contoh tentang domain dan variabel yang tertangkap, pengayaan tentang mengganti nama variabel terikat, latihan tambahan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "explain",
+        "title": "Ekstensionalitas",
+        "body": "Ekstensionalitas, kadang disebut relevansi, dapat diungkapkan secara informal sebagai berikut: satu-satunya faktor yang berpengaruh pada keterpenuhan formula $\\varphi$ di struktur $\\mathfrak{M}$ relatif terhadap penugasan variabel $s$ adalah domain serta penugasan yang dibuat oleh $\\mathfrak{M}$ dan $s$ kepada unsur-unsur bahasa yang benar-benar muncul di $\\varphi$.\nSalah satu akibat langsung ekstensionalitas adalah: bila dua struktur $\\mathfrak{M}$ dan $\\mathfrak{M}'$ sepakat tentang semua unsur bahasa yang muncul di kalimat $\\varphi$ dan punya domain yang sama, maka $\\mathfrak{M}$ dan $\\mathfrak{M}'$ juga harus sepakat apakah $\\varphi$ sendiri benar."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (Ekstensionalitas)",
+        "body": "Misalkan $\\varphi$ formula, $\\mathfrak{M}_1$ dan $\\mathfrak{M}_2$ struktur dengan $|\\mathfrak{M}_1| = |\\mathfrak{M}_2|$, dan $s$ penugasan variabel pada $|\\mathfrak{M}_1| = |\\mathfrak{M}_2|$. Bila $c^{\\mathfrak{M}_1} = c^{\\mathfrak{M}_2}$, $R^{\\mathfrak{M}_1} = R^{\\mathfrak{M}_2}$, dan $f^{\\mathfrak{M}_1} = f^{\\mathfrak{M}_2}$ untuk setiap konstanta $c$, simbol relasi $R$, dan simbol fungsi $f$ yang muncul di $\\varphi$, maka $\\mathfrak{M}_1 \\vDash \\varphi\\,[s]$ bila dan hanya bila $\\mathfrak{M}_2 \\vDash \\varphi\\,[s]$.\nBukti. Pertama buktikan (dengan induksi pada $t$) bahwa untuk setiap term yang konstanta dan simbol fungsinya muncul di $\\varphi$, $\\mathrm{Val}^{\\mathfrak{M}_1}_s(t) = \\mathrm{Val}^{\\mathfrak{M}_2}_s(t)$. Lalu buktikan proposisi dengan induksi pada $\\varphi$, memakai klaim yang baru dibuktikan untuk dasar induksi (ketika $\\varphi$ atom).",
+        "formula": "\\mathfrak{M}_1 \\vDash \\varphi\\,[s] \\iff \\mathfrak{M}_2 \\vDash \\varphi\\,[s]"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan: Bukti Rinci",
+        "body": "Jalankan bukti Proposisi Ekstensionalitas secara rinci."
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat (Ekstensionalitas untuk Kalimat)",
+        "body": "Misalkan $\\varphi$ kalimat dan $\\mathfrak{M}_1$, $\\mathfrak{M}_2$ seperti dalam Proposisi Ekstensionalitas. Maka $\\mathfrak{M}_1 \\vDash \\varphi$ bila dan hanya bila $\\mathfrak{M}_2 \\vDash \\varphi$.\nBukti. Mengikuti dari Proposisi Ekstensionalitas lewat akibat di bagian Penugasan Variabel: bila $\\varphi$ kalimat, $\\mathfrak{M} \\vDash \\varphi\\,[s]$ bila dan hanya bila $\\mathfrak{M} \\vDash \\varphi\\,[s']$ untuk setiap penugasan $s'$.",
+        "formula": "\\mathfrak{M}_1 \\vDash \\varphi \\iff \\mathfrak{M}_2 \\vDash \\varphi"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Nilai Bergantung pada Subterm",
+        "body": "Selain itu, nilai sebuah term, dan apakah sebuah struktur memenuhi sebuah formula atau tidak, hanya bergantung pada nilai subterm-subtermnya."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (Substitusi pada Term)",
+        "body": "Misalkan $\\mathfrak{M}$ struktur, $t$ dan $t'$ term, dan $s$ penugasan variabel. Maka $\\mathrm{Val}^{\\mathfrak{M}}_s(t[t'/x]) = \\mathrm{Val}^{\\mathfrak{M}}_{s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]}(t)$.\nBukti. Dengan induksi pada $t$.\n1. Bila $t$ konstanta, katakanlah $t \\equiv c$, maka $t[t'/x] = c$, dan $\\mathrm{Val}^{\\mathfrak{M}}_s(c) = c^{\\mathfrak{M}} = \\mathrm{Val}^{\\mathfrak{M}}_{s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]}(c)$.\n2. Bila $t$ variabel selain $x$, katakanlah $t \\equiv y$, maka $t[t'/x] = y$, dan $\\mathrm{Val}^{\\mathfrak{M}}_s(y) = \\mathrm{Val}^{\\mathfrak{M}}_{s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]}(y)$ karena $s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x] \\sim_x s$.\n3. Bila $t \\equiv x$, maka $t[t'/x] = t'$. Tetapi $\\mathrm{Val}^{\\mathfrak{M}}_{s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]}(x) = \\mathrm{Val}^{\\mathfrak{M}}_s(t')$ menurut definisi $s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]$.\n4. Bila $t \\equiv f(t_1, \\dots, t_n)$, maka: $\\mathrm{Val}^{\\mathfrak{M}}_s(t[t'/x]) = \\mathrm{Val}^{\\mathfrak{M}}_s(f(t_1[t'/x], \\dots, t_n[t'/x]))$ menurut definisi $t[t'/x]$; $= f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_s(t_1[t'/x]), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_s(t_n[t'/x]))$ menurut definisi nilai $f(\\dots)$; $= f^{\\mathfrak{M}}(\\mathrm{Val}^{\\mathfrak{M}}_{s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]}(t_1), \\dots, \\mathrm{Val}^{\\mathfrak{M}}_{s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]}(t_n))$ menurut hipotesis induksi; $= \\mathrm{Val}^{\\mathfrak{M}}_{s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]}(t)$ menurut definisi nilai $f(\\dots)$.",
+        "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(t[t'/x]) = \\mathrm{Val}^{\\mathfrak{M}}_{s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]}(t)"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (Substitusi pada Formula)",
+        "body": "Misalkan $\\mathfrak{M}$ struktur, $\\varphi$ formula, $t'$ term, dan $s$ penugasan variabel. Maka $\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s]$ bila dan hanya bila $\\mathfrak{M} \\vDash \\varphi\\,[s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]]$.\nBukti. Latihan.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi\\,[s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]]"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan: Substitusi pada Formula",
+        "body": "Buktikan Proposisi Substitusi pada Formula."
+      },
+      {
+        "kind": "explain",
+        "title": "Maksud Kedua Proposisi Substitusi",
+        "body": "Maksud kedua proposisi substitusi adalah sebagai berikut. Misalkan kita punya term $t$ atau formula $\\varphi$ dan suatu term $t'$, dan kita ingin tahu nilai $t[t'/x]$, atau apakah $\\varphi[t'/x]$ terpenuhi atau tidak di struktur $\\mathfrak{M}$ relatif terhadap penugasan variabel $s$. Kita bisa melakukan substitusinya dulu lalu menilai nilai atau keterpenuhannya relatif terhadap $\\mathfrak{M}$ dan $s$, atau kita bisa lebih dulu menentukan nilai $m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')$ dari $t'$ di $\\mathfrak{M}$ relatif terhadap $s$, mengubah penugasan variabelnya menjadi $s[m/x]$, lalu menilai nilai $t$ di $\\mathfrak{M}$ dan $s[m/x]$, atau apakah $\\mathfrak{M} \\vDash \\varphi\\,[s[m/x]]$. Kedua proposisi menjamin bahwa jawabannya akan sama, cara mana pun yang kita tempuh."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Hal tentang Sketsa Bukti",
+        "body": "Dua catatan kecil tentang sketsa bukti. Klaim tentang term berlaku untuk term yang konstanta dan simbol fungsinya disepakati kedua struktur; itu mencakup semua term yang muncul di $\\varphi$, dan hanya itu yang dibutuhkan. Lalu, meskipun proposisi menyebut satu penugasan $s$, induksi pada $\\varphi$ perlu dijalankan untuk semua penugasan sekaligus, karena kasus kuantor memakai hipotesis induksi pada $s[m/x]$. Catatan ini tambahan kita, bukan isi naskah."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Jawaban Latihan: Bukti Rinci Ekstensionalitas",
+        "body": "Misalkan $\\mathfrak{M}_1$, $\\mathfrak{M}_2$ berdomain sama $D$, dan $\\Sigma$ himpunan simbol non-logis tempat keduanya sepakat.\nKlaim term: untuk setiap term $t$ yang simbol non-logisnya di $\\Sigma$ dan setiap penugasan $s$ pada $D$, $\\mathrm{Val}^{\\mathfrak{M}_1}_s(t) = \\mathrm{Val}^{\\mathfrak{M}_2}_s(t)$. Bila $t \\equiv c$: $c^{\\mathfrak{M}_1} = c^{\\mathfrak{M}_2}$. Bila $t \\equiv x$: keduanya $s(x)$. Bila $t \\equiv f(t_1, \\dots, t_n)$: hipotesis induksi menyamakan nilai setiap $t_i$, dan $f^{\\mathfrak{M}_1} = f^{\\mathfrak{M}_2}$.\nKlaim formula: untuk setiap $\\varphi$ yang simbol non-logisnya di $\\Sigma$ dan setiap penugasan $s$ pada $D$, $\\mathfrak{M}_1 \\vDash \\varphi\\,[s] \\iff \\mathfrak{M}_2 \\vDash \\varphi\\,[s]$.\n1. $\\bot$, $\\top$: tak terpenuhi, berturut-turut terpenuhi, di kedua struktur.\n2. $R(t_1, \\dots, t_n)$: tupel nilai argumen sama menurut klaim term, dan $R^{\\mathfrak{M}_1} = R^{\\mathfrak{M}_2}$.\n3. $t_1 = t_2$: nilai kedua term sama di kedua struktur, jadi kesamaannya pun sama.\n4. $\\lnot \\psi$, $\\psi \\land \\chi$, $\\psi \\lor \\chi$, $\\psi \\to \\chi$, $\\psi \\leftrightarrow \\chi$: simbol subformula ada di $\\Sigma$; hipotesis induksi untuk $\\psi$ dan $\\chi$ relatif terhadap $s$ yang sama, lalu klausa penghubungnya.\n5. $\\forall x\\, \\psi$: $\\mathfrak{M}_1 \\vDash \\forall x\\, \\psi\\,[s]$ bila dan hanya bila untuk setiap $m \\in D$, $\\mathfrak{M}_1 \\vDash \\psi\\,[s[m/x]]$, bila dan hanya bila (hipotesis induksi untuk penugasan $s[m/x]$ pada $D$) untuk setiap $m \\in D$, $\\mathfrak{M}_2 \\vDash \\psi\\,[s[m/x]]$, bila dan hanya bila $\\mathfrak{M}_2 \\vDash \\forall x\\, \\psi\\,[s]$.\n6. $\\exists x\\, \\psi$: sama, dengan untuk paling sedikit satu $m \\in D$.\nProposisi adalah kasus khusus dengan $\\Sigma$ berisi simbol-simbol yang muncul di $\\varphi$. Jawaban ini kita susun sendiri.",
+        "formula": "\\mathfrak{M}_1 \\vDash \\forall x\\, \\psi\\,[s] \\iff \\forall m \\in D\\; \\mathfrak{M}_1 \\vDash \\psi\\,[s[m/x]] \\iff \\forall m \\in D\\; \\mathfrak{M}_2 \\vDash \\psi\\,[s[m/x]] \\iff \\mathfrak{M}_2 \\vDash \\forall x\\, \\psi\\,[s]"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Jawaban Latihan: Bukti Substitusi pada Formula",
+        "body": "Kita buktikan dengan induksi pada $\\varphi$: untuk setiap penugasan $s$ dan setiap term $t'$ yang bebas untuk $x$ di $\\varphi$, $\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi\\,[s[m/x]]$ dengan $m = \\mathrm{Val}^{\\mathfrak{M}}_s(t')$.\n1. $\\bot$, $\\top$: substitusi tak mengubahnya, dan nilainya tak bergantung pada penugasan.\n2. $R(t_1, \\dots, t_n)$: $\\varphi[t'/x] = R(t_1[t'/x], \\dots, t_n[t'/x])$. Menurut proposisi untuk term, $\\mathrm{Val}^{\\mathfrak{M}}_s(t_i[t'/x]) = \\mathrm{Val}^{\\mathfrak{M}}_{s[m/x]}(t_i)$, jadi kedua tupel sama. Identitas $t_1 = t_2$ sama saja.\n3. Penghubung: $t'$ bebas untuk $x$ di $\\varphi$ berarti bebas pula di subformulanya; substitusi masuk ke setiap subformula, lalu pakai hipotesis induksi.\n4. $\\varphi \\equiv \\forall y\\, \\psi$ dan $x$ tidak bebas di $\\varphi$ (termasuk bila $y \\equiv x$): maka $\\varphi[t'/x]$ adalah $\\varphi$ sendiri, dan $s$ serta $s[m/x]$ hanya berbeda di $x$, yang tidak bebas di $\\varphi$. Menurut proposisi di bagian Penugasan Variabel, jawabannya sama.\n5. $\\varphi \\equiv \\forall y\\, \\psi$ dengan $y \\not\\equiv x$ dan $x$ bebas di $\\psi$: kemunculan bebas $x$ itu berada dalam cakupan $\\forall y$, jadi syarat bebas untuk menjamin $y$ tidak muncul di $t'$. Maka $\\varphi[t'/x] = \\forall y\\, \\psi[t'/x]$, dan $\\mathfrak{M} \\vDash \\forall y\\, \\psi[t'/x]\\,[s]$ bila dan hanya bila untuk setiap $k$, $\\mathfrak{M} \\vDash \\psi[t'/x]\\,[s[k/y]]$. Hipotesis induksi dengan penugasan $s[k/y]$ mengubahnya menjadi $\\mathfrak{M} \\vDash \\psi\\,[s[k/y][m'/x]]$ dengan $m' = \\mathrm{Val}^{\\mathfrak{M}}_{s[k/y]}(t')$. Karena $y$ tidak muncul di $t'$, $m' = m$ (nilai term hanya bergantung pada variabelnya). Karena $x \\not\\equiv y$, $s[k/y][m/x] = s[m/x][k/y]$. Jadi syaratnya menjadi: untuk setiap $k$, $\\mathfrak{M} \\vDash \\psi\\,[s[m/x][k/y]]$, yaitu $\\mathfrak{M} \\vDash \\forall y\\, \\psi\\,[s[m/x]]$.\n6. $\\exists y\\, \\psi$: sama, dengan untuk paling sedikit satu $k$.\nJawaban ini kita susun sendiri; naskah menyerahkannya sebagai latihan.",
+        "formula": "s[k/y][m/x] = s[m/x][k/y] \\quad (x \\not\\equiv y), \\qquad \\mathrm{Val}^{\\mathfrak{M}}_{s[k/y]}(t') = \\mathrm{Val}^{\\mathfrak{M}}_s(t') \\quad (y \\text{ tidak di } t')"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Mengapa Domain Harus Sama",
+        "body": "Kalimat $\\exists x\\, \\exists y\\, (x \\neq y)$ tidak memuat simbol non-logis, jadi dua struktur mana pun sepakat pada semua simbolnya. Tetapi ia benar di struktur berdomain $\\{1, \\dots, 7\\}$ dan salah di struktur berdomain $\\{1\\}$. Kesepakatan simbol tanpa domain yang sama tidak cukup. Contoh ini tambahan kita.",
+        "formula": "\\mathfrak{M}_1 \\vDash \\exists x\\, \\exists y\\, (x \\neq y), \\qquad \\mathfrak{M}_0 \\nvDash \\exists x\\, \\exists y\\, (x \\neq y)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Variabel yang Tertangkap",
+        "body": "Dalam struktur $\\mathfrak{M}_1$ contoh berjalan, dengan $f(n) = n + 1$ untuk $n < 7$ dan $f(7) = 7$, ambil $\\varphi = \\exists y\\,(f(y) = x)$ dan $s(y) = 1$. Jalan titip dulu memberi $\\mathfrak{M}_1 \\nvDash \\varphi\\,[s[1/x]]$, karena tak ada $k$ dengan $f(k) = 1$. Penggantian buta $x$ dengan $y$ memberi $\\exists y\\,(f(y) = y)$, yang benar karena $f(7) = 7$. Kedua jawaban berbeda; itulah sebabnya $\\varphi[y/x]$ tidak didefinisikan, karena $y$ tidak bebas untuk $x$ di $\\varphi$. Contoh ini tambahan kita.",
+        "formula": "\\mathfrak{M}_1 \\nvDash \\exists y\\,(f(y) = x)\\,[s[1/x]], \\qquad \\mathfrak{M}_1 \\vDash \\exists y\\,(f(y) = y)\\,[s]"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Wajah Relevansi",
+        "body": "Bagian Penugasan Variabel membuktikan bahwa dari penugasan hanya nilai variabel bebas yang penting; bagian ini membuktikan bahwa dari struktur hanya domain dan arti simbol yang muncul yang penting. Digabung: $\\mathfrak{M} \\vDash \\varphi\\,[s]$ ditentukan oleh domain, arti simbol non-logis di $\\varphi$, dan nilai variabel bebas $\\varphi$. Bukti kasus kuantor di jawaban substitusi juga memakai hasil bagian Penugasan Variabel."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Mengganti Nama Variabel Terikat",
+        "body": "Bila $t'$ tidak bebas untuk $x$ di $\\varphi$, praktik yang lazim adalah mengganti dulu nama variabel terikat yang bentrok dengan variabel baru. Misalnya $\\exists y\\,(f(y) = x)$ diganti menjadi $\\exists z\\,(f(z) = x)$, yang terpenuhi oleh penugasan yang sama. Sekarang $y$ bebas untuk $x$, dan $\\exists z\\,(f(z) = y)$ memberi jawaban yang sama dengan jalan titip dulu. Naskah bagian ini tidak membahas penggantian nama; ini pengayaan.",
+        "formula": "\\exists y\\,(f(y) = x) \\;\\rightsquigarrow\\; \\exists z\\,(f(z) = x) \\;\\rightsquigarrow\\; \\exists z\\,(f(z) = y)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Tautan: Dipakai di Gagasan Semantik",
+        "body": "Bagian berikutnya membuktikan bahwa untuk term tertutup $t$, $\\forall x\\, \\varphi(x) \\vDash \\varphi(t)$ dan $\\varphi(t) \\vDash \\exists x\\, \\varphi(x)$. Kuncinya proposisi substitusi: $\\mathfrak{M} \\vDash \\varphi(t)\\,[s]$ bila dan hanya bila $\\mathfrak{M} \\vDash \\varphi(x)\\,[s[m/x]]$ dengan $m = \\mathrm{Val}^{\\mathfrak{M}}(t)$. Term tertutup tidak memuat variabel, jadi ia pasti bebas untuk $x$.",
+        "formula": "\\forall x\\, \\varphi(x) \\vDash \\varphi(t), \\qquad \\varphi(t) \\vDash \\exists x\\, \\varphi(x)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Tanpa Menghitung Ulang",
+        "body": "Dalam contoh berjalan, tentukan apakah $\\mathfrak{M}_1 \\vDash \\forall x\\,(B(x) \\to B(f(x)))$. Lalu, tanpa menghitung, tentukan jawabannya untuk $\\mathfrak{M}_2$ dan sebutkan alasannya. Petunjuk: periksa $x = 2$, dan perhatikan simbol apa saja yang muncul.",
+        "formula": "\\forall x\\,(B(x) \\to B(f(x)))"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Berbeda di Simbol Fungsi",
+        "body": "Buat struktur $\\mathfrak{M}_3$ berdomain $\\{1, \\dots, 7\\}$ yang sepakat dengan $\\mathfrak{M}_1$ pada $c$, $B$, dan $K$, tetapi dengan $f^{\\mathfrak{M}_3}(n) = n$ untuk setiap $n$. Cari sebuah kalimat yang benar di $\\mathfrak{M}_1$ dan salah di $\\mathfrak{M}_3$, dan jelaskan mengapa ekstensionalitas tidak dilanggar.",
+        "formula": "f^{\\mathfrak{M}_3}(n) = n"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Dua Jalan",
+        "body": "Di $\\mathfrak{M}_2$, dengan $s(v) = 1$ untuk setiap variabel $v$, periksa proposisi substitusi untuk $\\varphi = B(f(x)) \\lor K(x)$ dan $t' = f(f(c))$ lewat kedua jalan: ganti dulu, lalu titip dulu.",
+        "formula": "\\mathfrak{M}_2 \\vDash (B(f(x)) \\lor K(x))[f(f(c))/x]\\,[s] \\;?"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Lorong Tangga Jodipan",
+        "body": "Bahasa $\\mathcal{L} = \\{c, f, B, K\\}$: rumah Bu RT, rumah tepat di bawah, biru, kuning. Struktur $\\mathfrak{M}_1$ (Rancangan Siang) dan $\\mathfrak{M}_2$ (Rancangan Bulan) berdomain $\\{1, \\dots, 7\\}$, dengan $c \\mapsto 3$, $f(n) = n + 1$ untuk $n < 7$ dan $f(7) = 7$, serta $B = \\{2, 4, 5\\}$ di keduanya; $K^{\\mathfrak{M}_1} = \\{1, 3, 6\\}$ dan $K^{\\mathfrak{M}_2} = \\{7\\}$. Kalimat $B(f(c))$, $\\exists x\\,(B(x) \\land B(f(x)))$, dan $\\forall x\\,(x = c \\to \\lnot B(x))$ benar di keduanya menurut ekstensionalitas; $K(c)$ benar di $\\mathfrak{M}_1$ dan salah di $\\mathfrak{M}_2$. Dengan $s(v) = 1$: $\\mathrm{Val}_s(f(f(c))) = 5 = \\mathrm{Val}_{s[4/x]}(f(x))$.",
+        "formula": "|\\mathfrak{M}_i| = \\{1, \\dots, 7\\},\\; c \\mapsto 3,\\; B = \\{2, 4, 5\\};\\; K^{\\mathfrak{M}_1} = \\{1, 3, 6\\},\\; K^{\\mathfrak{M}_2} = \\{7\\}"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Extensionality}\n\n\\begin{explain}\nExtensionality, sometimes called relevance, can be expressed\ninformally as follows: the only factors that bear upon the\nsatisfaction of !!{formula}~$!A$ in !!a{structure}~$\\Struct M$\nrelative to !!a{variable} assignment~$s$, are the\n!!{domain} and the assignments made by~$\\Struct M$ and~$s$ to the\nelements of the language that actually appear in~$!A$.\n\nOne immediate consequence of extensionality is that where two\n!!{structure}s~$\\Struct M$ and~$\\Struct M'$ agree on all the elements\nof the language appearing in a sentence~$!A$ and have the same\ndomain,~$\\Struct M$ and~$\\Struct M'$ must also agree on whether or not\n$!A$ itself is true.\n\\end{explain}\n\n\\begin{prop}[Extensionality]\n  \\ollabel{prop:extensionality}\n  Let $!A$ be !!a{formula}, and $\\Struct M_1$ and $\\Struct M_2$ be\n  !!{structure}s with $\\Domain{M_1} = \\Domain{M_2}$, and $s$ a\n  variable assignment on $\\Domain{M_1} = \\Domain{M_2}$.  If\n  $\\Assign{c}{M_1} = \\Assign{c}{M_2}$, $\\Assign{R}{M_1}=\\Assign{R}{M_2}$,\n  and $\\Assign{f}{M_1} = \\Assign{f}{M_2}$ for every !!{constant}~$c$,\n  relation symbol~$R$, and !!{function} $f$ occurring in~$!A$, then\n  $\\Sat{M_1}{!A}[s]$ iff $\\Sat{M_2}{!A}[s]$.\n\\end{prop}\n\n\\begin{proof}\n  First prove (by induction on~$t$) that for every term whose constants and function symbols occur in~$!A$,\n  $\\Value{t}{M_1}[s] = \\Value{t}{M_2}[s]$.  Then prove the proposition\n  by induction on~$!A$, making use of the claim just proved for the\n  induction basis (where $!A$ is atomic).\n\\end{proof}\n\n\\begin{prob}\nCarry out the proof of \\olref[fol][syn][ext]{prop:extensionality} in\ndetail.\n\\end{prob}\n\n\\begin{cor}[Extensionality for !!^{sentence}s]\n  \\ollabel{cor:extensionality-sent}\n  Let $!A$ be !!a{sentence} and $\\Struct{M_1}$, $\\Struct{M_2}$ as in\n  \\olref{prop:extensionality}. Then $\\Sat{M_1}{!A}$ iff $\\Sat{M_2}{!A}$.\n\\end{cor}\n\n\\begin{proof}\nFollows from \\olref{prop:extensionality} by \\olref[ass]{cor:sat-sentence}.\n\\end{proof}\n\nMoreover, the value of a term, and whether or not !!a{structure}\nsatisfies !!a{formula}, only depend on the values of its subterms.\n\n\\begin{prop}\\ollabel{prop:ext-terms}\nLet $\\Struct M$ be !!a{structure}, $t$ and $t'$ terms, and $s$ a\nvariable assignment. Then $\\Value{\\Subst{t}{t'}{x}}{M}[s] =\n\\Value{t}{M}[\\Subst{s}{\\Value{t'}{M}[s]}{x}]$.\n\\end{prop}\n\n\\begin{proof}\nBy induction on~$t$.\n\\begin{enumerate}\n\\item If $t$ is a constant, say, $t\\ident c$, then $\\Subst{t}{t'}{x} =\n  c$, and $\\Value{c}{M}[s] = \\Assign{c}{M} =\n  \\Value{c}{M}[\\Subst{s}{\\Value{t'}{M}[s]}{x}]$.\n\n\\item If $t$ is a variable other than~$x$, say, $t \\ident y$, then\n  $\\Subst{t}{t'}{x} = y$, and $\\Value{y}{M}[s] =\n  \\Value{y}{M}[\\Subst{s}{\\Value{t'}{M}[s]}{x}]$ since\n  $\\varAssign{s}{\\Subst{s}{\\Value{t'}{M}[s]}{x}}{x}$.\n\n\\item If $t \\ident x$, then $\\Subst{t}{t'}{x} = t'$. But\n  $\\Value{x}{M}[\\Subst{s}{\\Value{t'}{M}[s]}{x}] = \\Value{t'}{M}[s]$ by\n  definition of~$\\Subst{s}{\\Value{t'}{M}[s]}{x}$.\n\n\\item If $t \\ident \\Atom{f}{t_1,\\dots,t_n}$ then we have:\n\\begin{multline*}\n  \\Value{\\Subst{t}{t'}{x}}{M}[s]  = \\\\\n  \\begin{aligned}[b]\n& = \\Value{\\Atom{f}{\\Subst{t_1}{t'}{x}, \\dots, \\Subst{t_n}{t'}{x}}}{M}[s]\\\\\n& \\qquad    \\text{ by definition of $\\Subst{t}{t'}{x}$}\\\\\n& = \\Assign{f}{M}(\\Value{\\Subst{t_1}{t'}{x}}{M}[s], \\dots,\n    \\Value{\\Subst{t_n}{t'}{x}}{M}[s])\\\\\n    & \\qquad  \\text{ by definition of $\\Value{\\Atom{f}{\\dots}}{M}[s]$}\\\\\n& = \\Assign{f}{M}(\\Value{t_1}{M}[\\Subst{s}{\\Value{t'}{M}[s]}{x}], \\dots,\n   \\Value{t_n}{M}[\\Subst{s}{\\Value{t'}{M}[s]}{x}])\\\\\n& \\qquad    \\text{ by induction hypothesis}\\\\\n& = \\Value{t}{M}[\\Subst{s}{\\Value{t'}{M}[s]}{x}]\n    \\text{ by definition of $\\Value{\\Atom{f}{\\dots}}{M}[\\Subst{s}{\\Value{t'}{M}[s]}{x}]$}\n  \\end{aligned}\n\\end{multline*}\n\\end{enumerate}\n\\end{proof}\n\n\\begin{prop}\\ollabel{prop:ext-formulas} Let $\\Struct M$ be\n!!a{structure}, $!A$ !!a{formula}, $t'$~a term, and $s$~a variable\nassignment. Then $\\Sat{M}{\\Subst{!A}{t'}{x}}[s]$ iff\n$\\Sat{M}{!A}[\\Subst{s}{\\Value{t'}{M}[s]}{x}]$.\n\\end{prop}\n\n\\begin{proof}\nExercise.\n\\end{proof}\n\n\\begin{prob}\nProve \\olref[fol][syn][ext]{prop:ext-formulas}\n\\end{prob}\n\n\\begin{explain}\n  The point of\n  \\zcref{fol:syn:ext:prop:ext-terms,fol:syn:ext:prop:ext-formulas} is\n  the following. Suppose we have a term $t$ or !!a{formula}~$!A$ and\n  some term~$t'$, and we want to know the value of $\\Subst{t}{t'}{x}$\n  or whether or not $\\Subst{!A}{t'}{x}$ is satisfied in\n  !!a{structure}~$\\Struct M$ relative to !!a{variable} assignment~$s$.\n  Then we can either perform the substitution first and then consider\n  the value or satisfaction relative to $\\Struct{M}$ and~$s$, or we\n  can first determine the value~$m = \\Value{t'}{M}[s]$ of $t'$ in\n  $\\Struct{M}$ relative to~$s$, change the !!{variable} assignment\n  to~$\\Subst{s}{m}{x}$ and then consider the value of~$t$ in\n  $\\Struct{M}$ and~$\\Subst{s}{m}{x}$, or whether\n  $\\Sat{M}{!A}[\\Subst{s}{m}{x}]$.\n  \\zcref[S]{fol:syn:ext:prop:ext-terms,fol:syn:ext:prop:ext-formulas}\n  guarantee that the answer will be the same, whichever way we do it.\n\\end{explain}",
+    "sourceExcerpts": [
+      {
+        "heading": "Extensionality",
+        "text": "Informally, extensionality (or relevance) says that whether a formula is satisfied in a structure relative to a variable assignment depends only on the domain and on what the structure and the assignment give to the parts of the language that actually occur in the formula.",
+        "formula": "\\mathfrak{M}_1 \\vDash \\varphi\\,[s] \\iff \\mathfrak{M}_2 \\vDash \\varphi\\,[s]"
+      },
+      {
+        "heading": "Extensionality for Sentences",
+        "text": "If two structures have the same domain and agree on every constant, relation symbol, and function symbol occurring in a sentence, they agree on whether the sentence is true. This follows because satisfaction of a sentence does not depend on the assignment.",
+        "formula": "\\mathfrak{M}_1 \\vDash \\varphi \\iff \\mathfrak{M}_2 \\vDash \\varphi"
+      },
+      {
+        "heading": "Substitution and the Value of Terms",
+        "text": "The value of the result of substituting t' for x in t equals the value of t under the assignment that sends x to the value of t'. The proof is by induction on t, with cases for constants, other variables, x itself, and function terms.",
+        "formula": "\\mathrm{Val}^{\\mathfrak{M}}_s(t[t'/x]) = \\mathrm{Val}^{\\mathfrak{M}}_{s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]}(t)"
+      },
+      {
+        "heading": "Substitute First or Evaluate First",
+        "text": "A substitution instance is satisfied relative to s exactly when the original formula is satisfied relative to the modified assignment; so we may substitute first or evaluate the term first, and the answer is the same. The proof for formulas is left as an exercise.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi[t'/x]\\,[s] \\iff \\mathfrak{M} \\vDash \\varphi\\,[s[\\mathrm{Val}^{\\mathfrak{M}}_s(t')/x]]"
+      }
+    ]
+  }
+}

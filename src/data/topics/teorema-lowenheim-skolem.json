@@ -1,0 +1,1562 @@
+{
+  "sectionId": "fol-com-dls",
+  "slug": "teorema-lowenheim-skolem",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "kelengkapan-orde-pertama",
+  "title": "Langit Tak Terbilang dari Batu Bernomor",
+  "originalTitle": "The Löwenheim–Skolem Theorem",
+  "texPath": "content/first-order-logic/completeness/downward-ls.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/completeness/downward-ls.tex",
+  "concepts": [
+    {
+      "id": "ls-recall-sizes",
+      "kind": "Penjelasan",
+      "label": "Mengingat Tiga Ukuran: Terbilang, Terbilang Tak Hingga, Tak Terbilang",
+      "formula": "A \\text{ terbilang} \\iff A = \\emptyset \\text{ atau ada surjeksi } \\mathbb{Z}^+ \\to A; \\qquad \\text{terbilang tak hingga} = \\text{terbilang dan tak hingga}",
+      "summary": "Dari bab Ukuran Himpunan: sebuah himpunan $A$ terbilang (enumerable) bila kosong atau punya enumerasi, yaitu daftar $a_1, a_2, a_3, \\dots$ yang memuat semua anggotanya. Himpunan terbilang yang tak hingga disebut terbilang tak hingga (denumerable), misalnya $\\mathbb{N}$ dan $\\mathbb{Q}$. Himpunan yang tak muat di daftar mana pun disebut tak terbilang (nonenumerable), misalnya $\\mathbb{R}$ dan $\\wp(\\mathbb{N})$. Jadi terbilang berarti berhingga atau terbilang tak hingga.",
+      "connectionNote": "Setiap batu di halaman konservasi Borobudur bisa diberi nomor antrean satu, dua, tiga, dan seterusnya. Langit dalam kisah relief, menurut kisahnya sendiri, tak bisa diantrekan."
+    },
+    {
+      "id": "ls-intro-claim",
+      "kind": "Penjelasan",
+      "label": "Isi Teorema dalam Satu Kalimat",
+      "formula": "\\Gamma \\text{ punya model tak hingga} \\;\\Longrightarrow\\; \\Gamma \\text{ punya model yang paling banyak terbilang tak hingga}",
+      "summary": "Naskah membuka dengan ringkasan: bila sebuah teori punya model tak hingga, teori itu juga punya model yang paling banyak terbilang tak hingga. Akibat langsungnya, logika orde pertama tidak bisa mengungkapkan bahwa ukuran sebuah struktur tak terbilang: setiap kalimat atau himpunan kalimat yang terpenuhi di semua struktur tak terbilang juga terpenuhi di suatu struktur terbilang.",
+      "connectionNote": "Kitab yang melukiskan langit tak terbilang tetap bisa diwujudkan oleh dunia yang penghuninya bisa diberi kode satu per satu."
+    },
+    {
+      "id": "ls-recall-termmodel",
+      "kind": "Penjelasan",
+      "label": "Mengingat Model Term dari Bukti Kelengkapan",
+      "formula": "\\lvert \\mathfrak{M}(\\Gamma^*) \\rvert = \\{t : t \\text{ term tertutup}\\}, \\quad c^{\\mathfrak{M}(\\Gamma^*)} = c, \\quad \\langle t_1, \\dots, t_n \\rangle \\in R^{\\mathfrak{M}(\\Gamma^*)} \\iff R(t_1, \\dots, t_n) \\in \\Gamma^*",
+      "summary": "Dari topik Membangun Model: himpunan konsisten $\\Gamma$ diperluas menjadi $\\Gamma^*$ yang konsisten, lengkap, dan jenuh dalam bahasa $\\mathcal{L}'$. Model term $\\mathfrak{M}(\\Gamma^*)$ memakai himpunan semua term tertutup sebagai domain; setiap konstanta ditafsirkan sebagai dirinya sendiri, simbol fungsi $f$ membawa $t_1, \\dots, t_n$ ke term $f(t_1, \\dots, t_n)$, dan kalimat atom benar tepat bila ia anggota $\\Gamma^*$. Bila ada identitas, domainnya diganti kelas-kelas $[t]_\\approx$.",
+      "connectionNote": "Isi katalog kembaran digital Mbak Wulan adalah kode-kode itu sendiri: setiap benda di dunia digitalnya adalah sebuah kode."
+    },
+    {
+      "id": "ls-covered",
+      "kind": "Penjelasan",
+      "label": "Model yang Setiap Penghuninya Bernama",
+      "formula": "\\mathfrak{M}(\\Gamma^*) \\vDash \\exists x\\, \\varphi(x) \\iff \\mathfrak{M}(\\Gamma^*) \\vDash \\varphi(t) \\text{ untuk suatu term tertutup } t",
+      "summary": "Dari topik Membangun Model: model term tertutup oleh nama-namanya (covered), artinya setiap anggota domain adalah nilai suatu term tertutup, yaitu dirinya sendiri. Karena itu kalimat $\\exists x\\, \\varphi(x)$ benar tepat bila suatu contoh $\\varphi(t)$ benar, dan $\\forall x\\, \\varphi(x)$ benar tepat bila semua contoh $\\varphi(t)$ benar. Sifat inilah, bersama kejenuhan $\\Gamma^*$, yang membuat dunia yang dibangun dari nama cukup untuk memenuhi $\\Gamma$, dan sekaligus yang membuatnya terbilang.",
+      "connectionNote": "Di katalog Mbak Wulan tak ada benda tanpa kode: setiap menara yang dijanjikan aturan ada punya kode saksinya sendiri."
+    },
+    {
+      "id": "ls-language-assumption",
+      "kind": "Penjelasan",
+      "label": "Bahasa yang Simbolnya Bisa Didaftar",
+      "formula": "\\mathcal{L}' = \\mathcal{L} \\cup \\{d_0, d_1, d_2, \\dots\\}",
+      "summary": "Sepanjang bab ini naskah diam-diam menganggap bahasa $\\mathcal{L}$ terbilang: simbol-simbolnya bisa didaftar. Anggapan itu sudah dipakai ketika perluasan Henkin dan Lema Lindenbaum mendaftar semua formula. Perluasan Henkin menambahkan konstanta baru $d_0, d_1, d_2, \\dots$, terbilang tak hingga banyaknya, sehingga bahasa $\\mathcal{L}'$ tetap terbilang.",
+      "connectionNote": "Huruf dan angka yang boleh dipakai untuk kode batu bisa ditulis di satu papan, dan kode cadangan untuk batu yang belum ditemukan diberi nomor urut."
+    },
+    {
+      "id": "ls-terms-enumerable",
+      "kind": "Penjelasan",
+      "label": "Term Tertutup Terbilang",
+      "formula": "T_0 = \\{t : t \\text{ term tertutup } \\mathcal{L}'\\} \\text{ terbilang tak hingga}",
+      "summary": "Setiap term tertutup adalah untaian berhingga simbol dari bahasa yang terbilang, dan menurut bab Ukuran Himpunan himpunan semua untaian berhingga dari abjad terbilang adalah terbilang. Himpunan term tertutup $T_0$ juga tak hingga, sebab $d_0, d_1, d_2, \\dots$ sudah merupakan term tertutup yang berbeda-beda. Jadi $T_0$ terbilang tak hingga. Naskah memakai fakta ini tanpa membuktikannya ulang.",
+      "connectionNote": "Setiap kode batu adalah deretan berhingga huruf dan angka, jadi semua kode yang mungkin bisa diantrekan: dulu yang pendek, lalu yang lebih panjang."
+    },
+    {
+      "id": "ls-thm1",
+      "kind": "Proposisi",
+      "label": "Teorema Löwenheim–Skolem",
+      "formula": "\\Gamma \\text{ konsisten} \\;\\Longrightarrow\\; \\text{ada } \\mathfrak{M} \\vDash \\Gamma \\text{ dengan } \\lvert \\mathfrak{M} \\rvert \\text{ berhingga atau terbilang tak hingga}",
+      "summary": "Teorema dari naskah: bila $\\Gamma$ konsisten, maka $\\Gamma$ punya model terbilang, yaitu $\\Gamma$ terpenuhi di sebuah struktur yang domainnya berhingga atau terbilang tak hingga. Teorema ini berlaku untuk bahasa dengan identitas. Karena itu disebut versi ke bawah: dari sembarang model, betapa pun besarnya, kita turun ke model yang terbilang.",
+      "connectionNote": "Aturan apa pun tentang candi dan menara-menaranya, asal tidak saling bertentangan, bisa diwujudkan dalam katalog yang setiap entrinya punya kode."
+    },
+    {
+      "id": "ls-thm1-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti: Model dari Bukti Kelengkapan Sudah Cukup Kecil",
+      "formula": "\\lvert \\mathfrak{M} \\rvert \\text{ tak lebih besar dari } T_0 \\;\\Longrightarrow\\; \\mathfrak{M} \\text{ paling banyak terbilang tak hingga}",
+      "summary": "Bukti naskah: bila $\\Gamma$ konsisten, struktur $\\mathfrak{M}$ yang dihasilkan bukti teorema kelengkapan punya domain yang tidak lebih besar dari himpunan term bahasa. Jadi $\\mathfrak{M}$ paling banyak terbilang tak hingga. Tidak ada konstruksi baru: teorema ini adalah hasil sampingan dari cara model itu dibangun.",
+      "connectionNote": "Mbak Wulan tidak perlu membangun katalog baru; katalog yang ia susun dari kode-kode sudah terbilang sejak awal."
+    },
+    {
+      "id": "ls-factoring-size",
+      "kind": "Penjelasan",
+      "label": "Kelas Ekuivalensi Tak Lebih Banyak dari Termnya",
+      "formula": "t \\mapsto [t]_\\approx \\colon T_0 \\to T_0/{\\approx} \\text{ surjektif}",
+      "summary": "Bila $\\Gamma$ memuat identitas, model yang dipakai adalah $\\mathfrak{M}/{\\approx}$ dengan domain $T_0/{\\approx}$, himpunan kelas $[t]_\\approx$. Fungsi yang membawa setiap term $t$ ke kelasnya $[t]_\\approx$ adalah surjeksi dari $T_0$ ke $T_0/{\\approx}$. Menurut bab Ukuran Himpunan, bayangan surjektif dari himpunan terbilang juga terbilang. Inilah arti tidak lebih besar dari himpunan term.",
+      "connectionNote": "Dua kode yang ternyata menunjuk batu yang sama digabung menjadi satu entri; penggabungan hanya bisa mengurangi banyaknya entri, tak pernah menambahnya."
+    },
+    {
+      "id": "ls-finite-possible",
+      "kind": "Contoh",
+      "label": "Dengan Identitas, Modelnya Boleh Berhingga",
+      "formula": "\\forall x\\, \\forall y\\,(x = y)",
+      "summary": "Contoh dari topik Identitas pada bab ini: kalimat $\\forall x\\, \\forall y\\,(x = y)$ konsisten, tetapi hanya terpenuhi di struktur yang domainnya tepat berisi satu anggota. Dalam model $\\mathfrak{M}/{\\approx}$ semua term tertutup masuk ke satu kelas yang sama. Karena itu Teorema Löwenheim–Skolem untuk bahasa dengan identitas hanya menjanjikan model terbilang, yang bisa saja berhingga.",
+      "connectionNote": "Seandainya aturan berkata semua kode menunjuk batu yang sama, seluruh katalog runtuh menjadi satu entri."
+    },
+    {
+      "id": "ls-thm2",
+      "kind": "Proposisi",
+      "label": "Versi Tanpa Identitas: Model Terbilang Tak Hingga",
+      "formula": "\\Gamma \\text{ konsisten, tanpa } = \\;\\Longrightarrow\\; \\text{ada } \\mathfrak{M} \\vDash \\Gamma \\text{ dengan } \\lvert \\mathfrak{M} \\rvert \\text{ terbilang tak hingga}",
+      "summary": "Teorema kedua naskah: bila $\\Gamma$ adalah himpunan kalimat yang konsisten dalam bahasa logika orde pertama tanpa identitas, maka $\\Gamma$ punya model terbilang tak hingga, yaitu terpenuhi di struktur yang domainnya tak hingga dan terbilang.",
+      "connectionNote": "Bila aturan Mbak Wulan tak pernah menyebut sama dengan, katalognya pasti panjang tanpa ujung, dan tetap bisa diantrekan."
+    },
+    {
+      "id": "ls-thm2-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti: Domainnya Tepat Himpunan Term Tertutup",
+      "formula": "\\lvert \\mathfrak{M}(\\Gamma^*) \\rvert = T_0 = \\{t : t \\text{ term tertutup } \\mathcal{L}'\\}",
+      "summary": "Bukti naskah: bila $\\Gamma$ konsisten dan tak ada kalimatnya yang memuat identitas, struktur $\\mathfrak{M}$ dari bukti kelengkapan punya domain yang sama persis dengan himpunan term tertutup bahasa $\\mathcal{L}'$. Jadi $\\mathfrak{M}$ terbilang tak hingga, karena himpunan term tertutup $\\mathcal{L}'$ terbilang tak hingga. Tanpa identitas tidak ada penggabungan kelas, sehingga term yang berbeda tetap menjadi anggota domain yang berbeda.",
+      "connectionNote": "Tanpa aturan sama dengan, setiap kode cadangan menjadi entri sendiri, dan kode cadangan tak pernah habis."
+    },
+    {
+      "id": "ls-identity-needed",
+      "kind": "Penjelasan",
+      "label": "Mengapa Syarat Tanpa Identitas Diperlukan",
+      "formula": "\\{\\forall x\\, \\forall y\\,(x = y)\\} \\text{ tak punya model terbilang tak hingga}",
+      "summary": "Teorema kedua tidak berlaku untuk bahasa dengan identitas: kalimat $\\forall x\\, \\forall y\\,(x = y)$ konsisten tetapi semua modelnya beranggota satu. Tanpa identitas, kalimat tak bisa memaksa dua nama menunjuk benda yang sama, sehingga model term yang tak hingga selalu tersedia. Pengayaan di luar naskah: tanpa identitas, setiap model bahkan bisa digandakan anggotanya tanpa mengubah kalimat mana pun yang benar.",
+      "connectionNote": "Hanya aturan sama dengan yang bisa memaksa Mbah Harjo menggabungkan dua kode menjadi satu batu."
+    },
+    {
+      "id": "ls-infinite-to-denumerable",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Dari Model Tak Hingga ke Model Terbilang Tak Hingga",
+      "formula": "\\Gamma \\text{ punya model tak hingga} \\;\\Longrightarrow\\; \\Gamma \\cup \\{\\varphi_{\\ge n} : n \\ge 1\\} \\text{ konsisten} \\;\\Longrightarrow\\; \\text{model terbilang tak hingga}",
+      "summary": "Pengayaan di luar naskah yang menghubungkan kalimat pembuka naskah dengan teoremanya. Bila $\\Gamma$ punya model tak hingga $\\mathfrak{N}$, maka $\\mathfrak{N}$ juga memenuhi semua kalimat $\\varphi_{\\ge n}$ (ada sedikitnya $n$ benda) dari topik Mengungkapkan Ukuran Struktur. Menurut kesehatan, $\\Gamma \\cup \\{\\varphi_{\\ge n} : n \\ge 1\\}$ konsisten. Teorema Löwenheim–Skolem memberi model terbilang, dan model itu tak mungkin berhingga karena memenuhi semua $\\varphi_{\\ge n}$. Jadi modelnya terbilang tak hingga.",
+      "connectionNote": "Bila kisah sudah pasti tak berujung, katalognya pun pasti tak berujung, tetapi tetap bisa diantrekan."
+    },
+    {
+      "id": "ls-pitfalls",
+      "kind": "Penjelasan",
+      "label": "Tiga Salah Baca yang Sering Terjadi",
+      "formula": "\\text{ada model terbilang} \\;\\neq\\; \\text{semua model terbilang} \\;\\neq\\; \\mathbb{R} \\text{ terbilang}",
+      "summary": "Teorema Löwenheim–Skolem tidak berkata semua model $\\Gamma$ terbilang; ia hanya menjamin adanya satu. Teorema ini juga tidak berkata $\\mathbb{R}$ terbilang: $(\\mathbb{R}, <)$ tetap tak terbilang, hanya kalimat-kalimatnya punya model lain yang terbilang. Dan teorema ini tidak bergantung pada isi $\\Gamma$, selain konsisten dan berbahasa terbilang.",
+      "connectionNote": "Katalog berkode tidak membuat candinya menyusut, dan tidak membuat kisahnya bohong."
+    },
+    {
+      "id": "ls-inexpressible",
+      "kind": "Penjelasan",
+      "label": "Tak Terbilang Tak Bisa Diungkapkan",
+      "formula": "\\text{tak ada } \\Sigma: \\quad \\mathfrak{M} \\vDash \\Sigma \\iff \\lvert \\mathfrak{M} \\rvert \\text{ tak terbilang}",
+      "summary": "Akibat langsung menurut naskah: setiap kalimat atau himpunan kalimat yang terpenuhi di semua struktur tak terbilang juga terpenuhi di suatu struktur terbilang. Alasannya: himpunan seperti itu terpenuhkan (misalnya oleh struktur berdomain $\\mathbb{R}$), jadi konsisten menurut kesehatan, jadi punya model terbilang. Maka tak ada himpunan kalimat yang benar tepat di struktur tak terbilang.",
+      "connectionNote": "Tak ada aturan katalog yang bisa memaksa dunianya menjadi terlalu banyak untuk diberi kode."
+    },
+    {
+      "id": "ls-ex-rationals",
+      "kind": "Contoh",
+      "label": "Pengayaan: Garis Bilangan yang Diam-Diam Terbilang",
+      "formula": "(\\mathbb{Q}, <) \\vDash \\varphi \\iff (\\mathbb{R}, <) \\vDash \\varphi \\quad \\text{untuk setiap kalimat } \\varphi \\text{ dalam bahasa } \\{<\\}",
+      "summary": "Contoh di luar naskah. Kumpulkan semua kalimat berbahasa $\\{<\\}$ yang benar di $(\\mathbb{R}, <)$. Himpunan ini konsisten, jadi punya model terbilang. Salah satu model terbilangnya ternyata kita kenal: $(\\mathbb{Q}, <)$. Fakta bahwa kedua struktur membenarkan kalimat yang persis sama adalah hasil lanjutan tentang urutan padat tanpa ujung, dibuktikan di bagian Teori Model. Sifat kelengkapan $\\mathbb{R}$, bahwa setiap himpunan terbatas punya batas atas terkecil, berbicara tentang himpunan, bukan hanya tentang anggota, jadi tak tertangkap kalimat orde pertama berbahasa $\\{<\\}$.",
+      "connectionNote": "Kisah tentang lantai yang mulus tanpa celah ternyata bisa diwujudkan dengan ubin yang bisa diberi nomor."
+    },
+    {
+      "id": "ls-skolem",
+      "kind": "Contoh",
+      "label": "Paradoks Skolem",
+      "formula": "\\mathsf{ZFC} \\vdash \\text{“} \\wp(\\mathbb{N}) \\text{ tak terbilang”}, \\qquad \\text{tetapi } \\mathsf{ZFC} \\text{ konsisten} \\Rightarrow \\text{ada model terbilang}",
+      "summary": "Contoh dari naskah. Teori himpunan Zermelo–Fraenkel $\\mathsf{ZFC}$ bisa mengungkapkan hampir semua pernyataan matematika, termasuk tentang ukuran himpunan: ia membuktikan bahwa $\\mathbb{R}$ tak terbilang dan Teorema Cantor bahwa himpunan kuasa lebih besar dari himpunannya. Bila $\\mathsf{ZFC}$ konsisten, semua modelnya tak hingga dan memuat anggota yang menurut teori itu tak terbilang, misalnya anggota yang membenarkan teorema bahwa himpunan kuasa bilangan asli ada. Menurut Teorema Löwenheim–Skolem, $\\mathsf{ZFC}$ juga punya model terbilang: model yang memuat himpunan tak terbilang tetapi dirinya sendiri terbilang.",
+      "connectionNote": "Kisah relief berkata menara-menaranya tak terbilang, padahal setiap menara di katalog Mbak Wulan punya kode."
+    },
+    {
+      "id": "ls-skolem-resolve",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Mengurai Paradoks dari Dalam dan dari Luar",
+      "formula": "\\mathfrak{M} \\vDash \\text{“tak ada surjeksi dari } \\mathbb{N} \\text{ ke } r\\text{”} \\quad \\text{dan} \\quad \\{a \\in \\lvert \\mathfrak{M} \\rvert : a \\in^{\\mathfrak{M}} r\\} \\text{ terbilang}",
+      "summary": "Pengayaan di luar naskah. Paradoks Skolem bukan pertentangan. Kalimat tak terbilang di dalam $\\mathfrak{M}$ berarti: tak ada anggota $\\mathfrak{M}$ yang berperan sebagai surjeksi dari bilangan asli ke $r$. Dari luar, anggota-anggota $r$ menurut $\\mathfrak{M}$ memang bisa didaftar, karena seluruh domain $\\lvert \\mathfrak{M} \\rvert$ terbilang. Tetapi daftar dari luar itu bukan anggota $\\mathfrak{M}$. Skolem sendiri menyimpulkan bahwa pengertian himpunan seperti tak terbilang bersifat relatif terhadap model.",
+      "connectionNote": "Daftar kode yang dicatat Mbah Harjo dulu tidak ikut dipasang di candi. Dari dalam candi, daftar itu tak pernah ada."
+    },
+    {
+      "id": "ls-siblings",
+      "kind": "Penjelasan",
+      "label": "Bersaudara dengan Kekompakan",
+      "formula": "\\text{kekompakan: berhingga tak terungkapkan}; \\qquad \\text{Löwenheim–Skolem: tak terbilang tak terungkapkan}",
+      "summary": "Kekompakan dan Löwenheim–Skolem adalah dua akibat bukti kelengkapan yang sama-sama membatasi daya ungkap. Dari topik Teorema Kekompakan, himpunan kalimat yang punya model berhingga sebesar apa pun punya model tak hingga, sehingga keberhinggaan tak bisa diungkapkan. Dari topik ini, himpunan kalimat yang punya model tak terbilang punya model terbilang, sehingga ketakterbilangan tak bisa diungkapkan. Pengayaan: Per Lindström (1969) membuktikan bahwa logika orde pertama adalah logika terkuat, dalam arti tertentu, yang memiliki kedua sifat ini sekaligus.",
+      "connectionNote": "Dua teorema dari satu buku kode: yang satu berkata kau tak bisa memaksa katalog berhenti, yang lain berkata kau tak bisa memaksanya terlalu besar untuk dicatat."
+    },
+    {
+      "id": "ls-walkthrough",
+      "kind": "Contoh",
+      "label": "Pengayaan: Menara di dalam Menara, Diberi Kode",
+      "formula": "\\Gamma_B = \\{\\exists x\\, M(x),\\; \\forall x\\, (M(x) \\to \\exists y\\, (M(y) \\land D(y, x))),\\; \\forall x\\, \\lnot D(x, x)\\}",
+      "summary": "Contoh di luar naskah. Baca $M(x)$ sebagai $x$ sebuah menara dan $D(y, x)$ sebagai $y$ berada di dalam $x$. $\\Gamma_B$ berkata: ada menara, setiap menara memuat menara, dan tak ada yang memuat dirinya sendiri. $\\Gamma_B$ tanpa identitas dan konsisten, karena ia terpenuhi di $\\mathbb{N}$ dengan $M$ berlaku untuk semua bilangan dan $D(y, x)$ bila $y = x + 1$. Bahasanya tak punya konstanta maupun simbol fungsi, jadi term tertutup $\\mathcal{L}'$ hanyalah $d_0, d_1, d_2, \\dots$, dan model term yang dibangun bukti kelengkapan berdomain tepat himpunan itu: terbilang tak hingga.",
+      "connectionNote": "Menara Maitreya dalam permainan museum Mbak Wulan: setiap menara memuat menara lain, dan setiap menara tetap punya kode d-nol, d-satu, d-dua, dan seterusnya."
+    },
+    {
+      "id": "ls-exercise-terms",
+      "kind": "Latihan",
+      "label": "Latihan: Mengantrekan Term Tertutup",
+      "formula": "c,\\; f(c),\\; f(f(c)),\\; \\dots \\quad \\text{dan} \\quad f^n(d_i) \\text{ untuk } n, i \\in \\mathbb{N}",
+      "summary": "Latihan di luar naskah. Misalkan $\\mathcal{L}$ hanya punya satu konstanta $c$ dan satu simbol fungsi satu tempat $f$. Tulislah suatu enumerasi semua term tertutup $\\mathcal{L}'$. Petunjuk: susun dalam putaran; putaran ke-$k$ memuat $f^k(c)$ dan semua $f^n(d_i)$ dengan $n + i = k$. Setiap putaran berhingga dan setiap term muncul di suatu putaran.",
+      "connectionNote": "Mbah Harjo mengantrekan kode per gelombang: tiap gelombang memuat kode-kode yang panjang dan nomornya berjumlah sama."
+    },
+    {
+      "id": "ls-exercise-identity",
+      "kind": "Latihan",
+      "label": "Latihan: Dua Kode, Berapa Batu?",
+      "formula": "\\Gamma_2 = \\{\\lnot (c = d),\\; \\forall x\\, (x = c \\lor x = d)\\}",
+      "summary": "Latihan di luar naskah. Tunjukkan bahwa setiap model $\\Gamma_2$ beranggota tepat dua, dan bahwa dalam model $\\mathfrak{M}/{\\approx}$ hasil bukti kelengkapan, setiap term tertutup jatuh ke salah satu dari dua kelas $[c]_\\approx$ atau $[d]_\\approx$. Lalu tunjukkan bahwa $\\{\\forall x\\, \\forall y\\,(x = y),\\; P(c),\\; \\lnot P(d)\\}$ tak terpenuhkan.",
+      "connectionNote": "Katalog yang aturannya berkata hanya ada dua batu, dan keduanya berbeda, selalu berisi tepat dua entri, berapa pun banyaknya kode yang ditulis."
+    },
+    {
+      "id": "ls-history",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Löwenheim, Skolem, dan Nama Teorema",
+      "summary": "Pengayaan sejarah di luar naskah. Leopold Löwenheim membuktikan pada 1915 bahwa satu kalimat orde pertama yang punya model juga punya model terbilang. Thoralf Skolem memperluas dan merapikan buktinya pada 1920 untuk himpunan kalimat yang terbilang, lalu pada 1922 mengajukan apa yang kini disebut Paradoks Skolem. Bukti di naskah ini berbeda: ia memakai model term dari bukti kelengkapan, yang lahir dari karya Gödel (1930) dan Henkin (1949). Ada pula versi ke atas, yang dikaitkan dengan Alfred Tarski: teori yang punya model tak hingga punya model sebesar apa pun.",
+      "connectionNote": "Pemugaran Borobudur juga dikerjakan bergelombang oleh banyak tangan; teorema ini pun dirapikan bergelombang oleh banyak orang."
+    },
+    {
+      "id": "ls-next",
+      "kind": "Penjelasan",
+      "label": "Penutup Bab dan Langkah Berikutnya",
+      "formula": "\\text{kelengkapan} \\;\\leadsto\\; \\text{kekompakan} \\;+\\; \\text{Löwenheim–Skolem} \\;\\leadsto\\; \\text{teori model}",
+      "summary": "Topik ini menutup bab Teorema Kelengkapan Orde Pertama. Dari satu konstruksi, model term yang dibangun dari himpunan konsisten, lahir tiga hasil besar: kelengkapan, kekompakan, dan Löwenheim–Skolem. Dua yang terakhir menandai batas daya ungkap logika orde pertama, dan keduanya menjadi alat utama di bagian Teori Model.",
+      "connectionNote": "Dari halaman konservasi, Sekar memandang ke Menara Observatorium di cakrawala Tahap berikutnya, tempat dunia-dunia kecil diintip satu per satu."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 23 · Topik 11",
+    "headline": "Setiap Teori yang Konsisten Punya Dunia yang Bisa Diantrekan",
+    "subheadline": "Di halaman konservasi Borobudur, setiap batu pernah diberi kode, sementara relief di dindingnya berkisah tentang menara di dalam menara yang tak terbilang. Teorema Löwenheim–Skolem menyatakan bahwa setiap himpunan kalimat Γ yang konsisten punya model terbilang: model yang penghuninya bisa diberi nomor antrean satu per satu, atau bahkan berhingga. Tanpa identitas, modelnya pasti terbilang tak hingga. Akibatnya, tak ada kalimat orde pertama yang sanggup memaksa sebuah dunia menjadi tak terbilang, dan teori himpunan pun punya model yang terbilang. Di topik ini kamu belajar menjamin model terbilang dari bukti kelengkapan, memeriksa mengapa term tertutup terbilang, membedakan versi dengan dan tanpa identitas, dan mengurai Paradoks Skolem.",
+    "heroImage": "/images/teorema-lowenheim-skolem/hero.webp",
+    "takeaways": [
+      {
+        "title": "Teorema Löwenheim–Skolem",
+        "detail": "Bila $\\Gamma$ konsisten, $\\Gamma$ punya model yang domainnya berhingga atau terbilang tak hingga. Model itu adalah model dari bukti kelengkapan."
+      },
+      {
+        "title": "Mengapa modelnya kecil",
+        "detail": "Domain model term dibangun dari term tertutup $\\mathcal{L}'$, dan term tertutup adalah untaian berhingga dari abjad terbilang, jadi terbilang."
+      },
+      {
+        "title": "Tanpa identitas: tepat terbilang tak hingga",
+        "detail": "Bila $\\Gamma$ tak memuat $=$, domainnya tepat himpunan term tertutup $\\mathcal{L}'$, yang tak hingga karena memuat $d_0, d_1, d_2, \\dots$"
+      },
+      {
+        "title": "Dengan identitas: boleh berhingga",
+        "detail": "Kelas $[t]_\\approx$ tak lebih banyak dari termnya, tetapi bisa berhingga: $\\forall x\\, \\forall y\\,(x = y)$ hanya punya model beranggota satu."
+      },
+      {
+        "title": "Tak terbilang tak bisa diungkapkan",
+        "detail": "Himpunan kalimat yang benar di semua struktur tak terbilang juga benar di suatu struktur terbilang."
+      },
+      {
+        "title": "Paradoks Skolem",
+        "detail": "$\\mathsf{ZFC}$ membuktikan ada himpunan tak terbilang, tetapi bila konsisten ia punya model terbilang. Tak terbilang di dalam model belum tentu tak terbilang dari luar."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Kitab Setebal Langit, Rak Sepanjang Lorong",
+      "body": "Seorang pustakawan menerima kitab yang menceritakan langit dengan bintang yang tak bisa dihitung siapa pun. Ia tetap memberinya nomor panggil, menaruhnya di rak, dan mencatatnya di katalog. Tak ada yang aneh: kitab boleh berkisah tentang yang tak terbilang, sementara katalog hanya mencatat kitabnya.\nTetapi bayangkan pertanyaan yang lebih tajam. Bukan kitabnya yang dicatat, melainkan dunia yang diceritakannya. Setiap bintang, setiap menara, setiap makhluk di dalam kisah itu diberi nomor antrean. Bisakah dunia seperti itu, dunia yang penghuninya bisa diantrekan satu per satu, membuat setiap kalimat di kitab itu benar, termasuk kalimat bahwa bintangnya tak terbilang?\nUntuk logika orde pertama jawabannya mengejutkan: bisa, asal kalimat-kalimat di kitab itu tidak saling bertentangan. Itulah Teorema Löwenheim–Skolem. Dan ketegangan antara kalimat tak terbilang dan nomor antrean itulah yang sejak 1922 dikenal sebagai Paradoks Skolem."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: dari dalam model ↔ dari luar model",
+      "initialTex": "\\mathfrak{M} \\vDash \\text{“tak ada surjeksi dari } \\mathbb{N} \\text{ ke } r\\text{”} \\qquad (\\text{dari dalam: } r \\text{ tak terbilang})",
+      "swappedTex": "\\lvert \\mathfrak{M} \\rvert = \\{a_0, a_1, a_2, \\dots\\} \\qquad (\\text{dari luar: seluruh domain, termasuk anggota } r, \\text{ bisa didaftar})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pagi di Halaman Konservasi",
+        "title": "Kode di Punggung Batu",
+        "analogy": "Desa Candirejo terletak di tepi Kali Progo, beberapa kilometer dari Candi Borobudur. Setiap pagi andong-andong berangkat dari balai desa membawa wisatawan melewati sawah, kebun salak, dan rumah-rumah perajin, sementara di kejauhan Gunung Merapi, Merbabu, dan Sumbing berdiri di balik kabut. Sekar, kelas sebelas, membantu ayahnya, Pak Darto, menjadi kusir andong pada akhir pekan. Kakeknya, Mbah Harjo, dulu ikut bekerja dalam pemugaran besar Borobudur tahun 1970-an. Ia masih ingat bagaimana setiap batu yang dibongkar diberi kode cat di punggungnya, dicatat, dibersihkan, lalu dipasang kembali tepat di tempatnya. Musim ini Mbak Wulan, konservator muda di kantor konservasi Borobudur, menyusun kembaran digital candi itu, dan ia meminta bantuan Sekar.",
+        "explanation": "Topik ini adalah topik terakhir bab Teorema Kelengkapan Orde Pertama, dan ia memetik buah ketiga dari bukti kelengkapan.\nBuah pertama adalah teorema kelengkapan sendiri: setiap himpunan kalimat yang konsisten terpenuhkan. Buah kedua adalah teorema kekompakan. Buah ketiga datang dari melihat ukuran model yang dibangun dalam bukti itu.\nModel itu dibangun dari nama-nama, yaitu term-term tertutup bahasa. Karena nama-nama itu bisa diantrekan satu per satu, modelnya pun bisa diantrekan. Hasilnya adalah Teorema Löwenheim–Skolem: setiap himpunan kalimat yang konsisten punya model terbilang. Teorema ini sederhana buktinya, tetapi akibatnya mengguncang: ada batas pada apa yang bisa dikatakan logika orde pertama tentang ukuran.",
+        "formula": "\\Gamma \\text{ konsisten} \\;\\Longrightarrow\\; \\Gamma \\text{ punya model terbilang}",
+        "formulaCaption": "Teorema Löwenheim–Skolem: buah ketiga dari bukti kelengkapan.",
+        "image": "/images/teorema-lowenheim-skolem/hero.webp",
+        "imageCaption": "Pagi berkabut di dataran Kedu: siluet Borobudur di atas bukit, dan di halaman konservasi deretan batu andesit bertanda cat kecil berjajar di rumput, menjauh tanpa ujung."
+      },
+      {
+        "id": "sec-recall-sizes",
+        "badge": "Ingatan · Tiga Ukuran Himpunan",
+        "title": "Yang Bisa Diantrekan dan yang Tidak",
+        "analogy": "Di loket desa wisata, setiap rombongan mendapat nomor antrean andong: satu, dua, tiga. Bila rombongan tak pernah berhenti datang, antreannya tak berujung, tetapi setiap rombongan tetap kebagian nomor. Mbah Harjo suka menggoda Sekar: \"Kalau titik-titik di sepanjang tali jemuran ini disuruh antre, kebagian nomor semua, tidak?\" Sekar, yang baru belajar argumen diagonal, tahu jawabannya: tidak.",
+        "explanation": "Mari ingat tiga ukuran dari bab Ukuran Himpunan.\nSebuah himpunan $A$ terbilang (enumerable) bila $A$ kosong atau punya enumerasi: daftar $a_1, a_2, a_3, \\dots$ yang memuat setiap anggota $A$, boleh dengan pengulangan. Secara tepat, enumerasi adalah fungsi surjektif dari $\\mathbb{Z}^+$ ke $A$. Setiap himpunan berhingga terbilang.\nHimpunan yang terbilang dan tak hingga disebut terbilang tak hingga (denumerable). Contohnya $\\mathbb{N}$, $\\mathbb{Z}$, dan $\\mathbb{Q}$.\nHimpunan yang tidak terbilang disebut tak terbilang (nonenumerable). Argumen diagonal Cantor menunjukkan bahwa $\\mathbb{R}$ dan $\\wp(\\mathbb{N})$ tak terbilang. Jadi ada dua jenis tak hingga yang berbeda ukurannya, dan teorema topik ini berbicara tentang jarak di antara keduanya.",
+        "formula": "\\text{terbilang} = \\text{berhingga} \\;\\text{atau}\\; \\text{terbilang tak hingga}; \\qquad \\mathbb{N}, \\mathbb{Q} \\text{ terbilang tak hingga}; \\quad \\mathbb{R}, \\wp(\\mathbb{N}) \\text{ tak terbilang}",
+        "formulaCaption": "Tiga ukuran yang dipakai sepanjang topik ini."
+      },
+      {
+        "id": "sec-claim",
+        "badge": "Gagasan · Isi Teorema",
+        "title": "Dari Model Raksasa ke Model yang Bisa Diantrekan",
+        "analogy": "Mbak Wulan menjelaskan proyeknya di teras kantor konservasi. Kembaran digital itu bukan sekadar salinan batu. Untuk pameran anak-anak, ia juga membangun dunia khayalan dari kisah Sudhana dalam relief Gandawyuha di lorong-lorong atas candi: menara di dalam menara, tanpa ujung. Aturan dunianya ia tulis rapi. Lalu atasannya memberi syarat: setiap benda di dunia digital itu harus punya kode katalog, seperti batu-batu candi. \"Bagaimana mungkin?\" keluh Mbak Wulan. \"Kisahnya berkata menaranya tak terbilang. Kalau semua punya kode, berarti terbilang, kan?\"",
+        "explanation": "Naskah meringkas isi teorema ini dalam satu kalimat: bila sebuah teori punya model tak hingga, teori itu juga punya model yang paling banyak terbilang tak hingga.\nModel tak hingga itu boleh sebesar apa pun, misalnya berdomain $\\mathbb{R}$ atau $\\wp(\\mathbb{R})$. Teorema ini berkata kita selalu bisa turun ke model yang domainnya bisa diantrekan, dan model kecil itu membenarkan setiap kalimat teori yang sama. Karena itu hasil ini disebut teorema Löwenheim–Skolem ke bawah.\nNaskah langsung menyebut akibatnya: logika orde pertama tidak bisa mengungkapkan bahwa ukuran sebuah struktur tak terbilang. Setiap kalimat atau himpunan kalimat yang terpenuhi di semua struktur tak terbilang juga terpenuhi di suatu struktur terbilang. Kita akan membuktikan kedua klaim ini sesudah teoremanya.",
+        "formula": "\\Gamma \\text{ punya model tak hingga} \\;\\Longrightarrow\\; \\Gamma \\text{ punya model yang paling banyak terbilang tak hingga}",
+        "formulaCaption": "Ringkasan naskah: turun dari model sebesar apa pun ke model yang bisa diantrekan."
+      },
+      {
+        "id": "sec-recall-model",
+        "badge": "Ingatan · Model Term",
+        "title": "Dunia yang Dibangun dari Nama",
+        "analogy": "Sekar membuka buku catatannya dari topik-topik sebelumnya dan menunjukkan sesuatu kepada Mbak Wulan. \"Di bukti kelengkapan, modelnya dibangun dari nama-nama. Bukan dari benda. Isi dunianya ya nama-nama itu sendiri.\" Mbak Wulan tertawa. \"Seperti katalog yang isinya kode, bukan batu.\" Mbah Harjo, yang sedang menyeruput kopi, menimpali: \"Dulu waktu batunya masih dibongkar, yang kami pegang sehari-hari memang kodenya. Batunya di halaman, kodenya di buku.\"",
+        "explanation": "Mari ingat bagaimana bukti kelengkapan membangun model.\nMula-mula bahasa $\\mathcal{L}$ diperluas menjadi $\\mathcal{L}'$ dengan konstanta baru $d_0, d_1, d_2, \\dots$ Himpunan konsisten $\\Gamma$ diperluas menjadi $\\Gamma'$ yang jenuh (perluasan Henkin), lalu menjadi $\\Gamma^*$ yang konsisten dan lengkap (Lema Lindenbaum).\nModel term $\\mathfrak{M}(\\Gamma^*)$ lalu didefinisikan begini. Domainnya adalah himpunan semua term tertutup. Setiap konstanta $c$ ditafsirkan sebagai dirinya sendiri. Simbol fungsi $f$ membawa term $t_1, \\dots, t_n$ ke term $f(t_1, \\dots, t_n)$. Predikat $R$ berlaku pada $t_1, \\dots, t_n$ tepat bila $R(t_1, \\dots, t_n) \\in \\Gamma^*$.\nLema kebenaran menjamin $\\mathfrak{M}(\\Gamma^*) \\vDash \\varphi$ tepat bila $\\varphi \\in \\Gamma^*$, untuk kalimat tanpa identitas. Bila ada identitas, domainnya diganti himpunan kelas $[t]_\\approx$, dengan $t \\approx t'$ tepat bila $t = t' \\in \\Gamma^*$.",
+        "formula": "\\lvert \\mathfrak{M}(\\Gamma^*) \\rvert = T_0, \\quad c^{\\mathfrak{M}(\\Gamma^*)} = c, \\quad f^{\\mathfrak{M}(\\Gamma^*)}(t_1, \\dots, t_n) = f(t_1, \\dots, t_n)",
+        "formulaCaption": "Penghuni model term adalah nama-nama itu sendiri.",
+        "image": "/images/teorema-lowenheim-skolem/section-batu.webp",
+        "imageCaption": "Di halaman konservasi, batu-batu andesit berjajar rapi di atas rumput, masing-masing bertanda cat kecil yang tak terbaca, dan sebuah buku catatan lusuh terbuka di atas salah satunya."
+      },
+      {
+        "id": "sec-covered",
+        "badge": "Ingatan · Setiap Penghuni Bernama",
+        "title": "Tak Ada Benda Tanpa Kode",
+        "analogy": "Mbak Wulan mengajukan keberatan yang wajar. \"Kalau dunianya cuma berisi kode, bagaimana aturan ada menara dipenuhi? Bukankah ada harus menunjuk benda?\" Sekar menunjuk kolom kode cadangan di buku Mbah Harjo. \"Untuk setiap aturan ada, bukti kelengkapan sudah menyiapkan satu kode saksi. Jadi yang ada itu selalu punya nama. Di katalog ini tak ada benda tanpa kode.\"",
+        "explanation": "Mengapa model yang hanya berisi nama sanggup memenuhi kalimat berkuantor? Topik Membangun Model menjawabnya.\nModel term tertutup oleh nama-namanya (covered): setiap anggota domain adalah nilai suatu term tertutup, karena setiap anggota adalah term itu sendiri. Akibatnya, untuk model ini, kuantor bisa dibaca lewat contoh-contohnya: $\\exists x\\, \\varphi(x)$ benar tepat bila $\\varphi(t)$ benar untuk sedikitnya satu term tertutup $t$, dan $\\forall x\\, \\varphi(x)$ benar tepat bila $\\varphi(t)$ benar untuk semua term tertutup $t$.\nLalu kejenuhan $\\Gamma^*$ dari perluasan Henkin menjamin bahwa setiap kalimat ada di $\\Gamma^*$ punya saksi berupa konstanta: bila $\\exists x\\, \\varphi(x) \\in \\Gamma^*$, maka $\\varphi(c) \\in \\Gamma^*$ untuk suatu konstanta $c$. Dengan kedua bahan ini lema kebenaran berjalan, termasuk untuk kuantor.\nPerhatikan apa artinya bagi topik ini. Sifat yang membuat model term berhasil, yaitu bahwa semua penghuninya bernama, juga yang membuatnya kecil: penghuninya tak lebih banyak dari nama-namanya.",
+        "formula": "\\mathfrak{M}(\\Gamma^*) \\vDash \\exists x\\, \\varphi(x) \\iff \\mathfrak{M}(\\Gamma^*) \\vDash \\varphi(t) \\text{ untuk suatu } t \\in T_0",
+        "formulaCaption": "Dunia yang semua penghuninya bernama: kuantor dibaca lewat nama-nama."
+      },
+      {
+        "id": "sec-language",
+        "badge": "Gagasan · Abjad yang Bisa Didaftar",
+        "title": "Satu Papan untuk Semua Huruf Kode",
+        "analogy": "Mbah Harjo bercerita bahwa dulu semua tanda yang boleh dipakai untuk kode batu ditulis di satu papan di gudang: huruf untuk lorong dan sisi, angka untuk lapis dan urutan. \"Papan itu tidak pernah penuh,\" katanya. \"Kalau ditemukan batu lepas yang belum ketahuan tempatnya, ia diberi kode cadangan dengan nomor berikutnya. Nomornya bisa terus bertambah.\"",
+        "explanation": "Ada satu anggapan yang dipakai naskah diam-diam sepanjang bab: bahasa $\\mathcal{L}$ terbilang. Artinya, simbol-simbol $\\mathcal{L}$, yaitu konstanta, simbol fungsi, dan predikat, beserta variabel dan simbol logika, bisa didaftar dalam satu antrean.\nAnggapan ini sudah bekerja sebelumnya. Perluasan Henkin mendaftar semua formula $\\varphi_0(x_0), \\varphi_1(x_1), \\dots$ yang punya satu variabel bebas, dan Lema Lindenbaum mendaftar semua kalimat. Daftar seperti itu hanya mungkin bila formulanya terbilang.\nPerluasan Henkin menambahkan konstanta baru $d_0, d_1, d_2, \\dots$, terbilang tak hingga banyaknya. Gabungan dua himpunan terbilang tetap terbilang, jadi bahasa $\\mathcal{L}'$ juga terbilang. Inilah bahan pertama bukti: abjadnya bisa diantrekan.",
+        "formula": "\\mathcal{L} \\text{ terbilang} \\;\\Longrightarrow\\; \\mathcal{L}' = \\mathcal{L} \\cup \\{d_0, d_1, d_2, \\dots\\} \\text{ terbilang}",
+        "formulaCaption": "Konstanta Henkin menambah tak hingga banyak simbol, tetapi tetap bisa didaftar."
+      },
+      {
+        "id": "sec-terms",
+        "badge": "Gagasan · Nama Terbilang",
+        "title": "Mengantrekan Semua Kode yang Mungkin",
+        "analogy": "\"Berapa banyak kode yang mungkin ditulis?\" tanya Mbak Wulan. Sekar mengambil kapur dan menulis di lantai teras. \"Tak hingga, Mbak. Tapi bisa diantrekan. Dulu kode yang panjangnya satu, lalu yang panjangnya dua, lalu tiga. Tiap panjang cuma ada berhingga banyak kalau hurufnya diambil dari awal papan.\" Mbah Harjo mengangguk-angguk. \"Itu caranya kami dulu menyusun buku kode: per gelombang.\"",
+        "explanation": "Setiap term tertutup adalah untaian berhingga simbol dari $\\mathcal{L}'$. Bab Ukuran Himpunan sudah menunjukkan bahwa himpunan semua untaian berhingga dari abjad terbilang adalah terbilang. Jadi himpunan $T_0$ semua term tertutup $\\mathcal{L}'$ terbilang.\nAgar terasa nyata, misalkan $\\mathcal{L}$ hanya punya satu konstanta $c$ dan satu simbol fungsi satu tempat $f$. Term tertutup $\\mathcal{L}'$ berbentuk $f^n(c)$ atau $f^n(d_i)$, dengan $f^n$ berarti $f$ diterapkan $n$ kali. Kita mengantrekannya dalam putaran: putaran ke-$k$ memuat $f^k(c)$ dan semua $f^n(d_i)$ dengan $n + i = k$. Setiap putaran berhingga, dan setiap term muncul di putaran tertentu. Inilah zig-zag Cantor yang kita kenal.\n$T_0$ juga tak hingga, karena $d_0, d_1, d_2, \\dots$ adalah term-term tertutup yang berbeda. Jadi $T_0$ terbilang tak hingga. Naskah memakai fakta ini tanpa membuktikannya ulang.",
+        "formula": "\\underbrace{c,\\; d_0}_{k=0},\\;\\; \\underbrace{f(c),\\; f(d_0),\\; d_1}_{k=1},\\;\\; \\underbrace{f^2(c),\\; f^2(d_0),\\; f(d_1),\\; d_2}_{k=2},\\;\\; \\dots",
+        "formulaCaption": "Semua term tertutup, diantrekan per putaran."
+      },
+      {
+        "id": "sec-thm1",
+        "badge": "Teorema · Löwenheim–Skolem",
+        "title": "Setiap Himpunan Konsisten Punya Model Terbilang",
+        "analogy": "Malam itu Sekar menulis kalimat yang ia temukan di naskah besar-besar di halaman baru: bila aturannya tak saling bertentangan, ada dunia yang membenarkan semuanya, dan penghuni dunia itu bisa diberi nomor antrean. Ia memotretnya dan mengirimkannya kepada Mbak Wulan dengan satu kalimat tambahan: \"Syarat atasan Mbak bisa dipenuhi, asal aturan Mbak konsisten.\"",
+        "explanation": "Teorema dari naskah. Bila $\\Gamma$ konsisten, maka $\\Gamma$ punya model terbilang, yaitu $\\Gamma$ terpenuhi di sebuah struktur yang domainnya berhingga atau terbilang tak hingga.\nPerhatikan tiga hal. Pertama, syaratnya konsisten, bukan terpenuhkan, tetapi menurut kelengkapan dan kesehatan (soundness) keduanya setara. Jadi teorema ini sama dengan: setiap himpunan kalimat yang terpenuhkan punya model terbilang.\nKedua, teorema ini berlaku untuk bahasa dengan identitas. Karena itu kesimpulannya hanya terbilang, yang mencakup berhingga.\nKetiga, model yang dijanjikan membenarkan setiap kalimat $\\Gamma$, termasuk kalimat-kalimat yang, bila dibaca, tampak berbicara tentang hal-hal yang sangat besar.",
+        "formula": "\\Gamma \\nvdash \\bot \\;\\Longrightarrow\\; \\exists \\mathfrak{M}\\; (\\mathfrak{M} \\vDash \\Gamma \\;\\text{dan}\\; \\lvert \\mathfrak{M} \\rvert \\text{ terbilang})",
+        "formulaCaption": "Teorema Löwenheim–Skolem untuk bahasa dengan identitas."
+      },
+      {
+        "id": "sec-thm1-proof",
+        "badge": "Bukti · Teorema Pertama",
+        "title": "Model dari Bukti Kelengkapan Sudah Cukup Kecil",
+        "analogy": "Esoknya Mbak Wulan datang ke Candirejo membawa tabletnya. \"Jadi aku harus membangun katalog baru yang terbilang?\" Sekar menggeleng. \"Tidak usah. Katalog yang dibangun dari kode itu sendiri sudah terbilang. Kodenya bisa diantrekan, jadi isinya juga.\" Mbak Wulan terdiam. \"Jadi teoremanya gratis?\" \"Hampir. Tinggal dilihat baik-baik.\"",
+        "explanation": "Bukti naskah sangat pendek. Bila $\\Gamma$ konsisten, struktur $\\mathfrak{M}$ yang dihasilkan bukti teorema kelengkapan punya domain $\\lvert \\mathfrak{M} \\rvert$ yang tidak lebih besar dari himpunan term bahasa. Jadi $\\mathfrak{M}$ paling banyak terbilang tak hingga.\nMari kita rinci tidak lebih besar itu. Ada dua kasus.\nBila $\\Gamma$ tak memuat identitas, domainnya adalah $T_0$ sendiri, yang terbilang.\nBila $\\Gamma$ memuat identitas, domainnya adalah $T_0/{\\approx}$, himpunan kelas $[t]_\\approx$. Fungsi $t \\mapsto [t]_\\approx$ surjektif dari $T_0$ ke $T_0/{\\approx}$: setiap kelas adalah kelas dari suatu term. Menyusun enumerasi $T_0$ dengan surjeksi ini memberi enumerasi $T_0/{\\approx}$, mungkin dengan pengulangan. Jadi $T_0/{\\approx}$ terbilang.\nDalam kedua kasus $\\mathfrak{M} \\vDash \\Gamma$ menurut bukti kelengkapan, dan domainnya terbilang. Selesai.",
+        "formula": "t_0, t_1, t_2, \\dots \\text{ enumerasi } T_0 \\;\\Longrightarrow\\; [t_0]_\\approx, [t_1]_\\approx, [t_2]_\\approx, \\dots \\text{ enumerasi } T_0/{\\approx}",
+        "formulaCaption": "Kelas-kelas ikut terantre bersama wakilnya."
+      },
+      {
+        "id": "sec-identity-finite",
+        "badge": "Contoh · Dua Kode, Satu Batu",
+        "title": "Ketika Katalog Menyusut",
+        "analogy": "Mbah Harjo lalu bercerita tentang sebuah kekeliruan di masa pemugaran. Dua regu yang bekerja di sisi berbeda pernah memberi kode pada batu yang sama, karena batu itu dipindahkan diam-diam ke tumpukan lain pada malam hari. Berbulan-bulan buku kode mencatat dua batu. \"Waktu ketahuan, dua kode itu kami tulis berdampingan: ini sama dengan itu. Bukunya tidak dihapus, tapi batunya tetap satu.\" Sekar tersenyum. Itulah kelas ekuivalensi.",
+        "explanation": "Dengan identitas, model $\\mathfrak{M}/{\\approx}$ bisa jauh lebih kecil dari $T_0$, bahkan berhingga. Naskah memberi contohnya di topik Identitas: kalimat $\\forall x\\, \\forall y\\,(x = y)$ konsisten, tetapi hanya terpenuhi di struktur yang domainnya berisi tepat satu anggota.\nBila $\\Gamma$ memuat kalimat itu, maka $\\Gamma^*$ memuat $t = t'$ untuk setiap dua term tertutup $t, t'$. Semua term masuk ke satu kelas, dan domain $T_0/{\\approx}$ hanya punya satu anggota.\nKarena itu Teorema Löwenheim–Skolem pertama hanya menjanjikan model terbilang: berhingga atau terbilang tak hingga. Lebih dari itu tak bisa dijanjikan, sebab ada himpunan kalimat yang semua modelnya berhingga. Contoh lain: $\\{\\lnot (c = d),\\; \\forall x\\, (x = c \\lor x = d)\\}$ hanya punya model beranggota tepat dua.",
+        "formula": "\\forall x\\, \\forall y\\,(x = y) \\in \\Gamma \\;\\Longrightarrow\\; T_0/{\\approx} = \\{[c]_\\approx\\}",
+        "formulaCaption": "Satu kalimat identitas bisa meruntuhkan seluruh domain menjadi satu kelas.",
+        "image": "/images/teorema-lowenheim-skolem/section-kembar.webp",
+        "imageCaption": "Satu batu relief di atas balok kayu, dengan dua tanda cat berbeda warna di punggungnya, dan dua orang tua yang menunjuk tanda itu dari dua sisi sambil tertawa."
+      },
+      {
+        "id": "sec-thm2",
+        "badge": "Teorema · Versi Tanpa Identitas",
+        "title": "Tanpa Sama Dengan, Katalognya Tak Berujung",
+        "analogy": "\"Aturan duniaku tidak pernah bilang dua benda sama,\" kata Mbak Wulan sambil menggulir daftar aturannya. \"Hanya ada menara, isi, dan di dalam.\" Sekar membaca naskahnya lagi. \"Kalau begitu malah lebih pasti, Mbak. Katalogmu pasti panjang tak berujung, dan tetap bisa diantrekan.\"",
+        "explanation": "Teorema kedua naskah. Bila $\\Gamma$ adalah himpunan kalimat yang konsisten dalam bahasa logika orde pertama tanpa identitas, maka $\\Gamma$ punya model terbilang tak hingga, yaitu terpenuhi di struktur yang domainnya tak hingga dan terbilang.\nBandingkan dengan teorema pertama. Syaratnya lebih ketat, yaitu tanpa identitas. Kesimpulannya lebih kuat, yaitu tepat terbilang tak hingga, bukan sekadar terbilang.\nSyarat tanpa identitas di sini berarti tak ada kalimat $\\Gamma$ yang memuat simbol $=$. Bahasa yang dipakai di bab ini bisa saja punya identitas; yang penting kalimat-kalimat $\\Gamma$ tidak menyebutnya.",
+        "formula": "\\Gamma \\nvdash \\bot,\\;\\; {=} \\text{ tak muncul di } \\Gamma \\;\\Longrightarrow\\; \\exists \\mathfrak{M}\\; (\\mathfrak{M} \\vDash \\Gamma \\;\\text{dan}\\; \\lvert \\mathfrak{M} \\rvert \\text{ terbilang tak hingga})",
+        "formulaCaption": "Teorema Löwenheim–Skolem untuk kalimat tanpa identitas."
+      },
+      {
+        "id": "sec-thm2-proof",
+        "badge": "Bukti · Teorema Kedua",
+        "title": "Setiap Kode Cadangan Menjadi Penghuni",
+        "analogy": "Sekar menggambar di buku catatannya: d-nol, d-satu, d-dua, berderet sampai ujung halaman. \"Ini kode cadangan dari perluasan Henkin. Tanpa aturan sama dengan, tidak ada yang digabung. Setiap kode cadangan menjadi penghuni sendiri. Kode cadangannya tak pernah habis, jadi penghuninya juga tak pernah habis.\"",
+        "explanation": "Bukti naskah. Bila $\\Gamma$ konsisten dan tak memuat kalimat yang menyebut identitas, struktur $\\mathfrak{M}$ dari bukti kelengkapan punya domain $\\lvert \\mathfrak{M} \\rvert$ yang sama persis dengan himpunan term tertutup bahasa $\\mathcal{L}'$. Jadi $\\mathfrak{M}$ terbilang tak hingga, karena himpunan term tertutup $\\mathcal{L}'$ terbilang tak hingga.\nMengapa domainnya tepat $T_0$? Karena tanpa identitas bukti kelengkapan tidak perlu menggabungkan term menjadi kelas: model term $\\mathfrak{M}(\\Gamma^*)$ sudah memenuhi $\\Gamma$.\nMengapa $T_0$ tak hingga? Karena $\\mathcal{L}'$ memuat konstanta $d_0, d_1, d_2, \\dots$ yang berbeda-beda, dan di model term setiap konstanta ditafsirkan sebagai dirinya sendiri. Jadi $d_0, d_1, d_2, \\dots$ adalah tak hingga banyak anggota domain yang berbeda.\nMengapa $T_0$ terbilang? Karena term tertutup adalah untaian berhingga dari abjad terbilang.",
+        "formula": "\\lvert \\mathfrak{M}(\\Gamma^*) \\rvert = T_0 \\supseteq \\{d_0, d_1, d_2, \\dots\\}, \\qquad T_0 \\text{ terbilang}",
+        "formulaCaption": "Tak hingga karena konstanta Henkin, terbilang karena term adalah untaian berhingga."
+      },
+      {
+        "id": "sec-why-identity",
+        "badge": "Gagasan · Peran Identitas",
+        "title": "Hanya Sama Dengan yang Bisa Menyusutkan Dunia",
+        "analogy": "Mbak Wulan iseng menambahkan satu aturan baru ke dunianya: semua benda adalah benda yang sama. Seketika simulasinya runtuh menjadi satu titik cahaya. Ia menghapus aturan itu dan menulis aturan lain: setiap menara memuat menara yang berbeda dari dirinya. Dunia itu kembali memanjang. \"Jadi tanpa sama dengan, aku tidak bisa membuat duniaku berhingga?\" Sekar mengangguk. \"Paling tidak, selalu ada versi duniamu yang tak berujung.\"",
+        "explanation": "Mengapa teorema kedua memerlukan syarat tanpa identitas? Karena dengan identitas kesimpulannya bisa salah: $\\forall x\\, \\forall y\\,(x = y)$ konsisten, tetapi tak punya model terbilang tak hingga sama sekali.\nTanpa identitas, kalimat-kalimat tak punya cara untuk memaksa dua nama menunjuk benda yang sama. Akibatnya model term yang tak hingga selalu bisa dipakai.\nSebagai pengayaan di luar naskah, ada cara lain melihat hal ini. Tanpa identitas, setiap model bisa digandakan: ganti setiap anggota dengan dua salinan kembar yang memenuhi predikat-predikat yang sama. Tak satu pun kalimat tanpa identitas bisa membedakan model asli dari model gandanya. Jadi himpunan kalimat tanpa identitas yang punya model selalu punya model tak hingga.",
+        "formula": "\\{\\forall x\\, \\forall y\\,(x = y)\\} \\text{ konsisten, tetapi setiap modelnya beranggota tepat satu}",
+        "formulaCaption": "Contoh yang menunjukkan syarat tanpa identitas tak bisa dibuang."
+      },
+      {
+        "id": "sec-infinite-model",
+        "badge": "Pengayaan · Membaca Kalimat Pembuka",
+        "title": "Bila Sudah Tak Hingga, Turunnya ke Terbilang Tak Hingga",
+        "analogy": "Mbak Wulan masih penasaran. \"Kisah Gandawyuha jelas tak berujung. Apa katalogku bisa saja malah berhingga?\" Sekar berpikir sejenak. \"Kalau aturan Mbak sudah memaksa dunia tak berujung, tidak mungkin. Tambahkan saja aturan ada sedikitnya satu menara, ada sedikitnya dua, tiga, dan seterusnya. Semua itu sudah benar di dunia aslinya. Jadi katalog yang memenuhi semuanya tak mungkin berhingga.\"",
+        "explanation": "Kalimat pembuka naskah berbicara tentang teori yang punya model tak hingga. Bagaimana menurunkannya dari teorema pertama, yang berlaku juga untuk bahasa dengan identitas? Berikut penjelasan pengayaan di luar naskah.\nIngat dari topik Mengungkapkan Ukuran Struktur kalimat $\\varphi_{\\ge n}$, yang benar tepat di struktur dengan sedikitnya $n$ anggota.\nMisalkan $\\Gamma$ punya model tak hingga $\\mathfrak{N}$. Maka $\\mathfrak{N}$ memenuhi $\\Gamma$ dan semua $\\varphi_{\\ge n}$. Jadi $\\Gamma \\cup \\{\\varphi_{\\ge n} : n \\ge 1\\}$ terpenuhkan, dan menurut kesehatan himpunan itu konsisten.\nTeorema pertama memberi model terbilang $\\mathfrak{M}$ dari himpunan itu. Karena $\\mathfrak{M}$ memenuhi semua $\\varphi_{\\ge n}$, $\\mathfrak{M}$ tak mungkin berhingga. Jadi $\\mathfrak{M}$ terbilang tak hingga, dan tentu saja $\\mathfrak{M} \\vDash \\Gamma$.",
+        "formula": "\\mathfrak{N} \\vDash \\Gamma,\\; \\lvert \\mathfrak{N} \\rvert \\text{ tak hingga} \\;\\Longrightarrow\\; \\Gamma \\cup \\{\\varphi_{\\ge n} : n \\ge 1\\} \\text{ konsisten} \\;\\Longrightarrow\\; \\text{ada } \\mathfrak{M} \\vDash \\Gamma \\text{ terbilang tak hingga}",
+        "formulaCaption": "Kalimat-kalimat ada sedikitnya n menjaga agar turunnya tidak terlalu jauh."
+      },
+      {
+        "id": "sec-inexpressible",
+        "badge": "Akibat · Batas Daya Ungkap",
+        "title": "Tak Ada Aturan yang Memaksa Dunia Terlalu Besar untuk Dicatat",
+        "analogy": "Mbak Wulan mencoba satu hal lagi. Ia ingin menulis aturan yang memaksa dunianya sungguh-sungguh terlalu besar untuk diberi kode, apa pun caranya. Ia menulis, menghapus, menulis lagi. Setiap kali, Sekar menunjukkan bahwa katalog berkode masih bisa memenuhi aturannya. \"Mbak tidak kalah,\" kata Sekar. \"Teoremanya bilang tidak ada aturan seperti itu, sepintar apa pun ditulis.\"",
+        "explanation": "Inilah akibat yang disebut naskah: logika orde pertama tidak bisa mengungkapkan bahwa ukuran sebuah struktur tak terbilang.\nTepatnya: setiap kalimat atau himpunan kalimat $\\Sigma$ yang terpenuhi di semua struktur tak terbilang juga terpenuhi di suatu struktur terbilang.\nBuktinya mengikuti langsung. Ada struktur tak terbilang untuk bahasa apa pun, misalnya struktur yang domainnya $\\mathbb{R}$. Jadi $\\Sigma$ terpenuhkan. Menurut kesehatan, $\\Sigma$ konsisten. Menurut Teorema Löwenheim–Skolem, $\\Sigma$ punya model terbilang.\nMaka tak ada $\\Sigma$ yang benar tepat di struktur tak terbilang. Bandingkan dengan topik Teorema Kekompakan, yang menunjukkan bahwa keberhinggaan pun tak bisa diungkapkan. Kekompakan membatasi apa yang bisa dikatakan tentang berhingga; Löwenheim–Skolem membatasi apa yang bisa dikatakan tentang tak terbilang.",
+        "formula": "\\Sigma \\text{ benar di semua struktur tak terbilang} \\;\\Longrightarrow\\; \\Sigma \\text{ benar di suatu struktur terbilang}",
+        "formulaCaption": "Tak terbilang bukan sifat yang bisa dipaksakan oleh kalimat orde pertama."
+      },
+      {
+        "id": "sec-ex-rationals",
+        "badge": "Contoh · Pengayaan",
+        "title": "Garis Bilangan yang Diam-Diam Terbilang",
+        "analogy": "Di lantai teras kantor konservasi ada lantai semen yang mulus. Mbak Wulan bertanya apakah aturan tentang lantai yang mulus tanpa celah bisa dipenuhi oleh ubin-ubin bernomor. Sekar menjawab dengan contoh dari pelajaran matematikanya: aturan tentang urutan di garis bilangan real ternyata juga dipenuhi oleh pecahan-pecahan, yang bisa diantrekan.",
+        "explanation": "Contoh di luar naskah. Tinjau struktur $(\\mathbb{R}, <)$ dalam bahasa yang hanya punya predikat $<$ dan identitas. Kumpulkan semua kalimat yang benar di struktur ini. Himpunan itu terpenuhkan, jadi konsisten, jadi menurut Löwenheim–Skolem punya model terbilang. Karena $(\\mathbb{R}, <)$ tak hingga, modelnya bahkan bisa dipilih terbilang tak hingga.\nKita bahkan kenal satu model seperti itu: $(\\mathbb{Q}, <)$. Kedua struktur membenarkan kalimat yang persis sama, misalnya bahwa di antara dua bilangan selalu ada bilangan ketiga, dan bahwa tak ada bilangan terkecil maupun terbesar. Bukti bahwa semua kalimat lain pun sama adalah hasil lanjutan tentang urutan padat tanpa ujung yang dibahas di bagian Teori Model.\nLalu ke mana perginya sifat kelengkapan $\\mathbb{R}$ dari bab Aritmetisasi, bahwa setiap himpunan tak kosong yang terbatas di atas punya batas atas terkecil? Sifat itu berbicara tentang semua himpunan bilangan, bukan hanya tentang bilangan, jadi tak bisa ditulis sebagai kalimat orde pertama berbahasa $\\{<\\}$.",
+        "formula": "(\\mathbb{Q}, <) \\vDash \\varphi \\iff (\\mathbb{R}, <) \\vDash \\varphi \\quad \\text{untuk setiap kalimat } \\varphi \\text{ berbahasa } \\{<\\}",
+        "formulaCaption": "Model terbilang yang membenarkan semua kalimat yang benar tentang urutan bilangan real."
+      },
+      {
+        "id": "sec-skolem",
+        "badge": "Contoh · Paradoks Skolem",
+        "title": "Menara yang Tak Terbilang di Dunia yang Bernomor",
+        "analogy": "Akhirnya Mbak Wulan menunjukkan aturan yang membuatnya gelisah sejak awal. Di dunia Menara Maitreya-nya ada juga benda-benda bernama daftar, karena dalam permainan itu anak-anak bisa mencatat menara yang mereka kunjungi. Salah satu aturannya berbunyi: tak ada daftar di dunia ini yang memuat semua menara. \"Itu cara kisahnya berkata menaranya tak terbilang,\" katanya. \"Tapi katalogku mendaftar semua menara. Bukankah itu bertentangan?\"",
+        "explanation": "Contoh dari naskah: Paradoks Skolem. Teori himpunan Zermelo–Fraenkel dengan aksioma pilihan, $\\mathsf{ZFC}$, adalah kerangka sangat kuat tempat hampir semua pernyataan matematika bisa diungkapkan, termasuk tentang ukuran himpunan. $\\mathsf{ZFC}$ bisa membuktikan bahwa himpunan $\\mathbb{R}$ tak terbilang, dan membuktikan Teorema Cantor bahwa himpunan kuasa setiap himpunan lebih besar dari himpunannya sendiri.\nBila $\\mathsf{ZFC}$ konsisten, semua modelnya tak hingga. Lebih dari itu, semuanya memuat anggota yang menurut teori itu tak terbilang, misalnya anggota yang membenarkan teorema $\\mathsf{ZFC}$ bahwa himpunan kuasa bilangan asli ada.\nTetapi bahasa $\\mathsf{ZFC}$ hanya punya satu predikat dua tempat $\\in$ dan identitas, jadi terbilang. Menurut Teorema Löwenheim–Skolem, $\\mathsf{ZFC}$ juga punya model terbilang: model yang memuat himpunan-himpunan tak terbilang, tetapi dirinya sendiri terbilang.",
+        "formula": "\\mathsf{ZFC} \\vdash \\text{“} \\wp(\\mathbb{N}) \\text{ tak terbilang”} \\quad \\text{dan} \\quad \\mathsf{ZFC} \\text{ konsisten} \\Rightarrow \\exists \\mathfrak{M} \\vDash \\mathsf{ZFC},\\; \\lvert \\mathfrak{M} \\rvert \\text{ terbilang}",
+        "formulaCaption": "Himpunan tak terbilang yang hidup di dalam model terbilang.",
+        "image": "/images/teorema-lowenheim-skolem/section-menara.webp",
+        "imageCaption": "Di depan dinding relief bertingkat, menara-menara berlapis di dalam menara mengembang ke langit seperti kabut berserat daluang, sementara di bawahnya deretan batu bertanda cat berjajar tenang di rumput."
+      },
+      {
+        "id": "sec-skolem-resolve",
+        "badge": "Pengayaan · Mengurai Paradoks",
+        "title": "Daftar Kode Tidak Ikut Dipasang di Candi",
+        "analogy": "Mbah Harjo, yang sejak tadi diam, meletakkan gelas kopinya. \"Buku kode saya dulu mendaftar semua batu,\" katanya. \"Tapi buku itu tidak ikut dipasang di candi. Kalau Mbak tanya candinya, adakah di dalam dirimu satu batu yang mendaftar semua batumu, candinya akan jawab tidak ada.\" Mbak Wulan menatapnya lama. \"Jadi aturan saya benar di dalam, dan katalog saya benar di luar.\"",
+        "explanation": "Pengayaan di luar naskah. Paradoks Skolem bukan pertentangan logis; ia benturan antara dua sudut pandang.\nMisalkan $\\mathfrak{M}$ model terbilang $\\mathsf{ZFC}$, dan $r$ anggota $\\mathfrak{M}$ yang menurut $\\mathfrak{M}$ adalah himpunan kuasa bilangan asli. Kalimat $r$ tak terbilang benar di $\\mathfrak{M}$. Artinya: tak ada anggota $\\mathfrak{M}$ yang, menurut tafsiran $\\in^{\\mathfrak{M}}$, berperan sebagai surjeksi dari bilangan asli $\\mathfrak{M}$ ke $r$.\nDari luar, himpunan $\\{a \\in \\lvert \\mathfrak{M} \\rvert : a \\in^{\\mathfrak{M}} r\\}$ adalah himpunan bagian dari domain yang terbilang, jadi terbilang. Ada enumerasinya, tetapi enumerasi itu dibuat di luar model, dan ia bukan anggota $\\mathfrak{M}$.\nJadi tak terbilang menurut $\\mathfrak{M}$ berarti tak terbilang dengan alat-alat yang tersedia di dalam $\\mathfrak{M}$. Skolem sendiri menarik kesimpulan bahwa pengertian himpunan seperti tak terbilang bersifat relatif terhadap model yang dipakai.",
+        "formula": "\\mathfrak{M} \\vDash \\lnot \\exists g\\, (g \\text{ surjeksi dari } \\mathbb{N} \\text{ ke } r), \\qquad \\text{tetapi } \\{a : a \\in^{\\mathfrak{M}} r\\} \\text{ terbilang dari luar}",
+        "formulaCaption": "Benar di dalam dan benar di luar, karena yang dibicarakan berbeda."
+      },
+      {
+        "id": "sec-pitfalls",
+        "badge": "Jebakan · Salah Baca yang Sering Terjadi",
+        "title": "Katalog Tidak Membuat Candi Menyusut",
+        "analogy": "Pak Darto, yang ikut mendengar dari bangku andong, bertanya polos. \"Jadi kalau semua bisa dikasih nomor, bilangan real itu sebenarnya bisa dihitung, ya?\" Sekar tertawa. \"Bukan, Pak. Candinya tetap candi, batunya tetap sebanyak itu. Yang dijamin cuma: ada katalog lain yang juga membenarkan semua aturan. Katalog itu bukan candinya.\"",
+        "explanation": "Ada tiga salah baca yang sering terjadi.\nPertama, teorema ini tidak berkata semua model $\\Gamma$ terbilang. Ia menjamin adanya sedikitnya satu model terbilang. Teori yang punya model tak terbilang tetap punya model tak terbilang itu.\nKedua, teorema ini tidak berkata $\\mathbb{R}$ terbilang. Argumen diagonal Cantor tetap berlaku. Yang dikatakan teorema: kalimat-kalimat orde pertama yang benar di sebuah struktur berdomain $\\mathbb{R}$ juga punya model lain yang domainnya terbilang. Kedua model membenarkan kalimat yang sama, tetapi keduanya bukan struktur yang sama, bahkan tidak isomorfik.\nKetiga, teorema ini tidak bergantung pada isi $\\Gamma$. Syaratnya hanya dua: $\\Gamma$ konsisten, dan bahasanya terbilang. Teori tentang bilangan real, tentang himpunan, atau tentang menara khayalan diperlakukan sama.",
+        "formula": "\\text{ada } \\mathfrak{M} \\vDash \\Gamma \\text{ terbilang} \\quad \\not\\Longrightarrow \\quad \\text{setiap } \\mathfrak{N} \\vDash \\Gamma \\text{ terbilang}",
+        "formulaCaption": "Teorema ini menjamin adanya satu model kecil, tidak mengecilkan model yang lain."
+      },
+      {
+        "id": "sec-walkthrough",
+        "badge": "Contoh Berjalan · Pengayaan",
+        "title": "Menara di dalam Menara, Diberi Kode",
+        "analogy": "Untuk memastikan semuanya, Sekar dan Mbak Wulan menulis ulang tiga aturan inti dunia Menara Maitreya dalam bahasa logika. Ada menara. Setiap menara memuat menara. Tak ada yang memuat dirinya sendiri. Lalu mereka membangun katalognya dengan tangan, kode demi kode, di papan tulis kecil di teras.",
+        "explanation": "Contoh di luar naskah. Bahasanya punya dua predikat: $M(x)$, dibaca $x$ sebuah menara, dan $D(y, x)$, dibaca $y$ berada di dalam $x$. Tak ada konstanta, simbol fungsi, atau identitas. Ambil\n$\\Gamma_B = \\{\\exists x\\, M(x),\\; \\forall x\\, (M(x) \\to \\exists y\\, (M(y) \\land D(y, x))),\\; \\forall x\\, \\lnot D(x, x)\\}$.\n$\\Gamma_B$ terpenuhkan, misalnya di $\\mathbb{N}$ dengan $M$ berlaku untuk semua bilangan dan $D(y, x)$ bila $y = x + 1$. Jadi $\\Gamma_B$ konsisten.\nKarena bahasa $\\mathcal{L}$ tak punya konstanta maupun simbol fungsi, term tertutup $\\mathcal{L}'$ hanyalah konstanta Henkin $d_0, d_1, d_2, \\dots$ Menurut teorema kedua, model term yang dibangun bukti kelengkapan berdomain tepat $\\{d_0, d_1, d_2, \\dots\\}$, terbilang tak hingga.\nPerluasan Henkin memberi saksi untuk setiap kalimat ada: $\\exists x\\, M(x)$ mendapat saksi berupa suatu konstanta $d_i$ dengan $M(d_i) \\in \\Gamma^*$, dan untuk setiap menara $d_j$, kalimat $\\exists y\\, (M(y) \\land D(y, d_j))$ mendapat saksi $d_k$. Konstanta mana yang terpilih bergantung pada urutan pendaftaran formula, tetapi domainnya tetap himpunan kode yang sama.",
+        "formula": "\\lvert \\mathfrak{M}(\\Gamma_B^*) \\rvert = \\{d_0, d_1, d_2, \\dots\\}, \\qquad \\mathbb{N} \\vDash \\Gamma_B \\text{ dengan } D(y, x) \\iff y = x + 1",
+        "formulaCaption": "Dunia tanpa ujung yang setiap penghuninya punya kode."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Soal dari Teras Konservasi",
+        "analogy": "Sebelum pulang, Mbak Wulan meninggalkan tiga soal di papan tulis kecil untuk Sekar. Soal pertama tentang mengantrekan kode. Soal kedua tentang dua kode yang mungkin satu batu. Soal ketiga tentang dunia yang hanya punya satu menara.",
+        "explanation": "Latihan di luar naskah.\n(1) Misalkan $\\mathcal{L}$ punya satu konstanta $c$ dan satu simbol fungsi satu tempat $f$. Tuliskan sepuluh suku pertama dari enumerasi semua term tertutup $\\mathcal{L}'$ menurut putaran $n + i = k$, lalu jelaskan mengapa setiap term muncul tepat sekali.\n(2) Tunjukkan bahwa setiap model $\\{\\lnot (c = d),\\; \\forall x\\, (x = c \\lor x = d)\\}$ beranggota tepat dua. Ke kelas mana term $f(c)$ jatuh di model $\\mathfrak{M}/{\\approx}$ bila bahasanya juga punya $f$?\n(3) Tunjukkan bahwa $\\{\\forall x\\, \\forall y\\,(x = y),\\; P(c),\\; \\lnot P(d)\\}$ tak terpenuhkan, dan jelaskan mengapa hal ini tidak bertentangan dengan Teorema Löwenheim–Skolem.\nPetunjuk (3): kalimat pertama memaksa $c$ dan $d$ menunjuk benda yang sama.",
+        "formula": "f(c) \\in [c]_\\approx \\;\\text{atau}\\; f(c) \\in [d]_\\approx",
+        "formulaCaption": "Di model berdua, setiap term tertutup harus memilih salah satu dari dua kelas."
+      },
+      {
+        "id": "sec-siblings",
+        "badge": "Tautan · Dua Batas Daya Ungkap",
+        "title": "Bersaudara dengan Kekompakan",
+        "analogy": "Di buku catatan Sekar, dua halaman berdampingan. Di halaman kiri, catatan dari topik kekompakan: tak ada aturan yang bisa memaksa katalog berhenti di suatu ukuran berhingga, asal setiap ukuran berhingga bisa dicapai. Di halaman kanan, catatan hari ini: tak ada aturan yang bisa memaksa katalog terlalu besar untuk diberi kode. \"Dua pagar,\" gumamnya. \"Satu di bawah, satu di atas.\"",
+        "explanation": "Kekompakan dan Löwenheim–Skolem sama-sama lahir dari bukti kelengkapan, dan sama-sama menandai batas apa yang bisa dikatakan logika orde pertama tentang ukuran.\nDari topik Teorema Kekompakan: bila sebuah himpunan kalimat punya model berhingga yang sebesar apa pun, ia punya model tak hingga. Jadi tak ada himpunan kalimat yang benar tepat di struktur berhingga.\nDari topik ini: bila sebuah himpunan kalimat punya model, ia punya model terbilang. Jadi tak ada himpunan kalimat yang benar tepat di struktur tak terbilang.\nSebagai pengayaan di luar naskah, Per Lindström membuktikan pada 1969 bahwa logika orde pertama adalah, dalam arti yang dirumuskan dengan cermat, logika terkuat yang memiliki kedua sifat ini sekaligus. Logika yang lebih kuat, seperti logika orde kedua, bisa mengungkapkan keberhinggaan atau ketakterbilangan, tetapi harus kehilangan kekompakan atau sifat Löwenheim–Skolem.",
+        "formula": "\\text{kekompakan} + \\text{Löwenheim–Skolem} \\;\\leadsto\\; \\text{batas daya ungkap logika orde pertama}",
+        "formulaCaption": "Dua pagar ukuran: berhingga tak terungkapkan, tak terbilang tak terungkapkan."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan · Sejarah",
+        "title": "Teorema yang Dirapikan Bergelombang",
+        "analogy": "Mbah Harjo bercerita bahwa pemugaran Borobudur bukan kerja satu orang atau satu masa. Ada pemugaran awal abad ke-20 di bawah Theodoor van Erp, lalu pemugaran besar yang ia ikuti puluhan tahun kemudian, dengan tukang, insinyur, dan ahli dari banyak tempat. \"Candi ini dirapikan bergelombang,\" katanya. Sekar menimpali: \"Teoremanya juga, Mbah.\"",
+        "explanation": "Pengayaan sejarah di luar naskah.\nLeopold Löwenheim membuktikan pada 1915 bahwa sebuah kalimat orde pertama yang punya model juga punya model terbilang. Thoralf Skolem memperluas hasil itu pada 1920 ke himpunan kalimat yang terbilang dan merapikan buktinya. Pada 1922 Skolem mengajukan pengamatan yang kini disebut Paradoks Skolem, dan menyimpulkan bahwa pengertian himpunan bersifat relatif.\nBukti di naskah ini berbeda dari bukti Löwenheim dan Skolem. Ia memakai model term dari bukti kelengkapan, yang lahir dari karya Kurt Gödel (1930) dan cara Leon Henkin (1949) dengan konstanta saksi.\nAda pula teorema Löwenheim–Skolem ke atas, yang dikaitkan dengan Alfred Tarski: teori dengan model tak hingga punya model yang lebih besar, sebesar apa pun yang kita minta. Bersama versi ke bawah, ia menunjukkan bahwa teori orde pertama dengan model tak hingga tak pernah bisa menentukan ukuran modelnya.",
+        "formula": "1915 \\text{ Löwenheim} \\;\\to\\; 1920 \\text{ Skolem} \\;\\to\\; 1922 \\text{ Paradoks Skolem} \\;\\to\\; 1930 \\text{ Gödel} \\;\\to\\; 1949 \\text{ Henkin}",
+        "formulaCaption": "Teorema yang dirapikan oleh banyak tangan."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Akhir Bab",
+        "title": "Tiga Buah dari Satu Pohon",
+        "analogy": "Sore hari Sekar mengantar Mbak Wulan dengan andong ke jalan besar. Di belakang mereka Borobudur memerah diterpa matahari, dan di kejauhan Menoreh membiru. \"Satu konstruksi, tiga teorema,\" kata Mbak Wulan. \"Kelengkapan, kekompakan, dan teorema yang tadi.\" Sekar tersenyum. \"Dan dua yang terakhir bilang apa yang tidak bisa kita katakan.\"",
+        "explanation": "Topik ini menutup bab Teorema Kelengkapan Orde Pertama. Satu konstruksi, model term yang dibangun dari himpunan konsisten, jenuh, dan lengkap, telah memberi tiga hasil.\nKelengkapan: setiap himpunan konsisten terpenuhkan, dan setiap konsekuensi semantik terturunkan.\nKekompakan: himpunan kalimat terpenuhkan tepat bila setiap himpunan bagian berhingganya terpenuhkan. Akibatnya, keberhinggaan tak bisa diungkapkan.\nLöwenheim–Skolem: setiap himpunan konsisten punya model terbilang. Akibatnya, ketakterbilangan tak bisa diungkapkan.\nDua hasil terakhir adalah alat utama di bagian Teori Model, tempat kita akan mengintip dunia-dunia kecil yang membenarkan teori yang sama, dan bertanya apa yang membedakan mereka.",
+        "formula": "\\text{model term} \\;\\leadsto\\; \\text{kelengkapan},\\; \\text{kekompakan},\\; \\text{Löwenheim–Skolem}",
+        "formulaCaption": "Tiga buah dari satu konstruksi."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Buku Kode Mbah Harjo",
+    "subtitle": "Sebuah cerpen tentang batu-batu candi yang pernah diberi kode satu per satu, seorang konservator muda yang membangun dunia menara tanpa ujung, kakek yang menyimpan buku kode pemugaran, dan seorang anak desa yang menemukan mengapa dunia yang tak terbilang tetap bisa diantrekan, di Borobudur dan Desa Candirejo, Magelang",
+    "setting": "Desa Candirejo dan kompleks Candi Borobudur di dataran Kedu, Magelang, pada musim kemarau: jalan desa yang dilalui andong wisata, sawah dan kebun salak di tepi Kali Progo, rumah limasan dengan pendapa kecil, halaman kantor konservasi tempat batu-batu andesit lepas berjajar di atas rumput dan balok kayu, dinding relief bertingkat yang berkisah tentang perjalanan Sudhana dalam Gandawyuha, Gunung Merapi, Merbabu, dan Sumbing di cakrawala; dan, di masa yang sedikit di depan, kembaran digital candi yang diproyeksikan pada lembar kain putih di halaman pada malam hari, tempat menara di dalam menara mengembang tanpa ujung seperti kabut berserat daluang",
+    "backgroundImage": "/images/teorema-lowenheim-skolem/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Candirejo, pagi dimulai dengan bunyi tapal kuda. Andong-andong berangkat dari balai desa membawa wisatawan melewati sawah, kebun salak, dan rumah-rumah perajin, lalu berbelok ke arah Kali Progo yang airnya cokelat tenang di musim kemarau. Sekar, kelas sebelas, duduk di samping ayahnya, Pak Darto, di bangku kusir, dan menjelaskan apa saja yang mereka lewati kepada penumpang dalam bahasa Indonesia dan bahasa Inggris yang ia latih sendiri. Dari setiap tikungan, Borobudur tampak sebentar di atas bukitnya, abu-abu kehijauan di antara pohon kelapa, lalu hilang lagi.",
+      "Di rumah, kakeknya, Mbah Harjo, menyimpan sebuah buku yang tak boleh disentuh sembarangan. Sampulnya sudah lunak seperti kain, halamannya kuning, dan isinya deretan kode: huruf, angka, garis miring. Lima puluh tahun lalu Mbah Harjo masih pemuda yang ikut bekerja dalam pemugaran besar Borobudur. Batu-batu dinding candi dibongkar satu per satu, diberi kode cat di punggungnya, dibersihkan, lalu dipasang kembali tepat di tempatnya. \"Batunya di halaman, kodenya di buku,\" begitu ia selalu berkata. \"Yang kami pegang sehari-hari itu kodenya.\"",
+      "Musim ini Mbak Wulan, konservator muda dari kantor konservasi Borobudur, sering datang ke rumah mereka. Ia sedang menyusun kembaran digital candi, katalog yang mencatat setiap batu beserta kodenya, dan ia ingin mencocokkan katalognya dengan buku Mbah Harjo. Tetapi ada proyek kedua yang lebih membuatnya bersemangat. Untuk pameran anak-anak, ia membangun dunia khayalan dari kisah yang dipahat di lorong-lorong atas candi: perjalanan Sudhana dalam Gandawyuha, yang pada puncaknya memasuki menara Maitreya dan melihat di dalamnya menara-menara lain, dan di dalam setiap menara itu menara lain lagi, tak terbilang.",
+      "Aturan dunia itu ia tulis rapi di tabletnya. Ada menara. Setiap menara memuat menara lain. Tak ada menara yang memuat dirinya sendiri. Ada pula benda-benda bernama daftar, karena dalam permainan itu anak-anak bisa mencatat menara yang mereka kunjungi, dan satu aturan yang paling ia sukai: tak ada daftar di dunia ini yang memuat semua menara. \"Itu cara kisahnya berkata menaranya tak terbilang,\" katanya. Lalu datang syarat dari atasannya: setiap benda di dunia digital itu harus punya kode katalog, seperti batu-batu candi. Mbak Wulan duduk lesu di pendapa. \"Kalau semua menara punya kode, berarti katalogku mendaftar semua menara. Itu bertentangan dengan aturanku sendiri.\"",
+      "Sekar baru saja menyelesaikan bab Teorema Kelengkapan di kelas logika yang ia ikuti daring. Ia mengambil buku catatannya. \"Mbak, di bukti kelengkapan, dunianya dibangun dari nama-nama. Bukan dari benda. Isi dunianya ya nama-nama itu sendiri.\" Mbak Wulan mengangkat alis. \"Seperti katalog yang isinya kode, bukan batu.\" \"Persis. Dan nama-nama itu bisa diantrekan. Yang panjangnya satu dulu, lalu dua, lalu tiga. Tiap panjang cuma ada berhingga banyak kalau hurufnya diambil dari awal papan.\" Dari dalam rumah, Mbah Harjo berseru bahwa begitulah dulu buku kodenya disusun: per gelombang.",
+      "Malam itu Sekar membaca ulang naskahnya sampai larut. Bab itu ditutup dengan sebuah teorema yang belum sempat ia pelajari. Bila sebuah himpunan kalimat konsisten, ia punya model terbilang: model yang penghuninya bisa diberi nomor antrean, atau bahkan berhingga banyaknya. Buktinya hanya tiga baris. Model dari bukti kelengkapan, katanya, tidak lebih besar dari himpunan term bahasa. Sekar menatap kalimat itu lama. Model yang dibangun dari nama, tentu saja tidak lebih banyak dari nama-namanya. Ia memotret halaman itu dan mengirimkannya kepada Mbak Wulan dengan satu kalimat: \"Syarat atasan Mbak bisa dipenuhi, asal aturan Mbak konsisten.\"",
+      "Esoknya Mbak Wulan datang membawa tablet dan dua bungkus getuk. Mereka duduk di teras kantor konservasi, menghadap halaman tempat ratusan batu lepas berjajar di atas balok kayu, batu-batu yang sampai sekarang belum diketahui tempat asalnya. Sekar menjelaskan pelan-pelan. Bahasa aturan Mbak Wulan punya berhingga banyak kata. Bukti kelengkapan menambahkan kode cadangan d₀, d₁, d₂, dan seterusnya, satu untuk setiap kalimat ada yang memerlukan saksi. \"Seperti kode cadangan untuk batu lepas,\" sela Mbak Wulan. \"Nomornya terus bertambah.\" Semua kode yang mungkin adalah untaian berhingga dari abjad yang bisa didaftar, jadi semuanya bisa diantrekan.",
+      "\"Jadi aku tidak perlu membangun katalog baru?\" tanya Mbak Wulan. \"Tidak usah. Katalog yang dibangun dari kode itu sendiri sudah terbilang.\" Lalu Sekar membaca teorema kedua di naskah. Bila aturan-aturannya tidak pernah menyebut sama dengan, modelnya bukan hanya terbilang, tetapi pasti terbilang tak hingga. Domainnya tepat himpunan semua term tertutup, dan karena kode cadangan d₀, d₁, d₂ tak pernah habis, penghuninya pun tak pernah habis. Mbak Wulan memeriksa daftar aturannya. Tak satu pun menyebut sama dengan. \"Berarti katalogku pasti panjang tanpa ujung, dan tetap bisa diantrekan.\"",
+      "Mbah Harjo, yang ikut duduk di teras dengan gelas kopinya, tiba-tiba tertawa kecil. Ia bercerita tentang sebuah kekeliruan di masa pemugaran. Dua regu yang bekerja di sisi berbeda pernah memberi kode pada batu yang sama, karena batu itu dipindahkan diam-diam ke tumpukan lain pada suatu malam. Berbulan-bulan buku kode mencatat dua batu. \"Waktu ketahuan, dua kode itu kami tulis berdampingan dengan tanda sama dengan. Bukunya tidak dihapus. Tapi batunya tetap satu.\" Sekar tersenyum lebar. \"Itu kelas ekuivalensi, Mbah. Kalau aturannya menyebut sama dengan, kode-kode digabung, dan katalognya bisa menyusut. Bahkan bisa berhingga.\"",
+      "Mbak Wulan mencobanya seketika. Ia menambahkan satu aturan iseng ke dunianya: semua benda adalah benda yang sama. Di layar tablet, seluruh dunia menara runtuh menjadi satu titik cahaya. Mereka bertiga tertawa. Ia menghapus aturan itu, dan dunia menara kembali memanjang ke tepi layar. \"Jadi dengan sama dengan, teoremanya hanya menjanjikan katalog yang terbilang, mungkin berhingga,\" kata Sekar. \"Tanpa sama dengan, katalognya pasti tak berujung.\" Mbah Harjo mengangguk, walaupun ia tidak sepenuhnya mengerti. Ia hanya mengerti bahwa buku kodenya ternyata berisi matematika.",
+      "Tetapi kegelisahan Mbak Wulan belum selesai. \"Aturan yang paling penting,\" katanya, \"tak ada daftar yang memuat semua menara. Kalau katalogku mendaftar semua menara, aturan itu salah, kan?\" Sekar membuka naskah di bagian contoh. Di sana ada kisah yang sama, tentang teori himpunan. Teori himpunan membuktikan bahwa bilangan real tak terbilang, tetapi bila ia konsisten, menurut teorema yang sama ia punya model terbilang: model yang memuat himpunan tak terbilang, tetapi dirinya sendiri terbilang. Orang menyebutnya Paradoks Skolem. \"Jadi bukan cuma duniaku yang aneh,\" kata Mbak Wulan lirih.",
+      "Mbah Harjo meletakkan gelas kopinya. \"Buku kode saya dulu mendaftar semua batu,\" katanya pelan. \"Tapi buku itu tidak ikut dipasang di candi. Kalau Mbak tanya candinya, adakah di dalam dirimu satu batu yang mendaftar semua batumu, candinya akan jawab tidak ada.\" Sekar dan Mbak Wulan saling pandang. Daftar-daftar di dunia menara adalah benda-benda di dalam dunia itu. Katalog Mbak Wulan berdiri di luar dunia itu, sama seperti buku Mbah Harjo berdiri di luar candi. Aturan tak ada daftar yang memuat semua menara berbicara tentang daftar-daftar di dalam. Dan di dalam memang tak ada daftar seperti itu.",
+      "\"Jadi aturanku benar di dalam,\" kata Mbak Wulan perlahan, \"dan katalogku benar di luar.\" Sekar mengangguk. \"Tak terbilang menurut dunia itu artinya tak bisa diberi nomor dengan alat-alat yang ada di dunia itu. Skolem sendiri bilang begitu: tak terbilang itu relatif.\" Mbak Wulan menutup tabletnya dan memandang ke arah candi. Di dinding-dinding reliefnya, Sudhana masih berjalan dari guru ke guru, dan di suatu tempat di lorong atas, menara-menara masih mengembang di dalam menara. Tak ada yang berubah. Hanya cara mereka memandangnya yang berubah.",
+      "Seminggu kemudian, pada malam uji coba pameran, kembaran digital itu diproyeksikan pada lembar kain putih yang dibentangkan di halaman kantor konservasi. Anak-anak dari Candirejo dan desa-desa sekitar duduk di tikar. Menara demi menara mengembang di kain, masing-masing memuat menara lain, berlapis tanpa ujung, berwarna emas dengan bayang-bayang biru nila seperti kabut fajar di atas Kedu. Seorang anak berteriak bahwa menaranya tak terbilang. Di pojok kain, tak terlihat oleh anak-anak, deretan kode kecil berjalan pelan: d-nol, d-satu, d-dua, dan seterusnya. Sekar melihatnya dan tersenyum.",
+      "Malam itu, sepulang dari halaman konservasi, Sekar duduk di pendapa dan menulis satu halaman baru di buku catatannya. Di atasnya ia menulis judul: Langit Tak Terbilang dari Batu Bernomor. Di bawahnya ada tiga baris pendek. Model dari bukti kelengkapan dibangun dari nama, dan nama bisa diantrekan. Tanpa sama dengan, katalognya tak berujung; dengan sama dengan, ia bisa menyusut. Tak terbilang di dalam tidak sama dengan tak terbilang di luar. Di pojok halaman ia menambahkan satu pertanyaan: bila tak ada kalimat yang bisa memaksa dunia menjadi tak terbilang, apa lagi yang tak bisa dikatakan bahasa ini? Dari kamar, terdengar Mbah Harjo membalik halaman buku kodenya, satu per satu."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/teorema-lowenheim-skolem/cerpen-intermezzo-1.webp",
+        "caption": "Di pendapa rumah limasan, Mbah Harjo membuka buku kode pemugaran yang lusuh di atas meja kayu, sementara Sekar dan Mbak Wulan membungkuk di sampingnya dengan tablet dan buku catatan.",
+        "quote": "Batunya di halaman, kodenya di buku. Yang kami pegang sehari-hari itu kodenya."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/teorema-lowenheim-skolem/cerpen-intermezzo-2.webp",
+        "caption": "Mbah Harjo menunjuk ke arah dinding candi dari teras kantor konservasi, buku kode di pangkuannya, sementara Mbak Wulan dan Sekar menoleh mengikuti telunjuknya.",
+        "quote": "Buku kode saya dulu mendaftar semua batu. Tapi buku itu tidak ikut dipasang di candi."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Batu-batu candi yang dulu diberi kode cat satu per satu",
+        "texConcept": "Term tertutup sebagai nama",
+        "formula": "t \\in T_0",
+        "explanation": "Setiap kode adalah untaian berhingga huruf dan angka, sama seperti setiap term tertutup."
+      },
+      {
+        "storyElement": "Papan di gudang yang memuat semua huruf dan angka untuk kode",
+        "texConcept": "Bahasa yang terbilang",
+        "formula": "\\mathcal{L} \\text{ terbilang}",
+        "explanation": "Naskah menganggap simbol-simbol bahasa bisa didaftar; anggapan itu sudah dipakai ketika semua formula didaftar."
+      },
+      {
+        "storyElement": "Kode cadangan untuk batu lepas yang nomornya terus bertambah",
+        "texConcept": "Konstanta Henkin",
+        "formula": "d_0, d_1, d_2, \\dots \\in \\mathcal{L}'",
+        "explanation": "Perluasan Henkin menambahkan tak hingga banyak konstanta baru, satu untuk setiap saksi yang diperlukan."
+      },
+      {
+        "storyElement": "Buku kode yang disusun per gelombang, dari kode pendek ke kode panjang",
+        "texConcept": "Enumerasi term tertutup",
+        "formula": "T_0 = \\{t_0, t_1, t_2, \\dots\\}",
+        "explanation": "Untaian berhingga dari abjad terbilang bisa diantrekan; setiap putaran berhingga."
+      },
+      {
+        "storyElement": "Katalog kembaran digital yang isinya kode, bukan batu",
+        "texConcept": "Model term",
+        "formula": "\\lvert \\mathfrak{M}(\\Gamma^*) \\rvert = T_0",
+        "explanation": "Penghuni model yang dibangun bukti kelengkapan adalah nama-nama itu sendiri."
+      },
+      {
+        "storyElement": "Aturan dunia Menara Maitreya di tablet Mbak Wulan",
+        "texConcept": "Himpunan kalimat yang konsisten",
+        "formula": "\\Gamma \\nvdash \\bot",
+        "explanation": "Syarat satu-satunya teorema: aturan-aturannya tidak saling bertentangan."
+      },
+      {
+        "storyElement": "Syarat atasan: setiap benda punya kode katalog",
+        "texConcept": "Model terbilang",
+        "formula": "\\lvert \\mathfrak{M} \\rvert \\text{ terbilang}",
+        "explanation": "Dunia yang setiap penghuninya bisa diberi nomor antrean."
+      },
+      {
+        "storyElement": "Kalimat naskah: model dari bukti kelengkapan tak lebih besar dari himpunan term",
+        "texConcept": "Teorema Löwenheim–Skolem",
+        "formula": "\\Gamma \\text{ konsisten} \\Rightarrow \\Gamma \\text{ punya model terbilang}",
+        "explanation": "Teorema ini hasil sampingan dari cara model dibangun dalam bukti kelengkapan."
+      },
+      {
+        "storyElement": "Dua kode yang ditulis berdampingan dengan tanda sama dengan",
+        "texConcept": "Relasi ≈ dan kelas ekuivalensi",
+        "formula": "t \\approx t' \\iff t = t' \\in \\Gamma^*",
+        "explanation": "Term-term yang dinyatakan sama digabung menjadi satu kelas; penghuni model adalah kelas-kelas itu."
+      },
+      {
+        "storyElement": "Penggabungan kode hanya bisa mengurangi banyaknya batu",
+        "texConcept": "Surjeksi ke himpunan kelas",
+        "formula": "t \\mapsto [t]_\\approx",
+        "explanation": "Banyaknya kelas tak melebihi banyaknya term, jadi tetap terbilang."
+      },
+      {
+        "storyElement": "Aturan iseng semua benda sama, dan dunia yang runtuh menjadi satu titik",
+        "texConcept": "Model berhingga karena identitas",
+        "formula": "\\forall x\\, \\forall y\\,(x = y)",
+        "explanation": "Kalimat ini konsisten, tetapi semua modelnya beranggota satu; karena itu teorema pertama hanya menjanjikan terbilang."
+      },
+      {
+        "storyElement": "Aturan Mbak Wulan yang tak pernah menyebut sama dengan",
+        "texConcept": "Teorema kedua: tanpa identitas",
+        "formula": "\\lvert \\mathfrak{M}(\\Gamma^*) \\rvert = T_0 \\text{ terbilang tak hingga}",
+        "explanation": "Tanpa identitas tak ada penggabungan, dan konstanta Henkin membuat domainnya tak hingga."
+      },
+      {
+        "storyElement": "Ada menara, setiap menara memuat menara, tak ada yang memuat dirinya",
+        "texConcept": "Contoh berjalan Γ_B",
+        "formula": "\\Gamma_B = \\{\\exists x\\, M(x),\\; \\forall x\\, (M(x) \\to \\exists y\\, (M(y) \\land D(y, x))),\\; \\forall x\\, \\lnot D(x, x)\\}",
+        "explanation": "Himpunan tanpa identitas yang konsisten; model termnya berdomain d₀, d₁, d₂, dan seterusnya."
+      },
+      {
+        "storyElement": "Aturan tak ada daftar yang memuat semua menara",
+        "texConcept": "Kalimat tak terbilang di dalam teori",
+        "formula": "\\mathsf{ZFC} \\vdash \\text{“} \\wp(\\mathbb{N}) \\text{ tak terbilang”}",
+        "explanation": "Padanan teorema teori himpunan yang menyatakan adanya himpunan tak terbilang."
+      },
+      {
+        "storyElement": "Kegelisahan Mbak Wulan: katalogku mendaftar semua menara",
+        "texConcept": "Paradoks Skolem",
+        "formula": "\\mathsf{ZFC} \\text{ konsisten} \\Rightarrow \\text{ada model terbilang}",
+        "explanation": "Model yang memuat himpunan tak terbilang tetapi dirinya sendiri terbilang."
+      },
+      {
+        "storyElement": "Buku kode tidak ikut dipasang di candi",
+        "texConcept": "Enumerasi dari luar bukan anggota model",
+        "formula": "\\{a : a \\in^{\\mathfrak{M}} r\\} \\text{ terbilang dari luar}",
+        "explanation": "Daftar yang dibuat di luar model tidak tersedia di dalam model; karena itu kalimat tak terbilang tetap benar di dalam."
+      },
+      {
+        "storyElement": "Aturanku benar di dalam, katalogku benar di luar",
+        "texConcept": "Relativitas pengertian himpunan",
+        "explanation": "Kesimpulan Skolem: tak terbilang adalah pengertian yang relatif terhadap model."
+      },
+      {
+        "storyElement": "Pertanyaan di pojok halaman Sekar",
+        "texConcept": "Batas daya ungkap dan Teori Model",
+        "explanation": "Kekompakan dan Löwenheim–Skolem menandai apa yang tak bisa dikatakan logika orde pertama; bagian Teori Model melanjutkannya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Pijar dan Langit di Atas Sawah",
+    "subtitle": "Dongeng ceria tentang seekor kunang-kunang kecil yang takut barisannya terlalu rapi untuk menjadi langit yang tak terbilang, burung celepuk tua yang memberi nomor kepada semua, dan dua nama yang ternyata satu kunang-kunang",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Dunia yang terasa tak terbilang pun bisa dibangun dari teman-teman yang berbaris satu per satu, masing-masing dengan nomornya. Dan kalau dua nama ternyata satu teman, barisannya boleh lebih pendek, langitnya tetap indah.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Malam Tanpa Bintang",
+        "text": "Di sawah dekat Candirejo, langit sedang tertutup awan. Anak-anak desa duduk di pematang. \"Yah, tidak ada bintang,\" kata mereka sedih. Di rumpun padi, para kunang-kunang berbisik. \"Ayo kita buat langit untuk mereka! Langit dengan bintang yang tak terbilang!\" Pijar, kunang-kunang paling kecil, mengedip-ngedipkan lampunya dengan gembira.",
+        "image": "/images/teorema-lowenheim-skolem/fabel-1.webp",
+        "parentTip": "Para kunang-kunang ingin membuat dunia yang terasa tak terbilang, seperti kisah yang menyatakan bintangnya tak terbilang. Dalam logika, kisah itu seperti kumpulan kalimat, dan langit buatan mereka seperti sebuah model."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Nomor dari Mbah Celepuk",
+        "text": "Mbah Celepuk, burung hantu kecil bermata bulat, mengatur mereka. \"Supaya tidak bertabrakan, setiap kunang-kunang dapat nomor. Kamu satu, kamu dua, kamu tiga.\" Pijar mendapat nomor tujuh. Tapi Pijar cemberut. \"Mbah, kalau kita semua punya nomor, berarti kita bisa dihitung. Bagaimana bisa jadi langit yang tak terbilang?\"",
+        "image": "/images/teorema-lowenheim-skolem/fabel-2.webp",
+        "parentTip": "Inilah pertanyaan Paradoks Skolem dalam bentuk sederhana: bagaimana dunia yang penghuninya bisa diberi nomor satu per satu bisa membenarkan kisah tentang yang tak terbilang?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Barisan yang Tak Pernah Selesai",
+        "text": "Mbah Celepuk tersenyum. \"Barisan nomor kita tidak pernah selesai, Pijar. Setiap ada teman baru, ia dapat nomor berikutnya. Dan anak-anak di pematang tidak bisa melihat nomor kita. Yang mereka lihat hanya cahaya di mana-mana.\" Pijar melihat ke bawah. Anak-anak menunjuk ke sana ke mari. \"Banyak sekali! Tidak bisa dihitung!\"",
+        "image": "/images/teorema-lowenheim-skolem/fabel-3.webp",
+        "parentTip": "Nomor-nomor itu hanya diketahui Mbah Celepuk, di luar langit buatan. Dari dalam, anak-anak tak punya cara menghitungnya. Dalam matematika, tak terbilang dari dalam belum tentu tak terbilang dari luar."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Kerlip dan Kedip",
+        "text": "Esok malamnya hujan gerimis. Hanya sedikit kunang-kunang yang datang. Mbah Celepuk memanggil, \"Kerlip, nomor tiga! Kedip, nomor empat!\" Satu kunang-kunang terbang maju, lalu terbang lagi. \"Itu aku dua-duanya,\" katanya malu. \"Kerlip itu nama rumahku, Kedip nama sekolahku.\" Semua tertawa. Dua nama, satu kunang-kunang. Barisannya jadi lebih pendek.",
+        "image": "/images/teorema-lowenheim-skolem/fabel-4.webp",
+        "parentTip": "Kalau dua nama ternyata menunjuk satu teman, hitungannya menyusut. Dalam logika ini peran tanda sama dengan: nama-nama yang sama digabung, dan dunianya bisa menjadi lebih kecil, bahkan berhingga."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Langit yang Cukup",
+        "text": "Walaupun sedikit, para kunang-kunang tetap menyala di atas sawah, rapi dan hangat. Anak-anak bertepuk tangan. \"Langitnya indah!\" Pijar menyala paling terang. Sekarang ia tahu: setiap teman boleh punya nomor, barisannya boleh panjang tanpa ujung atau pendek saja, dan langit mereka tetap langit yang membuat anak-anak gembira.",
+        "image": "/images/teorema-lowenheim-skolem/fabel-5.webp",
+        "parentTip": "Teorema Löwenheim–Skolem menjamin bahwa kumpulan aturan yang tidak saling bertentangan selalu punya dunia yang penghuninya bisa diberi nomor, entah tak berujung, entah berhingga. Penjelasan lengkapnya ada di halaman materi."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Geguritan Batu Bernomor",
+    "subtitle": "Sepuluh bait geguritan tentang batu-batu candi yang pernah diberi kode, menara di dalam menara, dua kode untuk satu batu, dan buku kode yang tak ikut dipasang, dari Candirejo",
+    "image": "/images/teorema-lowenheim-skolem/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Pagi di Candirejo dibuka tapal kuda,",
+          "andong melintas di antara salak dan padi;",
+          "di bukit, candi diam menyimpan kisah,",
+          "di halaman, batu-batu menunggu dinamai."
+        ]
+      },
+      {
+        "lines": [
+          "Dulu setiap batu diberi kode di punggungnya,",
+          "huruf untuk lorong, angka untuk lapis;",
+          "batunya tinggal di halaman,",
+          "namanya pulang ke buku."
+        ]
+      },
+      {
+        "lines": [
+          "Kode itu pendek, berhingga panjangnya,",
+          "diambil dari satu papan di gudang;",
+          "yang sependek satu antre lebih dulu,",
+          "lalu dua, lalu tiga, tak ada yang tertinggal."
+        ]
+      },
+      {
+        "lines": [
+          "Di lorong atas, Sudhana terus berjalan,",
+          "dari guru ke guru, dari pintu ke pintu;",
+          "di dalam menara ada menara,",
+          "dan kisahnya berkata: tak terbilang."
+        ]
+      },
+      {
+        "lines": [
+          "Asal aturan tak saling menikam,",
+          "ada dunia yang membenarkan semuanya;",
+          "penghuninya bisa diberi nomor antrean,",
+          "satu, dua, tiga, mungkin tanpa akhir."
+        ]
+      },
+      {
+        "lines": [
+          "Bila tak ada yang berkata sama dengan,",
+          "kode cadangan tak pernah habis;",
+          "d-nol, d-satu, d-dua menjadi penghuni,",
+          "barisan memanjang ke balik Menoreh."
+        ]
+      },
+      {
+        "lines": [
+          "Dua regu, dua kode, satu batu,",
+          "ditulis berdampingan dengan tanda sama;",
+          "buku tak dihapus, batu tetap satu,",
+          "dan dunia boleh menyusut, bahkan berhingga."
+        ]
+      },
+      {
+        "lines": [
+          "Tak ada aturan yang bisa memaksa",
+          "dunia menjadi terlalu besar untuk dicatat;",
+          "sepintar apa pun kalimat ditulis,",
+          "selalu ada katalog yang menampung."
+        ]
+      },
+      {
+        "lines": [
+          "Buku kode mendaftar semua batu,",
+          "tetapi buku itu tak ikut dipasang;",
+          "tanyakan pada candi, adakah daftar dirimu,",
+          "candi menjawab dengan diam: tidak ada."
+        ]
+      },
+      {
+        "lines": [
+          "Senja memerah di atas stupa,",
+          "Merapi dan Sumbing membiru di cakrawala;",
+          "yang tak terbilang di dalam,",
+          "terbilang pelan-pelan dari luar."
+        ]
+      }
+    ],
+    "literaryNote": "Geguritan adalah puisi bebas dalam tradisi sastra Jawa modern. Berbeda dari tembang macapat yang terikat jumlah suku kata dan bunyi akhir, geguritan membiarkan baris mengalir mengikuti napas dan gambaran. Bait-bait di sini ditulis dalam bahasa Indonesia dengan semangat geguritan, dan setiap bait membawa satu gagasan. Berturut-turut: halaman konservasi tempat batu-batu menunggu; kode sebagai nama yang terpisah dari bendanya, seperti model term yang penghuninya adalah term-term; term tertutup sebagai untaian berhingga yang bisa diantrekan; kisah Gandawyuha sebagai teori yang menyatakan sesuatu tak terbilang; Teorema Löwenheim–Skolem; teorema kedua tanpa identitas dengan konstanta Henkin $d_0, d_1, d_2, \\dots$; identitas dan kelas $[t]_\\approx$ yang bisa membuat model berhingga; ketakterbilangan yang tak bisa diungkapkan; Paradoks Skolem dan penguraiannya; dan penutup tentang dalam dan luar sebuah model."
+  },
+  "verse": {
+    "surahTitle": "Nama-Nama yang Diantrekan",
+    "subtitle": "Sembilan ayat alegoris tentang batu yang diberi nama, kisah tentang yang tak terbilang, dua nama untuk satu batu, dan daftar yang tinggal di luar",
+    "invocation": "Dengan kesabaran para tukang yang menamai batu satu per satu, dan kerendahan hati untuk mengakui bahwa yang tak terbilang dari dalam bisa terbilang dari luar.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah batu-batu yang dibongkar dari dinding: tak satu pun pulang ke tempatnya tanpa nama yang ditulis di punggungnya.",
+        "gloss": "Model dalam bukti kelengkapan dibangun dari nama: domain model term adalah himpunan term tertutup $T_0$."
+      },
+      {
+        "number": 2,
+        "text": "Setiap nama pendek, dan hurufnya diambil dari satu papan. Maka semua nama bisa berbaris, yang pendek lebih dulu.",
+        "gloss": "Term tertutup adalah untaian berhingga dari abjad terbilang, jadi $T_0$ terbilang."
+      },
+      {
+        "number": 3,
+        "text": "Dan bagi batu yang belum diketahui tempatnya, disediakan nama cadangan, satu lagi dan satu lagi, tak pernah habis.",
+        "gloss": "Konstanta Henkin $d_0, d_1, d_2, \\dots$ membuat $T_0$ tak hingga."
+      },
+      {
+        "number": 4,
+        "text": "Asal aturan-aturan tak saling meniadakan, ada dunia yang membenarkan semuanya, dan penghuninya bisa diantrekan.",
+        "gloss": "Teorema Löwenheim–Skolem: bila $\\Gamma$ konsisten, $\\Gamma$ punya model terbilang."
+      },
+      {
+        "number": 5,
+        "text": "Bila dua nama dinyatakan satu, keduanya ditulis berdampingan, dan barisan menjadi lebih pendek, kadang sampai tinggal satu.",
+        "gloss": "Dengan identitas, domainnya $T_0/{\\approx}$; ia tetap terbilang dan bisa berhingga, seperti model $\\forall x\\, \\forall y\\,(x = y)$."
+      },
+      {
+        "number": 6,
+        "text": "Tetapi bila tak ada yang berkata sama, setiap nama menjadi penghuni sendiri, dan barisan tak pernah berakhir.",
+        "gloss": "Teorema kedua: tanpa identitas, $\\Gamma$ yang konsisten punya model terbilang tak hingga."
+      },
+      {
+        "number": 7,
+        "text": "Sesungguhnya tak ada perkataan yang sanggup memaksa dunia menjadi terlalu luas untuk dinamai.",
+        "gloss": "Himpunan kalimat yang benar di semua struktur tak terbilang juga benar di suatu struktur terbilang."
+      },
+      {
+        "number": 8,
+        "text": "Kisah berkata menaranya tak terbilang, dan katalog mencatat setiap menaranya. Keduanya benar, karena katalog tidak tinggal di dalam kisah.",
+        "gloss": "Paradoks Skolem: $\\mathsf{ZFC}$ membuktikan ada himpunan tak terbilang, tetapi bila konsisten ia punya model terbilang. Penguraiannya pengayaan di luar naskah."
+      },
+      {
+        "number": 9,
+        "text": "Maka janganlah tergesa menyebut sesuatu tak terbilang, sebelum bertanya: tak terbilang menurut siapa, dengan alat yang mana?",
+        "gloss": "Kesimpulan Skolem: pengertian seperti tak terbilang relatif terhadap model."
+      }
+    ],
+    "closingReflection": "Kita sering menganggap ukuran sebagai sifat benda itu sendiri, seperti warna atau berat. Teorema Löwenheim–Skolem mengajarkan kerendahan hati yang lain: apa yang bisa dikatakan sebuah bahasa tentang ukuran ternyata terbatas, dan apa yang tampak tak terbilang dari dalam bisa diantrekan dengan sabar dari luar. Seperti tukang yang menamai batu satu per satu, kita tak perlu melihat seluruh langit sekaligus untuk memberi setiap bintangnya tempat."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Dunia yang Tak Terbilang Diberi Nomor?",
+    "setting": "Di teras kantor konservasi Borobudur menjelang senja musim kemarau, ketika batu-batu lepas bertanda cat berjajar di atas balok kayu di halaman, dinding relief candi memerah di balik pepohonan, andong terakhir pulang ke Candirejo dengan bunyi tapal kuda yang menjauh, dan di meja kayu terbuka buku kode pemugaran yang halamannya sudah menguning",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, mari mulai dari ukuran. Kapan sebuah himpunan disebut terbilang, dan kapan terbilang tak hingga?",
+        "choices": [
+          {
+            "label": "Terbilang bila kosong atau punya enumerasi; terbilang tak hingga bila terbilang dan tak hingga.",
+            "nextId": "t2",
+            "insight": "Tepat. Jadi terbilang mencakup himpunan berhingga dan himpunan terbilang tak hingga seperti $\\mathbb{N}$ dan $\\mathbb{Q}$. Yang tidak terbilang, seperti $\\mathbb{R}$, disebut tak terbilang."
+          },
+          {
+            "label": "Terbilang berarti tak hingga, terbilang tak hingga berarti lebih besar lagi.",
+            "nextId": "t2",
+            "insight": "Bukan begitu. Himpunan berhingga juga terbilang, karena bisa didaftar. Terbilang tak hingga adalah terbilang yang sekaligus tak hingga. Yang lebih besar dari keduanya adalah tak terbilang."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bukti kelengkapan membangun model dari sebuah himpunan konsisten. Dari apa domain model itu dibangun?",
+        "choices": [
+          {
+            "label": "Dari term-term tertutup bahasa 𝓛′: penghuninya adalah nama-nama itu sendiri.",
+            "nextId": "t3",
+            "insight": "Benar. Model term $\\mathfrak{M}(\\Gamma^*)$ berdomain himpunan term tertutup; setiap konstanta ditafsirkan sebagai dirinya sendiri. Bila ada identitas, penghuninya adalah kelas-kelas $[t]_\\approx$."
+          },
+          {
+            "label": "Dari benda-benda nyata yang dibicarakan Γ.",
+            "nextId": "t3",
+            "insight": "Bukti kelengkapan tidak punya akses ke benda nyata; ia hanya punya kalimat. Maka ia membangun dunianya dari nama, seperti katalog yang isinya kode, bukan batu."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Mengapa himpunan semua term tertutup bisa diantrekan?",
+        "choices": [
+          {
+            "label": "Karena setiap term adalah untaian berhingga dari abjad yang terbilang, dan untaian seperti itu bisa didaftar.",
+            "nextId": "t4",
+            "insight": "Tepat. Naskah menganggap bahasa $\\mathcal{L}$ terbilang; konstanta Henkin menambah terbilang tak hingga simbol, dan $\\mathcal{L}'$ tetap terbilang. Untaian berhingga dari abjad terbilang membentuk himpunan terbilang."
+          },
+          {
+            "label": "Karena banyaknya term berhingga.",
+            "nextId": "t4",
+            "insight": "Tidak berhingga: $d_0, d_1, d_2, \\dots$ saja sudah tak hingga banyaknya. Term tertutup terbilang karena setiap term berhingga panjangnya, bukan karena termnya sedikit."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, apa bunyi Teorema Löwenheim–Skolem yang pertama?",
+        "choices": [
+          {
+            "label": "Bila Γ konsisten, Γ punya model yang domainnya berhingga atau terbilang tak hingga.",
+            "nextId": "t5",
+            "insight": "Benar. Buktinya: model dari bukti kelengkapan tidak lebih besar dari himpunan term bahasa, jadi paling banyak terbilang tak hingga."
+          },
+          {
+            "label": "Bila Γ konsisten, setiap model Γ terbilang.",
+            "nextId": "t5",
+            "insight": "Terlalu kuat. Teorema ini menjanjikan adanya sebuah model terbilang, bukan bahwa semua model terbilang. Teori tentang bilangan real, misalnya, tetap punya model berdomain $\\mathbb{R}$ yang tak terbilang."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Bila Γ memuat identitas, domainnya adalah himpunan kelas [t]≈. Mengapa himpunan kelas itu tetap terbilang?",
+        "choices": [
+          {
+            "label": "Karena t ↦ [t]≈ surjektif dari himpunan term ke himpunan kelas, dan bayangan surjektif himpunan terbilang tetap terbilang.",
+            "nextId": "t6",
+            "insight": "Tepat. Enumerasi $t_0, t_1, t_2, \\dots$ memberi enumerasi $[t_0]_\\approx, [t_1]_\\approx, \\dots$, mungkin dengan pengulangan. Penggabungan hanya bisa mengurangi, tak pernah menambah."
+          },
+          {
+            "label": "Karena setiap kelas hanya berisi satu term.",
+            "nextId": "t6",
+            "insight": "Tidak harus. Sebuah kelas bisa berisi tak hingga banyak term, misalnya bila $\\forall x\\, \\forall y\\,(x = y) \\in \\Gamma$. Yang penting, setiap kelas adalah kelas dari suatu term, sehingga kelas-kelas ikut terantre."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Apakah model yang dijanjikan teorema pertama bisa berhingga?",
+        "choices": [
+          {
+            "label": "Bisa. Kalimat ∀x ∀y (x = y) konsisten, tetapi semua modelnya beranggota tepat satu.",
+            "nextId": "t7",
+            "insight": "Benar. Contoh ini ada di topik Identitas pada bab ini. Karena itu teorema pertama hanya menjanjikan terbilang, yang mencakup berhingga."
+          },
+          {
+            "label": "Tidak bisa, karena model term selalu tak hingga.",
+            "nextId": "t7",
+            "insight": "Model term $\\mathfrak{M}(\\Gamma^*)$ memang tak hingga, tetapi bila ada identitas yang dipakai adalah $\\mathfrak{M}/{\\approx}$, dan banyaknya kelas bisa berhingga. Naskah sendiri mencatat hal ini."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Teorema kedua menambah syarat tanpa identitas. Apa yang ia peroleh sebagai gantinya?",
+        "choices": [
+          {
+            "label": "Modelnya pasti terbilang tak hingga, karena domainnya tepat himpunan term tertutup 𝓛′, yang memuat d₀, d₁, d₂, dan seterusnya.",
+            "nextId": "t8",
+            "insight": "Tepat. Tanpa identitas tak ada penggabungan; setiap konstanta Henkin menjadi penghuni sendiri. Jadi domainnya tak hingga dan terbilang."
+          },
+          {
+            "label": "Modelnya pasti berhingga.",
+            "nextId": "t8",
+            "insight": "Sebaliknya. Tanpa identitas, model term yang tak hingga selalu tersedia. Justru identitas yang memungkinkan model berhingga."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Andaikan seseorang menulis himpunan kalimat Σ yang ia harap benar tepat di struktur tak terbilang. Apa kata teorema ini?",
+        "choices": [
+          {
+            "label": "Bila Σ benar di semua struktur tak terbilang, Σ terpenuhkan, jadi konsisten, jadi punya model terbilang. Harapannya gagal.",
+            "nextId": "t9",
+            "insight": "Benar. Itulah akibat yang disebut naskah: logika orde pertama tidak bisa mengungkapkan bahwa sebuah struktur tak terbilang."
+          },
+          {
+            "label": "Ia berhasil bila kalimatnya cukup panjang.",
+            "nextId": "t9",
+            "insight": "Panjang kalimat tak menolong. Asal $\\Sigma$ terpenuhkan, kesehatan membuatnya konsisten, dan Teorema Löwenheim–Skolem memberinya model terbilang."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Kini teori himpunan ZFC. Ia membuktikan bahwa ℘(ℕ) tak terbilang. Bila ZFC konsisten, apa kata Teorema Löwenheim–Skolem?",
+        "choices": [
+          {
+            "label": "ZFC punya model terbilang, yang memuat anggota yang menurut model itu tak terbilang.",
+            "nextId": "t10",
+            "insight": "Tepat. Inilah Paradoks Skolem: model yang memuat himpunan tak terbilang, tetapi dirinya sendiri terbilang."
+          },
+          {
+            "label": "ZFC tidak mungkin punya model terbilang, jadi teorema ini tak berlaku untuknya.",
+            "nextId": "t10",
+            "insight": "Teorema ini berlaku untuk setiap himpunan kalimat yang konsisten dalam bahasa terbilang, dan bahasa $\\mathsf{ZFC}$ hanya punya predikat $\\in$ dan identitas. Jadi bila konsisten, $\\mathsf{ZFC}$ pasti punya model terbilang."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Apakah Paradoks Skolem sebuah pertentangan yang meruntuhkan teori himpunan?",
+        "choices": [
+          {
+            "label": "Bukan. Tak terbilang di dalam model berarti tak ada anggota model yang menjadi enumerasinya; enumerasi dari luar bukan anggota model.",
+            "nextId": "t11",
+            "insight": "Benar, dan ini pengayaan di luar naskah. Buku kode Mbah Harjo mendaftar semua batu, tetapi tidak ikut dipasang di candi. Skolem menyimpulkan bahwa pengertian himpunan bersifat relatif."
+          },
+          {
+            "label": "Ya. Sesuatu tak mungkin tak terbilang sekaligus terbilang.",
+            "nextId": "t11",
+            "insight": "Pertentangan hanya muncul bila dua sudut pandang dicampur. Di dalam model, tak ada surjeksi yang menjadi anggota model; dari luar, ada enumerasi yang bukan anggota model. Kedua klaim berbicara tentang hal yang berbeda."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Kalimat pembuka naskah berbicara tentang teori yang punya model tak hingga. Bagaimana memastikan modelnya turun ke terbilang tak hingga, bukan ke berhingga?",
+        "choices": [
+          {
+            "label": "Tambahkan semua kalimat φ≥n ke Γ. Himpunan baru itu benar di model tak hingganya, jadi konsisten; model terbilangnya tak mungkin berhingga.",
+            "nextId": "t12",
+            "insight": "Tepat. Ini pengayaan di luar naskah yang memakai kalimat $\\varphi_{\\ge n}$ dari topik Mengungkapkan Ukuran Struktur. Model terbilang yang memenuhi semua $\\varphi_{\\ge n}$ pasti terbilang tak hingga."
+          },
+          {
+            "label": "Tidak bisa dipastikan; model terbilangnya mungkin berhingga.",
+            "nextId": "t12",
+            "insight": "Bisa dipastikan. Kalimat-kalimat $\\varphi_{\\ge n}$, ada sedikitnya $n$ benda, benar di model tak hingga, dan dengan menambahkannya ke $\\Gamma$ model terbilang yang diperoleh terpaksa tak hingga."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang buah ketiga dari bukti kelengkapan. Model yang dibangun dari nama tak lebih banyak dari nama-namanya, dan nama-nama bisa diantrekan; maka setiap himpunan kalimat yang konsisten punya model terbilang. Dengan identitas model itu boleh berhingga; tanpa identitas ia pasti terbilang tak hingga. Akibatnya tak ada kalimat orde pertama yang bisa memaksa dunia menjadi tak terbilang, dan teori himpunan pun punya model yang terbilang. Bila suatu hari engkau mendengar sesuatu disebut tak terbilang, tanyakanlah dengan tenang: tak terbilang menurut siapa, dengan alat yang mana? Di bagian Teori Model, pertanyaan itu akan menjadi pekerjaan sehari-harimu."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Sekar · Andong & Logika",
+    "authorHandle": "@sekar_candirejo",
+    "authorBio": "Kelas sebelas, Candirejo. Akhir pekan jadi pemandu di andong bapak. Suka getuk, buku kode simbah, dan teorema yang buktinya tiga baris.",
+    "timestamp": "4 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Simbahku dulu ikut memugar Borobudur. Tiap batu dikasih kode di punggungnya. Minggu ini Mbak konservator bikin dunia digital menara tanpa ujung, terus disuruh atasannya: semua benda harus punya kode. Katanya mustahil. Ternyata ada teorema yang bilang BISA. Utas soal TEOREMA LÖWENHEIM–SKOLEM:",
+        "likes": "734",
+        "reposts": "168"
+      },
+      {
+        "index": 2,
+        "text": "1/ Ingat dulu: TERBILANG = bisa didaftar (termasuk yang berhingga). TERBILANG TAK HINGGA = bisa didaftar tapi nggak ada habisnya, kayak ℕ. TAK TERBILANG = nggak muat di daftar mana pun, kayak ℝ.",
+        "formula": "\\mathbb{N}, \\mathbb{Q} \\text{ terbilang tak hingga}; \\qquad \\mathbb{R}, \\wp(\\mathbb{N}) \\text{ tak terbilang}",
+        "likes": "402",
+        "reposts": "77"
+      },
+      {
+        "index": 3,
+        "text": "2/ Kunci utamanya: di bukti kelengkapan, MODELNYA DIBANGUN DARI NAMA. Penghuninya term-term tertutup. Term itu untaian berhingga dari abjad yang bisa didaftar, jadi semua term bisa diantre. Yang pendek dulu, terus yang panjang.",
+        "formula": "\\lvert \\mathfrak{M}(\\Gamma^*) \\rvert = T_0, \\qquad T_0 \\text{ terbilang}",
+        "likes": "356",
+        "reposts": "64",
+        "reply": {
+          "handle": "@mbah_harjo_pugar",
+          "displayName": "Mbah Harjo",
+          "time": "3 jam lalu",
+          "text": "Buku kode simbah dulu juga begitu. Per gelombang. Batunya di halaman, kodenya di buku."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ TEOREMA LÖWENHEIM–SKOLEM: kalau Γ konsisten, Γ punya model TERBILANG. Buktinya tiga baris: model dari bukti kelengkapan nggak lebih besar dari himpunan term. Selesai. Teoremanya kayak bonus gratis dari bukti kelengkapan",
+        "formula": "\\Gamma \\nvdash \\bot \\;\\Longrightarrow\\; \\exists \\mathfrak{M} \\vDash \\Gamma,\\; \\lvert \\mathfrak{M} \\rvert \\text{ terbilang}",
+        "likes": "588",
+        "reposts": "131"
+      },
+      {
+        "index": 5,
+        "text": "4/ Kalau ada SAMA DENGAN, term-term digabung jadi kelas [t]≈. Jumlah kelas nggak mungkin lebih dari jumlah term, jadi tetap terbilang. Tapi bisa BERHINGGA: ∀x ∀y (x = y) konsisten, tapi modelnya cuma satu anggota. Mbak Wulan nyoba aturan ini, dunianya langsung jadi satu titik cahaya wkwk",
+        "formula": "t \\mapsto [t]_\\approx \\text{ surjektif}; \\qquad \\forall x\\, \\forall y\\,(x = y) \\Rightarrow \\text{satu anggota}",
+        "likes": "447",
+        "reposts": "89",
+        "reply": {
+          "handle": "@wulan_konservasi",
+          "displayName": "Mbak Wulan",
+          "time": "3 jam lalu",
+          "text": "Sudah kuhapus aturannya. Menara-menaraku kembali. Lega.",
+          "nestedReply": {
+            "handle": "@sekar_candirejo",
+            "displayName": "Sekar",
+            "time": "2 jam lalu",
+            "text": "Aturan Mbak nggak pakai sama dengan, jadi katalognya PASTI tak berujung. Itu teorema yang kedua."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Versi kedua: TANPA identitas, modelnya PASTI terbilang tak hingga. Domainnya tepat semua term tertutup, dan konstanta Henkin d₀, d₁, d₂, … nggak pernah habis.",
+        "formula": "{=} \\notin \\Gamma \\;\\Longrightarrow\\; \\lvert \\mathfrak{M}(\\Gamma^*) \\rvert = T_0 \\text{ terbilang tak hingga}",
+        "likes": "312",
+        "reposts": "52"
+      },
+      {
+        "index": 7,
+        "text": "6/ Plot twist, PARADOKS SKOLEM: teori himpunan ZFC membuktikan ℝ tak terbilang. Tapi kalau ZFC konsisten, dia punya model TERBILANG. Model terbilang yang isinya himpunan tak terbilang?! Jawabannya kata simbah: buku kode mendaftar semua batu, tapi bukunya nggak ikut dipasang di candi. Tak terbilang DI DALAM ≠ tak terbilang DARI LUAR",
+        "formula": "\\mathfrak{M} \\vDash \\text{“} r \\text{ tak terbilang”}, \\quad \\{a : a \\in^{\\mathfrak{M}} r\\} \\text{ terbilang dari luar}",
+        "likes": "921",
+        "reposts": "246",
+        "reply": {
+          "handle": "@pak_darto_andong",
+          "displayName": "Pak Darto",
+          "time": "1 jam lalu",
+          "text": "Penumpang andong bapak juga tak terbilang kalau ditanya pas musim liburan. Tapi karcisnya bernomor semua."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Jadi akibatnya: NGGAK ADA kalimat orde pertama yang bisa maksa dunia jadi tak terbilang. Bareng kekompakan, ini batas daya ungkap logika orde pertama. Bab kelengkapan selesai! Malam ini dunia menara Mbak Wulan diproyeksikan di kain di halaman konservasi, anak-anak teriak menaranya tak terbilang, dan di pojok kain kodenya jalan pelan-pelan",
+        "likes": "803",
+        "reposts": "197"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari teras kantor konservasi Borobudur.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Dunia yang dibangun dari nama tak pernah lebih banyak dari nama-namanya.",
+        "resonance": "Domain model dari bukti kelengkapan tidak lebih besar dari himpunan term tertutup $T_0$."
+      },
+      {
+        "number": "02",
+        "text": "Setiap nama yang pendek bisa mengantre; dan setiap nama memang pendek.",
+        "resonance": "Term tertutup adalah untaian berhingga dari abjad terbilang, jadi $T_0$ terbilang."
+      },
+      {
+        "number": "03",
+        "text": "Asal aturan tak saling meniadakan, selalu ada dunia yang penghuninya bisa diberi nomor.",
+        "resonance": "Teorema Löwenheim–Skolem: bila $\\Gamma$ konsisten, $\\Gamma$ punya model terbilang."
+      },
+      {
+        "number": "04",
+        "text": "Kata sama dengan hanya bisa memendekkan barisan, tak pernah memanjangkannya.",
+        "resonance": "Fungsi $t \\mapsto [t]_\\approx$ surjektif; dengan identitas modelnya tetap terbilang dan bisa berhingga."
+      },
+      {
+        "number": "05",
+        "text": "Bila tak ada yang disamakan, nama cadangan menjadi penghuni yang tak pernah habis.",
+        "resonance": "Tanpa identitas, domainnya tepat $T_0 \\supseteq \\{d_0, d_1, d_2, \\dots\\}$, jadi terbilang tak hingga."
+      },
+      {
+        "number": "06",
+        "text": "Tak ada kalimat yang bisa memaksa dunia menjadi terlalu besar untuk dicatat.",
+        "resonance": "Himpunan kalimat yang benar di semua struktur tak terbilang juga benar di suatu struktur terbilang."
+      },
+      {
+        "number": "07",
+        "text": "Buku yang mendaftar semua batu tidak ikut dipasang di dinding.",
+        "resonance": "Paradoks Skolem: enumerasi dari luar bukan anggota model, jadi $r$ tetap tak terbilang menurut $\\mathfrak{M}$."
+      },
+      {
+        "number": "08",
+        "text": "Sebelum menyebut sesuatu tak terbilang, tanyakan: menurut siapa, dengan alat apa?",
+        "resonance": "Kesimpulan Skolem: pengertian seperti tak terbilang relatif terhadap model."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Huruf untuk Lorong, Angka untuk Lapis",
+    "subtitle": "Catatan batin seorang mantan tukang pemugaran di pendapa rumahnya di Candirejo, dari buku kode yang menguning sampai malam ketika menara-menara cucunya mengembang di kain putih",
+    "paragraphs": [
+      "Huruf untuk lorong, angka untuk lapis, garis miring, lalu nomor urut, begitu dulu, cat putih di punggung batu, kuasnya kecil, tanganku masih muda dan tidak gemetar, panas sekali di atas perancah, debu andesit di hidung, mandor berteriak dari bawah, batu ini jangan sampai tertukar, dan kami menulis, menulis, ribuan kode, tidak ada yang sama, kalau sama celaka, batunya bisa pulang ke tempat yang salah, dan sekarang cucuku bilang kode-kode itu bisa diantre, yang pendek dulu, yang panjang belakangan, tentu saja bisa, aku sendiri yang mengantrekannya di buku ini, halaman demi halaman, per gelombang, tidak pernah terpikir ada nama besar untuk pekerjaan sesederhana itu, term tertutup, katanya, terbilang, katanya, dan Wulan anak kantor itu mengangguk-angguk seperti murid, padahal dia yang sarjana.",
+      "Yang paling kuingat batu yang punya dua kode, regu barat dan regu timur, malam-malam ada yang memindahkan tumpukan, entah siapa, sampai sekarang tidak ketahuan, berbulan-bulan kami kira ada dua batu, mandor marah sekali waktu ketahuan, tapi bukunya tidak boleh dihapus, aturan kantor, jadi kami tulis saja berdampingan, ini sama dengan itu, dan Sekar tadi tertawa dan bilang itu kelas ekuivalensi, dan Wulan mencoba aturan semua benda sama, dan dunianya di layar itu runtuh jadi satu titik cahaya, aku ikut tertawa, walaupun dalam hati agak ngeri, seandainya semua batu candi ternyata satu batu, mau dipasang di mana, lalu mereka bicara tentang menara di dalam menara, kisah Sudhana di lorong atas, yang dulu kami bersihkan lumutnya panel demi panel, tak terbilang, kata kisahnya, dan cucuku bilang dunia yang tak terbilang pun bisa diberi kode, asal aturannya tidak bertengkar sendiri.",
+      "Malam ini di halaman kantor kain putih dibentangkan, anak-anak duduk di tikar, menara-menara mengembang di kain, emas dan biru, berlapis-lapis, ada anak kecil berteriak tak terbilang, dan Sekar menyikutku, menunjuk pojok kain, deretan tanda kecil berjalan pelan, kode-kode, seperti bukuku, dan aku teringat yang kukatakan tadi sore tanpa berpikir panjang, buku kodeku mendaftar semua batu tapi buku itu tidak ikut dipasang di candi, mereka berdua memandangiku seperti aku mengatakan sesuatu yang penting, padahal itu cuma kenyataan, candi tidak tahu ada buku, batu-batu tidak tahu mereka bernomor, mereka hanya tahu tetangga di kiri kanan, di atas dan di bawah, dan kisah di dinding tetap bilang tak terbilang, dan bukuku tetap bilang terbilang, dan dua-duanya benar, nanti kalau aku sudah tidak ada, buku ini untuk Sekar, biar dia yang meneruskan, menghitung yang katanya tak terbilang, pelan-pelan, dari luar."
+    ]
+  },
+  "song": {
+    "title": "Kode di Punggung Batu",
+    "artist": "Sanggar Andong Candirejo",
+    "album": "Almanak Teorema Kelengkapan Orde Pertama · Lagu Kesebelas",
+    "tempo": "84 BPM · Irama campursari pedesaan",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/teorema-lowenheim-skolem/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Batu dibongkar dari dinding tua,",
+          "Kode di punggung ditulis semua,",
+          "Huruf untuk lorong, angka untuk lapis,",
+          "Buku kode simbah tak pernah habis."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Antre, antre, satu per satu,",
+          "Nama yang pendek, nama yang baru,",
+          "Asal aturan tak bertengkar sendiri,",
+          "Ada dunia bernomor menanti."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua regu menulis dua nama,",
+          "Ternyata batunya satu yang sama,",
+          "Ditulis berdampingan, tanda sama dengan,",
+          "Barisan memendek, tak jadi beban."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tanpa sama dengan, d-nol, d-satu,",
+          "Kode cadangan tak pernah berlalu,",
+          "Barisan memanjang ke balik Menoreh,",
+          "Terbilang tak hingga, rapi dan boleh."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Menara di dalam menara di dinding,",
+          "Tak terbilang, kata kisah yang hening,",
+          "Buku kode tak ikut dipasang di candi,",
+          "Di dalam tak terbilang, di luar terbilang lagi."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Tapal kuda pulang di senja Kedu,", "Kode-kode berjalan, satu per satu."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama campursari pedesaan yang akrab di Magelang dan sekitarnya: kendang ciblon yang ringan, gitar yang memetik pola berulang, dan sitar kecil yang menjawab setiap baris. Bait 1 dibuka hanya dengan kendang yang menirukan tapal kuda andong, satu ketukan untuk satu kode. Reff dinyanyikan bersama, dan pada kata antre, antre, gitar memetik nada-nada yang naik satu per satu tanpa pernah kembali, seperti barisan nomor yang tak berujung. Bait 2 melambat ketika dua nama disamakan, dan dua nada yang semula berbeda dipukul serempak. Bait 3 kembali cepat dengan pola d-nol, d-satu yang diulang makin jauh. Bridge menurunkan semua instrumen kecuali sitar, yang memainkan frasa berlapis seperti menara di dalam menara, lalu kendang kembali pelan di Outro, seperti andong terakhir yang pulang ke Candirejo dan kode-kode yang terus berjalan di pojok kain."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Halaman Batu Bernomor",
+    "intro": "Perjalanan batin sekitar tiga menit dari jalan desa Candirejo ke halaman konservasi, sebuah batu dengan dua kode, dinding relief tempat menara mengembang, dan kain putih yang menyala di malam hari. Duduklah dengan nyaman, bernapaslah pelan, dan biarkan gambaran-gambaran ini datang satu per satu.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pagi di Atas Andong",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu duduk di bangku andong yang berjalan pelan di jalan desa. Di kiri kananmu sawah hijau dan kebun salak, di depan Kali Progo berkilau tenang, dan di atas bukit, di antara pohon kelapa, Borobudur muncul sebentar dari kabut pagi. Dengarkan bunyi tapal kuda, satu, dua, satu, dua, teratur seperti hitungan.",
+        "sensoryCue": "Rasakan bangku kayu yang bergoyang pelan, dan udara pagi yang sejuk di wajahmu.",
+        "image": "/images/teorema-lowenheim-skolem/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bisakah dunia yang tampak tak terbilang diantrekan satu per satu?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Batu-Batu Bernomor",
+        "durationSeconds": 40,
+        "prompt": "Andong berhenti, dan kamu berjalan ke halaman konservasi. Di atas rumput dan balok kayu, batu-batu andesit berjajar rapi, menjauh ke arah pepohonan. Di punggung setiap batu ada tanda cat kecil. Kamu tidak perlu membacanya. Cukup tahu bahwa setiap batu punya namanya sendiri, dan semua nama itu bisa berbaris, yang pendek lebih dulu.",
+        "sensoryCue": "Sentuh permukaan batu yang kasar dan hangat oleh matahari, dan rasakan debu halus di ujung jarimu.",
+        "image": "/images/teorema-lowenheim-skolem/section-batu.webp",
+        "conceptAnchor": "Model term dibangun dari term tertutup, dan himpunan term tertutup $T_0$ terbilang."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Dua Tanda, Satu Batu",
+        "durationSeconds": 35,
+        "prompt": "Di ujung deretan ada satu batu dengan dua tanda cat yang berbeda warna. Dulu orang mengira ini dua batu. Sekarang kamu tahu: dua nama, satu batu. Bayangkan barisan batu di belakangmu memendek sedikit, dengan tenang, tanpa ada yang hilang. Yang berkurang hanya hitungannya, bukan batunya.",
+        "sensoryCue": "Rasakan dua tanda cat di bawah telapak tanganmu, sedikit menonjol dari permukaan batu.",
+        "image": "/images/teorema-lowenheim-skolem/section-kembar.webp",
+        "conceptAnchor": "Dengan identitas, domainnya kelas $[t]_\\approx$; tetap terbilang, dan bisa berhingga."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Menara di dalam Menara",
+        "durationSeconds": 40,
+        "prompt": "Sekarang angkat pandanganmu ke dinding relief candi. Bayangkan dari salah satu panelnya sebuah menara mengembang pelan ke langit, dan di dalamnya menara lain, dan di dalamnya lagi menara lain, seperti kabut emas berlapis biru nila. Dari tempatmu berdiri, tak mungkin menghitungnya. Biarkan rasa takjub itu masuk bersama napasmu.",
+        "sensoryCue": "Rasakan angin sore yang lembut dari arah bukit, dan sinar matahari yang hangat di bahumu.",
+        "image": "/images/teorema-lowenheim-skolem/section-menara.webp",
+        "conceptAnchor": "Kalimat yang menyatakan sesuatu tak terbilang bisa benar di dalam sebuah model."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Kode di Pojok Kain",
+        "durationSeconds": 35,
+        "prompt": "Malam turun. Di halaman, kain putih menyala dengan menara-menara yang sama, dan anak-anak di tikar berseru bahwa menaranya tak terbilang. Di pojok kain, kecil sekali, deretan kode berjalan pelan, satu per satu. Keduanya benar: yang tak terbilang di dalam, dan yang terbilang dari luar. Pelan-pelan kembalikan perhatianmu ke tempat dudukmu, dan bawalah satu pikiran pulang: tak terbilang selalu berarti tak terbilang menurut seseorang.",
+        "sensoryCue": "Rasakan lagi tempat dudukmu, dan dengarkan suara di sekitarmu sebelum membuka mata.",
+        "image": "/images/teorema-lowenheim-skolem/section-menara.webp",
+        "conceptAnchor": "Paradoks Skolem: model terbilang bisa membenarkan kalimat bahwa sebuah himpunan tak terbilang."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang Teorema Löwenheim–Skolem: dari arti terbilang dan terbilang tak hingga, lewat bukti yang meminjam model dari bukti kelengkapan dan peran identitas, sampai jebakan umum, batas daya ungkap, Paradoks Skolem, contoh bilangan rasional, sejarah, dan apa yang menunggu di bagian Teori Model.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dinyatakan Teorema Löwenheim–Skolem?",
+        "answer": "Bila himpunan kalimat $\\Gamma$ konsisten, maka $\\Gamma$ punya model terbilang: sebuah struktur yang domainnya berhingga atau terbilang tak hingga dan yang membenarkan setiap kalimat $\\Gamma$. Naskah juga memberi versi kedua: bila $\\Gamma$ tak memuat identitas, modelnya bahkan terbilang tak hingga. Dalam bahasa sehari-hari: aturan apa pun yang tak saling bertentangan bisa diwujudkan dalam dunia yang penghuninya bisa diberi nomor antrean.",
+        "formula": "\\Gamma \\text{ konsisten} \\;\\Longrightarrow\\; \\Gamma \\text{ punya model terbilang}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa beda terbilang, terbilang tak hingga, dan tak terbilang?",
+        "answer": "Terbilang berarti kosong atau punya enumerasi, daftar yang memuat semua anggotanya. Setiap himpunan berhingga terbilang. Terbilang tak hingga berarti terbilang dan tak hingga, seperti $\\mathbb{N}$ atau $\\mathbb{Q}$. Tak terbilang berarti tidak terbilang, seperti $\\mathbb{R}$ atau $\\wp(\\mathbb{N})$. Teorema pertama menjanjikan terbilang; teorema kedua menjanjikan terbilang tak hingga."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa disebut versi ke bawah?",
+        "answer": "Karena teorema ini membawa kita dari model sebesar apa pun turun ke model yang terbilang. Kalimat pembuka naskah: bila sebuah teori punya model tak hingga, teori itu juga punya model yang paling banyak terbilang tak hingga. Ada juga versi ke atas, pengayaan di luar naskah, yang membawa kita dari model tak hingga naik ke model yang lebih besar."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa buktinya bisa sependek itu?",
+        "answer": "Karena semua kerja berat sudah dilakukan bukti kelengkapan. Bukti itu membangun model dari term-term tertutup bahasa. Teorema Löwenheim–Skolem hanya melihat ukuran model itu: domainnya tidak lebih besar dari himpunan term, dan himpunan term terbilang. Jadi teorema ini hasil sampingan dari cara model dibangun.",
+        "formula": "\\lvert \\mathfrak{M} \\rvert \\text{ tak lebih besar dari } T_0, \\quad T_0 \\text{ terbilang}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $T_0$ dan $\\mathcal{L}'$?",
+        "answer": "$\\mathcal{L}'$ adalah bahasa $\\mathcal{L}$ yang diperluas dengan konstanta baru $d_0, d_1, d_2, \\dots$ dalam perluasan Henkin. $T_0$ adalah himpunan semua term tertutup $\\mathcal{L}'$, yaitu term tanpa variabel, seperti $c$, $d_3$, atau $f(d_0, c)$. Domain model term adalah $T_0$; dengan identitas, domainnya $T_0/{\\approx}$."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $[t]_\\approx$ dan $T_0/{\\approx}$?",
+        "answer": "Relasi $\\approx$ pada term tertutup didefinisikan oleh $t \\approx t'$ tepat bila $t = t' \\in \\Gamma^*$. Relasi ini relasi ekuivalensi. $[t]_\\approx$ adalah kelas ekuivalensi $t$, yaitu semua term yang dinyatakan sama dengan $t$. $T_0/{\\approx}$ adalah himpunan semua kelas itu, dan menjadi domain model bila $\\Gamma$ memuat identitas.",
+        "formula": "[t]_\\approx = \\{t' \\in T_0 : t \\approx t'\\}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu $\\mathsf{ZFC}$?",
+        "answer": "Teori himpunan Zermelo–Fraenkel dengan aksioma pilihan (Choice). Ia adalah teori orde pertama dalam bahasa yang hanya punya satu predikat dua tempat $\\in$, ditambah identitas. Hampir semua matematika bisa diungkapkan di dalamnya, termasuk bilangan real, himpunan kuasa, dan ukuran himpunan. Naskah memakainya sebagai contoh dalam Paradoks Skolem."
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Apakah teorema ini berarti setiap model Γ terbilang?",
+        "answer": "Tidak. Teorema ini menjanjikan adanya sedikitnya satu model terbilang. Model lain boleh tak terbilang. Contoh: kalimat-kalimat yang benar tentang $(\\mathbb{R}, <)$ punya model $(\\mathbb{R}, <)$ yang tak terbilang, dan juga model $(\\mathbb{Q}, <)$ yang terbilang."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Mengapa teorema pertama hanya menjanjikan terbilang, bukan terbilang tak hingga?",
+        "answer": "Karena dengan identitas ada himpunan kalimat yang semua modelnya berhingga. Contoh dari topik Identitas: $\\forall x\\, \\forall y\\,(x = y)$ konsisten, tetapi setiap modelnya beranggota tepat satu. Model yang dijanjikan teorema tidak mungkin lebih dari yang diizinkan kalimat-kalimatnya.",
+        "formula": "\\forall x\\, \\forall y\\,(x = y) \\;\\Longrightarrow\\; \\lvert \\mathfrak{M} \\rvert \\text{ beranggota satu}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bukankah model term selalu tak hingga? Mengapa modelnya bisa berhingga?",
+        "answer": "Model term $\\mathfrak{M}(\\Gamma^*)$ memang selalu tak hingga, karena memuat $d_0, d_1, d_2, \\dots$ sebagai anggota berbeda. Tetapi bila $\\Gamma$ memuat identitas, model term tidak memenuhi kalimat seperti $c = d$, sehingga bukti kelengkapan memakai $\\mathfrak{M}/{\\approx}$. Banyaknya kelas di $\\mathfrak{M}/{\\approx}$ bisa berhingga, seperti dicatat naskah di topik Identitas."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah Paradoks Skolem membuktikan bahwa teori himpunan tak konsisten?",
+        "answer": "Tidak. Paradoks Skolem bukan pertentangan logis. Kalimat $r$ tak terbilang yang benar di model terbilang $\\mathfrak{M}$ berarti tak ada anggota $\\mathfrak{M}$ yang berperan sebagai enumerasi $r$. Enumerasi yang kita lihat dari luar bukan anggota $\\mathfrak{M}$. Ini pengayaan di luar naskah; naskah sendiri hanya menyajikan contohnya."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah teorema ini berlaku untuk bahasa yang simbolnya tak terbilang?",
+        "answer": "Dalam bentuk di naskah, tidak langsung. Naskah diam-diam menganggap bahasa $\\mathcal{L}$ terbilang, anggapan yang juga dipakai saat mendaftar semua formula dalam perluasan Henkin dan Lema Lindenbaum. Pengayaan di luar naskah: untuk bahasa yang lebih besar, konstruksi yang sama memberi model yang ukurannya tidak melebihi ukuran bahasanya."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa peran buku kode Mbah Harjo dalam cerita?",
+        "answer": "Buku itu mendaftar semua batu dengan kode-kode pendek, per gelombang, seperti enumerasi term tertutup. Lalu ada kalimat Mbah Harjo yang menguraikan Paradoks Skolem: buku kode mendaftar semua batu, tetapi buku itu tidak ikut dipasang di candi. Dari dalam candi, tak ada batu yang mendaftar semua batu; dari luar, daftarnya ada."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Mengapa dua kode untuk satu batu penting dalam cerita?",
+        "answer": "Karena itulah gambaran identitas. Dua term $t$ dan $t'$ dengan $t = t' \\in \\Gamma^*$ digabung menjadi satu kelas $[t]_\\approx$. Penggabungan hanya bisa mengurangi banyaknya penghuni, jadi model tetap terbilang, tetapi bisa menjadi berhingga. Aturan iseng Mbak Wulan, semua benda sama, membuat dunianya runtuh menjadi satu titik."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Bagaimana memastikan model terbilangnya tak hingga bila Γ punya model tak hingga?",
+        "answer": "Pengayaan di luar naskah. Tambahkan semua kalimat $\\varphi_{\\ge n}$, ada sedikitnya $n$ benda, ke $\\Gamma$. Model tak hingga $\\Gamma$ memenuhi semuanya, jadi himpunan baru itu konsisten menurut kesehatan. Teorema pertama memberi model terbilang, dan model itu memenuhi semua $\\varphi_{\\ge n}$, jadi tak hingga.",
+        "formula": "\\Gamma \\cup \\{\\varphi_{\\ge n} : n \\ge 1\\} \\text{ konsisten} \\Rightarrow \\text{model terbilang tak hingga}"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa ketakterbilangan tak bisa diungkapkan?",
+        "answer": "Misalkan $\\Sigma$ benar di semua struktur tak terbilang. Ada struktur tak terbilang, misalnya berdomain $\\mathbb{R}$, jadi $\\Sigma$ terpenuhkan dan konsisten menurut kesehatan. Menurut Löwenheim–Skolem, $\\Sigma$ punya model terbilang. Jadi tak ada $\\Sigma$ yang benar tepat di struktur tak terbilang. Inilah akibat yang disebut naskah."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apa contoh konkret model terbilang dari teori tentang struktur tak terbilang?",
+        "answer": "Pengayaan di luar naskah: semua kalimat berbahasa $\\{<\\}$ yang benar di $(\\mathbb{R}, <)$ juga benar di $(\\mathbb{Q}, <)$. Bukti lengkapnya memakai hasil tentang urutan padat tanpa ujung di bagian Teori Model. Sifat batas atas terkecil, yang membedakan $\\mathbb{R}$ dari $\\mathbb{Q}$, berbicara tentang semua himpunan bilangan, jadi tak bisa ditulis sebagai kalimat orde pertama berbahasa $\\{<\\}$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apa hubungan teorema ini dengan Teorema Kekompakan?",
+        "answer": "Keduanya buah dari bukti kelengkapan, dan keduanya membatasi daya ungkap logika orde pertama. Kekompakan menunjukkan bahwa keberhinggaan tak bisa diungkapkan: himpunan kalimat yang punya model berhingga sebesar apa pun punya model tak hingga. Löwenheim–Skolem menunjukkan bahwa ketakterbilangan tak bisa diungkapkan. Bersama versi ke atas, keduanya menunjukkan bahwa teori dengan model tak hingga tak pernah menentukan ukuran modelnya."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Siapa Löwenheim dan Skolem?",
+        "answer": "Pengayaan sejarah di luar naskah. Leopold Löwenheim, matematikawan Jerman, membuktikan pada 1915 bahwa satu kalimat orde pertama yang punya model juga punya model terbilang. Thoralf Skolem, matematikawan Norwegia, memperluasnya pada 1920 ke himpunan kalimat terbilang, dan pada 1922 mengajukan Paradoks Skolem serta pandangan bahwa pengertian himpunan bersifat relatif. Bukti di naskah memakai metode yang lebih kemudian dari Gödel dan Henkin."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas sesudah ini?",
+        "answer": "Topik ini menutup bab Teorema Kelengkapan Orde Pertama. Kekompakan dan Löwenheim–Skolem menjadi alat utama di bagian Teori Model, yang mempelajari hubungan antara teori dan model-modelnya: kapan dua struktur membenarkan kalimat yang sama, kapan sebuah teori menentukan modelnya sampai isomorfisme, dan apa saja yang tak bisa dibedakan oleh bahasa orde pertama."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang Teorema Löwenheim–Skolem: paragraf pembuka tentang isi teorema dan akibatnya bagi daya ungkap, teorema untuk bahasa dengan identitas beserta buktinya, teorema untuk kalimat tanpa identitas beserta buktinya, dan contoh Paradoks Skolem. Sesudahnya ada catatan tambahan yang ditandai: rincian mengapa term tertutup terbilang dan mengapa kelas ekuivalensi tak lebih banyak dari termnya, contoh model berhingga, jalan dari model tak hingga ke model terbilang tak hingga, bukti akibat tentang daya ungkap, contoh bilangan rasional, penguraian Paradoks Skolem, contoh berjalan menara di dalam menara, sejarah, tiga latihan tambahan, dan contoh berjalan dari Borobudur.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Teorema Löwenheim–Skolem",
+        "body": "Teorema Löwenheim–Skolem menyatakan bahwa bila sebuah teori punya model tak hingga, teori itu juga punya model yang paling banyak terbilang tak hingga. Akibat langsung dari fakta ini adalah bahwa logika orde pertama tidak dapat mengungkapkan bahwa ukuran sebuah struktur tak terbilang: setiap kalimat atau himpunan kalimat yang terpenuhi di semua struktur tak terbilang juga terpenuhi di suatu struktur terbilang."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "Bila $\\Gamma$ konsisten, maka $\\Gamma$ punya model terbilang, yaitu $\\Gamma$ terpenuhkan di sebuah struktur yang domainnya berhingga atau terbilang tak hingga.",
+        "formula": "\\Gamma \\text{ konsisten} \\;\\Longrightarrow\\; \\exists \\mathfrak{M} \\vDash \\Gamma \\text{ dengan } \\lvert \\mathfrak{M} \\rvert \\text{ berhingga atau terbilang tak hingga}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Bila $\\Gamma$ konsisten, struktur $\\mathfrak{M}$ yang dihasilkan oleh bukti teorema kelengkapan punya domain $\\lvert \\mathfrak{M} \\rvert$ yang tidak lebih besar daripada himpunan term bahasa $\\mathcal{L}$. Jadi $\\mathfrak{M}$ paling banyak terbilang tak hingga."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "Bila $\\Gamma$ adalah himpunan kalimat yang konsisten dalam bahasa logika orde pertama tanpa identitas, maka $\\Gamma$ punya model terbilang tak hingga, yaitu $\\Gamma$ terpenuhkan di sebuah struktur yang domainnya tak hingga dan terbilang.",
+        "formula": "\\Gamma \\text{ konsisten, tanpa } = \\;\\Longrightarrow\\; \\exists \\mathfrak{M} \\vDash \\Gamma \\text{ dengan } \\lvert \\mathfrak{M} \\rvert \\text{ terbilang tak hingga}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Bila $\\Gamma$ konsisten dan tidak memuat kalimat yang di dalamnya identitas muncul, maka struktur $\\mathfrak{M}$ yang dihasilkan oleh bukti teorema kelengkapan punya domain $\\lvert \\mathfrak{M} \\rvert$ yang identik dengan himpunan term tertutup bahasa $\\mathcal{L}'$. Jadi $\\mathfrak{M}$ terbilang tak hingga, karena himpunan term tertutup $\\mathcal{L}'$ terbilang tak hingga."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Paradoks Skolem",
+        "body": "Teori himpunan Zermelo–Fraenkel $\\mathsf{ZFC}$ adalah kerangka yang sangat kuat; hampir semua pernyataan matematika bisa diungkapkan di dalamnya, termasuk fakta tentang ukuran himpunan. Misalnya, $\\mathsf{ZFC}$ dapat membuktikan bahwa himpunan $\\mathbb{R}$ bilangan real tak terbilang, dapat membuktikan Teorema Cantor bahwa himpunan kuasa setiap himpunan lebih besar daripada himpunan itu sendiri, dan seterusnya. Bila $\\mathsf{ZFC}$ konsisten, semua modelnya tak hingga, dan lebih dari itu, semuanya memuat anggota yang menurut teori itu tak terbilang, seperti anggota yang membuat benar teorema $\\mathsf{ZFC}$ bahwa himpunan kuasa bilangan asli ada. Menurut Teorema Löwenheim–Skolem, $\\mathsf{ZFC}$ juga punya model terbilang: model yang memuat himpunan-himpunan \"tak terbilang\" tetapi dirinya sendiri terbilang.",
+        "formula": "\\mathsf{ZFC} \\vdash \\text{“} \\wp(\\mathbb{N}) \\text{ tak terbilang”}, \\qquad \\mathsf{ZFC} \\text{ konsisten} \\Rightarrow \\exists \\mathfrak{M} \\vDash \\mathsf{ZFC},\\; \\lvert \\mathfrak{M} \\rvert \\text{ terbilang}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Anggapan Bahasa Terbilang",
+        "body": "Naskah menganggap bahasa $\\mathcal{L}$ terbilang, yaitu simbol-simbolnya bisa didaftar. Anggapan ini sudah dipakai ketika perluasan Henkin mendaftar semua formula $\\varphi_0(x_0), \\varphi_1(x_1), \\dots$ dan ketika Lema Lindenbaum mendaftar semua kalimat. Dengan konstanta Henkin $d_0, d_1, d_2, \\dots$, bahasa $\\mathcal{L}'$ tetap terbilang.",
+        "formula": "\\mathcal{L}' = \\mathcal{L} \\cup \\{d_0, d_1, d_2, \\dots\\} \\text{ terbilang}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Term Tertutup Terbilang Tak Hingga",
+        "body": "Setiap term tertutup adalah untaian berhingga simbol $\\mathcal{L}'$, dan himpunan semua untaian berhingga dari abjad terbilang adalah terbilang (bab Ukuran Himpunan). Jadi $T_0$ terbilang. $T_0$ juga tak hingga karena memuat $d_0, d_1, d_2, \\dots$ Untuk bahasa dengan satu konstanta $c$ dan satu simbol fungsi satu tempat $f$, enumerasinya bisa disusun dalam putaran: putaran ke-$k$ memuat $f^k(c)$ dan $f^n(d_i)$ dengan $n + i = k$.",
+        "formula": "c,\\; d_0,\\; f(c),\\; f(d_0),\\; d_1,\\; f^2(c),\\; f^2(d_0),\\; f(d_1),\\; d_2,\\; \\dots"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Tidak Lebih Besar daripada Himpunan Term",
+        "body": "Bila $\\Gamma$ memuat identitas, bukti kelengkapan memakai $\\mathfrak{M}/{\\approx}$ dengan domain $T_0/{\\approx}$. Fungsi $t \\mapsto [t]_\\approx$ surjektif dari $T_0$ ke $T_0/{\\approx}$, jadi enumerasi $t_0, t_1, t_2, \\dots$ dari $T_0$ memberi enumerasi $[t_0]_\\approx, [t_1]_\\approx, [t_2]_\\approx, \\dots$ dari $T_0/{\\approx}$, mungkin dengan pengulangan. Dalam bukti teorema pertama, himpunan term yang dimaksud adalah term tertutup bahasa $\\mathcal{L}'$ hasil perluasan Henkin, tempat $\\Gamma^*$ hidup.",
+        "formula": "t \\mapsto [t]_\\approx \\colon T_0 \\twoheadrightarrow T_0/{\\approx}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Model Bisa Berhingga bila Ada Identitas",
+        "body": "Topik Identitas pada bab ini mencatat bahwa $\\mathfrak{M}(\\Gamma^*)$ selalu terbilang dan tak hingga, tetapi $\\mathfrak{M}/{\\approx}$ bisa berhingga. Contohnya $\\forall x\\, \\forall y\\,(x = y)$, yang konsisten tetapi hanya terpenuhi di struktur dengan tepat satu anggota. Karena itu teorema pertama berbunyi terbilang, bukan terbilang tak hingga.",
+        "formula": "\\forall x\\, \\forall y\\,(x = y) \\in \\Gamma \\;\\Longrightarrow\\; T_0/{\\approx} = \\{[c]_\\approx\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Model Term Tertutup oleh Nama",
+        "body": "Topik Membangun Model menunjukkan bahwa di model term $\\mathfrak{M}(\\Gamma^*)$ setiap anggota domain adalah nilai suatu term tertutup. Maka $\\exists x\\, \\varphi(x)$ benar tepat bila $\\varphi(t)$ benar untuk suatu term tertutup $t$, dan $\\forall x\\, \\varphi(x)$ benar tepat bila $\\varphi(t)$ benar untuk semua term tertutup $t$. Bersama kejenuhan $\\Gamma^*$, sifat ini membuat lema kebenaran berlaku untuk kuantor. Sifat yang sama membuat domainnya tak lebih banyak dari nama-namanya.",
+        "formula": "\\mathfrak{M}(\\Gamma^*) \\vDash \\forall x\\, \\varphi(x) \\iff \\mathfrak{M}(\\Gamma^*) \\vDash \\varphi(t) \\text{ untuk semua } t \\in T_0"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Tanpa Identitas Domainnya Tepat Term Tertutup",
+        "body": "Tanpa identitas, lema kebenaran untuk model term $\\mathfrak{M}(\\Gamma^*)$ sudah memberi $\\mathfrak{M}(\\Gamma^*) \\vDash \\varphi$ untuk setiap $\\varphi \\in \\Gamma$, jadi tidak perlu ada penggabungan kelas. Domainnya $T_0$, dan karena setiap konstanta ditafsirkan sebagai dirinya sendiri, $d_0, d_1, d_2, \\dots$ adalah anggota domain yang berbeda-beda."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Dari Model Tak Hingga ke Model Terbilang Tak Hingga",
+        "body": "Kalimat pembuka naskah berbicara tentang teori yang punya model tak hingga. Misalkan $\\mathfrak{N} \\vDash \\Gamma$ dan $\\mathfrak{N}$ tak hingga. Maka $\\mathfrak{N}$ memenuhi semua kalimat $\\varphi_{\\ge n}$ (ada sedikitnya $n$ benda). Menurut kesehatan, $\\Gamma \\cup \\{\\varphi_{\\ge n} : n \\ge 1\\}$ konsisten. Teorema pertama memberi model terbilang dari himpunan itu, dan model itu tak hingga karena memenuhi semua $\\varphi_{\\ge n}$.",
+        "formula": "\\Gamma \\cup \\{\\varphi_{\\ge n} : n \\ge 1\\} \\text{ konsisten} \\;\\Longrightarrow\\; \\text{model terbilang tak hingga}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Bukti Akibat tentang Daya Ungkap",
+        "body": "Misalkan $\\Sigma$ terpenuhi di semua struktur tak terbilang. Struktur tak terbilang selalu ada, misalnya yang berdomain $\\mathbb{R}$ dengan tafsiran sebarang, jadi $\\Sigma$ terpenuhkan. Menurut kesehatan, $\\Sigma$ konsisten. Menurut teorema pertama, $\\Sigma$ punya model terbilang. Jadi tak ada himpunan kalimat yang benar tepat di struktur tak terbilang."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Mengapa Syarat Tanpa Identitas Perlu",
+        "body": "Teorema kedua salah untuk kalimat dengan identitas: $\\{\\forall x\\, \\forall y\\,(x = y)\\}$ konsisten tetapi tak punya model terbilang tak hingga. Tanpa identitas, setiap model bisa digandakan dengan membuat salinan kembar setiap anggota yang memenuhi predikat-predikat yang sama, dan tak ada kalimat tanpa identitas yang bisa membedakan model asli dari model gandanya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh (Pengayaan): Bilangan Rasional dan Bilangan Real",
+        "body": "Semua kalimat berbahasa $\\{<\\}$ yang benar di $(\\mathbb{R}, <)$ juga benar di $(\\mathbb{Q}, <)$, sebuah model terbilang. Kedua struktur adalah urutan linear yang padat tanpa titik ujung, dan hasil lanjutan di bagian Teori Model menunjukkan bahwa kalimat-kalimat yang benar di keduanya sama. Sifat batas atas terkecil dari bab Aritmetisasi berbicara tentang semua himpunan bilangan, jadi tak tertangkap oleh kalimat orde pertama berbahasa $\\{<\\}$.",
+        "formula": "(\\mathbb{Q}, <) \\vDash \\varphi \\iff (\\mathbb{R}, <) \\vDash \\varphi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Mengurai Paradoks Skolem",
+        "body": "Misalkan $\\mathfrak{M}$ model terbilang $\\mathsf{ZFC}$ dan $r$ anggota $\\mathfrak{M}$ yang menurut $\\mathfrak{M}$ adalah himpunan kuasa bilangan asli. Kalimat $r$ tak terbilang benar di $\\mathfrak{M}$: tak ada anggota $\\mathfrak{M}$ yang, menurut $\\in^{\\mathfrak{M}}$, adalah surjeksi dari bilangan asli $\\mathfrak{M}$ ke $r$. Dari luar, himpunan $\\{a \\in \\lvert \\mathfrak{M} \\rvert : a \\in^{\\mathfrak{M}} r\\}$ terbilang karena termuat di domain yang terbilang, tetapi enumerasinya bukan anggota $\\mathfrak{M}$. Skolem menyimpulkan bahwa pengertian seperti tak terbilang bersifat relatif terhadap model.",
+        "formula": "\\mathfrak{M} \\vDash \\text{“} r \\text{ tak terbilang”} \\quad \\text{dan} \\quad \\{a : a \\in^{\\mathfrak{M}} r\\} \\text{ terbilang dari luar}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh (Pengayaan): Menara di dalam Menara",
+        "body": "Dengan predikat $M(x)$ ($x$ menara) dan $D(y, x)$ ($y$ di dalam $x$), ambil $\\Gamma_B = \\{\\exists x\\, M(x),\\; \\forall x\\, (M(x) \\to \\exists y\\, (M(y) \\land D(y, x))),\\; \\forall x\\, \\lnot D(x, x)\\}$. $\\Gamma_B$ tanpa identitas dan terpenuhi di $\\mathbb{N}$ dengan $D(y, x)$ bila $y = x + 1$, jadi konsisten. Karena bahasanya tak punya konstanta maupun simbol fungsi, term tertutup $\\mathcal{L}'$ hanyalah $d_0, d_1, d_2, \\dots$, dan model term dari bukti kelengkapan berdomain tepat himpunan itu.",
+        "formula": "\\lvert \\mathfrak{M}(\\Gamma_B^*) \\rvert = \\{d_0, d_1, d_2, \\dots\\}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan Sejarah: Löwenheim, Skolem, Gödel, Henkin",
+        "body": "Leopold Löwenheim (1915) membuktikan bahwa satu kalimat orde pertama yang punya model juga punya model terbilang. Thoralf Skolem (1920) memperluasnya ke himpunan kalimat terbilang, dan pada 1922 mengajukan paradoks yang kini menyandang namanya. Bukti di naskah memakai model term dari bukti kelengkapan, berdasarkan karya Kurt Gödel (1930) dan Leon Henkin (1949). Versi ke atas, yang dikaitkan dengan Alfred Tarski, menyatakan bahwa teori dengan model tak hingga punya model sebesar apa pun."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 1: Mengantrekan Term",
+        "body": "Misalkan $\\mathcal{L}$ punya satu konstanta $c$ dan satu simbol fungsi satu tempat $f$. Tuliskan sepuluh suku pertama dari enumerasi term tertutup $\\mathcal{L}'$ menurut putaran $n + i = k$, dan jelaskan mengapa setiap term muncul tepat sekali.",
+        "formula": "\\text{putaran } k: \\quad f^k(c),\\; f^n(d_i) \\text{ dengan } n + i = k"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 2: Model Berdua",
+        "body": "Tunjukkan bahwa setiap model $\\{\\lnot (c = d),\\; \\forall x\\, (x = c \\lor x = d)\\}$ beranggota tepat dua, dan bahwa di $\\mathfrak{M}/{\\approx}$ setiap term tertutup termuat di $[c]_\\approx$ atau di $[d]_\\approx$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan Tambahan 3: Ketika Dua Nama Dipaksa Sama",
+        "body": "Tunjukkan bahwa $\\{\\forall x\\, \\forall y\\,(x = y),\\; P(c),\\; \\lnot P(d)\\}$ tak terpenuhkan. Mengapa hal ini tidak bertentangan dengan Teorema Löwenheim–Skolem?"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Batu Bernomor di Borobudur",
+        "body": "Kode di punggung batu adalah term tertutup; papan huruf di gudang adalah bahasa yang terbilang; kode cadangan untuk batu lepas adalah konstanta Henkin $d_0, d_1, d_2, \\dots$; katalog yang isinya kode adalah model term. Aturan dunia Menara Maitreya yang konsisten selalu punya katalog berkode, jadi model terbilang. Dua kode untuk satu batu adalah kelas $[t]_\\approx$. Aturan tak ada daftar yang memuat semua menara benar di dalam dunia itu, sementara katalog mendaftarnya dari luar: itulah Paradoks Skolem.",
+        "formula": "\\Gamma \\text{ konsisten} \\Rightarrow \\text{katalog berkode} \\vDash \\Gamma"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{The L\\\"owenheim--Skolem Theorem}\n\nThe L\\\"owenheim--Skolem Theorem says that if a theory has an infinite\nmodel, then it also has a model that is at most !!{denumerable}. An\nimmediate consequence of this fact is that first-order logic cannot\nexpress that the size of !!a{structure} is !!{nonenumerable}: any\n!!{sentence} or set of !!{sentence}s satisfied in all\n!!{nonenumerable} !!{structure}s is also satisfied in some\n!!{enumerable} structure.\n\n\\begin{thm} \n\\ollabel{thm:downward-ls} If $\\Gamma$ is consistent then it has\n!!a{enumerable} model, i.e., it is satisfiable in !!a{structure}\nwhose domain is either finite or !!{denumerable}.\n\\end{thm}\n\n\\begin{proof}\nIf $\\Gamma$ is consistent, the !!{structure}~$\\Struct M$ delivered by\nthe proof of the completeness theorem has a domain $\\Domain{M}$ that\nis no larger than the set of the terms of the language~$\\Lang L$. So\n$\\Struct M$ is at most !!{denumerable}.\n\\end{proof}\n\n\\begin{thm}\n\\ollabel{noidentity-ls} If $\\Gamma$ is a consistent set of !!{sentence}s\nin the language of first-order logic without identity, then it has\n!!a{denumerable} model, i.e., it is satisfiable in !!a{structure}\nwhose domain is infinite and !!{enumerable}.\n\\end{thm}\n\n\\begin{proof}\nIf $\\Gamma$ is consistent and contains no sentences in which identity\nappears, then the !!{structure}~$\\Struct M$ delivered by the proof of\nthe completeness theorem has a domain $\\Domain{M}$ identical to the set\nof closed terms of the language~$\\Lang L'$. So $\\Struct{M}$ is\n!!{denumerable}, since the set of closed terms of~$\\Lang L'$ is.\n\\end{proof}\n\n\\begin{ex}[Skolem's Paradox]\nZermelo--Fraenkel set theory~$\\Log{ZFC}$ is a very powerful framework\nin which practically all mathematical statements can be expressed,\nincluding facts about the sizes of sets. So for instance, $\\Log{ZFC}$\ncan prove that the set~$\\Real$ of real numbers is !!{nonenumerable},\nit can prove Cantor's Theorem that the power set of any set is larger\nthan the set itself, etc.  If $\\Log{ZFC}$ is consistent, its models\nare all infinite, and moreover, they all contain !!{element}s about\nwhich the theory says that they are !!{nonenumerable}, such as the\nelement that makes true the theorem of~$\\Log{ZFC}$ that the power set\nof the natural numbers exists. By the L\\\"owenheim--Skolem Theorem,\n$\\Log{ZFC}$ also has !!{enumerable} models---models that contain\n``!!{nonenumerable}'' sets but which themselves are !!{enumerable}.\n\\end{ex}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Theorem in One Sentence",
+        "text": "If a theory has an infinite model, then it also has a model that is at most denumerable."
+      },
+      {
+        "heading": "A Limit of Expressibility",
+        "text": "First-order logic cannot express that the size of a structure is nonenumerable: any sentence or set of sentences satisfied in all nonenumerable structures is also satisfied in some enumerable structure."
+      },
+      {
+        "heading": "Why the Model Is Small",
+        "text": "The structure delivered by the proof of the completeness theorem has a domain no larger than the set of terms of the language; without identity, its domain is exactly the set of closed terms.",
+        "formula": "\\lvert \\mathfrak{M} \\rvert \\le \\lvert T_0 \\rvert"
+      },
+      {
+        "heading": "Skolem's Paradox",
+        "text": "ZFC proves that the set of real numbers is nonenumerable, yet if it is consistent it has enumerable models: models that contain nonenumerable sets but are themselves enumerable."
+      }
+    ]
+  }
+}

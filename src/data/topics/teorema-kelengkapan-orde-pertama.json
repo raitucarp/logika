@@ -1,0 +1,1530 @@
+{
+  "sectionId": "fol-com-cth",
+  "slug": "teorema-kelengkapan-orde-pertama",
+  "partSlug": "logika-orde-pertama",
+  "chapterSlug": "kelengkapan-orde-pertama",
+  "title": "Negeri yang Dibangun dari Nama-Nama",
+  "originalTitle": "The Completeness Theorem",
+  "texPath": "content/first-order-logic/completeness/completeness-thm.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/completeness/completeness-thm.tex",
+  "concepts": [
+    {
+      "id": "cth-gabung",
+      "kind": "Penjelasan",
+      "label": "Menggabungkan Hasil-Hasil Sebelumnya",
+      "formula": "\\Gamma \\;\\xrightarrow{\\text{Henkin}}\\; \\Gamma' \\;\\xrightarrow{\\text{Lindenbaum}}\\; \\Gamma^* \\;\\xrightarrow{\\text{model term}}\\; \\mathfrak{M}(\\Gamma^*) \\;\\xrightarrow{\\approx}\\; \\mathfrak{M}/{\\approx}",
+      "summary": "Bagian ini tidak membawa alat baru. Ia merangkai hasil-hasil bab ini: Lema Henkin (perluasan jenuh), Lema Lindenbaum (perluasan lengkap), model term beserta Lema Kebenarannya, dan, bila ada identitas, model faktor beserta Lema Kebenarannya sendiri. Dirangkai berurutan, semuanya menghasilkan Teorema Kelengkapan untuk logika orde pertama.",
+      "connectionNote": "Sekar tidak menciptakan cara baru untuk mementaskan lakon. Ia menyusun empat kebiasaan lama Gedung Wayang Orang Bharata menjadi satu jalan dari balungan lakon sampai pentas."
+    },
+    {
+      "id": "cth-ingat-kalimat",
+      "kind": "Definisi",
+      "label": "Mengingat: Kalimat, Struktur, dan Model",
+      "formula": "\\mathfrak{M} \\vDash \\Gamma \\iff \\mathfrak{M} \\vDash \\varphi \\text{ untuk setiap kalimat } \\varphi \\in \\Gamma",
+      "summary": "Di orde pertama, teorema ini berbicara tentang himpunan kalimat, yaitu formula tanpa variabel bebas. Sebuah struktur $\\mathfrak{M}$ terdiri atas domain tak kosong $|\\mathfrak{M}|$ dan tafsiran untuk setiap konstanta, simbol fungsi, dan predikat. Bila $\\mathfrak{M}$ membuat semua kalimat di $\\Gamma$ benar, $\\mathfrak{M}$ disebut model dari $\\Gamma$.",
+      "connectionNote": "Balungan lakon berisi kalimat-kalimat utuh seperti \"Permadi seorang Pandawa\". Sebuah pentas yang membuat semuanya benar adalah model bagi balungan itu."
+    },
+    {
+      "id": "cth-ingat-konsisten",
+      "kind": "Definisi",
+      "label": "Mengingat: Konsisten",
+      "formula": "\\Gamma \\text{ konsisten} \\iff \\Gamma \\nvdash \\bot",
+      "summary": "Himpunan kalimat $\\Gamma$ tak konsisten bila sistem derivasi kita bisa menurunkan $\\bot$ darinya. Bila tidak bisa, $\\Gamma$ konsisten. Ini gagasan teori bukti: ia hanya berbicara tentang derivasi apa yang bisa dan tak bisa dibuat. Di orde pertama, derivasi itu boleh memakai aturan-aturan kuantor dan, bila bahasanya memuat $=$, aturan-aturan identitas.",
+      "connectionNote": "Bang Jali membaca balungan lakon berkali-kali dan tak menemukan dua kalimat yang saling membantah. Itulah arti balungan itu konsisten."
+    },
+    {
+      "id": "cth-ingat-terpenuhkan",
+      "kind": "Definisi",
+      "label": "Mengingat: Terpenuhkan",
+      "formula": "\\Gamma \\text{ terpenuhkan} \\iff \\text{ada struktur } \\mathfrak{M} \\text{ dengan } \\mathfrak{M} \\vDash \\Gamma",
+      "summary": "$\\Gamma$ terpenuhkan bila ada sedikitnya satu struktur yang membuat setiap kalimat di $\\Gamma$ benar. Ini gagasan semantik. Berbeda dengan logika proposisional, yang dicari bukan sekadar pembagian benar-salah untuk variabel proposisi, melainkan seluruh dunia: domainnya, nama-namanya, fungsi-fungsinya, dan relasi-relasinya.",
+      "connectionNote": "Pertanyaan Pak Wiryo bukan \"benarkah balungan ini?\", melainkan \"adakah satu pentas, pentas mana saja, yang membuat semua kalimatnya benar?\""
+    },
+    {
+      "id": "cth-ingat-jenuh",
+      "kind": "Definisi",
+      "label": "Mengingat: Himpunan Jenuh",
+      "formula": "\\text{untuk setiap } \\varphi(x) \\text{ ada konstanta } c: \\quad \\exists x\\, \\varphi(x) \\to \\varphi(c) \\in \\Gamma",
+      "summary": "Himpunan $\\Gamma$ dalam bahasa $\\mathcal{L}$ disebut jenuh (saturated) bila untuk setiap formula $\\varphi(x)$ dengan satu variabel bebas $x$ ada konstanta $c$ di $\\mathcal{L}$ sehingga kalimat $\\exists x\\, \\varphi(x) \\to \\varphi(c)$ ada di $\\Gamma$. Konstanta $c$ itu disebut saksi: setiap kalimat \"ada\" yang benar punya penghuni bernama yang mewujudkannya.",
+      "connectionNote": "Setiap kalimat \"ada seseorang yang ...\" di balungan lakon diberi satu peran bernama. Tak ada \"seseorang\" yang dibiarkan tanpa nama di papan peran."
+    },
+    {
+      "id": "cth-ingat-henkin",
+      "kind": "Proposisi",
+      "label": "Mengingat: Lema Henkin",
+      "formula": "\\Gamma \\text{ konsisten} \\;\\Longrightarrow\\; \\text{ada } \\Gamma' \\supseteq \\Gamma \\text{ yang jenuh dan konsisten}",
+      "summary": "Setiap himpunan konsisten $\\Gamma$ bisa diperluas menjadi himpunan $\\Gamma'$ yang jenuh dan konsisten. Caranya: perluas bahasa $\\mathcal{L}$ dengan konstanta baru $d_0, d_1, \\dots$ yang terbilang tak hingga menjadi $\\mathcal{L}'$ ($\\Gamma$ tetap konsisten di sana), lalu tambahkan satu per satu kalimat saksi $\\exists x_n\\, \\varphi_n(x_n) \\to \\varphi_n(c_n)$, dengan $c_n$ konstanta baru yang belum muncul di mana pun sebelumnya.",
+      "connectionNote": "Di gudang kostum selalu ada persediaan papan nama kosong. Setiap kali balungan berkata \"ada\", satu papan kosong diberi nama baru, dan nama itu belum pernah dipakai siapa pun."
+    },
+    {
+      "id": "cth-ingat-lindenbaum",
+      "kind": "Proposisi",
+      "label": "Mengingat: Lema Lindenbaum",
+      "formula": "\\Gamma \\text{ konsisten} \\;\\Longrightarrow\\; \\text{ada } \\Gamma^* \\supseteq \\Gamma \\text{ yang konsisten dan lengkap}",
+      "summary": "Setiap himpunan konsisten dalam suatu bahasa bisa diperluas menjadi himpunan $\\Gamma^*$ yang konsisten dan lengkap: untuk setiap kalimat $\\varphi$ bahasa itu, $\\varphi \\in \\Gamma^*$ atau $\\lnot\\varphi \\in \\Gamma^*$. Caranya: daftarkan semua kalimat $\\varphi_0, \\varphi_1, \\dots$, lalu tambahkan $\\varphi_n$ bila hasilnya tetap konsisten, dan $\\lnot\\varphi_n$ bila tidak.",
+      "connectionNote": "Sekar memutuskan setiap pertanyaan tentang dunia lakon satu per satu, dan tak pernah memilih jawaban yang membuat balungan bertentangan."
+    },
+    {
+      "id": "cth-ingat-model-term",
+      "kind": "Definisi",
+      "label": "Mengingat: Model Term",
+      "formula": "|\\mathfrak{M}(\\Gamma^*)| = \\{t : t \\text{ term tertutup}\\}, \\quad \\langle t_1, \\dots, t_n \\rangle \\in R^{\\mathfrak{M}(\\Gamma^*)} \\iff R(t_1, \\dots, t_n) \\in \\Gamma^*",
+      "summary": "Untuk $\\Gamma^*$ yang lengkap, konsisten, dan jenuh, model term $\\mathfrak{M}(\\Gamma^*)$ adalah struktur yang domainnya himpunan semua term tertutup. Setiap konstanta ditafsirkan sebagai dirinya sendiri, setiap simbol fungsi $f$ ditafsirkan sebagai fungsi yang membawa $t_1, \\dots, t_n$ ke term $f(t_1, \\dots, t_n)$, dan setiap predikat berlaku tepat pada term-term yang kalimat atomnya ada di $\\Gamma^*$. Hasilnya, nilai setiap term tertutup adalah term itu sendiri.",
+      "connectionNote": "Pemain pentas Sekar bukanlah orang, melainkan papan-papan nama itu sendiri. Setiap nama memerankan dirinya."
+    },
+    {
+      "id": "cth-ingat-kebenaran",
+      "kind": "Proposisi",
+      "label": "Mengingat: Lema Kebenaran",
+      "formula": "\\varphi \\text{ tanpa } = : \\quad \\mathfrak{M}(\\Gamma^*) \\vDash \\varphi \\iff \\varphi \\in \\Gamma^*",
+      "summary": "Untuk setiap kalimat $\\varphi$ yang tidak memuat $=$, model term membuat $\\varphi$ benar bila dan hanya bila $\\varphi$ ada di $\\Gamma^*$. Buktinya induksi pada $\\varphi$. Kasus atom berlaku menurut pembangunan model; kasus penghubung memakai sifat himpunan lengkap dan konsisten; kasus kuantor memakai kejenuhan dan kenyataan bahwa setiap anggota domain adalah nilai sebuah term tertutup.",
+      "connectionNote": "Apa pun yang tertulis di buku keputusan Sekar terjadi di pentas, dan apa pun yang terjadi di pentas tertulis di buku itu."
+    },
+    {
+      "id": "cth-ingat-faktor",
+      "kind": "Definisi",
+      "label": "Mengingat: Model Faktor",
+      "formula": "t \\approx t' \\iff t = t' \\in \\Gamma^*, \\qquad |\\mathfrak{M}/{\\approx}| = \\{[t]_\\approx : t \\text{ term tertutup}\\}",
+      "summary": "Bila kalimat-kalimat memuat $=$, model term tidak cukup, sebab dua term yang berbeda selalu bernilai berbeda di sana. Kita definisikan $t \\approx t'$ bila $t = t' \\in \\Gamma^*$. Relasi ini ekuivalensi dan menghormati fungsi serta predikat. Model faktor $\\mathfrak{M}/{\\approx}$ memakai kelas-kelas ekuivalen $[t]_\\approx$ sebagai anggota domain.",
+      "connectionNote": "Papan \"Permadi\" dan papan \"Arjuna\" diikat benang merah ke satu gantungan, karena balungan berkata keduanya satu orang. Satu gantungan adalah satu pemeran."
+    },
+    {
+      "id": "cth-ingat-kebenaran-identitas",
+      "kind": "Proposisi",
+      "label": "Mengingat: Lema Kebenaran dengan Identitas",
+      "formula": "\\mathfrak{M}/{\\approx} \\vDash \\varphi \\iff \\varphi \\in \\Gamma^* \\quad \\text{untuk semua kalimat } \\varphi",
+      "summary": "Untuk model faktor, Lema Kebenaran berlaku bagi semua kalimat, termasuk yang memuat $=$. Kasus tambahannya hanya $t = t'$: $\\mathfrak{M}/{\\approx} \\vDash t = t'$ bila dan hanya bila $[t]_\\approx = [t']_\\approx$, bila dan hanya bila $t \\approx t'$, bila dan hanya bila $t = t' \\in \\Gamma^*$.",
+      "connectionNote": "Setelah papan-papan diikat, kalimat \"Permadi adalah Arjuna\" benar di pentas, karena keduanya tergantung di satu gantungan yang sama."
+    },
+    {
+      "id": "cth-teorema",
+      "kind": "Proposisi",
+      "label": "Teorema Kelengkapan",
+      "formula": "\\Gamma \\text{ konsisten} \\;\\Longrightarrow\\; \\Gamma \\text{ terpenuhkan}",
+      "summary": "Misalkan $\\Gamma$ himpunan kalimat. Bila $\\Gamma$ konsisten, maka $\\Gamma$ terpenuhkan: ada struktur yang membuat setiap kalimat di $\\Gamma$ benar. Inilah rumusan pertama Teorema Kelengkapan, dan ia sering disebut juga hasil keberadaan model.",
+      "connectionNote": "Semboyan Pak Wiryo, \"asal lakonnya runtut, pasti ada pentasnya\", ternyata sebuah teorema."
+    },
+    {
+      "id": "cth-bukti",
+      "kind": "Penjelasan",
+      "label": "Bukti Teorema Kelengkapan",
+      "formula": "\\varphi \\in \\Gamma \\subseteq \\Gamma' \\subseteq \\Gamma^* \\;\\Longrightarrow\\; \\mathfrak{M}(\\Gamma^*) \\vDash \\varphi \\;\\;(\\text{atau } \\mathfrak{M}/{\\approx} \\vDash \\varphi)",
+      "summary": "Misalkan $\\Gamma$ konsisten. Lema Henkin memberi $\\Gamma' \\supseteq \\Gamma$ yang jenuh dan konsisten. Lema Lindenbaum memberi $\\Gamma^* \\supseteq \\Gamma'$ yang konsisten dan lengkap. Karena $\\Gamma' \\subseteq \\Gamma^*$, semua kalimat saksi ada di $\\Gamma^*$, jadi $\\Gamma^*$ jenuh. Bila $\\Gamma$ tak memuat $=$, Lema Kebenaran memberi $\\mathfrak{M}(\\Gamma^*) \\vDash \\varphi$ untuk semua $\\varphi \\in \\Gamma$. Bila $\\Gamma$ memuat $=$, Lema Kebenaran untuk model faktor memberi $\\mathfrak{M}/{\\approx} \\vDash \\varphi$ untuk semua $\\varphi \\in \\Gamma$. Dalam kedua kasus $\\Gamma$ terpenuhkan.",
+      "connectionNote": "Beri nama, putuskan semuanya, jadikan nama sebagai pemain, dan ikat nama-nama yang sama. Empat langkah itu yang Sekar tulis di papan tulis ruang rias."
+    },
+    {
+      "id": "cth-jenuh-diwarisi",
+      "kind": "Penjelasan",
+      "label": "Kejenuhan Diwarisi oleh Perluasan",
+      "formula": "\\Gamma' \\text{ jenuh}, \\; \\Gamma' \\subseteq \\Gamma^* \\;\\Longrightarrow\\; \\Gamma^* \\text{ jenuh}",
+      "summary": "Kejenuhan hanya menuntut agar kalimat-kalimat saksi tertentu ada di dalam himpunan. Lema Lindenbaum hanya menambah kalimat, tak pernah membuang. Maka semua kalimat saksi di $\\Gamma'$ tetap ada di $\\Gamma^*$, dan $\\Gamma^*$ jenuh. Inilah sebabnya urutan langkahnya penting: jenuhkan dulu, baru lengkapi, dan lengkapi di bahasa yang sudah diperluas $\\mathcal{L}'$.",
+      "connectionNote": "Papan-papan nama yang dipasang di awal tak pernah dicopot ketika Sekar mulai memutuskan pertanyaan-pertanyaan."
+    },
+    {
+      "id": "cth-dua-cabang",
+      "kind": "Penjelasan",
+      "label": "Dua Cabang: Tanpa dan Dengan Identitas",
+      "formula": "= \\notin \\Gamma: \\;\\mathfrak{M}(\\Gamma^*) \\vDash \\Gamma \\qquad = \\in \\Gamma: \\;\\mathfrak{M}/{\\approx} \\vDash \\Gamma",
+      "summary": "Bukti naskah bercabang dua. Bila tidak ada kalimat di $\\Gamma$ yang memuat $=$, model term sudah cukup. Bila ada, kita perlu model faktor, karena di model term kalimat $t = t'$ hanya benar bila $t$ dan $t'$ adalah term yang persis sama, padahal $\\Gamma$ bisa saja menuntut dua term berbeda bernilai sama.",
+      "connectionNote": "Selama balungan tak pernah berkata \"si A adalah si B\", setiap papan nama boleh punya pemeran sendiri. Begitu ada kalimat semacam itu, papan-papan harus diikat."
+    },
+    {
+      "id": "cth-versi-kedua",
+      "kind": "Proposisi",
+      "label": "Teorema Kelengkapan, Versi Kedua",
+      "formula": "\\Gamma \\vDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi",
+      "summary": "Untuk semua himpunan kalimat $\\Gamma$ dan kalimat $\\varphi$: bila $\\Gamma \\vDash \\varphi$, maka $\\Gamma \\vdash \\varphi$. Setiap kalimat yang benar di semua model $\\Gamma$ pasti punya derivasi dari $\\Gamma$. Sistem derivasi orde pertama, dengan aturan-aturan kuantor dan identitasnya, tidak kekurangan aturan.",
+      "connectionNote": "Bila di setiap pentas yang setia pada balungan Arjuna ikut membuka hutan, maka kalimat itu bisa diturunkan dari balungan, baris demi baris."
+    },
+    {
+      "id": "cth-mengikuti-mustahil",
+      "kind": "Proposisi",
+      "label": "Mengingat: Mengikuti Berarti Lawannya Tak Terpenuhkan",
+      "formula": "\\Gamma \\vDash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak terpenuhkan}",
+      "summary": "Hasil dari bab semantik orde pertama: $\\Gamma \\vDash \\varphi$ bila dan hanya bila tak ada struktur yang membuat semua kalimat $\\Gamma$ benar sekaligus membuat $\\varphi$ salah, yaitu bila $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak terpenuhkan.",
+      "connectionNote": "Kalau Arjuna pasti ikut membuka hutan di setiap pentas yang setia, maka tak ada pentas setia yang menampilkan Arjuna berpangku tangan."
+    },
+    {
+      "id": "cth-turunan-takkonsisten",
+      "kind": "Proposisi",
+      "label": "Mengingat: Terturunkan Berarti Lawannya Tak Konsisten",
+      "formula": "\\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten} \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi",
+      "summary": "Hasil dari bab sistem derivasi, berlaku di keempat sistem (aksiomatik, kalkulus sekuen, deduksi alami, tablo) untuk logika orde pertama: bila $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, maka $\\Gamma \\vdash \\varphi$. Langkah ini memakai penalaran klasik, misalnya aturan $\\bot_C$ di deduksi alami.",
+      "connectionNote": "Kalau menambahkan \"Arjuna tidak ikut membuka hutan\" ke balungan membuat pertentangan bisa diturunkan, maka \"Arjuna ikut membuka hutan\" sendiri bisa diturunkan."
+    },
+    {
+      "id": "cth-bukti-kedua",
+      "kind": "Penjelasan",
+      "label": "Bukti Versi Kedua",
+      "formula": "\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak terpenuhkan} \\Rightarrow \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten} \\Rightarrow \\Gamma \\vdash \\varphi",
+      "summary": "Tulis ulang teorema dengan huruf lain supaya tak tertukar: untuk setiap himpunan kalimat $\\Delta$, bila $\\Delta$ konsisten maka $\\Delta$ terpenuhkan. Kontraposisinya: bila $\\Delta$ tak terpenuhkan, $\\Delta$ tak konsisten. Misalkan $\\Gamma \\vDash \\varphi$. Maka $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak terpenuhkan. Ambil $\\Delta = \\Gamma \\cup \\{\\lnot\\varphi\\}$: ia tak konsisten. Maka $\\Gamma \\vdash \\varphi$.",
+      "connectionNote": "Sekar tidak menulis derivasinya. Ia membuktikan bahwa derivasinya pasti ada."
+    },
+    {
+      "id": "cth-contoh",
+      "kind": "Contoh",
+      "label": "Contoh: Balungan Lakon Babad Wanamarta",
+      "formula": "\\Gamma = \\{\\forall x\\,(P(x) \\to B(x)),\\; P(\\mathit{permadi}),\\; \\mathit{permadi} = \\mathit{arjuna},\\; \\exists x\\,(H(x) \\land \\lnot G(x)),\\; k(\\mathit{arjuna}) = \\mathit{semar}\\}",
+      "summary": "Lima kalimat: setiap Pandawa ikut membuka hutan; Permadi seorang Pandawa; Permadi adalah Arjuna; ada penghuni hutan yang tak mau pergi; pengiring Arjuna adalah Semar. $\\Gamma$ konsisten, jadi terpenuhkan. Bukti kelengkapan membangunnya begini: beri saksi $d_0$ untuk kalimat \"ada\", lengkapi, bangun model term dengan domain berisi $\\mathit{permadi}$, $\\mathit{arjuna}$, $\\mathit{semar}$, $d_0, d_1, \\dots$, $k(\\mathit{arjuna})$, $k(k(\\mathit{arjuna}))$, dan seterusnya, lalu faktorkan sehingga $\\mathit{permadi}$ dan $\\mathit{arjuna}$, juga $k(\\mathit{arjuna})$ dan $\\mathit{semar}$, jatuh ke kelas yang sama.",
+      "connectionNote": "Inilah balungan yang dikirim panitia ke Gedung Wayang Orang Bharata, dan inilah pentas dari nama-nama yang Sekar bangun untuknya."
+    },
+    {
+      "id": "cth-latihan-setara",
+      "kind": "Latihan",
+      "label": "Latihan: Kedua Versi Setara",
+      "formula": "\\bigl(\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi\\bigr) \\;\\Longrightarrow\\; \\bigl(\\Gamma \\text{ konsisten} \\Rightarrow \\Gamma \\text{ terpenuhkan}\\bigr)",
+      "summary": "Soal naskah: pakai versi kedua untuk membuktikan versi pertama, sehingga kedua rumusan terbukti setara. Petunjuk: bila $\\Gamma$ tak terpenuhkan, maka $\\Gamma \\vDash \\bot$, karena tak ada struktur yang memenuhi $\\Gamma$ dan sekaligus membuat $\\bot$ salah.",
+      "connectionNote": "Bang Jali ingin tahu: kalau semboyan kedua sudah dipegang, apakah semboyan pertama ikut terpegang?"
+    },
+    {
+      "id": "cth-latihan-aturan",
+      "kind": "Latihan",
+      "label": "Latihan: Peta Aturan yang Terpakai",
+      "formula": "\\text{aturan derivasi} \\;\\longrightarrow\\; \\text{hasil antara} \\;\\longrightarrow\\; \\text{Teorema Kelengkapan}",
+      "summary": "Soal naskah: agar sistem derivasi lengkap, aturannya harus cukup kuat untuk membuktikan bahwa setiap himpunan yang tak terpenuhkan tak konsisten. Aturan mana yang diperlukan? Adakah yang tak terpakai sama sekali? Jawab dengan membuat daftar atau diagram yang menunjukkan aturan mana dipakai di hasil mana sepanjang jalan menuju teorema, termasuk pemakaian yang diam-diam.",
+      "connectionNote": "Bang Jali menggambar peta di balik poster lama: dari setiap perkakas panggung, panah ke adegan yang memakainya."
+    },
+    {
+      "id": "cth-hilbert-frege",
+      "kind": "Penjelasan",
+      "label": "Hilbert Benar, dalam Satu Arti",
+      "formula": "\\text{aksioma konsisten} \\;\\Longrightarrow\\; \\text{ada struktur yang membuat semuanya benar}",
+      "summary": "Hilbert pernah menulis kepada Frege bahwa bila aksioma-aksioma yang diberikan tidak bertentangan, beserta semua akibatnya, maka aksioma itu benar dan benda-benda yang didefinisikannya ada. Frege menolak keras. Teorema Kelengkapan menunjukkan Hilbert benar dalam satu arti: bila aksiomanya konsisten, ada sebuah struktur yang membuat semuanya benar. Tetapi struktur itu bisa saja dunia yang dibangun dari nama-nama, bukan dunia yang dimaksud penulisnya.",
+      "connectionNote": "Pak Wiryo dan Bang Jali sudah dua puluh tahun berdebat persis seperti Hilbert dan Frege, di bangku kayu di depan ruang rias."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Orde Pertama · Bab 23 · Topik 08",
+    "headline": "Asal Lakonnya Runtut, Pasti Ada Pentasnya",
+    "subheadline": "Di Gedung Wayang Orang Bharata, di Kali Lio, Senen, Jakarta, panitia mengirim balungan lakon Babad Wanamarta: beberapa kalimat pendek tentang Pandawa, hutan, dan penghuninya, tanpa naskah lengkap. Pak Wiryo, sutradara yang empat puluh tahun memerankan Arjuna, yakin: kalau kalimat-kalimatnya tak saling membantah, pasti ada pentas yang membuat semuanya benar. Di topik ini kamu merangkai semua alat bab ini, yaitu kalimat saksi Henkin, Lema Lindenbaum, model term, Lema Kebenaran, dan model faktor untuk identitas, menjadi satu bukti utuh: setiap himpunan kalimat orde pertama yang konsisten punya model. Lalu kamu membaliknya untuk membuktikan bahwa setiap kalimat yang benar-benar mengikuti pasti terturunkan, dan kamu memetakan aturan derivasi mana yang sungguh dipakai sepanjang jalan.",
+    "heroImage": "/images/teorema-kelengkapan-orde-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Teorema Kelengkapan orde pertama",
+        "detail": "Bila himpunan kalimat $\\Gamma$ konsisten, maka $\\Gamma$ terpenuhkan: ada struktur $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\Gamma$."
+      },
+      {
+        "title": "Empat langkah, satu bukti",
+        "detail": "Jenuhkan $\\Gamma$ menjadi $\\Gamma'$ (Henkin), lengkapi menjadi $\\Gamma^*$ (Lindenbaum), bangun model term $\\mathfrak{M}(\\Gamma^*)$, dan bila ada $=$, faktorkan menjadi $\\mathfrak{M}/{\\approx}$. Lema Kebenaran menutup buktinya."
+      },
+      {
+        "title": "Dunia dari nama-nama",
+        "detail": "Model yang dibangun memakai term-term tertutup bahasa itu sendiri sebagai penghuni. Saksi-saksi Henkin menjamin setiap kalimat \"ada\" punya penghuni bernama."
+      },
+      {
+        "title": "Identitas lewat pengelompokan",
+        "detail": "Bila $\\Gamma^*$ memuat $t = t'$, term $t$ dan $t'$ dikelompokkan ke kelas $[t]_\\approx$ yang sama, sehingga kalimat identitas benar tepat ketika tercantum di $\\Gamma^*$."
+      },
+      {
+        "title": "Versi kedua",
+        "detail": "Bila $\\Gamma \\vDash \\varphi$, maka $\\Gamma \\vdash \\varphi$: $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak terpenuhkan, jadi tak konsisten, jadi $\\varphi$ terturunkan."
+      },
+      {
+        "title": "Peta aturan",
+        "detail": "Kamu bisa menelusuri aturan derivasi yang dipakai di setiap hasil antara: aturan penghubung, aturan kuantor lewat generalisasi kuat, aturan identitas, dan penalaran klasik di langkah terakhir."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Lakon Tanpa Naskah Lengkap",
+      "body": "Bayangkan kamu diminta mementaskan sebuah cerita, tetapi yang diberikan kepadamu hanya secarik kertas berisi lima kalimat. \"Setiap Pandawa ikut membuka hutan.\" \"Permadi seorang Pandawa.\" \"Permadi adalah Arjuna.\" \"Ada penghuni hutan yang tak mau pergi.\" \"Pengiring Arjuna adalah Semar.\" Tak ada daftar pemain, tak ada urutan adegan, bahkan penghuni hutan yang keras kepala itu tak punya nama.\nKamu membaca kertas itu berulang kali dan tidak menemukan dua kalimat yang saling membantah. Tetapi bisakah kamu yakin pentasnya ada? Barangkali pertentangannya tersembunyi di balik kata \"setiap\" dan \"ada\", dan baru muncul ketika separuh panggung sudah tersusun. Barangkali kalimat \"Permadi adalah Arjuna\" tak bisa dipenuhi kalau setiap nama punya pemeran sendiri.\nTopik ini menjawab pertanyaan itu untuk logika orde pertama, dengan sangat tegas. Bila sistem derivasi tak bisa menurunkan kemustahilan dari sekumpulan kalimat, maka ada sebuah dunia yang membuat semuanya benar. Lebih mengejutkan lagi, dunia itu bisa dibangun dari kalimat-kalimat itu sendiri: penghuninya adalah nama-nama di dalam bahasanya."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: versi pertama (konsisten maka punya model) ↔ versi kedua (mengikuti maka terturunkan)",
+      "initialTex": "\\Gamma \\nvdash \\bot \\;\\Longrightarrow\\; \\text{ada } \\mathfrak{M} \\text{ dengan } \\mathfrak{M} \\vDash \\Gamma \\qquad (\\text{saksinya: } \\mathfrak{M}(\\Gamma^*) \\text{ atau } \\mathfrak{M}/{\\approx})",
+      "swappedTex": "\\Gamma \\vDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Gedung di Kali Lio",
+        "title": "Balungan Lakon dari Panitia",
+        "analogy": "Di Jalan Kali Lio, beberapa langkah dari Pasar Senen dan Stasiun Pasar Senen, berdiri Gedung Wayang Orang Bharata. Setiap Sabtu malam gamelan berbunyi di sana, dan para pemain yang tinggal di kampung belakang gedung berganti rupa menjadi ksatria, raksasa, dan punakawan. Siang ini ruang rias masih sepi. Pak Wiryo, sutradara yang sudah empat puluh tahun memerankan Arjuna, membaca selembar kertas dari panitia: balungan lakon Babad Wanamarta untuk pentas ulang tahun gedung. Isinya hanya lima kalimat. Di sebelahnya duduk Sekar, cucunya, mahasiswi matematika yang tiap pagi naik KRL ke kampusnya di Depok dan tiap Sabtu malam masih menari di gedung ini. Di ambang pintu, Bang Jali, penata panggung asli Kwitang, melipat tangan. \"Lima kalimat, Pak,\" katanya. \"Belum tentu bisa jadi pentas.\"",
+        "explanation": "Bab ini, Teorema Kelengkapan untuk logika orde pertama, membuktikan salah satu hasil paling mendasar tentang logika: sistem derivasi orde pertama cukup kuat untuk menurunkan setiap kalimat yang benar-benar mengikuti.\nDi topik-topik sebelumnya kita sudah menyiapkan bahannya. Kita mengenal himpunan lengkap dan konsisten beserta sifat-sifatnya. Kita memperluas bahasa dengan konstanta baru dan membuat himpunan jenuh (Lema Henkin). Kita membuktikan Lema Lindenbaum. Kita membangun model term dan membuktikan Lema Kebenarannya. Kita menangani identitas dengan model faktor.\nTopik ini merangkai semuanya. Naskah membukanya dengan satu kalimat pendek: mari kita gabungkan hasil-hasil kita, dan kita sampai pada teorema kelengkapan.",
+        "formula": "\\Gamma \\text{ konsisten} \\;\\Longrightarrow\\; \\Gamma \\text{ terpenuhkan}",
+        "formulaCaption": "Teorema Kelengkapan, versi pertama: bila tak ada derivasi $\\bot$ dari $\\Gamma$, ada struktur yang membuat semua kalimat di $\\Gamma$ benar.",
+        "image": "/images/teorema-kelengkapan-orde-pertama/hero.webp",
+        "imageCaption": "Malam pentas di Gedung Wayang Orang Bharata: panggung berlampu emas, gamelan di depan, dan di atas kelir sebuah negeri terapung yang tumbuh dari hutan."
+      },
+      {
+        "id": "sec-dua-dunia",
+        "badge": "Gagasan · Dua Dunia yang Dipertemukan",
+        "title": "Buku Lakon dan Panggung",
+        "analogy": "Bang Jali menyimpan buku catatan panggung. Setiap kali tim menyimpulkan sesuatu dari balungan, ia menulis kesimpulan itu beserta alasannya, baris demi baris, menurut kebiasaan yang disepakati: dari \"setiap Pandawa ikut membuka hutan\" dan \"Permadi seorang Pandawa\" ia menulis \"Permadi ikut membuka hutan\". Pak Wiryo tak pernah membuka buku itu. Baginya hanya satu yang penting: adakah pentas yang membuat semua kalimat balungan benar. \"Buku itu urusan kertas,\" katanya. \"Pentas urusan badan.\"",
+        "explanation": "Teorema ini mempertemukan dua dunia yang selama beberapa bab kita pelajari terpisah.\nDunia pertama adalah dunia derivasi. Di sana ada $\\Gamma \\vdash \\varphi$ (ada derivasi $\\varphi$ dari $\\Gamma$) dan gagasan konsisten: $\\Gamma \\nvdash \\bot$. Di orde pertama, derivasi boleh memakai aturan untuk $\\forall$, $\\exists$, dan $=$.\nDunia kedua adalah dunia struktur. Di sana ada struktur $\\mathfrak{M}$ dengan domainnya, tafsiran nama, fungsi, dan predikat, ada keterpenuhan $\\mathfrak{M} \\vDash \\varphi$, ada konsekuensi semantik $\\Gamma \\vDash \\varphi$, dan ada gagasan terpenuhkan: ada struktur yang membuat semua kalimat di $\\Gamma$ benar.\nTeorema Kelengkapan berkata: bila di dunia derivasi $\\Gamma$ tidak runtuh, maka di dunia struktur $\\Gamma$ punya model.",
+        "formula": "\\underbrace{\\Gamma \\nvdash \\bot}_{\\text{derivasi}} \\;\\Longrightarrow\\; \\underbrace{\\exists \\mathfrak{M}\\; \\mathfrak{M} \\vDash \\Gamma}_{\\text{struktur}}",
+        "formulaCaption": "Konsisten adalah gagasan teori bukti; terpenuhkan adalah gagasan semantik. Teorema ini menjembatani keduanya."
+      },
+      {
+        "id": "sec-apa-baru",
+        "badge": "Gagasan · Apa yang Baru di Orde Pertama",
+        "title": "Bukan Lampu, melainkan Seluruh Negeri",
+        "analogy": "Sekar pernah membantu pentas yang jauh lebih sederhana: lakon yang hanya bertanya \"lampu ini menyala atau padam\". Untuk lakon seperti itu cukup membuat daftar ya dan tidak. Babad Wanamarta lain. Kalimat-kalimatnya berbicara tentang siapa saja: setiap Pandawa, ada penghuni hutan, pengiring dari Arjuna. \"Di sini aku tidak sekadar menyalakan lampu,\" kata Sekar. \"Aku harus membangun seluruh negeri: siapa saja penghuninya, siapa mengiringi siapa, dan siapa sebenarnya orang yang sama.\"",
+        "explanation": "Dalam logika proposisional, bukti kelengkapan cukup membangun sebuah valuasi: pembagian benar dan salah kepada variabel proposisi. Di orde pertama kita harus membangun sebuah struktur utuh, dan muncul tiga hambatan baru yang sudah diramalkan di rangka bukti bab ini.\nPertama, kuantor. Bila $\\exists x\\, \\varphi(x)$ ada di himpunan kita, model harus punya penghuni yang memenuhi $\\varphi$. Jawabannya: konstanta saksi dan himpunan jenuh.\nKedua, simbol fungsi. Kita butuh tafsiran fungsi yang pas. Jawabannya: pakai term-term tertutup itu sendiri sebagai penghuni, sehingga fungsi cukup \"menempelkan\" simbolnya.\nKetiga, identitas. Bila nilai setiap term adalah term itu sendiri, $t = t'$ hanya benar untuk term yang persis sama. Jawabannya: kelompokkan term-term yang dituntut sama.",
+        "formula": "\\text{proposisional: } \\mathfrak{v}(\\Gamma^*) \\qquad \\text{orde pertama: } \\mathfrak{M}(\\Gamma^*) \\text{ atau } \\mathfrak{M}/{\\approx}",
+        "formulaCaption": "Yang dibangun bukan lagi pembagian nilai kebenaran, melainkan struktur lengkap dengan domain, fungsi, dan relasi."
+      },
+      {
+        "id": "sec-ingat",
+        "badge": "Mengingat · Konsisten, Terpenuhkan, dan Arah Lain",
+        "title": "Yang Sudah Berdiri Pasti Tak Runtuh",
+        "analogy": "Bang Jali tidak pernah meragukan satu hal. \"Kalau pentasnya sudah jalan dan semua kalimat balungan benar di panggung,\" katanya, \"buku catatanku tak mungkin memuat baris 'ini mustahil'. Aturan menulisku hanya menyalin yang benar.\" Yang ia ragukan adalah arah sebaliknya: dari buku yang bersih ke pentas yang ada.",
+        "explanation": "Dari teorema kesehatan (soundness) kita sudah tahu satu arah. Aturan-aturan derivasi orde pertama menjaga kebenaran di setiap struktur. Maka bila $\\mathfrak{M} \\vDash \\Gamma$, setiap kalimat yang terturunkan dari $\\Gamma$ juga benar di $\\mathfrak{M}$, dan karena $\\bot$ tak pernah benar, $\\Gamma \\nvdash \\bot$. Jadi setiap himpunan yang terpenuhkan pasti konsisten.\nTeorema Kelengkapan adalah arah sebaliknya, dan jauh lebih sulit. Kita harus menciptakan sebuah struktur hanya dari kenyataan bahwa $\\bot$ tak terturunkan. Tidak ada struktur yang diberikan kepada kita; kita harus membangunnya dari bahan satu-satunya yang ada: kalimat-kalimat itu dan simbol-simbol bahasanya.",
+        "formula": "\\text{kesehatan: } \\Gamma \\text{ terpenuhkan} \\Rightarrow \\Gamma \\text{ konsisten} \\qquad \\text{kelengkapan: } \\Gamma \\text{ konsisten} \\Rightarrow \\Gamma \\text{ terpenuhkan}",
+        "formulaCaption": "Kesehatan menjamin aturan tak menurunkan terlalu banyak; kelengkapan menjamin aturan tak menurunkan terlalu sedikit."
+      },
+      {
+        "id": "sec-alat-henkin",
+        "badge": "Alat 1 · Lema Henkin",
+        "title": "Nama untuk Setiap \"Ada Seseorang\"",
+        "analogy": "Kalimat keempat balungan berbunyi \"ada penghuni hutan yang tak mau pergi\". Siapa dia? Balungan tidak menyebut namanya. Bu Darmi, perias dan penjaga lemari kostum, membuka laci berisi papan-papan nama kosong dari kayu jati. \"Pakai yang ini,\" katanya. Sekar menulis nama baru di satu papan, nama yang belum pernah dipakai siapa pun di gedung itu, lalu menulis di buku keputusannya: kalau memang ada penghuni hutan yang tak mau pergi, maka si pemilik papan baru inilah salah satunya.",
+        "explanation": "Langkah pertama bukti adalah Lema Henkin. Perluas bahasa $\\mathcal{L}$ dengan konstanta baru $d_0, d_1, d_2, \\dots$ yang jumlahnya terbilang tak hingga; sebut bahasa baru itu $\\mathcal{L}'$. Himpunan $\\Gamma$ tetap konsisten di $\\mathcal{L}'$.\nLalu daftarkan semua formula $\\varphi_0(x_0), \\varphi_1(x_1), \\dots$ dari $\\mathcal{L}'$ yang punya tepat satu variabel bebas. Untuk setiap $n$, pilih konstanta baru $c_n$ yang belum muncul di formula itu maupun di kalimat-kalimat saksi sebelumnya, dan tambahkan kalimat saksi\n$\\exists x_n\\, \\varphi_n(x_n) \\to \\varphi_n(c_n)$.\nNaskah membuktikan bahwa setiap tahap tetap konsisten, memakai teorema generalisasi kuat: karena $c_n$ benar-benar baru, apa pun yang bisa diturunkan tentang $c_n$ bisa diturunkan tentang semua $x$. Gabungan semua tahap adalah $\\Gamma'$ yang jenuh dan konsisten.",
+        "formula": "\\Gamma' = \\Gamma \\cup \\{\\exists x_n\\, \\varphi_n(x_n) \\to \\varphi_n(c_n) \\mid n \\in \\mathbb{N}\\}",
+        "formulaCaption": "Setiap kalimat \"ada\" mendapat saksi bernama; nama saksi selalu segar, sehingga tak ada pertentangan baru yang masuk.",
+        "image": "/images/teorema-kelengkapan-orde-pertama/section-saksi.webp",
+        "imageCaption": "Laci kostum Bu Darmi: deretan papan nama jati kosong, satu di antaranya baru saja diangkat dan diberi pita emas tipis."
+      },
+      {
+        "id": "sec-alat-lindenbaum",
+        "badge": "Alat 2 · Lema Lindenbaum",
+        "title": "Satu Pertanyaan, Satu Keputusan",
+        "analogy": "Balungan tidak menjawab banyak hal. Apakah Semar ikut membuka hutan? Apakah si penghuni hutan pernah bertemu Arjuna? Apakah pengiring Semar adalah Semar sendiri? Sekar menulis daftar pertanyaan yang tak berujung dan menjawabnya satu per satu. Untuk setiap pertanyaan ia bertanya dulu: kalau kujawab ya, apakah buku keputusan ini menjadi bertentangan? Bila tidak, ia menulis ya. Bila ya, ia menulis tidak.",
+        "explanation": "Langkah kedua adalah Lema Lindenbaum, kali ini dijalankan di bahasa yang sudah diperluas $\\mathcal{L}'$. Daftarkan semua kalimat $\\psi_0, \\psi_1, \\dots$ dari $\\mathcal{L}'$. Mulai dari $\\Gamma_0 = \\Gamma'$. Pada tahap ke-$n$, tambahkan $\\psi_n$ bila hasilnya tetap konsisten; bila tidak, tambahkan $\\lnot\\psi_n$.\nSetiap tahap konsisten: bila $\\Gamma_n \\cup \\{\\psi_n\\}$ dan $\\Gamma_n \\cup \\{\\lnot\\psi_n\\}$ dua-duanya tak konsisten, $\\Gamma_n$ sendiri tak konsisten. Gabungannya $\\Gamma^*$ konsisten, karena setiap derivasi hanya memakai berhingga banyak kalimat, dan semuanya sudah ada di satu tahap tertentu. $\\Gamma^*$ lengkap, karena setiap kalimat mendapat giliran.",
+        "formula": "\\Gamma_{n+1} = \\begin{cases} \\Gamma_n \\cup \\{\\psi_n\\} & \\text{bila konsisten} \\\\ \\Gamma_n \\cup \\{\\lnot\\psi_n\\} & \\text{bila tidak} \\end{cases} \\qquad \\Gamma^* = \\bigcup_n \\Gamma_n",
+        "formulaCaption": "Lindenbaum memutuskan setiap kalimat $\\mathcal{L}'$ tanpa pernah meruntuhkan konsistensi."
+      },
+      {
+        "id": "sec-jenuh-tetap",
+        "badge": "Langkah Penting · Urutan Itu Disengaja",
+        "title": "Papan Nama Tak Pernah Dicopot",
+        "analogy": "Bang Jali bertanya, \"Kenapa papan-papan nama itu dipasang dulu, baru kemudian kau jawab pertanyaan-pertanyaanmu? Kenapa tidak dibalik?\" Sekar menunjuk papan peran di dinding. \"Karena menjawab pertanyaan tak pernah mencopot papan. Papan yang sudah terpasang tetap di sana. Tetapi kalau aku menjawab dulu, lalu memasang papan baru, pertanyaan tentang papan-papan baru itu belum pernah dijawab.\"",
+        "explanation": "Naskah menyebut langkah ini secara eksplisit di dalam bukti: karena $\\Gamma' \\subseteq \\Gamma^*$, untuk setiap formula $\\varphi(x)$ himpunan $\\Gamma^*$ memuat kalimat berbentuk $\\exists x\\, \\varphi(x) \\to \\varphi(c)$, sehingga $\\Gamma^*$ jenuh.\nAlasannya sederhana. Kejenuhan hanya menuntut agar kalimat-kalimat tertentu ada di dalam himpunan, dan Lindenbaum hanya menambah, tak pernah membuang.\nUrutannya penting karena dua hal. Lindenbaum harus dijalankan di $\\mathcal{L}'$, supaya kalimat-kalimat yang memuat konstanta saksi juga diputuskan. Dan kejenuhan harus sudah ada sebelum kita melengkapi, supaya setiap kalimat \"ada\" di $\\Gamma^*$ punya saksi di antara konstanta $\\mathcal{L}'$.",
+        "formula": "\\Gamma \\subseteq \\Gamma' \\subseteq \\Gamma^* \\quad\\Longrightarrow\\quad \\Gamma^* \\text{ konsisten, lengkap, dan jenuh}",
+        "formulaCaption": "Tiga sifat yang dibutuhkan model term sekaligus dimiliki $\\Gamma^*$."
+      },
+      {
+        "id": "sec-alat-model",
+        "badge": "Alat 3 · Model Term",
+        "title": "Para Pemainnya Adalah Papan-Papan Nama",
+        "analogy": "Malam itu Sekar mengusulkan sesuatu yang membuat Bang Jali tertawa. \"Kita tidak perlu memilih pemain dulu. Biar papan-papan nama itu sendiri yang menjadi pemain. Papan 'Arjuna' memerankan Arjuna. Papan 'pengiring dari Arjuna' memerankan pengiring dari Arjuna. Papan 'pengiring dari pengiring dari Arjuna' memerankan, ya, pengiring dari pengiring dari Arjuna.\" Lik Parno, pemeran Petruk, menyahut dari kursi rias: \"Panggungnya bisa tak ada ujungnya, Nduk.\" \"Memang,\" jawab Sekar. \"Di atas kertas, itu tidak masalah.\"",
+        "explanation": "Langkah ketiga adalah membangun model term $\\mathfrak{M}(\\Gamma^*)$:\n1. Domainnya himpunan semua term tertutup dari $\\mathcal{L}'$. Ia tak kosong, karena $\\mathcal{L}'$ punya tak hingga banyak konstanta $d_i$.\n2. Setiap konstanta $c$ ditafsirkan sebagai dirinya sendiri: $c^{\\mathfrak{M}(\\Gamma^*)} = c$.\n3. Setiap simbol fungsi $f$ ditafsirkan sebagai fungsi yang membawa term $t_1, \\dots, t_n$ ke term $f(t_1, \\dots, t_n)$.\n4. Setiap predikat $R$ berlaku pada $\\langle t_1, \\dots, t_n \\rangle$ tepat ketika $R(t_1, \\dots, t_n) \\in \\Gamma^*$.\nDengan induksi pada term, nilai setiap term tertutup di model ini adalah term itu sendiri: $t^{\\mathfrak{M}(\\Gamma^*)} = t$. Akibatnya, model ini tertutupi: setiap penghuninya adalah nilai sebuah term tertutup.",
+        "formula": "f^{\\mathfrak{M}(\\Gamma^*)}(t_1, \\dots, t_n) = f(t_1, \\dots, t_n), \\qquad t^{\\mathfrak{M}(\\Gamma^*)} = t",
+        "formulaCaption": "Di model term, setiap nama memerankan dirinya sendiri.",
+        "image": "/images/teorema-kelengkapan-orde-pertama/section-papan.webp",
+        "imageCaption": "Papan peran di dinding ruang rias: barisan papan nama jati yang tergantung berantai, makin jauh makin kecil sampai menjadi siluet tinta."
+      },
+      {
+        "id": "sec-alat-kebenaran",
+        "badge": "Alat 4 · Lema Kebenaran",
+        "title": "Yang Tertulis Terjadi, yang Terjadi Tertulis",
+        "analogy": "Bang Jali menguji Sekar. \"Kalimat 'ada penghuni hutan yang tak mau pergi' itu. Di pentas dari papan-papanmu, siapa yang tak mau pergi?\" Sekar menunjuk papan kayu baru dari laci Bu Darmi. \"Dia. Bukunya berkata: kalau ada yang tak mau pergi, maka dialah orangnya. Dan karena kalimat 'ada'-nya tertulis di buku, buku itu juga memuat bahwa dia penghuni hutan dan tak mau pergi.\"",
+        "explanation": "Lema Kebenaran berkata: untuk setiap kalimat $\\varphi$ yang tak memuat $=$, $\\mathfrak{M}(\\Gamma^*) \\vDash \\varphi$ bila dan hanya bila $\\varphi \\in \\Gamma^*$. Buktinya induksi pada $\\varphi$.\nKasus atom berlaku menurut pembangunan model. Kasus $\\lnot$, $\\land$, $\\lor$, $\\to$ memakai sifat himpunan lengkap dan konsisten, persis seperti di logika proposisional.\nKasus kuantor adalah bagian yang baru. Karena model term tertutupi, $\\mathfrak{M}(\\Gamma^*) \\vDash \\exists x\\, \\psi(x)$ bila dan hanya bila $\\mathfrak{M}(\\Gamma^*) \\vDash \\psi(t)$ untuk suatu term tertutup $t$. Menurut hipotesis induksi, itu berarti $\\psi(t) \\in \\Gamma^*$ untuk suatu $t$. Karena $\\Gamma^*$ jenuh, lengkap, dan konsisten, itu setara dengan $\\exists x\\, \\psi(x) \\in \\Gamma^*$. Kuantor $\\forall$ ditangani serupa.",
+        "formula": "\\mathfrak{M}(\\Gamma^*) \\vDash \\exists x\\, \\psi(x) \\iff \\psi(t) \\in \\Gamma^* \\text{ untuk suatu } t \\iff \\exists x\\, \\psi(x) \\in \\Gamma^*",
+        "formulaCaption": "Kejenuhan menjembatani kalimat \"ada\" dengan contoh-contohnya; ketertutupan menjembatani contoh-contoh itu dengan domain."
+      },
+      {
+        "id": "sec-alat-identitas",
+        "badge": "Alat 5 · Model Faktor",
+        "title": "Dua Papan, Satu Gantungan",
+        "analogy": "Masalahnya muncul di kalimat ketiga: \"Permadi adalah Arjuna.\" Di pentas dari papan-papan, papan \"Permadi\" dan papan \"Arjuna\" dua benda berbeda, jadi kalimat itu salah. Pak Wiryo tersenyum. \"Di wayang, satu ksatria memang punya banyak nama. Permadi, Janaka, Parta, Dananjaya. Semuanya aku.\" Sekar mengambil gulungan benang merah dari meja rias dan mengikat papan \"Permadi\" dan papan \"Arjuna\" ke satu gantungan. Lalu papan \"pengiring dari Arjuna\" diikat ke gantungan Semar.",
+        "explanation": "Bila $\\Gamma$ memuat $=$, model term tidak cukup: di sana $t = t'$ benar hanya bila $t$ dan $t'$ term yang persis sama. Solusinya adalah faktorisasi.\nDefinisikan $t \\approx t'$ bila $t = t' \\in \\Gamma^*$. Dengan aturan-aturan identitas, relasi ini refleksif, simetris, transitif, dan menghormati fungsi serta predikat: bila $t \\approx t'$, maka mengganti $t$ dengan $t'$ di dalam $f(\\dots)$ atau $R(\\dots)$ tak mengubah apa-apa.\nModel faktor $\\mathfrak{M}/{\\approx}$ memakai kelas-kelas $[t]_\\approx$ sebagai penghuni. Fungsi dan predikat didefinisikan lewat wakil kelasnya, dan sifat tadi menjamin definisinya tak bergantung pada wakil yang dipilih. Lema Kebenaran untuk model ini berlaku bagi semua kalimat, termasuk yang memuat $=$.",
+        "formula": "\\mathfrak{M}/{\\approx} \\vDash t = t' \\iff [t]_\\approx = [t']_\\approx \\iff t \\approx t' \\iff t = t' \\in \\Gamma^*",
+        "formulaCaption": "Kelas ekuivalen adalah gantungan; semua papan nama di satu gantungan diperankan oleh satu penghuni.",
+        "image": "/images/teorema-kelengkapan-orde-pertama/section-ikat.webp",
+        "imageCaption": "Dua papan nama jati diikat benang merah ke satu gantungan kayu, di samping sampur dan irah-irahan ksatria."
+      },
+      {
+        "id": "sec-teorema",
+        "badge": "Teorema · Kelengkapan",
+        "title": "Balungan yang Runtut Pasti Berwujud",
+        "analogy": "Di papan tulis kecil di ruang rias, di bawah jadwal pentas bulan ini, Sekar menulis satu kalimat dengan kapur: \"Kalau balungannya runtut, pasti ada pentasnya.\" Lalu ia menambahkan satu kata dalam kurung: \"terbukti\". Pak Wiryo membacanya dua kali dan menepuk bahu cucunya.",
+        "explanation": "Sekarang kita bisa menyatakan teorema utama bagian ini.\nTeorema Kelengkapan. Misalkan $\\Gamma$ himpunan kalimat. Bila $\\Gamma$ konsisten, maka $\\Gamma$ terpenuhkan.\nPerhatikan apa yang dikatakan dan apa yang tidak. Teorema ini tidak berkata bahwa $\\Gamma$ benar di dunia yang kita bayangkan, dan tidak berkata modelnya tunggal. Ia hanya berkata: ada sedikitnya satu struktur yang membuat setiap kalimat $\\Gamma$ benar. Untuk membuktikannya cukup menunjukkan satu saksi, dan bukti kita menunjukkannya dengan sangat konkret: model term $\\mathfrak{M}(\\Gamma^*)$, atau model faktor $\\mathfrak{M}/{\\approx}$ bila ada identitas.",
+        "formula": "\\Gamma \\nvdash \\bot \\;\\Longrightarrow\\; \\exists \\mathfrak{M}\\; (\\mathfrak{M} \\vDash \\Gamma)",
+        "formulaCaption": "Rumusan ini disebut juga hasil keberadaan model: konsistensi menjamin adanya model."
+      },
+      {
+        "id": "sec-bukti",
+        "badge": "Bukti · Empat Langkah",
+        "title": "Beri Nama, Putuskan, Pentaskan, Ikat",
+        "analogy": "Sekar membagi papan tulis menjadi empat kolom. Kolom pertama: beri nama setiap \"ada seseorang\". Kolom kedua: putuskan setiap pertanyaan tanpa membuat buku bertentangan. Kolom ketiga: jadikan papan-papan nama sebagai pemain. Kolom keempat: ikat papan-papan yang menurut buku adalah orang yang sama. Di bawahnya ia menulis: balungan ada di buku, buku terjadi di pentas, jadi balungan terjadi di pentas.",
+        "explanation": "Misalkan $\\Gamma$ konsisten.\nLangkah 1. Menurut Lema Henkin, ada $\\Gamma' \\supseteq \\Gamma$ yang jenuh dan konsisten.\nLangkah 2. Menurut Lema Lindenbaum, ada $\\Gamma^* \\supseteq \\Gamma'$ yang konsisten dan lengkap. Karena $\\Gamma' \\subseteq \\Gamma^*$, untuk setiap formula $\\varphi(x)$ himpunan $\\Gamma^*$ memuat kalimat berbentuk $\\exists x\\, \\varphi(x) \\to \\varphi(c)$, jadi $\\Gamma^*$ jenuh.\nLangkah 3. Bila $\\Gamma$ tak memuat $=$, Lema Kebenaran memberi $\\mathfrak{M}(\\Gamma^*) \\vDash \\varphi$ bila dan hanya bila $\\varphi \\in \\Gamma^*$. Khususnya, untuk semua $\\varphi \\in \\Gamma$, $\\mathfrak{M}(\\Gamma^*) \\vDash \\varphi$, jadi $\\Gamma$ terpenuhkan.\nLangkah 4. Bila $\\Gamma$ memuat $=$, Lema Kebenaran untuk model faktor memberi $\\mathfrak{M}/{\\approx} \\vDash \\varphi$ bila dan hanya bila $\\varphi \\in \\Gamma^*$, untuk semua kalimat $\\varphi$. Khususnya $\\mathfrak{M}/{\\approx} \\vDash \\varphi$ untuk semua $\\varphi \\in \\Gamma$, jadi $\\Gamma$ terpenuhkan.",
+        "formula": "\\Gamma \\xrightarrow{\\text{Henkin}} \\Gamma' \\xrightarrow{\\text{Lindenbaum}} \\Gamma^* \\xrightarrow{\\text{Lema Kebenaran}} \\mathfrak{M}(\\Gamma^*) \\vDash \\Gamma \\;\\text{ atau }\\; \\mathfrak{M}/{\\approx} \\vDash \\Gamma",
+        "formulaCaption": "Kerja beratnya sudah selesai di topik-topik sebelumnya; di sini tinggal merangkainya dengan urutan yang benar."
+      },
+      {
+        "id": "sec-contoh",
+        "badge": "Contoh · Balungan Wanamarta",
+        "title": "Lima Kalimat Menjadi Sebuah Negeri",
+        "analogy": "Sekar menjalankan keempat langkah pada balungan panitia, keras-keras, sementara Bang Jali mencatat. Ia memakai huruf pendek: $P$ untuk \"Pandawa\", $B$ untuk \"ikut membuka hutan\", $H$ untuk \"penghuni hutan\", $G$ untuk \"pergi dari hutan\", dan $k$ untuk \"pengiring dari\".",
+        "explanation": "Balungannya: $\\forall x\\,(P(x) \\to B(x))$, $P(\\mathit{permadi})$, $\\mathit{permadi} = \\mathit{arjuna}$, $\\exists x\\,(H(x) \\land \\lnot G(x))$, $k(\\mathit{arjuna}) = \\mathit{semar}$.\nHenkin: untuk formula $H(x) \\land \\lnot G(x)$ ditambahkan kalimat saksi $\\exists x\\,(H(x) \\land \\lnot G(x)) \\to (H(d_0) \\land \\lnot G(d_0))$, dengan $d_0$ konstanta baru. Hal serupa terjadi untuk setiap formula lain.\nLindenbaum: setiap kalimat diputuskan. Yang terturunkan dari $\\Gamma'$ pasti masuk, misalnya $B(\\mathit{permadi})$, $H(d_0) \\land \\lnot G(d_0)$, dan $\\mathit{arjuna} = \\mathit{permadi}$. Yang tak ditentukan, misalnya $B(\\mathit{semar})$, diputuskan menurut giliran.\nModel term: domainnya $\\mathit{permadi}$, $\\mathit{arjuna}$, $\\mathit{semar}$, $d_0, d_1, \\dots$, $k(\\mathit{arjuna})$, $k(k(\\mathit{arjuna}))$, dan seterusnya.\nFaktor: $\\mathit{permadi} \\approx \\mathit{arjuna}$ dan $k(\\mathit{arjuna}) \\approx \\mathit{semar}$, dan karena $\\approx$ menghormati fungsi, juga $k(\\mathit{permadi}) \\approx \\mathit{semar}$. Di $\\mathfrak{M}/{\\approx}$ kelima kalimat balungan benar.",
+        "formula": "[\\mathit{permadi}]_\\approx = [\\mathit{arjuna}]_\\approx, \\qquad [k(\\mathit{arjuna})]_\\approx = [k(\\mathit{permadi})]_\\approx = [\\mathit{semar}]_\\approx",
+        "formulaCaption": "Pengelompokan membuat dua kalimat identitas di balungan benar, tanpa merusak kalimat lain."
+      },
+      {
+        "id": "sec-tak-hingga",
+        "badge": "Jebakan Umum · Model yang Dibangun Bukan Pentas Asli",
+        "title": "Panggung yang Tak Berujung",
+        "analogy": "Bang Jali akhirnya menemukan celah yang ia cari. \"Pentasmu itu,\" katanya, \"punya penghuni tak berujung: pengiring dari pengiring dari pengiring, dan papan-papan kosong $d_0, d_1$, entah sampai mana. Gedung kita cuma muat empat puluh pemain.\" Sekar mengangguk. \"Betul. Teorema ini tidak menjanjikan pentas yang muat di gedung kita. Ia menjanjikan ada pentas. Pentas Kakek Sabtu nanti adalah pentas lain, dan itu juga sah.\"",
+        "explanation": "Ada tiga hal yang sering disalahpahami.\nPertama, model yang dibangun bukan satu-satunya model. Ia hanya saksi bahwa model ada. $\\Gamma$ yang sama bisa punya banyak model lain, termasuk yang jauh lebih kecil.\nKedua, model term selalu terbilang dan tak berhingga, karena term tertutup $\\mathcal{L}'$ bisa didaftar dan konstanta $d_i$ saja sudah tak hingga banyaknya. Model faktor bisa berhingga, karena kelas-kelas $[t]_\\approx$ bisa saja hanya berhingga banyaknya. Naskah memberi contoh: $\\forall x\\, \\forall y\\,(x = y)$ konsisten, tetapi hanya dipenuhi struktur yang domainnya tepat satu anggota.\nKetiga, model itu tidak harus \"dunia yang dimaksud\". Bila $\\Gamma$ berisi aksioma tentang bilangan, model yang dibangun berisi kelas-kelas term, bukan bilangan. Teorema ini menjamin keberadaan, bukan kesetiaan pada maksud penulis.",
+        "formula": "\\forall x\\, \\forall y\\;(x = y) \\text{ konsisten}, \\quad \\text{modelnya: } |\\mathfrak{M}| \\text{ beranggota tepat satu}",
+        "formulaCaption": "Model faktor bisa berhingga; model term tidak pernah berhingga."
+      },
+      {
+        "id": "sec-versi-kedua",
+        "badge": "Akibat · Versi Kedua",
+        "title": "Yang Pasti Terjadi Pasti Bisa Ditulis",
+        "analogy": "Bang Jali mengajukan pertanyaan terakhirnya. \"Baiklah, pentasnya ada. Tapi buku catatanku tetap penting, kan? Bagaimana kalau ada hal yang terjadi di setiap pentas yang setia pada balungan, tetapi tak bisa kutulis alasannya di buku?\" Sekar menggeleng. \"Itu yang akan kubuktikan sekarang: hal seperti itu tidak ada.\"",
+        "explanation": "Teorema Kelengkapan punya rumusan kedua yang lebih sering dikutip.\nAkibat (Teorema Kelengkapan, Versi Kedua). Untuk semua $\\Gamma$ dan kalimat $\\varphi$: bila $\\Gamma \\vDash \\varphi$, maka $\\Gamma \\vdash \\varphi$.\nInilah alasan nama \"kelengkapan\". Sistem derivasi orde pertama lengkap: setiap kalimat yang benar di semua model $\\Gamma$ bisa diturunkan dari $\\Gamma$. Digabung dengan kesehatan, kita mendapat $\\Gamma \\vdash \\varphi$ bila dan hanya bila $\\Gamma \\vDash \\varphi$. Dua relasi yang didefinisikan dengan cara yang sama sekali berbeda, yang satu lewat derivasi berhingga dan yang lain lewat semua struktur yang mungkin, ternyata sama persis.",
+        "formula": "\\Gamma \\vDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Sistem derivasi orde pertama tidak kekurangan aturan.",
+        "image": "/images/teorema-kelengkapan-orde-pertama/cerpen-intermezzo-2.webp",
+        "imageCaption": "Bang Jali dan buku catatan panggungnya di bangku kayu di depan ruang rias, sementara di dalam Sekar menulis di papan tulis kecil."
+      },
+      {
+        "id": "sec-bukti-kedua",
+        "badge": "Bukti · Versi Kedua",
+        "title": "Huruf Lain supaya Tak Tertukar",
+        "analogy": "Sebelum menulis bukti kedua, Sekar menghapus huruf $\\Gamma$ dari teorema pertama dan menggantinya dengan $\\Delta$. Bang Jali heran. \"Kenapa diganti? Artinya kan sama.\" \"Justru karena sama,\" jawab Sekar. \"Sebentar lagi aku akan memakai teorema itu untuk himpunan yang bukan $\\Gamma$. Kalau hurufnya sama, kita bisa tertukar.\"",
+        "explanation": "Naskah memulai dengan catatan kecil: $\\Gamma$ di teorema dan di akibatnya sama-sama berlaku untuk semua himpunan. Maka teorema dinyatakan ulang dengan huruf lain: untuk setiap himpunan kalimat $\\Delta$, bila $\\Delta$ konsisten, maka $\\Delta$ terpenuhkan. Kontraposisinya: bila $\\Delta$ tak terpenuhkan, maka $\\Delta$ tak konsisten.\nSekarang misalkan $\\Gamma \\vDash \\varphi$.\n1. Menurut proposisi di bab semantik, $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak terpenuhkan.\n2. Ambil $\\Delta = \\Gamma \\cup \\{\\lnot\\varphi\\}$. Menurut kontraposisi teorema, $\\Delta$ tak konsisten.\n3. Menurut proposisi di bab sistem derivasi, bila $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, maka $\\Gamma \\vdash \\varphi$.\nProposisi di langkah 3 terbukti di setiap sistem: aksiomatik, kalkulus sekuen, deduksi alami, dan tablo.",
+        "formula": "\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak terpenuhkan} \\Rightarrow \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten} \\Rightarrow \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Teorema pertama dipakai bukan untuk $\\Gamma$, melainkan untuk $\\Gamma \\cup \\{\\lnot\\varphi\\}$."
+      },
+      {
+        "id": "sec-contoh-kedua",
+        "badge": "Contoh · Arjuna Membuka Hutan",
+        "title": "Ketika Derivasinya Bisa Kita Tulis",
+        "analogy": "Untuk menenangkan Bang Jali, Sekar mengambil contoh yang derivasinya bisa ditulis di buku catatan panggung. \"Di setiap pentas yang setia pada balungan, Arjuna ikut membuka hutan. Teorema berkata pasti ada derivasinya. Mari kita cari.\"",
+        "explanation": "Ambil $\\Gamma$ balungan Wanamarta dan $\\varphi = B(\\mathit{arjuna})$. Memang $\\Gamma \\vDash B(\\mathit{arjuna})$: di setiap model, nilai $\\mathit{permadi}$ dan $\\mathit{arjuna}$ sama, nilai itu memenuhi $P$, jadi juga memenuhi $B$.\nVersi kedua menjamin $\\Gamma \\vdash B(\\mathit{arjuna})$. Di deduksi alami derivasinya pendek:\n1. Dari $P(\\mathit{permadi})$ dan $\\mathit{permadi} = \\mathit{arjuna}$, aturan $=\\mathrm{Elim}$ memberi $P(\\mathit{arjuna})$.\n2. Dari $\\forall x\\,(P(x) \\to B(x))$, $\\forall\\mathrm{Elim}$ memberi $P(\\mathit{arjuna}) \\to B(\\mathit{arjuna})$.\n3. Aturan $\\to\\mathrm{Elim}$ memberi $B(\\mathit{arjuna})$.\nBukti kelengkapan tidak menghasilkan derivasi ini. Ia hanya menjamin derivasinya ada. Untuk contoh sependek ini kita bisa menemukannya sendiri; untuk kalimat yang panjang, kepastian itu yang berharga.",
+        "formula": "\\dfrac{\\dfrac{P(\\mathit{permadi}) \\quad \\mathit{permadi} = \\mathit{arjuna}}{P(\\mathit{arjuna})}{=}\\mathrm{Elim} \\qquad \\dfrac{\\forall x\\,(P(x) \\to B(x))}{P(\\mathit{arjuna}) \\to B(\\mathit{arjuna})}{\\forall}\\mathrm{Elim}}{B(\\mathit{arjuna})}{\\to}\\mathrm{Elim}",
+        "formulaCaption": "Tiga aturan: $=\\mathrm{Elim}$, $\\forall\\mathrm{Elim}$, dan $\\to\\mathrm{Elim}$."
+      },
+      {
+        "id": "sec-setara",
+        "badge": "Latihan · Dua Rumusan Setara",
+        "title": "Dari Versi Kedua Kembali ke Versi Pertama",
+        "analogy": "Bang Jali, yang kini mulai menikmati permainan ini, membalik pertanyaannya. \"Kalau aku hanya percaya semboyan kedua, bahwa yang pasti terjadi pasti bisa ditulis, apakah semboyan Pak Wiryo ikut terbukti?\"",
+        "explanation": "Soal pertama naskah meminta kita memakai versi kedua untuk membuktikan versi pertama, sehingga keduanya setara.\nMisalkan $\\Gamma$ konsisten, dan andaikan $\\Gamma$ tak terpenuhkan. Maka $\\Gamma \\vDash \\bot$: syarat \"setiap struktur yang memenuhi $\\Gamma$ juga memenuhi $\\bot$\" berlaku begitu saja, karena tak ada struktur yang memenuhi $\\Gamma$. Menurut versi kedua, $\\Gamma \\vdash \\bot$, jadi $\\Gamma$ tak konsisten. Ini bertentangan dengan andaian. Maka $\\Gamma$ terpenuhkan.\nPerhatikan bahwa $\\bot$ adalah kalimat, jadi versi kedua memang boleh dipakai di sini. Arah sebaliknya, dari versi pertama ke versi kedua, sudah ditunjukkan naskah.",
+        "formula": "\\Gamma \\text{ tak terpenuhkan} \\;\\Rightarrow\\; \\Gamma \\vDash \\bot \\;\\Rightarrow\\; \\Gamma \\vdash \\bot",
+        "formulaCaption": "Himpunan yang tak punya model mengakibatkan apa saja secara semantik, termasuk $\\bot$."
+      },
+      {
+        "id": "sec-aturan",
+        "badge": "Latihan · Peta Aturan",
+        "title": "Perkakas Mana yang Benar-Benar Dipakai",
+        "analogy": "Bang Jali membalik poster pentas lama dan menggambar peta di baliknya. Di kiri ia menulis perkakas panggungnya satu per satu; di kanan, adegan-adegan; di antaranya, panah dari setiap perkakas ke adegan yang memakainya. \"Kalau ada perkakas yang tak punya panah,\" katanya, \"buat apa disimpan di gudang?\"",
+        "explanation": "Soal kedua naskah: agar sistem derivasi lengkap, aturannya harus cukup kuat untuk membuktikan bahwa setiap himpunan yang tak terpenuhkan tak konsisten. Aturan mana yang diperlukan, dan adakah yang tak terpakai?\nKerangka jawabannya mengikuti rantai bukti:\n1. Sifat himpunan lengkap dan konsisten (dipakai Lema Kebenaran): aturan untuk $\\lnot$, $\\land$, $\\lor$, $\\to$.\n2. Lema Henkin: teorema generalisasi kuat, yang bergantung pada aturan $\\forall\\mathrm{Intro}$ (atau padanannya) dengan syarat variabel eigen.\n3. Sifat himpunan jenuh: $\\exists\\mathrm{Intro}$, dan pemakaian $\\to$ pada kalimat saksi.\n4. Lindenbaum: \"bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, $\\Gamma$ tak konsisten\", serta kenyataan bahwa derivasi berhingga.\n5. Model faktor: aturan identitas (refleksivitas dan substitusi).\n6. Versi kedua: penalaran klasik, misalnya $\\bot_C$ di deduksi alami.\nJawaban lengkapnya bergantung pada sistem yang kamu pakai; contohnya ada di bagian naskah asli.",
+        "formula": "\\{\\text{aturan penghubung}, \\; \\forall\\mathrm{Intro}, \\; \\exists\\mathrm{Intro}, \\; {=}\\mathrm{Intro}, \\; {=}\\mathrm{Elim}, \\; \\bot_C, \\dots\\} \\;\\longrightarrow\\; \\text{kelengkapan}",
+        "formulaCaption": "Menelusuri ketergantungan menunjukkan mengapa setiap aturan perlu ada, dan di mana ia dipakai diam-diam."
+      },
+      {
+        "id": "sec-bukan-resep",
+        "badge": "Pengayaan · Bukan Resep Mekanis",
+        "title": "Teorema yang Tak Bisa Dijalankan Mesin",
+        "analogy": "Seorang teman kampus Sekar mendengar ceritanya dan langsung bertanya, \"Kalau begitu, bisa dong dibuat program yang membangun pentas dari balungan apa saja?\" Sekar berpikir lama. \"Langkah kedua butuh menimbang apakah buku tetap runtut kalau satu kalimat ditambahkan. Untuk logika orde pertama, tak ada mesin yang selalu bisa menjawab pertanyaan itu.\"",
+        "explanation": "Catatan pengayaan, di luar isi naskah bagian ini. Bukti Teorema Kelengkapan adalah bukti keberadaan. Langkah Lindenbaum menyuruh kita menambahkan $\\psi_n$ \"bila hasilnya konsisten\", tetapi tidak berkata bagaimana memeriksanya. Di logika proposisional, konsistensi himpunan berhingga bisa diperiksa dengan tabel kebenaran. Di logika orde pertama, hasil Church dan Turing tahun 1936 menunjukkan bahwa tak ada prosedur mekanis yang selalu bisa memutuskan apakah sebuah kalimat valid, sehingga juga tak ada prosedur yang selalu bisa memutuskan konsistensi.\nJadi teorema ini tidak memberi resep untuk menemukan derivasi atau membangun model secara otomatis. Yang ia berikan adalah kepastian: derivasinya ada, modelnya ada. Hal ini dibahas lebih jauh di bagian Komputabilitas.",
+        "formula": "\\text{ada derivasi} \\;\\neq\\; \\text{ada cara mekanis untuk selalu menemukannya}",
+        "formulaCaption": "Pengayaan: kelengkapan menjamin keberadaan, bukan algoritma."
+      },
+      {
+        "id": "sec-hilbert",
+        "badge": "Sejarah · Hilbert, Frege, Gödel, dan Henkin",
+        "title": "Dua Sahabat di Bangku Kayu",
+        "analogy": "Pak Wiryo dan Bang Jali sudah dua puluh tahun berdebat di bangku kayu di depan ruang rias. Yang satu percaya lakon yang runtut pasti berwujud; yang lain percaya bahwa tidak menemukan pertentangan belum berarti apa-apa. Mereka tidak tahu bahwa lebih dari seabad lalu dua orang besar berdebat dengan cara yang sama lewat surat.",
+        "explanation": "Pengantar bab ini mengutip surat David Hilbert kepada Gottlob Frege. Hilbert menulis bahwa bila aksioma-aksioma yang diberikan secara bebas tidak saling bertentangan beserta semua akibatnya, maka aksioma itu benar dan benda-benda yang didefinisikannya ada; baginya itulah ukuran kebenaran dan keberadaan. Frege menolak keras.\nTeorema Kelengkapan menunjukkan Hilbert benar setidaknya dalam satu arti: bila aksiomanya konsisten, ada sebuah struktur yang membuat semuanya benar.\nCatatan pengayaan sejarah: pertanyaan kelengkapan logika orde pertama diajukan oleh Hilbert dan Ackermann dalam buku mereka tahun 1928. Kurt Gödel menjawabnya dalam disertasinya tahun 1929. Bukti yang dipakai naskah ini, dengan konstanta saksi dan model term, berasal dari Leon Henkin, yang menerbitkannya tahun 1949.",
+        "formula": "\\text{Hilbert–Ackermann } 1928 \\;\\to\\; \\text{Gödel } 1929 \\;\\to\\; \\text{Henkin } 1949",
+        "formulaCaption": "Pengayaan sejarah: dari pertanyaan, ke bukti pertama, ke bukti yang kita pelajari."
+      },
+      {
+        "id": "sec-berikutnya",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Dari Lima Kalimat ke Balungan Tak Berujung",
+        "analogy": "Setelah pentas ulang tahun, panitia mengirim kabar baru: mereka ingin seri pentas yang tak pernah selesai, setiap bulan satu kalimat balungan baru ditambahkan. Bang Jali menggaruk kepala. \"Setiap potongan bisa dipentaskan. Tapi semuanya sekaligus?\" Sekar tersenyum. \"Itu topik berikutnya.\"",
+        "explanation": "Teorema Kelengkapan membuka jalan ke dua hasil besar yang dibahas di topik-topik berikutnya bab ini.\nTeorema Kekompakan: bila setiap bagian berhingga dari $\\Gamma$ terpenuhkan, maka $\\Gamma$ terpenuhkan. Ia lahir dari kelengkapan dan kenyataan bahwa setiap derivasi hanya memakai berhingga banyak kalimat. Ia juga bisa dibuktikan langsung dengan konstruksi model yang sama.\nTeorema Löwenheim–Skolem: setiap himpunan kalimat yang terpenuhkan punya model yang berhingga atau terbilang tak hingga. Bukti kita sudah memperlihatkannya: model term terbilang tak hingga, dan model faktor paling banyak terbilang tak hingga.\nKeduanya menunjukkan batas daya ungkap logika orde pertama, dan keduanya lahir dari pentas yang dibangun dari nama-nama.",
+        "formula": "\\text{kelengkapan} \\;\\Longrightarrow\\; \\text{kekompakan}, \\;\\; \\text{Löwenheim–Skolem}",
+        "formulaCaption": "Konstruksi model dari kalimat dipakai berulang kali di logika, dan kadang bahkan di filsafat."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Pentas dari Papan-Papan Nama",
+    "subtitle": "Sebuah cerpen tentang sutradara wayang orang yang yakin lakon yang runtut pasti bisa dipentaskan, penata panggung yang meragukannya, dan cucu yang membangun sebuah negeri dari nama-nama, di Gedung Wayang Orang Bharata di Senen, Jakarta",
+    "setting": "Gedung Wayang Orang Bharata di Jalan Kali Lio, Senen, Jakarta Pusat, pada pekan menjelang pentas ulang tahun gedung: ruang rias dengan cermin berlampu dan bau bedak, lemari kostum berisi irah-irahan dan sampur, laci papan nama jati sisa pentas-pentas lama, papan peran di dinding, bangku kayu di depan pintu belakang, kampung pemain di gang-gang belakang gedung, deru Pasar Senen dan kereta yang keluar-masuk Stasiun Pasar Senen, gamelan latihan yang terdengar sampai jalan, dan di kelir panggung lukisan hutan Wanamarta tempat negeri Amarta kelak berdiri, terapung di atas pucuk-pucuk pohon",
+    "backgroundImage": "/images/teorema-kelengkapan-orde-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Pukul empat sore, Senen sedang riuh-riuhnya. Pedagang di Pasar Senen mulai menggulung terpal, bus dan bajaj berebut jalur di depan terminal, dan kereta jarak jauh mendengus keluar dari Stasiun Pasar Senen menuju Jawa. Sekar turun dari KRL, menyeberang dengan tas kampus di punggung, lalu masuk ke Jalan Kali Lio. Di ujung jalan itu berdiri Gedung Wayang Orang Bharata, bangunan yang dari luar tampak biasa saja, tetapi setiap Sabtu malam menjadi negeri para ksatria. Sekar tumbuh di gang belakang gedung itu. Kakeknya datang dari Klaten empat puluh tahun lalu dan tak pernah pulang lagi kecuali untuk Lebaran. Ibunya penari. Sekar sendiri sudah menari sejak kelas dua SD, dan kini, di sela kuliah matematika di Depok, ia masih menari tiap Sabtu malam.",
+      "Pak Wiryo, kakeknya, adalah sutradara gedung itu, dan selama empat puluh tahun ia memerankan Arjuna. Ia hafal setiap sembah, setiap langkah, setiap tembang. Keyakinannya sederhana dan tak pernah goyah: \"Asal lakonnya runtut, pasti ada pentasnya.\" Bang Jali, penata panggung yang lahir dan besar di Kwitang, tak pernah setuju. Ia menyimpan buku catatan panggung yang tebal, tempat setiap kesimpulan dari balungan lakon ditulis beserta alasannya, baris demi baris. \"Tidak menemukan pertentangan belum berarti bisa dipentaskan, Pak,\" katanya. \"Buku ini urusan kertas. Pentas urusan badan.\" Perdebatan itu sudah berumur dua puluh tahun dan biasanya berakhir dengan kopi hitam dan gorengan dari gerobak di mulut gang.",
+      "Pekan itu panitia ulang tahun gedung mengirim balungan lakon Babad Wanamarta yang ditulis seorang penulis muda. Isinya bukan naskah, hanya lima kalimat di selembar kertas. Setiap Pandawa ikut membuka hutan. Permadi seorang Pandawa. Permadi adalah Arjuna. Ada penghuni hutan yang tak mau pergi. Pengiring Arjuna adalah Semar. \"Selebihnya terserah sutradara,\" tulis penulisnya. Pak Wiryo membacanya sekali dan tersenyum. Bang Jali membacanya tiga kali dan mengerutkan dahi. \"Penghuni hutan yang tak mau pergi itu siapa? Tak ada namanya. Dan Permadi adalah Arjuna? Kita punya Arjuna. Lalu Permadi diperankan siapa?\" Ia meletakkan kertas itu di meja rias. \"Aku tak menemukan pertentangan, Pak. Tapi itu belum berarti pentasnya ada.\"",
+      "Sekar mengambil kertas itu dan membacanya dengan mata yang berbeda. Semester lalu ia belajar Teorema Kelengkapan untuk logika proposisional, tentang lampu-lampu yang menyala dan padam menurut sebuah daftar. Semester ini dosennya membawa teorema itu ke logika orde pertama, dan kalimat-kalimat balungan ini persis bahan kuliahnya. Ada \"setiap\", ada \"ada\", ada \"pengiring dari\", ada \"adalah\". \"Bang,\" katanya, \"pertanyaan Abang itu sudah dijawab orang, hampir seratus tahun lalu. Kalau balungannya konsisten, pasti ada pentas yang membuat semuanya benar. Tapi pentas di sini bukan lampu menyala atau padam. Aku harus membangun seluruh negeri: siapa penghuninya, siapa mengiring siapa, siapa sebenarnya orang yang sama.\" Bang Jali menyilangkan tangan. \"Coba.\"",
+      "Langkah pertama dimulai di lemari kostum. Bu Darmi, perias yang juga menjaga lemari itu, membuka laci paling bawah. Di dalamnya bertumpuk papan nama dari kayu jati, sisa pentas-pentas lama, polos dan siap ditulisi. Sekar mengambil satu dan menulis dengan kapur sebuah nama yang belum pernah dipakai siapa pun di gedung itu, cukup tanda pendek d₀. Lalu di buku keputusannya ia menulis: kalau memang ada penghuni hutan yang tak mau pergi, maka d₀ salah satunya. \"Satu papan untuk setiap kalimat 'ada',\" katanya. \"Bukan hanya yang di balungan, tapi untuk setiap kalimat 'ada' yang mungkin ditanyakan orang.\" Bang Jali menatap laci itu. \"Kalimat seperti itu tak ada habisnya.\" \"Di atas kertas,\" jawab Sekar, \"lacinya juga tak ada habisnya.\"",
+      "\"Tapi kalau kau seenaknya bilang d₀ tak mau pergi,\" kata Bang Jali, \"bagaimana kalau itu membuat bukumu bertentangan?\" Sekar menggeleng. \"Tak mungkin, justru karena namanya baru. Belum ada satu kalimat pun tentang d₀. Kalau dari buku ditambah kalimat saksi itu muncul pertentangan, aku bisa menurunkan sesuatu tentang d₀ yang sebenarnya berlaku untuk siapa saja, karena d₀ tak pernah disebut di mana pun. Ujung-ujungnya, buku lamaku sendiri yang bertentangan. Padahal tidak.\" Bang Jali diam lama, lalu menulis sesuatu di buku catatannya. Ia tak mau mengaku, tetapi alasan itu masuk akal baginya: nama yang belum pernah disebut tak bisa membawa masalah lama.",
+      "Langkah kedua memakan waktu dua malam. Balungan tidak menjawab banyak hal, dan Sekar menulis pertanyaan-pertanyaan itu dalam daftar yang tak berujung. Apakah Semar ikut membuka hutan? Apakah d₀ pernah bertemu Arjuna? Apakah pengiring Semar adalah Semar sendiri? Untuk setiap pertanyaan ia menimbang: kalau kujawab ya, apakah buku ini menjadi bertentangan? Bila tidak, ia menulis ya. Bila ya, ia menulis tidak. Ia tak pernah melompati satu pertanyaan pun, dan ia tak pernah mencoret jawaban lama. Pertanyaan tentang papan-papan d₀, d₁, d₂ juga mendapat giliran. Pak Wiryo lewat dengan secangkir teh dan mengintip dari balik bahunya. \"Seperti dalang yang memutuskan setiap sabetan,\" katanya. \"Satu per satu, dan jangan sampai wayangnya patah.\"",
+      "Bang Jali, yang kini duduk di sebelahnya tiap malam, punya pertanyaan baru. \"Kenapa papan-papan nama itu kau pasang dulu, baru kemudian kau jawab pertanyaan-pertanyaanmu? Kenapa tidak dibalik?\" Sekar menunjuk papan peran di dinding, tempat papan-papan nama tergantung berderet. \"Karena menjawab pertanyaan tak pernah mencopot papan. Kalimat 'kalau ada penghuni yang tak mau pergi, maka d₀ orangnya' sudah ada di buku, dan menambah jawaban tak akan menghapusnya. Tapi kalau aku menjawab dulu lalu memasang papan baru, pertanyaan tentang papan-papan baru itu belum pernah dijawab. Bukuku tak lengkap lagi.\" Bang Jali mengangguk pelan, lalu menggambar dua kotak dan satu panah di buku catatannya: papan dulu, jawaban kemudian.",
+      "Pada malam ketiga, Sekar mengusulkan sesuatu yang membuat seisi ruang rias tertawa. \"Kita tidak perlu memilih pemain dulu. Biar papan-papan nama itu sendiri yang menjadi pemain. Papan 'Arjuna' memerankan Arjuna. Papan 'pengiring dari Arjuna' memerankan pengiring dari Arjuna.\" Lik Parno, pemeran Petruk, yang sedang menghapus bedak di cermin, menyahut. \"Lalu papan 'pengiring dari pengiring dari Arjuna'? Dan pengiring dari yang itu? Panggungnya tak ada ujungnya, Nduk.\" \"Memang,\" jawab Sekar. \"Setiap nama yang bisa dirangkai dari bahasa balungan menjadi satu penghuni. Siapa yang Pandawa, siapa yang membuka hutan, siapa yang tak mau pergi, kuambil dari buku keputusan. Kalimat sederhana di buku benar di pentas, dan kalimat sederhana yang tak ada di buku salah di pentas.\"",
+      "Bang Jali menguji pentas dari nama-nama itu. \"Kalimat 'ada penghuni hutan yang tak mau pergi'. Di pentasmu, siapa?\" Sekar menunjuk papan d₀. \"Dia. Bukunya memuat kalimat 'ada' itu, dan bukunya juga memuat bahwa kalau ada, maka d₀ orangnya. Jadi bukunya memuat bahwa d₀ penghuni hutan yang tak mau pergi.\" \"Dan 'setiap Pandawa ikut membuka hutan'?\" \"Di pentas ini, setiap penghuni adalah sebuah nama. Jadi cukup kuperiksa setiap nama. Untuk setiap nama, bukuku memuat bahwa kalau ia Pandawa, ia ikut membuka hutan, karena itu terturunkan dari balungan. Tak ada penghuni tanpa nama yang bisa lolos dari pemeriksaan.\" Bang Jali membuka mulut, lalu menutupnya lagi.",
+      "Lalu Bang Jali menemukan masalah yang sungguhan. \"Kalimat ketiga. 'Permadi adalah Arjuna.' Di pentasmu, papan Permadi dan papan Arjuna itu dua benda. Jadi kalimat itu salah.\" Sekar terdiam. Pak Wiryo yang menjawab, dari kursi rias. \"Di wayang, satu ksatria memang punya banyak nama. Permadi, Janaka, Parta, Dananjaya. Semuanya aku.\" Ia bercerita bahwa dalam lakon Babad Wanamarta versi pedalangan Jawa, para penghuni gaib hutan itu, setelah kalah, menyatu dengan para Pandawa, dan nama-nama mereka ikut disandang. Sekar tersenyum. Ia mengambil gulungan benang merah dari meja rias Bu Darmi dan mengikat papan Permadi dan papan Arjuna ke satu gantungan. Lalu papan \"pengiring dari Arjuna\" ia ikat ke gantungan Semar. \"Satu gantungan, satu pemeran,\" katanya.",
+      "\"Hati-hati,\" kata Bang Jali. \"Kalau kau ikat sembarangan, cerita di satu papan bisa bertabrakan dengan cerita di papan lain.\" \"Tidak, kalau ikatannya mengikuti buku,\" jawab Sekar. \"Buku keputusanku memuat semua akibat kalimat 'adalah'. Kalau Permadi Pandawa dan Permadi adalah Arjuna, buku memuat Arjuna Pandawa. Kalau pengiring Arjuna adalah Semar, buku juga memuat pengiring Permadi adalah Semar. Papan-papan di satu gantungan selalu punya cerita yang sama.\" Malam itu, di atas kertas, pentas dari nama-nama itu selesai, dan kelima kalimat balungan benar di sana. Bang Jali menghitung gantungan di papan peran yang ia bayangkan dan menyerah di angka seratus. \"Tapi pentasmu tak muat di gedung kita.\" \"Teorema itu tak menjanjikan pentas yang muat di gedung kita,\" kata Sekar. \"Ia menjanjikan ada pentas.\"",
+      "Bang Jali tidak menyerah begitu saja. Malam berikutnya ia datang dengan buku catatannya. \"Pentasnya ada, baiklah. Tapi bukuku tetap penting, kan? Bagaimana kalau ada hal yang terjadi di setiap pentas yang setia pada balungan, tapi alasannya tak bisa kutulis di buku?\" Sekar menulis di papan tulis kecil, di bawah jadwal pentas: seandainya Arjuna ikut membuka hutan di setiap pentas yang setia. Maka balungan ditambah kalimat \"Arjuna tidak ikut membuka hutan\" tak punya pentas sama sekali. Karena tak punya pentas, menurut teorema tadi balungan tambahan itu tidak runtut. Dan kalau menambahkan penyangkalan membuat buku bertentangan, kalimat aslinya bisa diturunkan. Bang Jali menyipitkan mata. \"Kau tak memberiku derivasinya.\" \"Aku memberimu kepastian bahwa derivasinya ada.\"",
+      "Untuk contoh sependek itu, mereka mencarinya bersama-sama, dan menemukannya dalam tiga baris. Dari \"Permadi seorang Pandawa\" dan \"Permadi adalah Arjuna\", Arjuna seorang Pandawa. Dari \"setiap Pandawa ikut membuka hutan\", kalau Arjuna Pandawa maka Arjuna ikut membuka hutan. Jadi Arjuna ikut membuka hutan. Setelah itu Bang Jali melakukan sesuatu yang tak disangka Sekar. Ia membalik poster pentas lama, menggambar daftar perkakas penalarannya di kiri dan langkah-langkah bukti Sekar di kanan, lalu menarik panah dari setiap perkakas ke langkah yang memakainya. Aturan \"adalah\" berpanah ke pengikatan papan. Aturan \"setiap\" berpanah ke papan-papan nama baru. \"Kalau ada perkakas tanpa panah,\" katanya, \"buat apa kusimpan di gudang?\" Ternyata hampir semua punya panah.",
+      "Sabtu malam itu, gedung penuh. Gamelan membuka dengan gending yang Sekar kenal sejak kecil, dan di kelir panggung hutan Wanamarta berubah, lewat cahaya dan kain, menjadi negeri Amarta yang seolah terapung di atas pucuk-pucuk pohon. Pak Wiryo memerankan Arjuna untuk keempat puluh kalinya di pentas ulang tahun, dan dalam satu adegan ia dipanggil Permadi oleh ibunya dan Janaka oleh Semar, dan tak seorang penonton pun bingung. Penghuni hutan yang tak mau pergi diperankan Lik Parno, setelah ia melepas topeng Petruk. Pentas itu kecil, berhingga, muat di gedung, dan sama sekali berbeda dari pentas dari nama-nama yang Sekar bangun di atas kertas. Keduanya membuat kelima kalimat balungan benar. Di bangku kayu di depan ruang rias, sesudah lampu padam, Bang Jali menutup buku catatannya dan berkata pelan, \"Asal runtut, Pak. Pasti ada pentasnya.\""
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 6,
+        "image": "/images/teorema-kelengkapan-orde-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Sekar menjawab pertanyaan satu per satu di meja rias, sementara di dinding papan-papan nama jati tergantung berderet, makin jauh makin kecil.",
+        "quote": "Satu pertanyaan, satu keputusan. Jangan pernah memilih jawaban yang membuat buku ini runtuh."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/teorema-kelengkapan-orde-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Bang Jali dengan buku catatan panggungnya di bangku kayu depan ruang rias, sementara di dalam Sekar menulis di papan tulis kecil di bawah jadwal pentas.",
+        "quote": "Aku tidak memberimu derivasinya. Aku memberimu kepastian bahwa derivasinya ada."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Balungan lakon Babad Wanamarta: lima kalimat dari panitia",
+        "texConcept": "Himpunan kalimat $\\Gamma$ dalam bahasa $\\mathcal{L}$",
+        "formula": "\\Gamma = \\{\\forall x\\,(P(x) \\to B(x)),\\; P(\\mathit{permadi}),\\; \\mathit{permadi} = \\mathit{arjuna},\\; \\exists x\\,(H(x) \\land \\lnot G(x)),\\; k(\\mathit{arjuna}) = \\mathit{semar}\\}",
+        "explanation": "Setiap kalimat balungan adalah kalimat orde pertama: tak ada variabel bebas, ada kuantor, konstanta, simbol fungsi, dan identitas."
+      },
+      {
+        "storyElement": "Buku catatan panggung Bang Jali",
+        "texConcept": "Sistem derivasi dan relasi $\\vdash$",
+        "formula": "\\Gamma \\vdash \\varphi",
+        "explanation": "Buku itu memuat kesimpulan beserta alasannya, baris demi baris, menurut aturan yang disepakati: itulah derivasi."
+      },
+      {
+        "storyElement": "Balungan yang tak memuat dua kalimat saling membantah",
+        "texConcept": "Himpunan konsisten",
+        "formula": "\\Gamma \\nvdash \\bot",
+        "explanation": "Bang Jali tak bisa menurunkan pertentangan dari balungan; itulah arti konsisten."
+      },
+      {
+        "storyElement": "Sebuah pentas yang membuat kelima kalimat benar",
+        "texConcept": "Struktur yang memenuhi $\\Gamma$",
+        "formula": "\\mathfrak{M} \\vDash \\Gamma",
+        "explanation": "Pentas adalah sebuah dunia lengkap dengan penghuni, nama, fungsi, dan relasi; bila semua kalimat balungan benar di sana, ia model bagi balungan."
+      },
+      {
+        "storyElement": "Semboyan Pak Wiryo: asal lakonnya runtut, pasti ada pentasnya",
+        "texConcept": "Teorema Kelengkapan, versi pertama",
+        "formula": "\\Gamma \\text{ konsisten} \\Rightarrow \\Gamma \\text{ terpenuhkan}",
+        "explanation": "Keyakinan sang sutradara adalah pernyataan teorema yang dibuktikan di bagian ini."
+      },
+      {
+        "storyElement": "Laci papan nama jati yang tak berujung",
+        "texConcept": "Konstanta baru $d_0, d_1, \\dots$ dan bahasa $\\mathcal{L}'$",
+        "formula": "\\mathcal{L}' = \\mathcal{L} \\cup \\{d_0, d_1, d_2, \\dots\\}",
+        "explanation": "Bahasa diperluas dengan persediaan nama baru yang terbilang tak hingga; $\\Gamma$ tetap konsisten di bahasa yang lebih kaya."
+      },
+      {
+        "storyElement": "Papan d₀ untuk penghuni hutan yang tak mau pergi",
+        "texConcept": "Kalimat saksi Henkin",
+        "formula": "\\exists x\\,(H(x) \\land \\lnot G(x)) \\to (H(d_0) \\land \\lnot G(d_0))",
+        "explanation": "Setiap formula dengan satu variabel bebas mendapat kalimat saksi dengan konstanta yang belum pernah dipakai."
+      },
+      {
+        "storyElement": "Alasan Sekar bahwa nama baru tak membawa masalah lama",
+        "texConcept": "Konsistensi tiap tahap Henkin lewat generalisasi kuat",
+        "formula": "\\Gamma_n \\vdash \\lnot\\varphi_n(c_n),\\; c_n \\text{ baru} \\;\\Rightarrow\\; \\Gamma_n \\vdash \\forall x_n\\, \\lnot\\varphi_n(x_n)",
+        "explanation": "Karena $c_n$ tak muncul di $\\Gamma_n$ maupun di $\\varphi_n(x_n)$, pertentangan dengan kalimat saksi berubah menjadi pertentangan di $\\Gamma_n$ sendiri."
+      },
+      {
+        "storyElement": "Buku keputusan yang menjawab setiap pertanyaan satu per satu",
+        "texConcept": "Lema Lindenbaum di bahasa $\\mathcal{L}'$",
+        "formula": "\\Gamma^* = \\bigcup_n \\Gamma_n \\text{ konsisten dan lengkap}",
+        "explanation": "Setiap kalimat $\\mathcal{L}'$ mendapat giliran; yang dipilih selalu jawaban yang tidak meruntuhkan konsistensi."
+      },
+      {
+        "storyElement": "Papan dulu, jawaban kemudian",
+        "texConcept": "Kejenuhan diwarisi oleh $\\Gamma^*$",
+        "formula": "\\Gamma' \\subseteq \\Gamma^* \\Rightarrow \\Gamma^* \\text{ jenuh}",
+        "explanation": "Lindenbaum hanya menambah kalimat, jadi kalimat-kalimat saksi tetap ada; dan karena Lindenbaum berjalan di $\\mathcal{L}'$, kalimat tentang saksi juga diputuskan."
+      },
+      {
+        "storyElement": "Papan-papan nama yang menjadi pemain",
+        "texConcept": "Model term $\\mathfrak{M}(\\Gamma^*)$",
+        "formula": "|\\mathfrak{M}(\\Gamma^*)| = \\{t : t \\text{ term tertutup } \\mathcal{L}'\\}",
+        "explanation": "Domainnya adalah term-term tertutup; setiap konstanta menunjuk dirinya sendiri dan setiap fungsi menempelkan simbolnya."
+      },
+      {
+        "storyElement": "Lelucon Lik Parno tentang pengiring dari pengiring dari Arjuna",
+        "texConcept": "Term tertutup bersarang; domain model term tak berhingga",
+        "formula": "\\mathit{arjuna},\\; k(\\mathit{arjuna}),\\; k(k(\\mathit{arjuna})),\\; \\dots",
+        "explanation": "Simbol fungsi menghasilkan term baru tanpa batas, dan konstanta $d_i$ saja sudah tak hingga banyaknya; model term selalu tak berhingga dan terbilang."
+      },
+      {
+        "storyElement": "Ujian Bang Jali: siapa yang tak mau pergi, dan setiap Pandawa",
+        "texConcept": "Lema Kebenaran, kasus kuantor",
+        "formula": "\\mathfrak{M}(\\Gamma^*) \\vDash \\exists x\\, \\psi(x) \\iff \\psi(t) \\in \\Gamma^* \\text{ untuk suatu } t",
+        "explanation": "Kejenuhan memberi saksi bernama untuk setiap kalimat \"ada\"; karena setiap penghuni adalah sebuah term, kalimat \"setiap\" cukup diperiksa pada term-term tertutup."
+      },
+      {
+        "storyElement": "Papan Permadi dan Arjuna yang dua benda berbeda",
+        "texConcept": "Kegagalan model term untuk identitas",
+        "formula": "\\mathfrak{M}(\\Gamma^*) \\nvDash \\mathit{permadi} = \\mathit{arjuna}",
+        "explanation": "Di model term nilai setiap term adalah dirinya sendiri, jadi dua term berbeda tak pernah bernilai sama."
+      },
+      {
+        "storyElement": "Benang merah dan gantungan: dasanama Arjuna",
+        "texConcept": "Relasi $\\approx$ dan model faktor $\\mathfrak{M}/{\\approx}$",
+        "formula": "t \\approx t' \\iff t = t' \\in \\Gamma^*",
+        "explanation": "Term-term yang menurut $\\Gamma^*$ sama dikelompokkan dalam satu kelas $[t]_\\approx$, dan kelas itulah yang menjadi penghuni."
+      },
+      {
+        "storyElement": "Papan di satu gantungan selalu punya cerita yang sama",
+        "texConcept": "$\\approx$ menghormati fungsi dan predikat; model faktor terdefinisi dengan baik",
+        "formula": "t \\approx t' \\Rightarrow \\bigl(R(\\dots t \\dots) \\in \\Gamma^* \\iff R(\\dots t' \\dots) \\in \\Gamma^*\\bigr)",
+        "explanation": "Aturan identitas menjamin pilihan wakil kelas tidak mengubah tafsiran fungsi maupun predikat."
+      },
+      {
+        "storyElement": "Pentas Sabtu malam yang kecil dan muat di gedung, dan peta perkakas Bang Jali",
+        "texConcept": "Versi kedua, model lain, dan ketergantungan aturan",
+        "formula": "\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi",
+        "explanation": "Model yang dibangun bukti hanya satu saksi; pentas sungguhan adalah model lain. Versi kedua menjamin derivasi ada, dan peta perkakas menjawab soal tentang aturan mana yang dipakai."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Kutilang Bernama Dua dan Pentas di Bawah Beringin",
+    "subtitle": "Dongeng ceria tentang hewan-hewan hutan kecil yang ingin menuruti semua permintaan Mbah Beringin, daun-daun yang diberi nama, dan seekor kutilang yang ternyata punya dua nama",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Kalau permintaan-permintaan tidak saling bertengkar, selalu ada cara menuruti semuanya. Beri nama pada yang belum bernama, putuskan satu per satu, dan ingatlah bahwa dua nama bisa saja milik satu teman.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Permintaan Mbah Beringin",
+        "text": "Di tengah hutan kecil di pinggir kota, berdiri pohon beringin tua bernama Mbah Beringin. Malam bulan purnama nanti, Mbah Beringin ingin menonton pentas. \"Aku punya tiga permintaan,\" katanya sambil menggoyangkan akar-akarnya. \"Ada yang menari di dahan paling tinggi. Setiap penari punya teman yang menabuh. Dan Si Jambul adalah Si Ekor Kuning.\" Tupai kembar, Tipi dan Tipo, saling pandang. Kura-kura Kuro menggaruk tempurungnya. Bisakah semua permintaan itu dituruti?",
+        "image": "/images/teorema-kelengkapan-orde-pertama/fabel-1.webp",
+        "parentTip": "Permintaan Mbah Beringin seperti kalimat-kalimat dalam logika. Ada kalimat \"ada yang ...\", ada kalimat \"setiap ...\", dan ada kalimat \"si A adalah si B\". Pertanyaannya: adakah satu pentas yang membuat semuanya benar?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Daun untuk yang Belum Bernama",
+        "text": "\"Ada yang menari di dahan paling tinggi. Tapi siapa?\" tanya Tipi. Tak ada yang tahu. Kuro punya akal. Ia memetik selembar daun beringin yang masih kosong dan menggoreskan tanda baru di atasnya. \"Siapa pun yang memakai daun ini,\" katanya, \"dialah yang menari di dahan paling tinggi.\" Tanda itu belum pernah dipakai siapa pun di hutan. Jadi tak ada yang bisa bertengkar karenanya.",
+        "image": "/images/teorema-kelengkapan-orde-pertama/fabel-2.webp",
+        "parentTip": "Memberi nama baru kepada \"seseorang\" yang belum bernama adalah langkah pertama bukti kelengkapan. Nama baru disebut saksi. Karena belum pernah dipakai, nama itu tak bisa menimbulkan pertengkaran lama."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Satu per Satu",
+        "text": "Lalu muncul banyak pertanyaan. Apakah penabuhnya memakai kentongan? Apakah Kuro ikut menari? Apakah pentasnya mulai sebelum bulan tinggi? Tipo mengusulkan cara yang adil. \"Kita jawab satu per satu. Setiap kali menjawab, kita periksa dulu: apakah jawaban ini membuat permintaan Mbah Beringin bertengkar? Kalau tidak, kita jawab ya. Kalau iya, kita jawab tidak.\" Mereka menjawab sampai bintang-bintang muncul, dan tak satu jawaban pun membuat permintaan bertengkar.",
+        "image": "/images/teorema-kelengkapan-orde-pertama/fabel-3.webp",
+        "parentTip": "Menjawab setiap pertanyaan satu per satu tanpa pernah membuat pertentangan adalah langkah kedua, yang dalam logika disebut Lema Lindenbaum. Hasilnya buku jawaban yang lengkap dan tetap rukun."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Dua Daun, Satu Kutilang",
+        "text": "Sekarang setiap nama di daun mendapat peran. Tapi ada masalah. Para tupai punya daun bertuliskan Si Jambul, sebab dari atas dahan mereka melihat jambul hitamnya. Para kura-kura punya daun bertuliskan Si Ekor Kuning, sebab dari bawah mereka melihat bulu kuning di bawah ekornya. \"Kita butuh dua penari?\" tanya Tipi bingung. Seekor kutilang hinggap di antara mereka dan tertawa. \"Itu aku semua!\" Kuro mengikat kedua daun dengan sehelai rumput. Dua daun, satu kutilang.",
+        "image": "/images/teorema-kelengkapan-orde-pertama/fabel-4.webp",
+        "parentTip": "Satu teman bisa punya dua nama. Dalam logika, bila sebuah kalimat berkata dua nama adalah satu, kedua nama itu dikelompokkan bersama dan diperankan oleh satu penghuni. Ini menangani kalimat \"adalah\"."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Pentas di Bawah Bulan",
+        "text": "Malam purnama tiba. Si penari bertanda daun baru menari di dahan paling tinggi. Tipi dan Tipo menabuh batok kelapa untuknya. Si Jambul yang juga Si Ekor Kuning bernyanyi dari ranting tengah. Mbah Beringin menggoyangkan daun-daunnya sampai berdesir panjang. \"Semua permintaanku terpenuhi,\" katanya. Kuro tersenyum di bawah akar. Permintaan yang tidak bertengkar memang selalu bisa dituruti.",
+        "image": "/images/teorema-kelengkapan-orde-pertama/fabel-5.webp",
+        "parentTip": "Inilah inti Teorema Kelengkapan: bila kalimat-kalimat tidak saling bertentangan, selalu ada dunia, atau pentas, yang membuat semuanya benar. Pentas para hewan adalah salah satu dunia semacam itu."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Panggung Kali Lio",
+    "subtitle": "Sepuluh bait pantun bersampiran Jakarta tentang balungan yang runtut, papan nama untuk setiap yang ada, pertanyaan yang dijawab satu per satu, nama yang menjadi pemain, dan dua nama yang diikat menjadi satu, dari Gedung Wayang Orang Bharata di Senen",
+    "image": "/images/teorema-kelengkapan-orde-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Pagi-pagi ke Pasar Baru,",
+          "Beli kain untuk kebaya;",
+          "Kalimat runtut tak saling seteru,",
+          "Pasti ada pentas yang memuatnya."
+        ]
+      },
+      {
+        "lines": [
+          "Kereta berangkat dari Senen,",
+          "Asap mengepul di langit senja;",
+          "Setiap yang ada dapat papan,",
+          "Nama baru pemilik saksinya."
+        ]
+      },
+      {
+        "lines": [
+          "Ondel-ondel menari di gang,",
+          "Diiringi tanjidor dan gendang;",
+          "Tanya dijawab satu, tak ada yang hilang,",
+          "Asal tak runtuh, ya pun ditimbang."
+        ]
+      },
+      {
+        "lines": [
+          "Kerak telor di atas tungku,",
+          "Ditabur serundeng kelapa sangrai;",
+          "Papan nama dipasang dahulu,",
+          "Barulah tanya dijawab sampai selesai."
+        ]
+      },
+      {
+        "lines": [
+          "Bajaj oranye melintas cepat,",
+          "Klaksonnya nyaring di Kramat Raya;",
+          "Papan nama jadi pemain yang tepat,",
+          "Setiap nama memerankan dirinya."
+        ]
+      },
+      {
+        "lines": [
+          "Buku bekas di lapak Kwitang,",
+          "Tersusun rapi berderet panjang;",
+          "Pengiring dari pengiring tak pernah hilang,",
+          "Panggung di kertas tak kenal batas ruang."
+        ]
+      },
+      {
+        "lines": [
+          "Ciliwung mengalir ke Teluk Jakarta,",
+          "Membawa daun dari hulu Bogor;",
+          "Permadi dan Arjuna satu jiwa,",
+          "Dua papan satu gantungan, benang tak kendor."
+        ]
+      },
+      {
+        "lines": [
+          "Gado-gado di piring rotan,",
+          "Kuah kacangnya kental dan wangi;",
+          "Pentas dari nama hanya satu tunjukan,",
+          "Pentas di gedung sah pula nanti."
+        ]
+      },
+      {
+        "lines": [
+          "Monas berdiri, puncaknya emas,",
+          "Disinari matahari pukul sembilan;",
+          "Yang terjadi di setiap pentas yang pantas,",
+          "Pasti tertulis di buku catatan."
+        ]
+      },
+      {
+        "lines": [
+          "Gamelan berhenti di malam yang teduh,",
+          "Penonton pulang menembus gerimis;",
+          "Lawan tanpa pentas pastilah runtuh,",
+          "Kalimat aslinya turun tertulis."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun adalah bentuk puisi lama Melayu yang di Jakarta hidup dalam tradisi Betawi, misalnya dalam berbalas pantun pada upacara palang pintu di pernikahan dan dalam obrolan sehari-hari: dua baris sampiran yang menggambarkan keseharian, lalu dua baris isi yang membawa maksud, dengan bunyi akhir yang bersahutan. Sampiran di sini diambil dari Jakarta di sekitar Senen: Pasar Baru, kereta yang berangkat dari Stasiun Pasar Senen, ondel-ondel dan tanjidor, kerak telor, bajaj di Kramat Raya, lapak buku bekas Kwitang, Ciliwung, gado-gado, puncak emas Monas, dan gamelan yang berhenti selepas pentas. Isinya berturut-turut: Teorema Kelengkapan sebagai \"runtut maka berpentas\"; kalimat saksi Henkin dengan nama baru; tahap-tahap Lema Lindenbaum; urutan langkah, jenuhkan dulu lalu lengkapi; model term yang penghuninya nama-nama itu sendiri; term bersarang yang membuat domainnya tak berhingga; model faktor yang mengikat nama-nama yang sama; catatan bahwa model yang dibangun hanya satu saksi di antara banyak model; versi kedua $\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi$; dan buktinya lewat himpunan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ yang tak punya model."
+  },
+  "verse": {
+    "surahTitle": "Yang Bernama Akan Berdiri",
+    "subtitle": "Sembilan ayat alegoris tentang kalimat yang tak saling membantah, nama yang diberikan kepada yang belum bernama, keputusan yang diambil satu demi satu, dan negeri yang dibangun dari kata-kata",
+    "invocation": "Dengan kesabaran sutradara yang menunggu setiap pemain menemukan tempatnya, dan ketelitian penjaga buku yang tak menulis satu baris pun tanpa alasan.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah kalimat-kalimat yang tak dapat dibantah oleh kitab mana pun. Tak satu derivasi pun berujung pada yang mustahil darinya.",
+        "gloss": "$\\Gamma$ himpunan kalimat yang konsisten: $\\Gamma \\nvdash \\bot$."
+      },
+      {
+        "number": 2,
+        "text": "Bertanyalah: adakah negeri, satu saja, tempat setiap kalimat itu benar? Sesungguhnya ia ada, walau belum seorang pun mendirikannya.",
+        "gloss": "Teorema Kelengkapan: bila $\\Gamma$ konsisten, ada struktur $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\Gamma$."
+      },
+      {
+        "number": 3,
+        "text": "Kepada setiap yang dikatakan ada, berilah nama yang belum pernah disebut. Nama yang baru tak membawa pertikaian yang lama.",
+        "gloss": "Lema Henkin: kalimat saksi $\\exists x\\, \\varphi(x) \\to \\varphi(c)$ dengan konstanta baru $c$ tak merusak konsistensi."
+      },
+      {
+        "number": 4,
+        "text": "Lalu timbanglah setiap perkara satu demi satu, dan jangan memilih keputusan yang meruntuhkan apa yang telah berdiri. Tak satu perkara pun akan terlewat.",
+        "gloss": "Lema Lindenbaum: $\\Gamma' \\subseteq \\Gamma^*$, dengan $\\Gamma^*$ konsisten dan lengkap di bahasa $\\mathcal{L}'$."
+      },
+      {
+        "number": 5,
+        "text": "Tidakkah kamu lihat bahwa negeri itu dihuni oleh nama-nama itu sendiri? Setiap nama menjadi penghuni, dan setiap penghuni adalah sebuah nama.",
+        "gloss": "Model term $\\mathfrak{M}(\\Gamma^*)$: domainnya term-term tertutup, dan $t^{\\mathfrak{M}(\\Gamma^*)} = t$."
+      },
+      {
+        "number": 6,
+        "text": "Apa yang tertulis dalam kitab keputusan itu terjadi di negeri itu, dan apa yang terjadi di sana tertulis dalam kitab. Yang dikatakan ada memiliki penghuninya, yang dikatakan semua tak meninggalkan seorang pun.",
+        "gloss": "Lema Kebenaran: $\\mathfrak{M}(\\Gamma^*) \\vDash \\varphi \\iff \\varphi \\in \\Gamma^*$; kejenuhan menangani $\\exists$, ketertutupan menangani $\\forall$."
+      },
+      {
+        "number": 7,
+        "text": "Dan bila dua nama disebut satu, ikatlah keduanya pada satu tiang. Satu tiang, satu penghuni, dan kisah keduanya tak akan bertabrakan.",
+        "gloss": "Model faktor $\\mathfrak{M}/{\\approx}$: $t \\approx t' \\iff t = t' \\in \\Gamma^*$, dan $\\approx$ menghormati fungsi serta predikat."
+      },
+      {
+        "number": 8,
+        "text": "Negeri yang kaudirikan hanyalah satu saksi. Banyak negeri lain memuat kalimat yang sama, ada yang kecil dan ada yang tak berujung, dan semuanya sah.",
+        "gloss": "Model yang dibangun bukan satu-satunya model; model term tak berhingga, model faktor bisa berhingga."
+      },
+      {
+        "number": 9,
+        "text": "Maka ketahuilah: apa yang benar di setiap negeri yang setia pada kalimat-kalimat itu, pasti dapat dituliskan alasannya, langkah demi langkah, dari kalimat-kalimat itu sendiri.",
+        "gloss": "Versi kedua: $\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi$, lewat $\\Gamma \\cup \\{\\lnot\\varphi\\}$ yang tak terpenuhkan dan karena itu tak konsisten."
+      }
+    ],
+    "closingReflection": "Kalimat yang tak bisa dibantah di atas kertas ternyata selalu punya negeri tempat ia benar. Bukan karena kita menemukan negeri itu di suatu tempat, melainkan karena kita bisa mendirikannya dari kalimat itu sendiri: memberi nama kepada setiap yang dikatakan ada, memutuskan setiap perkara dengan sabar, menjadikan nama-nama sebagai penghuni, dan menyatukan nama-nama yang sesungguhnya satu. Dari kepastian itu lahir kepastian kedua: apa pun yang benar di setiap negeri semacam itu pasti bisa dituliskan alasannya, langkah demi langkah."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Dari Kalimat yang Runtut ke Negeri yang Berdiri",
+    "setting": "Di ruang rias Gedung Wayang Orang Bharata di Senen, Jakarta, selepas latihan malam, ketika cermin-cermin berlampu masih menyala, sampur dan irah-irahan tergantung di lemari kostum, papan peran penuh papan nama jati di dinding, dan dari Stasiun Pasar Senen terdengar kereta malam berangkat",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, di logika proposisional bukti kelengkapan membangun sebuah valuasi dari himpunan konsisten. Di logika orde pertama, benda apa yang harus kita bangun?",
+        "choices": [
+          {
+            "label": "Sebuah struktur: domain, tafsiran konstanta, fungsi, dan predikat, yang membuat semua kalimat $\\Gamma$ benar.",
+            "nextId": "t2",
+            "insight": "Tepat. Kalimat orde pertama berbicara tentang \"setiap\" dan \"ada\", tentang fungsi dan relasi. Pembagian benar-salah saja tidak cukup; kita butuh seluruh dunia."
+          },
+          {
+            "label": "Tetap sebuah valuasi, hanya saja untuk lebih banyak variabel proposisi.",
+            "nextId": "t2",
+            "insight": "Kalimat orde pertama tidak terdiri atas variabel proposisi. Kebenaran $\\exists x\\, \\varphi(x)$ bergantung pada isi domain, dan kebenaran $R(t_1, t_2)$ bergantung pada tafsiran $R$ dan nilai term-term itu. Yang dibangun adalah struktur."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bayangkan $\\Gamma$ memuat $\\exists x\\, \\varphi(x)$, tetapi untuk setiap konstanta $c$ di bahasa kita, $\\Gamma$ juga memuat $\\lnot\\varphi(c)$. Apa yang membuat kita cemas?",
+        "choices": [
+          {
+            "label": "Model kita mungkin tak punya penghuni bernama yang memenuhi $\\varphi$, padahal model term hanya berisi penghuni bernama.",
+            "nextId": "t3",
+            "insight": "Benar. Rangka bukti bab ini menyebut hambatan itu: bisa jadi bahasa kita hanya punya sedikit konstanta, atau tak punya sama sekali. Kita perlu persediaan nama baru."
+          },
+          {
+            "label": "Tidak ada yang perlu dicemaskan; $\\Gamma$ itu pasti tak konsisten.",
+            "nextId": "t3",
+            "insight": "Belum tentu. $\\{\\exists x\\, \\varphi(x), \\lnot\\varphi(c)\\}$ konsisten: yang memenuhi $\\varphi$ bisa saja penghuni lain yang tak bernama. Masalahnya, model yang kita bangun dari nama-nama tak punya penghuni tak bernama."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Maka Henkin menambahkan konstanta baru $d_0, d_1, \\dots$ dan kalimat saksi $\\exists x\\, \\varphi(x) \\to \\varphi(c)$. Mengapa kalimat saksi itu tidak membuat himpunan kita bertentangan?",
+        "choices": [
+          {
+            "label": "Karena $c$ baru. Bila ada pertentangan, kita bisa menurunkan $\\lnot\\varphi(c)$ dan $\\exists x\\, \\varphi(x)$; karena $c$ tak muncul di mana pun, generalisasi kuat memberi $\\forall x\\, \\lnot\\varphi(x)$, dan himpunan lama sudah bertentangan.",
+            "nextId": "t4",
+            "insight": "Tepat, itulah inti bukti Lema Henkin. Apa yang bisa diturunkan tentang nama yang tak pernah disebut, bisa diturunkan tentang siapa saja."
+          },
+          {
+            "label": "Karena kalimat saksi selalu valid.",
+            "nextId": "t4",
+            "insight": "Tidak. $\\exists x\\, \\varphi(x) \\to \\varphi(c)$ bisa salah di sebuah struktur, bila yang memenuhi $\\varphi$ bukan nilai $c$. Ia aman bukan karena valid, melainkan karena $c$ baru, sehingga kita bebas memilih tafsirannya."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Setelah $\\Gamma'$ jenuh, kita melengkapinya dengan Lema Lindenbaum menjadi $\\Gamma^*$. Mengapa urutannya jenuhkan dulu, baru lengkapi, dan bukan sebaliknya?",
+        "choices": [
+          {
+            "label": "Karena Lindenbaum hanya menambah kalimat, jadi kalimat saksi tetap ada di $\\Gamma^*$; dan Lindenbaum dijalankan di $\\mathcal{L}'$, sehingga kalimat tentang saksi pun diputuskan.",
+            "nextId": "t5",
+            "insight": "Benar. Naskah mencatat persis ini: karena $\\Gamma' \\subseteq \\Gamma^*$, $\\Gamma^*$ memuat semua kalimat saksi, jadi jenuh. Bila dibalik, himpunan lengkap kita bisa kehilangan kelengkapan begitu konstanta baru ditambahkan."
+          },
+          {
+            "label": "Urutannya tidak penting; keduanya bisa dibalik tanpa masalah.",
+            "nextId": "t5",
+            "insight": "Ada masalahnya. Bila kita melengkapi dulu di $\\mathcal{L}$ lalu menambah konstanta baru, kalimat-kalimat yang memuat konstanta baru belum diputuskan, jadi himpunannya tak lagi lengkap di $\\mathcal{L}'$. Bila kita melengkapi di $\\mathcal{L}'$ tanpa kalimat saksi, tak ada jaminan kejenuhan."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang kita membangun model term $\\mathfrak{M}(\\Gamma^*)$. Apa isi domainnya, dan mengapa domain itu tidak kosong?",
+        "choices": [
+          {
+            "label": "Semua term tertutup $\\mathcal{L}'$; tidak kosong karena $\\mathcal{L}'$ memuat konstanta $d_0, d_1, \\dots$.",
+            "nextId": "t6",
+            "insight": "Tepat. Struktur wajib punya domain tak kosong, dan persediaan konstanta Henkin menjaminnya, bahkan bila bahasa asalnya tak punya konstanta sama sekali."
+          },
+          {
+            "label": "Semua bilangan asli, seperti dalam contoh paling sederhana di rangka bukti.",
+            "nextId": "t6",
+            "insight": "Rangka bukti memang memulai dengan $\\mathbb{N}$ untuk kalimat atom tanpa fungsi. Tetapi untuk menangani simbol fungsi dengan mudah, naskah memakai term-term tertutup sendiri sebagai domain, sehingga $f(t_1, \\dots, t_n)$ cukup menjadi nilai dirinya."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Di model term, nilai setiap term tertutup $t$ adalah $t$ sendiri. Mengapa sifat ini, yaitu setiap penghuni bernama, penting untuk kasus kuantor di Lema Kebenaran?",
+        "choices": [
+          {
+            "label": "Karena dengan begitu $\\mathfrak{M}(\\Gamma^*) \\vDash \\forall x\\, \\psi(x)$ cukup diperiksa pada setiap $\\psi(t)$, dan $\\exists x\\, \\psi(x)$ cukup dicari pada suatu $\\psi(t)$.",
+            "nextId": "t7",
+            "insight": "Benar. Model term tertutupi (covered). Di struktur sembarang, semua contoh $\\psi(t)$ bisa benar sementara $\\forall x\\, \\psi(x)$ salah, karena ada penghuni tanpa nama. Di sini tak ada penghuni tanpa nama."
+          },
+          {
+            "label": "Karena dengan begitu kita tak perlu kejenuhan lagi.",
+            "nextId": "t7",
+            "insight": "Kita tetap perlu kejenuhan. Ketertutupan menghubungkan kuantor dengan contoh-contoh di dalam model; kejenuhan menghubungkan kuantor dengan contoh-contoh di dalam $\\Gamma^*$. Lema Kebenaran memakai keduanya."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Bila $\\Gamma$ memuat $\\mathit{permadi} = \\mathit{arjuna}$, apa yang salah dengan model term?",
+        "choices": [
+          {
+            "label": "Di model term, $\\mathit{permadi}$ dan $\\mathit{arjuna}$ dua penghuni berbeda, jadi kalimat identitas itu salah, padahal ada di $\\Gamma^*$.",
+            "nextId": "t8",
+            "insight": "Tepat. Karena itulah Lema Kebenaran untuk model term hanya berlaku bagi kalimat tanpa $=$, dan bukti bercabang: bila ada identitas, kita butuh model faktor."
+          },
+          {
+            "label": "Tidak ada yang salah; aturan identitas akan membuatnya benar dengan sendirinya.",
+            "nextId": "t8",
+            "insight": "Aturan identitas bekerja di dunia derivasi, bukan di struktur. Di struktur, $=$ selalu ditafsirkan sebagai kesamaan sungguhan, dan dua term berbeda di model term memang dua penghuni berbeda."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Model faktor memakai kelas $[t]_\\approx$ sebagai penghuni dan mendefinisikan fungsi lewat wakil kelas. Apa yang harus kita pastikan agar definisi itu sah?",
+        "choices": [
+          {
+            "label": "Bahwa hasilnya tak bergantung pada wakil yang dipilih: bila $t \\approx t'$, mengganti $t$ dengan $t'$ di dalam fungsi atau predikat tak mengubah apa-apa.",
+            "nextId": "t9",
+            "insight": "Benar. Itulah arti terdefinisi dengan baik (well-defined). Sifat itu diturunkan dari aturan identitas: dari $t = t'$ kita bisa menurunkan $f(\\dots t \\dots) = f(\\dots t' \\dots)$, dan dari $R(\\dots t \\dots)$ kita bisa menurunkan $R(\\dots t' \\dots)$."
+          },
+          {
+            "label": "Bahwa setiap kelas hanya berisi satu term.",
+            "nextId": "t9",
+            "insight": "Justru sebaliknya: tujuan faktorisasi adalah mengumpulkan beberapa term dalam satu kelas. Yang harus dijaga adalah bahwa semua term di satu kelas berperilaku sama terhadap fungsi dan predikat."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Bukti telah memberi kita $\\mathfrak{M}(\\Gamma^*)$ atau $\\mathfrak{M}/{\\approx}$. Apakah model itu satu-satunya model $\\Gamma$, dan apakah ia pasti tak berhingga?",
+        "choices": [
+          {
+            "label": "Bukan satu-satunya; ia hanya saksi. Model term selalu tak berhingga, tetapi model faktor bisa berhingga.",
+            "nextId": "t10",
+            "insight": "Tepat. Naskah memberi contoh $\\forall x\\, \\forall y\\,(x = y)$: kalimat itu konsisten tetapi hanya dipenuhi struktur berdomain satu anggota, jadi model faktornya pun berdomain satu kelas."
+          },
+          {
+            "label": "Ya, satu-satunya, dan selalu tak berhingga, karena konstanta Henkin tak hingga banyaknya.",
+            "nextId": "t10",
+            "insight": "Teorema hanya menjamin keberadaan. Konstanta $d_i$ memang tak hingga banyaknya, tetapi di model faktor mereka bisa jatuh ke kelas-kelas yang sama bila $\\Gamma^*$ menuntutnya."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Sekarang versi kedua: bila $\\Gamma \\vDash \\varphi$, maka $\\Gamma \\vdash \\varphi$. Kepada himpunan mana kita menerapkan teorema pertama?",
+        "choices": [
+          {
+            "label": "Kepada $\\Gamma \\cup \\{\\lnot\\varphi\\}$: ia tak terpenuhkan, jadi menurut kontraposisi teorema ia tak konsisten, dan karena itu $\\Gamma \\vdash \\varphi$.",
+            "nextId": "t11",
+            "insight": "Benar. Itulah sebabnya naskah menyatakan ulang teorema dengan huruf $\\Delta$: kita memakainya untuk $\\Delta = \\Gamma \\cup \\{\\lnot\\varphi\\}$, bukan untuk $\\Gamma$."
+          },
+          {
+            "label": "Kepada $\\Gamma$ sendiri: $\\Gamma$ konsisten, jadi punya model, jadi $\\Gamma \\vdash \\varphi$.",
+            "nextId": "t11",
+            "insight": "Dari \"$\\Gamma$ punya model\" kita tak bisa menyimpulkan $\\Gamma \\vdash \\varphi$. Yang kita butuhkan adalah ketakkonsistenan $\\Gamma \\cup \\{\\lnot\\varphi\\}$, dan itu kita dapat dari kontraposisi teorema yang diterapkan pada himpunan tersebut."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Soal terakhir naskah meminta kita memetakan aturan derivasi yang dipakai. Di mana aturan untuk $\\forall$ dan aturan untuk $=$ bekerja, walau mungkin diam-diam?",
+        "choices": [
+          {
+            "label": "Aturan $\\forall$ bekerja lewat generalisasi kuat di Lema Henkin dan di sifat himpunan jenuh; aturan $=$ bekerja di pembuktian sifat-sifat $\\approx$ untuk model faktor.",
+            "nextId": "t12",
+            "insight": "Tepat. Ditambah aturan penghubung untuk sifat himpunan lengkap dan konsisten, aturan $\\exists$ untuk kejenuhan, dan penalaran klasik di versi kedua, itulah kerangka peta ketergantungannya."
+          },
+          {
+            "label": "Aturan kuantor dan identitas tak terpakai; bukti kelengkapan hanya memakai aturan penghubung.",
+            "nextId": "t12",
+            "insight": "Aturan penghubung memang dipakai di sifat himpunan lengkap. Tetapi tanpa aturan $\\forall$ kita tak punya generalisasi kuat, jadi Lema Henkin runtuh; tanpa aturan $=$ kita tak bisa membuktikan bahwa $\\approx$ ekuivalensi yang menghormati fungsi dan predikat."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Maka kita telah berjalan dari kalimat yang runtut ke negeri yang berdiri. Beri nama setiap yang ada, putuskan setiap perkara, jadikan nama sebagai penghuni, ikat nama-nama yang sama, dan Lema Kebenaran memastikan semua kalimat benar di negeri itu. Dari sana kita membalik arah: yang benar di setiap negeri yang setia pasti terturunkan. Bila kau ingat satu hal saja, ingatlah ini, sahabatku: dalam logika orde pertama, konsistensi bukan sekadar ketiadaan pertentangan; ia jaminan bahwa sebuah dunia dapat didirikan, bahkan dari nama-nama belaka."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Sekar · Panggung & Bukti",
+    "authorHandle": "@sekar_kalilio",
+    "authorBio": "Mahasiswi matematika, penari wayang orang tiap Sabtu malam. Tumbuh di gang belakang gedung di Senen. Suka kerak telor, papan nama jati, dan bukti yang menyusun dunia dari kata-kata.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Kakekku, sutradara wayang orang, punya semboyan: \"Asal lakonnya runtut, pasti ada pentasnya.\" Penata panggung kami selalu membantah. Pekan ini aku membuktikan semboyan itu benar, untuk logika orde pertama, dengan kalimat-kalimat yang memuat \"setiap\", \"ada\", dan \"adalah\". Namanya TEOREMA KELENGKAPAN. Utas:",
+        "likes": "734",
+        "reposts": "181"
+      },
+      {
+        "index": 2,
+        "text": "1/ Dua kata kunci dulu. KONSISTEN: dari balungan lakon, buku catatan (sistem derivasi) tak bisa menurunkan kemustahilan ⊥. TERPENUHKAN: ada satu pentas (struktur) yang membuat semua kalimat benar. Bedanya dengan versi proposisional: yang dicari bukan daftar lampu menyala-padam, tapi seluruh negeri.",
+        "formula": "\\Gamma \\nvdash \\bot \\quad \\Longrightarrow \\quad \\exists \\mathfrak{M}\\; \\mathfrak{M} \\vDash \\Gamma",
+        "likes": "402",
+        "reposts": "88",
+        "reply": {
+          "handle": "@jali_panggung",
+          "displayName": "Bang Jali",
+          "time": "4 jam lalu",
+          "text": "Seluruh negeri dari lima kalimat. Aku masih ingat mukaku waktu kau bilang begitu."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Hambatan pertama: kalimat \"ada penghuni hutan yang tak mau pergi\" tak menyebut nama. Trik Henkin: tambah persediaan nama baru d₀, d₁, d₂, …, lalu untuk SETIAP formula φ(x) tulis \"kalau ada yang φ, maka si c itulah orangnya\", dengan c nama yang belum pernah dipakai. Nama baru tak membawa masalah lama.",
+        "formula": "\\exists x\\, \\varphi(x) \\to \\varphi(c)",
+        "likes": "377",
+        "reposts": "81"
+      },
+      {
+        "index": 4,
+        "text": "3/ Lalu Lindenbaum: daftarkan SEMUA kalimat (termasuk yang memuat nama-nama baru), putuskan satu per satu. Masukkan kalimatnya kalau tetap konsisten, masukkan sangkalannya kalau tidak. Urutannya penting: papan nama dulu, jawaban kemudian. Menjawab tak pernah mencopot papan, jadi hasilnya tetap jenuh.",
+        "formula": "\\Gamma \\subseteq \\Gamma' \\subseteq \\Gamma^*",
+        "likes": "298",
+        "reposts": "64",
+        "reply": {
+          "handle": "@darmi_rias",
+          "displayName": "Bu Darmi",
+          "time": "4 jam lalu",
+          "text": "Laci papan nama itu tak pernah sesibuk minggu ini. Kapurku habis dua batang."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Bagian favoritku: MODEL TERM. Siapa pemainnya? Papan-papan nama itu sendiri! Domainnya semua term tertutup: arjuna, semar, d₀, pengiring(arjuna), pengiring(pengiring(arjuna)), … Setiap nama memerankan dirinya. Predikat berlaku persis seperti tertulis di buku keputusan.",
+        "formula": "|\\mathfrak{M}(\\Gamma^*)| = \\{t : t \\text{ term tertutup}\\}, \\quad t^{\\mathfrak{M}(\\Gamma^*)} = t",
+        "likes": "511",
+        "reposts": "127",
+        "reply": {
+          "handle": "@parno_petruk",
+          "displayName": "Lik Parno",
+          "time": "3 jam lalu",
+          "text": "Pengiring dari pengiring dari pengiring. Untung honornya cuma di atas kertas.",
+          "nestedReply": {
+            "handle": "@sekar_kalilio",
+            "displayName": "Sekar · Panggung & Bukti",
+            "time": "3 jam lalu",
+            "text": "Di atas kertas panggungnya memang tak berujung, Lik. Gedung kita aman."
+          }
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Lema Kebenaran: yang tertulis di buku terjadi di pentas, dan sebaliknya. Kasus \"ada\" beres karena setiap kalimat \"ada\" punya saksi bernama. Kasus \"setiap\" beres karena di pentas ini SEMUA penghuni bernama, jadi tak ada yang lolos dari pemeriksaan.",
+        "formula": "\\mathfrak{M}(\\Gamma^*) \\vDash \\varphi \\iff \\varphi \\in \\Gamma^*",
+        "likes": "286",
+        "reposts": "59"
+      },
+      {
+        "index": 7,
+        "text": "6/ Masalah terakhir: \"Permadi adalah Arjuna.\" Di model term, papan Permadi dan papan Arjuna dua benda, jadi kalimat itu salah. Solusinya: ikat dengan benang merah! Kelompokkan term yang menurut buku sama, jadikan kelompok sebagai penghuni. Kakekku cuma bilang: \"Di wayang, satu ksatria memang punya banyak nama.\"",
+        "formula": "t \\approx t' \\iff t = t' \\in \\Gamma^*, \\qquad \\mathfrak{M}/{\\approx}",
+        "likes": "623",
+        "reposts": "150"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus, versi kedua: kalau sesuatu benar di SETIAP pentas yang setia pada balungan, maka balungan + sangkalannya tak punya pentas, jadi tak konsisten, jadi sesuatu itu bisa diturunkan. Γ ⊨ φ ⇒ Γ ⊢ φ. Pentas dari nama-nama memang tak muat di gedung kami, tapi teorema hanya janji: pentasnya ADA. Sabtu ini tonton yang versi muat-gedung, ya.",
+        "formula": "\\Gamma \\vDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi",
+        "likes": "845",
+        "reposts": "209",
+        "reply": {
+          "handle": "@wiryo_arjuna",
+          "displayName": "Pak Wiryo",
+          "time": "1 jam lalu",
+          "text": "Empat puluh tahun aku bilang begitu. Ternyata ada buktinya. Sabtu malam, pukul delapan, jangan telat."
+        }
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari Gedung Wayang Orang Bharata di Senen.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Kalimat yang tak bisa dibantah di atas kertas selalu punya negeri tempat ia benar.",
+        "resonance": "Teorema Kelengkapan: bila $\\Gamma$ konsisten, ada $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\Gamma$."
+      },
+      {
+        "number": "02",
+        "text": "Beri nama kepada setiap yang dikatakan ada, dan pilihlah nama yang belum pernah disebut siapa pun.",
+        "resonance": "Lema Henkin: kalimat saksi $\\exists x\\, \\varphi(x) \\to \\varphi(c)$ dengan $c$ konstanta baru menjaga konsistensi."
+      },
+      {
+        "number": "03",
+        "text": "Pasang papan nama dulu, baru jawab pertanyaan. Jawaban tak pernah mencopot papan.",
+        "resonance": "$\\Gamma' \\subseteq \\Gamma^*$: kejenuhan diwarisi karena Lindenbaum hanya menambah kalimat, dan dijalankan di $\\mathcal{L}'$."
+      },
+      {
+        "number": "04",
+        "text": "Bila tak ada pemain, biarkan nama-nama itu sendiri yang naik ke panggung.",
+        "resonance": "Model term: domainnya term tertutup, dan $t^{\\mathfrak{M}(\\Gamma^*)} = t$."
+      },
+      {
+        "number": "05",
+        "text": "Di negeri yang semua penghuninya bernama, \"semua\" cukup diperiksa satu nama demi satu nama.",
+        "resonance": "Model term tertutupi; bersama kejenuhan, ini menangani kasus kuantor di Lema Kebenaran."
+      },
+      {
+        "number": "06",
+        "text": "Dua nama untuk satu ksatria bukan dua ksatria; ikat keduanya ke satu gantungan.",
+        "resonance": "Model faktor: $[t]_\\approx = [t']_\\approx$ tepat ketika $t = t' \\in \\Gamma^*$."
+      },
+      {
+        "number": "07",
+        "text": "Pentas yang dibangun dari nama-nama hanya satu saksi; pentas yang muat di gedung juga sah.",
+        "resonance": "Model yang dibangun bukti bukan satu-satunya model $\\Gamma$, dan tak harus dunia yang dimaksud penulisnya."
+      },
+      {
+        "number": "08",
+        "text": "Yang terjadi di setiap pentas yang setia pasti bisa ditulis alasannya.",
+        "resonance": "Versi kedua: $\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Buku Catatan yang Tak Pernah Bohong",
+    "subtitle": "Catatan batin seorang penata panggung asli Kwitang di Gedung Wayang Orang Bharata, dari sore ketika balungan lakon tiba sampai malam ketika lampu panggung padam selepas pentas ulang tahun",
+    "paragraphs": [
+      "Lima kalimat, cuma lima kalimat di kertas yang dilipat empat, dan Pak Wiryo sudah tersenyum seperti orang yang baru dapat undian, asal lakonnya runtut pasti ada pentasnya, dua puluh tahun aku dengar kalimat itu di bangku kayu ini, sambil ngopi, sambil merokok dulu waktu aku masih merokok, dan dua puluh tahun aku jawab dengan kalimat yang sama, tidak ketemu pertentangan belum berarti bisa dipentaskan, Pak, sebab aku tahu panggung, aku tahu kabel yang putus lima menit sebelum gending pertama, aku tahu kostum yang ternyata dipakai dua pemain di adegan yang sama, aku tahu betapa sering kertas bilang bisa tapi badan bilang tidak, dan sekarang si Sekar, anak yang dulu kugendong ke atas panggung supaya bisa lihat gamelan dari dekat, anak yang dulu menangis waktu irah-irahannya kebesaran, duduk di meja rias dengan buku tulis dan kapur dan bilang pertanyaanku sudah dijawab orang hampir seratus tahun lalu.",
+      "Papan nama jati dari laci Bu Darmi, siapa sangka papan-papan sisa lakon yang sudah lupa judulnya itu jadi pemain, dan aku tertawa waktu ia bilang biar nama-nama itu sendiri yang naik panggung, Lik Parno juga tertawa, pengiring dari pengiring dari pengiring, panggungnya tak ada ujungnya, Nduk, tapi waktu aku tanya siapa yang tak mau pergi dari hutan ia menunjuk papan bertanda d₀ dan menjelaskan, dan penjelasannya rapat, rapat seperti sambungan panggung yang dipaku dua kali, dan waktu aku tanya kenapa papan dipasang dulu baru pertanyaan dijawab, ia bilang menjawab tak pernah mencopot papan, dan aku menggambar dua kotak dan satu panah di bukuku karena aku tak mau lupa, lalu aku menemukan celah, Permadi adalah Arjuna, dua papan dua benda, salah, dan aku senang sebentar, sebentar saja, sebab Pak Wiryo menyahut dari kursi rias, Permadi, Janaka, Parta, Dananjaya, semuanya aku, dan Sekar mengambil benang merah dan mengikat dua papan ke satu gantungan, dan semuanya beres lagi, dan aku tak bisa marah, aku malah ingin bertepuk tangan.",
+      "Malam ini gedung penuh, Pak Wiryo jadi Arjuna lagi, dipanggil Permadi oleh ibunya dan Janaka oleh Semar, dan tak satu penonton pun bingung, Lik Parno melepas topeng Petruk dan jadi penghuni hutan yang keras kepala, pentasnya kecil, muat di gedung, empat puluh pemain, sama sekali lain dari pentas papan-papan yang tak berujung itu, dan dua-duanya membuat lima kalimat itu benar, itu yang tak pernah kumengerti sebelumnya, bahwa pentas yang dijanjikan teorema itu bukan pentas kita, ia hanya bukti bahwa sebuah pentas ada, dan yang lebih membuatku diam lama adalah bagian kedua, bahwa apa pun yang terjadi di setiap pentas yang setia pada balungan pasti bisa kutulis alasannya di buku ini, jadi bukuku bukan cuma urusan kertas, bukuku tidak kurang satu baris pun, dan di balik poster lama aku sudah menggambar peta perkakasku, panah dari setiap aturan ke langkah yang memakainya, hampir semuanya punya panah, lampu panggung padam, kopi di gelas sudah dingin, Pak Wiryo duduk di sebelahku tanpa bicara, dan aku bilang pelan, asal runtut, Pak, pasti ada pentasnya."
+    ]
+  },
+  "song": {
+    "title": "Asal Runtut, Pasti Berpentas",
+    "artist": "Orkes Gambang Kromong Kali Lio",
+    "album": "Almanak Teorema Kelengkapan Orde Pertama · Lagu Kedelapan",
+    "tempo": "92 BPM · Irama gambang kromong, lagu sayur",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/teorema-kelengkapan-orde-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lima kalimat di kertas terlipat,",
+          "Tak saling bantah, tersusun rapat,",
+          "Penghuni hutan tak punya nama,",
+          "Adakah pentas, tanya kita bersama."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Buka laci, ambil papan jati,",
+          "Nama baru untuk yang ada di sini,",
+          "Lalu tanya dijawab satu per satu,",
+          "Asal tak runtuh, jawab ya selalu."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Asal runtut, pasti berpentas,",
+          "Nama-nama naik ke atas pentas,",
+          "Dua nama satu gantungan,",
+          "Benang merah pengikat kesamaan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Yang terjadi di setiap panggung setia,",
+          "Pasti tertulis di buku yang sama,",
+          "Lawan tanpa pentas pasti tak runtut,",
+          "Alasannya ada, tinggal dirunut."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Panggung di kertas tak berujung jauh,",
+          "Panggung di gedung kecil dan teduh,",
+          "Dua-duanya sah, dua-duanya benar,",
+          "Kalimat yang sama bersinar-sinar."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Asal runtut, Pak, pasti ada pentasnya,", "Lampu padam, nama-nama tetap ada."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai lagu gambang kromong, musik Betawi yang lahir dari pertemuan bunyi gamelan dengan alat-alat gesek Tionghoa: gambang kayu dan kromong (deretan gong kecil) memegang melodi dan pola, tehyan, kongahyan, dan sukong menggesek suara yang melengking dan merayu, suling menyelinap di antaranya, sementara gendang, kecrek, dan gong menjaga irama. Bait 1 dinyanyikan pelan oleh satu suara diiringi gambang saja, seperti penata panggung yang bertanya kepada dirinya sendiri. Bait 2 berjalan dengan pukulan kromong yang teratur, satu pukulan untuk satu jawaban, menggambarkan Lema Lindenbaum. Reff dinyanyikan bersama, dengan tehyan yang naik setiap kali kata \"nama\" muncul. Bait 3 melambat pada baris tentang lawan yang tak berpentas, lalu terang kembali pada \"alasannya ada\". Bridge memainkan dua melodi, satu di tehyan yang panjang tak berujung dan satu di suling yang pendek dan hangat, lalu keduanya bertemu pada nada yang sama, seperti dua pentas yang sama-sama sah. Outro tinggal gambang dan gong, berhenti pada pukulan gong yang tenang."
+  },
+  "guidedImagery": {
+    "title": "Mendirikan Negeri dari Papan-Papan Nama",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan ke sebuah gedung wayang orang di Senen, Jakarta, memberi nama kepada yang belum bernama, memutuskan setiap pertanyaan dengan tenang, dan menyaksikan sebuah negeri berdiri dari nama-nama belaka.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Senja di Jalan Kali Lio",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu turun dari kereta di Stasiun Pasar Senen, lalu berjalan pelan menyusuri Jalan Kali Lio. Riuh pasar perlahan menjauh. Dari sebuah gedung di ujung jalan terdengar gamelan latihan, lembut dan berulang. Masuklah lewat pintu belakang. Di ruang rias, cermin-cermin berlampu menyala hangat, bau bedak dan kayu jati memenuhi udara, dan di meja tergeletak selembar kertas berisi lima kalimat.",
+        "sensoryCue": "Rasakan hangatnya lampu cermin di pipimu dan getar gong yang sampai ke telapak kaki.",
+        "image": "/images/teorema-kelengkapan-orde-pertama/guided-1.webp",
+        "conceptAnchor": "Himpunan kalimat $\\Gamma$ yang konsisten, dan pertanyaan: adakah struktur yang memenuhinya?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Papan untuk yang Belum Bernama",
+        "durationSeconds": 40,
+        "prompt": "Bukalah laci paling bawah lemari kostum. Di dalamnya bertumpuk papan nama dari kayu jati, polos, halus, dan berbau damar. Ambil satu. Pikirkan satu kalimat yang berkata \"ada seseorang\" tanpa menyebut siapa. Beri papan itu tanda baru yang belum pernah dipakai siapa pun, dan bisikkan: kalau memang ada, dialah orangnya. Letakkan papan itu. Ambil papan berikutnya. Laci itu tak pernah habis.",
+        "sensoryCue": "Rasakan berat ringan papan kayu di tanganmu, lalu letakkan dengan napas yang panjang.",
+        "image": "/images/teorema-kelengkapan-orde-pertama/section-saksi.webp",
+        "conceptAnchor": "Lema Henkin: kalimat saksi $\\exists x\\, \\varphi(x) \\to \\varphi(c)$ dengan konstanta baru, sehingga $\\Gamma'$ jenuh dan konsisten."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Papan-Papan Naik ke Panggung",
+        "durationSeconds": 45,
+        "prompt": "Sekarang bayangkan papan-papan itu, satu demi satu, naik ke panggung dan menjadi pemain. Setiap papan memerankan dirinya sendiri. Di belakangnya muncul papan \"pengiring dari\" papan itu, lalu \"pengiring dari pengiring\", berderet ke belakang, makin jauh makin kecil, sampai menjadi bayangan tinta di kabut panggung. Tak ada pemain tanpa nama di sana. Setiap kali sebuah kalimat di buku keputusan berkata ya, sebuah lampu kecil menyala di atas papan yang tepat.",
+        "sensoryCue": "Tarik napas saat sebuah papan naik, hembuskan saat lampunya menyala.",
+        "image": "/images/teorema-kelengkapan-orde-pertama/section-papan.webp",
+        "conceptAnchor": "Lema Lindenbaum memberi $\\Gamma^*$; model term $\\mathfrak{M}(\\Gamma^*)$ dihuni term tertutup, dan Lema Kebenaran menjamin $\\mathfrak{M}(\\Gamma^*) \\vDash \\varphi \\iff \\varphi \\in \\Gamma^*$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Benang Merah",
+        "durationSeconds": 40,
+        "prompt": "Di antara papan-papan itu, dua papan tampak berdiri berjauhan, padahal buku berkata keduanya satu ksatria. Ambil gulungan benang merah. Ikat kedua papan itu, perlahan, ke satu gantungan kayu. Rasakan bagaimana keduanya kini bergerak bersama, menari dengan langkah yang sama, dan tak ada cerita yang bertabrakan. Lakukan hal yang sama untuk setiap pasangan nama yang menurut buku adalah satu.",
+        "sensoryCue": "Rasakan simpul benang di ujung jarimu mengencang, lembut tetapi pasti.",
+        "image": "/images/teorema-kelengkapan-orde-pertama/section-ikat.webp",
+        "conceptAnchor": "Model faktor $\\mathfrak{M}/{\\approx}$: term-term yang menurut $\\Gamma^*$ sama dikelompokkan, sehingga kalimat identitas benar."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Negeri di Atas Hutan",
+        "durationSeconds": 45,
+        "prompt": "Mundurlah ke bangku penonton. Di kelir panggung, hutan perlahan berubah menjadi sebuah negeri yang terapung di atas pucuk-pucuk pohon, dihuni papan-papan nama dan gantungan-gantungan bertali merah. Setiap kalimat di kertas tadi benar di negeri itu. Lalu sadarilah satu hal lagi: apa pun yang benar di setiap negeri semacam itu, alasannya pasti bisa dituliskan, baris demi baris. Duduklah sejenak bersama kepastian itu, lalu bukalah matamu perlahan.",
+        "sensoryCue": "Rasakan tenangnya gong terakhir yang memudar, dan biarkan napasmu kembali ke irama biasa.",
+        "image": "/images/teorema-kelengkapan-orde-pertama/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Teorema Kelengkapan dan versi keduanya: $\\Gamma$ konsisten $\\Rightarrow$ terpenuhkan, dan $\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang Teorema Kelengkapan untuk logika orde pertama: dari arti konsisten dan terpenuhkan, empat langkah bukti, dan versi kedua $\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi$, sampai apa yang baru dibanding versi proposisional, jebakan tentang model yang dibangun, peran konstanta saksi dan identitas, kesetaraan kedua rumusan, peta aturan yang dipakai, dan kaitannya dengan kekompakan serta Löwenheim–Skolem.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa isi Teorema Kelengkapan untuk logika orde pertama?",
+        "answer": "Misalkan $\\Gamma$ himpunan kalimat orde pertama. Bila $\\Gamma$ konsisten, maka $\\Gamma$ terpenuhkan. Artinya, bila sistem derivasi kita tidak bisa menurunkan $\\bot$ dari $\\Gamma$, maka ada sebuah struktur, lengkap dengan domain dan tafsiran semua simbolnya, yang membuat setiap kalimat di $\\Gamma$ benar.",
+        "formula": "\\Gamma \\nvdash \\bot \\;\\Longrightarrow\\; \\text{ada } \\mathfrak{M} \\text{ dengan } \\mathfrak{M} \\vDash \\Gamma"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Bagaimana buktinya, singkatnya?",
+        "answer": "Empat langkah. (1) Lema Henkin: perluas $\\Gamma$ menjadi $\\Gamma'$ yang jenuh dan konsisten di bahasa $\\mathcal{L}'$ yang punya konstanta baru. (2) Lema Lindenbaum: perluas $\\Gamma'$ menjadi $\\Gamma^*$ yang konsisten dan lengkap; ia tetap jenuh karena memuat $\\Gamma'$. (3) Bangun model term $\\mathfrak{M}(\\Gamma^*)$; menurut Lema Kebenaran, ia membuat benar tepat kalimat-kalimat tanpa $=$ yang ada di $\\Gamma^*$, termasuk semua kalimat $\\Gamma$. (4) Bila $\\Gamma$ memuat $=$, pakai model faktor $\\mathfrak{M}/{\\approx}$ dan Lema Kebenarannya.",
+        "formula": "\\Gamma \\subseteq \\Gamma' \\subseteq \\Gamma^*, \\qquad \\mathfrak{M}(\\Gamma^*) \\vDash \\Gamma \\;\\text{ atau }\\; \\mathfrak{M}/{\\approx} \\vDash \\Gamma"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa versi kedua Teorema Kelengkapan?",
+        "answer": "Untuk semua himpunan kalimat $\\Gamma$ dan kalimat $\\varphi$: bila $\\Gamma \\vDash \\varphi$, maka $\\Gamma \\vdash \\varphi$. Setiap kalimat yang benar di semua model $\\Gamma$ punya derivasi dari $\\Gamma$. Buktinya: $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak terpenuhkan, jadi menurut versi pertama tak konsisten, jadi $\\Gamma \\vdash \\varphi$.",
+        "formula": "\\Gamma \\vDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa yang baru dibanding Teorema Kelengkapan untuk logika proposisional?",
+        "answer": "Di logika proposisional cukup Lema Lindenbaum dan sebuah valuasi. Di orde pertama ada tiga tambahan: konstanta saksi dan himpunan jenuh untuk menangani kuantor, model term yang domainnya term tertutup untuk menangani simbol fungsi, dan model faktor untuk menangani identitas. Rangkaian buktinya juga lebih panjang: Henkin dulu, baru Lindenbaum, lalu model term atau model faktor.",
+        "formula": "\\text{proposisional: } \\Gamma \\to \\Gamma^* \\to \\mathfrak{v}(\\Gamma^*) \\qquad \\text{orde pertama: } \\Gamma \\to \\Gamma' \\to \\Gamma^* \\to \\mathfrak{M}(\\Gamma^*) \\to \\mathfrak{M}/{\\approx}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Dasar",
+        "question": "Mengapa teorema ini berbicara tentang himpunan kalimat, bukan formula sembarang?",
+        "answer": "Kalimat adalah formula tanpa variabel bebas, sehingga benar atau salahnya di sebuah struktur tidak bergantung pada penugasan variabel. Seluruh bab ini, termasuk Lindenbaum dan Lema Kebenaran, bekerja dengan himpunan kalimat. Kalimat saksi $\\exists x\\, \\varphi(x) \\to \\varphi(c)$ juga kalimat, karena $\\varphi(x)$ hanya punya $x$ bebas dan $x$ terikat di sana.",
+        "formula": "\\varphi \\text{ kalimat} \\iff \\varphi \\text{ tak punya variabel bebas}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\Gamma'$, $\\Gamma^*$, $\\mathfrak{M}(\\Gamma^*)$, dan $\\mathfrak{M}/{\\approx}$?",
+        "answer": "$\\Gamma'$ adalah perluasan jenuh dan konsisten dari $\\Gamma$ di bahasa $\\mathcal{L}'$ (hasil Lema Henkin). $\\Gamma^*$ adalah perluasan lengkap dan konsisten dari $\\Gamma'$ (hasil Lema Lindenbaum). $\\mathfrak{M}(\\Gamma^*)$ adalah model term: domainnya term tertutup, predikat dibaca dari kalimat atom di $\\Gamma^*$. $\\mathfrak{M}/{\\approx}$ adalah model faktor: domainnya kelas-kelas $[t]_\\approx$, dengan $t \\approx t'$ bila $t = t' \\in \\Gamma^*$.",
+        "formula": "\\Gamma \\subseteq \\Gamma' \\subseteq \\Gamma^*"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\vdash$ dan $\\vDash$ di orde pertama?",
+        "answer": "$\\Gamma \\vdash \\varphi$ berarti ada derivasi $\\varphi$ dari $\\Gamma$ di sistem derivasi kita, memakai aturan penghubung, kuantor, dan identitas. $\\Gamma \\vDash \\varphi$ berarti setiap struktur yang membuat semua kalimat $\\Gamma$ benar juga membuat $\\varphi$ benar. Yang pertama berbicara tentang tulisan berhingga; yang kedua tentang semua struktur yang mungkin, termasuk yang domainnya tak berhingga. Kesehatan dan kelengkapan bersama menunjukkan keduanya sama.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah mengganti $\\Gamma$ dengan $\\Delta$ di tengah bukti versi kedua?",
+        "answer": "Karena $\\Gamma$ di teorema dan di akibatnya sama-sama berlaku untuk semua himpunan, dan di bukti akibat kita akan memakai teorema untuk himpunan $\\Gamma \\cup \\{\\lnot\\varphi\\}$, bukan untuk $\\Gamma$. Menulis ulang teorema dengan huruf $\\Delta$ mencegah kita tertukar: untuk setiap $\\Delta$, bila $\\Delta$ tak terpenuhkan maka $\\Delta$ tak konsisten; lalu ambil $\\Delta = \\Gamma \\cup \\{\\lnot\\varphi\\}$.",
+        "formula": "\\Delta = \\Gamma \\cup \\{\\lnot\\varphi\\}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah Teorema Kelengkapan berkata: bila terpenuhkan, maka konsisten?",
+        "answer": "Tidak, itu arah sebaliknya, dan itu akibat teorema kesehatan (soundness). Kesehatan: aturan derivasi menjaga kebenaran, jadi himpunan yang punya model tak bisa menurunkan $\\bot$. Kelengkapan: himpunan yang tak bisa menurunkan $\\bot$ pasti punya model. Arah kelengkapan jauh lebih sulit, karena kita harus menciptakan model.",
+        "formula": "\\text{kesehatan: terpenuhkan} \\Rightarrow \\text{konsisten} \\qquad \\text{kelengkapan: konsisten} \\Rightarrow \\text{terpenuhkan}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah model yang dibangun bukti adalah satu-satunya model $\\Gamma$?",
+        "answer": "Bukan. Teorema hanya menjamin ada sedikitnya satu model, dan bukti menunjuk satu saksi. Dalam contoh balungan Wanamarta, model faktor berisi kelas-kelas term yang tak berujung, sedangkan pentas di gedung hanya punya empat puluh pemain. Keduanya model yang sah. Pilihan-pilihan di Lema Lindenbaum, misalnya urutan daftar kalimat, juga bisa menghasilkan model term yang berbeda.",
+        "formula": "\\mathfrak{M}/{\\approx} \\vDash \\Gamma \\quad\\text{dan}\\quad \\mathfrak{N} \\vDash \\Gamma \\text{ untuk banyak } \\mathfrak{N} \\text{ lain}"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah model yang dibangun selalu tak berhingga?",
+        "answer": "Model term selalu tak berhingga dan terbilang, karena konstanta $d_i$ saja sudah tak hingga banyaknya dan semua term tertutup bisa didaftar. Model faktor bisa berhingga, karena banyak term bisa jatuh ke kelas yang sama. Contoh naskah: $\\forall x\\, \\forall y\\,(x = y)$ konsisten, tetapi hanya dipenuhi struktur yang domainnya tepat satu anggota.",
+        "formula": "\\forall x\\, \\forall y\\;(x = y)"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Mengapa tidak melengkapi dulu dengan Lindenbaum, baru menambah konstanta saksi?",
+        "answer": "Karena himpunan yang lengkap di $\\mathcal{L}$ tidak lagi lengkap di $\\mathcal{L}'$: kalimat-kalimat yang memuat konstanta baru belum diputuskan. Sebaliknya, bila kita melengkapi di $\\mathcal{L}'$ lebih dulu, semua konstanta baru sudah muncul di himpunan itu, sehingga argumen \"konstantanya baru\" tak berlaku lagi dan kalimat saksi bisa merusak konsistensi. Urutan yang benar: jenuhkan di $\\mathcal{L}'$, lalu lengkapi di $\\mathcal{L}'$. Kejenuhan terwarisi karena Lindenbaum hanya menambah kalimat.",
+        "formula": "\\text{Henkin di } \\mathcal{L}' \\;\\to\\; \\text{Lindenbaum di } \\mathcal{L}'"
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah bukti kelengkapan memberi kita derivasi $\\varphi$ dari $\\Gamma$?",
+        "answer": "Tidak. Bukti versi kedua hanya menunjukkan bahwa derivasi itu ada, lewat jalan memutar: $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak terpenuhkan, jadi tak konsisten. Ia tidak membangun derivasinya. Sebagai pengayaan: di logika orde pertama tak ada prosedur mekanis yang selalu bisa memutuskan konsistensi, jadi langkah Lindenbaum pun tak bisa dijalankan sebagai program yang selalu berhenti.",
+        "formula": "\\text{ada derivasi} \\neq \\text{derivasi ditemukan}"
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Dalam cerita Gedung Wayang Orang Bharata, apa padanan setiap langkah bukti?",
+        "answer": "Balungan lakon adalah $\\Gamma$. Papan nama jati baru dari laci Bu Darmi adalah konstanta saksi Henkin, dan kalimat \"kalau ada yang tak mau pergi, maka $d_0$ orangnya\" adalah kalimat saksi. Buku keputusan Sekar yang menjawab setiap pertanyaan adalah $\\Gamma^*$ dari Lindenbaum. Papan-papan nama yang naik panggung adalah model term. Benang merah dan gantungan adalah kelas ekuivalen model faktor. Buku catatan Bang Jali adalah sistem derivasi.",
+        "formula": "\\text{papan baru} \\leftrightarrow c, \\quad \\text{buku keputusan} \\leftrightarrow \\Gamma^*, \\quad \\text{gantungan} \\leftrightarrow [t]_\\approx"
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Mengapa dasanama Arjuna cocok untuk menjelaskan identitas?",
+        "answer": "Dalam wayang, satu tokoh bisa punya banyak nama: Arjuna juga disebut Permadi, Janaka, Parta, dan Dananjaya. Nama-namanya banyak, orangnya satu. Itu persis yang dilakukan model faktor: term-term yang menurut $\\Gamma^*$ sama, seperti $\\mathit{permadi}$ dan $\\mathit{arjuna}$, dikelompokkan dalam satu kelas, dan kelas itulah satu penghuni dunia. Analogi ini juga menunjukkan mengapa model term saja gagal: di sana setiap nama dianggap orang yang berbeda.",
+        "formula": "[\\mathit{permadi}]_\\approx = [\\mathit{arjuna}]_\\approx"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan bahwa kedua versi setara?",
+        "answer": "Arah versi pertama ke versi kedua adalah bukti akibat di naskah. Untuk arah sebaliknya (soal latihan): misalkan $\\Gamma$ konsisten dan andaikan tak terpenuhkan. Karena tak ada struktur yang memenuhi $\\Gamma$, setiap struktur yang memenuhi $\\Gamma$ (tak ada satu pun) juga memenuhi $\\bot$, jadi $\\Gamma \\vDash \\bot$. Menurut versi kedua $\\Gamma \\vdash \\bot$, bertentangan dengan konsistensi $\\Gamma$. Maka $\\Gamma$ terpenuhkan.",
+        "formula": "\\Gamma \\text{ tak terpenuhkan} \\Rightarrow \\Gamma \\vDash \\bot \\Rightarrow \\Gamma \\vdash \\bot"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Aturan derivasi mana yang diperlukan untuk membuktikan kelengkapan orde pertama?",
+        "answer": "Telusuri setiap hasil antara. Sifat himpunan lengkap dan konsisten memakai aturan penghubung. Lema Henkin memakai teorema generalisasi kuat, yang bersandar pada aturan $\\forall\\mathrm{Intro}$ (atau padanannya) dengan syarat variabel eigen. Sifat himpunan jenuh memakai $\\exists\\mathrm{Intro}$ dan $\\to\\mathrm{Elim}$. Lindenbaum memakai sifat \"bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten\" dan keberhinggaan derivasi. Model faktor memakai aturan identitas. Versi kedua memakai penalaran klasik, misalnya $\\bot_C$ di deduksi alami.",
+        "formula": "\\forall\\mathrm{Intro},\\; \\exists\\mathrm{Intro},\\; {=}\\mathrm{Intro},\\; {=}\\mathrm{Elim},\\; \\bot_C,\\; \\dots"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa bahasa perlu diperluas dengan konstanta baru, dan apakah itu tidak mengubah $\\Gamma$?",
+        "answer": "Bahasa asal bisa tak punya cukup konstanta untuk menjadi saksi, atau tak punya konstanta sama sekali, misalnya bahasa teori himpunan. Penambahan konstanta tidak mengubah isi $\\Gamma$, dan naskah membuktikan bahwa $\\Gamma$ tetap konsisten di $\\mathcal{L}'$. Model yang dibangun adalah struktur untuk $\\mathcal{L}'$; karena kalimat-kalimat $\\Gamma$ tak menyebut konstanta baru, kebenarannya hanya bergantung pada tafsiran simbol-simbol $\\mathcal{L}$. (Catatan pengayaan: dengan membuang tafsiran konstanta baru, kita mendapat struktur untuk $\\mathcal{L}$ yang tetap memenuhi $\\Gamma$.)",
+        "formula": "\\mathcal{L}' = \\mathcal{L} \\cup \\{d_0, d_1, \\dots\\}"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah teorema ini berlaku untuk semua sistem derivasi di buku ini?",
+        "answer": "Ya. Naskah merujuk proposisi yang sesuai di keempat sistem: derivasi aksiomatik, kalkulus sekuen, deduksi alami, dan tablo. Untuk masing-masing sudah dibuktikan sifat-sifat yang dibutuhkan, seperti generalisasi kuat, sifat himpunan lengkap dan konsisten, dan hubungan antara $\\Gamma \\vdash \\varphi$ dan ketakkonsistenan $\\Gamma \\cup \\{\\lnot\\varphi\\}$. Jadi teorema yang sama berlaku untuk keempatnya.",
+        "formula": "\\vdash_{\\text{AX}},\\; \\vdash_{\\text{SC}},\\; \\vdash_{\\text{ND}},\\; \\vdash_{\\text{Tab}}"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang datang sesudah Teorema Kelengkapan?",
+        "answer": "Dua akibat besar dibahas di topik berikutnya bab ini. Teorema Kekompakan: bila setiap bagian berhingga dari $\\Gamma$ terpenuhkan, $\\Gamma$ terpenuhkan. Teorema Löwenheim–Skolem: himpunan kalimat yang terpenuhkan punya model yang berhingga atau terbilang tak hingga. Keduanya sudah tampak di bukti kita: derivasi itu berhingga, dan model yang kita bangun paling banyak terbilang tak hingga.",
+        "formula": "\\text{kelengkapan} \\;\\Longrightarrow\\; \\text{kekompakan}, \\; \\text{Löwenheim–Skolem}"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang Teorema Kelengkapan dalam versi logika orde pertama: penjelasan pembuka, teorema bahwa setiap himpunan kalimat yang konsisten terpenuhkan beserta buktinya (lewat perluasan jenuh, Lema Lindenbaum, model term, dan model faktor untuk identitas), akibatnya bahwa setiap konsekuensi semantik terturunkan beserta buktinya, dan dua soal latihan. Naskah ini berasal dari bab The Completeness Theorem di Open Logic, yang dipakai bersama untuk logika proposisional; di sini dipakai cabang orde pertamanya. Sesudahnya ada catatan tambahan yang ditandai: apa yang baru di orde pertama, ringkasan alat-alat, contoh, jebakan, penyelesaian soal, pengayaan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Teorema Kelengkapan",
+        "body": "Mari kita gabungkan hasil-hasil kita: kita sampai pada teorema kelengkapan."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema (Teorema Kelengkapan)",
+        "body": "Misalkan $\\Gamma$ himpunan kalimat. Bila $\\Gamma$ konsisten, maka $\\Gamma$ terpenuhkan.",
+        "formula": "\\Gamma \\text{ konsisten} \\;\\Longrightarrow\\; \\Gamma \\text{ terpenuhkan}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema",
+        "body": "Misalkan $\\Gamma$ konsisten. Menurut Lema Henkin, ada himpunan jenuh dan konsisten $\\Gamma' \\supseteq \\Gamma$. Menurut Lema Lindenbaum, ada $\\Gamma^* \\supseteq \\Gamma'$ yang konsisten dan lengkap. Karena $\\Gamma' \\subseteq \\Gamma^*$, untuk setiap formula $\\varphi(x)$, $\\Gamma^*$ memuat sebuah kalimat berbentuk $\\exists x\\, \\varphi(x) \\to \\varphi(c)$, sehingga $\\Gamma^*$ jenuh. Bila $\\Gamma$ tidak memuat $=$, maka menurut Lema Kebenaran, $\\mathfrak{M}(\\Gamma^*) \\vDash \\varphi$ bila dan hanya bila $\\varphi \\in \\Gamma^*$. Dari sini khususnya berlaku bahwa untuk semua $\\varphi \\in \\Gamma$, $\\mathfrak{M}(\\Gamma^*) \\vDash \\varphi$, jadi $\\Gamma$ terpenuhkan. Bila $\\Gamma$ memuat $=$, maka menurut Lema Kebenaran untuk model faktor, untuk semua kalimat $\\varphi$, $\\mathfrak{M}/{\\approx} \\vDash \\varphi$ bila dan hanya bila $\\varphi \\in \\Gamma^*$. Khususnya, $\\mathfrak{M}/{\\approx} \\vDash \\varphi$ untuk semua $\\varphi \\in \\Gamma$, jadi $\\Gamma$ terpenuhkan.",
+        "formula": "\\varphi \\in \\Gamma \\subseteq \\Gamma' \\subseteq \\Gamma^* \\;\\Longrightarrow\\; \\mathfrak{M}(\\Gamma^*) \\vDash \\varphi \\;\\;\\text{atau}\\;\\; \\mathfrak{M}/{\\approx} \\vDash \\varphi"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat (Teorema Kelengkapan, Versi Kedua)",
+        "body": "Untuk semua $\\Gamma$ dan kalimat $\\varphi$: bila $\\Gamma \\vDash \\varphi$, maka $\\Gamma \\vdash \\varphi$.",
+        "formula": "\\Gamma \\vDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vdash \\varphi"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Akibat",
+        "body": "Perhatikan bahwa $\\Gamma$ di akibat ini dan di teorema sama-sama dikuantifikasi universal. Supaya kita tidak bingung sendiri, mari kita nyatakan ulang teorema itu dengan variabel lain: untuk setiap himpunan kalimat $\\Delta$, bila $\\Delta$ konsisten, maka $\\Delta$ terpenuhkan. Dengan kontraposisi, bila $\\Delta$ tak terpenuhkan, maka $\\Delta$ tak konsisten. Kita akan memakai ini untuk membuktikan akibatnya.\nMisalkan $\\Gamma \\vDash \\varphi$. Maka $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak terpenuhkan, menurut proposisi di bab semantik orde pertama. Dengan mengambil $\\Gamma \\cup \\{\\lnot\\varphi\\}$ sebagai $\\Delta$, rumusan teorema tadi memberi kita bahwa $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Menurut proposisi yang bersesuaian di bab sistem derivasi (untuk derivasi aksiomatik, kalkulus sekuen, deduksi alami, atau tablo), $\\Gamma \\vdash \\varphi$.",
+        "formula": "\\Gamma \\vDash \\varphi \\;\\Rightarrow\\; \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak terpenuhkan} \\;\\Rightarrow\\; \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten} \\;\\Rightarrow\\; \\Gamma \\vdash \\varphi"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal 1",
+        "body": "Pakai Akibat (versi kedua) untuk membuktikan Teorema (versi pertama), sehingga terbukti bahwa kedua rumusan teorema kelengkapan setara."
+      },
+      {
+        "kind": "prob",
+        "title": "Soal 2",
+        "body": "Agar sebuah sistem derivasi lengkap, aturan-aturannya harus cukup kuat untuk membuktikan bahwa setiap himpunan yang tak terpenuhkan tak konsisten. Aturan derivasi mana yang diperlukan untuk membuktikan kelengkapan? Adakah aturan yang tidak dipakai di mana pun dalam bukti? Untuk menjawab pertanyaan-pertanyaan ini, buatlah daftar atau diagram yang menunjukkan aturan derivasi mana dipakai di hasil mana yang mengarah ke bukti Teorema Kelengkapan. Pastikan kamu mencatat pemakaian aturan yang diam-diam dalam bukti-bukti itu."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Apa yang Baru di Orde Pertama",
+        "body": "Catatan tambahan, bukan bagian naskah. Di versi proposisional, bukti hanya butuh Lema Lindenbaum dan valuasi $\\mathfrak{v}(\\Gamma^*)$. Di orde pertama, yang dibangun adalah struktur, dan rangka bukti bab ini menyebut tiga hambatan: kuantor $\\exists$ butuh penghuni yang mewujudkannya, simbol fungsi butuh tafsiran, dan $=$ punya tafsiran tetap. Jawabannya berturut-turut: himpunan jenuh dengan konstanta saksi, model term yang domainnya term tertutup, dan model faktor. Karena itu bukti orde pertama punya satu langkah di depan (Henkin) dan satu cabang di belakang (identitas)."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Alat-Alat yang Dirangkai",
+        "body": "Catatan tambahan. (1) Lema Henkin: setiap $\\Gamma$ konsisten bisa diperluas menjadi $\\Gamma'$ yang jenuh dan konsisten di $\\mathcal{L}' = \\mathcal{L} \\cup \\{d_0, d_1, \\dots\\}$. (2) Lema Lindenbaum: setiap himpunan konsisten bisa diperluas menjadi himpunan lengkap dan konsisten. (3) Model term $\\mathfrak{M}(\\Gamma^*)$: domain term tertutup, $c^{\\mathfrak{M}} = c$, $f^{\\mathfrak{M}}(t_1, \\dots, t_n) = f(t_1, \\dots, t_n)$, dan $\\langle t_1, \\dots, t_n \\rangle \\in R^{\\mathfrak{M}}$ bila $R(t_1, \\dots, t_n) \\in \\Gamma^*$. (4) Lema Kebenaran: untuk $\\varphi$ tanpa $=$, $\\mathfrak{M}(\\Gamma^*) \\vDash \\varphi$ bila dan hanya bila $\\varphi \\in \\Gamma^*$. (5) Model faktor dan Lema Kebenarannya untuk semua kalimat. Teorema Kelengkapan adalah rangkaian kelimanya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa $\\Gamma^*$ Tetap Jenuh",
+        "body": "Catatan tambahan. Lema Kebenaran butuh $\\Gamma^*$ yang jenuh, tetapi Lindenbaum hanya menjanjikan lengkap dan konsisten. Naskah menutup celah ini dengan satu kalimat: karena $\\Gamma' \\subseteq \\Gamma^*$, setiap kalimat saksi $\\exists x\\, \\varphi(x) \\to \\varphi(c)$ di $\\Gamma'$ juga ada di $\\Gamma^*$. Kejenuhan hanyalah syarat \"memuat kalimat-kalimat tertentu\", jadi ia diwarisi oleh setiap himpunan yang lebih besar. Dua hal harus dijaga: Lindenbaum dijalankan pada daftar semua kalimat $\\mathcal{L}'$, dan Henkin dijalankan lebih dulu."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Dua Cabang Bukti",
+        "body": "Catatan tambahan. Lema Kebenaran untuk model term hanya berlaku bagi kalimat tanpa $=$, karena di model term $t = t'$ benar hanya bila $t$ dan $t'$ term yang sama. Jadi bila $\\Gamma$ tak memuat $=$, model term sudah memenuhi $\\Gamma$ (semua subformula kalimat $\\Gamma$ juga tanpa $=$). Bila $\\Gamma$ memuat $=$, kita pindah ke model faktor $\\mathfrak{M}/{\\approx}$, yang Lema Kebenarannya berlaku untuk semua kalimat. Kasus barunya hanya kalimat $t = t'$: benar bila $[t]_\\approx = [t']_\\approx$, yaitu bila $t \\approx t'$, yaitu bila $t = t' \\in \\Gamma^*$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Balungan Lakon Babad Wanamarta",
+        "body": "Contoh tambahan. Ambil $\\Gamma = \\{\\forall x\\,(P(x) \\to B(x)),\\; P(\\mathit{permadi}),\\; \\mathit{permadi} = \\mathit{arjuna},\\; \\exists x\\,(H(x) \\land \\lnot G(x)),\\; k(\\mathit{arjuna}) = \\mathit{semar}\\}$, dengan $P$ \"Pandawa\", $B$ \"ikut membuka hutan\", $H$ \"penghuni hutan\", $G$ \"pergi\", $k$ \"pengiring dari\". Henkin menambahkan antara lain $\\exists x\\,(H(x) \\land \\lnot G(x)) \\to (H(d_0) \\land \\lnot G(d_0))$. Lindenbaum memasukkan semua yang terturunkan, seperti $B(\\mathit{permadi})$, $B(\\mathit{arjuna})$, $H(d_0)$, $\\lnot G(d_0)$, dan $k(\\mathit{permadi}) = \\mathit{semar}$, lalu memutuskan sisanya, misalnya $B(\\mathit{semar})$. Model term berdomain $\\mathit{permadi}, \\mathit{arjuna}, \\mathit{semar}, d_0, d_1, \\dots, k(\\mathit{arjuna}), k(k(\\mathit{arjuna})), \\dots$. Karena $\\Gamma$ memuat $=$, kita pakai model faktor: $[\\mathit{permadi}]_\\approx = [\\mathit{arjuna}]_\\approx$ dan $[k(\\mathit{arjuna})]_\\approx = [\\mathit{semar}]_\\approx$. Di sana kelima kalimat $\\Gamma$ benar."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Model yang Dibangun Hanya Saksi",
+        "body": "Catatan tambahan. Teorema menjamin keberadaan model, bukan model tertentu. Model term selalu tak berhingga dan terbilang; model faktor bisa berhingga, seperti untuk $\\forall x\\, \\forall y\\,(x = y)$ yang hanya punya model berdomain satu anggota (contoh dari naskah bagian identitas). Model yang dibangun juga belum tentu \"dunia yang dimaksud\": untuk aksioma tentang bilangan, penghuninya adalah kelas-kelas term, bukan bilangan. Hilbert benar bahwa konsistensi menjamin keberadaan sebuah struktur, tetapi struktur itu bisa sangat jauh dari bayangan penulis aksiomanya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengganti Huruf dan Kontraposisi",
+        "body": "Catatan tambahan. Bukti akibat memakai teorema bukan untuk $\\Gamma$, melainkan untuk $\\Gamma \\cup \\{\\lnot\\varphi\\}$. Karena itu naskah lebih dulu menulis teorema dengan huruf $\\Delta$. Lalu teorema dibalik dengan kontraposisi: \"bila $\\Delta$ konsisten maka terpenuhkan\" setara dengan \"bila $\\Delta$ tak terpenuhkan maka tak konsisten\". Dua proposisi lain menyambungkan ujung-ujungnya: $\\Gamma \\vDash \\varphi$ bila dan hanya bila $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak terpenuhkan, dan $\\Gamma \\vdash \\varphi$ bila dan hanya bila $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Versi Kedua pada Arjuna Membuka Hutan",
+        "body": "Contoh tambahan. Dengan $\\Gamma$ balungan Wanamarta, $\\Gamma \\vDash B(\\mathit{arjuna})$: di setiap model $\\mathfrak{N}$ dari $\\Gamma$, $\\mathit{permadi}^{\\mathfrak{N}} = \\mathit{arjuna}^{\\mathfrak{N}}$, nilai itu ada di $P^{\\mathfrak{N}}$, jadi juga di $B^{\\mathfrak{N}}$. Versi kedua menjamin $\\Gamma \\vdash B(\\mathit{arjuna})$. Di deduksi alami: dari $P(\\mathit{permadi})$ dan $\\mathit{permadi} = \\mathit{arjuna}$, ${=}\\mathrm{Elim}$ memberi $P(\\mathit{arjuna})$; dari $\\forall x\\,(P(x) \\to B(x))$, $\\forall\\mathrm{Elim}$ memberi $P(\\mathit{arjuna}) \\to B(\\mathit{arjuna})$; $\\to\\mathrm{Elim}$ memberi $B(\\mathit{arjuna})$. Bukti kelengkapan tidak menghasilkan derivasi ini; ia hanya menjamin keberadaannya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Penyelesaian Soal 1",
+        "body": "Contoh jawaban. Andaikan versi kedua berlaku: untuk semua $\\Gamma$ dan kalimat $\\varphi$, bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$. Misalkan $\\Gamma$ konsisten; kita tunjukkan $\\Gamma$ terpenuhkan. Andaikan tidak. Maka tak ada struktur $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\Gamma$, sehingga pernyataan \"setiap $\\mathfrak{M}$ yang memenuhi $\\Gamma$ juga memenuhi $\\bot$\" benar begitu saja. Jadi $\\Gamma \\vDash \\bot$. Karena $\\bot$ kalimat, versi kedua memberi $\\Gamma \\vdash \\bot$, yaitu $\\Gamma$ tak konsisten. Ini bertentangan dengan andaian. Maka $\\Gamma$ terpenuhkan. Bersama bukti akibat di naskah, kedua versi setara."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Penyelesaian Soal 2: Kerangka Ketergantungan",
+        "body": "Contoh jawaban (kerangka; rinciannya bergantung pada bukti setiap proposisi di bab sistem derivasi yang kamu pakai). Teorema Kelengkapan bersandar pada: (a) Lema Henkin, yang memakai konsistensi di bahasa yang diperluas dan teorema generalisasi kuat, dan karena itu aturan $\\forall\\mathrm{Intro}$ beserta syarat variabel eigennya; (b) sifat himpunan jenuh, yang memakai sifat $\\to$ (dari $\\varphi$ dan $\\varphi \\to \\psi$ didapat $\\psi$), $\\exists\\mathrm{Intro}$, $\\forall\\mathrm{Elim}$, dan penalaran klasik untuk kasus $\\forall$; (c) Lema Lindenbaum, yang memakai \"bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, $\\Gamma$ tak konsisten\" serta keberhinggaan derivasi; (d) sifat himpunan lengkap dan konsisten, yang memakai aturan $\\lnot$, $\\land$, $\\lor$, $\\to$; (e) sifat $\\approx$, yang memakai aturan identitas; (f) versi kedua, yang memakai \"bila $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten maka $\\Gamma \\vdash \\varphi$\", hasil yang butuh penalaran klasik."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Penyelesaian Soal 2: Contoh untuk Deduksi Alami",
+        "body": "Contoh jawaban untuk deduksi alami. $\\forall\\mathrm{Intro}$: generalisasi kuat (Lema Henkin) dan kasus $\\forall$ di sifat himpunan jenuh. $\\forall\\mathrm{Elim}$: dari $\\forall x\\, \\varphi(x) \\in \\Gamma$ ke $\\varphi(t) \\in \\Gamma$. $\\exists\\mathrm{Intro}$: dari $\\varphi(t) \\in \\Gamma$ ke $\\exists x\\, \\varphi(x) \\in \\Gamma$. $\\exists\\mathrm{Elim}$: catatan naskah bahwa $\\forall x\\, \\lnot\\varphi(x) \\vdash \\lnot\\exists x\\, \\varphi(x)$ di bukti Lema Henkin. $\\to\\mathrm{Elim}$: kalimat saksi dan sifat $\\to$. $\\lnot\\mathrm{Intro}$, $\\lnot\\mathrm{Elim}$: Lindenbaum dan sifat himpunan lengkap. $\\land\\mathrm{Intro}$, $\\land\\mathrm{Elim}$, $\\lor\\mathrm{Intro}$, $\\lor\\mathrm{Elim}$, $\\to\\mathrm{Intro}$: sifat himpunan lengkap untuk $\\land$, $\\lor$, $\\to$. ${=}\\mathrm{Intro}$ dan ${=}\\mathrm{Elim}$: refleksivitas, simetri, transitivitas, dan kongruensi $\\approx$. $\\bot_C$: langkah terakhir versi kedua, dan bagian klasik di sifat himpunan jenuh. Hampir setiap aturan punya tempat; yang perlu kamu periksa sendiri adalah apakah ada aturan yang sungguh tak terpakai di versi sistemmu."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Bukan Prosedur Mekanis",
+        "body": "Pengayaan, di luar isi naskah bagian ini. Langkah Lindenbaum menyuruh kita menambahkan $\\psi_n$ \"bila hasilnya konsisten\". Di logika orde pertama, Church dan Turing (1936) menunjukkan bahwa tak ada prosedur mekanis yang selalu bisa memutuskan apakah sebuah kalimat valid; akibatnya, juga tak ada prosedur yang selalu bisa memutuskan konsistensi. Maka bukti kelengkapan adalah bukti keberadaan: ia menjamin model dan derivasi ada, tetapi tidak memberi algoritma yang selalu berhenti untuk menemukannya. Hal ini dibahas di bagian Komputabilitas dan Ketaklengkapan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan Sejarah: Hilbert, Frege, Gödel, dan Henkin",
+        "body": "Pengayaan sejarah. Pengantar bab ini mengutip surat Hilbert kepada Frege: bila aksioma-aksioma yang diberikan secara bebas tidak bertentangan beserta semua akibatnya, maka aksioma itu benar dan benda-benda yang didefinisikannya ada. Frege menolak keras. Pertanyaan kelengkapan logika orde pertama dirumuskan Hilbert dan Ackermann dalam buku mereka tahun 1928, dan dijawab Kurt Gödel dalam disertasinya tahun 1929 (terbit 1930). Bukti dengan konstanta saksi dan model yang dibangun dari bahasa, yang diikuti naskah ini, berasal dari Leon Henkin dan terbit tahun 1949. Gagasan Henkin kemudian dipakai untuk membuktikan kelengkapan banyak logika lain."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Gedung Wayang Orang Bharata",
+        "body": "Contoh berjalan topik ini. Pak Wiryo, sutradara wayang orang di Senen, menerima balungan lakon lima kalimat dan yakin pentasnya pasti ada. Bang Jali, penata panggung, meragukannya. Sekar, cucu Pak Wiryo, membuktikan keyakinan itu: memberi papan nama baru kepada penghuni hutan yang tak bernama (Henkin), menjawab setiap pertanyaan tentang dunia lakon tanpa membuat buku bertentangan (Lindenbaum), menjadikan papan-papan nama sebagai pemain (model term), dan mengikat papan Permadi dan Arjuna ke satu gantungan (model faktor). Lalu ia membuktikan kepada Bang Jali bahwa apa pun yang terjadi di setiap pentas yang setia pada balungan pasti bisa ditulis alasannya (versi kedua), dan Bang Jali memetakan perkakas penalaran yang terpakai (Soal 2)."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{The Completeness Theorem}\n\n\\begin{explain}\nLet's combine our results: we arrive at the completeness theorem.\n\\end{explain}\n\n\\begin{thm}[Completeness Theorem]\n\\ollabel{thm:completeness}\nLet $\\Gamma$ be a set of sentences.  If $\\Gamma$ is consistent, it\nis satisfiable.\n\\end{thm}\n\n\\begin{proof}\nSuppose $\\Gamma$ is consistent. By \\olref[hen]{lem:henkin}, there is a\nsaturated consistent set $\\Gamma' \\supseteq \\Gamma$. By\n\\olref[lin]{lem:lindenbaum}, there is a $\\Gamma^* \\supseteq \\Gamma'$\nwhich is consistent and complete. Since $\\Gamma' \\subseteq \\Gamma^*$,\nfor each formula~$!A(x)$, $\\Gamma^*$ contains a sentence of the form\n$\\lexists[x][!A(x)] \\lif !A(c)$ and so $\\Gamma^*$ is saturated.  If\n$\\Gamma$ does not contain~$\\eq$, then by \\olref[mod]{lem:truth},\n$\\Sat{M(\\Gamma^*)}{!A}$ iff $!A \\in \\Gamma^*$.  From this it follows in\nparticular that for all $!A \\in \\Gamma$, $\\Sat{M(\\Gamma^*)}{!A}$, so\n$\\Gamma$ is satisfiable. If $\\Gamma$ does contain~$\\eq$, then by\n\\olref[ide]{lem:truth}, for all sentences~$!A$,\n$\\Sat{\\equivclass{M}{\\approx}}{!A}$ iff $!A \\in \\Gamma^*$.  In\nparticular, $\\Sat{\\equivclass{M}{\\approx}}{!A}$ for all $!A \\in\n\\Gamma$, so $\\Gamma$ is satisfiable.\n\\end{proof}\n\n\\begin{cor}[Completeness Theorem, Second Version]\n\\ollabel{cor:completeness}\nFor all $\\Gamma$ and sentences~$!A$: if $\\Gamma \\Entails !A$ then\n$\\Gamma \\Proves !A$.\n\\end{cor}\n\n\\begin{proof}\nNote that the $\\Gamma$'s in \\olref{cor:completeness} and\n\\olref{thm:completeness} are universally quantified.  To make sure we\ndo not confuse ourselves, let us restate \\olref{thm:completeness}\nusing a different variable: for any set of sentences~$\\Delta$, if\n$\\Delta$ is consistent, it is satisfiable.  By contraposition, if\n$\\Delta$ is not satisfiable, then $\\Delta$ is inconsistent.  We will\nuse this to prove the corollary.\n\nSuppose that $\\Gamma \\Entails !A$.  Then $\\Gamma \\cup \\{\\lnot !A\\}$ is\nunsatisfiable by \\olref[syn][sem]{prop:entails-unsat}.  Taking $\\Gamma\n\\cup \\{\\lnot !A\\}$ as our $\\Delta$, the previous version of\n\\olref{thm:completeness} gives us that $\\Gamma \\cup \\{\\lnot !A\\}$ is\ninconsistent.  By \\tagrefs{prfAX/{fol:axd:prv:prop:prov-incons},\n  prfSC/{fol:seq:prv:prop:prov-incons},\n  prfND/{fol:ntd:prv:prop:prov-incons},\n  prfTab/{fol:tab:prv:prop:prov-incons}}, $\\Gamma \\Proves !A$.\n\\end{proof}\n\n\\begin{prob}\nUse \\olref[fol][com][cth]{cor:completeness} to prove\n\\olref[fol][com][cth]{thm:completeness}, thus showing that the two\nformulations of the completeness theorem are equivalent.\n\\end{prob}\n\n\\begin{prob}\nIn order for a derivation system to be complete, its rules must be\nstrong enough to prove every unsatisfiable set inconsistent.  Which of\nthe rules of derivation were necessary to prove completeness?  Are any\nof these rules not used anywhere in the proof?  In order to answer\nthese questions, make a list or diagram that shows which of the rules\nof derivation were used in which results that lead up to the proof of\n\\olref[fol][com][cth]{thm:completeness}.  Be sure to note any tacit\nuses of rules in these proofs.\n\\end{prob}",
+    "sourceExcerpts": [
+      {
+        "heading": "Combining the Results",
+        "text": "The Henkin expansion, Lindenbaum's Lemma, the term model, and the Truth Lemma (with factoring when identity is present) together yield the completeness theorem for first-order logic."
+      },
+      {
+        "heading": "The Completeness Theorem",
+        "text": "If a set of sentences is consistent, it is satisfiable: its complete, consistent, saturated extension determines a term model, or a factored term model if identity occurs, which makes every sentence of the original set true.",
+        "formula": "\\Gamma \\text{ consistent} \\;\\Rightarrow\\; \\mathfrak{M}(\\Gamma^*) \\vDash \\Gamma \\text{ or } \\mathfrak{M}/{\\approx} \\vDash \\Gamma"
+      },
+      {
+        "heading": "The Second Version",
+        "text": "If a sentence is entailed by a set, it is derivable from it. Restate the theorem with a fresh variable, take its contrapositive, and apply it to the set together with the negated sentence.",
+        "formula": "\\Gamma \\vDash \\varphi \\;\\Rightarrow\\; \\Gamma \\vdash \\varphi"
+      },
+      {
+        "heading": "Two Problems",
+        "text": "Show that the two versions are equivalent, and list which rules of the derivation system the proof of completeness actually relies on, including tacit uses."
+      }
+    ]
+  }
+}
