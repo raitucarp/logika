@@ -76,11 +76,19 @@
 | 36. Teori dan Komputabilitas        | Mengapa Teori dan Komputasi · Q Tercacah Terhitung Lengkap · Perluasan Konsisten-ω · Perluasan Konsisten Q · Teori Teraksiomakan · Teori Lengkap Terputuskan · Q Tanpa Perluasan Lengkap · Ketakterpisahan Terhitung · Teori Konsisten dengan Q · Teori Penafsir Q |
 | 37. Ketaklengkapan dan Keterbuktian | Mengapa Keterbuktian · Lema Titik Tetap · Ketaklengkapan Pertama · Teorema Rosser · Makalah Asli Gödel · Syarat Keterturunan PA · Ketaklengkapan Kedua · Teorema Löb · Ketakterdefinisian Kebenaran                                                                |
 
-Total 323 bagian sudah terbuka. Bab 1 sampai 5 hadir dalam 17 bentuk, sedangkan Bab 6 sampai 37 baru dalam 13 bentuk bacaan; bentuk lainnya tampil sebagai "Segera hadir". Bentuk yang masih tertunda dicatat per bagian di `pendingFormats` pada `src/data/catalog/parts.json`.
+**Logika Orde Kedua**
 
-Bagian yang teksnya sudah lengkap tetapi gambarnya belum selesai bisa terbit sebagai **Pratinjau**. Caranya, beri bagian itu `"pendingImages": true` di `src/data/catalog/parts.json`. Setiap tempat gambarnya lalu menampilkan ilustrasi Tahap dalam warna kelabu dengan tulisan "Ilustrasi menyusul". Kartu dan daftar topiknya memakai lencana "Pratinjau", halamannya diawali pemberitahuan singkat, dan pembaca disapa sekali per Tahap. Hapus tanda itu begitu semua gambar bagian tersebut tersedia; tes akan gagal bila tanda masih terpasang padahal gambarnya sudah lengkap. Saat ini Bab 12 dan 13 terbit sebagai Pratinjau, begitu pula seluruh Tahap 03, Logika Orde Pertama (Bab 14–24), Tahap 04, Teori Model (Bab 25–28), Tahap 05, Komputabilitas (Bab 29–30), Tahap 06, Mesin Turing (Bab 31–32), dan Tahap 07, Ketidaklengkapan (Bab 33–37).
+| Bab                                 | Bagian                                                                                                                                                         |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 38. Sintaks dan Semantik Orde Kedua | Pengantar Orde Kedua · Term dan Formula Orde Kedua · Keterpenuhan Orde Kedua · Gagasan Semantik Orde Kedua · Daya Ungkap Orde Kedua · Tak Hingga dan Terbilang |
+| 39. Metateori Orde Kedua            | Mengapa Metateori Orde Kedua · Aritmetika Orde Kedua · Orde Kedua Tak Teraksiomakan · Orde Kedua Tak Kompak · Löwenheim–Skolem Gagal                           |
+| 40. Orde Kedua dan Teori Himpunan   | Teori Himpunan Orde Kedua · Membandingkan Himpunan · Kardinalitas Orde Kedua · Daya Kontinum Orde Kedua                                                        |
 
-Bab 33 sampai 37 menuntaskan tahap ketujuh, Ketidaklengkapan. Tahap-tahap berikutnya sudah tampil di Peta Petualangan dan akan dibuka satu per satu.
+Total 338 bagian sudah terbuka. Bab 1 sampai 5 hadir dalam 17 bentuk, sedangkan Bab 6 sampai 40 baru dalam 13 bentuk bacaan; bentuk lainnya tampil sebagai "Segera hadir". Bentuk yang masih tertunda dicatat per bagian di `pendingFormats` pada `src/data/catalog/parts.json`.
+
+Bagian yang teksnya sudah lengkap tetapi gambarnya belum selesai bisa terbit sebagai **Pratinjau**. Caranya, beri bagian itu `"pendingImages": true` di `src/data/catalog/parts.json`. Setiap tempat gambarnya lalu menampilkan ilustrasi Tahap dalam warna kelabu dengan tulisan "Ilustrasi menyusul". Kartu dan daftar topiknya memakai lencana "Pratinjau", halamannya diawali pemberitahuan singkat, dan pembaca disapa sekali per Tahap. Hapus tanda itu begitu semua gambar bagian tersebut tersedia; tes akan gagal bila tanda masih terpasang padahal gambarnya sudah lengkap. Saat ini Bab 12 dan 13 terbit sebagai Pratinjau, begitu pula seluruh Tahap 03, Logika Orde Pertama (Bab 14–24), Tahap 04, Teori Model (Bab 25–28), Tahap 05, Komputabilitas (Bab 29–30), Tahap 06, Mesin Turing (Bab 31–32), Tahap 07, Ketidaklengkapan (Bab 33–37), dan Tahap 08, Logika Orde Kedua (Bab 38–40).
+
+Bab 38 sampai 40 menuntaskan tahap kedelapan, Logika Orde Kedua. Tahap-tahap berikutnya sudah tampil di Peta Petualangan dan akan dibuka satu per satu.
 
 ## Satu bagian, tujuh belas cara memahami
 
