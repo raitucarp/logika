@@ -5,6 +5,7 @@ import { FIRST_ORDER_TOPICS } from "./first-order-topics";
 import { MODEL_THEORY_TOPICS } from "./model-theory-topics";
 import { COMPUTABILITY_TOPICS } from "./computability-topics";
 import { TURING_MACHINE_TOPICS } from "./turing-machine-topics";
+import { INCOMPLETENESS_TOPICS } from "./incompleteness-topics";
 import { EKSTENSIONALITAS_TOPIC } from "./ekstensionalitas";
 import { HIMPUNAN_BAGIAN_TOPIC } from "./himpunan-bagian";
 import { HIMPUNAN_PENTING_TOPIC } from "./himpunan-penting";
@@ -117,6 +118,7 @@ export const PILOT_TOPICS: Record<string, TopicContent> = {
   ...MODEL_THEORY_TOPICS,
   ...COMPUTABILITY_TOPICS,
   ...TURING_MACHINE_TOPICS,
+  ...INCOMPLETENESS_TOPICS,
 };
 
 export function getTopicContentBySlug(slug: string): TopicContent | undefined {

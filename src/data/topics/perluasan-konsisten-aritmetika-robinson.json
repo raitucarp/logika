@@ -1,0 +1,1583 @@
+{
+  "sectionId": "inc-tcp-cqn",
+  "slug": "perluasan-konsisten-aritmetika-robinson",
+  "partSlug": "ketidaklengkapan",
+  "chapterSlug": "teori-dan-komputabilitas",
+  "title": "Rempah yang Tak Pernah Masuk Tabel",
+  "originalTitle": "Consistent Extensions of Q are Undecidable",
+  "texPath": "content/incompleteness/theories-computability/extensions-of-q-not-decidable.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/incompleteness/theories-computability/extensions-of-q-not-decidable.tex",
+  "concepts": [
+    {
+      "id": "cqn-recall-theory",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Teori dan Perluasan Q",
+      "formula": "\\mathbf{T} = \\{\\varphi \\mid \\mathbf{T} \\vdash \\varphi\\}, \\qquad \\mathbf{Q} \\subseteq \\mathbf{T}",
+      "summary": "Dari pengantar bab ini: teori adalah himpunan kalimat yang tertutup deduktif, yaitu setiap kalimat yang dibuktikan $\\mathbf{T}$ sudah menjadi anggota $\\mathbf{T}$. Teori $\\mathbf{T}$ memuat $\\mathbf{Q}$, atau perluasan $\\mathbf{Q}$, bila setiap kalimat yang terbukti dalam $\\mathbf{Q}$ juga anggota $\\mathbf{T}$.",
+      "connectionNote": "Buku Takaran Daeng Te'ne dimulai dengan delapan pasal hitung, lalu ditambah pasal-pasal baru oleh keluarganya dari tahun ke tahun. Apa pun yang mengikuti dari delapan pasal tetap mengikuti dari buku yang lebih tebal."
+    },
+    {
+      "id": "cqn-recall-consistent",
+      "kind": "Definisi",
+      "label": "Teori Konsisten",
+      "formula": "\\text{tidak ada } \\varphi \\text{ dengan } \\mathbf{T} \\vdash \\varphi \\text{ dan } \\mathbf{T} \\vdash \\lnot \\varphi",
+      "summary": "Teori $\\mathbf{T}$ konsisten bila tidak membuktikan sekaligus $\\varphi$ dan $\\lnot \\varphi$ untuk formula $\\varphi$ mana pun. Karena dari kontradiksi apa saja mengikuti, teori yang tak konsisten itu remeh: setiap kalimat terbukti di dalamnya.",
+      "connectionNote": "Setiap kali sebuah pasal baru hendak ditulis, Daeng Te'ne memeriksa satu hal saja: buku ini tak boleh membenarkan dan menyangkal hal yang sama."
+    },
+    {
+      "id": "cqn-recall-omega",
+      "kind": "Penjelasan",
+      "label": "Konsisten-ω Lebih Kuat daripada Konsisten",
+      "formula": "\\mathbf{T} \\text{ konsisten-}\\omega \\;\\Longrightarrow\\; \\mathbf{T} \\text{ konsisten}, \\qquad \\text{tidak sebaliknya}",
+      "summary": "Bagian sebelumnya membuktikan bahwa setiap teori konsisten-$\\omega$ yang memuat $\\mathbf{Q}$ takterputuskan. Setiap teori konsisten-$\\omega$ pasti konsisten, tetapi ada teori yang konsisten tanpa konsisten-$\\omega$. Bagian ini melemahkan syaratnya menjadi konsisten biasa, sehingga teoremanya lebih kuat.",
+      "connectionNote": "Pasal-pasal tambahan Paman Sahrul belum pernah diuji kebenarannya; yang diketahui hanya bahwa buku itu tak pernah membantah dirinya. Rahmi butuh bukti yang cukup dengan itu."
+    },
+    {
+      "id": "cqn-recall-rep",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Relasi Terhitung Terwakili dalam Q",
+      "formula": "S(n) \\Rightarrow \\mathbf{Q} \\vdash \\varphi_S(\\overline{n}), \\qquad \\text{bukan } S(n) \\Rightarrow \\mathbf{Q} \\vdash \\lnot \\varphi_S(\\overline{n})",
+      "summary": "Dari bab Keterwakilan dalam $\\mathbf{Q}$: setiap relasi terhitung $S(y)$ terwakili dalam $\\mathbf{Q}$ oleh suatu formula $\\varphi_S(u)$. Karena $\\mathbf{T}$ memuat $\\mathbf{Q}$, formula yang sama juga mewakili $S$ dalam $\\mathbf{T}$.",
+      "connectionNote": "Setiap aturan memilih toples yang bisa diperiksa dengan tangan sabar, misalnya “toples bernomor genap”, bisa ditulis sebagai satu kalimat bertempat kosong di Buku Takaran, yang dibenarkan untuk toples yang cocok dan disangkal untuk yang tidak."
+    },
+    {
+      "id": "cqn-recall-godel",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Bilangan Gödel Formula",
+      "formula": "\\psi(u) \\;\\longmapsto\\; \\ulcorner \\psi(u) \\urcorner \\in \\mathbb{N}",
+      "summary": "Dari bab Aritmetisasi Sintaks: setiap formula $\\psi$ punya bilangan Gödel $\\ulcorner \\psi \\urcorner$. Memeriksa apakah sebuah bilangan menyandikan formula dengan satu variabel bebas $u$, dan menghitung sandi hasil substitusi numeral $\\overline{y}$ ke dalam formula itu, keduanya pekerjaan terhitung.",
+      "connectionNote": "Si Rampah, robot rak rempah di warung, memberi nomor pada setiap toples dan setiap kalimat bertempat kosong di Buku Takaran, dengan aturan penomoran yang pasti."
+    },
+    {
+      "id": "cqn-defn-universal",
+      "kind": "Definisi",
+      "label": "Relasi Terhitung Universal",
+      "formula": "\\text{untuk setiap } S \\text{ terhitung ada } k: \\quad \\forall y\\,(S(y) \\leftrightarrow R(k, y))",
+      "summary": "Relasi terhitung biner $R(x, y)$ disebut universal bila setiap relasi terhitung uner $S(y)$ muncul sebagai salah satu barisnya: ada $k$ sehingga untuk setiap $y$, $S(y)$ benar jika dan hanya jika $R(k, y)$ benar.",
+      "connectionNote": "Tabel Induk impian Ilham: baris-barisnya aturan, kolom-kolomnya toples, dan setiap aturan memilih rempah yang bisa diperiksa pasti muncul sebagai salah satu baris."
+    },
+    {
+      "id": "cqn-lemma",
+      "kind": "Proposisi",
+      "label": "Lema: Tak Ada Relasi Terhitung Universal",
+      "formula": "\\text{tidak ada } R \\text{ terhitung yang universal}",
+      "summary": "Tidak ada relasi terhitung biner $R(x, y)$ yang universal: tak mungkin setiap relasi terhitung uner $S(y)$ sama dengan $R(k, y)$ untuk suatu $k$.",
+      "connectionNote": "Tabel Induk mana pun, betapa pun panjangnya, selalu kebobolan satu resep."
+    },
+    {
+      "id": "cqn-lemma-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti Lema: Resep Pembangkang",
+      "formula": "S(y) :\\Longleftrightarrow \\lnot R(y, y) \\quad\\Longrightarrow\\quad S(k) \\leftrightarrow R(k, k) \\;\\text{ dan }\\; S(k) \\leftrightarrow \\lnot R(k, k)",
+      "summary": "Andaikan $R$ universal. Relasi $S(y) :\\Longleftrightarrow \\lnot R(y, y)$ terhitung, jadi ada $k$ dengan $S(y) \\leftrightarrow R(k, y)$ untuk setiap $y$. Untuk $y = k$: $S(k)$ setara dengan $R(k, k)$ dan sekaligus dengan $\\lnot R(k, k)$. Kontradiksi.",
+      "connectionNote": "Coto Pembangkang usulan Baso: toples ke-$n$ dipakai tepat bila baris ke-$n$ tidak memakai toples ke-$n$. Resep itu berbeda dari setiap baris, tepat di kotak diagonalnya."
+    },
+    {
+      "id": "cqn-thm",
+      "kind": "Proposisi",
+      "label": "Teorema: Perluasan Konsisten Q Takterputuskan",
+      "formula": "\\mathbf{Q} \\subseteq \\mathbf{T}, \\;\\; \\mathbf{T} \\text{ konsisten} \\;\\Longrightarrow\\; \\mathbf{T} \\text{ takterputuskan}",
+      "summary": "Misalkan $\\mathbf{T}$ teori konsisten yang memuat $\\mathbf{Q}$. Maka $\\mathbf{T}$ tidak terputuskan: tak ada prosedur terhitung yang untuk setiap kalimat $\\varphi$ memutuskan apakah $\\mathbf{T} \\vdash \\varphi$.",
+      "connectionNote": "Si Lidah, mesin cicip yang konon bisa memutuskan setiap kalimat Buku Takaran, tidak mungkin dibuat, berapa pun pasal yang ditambahkan, asal buku itu tak membantah dirinya."
+    },
+    {
+      "id": "cqn-define-r",
+      "kind": "Definisi",
+      "label": "Relasi R dari Teori T",
+      "formula": "R(x, y) :\\Longleftrightarrow x = \\ulcorner \\psi(u) \\urcorner \\text{ untuk suatu formula } \\psi(u) \\text{ dan } \\mathbf{T} \\vdash \\psi(\\overline{y})",
+      "summary": "Andaikan $\\mathbf{T}$ konsisten, terputuskan, dan memuat $\\mathbf{Q}$. Definisikan $R(x, y)$: $x$ menyandikan sebuah formula $\\psi(u)$, dan $\\mathbf{T}$ membuktikan $\\psi(\\overline{y})$. Bukti teorema menunjukkan bahwa $R$ terhitung dan universal, bertentangan dengan lema.",
+      "connectionNote": "Kotak baris $x$, kolom $y$ di Tabel Induk diberi tanda bila Buku Takaran membenarkan kalimat nomor $x$ dengan tempat kosongnya diisi toples nomor $y$."
+    },
+    {
+      "id": "cqn-r-computable",
+      "kind": "Penjelasan",
+      "label": "R Terhitung bila T Terputuskan",
+      "formula": "(x, y) \\;\\mapsto\\; \\ulcorner \\psi(\\overline{y}) \\urcorner \\;\\mapsto\\; \\text{tanya: } \\mathbf{T} \\vdash \\psi(\\overline{y})\\,?",
+      "summary": "Karena $\\mathbf{T}$ diandaikan terputuskan, $R$ terhitung. Uraiannya: periksa apakah $x$ menyandikan formula $\\psi(u)$, hitung sandi $\\psi(\\overline{y})$ dari $x$ dan $y$, lalu serahkan kepada prosedur keputusan $\\mathbf{T}$. Dua langkah pertama sudah terhitung dari aritmetisasi sintaks.",
+      "connectionNote": "Seandainya Si Lidah ada, Si Rampah bisa mengisi setiap kotak Tabel Induk sendirian: ambil kalimat nomor $x$, isi tempat kosongnya dengan toples $y$, lalu tanyakan kepada Si Lidah."
+    },
+    {
+      "id": "cqn-yes",
+      "kind": "Penjelasan",
+      "label": "Bila S(n), Barisnya Bertanda",
+      "formula": "S(n) \\;\\Rightarrow\\; \\mathbf{T} \\vdash \\varphi_S(\\overline{n}) \\;\\Rightarrow\\; R(\\ulcorner \\varphi_S(u) \\urcorner, n)",
+      "summary": "Bila $S(n)$ benar, keterwakilan memberi $\\mathbf{T} \\vdash \\varphi_S(\\overline{n})$, dan menurut definisi $R$, berarti $R(\\ulcorner \\varphi_S(u) \\urcorner, n)$.",
+      "connectionNote": "Kalau toples $n$ memang dipilih aturan itu, buku membenarkannya, dan kotaknya bertanda."
+    },
+    {
+      "id": "cqn-no",
+      "kind": "Penjelasan",
+      "label": "Bila Bukan S(n), Konsistensi Mengosongkan Kotaknya",
+      "formula": "\\lnot S(n) \\;\\Rightarrow\\; \\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n}) \\;\\Rightarrow\\; \\mathbf{T} \\nvdash \\varphi_S(\\overline{n}) \\;\\Rightarrow\\; \\lnot R(\\ulcorner \\varphi_S(u) \\urcorner, n)",
+      "summary": "Bila $S(n)$ salah, keterwakilan memberi $\\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})$. Karena $\\mathbf{T}$ konsisten, $\\mathbf{T}$ tidak membuktikan $\\varphi_S(\\overline{n})$, jadi $R(\\ulcorner \\varphi_S(u) \\urcorner, n)$ salah. Inilah satu-satunya tempat konsistensi dipakai.",
+      "connectionNote": "Kalau toples $n$ tidak dipilih, buku menyangkalnya; karena buku tak pernah membantah diri, ia tak juga membenarkannya, dan kotaknya kosong."
+    },
+    {
+      "id": "cqn-universal",
+      "kind": "Penjelasan",
+      "label": "R Universal: Kontradiksi",
+      "formula": "\\forall y\\,(S(y) \\leftrightarrow R(\\ulcorner \\varphi_S(u) \\urcorner, y))",
+      "summary": "Untuk setiap relasi terhitung $S$, baris bernomor $\\ulcorner \\varphi_S(u) \\urcorner$ sama persis dengan $S$. Jadi $R$ relasi terhitung yang universal, padahal lema berkata tak ada relasi seperti itu. Maka $\\mathbf{T}$ tidak terputuskan.",
+      "connectionNote": "Tabel Induk yang diisi lewat Si Lidah memuat setiap aturan memilih toples, termasuk Coto Pembangkang. Itu mustahil, jadi Si Lidah mustahil."
+    },
+    {
+      "id": "cqn-ta",
+      "kind": "Definisi",
+      "label": "Aritmetika Sejati",
+      "formula": "\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}",
+      "summary": "Aritmetika sejati (true arithmetic) adalah teori $\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}$: himpunan semua kalimat dalam bahasa aritmetika yang benar pada tafsiran standar.",
+      "connectionNote": "Kitab Segala Benar dalam dongeng Daeng Te'ne: kitab yang memuat setiap kalimat benar tentang bilangan, tak kurang satu pun."
+    },
+    {
+      "id": "cqn-ta-cor",
+      "kind": "Proposisi",
+      "label": "Akibat: Aritmetika Sejati Takterputuskan",
+      "formula": "\\mathbf{TA} \\text{ takterputuskan}",
+      "summary": "Aritmetika sejati tidak terputuskan. Naskah tidak menuliskan buktinya; ia mengikuti langsung dari teorema, karena $\\mathbf{TA}$ konsisten (ia punya model $\\mathfrak{N}$) dan memuat $\\mathbf{Q}$ (semua aksioma $\\mathbf{Q}$ benar di $\\mathfrak{N}$, dan $\\mathbf{TA}$ tertutup terhadap konsekuensi).",
+      "connectionNote": "Kitab Segala Benar pun tak punya mesin cicip. Memuat semua kebenaran tidak menolong: yang menentukan hanya dua hal, ia memuat delapan pasal dan tak membantah diri."
+    },
+    {
+      "id": "cqn-inconsistent",
+      "kind": "Penjelasan",
+      "label": "Teori Tak Konsisten Selalu Terputuskan",
+      "formula": "\\mathbf{T} \\text{ tak konsisten} \\;\\Rightarrow\\; \\mathbf{T} = \\text{semua kalimat}",
+      "summary": "Syarat konsisten tidak bisa dibuang. Teori tak konsisten membuktikan setiap kalimat, jadi prosedur yang selalu menjawab “ya” memutuskannya. Dalam bukti, tanpa konsistensi langkah “$\\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})$ maka $\\mathbf{T} \\nvdash \\varphi_S(\\overline{n})$” runtuh.",
+      "connectionNote": "Buku yang membenarkan segalanya gampang dicicip: jawabannya selalu ya. Justru buku yang jujur pada dirinya yang tak bisa dicicip."
+    },
+    {
+      "id": "cqn-compare",
+      "kind": "Penjelasan",
+      "label": "Kerabat: Argumen Diagonal Lain",
+      "formula": "d(x) = \\mathrm{Un}'(x, x) + 1, \\qquad D = \\{n \\mid \\Gamma \\vdash \\lnot \\psi_n(\\overline{n})\\}, \\qquad S(y) \\leftrightarrow \\lnot R(y, y)",
+      "summary": "Lema bagian ini kerabat dekat hasil bab Teori Komputabilitas bahwa tak ada fungsi terhitung total yang universal, dan kerabat argumen himpunan diagonal di bab Pengantar Ketaklengkapan. Ketiganya membangun objek yang berbeda dari baris ke-$k$ tepat di tempat ke-$k$.",
+      "connectionNote": "Rahmi mengenali pola yang sama di tiga catatan kuliahnya: selalu ada yang lolos dari daftar, tepat di kotak diagonal."
+    },
+    {
+      "id": "cqn-defn-decidable",
+      "kind": "Definisi",
+      "label": "Teori Terputuskan",
+      "formula": "\\mathbf{T} \\text{ terputuskan} \\iff \\{\\ulcorner \\varphi \\urcorner \\mid \\mathbf{T} \\vdash \\varphi\\} \\text{ terhitung}",
+      "summary": "Teori $\\mathbf{T}$ terputuskan bila ada prosedur terhitung yang, diberi kalimat $\\varphi$, selalu berhenti dan menjawab dengan benar apakah $\\mathbf{T} \\vdash \\varphi$. Dengan bilangan Gödel: himpunan sandi teorema $\\mathbf{T}$ terhitung. Karena $\\mathbf{T}$ teori, ini sama dengan bertanya apakah $\\varphi \\in \\mathbf{T}$.",
+      "connectionNote": "Si Lidah yang dijanjikan Ilham: letakkan kalimat apa pun di sendoknya, dan ia selalu berhenti dengan jawaban “terkandung” atau “tidak”."
+    },
+    {
+      "id": "cqn-diag-computable",
+      "kind": "Penjelasan",
+      "label": "Relasi Diagonal Tetap Terhitung",
+      "formula": "\\chi_S(y) = 1 \\dot{-} \\chi_R(y, y)",
+      "summary": "Bila $R$ terhitung, relasi diagonal $S(y) :\\Longleftrightarrow \\lnot R(y, y)$ juga terhitung: fungsi karakteristiknya diperoleh dari $\\chi_R$ dengan menggandakan masukan dan membalik nilai $0$ dan $1$. Inilah sebabnya $S$ harus muncul sebagai baris bila $R$ universal.",
+      "connectionNote": "Coto Pembangkang bisa dimasak siapa pun yang memegang tabel: baca kotak di garis miring, balik, selesai. Resep yang bisa diperiksa, jadi mestinya ada di tabel."
+    },
+    {
+      "id": "cqn-where-q",
+      "kind": "Penjelasan",
+      "label": "Q Hanya Dipakai Sekali",
+      "formula": "\\mathbf{Q} \\vdash \\varphi_S(\\overline{n}) \\;\\Rightarrow\\; \\mathbf{T} \\vdash \\varphi_S(\\overline{n}), \\qquad \\mathbf{Q} \\vdash \\lnot \\varphi_S(\\overline{n}) \\;\\Rightarrow\\; \\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})",
+      "summary": "Bukti teorema memakai $\\mathbf{Q}$ hanya lewat satu fakta: setiap relasi terhitung terwakili dalam $\\mathbf{Q}$, dan karena $\\mathbf{Q} \\subseteq \\mathbf{T}$, keterwakilan itu berpindah ke $\\mathbf{T}$. Argumen yang sama berlaku untuk teori apa pun yang mewakili setiap relasi terhitung.",
+      "connectionNote": "Delapan pasal pertama cukup untuk menuliskan setiap aturan memilih toples; pasal-pasal sesudahnya tak menghapus apa pun."
+    },
+    {
+      "id": "cqn-q-pa",
+      "kind": "Contoh",
+      "label": "Q dan PA, Sekali Lagi",
+      "formula": "\\mathbf{Q} \\text{ takterputuskan}, \\qquad \\mathbf{PA} \\text{ takterputuskan}",
+      "summary": "$\\mathbf{Q}$ dan $\\mathbf{PA}$ memuat $\\mathbf{Q}$ dan konsisten, karena keduanya punya model $\\mathfrak{N}$. Teorema memberi ketakterputusan keduanya tanpa konsisten-$\\omega$ dan tanpa reduksi dari masalah penghentian. Begitu pula setiap perluasan konsisten $\\mathbf{PA}$.",
+      "connectionNote": "Buku induk saudara Daeng Te'ne di Pasar Terong, yang memuat pasal induksi, juga tak bisa dicicip."
+    },
+    {
+      "id": "cqn-complete-vs-decidable",
+      "kind": "Penjelasan",
+      "label": "Lengkap Tidak Berarti Terputuskan",
+      "formula": "\\mathbf{TA} \\text{ lengkap dan konsisten, tetapi takterputuskan}",
+      "summary": "$\\mathbf{TA}$ lengkap: untuk setiap kalimat $\\varphi$, $\\varphi$ atau $\\lnot \\varphi$ benar di $\\mathfrak{N}$, jadi salah satunya anggota $\\mathbf{TA}$. Tetapi $\\mathbf{TA}$ takterputuskan. Bagian berikutnya akan menunjukkan bahwa teori yang lengkap dan teraksiomakan pasti terputuskan; jadi $\\mathbf{TA}$ tidak teraksiomakan.",
+      "connectionNote": "Kitab Segala Benar tahu jawaban setiap kalimat, tetapi tak ada mesin yang bisa menanyakannya."
+    },
+    {
+      "id": "cqn-example-table",
+      "kind": "Contoh",
+      "label": "Tabel Kecil dan Diagonalnya",
+      "formula": "S(0), S(1), S(2), S(3) = \\text{salah}, \\text{salah}, \\text{benar}, \\text{salah}",
+      "summary": "Baris $0$: “$y$ genap”; baris $1$: “$y = 1$”; baris $2$: kosong; baris $3$: “$y \\ge 2$”. Kotak diagonalnya benar, benar, salah, benar, jadi $S(y) :\\Longleftrightarrow \\lnot R(y, y)$ bernilai salah, salah, benar, salah pada $y = 0, 1, 2, 3$, dan berbeda dari setiap baris di kotak diagonalnya.",
+      "connectionNote": "Baso mencoba dengan empat baris pertama tabel Ilham dan empat mangkuk kecil: setiap mangkuk berbeda dari barisnya tepat satu toples."
+    },
+    {
+      "id": "cqn-check",
+      "kind": "Latihan",
+      "label": "Coba Sendiri: PA dan Teori Tak Konsisten",
+      "summary": "Tunjukkan bahwa setiap teori konsisten yang memuat $\\mathbf{PA}$ takterputuskan. Lalu jelaskan, langkah demi langkah, di mana bukti teorema gagal bila $\\mathbf{T}$ tak konsisten, dan seperti apa relasi $R$ dalam kasus itu.",
+      "connectionNote": "Buku induk saudara Daeng Te'ne di Pasar Terong, yang memuat pasal induksi, juga tak bisa dicicip. Buku yang membenarkan segalanya bisa, tetapi tak ada gunanya."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Ketaklengkapan · Bab 36 · Topik 4",
+    "headline": "Coto Pembangkang dan Mesin Cicip yang Mustahil",
+    "subheadline": "Di sebuah warung coto di Jalan Gagak, Makassar, kuah dimasak dengan rampah patang pulo, empat puluh rempah, dan Daeng Te'ne menyimpan Buku Takaran: delapan pasal hitung di halaman pertama, ditambah pasal-pasal baru dari keluarganya, yang tak pernah membantah dirinya. Ilham, cucunya, membawa rancangan Si Lidah, mesin yang konon bisa memutuskan setiap kalimat buku itu. Rahmi, mahasiswi matematika Unhas, menyusun Tabel Induk bersama Si Rampah, robot rak rempah yang menomori segalanya, dan Baso kecil menemukan Coto Pembangkang yang tak pernah masuk tabel. Sekarang kamu bisa membuktikan dengan argumen diagonal S(y) ⟺ ¬R(y, y) bahwa tak ada relasi terhitung universal, membangun relasi R(x, y) “T ⊢ ψ(ȳ)” dari teori yang diandaikan terputuskan, menunjukkan bahwa setiap relasi terhitung muncul sebagai salah satu barisnya berkat keterwakilan dan konsistensi, lalu menyimpulkan bahwa setiap perluasan konsisten Q, termasuk aritmetika sejati, takterputuskan.",
+    "heroImage": "/images/perluasan-konsisten-aritmetika-robinson/hero.webp",
+    "takeaways": [
+      {
+        "title": "Konsisten saja sudah cukup",
+        "detail": "Setiap teori $\\mathbf{T}$ yang konsisten dan memuat $\\mathbf{Q}$ takterputuskan. Syarat konsisten-$\\omega$ dari bagian sebelumnya bisa dilemahkan, dan teoremanya menjadi lebih kuat."
+      },
+      {
+        "title": "Tak ada tabel semua relasi",
+        "detail": "Tidak ada relasi terhitung $R(x, y)$ yang setiap relasi terhitung $S(y)$ menjadi salah satu barisnya. Relasi diagonal $S(y) :\\Longleftrightarrow \\lnot R(y, y)$ selalu lolos."
+      },
+      {
+        "title": "Teori pemutus membangun tabel itu",
+        "detail": "Bila $\\mathbf{T}$ terputuskan, $R(x, y)$ “$x = \\ulcorner \\psi(u) \\urcorner$ dan $\\mathbf{T} \\vdash \\psi(\\overline{y})$” terhitung, dan baris $\\ulcorner \\varphi_S(u) \\urcorner$ sama dengan $S$ untuk setiap relasi terhitung $S$."
+      },
+      {
+        "title": "Keterwakilan mengisi kotak bertanda",
+        "detail": "Bila $S(n)$, maka $\\mathbf{T} \\vdash \\varphi_S(\\overline{n})$, karena formula $\\varphi_S$ yang mewakili $S$ dalam $\\mathbf{Q}$ juga mewakilinya dalam $\\mathbf{T}$."
+      },
+      {
+        "title": "Konsistensi mengosongkan sisanya",
+        "detail": "Bila bukan $S(n)$, maka $\\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})$, dan karena $\\mathbf{T}$ konsisten, $\\mathbf{T} \\nvdash \\varphi_S(\\overline{n})$. Di sinilah satu-satunya konsistensi dipakai."
+      },
+      {
+        "title": "Aritmetika sejati takterputuskan",
+        "detail": "$\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}$ konsisten dan memuat $\\mathbf{Q}$, jadi tak ada prosedur yang memutuskan kebenaran kalimat aritmetika."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Setahun Sesudah Gödel, Satu Syarat Dibuang",
+      "body": "Pada 1931, Kurt Gödel membuktikan teorema ketaklengkapannya dengan syarat yang ia sebut konsisten-$\\omega$: teori itu tidak boleh membuktikan “ada $x$ yang begini” sambil menyangkal setiap contoh $0, 1, 2, \\dots$ satu per satu. Syarat itu terasa seperti tambalan.\nPada 1936, J. Barkley Rosser menemukan cara untuk membuangnya, sehingga konsisten biasa sudah cukup. Belakangan, Alfred Tarski, Andrzej Mostowski, dan Raphael Robinson menyebut teori yang setiap perluasan konsistennya takterputuskan sebagai takterputuskan secara esensial, dan aritmetika Robinson $\\mathbf{Q}$ menjadi contoh utamanya.\nBagian ini membuktikan versi ketakterputusan itu dengan jalan yang pendek: sebuah argumen diagonal tentang tabel yang mengaku memuat semua relasi terhitung. Catatan sejarah ini pengayaan; naskah Open Logic hanya menyebut bahwa syaratnya dilemahkan."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: baris bernomor di Tabel Induk ↔ relasi terhitung S",
+      "initialTex": "R(\\ulcorner \\varphi_S(u) \\urcorner, y) \\quad (\\mathbf{T} \\vdash \\varphi_S(\\overline{y}))",
+      "swappedTex": "S(y) \\qquad (\\text{toples } y \\text{ dipilih oleh aturan } S)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Jalan Gagak",
+        "title": "Empat Puluh Rempah Sebelum Subuh",
+        "analogy": "Jalan Gagak di Makassar masih gelap ketika Daeng Te'ne menyalakan tungku. Air cucian beras dituang ke periuk besar, potongan daging dan jeroan sapi direbus pelan, dan kacang tanah yang sudah disangrai ditumbuk halus. Lalu datang bagian yang hanya ia sendiri yang hafal: rampah patang pulo, empat puluh rempah, dari kemiri, ketumbar, jintan, pala, dan cengkeh sampai serai, lengkuas, dan daun jeruk. Di sudut dapur, Si Rampah, robot rak rempah dari bambu dan kuningan, menurunkan toples demi toples bernomor. Rahmi, cucunya yang kuliah matematika di Universitas Hasanuddin, mengiris daun bawang sambil menghafal teorema.",
+        "explanation": "Ini bagian keempat bab Teori dan Komputabilitas. Bagian sebelumnya membuktikan bahwa setiap teori konsisten-$\\omega$ yang memuat $\\mathbf{Q}$ takterputuskan. Bagian ini membuktikan hasil yang lebih kuat: konsisten biasa sudah cukup.\nAlurnya: (1) mengingat apa itu teori, konsisten, dan keterwakilan; (2) membuktikan lema bahwa tak ada relasi terhitung universal, dengan argumen diagonal; (3) menunjukkan bahwa teori konsisten yang memuat $\\mathbf{Q}$ dan terputuskan akan menghasilkan relasi universal seperti itu; (4) menyimpulkan bahwa teori itu tak mungkin terputuskan, lalu menerapkannya pada aritmetika sejati.",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{T}, \\;\\; \\mathbf{T} \\text{ konsisten} \\;\\Longrightarrow\\; \\mathbf{T} \\text{ takterputuskan}",
+        "formulaCaption": "Inti bagian ini: cukup memuat Q dan tak membantah diri.",
+        "image": "/images/perluasan-konsisten-aritmetika-robinson/hero.webp",
+        "imageCaption": "Subuh di sebuah warung coto di Jalan Gagak, Makassar: periuk tanah liat mengepul di atas tungku, deretan toples rempah bernomor di rak bambu, robot rak rempah dari bambu dan kuningan mengulurkan sebuah toples, dan sebuah buku takaran bersampul kain terbuka di meja kayu."
+      },
+      {
+        "id": "sec-recall-theory",
+        "badge": "Ingatan · Teori",
+        "title": "Buku yang Terus Bertambah Tebal",
+        "analogy": "Buku Takaran Daeng Te'ne bersampul kain sarung sutra yang sudah pudar. Halaman pertamanya berisi delapan pasal hitung yang disalin almarhum suaminya, guru matematika madrasah: nol bukan penerus bilangan mana pun, dua bilangan yang penerusnya sama adalah bilangan yang sama, dan seterusnya. Halaman-halaman berikutnya diisi keluarga dari tahun ke tahun dengan pasal tambahan tentang bilangan. “Apa pun yang mengikuti dari delapan pasal pertama,” kata Daeng Te'ne, “tetap mengikuti dari buku setebal apa pun.”",
+        "explanation": "Dari pengantar bab ini: sebuah teori adalah himpunan kalimat yang tertutup deduktif, yaitu setiap kali $\\mathbf{T}$ membuktikan $\\varphi$, kalimat $\\varphi$ sudah anggota $\\mathbf{T}$. Jadi $\\mathbf{T} \\vdash \\varphi$ dan $\\varphi \\in \\mathbf{T}$ berarti sama.\nKita memakai $\\mathbf{Q}$ untuk teori yang terdiri atas semua kalimat yang terturunkan dari delapan aksioma aritmetika Robinson.\nTeori $\\mathbf{T}$ memuat $\\mathbf{Q}$ (atau: $\\mathbf{T}$ perluasan $\\mathbf{Q}$) bila $\\mathbf{Q} \\subseteq \\mathbf{T}$. Akibatnya, setiap kalimat yang dibuktikan $\\mathbf{Q}$ juga dibuktikan $\\mathbf{T}$. Contohnya: $\\mathbf{Q}$ sendiri, $\\mathbf{PA}$, aritmetika sejati, dan teori tak konsisten yang memuat semua kalimat.",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{T} \\;\\Longrightarrow\\; (\\mathbf{Q} \\vdash \\varphi \\Rightarrow \\mathbf{T} \\vdash \\varphi)",
+        "formulaCaption": "Menambah pasal tak pernah menghapus teorema lama."
+      },
+      {
+        "id": "sec-recall-consistent",
+        "badge": "Ingatan · Konsisten",
+        "title": "Pasal Baru Tak Boleh Membantah",
+        "analogy": "Setiap kali seseorang di keluarga ingin menambah pasal, Daeng Te'ne hanya mengajukan satu syarat. “Buku ini boleh tak lengkap. Boleh juga ada pasal yang salah tentang bilangan, kalau memang belum ketahuan. Tapi buku ini tak boleh membenarkan dan menyangkal hal yang sama. Buku yang membantah dirinya bisa dipakai membenarkan apa saja, dan buku seperti itu tak ada gunanya di dapur.”",
+        "explanation": "Ingat: teori $\\mathbf{T}$ konsisten bila tidak membuktikan sekaligus $\\varphi$ dan $\\lnot \\varphi$ untuk formula $\\varphi$ mana pun.\nKarena dari kontradiksi apa saja mengikuti, teori tak konsisten itu remeh: setiap kalimat terbukti di dalamnya.\nPerhatikan apa yang tidak dituntut: konsisten tidak berarti benar di $\\mathfrak{N}$, dan tidak berarti lengkap. Sebuah teori konsisten boleh memuat kalimat yang salah tentang bilangan asli, asal tak pernah membuktikan sebuah kalimat beserta ingkarannya.",
+        "formula": "\\mathbf{T} \\text{ konsisten} \\iff \\text{tidak ada } \\varphi \\text{ dengan } \\mathbf{T} \\vdash \\varphi \\text{ dan } \\mathbf{T} \\vdash \\lnot \\varphi",
+        "formulaCaption": "Syarat paling lemah yang masih masuk akal untuk sebuah teori."
+      },
+      {
+        "id": "sec-recall-omega",
+        "badge": "Ingatan · Bagian Sebelumnya",
+        "title": "Pasal-Pasal Paman Sahrul",
+        "analogy": "Rahmi masih ingat bukti di kelas minggu lalu: buku yang jujur atas saksi, yang tak pernah berkata “ada” sambil menyangkal setiap calon satu per satu, tak bisa dicicip mesin. Tetapi Buku Takaran punya beberapa halaman tulisan Paman Sahrul, adik Daeng Te'ne yang merantau ke Kalimantan, berisi pasal-pasal tentang bilangan yang tak seorang pun pernah periksa kebenarannya. Yang diketahui hanya satu: buku itu belum pernah membantah dirinya. “Bukti minggu lalu tak cukup untuk buku ini,” gumam Rahmi. “Aku perlu bukti yang hanya memakai konsisten.”",
+        "explanation": "Bagian sebelumnya: teori $\\mathbf{T}$ konsisten-$\\omega$ bila, untuk setiap kalimat $\\exists x\\,(\\varphi(x))$, kalau $\\mathbf{T}$ membuktikan $\\lnot \\varphi(\\overline{0})$, $\\lnot \\varphi(\\overline{1})$, $\\lnot \\varphi(\\overline{2})$, …, maka $\\mathbf{T}$ tidak membuktikan $\\exists x\\,(\\varphi(x))$. Teoremanya: setiap teori konsisten-$\\omega$ yang memuat $\\mathbf{Q}$ takterputuskan.\nJelas setiap teori konsisten-$\\omega$ itu konsisten. Tetapi konsisten adalah syarat yang lebih lemah: ada teori yang konsisten tetapi tidak konsisten-$\\omega$.\nKarena itu, mengganti syarat konsisten-$\\omega$ dengan konsisten biasa menghasilkan teorema yang lebih kuat: berlaku untuk lebih banyak teori.",
+        "formula": "\\{\\mathbf{T} \\text{ konsisten-}\\omega\\} \\subsetneq \\{\\mathbf{T} \\text{ konsisten}\\}",
+        "formulaCaption": "Syarat yang lebih lemah, teorema yang lebih kuat."
+      },
+      {
+        "id": "sec-recall-rep",
+        "badge": "Ingatan · Keterwakilan",
+        "title": "Setiap Aturan Bisa Ditulis di Buku",
+        "analogy": "Rahmi pernah menguji Buku Takaran dengan aturan sederhana: “toples bernomor genap”. Ia meminta Si Rampah menuliskannya sebagai kalimat bertempat kosong dalam bahasa delapan pasal. Lalu untuk toples nomor 4, buku membenarkan kalimat itu; untuk toples nomor 7, buku menyangkalnya. Setiap toples, tanpa kecuali, dibenarkan atau disangkal, sesuai kenyataan. “Aturan apa pun yang bisa diperiksa dengan tangan sabar,” kata Rahmi, “bisa ditulis begini.”",
+        "explanation": "Dari bab Keterwakilan dalam $\\mathbf{Q}$: setiap relasi terhitung terwakili dalam $\\mathbf{Q}$. Untuk relasi uner $S(y)$, ada formula $\\varphi_S(u)$ sehingga untuk setiap $n$:\n1. bila $S(n)$ benar, $\\mathbf{Q} \\vdash \\varphi_S(\\overline{n})$;\n2. bila $S(n)$ salah, $\\mathbf{Q} \\vdash \\lnot \\varphi_S(\\overline{n})$.\nDi sini $\\overline{n}$ numeral untuk $n$. Karena $\\mathbf{T}$ memuat $\\mathbf{Q}$, kedua klausa itu tetap berlaku dengan $\\mathbf{T}$ menggantikan $\\mathbf{Q}$: formula yang sama mewakili $S$ dalam $\\mathbf{T}$. Inilah satu-satunya cara bukti ini memakai $\\mathbf{Q}$.",
+        "formula": "S(n) \\Rightarrow \\mathbf{T} \\vdash \\varphi_S(\\overline{n}), \\qquad \\text{bukan } S(n) \\Rightarrow \\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})",
+        "formulaCaption": "Keterwakilan dalam Q diwarisi setiap perluasannya."
+      },
+      {
+        "id": "sec-recall-godel",
+        "badge": "Ingatan · Aritmetisasi",
+        "title": "Si Rampah Menomori Toples dan Kalimat",
+        "analogy": "Si Rampah dirakit di bengkel dekat Pasar Terong dari bambu tua, sendi kuningan, dan anyaman serat lontar. Tubuhnya rak berjalan: puluhan laci kecil, masing-masing berisi satu toples. Ia memberi nomor pada segalanya. Setiap toples rempah punya nomor, dan setiap kalimat bertempat kosong di Buku Takaran juga punya nomor, dihitung dengan aturan yang pasti. Diberi sebuah nomor, Si Rampah selalu bisa menjawab: apakah ini nomor sebuah kalimat bertempat kosong? Kalau ya, tulislah kalimatnya dengan tempat kosong diisi toples nomor sekian.",
+        "explanation": "Dari bab Aritmetisasi Sintaks: setiap formula $\\psi$ punya bilangan Gödel $\\ulcorner \\psi \\urcorner$.\nDua pekerjaan berikut terhitung (bahkan rekursif primitif):\n1. diberi $x$, memeriksa apakah $x = \\ulcorner \\psi(u) \\urcorner$ untuk suatu formula $\\psi(u)$ dengan satu variabel bebas $u$;\n2. diberi $x = \\ulcorner \\psi(u) \\urcorner$ dan $y$, menghitung $\\ulcorner \\psi(\\overline{y}) \\urcorner$, yaitu sandi formula yang diperoleh dengan mengganti $u$ dengan numeral $\\overline{y}$.\nKedua fakta ini dipakai untuk menunjukkan bahwa relasi $R$ dalam bukti teorema terhitung.",
+        "formula": "(\\ulcorner \\psi(u) \\urcorner, y) \\;\\longmapsto\\; \\ulcorner \\psi(\\overline{y}) \\urcorner \\quad \\text{terhitung}",
+        "formulaCaption": "Menulis kalimatnya mudah; yang sulit memutuskan apakah ia terbukti."
+      },
+      {
+        "id": "sec-universal-defn",
+        "badge": "Definisi · Relasi Universal",
+        "title": "Tabel Induk Impian Ilham",
+        "analogy": "Ilham, cucu Daeng Te'ne yang bekerja di perusahaan rintisan di kawasan Tanjung Bunga, datang membawa gulungan kertas panjang. “Tabel Induk,” katanya. Baris-barisnya aturan memilih rempah, kolom-kolomnya toples bernomor 0, 1, 2, dan seterusnya tanpa akhir. Kotak baris $k$ kolom $y$ diberi tanda bila aturan ke-$k$ memakai toples ke-$y$. “Setiap aturan yang bisa diperiksa mesin pasti muncul sebagai salah satu baris. Dan tabel ini sendiri bisa diperiksa mesin, kotak demi kotak.”",
+        "explanation": "Definisi. Relasi terhitung biner $R(x, y)$ disebut universal bila untuk setiap relasi terhitung uner $S(y)$ ada bilangan $k$ sehingga untuk setiap $y$:\n$S(y)$ benar jika dan hanya jika $R(k, y)$ benar.\nBayangkan $R$ sebagai tabel tak hingga: baris $k$ adalah relasi uner $y \\mapsto R(k, y)$. Universal berarti setiap relasi terhitung uner muncul sebagai salah satu baris. Terhitung berarti setiap kotak bisa diperiksa oleh satu prosedur yang selalu berhenti.",
+        "formula": "\\text{untuk setiap } S \\text{ terhitung ada } k \\text{ sehingga } \\forall y\\,(S(y) \\leftrightarrow R(k, y))",
+        "formulaCaption": "Tabel yang mengaku memuat setiap relasi terhitung sebagai barisnya.",
+        "image": "/images/perluasan-konsisten-aritmetika-robinson/section-tabel.webp",
+        "imageCaption": "Di meja kayu warung coto, sebuah gulungan kertas daluang panjang terbentang penuh kotak-kotak kecil tanpa huruf, bertanda biji rempah di sebagian kotak, sementara robot rak rempah dari bambu dan kuningan meletakkan sebutir kemiri di satu kotak yang berkilau emas tipis."
+      },
+      {
+        "id": "sec-lemma",
+        "badge": "Lema · Tak Ada Tabel Semua Relasi",
+        "title": "Tabel yang Selalu Kebobolan",
+        "analogy": "Daeng Te'ne melirik gulungan itu dan tersenyum. “Empat puluh tahun aku memasak coto,” katanya, “dan tiap kali ada orang yang bilang resepnya sudah lengkap, besoknya datang pelanggan yang minta lain.” Ilham tertawa. Rahmi tidak. Ia menatap kotak paling kiri atas, lalu kotak di sebelah kanan bawahnya, lalu kotak berikutnya di garis miring itu. “Nek, aku kira Nenek benar. Tabel ini pasti kebobolan.”",
+        "explanation": "Lema. Tidak ada relasi terhitung universal. Artinya: tidak ada relasi terhitung biner $R(x, y)$ dengan sifat bahwa setiap kali $S(y)$ relasi terhitung uner, ada $k$ sehingga untuk setiap $y$, $S(y)$ benar jika dan hanya jika $R(k, y)$ benar.\nLema ini sepenuhnya tentang komputabilitas; ia tidak menyebut teori, bukti, atau $\\mathbf{Q}$. Bukti teorema nanti akan menunjukkan bahwa teori yang terputuskan akan melanggar lema ini.",
+        "formula": "\\lnot \\exists R \\text{ terhitung } \\;\\forall S \\text{ terhitung } \\;\\exists k\\; \\forall y\\,(S(y) \\leftrightarrow R(k, y))",
+        "formulaCaption": "Lema: tak ada relasi terhitung yang mencakup semua relasi terhitung."
+      },
+      {
+        "id": "sec-lemma-proof",
+        "badge": "Bukti Lema · Diagonal",
+        "title": "Coto Pembangkang",
+        "analogy": "Baso, adik sepupu Rahmi yang berumur sembilan tahun, ikut memandangi tabel. “Kak, aku punya resep yang tidak ada di situ,” katanya. “Coto Pembangkang. Untuk toples nomor nol, aku lihat baris nol: kalau baris nol pakai toples nol, aku tidak pakai; kalau tidak, aku pakai. Untuk toples nomor satu, aku lihat baris satu. Begitu terus.” Ilham mengernyit. “Tapi resepmu bisa diperiksa mesin, jadi pasti ada di salah satu baris. Baris ke-$k$, misalnya.” Baso mengangkat bahu. “Lihat saja toples nomor $k$.”",
+        "explanation": "Bukti. Andaikan $R(x, y)$ relasi terhitung universal. Definisikan relasi uner\n$S(y) :\\Longleftrightarrow \\lnot R(y, y)$.\n$S$ terhitung: untuk memeriksa $S(y)$, periksa $R(y, y)$ lalu balik jawabannya. Karena $R$ universal, ada $k$ sehingga untuk setiap $y$, $S(y)$ setara dengan $R(k, y)$.\nAmbil $y = k$. Di satu sisi, $S(k)$ setara dengan $R(k, k)$, karena $k$ nomor baris $S$. Di sisi lain, menurut definisi $S$, $S(k)$ setara dengan $\\lnot R(k, k)$. Jadi $R(k, k)$ setara dengan $\\lnot R(k, k)$, sebuah kontradiksi. Maka tak ada relasi terhitung universal.",
+        "formula": "S(k) \\leftrightarrow R(k, k) \\quad\\text{dan}\\quad S(k) \\leftrightarrow \\lnot R(k, k)",
+        "formulaCaption": "Resep yang dibalik di kotak diagonal berbeda dari setiap baris.",
+        "image": "/images/perluasan-konsisten-aritmetika-robinson/section-pembangkang.webp",
+        "imageCaption": "Seorang anak lelaki berpeci kecil menunjuk sebuah kotak di garis miring tabel rempah yang terbentang di lantai warung, sementara deretan mangkuk coto kecil berjajar di sepanjang diagonal tabel, satu mangkuk di ujungnya berkilau emas tipis."
+      },
+      {
+        "id": "sec-lemma-example",
+        "badge": "Contoh · Empat Mangkuk",
+        "title": "Baso Mencoba dengan Empat Baris",
+        "analogy": "Ilham belum percaya. “Coba tunjukkan dengan tabel sungguhan,” katanya, dan menunjuk empat baris pertama gulungannya. Baris nol: toples genap saja. Baris satu: hanya toples satu. Baris dua: tak satu toples pun. Baris tiga: toples dua ke atas. Baso mengambil empat mangkuk kecil. Mangkuk nol: baris nol memakai toples nol, jadi mangkuk itu tidak. Mangkuk satu: baris satu memakai toples satu, jadi tidak. Mangkuk dua: baris dua tak memakai toples dua, jadi pakai. Mangkuk tiga: baris tiga memakai toples tiga, jadi tidak. “Lihat, Kak. Resepku beda dari setiap baris, tepat di mangkuknya.”",
+        "explanation": "Ambil empat baris pertama sebuah tabel $R$:\n1. baris $0$: $R(0, y)$ bila $y$ genap;\n2. baris $1$: $R(1, y)$ bila $y = 1$;\n3. baris $2$: $R(2, y)$ tak pernah benar;\n4. baris $3$: $R(3, y)$ bila $y \\ge 2$.\nKotak diagonalnya: $R(0, 0)$ benar, $R(1, 1)$ benar, $R(2, 2)$ salah, $R(3, 3)$ benar. Maka $S(y) :\\Longleftrightarrow \\lnot R(y, y)$ bernilai salah, salah, benar, salah pada $y = 0, 1, 2, 3$.\n$S$ berbeda dari baris $0$ di $y = 0$, dari baris $1$ di $y = 1$, dari baris $2$ di $y = 2$, dan dari baris $3$ di $y = 3$. Argumen yang sama berlaku untuk setiap baris $k$, betapa pun jauh di bawah: $S$ dan baris $k$ berbeda di $y = k$.",
+        "formula": "S(k) \\neq R(k, k) \\quad \\text{untuk setiap } k",
+        "formulaCaption": "Diagonal yang dibalik berbeda dari setiap baris, satu kotak saja sudah cukup."
+      },
+      {
+        "id": "sec-thm",
+        "badge": "Teorema · Perluasan Konsisten",
+        "title": "Si Lidah yang Konon Memutuskan Segalanya",
+        "analogy": "Ilham tidak menyerah. Dari tas punggungnya ia mengeluarkan rancangan Si Lidah: mesin kecil dari kuningan dan bambu dengan sendok panjang di ujung lengannya. “Lupakan tabel. Ini rancangan utamaku. Letakkan kalimat apa pun tentang bilangan di sendoknya, Si Lidah menjawab: terkandung di Buku Takaran Nenek, atau tidak. Selalu menjawab. Untuk buku setebal apa pun, asal tak membantah diri.” Rahmi memandang rancangan itu, lalu gulungan tabel, lalu Baso. “Kak, Si Lidah dan tabelmu itu satu mesin yang sama.”",
+        "explanation": "Teorema. Misalkan $\\mathbf{T}$ teori konsisten yang memuat $\\mathbf{Q}$. Maka $\\mathbf{T}$ tidak terputuskan.\nIngat: $\\mathbf{T}$ terputuskan bila ada prosedur terhitung yang, diberi kalimat $\\varphi$, selalu berhenti dan menjawab dengan benar apakah $\\mathbf{T} \\vdash \\varphi$. Dengan bilangan Gödel: himpunan $\\{\\ulcorner \\varphi \\urcorner \\mid \\mathbf{T} \\vdash \\varphi\\}$ terhitung.\nStrategi bukti: andaikan $\\mathbf{T}$ konsisten, terputuskan, dan memuat $\\mathbf{Q}$. Kita memakai $\\mathbf{T}$ untuk mendefinisikan sebuah relasi terhitung universal. Karena lema berkata relasi seperti itu tak ada, andaian itu salah.",
+        "formula": "\\mathbf{T} \\text{ terputuskan} \\;\\Longrightarrow\\; \\text{ada relasi terhitung universal} \\quad (\\text{mustahil})",
+        "formulaCaption": "Bentuk bukti: dari pemutus teori ke tabel yang mustahil."
+      },
+      {
+        "id": "sec-define-r",
+        "badge": "Bukti · Langkah 1",
+        "title": "Tabel yang Diisi Buku Takaran",
+        "analogy": "Rahmi membalik gulungan Ilham dan menggambar ulang. Baris-barisnya sekarang bukan sembarang aturan, melainkan kalimat bertempat kosong di Buku Takaran, diurutkan menurut nomor yang diberikan Si Rampah. Kolom-kolomnya tetap toples. “Kotak baris $x$, kolom $y$,” katanya, “diberi tanda bila $x$ nomor sebuah kalimat bertempat kosong, dan Buku Takaran membenarkan kalimat itu setelah tempat kosongnya diisi toples nomor $y$.”",
+        "explanation": "Definisikan relasi $R(x, y)$ sebagai berikut:\n$R(x, y)$ berlaku jika dan hanya jika $x$ menyandikan sebuah formula $\\psi(u)$, dan $\\mathbf{T}$ membuktikan $\\psi(\\overline{y})$.\nJadi baris $x$ dari tabel $R$, bila $x = \\ulcorner \\psi(u) \\urcorner$, adalah himpunan semua $y$ yang “menurut $\\mathbf{T}$” memenuhi $\\psi$. Bila $x$ bukan sandi formula seperti itu, seluruh barisnya kosong.\nTujuan dua langkah berikutnya: menunjukkan bahwa $R$ terhitung (langkah 2) dan universal (langkah 3 sampai 6).",
+        "formula": "R(x, y) :\\Longleftrightarrow x = \\ulcorner \\psi(u) \\urcorner \\text{ untuk suatu } \\psi(u) \\;\\text{ dan }\\; \\mathbf{T} \\vdash \\psi(\\overline{y})",
+        "formulaCaption": "Tabel yang barisnya formula dan kolomnya bilangan."
+      },
+      {
+        "id": "sec-r-computable",
+        "badge": "Bukti · Langkah 2",
+        "title": "Si Rampah Mengisi Setiap Kotak",
+        "analogy": "“Seandainya Si Lidah ada,” kata Rahmi, “Si Rampah bisa mengisi seluruh tabel ini sendirian.” Ia menunjuk satu kotak. Si Rampah membaca nomor barisnya, memeriksa bahwa itu nomor sebuah kalimat bertempat kosong, menuliskan kalimat itu dengan tempat kosongnya diisi toples nomor kolomnya, lalu menyerahkannya kepada Si Lidah. Si Lidah menjawab, dan Si Rampah meletakkan sebutir kemiri di kotak itu, atau tidak. Tak ada langkah yang perlu menunggu selamanya.",
+        "explanation": "Karena kita mengandaikan $\\mathbf{T}$ terputuskan, $R$ terhitung. Uraiannya, diberi $x$ dan $y$:\n1. periksa apakah $x$ menyandikan formula $\\psi(u)$; bila tidak, jawab “tidak”;\n2. hitung $\\ulcorner \\psi(\\overline{y}) \\urcorner$ dari $x$ dan $y$;\n3. tanyakan kepada prosedur keputusan $\\mathbf{T}$ apakah $\\mathbf{T} \\vdash \\psi(\\overline{y})$, dan teruskan jawabannya.\nLangkah 1 dan 2 terhitung berkat aritmetisasi sintaks; langkah 3 terhitung karena andaian. Naskah merangkum semua ini dalam satu kalimat; rinciannya ditambahkan di sini supaya jelas bahwa yang diandaikan hanya keterputusan $\\mathbf{T}$.",
+        "formula": "(x, y) \\;\\mapsto\\; \\ulcorner \\psi(\\overline{y}) \\urcorner \\;\\mapsto\\; \\text{pemutus } \\mathbf{T} \\;\\mapsto\\; \\text{ya / tidak}",
+        "formulaCaption": "Pemutus teori, ditambah pekerjaan rutin, mengisi setiap kotak."
+      },
+      {
+        "id": "sec-represent",
+        "badge": "Bukti · Langkah 3",
+        "title": "Setiap Aturan Punya Kalimatnya",
+        "analogy": "Ilham mulai mengerti arah pembicaraan. “Jadi untuk setiap aturan memilih toples yang bisa diperiksa,” katanya pelan, “Buku Takaran punya kalimat bertempat kosong yang mewakilinya. Kalimat itu punya nomor. Dan baris bernomor itu …” Rahmi mengangguk. “Mari kita periksa kotak demi kotak.”",
+        "explanation": "Ambil sembarang relasi terhitung uner $S(y)$. Kita tunjukkan bahwa $S$ muncul sebagai salah satu baris $R$.\nKarena $S$ terhitung, ia terwakili dalam $\\mathbf{Q}$ oleh suatu formula $\\varphi_S(u)$. Karena $\\mathbf{T}$ memuat $\\mathbf{Q}$, formula itu juga mewakili $S$ dalam $\\mathbf{T}$:\n1. bila $S(n)$ benar, $\\mathbf{T} \\vdash \\varphi_S(\\overline{n})$;\n2. bila $S(n)$ salah, $\\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})$.\nCalon nomor barisnya: $k = \\ulcorner \\varphi_S(u) \\urcorner$. Dua langkah berikutnya memeriksa bahwa baris $k$ memang sama dengan $S$, untuk setiap kolom $n$.",
+        "formula": "k = \\ulcorner \\varphi_S(u) \\urcorner",
+        "formulaCaption": "Nomor baris S adalah bilangan Gödel formula yang mewakilinya."
+      },
+      {
+        "id": "sec-yes",
+        "badge": "Bukti · Langkah 4",
+        "title": "Toples yang Dipilih Diberi Tanda",
+        "analogy": "Rahmi memilih aturan “toples bernomor genap” sebagai contoh. Si Rampah menemukan nomor kalimat yang mewakilinya, lalu pergi ke baris itu. Kolom 4: Buku Takaran membenarkan kalimat untuk toples empat, jadi kotaknya bertanda. Kolom 10: sama. “Setiap toples yang dipilih aturan,” kata Rahmi, “diberi tanda di baris ini.”",
+        "explanation": "Kasus pertama: $S(n)$ benar.\nKlausa pertama keterwakilan memberi $\\mathbf{T} \\vdash \\varphi_S(\\overline{n})$.\nKarena $\\ulcorner \\varphi_S(u) \\urcorner$ menyandikan formula $\\varphi_S(u)$ dan $\\mathbf{T}$ membuktikan $\\varphi_S(\\overline{n})$, menurut definisi $R$ berlaku $R(\\ulcorner \\varphi_S(u) \\urcorner, n)$.\nLangkah ini tidak memakai konsistensi sama sekali.",
+        "formula": "S(n) \\;\\Rightarrow\\; \\mathbf{T} \\vdash \\varphi_S(\\overline{n}) \\;\\Rightarrow\\; R(\\ulcorner \\varphi_S(u) \\urcorner, n)",
+        "formulaCaption": "Kotak bertanda di setiap tempat S berlaku."
+      },
+      {
+        "id": "sec-no",
+        "badge": "Bukti · Langkah 5",
+        "title": "Buku yang Tak Membantah Diri",
+        "analogy": "Kolom 7. Aturan genap tidak memilih toples tujuh, dan Buku Takaran menyangkal kalimat untuk toples tujuh. “Tapi bagaimana kita tahu buku itu tidak juga membenarkannya?” tanya Ilham. “Pasal-pasal Paman Sahrul itu aneh-aneh.” Daeng Te'ne, yang dari tadi mengaduk kuah, menjawab tanpa menoleh. “Karena buku itu tak pernah membantah dirinya. Kalau ia sudah menyangkal, ia tak mungkin juga membenarkan.”",
+        "explanation": "Kasus kedua: $S(n)$ salah.\nKlausa kedua keterwakilan memberi $\\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})$.\nKarena $\\mathbf{T}$ konsisten, $\\mathbf{T}$ tidak membuktikan $\\varphi_S(\\overline{n})$: kalau membuktikannya, $\\mathbf{T}$ akan membuktikan $\\varphi_S(\\overline{n})$ dan $\\lnot \\varphi_S(\\overline{n})$ sekaligus.\nJadi, menurut definisi $R$, $R(\\ulcorner \\varphi_S(u) \\urcorner, n)$ salah.\nInilah satu-satunya tempat bukti memakai konsistensi $\\mathbf{T}$, dan cukup konsisten biasa: tak ada pernyataan tentang tak hingga banyak contoh sekaligus, seperti pada konsisten-$\\omega$.",
+        "formula": "\\lnot S(n) \\;\\Rightarrow\\; \\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n}) \\;\\Rightarrow\\; \\mathbf{T} \\nvdash \\varphi_S(\\overline{n}) \\;\\Rightarrow\\; \\lnot R(\\ulcorner \\varphi_S(u) \\urcorner, n)",
+        "formulaCaption": "Konsistensi mengubah “disangkal” menjadi “tidak dibenarkan”."
+      },
+      {
+        "id": "sec-universal-done",
+        "badge": "Bukti · Langkah 6",
+        "title": "Tabel Ilham Menjadi Mustahil",
+        "analogy": "Rahmi menulis di papan tulis kecil warung, tempat biasanya harga coto ditulis. Baris bernomor kalimat aturan genap sama persis dengan aturan genap: bertanda di setiap toples genap, kosong di setiap toples ganjil. Begitu pula untuk setiap aturan yang bisa diperiksa. “Jadi kalau Si Lidah ada,” katanya kepada Ilham, “tabelmu yang tadi benar-benar ada: tabel terhitung yang memuat setiap aturan. Termasuk Coto Pembangkang milik Baso.” Ilham terdiam lama. “Dan Coto Pembangkang tak mungkin ada di tabel mana pun.”",
+        "explanation": "Dari langkah 4 dan 5: untuk setiap $n$, $S(n)$ benar jika dan hanya jika $R(\\ulcorner \\varphi_S(u) \\urcorner, n)$ benar. Dengan kata lain, untuk setiap $y$, $S(y)$ benar jika dan hanya jika $R(\\ulcorner \\varphi_S(u) \\urcorner, y)$ benar.\nKarena $S$ sembarang relasi terhitung uner, $R$ universal. Karena $R$ juga terhitung (langkah 2), $R$ adalah relasi terhitung universal, bertentangan dengan lema.\nMaka andaian kita salah: tak ada teori konsisten yang memuat $\\mathbf{Q}$ dan terputuskan. Terbukti.",
+        "formula": "\\forall y\\,(S(y) \\leftrightarrow R(\\ulcorner \\varphi_S(u) \\urcorner, y)) \\quad \\text{untuk setiap } S \\text{ terhitung}",
+        "formulaCaption": "R universal: kontradiksi yang dicari."
+      },
+      {
+        "id": "sec-example-even",
+        "badge": "Contoh · Menelusuri Satu Baris",
+        "title": "Baris Aturan Genap, Kotak demi Kotak",
+        "analogy": "Sebelum tidur, Baso meminta Si Rampah mengulang semuanya untuk satu aturan saja, pelan-pelan. Robot itu mengambil kalimat aturan genap, menemukan nomornya, dan berjalan di sepanjang barisnya. Toples nol: buku membenarkan, kemiri. Toples satu: buku menyangkal, dan karena buku tak pernah membantah diri, tidak membenarkan; kosong. Toples dua: kemiri. Toples tiga: kosong. Baso menguap. “Jadi barisnya sama dengan aturannya.” “Sama persis,” kata Rahmi, “dan itu berlaku untuk setiap aturan yang bisa diperiksa.”",
+        "explanation": "Ambil relasi terhitung $E(y)$: “$y$ genap”. Ia terwakili dalam $\\mathbf{Q}$ oleh suatu formula $\\varphi_E(u)$; misalnya, sebagai ilustrasi, formula yang menyatakan $\\exists z\\,(z < u' \\land z + z = u)$ (kuantornya terbatas, sehingga menurut bagian kelengkapan-$\\Sigma_1$ di bab Keterwakilan dalam $\\mathbf{Q}$, $\\mathbf{Q}$ membuktikan setiap contohnya yang benar dan menyangkal setiap contohnya yang salah). Misalkan $k = \\ulcorner \\varphi_E(u) \\urcorner$.\n1. $y = 0$: $E(0)$ benar, jadi $\\mathbf{T} \\vdash \\varphi_E(\\overline{0})$, dan $R(k, 0)$.\n2. $y = 1$: $E(1)$ salah, jadi $\\mathbf{T} \\vdash \\lnot \\varphi_E(\\overline{1})$; karena $\\mathbf{T}$ konsisten, $\\mathbf{T} \\nvdash \\varphi_E(\\overline{1})$, dan $\\lnot R(k, 1)$.\n3. $y = 2$: $R(k, 2)$; $y = 3$: $\\lnot R(k, 3)$; dan seterusnya.\nBaris $k$ tabel $R$ sama persis dengan $E$. Bukti teorema melakukan hal yang sama untuk sembarang relasi terhitung $S$ sekaligus.",
+        "formula": "R(\\ulcorner \\varphi_E(u) \\urcorner, y) \\iff y \\text{ genap}",
+        "formulaCaption": "Satu baris ditelusuri: keterwakilan dan konsistensi menyalin E ke dalam tabel."
+      },
+      {
+        "id": "sec-where-q",
+        "badge": "Penjelasan · Bahan-Bahan Bukti",
+        "title": "Apa Saja yang Masuk ke Periuk",
+        "analogy": "Daeng Te'ne suka menyuruh cucu-cucunya menyebut kembali semua bahan sebelum kuah diangkat, supaya tak ada yang terlupa dan tak ada yang tak perlu. Malam itu Rahmi melakukan hal yang sama dengan buktinya. Ia menyebut satu per satu di papan kapur: Si Lidah, penomoran Si Rampah, delapan pasal, buku yang lebih tebal dari delapan pasal, buku yang tak membantah diri, dan Coto Pembangkang. “Enam bahan,” katanya. “Tak ada yang lain.”",
+        "explanation": "Bukti teorema memakai enam bahan, masing-masing di tempat yang jelas:\n1. keterputusan $\\mathbf{T}$ (andaian): hanya untuk membuat $R$ terhitung;\n2. aritmetisasi sintaks: memeriksa sandi formula dan menghitung $\\ulcorner \\psi(\\overline{y}) \\urcorner$, juga untuk keterhitungan $R$;\n3. keterwakilan setiap relasi terhitung dalam $\\mathbf{Q}$: untuk menemukan $\\varphi_S(u)$;\n4. $\\mathbf{Q} \\subseteq \\mathbf{T}$: untuk memindahkan keterwakilan dari $\\mathbf{Q}$ ke $\\mathbf{T}$;\n5. konsistensi $\\mathbf{T}$: hanya di langkah kasus $S(n)$ salah;\n6. lema: untuk menutup bukti dengan kontradiksi.\nPerhatikan yang tidak dipakai: kebenaran $\\mathbf{T}$ di $\\mathfrak{N}$, kelengkapan $\\mathbf{T}$, konsisten-$\\omega$, predikat Kleene, dan masalah penghentian.",
+        "formula": "\\text{terputuskan} + \\text{aritmetisasi} \\Rightarrow R \\text{ terhitung}; \\quad \\text{keterwakilan} + \\mathbf{Q} \\subseteq \\mathbf{T} + \\text{konsisten} \\Rightarrow R \\text{ universal}",
+        "formulaCaption": "Dua kelompok bahan untuk dua sifat R yang bersama-sama mustahil."
+      },
+      {
+        "id": "sec-where-consistency",
+        "badge": "Jebakan · Buku yang Membenarkan Segalanya",
+        "title": "Mesin Cicip yang Selalu Berkata Ya",
+        "analogy": "Ilham mencoba mencari celah. “Bagaimana kalau Buku Takaran membantah dirinya? Pasal Paman Sahrul bisa saja begitu.” Rahmi tertawa. “Kalau begitu Si Lidah gampang dibuat, Kak. Cukup sendok yang selalu berkata ya. Buku yang membantah dirinya membenarkan segalanya.” Daeng Te'ne menambahkan dari dekat tungku, “Dan buku seperti itu tak bisa dipakai memasak apa pun.”",
+        "explanation": "Syarat konsisten tidak bisa dibuang dari teorema. Bila $\\mathbf{T}$ tak konsisten, $\\mathbf{T}$ membuktikan setiap kalimat, jadi prosedur “selalu jawab ya” memutuskan $\\mathbf{T}$. Teori tak konsisten selalu terputuskan.\nDalam bukti, yang runtuh adalah langkah 5: dari $\\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})$ kita tak lagi bisa menyimpulkan $\\mathbf{T} \\nvdash \\varphi_S(\\overline{n})$. Relasi $R$ menjadi “$x$ menyandikan formula $\\psi(u)$”, sehingga setiap baris penuh atau kosong seluruhnya. Tabel seperti itu jelas tidak universal.",
+        "formula": "\\mathbf{T} \\text{ tak konsisten} \\;\\Rightarrow\\; R(x, y) \\iff x = \\ulcorner \\psi(u) \\urcorner \\text{ untuk suatu } \\psi(u)",
+        "formulaCaption": "Tanpa konsistensi, setiap baris tabel penuh: tak ada yang terwakili."
+      },
+      {
+        "id": "sec-ta",
+        "badge": "Akibat · Aritmetika Sejati",
+        "title": "Kitab Segala Benar",
+        "analogy": "Malam itu, sambil menutup periuk, Daeng Te'ne bercerita tentang Kitab Segala Benar, kitab dongeng yang konon melayang di atas Pantai Losari: setiap kalimat benar tentang bilangan tertulis di dalamnya, tak kurang satu pun, dan tak ada satu pun yang salah. “Kalau begitu,” kata Ilham setengah bercanda, “Si Lidah kubuat untuk kitab itu saja.” Rahmi menggeleng. “Kitab itu memuat delapan pasal Nenek, karena semuanya benar. Dan ia tak mungkin membantah dirinya, karena kebenaran tak membantah dirinya. Jadi ia juga tak bisa dicicip.”",
+        "explanation": "Aritmetika sejati (true arithmetic) adalah teori $\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}$: himpunan semua kalimat dalam bahasa aritmetika yang benar pada tafsiran standar.\nAkibat. Aritmetika sejati tidak terputuskan.\nArtinya: tak ada prosedur terhitung yang, diberi sebuah kalimat aritmetika, selalu berhenti dan menjawab dengan benar apakah kalimat itu benar di $\\mathbb{N}$.",
+        "formula": "\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\} \\quad \\text{takterputuskan}",
+        "formulaCaption": "Kebenaran aritmetika tak bisa diputuskan mesin.",
+        "image": "/images/perluasan-konsisten-aritmetika-robinson/section-kitab.webp",
+        "imageCaption": "Di langit malam di atas pantai berbatu, sebuah kitab daun lontar raksasa melayang terbuka dengan halaman-halaman tanpa huruf, memantul di air tenang, sementara di bawahnya sebuah mesin kecil dari kuningan dan bambu dengan sendok panjang terlipat diam di dermaga, satu pinggiran kitab berkilau emas tipis."
+      },
+      {
+        "id": "sec-ta-why",
+        "badge": "Bukti Akibat · Dua Syarat",
+        "title": "Mengapa Kitab Itu Memenuhi Syarat",
+        "analogy": "Ilham mengambil serbet dan menulis dua baris. Satu: kitab itu memuat delapan pasal. Dua: kitab itu tak membantah diri. “Hanya dua itu yang dipakai buktimu?” Rahmi mengangguk. “Tak peduli kitab itu memuat semua kebenaran. Tak peduli kitab itu tak bisa ditulis dengan aturan apa pun. Dua syarat itu sudah cukup.”",
+        "explanation": "Naskah tidak menuliskan bukti akibat ini; uraian berikut melengkapinya. Kita periksa dua syarat teorema untuk $\\mathbf{TA}$:\n1. $\\mathbf{TA}$ teori: bila $\\mathbf{TA} \\vDash \\varphi$, maka $\\mathfrak{N} \\vDash \\varphi$ karena $\\mathfrak{N}$ model $\\mathbf{TA}$, jadi $\\varphi \\in \\mathbf{TA}$.\n2. $\\mathbf{TA}$ memuat $\\mathbf{Q}$: semua aksioma $\\mathbf{Q}$ benar di $\\mathfrak{N}$, jadi setiap teorema $\\mathbf{Q}$ benar di $\\mathfrak{N}$ (kesehatan), dan karena itu anggota $\\mathbf{TA}$.\n3. $\\mathbf{TA}$ konsisten: ia punya model, yaitu $\\mathfrak{N}$; untuk setiap kalimat $\\varphi$, tak mungkin $\\varphi$ dan $\\lnot \\varphi$ sama-sama benar di $\\mathfrak{N}$.\nMaka teorema berlaku: $\\mathbf{TA}$ takterputuskan. Dengan cara yang sama, $\\mathbf{PA}$ juga takterputuskan, karena ia memuat $\\mathbf{Q}$ dan konsisten (ia punya model $\\mathfrak{N}$).",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{PA} \\subseteq \\mathbf{TA}, \\qquad \\mathfrak{N} \\vDash \\mathbf{TA}",
+        "formulaCaption": "Memuat Q dan punya model: dua syarat yang mudah diperiksa."
+      },
+      {
+        "id": "sec-trap-decide",
+        "badge": "Jebakan · Terputuskan Bukan Lengkap",
+        "title": "Si Lidah Bukan Kitab Segala Benar",
+        "analogy": "Baso bertanya polos, “Jadi Buku Takaran Nenek tidak lengkap?” Rahmi berpikir sebentar. “Itu pertanyaan lain, Baso. Si Lidah menjawab apakah sebuah kalimat terkandung di buku. Lengkap artinya untuk setiap kalimat, buku membenarkan atau menyangkalnya. Kitab Segala Benar itu lengkap, tapi tetap tak bisa dicicip.”",
+        "explanation": "Dua sifat yang mudah tertukar:\n1. $\\mathbf{T}$ terputuskan: ada prosedur yang memutuskan, untuk setiap kalimat $\\varphi$, apakah $\\mathbf{T} \\vdash \\varphi$.\n2. $\\mathbf{T}$ lengkap: untuk setiap kalimat $\\varphi$, $\\mathbf{T} \\vdash \\varphi$ atau $\\mathbf{T} \\vdash \\lnot \\varphi$.\n$\\mathbf{TA}$ lengkap, karena setiap kalimat atau ingkarannya benar di $\\mathfrak{N}$, tetapi takterputuskan. Bagian-bagian berikutnya bab ini menghubungkan keduanya: teori yang lengkap dan teraksiomakan pasti terputuskan, sehingga dari teorema bagian ini akan mengikuti bahwa $\\mathbf{Q}$ tak punya perluasan yang lengkap, konsisten, dan teraksiomakan sekaligus.",
+        "formula": "\\mathbf{TA} \\text{ lengkap}, \\quad \\mathbf{TA} \\text{ konsisten}, \\quad \\mathbf{TA} \\text{ takterputuskan}",
+        "formulaCaption": "Lengkap dan terputuskan adalah dua pertanyaan yang berbeda."
+      },
+      {
+        "id": "sec-compare",
+        "badge": "Penjelasan · Tiga Diagonal",
+        "title": "Kerabat di Catatan Kuliah Rahmi",
+        "analogy": "Rahmi membuka buku catatan kuliahnya yang sudah berminyak kena kuah. Di satu halaman ada fungsi diagonal yang menambah satu pada nilai baris ke-$x$ di kolom ke-$x$. Di halaman lain ada himpunan bilangan $n$ yang formula ke-$n$-nya disangkal di numeralnya sendiri. Dan malam ini, Coto Pembangkang. “Semuanya satu keluarga,” katanya. “Selalu ada yang lolos dari daftar, tepat di kotak diagonal.”",
+        "explanation": "Bandingkan lema bagian ini dengan dua argumen diagonal yang sudah kamu kenal:\n1. Di bab Teori Komputabilitas: tak ada fungsi terhitung total yang universal bagi fungsi terhitung total, karena $d(x) = \\mathrm{Un}'(x, x) + 1$ berbeda dari setiap baris. Lema di sini versi relasinya: “tambah satu” diganti “balik ya dan tidak”.\n2. Di bab Pengantar Ketaklengkapan: teori konsisten yang mewakili setiap relasi terputuskan tidak terputuskan, lewat himpunan diagonal $D = \\{n \\mid \\Gamma \\vdash \\lnot \\psi_n(\\overline{n})\\}$. Bukti bagian ini memisahkan argumen itu menjadi dua: lema murni tentang komputabilitas, lalu penerapannya pada teori.\n3. Di bagian sebelumnya: perluasan konsisten-$\\omega$ dari $\\mathbf{Q}$ takterputuskan, lewat reduksi dari himpunan penghentian $K$. Jalan itu memerlukan konsisten-$\\omega$; jalan diagonal di sini tidak.",
+        "formula": "d(x) = \\mathrm{Un}'(x, x) + 1, \\qquad S(y) :\\Longleftrightarrow \\lnot R(y, y)",
+        "formulaCaption": "Dua wajah satu argumen: membalik nilai di diagonal."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan · Sejarah",
+        "title": "Dari Konsisten-ω ke Konsisten Biasa",
+        "analogy": "Daeng Te'ne suka berkata bahwa resep coto keluarganya pernah punya satu bahan yang kemudian dibuang, dan ternyata rasanya tak berubah. “Orang dulu takut kalau tanpa bahan itu kuahnya rusak. Lalu ada yang berani mencoba.”",
+        "explanation": "Catatan ini pengayaan, bukan bagian naskah Open Logic.\nTeorema ketaklengkapan Gödel (1931) memakai syarat konsisten-$\\omega$. Pada 1936, J. Barkley Rosser menunjukkan bahwa syarat itu bisa dilemahkan menjadi konsisten biasa, dengan apa yang kini disebut trik Rosser.\nUntuk ketakterputusan, Alfred Tarski, Andrzej Mostowski, dan Raphael Robinson dalam buku Undecidable Theories (1953) menyebut sebuah teori takterputuskan secara esensial (essentially undecidable) bila setiap perluasan konsistennya takterputuskan. Teorema bagian ini menyatakan bahwa $\\mathbf{Q}$ takterputuskan secara esensial, dan karena aksiomanya hingga, $\\mathbf{Q}$ menjadi alat utama untuk membuktikan ketakterputusan banyak teori lain, seperti dibahas di bagian-bagian akhir bab ini.",
+        "formula": "\\text{1931: Gödel} \\qquad \\text{1936: Rosser} \\qquad \\text{1953: Undecidable Theories}",
+        "formulaCaption": "Tonggak-tonggak di balik bagian ini (pengayaan)."
+      },
+      {
+        "id": "sec-check",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Buku Induk Saudara di Pasar Terong",
+        "analogy": "Saudara jauh Daeng Te'ne yang berjualan rempah di Pasar Terong punya buku induk yang lebih tebal: delapan pasal yang sama, ditambah pola pasal induksi yang boleh diisi kalimat apa saja. “Buku ini pasti bisa dicicip,” katanya. Rahmi tersenyum. “Lebih tebal, Bu, tapi tetap tak bisa.”",
+        "explanation": "Soal 1. Tunjukkan bahwa setiap teori konsisten yang memuat $\\mathbf{PA}$ takterputuskan. Langkah mana dari bukti teorema yang perlu diperiksa ulang?\nSoal 2. Misalkan $R(x, y)$ terhitung. Tunjukkan secara rinci bahwa $S(y) :\\Longleftrightarrow \\lnot R(y, y)$ terhitung, dengan menyebut fungsi karakteristiknya.\nSoal 3. Bila $\\mathbf{T}$ tak konsisten, relasi $R$ dari bukti teorema tetap terhitung. Tunjukkan secara langsung bahwa $R$ tidak universal.\nSoal 4. Tandai di setiap langkah bukti teorema bahan mana yang dipakai: keterputusan $\\mathbf{T}$, aritmetisasi sintaks, keterwakilan dalam $\\mathbf{Q}$, $\\mathbf{Q} \\subseteq \\mathbf{T}$, konsistensi $\\mathbf{T}$, lema.",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{PA} \\subseteq \\mathbf{T}, \\;\\; \\mathbf{T} \\text{ konsisten} \\;\\Rightarrow\\; \\mathbf{T} \\text{ takterputuskan}",
+        "formulaCaption": "Setiap teori konsisten yang lebih kuat dari Q mewarisi ketakterputusannya."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Dari Tak Bisa Dicicip ke Tak Bisa Lengkap",
+        "analogy": "Larut malam, Rahmi berjalan ke ujung lorong rempah Pasar Terong yang sudah tutup. Di bawah lampu jalan, kaca toples-toples memantulkan toples di seberangnya, dan pantulan itu memantulkan pantulan lagi, sampai lorong itu tampak seperti ngarai berdinding cermin yang rak-raknya tak pernah habis. Di ujungnya, satu rak kosong, tempat Coto Pembangkang semestinya disimpan. “Tak ada tabel yang muat,” bisiknya. “Dan besok aku akan tahu apa artinya bagi buku yang lengkap.”",
+        "explanation": "Teorema bagian ini akan dipakai berkali-kali di sisa bab:\n1. Bagian berikutnya mendefinisikan teori teraksiomakan, yaitu teori dengan himpunan aksioma terhitung, dan menunjukkan bahwa teori seperti itu tercacah terhitung.\n2. Sesudahnya: teori yang lengkap dan teraksiomakan pasti terputuskan.\n3. Digabung dengan teorema bagian ini: $\\mathbf{Q}$ tak punya perluasan yang sekaligus lengkap, konsisten, dan teraksiomakan. Itulah bentuk modern teorema ketaklengkapan pertama Gödel.",
+        "formula": "\\text{lengkap} + \\text{teraksiomakan} \\Rightarrow \\text{terputuskan}; \\quad \\text{konsisten} + \\mathbf{Q} \\subseteq \\mathbf{T} \\Rightarrow \\text{takterputuskan}",
+        "formulaCaption": "Dua kalimat yang, digabung, memberi ketaklengkapan."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Resep yang Lolos dari Tabel",
+    "subtitle": "Sebuah cerpen tentang nenek penjual coto di Jalan Gagak yang menyimpan buku delapan pasal, cucu yang ingin membuat mesin cicip penjawab segala kalimat, mahasiswi matematika yang menyusun tabel semua aturan, dan bocah sembilan tahun yang menemukan resep yang tak pernah muat di tabel mana pun.",
+    "setting": "Jalan Gagak dan Pasar Terong, Kota Makassar, Sulawesi Selatan, pada masa yang tak jauh dari sekarang. Warung coto keluarga Daeng Te'ne berdiri di deretan warung coto Jalan Gagak: periuk-periuk besar mengepul sejak subuh, kuahnya dari air cucian beras, kacang tanah sangrai, dan rampah patang pulo, empat puluh rempah; coto disajikan dalam mangkuk kecil bersama ketupat atau burasa, sambal tauco, dan perasan jeruk nipis. Di dapur bekerja Si Rampah, robot rak rempah dari bambu, sendi kuningan, dan anyaman serat lontar, yang menomori setiap toples dan setiap kalimat di Buku Takaran, buku keluarga yang dimulai dengan delapan pasal hitung. Tak jauh dari situ, lorong rempah Pasar Terong berderet toples-toples kaca; pada malam hari, pantulannya di kaca seberang membuat lorong itu tampak seperti ngarai berdinding cermin yang raknya tak pernah habis. Dalam dongeng Daeng Te'ne, di atas Pantai Losari melayang Kitab Segala Benar.",
+    "backgroundImage": "/images/perluasan-konsisten-aritmetika-robinson/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Jalan Gagak, Makassar, hari dimulai lebih dulu daripada matahari. Daeng Te'ne sudah menyalakan tungku ketika azan subuh baru selesai. Air cucian beras ia tuang ke periuk besar, potongan daging dan jeroan sapi ia masukkan satu per satu, dan kacang tanah yang semalam disangrai ia tumbuk sampai halus seperti pasir. Lalu datang bagian yang hanya ia hafal: rampah patang pulo, empat puluh rempah. Kemiri, ketumbar, jintan, pala, cengkeh, serai, lengkuas, daun jeruk, dan seterusnya, masing-masing dengan takarannya. Empat puluh tahun ia memasak coto, dan empat puluh tahun pelanggannya kembali.",
+      "Rempah-rempah itu diturunkan oleh Si Rampah. Robot itu dirakit di bengkel kecil dekat Pasar Terong dari bambu tua, sendi kuningan, dan anyaman serat lontar. Tubuhnya rak berjalan dengan puluhan laci, masing-masing menyimpan satu toples kaca. Setiap toples punya nomor. Si Rampah juga menomori hal lain: setiap kalimat di Buku Takaran, buku keluarga bersampul kain sarung sutra yang sudah pudar. Nomornya dihitung dengan aturan pasti, sehingga dari nomor mana pun Si Rampah selalu bisa menuliskan kembali kalimatnya. Rahmi, cucu Daeng Te'ne yang kuliah matematika di Universitas Hasanuddin, pernah berkata bahwa Si Rampah melakukan hal yang dilakukan Gödel: mengubah kalimat menjadi bilangan.",
+      "Halaman pertama Buku Takaran berisi delapan pasal hitung yang disalin almarhum Daeng Lau, suami Daeng Te'ne, guru matematika madrasah. Nol bukan penerus bilangan mana pun. Dua bilangan yang penerusnya sama adalah bilangan yang sama. Dan enam pasal lain tentang tambah, kali, dan lebih kecil. Halaman-halaman berikutnya diisi keluarga dari tahun ke tahun dengan pasal tambahan tentang bilangan. Beberapa halaman ditulis Paman Sahrul, adik Daeng Te'ne yang merantau ke Kalimantan, dengan pasal-pasal yang tak pernah diperiksa siapa pun benar-tidaknya. Daeng Te'ne hanya punya satu aturan untuk pasal baru: buku ini tak boleh membenarkan dan menyangkal hal yang sama. “Buku yang membantah dirinya,” katanya, “bisa dipakai membenarkan apa saja.”",
+      "Pada suatu Sabtu, ketika warung sedang ramai pekerja kantor yang sarapan, Ilham datang. Ia cucu Daeng Te'ne yang lain, bekerja di perusahaan rintisan di kawasan Tanjung Bunga, dan selalu datang membawa sesuatu. Kali ini sebuah rancangan di kertas kalkir: Si Lidah, mesin kecil dari kuningan dan bambu dengan sendok panjang di ujung lengannya. “Nek, letakkan kalimat apa pun tentang bilangan di sendok ini,” katanya, “Si Lidah menjawab apakah kalimat itu terkandung di Buku Takaran. Selalu menjawab, tak pernah macet. Untuk buku setebal apa pun, asal tak membantah diri. Pemodalku ingin menjualnya ke semua koperasi guru di Sulawesi Selatan.”",
+      "Rahmi membaca rancangan itu sambil menyeruput teh. Ia ingat bukti di kelas minggu lalu: buku yang jujur atas saksi, yang tak pernah berkata “ada” sambil menyangkal setiap calon satu per satu, tak bisa dicicip mesin. Tetapi Buku Takaran punya halaman-halaman Paman Sahrul. Bisa saja salah satu pasalnya berkata “ada” untuk sesuatu yang tak pernah ada, tanpa buku itu membantah dirinya. “Bukti minggu lalu tak cukup untuk buku ini,” gumamnya. “Aku perlu bukti yang hanya memakai satu hal: buku ini tak membantah dirinya.” Ilham tertawa. “Atau kau terima saja bahwa Si Lidah bisa dibuat.”",
+      "Sesudah warung tutup, Ilham mengeluarkan rancangan kedua, gulungan kertas panjang. “Tabel Induk,” katanya bangga. Baris-barisnya aturan memilih rempah, kolom-kolomnya toples bernomor nol, satu, dua, dan seterusnya, tanpa akhir. Kotak di baris tertentu dan kolom tertentu diberi tanda bila aturan itu memakai toples itu. “Setiap aturan memilih rempah yang bisa diperiksa mesin pasti muncul sebagai salah satu baris. Dan tabel ini sendiri bisa diperiksa mesin, kotak demi kotak. Tabel semua resep.” Daeng Te'ne melirik dari tungku dan tersenyum. “Empat puluh tahun aku memasak coto. Tiap kali ada orang bilang resepnya sudah lengkap, besoknya datang pelanggan yang minta lain.”",
+      "Baso, adik sepupu Rahmi yang berumur sembilan tahun, berjongkok di samping gulungan itu. Ia menelusuri kotak paling kiri atas dengan jarinya, lalu kotak di kanan bawahnya, lalu kotak berikutnya di garis miring yang sama. “Kak, aku punya resep yang tidak ada di situ,” katanya. “Coto Pembangkang. Untuk toples nomor nol, aku lihat baris nol. Kalau baris nol pakai toples nol, aku tidak pakai. Kalau baris nol tidak pakai, aku pakai. Untuk toples nomor satu, aku lihat baris satu. Begitu terus, sepanjang garis miring.”",
+      "Ilham mengernyit. “Tapi resepmu bisa diperiksa mesin, Baso. Cukup baca kotak di garis miring lalu dibalik. Jadi pasti ada di salah satu baris. Baris nomor sekian, misalnya.” Baso mengangkat bahu dengan wajah yang hanya dimiliki anak sembilan tahun yang tahu ia menang. “Lihat saja toples nomor sekian itu, Kak. Kalau baris itu pakai, resepku tidak. Kalau baris itu tidak pakai, resepku pakai. Jadi bukan baris itu.” Ilham membuka mulut, menutupnya lagi, lalu menggulung tabelnya pelan-pelan. Rahmi tidak menertawakannya. Ia sedang memandangi rancangan Si Lidah di sebelah gulungan itu.",
+      "“Kak,” kata Rahmi, “Si Lidah dan tabelmu itu satu mesin yang sama.” Ia membalik gulungan dan menggambar ulang di sisi belakangnya. Baris-barisnya sekarang kalimat bertempat kosong di Buku Takaran, diurutkan menurut nomor Si Rampah. Kolom-kolomnya tetap toples. Kotak di baris sebuah kalimat dan kolom sebuah toples diberi tanda bila Buku Takaran membenarkan kalimat itu setelah tempat kosongnya diisi toples tersebut. “Kalau Si Lidah ada, Si Rampah bisa mengisi setiap kotak sendirian. Baca nomor baris, tulis kalimatnya, isi tempat kosongnya, tanyakan pada Si Lidah. Tak ada langkah yang menunggu selamanya.”",
+      "“Lalu?” tanya Ilham. Rahmi memilih satu aturan: toples bernomor genap. Bertahun-tahun lalu ia sudah meminta Si Rampah menulis aturan itu sebagai kalimat bertempat kosong dalam bahasa delapan pasal, dan buku itu membenarkannya untuk setiap toples genap dan menyangkalnya untuk setiap toples ganjil. Begitulah setiap aturan yang bisa diperiksa dengan tangan sabar: delapan pasal di halaman pertama sudah cukup untuk menuliskannya dengan setia, dan apa yang mengikuti dari delapan pasal tetap mengikuti dari buku yang lebih tebal. “Jadi baris kalimat itu,” kata Rahmi, “bertanda di setiap toples genap.”",
+      "Si Rampah mulai bekerja tanpa disuruh. Ia mencari nomor kalimat aturan genap di ingatannya yang tersusun seperti laci, menemukan baris yang bernomor sama di gulungan, lalu berjalan menyusuri baris itu dengan langkah-langkah kecil yang berderak. Di kolom nol ia berhenti, menuliskan kalimatnya dengan tempat kosong diisi toples nol, dan mengulurkannya ke arah rancangan Si Lidah di meja, seolah-olah mesin itu sudah ada. Lalu ia meletakkan sebutir kemiri di kotak itu. Kolom dua, kemiri. Kolom empat, kemiri. Baso tertawa melihat robot itu berpura-pura bertanya pada kertas kalkir. Ilham tidak tertawa. Ia mulai melihat ke mana semua ini berjalan.",
+      "“Dan di toples ganjil?” Ilham mengetuk-ngetuk meja. “Buku itu menyangkalnya. Tapi bagaimana kau tahu ia tidak juga membenarkannya? Pasal Paman Sahrul aneh-aneh.” Daeng Te'ne, yang dari tadi mengaduk kuah, menjawab tanpa menoleh. “Karena buku itu tak pernah membantah dirinya. Kalau ia sudah menyangkal, ia tak mungkin juga membenarkan.” Rahmi menunjuk neneknya dengan sendok. “Itu dia. Hanya di situ kita butuh buku ini jujur pada dirinya. Tak perlu jujur tentang bilangan. Cukup tak membantah diri.”",
+      "Rahmi menulis di papan tulis kecil warung, tempat biasanya harga coto ditulis dengan kapur. Baris kalimat aturan genap sama persis dengan aturan genap: bertanda di setiap toples genap, kosong di setiap toples ganjil. Begitu pula untuk setiap aturan yang bisa diperiksa dengan tangan sabar. “Jadi kalau Si Lidah ada,” katanya kepada Ilham, “tabelmu benar-benar ada. Tabel yang bisa diperiksa mesin, dan memuat setiap aturan. Termasuk Coto Pembangkang milik Baso.” Ilham memandangi papan itu lama sekali. “Dan Coto Pembangkang tak mungkin ada di tabel mana pun,” katanya akhirnya. “Jadi Si Lidah tak mungkin ada.”",
+      "Malam itu mereka makan coto sisa di meja panjang warung, dengan burasa dan sambal tauco. Ilham lebih banyak diam. Daeng Te'ne bercerita tentang Kitab Segala Benar, dongeng dari masa kecilnya: sebuah kitab yang melayang di atas Pantai Losari, memuat setiap kalimat benar tentang bilangan, tak kurang satu pun dan tak ada yang salah. Ilham menyeringai. “Kalau begitu, Si Lidah kubuat untuk kitab itu saja.” Rahmi menggeleng. “Kitab itu memuat delapan pasal Nenek, karena semuanya benar. Dan ia tak mungkin membantah dirinya, karena kebenaran tak membantah dirinya. Hanya dua itu yang dipakai bukti tadi. Jadi kitab itu juga tak bisa dicicip.”",
+      "“Bahkan kitab yang tahu segalanya?” tanya Baso. “Bahkan kitab itu,” kata Rahmi. “Tahu segalanya tidak sama dengan bisa menjawab dengan mesin.” Daeng Te'ne tertawa kecil dan berkata bahwa itulah sebabnya ia tak pernah percaya pada orang yang mengaku resepnya lengkap: lidah tetap harus mencicip, mangkuk demi mangkuk. Ilham mengambil serbet dan menulis dua baris: memuat delapan pasal, tak membantah diri. Lalu ia melipat serbet itu dan menyimpannya di saku kemejanya, seperti orang yang menyimpan resep.",
+      "Menjelang pukul sepuluh, ponsel Daeng Te'ne berdering. Paman Sahrul menelepon dari Balikpapan, seperti setiap Sabtu malam. Baso merebut ponsel itu dan bercerita dengan napas terengah tentang tabel, mangkuk, dan Coto Pembangkang. Paman Sahrul tertawa lama. “Jadi pasal-pasalku yang aneh itu tidak merusak apa-apa?” tanyanya ketika Rahmi mengambil alih. “Tidak, Paman,” kata Rahmi. “Pasal Paman boleh benar, boleh juga salah. Selama buku itu tak membantah dirinya, tak ada mesin yang bisa memutuskannya. Kalau Paman menambah pasal lagi pun sama, asal tetap tak membantah diri.” Paman Sahrul diam sebentar. “Kalau aku menulis pasal yang membuat buku itu membantah dirinya?” Rahmi tersenyum. “Buku itu akan membenarkan segalanya, Paman. Dan Si Lidah cukup berkata ya untuk apa saja. Nenek pasti menyobek halamannya lebih dulu.”",
+      "Larut malam, Rahmi berjalan ke ujung lorong rempah Pasar Terong yang sudah tutup. Di bawah lampu jalan, kaca toples-toples di satu sisi memantulkan toples di sisi seberang, dan pantulan itu memantulkan pantulan lagi, sampai lorong sempit itu tampak seperti ngarai berdinding cermin yang raknya tak pernah habis. Setiap toples bernomor, dan setiap nomor punya pantulannya. Di ujung lorong ada satu rak kosong. Rahmi berdiri lama di depannya. Di situlah, pikirnya, Coto Pembangkang semestinya disimpan, kalau ada tabel yang cukup besar untuk memuatnya. Tak ada. Ia pulang dengan langkah ringan, dan besok paginya, sebelum subuh, ia sudah di dapur, mengiris daun bawang di samping neneknya."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 6,
+        "image": "/images/perluasan-konsisten-aritmetika-robinson/cerpen-intermezzo-1.webp",
+        "caption": "Di lantai warung coto, seorang bocah lelaki berpeci kecil berjongkok di atas gulungan tabel panjang dan menelusuri garis miring kotak-kotaknya dengan jari, seorang pemuda berkemeja memegang ujung gulungan dengan dahi berkerut, dan robot rak rempah dari bambu dan kuningan mengintip dari balik tungku.",
+        "quote": "Untuk toples nomor nol, aku lihat baris nol. Kalau baris nol pakai toples nol, aku tidak pakai."
+      },
+      {
+        "afterParagraphIndex": 13,
+        "image": "/images/perluasan-konsisten-aritmetika-robinson/cerpen-intermezzo-2.webp",
+        "caption": "Malam di warung coto: seorang nenek berkerudung bercerita di ujung meja panjang, mangkuk-mangkuk kecil coto dan burasa di depan cucu-cucunya, dan dari jendela tampak di kejauhan sebuah kitab daun lontar raksasa melayang samar di atas laut yang tenang.",
+        "quote": "Tahu segalanya tidak sama dengan bisa menjawab dengan mesin."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Delapan pasal hitung di halaman pertama Buku Takaran",
+        "texConcept": "Aksioma aritmetika Robinson",
+        "formula": "\\mathbf{Q}",
+        "explanation": "Teori $\\mathbf{Q}$ terdiri atas semua kalimat yang terturunkan dari delapan aksioma tentang penerus, $+$, $\\times$, dan $<$."
+      },
+      {
+        "storyElement": "Pasal-pasal tambahan keluarga, termasuk halaman Paman Sahrul",
+        "texConcept": "Perluasan Q",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{T}",
+        "explanation": "Teori $\\mathbf{T}$ yang memuat $\\mathbf{Q}$: setiap teorema $\\mathbf{Q}$ juga teorema $\\mathbf{T}$. Pasal tambahan boleh saja salah tentang $\\mathbb{N}$."
+      },
+      {
+        "storyElement": "Aturan Daeng Te'ne: buku tak boleh membenarkan dan menyangkal hal yang sama",
+        "texConcept": "Teori konsisten",
+        "formula": "\\text{tidak ada } \\varphi \\text{ dengan } \\mathbf{T} \\vdash \\varphi \\text{ dan } \\mathbf{T} \\vdash \\lnot \\varphi",
+        "explanation": "Satu-satunya syarat yang dibutuhkan teorema selain memuat $\\mathbf{Q}$."
+      },
+      {
+        "storyElement": "Bukti minggu lalu tentang buku yang jujur atas saksi",
+        "texConcept": "Bagian sebelumnya: perluasan konsisten-ω",
+        "formula": "\\mathbf{T} \\text{ konsisten-}\\omega \\Rightarrow \\mathbf{T} \\text{ konsisten}",
+        "explanation": "Teorema lama memerlukan konsisten-$\\omega$; pasal Paman Sahrul mungkin melanggarnya, jadi dibutuhkan bukti yang cukup dengan konsisten."
+      },
+      {
+        "storyElement": "Si Rampah menomori toples dan kalimat",
+        "texConcept": "Bilangan Gödel dan substitusi numeral",
+        "formula": "(\\ulcorner \\psi(u) \\urcorner, y) \\mapsto \\ulcorner \\psi(\\overline{y}) \\urcorner",
+        "explanation": "Menyandikan formula dan menghitung sandi hasil substitusi numeral adalah pekerjaan terhitung."
+      },
+      {
+        "storyElement": "Si Lidah yang menjawab apakah sebuah kalimat terkandung di buku",
+        "texConcept": "Prosedur keputusan untuk T",
+        "formula": "\\{\\ulcorner \\varphi \\urcorner \\mid \\mathbf{T} \\vdash \\varphi\\} \\text{ terhitung}",
+        "explanation": "$\\mathbf{T}$ terputuskan bila ada prosedur yang selalu berhenti dan menjawab dengan benar apakah $\\mathbf{T} \\vdash \\varphi$."
+      },
+      {
+        "storyElement": "Tabel Induk Ilham: baris aturan, kolom toples",
+        "texConcept": "Relasi terhitung universal",
+        "formula": "\\forall y\\,(S(y) \\leftrightarrow R(k, y))",
+        "explanation": "Relasi terhitung biner yang setiap relasi terhitung uner muncul sebagai salah satu barisnya."
+      },
+      {
+        "storyElement": "Coto Pembangkang usulan Baso",
+        "texConcept": "Relasi diagonal",
+        "formula": "S(y) :\\Longleftrightarrow \\lnot R(y, y)",
+        "explanation": "Membalik setiap kotak di garis miring menghasilkan relasi terhitung yang berbeda dari setiap baris."
+      },
+      {
+        "storyElement": "“Lihat saja toples nomor sekian itu”",
+        "texConcept": "Kontradiksi di kotak diagonal",
+        "formula": "S(k) \\leftrightarrow R(k, k) \\;\\text{ dan }\\; S(k) \\leftrightarrow \\lnot R(k, k)",
+        "explanation": "Bila $S$ baris ke-$k$, kotak $(k, k)$ harus bertanda dan kosong sekaligus. Maka tak ada relasi terhitung universal."
+      },
+      {
+        "storyElement": "Tabel yang digambar ulang Rahmi: baris kalimat bertempat kosong",
+        "texConcept": "Relasi R dari teori T",
+        "formula": "R(x, y) :\\Longleftrightarrow x = \\ulcorner \\psi(u) \\urcorner \\text{ dan } \\mathbf{T} \\vdash \\psi(\\overline{y})",
+        "explanation": "Baris $x$ memuat semua $y$ yang menurut $\\mathbf{T}$ memenuhi formula bernomor $x$."
+      },
+      {
+        "storyElement": "Si Rampah mengisi setiap kotak dengan bantuan Si Lidah",
+        "texConcept": "R terhitung bila T terputuskan",
+        "explanation": "Periksa sandi formula, hitung sandi $\\psi(\\overline{y})$, lalu tanyakan kepada pemutus $\\mathbf{T}$; ketiganya terhitung."
+      },
+      {
+        "storyElement": "Aturan “toples bernomor genap” ditulis sebagai kalimat bertempat kosong",
+        "texConcept": "Keterwakilan relasi terhitung",
+        "formula": "S(n) \\Rightarrow \\mathbf{T} \\vdash \\varphi_S(\\overline{n}), \\quad \\lnot S(n) \\Rightarrow \\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})",
+        "explanation": "Setiap relasi terhitung terwakili dalam $\\mathbf{Q}$ oleh $\\varphi_S(u)$, dan karena itu juga dalam setiap perluasannya."
+      },
+      {
+        "storyElement": "“Kalau ia sudah menyangkal, ia tak mungkin juga membenarkan”",
+        "texConcept": "Satu-satunya pemakaian konsistensi",
+        "formula": "\\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n}) \\Rightarrow \\mathbf{T} \\nvdash \\varphi_S(\\overline{n})",
+        "explanation": "Karena $\\mathbf{T}$ konsisten, kotak $(\\ulcorner \\varphi_S(u) \\urcorner, n)$ kosong setiap kali $S(n)$ salah."
+      },
+      {
+        "storyElement": "Tulisan kapur Rahmi: baris aturan genap sama persis dengan aturan genap",
+        "texConcept": "R universal",
+        "formula": "\\forall y\\,(S(y) \\leftrightarrow R(\\ulcorner \\varphi_S(u) \\urcorner, y))",
+        "explanation": "Setiap relasi terhitung $S$ adalah baris $\\ulcorner \\varphi_S(u) \\urcorner$, jadi $R$ terhitung dan universal: bertentangan dengan lema."
+      },
+      {
+        "storyElement": "Kitab Segala Benar di atas Pantai Losari",
+        "texConcept": "Aritmetika sejati",
+        "formula": "\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}",
+        "explanation": "$\\mathbf{TA}$ konsisten dan memuat $\\mathbf{Q}$, jadi takterputuskan."
+      },
+      {
+        "storyElement": "Serbet Ilham: memuat delapan pasal, tak membantah diri",
+        "texConcept": "Dua syarat teorema",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{T}, \\; \\mathbf{T} \\text{ konsisten} \\Rightarrow \\mathbf{T} \\text{ takterputuskan}",
+        "explanation": "Hanya dua syarat itu yang dipakai; berapa pun pasal yang ditambahkan, dan benar atau tidaknya, tak berpengaruh."
+      },
+      {
+        "storyElement": "“Tahu segalanya tidak sama dengan bisa menjawab dengan mesin”",
+        "texConcept": "Lengkap lawan terputuskan",
+        "explanation": "$\\mathbf{TA}$ lengkap, karena setiap kalimat atau ingkarannya benar di $\\mathfrak{N}$, tetapi tetap takterputuskan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Dare dan Buku Semua Sup",
+    "subtitle": "Dongeng ceria tentang burung rangkong yang yakin bukunya memuat sup kesukaan semua teman, dan monyet hitam kecil yang memasak sup yang selalu berbeda.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Buku Besar Rangkong",
+        "text": "Di hutan dekat sungai, Ibu Rangkong membuka warung sup. Paruhnya besar dan kuning, dan di mejanya ada buku tebal. “Ini Buku Semua Sup!” katanya. “Sup kesukaan setiap teman ada di sini. Anoa, Babirusa, Kuskus, semuanya!” Teman-teman bertepuk tangan. Hebat sekali.",
+        "image": "/images/perluasan-konsisten-aritmetika-robinson/fabel-1.webp",
+        "parentTip": "Rangkong adalah burung berparuh besar yang hidup di hutan Sulawesi. Tanyakan kepada anak: apa sup atau makanan kesukaanmu? Apakah semua temanmu suka makanan yang sama?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Satu Halaman, Satu Teman",
+        "text": "Halaman satu: sup Anoa, pakai jagung. Halaman dua: sup Babirusa, tanpa labu. Halaman tiga: sup Kuskus, pakai kacang. Halaman empat: sup Rangkong sendiri, tanpa daun kelor. Setiap teman punya halaman, dan setiap halaman bilang: bahan ini pakai, bahan itu tidak.",
+        "image": "/images/perluasan-konsisten-aritmetika-robinson/fabel-2.webp",
+        "parentTip": "Ajak anak membuat “buku sup” kecil: satu halaman untuk setiap anggota keluarga, dan gambar bahan yang dipakai atau tidak dipakai. Ini latihan membuat daftar."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Dare Kecil Punya Ide",
+        "text": "Dare, monyet hitam kecil, melompat ke meja. “Aku mau masak sup yang tidak ada di bukumu!” Ibu Rangkong tertawa. “Tidak mungkin. Semua sup ada di sini.” Dare mengambil panci. “Lihat saja. Untuk Anoa, bahan pertama. Untuk Babirusa, bahan kedua. Begitu terus.”",
+        "image": "/images/perluasan-konsisten-aritmetika-robinson/fabel-3.webp",
+        "parentTip": "Dare adalah sebutan untuk monyet hitam Sulawesi yang hidup di Sulawesi Selatan. Tanyakan: menurutmu, bisakah Dare memasak sup yang tidak ada di buku?"
+      },
+      {
+        "pageNumber": 4,
+        "title": "Sup yang Selalu Berbeda",
+        "text": "Sup Anoa pakai jagung, jadi Dare tidak pakai jagung. Sup Babirusa tanpa labu, jadi Dare pakai labu. Sup Kuskus pakai kacang, jadi Dare tidak pakai kacang. Sup Rangkong tanpa daun kelor, jadi Dare pakai daun kelor. “Nah,” kata Dare, “supku berbeda dari sup setiap teman, paling tidak satu bahan!”",
+        "image": "/images/perluasan-konsisten-aritmetika-robinson/fabel-4.webp",
+        "parentTip": "Tunjuk satu per satu: bahan pertama dibandingkan dengan sup pertama, bahan kedua dengan sup kedua. Ajak anak memeriksa bahwa sup Dare memang berbeda dari setiap halaman."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Halaman yang Tak Pernah Cukup",
+        "text": "Ibu Rangkong membolak-balik bukunya. Sup Dare tidak ada! “Aku tambah satu halaman,” katanya. Dare tersenyum dan mengambil panci lagi. “Kalau begitu aku masak sup baru lagi, dengan cara yang sama.” Ibu Rangkong ikut tertawa. Sejak itu, warungnya selalu punya satu sup kejutan setiap hari.",
+        "image": "/images/perluasan-konsisten-aritmetika-robinson/fabel-5.webp",
+        "parentTip": "Ajarkan bahwa tak ada daftar yang bisa memuat segalanya: selalu ada cara membuat sesuatu yang baru. Dalam matematika pun begitu, dan cara Dare disebut argumen diagonal."
+      }
+    ],
+    "moral": "Tak ada buku yang bisa memuat setiap sup. Dengan membalik satu bahan untuk setiap teman, kita selalu bisa memasak sup yang berbeda dari semua sup di buku."
+  },
+  "poem": {
+    "title": "Kelong Rempah di Jalan Gagak",
+    "subtitle": "Sepuluh bait berpola kelong tentang empat puluh rempah, buku delapan pasal yang tak membantah diri, tabel semua aturan, coto yang dibalik di garis miring, dan mesin cicip yang tak mungkin dibuat.",
+    "image": "/images/perluasan-konsisten-aritmetika-robinson/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": ["Subuh datang di Jalan Gagak,", "kuah coto pun mendidih;", "toples bernomor", "satu-satu diturunkan."]
+      },
+      {
+        "lines": ["Delapan pasal pertama", "disalin tangan almarhum;", "pasal bertambah,", "buku tak pernah membantah."]
+      },
+      {
+        "lines": ["Si Rampah memberi nomor", "toples dan kalimat juga;", "aturan pasti,", "bilangan jadi bahasa."]
+      },
+      {
+        "lines": [
+          "Si Lidah bersendok panjang",
+          "konon memutus segala:",
+          "terkandung, tidak,",
+          "tanpa macet, tanpa lupa."
+        ]
+      },
+      {
+        "lines": ["Tabel Induk dibentangkan,", "baris aturan berderet,", "kolom bertoples,", "tiap aturan tercatat."]
+      },
+      {
+        "lines": ["Baso menunjuk miringnya,", "kotak-kotak dibalikkan;", "ya jadi tidak,", "tidak pun menjadi iya."]
+      },
+      {
+        "lines": [
+          "Coto Pembangkang namanya,",
+          "berbeda dari tiap baris;",
+          "di kotak miring",
+          "tak ada tabel yang muat."
+        ]
+      },
+      {
+        "lines": [
+          "Bila buku menyangkalnya,",
+          "tak lagi dibenarkannya;",
+          "sebab konsisten,",
+          "kotak kosong tetap kosong."
+        ]
+      },
+      {
+        "lines": ["Andaikan Si Lidah ada,", "tabel terisi sendiri;", "pembangkang masuk,", "maka Si Lidah mustahil."]
+      },
+      {
+        "lines": [
+          "Kitab Segala Benar pun,",
+          "terbang di atas Losari;",
+          "takterputuskan,",
+          "cermin rempah tak berujung."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam bentuk kelong, puisi lisan Makassar yang biasa dinyanyikan atau dilantunkan: empat larik dengan pola suku kata 8-8-5-8, larik ketiga yang pendek menjadi tempat jeda sebelum larik penutup. Pola itu diupayakan di setiap bait, walau bahasanya bahasa Indonesia, bukan bahasa Makassar. Bait-baitnya mengikuti alur topik: dapur coto subuh hari, delapan aksioma Q dan pasal tambahan yang tak membantah diri, penomoran Gödel oleh Si Rampah, Si Lidah sebagai prosedur keputusan, Tabel Induk sebagai relasi universal, argumen diagonal Baso, Coto Pembangkang yang lolos dari setiap baris, langkah tempat konsistensi dipakai, kesimpulan bahwa Si Lidah mustahil, dan aritmetika sejati yang juga takterputuskan. Larik pendek di setiap bait sengaja ditempatkan pada kata kunci, seperti “ya jadi tidak” untuk langkah diagonal dan “sebab konsisten” untuk satu-satunya pemakaian konsistensi."
+  },
+  "verse": {
+    "surahTitle": "Yang Tak Muat di Daftar",
+    "subtitle": "Sembilan ayat alegoris tentang buku yang tak membantah diri, tabel yang mengaku lengkap, resep yang dibalik di garis miring, dan kitab yang tahu segalanya tetapi tak bisa dicicip.",
+    "invocation": "Dengan kesabaran juru masak yang mencicip mangkuk demi mangkuk, dan kerendahan hati daftar yang tahu ia tak pernah lengkap.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah sebuah buku yang dimulai dengan delapan pasal, lalu ditambah pasal demi pasal, dan tak pernah membantah dirinya.",
+        "gloss": "$\\mathbf{T}$ teori konsisten yang memuat $\\mathbf{Q}$: $\\mathbf{Q} \\subseteq \\mathbf{T}$, dan tak ada $\\varphi$ dengan $\\mathbf{T} \\vdash \\varphi$ dan $\\mathbf{T} \\vdash \\lnot \\varphi$."
+      },
+      {
+        "number": 2,
+        "text": "Ada yang berkata: buatlah mesin yang menjawab setiap kalimat, terkandung di buku atau tidak, tanpa pernah diam.",
+        "gloss": "Andaian bahwa $\\mathbf{T}$ terputuskan: $\\{\\ulcorner \\varphi \\urcorner \\mid \\mathbf{T} \\vdash \\varphi\\}$ terhitung."
+      },
+      {
+        "number": 3,
+        "text": "Ada pula yang berkata: buatlah tabel yang memuat setiap aturan sebagai barisnya, dan setiap kotaknya dapat diperiksa.",
+        "gloss": "Relasi terhitung universal: untuk setiap $S$ terhitung ada $k$ dengan $\\forall y\\,(S(y) \\leftrightarrow R(k, y))$."
+      },
+      {
+        "number": 4,
+        "text": "Maka seorang anak menyusuri garis miring dan membalik setiap kotaknya, dan resepnya berbeda dari setiap baris, tepat di tempat baris itu bersilang dengannya.",
+        "gloss": "$S(y) :\\Longleftrightarrow \\lnot R(y, y)$; bila $S$ baris ke-$k$, maka $R(k, k) \\leftrightarrow \\lnot R(k, k)$. Tak ada relasi terhitung universal."
+      },
+      {
+        "number": 5,
+        "text": "Ketahuilah bahwa mesin penjawab dan tabel segala aturan adalah satu: yang pertama mengisi yang kedua, kotak demi kotak.",
+        "gloss": "Bila $\\mathbf{T}$ terputuskan, $R(x, y) :\\Longleftrightarrow x = \\ulcorner \\psi(u) \\urcorner$ dan $\\mathbf{T} \\vdash \\psi(\\overline{y})$ terhitung."
+      },
+      {
+        "number": 6,
+        "text": "Setiap aturan yang dapat diperiksa tangan yang sabar telah tertulis di delapan pasal pertama, dan apa yang tertulis di sana tak terhapus oleh pasal-pasal sesudahnya.",
+        "gloss": "Setiap relasi terhitung $S$ terwakili dalam $\\mathbf{Q}$ oleh $\\varphi_S(u)$, dan karena $\\mathbf{Q} \\subseteq \\mathbf{T}$, juga dalam $\\mathbf{T}$."
+      },
+      {
+        "number": 7,
+        "text": "Apa yang disangkal buku yang jujur pada dirinya tak akan dibenarkannya; maka kotak yang kosong tetap kosong.",
+        "gloss": "Bila $\\lnot S(n)$, maka $\\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})$, dan karena $\\mathbf{T}$ konsisten, $\\mathbf{T} \\nvdash \\varphi_S(\\overline{n})$: baris $\\ulcorner \\varphi_S(u) \\urcorner$ sama dengan $S$."
+      },
+      {
+        "number": 8,
+        "text": "Maka mesin penjawab itu mustahil, sebab ia akan melahirkan tabel yang tak mungkin ada.",
+        "gloss": "$R$ terhitung dan universal, bertentangan dengan lema. Setiap perluasan konsisten $\\mathbf{Q}$ takterputuskan."
+      },
+      {
+        "number": 9,
+        "text": "Bahkan kitab yang memuat segala yang benar tak dapat dijawab oleh mesin; sebab mengetahui bukanlah memutuskan.",
+        "gloss": "$\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}$ konsisten dan memuat $\\mathbf{Q}$, jadi takterputuskan, walaupun lengkap."
+      }
+    ],
+    "closingReflection": "Ada godaan untuk percaya bahwa daftar yang cukup panjang akan memuat segalanya, dan bahwa mesin yang cukup pandai akan menjawab segalanya. Bagian ini menunjukkan bahwa kedua godaan itu satu: mesin yang memutuskan setiap kalimat sebuah buku yang tak membantah diri akan menjadi tabel semua aturan, dan tabel seperti itu selalu kebobolan satu resep di garis miringnya. Yang mengejutkan, syaratnya begitu sedikit: buku itu cukup memuat delapan pasal dan tak membantah diri. Tak perlu ia benar, tak perlu ia lengkap. Bahkan kitab yang memuat segala yang benar pun tak bisa dicicip mesin. Yang tersisa bagi kita adalah kerendahan hati juru masak: mencicip mangkuk demi mangkuk, dan tak pernah mengaku resepnya sudah lengkap."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Buku Itu Dicicip?",
+    "setting": "Di warung coto Jalan Gagak, sesudah warung tutup pada hari Sabtu. Periuk-periuk sudah dingin, Buku Takaran terbuka di meja panjang, gulungan Tabel Induk Ilham terbentang di lantai dengan sisi belakangnya penuh coretan Rahmi, dan Si Rampah merapikan toples di raknya.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, mari mulai dari rancangan Ilham. Apa artinya sebuah teori $\\mathbf{T}$ terputuskan?",
+        "choices": [
+          {
+            "label": "Ada prosedur terhitung yang, diberi kalimat $\\varphi$, selalu berhenti dan menjawab dengan benar apakah $\\mathbf{T} \\vdash \\varphi$.",
+            "nextId": "t2",
+            "insight": "Tepat. Dengan bilangan Gödel: himpunan $\\{\\ulcorner \\varphi \\urcorner \\mid \\mathbf{T} \\vdash \\varphi\\}$ terhitung."
+          },
+          {
+            "label": "Untuk setiap kalimat $\\varphi$, $\\mathbf{T}$ membuktikan $\\varphi$ atau $\\lnot \\varphi$.",
+            "nextId": "t2",
+            "insight": "Itu lengkap, sifat yang lain. Aritmetika sejati lengkap, tetapi bagian ini akan menunjukkan bahwa ia takterputuskan."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bagian sebelumnya membuktikan ketakterputusan untuk teori konsisten-$\\omega$ yang memuat $\\mathbf{Q}$. Mengapa Rahmi tidak puas dengan itu?",
+        "choices": [
+          {
+            "label": "Karena Buku Takaran hanya diketahui konsisten; pasal-pasal tambahannya mungkin membuat buku itu tidak konsisten-$\\omega$.",
+            "nextId": "t3",
+            "insight": "Benar. Konsisten-$\\omega$ lebih kuat daripada konsisten. Teorema yang hanya meminta konsisten berlaku untuk lebih banyak teori."
+          },
+          {
+            "label": "Karena konsisten-$\\omega$ lebih lemah daripada konsisten.",
+            "nextId": "t3",
+            "insight": "Sebaliknya: setiap teori konsisten-$\\omega$ pasti konsisten, tetapi tidak sebaliknya. Karena itu mengganti syaratnya dengan konsisten biasa memperkuat teorema."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sekarang Tabel Induk. Apa artinya relasi terhitung $R(x, y)$ universal?",
+        "choices": [
+          {
+            "label": "Untuk setiap relasi terhitung uner $S(y)$ ada $k$ sehingga untuk setiap $y$, $S(y)$ benar jika dan hanya jika $R(k, y)$ benar.",
+            "nextId": "t4",
+            "insight": "Tepat. Setiap relasi terhitung uner muncul sebagai salah satu baris tabel $R$."
+          },
+          {
+            "label": "$R(x, y)$ benar untuk setiap $x$ dan $y$.",
+            "nextId": "t4",
+            "insight": "Itu relasi penuh, yang barisnya semua sama. Universal berarti setiap relasi terhitung uner muncul sebagai baris, jadi baris-barisnya harus beraneka."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Baso mengusulkan Coto Pembangkang. Bagaimana kita menuliskannya sebagai relasi?",
+        "choices": [
+          {
+            "label": "$S(y) :\\Longleftrightarrow \\lnot R(y, y)$: toples $y$ dipakai tepat bila baris $y$ tidak memakai toples $y$.",
+            "nextId": "t5",
+            "insight": "Benar. Dan $S$ terhitung: periksa kotak $(y, y)$, lalu balik jawabannya."
+          },
+          {
+            "label": "$S(y) :\\Longleftrightarrow \\lnot R(0, y)$: kebalikan baris pertama.",
+            "nextId": "t5",
+            "insight": "Itu hanya berbeda dari baris $0$. Resep Baso membalik kotak $(y, y)$ untuk setiap $y$, sehingga berbeda dari setiap baris sekaligus."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Bila $R$ universal, $S$ adalah baris ke-$k$ untuk suatu $k$. Apa yang terjadi di kotak $(k, k)$?",
+        "choices": [
+          {
+            "label": "$S(k)$ setara dengan $R(k, k)$ karena $S$ baris ke-$k$, dan setara dengan $\\lnot R(k, k)$ menurut definisi $S$. Kontradiksi.",
+            "nextId": "t6",
+            "insight": "Tepat. Jadi tak ada relasi terhitung universal. Itulah lemanya."
+          },
+          {
+            "label": "Tidak ada masalah; kita tinggal menambah baris baru untuk $S$.",
+            "nextId": "t6",
+            "insight": "Tabel yang ditambah baris tetap sebuah tabel terhitung, dan Coto Pembangkang tabel baru itu berbeda lagi dari setiap barisnya. Tak ada tabel yang muat."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Rahmi berkata Si Lidah dan Tabel Induk adalah satu mesin. Andaikan $\\mathbf{T}$ konsisten, memuat $\\mathbf{Q}$, dan terputuskan. Relasi apa yang ia definisikan?",
+        "choices": [
+          {
+            "label": "$R(x, y)$: $x$ menyandikan formula $\\psi(u)$, dan $\\mathbf{T} \\vdash \\psi(\\overline{y})$.",
+            "nextId": "t7",
+            "insight": "Benar. Baris-barisnya formula bertempat kosong, kolom-kolomnya bilangan."
+          },
+          {
+            "label": "$R(x, y)$: $\\mathbf{T}$ membuktikan kalimat bernomor $x$ dan kalimat bernomor $y$.",
+            "nextId": "t7",
+            "insight": "Relasi itu tak mengaitkan baris dengan kolom. Yang dibutuhkan: isi tempat kosong formula nomor $x$ dengan numeral $\\overline{y}$, lalu tanyakan apakah $\\mathbf{T}$ membuktikannya."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Mengapa $R$ terhitung?",
+        "choices": [
+          {
+            "label": "Memeriksa sandi formula dan menghitung $\\ulcorner \\psi(\\overline{y}) \\urcorner$ terhitung berkat aritmetisasi sintaks, dan pertanyaan $\\mathbf{T} \\vdash \\psi(\\overline{y})$ dijawab oleh pemutus $\\mathbf{T}$ yang diandaikan.",
+            "nextId": "t8",
+            "insight": "Tepat. Hanya di sini andaian “$\\mathbf{T}$ terputuskan” dipakai."
+          },
+          {
+            "label": "Karena $\\mathbf{T}$ memuat $\\mathbf{Q}$.",
+            "nextId": "t8",
+            "insight": "Memuat $\\mathbf{Q}$ dipakai untuk keterwakilan, bukan untuk keterhitungan $R$. Yang membuat $R$ terhitung adalah andaian bahwa $\\mathbf{T}$ terputuskan."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Ambil sembarang relasi terhitung $S$. Di mana kita mencari barisnya?",
+        "choices": [
+          {
+            "label": "Di baris $\\ulcorner \\varphi_S(u) \\urcorner$, dengan $\\varphi_S(u)$ formula yang mewakili $S$ dalam $\\mathbf{Q}$, dan karena itu juga dalam $\\mathbf{T}$.",
+            "nextId": "t9",
+            "insight": "Benar. Keterwakilan dalam $\\mathbf{Q}$ diwarisi setiap teori yang memuat $\\mathbf{Q}$."
+          },
+          {
+            "label": "Di baris $S$ sendiri, karena $S$ sebuah bilangan.",
+            "nextId": "t9",
+            "insight": "$S$ relasi, bukan bilangan. Nomor barisnya adalah bilangan Gödel formula yang mewakilinya, $\\ulcorner \\varphi_S(u) \\urcorner$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Bila $S(n)$ benar, apakah kotak $(\\ulcorner \\varphi_S(u) \\urcorner, n)$ bertanda?",
+        "choices": [
+          {
+            "label": "Ya. Keterwakilan memberi $\\mathbf{T} \\vdash \\varphi_S(\\overline{n})$, jadi $R(\\ulcorner \\varphi_S(u) \\urcorner, n)$ menurut definisi.",
+            "nextId": "t10",
+            "insight": "Tepat. Langkah ini tidak memakai konsistensi."
+          },
+          {
+            "label": "Belum tentu; $\\mathbf{T}$ mungkin tidak membuktikan $\\varphi_S(\\overline{n})$.",
+            "nextId": "t10",
+            "insight": "Klausa pertama keterwakilan menjamin $\\mathbf{Q} \\vdash \\varphi_S(\\overline{n})$ setiap kali $S(n)$ benar, dan karena $\\mathbf{Q} \\subseteq \\mathbf{T}$, juga $\\mathbf{T} \\vdash \\varphi_S(\\overline{n})$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Bila $S(n)$ salah, mengapa kotaknya kosong?",
+        "choices": [
+          {
+            "label": "Keterwakilan memberi $\\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})$, dan karena $\\mathbf{T}$ konsisten, $\\mathbf{T} \\nvdash \\varphi_S(\\overline{n})$.",
+            "nextId": "t11",
+            "insight": "Benar. Inilah satu-satunya tempat konsistensi dipakai, dan konsisten biasa sudah cukup."
+          },
+          {
+            "label": "Karena $\\mathbf{T}$ hanya membuktikan kalimat yang benar.",
+            "nextId": "t11",
+            "insight": "Itu terlalu banyak. $\\mathbf{T}$ boleh memuat kalimat yang salah tentang $\\mathbb{N}$. Yang dibutuhkan hanya: yang sudah disangkal tak dibenarkan juga, yaitu konsisten."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Jadi apa yang kita dapat tentang $R$?",
+        "choices": [
+          {
+            "label": "Untuk setiap relasi terhitung $S$, $\\forall y\\,(S(y) \\leftrightarrow R(\\ulcorner \\varphi_S(u) \\urcorner, y))$. Maka $R$ terhitung dan universal, bertentangan dengan lema, sehingga $\\mathbf{T}$ takterputuskan.",
+            "nextId": "t12",
+            "insight": "Tepat. Si Lidah akan mengisi tabel yang memuat Coto Pembangkang, dan tabel itu mustahil."
+          },
+          {
+            "label": "$\\mathbf{T}$ tak konsisten.",
+            "nextId": "t12",
+            "insight": "Bukan. $\\mathbf{T}$ diandaikan konsisten sejak awal. Kontradiksinya dengan lema tentang relasi universal, dan yang gugur adalah andaian bahwa $\\mathbf{T}$ terputuskan."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Ilham bertanya tentang Kitab Segala Benar. Mengapa aritmetika sejati $\\mathbf{TA}$ takterputuskan?",
+        "choices": [
+          {
+            "label": "$\\mathbf{TA}$ konsisten karena punya model $\\mathfrak{N}$, dan memuat $\\mathbf{Q}$ karena aksioma $\\mathbf{Q}$ benar di $\\mathfrak{N}$; teorema langsung berlaku.",
+            "nextId": "t13",
+            "insight": "Benar. Memuat segala kebenaran tidak menolong; dua syarat itu sudah cukup."
+          },
+          {
+            "label": "Karena $\\mathbf{TA}$ tidak lengkap.",
+            "nextId": "t13",
+            "insight": "$\\mathbf{TA}$ justru lengkap: untuk setiap kalimat, kalimat itu atau ingkarannya benar di $\\mathfrak{N}$. Ia takterputuskan walaupun lengkap."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Mari kita simpulkan. Tak ada relasi terhitung universal, sebab relasi diagonal $S(y) :\\Longleftrightarrow \\lnot R(y, y)$ selalu lolos dari setiap baris. Bila teori $\\mathbf{T}$ yang konsisten dan memuat $\\mathbf{Q}$ terputuskan, relasi $R(x, y)$, “$x = \\ulcorner \\psi(u) \\urcorner$ dan $\\mathbf{T} \\vdash \\psi(\\overline{y})$”, terhitung. Keterwakilan dalam $\\mathbf{Q}$ mengisi kotak bertanda di baris $\\ulcorner \\varphi_S(u) \\urcorner$, dan konsistensi mengosongkan sisanya, sehingga setiap relasi terhitung menjadi salah satu baris. Itu mustahil, jadi $\\mathbf{T}$ takterputuskan. Aritmetika sejati pun begitu. Seperti kata Daeng Te'ne di Jalan Gagak: tiap kali orang bilang resepnya lengkap, besoknya datang pelanggan yang minta lain."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Rahmi · Coto Jalan Gagak",
+    "authorHandle": "@rahmi_gagak",
+    "authorBio": "Mahasiswi matematika di Makassar, pagi hari mengiris daun bawang di warung coto nenek. Minggu ini membuktikan bahwa sebuah mesin cicip tak mungkin dibuat.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Sepupuku mau bikin mesin cicip: taruh kalimat apa pun tentang bilangan, mesinnya jawab apakah kalimat itu terkandung di buku delapan pasal nenekku (plus pasal-pasal tambahan keluarga). Syaratnya cuma: bukunya tak membantah diri. Aku buktikan mesin itu mustahil. Utas tentang perluasan konsisten Q.",
+        "likes": "2,7 rb",
+        "reposts": "612"
+      },
+      {
+        "index": 2,
+        "text": "1/ Minggu lalu di kelas: teori konsisten-ω yang memuat Q itu takterputuskan. Tapi buku nenekku punya pasal-pasal dari paman yang tak pernah dicek benar-tidaknya. Konsisten iya, konsisten-ω belum tentu. Jadi perlu bukti yang cuma pakai konsisten.",
+        "formula": "\\mathbf{T} \\text{ konsisten-}\\omega \\Rightarrow \\mathbf{T} \\text{ konsisten}, \\quad \\text{tidak sebaliknya}",
+        "likes": "1,5 rb",
+        "reposts": "301"
+      },
+      {
+        "index": 3,
+        "text": "2/ Lemanya dulu. Bayangkan tabel R(x, y) yang bisa dicek mesin dan mengaku memuat SEMUA relasi terhitung sebagai barisnya. Adik sepupuku (9 tahun) langsung bikin Coto Pembangkang: S(y) ⟺ ¬R(y, y). Kalau S baris ke-k, kotak (k, k) harus bertanda sekaligus kosong. Tabelnya mustahil.",
+        "formula": "S(y) :\\Longleftrightarrow \\lnot R(y, y)",
+        "likes": "2,2 rb",
+        "reposts": "498",
+        "reply": {
+          "handle": "@ilham_tbunga",
+          "displayName": "Ilham",
+          "time": "4 jam lalu",
+          "text": "Itu tabelku yang dia bongkar. Di depan nenek pula.",
+          "nestedReply": {
+            "handle": "@rahmi_gagak",
+            "displayName": "Rahmi · Coto Jalan Gagak",
+            "time": "4 jam lalu",
+            "text": "Tenang, Kak. Dua posting lagi mesin cicipmu juga ikut."
+          }
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Sekarang andaikan teori T konsisten, memuat Q, dan terputuskan. Definisikan R(x, y): x nomor sebuah formula ψ(u), dan T ⊢ ψ(ȳ). Karena T terputuskan dan substitusi numeral itu rutin, R bisa dicek mesin.",
+        "formula": "R(x, y) :\\Longleftrightarrow x = \\ulcorner \\psi(u) \\urcorner \\text{ dan } \\mathbf{T} \\vdash \\psi(\\overline{y})",
+        "likes": "1,4 rb",
+        "reposts": "280"
+      },
+      {
+        "index": 5,
+        "text": "4/ Ambil relasi terhitung apa pun, S. Ia terwakili dalam Q oleh φ_S(u), jadi juga dalam T. Kalau S(n): T ⊢ φ_S(n̄), kotaknya bertanda. Kalau bukan S(n): T ⊢ ¬φ_S(n̄), dan karena T KONSISTEN, T ⊬ φ_S(n̄), kotaknya kosong. Cuma di sini konsistensi dipakai.",
+        "formula": "\\forall y\\,(S(y) \\leftrightarrow R(\\ulcorner \\varphi_S(u) \\urcorner, y))",
+        "likes": "2,5 rb",
+        "reposts": "587",
+        "reply": {
+          "handle": "@daeng_tene",
+          "displayName": "Daeng Te'ne",
+          "time": "3 jam lalu",
+          "text": "Buku yang sudah menyangkal tak boleh membenarkan. Itu aturan dapur, Nak."
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Jadi baris nomor ⌜φ_S(u)⌝ sama persis dengan S, untuk SETIAP S. R terhitung dan universal. Padahal lema bilang mustahil. Kesimpulan: T takterputuskan. Mesin cicip itu, kalau ada, akan mengisi tabel yang memuat Coto Pembangkang.",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{T}, \\; \\mathbf{T} \\text{ konsisten} \\Rightarrow \\mathbf{T} \\text{ takterputuskan}",
+        "likes": "2,9 rb",
+        "reposts": "702"
+      },
+      {
+        "index": 7,
+        "text": "6/ Bonus: aritmetika sejati TA, himpunan SEMUA kalimat yang benar di ℕ. Konsisten (punya model ℕ), memuat Q (aksiomanya benar). Jadi TA juga takterputuskan. Tahu segalanya ≠ bisa menjawab pakai mesin.",
+        "formula": "\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}",
+        "likes": "3,3 rb",
+        "reposts": "811",
+        "reply": {
+          "handle": "@ilham_tbunga",
+          "displayName": "Ilham",
+          "time": "2 jam lalu",
+          "text": "Oke. Rancangan Si Lidah kusimpan di laci. Serbetnya kusimpan di saku."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Catatan: teori tak konsisten selalu terputuskan (jawab “ya” saja). Jadi syarat konsisten memang perlu. Dan yang mengejutkan: TIDAK perlu benar, TIDAK perlu lengkap, TIDAK perlu konsisten-ω. Cukup memuat Q dan tak membantah diri. Nenek bilang dari dulu: resep yang mengaku lengkap selalu kebobolan.",
+        "likes": "3,6 rb",
+        "reposts": "890"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari warung coto di Jalan Gagak.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Tabel yang mengaku memuat segalanya selalu kebobolan di garis miringnya.",
+        "resonance": "Tak ada relasi terhitung universal: $S(y) :\\Longleftrightarrow \\lnot R(y, y)$ berbeda dari setiap baris $R$."
+      },
+      {
+        "number": "02",
+        "text": "Mesin penjawab segala kalimat adalah tabel segala aturan yang menyamar.",
+        "resonance": "Bila $\\mathbf{T}$ terputuskan, $R(x, y) :\\Longleftrightarrow x = \\ulcorner \\psi(u) \\urcorner$ dan $\\mathbf{T} \\vdash \\psi(\\overline{y})$ terhitung dan universal."
+      },
+      {
+        "number": "03",
+        "text": "Yang tertulis di delapan pasal pertama tak terhapus oleh pasal-pasal sesudahnya.",
+        "resonance": "Setiap relasi terhitung terwakili dalam $\\mathbf{Q}$, dan karena $\\mathbf{Q} \\subseteq \\mathbf{T}$, juga dalam $\\mathbf{T}$."
+      },
+      {
+        "number": "04",
+        "text": "Buku yang sudah menyangkal tak akan membenarkan, asal ia tak membantah diri.",
+        "resonance": "$\\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})$ dan $\\mathbf{T}$ konsisten memberi $\\mathbf{T} \\nvdash \\varphi_S(\\overline{n})$."
+      },
+      {
+        "number": "05",
+        "text": "Tak perlu benar, tak perlu lengkap; cukup tak membantah diri.",
+        "resonance": "Teorema hanya meminta $\\mathbf{T}$ konsisten dan memuat $\\mathbf{Q}$, lebih lemah daripada konsisten-$\\omega$."
+      },
+      {
+        "number": "06",
+        "text": "Buku yang membenarkan segalanya gampang dijawab, dan tak berguna.",
+        "resonance": "Teori tak konsisten memuat semua kalimat, jadi terputuskan oleh prosedur “selalu ya”."
+      },
+      {
+        "number": "07",
+        "text": "Mengetahui segalanya bukanlah memutuskan segalanya.",
+        "resonance": "$\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}$ lengkap dan konsisten, tetapi takterputuskan."
+      },
+      {
+        "number": "08",
+        "text": "Lidah tetap harus mencicip, mangkuk demi mangkuk.",
+        "resonance": "Tak ada prosedur keputusan untuk perluasan konsisten $\\mathbf{Q}$ mana pun, berapa pun aksioma yang ditambahkan."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Serbet di Saku Kemeja",
+    "subtitle": "Catatan batin Ilham, insinyur perusahaan rintisan di Tanjung Bunga, pada malam ia duduk di ujung meja panjang warung coto neneknya di Jalan Gagak",
+    "paragraphs": [
+      "Kuahnya masih hangat walau warung sudah tutup, Nenek selalu menyisakan satu periuk untuk keluarga, burasa dibuka dari daun pisangnya, sambal tauco, jeruk nipis, aku sudah makan coto ini sejak sebelum bisa membaca dan tak pernah sekali pun bertanya ada berapa rempah di dalamnya, empat puluh, kata Nenek, tapi aku curiga ia sendiri tak pernah menghitung, ia mencicip, itu saja, dan aku datang membawa Si Lidah, mesin yang katanya mencicip lebih baik dari lidah siapa pun, slide kesembilan di presentasiku, satu sendok untuk semua kalimat, dan sepupuku yang dulu kuajari naik sepeda butuh satu papan kapur dan satu adik kecil untuk menunjukkan bahwa mesinku adalah tabel, dan tabel itu kebobolan.",
+      "Aku masih mencari celahnya, itu kebiasaan, bagaimana kalau bukunya tak sejujur itu, kata Rahmi justru itu intinya, buku Nenek tak perlu jujur tentang bilangan, pasal Paman Sahrul boleh salah semua, cukup tak membantah diri, kotak yang sudah disangkal tak dibenarkan, hanya di situ, satu langkah, satu syarat, dan aku ingat Baso berjongkok di atas gulungan tabelku menunjuk kotak di garis miring, kalau baris itu pakai, resepku tidak, anak sembilan tahun, aku bahkan tak marah, aku malu sedikit, lalu lega, karena kalau mesinku mustahil berarti bukan karena aku kurang pintar, tapi karena memang tak ada tabel yang muat.",
+      "Lalu Kitab Segala Benar, dongeng Nenek waktu aku kecil, kitab yang melayang di atas Losari dan tahu semua, dan tadi aku bercanda mau membuat Si Lidah untuk kitab itu, dan Rahmi menggeleng, memuat delapan pasal, tak membantah diri, dua itu saja, aku tulis di serbet, aku lipat, aku masukkan ke saku kemeja seperti resep, besok aku harus bicara dengan pemodal, mungkin aku bilang mesinnya batal, mungkin aku bilang kita buat pencatat saja, yang mencatat kalimat yang sudah terbukti satu per satu, Nenek bilang lidah tetap harus mencicip mangkuk demi mangkuk, kuahnya sudah dingin sekarang, aku tambah satu sendok lagi, dan untuk pertama kali sejak pagi, aku tidak memikirkan slide."
+    ]
+  },
+  "song": {
+    "title": "Patang Pulo Rampah",
+    "artist": "Warung Coto Jalan Gagak",
+    "album": "Almanak Teori dan Komputabilitas · Lagu Keempat",
+    "tempo": "92 BPM · Irama kacaping dan gandrang",
+    "keySignature": "A Minor",
+    "coverImage": "/images/perluasan-konsisten-aritmetika-robinson/lagu-cover.webp",
+    "gradientFrom": "#B43A29",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Subuh di Jalan Gagak, tungku sudah menyala,",
+          "empat puluh rempah turun dari raknya,",
+          "buku delapan pasal terbuka di meja,",
+          "tak pernah membantah, tak pernah dusta."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kakak datang bawa mesin bersendok panjang,",
+          "katanya bisa jawab semua kalimat orang,",
+          "tapi kalau mesin itu sungguh ada,",
+          "ia jadi tabel segala aturan juga."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Patang pulo rampah, satu demi satu,",
+          "tabel mana pun pasti kebobolan,",
+          "balik di garis miring, kotak demi kotak itu,",
+          "Coto Pembangkang tak pernah tercatatkan."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Setiap aturan tertulis di pasal pertama,",
+          "yang disangkal tak dibenarkan pula,",
+          "buku cukup tak membantah dirinya,",
+          "mesin cicip pun tak mungkin ada."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kitab Segala Benar terbang di atas Losari,",
+          "tahu semua bilangan, tahu sejak dini,",
+          "tapi tahu tak sama dengan memutuskan,",
+          "kitab itu pun tak bisa dicicipkan."
+        ]
+      },
+      {
+        "label": "Reff Penutup",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Patang pulo rampah, satu demi satu,",
+          "lidah tetap mencicip mangkuk demi mangkuk,",
+          "tak ada tabel yang muat semua itu,",
+          "selalu ada resep yang belum masuk."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam warna musik tradisi Makassar: kacaping, kecapi berdawai dua yang badannya menyerupai perahu, memetik pola berulang yang riang, sementara gandrang, gendang Makassar, menjaga ketukan, dan sesekali puik-puik, alat tiup berlidah, menyelipkan melodi panjang. Tempo 92 ketukan per menit mengikuti irama mengaduk kuah. Bait-baitnya dinyanyikan satu suara, seperti Rahmi bercerita di dapur. Reff dinyanyikan bersama, seperti pelanggan yang sudah hafal. Bridge melambat: gandrang berhenti, kacaping dipetik pelan, seperti kitab yang melayang tanpa suara. Reff Penutup kembali penuh dan berakhir pada akor yang dibiarkan menggantung, seperti rak kosong di ujung lorong rempah."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Lorong Rempah yang Tak Berujung",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan terbuka di pangkuan. Kita akan berjalan dari dapur coto di Jalan Gagak menjelang subuh, menyentuh toples-toples bernomor, membentangkan sebuah tabel panjang, membalik kotak-kotak di garis miringnya, dan berakhir di lorong rempah Pasar Terong yang memantulkan dirinya sendiri. Bernapaslah pelan, dan ikuti setiap langkah tanpa terburu-buru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Dapur Sebelum Subuh",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di dapur sebuah warung coto. Udaranya hangat dan wangi: kacang sangrai, serai, pala, cengkeh. Di atas tungku, periuk besar mengepul pelan. Di depanmu sebuah rak bambu berisi toples-toples kaca, masing-masing dengan nomor kecil di tutupnya. Sentuhlah satu toples. Dingin, licin, dan di dalamnya biji-biji rempah berderak pelan.",
+        "sensoryCue": "Rasakan uap hangat di wajahmu, dan dengar derak biji rempah di dalam toples.",
+        "image": "/images/perluasan-konsisten-aritmetika-robinson/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bila teori $\\mathbf{T}$ konsisten dan memuat $\\mathbf{Q}$, adakah prosedur yang memutuskan, untuk setiap kalimat $\\varphi$, apakah $\\mathbf{T} \\vdash \\varphi$?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Buku yang Tak Membantah Diri",
+        "durationSeconds": 35,
+        "prompt": "Di meja ada sebuah buku bersampul kain yang sudah pudar. Bukalah perlahan. Halaman pertama berisi delapan aturan pendek tentang bilangan, ditulis tangan dengan rapi. Halaman-halaman berikutnya penuh tulisan tangan yang berbeda-beda, ditambahkan dari tahun ke tahun. Kamu tak tahu apakah semuanya benar. Kamu hanya tahu satu hal: buku ini tak pernah membenarkan dan menyangkal hal yang sama.",
+        "sensoryCue": "Rasakan kain sampul yang lembut dan halaman yang sedikit berminyak di ujung jarimu.",
+        "conceptAnchor": "$\\mathbf{T}$ memuat $\\mathbf{Q}$ dan konsisten: tak ada $\\varphi$ dengan $\\mathbf{T} \\vdash \\varphi$ dan $\\mathbf{T} \\vdash \\lnot \\varphi$. Tak perlu benar, tak perlu lengkap."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Tabel yang Panjang",
+        "durationSeconds": 40,
+        "prompt": "Bentangkan sebuah gulungan kertas panjang di lantai. Kotak-kotak kecil berderet ke kanan tanpa akhir, dan baris-baris berderet ke bawah tanpa akhir. Setiap baris adalah satu aturan memilih rempah, setiap kolom satu toples. Di sebagian kotak ada sebutir kemiri. Bayangkan setiap aturan yang bisa kamu periksa dengan sabar ada di salah satu baris.",
+        "sensoryCue": "Rasakan kertas yang kasar di bawah telapak tanganmu, dan ringannya sebutir kemiri di jarimu.",
+        "conceptAnchor": "Relasi terhitung universal: untuk setiap $S$ terhitung ada $k$ dengan $\\forall y\\,(S(y) \\leftrightarrow R(k, y))$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Garis Miring",
+        "durationSeconds": 40,
+        "prompt": "Letakkan jarimu di kotak paling kiri atas. Kalau ada kemiri, ambil; kalau kosong, letakkan satu. Geser ke kotak di kanan bawahnya, dan lakukan hal yang sama. Terus menyusuri garis miring itu, kotak demi kotak. Kemiri yang kamu kumpulkan dan kamu letakkan membentuk satu resep baru. Sadari dengan tenang: resep itu berbeda dari setiap baris, tepat di kotak tempat garis miringmu melintasinya.",
+        "sensoryCue": "Rasakan irama gerakan tanganmu: ambil, letakkan, geser; ambil, letakkan, geser.",
+        "conceptAnchor": "$S(y) :\\Longleftrightarrow \\lnot R(y, y)$ berbeda dari setiap baris; maka tak ada relasi terhitung universal, dan bila $\\mathbf{T}$ terputuskan, $R(x, y) :\\Longleftrightarrow x = \\ulcorner \\psi(u) \\urcorner$ dan $\\mathbf{T} \\vdash \\psi(\\overline{y})$ akan menjadi relasi seperti itu."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Lorong Cermin",
+        "durationSeconds": 45,
+        "prompt": "Bangkitlah dan berjalan keluar, menuju lorong rempah sebuah pasar yang sudah tutup. Di bawah lampu jalan, kaca toples di satu sisi memantulkan toples di sisi seberang, dan pantulan itu memantulkan pantulan lagi, sampai lorong itu tampak seperti ngarai berdinding cermin yang tak berujung. Di ujungnya ada satu rak kosong. Berdirilah di depannya. Tak ada tabel yang cukup besar untuk mengisinya, dan itu tidak apa-apa. Tarik napas panjang, dan hembuskan perlahan.",
+        "sensoryCue": "Rasakan angin malam yang membawa bau laut, dan keheningan lorong yang tenang.",
+        "conceptAnchor": "Setiap perluasan konsisten $\\mathbf{Q}$ takterputuskan, termasuk $\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang bagian ini: apa yang dinyatakan teorema, mengapa tak ada relasi terhitung universal, bagaimana teori yang terputuskan membangun relasi seperti itu, di mana keterwakilan dan konsistensi dipakai, dan mengapa aritmetika sejati ikut takterputuskan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa isi teorema bagian ini?",
+        "answer": "Setiap teori $\\mathbf{T}$ yang konsisten dan memuat $\\mathbf{Q}$ takterputuskan: tak ada prosedur terhitung yang untuk setiap kalimat $\\varphi$ memutuskan apakah $\\mathbf{T} \\vdash \\varphi$.",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{T}, \\;\\; \\mathbf{T} \\text{ konsisten} \\;\\Longrightarrow\\; \\mathbf{T} \\text{ takterputuskan}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa bedanya dengan teorema di bagian sebelumnya?",
+        "answer": "Bagian sebelumnya meminta $\\mathbf{T}$ konsisten-$\\omega$. Bagian ini hanya meminta $\\mathbf{T}$ konsisten. Karena setiap teori konsisten-$\\omega$ konsisten, tetapi tidak sebaliknya, teorema bagian ini lebih kuat: berlaku untuk lebih banyak teori."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa gagasan buktinya dalam satu kalimat?",
+        "answer": "Pemutus untuk $\\mathbf{T}$ akan membuat relasi “$\\mathbf{T}$ membuktikan formula bernomor $x$ untuk bilangan $y$” terhitung, dan keterwakilan serta konsistensi membuat relasi itu memuat setiap relasi terhitung sebagai barisnya, padahal argumen diagonal menunjukkan relasi seperti itu tak ada."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu relasi terhitung universal?",
+        "answer": "Relasi terhitung biner $R(x, y)$ sehingga setiap relasi terhitung uner $S(y)$ sama dengan salah satu barisnya: ada $k$ dengan $S(y) \\leftrightarrow R(k, y)$ untuk setiap $y$. Lema bagian ini menyatakan relasi seperti itu tidak ada.",
+        "formula": "\\forall y\\,(S(y) \\leftrightarrow R(k, y))"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $R(x, y)$ di dalam bukti teorema?",
+        "answer": "$R(x, y)$ berlaku tepat bila $x$ bilangan Gödel sebuah formula $\\psi(u)$ dan $\\mathbf{T}$ membuktikan $\\psi(\\overline{y})$, yaitu formula itu dengan $u$ diganti numeral $\\overline{y}$.",
+        "formula": "R(x, y) :\\Longleftrightarrow x = \\ulcorner \\psi(u) \\urcorner \\text{ dan } \\mathbf{T} \\vdash \\psi(\\overline{y})"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu $\\varphi_S(u)$?",
+        "answer": "Formula yang mewakili relasi terhitung $S$ dalam $\\mathbf{Q}$: bila $S(n)$, maka $\\mathbf{Q} \\vdash \\varphi_S(\\overline{n})$; bila bukan $S(n)$, maka $\\mathbf{Q} \\vdash \\lnot \\varphi_S(\\overline{n})$. Naskah menulisnya $D_S(u)$; di sini ditulis $\\varphi_S$ mengikuti kebiasaan bab Keterwakilan dalam $\\mathbf{Q}$."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah menulis $S(\\overline{n})$, padahal $S$ relasi pada bilangan?",
+        "answer": "Itu kelonggaran penulisan di naskah. $S$ relasi pada bilangan asli, jadi yang tepat adalah $S(n)$; numeral $\\overline{n}$ hanya muncul di dalam formula, seperti $\\varphi_S(\\overline{n})$. Topik ini menulis $S(n)$."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu $\\mathbf{TA}$?",
+        "answer": "Aritmetika sejati (true arithmetic): himpunan semua kalimat bahasa aritmetika yang benar pada tafsiran standar, $\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}$.",
+        "formula": "\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Di mana tepatnya konsistensi dipakai?",
+        "answer": "Hanya di satu langkah: bila $S(n)$ salah, keterwakilan memberi $\\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})$, dan konsistensi memungkinkan kita menyimpulkan $\\mathbf{T} \\nvdash \\varphi_S(\\overline{n})$, sehingga kotak $(\\ulcorner \\varphi_S(u) \\urcorner, n)$ kosong.",
+        "formula": "\\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n}) \\;\\Rightarrow\\; \\mathbf{T} \\nvdash \\varphi_S(\\overline{n})"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bisakah syarat konsisten dibuang sama sekali?",
+        "answer": "Tidak. Teori tak konsisten membuktikan setiap kalimat, jadi prosedur “selalu jawab ya” memutuskannya. Dalam bukti, tanpa konsistensi setiap baris $R$ menjadi penuh atau kosong seluruhnya, dan $R$ tidak universal."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah teorema ini meminta $\\mathbf{T}$ benar di $\\mathfrak{N}$?",
+        "answer": "Tidak. $\\mathbf{T}$ boleh memuat kalimat yang salah tentang bilangan asli. Yang diminta hanya dua hal: $\\mathbf{T}$ memuat $\\mathbf{Q}$ dan $\\mathbf{T}$ konsisten. Kebenaran hanya dipakai ketika menerapkan teorema pada $\\mathbf{TA}$ atau $\\mathbf{PA}$, untuk menunjukkan bahwa keduanya konsisten."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah takterputuskan sama dengan tidak lengkap?",
+        "answer": "Tidak. Terputuskan menyangkut adanya prosedur yang menjawab “apakah $\\mathbf{T} \\vdash \\varphi$?”. Lengkap berarti $\\mathbf{T} \\vdash \\varphi$ atau $\\mathbf{T} \\vdash \\lnot \\varphi$ untuk setiap kalimat $\\varphi$. $\\mathbf{TA}$ lengkap tetapi takterputuskan. Hubungan keduanya dibahas di bagian-bagian berikutnya."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa peran Coto Pembangkang dalam cerita?",
+        "answer": "Ia relasi diagonal $S(y) :\\Longleftrightarrow \\lnot R(y, y)$: toples $y$ dipakai tepat bila baris $y$ tidak memakai toples $y$. Ia berbeda dari setiap baris tepat di kotak diagonalnya, jadi tak ada tabel terhitung yang memuatnya."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Mengapa Si Lidah dan Tabel Induk disebut satu mesin?",
+        "answer": "Karena pemutus $\\mathbf{T}$ (Si Lidah) mengisi setiap kotak tabel $R$: kotak $(x, y)$ bertanda tepat bila $\\mathbf{T}$ membuktikan formula bernomor $x$ dengan $u$ diganti $\\overline{y}$. Keterwakilan dan konsistensi membuat tabel itu memuat setiap relasi terhitung."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa $R$ terhitung bila $\\mathbf{T}$ terputuskan?",
+        "answer": "Diberi $x$ dan $y$: periksa apakah $x$ menyandikan formula $\\psi(u)$ (terhitung), hitung $\\ulcorner \\psi(\\overline{y}) \\urcorner$ (terhitung lewat sandi numeral dan substitusi), lalu tanyakan kepada pemutus $\\mathbf{T}$. Naskah hanya berkata “karena $\\mathbf{T}$ terputuskan, $R$ terhitung”; rincian ini melengkapinya."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa aritmetika sejati takterputuskan?",
+        "answer": "$\\mathbf{TA}$ konsisten karena punya model $\\mathfrak{N}$, dan memuat $\\mathbf{Q}$ karena semua aksioma $\\mathbf{Q}$ benar di $\\mathfrak{N}$ dan $\\mathbf{TA}$ tertutup terhadap konsekuensi. Teorema langsung berlaku. Naskah menyatakan akibat ini tanpa menuliskan buktinya."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apakah ada teori konsisten yang memuat $\\mathbf{Q}$ tetapi tidak konsisten-$\\omega$?",
+        "answer": "Ada. Sebagai pengayaan: bila $\\mathbf{PA}$ konsisten, teori yang dihasilkan $\\mathbf{PA} \\cup \\{\\lnot \\mathrm{Con}_{\\mathbf{PA}}\\}$ konsisten menurut teorema ketaklengkapan kedua, tetapi tidak konsisten-$\\omega$. Teorema bagian sebelumnya tak berlaku untuknya, tetapi teorema bagian ini berlaku: teori itu takterputuskan."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana lema ini berkaitan dengan hasil di bab Teori Komputabilitas?",
+        "answer": "Di sana ditunjukkan tak ada fungsi terhitung total yang universal bagi fungsi terhitung total, karena $d(x) = \\mathrm{Un}'(x, x) + 1$ berbeda dari setiap baris. Lema ini versi relasinya: “tambah satu” diganti “balik ya dan tidak”. Untuk fungsi parsial, fungsi universal justru ada; relasi terhitung selalu total, jadi diagonalnya tak bisa lolos."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa yang dimaksud takterputuskan secara esensial?",
+        "answer": "Sebagai pengayaan: istilah dari Tarski, Mostowski, dan Robinson (1953) untuk teori yang setiap perluasan konsistennya takterputuskan. Teorema bagian ini menyatakan bahwa $\\mathbf{Q}$ takterputuskan secara esensial. Naskah Open Logic tidak memakai istilah ini."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Ke mana teorema ini dipakai sesudahnya?",
+        "answer": "Digabung dengan fakta bahwa teori yang lengkap dan teraksiomakan pasti terputuskan, teorema ini memberi bentuk modern teorema ketaklengkapan pertama: tak ada perluasan $\\mathbf{Q}$ yang sekaligus lengkap, konsisten, dan teraksiomakan. Bagian-bagian akhir bab memakainya juga untuk teori yang hanya konsisten dengan $\\mathbf{Q}$."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang perluasan konsisten $\\mathbf{Q}$, bagian bab Theories and Computability di Open Logic: penjelasan pembuka, lema bahwa tak ada relasi terhitung universal beserta buktinya, teorema bahwa setiap perluasan konsisten $\\mathbf{Q}$ takterputuskan beserta buktinya, dan akibat bahwa aritmetika sejati takterputuskan. Sesudahnya ada catatan pemula, contoh tambahan, dan latihan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Perluasan Konsisten Q Takterputuskan",
+        "body": "Ingat bahwa sebuah teori konsisten bila ia tidak membuktikan $\\varphi$ dan $\\lnot \\varphi$ sekaligus untuk formula $\\varphi$ mana pun. Karena apa saja mengikuti dari kontradiksi, teori yang tak konsisten itu remeh: setiap kalimat terbukti di dalamnya. Jelas, bila sebuah teori konsisten-$\\omega$, maka ia konsisten. Tetapi konsisten adalah syarat yang lebih lemah (yaitu, ada teori yang konsisten tetapi tidak konsisten-$\\omega$). Kita bisa melemahkan andaian dalam teorema bagian sebelumnya menjadi konsisten biasa untuk memperoleh teorema yang lebih kuat."
+      },
+      {
+        "kind": "prop",
+        "title": "Lema",
+        "body": "Tidak ada “relasi terhitung universal”. Artinya, tidak ada relasi terhitung biner $R(x, y)$ dengan sifat berikut: setiap kali $S(y)$ relasi terhitung uner, ada suatu $k$ sehingga untuk setiap $y$, $S(y)$ benar jika dan hanya jika $R(k, y)$ benar.",
+        "formula": "\\text{untuk setiap } S \\text{ terhitung ada } k: \\;\\; \\forall y\\,(S(y) \\leftrightarrow R(k, y))"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Lema",
+        "body": "Andaikan $R(x, y)$ relasi terhitung universal. Misalkan $S(y)$ relasi $\\lnot R(y, y)$. Karena $S(y)$ terhitung, untuk suatu $k$, $S(y)$ setara dengan $R(k, y)$. Tetapi dengan begitu $S(k)$ setara dengan $R(k, k)$ dan sekaligus dengan $\\lnot R(k, k)$, sebuah kontradiksi.",
+        "formula": "S(y) :\\Longleftrightarrow \\lnot R(y, y)"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "Misalkan $\\mathbf{T}$ teori konsisten apa pun yang memuat $\\mathbf{Q}$. Maka $\\mathbf{T}$ tidak terputuskan.",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{T}, \\;\\; \\mathbf{T} \\text{ konsisten} \\;\\Longrightarrow\\; \\mathbf{T} \\text{ takterputuskan}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Relasi R",
+        "body": "Andaikan $\\mathbf{T}$ perluasan $\\mathbf{Q}$ yang konsisten dan terputuskan. Kita akan memperoleh kontradiksi dengan memakai $\\mathbf{T}$ untuk mendefinisikan sebuah relasi terhitung universal.\nMisalkan $R(x, y)$ berlaku jika dan hanya jika\n$x$ menyandikan sebuah formula $\\psi(u)$, dan $\\mathbf{T}$ membuktikan $\\psi(\\overline{y})$.\nKarena kita mengandaikan $\\mathbf{T}$ terputuskan, $R$ terhitung.",
+        "formula": "R(x, y) :\\Longleftrightarrow x = \\ulcorner \\psi(u) \\urcorner \\text{ dan } \\mathbf{T} \\vdash \\psi(\\overline{y})"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti (lanjutan): R Universal",
+        "body": "Mari kita tunjukkan bahwa $R$ universal. Bila $S(y)$ relasi terhitung apa pun, ia terwakili dalam $\\mathbf{Q}$ (dan karena itu dalam $\\mathbf{T}$) oleh sebuah formula $\\varphi_S(u)$. Maka untuk setiap $n$ kita punya\n$S(n) \\Rightarrow \\mathbf{T} \\vdash \\varphi_S(\\overline{n}) \\Rightarrow R(\\ulcorner \\varphi_S(u) \\urcorner, n)$\ndan\n$\\lnot S(n) \\Rightarrow \\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n}) \\Rightarrow \\mathbf{T} \\nvdash \\varphi_S(\\overline{n})$ (karena $\\mathbf{T}$ konsisten) $\\Rightarrow \\lnot R(\\ulcorner \\varphi_S(u) \\urcorner, n)$.\nArtinya, untuk setiap $y$, $S(y)$ benar jika dan hanya jika $R(\\ulcorner \\varphi_S(u) \\urcorner, y)$ benar. Jadi $R$ universal, dan kita memperoleh kontradiksi yang kita cari.",
+        "formula": "\\forall y\\,(S(y) \\leftrightarrow R(\\ulcorner \\varphi_S(u) \\urcorner, y))"
+      },
+      {
+        "kind": "defn",
+        "title": "Aritmetika Sejati",
+        "body": "Misalkan “aritmetika sejati” (true arithmetic) adalah teori $\\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}$, yaitu himpunan kalimat dalam bahasa aritmetika yang benar pada tafsiran standar.",
+        "formula": "\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat",
+        "body": "Aritmetika sejati tidak terputuskan."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Penulisan di Naskah",
+        "tag": "novice",
+        "body": "Naskah menulis formula pewakilnya $D_S(u)$ dan rantai implikasinya dengan $S(\\overline{n})$. Di sini formula pewakil ditulis $\\varphi_S(u)$, mengikuti bab Keterwakilan dalam $\\mathbf{Q}$, dan relasinya ditulis $S(n)$, karena $S$ berlaku pada bilangan, bukan pada numeral. Numeral $\\overline{n}$ hanya muncul di dalam formula. Tanda panah $\\Rightarrow$ dibaca “maka” (implikasi di tingkat meta)."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa S Terhitung",
+        "tag": "novice",
+        "body": "Dalam bukti lema, $S(y) :\\Longleftrightarrow \\lnot R(y, y)$ terhitung karena fungsi karakteristiknya $\\chi_S(y) = 1 \\dot{-} \\chi_R(y, y)$ diperoleh dari $\\chi_R$ yang terhitung dengan komposisi: pertama gandakan masukan $y$ menjadi $(y, y)$, lalu balik nilai $0$ dan $1$ dengan pengurangan terpotong. Komposisi fungsi terhitung tetap terhitung.",
+        "formula": "\\chi_S(y) = 1 \\dot{-} \\chi_R(y, y)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa R Terhitung",
+        "tag": "novice",
+        "body": "Naskah hanya berkata bahwa $R$ terhitung karena $\\mathbf{T}$ terputuskan. Rinciannya: diberi $x$ dan $y$, (1) periksa apakah $x$ bilangan Gödel sebuah formula dengan satu variabel bebas $u$; dari bab Aritmetisasi Sintaks, ini rekursif primitif; bila tidak, $R(x, y)$ salah; (2) hitung $\\ulcorner \\psi(\\overline{y}) \\urcorner$ dari $x$ dan $y$ lewat sandi numeral dan substitusi, juga rekursif primitif; (3) tanyakan kepada prosedur keputusan $\\mathbf{T}$ apakah $\\mathbf{T} \\vdash \\psi(\\overline{y})$. Hanya langkah (3) yang memakai andaian."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Di Mana Q Dipakai",
+        "tag": "novice",
+        "body": "$\\mathbf{Q}$ hanya dipakai lewat satu fakta: setiap relasi terhitung terwakili dalam $\\mathbf{Q}$. Karena $\\mathbf{Q} \\subseteq \\mathbf{T}$, setiap derivasi dari $\\mathbf{Q}$ adalah derivasi dari $\\mathbf{T}$, jadi formula $\\varphi_S(u)$ yang sama mewakili $S$ dalam $\\mathbf{T}$. Teorema yang sama berlaku untuk teori apa pun yang mewakili setiap relasi terhitung, seperti di bab Pengantar Ketaklengkapan."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Di Mana Konsistensi Dipakai",
+        "tag": "novice",
+        "body": "Konsistensi hanya dipakai di baris kedua rantai bukti: dari $\\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})$ ke $\\mathbf{T} \\nvdash \\varphi_S(\\overline{n})$. Bandingkan dengan bagian sebelumnya: di sana teori harus menolak kalimat keberadaan $\\exists s\\,(\\varphi_T(\\overline{x}, \\overline{x}, s))$ setelah menyangkal tak hingga banyak contoh, dan untuk itu diperlukan konsisten-$\\omega$. Di sini setiap kotak hanya menyangkut satu kalimat, jadi konsisten biasa cukup."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Bukti Akibat",
+        "tag": "novice",
+        "body": "Naskah tidak menuliskan bukti akibat. Ia mengikuti dari teorema: (1) $\\mathbf{TA}$ teori, karena apa pun yang mengikuti dari kalimat-kalimat yang benar di $\\mathfrak{N}$ juga benar di $\\mathfrak{N}$; (2) $\\mathbf{TA}$ memuat $\\mathbf{Q}$, karena aksioma $\\mathbf{Q}$ benar di $\\mathfrak{N}$; (3) $\\mathbf{TA}$ konsisten, karena punya model $\\mathfrak{N}$. Maka $\\mathbf{TA}$ takterputuskan."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Teori Tak Konsisten",
+        "tag": "novice",
+        "body": "Teori tak konsisten yang memuat $\\mathbf{Q}$ ada: himpunan semua kalimat. Ia terputuskan, karena prosedur “selalu jawab ya” selalu benar. Dalam bukti, relasi $R$ untuk teori ini menjadi “$x$ menyandikan formula $\\psi(u)$”; setiap baris penuh atau kosong seluruhnya, jadi hanya dua relasi uner yang muncul sebagai baris. $R$ tidak universal, dan tak ada kontradiksi."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Tabel Kecil dan Diagonalnya",
+        "body": "Bayangkan empat baris pertama sebuah tabel: baris $0$ relasi “$y$ genap”, baris $1$ relasi “$y = 1$”, baris $2$ relasi kosong, baris $3$ relasi “$y \\ge 2$”. Kotak diagonalnya: $R(0, 0)$ benar, $R(1, 1)$ benar, $R(2, 2)$ salah, $R(3, 3)$ benar. Relasi diagonal $S(y) :\\Longleftrightarrow \\lnot R(y, y)$ pada $y = 0, 1, 2, 3$ bernilai salah, salah, benar, salah. Maka $S$ berbeda dari baris $0$ di $y = 0$, dari baris $1$ di $y = 1$, dari baris $2$ di $y = 2$, dan dari baris $3$ di $y = 3$, dan seterusnya untuk setiap baris berikutnya.",
+        "formula": "S(0), S(1), S(2), S(3) = \\text{salah}, \\text{salah}, \\text{benar}, \\text{salah}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Baris Relasi Genap",
+        "body": "Misalkan $E(y)$ relasi “$y$ genap”, terwakili dalam $\\mathbf{Q}$ oleh $\\varphi_E(u)$, dan $k = \\ulcorner \\varphi_E(u) \\urcorner$. Untuk $y = 4$: $E(4)$ benar, jadi $\\mathbf{T} \\vdash \\varphi_E(\\overline{4})$ dan $R(k, 4)$. Untuk $y = 7$: $E(7)$ salah, jadi $\\mathbf{T} \\vdash \\lnot \\varphi_E(\\overline{7})$; karena $\\mathbf{T}$ konsisten, $\\mathbf{T} \\nvdash \\varphi_E(\\overline{7})$, jadi $\\lnot R(k, 7)$. Baris $k$ sama dengan $E$. Bila $\\mathbf{T}$ terputuskan, nilai-nilai ini bisa dihitung oleh mesin; teorema menunjukkan bahwa justru karena itu $\\mathbf{T}$ tak mungkin terputuskan.",
+        "formula": "R(\\ulcorner \\varphi_E(u) \\urcorner, 4), \\qquad \\lnot R(\\ulcorner \\varphi_E(u) \\urcorner, 7)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Diagonal untuk Tabel dari T",
+        "body": "Untuk tabel $R$ dari bukti teorema, relasi diagonal $S(y) :\\Longleftrightarrow \\lnot R(y, y)$ berbunyi: “$y$ bukan sandi formula $\\psi(u)$ yang dibuktikan $\\mathbf{T}$ untuk numeralnya sendiri $\\overline{y}$”. Bila $\\mathbf{T}$ terputuskan, $S$ terhitung, jadi terwakili oleh suatu $\\varphi_S(u)$ dengan sandi $k$. Maka $S(k)$ setara dengan $\\mathbf{T} \\vdash \\varphi_S(\\overline{k})$ (baris $k$ sama dengan $S$) dan sekaligus dengan $\\mathbf{T} \\nvdash \\varphi_S(\\overline{k})$ (definisi $S$). Inilah kontradiksi lema, dituliskan langsung dalam bahasa teori; bentuknya mengingatkan pada himpunan diagonal di bab Pengantar Ketaklengkapan.",
+        "formula": "S(k) \\iff \\mathbf{T} \\vdash \\varphi_S(\\overline{k}) \\quad\\text{dan}\\quad S(k) \\iff \\mathbf{T} \\nvdash \\varphi_S(\\overline{k})"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Q Sendiri",
+        "body": "$\\mathbf{Q}$ memuat $\\mathbf{Q}$ dan konsisten, karena punya model $\\mathfrak{N}$. Teorema memberi ketakterputusan $\\mathbf{Q}$ sekali lagi, kali ini tanpa memakai konsisten-$\\omega$ dan tanpa reduksi dari masalah penghentian.",
+        "formula": "\\mathbf{Q} \\text{ takterputuskan}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: PA dan Perluasannya",
+        "body": "$\\mathbf{PA}$ memuat $\\mathbf{Q}$ dan konsisten, jadi takterputuskan. Lebih dari itu, setiap teori yang diperoleh dengan menambah aksioma apa pun pada $\\mathbf{PA}$, asal hasilnya konsisten, juga takterputuskan.",
+        "formula": "\\mathbf{PA} \\subseteq \\mathbf{T}, \\; \\mathbf{T} \\text{ konsisten} \\;\\Rightarrow\\; \\mathbf{T} \\text{ takterputuskan}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Konsisten tetapi Tidak Konsisten-ω (pengayaan)",
+        "body": "Bila $\\mathbf{PA}$ konsisten, teori yang dihasilkan $\\mathbf{PA} \\cup \\{\\lnot \\mathrm{Con}_{\\mathbf{PA}}\\}$ konsisten (akibat teorema ketaklengkapan kedua di bab terakhir), tetapi tidak konsisten-$\\omega$: ia membuktikan $\\exists x\\,(\\mathrm{Prf}_{\\mathbf{PA}}(x, \\ulcorner \\bot \\urcorner))$ sambil menyangkal setiap $\\mathrm{Prf}_{\\mathbf{PA}}(\\overline{n}, \\ulcorner \\bot \\urcorner)$. Teorema bagian sebelumnya tak berlaku untuknya; teorema bagian ini berlaku, jadi teori itu takterputuskan."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Perluasan PA",
+        "body": "Tunjukkan bahwa setiap teori konsisten yang memuat $\\mathbf{PA}$ takterputuskan. Langkah mana dari bukti teorema yang perlu diperiksa ulang, dan mengapa langkah itu tetap berlaku?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Relasi Diagonal",
+        "body": "Misalkan $R(x, y)$ terhitung. Tunjukkan secara rinci bahwa $S(y) :\\Longleftrightarrow \\lnot R(y, y)$ terhitung. Mengapa argumen yang sama gagal untuk fungsi terhitung parsial, sehingga fungsi terhitung parsial universal tetap bisa ada?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Teori Tak Konsisten",
+        "body": "Misalkan $\\mathbf{T}$ himpunan semua kalimat dalam bahasa aritmetika. Tuliskan relasi $R$ dari bukti teorema untuk $\\mathbf{T}$ ini, dan tunjukkan secara langsung bahwa $R$ tidak universal."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Bahan-Bahan Bukti",
+        "body": "Tandai di setiap langkah bukti teorema bahan mana yang dipakai: keterputusan $\\mathbf{T}$, aritmetisasi sintaks, keterwakilan dalam $\\mathbf{Q}$, $\\mathbf{Q} \\subseteq \\mathbf{T}$, konsistensi $\\mathbf{T}$, dan lema. Adakah bahan yang dipakai lebih dari sekali?"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Sejarah Singkat (pengayaan)",
+        "tag": "novice",
+        "body": "Gödel (1931) memakai konsisten-$\\omega$ dalam teorema ketaklengkapannya. J. Barkley Rosser (1936) menunjukkan bahwa syarat itu bisa dilemahkan menjadi konsisten biasa. Tarski, Mostowski, dan Robinson dalam Undecidable Theories (1953) menyebut teori yang setiap perluasan konsistennya takterputuskan sebagai takterputuskan secara esensial, dengan $\\mathbf{Q}$ sebagai contoh utama. Catatan ini bukan bagian naskah Open Logic."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Consistent Extensions of $\\Th{Q}$ are Undecidable}\n\n\\begin{explain}\nRemember that a theory is \\emph{consistent} if it does not prove both\n$!A$ and $\\lnot !A$ for any formula~$!A$. Since anything follows from\na contradiction, an inconsistent theory is trivial: every sentence is\nprovable. Clearly, if a theory is $\\omega$-consistent, then it is\nconsistent. But being consistent is a weaker requirement (i.e., there\nare theories that are consistent but not $\\omega$-consistent). We can\nweaken the assumption in \\olref[oqn]{thm:oconsis-q} to simple\nconsistency to obtain a stronger theorem.\n\\end{explain}\n\n\\begin{lem}\nThere is no ``universal computable relation.'' That is, there is no\nbinary computable relation $R(x,y)$, with the following property:\nwhenever $S(y)$ is a unary computable relation, there is some $k$ such\nthat for every $y$, $S(y)$ is true if and only if $R(k,y)$ is true.\n\\end{lem}\n\n\\begin{proof}\nSuppose $R(x,y)$ is a universal computable relation. Let $S(y)$\nbe the relation $\\lnot R(y,y)$. Since $S(y)$ is computable, for some\n$k$, $S(y)$ is equivalent to $R(k,y)$. But then we have that $S(k)$ is\nequivalent to both $R(k,k)$ and $\\lnot R(k,k)$, which is a\ncontradiction.\n\\end{proof}\n\n\\begin{thm}\nLet $\\Th{T}$ be any consistent theory that includes $\\Th{Q}$. Then\n$\\Th{T}$ is not decidable.\n\\end{thm}\n\n\\begin{proof}\nSuppose $\\Th{T}$ is a consistent, decidable\nextension of $\\Th{Q}$. We will obtain a contradiction by using $\\Th{T}$ to\ndefine a universal computable relation.\n\nLet $R(x,y)$ hold if and only if\n\\begin{quote}\n$x$ codes a formula $!D(u)$, and $\\Th{T}$ proves $!D(\\num y)$.\n\\end{quote}\nSince we are assuming that $\\Th{T}$ is decidable, $R$ is computable. Let us\nshow that $R$ is universal. If $S(y)$ is any computable relation, then\nit is representable in $\\Th{Q}$ (and hence $\\Th{T}$) by a formula\n$!D_S(u)$. Then for every $n$, we have\n\\begin{eqnarray*}\nS(\\num n) & \\lif & T \\vdash !D_S(\\num n) \\\\\n& \\lif & R(\\Gn{!D_S(u)}, n)\n\\end{eqnarray*}\nand\n\\begin{eqnarray*}\n\\lnot S(\\num n) & \\lif & T \\vdash \\lnot !D_S(\\num n) \\\\\n& \\lif & T \\not\\vdash !D_S(\\num n) \\quad \\text{(since $\\Th{T}$ is\n  consistent)} \\\\\n& \\lif & \\lnot R(\\Gn{!D_S(u)}, n).\n\\end{eqnarray*}\nThat is, for every $y$, $S(y)$ is true if and only if\n$R(\\Gn{!D_S(u)}, y)$ is. So $R$ is universal, and we have the\ncontradiction we were looking for.\n\\end{proof}\n\nLet ``true arithmetic'' be the theory $\\Setabs{!A}{ \\Sat{\\Nat}{!A}}$,\nthat is, the set of sentences in the language of arithmetic that are\ntrue in the standard interpretation.\n\n\\begin{cor}\nTrue arithmetic is not decidable.\n\\end{cor}",
+    "sourceExcerpts": [
+      {
+        "heading": "Weakening the Assumption",
+        "text": "Every omega-consistent theory is consistent but not conversely, so replacing omega-consistency by simple consistency in the previous theorem yields a stronger result.",
+        "formula": "\\mathbf{T} \\text{ konsisten-}\\omega \\Rightarrow \\mathbf{T} \\text{ konsisten}"
+      },
+      {
+        "heading": "No Universal Computable Relation",
+        "text": "A binary computable relation cannot list every unary computable relation as one of its rows, because flipping its diagonal gives a computable relation that differs from every row.",
+        "formula": "S(y) :\\Longleftrightarrow \\lnot R(y, y)"
+      },
+      {
+        "heading": "A Decidable Extension Would Be Universal",
+        "text": "If a consistent extension of Q were decidable, the relation saying that the theory proves the coded formula of the numeral would be computable, and representability together with consistency would make it universal.",
+        "formula": "\\forall y\\,(S(y) \\leftrightarrow R(\\ulcorner \\varphi_S(u) \\urcorner, y))"
+      },
+      {
+        "heading": "True Arithmetic",
+        "text": "The set of sentences true in the standard interpretation is a consistent theory including Q, and so it is not decidable either.",
+        "formula": "\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}"
+      }
+    ]
+  }
+}

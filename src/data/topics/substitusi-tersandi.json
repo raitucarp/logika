@@ -1,0 +1,1631 @@
+{
+  "sectionId": "inc-art-sub",
+  "slug": "substitusi-tersandi",
+  "partSlug": "ketidaklengkapan",
+  "chapterSlug": "aritmetisasi-sintaks",
+  "title": "Cap yang Tahu Tempatnya",
+  "originalTitle": "Substitution",
+  "texPath": "content/incompleteness/arithmetization-syntax/substitution.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/incompleteness/arithmetization-syntax/substitution.tex",
+  "concepts": [
+    {
+      "id": "sub-recall-subst",
+      "kind": "Penjelasan",
+      "label": "Substitusi, Diingat Kembali",
+      "formula": "\\varphi[t/u]",
+      "summary": "Dari bab Sintaks Logika Orde Pertama: $\\varphi[t/u]$ adalah hasil mengganti semua kemunculan bebas variabel $u$ di formula $\\varphi$ dengan term $t$. Kemunculan yang terikat oleh $\\forall u$ atau $\\exists u$ dibiarkan. Bila $u$ tidak muncul bebas sama sekali, $\\varphi[t/u]$ sama dengan $\\varphi$.",
+      "connectionNote": "Pesanan yang dibawa Pak Sahrul dari Surabaya: setiap kenari kosong di pola Bu Rofi'ah diganti motif perahu di atas ombak, kecuali kenari yang berada di dalam pagar kenari."
+    },
+    {
+      "id": "sub-recall-free",
+      "kind": "Penjelasan",
+      "label": "Kemunculan Bebas dan Terikat",
+      "formula": "\\exists v_1\\, P^2_0(v_0, v_1)",
+      "summary": "Di formula ini $v_0$ muncul bebas, sedangkan kedua kemunculan $v_1$ berada di bawah kuasa $\\exists v_1$, jadi terikat. Substitusi hanya menyentuh kemunculan bebas. Variabel yang ditulis tepat sesudah $\\forall$ atau $\\exists$ adalah bagian dari kuantor itu, bukan kemunculan bebas.",
+      "connectionNote": "Di kain Bu Rofi'ah, kenari di luar pagar adalah tempat kosong yang menunggu diisi; kenari di dalam pagar kenari sudah menjadi milik pagar itu."
+    },
+    {
+      "id": "sub-recall-code",
+      "kind": "Penjelasan",
+      "label": "Kode Lambang",
+      "formula": "\\mathrm{c}_{\\exists} = \\langle 0, 6 \\rangle,\\quad \\mathrm{c}_{v_i} = \\langle 1, i \\rangle,\\quad \\mathrm{c}_{c_i} = \\langle 2, i \\rangle,\\quad \\mathrm{c}_{f^n_i} = \\langle 3, n, i \\rangle,\\quad \\mathrm{c}_{P^n_i} = \\langle 4, n, i \\rangle",
+      "summary": "Dari bagian Menyandikan Lambang: setiap lambang $s$ punya kode $\\mathrm{c}_s$. Lambang logika dan tanda baca mendapat $\\langle 0, k \\rangle$ untuk $k = 0, \\dots, 10$ (urutannya $\\bot, \\lnot, \\lor, \\land, \\to, \\forall, \\exists, =, (, ), ,$), variabel ke-$i$ mendapat $\\langle 1, i \\rangle$, konstanta $\\langle 2, i \\rangle$, lambang fungsi $\\langle 3, n, i \\rangle$, dan lambang predikat $\\langle 4, n, i \\rangle$. Dari kode kita bisa membaca balik jenis lambangnya.",
+      "connectionNote": "Nurul memberi setiap tanda di buku pola neneknya satu nomor: tanda baca, kenari kosong, motif tetap, dan pagar masing-masing punya kelompok nomornya sendiri."
+    },
+    {
+      "id": "sub-recall-godel",
+      "kind": "Definisi",
+      "label": "Bilangan Gödel Sebuah Barisan Lambang",
+      "formula": "\\ulcorner s_0 s_1 \\dots s_{n-1} \\urcorner = \\langle \\mathrm{c}_{s_0}, \\mathrm{c}_{s_1}, \\dots, \\mathrm{c}_{s_{n-1}} \\rangle = 2^{\\mathrm{c}_{s_0}+1} \\cdot 3^{\\mathrm{c}_{s_1}+1} \\cdots p_{n-1}^{\\mathrm{c}_{s_{n-1}}+1}",
+      "summary": "Term dan formula adalah barisan lambang. Bilangan Gödelnya adalah sandi barisan kode lambang-lambangnya. Naskah menulis $\\#\\varphi\\#$; di situs ini kita menulis $\\ulcorner \\varphi \\urcorner$. Variabel $v_0$ sebagai term adalah barisan satu lambang, jadi $\\ulcorner v_0 \\urcorner = \\langle \\langle 1, 0 \\rangle \\rangle = 2^{12+1} = 8192$, berbeda dari kodenya $\\mathrm{c}_{v_0} = 12$.",
+      "connectionNote": "Satu baris pola menjadi satu bilangan raksasa: bilangan prima ke-$i$ dipangkatkan nomor tanda ke-$i$ ditambah satu."
+    },
+    {
+      "id": "sub-recall-seq",
+      "kind": "Penjelasan",
+      "label": "Alat Barisan: len, Unsur, append, Sambung",
+      "formula": "\\mathrm{len}(s),\\quad (s)_i,\\quad \\mathrm{append}(s, a),\\quad s \\frown t,\\quad \\Lambda = 0",
+      "summary": "Dari bab Fungsi Rekursif: $\\mathrm{len}(s)$ adalah panjang barisan bersandi $s$, $(s)_i$ unsur ke-$i$ (dihitung dari $0$), $\\mathrm{append}(s, a)$ menambahkan satu unsur $a$ di ujung, $s \\frown t$ menyambung seluruh unsur $t$ di belakang unsur $s$, dan $\\Lambda$ adalah barisan kosong. Semuanya rekursif primitif.",
+      "connectionNote": "Si Tera hanya punya empat gerakan: mengukur panjang kain, membaca tanda ke-$i$, menempel satu tanda, dan menempel satu rangkaian tanda sekaligus."
+    },
+    {
+      "id": "sub-recall-freeocc",
+      "kind": "Proposisi",
+      "label": "FreeOcc Rekursif Primitif",
+      "formula": "\\mathrm{FreeOcc}(x, z, i)",
+      "summary": "Dari bagian Menyandikan Formula: relasi $\\mathrm{FreeOcc}(x, z, i)$, yang berlaku tepat bila lambang ke-$i$ formula bernomor Gödel $x$ adalah kemunculan bebas variabel bernomor Gödel $z$, rekursif primitif (naskah menjadikannya latihan). Perhatikan: $z$ adalah $\\ulcorner u \\urcorner$, nomor Gödel variabel itu sebagai term, bukan kodenya.",
+      "connectionNote": "Pemeriksaan pagar yang sudah Nurul ajarkan kepada Si Tera sebelumnya: dari nomor saja, apakah tanda ke-$i$ ini kenari yang masih bebas?"
+    },
+    {
+      "id": "sub-prop-subst",
+      "kind": "Proposisi",
+      "label": "Substitusi Tersandi Rekursif Primitif",
+      "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner",
+      "summary": "Proposisi utama bagian ini: ada fungsi rekursif primitif $\\mathrm{Subst}(x, y, z)$ yang, bila diberi nomor Gödel formula $\\varphi$, term $t$, dan variabel $u$, menghasilkan nomor Gödel $\\varphi[t/u]$. Substitusi, bila dikerjakan pada bilangan Gödel, menjadi hitungan biasa.",
+      "connectionNote": "Si Tera tidak melihat kain. Ia menerima tiga bilangan (pola, motif pesanan, burung yang diganti) dan mengembalikan satu bilangan: pola baru."
+    },
+    {
+      "id": "sub-def-hsubst",
+      "kind": "Definisi",
+      "label": "Fungsi Bantu hSubst",
+      "formula": "\\begin{aligned} \\mathrm{hSubst}(x, y, z, 0) &= \\Lambda \\\\ \\mathrm{hSubst}(x, y, z, i+1) &= \\begin{cases} \\mathrm{hSubst}(x, y, z, i) \\frown y & \\text{bila } \\mathrm{FreeOcc}(x, z, i) \\\\ \\mathrm{append}(\\mathrm{hSubst}(x, y, z, i), (x)_i) & \\text{bila tidak} \\end{cases} \\end{aligned}",
+      "summary": "$\\mathrm{hSubst}(x, y, z, i)$ adalah nomor hasil substitusi atas $i$ lambang pertama formula $x$. Mulai dari barisan kosong. Pada langkah ke-$(i+1)$, lihat lambang ke-$i$: bila ia kemunculan bebas variabel $z$, sambungkan seluruh term $y$; bila tidak, salin lambang itu apa adanya.",
+      "connectionNote": "Kain baru mulai polos. Si Tera berjalan dari ujung kiri pola lama: kenari bebas diganti seluruh rangkaian perahu-ombak, tanda lain disalin satu per satu."
+    },
+    {
+      "id": "sub-subst-final",
+      "kind": "Definisi",
+      "label": "Subst dari hSubst",
+      "formula": "\\mathrm{Subst}(x, y, z) = \\mathrm{hSubst}(x, y, z, \\mathrm{len}(x))",
+      "summary": "Sesudah semua $\\mathrm{len}(x)$ lambang formula dilalui, hasilnya adalah nomor Gödel formula hasil substitusi. Banyak langkahnya diketahui sejak awal: tepat sepanjang formula.",
+      "connectionNote": "Si Tera berhenti tepat ketika tanda terakhir pola lama sudah ditangani, tidak kurang dan tidak lebih."
+    },
+    {
+      "id": "sub-why-primrec",
+      "kind": "Penjelasan",
+      "label": "Mengapa Rekursif Primitif",
+      "formula": "h(x, y, z, 0) = \\Lambda,\\qquad h(x, y, z, i+1) = g(x, y, z, i, h(x, y, z, i))",
+      "summary": "$\\mathrm{hSubst}$ didefinisikan dengan rekursi primitif pada argumen terakhir. Fungsi langkahnya $g$ dibentuk dengan definisi per kasus dari $\\frown$, $\\mathrm{append}$, dan $(x)_i$, dengan syarat kasus $\\mathrm{FreeOcc}$; semua bahan itu rekursif primitif, jadi $g$ juga. Lalu $\\mathrm{Subst}$ adalah komposisi $\\mathrm{hSubst}$ dengan $\\mathrm{len}$.",
+      "connectionNote": "Setiap gerakan Si Tera sudah terbukti aman di bab-bab sebelumnya; yang baru hanya urutan gerakannya."
+    },
+    {
+      "id": "sub-concat-vs-append",
+      "kind": "Penjelasan",
+      "label": "Sambung Term, Tambah Lambang",
+      "formula": "w \\frown \\ulcorner t \\urcorner \\quad \\text{lawan} \\quad \\mathrm{append}(w, (x)_i)",
+      "summary": "$\\ulcorner t \\urcorner$ adalah barisan kode lambang, jadi ia disambung dengan $\\frown$: semua lambang $t$ masuk berurutan. $(x)_i$ adalah satu kode lambang, jadi ia ditambahkan dengan $\\mathrm{append}$. Bila $\\ulcorner t \\urcorner$ di-$\\mathrm{append}$ sebagai satu unsur, hasilnya bukan nomor Gödel formula sama sekali.",
+      "connectionNote": "Rangkaian perahu-ombak ditempel tanda demi tanda, bukan sebagai satu bungkusan yang diselipkan di satu kotak."
+    },
+    {
+      "id": "sub-ex-main",
+      "kind": "Contoh",
+      "label": "Menelusuri hSubst Langkah demi Langkah",
+      "formula": "\\exists v_1\\, P^2_0(v_0, v_1) \\;\\longmapsto\\; \\exists v_1\\, P^2_0(f^1_0(c_0), v_1)",
+      "summary": "Formula $\\varphi \\equiv \\exists v_1\\, P^2_0(v_0, v_1)$ terdiri atas delapan lambang: $\\exists, v_1, P^2_0, (, v_0, ,, v_1, )$. Term $t \\equiv f^1_0(c_0)$ terdiri atas empat lambang. Hanya lambang ke-4 yang merupakan kemunculan bebas $v_0$. Langkah 1 sampai 4 menyalin $\\exists, v_1, P^2_0, ($; langkah 5 menyambung keempat lambang $t$; langkah 6 sampai 8 menyalin $,, v_1, )$. Hasilnya sebelas lambang.",
+      "connectionNote": "Percobaan pertama Si Tera di depan Bu Rofi'ah: pola pendek dengan satu kenari bebas dan satu pagar."
+    },
+    {
+      "id": "sub-ex-number",
+      "kind": "Contoh",
+      "label": "Contoh yang Sama dalam Bilangan",
+      "formula": "\\ulcorner \\varphi[t/v_0] \\urcorner = 2^{4375} \\cdot 3^{37} \\cdot 5^{4321} \\cdot 7^{39367} \\cdot 11^{721} \\cdot 13^{39367} \\cdot 17^{25} \\cdot 19^{118099} \\cdot 23^{354295} \\cdot 29^{37} \\cdot 31^{118099}",
+      "summary": "Dengan $\\mathrm{c}_{\\exists} = 4374$, $\\mathrm{c}_{v_1} = 36$, $\\mathrm{c}_{P^2_0} = 4320$, $\\mathrm{c}_{(} = 39366$, $\\mathrm{c}_{v_0} = 12$, $\\mathrm{c}_{,} = 354294$, $\\mathrm{c}_{)} = 118098$, $\\mathrm{c}_{f^1_0} = 720$, $\\mathrm{c}_{c_0} = 24$: pangkat $11^{13}$ (lambang $v_0$) pada $\\ulcorner \\varphi \\urcorner$ hilang, dan di tempatnya muncul empat pangkat dari $\\ulcorner t \\urcorner$; pangkat sesudahnya bergeser ke prima yang lebih besar.",
+      "connectionNote": "Nurul menulis bilangan itu di papan, lalu menerjemahkannya kembali tanda demi tanda untuk neneknya."
+    },
+    {
+      "id": "sub-ex-bound",
+      "kind": "Contoh",
+      "label": "Kemunculan Terikat Dilewati",
+      "formula": "(P^1_0(v_0) \\land \\forall v_0\\, P^1_0(v_0))[c_0/v_0] = (P^1_0(c_0) \\land \\forall v_0\\, P^1_0(v_0))",
+      "summary": "Formula tiga belas lambang ini memuat $v_0$ tiga kali: di posisi 3 (bebas), posisi 7 (bagian dari kuantor $\\forall v_0$), dan posisi 10 (terikat). $\\mathrm{FreeOcc}(x, \\ulcorner v_0 \\urcorner, i)$ hanya berlaku untuk $i = 3$, jadi $\\mathrm{hSubst}$ hanya menyambung $\\ulcorner c_0 \\urcorner$ di sana dan menyalin sisanya.",
+      "connectionNote": "Kenari di dalam pagar kenari tak tersentuh, karena pemeriksaan pagar menjawab \"tidak bebas\"."
+    },
+    {
+      "id": "sub-ex-vacuous",
+      "kind": "Contoh",
+      "label": "Substitusi Hampa",
+      "formula": "\\mathrm{Subst}(x, y, z) = x \\quad \\text{bila tak ada } i < \\mathrm{len}(x) \\text{ dengan } \\mathrm{FreeOcc}(x, z, i)",
+      "summary": "Bila $u$ tidak muncul bebas di $\\varphi$, setiap langkah memilih kasus salin, sehingga $\\mathrm{hSubst}$ membangun ulang $\\langle (x)_0, \\dots, (x)_{\\mathrm{len}(x)-1} \\rangle$, yaitu $x$ sendiri. Ini sejalan dengan $\\varphi[t/u] = \\varphi$.",
+      "connectionNote": "Kain tanpa kenari bebas keluar dari tangan Si Tera persis sama dengan pola lamanya."
+    },
+    {
+      "id": "sub-length",
+      "kind": "Penjelasan",
+      "label": "Panjang Hasil Substitusi",
+      "formula": "\\mathrm{len}(\\ulcorner \\varphi[t/u] \\urcorner) = \\mathrm{len}(\\ulcorner \\varphi \\urcorner) + m \\cdot (\\mathrm{len}(\\ulcorner t \\urcorner) - 1)",
+      "summary": "Bila $u$ muncul bebas $m$ kali di $\\varphi$, setiap kemunculan itu (satu lambang) diganti $\\mathrm{len}(\\ulcorner t \\urcorner)$ lambang. Di contoh utama: $8 + 1 \\cdot (4 - 1) = 11$. Ini pengamatan kecil kita sendiri, bukan pernyataan naskah, tetapi berguna untuk memeriksa hitungan.",
+      "connectionNote": "Bu Rofi'ah menghitung panjang kain baru sebelum memotong mori: satu kenari diganti tiga tanda, jadi kain bertambah dua tanda."
+    },
+    {
+      "id": "sub-freefor-def",
+      "kind": "Definisi",
+      "label": "Term Bebas untuk Variabel",
+      "formula": "t \\text{ bebas untuk } u \\text{ di } \\varphi",
+      "summary": "Dari bab Sintaks Logika Orde Pertama: term $t$ bebas untuk $u$ di $\\varphi$ bila tidak ada kemunculan bebas $u$ di $\\varphi$ yang berada di dalam cakupan kuantor yang mengikat variabel dari $t$. Hanya bila syarat ini dipenuhi, $\\varphi[t/u]$ boleh dipakai tanpa mengubah makna.",
+      "connectionNote": "Motif pesanan boleh dicap di sebuah tempat hanya bila tak ada burung di motif itu yang jatuh ke dalam pagar bernama burung yang sama."
+    },
+    {
+      "id": "sub-freefor-prop",
+      "kind": "Proposisi",
+      "label": "FreeFor Rekursif Primitif",
+      "formula": "\\mathrm{FreeFor}(x, y, z)",
+      "summary": "Proposisi kedua naskah: relasi $\\mathrm{FreeFor}(x, y, z)$, yang berlaku tepat bila term bernomor Gödel $y$ bebas untuk variabel bernomor Gödel $z$ di formula bernomor Gödel $x$, rekursif primitif. Naskah menyerahkan buktinya sebagai latihan.",
+      "connectionNote": "Pemeriksa kedua yang dipasang Nurul pada Si Tera sesudah kejadian merpati: sebelum mengecap, periksa dulu apakah motifnya aman."
+    },
+    {
+      "id": "sub-capture",
+      "kind": "Contoh",
+      "label": "Variabel yang Tertangkap",
+      "formula": "\\exists v_1\\, P^2_0(v_0, v_1)[v_1/v_0] = \\exists v_1\\, P^2_0(v_1, v_1)",
+      "summary": "$\\mathrm{hSubst}$ bekerja tanpa memeriksa apa pun selain $\\mathrm{FreeOcc}$. Mengganti $v_0$ dengan $v_1$ di sini menghasilkan $v_1$ yang tertangkap oleh $\\exists v_1$. Bila $P^2_0$ dibaca sebagai $<$, formula $\\exists y\\,(x < y)$ benar untuk setiap $x$ di bilangan asli, tetapi $\\exists y\\,(y < y)$ salah. Karena itu $\\mathrm{FreeFor}(\\ulcorner \\varphi \\urcorner, \\ulcorner v_1 \\urcorner, \\ulcorner v_0 \\urcorner)$ harus bernilai salah.",
+      "connectionNote": "Merpati dari motif pesanan jatuh ke dalam pagar merpati, dan kain itu tiba-tiba bercerita tentang merpati milik pagar, bukan merpati milik pengantin."
+    },
+    {
+      "id": "sub-closed",
+      "kind": "Penjelasan",
+      "label": "Term Tertutup Selalu Aman",
+      "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\mathrm{num}(n), \\ulcorner u \\urcorner) = \\ulcorner \\varphi[\\overline{n}/u] \\urcorner",
+      "summary": "Term tertutup tidak memuat variabel, jadi tak ada yang bisa tertangkap: ia selalu bebas untuk variabel apa pun. Contoh terpenting adalah numeral $\\overline{n}$, yaitu $0$ diikuti $n$ tanda penerus. Dari bagian Menyandikan Term, $\\mathrm{num}(n) = \\ulcorner \\overline{n} \\urcorner$ rekursif primitif, sehingga fungsi $n \\mapsto \\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\mathrm{num}(n), \\ulcorner u \\urcorner)$ juga rekursif primitif.",
+      "connectionNote": "Keluarga pengantin akhirnya memilih motif tanpa burung kosong. Motif seperti itu boleh dicap di tempat mana pun."
+    },
+    {
+      "id": "sub-diag-preview",
+      "kind": "Penjelasan",
+      "label": "Pratinjau: Menyisipkan Nomor Sendiri",
+      "formula": "n \\mapsto \\mathrm{Subst}(n, \\mathrm{num}(n), \\ulcorner x \\urcorner)",
+      "summary": "Pengayaan ke depan. Di bab Ketaklengkapan dan Keterbuktian, sebuah formula $\\psi(x)$ didiagonalkan: numeral bilangan Gödelnya sendiri disisipkan ke variabel bebasnya. Fungsi yang mengerjakannya pada nomor Gödel bisa dirakit dari bahan bagian ini seperti rumus di atas, dan karena itu rekursif primitif.",
+      "connectionNote": "Di akhir cerpen, Nurul bertanya-tanya apakah sebuah kain bisa memuat nomor polanya sendiri."
+    },
+    {
+      "id": "sub-total",
+      "kind": "Penjelasan",
+      "label": "Subst Selalu Bernilai",
+      "formula": "\\mathrm{Subst} : \\mathbb{N}^3 \\to \\mathbb{N}",
+      "summary": "Sebagai fungsi rekursif primitif, $\\mathrm{Subst}$ total: ia memberi nilai untuk tiga bilangan apa pun. Bila $x$ bukan nomor Gödel formula atau $y$ bukan nomor Gödel term, nilainya tetap ada tetapi tidak bermakna. Yang dijamin naskah hanyalah persamaan $\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner$.",
+      "connectionNote": "Bila Si Tera diberi nomor yang bukan pola, ia tetap mengecap sesuatu, tetapi Bu Rofi'ah tak akan mau mencelupnya ke gentong."
+    },
+    {
+      "id": "sub-prob-freefor",
+      "kind": "Latihan",
+      "label": "Latihan Naskah: Buktikan FreeFor",
+      "formula": "\\mathrm{FreeFor}(x, y, z) \\iff (\\forall i < \\mathrm{len}(x))\\,\\big(\\mathrm{FreeOcc}(x, z, i) \\to \\lnot \\mathrm{Capt}(x, y, i)\\big)",
+      "summary": "Satu jalan (sketsa kami): $\\mathrm{Capt}(x, y, i)$ berarti ada posisi $k < i$ berisi $\\forall$ atau $\\exists$, lambang ke-$(k+1)$ adalah variabel yang muncul di term $y$, dan potongan $x$ dari posisi $k$ sampai suatu $l > i$ adalah formula. Semua kuantornya terbatas, dan memotong barisan rekursif primitif, jadi $\\mathrm{FreeFor}$ rekursif primitif.",
+      "connectionNote": "Si Tera memeriksa setiap kenari bebas: adakah pagar di sebelah kirinya, yang cakupannya menjangkau kenari itu, bernama burung yang ada di motif pesanan?"
+    }
+  ],
+  "landing": {
+    "eyebrow": "Ketaklengkapan · Bab 34 · Topik 5",
+    "headline": "Mengganti Variabel Tanpa Melihat Formulanya",
+    "subheadline": "Di Desa Paseseh, Tanjung Bumi, pesisir utara Bangkalan, kain batik gentongan direndam berbulan-bulan di gentong tanah liat sementara para suami berlayar. Bu Rofi'ah, pembatik tua yang menulis polanya di buku tulis bergaris, menerima pesanan dari keluarga pengantin di Surabaya: setiap kenari kosong di polanya harus diganti motif perahu di atas ombak, kecuali kenari yang berada di dalam pagar kenari. Cucunya, Nurul, siswa SMK jurusan perangkat lunak, menyerahkan pekerjaan itu kepada Si Tera, robot cap dari bambu dan kuningan yang tidak bisa melihat kain sama sekali; ia hanya mengolah bilangan. Topik ini mengubah pekerjaan Si Tera menjadi proposisi naskah. Sekarang kamu bisa menghitung nomor Gödel φ[t/u] dari nomor Gödel φ, t, dan u dengan fungsi rekursif primitif Subst, menelusuri fungsi bantu hSubst lambang demi lambang, membedakan kapan sebuah term disambung dan kapan sebuah lambang disalin, dan menjelaskan mengapa uji 'bebas untuk', FreeFor, juga bisa dikerjakan hanya dengan menghitung.",
+    "heroImage": "/images/substitusi-tersandi/hero.webp",
+    "takeaways": [
+      {
+        "title": "Substitusi menjadi hitungan",
+        "detail": "Ada fungsi rekursif primitif $\\mathrm{Subst}(x, y, z)$ dengan $\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner$. Mengganti variabel di sebuah formula bisa dikerjakan pada nomornya saja."
+      },
+      {
+        "title": "Satu lambang, satu langkah",
+        "detail": "$\\mathrm{hSubst}(x, y, z, i)$ menyusun hasil untuk $i$ lambang pertama. Langkah ke-$(i+1)$ melihat lambang ke-$i$: kemunculan bebas $z$ diganti seluruh $y$, lambang lain disalin. $\\mathrm{Subst}(x, y, z) = \\mathrm{hSubst}(x, y, z, \\mathrm{len}(x))$."
+      },
+      {
+        "title": "Sambung atau tambah",
+        "detail": "Term disambung dengan $\\frown$ karena $\\ulcorner t \\urcorner$ sebuah barisan; lambang yang disalin ditambahkan dengan $\\mathrm{append}$ karena $(x)_i$ satu kode. Mencampur keduanya merusak nomor Gödel."
+      },
+      {
+        "title": "Yang terikat dibiarkan",
+        "detail": "Pemeriksa $\\mathrm{FreeOcc}(x, z, i)$ dari bagian sebelumnya memutuskan setiap langkah. Kemunculan $u$ di dalam cakupan $\\forall u$ atau $\\exists u$ disalin apa adanya."
+      },
+      {
+        "title": "Uji aman juga terhitung",
+        "detail": "Relasi $\\mathrm{FreeFor}(x, y, z)$, term $y$ bebas untuk variabel $z$ di formula $x$, rekursif primitif. $\\mathrm{Subst}$ sendiri tidak memeriksanya; ia mengganti dengan buta, jadi pemeriksaan ini terpisah."
+      },
+      {
+        "title": "Numeral selalu aman",
+        "detail": "Numeral $\\overline{n}$ adalah term tertutup, jadi selalu bebas untuk variabel apa pun, dan $n \\mapsto \\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\mathrm{num}(n), \\ulcorner u \\urcorner)$ rekursif primitif. Inilah bahan yang nanti dipakai untuk diagonalisasi."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Daftar Panjang di Makalah 1931",
+      "body": "Ketika Kurt Gödel menerbitkan makalah ketaklengkapannya pada tahun 1931, sebagian besar halamannya bukan berisi gagasan yang mengejutkan, melainkan sebuah daftar. Daftar itu memuat puluhan fungsi dan relasi pada bilangan, didefinisikan satu per satu, masing-masing hanya memakai yang sudah didefinisikan sebelumnya. Ada fungsi untuk panjang barisan, untuk unsur ke-n, untuk menyambung dua barisan, untuk numeral, dan di tengahnya ada fungsi bernama Sb: mengganti sebuah variabel di dalam formula, dikerjakan pada nomornya.\nDaftar itu membosankan dengan sengaja. Setiap langkahnya kecil dan dapat diperiksa siapa saja. Hasilnya adalah jembatan: operasi yang biasa dikerjakan tangan pada coretan lambang, ternyata bisa dikerjakan oleh aritmetika.\nBagian ini menulis ulang satu anak tangga dari daftar itu. Kita akan melihat bahwa mengganti variabel, yang terasa seperti pekerjaan mata, sebenarnya cukup dikerjakan dengan membagi, mengalikan, dan menghitung pangkat bilangan prima."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: pola lama ↔ pola sesudah Si Tera mengecap",
+      "initialTex": "\\exists v_1\\, P^2_0(v_0, v_1) \\qquad \\text{dengan } t \\equiv f^1_0(c_0),\\; u \\equiv v_0",
+      "swappedTex": "\\exists v_1\\, P^2_0(f^1_0(c_0), v_1) \\qquad (\\text{hanya } v_0 \\text{ yang bebas diganti; } v_1 \\text{ tetap milik } \\exists v_1)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Tanjung Bumi",
+        "title": "Gentong di Halaman Belakang",
+        "analogy": "Di Desa Paseseh, Kecamatan Tanjung Bumi, halaman belakang rumah-rumah pembatik dipenuhi gentong tanah liat. Kain yang sudah dibatik direndam di dalamnya, diangkat, dijemur, lalu direndam lagi, kadang sampai berbulan-bulan, sampai warnanya dalam. Itulah batik gentongan. Bu Rofi'ah sudah membatik sejak gadis, ketika suaminya masih berlayar. Kini cucunya, Nurul, pulang dari SMK di kota Bangkalan membawa sesuatu yang tidak pernah ada di Paseseh: robot cap dari bambu dan kuningan bernama Si Tera.",
+        "explanation": "Ini bagian kelima bab Aritmetisasi Sintaks. Di bagian-bagian sebelumnya, setiap lambang diberi kode, setiap term dan formula diberi bilangan Gödel, dan kita melihat bahwa relasi seperti \"$x$ adalah nomor Gödel sebuah term\" dan \"lambang ke-$i$ formula $x$ adalah kemunculan bebas variabel $z$\" rekursif primitif.\nBagian ini menangani satu operasi: substitusi. Naskah membuktikan dua proposisi. Pertama, ada fungsi rekursif primitif $\\mathrm{Subst}$ yang mengerjakan substitusi pada bilangan Gödel. Kedua, relasi $\\mathrm{FreeFor}$, yang menguji apakah sebuah term bebas untuk sebuah variabel, rekursif primitif (sebagai latihan).\nKita akan mengingat bahan-bahannya dulu, lalu membangun $\\mathrm{Subst}$ lewat fungsi bantu $\\mathrm{hSubst}$, menelusuri contoh sampai ke bilangannya, dan akhirnya membahas variabel yang tertangkap.",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner",
+        "formulaCaption": "Isi bagian ini dalam satu baris: substitusi pada formula sama dengan hitungan pada nomornya.",
+        "image": "/images/substitusi-tersandi/hero.webp",
+        "imageCaption": "Halaman belakang rumah pembatik di Tanjung Bumi: deretan gentong tanah liat, kain batik merah dan nila yang dijemur di bentangan tali, seorang nenek dengan canting, dan robot cap dari bambu dan kuningan yang menunggu di ambang pintu."
+      },
+      {
+        "id": "sec-recall-subst",
+        "badge": "Ingatan · Substitusi",
+        "title": "Pesanan dari Surabaya",
+        "analogy": "Pak Sahrul, paman Nurul, pulang cuti dari kapal kargo membawa pesanan dari keluarga pengantin di Surabaya. Mereka ingin tujuh lembar kain dengan pola lama Bu Rofi'ah. Hanya satu permintaan: setiap kenari kosong di pola itu diganti motif perahu di atas ombak, lambang keluarga mereka yang turun-temurun berlayar. Tetapi kenari di dalam pagar kenari di sudut kain jangan disentuh; pagar itu sudah ada sejak pola itu dibuat nenek Bu Rofi'ah.",
+        "explanation": "Dari bab Sintaks Logika Orde Pertama: bila $\\varphi$ formula, $u$ variabel, dan $t$ term, maka $\\varphi[t/u]$ adalah hasil mengganti semua kemunculan bebas $u$ di $\\varphi$ dengan $t$.\nDefinisinya rekursif: di formula atomik, penggantian diteruskan ke term-termnya; penghubung dilewati; di $\\forall y\\, \\psi$ dan $\\exists y\\, \\psi$ penggantian diteruskan ke $\\psi$ bila $y$ bukan $u$, dan berhenti bila $y$ adalah $u$, karena di sana $u$ terikat.\nBila $u$ tidak muncul bebas, substitusinya hampa: $\\varphi[t/u]$ adalah $\\varphi$ sendiri.",
+        "formula": "\\varphi[t/u]",
+        "formulaCaption": "Baca: phi dengan t menggantikan u. Hanya kemunculan bebas u yang diganti."
+      },
+      {
+        "id": "sec-recall-free",
+        "badge": "Ingatan · Bebas dan Terikat",
+        "title": "Kenari di Luar dan di Dalam Pagar",
+        "analogy": "Di buku pola Bu Rofi'ah ada dua macam kenari. Kenari yang digambar sendirian, hanya garis luar tanpa isi, adalah tempat kosong: siapa pun yang memesan boleh mengisinya. Kenari di dalam pagar kenari lain lagi. Pagar itu berkata, kira-kira, ada seekor kenari di sini, dan kenari-kenari di dalamnya menunjuk ke kenari milik pagar itu. Mengisinya dengan motif lain sama dengan mengubah cerita pagar.",
+        "explanation": "Kemunculan variabel $u$ di $\\varphi$ terikat bila berada di dalam cakupan $\\forall u$ atau $\\exists u$; selainnya bebas. Misalnya, di $\\exists v_1\\, P^2_0(v_0, v_1)$, kemunculan $v_0$ bebas dan kemunculan $v_1$ di dalam kurung terikat.\nVariabel yang ditulis tepat sesudah $\\forall$ atau $\\exists$ adalah bagian dari kuantor itu sendiri, jadi juga tidak dihitung sebagai kemunculan bebas.\nSatu variabel bisa muncul bebas dan terikat sekaligus di formula yang sama, seperti $v_0$ di $(P^1_0(v_0) \\land \\forall v_0\\, P^1_0(v_0))$. Substitusi memperlakukan kedua kemunculan itu secara berbeda.",
+        "formula": "\\exists v_1\\, P^2_0(\\underbrace{v_0}_{\\text{bebas}}, \\underbrace{v_1}_{\\text{terikat}})",
+        "formulaCaption": "Kenari kosong di luar pagar boleh diisi; kenari di dalam pagar yang bernama sama tidak."
+      },
+      {
+        "id": "sec-recall-codes",
+        "badge": "Ingatan · Kode Lambang",
+        "title": "Buku Pola Menjadi Daftar Nomor",
+        "analogy": "Sebelum Si Tera bisa bekerja, Nurul duduk semalam dengan buku pola neneknya. Setiap tanda ia beri nomor: tanda baca dan pagar dengan satu kelompok nomor, kenari kosong dengan kelompok lain, motif tetap seperti perahu dan ombak dengan kelompok ketiga. Bu Rofi'ah memperhatikan dari kursi rotan. Kau mengubah polaku jadi hitungan dagang, katanya. Nurul menjawab: hitungan yang bisa dibaca balik, Nek.",
+        "explanation": "Dari bagian Menyandikan Lambang. Lambang logika dan tanda baca mendapat kode $\\langle 0, k \\rangle$: $\\bot \\mapsto \\langle 0, 0 \\rangle$, $\\lnot \\mapsto \\langle 0, 1 \\rangle$, $\\lor \\mapsto \\langle 0, 2 \\rangle$, $\\land \\mapsto \\langle 0, 3 \\rangle$, $\\to \\mapsto \\langle 0, 4 \\rangle$, $\\forall \\mapsto \\langle 0, 5 \\rangle$, $\\exists \\mapsto \\langle 0, 6 \\rangle$, $= \\mapsto \\langle 0, 7 \\rangle$, $( \\mapsto \\langle 0, 8 \\rangle$, $) \\mapsto \\langle 0, 9 \\rangle$, koma $\\mapsto \\langle 0, 10 \\rangle$.\nVariabel $v_i$ mendapat $\\langle 1, i \\rangle$, konstanta $c_i$ mendapat $\\langle 2, i \\rangle$, lambang fungsi $f^n_i$ mendapat $\\langle 3, n, i \\rangle$, lambang predikat $P^n_i$ mendapat $\\langle 4, n, i \\rangle$. Naskah menulis kode lambang $s$ sebagai $\\mathrm{c}_s$.\nContoh: $\\mathrm{c}_{v_0} = \\langle 1, 0 \\rangle = 2^2 \\cdot 3^1 = 12$ dan $\\mathrm{c}_{\\exists} = \\langle 0, 6 \\rangle = 2^1 \\cdot 3^7 = 4374$.",
+        "formula": "\\mathrm{c}_{v_i} = \\langle 1, i \\rangle,\\quad \\mathrm{c}_{c_i} = \\langle 2, i \\rangle,\\quad \\mathrm{c}_{f^n_i} = \\langle 3, n, i \\rangle,\\quad \\mathrm{c}_{P^n_i} = \\langle 4, n, i \\rangle",
+        "formulaCaption": "Angka pertama menyebut jenis lambang; dari kodenya kita tahu lambang apa itu.",
+        "image": "/images/substitusi-tersandi/section-gentong.webp",
+        "imageCaption": "Malam di beranda: buku pola bergaris terbuka di samping lampu minyak, deretan tanda motif kecil digambar tangan, dan seutas tali dengan simpul-simpul bernomor yang dibentangkan seorang gadis di atas tikar pandan."
+      },
+      {
+        "id": "sec-recall-godel",
+        "badge": "Ingatan · Bilangan Gödel",
+        "title": "Satu Baris Pola, Satu Bilangan",
+        "analogy": "Nomor tiap tanda belum cukup; Si Tera perlu satu bilangan untuk satu baris pola. Nurul memakai cara yang sudah ia pelajari: bilangan prima pertama dipangkatkan nomor tanda pertama ditambah satu, prima kedua dipangkatkan nomor tanda kedua ditambah satu, dan seterusnya, lalu semuanya dikalikan. Pak Sahrul melihat bilangan yang keluar dan tertawa. Lebih panjang dari daftar muatan kapalku, katanya.",
+        "explanation": "Bila $s_0, \\dots, s_{n-1}$ barisan lambang, bilangan Gödelnya adalah $\\langle \\mathrm{c}_{s_0}, \\dots, \\mathrm{c}_{s_{n-1}} \\rangle$, yaitu $2^{\\mathrm{c}_{s_0}+1} \\cdot 3^{\\mathrm{c}_{s_1}+1} \\cdots p_{n-1}^{\\mathrm{c}_{s_{n-1}}+1}$.\nNaskah menulisnya $\\#\\varphi\\#$; di situs ini kita menulis $\\ulcorner \\varphi \\urcorner$, seperti di topik lain.\nHati-hati membedakan kode dan bilangan Gödel. Variabel $v_0$ sebagai lambang punya kode $12$. Variabel $v_0$ sebagai term adalah barisan satu lambang, jadi $\\ulcorner v_0 \\urcorner = \\langle 12 \\rangle = 2^{13} = 8192$. Fungsi $\\mathrm{Subst}$ menerima yang kedua.",
+        "formula": "\\ulcorner v_0 \\urcorner = \\langle \\mathrm{c}_{v_0} \\rangle = 2^{12+1} = 8192 \\neq 12 = \\mathrm{c}_{v_0}",
+        "formulaCaption": "Nomor Gödel term v₀ berbeda dari kode lambang v₀."
+      },
+      {
+        "id": "sec-recall-seq",
+        "badge": "Ingatan · Alat Barisan",
+        "title": "Empat Gerakan Si Tera",
+        "analogy": "Si Tera tidak punya mata. Ia punya empat gerakan, dan Nurul menuliskannya dengan kapur di lengannya yang dari bambu. Ukur panjang kain. Baca tanda ke sekian. Tempel satu tanda di ujung kain baru. Tempel satu rangkaian tanda di ujung kain baru. Setiap gerakan itu, kata Nurul, sudah ia uji di sekolah: semuanya selesai, selalu, tanpa terkecuali.",
+        "explanation": "Dari bab Fungsi Rekursif, bagian tentang barisan. Untuk sandi barisan $s$:\n$\\mathrm{len}(s)$ adalah panjangnya. $(s)_i$ adalah unsur ke-$i$, dihitung dari $0$. $\\mathrm{append}(s, a)$ adalah sandi barisan $s$ yang ditambah satu unsur $a$ di ujung. $s \\frown t$ adalah sandi barisan yang berisi unsur-unsur $s$ lalu unsur-unsur $t$. $\\Lambda$ adalah barisan kosong, bersandi $0$.\nSemua fungsi ini rekursif primitif. Dengan $\\mathrm{len}$ dan $(s)_i$ kita langsung tahu panjang sebuah formula dan kode lambang ke-$i$-nya dari nomor Gödelnya.",
+        "formula": "\\mathrm{len}(s),\\qquad (s)_i,\\qquad \\mathrm{append}(s, a),\\qquad s \\frown t,\\qquad \\Lambda",
+        "formulaCaption": "Mengukur, membaca, menambah satu, menyambung banyak, dan kain polos."
+      },
+      {
+        "id": "sec-recall-freeocc",
+        "badge": "Ingatan · FreeOcc",
+        "title": "Pemeriksa Pagar",
+        "analogy": "Minggu lalu Nurul sudah memasang satu alat pada Si Tera: pemeriksa pagar. Diberi nomor pola, nomor seekor burung, dan sebuah posisi, alat itu menjawab ya atau tidak: apakah tanda di posisi itu burung tersebut, dan apakah ia masih bebas, tidak berada di dalam pagar bernama burung yang sama. Alat itu menghitung, bukan melihat.",
+        "explanation": "Dari bagian Menyandikan Formula: relasi $\\mathrm{FreeOcc}(x, z, i)$ berlaku tepat bila lambang ke-$i$ formula bernomor Gödel $x$ adalah kemunculan bebas variabel bernomor Gödel $z$. Naskah menyatakannya rekursif primitif dan menjadikan buktinya latihan, dengan petunjuk bahwa setiap potongan formula yang juga formula adalah subformulanya.\nDari $\\mathrm{FreeOcc}$ naskah juga memperoleh $\\mathrm{Sent}(x)$, \"$x$ nomor Gödel sebuah kalimat\": tidak ada posisi yang berisi kemunculan bebas variabel apa pun.\nUntuk bagian ini, $\\mathrm{FreeOcc}$ adalah satu-satunya keputusan yang perlu diambil di setiap langkah.",
+        "formula": "\\mathrm{FreeOcc}(x, z, i) \\iff \\text{lambang ke-}i \\text{ di } x \\text{ adalah kemunculan bebas variabel bernomor } z",
+        "formulaCaption": "Ya atau tidak, untuk setiap posisi, dihitung dari nomor saja."
+      },
+      {
+        "id": "sec-goal",
+        "badge": "Proposisi · Subst",
+        "title": "Tiga Bilangan Masuk, Satu Keluar",
+        "analogy": "Pak Sahrul masih ragu. Robotmu tidak bisa melihat kenari, katanya, bagaimana ia tahu mana yang diganti? Nurul memasukkan tiga kartu ke celah di dada Si Tera: kartu bernomor pola lama, kartu bernomor motif perahu di atas ombak, dan kartu bernomor kenari. Si Tera berdetak pelan, lalu mencetak satu kartu. Itu nomor pola baru, kata Nurul. Tinggal dibaca balik.",
+        "explanation": "Naskah mengingatkan: substitusi adalah operasi mengganti semua kemunculan bebas variabel $u$ di formula $\\varphi$ dengan term $t$, ditulis $\\varphi[t/u]$. Operasi ini, bila dikerjakan pada bilangan Gödel variabel, formula, dan term, rekursif primitif.\nProposisinya: ada fungsi rekursif primitif $\\mathrm{Subst}(x, y, z)$ dengan sifat $\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner$.\nUrutan argumennya: formula dulu, lalu term pengganti, lalu variabel yang diganti. Urutan ini mengikuti naskah dan perlu diingat saat membaca rumus-rumus berikutnya.",
+        "formula": "\\mathrm{Subst}(\\underbrace{\\ulcorner \\varphi \\urcorner}_{x}, \\underbrace{\\ulcorner t \\urcorner}_{y}, \\underbrace{\\ulcorner u \\urcorner}_{z}) = \\ulcorner \\varphi[t/u] \\urcorner",
+        "formulaCaption": "x formula, y term pengganti, z variabel yang diganti."
+      },
+      {
+        "id": "sec-idea",
+        "badge": "Gagasan · Lambang demi Lambang",
+        "title": "Kain Baru, Bukan Kain yang Dihapus",
+        "analogy": "Bu Rofi'ah tidak pernah menghapus batik. Bila pola harus diubah, ia mengambil mori baru dan menyalin pola lama dari kiri ke kanan, mengubah yang perlu diubah sambil jalan. Nurul meniru cara itu untuk Si Tera. Kain lama dibaca, kain baru ditulis, dan di tiap tanda hanya ada dua pilihan: salin tanda ini, atau ganti dengan seluruh motif pesanan.",
+        "explanation": "Gagasan buktinya sederhana. Formula $\\varphi$ adalah barisan lambang $(x)_0, (x)_1, \\dots, (x)_{\\mathrm{len}(x)-1}$. Kita membangun barisan baru dari kosong, dengan menelusuri lambang $\\varphi$ satu per satu dari kiri.\nDi setiap posisi $i$ ada dua kemungkinan. Bila lambang ke-$i$ adalah kemunculan bebas $u$, kita menulis seluruh lambang $t$ ke barisan baru. Bila tidak, kita menyalin lambang ke-$i$ apa adanya.\nKita tidak pernah mengubah barisan lama. Itu penting: lambang yang baru ditulis dari $t$ tidak akan diperiksa lagi, jadi penggantian tidak pernah berulang.",
+        "formula": "(x)_0,\\ (x)_1,\\ \\dots,\\ (x)_{\\mathrm{len}(x)-1} \\;\\leadsto\\; \\text{salin } (x)_i \\text{ atau tulis seluruh } t",
+        "formulaCaption": "Satu kali lewat dari kiri ke kanan, dua pilihan di setiap tanda."
+      },
+      {
+        "id": "sec-hsubst",
+        "badge": "Bukti · Fungsi hSubst",
+        "title": "Gerak Lengan Si Tera",
+        "analogy": "Nurul menuliskan aturan Si Tera di papan tulis kecil yang ia sandarkan ke gentong. Langkah nol: kain baru polos. Langkah berikutnya: lihat tanda di posisi yang sedang ditunjuk. Kalau pemeriksa pagar berkata ini kenari bebas, cap seluruh motif perahu-ombak. Kalau tidak, salin tanda itu. Bu Rofi'ah membaca papan itu lama, lalu berkata: itu cara aku membatik juga, hanya aku tidak menulisnya.",
+        "explanation": "Naskah mendefinisikan fungsi $\\mathrm{hSubst}$ dengan rekursi primitif.\n$\\mathrm{hSubst}(x, y, z, 0) = \\Lambda$: sebelum lambang apa pun dibaca, hasilnya barisan kosong.\n$\\mathrm{hSubst}(x, y, z, i+1)$ sama dengan $\\mathrm{hSubst}(x, y, z, i) \\frown y$ bila $\\mathrm{FreeOcc}(x, z, i)$, dan sama dengan $\\mathrm{append}(\\mathrm{hSubst}(x, y, z, i), (x)_i)$ bila tidak.\nJadi $\\mathrm{hSubst}(x, y, z, i)$ adalah nomor Gödel hasil substitusi atas $i$ lambang pertama $\\varphi$. Langkah ke-$(i+1)$ menangani lambang berindeks $i$.",
+        "formula": "\\mathrm{hSubst}(x, y, z, i+1) = \\begin{cases} \\mathrm{hSubst}(x, y, z, i) \\frown y & \\text{bila } \\mathrm{FreeOcc}(x, z, i) \\\\ \\mathrm{append}(\\mathrm{hSubst}(x, y, z, i), (x)_i) & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Kenari bebas: tempel seluruh motif. Tanda lain: salin satu tanda.",
+        "image": "/images/substitusi-tersandi/section-cap.webp",
+        "imageCaption": "Robot cap dari bambu dan kuningan menekan cap tembaga ke selembar mori panjang di atas meja kayu; di sisi kiri meja tergelar kain lama berpola, di sisi kanan kain baru yang baru separuh jadi."
+      },
+      {
+        "id": "sec-step",
+        "badge": "Bukti · Dua Kasus",
+        "title": "Sambung Seluruh Motif, Tempel Satu Tanda",
+        "analogy": "Percobaan pertama Si Tera gagal dengan cara yang lucu. Di tempat kenari bebas, Si Tera menempelkan seluruh motif perahu-ombak sebagai satu kotak kecil yang terlipat, bukan sebagai tiga tanda yang berjajar. Kainnya jadi berisi satu tanda yang di dalamnya ada tanda-tanda lain. Bu Rofi'ah mengangkat alis. Nurul tertawa dan mengganti satu baris aturan: motif ditempel tanda demi tanda.",
+        "explanation": "Dua kasus di definisi $\\mathrm{hSubst}$ memakai dua alat berbeda, dan perbedaannya penting.\nBilangan $y = \\ulcorner t \\urcorner$ adalah sandi sebuah barisan kode lambang. Menyambungnya dengan $\\frown$ menambahkan semua lambang $t$ berurutan ke hasil.\nBilangan $(x)_i$ adalah satu kode lambang. Menambahkannya dengan $\\mathrm{append}$ menambah tepat satu lambang.\nBila kita keliru menulis $\\mathrm{append}(\\mathrm{hSubst}(x, y, z, i), y)$, satu unsur hasil akan berupa sandi barisan, bukan kode lambang, dan hasil akhirnya bukan nomor Gödel formula apa pun. Itulah kotak terlipat di kain Si Tera.",
+        "formula": "w \\frown \\ulcorner t \\urcorner = \\langle \\dots, \\mathrm{c}_{t_0}, \\mathrm{c}_{t_1}, \\dots \\rangle \\qquad \\text{bukan} \\qquad \\mathrm{append}(w, \\ulcorner t \\urcorner) = \\langle \\dots, \\ulcorner t \\urcorner \\rangle",
+        "formulaCaption": "Term masuk lambang demi lambang, bukan sebagai satu bungkusan."
+      },
+      {
+        "id": "sec-final",
+        "badge": "Bukti · Subst",
+        "title": "Berhenti di Tanda Terakhir",
+        "analogy": "Kapan Si Tera berhenti? Pak Sahrul bertanya sambil melinting rokok. Nurul menunjuk kain lama: ia menghitung panjangnya dulu. Berapa tanda di kain lama, sebanyak itu langkahnya. Tidak ada mencari-cari, tidak ada menunggu. Seperti kapalmu, Paman, yang tahu berapa peti di palka sebelum mulai bongkar muat.",
+        "explanation": "Sesudah fungsi bantu tersedia, naskah menutup bukti dengan satu definisi: $\\mathrm{Subst}(x, y, z) = \\mathrm{hSubst}(x, y, z, \\mathrm{len}(x))$.\nPada saat itu semua lambang $\\varphi$ sudah dilalui: lambang berindeks $0$ sampai $\\mathrm{len}(x) - 1$. Hasilnya adalah barisan lengkap $\\varphi[t/u]$, dan nomornya $\\ulcorner \\varphi[t/u] \\urcorner$.\nBanyak langkah ditentukan sejak awal oleh $\\mathrm{len}(x)$. Tidak ada pencarian tanpa batas, dan memang itulah ciri fungsi rekursif primitif.",
+        "formula": "\\mathrm{Subst}(x, y, z) = \\mathrm{hSubst}(x, y, z, \\mathrm{len}(x))",
+        "formulaCaption": "Jalankan fungsi bantu sepanjang formula, tidak lebih."
+      },
+      {
+        "id": "sec-primrec",
+        "badge": "Bukti · Mengapa Rekursif Primitif",
+        "title": "Gerakan Lama, Urutan Baru",
+        "analogy": "Bu Rofi'ah bertanya hal yang mendasar: dari mana kau yakin robot itu tak pernah macet? Nurul menjawab dengan sabar. Setiap gerakan Si Tera sudah ia buktikan aman: membaca tanda, menempel satu, menempel serangkai, memeriksa pagar. Yang ia tambahkan hanya urutan, dan urutannya dihitung mundur dari panjang kain. Gerakan aman yang diulang sebanyak yang sudah diketahui tetap aman.",
+        "explanation": "Mengapa $\\mathrm{Subst}$ rekursif primitif? Kita periksa pembentukannya.\n$\\mathrm{hSubst}$ didefinisikan dengan skema rekursi primitif pada argumen terakhir: nilai di $0$ adalah konstanta $\\Lambda$, dan nilai di $i+1$ diperoleh dari fungsi langkah $g(x, y, z, i, w)$ yang diterapkan pada $w = \\mathrm{hSubst}(x, y, z, i)$.\nFungsi langkah $g$ didefinisikan per kasus: $w \\frown y$ bila $\\mathrm{FreeOcc}(x, z, i)$, dan $\\mathrm{append}(w, (x)_i)$ bila tidak. Definisi per kasus dengan syarat yang berupa relasi rekursif primitif, dan cabang-cabang yang rekursif primitif, menghasilkan fungsi rekursif primitif.\nTerakhir, $\\mathrm{Subst}$ adalah komposisi $\\mathrm{hSubst}$ dengan $\\mathrm{len}$, dan komposisi mempertahankan sifat rekursif primitif.",
+        "formula": "g(x, y, z, i, w) = \\begin{cases} w \\frown y & \\text{bila } \\mathrm{FreeOcc}(x, z, i) \\\\ \\mathrm{append}(w, (x)_i) & \\text{bila tidak} \\end{cases}",
+        "formulaCaption": "Fungsi langkah: per kasus, dari bahan yang sudah rekursif primitif."
+      },
+      {
+        "id": "sec-ex-trace",
+        "badge": "Contoh · Delapan Langkah",
+        "title": "Percobaan Pertama di Depan Nenek",
+        "analogy": "Untuk percobaan pertama, Nurul memilih pola yang pendek: sebuah pagar merpati, dan di dalamnya sebuah bingkai dengan dua tempat, satu berisi kenari kosong dan satu berisi merpati milik pagar. Motif pesanan: perahu yang bertumpu pada ombak. Si Tera melangkah delapan kali. Bu Rofi'ah mengerjakan hal yang sama dengan canting di selembar mori kecil, dan keduanya selesai hampir bersamaan.",
+        "explanation": "Ambil $\\varphi \\equiv \\exists v_1\\, P^2_0(v_0, v_1)$, $u \\equiv v_0$, dan $t \\equiv f^1_0(c_0)$. Lambang $\\varphi$, berindeks $0$ sampai $7$: $\\exists, v_1, P^2_0, (, v_0, ,, v_1, )$. Lambang $t$: $f^1_0, (, c_0, )$.\n$\\mathrm{FreeOcc}(\\ulcorner \\varphi \\urcorner, \\ulcorner v_0 \\urcorner, i)$ berlaku hanya untuk $i = 4$. Posisi $1$ dan $6$ berisi $v_1$, variabel lain.\nLangkah 1 sampai 4 menambahkan $\\exists, v_1, P^2_0, ($ satu per satu. Langkah 5 menangani posisi $4$: sambungkan $\\ulcorner t \\urcorner$, sehingga empat lambang $f^1_0, (, c_0, )$ masuk. Langkah 6 sampai 8 menambahkan koma, $v_1$, dan $)$.\n$\\mathrm{hSubst}(x, y, z, 8)$ adalah nomor Gödel barisan sebelas lambang: $\\exists v_1\\, P^2_0(f^1_0(c_0), v_1)$.",
+        "formula": "\\mathrm{hSubst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner v_0 \\urcorner, 5) = \\ulcorner \\exists v_1\\, P^2_0(f^1_0(c_0) \\urcorner,\\qquad \\mathrm{hSubst}(\\dots, 8) = \\ulcorner \\exists v_1\\, P^2_0(f^1_0(c_0), v_1) \\urcorner",
+        "formulaCaption": "Sesudah lima langkah, separuh jalan; sesudah delapan, selesai. (Barisan setengah jadi juga punya nomor, walau bukan formula.)"
+      },
+      {
+        "id": "sec-ex-numbers",
+        "badge": "Contoh · Sampai ke Bilangan",
+        "title": "Bilangan yang Ditulis di Papan",
+        "analogy": "Pak Sahrul menantang: tunjukkan angkanya, bukan tandanya. Nurul menulis di papan dua bilangan yang panjangnya membuat semua orang diam: nomor pola lama dan nomor pola baru. Lalu ia melingkari bagian yang berubah. Satu pangkat hilang, empat pangkat baru masuk, dan semua pangkat di sebelah kanannya pindah ke prima yang lebih besar.",
+        "explanation": "Kode yang dipakai: $\\mathrm{c}_{\\exists} = 4374$, $\\mathrm{c}_{v_1} = \\langle 1, 1 \\rangle = 36$, $\\mathrm{c}_{P^2_0} = \\langle 4, 2, 0 \\rangle = 2^5 \\cdot 3^3 \\cdot 5 = 4320$, $\\mathrm{c}_{(} = 39366$, $\\mathrm{c}_{v_0} = 12$, $\\mathrm{c}_{,} = 354294$, $\\mathrm{c}_{)} = 118098$, $\\mathrm{c}_{f^1_0} = \\langle 3, 1, 0 \\rangle = 2^4 \\cdot 3^2 \\cdot 5 = 720$, $\\mathrm{c}_{c_0} = \\langle 2, 0 \\rangle = 24$. Kode tanda kurung dan koma sama dengan contoh naskah di bagian Menyandikan Lambang.\nMaka $\\ulcorner \\varphi \\urcorner = 2^{4375} \\cdot 3^{37} \\cdot 5^{4321} \\cdot 7^{39367} \\cdot 11^{13} \\cdot 13^{354295} \\cdot 17^{37} \\cdot 19^{118099}$ dan $\\ulcorner t \\urcorner = 2^{721} \\cdot 3^{39367} \\cdot 5^{25} \\cdot 7^{118099}$.\nHasil $\\mathrm{Subst}$: pangkat $11^{13}$ diganti empat pangkat yang berasal dari $\\ulcorner t \\urcorner$, ditempatkan di prima $11, 13, 17, 19$, dan tiga lambang terakhir pindah ke $23, 29, 31$.",
+        "formula": "\\ulcorner \\varphi[t/v_0] \\urcorner = 2^{4375} \\cdot 3^{37} \\cdot 5^{4321} \\cdot 7^{39367} \\cdot 11^{721} \\cdot 13^{39367} \\cdot 17^{25} \\cdot 19^{118099} \\cdot 23^{354295} \\cdot 29^{37} \\cdot 31^{118099}",
+        "formulaCaption": "Sebelas prima untuk sebelas lambang. Pangkatnya adalah kode lambang ditambah satu."
+      },
+      {
+        "id": "sec-ex-bound",
+        "badge": "Contoh · Yang Terikat Dilewati",
+        "title": "Kenari Milik Pagar Tak Tersentuh",
+        "analogy": "Pola kedua lebih licik: kenari kosong di bagian kiri kain, lalu sebuah pagar kenari di kanan dengan kenari di dalamnya. Bu Rofi'ah sengaja memilihnya untuk menguji cucunya. Si Tera mengecap motif di kenari kiri, berhenti sebentar di pagar kenari seakan berpikir, lalu menyalin pagar itu berikut kenari di dalamnya apa adanya. Bu Rofi'ah mengangguk sekali.",
+        "explanation": "Ambil $\\varphi \\equiv (P^1_0(v_0) \\land \\forall v_0\\, P^1_0(v_0))$, tiga belas lambang: $($ di posisi $0$, $P^1_0$ di $1$, $($ di $2$, $v_0$ di $3$, $)$ di $4$, $\\land$ di $5$, $\\forall$ di $6$, $v_0$ di $7$, $P^1_0$ di $8$, $($ di $9$, $v_0$ di $10$, $)$ di $11$, $)$ di $12$.\n$v_0$ muncul di posisi $3$, $7$, dan $10$. Hanya posisi $3$ yang bebas: posisi $7$ bagian dari kuantor, posisi $10$ berada dalam cakupan $\\forall v_0$.\nDengan $t \\equiv c_0$, $\\mathrm{hSubst}$ menyambung $\\ulcorner c_0 \\urcorner = 2^{25}$ di langkah ke-4 dan menyalin dua belas lambang lainnya. Hasilnya $(P^1_0(c_0) \\land \\forall v_0\\, P^1_0(v_0))$, tetap tiga belas lambang.",
+        "formula": "(P^1_0(v_0) \\land \\forall v_0\\, P^1_0(v_0))[c_0/v_0] = (P^1_0(c_0) \\land \\forall v_0\\, P^1_0(v_0))",
+        "formulaCaption": "Satu nama, dua nasib: yang bebas diganti, yang terikat tetap."
+      },
+      {
+        "id": "sec-ex-vacuous",
+        "badge": "Contoh · Substitusi Hampa",
+        "title": "Kain yang Kembali Seperti Semula",
+        "analogy": "Iseng, Pak Sahrul memberi Si Tera pola yang sama sekali tidak memuat kenari bebas, hanya pagar dan motif tetap. Si Tera berjalan dari ujung ke ujung, menyalin semuanya, dan kain baru keluar persis seperti kain lama. Pak Sahrul menggaruk kepala. Jadi kerjanya sia-sia? Tidak sia-sia, kata Nurul. Ia memastikan tak ada yang perlu diganti.",
+        "explanation": "Bila $u$ tidak muncul bebas di $\\varphi$, tidak ada $i < \\mathrm{len}(x)$ dengan $\\mathrm{FreeOcc}(x, z, i)$. Setiap langkah mengambil kasus kedua, jadi $\\mathrm{hSubst}(x, y, z, \\mathrm{len}(x)) = \\langle (x)_0, (x)_1, \\dots, (x)_{\\mathrm{len}(x)-1} \\rangle = x$.\nIni sejalan dengan definisi sintaksis: bila $u$ tidak muncul bebas di $\\varphi$, maka $\\varphi[t/u]$ adalah $\\varphi$ sendiri.\nKasus ini juga menjadi pemeriksaan bagus bagi siapa pun yang menulis $\\mathrm{Subst}$ sendiri: substitusi hampa harus mengembalikan bilangan yang sama persis.",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi \\urcorner \\quad \\text{bila } u \\text{ tidak muncul bebas di } \\varphi",
+        "formulaCaption": "Tak ada kenari bebas, tak ada yang berubah."
+      },
+      {
+        "id": "sec-length",
+        "badge": "Pengamatan · Panjang Hasil",
+        "title": "Menghitung Mori Sebelum Memotong",
+        "analogy": "Mori tidak murah. Sebelum memotong kain untuk tujuh lembar pesanan, Bu Rofi'ah menghitung: ada berapa kenari bebas di pola, dan berapa tanda di motif pengganti. Setiap kenari bebas diganti tiga tanda, jadi setiap kenari menambah dua tanda pada panjang kain. Ia menulis angkanya di pinggir buku pola, dan Nurul mencocokkannya dengan hasil Si Tera.",
+        "explanation": "Ini pengamatan kecil kita, bukan pernyataan naskah. Misalkan $u$ muncul bebas $m$ kali di $\\varphi$. Setiap kemunculan itu satu lambang, dan diganti $\\mathrm{len}(\\ulcorner t \\urcorner)$ lambang. Maka panjang hasil adalah $\\mathrm{len}(\\ulcorner \\varphi \\urcorner) + m \\cdot (\\mathrm{len}(\\ulcorner t \\urcorner) - 1)$.\nContoh pertama: $8 + 1 \\cdot (4 - 1) = 11$. Contoh kedua: $13 + 1 \\cdot (1 - 1) = 13$.\nPengamatan ini berguna untuk memeriksa hitungan tangan, dan sekaligus menunjukkan bahwa substitusi bisa memperpanjang formula, sehingga nomor Gödel hasilnya bisa jauh lebih besar dari nomor $\\varphi$.",
+        "formula": "\\mathrm{len}(\\ulcorner \\varphi[t/u] \\urcorner) = \\mathrm{len}(\\ulcorner \\varphi \\urcorner) + m \\cdot (\\mathrm{len}(\\ulcorner t \\urcorner) - 1)",
+        "formulaCaption": "m adalah banyak kemunculan bebas u di φ."
+      },
+      {
+        "id": "sec-freefor",
+        "badge": "Ingatan · Bebas untuk",
+        "title": "Pagar yang Merebut Burung",
+        "analogy": "Pesanan kedua datang dari keluarga yang sama, yang berubah pikiran. Mereka kini ingin motif merpati yang hinggap di perahu, bukan perahu di atas ombak. Masalahnya, salah satu kenari bebas di pola Bu Rofi'ah berada di dalam pagar merpati. Si Tera mengecap dengan patuh. Merpati baru jatuh ke dalam pagar merpati, dan Bu Rofi'ah langsung menggeleng: merpati itu kini milik pagar, bukan milik pengantin.",
+        "explanation": "Dari bab Sintaks Logika Orde Pertama: term $t$ bebas untuk $u$ di $\\varphi$ bila tidak ada kemunculan bebas $u$ di $\\varphi$ yang berada di dalam cakupan kuantor yang mengikat variabel di $t$.\nContoh naskah di bab itu: $v_8$ bebas untuk $v_1$ di $\\exists v_3\\, A^2_4(v_3, v_1)$, tetapi $f^2_1(v_1, v_2)$ tidak bebas untuk $v_0$ di $\\forall v_2\\, A^2_4(v_0, v_2)$, karena $v_2$ dari term itu akan masuk ke cakupan $\\forall v_2$.\nDefinisi substitusi pada formula di bab itu mensyaratkan $t$ bebas untuk $u$. Fungsi $\\mathrm{Subst}$ tidak memeriksa syarat itu; ia selalu mengganti. Karena itu kita membutuhkan pemeriksa terpisah.",
+        "formula": "t \\text{ bebas untuk } u \\text{ di } \\varphi \\iff \\text{tak ada kemunculan bebas } u \\text{ di } \\varphi \\text{ dalam cakupan } \\forall w \\text{ atau } \\exists w \\text{ dengan } w \\text{ di } t",
+        "formulaCaption": "Syarat aman sebelum mengganti.",
+        "image": "/images/substitusi-tersandi/section-pagar.webp",
+        "imageCaption": "Detail selembar batik merah-nila: pagar ukel berbentuk lingkaran sulur, di dalamnya seekor merpati kecil berwarna emas yang baru saja dicap dan tampak bingung, sementara di luar pagar beberapa garis luar burung masih kosong."
+      },
+      {
+        "id": "sec-capture",
+        "badge": "Jebakan · Tertangkap",
+        "title": "Ada Bilangan yang Lebih Besar dari Dirinya?",
+        "analogy": "Pak Sahrul tidak paham mengapa neneknya begitu keras. Nurul menjelaskannya dengan cara pelaut. Pagar merpati di kain itu bercerita: ada seekor merpati yang terbang lebih tinggi dari si kenari. Kalau kenari diganti merpati pagar itu sendiri, ceritanya jadi: ada seekor merpati yang terbang lebih tinggi dari dirinya. Pak Sahrul mengangguk pelan. Itu bukan cerita, itu bohong.",
+        "explanation": "Ambil lagi $\\varphi \\equiv \\exists v_1\\, P^2_0(v_0, v_1)$, tetapi kini $t \\equiv v_1$. $\\mathrm{FreeOcc}$ tetap hanya menunjuk posisi $4$, jadi $\\mathrm{Subst}$ menghasilkan $\\exists v_1\\, P^2_0(v_1, v_1)$. Variabel $v_1$ dari $t$ tertangkap oleh $\\exists v_1$.\nBila $P^2_0$ dibaca sebagai $<$ di bilangan asli, $\\varphi$ berkata $\\exists y\\,(x < y)$, yang benar untuk setiap $x$; jadi $\\forall x\\, \\exists y\\,(x < y)$ benar. Tetapi hasil substitusinya berkata $\\exists y\\,(y < y)$, yang salah. Kita ingin setiap instans $\\psi[t/x]$ dari $\\forall x\\, \\psi$ yang benar juga benar; penangkapan merusak itu.\nInilah sebabnya relasi $\\mathrm{FreeFor}$ penting: $\\mathrm{FreeFor}(\\ulcorner \\varphi \\urcorner, \\ulcorner v_1 \\urcorner, \\ulcorner v_0 \\urcorner)$ harus bernilai salah.",
+        "formula": "\\exists v_1\\, P^2_0(v_0, v_1)[v_1/v_0] = \\exists v_1\\, P^2_0(v_1, v_1) \\qquad \\text{(tertangkap)}",
+        "formulaCaption": "Subst mengganti dengan buta; maknanya rusak bila term tidak bebas untuk variabel itu."
+      },
+      {
+        "id": "sec-freefor-prop",
+        "badge": "Proposisi · FreeFor",
+        "title": "Pemeriksa Kedua",
+        "analogy": "Malam itu Nurul memasang pemeriksa kedua di Si Tera. Sebelum mengecap motif, Si Tera kini bertanya: untuk setiap kenari bebas di pola, adakah pagar di sebelah kirinya, yang lingkarannya menjangkau kenari itu, dan yang bernama burung yang juga ada di motif pesanan? Bila ada, Si Tera menolak dan menyalakan lampu kecil merah di dahinya.",
+        "explanation": "Naskah menyatakan proposisi kedua: relasi $\\mathrm{FreeFor}(x, y, z)$, yang berlaku tepat bila term bernomor Gödel $y$ bebas untuk variabel bernomor Gödel $z$ di formula bernomor Gödel $x$, rekursif primitif.\nBuktinya diserahkan kepada pembaca sebagai latihan. Yang perlu diperlihatkan: syarat \"bebas untuk\" dapat ditulis memakai fungsi dan relasi rekursif primitif yang sudah ada, ditambah kuantor terbatas.\nKuncinya, semua yang perlu dicari terletak di dalam $x$ atau $y$: posisi kemunculan bebas, posisi kuantor, dan variabel di $t$. Tidak ada yang perlu dicari di luar batas yang ditentukan oleh $\\mathrm{len}(x)$, $\\mathrm{len}(y)$, atau $y$ sendiri.",
+        "formula": "\\mathrm{FreeFor}(x, y, z) \\iff \\text{term bernomor } y \\text{ bebas untuk variabel bernomor } z \\text{ di formula bernomor } x",
+        "formulaCaption": "Proposisi naskah; buktinya latihan."
+      },
+      {
+        "id": "sec-freefor-sketch",
+        "badge": "Pengayaan · Sketsa Latihan",
+        "title": "Mencari Pagar di Sebelah Kiri",
+        "analogy": "Nurul menulis aturan pemeriksa kedua di halaman belakang buku pola. Untuk setiap posisi kenari bebas, cari ke kiri sebuah pagar. Periksa nama burung pagar itu. Periksa apakah burung itu ada di motif pesanan. Lalu periksa apakah lingkaran pagar itu menjangkau sampai melewati kenari. Semua pencarian berhenti di ujung kain atau di ujung motif.",
+        "explanation": "Sketsa ini milik kita, bukan naskah. Tulis $\\mathrm{Capt}(x, y, i)$ untuk: ada $k < i$ dan $j < \\mathrm{len}(y)$ sehingga $(x)_k = \\mathrm{c}_{\\forall}$ atau $(x)_k = \\mathrm{c}_{\\exists}$, lambang $(x)_{k+1} = (y)_j$ adalah kode sebuah variabel, dan ada $l \\le \\mathrm{len}(x)$ dengan $i < l$ sehingga potongan $x$ dari posisi $k$ sampai sebelum $l$ adalah formula.\nPotongan formula yang dimulai dari kuantor di posisi $k$ adalah cakupan kuantor itu, berkat petunjuk naskah bahwa setiap potongan formula yang juga formula adalah subformula. Fungsi pemotong barisan bisa didefinisikan dengan rekursi primitif memakai $\\mathrm{append}$, dan $\\mathrm{Frm}$ rekursif primitif.\nLalu $\\mathrm{FreeFor}(x, y, z)$ berlaku tepat bila untuk setiap $i < \\mathrm{len}(x)$, $\\mathrm{FreeOcc}(x, z, i)$ mengakibatkan tidak $\\mathrm{Capt}(x, y, i)$. Semua kuantornya terbatas.",
+        "formula": "\\mathrm{FreeFor}(x, y, z) \\iff (\\forall i < \\mathrm{len}(x))\\,\\big(\\mathrm{FreeOcc}(x, z, i) \\to \\lnot \\mathrm{Capt}(x, y, i)\\big)",
+        "formulaCaption": "Satu kemungkinan penyelesaian latihan; ada cara lain yang sama sahnya."
+      },
+      {
+        "id": "sec-closed",
+        "badge": "Penjelasan · Term Tertutup",
+        "title": "Motif Tanpa Burung Kosong",
+        "analogy": "Keluarga pengantin akhirnya memilih motif ketiga: perahu di atas ombak, ditambah bintang penunjuk arah, tanpa satu pun burung kosong. Si Tera tidak menyalakan lampu merah sekali pun. Motif yang tidak membawa burung, kata Bu Rofi'ah, tidak akan direbut pagar mana pun. Ia boleh dicap di mana saja.",
+        "explanation": "Term tertutup tidak memuat variabel. Karena syarat \"bebas untuk\" hanya mempersoalkan variabel di $t$ yang tertangkap, term tertutup selalu bebas untuk variabel apa pun di formula apa pun.\nTerm tertutup terpenting di aritmetika adalah numeral: $\\overline{n}$ adalah $0$ diikuti $n$ tanda penerus $\\prime$. Dari bagian Menyandikan Term, fungsi $\\mathrm{num}(n) = \\ulcorner \\overline{n} \\urcorner$ rekursif primitif, didefinisikan dengan $\\mathrm{num}(0) = \\ulcorner 0 \\urcorner$ dan $\\mathrm{num}(n+1) = \\ulcorner {\\prime}( \\urcorner \\frown \\mathrm{num}(n) \\frown \\ulcorner ) \\urcorner$.\nAkibatnya, untuk formula $\\varphi$ dan variabel $u$ yang tetap, fungsi $n \\mapsto \\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\mathrm{num}(n), \\ulcorner u \\urcorner) = \\ulcorner \\varphi[\\overline{n}/u] \\urcorner$ rekursif primitif, dan penggantinya selalu sah.",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\mathrm{num}(n), \\ulcorner u \\urcorner) = \\ulcorner \\varphi[\\overline{n}/u] \\urcorner",
+        "formulaCaption": "Menyisipkan numeral: selalu aman, selalu terhitung."
+      },
+      {
+        "id": "sec-trap-code",
+        "badge": "Jebakan · Kode atau Nomor",
+        "title": "Kartu Kenari yang Salah",
+        "analogy": "Suatu sore Si Tera mengeluarkan kain yang sama persis dengan pola lama, padahal pola itu penuh kenari bebas. Nurul memeriksa kartu-kartunya dan menemukan kesalahan: ia memasukkan kartu nomor tanda kenari, bukan kartu nomor kenari sebagai motif satu tanda. Pemeriksa pagar mencari burung yang tidak pernah ada, dan tidak menemukan apa-apa.",
+        "explanation": "Argumen ketiga $\\mathrm{Subst}$ adalah $\\ulcorner u \\urcorner$, nomor Gödel variabel $u$ sebagai term, yaitu $\\langle \\mathrm{c}_u \\rangle$. Ia bukan kode lambang $\\mathrm{c}_u$.\nUntuk $u = v_0$, yang benar adalah $z = 8192$, bukan $z = 12$. Begitu pula argumen kedua: $\\ulcorner t \\urcorner$, nomor Gödel term, bukan kode lambang pertamanya.\nKesalahan ini tidak menghasilkan pesan galat, karena $\\mathrm{Subst}$ adalah fungsi total yang memberi nilai untuk bilangan apa pun. Ia hanya memberi jawaban yang tidak bermakna, misalnya substitusi yang tak mengganti apa pun.",
+        "formula": "z = \\ulcorner v_0 \\urcorner = \\langle 12 \\rangle = 8192, \\qquad \\text{bukan } z = \\mathrm{c}_{v_0} = 12",
+        "formulaCaption": "Variabel sebagai term, bukan sebagai lambang."
+      },
+      {
+        "id": "sec-trap-loop",
+        "badge": "Jebakan · Tak Berulang",
+        "title": "Kenari di Dalam Motif Kenari",
+        "analogy": "Pak Sahrul punya pertanyaan nakal: bagaimana kalau motif pesanannya sendiri memuat kenari kosong? Bukankah Si Tera akan mengganti kenari itu lagi, lalu kenari di dalamnya lagi, tanpa henti? Nurul menggeleng. Si Tera hanya membaca kain lama. Yang sudah ia cap di kain baru tidak pernah ia baca lagi.",
+        "explanation": "Misalkan $t$ memuat $u$, misalnya $\\varphi \\equiv P^1_0(v_0)$ dan $t \\equiv f^1_0(v_0)$. Maka $\\varphi[t/v_0] = P^1_0(f^1_0(v_0))$, dan berhenti di situ.\nDi definisi $\\mathrm{hSubst}$, keputusan di setiap langkah memakai $\\mathrm{FreeOcc}(x, z, i)$ dan $(x)_i$, yaitu formula lama $x$, bukan hasil sementara. Lambang yang masuk dari $y$ tidak pernah diperiksa lagi.\nJadi substitusi sekali jalan, dan banyak langkahnya tetap $\\mathrm{len}(x)$. Mengganti sekali lagi adalah substitusi baru, dengan panggilan $\\mathrm{Subst}$ yang baru.",
+        "formula": "P^1_0(v_0)[f^1_0(v_0)/v_0] = P^1_0(f^1_0(v_0))",
+        "formulaCaption": "u boleh muncul di t; penggantian tidak diulang."
+      },
+      {
+        "id": "sec-diag",
+        "badge": "Pratinjau · Nomor Sendiri",
+        "title": "Kain yang Memuat Nomor Polanya",
+        "analogy": "Pada malam terakhir sebelum Pak Sahrul berlayar lagi, Nurul memandangi kartu-kartu Si Tera dan mendapat gagasan ganjil. Bagaimana kalau motif yang dicap di kenari bebas adalah tulisan nomor pola itu sendiri? Kain itu akan memuat nomornya sendiri. Bu Rofi'ah tertawa kecil. Seperti orang yang menyulam namanya di kain yang ia pakai, katanya.",
+        "explanation": "Ini pengayaan ke depan. Di bab Ketaklengkapan dan Keterbuktian, kita akan mendiagonalkan sebuah formula $\\psi(x)$: menyisipkan numeral bilangan Gödelnya sendiri ke variabel bebasnya, menghasilkan $\\psi(\\overline{\\ulcorner \\psi(x) \\urcorner})$. Naskah di sana menyebut bahwa fungsi $\\mathrm{diag}$ yang mengerjakan ini pada nomor Gödel rekursif primitif.\nDengan bahan bagian ini kita sudah bisa melihat sebabnya: untuk $n = \\ulcorner \\psi(x) \\urcorner$, nomor hasil diagonalisasi adalah $\\mathrm{Subst}(n, \\mathrm{num}(n), \\ulcorner x \\urcorner)$, komposisi fungsi-fungsi rekursif primitif. Numeral adalah term tertutup, jadi penyisipan ini selalu sah.\nDari sinilah kalimat yang membicarakan dirinya sendiri akan dibangun.",
+        "formula": "n \\mapsto \\mathrm{Subst}(n, \\mathrm{num}(n), \\ulcorner x \\urcorner)",
+        "formulaCaption": "Rumus ini kita rakit sendiri dari bahan bagian ini; naskah bab selanjutnya memakai gagasannya."
+      },
+      {
+        "id": "sec-check",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Giliranmu Memegang Kartu",
+        "analogy": "Sebelum tidur, Nurul meninggalkan tiga soal di papan tulis untuk adiknya yang masih SMP: satu pola pendek, satu motif, satu burung. Tulis tanda-tandanya, tandai mana yang bebas, lalu jalankan Si Tera di kepalamu langkah demi langkah. Jawabannya ia sembunyikan di balik gentong paling kecil.",
+        "explanation": "Soal 1. Telusuri $\\mathrm{hSubst}$ untuk $\\varphi \\equiv \\forall v_1\\, {=}(v_0, v_1)$, $u \\equiv v_0$, $t \\equiv c_1$. Ada berapa langkah, dan di langkah ke berapa $\\ulcorner c_1 \\urcorner$ disambung? (Jawaban: delapan langkah, karena $\\varphi$ terdiri atas $\\forall, v_1, =, (, v_0, ,, v_1, )$; $v_0$ di posisi $4$, jadi disambung di langkah ke-5; hasilnya $\\forall v_1\\, {=}(c_1, v_1)$.)\nSoal 2. Apakah $f^1_0(v_1)$ bebas untuk $v_0$ di $\\forall v_1\\, {=}(v_0, v_1)$? (Tidak: $v_1$ dari term tertangkap oleh $\\forall v_1$.)\nSoal 3. Berapa $\\mathrm{len}$ hasil $\\mathrm{Subst}$ bila $\\varphi$ panjangnya $20$, $u$ muncul bebas $3$ kali, dan $t$ panjangnya $6$? (Jawaban: $20 + 3 \\cdot 5 = 35$.)\nSoal naskah: buktikan bahwa $\\mathrm{FreeFor}$ rekursif primitif.",
+        "formula": "\\forall v_1\\, {=}(v_0, v_1)\\;[c_1/v_0] = \\forall v_1\\, {=}(c_1, v_1)",
+        "formulaCaption": "Soal pertama beserta jawabannya."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Dari Kain ke Derivasi",
+        "analogy": "Tujuh lembar kain pesanan masuk ke gentong pada akhir bulan, dan akan keluar beberapa bulan lagi dengan warna yang dalam. Pak Sahrul sudah kembali ke kapalnya. Di saku bajunya ada selembar kartu dari Nurul: nomor pola kain itu, ditulis kecil-kecil memenuhi kedua sisi. Bukan untuk dibaca, kata Nurul, tapi supaya Paman tahu kain itu bisa dihitung.",
+        "explanation": "Kita sudah punya alat untuk mengolah formula lewat nomornya: mengenali term dan formula, menemukan kemunculan bebas, mengganti variabel, dan menguji keamanan penggantian. Semuanya rekursif primitif.\nBagian-bagian berikutnya bab ini memakai alat-alat itu untuk derivasi. Kalkulus sekuen, deduksi alami, dan derivasi aksiomatik masing-masing punya aturan yang memakai substitusi, misalnya aturan kuantor, sehingga $\\mathrm{Subst}$ dan $\\mathrm{FreeFor}$ akan muncul lagi ketika kita menunjukkan bahwa \"$x$ adalah nomor Gödel sebuah derivasi yang sah\" juga rekursif primitif.\nSesudah itu, alat-alat ini akan diwakili di dalam aritmetika Robinson $\\mathbf{Q}$, dan dari sana jalan menuju teorema ketaklengkapan terbuka.",
+        "formula": "\\mathrm{Subst},\\ \\mathrm{FreeFor} \\;\\longrightarrow\\; \\text{nomor Gödel derivasi yang sah}",
+        "formulaCaption": "Substitusi tersandi adalah bahan untuk memeriksa derivasi lewat nomornya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Merpati yang Jatuh ke Pagar Orang",
+    "subtitle": "Sebuah cerpen tentang seorang pembatik gentongan di Tanjung Bumi yang tak pernah menghapus batik, cucunya yang mengajari robot cap bekerja hanya dengan bilangan, seorang pelaut yang pulang membawa pesanan pengantin, dan seekor merpati yang dicap di tempat yang salah.",
+    "setting": "Desa Paseseh, Kecamatan Tanjung Bumi, Kabupaten Bangkalan, di pesisir utara Pulau Madura, pada musim angin timur. Rumah-rumah pembatik berderet dekat pantai; di halaman belakang, gentong tanah liat berisi rendaman warna berjajar di bawah atap seng, dan kain merah, nila, dan cokelat tua dijemur di tali bambu. Banyak lelaki desa bekerja sebagai pelaut di kapal-kapal kargo dan pulang hanya beberapa kali setahun. Di beranda rumah Bu Rofi'ah ada meja kayu panjang, buku pola bergaris, papan tulis kecil, dan Si Tera, robot cap rakitan Nurul dari bambu petung, sendi kuningan, dan cap tembaga.",
+    "backgroundImage": "/images/substitusi-tersandi/cerpen-latar.webp",
+    "paragraphs": [
+      "Angin timur sedang kencang ketika Nurul pulang ke Paseseh membawa sebuah kotak kayu sebesar lemari es kecil di bak belakang mobil bak sayur. Isinya Si Tera, robot yang ia rakit untuk tugas akhir di SMK: lengan dari bambu petung, sendi dari kuningan bekas keran, dan di ujung lengan sebuah cap tembaga kecil yang bisa diputar seperti gagang telepon lama. Neneknya, Bu Rofi'ah, memandangi robot itu dari kursi rotan di beranda, canting masih di tangan, malam masih mengepul di wajan kecil di sampingnya. Apa gunanya, tanyanya. Nurul menjawab dengan jujur: belum tahu, Nek.",
+      "Jawabannya datang tiga hari kemudian bersama Pak Sahrul, paman Nurul, yang turun dari bus dengan tas ransel pelaut dan wajah legam. Ia baru dua minggu cuti dari kapal kargo yang berlayar antara Surabaya dan Makassar. Di dalam ranselnya, di antara oleh-oleh dan baju kotor, ada sepucuk surat dari keluarga pengantin di Surabaya. Mereka ingin tujuh lembar kain gentongan dengan pola lama Bu Rofi'ah, pola yang dulu dibuat nenek Bu Rofi'ah sendiri. Satu permintaan saja: setiap kenari kosong di pola itu diganti motif perahu di atas ombak, lambang keluarga mereka. Kenari di dalam pagar kenari di sudut kain jangan disentuh.",
+      "Pola lama itu tersimpan di buku tulis bergaris yang sampulnya sudah lunak. Bu Rofi'ah menulis polanya bukan dengan gambar utuh, melainkan dengan deretan tanda kecil, seperti orang menulis not lagu: tanda untuk sulur, tanda untuk pagar, garis luar burung yang belum diisi, perahu, ombak, dan tanda kurung untuk bingkai. Kenari kosong, katanya, adalah tempat yang menunggu. Pagar kenari lain lagi; pagar itu berkata ada seekor kenari di sini, dan kenari di dalamnya adalah kenari milik pagar. Nurul memotret halaman itu dan malamnya tidak tidur. Ia memberi setiap jenis tanda satu nomor, lalu setiap baris pola satu bilangan yang sangat panjang, dari bilangan prima yang dipangkatkan nomor-nomor itu.",
+      "Pak Sahrul ikut begadang karena tak bisa tidur di darat. Robotmu tidak punya mata, katanya, menunjuk kepala Si Tera yang hanya berupa kotak kayu dengan celah kartu. Bagaimana ia tahu mana kenari bebas dan mana kenari milik pagar? Nurul menyodorkan tiga kartu. Ini nomor pola lama. Ini nomor motif perahu di atas ombak. Ini nomor seekor kenari, kenari sebagai motif satu tanda, bukan nomor tandanya. Si Tera tidak perlu melihat, Paman. Ia cukup membagi bilangan dengan bilangan prima untuk membaca tanda ke sekian, dan menghitung untuk tahu apakah sebuah kenari masih bebas.",
+      "Aturan Si Tera ia tulis di papan tulis kecil yang disandarkan ke gentong paling besar. Mulai dengan kain baru yang polos. Baca kain lama dari tanda pertama. Untuk setiap tanda, tanya pemeriksa pagar: apakah tanda ini kenari yang bebas? Kalau ya, cap seluruh motif perahu di atas ombak, tanda demi tanda. Kalau tidak, salin tanda itu apa adanya. Berhenti ketika tanda terakhir kain lama sudah ditangani. Bu Rofi'ah membaca papan itu lama sekali. Aku membatik seperti itu juga, katanya akhirnya. Aku tidak pernah menghapus. Kalau pola harus diubah, aku menyalin ke mori baru dan mengubah sambil jalan.",
+      "Percobaan pertama gagal dengan cara yang membuat Pak Sahrul tertawa sampai batuk. Di tempat kenari bebas, Si Tera menempelkan motif perahu-ombak bukan sebagai tiga tanda berjajar, melainkan sebagai satu kotak kecil yang terlipat, seperti amplop yang diselipkan ke satu petak. Kain itu jadi punya satu tanda yang di dalamnya berisi tanda-tanda lain. Bu Rofi'ah mengangkat alis. Nurul menepuk dahi dan mengganti satu baris aturan: motif disambung tanda demi tanda, bukan ditambahkan sebagai satu barang. Yang ditambahkan satu-satu hanyalah tanda yang disalin dari kain lama.",
+      "Percobaan kedua memakai pola pendek: sebuah pagar merpati, dan di dalamnya sebuah bingkai dengan dua tempat, satu berisi kenari kosong, satu berisi merpati milik pagar. Delapan tanda saja. Bu Rofi'ah mengambil mori kecil dan mengerjakannya dengan canting; Si Tera mengerjakannya dengan kartu. Si Tera melangkah delapan kali, menyalin empat tanda, mengecap empat tanda motif di langkah kelima, lalu menyalin tiga tanda sisanya. Kain kecil di tangan Bu Rofi'ah dan bilangan yang dicetak Si Tera, ketika dibaca balik oleh Nurul, sama persis: sebelas tanda.",
+      "Pola ketiga dipilih Bu Rofi'ah sendiri, dan Nurul curiga neneknya sedang menguji. Di kiri ada kenari kosong, di kanan ada pagar kenari dengan kenari di dalamnya. Si Tera mengecap di kiri, lalu sampai di pagar kenari, dan lengannya berhenti sebentar seperti orang ragu. Pemeriksa pagar menjawab tidak. Si Tera menyalin pagar itu dan kenari di dalamnya tanpa mengubah apa pun. Bu Rofi'ah mengangguk sekali, dan bagi Nurul anggukan itu lebih berharga daripada nilai tugas akhir.",
+      "Dua hari kemudian surat kedua datang lewat telepon genggam Pak Sahrul. Keluarga pengantin berubah pikiran: mereka ingin motif merpati yang hinggap di perahu, bukan perahu di atas ombak, karena merpati adalah burung kesayangan almarhum kakek mempelai pria. Nurul mengganti kartu motif dan menjalankan Si Tera pada pola lengkap. Kain contoh keluar sore itu. Bu Rofi'ah memandangnya, lalu menunjuk satu sudut dengan ujung canting. Di sana, di dalam pagar merpati, sebuah kenari bebas sudah diganti motif merpati di perahu. Merpati itu, kata Bu Rofi'ah, sekarang milik pagar. Bukan milik pengantin.",
+      "Pak Sahrul tidak mengerti mengapa ibunya begitu keras soal satu burung kecil. Nurul mencoba menjelaskan dengan cara pelaut. Pagar merpati di pola itu bercerita: ada seekor merpati yang terbang lebih tinggi dari si kenari. Kalau kenari itu diganti merpati, dan merpati itu jatuh ke dalam pagar merpati, ceritanya berubah menjadi: ada seekor merpati yang terbang lebih tinggi dari dirinya sendiri. Pak Sahrul terdiam, lalu berkata pelan: seperti peti bertanda nama awak kapal kami yang dimuat ke palka kapal lain yang awaknya bernama sama. Petinya akan diaku milik mereka.",
+      "Malam itu Nurul menyadari bahwa Si Tera tidak salah. Ia mengerjakan persis apa yang diperintahkan: mengganti setiap kenari bebas, dengan buta, tanpa bertanya apa yang dibawa motif pengganti. Yang kurang adalah pemeriksa kedua. Ia menulis aturannya di halaman belakang buku pola: untuk setiap kenari bebas, cari ke kiri sebuah pagar; periksa nama burungnya; periksa apakah burung itu ada di motif pesanan; periksa apakah lingkaran pagar itu menjangkau kenari itu. Semua pencarian berhenti di ujung kain atau di ujung motif. Si Tera tidak perlu menebak; ia cukup menghitung.",
+      "Pemeriksa kedua terpasang menjelang subuh. Nurul menjalankan Si Tera sekali lagi dengan kartu merpati, dan kali ini lampu kecil merah di dahi Si Tera menyala sebelum lengannya bergerak. Bu Rofi'ah, yang bangun untuk salat, melihat lampu itu dari ambang pintu dan tersenyum. Robotmu belajar sopan santun, katanya. Ia bertanya dulu sebelum masuk ke pagar orang.",
+      "Keluarga pengantin akhirnya memilih motif ketiga: perahu di atas ombak dengan sebutir bintang penunjuk arah di atas tiangnya, tanpa satu pun burung kosong. Si Tera tidak menyalakan lampu merah sekali pun. Motif yang tidak membawa burung, kata Bu Rofi'ah, tidak akan direbut pagar mana pun; ia boleh dicap di tempat mana saja. Tujuh lembar kain dibatik, sebagian dengan canting, sebagian dengan bantuan Si Tera untuk pola dasarnya, lalu masuk ke gentong pada akhir bulan. Gentong itu akan menyimpannya berbulan-bulan sampai warnanya dalam.",
+      "Pada malam terakhir sebelum Pak Sahrul kembali ke kapal, Nurul menulis nomor pola kain pesanan di selembar kartu, kecil-kecil memenuhi kedua sisinya. Pak Sahrul membolak-balik kartu itu. Untuk apa aku membawa angka sepanjang ini? Bukan untuk dibaca, Paman, kata Nurul. Supaya Paman tahu kain itu bisa dihitung. Kalau suatu hari polanya hilang, angka ini cukup untuk menyusunnya lagi, tanda demi tanda. Pak Sahrul menyelipkan kartu itu ke dompet, di samping foto anak-anaknya.",
+      "Sesudah bus Pak Sahrul berangkat, Nurul duduk di beranda memandangi gentong-gentong dalam gelap. Ia mendapat gagasan yang membuatnya geli. Bagaimana kalau motif yang dicap di tempat kenari bebas adalah tulisan nomor pola itu sendiri? Kain itu akan memuat nomornya sendiri, seperti cermin yang memantulkan cermin. Ia menceritakannya kepada neneknya. Bu Rofi'ah tertawa kecil, lalu menjawab tanpa menoleh dari cantingnya: seperti orang yang menyulam namanya sendiri di kain yang ia pakai. Boleh saja, asal ia tahu tempatnya."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/substitusi-tersandi/cerpen-intermezzo-1.webp",
+        "caption": "Beranda rumah pembatik pada malam hari: seorang gadis berkerudung menulis aturan di papan tulis kecil yang disandarkan ke gentong, seorang pelaut berkaos lusuh tertawa sambil memegang kain contoh yang salah, dan seorang nenek dengan canting memandang dari kursi rotan.",
+        "quote": "Motif disambung tanda demi tanda. Yang ditambahkan satu-satu hanyalah tanda yang disalin dari kain lama."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/substitusi-tersandi/cerpen-intermezzo-2.webp",
+        "caption": "Menjelang subuh di beranda: robot cap bambu-kuningan berhenti dengan lengan terangkat di atas mori, lampu kecil merah menyala di dahinya, dan di ambang pintu seorang nenek bermukena tersenyum.",
+        "quote": "Robotmu belajar sopan santun. Ia bertanya dulu sebelum masuk ke pagar orang."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Buku pola bergaris berisi deretan tanda kecil",
+        "texConcept": "Formula sebagai barisan lambang",
+        "formula": "\\varphi = s_0 s_1 \\dots s_{n-1}",
+        "explanation": "Bu Rofi'ah menulis pola sebagai deretan tanda, sama seperti formula resmi adalah deretan lambang yang dibaca dari kiri."
+      },
+      {
+        "storyElement": "Nomor untuk setiap jenis tanda",
+        "texConcept": "Kode lambang",
+        "formula": "\\mathrm{c}_{v_i} = \\langle 1, i \\rangle,\\quad \\mathrm{c}_{\\exists} = \\langle 0, 6 \\rangle",
+        "explanation": "Setiap jenis lambang mendapat kode $\\mathrm{c}_s$ yang dapat dibaca balik, dengan kelompok berbeda untuk tanda baca, variabel, konstanta, fungsi, dan predikat."
+      },
+      {
+        "storyElement": "Satu bilangan panjang untuk satu baris pola",
+        "texConcept": "Bilangan Gödel",
+        "formula": "\\ulcorner \\varphi \\urcorner = \\langle \\mathrm{c}_{s_0}, \\dots, \\mathrm{c}_{s_{n-1}} \\rangle",
+        "explanation": "Prima ke-$i$ dipangkatkan kode lambang ke-$i$ ditambah satu, lalu semuanya dikalikan."
+      },
+      {
+        "storyElement": "Kenari kosong di luar pagar",
+        "texConcept": "Kemunculan bebas variabel",
+        "formula": "\\mathrm{FreeOcc}(x, z, i)",
+        "explanation": "Tempat yang menunggu diisi: kemunculan variabel yang tidak berada di dalam cakupan kuantor bernama sama."
+      },
+      {
+        "storyElement": "Pagar kenari dan kenari di dalamnya",
+        "texConcept": "Kuantor dan kemunculan terikat",
+        "formula": "\\forall v_0\\, P^1_0(v_0)",
+        "explanation": "Pagar adalah kuantor yang mengikat variabelnya; kenari di dalamnya menunjuk ke kenari milik pagar dan tidak diganti."
+      },
+      {
+        "storyElement": "Motif perahu di atas ombak",
+        "texConcept": "Term pengganti",
+        "formula": "t \\equiv f^1_0(c_0)",
+        "explanation": "Motif pesanan terdiri atas beberapa tanda, seperti term yang terdiri atas beberapa lambang."
+      },
+      {
+        "storyElement": "Tiga kartu yang dimasukkan ke Si Tera",
+        "texConcept": "Argumen Subst",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner)",
+        "explanation": "Nomor pola, nomor motif, dan nomor kenari sebagai motif satu tanda: formula, term, dan variabel sebagai term."
+      },
+      {
+        "storyElement": "Kartu nomor kenari, bukan nomor tandanya",
+        "texConcept": "Bilangan Gödel variabel, bukan kodenya",
+        "formula": "\\ulcorner v_0 \\urcorner = 2^{13} \\neq \\mathrm{c}_{v_0} = 12",
+        "explanation": "Argumen ketiga $\\mathrm{Subst}$ adalah $\\ulcorner u \\urcorner = \\langle \\mathrm{c}_u \\rangle$, variabel sebagai barisan satu lambang."
+      },
+      {
+        "storyElement": "Kain baru yang mulai polos",
+        "texConcept": "Barisan kosong",
+        "formula": "\\mathrm{hSubst}(x, y, z, 0) = \\Lambda",
+        "explanation": "Sebelum lambang apa pun dibaca, hasil sementaranya barisan kosong."
+      },
+      {
+        "storyElement": "Aturan di papan tulis: cap seluruh motif atau salin tanda",
+        "texConcept": "Langkah rekursi hSubst",
+        "formula": "\\mathrm{hSubst}(x, y, z, i+1)",
+        "explanation": "Kemunculan bebas $z$ di posisi $i$ diganti dengan menyambung $y$; lambang lain ditambahkan dengan $\\mathrm{append}$."
+      },
+      {
+        "storyElement": "Bu Rofi'ah tak pernah menghapus batik",
+        "texConcept": "Hasil dibangun dari awal, formula lama tidak diubah",
+        "formula": "(x)_i \\text{ dibaca dari } x,\\ \\text{hasil ditulis ke } \\mathrm{hSubst}",
+        "explanation": "Keputusan setiap langkah diambil dari formula lama, sehingga lambang yang baru masuk tidak pernah diganti lagi."
+      },
+      {
+        "storyElement": "Motif yang diselipkan sebagai satu kotak terlipat",
+        "texConcept": "Salah memakai append untuk term",
+        "formula": "\\mathrm{append}(w, \\ulcorner t \\urcorner) \\neq w \\frown \\ulcorner t \\urcorner",
+        "explanation": "Term harus disambung lambang demi lambang; menambahkannya sebagai satu unsur menghasilkan bilangan yang bukan nomor Gödel formula."
+      },
+      {
+        "storyElement": "Si Tera berhenti di tanda terakhir",
+        "texConcept": "Subst dari hSubst sepanjang formula",
+        "formula": "\\mathrm{Subst}(x, y, z) = \\mathrm{hSubst}(x, y, z, \\mathrm{len}(x))",
+        "explanation": "Banyak langkah diketahui dari awal; tidak ada pencarian tanpa batas, jadi fungsinya rekursif primitif."
+      },
+      {
+        "storyElement": "Delapan tanda menjadi sebelas tanda",
+        "texConcept": "Contoh hitungan Subst",
+        "formula": "\\exists v_1\\, P^2_0(v_0, v_1)[f^1_0(c_0)/v_0]",
+        "explanation": "Satu kemunculan bebas diganti term empat lambang: $8 + 1 \\cdot 3 = 11$."
+      },
+      {
+        "storyElement": "Kenari di pagar kenari disalin apa adanya",
+        "texConcept": "Kemunculan terikat tidak diganti",
+        "formula": "(P^1_0(v_0) \\land \\forall v_0\\, P^1_0(v_0))[c_0/v_0]",
+        "explanation": "$\\mathrm{FreeOcc}$ menjawab tidak untuk kemunculan di dalam cakupan $\\forall v_0$, jadi $\\mathrm{hSubst}$ menyalinnya."
+      },
+      {
+        "storyElement": "Merpati yang jatuh ke dalam pagar merpati",
+        "texConcept": "Variabel yang tertangkap",
+        "formula": "\\exists v_1\\, P^2_0(v_0, v_1)[v_1/v_0] = \\exists v_1\\, P^2_0(v_1, v_1)",
+        "explanation": "Variabel dari term pengganti masuk ke cakupan kuantor bernama sama, dan makna formula berubah."
+      },
+      {
+        "storyElement": "Peti bertanda nama awak di palka kapal lain",
+        "texConcept": "Mengapa penangkapan merusak makna",
+        "formula": "\\exists y\\,(x < y) \\;\\leadsto\\; \\exists y\\,(y < y)",
+        "explanation": "Yang benar untuk setiap $x$ menjadi salah sesudah $y$ disisipkan ke tempat $x$."
+      },
+      {
+        "storyElement": "Pemeriksa kedua dan lampu merah di dahi Si Tera",
+        "texConcept": "Relasi FreeFor",
+        "formula": "\\mathrm{FreeFor}(x, y, z)",
+        "explanation": "Sebelum mengganti, periksa dari nomor saja apakah term bebas untuk variabel itu. Relasi ini rekursif primitif (latihan naskah)."
+      },
+      {
+        "storyElement": "Motif tanpa burung kosong boleh dicap di mana saja",
+        "texConcept": "Term tertutup, termasuk numeral",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\mathrm{num}(n), \\ulcorner u \\urcorner)",
+        "explanation": "Term tanpa variabel tak bisa tertangkap, jadi selalu bebas untuk variabel apa pun."
+      },
+      {
+        "storyElement": "Kain yang memuat nomor polanya sendiri",
+        "texConcept": "Pratinjau diagonalisasi",
+        "formula": "n \\mapsto \\mathrm{Subst}(n, \\mathrm{num}(n), \\ulcorner x \\urcorner)",
+        "explanation": "Pengayaan ke depan: menyisipkan numeral nomor Gödel sebuah formula ke dalam formula itu, bahan kalimat yang membicarakan dirinya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Umang dan Pagar Kepiting",
+    "subtitle": "Dongeng ceria tentang seekor umang-umang kecil yang diminta menyusun ulang deretan kerang di pantai Tanjung Bumi, seekor penyu tua yang memberi aturan, dan seekor kepiting yang berkata: yang di dalam kolamku, milikku.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Deretan di Pasir",
+        "text": "Di pantai Tanjung Bumi, saat air surut, Umang si umang-umang kecil suka berjalan-jalan dengan rumah kerangnya. Pagi itu ia menemukan deretan panjang di pasir: kerang, batu putih, kerang, batu putih, rumput laut, batu putih. Penyu Tua sedang berjemur di dekatnya. “Siapa yang menyusun ini?” tanya Umang. “Ombak semalam,” jawab Penyu Tua. “Maukah kau menyusun deretan baru di sebelahnya?”",
+        "image": "/images/substitusi-tersandi/fabel-1.webp",
+        "parentTip": "Ajak anak menyusun deretan benda kecil di meja, misalnya kancing dan tutup botol. Deretan seperti ini mirip formula: benda-benda kecil yang dibaca berurutan dari kiri."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Aturan Penyu Tua",
+        "text": "“Aturannya begini,” kata Penyu Tua. “Lihat deretan lama satu per satu dari kiri. Kalau kau melihat batu putih, taruh tiga benda di deretan baru: kerang kecil, rumput laut, kerang kecil. Kalau kau melihat yang lain, taruh benda yang sama.” Umang mengangguk. Ia mulai berjalan pelan, melihat satu benda, menaruh di deretan baru, lalu melangkah lagi.",
+        "image": "/images/substitusi-tersandi/fabel-2.webp",
+        "parentTip": "Main ganti-gantian: setiap kancing merah diganti tiga tutup botol, benda lain disalin. Perhatikan bahwa anak menyusun deretan baru, bukan mengubah deretan lama."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Kolam Kepiting",
+        "text": "Di tengah deretan lama ada kolam kecil berisi air laut, dan di dalamnya ada satu batu putih. Kepiting Merah duduk di pinggir kolam dengan capit terangkat. “Batu putih di dalam kolamku itu milikku,” katanya. “Jangan diganti!” Umang berhenti, berpikir, lalu menyalin kolam itu berikut batu putihnya apa adanya ke deretan baru. Kepiting Merah mengangguk puas.",
+        "image": "/images/substitusi-tersandi/fabel-3.webp",
+        "parentTip": "Tunjukkan bahwa satu benda yang sama bisa diperlakukan berbeda karena tempatnya. Batu di luar kolam boleh diganti; batu di dalam kolam sudah ada pemiliknya."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Kerang yang Diaku",
+        "text": "Besoknya Penyu Tua mengganti aturan: batu putih diganti kerang belang. Tapi ada batu putih yang terletak di dalam kolam kepiting lain, dan kepiting itu suka sekali kerang belang. Begitu Umang menaruh kerang belang di sana, Kepiting Belang langsung memeluknya. “Ini kerangku sekarang!” Umang terkejut. Kerang itu seharusnya untuk deretan Penyu Tua, bukan untuk Kepiting Belang.",
+        "image": "/images/substitusi-tersandi/fabel-4.webp",
+        "parentTip": "Tanyakan kepada anak: kenapa kerang belang jadi milik kepiting? Karena ditaruh di tempat yang dikuasai kepiting yang menyukai kerang belang. Sebelum menaruh, kita perlu memeriksa tempatnya."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Periksa Dulu, Baru Taruh",
+        "text": "Sejak itu, sebelum menaruh benda pengganti, Umang selalu bertanya dulu: apakah ada kepiting di dekat sini yang akan mengaku benda ini miliknya? Kalau ada, ia memanggil Penyu Tua untuk memilih benda lain, misalnya kerang polos yang tidak disukai kepiting mana pun. Deretan baru Umang memanjang rapi sampai ke ujung, tepat ketika deretan lama habis. Penyu Tua tersenyum. “Kau menyusun dengan sopan, Umang.”",
+        "image": "/images/substitusi-tersandi/fabel-5.webp",
+        "parentTip": "Ajarkan kebiasaan memeriksa sebelum mengganti. Benda yang tidak disukai siapa pun, seperti kerang polos, aman ditaruh di mana saja, sama seperti term tanpa variabel aman disisipkan di mana saja."
+      }
+    ],
+    "moral": "Ketika mengganti sesuatu, gantilah hanya yang memang boleh diganti, dan periksa dulu apakah pengganti itu akan diaku oleh pemilik tempat yang kau tuju."
+  },
+  "poem": {
+    "title": "Pantun Gentong Paseseh",
+    "subtitle": "Sepuluh bait berbentuk pantun pesisir, dengan sampiran dari kampung pembatik dan pelaut di Tanjung Bumi, tentang kain baru yang disalin dari kain lama, kenari bebas, pagar yang mengikat, dan merpati yang jatuh ke tempat yang salah.",
+    "image": "/images/substitusi-tersandi/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Angin timur meniup layar,",
+          "kapal berangkat ke Makassar;",
+          "pola lama dibaca sabar,",
+          "satu tanda, satu tapak dasar."
+        ]
+      },
+      {
+        "lines": [
+          "Gentong tanah di halaman,",
+          "kain direndam berbulan-bulan;",
+          "yang bebas boleh digantikan,",
+          "yang terikat jangan disentuhkan."
+        ]
+      },
+      {
+        "lines": [
+          "Canting menari di atas mori,",
+          "malam menetes dari wajan;",
+          "kain baru mulai sendiri,",
+          "kain lama tak pernah dihapuskan."
+        ]
+      },
+      {
+        "lines": [
+          "Perahu pulang membawa ikan,",
+          "ombak mengantar ke tepi senja;",
+          "motif ditempel berurutan,",
+          "bukan dibungkus satu saja."
+        ]
+      },
+      {
+        "lines": [
+          "Bulan sabit di langit sepi,",
+          "anak nelayan menjala teri;",
+          "kenari kosong menunggu diisi,",
+          "kenari berpagar bertuan sendiri."
+        ]
+      },
+      {
+        "lines": [
+          "Prima dua, prima tiga,",
+          "dipangkatkan nomor setiap tanda;",
+          "robot tak bermata tetap bekerja,",
+          "membagi bilangan, membaca makna."
+        ]
+      },
+      {
+        "lines": [
+          "Kain merah kain nila,",
+          "dijemur di tali bambu petung;",
+          "merpati jatuh ke pagar merpati,",
+          "ceritanya berubah, maknanya limbung."
+        ]
+      },
+      {
+        "lines": [
+          "Peti dimuat ke palka perahu,",
+          "nama awaknya kebetulan sama;",
+          "sebelum mengganti periksa dahulu,",
+          "jangan burungmu diaku tetangga."
+        ]
+      },
+      {
+        "lines": [
+          "Bintang penunjuk di ujung tiang,",
+          "pelaut membaca arah di awan;",
+          "motif tanpa burung boleh dipasang,",
+          "di pagar mana pun ia tak tertawan."
+        ]
+      },
+      {
+        "lines": [
+          "Kartu kecil di dalam dompet,",
+          "angka panjang di kedua sisi;",
+          "kain bisa dihitung tanpa dilihat,",
+          "tanda demi tanda, sampai berhenti."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini memakai bentuk pantun: empat larik sebait, dua larik pertama sampiran dan dua larik terakhir isi, dengan rima yang diusahakan bersilang. Pantun hidup di banyak kampung pesisir Nusantara, termasuk di Madura, dalam percakapan, lagu, dan acara keluarga. Sampiran di sini dipungut dari Tanjung Bumi: angin timur, gentong rendaman, canting dan malam, perahu dan dermaga, tali jemuran bambu, palka kapal kargo, bintang penunjuk arah. Rima tidak selalu sempurna, seperti pantun lisan yang lebih mementingkan bunyi yang enak diucapkan. Isinya menelusuri bagian ini dari pembacaan lambang demi lambang, kemunculan bebas dan terikat, cara menyambung term, sampai variabel yang tertangkap dan term tertutup yang selalu aman."
+  },
+  "verse": {
+    "surahTitle": "Yang Tahu Tempatnya",
+    "subtitle": "Sembilan ayat alegoris tentang kain baru yang disalin dari kain lama, tempat yang menunggu dan tempat yang sudah dimiliki, dan pengganti yang harus tahu ke mana ia dibawa.",
+    "invocation": "Dengan kesabaran pembatik yang menunggu warna mengendap di gentong berbulan-bulan, dan ketelitian pelaut yang menghitung setiap peti sebelum membongkar muatan.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah pola yang ditulis sebagai deretan tanda. Setiap tanda punya nomor, dan deretan itu punya satu bilangan yang memuat semuanya.",
+        "gloss": "Formula adalah barisan lambang, dan $\\ulcorner \\varphi \\urcorner = \\langle \\mathrm{c}_{s_0}, \\dots, \\mathrm{c}_{s_{n-1}} \\rangle$."
+      },
+      {
+        "number": 2,
+        "text": "Ada tempat yang menunggu diisi, dan ada tempat yang sudah dimiliki pagarnya. Rupanya sama; nasibnya berbeda.",
+        "gloss": "Kemunculan bebas dan terikat dari variabel yang sama, seperti $v_0$ di $(P^1_0(v_0) \\land \\forall v_0\\, P^1_0(v_0))$."
+      },
+      {
+        "number": 3,
+        "text": "Yang bijak tidak menghapus kain lama. Ia mengambil kain baru dan menyalin, sambil mengubah hanya yang perlu diubah.",
+        "gloss": "$\\mathrm{hSubst}(x, y, z, 0) = \\Lambda$: hasil dibangun dari barisan kosong, formula lama hanya dibaca."
+      },
+      {
+        "number": 4,
+        "text": "Di tempat yang menunggu, ia menaruh seluruh pengganti, tanda demi tanda. Di tempat lain, ia menyalin satu tanda saja.",
+        "gloss": "Kasus $\\mathrm{FreeOcc}$: sambung $y$ dengan $\\frown$. Kasus lain: $\\mathrm{append}$ lambang $(x)_i$."
+      },
+      {
+        "number": 5,
+        "text": "Ia tahu kapan berhenti, sebab ia menghitung panjang jalan sebelum berangkat.",
+        "gloss": "$\\mathrm{Subst}(x, y, z) = \\mathrm{hSubst}(x, y, z, \\mathrm{len}(x))$; rekursif primitif, tanpa pencarian tanpa batas."
+      },
+      {
+        "number": 6,
+        "text": "Yang tidak bermata pun bisa bekerja dengan benar, asal setiap geraknya dapat dihitung.",
+        "gloss": "$\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner$, dikerjakan pada nomor saja."
+      },
+      {
+        "number": 7,
+        "text": "Tetapi pengganti yang membawa nama bisa diaku oleh pagar yang bernama sama, dan cerita berubah tanpa ada yang berniat mengubahnya.",
+        "gloss": "Penangkapan variabel: $\\exists v_1\\, P^2_0(v_0, v_1)[v_1/v_0] = \\exists v_1\\, P^2_0(v_1, v_1)$."
+      },
+      {
+        "number": 8,
+        "text": "Maka periksalah dahulu sebelum menaruh. Pemeriksaan itu pun dapat dihitung, sebab segala yang dicari ada di dalam kain dan di dalam pengganti.",
+        "gloss": "$\\mathrm{FreeFor}(x, y, z)$ rekursif primitif; semua pencariannya dibatasi oleh $\\mathrm{len}(x)$ dan $\\mathrm{len}(y)$."
+      },
+      {
+        "number": 9,
+        "text": "Dan pengganti yang tidak membawa nama tidak akan diaku siapa pun. Ia boleh ditaruh di mana saja, bahkan nomor pola itu sendiri.",
+        "gloss": "Term tertutup, seperti numeral $\\overline{n}$, selalu bebas untuk variabel apa pun; $\\mathrm{Subst}(n, \\mathrm{num}(n), \\ulcorner x \\urcorner)$ bahan diagonalisasi."
+      }
+    ],
+    "closingReflection": "Mengganti terasa seperti pekerjaan mata: kita melihat sebuah tempat, mengenalinya, lalu menaruh sesuatu di sana. Bagian ini memperlihatkan bahwa pekerjaan itu dapat dilepaskan dari mata sama sekali dan diserahkan kepada hitungan yang sabar, satu tanda demi satu tanda, dengan jumlah langkah yang sudah diketahui sejak awal. Yang tersisa bagi kebijaksanaan hanyalah satu pertanyaan sebelum menaruh: akankah pengganti ini diaku oleh pemilik tempat itu? Pertanyaan itu pun ternyata dapat dihitung. Dan di ujungnya ada janji yang ganjil: sebuah pola yang memuat nomornya sendiri, tanpa kekacauan, asal pengganti itu tahu tempatnya."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Mengganti Tanpa Melihat?",
+    "setting": "Di beranda rumah Bu Rofi'ah di Desa Paseseh, Tanjung Bumi, pada malam sesudah Si Tera menyalakan lampu merahnya untuk pertama kali. Gentong-gentong berjajar dalam gelap di halaman belakang, papan tulis kecil masih bersandar di gentong paling besar, dan dari arah pantai terdengar perahu nelayan yang berangkat melaut.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, mari mulai dari yang sudah kita kenal. Apa arti $\\varphi[t/u]$?",
+        "choices": [
+          {
+            "label": "Hasil mengganti semua kemunculan bebas variabel $u$ di formula $\\varphi$ dengan term $t$.",
+            "nextId": "t2",
+            "insight": "Tepat. Hanya kemunculan bebas; yang terikat oleh $\\forall u$ atau $\\exists u$ dibiarkan, seperti kenari di dalam pagar kenari."
+          },
+          {
+            "label": "Hasil mengganti semua kemunculan $u$ di $\\varphi$ dengan $t$, di mana pun letaknya.",
+            "nextId": "t2",
+            "insight": "Hampir, tetapi kemunculan terikat tidak diganti. Di $\\forall v_0\\, P^1_0(v_0)$, mengganti $v_0$ yang terikat akan mengubah apa yang dikatakan kuantor itu."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Kini bayangkan kita tidak boleh melihat formula itu. Kita hanya diberi tiga bilangan: $\\ulcorner \\varphi \\urcorner$, $\\ulcorner t \\urcorner$, dan $\\ulcorner u \\urcorner$. Apa yang ingin kita peroleh?",
+        "choices": [
+          {
+            "label": "Bilangan $\\ulcorner \\varphi[t/u] \\urcorner$, dihitung dari ketiga bilangan itu dengan fungsi rekursif primitif $\\mathrm{Subst}$.",
+            "nextId": "t3",
+            "insight": "Benar. Itulah proposisi naskah: $\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner$, dengan $\\mathrm{Subst}$ rekursif primitif."
+          },
+          {
+            "label": "Formula $\\varphi[t/u]$ itu sendiri, ditulis dalam lambang.",
+            "nextId": "t3",
+            "insight": "Kita ingin tetap di dunia bilangan. Hasilnya adalah nomor Gödel $\\varphi[t/u]$, yang nanti bisa dibaca balik menjadi lambang bila perlu."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Dari $\\ulcorner \\varphi \\urcorner$ saja, apa yang bisa kita ketahui tentang lambang-lambang $\\varphi$?",
+        "choices": [
+          {
+            "label": "Panjangnya, $\\mathrm{len}(\\ulcorner \\varphi \\urcorner)$, dan kode lambang ke-$i$, $(\\ulcorner \\varphi \\urcorner)_i$, keduanya rekursif primitif.",
+            "nextId": "t4",
+            "insight": "Ya. Dan dari bagian sebelumnya, juga apakah lambang ke-$i$ itu kemunculan bebas sebuah variabel: $\\mathrm{FreeOcc}(x, z, i)$."
+          },
+          {
+            "label": "Tidak ada; bilangannya terlalu besar untuk diuraikan.",
+            "nextId": "t4",
+            "insight": "Besar bukan berarti tak teruraikan. Membagi berulang-ulang dengan bilangan prima ke-$i$ memberi pangkatnya, dan pangkat dikurangi satu adalah kode lambang ke-$i$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bila kita membangun hasilnya lambang demi lambang dari kiri, berapa pilihan yang ada di setiap posisi $i$?",
+        "choices": [
+          {
+            "label": "Dua: bila lambang ke-$i$ kemunculan bebas $u$, tulis seluruh $t$; bila tidak, salin lambang ke-$i$.",
+            "nextId": "t5",
+            "insight": "Tepat, dan $\\mathrm{FreeOcc}(x, z, i)$ memutuskan pilihannya. Itulah fungsi langkah dalam definisi $\\mathrm{hSubst}$."
+          },
+          {
+            "label": "Tiga: salin, ganti, atau hapus.",
+            "nextId": "t5",
+            "insight": "Substitusi tidak pernah menghapus lambang tanpa pengganti. Kemunculan bebas $u$ diganti seluruh $t$; lambang lain disalin. Hanya dua kasus."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Naskah menulis $\\mathrm{hSubst}(x, y, z, 0) = \\Lambda$. Mengapa mulai dari barisan kosong, bukan dari $x$?",
+        "choices": [
+          {
+            "label": "Karena hasilnya disusun sebagai kain baru; formula lama hanya dibaca, tidak diubah.",
+            "nextId": "t6",
+            "insight": "Benar. Dengan begitu lambang yang sudah masuk dari $t$ tidak pernah diperiksa ulang, sehingga penggantian tidak berulang."
+          },
+          {
+            "label": "Karena $x$ belum tentu nomor Gödel formula.",
+            "nextId": "t6",
+            "insight": "Itu soal lain; $\\mathrm{Subst}$ memang total dan tetap memberi nilai untuk $x$ sembarang. Alasan memulai dari $\\Lambda$ adalah membangun hasil baru sambil membaca $x$ yang tetap."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Pada kasus kemunculan bebas, naskah menulis $\\mathrm{hSubst}(x, y, z, i) \\frown y$. Pada kasus lain, $\\mathrm{append}(\\mathrm{hSubst}(x, y, z, i), (x)_i)$. Mengapa alatnya berbeda?",
+        "choices": [
+          {
+            "label": "Karena $y = \\ulcorner t \\urcorner$ adalah barisan kode lambang, sedangkan $(x)_i$ satu kode lambang.",
+            "nextId": "t7",
+            "insight": "Tepat. Menyambung memasukkan semua lambang $t$; menambah memasukkan satu lambang. Bila $y$ di-$\\mathrm{append}$, hasilnya bukan nomor Gödel formula."
+          },
+          {
+            "label": "Tidak ada alasan penting; keduanya sama saja.",
+            "nextId": "t7",
+            "insight": "Tidak sama. $\\mathrm{append}(w, \\ulcorner t \\urcorner)$ menaruh sandi barisan sebagai satu unsur, seperti motif yang diselipkan sebagai satu kotak terlipat. Yang benar adalah $w \\frown \\ulcorner t \\urcorner$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Bagaimana kita tahu $\\mathrm{hSubst}$, dan karena itu $\\mathrm{Subst}$, rekursif primitif?",
+        "choices": [
+          {
+            "label": "$\\mathrm{hSubst}$ didefinisikan dengan rekursi primitif dari fungsi langkah per kasus yang memakai $\\frown$, $\\mathrm{append}$, $(x)_i$, dan syarat $\\mathrm{FreeOcc}$; lalu $\\mathrm{Subst}$ adalah komposisinya dengan $\\mathrm{len}$.",
+            "nextId": "t8",
+            "insight": "Benar. Semua bahan sudah rekursif primitif, dan skema rekursi primitif, definisi per kasus, dan komposisi mempertahankan sifat itu."
+          },
+          {
+            "label": "Karena kita bisa menjalankannya di komputer dan ia selalu berhenti.",
+            "nextId": "t8",
+            "insight": "Selalu berhenti saja belum cukup untuk rekursif primitif. Yang diperlukan adalah cara pembentukannya: rekursi primitif, definisi per kasus, dan komposisi dari fungsi rekursif primitif."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Ambil $\\varphi \\equiv (P^1_0(v_0) \\land \\forall v_0\\, P^1_0(v_0))$ dan ganti $v_0$ dengan $c_0$. Berapa kali $\\mathrm{hSubst}$ menyambung $\\ulcorner c_0 \\urcorner$?",
+        "choices": [
+          {
+            "label": "Sekali, di posisi $3$; posisi $7$ adalah bagian kuantor dan posisi $10$ terikat.",
+            "nextId": "t9",
+            "insight": "Tepat. Hasilnya $(P^1_0(c_0) \\land \\forall v_0\\, P^1_0(v_0))$."
+          },
+          {
+            "label": "Tiga kali, karena $v_0$ muncul tiga kali.",
+            "nextId": "t9",
+            "insight": "$\\mathrm{FreeOcc}$ hanya menjawab ya di posisi $3$. Di posisi $7$, $v_0$ adalah bagian dari $\\forall v_0$; di posisi $10$, ia berada dalam cakupannya. Jadi hanya sekali."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Sekarang ambil $\\varphi \\equiv \\exists v_1\\, P^2_0(v_0, v_1)$ dan $t \\equiv v_1$. Apa yang dihasilkan $\\mathrm{Subst}$?",
+        "choices": [
+          {
+            "label": "Nomor Gödel $\\exists v_1\\, P^2_0(v_1, v_1)$: $v_1$ dari $t$ tertangkap oleh $\\exists v_1$.",
+            "nextId": "t10",
+            "insight": "Benar. $\\mathrm{Subst}$ mengganti dengan buta. Bila $P^2_0$ dibaca sebagai $<$, formula yang benar untuk setiap $x$ berubah menjadi $\\exists y\\,(y < y)$, yang salah."
+          },
+          {
+            "label": "$\\mathrm{Subst}$ menolak dan tidak memberi nilai.",
+            "nextId": "t10",
+            "insight": "$\\mathrm{Subst}$ fungsi total; ia selalu memberi nilai. Ia tidak memeriksa apakah $t$ bebas untuk $u$. Pemeriksaan itu tugas relasi lain."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Relasi apa yang kita perlukan, dan apa kata naskah tentangnya?",
+        "choices": [
+          {
+            "label": "$\\mathrm{FreeFor}(x, y, z)$: term bernomor $y$ bebas untuk variabel bernomor $z$ di formula bernomor $x$. Naskah menyatakannya rekursif primitif dan menjadikan buktinya latihan.",
+            "nextId": "t11",
+            "insight": "Tepat. Pemeriksa kedua Si Tera: sebelum mengecap, periksa dulu."
+          },
+          {
+            "label": "$\\mathrm{FreeOcc}$ sudah cukup.",
+            "nextId": "t11",
+            "insight": "$\\mathrm{FreeOcc}$ menunjuk tempat $u$ yang bebas, tetapi tidak bertanya apakah variabel dari $t$ akan tertangkap di sana. Untuk itu perlu $\\mathrm{FreeFor}$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Mengapa kita boleh berharap $\\mathrm{FreeFor}$ rekursif primitif, padahal ia berbicara tentang cakupan kuantor?",
+        "choices": [
+          {
+            "label": "Karena semua yang dicari ada di dalam $x$ dan $y$: posisi kuantor, variabelnya, variabel di $t$, dan potongan formula yang menjadi cakupan; semuanya bisa dicari dengan kuantor terbatas.",
+            "nextId": "t12",
+            "insight": "Benar. Misalnya: untuk setiap $i < \\mathrm{len}(x)$, bila $\\mathrm{FreeOcc}(x, z, i)$, maka tak ada $k < i$ berisi $\\forall$ atau $\\exists$ dengan variabel dari $y$ yang cakupannya menjangkau $i$."
+          },
+          {
+            "label": "Karena setiap relasi tentang formula pasti rekursif primitif.",
+            "nextId": "t12",
+            "insight": "Tidak setiap relasi. Keterbuktian, misalnya, bukan relasi yang bisa diputuskan dengan pencarian terbatas. $\\mathrm{FreeFor}$ rekursif primitif karena pencariannya terbatas oleh panjang $x$ dan $y$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Term apa yang tidak pernah bisa tertangkap?",
+        "choices": [
+          {
+            "label": "Term tertutup, seperti numeral $\\overline{n}$, karena tidak memuat variabel sama sekali.",
+            "nextId": "t13",
+            "insight": "Tepat. Maka $\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\mathrm{num}(n), \\ulcorner u \\urcorner) = \\ulcorner \\varphi[\\overline{n}/u] \\urcorner$ selalu sah, dan rekursif primitif dalam $n$."
+          },
+          {
+            "label": "Variabel yang namanya sama dengan $u$.",
+            "nextId": "t13",
+            "insight": "$\\varphi[u/u]$ memang tidak mengubah apa pun, tetapi variabel tetap variabel. Term yang tak pernah tertangkap adalah term tanpa variabel: term tertutup, termasuk numeral."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Mari kita simpulkan. Substitusi, yang tampak seperti pekerjaan mata, dapat dikerjakan pada nomor Gödel saja: $\\mathrm{hSubst}$ membangun hasil dari barisan kosong, lambang demi lambang, menyambung $\\ulcorner t \\urcorner$ di setiap kemunculan bebas $u$ dan menyalin lambang lain, dan $\\mathrm{Subst}(x, y, z) = \\mathrm{hSubst}(x, y, z, \\mathrm{len}(x))$ rekursif primitif. $\\mathrm{Subst}$ mengganti dengan buta, jadi keamanannya diuji oleh relasi terpisah, $\\mathrm{FreeFor}$, yang juga rekursif primitif. Term tertutup selalu aman, dan menyisipkan numeral bilangan Gödel sebuah formula ke dalam formula itu sendiri akan menjadi langkah pertama menuju kalimat yang membicarakan dirinya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Nurul · Si Tera",
+    "authorHandle": "@nurul_sicap",
+    "authorBio": "Siswi SMK jurusan perangkat lunak di Bangkalan, cucu pembatik gentongan di Tanjung Bumi. Merakit robot cap dari bambu dan kuningan yang tidak bisa melihat kain. Belajar bahwa mengganti pun bisa dihitung.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Nenekku menerima pesanan batik: ganti setiap kenari kosong di pola lama dengan motif perahu, KECUALI kenari di dalam pagar kenari. Robotku tidak punya mata. Bisakah ia mengerjakannya hanya dengan bilangan? Ternyata ini proposisi di buku logika. Utas tentang substitusi tersandi.",
+        "likes": "1,8 rb",
+        "reposts": "402"
+      },
+      {
+        "index": 2,
+        "text": "1/ Ingat dulu: φ[t/u] = ganti semua kemunculan BEBAS variabel u di formula φ dengan term t. Kemunculan yang terikat ∀u atau ∃u dibiarkan. Proposisinya: ada fungsi rekursif primitif Subst dengan Subst(⌜φ⌝, ⌜t⌝, ⌜u⌝) = ⌜φ[t/u]⌝.",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner",
+        "likes": "1,1 rb",
+        "reposts": "251",
+        "reply": {
+          "handle": "@sahrul_palka",
+          "displayName": "Sahrul",
+          "time": "4 jam lalu",
+          "text": "Robotmu tetap tidak bisa lihat kenari kan? Jadi bagaimana??",
+          "nestedReply": {
+            "handle": "@nurul_sicap",
+            "displayName": "Nurul · Si Tera",
+            "time": "4 jam lalu",
+            "text": "Tidak perlu lihat, Paman. Cukup membagi dengan bilangan prima. Lanjut di 2/."
+          }
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Dari nomor Gödel x sebuah formula, kita bisa menghitung panjangnya len(x), kode lambang ke-i (x)ᵢ, dan apakah lambang ke-i itu kemunculan bebas variabel bernomor z: FreeOcc(x, z, i). Semua rekursif primitif, dari bagian-bagian sebelumnya.",
+        "formula": "\\mathrm{len}(x),\\quad (x)_i,\\quad \\mathrm{FreeOcc}(x, z, i)",
+        "likes": "842",
+        "reposts": "177"
+      },
+      {
+        "index": 4,
+        "text": "3/ Triknya: bangun hasil dari barisan KOSONG, lambang demi lambang. Kalau lambang ke-i kemunculan bebas u, sambung seluruh t. Kalau tidak, salin lambang itu. Namanya hSubst.",
+        "formula": "\\mathrm{hSubst}(x, y, z, i+1) = \\begin{cases} \\mathrm{hSubst}(x, y, z, i) \\frown y & \\mathrm{FreeOcc}(x, z, i) \\\\ \\mathrm{append}(\\mathrm{hSubst}(x, y, z, i), (x)_i) & \\text{lainnya} \\end{cases}",
+        "likes": "1,4 rb",
+        "reposts": "330"
+      },
+      {
+        "index": 5,
+        "text": "4/ Kesalahan pertamaku: motif kutempel sebagai SATU kotak, bukan tanda demi tanda. ⌜t⌝ itu barisan, jadi harus disambung (⌢). Yang ditambah satu-satu (append) cuma lambang yang disalin. Lalu Subst(x, y, z) = hSubst(x, y, z, len(x)). Berhenti tepat di lambang terakhir.",
+        "formula": "\\mathrm{Subst}(x, y, z) = \\mathrm{hSubst}(x, y, z, \\mathrm{len}(x))",
+        "likes": "963",
+        "reposts": "214",
+        "reply": {
+          "handle": "@guru_rpl_bkl",
+          "displayName": "Bu Guru RPL",
+          "time": "3 jam lalu",
+          "text": "Dan karena banyak langkahnya diketahui dari awal, fungsinya rekursif primitif. Bagus, Nurul."
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Contoh: ∃v₁ P(v₀, v₁), ganti v₀ dengan f(c₀). Delapan lambang, delapan langkah. Langkah 5 menyambung empat lambang term. Hasil: sebelas lambang. Kalau dihitung, pangkat 11¹³ di nomor lama diganti empat pangkat baru, dan sisanya bergeser ke prima yang lebih besar.",
+        "formula": "\\exists v_1\\, P^2_0(v_0, v_1)[f^1_0(c_0)/v_0] = \\exists v_1\\, P^2_0(f^1_0(c_0), v_1)",
+        "likes": "721",
+        "reposts": "143"
+      },
+      {
+        "index": 7,
+        "text": "6/ Lalu kejadian merpati. Kalau t = v₁ dan kita ganti v₀ di ∃v₁ P(v₀, v₁), hasilnya ∃v₁ P(v₁, v₁): v₁ TERTANGKAP. Baca P sebagai <: 'ada y lebih besar dari x' jadi 'ada y lebih besar dari dirinya'. Subst tetap mengerjakannya, dengan buta. Perlu pemeriksa kedua: FreeFor(x, y, z), juga rekursif primitif (latihan di naskah).",
+        "formula": "\\mathrm{FreeFor}(\\ulcorner \\exists v_1\\, P^2_0(v_0, v_1) \\urcorner, \\ulcorner v_1 \\urcorner, \\ulcorner v_0 \\urcorner) \\text{ salah}",
+        "likes": "1,2 rb",
+        "reposts": "288",
+        "reply": {
+          "handle": "@sahrul_palka",
+          "displayName": "Sahrul",
+          "time": "2 jam lalu",
+          "text": "Seperti peti bertanda nama awak yang dimuat ke kapal lain yang awaknya bernama sama. Diaku orang."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Penutup: term tanpa variabel (term tertutup), misalnya numeral, TIDAK PERNAH tertangkap. Jadi Subst(⌜φ⌝, num(n), ⌜u⌝) selalu sah. Kata guruku, nanti menyisipkan numeral nomor sebuah formula ke formula itu sendiri jadi jalan menuju kalimat yang membicarakan dirinya. Kain yang memuat nomornya sendiri. Nenek bilang boleh saja, asal tahu tempatnya. Selesai.",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\mathrm{num}(n), \\ulcorner u \\urcorner) = \\ulcorner \\varphi[\\overline{n}/u] \\urcorner",
+        "likes": "2,0 rb",
+        "reposts": "517"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari beranda seorang pembatik di Tanjung Bumi.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Jangan menghapus kain lama; salin ke kain baru dan ubah sambil jalan.",
+        "resonance": "$\\mathrm{hSubst}(x, y, z, 0) = \\Lambda$: hasil dibangun dari kosong, formula lama hanya dibaca."
+      },
+      {
+        "number": "02",
+        "text": "Rupa yang sama bisa punya nasib berbeda, karena tempatnya.",
+        "resonance": "Kemunculan bebas diganti, kemunculan terikat disalin: $(P^1_0(v_0) \\land \\forall v_0\\, P^1_0(v_0))[c_0/v_0]$."
+      },
+      {
+        "number": "03",
+        "text": "Pengganti ditempel helai demi helai, bukan diselipkan sebagai bungkusan.",
+        "resonance": "Term disambung dengan $\\frown$; lambang disalin dengan $\\mathrm{append}$."
+      },
+      {
+        "number": "04",
+        "text": "Siapa menghitung panjang jalan sebelum berangkat, tak pernah tersesat.",
+        "resonance": "$\\mathrm{Subst}(x, y, z) = \\mathrm{hSubst}(x, y, z, \\mathrm{len}(x))$: banyak langkah diketahui, fungsinya rekursif primitif."
+      },
+      {
+        "number": "05",
+        "text": "Mata bukan syarat untuk mengganti dengan benar; hitungan yang sabar sudah cukup.",
+        "resonance": "$\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner$."
+      },
+      {
+        "number": "06",
+        "text": "Yang mengganti dengan patuh belum tentu mengganti dengan aman.",
+        "resonance": "$\\mathrm{Subst}$ tidak memeriksa penangkapan: $\\exists v_1\\, P^2_0(v_0, v_1)[v_1/v_0] = \\exists v_1\\, P^2_0(v_1, v_1)$."
+      },
+      {
+        "number": "07",
+        "text": "Sebelum menaruh, tanyakan siapa pemilik tempat itu.",
+        "resonance": "$\\mathrm{FreeFor}(x, y, z)$, rekursif primitif, menguji apakah term $y$ bebas untuk variabel $z$ di $x$."
+      },
+      {
+        "number": "08",
+        "text": "Pengganti yang tak membawa nama tak akan diaku siapa pun.",
+        "resonance": "Term tertutup, seperti numeral $\\overline{n}$, selalu bebas untuk variabel apa pun."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Lampu Merah Menjelang Subuh",
+    "subtitle": "Catatan batin Nurul, siswi SMK yang merakit robot cap untuk neneknya di Tanjung Bumi, dari kain contoh yang salah sampai lampu kecil yang menyala sebelum azan",
+    "paragraphs": [
+      "Merpati itu jatuh ke pagar merpati, Nenek menunjuknya dengan ujung canting, tidak marah, hanya menunjuk, dan aku langsung tahu, seperti tahu ada yang salah dengan kode sebelum pesan galatnya muncul, padahal Si Tera tidak salah, Si Tera patuh, ia mengganti setiap kenari bebas, persis yang kuminta, kenari bebas, bebas dari pagar kenari, tapi bukan bebas dari pagar merpati, dan pagar merpati itu tidak peduli kenari, ia peduli merpati, dan merpati yang kami bawa dari Surabaya masuk ke dalamnya seperti tamu yang salah rumah lalu dipeluk tuan rumah yang tidak dikenalnya, Paman bilang peti di palka, aku bilang variabel tertangkap, Nenek bilang burung orang, kami bertiga bicara hal yang sama dengan tiga bahasa.",
+      "Jadi harus ada pemeriksa kedua, tulis di halaman belakang buku pola, jangan di papan karena besok papannya dipakai Nenek mencatat warna, untuk setiap kenari bebas cari ke kiri, ke kiri saja karena pagar selalu dibuka di kiri, cari tanda pagar, baca burungnya, apakah burung itu ada di motif pesanan, kalau ada, apakah lingkarannya sampai ke kenari ini, bagaimana tahu sampai atau tidak, potong kain dari pagar itu sampai suatu titik dan tanya apakah potongan itu pola utuh, kalau pola utuh dan kenari di dalamnya, berarti tertangkap, semua pencarian berhenti di ujung kain, tidak ada yang tanpa ujung, ini penting, Bu Guru selalu bilang, kalau batasnya jelas, fungsinya rekursif primitif, kalau batasnya jelas kau boleh tidur.",
+      "Lampu merahnya menyala, kecil sekali, seperti mata kucing di bawah gentong, dan aku hampir berteriak tapi Nenek sedang wudu di belakang, jadi aku hanya memandangi lampu itu dan lengan Si Tera yang berhenti di udara, tidak turun, menunggu, robot yang tidak bisa melihat tapi tahu kapan tidak boleh menaruh sesuatu, Nenek keluar bermukena dan tersenyum dan bilang robotmu belajar sopan santun, dan aku berpikir, sopan santun itu ternyata bisa dihitung, sebanyak panjang kain kali panjang motif, tidak lebih, lalu azan subuh dari langgar dekat pantai, perahu-perahu sudah berangkat, angin timur, dan di kepalaku masih ada satu pertanyaan yang belum mau pergi: bagaimana kalau motifnya adalah nomor kain itu sendiri."
+    ]
+  },
+  "song": {
+    "title": "Tahu Tempatnya",
+    "artist": "Saronen Pesisir Paseseh",
+    "album": "Almanak Aritmetisasi Sintaks · Lagu Kelima",
+    "tempo": "120 BPM · Irama saronen",
+    "keySignature": "D Minor",
+    "coverImage": "/images/substitusi-tersandi/lagu-cover.webp",
+    "gradientFrom": "#B43A29",
+    "gradientTo": "#1F5C6E",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Angin timur datang membawa pesanan,",
+          "kenari kosong diganti perahu dan lautan;",
+          "robot tak bermata menunggu di beranda,",
+          "hanya bilangan yang ia punya."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Mulai dari kain yang masih polos,",
+          "baca yang lama, jangan diterobos;",
+          "kenari bebas, cap seluruh motifnya,",
+          "tanda yang lain disalin saja."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tahu tempatnya, tahu tempatnya,",
+          "yang bebas diganti, yang terikat dijaga;",
+          "satu tanda, satu langkah, sampai ujung kain,",
+          "bilangan masuk, bilangan keluar, tak ada yang lain."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Merpati jatuh ke pagar merpati,",
+          "cerita berubah tanpa disadari;",
+          "Nenek menunjuk dengan ujung canting,",
+          "pengganti pun harus tahu yang penting."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lampu kecil menyala menjelang subuh,",
+          "lengan berhenti, tak jadi menyentuh;",
+          "motif tanpa burung boleh ke mana saja,",
+          "tak ada pagar yang akan mengakunya."
+        ]
+      },
+      {
+        "label": "Reff Penutup",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tahu tempatnya, tahu tempatnya,",
+          "gentong menyimpan warna berbulan lamanya;",
+          "kain yang dihitung, kain yang dijaga,",
+          "suatu hari memuat nomornya sendiri juga."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan dengan saronen, ansambel musik tiup dan tabuh khas Madura yang dipimpin oleh saronen, alat tiup berlidah ganda dengan bunyi melengking, diiringi gendang, kenong, dan gong kecil. Saronen biasa terdengar di arak-arakan dan perayaan di Madura. Pola melodinya yang berulang dan berhias cocok dengan isi lagu: satu frasa induk yang disalin bar demi bar, sementara di tempat-tempat tertentu frasa itu diganti hiasan yang lebih panjang. Reff dimainkan serempak dan tegas; Bridge melambat, hanya saronen yang bermain pelan seperti lengan robot yang berhenti di udara, lalu seluruh ansambel kembali di Reff Penutup."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Beranda Pembatik di Paseseh",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari pantai Tanjung Bumi ke beranda rumah seorang pembatik, membuka sebuah buku pola, menyaksikan sebuah robot tanpa mata menyalin kain lama menjadi kain baru, dan berhenti di depan sebuah pagar. Bernapaslah pelan, dan ikuti setiap langkah tanpa terburu-buru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Pantai Saat Air Surut",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan di pantai Tanjung Bumi pada pagi hari, saat air surut. Perahu-perahu nelayan bersandar miring di pasir basah. Angin timur meniup pelan, membawa bau garam dan bau malam yang dipanaskan dari rumah-rumah di belakang pantai. Di kejauhan, kain-kain merah dan nila berkibar di tali jemuran.",
+        "sensoryCue": "Rasakan pasir basah yang dingin di telapak kaki dan angin yang asin di pipimu.",
+        "image": "/images/substitusi-tersandi/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bisakah $\\varphi[t/u]$ dihitung dari nomor Gödel $\\varphi$, $t$, dan $u$ saja?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Buku Pola di Beranda",
+        "durationSeconds": 35,
+        "prompt": "Kau sampai di beranda sebuah rumah. Di meja kayu panjang terbuka buku tulis bergaris yang sampulnya sudah lunak. Di halamannya, pola batik tidak digambar utuh, melainkan ditulis sebagai deretan tanda kecil dari kiri ke kanan: sulur, pagar, garis luar burung yang kosong, perahu, ombak. Setiap tanda, kau perhatikan, punya angka kecil di bawahnya.",
+        "sensoryCue": "Dengar gemerisik kertas tipis saat halaman dibalik, dan cium bau malam yang hangat.",
+        "image": "/images/substitusi-tersandi/section-gentong.webp",
+        "conceptAnchor": "Formula adalah barisan lambang, setiap lambang punya kode $\\mathrm{c}_s$, dan barisan itu punya bilangan Gödel $\\ulcorner \\varphi \\urcorner$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Lengan yang Melangkah",
+        "durationSeconds": 40,
+        "prompt": "Di sebelah buku, sebuah robot dari bambu dan kuningan mulai bergerak. Di kirinya kain lama, di kanannya mori polos. Lengannya bergerak pelan dari ujung kiri kain lama: satu tanda dibaca, satu tanda disalin ke mori. Lalu ia sampai di sebuah kenari kosong, dan lengannya mengecap seluruh motif perahu di atas ombak, tanda demi tanda, sebelum melangkah lagi.",
+        "sensoryCue": "Dengar ketukan cap tembaga di atas mori: tuk, tuk, tuk, tetap dan sabar.",
+        "image": "/images/substitusi-tersandi/section-cap.webp",
+        "conceptAnchor": "$\\mathrm{hSubst}$: mulai dari $\\Lambda$; kemunculan bebas, sambung $\\ulcorner t \\urcorner$; lainnya, $\\mathrm{append}$ lambang $(x)_i$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Berhenti di Depan Pagar",
+        "durationSeconds": 40,
+        "prompt": "Lengan itu sampai di sebuah pagar berbentuk lingkaran sulur. Di dalam pagar ada seekor kenari. Lengan berhenti sebentar, di udara, lalu menyalin pagar dan kenari di dalamnya apa adanya. Kau merasakan sesuatu yang tenang: robot itu tidak melihat, tetapi ia tahu kenari itu sudah ada pemiliknya.",
+        "sensoryCue": "Tarik napas panjang saat lengan berhenti, dan hembuskan pelan saat ia bergerak lagi.",
+        "image": "/images/substitusi-tersandi/section-pagar.webp",
+        "conceptAnchor": "$\\mathrm{FreeOcc}(x, z, i)$ menjawab tidak untuk kemunculan terikat; ia disalin. Pemeriksaan $\\mathrm{FreeFor}$ mencegah variabel dari $t$ tertangkap."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Gentong dalam Gelap",
+        "durationSeconds": 35,
+        "prompt": "Hari menjadi malam. Kain baru sudah selesai, tepat ketika tanda terakhir kain lama tersalin. Seseorang membawanya ke halaman belakang dan merendamnya di gentong tanah liat. Kau berdiri di antara gentong-gentong dalam gelap, mendengar air bergoyang pelan. Di dalam gentong itu, warna akan mengendap berbulan-bulan, tetapi polanya sudah pasti, dan nomornya sudah tertulis di selembar kartu.",
+        "sensoryCue": "Rasakan dinginnya dinding gentong di ujung jarimu dan sunyi malam pesisir.",
+        "conceptAnchor": "$\\mathrm{Subst}(x, y, z) = \\mathrm{hSubst}(x, y, z, \\mathrm{len}(x))$: berhenti tepat di lambang terakhir, rekursif primitif."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang substitusi tersandi: apa yang dinyatakan naskah, bagaimana fungsi bantu hSubst bekerja langkah demi langkah, mengapa hasilnya rekursif primitif, apa beda menyambung dan menambah, bagaimana menghitung contohnya sampai ke bilangan, dan apa yang terjadi bila sebuah variabel tertangkap.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa isi proposisi utama bagian ini?",
+        "answer": "Ada fungsi rekursif primitif $\\mathrm{Subst}(x, y, z)$ sehingga untuk setiap formula $\\varphi$, term $t$, dan variabel $u$, $\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner$. Substitusi, bila dikerjakan pada bilangan Gödel, adalah fungsi rekursif primitif.",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti $\\varphi[t/u]$?",
+        "answer": "Hasil mengganti semua kemunculan bebas variabel $u$ di formula $\\varphi$ dengan term $t$. Kemunculan yang berada di dalam cakupan $\\forall u$ atau $\\exists u$ tidak diganti. Bila $u$ tidak muncul bebas, hasilnya $\\varphi$ sendiri. Definisi lengkapnya ada di bab Sintaks Logika Orde Pertama."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa kita perlu mengerjakan substitusi pada bilangan?",
+        "answer": "Karena tujuan bab ini adalah membicarakan sintaks di dalam aritmetika. Fungsi rekursif hanya bekerja pada bilangan, dan nanti teori seperti aritmetika Robinson $\\mathbf{Q}$ hanya bisa membicarakan bilangan. Bila substitusi rekursif primitif, ia bisa diwakili di $\\mathbf{Q}$, dan dari situ kalimat yang membicarakan formula, termasuk dirinya sendiri, bisa dibangun."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa kedua proposisi yang dibuktikan atau diajukan naskah?",
+        "answer": "Pertama, $\\mathrm{Subst}$ rekursif primitif, dibuktikan lewat $\\mathrm{hSubst}$. Kedua, relasi $\\mathrm{FreeFor}(x, y, z)$, yang berlaku tepat bila term bernomor Gödel $y$ bebas untuk variabel bernomor Gödel $z$ di formula bernomor Gödel $x$, rekursif primitif; buktinya diserahkan sebagai latihan."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana tepatnya $\\mathrm{hSubst}$ didefinisikan?",
+        "answer": "Dengan rekursi primitif pada argumen terakhir: $\\mathrm{hSubst}(x, y, z, 0) = \\Lambda$; dan $\\mathrm{hSubst}(x, y, z, i+1)$ sama dengan $\\mathrm{hSubst}(x, y, z, i) \\frown y$ bila $\\mathrm{FreeOcc}(x, z, i)$, dan $\\mathrm{append}(\\mathrm{hSubst}(x, y, z, i), (x)_i)$ bila tidak. Lalu $\\mathrm{Subst}(x, y, z) = \\mathrm{hSubst}(x, y, z, \\mathrm{len}(x))$.",
+        "formula": "\\mathrm{hSubst}(x, y, z, i+1) = \\begin{cases} \\mathrm{hSubst}(x, y, z, i) \\frown y & \\mathrm{FreeOcc}(x, z, i) \\\\ \\mathrm{append}(\\mathrm{hSubst}(x, y, z, i), (x)_i) & \\text{bila tidak} \\end{cases}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah menulis $\\#\\varphi\\#$ sedangkan situs ini $\\ulcorner \\varphi \\urcorner$?",
+        "answer": "Keduanya menyatakan bilangan Gödel. Naskah Open Logic memakai tanda pagar kecil di kiri dan kanan; banyak buku lain memakai sudut atas $\\ulcorner \\cdot \\urcorner$. Situs ini memakai sudut atas secara seragam di seluruh Tahap Ketaklengkapan. Kode sebuah lambang $s$ ditulis $\\mathrm{c}_s$, seperti di naskah."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa urutan argumen $\\mathrm{Subst}$?",
+        "answer": "Formula, lalu term pengganti, lalu variabel yang diganti: $\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner)$. Urutan ini sejalan dengan notasi $\\varphi[t/u]$ dibaca dari kiri. Relasi $\\mathrm{FreeFor}(x, y, z)$ memakai urutan yang sama."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $s \\frown t$ dan $\\mathrm{append}(s, a)$?",
+        "answer": "$s \\frown t$ menyambung dua barisan: hasilnya berisi semua unsur $s$ lalu semua unsur $t$. $\\mathrm{append}(s, a)$ menambahkan satu unsur $a$ di ujung $s$. Di $\\mathrm{hSubst}$, term $\\ulcorner t \\urcorner$ adalah barisan, jadi disambung; lambang $(x)_i$ adalah satu kode, jadi ditambahkan.",
+        "formula": "\\langle a, b \\rangle \\frown \\langle c, d \\rangle = \\langle a, b, c, d \\rangle, \\qquad \\mathrm{append}(\\langle a, b \\rangle, c) = \\langle a, b, c \\rangle"
+      },
+      {
+        "id": "faq-9",
+        "category": "Notasi & Rumus",
+        "question": "Berapa nomor Gödel hasil contoh $\\exists v_1\\, P^2_0(v_0, v_1)[f^1_0(c_0)/v_0]$?",
+        "answer": "Hasilnya $\\exists v_1\\, P^2_0(f^1_0(c_0), v_1)$, sebelas lambang, dengan kode $4374, 36, 4320, 39366, 720, 39366, 24, 118098, 354294, 36, 118098$. Nomor Gödelnya adalah hasil kali sebelas prima pertama yang dipangkatkan kode-kode itu ditambah satu.",
+        "formula": "2^{4375} \\cdot 3^{37} \\cdot 5^{4321} \\cdot 7^{39367} \\cdot 11^{721} \\cdot 13^{39367} \\cdot 17^{25} \\cdot 19^{118099} \\cdot 23^{354295} \\cdot 29^{37} \\cdot 31^{118099}"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah argumen ketiga $\\mathrm{Subst}$ adalah kode variabel?",
+        "answer": "Bukan. Ia adalah nomor Gödel variabel itu sebagai term, yaitu barisan satu lambang $\\langle \\mathrm{c}_u \\rangle$. Untuk $v_0$: $\\ulcorner v_0 \\urcorner = 2^{13} = 8192$, sedangkan $\\mathrm{c}_{v_0} = 12$. Relasi $\\mathrm{FreeOcc}(x, z, i)$ juga menerima $z$ dalam bentuk ini.",
+        "formula": "\\ulcorner v_0 \\urcorner = \\langle 12 \\rangle = 8192"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah $\\mathrm{Subst}$ menolak bila $t$ tidak bebas untuk $u$?",
+        "answer": "Tidak. $\\mathrm{Subst}$ fungsi total dan selalu mengganti setiap kemunculan bebas $u$, tanpa memeriksa apakah variabel di $t$ tertangkap. Contohnya, $\\mathrm{Subst}$ mengubah $\\exists v_1\\, P^2_0(v_0, v_1)$ dengan $t \\equiv v_1$ menjadi $\\exists v_1\\, P^2_0(v_1, v_1)$. Karena itu naskah mengajukan relasi $\\mathrm{FreeFor}$ secara terpisah."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bila $t$ memuat $u$, apakah penggantian berulang tanpa akhir?",
+        "answer": "Tidak. Setiap keputusan $\\mathrm{hSubst}$ diambil dari formula lama $x$, bukan dari hasil sementara. Lambang yang masuk dari $t$ tidak pernah diperiksa lagi. Contohnya $P^1_0(v_0)[f^1_0(v_0)/v_0] = P^1_0(f^1_0(v_0))$, selesai dalam empat langkah."
+      },
+      {
+        "id": "faq-13",
+        "category": "Jebakan Umum",
+        "question": "Apakah variabel sesudah $\\forall$ ikut diganti?",
+        "answer": "Tidak. Di $\\forall v_0\\, \\psi$, lambang $v_0$ yang ditulis sesudah $\\forall$ adalah bagian dari kuantor dan bukan kemunculan bebas, jadi $\\mathrm{FreeOcc}$ menjawab tidak dan lambang itu disalin. Kemunculan $v_0$ di dalam $\\psi$ juga terikat."
+      },
+      {
+        "id": "faq-14",
+        "category": "Jebakan Umum",
+        "question": "Apa yang terjadi bila $x$ bukan nomor Gödel formula?",
+        "answer": "$\\mathrm{Subst}(x, y, z)$ tetap punya nilai, karena fungsi rekursif primitif total. Nilai itu tidak bermakna sebagai nomor Gödel. Naskah hanya menjamin persamaan untuk masukan yang memang nomor Gödel formula, term, dan variabel."
+      },
+      {
+        "id": "faq-15",
+        "category": "Analogi",
+        "question": "Apa hubungan cerita batik Tanjung Bumi dengan isi naskah?",
+        "answer": "Pola batik yang ditulis sebagai deretan tanda adalah formula; kenari kosong adalah kemunculan bebas variabel; pagar kenari adalah kuantor yang mengikat; motif pesanan adalah term; Si Tera yang menyalin ke kain baru lambang demi lambang adalah $\\mathrm{hSubst}$; merpati yang jatuh ke pagar merpati adalah variabel yang tertangkap; lampu merah Si Tera adalah $\\mathrm{FreeFor}$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Analogi",
+        "question": "Mengapa robotnya digambarkan tanpa mata?",
+        "answer": "Untuk menekankan bahwa $\\mathrm{Subst}$ tidak melihat formula. Ia hanya menerima tiga bilangan dan menghitung: mengukur $\\mathrm{len}(x)$, membaca $(x)_i$ dengan membagi oleh prima ke-$i$, memutuskan dengan $\\mathrm{FreeOcc}$, dan menyusun hasil dengan $\\frown$ dan $\\mathrm{append}$. Semua yang ia \"ketahui\" tentang formula ada di dalam bilangannya."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan $\\mathrm{FreeFor}$ rekursif primitif?",
+        "answer": "Satu cara (sketsa kami): $\\mathrm{FreeFor}(x, y, z)$ berlaku tepat bila untuk setiap $i < \\mathrm{len}(x)$ dengan $\\mathrm{FreeOcc}(x, z, i)$, tidak ada $k < i$ dan $j < \\mathrm{len}(y)$ sehingga $(x)_k$ adalah kode $\\forall$ atau $\\exists$, $(x)_{k+1} = (y)_j$ adalah kode variabel, dan potongan $x$ dari posisi $k$ sampai suatu $l$ dengan $i < l \\le \\mathrm{len}(x)$ adalah formula. Pemotongan barisan rekursif primitif, $\\mathrm{Frm}$ rekursif primitif, dan semua kuantornya terbatas."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa potongan formula yang dimulai di sebuah kuantor menunjukkan cakupannya?",
+        "answer": "Karena petunjuk naskah untuk latihan $\\mathrm{FreeOcc}$: setiap potongan sebuah formula yang juga formula adalah subformulanya. Subformula yang dimulai dengan $\\forall w$ di posisi $k$ adalah $\\forall w\\, \\psi$, dan cakupan kuantor itu adalah $\\psi$. Jadi posisi $i$ berada dalam cakupan tepat bila ia terletak di dalam potongan itu sesudah posisi $k+1$."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Mengapa numeral penting di sini?",
+        "answer": "Numeral $\\overline{n}$ adalah term tertutup, jadi selalu bebas untuk variabel apa pun. Karena $\\mathrm{num}(n) = \\ulcorner \\overline{n} \\urcorner$ rekursif primitif (bagian Menyandikan Term), fungsi $n \\mapsto \\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\mathrm{num}(n), \\ulcorner u \\urcorner)$ rekursif primitif dan selalu menghasilkan substitusi yang sah. Inilah cara aritmetika menyebut sebuah bilangan di dalam formula.",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\mathrm{num}(n), \\ulcorner u \\urcorner) = \\ulcorner \\varphi[\\overline{n}/u] \\urcorner"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Di mana substitusi tersandi dipakai lagi?",
+        "answer": "Di bagian-bagian berikutnya bab ini, untuk memeriksa derivasi lewat nomornya: aturan kuantor di kalkulus sekuen, deduksi alami, dan derivasi aksiomatik memakai substitusi. Lebih jauh, di bab Ketaklengkapan dan Keterbuktian, diagonalisasi formula $\\psi(x)$, yaitu menyisipkan numeral $\\ulcorner \\psi(x) \\urcorner$ ke tempat $x$, bisa dirakit sebagai $n \\mapsto \\mathrm{Subst}(n, \\mathrm{num}(n), \\ulcorner x \\urcorner)$ (pengayaan dari kami), dan naskah di sana menyatakan fungsi diagonalisasi itu rekursif primitif."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang substitusi, bagian kelima bab Arithmetization of Syntax di Open Logic: pengingat tentang substitusi, proposisi bahwa substitusi pada bilangan Gödel rekursif primitif beserta buktinya lewat fungsi hSubst, dan proposisi tentang relasi FreeFor yang dijadikan latihan. Naskahnya pendek; sesudahnya ada ingatan dari bagian-bagian sebelumnya, catatan pemula, contoh hitungan, sketsa penyelesaian latihan yang kami tandai sebagai pengayaan, dan latihan tambahan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Ingatan: Kode Lambang dan Bilangan Gödel",
+        "body": "Dari bagian Menyandikan Lambang: lambang logika dan tanda baca $\\bot, \\lnot, \\lor, \\land, \\to, \\forall, \\exists, =, (, ), ,$ mendapat kode $\\langle 0, 0 \\rangle$ sampai $\\langle 0, 10 \\rangle$ berurutan; variabel $v_i$ mendapat $\\langle 1, i \\rangle$; konstanta $c_i$ mendapat $\\langle 2, i \\rangle$; lambang fungsi $f^n_i$ mendapat $\\langle 3, n, i \\rangle$; lambang predikat $P^n_i$ mendapat $\\langle 4, n, i \\rangle$. Bilangan Gödel barisan lambang $s_0, \\dots, s_{n-1}$ adalah $\\langle \\mathrm{c}_{s_0}, \\dots, \\mathrm{c}_{s_{n-1}} \\rangle$. Naskah menulisnya $\\#\\varphi\\#$; di sini $\\ulcorner \\varphi \\urcorner$.",
+        "formula": "\\ulcorner s_0 \\dots s_{n-1} \\urcorner = 2^{\\mathrm{c}_{s_0}+1} \\cdot 3^{\\mathrm{c}_{s_1}+1} \\cdots p_{n-1}^{\\mathrm{c}_{s_{n-1}}+1}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Ingatan: Alat Barisan dan FreeOcc",
+        "body": "Dari bab Fungsi Rekursif: $\\mathrm{len}(s)$, $(s)_i$, $\\mathrm{append}(s, a)$, $s \\frown t$, dan barisan kosong $\\Lambda$, semuanya rekursif primitif. Dari bagian Menyandikan Formula: relasi $\\mathrm{FreeOcc}(x, z, i)$, yang berlaku tepat bila lambang ke-$i$ formula bernomor Gödel $x$ adalah kemunculan bebas variabel bernomor Gödel $z$, rekursif primitif.",
+        "formula": "\\mathrm{len}(s),\\quad (s)_i,\\quad \\mathrm{append}(s, a),\\quad s \\frown t,\\quad \\Lambda,\\quad \\mathrm{FreeOcc}(x, z, i)"
+      },
+      {
+        "kind": "explain",
+        "title": "Substitusi",
+        "body": "Ingat bahwa substitusi adalah operasi mengganti semua kemunculan bebas sebuah variabel $u$ di sebuah formula $\\varphi$ dengan sebuah term $t$, ditulis $\\varphi[t/u]$. Operasi ini, bila dikerjakan pada bilangan Gödel variabel, formula, dan term, rekursif primitif.",
+        "formula": "\\varphi[t/u]"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi",
+        "body": "Ada fungsi rekursif primitif $\\mathrm{Subst}(x, y, z)$ dengan sifat\n$\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner$.",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Kita dapat mendefinisikan fungsi $\\mathrm{hSubst}$ dengan rekursi primitif sebagai berikut: $\\mathrm{hSubst}(x, y, z, 0) = \\Lambda$, dan $\\mathrm{hSubst}(x, y, z, i+1)$ sama dengan $\\mathrm{hSubst}(x, y, z, i) \\frown y$ bila $\\mathrm{FreeOcc}(x, z, i)$, dan sama dengan $\\mathrm{append}(\\mathrm{hSubst}(x, y, z, i), (x)_i)$ bila tidak.\n$\\mathrm{Subst}(x, y, z)$ kini dapat didefinisikan sebagai $\\mathrm{hSubst}(x, y, z, \\mathrm{len}(x))$.",
+        "formula": "\\begin{aligned} \\mathrm{hSubst}(x, y, z, 0) &= \\Lambda \\\\ \\mathrm{hSubst}(x, y, z, i+1) &= \\begin{cases} \\mathrm{hSubst}(x, y, z, i) \\frown y & \\text{bila } \\mathrm{FreeOcc}(x, z, i) \\\\ \\mathrm{append}(\\mathrm{hSubst}(x, y, z, i), (x)_i) & \\text{bila tidak} \\end{cases} \\\\ \\mathrm{Subst}(x, y, z) &= \\mathrm{hSubst}(x, y, z, \\mathrm{len}(x)) \\end{aligned}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi",
+        "body": "Relasi $\\mathrm{FreeFor}(x, y, z)$, yang berlaku jika dan hanya jika term bernomor Gödel $y$ bebas untuk variabel bernomor Gödel $z$ di formula bernomor Gödel $x$, rekursif primitif.",
+        "formula": "\\mathrm{FreeFor}(x, y, z)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Latihan."
+      },
+      {
+        "kind": "prob",
+        "title": "Soal Naskah",
+        "body": "Buktikan proposisi tentang $\\mathrm{FreeFor}$ di atas."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Dibangun dari Kosong",
+        "body": "$\\mathrm{hSubst}$ tidak mengubah $x$; ia menyusun barisan baru. Semua keputusan diambil dengan membaca $x$: $\\mathrm{FreeOcc}(x, z, i)$ dan $(x)_i$. Akibatnya, lambang yang masuk dari $t$ tidak pernah diperiksa lagi, sehingga substitusi dikerjakan sekali jalan dan banyak langkahnya tepat $\\mathrm{len}(x)$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Indeks Langkah",
+        "body": "Langkah ke-$(i+1)$ menangani lambang berindeks $i$. Karena lambang dihitung dari $0$, formula sepanjang $n$ punya lambang berindeks $0$ sampai $n - 1$, dan $\\mathrm{hSubst}(x, y, z, n)$ sudah menangani semuanya. Itulah sebabnya $\\mathrm{Subst}$ memakai $\\mathrm{len}(x)$ sebagai argumen terakhir."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Sambung atau Tambah",
+        "body": "Bilangan $y = \\ulcorner t \\urcorner$ adalah sandi barisan kode lambang, jadi disambung dengan $\\frown$; $(x)_i$ adalah satu kode lambang, jadi ditambahkan dengan $\\mathrm{append}$. Menulis $\\mathrm{append}(w, y)$ akan menaruh sandi seluruh term sebagai satu unsur, dan hasilnya bukan nomor Gödel formula.",
+        "formula": "w \\frown \\ulcorner t \\urcorner \\neq \\mathrm{append}(w, \\ulcorner t \\urcorner)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Rekursif Primitif",
+        "body": "Fungsi langkah $g(x, y, z, i, w)$, yaitu $w \\frown y$ bila $\\mathrm{FreeOcc}(x, z, i)$ dan $\\mathrm{append}(w, (x)_i)$ bila tidak, didefinisikan per kasus dengan syarat rekursif primitif dari fungsi rekursif primitif, jadi rekursif primitif. $\\mathrm{hSubst}$ diperoleh dari konstanta $\\Lambda$ dan $g$ dengan skema rekursi primitif, dan $\\mathrm{Subst}$ adalah komposisi $\\mathrm{hSubst}$ dengan $\\mathrm{len}$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Nomor Variabel, Bukan Kode",
+        "body": "Argumen $z$ adalah $\\ulcorner u \\urcorner = \\langle \\mathrm{c}_u \\rangle$, bukan $\\mathrm{c}_u$. Untuk $v_0$, $\\ulcorner v_0 \\urcorner = 2^{13} = 8192$, sedangkan $\\mathrm{c}_{v_0} = 12$. Naskah bagian Menyandikan Lambang menekankan perbedaan kode dan bilangan Gödel dengan contoh $v_5$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Subst Tidak Memeriksa Keamanan",
+        "body": "$\\mathrm{Subst}$ mengganti setiap kemunculan bebas, termasuk ketika variabel di $t$ akan tertangkap. Di bab Sintaks Logika Orde Pertama, $\\varphi[t/u]$ hanya dipakai bila $t$ bebas untuk $u$ di $\\varphi$; pada bilangan, syarat itu diuji oleh relasi terpisah, $\\mathrm{FreeFor}$. Pembacaan ini milik kami: naskah tidak membahasnya, tetapi definisi $\\mathrm{hSubst}$ memang tidak memuat pemeriksaan lain selain $\\mathrm{FreeOcc}$."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Satu Kemunculan Bebas",
+        "body": "$\\varphi \\equiv \\exists v_1\\, P^2_0(v_0, v_1)$ terdiri atas lambang $\\exists, v_1, P^2_0, (, v_0, ,, v_1, )$ (indeks $0$ sampai $7$), dan $t \\equiv f^1_0(c_0)$ atas $f^1_0, (, c_0, )$. $\\mathrm{FreeOcc}(\\ulcorner \\varphi \\urcorner, \\ulcorner v_0 \\urcorner, i)$ hanya berlaku untuk $i = 4$. Langkah 1–4 menambahkan empat lambang pertama, langkah 5 menyambung $\\ulcorner t \\urcorner$, langkah 6–8 menambahkan tiga lambang terakhir. Hasilnya $\\exists v_1\\, P^2_0(f^1_0(c_0), v_1)$, sebelas lambang.",
+        "formula": "\\exists v_1\\, P^2_0(v_0, v_1)[f^1_0(c_0)/v_0] = \\exists v_1\\, P^2_0(f^1_0(c_0), v_1)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Sampai ke Bilangan",
+        "body": "Dengan $\\mathrm{c}_{\\exists} = 2 \\cdot 3^7 = 4374$, $\\mathrm{c}_{v_1} = 2^2 \\cdot 3^2 = 36$, $\\mathrm{c}_{P^2_0} = 2^5 \\cdot 3^3 \\cdot 5 = 4320$, $\\mathrm{c}_{(} = 39366$, $\\mathrm{c}_{v_0} = 12$, $\\mathrm{c}_{,} = 354294$, $\\mathrm{c}_{)} = 118098$, $\\mathrm{c}_{f^1_0} = 2^4 \\cdot 3^2 \\cdot 5 = 720$, $\\mathrm{c}_{c_0} = 24$: $\\ulcorner \\varphi \\urcorner = 2^{4375} \\cdot 3^{37} \\cdot 5^{4321} \\cdot 7^{39367} \\cdot 11^{13} \\cdot 13^{354295} \\cdot 17^{37} \\cdot 19^{118099}$ dan $\\ulcorner t \\urcorner = 2^{721} \\cdot 3^{39367} \\cdot 5^{25} \\cdot 7^{118099}$. Pangkat $11^{13}$ diganti empat pangkat dari $\\ulcorner t \\urcorner$, dan tiga lambang terakhir pindah ke prima $23, 29, 31$.",
+        "formula": "\\ulcorner \\varphi[t/v_0] \\urcorner = 2^{4375} \\cdot 3^{37} \\cdot 5^{4321} \\cdot 7^{39367} \\cdot 11^{721} \\cdot 13^{39367} \\cdot 17^{25} \\cdot 19^{118099} \\cdot 23^{354295} \\cdot 29^{37} \\cdot 31^{118099}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Kemunculan Terikat Disalin",
+        "body": "$\\varphi \\equiv (P^1_0(v_0) \\land \\forall v_0\\, P^1_0(v_0))$ memuat $v_0$ di posisi $3$, $7$, dan $10$. Hanya posisi $3$ bebas. Dengan $t \\equiv c_0$, hasilnya $(P^1_0(c_0) \\land \\forall v_0\\, P^1_0(v_0))$.",
+        "formula": "(P^1_0(v_0) \\land \\forall v_0\\, P^1_0(v_0))[c_0/v_0] = (P^1_0(c_0) \\land \\forall v_0\\, P^1_0(v_0))"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Substitusi Hampa",
+        "body": "Bila $u$ tidak muncul bebas di $\\varphi$, setiap langkah menambahkan $(x)_i$, sehingga $\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi \\urcorner$, sejalan dengan $\\varphi[t/u] = \\varphi$."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Variabel Tertangkap",
+        "body": "Dengan $\\varphi \\equiv \\exists v_1\\, P^2_0(v_0, v_1)$ dan $t \\equiv v_1$, $\\mathrm{Subst}$ menghasilkan nomor Gödel $\\exists v_1\\, P^2_0(v_1, v_1)$. Bila $P^2_0$ dibaca sebagai $<$ di bilangan asli, $\\forall x\\, \\exists y\\,(x < y)$ benar, tetapi instans hasil penggantian ini, $\\exists y\\,(y < y)$, salah. Maka $\\mathrm{FreeFor}(\\ulcorner \\varphi \\urcorner, \\ulcorner v_1 \\urcorner, \\ulcorner v_0 \\urcorner)$ salah, sedangkan $\\mathrm{FreeFor}(\\ulcorner \\varphi \\urcorner, \\ulcorner v_2 \\urcorner, \\ulcorner v_0 \\urcorner)$ benar.",
+        "formula": "\\exists v_1\\, P^2_0(v_0, v_1)[v_1/v_0] = \\exists v_1\\, P^2_0(v_1, v_1)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Term Tertutup dan Numeral (pengayaan)",
+        "body": "Term tertutup tidak memuat variabel, jadi selalu bebas untuk variabel apa pun. Numeral $\\overline{n}$ adalah term tertutup, dan $\\mathrm{num}(n) = \\ulcorner \\overline{n} \\urcorner$ rekursif primitif (bagian Menyandikan Term). Karena itu $n \\mapsto \\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\mathrm{num}(n), \\ulcorner u \\urcorner)$ rekursif primitif dan selalu menghasilkan substitusi yang sah. Untuk $n = \\ulcorner \\psi(x) \\urcorner$, $\\mathrm{Subst}(n, \\mathrm{num}(n), \\ulcorner x \\urcorner)$ adalah nomor Gödel diagonalisasi $\\psi(x)$, yang dipakai di bab Ketaklengkapan dan Keterbuktian.",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\mathrm{num}(n), \\ulcorner u \\urcorner) = \\ulcorner \\varphi[\\overline{n}/u] \\urcorner"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Sketsa Penyelesaian Soal Naskah (pengayaan)",
+        "body": "Ini sketsa kami. Definisikan $\\mathrm{seg}(x, k, l)$, sandi potongan lambang $x$ berindeks $k$ sampai $l - 1$, dengan rekursi primitif memakai $\\mathrm{append}$. Tulis $\\mathrm{Capt}(x, y, i)$ bila ada $k < i$, $j < \\mathrm{len}(y)$, dan $l \\le \\mathrm{len}(x)$ dengan $i < l$, sehingga $(x)_k = \\mathrm{c}_{\\forall}$ atau $(x)_k = \\mathrm{c}_{\\exists}$, $(x)_{k+1} = (y)_j$, $(y)_j$ adalah kode sebuah variabel, dan $\\mathrm{Frm}(\\mathrm{seg}(x, k, l))$. Berdasarkan petunjuk naskah bahwa potongan formula yang juga formula adalah subformula, potongan itu adalah $\\forall w\\, \\psi$ atau $\\exists w\\, \\psi$, dan $i$ ada di cakupannya. Lalu $\\mathrm{FreeFor}(x, y, z)$ berlaku tepat bila $(\\forall i < \\mathrm{len}(x))\\,(\\mathrm{FreeOcc}(x, z, i) \\to \\lnot \\mathrm{Capt}(x, y, i))$. Semua kuantor terbatas dan semua bahan rekursif primitif.",
+        "formula": "\\mathrm{FreeFor}(x, y, z) \\iff (\\forall i < \\mathrm{len}(x))\\,\\big(\\mathrm{FreeOcc}(x, z, i) \\to \\lnot \\mathrm{Capt}(x, y, i)\\big)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Menelusuri hSubst",
+        "body": "Tuliskan $\\mathrm{hSubst}(x, y, z, i)$ untuk $i = 0, 1, \\dots, 8$, sebagai barisan lambang, bila $x = \\ulcorner \\forall v_1\\, {=}(v_0, v_1) \\urcorner$, $y = \\ulcorner c_1 \\urcorner$, dan $z = \\ulcorner v_0 \\urcorner$. Di langkah ke berapa $\\ulcorner c_1 \\urcorner$ disambung?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Panjang Hasil",
+        "body": "Buktikan bahwa bila $u$ muncul bebas $m$ kali di $\\varphi$, maka $\\mathrm{len}(\\ulcorner \\varphi[t/u] \\urcorner) = \\mathrm{len}(\\ulcorner \\varphi \\urcorner) + m \\cdot (\\mathrm{len}(\\ulcorner t \\urcorner) - 1)$. Petunjuk: induksi pada $i$ untuk $\\mathrm{len}(\\mathrm{hSubst}(x, y, z, i))$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Bebas untuk atau Tidak",
+        "body": "Tentukan apakah term berikut bebas untuk $v_0$ di $\\forall v_1\\, {=}(v_0, v_1)$: (a) $c_0$; (b) $v_2$; (c) $f^1_0(v_1)$; (d) $f^2_0(v_0, v_2)$. Untuk yang tidak, tuliskan hasil $\\mathrm{Subst}$ dan tunjukkan variabel yang tertangkap."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Substitusi Berturut-turut",
+        "body": "Misalkan $\\varphi \\equiv P^2_0(v_0, v_1)$. Hitung $\\mathrm{Subst}(\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner v_1 \\urcorner, \\ulcorner v_0 \\urcorner), \\ulcorner c_0 \\urcorner, \\ulcorner v_1 \\urcorner)$ sebagai formula. Bandingkan dengan urutan sebaliknya. Apakah hasilnya sama? Apa pelajarannya tentang substitusi berurutan dan substitusi serentak?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 5: Fungsi Diagonal",
+        "body": "Tunjukkan bahwa fungsi $d(n) = \\mathrm{Subst}(n, \\mathrm{num}(n), \\ulcorner v_0 \\urcorner)$ rekursif primitif, dan bahwa untuk $n = \\ulcorner \\psi \\urcorner$ dengan $\\psi$ formula, $d(n) = \\ulcorner \\psi[\\overline{n}/v_0] \\urcorner$. Mengapa tidak perlu memeriksa $\\mathrm{FreeFor}$ di sini?"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Substitution}\n\nRecall that substitution is the operation of replacing all free\noccurrences of !!a{variable}~$u$ in !!a{formula}~$!A$ by a term~$t$,\nwritten $\\Subst{!A}{t}{u}$. This operation, when carried out on\nG\\\"odel numbers of !!{variable}s, !!{formula}s, and terms, is\nprimitive recursive.\n\n\\begin{prop}\\ollabel{prop:subst-primrec}\nThere is a primitive recursive function $\\fn{Subst}(x, y, z)$ with the\nproperty that\n\\[\n\\fn{Subst}(\\Gn{!A}, \\Gn{t}, \\Gn{u}) = \\Gn{\\Subst{!A}{t}{u}}.\n\\]\n\\end{prop}\n\n\\begin{proof}\nWe can then define a function $\\fn{hSubst}$ by primitive recursion as\nfollows:\n\\begin{multline*}\n\\begin{aligned}\n\\fn{hSubst}(x, y, z, 0) & = \\emptyseq \\\\\n\\fn{hSubst}(x, y, z, i+1) & =\n\\end{aligned}\\\\\n\\begin{cases}\n\\fn{hSubst}(x, y, z, i) \\concat y & \\text{if $\\fn{FreeOcc}(x, z, i)$} \\\\\n\\fn{append}(\\fn{hSubst}(x, y, z, i), (x)_{i}) & \\text{otherwise.}\n\\end{cases}\n\\end{multline*}\n$\\fn{Subst}(x, y, z)$ can now be defined as $\\fn{hSubst}(x, y, z, \\len{x})$.\n\\end{proof}\n\n\\begin{prop}\n\\ollabel{prop:free-for}\nThe relation $\\fn{FreeFor}(x, y, z)$, which holds iff the term with\nG\\\"odel number~$y$ is !!{free for} the variable with G\\\"odel\nnumber~$z$ in the formula with G\\\"odel number~$x$, is primitive\nrecursive.\n\\end{prop}\n\n\\begin{proof} Exercise. \\end{proof}\n\n\\begin{prob}\nProve \\olref[inc][art][sub]{prop:free-for}.\n\\end{prob}",
+    "sourceExcerpts": [
+      {
+        "heading": "Substitution Recalled",
+        "text": "The section opens by recalling that substitution replaces every free occurrence of a variable in a formula by a term, and announces that this operation, carried out on Gödel numbers of variables, formulas, and terms, is primitive recursive.",
+        "formula": "\\varphi[t/u]"
+      },
+      {
+        "heading": "The Substitution Function",
+        "text": "The first proposition states that a primitive recursive function Subst takes the Gödel numbers of a formula, a term, and a variable to the Gödel number of the result of substituting the term for the variable.",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner"
+      },
+      {
+        "heading": "Proof by an Auxiliary Function",
+        "text": "The proof defines hSubst by primitive recursion: start from the empty sequence and, symbol by symbol, either concatenate the term's code (at a free occurrence of the variable) or append the current symbol; Subst runs this for the length of the formula.",
+        "formula": "\\mathrm{Subst}(x, y, z) = \\mathrm{hSubst}(x, y, z, \\mathrm{len}(x))"
+      },
+      {
+        "heading": "Free For, Left as an Exercise",
+        "text": "The second proposition claims that the relation saying a term is free for a variable in a formula, expressed on Gödel numbers, is primitive recursive; its proof is left to the reader as a problem.",
+        "formula": "\\mathrm{FreeFor}(x, y, z)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1643 @@
+{
+  "sectionId": "inc-art-pnd",
+  "slug": "deduksi-alami-tersandi",
+  "partSlug": "ketidaklengkapan",
+  "chapterSlug": "aritmetisasi-sintaks",
+  "title": "Simpul Bernomor di Titian Akar",
+  "originalTitle": "Derivations in Natural Deduction",
+  "texPath": "content/incompleteness/arithmetization-syntax/proofs-in-nd.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/incompleteness/arithmetization-syntax/proofs-in-nd.tex",
+  "concepts": [
+    {
+      "id": "pnd-recall-seq",
+      "kind": "Penjelasan",
+      "label": "Sandi Barisan dan Unsur ke-i",
+      "formula": "\\langle n_0, \\dots, n_k \\rangle = 2^{n_0+1} \\cdot 3^{n_1+1} \\cdots p_k^{n_k+1}, \\qquad (s)_i, \\quad \\mathrm{len}(s), \\quad s \\frown t",
+      "summary": "Dari Tahap Komputabilitas: barisan bilangan $n_0, \\dots, n_k$ disimpan sebagai satu bilangan $\\langle n_0, \\dots, n_k \\rangle$ lewat pangkat bilangan prima. Fungsi $(s)_i$ (unsur ke-$i$), $\\mathrm{len}(s)$ (panjang), dan sambungan $s \\frown t$ semuanya rekursif primitif. Bagian ini memakai ketiganya terus-menerus.",
+      "connectionNote": "Di Buku Titian milik Uni Ida, setiap jalinan akar dicatat sebagai satu bilangan yang bisa dibuka lagi menjadi daftar isinya."
+    },
+    {
+      "id": "pnd-recall-gn",
+      "kind": "Penjelasan",
+      "label": "Bilangan Gödel Formula, dan Alat dari Bagian Sebelumnya",
+      "formula": "\\ulcorner \\varphi \\urcorner, \\qquad \\mathrm{Frm}(x), \\quad \\mathrm{Sent}(x), \\quad \\mathrm{Var}(x), \\quad \\mathrm{ClTerm}(x), \\quad \\mathrm{Subst}(x, y, z)",
+      "summary": "Bagian-bagian sebelumnya bab ini memberi setiap formula $\\varphi$ sebuah bilangan Gödel $\\ulcorner \\varphi \\urcorner$, yaitu sandi barisan kode lambangnya. Sudah terbukti rekursif primitif: menjadi formula ($\\mathrm{Frm}$), menjadi kalimat ($\\mathrm{Sent}$), menjadi variabel ($\\mathrm{Var}$), menjadi term tertutup ($\\mathrm{ClTerm}$), dan fungsi substitusi $\\mathrm{Subst}$ dengan $\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner$.",
+      "connectionNote": "Setiap ruas akar di Sanggar Akar membawa secarik label isi; label itu adalah bilangan Gödel formula di ujung jalinan."
+    },
+    {
+      "id": "pnd-recall-nd",
+      "kind": "Penjelasan",
+      "label": "Derivasi Deduksi Alami, Sekilas Lagi",
+      "formula": "\\dfrac{\\dfrac{[\\varphi \\land \\psi]^1}{\\varphi}\\;\\land\\mathrm{Elim}}{(\\varphi \\land \\psi) \\to \\varphi}\\;{\\to}\\mathrm{Intro}^{1}",
+      "summary": "Derivasi deduksi alami adalah pohon formula. Daunnya andaian; setiap langkah memakai satu aturan dengan nol sampai tiga premis. Aturan seperti $\\mathord{\\to}\\mathrm{Intro}$ boleh menggugurkan andaian, dan andaian yang digugurkan diberi label angka, misalnya $[\\varphi \\land \\psi]^1$, yang sama dengan label pada langkah yang menggugurkannya. Andaian yang tidak digugurkan disebut andaian tak gugur (terbuka).",
+      "connectionNote": "Akar halus yang masih bertumpu pada bambu sementara adalah andaian; simpul yang mengizinkan bambu bernomor tertentu dilepas adalah langkah yang menggugurkan."
+    },
+    {
+      "id": "pnd-recall-tree",
+      "kind": "Penjelasan",
+      "label": "Sandi Pohon dan SubtreeSeq",
+      "formula": "\\mathrm{SubtreeSeq}(d)",
+      "summary": "Dari bab fungsi rekursif: pohon dapat disandikan sebagai tupel yang unsur pertamanya banyaknya subpohon langsung, diikuti sandi subpohon-subpohon itu. Fungsi rekursif primitif $\\mathrm{SubtreeSeq}(d)$ menghasilkan barisan sandi semua subpohon dari pohon bersandi $d$. Panjang barisan itu paling banyak $d$.",
+      "connectionNote": "Si Caliak, robot penilik dari rotan, tidak menelusuri jembatan dengan mata; ia meminta daftar semua sub-jalinan dari satu bilangan."
+    },
+    {
+      "id": "pnd-idea",
+      "kind": "Penjelasan",
+      "label": "Gagasan: Derivasi sebagai Tupel Bersarang",
+      "summary": "Karena derivasi adalah pohon formula yang setiap inferensinya membawa satu atau dua label, cara paling wajar menyandikannya adalah secara rekursif: sebuah tupel berisi banyaknya sub-derivasi langsung, sandi sub-derivasi itu, formula ujung, label pengguguran langkah terakhir, dan nomor jenis aturan langkah terakhir.",
+      "connectionNote": "Satu simpul jalinan dicatat sebagai: berapa jalinan masuk, catatan tiap jalinan masuk, isi simpul, nomor bambu yang boleh dilepas, dan jenis simpulnya."
+    },
+    {
+      "id": "pnd-def-assum",
+      "kind": "Definisi",
+      "label": "Sandi Derivasi yang Hanya Berisi Andaian",
+      "formula": "\\ulcorner \\delta \\urcorner = \\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle",
+      "summary": "Bila derivasi $\\delta$ hanya terdiri atas andaian $\\varphi$, sandinya $\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle$. Bilangan $n$ bernilai $0$ bila andaian itu tak gugur, dan bernilai label angkanya bila tidak.",
+      "connectionNote": "Seutas akar halus di atas bambu bernomor 3 dicatat sebagai tiga angka: tak ada jalinan masuk, isinya, dan nomor bambunya."
+    },
+    {
+      "id": "pnd-def-inf",
+      "kind": "Definisi",
+      "label": "Sandi Derivasi yang Berakhir dengan Inferensi",
+      "formula": "\\langle 0, \\ulcorner \\varphi \\urcorner, n, k \\rangle, \\;\\; \\langle 1, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle, \\;\\; \\langle 2, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\delta_2 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle, \\;\\; \\langle 3, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\delta_2 \\urcorner, \\ulcorner \\delta_3 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle",
+      "summary": "Bila $\\delta$ berakhir dengan inferensi berpremis nol, satu, dua, atau tiga, sandinya salah satu dari empat tupel ini. $\\delta_1, \\delta_2, \\delta_3$ adalah sub-derivasi yang berakhir di premis-premis langkah terakhir, $\\varphi$ kesimpulan langkah terakhir, $n$ label pengguguran langkah terakhir ($0$ bila tak ada andaian yang digugurkan), dan $k$ nomor aturan menurut tabel.",
+      "connectionNote": "Simpul dengan dua jalinan masuk menyimpan kedua catatan jalinan itu utuh di dalam catatannya sendiri, seperti jalinan yang memeluk jalinan."
+    },
+    {
+      "id": "pnd-def-table",
+      "kind": "Definisi",
+      "label": "Nomor Aturan k",
+      "formula": "\\begin{array}{cccccccc} \\land\\mathrm{Intro} & \\land\\mathrm{Elim} & \\lor\\mathrm{Intro} & \\lor\\mathrm{Elim} & {\\to}\\mathrm{Intro} & {\\to}\\mathrm{Elim} & \\lnot\\mathrm{Intro} & \\lnot\\mathrm{Elim} \\\\ 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\\\[1ex] \\bot_I & \\bot_C & \\forall\\mathrm{Intro} & \\forall\\mathrm{Elim} & \\exists\\mathrm{Intro} & \\exists\\mathrm{Elim} & {=}\\mathrm{Intro} & {=}\\mathrm{Elim} \\\\ 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 \\end{array}",
+      "summary": "Enam belas aturan deduksi alami orde pertama dengan identitas masing-masing mendapat satu nomor, dari $1$ untuk $\\land\\mathrm{Intro}$ sampai $16$ untuk $\\mathord{=}\\mathrm{Elim}$. Nomor itu disimpan di posisi terakhir tupel.",
+      "connectionNote": "Mak Etek Rusli mengenal enam belas jenis jalinan; Uni Ida memberi tiap jenis satu nomor di sampul Buku Titian."
+    },
+    {
+      "id": "pnd-example",
+      "kind": "Contoh",
+      "label": "Menyandikan Derivasi Dua Langkah",
+      "formula": "\\langle 1, \\langle 1, \\langle 0, \\ulcorner (\\varphi \\land \\psi) \\urcorner, 1 \\rangle, \\ulcorner \\varphi \\urcorner, 0, 2 \\rangle, \\ulcorner ((\\varphi \\land \\psi) \\to \\varphi) \\urcorner, 1, 5 \\rangle",
+      "summary": "Untuk derivasi $[\\varphi \\land \\psi]^1$, lalu $\\varphi$ dengan $\\land\\mathrm{Elim}$, lalu $(\\varphi \\land \\psi) \\to \\varphi$ dengan $\\mathord{\\to}\\mathrm{Intro}$ yang menggugurkan label $1$: andaiannya $d_0 = \\langle 0, \\ulcorner \\varphi \\land \\psi \\urcorner, 1 \\rangle$, langkah tengahnya $d_1 = \\langle 1, d_0, \\ulcorner \\varphi \\urcorner, 0, 2 \\rangle$, dan seluruh derivasi $\\langle 1, d_1, \\ulcorner ((\\varphi \\land \\psi) \\to \\varphi) \\urcorner, 1, 5 \\rangle$.",
+      "connectionNote": "Jalinan pertama yang Nia catat sendiri: satu akar halus di bambu bernomor 1, satu simpul pemisah, dan satu simpul pengikat yang membebaskan bambu 1."
+    },
+    {
+      "id": "pnd-access",
+      "kind": "Definisi",
+      "label": "Membaca Ujung, Label, dan Aturan",
+      "formula": "\\mathrm{EndFmla}(d) = (d)_{(d)_0+1}, \\quad \\mathrm{DischargeLabel}(d) = (d)_{(d)_0+2}, \\quad \\mathrm{LastRule}(d) = (d)_{(d)_0+3}",
+      "summary": "Karena unsur pertama tupel memberi tahu banyaknya sub-derivasi, posisi formula ujung, label pengguguran, dan nomor aturan bisa dihitung langsung dari $(d)_0$. Ketiga fungsi ini rekursif primitif, karena hanya memakai $(d)_i$ dan penjumlahan.",
+      "connectionNote": "Si Caliak tak perlu membaca seluruh catatan simpul: angka pertama memberi tahu ke laci mana ia harus melompat."
+    },
+    {
+      "id": "pnd-prop-assum",
+      "kind": "Proposisi",
+      "label": "Andaian Berlabel dan Bolehnya Menggugurkan",
+      "formula": "\\mathrm{Assum}(x, d, n) \\Leftrightarrow (\\exists i < d)\\,\\big((\\mathrm{SubtreeSeq}(d))_i = \\langle 0, x, n \\rangle\\big), \\qquad \\mathrm{Discharge}(x, d, n) \\Leftrightarrow (\\forall y < d)\\,\\big(\\mathrm{Assum}(y, d, n) \\to y = x\\big)",
+      "summary": "Dua relasi ini rekursif primitif: (1) $\\varphi$ muncul sebagai andaian berlabel $n$ dalam $\\delta$; (2) semua andaian berlabel $n$ dalam $\\delta$ berbentuk $\\varphi$, artinya andaian $\\varphi$ boleh digugurkan dengan label $n$ di $\\delta$. Kuncinya: andaian adalah sub-derivasi berbentuk $\\langle 0, x, n \\rangle$, dan semua sub-derivasi tersedia dalam $\\mathrm{SubtreeSeq}(d)$.",
+      "connectionNote": "Sebelum bambu 3 dilepas, Si Caliak memastikan setiap akar di atas bambu 3 membawa label isi yang sama."
+    },
+    {
+      "id": "pnd-prop-correct",
+      "kind": "Proposisi",
+      "label": "Langkah Terakhir yang Benar: Correct(d)",
+      "formula": "\\mathrm{Correct}(d)",
+      "summary": "Sifat $\\mathrm{Correct}(d)$, yang berlaku tepat bila langkah terakhir derivasi bersandi $d$ benar, rekursif primitif. Buktinya: untuk setiap aturan $R$, relasi $\\mathrm{FollowsBy}_R(d)$ (formula ujung mengikuti dari sub-derivasi langsungnya lewat penerapan $R$ yang benar) rekursif primitif, lalu $\\mathrm{Correct}$ adalah disjungsi berhingga dari semuanya.",
+      "connectionNote": "Mak Etek punya satu cara memeriksa untuk setiap jenis jalinan; Si Caliak mewarisi enam belas cara itu."
+    },
+    {
+      "id": "pnd-andI",
+      "kind": "Contoh",
+      "label": "FollowsBy untuk Pengenalan ∧",
+      "formula": "(d)_0 = 2 \\land \\mathrm{DischargeLabel}(d) = 0 \\land \\mathrm{LastRule}(d) = 1 \\land \\mathrm{EndFmla}(d) = \\ulcorner ( \\urcorner \\frown \\mathrm{EndFmla}((d)_1) \\frown \\ulcorner \\land \\urcorner \\frown \\mathrm{EndFmla}((d)_2) \\frown \\ulcorner ) \\urcorner",
+      "summary": "Langkah $\\land\\mathrm{Intro}$ benar bila ada dua sub-derivasi, tak ada label pengguguran, nomor aturannya $1$, dan formula ujungnya tepat sama dengan sambungan $($, ujung sub-derivasi pertama, $\\land$, ujung sub-derivasi kedua, dan $)$.",
+      "connectionNote": "Simpul pengikat dua jalinan sah bila isinya persis gabungan isi kedua jalinan, dengan tanda pengikat di tengah."
+    },
+    {
+      "id": "pnd-eqI",
+      "kind": "Contoh",
+      "label": "FollowsBy untuk Pengenalan =",
+      "formula": "(d)_0 = 0 \\land \\mathrm{DischargeLabel}(d) = 0 \\land (\\exists t < d)\\,\\big(\\mathrm{ClTerm}(t) \\land \\mathrm{EndFmla}(d) = \\ulcorner {=}( \\urcorner \\frown t \\frown \\ulcorner , \\urcorner \\frown t \\frown \\ulcorner ) \\urcorner\\big)",
+      "summary": "$\\mathord{=}\\mathrm{Intro}$ tidak punya premis, seperti andaian, dan tidak menggugurkan apa pun. Formula ujungnya harus berbentuk $t = t$ untuk suatu term tertutup $t$, dan sandi $t$ pasti lebih kecil daripada $d$.",
+      "connectionNote": "Ada jalinan yang tumbuh tanpa akar masuk: tonggak yang menyatakan dirinya sama dengan dirinya."
+    },
+    {
+      "id": "pnd-toI",
+      "kind": "Contoh",
+      "label": "FollowsBy untuk Pengenalan →",
+      "formula": "(d)_0 = 1 \\land (\\exists a < d)\\,\\big(\\mathrm{Discharge}(a, (d)_1, \\mathrm{DischargeLabel}(d)) \\land \\mathrm{EndFmla}(d) = (\\ulcorner ( \\urcorner \\frown a \\frown \\ulcorner \\to \\urcorner \\frown \\mathrm{EndFmla}((d)_1) \\frown \\ulcorner ) \\urcorner)\\big)",
+      "summary": "$\\mathord{\\to}\\mathrm{Intro}$ benar bila formula ujungnya berbentuk $(\\varphi \\to \\psi)$, ujung sub-derivasinya $\\psi$, dan setiap andaian berlabel $n$ di sub-derivasi itu berbentuk $\\varphi$. Bilangan $a$ adalah bilangan Gödel $\\varphi$; pencariannya terbatas oleh $d$.",
+      "connectionNote": "Simpul pembebas boleh mengizinkan bambu 1 dilepas hanya bila semua akar di atas bambu 1 membawa isi yang sama dengan bagian kiri simpul itu."
+    },
+    {
+      "id": "pnd-exI",
+      "kind": "Contoh",
+      "label": "FollowsBy untuk Pengenalan ∃",
+      "formula": "(d)_0 = 1 \\land \\mathrm{DischargeLabel}(d) = 0 \\land (\\exists a < d)\\,(\\exists x < d)\\,(\\exists t < d)\\,\\big(\\mathrm{ClTerm}(t) \\land \\mathrm{Var}(x) \\land \\mathrm{Subst}(a, t, x) = \\mathrm{EndFmla}((d)_1) \\land \\mathrm{EndFmla}(d) = (\\ulcorner \\exists \\urcorner \\frown x \\frown a)\\big)",
+      "summary": "$\\exists\\mathrm{Intro}$ benar bila ada formula $\\varphi$, term tertutup $t$, dan variabel $x$ sehingga $\\varphi[t/x]$ adalah ujung sub-derivasi dan $\\exists x\\, \\varphi$ kesimpulannya. Fungsi $\\mathrm{Subst}$ dari bagian substitusi dipakai di sini.",
+      "connectionNote": "Dari akar yang menyebut satu pohon tertentu, simpul boleh menyimpulkan bahwa ada pohon yang demikian."
+    },
+    {
+      "id": "pnd-correct-def",
+      "kind": "Penjelasan",
+      "label": "Merangkai Correct(d)",
+      "formula": "\\mathrm{Sent}(\\mathrm{EndFmla}(d)) \\land \\big[(\\mathrm{LastRule}(d) = 1 \\land \\mathrm{FollowsBy}_{\\land\\mathrm{Intro}}(d)) \\lor \\dots \\lor (\\mathrm{LastRule}(d) = 16 \\land \\mathrm{FollowsBy}_{=\\mathrm{Elim}}(d)) \\lor (\\exists n < d)\\,(\\exists x < d)\\,(d = \\langle 0, x, n \\rangle)\\big]",
+      "summary": "Baris pertama memastikan formula ujung adalah kalimat. Bagian tengah adalah enam belas kemungkinan aturan. Baris terakhir menangani kasus $d$ hanya sebuah andaian. Disjungsi berhingga dan kuantor terbatas mempertahankan sifat rekursif primitif.",
+      "connectionNote": "Si Caliak memeriksa satu simpul: isinya harus utuh, lalu jenisnya dicocokkan dengan cara periksa yang sesuai, atau simpul itu memang hanya akar di atas bambu."
+    },
+    {
+      "id": "pnd-prop-deriv",
+      "kind": "Proposisi",
+      "label": "Derivasi yang Benar: Deriv(d)",
+      "formula": "\\mathrm{Deriv}(d) \\Leftrightarrow (\\forall i < \\mathrm{len}(\\mathrm{SubtreeSeq}(d)))\\,\\big(\\mathrm{Correct}((\\mathrm{SubtreeSeq}(d))_i)\\big)",
+      "summary": "Derivasi benar bila setiap inferensinya penerapan aturan yang benar, yaitu bila setiap sub-derivasinya berakhir dengan inferensi yang benar. Karena itu $\\mathrm{Deriv}$ rekursif primitif.",
+      "connectionNote": "Jembatan baru disahkan hanya bila Si Caliak sudah memeriksa setiap simpul, dari akar halus terkecil sampai tambang utama."
+    },
+    {
+      "id": "pnd-prop-open",
+      "kind": "Proposisi",
+      "label": "Andaian Tak Gugur: OpenAssum(z, d)",
+      "formula": "(\\exists s < \\mathrm{SubtreeSeq}(d))\\,\\Big(\\mathrm{Subseq}(s, \\mathrm{SubtreeSeq}(d)) \\land (s)_0 = d \\land (\\exists n < d)\\,\\big((s)_{\\mathrm{len}(s) \\mathbin{\\dot-} 1} = \\langle 0, z, n \\rangle \\land (\\forall i < \\mathrm{len}(s) \\mathbin{\\dot-} 1)\\,(\\mathrm{Subderiv}((s)_{i+1}, (s)_i) \\land \\mathrm{DischargeLabel}((s)_i) \\neq n)\\big)\\Big)",
+      "summary": "$\\varphi$ andaian tak gugur dari $\\delta$ bila ada jalur $\\delta_0 = \\delta, \\delta_1, \\dots, \\delta_k$, tiap langkah turun ke sub-derivasi langsung, berakhir di andaian $[\\varphi]^n$, dan tak satu pun $\\delta_i$ di jalur itu berakhir dengan inferensi berlabel pengguguran $n$. Hati-hati: $\\delta$ bisa memuat kemunculan $\\varphi$ yang gugur dan yang tak gugur sekaligus.",
+      "connectionNote": "Akar di atas bambu 3 masih menanggung beban bila ada satu jalur dari tambang utama turun ke akar itu tanpa melewati simpul pembebas bambu 3."
+    },
+    {
+      "id": "pnd-prop-prf",
+      "kind": "Proposisi",
+      "label": "Relasi Bukti: Prf_Γ(x, y)",
+      "formula": "\\mathrm{Prf}_\\Gamma(x, y) \\Leftrightarrow \\mathrm{Deriv}(x) \\land \\mathrm{EndFmla}(x) = y \\land (\\forall z < x)\\,\\big(\\mathrm{OpenAssum}(z, x) \\to R_\\Gamma(z)\\big)",
+      "summary": "Bila $\\Gamma$ himpunan kalimat yang rekursif primitif (keanggotaannya diberikan oleh predikat rekursif primitif $R_\\Gamma$), relasi “$x$ sandi derivasi $\\delta$ untuk $\\varphi$ dari andaian tak gugur di $\\Gamma$, dan $y$ bilangan Gödel $\\varphi$” rekursif primitif.",
+      "connectionNote": "Jembatan sah dari daftar tonggak tetap bila semua simpulnya benar, ujungnya sampai di seberang, dan setiap akar yang masih bertumpu bertumpu pada tonggak di daftar."
+    },
+    {
+      "id": "pnd-why",
+      "kind": "Penjelasan",
+      "label": "Mengapa Semua Pencarian Terbatas",
+      "summary": "Setiap kuantor dalam definisi di atas dibatasi oleh $d$ atau $x$: bilangan Gödel sub-derivasi, formula, term, dan label yang termuat dalam sebuah sandi selalu lebih kecil daripada sandi itu. Itulah yang membuat pemeriksaan bukti menjadi perhitungan yang selalu selesai, dan itulah bahan utama teorema ketaklengkapan di bab-bab berikutnya.",
+      "connectionNote": "Si Caliak tak pernah tersesat: setiap pencariannya dibatasi oleh bilangan jembatan yang sedang ia pegang."
+    },
+    {
+      "id": "pnd-exercise",
+      "kind": "Latihan",
+      "label": "Latihan dari Naskah",
+      "formula": "\\mathrm{FollowsBy}_{\\to\\mathrm{Elim}}(d), \\quad \\mathrm{FollowsBy}_{=\\mathrm{Elim}}(d), \\quad \\mathrm{FollowsBy}_{\\lor\\mathrm{Elim}}(d), \\quad \\mathrm{FollowsBy}_{\\forall\\mathrm{Intro}}(d)",
+      "summary": "Definisikan keempat sifat ini seperti dalam bukti proposisi $\\mathrm{Correct}$. Untuk $\\forall\\mathrm{Intro}$ kamu juga harus menguji secara rekursif primitif syarat variabel eigen: variabel eigen $a$ tidak muncul di formula ujung maupun di andaian tak gugur, dengan bantuan $\\mathrm{OpenAssum}$.",
+      "connectionNote": "Nia mendapat pekerjaan rumah: menuliskan cara periksa untuk empat jenis jalinan yang belum diajarkan Mak Etek."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Ketaklengkapan · Bab 34 · Topik 7",
+    "headline": "Simpul Bernomor di Titian Akar",
+    "subheadline": "Di Puluik-Puluik, Pesisir Selatan, akar pohon beringin di tepi Batang Bayang konon dijalin selama puluhan tahun hingga menjadi jembatan. Kini Uni Ida menumbuhkan titian akar baru di atas bambu sementara, mencatat setiap simpul sebagai satu bilangan di Buku Titian, dan menyerahkan pemeriksaannya kepada Si Caliak, robot penilik dari rotan. Topik ini mengubah pekerjaan itu menjadi aritmetisasi derivasi deduksi alami. Sekarang kamu bisa menyandikan sebuah derivasi lengkap dengan label pengguguran sebagai tupel bersarang seperti ⟨1, d₁, ⌜((φ ∧ ψ) → φ)⌝, 1, 5⟩, membaca formula ujung, label, dan aturan langkah terakhir dari sandinya, menemukan andaian yang masih tak gugur dengan menelusuri jalur, dan menjelaskan mengapa relasi “x sandi derivasi φ dari Γ” rekursif primitif.",
+    "heroImage": "/images/deduksi-alami-tersandi/hero.webp",
+    "takeaways": [
+      {
+        "title": "Derivasi menjadi tupel bersarang",
+        "detail": "Andaian $[\\varphi]^n$ disandikan $\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle$; derivasi yang berakhir dengan inferensi berpremis satu menjadi $\\langle 1, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle$, dan seterusnya sampai tiga premis. Satu bilangan memuat seluruh pohon."
+      },
+      {
+        "title": "Lima isi setiap simpul",
+        "detail": "Banyaknya sub-derivasi langsung, sandi sub-derivasi itu, formula ujung, label pengguguran $n$ ($0$ bila tak menggugurkan apa pun), dan nomor aturan $k$ dari $1$ ($\\land\\mathrm{Intro}$) sampai $16$ ($\\mathord{=}\\mathrm{Elim}$)."
+      },
+      {
+        "title": "Membaca dari angka pertama",
+        "detail": "$\\mathrm{EndFmla}(d) = (d)_{(d)_0+1}$, $\\mathrm{DischargeLabel}(d) = (d)_{(d)_0+2}$, $\\mathrm{LastRule}(d) = (d)_{(d)_0+3}$: angka pertama tupel menunjukkan letak semua isi lainnya."
+      },
+      {
+        "title": "Satu aturan, satu syarat",
+        "detail": "Untuk setiap aturan $R$, $\\mathrm{FollowsBy}_R(d)$ menulis syarat aturan itu sebagai persamaan antara bilangan-bilangan yang lebih kecil, misalnya ujung $\\land\\mathrm{Intro}$ sama dengan $\\ulcorner ( \\urcorner \\frown \\mathrm{EndFmla}((d)_1) \\frown \\ulcorner \\land \\urcorner \\frown \\mathrm{EndFmla}((d)_2) \\frown \\ulcorner ) \\urcorner$."
+      },
+      {
+        "title": "Andaian tak gugur ditemukan lewat jalur",
+        "detail": "$\\varphi$ tak gugur bila ada jalur dari akar pohon turun ke daun $\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle$ yang tak melewati satu pun langkah berlabel pengguguran $n$. Pencarian jalur ini terbatas, jadi $\\mathrm{OpenAssum}$ rekursif primitif."
+      },
+      {
+        "title": "Memeriksa bukti adalah menghitung",
+        "detail": "$\\mathrm{Prf}_\\Gamma(x, y) \\Leftrightarrow \\mathrm{Deriv}(x) \\land \\mathrm{EndFmla}(x) = y \\land (\\forall z < x)\\,(\\mathrm{OpenAssum}(z, x) \\to R_\\Gamma(z))$ rekursif primitif bila $\\Gamma$ rekursif primitif. Inilah bahan teorema ketaklengkapan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Jembatan yang Ditumbuhkan",
+      "body": "Di Kenagarian Puluik-Puluik, Kecamatan Bayang Utara, sekitar 88 kilometer di selatan Padang, ada jembatan yang tidak dibangun dengan kayu atau semen. Warga menyebutnya Titian Aka, titian akar. Menurut tuturan setempat, seorang guru mengaji bernama Pakih Sokan, yang dijuluki Angku Ketek, mulai sekitar tahun 1890 menjalin akar pohon-pohon di kedua tepi Batang Bayang supaya murid-muridnya bisa menyeberang ke surau meski sungai sedang besar. Sekitar seperempat abad kemudian jalinan itu cukup kuat untuk dilalui orang.\nJembatan seperti itu tidak bisa dipahami sekali pandang. Ia adalah ratusan jalinan kecil yang bergabung menjadi jalinan besar, dan kekuatannya bergantung pada setiap simpul. Kalau kamu ingin memastikan jembatan itu tidak lagi bersandar pada penyangga sementara, kamu harus memeriksa semuanya, satu per satu, dan tahu jalur mana yang menanggung beban apa.\nDerivasi deduksi alami mirip jembatan itu: pohon formula yang daun-daunnya andaian, sebagian andaian bersandar sementara lalu digugurkan, dan semuanya bertemu di satu kesimpulan. Bagian ini menunjukkan cara mencatat seluruh pohon itu sebagai satu bilangan, dan cara memeriksanya dengan hitungan yang selalu selesai."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: pohon derivasi ↔ satu bilangan bersarang",
+      "initialTex": "\\dfrac{\\dfrac{[\\varphi \\land \\psi]^1}{\\varphi}\\;\\land\\mathrm{Elim}}{(\\varphi \\land \\psi) \\to \\varphi}\\;{\\to}\\mathrm{Intro}^{1}",
+      "swappedTex": "\\langle 1, \\langle 1, \\langle 0, \\ulcorner (\\varphi \\land \\psi) \\urcorner, 1 \\rangle, \\ulcorner \\varphi \\urcorner, 0, 2 \\rangle, \\ulcorner ((\\varphi \\land \\psi) \\to \\varphi) \\urcorner, 1, 5 \\rangle"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Puluik-Puluik",
+        "title": "Titian Aka di Batang Bayang",
+        "analogy": "Batang Bayang mengalir jernih dan dingin di antara batu-batu besar, karena hutan di hulunya masih utuh. Di atasnya membentang Titian Aka, jembatan akar yang panjangnya sekitar tiga puluh meter, dan beberapa langkah di sebelahnya jembatan gantung baru untuk pengunjung. Uni Ida, lulusan informatika yang pulang kampung, mengelola Sanggar Akar di tepi sungai. Sanggar itu menumbuhkan titian akar kedua di hulu, di atas rangka bambu sementara, dan mencatat setiap simpulnya dalam Buku Titian.",
+        "explanation": "Ini bagian ketujuh bab Aritmetisasi Sintaks. Bagian-bagian sebelumnya memberi bilangan Gödel kepada lambang, term, dan formula, lalu menunjukkan bahwa sifat-sifat seperti $\\mathrm{Term}$, $\\mathrm{Frm}$, $\\mathrm{Sent}$, dan fungsi $\\mathrm{Subst}$ rekursif primitif. Bagian sebelum ini melakukan hal serupa untuk derivasi kalkulus sekuen.\nBagian ini mengerjakan deduksi alami. Tujuannya membuktikan bahwa relasi “$\\delta$ adalah derivasi $\\varphi$ dari $\\Gamma$” adalah relasi rekursif primitif antara bilangan Gödel $\\delta$ dan $\\varphi$, asalkan $\\Gamma$ rekursif primitif.\nUrutannya: cara menyandikan derivasi sebagai tupel bersarang, contoh, fungsi pembaca, relasi tentang andaian dan pengguguran, pemeriksaan satu langkah ($\\mathrm{Correct}$), pemeriksaan seluruh derivasi ($\\mathrm{Deriv}$), andaian tak gugur ($\\mathrm{OpenAssum}$), dan akhirnya relasi bukti $\\mathrm{Prf}_\\Gamma$.",
+        "formula": "\\mathrm{Prf}_\\Gamma(x, y) \\;\\text{rekursif primitif}",
+        "formulaCaption": "Tujuan bagian ini: memeriksa bukti menjadi menghitung bilangan.",
+        "image": "/images/deduksi-alami-tersandi/hero.webp",
+        "imageCaption": "Pagi di Batang Bayang: jembatan akar tua melengkung di atas sungai berbatu, dan di hulu sebuah titian akar muda tumbuh di atas rangka bambu, dengan robot rotan kecil merayap di sepanjang jalinannya."
+      },
+      {
+        "id": "sec-recall-seq",
+        "badge": "Ingatan · Sandi Barisan",
+        "title": "Daftar yang Dilipat Menjadi Satu Angka",
+        "analogy": "Buku Titian tidak menyimpan gambar jembatan. Setiap simpul ditulis sebagai satu bilangan, dan bilangan itu bisa dibuka lagi menjadi daftar isinya, seperti tikar pandan yang digulung lalu dibentangkan kembali tanpa kehilangan satu helai pun.",
+        "explanation": "Dari Tahap Komputabilitas: barisan $n_0, \\dots, n_k$ disandikan sebagai $\\langle n_0, \\dots, n_k \\rangle = 2^{n_0+1} \\cdot 3^{n_1+1} \\cdots p_k^{n_k+1}$, dengan $p_i$ bilangan prima ke-$i$.\nDari sandi $s$ kita bisa menghitung secara rekursif primitif: unsur ke-$i$, ditulis $(s)_i$; panjangnya, $\\mathrm{len}(s)$; dan sambungan dua barisan, $s \\frown t$. Pengurangan terpotong $x \\mathbin{\\dot-} y$ juga rekursif primitif.\nSatu fakta kecil yang sering dipakai: setiap unsur sebuah barisan lebih kecil daripada sandi barisan itu. Fakta ini yang membuat semua pencarian di bagian ini terbatas.",
+        "formula": "\\langle n_0, \\dots, n_k \\rangle = 2^{n_0+1} \\cdot 3^{n_1+1} \\cdots p_k^{n_k+1}",
+        "formulaCaption": "Pangkat bilangan prima menyimpan urutan dan isi."
+      },
+      {
+        "id": "sec-recall-gn",
+        "badge": "Ingatan · Bilangan Gödel",
+        "title": "Label Isi di Setiap Ruas",
+        "analogy": "Setiap ruas akar di sanggar diberi secarik label isi: pernyataan yang ditanggung ruas itu. Label itu sendiri bukan kalimat, melainkan bilangan yang menyandikan kalimat, karena Si Caliak hanya mengerti bilangan.",
+        "explanation": "Bilangan Gödel barisan lambang $s_0, \\dots, s_{n-1}$ adalah $\\langle c_{s_0}, \\dots, c_{s_{n-1}} \\rangle$, dengan $c_s$ kode lambang $s$. Kita menulis $\\ulcorner \\varphi \\urcorner$ untuk bilangan Gödel formula $\\varphi$, dan $\\ulcorner \\land \\urcorner$, $\\ulcorner ( \\urcorner$, dan sejenisnya untuk bilangan Gödel barisan satu lambang.\nBagian-bagian sebelumnya membuktikan bahwa relasi-relasi ini rekursif primitif: $\\mathrm{Var}(x)$, $\\mathrm{ClTerm}(x)$, $\\mathrm{Frm}(x)$, $\\mathrm{Sent}(x)$; dan ada fungsi rekursif primitif $\\mathrm{Subst}(x, y, z)$ dengan $\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner$.\nKarena bilangan Gödel sambungan sama dengan sambungan bilangan Gödel, formula majemuk bisa ditulis dengan $\\frown$: misalnya $\\ulcorner (\\varphi \\land \\psi) \\urcorner = \\ulcorner ( \\urcorner \\frown \\ulcorner \\varphi \\urcorner \\frown \\ulcorner \\land \\urcorner \\frown \\ulcorner \\psi \\urcorner \\frown \\ulcorner ) \\urcorner$.",
+        "formula": "\\ulcorner (\\varphi \\land \\psi) \\urcorner = \\ulcorner ( \\urcorner \\frown \\ulcorner \\varphi \\urcorner \\frown \\ulcorner \\land \\urcorner \\frown \\ulcorner \\psi \\urcorner \\frown \\ulcorner ) \\urcorner",
+        "formulaCaption": "Merangkai formula sama dengan menyambung barisan kode."
+      },
+      {
+        "id": "sec-recall-nd",
+        "badge": "Ingatan · Deduksi Alami",
+        "title": "Bambu Sementara, Simpul Pembebas",
+        "analogy": "Akar muda belum sanggup menahan dirinya. Mak Etek Rusli, yang sejak kecil ikut merawat Titian Aka, merambatkan setiap akar halus di atas sebatang bambu dan mengikatkan pita bernomor pada bambu itu. Bambu bernomor 1 boleh dilepas hanya setelah dibuat simpul pembebas yang bertanda 1. Akar yang bambunya belum boleh dilepas masih menumpang.",
+        "explanation": "Derivasi deduksi alami adalah pohon formula. Daunnya andaian. Setiap langkah adalah penerapan satu aturan dengan nol, satu, dua, atau tiga premis, dan kesimpulannya ditulis di bawah garis.\nBeberapa aturan, misalnya $\\mathord{\\to}\\mathrm{Intro}$, $\\lor\\mathrm{Elim}$, $\\lnot\\mathrm{Intro}$, $\\bot_C$, dan $\\exists\\mathrm{Elim}$, boleh menggugurkan andaian. Andaian yang digugurkan diberi label angka, misalnya $[\\varphi]^1$, dan langkah yang menggugurkannya memakai label yang sama.\nAndaian yang tidak digugurkan disebut andaian tak gugur. $\\Gamma \\vdash \\varphi$ berarti ada derivasi $\\varphi$ yang semua andaian tak gugurnya ada di $\\Gamma$.",
+        "formula": "\\dfrac{\\dfrac{[\\varphi \\land \\psi]^1}{\\varphi}\\;\\land\\mathrm{Elim}}{(\\varphi \\land \\psi) \\to \\varphi}\\;{\\to}\\mathrm{Intro}^{1}",
+        "formulaCaption": "Andaian berlabel 1 digugurkan oleh langkah berlabel 1.",
+        "image": "/images/deduksi-alami-tersandi/section-bambu.webp",
+        "imageCaption": "Di bawah rangka titian muda: akar-akar halus beringin dirambatkan di atas bilah bambu, setiap bambu diikat pita kain berwarna, dan tangan seorang lelaki tua mengencangkan simpul rotan."
+      },
+      {
+        "id": "sec-recall-tree",
+        "badge": "Ingatan · Sandi Pohon",
+        "title": "Daftar Semua Sub-Jalinan",
+        "analogy": "Si Caliak tidak memanjat jembatan untuk mencari simpul. Ia meminta Buku Titian membuka satu bilangan menjadi daftar semua sub-jalinan, dari jalinan utama sampai akar paling halus, lalu memeriksa daftar itu satu per satu.",
+        "explanation": "Di bab fungsi rekursif, pohon disandikan sebagai tupel yang unsur pertamanya banyaknya subpohon langsung, diikuti sandi subpohon-subpohon itu. Ada fungsi rekursif primitif $\\mathrm{SubtreeSeq}(d)$ yang menghasilkan barisan sandi semua subpohon pohon bersandi $d$, termasuk $d$ sendiri.\nCara kita menyandikan derivasi sebentar lagi adalah kasus khusus penyandian pohon itu, dengan tambahan beberapa unsur di ujung tupel. Jadi $\\mathrm{SubtreeSeq}(d)$ memberi semua sub-derivasi dari derivasi bersandi $d$. Panjangnya paling banyak $d$.",
+        "formula": "\\mathrm{SubtreeSeq}(d) = \\langle \\ulcorner \\delta \\urcorner, \\dots \\rangle",
+        "formulaCaption": "Satu fungsi membuka semua sub-derivasi."
+      },
+      {
+        "id": "sec-idea",
+        "badge": "Gagasan · Representasi Rekursif",
+        "title": "Catatan yang Memeluk Catatan",
+        "analogy": "Uni Ida memutuskan setiap simpul dicatat dengan lima hal: berapa jalinan yang masuk, catatan lengkap setiap jalinan masuk itu, isi simpul, nomor bambu yang boleh dilepas karena simpul ini, dan jenis simpulnya. Karena catatan jalinan masuk ikut disimpan utuh, catatan simpul terakhir memuat seluruh jembatan.",
+        "explanation": "Untuk mengaritmetisasi derivasi, kita harus mewakili derivasi sebagai bilangan. Derivasi adalah pohon formula yang setiap inferensinya membawa satu atau dua label, jadi representasi rekursif adalah pilihan paling jelas.\nSebuah derivasi diwakili oleh tupel yang komponennya: banyaknya sub-derivasi langsung yang berakhir di premis inferensi terakhir, representasi sub-derivasi itu, formula ujung, label pengguguran inferensi terakhir, dan bilangan yang menunjukkan jenis inferensi terakhir.\nDua label yang dimaksud: label pengguguran (angka di langkah yang menggugurkan) dan nama aturan (yang kini menjadi nomor).",
+        "formula": "\\langle \\text{banyak premis}, \\ulcorner \\delta_1 \\urcorner, \\dots, \\ulcorner \\varphi \\urcorner, n, k \\rangle",
+        "formulaCaption": "Lima jenis isi dalam satu tupel."
+      },
+      {
+        "id": "sec-def-assum",
+        "badge": "Definisi · Andaian",
+        "title": "Akar di Atas Bambu",
+        "analogy": "Seutas akar halus yang belum dijalin dicatat dengan tiga angka saja: nol jalinan masuk, label isinya, dan nomor pita di bambunya. Akar yang tidak di atas bambu bernomor apa pun, karena ia menumpang pada tonggak tetap, mendapat angka nol di tempat nomor pita.",
+        "explanation": "Definisi, bagian pertama. Bila $\\delta$ hanya terdiri atas andaian $\\varphi$, maka $\\ulcorner \\delta \\urcorner = \\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle$.\nBilangan $n$ adalah $0$ bila andaian itu tak gugur, dan label angkanya bila tidak. Jadi label $0$ dicadangkan untuk andaian yang memang dibiarkan terbuka; label pengguguran yang sungguhan selalu $1$ atau lebih.\nPerhatikan bahwa label ditulis pada andaian itu sendiri. Apakah andaian itu sungguh digugurkan baru bisa dipastikan dengan melihat langkah-langkah di bawahnya, dan itulah yang nanti dikerjakan $\\mathrm{OpenAssum}$.",
+        "formula": "[\\varphi]^n \\;\\longmapsto\\; \\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle",
+        "formulaCaption": "Tiga unsur: tanpa premis, formulanya, labelnya."
+      },
+      {
+        "id": "sec-def-inf",
+        "badge": "Definisi · Inferensi",
+        "title": "Simpul dengan Nol sampai Tiga Jalinan Masuk",
+        "analogy": "Ada simpul yang tumbuh tanpa jalinan masuk, ada yang memilin satu jalinan, ada yang mengikat dua, dan ada simpul tiga cabang yang dipakai Mak Etek ketika satu jalinan harus bertemu dua kemungkinan jalan. Catatannya selalu dimulai dengan banyaknya jalinan masuk.",
+        "explanation": "Definisi, bagian kedua. Bila $\\delta$ berakhir dengan inferensi berpremis nol, satu, dua, atau tiga, maka $\\ulcorner \\delta \\urcorner$ berturut-turut adalah\n$\\langle 0, \\ulcorner \\varphi \\urcorner, n, k \\rangle$, $\\langle 1, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle$, $\\langle 2, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\delta_2 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle$, atau $\\langle 3, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\delta_2 \\urcorner, \\ulcorner \\delta_3 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle$.\nDi sini $\\delta_1, \\delta_2, \\delta_3$ sub-derivasi yang berakhir di premis-premis inferensi terakhir, $\\varphi$ kesimpulan inferensi terakhir, $n$ label pengguguran inferensi terakhir ($0$ bila inferensi itu tidak menggugurkan andaian apa pun), dan $k$ nomor aturan yang dipakai, menurut tabel berikutnya.\nAturan berpremis nol, seperti $\\mathord{=}\\mathrm{Intro}$, mirip andaian tetapi tupelnya punya empat unsur, bukan tiga.",
+        "formula": "\\langle 2, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\delta_2 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle",
+        "formulaCaption": "Inferensi berpremis dua: dua catatan utuh di dalam satu catatan.",
+        "image": "/images/deduksi-alami-tersandi/section-simpul.webp",
+        "imageCaption": "Simpul besar di titian muda: dua jalinan akar dipilin menjadi satu, dan pada simpulnya tergantung sebuah keping kayu kecil berukir titik-titik, catatan simpul yang memuat catatan kedua jalinan."
+      },
+      {
+        "id": "sec-table",
+        "badge": "Definisi · Nomor Aturan",
+        "title": "Enam Belas Jenis Jalinan",
+        "analogy": "Mak Etek mengenal enam belas cara menjalin, dan menyebut semuanya dengan nama. Uni Ida menuliskan nama-nama itu di sampul Buku Titian dan memberi masing-masing satu nomor, supaya Si Caliak cukup membaca angka.",
+        "explanation": "Nomor $k$ menurut aturan terakhir: $\\land\\mathrm{Intro}$ $1$, $\\land\\mathrm{Elim}$ $2$, $\\lor\\mathrm{Intro}$ $3$, $\\lor\\mathrm{Elim}$ $4$, $\\mathord{\\to}\\mathrm{Intro}$ $5$, $\\mathord{\\to}\\mathrm{Elim}$ $6$, $\\lnot\\mathrm{Intro}$ $7$, $\\lnot\\mathrm{Elim}$ $8$, $\\bot_I$ $9$, $\\bot_C$ $10$, $\\forall\\mathrm{Intro}$ $11$, $\\forall\\mathrm{Elim}$ $12$, $\\exists\\mathrm{Intro}$ $13$, $\\exists\\mathrm{Elim}$ $14$, $\\mathord{=}\\mathrm{Intro}$ $15$, $\\mathord{=}\\mathrm{Elim}$ $16$.\nPilihan nomornya tidak penting; yang penting setiap aturan mendapat nomor berbeda dan daftarnya berhingga. Pilihan ini hanya konvensi naskah.",
+        "formula": "\\land\\mathrm{Intro} \\mapsto 1, \\quad {\\to}\\mathrm{Intro} \\mapsto 5, \\quad \\exists\\mathrm{Intro} \\mapsto 13, \\quad {=}\\mathrm{Elim} \\mapsto 16",
+        "formulaCaption": "Enam belas aturan, enam belas nomor."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh · Dua Langkah",
+        "title": "Jalinan Pertama Nia",
+        "analogy": "Nia, siswi SMA dari Painan yang magang liburan di sanggar, mencatat jalinan pertamanya sendiri: satu akar di bambu bernomor 1, satu simpul pemisah yang mengambil separuh isi, dan satu simpul pengikat yang membebaskan bambu 1. Tiga baris catatan, satu di dalam yang lain.",
+        "explanation": "Ambil derivasi yang sangat sederhana: andaian $[\\varphi \\land \\psi]^1$, lalu $\\varphi$ dengan $\\land\\mathrm{Elim}$, lalu $(\\varphi \\land \\psi) \\to \\varphi$ dengan $\\mathord{\\to}\\mathrm{Intro}$ yang menggugurkan label $1$.\nBilangan Gödel andaiannya $d_0 = \\langle 0, \\ulcorner \\varphi \\land \\psi \\urcorner, 1 \\rangle$.\nDerivasi yang berakhir di kesimpulan $\\land\\mathrm{Elim}$ bersandi $d_1 = \\langle 1, d_0, \\ulcorner \\varphi \\urcorner, 0, 2 \\rangle$: $1$ karena $\\land\\mathrm{Elim}$ berpremis satu, lalu bilangan Gödel kesimpulan $\\varphi$, $0$ karena tak ada andaian yang digugurkan, dan $2$ nomor $\\land\\mathrm{Elim}$.\nBilangan Gödel seluruh derivasi adalah $\\langle 1, d_1, \\ulcorner ((\\varphi \\land \\psi) \\to \\varphi) \\urcorner, 1, 5 \\rangle$.",
+        "formula": "\\langle 1, \\langle 1, \\langle 0, \\ulcorner (\\varphi \\land \\psi) \\urcorner, 1 \\rangle, \\ulcorner \\varphi \\urcorner, 0, 2 \\rangle, \\ulcorner ((\\varphi \\land \\psi) \\to \\varphi) \\urcorner, 1, 5 \\rangle",
+        "formulaCaption": "Tiga tupel bersarang: andaian, eliminasi, pengenalan."
+      },
+      {
+        "id": "sec-access",
+        "badge": "Fungsi Pembaca",
+        "title": "Angka Pertama Menunjuk Laci",
+        "analogy": "Si Caliak selalu membaca angka pertama dulu. Kalau angkanya 2, ia tahu dua laci berikutnya berisi catatan jalinan masuk, laci keempat berisi isi simpul, laci kelima nomor bambu, dan laci keenam jenis simpul.",
+        "explanation": "Beberapa operasi pada sandi derivasi mudah. Untuk bilangan Gödel $d$ sebuah derivasi:\n$\\mathrm{EndFmla}(d) = (d)_{(d)_0+1}$ memberi bilangan Gödel formula ujungnya;\n$\\mathrm{DischargeLabel}(d) = (d)_{(d)_0+2}$ memberi label pengguguran langkah terakhir;\n$\\mathrm{LastRule}(d) = (d)_{(d)_0+3}$ memberi nomor jenis inferensi terakhir.\nKetiganya rekursif primitif karena hanya menyusun $(\\cdot)_i$ dan penjumlahan. Operasi lain jauh lebih sulit; naskah hanya membuat sketsanya. Tujuannya: menunjukkan bahwa relasi “$\\delta$ derivasi $\\varphi$ dari $\\Gamma$” adalah relasi rekursif primitif antara bilangan Gödel $\\delta$ dan $\\varphi$.",
+        "formula": "\\mathrm{EndFmla}(d) = (d)_{(d)_0+1}, \\quad \\mathrm{DischargeLabel}(d) = (d)_{(d)_0+2}, \\quad \\mathrm{LastRule}(d) = (d)_{(d)_0+3}",
+        "formulaCaption": "Tiga pembaca, satu kunci: banyaknya premis."
+      },
+      {
+        "id": "sec-assum",
+        "badge": "Proposisi · Andaian Berlabel",
+        "title": "Mencari Akar Bernomor di Daftar",
+        "analogy": "Untuk tahu apakah ada akar berlabel isi tertentu di atas bambu 3, Si Caliak tidak perlu menelusuri cabang demi cabang. Ia cukup memeriksa daftar semua sub-jalinan dan mencari catatan yang bunyinya persis: nol jalinan masuk, isi itu, bambu 3.",
+        "explanation": "Proposisi, bagian pertama: relasi “$\\varphi$ muncul sebagai andaian berlabel $n$ dalam $\\delta$” rekursif primitif.\nKita harus menunjukkan bahwa relasi yang sesuai antara bilangan Gödel rekursif primitif. Misalkan $\\mathrm{Assum}(x, d, n)$ berlaku bila $x$ bilangan Gödel andaian berlabel $n$ dalam derivasi bersandi $d$. Ini terjadi tepat bila derivasi bersandi $\\langle 0, x, n \\rangle$ adalah sub-derivasi dari $d$.\nKarena $\\mathrm{SubtreeSeq}(d)$ memberi semua sub-derivasi $d$ dan panjangnya paling banyak $d$, kita bisa mendefinisikan $\\mathrm{Assum}(x, d, n) \\Leftrightarrow (\\exists i < d)\\,((\\mathrm{SubtreeSeq}(d))_i = \\langle 0, x, n \\rangle)$.",
+        "formula": "\\mathrm{Assum}(x, d, n) \\Leftrightarrow (\\exists i < d)\\,\\big((\\mathrm{SubtreeSeq}(d))_i = \\langle 0, x, n \\rangle\\big)",
+        "formulaCaption": "Andaian adalah sub-derivasi yang tupelnya bertiga."
+      },
+      {
+        "id": "sec-discharge",
+        "badge": "Proposisi · Boleh Digugurkan",
+        "title": "Semua di Atas Bambu 3 Harus Sama",
+        "analogy": "Simpul pembebas bambu 3 hanya sah bila setiap akar di atas bambu 3 membawa label isi yang sama, yaitu isi yang disebut simpul itu. Satu akar berisi lain di atas bambu 3, dan pelepasan bambu 3 akan menjatuhkan sesuatu yang tidak dijamin.",
+        "explanation": "Proposisi, bagian kedua: relasi “semua andaian berlabel $n$ dalam $\\delta$ berbentuk $\\varphi$”, artinya kita boleh menggugurkan andaian $\\varphi$ dengan label $n$ di $\\delta$, rekursif primitif.\nMisalkan $\\mathrm{Discharge}(x, d, n)$ berlaku bila semua andaian berlabel $n$ dalam derivasi bersandi $d$ adalah formula bersandi $x$. Relasi ini berlaku tepat bila $(\\forall y < d)\\,(\\mathrm{Assum}(y, d, n) \\to y = x)$.\nBatas $y < d$ aman karena bilangan Gödel andaian di dalam $d$ lebih kecil daripada $d$.",
+        "formula": "\\mathrm{Discharge}(x, d, n) \\Leftrightarrow (\\forall y < d)\\,\\big(\\mathrm{Assum}(y, d, n) \\to y = x\\big)",
+        "formulaCaption": "Semua yang berlabel n harus formula yang sama."
+      },
+      {
+        "id": "sec-correct",
+        "badge": "Proposisi · Langkah Terakhir",
+        "title": "Satu Cara Periksa untuk Setiap Jenis",
+        "analogy": "Untuk setiap jenis jalinan, Mak Etek punya cara periksa sendiri: simpul pengikat dua jalinan diperiksa dengan cara lain daripada simpul pemisah. Si Caliak mewarisi enam belas cara itu, masing-masing ditulis sebagai persamaan antara angka-angka.",
+        "explanation": "Proposisi: sifat $\\mathrm{Correct}(d)$, yang berlaku tepat bila inferensi terakhir dalam derivasi $\\delta$ bersandi $d$ benar, rekursif primitif.\nBukti: untuk setiap aturan inferensi $R$ kita tunjukkan bahwa relasi $\\mathrm{FollowsBy}_R(d)$ rekursif primitif. $\\mathrm{FollowsBy}_R(d)$ berlaku tepat bila $d$ bilangan Gödel derivasi $\\delta$, dan formula ujung $\\delta$ mengikuti dari sub-derivasi langsung $\\delta$ lewat penerapan $R$ yang benar.\nEmpat contoh berikut memperlihatkan polanya: dua yang sederhana ($\\land\\mathrm{Intro}$ dan $\\mathord{=}\\mathrm{Intro}$), satu yang melibatkan pengguguran ($\\mathord{\\to}\\mathrm{Intro}$), dan satu yang melibatkan substitusi ($\\exists\\mathrm{Intro}$).",
+        "formula": "\\mathrm{FollowsBy}_R(d) \\;\\text{rekursif primitif untuk setiap aturan } R",
+        "formulaCaption": "Enam belas relasi, satu untuk setiap aturan."
+      },
+      {
+        "id": "sec-andI",
+        "badge": "Bukti · Pengenalan ∧",
+        "title": "Simpul Pengikat Dua Jalinan",
+        "analogy": "Simpul pengikat sah bila tepat dua jalinan masuk, tak ada bambu yang dibebaskan, jenisnya nomor 1, dan label isinya persis isi jalinan pertama dan isi jalinan kedua, diapit kurung dengan tanda pengikat di tengah.",
+        "explanation": "Bila $\\delta$ berakhir dengan $\\land\\mathrm{Intro}$ yang benar, premis kirinya $\\varphi$ (ujung $\\delta_1$), premis kanannya $\\psi$ (ujung $\\delta_2$), dan kesimpulannya $\\varphi \\land \\psi$.\nMaka bilangan Gödel $d$ dari $\\delta$ adalah $\\langle 2, d_1, d_2, \\ulcorner (\\varphi \\land \\psi) \\urcorner, 0, k \\rangle$ dengan $\\mathrm{EndFmla}(d_1) = \\ulcorner \\varphi \\urcorner$, $\\mathrm{EndFmla}(d_2) = \\ulcorner \\psi \\urcorner$, $n = 0$, dan $k = 1$.\nJadi $\\mathrm{FollowsBy}_{\\land\\mathrm{Intro}}(d)$ dapat didefinisikan sebagai $(d)_0 = 2 \\land \\mathrm{DischargeLabel}(d) = 0 \\land \\mathrm{LastRule}(d) = 1 \\land \\mathrm{EndFmla}(d) = \\ulcorner ( \\urcorner \\frown \\mathrm{EndFmla}((d)_1) \\frown \\ulcorner \\land \\urcorner \\frown \\mathrm{EndFmla}((d)_2) \\frown \\ulcorner ) \\urcorner$.",
+        "formula": "\\mathrm{EndFmla}(d) = \\ulcorner ( \\urcorner \\frown \\mathrm{EndFmla}((d)_1) \\frown \\ulcorner \\land \\urcorner \\frown \\mathrm{EndFmla}((d)_2) \\frown \\ulcorner ) \\urcorner",
+        "formulaCaption": "Ujung harus sama dengan sambungan ujung kedua premis."
+      },
+      {
+        "id": "sec-eqI",
+        "badge": "Bukti · Pengenalan =",
+        "title": "Simpul yang Tumbuh dari Tonggak",
+        "analogy": "Ada simpul yang tidak menerima jalinan apa pun: simpul yang ditambatkan langsung ke tonggak dan hanya menyatakan bahwa tonggak itu sama dengan dirinya. Ia tak punya bambu untuk dibebaskan, tetapi isinya tetap diperiksa.",
+        "explanation": "Contoh sederhana lainnya: aturan $\\mathord{=}\\mathrm{Intro}$. Aturan ini tak berpremis, jadi $(d)_0 = 0$, seperti andaian. Ia juga tak punya label pengguguran, jadi $n = 0$.\nTetapi $\\varphi$ harus berbentuk $t = t$ untuk suatu term tertutup $t$. Definisi rekursif primitifnya: $(d)_0 = 0 \\land \\mathrm{DischargeLabel}(d) = 0 \\land (\\exists t < d)\\,(\\mathrm{ClTerm}(t) \\land \\mathrm{EndFmla}(d) = \\ulcorner {=}( \\urcorner \\frown t \\frown \\ulcorner , \\urcorner \\frown t \\frown \\ulcorner ) \\urcorner)$.\nDi sini $t$ adalah bilangan Gödel sebuah term, dan formula $t = t$ ditulis dalam bentuk resmi $\\mathord{=}(t, t)$, seperti di bagian penyandian formula.",
+        "formula": "(\\exists t < d)\\,\\big(\\mathrm{ClTerm}(t) \\land \\mathrm{EndFmla}(d) = \\ulcorner {=}( \\urcorner \\frown t \\frown \\ulcorner , \\urcorner \\frown t \\frown \\ulcorner ) \\urcorner\\big)",
+        "formulaCaption": "Tanpa premis, tanpa label, tetapi isinya harus berbentuk t = t."
+      },
+      {
+        "id": "sec-toI",
+        "badge": "Bukti · Pengenalan →",
+        "title": "Simpul Pembebas Bambu",
+        "analogy": "Simpul pembebas adalah yang paling diawasi. Ia menyatakan: kalau isi yang di atas bambu 1 diberikan, isi jalinan ini menyusul. Sah tidaknya bergantung pada dua hal: isinya harus berbentuk kurung, isi bambu 1, panah, isi jalinan masuk, kurung; dan semua akar di atas bambu 1 di bawah simpul ini harus membawa isi yang sama.",
+        "explanation": "Contoh yang lebih rumit: $\\mathrm{FollowsBy}_{{\\to}\\mathrm{Intro}}(d)$ berlaku tepat bila formula ujung $\\delta$ berbentuk $(\\varphi \\to \\psi)$, formula ujung $\\delta_1$ adalah $\\psi$, dan setiap andaian di $\\delta$ berlabel $n$ berbentuk $\\varphi$.\nKita bisa menyatakannya secara rekursif primitif dengan $(d)_0 = 1 \\land (\\exists a < d)\\,(\\mathrm{Discharge}(a, (d)_1, \\mathrm{DischargeLabel}(d)) \\land \\mathrm{EndFmla}(d) = (\\ulcorner ( \\urcorner \\frown a \\frown \\ulcorner \\to \\urcorner \\frown \\mathrm{EndFmla}((d)_1) \\frown \\ulcorner ) \\urcorner))$.\nPikirkan $a$ sebagai bilangan Gödel $\\varphi$. Bila tak ada andaian berlabel $n$ sama sekali, $\\mathrm{Discharge}$ berlaku dengan sendirinya: pengguguran hampa diizinkan.",
+        "formula": "(\\exists a < d)\\,\\big(\\mathrm{Discharge}(a, (d)_1, \\mathrm{DischargeLabel}(d)) \\land \\mathrm{EndFmla}(d) = \\ulcorner ( \\urcorner \\frown a \\frown \\ulcorner \\to \\urcorner \\frown \\mathrm{EndFmla}((d)_1) \\frown \\ulcorner ) \\urcorner\\big)",
+        "formulaCaption": "Cari a yang lebih kecil: formula yang digugurkan."
+      },
+      {
+        "id": "sec-exI",
+        "badge": "Bukti · Pengenalan ∃",
+        "title": "Dari Satu Pohon ke Ada Pohon",
+        "analogy": "Bila sebuah jalinan menyatakan sesuatu tentang beringin tertentu di tepi kiri, simpul berikutnya boleh menyatakan bahwa ada pohon yang demikian. Si Caliak memeriksanya dengan mencari tiga hal: pernyataan umum, nama pohon itu, dan tempat nama itu diisikan.",
+        "explanation": "Untuk $\\exists\\mathrm{Intro}$, inferensi terakhir dalam $\\delta$ benar tepat bila ada formula $\\varphi$, term tertutup $t$, dan variabel $x$ sehingga $\\varphi[t/x]$ formula ujung derivasi $\\delta_1$ dan $\\exists x\\, \\varphi$ kesimpulan inferensi terakhir.\nJadi $\\mathrm{FollowsBy}_{\\exists\\mathrm{Intro}}(d)$ berlaku tepat bila $(d)_0 = 1 \\land \\mathrm{DischargeLabel}(d) = 0 \\land (\\exists a < d)\\,(\\exists x < d)\\,(\\exists t < d)\\,(\\mathrm{ClTerm}(t) \\land \\mathrm{Var}(x) \\land \\mathrm{Subst}(a, t, x) = \\mathrm{EndFmla}((d)_1) \\land \\mathrm{EndFmla}(d) = (\\ulcorner \\exists \\urcorner \\frown x \\frown a))$.\nTiga pencarian terbatas, satu pemanggilan $\\mathrm{Subst}$, dan satu persamaan sambungan.",
+        "formula": "\\mathrm{Subst}(a, t, x) = \\mathrm{EndFmla}((d)_1) \\land \\mathrm{EndFmla}(d) = \\ulcorner \\exists \\urcorner \\frown x \\frown a",
+        "formulaCaption": "Substitusi yang sudah rekursif primitif dipakai ulang."
+      },
+      {
+        "id": "sec-correct-def",
+        "badge": "Bukti · Merangkai Correct",
+        "title": "Si Caliak di Satu Simpul",
+        "analogy": "Di setiap simpul Si Caliak bekerja dengan urutan yang sama. Pertama ia memastikan label isinya utuh, bukan pernyataan yang menggantung. Lalu ia membaca jenis simpul dan menjalankan cara periksa yang cocok. Kalau simpul itu ternyata hanya seutas akar di atas bambu, ia meloloskannya.",
+        "explanation": "Kita lalu mendefinisikan $\\mathrm{Correct}(d)$ sebagai\n$\\mathrm{Sent}(\\mathrm{EndFmla}(d)) \\land [(\\mathrm{LastRule}(d) = 1 \\land \\mathrm{FollowsBy}_{\\land\\mathrm{Intro}}(d)) \\lor \\dots \\lor (\\mathrm{LastRule}(d) = 16 \\land \\mathrm{FollowsBy}_{=\\mathrm{Elim}}(d)) \\lor (\\exists n < d)\\,(\\exists x < d)\\,(d = \\langle 0, x, n \\rangle)]$.\nBaris pertama memastikan formula ujung $d$ adalah kalimat. Baris terakhir menangani kasus $d$ hanya sebuah andaian.\nKarena $\\mathrm{Sent}$ diminta di setiap sub-derivasi, setiap formula dalam derivasi yang benar adalah kalimat; ini sesuai dengan deduksi alami dalam naskah, yang bekerja dengan kalimat dan memakai konstanta sebagai variabel eigen.",
+        "formula": "\\mathrm{Correct}(d) \\Leftrightarrow \\mathrm{Sent}(\\mathrm{EndFmla}(d)) \\land \\Big[\\bigvee_{k=1}^{16} \\big(\\mathrm{LastRule}(d) = k \\land \\mathrm{FollowsBy}_{R_k}(d)\\big) \\lor (\\exists n < d)\\,(\\exists x < d)\\,(d = \\langle 0, x, n \\rangle)\\Big]",
+        "formulaCaption": "Kalimat utuh, lalu salah satu dari enam belas aturan, atau sekadar andaian.",
+        "image": "/images/deduksi-alami-tersandi/section-tilik.webp",
+        "imageCaption": "Robot penilik dari rotan dan kuningan merangkul satu simpul akar, lengannya membaca keping kayu bertitik yang tergantung di simpul itu, dan lampu kecil di punggungnya menyala hijau."
+      },
+      {
+        "id": "sec-deriv",
+        "badge": "Proposisi · Seluruh Derivasi",
+        "title": "Tak Ada Simpul yang Terlewat",
+        "analogy": "Wali nagari hanya mau mengesahkan titian baru bila setiap simpulnya sudah diperiksa, dari akar paling halus sampai tambang utama. Si Caliak membuka daftar semua sub-jalinan dan memeriksa semuanya.",
+        "explanation": "Proposisi: relasi $\\mathrm{Deriv}(d)$, yang berlaku bila $d$ bilangan Gödel sebuah derivasi $\\delta$ yang benar, rekursif primitif.\nBukti: derivasi $\\delta$ benar bila setiap inferensinya penerapan aturan yang benar, yaitu bila setiap sub-derivasinya berakhir dengan inferensi yang benar. Jadi $\\mathrm{Deriv}(d) \\Leftrightarrow (\\forall i < \\mathrm{len}(\\mathrm{SubtreeSeq}(d)))\\,(\\mathrm{Correct}((\\mathrm{SubtreeSeq}(d))_i))$.\nPerhatikan bahwa $\\mathrm{Correct}$ hanya memeriksa satu langkah, langkah terakhir. Pekerjaan menyeluruh dilimpahkan kepada $\\mathrm{SubtreeSeq}$, yang menyodorkan setiap sub-derivasi sebagai “langkah terakhir” dari dirinya sendiri.",
+        "formula": "\\mathrm{Deriv}(d) \\Leftrightarrow (\\forall i < \\mathrm{len}(\\mathrm{SubtreeSeq}(d)))\\,\\big(\\mathrm{Correct}((\\mathrm{SubtreeSeq}(d))_i)\\big)",
+        "formulaCaption": "Benar seluruhnya berarti benar di setiap sub-derivasi."
+      },
+      {
+        "id": "sec-open",
+        "badge": "Proposisi · Andaian Tak Gugur",
+        "title": "Akar yang Masih Menumpang",
+        "analogy": "Akar di atas bambu 3 masih menanggung beban bila ada satu jalur, dari tambang utama turun ke akar itu, yang tidak melewati simpul pembebas bambu 3. Bisa saja akar lain di atas bambu 3 sudah dibebaskan di cabang lain; satu jalur yang lolos sudah cukup untuk membuat bambu itu belum boleh dicabut.",
+        "explanation": "Proposisi: relasi $\\mathrm{OpenAssum}(z, d)$, yang berlaku bila $z$ bilangan Gödel andaian tak gugur $\\varphi$ dari derivasi $\\delta$ bersandi $d$, rekursif primitif.\nSebuah kemunculan andaian gugur bila ia muncul dengan label $n$ di dalam sub-derivasi $\\delta$ yang berakhir dengan aturan berlabel pengguguran $n$. Jadi $\\varphi$ andaian tak gugur dari $\\delta$ bila setidaknya satu kemunculannya tidak gugur di $\\delta$. Kita harus hati-hati: $\\delta$ bisa memuat kemunculan $\\varphi$ yang gugur dan yang tak gugur sekaligus.\nTinjau barisan $\\delta_0, \\dots, \\delta_k$ dengan $\\delta_0 = \\delta$, $\\delta_k$ andaian $[\\varphi]^n$ (untuk suatu $n$), dan $\\delta_{i+1}$ sub-derivasi langsung $\\delta_i$. Bila ada barisan seperti itu yang tak satu pun $\\delta_i$-nya berakhir dengan inferensi berlabel pengguguran $n$, maka $\\varphi$ andaian tak gugur dari $\\delta$.",
+        "formula": "\\delta_0 = \\delta \\;\\to\\; \\delta_1 \\;\\to\\; \\cdots \\;\\to\\; \\delta_k = [\\varphi]^n, \\qquad \\mathrm{DischargeLabel}(\\delta_i) \\neq n",
+        "formulaCaption": "Satu jalur yang tak melewati pembebas label n sudah cukup."
+      },
+      {
+        "id": "sec-open-proof",
+        "badge": "Bukti · Jalur Terbatas",
+        "title": "Jalur sebagai Sub-Daftar",
+        "analogy": "Si Caliak tidak perlu membayangkan jalur baru. Setiap jalur dari tambang utama ke sebuah akar adalah sederet sub-jalinan, dan semua sub-jalinan sudah ada di daftarnya. Ia cukup mencoba deretan yang diambil dari daftar itu, dan banyaknya deretan yang mungkin terbatas.",
+        "explanation": "Fungsi rekursif primitif $\\mathrm{SubtreeSeq}(d)$ memberi barisan bilangan Gödel semua sub-derivasi $\\delta$. Barisan bilangan Gödel sub-derivasi $\\delta$ mana pun merupakan sub-barisan darinya.\nMenjadi sub-barisan adalah relasi rekursif primitif: $\\mathrm{Subseq}(s, s')$ berlaku tepat bila $(\\forall i < \\mathrm{len}(s))\\,(\\exists j < \\mathrm{len}(s'))\\,((s)_i = (s')_j)$. Menjadi sub-derivasi langsung juga: $\\mathrm{Subderiv}(d, d')$ tepat bila $(\\exists j < (d')_0)\\,(d = (d')_j)$.\nJadi $\\mathrm{OpenAssum}(z, d)$ dapat didefinisikan dengan\n$(\\exists s < \\mathrm{SubtreeSeq}(d))\\,(\\mathrm{Subseq}(s, \\mathrm{SubtreeSeq}(d)) \\land (s)_0 = d \\land (\\exists n < d)\\,((s)_{\\mathrm{len}(s) \\mathbin{\\dot-} 1} = \\langle 0, z, n \\rangle \\land (\\forall i < \\mathrm{len}(s) \\mathbin{\\dot-} 1)\\,(\\mathrm{Subderiv}((s)_{i+1}, (s)_i) \\land \\mathrm{DischargeLabel}((s)_i) \\neq n)))$.\nCatatan penerjemah: di tupel derivasi, sub-derivasi langsung menempati posisi $1$ sampai $(d')_0$; posisi $0$ berisi banyaknya. Jadi $\\mathrm{Subderiv}$ sebaiknya dibaca $(\\exists j < (d')_0)\\,(d = (d')_{j+1})$. Satu catatan lagi: andaian berlabel $0$ tak pernah digugurkan, tetapi inferensi biasa juga berlabel $0$, jadi syarat label sebaiknya dibaca $(n = 0 \\lor \\mathrm{DischargeLabel}((s)_i) \\neq n)$.",
+        "formula": "\\mathrm{Subderiv}(d, d') \\Leftrightarrow (\\exists j < (d')_0)\\,\\big(d = (d')_{j+1}\\big)",
+        "formulaCaption": "Sub-derivasi langsung ada di posisi 1 sampai banyaknya premis."
+      },
+      {
+        "id": "sec-prf",
+        "badge": "Proposisi · Relasi Bukti",
+        "title": "Hanya Bertumpu pada Tonggak di Daftar",
+        "analogy": "Wali nagari menyerahkan daftar tonggak tetap: dua beringin induk dan satu batu besar di tepi kanan. Titian disahkan bila semua simpulnya benar, ujungnya sampai di seberang, dan setiap akar yang masih menumpang menumpang pada sesuatu yang ada di daftar itu.",
+        "explanation": "Proposisi: misalkan $\\Gamma$ himpunan kalimat yang rekursif primitif. Maka relasi $\\mathrm{Prf}_\\Gamma(x, y)$, yang menyatakan “$x$ sandi derivasi $\\delta$ untuk $\\varphi$ dari andaian tak gugur di $\\Gamma$, dan $y$ bilangan Gödel $\\varphi$”, rekursif primitif.\nBukti: misalkan “$y \\in \\Gamma$” diberikan oleh predikat rekursif primitif $R_\\Gamma(y)$. Menurut proposisi tentang $\\mathrm{Deriv}$, sifat “$x$ bilangan Gödel derivasi deduksi alami yang benar” rekursif primitif. Jadi kita bisa mendefinisikan $\\mathrm{Prf}_\\Gamma(x, y)$ dengan $\\mathrm{Deriv}(x) \\land \\mathrm{EndFmla}(x) = y \\land (\\forall z < x)\\,(\\mathrm{OpenAssum}(z, x) \\to R_\\Gamma(z))$.\nKarena formula ujung derivasi yang benar selalu kalimat, $y$ otomatis bilangan Gödel sebuah kalimat.",
+        "formula": "\\mathrm{Prf}_\\Gamma(x, y) \\Leftrightarrow \\mathrm{Deriv}(x) \\land \\mathrm{EndFmla}(x) = y \\land (\\forall z < x)\\,\\big(\\mathrm{OpenAssum}(z, x) \\to R_\\Gamma(z)\\big)",
+        "formulaCaption": "Benar, berujung di φ, dan semua andaian terbuka ada di Γ."
+      },
+      {
+        "id": "sec-trap-mixed",
+        "badge": "Jebakan · Gugur di Sini, Terbuka di Sana",
+        "title": "Dua Akar dengan Pita yang Sama",
+        "analogy": "Nia mengira bambu 3 sudah aman karena ia melihat simpul pembebas bambu 3. Ternyata simpul itu ada di cabang kiri, sedangkan di cabang kanan ada akar lain di atas bambu 3 yang jalurnya ke tambang utama tak pernah melewati simpul itu.",
+        "explanation": "Label pengguguran berlaku untuk sub-derivasi tempat ia muncul, bukan untuk seluruh derivasi. Dalam derivasi dengan dua cabang, andaian $[\\varphi]^3$ di cabang kiri bisa gugur oleh $\\mathord{\\to}\\mathrm{Intro}^3$ di cabang kiri, sementara kemunculan $[\\varphi]^3$ di cabang kanan tetap tak gugur.\nKarena itu $\\mathrm{OpenAssum}$ tidak didefinisikan sebagai “ada andaian berlabel $n$ dan tidak ada langkah berlabel $n$ di mana pun”, melainkan lewat jalur. Satu jalur dari akar pohon ke daun yang lolos dari semua langkah berlabel $n$ sudah membuat $\\varphi$ tak gugur.",
+        "formula": "\\mathrm{Assum}(z, d, n) \\land \\text{ada langkah berlabel } n \\;\\not\\Rightarrow\\; \\lnot\\mathrm{OpenAssum}(z, d)",
+        "formulaCaption": "Ada pembebas di suatu tempat tidak berarti semua kemunculan gugur."
+      },
+      {
+        "id": "sec-trap-length",
+        "badge": "Jebakan · Tiga atau Empat Unsur",
+        "title": "Akar Polos dan Simpul Tanpa Masukan",
+        "analogy": "Akar di atas bambu dan simpul yang tumbuh dari tonggak sama-sama tak punya jalinan masuk. Bedanya ada di panjang catatan: akar polos dicatat dengan tiga angka, simpul dari tonggak dengan empat, karena ia membawa jenis simpul.",
+        "explanation": "Andaian dan inferensi berpremis nol sama-sama diawali $0$. Andaian bersandi $\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle$ (tiga unsur), sedangkan inferensi berpremis nol seperti $\\mathord{=}\\mathrm{Intro}$ bersandi $\\langle 0, \\ulcorner \\varphi \\urcorner, n, k \\rangle$ (empat unsur).\nItulah sebabnya baris terakhir $\\mathrm{Correct}$ menulis $d = \\langle 0, x, n \\rangle$ secara utuh: persamaan itu memaksa panjangnya tiga. Pada andaian, $\\mathrm{LastRule}(d) = (d)_3$ menunjuk ke luar barisan (dengan definisi $(s)_i$ dari bab fungsi rekursif nilainya $0$, bukan nomor aturan mana pun), jadi andaian tidak pernah diloloskan lewat salah satu dari enam belas aturan, melainkan lewat baris khususnya sendiri.",
+        "formula": "\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle \\neq \\langle 0, \\ulcorner \\varphi \\urcorner, n, k \\rangle",
+        "formulaCaption": "Panjang tupel membedakan andaian dari aturan tanpa premis."
+      },
+      {
+        "id": "sec-check",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Simpul Penerus",
+        "analogy": "Mak Etek mengajari Nia simpul penerus: jalinan yang membawa isi “kalau ini, maka itu” bertemu jalinan yang membawa isi “ini”, dan dari keduanya lahir jalinan “itu”. Nia harus menulis cara periksanya sendiri, sebagai persamaan antara angka-angka.",
+        "explanation": "Coba definisikan $\\mathrm{FollowsBy}_{{\\to}\\mathrm{Elim}}(d)$. Ingat bentuk aturannya: dari premis $\\varphi \\to \\psi$ dan $\\varphi$, simpulkan $\\psi$.\nSatu jawaban yang mungkin (bukan dari naskah): $(d)_0 = 2 \\land \\mathrm{DischargeLabel}(d) = 0 \\land \\mathrm{EndFmla}((d)_1) = \\ulcorner ( \\urcorner \\frown \\mathrm{EndFmla}((d)_2) \\frown \\ulcorner \\to \\urcorner \\frown \\mathrm{EndFmla}(d) \\frown \\ulcorner ) \\urcorner$.\nNaskah juga meminta $\\mathrm{FollowsBy}$ untuk $\\mathord{=}\\mathrm{Elim}$, $\\lor\\mathrm{Elim}$, dan $\\forall\\mathrm{Intro}$. Untuk yang terakhir, kamu perlu menguji syarat variabel eigen: variabel eigen $a$ tidak muncul di formula ujung maupun di andaian tak gugur mana pun, dengan bantuan $\\mathrm{OpenAssum}$.",
+        "formula": "\\mathrm{EndFmla}((d)_1) = \\ulcorner ( \\urcorner \\frown \\mathrm{EndFmla}((d)_2) \\frown \\ulcorner \\to \\urcorner \\frown \\mathrm{EndFmla}(d) \\frown \\ulcorner ) \\urcorner",
+        "formulaCaption": "Premis pertama harus berbentuk (premis kedua → kesimpulan)."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Bilangan yang Bisa Diperiksa Tanpa Melihat Jembatan",
+        "analogy": "Sore itu Uni Ida menyalin bilangan titian baru ke halaman terakhir Buku Titian. Bilangan itu terlalu besar untuk ditulis lengkap, tetapi siapa pun yang memegang cara menghitungnya bisa memeriksa seluruh jembatan tanpa pernah datang ke Batang Bayang.",
+        "explanation": "Kita sudah menunjukkan bahwa memeriksa apakah sebuah bilangan menyandikan derivasi deduksi alami yang benar dari $\\Gamma$ adalah perhitungan rekursif primitif. Dengan menyandikan derivasi kalkulus sekuen (bagian sebelumnya) dan derivasi aksiomatik (bagian berikutnya), kesimpulan yang sama berlaku untuk ketiga sistem bukti.\nDi bab-bab berikutnya, relasi $\\mathrm{Prf}_\\Gamma$ akan diwakili di dalam aritmetika Robinson $\\mathbf{Q}$. Dari sana lahir predikat keterbuktian, lema titik tetap, dan teorema ketaklengkapan: teori yang cukup kuat bisa membicarakan bukti-buktinya sendiri, dan karena itu tak mampu membuktikan segalanya.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff (\\exists x)\\,\\big(\\mathrm{Prf}_\\Gamma(x, \\ulcorner \\varphi \\urcorner)\\big)",
+        "formulaCaption": "Keterturunan menjadi pencarian bilangan; pemeriksaannya selalu selesai."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Bambu Bernomor Tiga",
+    "subtitle": "Sebuah cerpen tentang pengelola sanggar di Puluik-Puluik yang mencatat setiap simpul titian akar sebagai satu bilangan, pamannya si petani kayu manis yang menjalin akar dengan tangan, seorang siswi dari Painan yang yakin semua bambu sudah boleh dicabut, dan robot rotan yang tak pernah melewatkan satu jalur pun.",
+    "setting": "Kenagarian Puluik-Puluik, Bayang Utara, Kabupaten Pesisir Selatan, Sumatera Barat, pada hari-hari menjelang Ramadan ketika orang berdatangan untuk balimau di Batang Bayang. Sungai jernih berbatu besar, Titian Aka yang konon dijalin sejak akhir abad kesembilan belas, jembatan gantung untuk pengunjung, kebun kayu manis dan pala di lereng. Di hulu, Sanggar Akar: rangka bambu tempat titian akar kedua ditumbuhkan, pita kain bernomor di setiap bambu, Buku Titian berisi bilangan-bilangan panjang, dan Si Caliak, robot penilik dari rotan dan kuningan.",
+    "backgroundImage": "/images/deduksi-alami-tersandi/cerpen-latar.webp",
+    "paragraphs": [
+      "Angkot dari Painan menurunkan Nia di simpang terakhir sebelum jalan menyempit, dan sisanya ia tempuh dengan ojek yang pengemudinya bersiul sepanjang tanjakan. Hari-hari menjelang puasa, jalan ke hulu Bayang ramai oleh mobil bak terbuka berisi keluarga yang hendak balimau, mandi bersuci di sungai sebelum Ramadan. Di halaman rumah-rumah, kulit kayu manis dijemur di atas tikar, menggulung pelan di bawah matahari, dan baunya menempel di jaket Nia sampai ia tiba di tepi Batang Bayang.",
+      "Titian Aka sudah ia lihat di buku pelajaran muatan lokal, tetapi tidak begini. Akar-akar sebesar paha orang dewasa melengkung di atas sungai, saling melilit seperti tali yang dipilin raksasa, ditopang kawat baja yang dipasang belakangan. Di sebelahnya, jembatan gantung baru bergoyang di bawah langkah pengunjung. Konon, kata papan di dekat situ, seorang guru mengaji yang dijuluki Angku Ketek mulai menjalin akar-akar ini lebih dari seabad lalu supaya murid-muridnya bisa menyeberang ke surau ketika sungai sedang besar. Seperempat abad ia menunggu jalinan itu kuat.",
+      "Uni Ida menjemputnya di ujung jembatan dengan sandal jepit dan buku tebal bersampul plastik. Ia sepupu jauh ibu Nia, lulusan informatika yang pulang kampung dan kini mengurus Sanggar Akar, sepetak tanah di hulu tempat nagari menumbuhkan titian akar kedua. Sembilan tahun lalu dua bibit beringin ditanam di kedua tepi, dan akar-akarnya dirambatkan di atas rangka bambu yang melintang sungai. Sebentar lagi, kata Uni Ida, bambu-bambu itu harus dicabut, dan titian itu harus berdiri sendiri.",
+      "Di sanggar, Mak Etek Rusli sedang mengikat sesuatu di bawah rangka. Ia petani kayu manis yang tangannya kasar seperti kulit kayu yang ia kupas, dan sejak kecil ikut merawat Titian Aka. Setiap akar halus yang ia rambatkan di atas bambu ia tandai dengan pita kain bernomor, diikat pada bambunya. “Bambu bernomor satu,” katanya kepada Nia tanpa menoleh, “boleh dicabut hanya kalau sudah ada simpul pembebas bernomor satu di bawahnya. Akar yang bambunya belum boleh dicabut masih menumpang. Ia belum menanggung dirinya.”",
+      "Buku Titian ternyata tidak berisi gambar. Setiap simpul dicatat dengan lima hal: berapa jalinan yang masuk ke simpul itu, catatan lengkap setiap jalinan masuk, isi simpul, nomor bambu yang boleh dicabut karena simpul itu, dan jenis simpulnya. Isi setiap simpul ditulis sebagai bilangan, karena Mak Etek dan Uni Ida sepakat menyebut isi jalinan sebagai pernyataan, dan setiap pernyataan sudah punya nomor sejak sanggar ini mulai mencatat. “Jadi catatan simpul terakhir memuat seluruh jembatan,” kata Uni Ida. Nia mengernyit. Satu bilangan untuk tiga puluh meter akar?",
+      "Hari pertama Nia mencatat jalinan kecil di tepi kiri. Seutas akar di atas bambu bernomor 1 membawa isi “φ dan ψ”: catatannya ⟨0, ⌜(φ ∧ ψ)⌝, 1⟩, tanpa jalinan masuk. Mak Etek memilinnya menjadi simpul pemisah yang hanya membawa separuh isi, φ: catatannya ⟨1, d₀, ⌜φ⌝, 0, 2⟩, satu jalinan masuk, bukan pembebas, jenis nomor 2. Lalu ia mengikat simpul pembebas: “kalau φ dan ψ, maka φ”, yang membolehkan bambu 1 dicabut. Catatannya ⟨1, d₁, ⌜((φ ∧ ψ) → φ)⌝, 1, 5⟩. Nia menuliskan ketiganya bersarang, satu di dalam yang lain, dan untuk pertama kalinya mengerti mengapa Uni Ida menyebutnya catatan yang memeluk catatan.",
+      "Si Caliak tinggal di sebuah peti kayu di sudut sanggar. Badannya anyaman rotan, sendi-sendinya kuningan, dan kakinya enam, cukup untuk merangkul jalinan sebesar lengan. Uni Ida merakitnya bersama seorang tukang las dari Painan. Robot itu tidak melihat jembatan. Ia menerima satu bilangan, membaca angka pertamanya, dan dari angka itu tahu di mana letak isi, nomor bambu, dan jenis simpul. Pada setiap simpul tergantung keping kayu kecil berukir titik-titik, dan Si Caliak meraba titik-titik itu untuk memastikan simpul yang ia pegang memang simpul yang tercatat.",
+      "Wali nagari datang pada hari ketiga. Ia membawa selembar kertas berstempel: daftar tonggak tetap, yaitu dua beringin induk dan satu batu besar di tepi kanan yang sudah ditanam akar sejak awal. “Sebelum Lebaran, bambu dicabut,” katanya. “Tapi saya tanda tangan hanya kalau mesin Uni bilang semua simpul benar, ujungnya sampai di seberang, dan tidak ada akar yang masih menumpang pada apa pun selain yang ada di daftar ini.”",
+      "Selama dua hari Si Caliak bekerja. Ia membuka bilangan titian menjadi daftar semua sub-jalinan, lalu memeriksa setiap simpul dengan cara yang sesuai jenisnya. Simpul pengikat dua jalinan lolos bila isinya persis gabungan isi kedua jalinan masuk. Simpul tonggak, yang tak menerima jalinan apa pun, lolos bila isinya menyatakan tonggak itu sama dengan dirinya. Simpul pembebas lolos bila semua akar berlabel nomor bambunya membawa isi yang sama, dan isinya sendiri berbentuk “kalau itu, maka isi jalinan masuk”. Satu per satu lampu di punggung Si Caliak berkedip hijau.",
+      "Pada sore hari kedua lampunya merah. Bukan karena ada simpul yang salah; semua simpul ternyata benar. Si Caliak menemukan seutas akar di tepi kanan, di atas bambu bernomor 3, yang masih menumpang. Nia memprotes. “Tapi ada simpul pembebas tiga! Aku sendiri melihatnya kemarin.” Uni Ida mengajaknya berdiri di atas rangka. Simpul pembebas 3 memang ada, di cabang kiri. Akar di cabang kanan juga di atas bambu 3, tetapi jalur dari tambang utama turun ke akar itu tidak pernah melewati simpul pembebas tersebut. Satu jalur yang lolos sudah cukup, kata Uni Ida. Pita yang sama tidak berarti nasib yang sama.",
+      "Malam itu Nia bertanya bagaimana robot bisa menemukan jalur tanpa memanjat. Uni Ida membuka Buku Titian di halaman tempat daftar sub-jalinan ditulis. Setiap jalur dari tambang utama ke sebuah akar, katanya, adalah sederet sub-jalinan, dan semuanya sudah ada di daftar ini. Si Caliak mencoba deretan yang diambil dari daftar itu: dimulai dari jembatan utuh, setiap langkah turun ke salah satu jalinan yang masuk, berakhir di akar polos, dan tak satu pun simpul di sepanjang deretan itu membebaskan bambu yang sama. Deretan yang mungkin banyak, tetapi terbatas. Si Caliak tak pernah tersesat karena setiap pencariannya dibatasi oleh bilangan yang sedang ia pegang.",
+      "Paginya Mak Etek mengingat sesuatu. Akar di cabang kanan itu disambungkan tahun lalu oleh rombongan pemuda dari kampung hilir yang datang membantu, dan mereka juga memakai pita nomor 3 karena pita itu yang tersisa di keranjang. Wali nagari, yang ikut mendengar, menolak menambahkan batu tempat akar itu bersandar ke daftar tonggak tetap. “Batu itu bergeser kalau banjir,” katanya. Jadi hanya ada satu jalan: mengikat simpul pembebas 3 yang baru di cabang kanan, di atas tempat akar itu bergabung.",
+      "Simpul baru itu mengubah isi cabang kanan. Sebelumnya cabang itu menyatakan sesuatu yang bergantung pada isi bambu 3 tanpa mengakuinya. Sesudahnya ia menyatakan janji bersyarat: kalau isi bambu 3 diberikan, maka isi cabang ini menyusul. Mak Etek menjalin dengan sabar, Uni Ida menulis catatan baru, dan Nia menghitung ulang bilangan jalinan di atasnya karena setiap catatan di atas simpul itu ikut berubah. Si Caliak memeriksa lagi dari awal. Kali ini semua lampunya hijau: setiap simpul benar, ujungnya sampai di seberang, dan setiap akar yang masih menumpang menumpang pada beringin induk atau batu besar di daftar.",
+      "Malam terakhir sebelum bambu dicabut, Nia duduk di beranda sanggar mendengar sungai. Untuk apa semua bilangan ini, tanyanya, kalau Mak Etek bisa memeriksa dengan tangan? Uni Ida tertawa. Tangan Mak Etek hanya satu pasang, katanya, dan suatu hari tak akan ada lagi. Bilangan bisa diperiksa siapa saja yang tahu cara menghitungnya, bahkan mesin yang tak pernah melihat Batang Bayang. Lalu ia bercerita tentang mimpinya: titian akar di sebuah ngarai berdinding cermin, yang pada setiap simpulnya terukir bilangan titian itu sendiri. Nia tidak tahu apakah itu mungkin. Uni Ida bilang, para ahli logika pernah bertanya hal yang mirip tentang bukti, dan jawabannya mengejutkan.",
+      "Pada hari balimau, sungai penuh orang. Satu per satu bambu dicabut dari rangka, dan titian akar muda itu melendut sedikit lalu diam, menanggung dirinya. Mak Etek mencabut bambu terakhir, bambu bernomor 3 dari cabang kanan, dan memberikannya kepada Nia beserta pitanya yang sudah pudar. Di halaman terakhir Buku Titian, Nia menuliskan angka-angka pertama bilangan titian itu, karena seluruhnya tak akan muat di buku mana pun. Ia tak perlu menulis semuanya. Siapa pun yang memegang caranya bisa memeriksa jembatan ini tanpa datang ke sini."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/deduksi-alami-tersandi/cerpen-intermezzo-1.webp",
+        "caption": "Siang di Sanggar Akar: seorang gadis berkerudung menulis di buku tebal di atas lutut, seorang lelaki tua bersarung memilin dua akar beringin menjadi satu simpul di bawah rangka bambu, dan seorang perempuan muda menunjuk pita-pita kain berwarna yang terikat pada bambu.",
+        "quote": "Akar yang bambunya belum boleh dicabut masih menumpang. Ia belum menanggung dirinya."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/deduksi-alami-tersandi/cerpen-intermezzo-2.webp",
+        "caption": "Sore di atas Batang Bayang: robot rotan berkaki enam merangkul cabang kanan titian muda dengan lampu punggung menyala merah, dan di bawahnya seutas akar halus masih bersandar pada sebatang bambu berpita pudar.",
+        "quote": "Pita yang sama tidak berarti nasib yang sama. Satu jalur yang lolos sudah cukup."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Titian akar yang tumbuh dari banyak akar halus menjadi satu tambang utama",
+        "texConcept": "Derivasi deduksi alami sebagai pohon formula",
+        "formula": "\\delta",
+        "explanation": "Akar halus adalah andaian di daun pohon, simpul adalah inferensi, dan tambang utama yang sampai di seberang adalah kesimpulan derivasi."
+      },
+      {
+        "storyElement": "Akar halus di atas bambu berpita nomor n",
+        "texConcept": "Andaian berlabel",
+        "formula": "[\\varphi]^n \\mapsto \\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle",
+        "explanation": "Pita bernomor adalah label pengguguran yang ditulis pada andaian. Akar yang menumpang pada tonggak tetap, bukan bambu, berlabel $0$."
+      },
+      {
+        "storyElement": "Label isi pada setiap ruas akar",
+        "texConcept": "Bilangan Gödel formula",
+        "formula": "\\ulcorner \\varphi \\urcorner",
+        "explanation": "Isi jalinan adalah formula, dan yang dicatat adalah bilangan Gödelnya, karena Si Caliak hanya mengerti bilangan."
+      },
+      {
+        "storyElement": "Lima hal yang dicatat untuk setiap simpul",
+        "texConcept": "Sandi derivasi yang berakhir dengan inferensi",
+        "formula": "\\langle k', \\ulcorner \\delta_1 \\urcorner, \\dots, \\ulcorner \\varphi \\urcorner, n, k \\rangle",
+        "explanation": "Banyaknya jalinan masuk, catatan setiap jalinan masuk, isi, nomor bambu yang boleh dicabut, dan jenis simpul: persis lima jenis komponen tupel dalam naskah."
+      },
+      {
+        "storyElement": "Catatan yang memeluk catatan",
+        "texConcept": "Representasi rekursif",
+        "formula": "\\langle 1, \\langle 1, \\langle 0, \\dots \\rangle, \\dots \\rangle, \\dots \\rangle",
+        "explanation": "Sandi sub-derivasi disimpan utuh di dalam sandi derivasi, sehingga sandi langkah terakhir memuat seluruh pohon."
+      },
+      {
+        "storyElement": "Enam belas jenis jalinan Mak Etek dengan nomornya",
+        "texConcept": "Nomor aturan k",
+        "formula": "\\land\\mathrm{Intro} \\mapsto 1, \\;\\dots,\\; {=}\\mathrm{Elim} \\mapsto 16",
+        "explanation": "Setiap aturan deduksi alami orde pertama dengan identitas mendapat satu nomor, yang ditaruh di posisi terakhir tupel."
+      },
+      {
+        "storyElement": "Jalinan pertama Nia: akar di bambu 1, simpul pemisah, simpul pembebas 1",
+        "texConcept": "Contoh naskah",
+        "formula": "\\langle 1, \\langle 1, \\langle 0, \\ulcorner (\\varphi \\land \\psi) \\urcorner, 1 \\rangle, \\ulcorner \\varphi \\urcorner, 0, 2 \\rangle, \\ulcorner ((\\varphi \\land \\psi) \\to \\varphi) \\urcorner, 1, 5 \\rangle",
+        "explanation": "Andaian $[\\varphi \\land \\psi]^1$, lalu $\\land\\mathrm{Elim}$ (nomor 2, tanpa pengguguran), lalu $\\mathord{\\to}\\mathrm{Intro}$ (nomor 5) yang menggugurkan label 1."
+      },
+      {
+        "storyElement": "Si Caliak membaca angka pertama untuk tahu letak isi lainnya",
+        "texConcept": "Fungsi pembaca",
+        "formula": "\\mathrm{EndFmla}(d) = (d)_{(d)_0+1}",
+        "explanation": "Banyaknya premis $(d)_0$ menentukan posisi formula ujung, label pengguguran, dan nomor aturan."
+      },
+      {
+        "storyElement": "Daftar semua sub-jalinan yang dibuka dari satu bilangan",
+        "texConcept": "SubtreeSeq",
+        "formula": "\\mathrm{SubtreeSeq}(d)",
+        "explanation": "Fungsi rekursif primitif yang memberi sandi semua sub-derivasi, panjangnya paling banyak $d$."
+      },
+      {
+        "storyElement": "Semua akar di atas bambu 1 harus berisi sama sebelum bambu 1 dicabut",
+        "texConcept": "Relasi Discharge",
+        "formula": "(\\forall y < d)\\,\\big(\\mathrm{Assum}(y, d, n) \\to y = x\\big)",
+        "explanation": "Andaian $\\varphi$ boleh digugurkan dengan label $n$ bila semua andaian berlabel $n$ berbentuk $\\varphi$."
+      },
+      {
+        "storyElement": "Cara periksa simpul pengikat dua jalinan",
+        "texConcept": "FollowsBy untuk pengenalan ∧",
+        "formula": "\\mathrm{EndFmla}(d) = \\ulcorner ( \\urcorner \\frown \\mathrm{EndFmla}((d)_1) \\frown \\ulcorner \\land \\urcorner \\frown \\mathrm{EndFmla}((d)_2) \\frown \\ulcorner ) \\urcorner",
+        "explanation": "Isi simpul harus persis sambungan isi kedua jalinan masuk."
+      },
+      {
+        "storyElement": "Simpul tonggak yang menyatakan tonggak sama dengan dirinya",
+        "texConcept": "FollowsBy untuk pengenalan =",
+        "formula": "\\mathrm{EndFmla}(d) = \\ulcorner {=}( \\urcorner \\frown t \\frown \\ulcorner , \\urcorner \\frown t \\frown \\ulcorner ) \\urcorner",
+        "explanation": "Aturan tanpa premis dan tanpa pengguguran, dengan $t$ term tertutup."
+      },
+      {
+        "storyElement": "Cara periksa simpul pembebas",
+        "texConcept": "FollowsBy untuk pengenalan →",
+        "formula": "\\mathrm{Discharge}(a, (d)_1, \\mathrm{DischargeLabel}(d))",
+        "explanation": "Isinya harus $(\\varphi \\to \\psi)$ dengan $\\psi$ ujung jalinan masuk, dan semua andaian berlabel $n$ harus $\\varphi$."
+      },
+      {
+        "storyElement": "Lampu hijau di setiap simpul selama dua hari",
+        "texConcept": "Correct dan Deriv",
+        "formula": "\\mathrm{Deriv}(d) \\Leftrightarrow (\\forall i < \\mathrm{len}(\\mathrm{SubtreeSeq}(d)))\\,\\big(\\mathrm{Correct}((\\mathrm{SubtreeSeq}(d))_i)\\big)",
+        "explanation": "Derivasi benar bila setiap sub-derivasinya berakhir dengan langkah yang benar."
+      },
+      {
+        "storyElement": "Akar di cabang kanan di atas bambu 3 yang masih menumpang",
+        "texConcept": "Andaian tak gugur",
+        "formula": "\\mathrm{OpenAssum}(z, d)",
+        "explanation": "Ada jalur dari akar pohon ke andaian berlabel $3$ yang tak melewati langkah berlabel pengguguran $3$, meski di cabang lain ada langkah seperti itu."
+      },
+      {
+        "storyElement": "Deretan sub-jalinan yang dicoba Si Caliak, terbatas oleh bilangannya",
+        "texConcept": "Jalur sebagai sub-barisan SubtreeSeq",
+        "formula": "\\mathrm{Subseq}(s, \\mathrm{SubtreeSeq}(d)) \\land (s)_0 = d",
+        "explanation": "Jalur dicari di antara sub-barisan daftar semua sub-derivasi, dengan setiap langkah turun ke sub-derivasi langsung."
+      },
+      {
+        "storyElement": "Daftar tonggak tetap dari wali nagari",
+        "texConcept": "Himpunan Γ yang rekursif primitif",
+        "formula": "R_\\Gamma(z)",
+        "explanation": "Andaian tak gugur hanya boleh berasal dari $\\Gamma$; keanggotaannya diperiksa oleh predikat rekursif primitif."
+      },
+      {
+        "storyElement": "Tanda tangan wali nagari: semua simpul benar, ujung sampai, hanya bertumpu pada daftar",
+        "texConcept": "Relasi bukti",
+        "formula": "\\mathrm{Prf}_\\Gamma(x, y)",
+        "explanation": "$\\mathrm{Deriv}(x) \\land \\mathrm{EndFmla}(x) = y \\land (\\forall z < x)\\,(\\mathrm{OpenAssum}(z, x) \\to R_\\Gamma(z))$, rekursif primitif."
+      },
+      {
+        "storyElement": "Mimpi Uni Ida: titian di ngarai cermin yang memuat bilangannya sendiri",
+        "texConcept": "Arah ke teorema ketaklengkapan",
+        "explanation": "Karena pemeriksaan bukti adalah hitungan, teori aritmetika bisa membicarakan bukti-buktinya sendiri. Dari situ lahir predikat keterbuktian dan teorema ketaklengkapan di bab-bab berikutnya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Tupai Kecil dan Titian Ranting",
+    "subtitle": "Dongeng ceria tentang seekor tupai yang membangun titian akar gantung di atas sungai, ranting-ranting penyangga yang diberi bunga, dan seekor burung kuau yang memeriksa setiap simpul.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Sungai yang Memisahkan",
+        "text": "Di tepi sungai yang jernih tinggal Tupai Kecil. Di seberang sungai tinggal sahabatnya, Kancil Mungil, yang tidak bisa memanjat dan tidak bisa berenang. “Aku akan membuat titian dari akar gantung,” kata Tupai Kecil, “supaya kita bisa bermain setiap hari.”",
+        "image": "/images/deduksi-alami-tersandi/fabel-1.webp",
+        "parentTip": "Tanyakan kepada anak: jembatan apa saja yang pernah ia lihat? Dari apa jembatan itu dibuat?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Ranting Berbunga",
+        "text": "Akar-akar gantung itu masih lemas. Tupai Kecil menyangganya dengan ranting-ranting. Di setiap ranting ia selipkan sekuntum bunga: bunga merah, bunga kuning, bunga ungu. “Ranting ini cuma sementara,” katanya. “Nanti dicabut kalau akarnya sudah kuat.”",
+        "image": "/images/deduksi-alami-tersandi/fabel-2.webp",
+        "parentTip": "Bunga di ranting itu seperti nomor. Ajak anak memberi tanda warna pada tiga sendok, lalu mengingat sendok mana bertanda apa."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Aturan Pak Kuau",
+        "text": "Pak Kuau, burung berbulu panjang bermata-mata bulat, turun dari dahan. “Aturannya begini,” katanya. “Ranting berbunga merah boleh dicabut hanya kalau di bawahnya sudah ada simpul merah. Satu per satu, Tupai. Aku akan memeriksa setiap simpul.”",
+        "image": "/images/deduksi-alami-tersandi/fabel-3.webp",
+        "parentTip": "Ajari anak aturan sederhana: tanda yang sama harus bertemu tanda yang sama. Main mencocokkan kaus kaki berwarna bisa membantu."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Satu Ranting Tertinggal",
+        "text": "Tupai Kecil mengikat simpul merah di sisi kiri dan mencabut ranting merah di sana. Tetapi Pak Kuau berjalan sampai ke sisi kanan dan berhenti. “Di sini ada ranting merah juga,” katanya, “dan jalannya tidak melewati simpul merahmu.” Tupai Kecil terkejut. Ia tidak melihat ranting itu!",
+        "image": "/images/deduksi-alami-tersandi/fabel-4.webp",
+        "parentTip": "Bunga yang sama di dua tempat tidak berarti keduanya sudah beres. Tanyakan: bagaimana caranya supaya tidak ada yang terlewat?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Titian yang Berdiri Sendiri",
+        "text": "Tupai Kecil mengikat satu simpul merah lagi di sisi kanan. Pak Kuau memeriksa semua simpul sekali lagi, dari ujung ke ujung. “Sekarang boleh,” katanya. Semua ranting dicabut, dan titian akar itu tetap kokoh. Kancil Mungil menyeberang pelan-pelan, lalu mereka bermain sampai sore.",
+        "image": "/images/deduksi-alami-tersandi/fabel-5.webp",
+        "parentTip": "Ajak anak menyusun menara balok dengan penyangga, lalu mencabut penyangganya satu per satu sambil memeriksa apakah menaranya tetap berdiri."
+      }
+    ],
+    "moral": "Penyangga sementara boleh dilepas hanya setelah setiap jalan yang bersandar padanya sudah diikat. Memeriksa semuanya satu per satu, tanpa terlewat, membuat titian bisa berdiri sendiri."
+  },
+  "poem": {
+    "title": "Pantun Titian Aka",
+    "subtitle": "Sepuluh bait pantun Minang tentang akar di atas bambu, simpul bernomor, robot yang memeriksa setiap jalur, dan jembatan yang akhirnya menanggung dirinya.",
+    "image": "/images/deduksi-alami-tersandi/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kulit kayu manis dijemur di tikar,",
+          "menggulung pelan di panas siang;",
+          "setiap simpul di titian akar,",
+          "dicatat dalam satu bilangan."
+        ]
+      },
+      {
+        "lines": [
+          "Batang Bayang airnya jernih,",
+          "batu besar tempat berpijak;",
+          "akar di bambu masih menumpang,",
+          "pita bernomor penanda andaian."
+        ]
+      },
+      {
+        "lines": [
+          "Dari Painan ke Bukit Langkisau,",
+          "parasut melayang di atas teluk;",
+          "catatan memeluk catatan,",
+          "satu tupel memuat semua."
+        ]
+      },
+      {
+        "lines": [
+          "Pinyaram manis di atas talam,",
+          "dimakan hangat selepas balimau;",
+          "angka pertama menunjuk laci,",
+          "di sana ujung, label, dan aturan."
+        ]
+      },
+      {
+        "lines": [
+          "Pala dipetik di lereng bukit,",
+          "fuli merah dijemur di nyiru;",
+          "enam belas jenis jalinan,",
+          "enam belas nomor di sampul buku."
+        ]
+      },
+      {
+        "lines": [
+          "Ikan larangan di lubuk dalam,",
+          "tak boleh dijala sebelum waktunya;",
+          "bambu dicabut bila simpul pembebas,",
+          "bernomor sama sudah terikat."
+        ]
+      },
+      {
+        "lines": [
+          "Talempong dipukul di halaman surau,",
+          "bunyinya sampai ke seberang sungai;",
+          "satu jalur yang lolos dari pembebas,",
+          "akar itu belum gugur juga."
+        ]
+      },
+      {
+        "lines": [
+          "Pulau Cingkuak di tengah laut,",
+          "kapal kecil menyisir pantai;",
+          "pita yang sama di dua cabang,",
+          "belum tentu sama nasibnya."
+        ]
+      },
+      {
+        "lines": [
+          "Hujan turun di hulu Bayang,",
+          "air naik menutup batu;",
+          "setiap cari ada batasnya,",
+          "bilangan sendiri jadi pagarnya."
+        ]
+      },
+      {
+        "lines": [
+          "Hari balimau sungai pun ramai,",
+          "anak-anak menyeberang riang;",
+          "semua simpul benar, ujungnya sampai,",
+          "titian berdiri, bukti pun terang."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini memakai bentuk pantun, yang dalam budaya Minangkabau hidup dalam pidato adat, petatah-petitih, lagu, dan percakapan sehari-hari: empat larik sebait, dua larik pertama sampiran yang dipungut dari alam dan keseharian, dua larik terakhir isi. Sampirannya diambil dari Pesisir Selatan: kayu manis dan pala di lereng, Batang Bayang yang berbatu, Bukit Langkisau di dekat Painan tempat orang terbang layang, Pulau Cingkuak di Teluk Painan, kue pinyaram, ikan larangan yang hanya boleh ditangkap pada waktu tertentu, balimau menjelang puasa, dan talempong. Rima di beberapa bait sengaja dilonggarkan, seperti pantun lisan yang lebih mementingkan alun bunyi daripada aturan kaku. Isinya menelusuri topik dari andaian berlabel, tupel bersarang, fungsi pembaca, nomor aturan, pengguguran, andaian tak gugur, pencarian terbatas, sampai relasi bukti."
+  },
+  "verse": {
+    "surahTitle": "Yang Dilepas Penyangganya",
+    "subtitle": "Sembilan ayat alegoris tentang akar yang menumpang, simpul yang membebaskan, dan bukti yang dapat diperiksa tanpa dilihat.",
+    "invocation": "Dengan kesabaran penjalin akar yang menunggu seperempat abad, dan ketelitian penilik yang tak melewatkan satu jalur pun.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah titian yang ditumbuhkan. Ia bukan satu benda, melainkan banyak jalinan kecil yang bersepakat menjadi satu.",
+        "gloss": "Derivasi deduksi alami adalah pohon formula; sandinya dibangun secara rekursif dari sandi sub-derivasinya."
+      },
+      {
+        "number": 2,
+        "text": "Setiap akar muda boleh bersandar sementara, asalkan sandarannya diberi nama.",
+        "gloss": "Andaian $[\\varphi]^n$ disandikan $\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle$; label $n$ adalah nama sandarannya, $0$ bila ia dibiarkan terbuka."
+      },
+      {
+        "number": 3,
+        "text": "Catatan yang besar memeluk catatan yang kecil, dan yang terakhir memuat semuanya.",
+        "gloss": "$\\langle 1, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle$: sandi sub-derivasi tersimpan utuh di dalam sandi derivasi."
+      },
+      {
+        "number": 4,
+        "text": "Barang siapa membaca angka yang pertama, ia tahu ke mana harus mencari sisanya.",
+        "gloss": "$\\mathrm{EndFmla}(d) = (d)_{(d)_0+1}$, $\\mathrm{DischargeLabel}(d) = (d)_{(d)_0+2}$, $\\mathrm{LastRule}(d) = (d)_{(d)_0+3}$."
+      },
+      {
+        "number": 5,
+        "text": "Setiap cara menjalin punya ukurannya sendiri, dan ukuran itu dapat diucapkan dengan bilangan.",
+        "gloss": "Untuk setiap aturan $R$, $\\mathrm{FollowsBy}_R(d)$ rekursif primitif; $\\mathrm{Correct}(d)$ adalah disjungsi berhingganya."
+      },
+      {
+        "number": 6,
+        "text": "Sandaran boleh dicabut hanya bila semua yang bersandar padanya membawa beban yang sama.",
+        "gloss": "$\\mathrm{Discharge}(x, d, n) \\Leftrightarrow (\\forall y < d)\\,(\\mathrm{Assum}(y, d, n) \\to y = x)$."
+      },
+      {
+        "number": 7,
+        "text": "Jangan tertipu oleh nama yang sama. Satu jalan yang tak melewati pembebasan cukup untuk membuat sandaran tetap dibutuhkan.",
+        "gloss": "$\\mathrm{OpenAssum}(z, d)$: ada jalur dari akar pohon ke $\\langle 0, z, n \\rangle$ yang tak melewati langkah berlabel pengguguran $n$."
+      },
+      {
+        "number": 8,
+        "text": "Setiap pencarian dipagari oleh apa yang sedang dipegang. Karena itu penilik tak pernah tersesat.",
+        "gloss": "Semua kuantor dibatasi oleh $d$ atau $x$; karena itu $\\mathrm{Deriv}$ dan $\\mathrm{OpenAssum}$ rekursif primitif."
+      },
+      {
+        "number": 9,
+        "text": "Bila semua simpul benar, ujungnya sampai, dan yang tersisa hanya bersandar pada yang diizinkan, maka titian itu sah, dan siapa pun dapat memeriksanya tanpa menyeberanginya.",
+        "gloss": "$\\mathrm{Prf}_\\Gamma(x, y) \\Leftrightarrow \\mathrm{Deriv}(x) \\land \\mathrm{EndFmla}(x) = y \\land (\\forall z < x)\\,(\\mathrm{OpenAssum}(z, x) \\to R_\\Gamma(z))$."
+      }
+    ],
+    "closingReflection": "Kita terbiasa menganggap bukti sebagai sesuatu yang dipahami, bukan dihitung. Bagian ini memperlihatkan sisi lainnya: setiap bukti, seberapa pun dalam gagasannya, bisa dicatat sebagai satu bilangan, dan kebenaran setiap langkahnya bisa diperiksa dengan hitungan yang selalu selesai. Pemeriksa tidak perlu mengerti mengapa bukti itu indah; ia hanya perlu tidak melewatkan satu simpul pun. Ada kerendahan hati dalam hal ini, seperti penjalin akar yang tahu bahwa jembatannya harus bisa diperiksa orang lain sesudah tangannya tak ada lagi. Dan ada pula benih kegelisahan: bila bukti adalah bilangan, maka bilangan dapat membicarakan bukti, dan bahasa yang membicarakan dirinya selalu menyimpan kejutan."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Bukti Diperiksa dengan Menghitung?",
+    "setting": "Di beranda Sanggar Akar di Puluik-Puluik, pada malam sesudah Si Caliak menyalakan lampu merah di cabang kanan titian muda. Buku Titian terbuka di atas tikar, bau kulit kayu manis masih tercium dari halaman tetangga, dan Batang Bayang bergemuruh pelan di bawah.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, derivasi deduksi alami adalah pohon formula. Kalau kita ingin mesin yang hanya mengerti bilangan memeriksanya, apa yang pertama harus kita lakukan?",
+        "choices": [
+          {
+            "label": "Menyandikan derivasi sebagai bilangan, secara rekursif: sandi sebuah derivasi dibangun dari sandi sub-derivasinya.",
+            "nextId": "t2",
+            "insight": "Tepat. Naskah memilih representasi rekursif karena derivasi memang dibangun secara induktif dari sub-derivasinya."
+          },
+          {
+            "label": "Mendaftar semua formula dalam derivasi dari atas ke bawah, lalu menyandikan daftar itu.",
+            "nextId": "t2",
+            "insight": "Daftar datar kehilangan bentuk pohon: premis mana untuk langkah mana, dan label mana untuk pengguguran mana. Naskah menyimpan bentuk pohon dengan tupel bersarang."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bagaimana andaian $[\\varphi]^n$ disandikan, dan apa arti $n = 0$?",
+        "choices": [
+          {
+            "label": "Sebagai $\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle$; $n = 0$ berarti andaian itu dibiarkan tak gugur.",
+            "nextId": "t3",
+            "insight": "Benar. Label pengguguran sungguhan selalu $1$ atau lebih, sehingga $0$ bebas dipakai untuk andaian terbuka."
+          },
+          {
+            "label": "Sebagai $\\ulcorner \\varphi \\urcorner$ saja, karena andaian tak punya langkah.",
+            "nextId": "t3",
+            "insight": "Andaian tetap perlu membawa labelnya dan tanda bahwa ia tak berpremis. Tupelnya $\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Kini derivasi yang berakhir dengan inferensi berpremis dua. Apa isi tupelnya?",
+        "choices": [
+          {
+            "label": "$\\langle 2, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\delta_2 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle$: banyaknya premis, sandi kedua sub-derivasi, kesimpulan, label pengguguran, dan nomor aturan.",
+            "nextId": "t4",
+            "insight": "Tepat. Lima jenis isi, dan sandi sub-derivasi tersimpan utuh di dalamnya."
+          },
+          {
+            "label": "$\\langle \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\delta_2 \\urcorner, \\ulcorner \\varphi \\urcorner \\rangle$, cukup premis dan kesimpulan.",
+            "nextId": "t4",
+            "insight": "Tanpa banyaknya premis kita tak tahu di mana kesimpulan terletak, dan tanpa $n$ dan $k$ kita tak bisa memeriksa pengguguran dan aturan. Naskah menyimpan kelimanya."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Ambil derivasi: $[\\varphi \\land \\psi]^1$, lalu $\\varphi$ dengan $\\land\\mathrm{Elim}$, lalu $(\\varphi \\land \\psi) \\to \\varphi$ dengan $\\mathord{\\to}\\mathrm{Intro}$ berlabel $1$. Bila $d_0 = \\langle 0, \\ulcorner \\varphi \\land \\psi \\urcorner, 1 \\rangle$, apa $d_1$?",
+        "choices": [
+          {
+            "label": "$d_1 = \\langle 1, d_0, \\ulcorner \\varphi \\urcorner, 0, 2 \\rangle$.",
+            "nextId": "t5",
+            "insight": "Benar: satu premis, kesimpulan $\\varphi$, tak ada pengguguran, nomor $2$ untuk $\\land\\mathrm{Elim}$. Seluruh derivasinya $\\langle 1, d_1, \\ulcorner ((\\varphi \\land \\psi) \\to \\varphi) \\urcorner, 1, 5 \\rangle$."
+          },
+          {
+            "label": "$d_1 = \\langle 1, d_0, \\ulcorner \\varphi \\urcorner, 1, 2 \\rangle$, karena labelnya $1$.",
+            "nextId": "t5",
+            "insight": "Label $1$ milik langkah $\\mathord{\\to}\\mathrm{Intro}$ yang menggugurkan, bukan milik $\\land\\mathrm{Elim}$. Langkah tengah tidak menggugurkan apa pun, jadi labelnya $0$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Dari sandi $d$, bagaimana kita membaca formula ujungnya?",
+        "choices": [
+          {
+            "label": "$\\mathrm{EndFmla}(d) = (d)_{(d)_0+1}$, karena $(d)_0$ memberi tahu berapa sub-derivasi yang harus dilompati.",
+            "nextId": "t6",
+            "insight": "Tepat. Begitu pula $\\mathrm{DischargeLabel}(d) = (d)_{(d)_0+2}$ dan $\\mathrm{LastRule}(d) = (d)_{(d)_0+3}$."
+          },
+          {
+            "label": "Selalu $(d)_1$.",
+            "nextId": "t6",
+            "insight": "Hanya bila $(d)_0 = 0$. Untuk inferensi berpremis dua, $(d)_1$ dan $(d)_2$ adalah sub-derivasi, dan formula ujungnya di $(d)_3$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Bagaimana kita tahu bahwa $\\varphi$ muncul sebagai andaian berlabel $n$ dalam $\\delta$, hanya dengan menghitung?",
+        "choices": [
+          {
+            "label": "Cari di $\\mathrm{SubtreeSeq}(d)$ sebuah unsur yang sama dengan $\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle$; pencariannya terbatas oleh $d$.",
+            "nextId": "t7",
+            "insight": "Benar. $\\mathrm{Assum}(x, d, n) \\Leftrightarrow (\\exists i < d)\\,((\\mathrm{SubtreeSeq}(d))_i = \\langle 0, x, n \\rangle)$."
+          },
+          {
+            "label": "Coba semua formula $\\varphi$ satu per satu tanpa batas.",
+            "nextId": "t7",
+            "insight": "Pencarian tanpa batas tidak memberi relasi rekursif primitif. Kuncinya, andaian adalah sub-derivasi, dan semua sub-derivasi sudah tersedia dalam $\\mathrm{SubtreeSeq}(d)$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Langkah $\\mathord{\\to}\\mathrm{Intro}$ dengan label $n$ menyimpulkan $(\\varphi \\to \\psi)$. Apa yang harus diperiksa?",
+        "choices": [
+          {
+            "label": "Ujung sub-derivasinya $\\psi$, ujungnya sendiri $(\\varphi \\to \\psi)$, dan setiap andaian berlabel $n$ di sub-derivasi itu berbentuk $\\varphi$.",
+            "nextId": "t8",
+            "insight": "Tepat. Dengan $a$ untuk $\\ulcorner \\varphi \\urcorner$: $(\\exists a < d)\\,(\\mathrm{Discharge}(a, (d)_1, \\mathrm{DischargeLabel}(d)) \\land \\mathrm{EndFmla}(d) = \\ulcorner ( \\urcorner \\frown a \\frown \\ulcorner \\to \\urcorner \\frown \\mathrm{EndFmla}((d)_1) \\frown \\ulcorner ) \\urcorner)$."
+          },
+          {
+            "label": "Cukup bahwa ada andaian $\\varphi$ berlabel $n$.",
+            "nextId": "t8",
+            "insight": "Itu tidak cukup dan juga tidak perlu. Yang perlu: semua andaian berlabel $n$ berbentuk $\\varphi$. Bila tak ada sama sekali, pengguguran hampa tetap sah."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Bagaimana $\\mathrm{Correct}(d)$ dirakit dari relasi-relasi $\\mathrm{FollowsBy}_R$?",
+        "choices": [
+          {
+            "label": "Formula ujungnya kalimat, dan salah satu dari enam belas kemungkinan “$\\mathrm{LastRule}(d) = k$ dan $\\mathrm{FollowsBy}_{R_k}(d)$” berlaku, atau $d$ hanya sebuah andaian $\\langle 0, x, n \\rangle$.",
+            "nextId": "t9",
+            "insight": "Benar. Disjungsi berhingga dan kuantor terbatas mempertahankan sifat rekursif primitif."
+          },
+          {
+            "label": "Semua enam belas $\\mathrm{FollowsBy}_R(d)$ harus berlaku sekaligus.",
+            "nextId": "t9",
+            "insight": "Satu langkah hanya memakai satu aturan. $\\mathrm{Correct}$ adalah disjungsi, dipasangkan dengan nomor aturannya, bukan konjungsi."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "$\\mathrm{Correct}$ hanya memeriksa langkah terakhir. Bagaimana kita memeriksa seluruh derivasi?",
+        "choices": [
+          {
+            "label": "$\\mathrm{Deriv}(d) \\Leftrightarrow (\\forall i < \\mathrm{len}(\\mathrm{SubtreeSeq}(d)))\\,(\\mathrm{Correct}((\\mathrm{SubtreeSeq}(d))_i))$: setiap sub-derivasi harus berakhir dengan langkah yang benar.",
+            "nextId": "t10",
+            "insight": "Tepat. Setiap inferensi adalah langkah terakhir dari salah satu sub-derivasi."
+          },
+          {
+            "label": "Dengan rekursi tak terbatas dari akar ke daun.",
+            "nextId": "t10",
+            "insight": "Tidak perlu: $\\mathrm{SubtreeSeq}(d)$ sudah menyodorkan semua sub-derivasi dalam satu barisan yang panjangnya terbatas."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Andaikan dalam $\\delta$ ada langkah $\\mathord{\\to}\\mathrm{Intro}^3$, dan ada andaian $[\\varphi]^3$. Apakah $\\varphi$ pasti gugur?",
+        "choices": [
+          {
+            "label": "Belum tentu. Bisa jadi andaian itu ada di cabang lain, sehingga jalurnya ke akar pohon tak melewati langkah berlabel $3$.",
+            "nextId": "t11",
+            "insight": "Tepat. Naskah memperingatkan: $\\delta$ bisa memuat kemunculan $\\varphi$ yang gugur dan yang tak gugur sekaligus. Karena itu $\\mathrm{OpenAssum}$ didefinisikan lewat jalur."
+          },
+          {
+            "label": "Ya, karena labelnya sama.",
+            "nextId": "t11",
+            "insight": "Label yang sama di cabang berbeda tidak saling menggugurkan. Andaian gugur hanya bila ia berada di dalam sub-derivasi yang berakhir dengan langkah berlabel sama."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bagaimana jalur itu dicari secara rekursif primitif?",
+        "choices": [
+          {
+            "label": "Sebagai sub-barisan $s$ dari $\\mathrm{SubtreeSeq}(d)$ dengan $(s)_0 = d$, unsur terakhirnya $\\langle 0, z, n \\rangle$, setiap unsur berikutnya sub-derivasi langsung unsur sebelumnya, dan tak satu pun unsur berlabel pengguguran $n$.",
+            "nextId": "t12",
+            "insight": "Benar. Semua kuantornya terbatas, termasuk $s < \\mathrm{SubtreeSeq}(d)$, jadi $\\mathrm{OpenAssum}$ rekursif primitif."
+          },
+          {
+            "label": "Dengan menebak jalurnya.",
+            "nextId": "t12",
+            "insight": "Menebak bukan prosedur. Yang dilakukan: mencoba semua sub-barisan dari daftar sub-derivasi, yang banyaknya terbatas."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Akhirnya, misalkan $\\Gamma$ rekursif primitif dengan predikat $R_\\Gamma$. Apa definisi $\\mathrm{Prf}_\\Gamma(x, y)$?",
+        "choices": [
+          {
+            "label": "$\\mathrm{Deriv}(x) \\land \\mathrm{EndFmla}(x) = y \\land (\\forall z < x)\\,(\\mathrm{OpenAssum}(z, x) \\to R_\\Gamma(z))$.",
+            "nextId": "t13",
+            "insight": "Tepat: derivasinya benar, ujungnya $\\varphi$, dan semua andaian tak gugurnya ada di $\\Gamma$. Relasi ini rekursif primitif."
+          },
+          {
+            "label": "$\\mathrm{Deriv}(x) \\land \\mathrm{EndFmla}(x) = y$, tanpa syarat apa pun pada andaian.",
+            "nextId": "t13",
+            "insight": "Tanpa syarat itu, siapa pun bisa “membuktikan” apa saja dengan mengandaikannya. Andaian yang tetap terbuka harus berasal dari $\\Gamma$."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Mari kita simpulkan. Setiap derivasi deduksi alami dapat disandikan sebagai tupel bersarang yang memuat banyaknya premis, sandi sub-derivasi, formula ujung, label pengguguran, dan nomor aturan. Dari sandi itu, fungsi pembaca, relasi $\\mathrm{Assum}$ dan $\\mathrm{Discharge}$, pemeriksaan satu langkah $\\mathrm{Correct}$, pemeriksaan seluruh pohon $\\mathrm{Deriv}$, pencarian andaian tak gugur $\\mathrm{OpenAssum}$, dan relasi bukti $\\mathrm{Prf}_\\Gamma$ semuanya rekursif primitif, karena setiap pencarian dibatasi oleh bilangan yang sedang diperiksa. Seperti titian akar yang bisa diperiksa dari catatannya tanpa diseberangi, bukti bisa diperiksa tanpa dipahami. Dan karena itu, bilangan kelak bisa membicarakan bukti."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ida · Sanggar Akar",
+    "authorHandle": "@ida_titianaka",
+    "authorBio": "Pengelola Sanggar Akar di Puluik-Puluik, Pesisir Selatan. Lulusan informatika yang pulang kampung untuk menumbuhkan titian akar. Mencatat setiap simpul sebagai satu bilangan.",
+    "timestamp": "6 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Sembilan tahun kami menumbuhkan titian akar kedua di hulu Batang Bayang, di atas bambu sementara. Minggu ini bambunya harus dicabut. Syarat dari nagari: robot kami harus bisa memastikan titiannya berdiri sendiri. Ternyata itu persis cara orang memeriksa bukti dengan menghitung. Utas.",
+        "likes": "3,4 rb",
+        "reposts": "612"
+      },
+      {
+        "index": 2,
+        "text": "1/ Derivasi deduksi alami = pohon formula. Daunnya andaian, sebagian diberi label karena nanti digugurkan. Andaian [φ]ⁿ dicatat sebagai tiga angka: tanpa premis, bilangan Gödel φ, dan labelnya. Label 0 artinya dibiarkan terbuka.",
+        "formula": "[\\varphi]^n \\mapsto \\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle",
+        "likes": "1,9 rb",
+        "reposts": "344",
+        "reply": {
+          "handle": "@nia_painan",
+          "displayName": "Nia",
+          "time": "5 jam lalu",
+          "text": "Jadi pita di bambu itu labelnya? Kenapa bukan nol untuk semua?",
+          "nestedReply": {
+            "handle": "@ida_titianaka",
+            "displayName": "Ida · Sanggar Akar",
+            "time": "5 jam lalu",
+            "text": "Karena kita perlu tahu simpul mana yang boleh membebaskan bambu mana. Nol cuma untuk akar yang memang bertumpu pada tonggak tetap."
+          }
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Simpul dengan k premis dicatat: banyak premis, catatan setiap premis UTUH, kesimpulan, label pengguguran, nomor aturan. Catatan memeluk catatan. Catatan simpul terakhir = seluruh jembatan.",
+        "formula": "\\langle 2, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\delta_2 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle",
+        "likes": "1,4 rb",
+        "reposts": "251"
+      },
+      {
+        "index": 4,
+        "text": "3/ Contoh mini dari jalinan pertama murid magangku: andaian φ∧ψ berlabel 1, eliminasi ∧ (nomor 2), lalu pengenalan → (nomor 5) yang menggugurkan label 1. Tiga tupel bersarang.",
+        "formula": "\\langle 1, \\langle 1, \\langle 0, \\ulcorner (\\varphi \\land \\psi) \\urcorner, 1 \\rangle, \\ulcorner \\varphi \\urcorner, 0, 2 \\rangle, \\ulcorner ((\\varphi \\land \\psi) \\to \\varphi) \\urcorner, 1, 5 \\rangle",
+        "likes": "1,1 rb",
+        "reposts": "203"
+      },
+      {
+        "index": 5,
+        "text": "4/ Robot kami cuma baca angka pertama. Dari situ ia tahu letak kesimpulan, label, dan aturan. Lalu untuk tiap aturan ada satu cara periksa, ditulis sebagai persamaan antarbilangan. Misalnya pengenalan ∧: ujung harus sama dengan sambungan ( ujung-kiri ∧ ujung-kanan ).",
+        "formula": "\\mathrm{EndFmla}(d) = \\ulcorner ( \\urcorner \\frown \\mathrm{EndFmla}((d)_1) \\frown \\ulcorner \\land \\urcorner \\frown \\mathrm{EndFmla}((d)_2) \\frown \\ulcorner ) \\urcorner",
+        "likes": "987",
+        "reposts": "176"
+      },
+      {
+        "index": 6,
+        "text": "5/ Pemeriksaan seluruh pohon: buka daftar semua sub-derivasi (SubtreeSeq), periksa langkah terakhir masing-masing. Kemarin semua lampu hijau. Lalu satu lampu merah, padahal tak ada simpul yang salah.",
+        "formula": "\\mathrm{Deriv}(d) \\Leftrightarrow (\\forall i < \\mathrm{len}(\\mathrm{SubtreeSeq}(d)))\\,\\big(\\mathrm{Correct}((\\mathrm{SubtreeSeq}(d))_i)\\big)",
+        "likes": "1,0 rb",
+        "reposts": "188"
+      },
+      {
+        "index": 7,
+        "text": "6/ Penyebabnya: akar berlabel 3 di cabang kanan. Simpul pembebas 3 memang ada, tapi di cabang kiri. Andaian tak gugur dicari lewat JALUR: dari akar pohon turun ke daun ⟨0, z, n⟩ tanpa melewati langkah berlabel n. Satu jalur yang lolos = masih terbuka. Pencariannya terbatas.",
+        "formula": "\\mathrm{OpenAssum}(z, d)",
+        "likes": "1,6 rb",
+        "reposts": "297",
+        "reply": {
+          "handle": "@mak_etek_rusli",
+          "displayName": "Rusli",
+          "time": "4 jam lalu",
+          "text": "Pita tiga itu sisa keranjang anak-anak hilir. Sudah saya ikat simpul baru tadi pagi."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Hasil akhirnya: “x sandi derivasi φ dari andaian di Γ” rekursif primitif, asal Γ rekursif primitif. Memeriksa bukti = menghitung, dan hitungannya selalu selesai. Bab berikutnya: aritmetika akan membicarakan bukti-buktinya sendiri. Sampai jumpa di hari balimau.",
+        "formula": "\\mathrm{Prf}_\\Gamma(x, y) \\Leftrightarrow \\mathrm{Deriv}(x) \\land \\mathrm{EndFmla}(x) = y \\land (\\forall z < x)\\,\\big(\\mathrm{OpenAssum}(z, x) \\to R_\\Gamma(z)\\big)",
+        "likes": "2,2 rb",
+        "reposts": "455"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari sebuah sanggar akar di hulu Batang Bayang.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Sandaran boleh ada, asal diberi nama.",
+        "resonance": "Andaian $[\\varphi]^n$ membawa labelnya: $\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle$."
+      },
+      {
+        "number": "02",
+        "text": "Catatan yang terakhir memuat semua catatan sebelumnya.",
+        "resonance": "Sandi derivasi memuat sandi sub-derivasinya utuh: $\\langle 1, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle$."
+      },
+      {
+        "number": "03",
+        "text": "Baca angka pertama, dan kamu tahu di mana mencari sisanya.",
+        "resonance": "$\\mathrm{EndFmla}(d) = (d)_{(d)_0+1}$."
+      },
+      {
+        "number": "04",
+        "text": "Setiap cara menjalin punya ukurannya sendiri.",
+        "resonance": "Satu relasi $\\mathrm{FollowsBy}_R$ untuk setiap aturan $R$; $\\mathrm{Correct}$ memilih yang sesuai dengan $\\mathrm{LastRule}(d)$."
+      },
+      {
+        "number": "05",
+        "text": "Pita yang sama belum tentu nasib yang sama.",
+        "resonance": "$\\delta$ bisa memuat kemunculan $\\varphi$ yang gugur dan yang tak gugur sekaligus."
+      },
+      {
+        "number": "06",
+        "text": "Satu jalan yang lolos sudah cukup untuk membuat sandaran tetap dibutuhkan.",
+        "resonance": "$\\mathrm{OpenAssum}(z, d)$ hanya meminta satu jalur tanpa langkah berlabel $n$."
+      },
+      {
+        "number": "07",
+        "text": "Pencarian yang dipagari oleh yang dipegang tak pernah tersesat.",
+        "resonance": "Semua kuantor dibatasi oleh $d$ atau $x$, sehingga semuanya rekursif primitif."
+      },
+      {
+        "number": "08",
+        "text": "Bukti yang baik bisa diperiksa tanpa diseberangi.",
+        "resonance": "$\\mathrm{Prf}_\\Gamma(x, y)$ rekursif primitif: memeriksa bukti adalah menghitung."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Pita Pudar di Cabang Kanan",
+    "subtitle": "Catatan batin Nia, siswi SMA dari Painan yang magang di sebuah sanggar akar, dari lampu merah sampai hari balimau",
+    "paragraphs": [
+      "Merah, kenapa merah, semua simpul sudah hijau, aku lihat sendiri simpul pembebas tiga kemarin, di cabang kiri, dekat batu yang ada lumutnya, Mak Etek mengikatnya sambil bersenandung lagu yang aku tidak tahu judulnya, jadi bambu tiga boleh dicabut, kan, tapi robot itu tidak mau, lampunya merah, kakinya enam merangkul cabang kanan seperti anak monyet merangkul induknya, Uni Ida tidak marah, cuma bilang naik, lihat, dan dari atas rangka sungai kelihatan lebih jauh dari biasanya, batu-batunya putih, airnya berisik, di cabang kanan ada akar halus di atas bambu, pitanya pudar, tiga, juga tiga, tapi jalannya dari tambang utama ke akar itu belok ke kanan dan tidak pernah lewat simpul yang kemarin, pita yang sama, nasib yang beda, aku tulis di pinggir buku.",
+      "Malam, beranda, nyamuk, Uni Ida bilang robot tidak memanjat, robot membaca daftar, semua sub-jalinan sudah ada di daftar, jalur itu cuma deretan dari daftar, mulai dari jembatan utuh, turun, turun, turun, sampai akar polos, dan di setiap langkah lihat labelnya, kalau ada yang tiga berarti jalur itu tertutup, kalau tidak ada sama sekali berarti akar itu masih menumpang, banyak deretan yang harus dicoba tapi tidak tak terhingga, dibatasi bilangannya sendiri, aku suka kalimat itu, dibatasi bilangannya sendiri, seperti aku dibatasi uang saku, aku bisa beli apa saja asal kurang dari itu, Mak Etek tidur di dalam, dengkurnya pelan, besok ia mau mengikat simpul baru, katanya isi cabang kanan akan berubah jadi janji, kalau ini maka itu, aku tidak tahu jembatan bisa berjanji.",
+      "Pagi balimau, orang-orang turun ke sungai bawa limau dan bunga, anak-anak berteriak, Mak Etek mencabut bambu satu per satu dan setiap kali titiannya melendut sedikit aku menahan napas, tidak jatuh, tidak jatuh, tidak jatuh, bambu terakhir, bambu tiga dari cabang kanan, pitanya pudar, Mak Etek kasih ke aku tanpa bilang apa-apa, Uni Ida menyuruhku menulis bilangan titian di halaman terakhir, aku tulis angka-angka depannya saja karena seluruhnya tidak akan muat, tidak apa-apa katanya, siapa pun yang tahu caranya bisa memeriksa tanpa datang ke sini, jadi jembatan ini sekarang ada dua, yang dari akar dan yang dari angka, dan yang dari angka bisa dibawa ke mana-mana, bahkan ke ngarai cermin di mimpi Uni Ida, aku pegang bambunya, ringan sekali untuk sesuatu yang menanggung begitu lama."
+    ]
+  },
+  "song": {
+    "title": "Pita Tigo di Batang Bayang",
+    "artist": "Talempong Sanggar Akar",
+    "album": "Almanak Ketaklengkapan · Lagu Ketujuh Bab Aritmetisasi",
+    "tempo": "96 BPM · Irama talempong pacik",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/deduksi-alami-tersandi/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di hulu Bayang akar bergantung,",
+          "di atas bambu ia menumpang;",
+          "pita bernomor diikat di ujung,",
+          "tanda andaian yang nanti dilepas."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Simpul dicatat lima perkara,",
+          "premis, catatan, isi, dan nomor;",
+          "catatan memeluk catatan lainnya,",
+          "satu bilangan memuat semua."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Pita tigo, pita tigo,",
+          "jalur mana yang lolos dari simpulmu?",
+          "Pita tigo, pita tigo,",
+          "satu jalan terbuka, belum boleh kau cabut."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Si Caliak membaca angka pertama,",
+          "lalu tahu ujung, label, aturan;",
+          "enam belas cara periksa dibawa,",
+          "setiap simpul lampunya menyala."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di cabang kiri simpul terikat,",
+          "di cabang kanan akar masih lekat;",
+          "pita yang sama, nasib berbeda,",
+          "jalur dicari, terbatas adanya."
+        ]
+      },
+      {
+        "label": "Reff Penutup",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Pita tigo, pita tigo,",
+          "simpul baru diikat di cabang kanan;",
+          "pita tigo, pita tigo,",
+          "titian berdiri, bukti pun terperiksa."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan dengan talempong pacik, talempong yang dipegang dan dipukul sambil berjalan, yang di Minangkabau mengiringi arak-arakan dan alek nagari. Beberapa pemain masing-masing memegang satu atau dua talempong dan memukulnya bergantian, sehingga melodi tersusun dari pukulan-pukulan kecil yang saling mengisi, seperti jalinan akar halus yang menjadi satu tambang. Reff memakai pukulan serempak yang tegas dengan seruan “pita tigo” (pita tiga dalam bahasa Minang); Bridge melambat, hanya satu talempong yang dipukul pelan, seperti Si Caliak yang menelusuri jalur satu per satu, lalu kembali ramai di Reff Penutup."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Titian Akar di Hulu Bayang",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari tepi Batang Bayang ke sebuah sanggar di hulu, menyentuh akar yang masih bersandar pada bambu, mengikuti seekor robot rotan menelusuri jalur, dan melihat sebuah titian berdiri sendiri. Bernapaslah pelan, dan ikuti setiap langkah tanpa terburu-buru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Tepi Sungai Berbatu",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di tepi Batang Bayang pada pagi hari. Air sungai jernih mengalir di antara batu-batu putih yang besar, dingin dan berisik. Di atasmu melengkung jembatan akar tua, akar-akarnya sebesar paha, saling melilit. Bau kulit kayu manis yang dijemur terbawa angin dari kampung.",
+        "sensoryCue": "Rasakan percikan air yang dingin di pergelangan kakimu dan dengar gemuruh sungai yang tak putus.",
+        "image": "/images/deduksi-alami-tersandi/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bisakah sebuah derivasi, pohon formula dengan andaian dan pengguguran, dicatat sebagai satu bilangan dan diperiksa dengan menghitung?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Akar di Atas Bambu",
+        "durationSeconds": 30,
+        "prompt": "Berjalanlah ke hulu, ke sanggar kecil di tepi sungai. Di sana sebuah titian muda tumbuh di atas rangka bambu. Sentuhlah seutas akar halus yang bersandar pada sebatang bambu. Pada bambu itu terikat pita kain yang warnanya sudah agak pudar.",
+        "sensoryCue": "Rasakan akar yang lembap dan lentur di telapak tanganmu, dan kain pita yang kasar di ujung jarimu.",
+        "conceptAnchor": "Akar di atas bambu berpita adalah andaian berlabel: $[\\varphi]^n \\mapsto \\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Simpul yang Memeluk Simpul",
+        "durationSeconds": 35,
+        "prompt": "Ikuti akar itu dengan tanganmu sampai ia bertemu akar lain dan dipilin menjadi satu simpul. Di simpul itu tergantung sekeping kayu kecil berukir titik-titik. Ikuti lagi sampai simpul berikutnya, dan berikutnya. Setiap simpul memuat jalinan-jalinan yang masuk ke dalamnya.",
+        "sensoryCue": "Rasakan simpul yang makin tebal di bawah tanganmu, dan titik-titik kecil di keping kayu seperti huruf timbul.",
+        "conceptAnchor": "Sandi derivasi memuat sandi sub-derivasinya: $\\langle 2, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\delta_2 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Robot yang Menelusuri Jalur",
+        "durationSeconds": 35,
+        "prompt": "Seekor robot kecil dari anyaman rotan merayap di sepanjang titian dengan enam kaki kuningannya. Ia berhenti di setiap simpul, meraba keping kayunya, lalu lampu di punggungnya menyala hijau. Di cabang kanan ia berhenti lebih lama. Lampunya merah. Ia menemukan satu jalur yang belum dibebaskan.",
+        "sensoryCue": "Dengarkan derit halus sendi kuningan dan bunyi klik kecil setiap kali lampu berganti warna.",
+        "conceptAnchor": "$\\mathrm{Deriv}$ memeriksa setiap sub-derivasi; $\\mathrm{OpenAssum}$ menemukan jalur ke andaian yang tak melewati langkah berlabel sama."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Bambu Terakhir",
+        "durationSeconds": 30,
+        "prompt": "Sebuah simpul baru diikat di cabang kanan, dan lampu robot itu kini hijau semua. Satu per satu bambu dicabut. Titian itu melendut sedikit, lalu diam, menanggung dirinya sendiri. Kamu memegang bambu terakhir dengan pitanya yang pudar. Tarik napas dalam, hembuskan, dan biarkan gambaran sungai, akar, dan robot itu tinggal bersamamu.",
+        "sensoryCue": "Rasakan bambu yang ringan di tanganmu dan angin sungai yang menyentuh wajahmu.",
+        "image": "/images/deduksi-alami-tersandi/puisi-art.webp",
+        "conceptAnchor": "$\\mathrm{Prf}_\\Gamma(x, y)$: derivasi benar, ujungnya $\\varphi$, dan andaian yang masih terbuka hanya dari $\\Gamma$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang menyandikan derivasi deduksi alami: bagaimana sebuah pohon dengan andaian berlabel menjadi satu bilangan, bagaimana membaca isinya, bagaimana setiap aturan diperiksa dengan hitungan, bagaimana andaian tak gugur ditemukan, dan mengapa semua itu rekursif primitif.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa tujuan bagian ini?",
+        "answer": "Menunjukkan bahwa relasi “$\\delta$ adalah derivasi deduksi alami untuk $\\varphi$ dari $\\Gamma$” adalah relasi rekursif primitif antara bilangan Gödel $\\delta$ dan $\\varphi$, asalkan $\\Gamma$ rekursif primitif. Dengan kata lain, memeriksa sebuah bukti bisa dilakukan dengan menghitung, dan hitungannya selalu selesai.",
+        "formula": "\\mathrm{Prf}_\\Gamma(x, y)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Bagaimana andaian disandikan?",
+        "answer": "Bila $\\delta$ hanya terdiri atas andaian $\\varphi$, sandinya $\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle$. Unsur pertama $0$ berarti tak ada sub-derivasi; $n$ adalah label pengguguran andaian itu, atau $0$ bila andaian itu tak gugur.",
+        "formula": "[\\varphi]^n \\mapsto \\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Bagaimana derivasi yang berakhir dengan inferensi disandikan?",
+        "answer": "Sebagai tupel $\\langle m, \\ulcorner \\delta_1 \\urcorner, \\dots, \\ulcorner \\delta_m \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle$ dengan $m \\in \\{0, 1, 2, 3\\}$ banyaknya premis, $\\delta_i$ sub-derivasi yang berakhir di premis, $\\varphi$ kesimpulan, $n$ label pengguguran langkah terakhir ($0$ bila tak menggugurkan apa pun), dan $k$ nomor aturan.",
+        "formula": "\\langle 1, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa arti Correct, Deriv, OpenAssum, dan Prf?",
+        "answer": "$\\mathrm{Correct}(d)$: langkah terakhir derivasi bersandi $d$ benar. $\\mathrm{Deriv}(d)$: seluruh derivasinya benar. $\\mathrm{OpenAssum}(z, d)$: $z$ bilangan Gödel sebuah andaian tak gugur dari derivasi itu. $\\mathrm{Prf}_\\Gamma(x, y)$: $x$ sandi derivasi yang benar untuk formula bersandi $y$, dengan semua andaian tak gugur di $\\Gamma$."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti tanda ⌜φ⌝ di bagian ini?",
+        "answer": "$\\ulcorner \\varphi \\urcorner$ adalah bilangan Gödel formula $\\varphi$, yaitu sandi barisan kode lambang-lambangnya. Naskah Open Logic menulisnya dengan tanda pagar kecil di kiri atas dan kanan atas, ${}^{\\#}\\varphi^{\\#}$; situs ini memakai kurung sudut seperti bagian-bagian lain. Sandi sebuah derivasi $\\delta$ juga ditulis $\\ulcorner \\delta \\urcorner$.",
+        "formula": "\\ulcorner \\varphi \\urcorner = \\langle c_{s_0}, \\dots, c_{s_{n-1}} \\rangle"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa formula ujung terletak di posisi (d)₀ + 1?",
+        "answer": "Unsur ke-$0$ tupel adalah banyaknya sub-derivasi, katakan $m$. Unsur ke-$1$ sampai ke-$m$ adalah sandi sub-derivasi. Jadi formula ujung ada di posisi $m + 1$, label pengguguran di $m + 2$, dan nomor aturan di $m + 3$.",
+        "formula": "\\mathrm{EndFmla}(d) = (d)_{(d)_0+1}, \\quad \\mathrm{DischargeLabel}(d) = (d)_{(d)_0+2}, \\quad \\mathrm{LastRule}(d) = (d)_{(d)_0+3}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti tanda ⌢ dalam definisi FollowsBy?",
+        "answer": "$s \\frown t$ adalah sandi sambungan dua barisan. Karena bilangan Gödel formula adalah sandi barisan lambang, menyusun formula majemuk sama dengan menyambung barisan: $\\ulcorner (\\varphi \\land \\psi) \\urcorner = \\ulcorner ( \\urcorner \\frown \\ulcorner \\varphi \\urcorner \\frown \\ulcorner \\land \\urcorner \\frown \\ulcorner \\psi \\urcorner \\frown \\ulcorner ) \\urcorner$. Fungsi sambungan rekursif primitif.",
+        "formula": "\\ulcorner (\\varphi \\land \\psi) \\urcorner = \\ulcorner ( \\urcorner \\frown \\ulcorner \\varphi \\urcorner \\frown \\ulcorner \\land \\urcorner \\frown \\ulcorner \\psi \\urcorner \\frown \\ulcorner ) \\urcorner"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa nomor aturan setiap aturan deduksi alami?",
+        "answer": "$\\land\\mathrm{Intro}$ $1$, $\\land\\mathrm{Elim}$ $2$, $\\lor\\mathrm{Intro}$ $3$, $\\lor\\mathrm{Elim}$ $4$, $\\mathord{\\to}\\mathrm{Intro}$ $5$, $\\mathord{\\to}\\mathrm{Elim}$ $6$, $\\lnot\\mathrm{Intro}$ $7$, $\\lnot\\mathrm{Elim}$ $8$, $\\bot_I$ $9$, $\\bot_C$ $10$, $\\forall\\mathrm{Intro}$ $11$, $\\forall\\mathrm{Elim}$ $12$, $\\exists\\mathrm{Intro}$ $13$, $\\exists\\mathrm{Elim}$ $14$, $\\mathord{=}\\mathrm{Intro}$ $15$, $\\mathord{=}\\mathrm{Elim}$ $16$. Pilihan nomornya hanya konvensi."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Kalau ada langkah berlabel n di derivasi, apakah semua andaian berlabel n pasti gugur?",
+        "answer": "Tidak. Andaian gugur hanya bila ia berada di dalam sub-derivasi yang berakhir dengan langkah berlabel $n$. Andaian berlabel sama di cabang lain bisa tetap tak gugur. Naskah memperingatkan bahwa $\\delta$ bisa memuat kemunculan $\\varphi$ yang gugur dan yang tak gugur sekaligus; karena itu $\\mathrm{OpenAssum}$ didefinisikan lewat jalur."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apa beda andaian dan aturan berpremis nol seperti pengenalan =?",
+        "answer": "Keduanya diawali $0$, tetapi andaian bersandi $\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle$ (tiga unsur) sedangkan inferensi berpremis nol bersandi $\\langle 0, \\ulcorner \\varphi \\urcorner, n, k \\rangle$ (empat unsur, dengan nomor aturan). Baris terakhir $\\mathrm{Correct}$, $d = \\langle 0, x, n \\rangle$, khusus untuk andaian.",
+        "formula": "\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle \\neq \\langle 0, \\ulcorner \\varphi \\urcorner, n, k \\rangle"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah Correct(d) memeriksa seluruh derivasi?",
+        "answer": "Tidak, hanya langkah terakhirnya. Pemeriksaan seluruh derivasi dilakukan oleh $\\mathrm{Deriv}(d)$, yang menerapkan $\\mathrm{Correct}$ pada setiap unsur $\\mathrm{SubtreeSeq}(d)$.",
+        "formula": "\\mathrm{Deriv}(d) \\Leftrightarrow (\\forall i < \\mathrm{len}(\\mathrm{SubtreeSeq}(d)))\\,\\big(\\mathrm{Correct}((\\mathrm{SubtreeSeq}(d))_i)\\big)"
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah pengenalan → wajib menggugurkan sebuah andaian?",
+        "answer": "Tidak. Syarat dalam $\\mathrm{FollowsBy}_{{\\to}\\mathrm{Intro}}$ adalah $\\mathrm{Discharge}(a, (d)_1, n)$: semua andaian berlabel $n$ berbentuk $\\varphi$. Bila tidak ada andaian berlabel $n$ sama sekali, syarat itu berlaku dengan sendirinya. Pengguguran hampa ini sesuai dengan aturan deduksi alami di bab sebelumnya."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Mengapa titian akar cocok untuk menggambarkan derivasi?",
+        "answer": "Titian akar tumbuh dari banyak akar halus yang dipilin menjadi simpul-simpul dan akhirnya satu tambang utama, seperti derivasi yang tumbuh dari andaian lewat inferensi menuju satu kesimpulan. Bambu sementara berpita nomor adalah andaian berlabel, dan simpul pembebas adalah langkah yang menggugurkan."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa peran Si Caliak dalam analogi?",
+        "answer": "Si Caliak adalah prosedur rekursif primitif: ia hanya menerima bilangan, membaca angka pertama untuk menemukan isi lainnya, memeriksa setiap simpul dengan cara sesuai jenisnya ($\\mathrm{Correct}$), membuka daftar semua sub-jalinan ($\\mathrm{SubtreeSeq}$), dan mencari jalur yang masih bersandar ($\\mathrm{OpenAssum}$). Semua pencariannya dibatasi oleh bilangan yang sedang ia pegang."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa semua pencarian dalam definisi boleh dibatasi oleh d?",
+        "answer": "Dalam pengodean pangkat prima, setiap unsur barisan lebih kecil daripada sandi barisan itu. Jadi bilangan Gödel sub-derivasi, formula, term, variabel, dan label yang termuat dalam sandi $d$ semuanya lebih kecil daripada $d$. Itulah yang membenarkan kuantor terbatas seperti $(\\exists a < d)$ dan $(\\exists t < d)$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa Correct mensyaratkan Sent(EndFmla(d))?",
+        "answer": "Deduksi alami dalam naskah bekerja dengan kalimat, bukan formula dengan variabel bebas; variabel eigen pada $\\forall\\mathrm{Intro}$ dan $\\exists\\mathrm{Elim}$ adalah konstanta. Karena $\\mathrm{Correct}$ diterapkan pada setiap sub-derivasi, syarat $\\mathrm{Sent}$ memastikan setiap formula dalam derivasi adalah kalimat.",
+        "formula": "\\mathrm{Sent}(\\mathrm{EndFmla}(d))"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana syarat variabel eigen pada pengenalan ∀ diperiksa?",
+        "answer": "Ini latihan dalam naskah. Kita harus menguji secara rekursif primitif bahwa variabel eigen $a$ tidak muncul di formula ujung derivasi maupun di andaian tak gugur mana pun. Naskah menyarankan memakai $\\mathrm{OpenAssum}$, yang dibuktikan rekursif primitif sesudahnya: misalnya dengan kuantor terbatas atas semua $z < d$ dengan $\\mathrm{OpenAssum}(z, (d)_1)$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa Γ harus rekursif primitif?",
+        "answer": "Klausa terakhir $\\mathrm{Prf}_\\Gamma$ memanggil $R_\\Gamma(z)$ untuk memeriksa bahwa andaian tak gugur ada di $\\Gamma$. Bila $R_\\Gamma$ rekursif primitif, seluruh definisi rekursif primitif. Bila $\\Gamma$ hanya terhitung (terputuskan), argumen yang sama memberi relasi $\\mathrm{Prf}_\\Gamma$ yang terhitung."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah hasil ini berarti Γ ⊢ φ terputuskan?",
+        "answer": "Tidak. $\\mathrm{Prf}_\\Gamma(x, y)$ terputuskan: diberi $x$ dan $y$, kita bisa memeriksa. Tetapi $\\Gamma \\vdash \\varphi$ berarti ada $x$ dengan $\\mathrm{Prf}_\\Gamma(x, \\ulcorner \\varphi \\urcorner)$, dan pencarian $x$ tidak dibatasi. Jadi himpunan teorema hanya tercacah terhitung, dan untuk teori yang cukup kuat, di bab-bab berikutnya terbukti tak terputuskan.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff (\\exists x)\\,\\big(\\mathrm{Prf}_\\Gamma(x, \\ulcorner \\varphi \\urcorner)\\big)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Ke mana hasil ini dipakai?",
+        "answer": "Relasi $\\mathrm{Prf}_\\Gamma$ akan diwakili di dalam aritmetika Robinson $\\mathbf{Q}$, menghasilkan predikat keterbuktian. Bersama lema titik tetap, ini membawa ke teorema ketaklengkapan Gödel: teori yang konsisten, teraksiomakan, dan cukup kuat tidak membuktikan semua kebenaran aritmetika."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang derivasi dalam deduksi alami, bagian ketujuh bab Arithmetization of Syntax di Open Logic: cara menyandikan derivasi sebagai tupel bersarang, contoh, fungsi pembaca, relasi tentang andaian dan pengguguran, proposisi Correct, Deriv, OpenAssum, dan Prf beserta buktinya, dan latihan naskah. Sesudahnya ada catatan pemula, contoh tambahan, dan latihan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Ingatan: Sandi Barisan, Bilangan Gödel, dan Sandi Pohon",
+        "body": "Dari bab-bab sebelumnya: $\\langle n_0, \\dots, n_k \\rangle$ adalah sandi barisan dengan pangkat bilangan prima, $(s)_i$ unsur ke-$i$, $\\mathrm{len}(s)$ panjangnya, dan $s \\frown t$ sambungannya; semuanya rekursif primitif. Bilangan Gödel $\\ulcorner \\varphi \\urcorner$ sebuah formula adalah sandi barisan kode lambangnya. Dari bagian-bagian sebelumnya bab ini, $\\mathrm{Var}$, $\\mathrm{ClTerm}$, $\\mathrm{Frm}$, $\\mathrm{Sent}$, dan $\\mathrm{Subst}$ rekursif primitif. Dari bab fungsi rekursif, $\\mathrm{SubtreeSeq}(d)$ memberi barisan sandi semua subpohon dari pohon bersandi $d$.",
+        "formula": "\\langle n_0, \\dots, n_k \\rangle, \\quad (s)_i, \\quad \\mathrm{len}(s), \\quad s \\frown t, \\quad \\mathrm{SubtreeSeq}(d)"
+      },
+      {
+        "kind": "explain",
+        "title": "Derivasi dalam Deduksi Alami",
+        "body": "Untuk mengaritmetisasi derivasi, kita harus mewakili derivasi sebagai bilangan. Karena derivasi adalah pohon formula yang setiap inferensinya membawa satu atau dua label, representasi rekursif adalah pendekatan yang paling jelas: kita mewakili derivasi sebagai tupel, yang komponennya adalah banyaknya sub-derivasi langsung yang berujung di premis inferensi terakhir, representasi sub-derivasi itu, formula ujung, label pengguguran inferensi terakhir, dan bilangan yang menunjukkan jenis inferensi terakhir."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi",
+        "body": "Bila $\\delta$ derivasi dalam deduksi alami, $\\ulcorner \\delta \\urcorner$ didefinisikan secara induktif sebagai berikut:\n(1) Bila $\\delta$ hanya terdiri atas andaian $\\varphi$, maka $\\ulcorner \\delta \\urcorner$ adalah $\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle$. Bilangan $n$ bernilai $0$ bila andaian itu tak gugur, dan label angkanya bila tidak.\n(2) Bila $\\delta$ berakhir dengan inferensi berpremis nol, satu, dua, atau tiga, maka $\\ulcorner \\delta \\urcorner$ berturut-turut adalah $\\langle 0, \\ulcorner \\varphi \\urcorner, n, k \\rangle$, $\\langle 1, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle$, $\\langle 2, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\delta_2 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle$, atau $\\langle 3, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\delta_2 \\urcorner, \\ulcorner \\delta_3 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle$. Di sini $\\delta_1$, $\\delta_2$, $\\delta_3$ adalah sub-derivasi yang berakhir di premis-premis inferensi terakhir dalam $\\delta$, $\\varphi$ kesimpulan inferensi terakhir dalam $\\delta$, $n$ label pengguguran inferensi terakhir ($0$ bila inferensi itu tidak menggugurkan andaian apa pun), dan $k$ diberikan oleh tabel berikut menurut aturan yang dipakai pada inferensi terakhir.",
+        "formula": "\\langle 0, \\ulcorner \\varphi \\urcorner, n, k \\rangle, \\;\\; \\langle 1, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle, \\;\\; \\langle 2, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\delta_2 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle, \\;\\; \\langle 3, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\delta_2 \\urcorner, \\ulcorner \\delta_3 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle"
+      },
+      {
+        "kind": "defn",
+        "title": "Tabel Nomor Aturan",
+        "body": "Aturan dan nomornya: $\\land\\mathrm{Intro}$ $1$, $\\land\\mathrm{Elim}$ $2$, $\\lor\\mathrm{Intro}$ $3$, $\\lor\\mathrm{Elim}$ $4$; $\\mathord{\\to}\\mathrm{Intro}$ $5$, $\\mathord{\\to}\\mathrm{Elim}$ $6$, $\\lnot\\mathrm{Intro}$ $7$, $\\lnot\\mathrm{Elim}$ $8$; $\\bot_I$ $9$, $\\bot_C$ $10$, $\\forall\\mathrm{Intro}$ $11$, $\\forall\\mathrm{Elim}$ $12$; $\\exists\\mathrm{Intro}$ $13$, $\\exists\\mathrm{Elim}$ $14$, $\\mathord{=}\\mathrm{Intro}$ $15$, $\\mathord{=}\\mathrm{Elim}$ $16$.",
+        "formula": "\\begin{array}{cccccccc} \\land\\mathrm{Intro} & \\land\\mathrm{Elim} & \\lor\\mathrm{Intro} & \\lor\\mathrm{Elim} & {\\to}\\mathrm{Intro} & {\\to}\\mathrm{Elim} & \\lnot\\mathrm{Intro} & \\lnot\\mathrm{Elim} \\\\ 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\\\[1ex] \\bot_I & \\bot_C & \\forall\\mathrm{Intro} & \\forall\\mathrm{Elim} & \\exists\\mathrm{Intro} & \\exists\\mathrm{Elim} & {=}\\mathrm{Intro} & {=}\\mathrm{Elim} \\\\ 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 \\end{array}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh",
+        "body": "Tinjau derivasi yang sangat sederhana: andaian $[\\varphi \\land \\psi]^1$, lalu $\\varphi$ dengan $\\land\\mathrm{Elim}$, lalu $(\\varphi \\land \\psi) \\to \\varphi$ dengan $\\mathord{\\to}\\mathrm{Intro}$ yang menggugurkan label $1$.\nBilangan Gödel andaiannya adalah $d_0 = \\langle 0, \\ulcorner \\varphi \\land \\psi \\urcorner, 1 \\rangle$. Bilangan Gödel derivasi yang berakhir di kesimpulan $\\land\\mathrm{Elim}$ adalah $d_1 = \\langle 1, d_0, \\ulcorner \\varphi \\urcorner, 0, 2 \\rangle$ ($1$ karena $\\land\\mathrm{Elim}$ berpremis satu, bilangan Gödel kesimpulan $\\varphi$, $0$ karena tak ada andaian yang digugurkan, dan $2$ bilangan yang menyandikan $\\land\\mathrm{Elim}$). Bilangan Gödel seluruh derivasi adalah $\\langle 1, d_1, \\ulcorner ((\\varphi \\land \\psi) \\to \\varphi) \\urcorner, 1, 5 \\rangle$, yaitu bilangan pada rumus di bawah.",
+        "formula": "\\langle 1, \\langle 1, \\langle 0, \\ulcorner (\\varphi \\land \\psi) \\urcorner, 1 \\rangle, \\ulcorner \\varphi \\urcorner, 0, 2 \\rangle, \\ulcorner ((\\varphi \\land \\psi) \\to \\varphi) \\urcorner, 1, 5 \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Memanipulasi Sandi Derivasi",
+        "body": "Setelah menetapkan representasi derivasi, kita juga harus menunjukkan bahwa kita bisa memanipulasi bilangan Gödel derivasi secara rekursif primitif, serta menyatakan sifat dan relasi pentingnya. Beberapa operasi sederhana: diberi bilangan Gödel $d$ sebuah derivasi, $\\mathrm{EndFmla}(d) = (d)_{(d)_0+1}$ memberi bilangan Gödel formula ujungnya, $\\mathrm{DischargeLabel}(d) = (d)_{(d)_0+2}$ memberi label pengguguran, dan $\\mathrm{LastRule}(d) = (d)_{(d)_0+3}$ memberi bilangan yang menunjukkan jenis inferensi terakhir. Beberapa operasi jauh lebih sulit. Setidaknya kita akan membuat sketsa caranya. Tujuannya menunjukkan bahwa relasi “$\\delta$ adalah derivasi $\\varphi$ dari $\\Gamma$” adalah relasi rekursif primitif antara bilangan Gödel $\\delta$ dan $\\varphi$.",
+        "formula": "\\mathrm{EndFmla}(d) = (d)_{(d)_0+1}, \\quad \\mathrm{DischargeLabel}(d) = (d)_{(d)_0+2}, \\quad \\mathrm{LastRule}(d) = (d)_{(d)_0+3}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (Andaian dan Pengguguran)",
+        "body": "Relasi-relasi berikut rekursif primitif:\n(1) $\\varphi$ muncul sebagai andaian dalam $\\delta$ dengan label $n$.\n(2) Semua andaian dalam $\\delta$ dengan label $n$ berbentuk $\\varphi$ (yaitu, kita boleh menggugurkan andaian $\\varphi$ dengan label $n$ di $\\delta$)."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Kita harus menunjukkan bahwa relasi-relasi yang sesuai antara bilangan Gödel formula dan bilangan Gödel derivasi rekursif primitif.\n(1) Kita ingin menunjukkan bahwa $\\mathrm{Assum}(x, d, n)$, yang berlaku bila $x$ bilangan Gödel sebuah andaian berlabel $n$ dari derivasi bersandi $d$, rekursif primitif. Ini berlaku bila derivasi bersandi $\\langle 0, x, n \\rangle$ adalah sub-derivasi dari $d$. Perhatikan bahwa cara kita menyandikan derivasi adalah kasus khusus penyandian pohon yang diperkenalkan di bab fungsi rekursif, sehingga fungsi rekursif primitif $\\mathrm{SubtreeSeq}(d)$ memberi barisan bilangan Gödel semua sub-derivasi $d$ (panjangnya paling banyak $d$). Jadi kita bisa mendefinisikan $\\mathrm{Assum}(x, d, n) \\Leftrightarrow (\\exists i < d)\\,((\\mathrm{SubtreeSeq}(d))_i = \\langle 0, x, n \\rangle)$.\n(2) Kita ingin menunjukkan bahwa $\\mathrm{Discharge}(x, d, n)$, yang berlaku bila semua andaian berlabel $n$ dalam derivasi bersandi $d$ adalah formula bersandi $x$, rekursif primitif. Relasi ini berlaku tepat bila $(\\forall y < d)\\,(\\mathrm{Assum}(y, d, n) \\to y = x)$.",
+        "formula": "\\mathrm{Assum}(x, d, n) \\Leftrightarrow (\\exists i < d)\\,\\big((\\mathrm{SubtreeSeq}(d))_i = \\langle 0, x, n \\rangle\\big)"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (Correct)",
+        "body": "Sifat $\\mathrm{Correct}(d)$, yang berlaku tepat bila inferensi terakhir dalam derivasi $\\delta$ bersandi $d$ benar, rekursif primitif."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Pola Umum dan Pengenalan ∧",
+        "body": "Di sini kita harus menunjukkan bahwa untuk setiap aturan inferensi $R$, relasi $\\mathrm{FollowsBy}_R(d)$ rekursif primitif, dengan $\\mathrm{FollowsBy}_R(d)$ berlaku tepat bila $d$ bilangan Gödel derivasi $\\delta$, dan formula ujung $\\delta$ mengikuti dari sub-derivasi langsung $\\delta$ lewat penerapan $R$ yang benar.\nKasus yang sederhana adalah aturan $\\land\\mathrm{Intro}$. Bila $\\delta$ berakhir dengan inferensi $\\land\\mathrm{Intro}$ yang benar, ia berbentuk: $\\delta_1$ berujung $\\varphi$, $\\delta_2$ berujung $\\psi$, dan kesimpulannya $\\varphi \\land \\psi$. Maka bilangan Gödel $d$ dari $\\delta$ adalah $\\langle 2, d_1, d_2, \\ulcorner (\\varphi \\land \\psi) \\urcorner, 0, k \\rangle$ dengan $\\mathrm{EndFmla}(d_1) = \\ulcorner \\varphi \\urcorner$, $\\mathrm{EndFmla}(d_2) = \\ulcorner \\psi \\urcorner$, $n = 0$, dan $k = 1$. Jadi kita bisa mendefinisikan $\\mathrm{FollowsBy}_{\\land\\mathrm{Intro}}(d)$ sebagai rumus di bawah.",
+        "formula": "(d)_0 = 2 \\land \\mathrm{DischargeLabel}(d) = 0 \\land \\mathrm{LastRule}(d) = 1 \\land \\mathrm{EndFmla}(d) = \\ulcorner ( \\urcorner \\frown \\mathrm{EndFmla}((d)_1) \\frown \\ulcorner \\land \\urcorner \\frown \\mathrm{EndFmla}((d)_2) \\frown \\ulcorner ) \\urcorner"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Pengenalan =",
+        "body": "Contoh sederhana lain adalah aturan $\\mathord{=}\\mathrm{Intro}$. Aturan ini tak berpremis, jadi $(d)_0 = 0$, seperti andaian. Ia juga tak punya label pengguguran, yaitu $n = 0$. Tetapi $\\varphi$ harus berbentuk $t = t$ untuk suatu term tertutup $t$. Definisi rekursif primitifnya adalah rumus di bawah.",
+        "formula": "(d)_0 = 0 \\land \\mathrm{DischargeLabel}(d) = 0 \\land (\\exists t < d)\\,\\big(\\mathrm{ClTerm}(t) \\land \\mathrm{EndFmla}(d) = \\ulcorner {=}( \\urcorner \\frown t \\frown \\ulcorner , \\urcorner \\frown t \\frown \\ulcorner ) \\urcorner\\big)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Pengenalan →",
+        "body": "Untuk contoh yang lebih rumit, $\\mathrm{FollowsBy}_{{\\to}\\mathrm{Intro}}(d)$ berlaku tepat bila formula ujung $\\delta$ berbentuk $(\\varphi \\to \\psi)$, formula ujung $\\delta_1$ adalah $\\psi$, dan setiap andaian dalam $\\delta$ berlabel $n$ berbentuk $\\varphi$. Kita bisa menyatakannya secara rekursif primitif dengan rumus di bawah. (Pikirkan $a$ sebagai bilangan Gödel $\\varphi$.)",
+        "formula": "(d)_0 = 1 \\land (\\exists a < d)\\,\\big(\\mathrm{Discharge}(a, (d)_1, \\mathrm{DischargeLabel}(d)) \\land \\mathrm{EndFmla}(d) = (\\ulcorner ( \\urcorner \\frown a \\frown \\ulcorner \\to \\urcorner \\frown \\mathrm{EndFmla}((d)_1) \\frown \\ulcorner ) \\urcorner)\\big)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Pengenalan ∃",
+        "body": "Untuk contoh lain, tinjau $\\exists\\mathrm{Intro}$. Di sini, inferensi terakhir dalam $\\delta$ benar tepat bila ada formula $\\varphi$, term tertutup $t$, dan variabel $x$ sehingga $\\varphi[t/x]$ adalah formula ujung derivasi $\\delta_1$ dan $\\exists x\\, \\varphi$ adalah kesimpulan inferensi terakhir. Jadi $\\mathrm{FollowsBy}_{\\exists\\mathrm{Intro}}(d)$ berlaku tepat bila rumus di bawah berlaku.",
+        "formula": "(d)_0 = 1 \\land \\mathrm{DischargeLabel}(d) = 0 \\land (\\exists a < d)\\,(\\exists x < d)\\,(\\exists t < d)\\,\\big(\\mathrm{ClTerm}(t) \\land \\mathrm{Var}(x) \\land \\mathrm{Subst}(a, t, x) = \\mathrm{EndFmla}((d)_1) \\land \\mathrm{EndFmla}(d) = (\\ulcorner \\exists \\urcorner \\frown x \\frown a)\\big)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti: Merangkai Correct",
+        "body": "Kita lalu mendefinisikan $\\mathrm{Correct}(d)$ sebagai rumus di bawah. Baris pertama memastikan formula ujung $d$ adalah kalimat. Baris terakhir menangani kasus $d$ hanya sebuah andaian.",
+        "formula": "\\mathrm{Sent}(\\mathrm{EndFmla}(d)) \\land \\big[(\\mathrm{LastRule}(d) = 1 \\land \\mathrm{FollowsBy}_{\\land\\mathrm{Intro}}(d)) \\lor \\dots \\lor (\\mathrm{LastRule}(d) = 16 \\land \\mathrm{FollowsBy}_{=\\mathrm{Elim}}(d)) \\lor (\\exists n < d)\\,(\\exists x < d)\\,(d = \\langle 0, x, n \\rangle)\\big]"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal dari Naskah",
+        "body": "Definisikan sifat-sifat berikut seperti dalam proposisi tentang $\\mathrm{Correct}$:\n(1) $\\mathrm{FollowsBy}_{{\\to}\\mathrm{Elim}}(d)$,\n(2) $\\mathrm{FollowsBy}_{=\\mathrm{Elim}}(d)$,\n(3) $\\mathrm{FollowsBy}_{\\lor\\mathrm{Elim}}(d)$,\n(4) $\\mathrm{FollowsBy}_{\\forall\\mathrm{Intro}}(d)$.\nUntuk yang terakhir, kamu juga harus menunjukkan bahwa kamu bisa menguji secara rekursif primitif apakah inferensi terakhir derivasi bersandi $d$ memenuhi syarat variabel eigen, yaitu variabel eigen $a$ dari inferensi $\\forall\\mathrm{Intro}$ tidak muncul di formula ujung $d$ maupun di andaian tak gugur dari $d$. Kamu boleh memakai predikat rekursif primitif $\\mathrm{OpenAssum}$ dari proposisi di bawah untuk ini."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (Deriv)",
+        "body": "Relasi $\\mathrm{Deriv}(d)$, yang berlaku bila $d$ bilangan Gödel sebuah derivasi $\\delta$ yang benar, rekursif primitif."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Derivasi $\\delta$ benar bila setiap inferensinya penerapan aturan yang benar, yaitu bila setiap sub-derivasinya berakhir dengan inferensi yang benar. Jadi $\\mathrm{Deriv}(d)$ tepat bila rumus di bawah berlaku.",
+        "formula": "(\\forall i < \\mathrm{len}(\\mathrm{SubtreeSeq}(d)))\\,\\big(\\mathrm{Correct}((\\mathrm{SubtreeSeq}(d))_i)\\big)"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (OpenAssum)",
+        "body": "Relasi $\\mathrm{OpenAssum}(z, d)$, yang berlaku bila $z$ bilangan Gödel sebuah andaian tak gugur $\\varphi$ dari derivasi $\\delta$ bersandi $d$, rekursif primitif."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Sebuah kemunculan andaian gugur bila ia muncul dengan label $n$ di dalam sub-derivasi $\\delta$ yang berakhir dengan aturan berlabel pengguguran $n$. Jadi $\\varphi$ andaian tak gugur dari $\\delta$ bila setidaknya satu kemunculannya tidak gugur di $\\delta$. Kita harus hati-hati: $\\delta$ bisa memuat kemunculan $\\varphi$ yang gugur dan yang tak gugur sekaligus.\nTinjau barisan $\\delta_0, \\dots, \\delta_k$ dengan $\\delta_0 = \\delta$, $\\delta_k$ andaian $[\\varphi]^n$ (untuk suatu $n$), dan $\\delta_{i+1}$ sub-derivasi langsung dari $\\delta_i$. Bila ada barisan seperti itu yang tak satu pun $\\delta_i$-nya berakhir dengan inferensi berlabel pengguguran $n$, maka $\\varphi$ andaian tak gugur dari $\\delta$.\nFungsi rekursif primitif $\\mathrm{SubtreeSeq}(d)$ memberi kita barisan bilangan Gödel semua sub-derivasi $\\delta$. Barisan bilangan Gödel sub-derivasi $\\delta$ mana pun adalah sub-barisan darinya. Menjadi sub-barisan adalah relasi rekursif primitif: $\\mathrm{Subseq}(s, s')$ berlaku tepat bila $(\\forall i < \\mathrm{len}(s))\\,(\\exists j < \\mathrm{len}(s'))\\,((s)_i = (s')_j)$. Menjadi sub-derivasi langsung juga: $\\mathrm{Subderiv}(d, d')$ tepat bila $(\\exists j < (d')_0)\\,(d = (d')_j)$. Jadi kita bisa mendefinisikan $\\mathrm{OpenAssum}(z, d)$ dengan rumus di bawah.",
+        "formula": "(\\exists s < \\mathrm{SubtreeSeq}(d))\\,\\Big(\\mathrm{Subseq}(s, \\mathrm{SubtreeSeq}(d)) \\land (s)_0 = d \\land (\\exists n < d)\\,\\big((s)_{\\mathrm{len}(s) \\mathbin{\\dot-} 1} = \\langle 0, z, n \\rangle \\land (\\forall i < \\mathrm{len}(s) \\mathbin{\\dot-} 1)\\,(\\mathrm{Subderiv}((s)_{i+1}, (s)_i) \\land \\mathrm{DischargeLabel}((s)_i) \\neq n)\\big)\\Big)"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi (Prf)",
+        "body": "Misalkan $\\Gamma$ himpunan kalimat yang rekursif primitif. Maka relasi $\\mathrm{Prf}_\\Gamma(x, y)$ yang menyatakan “$x$ adalah sandi sebuah derivasi $\\delta$ untuk $\\varphi$ dari andaian tak gugur di $\\Gamma$, dan $y$ adalah bilangan Gödel $\\varphi$” rekursif primitif."
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Misalkan “$y \\in \\Gamma$” diberikan oleh predikat rekursif primitif $R_\\Gamma(y)$. Kita harus menunjukkan bahwa $\\mathrm{Prf}_\\Gamma(x, y)$, yang berlaku tepat bila $y$ bilangan Gödel sebuah kalimat $\\varphi$ dan $x$ sandi sebuah derivasi deduksi alami dengan formula ujung $\\varphi$ dan semua andaian tak gugurnya di $\\Gamma$, rekursif primitif.\nMenurut proposisi tentang $\\mathrm{Deriv}$, sifat $\\mathrm{Deriv}(x)$, yang berlaku tepat bila $x$ bilangan Gödel derivasi $\\delta$ yang benar dalam deduksi alami, rekursif primitif. Jadi kita bisa mendefinisikan $\\mathrm{Prf}_\\Gamma(x, y)$ dengan rumus di bawah.",
+        "formula": "\\mathrm{Deriv}(x) \\land \\mathrm{EndFmla}(x) = y \\land (\\forall z < x)\\,\\big(\\mathrm{OpenAssum}(z, x) \\to R_\\Gamma(z)\\big)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Label 0 Dicadangkan",
+        "body": "Label pengguguran sungguhan dalam deduksi alami selalu bilangan $1$ atau lebih. Dengan memakai $0$ untuk andaian yang tak diberi label dan untuk inferensi yang tak menggugurkan apa pun, satu posisi tupel cukup untuk dua keperluan. Akibatnya, $\\mathord{=}\\mathrm{Intro}$, $\\land\\mathrm{Intro}$, dan $\\exists\\mathrm{Intro}$ dalam definisi di atas semuanya mensyaratkan $\\mathrm{DischargeLabel}(d) = 0$.",
+        "tag": "novice"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Andaian Lawan Aturan Tanpa Premis",
+        "body": "Andaian $\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle$ dan inferensi berpremis nol $\\langle 0, \\ulcorner \\varphi \\urcorner, n, k \\rangle$ sama-sama diawali $0$. Yang membedakan adalah panjang tupelnya. Karena itu baris terakhir $\\mathrm{Correct}$ menulis persamaan utuh $d = \\langle 0, x, n \\rangle$, yang memaksa panjang tiga.",
+        "tag": "novice",
+        "formula": "\\langle 0, \\ulcorner \\varphi \\urcorner, n \\rangle \\neq \\langle 0, \\ulcorner \\varphi \\urcorner, n, k \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Pencarian Terbatas",
+        "body": "Dalam pengodean pangkat prima, setiap unsur barisan lebih kecil daripada sandinya, dan sandi sub-derivasi termuat sebagai unsur. Karena itu bilangan Gödel apa pun yang “ada di dalam” $d$, entah formula, term, variabel, label, atau sub-derivasi, lebih kecil daripada $d$. Semua kuantor dalam bagian ini bisa dibatasi oleh $d$ atau $x$, dan kuantor terbatas mempertahankan sifat rekursif primitif.",
+        "tag": "novice"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Penerjemah: Posisi Sub-Derivasi Langsung",
+        "body": "Dalam tupel $\\langle m, \\ulcorner \\delta_1 \\urcorner, \\dots, \\ulcorner \\delta_m \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle$, sub-derivasi langsung menempati posisi $1$ sampai $m = (d')_0$; posisi $0$ berisi banyaknya. Rumus naskah untuk $\\mathrm{Subderiv}$ menulis $(\\exists j < (d')_0)\\,(d = (d')_j)$; supaya tepat menjangkau posisi $1$ sampai $(d')_0$, bacalah sebagai rumus di bawah.",
+        "formula": "\\mathrm{Subderiv}(d, d') \\Leftrightarrow (\\exists j < (d')_0)\\,\\big(d = (d')_{j+1}\\big)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Penerjemah: Label 0 dalam OpenAssum",
+        "body": "Label $0$ dipakai untuk dua hal: andaian yang dibiarkan tak gugur, dan inferensi yang tidak menggugurkan apa pun. Akibatnya, bila rumus $\\mathrm{OpenAssum}$ dibaca harfiah dengan $n = 0$, syarat $\\mathrm{DischargeLabel}((s)_i) \\neq 0$ gagal di setiap inferensi biasa di sepanjang jalur, sehingga andaian berlabel $0$ yang terletak di bawah inferensi mana pun tidak akan terdeteksi sebagai tak gugur. Padahal andaian berlabel $0$ memang tak pernah digugurkan. Cara membaca yang dimaksud: syarat label hanya berlaku untuk $n \\neq 0$, misalnya dengan mengganti $\\mathrm{DischargeLabel}((s)_i) \\neq n$ menjadi $(n = 0 \\lor \\mathrm{DischargeLabel}((s)_i) \\neq n)$. Perbaikan ini tetap rekursif primitif.",
+        "formula": "(\\forall i < \\mathrm{len}(s) \\mathbin{\\dot-} 1)\\,\\big(\\mathrm{Subderiv}((s)_{i+1}, (s)_i) \\land (n = 0 \\lor \\mathrm{DischargeLabel}((s)_i) \\neq n)\\big)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan Penerjemah: Kurung dalam Contoh",
+        "body": "Dalam contoh naskah, andaian pertama ditulis dengan $\\ulcorner \\varphi \\land \\psi \\urcorner$, tetapi dalam bilangan lengkapnya ditulis $\\ulcorner (\\varphi \\land \\psi) \\urcorner$. Bentuk resmi formula dalam bab ini memakai kurung luar, jadi keduanya dimaksudkan sama: bilangan Gödel formula $(\\varphi \\land \\psi)$."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Derivasi dengan Dua Premis",
+        "body": "Tinjau derivasi: andaian $[\\varphi]^1$ dan andaian tak gugur $\\psi$, lalu $\\varphi \\land \\psi$ dengan $\\land\\mathrm{Intro}$, lalu $\\varphi \\to (\\varphi \\land \\psi)$ dengan $\\mathord{\\to}\\mathrm{Intro}$ berlabel $1$.\nSandinya: $e_1 = \\langle 0, \\ulcorner \\varphi \\urcorner, 1 \\rangle$, $e_2 = \\langle 0, \\ulcorner \\psi \\urcorner, 0 \\rangle$, $e_3 = \\langle 2, e_1, e_2, \\ulcorner (\\varphi \\land \\psi) \\urcorner, 0, 1 \\rangle$, dan seluruhnya $e = \\langle 1, e_3, \\ulcorner (\\varphi \\to (\\varphi \\land \\psi)) \\urcorner, 1, 5 \\rangle$.\nAndaian tak gugurnya hanya $\\psi$, yang memang ditulis dengan label $0$. Jalur $e, e_3, e_1$ berakhir di andaian berlabel $1$ dan melewati $e$, yang label penggugurannya $1$; jadi kemunculan $\\varphi$ itu gugur, dan karena tak ada kemunculan $\\varphi$ lain, $\\varphi$ bukan andaian tak gugur. Bila rumus $\\mathrm{OpenAssum}$ naskah dibaca harfiah untuk $\\psi$ dengan $n = 0$, jalur $e, e_3, e_2$ akan tersandung di $e_3$, karena label pengguguran $e_3$ juga $0$; lihat catatan penerjemah tentang label $0$.",
+        "formula": "e = \\langle 1, \\langle 2, \\langle 0, \\ulcorner \\varphi \\urcorner, 1 \\rangle, \\langle 0, \\ulcorner \\psi \\urcorner, 0 \\rangle, \\ulcorner (\\varphi \\land \\psi) \\urcorner, 0, 1 \\rangle, \\ulcorner (\\varphi \\to (\\varphi \\land \\psi)) \\urcorner, 1, 5 \\rangle"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh Tambahan: Gugur di Satu Cabang, Terbuka di Cabang Lain",
+        "body": "Misalkan $\\delta$ berakhir dengan $\\land\\mathrm{Intro}$ yang premis kirinya $\\varphi \\to \\varphi$, diperoleh dari $[\\varphi]^3$ dengan $\\mathord{\\to}\\mathrm{Intro}^3$, dan premis kanannya andaian $[\\varphi]^3$ sendirian. Maka $\\mathrm{Assum}(\\ulcorner \\varphi \\urcorner, \\ulcorner \\delta \\urcorner, 3)$ berlaku, dan ada langkah berlabel $3$ di $\\delta$, tetapi $\\mathrm{OpenAssum}(\\ulcorner \\varphi \\urcorner, \\ulcorner \\delta \\urcorner)$ juga berlaku: jalur dari $\\delta$ langsung ke premis kanan tidak melewati langkah berlabel $3$. Label $3$ di premis kanan hanyalah tanda yang tertulis; tak ada langkah di sepanjang jalurnya yang menggugurkannya. Derivasi ini menunjukkan $\\varphi \\vdash (\\varphi \\to \\varphi) \\land \\varphi$.",
+        "formula": "\\dfrac{\\dfrac{[\\varphi]^3}{\\varphi \\to \\varphi}\\;{\\to}\\mathrm{Intro}^3 \\qquad [\\varphi]^3}{(\\varphi \\to \\varphi) \\land \\varphi}\\;\\land\\mathrm{Intro}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Pengenalan ∨",
+        "body": "Definisikan $\\mathrm{FollowsBy}_{\\lor\\mathrm{Intro}}(d)$. Ingat bahwa dari $\\varphi$ boleh disimpulkan $\\varphi \\lor \\psi$ maupun $\\psi \\lor \\varphi$.\nJawaban (bukan dari naskah): $(d)_0 = 1 \\land \\mathrm{DischargeLabel}(d) = 0 \\land (\\exists b < d)\\,(\\mathrm{Frm}(b) \\land (\\mathrm{EndFmla}(d) = \\ulcorner ( \\urcorner \\frown \\mathrm{EndFmla}((d)_1) \\frown \\ulcorner \\lor \\urcorner \\frown b \\frown \\ulcorner ) \\urcorner \\lor \\mathrm{EndFmla}(d) = \\ulcorner ( \\urcorner \\frown b \\frown \\ulcorner \\lor \\urcorner \\frown \\mathrm{EndFmla}((d)_1) \\frown \\ulcorner ) \\urcorner))$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Eliminasi →",
+        "body": "Definisikan $\\mathrm{FollowsBy}_{{\\to}\\mathrm{Elim}}(d)$, dengan premis kiri $\\varphi \\to \\psi$ dan premis kanan $\\varphi$.\nJawaban (bukan dari naskah): $(d)_0 = 2 \\land \\mathrm{DischargeLabel}(d) = 0 \\land \\mathrm{EndFmla}((d)_1) = \\ulcorner ( \\urcorner \\frown \\mathrm{EndFmla}((d)_2) \\frown \\ulcorner \\to \\urcorner \\frown \\mathrm{EndFmla}(d) \\frown \\ulcorner ) \\urcorner$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Menyandikan dan Membaca",
+        "body": "Sandikan derivasi: andaian $[\\varphi]^2$, lalu $\\varphi \\lor \\psi$ dengan $\\lor\\mathrm{Intro}$, lalu $\\varphi \\to (\\varphi \\lor \\psi)$ dengan $\\mathord{\\to}\\mathrm{Intro}^2$. Lalu hitung $\\mathrm{EndFmla}$, $\\mathrm{DischargeLabel}$, dan $\\mathrm{LastRule}$ dari sandi seluruh derivasi.\nJawaban: $\\langle 1, \\langle 1, \\langle 0, \\ulcorner \\varphi \\urcorner, 2 \\rangle, \\ulcorner (\\varphi \\lor \\psi) \\urcorner, 0, 3 \\rangle, \\ulcorner (\\varphi \\to (\\varphi \\lor \\psi)) \\urcorner, 2, 5 \\rangle$; formula ujungnya $\\ulcorner (\\varphi \\to (\\varphi \\lor \\psi)) \\urcorner$, labelnya $2$, aturannya $5$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Mencari Andaian Tak Gugur",
+        "body": "Dalam contoh tambahan “gugur di satu cabang, terbuka di cabang lain”, tuliskan jalur $s$ yang menjadi saksi $\\mathrm{OpenAssum}(\\ulcorner \\varphi \\urcorner, \\ulcorner \\delta \\urcorner)$, dan jelaskan mengapa jalur ke premis kiri bukan saksi.\nJawaban: $s = \\langle \\ulcorner \\delta \\urcorner, \\langle 0, \\ulcorner \\varphi \\urcorner, 3 \\rangle \\rangle$ dengan $n = 3$: label pengguguran $\\delta$ adalah $0 \\neq 3$. Jalur ke premis kiri melewati sub-derivasi yang berakhir dengan $\\mathord{\\to}\\mathrm{Intro}^3$, yang label pengguguran $3$-nya sama dengan $n$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Ke Mana Hasil Ini Dipakai (pengayaan)",
+        "body": "Bersama bagian-bagian tentang kalkulus sekuen dan derivasi aksiomatik, bagian ini menunjukkan bahwa relasi bukti rekursif primitif untuk sistem bukti mana pun yang dipilih. Di bab Keterwakilan dalam $\\mathbf{Q}$, fungsi dan relasi rekursif primitif ternyata terwakili dalam aritmetika Robinson $\\mathbf{Q}$; maka $\\mathrm{Prf}_\\Gamma$ menjadi formula aritmetika, dan dari sana lahir predikat keterbuktian dan teorema ketaklengkapan.",
+        "tag": "novice"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\usetoken{P}{derivation} in Natural Deduction}\n\n\\begin{explain}\nIn order to arithmetize !!{derivation}s, we must represent\n!!{derivation}s as numbers. Since !!{derivation}s are trees of\n!!{formula}s where each inference carries one or two labels, a\nrecursive representation is the most obvious approach: we represent a\n!!{derivation} as a tuple, the components of which are the number of\nimmediate sub-!!{derivation}s leading to the premises of the last\ninference, the representations of these sub-!!{derivation}s, and the\nend-!!{formula}, the discharge label of the last inference, and a\nnumber indicating the type of the last inference.\n\\end{explain}\n\n\\begin{defn}\n  If $\\delta$ is !!a{derivation} in natural deduction, then $\\Gn{\\delta}$ is\n  defined inductively as follows:\n  \\begin{enumerate}\n  \\item \n    If $\\delta$ consists only of the assumption~$!A$, then $\\Gn{\\delta}$\n    is $\\tuple{0, \\Gn{!A}, n}$. The number~$n$ is~$0$ if it is an\n    !!{undischarged} assumption, and the numerical label otherwise.\n  \\item \n    If $\\delta$ ends in an inference with zero, one, two, or three premises,\n    then $\\Gn{\\delta}$ is\n    \\begin{align*}\n      & \\tuple{0, \\Gn{!A}, n, k}, \\\\\n      & \\tuple{1, \\Gn{\\delta_1}, \\Gn{!A}, n, k}, \\\\\n      & \\tuple{2, \\Gn{\\delta_1}, \\Gn{\\delta_2}, \\Gn{!A}, n, k}, \\text{ or}\\\\\n      & \\tuple{3, \\Gn{\\delta_1}, \\Gn{\\delta_2}, \\Gn{\\delta_3}, \\Gn{!A}, n,\n        k},\n    \\end{align*}\n    respectively.  Here $\\delta_1$, $\\delta_2$, $\\delta_3$ are the\n    sub-!!{derivation}s ending in the premise(s) of the last inference\n    in $\\delta$, $!A$ is the conclusion of the last inference\n    in~$\\delta$, $n$ is the discharge label of the last inference ($0$\n    if the inference does not discharge any assumptions), and $k$~is\n    given by the following table according to which rule was used in the\n    last inference.\n  \n    \\begin{tabular}{lccccccc}\n      \\text{Rule:} & \\Intro{\\land} & \\Elim{\\land} & \\Intro{\\lor} & \\Elim{\\lor} \\\\\n      $k$: & 1 & 2 & 3 & 4  \\\\[1.5ex]\n      \\text{Rule:} &  \\Intro{\\lif} & \\Elim{\\lif} & \\Intro{\\lnot} & \\Elim{\\lnot} \\\\\n      $k$: & 5 & 6 & 7 & 8 \\\\[1.5ex]\n      \\text{Rule:}  &  \\FalseInt & \\FalseCl & \\Intro{\\lforall} & \\Elim{\\lforall} \\\\\n      $k$: & 9 & 10 & 11 & 12 \\\\[1.5ex]\n      \\text{Rule:} & \\Intro{\\lexists} & \\Elim{\\lexists} & \\Intro{\\eq} & \\Elim{\\eq} \\\\\n      $k$: & 13 & 14 & 15 & 16 \n    \\end{tabular}\n  \\end{enumerate}\n\\end{defn}\n\n% ...\n\n\\begin{prop}\n  \\ollabel{prop:prf-prim-rec}\n  Suppose $\\Gamma$ is a primitive recursive set of !!{sentence}s.\n  Then the relation $\\Prf[\\Gamma](x, y)$ expressing ``$x$ is the code\n  of !!a{derivation}~$\\delta$ of $!A$ from !!{undischarged}\n  assumptions in~$\\Gamma$ and $y$ is the G\\\"odel number of~$!A$'' is\n  primitive recursive.\n\\end{prop}\n\n\\begin{proof}\n  Suppose ``$y \\in \\Gamma$'' is given by the primitive recursive\n  predicate~$R_\\Gamma(y)$.  We have to show that $\\Prf[\\Gamma](x, y)$\n  which holds iff $y$ is the G\\\"odel number of a sentence~$!A$ and\n  $x$~is the code of a natural deduction !!{derivation} with end\n  !!{formula}~$!A$ and all !!{undischarged} assumptions in~$\\Gamma$ is\n  primitive recursive.\n\n  By \\olref{prop:deriv}, the property $\\fn{Deriv}(x)$ which holds iff\n  $x$ is the G\\\"odel number of a correct !!{derivation}~$\\delta$ in\n  natural deduction is primitive recursive. Thus we can define\n  $\\Prf[\\Gamma](x, y)$ by\n  \\begin{align*}\n    & \\fn{Deriv}(x) \\land \\fn{EndFmla}(x) = y \\land {} \\\\\n    & \\bforall{z < x}{(\\fn{OpenAssum}(z, x) \\lif R_\\Gamma(z))}.\n  \\end{align*}\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Derivations as Nested Tuples",
+        "text": "A natural deduction derivation is coded recursively: an assumption becomes a triple of zero, the code of the formula, and its discharge label; a derivation ending in an inference becomes a tuple listing the number of premises, the codes of the subderivations, the conclusion, the discharge label, and a number for the rule.",
+        "formula": "\\langle 1, \\ulcorner \\delta_1 \\urcorner, \\ulcorner \\varphi \\urcorner, n, k \\rangle"
+      },
+      {
+        "heading": "Checking One Inference",
+        "text": "For each rule there is a primitive recursive condition saying that the end-formula follows from the immediate subderivations by a correct application of that rule; a derivation's last step is correct if its end-formula is a sentence and one of these conditions holds, or if it is just an assumption.",
+        "formula": "\\mathrm{Correct}(d)"
+      },
+      {
+        "heading": "Finding Undischarged Assumptions",
+        "text": "An assumption is undischarged if some path from the whole derivation down to it, through immediate subderivations, never passes an inference with the same discharge label; such paths are subsequences of the list of all subderivations, so the search is bounded.",
+        "formula": "\\mathrm{OpenAssum}(z, d)"
+      },
+      {
+        "heading": "The Proof Relation",
+        "text": "If the set of assumptions is primitive recursive, then being the code of a correct derivation of a given sentence whose undischarged assumptions all lie in that set is a primitive recursive relation.",
+        "formula": "\\mathrm{Prf}_\\Gamma(x, y)"
+      }
+    ]
+  }
+}

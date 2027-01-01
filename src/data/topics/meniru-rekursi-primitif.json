@@ -1,0 +1,1566 @@
+{
+  "sectionId": "inc-req-pri",
+  "slug": "meniru-rekursi-primitif",
+  "partSlug": "ketidaklengkapan",
+  "chapterSlug": "keterwakilan-dalam-q",
+  "title": "Riwayat yang Dicari, Bukan Diulang",
+  "originalTitle": "Simulating Primitive Recursion",
+  "texPath": "content/incompleteness/representability-in-q/prim-rec.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/incompleteness/representability-in-q/prim-rec.tex",
+  "concepts": [
+    {
+      "id": "pri-recall-pr",
+      "kind": "Definisi",
+      "label": "Rekursi Primitif",
+      "formula": "h(\\vec x, 0) = f(\\vec x), \\qquad h(\\vec x, y+1) = g(\\vec x, y, h(\\vec x, y))",
+      "summary": "Dari bab Fungsi Rekursif: fungsi $h(\\vec x, y)$ didefinisikan dari $f$ dan $g$ dengan rekursi primitif bila nilai awalnya $h(\\vec x, 0) = f(\\vec x)$ dan setiap nilai berikutnya dihitung dari nilai tepat sebelumnya, $h(\\vec x, y+1) = g(\\vec x, y, h(\\vec x, y))$. Untuk mendapat $h(\\vec x, y)$ secara langsung, kita menghitung $y+1$ nilai berturut-turut.",
+      "connectionNote": "Di Pulau Bungin, Mak Sitti memulai musim dengan sejumlah tali bibit rumput laut, dan setiap musim setiap tali dibelah menjadi dua. Banyaknya tali musim berikutnya hanya bergantung pada banyaknya tali musim ini."
+    },
+    {
+      "id": "pri-recall-mu",
+      "kind": "Definisi",
+      "label": "Minimisasi Reguler",
+      "formula": "\\mu d\\; R(d, \\vec z) \\quad \\text{dengan } R \\text{ terhitung dan } (\\forall \\vec z)\\,(\\exists d)\\, R(d, \\vec z)",
+      "summary": "Pencarian tak terbatas $\\mu d\\; R(d, \\vec z)$ memeriksa $d = 0, 1, 2, \\dots$ dan mengembalikan $d$ pertama yang memenuhi $R$. Pencarian ini disebut reguler bila yang dicari selalu ada, untuk masukan apa pun; maka hasilnya fungsi total. Fungsi rekursif umum dibangun dari fungsi dasar dengan komposisi, rekursi primitif, dan minimisasi reguler.",
+      "connectionNote": "Si Lacak, robot pemeriksa dari bambu dan kuningan, boleh mencari dari nomor nol ke atas, asalkan pemilik Balai bisa menjamin bahwa yang dicari memang ada di rak."
+    },
+    {
+      "id": "pri-recall-beta",
+      "kind": "Proposisi",
+      "label": "Lema Fungsi β",
+      "formula": "\\beta(d, i) = \\mathrm{rem}(K(d),\\; 1 + (i+1) \\cdot L(d))",
+      "summary": "Dari bagian Lema Fungsi Beta: ada fungsi $\\beta(d, i)$ sehingga untuk setiap barisan $a_0, \\dots, a_n$ ada bilangan $d$ dengan $\\beta(d, i) = a_i$ untuk setiap $i \\le n$. Fungsi $\\beta$ dapat didefinisikan dari fungsi dasar, $\\mathrm{add}$, $\\mathrm{mult}$, dan $\\chi_=$ dengan komposisi dan minimisasi reguler saja. Di sini $K$ dan $L$ membongkar pasangan $d = J(d_0, d_1)$, dan $\\mathrm{rem}(y, x)$ adalah sisa pembagian $y$ oleh $x$.",
+      "connectionNote": "Setiap nomor di rak Balai Riwayat adalah sebuah buku harian: halaman ke-i buku bernomor d berisi β(d, i). Lema β menjamin bahwa setiap riwayat yang mungkin tertulis di salah satu buku."
+    },
+    {
+      "id": "pri-allowed",
+      "kind": "Penjelasan",
+      "label": "Bahan yang Diizinkan",
+      "formula": "\\mathrm{zero},\\; \\mathrm{succ},\\; P^n_i,\\; \\mathrm{add},\\; \\mathrm{mult},\\; \\chi_=, \\quad \\text{komposisi}, \\quad \\text{minimisasi reguler}",
+      "summary": "Bagian ini bekerja dengan bahan yang terbatas: fungsi nol, penerus, proyeksi, penjumlahan, perkalian, dan fungsi karakteristik kesamaan, ditambah dua cara membangun, yaitu komposisi dan minimisasi reguler. Rekursi primitif tidak boleh dipakai. Relasi boleh dipakai bila fungsi karakteristiknya dapat dibangun dengan bahan itu; relasi seperti ini tertutup terhadap penghubung Boolean dan kuantor terbatas.",
+      "connectionNote": "Aturan lama Balai Riwayat untuk Si Lacak: boleh menjumlah, mengali, membandingkan sama atau tidak, merangkai langkah, dan mencari dari nol. Tidak boleh mengulang sesuatu sebanyak n kali."
+    },
+    {
+      "id": "pri-why",
+      "kind": "Penjelasan",
+      "label": "Mengapa Rekursi Primitif Disingkirkan",
+      "formula": "\\text{terhitung} \\;\\Longrightarrow\\; \\text{terwakili dalam } \\mathbf{Q}",
+      "summary": "Bab ini hendak membuktikan bahwa setiap fungsi terhitung terwakili dalam $\\mathbf{Q}$. Jalan yang wajar adalah menunjukkan bahwa fungsi dasar terwakili dan bahwa fungsi terwakili tertutup terhadap komposisi, rekursi primitif, dan minimisasi reguler. Langkah rekursi primitif ternyata sulit. Maka naskah menghindarinya: rekursi primitif ditiru dengan satu minimisasi reguler tertentu, dengan tambahan fungsi dasar $\\mathrm{add}$, $\\mathrm{mult}$, dan $\\chi_=$.",
+      "connectionNote": "Kak Ilham ingin setiap kemampuan Si Lacak dapat ditulis di Kitab Saku, delapan kalimat tentang bilangan. Kemampuan mengulang n kali sulit ditulis di sana, jadi ia mencari cara untuk tidak memerlukannya."
+    },
+    {
+      "id": "pri-lemma",
+      "kind": "Proposisi",
+      "label": "Lema Meniru Rekursi Primitif",
+      "formula": "h \\text{ dari } f, g \\text{ dengan rekursi primitif} \\;\\Longrightarrow\\; h \\text{ dari } f, g, \\mathrm{zero}, \\mathrm{succ}, P^n_i, \\mathrm{add}, \\mathrm{mult}, \\chi_= \\text{ dengan komposisi dan minimisasi reguler}",
+      "summary": "Lema. Bila $h$ dapat didefinisikan dari $f$ dan $g$ dengan rekursi primitif, maka $h$ dapat didefinisikan dari $f$, $g$, fungsi $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$, $\\mathrm{add}$, $\\mathrm{mult}$, $\\chi_=$, dengan komposisi dan minimisasi reguler.",
+      "connectionNote": "Apa pun yang dihitung dengan cara membelah tali musim demi musim dapat juga dihitung Si Lacak hanya dengan mencari buku yang cocok dan membaca satu halamannya."
+    },
+    {
+      "id": "pri-hat",
+      "kind": "Definisi",
+      "label": "Fungsi Pencari Riwayat ĥ",
+      "formula": "\\hat h(\\vec x, y) = \\mu d\\; \\big(\\beta(d, 0) = f(\\vec x) \\land (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))\\big)",
+      "summary": "Fungsi bantu $\\hat h(\\vec x, y)$ mengembalikan bilangan $d$ terkecil yang menyandikan, lewat $\\beta$, sebuah barisan dengan suku awal $f(\\vec x)$ dan setiap suku berikutnya diperoleh dari suku sebelumnya lewat $g$, sampai suku ke-$y$. Naskah menyingkat $\\beta(d, i)$ sebagai $(d)_i$. Tidak ada rekursi primitif di sini, hanya minimisasi.",
+      "connectionNote": "Rahma menyuruh Si Lacak mencari buku harian pertama di rak yang halaman pertamanya sama dengan bibit awal dan setiap halaman berikutnya dua kali halaman sebelumnya, sampai halaman musim yang ditanyakan."
+    },
+    {
+      "id": "pri-regular",
+      "kind": "Penjelasan",
+      "label": "Mengapa Pencariannya Reguler",
+      "formula": "(\\forall \\vec x)\\,(\\forall y)\\,(\\exists d)\\,(\\forall i \\le y)\\,(\\beta(d, i) = h(\\vec x, i))",
+      "summary": "Fungsi yang diminimisasi total, karena dirangkai dari fungsi total. Yang dicari selalu ada: menurut lema fungsi $\\beta$, barisan $h(\\vec x, 0), \\dots, h(\\vec x, y)$ punya sandi $d$, dan $d$ itu memenuhi kedua syarat karena $h$ sendiri memenuhi persamaan rekursinya. Jadi minimisasinya reguler, dan $\\hat h$ fungsi total.",
+      "connectionNote": "Kak Ilham bisa menjamin bahwa Si Lacak tak akan mencari selamanya: buku dengan riwayat yang benar pasti ada di rak, walaupun nomornya belum diketahui."
+    },
+    {
+      "id": "pri-read",
+      "kind": "Penjelasan",
+      "label": "Membaca Suku ke-y",
+      "formula": "h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y)",
+      "summary": "Setelah kode riwayat didapat, nilai $h(\\vec x, y)$ tinggal dibaca: suku ke-$y$ dari barisan yang disandikan $\\hat h(\\vec x, y)$. Ini komposisi $\\beta$ dengan $\\hat h$ dan proyeksi. Jadi $h$ terdefinisi dari fungsi dasar dengan komposisi dan minimisasi reguler saja.",
+      "connectionNote": "Begitu buku ditemukan, Rahma tidak membaca seluruhnya. Ia membuka halaman musim yang ditanyakan."
+    },
+    {
+      "id": "pri-correct",
+      "kind": "Penjelasan",
+      "label": "Kode Terkecil Tetap Benar",
+      "formula": "\\beta(\\hat h(\\vec x, y), i) = h(\\vec x, i) \\quad \\text{untuk setiap } i \\le y",
+      "summary": "Pengayaan. Bilangan terkecil yang memenuhi syarat belum tentu sandi yang dibangun di bukti lema $\\beta$, tetapi suku-sukunya tetap benar. Dengan induksi pada $i$: suku ke-$0$ sama dengan $f(\\vec x) = h(\\vec x, 0)$; bila suku ke-$i$ sama dengan $h(\\vec x, i)$ dan $i < y$, maka suku ke-$(i+1)$ sama dengan $g(\\vec x, i, h(\\vec x, i)) = h(\\vec x, i+1)$.",
+      "connectionNote": "Mbo' Hamid: buku yang benar dikenali dari aturannya. Bila halaman pertama benar dan setiap halaman mengikuti aturan dari halaman sebelumnya, seluruh isinya pasti benar."
+    },
+    {
+      "id": "pri-ex-double",
+      "kind": "Contoh",
+      "label": "Tali yang Membelah Diri",
+      "formula": "\\hat h(1, 0) = 4, \\quad \\hat h(1, 1) = 26, \\quad \\hat h(1, 2) = 1886, \\quad \\hat h(1, 3) = 39\\,041\\,861",
+      "summary": "Ambil $h(x, 0) = x$ dan $h(x, y+1) = h(x, y) + h(x, y)$, jadi $f = P^1_0$ dan $g(x, y, z) = \\mathrm{add}(z, z)$. Untuk $x = 1$ barisannya $1, 2, 4, 8, \\dots$ Pencarian langsung memberi kode terkecil $\\hat h(1, 0) = 4$, $\\hat h(1, 1) = 26$, $\\hat h(1, 2) = 1886$, dan $\\hat h(1, 3) = 39\\,041\\,861$. Misalnya $1886 = J(56, 4)$, dan sisa $56$ dibagi $5, 9, 13$ adalah $1, 2, 4$.",
+      "connectionNote": "Satu tali bibit di awal musim, dua tali sesudah musim pertama, empat tali sesudah musim kedua. Si Lacak menemukan buku 1886 setelah memeriksa 1886 buku sebelumnya."
+    },
+    {
+      "id": "pri-ex-prefix",
+      "kind": "Contoh",
+      "label": "Kode untuk y Tak Meneruskan ke y + 1",
+      "formula": "\\beta(1886, 3) = 5 \\neq 8 = h(1, 3)",
+      "summary": "Kode $\\hat h(1, 2) = 1886$ hanya dijamin benar sampai suku ke-$2$. Suku ke-$3$-nya adalah $56 \\bmod 17 = 5$, bukan $8$. Untuk $y = 3$ pencarian harus diulang dari nol, dan hasilnya $\\hat h(1, 3) = 39\\,041\\,861 = J(8831, 4)$. Setiap $y$ punya pencariannya sendiri.",
+      "connectionNote": "Rahma sempat panik melihat halaman keempat buku 1886 berisi lima tali. Kak Ilham menenangkannya: buku itu hanya diperiksa sampai musim kedua."
+    },
+    {
+      "id": "pri-ex-canon",
+      "kind": "Contoh",
+      "label": "Sandi Bukti Lema β dan Sandi Terkecil",
+      "formula": "J(723\\,461,\\; 60) = 261\\,742\\,403\\,942 \\quad \\text{dibandingkan} \\quad \\hat h(1, 2) = 1886",
+      "summary": "Bukti lema $\\beta$ membangun sandi untuk $\\langle 1, 2, 4 \\rangle$ dengan $j = \\max(2, 2, 3, 5) = 5$, $d_1 = \\mathrm{lcm}(1, \\dots, 5) = 60$, dan $d_0 = 723\\,461$, bilangan terkecil yang bersisa $1, 2, 4$ bila dibagi $61, 121, 181$. Hasilnya $d = 261\\,742\\,403\\,942$. Minimisasi tidak memerlukan bangunan ini; ia cukup mengetahui bahwa sandi ada, lalu menemukan yang terkecil.",
+      "connectionNote": "Kak Ilham menghitung nomor buku menurut resep bukti lema β dan mendapat angka dua belas digit. Si Lacak, yang hanya mencari dari nol, berhenti di 1886."
+    },
+    {
+      "id": "pri-ex-tri",
+      "kind": "Contoh",
+      "label": "Aturan yang Memakai Nomor Langkah",
+      "formula": "h(0) = 0, \\;\\; h(y+1) = h(y) + (y+1): \\qquad \\hat h(2) = 1825, \\;\\; \\hat h(3) = 39\\,057",
+      "summary": "Fungsi $g$ boleh memakai nomor langkah $i$. Untuk bilangan segitiga, $f = \\mathrm{zero}$ dan $g(i, z) = \\mathrm{add}(z, \\mathrm{succ}(i))$, barisannya $0, 1, 3, 6$. Syarat pencarian memeriksa $\\beta(d, i+1) = \\beta(d, i) + i + 1$ untuk setiap $i < y$. Kode terkecilnya $\\hat h(0) = 0$, $\\hat h(1) = 19$, $\\hat h(2) = 1825$, $\\hat h(3) = 39\\,057 = J(276, 2)$.",
+      "connectionNote": "Di hari ke-(i+1) membangun panggung, Mbo' Hamid menancapkan i + 1 tiang baru. Jumlah tiang adalah bilangan segitiga."
+    },
+    {
+      "id": "pri-formal",
+      "kind": "Penjelasan",
+      "label": "Menulis Syaratnya dengan Bahan yang Diizinkan",
+      "formula": "\\chi_R(d, \\vec x, y) = \\chi_=(\\beta(d, 0), f(\\vec x)) \\cdot \\chi_{B}(d, \\vec x, y), \\qquad \\hat h(\\vec x, y) = \\mu d\\; \\big(\\chi_=(\\chi_R(d, \\vec x, y), 0) = 0\\big)",
+      "summary": "Pengayaan. Syarat di dalam $\\mu$ adalah relasi $R(d, \\vec x, y)$. Kesamaan diperiksa dengan $\\chi_=$, konjungsi dengan perkalian fungsi karakteristik, dan bagian $(\\forall i < y)$ dengan kuantor terbatas, yang menurut bagian Lema Fungsi Beta dapat ditulis dengan minimisasi reguler. Minimisasi mencari angka nol, jadi yang diminimisasi adalah $\\mathrm{not}(\\chi_R) = \\chi_=(\\chi_R, 0)$: bernilai $0$ tepat ketika $R$ berlaku.",
+      "connectionNote": "Si Lacak tidak memahami kata cocok. Ia hanya membandingkan dua angka, mengalikan nilai-nilai nol dan satu, dan berhenti ketika lampunya menunjukkan nol."
+    },
+    {
+      "id": "pri-unique",
+      "kind": "Penjelasan",
+      "label": "Sandi Tidak Tunggal",
+      "formula": "\\beta(4, 0) = \\beta(26, 0) = \\beta(1886, 0) = 1",
+      "summary": "Naskah mengatakan bahwa $\\hat h$ mengembalikan barisan $\\langle h(\\vec x, 0), \\dots, h(\\vec x, y) \\rangle$. Lebih tepatnya, $\\hat h$ mengembalikan sandi terkecil barisan itu menurut $\\beta$. Setiap barisan punya banyak sandi, dan satu sandi bisa melayani beberapa $y$: untuk faktorial, $\\hat h(0) = \\hat h(1) = 4$, karena $\\beta(4, 0) = \\beta(4, 1) = 1$.",
+      "connectionNote": "Banyak buku di rak yang halaman-halaman awalnya sama. Si Lacak selalu mengambil yang bernomor paling kecil."
+    },
+    {
+      "id": "pri-notation",
+      "kind": "Penjelasan",
+      "label": "Dua Arti (d)ᵢ",
+      "formula": "(d)_i = \\beta(d, i) \\quad \\text{di bagian ini}, \\qquad (x)_i = \\text{eksponen } p_i \\text{ dikurangi satu} \\quad \\text{di bab Fungsi Rekursif}",
+      "summary": "Di bagian ini naskah menulis $(d)_i$ sebagai singkatan $\\beta(d, i)$. Di bab Fungsi Rekursif, $(x)_i$ berarti unsur ke-$i$ sandi pangkat prima. Keduanya membaca suku ke-$i$ dari sebuah sandi, tetapi cara penyandiannya berbeda, dan hanya $\\beta$ yang dapat dibangun tanpa rekursi primitif.",
+      "connectionNote": "Rak lama di Balai memakai penomoran pangkat prima; rak baru memakai penomoran sisa bagi. Halaman ketiga buku 1886 di rak lama dan di rak baru berbeda isinya."
+    },
+    {
+      "id": "pri-no-prime",
+      "kind": "Penjelasan",
+      "label": "Mengapa Bukan Sandi Pangkat Prima",
+      "formula": "\\langle a_0, \\dots, a_n \\rangle = 2^{a_0+1} \\cdots p_n^{a_n+1} \\quad \\text{memerlukan } p_n \\text{ dan pemangkatan}",
+      "summary": "Sandi pangkat prima memerlukan bilangan prima ke-$n$ dan pemangkatan, yang di bab Fungsi Rekursif didefinisikan dengan rekursi primitif. Memakainya di sini akan berputar: kita memakai rekursi primitif untuk menyingkirkan rekursi primitif. Fungsi $\\beta$ hanya memerlukan penjumlahan, perkalian, kesamaan, dan pencarian.",
+      "connectionNote": "Kak Ilham tidak boleh memakai penomoran rak lama, karena membaca rak lama memerlukan kemampuan mengulang yang justru hendak ia hindari."
+    },
+    {
+      "id": "pri-hat-noncirc",
+      "kind": "Penjelasan",
+      "label": "ĥ Tidak Memakai h",
+      "formula": "\\hat h \\text{ dibangun dari } f, g, \\beta \\text{ saja}",
+      "summary": "Definisi $\\hat h$ hanya menyebut $f$, $g$, dan $\\beta$; nama $h$ tidak muncul di dalamnya. Persamaan rekursi $h$ hanya dipakai di luar, untuk membuktikan bahwa pencariannya reguler dan bahwa hasilnya benar. Karena itu definisinya tidak melingkar.",
+      "connectionNote": "Si Lacak tidak pernah diberi tahu jawabannya. Ia hanya diberi bibit awal dan aturan belah dua."
+    },
+    {
+      "id": "pri-general",
+      "kind": "Penjelasan",
+      "label": "Akibat: Cukup Komposisi dan Minimisasi",
+      "formula": "\\text{rekursif umum} \\iff \\text{dari } \\mathrm{zero}, \\mathrm{succ}, P^n_i, \\mathrm{add}, \\mathrm{mult}, \\chi_= \\text{ dengan komposisi dan minimisasi reguler}",
+      "summary": "Dengan lema ini dan induksi pada cara fungsi dibangun, setiap fungsi rekursif umum dapat didefinisikan dari $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$, $\\mathrm{add}$, $\\mathrm{mult}$, $\\chi_=$ dengan komposisi dan minimisasi reguler saja. Bagian Fungsi Terhitung Terwakili memakai kenyataan ini: cukup membuktikan bahwa keenam fungsi dasar terwakili dalam $\\mathbf{Q}$ dan bahwa keterwakilan tertutup terhadap komposisi dan minimisasi reguler.",
+      "connectionNote": "Setiap kemampuan Si Lacak sekarang dapat ditulis di Kitab Saku, karena kemampuan mengulang ternyata tak pernah diperlukan."
+    },
+    {
+      "id": "pri-history",
+      "kind": "Penjelasan",
+      "label": "Asal Gagasan",
+      "formula": "\\beta \\text{ (lambang dari Gödel)}",
+      "summary": "Pengayaan. Menurut naskah, lambang $\\beta$ berasal dari Gödel. Gagasannya sudah ada di makalah ketaklengkapannya tahun 1931 (Teorema VII): Gödel memakai teorema sisa (teorema Sunzi) untuk menunjukkan bahwa definisi dengan rekursi dapat dinyatakan hanya dengan penjumlahan, perkalian, dan kuantor, sehingga setiap relasi rekursif dapat dinyatakan dalam bahasa aritmetika. Lema di bagian ini adalah gagasan yang sama dalam bentuk fungsi.",
+      "connectionNote": "Gagasan menyimpan seluruh riwayat dalam satu bilangan dan membacanya lewat sisa bagi berumur hampir satu abad, dan bahan dasarnya, sisa bagi, jauh lebih tua lagi."
+    },
+    {
+      "id": "pri-prob",
+      "kind": "Latihan",
+      "label": "Kode Riwayat Faktorial",
+      "formula": "h(0) = 1, \\;\\; h(y+1) = \\mathrm{mult}(h(y), \\mathrm{succ}(y)): \\qquad \\hat h(2) = 187",
+      "summary": "Tulis $\\hat h$ untuk faktorial dengan $\\mu$, lalu periksa bahwa $187 = J(16, 2)$ memenuhi syaratnya untuk $y = 2$: sisa $16$ dibagi $3, 5, 7$ adalah $1, 1, 2$. Jawaban dan pembahasan ada di Pelajari Lebih Lanjut.",
+      "connectionNote": "Latihan untuk Rahma: periksa satu buku dengan tangan sebelum mempercayai Si Lacak."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Ketaklengkapan · Bab 35 · Topik 4",
+    "headline": "Menghitung Tanpa Mengulang: Cari Riwayatnya",
+    "subheadline": "Di Pulau Bungin, kampung Bajo yang ditimbun dari batu karang di lepas pantai Sumbawa, Rahma mencatat tali rumput laut ibunya yang membelah diri setiap musim. Kak Ilham membawa Si Lacak, robot pemeriksa dari bambu dan kuningan yang hanya boleh menjumlah, mengali, membandingkan, dan mencari dari nol, tidak boleh mengulang. Bagaimana robot seperti itu menghitung banyaknya tali sesudah y musim? Topik ini menjawabnya dengan lema yang menyingkirkan rekursi primitif. Sekarang kamu bisa mengganti hitungan h(x, 0), h(x, 1), …, h(x, y) yang berjalan langkah demi langkah dengan satu pencarian: cari bilangan d terkecil yang lewat fungsi β menyandikan seluruh riwayatnya, ĥ(x, y) = μd (β(d, 0) = f(x) ∧ (∀i < y) (β(d, i + 1) = g(x, i, β(d, i)))), lalu baca suku ke-y, h(x, y) = β(ĥ(x, y), y). Kamu juga bisa menjelaskan mengapa pencarian itu pasti berhenti dan mengapa hasilnya pasti benar.",
+    "heroImage": "/images/meniru-rekursi-primitif/hero.webp",
+    "takeaways": [
+      {
+        "title": "Rekursi primitif dapat ditiru",
+        "detail": "Bila $h$ didefinisikan dari $f$ dan $g$ dengan rekursi primitif, $h$ juga dapat didefinisikan dari $f$, $g$, $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$, $\\mathrm{add}$, $\\mathrm{mult}$, $\\chi_=$ dengan komposisi dan minimisasi reguler saja."
+      },
+      {
+        "title": "Cari riwayatnya, jangan ulangi langkahnya",
+        "detail": "Fungsi bantu $\\hat h(\\vec x, y)$ adalah bilangan $d$ terkecil dengan $\\beta(d, 0) = f(\\vec x)$ dan $\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i))$ untuk setiap $i < y$. Definisi ini hanya memakai minimisasi."
+      },
+      {
+        "title": "Baca satu suku",
+        "detail": "Nilai yang dicari adalah suku ke-$y$ riwayat itu: $h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y)$. Ini sebuah komposisi."
+      },
+      {
+        "title": "Pencariannya pasti berhenti",
+        "detail": "Menurut lema fungsi $\\beta$, barisan $h(\\vec x, 0), \\dots, h(\\vec x, y)$ punya sandi, dan sandi itu memenuhi syarat pencarian. Jadi minimisasinya reguler dan $\\hat h$ total."
+      },
+      {
+        "title": "Sandi terkecil pun benar",
+        "detail": "Bilangan terkecil yang lolos belum tentu sandi dari bukti lema $\\beta$, tetapi dengan induksi pada $i$ setiap sukunya sampai ke-$y$ sama dengan $h(\\vec x, i)$. Contoh: $\\hat h(1, 2) = 1886$ untuk tali yang membelah diri, jauh lebih kecil daripada sandi bangunan bukti, $261\\,742\\,403\\,942$."
+      },
+      {
+        "title": "Bekal untuk keterwakilan",
+        "detail": "Akibatnya, setiap fungsi terhitung dibangun dari enam fungsi dasar dengan komposisi dan minimisasi reguler. Untuk membuktikan bahwa semuanya terwakili dalam $\\mathbf{Q}$, langkah rekursi primitif yang sulit tidak diperlukan lagi."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Pulau yang Ditimbun dengan Tangan",
+      "body": "Pulau Bungin terletak di lepas pantai Kecamatan Alas, Kabupaten Sumbawa, Nusa Tenggara Barat. Warganya kebanyakan orang Bajo, pelaut dan nelayan yang leluhurnya datang dari Sulawesi. Menurut tutur warga, pulau itu bermula dari gosong karang yang sempit, lalu diperluas sedikit demi sedikit dengan menimbun batu karang, dan setiap keluarga baru menambah lahan untuk rumah panggungnya sendiri. Kini rumah-rumahnya berdempetan rapat, sebuah jalan penghubung menyambungkannya ke daratan Sumbawa, dan kambing-kambingnya terkenal suka mengunyah kertas dan kardus karena rumput hampir tak ada.\nRiwayat pulau seperti itu hanya bisa diceritakan langkah demi langkah: luas tahun ini adalah luas tahun lalu ditambah timbunan baru. Itulah bentuk rekursi primitif.\nPada tahun 1931, Kurt Gödel menghadapi soal yang mirip dengan bilangan. Ia ingin menyatakan definisi berulang seperti itu hanya dengan penjumlahan, perkalian, dan kuantor. Caranya: jangan menceritakan ulang riwayatnya, tetapi katakan bahwa ada satu bilangan yang menyimpan seluruh riwayat itu, dan bahwa setiap langkah di dalamnya mengikuti aturan. Bagian ini mengerjakan gagasan itu untuk fungsi."
+    },
+    "quickDemo": {
+      "swapLabel": "Hitung sebagai: langkah demi langkah ↔ cari kode riwayat",
+      "initialTex": "h(1, 2) = h(1, 1) + h(1, 1), \\quad h(1, 1) = h(1, 0) + h(1, 0), \\quad h(1, 0) = 1 \\;\\Rightarrow\\; h(1, 2) = 4",
+      "swappedTex": "h(1, 2) = \\beta(\\hat h(1, 2), 2) = \\beta(1886, 2) = \\mathrm{rem}(56,\\; 1 + 3 \\cdot 4) = 56 \\bmod 13 = 4"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pulau Bungin",
+        "title": "Pulau dari Batu Karang",
+        "analogy": "Dari Pelabuhan Poto Tano, jalan ke timur menyusuri pantai utara Sumbawa sampai Alas. Di seberang sebuah jalan penghubung yang rendah, Pulau Bungin hampir seluruhnya tertutup rumah panggung kayu dan beton yang berdempetan, atapnya hampir bersentuhan, lorong-lorongnya cukup untuk dua orang berpapasan. Di bawah rumah, kambing-kambing mengunyah kardus bekas. Rahma, siswi SMP di Alas, mencatat tali rumput laut ibunya di buku tulis. Sore itu Kak Ilham, mahasiswa teknik dari Sumbawa Besar, datang membawa Si Lacak, robot dari bambu dan kuningan yang hanya bisa mencari dan memeriksa, dan sebuah pertanyaan: bagaimana robot yang tak boleh mengulang bisa menghitung sesuatu yang tumbuh musim demi musim?",
+        "explanation": "Ini bagian keempat bab Keterwakilan dalam $\\mathbf{Q}$. Bagian sebelumnya, Lema Fungsi Beta, memberi alat untuk menyandikan barisan dengan sebuah bilangan tanpa memakai rekursi primitif.\nBagian ini memakai alat itu untuk membuktikan satu lema: setiap fungsi yang didefinisikan dengan rekursi primitif dapat didefinisikan ulang dengan komposisi dan minimisasi reguler saja, asal $\\mathrm{add}$, $\\mathrm{mult}$, dan $\\chi_=$ boleh dipakai sebagai fungsi dasar.\nBukti naskah pendek, empat kalimat dan dua rumus. Topik ini menguraikannya: dari mana gagasannya, mengapa pencariannya pasti berhenti, mengapa hasilnya pasti benar, dan bagaimana tampaknya pada bilangan sungguhan.",
+        "formula": "h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y), \\qquad \\hat h(\\vec x, y) = \\mu d\\; \\big(\\beta(d, 0) = f(\\vec x) \\land (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))\\big)",
+        "formulaCaption": "Seluruh bukti dalam dua rumus: cari kode riwayat, lalu baca suku ke-y.",
+        "image": "/images/meniru-rekursi-primitif/hero.webp",
+        "imageCaption": "Senja di Pulau Bungin: rumah-rumah panggung berdempetan di atas timbunan karang, tali-tali rumput laut terbentang di perairan dangkal, dan sebuah robot dari bambu dan kuningan berdiri di dermaga kecil di samping seorang anak perempuan yang memegang buku tulis."
+      },
+      {
+        "id": "sec-why",
+        "badge": "Gagasan · Mengapa Perlu",
+        "title": "Kemampuan yang Sulit Ditulis",
+        "analogy": "Kak Ilham sedang mengerjakan tugas akhir: setiap kemampuan Si Lacak harus dapat ditulis sebagai kalimat di Kitab Saku, buku tipis berisi delapan aturan dasar bilangan. Menjumlah, mengali, membandingkan, dan mencari sudah ia tuliskan. Kemampuan mengulang sesuatu sebanyak n kali menolak ditulis; setiap percobaannya berakhir dengan kalimat yang tak bisa dibuktikan dari delapan aturan itu. Maka ia mengambil jalan lain: membuang kemampuan mengulang dari Si Lacak, lalu membuktikan bahwa kemampuan itu memang tak pernah diperlukan.",
+        "explanation": "Tujuan bab ini adalah teorema: sebuah fungsi terwakili dalam $\\mathbf{Q}$ jika dan hanya jika ia terhitung. Arah yang sulit adalah membuktikan bahwa setiap fungsi terhitung terwakili.\nFungsi terhitung diartikan sebagai fungsi rekursif umum: dibangun dari $\\mathrm{zero}$, $\\mathrm{succ}$, dan $P^n_i$ dengan komposisi, rekursi primitif, dan minimisasi reguler. Jalan yang wajar adalah membuktikan bahwa fungsi dasar terwakili dan bahwa fungsi terwakili tertutup terhadap ketiga cara membangun itu.\nNaskah mencatat bahwa langkah rekursi primitif sulit. Maka langkah itu dihindari: lebih dulu dibuktikan bahwa rekursi primitif dapat dikerjakan oleh satu minimisasi reguler tertentu. Harganya: fungsi dasar perlu ditambah $\\mathrm{add}$, $\\mathrm{mult}$, dan $\\chi_=$.",
+        "formula": "\\{\\mathrm{zero}, \\mathrm{succ}, P^n_i\\} + \\{\\text{komposisi}, \\text{rekursi primitif}, \\text{minimisasi reguler}\\} \\;\\leadsto\\; \\{\\mathrm{zero}, \\mathrm{succ}, P^n_i, \\mathrm{add}, \\mathrm{mult}, \\chi_=\\} + \\{\\text{komposisi}, \\text{minimisasi reguler}\\}",
+        "formulaCaption": "Rencana bab: tukar rekursi primitif dengan tiga fungsi dasar tambahan."
+      },
+      {
+        "id": "sec-recall-pr",
+        "badge": "Ingatan · Rekursi Primitif",
+        "title": "Tali yang Membelah Diri",
+        "analogy": "Mak Sitti, ibu Rahma, menanam rumput laut di perairan dangkal dekat pulau. Di awal tahun ia punya sejumlah tali bibit. Setiap musim panen, setiap tali dipotong menjadi dua tali bibit baru. Rahma menuliskannya di buku: banyaknya tali musim nol adalah bibit awal; banyaknya tali musim berikutnya adalah dua kali banyaknya tali musim ini. Untuk tahu banyaknya tali di musim kelima, ia menghitung musim pertama, kedua, ketiga, keempat, kelima, satu per satu.",
+        "explanation": "Dari bab Fungsi Rekursif: fungsi $h(\\vec x, y)$ didefinisikan dari $f(\\vec x)$ dan $g(\\vec x, y, z)$ dengan rekursi primitif bila\n$h(\\vec x, 0) = f(\\vec x)$ dan $h(\\vec x, y+1) = g(\\vec x, y, h(\\vec x, y))$.\nDi sini $\\vec x$ adalah parameter yang tetap selama rekursi, $y$ adalah nomor langkah, dan $z$ di dalam $g$ menampung nilai langkah sebelumnya.\nContoh tali Mak Sitti: $f(x) = x$ dan $g(x, y, z) = z + z$, sehingga $h(x, y) = x \\cdot 2^y$. Fungsi $g$ di contoh ini tidak memakai $y$; di contoh lain nanti, $g$ memakai nomor langkahnya.",
+        "formula": "h(\\vec x, 0) = f(\\vec x), \\qquad h(\\vec x, y+1) = g(\\vec x, y, h(\\vec x, y))",
+        "formulaCaption": "Rekursi primitif: nilai awal, lalu setiap nilai dari nilai tepat sebelumnya."
+      },
+      {
+        "id": "sec-recall-mu",
+        "badge": "Ingatan · Minimisasi Reguler",
+        "title": "Mencari dari Nol",
+        "analogy": "Si Lacak punya satu kebiasaan yang sabar: diberi sebuah pertanyaan ya atau tidak tentang nomor, ia memeriksa nomor nol, lalu satu, lalu dua, dan berhenti di nomor pertama yang jawabannya ya. Kak Ilham hanya mengizinkannya bila ia bisa menjamin bahwa nomor seperti itu memang ada. Tanpa jaminan itu, Si Lacak bisa berjalan di sepanjang rak selamanya.",
+        "explanation": "Dari bab Fungsi Rekursif: pencarian tak terbatas $\\mu x\\; f(x, \\vec z)$ menghasilkan $x$ terkecil dengan $f(x, \\vec z) = 0$. Untuk relasi $R$, $\\mu x\\; R(x, \\vec z)$ berarti $x$ terkecil yang membuat $R(x, \\vec z)$ berlaku.\nSebuah fungsi $f(x, \\vec z)$ disebut reguler bila ia total dan untuk setiap $\\vec z$ ada $x$ dengan $f(x, \\vec z) = 0$. Minimisasi atas fungsi reguler disebut minimisasi reguler; hasilnya selalu terdefinisi, jadi hasilnya fungsi total.\nBagian Lema Fungsi Beta menambahkan satu kemudahan: relasi yang fungsi karakteristiknya dibangun dengan komposisi dan minimisasi reguler tertutup terhadap penghubung Boolean dan kuantor terbatas.",
+        "formula": "\\mu x\\; f(x, \\vec z) = \\text{bilangan } x \\text{ terkecil dengan } f(x, \\vec z) = 0",
+        "formulaCaption": "Minimisasi: periksa 0, 1, 2, … dan berhenti di yang pertama."
+      },
+      {
+        "id": "sec-recall-beta",
+        "badge": "Ingatan · Fungsi β",
+        "title": "Setiap Nomor Adalah Buku",
+        "analogy": "Balai Riwayat di ujung dermaga punya rak yang, dalam khayalan warga, tak berujung. Setiap nomor adalah sebuah buku harian. Untuk membuka halaman ke-i buku bernomor d, Si Lacak memecah d menjadi dua angka, lalu membagi angka pertama dengan satu ditambah i + 1 kali angka kedua, dan sisanya adalah isi halaman itu. Kak Ilham sudah membuktikan satu hal penting tentang rak itu: riwayat apa pun, sepanjang apa pun, tertulis di salah satu buku.",
+        "explanation": "Dari bagian Lema Fungsi Beta. Fungsi pasangan $J(x, y) = \\tfrac{1}{2}(x+y)(x+y+1) + x$ punya kebalikan $K$ dan $L$: bila $d = J(d_0, d_1)$, maka $K(d) = d_0$ dan $L(d) = d_1$. Fungsi $\\mathrm{rem}(y, x)$ adalah sisa pembagian $y$ oleh $x$. Lalu\n$\\beta(d, i) = \\mathrm{rem}(K(d),\\; 1 + (i+1) \\cdot L(d))$.\nLema. Untuk setiap barisan $a_0, \\dots, a_n$ ada $d$ dengan $\\beta(d, i) = a_i$ untuk setiap $i \\le n$. Fungsi $\\beta$ dapat didefinisikan dari fungsi dasar, $\\mathrm{add}$, $\\mathrm{mult}$, $\\chi_=$ dengan komposisi dan minimisasi reguler.\nBuktinya memakai teorema Sunzi tentang sisa pembagian. Lema itu tidak menjanjikan bahwa $d$ dapat dihitung dari barisannya dengan bahan yang sama; ia hanya menjanjikan bahwa $d$ ada.",
+        "formula": "\\beta(d, i) = \\mathrm{rem}(K(d),\\; 1 + (i+1) \\cdot L(d)), \\qquad (\\forall a_0, \\dots, a_n)\\,(\\exists d)\\,(\\forall i \\le n)\\,(\\beta(d, i) = a_i)",
+        "formulaCaption": "Fungsi β membaca suku ke-i, dan setiap barisan punya sandi."
+      },
+      {
+        "id": "sec-allowed",
+        "badge": "Aturan · Bahan yang Diizinkan",
+        "title": "Aturan Lama Balai Riwayat",
+        "analogy": "Di dinding Balai, di samping panel kendali Si Lacak, tergantung papan aturan yang ditulis Kak Ilham sendiri. Boleh: mengambil nol, menambah satu, mengambil salah satu masukan, menjumlah, mengali, memeriksa apakah dua angka sama, merangkai langkah-langkah itu, dan mencari dari nol bila yang dicari pasti ada. Tidak boleh: mengulang apa pun sebanyak n kali. Rahma membaca papan itu dua kali dan bertanya: lalu bagaimana menghitung tali musim kelima?",
+        "explanation": "Lema bagian ini menyebut bahannya dengan tepat. Fungsi dasar: $\\mathrm{zero}(x) = 0$, $\\mathrm{succ}(x) = x + 1$, proyeksi $P^n_i(x_0, \\dots, x_{n-1}) = x_i$, $\\mathrm{add}(x, y) = x + y$, $\\mathrm{mult}(x, y) = x \\cdot y$, dan fungsi karakteristik kesamaan $\\chi_=(x, y)$, yang bernilai $1$ bila $x = y$ dan $0$ bila tidak. Cara membangun: komposisi dan minimisasi reguler.\nSelain itu fungsi $f$ dan $g$ yang dipakai rekursinya juga boleh dipakai. Di dalam bukti lengkap bab ini, $f$ dan $g$ sendiri sudah dibangun dari bahan yang sama.\nRelasi boleh dipakai bila fungsi karakteristiknya dibangun dari bahan ini. Fungsi $\\beta$, beserta $J$, $K$, $L$, $\\mathrm{rem}$, kurang dari, dan habis membagi, sudah tersedia dari bagian sebelumnya.",
+        "formula": "\\mathrm{zero}, \\; \\mathrm{succ}, \\; P^n_i, \\; \\mathrm{add}, \\; \\mathrm{mult}, \\; \\chi_=(x, y) = \\begin{cases} 1 & x = y \\\\ 0 & x \\neq y \\end{cases}",
+        "formulaCaption": "Enam fungsi dasar; cara membangun hanya komposisi dan minimisasi reguler."
+      },
+      {
+        "id": "sec-lemma",
+        "badge": "Lema · Meniru Rekursi Primitif",
+        "title": "Mengulang Ternyata Tak Diperlukan",
+        "analogy": "Kak Ilham menuliskan janjinya di papan tulis kecil Balai: apa pun yang dihitung dengan cara musim demi musim, Si Lacak dapat menghitungnya juga, hanya dengan bahan di papan aturan. Rahma menulis ulang janji itu di buku tulisnya dengan kata-kata sendiri: tak perlu mengulang, asal boleh mencari.",
+        "explanation": "Lema. Bila $h$ dapat didefinisikan dari $f$ dan $g$ dengan rekursi primitif, maka $h$ dapat didefinisikan dari $f$, $g$, fungsi $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$, $\\mathrm{add}$, $\\mathrm{mult}$, $\\chi_=$, dengan komposisi dan minimisasi reguler.\nKata meniru di judul naskah (simulating) tepat: kita tidak mengubah fungsi $h$, hanya cara mendefinisikannya. Nilai-nilai $h$ tetap sama; yang berganti adalah jalan untuk sampai ke sana.\nLema ini bukan pernyataan tentang kecepatan. Cara baru biasanya jauh lebih lambat daripada menghitung langkah demi langkah. Yang dipersoalkan hanya bahan apa yang diperlukan.",
+        "formula": "h(\\vec x, 0) = f(\\vec x), \\;\\; h(\\vec x, y+1) = g(\\vec x, y, h(\\vec x, y)) \\;\\Longrightarrow\\; h \\text{ terdefinisi dari } f, g, \\mathrm{zero}, \\mathrm{succ}, P^n_i, \\mathrm{add}, \\mathrm{mult}, \\chi_= \\text{ dengan komposisi dan minimisasi reguler}",
+        "formulaCaption": "Lema: rekursi primitif tidak menambah apa-apa bila minimisasi reguler dan tiga fungsi dasar tambahan tersedia."
+      },
+      {
+        "id": "sec-idea",
+        "badge": "Gagasan · Riwayat Sebagai Satu Bilangan",
+        "title": "Buku Harian yang Cocok dengan Aturannya",
+        "analogy": "Mbo' Hamid, kakek Rahma, dulu juru mudi perahu. Bila ditanya berapa jauh perahunya pada hari ketujuh sebuah pelayaran, ia tidak menceritakan ulang pelayaran itu dari hari pertama. Ia mencari buku harian pelayaran yang halaman pertamanya mencatat pelabuhan keberangkatan yang benar dan setiap halamannya mengikuti aturan dari halaman sebelumnya. Buku yang seperti itu, katanya, pasti buku yang benar. Lalu ia membuka halaman ketujuh.",
+        "explanation": "Gagasan bukti: jangan menghitung $h(\\vec x, 0), h(\\vec x, 1), \\dots, h(\\vec x, y)$ berturut-turut. Katakan saja bahwa ada satu bilangan $d$ yang, lewat $\\beta$, menyandikan barisan dengan dua sifat:\n(1) suku ke-$0$-nya adalah $f(\\vec x)$;\n(2) untuk setiap $i < y$, suku ke-$(i+1)$-nya adalah $g(\\vec x, i, \\text{suku ke-}i)$.\nKedua sifat ini dapat diperiksa tanpa rekursi: sifat (1) satu kesamaan, sifat (2) satu kuantor terbatas atas kesamaan. Barisan yang punya kedua sifat itu tidak lain riwayat $h$ sampai langkah ke-$y$. Maka cukup mencari $d$ seperti itu, lalu membaca suku ke-$y$.",
+        "formula": "\\beta(d, 0) = f(\\vec x) \\;\\land\\; (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))",
+        "formulaCaption": "Dua syarat yang dapat diperiksa tanpa mengulang."
+      },
+      {
+        "id": "sec-hat",
+        "badge": "Bukti · Fungsi ĥ",
+        "title": "Perintah untuk Si Lacak",
+        "analogy": "Rahma menulis perintah di layar kecil Si Lacak dengan hati-hati: mulailah dari buku nol. Untuk setiap buku, periksa apakah halaman pertamanya sama dengan bibit awal ibu. Lalu periksa, untuk setiap musim sebelum musim yang ditanyakan, apakah halaman musim berikutnya sama dengan dua kali halaman musim itu. Berhentilah di buku pertama yang lolos semua pemeriksaan, dan sebutkan nomornya.",
+        "explanation": "Naskah mendefinisikan fungsi bantu $\\hat h(\\vec x, y)$: bilangan $d$ terkecil yang menyandikan barisan dengan\n(1) $(d)_0 = f(\\vec x)$, dan\n(2) untuk setiap $i < y$, $(d)_{i+1} = g(\\vec x, i, (d)_i)$,\ndengan $(d)_i$ singkatan untuk $\\beta(d, i)$. Dalam satu rumus:\n$\\hat h(\\vec x, y) = \\mu d\\; \\big(\\beta(d, 0) = f(\\vec x) \\land (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))\\big)$.\nKuantor terbatas di naskah ditulis $(\\forall i < y)$; badannya di sini dikurung supaya jelas sampai di mana jangkauannya. Naskah merangkum: dengan kata lain, $\\hat h$ mengembalikan barisan $\\langle h(\\vec x, 0), h(\\vec x, 1), \\dots, h(\\vec x, y) \\rangle$, tepatnya sandi terkecilnya menurut $\\beta$.",
+        "formula": "\\hat h(\\vec x, y) = \\mu d\\; \\big(\\beta(d, 0) = f(\\vec x) \\land (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))\\big)",
+        "formulaCaption": "Fungsi pencari riwayat: kode terkecil yang cocok dengan nilai awal dan aturan langkah.",
+        "image": "/images/meniru-rekursi-primitif/section-rak.webp",
+        "imageCaption": "Di dalam Balai Riwayat yang berdiri di atas tiang di ujung dermaga, rak-rak buku harian bersampul kain berderet sampai lenyap dalam kabut serat, dan robot pemeriksa dari bambu dan kuningan menelusurinya dengan jari kuningan, satu buku demi satu buku."
+      },
+      {
+        "id": "sec-no-pr",
+        "badge": "Catatan · Tanpa Rekursi",
+        "title": "Di Mana Pengulangannya?",
+        "analogy": "Rahma membaca perintahnya sekali lagi dan mencari kata ulangi. Tidak ada. Ada kata periksa untuk setiap musim sebelum musim yang ditanyakan, tetapi pemeriksaan itu tidak memakai hasil pemeriksaan sebelumnya; setiap musim diperiksa sendiri-sendiri, langsung dari halaman buku. Si Lacak tidak perlu mengingat apa pun dari satu musim ke musim berikutnya.",
+        "explanation": "Naskah menekankan: tidak ada rekursi primitif di sini, hanya minimisasi.\nPerhatikan bedanya. Rekursi primitif menghitung nilai ke-$(i+1)$ dari nilai ke-$i$ yang baru saja dihitung. Syarat di dalam $\\hat h$ tidak menghitung apa pun: nilai ke-$i$ dan ke-$(i+1)$ keduanya dibaca langsung dari $d$ dengan $\\beta$, dan hanya diperiksa apakah keduanya cocok dengan $g$.\nKuantor terbatas $(\\forall i < y)$ memang menjangkau banyak $i$, tetapi setiap $i$ diperiksa terpisah. Bagian Lema Fungsi Beta sudah menunjukkan bahwa kuantor terbatas dapat ditulis dengan minimisasi reguler, tanpa rekursi primitif.",
+        "formula": "\\underbrace{\\beta(d, i+1)}_{\\text{dibaca}} \\overset{?}{=} g\\big(\\vec x, i, \\underbrace{\\beta(d, i)}_{\\text{dibaca}}\\big)",
+        "formulaCaption": "Setiap langkah dibaca dari d dan diperiksa, tidak dihitung dari langkah sebelumnya."
+      },
+      {
+        "id": "sec-regular",
+        "badge": "Bukti · Reguler",
+        "title": "Buku yang Pasti Ada",
+        "analogy": "Kak Ilham hanya mengizinkan Si Lacak mencari bila ia bisa menjamin bahwa yang dicari ada. Jaminannya datang dari dua hal. Pertama, riwayat tali Mak Sitti yang sesungguhnya, satu, dua, empat, dan seterusnya, adalah sebuah barisan, dan menurut lema β setiap barisan tertulis di salah satu buku. Kedua, riwayat yang sesungguhnya tentu memenuhi aturan belah dua, karena memang begitulah tali itu tumbuh. Maka buku yang lolos pemeriksaan pasti ada.",
+        "explanation": "Naskah menulis: fungsi yang diminimisasi reguler karena lema fungsi $\\beta$. Uraiannya:\nTotalitas. Syarat di dalam $\\mu$ dirangkai dari $\\beta$, $f$, $g$, kesamaan, konjungsi, dan kuantor terbatas. Semuanya total, jadi fungsi karakteristik syarat itu total.\nKeberadaan. Ambil $\\vec x$ dan $y$. Menurut lema $\\beta$ ada $d$ dengan $\\beta(d, i) = h(\\vec x, i)$ untuk setiap $i \\le y$. Bilangan ini memenuhi syarat (1), karena $h(\\vec x, 0) = f(\\vec x)$, dan syarat (2), karena untuk $i < y$ berlaku $h(\\vec x, i+1) = g(\\vec x, i, h(\\vec x, i))$.\nJadi untuk setiap $\\vec x, y$ ada $d$ yang lolos. Minimisasinya reguler, dan $\\hat h$ fungsi total.",
+        "formula": "(\\forall \\vec x)\\,(\\forall y)\\,(\\exists d)\\,\\big(\\beta(d, 0) = f(\\vec x) \\land (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))\\big)",
+        "formulaCaption": "Syarat reguler: selalu ada kode yang lolos, yaitu sandi riwayat h yang sesungguhnya."
+      },
+      {
+        "id": "sec-read",
+        "badge": "Bukti · Membaca Suku ke-y",
+        "title": "Buka Halaman yang Ditanyakan",
+        "analogy": "Begitu Si Lacak menyebut nomor buku, Rahma tidak membaca bukunya dari awal. Ia langsung membuka halaman musim yang ditanyakan. Di halaman itu tertulis banyaknya tali. Tak ada lagi yang perlu dihitung.",
+        "explanation": "Langkah terakhir bukti naskah:\n$h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y)$,\njadi $h$ dapat didefinisikan dari fungsi dasar dengan komposisi dan minimisasi reguler saja.\nSecara rinci, ruas kanan adalah komposisi $\\beta$ dengan dua fungsi: $\\hat h(\\vec x, y)$, yang diperoleh dengan minimisasi reguler, dan proyeksi yang mengambil $y$ dari masukan $(\\vec x, y)$. Fungsi $\\beta$ sendiri tersedia dari lema fungsi $\\beta$.\nMengapa suku ke-$y$ itu memang $h(\\vec x, y)$? Bila sandi yang ditemukan adalah sandi riwayat $h$, jelas. Bila yang ditemukan sandi lain yang lebih kecil, bagian berikutnya menunjukkan bahwa hasilnya tetap sama.",
+        "formula": "h(\\vec x, y) = \\beta\\big(\\hat h(\\vec x, y),\\; P^{k+1}_{k}(\\vec x, y)\\big)",
+        "formulaCaption": "Membaca suku ke-y adalah sebuah komposisi; di sini k banyaknya parameter dalam x."
+      },
+      {
+        "id": "sec-correct",
+        "badge": "Pengayaan · Mengapa Hasilnya Benar",
+        "title": "Halaman Pertama Benar, Setiap Halaman Mengikuti Aturan",
+        "analogy": "Rahma ragu: bagaimana bila buku pertama yang lolos ternyata bukan buku riwayat ibunya, melainkan buku lain yang kebetulan lolos? Mbo' Hamid tertawa pelan. Bila halaman pertamanya bibit awal yang benar, halaman kedua pasti dua kali halaman pertama, jadi benar. Halaman ketiga dua kali halaman kedua, jadi benar juga. Begitu seterusnya sampai halaman yang ditanyakan. Buku lain yang lolos tetap bercerita sama, setidaknya sampai halaman itu.",
+        "explanation": "Klaim: untuk setiap $i \\le y$, $\\beta(\\hat h(\\vec x, y), i) = h(\\vec x, i)$. Tulis $d = \\hat h(\\vec x, y)$. Bukti dengan induksi pada $i$:\nUntuk $i = 0$: $\\beta(d, 0) = f(\\vec x) = h(\\vec x, 0)$ menurut syarat (1).\nBila $i < y$ dan $\\beta(d, i) = h(\\vec x, i)$, maka menurut syarat (2), $\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)) = g(\\vec x, i, h(\\vec x, i)) = h(\\vec x, i+1)$.\nKhususnya $\\beta(d, y) = h(\\vec x, y)$.\nNaskah tidak menuliskan langkah ini; ia mengatakan bahwa $\\hat h$ mengembalikan barisan riwayat $h$. Induksi ini adalah alasan mengapa pernyataan itu benar, walaupun sandi terkecil belum tentu sandi dari bukti lema $\\beta$. Induksinya dilakukan di luar sistem formal mana pun, tentang bilangan asli biasa.",
+        "formula": "\\beta(d, i) = h(\\vec x, i) \\;\\Longrightarrow\\; \\beta(d, i+1) = g(\\vec x, i, h(\\vec x, i)) = h(\\vec x, i+1) \\qquad (i < y)",
+        "formulaCaption": "Langkah induksi: aturan yang diperiksa memaksa setiap suku sama dengan riwayat h."
+      },
+      {
+        "id": "sec-ex-double",
+        "badge": "Contoh · Tali yang Membelah Diri",
+        "title": "Satu, Dua, Empat",
+        "analogy": "Di awal tahun Mak Sitti punya satu tali bibit, jadi x = 1. Si Lacak mencari untuk y = 0 dan berhenti di buku 4. Untuk y = 1 berhenti di buku 26. Untuk y = 2 ia berjalan lebih lama, melewati ratusan buku yang halaman pertamanya bukan satu atau halaman keduanya bukan dua, dan berhenti di buku 1886. Rahma membuka halaman ketiga buku itu: empat tali. Sama dengan hitungannya di buku tulis.",
+        "explanation": "Ambil $f(x) = x$ dan $g(x, y, z) = z + z$, jadi $h(x, 0) = x$ dan $h(x, y+1) = h(x, y) + h(x, y)$. Untuk $x = 1$ riwayatnya $1, 2, 4, 8, \\dots$\nDengan pencarian langsung dari $d = 0$:\n$\\hat h(1, 0) = 4 = J(1, 1)$, karena $\\beta(4, 0) = 1 \\bmod 2 = 1$, dan $d = 0, 1, 2, 3$ semuanya memberi suku awal $0$.\n$\\hat h(1, 1) = 26 = J(5, 1)$: sisa $5$ dibagi $2, 3$ adalah $1, 2$.\n$\\hat h(1, 2) = 1886 = J(56, 4)$: sisa $56$ dibagi $5, 9, 13$ adalah $1, 2, 4$.\n$\\hat h(1, 3) = 39\\,041\\,861 = J(8831, 4)$: sisa $8831$ dibagi $5, 9, 13, 17$ adalah $1, 2, 4, 8$.\nMaka $h(1, 2) = \\beta(1886, 2) = 4$, sesuai dengan $1 \\cdot 2^2$.",
+        "formula": "\\hat h(1, 0) = 4, \\quad \\hat h(1, 1) = 26, \\quad \\hat h(1, 2) = 1886, \\quad \\hat h(1, 3) = 39\\,041\\,861",
+        "formulaCaption": "Kode riwayat terkecil untuk tali yang membelah diri, dari satu tali bibit.",
+        "image": "/images/meniru-rekursi-primitif/section-tali.webp",
+        "imageCaption": "Pagi di perairan dangkal Bungin: tali-tali rumput laut terbentang sejajar di antara patok bambu, di setiap tali tergantung rumpun rumput laut, dan di ujung barisan satu tali sedang dipotong menjadi dua oleh tangan seorang perempuan."
+      },
+      {
+        "id": "sec-ex-check",
+        "badge": "Contoh · Membuka Buku 1886",
+        "title": "Memecah Nomor Menjadi Dua",
+        "analogy": "Rahma ingin memeriksa sendiri, tanpa Si Lacak. Kak Ilham menunjukkan caranya di papan tulis: cari bilangan segitiga terbesar yang tidak melebihi nomor buku, kurangkan, dan nomor itu terpecah menjadi dua angka. Sesudah itu tinggal membagi.",
+        "explanation": "Fungsi pasangan $J(x, y) = \\tfrac{1}{2}(x+y)(x+y+1) + x$ menomori pasangan menurut diagonal $s = x + y$. Untuk membongkar $d = 1886$: bilangan segitiga $\\tfrac{1}{2} s(s+1)$ terbesar yang tidak melebihi $1886$ adalah $1830$, dengan $s = 60$. Maka $K(1886) = 1886 - 1830 = 56$ dan $L(1886) = 60 - 56 = 4$.\nPembagi untuk suku ke-$i$ adalah $1 + (i+1) \\cdot 4$, yaitu $5, 9, 13, 17, 21, \\dots$\n$\\beta(1886, 0) = 56 \\bmod 5 = 1$, $\\beta(1886, 1) = 56 \\bmod 9 = 2$, $\\beta(1886, 2) = 56 \\bmod 13 = 4$.\nKetiganya cocok dengan syarat: suku awal $1 = f(1)$, lalu $2 = 1 + 1$ dan $4 = 2 + 2$.",
+        "formula": "1886 = J(56, 4), \\qquad 56 \\bmod 5 = 1, \\quad 56 \\bmod 9 = 2, \\quad 56 \\bmod 13 = 4",
+        "formulaCaption": "K dan L membongkar nomor buku; sisa bagi membaca halamannya."
+      },
+      {
+        "id": "sec-ex-base",
+        "badge": "Contoh · Musim Nol",
+        "title": "Ketika Tak Ada Musim yang Diperiksa",
+        "analogy": "Rahma iseng bertanya: bagaimana kalau yang ditanyakan musim nol, sebelum satu tali pun dibelah? Si Lacak hanya memeriksa halaman pertama; tidak ada musim sebelumnya yang perlu dicocokkan dengan aturan belah dua. Untuk bibit lima tali, ia berhenti di buku 60, buku pertama yang halaman pertamanya lima.",
+        "explanation": "Untuk $y = 0$, kuantor $(\\forall i < 0)$ tidak menjangkau apa pun, jadi bagian keduanya benar dengan sendirinya. Syarat pencarian tinggal $\\beta(d, 0) = f(\\vec x)$, dan\n$\\hat h(\\vec x, 0) = \\mu d\\; (\\beta(d, 0) = f(\\vec x))$, $h(\\vec x, 0) = \\beta(\\hat h(\\vec x, 0), 0) = f(\\vec x)$.\nContoh tali dengan bibit $x = 5$: perlu $K(d) \\bmod (1 + L(d)) = 5$, jadi $L(d) \\ge 5$ dan $K(d) \\ge 5$. Pasangan dengan nomor $J$ terkecil adalah $(5, 5)$, sehingga $\\hat h(5, 0) = J(5, 5) = 60$, dan $\\beta(60, 0) = 5 \\bmod 6 = 5$.\nKasus ini memperlihatkan bahwa $\\hat h$ juga bekerja di langkah awal rekursi, tanpa perlakuan khusus.",
+        "formula": "\\hat h(5, 0) = \\mu d\\; (\\beta(d, 0) = 5) = J(5, 5) = 60",
+        "formulaCaption": "Untuk y = 0 kuantor terbatasnya kosong; yang tersisa hanya nilai awal."
+      },
+      {
+        "id": "sec-ex-param",
+        "badge": "Contoh · Bibit Tiga Tali",
+        "title": "Parameter yang Ikut Dibawa",
+        "analogy": "Tetangga Rahma, Bu Hasnah, memulai musim dengan tiga tali bibit. Aturannya sama, belah dua setiap musim, tetapi halaman pertama bukunya harus tiga. Si Lacak mencari lagi dari buku nol dengan syarat yang sedikit berbeda, dan untuk dua musim ia berhenti di buku 15.046.",
+        "explanation": "Parameter $\\vec x$ masuk ke syarat pencarian lewat $f(\\vec x)$, dan, bila $g$ memakainya, lewat $g$. Untuk $x = 3$ di contoh tali: syaratnya $\\beta(d, 0) = 3$ dan $(\\forall i < y)\\,(\\beta(d, i+1) = \\beta(d, i) + \\beta(d, i))$.\nRiwayatnya $3, 6, 12$. Kode terkecilnya $\\hat h(3, 2) = 15\\,046 = J(168, 4)$: pembaginya $5, 9, 13$, dan $168$ bersisa $3, 6, 12$.\nJadi $\\hat h$ adalah fungsi dua tempat, $\\hat h(x, y)$, dan pencariannya dilakukan ulang untuk setiap pasangan $(x, y)$. Itu tidak masalah: minimisasi reguler boleh bergantung pada parameter, asalkan untuk setiap nilai parameter yang dicari ada.",
+        "formula": "\\hat h(3, 2) = 15\\,046 = J(168, 4), \\qquad 168 \\bmod 5, 9, 13 = 3, 6, 12",
+        "formulaCaption": "Parameter x ikut menentukan syarat pencarian."
+      },
+      {
+        "id": "sec-trap-compute",
+        "badge": "Jebakan · Lema β Tidak Menghitung Sandi",
+        "title": "Mengapa Pencarian Berhasil di Sini",
+        "analogy": "Rahma bingung. Kemarin Kak Ilham bilang lema β tidak bisa menghitung nomor buku dari sebuah riwayat dengan bahan di papan aturan. Tetapi Si Lacak baru saja menemukan nomor buku riwayat tali. Kak Ilham tersenyum: lema β tidak tahu riwayat apa yang kaumaksud. Di sini, riwayatnya bisa diceritakan Si Lacak hanya dengan dua kalimat periksa, nilai awal dan aturan langkah. Riwayat yang bisa dicirikan seperti itu bisa dicari.",
+        "explanation": "Bagian Lema Fungsi Beta menekankan bahwa lema itu tidak mengatakan kita dapat menghitung $d$ dari $a_0, \\dots, a_n$ dengan komposisi dan minimisasi reguler. Lema itu hanya mengatakan bahwa $d$ ada.\nDi bagian ini kita memang mendapat sandi riwayat $h$ sebagai fungsi, $\\hat h(\\vec x, y)$. Ini tidak bertentangan. Barisan $h(\\vec x, 0), \\dots, h(\\vec x, y)$ bukan barisan sembarang: ia dicirikan oleh syarat yang dapat diperiksa dari $d$ saja, yaitu nilai awal dan aturan langkah. Karena syaratnya dapat diperiksa dan sandinya pasti ada, minimisasi menemukannya.\nUntuk barisan sembarang yang diberikan sebagai daftar panjang, tidak ada syarat seperti itu dalam bahan kita, jadi lema tidak menjanjikan apa-apa tentang menghitung sandinya.",
+        "formula": "\\text{sandi ada (lema } \\beta) \\;+\\; \\text{syarat terperiksa dari } d \\;\\Longrightarrow\\; \\text{sandi terkecil dapat dicari dengan } \\mu",
+        "formulaCaption": "Keberadaan ditambah syarat yang dapat diperiksa memberi pencarian yang berhasil."
+      },
+      {
+        "id": "sec-ex-prefix",
+        "badge": "Jebakan · Halaman Sesudahnya",
+        "title": "Lima Tali di Halaman Keempat",
+        "analogy": "Iseng, Rahma membuka halaman keempat buku 1886 dan membaca lima. Ia panik: bukankah sesudah empat tali seharusnya delapan? Kak Ilham menenangkannya. Si Lacak hanya memeriksa buku itu sampai halaman ketiga, karena hanya itu yang ditanyakan. Apa yang tertulis sesudahnya bukan urusan pencarian tadi. Untuk musim ketiga, Si Lacak harus mencari lagi dari buku nol.",
+        "explanation": "Sandi $\\hat h(\\vec x, y)$ hanya dijamin benar sampai suku ke-$y$. Sesudah itu isinya bisa apa saja.\nUntuk $d = 1886$, suku ke-$3$ adalah $56 \\bmod 17 = 5$, padahal $h(1, 3) = 8$. Suku ke-$4$ adalah $56 \\bmod 21 = 14$.\nAkibatnya $\\hat h(1, 3)$ tidak dapat diperoleh dengan melanjutkan $\\hat h(1, 2)$. Ia punya pencariannya sendiri, dan hasilnya jauh lebih besar: $\\hat h(1, 3) = 39\\,041\\,861 = J(8831, 4)$.\nRumus $h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y)$ memakai $y$ yang sama di dua tempat. Menulis $\\beta(\\hat h(\\vec x, 2), 3)$ adalah kesalahan.",
+        "formula": "\\beta(1886, 3) = 56 \\bmod 17 = 5 \\neq 8 = h(1, 3), \\qquad \\hat h(1, 3) = 39\\,041\\,861",
+        "formulaCaption": "Setiap y punya pencarian sendiri; kode untuk y tidak menjamin apa pun sesudah suku ke-y."
+      },
+      {
+        "id": "sec-ex-canon",
+        "badge": "Contoh · Resep Bukti Lawan Pencarian",
+        "title": "Dua Belas Digit Lawan Empat Digit",
+        "analogy": "Kak Ilham pernah menghitung nomor buku riwayat tali itu dengan resep dari bukti lema β, langkah demi langkah di kertas. Hasilnya dua belas digit. Si Lacak, yang tak tahu resep apa pun dan hanya mencari dari nol, berhenti di 1886. Rahma bertanya mengapa resepnya boros. Kak Ilham menjawab: resep itu dibuat supaya pasti berhasil untuk barisan apa saja, bukan supaya hemat.",
+        "explanation": "Resep bukti lema $\\beta$ untuk barisan $\\langle 1, 2, 4 \\rangle$, dengan $n = 2$:\n$j = \\max(n, a_0 + 1, a_1 + 1, a_2 + 1) = \\max(2, 2, 3, 5) = 5$, lalu $d_1 = \\mathrm{lcm}(1, \\dots, 5) = 60$.\nPembagi-pembaginya $1 + 60 = 61$, $1 + 120 = 121$, $1 + 180 = 181$, saling prima. Teorema Sunzi menjamin ada $d_0$ dengan sisa $1, 2, 4$; yang terkecil $d_0 = 723\\,461$.\nMaka $d = J(723\\,461, 60) = 261\\,742\\,403\\,942$.\nMinimisasi tidak pernah memakai resep ini. Ia hanya perlu tahu bahwa sandi ada, dan bilangan terkecil yang lolos, $1886$, memakai $L = 4$, bukan $60$.",
+        "formula": "J(723\\,461, 60) = 261\\,742\\,403\\,942 \\quad \\text{dan} \\quad \\hat h(1, 2) = J(56, 4) = 1886",
+        "formulaCaption": "Bukti lema β menjamin keberadaan; pencarian menemukan yang terkecil."
+      },
+      {
+        "id": "sec-ex-tri",
+        "badge": "Contoh · Aturan yang Memakai Nomor Langkah",
+        "title": "Tiang Panggung Mbo' Hamid",
+        "analogy": "Ketika membangun panggung jemur ikan, Mbo' Hamid menancapkan satu tiang di hari pertama, dua tiang di hari kedua, tiga di hari ketiga. Banyaknya tiang sesudah hari ke-y bergantung pada banyaknya tiang kemarin dan pada nomor hari itu sendiri. Untuk aturan ini, Si Lacak harus membaca nomor halaman, bukan hanya isinya.",
+        "explanation": "Fungsi $g$ boleh memakai nomor langkah. Ambil $h(0) = 0$ dan $h(y+1) = h(y) + (y+1)$, jadi $f = \\mathrm{zero}$ dan $g(y, z) = \\mathrm{add}(z, \\mathrm{succ}(y))$. Riwayatnya $0, 1, 3, 6, 10, \\dots$, bilangan segitiga.\nSyarat pencarian: $\\beta(d, 0) = 0$ dan $(\\forall i < y)\\,(\\beta(d, i+1) = \\beta(d, i) + i + 1)$. Nomor $i$ muncul di dalam $g$.\nKode terkecilnya: $\\hat h(0) = 0$, karena $\\beta(0, 0) = 0 \\bmod 1 = 0$; $\\hat h(1) = 19 = J(4, 1)$; $\\hat h(2) = 1825 = J(55, 4)$, sisa $55$ dibagi $5, 9, 13$ adalah $0, 1, 3$; dan $\\hat h(3) = 39\\,057 = J(276, 2)$, sisa $276$ dibagi $3, 5, 7, 9$ adalah $0, 1, 3, 6$.\nFungsi ini tidak punya parameter $\\vec x$; lema berlaku juga untuk kasus itu.",
+        "formula": "\\hat h(3) = \\mu d\\; \\big(\\beta(d, 0) = 0 \\land (\\forall i < 3)\\,(\\beta(d, i+1) = \\beta(d, i) + i + 1)\\big) = 39\\,057",
+        "formulaCaption": "Bilangan segitiga: g memakai nomor langkah i."
+      },
+      {
+        "id": "sec-formal",
+        "badge": "Pengayaan · Hanya dengan Bahan di Papan",
+        "title": "Lampu Nol dan Lampu Satu",
+        "analogy": "Si Lacak tidak memahami kata cocok atau kata untuk setiap. Di dadanya ada satu lampu kecil yang menunjukkan nol atau satu. Membandingkan dua angka menyalakan satu bila sama. Dua syarat yang harus sama-sama dipenuhi dikalikan lampunya. Dan perintah berhentilah di buku pertama yang lolos diterjemahkan menjadi: cari buku pertama yang membuat lampu kebalikannya menunjukkan nol.",
+        "explanation": "Syarat di dalam $\\mu$ adalah relasi $R(d, \\vec x, y)$. Fungsi karakteristiknya dirangkai begini:\nkesamaan $\\beta(d, 0) = f(\\vec x)$ menjadi $\\chi_=(\\beta(d, 0), f(\\vec x))$;\nrelasi $B(d, \\vec x, i)$, yaitu $\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i))$, menjadi $\\chi_=(\\beta(d, i+1), g(\\vec x, i, \\beta(d, i)))$;\nkuantor terbatas $(\\forall i < y)\\, B$ dapat ditulis dengan minimisasi reguler, seperti di bagian Lema Fungsi Beta; sebut fungsi karakteristiknya $\\chi_{\\forall B}$;\nkonjungsi menjadi perkalian: $\\chi_R = \\chi_=(\\beta(d, 0), f(\\vec x)) \\cdot \\chi_{\\forall B}(d, \\vec x, y)$.\nMinimisasi mencari nilai $0$, sedangkan $\\chi_R$ bernilai $1$ ketika $R$ berlaku. Maka yang diminimisasi adalah $\\mathrm{not}(\\chi_R) = \\chi_=(\\chi_R, 0)$, yang bernilai $0$ tepat ketika $R$ berlaku.",
+        "formula": "\\hat h(\\vec x, y) = \\mu d\\; \\Big(\\chi_=\\big(\\chi_=(\\beta(d, 0), f(\\vec x)) \\cdot \\chi_{\\forall B}(d, \\vec x, y),\\; 0\\big) = 0\\Big)",
+        "formulaCaption": "Pengayaan: syarat pencarian ditulis hanya dengan χ=, perkalian, dan kuantor terbatas."
+      },
+      {
+        "id": "sec-trap-unique",
+        "badge": "Jebakan · Satu Riwayat, Banyak Buku",
+        "title": "Buku Lain yang Juga Lolos",
+        "analogy": "Rahma bertanya apakah buku 1886 satu-satunya buku riwayat tali ibunya. Kak Ilham menggeleng. Ada banyak sekali buku yang tiga halaman pertamanya satu, dua, empat; salah satunya buku dua belas digit hasil resep. Si Lacak selalu menyebut yang bernomor terkecil, karena ia mencari dari nol.",
+        "explanation": "Naskah menulis bahwa $\\hat h$ mengembalikan barisan $\\langle h(\\vec x, 0), \\dots, h(\\vec x, y) \\rangle$. Yang lebih tepat: $\\hat h$ mengembalikan sandi terkecil barisan itu menurut $\\beta$. Penyandian dengan $\\beta$ tidak tunggal; setiap barisan punya tak hingga banyak sandi.\nSatu sandi bahkan bisa melayani beberapa nilai $y$. Untuk faktorial, $h(0) = 1$ dan $h(y+1) = h(y) \\cdot (y+1)$, riwayatnya $1, 1, 2, 6$. Karena $\\beta(4, 0) = \\beta(4, 1) = 1$, kita dapat $\\hat h(0) = \\hat h(1) = 4$. Lalu $\\hat h(2) = 187 = J(16, 2)$ dan $\\hat h(3) = 43\\,026\\,721$.\nKetaktunggalan ini tidak mengganggu: yang dibaca hanya suku ke-$y$, dan suku itu benar untuk sandi mana pun yang lolos.",
+        "formula": "\\hat h(0) = \\hat h(1) = 4, \\qquad \\hat h(2) = 187, \\qquad \\hat h(3) = 43\\,026\\,721 \\qquad (\\text{faktorial})",
+        "formulaCaption": "Sandi tidak tunggal; minimisasi memilih yang terkecil."
+      },
+      {
+        "id": "sec-trap-notation",
+        "badge": "Jebakan · Dua Arti (d)ᵢ",
+        "title": "Rak Lama dan Rak Baru",
+        "analogy": "Di Balai ada dua rak. Rak lama dinomori dengan cara lama: nomor buku adalah hasil kali pangkat bilangan prima, dan halaman ke-i dibaca dari pangkat bilangan prima ke-i. Rak baru dinomori dengan sisa bagi. Buku bernomor sama di kedua rak berisi cerita yang berbeda. Rahma menempelkan label besar di rak baru supaya tak tertukar.",
+        "explanation": "Di bab Fungsi Rekursif, $(x)_i$ berarti unsur ke-$i$ sandi pangkat prima: pangkat bilangan prima ke-$i$ dalam $x$, dikurangi satu. Di bagian ini naskah memakai $(d)_i$ sebagai singkatan $\\beta(d, i)$.\nKedua notasi membaca suku ke-$i$ dari sebuah sandi, tetapi hasilnya berbeda. Misalnya $\\beta(1886, 0) = 1$, sedangkan pangkat $2$ dalam $1886 = 2 \\cdot 23 \\cdot 41$ adalah $1$, jadi menurut cara lama unsur ke-$0$-nya $0$.\nSupaya tak tertukar, topik ini menulis $\\beta(d, i)$ secara lengkap di setiap rumus.",
+        "formula": "(d)_i := \\beta(d, i) \\quad \\text{(bagian ini)} \\qquad \\text{bukan} \\qquad (x)_i = \\text{pangkat } p_i \\text{ dalam } x \\text{ dikurangi } 1",
+        "formulaCaption": "Notasi yang sama untuk dua penyandian yang berbeda."
+      },
+      {
+        "id": "sec-trap-prime",
+        "badge": "Jebakan · Mengapa Bukan Pangkat Prima",
+        "title": "Rak Lama Perlu Mengulang",
+        "analogy": "Rahma bertanya mengapa Kak Ilham tidak memakai rak lama saja, yang ia kenal dari kuliahnya. Kak Ilham menjawab dengan pertanyaan: untuk membaca halaman ke-i di rak lama, Si Lacak harus tahu bilangan prima ke-i dan harus memangkatkan. Bagaimana ia mencari bilangan prima ke-i tanpa mengulang mencari prima berikutnya sebanyak i kali?",
+        "explanation": "Penyandian pangkat prima $\\langle a_0, \\dots, a_n \\rangle = 2^{a_0+1} \\cdot 3^{a_1+1} \\cdots p_n^{a_n+1}$ memerlukan fungsi bilangan prima ke-$n$, $p_n$, dan pemangkatan. Di bab Fungsi Rekursif keduanya didefinisikan dengan rekursi primitif.\nBila dipakai di sini, buktinya berputar: rekursi primitif dipakai untuk menyingkirkan rekursi primitif.\nNaskah bagian Lema Fungsi Beta mencatat bahwa tugas ini akan lebih mudah bila pemangkatan tersedia. Karena tidak tersedia, Gödel memakai sisa bagi: fungsi $\\beta$ hanya memerlukan penjumlahan, perkalian, kesamaan, dan pencarian.",
+        "formula": "p_0 = 2, \\;\\; p_{n+1} = \\text{prima terkecil} > p_n \\quad \\text{(rekursi primitif, tidak boleh dipakai di sini)}",
+        "formulaCaption": "Sandi pangkat prima bergantung pada rekursi primitif; fungsi β tidak."
+      },
+      {
+        "id": "sec-trap-unbounded",
+        "badge": "Jebakan · Pencarian Tanpa Batas Atas",
+        "title": "Tanpa Batas, Tetapi Pasti Berhenti",
+        "analogy": "Rahma ingat pelajaran tahun lalu: pemeriksaan yang baik harus punya batas yang dihitung dulu, supaya pasti selesai. Si Lacak tidak punya batas. Kak Ilham menjelaskan bedanya. Tahun lalu, batas diperlukan supaya hasilnya tetap rekursif primitif. Di Balai ini rekursif primitif tidak dituntut. Yang dituntut hanya jaminan bahwa pencarian selesai, dan jaminan itu datang dari lema β, bukan dari batas.",
+        "explanation": "Di bab Fungsi Rekursif dan Aritmetisasi Sintaks, setiap pencarian dibatasi, karena minimisasi terbatas menjaga sifat rekursif primitif. Di sini minimisasinya tak terbatas, dan itu sah, karena yang dibangun bukan fungsi rekursif primitif melainkan fungsi yang dibangun dengan komposisi dan minimisasi reguler.\nSyarat yang harus dijaga adalah keregularan: untuk setiap masukan, yang dicari ada. Syarat ini dipenuhi berkat lema $\\beta$.\nSebenarnya batas atas untuk $\\hat h$ dapat dihitung dari resep bukti lema $\\beta$, tetapi batas itu sendiri memerlukan $\\mathrm{lcm}$ dan teorema Sunzi. Naskah tidak memerlukannya.",
+        "formula": "\\text{minimisasi terbatas: } (\\min d \\le b)\\; R \\qquad \\text{lawan} \\qquad \\text{minimisasi reguler: } \\mu d\\; R \\text{ dengan } (\\exists d)\\, R \\text{ selalu}",
+        "formulaCaption": "Batas atas menjaga rekursif primitif; keregularan menjaga totalitas."
+      },
+      {
+        "id": "sec-consequence",
+        "badge": "Akibat · Enam Fungsi Dasar Cukup",
+        "title": "Kitab Saku Tak Perlu Bab Mengulang",
+        "analogy": "Malam itu Kak Ilham mencoret satu bab dari rancangan tugas akhirnya, bab tentang menuliskan kemampuan mengulang di Kitab Saku. Bab itu tak diperlukan lagi. Setiap hitungan yang bisa dikerjakan mesin dapat dirakit dari enam bahan di papan aturan dengan dua cara merangkai saja: menyambung dan mencari.",
+        "explanation": "Dengan lema ini, induksi pada cara sebuah fungsi rekursif umum dibangun memberi: setiap fungsi rekursif umum dapat didefinisikan dari $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$, $\\mathrm{add}$, $\\mathrm{mult}$, $\\chi_=$ dengan komposisi dan minimisasi reguler saja.\nArah sebaliknya juga benar, karena $\\mathrm{add}$, $\\mathrm{mult}$, dan $\\chi_=$ sendiri rekursif primitif. Jadi kedua cara membangun menghasilkan kelas fungsi yang sama.\nBagian Fungsi Terhitung Terwakili merangkum bab ini persis begitu: dengan lema ini, sebuah fungsi rekursif umum jika dan hanya jika ia dapat didefinisikan dari enam fungsi dasar itu dengan komposisi dan minimisasi reguler.",
+        "formula": "\\text{rekursif umum} \\iff \\text{terdefinisi dari } \\mathrm{zero}, \\mathrm{succ}, P^n_i, \\mathrm{add}, \\mathrm{mult}, \\chi_= \\text{ dengan komposisi dan minimisasi reguler}",
+        "formulaCaption": "Dua cara membangun, satu kelas fungsi."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Ke Mana Selanjutnya",
+        "title": "Lorong yang Memantulkan Rak",
+        "analogy": "Ketika Rahma pulang, air pasang sudah naik di antara tiang-tiang rumah, dan lorong-lorong sempit Bungin memantulkan cahaya lampu Balai. Dalam kantuknya, pantulan itu tampak seperti ngarai berdinding cermin yang penuh rak buku, setiap buku bernomor, dan di salah satu rak ada buku yang mencatat pencarian Si Lacak malam itu. Ia bertanya-tanya: adakah buku yang mencatat dirinya sendiri?",
+        "explanation": "Bagian-bagian berikutnya menyelesaikan bukti bahwa setiap fungsi terhitung terwakili dalam $\\mathbf{Q}$:\nFungsi Dasar Terwakili: keenam fungsi dasar, termasuk $\\mathrm{add}$, $\\mathrm{mult}$, dan $\\chi_=$, terwakili dalam $\\mathbf{Q}$.\nKomposisi Terwakili: bila fungsi-fungsi bahan terwakili, komposisinya terwakili.\nMinimisasi Reguler Terwakili: bila fungsi reguler $g$ terwakili, $\\mu x\\,[g(x, \\vec z) = 0]$ terwakili.\nFungsi Terhitung Terwakili: menyatukan semuanya dengan lema bagian ini.\nPertanyaan Rahma tentang buku yang mencatat dirinya sendiri akan muncul lagi, dalam bentuk yang tepat, di bab Ketaklengkapan dan Keterbuktian.",
+        "formula": "\\text{dasar terwakili} + \\text{komposisi terwakili} + \\text{minimisasi reguler terwakili} + \\text{lema ini} \\;\\Longrightarrow\\; \\text{setiap fungsi terhitung terwakili dalam } \\mathbf{Q}",
+        "formulaCaption": "Lema ini adalah satu dari empat batu yang menyangga teorema keterwakilan.",
+        "image": "/images/meniru-rekursi-primitif/section-cermin.webp",
+        "imageCaption": "Malam pasang di Bungin berubah menjadi ngarai cermin: lorong sempit di antara rumah-rumah panggung memantulkan rak-rak buku harian tanpa ujung, dan seorang anak perempuan berdiri di titian kayu memandang pantulan rak yang memuat dirinya sendiri."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Buku Harian di Rak Tanpa Ujung",
+    "subtitle": "Sebuah cerpen tentang seorang anak Bajo di Pulau Bungin yang mencatat tali rumput laut ibunya, seorang mahasiswa teknik yang melarang robotnya mengulang, seorang juru mudi tua yang mengenali buku harian dari aturannya, dan sebuah balai di ujung dermaga yang menyimpan setiap riwayat sebagai satu bilangan.",
+    "setting": "Pulau Bungin, Kecamatan Alas, Kabupaten Sumbawa, Nusa Tenggara Barat, pada musim kemarau. Rumah-rumah panggung kayu dan beton berdempetan di atas pulau yang ditimbun dari batu karang; lorong-lorong sempit yang tergenang air ketika pasang; kambing yang mengunyah kardus di kolong rumah; tali-tali rumput laut di antara patok bambu di perairan dangkal; jalan penghubung rendah ke daratan Alas. Di ujung dermaga kecil berdiri Balai Riwayat, balai panggung tempat warga menyimpan catatan perahu, panen, dan timbunan karang, dan tempat Si Lacak, robot pemeriksa dari bambu dan kuningan, bekerja di antara rak-rak bernomor.",
+    "backgroundImage": "/images/meniru-rekursi-primitif/cerpen-latar.webp",
+    "paragraphs": [
+      "Kambing belang di kolong rumah sedang mengunyah sudut kardus mi instan ketika Rahma turun tangga dengan buku tulis terjepit di ketiak. Air laut sudah surut; lorong di antara tiang-tiang rumah berubah menjadi jalan pasir dan pecahan karang. Di perairan dangkal di balik rumah terakhir, ibunya, Mak Sitti, berdiri sepinggang di antara tali-tali rumput laut yang terbentang di antara patok bambu. Setiap musim panen, Mak Sitti memotong setiap tali menjadi dua tali bibit baru. Guru matematika Rahma di Alas memberi tugas yang kedengarannya mudah: hitung banyaknya tali sesudah lima musim, dan jelaskan caranya.",
+      "Rahma menghitung dengan cara yang paling jujur. Musim nol: satu tali. Musim satu: dua. Musim dua: empat. Musim tiga: delapan. Musim empat: enam belas. Musim lima: tiga puluh dua. Setiap baris memakai baris di atasnya. Ia menggarisbawahi kalimat yang ia tulis di bawahnya: banyaknya tali musim berikutnya adalah dua kali banyaknya tali musim ini. Ia tidak tahu bahwa kalimat seperti itu punya nama di buku-buku kuliah.",
+      "Sore itu motor Kak Ilham berhenti di ujung jalan penghubung. Kak Ilham kuliah teknik di Sumbawa Besar dan sedang menyusun tugas akhir di Balai Riwayat, balai panggung di ujung dermaga yang menyimpan catatan warga: buku harian perahu, catatan panen, daftar timbunan karang dari masa ketika pulau masih diperluas. Di boncengannya, terikat tali rafia, duduk Si Lacak, robot setinggi pinggang dari bilah bambu yang dipernis dan sendi kuningan bekas mesin jahit, dengan satu lampu bundar kecil di dadanya.",
+      "Di Balai, Kak Ilham menunjukkan papan aturan yang ia pasang sendiri di samping panel Si Lacak. Boleh: mengambil nol, menambah satu, mengambil salah satu masukan, menjumlah, mengali, memeriksa apakah dua angka sama, merangkai langkah-langkah itu, dan mencari dari nomor nol ke atas bila yang dicari pasti ada. Tidak boleh: mengulang apa pun sebanyak n kali. Setiap kemampuan di papan itu sudah ia tuliskan sebagai kalimat di Kitab Saku, buku tipis berisi delapan aturan dasar bilangan. Kemampuan mengulang menolak ditulis di sana. Maka ia membuangnya.",
+      "Rahma membaca papan itu dua kali, lalu menyodorkan buku tulisnya. Kalau begitu, katanya, Si Lacak tidak bisa mengerjakan tugasku. Tali ibu harus dihitung musim demi musim. Kak Ilham memandangi baris-baris di buku tulis itu lama sekali. Itu juga pertanyaan tugas akhirku, katanya akhirnya. Aku belum tahu jawabannya.",
+      "Mbo' Hamid, kakek Rahma, duduk di tangga Balai sambil memperbaiki jaring. Dulu ia juru mudi perahu, dan sebagian lantai rumah mereka berdiri di atas karang yang ia timbun sendiri ketika muda, sebelum karang dijaga seperti sekarang. Kalian ini, katanya tanpa menoleh, seperti orang yang mau menceritakan ulang pelayaran sepuluh hari untuk tahu di mana perahu pada hari ketujuh. Aku tak pernah begitu. Aku cari buku harian yang halaman pertamanya mencatat pelabuhan berangkat yang benar, dan setiap halamannya mengikuti aturan dari halaman sebelumnya. Buku seperti itu pasti buku yang benar. Lalu kubuka halaman ketujuh.",
+      "Malam itu Kak Ilham menjelaskan rak-rak Balai kepada Rahma. Dalam khayalan warga, raknya tak berujung, dan setiap nomor adalah sebuah buku. Untuk membuka halaman ke-i buku bernomor d, Si Lacak memecah d menjadi dua angka, K dan L, lalu membagi K dengan 1 + (i + 1)·L; sisanya adalah isi halaman itu. Kak Ilham sudah membuktikan satu hal tentang rak itu, dengan teorema sisa dari zaman Sunzi: riwayat apa pun, sepanjang apa pun, tertulis di salah satu buku. Ia tidak tahu di buku yang mana. Ia hanya tahu buku itu ada.",
+      "Rahma tiba-tiba berdiri. Kalau begitu jangan suruh Si Lacak menghitung, katanya. Suruh dia mencari. Mulai dari buku nol. Periksa halaman pertamanya: apakah sama dengan bibit awal ibu? Periksa, untuk setiap musim sebelum musim yang kutanyakan, apakah halaman musim berikutnya dua kali halaman musim itu? Berhenti di buku pertama yang lolos. Lalu buka halaman musim yang kutanyakan. Kak Ilham mengetik perintah itu di layar kecil Si Lacak, dan sebelum menekan tombol, ia mencari kata ulangi di dalamnya. Tidak ada.",
+      "Untuk satu musim, Si Lacak berhenti di buku 26. Untuk dua musim lampunya berkedip lebih lama, melewati ratusan buku yang halaman pertamanya bukan satu atau halaman keduanya bukan dua, sampai berhenti di buku 1886. Kak Ilham memecahnya di papan tulis: K = 56, L = 4. Lima puluh enam dibagi lima bersisa satu. Dibagi sembilan bersisa dua. Dibagi tiga belas bersisa empat. Satu, dua, empat. Rahma membuka halaman ketiga: empat tali, sama dengan baris ketiga buku tulisnya.",
+      "Lalu, iseng, Rahma membaca halaman keempat buku 1886: lima puluh enam dibagi tujuh belas, sisanya lima. Lima tali? Seharusnya delapan! Kak Ilham tertawa. Buku itu hanya diperiksa sampai halaman ketiga, karena hanya itu yang kita tanyakan, katanya. Halaman sesudahnya bukan urusan pencarian tadi. Untuk tiga musim, cari lagi dari nol. Si Lacak mencari lagi, dan kali ini sampai larut, karena buku pertama yang lolos bernomor 39.041.861.",
+      "Sambil menunggu, Kak Ilham menghitung nomor buku riwayat tali dua musim dengan resep dari bukti lema β, di kertas: kelipatan persekutuan terkecil dari satu sampai lima, enam puluh; tiga pembagi yang saling prima, 61, 121, 181; lalu bilangan yang bersisa satu, dua, empat. Hasilnya buku bernomor dua belas digit. Rahma tertawa melihat panjangnya. Resep itu dibuat supaya pasti berhasil untuk riwayat apa pun, kata Kak Ilham, bukan supaya hemat. Si Lacak tidak memakai resep. Ia cukup tahu bahwa bukunya ada, lalu mencari yang terkecil.",
+      "Rahma masih ragu. Bagaimana kalau buku pertama yang lolos bukan buku riwayat tali ibu, melainkan buku lain yang kebetulan lolos? Mbo' Hamid meletakkan jarumnya. Halaman pertama buku itu bibit awal yang benar, katanya. Halaman kedua harus dua kali halaman pertama, jadi benar juga. Halaman ketiga dua kali halaman kedua, jadi benar juga. Begitu terus sampai halaman yang kautanyakan. Buku lain yang lolos tetap bercerita sama, setidaknya sampai di situ. Itulah sebabnya pelaut cukup memeriksa aturan, tidak perlu mengingat seluruh pelayaran.",
+      "Menjelang tengah malam, Kak Ilham mencoret satu bab dari rancangan tugas akhirnya: bab tentang menuliskan kemampuan mengulang di Kitab Saku. Bab itu tak diperlukan lagi. Apa pun yang dihitung musim demi musim dapat dihitung dengan mencari riwayatnya dan membaca satu halamannya, ĥ(x, y) lalu β(ĥ(x, y), y). Jadi setiap hitungan yang bisa dikerjakan mesin dapat dirakit dari enam bahan di papan aturan dengan dua cara merangkai: menyambung dan mencari. Dan keduanya sudah, atau akan segera, punya kalimat di Kitab Saku.",
+      "Di rumah, Rahma menyalin jawabannya untuk tugas sekolah: banyaknya tali sesudah lima musim adalah tiga puluh dua. Di bawahnya, dengan huruf yang lebih kecil, ia menambahkan cara kedua: cari buku pertama di rak tanpa ujung yang halaman pertamanya satu dan setiap halamannya dua kali halaman sebelumnya sampai halaman kelima, lalu buka halaman kelima. Ia tidak tahu berapa nomor buku itu. Ia hanya tahu buku itu ada, dan bahwa isinya pasti tiga puluh dua.",
+      "Air pasang naik pelan di antara tiang-tiang rumah. Dari jendela, lorong-lorong sempit Bungin memantulkan cahaya lampu Balai, dan dalam kantuknya Rahma melihat pantulan itu menjadi ngarai berdinding cermin yang penuh rak buku, setiap buku bernomor, bersambung ke bawah sampai tak terlihat. Di salah satu rak, pikirnya, pasti ada buku yang mencatat pencarian Si Lacak malam ini, langkah demi langkah. Dan mungkin ada juga buku yang mencatat dirinya sendiri. Kambing belang di kolong rumah mengembik sekali, lalu diam."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/meniru-rekursi-primitif/cerpen-intermezzo-1.webp",
+        "caption": "Sore di tangga Balai Riwayat: seorang kakek Bajo memperbaiki jaring tanpa menoleh, seorang anak perempuan berseragam SMP memeluk buku tulis, seorang pemuda berjaket kampus berjongkok di samping robot bambu-kuningan yang lampu dadanya redup.",
+        "quote": "Buku yang benar dikenali dari aturannya, bukan dari ingatan tentang seluruh pelayaran."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/meniru-rekursi-primitif/cerpen-intermezzo-2.webp",
+        "caption": "Papan tulis kecil di dinding Balai penuh coretan kapur, selembar kertas dengan bilangan yang sangat panjang tergeletak di lantai papan, dan robot pemeriksa berhenti di depan satu buku yang ditarik setengah dari raknya.",
+        "quote": "Resep itu dibuat supaya pasti berhasil, bukan supaya hemat."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Tali rumput laut Mak Sitti yang dibelah dua setiap musim",
+        "texConcept": "Fungsi yang didefinisikan dengan rekursi primitif",
+        "formula": "h(x, 0) = x, \\quad h(x, y+1) = h(x, y) + h(x, y)",
+        "explanation": "Nilai awal $f(x) = x$ dan aturan langkah $g(x, y, z) = z + z$. Setiap nilai dihitung dari nilai tepat sebelumnya."
+      },
+      {
+        "storyElement": "Buku tulis Rahma, baris demi baris",
+        "texConcept": "Menghitung rekursi primitif langkah demi langkah",
+        "formula": "h(1, 0), h(1, 1), \\dots, h(1, 5) = 1, 2, 4, 8, 16, 32",
+        "explanation": "Cara langsung: untuk mendapat $h(\\vec x, y)$ kita menghitung $y + 1$ nilai berturut-turut, setiap nilai memakai nilai sebelumnya."
+      },
+      {
+        "storyElement": "Papan aturan Si Lacak",
+        "texConcept": "Bahan yang diizinkan",
+        "formula": "\\mathrm{zero}, \\mathrm{succ}, P^n_i, \\mathrm{add}, \\mathrm{mult}, \\chi_=",
+        "explanation": "Enam fungsi dasar dengan komposisi dan minimisasi reguler. Rekursi primitif tidak termasuk."
+      },
+      {
+        "storyElement": "Larangan mengulang sebanyak n kali",
+        "texConcept": "Rekursi primitif tidak boleh dipakai",
+        "explanation": "Lema bagian ini menunjukkan bahwa larangan itu tidak mengurangi apa pun yang bisa dihitung."
+      },
+      {
+        "storyElement": "Kitab Saku delapan aturan",
+        "texConcept": "Aritmetika Robinson $\\mathbf{Q}$",
+        "formula": "Q_1, \\dots, Q_8",
+        "explanation": "Tujuan bab: setiap fungsi terhitung terwakili dalam $\\mathbf{Q}$. Langkah rekursi primitif sulit dibuktikan langsung, jadi dihindari."
+      },
+      {
+        "storyElement": "Mencari dari nomor nol ke atas bila yang dicari pasti ada",
+        "texConcept": "Minimisasi reguler",
+        "formula": "\\mu d\\; R(d, \\vec z), \\quad (\\forall \\vec z)\\,(\\exists d)\\, R(d, \\vec z)",
+        "explanation": "Pencarian tak terbatas atas syarat yang selalu punya saksi; hasilnya fungsi total."
+      },
+      {
+        "storyElement": "Rak Balai Riwayat, setiap nomor sebuah buku",
+        "texConcept": "Fungsi β sebagai pembaca sandi barisan",
+        "formula": "\\beta(d, i) = \\mathrm{rem}(K(d), 1 + (i+1) L(d))",
+        "explanation": "Setiap bilangan $d$ menyandikan barisan tak hingga $\\beta(d, 0), \\beta(d, 1), \\dots$; halaman ke-$i$ adalah suku ke-$i$."
+      },
+      {
+        "storyElement": "Riwayat apa pun tertulis di salah satu buku",
+        "texConcept": "Lema fungsi β",
+        "formula": "(\\forall a_0, \\dots, a_n)\\,(\\exists d)\\,(\\forall i \\le n)\\,(\\beta(d, i) = a_i)",
+        "explanation": "Setiap barisan berhingga punya sandi. Lema tidak menyebut cara menghitung sandinya dengan bahan yang sama, hanya keberadaannya."
+      },
+      {
+        "storyElement": "Cara Mbo' Hamid mencari buku harian pelayaran",
+        "texConcept": "Gagasan bukti: riwayat sebagai satu bilangan",
+        "explanation": "Riwayat yang benar dikenali dari nilai awalnya dan dari aturan langkahnya, dan keduanya dapat diperiksa tanpa mengulang."
+      },
+      {
+        "storyElement": "Perintah Rahma untuk Si Lacak",
+        "texConcept": "Fungsi pencari riwayat ĥ",
+        "formula": "\\hat h(\\vec x, y) = \\mu d\\; \\big(\\beta(d, 0) = f(\\vec x) \\land (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))\\big)",
+        "explanation": "Kode terkecil yang cocok dengan nilai awal dan aturan langkah sampai langkah ke-y."
+      },
+      {
+        "storyElement": "Tidak ada kata ulangi di perintah itu",
+        "texConcept": "Tidak ada rekursi primitif dalam definisi ĥ",
+        "explanation": "Setiap suku dibaca langsung dari d dengan β dan hanya diperiksa; tidak ada nilai yang dihitung dari nilai sebelumnya."
+      },
+      {
+        "storyElement": "Buku riwayat yang pasti ada di rak",
+        "texConcept": "Keregularan minimisasi",
+        "explanation": "Sandi riwayat h yang sesungguhnya, yang ada menurut lema β, memenuhi kedua syarat. Maka pencarian selalu berhenti."
+      },
+      {
+        "storyElement": "Membuka halaman musim yang ditanyakan",
+        "texConcept": "Membaca suku ke-y",
+        "formula": "h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y)",
+        "explanation": "Komposisi β dengan ĥ dan proyeksi. Inilah definisi baru h."
+      },
+      {
+        "storyElement": "Buku 1886: K = 56, L = 4",
+        "texConcept": "Contoh perhitungan β",
+        "formula": "56 \\bmod 5 = 1, \\; 56 \\bmod 9 = 2, \\; 56 \\bmod 13 = 4",
+        "explanation": "$\\hat h(1, 2) = 1886 = J(56, 4)$, dan $\\beta(1886, 2) = 4 = h(1, 2)$."
+      },
+      {
+        "storyElement": "Lima tali di halaman keempat buku 1886",
+        "texConcept": "Sandi untuk y tidak menjamin suku sesudah y",
+        "formula": "\\beta(1886, 3) = 5 \\neq 8",
+        "explanation": "Untuk $y = 3$ pencarian diulang dari nol dan menghasilkan $\\hat h(1, 3) = 39\\,041\\,861$."
+      },
+      {
+        "storyElement": "Nomor dua belas digit dari resep Kak Ilham",
+        "texConcept": "Sandi dari bukti lema β",
+        "formula": "J(723\\,461, 60) = 261\\,742\\,403\\,942",
+        "explanation": "Bukti lema β membangun sandi yang pasti berhasil; minimisasi menemukan sandi terkecil, yang biasanya jauh lebih kecil."
+      },
+      {
+        "storyElement": "Penjelasan Mbo' Hamid tentang buku lain yang kebetulan lolos",
+        "texConcept": "Induksi: sandi terkecil tetap benar",
+        "formula": "\\beta(d, i) = h(\\vec x, i) \\Rightarrow \\beta(d, i+1) = h(\\vec x, i+1)",
+        "explanation": "Nilai awal yang benar dan aturan langkah yang dipatuhi memaksa setiap suku sampai ke-y sama dengan riwayat h."
+      },
+      {
+        "storyElement": "Bab yang dicoret dari tugas akhir Kak Ilham",
+        "texConcept": "Akibat: komposisi dan minimisasi reguler cukup",
+        "explanation": "Setiap fungsi rekursif umum dapat dibangun dari enam fungsi dasar dengan komposisi dan minimisasi reguler saja."
+      },
+      {
+        "storyElement": "Cara kedua di tugas sekolah Rahma",
+        "texConcept": "Definisi baru h untuk y = 5",
+        "formula": "h(1, 5) = \\beta(\\hat h(1, 5), 5) = 32",
+        "explanation": "Nomor bukunya tidak perlu diketahui untuk tahu bahwa ia ada dan bahwa halamannya benar."
+      },
+      {
+        "storyElement": "Ngarai cermin dan buku yang mencatat dirinya sendiri",
+        "texConcept": "Bayangan bab-bab berikutnya",
+        "explanation": "Setelah semua fungsi terhitung terwakili, kalimat-kalimat aritmetika dapat membicarakan bilangan Gödel kalimat lain, termasuk dirinya sendiri."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Belang dan Gambar Cangkang yang Pertama",
+    "subtitle": "Dongeng ceria tentang seekor anak kambing di Pulau Bungin yang suka mengunyah kertas, seekor penyu tua yang tidak suka menghitung jauh-jauh, dan setumpuk gambar cangkang yang harus diperiksa satu per satu sebelum boleh dimakan.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Kambing yang Suka Kertas",
+        "text": "Di Pulau Bungin, rumput hampir tak ada. Maka kambing-kambing di sana makan apa saja: daun kering, kardus, dan kertas. Si Belang, anak kambing berbulu hitam-putih, paling suka kertas. Suatu pagi ia menemukan setumpuk gambar di kolong rumah. Anak-anak menggambarnya dengan krayon dan memberi setiap lembar nomor: nol, satu, dua, tiga, dan seterusnya. “Sarapan!” seru Si Belang. Tapi sebelum ia sempat menggigit, terdengar suara pelan dari tepi air.",
+        "image": "/images/meniru-rekursi-primitif/fabel-1.webp",
+        "parentTip": "Ceritakan bahwa di beberapa pulau kecil kambing memang mengunyah kertas karena tak ada rumput. Tanyakan: apa yang terjadi kalau Si Belang langsung memakan gambar-gambar itu?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Pertanyaan Nenek Penyu",
+        "text": "Nenek Penyu menjulurkan kepalanya dari air. “Belang, jangan dimakan dulu. Aku perlu bantuanmu,” katanya. “Si Kelomang Kembar menumpuk cangkang di pantai. Hari pertama mereka menumpuk satu cangkang. Setiap hari sesudahnya, mereka menambah dua cangkang lebih banyak daripada kemarin. Berapa cangkang yang mereka tumpuk di hari ketiga?” Si Belang mencoba menghitung. Satu… lalu… ia lupa. Ia mulai lagi. Satu… lalu… ia lupa lagi. “Aku tidak pandai menghitung jauh-jauh, Nek,” keluhnya.",
+        "image": "/images/meniru-rekursi-primitif/fabel-2.webp",
+        "parentTip": "Ajak anak menghitung bersama: hari pertama satu, hari kedua tiga, hari ketiga lima. Setiap hari dihitung dari hari sebelumnya. Itulah hitungan langkah demi langkah."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Periksa Satu per Satu",
+        "text": "“Tak usah menghitung jauh-jauh,” kata Nenek Penyu. “Anak-anak sudah menggambar banyak tumpukan cangkang. Periksa gambarnya satu per satu, mulai dari nomor nol. Cari gambar pertama yang baris atasnya satu cangkang, dan setiap baris di bawahnya punya dua cangkang lebih banyak daripada baris di atasnya.” Si Belang menatap gambar nomor nol. Baris atasnya tiga cangkang. Salah. Nomor satu: baris kedua cuma dua cangkang. Salah. Perutnya keroncongan, tapi ia menahan diri.",
+        "image": "/images/meniru-rekursi-primitif/fabel-3.webp",
+        "parentTip": "Tunjukkan bahwa Si Belang tidak menghitung, ia hanya memeriksa: apakah baris pertama benar, dan apakah setiap baris mengikuti aturan dari baris di atasnya. Memeriksa sering lebih mudah daripada menghitung."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Gambar yang Cocok",
+        "text": "Gambar nomor dua, salah. Nomor tiga, salah. Nomor empat: baris atas satu cangkang, baris kedua tiga cangkang, baris ketiga lima cangkang! “Ketemu!” teriak Si Belang. Nenek Penyu tersenyum. “Sekarang lihat baris ketiga saja. Berapa cangkangnya?” “Lima!” jawab Si Belang bangga. Ia tidak perlu mengingat apa pun. Gambar pertama yang cocok dengan aturan sudah menyimpan seluruh jawabannya. Di bawah baris ketiga ada coretan krayon yang aneh, tapi Nenek Penyu bilang itu tidak penting.",
+        "image": "/images/meniru-rekursi-primitif/fabel-4.webp",
+        "parentTip": "Tanyakan: mengapa Si Belang tidak perlu menghitung hari pertama dan kedua lagi? Karena gambar yang cocok sudah memuatnya. Coretan di bawah baris ketiga tidak diperiksa, jadi tidak dijamin benar."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Hadiah untuk yang Sabar",
+        "text": "Keesokan paginya, Si Kelomang Kembar benar-benar menumpuk lima cangkang. Nenek Penyu memberi Si Belang hadiah: segenggam rumput laut kering dari jemuran warga. “Kau sabar memeriksa satu per satu dan tidak memakan gambar yang salah,” katanya. Si Belang mengunyah rumput lautnya pelan-pelan. Rasanya jauh lebih enak daripada kertas. Sejak itu, setiap ada tumpukan gambar bernomor, Si Belang memeriksanya dulu dari nomor nol, baru memutuskan mana yang boleh dimakan.",
+        "image": "/images/meniru-rekursi-primitif/fabel-5.webp",
+        "parentTip": "Ulangi pelajarannya: cari yang pertama cocok, lalu baca bagian yang ditanyakan. Ajak anak membuat tiga gambar tumpukan sendiri dan memeriksanya seperti Si Belang."
+      }
+    ],
+    "moral": "Untuk tahu hasil sesuatu yang tumbuh hari demi hari, kita tak selalu harus menghitung ulang dari awal. Cukup cari catatan pertama yang awalnya benar dan setiap barisnya mengikuti aturan, lalu baca baris yang kita perlukan. Dan jangan memakan sesuatu sebelum memeriksanya."
+  },
+  "poem": {
+    "title": "Lawas Rak Tanpa Ujung",
+    "subtitle": "Sepuluh bait berbentuk lawas, tiga larik delapan suku kata, tentang tali yang membelah diri, robot yang tak boleh mengulang, buku pertama yang cocok, dan halaman yang tak dijamin.",
+    "image": "/images/meniru-rekursi-primitif/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": ["Fajar pun menyapa Bungin,", "tali dibelah jadi dua,", "musim demi musim tumbuh."]
+      },
+      {
+        "lines": ["Mak Sitti hitung talinya:", "satu, dua, lalu empat,", "langkah demi langkah jalan."]
+      },
+      {
+        "lines": ["Si Lacak tak boleh ulang,", "hanya tambah, kali, sama,", "dan mencari mulai nol."]
+      },
+      {
+        "lines": ["Rak di Balai tak berujung,", "tiap nomor satu buku,", "halamannya sisa bagi."]
+      },
+      {
+        "lines": ["Cari buku yang pertama,", "halaman awal bibitnya,", "halaman ikut aturan."]
+      },
+      {
+        "lines": ["Ratusan buku terlewat,", "seribu delapan ratus", "delapan puluh enamlah."]
+      },
+      {
+        "lines": ["Buka halaman ketiga,", "tertulis empat talinya,", "cocok dengan hitung ibu."]
+      },
+      {
+        "lines": ["Lembar sesudahnya lain,", "mencari lagi mulai nol,", "tiap musim satu buku."]
+      },
+      {
+        "lines": ["Pasti ada, kata lema,", "riwayat benar tertulis,", "pencarian pasti henti."]
+      },
+      {
+        "lines": ["Pasang menggenangi kolong,", "rak-rak terpantul di air,", "tak perlu mengulang lagi."]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam bentuk lawas, puisi lisan tradisional tanah Samawa di Pulau Sumbawa: setiap bait tiga larik, dan setiap larik umumnya delapan suku kata. Lawas biasa dilantunkan dalam pertunjukan, dibalas-balaskan, atau dibawakan dalam sakeco dengan rebana. Pulau Bungin dihuni orang Bajo, tetapi pulau itu bagian dari Kabupaten Sumbawa, dan bentuk ini dipilih sebagai penghormatan kepada tanah tempat pulau itu berlabuh. Tiga larik cocok dengan isi topik: nilai awal, aturan langkah, dan hasil. Bait-baitnya mengikuti alur bukti: rekursi primitif yang dihitung langkah demi langkah, larangan mengulang, rak sandi β, syarat pencarian, buku 1886, halaman yang tak dijamin sesudah suku ke-y, keregularan dari lema β, dan kesimpulan bahwa pengulangan tak diperlukan."
+  },
+  "verse": {
+    "surahTitle": "Riwayat yang Tersimpan",
+    "subtitle": "Sembilan ayat alegoris tentang yang tumbuh dari yang sebelumnya, catatan yang dikenali dari aturannya, pencarian yang pasti sampai, dan halaman yang hanya dijamin sejauh yang ditanyakan.",
+    "invocation": "Dengan kesabaran penjaga rak yang memeriksa satu demi satu, dan keyakinan pelaut yang tahu bahwa pelabuhan ada sebelum ia melihatnya.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah yang tumbuh: setiap musim ia lahir dari musim sebelumnya, dan musim pertama lahir dari benih yang ditanam.",
+        "gloss": "Rekursi primitif: $h(\\vec x, 0) = f(\\vec x)$ dan $h(\\vec x, y+1) = g(\\vec x, y, h(\\vec x, y))$."
+      },
+      {
+        "number": 2,
+        "text": "Ada yang dilarang mengulang, tetapi diizinkan menjumlah, mengali, membandingkan, dan mencari. Jangan kira ia lebih miskin.",
+        "gloss": "Bahan yang diizinkan: $\\mathrm{zero}, \\mathrm{succ}, P^n_i, \\mathrm{add}, \\mathrm{mult}, \\chi_=$ dengan komposisi dan minimisasi reguler. Lema bagian ini menunjukkan bahwa tak ada yang hilang."
+      },
+      {
+        "number": 3,
+        "text": "Setiap riwayat telah tertulis di salah satu kitab, sekalipun belum seorang pun tahu kitab yang mana.",
+        "gloss": "Lema fungsi $\\beta$: untuk setiap barisan $a_0, \\dots, a_n$ ada $d$ dengan $\\beta(d, i) = a_i$ untuk setiap $i \\le n$."
+      },
+      {
+        "number": 4,
+        "text": "Kenalilah kitab yang benar dari dua tanda: halaman pertamanya adalah benih, dan setiap halamannya taat kepada halaman sebelumnya.",
+        "gloss": "Syarat pencarian: $\\beta(d, 0) = f(\\vec x) \\land (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))$."
+      },
+      {
+        "number": 5,
+        "text": "Carilah dari yang paling kecil. Yang pertama memenuhi kedua tanda itulah yang kauambil.",
+        "gloss": "$\\hat h(\\vec x, y)$ adalah $d$ terkecil yang memenuhi syarat itu: sebuah minimisasi, bukan rekursi."
+      },
+      {
+        "number": 6,
+        "text": "Pencarian itu tidak sia-sia, sebab yang dicari telah dijamin ada sebelum langkah pertama.",
+        "gloss": "Minimisasinya reguler: sandi riwayat $h$ yang sesungguhnya memenuhi syarat, jadi $\\hat h$ total."
+      },
+      {
+        "number": 7,
+        "text": "Bila kitab ditemukan, jangan membaca seluruhnya. Bukalah halaman yang ditanyakan, dan di sana jawabannya.",
+        "gloss": "$h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y)$: sebuah komposisi."
+      },
+      {
+        "number": 8,
+        "text": "Halaman sesudah yang ditanyakan tidak dijanjikan apa-apa. Untuk pertanyaan yang lebih jauh, carilah lagi dari awal.",
+        "gloss": "$\\hat h(\\vec x, y)$ hanya benar sampai suku ke-$y$; misalnya $\\beta(1886, 3) = 5 \\neq 8$. Untuk $y + 1$ diperlukan pencarian baru."
+      },
+      {
+        "number": 9,
+        "text": "Maka yang dahulu dikira memerlukan ingatan ternyata cukup dengan pencarian, dan yang tumbuh selangkah demi selangkah dapat dibaca dalam sekali buka.",
+        "gloss": "Setiap fungsi rekursif umum dapat dibangun dari enam fungsi dasar dengan komposisi dan minimisasi reguler; bekal untuk membuktikan bahwa semuanya terwakili dalam $\\mathbf{Q}$."
+      }
+    ],
+    "closingReflection": "Ada godaan untuk mengira bahwa sesuatu yang tumbuh langkah demi langkah hanya dapat dipahami dengan mengikuti setiap langkahnya. Bagian ini menunjukkan jalan lain. Seluruh riwayat dapat dipandang sebagai satu benda, satu bilangan, dan benda itu dikenali bukan dengan menelusuri pembentukannya, tetapi dengan memeriksa dua hal yang sederhana: awalnya benar, dan setiap langkah di dalamnya taat aturan. Pemeriksaan seperti itu tidak memerlukan ingatan; ia hanya memerlukan kesabaran untuk mencari dari yang paling kecil, dan keyakinan, yang dijamin oleh sebuah lema, bahwa yang dicari memang ada. Dari kesabaran dan keyakinan itu, kelak, kalimat-kalimat sederhana tentang bilangan akan sanggup mencatat setiap hitungan mesin."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Menghitung Tanpa Mengulang?",
+    "setting": "Di tangga Balai Riwayat, Pulau Bungin, pada malam sesudah Si Lacak menemukan buku 1886. Air pasang menggenangi kolong rumah, papan tulis kecil masih penuh coretan kapur, dan lampu dada robot bambu-kuningan berkedip pelan di dalam balai.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, mari mulai dari yang kita kenal. Bila $h$ didefinisikan dari $f$ dan $g$ dengan rekursi primitif, bagaimana biasanya kita mendapat $h(\\vec x, 3)$?",
+        "choices": [
+          {
+            "label": "Menghitung $h(\\vec x, 0) = f(\\vec x)$, lalu $h(\\vec x, 1)$, $h(\\vec x, 2)$, $h(\\vec x, 3)$ berturut-turut, setiap nilai dengan $g$ dari nilai sebelumnya.",
+            "nextId": "t2",
+            "insight": "Tepat. Cara langsung berjalan langkah demi langkah, dan setiap langkah memakai hasil langkah sebelumnya. Itulah pengulangan yang hendak kita singkirkan."
+          },
+          {
+            "label": "Langsung memasukkan $3$ ke dalam $g$.",
+            "nextId": "t2",
+            "insight": "Belum cukup. $g$ memerlukan nilai sebelumnya, $h(\\vec x, 2)$, sebagai masukan ketiganya. Tanpa nilai itu $g$ tak bisa dipakai."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Sekarang andaikan kita hanya boleh memakai $\\mathrm{zero}$, $\\mathrm{succ}$, proyeksi, $\\mathrm{add}$, $\\mathrm{mult}$, $\\chi_=$, komposisi, dan minimisasi reguler. Mengapa orang mau membatasi diri seperti itu?",
+        "choices": [
+          {
+            "label": "Karena bab ini ingin membuktikan bahwa setiap fungsi terhitung terwakili dalam $\\mathbf{Q}$, dan langkah rekursi primitif sulit dibuktikan langsung. Lebih mudah membuktikan bahwa rekursi primitif tak diperlukan.",
+            "nextId": "t3",
+            "insight": "Benar. Naskah memilih jalan memutar: tambahkan tiga fungsi dasar, lalu tunjukkan bahwa rekursi primitif dapat ditiru oleh minimisasi reguler."
+          },
+          {
+            "label": "Karena cara itu lebih cepat dihitung komputer.",
+            "nextId": "t3",
+            "insight": "Justru biasanya jauh lebih lambat. Lema ini tidak membicarakan kecepatan; ia hanya membicarakan bahan apa yang diperlukan untuk mendefinisikan sebuah fungsi."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Kita punya fungsi $\\beta$ dari bagian sebelumnya. Apa yang dijanjikan lema fungsi $\\beta$?",
+        "choices": [
+          {
+            "label": "Untuk setiap barisan $a_0, \\dots, a_n$ ada $d$ dengan $\\beta(d, i) = a_i$ untuk setiap $i \\le n$, dan $\\beta$ dapat dibangun dengan komposisi dan minimisasi reguler.",
+            "nextId": "t4",
+            "insight": "Tepat. Setiap barisan berhingga punya sandi, dan pembacanya, $\\beta$, tidak memerlukan rekursi primitif."
+          },
+          {
+            "label": "Bahwa kita dapat menghitung sandi $d$ dari $a_0, \\dots, a_n$ dengan komposisi dan minimisasi.",
+            "nextId": "t4",
+            "insight": "Naskah sengaja menekankan bahwa lema tidak menjanjikan itu. Yang dijanjikan hanya: sandi ada, dan pembacanya $\\beta$ dapat dibangun. Untuk bukti ini, itu sudah cukup."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bayangkan barisan $h(\\vec x, 0), h(\\vec x, 1), \\dots, h(\\vec x, y)$ sebagai satu benda. Bagaimana kita mengenali sandi barisan itu tanpa menghitung barisannya lebih dulu?",
+        "choices": [
+          {
+            "label": "Dengan memeriksa dua hal tentang $d$: suku ke-$0$-nya sama dengan $f(\\vec x)$, dan untuk setiap $i < y$ suku ke-$(i+1)$-nya sama dengan $g(\\vec x, i, \\text{suku ke-}i)$.",
+            "nextId": "t5",
+            "insight": "Tepat. Nilai awal dan aturan langkah adalah sidik jari riwayat itu. Keduanya dapat diperiksa langsung dari d."
+          },
+          {
+            "label": "Dengan memeriksa bahwa suku ke-$y$-nya sama dengan $h(\\vec x, y)$.",
+            "nextId": "t5",
+            "insight": "Itu melingkar: kita belum tahu $h(\\vec x, y)$; justru itu yang dicari. Syaratnya harus memakai $f$ dan $g$ saja, bukan $h$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Tuliskan, kalau begitu, fungsi bantu yang mencari sandi seperti itu.",
+        "choices": [
+          {
+            "label": "$\\hat h(\\vec x, y) = \\mu d\\; \\big(\\beta(d, 0) = f(\\vec x) \\land (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))\\big)$.",
+            "nextId": "t6",
+            "insight": "Itulah rumus naskah. Perhatikan bahwa bagian dalamnya hanya kesamaan, konjungsi, dan kuantor terbatas, dan luarnya satu minimisasi."
+          },
+          {
+            "label": "$\\hat h(\\vec x, y) = \\mu d\\; \\big(\\beta(d, y) = g(\\vec x, y, \\beta(d, y))\\big)$.",
+            "nextId": "t6",
+            "insight": "Syarat ini hanya memeriksa satu langkah dan bahkan salah indeks. Tanpa nilai awal dan tanpa memeriksa semua langkah sebelumnya, barisan yang lolos bisa bercerita apa saja."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Apakah ada rekursi primitif yang bersembunyi di dalam rumus itu? Kuantor $(\\forall i < y)$ menjangkau banyak $i$.",
+        "choices": [
+          {
+            "label": "Tidak. Setiap $i$ diperiksa sendiri-sendiri: $\\beta(d, i)$ dan $\\beta(d, i+1)$ dibaca langsung dari $d$, tidak dihitung dari langkah sebelumnya. Kuantor terbatas dapat ditulis dengan minimisasi reguler.",
+            "nextId": "t7",
+            "insight": "Benar. Bagian Lema Fungsi Beta sudah menunjukkan bahwa relasi seperti ini tertutup terhadap kuantor terbatas tanpa rekursi primitif."
+          },
+          {
+            "label": "Ya, karena memeriksa banyak i sama saja dengan mengulang.",
+            "nextId": "t7",
+            "insight": "Memeriksa banyak hal tidak sama dengan rekursi primitif. Rekursi primitif membawa hasil satu langkah ke langkah berikutnya. Di sini tidak ada hasil yang dibawa; setiap pemeriksaan berdiri sendiri."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Minimisasi hanya boleh dipakai bila reguler. Mengapa pencarian $\\hat h$ pasti berhenti?",
+        "choices": [
+          {
+            "label": "Karena menurut lema $\\beta$ barisan $h(\\vec x, 0), \\dots, h(\\vec x, y)$ punya sandi $d$, dan $d$ itu memenuhi kedua syarat, sebab $h$ memenuhi persamaan rekursinya. Jadi selalu ada $d$ yang lolos.",
+            "nextId": "t8",
+            "insight": "Tepat. Ditambah: syarat di dalamnya total, karena dirangkai dari fungsi total. Maka fungsi yang diminimisasi reguler."
+          },
+          {
+            "label": "Karena $d$ dibatasi oleh $y$.",
+            "nextId": "t8",
+            "insight": "Tidak ada batas seperti itu; kode terkecil untuk $y = 2$ di contoh tali sudah $1886$. Jaminannya bukan batas, tetapi keberadaan dari lema $\\beta$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Kita sudah punya $\\hat h$. Bagaimana mendapat $h(\\vec x, y)$ darinya?",
+        "choices": [
+          {
+            "label": "$h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y)$: baca suku ke-$y$ dari sandi yang ditemukan. Ini komposisi.",
+            "nextId": "t9",
+            "insight": "Benar. Dengan itu h didefinisikan dari bahan yang diizinkan saja."
+          },
+          {
+            "label": "$h(\\vec x, y) = \\hat h(\\vec x, y)$.",
+            "nextId": "t9",
+            "insight": "$\\hat h$ mengembalikan sandi seluruh riwayat, bukan nilainya. Untuk contoh tali, $\\hat h(1, 2) = 1886$, sedangkan $h(1, 2) = 4$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Tetapi $\\hat h$ memberi sandi terkecil, belum tentu sandi yang dibangun di bukti lema $\\beta$. Bagaimana kita tahu suku ke-$y$-nya benar?",
+        "choices": [
+          {
+            "label": "Dengan induksi pada $i \\le y$: suku ke-$0$ sama dengan $f(\\vec x) = h(\\vec x, 0)$; bila suku ke-$i$ sama dengan $h(\\vec x, i)$ dan $i < y$, suku ke-$(i+1)$ sama dengan $g(\\vec x, i, h(\\vec x, i)) = h(\\vec x, i+1)$.",
+            "nextId": "t10",
+            "insight": "Tepat. Syarat pencarian memaksa setiap sandi yang lolos, terkecil atau bukan, bercerita benar sampai suku ke-y."
+          },
+          {
+            "label": "Kita tidak tahu; kebetulan saja contohnya benar.",
+            "nextId": "t10",
+            "insight": "Bukan kebetulan. Nilai awal yang benar dan aturan langkah yang dipatuhi menentukan riwayat itu sepenuhnya, sampai langkah yang diperiksa."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Untuk tali yang membelah diri dari satu bibit, $\\hat h(1, 2) = 1886$. Apakah $\\beta(1886, 3)$ sama dengan $h(1, 3) = 8$?",
+        "choices": [
+          {
+            "label": "Tidak harus. Sandi untuk $y = 2$ hanya dijamin sampai suku ke-$2$. Nyatanya $\\beta(1886, 3) = 56 \\bmod 17 = 5$. Untuk $y = 3$ perlu pencarian baru, $\\hat h(1, 3) = 39\\,041\\,861$.",
+            "nextId": "t11",
+            "insight": "Benar. Setiap y punya pencariannya sendiri. Rumus h = β(ĥ(x, y), y) memakai y yang sama di dua tempat."
+          },
+          {
+            "label": "Ya, karena $1886$ adalah sandi riwayat tali.",
+            "nextId": "t11",
+            "insight": "Ia sandi riwayat tali hanya sampai suku ke-$2$. Sesudah itu isinya bebas; suku ke-$3$-nya $5$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Mengapa tidak memakai sandi pangkat prima yang sudah kita kenal dari bab Fungsi Rekursif?",
+        "choices": [
+          {
+            "label": "Karena membaca sandi pangkat prima memerlukan bilangan prima ke-$n$ dan pemangkatan, yang didefinisikan dengan rekursi primitif. Buktinya akan berputar.",
+            "nextId": "t12",
+            "insight": "Tepat. Fungsi $\\beta$ dipilih karena hanya memerlukan penjumlahan, perkalian, kesamaan, dan pencarian."
+          },
+          {
+            "label": "Karena sandi pangkat prima tidak bisa menyandikan barisan panjang.",
+            "nextId": "t12",
+            "insight": "Sandi pangkat prima bisa menyandikan barisan sepanjang apa pun. Masalahnya bukan daya tampung, melainkan bahan yang diperlukan untuk membacanya."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Apa akibat lema ini bagi seluruh bab?",
+        "choices": [
+          {
+            "label": "Setiap fungsi rekursif umum dapat dibangun dari $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$, $\\mathrm{add}$, $\\mathrm{mult}$, $\\chi_=$ dengan komposisi dan minimisasi reguler. Maka cukup membuktikan bahwa keenam fungsi itu terwakili dan bahwa keterwakilan tertutup terhadap komposisi dan minimisasi reguler.",
+            "nextId": "t13",
+            "insight": "Benar. Lema ini menyingkirkan satu langkah sulit dari rencana bab, dan bagian Fungsi Terhitung Terwakili memakainya persis begitu."
+          },
+          {
+            "label": "Bahwa $\\mathbf{Q}$ dapat membuktikan persamaan rekursi setiap fungsi rekursif primitif untuk semua bilangan sekaligus.",
+            "nextId": "t13",
+            "insight": "Itu jauh lebih kuat dan umumnya tidak benar untuk $\\mathbf{Q}$, yang bahkan tak membuktikan $\\forall x\\,\\forall y\\,(x + y = y + x)$. Keterwakilan hanya menuntut kasus-kasus untuk numeral tertentu."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Jadi, sahabatku, yang tadinya kita kira memerlukan ingatan tentang setiap langkah ternyata cukup dengan dua hal: tahu bahwa catatan yang benar ada, dan sabar mencarinya dari yang paling kecil. Catatan itu kita kenali dari awalnya dan dari kepatuhannya pada aturan, lalu kita baca satu halamannya. Besok kita lihat bagaimana kalimat-kalimat tentang bilangan dapat melakukan pencarian yang sama."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Ilham · Balai Riwayat Bungin",
+    "authorHandle": "@ilham_balairiwayat",
+    "authorBio": "Mahasiswa teknik di Sumbawa Besar. Tugas akhir: robot pemeriksa dari bambu dan kuningan untuk arsip warga Pulau Bungin, yang setiap kemampuannya harus bisa ditulis di delapan aksioma bilangan.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Robotku, Si Lacak, sengaja tidak kuberi kemampuan mengulang n kali. Lalu adik sepupuku, kelas delapan, minta dia menghitung tali rumput laut ibunya yang membelah diri tiap musim. Hitungan yang paling berulang sedunia. Ternyata bisa. Ini pelajaran Bab Keterwakilan dalam Q. Utas.",
+        "likes": "2,3 rb",
+        "reposts": "518"
+      },
+      {
+        "index": 2,
+        "text": "1/ Masalahnya: rekursi primitif. h(x, 0) = f(x), h(x, y + 1) = g(x, y, h(x, y)). Tali ibu: f(x) = x, g(x, y, z) = z + z. Setiap nilai butuh nilai sebelumnya. Si Lacak cuma boleh: nol, tambah satu, proyeksi, tambah, kali, cek sama, merangkai, dan mencari dari nol.",
+        "formula": "h(\\vec x, 0) = f(\\vec x), \\qquad h(\\vec x, y+1) = g(\\vec x, y, h(\\vec x, y))",
+        "likes": "1,4 rb",
+        "reposts": "290",
+        "reply": {
+          "handle": "@rahma_bungin",
+          "displayName": "Rahma",
+          "time": "3 jam lalu",
+          "text": "Dan dia nggak boleh ngulang. Aku udah baca papan aturannya dua kali.",
+          "nestedReply": {
+            "handle": "@ilham_balairiwayat",
+            "displayName": "Ilham · Balai Riwayat Bungin",
+            "time": "3 jam lalu",
+            "text": "Karena ngulang itu yang paling susah ditulis di Kitab Saku-ku. Lihat cuitan 7."
+          }
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Alatnya: fungsi β dari bagian sebelumnya. β(d, i) = sisa K(d) dibagi 1 + (i + 1)·L(d), dengan K, L pembongkar pasangan. Lemanya: setiap barisan berhingga punya sandi d. Bayangkan setiap bilangan adalah buku harian, dan β(d, i) halaman ke-i.",
+        "formula": "\\beta(d, i) = \\mathrm{rem}(K(d),\\; 1 + (i+1) L(d))",
+        "likes": "1,1 rb",
+        "reposts": "204"
+      },
+      {
+        "index": 4,
+        "text": "3/ Triknya (ide Rahma, sungguh): jangan hitung riwayatnya, CARI bukunya. Buku pertama yang halaman 0-nya f(x) dan tiap halaman i + 1 = g(x, i, halaman i), untuk semua i < y. Lalu buka halaman y. Nggak ada pengulangan, cuma satu pencarian.",
+        "formula": "\\hat h(\\vec x, y) = \\mu d\\; \\big(\\beta(d, 0) = f(\\vec x) \\land (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))\\big)",
+        "likes": "3,0 rb",
+        "reposts": "742",
+        "reply": {
+          "handle": "@mbo_hamid_bungin",
+          "displayName": "Hamid",
+          "time": "2 jam lalu",
+          "text": "Dari dulu juru mudi begitu. Buku harian yang benar dikenali dari aturannya. (Diketik cucu.)"
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Hasil nyata, satu bibit: ĥ(1, 0) = 4, ĥ(1, 1) = 26, ĥ(1, 2) = 1886. Buku 1886 = J(56, 4). Sisa 56 dibagi 5, 9, 13: 1, 2, 4. Halaman 2: empat tali. Cocok dengan buku tulis Rahma.",
+        "formula": "h(1, 2) = \\beta(1886, 2) = 56 \\bmod 13 = 4",
+        "likes": "1,9 rb",
+        "reposts": "366"
+      },
+      {
+        "index": 6,
+        "text": "5/ Jebakan: halaman 3 buku 1886 isinya 56 mod 17 = 5, bukan 8. Buku itu cuma diperiksa sampai halaman 2. Untuk musim ke-3 harus cari lagi dari nol: ĥ(1, 3) = 39.041.861. Si Lacak sampai larut.",
+        "likes": "1,6 rb",
+        "reposts": "301",
+        "reply": {
+          "handle": "@rahma_bungin",
+          "displayName": "Rahma",
+          "time": "2 jam lalu",
+          "text": "Aku sempat panik lihat angka lima itu. Kukira bukunya salah."
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Kenapa pasti berhenti? Karena sandi riwayat yang SEBENARNYA ada (lema β), dan dia lolos syarat, sebab h memang patuh aturannya. Kenapa yang terkecil tetap benar? Induksi: halaman 0 benar, tiap halaman ikut aturan dari halaman sebelumnya, jadi semua benar sampai halaman y.",
+        "formula": "\\beta(d, i) = h(\\vec x, i) \\;\\Rightarrow\\; \\beta(d, i+1) = g(\\vec x, i, h(\\vec x, i)) = h(\\vec x, i+1)",
+        "likes": "1,2 rb",
+        "reposts": "233"
+      },
+      {
+        "index": 8,
+        "text": "7/ Kesimpulan: setiap fungsi rekursif umum bisa dibangun dari zero, succ, proyeksi, add, mult, χ= dengan komposisi dan minimisasi reguler aja. Jadi untuk buktikan semua fungsi terhitung terwakili dalam Q, bab rekursi primitif nggak perlu. Satu bab tugas akhirku kucoret. Lega.",
+        "likes": "2,7 rb",
+        "reposts": "655"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari sebuah balai panggung di ujung dermaga Pulau Bungin.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang tumbuh selangkah demi selangkah dapat dibaca dalam sekali buka, bila seluruh riwayatnya tersimpan dalam satu bilangan.",
+        "resonance": "$h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y)$."
+      },
+      {
+        "number": "02",
+        "text": "Memeriksa tidak sama dengan mengulang.",
+        "resonance": "Kuantor terbatas $(\\forall i < y)$ memeriksa setiap langkah sendiri-sendiri; tidak ada hasil yang dibawa dari langkah ke langkah."
+      },
+      {
+        "number": "03",
+        "text": "Riwayat yang benar dikenali dari awalnya dan dari kepatuhannya.",
+        "resonance": "Dua syarat: $\\beta(d, 0) = f(\\vec x)$ dan $\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i))$ untuk $i < y$."
+      },
+      {
+        "number": "04",
+        "text": "Mencarilah hanya bila yang dicari dijamin ada.",
+        "resonance": "Minimisasi harus reguler; jaminannya datang dari lema fungsi $\\beta$."
+      },
+      {
+        "number": "05",
+        "text": "Resep yang pasti berhasil jarang yang paling hemat.",
+        "resonance": "Sandi dari bukti lema $\\beta$ untuk $\\langle 1, 2, 4 \\rangle$ adalah $261\\,742\\,403\\,942$; yang terkecil $1886$."
+      },
+      {
+        "number": "06",
+        "text": "Halaman sesudah yang ditanyakan tidak menjanjikan apa-apa.",
+        "resonance": "$\\beta(1886, 3) = 5$, bukan $h(1, 3) = 8$; setiap $y$ punya pencarian sendiri."
+      },
+      {
+        "number": "07",
+        "text": "Satu riwayat punya banyak buku; ambillah yang bernomor terkecil.",
+        "resonance": "Penyandian dengan $\\beta$ tidak tunggal; $\\mu$ memilih yang terkecil, dan yang terkecil pun benar."
+      },
+      {
+        "number": "08",
+        "text": "Pengulangan yang ditinggalkan tidak mengurangi apa pun yang dapat dihitung.",
+        "resonance": "Rekursif umum sama dengan terdefinisi dari enam fungsi dasar dengan komposisi dan minimisasi reguler."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Halaman yang Tak Pernah Kutulis Ulang",
+    "subtitle": "Catatan batin Mbo' Hamid, juru mudi tua di Pulau Bungin, sambil memperbaiki jaring di tangga Balai Riwayat",
+    "paragraphs": [
+      "Anak itu bilang robotnya tak boleh mengulang, dan cucuku mencoret-coret buku tulis, satu dua empat delapan, seperti dulu aku menghitung karang yang kutimbun, satu keranjang hari pertama, dua hari kedua, punggung sakit, laut surut, karang tajam di telapak, sekarang karang tak boleh diambil lagi dan memang sebaiknya begitu, ikan-ikan butuh rumah juga, lantai rumah kami berdiri di atas karang yang dulu kuangkat sendiri dan aku tak pernah menghitung ulang keranjangnya, untuk apa, tanah ini ada, tanah ini cukup.",
+      "Buku harian pelayaran, dulu disimpan di kotak kaleng di bawah kemudi, halaman pertama Labuhan Alas, halaman kedua sekian mil ke timur, halaman ketiga dari halaman kedua, begitu aturannya, orang muda kira juru mudi ingat seluruh pelayaran, tidak, juru mudi ingat aturannya saja, dan kalau ada yang tanya di mana kita hari ketujuh, kubuka buku yang halaman pertamanya benar dan setiap halamannya patuh, pasti benar, mana mungkin salah kalau awalnya benar dan tak ada halaman yang melanggar, itu bukan ingatan, itu kepercayaan pada aturan.",
+      "Lampu robot itu berkedip-kedip lama sekali, ribuan buku katanya, lalu jutaan untuk musim ketiga, cucuku tertidur di tikar, anak teknik itu mencoret sesuatu di kertasnya dan tersenyum sendiri, pasang naik, air masuk ke kolong, kambing belang naik ke tangga, rak-rak terpantul di air lorong seperti ngarai, entah di buku nomor berapa tercatat malam ini, mungkin ada, pasti ada, kalau setiap riwayat tertulis di salah satu buku, maka riwayat aku duduk di tangga ini juga, dan riwayat buku yang mencatatnya, sudahlah, jaring ini belum selesai."
+    ]
+  },
+  "song": {
+    "title": "Cari Bukunya",
+    "artist": "Sakeco Balai Riwayat",
+    "album": "Almanak Keterwakilan dalam Q · Lagu Keempat",
+    "tempo": "92 BPM · Rebana dan serune",
+    "keySignature": "G Mayor (pentatonik)",
+    "coverImage": "/images/meniru-rekursi-primitif/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Pagi surut di Pulau Bungin,",
+          "tali dibelah tertiup angin;",
+          "satu jadi dua, dua jadi empat,",
+          "musim demi musim berderet rapat."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Si Lacak dari bambu kuningan,",
+          "tak boleh mengulang, cuma hitungan:",
+          "tambah, kali, sama atau beda,",
+          "cari dari nol, ke atas dia."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Cari bukunya, jangan hitung lagi,",
+          "halaman awal benih yang benar;",
+          "tiap halaman ikut aturan pagi,",
+          "buka yang ditanya, di situ kabar."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Seribu delapan ratus delapan enam,",
+          "lima puluh enam, empat di dalam;",
+          "sisa lima, sisa sembilan, tiga belas,",
+          "satu, dua, empat, jawaban jelas."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A",
+        "lines": ["Halaman keempat jangan dibaca,", "untuk musim baru, cari dari muka."]
+      },
+      {
+        "label": "Reff Penutup",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Cari bukunya, pasti ada di rak,",
+          "lema telah berjanji sebelum mencari;",
+          "tak perlu mengulang, tak perlu sesak,",
+          "yang tumbuh bertahap terbaca sekali."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dibawakan dalam gaya sakeco, seni pertunjukan tanah Samawa: dua penyanyi duduk berdampingan, masing-masing menabuh rebana, saling bersahutan melantunkan syair. Di sini satu suara bernyanyi sebagai Rahma dan satu sebagai Kak Ilham, dengan serune yang menyelinap di antara bait. Pukulan rebana yang tetap mengikuti langkah-langkah rekursi di bait pertama dan kedua. Reff dinyanyikan bersama, lebih rapat, seperti Si Lacak yang memeriksa buku demi buku. Bridge hampir berhenti, hanya satu rebana dan satu suara, seperti halaman keempat buku 1886 yang tak boleh dipercaya, lalu kembali penuh di Reff Penutup."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Rak Balai Riwayat",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari jalan penghubung Pulau Bungin ke sebuah balai panggung di ujung dermaga, melihat tali-tali yang membelah diri, menyusuri rak buku yang tak berujung, dan membuka satu halaman yang menyimpan jawaban. Bernapaslah pelan, dan ikuti setiap langkah tanpa terburu-buru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Jalan Penghubung di Kala Surut",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berjalan di jalan penghubung yang rendah menuju Pulau Bungin pada sore yang hangat. Di kiri dan kananmu, laut surut memperlihatkan pasir dan pecahan karang. Di depanmu, rumah-rumah panggung berdempetan rapat, atapnya hampir bersentuhan. Seekor kambing belang mengunyah kardus di kolong rumah pertama.",
+        "sensoryCue": "Rasakan angin asin di wajahmu dan dengar bunyi kertas kardus yang dikunyah pelan.",
+        "image": "/images/meniru-rekursi-primitif/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bisakah fungsi yang didefinisikan dengan rekursi primitif, $h(\\vec x, y+1) = g(\\vec x, y, h(\\vec x, y))$, didefinisikan tanpa mengulang?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Tali yang Membelah Diri",
+        "durationSeconds": 45,
+        "prompt": "Sekarang lihatlah perairan dangkal di balik rumah terakhir. Tali-tali rumput laut terbentang di antara patok bambu. Seorang perempuan berdiri sepinggang di air, memotong satu tali menjadi dua. Satu tali menjadi dua, dua menjadi empat. Hitunglah dalam hati, satu, dua, empat, dan rasakan bagaimana setiap bilangan menunggu bilangan sebelumnya.",
+        "sensoryCue": "Rasakan air laut yang sejuk di kakimu dan licinnya rumput laut di antara jari.",
+        "image": "/images/meniru-rekursi-primitif/section-tali.webp",
+        "conceptAnchor": "Rekursi primitif: $h(x, 0) = x$, $h(x, y+1) = h(x, y) + h(x, y)$. Setiap nilai memerlukan nilai sebelumnya."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Rak yang Tak Berujung",
+        "durationSeconds": 60,
+        "prompt": "Naiklah ke balai panggung di ujung dermaga. Di dalamnya rak-rak buku harian bersampul kain berderet, makin jauh makin samar seperti tinta di kertas basah. Setiap buku bernomor. Sebuah robot dari bambu dan kuningan berjalan pelan di sepanjang rak, menarik buku nol, membukanya, menggeleng, mengembalikannya, lalu menarik buku satu. Ia tidak menghitung tali. Ia hanya memeriksa.",
+        "sensoryCue": "Dengar ketuk sendi kuningan di lantai papan, dan bau kertas tua bercampur garam laut.",
+        "image": "/images/meniru-rekursi-primitif/section-rak.webp",
+        "conceptAnchor": "$\\hat h(\\vec x, y) = \\mu d\\; \\big(\\beta(d, 0) = f(\\vec x) \\land (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))\\big)$: cari dari nol buku pertama yang cocok dengan aturan."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Buku yang Pertama Cocok",
+        "durationSeconds": 60,
+        "prompt": "Lampu di dada robot itu tiba-tiba menyala tenang. Ia berhenti di depan satu buku dan menariknya setengah dari rak. Bukalah buku itu bersamanya. Halaman pertama: satu. Halaman kedua: dua. Halaman ketiga: empat. Kau tidak perlu mengingat apa pun; buku ini sudah menyimpan seluruh riwayatnya. Bacalah halaman yang kau perlukan, lalu tutup bukunya pelan-pelan, tanpa membaca halaman sesudahnya.",
+        "sensoryCue": "Rasakan sampul kain yang kasar di telapak tanganmu dan lega yang turun di dadamu.",
+        "image": "/images/meniru-rekursi-primitif/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "$h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y)$; misalnya $\\beta(1886, 2) = 4$. Halaman sesudah $y$ tidak dijamin."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Pantulan di Lorong",
+        "durationSeconds": 45,
+        "prompt": "Turunlah dari balai. Air pasang mulai menggenangi lorong-lorong di antara tiang rumah, dan di permukaannya rak-rak balai terpantul, bersambung ke bawah seperti ngarai berdinding cermin. Biarkan dirimu yakin akan satu hal: riwayat apa pun yang kau perlukan sudah tertulis di salah satu buku itu. Tarik napas panjang, hembuskan, dan kembalilah perlahan ke ruanganmu.",
+        "sensoryCue": "Dengar kecipak air pasang di antara tiang dan rasakan napasmu melambat.",
+        "image": "/images/meniru-rekursi-primitif/section-cermin.webp",
+        "conceptAnchor": "Keregularan: menurut lema fungsi $\\beta$, sandi riwayat yang benar selalu ada, jadi pencarian selalu berhenti."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang meniru rekursi primitif: apa yang dibuktikan dan mengapa, bagaimana fungsi pencari riwayat ĥ bekerja, mengapa pencariannya pasti berhenti dan hasilnya pasti benar, contoh dengan bilangan sungguhan, dan jebakan-jebakan kecil ketika sebuah riwayat disimpan sebagai satu bilangan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan di bagian ini?",
+        "answer": "Satu lema: bila $h$ didefinisikan dari $f$ dan $g$ dengan rekursi primitif, maka $h$ juga dapat didefinisikan dari $f$, $g$, $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$, $\\mathrm{add}$, $\\mathrm{mult}$, $\\chi_=$ dengan komposisi dan minimisasi reguler saja. Rekursi primitif dapat ditiru oleh satu minimisasi reguler.",
+        "formula": "h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y)"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa kita ingin menyingkirkan rekursi primitif?",
+        "answer": "Bab ini membuktikan bahwa setiap fungsi terhitung terwakili dalam $\\mathbf{Q}$. Jalan yang wajar adalah menunjukkan bahwa keterwakilan tertutup terhadap komposisi, rekursi primitif, dan minimisasi reguler. Langkah rekursi primitif sulit. Dengan lema ini, langkah itu tidak diperlukan: cukup fungsi dasar, komposisi, dan minimisasi reguler."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu ĥ?",
+        "answer": "Fungsi bantu $\\hat h(\\vec x, y)$ adalah bilangan $d$ terkecil sehingga $\\beta(d, 0) = f(\\vec x)$ dan $\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i))$ untuk setiap $i < y$. Bilangan itu menyandikan, lewat $\\beta$, riwayat $h(\\vec x, 0), \\dots, h(\\vec x, y)$.",
+        "formula": "\\hat h(\\vec x, y) = \\mu d\\; \\big(\\beta(d, 0) = f(\\vec x) \\land (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))\\big)"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apakah lema ini mengubah fungsi h?",
+        "answer": "Tidak. Nilai-nilai $h$ tetap sama; yang berubah hanya cara mendefinisikannya. Karena itu naskah memakai kata simulating, meniru. Lema ini juga tidak menjanjikan cara yang lebih cepat; biasanya cara baru jauh lebih lambat."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti (d)ᵢ di naskah?",
+        "answer": "Di bagian ini $(d)_i$ singkatan untuk $\\beta(d, i)$, suku ke-$i$ barisan yang disandikan $d$ menurut fungsi $\\beta$. Ini berbeda dari $(x)_i$ di bab Fungsi Rekursif, yang membaca sandi pangkat prima. Topik ini menulis $\\beta(d, i)$ secara lengkap supaya tidak tertukar."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana β dihitung?",
+        "answer": "Bongkar $d$ menjadi pasangan: $K(d)$ dan $L(d)$ dengan $d = J(K(d), L(d))$, di mana $J(x, y) = \\tfrac{1}{2}(x+y)(x+y+1) + x$. Lalu $\\beta(d, i)$ adalah sisa pembagian $K(d)$ oleh $1 + (i+1) \\cdot L(d)$. Contoh: $1886 = J(56, 4)$, jadi $\\beta(1886, 2) = 56 \\bmod 13 = 4$.",
+        "formula": "\\beta(d, i) = \\mathrm{rem}(K(d),\\; 1 + (i+1) \\cdot L(d))"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa kuantor (∀i < y) ditulis dengan kurung di badannya?",
+        "answer": "Supaya jangkauannya jelas. Naskah menulis kuantor terbatas $(\\forall i < y)$ diikuti badannya. Di topik ini badannya selalu dikurung: $(\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))$. Tanpa kurung, pembaca bisa ragu apakah konjungsi sesudahnya masih termasuk jangkauan kuantor."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Di mana komposisi dan minimisasinya, persisnya?",
+        "answer": "Minimisasi ada di $\\hat h$: satu $\\mu d$ atas relasi yang dirangkai dari $\\beta$, $f$, $g$, kesamaan, konjungsi, dan kuantor terbatas. Komposisi ada di $h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y)$: $\\beta$ dikomposisikan dengan $\\hat h$ dan proyeksi yang mengambil $y$. Komposisi juga dipakai di dalam relasi pencarian."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah ĥ(x, y) sandi riwayat yang dibangun di bukti lema β?",
+        "answer": "Belum tentu, dan biasanya tidak. Bukti lema $\\beta$ membangun sandi yang pasti berhasil, misalnya $261\\,742\\,403\\,942$ untuk $\\langle 1, 2, 4 \\rangle$. Minimisasi menemukan yang terkecil, $1886$. Keduanya sama-sama benar sampai suku ke-$2$."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Kalau ĥ(1, 2) = 1886, apakah β(1886, 3) = h(1, 3)?",
+        "answer": "Tidak harus. Sandi $\\hat h(\\vec x, y)$ hanya dijamin sampai suku ke-$y$. Untuk tali yang membelah diri, $\\beta(1886, 3) = 56 \\bmod 17 = 5$, padahal $h(1, 3) = 8$. Untuk $y = 3$ diperlukan pencarian baru: $\\hat h(1, 3) = 39\\,041\\,861$.",
+        "formula": "\\beta(1886, 3) = 5 \\neq 8 = h(1, 3)"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bukankah syarat pencarian bisa memakai h langsung, misalnya β(d, y) = h(x, y)?",
+        "answer": "Tidak boleh. Itu melingkar: $h$ adalah fungsi yang hendak didefinisikan. Syarat pencarian hanya boleh memakai $f$, $g$, dan $\\beta$. Persamaan rekursi $h$ dipakai di luar definisi, untuk membuktikan bahwa pencarian reguler dan hasilnya benar."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Minimisasi di sini tidak punya batas atas. Bukankah pencarian tanpa batas berbahaya?",
+        "answer": "Berbahaya hanya bila yang dicari mungkin tidak ada. Di sini lema $\\beta$ menjamin bahwa sandi riwayat $h$ ada, dan sandi itu lolos. Jadi minimisasinya reguler dan $\\hat h$ total. Batas atas diperlukan di bab Fungsi Rekursif untuk menjaga sifat rekursif primitif; di sini sifat itu tidak dituntut."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa padanan cerita Pulau Bungin dengan konsep di naskah?",
+        "answer": "Tali rumput laut yang membelah diri adalah rekursi primitif $h(x, y+1) = h(x, y) + h(x, y)$. Rak Balai Riwayat adalah fungsi $\\beta$: setiap nomor sebuah buku, halaman ke-$i$ adalah $\\beta(d, i)$. Larangan mengulang adalah larangan rekursi primitif. Perintah Rahma kepada Si Lacak adalah $\\hat h$, dan membuka halaman musim yang ditanyakan adalah $\\beta(\\hat h(\\vec x, y), y)$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa maksud Mbo' Hamid bahwa buku harian dikenali dari aturannya?",
+        "answer": "Itulah langkah induksi yang menjamin kebenaran: bila suku ke-$0$ benar dan setiap suku ke-$(i+1)$ diperoleh dari suku ke-$i$ menurut $g$, maka semua suku sampai ke-$y$ sama dengan riwayat $h$. Tidak perlu mengingat riwayatnya; cukup memeriksa awal dan aturannya."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa fungsi yang diminimisasi reguler?",
+        "answer": "Ia total, karena dirangkai dari fungsi total: $\\beta$, $f$, $g$, $\\chi_=$, perkalian, dan kuantor terbatas. Dan untuk setiap $\\vec x, y$ ada $d$ yang lolos: menurut lema $\\beta$ ada $d$ dengan $\\beta(d, i) = h(\\vec x, i)$ untuk $i \\le y$, dan $d$ itu memenuhi kedua syarat karena $h$ memenuhi persamaan rekursinya."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana syarat pencarian ditulis hanya dengan bahan yang diizinkan?",
+        "answer": "Kesamaan dengan $\\chi_=$, konjungsi dengan perkalian fungsi karakteristik, dan kuantor terbatas dengan minimisasi reguler seperti di bagian Lema Fungsi Beta. Karena $\\mu$ mencari nilai $0$ sedangkan $\\chi_R$ bernilai $1$ ketika syarat $R$ berlaku, yang diminimisasi adalah $\\chi_=(\\chi_R, 0)$.",
+        "formula": "\\hat h(\\vec x, y) = \\mu d\\; \\big(\\chi_=(\\chi_R(d, \\vec x, y), 0) = 0\\big)"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa tidak memakai sandi pangkat prima?",
+        "answer": "Membaca sandi pangkat prima memerlukan bilangan prima ke-$n$ dan pemangkatan, dan keduanya didefinisikan dengan rekursi primitif. Memakainya di sini akan berputar. Fungsi $\\beta$ hanya memerlukan penjumlahan, perkalian, kesamaan, dan pencarian; itulah sebabnya Gödel memakai sisa bagi dan teorema Sunzi."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Bagaimana lema ini dipakai di bagian Fungsi Terhitung Terwakili?",
+        "answer": "Dengan induksi pada cara fungsi rekursif umum dibangun, lema ini memberi: setiap fungsi rekursif umum dapat didefinisikan dari $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$, $\\mathrm{add}$, $\\mathrm{mult}$, $\\chi_=$ dengan komposisi dan minimisasi reguler. Lalu cukup membuktikan bahwa keenam fungsi dasar terwakili dan bahwa keterwakilan tertutup terhadap komposisi dan minimisasi reguler."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah lema ini juga berlaku bila h tidak punya parameter, atau bila g memakai nomor langkahnya?",
+        "answer": "Ya. Vektor $\\vec x$ boleh kosong, dan $g(\\vec x, i, z)$ boleh memakai $i$. Contoh bilangan segitiga: $h(0) = 0$, $h(y+1) = h(y) + (y+1)$, dengan syarat pencarian $(\\forall i < y)\\,(\\beta(d, i+1) = \\beta(d, i) + i + 1)$. Kode terkecilnya $\\hat h(2) = 1825$ dan $\\hat h(3) = 39\\,057$."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Latihan: berapa ĥ(2) untuk faktorial, dan apa yang aneh dengan ĥ(0) dan ĥ(1)?",
+        "answer": "Untuk $h(0) = 1$, $h(y+1) = h(y) \\cdot (y+1)$, riwayatnya $1, 1, 2, 6$. Kode terkecilnya $\\hat h(2) = 187 = J(16, 2)$: sisa $16$ dibagi $3, 5, 7$ adalah $1, 1, 2$. Yang menarik, $\\hat h(0) = \\hat h(1) = 4$, karena $\\beta(4, 0) = \\beta(4, 1) = 1$: satu sandi melayani dua nilai $y$.",
+        "formula": "\\hat h(0) = \\hat h(1) = 4, \\qquad \\hat h(2) = 187, \\qquad \\hat h(3) = 43\\,026\\,721"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang meniru rekursi primitif, bagian keempat bab Representability in Q di Open Logic: satu lema bahwa definisi dengan rekursi primitif dapat diganti dengan komposisi dan minimisasi reguler memakai fungsi β, beserta buktinya. Naskah menyingkat β(d, i) sebagai (d)ᵢ; di sini β(d, i) ditulis lengkap, dan badan kuantor terbatas dikurung. Naskah sekali menulis fungsi itu sebagai h(x, z⃗) padahal di rumus-rumusnya memakai h(x⃗, y); terjemahan ini menyeragamkannya menjadi h(x⃗, y). Sesudah terjemahan ada catatan pemula, termasuk langkah induksi yang tidak ditulis naskah, contoh-contoh dengan bilangan sungguhan, dan latihan dengan jawaban.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Ingatan: Rekursi Primitif, Minimisasi Reguler, dan Fungsi β",
+        "body": "Dari bab Fungsi Rekursif: $h$ didefinisikan dari $f$ dan $g$ dengan rekursi primitif bila $h(\\vec x, 0) = f(\\vec x)$ dan $h(\\vec x, y+1) = g(\\vec x, y, h(\\vec x, y))$. Minimisasi $\\mu x\\; f(x, \\vec z)$ memberi $x$ terkecil dengan $f(x, \\vec z) = 0$; ia reguler bila $f$ total dan nol semacam itu selalu ada. Fungsi rekursif umum dibangun dari $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$ dengan komposisi, rekursi primitif, dan minimisasi reguler. Dari bagian Lema Fungsi Beta: $\\beta(d, i) = \\mathrm{rem}(K(d), 1 + (i+1) L(d))$, dan untuk setiap barisan $a_0, \\dots, a_n$ ada $d$ dengan $\\beta(d, i) = a_i$ untuk $i \\le n$; $\\beta$ dapat dibangun dari fungsi dasar, $\\mathrm{add}$, $\\mathrm{mult}$, $\\chi_=$ dengan komposisi dan minimisasi reguler.",
+        "formula": "h(\\vec x, 0) = f(\\vec x), \\quad h(\\vec x, y+1) = g(\\vec x, y, h(\\vec x, y)); \\qquad \\beta(d, i) = \\mathrm{rem}(K(d),\\; 1 + (i+1) L(d))"
+      },
+      {
+        "kind": "explain",
+        "title": "Meniru Rekursi Primitif",
+        "body": "Sekarang kita dapat menunjukkan bahwa definisi dengan rekursi primitif dapat \"ditiru\" oleh minimisasi reguler dengan memakai fungsi beta. Andaikan kita punya $f(\\vec x)$ dan $g(\\vec x, y, z)$. Maka fungsi $h(\\vec x, y)$ yang didefinisikan dari $f$ dan $g$ dengan rekursi primitif adalah\n$h(\\vec x, 0) = f(\\vec x)$\n$h(\\vec x, y+1) = g(\\vec x, y, h(\\vec x, y))$.\nKita perlu menunjukkan bahwa $h$ dapat didefinisikan dari $f$ dan $g$ hanya dengan komposisi dan minimisasi reguler, memakai fungsi-fungsi dasar dan fungsi-fungsi yang didefinisikan darinya dengan komposisi dan minimisasi reguler (seperti $\\beta$).",
+        "formula": "h(\\vec x, 0) = f(\\vec x), \\qquad h(\\vec x, y+1) = g(\\vec x, y, h(\\vec x, y))"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema",
+        "body": "Bila $h$ dapat didefinisikan dari $f$ dan $g$ dengan rekursi primitif, maka $h$ dapat didefinisikan dari $f$, $g$, fungsi-fungsi $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$, $\\mathrm{add}$, $\\mathrm{mult}$, $\\chi_=$, dengan komposisi dan minimisasi reguler.",
+        "formula": "h \\in \\text{komposisi dan minimisasi reguler dari } f, g, \\mathrm{zero}, \\mathrm{succ}, P^n_i, \\mathrm{add}, \\mathrm{mult}, \\chi_="
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Pertama, definisikan fungsi bantu $\\hat h(\\vec x, y)$ yang mengembalikan bilangan $d$ terkecil sehingga $d$ menyandikan barisan yang memenuhi\n(1) $(d)_0 = f(\\vec x)$, dan\n(2) untuk setiap $i < y$, $(d)_{i+1} = g(\\vec x, i, (d)_i)$,\ndengan $(d)_i$ kini singkatan untuk $\\beta(d, i)$. Dengan kata lain, $\\hat h$ mengembalikan barisan $\\langle h(\\vec x, 0), h(\\vec x, 1), \\dots, h(\\vec x, y) \\rangle$. Kita dapat menulis $\\hat h$ sebagai\n$\\hat h(\\vec x, y) = \\mu d\\; \\big(\\beta(d, 0) = f(\\vec x) \\land (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))\\big)$.\nCatatan: di sini tidak diperlukan rekursi primitif, hanya minimisasi. Fungsi yang kita minimisasi reguler karena lema fungsi beta.\nTetapi sekarang kita punya\n$h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y)$,\njadi $h$ dapat didefinisikan dari fungsi-fungsi dasar hanya dengan komposisi dan minimisasi reguler.",
+        "formula": "\\hat h(\\vec x, y) = \\mu d\\; \\big(\\beta(d, 0) = f(\\vec x) \\land (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))\\big), \\qquad h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Dua Langkah Bukti",
+        "tag": "novice",
+        "body": "Bukti naskah punya dua langkah. Langkah pertama mencari: $\\hat h(\\vec x, y)$ adalah sandi terkecil sebuah riwayat yang mulai dari $f(\\vec x)$ dan setiap langkahnya patuh pada $g$, sampai langkah ke-$y$. Langkah kedua membaca: $h(\\vec x, y)$ adalah suku ke-$y$ riwayat itu. Langkah pertama memakai minimisasi; langkah kedua memakai komposisi. Tidak ada langkah yang memakai rekursi primitif. Seluruh beban berat dipikul oleh lema fungsi $\\beta$, yang menjamin bahwa riwayat apa pun punya sandi."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Sandi Terkecil Tetap Benar",
+        "tag": "novice",
+        "body": "Naskah mengatakan bahwa $\\hat h$ mengembalikan riwayat $h$. Alasannya adalah induksi yang tidak ditulis. Misalkan $d = \\hat h(\\vec x, y)$. Untuk $i = 0$: $\\beta(d, 0) = f(\\vec x) = h(\\vec x, 0)$. Bila $i < y$ dan $\\beta(d, i) = h(\\vec x, i)$, maka $\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)) = g(\\vec x, i, h(\\vec x, i)) = h(\\vec x, i+1)$. Jadi $\\beta(d, i) = h(\\vec x, i)$ untuk setiap $i \\le y$, khususnya untuk $i = y$. Induksi ini dilakukan pada bilangan asli biasa, di luar sistem formal mana pun. Ia berlaku untuk setiap $d$ yang lolos, bukan hanya yang terkecil."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Minimisasinya Reguler",
+        "tag": "novice",
+        "body": "Naskah hanya menulis bahwa keregularan datang dari lema fungsi $\\beta$. Ada dua hal yang perlu diperiksa. Totalitas: relasi di dalam $\\mu$ dirangkai dari $\\beta$, $f$, $g$, kesamaan, konjungsi, dan kuantor terbatas, semuanya total (di dalam bukti lengkap bab ini, $f$ dan $g$ sendiri fungsi total). Keberadaan: menurut lema $\\beta$, barisan $h(\\vec x, 0), \\dots, h(\\vec x, y)$ punya sandi $d$; karena $h$ memenuhi persamaan rekursinya, $d$ memenuhi syarat (1) dan (2). Maka untuk setiap $\\vec x, y$ selalu ada $d$ yang lolos."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Sandi Tidak Tunggal",
+        "tag": "novice",
+        "body": "Kalimat naskah bahwa $\\hat h$ mengembalikan barisan $\\langle h(\\vec x, 0), \\dots, h(\\vec x, y) \\rangle$ perlu dibaca dengan hati-hati. Penyandian dengan $\\beta$ tidak tunggal: setiap barisan punya tak hingga banyak sandi, dan sebuah sandi untuk barisan sepanjang $y + 1$ bisa berisi apa saja sesudah suku ke-$y$. Yang dikembalikan $\\hat h$ adalah sandi terkecil. Akibatnya $\\hat h(\\vec x, y+1)$ tidak dapat diperoleh dengan melanjutkan $\\hat h(\\vec x, y)$, dan dua nilai $y$ yang berbeda bisa saja punya sandi terkecil yang sama."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Notasi (d)ᵢ",
+        "tag": "novice",
+        "body": "Di bab Fungsi Rekursif, $(x)_i$ berarti unsur ke-$i$ sandi pangkat prima. Di bagian ini naskah memakai $(d)_i$ untuk $\\beta(d, i)$. Keduanya membaca suku ke-$i$ sebuah sandi, tetapi hasilnya berbeda untuk bilangan yang sama: $\\beta(1886, 0) = 1$, sedangkan karena $1886 = 2 \\cdot 23 \\cdot 41$, unsur ke-$0$ sandi pangkat prima $1886$ adalah $1 - 1 = 0$. Terjemahan di atas mempertahankan notasi naskah di daftar syarat; di tempat lain topik ini menulis $\\beta(d, i)$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Bukan Sandi Pangkat Prima",
+        "tag": "novice",
+        "body": "Seperti dicatat naskah di bagian Lema Fungsi Beta, dengan rekursi primitif kita dapat mendefinisikan bilangan prima ke-$n$ dan memakai sandi pangkat prima. Tetapi di sini rekursi primitif justru hendak ditiru, jadi tidak boleh dipakai. Membaca sandi pangkat prima memerlukan $p_n$ dan pemangkatan, keduanya didefinisikan dengan rekursi primitif. Fungsi $\\beta$ hanya memerlukan $J$, $K$, $L$, dan $\\mathrm{rem}$, yang dibangun dari penjumlahan, perkalian, kesamaan, dan pencarian."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Menulis Syarat dengan Bahan yang Diizinkan",
+        "tag": "novice",
+        "body": "Relasi $R(d, \\vec x, y)$ di dalam $\\mu$ adalah konjungsi $\\beta(d, 0) = f(\\vec x)$ dengan $(\\forall i < y)\\, B(d, \\vec x, i)$, di mana $B(d, \\vec x, i)$ adalah $\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i))$. Kesamaan ditulis dengan $\\chi_=$, konjungsi dengan perkalian. Kuantor terbatas dapat ditulis dengan minimisasi reguler: $(\\forall i < y)\\, B$ berlaku tepat bila $i$ terkecil yang membuat $\\lnot B$ berlaku atau $i = y$ sama dengan $y$. Karena $\\mu$ mencari nilai $0$, yang diminimisasi adalah $\\mathrm{not}(\\chi_R) = \\chi_=(\\chi_R, 0)$.",
+        "formula": "(\\forall i < y)\\, B(d, \\vec x, i) \\iff \\mu i\\; \\big(\\lnot B(d, \\vec x, i) \\lor i = y\\big) = y"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: ĥ Tidak Melingkar",
+        "tag": "novice",
+        "body": "Nama $h$ tidak muncul dalam definisi $\\hat h$. Syarat pencarian hanya memakai $f$, $g$, dan $\\beta$. Persamaan rekursi $h$ hanya dipakai dalam penalaran tentang $\\hat h$, yaitu untuk membuktikan keregularan dan kebenaran hasilnya. Jadi definisi baru $h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y)$ sah: ruas kanannya tidak menyebut $h$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Lambat Tetapi Sah",
+        "tag": "novice",
+        "body": "Cara baru ini sangat lambat. Untuk tali yang membelah diri dari satu bibit, pencarian untuk $y = 3$ memeriksa lebih dari tiga puluh sembilan juta bilangan, padahal hitungan langsung cukup tiga penjumlahan. Lema ini tidak bicara tentang kecepatan; ia menjawab pertanyaan bahan apa yang cukup untuk mendefinisikan fungsi. Untuk bab ini, yang penting adalah bahwa bahannya sedikit dan masing-masing kelak terbukti terwakili dalam $\\mathbf{Q}$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Tempat Lema Ini dalam Bab",
+        "tag": "novice",
+        "body": "Pengantar bab merencanakan: tunjukkan bahwa fungsi dasar terwakili dan bahwa fungsi terwakili tertutup terhadap komposisi dan minimisasi reguler, lalu pakai lema ini untuk menyingkirkan rekursi primitif. Bagian Fungsi Terhitung Terwakili menyatukannya: dengan lema ini, sebuah fungsi rekursif umum jika dan hanya jika dapat didefinisikan dari $\\mathrm{zero}$, $\\mathrm{succ}$, $P^n_i$, $\\mathrm{add}$, $\\mathrm{mult}$, $\\chi_=$ dengan komposisi dan minimisasi reguler; dan semua fungsi itu terwakili."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Tali yang Membelah Diri",
+        "body": "Ambil $f(x) = x$ dan $g(x, y, z) = z + z$, jadi $h(x, y) = x \\cdot 2^y$. Untuk $x = 1$, riwayatnya $1, 2, 4, 8$. Pencarian langsung dari $d = 0$ memberi $\\hat h(1, 0) = 4 = J(1, 1)$; $\\hat h(1, 1) = 26 = J(5, 1)$; $\\hat h(1, 2) = 1886 = J(56, 4)$; $\\hat h(1, 3) = 39\\,041\\,861 = J(8831, 4)$. Periksa $1886$: pembaginya $1 + (i+1) \\cdot 4$, yaitu $5, 9, 13$, dan $56$ bersisa $1, 2, 4$. Maka $h(1, 2) = \\beta(1886, 2) = 4$. Untuk $x = 3$, riwayat $3, 6, 12$ punya sandi terkecil $\\hat h(3, 2) = 15\\,046 = J(168, 4)$.",
+        "formula": "\\hat h(1, 2) = 1886 = J(56, 4), \\qquad h(1, 2) = \\beta(1886, 2) = 56 \\bmod 13 = 4"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Membongkar Nomor dengan K dan L",
+        "body": "Fungsi $J(x, y) = \\tfrac{1}{2}(x+y)(x+y+1) + x$ menomori pasangan diagonal demi diagonal. Untuk membongkar $d$, cari $s$ terbesar dengan $\\tfrac{1}{2}s(s+1) \\le d$; maka $K(d) = d - \\tfrac{1}{2}s(s+1)$ dan $L(d) = s - K(d)$. Untuk $d = 1886$: $s = 60$ karena $1830 \\le 1886 < 1891$, jadi $K = 56$ dan $L = 4$. Untuk $d = 26$: $s = 6$ karena $21 \\le 26 < 28$, jadi $K = 5$ dan $L = 1$; pembaginya $2$ dan $3$, dan $5$ bersisa $1$ dan $2$.",
+        "formula": "1886 = \\tfrac{1}{2} \\cdot 60 \\cdot 61 + 56 = J(56, 4)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Sandi Bukti Lema β dan Sandi Terkecil",
+        "body": "Resep bukti lema $\\beta$ untuk $\\langle 1, 2, 4 \\rangle$: $j = \\max(2, 2, 3, 5) = 5$, $d_1 = \\mathrm{lcm}(1, \\dots, 5) = 60$, pembagi $61$, $121$, $181$, dan $d_0 = 723\\,461$, bilangan terkecil yang bersisa $1, 2, 4$ terhadap ketiga pembagi itu. Hasilnya $d = J(723\\,461, 60) = 261\\,742\\,403\\,942$. Sandi ini benar, tetapi bukan yang terkecil: $\\hat h(1, 2) = 1886$. Bukti lema $\\beta$ hanya dipakai untuk menjamin keberadaan; pencarian sendiri tidak memakainya.",
+        "formula": "J(723\\,461, 60) = 261\\,742\\,403\\,942 > 1886 = \\hat h(1, 2)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Bilangan Segitiga",
+        "body": "Ambil $h(0) = 0$ dan $h(y+1) = h(y) + (y+1)$, tanpa parameter. Di sini $f = \\mathrm{zero}$ (sebagai konstanta) dan $g(y, z) = \\mathrm{add}(z, \\mathrm{succ}(y))$, yang memakai nomor langkah. Riwayatnya $0, 1, 3, 6$. Kode terkecilnya: $\\hat h(0) = 0$, karena $\\beta(0, 0) = 0 \\bmod 1 = 0$; $\\hat h(1) = 19 = J(4, 1)$; $\\hat h(2) = 1825 = J(55, 4)$; $\\hat h(3) = 39\\,057 = J(276, 2)$, dan $276$ bersisa $0, 1, 3, 6$ bila dibagi $3, 5, 7, 9$.",
+        "formula": "\\hat h(3) = 39\\,057 = J(276, 2), \\qquad 276 \\bmod 3, 5, 7, 9 = 0, 1, 3, 6"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Faktorial",
+        "body": "Soal. Tulis $\\hat h$ untuk faktorial, $h(0) = 1$ dan $h(y+1) = h(y) \\cdot (y+1)$, lalu periksa bahwa $187$ memenuhi syaratnya untuk $y = 2$.\nJawaban. $\\hat h(y) = \\mu d\\; \\big(\\beta(d, 0) = 1 \\land (\\forall i < y)\\,(\\beta(d, i+1) = \\mathrm{mult}(\\beta(d, i), \\mathrm{succ}(i)))\\big)$. Bongkar $187$: $s = 18$ karena $171 \\le 187 < 190$, jadi $K = 16$, $L = 2$, dan pembaginya $3, 5, 7$. Maka $\\beta(187, 0) = 16 \\bmod 3 = 1$, $\\beta(187, 1) = 16 \\bmod 5 = 1 = 1 \\cdot 1$, $\\beta(187, 2) = 16 \\bmod 7 = 2 = 1 \\cdot 2$. Syaratnya terpenuhi, dan $h(2) = \\beta(187, 2) = 2$. Pencarian langsung menunjukkan bahwa $187$ memang yang terkecil."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Satu Sandi, Dua Nilai y",
+        "body": "Soal. Tunjukkan bahwa untuk faktorial $\\hat h(0) = \\hat h(1) = 4$. Apakah ini bertentangan dengan fakta bahwa $\\hat h$ mengembalikan riwayat?\nJawaban. $4 = J(1, 1)$, jadi $K = 1$, $L = 1$, dan $\\beta(4, 0) = 1 \\bmod 2 = 1$, $\\beta(4, 1) = 1 \\bmod 3 = 1$. Untuk $y = 0$, syaratnya hanya $\\beta(d, 0) = 1$, dan $d = 0, 1, 2, 3$ memberi suku awal $0$; jadi $\\hat h(0) = 4$. Untuk $y = 1$, syaratnya juga $\\beta(d, 1) = \\beta(d, 0) \\cdot 1$, yang dipenuhi $4$; jadi $\\hat h(1) = 4$. Tidak bertentangan: riwayat sampai $y = 0$ adalah $\\langle 1 \\rangle$ dan sampai $y = 1$ adalah $\\langle 1, 1 \\rangle$, dan $4$ menyandikan keduanya. Penyandian tidak tunggal."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Mengapa Tidak Cukup Satu Syarat",
+        "body": "Soal. Andaikan syarat (1) dihapus, sehingga $\\hat h'(\\vec x, y) = \\mu d\\; (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))$. Apa yang salah?\nJawaban. Untuk tali yang membelah diri, $g(x, i, z) = z + z$. Bilangan $d = 0$ memberi $\\beta(0, i) = 0$ untuk semua $i$, dan $0 = 0 + 0$, jadi $d = 0$ selalu lolos. Maka $\\hat h'(x, y) = 0$ dan $\\beta(0, y) = 0$, bukan $x \\cdot 2^y$. Tanpa nilai awal, aturan langkah saja tidak menentukan riwayat; induksi kebenaran gagal di langkah pertamanya."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Membaca Halaman yang Salah",
+        "body": "Soal. Seorang murid menghitung $h(1, 3)$ untuk tali yang membelah diri sebagai $\\beta(\\hat h(1, 2), 3)$. Berapa hasilnya, dan apa kesalahannya?\nJawaban. $\\hat h(1, 2) = 1886 = J(56, 4)$, dan $\\beta(1886, 3) = 56 \\bmod 17 = 5$, padahal $h(1, 3) = 8$. Kesalahannya: sandi $\\hat h(\\vec x, y)$ hanya dijamin benar sampai suku ke-$y$, karena syarat pencariannya hanya memeriksa $i < y$. Rumus yang benar memakai $y$ yang sama di dua tempat: $h(1, 3) = \\beta(\\hat h(1, 3), 3) = \\beta(39\\,041\\,861, 3) = 8831 \\bmod 17 = 8$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 5: Rekursi Penjumlahan",
+        "body": "Soal. Penjumlahan dapat didefinisikan dengan rekursi primitif: $h(x, 0) = x$ dan $h(x, y+1) = \\mathrm{succ}(h(x, y))$. Tulis $\\hat h$, dan periksa bahwa $\\hat h(2, 2) = 1593$ memberi $h(2, 2) = 4$. Mengapa contoh ini agak berlebihan dalam konteks lema?\nJawaban. $\\hat h(x, y) = \\mu d\\; \\big(\\beta(d, 0) = x \\land (\\forall i < y)\\,(\\beta(d, i+1) = \\mathrm{succ}(\\beta(d, i)))\\big)$. Bongkar $1593$: $s = 55$ karena $1540 \\le 1593 < 1596$, jadi $K = 53$, $L = 2$; pembagi $3, 5, 7$; sisa $2, 3, 4$. Maka $h(2, 2) = 4$. Contoh ini berlebihan karena $\\mathrm{add}$ sudah termasuk fungsi dasar yang diizinkan, jadi tak perlu ditiru. Justru karena $\\mathrm{add}$ dan $\\mathrm{mult}$ diperlukan untuk membangun $\\beta$, keduanya harus diambil sebagai fungsi dasar."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 6: Keregularan untuk g yang Aneh",
+        "body": "Soal. Apakah minimisasi dalam $\\hat h$ tetap reguler bila $g$ fungsi total sembarang, misalnya $g(\\vec x, i, z) = z \\cdot z + i$?\nJawaban. Ya. Untuk setiap $\\vec x, y$, barisan $h(\\vec x, 0), \\dots, h(\\vec x, y)$ yang didefinisikan dengan rekursi primitif dari $f$ dan $g$ ada (nilainya mungkin sangat besar), dan menurut lema $\\beta$ barisan itu punya sandi. Sandi itu memenuhi syarat karena barisannya memenuhi persamaan rekursi. Totalitas syarat datang dari totalitas $f$, $g$, dan $\\beta$. Keregularan tidak bergantung pada seberapa cepat $h$ tumbuh."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Kasus y = 0",
+        "body": "Untuk $y = 0$, kuantor terbatas $(\\forall i < 0)$ kosong dan benar dengan sendirinya, jadi $\\hat h(\\vec x, 0) = \\mu d\\; (\\beta(d, 0) = f(\\vec x))$ dan $h(\\vec x, 0) = \\beta(\\hat h(\\vec x, 0), 0) = f(\\vec x)$, sesuai persamaan rekursi pertama. Untuk tali dengan bibit $x = 5$: syarat $K(d) \\bmod (1 + L(d)) = 5$ memaksa $K(d) \\ge 5$ dan $L(d) \\ge 5$, dan pasangan $(5, 5)$ punya nomor $J$ terkecil di antara pasangan seperti itu, sehingga $\\hat h(5, 0) = J(5, 5) = 60$.",
+        "formula": "\\hat h(5, 0) = J(5, 5) = \\tfrac{1}{2} \\cdot 10 \\cdot 11 + 5 = 60, \\qquad \\beta(60, 0) = 5 \\bmod 6 = 5"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 7: Lema β dan ĥ",
+        "body": "Soal. Lema fungsi $\\beta$ tidak menjanjikan bahwa sandi $d$ sebuah barisan dapat dihitung dari barisannya dengan komposisi dan minimisasi reguler. Mengapa $\\hat h$ tetap fungsi yang dibangun dengan bahan itu?\nJawaban. Karena riwayat $h$ dicirikan oleh syarat yang dapat diperiksa dari $d$ saja: $\\beta(d, 0) = f(\\vec x)$ dan $(\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))$. Syarat ini relasi yang fungsi karakteristiknya dibangun dari bahan yang diizinkan, dan lema $\\beta$ menjamin bahwa ia punya saksi. Maka minimisasi atasnya reguler dan $\\hat h$ terdefinisi. Lema $\\beta$ dipakai hanya untuk keberadaan; pekerjaan mencari dilakukan $\\mu$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Dari Mana Gagasan Ini (pengayaan)",
+        "tag": "novice",
+        "body": "Menurut naskah, lambang $\\beta$ berasal dari Gödel. Gagasannya sudah ada di makalah ketaklengkapan Gödel tahun 1931: untuk menunjukkan bahwa setiap relasi rekursif dapat dinyatakan dalam bahasa aritmetika (Teorema VII makalah itu), ia perlu menyatakan definisi dengan rekursi hanya dengan penjumlahan, perkalian, dan kuantor. Caranya sama dengan bagian ini: ada sebuah bilangan yang, lewat sisa bagi, menyimpan seluruh riwayat, dan setiap langkah riwayat itu mematuhi aturan. Teorema sisa yang dipakainya, yang dikenal sebagai teorema Sunzi atau teorema sisa Tiongkok, berasal dari risalah aritmetika Tiongkok kuno."
+      }
+    ],
+    "rawLatexSnippet": "\\olfileid{inc}{req}{pri}\n\\olsection{Simulating Primitive Recursion}\n\nNow we can show that definition by primitive recursion can be\n``simulated'' by regular minimization using the beta function. Suppose\nwe have $f(\\vec x)$ and $g(\\vec x, y, z)$. Then the function~$h(x,\\vec\nz)$ defined from $f$ and~$g$ by primitive recursion is\n\\begin{align*}\nh(\\vec x, 0) & =  f(\\vec x) \\\\\nh(\\vec x, y+1) & =  g(\\vec x, y, h(\\vec x, y)).\n\\end{align*}\nWe need to show that $h$ can be defined from $f$ and~$g$ using just\ncomposition and regular minimization, using the basic functions and\nfunctions defined from them using composition and regular minimization\n(such as~$\\beta$).\n\n\\begin{lem}\n\\ollabel{lem:prim-rec}\nIf $h$ can be defined from $f$ and $g$ using primitive recursion, it\ncan be defined from $f$, $g$, the functions $\\Zero$, $\\Succ$,\n$\\Proj{n}{i}$, $\\Add$, $\\Mult$, $\\Char{=}$, using composition and\nregular minimization.\n\\end{lem}\n\n\\begin{proof}\nFirst, define an auxiliary function $\\hat h(\\vec x, y)$ which returns\nthe least number~$d$ such that $d$ codes a sequence which satisfies\n\\begin{enumerate}\n\\item $(d)_0 = f(\\vec x)$, and\n\\item for each $i < y$, $(d)_{i+1} = g(\\vec x, i, (d)_i)$,\n\\end{enumerate}\nwhere now $(d)_i$ is short for $\\beta(d,i)$. In other words, $\\hat h$\nreturns the sequence $\\tuple{h(\\vec x, 0), h(\\vec x, 1), \\dots, h(\\vec\nx, y)}$. We can write $\\hat h$ as\n\\[\n\\hat h(\\vec x, y) = \\umin{d}{(\\beta(d,0) = f(\\vec x) \\land \\bforall{i <\n  y}{\\beta(d,i+1) = g(\\vec x, i,\\beta(d,i))})}.\n\\]\nNote: no primitive recursion is needed here, just minimization. The\nfunction we minimize is regular because of the beta function lemma\n\\olref[bet]{lem:beta}.\n\nBut now we have\n\\[\nh(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y),\n\\]\nso $h$ can be defined from the basic functions using just composition\nand regular minimization.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Simulating Primitive Recursion",
+        "text": "The section shows that a function defined by primitive recursion from f and g can be obtained using only composition and regular minimization, with the help of the beta function from the previous section.",
+        "formula": "h(\\vec x, 0) = f(\\vec x), \\quad h(\\vec x, y+1) = g(\\vec x, y, h(\\vec x, y))"
+      },
+      {
+        "heading": "The Lemma",
+        "text": "If h is defined from f and g by primitive recursion, it can also be defined from f, g, zero, successor, projections, addition, multiplication and the characteristic function of identity using composition and regular minimization alone.",
+        "formula": "\\mathrm{zero}, \\mathrm{succ}, P^n_i, \\mathrm{add}, \\mathrm{mult}, \\chi_="
+      },
+      {
+        "heading": "The Auxiliary Function",
+        "text": "An auxiliary function returns the least number that, read through the beta function, codes a sequence starting with f of the parameters and whose every next entry is obtained from the previous one by g, up to the y-th entry. Only minimization is needed, and it is regular by the beta function lemma.",
+        "formula": "\\hat h(\\vec x, y) = \\mu d\\; \\big(\\beta(d, 0) = f(\\vec x) \\land (\\forall i < y)\\,(\\beta(d, i+1) = g(\\vec x, i, \\beta(d, i)))\\big)"
+      },
+      {
+        "heading": "Reading Off the Value",
+        "text": "The value of h is the y-th entry of the coded sequence, so h is obtained from the auxiliary function by composition with the beta function.",
+        "formula": "h(\\vec x, y) = \\beta(\\hat h(\\vec x, y), y)"
+      }
+    ]
+  }
+}

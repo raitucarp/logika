@@ -1,0 +1,1592 @@
+{
+  "sectionId": "inc-tcp-inc",
+  "slug": "aritmetika-robinson-tanpa-perluasan-lengkap",
+  "partSlug": "ketidaklengkapan",
+  "chapterSlug": "teori-dan-komputabilitas",
+  "title": "Tipis, Utuh, Cepat: Pilih Dua",
+  "originalTitle": "Q has no Complete, Consistent, Axiomatizable Extensions",
+  "texPath": "content/incompleteness/theories-computability/first-incompleteness.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/incompleteness/theories-computability/first-incompleteness.tex",
+  "concepts": [
+    {
+      "id": "inc-recall-theory",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Teori sebagai Himpunan Tertutup",
+      "formula": "\\mathbf{T} \\vdash \\varphi \\;\\Longrightarrow\\; \\varphi \\in \\mathbf{T}",
+      "summary": "Dari pengantar bab ini: sebuah teori adalah himpunan kalimat yang tertutup secara deduktif, yaitu setiap kalimat yang dibuktikan $\\mathbf{T}$ sudah ada di dalam $\\mathbf{T}$. Teori paling baik dibayangkan sebagai sekumpulan kalimat beserta semua akibatnya. Karena itu “$\\varphi \\in \\mathbf{T}$” dan “$\\mathbf{T} \\vdash \\varphi$” berarti hal yang sama.",
+      "connectionNote": "Di laboratorium mutu pabrik baja Cilegon, Bu Ratna menyebut kitabnya “lengkap dengan semua turunannya”: setiap kalimat yang bisa diturunkan dari pasal-pasalnya dianggap sudah tertulis di sana, walau belum pernah ada yang menuliskannya."
+    },
+    {
+      "id": "inc-recall-q",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Aritmetika Robinson Q",
+      "formula": "\\forall x\\,(0 \\neq x'), \\quad \\forall x\\,(x + 0 = x), \\quad \\dots, \\quad \\forall x\\,\\forall y\\,(x < y \\leftrightarrow \\exists z\\,(z' + x = y))",
+      "summary": "$\\mathbf{Q}$ adalah teori yang terdiri atas semua kalimat yang terturunkan dari delapan aksioma $Q_1, \\dots, Q_8$ tentang $0$, penerus $'$, $+$, $\\times$, dan $<$. Aksiomanya hingga, semuanya benar di model standar $\\mathfrak{N}$, dan teorinya cukup kuat untuk mewakili setiap fungsi dan relasi terhitung.",
+      "connectionNote": "Kitab Delapan Pasal di lemari laboratorium: delapan kalimat pendek tentang bilangan, disalin Bu Ratna dari buku kuliahnya dan dibingkai di dinding."
+    },
+    {
+      "id": "inc-recall-goedel",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Kalimat sebagai Bilangan",
+      "formula": "\\varphi \\;\\longmapsto\\; \\ulcorner \\varphi \\urcorner \\in \\mathbb{N}",
+      "summary": "Dari bab Aritmetisasi Sintaks: setiap formula $\\varphi$ punya bilangan Gödel $\\ulcorner \\varphi \\urcorner$. Dengan sandi ini sebuah teori menjadi sebuah himpunan bilangan, sehingga kita bisa bertanya apakah himpunan itu terhitung (terputuskan) atau tercacah terhitung. Memeriksa apakah sebuah bilangan menyandikan derivasi yang sah dari aksioma tertentu adalah pekerjaan mekanis bila himpunan aksiomanya terhitung.",
+      "connectionNote": "Si Canai, robot pemeriksa buatan Iis, memberi setiap kalimat sebuah nomor yang diketuk pada pita baja tipis. Ia tak membaca huruf; ia hanya membaca nomor."
+    },
+    {
+      "id": "inc-defn-extension",
+      "kind": "Definisi",
+      "label": "Perluasan Q",
+      "formula": "\\mathbf{Q} \\subseteq \\mathbf{T}",
+      "summary": "Sebuah teori $\\mathbf{T}$ (dalam bahasa aritmetika) disebut perluasan $\\mathbf{Q}$, atau dikatakan memuat $\\mathbf{Q}$, bila setiap teorema $\\mathbf{Q}$ juga teorema $\\mathbf{T}$. Cukup bila $\\mathbf{T}$ membuktikan kedelapan aksioma $\\mathbf{Q}$. $\\mathbf{Q}$ sendiri adalah perluasan $\\mathbf{Q}$, begitu pula $\\mathbf{PA}$ dan aritmetika sejati $\\mathbf{TA}$.",
+      "connectionNote": "Iis boleh menambah pasal apa pun ke mesinnya, asal delapan pasal Bu Ratna tetap ikut. Setiap mesin yang memuat delapan pasal itu adalah perluasan."
+    },
+    {
+      "id": "inc-defn-consistent",
+      "kind": "Definisi",
+      "label": "Teori Konsisten",
+      "formula": "\\text{tidak ada } \\varphi \\text{ dengan } \\mathbf{T} \\vdash \\varphi \\text{ dan } \\mathbf{T} \\vdash \\lnot \\varphi",
+      "summary": "Sebuah teori konsisten bila ia tidak membuktikan sekaligus $\\varphi$ dan $\\lnot \\varphi$ untuk formula $\\varphi$ mana pun. Karena dari kontradiksi apa saja bisa diturunkan, teori yang tak konsisten itu remeh: setiap kalimat terbukti di dalamnya. Hanya ada satu teori tak konsisten dalam satu bahasa: himpunan semua kalimat.",
+      "connectionNote": "Mesin yang menyalakan lampu “terbukti” untuk sebuah kalimat dan juga untuk ingkarannya tidak sedang menjawab; ia sedang berbohong ke dua arah."
+    },
+    {
+      "id": "inc-defn-complete",
+      "kind": "Definisi",
+      "label": "Teori Lengkap",
+      "formula": "\\text{untuk setiap kalimat } \\varphi:\\quad \\mathbf{T} \\vdash \\varphi \\;\\text{ atau }\\; \\mathbf{T} \\vdash \\lnot \\varphi",
+      "summary": "Sebuah teori disebut lengkap bila untuk setiap kalimat $\\varphi$ dalam bahasanya, $\\varphi$ terbukti atau $\\lnot \\varphi$ terbukti. Ini kelengkapan ingkaran, sifat sebuah teori. Ia berbeda dari teorema kelengkapan logika orde pertama, yang menyangkut sistem derivasi: setiap konsekuensi semantik bisa diturunkan.",
+      "connectionNote": "Mesin yang lengkap tak pernah menaruh kalimat di rak tunggu. Untuk setiap kalimat, salah satu lampunya, “terbukti” atau “tersangkal”, akhirnya menyala."
+    },
+    {
+      "id": "inc-defn-axiomatizable",
+      "kind": "Definisi",
+      "label": "Teori Teraksiomakan",
+      "formula": "\\mathbf{T} = \\{\\varphi \\mid \\Gamma \\vdash \\varphi\\}, \\qquad \\Gamma \\text{ terhitung}",
+      "summary": "Sebuah teori $\\mathbf{T}$ teraksiomakan (secara terhitung) bila ia punya himpunan aksioma $\\Gamma$ yang terhitung: $\\mathbf{T}$ tepat terdiri atas kalimat yang terturunkan dari $\\Gamma$, dan ada prosedur yang untuk setiap kalimat memutuskan apakah ia anggota $\\Gamma$. Setiap teori beraksioma hingga teraksiomakan; aksiomatisasi “yang wajar” untuk bilangan asli juga begitu.",
+      "connectionNote": "Aturan mesin harus bisa diperiksa Si Canai: diberi selembar pita, ia harus bisa memastikan apakah pita itu salah satu pasal atau bukan, tanpa menebak."
+    },
+    {
+      "id": "inc-lemma-ce",
+      "kind": "Proposisi",
+      "label": "Teraksiomakan Berarti Tercacah Terhitung",
+      "formula": "\\varphi \\in \\mathbf{T} \\iff \\exists \\psi_1, \\dots, \\psi_k \\in \\Gamma\\;\\big(\\vdash (\\psi_1 \\land \\dots \\land \\psi_k) \\to \\varphi\\big)",
+      "summary": "Dari bagian Teori Teraksiomakan: bila $\\mathbf{T}$ teraksiomakan, $\\mathbf{T}$ tercacah terhitung. Untuk menentukan apakah $\\varphi \\in \\mathbf{T}$, cari derivasi $\\varphi$ dari aksioma. Himpunan yang berbentuk “ada … sehingga …” dengan bagian kedua terhitung selalu tercacah terhitung.",
+      "connectionNote": "Si Canai bisa mencetak semua teorema satu per satu dengan memeriksa pita bernomor 0, 1, 2, dan seterusnya. Setiap teorema akhirnya muncul, entah kapan."
+    },
+    {
+      "id": "inc-lemma-decidable",
+      "kind": "Proposisi",
+      "label": "Lengkap dan Teraksiomakan Berarti Terputuskan",
+      "formula": "\\mathbf{T} \\text{ lengkap dan teraksiomakan} \\;\\Longrightarrow\\; \\mathbf{T} \\text{ terputuskan}",
+      "summary": "Dari bagian sebelumnya: bila $\\mathbf{T}$ lengkap dan teraksiomakan, $\\mathbf{T}$ terputuskan. Bila $\\mathbf{T}$ tak konsisten, jawab saja “ya”. Bila konsisten, cari serentak derivasi $\\varphi$ dan derivasi $\\lnot \\varphi$; kelengkapan menjamin salah satunya ketemu, konsistensi menjamin jawabannya benar.",
+      "connectionNote": "Iis menyalakan dua Si Canai sekaligus, satu memburu bukti dan satu memburu sangkalan. Di mesin yang lengkap, salah satunya pasti pulang membawa hasil."
+    },
+    {
+      "id": "inc-recall-universal",
+      "kind": "Proposisi",
+      "label": "Ingatan: Tak Ada Relasi Terhitung Universal",
+      "formula": "S(y) :\\Longleftrightarrow \\lnot R(y, y) \\;\\Longrightarrow\\; S(k) \\iff \\lnot S(k)",
+      "summary": "Tidak ada relasi terhitung dua tempat $R(x, y)$ sehingga untuk setiap relasi terhitung satu tempat $S(y)$ ada $k$ dengan $S(y) \\iff R(k, y)$ untuk semua $y$. Bila ada, relasi $S(y) :\\Longleftrightarrow \\lnot R(y, y)$ juga terhitung, sehingga $S = R(k, \\cdot)$ untuk suatu $k$, dan $S(k)$ setara dengan $R(k, k)$ sekaligus $\\lnot R(k, k)$.",
+      "connectionNote": "Buku resep yang mengaku memuat semua resep selalu kebobolan resep yang sengaja berbeda dari resep ke-$n$ pada bumbu ke-$n$."
+    },
+    {
+      "id": "inc-recall-cqn",
+      "kind": "Proposisi",
+      "label": "Ingatan: Perluasan Konsisten Q Takterputuskan",
+      "formula": "\\mathbf{Q} \\subseteq \\mathbf{T},\\; \\mathbf{T} \\text{ konsisten} \\;\\Longrightarrow\\; \\mathbf{T} \\text{ takterputuskan}",
+      "summary": "Dari bagian Perluasan Konsisten $\\mathbf{Q}$: setiap teori konsisten yang memuat $\\mathbf{Q}$ takterputuskan. Bila ada yang terputuskan, relasi “$x$ menyandikan formula $\\varphi(u)$ dan $\\mathbf{T} \\vdash \\varphi(\\overline{y})$” menjadi relasi terhitung universal, padahal itu mustahil.",
+      "connectionNote": "Tak ada mesin yang jujur sekaligus memuat delapan pasal yang bisa menjawab setiap pertanyaan “apakah kalimat ini terbukti?” dalam waktu hingga."
+    },
+    {
+      "id": "inc-recall-representable",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Relasi Terwakili oleh Formula",
+      "formula": "S(n) \\Rightarrow \\mathbf{Q} \\vdash \\varphi_S(\\overline{n}), \\qquad \\text{bukan } S(n) \\Rightarrow \\mathbf{Q} \\vdash \\lnot \\varphi_S(\\overline{n})",
+      "summary": "Dari bab Keterwakilan dalam $\\mathbf{Q}$: setiap relasi terhitung $S$ terwakili dalam $\\mathbf{Q}$ oleh suatu formula $\\varphi_S(u)$. Karena $\\mathbf{T}$ memuat $\\mathbf{Q}$, $\\varphi_S$ juga mewakili $S$ di dalam $\\mathbf{T}$. Inilah jalan masuk aritmetika dasar ke setiap perluasannya.",
+      "connectionNote": "Apa pun yang bisa dihitung Si Canai dengan tangan sabar bisa dibenarkan atau disangkal oleh Kitab Delapan Pasal, dan karena itu juga oleh setiap mesin yang memuat kitab itu."
+    },
+    {
+      "id": "inc-thm",
+      "kind": "Proposisi",
+      "label": "Teorema: Q Tanpa Perluasan Lengkap",
+      "formula": "\\text{tidak ada } \\mathbf{T} \\supseteq \\mathbf{Q} \\text{ yang lengkap, konsisten, dan teraksiomakan}",
+      "summary": "Tidak ada perluasan $\\mathbf{Q}$ yang sekaligus lengkap, konsisten, dan teraksiomakan. Buktinya dua kalimat: kita sudah tahu tak ada perluasan $\\mathbf{Q}$ yang konsisten dan terputuskan; padahal bila $\\mathbf{T}$ lengkap dan teraksiomakan, $\\mathbf{T}$ terputuskan.",
+      "connectionNote": "Mesin impian Iis, yang menjawab setiap kalimat, tak pernah bertentangan, dan aturannya bisa diperiksa Si Canai, tidak bisa dibangun. Bukan karena kurang baja."
+    },
+    {
+      "id": "inc-thm-contrapositive",
+      "kind": "Proposisi",
+      "label": "Bentuk Lain: Setiap Perluasan Wajar Taklengkap",
+      "formula": "\\mathbf{Q} \\subseteq \\mathbf{T},\\; \\mathbf{T} \\text{ konsisten dan teraksiomakan} \\;\\Longrightarrow\\; \\exists \\varphi\\;(\\mathbf{T} \\nvdash \\varphi \\text{ dan } \\mathbf{T} \\nvdash \\lnot \\varphi)",
+      "summary": "Teorema yang sama, dibaca dari arah lain: setiap teori konsisten dan teraksiomakan yang memuat $\\mathbf{Q}$ taklengkap. Ada kalimat $\\varphi$ yang tidak dibuktikan dan tidak pula disangkalnya. Inilah bentuk modern teorema ketaklengkapan pertama.",
+      "connectionNote": "Setiap mesin jujur dengan aturan yang bisa diperiksa akan selalu punya kalimat yang tertinggal di rak tunggu, selamanya."
+    },
+    {
+      "id": "inc-ex-q",
+      "kind": "Contoh",
+      "label": "Q: Konsisten dan Teraksiomakan, Tidak Lengkap",
+      "formula": "\\mathbf{Q} = \\{\\varphi \\mid Q_1, \\dots, Q_8 \\vdash \\varphi\\}",
+      "summary": "$\\mathbf{Q}$ konsisten karena semua aksiomanya benar di $\\mathfrak{N}$, dan teraksiomakan karena aksiomanya hanya delapan. Maka menurut teorema, $\\mathbf{Q}$ tidak lengkap.",
+      "connectionNote": "Mesin pertama Iis, Canai Delapan, tak pernah salah dan aturannya bisa diperiksa. Tetapi rak tunggunya tak pernah kosong."
+    },
+    {
+      "id": "inc-ex-trivial",
+      "kind": "Contoh",
+      "label": "Teori Tak Konsisten: Lengkap dan Teraksiomakan",
+      "formula": "\\{\\varphi \\mid \\{0 \\neq 0\\} \\vdash \\varphi\\} = \\text{semua kalimat}",
+      "summary": "Teori tak konsisten, yaitu himpunan semua kalimat, lengkap dan teraksiomakan, misalnya oleh aksioma tunggal $0 \\neq 0$. Ia tidak konsisten. Ia juga memuat $\\mathbf{Q}$, sehingga menunjukkan bahwa syarat “konsisten” dalam teorema tak bisa dibuang.",
+      "connectionNote": "Mesin kedua, Canai Kilat, aturannya satu baris. Ia menjawab semua kalimat seketika, dan semua jawabannya “terbukti”, termasuk untuk ingkarannya."
+    },
+    {
+      "id": "inc-ex-ta",
+      "kind": "Contoh",
+      "label": "Aritmetika Sejati: Lengkap dan Konsisten, Tak Teraksiomakan",
+      "formula": "\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}",
+      "summary": "Aritmetika sejati $\\mathbf{TA}$, himpunan kalimat yang benar di model standar, lengkap (setiap kalimat benar atau ingkarannya benar) dan konsisten (punya model). Ia memuat $\\mathbf{Q}$. Maka menurut teorema, $\\mathbf{TA}$ tidak teraksiomakan secara terhitung.",
+      "connectionNote": "Mesin ketiga menyalin Lorong Cermin: ia tahu setiap kebenaran dan tak pernah bertentangan, tetapi tak seorang pun bisa menuliskan aturannya dalam bentuk yang bisa diperiksa Si Canai."
+    },
+    {
+      "id": "inc-two-of-three",
+      "kind": "Penjelasan",
+      "label": "Dua dari Tiga",
+      "formula": "\\text{lengkap} + \\text{konsisten} + \\text{teraksiomakan} \\;=\\; \\text{mustahil di atas } \\mathbf{Q}",
+      "summary": "Teorema ini berkata kita tak bisa mendapat ketiganya sekaligus. Tetapi lepaskan salah satu, dan dua lainnya bisa didapat: $\\mathbf{Q}$ (konsisten, teraksiomakan), teori tak konsisten (lengkap, teraksiomakan), $\\mathbf{TA}$ (lengkap, konsisten). Ketiga contoh itu semuanya memuat $\\mathbf{Q}$.",
+      "connectionNote": "Kata Aki Juhri tentang emping: tipis, utuh, cepat, pilih dua. Kalau ingin tipis dan utuh, palunya harus pelan."
+    },
+    {
+      "id": "inc-history-goedel",
+      "kind": "Penjelasan",
+      "label": "Gödel 1931 dan Bentuk Modern",
+      "summary": "Teorema ini tidak jauh dari rumusan asli Gödel tahun 1931. Selain istilah yang lebih baru, ada dua perbedaan: Gödel memakai “konsisten-$\\omega$”, bukan “konsisten”; dan ia belum bisa berkata “teraksiomakan” dalam keumuman penuh, karena pengertian formal keterhitungan belum ada. Model-model formal keterhitungan dikembangkan dalam dasawarsa berikutnya, termasuk oleh Gödel sendiri, sebagian besar justru untuk mencirikan teori mana yang terkena gejala Gödel.",
+      "connectionNote": "Bu Ratna menyebutnya “teorema yang menunggu kata yang tepat”: isinya sudah ada sejak 1931, kata “terhitung” baru datang kemudian."
+    },
+    {
+      "id": "inc-nonconstructive",
+      "kind": "Penjelasan",
+      "label": "Bukti yang Tak Menunjuk Kalimatnya",
+      "summary": "Bukti di bagian ini menunjukkan bahwa kalimat yang tak terbukti dan tak tersangkal pasti ada, tetapi tidak menunjuk kalimat mana. Bab berikutnya, Ketaklengkapan dan Keterbuktian, membangun kalimat seperti itu secara eksplisit lewat lema titik tetap. Catatan ini pengayaan.",
+      "connectionNote": "Iis tahu rak tunggu Canai Delapan tak akan pernah kosong, tetapi teorema ini sendiri tidak memberitahunya kalimat mana yang akan tertinggal di sana."
+    },
+    {
+      "id": "inc-trap-add-axiom",
+      "kind": "Penjelasan",
+      "label": "Menambal dengan Aksioma Baru",
+      "formula": "\\mathbf{T}' = \\{\\psi \\mid \\Gamma \\cup \\{\\varphi\\} \\vdash \\psi\\}",
+      "summary": "Bila $\\varphi$ tak terbukti dan tak tersangkal di $\\mathbf{T}$, menambahkan $\\varphi$ sebagai aksioma memberi teori $\\mathbf{T}'$ yang masih konsisten, masih teraksiomakan, dan masih memuat $\\mathbf{Q}$. Maka teorema berlaku lagi: $\\mathbf{T}'$ juga taklengkap. Lubangnya tak bisa ditambal habis dengan menambah aksioma yang bisa diperiksa.",
+      "connectionNote": "Setiap kali Iis menambah satu pasal baru untuk mengosongkan rak tunggu, kalimat baru datang mengisinya."
+    },
+    {
+      "id": "inc-ex-pa",
+      "kind": "Contoh",
+      "label": "Aritmetika Peano Taklengkap",
+      "formula": "\\mathbf{PA} = Q_1, \\dots, Q_8 + \\text{skema induksi}",
+      "summary": "$\\mathbf{PA}$ memuat aksioma $\\mathbf{Q}$ ditambah semua contoh skema induksi. Himpunan aksiomanya tak hingga tetapi terhitung (memeriksa apakah sebuah kalimat contoh skema induksi itu mekanis), dan $\\mathbf{PA}$ konsisten karena semua aksiomanya benar di $\\mathfrak{N}$. Maka $\\mathbf{PA}$ taklengkap.",
+      "connectionNote": "Pasal induksi Bu Ratna tak terhingga banyaknya, tetapi semuanya dibuat dari satu cetakan, jadi Si Canai tetap bisa memeriksa setiap pita."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Ketaklengkapan · Bab 36 · Topik 7",
+    "headline": "Tipis, Utuh, Cepat: Pilih Dua",
+    "subheadline": "Cilegon di ujung barat Jawa dijuluki Kota Baja. Di laboratorium mutu sebuah pabrik baja, setiap gulungan pelat harus diputuskan: lulus atau ditolak, tak pernah keduanya, menurut aturan tertulis yang bisa diperiksa mesin. Iis Marlina, siswi magang yang besar di dapur emping kakeknya, ingin membawa cita-cita itu ke bilangan: membangun Juru Putus Bilangan yang menjawab setiap kalimat aritmetika, tak pernah bertentangan, dan aturannya bisa diperiksa robotnya, Si Canai. Tiga purwarupa ia bangun, dan masing-masing gagal di satu kaki. Sekarang kamu bisa menyebut tiga sifat sebuah teori (lengkap, konsisten, teraksiomakan) dengan tepat, menunjukkan mengapa teori yang lengkap dan teraksiomakan selalu terputuskan, menggabungkannya dengan fakta bahwa perluasan konsisten Q takterputuskan untuk membuktikan bahwa tak ada perluasan Q yang punya ketiga sifat itu, dan memperlihatkan bahwa dua sifat mana pun tetap bisa didapat: Q, teori tak konsisten, dan aritmetika sejati.",
+    "heroImage": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/hero.webp",
+    "takeaways": [
+      {
+        "title": "Tiga sifat, tak bisa sekaligus",
+        "detail": "Tidak ada teori $\\mathbf{T} \\supseteq \\mathbf{Q}$ yang lengkap, konsisten, dan teraksiomakan sekaligus. Ini bentuk modern teorema ketaklengkapan pertama Gödel."
+      },
+      {
+        "title": "Lengkap + teraksiomakan = terputuskan",
+        "detail": "Cari serentak derivasi $\\varphi$ dan derivasi $\\lnot \\varphi$ dari aksioma yang terhitung. Kelengkapan menjamin salah satunya ketemu; konsistensi menjamin jawabannya benar."
+      },
+      {
+        "title": "Konsisten + memuat Q = takterputuskan",
+        "detail": "Dari bagian sebelumnya: perluasan konsisten $\\mathbf{Q}$ yang terputuskan akan menghasilkan relasi terhitung universal, padahal relasi seperti itu mustahil."
+      },
+      {
+        "title": "Bukti dua kalimat",
+        "detail": "Bila $\\mathbf{T}$ lengkap, konsisten, teraksiomakan, dan memuat $\\mathbf{Q}$, maka $\\mathbf{T}$ terputuskan (lengkap dan teraksiomakan) sekaligus takterputuskan (konsisten dan memuat $\\mathbf{Q}$). Kontradiksi."
+      },
+      {
+        "title": "Dua mana pun bisa",
+        "detail": "$\\mathbf{Q}$: konsisten dan teraksiomakan, tidak lengkap. Teori yang diaksiomakan oleh $\\{0 \\neq 0\\}$: lengkap dan teraksiomakan, tidak konsisten. $\\mathbf{TA}$: lengkap dan konsisten, tidak teraksiomakan."
+      },
+      {
+        "title": "Setiap perluasan wajar taklengkap",
+        "detail": "Dibaca terbalik: setiap teori konsisten dan teraksiomakan yang memuat $\\mathbf{Q}$, termasuk $\\mathbf{PA}$, punya kalimat $\\varphi$ dengan $\\mathbf{T} \\nvdash \\varphi$ dan $\\mathbf{T} \\nvdash \\lnot \\varphi$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Königsberg, September 1930",
+      "body": "Pada 7 September 1930, di sebuah diskusi panel konferensi epistemologi ilmu eksak di Königsberg, seorang matematikawan Wina berusia dua puluh empat tahun, Kurt Gödel, menyela dengan kalimat yang nyaris luput dari perhatian hadirin: ada kalimat aritmetika yang benar tetapi tak bisa dibuktikan dalam sistem formal seperti Principia Mathematica. Keesokan harinya, di kota yang sama, David Hilbert menutup pidatonya dengan semboyan yang kelak tertulis di nisannya: “Kita harus tahu. Kita akan tahu.”\nMakalah Gödel terbit pada 1931. Bagian ini menyajikan isinya dalam bahasa yang belum tersedia bagi Gödel ketika itu: bahasa keterhitungan. Hasilnya tiga baris saja, karena seluruh kerja beratnya sudah dilakukan di bagian-bagian sebelumnya.\nCatatan sejarah ini pengayaan; naskah Open Logic sendiri langsung ke teorema dan buktinya, lalu menambahkan catatan tentang rumusan Gödel tahun 1931."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: tiga sifat sekaligus ↔ dua sifat yang saling meniadakan",
+      "initialTex": "\\mathbf{T} \\supseteq \\mathbf{Q} \\text{ lengkap} \\;\\land\\; \\text{konsisten} \\;\\land\\; \\text{teraksiomakan}",
+      "swappedTex": "\\underbrace{\\text{terputuskan}}_{\\text{lengkap + teraksiomakan}} \\;\\land\\; \\underbrace{\\text{takterputuskan}}_{\\text{konsisten + memuat } \\mathbf{Q}} \\quad (\\text{mustahil})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Cilegon",
+        "title": "Lorong Gulungan Baja",
+        "analogy": "Menjelang tengah malam, gudang koil di ujung lini canai dingin hampir sunyi. Hanya derek jalan di langit-langit yang sesekali berdengung, mengangkat gulungan baja seberat mobil dan meletakkannya di deret panjang. Permukaan gulungan itu begitu licin sehingga memantulkan gulungan di seberangnya, yang memantulkan balik, berulang-ulang, sampai lorong itu tampak tak berujung. Para pekerja menyebutnya Lorong Cermin. Iis Marlina, siswi SMK yang magang di laboratorium mutu, berjalan di lorong itu dengan senter dan buku catatan. Di sampingnya berderak Si Canai, robot pemeriksa yang ia rakit dari sisa potongan pelat, sendi kuningan, dan anyaman rotan, dengan dua rol baja sebagai kaki.",
+        "explanation": "Ini bagian ketujuh bab Teori dan Komputabilitas. Bagian-bagian sebelumnya menyiapkan semua bahan: teori yang teraksiomakan itu tercacah terhitung, teori yang lengkap dan teraksiomakan itu terputuskan, dan perluasan konsisten $\\mathbf{Q}$ itu takterputuskan.\nBagian ini merangkai bahan-bahan itu menjadi satu teorema: tidak ada perluasan $\\mathbf{Q}$ yang lengkap, konsisten, dan teraksiomakan. Buktinya hanya dua kalimat.\nAlurnya: (1) mengingat apa itu teori, $\\mathbf{Q}$, dan perluasan; (2) membedah ketiga sifat; (3) mengingat dua lema yang dibutuhkan; (4) membuktikan teorema; (5) membaca teorema dari arah lain; (6) memeriksa bahwa dua sifat mana pun bisa didapat; (7) menempatkan teorema ini di samping rumusan Gödel tahun 1931.",
+        "formula": "\\neg\\,\\exists \\mathbf{T} \\supseteq \\mathbf{Q}\\;\\big(\\mathbf{T} \\text{ lengkap} \\land \\mathbf{T} \\text{ konsisten} \\land \\mathbf{T} \\text{ teraksiomakan}\\big)",
+        "formulaCaption": "Inti bagian ini: tiga sifat yang tak bisa dimiliki bersama oleh teori yang memuat aritmetika dasar.",
+        "image": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/hero.webp",
+        "imageCaption": "Malam di gudang koil pabrik baja Cilegon: deret panjang gulungan baja mengilap saling memantulkan sampai lorongnya tampak tak berujung, seorang siswi magang berseragam kerja dan helm membawa senter, dan robot pemeriksa dari potongan pelat, rotan, dan kuningan berderak di sampingnya di atas dua rol."
+      },
+      {
+        "id": "sec-dream",
+        "badge": "Pembuka · Cita-cita Iis",
+        "title": "Lulus atau Ditolak, Tak Pernah Keduanya",
+        "analogy": "Di laboratorium mutu, setiap gulungan diputuskan dengan cara yang sama. Contoh pelat dipotong, diukur tebalnya, ditarik sampai putus, diperiksa permukaannya di bawah lampu. Lalu buku standar dibuka, dan keputusannya keluar: lulus atau ditolak. Tak ada gulungan yang dibiarkan menggantung. Tak ada gulungan yang lulus sekaligus ditolak. Dan aturannya tertulis, sehingga mesin pun bisa menjalankannya. Iis mengagumi tiga sifat itu. “Bu,” katanya kepada Bu Ratna Komalasari, kepala laboratorium, “saya mau bikin yang begini, tapi untuk bilangan. Juru Putus Bilangan. Kalimat apa pun tentang bilangan dimasukkan, keluar jawaban. Tak pernah menggantung, tak pernah bertentangan, aturannya tertulis.”",
+        "explanation": "Cita-cita Iis menyebut tiga sifat yang akan menjadi tokoh utama bagian ini. Diterjemahkan ke bahasa teori, ia menginginkan sebuah teori $\\mathbf{T}$ tentang bilangan yang:\n1. lengkap: untuk setiap kalimat $\\varphi$, $\\mathbf{T} \\vdash \\varphi$ atau $\\mathbf{T} \\vdash \\lnot \\varphi$ (tak ada yang menggantung);\n2. konsisten: tak ada $\\varphi$ dengan $\\mathbf{T} \\vdash \\varphi$ dan $\\mathbf{T} \\vdash \\lnot \\varphi$ (tak pernah lulus sekaligus ditolak);\n3. teraksiomakan: $\\mathbf{T}$ punya himpunan aksioma yang terhitung (aturannya tertulis dan bisa diperiksa mesin).\nDan supaya teori itu memang tentang bilangan, ia harus memuat aritmetika dasar: $\\mathbf{Q} \\subseteq \\mathbf{T}$. Untuk gulungan baja yang banyaknya hingga, ketiga sifat itu mudah. Untuk bilangan, ternyata mustahil.",
+        "formula": "\\mathbf{T} \\supseteq \\mathbf{Q}: \\quad \\text{lengkap?} \\quad \\text{konsisten?} \\quad \\text{teraksiomakan?}",
+        "formulaCaption": "Tiga tuntutan Iis, ditulis sebagai sifat sebuah teori."
+      },
+      {
+        "id": "sec-recall-theory",
+        "badge": "Ingatan · Teori",
+        "title": "Kitab Beserta Semua Turunannya",
+        "analogy": "Bu Ratna punya kebiasaan aneh. Ia menyebut buku standar laboratorium “lengkap dengan semua turunannya”. Kalau sebuah aturan bisa diturunkan dari pasal-pasal di buku itu, ia menganggap aturan itu sudah tertulis di sana, walau belum pernah ada yang menuliskannya. “Buku ini bukan cuma halaman yang kau lihat,” katanya. “Buku ini adalah semua yang bisa disimpulkan darinya.”",
+        "explanation": "Dari pengantar bab ini: sebuah teori adalah himpunan kalimat yang tertutup secara deduktif, yaitu bila $\\mathbf{T} \\vdash \\varphi$ maka $\\varphi \\in \\mathbf{T}$. Teori paling baik dibayangkan sebagai sekumpulan kalimat beserta semua akibatnya.\nAkibatnya, untuk sebuah teori, “$\\varphi \\in \\mathbf{T}$” dan “$\\mathbf{T} \\vdash \\varphi$” sama artinya. Keduanya akan dipakai bergantian.\nMulai sekarang, $\\mathbf{Q}$ menyebut teori yang terdiri atas semua kalimat yang terturunkan dari delapan aksioma aritmetika Robinson, bukan hanya delapan aksioma itu.",
+        "formula": "\\mathbf{T} \\vdash \\varphi \\;\\Longrightarrow\\; \\varphi \\in \\mathbf{T}",
+        "formulaCaption": "Tertutup secara deduktif: akibat sebuah teori adalah bagian dari teori itu."
+      },
+      {
+        "id": "sec-recall-q",
+        "badge": "Ingatan · Aritmetika Robinson",
+        "title": "Delapan Pasal di Dinding Laboratorium",
+        "analogy": "Di dinding laboratorium, di samping jadwal kalibrasi, tergantung bingkai kayu berisi delapan kalimat pendek tulisan tangan Bu Ratna. Pekerja menyebutnya Kitab Delapan Pasal. “Nol bukan penerus bilangan apa pun. Dua bilangan yang penerusnya sama adalah bilangan yang sama.” Dan seterusnya. Iis pernah bertanya mengapa bingkai itu ada di laboratorium baja. Bu Ratna tertawa. “Supaya kalian ingat: aturan yang sedikit pun bisa berbuat banyak.”",
+        "explanation": "Ingat aksioma $\\mathbf{Q}$, dipakai bersama aksioma dan aturan logika orde pertama dengan identitas:\n$Q_1$: $\\forall x\\,\\forall y\\,(x' = y' \\to x = y)$\n$Q_2$: $\\forall x\\,(0 \\neq x')$\n$Q_3$: $\\forall x\\,(x = 0 \\lor \\exists y\\,(x = y'))$\n$Q_4$: $\\forall x\\,(x + 0 = x)$\n$Q_5$: $\\forall x\\,\\forall y\\,(x + y' = (x + y)')$\n$Q_6$: $\\forall x\\,(x \\times 0 = 0)$\n$Q_7$: $\\forall x\\,\\forall y\\,(x \\times y' = (x \\times y) + x)$\n$Q_8$: $\\forall x\\,\\forall y\\,(x < y \\leftrightarrow \\exists z\\,(z' + x = y))$\nTiga fakta tentang $\\mathbf{Q}$ akan dipakai: aksiomanya hingga (jadi teraksiomakan), semuanya benar di model standar $\\mathfrak{N}$ (jadi konsisten), dan $\\mathbf{Q}$ mewakili setiap relasi terhitung.",
+        "formula": "\\mathbf{Q} = \\{\\varphi \\mid Q_1, \\dots, Q_8 \\vdash \\varphi\\}",
+        "formulaCaption": "Teori yang kecil, benar, dan cukup kuat untuk mewakili semua yang terhitung."
+      },
+      {
+        "id": "sec-recall-coding",
+        "badge": "Ingatan · Aritmetisasi",
+        "title": "Si Canai Hanya Membaca Nomor",
+        "analogy": "Si Canai tidak bisa membaca huruf. Iis mengajarinya cara lain: setiap kalimat diberi nomor, dan nomornya diketuk sebagai deretan lekuk kecil pada pita baja tipis selebar dua jari. Pita kalimat, pita derivasi, pita aturan, semuanya hanya bilangan bagi Si Canai. Tetapi karena aturan penomorannya pasti, ia bisa memeriksa apa saja yang bisa diperiksa: apakah pita ini menyandikan sebuah kalimat, apakah pita itu menyandikan derivasi yang sah, apa kesimpulannya.",
+        "explanation": "Dari bab Aritmetisasi Sintaks: setiap formula $\\varphi$ punya bilangan Gödel $\\ulcorner \\varphi \\urcorner$, begitu pula setiap derivasi. Dengan sandi ini, sebuah himpunan kalimat seperti teori $\\mathbf{T}$ bisa dipandang sebagai himpunan bilangan $\\{\\ulcorner \\varphi \\urcorner \\mid \\varphi \\in \\mathbf{T}\\}$.\nMaka pertanyaan keterhitungan masuk akal untuk teori:\n1. $\\mathbf{T}$ terputuskan bila himpunan itu terhitung: ada prosedur yang untuk setiap kalimat menjawab dengan benar, dalam waktu hingga, apakah ia anggota $\\mathbf{T}$;\n2. $\\mathbf{T}$ tercacah terhitung bila himpunan itu tercacah terhitung: ada prosedur yang menjawab “ya” tepat untuk anggotanya, tetapi untuk yang bukan anggota boleh berjalan selamanya.\nMemeriksa apakah sebuah bilangan menyandikan derivasi yang sah dari himpunan aksioma $\\Gamma$ itu mekanis, asalkan keanggotaan $\\Gamma$ sendiri bisa diperiksa.",
+        "formula": "\\mathbf{T} \\;\\rightsquigarrow\\; \\{\\ulcorner \\varphi \\urcorner \\mid \\varphi \\in \\mathbf{T}\\} \\subseteq \\mathbb{N}",
+        "formulaCaption": "Bertanya tentang teori sama dengan bertanya tentang himpunan bilangan."
+      },
+      {
+        "id": "sec-extension",
+        "badge": "Definisi · Perluasan Q",
+        "title": "Mesin yang Memuat Delapan Pasal",
+        "analogy": "Bu Ratna memberi Iis satu syarat. “Mesinmu boleh pakai pasal apa saja, sebanyak apa saja. Tapi delapan pasal di dinding itu harus ikut. Kalau tidak, mesinmu tidak sedang bicara tentang bilangan, tapi tentang sesuatu yang lain.” Iis setuju. Ia menempelkan salinan Kitab Delapan Pasal di setiap purwarupanya.",
+        "explanation": "Sebuah teori $\\mathbf{T}$ dalam bahasa aritmetika disebut perluasan $\\mathbf{Q}$, atau dikatakan memuat $\\mathbf{Q}$, bila $\\mathbf{Q} \\subseteq \\mathbf{T}$: setiap teorema $\\mathbf{Q}$ juga teorema $\\mathbf{T}$.\nKarena $\\mathbf{T}$ tertutup secara deduktif, cukup bila $\\mathbf{T}$ membuktikan delapan aksioma $\\mathbf{Q}$: semua yang terturunkan dari aksioma itu lalu ikut terturunkan dari $\\mathbf{T}$.\nContoh perluasan: $\\mathbf{Q}$ sendiri; aritmetika Peano $\\mathbf{PA}$; aritmetika sejati $\\mathbf{TA}$; dan teori tak konsisten, yang memuat segalanya.\nMengapa syarat ini penting? Karena lewat $\\mathbf{Q}$, setiap perluasan mewarisi kemampuan mewakili relasi terhitung. Teori yang tak memuat aritmetika dasar bisa saja lengkap, konsisten, dan teraksiomakan sekaligus; teorema ini tidak berkata apa-apa tentangnya.",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{T} \\iff \\mathbf{T} \\vdash Q_1, \\dots, \\mathbf{T} \\vdash Q_8",
+        "formulaCaption": "Perluasan Q: teori yang membuktikan kedelapan aksioma aritmetika Robinson."
+      },
+      {
+        "id": "sec-consistent",
+        "badge": "Definisi · Konsisten",
+        "title": "Lampu yang Tak Boleh Menyala Berdua",
+        "analogy": "Setiap purwarupa Iis punya dua lampu di dadanya: lampu hijau untuk “terbukti”, lampu soga untuk “tersangkal”, yaitu ingkarannya terbukti. Bu Ratna mengetuk kedua lampu itu dengan pulpen. “Kalau untuk satu kalimat dua-duanya menyala, mesinmu rusak, bukan pintar. Dari pertentangan, apa saja bisa disimpulkan. Mesin seperti itu akan menyalakan dua-duanya untuk semua kalimat.”",
+        "explanation": "Sebuah teori $\\mathbf{T}$ konsisten bila tidak ada formula $\\varphi$ sehingga $\\mathbf{T} \\vdash \\varphi$ dan $\\mathbf{T} \\vdash \\lnot \\varphi$.\nKarena dari kontradiksi apa saja bisa diturunkan, teori yang tak konsisten itu remeh: setiap kalimat terbukti di dalamnya. Dalam satu bahasa hanya ada satu teori tak konsisten, yaitu himpunan semua kalimat.\nKonsistensi adalah syarat yang lemah: ia hanya melarang membuktikan sebuah kalimat beserta ingkarannya. Teori yang konsisten-$\\omega$ pasti konsisten, tetapi tidak sebaliknya. Teorema bagian ini cukup memakai konsistensi biasa, berkat hasil bagian Perluasan Konsisten $\\mathbf{Q}$.",
+        "formula": "\\mathbf{T} \\text{ konsisten} \\iff \\text{tidak ada } \\varphi \\text{ dengan } \\mathbf{T} \\vdash \\varphi \\text{ dan } \\mathbf{T} \\vdash \\lnot \\varphi",
+        "formulaCaption": "Konsisten: tak ada kalimat yang terbukti sekaligus tersangkal."
+      },
+      {
+        "id": "sec-complete",
+        "badge": "Definisi · Lengkap",
+        "title": "Rak Tunggu yang Kosong",
+        "analogy": "Di sudut laboratorium ada rak besi tempat contoh pelat yang belum diputuskan. Pekerja menyebutnya rak tunggu. Bu Ratna tidak suka rak itu penuh. Di setiap purwarupa, Iis membuat versi kecilnya: laci tempat kalimat yang belum dijawab. “Mesin yang lengkap,” kata Iis, “adalah mesin yang laci tunggunya akhirnya selalu kosong. Setiap kalimat, cepat atau lambat, menyalakan salah satu lampu.”",
+        "explanation": "Sebuah teori $\\mathbf{T}$ lengkap bila untuk setiap kalimat $\\varphi$ dalam bahasanya, $\\mathbf{T} \\vdash \\varphi$ atau $\\mathbf{T} \\vdash \\lnot \\varphi$.\nPerhatikan dua hal.\n1. Yang dituntut hanya kalimat, yaitu formula tanpa variabel bebas. Formula seperti $x = 0$ tidak harus terbukti atau tersangkal.\n2. “Lengkap” di sini adalah sifat sebuah teori, yang juga disebut kelengkapan ingkaran. Ia berbeda dari teorema kelengkapan logika orde pertama, yang berkata bahwa sistem derivasi kita menurunkan setiap konsekuensi semantik. Teorema kelengkapan berlaku untuk setiap teori; kelengkapan ingkaran justru jarang dimiliki teori yang menarik.\nContoh teori lengkap: teori sebuah struktur, $\\mathrm{Th}(\\mathfrak{M}) = \\{\\varphi \\mid \\mathfrak{M} \\vDash \\varphi\\}$, karena untuk setiap kalimat, $\\varphi$ atau $\\lnot \\varphi$ benar di $\\mathfrak{M}$.",
+        "formula": "\\mathbf{T} \\text{ lengkap} \\iff \\text{untuk setiap kalimat } \\varphi:\\; \\mathbf{T} \\vdash \\varphi \\text{ atau } \\mathbf{T} \\vdash \\lnot \\varphi",
+        "formulaCaption": "Lengkap: setiap kalimat diputuskan oleh teori, ke salah satu arah.",
+        "image": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/section-segitiga.webp",
+        "imageCaption": "Tiga purwarupa mesin di meja laboratorium mutu, masing-masing sebuah kotak baja berlampu dua di dada dan laci kecil di bawahnya: laci mesin pertama penuh pita baja yang menunggu, mesin kedua menyalakan kedua lampunya sekaligus, dan mesin ketiga memantulkan lorong cermin di kacanya tanpa pelat aturan di punggungnya."
+      },
+      {
+        "id": "sec-axiomatizable",
+        "badge": "Definisi · Teraksiomakan",
+        "title": "Aturan yang Bisa Diperiksa Si Canai",
+        "analogy": "Syarat ketiga paling Iis sukai. Di laboratorium, standar mutu tidak boleh berupa perasaan kepala laboratorium. Ia harus tertulis, dan siapa pun, bahkan mesin, harus bisa memeriksa apakah sebuah aturan memang ada di buku standar. Iis menuntut hal yang sama dari Juru Putus Bilangan: diberi selembar pita, Si Canai harus bisa memastikan apakah pita itu salah satu pasal mesin atau bukan, dalam waktu hingga, tanpa menebak.",
+        "explanation": "Sebuah teori $\\mathbf{T}$ teraksiomakan (secara terhitung) bila ia punya himpunan aksioma $\\Gamma$ yang terhitung. Bahwa $\\Gamma$ adalah himpunan aksioma untuk $\\mathbf{T}$ berarti\n$\\mathbf{T} = \\{\\varphi \\mid \\Gamma \\vdash \\varphi\\}$.\nBahwa $\\Gamma$ terhitung berarti ada prosedur yang, diberi sebuah kalimat, selalu berhenti dan menjawab dengan benar apakah kalimat itu anggota $\\Gamma$.\nMenurut naskah, setiap aksiomatisasi “wajar” untuk bilangan asli punya sifat ini. Khususnya, setiap teori dengan himpunan aksioma hingga teraksiomakan: $\\mathbf{Q}$ salah satunya. $\\mathbf{PA}$ juga, walau aksiomanya tak hingga, karena memeriksa apakah sebuah kalimat contoh skema induksi itu mekanis.\nPerhatikan: setiap teori teraksiomakan oleh dirinya sendiri ($\\mathbf{T} = \\{\\varphi \\mid \\mathbf{T} \\vdash \\varphi\\}$). Yang dituntut adalah ada himpunan aksioma yang terhitung, bukan sembarang himpunan aksioma.",
+        "formula": "\\mathbf{T} = \\{\\varphi \\mid \\Gamma \\vdash \\varphi\\}, \\qquad \\Gamma \\text{ terhitung}",
+        "formulaCaption": "Teraksiomakan: teori adalah semua akibat dari aksioma yang keanggotaannya bisa diperiksa."
+      },
+      {
+        "id": "sec-lemma-ce",
+        "badge": "Lema · Tercacah Terhitung",
+        "title": "Si Canai Mencetak Semua Teorema",
+        "analogy": "Malam pertama, Iis membiarkan Si Canai bekerja sendiri. Robot itu mengambil pita bernomor nol, memeriksa apakah pita itu derivasi sah dari pasal-pasal mesin, lalu pita nomor satu, nomor dua, dan seterusnya. Setiap kali menemukan derivasi yang sah, ia mengetuk kesimpulannya ke gulungan pita panjang. Pagi harinya gulungan itu sudah setebal lengan. “Setiap teorema akan muncul di gulungan ini,” kata Iis, “entah kapan. Yang tidak ada di gulungan, aku tak pernah bisa yakin tidak akan muncul besok.”",
+        "explanation": "Lema (dari bagian Teori Teraksiomakan). Bila $\\mathbf{T}$ teraksiomakan, maka $\\mathbf{T}$ tercacah terhitung.\nBukti. Misalkan $\\Gamma$ himpunan aksioma terhitung untuk $\\mathbf{T}$. Untuk menentukan apakah $\\varphi \\in \\mathbf{T}$, cari derivasi $\\varphi$ dari aksioma.\nDengan sedikit berbeda: $\\varphi \\in \\mathbf{T}$ jika dan hanya jika ada daftar hingga aksioma $\\psi_1, \\dots, \\psi_k$ di $\\Gamma$ dan sebuah derivasi $(\\psi_1 \\land \\dots \\land \\psi_k) \\to \\varphi$ dalam logika orde pertama. Himpunan yang definisinya berbentuk “ada … sehingga …” selalu tercacah terhitung, asalkan bagian “…” yang kedua terhitung. Di sini bagian itu terhitung karena memeriksa sebuah derivasi dan memeriksa keanggotaan $\\Gamma$ keduanya mekanis.",
+        "formula": "\\varphi \\in \\mathbf{T} \\iff \\exists \\psi_1, \\dots, \\psi_k \\in \\Gamma\\;\\big(\\vdash (\\psi_1 \\land \\dots \\land \\psi_k) \\to \\varphi\\big)",
+        "formulaCaption": "Satu “ada” di depan pemeriksaan yang mekanis: tercacah terhitung."
+      },
+      {
+        "id": "sec-lemma-decidable",
+        "badge": "Lema · Terputuskan",
+        "title": "Dua Si Canai, Dua Arah",
+        "analogy": "Iis lalu merakit Si Canai kedua dari sisa pelat yang sama. Untuk setiap kalimat yang masuk, ia mengutus keduanya serentak: satu memburu derivasi kalimat itu, satu memburu derivasi ingkarannya. “Kalau mesinku lengkap,” katanya kepada Bu Ratna, “salah satu dari mereka pasti pulang membawa hasil. Kalau mesinku konsisten, yang pulang pasti membawa jawaban yang benar. Jadi mesinku selalu menjawab.” Bu Ratna mengangguk. “Lengkap dan aturannya bisa diperiksa: itu sudah cukup untuk selalu menjawab.”",
+        "explanation": "Lema (dari bagian sebelumnya). Bila $\\mathbf{T}$ lengkap dan teraksiomakan, maka $\\mathbf{T}$ terputuskan.\nBukti. Misalkan $\\mathbf{T}$ lengkap dan $\\Gamma$ himpunan aksioma terhitung untuknya.\n1. Bila $\\mathbf{T}$ tak konsisten, $\\mathbf{T}$ jelas terhitung: algoritmanya “jawab saja ya”, karena setiap kalimat ada di dalamnya.\n2. Jadi kita boleh menganggap $\\mathbf{T}$ juga konsisten. Untuk memutuskan apakah kalimat $\\varphi$ ada di $\\mathbf{T}$, cari serentak derivasi $\\varphi$ dari $\\Gamma$ dan derivasi $\\lnot \\varphi$ dari $\\Gamma$. Karena $\\mathbf{T}$ lengkap, salah satunya pasti ditemukan. Karena $\\mathbf{T}$ konsisten, bila yang ditemukan derivasi $\\lnot \\varphi$, maka tidak ada derivasi $\\varphi$, sehingga jawaban “tidak” benar.\nPerhatikan bahwa bukti ini memecah kasus “konsisten atau tidak”, tetapi tidak perlu tahu kasus mana yang berlaku untuk menyimpulkan bahwa algoritmanya ada.",
+        "formula": "\\text{cari } n = 0, 1, 2, \\dots: \\quad n \\text{ derivasi } \\varphi \\Rightarrow \\text{ya}, \\qquad n \\text{ derivasi } \\lnot \\varphi \\Rightarrow \\text{tidak}",
+        "formulaCaption": "Pencarian serentak: kelengkapan menjamin berhenti, konsistensi menjamin benar."
+      },
+      {
+        "id": "sec-lemma-complement",
+        "badge": "Lema · Bukti Kedua",
+        "title": "Komplemen yang Juga Tercacah",
+        "analogy": "Bu Ratna menunjukkan cara lain melihatnya. “Gulungan pita Si Canai mencetak semua kalimat yang terbukti. Kalau mesinmu lengkap dan konsisten, sebuah kalimat tidak terbukti tepat bila ingkarannya terbukti. Jadi gulungan yang sama juga mencetak, secara tak langsung, semua kalimat yang tidak terbukti: tinggal lihat ingkarannya.” Iis menggambar dua gulungan di papan tulis, satu untuk ya dan satu untuk tidak, yang tumbuh bersama.",
+        "explanation": "Naskah memberi bukti kedua. Kita sudah tahu bahwa $\\mathbf{T}$ tercacah terhitung. Menurut teorema yang dibuktikan sebelumnya (bab Teori Komputabilitas), sebuah himpunan terhitung jika dan hanya jika ia dan komplemennya sama-sama tercacah terhitung. Jadi cukup ditunjukkan bahwa komplemen $\\bar{\\mathbf{T}}$ (himpunan kalimat yang bukan anggota $\\mathbf{T}$) tercacah terhitung.\nUntuk $\\mathbf{T}$ yang lengkap dan konsisten: sebuah kalimat $\\varphi$ ada di $\\bar{\\mathbf{T}}$ jika dan hanya jika $\\lnot \\varphi$ ada di $\\mathbf{T}$.\nArah kiri ke kanan memakai kelengkapan; arah kanan ke kiri memakai konsistensi. Maka fungsi $\\ulcorner \\varphi \\urcorner \\mapsto \\ulcorner \\lnot \\varphi \\urcorner$, yang jelas terhitung, mereduksi $\\bar{\\mathbf{T}}$ ke $\\mathbf{T}$: $\\bar{\\mathbf{T}} \\le_m \\mathbf{T}$. Himpunan yang tereduksi ke himpunan tercacah terhitung juga tercacah terhitung.",
+        "formula": "\\varphi \\in \\bar{\\mathbf{T}} \\iff \\lnot \\varphi \\in \\mathbf{T}, \\qquad \\bar{\\mathbf{T}} \\le_m \\mathbf{T}",
+        "formulaCaption": "Untuk teori lengkap dan konsisten, ketakterbuktian adalah keterbuktian ingkaran."
+      },
+      {
+        "id": "sec-recall-universal",
+        "badge": "Ingatan · Diagonal",
+        "title": "Buku Resep yang Selalu Kebobolan",
+        "analogy": "Aki Juhri, kakek Iis, punya buku resep emping yang katanya memuat semua cara membumbui emping di Banten. Iis pernah menggodanya. “Aki, aku bisa bikin resep yang pasti tidak ada di buku itu. Untuk resep nomor satu, aku ambil bumbu pertamanya dan kubalik: kalau resep itu pakai cabai, aku tidak; kalau tidak, aku pakai. Untuk resep nomor dua, aku balik bumbu keduanya. Dan seterusnya. Resepku beda dari setiap resep di buku itu, paling tidak di satu bumbu.” Aki Juhri tertawa dan menutup bukunya.",
+        "explanation": "Dari bagian Perluasan Konsisten $\\mathbf{Q}$. Lema. Tidak ada relasi terhitung universal: tidak ada relasi terhitung dua tempat $R(x, y)$ yang bersifat begini: untuk setiap relasi terhitung satu tempat $S(y)$, ada $k$ sehingga untuk setiap $y$, $S(y)$ benar jika dan hanya jika $R(k, y)$ benar.\nBukti. Andaikan $R(x, y)$ relasi terhitung universal. Misalkan $S(y)$ relasi $\\lnot R(y, y)$. Karena $S$ terhitung, untuk suatu $k$, $S(y)$ setara dengan $R(k, y)$. Tetapi maka $S(k)$ setara dengan $R(k, k)$ sekaligus dengan $\\lnot R(k, k)$, sebuah kontradiksi.\nIni argumen diagonal yang sama dengan yang kamu jumpai pada masalah penghentian dan bukti Cantor.",
+        "formula": "S(y) :\\Longleftrightarrow \\lnot R(y, y) \\quad\\Longrightarrow\\quad S(k) \\iff R(k, k) \\iff \\lnot S(k)",
+        "formulaCaption": "Diagonal: relasi yang berbeda dari baris ke-k tepat di kolom ke-k."
+      },
+      {
+        "id": "sec-recall-cqn",
+        "badge": "Ingatan · Perluasan Konsisten",
+        "title": "Mesin Jujur yang Tak Bisa Selalu Menjawab",
+        "analogy": "Minggu lalu Bu Ratna sudah membuktikan sesuatu di papan tulis yang belum dihapus: mesin yang memuat delapan pasal dan tak pernah menyalakan dua lampu sekaligus tidak mungkin selalu menjawab “apakah kalimat ini terbukti?” dalam waktu hingga. “Kalau bisa,” katanya, “mesin itu jadi buku resep yang memuat semua resep. Dan buku resep seperti itu selalu kebobolan.”",
+        "explanation": "Teorema (dari bagian Perluasan Konsisten $\\mathbf{Q}$). Bila $\\mathbf{T}$ teori konsisten yang memuat $\\mathbf{Q}$, maka $\\mathbf{T}$ tidak terputuskan.\nRingkasan bukti. Andaikan $\\mathbf{T}$ perluasan $\\mathbf{Q}$ yang konsisten dan terputuskan. Definisikan $R(x, y)$: “$x$ menyandikan formula $\\varphi(u)$, dan $\\mathbf{T} \\vdash \\varphi(\\overline{y})$”. Karena $\\mathbf{T}$ terputuskan, $R$ terhitung.\nBila $S(y)$ relasi terhitung, ia terwakili dalam $\\mathbf{Q}$, dan karena itu dalam $\\mathbf{T}$, oleh formula $\\varphi_S(u)$. Untuk setiap $n$:\nbila $S(n)$, maka $\\mathbf{T} \\vdash \\varphi_S(\\overline{n})$, jadi $R(\\ulcorner \\varphi_S(u) \\urcorner, n)$;\nbila bukan $S(n)$, maka $\\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})$, jadi (karena $\\mathbf{T}$ konsisten) $\\mathbf{T} \\nvdash \\varphi_S(\\overline{n})$, jadi bukan $R(\\ulcorner \\varphi_S(u) \\urcorner, n)$.\nJadi $R$ universal, bertentangan dengan lema. Akibatnya: aritmetika sejati $\\mathbf{TA}$ takterputuskan.",
+        "formula": "S(y) \\iff R(\\ulcorner \\varphi_S(u) \\urcorner, y) \\quad \\text{untuk setiap relasi terhitung } S",
+        "formulaCaption": "Perluasan konsisten Q yang terputuskan akan menjadi relasi terhitung universal."
+      },
+      {
+        "id": "sec-thm",
+        "badge": "Teorema · Ketaklengkapan Pertama",
+        "title": "Tiga Kaki yang Tak Bisa Berdiri Bersama",
+        "analogy": "Iis menatap dua papan tulis yang berdampingan: di kiri, lema tentang dua Si Canai yang berburu serentak; di kanan, bukti Bu Ratna tentang mesin jujur yang tak bisa selalu menjawab. Ia menarik garis dari keduanya ke tengah, lalu berhenti. “Bu,” katanya pelan, “kalau Juru Putus Bilanganku jadi, dia lengkap dan aturannya bisa diperiksa, jadi menurut papan kiri dia selalu menjawab. Tapi dia juga jujur dan memuat delapan pasal, jadi menurut papan kanan dia tidak bisa selalu menjawab.” Bu Ratna meletakkan kapurnya. “Jadi?” “Jadi mesinku tidak bisa ada.”",
+        "explanation": "Teorema. Tidak ada perluasan $\\mathbf{Q}$ yang lengkap, konsisten, dan teraksiomakan.\nBukti (naskah). Kita sudah tahu bahwa tidak ada perluasan $\\mathbf{Q}$ yang konsisten dan terputuskan. Tetapi bila $\\mathbf{T}$ lengkap dan teraksiomakan, maka $\\mathbf{T}$ terputuskan.\nItulah seluruh buktinya. Semua kerja berat sudah dilakukan di tempat lain: aritmetisasi sintaks, keterwakilan setiap relasi terhitung dalam $\\mathbf{Q}$, argumen diagonal, dan pencarian serentak. Teorema ini hanya mempertemukan dua jalur itu di satu titik.",
+        "formula": "\\text{tidak ada } \\mathbf{T} \\supseteq \\mathbf{Q} \\text{ yang lengkap, konsisten, dan teraksiomakan}",
+        "formulaCaption": "Bentuk modern teorema ketaklengkapan pertama Gödel."
+      },
+      {
+        "id": "sec-proof",
+        "badge": "Bukti · Terurai",
+        "title": "Lima Langkah di Papan Tulis",
+        "analogy": "Malam itu, di rumah Aki Juhri yang berbau melinjo sangrai, Iis menulis ulang bukti di buku catatannya dengan lebih pelan, satu langkah per baris, supaya besok bisa ia jelaskan kepada juri pameran yang belum tentu pernah mendengar nama Gödel. Aki Juhri membaca dari balik bahunya, mengangguk-angguk, lalu bertanya hal yang paling sederhana: “Jadi, yang salah yang mana?” Iis menjawab: “Andaiannya, Ki. Bahwa mesin itu ada.”",
+        "explanation": "Bukti yang sama, diurai.\n1. Andaikan $\\mathbf{T}$ teori dengan $\\mathbf{Q} \\subseteq \\mathbf{T}$ yang lengkap, konsisten, dan teraksiomakan.\n2. Karena $\\mathbf{T}$ teraksiomakan, $\\mathbf{T}$ tercacah terhitung (lema teori teraksiomakan).\n3. Karena $\\mathbf{T}$ lengkap dan teraksiomakan, $\\mathbf{T}$ terputuskan (lema pencarian serentak). Di sini konsistensi $\\mathbf{T}$ juga memastikan jawaban “tidak” benar.\n4. Karena $\\mathbf{T}$ konsisten dan memuat $\\mathbf{Q}$, $\\mathbf{T}$ tidak terputuskan (teorema perluasan konsisten $\\mathbf{Q}$).\n5. Langkah 3 dan 4 bertentangan. Jadi andaian di langkah 1 salah: teori seperti itu tidak ada.\nPerhatikan peran setiap sifat: lengkap dan teraksiomakan dipakai di langkah 3; konsisten dan memuat $\\mathbf{Q}$ dipakai di langkah 4. Keempatnya terpakai, dan karena itu, seperti akan kita lihat, tak satu pun bisa dibuang.",
+        "formula": "\\underbrace{\\text{lengkap} + \\text{teraksiomakan}}_{\\Rightarrow\\ \\text{terputuskan}} \\qquad \\underbrace{\\text{konsisten} + \\mathbf{Q} \\subseteq \\mathbf{T}}_{\\Rightarrow\\ \\text{takterputuskan}}",
+        "formulaCaption": "Empat syarat, dua pasangan, dua kesimpulan yang bertentangan."
+      },
+      {
+        "id": "sec-contrapositive",
+        "badge": "Bentuk Lain · Ketaklengkapan",
+        "title": "Rak Tunggu yang Tak Pernah Kosong",
+        "analogy": "Iis membalik cara berpikirnya. Kalau mesin yang punya ketiga sifat tak mungkin ada, maka setiap mesin yang jujur, memuat delapan pasal, dan aturannya bisa diperiksa pasti gagal di sifat yang tersisa: ia tidak lengkap. Laci tunggunya tak akan pernah kosong. Akan selalu ada kalimat yang tak menyalakan lampu hijau dan tak pula lampu soga, berapa lama pun kedua Si Canai berburu.",
+        "explanation": "Teorema yang sama, dibaca sebagai pernyataan tentang ketaklengkapan:\nBila $\\mathbf{T}$ konsisten, teraksiomakan, dan memuat $\\mathbf{Q}$, maka $\\mathbf{T}$ taklengkap: ada kalimat $\\varphi$ sehingga $\\mathbf{T} \\nvdash \\varphi$ dan $\\mathbf{T} \\nvdash \\lnot \\varphi$.\nKalimat seperti itu disebut tak terputuskan oleh $\\mathbf{T}$, atau independen dari $\\mathbf{T}$. Kata “takterputuskan” di sini dipakai untuk sebuah kalimat relatif terhadap teori, berbeda dari teori yang takterputuskan.\nInilah yang biasanya disebut teorema ketaklengkapan pertama: setiap teori yang cukup kuat untuk memuat aritmetika dasar, yang konsisten, dan yang aksiomanya bisa diperiksa mesin, menyisakan pertanyaan aritmetika yang tak dijawabnya.",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{T},\\; \\mathbf{T} \\text{ konsisten, teraksiomakan} \\;\\Longrightarrow\\; \\exists \\varphi\\;(\\mathbf{T} \\nvdash \\varphi \\text{ dan } \\mathbf{T} \\nvdash \\lnot \\varphi)",
+        "formulaCaption": "Kontraposisi: setiap perluasan Q yang wajar menyisakan kalimat independen."
+      },
+      {
+        "id": "sec-two-of-three",
+        "badge": "Penjelasan · Dua dari Tiga",
+        "title": "Tipis, Utuh, Cepat",
+        "analogy": "Aki Juhri tidak pernah belajar logika, tetapi setiap pagi ia memukul biji melinjo yang masih panas di atas batu ceper. Iis pernah memintanya membuat emping yang tipis, utuh, dan cepat sekaligus. Aki tertawa. “Pilih dua, Neng. Tipis dan utuh bisa, tapi palunya harus pelan. Tipis dan cepat bisa, tapi banyak yang retak. Utuh dan cepat bisa, tapi empingnya tebal.” Iis mencatatnya di buku, lalu menulis di bawahnya: lengkap, konsisten, teraksiomakan.",
+        "explanation": "Naskah menutup bagian ini dengan pengamatan: teorema berkata kita tak bisa memiliki semuanya, yaitu kelengkapan, konsistensi, dan keteraksiomaan. Tetapi bila salah satu dilepas, dua lainnya bisa didapat.\n1. $\\mathbf{Q}$ konsisten dan teraksiomakan secara terhitung, tetapi tidak lengkap.\n2. Teori tak konsisten lengkap dan teraksiomakan secara terhitung (misalnya oleh $\\{0 \\neq 0\\}$), tetapi tidak konsisten.\n3. Himpunan kalimat aritmetika yang benar lengkap dan konsisten, tetapi tidak teraksiomakan secara terhitung.\nKetiga contoh itu semuanya memuat $\\mathbf{Q}$. Jadi teorema ini “ketat”: tak ada satu pun dari tiga syarat yang bisa dihapus tanpa membuat pernyataannya salah.",
+        "formula": "\\begin{array}{lccc} & \\text{lengkap} & \\text{konsisten} & \\text{teraksiomakan} \\\\ \\mathbf{Q} & \\times & \\checkmark & \\checkmark \\\\ \\{0 \\neq 0\\} & \\checkmark & \\times & \\checkmark \\\\ \\mathbf{TA} & \\checkmark & \\checkmark & \\times \\end{array}",
+        "formulaCaption": "Tiga perluasan Q, masing-masing melepas tepat satu sifat.",
+        "image": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/section-emping.webp",
+        "imageCaption": "Pagi di dapur emping di pinggir Cilegon: tangan seorang kakek memukul biji melinjo panas dengan palu besi di atas batu ceper, emping-emping tipis berbentuk bundar dijemur di nyiru bambu, dan seorang cucu perempuan mencatat di buku kecil di sampingnya."
+      },
+      {
+        "id": "sec-ex-q",
+        "badge": "Contoh 1 · Q",
+        "title": "Canai Delapan: Jujur, Teruji, Bisu",
+        "analogy": "Purwarupa pertama Iis hanya memakai Kitab Delapan Pasal. Namanya Canai Delapan. Ia tak pernah menyalakan dua lampu sekaligus, dan Si Canai bisa memeriksa setiap pasalnya dalam sekejap: cuma delapan. Untuk “dua tambah dua sama dengan empat”, lampu hijau menyala dalam semenit. Untuk “nol tidak sama dengan satu”, juga. Tetapi ada kalimat yang dimasukkan Bu Ratna, “untuk setiap $x$ dan $y$, $x$ tambah $y$ sama dengan $y$ tambah $x$”, dan laci tunggu Canai Delapan tak pernah melepaskannya.",
+        "explanation": "$\\mathbf{Q}$ konsisten: semua aksiomanya benar di model standar $\\mathfrak{N}$, dan apa pun yang diturunkan dari kalimat-kalimat yang benar juga benar, jadi $\\mathbf{Q}$ tak pernah membuktikan $\\varphi$ dan $\\lnot \\varphi$ sekaligus.\n$\\mathbf{Q}$ teraksiomakan: aksiomanya hanya delapan, dan himpunan hingga selalu terhitung.\nMaka menurut teorema, $\\mathbf{Q}$ tidak lengkap. Contoh kalimat yang tak diputuskan $\\mathbf{Q}$: $\\forall x\\,\\forall y\\,(x + y = y + x)$. Kalimat itu benar di $\\mathfrak{N}$, jadi $\\mathbf{Q}$ tidak menyangkalnya; dan ada model $\\mathbf{Q}$ yang tidak standar tempat penjumlahan tidak komutatif, jadi $\\mathbf{Q}$ juga tidak membuktikannya. Contoh ini pengayaan: teorema kita sendiri tidak menunjuk kalimat mana pun.",
+        "formula": "\\mathbf{Q} \\nvdash \\forall x\\,\\forall y\\,(x + y = y + x), \\qquad \\mathbf{Q} \\nvdash \\lnot \\forall x\\,\\forall y\\,(x + y = y + x)",
+        "formulaCaption": "Q menyisakan pertanyaan, bahkan tentang komutativitas penjumlahan."
+      },
+      {
+        "id": "sec-ex-trivial",
+        "badge": "Contoh 2 · Teori Tak Konsisten",
+        "title": "Canai Kilat: Selalu Menjawab, Selalu Ya",
+        "analogy": "Purwarupa kedua lahir dari kekesalan. Iis menempelkan Kitab Delapan Pasal, lalu menambahkan satu pelat aturan baru, cuma satu baris: “nol tidak sama dengan nol”. Namanya Canai Kilat. Begitu dinyalakan, ia menjawab setiap kalimat dalam sekejap, laci tunggunya selalu kosong, dan Si Canai memeriksa aturannya dalam satu ketukan. Tetapi untuk setiap kalimat, lampu hijau dan lampu soga menyala bersama. Ujang, sepupu kecil Iis, bertepuk tangan. “Pintar! Dia tahu semuanya!” Iis menutup mukanya.",
+        "explanation": "Teori yang diaksiomakan oleh $\\Gamma = \\{0 \\neq 0\\}$ adalah teori tak konsisten. Dari aksioma identitas diperoleh $\\vdash 0 = 0$, dan bersama aksioma $0 \\neq 0$, yaitu $\\lnot (0 = 0)$, kita mendapat kontradiksi; dari kontradiksi setiap kalimat terturunkan.\nTeori ini lengkap: setiap $\\varphi$ terbukti, jadi tentu $\\varphi$ atau $\\lnot \\varphi$ terbukti.\nTeori ini teraksiomakan: himpunan aksiomanya hanya satu kalimat.\nTeori ini memuat $\\mathbf{Q}$: ia memuat segalanya.\nTetapi teori ini tidak konsisten. Contoh ini menunjukkan bahwa syarat “konsisten” dalam teorema tidak bisa dibuang. Menambahkan delapan aksioma $\\mathbf{Q}$ ke $\\Gamma$, seperti yang dilakukan Iis, tidak mengubah apa-apa: teorinya tetap himpunan semua kalimat.",
+        "formula": "\\{0 \\neq 0\\} \\vdash \\varphi \\quad \\text{untuk setiap kalimat } \\varphi",
+        "formulaCaption": "Satu aksioma yang bertentangan dengan logika cukup untuk membuktikan segalanya."
+      },
+      {
+        "id": "sec-ex-ta",
+        "badge": "Contoh 3 · Aritmetika Sejati",
+        "title": "Canai Kaca: Tahu Semua, Tak Bisa Diperiksa",
+        "analogy": "Purwarupa ketiga paling indah, dan paling mustahil dibangun sungguhan. Iis membayangkan mesin yang menyalin Lorong Cermin di gudang koil: konon lorong itu memantulkan setiap kalimat yang benar tentang bilangan, dan tak pernah memantulkan yang salah. Ia menamainya Canai Kaca. Mesin itu tak pernah menggantung dan tak pernah bertentangan. Tetapi ketika Si Canai diminta memeriksa sebuah pita, “apakah ini salah satu aturan Canai Kaca?”, robot itu berputar di tempat. Aturan Canai Kaca adalah semua kebenaran, dan tak ada daftar yang bisa diperiksa.",
+        "explanation": "Aritmetika sejati adalah $\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}$, himpunan kalimat dalam bahasa aritmetika yang benar di model standar.\n$\\mathbf{TA}$ sebuah teori: bila $\\mathbf{TA} \\vdash \\varphi$, menurut kesehatan $\\mathfrak{N} \\vDash \\varphi$, jadi $\\varphi \\in \\mathbf{TA}$.\n$\\mathbf{TA}$ lengkap: untuk setiap kalimat $\\varphi$, $\\mathfrak{N} \\vDash \\varphi$ atau $\\mathfrak{N} \\vDash \\lnot \\varphi$.\n$\\mathbf{TA}$ konsisten: ia punya model, yaitu $\\mathfrak{N}$.\n$\\mathbf{TA}$ memuat $\\mathbf{Q}$: semua aksioma $\\mathbf{Q}$ benar di $\\mathfrak{N}$.\nMaka menurut teorema, $\\mathbf{TA}$ tidak teraksiomakan secara terhitung: tak ada himpunan aksioma terhitung $\\Gamma$ dengan $\\mathbf{TA} = \\{\\varphi \\mid \\Gamma \\vdash \\varphi\\}$. Ini sejalan dengan akibat di bagian Perluasan Konsisten: $\\mathbf{TA}$ takterputuskan. Satu-satunya “aksiomatisasi” yang selalu tersedia adalah $\\mathbf{TA}$ sendiri, dan keanggotaannya justru tak bisa diperiksa.",
+        "formula": "\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}: \\quad \\text{lengkap, konsisten, } \\mathbf{Q} \\subseteq \\mathbf{TA}, \\text{ tidak teraksiomakan}",
+        "formulaCaption": "Kebenaran aritmetika: lengkap dan konsisten, tetapi tak bisa dituliskan sebagai aturan yang bisa diperiksa.",
+        "image": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/section-koil.webp",
+        "imageCaption": "Lorong Cermin di gudang koil: dua deret gulungan baja canai dingin saling memantulkan menjadi ngarai cermin yang memuat dirinya berulang-ulang, dan di ujungnya sebuah kotak mesin berkaca memantulkan seluruh lorong, sementara robot pemeriksa kecil berputar bingung di depannya."
+      },
+      {
+        "id": "sec-why-axiomatizable",
+        "badge": "Penjelasan · Syarat Ketiga",
+        "title": "Mengapa Aturan Harus Bisa Diperiksa",
+        "analogy": "Iis bertanya kepada Bu Ratna, setengah protes: “Bu, Canai Kaca kan tidak salah apa-apa. Dia jujur, dia menjawab semua. Kenapa harus aturannya bisa diperiksa?” Bu Ratna menjawab dengan pertanyaan. “Kalau kau tak bisa memeriksa aturannya, bagaimana kau tahu sebuah jawabannya benar-benar keluar dari aturan, bukan dari langit? Laboratorium ini dipercaya bukan karena hasilnya benar, tapi karena siapa pun bisa memeriksa bagaimana hasil itu keluar.”",
+        "explanation": "Syarat “teraksiomakan” adalah cara tepat mengatakan bahwa bukti di dalam teori bisa diperiksa secara mekanis. Bila $\\Gamma$ terhitung, relasi “$x$ menyandikan derivasi dari $\\Gamma$ yang kesimpulannya $y$” juga terhitung. Bila $\\Gamma$ tidak terhitung, kita mungkin tak bisa mengenali sebuah bukti ketika melihatnya.\nTanpa syarat ini, teorema menjadi salah, seperti ditunjukkan $\\mathbf{TA}$. Dengan kata lain, ketaklengkapan bukan soal kurangnya kebenaran yang tersedia, tetapi soal menangkap kebenaran itu dengan aturan yang bisa diperiksa.\nInilah yang membuat teorema ini menyentuh program Hilbert: harapan untuk mendasarkan matematika pada sistem aksioma yang bisa diperiksa mesin, yang lengkap, dan yang konsisten. Teorema ini menunjukkan bahwa untuk aritmetika, ketiga harapan itu tak bisa dipenuhi bersama.",
+        "formula": "\\Gamma \\text{ terhitung} \\;\\Longrightarrow\\; \\{(x, y) \\mid x \\text{ menyandikan derivasi dari } \\Gamma \\text{ dengan kesimpulan } y\\} \\text{ terhitung}",
+        "formulaCaption": "Aksioma yang bisa diperiksa membuat bukti bisa diperiksa."
+      },
+      {
+        "id": "sec-why-q",
+        "badge": "Penjelasan · Syarat Keempat",
+        "title": "Mengapa Delapan Pasal Harus Ikut",
+        "analogy": "Ujang, yang sudah bosan dengan Canai Kilat, membangun mesinnya sendiri dari kardus. “Mesinku cuma tahu warna,” katanya. “Merah itu bukan biru. Biru itu bukan hijau. Dia jawab semua, tidak pernah bertentangan, aturannya tiga baris.” Bu Ratna tersenyum. “Mesinmu memang bisa punya ketiganya, Jang. Karena dia tidak bicara tentang bilangan.”",
+        "explanation": "Syarat $\\mathbf{Q} \\subseteq \\mathbf{T}$ tidak boleh dilupakan. Ada banyak teori yang lengkap, konsisten, dan teraksiomakan, asal tidak memuat cukup aritmetika. Contoh dari Tahap Teori Model: teori urutan linear padat tanpa titik ujung. Aksiomanya hingga, dan teorinya lengkap karena semua model terbilangnya isomorfik. Menurut lema pencarian serentak, teori itu terputuskan.\nSyarat $\\mathbf{Q}$ dipakai di langkah 4 bukti: lewat $\\mathbf{Q}$, setiap relasi terhitung $S$ terwakili oleh suatu formula $\\varphi_S(u)$ di dalam $\\mathbf{T}$. Tanpa keterwakilan ini, argumen relasi universal tidak berjalan.\nBagian-bagian berikutnya bab ini memperluas jangkauan syarat itu: cukup bila $\\mathbf{T}$ konsisten dengan $\\mathbf{Q}$, atau bila $\\mathbf{Q}$ bisa ditafsirkan di dalam $\\mathbf{T}$, misalnya di teori himpunan.",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{T} \\;\\Longrightarrow\\; \\text{setiap relasi terhitung } S \\text{ terwakili di } \\mathbf{T} \\text{ oleh } \\varphi_S(u)",
+        "formulaCaption": "Aritmetika dasar adalah pintu masuk keterhitungan ke dalam teori."
+      },
+      {
+        "id": "sec-trap-patch",
+        "badge": "Jebakan · Menambal Lubang",
+        "title": "Pasal Kesembilan, Pasal Kesepuluh",
+        "analogy": "Iis belum menyerah. Ia mengambil kalimat yang tertinggal di laci tunggu Canai Delapan, memutuskan sendiri bahwa kalimat itu benar, dan menempelkannya sebagai pasal kesembilan. Laci itu kosong sebentar. Lalu kalimat baru datang. Ia menempelkan pasal kesepuluh. Kalimat baru lagi. Pada pasal kedua puluh, Bu Ratna menepuk bahunya. “Neng, mesinmu masih jujur, masih memuat delapan pasal, aturannya masih bisa diperiksa. Teorema itu berlaku lagi untuk mesin yang baru.”",
+        "explanation": "Misalkan $\\mathbf{T}$ konsisten, teraksiomakan oleh $\\Gamma$, dan memuat $\\mathbf{Q}$, dan $\\varphi$ kalimat dengan $\\mathbf{T} \\nvdash \\varphi$ dan $\\mathbf{T} \\nvdash \\lnot \\varphi$. Tambahkan $\\varphi$ sebagai aksioma: $\\mathbf{T}' = \\{\\psi \\mid \\Gamma \\cup \\{\\varphi\\} \\vdash \\psi\\}$.\n$\\mathbf{T}'$ konsisten: bila tidak, $\\Gamma \\cup \\{\\varphi\\}$ menurunkan kontradiksi, sehingga $\\Gamma \\vdash \\lnot \\varphi$, bertentangan dengan $\\mathbf{T} \\nvdash \\lnot \\varphi$.\n$\\mathbf{T}'$ teraksiomakan: $\\Gamma \\cup \\{\\varphi\\}$ terhitung, karena menambah satu kalimat ke himpunan terhitung tetap terhitung.\n$\\mathbf{T}'$ memuat $\\mathbf{Q}$.\nMaka teorema berlaku lagi: $\\mathbf{T}'$ taklengkap. Hal yang sama berlaku bila kita menambah sebarang himpunan aksioma terhitung yang menjaga konsistensi. Lubangnya tak pernah habis ditambal.",
+        "formula": "\\mathbf{T}' = \\{\\psi \\mid \\Gamma \\cup \\{\\varphi\\} \\vdash \\psi\\}: \\quad \\text{konsisten, teraksiomakan, } \\mathbf{Q} \\subseteq \\mathbf{T}' \\;\\Rightarrow\\; \\text{taklengkap}",
+        "formulaCaption": "Menambah aksioma yang bisa diperiksa hanya memindahkan lubangnya."
+      },
+      {
+        "id": "sec-ex-pa",
+        "badge": "Akibat · Aritmetika Peano",
+        "title": "Pasal Induksi dari Satu Cetakan",
+        "analogy": "Bu Ratna punya kitab kedua yang lebih tebal: delapan pasal yang sama, ditambah pasal induksi. Bukan satu pasal, melainkan tak terhingga, tetapi semuanya dicetak dari satu cetakan: “kalau sifat ini berlaku untuk nol, dan berlaku untuk penerus setiap bilangan yang memilikinya, maka berlaku untuk semua bilangan”, dengan “sifat ini” diganti formula apa saja. “Si Canai tetap bisa memeriksa setiap pita,” kata Bu Ratna. “Cukup ia cocokkan dengan cetakannya.”",
+        "explanation": "Aritmetika Peano $\\mathbf{PA}$ diaksiomakan oleh aksioma $\\mathbf{Q}$ ditambah semua contoh skema induksi\n$(\\varphi(0) \\land \\forall x\\,(\\varphi(x) \\to \\varphi(x'))) \\to \\forall x\\,(\\varphi(x))$.\nHimpunan aksiomanya tak hingga tetapi terhitung: memeriksa apakah sebuah kalimat contoh skema induksi itu mekanis.\n$\\mathbf{PA}$ konsisten, karena semua aksiomanya benar di $\\mathfrak{N}$.\n$\\mathbf{PA}$ memuat $\\mathbf{Q}$.\nMaka $\\mathbf{PA}$ taklengkap: ada kalimat aritmetika yang tidak dibuktikan dan tidak disangkal $\\mathbf{PA}$. Ini penerapan langsung teorema, tidak tertulis di naskah bagian ini, tetapi sesuai dengan pengantar bab-bab Ketaklengkapan.",
+        "formula": "\\mathbf{PA}: \\quad Q_1, \\dots, Q_8 \\;+\\; (\\varphi(0) \\land \\forall x\\,(\\varphi(x) \\to \\varphi(x'))) \\to \\forall x\\,(\\varphi(x))",
+        "formulaCaption": "Aksioma tak hingga tetapi terhitung: PA ikut taklengkap."
+      },
+      {
+        "id": "sec-goedel-1931",
+        "badge": "Sejarah · Rumusan Gödel",
+        "title": "Teorema yang Menunggu Kata yang Tepat",
+        "analogy": "Di dinding kantor Bu Ratna ada foto hitam-putih seorang lelaki muda berkacamata bulat. Iis selalu mengira itu kakeknya Bu Ratna. “Itu Gödel,” kata Bu Ratna. “Waktu dia membuktikan teorema ini, belum ada yang tahu persis apa itu ‘bisa diperiksa mesin’. Mesin Turing belum ada. Jadi dia membuktikannya untuk satu sistem tertentu dan sistem yang mirip, dengan alat yang ada. Kata yang tepat baru datang beberapa tahun kemudian.”",
+        "explanation": "Teorema ini tidak jauh dari rumusan asli Gödel tahun 1931 untuk teorema ketaklengkapan pertama. Selain istilah yang lebih baru, perbedaan utamanya dua:\n1. Gödel memakai “konsisten-$\\omega$”, bukan “konsisten”. Pelemahan ke konsistensi biasa datang tak lama kemudian (pengayaan: oleh J. Barkley Rosser, 1936).\n2. Gödel belum bisa mengatakan “teraksiomakan secara terhitung” dalam keumuman penuh, karena pengertian formal keterhitungan belum tersedia.\nModel-model formal keterhitungan dikembangkan dalam dasawarsa berikutnya, termasuk oleh Gödel sendiri, dan sebagian besar justru untuk mencirikan jenis teori yang terkena gejala Gödel. Rumusan di bagian ini, yang memakai “terputuskan” dan “teraksiomakan”, adalah buah perkembangan itu.",
+        "formula": "\\text{1931: konsisten-}\\omega \\text{, sistem tertentu} \\quad\\longrightarrow\\quad \\text{kini: konsisten, teraksiomakan secara terhitung}",
+        "formulaCaption": "Isi yang sama, dirumuskan ulang dengan bahasa keterhitungan."
+      },
+      {
+        "id": "sec-nonconstructive",
+        "badge": "Catatan · Kalimat yang Tak Ditunjuk",
+        "title": "Tahu Ada, Belum Tahu Mana",
+        "analogy": "“Jadi kalimat mana yang akan tertinggal di laci tunggu?” tanya Iis. Bu Ratna mengangkat bahu. “Teorema ini tidak bilang. Dia cuma bilang laci itu tak akan pernah kosong. Kalau kau mau melihat kalimatnya, tunggu bab berikutnya. Di sana ada kalimat yang berkata tentang dirinya sendiri: aku tidak terbukti.” Iis menoleh ke Lorong Cermin di luar jendela, tempat setiap gulungan memantulkan dirinya sendiri.",
+        "explanation": "Bukti di bagian ini berupa kontradiksi: andaikan teori yang lengkap ada, maka sesuatu yang mustahil terjadi. Bukti seperti itu menunjukkan bahwa kalimat independen pasti ada, tetapi tidak menunjuk kalimat mana.\nBab berikutnya, Ketaklengkapan dan Keterbuktian, menempuh jalan lain: dengan lema titik tetap (lema diagonal), ia membangun kalimat $\\gamma_{\\mathbf{T}}$ yang di dalam $\\mathbf{T}$ setara dengan “aku tidak terbukti dalam $\\mathbf{T}$”, lalu menunjukkan secara langsung bahwa $\\mathbf{T}$ tidak membuktikannya. Catatan ini pengayaan yang menunjuk ke depan.\nPerhatikan juga: bukti di sini sebenarnya memberi lebih dari ketaklengkapan. Ia memberi bahwa $\\mathbf{T}$ takterputuskan, dan ketaklengkapan diturunkan dari situ.",
+        "formula": "\\mathbf{T} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner) \\qquad (\\text{bab berikutnya})",
+        "formulaCaption": "Pratinjau: kalimat yang menyebut dirinya tak terbukti, dibangun di bab berikutnya."
+      },
+      {
+        "id": "sec-closing",
+        "badge": "Penutup · Pameran",
+        "title": "Segitiga dengan Dua Lampu",
+        "analogy": "Pada hari pameran inovasi, Iis tidak membawa Juru Putus Bilangan. Ia membawa sebuah segitiga baja dengan lampu di setiap sudutnya: lengkap, konsisten, teraksiomakan. Di tengahnya ada tuas. Juri boleh menyalakan dua lampu mana pun, dan di sampingnya muncul nama mesin yang memilikinya: Canai Delapan, Canai Kilat, Canai Kaca. Tetapi begitu tuas didorong untuk menyalakan lampu ketiga, satu lampu lain padam. Seorang juri bertanya apakah segitiga itu rusak. Iis menggeleng. “Itu bukan kerusakan, Pak. Itu teorema.”",
+        "explanation": "Ringkasan:\n1. Teori = himpunan kalimat yang tertutup secara deduktif. Perluasan $\\mathbf{Q}$ = teori yang memuat $\\mathbf{Q}$.\n2. Lengkap: setiap kalimat terbukti atau tersangkal. Konsisten: tak ada yang terbukti sekaligus tersangkal. Teraksiomakan: punya himpunan aksioma terhitung.\n3. Teraksiomakan $\\Rightarrow$ tercacah terhitung. Lengkap + teraksiomakan $\\Rightarrow$ terputuskan.\n4. Konsisten + memuat $\\mathbf{Q}$ $\\Rightarrow$ takterputuskan.\n5. Jadi tidak ada perluasan $\\mathbf{Q}$ yang lengkap, konsisten, dan teraksiomakan; setara: setiap perluasan $\\mathbf{Q}$ yang konsisten dan teraksiomakan taklengkap.\n6. Dua sifat mana pun bisa didapat: $\\mathbf{Q}$, teori tak konsisten, $\\mathbf{TA}$.\nBagian berikutnya memperkuat hasil bagian sebelumnya ke arah lain: kalimat yang terbukti dan yang tersangkal dalam $\\mathbf{Q}$ tak bisa dipisahkan oleh himpunan terhitung mana pun.",
+        "formula": "\\text{lengkap} \\land \\text{konsisten} \\land \\text{teraksiomakan} \\land \\mathbf{Q} \\subseteq \\mathbf{T} \\;\\Longrightarrow\\; \\bot",
+        "formulaCaption": "Tiga lampu, satu segitiga, dan hanya dua yang bisa menyala bersama."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Segitiga dengan Dua Lampu",
+    "subtitle": "Sebuah cerpen tentang siswi magang di laboratorium mutu pabrik baja Cilegon, kepala laboratorium yang membingkai delapan pasal hitung di dinding, kakek pembuat emping yang tahu bahwa tak semua bisa didapat sekaligus, dan robot pemeriksa yang hanya bisa membaca nomor.",
+    "setting": "Cilegon, Banten, Kota Baja di ujung barat Jawa, pada masa yang tak jauh dari sekarang. Kawasan pabrik baja dengan lini canai dingin yang menggiling pelat sampai setipis kertas karton, laboratorium mutu tempat setiap gulungan diputuskan lulus atau ditolak, dan gudang koil yang deret gulungannya begitu mengilap sehingga saling memantulkan menjadi lorong tak berujung, yang oleh para pekerja disebut Lorong Cermin. Di pinggir kota, Aki Juhri masih membuat emping melinjo dengan palu besi di atas batu ceper, seperti banyak keluarga di Banten. Di utara, Pelabuhan Merak memberangkatkan feri ke Bakauheni, dan di seberang Selat Sunda Menara Siger berkilau di atas bukit. Iis Marlina, cucu Aki Juhri, magang di laboratorium mutu di bawah Bu Ratna Komalasari, ditemani Si Canai, robot pemeriksa yang ia rakit sendiri dari sisa potongan pelat, sendi kuningan, dan anyaman rotan.",
+    "backgroundImage": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/cerpen-latar.webp",
+    "paragraphs": [
+      "Derek jalan di langit-langit gudang koil berdengung sekali, lalu diam. Gulungan baja yang baru turun dari lini canai dingin berayun pelan di cakarnya, berhenti, dan diturunkan ke deret paling ujung. Iis Marlina menunggu sampai lampu derek padam sebelum melangkah masuk. Di malam hari gudang ini berubah. Permukaan setiap gulungan begitu licin sehingga memantulkan gulungan di seberangnya, yang memantulkan balik, dan seterusnya, sampai lorong di antara dua deret itu tampak tak berujung. Para pekerja menyebutnya Lorong Cermin. Di samping Iis, Si Canai berderak di atas dua rol bajanya, lampu kecil di dahinya menyapu permukaan gulungan, mencari goresan.",
+      "Iis besar di dapur emping kakeknya di pinggir kota. Sejak kecil ia sudah tahu bunyi biji melinjo panas yang dipukul pipih di atas batu ceper, dan tahu bahwa Aki Juhri bisa membedakan emping yang bagus dari yang retak hanya dengan mengangkatnya ke arah matahari. Di SMK ia belajar teknik mesin. Di laboratorium mutu tempatnya magang, ia belajar hal yang membuatnya jatuh hati: setiap gulungan diputuskan. Contoh pelat dipotong, diukur tebalnya, ditarik sampai putus, diperiksa di bawah lampu. Lalu buku standar dibuka, dan keputusannya keluar: lulus atau ditolak. Tak ada gulungan yang dibiarkan menggantung. Tak ada yang lulus sekaligus ditolak. Dan aturannya tertulis, sehingga mesin pun bisa menjalankannya.",
+      "“Bu, saya mau ikut Pameran Inovasi bulan depan,” kata Iis kepada Bu Ratna Komalasari pada suatu sore. “Saya mau bikin Juru Putus Bilangan. Kalimat apa pun tentang bilangan dimasukkan, keluar jawaban. Seperti laboratorium kita: tak pernah menggantung, tak pernah bertentangan, aturannya tertulis.” Bu Ratna, yang dulu kuliah matematika sebelum tersesat ke dunia baja, memandangi siswinya agak lama. Lalu ia menunjuk bingkai kayu di dinding, di samping jadwal kalibrasi: delapan kalimat pendek tulisan tangannya sendiri, yang oleh pekerja disebut Kitab Delapan Pasal. Nol bukan penerus bilangan apa pun. Dua bilangan yang penerusnya sama adalah bilangan yang sama. Dan seterusnya. “Satu syarat,” kata Bu Ratna. “Delapan pasal itu harus ikut. Kalau tidak, mesinmu tidak sedang bicara tentang bilangan.”",
+      "Purwarupa pertama selesai dalam seminggu. Iis menamainya Canai Delapan: sebuah kotak baja setinggi lutut dengan dua lampu di dadanya, hijau untuk terbukti dan soga untuk tersangkal, dan sebuah laci kecil di bawahnya untuk kalimat yang belum dijawab. Aturannya hanya delapan pasal itu, diketuk pada pita baja tipis yang bisa dibaca Si Canai, karena Si Canai tidak bisa membaca huruf, hanya nomor. Iis juga merakit Si Canai kedua dari sisa pelat yang sama. Setiap kalimat yang masuk ia kirim kepada keduanya serentak: satu memburu derivasi kalimat itu, satu memburu derivasi ingkarannya. Untuk “dua tambah dua sama dengan empat”, Si Canai pertama pulang dalam semenit dan lampu hijau menyala. Untuk “satu sama dengan nol”, Si Canai kedua yang pulang, dan lampu soga menyala.",
+      "Lalu Bu Ratna memasukkan satu kalimat: untuk setiap x dan y, x tambah y sama dengan y tambah x. Kedua Si Canai berangkat. Sejam. Semalam. Seminggu. Tak satu pun pulang. Laci tunggu Canai Delapan menyimpan pita kalimat itu dengan setia, dan Iis tak bisa memastikan apakah besok salah satu robotnya akan pulang membawa hasil, atau tak akan pernah. “Mesinmu jujur,” kata Bu Ratna. “Aturannya bisa diperiksa. Tapi dia tidak lengkap. Delapan pasal itu terlalu sedikit untuk memutuskan kalimat ini. Ada dunia bilangan aneh yang memenuhi delapan pasal tapi penjumlahannya tidak bisa dibolak-balik.”",
+      "Iis pulang dengan kesal dan bangun sebelum subuh. Di dapur, Aki Juhri sudah menyangrai biji melinjo di wajan tanah. Ia mengupas satu, meletakkan bijinya yang masih panas di atas batu ceper, dan memukulnya dengan palu besi, sekali, dua kali, sampai pipih dan bundar. Iis duduk di dingklik di sampingnya. “Ki, bisa tidak bikin emping yang tipis, utuh, dan cepat sekaligus?” Aki Juhri tertawa sampai palunya berhenti. “Pilih dua, Neng. Tipis dan utuh bisa, tapi palunya harus pelan. Tipis dan cepat bisa, tapi banyak yang retak. Utuh dan cepat bisa, tapi empingnya tebal.” Iis mencatatnya di buku kecil, lalu, tanpa tahu kenapa, menulis tiga kata lain di bawahnya: lengkap, konsisten, teraksiomakan.",
+      "Purwarupa kedua lahir dari kekesalan yang lain. Iis menempelkan Kitab Delapan Pasal ke kotak baja baru, lalu menambahkan satu pelat aturan, cuma satu baris: nol tidak sama dengan nol. Ia menamainya Canai Kilat. Begitu dinyalakan, mesin itu menjawab setiap kalimat dalam sekejap. Laci tunggunya selalu kosong. Si Canai memeriksa aturannya dalam satu ketukan. Ujang, sepupu kecil Iis yang ikut ke laboratorium hari Sabtu, bertepuk tangan. “Pintar! Dia tahu semuanya!” Tetapi untuk setiap kalimat, lampu hijau dan lampu soga menyala bersama. “Dari pertentangan, apa saja bisa disimpulkan,” kata Bu Ratna sambil mencabut kabelnya. “Mesin ini lengkap, aturannya bisa diperiksa, dan dia memuat delapan pasal. Dia cuma bohong ke dua arah untuk setiap kalimat.”",
+      "Purwarupa ketiga tidak pernah benar-benar dirakit. Suatu malam Iis berdiri lama di Lorong Cermin, memandangi gulungan-gulungan yang saling memantulkan sampai tak terhingga. Ia membayangkan lorong itu memantulkan bukan hanya baja, tetapi setiap kalimat yang benar tentang bilangan, dan tak pernah memantulkan yang salah. Dalam bayangannya, dinding lorong merekah menjadi ngarai: tebing-tebing baja mengilap yang turun jauh ke bawah, setiap tebing memuat pantulan dirinya sendiri, dan di dasar ngarai pantulan-pantulan itu menjadi kalimat-kalimat yang melayang. Mesin yang menyalin cermin itu, Canai Kaca, akan lengkap dan tak pernah bertentangan. Tetapi ketika ia meminta Si Canai memeriksa sebuah pita, apakah ini salah satu aturan Canai Kaca, robot itu hanya berputar di tempat. Aturan Canai Kaca adalah semua kebenaran itu sendiri, dan tak ada daftar yang bisa diperiksa.",
+      "Esoknya Bu Ratna membawa Iis ke ruang rapat, tempat dua papan tulis masih penuh coretan minggu lalu. Di papan kiri ada lema tentang dua Si Canai: teori yang lengkap dan aturannya bisa diperiksa selalu bisa memutuskan, karena salah satu pencari pasti pulang, dan karena jujur, yang pulang pasti benar. Di papan kanan ada bukti yang lebih panjang, tentang buku resep. Iis mengenalinya: itu permainan yang dulu ia mainkan dengan buku resep emping Aki Juhri, membalik bumbu ke-n dari resep ke-n supaya resep barunya beda dari semua resep di buku. “Mesin yang jujur dan memuat delapan pasal,” kata Bu Ratna, “tidak bisa selalu menjawab ‘apakah kalimat ini terbukti?’. Kalau bisa, dia jadi buku resep yang memuat semua resep. Dan buku seperti itu selalu kebobolan.”",
+      "Iis menatap kedua papan itu lama. Lalu ia menarik garis dari keduanya ke tengah. “Bu, kalau Juru Putus Bilanganku jadi, dia lengkap dan aturannya bisa diperiksa. Jadi menurut papan kiri, dia selalu bisa memutuskan. Tapi dia juga jujur dan memuat delapan pasal. Jadi menurut papan kanan, dia tidak bisa selalu memutuskan.” Bu Ratna meletakkan kapurnya. “Jadi?” Iis menelan ludah. “Jadi mesinku tidak bisa ada. Bukan karena kurang baja. Karena tiga sifat itu tidak bisa berdiri bersama di atas delapan pasal.” Bu Ratna tersenyum, senyum yang jarang. “Selamat. Kau baru saja membuktikan teorema ketaklengkapan pertama. Dalam dua kalimat.”",
+      "Iis belum mau menyerah. Malam itu ia mengambil pita kalimat yang tertinggal di laci Canai Delapan, memutuskan sendiri bahwa kalimat itu benar, dan menempelkannya sebagai pasal kesembilan. Laci itu kosong sebentar. Lalu Bu Ratna memasukkan kalimat baru, dan laci itu terisi lagi. Iis menempelkan pasal kesepuluh. Kalimat baru lagi. Pada pasal kedua puluh, Bu Ratna menepuk bahunya. “Mesinmu masih jujur, masih memuat delapan pasal, dan aturannya masih bisa diperiksa. Teorema itu berlaku lagi untuk mesin yang baru. Kau tidak sedang menambal lubang, Neng. Kau sedang memindahkannya.”",
+      "Hari Minggu, Iis menemani Aki Juhri mengantar dua karung emping ke saudara di Lampung. Di geladak feri yang berangkat dari Merak, angin Selat Sunda membawa bau solar dan garam. Di seberang, Menara Siger berkilau keemasan di atas bukit Bakauheni, dan di belakang mereka cerobong-cerobong Kota Baja mengecil menjadi siluet. Iis membuka buku catatannya. Ia sudah mengerti mengapa mesin impiannya mustahil. Yang belum ia mengerti: kalimat mana yang akan tertinggal? Bu Ratna bilang teorema itu tidak menunjuk kalimatnya, hanya menjamin bahwa kalimat seperti itu ada. Untuk melihatnya, harus menunggu bab berikutnya: sebuah kalimat yang berbicara tentang dirinya sendiri, seperti gulungan di Lorong Cermin yang memantulkan dirinya.",
+      "Sepulang dari Lampung, Iis mengubah rencananya. Ia tidak lagi membangun Juru Putus Bilangan. Ia membangun sebuah segitiga dari tiga batang pelat yang dilas Aki Juhri di bengkel tetangga, dengan satu lampu di setiap sudut: lengkap, konsisten, teraksiomakan. Di tengahnya ada tuas kuningan. Dua lampu mana pun bisa dinyalakan, dan di samping segitiga muncul nama mesin yang memilikinya: Canai Delapan untuk konsisten dan teraksiomakan, Canai Kilat untuk lengkap dan teraksiomakan, Canai Kaca untuk lengkap dan konsisten. Tetapi begitu tuas didorong untuk menyalakan lampu ketiga, satu lampu lain padam. Ujang mencoba belasan kali. Tak pernah tiga.",
+      "Pada hari pameran, aula pabrik penuh mesin pengurai terak, rancangan derek hemat listrik, dan sebuah robot pengelas yang bisa menulis nama pengunjung. Segitiga Iis tampak sederhana di antara semua itu. Seorang juri, insinyur senior berambut putih, mendorong tuasnya tiga kali, lalu bertanya apakah segitiga itu rusak. Iis menggeleng. “Itu bukan kerusakan, Pak. Itu teorema.” Ia menjelaskan dengan pelan: tentang dua pencari yang berangkat serentak, tentang buku resep yang selalu kebobolan, tentang tiga mesin yang masing-masing melepas satu sifat. Juri itu diam lama, lalu menulis sesuatu di lembar penilaiannya dan mendorong tuas sekali lagi, seperti tak percaya.",
+      "Iis tidak menang. Tetapi malamnya, ketika lini canai dingin berhenti untuk pergantian rol, ia kembali ke Lorong Cermin bersama Si Canai. Di laci kecil Canai Delapan, yang ia bawa serta, masih tersimpan pita kalimat tentang x tambah y. Iis tidak mencabutnya. Mesin yang jujur dan aturannya bisa diperiksa akan selalu punya laci yang tidak kosong; itu harga yang adil untuk kejujuran yang bisa diperiksa. Si Canai berhenti di depan sebuah gulungan, lampu kecil di dahinya memantul berulang-ulang di sepanjang lorong. Untuk sesaat Iis seperti melihat robot itu memeriksa pantulannya sendiri, yang memeriksa pantulannya sendiri, sampai tak berujung. Ia tertawa kecil, mematikan senter, dan pulang."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/cerpen-intermezzo-1.webp",
+        "caption": "Subuh di dapur emping: seorang kakek berpeci memukul biji melinjo panas dengan palu besi di atas batu ceper, wajan tanah mengepul di atas tungku, emping-emping bundar tersusun di nyiru bambu, dan cucunya duduk di dingklik sambil mencatat di buku kecil.",
+        "quote": "Pilih dua, Neng. Tipis dan utuh bisa, tapi palunya harus pelan."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/cerpen-intermezzo-2.webp",
+        "caption": "Geladak feri yang berangkat dari Merak: seorang kakek duduk di atas dua karung emping, cucunya membuka buku catatan di pagar geladak, di seberang selat sebuah menara berbentuk mahkota berkilau keemasan di atas bukit, dan di belakang mereka cerobong-cerobong pabrik baja mengecil menjadi siluet tinta.",
+        "quote": "Teorema itu tidak menunjuk kalimatnya. Ia hanya menjamin bahwa kalimat seperti itu ada."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Laboratorium mutu yang memutuskan setiap gulungan: lulus atau ditolak, tak pernah keduanya, menurut aturan tertulis",
+        "texConcept": "Tiga sifat yang diinginkan: lengkap, konsisten, teraksiomakan",
+        "explanation": "Untuk himpunan gulungan yang hingga, ketiga sifat itu mudah. Teorema bagian ini berkata bahwa untuk teori yang memuat aritmetika dasar, ketiganya tak bisa dimiliki sekaligus."
+      },
+      {
+        "storyElement": "Kitab Delapan Pasal di dinding laboratorium",
+        "texConcept": "Aksioma aritmetika Robinson",
+        "formula": "Q_1, \\dots, Q_8",
+        "explanation": "Delapan aksioma tentang $0$, penerus, $+$, $\\times$, dan $<$. Teori $\\mathbf{Q}$ terdiri atas semua kalimat yang terturunkan dari kedelapannya."
+      },
+      {
+        "storyElement": "“Delapan pasal itu harus ikut”",
+        "texConcept": "Perluasan Q",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{T}",
+        "explanation": "Teorema hanya berbicara tentang teori yang memuat $\\mathbf{Q}$. Tanpa syarat ini ada banyak teori yang lengkap, konsisten, dan teraksiomakan."
+      },
+      {
+        "storyElement": "Si Canai hanya membaca nomor yang diketuk di pita baja",
+        "texConcept": "Aritmetisasi sintaks",
+        "formula": "\\varphi \\mapsto \\ulcorner \\varphi \\urcorner",
+        "explanation": "Dengan bilangan Gödel, sebuah teori menjadi himpunan bilangan, sehingga “terputuskan” dan “tercacah terhitung” bermakna untuknya."
+      },
+      {
+        "storyElement": "Dua lampu di dada mesin: hijau untuk terbukti, soga untuk tersangkal",
+        "texConcept": "Keterbuktian dan ketersangkalan",
+        "formula": "\\mathbf{T} \\vdash \\varphi, \\qquad \\mathbf{T} \\vdash \\lnot \\varphi",
+        "explanation": "Sebuah kalimat tersangkal dalam $\\mathbf{T}$ bila ingkarannya terbukti. Konsistensi melarang kedua lampu menyala untuk kalimat yang sama."
+      },
+      {
+        "storyElement": "Laci tunggu yang akhirnya selalu kosong",
+        "texConcept": "Teori lengkap",
+        "formula": "\\mathbf{T} \\vdash \\varphi \\text{ atau } \\mathbf{T} \\vdash \\lnot \\varphi",
+        "explanation": "Setiap kalimat terbukti atau tersangkal. Ini kelengkapan ingkaran, bukan teorema kelengkapan logika orde pertama."
+      },
+      {
+        "storyElement": "Aturan yang bisa diperiksa Si Canai tanpa menebak",
+        "texConcept": "Teori teraksiomakan",
+        "formula": "\\mathbf{T} = \\{\\varphi \\mid \\Gamma \\vdash \\varphi\\}, \\; \\Gamma \\text{ terhitung}",
+        "explanation": "Ada himpunan aksioma yang keanggotaannya bisa diputuskan mesin, sehingga setiap derivasi bisa diperiksa secara mekanis."
+      },
+      {
+        "storyElement": "Si Canai mencetak semua teorema ke gulungan pita panjang",
+        "texConcept": "Teori teraksiomakan tercacah terhitung",
+        "formula": "\\varphi \\in \\mathbf{T} \\iff \\text{ada derivasi } \\varphi \\text{ dari } \\Gamma",
+        "explanation": "Memeriksa derivasi satu per satu mencacah semua teorema, walau tak memberi tahu kapan sebuah kalimat akan muncul."
+      },
+      {
+        "storyElement": "Dua Si Canai diutus serentak, satu memburu bukti, satu memburu sangkalan",
+        "texConcept": "Lengkap dan teraksiomakan berarti terputuskan",
+        "explanation": "Kelengkapan menjamin salah satu pencarian berhenti; konsistensi menjamin jawabannya benar. Teori tak konsisten diputuskan dengan selalu menjawab ya."
+      },
+      {
+        "storyElement": "Kalimat “x tambah y sama dengan y tambah x” yang tertinggal di laci Canai Delapan",
+        "texConcept": "Q tidak lengkap",
+        "formula": "\\mathbf{Q} \\nvdash \\forall x\\,\\forall y\\,(x + y = y + x)",
+        "explanation": "$\\mathbf{Q}$ konsisten dan teraksiomakan, jadi menurut teorema ia taklengkap. Komutativitas penjumlahan adalah contoh kalimat yang tak diputuskannya (pengayaan)."
+      },
+      {
+        "storyElement": "“Pilih dua, Neng”: tipis, utuh, cepat",
+        "texConcept": "Dua dari tiga sifat selalu bisa didapat",
+        "explanation": "Teorema melarang ketiga sifat sekaligus, tetapi tiga contoh menunjukkan bahwa dua mana pun mungkin, bahkan untuk perluasan $\\mathbf{Q}$."
+      },
+      {
+        "storyElement": "Canai Kilat dengan satu pelat aturan: nol tidak sama dengan nol",
+        "texConcept": "Teori tak konsisten",
+        "formula": "\\{0 \\neq 0\\} \\vdash \\varphi",
+        "explanation": "Lengkap dan teraksiomakan, memuat $\\mathbf{Q}$, tetapi tidak konsisten: setiap kalimat terbukti, termasuk ingkarannya."
+      },
+      {
+        "storyElement": "Canai Kaca yang menyalin Lorong Cermin",
+        "texConcept": "Aritmetika sejati",
+        "formula": "\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}",
+        "explanation": "Lengkap dan konsisten, memuat $\\mathbf{Q}$, tetapi tidak teraksiomakan secara terhitung. Aturannya adalah semua kebenaran, dan keanggotaannya tak bisa diperiksa."
+      },
+      {
+        "storyElement": "Buku resep emping yang selalu kebobolan resep yang dibalik bumbunya",
+        "texConcept": "Tidak ada relasi terhitung universal",
+        "formula": "S(y) :\\Longleftrightarrow \\lnot R(y, y)",
+        "explanation": "Argumen diagonal: relasi yang berbeda dari baris ke-$k$ tepat di kolom ke-$k$ tidak mungkin menjadi salah satu baris."
+      },
+      {
+        "storyElement": "Papan kanan Bu Ratna: mesin jujur yang memuat delapan pasal tak bisa selalu memutuskan",
+        "texConcept": "Perluasan konsisten Q takterputuskan",
+        "formula": "R(x, y) :\\Longleftrightarrow x = \\ulcorner \\varphi(u) \\urcorner \\text{ dan } \\mathbf{T} \\vdash \\varphi(\\overline{y})",
+        "explanation": "Bila perluasan konsisten $\\mathbf{Q}$ terputuskan, relasi ini terhitung dan universal, karena setiap relasi terhitung $S$ terwakili oleh suatu $\\varphi_S(u)$."
+      },
+      {
+        "storyElement": "Iis menarik garis dari dua papan ke tengah",
+        "texConcept": "Bukti teorema",
+        "explanation": "Lengkap dan teraksiomakan memberi terputuskan; konsisten dan memuat $\\mathbf{Q}$ memberi takterputuskan. Keduanya tak bisa benar bersama."
+      },
+      {
+        "storyElement": "Pasal kesembilan, pasal kesepuluh, dan laci yang terisi lagi",
+        "texConcept": "Menambah aksioma tidak menghapus ketaklengkapan",
+        "formula": "\\Gamma \\cup \\{\\varphi\\}",
+        "explanation": "Menambahkan kalimat independen sebagai aksioma memberi teori yang masih konsisten, teraksiomakan, dan memuat $\\mathbf{Q}$, sehingga teorema berlaku lagi."
+      },
+      {
+        "storyElement": "“Teorema itu tidak menunjuk kalimatnya”",
+        "texConcept": "Bukti yang tidak konstruktif",
+        "explanation": "Bukti lewat ketakterputusan menjamin adanya kalimat independen tanpa menunjuknya. Bab berikutnya membangun kalimat seperti itu lewat lema titik tetap."
+      },
+      {
+        "storyElement": "Segitiga dengan tiga lampu yang hanya bisa menyala dua",
+        "texConcept": "Teorema ketaklengkapan pertama, bentuk modern",
+        "explanation": "Tak ada perluasan $\\mathbf{Q}$ yang lengkap, konsisten, dan teraksiomakan; dua sifat mana pun bisa, ketiganya tidak."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Mera dan Tiga Penjawab",
+    "subtitle": "Anak merak hijau di tepi hutan pantai Banten mencari teman yang bisa menjawab semua pertanyaannya, tak pernah berkata ya dan tidak untuk hal yang sama, dan caranya menjawab bisa ia pelajari.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Si Mera yang Banyak Bertanya",
+        "text": "Di tepi hutan dekat pantai, tinggal Si Mera, anak merak hijau. Ekornya belum panjang, tetapi pertanyaannya sudah banyak sekali. “Berapa banyak bintang? Apakah dua tambah dua itu empat? Apakah ada ikan yang lebih besar dari perahu?” Si Mera ingin punya teman yang menjawab semua pertanyaannya. Teman itu tak boleh bilang ya dan tidak untuk hal yang sama. Dan caranya menjawab harus bisa Si Mera pelajari.",
+        "image": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/fabel-1.webp",
+        "parentTip": "Ceritakan bahwa merak hijau adalah burung asli Jawa. Tanyakan kepada anak: pertanyaan apa yang paling ingin ia tanyakan, dan siapa yang biasa ia tanyai?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Bu Celepuk dan Buku Kecilnya",
+        "text": "Si Mera mendatangi Bu Celepuk, burung hantu kecil di pohon ketapang. Bu Celepuk punya buku kecil berisi delapan aturan. “Aku hanya menjawab yang bisa kuperiksa dengan bukuku,” katanya. “Kau boleh melihat caraku.” Dua tambah dua? “Empat.” Bu Celepuk tak pernah salah. Tetapi untuk beberapa pertanyaan, ia menggeleng pelan. “Aku belum tahu, Nak.”",
+        "image": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/fabel-2.webp",
+        "parentTip": "Ajak anak menghargai teman yang berani berkata “aku belum tahu”. Itu tanda kejujuran, bukan tanda bodoh."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Si Beo yang Selalu Bilang Iya",
+        "text": "Lalu Si Mera bertemu Si Beo di dahan bakau. Si Beo menjawab secepat kilat. “Apakah langit biru?” “Iya!” “Apakah langit tidak biru?” “Iya!” “Apakah ikan bisa terbang ke bulan?” “Iya!” Si Beo tak pernah bilang belum tahu. Caranya pun mudah ditiru: bilang saja iya. Tetapi Si Mera jadi bingung. Kalau semua dijawab iya, jawaban mana yang benar?",
+        "image": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/fabel-3.webp",
+        "parentTip": "Tanyakan kepada anak: bisakah sesuatu biru dan tidak biru sekaligus? Ajak ia menertawakan jawaban Si Beo bersama."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Laut yang Tahu Segalanya",
+        "text": "Senja hari, Si Mera berjalan ke pantai. Laut sangat tenang dan berkilau seperti cermin. “Laut, apakah kau tahu semua jawaban?” Ombak kecil berbisik: “Aku memantulkan semua yang benar, dan tak pernah yang salah.” Si Mera senang. “Ajari aku caranya!” Tetapi laut hanya berkilau. “Caraku tidak bisa ditulis di buku, Nak. Tak ada yang bisa memeriksanya.”",
+        "image": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/fabel-4.webp",
+        "parentTip": "Ajak anak membayangkan laut yang memantulkan langit. Tanyakan: kalau seseorang tahu banyak tetapi tak bisa menjelaskan caranya, bisakah kita belajar darinya?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Pulang kepada Mama Merak",
+        "text": "Si Mera pulang dan bercerita kepada Mama Merak. “Bu Celepuk jujur dan caranya bisa dipelajari, tapi kadang belum tahu. Si Beo selalu menjawab dan caranya mudah, tapi tak jujur. Laut tahu semua dan jujur, tapi caranya tak bisa dipelajari.” Mama Merak mengembangkan ekornya yang indah. “Tak ada teman yang punya ketiganya, Nak. Tetapi teman yang jujur dan mau menunjukkan caranya, walau kadang belum tahu, adalah teman yang baik.” Esoknya Si Mera kembali ke pohon ketapang.",
+        "image": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/fabel-5.webp",
+        "parentTip": "Ajak anak menyebut tiga hal baik yang tak selalu bisa didapat bersama, misalnya cepat, rapi, dan banyak. Mana dua yang paling ia pilih?"
+      }
+    ],
+    "moral": "Tak ada penjawab yang selalu menjawab, tak pernah bertentangan, dan caranya bisa diperiksa sekaligus. Penjawab yang jujur dan terbuka caranya, walau kadang berkata “belum tahu”, layak dipercaya."
+  },
+  "poem": {
+    "title": "Pantun Lorong Cermin",
+    "subtitle": "Sepuluh bait pantun bersampiran gudang koil, feri Merak, dapur emping, sate bandeng, dan rabeg Banten tentang tiga sifat yang tak bisa dimiliki bersama.",
+    "image": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Derek berdengung di gudang koil,",
+          "gulungan baja berderet panjang;",
+          "ingin mesin menjawab yang mustahil:",
+          "lengkap, jujur, aturannya terang."
+        ]
+      },
+      {
+        "lines": [
+          "Feri berlayar dari Pelabuhan Merak,",
+          "Menara Siger di seberang selat;",
+          "teori lengkap tak pernah mengelak,",
+          "tiap kalimat diputus tepat."
+        ]
+      },
+      {
+        "lines": [
+          "Melinjo disangrai di wajan tanah,",
+          "dipukul pipih di atas batu;",
+          "konsisten itu tak pernah membantah",
+          "katanya sendiri di waktu yang satu."
+        ]
+      },
+      {
+        "lines": [
+          "Sate bandeng dibakar di bara,",
+          "durinya dicabut satu-satu;",
+          "aturan yang baik dapat diperiksa",
+          "oleh mesin yang tak pandai menipu."
+        ]
+      },
+      {
+        "lines": [
+          "Dua sampan berangkat serentak,",
+          "satu ke utara, satu ke selatan;",
+          "bila lengkap dan aturan tercetak,",
+          "satu pasti pulang membawa jawaban."
+        ]
+      },
+      {
+        "lines": [
+          "Rabeg dimasak di belanga tua,",
+          "harum cengkih sampai ke gang;",
+          "jujur dan memuat delapan pasal pula,",
+          "tak ada mesin yang selalu menimbang."
+        ]
+      },
+      {
+        "lines": [
+          "Tiga lampu di segitiga baja,",
+          "dua menyala, satu meredup;",
+          "lengkap, konsisten, teruji bersama,",
+          "di atas Q tak mungkin hidup."
+        ]
+      },
+      {
+        "lines": [
+          "Tipis dan utuh, palunya pelan,",
+          "cepat dan utuh, empingnya tebal;",
+          "Q jujur, teruji, ada yang ditinggalkan;",
+          "cermin kebenaran tak bisa dihafal."
+        ]
+      },
+      {
+        "lines": [
+          "Ujang bertepuk melihat lampu,",
+          "hijau dan soga menyala berdua;",
+          "mesin yang mengiyakan semua itu",
+          "lengkap memang, tapi dusta belaka."
+        ]
+      },
+      {
+        "lines": [
+          "Pasal kesembilan ditempel di dada,",
+          "kalimat baru datang bertandang;",
+          "laci yang jujur selalu bersisa,",
+          "itulah harga aturan yang terang."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini berbentuk pantun: setiap bait empat larik bersajak a-b-a-b, dua larik pertama sampiran yang diambil dari kehidupan Cilegon dan sekitarnya (gudang koil pabrik baja, feri Merak dan Menara Siger di seberang Selat Sunda, dapur emping melinjo, sate bandeng, rabeg), dua larik terakhir isi yang membawa gagasan. Bentuk sampiran-isi ini akrab di banyak tradisi Nusantara; di tanah Sunda, yang bahasanya juga hidup di Banten, kerabatnya dikenal sebagai sisindiran, dan jenis paparikan di dalamnya juga mengandalkan sampiran yang bunyinya menggemakan isi. Isi bait-baitnya mengikuti alur bagian ini: cita-cita mesin yang menjawab segalanya, tiga sifat satu per satu, dua lema yang dipertemukan, teorema, tiga contoh yang masing-masing melepas satu sifat, dan penutup tentang tambalan yang tak pernah menghabiskan lubang."
+  },
+  "verse": {
+    "surahTitle": "Segitiga yang Tak Utuh",
+    "subtitle": "Sembilan ayat alegoris tentang kehendak menjawab segalanya, kejujuran, aturan yang bisa diperiksa, dan harga yang adil untuk ketiganya.",
+    "invocation": "Dengan kesabaran pembuat emping yang memilih dua dari tiga, dan kejujuran laboratorium yang lebih suka berkata “belum” daripada berbohong.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah orang-orang yang memutuskan setiap gulungan: lulus atau ditolak, tak pernah keduanya, menurut kitab yang bisa dibaca siapa saja.",
+        "gloss": "Untuk himpunan hingga, keputusan yang lengkap, konsisten, dan mekanis itu mudah. Pertanyaannya: bisakah hal yang sama dilakukan untuk semua kalimat tentang bilangan?"
+      },
+      {
+        "number": 2,
+        "text": "Dan kitab itu adalah semua yang tertulis di dalamnya beserta semua yang bisa disimpulkan darinya.",
+        "gloss": "Teori adalah himpunan kalimat yang tertutup secara deduktif: bila $\\mathbf{T} \\vdash \\varphi$, maka $\\varphi \\in \\mathbf{T}$."
+      },
+      {
+        "number": 3,
+        "text": "Barang siapa menjawab setiap pertanyaan, ia lengkap; barang siapa tak pernah menjawab ya dan tidak untuk hal yang sama, ia jujur.",
+        "gloss": "Lengkap: $\\mathbf{T} \\vdash \\varphi$ atau $\\mathbf{T} \\vdash \\lnot \\varphi$ untuk setiap kalimat $\\varphi$. Konsisten: tak ada $\\varphi$ dengan $\\mathbf{T} \\vdash \\varphi$ dan $\\mathbf{T} \\vdash \\lnot \\varphi$."
+      },
+      {
+        "number": 4,
+        "text": "Dan aturan yang terang adalah aturan yang bisa diperiksa oleh tangan yang tak pandai menebak.",
+        "gloss": "Teraksiomakan: $\\mathbf{T} = \\{\\varphi \\mid \\Gamma \\vdash \\varphi\\}$ untuk suatu himpunan aksioma $\\Gamma$ yang terhitung."
+      },
+      {
+        "number": 5,
+        "text": "Utuslah dua pencari ke dua arah; bila kitabmu lengkap dan aturannya terang, salah satunya pasti pulang, dan bila kitabmu jujur, kabar yang dibawanya benar.",
+        "gloss": "Lengkap dan teraksiomakan berarti terputuskan: cari serentak derivasi $\\varphi$ dan derivasi $\\lnot \\varphi$ dari $\\Gamma$."
+      },
+      {
+        "number": 6,
+        "text": "Tetapi kitab yang jujur dan memuat delapan pasal bilangan tidak bisa menjawab setiap pertanyaan tentang dirinya sendiri dalam waktu yang terhingga.",
+        "gloss": "Perluasan konsisten $\\mathbf{Q}$ takterputuskan; bila tidak, relasi “$\\mathbf{T} \\vdash \\varphi(\\overline{y})$” menjadi relasi terhitung universal, padahal tak ada."
+      },
+      {
+        "number": 7,
+        "text": "Maka tak ada kitab di atas delapan pasal yang lengkap, jujur, dan terang aturannya sekaligus.",
+        "gloss": "Teorema: tidak ada perluasan $\\mathbf{Q}$ yang lengkap, konsisten, dan teraksiomakan."
+      },
+      {
+        "number": 8,
+        "text": "Lepaskan satu, maka dua yang lain diberikan kepadamu: kejujuran dengan aturan, atau jawaban dengan aturan tanpa kejujuran, atau kebenaran tanpa aturan.",
+        "gloss": "$\\mathbf{Q}$ konsisten dan teraksiomakan; teori $\\{0 \\neq 0\\}$ lengkap dan teraksiomakan; $\\mathbf{TA}$ lengkap dan konsisten. Ketiganya memuat $\\mathbf{Q}$."
+      },
+      {
+        "number": 9,
+        "text": "Dan setiap kali kau menambal kitabmu dengan aturan yang terang, pertanyaan baru datang dan duduk di laci yang sama, sebagai pengingat bahwa kejujuran yang bisa diperiksa selalu menyisakan ruang.",
+        "gloss": "Menambah aksioma terhitung yang menjaga konsistensi memberi perluasan $\\mathbf{Q}$ yang masih konsisten dan teraksiomakan, jadi masih taklengkap."
+      }
+    ],
+    "closingReflection": "Ayat-ayat ini tidak menyesali bahwa tak ada kitab yang sempurna. Ia mengajak kita melihat ketiga sifat itu sebagai pilihan yang jujur. Laboratorium memilih kejujuran dan aturan yang bisa diperiksa, dan menerima bahwa raknya kadang berisi contoh yang belum diputuskan. Pembuat emping memilih tipis dan utuh, dan menerima bahwa palunya harus pelan. Matematikawan memilih aksioma yang bisa diperiksa dan yang tak bertentangan, dan menerima bahwa selalu ada pertanyaan aritmetika yang belum terjawab oleh aksiomanya. Harga itu bukan kegagalan; ia adalah bentuk dari kejujuran itu sendiri."
+  },
+  "socratic": {
+    "title": "Bisakah Sebuah Teori Menjawab Segalanya?",
+    "setting": "Sore hari di laboratorium mutu pabrik baja Cilegon, setelah sif siang selesai. Di meja panjang berjajar tiga purwarupa Iis, dan di dinding tergantung Kitab Delapan Pasal. Sokrates duduk di bangku tinggi di samping alat uji tarik, dan Iis, sebagai murid, berdiri di depan dua papan tulis yang penuh coretan.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, mari mulai dari mesin impianmu. Bila diterjemahkan ke bahasa teori, apa yang kau inginkan dari teori $\\mathbf{T}$ di dalam mesin itu?",
+        "choices": [
+          {
+            "label": "$\\mathbf{T}$ memuat $\\mathbf{Q}$, lengkap, konsisten, dan teraksiomakan.",
+            "nextId": "t2",
+            "insight": "Tepat. Empat syarat: memuat aritmetika dasar, menjawab setiap kalimat, tak pernah bertentangan, dan aksiomanya bisa diperiksa mesin."
+          },
+          {
+            "label": "$\\mathbf{T}$ membuktikan semua kalimat yang benar dan hanya itu.",
+            "nextId": "t2",
+            "insight": "Itu berarti $\\mathbf{T} = \\mathbf{TA}$. Ia memang lengkap dan konsisten, tetapi kau juga menuntut aturan yang bisa diperiksa, dan justru di situlah $\\mathbf{TA}$ gagal."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Apa artinya $\\mathbf{T}$ lengkap?",
+        "choices": [
+          {
+            "label": "Untuk setiap kalimat $\\varphi$, $\\mathbf{T} \\vdash \\varphi$ atau $\\mathbf{T} \\vdash \\lnot \\varphi$.",
+            "nextId": "t3",
+            "insight": "Benar. Ini kelengkapan ingkaran, sifat sebuah teori."
+          },
+          {
+            "label": "Setiap konsekuensi semantik $\\mathbf{T}$ bisa diturunkan dari $\\mathbf{T}$.",
+            "nextId": "t3",
+            "insight": "Itu teorema kelengkapan logika orde pertama, yang berlaku untuk setiap teori. Kelengkapan teori menuntut lebih: setiap kalimat terbukti atau tersangkal."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Dan teraksiomakan?",
+        "choices": [
+          {
+            "label": "Ada himpunan aksioma $\\Gamma$ yang terhitung dengan $\\mathbf{T} = \\{\\varphi \\mid \\Gamma \\vdash \\varphi\\}$.",
+            "nextId": "t4",
+            "insight": "Tepat. Yang penting bukan sedikitnya aksioma, tetapi bahwa keanggotaannya bisa diputuskan mesin."
+          },
+          {
+            "label": "$\\mathbf{T}$ punya himpunan aksioma.",
+            "nextId": "t4",
+            "insight": "Setiap teori punya himpunan aksioma: dirinya sendiri. Yang dituntut adalah himpunan aksioma yang terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Si Canai bisa mencetak semua teorema satu per satu. Mengapa teori yang teraksiomakan selalu tercacah terhitung?",
+        "choices": [
+          {
+            "label": "Karena $\\varphi \\in \\mathbf{T}$ tepat bila ada derivasi $\\varphi$ dari $\\Gamma$, dan memeriksa sebuah calon derivasi itu mekanis.",
+            "nextId": "t5",
+            "insight": "Benar. Satu “ada” di depan pemeriksaan yang terhitung memberi himpunan tercacah terhitung."
+          },
+          {
+            "label": "Karena setiap teori tercacah terhitung.",
+            "nextId": "t5",
+            "insight": "Tidak; $\\mathbf{TA}$ bahkan tidak tercacah terhitung. Yang membuat pencacahan mungkin adalah aksioma yang bisa diperiksa."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang dua Si Canai. Bagaimana teori yang lengkap dan teraksiomakan bisa diputuskan?",
+        "choices": [
+          {
+            "label": "Cari serentak derivasi $\\varphi$ dan derivasi $\\lnot \\varphi$ dari $\\Gamma$; karena lengkap, salah satunya ketemu.",
+            "nextId": "t6",
+            "insight": "Tepat. Kelengkapan menjamin pencarian berhenti untuk setiap kalimat."
+          },
+          {
+            "label": "Cari derivasi $\\varphi$ saja; bila tak ketemu, jawab tidak.",
+            "nextId": "t6",
+            "insight": "Tapi kapan kita tahu “tak ketemu”? Pencarian satu arah bisa berjalan selamanya. Itulah gunanya pencari kedua."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Bila Si Canai kedua yang pulang, membawa derivasi $\\lnot \\varphi$, bagaimana kita yakin bahwa $\\varphi \\notin \\mathbf{T}$?",
+        "choices": [
+          {
+            "label": "Karena $\\mathbf{T}$ konsisten: bila $\\mathbf{T} \\vdash \\lnot \\varphi$, maka $\\mathbf{T} \\nvdash \\varphi$.",
+            "nextId": "t7",
+            "insight": "Benar. Dan bila $\\mathbf{T}$ tak konsisten, algoritmanya lebih sederhana lagi: selalu jawab ya."
+          },
+          {
+            "label": "Karena $\\mathbf{T}$ lengkap.",
+            "nextId": "t7",
+            "insight": "Kelengkapan menjamin ada yang pulang. Bahwa yang pulang tidak menipu, itu tugas konsistensi."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Papan kanan Bu Ratna berkata perluasan konsisten $\\mathbf{Q}$ tak terputuskan. Apa inti buktinya?",
+        "choices": [
+          {
+            "label": "Bila terputuskan, relasi “$x$ menyandikan $\\varphi(u)$ dan $\\mathbf{T} \\vdash \\varphi(\\overline{y})$” menjadi relasi terhitung universal, padahal itu mustahil.",
+            "nextId": "t8",
+            "insight": "Tepat. Setiap relasi terhitung $S$ terwakili oleh $\\varphi_S(u)$, dan konsistensi menjamin baris $\\ulcorner \\varphi_S(u) \\urcorner$ tepat sama dengan $S$."
+          },
+          {
+            "label": "Karena $\\mathbf{Q}$ terlalu lemah untuk membuktikan apa pun yang menarik.",
+            "nextId": "t8",
+            "insight": "Justru sebaliknya: $\\mathbf{Q}$ cukup kuat untuk mewakili setiap relasi terhitung. Kekuatan itulah yang membuat perluasannya takterputuskan."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Sekarang gabungkan kedua papan. Andaikan $\\mathbf{T} \\supseteq \\mathbf{Q}$ lengkap, konsisten, dan teraksiomakan. Apa yang terjadi?",
+        "choices": [
+          {
+            "label": "$\\mathbf{T}$ terputuskan karena lengkap dan teraksiomakan, dan takterputuskan karena konsisten dan memuat $\\mathbf{Q}$. Kontradiksi.",
+            "nextId": "t9",
+            "insight": "Itulah seluruh bukti teorema ketaklengkapan pertama dalam bentuk modern."
+          },
+          {
+            "label": "$\\mathbf{T}$ membuktikan $0 \\neq 0$.",
+            "nextId": "t9",
+            "insight": "Kita tidak menemukan kontradiksi di dalam $\\mathbf{T}$; kita menemukan kontradiksi tentang $\\mathbf{T}$: ia terputuskan dan sekaligus tidak."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Bacalah teorema itu dari arah lain. Apa yang ia katakan tentang $\\mathbf{PA}$?",
+        "choices": [
+          {
+            "label": "$\\mathbf{PA}$ konsisten, teraksiomakan, dan memuat $\\mathbf{Q}$, jadi taklengkap: ada $\\varphi$ dengan $\\mathbf{PA} \\nvdash \\varphi$ dan $\\mathbf{PA} \\nvdash \\lnot \\varphi$.",
+            "nextId": "t10",
+            "insight": "Benar. Skema induksinya tak hingga, tetapi memeriksa contohnya mekanis."
+          },
+          {
+            "label": "Tidak ada, karena aksioma $\\mathbf{PA}$ tak hingga.",
+            "nextId": "t10",
+            "insight": "Teraksiomakan tidak menuntut aksioma hingga, hanya himpunan aksioma yang terhitung. $\\mathbf{PA}$ memenuhinya."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Apakah syarat “konsisten” bisa dibuang?",
+        "choices": [
+          {
+            "label": "Tidak: teori yang diaksiomakan oleh $\\{0 \\neq 0\\}$ lengkap, teraksiomakan, dan memuat $\\mathbf{Q}$, tetapi tak konsisten.",
+            "nextId": "t11",
+            "insight": "Tepat. Itulah Canai Kilat: menjawab semua, aturannya satu baris, dan berbohong ke dua arah."
+          },
+          {
+            "label": "Bisa, karena teori tak konsisten tidak memuat $\\mathbf{Q}$.",
+            "nextId": "t11",
+            "insight": "Teori tak konsisten memuat segalanya, termasuk $\\mathbf{Q}$. Ia contoh yang sah bahwa konsistensi diperlukan."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dan syarat “teraksiomakan”?",
+        "choices": [
+          {
+            "label": "Tidak bisa dibuang: $\\mathbf{TA}$ lengkap, konsisten, dan memuat $\\mathbf{Q}$, sehingga menurut teorema ia tidak teraksiomakan.",
+            "nextId": "t12",
+            "insight": "Benar. Kebenaran aritmetika ada dan utuh, tetapi tak bisa ditangkap oleh aturan yang bisa diperiksa."
+          },
+          {
+            "label": "Bisa, karena $\\mathbf{TA}$ teraksiomakan oleh dirinya sendiri.",
+            "nextId": "t12",
+            "insight": "Memang $\\mathbf{TA}$ diaksiomakan oleh dirinya sendiri, tetapi himpunan itu tidak terhitung. Syaratnya adalah aksioma yang terhitung."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Iis menempelkan pasal kesembilan dan kesepuluh. Mengapa lacinya tetap terisi?",
+        "choices": [
+          {
+            "label": "Menambahkan kalimat independen $\\varphi$ memberi $\\Gamma \\cup \\{\\varphi\\}$ yang masih terhitung dan konsisten, dan teorinya masih memuat $\\mathbf{Q}$; teorema berlaku lagi.",
+            "nextId": "t13",
+            "insight": "Tepat. Setiap tambalan yang bisa diperiksa menghasilkan teori baru yang taklengkap juga."
+          },
+          {
+            "label": "Karena Iis salah memilih kalimat; dengan pilihan yang tepat, laci itu bisa dikosongkan.",
+            "nextId": "t13",
+            "insight": "Tak ada pilihan yang tepat. Selama aksiomanya terhitung dan konsisten, teorema menjamin selalu ada kalimat yang tertinggal."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Mari kita simpulkan. Teori yang lengkap dan teraksiomakan bisa diputuskan dengan pencarian serentak, karena salah satu pencari pasti pulang dan konsistensi menjamin kabarnya benar. Teori yang konsisten dan memuat $\\mathbf{Q}$ tak bisa diputuskan, karena bila bisa, ia menjadi relasi terhitung universal. Maka tak ada perluasan $\\mathbf{Q}$ yang lengkap, konsisten, dan teraksiomakan; setiap perluasan yang konsisten dan teraksiomakan, termasuk $\\mathbf{PA}$, menyisakan kalimat yang tak dibuktikan dan tak disangkalnya. Dua sifat mana pun bisa didapat: $\\mathbf{Q}$, teori $\\{0 \\neq 0\\}$, dan $\\mathbf{TA}$. Seperti emping Aki Juhri, kita memilih dua, dan kejujuran yang bisa diperiksa dibayar dengan laci yang tak pernah kosong."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Iis Marlina · Lab Mutu",
+    "authorHandle": "@iis_kotabaja",
+    "authorBio": "Siswi SMK teknik mesin, magang di laboratorium mutu pabrik baja Cilegon. Cucu pembuat emping. Bulan ini gagal membangun mesin yang menjawab segalanya, dan senang karenanya.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Aku sempat mau bikin Juru Putus Bilangan: masukkan kalimat apa pun tentang bilangan, keluar jawaban. Selalu jawab, nggak pernah bertentangan, aturannya bisa dicek mesin. Ternyata mustahil, dan buktinya cuma dua kalimat. Utas tentang Q dan tiga sifat yang nggak bisa bareng.",
+        "likes": "4,2 rb",
+        "reposts": "1,1 rb"
+      },
+      {
+        "index": 2,
+        "text": "1/ Tiga sifat teori T. Lengkap: tiap kalimat φ, T ⊢ φ atau T ⊢ ¬φ. Konsisten: nggak ada φ yang terbukti sekaligus tersangkal. Teraksiomakan: ada himpunan aksioma Γ yang terhitung dengan T = semua akibat Γ. Plus syarat keempat: T memuat aritmetika Robinson Q.",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{T}, \\quad \\mathbf{T} = \\{\\varphi \\mid \\Gamma \\vdash \\varphi\\}, \\quad \\Gamma \\text{ terhitung}",
+        "likes": "2,3 rb",
+        "reposts": "510"
+      },
+      {
+        "index": 3,
+        "text": "2/ Catatan penting: “lengkap” di sini BUKAN teorema kelengkapan Gödel yang tentang sistem bukti. Ini kelengkapan teori: nggak ada kalimat yang menggantung. Banyak yang ketuker, termasuk aku minggu lalu.",
+        "likes": "1,9 rb",
+        "reposts": "402",
+        "reply": {
+          "handle": "@ujang_kelas3",
+          "displayName": "Ujang",
+          "time": "4 jam lalu",
+          "text": "teh iis aku masih bingung tapi segitiganya keren",
+          "nestedReply": {
+            "handle": "@iis_kotabaja",
+            "displayName": "Iis Marlina · Lab Mutu",
+            "time": "4 jam lalu",
+            "text": "makasih jang, nanti teteh jelasin pakai emping aki"
+          }
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Lema A: kalau T lengkap dan teraksiomakan, T terputuskan. Caranya: kirim dua pencari serentak, satu cari bukti φ, satu cari bukti ¬φ. Karena lengkap, salah satunya pasti pulang. Karena konsisten, yang pulang nggak bohong. (Kalau T nggak konsisten, jawab “ya” terus juga benar.)",
+        "formula": "\\mathbf{T} \\text{ lengkap} + \\text{teraksiomakan} \\;\\Longrightarrow\\; \\mathbf{T} \\text{ terputuskan}",
+        "likes": "2,0 rb",
+        "reposts": "455"
+      },
+      {
+        "index": 5,
+        "text": "4/ Lema B (dari bagian sebelumnya): kalau T konsisten dan memuat Q, T TIDAK terputuskan. Kalau terputuskan, relasi “x menyandikan φ(u) dan T ⊢ φ(ȳ)” jadi tabel yang memuat semua relasi terhitung. Diagonal bilang tabel kayak gitu nggak ada.",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{T},\\; \\mathbf{T} \\text{ konsisten} \\;\\Longrightarrow\\; \\mathbf{T} \\text{ takterputuskan}",
+        "likes": "1,7 rb",
+        "reposts": "388"
+      },
+      {
+        "index": 6,
+        "text": "5/ Gabungin: T yang memuat Q, lengkap, konsisten, teraksiomakan bakal terputuskan (lema A) DAN takterputuskan (lema B). Selesai. Nggak ada T kayak gitu. Dibaca kebalik: tiap perluasan Q yang konsisten dan teraksiomakan, termasuk PA, pasti taklengkap.",
+        "formula": "\\text{tidak ada } \\mathbf{T} \\supseteq \\mathbf{Q} \\text{ yang lengkap, konsisten, dan teraksiomakan}",
+        "likes": "3,4 rb",
+        "reposts": "920"
+      },
+      {
+        "index": 7,
+        "text": "6/ Tapi dua dari tiga bisa! Q: konsisten + teraksiomakan, nggak lengkap. Teori dengan aksioma 0 ≠ 0: lengkap + teraksiomakan, nggak konsisten (semua kalimat terbukti). Aritmetika sejati TA: lengkap + konsisten, nggak teraksiomakan. Kata aki: tipis, utuh, cepat, pilih dua.",
+        "formula": "\\mathbf{Q}: \\text{K, A} \\qquad \\{0 \\neq 0\\}: \\text{L, A} \\qquad \\mathbf{TA}: \\text{L, K}",
+        "likes": "2,8 rb",
+        "reposts": "760",
+        "reply": {
+          "handle": "@ratna_labmutu",
+          "displayName": "Ratna Komalasari",
+          "time": "3 jam lalu",
+          "text": "Tambahan satu: kalau kamu tambal T dengan kalimat yang nggak terputuskan, teori barunya masih konsisten dan teraksiomakan. Teoremanya berlaku lagi. Lubangnya pindah, nggak hilang."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Gödel 1931 hampir persis ini, bedanya dia pakai konsisten-ω dan belum punya kata “terhitung” (mesin Turing belum ada). Bukti di sini nggak nunjuk kalimatnya, cuma jamin ada. Kalimatnya sendiri, yang bilang “aku nggak terbukti”, dibangun di bab berikutnya. Segitigaku di pameran nggak menang, tapi juri dorong tuasnya lima kali.",
+        "likes": "3,9 rb",
+        "reposts": "1,0 rb"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat pendek dari Lorong Cermin, masing-masing dengan gaungnya di dalam teori.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Menjawab semua itu mudah, asal tak keberatan berbohong.",
+        "resonance": "Teori tak konsisten, misalnya yang diaksiomakan oleh $\\{0 \\neq 0\\}$, lengkap dan teraksiomakan: ia membuktikan setiap kalimat."
+      },
+      {
+        "number": "02",
+        "text": "Kejujuran yang bisa diperiksa selalu menyisakan laci yang belum kosong.",
+        "resonance": "Setiap perluasan $\\mathbf{Q}$ yang konsisten dan teraksiomakan taklengkap."
+      },
+      {
+        "number": "03",
+        "text": "Kebenaran yang utuh tak bisa ditulis sebagai aturan yang bisa dicek.",
+        "resonance": "$\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}$ lengkap dan konsisten, tetapi tidak teraksiomakan secara terhitung."
+      },
+      {
+        "number": "04",
+        "text": "Dua pencari ke dua arah tak pernah tersesat bersama, bila setiap jalan punya ujung.",
+        "resonance": "Teori lengkap dan teraksiomakan terputuskan lewat pencarian serentak derivasi $\\varphi$ dan $\\lnot \\varphi$."
+      },
+      {
+        "number": "05",
+        "text": "Pilih dua dari tiga, dan pilihlah dengan sadar.",
+        "resonance": "Lengkap, konsisten, teraksiomakan: dua mana pun bisa didapat oleh perluasan $\\mathbf{Q}$, ketiganya tidak."
+      },
+      {
+        "number": "06",
+        "text": "Menambal lubang dengan aturan baru hanya memindahkan lubangnya.",
+        "resonance": "Bila $\\varphi$ independen dari $\\mathbf{T}$, teori dengan aksioma $\\Gamma \\cup \\{\\varphi\\}$ masih konsisten, teraksiomakan, dan memuat $\\mathbf{Q}$, jadi masih taklengkap."
+      },
+      {
+        "number": "07",
+        "text": "Mesin yang memuat aritmetika mewarisi semua yang bisa dihitung, termasuk kebingungannya.",
+        "resonance": "Lewat $\\mathbf{Q}$, setiap relasi terhitung $S$ terwakili oleh $\\varphi_S(u)$ di setiap perluasan; itulah sebabnya perluasan konsisten $\\mathbf{Q}$ takterputuskan."
+      },
+      {
+        "number": "08",
+        "text": "Teorema yang paling dalam kadang dibuktikan dalam dua kalimat, karena kalimat-kalimat lain sudah ditulis lebih dulu.",
+        "resonance": "Bukti teorema hanya menggabungkan lema “lengkap + teraksiomakan $\\Rightarrow$ terputuskan” dan teorema “konsisten + $\\mathbf{Q} \\subseteq \\mathbf{T}$ $\\Rightarrow$ takterputuskan”."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Sif Malam dan Laci yang Tak Kosong",
+    "subtitle": "Catatan batin Ratna Komalasari, kepala laboratorium mutu, pada malam ia berjaga di ruang kendali lini canai dingin setelah pameran inovasi",
+    "paragraphs": [
+      "Rol nomor empat berdecit lagi, harus dilapor ke perawatan besok pagi, catat, jangan lupa, layar ketebalan menunjukkan garis hijau yang lurus sekali malam ini, pelat setipis kartu nama keluar dari mulut rol dan menggulung diri di ujung sana, dan aku berpikir tentang segitiga anak itu, Iis, yang tuasnya didorong lima kali oleh Pak Hendra seperti orang yang mengetuk pintu rumah kosong, dua lampu menyala, satu padam, dua menyala, satu padam, dan dia menjawab, itu bukan kerusakan, Pak, itu teorema, dan aku hampir tertawa di depan semua juri karena dua puluh tahun lalu aku juga pernah berdiri di depan papan tulis di Bandung dan merasakan hal yang sama, rasa kecewa yang aneh dan rasa lega yang lebih aneh lagi, ternyata tak ada kitab yang menjawab segalanya, ternyata itu bukan kesalahan kita.",
+      "Kitab Delapan Pasal di dinding lab itu dulu kutulis untuk bercanda, supaya anak-anak magang tahu bahwa aturan sedikit bisa berbuat banyak, nol bukan penerus bilangan apa pun, dua bilangan dengan penerus sama adalah sama, dan seterusnya, delapan saja, dan dari delapan itu setiap relasi yang bisa dihitung punya wakil, setiap pertanyaan yang bisa dijawab tangan yang sabar bisa dijawab kitab itu, tetapi justru karena kekuatan itu, setiap kitab yang memuatnya dan tetap jujur tak bisa selalu menjawab apakah sebuah kalimat terbukti, dan kalau ia juga lengkap dan aturannya bisa diperiksa, dua Si Canai akan selalu pulang membawa jawaban, maka ia bisa diputuskan dan tak bisa diputuskan sekaligus, dan di situlah semuanya runtuh, dua kalimat, anak itu menemukannya sendiri dengan menarik garis dari dua papan, aku cuma meletakkan kapur.",
+      "Lampu sinyal di ujung lini berkedip kuning, gulungan berikutnya siap, derek jalan bergerak di atas kepala seperti burung besar yang sabar, dan di luar jendela Lorong Cermin memantulkan lampu-lampu itu sampai tak berujung, aku selalu suka lorong itu di malam hari, setiap gulungan memuat pantulan gulungan lain yang memuat pantulannya sendiri, Iis bilang Si Canai pernah berhenti lama di depan pantulannya, seperti sedang memeriksa dirinya, mungkin itu yang akan kuajarkan bulan depan, kalimat yang membicarakan dirinya sendiri, aku tidak terbukti, kalimat yang benar justru karena tak terbukti, tetapi tidak malam ini, malam ini cukup laci kecil Canai Delapan yang tetap berisi satu pita tentang x tambah y, dan anak itu yang tidak mencabutnya, karena ia sudah mengerti, kejujuran yang bisa diperiksa selalu menyisakan ruang, dan ruang itu bukan cacat, ruang itu tempat matematika bernapas."
+    ]
+  },
+  "song": {
+    "title": "Pilih Dua",
+    "artist": "Iis & Rampak Lorong Cermin",
+    "album": "Almanak Teori dan Komputabilitas · Lagu Ketujuh",
+    "tempo": "96 BPM · Pop dengan irama rampak bedug",
+    "keySignature": "A Minor",
+    "coverImage": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B43A29",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Malam di Cilegon, derek berdengung pelan,",
+          "gulungan baja berbaris di lorong cermin panjang,",
+          "aku bermimpi mesin yang menjawab semua soalan,",
+          "tak pernah bertentangan, aturannya terang."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Mesin pertama jujur, tapi lacinya penuh,",
+          "mesin kedua kilat, tapi ya pada semua,",
+          "mesin ketiga tahu, tapi tak bisa disentuh,",
+          "aturannya cermin yang tak bisa dibaca."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-A-A",
+        "lines": [
+          "Tipis, utuh, cepat, pilih dua,",
+          "lengkap, jujur, teruji, tak bisa bersama,",
+          "di atas delapan pasal yang sederhana,",
+          "satu lampu selalu padam, itulah rahasia."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Dua pencari kukirim ke dua arah,",
+          "yang lengkap dan teruji selalu kembali,",
+          "tapi yang jujur memuat Q tak bisa diramal mudah,",
+          "buku resep semua resep tak pernah terjadi."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Pasal kesembilan, pasal kesepuluh,",
+          "kutempel satu-satu di dada mesin,",
+          "kalimat baru datang dan duduk bersimpuh",
+          "di laci yang jujur, menunggu angin."
+        ]
+      },
+      {
+        "label": "Reff Penutup",
+        "rhymePattern": "A-A-A-A",
+        "lines": [
+          "Tipis, utuh, cepat, pilih dua,",
+          "Aki tersenyum di samping batu tua,",
+          "satu lampu padam bukanlah cela,",
+          "itu teorema yang menjaga kita."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai lagu pop yang ditopang irama rampak bedug, seni menabuh bedug beramai-ramai dari Banten yang berkembang di Pandeglang dari tradisi menabuh bedug bersahutan di bulan Ramadan, dan kini tampil di panggung-panggung festival. Tiga bedug besar menabuh pola bersahutan di bawah gitar dan vokal; di bait-bait, hanya dua bedug yang berbunyi bersamaan, sementara yang ketiga diam, seperti segitiga Iis yang hanya bisa menyalakan dua lampu. Reff dinyanyikan bersama dengan ketiga bedug bergantian mengisi, tak pernah ketiganya serentak. Bridge melambat: bedug berhenti, tinggal ketukan palu kecil di atas batu, seperti Aki Juhri memukul emping, satu pasal demi satu pasal. Reff Penutup kembali penuh dan berakhir pada akor minor yang dibiarkan terbuka, seperti laci Canai Delapan yang tak pernah kosong."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Lorong Cermin di Kota Baja",
+    "intro": "Duduklah dengan nyaman, letakkan tangan di pangkuan, dan biarkan bahumu turun. Kita akan berjalan di gudang koil pabrik baja Cilegon pada malam hari, berdiri di depan tiga mesin di laboratorium mutu, mengikuti dua pencari yang berangkat serentak, duduk di dapur emping saat subuh, dan memegang tuas sebuah segitiga baja. Bernapaslah perlahan, dan ikuti setiap langkah tanpa terburu-buru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Lorong yang Tak Berujung",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu melangkah masuk ke gudang yang luas dan sunyi. Di kiri dan kananmu berjajar gulungan baja setinggi bahu, permukaannya licin seperti kaca. Setiap gulungan memantulkan gulungan di seberangnya, yang memantulkan balik, sampai lorong di depanmu tampak tak berujung. Di langit-langit, sebuah derek berdengung pelan lalu diam.",
+        "sensoryCue": "Rasakan udara gudang yang sejuk dan berbau logam, dan dengar dengung derek yang memudar.",
+        "image": "/images/aritmetika-robinson-tanpa-perluasan-lengkap/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: adakah teori $\\mathbf{T} \\supseteq \\mathbf{Q}$ yang lengkap, konsisten, dan teraksiomakan sekaligus?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dua Lampu dan Satu Laci",
+        "durationSeconds": 35,
+        "prompt": "Kini kau berdiri di laboratorium mutu. Di depanmu sebuah kotak baja dengan dua lampu di dadanya: hijau untuk terbukti, soga untuk tersangkal. Di bawahnya ada laci kecil untuk kalimat yang belum dijawab. Letakkan sehelai pita di celahnya. Perhatikan: bila mesin itu jujur, kedua lampu tak pernah menyala bersama. Bila mesin itu lengkap, lacinya akhirnya selalu kosong.",
+        "sensoryCue": "Rasakan pita baja tipis yang dingin di ujung jarimu, dan cahaya hijau yang hangat di wajahmu.",
+        "conceptAnchor": "Konsisten: tak ada $\\varphi$ dengan $\\mathbf{T} \\vdash \\varphi$ dan $\\mathbf{T} \\vdash \\lnot \\varphi$. Lengkap: untuk setiap kalimat, $\\mathbf{T} \\vdash \\varphi$ atau $\\mathbf{T} \\vdash \\lnot \\varphi$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Dua Pencari Berangkat",
+        "durationSeconds": 40,
+        "prompt": "Dua robot kecil dari potongan pelat dan rotan berdiri di sampingmu. Kau membisikkan satu kalimat kepada keduanya. Yang satu berangkat mencari buktinya, yang lain mencari bukti ingkarannya. Mereka berderak menjauh di atas rol baja, ke dua ujung lorong yang berlawanan. Kalau aturannya bisa diperiksa dan setiap kalimat pasti diputuskan, salah satu dari mereka pasti kembali. Tunggulah dengan tenang.",
+        "sensoryCue": "Dengarkan derak dua pasang rol yang perlahan menjauh ke dua arah, lalu hening.",
+        "conceptAnchor": "Lengkap dan teraksiomakan berarti terputuskan: cari serentak derivasi $\\varphi$ dan $\\lnot \\varphi$ dari aksioma yang terhitung."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Dapur Emping Saat Subuh",
+        "durationSeconds": 40,
+        "prompt": "Lorong memudar, dan kau duduk di dingklik kayu di sebuah dapur kecil. Bau melinjo sangrai memenuhi udara. Seorang kakek meletakkan biji yang masih panas di atas batu ceper dan memukulnya dengan palu, pelan, pelan, sampai pipih dan bundar. Ia berkata tanpa menoleh: tipis, utuh, cepat, pilih dua. Biarkan kalimat itu tinggal sebentar di dalam dirimu.",
+        "sensoryCue": "Rasakan hangat tungku di lututmu dan bunyi palu yang teratur seperti detak jantung.",
+        "conceptAnchor": "Dua dari tiga: $\\mathbf{Q}$ (konsisten, teraksiomakan), $\\{0 \\neq 0\\}$ (lengkap, teraksiomakan), $\\mathbf{TA}$ (lengkap, konsisten)."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Segitiga dengan Dua Lampu",
+        "durationSeconds": 45,
+        "prompt": "Terakhir, di depanmu berdiri sebuah segitiga baja dengan lampu di setiap sudut. Peganglah tuas kuningan di tengahnya. Dorong sedikit: dua lampu menyala. Dorong lagi, mencoba menyalakan yang ketiga: satu lampu lain padam. Cobalah sekali lagi dengan lembut, lalu lepaskan tuasnya. Tak ada yang rusak. Segitiga itu hanya setia pada sebuah kebenaran. Tarik napas dalam, hembuskan pelan, dan kembalilah ke ruanganmu.",
+        "sensoryCue": "Rasakan tuas kuningan yang licin dan hangat di telapak tanganmu, dan cahaya dua lampu yang tenang.",
+        "conceptAnchor": "Teorema: tidak ada perluasan $\\mathbf{Q}$ yang lengkap, konsisten, dan teraksiomakan; setiap perluasan $\\mathbf{Q}$ yang konsisten dan teraksiomakan taklengkap."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang sering muncul ketika pertama kali bertemu teorema ini: apa yang sebenarnya dikatakannya, apa arti ketiga sifatnya, di mana orang sering tergelincir, dan bagaimana kaitannya dengan rumusan Gödel serta bab-bab berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa isi teorema bagian ini?",
+        "answer": "Tidak ada perluasan $\\mathbf{Q}$ yang sekaligus lengkap, konsisten, dan teraksiomakan. Setara: setiap teori yang memuat $\\mathbf{Q}$, konsisten, dan teraksiomakan pasti taklengkap, yaitu ada kalimat $\\varphi$ dengan $\\mathbf{T} \\nvdash \\varphi$ dan $\\mathbf{T} \\nvdash \\lnot \\varphi$.",
+        "formula": "\\text{tidak ada } \\mathbf{T} \\supseteq \\mathbf{Q} \\text{ yang lengkap, konsisten, dan teraksiomakan}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Bagaimana buktinya?",
+        "answer": "Dua kalimat. Dari bagian sebelumnya, tidak ada perluasan $\\mathbf{Q}$ yang konsisten dan terputuskan. Dari lema, setiap teori yang lengkap dan teraksiomakan terputuskan. Teori yang punya keempat sifat (memuat $\\mathbf{Q}$, lengkap, konsisten, teraksiomakan) akan terputuskan sekaligus takterputuskan."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu perluasan Q?",
+        "answer": "Teori $\\mathbf{T}$ dalam bahasa aritmetika dengan $\\mathbf{Q} \\subseteq \\mathbf{T}$: setiap teorema $\\mathbf{Q}$ juga teorema $\\mathbf{T}$. Karena teori tertutup secara deduktif, cukup bila $\\mathbf{T}$ membuktikan delapan aksioma $\\mathbf{Q}$. Contohnya $\\mathbf{Q}$ sendiri, $\\mathbf{PA}$, $\\mathbf{TA}$, dan teori tak konsisten.",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{T}"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa teorema ini disebut teorema ketaklengkapan pertama?",
+        "answer": "Karena isinya, dibaca dari arah kontraposisi, adalah bentuk modern teorema yang dibuktikan Gödel pada 1931: setiap sistem aksioma yang bisa diperiksa mesin, konsisten, dan cukup kuat untuk aritmetika dasar menyisakan kalimat aritmetika yang tidak dibuktikan dan tidak disangkalnya. Teorema ketaklengkapan kedua, tentang tak terbuktinya konsistensi teori itu sendiri, dibahas di bab berikutnya."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda “T ⊢ φ” dan “φ ∈ T”?",
+        "answer": "Untuk sebuah teori, keduanya sama artinya, karena teori tertutup secara deduktif: bila $\\mathbf{T} \\vdash \\varphi$ maka $\\varphi \\in \\mathbf{T}$, dan sebaliknya setiap anggota terbukti dari $\\mathbf{T}$. Untuk himpunan aksioma $\\Gamma$ yang belum tertutup, $\\Gamma \\vdash \\varphi$ tidak berarti $\\varphi \\in \\Gamma$.",
+        "formula": "\\varphi \\in \\mathbf{T} \\iff \\mathbf{T} \\vdash \\varphi"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana menuliskan “T teraksiomakan” dengan tepat?",
+        "answer": "Ada himpunan kalimat $\\Gamma$ sehingga $\\mathbf{T} = \\{\\varphi \\mid \\Gamma \\vdash \\varphi\\}$ dan himpunan $\\{\\ulcorner \\psi \\urcorner \\mid \\psi \\in \\Gamma\\}$ terhitung. Kata “terhitung” merujuk pada himpunan bilangan Gödel aksiomanya.",
+        "formula": "\\mathbf{T} = \\{\\varphi \\mid \\Gamma \\vdash \\varphi\\}, \\qquad \\{\\ulcorner \\psi \\urcorner \\mid \\psi \\in \\Gamma\\} \\text{ terhitung}"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu TA?",
+        "answer": "Aritmetika sejati: himpunan semua kalimat dalam bahasa aritmetika yang benar di model standar $\\mathfrak{N}$. Naskah menyebutnya “true arithmetic”. Ia lengkap dan konsisten, dan memuat $\\mathbf{Q}$.",
+        "formula": "\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\bar{mathbf{T}} le_m mathbf{T}$ dalam bukti lema?",
+        "answer": "Komplemen $\\bar{\\mathbf{T}}$ (kalimat yang bukan anggota $\\mathbf{T}$) tereduksi banyak-ke-satu ke $\\mathbf{T}$ lewat fungsi terhitung $\\ulcorner \\varphi \\urcorner \\mapsto \\ulcorner \\lnot \\varphi \\urcorner$. Untuk teori lengkap dan konsisten berlaku $\\varphi \\notin \\mathbf{T} \\iff \\lnot \\varphi \\in \\mathbf{T}$, jadi fungsi itu memang reduksi.",
+        "formula": "\\varphi \\in \\bar{\\mathbf{T}} \\iff \\lnot \\varphi \\in \\mathbf{T}"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Bukankah Gödel juga membuktikan teorema kelengkapan? Kok sekarang ketaklengkapan?",
+        "answer": "Dua kata “lengkap” yang berbeda. Teorema kelengkapan (1929) berkata sistem derivasi logika orde pertama menurunkan setiap konsekuensi semantik: bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$. Ketaklengkapan menyangkut teori: ada kalimat $\\varphi$ yang tidak dibuktikan dan tidak disangkal $\\mathbf{T}$. Keduanya tidak bertentangan: $\\varphi$ tak terbukti karena ada model $\\mathbf{T}$ tempat $\\varphi$ salah, dan $\\lnot \\varphi$ tak terbukti karena ada model tempat $\\varphi$ benar."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah teorema ini berkata ada kalimat aritmetika yang tak bisa dibuktikan sama sekali?",
+        "answer": "Tidak. Ia berkata: untuk setiap teori $\\mathbf{T}$ yang konsisten, teraksiomakan, dan memuat $\\mathbf{Q}$, ada kalimat yang tak diputuskan oleh $\\mathbf{T}$. Kalimat itu bisa saja dibuktikan di teori lain yang lebih kuat, misalnya dengan menambahkannya sebagai aksioma. Tetapi teori yang lebih kuat itu, bila tetap konsisten dan teraksiomakan, punya kalimat independennya sendiri."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Kalau aksiomanya tak hingga, apakah teorema masih berlaku?",
+        "answer": "Ya, selama himpunan aksiomanya terhitung. Teraksiomakan tidak menuntut aksioma hingga. $\\mathbf{PA}$, dengan skema induksinya yang tak hingga, tetap teraksiomakan karena memeriksa apakah sebuah kalimat contoh skema induksi itu mekanis."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah teori yang lengkap, konsisten, dan teraksiomakan memang tidak pernah ada?",
+        "answer": "Ada, asal tidak memuat $\\mathbf{Q}$. Contohnya teori urutan linear padat tanpa titik ujung: aksiomanya hingga, teorinya konsisten dan lengkap. Teorema ini hanya melarang ketiga sifat itu untuk perluasan $\\mathbf{Q}$, yaitu teori yang cukup kuat untuk mewakili setiap relasi terhitung."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa hubungan teorema ini dengan emping Aki Juhri?",
+        "answer": "Tipis, utuh, cepat: pilih dua. Begitu pula lengkap, konsisten, teraksiomakan untuk perluasan $\\mathbf{Q}$. Dua mana pun bisa didapat ($\\mathbf{Q}$, teori $\\{0 \\neq 0\\}$, $\\mathbf{TA}$), tetapi ketiganya tidak. Analoginya berhenti di sini: alasan matematisnya bukan keterbatasan tenaga, melainkan kontradiksi logis."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Siapa mewakili apa di antara tiga purwarupa Iis?",
+        "answer": "Canai Delapan adalah $\\mathbf{Q}$: konsisten dan teraksiomakan, lacinya tak pernah kosong. Canai Kilat adalah teori yang diaksiomakan oleh $\\{0 \\neq 0\\}$ (ditambah delapan pasal): lengkap dan teraksiomakan, tetapi menyalakan kedua lampu. Canai Kaca adalah $\\mathbf{TA}$: lengkap dan konsisten, tetapi aturannya tak bisa diperiksa."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Di mana konsistensi dipakai dalam bukti?",
+        "answer": "Di dua tempat. Di lema pencarian serentak, konsistensi menjamin bahwa bila derivasi $\\lnot \\varphi$ ditemukan, maka $\\varphi \\notin \\mathbf{T}$. Di teorema perluasan konsisten $\\mathbf{Q}$, konsistensi menjamin bahwa bila $\\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n})$, maka $\\mathbf{T} \\nvdash \\varphi_S(\\overline{n})$. Yang kedua adalah tempat konsistensi tak bisa dihindari."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Apakah cukup bila T hanya tercacah terhitung, bukan teraksiomakan?",
+        "answer": "Ya. Bukti lema pencarian serentak hanya memakai bahwa anggota $\\mathbf{T}$ bisa dicacah: cacah $\\mathbf{T}$ dan tunggu sampai $\\varphi$ atau $\\lnot \\varphi$ muncul. Jadi tak ada perluasan $\\mathbf{Q}$ yang lengkap, konsisten, dan tercacah terhitung. Khususnya, $\\mathbf{TA}$ bahkan tidak tercacah terhitung. Catatan ini pengayaan; sebaliknya, setiap teori tercacah terhitung juga teraksiomakan oleh himpunan aksioma terhitung (teorema Craig), jadi kedua rumusan setara."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apa beda rumusan ini dengan rumusan Gödel 1931?",
+        "answer": "Gödel memakai konsistensi-$\\omega$, syarat yang lebih kuat daripada konsistensi biasa, dan belum bisa berbicara tentang teori teraksiomakan secara umum, karena definisi formal keterhitungan belum ada. Pelemahan ke konsistensi biasa datang tak lama kemudian (pengayaan: Rosser, 1936)."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Kalimat independen mana yang dijamin oleh teorema ini?",
+        "answer": "Bukti ini tidak menunjuk kalimat mana pun; ia hanya menjamin bahwa kalimat seperti itu ada. Bab berikutnya membangun satu secara eksplisit: kalimat Gödel $\\gamma_{\\mathbf{T}}$, yang di dalam $\\mathbf{T}$ setara dengan “aku tidak terbukti dalam $\\mathbf{T}$”, lewat lema titik tetap.",
+        "formula": "\\mathbf{T} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah teorema ini berlaku untuk teori himpunan ZFC?",
+        "answer": "Ya, lewat tafsiran. $\\mathbf{ZFC}$ bukan teori dalam bahasa aritmetika, tetapi di dalamnya bilangan asli bisa didefinisikan sehingga aksioma $\\mathbf{Q}$ berlaku. Bagian terakhir bab ini menunjukkan bahwa karena itu tak ada perluasan $\\mathbf{ZFC}$ yang lengkap, konsisten, dan teraksiomakan secara terhitung."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Latihan singkat: bila φ independen dari T, apakah T ditambah ¬φ juga taklengkap?",
+        "answer": "Ya. Teori dengan aksioma $\\Gamma \\cup \\{\\lnot \\varphi\\}$ konsisten (bila tidak, $\\Gamma \\vdash \\varphi$, padahal $\\mathbf{T} \\nvdash \\varphi$), teraksiomakan, dan memuat $\\mathbf{Q}$. Menurut teorema, ia taklengkap. Kedua arah tambalan sama-sama meninggalkan lubang baru.",
+        "formula": "\\Gamma \\cup \\{\\lnot \\varphi\\} \\text{ konsisten, terhitung} \\;\\Longrightarrow\\; \\text{taklengkap}"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli bagian ini dari bab Theories and Computability di Open Logic: teorema bahwa $\\mathbf{Q}$ tak punya perluasan yang lengkap, konsisten, dan teraksiomakan, buktinya, serta catatan tentang rumusan Gödel tahun 1931 dan tentang dua dari tiga sifat. Sesudahnya ada ringkasan bahan dari bagian-bagian sebelumnya yang dipakai bukti, catatan pemula, contoh tambahan, dan latihan.",
+    "blocks": [
+      {
+        "kind": "prop",
+        "title": "Teorema",
+        "body": "Tidak ada perluasan $\\mathbf{Q}$ yang lengkap, konsisten, dan teraksiomakan.",
+        "formula": "\\text{tidak ada } \\mathbf{T} \\supseteq \\mathbf{Q} \\text{ yang lengkap, konsisten, dan teraksiomakan}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Kita sudah tahu bahwa tidak ada perluasan $\\mathbf{Q}$ yang konsisten dan terputuskan. Tetapi bila $\\mathbf{T}$ lengkap dan teraksiomakan, maka $\\mathbf{T}$ terputuskan."
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan: Rumusan Gödel 1931",
+        "body": "Teorema ini tidak jauh dari rumusan asli Gödel tahun 1931 untuk Teorema Ketaklengkapan Pertama. Selain istilah yang lebih modern, perbedaan kuncinya adalah ini: Gödel memakai “konsisten-$\\omega$”, bukan “konsisten”; dan ia tidak bisa mengatakan “teraksiomakan” dalam keumuman penuh, karena pengertian formal keterhitungan belum tersedia. (Model-model formal keterhitungan dikembangkan dalam dasawarsa berikutnya, termasuk oleh Gödel, dan sebagian besar justru untuk dapat mencirikan jenis teori yang terkena gejala Gödel.)"
+      },
+      {
+        "kind": "explain",
+        "title": "Penjelasan: Tak Bisa Semuanya",
+        "body": "Teorema ini berkata bahwa kita tidak bisa memiliki semuanya, yaitu kelengkapan, konsistensi, dan keteraksiomaan. Tetapi bila salah satunya dilepas, dua lainnya bisa didapat: $\\mathbf{Q}$ konsisten dan teraksiomakan secara terhitung, tetapi tidak lengkap; teori tak konsisten lengkap dan teraksiomakan secara terhitung (misalnya oleh $\\{0 \\neq 0\\}$), tetapi tidak konsisten; dan himpunan kalimat aritmetika yang benar lengkap dan konsisten, tetapi tidak teraksiomakan secara terhitung.",
+        "formula": "\\mathbf{Q}: \\text{konsisten, teraksiomakan} \\qquad \\{0 \\neq 0\\}: \\text{lengkap, teraksiomakan} \\qquad \\mathbf{TA}: \\text{lengkap, konsisten}"
+      },
+      {
+        "kind": "defn",
+        "title": "Bahan: Teori",
+        "body": "Dari pengantar bab. Sebuah teori adalah himpunan kalimat yang tertutup secara deduktif, yaitu bila $\\mathbf{T}$ membuktikan $\\varphi$ maka $\\varphi$ ada di $\\mathbf{T}$. Teori paling baik dibayangkan sebagai sekumpulan kalimat beserta semua akibatnya. $\\mathbf{Q}$ menyebut teori yang terdiri atas semua kalimat yang terturunkan dari delapan aksiomanya. Dengan bilangan Gödel $\\ulcorner \\varphi \\urcorner$, kita bisa bertanya apakah berbagai himpunan formula terhitung atau tidak.",
+        "formula": "\\mathbf{T} \\vdash \\varphi \\;\\Longrightarrow\\; \\varphi \\in \\mathbf{T}"
+      },
+      {
+        "kind": "defn",
+        "title": "Bahan: Konsisten",
+        "body": "Dari bagian Perluasan Konsisten $\\mathbf{Q}$. Sebuah teori konsisten bila ia tidak membuktikan $\\varphi$ sekaligus $\\lnot \\varphi$ untuk formula $\\varphi$ mana pun. Karena dari kontradiksi apa saja bisa diturunkan, teori yang tak konsisten itu remeh: setiap kalimat terbukti. Teori yang konsisten-$\\omega$ jelas konsisten, tetapi konsistensi adalah syarat yang lebih lemah."
+      },
+      {
+        "kind": "defn",
+        "title": "Bahan: Lengkap",
+        "body": "Dari bagian Teori Lengkap Teraksiomakan Itu Terputuskan. Sebuah teori disebut lengkap bila untuk setiap kalimat $\\varphi$, $\\varphi$ atau $\\lnot \\varphi$ terbukti.",
+        "formula": "\\mathbf{T} \\vdash \\varphi \\;\\text{ atau }\\; \\mathbf{T} \\vdash \\lnot \\varphi"
+      },
+      {
+        "kind": "defn",
+        "title": "Bahan: Teraksiomakan",
+        "body": "Dari bagian Teori Teraksiomakan. Sebuah teori $\\mathbf{T}$ disebut teraksiomakan bila ia punya himpunan aksioma $\\Gamma$ yang terhitung. (Bahwa $\\Gamma$ himpunan aksioma untuk $\\mathbf{T}$ berarti $\\mathbf{T} = \\{\\varphi \\mid \\Gamma \\vdash \\varphi\\}$.) Setiap aksiomatisasi “wajar” untuk bilangan asli punya sifat ini. Khususnya, setiap teori dengan himpunan aksioma hingga teraksiomakan.",
+        "formula": "\\mathbf{T} = \\{\\varphi \\mid \\Gamma \\vdash \\varphi\\}, \\quad \\Gamma \\text{ terhitung}"
+      },
+      {
+        "kind": "prop",
+        "title": "Bahan: Lema Tercacah Terhitung",
+        "body": "Bila $\\mathbf{T}$ teraksiomakan, maka $\\mathbf{T}$ tercacah terhitung. Buktinya: $\\varphi \\in \\mathbf{T}$ jika dan hanya jika ada daftar hingga aksioma $\\psi_1, \\dots, \\psi_k$ di $\\Gamma$ dan derivasi $(\\psi_1 \\land \\dots \\land \\psi_k) \\to \\varphi$ dalam logika orde pertama; himpunan yang didefinisikan dengan “ada … sehingga …”, dengan bagian kedua terhitung, tercacah terhitung.",
+        "formula": "\\varphi \\in \\mathbf{T} \\iff \\exists \\psi_1, \\dots, \\psi_k \\in \\Gamma\\;\\big(\\vdash (\\psi_1 \\land \\dots \\land \\psi_k) \\to \\varphi\\big)"
+      },
+      {
+        "kind": "prop",
+        "title": "Bahan: Lema Terputuskan",
+        "body": "Bila $\\mathbf{T}$ lengkap dan teraksiomakan, maka $\\mathbf{T}$ terputuskan. Buktinya: bila $\\mathbf{T}$ tak konsisten, jawab saja “ya”. Bila konsisten, cari serentak derivasi $\\varphi$ dan derivasi $\\lnot \\varphi$ dari $\\mathbf{T}$; karena lengkap, salah satunya ditemukan, dan karena konsisten, bila derivasi $\\lnot \\varphi$ yang ditemukan, tak ada derivasi $\\varphi$. Atau: $\\mathbf{T}$ tercacah terhitung, dan $\\varphi \\in \\bar{\\mathbf{T}}$ jika dan hanya jika $\\lnot \\varphi \\in \\mathbf{T}$, jadi $\\bar{\\mathbf{T}} \\le_m \\mathbf{T}$ juga tercacah terhitung.",
+        "formula": "\\varphi \\in \\bar{\\mathbf{T}} \\iff \\lnot \\varphi \\in \\mathbf{T}, \\qquad \\bar{\\mathbf{T}} \\le_m \\mathbf{T}"
+      },
+      {
+        "kind": "prop",
+        "title": "Bahan: Perluasan Konsisten Q Takterputuskan",
+        "body": "Bila $\\mathbf{T}$ teori konsisten yang memuat $\\mathbf{Q}$, maka $\\mathbf{T}$ tidak terputuskan. Buktinya lewat lema bahwa tidak ada relasi terhitung universal: bila $\\mathbf{T}$ terputuskan, relasi $R(x, y)$, “$x$ menyandikan formula $\\varphi(u)$ dan $\\mathbf{T}$ membuktikan $\\varphi(\\overline{y})$”, terhitung; dan karena setiap relasi terhitung $S$ terwakili dalam $\\mathbf{Q}$, dan karena itu dalam $\\mathbf{T}$, oleh suatu $\\varphi_S(u)$, sementara $\\mathbf{T}$ konsisten, berlaku $S(y) \\iff R(\\ulcorner \\varphi_S(u) \\urcorner, y)$ untuk setiap $y$.",
+        "formula": "S(n) \\Rightarrow \\mathbf{T} \\vdash \\varphi_S(\\overline{n}), \\qquad \\lnot S(n) \\Rightarrow \\mathbf{T} \\vdash \\lnot \\varphi_S(\\overline{n}) \\Rightarrow \\mathbf{T} \\nvdash \\varphi_S(\\overline{n})"
+      },
+      {
+        "kind": "defn",
+        "title": "Bahan: Aritmetika Sejati",
+        "body": "Aritmetika sejati adalah teori $\\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}$, yaitu himpunan kalimat dalam bahasa aritmetika yang benar pada tafsiran standar. Menurut akibat di bagian Perluasan Konsisten $\\mathbf{Q}$, aritmetika sejati tidak terputuskan.",
+        "formula": "\\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Peran Setiap Syarat",
+        "body": "Bukti memakai keempat syarat, dua-dua. Lengkap dan teraksiomakan menghasilkan terputuskan. Konsisten dan memuat $\\mathbf{Q}$ menghasilkan takterputuskan. Contoh-contoh dalam penjelasan naskah menunjukkan bahwa tiga syarat yang disebut dalam judul tak bisa dibuang; syarat keempat juga tak bisa: teori urutan linear padat tanpa titik ujung lengkap, konsisten, dan teraksiomakan, tetapi tidak memuat $\\mathbf{Q}$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Dua Arti “Lengkap”",
+        "body": "Teorema kelengkapan logika orde pertama berkata: bila $\\Gamma \\vDash \\varphi$, maka $\\Gamma \\vdash \\varphi$. Itu sifat sistem derivasi, dan berlaku untuk setiap $\\Gamma$. Kelengkapan sebuah teori berkata: untuk setiap kalimat, $\\varphi$ atau $\\lnot \\varphi$ terbukti. Teori yang taklengkap punya model-model yang tidak sepakat tentang suatu kalimat; teorema kelengkapan justru menjamin hal itu: karena $\\mathbf{T} \\nvdash \\varphi$, ada model $\\mathbf{T}$ tempat $\\varphi$ salah."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Teori Tak Konsisten Memuat Q",
+        "body": "Teori yang diaksiomakan oleh $\\{0 \\neq 0\\}$ adalah himpunan semua kalimat: dari aksioma identitas diperoleh $0 = 0$, bersama $\\lnot (0 = 0)$ terjadi kontradiksi, dan dari kontradiksi setiap kalimat terturunkan. Karena itu ia memuat $\\mathbf{Q}$ secara cuma-cuma. Himpunan aksiomanya hingga, jadi terhitung. Teori ini menunjukkan bahwa syarat konsistensi sungguh diperlukan.",
+        "formula": "\\{0 \\neq 0\\} \\vdash 0 = 0 \\land \\lnot (0 = 0)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Aritmetika Sejati Bahkan Tak Tercacah (pengayaan)",
+        "body": "Bukti lema pencarian serentak sebenarnya hanya memakai bahwa $\\mathbf{T}$ tercacah terhitung: cacah anggota $\\mathbf{T}$ satu per satu dan tunggu sampai $\\varphi$ atau $\\lnot \\varphi$ muncul. Jadi setiap teori yang lengkap dan tercacah terhitung terputuskan. Karena $\\mathbf{TA}$ lengkap tetapi takterputuskan, $\\mathbf{TA}$ bahkan tidak tercacah terhitung. Sebaliknya, setiap teori tercacah terhitung bisa diberi himpunan aksioma yang terhitung (teorema Craig), sehingga untuk teori, “tercacah terhitung” dan “teraksiomakan” setara."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Kalimat yang Tak Ditunjuk",
+        "body": "Bukti di sini menunjukkan bahwa teori seperti itu taklengkap, tetapi tidak memberi kalimat independennya. Bab berikutnya, Ketaklengkapan dan Keterbuktian, membangun kalimat seperti itu secara eksplisit dengan lema titik tetap: kalimat yang di dalam $\\mathbf{T}$ setara dengan pernyataan bahwa dirinya tak terbukti. Catatan ini pengayaan."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Q dan Komutativitas (pengayaan)",
+        "body": "Kalimat $\\forall x\\,\\forall y\\,(x + y = y + x)$ tidak diputuskan oleh $\\mathbf{Q}$. Ia benar di $\\mathfrak{N}$, dan $\\mathbf{Q}$ hanya membuktikan yang benar di $\\mathfrak{N}$, jadi $\\mathbf{Q}$ tidak menyangkalnya. Tetapi ada model $\\mathbf{Q}$ yang tidak standar tempat penjumlahan tidak komutatif, jadi $\\mathbf{Q}$ juga tidak membuktikannya. Kalimat ini terbukti di $\\mathbf{PA}$ dengan induksi; $\\mathbf{PA}$ punya kalimat independennya sendiri.",
+        "formula": "\\mathbf{Q} \\nvdash \\forall x\\,\\forall y\\,(x + y = y + x), \\qquad \\mathbf{PA} \\vdash \\forall x\\,\\forall y\\,(x + y = y + x)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Aritmetika Peano",
+        "body": "$\\mathbf{PA}$ diaksiomakan oleh aksioma $\\mathbf{Q}$ dan semua contoh skema induksi $(\\varphi(0) \\land \\forall x\\,(\\varphi(x) \\to \\varphi(x'))) \\to \\forall x\\,(\\varphi(x))$. Memeriksa apakah sebuah kalimat salah satu aksioma itu mekanis, jadi $\\mathbf{PA}$ teraksiomakan. Semua aksiomanya benar di $\\mathfrak{N}$, jadi $\\mathbf{PA}$ konsisten. Menurut teorema, $\\mathbf{PA}$ taklengkap.",
+        "formula": "(\\varphi(0) \\land \\forall x\\,(\\varphi(x) \\to \\varphi(x'))) \\to \\forall x\\,(\\varphi(x))"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Teori Lengkap tanpa Q",
+        "body": "Teori urutan linear padat tanpa titik ujung, dalam bahasa dengan satu relasi $<$, diaksiomakan oleh beberapa kalimat (urutan linear tegas, padat, tanpa unsur terkecil dan terbesar). Semua model terbilangnya isomorfik dan ia tak punya model hingga, sehingga teorinya lengkap. Ia konsisten (model: $\\mathbb{Q}$ dengan urutan biasa) dan teraksiomakan. Teorema tidak melarangnya, karena teori ini tidak memuat $\\mathbf{Q}$; bahasanya bahkan tidak punya $0$, $'$, $+$, $\\times$.",
+        "formula": "\\forall x\\,\\forall y\\,(x < y \\to \\exists z\\,(x < z \\land z < y))"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Menambah Satu Aksioma",
+        "body": "Misalkan $\\mathbf{T}$ konsisten, diaksiomakan oleh $\\Gamma$ yang terhitung, memuat $\\mathbf{Q}$, dan $\\varphi$ independen dari $\\mathbf{T}$. Teori dengan aksioma $\\Gamma \\cup \\{\\varphi\\}$ konsisten, sebab bila tidak, $\\Gamma \\vdash \\lnot \\varphi$. Aksiomanya terhitung, dan ia memuat $\\mathbf{Q}$. Jadi ia taklengkap. Hal yang sama berlaku untuk $\\Gamma \\cup \\{\\lnot \\varphi\\}$.",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\text{ tak konsisten} \\;\\Longrightarrow\\; \\Gamma \\vdash \\lnot \\varphi"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Komplemen Teori Lengkap",
+        "body": "Misalkan $\\mathbf{T}$ lengkap dan konsisten. Tunjukkan bahwa untuk setiap kalimat $\\varphi$: $\\varphi \\notin \\mathbf{T}$ jika dan hanya jika $\\lnot \\varphi \\in \\mathbf{T}$. Tunjukkan arah mana yang memakai kelengkapan dan arah mana yang memakai konsistensi."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Q Ditambah Satu Kalimat Keliru",
+        "body": "Tunjukkan bahwa teori yang diaksiomakan oleh aksioma $\\mathbf{Q}$ ditambah $\\forall x\\,\\forall y\\,(x = y)$ tak konsisten. Petunjuk: $Q_2$ memberi $0 \\neq 0'$. Apa yang dikatakan contoh ini tentang tiga sifat dalam teorema?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: TA Tidak Teraksiomakan",
+        "body": "Tanpa memakai teorema bagian ini secara langsung, tunjukkan bahwa $\\mathbf{TA}$ tidak teraksiomakan dengan menggabungkan tiga fakta: $\\mathbf{TA}$ lengkap, $\\mathbf{TA}$ takterputuskan, dan lema bahwa teori lengkap teraksiomakan terputuskan."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Tiga Perluasan, Tiga Sifat",
+        "body": "Untuk masing-masing teori berikut, tentukan sifat mana (lengkap, konsisten, teraksiomakan) yang dimilikinya, dan beri alasan: (a) $\\mathbf{PA}$; (b) teori yang diaksiomakan oleh $\\mathbf{TA} \\cup \\{0 \\neq 0\\}$; (c) teori yang diaksiomakan oleh aksioma $\\mathbf{Q}$ ditambah satu kalimat yang benar di $\\mathfrak{N}$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Sejarah Singkat (pengayaan)",
+        "body": "Gödel mengumumkan hasilnya pada 7 September 1930 dalam diskusi di Königsberg, dan makalahnya terbit pada 1931 dengan judul tentang kalimat-kalimat yang secara formal tak terputuskan dalam Principia Mathematica dan sistem-sistem sejenis. Pada 1936, Rosser melemahkan syarat konsistensi-$\\omega$ menjadi konsistensi biasa, sementara Church dan Turing memberi definisi tepat tentang keterhitungan. Dengan definisi itu, “sistem formal” dalam teorema Gödel bisa dibaca sebagai teori yang teraksiomakan secara terhitung, seperti dalam rumusan bagian ini."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{$\\Th{Q}$ has no Complete, Consistent, \\printtoken{S}{axiomatizable}\n  Extensions}\n\n\\begin{thm}\n\\ollabel{thm:first-incompleteness}\nThere is no complete, consistent, !!{axiomatizable} extension of\n$\\Th{Q}$.\n\\end{thm}\n\n\\begin{proof}\nWe already know that there is no consistent, decidable extension of\n$\\Th{Q}$. But if $\\Th{T}$ is complete and !!{axiomatizable}, then\nit is decidable. \n\\end{proof}\n\n\\begin{explain}\nThis theorem is not that far from G\\\"odel's original 1931 formulation\nof the First Incompleteness Theorem. Aside from the more modern\nterminology, the key differences are these: G\\\"odel has\n``$\\omega$-consistent'' instead of ``consistent''; and he could not\nsay ``!!{axiomatizable}'' in full generality, since the formal\nnotion of computability was not in place yet. (The formal models of\ncomputability were developed over the following decade, including by\nG\\\"odel, and in large part to be able to characterize the kinds of\ntheories that are susceptible to the G\\\"odel phenomenon.)\n\nThe theorem says you can't have it all, namely, completeness,\nconsistency, and !!{axiomatizability}. If you give up any one of\nthese, though, you can have the other two: $\\Th{Q}$ is consistent and\ncomputably axiomatized, but not complete; the inconsistent theory is\ncomplete, and computably axiomatized (say, by $\\{ \\eq/[0][0] \\}$), but\nnot consistent; and the set of true sentences of arithmetic is complete\nand consistent, but it is not computably axiomatized.\n\\end{explain}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Theorem",
+        "text": "No extension of Robinson arithmetic Q can be complete, consistent, and axiomatizable all at once.",
+        "formula": "\\text{tidak ada } \\mathbf{T} \\supseteq \\mathbf{Q} \\text{ yang lengkap, konsisten, dan teraksiomakan}"
+      },
+      {
+        "heading": "A Two-Line Proof",
+        "text": "Consistent extensions of Q are already known to be undecidable, while any complete and axiomatizable theory is decidable; a theory with all the properties would be both.",
+        "formula": "\\text{lengkap} + \\text{teraksiomakan} \\Rightarrow \\text{terputuskan}, \\qquad \\text{konsisten} + \\mathbf{Q} \\subseteq \\mathbf{T} \\Rightarrow \\text{takterputuskan}"
+      },
+      {
+        "heading": "Gödel's 1931 Formulation",
+        "text": "The result is close to Gödel's original first incompleteness theorem, which assumed omega-consistency and could not speak of axiomatizability in general, since formal models of computability were developed only in the following decade."
+      },
+      {
+        "heading": "Any Two of Three",
+        "text": "Dropping any one property leaves the other two attainable: Q is consistent and axiomatizable, the inconsistent theory is complete and axiomatizable, and true arithmetic is complete and consistent.",
+        "formula": "\\mathbf{Q}, \\qquad \\{0 \\neq 0\\}, \\qquad \\mathbf{TA} = \\{\\varphi \\mid \\mathfrak{N} \\vDash \\varphi\\}"
+      }
+    ]
+  }
+}

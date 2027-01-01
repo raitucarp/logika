@@ -1,0 +1,1670 @@
+{
+  "sectionId": "inc-req-min",
+  "slug": "minimisasi-teratur-terwakili",
+  "partSlug": "ketidaklengkapan",
+  "chapterSlug": "keterwakilan-dalam-q",
+  "title": "Batang Pertama yang Menembus Uap",
+  "originalTitle": "Regular Minimization is Representable in Q",
+  "texPath": "content/incompleteness/representability-in-q/minimization-representable.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/incompleteness/representability-in-q/minimization-representable.tex",
+  "concepts": [
+    {
+      "id": "min-recall-q",
+      "kind": "Penjelasan",
+      "label": "Aksioma Q yang Dipakai di Sini",
+      "formula": "Q_1\\colon \\forall x\\,\\forall y\\,(x' = y' \\to x = y) \\quad Q_2\\colon \\forall x\\,(0 \\neq x') \\quad Q_3\\colon \\forall x\\,(x = 0 \\lor \\exists y\\,(x = y')) \\quad Q_4\\colon \\forall x\\,((x + 0) = x) \\quad Q_5\\colon \\forall x\\,\\forall y\\,((x + y') = (x + y)') \\quad Q_8\\colon \\forall x\\,\\forall y\\,(x < y \\leftrightarrow \\exists z\\,((z' + x) = y))",
+      "summary": "Dari pengantar bab: aritmetika Robinson $\\mathbf{Q}$ punya delapan aksioma. Bagian ini memakai enam di antaranya: $Q_1$ (penerus satu-satu), $Q_2$ ($0$ bukan penerus), $Q_3$ (setiap bilangan nol atau penerus), $Q_4$ dan $Q_5$ (definisi rekursif penjumlahan), serta $Q_8$, yang mendefinisikan $x < y$ sebagai adanya $z$ dengan $(z' + x) = y$. Aksioma perkalian $Q_6$ dan $Q_7$ tidak diperlukan.",
+      "connectionNote": "Di kantor lapangan Kamojang, aturan pemeriksaan laporan bor ditulis di sebuah buku tipis bernama Buku Delapan Pasal. Abah Ajat hanya mau menandatangani apa yang bisa diturunkan dari pasal-pasal itu."
+    },
+    {
+      "id": "min-recall-numeral",
+      "kind": "Penjelasan",
+      "label": "Numeral",
+      "formula": "\\overline{0} \\equiv 0, \\quad \\overline{1} \\equiv 0', \\quad \\overline{2} \\equiv 0'', \\quad \\overline{n+1} \\equiv \\overline{n}'",
+      "summary": "Untuk setiap bilangan asli $n$, numeral $\\overline{n}$ adalah term $0$ yang diikuti $n$ tanda aksen. Jadi $\\overline{n+1}$ adalah term $\\overline{n}'$, sama persis sebagai rangkaian simbol. Fakta kecil ini dipakai berulang kali dalam bukti: menaikkan $n$ satu langkah berarti menambah satu aksen.",
+      "connectionNote": "Rangkaian pipa bor dimulai dari kepala sumur, lalu disambung batang demi batang. Batang ke-$n$ adalah kepala sumur yang disusul $n$ sambungan."
+    },
+    {
+      "id": "min-recall-rep",
+      "kind": "Definisi",
+      "label": "Fungsi Terwakili dalam Q",
+      "formula": "f(n_0, \\dots, n_k) = m \\;\\Rightarrow\\; \\mathbf{Q} \\vdash \\varphi_f(\\overline{n_0}, \\dots, \\overline{n_k}, \\overline{m}) \\;\\text{ dan }\\; \\mathbf{Q} \\vdash \\forall y\\,(\\varphi_f(\\overline{n_0}, \\dots, \\overline{n_k}, y) \\to \\overline{m} = y)",
+      "summary": "Fungsi $f(x_0, \\dots, x_k)$ terwakili dalam $\\mathbf{Q}$ bila ada formula $\\varphi_f(x_0, \\dots, x_k, y)$ sehingga setiap kali $f(n_0, \\dots, n_k) = m$, $\\mathbf{Q}$ membuktikan dua hal: formula itu berlaku pada numeral masukan dan numeral nilai, dan nilai itu satu-satunya $y$ yang memenuhinya. Di bab ini $\\varphi_f$ adalah formula, bukan fungsi berindeks seperti di Tahap Komputabilitas.",
+      "connectionNote": "Laporan bor baru sah bila Abah membubuhkan dua tanda tangan: satu untuk “benar di batang ini”, satu lagi untuk “tak ada batang lain yang juga benar”."
+    },
+    {
+      "id": "min-recall-mu",
+      "kind": "Definisi",
+      "label": "Minimisasi Reguler",
+      "formula": "f(z) = \\mu x\\,[g(x, z) = 0], \\qquad g \\text{ reguler: } \\forall z\\;\\exists x\\;\\, g(x, z) = 0",
+      "summary": "Fungsi total $g(x, z)$ disebut reguler bila untuk setiap $z$ ada $x$ dengan $g(x, z) = 0$. Untuk $g$ seperti itu, pencarian tak terbatas $\\mu x\\,[g(x, z) = 0]$ memeriksa $x = 0, 1, 2, \\dots$ dan berhenti di $x$ terkecil yang memberi $0$. Karena $g$ reguler, pencarian selalu berhenti, sehingga $f$ total. Nilai $f(z)$ adalah bilangan $x$ yang (a) memenuhi $g(x, z) = 0$ dan (b) terkecil di antara yang begitu.",
+      "connectionNote": "Untuk setiap titik bor $z$, menara bor menurunkan batang demi batang dan berhenti di batang pertama yang menembus uap. Peta lapangan menjanjikan bahwa setiap titik yang dipilih pasti tembus suatu saat."
+    },
+    {
+      "id": "min-goal",
+      "kind": "Penjelasan",
+      "label": "Langkah Terakhir Penutupan",
+      "formula": "\\varphi_g \\text{ mewakili } g \\;\\Longrightarrow\\; \\exists \\varphi_f \\text{ yang mewakili } f(z) = \\mu x\\,[g(x, z) = 0]",
+      "summary": "Rencana bab: tunjukkan bahwa fungsi dasar (nol, penerus, proyeksi, tambah, kali, fungsi karakteristik $=$) terwakili, dan bahwa fungsi-fungsi terwakili tertutup terhadap komposisi dan minimisasi reguler. Bagian sebelumnya menangani komposisi. Bagian ini menangani minimisasi reguler, langkah penutupan yang terakhir.",
+      "connectionNote": "Laporan tentang batang tembus adalah jenis laporan terakhir yang belum punya format baku di kantor lapangan. Setelah format ini disahkan, semua laporan pemboran bisa disusun dari format-format yang sudah ada."
+    },
+    {
+      "id": "min-formula",
+      "kind": "Definisi",
+      "label": "Formula Wakil Pencarian Terkecil",
+      "formula": "\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))",
+      "summary": "Bila $\\varphi_g(x, z, y)$ mewakili $g(x, z)$, pilihan yang wajar untuk mewakili $f(z) = \\mu x\\,[g(x, z) = 0]$ adalah formula di atas. Konjungsi pertama mengatakan $g(y, z) = 0$; konjungsi kedua mengatakan bahwa untuk setiap $w < y$, $g(w, z) \\neq 0$. Keduanya tepat menerjemahkan syarat (a) dan (b) dari definisi minimisasi.",
+      "connectionNote": "Kalimat laporan Teh Euis: “titik $z$ tembus uap di batang $y$, dan di setiap batang sebelum $y$ titik itu belum tembus.”"
+    },
+    {
+      "id": "min-why-second",
+      "kind": "Penjelasan",
+      "label": "Mengapa Perlu Konjungsi Kedua",
+      "formula": "g(m, n) = 0 \\text{ dan } g(m', n) = 0 \\text{ untuk } m < m' \\;\\Rightarrow\\; \\varphi_g(\\overline{m'}, \\overline{n}, 0) \\text{ juga terbukti}",
+      "summary": "Konjungsi pertama saja tidak cukup. Fungsi $g(\\cdot, n)$ bisa bernilai $0$ di banyak tempat, dan tanpa konjungsi kedua formula akan berlaku di setiap tempat itu, sehingga syarat keunikan pada definisi keterwakilan gagal. Konjungsi kedua memilih tempat yang pertama, dan hanya yang pertama.",
+      "connectionNote": "Di lapangan uap kering, uap tidak berhenti di batang pertama: batang-batang di bawahnya juga berada di zona uap. Tanpa kalimat “belum tembus di setiap batang sebelumnya”, laporan bisa menunjuk batang mana pun di zona itu."
+    },
+    {
+      "id": "min-many-z",
+      "kind": "Penjelasan",
+      "label": "Banyak Parameter",
+      "formula": "\\varphi_f(z_0, \\dots, z_k, y) \\equiv \\varphi_g(y, z_0, \\dots, z_k, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z_0, \\dots, z_k, 0))",
+      "summary": "Naskah menulis satu parameter $z$ agar penulisannya ringan. Dalam kasus umum, $z$ diganti barisan $z_0, \\dots, z_k$, dan buktinya sama kata demi kata.",
+      "connectionNote": "Titik bor kadang ditentukan oleh beberapa keterangan sekaligus: lereng mana, sudut kemiringan berapa, dan seterusnya. Kalimat laporannya tidak berubah, hanya keterangannya yang bertambah."
+    },
+    {
+      "id": "min-lem-succ",
+      "kind": "Proposisi",
+      "label": "Lema: Penerus di Depan Penjumlahan",
+      "formula": "\\mathbf{Q} \\vdash (a' + \\overline{n}) = (a + \\overline{n})' \\quad \\text{untuk setiap konstanta } a \\text{ dan setiap } n \\in \\mathbb{N}",
+      "summary": "Untuk setiap konstanta $a$ dan setiap bilangan asli $n$, $\\mathbf{Q}$ membuktikan $(a' + \\overline{n}) = (a + \\overline{n})'$. Ini satu kalimat untuk setiap $n$: tak hingga banyak kalimat, masing-masing terbukti.",
+      "connectionNote": "Satu sambungan ekstra di atas lalu $n$ batang, atau $n$ batang lalu satu sambungan ekstra: Abah memastikannya untuk setiap $n$ yang disebut orang."
+    },
+    {
+      "id": "min-lem-succ-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti Lema Penerus",
+      "formula": "(a' + \\overline{n}') = (a' + \\overline{n})' = (a + \\overline{n})'' = (a + \\overline{n}')'",
+      "summary": "Induksi pada $n$, dilakukan di luar $\\mathbf{Q}$. Kasus $n = 0$: $Q_4$ memberi $(a' + 0) = a'$ dan $(a + 0) = a$, sehingga $(a + 0)' = a'$, dan keduanya digabung. Langkah induksi: $(a' + \\overline{n}') = (a' + \\overline{n})'$ oleh $Q_5$; hipotesis induksi memberi $(a' + \\overline{n})' = (a + \\overline{n})''$; dan $Q_5$ sekali lagi memberi $(a + \\overline{n}') = (a + \\overline{n})'$, jadi $(a + \\overline{n})'' = (a + \\overline{n}')'$. Karena $\\overline{n+1}$ adalah $\\overline{n}'$, inilah klaim untuk $n + 1$.",
+      "connectionNote": "Teh Euis menulis rantai kesamaan ini di papan tulis kontainer kantor, satu mata rantai per pasal."
+    },
+    {
+      "id": "min-weak",
+      "kind": "Penjelasan",
+      "label": "Setiap Kasus, Bukan Semua Sekaligus",
+      "formula": "\\mathfrak{N} \\vDash \\forall x\\,\\forall y\\,((x' + y) = (x + y)') \\quad\\text{tetapi}\\quad \\mathbf{Q} \\nvdash \\forall x\\,\\forall y\\,((x' + y) = (x + y)')",
+      "summary": "Lema penerus lebih lemah daripada mengatakan bahwa $\\mathbf{Q}$ membuktikan kalimat umum $\\forall x\\,\\forall y\\,((x' + y) = (x + y)')$. Kalimat itu benar di model standar $\\mathfrak{N}$, tetapi $\\mathbf{Q}$ tidak membuktikannya. Yang dibuktikan $\\mathbf{Q}$ hanyalah setiap contoh dengan numeral di tempat $y$.",
+      "connectionNote": "Abah mau memeriksa setiap kasus yang disodorkan, satu per satu, sampai berapa pun. Yang ia tolak adalah bersumpah untuk semua kasus sekaligus tanpa melihat batangnya."
+    },
+    {
+      "id": "min-lem-zero",
+      "kind": "Proposisi",
+      "label": "Lema: Tak Ada yang Kurang dari Nol",
+      "formula": "\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)",
+      "summary": "$\\mathbf{Q}$ membuktikan bahwa tidak ada bilangan yang lebih kecil dari $0$. Menurut $Q_8$, yang harus dibuktikan untuk $a$ sembarang adalah $\\lnot \\exists y\\,((y' + a) = 0)$.",
+      "connectionNote": "Tak ada batang yang lebih dangkal dari kepala sumur."
+    },
+    {
+      "id": "min-lem-zero-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti: Dua Kasus dari Q3",
+      "formula": "(b' + a) = 0, \\quad a = 0 \\Rightarrow b' = 0 \\;\\;\\text{(lawan } Q_2), \\quad a = c' \\Rightarrow (b' + c)' = 0 \\;\\;\\text{(lawan } Q_2)",
+      "summary": "Andaikan $(b' + a) = 0$. Oleh $Q_3$, $a = 0$ atau $a = c'$ untuk suatu $c$. Bila $a = 0$, maka $(b' + 0) = 0$, dan $Q_4$ memberi $(b' + 0) = b'$, jadi $b' = 0$, berlawanan dengan $Q_2$. Bila $a = c'$, maka $(b' + c') = 0$, dan $Q_5$ memberi $(b' + c)' = 0$, lagi-lagi berlawanan dengan $Q_2$. Jadi andaiannya gugur.",
+      "connectionNote": "Pasal kedua Buku Delapan Pasal berbunyi: kepala sumur bukan sambungan dari batang mana pun. Dua kemungkinan diperiksa, dua-duanya menabrak pasal itu."
+    },
+    {
+      "id": "min-lem-below",
+      "kind": "Proposisi",
+      "label": "Lema: Yang Kurang dari n + 1",
+      "formula": "\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{n+1} \\to (x = 0 \\lor \\dots \\lor x = \\overline{n}))",
+      "summary": "Untuk setiap bilangan asli $n$, $\\mathbf{Q}$ membuktikan bahwa apa pun yang lebih kecil dari $\\overline{n+1}$ adalah salah satu dari $\\overline{0}, \\dots, \\overline{n}$. Untuk setiap $n$, disjungsinya berhingga dan ditulis lengkap.",
+      "connectionNote": "Batang yang mendahului batang kedelapan hanyalah batang ke-0 sampai ke-7, dan Abah bisa menyebut semuanya."
+    },
+    {
+      "id": "min-lem-below-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti Lema Kurang dari n + 1",
+      "formula": "b' < \\overline{n+1}' \\Rightarrow (c' + b') = \\overline{n+1}' \\Rightarrow (c' + b)' = \\overline{n+1}' \\Rightarrow (c' + b) = \\overline{n+1} \\Rightarrow b < \\overline{n+1}",
+      "summary": "Induksi pada $n$. Kasus dasar: dari $a < \\overline{1}$, $Q_8$ memberi $b$ dengan $(b' + a) = 0'$. Bila $a = c'$, maka $Q_5$ dan $Q_1$ memberi $(b' + c) = 0$, yang menurut $Q_8$ berarti $c < 0$, berlawanan dengan lema sebelumnya; jadi $a = 0$. Langkah induksi: bila $a < \\overline{n+2}$ dan $a = b'$, rantai di atas (lewat $Q_8$, $Q_5$, $Q_1$, $Q_8$) memberi $b < \\overline{n+1}$; hipotesis induksi memberi $b = 0 \\lor \\dots \\lor b = \\overline{n}$, sehingga $a = \\overline{1} \\lor \\dots \\lor a = \\overline{n+1}$. Kasus $a = 0$ langsung.",
+      "connectionNote": "Abah mengupas satu aksen dari kedua ruas, seperti melepas satu sambungan dari rangkaian pipa dan dari tolok ukurnya sekaligus."
+    },
+    {
+      "id": "min-lem-tri",
+      "kind": "Proposisi",
+      "label": "Lema: Trikotomi untuk Numeral",
+      "formula": "\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{m} \\lor \\overline{m} < y) \\lor y = \\overline{m})",
+      "summary": "Untuk setiap bilangan asli $m$, $\\mathbf{Q}$ membuktikan bahwa setiap $y$ lebih kecil dari $\\overline{m}$, lebih besar dari $\\overline{m}$, atau sama dengan $\\overline{m}$. Sekali lagi: satu kalimat untuk setiap $m$, bukan kalimat umum dengan $m$ terikat kuantor.",
+      "connectionNote": "Setiap catatan batang, dari kru mana pun, lebih dangkal dari batang tembus, lebih dalam, atau tepat di batang itu."
+    },
+    {
+      "id": "min-lem-tri-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti Trikotomi",
+      "formula": "m = 0\\colon\\; a = 0 \\text{ atau } a = b' \\Rightarrow 0 < a; \\qquad m \\to m+1\\colon\\; a = 0 \\Rightarrow a < \\overline{m+1}, \\;\\; a = b' \\Rightarrow \\text{tiga kasus untuk } b",
+      "summary": "Induksi pada $m$. Kasus $m = 0$: oleh $Q_3$, $a = 0$ (selesai) atau $a = b'$; dalam kasus kedua $(b' + 0) = a$ oleh $Q_4$, jadi $0 < a$ oleh $Q_8$. Langkah: bila $a = 0$, maka $(\\overline{m}' + a) = \\overline{m+1}$ oleh $Q_4$, jadi $a < \\overline{m+1}$. Bila $a = b'$, hipotesis induksi memberi $b < \\overline{m}$, $\\overline{m} < b$, atau $b = \\overline{m}$, dan masing-masing diangkat satu aksen: $b' < \\overline{m+1}$, $\\overline{m+1} < b'$, atau $b' = \\overline{m+1}$.",
+      "connectionNote": "Teh Euis membangun trikotomi untuk batang ketujuh dengan menaiki tujuh anak tangga dari kepala sumur, satu anak tangga per halaman jurnal."
+    },
+    {
+      "id": "min-prop",
+      "kind": "Proposisi",
+      "label": "Minimisasi Reguler Terwakili",
+      "formula": "\\varphi_g \\text{ mewakili } g \\;\\Longrightarrow\\; \\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0)) \\text{ mewakili } f(z) = \\mu x\\,[g(x, z) = 0]",
+      "summary": "Bila $\\varphi_g(x, z, y)$ mewakili $g(x, z)$ dalam $\\mathbf{Q}$, maka formula $\\varphi_f(z, y)$ di atas mewakili $f(z) = \\mu x\\,[g(x, z) = 0]$. Buktinya punya dua bagian, sesuai dua syarat definisi keterwakilan.",
+      "connectionNote": "Format laporan batang tembus disahkan: setiap kali menara bor menemukan batang pertama, Abah bisa menandatangani kedua bagian laporannya."
+    },
+    {
+      "id": "min-prop-part1",
+      "kind": "Penjelasan",
+      "label": "Bagian Pertama: Q Membuktikan φf(n, m)",
+      "formula": "\\mathbf{Q} \\vdash \\varphi_g(\\overline{m}, \\overline{n}, 0) \\quad\\text{dan}\\quad \\mathbf{Q} \\vdash \\forall w\\,(w < \\overline{m} \\to \\lnot \\varphi_g(w, \\overline{n}, 0))",
+      "summary": "Misalkan $f(n) = m$. Maka $g(m, n) = 0$, dan karena $\\varphi_g$ mewakili $g$, $\\mathbf{Q} \\vdash \\varphi_g(\\overline{m}, \\overline{n}, 0)$. Untuk setiap $k < m$, $g(k, n) \\neq 0$, jadi $\\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)$. Konjungsi kedua lalu diperoleh dari lema “tak ada yang kurang dari nol” bila $m = 0$, dan dari lema “kurang dari $n + 1$” bila $m > 0$.",
+      "connectionNote": "Tanda tangan pertama Abah: tembus di batang ketujuh, dan setiap batang yang mendahuluinya, ke-0 sampai ke-6, satu per satu tercatat belum tembus."
+    },
+    {
+      "id": "min-neg-instance",
+      "kind": "Penjelasan",
+      "label": "Mengapa Q Membuktikan ¬φg(k, n, 0)",
+      "formula": "g(k, n) = j \\neq 0 \\;\\Rightarrow\\; \\mathbf{Q} \\vdash \\forall y\\,(\\varphi_g(\\overline{k}, \\overline{n}, y) \\to \\overline{j} = y) \\;\\text{ dan }\\; \\mathbf{Q} \\vdash \\overline{j} \\neq 0",
+      "summary": "Naskah menulis langkah ini dengan singkat. Rinciannya: misalkan $g(k, n) = j$ dengan $j \\neq 0$. Syarat kedua keterwakilan memberi $\\mathbf{Q} \\vdash \\forall y\\,(\\varphi_g(\\overline{k}, \\overline{n}, y) \\to \\overline{j} = y)$; ambil $y = 0$. Lema dari bagian fungsi dasar memberi $\\mathbf{Q} \\vdash \\overline{j} \\neq 0$, karena numeral yang berbeda terbukti berbeda. Dengan logika, $\\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)$.",
+      "connectionNote": "“Belum tembus” bukan kesan, melainkan bukti: catatan suhu di batang itu menunjuk satu nilai, dan nilai itu terbukti bukan nilai tembus."
+    },
+    {
+      "id": "min-prop-part2",
+      "kind": "Penjelasan",
+      "label": "Bagian Kedua: Keunikan lewat Trikotomi",
+      "formula": "\\varphi_f(\\overline{n}, b) \\;\\Rightarrow\\; b < \\overline{m} \\text{ (mustahil)},\\;\\; \\overline{m} < b \\text{ (mustahil)},\\;\\; \\text{jadi } b = \\overline{m}",
+      "summary": "Misalkan $\\varphi_f(\\overline{n}, b)$, yaitu (a) $\\varphi_g(b, \\overline{n}, 0)$ dan (b) $\\forall w\\,(w < b \\to \\lnot \\varphi_g(w, \\overline{n}, 0))$. Trikotomi memberi tiga kasus. Bila $\\overline{m} < b$, (b) memberi $\\lnot \\varphi_g(\\overline{m}, \\overline{n}, 0)$, berlawanan dengan $\\mathbf{Q} \\vdash \\varphi_g(\\overline{m}, \\overline{n}, 0)$. Bila $b < \\overline{m}$, bagian pertama memberi $\\lnot \\varphi_g(b, \\overline{n}, 0)$, berlawanan dengan (a). Yang tersisa hanya $b = \\overline{m}$.",
+      "connectionNote": "Tanda tangan kedua Abah: catatan saingan mana pun yang memenuhi kalimat laporan pasti menunjuk batang ketujuh juga."
+    },
+    {
+      "id": "min-outside-induction",
+      "kind": "Penjelasan",
+      "label": "Induksi di Luar Q",
+      "formula": "\\text{untuk setiap } n\\colon\\; \\mathbf{Q} \\vdash \\psi(\\overline{n}) \\qquad\\text{bukan}\\qquad \\mathbf{Q} \\vdash \\forall x\\,\\psi(x)",
+      "summary": "Semua lema di bagian ini dibuktikan dengan induksi, tetapi induksinya berlangsung di luar $\\mathbf{Q}$, dalam penalaran kita tentang derivasi. $\\mathbf{Q}$ sendiri tidak punya skema induksi. Hasilnya adalah resep: untuk setiap $n$ yang diberikan, kita tahu cara menyusun derivasi $\\mathbf{Q}$ untuk kalimat ke-$n$.",
+      "connectionNote": "Teh Euis tidak menulis satu bukti untuk semua batang. Ia menulis cara membuat bukti untuk batang berapa pun yang ditanyakan Abah."
+    },
+    {
+      "id": "min-zero-case",
+      "kind": "Contoh",
+      "label": "Kasus Nilai Nol",
+      "formula": "f(n) = 0 \\;\\Rightarrow\\; \\varphi_f(\\overline{n}, 0) \\equiv \\varphi_g(0, \\overline{n}, 0) \\land \\forall w\\,(w < 0 \\to \\lnot \\varphi_g(w, \\overline{n}, 0))",
+      "summary": "Bila $g(0, n) = 0$, maka $f(n) = 0$. Konjungsi kedua berbicara tentang $w < 0$, dan karena $\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)$, implikasi $w < 0 \\to \\lnot \\varphi_g(w, \\overline{n}, 0)$ terbukti untuk sembarang $w$ karena anteseden-nya selalu terbantah.",
+      "connectionNote": "Titik bor di tepi Kawah Kereta Api tembus di kepala sumur: uapnya sudah menyembur sebelum batang pertama diturunkan. Tak ada batang sebelumnya yang perlu diperiksa."
+    },
+    {
+      "id": "min-example",
+      "kind": "Contoh",
+      "label": "Contoh Angka: Akar Bulat ke Atas",
+      "formula": "g(x, z) = \\begin{cases} 0 & x \\cdot x \\geq z \\\\ 1 & \\text{selainnya} \\end{cases}, \\qquad f(5) = 3",
+      "summary": "Fungsi $g$ ini reguler, karena $x = z$ selalu memberi $x \\cdot x \\geq z$. Nilai $f(z) = \\mu x\\,[g(x, z) = 0]$ adalah akar kuadrat $z$ dibulatkan ke atas. Untuk $z = 5$: $g(0, 5) = g(1, 5) = g(2, 5) = 1$ dan $g(3, 5) = 0$, jadi $f(5) = 3$. Bila $\\varphi_g$ mewakili $g$, $\\mathbf{Q}$ membuktikan $\\varphi_g(\\overline{3}, \\overline{5}, 0)$ dan, lewat lema “kurang dari $n + 1$” dengan $n = 2$, juga $\\forall w\\,(w < \\overline{3} \\to \\lnot \\varphi_g(w, \\overline{5}, 0))$.",
+      "connectionNote": "Ilham memakai contoh ini untuk berlatih sebelum menyentuh jurnal bor yang sesungguhnya."
+    },
+    {
+      "id": "min-exercise",
+      "kind": "Latihan",
+      "label": "Mencoba Sendiri",
+      "formula": "\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{2} \\to (x = 0 \\lor x = \\overline{1}))",
+      "summary": "Tuliskan bukti lema “kurang dari $n + 1$” untuk $n = 1$ secara lengkap, menyebut setiap aksioma yang dipakai. Lalu periksa: mengapa bukti ini memakai kasus $n = 0$ sebagai bagian di dalamnya?",
+      "connectionNote": "Abah menyuruh Ilham memeriksa sendiri batang yang mendahului batang kedua sebelum ia boleh ikut menandatangani apa pun."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Ketaklengkapan · Bab 35 · Topik 7",
+    "headline": "Pencarian Terkecil yang Bisa Diperiksa",
+    "subheadline": "Di Kamojang, di perbatasan Kabupaten Bandung dan Garut, pipa-pipa uap perak melintasi kebun kol, dan menara bor menurunkan batang demi batang sampai menembus uap. Teh Euis, juru catat pemboran, harus menulis laporan tentang batang pertama yang tembus, dan laporannya baru sah bila Abah Ajat, pensiunan juru bor yang hanya percaya pada Buku Delapan Pasal, bisa menurunkannya dari pasal-pasal itu. Topik ini mengubah laporan itu menjadi bukti bahwa minimisasi reguler terwakili dalam aritmetika Robinson Q. Sekarang kamu bisa menulis formula yang mewakili pencarian terkecil, φ_f(z, y) ≡ φ_g(y, z, 0) ∧ ∀w (w < y → ¬φ_g(w, z, 0)), membuktikan di dalam Q bahwa tak ada bilangan di bawah 0, bahwa yang di bawah n + 1 hanyalah 0 sampai n, dan bahwa setiap y lebih kecil, lebih besar, atau sama dengan m, lalu memakai fakta-fakta itu untuk menunjukkan bahwa formula wakil hanya dipenuhi oleh satu nilai.",
+    "heroImage": "/images/minimisasi-teratur-terwakili/hero.webp",
+    "takeaways": [
+      {
+        "title": "Formula wakil pencarian",
+        "detail": "Bila $\\varphi_g(x, z, y)$ mewakili $g$, maka $\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))$ mewakili $f(z) = \\mu x\\,[g(x, z) = 0]$: nol di $y$, dan bukan nol di setiap tempat sebelumnya."
+      },
+      {
+        "title": "Tak ada di bawah nol",
+        "detail": "$\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)$. Buktinya membagi kasus dengan $Q_3$ dan menabrakkan kedua kasus pada $Q_2$, dengan bantuan $Q_4$ dan $Q_5$."
+      },
+      {
+        "title": "Di bawah n + 1 hanya 0 sampai n",
+        "detail": "Untuk setiap $n$: $\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{n+1} \\to (x = 0 \\lor \\dots \\lor x = \\overline{n}))$. Lema inilah yang mengubah “semua $w < \\overline{m}$” menjadi daftar berhingga yang bisa diperiksa."
+      },
+      {
+        "title": "Trikotomi untuk setiap numeral",
+        "detail": "Untuk setiap $m$: $\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{m} \\lor \\overline{m} < y) \\lor y = \\overline{m})$. Dengan trikotomi, setiap nilai saingan $b$ dipaksa sama dengan $\\overline{m}$."
+      },
+      {
+        "title": "Kasus demi kasus, bukan hukum umum",
+        "detail": "$\\mathbf{Q}$ membuktikan $(a' + \\overline{n}) = (a + \\overline{n})'$ untuk setiap $n$, tetapi tidak membuktikan $\\forall x\\,\\forall y\\,((x' + y) = (x + y)')$. Semua induksi di bagian ini berlangsung di luar $\\mathbf{Q}$."
+      },
+      {
+        "title": "Reguler supaya total",
+        "detail": "Syarat reguler menjamin bahwa untuk setiap $n$ ada $m$ dengan $f(n) = m$. Tanpa itu pencarian bisa tak berujung, dan tak ada numeral $\\overline{m}$ yang bisa dimasukkan ke formula."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Sumur Tua yang Masih Menderu",
+      "body": "Di dataran tinggi Kamojang, sekitar seribu lima ratus meter di atas laut, pemerintah kolonial Belanda mengebor sumur-sumur eksplorasi panas bumi pada tahun 1920-an. Konon salah satunya masih menyemburkan uap sampai hari ini, dengan deru yang membuat warga menyebutnya Kawah Kereta Api. Setengah abad kemudian, pada awal 1980-an, uap dari lapangan yang sama mulai memutar turbin pembangkit listrik panas bumi pertama di Indonesia.\nMengebor sumur panas bumi adalah pencarian yang sabar. Pipa diturunkan batang demi batang, dan juru catat pemboran memeriksa tanda-tanda di setiap batang: suhu, lumpur bor yang kembali atau hilang, gas yang terbawa naik. Pencarian berhenti di batang pertama yang menembus zona uap.\nBagian ini membahas pencarian semacam itu dalam bahasa aritmetika. Bila sebuah fungsi didefinisikan sebagai “bilangan terkecil yang membuat $g$ bernilai nol”, adakah formula yang mewakilinya dalam teori selemah $\\mathbf{Q}$? Jawabannya ya, dan buktinya bertumpu pada tiga fakta sederhana tentang urutan yang ternyata bisa diturunkan dari delapan aksioma saja."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: definisi pencarian ↔ formula wakilnya dalam Q",
+      "initialTex": "f(z) = \\mu x\\,[g(x, z) = 0]",
+      "swappedTex": "\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0)) \\qquad (\\text{nol di } y, \\text{ bukan nol di setiap tempat sebelumnya})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kamojang",
+        "title": "Uap yang Dicari Batang demi Batang",
+        "analogy": "Kamojang adalah lapangan panas bumi di punggung pegunungan antara Kabupaten Bandung dan Garut. Pipa uap berbalut aluminium meliuk di atas kebun kol dan kentang, melompati jalan desa dengan lengkungan seperti gerbang. Di lereng dekat Kawah Manuk berdiri menara bor generasi baru yang dijuluki warga Si Jangkung: rangkanya baja, dindingnya bilah bambu laminasi buatan perajin dari kampung di bawahnya. Teh Euis, juru catat pemboran, duduk di kontainer kantor di kaki menara dengan jurnal bor terbuka. Setiap kali satu batang pipa diturunkan, ia mencatat satu baris.",
+        "explanation": "Ini bagian ketujuh bab Keterwakilan dalam Q. Bab ini sedang membuktikan bahwa setiap fungsi terhitung terwakili dalam aritmetika Robinson $\\mathbf{Q}$. Strateginya: fungsi-fungsi dasar terwakili, dan fungsi terwakili tertutup terhadap komposisi dan minimisasi reguler.\nBagian ini mengerjakan langkah penutupan yang terakhir. Diberikan $g(x, z)$ yang reguler dan terwakili oleh $\\varphi_g(x, z, y)$, kita mencari formula $\\varphi_f(z, y)$ yang mewakili $f(z) = \\mu x\\,[g(x, z) = 0]$.\nFormulanya mudah ditebak. Pekerjaan sebenarnya adalah menunjukkan bahwa $\\mathbf{Q}$ cukup kuat untuk membuktikan kalimat-kalimat yang diminta, dan untuk itu kita perlu empat lema tentang penjumlahan dan urutan.",
+        "formula": "f(z) = \\mu x\\,[g(x, z) = 0] \\quad\\leadsto\\quad \\varphi_f(z, y)",
+        "formulaCaption": "Dari pencarian bilangan terkecil ke sebuah formula yang bisa diperiksa Q.",
+        "image": "/images/minimisasi-teratur-terwakili/hero.webp",
+        "imageCaption": "Senja di Kamojang: pipa uap perak meliuk di atas kebun sayur, menara bor berdinding bambu laminasi di lereng, dan gumpalan uap dari Kawah Kereta Api naik ke langit keemasan."
+      },
+      {
+        "id": "sec-recall-q",
+        "badge": "Ingatan · Aritmetika Robinson",
+        "title": "Buku Delapan Pasal",
+        "analogy": "Di laci meja kantor lapangan ada buku tipis bersampul kain biru: Buku Delapan Pasal, ditulis oleh kepala juru bor generasi pertama. Isinya hanya delapan aturan tentang batang, sambungan, dan urutan. Abah Ajat, yang empat puluh tahun menjadi juru bor sebelum pensiun dan membuka warung bandrek di dekat Kawah Kereta Api, masih dipanggil setiap kali laporan penting perlu disahkan. Ia membaca laporan dengan satu pertanyaan saja: pasal mana yang membenarkan baris ini?",
+        "explanation": "Aritmetika Robinson $\\mathbf{Q}$ adalah teori dalam bahasa aritmetika dengan delapan aksioma, dipakai bersama aksioma dan aturan logika orde pertama dengan identitas. Bagian ini memakai enam di antaranya.\n$Q_1$: $\\forall x\\,\\forall y\\,(x' = y' \\to x = y)$. $Q_2$: $\\forall x\\,(0 \\neq x')$. $Q_3$: $\\forall x\\,(x = 0 \\lor \\exists y\\,(x = y'))$. $Q_4$: $\\forall x\\,((x + 0) = x)$. $Q_5$: $\\forall x\\,\\forall y\\,((x + y') = (x + y)')$. $Q_8$: $\\forall x\\,\\forall y\\,(x < y \\leftrightarrow \\exists z\\,((z' + x) = y))$.\nAksioma $Q_8$ penting di sini: dalam $\\mathbf{Q}$, $x < y$ berarti ada $z$ sehingga $z' + x$ sama dengan $y$. Jadi $y$ lebih besar dari $x$ bila $y$ dapat dicapai dari $x$ dengan menambahkan sesuatu yang bukan nol.",
+        "formula": "Q_8\\colon\\; \\forall x\\,\\forall y\\,(x < y \\leftrightarrow \\exists z\\,((z' + x) = y))",
+        "formulaCaption": "Urutan didefinisikan lewat penjumlahan: x < y bila y = z′ + x untuk suatu z."
+      },
+      {
+        "id": "sec-recall-numeral",
+        "badge": "Ingatan · Numeral",
+        "title": "Batang Disambung Batang",
+        "analogy": "Rangkaian pipa bor dimulai dari kepala sumur. Batang pertama disambungkan, lalu batang kedua di bawahnya, dan seterusnya. Untuk menyebut kedalaman, juru bor tidak menyebut meter; ia menyebut berapa batang sudah tersambung di bawah kepala sumur. Batang ketujuh adalah kepala sumur yang disusul tujuh sambungan.",
+        "explanation": "Untuk setiap bilangan asli $n$, numeral $\\overline{n}$ adalah term $0^{\\prime\\prime\\cdots\\prime}$ dengan tepat $n$ tanda aksen. Jadi $\\overline{0}$ adalah konstanta $0$ sendiri, $\\overline{1}$ adalah $0'$, $\\overline{2}$ adalah $0''$.\nAkibat langsung yang terus dipakai: $\\overline{n+1}$ adalah term $\\overline{n}'$. Keduanya bukan sekadar sama nilainya; keduanya rangkaian simbol yang sama persis.\nBagian ini juga membedakan dua jenis tanda tambah. Di antara term, seperti $(\\overline{n} + \\overline{m})$, $+$ adalah simbol fungsi bahasa aritmetika. Di antara bilangan, seperti di $\\overline{n+1}$, $+$ adalah penjumlahan biasa.",
+        "formula": "\\overline{n} \\equiv 0^{\\prime\\prime\\cdots\\prime} \\;\\, (n \\text{ aksen}), \\qquad \\overline{n+1} \\equiv \\overline{n}'",
+        "formulaCaption": "Numeral: nol yang disusul n aksen. Menambah satu berarti menambah satu aksen."
+      },
+      {
+        "id": "sec-recall-rep",
+        "badge": "Ingatan · Keterwakilan",
+        "title": "Dua Tanda Tangan Abah",
+        "analogy": "Setiap laporan pemboran yang sah memuat dua tanda tangan Abah. Yang pertama di bawah kalimat “titik ini tembus di batang sekian”. Yang kedua di bawah kalimat “tidak ada batang lain yang memenuhi kalimat itu”. Laporan dengan satu tanda tangan saja dikembalikan ke kontainer.",
+        "explanation": "Dari pengantar bab: fungsi $f(x_0, \\dots, x_k)$ terwakili dalam $\\mathbf{Q}$ bila ada formula $\\varphi_f(x_0, \\dots, x_k, y)$ sehingga setiap kali $f(n_0, \\dots, n_k) = m$, $\\mathbf{Q}$ membuktikan\n(1) $\\varphi_f(\\overline{n_0}, \\dots, \\overline{n_k}, \\overline{m})$, dan\n(2) $\\forall y\\,(\\varphi_f(\\overline{n_0}, \\dots, \\overline{n_k}, y) \\to \\overline{m} = y)$.\nSyarat pertama mengatakan formula itu berlaku pada nilai yang benar. Syarat kedua mengatakan tidak ada nilai lain yang memenuhinya. Bukti di bagian ini mengikuti pembagian ini: bagian pertama untuk (1), bagian kedua untuk (2).",
+        "formula": "\\mathbf{Q} \\vdash \\varphi_f(\\overline{n}, \\overline{m}) \\qquad \\mathbf{Q} \\vdash \\forall y\\,(\\varphi_f(\\overline{n}, y) \\to \\overline{m} = y)",
+        "formulaCaption": "Keterwakilan: benar di nilai yang tepat, dan hanya di nilai itu."
+      },
+      {
+        "id": "sec-recall-mu",
+        "badge": "Ingatan · Minimisasi Reguler",
+        "title": "Bor Sampai Tembus",
+        "analogy": "Untuk setiap titik bor yang ditetapkan ahli geologi, menara bor memeriksa batang ke-0 (kepala sumur), batang ke-1, ke-2, dan seterusnya. Di setiap batang, Teh Euis mencatat sebuah angka: nol bila tanda-tanda tembus muncul, bukan nol bila belum. Pemboran berhenti di batang pertama yang dicatat nol. Peta lapangan yang mereka pakai menjanjikan bahwa setiap titik yang dipilih pasti tembus suatu saat.",
+        "explanation": "Dari Tahap Komputabilitas: fungsi total $g(x, z)$ disebut reguler bila untuk setiap $z$ ada $x$ dengan $g(x, z) = 0$. Untuk $g$ reguler, $f(z) = \\mu x\\,[g(x, z) = 0]$ adalah $x$ terkecil yang membuat $g(x, z) = 0$.\nKeteraturan menjamin bahwa pencarian selalu berhenti, sehingga $f$ adalah fungsi total. Itu penting, karena definisi keterwakilan berbicara tentang setiap $n$ dengan nilai $f(n) = m$; fungsi yang tak terdefinisi di sebagian tempat tidak cocok dengan definisi itu.\nIngat juga peran minimisasi dalam definisi fungsi rekursif umum: fungsi rekursif umum dibangun dari fungsi dasar lewat komposisi, rekursi primitif, dan minimisasi reguler.",
+        "formula": "f(z) = \\mu x\\,[g(x, z) = 0] \\iff g(f(z), z) = 0 \\;\\land\\; \\forall w < f(z)\\colon g(w, z) \\neq 0",
+        "formulaCaption": "Nilai f(z): tempat nol yang pertama."
+      },
+      {
+        "id": "sec-plan",
+        "badge": "Gagasan · Rencana Bab",
+        "title": "Format Laporan yang Terakhir",
+        "analogy": "Kantor lapangan punya format laporan baku untuk hampir semua hal: suhu, tekanan, sambungan pipa, penggabungan dua laporan menjadi satu. Satu format belum ada, yaitu laporan batang tembus, karena laporan itu harus berbicara tentang semua batang sebelum batang yang ditemukan. Setelah format ini disahkan, setiap laporan pemboran bisa disusun dari format-format yang ada.",
+        "explanation": "Pengantar bab menjelaskan strateginya. Mula-mula ditunjukkan bahwa setiap fungsi rekursif umum dapat dibangun dari fungsi dasar, yaitu nol, penerus, proyeksi, penjumlahan, perkalian, dan fungsi karakteristik identitas $\\chi_=$, hanya dengan komposisi dan minimisasi reguler; rekursi primitif disimulasikan lewat fungsi beta.\nLalu cukup ditunjukkan tiga hal: fungsi-fungsi dasar itu terwakili, komposisi fungsi terwakili terwakili, dan minimisasi reguler dari fungsi terwakili terwakili. Dua yang pertama sudah dikerjakan di bagian-bagian sebelumnya. Bagian ini mengerjakan yang ketiga.",
+        "formula": "\\text{dasar} \\;+\\; \\text{komposisi} \\;+\\; \\mu \\text{ reguler} \\;\\Longrightarrow\\; \\text{semua fungsi terhitung terwakili}",
+        "formulaCaption": "Bagian ini mengisi kotak terakhir dalam rencana bab."
+      },
+      {
+        "id": "sec-formula",
+        "badge": "Definisi · Formula Wakil",
+        "title": "Kalimat Laporan Teh Euis",
+        "analogy": "Teh Euis menulis kalimat laporan dengan pensil, lalu menebalkannya dengan tinta: titik ini tembus uap di batang y, dan di setiap batang sebelum y, titik ini belum tembus. Dua bagian, dihubungkan satu kata “dan”. Ilham, mahasiswa magang dari Bandung, bertanya mengapa kalimatnya tidak berhenti di koma.",
+        "explanation": "Nilai $f(z)$ adalah bilangan $x$ yang (a) memenuhi $g(x, z) = 0$, dan (b) terkecil di antara yang begitu, yaitu untuk setiap $w < x$, $g(w, z) \\neq 0$. Pilihan alami untuk formula wakilnya:\n$\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))$.\nKonjungsi pertama, $\\varphi_g(y, z, 0)$, menyatakan $g(y, z) = 0$, karena $\\varphi_g$ mewakili $g$. Konjungsi kedua menyatakan bahwa tidak ada $w$ yang lebih kecil dari $y$ dengan $g(w, z) = 0$. Simbol $<$ di sini adalah simbol relasi bahasa aritmetika, yang perilakunya diatur oleh $Q_8$.",
+        "formula": "\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))",
+        "formulaCaption": "Nol di y, dan tidak nol di setiap w yang lebih kecil dari y.",
+        "image": "/images/minimisasi-teratur-terwakili/section-tembus.webp",
+        "imageCaption": "Penampang sumur bor yang menembus lapisan-lapisan batuan: batang-batang di atas berbayang nila, dan satu batang di zona uap berkilau emas tipis."
+      },
+      {
+        "id": "sec-second-conjunct",
+        "badge": "Gagasan · Mengapa Dua Bagian",
+        "title": "Uap di Bawah Uap",
+        "analogy": "Ilham mengusulkan laporan yang lebih pendek: “titik ini tembus uap di batang y.” Teh Euis menunjuk catatan sumur lama di halaman belakang jurnal. Lapangan Kamojang menghasilkan uap kering, dan zona uapnya tebal. Batang ketujuh tembus, batang kedelapan juga, kesembilan juga. Kalimat Ilham benar untuk semua batang itu. Laporan yang benar untuk banyak batang tidak menunjuk satu batang.",
+        "explanation": "Fungsi $g(\\cdot, n)$ bisa bernilai $0$ di banyak tempat. Misalkan $g(7, n) = 0$ dan juga $g(9, n) = 0$. Formula $\\varphi_g(y, \\overline{n}, 0)$ saja akan terbukti untuk $y = \\overline{7}$ dan untuk $y = \\overline{9}$, sehingga syarat kedua keterwakilan, $\\forall y\\,(\\varphi_f(\\overline{n}, y) \\to \\overline{m} = y)$, tak mungkin terbukti.\nKonjungsi kedua memotong semua tempat nol kecuali yang pertama. Untuk $y = \\overline{9}$, ia menuntut $\\lnot \\varphi_g(\\overline{7}, \\overline{n}, 0)$, yang salah. Jadi hanya $y = \\overline{7}$ yang tersisa.\nPola ini sudah kita kenal dari minimisasi terbatas di Tahap Komputabilitas: “terkecil” selalu berarti “memenuhi, dan tak ada yang lebih kecil yang memenuhi”.",
+        "formula": "\\varphi_g(\\overline{9}, \\overline{n}, 0) \\text{ benar, tetapi } \\forall w\\,(w < \\overline{9} \\to \\lnot \\varphi_g(w, \\overline{n}, 0)) \\text{ gagal di } w = \\overline{7}",
+        "formulaCaption": "Konjungsi kedua menyingkirkan semua nol kecuali yang pertama."
+      },
+      {
+        "id": "sec-params",
+        "badge": "Catatan · Banyak Parameter",
+        "title": "Titik Bor dengan Banyak Keterangan",
+        "analogy": "Di lapangan, sebuah titik bor tidak hanya ditentukan oleh satu nomor. Ada lereng, sudut kemiringan sumur, arah kompas. Kalimat laporan Teh Euis tidak berubah ketika keterangannya bertambah; hanya kolom keterangannya yang memanjang.",
+        "explanation": "Naskah menulis satu parameter $z$ agar penulisannya ringkas, dan mencatat bahwa dalam kasus umum $z$ diganti $z_0, \\dots, z_k$. Bila $\\varphi_g(x, z_0, \\dots, z_k, y)$ mewakili $g(x, z_0, \\dots, z_k)$, formula wakil untuk $f(z_0, \\dots, z_k) = \\mu x\\,[g(x, z_0, \\dots, z_k) = 0]$ adalah\n$\\varphi_g(y, z_0, \\dots, z_k, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z_0, \\dots, z_k, 0))$.\nSeluruh bukti di bawah dapat ditulis ulang dengan $\\overline{n}$ diganti $\\overline{n_0}, \\dots, \\overline{n_k}$, tanpa mengubah satu langkah pun.",
+        "formula": "\\varphi_f(\\vec z, y) \\equiv \\varphi_g(y, \\vec z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, \\vec z, 0))",
+        "formulaCaption": "Parameter tambahan hanya ikut dibawa; tak ada yang berubah."
+      },
+      {
+        "id": "sec-lemmas-plan",
+        "badge": "Gagasan · Lema yang Dibutuhkan",
+        "title": "Apa yang Harus Bisa Dibuktikan Q",
+        "analogy": "Abah membaca kalimat laporan dua kali, lalu meletakkan jari di kata “setiap”. Setiap batang sebelum y, katanya. Batang mana saja itu? Kau harus menunjukkan dari pasal-pasal bahwa yang sebelum batang ketujuh hanya tujuh batang yang kita kenal. Dan bila orang lain datang membawa catatan lain, kau harus bisa menunjukkan bahwa catatannya lebih dangkal, lebih dalam, atau sama dengan catatanmu.",
+        "explanation": "Seperti di bagian-bagian sebelumnya, buktinya membutuhkan beberapa lema tentang hal-hal yang cukup kuat dibuktikan $\\mathbf{Q}$. Ada empat:\n(1) $\\mathbf{Q} \\vdash (a' + \\overline{n}) = (a + \\overline{n})'$ untuk setiap $n$.\n(2) $\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)$.\n(3) $\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{n+1} \\to (x = 0 \\lor \\dots \\lor x = \\overline{n}))$ untuk setiap $n$.\n(4) $\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{m} \\lor \\overline{m} < y) \\lor y = \\overline{m})$ untuk setiap $m$.\nLema (2) dan (3) dipakai di bagian pertama bukti untuk menangani “setiap $w$ sebelum $\\overline{m}$”. Lema (4) dipakai di bagian kedua untuk keunikan.",
+        "formula": "\\forall x\\,\\lnot (x < 0), \\quad \\forall x\\,(x < \\overline{n+1} \\to \\textstyle\\bigvee_{i \\le n} x = \\overline{i}), \\quad \\forall y\\,((y < \\overline{m} \\lor \\overline{m} < y) \\lor y = \\overline{m})",
+        "formulaCaption": "Tiga fakta urutan, dan satu fakta penjumlahan, yang semuanya dapat diturunkan dari aksioma Q."
+      },
+      {
+        "id": "sec-lem-succ",
+        "badge": "Lema · Penerus di Depan",
+        "title": "Satu Sambungan Ekstra",
+        "analogy": "Di rak pipa di samping menara, Abah menjajarkan dua rangkaian. Rangkaian pertama: satu sambungan pendek ekstra di atas, lalu tiga batang. Rangkaian kedua: tiga batang, lalu satu sambungan ekstra di ujung bawah. Panjangnya sama, katanya. Tetapi jangan suruh Abah bersumpah untuk semua bilangan sekaligus. Sebut bilangannya, Abah tunjukkan.",
+        "explanation": "Lema. Untuk setiap konstanta $a$ dan setiap bilangan asli $n$,\n$\\mathbf{Q} \\vdash (a' + \\overline{n}) = (a + \\overline{n})'$.\nPerhatikan arah aksennya. Aksioma $Q_5$ memindahkan aksen dari argumen kanan ke luar: $(x + y') = (x + y)'$. Lema ini memindahkan aksen dari argumen kiri ke luar, sesuatu yang tidak dijamin aksioma mana pun secara langsung. Lema ini berlaku untuk setiap numeral $\\overline{n}$ di kanan, satu per satu.\nKonstanta $a$ dipakai sebagai wakil objek sembarang, seperti dalam bukti-bukti informal di bagian berikutnya.",
+        "formula": "\\mathbf{Q} \\vdash (a' + \\overline{n}) = (a + \\overline{n})'",
+        "formulaCaption": "Aksen di argumen kiri dapat dipindah ke luar, untuk setiap numeral di kanan."
+      },
+      {
+        "id": "sec-lem-succ-proof",
+        "badge": "Bukti · Induksi di Luar Q",
+        "title": "Menaiki Tangga Satu Anak demi Satu",
+        "analogy": "Teh Euis menulis buktinya seperti tangga. Anak tangga dasar untuk nol batang. Lalu satu aturan: bila kau sudah berdiri di anak tangga ke-n, inilah cara naik ke anak tangga ke-n tambah satu. Abah tidak perlu percaya pada seluruh tangga sekaligus. Untuk batang berapa pun yang ia tanyakan, Teh Euis tinggal naik sebanyak itu.",
+        "explanation": "Induksi pada $n$. Kasus dasar $n = 0$: $Q_4$ memberi $(a' + 0) = a'$ dan $(a + 0) = a$. Dari yang kedua, dengan logika identitas, $(a + 0)' = a'$. Menggabungkan keduanya: $(a' + 0) = (a + 0)'$.\nLangkah induksi: andaikan $\\mathbf{Q} \\vdash (a' + \\overline{n}) = (a + \\overline{n})'$. Karena $\\overline{n+1}$ adalah $\\overline{n}'$, yang harus ditunjukkan adalah $(a' + \\overline{n}') = (a + \\overline{n}')'$. Oleh $Q_5$, $(a' + \\overline{n}') = (a' + \\overline{n})'$. Oleh hipotesis induksi, $(a' + \\overline{n})' = (a + \\overline{n})''$. Oleh $Q_5$ lagi, $(a + \\overline{n}') = (a + \\overline{n})'$, jadi $(a + \\overline{n}')' = (a + \\overline{n})''$. Rantainya tertutup.\nCatatan: naskah meringkas langkah ini dalam tiga baris dan menyebut hipotesis induksi di baris yang sudah memuat kesimpulannya. Rantai di atas menuliskan tiap mata rantainya.",
+        "formula": "(a' + \\overline{n}') \\overset{Q_5}{=} (a' + \\overline{n})' \\overset{\\text{HI}}{=} (a + \\overline{n})'' \\overset{Q_5}{=} (a + \\overline{n}')'",
+        "formulaCaption": "Dua kali Q₅ dan satu kali hipotesis induksi."
+      },
+      {
+        "id": "sec-weak",
+        "badge": "Penjelasan · Lemahnya Q",
+        "title": "Abah Tak Mau Bersumpah untuk Semua",
+        "analogy": "Ilham bertanya: kalau Abah bisa menunjukkan panjang dua rangkaian itu sama untuk tiga batang, empat batang, seratus batang, mengapa Abah tidak mau menulis satu kalimat untuk semua batang? Abah menggeleng. Buku Delapan Pasal tidak punya pasal tentang “dan seterusnya”. Yang bisa diturunkan dari pasal adalah setiap kasus yang disebut. Bersumpah untuk semuanya butuh pasal kesembilan.",
+        "explanation": "Naskah menekankan bahwa lema ini lebih lemah daripada mengatakan bahwa $\\mathbf{Q}$ membuktikan $\\forall x\\,\\forall y\\,((x' + y) = (x + y)')$. Kalimat umum itu benar di $\\mathfrak{N}$, tetapi $\\mathbf{Q}$ tidak membuktikannya.\nIni sejalan dengan catatan di pengantar bab: $\\mathbf{Q}$ sangat lemah, bahkan tidak membuktikan $\\forall x\\,(x \\neq x')$ atau $\\forall x\\,\\forall y\\,((x + y) = (y + x))$. Yang hilang adalah skema induksi, yang dimiliki aritmetika Peano $\\mathbf{PA}$.\nUntuk tujuan bab ini, kelemahan itu tidak mengganggu. Definisi keterwakilan hanya menuntut kalimat-kalimat dengan numeral, dan kalimat-kalimat seperti itu dapat dibuktikan satu per satu.",
+        "formula": "\\mathbf{Q} \\vdash (a' + \\overline{n}) = (a + \\overline{n})' \\text{ untuk setiap } n, \\qquad \\mathbf{Q} \\nvdash \\forall x\\,\\forall y\\,((x' + y) = (x + y)')",
+        "formulaCaption": "Setiap kasus terbukti; kalimat umumnya tidak."
+      },
+      {
+        "id": "sec-lem-zero",
+        "badge": "Lema · Tak Ada di Bawah Nol",
+        "title": "Tak Ada yang Lebih Dangkal dari Kepala Sumur",
+        "analogy": "Lema pertama tentang urutan terdengar remeh: tidak ada batang yang lebih dangkal dari kepala sumur. Abah tetap memintanya diturunkan dari pasal. Di kepala sumur ada flens besi tebal dan katup-katup besar, dan di atasnya hanya udara dan uap. Tetapi “hanya udara” bukan pasal.",
+        "explanation": "Lema. $\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)$.\nNaskah memberi buktinya secara informal, hanya dengan petunjuk cara menyusun derivasi formalnya. Kita harus membuktikan $\\lnot (a < 0)$ untuk $a$ sembarang.\nMenurut definisi $<$ dalam $Q_8$, $a < 0$ setara dengan $\\exists y\\,((y' + a) = 0)$. Jadi yang harus dibuktikan dalam $\\mathbf{Q}$ adalah $\\lnot \\exists y\\,((y' + a) = 0)$. Kita andaikan $\\exists y\\,((y' + a) = 0)$ dan menurunkan kontradiksi.",
+        "formula": "\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0) \\quad\\Longleftrightarrow\\quad \\mathbf{Q} \\vdash \\lnot \\exists y\\,((y' + a) = 0) \\text{ untuk } a \\text{ sembarang}",
+        "formulaCaption": "Dengan Q₈, “kurang dari nol” menjadi persamaan yang mustahil."
+      },
+      {
+        "id": "sec-lem-zero-proof",
+        "badge": "Bukti · Dua Kasus",
+        "title": "Dua Kemungkinan dari Pasal Ketiga",
+        "analogy": "Pasal ketiga berbunyi: setiap titik dalam rangkaian adalah kepala sumur, atau sambungan sesudah sebuah batang. Teh Euis memeriksa dua kemungkinan itu. Dua-duanya berakhir di pasal kedua: kepala sumur bukan sambungan dari batang mana pun.",
+        "explanation": "Andaikan $(b' + a) = 0$ untuk suatu $b$. Oleh $Q_3$, $a = 0 \\lor \\exists y\\,(a = y')$. Kita bagi kasus.\nKasus 1: $a = 0$. Dari $(b' + a) = 0$ diperoleh $(b' + 0) = 0$. Oleh $Q_4$, $(b' + 0) = b'$, sehingga $b' = 0$. Tetapi $Q_2$ memberi $0 \\neq b'$. Kontradiksi.\nKasus 2: $a = c'$ untuk suatu $c$. Maka $(b' + c') = 0$. Oleh $Q_5$, $(b' + c') = (b' + c)'$, sehingga $(b' + c)' = 0$. Ini kembali berlawanan dengan $Q_2$.\nKedua kasus mustahil, jadi $\\lnot \\exists y\\,((y' + a) = 0)$, yaitu $\\lnot (a < 0)$. Karena $a$ sembarang, $\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)$.",
+        "formula": "a = 0\\colon\\; b' = 0 \\;\\bot\\; Q_2, \\qquad a = c'\\colon\\; (b' + c)' = 0 \\;\\bot\\; Q_2",
+        "formulaCaption": "Dua kasus dari Q₃, dua tabrakan dengan Q₂."
+      },
+      {
+        "id": "sec-lem-below",
+        "badge": "Lema · Di Bawah n + 1",
+        "title": "Yang Mendahului Batang Kedelapan",
+        "analogy": "Abah mengambil sebatang kapur dan berjalan di sepanjang rak pipa. Yang mendahului batang kedelapan, katanya, hanyalah kepala sumur, batang pertama, kedua, dan seterusnya sampai ketujuh. Tidak ada batang siluman di antaranya. Bila ada yang mengaku lebih dangkal dari batang kedelapan, ia pasti salah satu dari delapan itu.",
+        "explanation": "Lema. Untuk setiap bilangan asli $n$,\n$\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{n+1} \\to (x = 0 \\lor \\dots \\lor x = \\overline{n}))$.\nUntuk setiap $n$ tertentu, disjungsi di ruas kanan berhingga dan ditulis lengkap; misalnya untuk $n = 2$: $x = 0 \\lor x = \\overline{1} \\lor x = \\overline{2}$.\nLema inilah yang membuat kuantor universal pada konjungsi kedua formula wakil dapat ditangani: “setiap $w < \\overline{m}$” menjadi daftar berhingga $\\overline{0}, \\dots, \\overline{m-1}$, dan setiap anggota daftar dapat diperiksa sendiri-sendiri.",
+        "formula": "\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{n+1} \\to (x = 0 \\lor \\dots \\lor x = \\overline{n}))",
+        "formulaCaption": "Di bawah n + 1 hanya ada 0, 1, …, n, dan Q mengetahuinya untuk setiap n.",
+        "image": "/images/minimisasi-teratur-terwakili/section-batang.webp",
+        "imageCaption": "Rak pipa bor di samping menara: batang-batang baja berjajar dari yang paling dekat kepala sumur, dan tangan tua seorang juru bor menyentuh batang-batang itu satu per satu."
+      },
+      {
+        "id": "sec-lem-below-base",
+        "badge": "Bukti · Kasus Dasar",
+        "title": "Di Bawah Satu Hanya Nol",
+        "analogy": "Anak tangga pertama: yang lebih dangkal dari batang pertama hanyalah kepala sumur. Teh Euis memeriksa kemungkinan lain, yaitu bahwa yang lebih dangkal itu adalah sambungan sesudah suatu batang, dan menunjukkan bahwa kemungkinan itu memaksa adanya batang yang lebih dangkal dari kepala sumur.",
+        "explanation": "Kasus $n = 0$: tunjukkan $a < \\overline{1} \\to a = 0$ untuk $a$ sembarang. Andaikan $a < \\overline{1}$. Oleh $Q_8$, $\\exists y\\,((y' + a) = 0')$, karena $\\overline{1}$ adalah $0'$. Misalkan $b$ memenuhinya: $(b' + a) = 0'$.\nOleh $Q_3$, $a = 0$ atau $a = c'$ untuk suatu $c$. Bila $a = 0$, selesai. Bila $a = c'$, maka $(b' + c') = 0'$. Oleh $Q_5$, $(b' + c)' = 0'$. Oleh $Q_1$, $(b' + c) = 0$. Tetapi menurut $Q_8$ ini berarti $c < 0$, berlawanan dengan lema sebelumnya.\nJadi $\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{1} \\to x = 0)$.",
+        "formula": "(b' + c') = 0' \\overset{Q_5}{\\Rightarrow} (b' + c)' = 0' \\overset{Q_1}{\\Rightarrow} (b' + c) = 0 \\overset{Q_8}{\\Rightarrow} c < 0 \\;\\bot",
+        "formulaCaption": "Kemungkinan kedua berujung pada sesuatu yang lebih kecil dari nol."
+      },
+      {
+        "id": "sec-lem-below-step",
+        "badge": "Bukti · Langkah Induksi",
+        "title": "Mengupas Satu Aksen",
+        "analogy": "Untuk naik dari satu anak tangga ke anak tangga berikutnya, Teh Euis memakai satu gerakan: melepas satu sambungan dari kedua ujung sekaligus. Bila sebuah batang lebih dangkal dari batang ke-(n+2), dan ia sendiri adalah sambungan sesudah batang b, maka batang b lebih dangkal dari batang ke-(n+1).",
+        "explanation": "Andaikan klaim berlaku untuk $n$, dan buktikan untuk $n + 1$. Misalkan $a < \\overline{n+2}$. Oleh $Q_3$, $a = 0$ atau $a = b'$ untuk suatu $b$. Bila $a = 0$, maka $a = 0 \\lor \\dots \\lor a = \\overline{n+1}$ langsung.\nBila $a = b'$, maka $b' < \\overline{n+1}'$. Oleh $Q_8$, ada $c$ dengan $(c' + b') = \\overline{n+1}'$. Oleh $Q_5$, $(c' + b)' = \\overline{n+1}'$. Oleh $Q_1$, $(c' + b) = \\overline{n+1}$, sehingga $b < \\overline{n+1}$ oleh $Q_8$.\nHipotesis induksi memberi $b = 0 \\lor \\dots \\lor b = \\overline{n}$. Dengan logika, $b' = 0' \\lor \\dots \\lor b' = \\overline{n}'$, yaitu $a = \\overline{1} \\lor \\dots \\lor a = \\overline{n+1}$, karena $a = b'$.",
+        "formula": "b' < \\overline{n+1}' \\;\\Rightarrow\\; b < \\overline{n+1} \\;\\overset{\\text{HI}}{\\Rightarrow}\\; b = 0 \\lor \\dots \\lor b = \\overline{n} \\;\\Rightarrow\\; b' = \\overline{1} \\lor \\dots \\lor b' = \\overline{n+1}",
+        "formulaCaption": "Kupas satu aksen, pakai hipotesis induksi, pasang kembali aksennya."
+      },
+      {
+        "id": "sec-lem-tri",
+        "badge": "Lema · Trikotomi",
+        "title": "Lebih Dangkal, Lebih Dalam, atau Tepat di Sini",
+        "analogy": "Suatu hari sebuah kru lain menyerahkan catatan tentang titik yang sama. Sebelum membandingkan isinya, Abah memastikan satu hal: catatan itu menyebut batang yang lebih dangkal dari batang ketujuh, lebih dalam, atau tepat batang ketujuh. Tidak ada tempat keempat di rangkaian pipa.",
+        "explanation": "Lema. Untuk setiap bilangan asli $m$,\n$\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{m} \\lor \\overline{m} < y) \\lor y = \\overline{m})$.\nIni trikotomi, tetapi dengan satu sisi selalu berupa numeral. Seperti lema-lema sebelumnya, $\\mathbf{Q}$ membuktikan satu kalimat untuk setiap $m$, bukan kalimat umum $\\forall x\\,\\forall y\\,((y < x \\lor x < y) \\lor y = x)$.\nDi bagian kedua bukti proposisi, trikotomi dipakai untuk memaksa nilai saingan $b$ yang memenuhi $\\varphi_f(\\overline{n}, b)$ jatuh ke salah satu dari tiga kasus, lalu menyingkirkan dua di antaranya.",
+        "formula": "\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{m} \\lor \\overline{m} < y) \\lor y = \\overline{m})",
+        "formulaCaption": "Setiap y dibandingkan dengan sebuah numeral tertentu: tiga kemungkinan, tidak lebih.",
+        "image": "/images/minimisasi-teratur-terwakili/section-cermin.webp",
+        "imageCaption": "Ngarai uap khayalan di bawah lapangan panas bumi: dinding batu sehalus cermin memantulkan satu lentera di satu kedalaman, dengan lorong yang lebih dangkal di atasnya dan lorong yang lebih dalam di bawahnya."
+      },
+      {
+        "id": "sec-lem-tri-proof",
+        "badge": "Bukti · Naik dari Nol",
+        "title": "Tujuh Halaman untuk Batang Ketujuh",
+        "analogy": "Untuk menunjukkan trikotomi bagi batang ketujuh, Teh Euis mulai dari kepala sumur dan naik satu halaman jurnal per batang. Di setiap halaman, catatan lawan diperiksa: apakah ia kepala sumur, atau sambungan sesudah suatu batang? Bila sambungan, batang sebelumnya dibandingkan dengan halaman sebelumnya.",
+        "explanation": "Induksi pada $m$. Kasus $m = 0$: oleh $Q_3$, $a = 0$ atau $a = b'$. Bila $a = 0$, disjungsi terakhir berlaku. Bila $a = b'$, maka $(b' + 0) = (a + 0)$, dan oleh $Q_4$, $(a + 0) = a$, jadi $(b' + 0) = a$; maka $\\exists z\\,((z' + 0) = a)$, yaitu $0 < a$ oleh $Q_8$.\nLangkah: andaikan trikotomi untuk $\\overline{m}$. Ambil $a$ sembarang. Bila $a = 0$, maka $(\\overline{m}' + a) = \\overline{m+1}$ oleh $Q_4$, jadi $a < \\overline{m+1}$ oleh $Q_8$. Bila $a = b'$, hipotesis induksi memberi tiga kasus untuk $b$.\nBila $b < \\overline{m}$: ada $c$ dengan $(c' + b) = \\overline{m}$, jadi $(c' + b)' = \\overline{m}'$, dan oleh $Q_5$, $(c' + b') = \\overline{m+1}$; maka $a < \\overline{m+1}$. Bila $\\overline{m} < b$: ada $c$ dengan $(c' + \\overline{m}) = b$, jadi $(c' + \\overline{m})' = b'$, dan oleh $Q_5$, $(c' + \\overline{m+1}) = a$; maka $\\overline{m+1} < a$. Bila $b = \\overline{m}$: $b' = \\overline{m}'$, yaitu $a = \\overline{m+1}$.",
+        "formula": "b < \\overline{m} \\Rightarrow b' < \\overline{m+1}, \\qquad \\overline{m} < b \\Rightarrow \\overline{m+1} < b', \\qquad b = \\overline{m} \\Rightarrow b' = \\overline{m+1}",
+        "formulaCaption": "Setiap disjungsi untuk b diangkat satu aksen menjadi disjungsi yang sesuai untuk a = b′."
+      },
+      {
+        "id": "sec-prop",
+        "badge": "Proposisi · Minimisasi Terwakili",
+        "title": "Format Laporan Disahkan",
+        "analogy": "Dengan empat lema di tangan, Teh Euis mengetuk pintu warung Abah sekali lagi. Ia tidak membawa satu laporan, melainkan sebuah format: kalimat dengan dua bagian, yang bisa diisi untuk titik bor mana pun. Pertanyaannya sekarang bukan apakah satu laporan benar, melainkan apakah setiap laporan yang mengikuti format itu selalu bisa ditandatangani dua kali.",
+        "explanation": "Proposisi. Bila $\\varphi_g(x, z, y)$ mewakili $g(x, z)$ dalam $\\mathbf{Q}$, maka\n$\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))$\nmewakili $f(z) = \\mu x\\,[g(x, z) = 0]$.\nBuktinya dua bagian. Pertama: bila $f(n) = m$, maka $\\mathbf{Q} \\vdash \\varphi_f(\\overline{n}, \\overline{m})$. Kedua: bila $f(n) = m$, maka $\\mathbf{Q} \\vdash \\forall y\\,(\\varphi_f(\\overline{n}, y) \\to y = \\overline{m})$.",
+        "formula": "f(n) = m \\;\\Rightarrow\\; \\mathbf{Q} \\vdash \\varphi_f(\\overline{n}, \\overline{m}) \\;\\text{ dan }\\; \\mathbf{Q} \\vdash \\forall y\\,(\\varphi_f(\\overline{n}, y) \\to y = \\overline{m})",
+        "formulaCaption": "Dua tanda tangan untuk setiap laporan."
+      },
+      {
+        "id": "sec-part1",
+        "badge": "Bukti · Bagian Pertama",
+        "title": "Tembus di Sini, Belum di Atasnya",
+        "analogy": "Tanda tangan pertama. Untuk titik bor yang tembus di batang ketujuh, Teh Euis menunjukkan dua hal: catatan batang ketujuh membuktikan tembus, dan catatan batang ke-0 sampai ke-6 masing-masing membuktikan belum. Lalu lema “di bawah n + 1” mengubah tujuh catatan itu menjadi satu kalimat tentang setiap batang sebelum batang ketujuh.",
+        "explanation": "Misalkan $f(n) = m$. Kita perlu $\\mathbf{Q} \\vdash \\varphi_g(\\overline{m}, \\overline{n}, 0) \\land \\forall w\\,(w < \\overline{m} \\to \\lnot \\varphi_g(w, \\overline{n}, 0))$.\nKarena $f(n) = m$, $g(m, n) = 0$; karena $\\varphi_g$ mewakili $g$, $\\mathbf{Q} \\vdash \\varphi_g(\\overline{m}, \\overline{n}, 0)$.\nKarena $f(n) = m$, untuk setiap $k < m$, $g(k, n) \\neq 0$, sehingga $\\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)$.\nBila $m = 0$, konjungsi kedua mengikuti dari $\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)$. Bila $m > 0$, lema “di bawah $n + 1$” yang dipakai dengan $n = m - 1$ memberi $w < \\overline{m} \\to (w = 0 \\lor \\dots \\lor w = \\overline{m-1})$, dan di setiap disjungsi berlaku $\\lnot \\varphi_g(w, \\overline{n}, 0)$. Jadi $\\mathbf{Q} \\vdash \\forall w\\,(w < \\overline{m} \\to \\lnot \\varphi_g(w, \\overline{n}, 0))$.",
+        "formula": "\\mathbf{Q} \\vdash \\varphi_g(\\overline{m}, \\overline{n}, 0) \\land \\forall w\\,(w < \\overline{m} \\to \\lnot \\varphi_g(w, \\overline{n}, 0))",
+        "formulaCaption": "Satu bukti untuk tempat nol, m bukti untuk tempat-tempat sebelumnya, dan satu lema untuk merangkumnya."
+      },
+      {
+        "id": "sec-neg",
+        "badge": "Catatan · Bukti Ingkaran",
+        "title": "Mengapa “Belum Tembus” Bisa Dibuktikan",
+        "analogy": "Ilham bertanya: bagaimana Abah bisa menandatangani “belum tembus” di batang ketiga? Bukankah yang tercatat hanyalah sebuah angka suhu? Teh Euis menjelaskan: catatan itu terbukti menunjuk satu angka, angka itu bukan nol, dan pasal-pasal membuktikan bahwa angka itu memang berbeda dari nol. Tiga langkah, semuanya bisa diperiksa.",
+        "explanation": "Naskah menulis “maka $\\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)$” tanpa rincian. Rinciannya: misalkan $g(k, n) = j$ dengan $j \\neq 0$. Karena $\\varphi_g$ mewakili $g$, syarat kedua keterwakilan memberi $\\mathbf{Q} \\vdash \\forall y\\,(\\varphi_g(\\overline{k}, \\overline{n}, y) \\to \\overline{j} = y)$. Ambil $y = 0$: $\\mathbf{Q} \\vdash \\varphi_g(\\overline{k}, \\overline{n}, 0) \\to \\overline{j} = 0$.\nDi bagian fungsi dasar sudah dibuktikan: bila $j \\neq 0$, maka $\\mathbf{Q} \\vdash \\overline{j} \\neq 0$. Dengan kontraposisi, $\\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)$.\nJadi syarat kedua keterwakilan bukan hiasan: di sinilah ia dipakai untuk $g$, bukan hanya diminta untuk $f$.",
+        "formula": "\\mathbf{Q} \\vdash \\varphi_g(\\overline{k}, \\overline{n}, 0) \\to \\overline{j} = 0 \\quad\\text{dan}\\quad \\mathbf{Q} \\vdash \\overline{j} \\neq 0 \\quad\\Longrightarrow\\quad \\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)",
+        "formulaCaption": "Keunikan nilai g dan perbedaan numeral bersama-sama membuktikan ingkaran."
+      },
+      {
+        "id": "sec-part2",
+        "badge": "Bukti · Bagian Kedua",
+        "title": "Catatan Saingan",
+        "analogy": "Tanda tangan kedua. Kru lain datang membawa catatan yang juga memenuhi kalimat laporan: tembus di batang b, dan belum tembus di setiap batang sebelum b. Abah tidak perlu tahu b itu berapa. Trikotomi membagi kemungkinan menjadi tiga. Bila b lebih dalam dari batang ketujuh, catatan saingan mengatakan batang ketujuh belum tembus, padahal sudah. Bila b lebih dangkal, catatan Teh Euis mengatakan batang b belum tembus, padahal catatan saingan mengatakan sudah. Tinggal satu kemungkinan.",
+        "explanation": "Misalkan $f(n) = m$; kita tunjukkan $\\mathbf{Q} \\vdash \\forall y\\,(\\varphi_f(\\overline{n}, y) \\to y = \\overline{m})$. Naskah lagi-lagi membuat sketsa informal.\nAndaikan $\\varphi_f(\\overline{n}, b)$. Maka (a) $\\varphi_g(b, \\overline{n}, 0)$ dan (b) $\\forall w\\,(w < b \\to \\lnot \\varphi_g(w, \\overline{n}, 0))$. Oleh trikotomi, $(b < \\overline{m} \\lor \\overline{m} < b) \\lor b = \\overline{m}$.\nBila $\\overline{m} < b$, maka (b) dengan $w = \\overline{m}$ memberi $\\lnot \\varphi_g(\\overline{m}, \\overline{n}, 0)$. Tetapi $g(m, n) = 0$, jadi $\\mathbf{Q} \\vdash \\varphi_g(\\overline{m}, \\overline{n}, 0)$. Kontradiksi.\nBila $b < \\overline{m}$, maka dari bagian pertama, $\\mathbf{Q} \\vdash \\forall w\\,(w < \\overline{m} \\to \\lnot \\varphi_g(w, \\overline{n}, 0))$, diperoleh $\\lnot \\varphi_g(b, \\overline{n}, 0)$, berlawanan dengan (a).\nJadi $b = \\overline{m}$.",
+        "formula": "\\overline{m} < b \\Rightarrow \\lnot \\varphi_g(\\overline{m}, \\overline{n}, 0) \\;\\bot, \\qquad b < \\overline{m} \\Rightarrow \\lnot \\varphi_g(b, \\overline{n}, 0) \\;\\bot, \\qquad \\therefore\\; b = \\overline{m}",
+        "formulaCaption": "Dua kasus trikotomi gugur oleh dua konjungsi yang berbeda."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh · Angka Kecil",
+        "title": "Akar Bulat ke Atas",
+        "analogy": "Sebelum menyentuh jurnal bor yang sesungguhnya, Ilham berlatih dengan soal kecil di buku tulisnya: bilangan terkecil yang kuadratnya tidak kurang dari lima. Ia memeriksa nol, satu, dua, tiga, dan berhenti di tiga.",
+        "explanation": "Definisikan $g(x, z) = 0$ bila $x \\cdot x \\geq z$, dan $g(x, z) = 1$ bila tidak. Fungsi ini reguler: untuk setiap $z$, $x = z$ memenuhi $z \\cdot z \\geq z$. Maka $f(z) = \\mu x\\,[g(x, z) = 0]$ adalah akar kuadrat $z$ yang dibulatkan ke atas.\nUntuk $z = 5$: $g(0, 5) = g(1, 5) = g(2, 5) = 1$ dan $g(3, 5) = 0$, jadi $f(5) = 3$.\nBila $\\varphi_g$ mewakili $g$, bagian pertama bukti menghasilkan $\\mathbf{Q} \\vdash \\varphi_g(\\overline{3}, \\overline{5}, 0)$, tiga bukti $\\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{5}, 0)$ untuk $k = 0, 1, 2$, dan lema “di bawah $n + 1$” dengan $n = 2$ merangkumnya. Bagian kedua menunjukkan bahwa nilai saingan apa pun sama dengan $\\overline{3}$.",
+        "formula": "\\mathbf{Q} \\vdash \\varphi_g(\\overline{3}, \\overline{5}, 0) \\land \\forall w\\,(w < \\overline{3} \\to \\lnot \\varphi_g(w, \\overline{5}, 0))",
+        "formulaCaption": "Contoh kecil: f(5) = 3, dan Q membuktikan formula wakilnya."
+      },
+      {
+        "id": "sec-regular",
+        "badge": "Jebakan · Mengapa Reguler",
+        "title": "Titik yang Tak Pernah Tembus",
+        "analogy": "Ilham mengajukan pertanyaan yang membuat Abah diam agak lama: bagaimana kalau ada titik bor yang tak pernah tembus? Menara akan terus menurunkan batang, dan tak ada batang yang bisa dimasukkan ke kalimat laporan. Abah akhirnya menjawab: itu sebabnya peta lapangan harus menjanjikan setiap titik tembus. Tanpa janji itu, kantor tidak menerima titik bor.",
+        "explanation": "Proposisi ini disyaratkan untuk $g$ reguler. Keteraturan menjamin bahwa untuk setiap $n$ ada $m$ dengan $f(n) = m$, sehingga numeral $\\overline{m}$ tersedia untuk dimasukkan ke dalam $\\varphi_f(\\overline{n}, \\overline{m})$.\nBila $g$ tidak reguler, $\\mu x\\,[g(x, z) = 0]$ bisa tak terdefinisi di sebagian $z$, dan fungsi parsial seperti itu berada di luar definisi keterwakilan yang dipakai bab ini, yang berbicara tentang fungsi dari bilangan asli ke bilangan asli.\nPerhatikan juga bahwa naskah memakai $g$ yang total. Minimisasi di Tahap Komputabilitas juga boleh diterapkan pada fungsi parsial, tetapi fungsi rekursif umum cukup dibangun dengan minimisasi reguler.",
+        "formula": "g \\text{ reguler} \\;\\Rightarrow\\; \\forall n\\;\\exists m\\colon\\; f(n) = m",
+        "formulaCaption": "Reguler berarti setiap pencarian berakhir, sehingga ada numeral untuk ditulis."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Semua Format Sudah Lengkap",
+        "analogy": "Sore itu Abah menandatangani format laporan batang tembus, dua kali, lalu menyimpan Buku Delapan Pasal kembali ke lacinya. Dari jendela kontainer, uap dari sumur baru mulai dialirkan ke pipa perak, dan seekor elang Jawa dari pusat konservasi di dekat kawah berputar pelan di atas menara.",
+        "explanation": "Dengan bagian ini, semua bahan sudah tersedia. Fungsi-fungsi dasar terwakili; komposisi fungsi terwakili terwakili; minimisasi reguler dari fungsi terwakili terwakili.\nBagian berikutnya, Fungsi Terhitung Terwakili dalam Q, merakit semuanya: karena setiap fungsi terhitung dapat dibangun dari fungsi dasar dengan komposisi dan minimisasi reguler, setiap fungsi terhitung terwakili dalam $\\mathbf{Q}$.\nLema-lema urutan di bagian ini juga berguna lagi di akhir bab, ketika membahas kelengkapan $\\Sigma_1$: fakta bahwa $\\mathbf{Q}$ membuktikan setiap kalimat $\\Sigma_1$ yang benar bertumpu pada kemampuan $\\mathbf{Q}$ menangani kuantor terbatas seperti $\\forall w\\,(w < \\overline{m} \\to \\dots)$.",
+        "formula": "\\text{setiap fungsi terhitung } f \\;\\Longrightarrow\\; f \\text{ terwakili dalam } \\mathbf{Q}",
+        "formulaCaption": "Langkah berikutnya: merakit semua bahan menjadi satu teorema."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Dua Tanda Tangan di Kaki Menara",
+    "subtitle": "Sebuah cerpen tentang juru catat pemboran di Kamojang yang harus menulis laporan batang tembus, pensiunan juru bor keras kepala yang hanya percaya pada delapan pasal, mahasiswa magang yang terlalu cepat puas, dan catatan saingan yang datang dari kru lain.",
+    "setting": "Kamojang, di punggung pegunungan perbatasan Kabupaten Bandung dan Garut, pada musim kemarau. Pipa uap berbalut aluminium meliuk di atas kebun kol dan kentang, kawah-kawah kecil mengepul di antara pinus, dan di dekat Kawah Kereta Api ada warung bandrek beratap seng milik Abah Ajat. Di lereng Kawah Manuk berdiri menara bor generasi baru, Si Jangkung, berangka baja dan berdinding bilah bambu laminasi. Di kaki menara, sebuah kontainer kantor dengan jurnal bor, papan tulis, dan laci berisi Buku Delapan Pasal. Tak jauh dari sana, pusat konservasi elang merawat elang Jawa sebelum dilepas.",
+    "backgroundImage": "/images/minimisasi-teratur-terwakili/cerpen-latar.webp",
+    "paragraphs": [
+      "Kabut Kamojang belum terangkat ketika Teh Euis membuka jurnal bor di kontainer kantor. Dari jendela kecil ia bisa melihat Si Jangkung, menara bor yang rangkanya baja dan dindingnya bilah bambu laminasi berwarna madu, buatan perajin dari kampung di bawah lereng. Setiap kali derek menara menurunkan satu batang pipa ke dalam lubang, lantai kontainer bergetar sedikit, dan Teh Euis menulis satu baris. Batang ke-0, kepala sumur. Batang ke-1. Batang ke-2. Di setiap baris ada kolom kecil di ujung kanan, dan isinya selalu satu angka: nol bila tanda-tanda tembus muncul, bukan nol bila belum.",
+      "Tanda-tanda itu sudah ia hafal sejak tahun pertama. Suhu lumpur bor yang kembali ke permukaan melonjak. Lumpur yang dipompa turun tidak kembali, hilang ke rongga batuan. Lalu bau belerang yang tiba-tiba lebih tajam dari biasanya. Di lapangan uap kering seperti Kamojang, begitu tanda-tanda itu muncul, sumur sudah menyentuh zona uap. Pemboran di titik itu berhenti, dan sebuah laporan harus dikirim ke kantor pusat: titik ini tembus di batang sekian.",
+      "Laporan itu tidak bisa dikirim begitu saja. Di laci meja ada buku tipis bersampul kain biru, Buku Delapan Pasal, yang ditulis kepala juru bor generasi pertama ketika pembangkit di lembah ini masih baru. Isinya delapan aturan tentang batang, sambungan, dan urutan. Setiap laporan penting harus bisa diturunkan dari pasal-pasal itu, dan yang memeriksanya selalu orang yang sama: Abah Ajat, empat puluh tahun juru bor, kini pensiun dan membuka warung bandrek di dekat Kawah Kereta Api, sumur tua yang konon dibor di zaman Belanda dan masih menderu seperti lokomotif.",
+      "Ilham, mahasiswa geologi yang magang dua bulan, belum pernah bertemu Abah. Ia membayangkan seorang kakek ramah yang menandatangani apa saja. Pagi itu, ketika batang ketujuh diturunkan dan kolom kanan jurnal akhirnya berisi nol, Ilham menulis draf laporan dengan cepat: titik ini tembus di batang ketujuh. Teh Euis membacanya, lalu menambahkan dengan pensil di belakangnya: dan di setiap batang sebelum batang ketujuh, titik ini belum tembus. Ilham protes. Itu kan sudah jelas, katanya. Kita mencatatnya satu per satu.",
+      "Teh Euis membuka halaman belakang jurnal, catatan sumur lama di lereng sebelah. Tembus di batang kelima. Batang keenam juga mencatat nol. Ketujuh, nol. Kedelapan, nol. Zona uap di sini tebal, katanya. Kalimatmu benar untuk batang kelima, keenam, ketujuh, dan seterusnya. Laporan yang benar untuk banyak batang tidak menunjuk satu batang. Ilham memandangi deretan nol itu lama, lalu mengangguk tanpa suara. Tambahan kecil di belakang kalimat itulah yang memilih batang pertama, dan hanya batang pertama.",
+      "Siang harinya mereka turun ke warung Abah. Warung itu sempit, beratap seng, dengan dinding papan yang menghitam oleh asap tungku. Di belakangnya uap Kawah Kereta Api menderu tanpa henti. Abah Ajat, berkemeja flanel dan berpeci hitam, menuangkan bandrek jahe ke gelas belimbing, lalu membaca laporan itu sambil memegang gelasnya sendiri. Ia membaca dua kali. Kemudian ia meletakkan jarinya di satu kata: setiap. Setiap batang sebelum batang ketujuh, katanya pelan. Batang mana saja itu? Tunjukkan dari pasal.",
+      "Ilham hampir tertawa. Batang ke-0 sampai ke-6, Bah, katanya. Abah tidak tertawa. Itu kau tahu karena kau sudah sekolah, katanya. Buku Delapan Pasal tidak sekolah. Buktikan dari pasal bahwa tidak ada yang lebih dangkal dari kepala sumur. Lalu buktikan bahwa yang lebih dangkal dari batang ketujuh hanyalah ketujuh batang yang kau sebut, tidak ada batang siluman di antaranya. Teh Euis sudah menduga ini. Ia mengeluarkan buku catatan kecil dan menulis di halaman pertama: pasal ketiga, dua kasus.",
+      "Bukti pertama selesai sebelum bandrek kedua dingin. Andaikan ada sesuatu yang lebih dangkal dari kepala sumur, tulis Teh Euis; menurut pasal kedelapan, itu berarti ada batang yang bila disambung dengannya menghasilkan kepala sumur. Pasal ketiga berkata sesuatu itu adalah kepala sumur sendiri atau sambungan sesudah suatu batang. Kemungkinan pertama, dengan pasal keempat, berarti ada sambungan yang sama dengan kepala sumur. Kemungkinan kedua, dengan pasal kelima, juga. Dan pasal kedua melarang keduanya: kepala sumur bukan sambungan dari batang mana pun. Abah membaca, mengangguk, dan menulis satu centang kecil.",
+      "Bukti kedua lebih panjang. Teh Euis membangunnya sebagai tangga. Anak tangga dasar: yang lebih dangkal dari batang pertama hanyalah kepala sumur. Lalu sebuah aturan naik: bila sudah terbukti untuk batang ke-n, inilah cara membuktikannya untuk batang berikutnya, dengan mengupas satu sambungan dari kedua ujung sekaligus memakai pasal kelima dan pasal pertama. Ilham bertanya mengapa tidak langsung membuktikan untuk semua batang. Abah yang menjawab. Buku ini tidak punya pasal tentang “dan seterusnya”, katanya. Euis tidak menulis satu bukti untuk semua batang. Ia menulis cara membuat bukti untuk batang berapa pun yang Abah tanyakan. Abah boleh menanyakan batang ketujuh, atau batang ketujuh ratus.",
+      "Abah menanyakan batang ketujuh. Teh Euis menaiki tangganya tujuh kali, satu halaman per anak tangga, dan sampai pada kalimat yang diminta: yang lebih dangkal dari batang ketujuh adalah batang ke-0, atau ke-1, atau seterusnya sampai ke-6. Lalu ia membuka jurnal bor dan menunjukkan tujuh baris itu, masing-masing dengan kolom kanan bukan nol. Untuk setiap baris, katanya, catatan suhu menunjuk satu angka, dan pasal-pasal membuktikan bahwa angka itu bukan nol. Jadi di setiap batang itu, belum tembus. Abah menulis centang kedua, lalu membubuhkan tanda tangan pertama di bawah kalimat laporan.",
+      "Mereka baru akan pulang ketika sebuah mobil bak terbuka berhenti di depan warung. Kang Dadang, mandor kru dari lereng sebelah, turun membawa map plastik. Ia juga punya catatan untuk titik yang sama, dari pengukuran ulang dengan alat sensor baru, dan ia ingin laporannya yang dipakai. Abah tidak membuka map itu. Ia bertanya satu hal saja: catatanmu menyebut batang yang memenuhi kalimat laporan ini juga? Kang Dadang membaca kalimat itu, lalu mengangguk: tembus di batang b, dan belum tembus di setiap batang sebelum b. Bagus, kata Abah. Kalau begitu aku tidak perlu tahu b itu berapa.",
+      "Ilham tidak mengerti, dan Teh Euis menjelaskannya di papan tulis kecil yang tergantung di dinding warung, di samping kalender bergambar domba Garut. Pertama, ia harus membuktikan dari pasal bahwa catatan apa pun lebih dangkal dari batang ketujuh, lebih dalam, atau tepat di batang ketujuh. Itu pun tangga, mulai dari kepala sumur, dan ia menaikinya tujuh kali lagi. Kedua, tiga kemungkinan itu diperiksa satu-satu. Kalau b lebih dalam dari batang ketujuh, catatan Kang Dadang sendiri mengatakan batang ketujuh belum tembus, padahal jurnal membuktikan sudah. Kalau b lebih dangkal, laporan Teh Euis mengatakan batang b belum tembus, padahal catatan Kang Dadang mengatakan sudah. Yang tersisa hanya satu: b adalah batang ketujuh.",
+      "Kang Dadang membuka mapnya akhirnya. Catatannya memang menyebut batang ketujuh. Abah membubuhkan tanda tangan kedua, di bawah kalimat yang ia tulis sendiri dengan huruf tegak: tidak ada batang lain yang memenuhi kalimat ini. Lalu ia menuang bandrek untuk Kang Dadang juga. Ilham, yang sejak tadi diam, akhirnya bertanya hal yang mengganggunya sejak pagi. Bagaimana kalau ada titik yang tak pernah tembus, Bah? Menara turun terus, dan tak ada batang yang bisa ditulis di laporan. Abah diam agak lama. Itulah sebabnya kantor hanya menerima titik dari peta yang menjanjikan tembus, katanya akhirnya. Tanpa janji itu, kalimat laporan ini tidak punya angka untuk diisi.",
+      "Malam itu Teh Euis tidur di mes pekerja di dekat kontainer, dan ia bermimpi tentang ngarai di bawah lapangan uap. Dinding-dindingnya halus seperti cermin, dan di setiap kedalaman tergantung sebuah lentera. Di lentera ketujuh ada nyala emas. Di setiap lentera di atasnya, pantulan nyala itu tidak ada; di setiap lentera di bawahnya, pantulannya berulang-ulang sampai ke kegelapan. Ia berjalan menuruni ngarai itu dan memahami apa yang diminta kalimat laporannya: bukan sekadar nyala di satu tempat, tetapi nyala yang tidak dipantulkan oleh satu pun lentera di atasnya.",
+      "Pagi berikutnya, sumur baru itu mulai dialirkan. Uap putih masuk ke pipa perak, menyeberangi kebun kol dengan lengkungan seperti gerbang, dan turun ke pembangkit di lembah. Dari pusat konservasi di dekat kawah, petugas melepaskan seekor elang Jawa yang baru pulih, dan burung itu berputar pelan di atas Si Jangkung sebelum menghilang ke arah hutan. Di warung, Abah memasukkan salinan laporan ke laci bersama Buku Delapan Pasal. Ilham bertanya apakah Abah sekarang percaya bahwa batang yang lebih dangkal selalu bisa disebut satu per satu, untuk semua batang. Abah tertawa untuk pertama kalinya. Abah tidak tahu semua bilangan, katanya. Abah cuma tahu cara memeriksa satu-satu. Ternyata itu cukup."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/minimisasi-teratur-terwakili/cerpen-intermezzo-1.webp",
+        "caption": "Siang di warung bandrek beratap seng di dekat kawah yang mengepul: seorang lelaki tua berpeci dan berkemeja flanel meletakkan jarinya di satu baris laporan, seorang perempuan muda berkerudung menunggu dengan buku catatan, dan seorang pemuda berkacamata memegang gelas bandrek.",
+        "quote": "Setiap batang sebelum batang ketujuh. Batang mana saja itu? Tunjukkan dari pasal."
+      },
+      {
+        "afterParagraphIndex": 11,
+        "image": "/images/minimisasi-teratur-terwakili/cerpen-intermezzo-2.webp",
+        "caption": "Papan tulis kecil di dinding warung: tiga jalur digambar bercabang dari satu batang pipa, dua jalur dicoret, satu jalur berujung pada nyala kecil berwarna emas.",
+        "quote": "Kalau begitu aku tidak perlu tahu b itu berapa."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Buku Delapan Pasal dan Abah yang hanya menandatangani apa yang diturunkan darinya",
+        "texConcept": "Aritmetika Robinson Q",
+        "formula": "\\mathbf{Q} = \\{\\varphi \\mid \\{Q_1, \\dots, Q_8\\} \\vdash \\varphi\\}",
+        "explanation": "Laporan sah tepat bila dapat diturunkan dari delapan aksioma $\\mathbf{Q}$ dengan logika orde pertama."
+      },
+      {
+        "storyElement": "Batang ke-n: kepala sumur yang disusul n sambungan",
+        "texConcept": "Numeral",
+        "formula": "\\overline{n+1} \\equiv \\overline{n}'",
+        "explanation": "Numeral $\\overline{n}$ adalah $0$ dengan $n$ aksen; batang berikutnya adalah satu sambungan lagi."
+      },
+      {
+        "storyElement": "Kolom kanan jurnal: nol bila tembus, bukan nol bila belum",
+        "texConcept": "Fungsi g dan formula wakilnya",
+        "formula": "\\varphi_g(x, z, y) \\text{ mewakili } g(x, z)",
+        "explanation": "Nilai $g(x, z)$ dicatat untuk setiap batang $x$ di titik $z$, dan $\\varphi_g$ membuat setiap catatan itu dapat dibuktikan dalam $\\mathbf{Q}$."
+      },
+      {
+        "storyElement": "Menara bor yang berhenti di batang pertama yang tembus",
+        "texConcept": "Minimisasi reguler",
+        "formula": "f(z) = \\mu x\\,[g(x, z) = 0]",
+        "explanation": "Pencarian memeriksa $x = 0, 1, 2, \\dots$ dan berhenti di nol yang pertama."
+      },
+      {
+        "storyElement": "Peta lapangan yang menjanjikan setiap titik tembus suatu saat",
+        "texConcept": "Fungsi reguler",
+        "formula": "\\forall z\\;\\exists x\\;\\, g(x, z) = 0",
+        "explanation": "Keteraturan $g$ menjamin $f$ total. Dalam cerita janji itu datang dari peta; dalam matematika ia syarat yang diandaikan."
+      },
+      {
+        "storyElement": "Kalimat laporan: tembus di batang y, dan belum tembus di setiap batang sebelum y",
+        "texConcept": "Formula wakil minimisasi",
+        "formula": "\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))",
+        "explanation": "Konjungsi pertama: nol di $y$. Konjungsi kedua: bukan nol di setiap tempat sebelumnya."
+      },
+      {
+        "storyElement": "Deretan nol di catatan sumur lama, di bawah batang tembus",
+        "texConcept": "Mengapa konjungsi kedua perlu",
+        "formula": "g(5, n) = g(6, n) = g(7, n) = 0",
+        "explanation": "$g$ bisa bernilai nol di banyak tempat; tanpa konjungsi kedua formula tidak menunjuk satu nilai, dan syarat keunikan gagal."
+      },
+      {
+        "storyElement": "Abah: tunjukkan dari pasal bahwa tak ada yang lebih dangkal dari kepala sumur",
+        "texConcept": "Lema: tak ada yang kurang dari nol",
+        "formula": "\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)",
+        "explanation": "Dibuktikan dengan $Q_8$, pembagian kasus $Q_3$, lalu $Q_4$ atau $Q_5$, yang berakhir pada pelanggaran $Q_2$."
+      },
+      {
+        "storyElement": "Pasal ketiga, dua kasus; pasal kedua melarang keduanya",
+        "texConcept": "Bukti lema kurang dari nol",
+        "formula": "(b' + a) = 0 \\Rightarrow b' = 0 \\text{ atau } (b' + c)' = 0",
+        "explanation": "Kedua kasus memberi sebuah penerus yang sama dengan $0$, berlawanan dengan $Q_2$."
+      },
+      {
+        "storyElement": "Tak ada batang siluman di antara kepala sumur dan batang ketujuh",
+        "texConcept": "Lema: yang kurang dari n + 1",
+        "formula": "\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{7} \\to (x = 0 \\lor \\dots \\lor x = \\overline{6}))",
+        "explanation": "Lema untuk $n = 6$: yang lebih kecil dari $\\overline{7}$ hanyalah $\\overline{0}$ sampai $\\overline{6}$."
+      },
+      {
+        "storyElement": "Mengupas satu sambungan dari kedua ujung sekaligus",
+        "texConcept": "Langkah induksi lewat Q8, Q5, Q1",
+        "formula": "(c' + b)' = \\overline{n+1}' \\Rightarrow (c' + b) = \\overline{n+1}",
+        "explanation": "$Q_5$ memindahkan aksen keluar, $Q_1$ mengupasnya dari kedua ruas."
+      },
+      {
+        "storyElement": "Euis menulis cara membuat bukti untuk batang berapa pun yang ditanyakan",
+        "texConcept": "Induksi di luar Q",
+        "formula": "\\text{untuk setiap } n\\colon\\; \\mathbf{Q} \\vdash \\psi(\\overline{n})",
+        "explanation": "Induksi dilakukan dalam metateori; $\\mathbf{Q}$ sendiri tidak punya skema induksi."
+      },
+      {
+        "storyElement": "Buku Delapan Pasal tidak punya pasal tentang “dan seterusnya”",
+        "texConcept": "Lemahnya Q",
+        "formula": "\\mathbf{Q} \\nvdash \\forall x\\,\\forall y\\,((x' + y) = (x + y)')",
+        "explanation": "Setiap contoh dengan numeral terbukti, tetapi kalimat umumnya tidak. Pasal kesembilan yang hilang adalah skema induksi $\\mathbf{PA}$."
+      },
+      {
+        "storyElement": "Catatan suhu menunjuk satu angka, dan angka itu terbukti bukan nol",
+        "texConcept": "Bukti ingkaran untuk setiap k < m",
+        "formula": "\\mathbf{Q} \\vdash \\varphi_g(\\overline{k}, \\overline{n}, 0) \\to \\overline{j} = 0, \\quad \\mathbf{Q} \\vdash \\overline{j} \\neq 0",
+        "explanation": "Keunikan nilai $g$ dan perbedaan numeral bersama-sama memberi $\\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)$."
+      },
+      {
+        "storyElement": "Tanda tangan pertama di bawah kalimat laporan",
+        "texConcept": "Bagian pertama bukti",
+        "formula": "\\mathbf{Q} \\vdash \\varphi_f(\\overline{n}, \\overline{m})",
+        "explanation": "Syarat pertama keterwakilan: formula wakil berlaku pada nilai yang benar."
+      },
+      {
+        "storyElement": "Catatan apa pun lebih dangkal, lebih dalam, atau tepat di batang ketujuh",
+        "texConcept": "Trikotomi untuk numeral",
+        "formula": "\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{7} \\lor \\overline{7} < y) \\lor y = \\overline{7})",
+        "explanation": "Dibuktikan dengan induksi pada $m$ dari $\\overline{0}$ sampai $\\overline{7}$."
+      },
+      {
+        "storyElement": "Catatan Kang Dadang yang menyebut batang b",
+        "texConcept": "Nilai saingan dalam bagian kedua bukti",
+        "formula": "\\varphi_f(\\overline{n}, b) \\Rightarrow b = \\overline{m}",
+        "explanation": "Kasus $\\overline{m} < b$ gugur oleh konjungsi kedua catatan saingan; kasus $b < \\overline{m}$ gugur oleh bagian pertama bukti."
+      },
+      {
+        "storyElement": "Tanda tangan kedua: tidak ada batang lain yang memenuhi kalimat ini",
+        "texConcept": "Syarat keunikan keterwakilan",
+        "formula": "\\mathbf{Q} \\vdash \\forall y\\,(\\varphi_f(\\overline{n}, y) \\to y = \\overline{m})",
+        "explanation": "Syarat kedua keterwakilan, yang membuat formula wakil menunjuk tepat satu nilai."
+      },
+      {
+        "storyElement": "Titik yang tak pernah tembus, yang tidak diterima kantor",
+        "texConcept": "Mengapa g harus reguler",
+        "explanation": "Tanpa keteraturan, $\\mu x\\,[g(x, z) = 0]$ bisa tak terdefinisi, dan tak ada numeral $\\overline{m}$ untuk diisikan ke $\\varphi_f(\\overline{n}, \\overline{m})$."
+      },
+      {
+        "storyElement": "Ngarai bercermin: nyala di lentera ketujuh, tak dipantulkan satu pun lentera di atasnya",
+        "texConcept": "Makna “terkecil” dalam formula",
+        "explanation": "Analogi longgar: yang dicari bukan sekadar tempat nol, tetapi tempat nol yang tidak didahului tempat nol lain."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Kodok Kecil dan Batu Hangat Pertama",
+    "subtitle": "Dongeng ceria tentang seekor kodok kecil yang kedinginan di dataran tinggi Kamojang, seekor elang tua yang bijak, seekor lutung yang suka menyela, dan sebaris batu di jalan setapak menuju kawah.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Malam yang Dingin",
+        "text": "Malam di Kamojang sangat dingin. Kodok Kecil keluar dari kolam dan menggigil. Dari kolam sampai ke kawah yang mengepul ada sebaris batu di jalan setapak. Batu pertama tepat di tepi kolam. “Aku ingin tidur di atas batu yang hangat,” kata Kodok Kecil, “tapi batu yang mana?”",
+        "image": "/images/minimisasi-teratur-terwakili/fabel-1.webp",
+        "parentTip": "Ajak anak menghitung benda yang berbaris, mulai dari yang paling dekat. Yang paling dekat adalah yang pertama, dan tidak ada yang lebih dekat darinya."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Nasihat Ki Elang",
+        "text": "Ki Elang, elang tua bermahkota bulu, bertengger di dahan pinus. “Lompatlah dari batu pertama, satu per satu,” katanya. “Sentuh setiap batu dengan perutmu. Berhentilah di batu hangat yang pertama. Jalan ini dekat kawah, jadi pasti ada batu hangat di depan sana.”",
+        "image": "/images/minimisasi-teratur-terwakili/fabel-2.webp",
+        "parentTip": "Ki Elang memberi aturan mencari: periksa urut dari awal, berhenti di yang pertama cocok. Ia juga menjamin bahwa yang cocok pasti ada, jadi pencariannya tidak akan sia-sia."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Dingin, Dingin, Dingin, Hangat!",
+        "text": "Kodok Kecil melompat. Batu pertama dingin. Batu kedua dingin. Batu ketiga dingin. Batu keempat… hangat! Hangat sekali, seperti selimut. “Ini dia!” serunya. Ia duduk di batu keempat dan tidak melompat lagi.",
+        "image": "/images/minimisasi-teratur-terwakili/fabel-3.webp",
+        "parentTip": "Batu keempat hangat, dan semua batu sebelumnya dingin. Dua hal itu bersama-sama membuatnya menjadi batu hangat yang pertama."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Lutung Menyela",
+        "text": "Lutung hitam turun dari pohon. “Salah!” katanya. “Batu keenam juga hangat, malah lebih hangat. Itu batu hangat pertama!” Kodok Kecil berpikir. “Batu keenam memang hangat,” katanya, “tapi batu keempat ada sebelum batu keenam, dan batu keempat sudah hangat. Jadi batu keenam bukan yang pertama.”",
+        "image": "/images/minimisasi-teratur-terwakili/fabel-4.webp",
+        "parentTip": "Ada banyak batu hangat, tetapi hanya satu yang pertama. Untuk menolak batu keenam, cukup tunjukkan satu batu hangat sebelum batu keenam."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Tidur di Batu Keempat",
+        "text": "Lutung menggaruk kepala. “Bagaimana kalau ada batu hangat sebelum batu keempat?” Kodok Kecil tersenyum. “Aku sudah menyentuh semuanya: batu pertama, kedua, dan ketiga. Semuanya dingin.” Ki Elang mengangguk. Malam itu Kodok Kecil tidur nyenyak di batu keempat, dan uap kawah berkilau seperti bintang.",
+        "image": "/images/minimisasi-teratur-terwakili/fabel-5.webp",
+        "parentTip": "Batu sebelum batu keempat hanya tiga, dan semuanya sudah diperiksa. Karena daftarnya pendek dan lengkap, Kodok Kecil yakin tidak ada yang terlewat."
+      }
+    ],
+    "moral": "Yang pertama bukan sekadar yang cocok. Yang pertama adalah yang cocok, sementara semua yang datang sebelumnya tidak cocok."
+  },
+  "poem": {
+    "title": "Kinanti Batang Pertama",
+    "subtitle": "Sepuluh bait yang meminjam rasa pupuh Kinanti Sunda, tentang batang yang diturunkan satu per satu, delapan pasal yang tak mengenal “dan seterusnya”, dan nyala pertama di ngarai bercermin.",
+    "image": "/images/minimisasi-teratur-terwakili/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Kabut turun di Kamojang,",
+          "pipa perak melengkung sunyi;",
+          "batang demi batang diturunkan,",
+          "mencari uap yang pertama kali."
+        ]
+      },
+      {
+        "lines": [
+          "Kepala sumur di permukaan,",
+          "tak ada yang lebih dangkal lagi;",
+          "pasal kedua yang menjaga,",
+          "kepala bukan sambungan diri."
+        ]
+      },
+      {
+        "lines": [
+          "Nol dicatat bila tembus,",
+          "bukan nol bila belum lagi;",
+          "jurnal terbuka di kontainer,",
+          "satu baris tiap sambungan pagi."
+        ]
+      },
+      {
+        "lines": [
+          "Tembus di sini, kata laporan,",
+          "belum di atas, sambungnya pasti;",
+          "dua bagian satu kalimat,",
+          "satu batang yang ditunjuk diri."
+        ]
+      },
+      {
+        "lines": [
+          "Uap kering tebal zonanya,",
+          "batang di bawah tembus juga;",
+          "tanpa kata sebelum dan belum,",
+          "laporan menunjuk ke mana-mana."
+        ]
+      },
+      {
+        "lines": [
+          "Di bawah batang kedelapan,",
+          "hanya tujuh yang kau sebut tadi;",
+          "tak ada batang siluman,",
+          "tangga dinaiki satu-satu lagi."
+        ]
+      },
+      {
+        "lines": [
+          "Delapan pasal tak bersumpah,",
+          "untuk semua tak berani;",
+          "sebut angkanya, Abah tunjukkan,",
+          "satu per satu sampai nanti."
+        ]
+      },
+      {
+        "lines": [
+          "Lebih dangkal, lebih dalam,",
+          "atau tepat di batang ini;",
+          "tiga jalan dari satu catatan,",
+          "dua dicoret, satu berdiri."
+        ]
+      },
+      {
+        "lines": [
+          "Elang Jawa dilepas pagi,",
+          "berputar di atas menara tinggi;",
+          "janji peta, setiap titik,",
+          "tembus juga suatu hari."
+        ]
+      },
+      {
+        "lines": [
+          "Ngarai cermin dalam mimpi,",
+          "lentera ketujuh menyala sendiri;",
+          "di atasnya tak ada pantulan,",
+          "itulah yang pertama kali."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini meminjam rasa pupuh Kinanti, salah satu pupuh dalam tembang Sunda yang biasa dipakai untuk suasana menanti dan memberi nasihat dengan sabar. Pupuh Kinanti yang baku punya enam larik sebait, delapan suku kata selarik, dan bunyi akhir larik yang tertentu. Di sini bentuknya dilonggarkan menjadi empat larik, tetapi banyak larik genap tetap berakhir dengan bunyi i, sebagai gema dari pola Kinanti, dan nadanya tetap nada menanti. Sampiran dan citraannya dipungut dari Kamojang: kabut, pipa uap perak, kontainer kantor, elang Jawa, dan kawah yang menderu. Isinya mengikuti topik dari pencarian batang demi batang, laporan dua bagian, lema-lema urutan, trikotomi, sampai syarat reguler."
+  },
+  "verse": {
+    "surahTitle": "Yang Pertama di Antara yang Banyak",
+    "subtitle": "Sembilan ayat alegoris tentang pencarian yang turun setapak demi setapak, kalimat yang memilih satu dari banyak, dan pemeriksa yang setia pada aturan yang sedikit.",
+    "invocation": "Dengan kesabaran juru bor yang menurunkan batang satu per satu, dan ketelitian pemeriksa yang hanya menerima apa yang dapat ditunjukkan.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah pencarian yang dimulai dari permukaan. Ia memeriksa yang pertama, lalu yang berikutnya, dan berhenti pada yang pertama kali memenuhi.",
+        "gloss": "$f(z) = \\mu x\\,[g(x, z) = 0]$ memeriksa $x = 0, 1, 2, \\dots$ dan berhenti di nol yang pertama."
+      },
+      {
+        "number": 2,
+        "text": "Dan pencarian itu dijanjikan berakhir, sebab yang dicari pasti ada di suatu kedalaman.",
+        "gloss": "$g$ reguler: untuk setiap $z$ ada $x$ dengan $g(x, z) = 0$, sehingga $f$ total."
+      },
+      {
+        "number": 3,
+        "text": "Barang siapa berkata “di sini ditemukan” saja, kata-katanya benar pula bagi tempat-tempat sesudahnya. Maka katakanlah juga: “dan tidak sebelumnya.”",
+        "gloss": "$\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))$."
+      },
+      {
+        "number": 4,
+        "text": "Tidak ada yang mendahului permulaan. Bahkan yang sejelas ini dapat diturunkan dari aturan yang sedikit.",
+        "gloss": "$\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)$, dari $Q_2$, $Q_3$, $Q_4$, $Q_5$, dan $Q_8$."
+      },
+      {
+        "number": 5,
+        "text": "Yang mendahului tempat ke delapan hanyalah tujuh tempat yang dikenal, dan semuanya dapat disebut namanya.",
+        "gloss": "$\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{n+1} \\to (x = 0 \\lor \\dots \\lor x = \\overline{n}))$."
+      },
+      {
+        "number": 6,
+        "text": "Setiap yang datang membawa kabar lain berada di atas, di bawah, atau tepat di tempat ini. Tidak ada jalan keempat.",
+        "gloss": "Trikotomi: $\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{m} \\lor \\overline{m} < y) \\lor y = \\overline{m})$."
+      },
+      {
+        "number": 7,
+        "text": "Bila ia berkata di bawah, kata-katanya sendiri menyangkal tempat ini. Bila ia berkata di atas, kata-kata kita menyangkal tempatnya. Maka ia berkata tentang tempat yang sama.",
+        "gloss": "$\\overline{m} < b$ dan $b < \\overline{m}$ masing-masing berujung kontradiksi, jadi $b = \\overline{m}$."
+      },
+      {
+        "number": 8,
+        "text": "Pemeriksa yang setia tidak bersumpah untuk segala sesuatu sekaligus. Ia memeriksa setiap yang disodorkan, sampai berapa pun.",
+        "gloss": "$\\mathbf{Q}$ membuktikan $(a' + \\overline{n}) = (a + \\overline{n})'$ untuk setiap $n$, tetapi tidak membuktikan $\\forall x\\,\\forall y\\,((x' + y) = (x + y)')$."
+      },
+      {
+        "number": 9,
+        "text": "Maka janganlah meremehkan aturan yang sedikit. Dari setia memeriksa satu per satu, lahirlah kepastian tentang yang pertama.",
+        "gloss": "Minimisasi reguler dari fungsi terwakili terwakili dalam $\\mathbf{Q}$, teori yang hanya punya delapan aksioma."
+      }
+    ],
+    "closingReflection": "Ada godaan untuk mengira bahwa kepastian membutuhkan hukum yang besar, kalimat yang berlaku untuk segala sesuatu sekaligus. Bagian ini menunjukkan jalan yang lebih rendah hati. Aritmetika Robinson tidak sanggup bersumpah untuk semua bilangan, tetapi untuk setiap bilangan yang disodorkan, ia sanggup memeriksa. Dan untuk mengenali yang pertama di antara yang banyak, itu sudah cukup: yang pertama adalah yang memenuhi, sementara setiap yang mendahuluinya, yang jumlahnya berhingga dan dapat disebut satu per satu, tidak memenuhi. Kepastian tentang yang pertama lahir dari kesabaran memeriksa yang sedikit."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bagaimana Q Mengenali yang Terkecil?",
+    "setting": "Di warung bandrek dekat Kawah Kereta Api, Kamojang, pada sore sesudah Abah Ajat membubuhkan dua tanda tangan di bawah laporan batang tembus. Uap menderu di belakang dinding papan, Buku Delapan Pasal tergeletak di meja, dan papan tulis kecil masih memuat tiga jalur yang dua di antaranya dicoret.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, mari mulai dari yang dicari. Bila $g(x, z)$ reguler dan $f(z) = \\mu x\\,[g(x, z) = 0]$, sifat apa yang dimiliki bilangan $f(z)$?",
+        "choices": [
+          {
+            "label": "$g(f(z), z) = 0$, dan untuk setiap $w < f(z)$, $g(w, z) \\neq 0$.",
+            "nextId": "t2",
+            "insight": "Tepat. Dua sifat: memenuhi syarat, dan terkecil di antara yang memenuhi. Formula wakilnya nanti akan menerjemahkan keduanya."
+          },
+          {
+            "label": "$g(f(z), z) = 0$, itu saja.",
+            "nextId": "t2",
+            "insight": "Itu baru separuh. Bila $g(\\cdot, z)$ bernilai nol di banyak tempat, sifat ini berlaku di semua tempat itu. Yang membuat $f(z)$ istimewa adalah tak ada tempat nol sebelumnya."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Andaikan $\\varphi_g(x, z, y)$ mewakili $g$ dalam $\\mathbf{Q}$. Formula apa yang wajar untuk mewakili $f$?",
+        "choices": [
+          {
+            "label": "$\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))$.",
+            "nextId": "t3",
+            "insight": "Benar, itulah pilihan naskah. Konjungsi pertama menyatakan nol di $y$; konjungsi kedua menyatakan bukan nol di setiap $w < y$."
+          },
+          {
+            "label": "$\\varphi_f(z, y) \\equiv \\exists w\\,(w < y \\land \\varphi_g(w, z, 0))$.",
+            "nextId": "t3",
+            "insight": "Formula itu berkata ada tempat nol sebelum $y$: kebalikan dari yang dimaui. Yang tepat adalah $\\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Definisi keterwakilan menuntut dua hal bila $f(n) = m$. Apa saja?",
+        "choices": [
+          {
+            "label": "$\\mathbf{Q} \\vdash \\varphi_f(\\overline{n}, \\overline{m})$ dan $\\mathbf{Q} \\vdash \\forall y\\,(\\varphi_f(\\overline{n}, y) \\to \\overline{m} = y)$.",
+            "nextId": "t4",
+            "insight": "Tepat. Benar di nilai yang tepat, dan hanya di nilai itu. Bukti proposisi mengikuti dua tuntutan ini."
+          },
+          {
+            "label": "$\\mathfrak{N} \\vDash \\varphi_f(\\overline{n}, \\overline{m})$ saja.",
+            "nextId": "t4",
+            "insight": "Kebenaran di model standar tidak cukup; keterwakilan menuntut keterbuktian dalam $\\mathbf{Q}$, dan juga keunikan: $\\mathbf{Q} \\vdash \\forall y\\,(\\varphi_f(\\overline{n}, y) \\to \\overline{m} = y)$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Untuk tuntutan pertama kita perlu $\\mathbf{Q} \\vdash \\forall w\\,(w < \\overline{m} \\to \\lnot \\varphi_g(w, \\overline{n}, 0))$. Mengapa kalimat dengan kuantor universal ini tidak mudah?",
+        "choices": [
+          {
+            "label": "Karena $\\mathbf{Q}$ harus tahu bahwa yang kurang dari $\\overline{m}$ hanyalah $\\overline{0}, \\dots, \\overline{m-1}$; tanpa itu, $w$ bisa saja objek yang tak bernama.",
+            "nextId": "t5",
+            "insight": "Tepat. Di model nonstandar ada objek tanpa numeral. Lema “di bawah $n + 1$” menjamin bahwa $\\mathbf{Q}$ membuktikan $w$ harus salah satu numeral itu."
+          },
+          {
+            "label": "Tidak sulit: cukup periksa $g(0, n), \\dots, g(m-1, n)$ di luar $\\mathbf{Q}$.",
+            "nextId": "t5",
+            "insight": "Pemeriksaan di luar $\\mathbf{Q}$ memberi tahu kita bahwa kalimatnya benar di $\\mathfrak{N}$. Yang diminta adalah bukti di dalam $\\mathbf{Q}$, dan itu butuh lema bahwa $\\mathbf{Q}$ mengenali semua yang kurang dari $\\overline{m}$."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Mari mulai dari yang paling kecil: $\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)$. Bila $(b' + a) = 0$, apa yang diberikan $Q_3$?",
+        "choices": [
+          {
+            "label": "$a = 0$ atau $a = c'$; kasus pertama memberi $b' = 0$ lewat $Q_4$, kasus kedua memberi $(b' + c)' = 0$ lewat $Q_5$, dan keduanya melanggar $Q_2$.",
+            "nextId": "t6",
+            "insight": "Benar. Dua kasus, satu musuh bersama: $Q_2$ melarang penerus apa pun sama dengan $0$."
+          },
+          {
+            "label": "$Q_3$ langsung memberi $\\lnot (a < 0)$.",
+            "nextId": "t6",
+            "insight": "$Q_3$ hanya membagi kasus: $a = 0$ atau $a$ penerus sesuatu. Kontradiksinya datang dari $Q_4$ atau $Q_5$ yang digabung dengan $Q_2$."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sekarang lema “di bawah $n + 1$”. Dalam langkah induksi, $a < \\overline{n+2}$ dan $a = b'$. Bagaimana kita sampai pada $b < \\overline{n+1}$?",
+        "choices": [
+          {
+            "label": "$Q_8$ memberi $(c' + b') = \\overline{n+1}'$, $Q_5$ menjadikannya $(c' + b)' = \\overline{n+1}'$, $Q_1$ mengupas aksen, dan $Q_8$ memberi $b < \\overline{n+1}$.",
+            "nextId": "t7",
+            "insight": "Tepat. Mengupas satu aksen dari kedua ruas adalah inti langkah ini; $Q_1$ yang mengizinkannya."
+          },
+          {
+            "label": "Dengan mengurangkan satu dari kedua ruas.",
+            "nextId": "t7",
+            "insight": "Bahasa aritmetika tidak punya simbol pengurangan. Yang setara di $\\mathbf{Q}$ adalah $Q_1$: dari $x' = y'$ boleh disimpulkan $x = y$. Bersama $Q_5$ dan $Q_8$, itu yang dipakai."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Induksi itu, dan induksi di lema-lema lain, dilakukan di mana?",
+        "choices": [
+          {
+            "label": "Di luar $\\mathbf{Q}$: untuk setiap $n$ kita tahu cara menyusun derivasi $\\mathbf{Q}$ bagi kalimat ke-$n$.",
+            "nextId": "t8",
+            "insight": "Benar. $\\mathbf{Q}$ tidak punya skema induksi. Hasilnya adalah tak hingga banyak kalimat yang masing-masing terbukti, bukan satu kalimat umum."
+          },
+          {
+            "label": "Di dalam $\\mathbf{Q}$, dengan skema induksi.",
+            "nextId": "t8",
+            "insight": "$\\mathbf{Q}$ tidak punya skema induksi; yang punya adalah $\\mathbf{PA}$. Induksi di sini berlangsung dalam penalaran kita tentang derivasi."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Naskah berkata lema $\\mathbf{Q} \\vdash (a' + \\overline{n}) = (a + \\overline{n})'$ lebih lemah dari $\\mathbf{Q} \\vdash \\forall x\\,\\forall y\\,((x' + y) = (x + y)')$. Apa bedanya?",
+        "choices": [
+          {
+            "label": "Yang pertama berlaku untuk setiap numeral di tempat $y$, satu per satu; yang kedua satu kalimat umum, benar di $\\mathfrak{N}$ tetapi tidak terbukti dalam $\\mathbf{Q}$.",
+            "nextId": "t9",
+            "insight": "Tepat. Untuk keterwakilan, yang dibutuhkan hanyalah kalimat dengan numeral, jadi kelemahan $\\mathbf{Q}$ tidak menghalangi."
+          },
+          {
+            "label": "Tidak ada bedanya, karena setiap bilangan punya numeral.",
+            "nextId": "t9",
+            "insight": "Setiap bilangan asli punya numeral, tetapi model $\\mathbf{Q}$ bisa memuat objek nonstandar tanpa numeral. Kalimat umum berbicara juga tentang objek-objek itu, dan $\\mathbf{Q}$ tidak membuktikannya."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Bila $f(n) = m$ dan $k < m$, mengapa $\\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)$?",
+        "choices": [
+          {
+            "label": "Karena $g(k, n) = j \\neq 0$; keterwakilan memberi $\\mathbf{Q} \\vdash \\varphi_g(\\overline{k}, \\overline{n}, 0) \\to \\overline{j} = 0$, dan $\\mathbf{Q} \\vdash \\overline{j} \\neq 0$.",
+            "nextId": "t10",
+            "insight": "Benar. Syarat keunikan untuk $g$ dan lema numeral berbeda dari bagian fungsi dasar bekerja bersama."
+          },
+          {
+            "label": "Karena $\\varphi_g(\\overline{k}, \\overline{n}, 0)$ tidak muncul di daftar aksioma.",
+            "nextId": "t10",
+            "insight": "Tidak terbukti tidak sama dengan terbukti salah. Untuk $\\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)$ kita butuh syarat keunikan dari keterwakilan $g$ dan $\\mathbf{Q} \\vdash \\overline{j} \\neq 0$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Dan bila $m = 0$, bagaimana konjungsi kedua $\\forall w\\,(w < 0 \\to \\lnot \\varphi_g(w, \\overline{n}, 0))$ terbukti?",
+        "choices": [
+          {
+            "label": "Dari $\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)$: antesedennya selalu terbantah.",
+            "nextId": "t11",
+            "insight": "Tepat. Karena itulah lema “tak ada yang kurang dari nol” dipisahkan dari lema “di bawah $n + 1$”: yang kedua hanya menangani $m > 0$."
+          },
+          {
+            "label": "Dari lema “di bawah $n + 1$” dengan $n = -1$.",
+            "nextId": "t11",
+            "insight": "Tak ada $n = -1$ di bilangan asli. Kasus $m = 0$ ditangani tersendiri oleh $\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Untuk keunikan, misalkan $\\varphi_f(\\overline{n}, b)$. Trikotomi memberi $b < \\overline{m}$, $\\overline{m} < b$, atau $b = \\overline{m}$. Bagaimana kasus $\\overline{m} < b$ disingkirkan?",
+        "choices": [
+          {
+            "label": "Konjungsi kedua $\\varphi_f(\\overline{n}, b)$ dengan $w = \\overline{m}$ memberi $\\lnot \\varphi_g(\\overline{m}, \\overline{n}, 0)$, berlawanan dengan $\\mathbf{Q} \\vdash \\varphi_g(\\overline{m}, \\overline{n}, 0)$.",
+            "nextId": "t12",
+            "insight": "Benar. Catatan saingan sendiri menyangkal tempat nol yang sudah terbukti."
+          },
+          {
+            "label": "Konjungsi pertama $\\varphi_g(b, \\overline{n}, 0)$ langsung berlawanan dengan $\\overline{m} < b$.",
+            "nextId": "t12",
+            "insight": "Tidak langsung: $g$ boleh bernilai nol juga di tempat sesudah $\\overline{m}$. Yang menyingkirkan kasus ini adalah konjungsi kedua, dipakai pada $w = \\overline{m}$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Dan kasus $b < \\overline{m}$?",
+        "choices": [
+          {
+            "label": "Bagian pertama bukti memberi $\\forall w\\,(w < \\overline{m} \\to \\lnot \\varphi_g(w, \\overline{n}, 0))$, jadi $\\lnot \\varphi_g(b, \\overline{n}, 0)$, berlawanan dengan konjungsi pertama $\\varphi_f(\\overline{n}, b)$.",
+            "nextId": "t13",
+            "insight": "Tepat. Dua kasus disingkirkan oleh dua konjungsi yang berbeda; yang tersisa $b = \\overline{m}$."
+          },
+          {
+            "label": "Karena $b$ harus numeral, dan numeral di bawah $\\overline{m}$ sudah habis diperiksa.",
+            "nextId": "t13",
+            "insight": "$b$ di sini sembarang, tidak harus numeral. Kontradiksinya datang dari kalimat universal yang dibuktikan di bagian pertama, dipakai pada $w = b$."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Mari kita simpulkan. Bila $\\varphi_g$ mewakili $g$ yang reguler, formula $\\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))$ mewakili $\\mu x\\,[g(x, z) = 0]$. Bagian pertama memakai keterwakilan $g$ di setiap tempat sebelum $m$, ditambah lema bahwa $\\mathbf{Q}$ mengenali semua yang kurang dari $\\overline{m}$. Bagian kedua memakai trikotomi untuk menyingkirkan setiap saingan. Semua lema dibuktikan dengan induksi di luar $\\mathbf{Q}$, kasus demi kasus. Seperti Abah yang tidak bersumpah untuk semua batang tetapi sanggup memeriksa batang berapa pun, $\\mathbf{Q}$ cukup kuat untuk mengenali yang pertama, karena yang mendahuluinya selalu berhingga dan dapat disebut satu per satu."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Euis · Jurnal Bor Kamojang",
+    "authorHandle": "@euis_jurnalbor",
+    "authorBio": "Juru catat pemboran di lapangan panas bumi Kamojang. Mencatat satu baris per batang pipa. Sedang belajar bahwa “yang pertama” bisa dibuktikan dari delapan aturan saja.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Hari ini laporanku ditahan pensiunan juru bor yang cuma percaya delapan pasal. Kalimatnya: “tembus di batang ketujuh, dan belum tembus di setiap batang sebelumnya.” Ternyata kalimat seperti ini persis yang dibutuhkan untuk mewakili pencarian terkecil di aritmetika Robinson Q. Utas.",
+        "likes": "1,9 rb",
+        "reposts": "421"
+      },
+      {
+        "index": 2,
+        "text": "1/ Pencariannya: f(z) = μx [g(x, z) = 0], bilangan x terkecil yang membuat g nol. g harus reguler (selalu ada nolnya) supaya pencarian berhenti. Formula wakilnya: nol di y, DAN bukan nol di setiap w < y.",
+        "formula": "\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))",
+        "likes": "1,2 rb",
+        "reposts": "276",
+        "reply": {
+          "handle": "@ilham_magang_geo",
+          "displayName": "Ilham",
+          "time": "4 jam lalu",
+          "text": "Bagian kedua kan jelas, Teh. Kenapa harus ditulis?",
+          "nestedReply": {
+            "handle": "@euis_jurnalbor",
+            "displayName": "Euis · Jurnal Bor Kamojang",
+            "time": "4 jam lalu",
+            "text": "Karena zona uapnya tebal. Batang 8, 9, 10 juga tembus. Tanpa bagian kedua, laporanmu menunjuk semuanya."
+          }
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Q itu lemah. Ia membuktikan (a′ + n̄) = (a + n̄)′ untuk SETIAP numeral n̄, satu-satu, tapi tidak membuktikan kalimat umumnya ∀x ∀y ((x′ + y) = (x + y)′). Semua lema di bagian ini begitu: induksinya di luar Q.",
+        "formula": "\\mathbf{Q} \\vdash (a' + \\overline{n}) = (a + \\overline{n})'",
+        "likes": "860",
+        "reposts": "190"
+      },
+      {
+        "index": 4,
+        "text": "3/ Lema pertama: tak ada yang lebih kecil dari 0. Q8 bilang x < 0 berarti y′ + x = 0 untuk suatu y. Bagi kasus x = 0 atau x = c′ (Q3), dua-duanya berujung “penerus = 0”, dilarang Q2.",
+        "formula": "\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)",
+        "likes": "740",
+        "reposts": "152"
+      },
+      {
+        "index": 5,
+        "text": "4/ Lema kedua, yang paling kupakai: yang lebih kecil dari n̄+1 hanyalah 0̄, …, n̄. Inilah yang mengubah “setiap w < m̄” jadi daftar berhingga yang bisa dicek satu per satu.",
+        "formula": "\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{n+1} \\to (x = 0 \\lor \\dots \\lor x = \\overline{n}))",
+        "likes": "1,4 rb",
+        "reposts": "333",
+        "reply": {
+          "handle": "@abah_ajat_bandrek",
+          "displayName": "Abah Ajat (akun dibikinin cucu)",
+          "time": "3 jam lalu",
+          "text": "Tidak ada batang siluman. Abah sudah bilang dari dulu."
+        }
+      },
+      {
+        "index": 6,
+        "text": "5/ Bagian pertama bukti: f(n) = m. Q membuktikan φ_g(m̄, n̄, 0). Untuk tiap k < m, g(k, n) ≠ 0, jadi Q membuktikan ¬φ_g(k̄, n̄, 0) (pakai keunikan nilai g + numeral berbeda terbukti berbeda). Lema kedua merangkum semuanya.",
+        "formula": "\\mathbf{Q} \\vdash \\varphi_f(\\overline{n}, \\overline{m})",
+        "likes": "920",
+        "reposts": "201"
+      },
+      {
+        "index": 7,
+        "text": "6/ Bagian kedua: misal ada b lain yang memenuhi φ_f. Trikotomi (lema ketiga): b < m̄, m̄ < b, atau b = m̄. Kalau m̄ < b, catatan b sendiri bilang m̄ bukan nol, padahal nol. Kalau b < m̄, bagian pertama bilang b bukan nol, padahal b nol. Sisa: b = m̄.",
+        "formula": "\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{m} \\lor \\overline{m} < y) \\lor y = \\overline{m})",
+        "likes": "1,1 rb",
+        "reposts": "248"
+      },
+      {
+        "index": 8,
+        "text": "7/ Moral dari kontainer: untuk mengenali yang pertama, tak perlu hukum untuk semua bilangan. Cukup tahu bahwa yang mendahuluinya berhingga dan bisa disebut satu-satu. Dengan ini, komposisi, dan fungsi dasar, setiap fungsi terhitung terwakili di Q. Bagian berikutnya merakitnya. Sampai jumpa di kaki menara.",
+        "formula": "\\mu \\text{ reguler terwakili} \\;\\Rightarrow\\; \\text{semua fungsi terhitung terwakili}",
+        "likes": "1,7 rb",
+        "reposts": "389"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa turun dari kaki menara bor di Kamojang.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Yang pertama adalah yang memenuhi, sementara semua yang mendahuluinya tidak.",
+        "resonance": "$\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))$."
+      },
+      {
+        "number": "02",
+        "text": "Kalimat yang benar di banyak tempat tidak menunjuk satu tempat.",
+        "resonance": "Tanpa konjungsi kedua, $\\varphi_g(y, \\overline{n}, 0)$ bisa terbukti untuk banyak $y$, dan syarat keunikan gagal."
+      },
+      {
+        "number": "03",
+        "text": "Bahkan yang jelas pun harus bisa diturunkan dari aturan.",
+        "resonance": "$\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)$, dibuktikan dari $Q_2$, $Q_3$, $Q_4$, $Q_5$, $Q_8$."
+      },
+      {
+        "number": "04",
+        "text": "Yang mendahului sesuatu yang bernama selalu sedikit, dan semuanya punya nama.",
+        "resonance": "$\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{n+1} \\to (x = 0 \\lor \\dots \\lor x = \\overline{n}))$."
+      },
+      {
+        "number": "05",
+        "text": "Sanggup memeriksa setiap kasus tidak sama dengan sanggup bersumpah untuk semuanya.",
+        "resonance": "$\\mathbf{Q} \\vdash (a' + \\overline{n}) = (a + \\overline{n})'$ untuk setiap $n$, tetapi $\\mathbf{Q} \\nvdash \\forall x\\,\\forall y\\,((x' + y) = (x + y)')$."
+      },
+      {
+        "number": "06",
+        "text": "Di atas, di bawah, atau di sini: tidak ada tempat keempat.",
+        "resonance": "$\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{m} \\lor \\overline{m} < y) \\lor y = \\overline{m})$."
+      },
+      {
+        "number": "07",
+        "text": "Saingan yang jujur tentang yang pertama selalu menunjuk tempat yang sama.",
+        "resonance": "$\\mathbf{Q} \\vdash \\forall y\\,(\\varphi_f(\\overline{n}, y) \\to y = \\overline{m})$."
+      },
+      {
+        "number": "08",
+        "text": "Pencarian hanya layak dilaporkan bila ia dijanjikan berakhir.",
+        "resonance": "Proposisi ini disyaratkan untuk $g$ reguler, agar $f(n) = m$ selalu ada."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Batang yang Disebut Satu-Satu",
+    "subtitle": "Catatan batin Abah Ajat, pensiunan juru bor di Kamojang, dari bandrek pertama sampai tanda tangan kedua",
+    "paragraphs": [
+      "Laporan lagi, kertasnya masih bau tinta printer kontainer, anak Euis ini rapi tulisannya, tembus di batang ketujuh, dan belum tembus di setiap batang sebelumnya, setiap, kata itu yang selalu bikin Abah berhenti, dulu juga begitu, waktu Pak Kepala menulis buku biru itu di meja kayu yang kakinya diganjal batu, delapan pasal, Abah tanya kenapa cuma delapan, beliau bilang yang lain harus bisa diturunkan, kalau tidak bisa diturunkan berarti tidak usah ditandatangani, setiap batang sebelum batang ketujuh, mana, sebut, anak magang itu ketawa, batang nol sampai enam katanya, ya Abah juga tahu, tapi tahu itu bukan pasal, uap di belakang menderu terus seperti kereta yang tidak pernah sampai.",
+      "Pasal ketiga, kepala atau sambungan, Euis menulis dua kasus, dua-duanya menabrak pasal kedua, kepala sumur bukan sambungan dari apa-apa, bagus, centang, lalu tangga, satu anak tangga untuk batang pertama, lalu cara naik, kupas satu sambungan dari dua ujung, pasal kelima, pasal pertama, Abah dulu mengupas sambungan pipa pakai kunci rantai sebesar lengan, tangannya pegal sampai malam, sekarang dikupas di kertas, anak magang tanya kenapa tidak langsung untuk semua batang, karena buku itu tidak punya pasal dan seterusnya, kalau Abah bersumpah untuk semua batang, Abah bersumpah untuk batang yang belum pernah Abah lihat, biar orang lain saja yang bersumpah, Abah cukup memeriksa, sebut batangnya, ketujuh, Euis naik tujuh kali, sampai juga, tanda tangan.",
+      "Mobil Dadang, mapnya plastik, catatannya dari alat baru, Abah tidak mau buka dulu, cukup tanya apakah catatannya memenuhi kalimat yang sama, memenuhi katanya, nah, kalau begitu tidak usah tahu angkanya, Euis menggambar tiga jalan di papan dekat kalender domba, lebih dangkal, lebih dalam, atau di sini, yang lebih dalam dibantah oleh catatan Dadang sendiri, yang lebih dangkal dibantah oleh laporan Euis, sisa satu jalan, map dibuka, ketujuh, Abah sudah tahu, tapi sekarang Abah juga bisa menunjukkan kenapa, tanda tangan kedua, bandrek lagi buat Dadang, lalu anak magang itu tanya titik yang tidak pernah tembus, pertanyaan bagus, Abah diam, peta harus berjanji, tanpa janji tidak ada angka, tanpa angka tidak ada laporan, elang dari pusat konservasi besok dilepas katanya, semoga ia juga tahu pohon mana yang pertama untuk hinggap."
+    ]
+  },
+  "song": {
+    "title": "Batang Pertama",
+    "artist": "Kacapi Suling Lembah Uap",
+    "album": "Almanak Ketaklengkapan · Keterwakilan dalam Q, Lagu Ketujuh",
+    "tempo": "76 BPM · Irama kacapi suling",
+    "keySignature": "D Minor",
+    "coverImage": "/images/minimisasi-teratur-terwakili/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kabut pagi di lereng Kamojang,",
+          "menara turun, batang demi batang,",
+          "nol di jurnal bila tembus uapnya,",
+          "bukan nol bila belum sampai juga."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tembus di sini, tulis laporan,",
+          "dan belum di atas, jangan lupakan,",
+          "uap di bawah tebal zonanya,",
+          "tanpa kata itu, semua tertunjuk juga."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Batang pertama, batang pertama,",
+          "yang memenuhi, yang tiada sebelumnya,",
+          "delapan pasal tak bersumpah untuk semua,",
+          "tapi sebut angkanya, ia memeriksa."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di bawah nol tiada apa,",
+          "di bawah delapan hanya tujuh saja,",
+          "tangga dinaiki satu-satu,",
+          "dari kepala sumur sampai ke situ."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Datang catatan dari kru seberang,",
+          "lebih dangkal, lebih dalam, atau di batang yang sama terang,",
+          "dua jalan dicoret di papan,",
+          "satu tinggal, satu jawaban."
+        ]
+      },
+      {
+        "label": "Reff Penutup",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Batang pertama, batang pertama,",
+          "elang berputar di atas menara,",
+          "janji peta, setiap titik tembus,",
+          "pencarian berakhir, laporan pun lurus."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan dengan kacapi suling, ensambel Sunda yang memadukan kacapi indung, kacapi rincik, dan suling bambu. Kacapi indung menjaga pola dasar yang berulang pelan seperti derek menara yang menurunkan batang satu per satu; kacapi rincik mengisi dengan petikan kecil yang rapat, seperti juru catat yang menulis satu baris per batang. Suling masuk di Reff dengan nada panjang yang mengingatkan pada deru uap Kawah Kereta Api. Di Bridge, kacapi rincik berhenti dan tinggal tiga petikan indung yang berjarak, satu untuk setiap jalan trikotomi, sebelum seluruh ensambel kembali di Reff Penutup."
+  },
+  "guidedImagery": {
+    "title": "Menuruni Batang demi Batang di Kamojang",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari kebun kol di dataran tinggi Kamojang ke kaki sebuah menara bor, menyusuri rak pipa, membaca satu kalimat laporan, dan turun dalam bayangan ke sebuah ngarai bercermin. Bernapaslah pelan, dan ikuti setiap langkah tanpa terburu-buru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Kebun Kol di Bawah Pipa Perak",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di pematang kebun kol pada pagi yang berkabut. Di atas kepalamu, pipa uap berbalut aluminium melengkung seperti gerbang, lalu meliuk menuruni bukit. Dari kejauhan terdengar deru panjang dari sebuah kawah, seperti kereta yang tak pernah tiba.",
+        "sensoryCue": "Rasakan udara dingin dataran tinggi di pipimu dan bau tanah basah bercampur belerang.",
+        "image": "/images/minimisasi-teratur-terwakili/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bisakah pencarian bilangan terkecil, $\\mu x\\,[g(x, z) = 0]$, diwakili sebuah formula dalam $\\mathbf{Q}$?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Rak Pipa di Kaki Menara",
+        "durationSeconds": 35,
+        "prompt": "Berjalanlah ke kaki menara bor berdinding bambu berwarna madu. Di sampingnya ada rak panjang berisi batang-batang pipa baja. Sentuh batang yang paling dekat, lalu batang berikutnya, satu per satu. Tak ada batang yang terlewat, tak ada batang siluman di antaranya.",
+        "sensoryCue": "Rasakan dinginnya baja di ujung jarimu, dan getar halus setiap kali satu batang diturunkan ke dalam tanah.",
+        "image": "/images/minimisasi-teratur-terwakili/section-batang.webp",
+        "conceptAnchor": "$\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{n+1} \\to (x = 0 \\lor \\dots \\lor x = \\overline{n}))$: yang mendahului selalu berhingga dan bernama."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Satu Kalimat, Dua Bagian",
+        "durationSeconds": 40,
+        "prompt": "Masuklah ke kontainer kantor dan lihat jurnal bor yang terbuka. Di halaman paling atas ada satu kalimat laporan: tembus di batang ini, dan belum tembus di setiap batang sebelumnya. Baca bagian pertama pelan-pelan, berhenti di kata “dan”, lalu baca bagian kedua. Rasakan bagaimana bagian kedua memilih satu batang dari banyak.",
+        "sensoryCue": "Dengar gesekan pensil di kertas dan dengung pelan mesin pompa di luar.",
+        "image": "/images/minimisasi-teratur-terwakili/section-tembus.webp",
+        "conceptAnchor": "$\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Tiga Jalan di Papan Tulis",
+        "durationSeconds": 35,
+        "prompt": "Kini bayangkan papan tulis kecil di dinding sebuah warung bandrek. Dari satu titik, tiga jalan bercabang: ke atas, ke bawah, dan lurus di tempat. Coretlah jalan ke bawah, karena catatan saingan sendiri membantahnya. Coretlah jalan ke atas, karena laporanmu membantahnya. Biarkan jalan yang lurus tetap tinggal.",
+        "sensoryCue": "Rasakan hangat gelas bandrek jahe di telapak tanganmu.",
+        "image": "/images/minimisasi-teratur-terwakili/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Trikotomi $\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{m} \\lor \\overline{m} < y) \\lor y = \\overline{m})$, dan dua kasusnya gugur: $b = \\overline{m}$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Lentera di Ngarai Bercermin",
+        "durationSeconds": 40,
+        "prompt": "Pejamkan mata dan turunlah dalam bayangan ke sebuah ngarai di bawah lapangan uap. Dindingnya halus seperti cermin, dan di setiap kedalaman tergantung sebuah lentera. Hanya satu lentera menyala emas. Lihat ke atas: tak satu pun lentera di atasnya memantulkan nyala itu. Tarik napas dalam, hembuskan, dan biarkan nyala pertama itu tinggal bersamamu.",
+        "sensoryCue": "Rasakan kehangatan uap yang lembut dan keheningan ngarai yang dalam.",
+        "image": "/images/minimisasi-teratur-terwakili/section-cermin.webp",
+        "conceptAnchor": "Bila $f(n) = m$, maka $\\mathbf{Q} \\vdash \\varphi_f(\\overline{n}, \\overline{m})$ dan $\\mathbf{Q} \\vdash \\forall y\\,(\\varphi_f(\\overline{n}, y) \\to y = \\overline{m})$: minimisasi reguler terwakili."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang minimisasi reguler dalam aritmetika Robinson: apa formula wakilnya dan mengapa dua konjungsinya perlu, lema-lema urutan yang dibuktikan $\\mathbf{Q}$, dua bagian bukti proposisi, peran syarat reguler, dan jebakan saat membedakan “untuk setiap $n$, $\\mathbf{Q}$ membuktikan” dari “$\\mathbf{Q}$ membuktikan untuk semua $x$”.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan bagian ini?",
+        "answer": "Bila $g(x, z)$ reguler dan terwakili dalam $\\mathbf{Q}$ oleh $\\varphi_g(x, z, y)$, maka $f(z) = \\mu x\\,[g(x, z) = 0]$ juga terwakili, yaitu oleh $\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))$. Dengan kata lain, fungsi terwakili tertutup terhadap minimisasi reguler.",
+        "formula": "\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti minimisasi reguler?",
+        "answer": "Fungsi total $g(x, z)$ reguler bila untuk setiap $z$ ada $x$ dengan $g(x, z) = 0$. Minimisasi regulernya adalah $f(z) = \\mu x\\,[g(x, z) = 0]$, bilangan $x$ terkecil dengan $g(x, z) = 0$. Karena $g$ reguler, $f$ terdefinisi di mana-mana.",
+        "formula": "f(z) = \\mu x\\,[g(x, z) = 0]"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Di mana bagian ini dalam rencana bab?",
+        "answer": "Bab ini membuktikan bahwa setiap fungsi terhitung terwakili dalam $\\mathbf{Q}$. Caranya: fungsi dasar terwakili, dan fungsi terwakili tertutup terhadap komposisi dan minimisasi reguler. Bagian ini mengerjakan penutupan terhadap minimisasi reguler, langkah terakhir sebelum semua bahan dirakit di bagian berikutnya."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa saja lema yang dibutuhkan?",
+        "answer": "Empat: $\\mathbf{Q} \\vdash (a' + \\overline{n}) = (a + \\overline{n})'$ untuk setiap $n$; $\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)$; $\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{n+1} \\to (x = 0 \\lor \\dots \\lor x = \\overline{n}))$ untuk setiap $n$; dan trikotomi $\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{m} \\lor \\overline{m} < y) \\lor y = \\overline{m})$ untuk setiap $m$."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana $<$ didefinisikan dalam $\\mathbf{Q}$?",
+        "answer": "Lewat aksioma $Q_8$: $\\forall x\\,\\forall y\\,(x < y \\leftrightarrow \\exists z\\,((z' + x) = y))$. Jadi $x < y$ berarti $y$ dapat dicapai dari $x$ dengan menambahkan penerus suatu $z$, yaitu sesuatu yang bukan nol, di sebelah kiri.",
+        "formula": "x < y \\leftrightarrow \\exists z\\,((z' + x) = y)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa $\\overline{n+1}$ boleh ditulis $\\overline{n}'$?",
+        "answer": "Karena keduanya term yang sama persis: numeral $\\overline{n}$ adalah $0$ dengan $n$ aksen, dan $\\overline{n+1}$ adalah $0$ dengan $n + 1$ aksen, yaitu $\\overline{n}$ dengan satu aksen tambahan. Fakta ini dipakai di setiap langkah induksi.",
+        "formula": "\\overline{n+1} \\equiv \\overline{n}'"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa ada $0$ di dalam $\\varphi_g(y, z, 0)$?",
+        "answer": "Karena $\\varphi_g(x, z, y)$ mewakili $g(x, z) = y$, dan yang dicari adalah tempat $g$ bernilai $0$. Jadi argumen terakhir diisi konstanta $0$, dan argumen pertama, tempat pencarian, diisi variabel $y$ dari $\\varphi_f$. Perhatikan pertukaran peran: $y$ di $\\varphi_f$ adalah nilai $f$, tetapi argumen pertama di $\\varphi_g$."
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apakah $\\varphi_f$ di sini sama dengan fungsi berindeks $\\varphi_e$ di Tahap Komputabilitas?",
+        "answer": "Tidak. Di bab ini $\\varphi_f$ dan $\\varphi_g$ adalah formula bahasa aritmetika yang mewakili fungsi $f$ dan $g$. Huruf $\\varphi$ dipakai karena naskah Open Logic memakai lambang formula yang sama; tidak ada hubungannya dengan pencacahan program."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Mengapa tidak cukup $\\varphi_g(y, z, 0)$ saja?",
+        "answer": "Karena $g(\\cdot, n)$ bisa bernilai $0$ di banyak tempat, sehingga $\\varphi_g(y, \\overline{n}, 0)$ terbukti untuk banyak numeral $y$. Syarat kedua keterwakilan, $\\forall y\\,(\\varphi_f(\\overline{n}, y) \\to \\overline{m} = y)$, lalu tak mungkin terbukti. Konjungsi kedua memilih tempat nol yang pertama saja."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bukankah $\\mathbf{Q}$ membuktikan $\\forall x\\,\\forall y\\,((x' + y) = (x + y)')$?",
+        "answer": "Tidak. Kalimat itu benar di $\\mathfrak{N}$, tetapi $\\mathbf{Q}$ tidak membuktikannya. Yang dibuktikan $\\mathbf{Q}$ adalah $(a' + \\overline{n}) = (a + \\overline{n})'$ untuk setiap numeral $\\overline{n}$, satu per satu. Naskah menekankan perbedaan ini secara khusus.",
+        "formula": "\\mathbf{Q} \\nvdash \\forall x\\,\\forall y\\,((x' + y) = (x + y)')"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Bukankah lema-lema ini dibuktikan dengan induksi, padahal $\\mathbf{Q}$ tak punya induksi?",
+        "answer": "Induksinya dilakukan di luar $\\mathbf{Q}$, dalam penalaran tentang derivasi. Hasilnya: untuk setiap $n$ kita tahu cara menyusun derivasi $\\mathbf{Q}$ bagi kalimat ke-$n$. Ini sama seperti di bagian fungsi dasar, ketika $\\mathbf{Q} \\vdash \\overline{n} \\neq \\overline{m}$ dibuktikan untuk setiap $n \\neq m$."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Bagaimana kasus $f(n) = 0$ ditangani?",
+        "answer": "Bila $m = 0$, konjungsi kedua berbicara tentang $w < 0$. Lema $\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)$ membuat setiap implikasi $w < 0 \\to \\lnot \\varphi_g(w, \\overline{n}, 0)$ terbukti, karena antesedennya terbantah. Lema “di bawah $n + 1$” hanya dipakai bila $m > 0$.",
+        "formula": "\\mathbf{Q} \\vdash \\forall w\\,(w < 0 \\to \\lnot \\varphi_g(w, \\overline{n}, 0))"
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Bagaimana menara bor di Kamojang menggambarkan minimisasi?",
+        "answer": "Untuk titik bor $z$, menara memeriksa batang $0, 1, 2, \\dots$ dan mencatat $g(x, z) = 0$ bila batang $x$ tembus uap. Pemboran berhenti di batang pertama yang tembus: $f(z)$. Laporan yang sah berbunyi “tembus di batang $y$ dan belum tembus di setiap batang sebelum $y$”, yaitu $\\varphi_f(z, y)$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Siapa Abah Ajat dalam analogi itu?",
+        "answer": "Abah adalah $\\mathbf{Q}$: ia hanya menerima apa yang diturunkan dari Buku Delapan Pasal. Ia sanggup memeriksa setiap kasus yang disebut, batang ketujuh atau batang ketujuh ratus, tetapi tidak mau bersumpah untuk semua batang sekaligus, karena bukunya tidak punya pasal “dan seterusnya”, yaitu skema induksi."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Bagaimana $\\mathbf{Q}$ membuktikan $\\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)$ untuk $k < m$?",
+        "answer": "Misalkan $g(k, n) = j \\neq 0$. Keterwakilan $g$ memberi $\\mathbf{Q} \\vdash \\forall y\\,(\\varphi_g(\\overline{k}, \\overline{n}, y) \\to \\overline{j} = y)$; dengan $y = 0$ diperoleh $\\varphi_g(\\overline{k}, \\overline{n}, 0) \\to \\overline{j} = 0$. Lema dari bagian fungsi dasar memberi $\\mathbf{Q} \\vdash \\overline{j} \\neq 0$. Kontraposisi menyelesaikannya. Naskah menulis langkah ini tanpa rincian.",
+        "formula": "\\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana bagian kedua bukti memakai trikotomi?",
+        "answer": "Misalkan $\\varphi_f(\\overline{n}, b)$. Trikotomi memberi $b < \\overline{m}$, $\\overline{m} < b$, atau $b = \\overline{m}$. Bila $\\overline{m} < b$, konjungsi kedua $\\varphi_f(\\overline{n}, b)$ memberi $\\lnot \\varphi_g(\\overline{m}, \\overline{n}, 0)$, padahal $\\mathbf{Q} \\vdash \\varphi_g(\\overline{m}, \\overline{n}, 0)$. Bila $b < \\overline{m}$, bagian pertama memberi $\\lnot \\varphi_g(b, \\overline{n}, 0)$, padahal konjungsi pertama $\\varphi_f(\\overline{n}, b)$ memberi $\\varphi_g(b, \\overline{n}, 0)$. Jadi $b = \\overline{m}$."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana trikotomi dibuktikan?",
+        "answer": "Induksi pada $m$. Untuk $m = 0$: $Q_3$ memberi $a = 0$ atau $a = b'$, dan dalam kasus kedua $(b' + 0) = a$ sehingga $0 < a$. Untuk langkah $m \\to m + 1$: bila $a = 0$, maka $(\\overline{m}' + a) = \\overline{m+1}$, jadi $a < \\overline{m+1}$; bila $a = b'$, setiap kasus trikotomi untuk $b$ dan $\\overline{m}$ diangkat satu aksen dengan bantuan $Q_5$.",
+        "formula": "\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{m} \\lor \\overline{m} < y) \\lor y = \\overline{m})"
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah lema penerus $(a' + \\overline{n}) = (a + \\overline{n})'$ dipakai dalam bukti proposisi?",
+        "answer": "Naskah tidak merujuknya secara eksplisit dalam bukti lema-lema berikutnya maupun proposisi; lema-lema urutan dibuktikan langsung dari $Q_1$, $Q_3$, $Q_4$, $Q_5$, dan $Q_8$. Lema penerus tetap berguna sebagai latihan tentang kekuatan dan kelemahan $\\mathbf{Q}$, dan sebagai contoh bagaimana aksen di argumen kiri penjumlahan dipindahkan keluar untuk setiap numeral."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Mengapa syarat reguler tidak bisa dibuang?",
+        "answer": "Definisi keterwakilan berbicara tentang fungsi total: setiap kali $f(n) = m$, kalimat-kalimat tertentu harus terbukti. Bila $g$ tidak reguler, $\\mu x\\,[g(x, z) = 0]$ bisa tak terdefinisi di sebagian $z$, dan tidak ada numeral $\\overline{m}$ untuk dimasukkan. Fungsi rekursif umum cukup dibangun dengan minimisasi reguler, jadi syarat ini tidak membatasi hasil akhir bab."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Siapa Robinson, dan mengapa teori selemah $\\mathbf{Q}$ dipilih?",
+        "answer": "Pengayaan, di luar naskah: aritmetika $\\mathbf{Q}$ diperkenalkan Raphael M. Robinson sekitar tahun 1950 dan dibahas dalam buku Tarski, Mostowski, dan Robinson, Undecidable Theories (1953). Naskah menjelaskan alasannya: $\\mathbf{Q}$ menarik justru karena lemah, hampir tidak lebih kuat dari yang dibutuhkan teorema ketaklengkapan, dan aksiomanya berhingga. Bagian ini menunjukkan seberapa jauh delapan aksioma itu bisa dibawa."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang keterwakilan minimisasi reguler, bagian ketujuh bab Representability in Q di Open Logic: pilihan formula wakil, lema penerus beserta catatan bahwa ia lebih lemah dari kalimat umumnya, lema “tak ada yang kurang dari nol”, lema “yang kurang dari $n + 1$”, trikotomi untuk numeral, dan proposisi beserta buktinya dalam dua bagian. Sesudahnya ada catatan pemula yang merinci langkah-langkah yang diringkas naskah, contoh tambahan, dan latihan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Ingatan: Q, Numeral, dan Keterwakilan",
+        "body": "Dari pengantar bab: $\\mathbf{Q}$ diaksiomatisasi oleh delapan kalimat, di antaranya $Q_1$: $\\forall x\\,\\forall y\\,(x' = y' \\to x = y)$; $Q_2$: $\\forall x\\,(0 \\neq x')$; $Q_3$: $\\forall x\\,(x = 0 \\lor \\exists y\\,(x = y'))$; $Q_4$: $\\forall x\\,((x + 0) = x)$; $Q_5$: $\\forall x\\,\\forall y\\,((x + y') = (x + y)')$; $Q_8$: $\\forall x\\,\\forall y\\,(x < y \\leftrightarrow \\exists z\\,((z' + x) = y))$. Numeral $\\overline{n}$ adalah $0$ dengan $n$ aksen. Fungsi $f$ terwakili oleh $\\varphi_f(x_0, \\dots, x_k, y)$ bila setiap kali $f(n_0, \\dots, n_k) = m$, $\\mathbf{Q}$ membuktikan $\\varphi_f(\\overline{n_0}, \\dots, \\overline{n_k}, \\overline{m})$ dan $\\forall y\\,(\\varphi_f(\\overline{n_0}, \\dots, \\overline{n_k}, y) \\to \\overline{m} = y)$.",
+        "formula": "Q_8\\colon\\; \\forall x\\,\\forall y\\,(x < y \\leftrightarrow \\exists z\\,((z' + x) = y))"
+      },
+      {
+        "kind": "explain",
+        "title": "Minimisasi Reguler Terwakili dalam Q",
+        "body": "Mari kita tinjau pencarian tak terbatas. Misalkan $g(x, z)$ reguler dan terwakili dalam $\\mathbf{Q}$, katakanlah oleh formula $\\varphi_g(x, z, y)$. Misalkan $f$ didefinisikan oleh $f(z) = \\mu x\\,[g(x, z) = 0]$. Kita ingin menemukan formula $\\varphi_f(z, y)$ yang mewakili $f$. Nilai $f(z)$ adalah bilangan $x$ yang (a) memenuhi $g(x, z) = 0$ dan (b) terkecil di antara yang begitu, yaitu untuk setiap $w < x$, $g(w, z) \\neq 0$. Jadi pilihan berikut wajar:\n$\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))$.\nDalam kasus umum, tentu saja, kita harus mengganti $z$ dengan $z_0, \\dots, z_k$.",
+        "formula": "\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))"
+      },
+      {
+        "kind": "explain",
+        "title": "Lema-Lema Pendukung",
+        "body": "Buktinya, sekali lagi, akan melibatkan beberapa lema tentang hal-hal yang cukup kuat dibuktikan oleh $\\mathbf{Q}$."
+      },
+      {
+        "kind": "prop",
+        "title": "Lema 1",
+        "body": "Untuk setiap konstanta $a$ dan setiap bilangan asli $n$, $\\mathbf{Q} \\vdash (a' + \\overline{n}) = (a + \\overline{n})'$.",
+        "formula": "\\mathbf{Q} \\vdash (a' + \\overline{n}) = (a + \\overline{n})'"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Lema 1",
+        "body": "Buktinya, seperti biasa, dengan induksi pada $n$. Dalam kasus dasar, $n = 0$, kita perlu menunjukkan bahwa $\\mathbf{Q}$ membuktikan $(a' + 0) = (a + 0)'$. Kita punya: (1) $\\mathbf{Q} \\vdash (a' + 0) = a'$ oleh aksioma $Q_4$; (2) $\\mathbf{Q} \\vdash (a + 0) = a$ oleh aksioma $Q_4$; (3) $\\mathbf{Q} \\vdash (a + 0)' = a'$ oleh (2); dan $\\mathbf{Q} \\vdash (a' + 0) = (a + 0)'$ oleh (1) dan (3).\nDalam langkah induksi, kita boleh mengandaikan sudah menunjukkan $\\mathbf{Q} \\vdash (a' + \\overline{n}) = (a + \\overline{n})'$. Karena $\\overline{n+1}$ adalah $\\overline{n}'$, kita perlu menunjukkan bahwa $\\mathbf{Q}$ membuktikan $(a' + \\overline{n}') = (a + \\overline{n}')'$. Naskah mencatat tiga langkah: $(a' + \\overline{n}') = (a' + \\overline{n})'$ oleh aksioma $Q_5$; lalu hipotesis induksi; lalu kesimpulannya dari keduanya. Rinciannya ada di catatan di bawah.",
+        "formula": "(a' + \\overline{n}') = (a' + \\overline{n})' = (a + \\overline{n})'' = (a + \\overline{n}')'"
+      },
+      {
+        "kind": "explain",
+        "title": "Lebih Lemah dari Kalimat Umum",
+        "body": "Sekali lagi patut disebut bahwa ini lebih lemah daripada mengatakan bahwa $\\mathbf{Q}$ membuktikan $\\forall x\\,\\forall y\\,((x' + y) = (x + y)')$. Walaupun kalimat ini benar di $\\mathfrak{N}$, $\\mathbf{Q}$ tidak membuktikannya.",
+        "formula": "\\mathbf{Q} \\nvdash \\forall x\\,\\forall y\\,((x' + y) = (x + y)')"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema 2",
+        "body": "$\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)$.",
+        "formula": "\\mathbf{Q} \\vdash \\forall x\\,\\lnot (x < 0)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Lema 2",
+        "body": "Kita berikan buktinya secara informal, yaitu hanya memberi petunjuk cara menyusun derivasi formalnya.\nKita harus membuktikan $\\lnot (a < 0)$ untuk $a$ sembarang. Menurut definisi $<$, kita perlu membuktikan $\\lnot \\exists y\\,((y' + a) = 0)$ dalam $\\mathbf{Q}$. Kita andaikan $\\exists y\\,((y' + a) = 0)$ dan membuktikan kontradiksi. Misalkan $(b' + a) = 0$. Dengan $Q_3$, kita punya $a = 0 \\lor \\exists y\\,(a = y')$. Kita bedakan kasus.\nKasus 1: $a = 0$ berlaku. Dari $(b' + a) = 0$ kita punya $(b' + 0) = 0$. Oleh aksioma $Q_4$ dari $\\mathbf{Q}$, kita punya $(b' + 0) = b'$, sehingga $b' = 0$. Tetapi oleh aksioma $Q_2$ kita juga punya $b' \\neq 0$, sebuah kontradiksi.\nKasus 2: untuk suatu $c$, $a = c'$. Maka kita punya $(b' + c') = 0$. Oleh aksioma $Q_5$, kita punya $(b' + c)' = 0$, lagi-lagi berlawanan dengan aksioma $Q_2$.",
+        "formula": "(b' + a) = 0 \\;\\Rightarrow\\; b' = 0 \\;\\text{ atau }\\; (b' + c)' = 0 \\;\\Rightarrow\\; \\bot"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema 3",
+        "body": "Untuk setiap bilangan asli $n$, $\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{n+1} \\to (x = 0 \\lor \\dots \\lor x = \\overline{n}))$.",
+        "formula": "\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{n+1} \\to (x = 0 \\lor \\dots \\lor x = \\overline{n}))"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Lema 3: Kasus Dasar",
+        "body": "Kita memakai induksi pada $n$. Mari tinjau kasus dasar, ketika $n = 0$. Dalam kasus itu, kita perlu menunjukkan $a < \\overline{1} \\to a = 0$, untuk $a$ sembarang. Misalkan $a < \\overline{1}$. Maka oleh aksioma yang mendefinisikan $<$, kita punya $\\exists y\\,((y' + a) = 0')$ (karena $\\overline{1} \\equiv 0'$).\nMisalkan $b$ punya sifat itu, yaitu kita punya $(b' + a) = 0'$. Kita perlu menunjukkan $a = 0$. Oleh aksioma $Q_3$, kita punya $a = 0$ atau ada $c$ sehingga $a = c'$. Dalam kasus pertama, tak ada yang perlu ditunjukkan. Jadi misalkan $a = c'$. Maka kita punya $(b' + c') = 0'$. Oleh aksioma $Q_5$ dari $\\mathbf{Q}$, kita punya $(b' + c)' = 0'$. Oleh aksioma $Q_1$, kita punya $(b' + c) = 0$. Tetapi ini berarti, oleh aksioma $Q_8$, bahwa $c < 0$, berlawanan dengan Lema 2.",
+        "formula": "(b' + c') = 0' \\Rightarrow (b' + c)' = 0' \\Rightarrow (b' + c) = 0 \\Rightarrow c < 0"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Lema 3: Langkah Induksi",
+        "body": "Sekarang langkah induksi. Kita buktikan kasus untuk $n + 1$, dengan mengandaikan kasus untuk $n$. Jadi misalkan $a < \\overline{n+2}$. Sekali lagi dengan $Q_3$ kita dapat membedakan dua kasus: $a = 0$, dan untuk suatu $b$, $a = b'$. Dalam kasus pertama, $a = 0 \\lor \\dots \\lor a = \\overline{n+1}$ mengikuti dengan remeh.\nDalam kasus kedua, kita punya $b' < \\overline{n+2}$, yaitu $b' < \\overline{n+1}'$. Oleh aksioma $Q_8$, untuk suatu $c$, $(c' + b') = \\overline{n+1}'$. Oleh aksioma $Q_5$, $(c' + b)' = \\overline{n+1}'$. Oleh aksioma $Q_1$, $(c' + b) = \\overline{n+1}$, sehingga $b < \\overline{n+1}$ oleh aksioma $Q_8$. Oleh hipotesis induksi, $b = 0 \\lor \\dots \\lor b = \\overline{n}$. Dari sini kita peroleh $b' = 0' \\lor \\dots \\lor b' = \\overline{n}'$ dengan logika, sehingga $a = \\overline{1} \\lor \\dots \\lor a = \\overline{n+1}$ karena $a = b'$.",
+        "formula": "b' < \\overline{n+1}' \\Rightarrow b < \\overline{n+1} \\Rightarrow b = 0 \\lor \\dots \\lor b = \\overline{n} \\Rightarrow a = \\overline{1} \\lor \\dots \\lor a = \\overline{n+1}"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema 4 (Trikotomi)",
+        "body": "Untuk setiap bilangan asli $m$, $\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{m} \\lor \\overline{m} < y) \\lor y = \\overline{m})$.",
+        "formula": "\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{m} \\lor \\overline{m} < y) \\lor y = \\overline{m})"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Lema 4: Kasus m = 0",
+        "body": "Dengan induksi pada $m$. Pertama, tinjau kasus $m = 0$. $\\mathbf{Q} \\vdash \\forall y\\,(y = 0 \\lor \\exists z\\,(y = z'))$ oleh $Q_3$. Misalkan $a$ sembarang. Maka $a = 0$ atau untuk suatu $b$, $a = b'$. Dalam kasus pertama, kita juga punya $(a < 0 \\lor 0 < a) \\lor a = 0$. Tetapi bila $a = b'$, maka $(b' + 0) = (a + 0)$ oleh logika identitas. Oleh $Q_4$, $(a + 0) = a$, sehingga kita punya $(b' + 0) = a$, dan karena itu $\\exists z\\,((z' + 0) = a)$. Oleh definisi $<$ dalam $Q_8$, $0 < a$. Bila $0 < a$, maka juga $(a < 0 \\lor 0 < a) \\lor a = 0$.",
+        "formula": "a = b' \\Rightarrow (b' + 0) = a \\Rightarrow \\exists z\\,((z' + 0) = a) \\Rightarrow 0 < a"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Lema 4: Langkah Induksi",
+        "body": "Sekarang andaikan kita punya $\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{m} \\lor \\overline{m} < y) \\lor y = \\overline{m})$, dan kita ingin menunjukkan $\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{m+1} \\lor \\overline{m+1} < y) \\lor y = \\overline{m+1})$.\nMisalkan $a$ sembarang. Oleh $Q_3$, $a = 0$ atau untuk suatu $b$, $a = b'$. Dalam kasus pertama, kita punya $(\\overline{m}' + a) = \\overline{m+1}$ oleh $Q_4$, sehingga $a < \\overline{m+1}$ oleh $Q_8$.\nSekarang tinjau kasus kedua, $a = b'$. Oleh hipotesis induksi, $(b < \\overline{m} \\lor \\overline{m} < b) \\lor b = \\overline{m}$.\nDisjungsi pertama $b < \\overline{m}$ setara (oleh $Q_8$) dengan $\\exists z\\,((z' + b) = \\overline{m})$. Misalkan $c$ punya sifat ini. Bila $(c' + b) = \\overline{m}$, maka juga $(c' + b)' = \\overline{m}'$. Oleh $Q_5$, $(c' + b)' = (c' + b')$. Karena itu $(c' + b') = \\overline{m}'$. Kita peroleh $\\exists u\\,((u' + b') = \\overline{m+1})$ dengan generalisasi eksistensial pada $c'$ dan mengingat bahwa $\\overline{m}' \\equiv \\overline{m+1}$. Jadi bila $b < \\overline{m}$ maka $b' < \\overline{m+1}$, sehingga $a < \\overline{m+1}$.\nSekarang misalkan $\\overline{m} < b$, yaitu $\\exists z\\,((z' + \\overline{m}) = b)$. Misalkan $c$ adalah $z$ seperti itu, yaitu $(c' + \\overline{m}) = b$. Dengan logika, $(c' + \\overline{m})' = b'$. Oleh $Q_5$, $(c' + \\overline{m}') = b'$. Karena $a = b'$ dan $\\overline{m}' \\equiv \\overline{m+1}$, $(c' + \\overline{m+1}) = a$. Oleh $Q_8$, $\\overline{m+1} < a$.\nAkhirnya, andaikan $b = \\overline{m}$. Maka, dengan logika, $b' = \\overline{m}'$, sehingga $a = \\overline{m+1}$.\nJadi dari setiap disjungsi untuk $m$ dan $b$, kita dapat memperoleh disjungsi yang bersesuaian untuk $m + 1$ dan $a$.",
+        "formula": "b < \\overline{m} \\Rightarrow a < \\overline{m+1}, \\quad \\overline{m} < b \\Rightarrow \\overline{m+1} < a, \\quad b = \\overline{m} \\Rightarrow a = \\overline{m+1}"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi",
+        "body": "Bila $\\varphi_g(x, z, y)$ mewakili $g(x, z)$ dalam $\\mathbf{Q}$, maka\n$\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))$\nmewakili $f(z) = \\mu x\\,[g(x, z) = 0]$.",
+        "formula": "\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Proposisi: Bagian Pertama",
+        "body": "Pertama kita tunjukkan bahwa bila $f(n) = m$, maka $\\mathbf{Q} \\vdash \\varphi_f(\\overline{n}, \\overline{m})$, yaitu\n$\\mathbf{Q} \\vdash \\varphi_g(\\overline{m}, \\overline{n}, 0) \\land \\forall w\\,(w < \\overline{m} \\to \\lnot \\varphi_g(w, \\overline{n}, 0))$.\nKarena $\\varphi_g(x, z, y)$ mewakili $g(x, z)$ dan $g(m, n) = 0$ bila $f(n) = m$, kita punya $\\mathbf{Q} \\vdash \\varphi_g(\\overline{m}, \\overline{n}, 0)$.\nBila $f(n) = m$, maka untuk setiap $k < m$, $g(k, n) \\neq 0$. Jadi $\\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)$.\nKita peroleh $\\mathbf{Q} \\vdash \\forall w\\,(w < \\overline{m} \\to \\lnot \\varphi_g(w, \\overline{n}, 0))$ (sebut ini (⋆)), oleh Lema 2 dalam kasus $m = 0$ dan oleh Lema 3 dalam kasus lainnya.",
+        "formula": "\\mathbf{Q} \\vdash \\forall w\\,(w < \\overline{m} \\to \\lnot \\varphi_g(w, \\overline{n}, 0)) \\qquad (\\star)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Proposisi: Bagian Kedua",
+        "body": "Sekarang mari kita tunjukkan bahwa bila $f(n) = m$, maka $\\mathbf{Q} \\vdash \\forall y\\,(\\varphi_f(\\overline{n}, y) \\to y = \\overline{m})$. Sekali lagi kita membuat sketsa argumennya secara informal, dan menyerahkan formalisasinya kepada pembaca.\nMisalkan $\\varphi_f(\\overline{n}, b)$. Dari sini kita peroleh (a) $\\varphi_g(b, \\overline{n}, 0)$ dan (b) $\\forall w\\,(w < b \\to \\lnot \\varphi_g(w, \\overline{n}, 0))$. Oleh Lema 4, $(b < \\overline{m} \\lor \\overline{m} < b) \\lor b = \\overline{m}$. Kita akan tunjukkan bahwa baik $b < \\overline{m}$ maupun $\\overline{m} < b$ membawa ke kontradiksi.\nBila $\\overline{m} < b$, maka $\\lnot \\varphi_g(\\overline{m}, \\overline{n}, 0)$ dari (b). Tetapi $m = f(n)$, jadi $g(m, n) = 0$, sehingga $\\mathbf{Q} \\vdash \\varphi_g(\\overline{m}, \\overline{n}, 0)$ karena $\\varphi_g$ mewakili $g$. Jadi kita punya kontradiksi.\nSekarang misalkan $b < \\overline{m}$. Maka karena $\\mathbf{Q} \\vdash \\forall w\\,(w < \\overline{m} \\to \\lnot \\varphi_g(w, \\overline{n}, 0))$ oleh (⋆), kita peroleh $\\lnot \\varphi_g(b, \\overline{n}, 0)$. Ini lagi-lagi berlawanan dengan (a).",
+        "formula": "\\overline{m} < b \\Rightarrow \\bot, \\qquad b < \\overline{m} \\Rightarrow \\bot, \\qquad \\therefore\\; b = \\overline{m}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Rantai Lengkap Langkah Induksi Lema 1",
+        "tag": "novice",
+        "body": "Naskah menulis langkah induksi Lema 1 dalam tiga baris, dan baris kedua, yang diberi alasan “hipotesis induksi”, sudah memuat bentuk kesimpulan. Rantai lengkapnya: $(a' + \\overline{n}') = (a' + \\overline{n})'$ oleh $Q_5$. Hipotesis induksi $(a' + \\overline{n}) = (a + \\overline{n})'$ memberi, dengan logika identitas, $(a' + \\overline{n})' = (a + \\overline{n})''$. Lalu $Q_5$ memberi $(a + \\overline{n}') = (a + \\overline{n})'$, sehingga $(a + \\overline{n}')' = (a + \\overline{n})''$. Menggabungkan ketiganya: $(a' + \\overline{n}') = (a + \\overline{n}')'$.",
+        "formula": "(a' + \\overline{n}') \\overset{Q_5}{=} (a' + \\overline{n})' \\overset{\\text{HI}}{=} (a + \\overline{n})'' \\overset{Q_5}{=} (a + \\overline{n}')'"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Dua Konjungsi",
+        "tag": "novice",
+        "body": "Bila $\\varphi_f(z, y)$ hanya $\\varphi_g(y, z, 0)$, formula itu terbukti untuk setiap numeral $\\overline{k}$ dengan $g(k, n) = 0$, dan bisa ada banyak. Syarat keterwakilan yang kedua menuntut bahwa hanya satu nilai yang memenuhi. Konjungsi kedua membuat setiap tempat nol sesudah yang pertama gagal, karena tempat nol yang pertama berada di bawahnya."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Q Membuktikan ¬φg(k, n, 0)",
+        "tag": "novice",
+        "body": "Langkah “jadi $\\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)$” memakai dua hal. Pertama, karena $\\varphi_g$ mewakili $g$ dan $g(k, n) = j$, $\\mathbf{Q} \\vdash \\forall y\\,(\\varphi_g(\\overline{k}, \\overline{n}, y) \\to \\overline{j} = y)$, khususnya $\\varphi_g(\\overline{k}, \\overline{n}, 0) \\to \\overline{j} = 0$. Kedua, karena $j \\neq 0$, lema dari bagian fungsi dasar memberi $\\mathbf{Q} \\vdash \\overline{j} \\neq 0$. Dengan logika proposisional, $\\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)$.",
+        "formula": "\\mathbf{Q} \\vdash \\varphi_g(\\overline{k}, \\overline{n}, 0) \\to \\overline{j} = 0, \\quad \\mathbf{Q} \\vdash \\overline{j} \\neq 0 \\;\\Rightarrow\\; \\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Dari Daftar Berhingga ke Kuantor Universal",
+        "tag": "novice",
+        "body": "Untuk $m > 0$, Lema 3 dengan $n = m - 1$ memberi $w < \\overline{m} \\to (w = 0 \\lor \\dots \\lor w = \\overline{m-1})$ untuk $w$ sembarang. Di setiap disjungsi $w = \\overline{k}$, substitusi identitas mengubah $\\lnot \\varphi_g(\\overline{k}, \\overline{n}, 0)$ menjadi $\\lnot \\varphi_g(w, \\overline{n}, 0)$. Pembagian kasus atas disjungsi berhingga itu memberi $w < \\overline{m} \\to \\lnot \\varphi_g(w, \\overline{n}, 0)$, dan karena $w$ sembarang, generalisasi universal memberi (⋆)."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Induksi di Luar Q",
+        "tag": "novice",
+        "body": "Lema 1, 3, dan 4 dibuktikan dengan induksi, tetapi $\\mathbf{Q}$ tidak punya skema induksi. Induksinya berlangsung dalam metateori: kita membuktikan, untuk setiap $n$, bahwa ada derivasi $\\mathbf{Q}$ untuk kalimat ke-$n$. Ini persis yang dibutuhkan, karena definisi keterwakilan hanya menuntut kalimat-kalimat dengan numeral tertentu."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Aksioma yang Tidak Dipakai",
+        "tag": "novice",
+        "body": "Aksioma perkalian $Q_6$ dan $Q_7$ tidak muncul di bagian ini. Semua lema urutan hanya membutuhkan $Q_1$, $Q_2$, $Q_3$, $Q_4$, $Q_5$, dan $Q_8$. Perkalian hanya dibutuhkan untuk mewakili fungsi perkalian di bagian fungsi dasar, dan secara tidak langsung untuk fungsi beta."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Akar Kuadrat Dibulatkan ke Atas",
+        "body": "Misalkan $g(x, z) = 0$ bila $x \\cdot x \\geq z$, dan $1$ bila tidak. Fungsi ini reguler karena $x = z$ selalu memenuhi. Maka $f(z) = \\mu x\\,[g(x, z) = 0]$ adalah akar kuadrat $z$ dibulatkan ke atas; misalnya $f(5) = 3$, karena $g(0, 5) = g(1, 5) = g(2, 5) = 1$ dan $g(3, 5) = 0$. Bila $\\varphi_g$ mewakili $g$, maka $\\mathbf{Q} \\vdash \\varphi_g(\\overline{3}, \\overline{5}, 0)$ dan $\\mathbf{Q} \\vdash \\lnot \\varphi_g(\\overline{k}, \\overline{5}, 0)$ untuk $k = 0, 1, 2$; Lema 3 dengan $n = 2$ merangkum ketiganya.",
+        "formula": "\\mathbf{Q} \\vdash \\varphi_g(\\overline{3}, \\overline{5}, 0) \\land \\forall w\\,(w < \\overline{3} \\to \\lnot \\varphi_g(w, \\overline{5}, 0))"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Trikotomi untuk m = 1",
+        "body": "Untuk $m = 1$, Lema 4 memberi $\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{1} \\lor \\overline{1} < y) \\lor y = \\overline{1})$. Bila $a = 0$: $(0' + 0) = 0'$ oleh $Q_4$, jadi $0 < \\overline{1}$. Bila $a = b'$: kasus $m = 0$ untuk $b$ memberi $b = 0$ atau $0 < b$ (kasus $b < 0$ mustahil). Bila $b = 0$, maka $a = 0' = \\overline{1}$. Bila $0 < b$, ada $c$ dengan $(c' + 0) = b$, jadi $(c' + 0') = b' = a$ oleh $Q_5$, yaitu $\\overline{1} < a$.",
+        "formula": "\\mathbf{Q} \\vdash \\forall y\\,((y < \\overline{1} \\lor \\overline{1} < y) \\lor y = \\overline{1})"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Nilai Nol",
+        "body": "Misalkan $g(0, n) = 0$, sehingga $f(n) = 0$. Bagian pertama bukti membutuhkan $\\mathbf{Q} \\vdash \\varphi_g(0, \\overline{n}, 0)$, yang diberikan keterwakilan $g$, dan $\\mathbf{Q} \\vdash \\forall w\\,(w < 0 \\to \\lnot \\varphi_g(w, \\overline{n}, 0))$, yang diberikan Lema 2. Dalam bagian kedua, kasus $b < 0$ sudah mustahil oleh Lema 2, dan kasus $0 < b$ gugur oleh konjungsi kedua $\\varphi_f(\\overline{n}, b)$.",
+        "formula": "f(n) = 0 \\;\\Rightarrow\\; \\mathbf{Q} \\vdash \\varphi_f(\\overline{n}, 0)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Lema 3 untuk n = 1",
+        "body": "Tuliskan derivasi informal $\\mathbf{Q} \\vdash \\forall x\\,(x < \\overline{2} \\to (x = 0 \\lor x = \\overline{1}))$ dengan menyebut setiap aksioma yang dipakai.\nJawaban: misalkan $a < \\overline{2}$. Bila $a = 0$, selesai. Bila $a = b'$, maka $(c' + b') = 0''$ untuk suatu $c$ ($Q_8$), jadi $(c' + b)' = 0''$ ($Q_5$), jadi $(c' + b) = 0'$ ($Q_1$), jadi $b < \\overline{1}$ ($Q_8$). Kasus dasar memberi $b = 0$, sehingga $a = 0' = \\overline{1}$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Dua Parameter",
+        "body": "Tuliskan formula wakil untuk $f(z_0, z_1) = \\mu x\\,[g(x, z_0, z_1) = 0]$, dengan $g$ reguler dan terwakili oleh $\\varphi_g(x, z_0, z_1, y)$.\nJawaban: $\\varphi_f(z_0, z_1, y) \\equiv \\varphi_g(y, z_0, z_1, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z_0, z_1, 0))$. Buktinya sama, dengan $\\overline{n}$ diganti $\\overline{n_0}, \\overline{n_1}$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Formula yang Terlalu Pendek",
+        "body": "Misalkan $g(x, z) = 0$ bila $x \\geq z$ dan $1$ bila tidak, sehingga $f(z) = z$. Tunjukkan bahwa $\\varphi_g(y, z, 0)$ saja tidak mewakili $f$.\nJawaban: untuk $n = 2$, $g(3, 2) = 0$, jadi $\\mathbf{Q} \\vdash \\varphi_g(\\overline{3}, \\overline{2}, 0)$. Bila $\\mathbf{Q} \\vdash \\forall y\\,(\\varphi_g(y, \\overline{2}, 0) \\to \\overline{2} = y)$, maka $\\mathbf{Q} \\vdash \\overline{2} = \\overline{3}$, padahal $\\mathbf{Q} \\vdash \\overline{2} \\neq \\overline{3}$. Karena $\\mathbf{Q}$ konsisten, syarat keunikan gagal."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Di Mana Kelirunya?",
+        "body": "Seseorang berargumen: “Karena Lema 4 berlaku untuk setiap $m$, maka $\\mathbf{Q} \\vdash \\forall x\\,\\forall y\\,((y < x \\lor x < y) \\lor y = x)$.” Di mana kelirunya?\nJawaban: Lema 4 memberi tak hingga banyak kalimat, satu untuk setiap numeral $\\overline{m}$. Dari semua itu tidak mengikuti kalimat umum dengan $x$ terikat kuantor, karena $\\mathbf{Q}$ tidak punya induksi dan modelnya bisa memuat objek nonstandar yang bukan nilai numeral mana pun."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 5: Mengapa Reguler",
+        "body": "Misalkan $g(x, z) = 1$ untuk semua $x$ dan $z$. Apa yang terjadi dengan $\\mu x\\,[g(x, z) = 0]$, dan mengapa proposisi tidak berlaku untuk $g$ ini?\nJawaban: pencariannya tak pernah berhenti, jadi $f$ tak terdefinisi di mana-mana. $g$ tidak reguler, dan proposisi tidak berbicara tentangnya; tidak ada $m$ dengan $f(n) = m$ yang bisa diwakili."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Robinson dan Operator μ (pengayaan)",
+        "tag": "novice",
+        "body": "Di luar naskah: aritmetika $\\mathbf{Q}$ diperkenalkan Raphael M. Robinson sekitar tahun 1950 dan dimuat dalam buku Tarski, Mostowski, dan Robinson, Undecidable Theories (1953), sebagai contoh teori berhingga yang sudah cukup kuat untuk ketakterputusan. Operator pencarian $\\mu$ untuk fungsi rekursif umum dipakai Stephen Cole Kleene dalam karyanya pada pertengahan 1930-an."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Regular Minimization is Representable in $\\Th{Q}$}\n\nLet's consider unbounded search. Suppose $g(x, z)$ is regular and\nrepresentable in $\\Th{Q}$, say by the !!{formula}~$!A_g(x, z, y)$. Let\n$f$ be defined by $f(z) = \\umin{x}{[g(x, z) = 0]}$. We would like to find\n!!a{formula}~$!A_f(z, y)$ representing~$f$.  The value of~$f(z)$ is\nthat number~$x$ which (a) satisfies $g(x, z) = 0$ and (b) is the least\nsuch, i.e., for any $w < x$, $g(w, z) \\neq 0$.  So the following is a\nnatural choice:\n\\[\n!A_f(z,y) \\ident !A_g(y, z, \\Obj 0) \\land \\lforall[w][(w < y \\lif \\lnot\n  !A_g(w, z, \\Obj 0))].\n\\]\nIn the general case, of course, we would have to replace $z$ with\n$z_0$, \\dots, $z_k$.\n\nThe proof, again, will involve some lemmas about things $\\Th{Q}$ is\nstrong enough to prove.\n\n\\begin{lem}\n\\ollabel{lem:succ} For every !!{constant}~$a$ and every natural\nnumber~$n$,\n\\[\n\\Th{Q} \\Proves \\eq[(a' + \\num n)][(a + \\num n)'].\n\\]\n\\end{lem}\n\n\\begin{lem}\n\\ollabel{lem:less-zero}\n$\\Th{Q} \\Proves \\lforall[x][\\lnot x < \\Obj 0]$.\n\\end{lem}\n\n\\begin{lem}\n\\ollabel{lem:less-nsucc}\nFor every natural number~$n$, \n  \\[\n  \\Th{Q} \\Proves\n  \\lforall[x][(x < \\num {n+1} \\lif (\\eq[x][\\Obj 0] \\lor \\dots \\lor\n    \\eq[x][\\num n]))].\n  \\]\n\\end{lem}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Natural Choice of Formula",
+        "text": "Given a regular function g represented in Q, the value of the unbounded search for its first zero is characterised by two conditions, being a zero and having no zero below it, and the section takes the conjunction of these two conditions, written with the formula representing g, as the candidate formula for the search.",
+        "formula": "\\varphi_f(z, y) \\equiv \\varphi_g(y, z, 0) \\land \\forall w\\,(w < y \\to \\lnot \\varphi_g(w, z, 0))"
+      },
+      {
+        "heading": "What Q Can Prove, Case by Case",
+        "text": "A lemma moves a successor from the left argument of addition to the outside for every numeral, and the section stresses that this is weaker than the universal sentence, which is true in the standard model but not provable in Q.",
+        "formula": "\\mathbf{Q} \\vdash (a' + \\overline{n}) = (a + \\overline{n})'"
+      },
+      {
+        "heading": "Three Facts about the Order",
+        "text": "Using only a handful of axioms, Q proves that nothing is below zero, that anything below the numeral for n + 1 equals one of the numerals up to n, and that every object is below, above, or equal to any given numeral; each is proved by an induction carried out outside Q.",
+        "formula": "\\forall x\\,\\lnot (x < 0), \\quad \\forall x\\,(x < \\overline{n+1} \\to \\textstyle\\bigvee_{i \\le n} x = \\overline{i})"
+      },
+      {
+        "heading": "The Two Halves of the Proof",
+        "text": "The first half derives the candidate formula at the true value from the representation of g at each smaller argument; the second half uses trichotomy to show that any rival value would contradict one of the two conjuncts, so it must equal the true value.",
+        "formula": "\\mathbf{Q} \\vdash \\forall y\\,(\\varphi_f(\\overline{n}, y) \\to y = \\overline{m})"
+      }
+    ]
+  }
+}

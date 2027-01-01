@@ -1,0 +1,1581 @@
+{
+  "sectionId": "inc-inp-1in",
+  "slug": "teorema-ketaklengkapan-pertama",
+  "partSlug": "ketidaklengkapan",
+  "chapterSlug": "ketaklengkapan-dan-keterbuktian",
+  "title": "Surat Tanpa Cap di Gedung Seribu Pintu",
+  "originalTitle": "The First Incompleteness Theorem",
+  "texPath": "content/incompleteness/incompleteness-provability/first-incompleteness-thm.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/incompleteness/incompleteness-provability/first-incompleteness-thm.tex",
+  "concepts": [
+    {
+      "id": "inp-recall-q",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Teori yang Memuat Q",
+      "formula": "\\mathbf{Q} \\subseteq \\mathbf{T}",
+      "summary": "Dari bab Keterwakilan dalam Q: aritmetika Robinson $\\mathbf{Q}$ cukup kuat untuk mewakili setiap fungsi dan relasi terhitung. Bagian ini bekerja dengan teori $\\mathbf{T}$ dalam bahasa yang memperluas bahasa aritmetika dan memuat aksioma-aksioma $\\mathbf{Q}$. Akibatnya, setiap relasi terhitung juga terwakili di dalam $\\mathbf{T}$, dan setiap kalimat yang diturunkan $\\mathbf{Q}$ juga diturunkan $\\mathbf{T}$.",
+      "connectionNote": "Di Balai Arsip Lawang Sewu, Buku Pasal memuat delapan pasal hitung yang dibingkai di dinding lobi. Setiap pasal tambahan ditulis di halaman sesudahnya; delapan pasal pertama tak pernah dicoret."
+    },
+    {
+      "id": "inp-recall-axiomatizable",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Teori Teraksiomakan",
+      "formula": "\\mathbf{T} = \\{\\varphi \\mid \\Gamma \\vdash \\varphi\\}, \\quad \\Gamma \\text{ terhitung}",
+      "summary": "$\\mathbf{T}$ teraksiomakan bila ada himpunan aksioma yang terhitung (keanggotaannya bisa diputuskan mesin) dan teoremanya tepat semua kalimat yang terturunkan dari aksioma itu. Inilah yang membuat pemeriksaan sebuah derivasi menjadi kerja mekanis: setiap baris diperiksa apakah ia aksioma, aksioma logika, atau hasil aturan dari baris sebelumnya.",
+      "connectionNote": "Si Tok, robot juru arsip, bisa membaca setiap pasal Buku Pasal dan memutuskan dalam waktu hingga apakah sebuah kalimat adalah pasal atau bukan."
+    },
+    {
+      "id": "inp-recall-represent",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Relasi Terwakili",
+      "formula": "R(m,n) \\Rightarrow \\mathbf{Q} \\vdash \\varphi_R(\\overline{m},\\overline{n}), \\qquad \\text{bukan } R(m,n) \\Rightarrow \\mathbf{Q} \\vdash \\lnot\\varphi_R(\\overline{m},\\overline{n})",
+      "summary": "Relasi $R(x, y)$ terwakili di $\\mathbf{Q}$ oleh formula $\\varphi_R(x, y)$ bila untuk semua bilangan $m, n$: jika $R(m, n)$ berlaku maka $\\mathbf{Q} \\vdash \\varphi_R(\\overline{m}, \\overline{n})$, dan jika $R(m, n)$ tidak berlaku maka $\\mathbf{Q} \\vdash \\lnot \\varphi_R(\\overline{m}, \\overline{n})$. Dua arah ini sama-sama dipakai di bagian ini: arah pertama untuk lema pertama, arah kedua untuk lema kedua.",
+      "connectionNote": "Cap Si Tok punya dua muka: SAH dan BUKAN. Untuk setiap pasangan nomor yang disodorkan, ia selalu mengecap salah satunya, dan tak pernah keliru."
+    },
+    {
+      "id": "inp-recall-gn",
+      "kind": "Penjelasan",
+      "label": "Ingatan: Bilangan Gödel dan Numeralnya",
+      "formula": "\\varphi \\;\\longmapsto\\; \\ulcorner \\varphi \\urcorner \\in \\mathbb{N} \\;\\longmapsto\\; \\overline{\\ulcorner \\varphi \\urcorner}",
+      "summary": "Setiap formula $\\varphi$ punya bilangan Gödel $\\ulcorner \\varphi \\urcorner$, sebuah bilangan asli. Bila bilangan itu ditulis di dalam formula, yang dimaksud adalah numeralnya, yaitu term $0''\\cdots'$ dengan penerus sebanyak bilangan itu. Dengan begitu setiap formula punya nama, dan formula bisa membicarakan formula lain, bahkan dirinya sendiri. Setiap derivasi juga punya bilangan Gödel.",
+      "connectionNote": "Di Balai Arsip, setiap surat dan setiap lembar kerja diberi nomor induk oleh Si Tok. Robot itu tak membaca kalimat; ia hanya membaca nomor."
+    },
+    {
+      "id": "inp-recall-fix",
+      "kind": "Proposisi",
+      "label": "Ingatan: Lema Titik Tetap",
+      "formula": "\\mathbf{Q} \\vdash \\varphi \\leftrightarrow \\psi(\\ulcorner \\varphi \\urcorner)",
+      "summary": "Dari bagian sebelumnya: untuk setiap formula $\\psi(x)$ dengan satu variabel bebas $x$ ada kalimat $\\varphi$ sehingga $\\mathbf{Q} \\vdash \\varphi \\leftrightarrow \\psi(\\ulcorner \\varphi \\urcorner)$. Kalimat $\\varphi$ berkata, dan $\\mathbf{Q}$ tahu bahwa ia berkata, “sifat $\\psi$ berlaku pada nomorku”. Bagian ini memakai lema itu tepat satu kali.",
+      "connectionNote": "Sekar menyusun suratnya dengan resep kutipan yang didiagonalkan, sehingga nomor yang disebut di dalam surat itu adalah nomor induk surat itu sendiri."
+    },
+    {
+      "id": "inp-defn-prf",
+      "kind": "Definisi",
+      "label": "Relasi Bukti Prf",
+      "formula": "\\mathrm{Prf}_{\\mathbf{T}}(x, y) \\iff x \\text{ sandi derivasi di } \\mathbf{T} \\text{ dengan kesimpulan bersandi } y",
+      "summary": "$\\mathrm{Prf}_{\\mathbf{T}}(x, y)$ berlaku tepat bila $x$ adalah bilangan Gödel sebuah derivasi di $\\mathbf{T}$ yang kesimpulannya formula berbilangan Gödel $y$. Ini relasi pada bilangan asli, bukan formula. Untuk teori yang dipikirkan Gödel, ia bahkan rekursif primitif: relasi ke-45 dalam daftar makalahnya, ditulis $x\\,B\\,y$.",
+      "connectionNote": "“Lembar kerja nomor x mengesahkan surat nomor y.” Si Tok bisa memeriksa klaim ini untuk pasangan mana pun: baris demi baris, pasal demi pasal."
+    },
+    {
+      "id": "inp-prop-prf",
+      "kind": "Proposisi",
+      "label": "Relasi Bukti Terhitung, Maka Terwakili",
+      "formula": "\\mathrm{Prf}_{\\mathbf{T}} \\text{ terhitung} \\;\\Rightarrow\\; \\text{terwakili oleh } \\varphi_{\\mathrm{Prf}}(x, y)",
+      "summary": "Bila $\\mathbf{T}$ teraksiomakan, relasi $\\mathrm{Prf}_{\\mathbf{T}}(x, y)$ terputuskan: cukup urai $x$ menjadi barisan formula, periksa setiap baris, lalu bandingkan baris terakhir dengan $y$. Karena terhitung, ia terwakili di $\\mathbf{Q}$ (dan di $\\mathbf{T}$) oleh sebuah formula, yang kita tulis $\\varphi_{\\mathrm{Prf}}(x, y)$.",
+      "connectionNote": "Karena pemeriksaan lembar kerja adalah pekerjaan mekanis, Buku Pasal bisa memuat pasal yang meniru kerja Si Tok: untuk setiap pasangan nomor, Buku Pasal sendiri menurunkan SAH atau BUKAN."
+    },
+    {
+      "id": "inp-defn-prov",
+      "kind": "Definisi",
+      "label": "Formula Keterbuktian Prov",
+      "formula": "\\mathrm{Prov}_{\\mathbf{T}}(y) \\;:\\equiv\\; \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)",
+      "summary": "$\\mathrm{Prov}_{\\mathbf{T}}(y)$ adalah formula $\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)$: “ada derivasi di $\\mathbf{T}$ bagi formula bernomor $y$”. Inilah predikat keterbuktian $\\mathbf{T}$, relasi ke-46 dalam daftar Gödel, $\\mathrm{Bew}(y)$ (dari kata Jerman beweisbar, dapat dibuktikan).",
+      "connectionNote": "“Di balik salah satu pintu ada lembar kerja yang mengesahkan surat nomor y.” Kalimat ini mudah diucapkan, tetapi untuk memastikannya salah, Si Tok harus membuka semua pintu."
+    },
+    {
+      "id": "inp-hist-bew",
+      "kind": "Penjelasan",
+      "label": "Satu-satunya yang Tak Bisa Dijamin Rekursif",
+      "formula": "x\\,B\\,y \\text{ (ke-45, terhitung)} \\qquad \\mathrm{Bew}(y) \\equiv \\exists x\\,(x\\,B\\,y) \\text{ (ke-46)}",
+      "summary": "Gödel mencatat bahwa relasi ke-46, $\\mathrm{Bew}$, adalah satu-satunya dalam daftarnya yang tak bisa dinyatakan rekursif. Maksudnya kemungkinan besar: dari definisinya tidak tampak bahwa ia terhitung, karena kuantor $\\exists x$ tak berbatas; dan perkembangan sesudahnya menunjukkan bahwa ia memang tidak terhitung. Ingat juga: kata “rekursif” di makalah Gödel berarti apa yang sekarang kita sebut rekursif primitif.",
+      "connectionNote": "Pak Harjo menyebutnya “satu-satunya cap yang tak bisa dicetak di muka”: Si Tok bisa memeriksa satu lembar, tetapi tak bisa menjanjikan jawaban untuk pertanyaan “adakah lembar di gedung ini?”."
+    },
+    {
+      "id": "inp-defn-gamma",
+      "kind": "Definisi",
+      "label": "Kalimat Gödel γ",
+      "formula": "\\mathbf{Q} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)",
+      "summary": "Terapkan lema titik tetap pada formula $\\lnot \\mathrm{Prov}_{\\mathbf{T}}(y)$. Hasilnya kalimat $\\gamma_{\\mathbf{T}}$ dengan $\\mathbf{Q} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$. Karena $\\mathbf{T}$ memuat $\\mathbf{Q}$, kesetaraan ini juga diturunkan $\\mathbf{T}$.",
+      "connectionNote": "Surat Sekar: “Surat bernomor sekian tak pernah disahkan oleh Buku Pasal,” dan nomor yang disebut itu adalah nomor induk surat itu sendiri."
+    },
+    {
+      "id": "inp-reading-gamma",
+      "kind": "Penjelasan",
+      "label": "Membaca Kalimat Gödel",
+      "formula": "\\gamma_{\\mathbf{T}} \\;\\approx\\; \\text{“aku tidak terturunkan di } \\mathbf{T}\\text{”}",
+      "summary": "Pada intinya $\\gamma_{\\mathbf{T}}$ berkata “$\\gamma_{\\mathbf{T}}$ tidak terturunkan di $\\mathbf{T}$”. Kalimat itu tidak memuat dirinya secara harfiah: ia memuat sebuah term, dan $\\mathbf{Q}$ bisa menurunkan bahwa term itu bernilai bilangan Gödel $\\gamma_{\\mathbf{T}}$. Ini versi paradoks pembohong dengan “salah” diganti “tak terturunkan”, dan penggantian itu yang menghindarkan paradoks.",
+      "connectionNote": "Surat Sekar tidak berbohong dan tidak berkata “aku salah”. Ia hanya berkata bahwa ia tak akan dicap SAH, sebuah klaim tentang arsip yang bisa saja benar."
+    },
+    {
+      "id": "inp-lemma-unprov",
+      "kind": "Proposisi",
+      "label": "Lema: Konsisten, Maka γ Tak Terturunkan",
+      "formula": "\\mathbf{T} \\text{ konsisten} \\;\\Rightarrow\\; \\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}",
+      "summary": "Bila $\\mathbf{T}$ konsisten, teraksiomakan, dan memperluas $\\mathbf{Q}$, maka $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$. Bukti: andaikan $\\mathbf{T} \\vdash \\gamma_{\\mathbf{T}}$ dengan derivasi bernomor $m$. Maka $\\mathrm{Prf}_{\\mathbf{T}}(m, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ berlaku, sehingga $\\mathbf{Q} \\vdash \\varphi_{\\mathrm{Prf}}(\\overline{m}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, lalu $\\mathbf{Q} \\vdash \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, dan lewat kesetaraan titik tetap $\\mathbf{Q} \\vdash \\lnot \\gamma_{\\mathbf{T}}$. Maka $\\mathbf{T}$ menurunkan $\\gamma_{\\mathbf{T}}$ dan $\\lnot \\gamma_{\\mathbf{T}}$, tak konsisten.",
+      "connectionNote": "Begitu Buku Pasal mengecap SAH surat Sekar, lembar kerja pengesahannya sendiri menjadi bukti bahwa surat itu keliru. Cap itu memakan dirinya."
+    },
+    {
+      "id": "inp-defn-omega",
+      "kind": "Definisi",
+      "label": "Konsisten-ω",
+      "formula": "\\mathbf{T} \\vdash \\lnot\\psi(\\overline{n}) \\text{ untuk setiap } n \\;\\Rightarrow\\; \\mathbf{T} \\nvdash \\exists x\\, \\psi(x)",
+      "summary": "Teori $\\mathbf{T}$ konsisten-$\\omega$ bila untuk setiap kalimat $\\exists x\\, \\psi(x)$ berlaku: jika $\\mathbf{T}$ menurunkan $\\lnot \\psi(\\overline{0})$, $\\lnot \\psi(\\overline{1})$, $\\lnot \\psi(\\overline{2})$, dan seterusnya untuk setiap numeral, maka $\\mathbf{T}$ tidak menurunkan $\\exists x\\, \\psi(x)$. Teori yang tidak begitu disebut tak konsisten-$\\omega$.",
+      "connectionNote": "Bila Buku Pasal mengecap “bukan di pintu ini” pada pintu nol, pintu satu, pintu dua, dan setiap pintu lain, ia tak boleh sekaligus berkata “ada pintu yang menyimpannya”."
+    },
+    {
+      "id": "inp-prop-omega-cons",
+      "kind": "Proposisi",
+      "label": "Konsisten-ω Berarti Konsisten",
+      "formula": "\\text{konsisten-}\\omega \\;\\Rightarrow\\; \\text{konsisten}, \\qquad \\text{konsisten} \\;\\not\\Rightarrow\\; \\text{konsisten-}\\omega",
+      "summary": "Setiap teori yang konsisten-$\\omega$ juga konsisten. Sebab bila $\\mathbf{T}$ tak konsisten, ia menurunkan setiap kalimat, termasuk $\\lnot \\psi(\\overline{n})$ untuk setiap $n$ dan juga $\\exists x\\, \\psi(x)$; jadi ia tak konsisten-$\\omega$. Dengan kontraposisi, konsisten-$\\omega$ berakibat konsisten. Kebalikannya tidak berlaku (lihat latihan tentang $\\mathbf{Q} \\cup \\{\\lnot \\gamma_{\\mathbf{Q}}\\}$).",
+      "connectionNote": "Buku yang menurunkan segala hal pasti juga menurunkan “ada pintunya” dan “bukan pintu ini” untuk setiap pintu. Kejujuran per pintu adalah tuntutan yang lebih berat daripada sekadar tak bertentangan."
+    },
+    {
+      "id": "inp-lemma-unref",
+      "kind": "Proposisi",
+      "label": "Lema: Konsisten-ω, Maka ¬γ Tak Terturunkan",
+      "formula": "\\mathbf{T} \\text{ konsisten-}\\omega \\;\\Rightarrow\\; \\mathbf{T} \\nvdash \\lnot\\gamma_{\\mathbf{T}}",
+      "summary": "Bila $\\mathbf{T}$ konsisten-$\\omega$, teraksiomakan, dan memperluas $\\mathbf{Q}$, maka $\\mathbf{T} \\nvdash \\lnot \\gamma_{\\mathbf{T}}$. Bukti: andaikan $\\mathbf{T} \\vdash \\lnot \\gamma_{\\mathbf{T}}$. Bila $\\mathbf{T}$ tak konsisten, ia tak konsisten-$\\omega$. Bila konsisten, lema pertama memberi $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$, jadi tak ada $n$ dengan $\\mathrm{Prf}_{\\mathbf{T}}(n, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, sehingga $\\mathbf{T} \\vdash \\lnot \\varphi_{\\mathrm{Prf}}(\\overline{n}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ untuk setiap $n$. Padahal $\\lnot \\gamma_{\\mathbf{T}}$ setara dengan $\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$. Jadi $\\mathbf{T}$ tak konsisten-$\\omega$.",
+      "connectionNote": "Pasal tambahan Bayu, “surat itu sudah disahkan”, membuat Buku Pasal berkata “ada pintunya” sambil mengecap “bukan di sini” pada setiap pintu."
+    },
+    {
+      "id": "inp-thm",
+      "kind": "Proposisi",
+      "label": "Teorema Ketaklengkapan Pertama",
+      "formula": "\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}} \\quad\\text{dan}\\quad \\mathbf{T} \\nvdash \\lnot\\gamma_{\\mathbf{T}}",
+      "summary": "Bila $\\mathbf{T}$ konsisten-$\\omega$, teraksiomakan, dan memperluas $\\mathbf{Q}$, maka $\\mathbf{T}$ tidak lengkap. Bukti: konsisten-$\\omega$ berakibat konsisten, jadi $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$ oleh lema pertama; dan $\\mathbf{T} \\nvdash \\lnot \\gamma_{\\mathbf{T}}$ oleh lema kedua. Kalimat $\\gamma_{\\mathbf{T}}$ tak diturunkan dan tak disangkal.",
+      "connectionNote": "Surat Sekar tinggal di laci tunggu selamanya: tak dicap SAH, tak dicap DITOLAK."
+    },
+    {
+      "id": "inp-ex-qneg",
+      "kind": "Latihan",
+      "label": "Konsisten, Tetapi Tak Konsisten-ω",
+      "formula": "\\mathbf{Q} \\cup \\{\\lnot\\gamma_{\\mathbf{Q}}\\}: \\text{ konsisten, tak konsisten-}\\omega",
+      "summary": "Latihan naskah: tunjukkan bahwa $\\mathbf{Q} \\cup \\{\\lnot \\gamma_{\\mathbf{Q}}\\}$ konsisten tetapi tak konsisten-$\\omega$. Petunjuk: bila tak konsisten, maka $\\mathbf{Q} \\vdash \\gamma_{\\mathbf{Q}}$, bertentangan dengan lema pertama (ingat $\\mathbf{Q}$ konsisten karena benar di $\\mathfrak{N}$). Untuk ketakkonsistenan-$\\omega$, ulangi bukti lema kedua dengan $\\psi(x) := \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{Q}} \\urcorner)$.",
+      "connectionNote": "Buku Pasal versi Bayu tak pernah bisa dipergoki bertentangan, tetapi di setiap pintu ia berbohong sedikit."
+    },
+    {
+      "id": "inp-ex-pa",
+      "kind": "Contoh",
+      "label": "Aritmetika Peano Taklengkap (pengayaan)",
+      "formula": "\\mathfrak{N} \\vDash \\mathbf{PA} \\;\\Rightarrow\\; \\mathbf{PA} \\text{ konsisten-}\\omega \\;\\Rightarrow\\; \\mathbf{PA} \\nvdash \\gamma_{\\mathbf{PA}},\\ \\mathbf{PA} \\nvdash \\lnot\\gamma_{\\mathbf{PA}}",
+      "summary": "$\\mathbf{PA}$ teraksiomakan dan memuat $\\mathbf{Q}$. Ia juga konsisten-$\\omega$, karena semua aksiomanya benar di model standar $\\mathfrak{N}$: bila $\\mathbf{PA} \\vdash \\lnot \\psi(\\overline{n})$ untuk setiap $n$, maka $\\mathfrak{N} \\vDash \\lnot \\psi(\\overline{n})$ untuk setiap $n$, sehingga $\\mathfrak{N} \\nvDash \\exists x\\, \\psi(x)$, dan kalimat salah tak diturunkan teori yang benar. Maka $\\gamma_{\\mathbf{PA}}$ tak diturunkan dan tak disangkal $\\mathbf{PA}$. Penalaran lewat $\\mathfrak{N}$ ini pengayaan; naskah tidak membahasnya di bagian ini.",
+      "connectionNote": "Buku Pasal yang setiap pasalnya benar tentang bilangan tak akan pernah berbohong di pintu mana pun."
+    },
+    {
+      "id": "inp-true",
+      "kind": "Penjelasan",
+      "label": "Benar, Tetapi Tak Terturunkan (pengayaan)",
+      "formula": "\\mathbf{T} \\text{ konsisten} \\;\\Rightarrow\\; \\mathfrak{N} \\vDash \\gamma_{\\mathbf{T}}",
+      "summary": "Bila $\\mathbf{T}$ konsisten, $\\gamma_{\\mathbf{T}}$ benar di $\\mathfrak{N}$: lema pertama memberi $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$, jadi tak ada bilangan yang menjadi sandi derivasinya, sehingga $\\mathfrak{N} \\vDash \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$; karena $\\mathfrak{N} \\vDash \\mathbf{Q}$, kesetaraan titik tetap berlaku di $\\mathfrak{N}$, maka $\\mathfrak{N} \\vDash \\gamma_{\\mathbf{T}}$. Catatan ini pengayaan, dan ia memakai fakta bahwa $\\varphi_{\\mathrm{Prf}}$ benar di $\\mathfrak{N}$ tepat pada pasangan yang memenuhi $\\mathrm{Prf}_{\\mathbf{T}}$.",
+      "connectionNote": "Surat Sekar memang tak pernah dicap SAH. Jadi isi surat itu benar."
+    },
+    {
+      "id": "inp-trap-patch",
+      "kind": "Penjelasan",
+      "label": "Menambal dengan γ sebagai Aksioma",
+      "formula": "\\mathbf{T}' = \\mathbf{T} \\cup \\{\\gamma_{\\mathbf{T}}\\} \\;\\Rightarrow\\; \\mathbf{T}' \\nvdash \\gamma_{\\mathbf{T}'}",
+      "summary": "Teori $\\mathbf{T}' = \\mathbf{T} \\cup \\{\\gamma_{\\mathbf{T}}\\}$ jelas menurunkan $\\gamma_{\\mathbf{T}}$. Tetapi $\\mathbf{T}'$ juga teraksiomakan dan memperluas $\\mathbf{Q}$; bila ia konsisten-$\\omega$, teorema yang sama memberinya kalimat Gödel baru, $\\gamma_{\\mathbf{T}'}$, yang tak diturunkan dan tak disangkalnya. Menambal satu lubang selalu membuka lubang baru.",
+      "connectionNote": "Begitu surat Sekar dimasukkan sebagai pasal baru, Buku Pasal mendapat nomor baru, dan resep yang sama menghasilkan surat baru yang menolak cap buku yang baru itu."
+    },
+    {
+      "id": "inp-compare-36",
+      "kind": "Penjelasan",
+      "label": "Dua Jalan ke Teorema yang Sama",
+      "summary": "Bab Teori dan Komputabilitas sudah membuktikan bahwa tak ada perluasan $\\mathbf{Q}$ yang lengkap, konsisten, dan teraksiomakan, lewat ketakterputusan, tanpa menunjuk kalimatnya. Bagian ini mengikuti jalan Gödel sendiri: kalimat yang tak terputuskan oleh $\\mathbf{T}$ ditunjuk dengan jelas, yaitu $\\gamma_{\\mathbf{T}}$. Harganya: syarat konsisten-$\\omega$ yang lebih kuat daripada konsisten. Bagian berikutnya, teorema Rosser, menghapus harga itu.",
+      "connectionNote": "Iis di laboratorium baja hanya tahu bahwa laci tunggu tak pernah kosong; Sekar di Lawang Sewu bisa menunjuk surat mana yang ada di laci itu."
+    },
+    {
+      "id": "inp-toward-rosser",
+      "kind": "Penjelasan",
+      "label": "Mengapa Gödel Butuh Konsisten-ω",
+      "summary": "Lema pertama hanya memakai konsistensi. Lema kedua membutuhkan lebih: dari $\\mathbf{T} \\vdash \\lnot \\gamma_{\\mathbf{T}}$ yang kita dapat hanyalah $\\mathbf{T} \\vdash \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, klaim keberadaan tanpa saksi nyata. Klaim itu tak bertentangan dengan apa pun yang bisa diturunkan dalam langkah hingga, kecuali kita menuntut kejujuran per bilangan. Rosser kelak mengganti $\\mathrm{Prov}_{\\mathbf{T}}$ dengan predikat yang membandingkan panjang bukti dan sangkalan.",
+      "connectionNote": "Pak Harjo menutup sore itu: “Minggu depan kita pakai cap yang lebih licik: cap yang bertanya, adakah penolakan yang datang lebih dulu?”"
+    }
+  ],
+  "landing": {
+    "eyebrow": "Ketaklengkapan · Bab 37 · Topik 3",
+    "headline": "Surat Tanpa Cap di Gedung Seribu Pintu",
+    "subheadline": "Lawang Sewu di Semarang dijuluki gedung seribu pintu. Di masa yang tak jauh dari sekarang, bekas kantor pusat perusahaan kereta api itu menampung Balai Arsip Bernomor, tempat robot juru arsip bernama Si Tok memberi nomor pada setiap surat dan memeriksa setiap lembar pengesahan menurut Buku Pasal. Sekar, mahasiswi kearsipan yang magang di sana, menulis surat yang berkata tentang dirinya sendiri: surat ini tak pernah disahkan. Pak Harjo, pensiunan juru tulis kereta, dan Bayu, sepupu Sekar dari kampung nelayan Tambak Lorok, mencoba mengecapnya, menolaknya, dan menambal Buku Pasal. Sekarang kamu bisa menyusun formula keterbuktian dari relasi bukti yang terhitung, menerapkan lema titik tetap untuk mendapat kalimat Gödel yang berkata “aku tidak terturunkan”, membuktikan bahwa teori yang konsisten tak menurunkannya, menjelaskan arti konsisten-ω dan mengapa ia lebih kuat daripada konsisten, membuktikan bahwa teori yang konsisten-ω juga tak menyangkalnya, lalu merangkai keduanya menjadi teorema ketaklengkapan pertama Gödel.",
+    "heroImage": "/images/teorema-ketaklengkapan-pertama/hero.webp",
+    "takeaways": [
+      {
+        "title": "Relasi bukti bisa diperiksa mesin",
+        "detail": "Bila $\\mathbf{T}$ teraksiomakan, $\\mathrm{Prf}_{\\mathbf{T}}(x, y)$, “$x$ sandi derivasi bagi formula bersandi $y$”, terputuskan, maka terwakili oleh formula $\\varphi_{\\mathrm{Prf}}(x, y)$."
+      },
+      {
+        "title": "Keterbuktian adalah klaim keberadaan",
+        "detail": "$\\mathrm{Prov}_{\\mathbf{T}}(y) :\\equiv \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)$. Gödel menyebutnya $\\mathrm{Bew}$, satu-satunya relasi dalam daftarnya yang tak bisa dijamin rekursif."
+      },
+      {
+        "title": "Kalimat yang menolak capnya sendiri",
+        "detail": "Lema titik tetap memberi $\\gamma_{\\mathbf{T}}$ dengan $\\mathbf{Q} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$: “aku tidak terturunkan di $\\mathbf{T}$”."
+      },
+      {
+        "title": "Konsisten cukup untuk separuh pertama",
+        "detail": "Bila $\\mathbf{T}$ konsisten, $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$: derivasi nyata bernomor $m$ akan terwakili, dan $\\mathbf{T}$ akan menurunkan $\\lnot \\gamma_{\\mathbf{T}}$ juga."
+      },
+      {
+        "title": "Separuh kedua butuh kejujuran per bilangan",
+        "detail": "Konsisten-$\\omega$: bila $\\mathbf{T}$ menyangkal $\\psi(\\overline{n})$ untuk setiap $n$, ia tak boleh menurunkan $\\exists x\\, \\psi(x)$. Dengan syarat ini, $\\mathbf{T} \\nvdash \\lnot \\gamma_{\\mathbf{T}}$."
+      },
+      {
+        "title": "Teorema ketaklengkapan pertama",
+        "detail": "Setiap $\\mathbf{T} \\supseteq \\mathbf{Q}$ yang teraksiomakan dan konsisten-$\\omega$ taklengkap, dan saksinya ditunjuk dengan jelas: $\\gamma_{\\mathbf{T}}$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Daftar Empat Puluh Enam, Wina 1930",
+      "body": "Pada 17 November 1930, redaksi jurnal Monatshefte für Mathematik und Physik di Wina menerima naskah seorang matematikawan berusia dua puluh empat tahun, Kurt Gödel. Di tengah naskah itu ada daftar panjang: empat puluh lima fungsi dan relasi, masing-masing didefinisikan dari yang sebelumnya, dan semuanya rekursif dalam arti yang dipakai Gödel. Yang keempat puluh lima ditulis x B y: x adalah bukti bagi formula y. Lalu datang yang keempat puluh enam, Bew(x), “x dapat dibuktikan”, yang didefinisikan hanya dengan menambahkan “ada y sehingga y B x”. Gödel mencatat dengan tenang bahwa inilah satu-satunya dalam daftar yang tak bisa dinyatakan rekursif.\nMakalah itu terbit tahun 1931. Bagian ini menelusuri jalan Gödel sendiri dari relasi ke-45 sampai teorema ketaklengkapan pertama. Tanggal penerimaan naskah adalah pengayaan; naskah Open Logic menyebut daftar 45 relasi dan relasi ke-46, Bew, beserta catatan Gödel itu."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: kalimat Gödel ↔ apa yang ia katakan tentang dirinya",
+      "initialTex": "\\mathbf{Q} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)",
+      "swappedTex": "\\gamma_{\\mathbf{T}} \\;\\approx\\; \\text{“tak ada bilangan yang menyandikan derivasiku di } \\mathbf{T}\\text{”}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Lawang Sewu",
+        "title": "Gedung yang Pintunya Tak Terhitung",
+        "analogy": "Di bundaran Tugu Muda, Semarang, berdiri sebuah gedung putih berlantai dua dengan dua menara kembar di mukanya. Orang menyebutnya Lawang Sewu, seribu pintu. Jumlah pintunya sebenarnya tak sampai seribu; “sewu” adalah cara orang Jawa berkata “banyak sekali”. Tetapi pada malam hari, ketika lampu lorong menyala dan lengkung-lengkung jendela berulang sampai jauh, pintunya memang terasa tak habis-habis. Di masa yang tak jauh dari sekarang, gedung itu menampung Balai Arsip Bernomor. Di sanalah Sekar Pramesti, mahasiswi kearsipan, magang di bawah Pak Harjono, pensiunan juru tulis kereta, ditemani robot juru arsip dari kayu jati, kuningan, dan anyaman rotan yang dipanggil Si Tok.",
+        "explanation": "Ini bagian ketiga bab Ketaklengkapan dan Keterbuktian. Bagian sebelumnya membuktikan lema titik tetap: untuk setiap sifat $\\psi(x)$ ada kalimat yang, di dalam $\\mathbf{Q}$, setara dengan “$\\psi$ berlaku pada nomorku”.\nBagian ini memakai lema itu untuk membuktikan teorema ketaklengkapan pertama dengan cara Gödel sendiri: menyusun kalimat yang berkata “aku tidak terturunkan”, lalu menunjukkan bahwa teori yang cukup jujur tak bisa menurunkannya maupun menyangkalnya.\nAlurnya:\n1. menyiapkan relasi bukti $\\mathrm{Prf}_{\\mathbf{T}}$ dan formula keterbuktian $\\mathrm{Prov}_{\\mathbf{T}}$;\n2. membangun kalimat Gödel $\\gamma_{\\mathbf{T}}$;\n3. lema pertama: konsisten, maka $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$;\n4. definisi konsisten-$\\omega$;\n5. lema kedua: konsisten-$\\omega$, maka $\\mathbf{T} \\nvdash \\lnot \\gamma_{\\mathbf{T}}$;\n6. teorema, contoh, jebakan, dan jalan menuju teorema Rosser.",
+        "formula": "\\mathbf{T} \\supseteq \\mathbf{Q} \\text{ teraksiomakan, konsisten-}\\omega \\;\\Rightarrow\\; \\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}} \\text{ dan } \\mathbf{T} \\nvdash \\lnot\\gamma_{\\mathbf{T}}",
+        "formulaCaption": "Inti bagian ini: sebuah kalimat yang ditunjuk dengan jelas, tak diturunkan dan tak disangkal.",
+        "image": "/images/teorema-ketaklengkapan-pertama/hero.webp",
+        "imageCaption": "Malam di Lawang Sewu, Semarang: lorong panjang berlengkung putih dengan pintu-pintu kayu tinggi yang berulang sampai menghilang di kejauhan, seorang mahasiswi berkerudung membawa map arsip, seorang lelaki tua berkemeja batik membawa senter, dan robot juru arsip dari kayu jati, kuningan, dan rotan berjalan di antara mereka dengan tangan berbentuk cap."
+      },
+      {
+        "id": "sec-goal",
+        "badge": "Pembuka · Jalan Gödel",
+        "title": "Menunjuk Surat yang Tertinggal",
+        "analogy": "Sekar baru saja datang dari seminar di kampusnya. Di sana ia mendengar bahwa tak ada Buku Pasal tentang bilangan yang lengkap, konsisten, dan bisa diperiksa mesin sekaligus. “Tapi buktinya tidak menunjuk kalimatnya, Pak,” katanya kepada Pak Harjo. “Cuma bilang laci tunggunya pasti tidak kosong. Saya mau tahu surat mana yang ada di laci itu.” Pak Harjo tertawa. “Itu persis yang dilakukan Gödel. Ia tidak cuma bilang ada. Ia menulis suratnya.”",
+        "explanation": "Bab Teori dan Komputabilitas sudah membuktikan bahwa tak ada perluasan $\\mathbf{Q}$ yang lengkap, konsisten, dan teraksiomakan. Bukti itu memakai ketakterputusan: teori lengkap yang teraksiomakan terputuskan, padahal perluasan konsisten $\\mathbf{Q}$ takterputuskan. Bukti itu tidak menunjuk kalimat mana yang tak diturunkan dan tak disangkal.\nBagian ini menempuh jalan lain, jalan Gödel tahun 1931:\n1. kalimatnya ditunjuk dengan jelas, yaitu $\\gamma_{\\mathbf{T}}$;\n2. buktinya memakai rujukan diri lewat lema titik tetap, bukan ketakterputusan;\n3. harganya syarat yang sedikit lebih kuat: konsisten-$\\omega$, bukan sekadar konsisten.\nDua jalan itu bertemu di kesimpulan yang sama, dan bagian berikutnya (teorema Rosser) menghapus harga di butir 3.",
+        "formula": "\\text{bab sebelumnya: } \\exists \\varphi\\,(\\mathbf{T} \\nvdash \\varphi \\land \\mathbf{T} \\nvdash \\lnot\\varphi) \\qquad \\text{bagian ini: } \\varphi := \\gamma_{\\mathbf{T}}",
+        "formulaCaption": "Dari “ada kalimat yang tertinggal” ke “inilah kalimatnya”."
+      },
+      {
+        "id": "sec-recall-t",
+        "badge": "Ingatan · Teori T",
+        "title": "Delapan Pasal yang Tak Pernah Dicoret",
+        "analogy": "Di dinding lobi Balai Arsip tergantung bingkai kayu berisi delapan pasal hitung: nol bukan penerus bilangan mana pun, penerus yang sama berarti bilangan yang sama, dan seterusnya. Buku Pasal di meja Si Tok memuat kedelapan pasal itu di halaman pertama. Pasal-pasal lain boleh ditambah di halaman sesudahnya, tetapi daftar pasalnya harus bisa dibaca Si Tok: untuk kalimat apa pun, robot itu harus bisa memutuskan apakah kalimat itu sebuah pasal.",
+        "explanation": "Sepanjang bagian ini, $\\mathbf{T}$ adalah teori dengan tiga sifat:\n1. bahasanya memperluas bahasa aritmetika $\\mathcal{L}_A$;\n2. $\\mathbf{T}$ memuat aksioma-aksioma $\\mathbf{Q}$, sehingga setiap kalimat yang diturunkan $\\mathbf{Q}$ juga diturunkan $\\mathbf{T}$;\n3. $\\mathbf{T}$ teraksiomakan: punya himpunan aksioma yang terhitung.\nDari bab Keterwakilan dalam Q kita tahu bahwa setiap fungsi dan relasi terhitung terwakili di $\\mathbf{Q}$. Karena $\\mathbf{T}$ memuat $\\mathbf{Q}$, semuanya juga terwakili di $\\mathbf{T}$, dengan formula yang sama.",
+        "formula": "\\mathcal{L}_A \\subseteq \\mathcal{L}(\\mathbf{T}), \\qquad \\mathbf{Q} \\subseteq \\mathbf{T}, \\qquad \\mathbf{T} \\text{ teraksiomakan}",
+        "formulaCaption": "Tiga syarat yang berlaku untuk T di seluruh bagian ini."
+      },
+      {
+        "id": "sec-recall-gn",
+        "badge": "Ingatan · Bilangan Gödel",
+        "title": "Si Tok Hanya Membaca Nomor",
+        "analogy": "Si Tok tak bisa membaca huruf. Setiap surat yang masuk diubahnya menjadi satu bilangan induk menurut tabel sandi yang tergantung di dadanya, dan setiap lembar kerja, yaitu barisan kalimat yang menurunkan sebuah kesimpulan, juga diberi satu nomor. Ketika Sekar menulis nomor itu di dalam surat lain, ia menuliskannya dengan cara Buku Pasal: nol, lalu penerus, penerus, penerus, sebanyak nomor itu.",
+        "explanation": "Dari bab Aritmetisasi Sintaks: setiap formula $\\varphi$ punya bilangan Gödel $\\ulcorner \\varphi \\urcorner$, dan setiap derivasi juga punya bilangan Gödel.\nBila bilangan itu muncul di dalam formula, yang dimaksud adalah numeralnya, term $\\overline{\\ulcorner \\varphi \\urcorner}$ yang berbentuk $0$ diikuti penerus sebanyak bilangan itu. Untuk ringkas, di dalam formula kita tulis saja $\\ulcorner \\varphi \\urcorner$.\nJadi ada tiga benda yang berbeda:\n1. formula $\\varphi$, untaian simbol;\n2. bilangan Gödel $\\ulcorner \\varphi \\urcorner$, sebuah bilangan asli;\n3. numeralnya, sebuah term di dalam bahasa $\\mathbf{Q}$.\nButir 3 adalah nama formula di dalam bahasa aritmetika, dan itulah yang memungkinkan formula membicarakan formula.",
+        "formula": "\\varphi \\;\\mapsto\\; \\ulcorner \\varphi \\urcorner \\in \\mathbb{N} \\;\\mapsto\\; \\overline{\\ulcorner \\varphi \\urcorner} = 0'''\\cdots'",
+        "formulaCaption": "Formula, bilangannya, dan nama bilangan itu di dalam bahasa aritmetika."
+      },
+      {
+        "id": "sec-prf",
+        "badge": "Definisi · Relasi Bukti",
+        "title": "Lembar Kerja Nomor x Mengesahkan Surat Nomor y",
+        "analogy": "Sore itu Pak Harjo menyodorkan dua nomor kepada Si Tok: nomor sebuah lembar kerja dan nomor sebuah surat. Robot itu menguraikan nomor lembar kerja menjadi barisan kalimat, memeriksa baris pertama (pasal? ya), baris kedua (pasal logika? ya), baris ketiga (hasil aturan dari dua baris sebelumnya? ya), dan seterusnya sampai baris terakhir. Lalu ia membandingkan baris terakhir dengan nomor surat. Tangannya turun: SAH. “Lihat,” kata Pak Harjo. “Ia tak perlu cerdas. Ia cuma perlu teliti.”",
+        "explanation": "Relasi bukti $\\mathbf{T}$ didefinisikan pada bilangan:\n$\\mathrm{Prf}_{\\mathbf{T}}(x, y)$ berlaku tepat bila $x$ adalah bilangan Gödel sebuah derivasi di $\\mathbf{T}$ yang kesimpulannya formula berbilangan Gödel $y$.\nDengan sandi yang wajar untuk formula dan derivasi, relasi ini terhitung, bahkan terputuskan: diberi $x$ dan $y$, kita\n1. mengurai $x$ menjadi barisan formula (bila $x$ bukan sandi barisan, jawabannya tidak);\n2. memeriksa bahwa setiap formula adalah aksioma $\\mathbf{T}$, aksioma logika, atau hasil aturan dari formula sebelumnya; di sini dipakai bahwa himpunan aksioma $\\mathbf{T}$ terhitung;\n3. memeriksa bahwa formula terakhir bersandi $y$.\nSetiap langkah berakhir dalam waktu hingga. Bab Aritmetisasi Sintaks sudah mengerjakan rinciannya untuk beberapa sistem derivasi.",
+        "formula": "\\mathrm{Prf}_{\\mathbf{T}}(x, y) \\iff x \\text{ sandi derivasi di } \\mathbf{T} \\text{ dengan kesimpulan bersandi } y",
+        "formulaCaption": "Relasi pada bilangan asli yang bisa diperiksa mesin.",
+        "image": "/images/teorema-ketaklengkapan-pertama/section-cap.webp",
+        "imageCaption": "Meja kerja di bawah jendela lengkung Lawang Sewu: robot juru arsip dari kayu jati dan kuningan menurunkan tangan bercap ke selembar kertas panjang yang berisi deretan baris, di sampingnya tumpukan map bertali dan mesin pres karcis kereta tua dari besi tuang, cahaya sore keemasan masuk lewat kaca."
+      },
+      {
+        "id": "sec-godel-list",
+        "badge": "Sejarah · Daftar Gödel",
+        "title": "Empat Puluh Lima Cap yang Bisa Dicetak",
+        "analogy": "Pak Harjo membuka laci mejanya dan mengeluarkan sekotak karcis kereta model lama: kertas karton tebal seukuran ibu jari, bernomor urut, yang dulu dilubangi tanggalnya oleh mesin pres di loket. “Waktu saya muda, setiap karcis harus bisa diperiksa kondektur tanpa bertanya ke kantor pusat. Gödel juga begitu. Ia membuat daftar empat puluh lima pemeriksaan, masing-masing bisa dikerjakan dengan pensil dan sabar, dan yang terakhir adalah pemeriksaan bukti.”",
+        "explanation": "Untuk teori khusus yang dipikirkan Gödel (sistem yang diturunkan dari Principia Mathematica), Gödel menunjukkan bahwa relasi bukti bahkan rekursif primitif. Ia memakai daftar 45 fungsi dan relasi dalam makalahnya, masing-masing didefinisikan dari yang sebelumnya. Relasi ke-45, ditulis $x\\,B\\,y$, tak lain adalah $\\mathrm{Prf}_{\\mathbf{T}}(x, y)$ untuk pilihan $\\mathbf{T}$ itu.\nSatu catatan bahasa: di makalah Gödel, kata “rekursif” berarti apa yang sekarang kita sebut rekursif primitif. Istilah “rekursif” dalam arti luas (terhitung) baru mapan beberapa tahun kemudian.",
+        "formula": "\\underbrace{1, 2, \\dots, 44}_{\\text{bahan}},\\; \\underbrace{x\\,B\\,y}_{\\text{ke-45} \\,=\\, \\mathrm{Prf}_{\\mathbf{T}}(x,y)}",
+        "formulaCaption": "Relasi ke-45 Gödel adalah relasi bukti."
+      },
+      {
+        "id": "sec-represent",
+        "badge": "Ingatan · Keterwakilan",
+        "title": "Cap Bermuka Dua",
+        "analogy": "Cap di tangan Si Tok punya dua muka. Satu muka bertuliskan SAH, muka lain BUKAN. Untuk setiap pasangan nomor yang disodorkan, robot itu selalu menurunkan salah satu muka, tak pernah keduanya, tak pernah ragu. Pak Harjo lalu menunjukkan halaman belakang Buku Pasal: “Semua yang dikerjakan Si Tok bisa ditulis sebagai kalimat di sini. Jadi Buku Pasal sendiri bisa menurunkan SAH atau BUKAN untuk setiap pasangan, tanpa bertanya ke robotnya.”",
+        "explanation": "Karena $\\mathrm{Prf}_{\\mathbf{T}}$ terhitung, ia terwakili di $\\mathbf{Q}$ oleh sebuah formula. Kita tulis formula itu $\\varphi_{\\mathrm{Prf}}(x, y)$, sesuai kebiasaan menulis formula pewakil $\\varphi_R$ untuk relasi $R$. Artinya, untuk semua bilangan $m$ dan $n$:\n1. bila $\\mathrm{Prf}_{\\mathbf{T}}(m, n)$ berlaku, maka $\\mathbf{Q} \\vdash \\varphi_{\\mathrm{Prf}}(\\overline{m}, \\overline{n})$;\n2. bila $\\mathrm{Prf}_{\\mathbf{T}}(m, n)$ tidak berlaku, maka $\\mathbf{Q} \\vdash \\lnot \\varphi_{\\mathrm{Prf}}(\\overline{m}, \\overline{n})$.\nKarena $\\mathbf{T}$ memuat $\\mathbf{Q}$, kedua butir itu juga berlaku dengan $\\mathbf{T}$ di tempat $\\mathbf{Q}$. Perhatikan: keterwakilan berbicara tentang numeral tertentu $\\overline{m}$ satu per satu, bukan tentang “semua $x$” sekaligus. Perbedaan ini akan menjadi pokok persoalan di lema kedua.",
+        "formula": "\\mathrm{Prf}_{\\mathbf{T}}(m,n) \\Rightarrow \\mathbf{Q} \\vdash \\varphi_{\\mathrm{Prf}}(\\overline{m},\\overline{n}), \\qquad \\lnot\\mathrm{Prf}_{\\mathbf{T}}(m,n) \\Rightarrow \\mathbf{Q} \\vdash \\lnot\\varphi_{\\mathrm{Prf}}(\\overline{m},\\overline{n})",
+        "formulaCaption": "Dua arah keterwakilan, satu untuk setiap muka cap."
+      },
+      {
+        "id": "sec-prov",
+        "badge": "Definisi · Keterbuktian",
+        "title": "Ada Pintu yang Menyimpan Pengesahannya",
+        "analogy": "Bayu, sepupu Sekar dari kampung nelayan Tambak Lorok, datang membawa bandeng presto untuk makan siang. Ia mendengarkan penjelasan Pak Harjo dengan alis berkerut. “Jadi kalau saya tanya, surat nomor sekian sudah disahkan belum, Si Tok jawab bagaimana?” Pak Harjo menunjuk lorong. “Ia harus bilang: di balik salah satu pintu ada lembar kerja yang mengesahkannya. Itu bukan pemeriksaan satu lembar lagi. Itu janji tentang seluruh gedung.”",
+        "explanation": "Dari formula pewakil relasi bukti kita bentuk formula keterbuktian:\n$\\mathrm{Prov}_{\\mathbf{T}}(y) :\\equiv \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)$,\nyang dibaca “ada derivasi di $\\mathbf{T}$ bagi formula bernomor $y$”, atau singkatnya “formula bernomor $y$ terturunkan di $\\mathbf{T}$”.\nDalam daftar Gödel, formula ini menggambarkan relasi ke-46, $\\mathrm{Bew}(y)$, dari kata Jerman beweisbar, dapat dibuktikan.\nBedakan dua tingkat:\n1. $\\varphi_{\\mathrm{Prf}}(\\overline{m}, \\overline{n})$ berbicara tentang satu lembar kerja tertentu, dan $\\mathbf{Q}$ selalu memutuskannya;\n2. $\\mathrm{Prov}_{\\mathbf{T}}(\\overline{n})$ berbicara tentang keberadaan lembar kerja, dengan kuantor $\\exists x$ yang tak berbatas.",
+        "formula": "\\mathrm{Prov}_{\\mathbf{T}}(y) \\;:\\equiv\\; \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)",
+        "formulaCaption": "Predikat keterbuktian: relasi ke-46 Gödel, Bew."
+      },
+      {
+        "id": "sec-bew",
+        "badge": "Sejarah · Relasi ke-46",
+        "title": "Satu-satunya Cap yang Tak Bisa Dijanjikan",
+        "analogy": "“Kenapa tidak suruh Si Tok memeriksa semua pintu saja?” tanya Bayu. Sekar menggeleng. “Kalau lembar kerjanya ada, Si Tok memang akan menemukannya suatu hari. Tapi kalau tidak ada, ia akan berjalan terus di lorong itu, pintu demi pintu, dan tak pernah bisa pulang membawa jawaban ‘tidak ada’.” Bayu mengangguk pelan. “Kayak bapak nyari kapal yang hilang. Kalau ketemu, pulang. Kalau tidak, ya terus.”",
+        "explanation": "Gödel mencatat bahwa $\\mathrm{Bew}$ adalah satu-satunya relasi dalam daftarnya yang tak bisa dinyatakan rekursif. Kemungkinan besar maksudnya begini:\n1. dari definisinya tidak tampak bahwa ia terhitung, karena $\\exists x$ di depannya tak berbatas; mencari $x$ satu per satu hanya berhenti bila $x$ itu ada;\n2. perkembangan sesudahnya menunjukkan bahwa ia memang tidak terhitung: perluasan konsisten $\\mathbf{Q}$ takterputuskan, jadi untuk $\\mathbf{T}$ yang konsisten, “$y$ terturunkan di $\\mathbf{T}$” bukan relasi terhitung.\nButir 2 menghubungkan bagian ini dengan bab Teori dan Komputabilitas. Yang kita miliki hanyalah separuh: bila formula bernomor $n$ terturunkan, pencarian akan menemukannya. Himpunan teorema $\\mathbf{T}$ tercacah terhitung, tetapi tidak terputuskan.",
+        "formula": "\\mathrm{Prf}_{\\mathbf{T}} \\text{ terputuskan}, \\qquad \\{\\,n \\mid \\exists m\\, \\mathrm{Prf}_{\\mathbf{T}}(m, n)\\,\\} \\text{ tercacah terhitung, tak terputuskan}",
+        "formulaCaption": "Satu kuantor tak berbatas memisahkan relasi ke-45 dari relasi ke-46."
+      },
+      {
+        "id": "sec-fixed",
+        "badge": "Konstruksi · Titik Tetap",
+        "title": "Resep Surat yang Menyebut Nomornya Sendiri",
+        "analogy": "Malam itu Sekar menulis. Ia memakai resep yang dipelajarinya minggu lalu: kutip sebuah kalimat, lalu tempelkan kutipan itu di depan kalimat itu sendiri. Hasilnya surat yang di dalamnya tertulis sebuah nomor, dan ketika Si Tok menghitung nomor induk surat itu, keluar angka yang sama persis. Isi surat itu pendek: “Surat bernomor ini tak pernah disahkan oleh Buku Pasal.” Si Tok memeriksa dua kali. Nomornya cocok.",
+        "explanation": "Terapkan lema titik tetap pada formula $\\lnot \\mathrm{Prov}_{\\mathbf{T}}(y)$, yang punya satu variabel bebas $y$. Lema itu memberi sebuah kalimat, kita sebut $\\gamma_{\\mathbf{T}}$, sehingga\n$\\mathbf{Q} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$.\nKarena $\\mathbf{T}$ memperluas $\\mathbf{Q}$, $\\mathbf{T}$ juga menurunkan kesetaraan ini. Kalimat $\\gamma_{\\mathbf{T}}$ disebut kalimat Gödel untuk $\\mathbf{T}$.\nLema titik tetap dipakai di sini tepat satu kali, dan hanya membutuhkan $\\mathbf{Q}$. Kesetaraan di atas akan dipakai dua kali: sekali ke kanan (dari $\\mathrm{Prov}$ ke $\\lnot \\gamma$) di lema pertama, sekali ke kiri (dari $\\lnot \\gamma$ ke $\\mathrm{Prov}$) di lema kedua.",
+        "formula": "\\mathbf{Q} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)",
+        "formulaCaption": "Kalimat Gödel: titik tetap dari sifat “tidak terturunkan di T”."
+      },
+      {
+        "id": "sec-reading",
+        "badge": "Penjelasan · Membaca γ",
+        "title": "Surat yang Tidak Berbohong",
+        "analogy": "Bayu membaca surat itu dan tertawa. “Ini kayak orang bilang ‘aku bohong’. Pasti bikin pusing.” Sekar menggeleng. “Bukan. Surat ini tidak bilang dirinya salah. Ia cuma bilang dirinya tak akan dicap SAH. Itu klaim tentang arsip, Mas. Bisa saja benar.” Pak Harjo menambahkan dari kursinya: “Paradoks pembohong itu soal benar dan salah. Gödel menggantinya dengan soal dicap dan tidak dicap. Dari situ paradoksnya berubah jadi teorema.”",
+        "explanation": "Pada intinya $\\gamma_{\\mathbf{T}}$ berkata: “$\\gamma_{\\mathbf{T}}$ tidak terturunkan di $\\mathbf{T}$”.\nTiga hal perlu dijaga ketika membaca kalimat ini:\n1. $\\gamma_{\\mathbf{T}}$ tidak memuat dirinya secara harfiah; tak ada untaian simbol yang memuat dirinya sebagai bagian sejati. Yang ada hanyalah kesetaraan yang diturunkan $\\mathbf{Q}$.\n2. Ini paradoks pembohong (“kalimat ini salah”) dengan “salah” diganti “tak terturunkan”. Kebenaran tak bisa didefinisikan di dalam aritmetika (ini dibuktikan di bagian terakhir bab ini), tetapi keterturunan bisa, lewat $\\mathrm{Prov}_{\\mathbf{T}}$. Itu sebabnya yang muncul bukan kontradiksi, melainkan ketaklengkapan.\n3. “Berkata” di sini berarti: di model standar $\\mathfrak{N}$, $\\gamma_{\\mathbf{T}}$ benar tepat bila $\\gamma_{\\mathbf{T}}$ tidak terturunkan di $\\mathbf{T}$.",
+        "formula": "\\gamma_{\\mathbf{T}} \\;\\approx\\; \\text{“}\\gamma_{\\mathbf{T}} \\text{ tidak terturunkan di } \\mathbf{T}\\text{”}",
+        "formulaCaption": "Paradoks pembohong dengan kebenaran diganti keterturunan.",
+        "image": "/images/teorema-ketaklengkapan-pertama/section-surat.webp",
+        "imageCaption": "Selembar surat terlipat di atas meja kayu jati, di dalam kertasnya tampak bayangan lipatan yang memuat surat yang sama dalam ukuran lebih kecil, lalu lebih kecil lagi, seperti lorong cermin; di sampingnya cap kuningan yang belum diturunkan dan tinta nila yang masih basah."
+      },
+      {
+        "id": "sec-lemma1",
+        "badge": "Lema 1 · Pernyataan",
+        "title": "Cap yang Memakan Dirinya",
+        "analogy": "Keesokan paginya, Bayu iseng menyodorkan surat Sekar ke Si Tok. “Sahkan saja. Apa susahnya?” Pak Harjo mengangkat tangan. “Tunggu. Coba pikir dulu, Bay. Kalau Si Tok menemukan lembar kerja yang mengesahkan surat ini, lembar kerja itu punya nomor. Dan nomor itu bisa dibaca Buku Pasal.” Bayu terdiam. “Jadi Buku Pasal sendiri bakal tahu surat itu sudah disahkan.” “Dan surat itu bilang ia tak pernah disahkan.”",
+        "explanation": "Lema pertama: bila $\\mathbf{T}$ konsisten, teraksiomakan, dan memperluas $\\mathbf{Q}$, maka $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$.\nSyaratnya hanya konsistensi, bukan konsisten-$\\omega$. Gagasan buktinya: derivasi $\\gamma_{\\mathbf{T}}$, bila ada, adalah benda nyata dengan bilangan Gödel nyata $m$. Keterwakilan membuat $\\mathbf{Q}$ mengetahui derivasi itu, sehingga $\\mathbf{Q}$ menurunkan $\\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, dan kesetaraan titik tetap mengubahnya menjadi $\\lnot \\gamma_{\\mathbf{T}}$.",
+        "formula": "\\mathbf{T} \\text{ konsisten, teraksiomakan, } \\mathbf{Q} \\subseteq \\mathbf{T} \\;\\Rightarrow\\; \\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}",
+        "formulaCaption": "Separuh pertama teorema: cukup dengan konsistensi."
+      },
+      {
+        "id": "sec-lemma1-proof",
+        "badge": "Bukti · Lema 1",
+        "title": "Lima Langkah dari Cap ke Kontradiksi",
+        "analogy": "Sekar menulis langkah-langkahnya di papan tulis kecil yang biasanya dipakai untuk jadwal kunjungan museum. Lima baris. Bayu membacanya keras-keras, satu per satu, dan pada baris kelima ia berhenti. “Lho, jadi Buku Pasalnya bilang ya dan tidak sekaligus.” “Persis. Jadi kalau Buku Pasal kita tidak pernah bilang ya dan tidak sekaligus, surat itu tidak akan pernah dicap SAH.”",
+        "explanation": "Andaikan $\\mathbf{T} \\vdash \\gamma_{\\mathbf{T}}$. Maka:\n1. ada derivasi $\\gamma_{\\mathbf{T}}$ di $\\mathbf{T}$; misalkan bilangan Gödelnya $m$, sehingga $\\mathrm{Prf}_{\\mathbf{T}}(m, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ berlaku;\n2. karena $\\varphi_{\\mathrm{Prf}}$ mewakili $\\mathrm{Prf}_{\\mathbf{T}}$, $\\mathbf{Q} \\vdash \\varphi_{\\mathrm{Prf}}(\\overline{m}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$;\n3. dengan generalisasi eksistensial, $\\mathbf{Q} \\vdash \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, yang menurut definisi adalah $\\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$;\n4. dari kesetaraan titik tetap, $\\mathbf{Q} \\vdash \\lnot \\gamma_{\\mathbf{T}}$, dan karena $\\mathbf{T}$ memperluas $\\mathbf{Q}$, $\\mathbf{T} \\vdash \\lnot \\gamma_{\\mathbf{T}}$;\n5. $\\mathbf{T}$ menurunkan $\\gamma_{\\mathbf{T}}$ dan $\\lnot \\gamma_{\\mathbf{T}}$, jadi tak konsisten.\nKontraposisinya: bila $\\mathbf{T}$ konsisten, $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$.",
+        "formula": "\\mathbf{T} \\vdash \\gamma_{\\mathbf{T}} \\Rightarrow \\mathbf{Q} \\vdash \\varphi_{\\mathrm{Prf}}(\\overline{m}, \\ulcorner\\gamma_{\\mathbf{T}}\\urcorner) \\Rightarrow \\mathbf{Q} \\vdash \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner\\gamma_{\\mathbf{T}}\\urcorner) \\Rightarrow \\mathbf{T} \\vdash \\lnot\\gamma_{\\mathbf{T}}",
+        "formulaCaption": "Derivasi nyata menjadi pengetahuan di dalam teori, lalu berbalik melawan kalimatnya."
+      },
+      {
+        "id": "sec-lemma1-why",
+        "badge": "Penjelasan · Arah Pertama",
+        "title": "Saksi yang Bisa Ditunjuk",
+        "analogy": "“Yang bikin buktinya jalan itu nomor lembar kerjanya,” kata Pak Harjo. “Si Tok memegang satu lembar, satu nomor, dan Buku Pasal bisa bilang: lembar nomor ini mengesahkan surat itu. Saksi yang bisa ditunjuk. Tidak ada tebak-tebakan.” Sekar mencatat di bukunya: lema pertama hanya butuh muka SAH dari cap.",
+        "explanation": "Bukti lema pertama memakai keterwakilan hanya ke satu arah: dari “$\\mathrm{Prf}_{\\mathbf{T}}(m, n)$ berlaku” ke “$\\mathbf{Q} \\vdash \\varphi_{\\mathrm{Prf}}(\\overline{m}, \\overline{n})$”. Arah itu berbicara tentang satu bilangan konkret $m$, saksi yang bisa ditunjuk.\nBandingkan dengan arah sebaliknya, yang akan dibutuhkan lema kedua: dari “$\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$” kita tahu bahwa tak ada $m$ yang menjadi sandi derivasi. Keterwakilan memberi kita $\\mathbf{Q} \\vdash \\lnot \\varphi_{\\mathrm{Prf}}(\\overline{m}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ untuk setiap $m$, satu per satu, tetapi bukan $\\mathbf{Q} \\vdash \\forall x\\, \\lnot \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$. Celah antara “untuk setiap numeral” dan “untuk semua $x$” itulah yang membuat Gödel memerlukan syarat tambahan.",
+        "formula": "\\mathbf{Q} \\vdash \\lnot\\varphi_{\\mathrm{Prf}}(\\overline{0}, \\cdot),\\ \\lnot\\varphi_{\\mathrm{Prf}}(\\overline{1}, \\cdot),\\ \\dots \\quad\\not\\Rightarrow\\quad \\mathbf{Q} \\vdash \\forall x\\, \\lnot\\varphi_{\\mathrm{Prf}}(x, \\cdot)",
+        "formulaCaption": "Setiap numeral satu per satu belum sama dengan semua x sekaligus."
+      },
+      {
+        "id": "sec-attempt",
+        "badge": "Penjelasan · Percobaan",
+        "title": "Mencoba Menolak Surat Itu",
+        "analogy": "“Kalau tak bisa disahkan, ya tolak saja,” kata Bayu. Ia mengambil pena dan menulis pasal tambahan di halaman belakang Buku Pasal: “Surat Sekar sudah disahkan.” Sekar mengerutkan dahi. “Itu sama dengan menolak isi surat, Mas.” Pak Harjo menyuruh Si Tok mencari pertentangan di buku yang sudah ditambah itu. Robot itu bekerja sampai lampu lorong menyala. Tak ada pertentangan yang ditemukan.",
+        "explanation": "Bagaimana dengan $\\lnot \\gamma_{\\mathbf{T}}$? Andaikan $\\mathbf{T} \\vdash \\lnot \\gamma_{\\mathbf{T}}$. Dari kesetaraan titik tetap, $\\mathbf{T} \\vdash \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$: $\\mathbf{T}$ mengaku ada derivasi $\\gamma_{\\mathbf{T}}$.\nBila $\\mathbf{T}$ konsisten, lema pertama berkata tak ada derivasi nyata. Jadi pengakuan $\\mathbf{T}$ salah tentang bilangan. Tetapi salah tentang bilangan belum berarti bertentangan dengan dirinya:\n1. $\\mathbf{T}$ menurunkan $\\lnot \\varphi_{\\mathrm{Prf}}(\\overline{n}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ untuk setiap $n$;\n2. $\\mathbf{T}$ menurunkan $\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$;\n3. tak satu pun langkah hingga mempertemukan 1 dan 2 menjadi $\\psi$ dan $\\lnot \\psi$, karena $\\mathbf{T}$ tak pernah menyebut numeral yang menjadi saksi.\nUntuk menutup celah ini, Gödel menuntut sifat yang lebih kuat daripada konsistensi.",
+        "formula": "\\mathbf{T} \\vdash \\lnot\\varphi_{\\mathrm{Prf}}(\\overline{n}, \\ulcorner\\gamma_{\\mathbf{T}}\\urcorner) \\text{ untuk setiap } n \\quad\\text{dan}\\quad \\mathbf{T} \\vdash \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner\\gamma_{\\mathbf{T}}\\urcorner)",
+        "formulaCaption": "Dua hal yang diturunkan sekaligus tanpa pernah bertabrakan dalam langkah hingga."
+      },
+      {
+        "id": "sec-omega",
+        "badge": "Definisi · Konsisten-ω",
+        "title": "Bukan di Pintu Ini, Bukan Pula di Situ",
+        "analogy": "Malam itu Si Tok disuruh membuka pintu satu per satu. Pintu nol: lembar kerja di dalamnya bukan pengesahan surat Sekar, Buku Pasal menurunkan BUKAN. Pintu satu: BUKAN. Pintu dua: BUKAN. Lorong memanjang, lengkung demi lengkung, pantulan demi pantulan, dan di setiap pintu cap yang sama turun. Sementara itu, di halaman belakang, pasal tambahan Bayu masih berbunyi: ada pintu yang menyimpan pengesahannya. “Bukunya tidak bertentangan,” kata Sekar pelan. “Tapi ia tidak jujur di pintu mana pun.”",
+        "explanation": "Teori $\\mathbf{T}$ disebut konsisten-$\\omega$ bila untuk setiap kalimat $\\exists x\\, \\psi(x)$ berlaku: jika $\\mathbf{T}$ menurunkan\n$\\lnot \\psi(\\overline{0})$, $\\lnot \\psi(\\overline{1})$, $\\lnot \\psi(\\overline{2})$, dan seterusnya untuk setiap numeral,\nmaka $\\mathbf{T}$ tidak menurunkan $\\exists x\\, \\psi(x)$.\nHuruf $\\omega$ adalah nama himpunan bilangan asli sebagai bilangan ordinal. Konsisten-$\\omega$ berarti: teori tidak boleh mengaku ada bilangan dengan sifat $\\psi$ sambil menyangkal $\\psi$ untuk setiap bilangan yang bisa ia sebut.\nTeori yang melanggar syarat ini disebut tak konsisten-$\\omega$. Ia belum tentu tak konsisten: pengakuan dan penyangkalannya tak pernah bertemu dalam satu derivasi hingga.",
+        "formula": "\\big(\\mathbf{T} \\vdash \\lnot\\psi(\\overline{n}) \\text{ untuk setiap } n\\big) \\;\\Rightarrow\\; \\mathbf{T} \\nvdash \\exists x\\, \\psi(x)",
+        "formulaCaption": "Konsisten-ω: kejujuran per bilangan.",
+        "image": "/images/teorema-ketaklengkapan-pertama/section-pintu.webp",
+        "imageCaption": "Lorong Lawang Sewu pada malam hari yang memanjang tanpa ujung lewat pantulan, pintu-pintu kayu tinggi yang semuanya terbuka sedikit dan kosong, robot juru arsip berdiri di pintu terdekat dengan tangan cap terangkat, sementara di kejauhan pintu-pintu mengecil menjadi siluet tinta di kabut berserat."
+      },
+      {
+        "id": "sec-omega-cons",
+        "badge": "Proposisi · Konsisten-ω dan Konsisten",
+        "title": "Kejujuran yang Lebih Berat",
+        "analogy": "“Jadi jujur di setiap pintu itu lebih susah daripada sekadar tidak bertentangan?” tanya Bayu. Pak Harjo mengangguk. “Buku yang bertentangan menurunkan apa saja. Ia pasti juga bilang ‘bukan di sini’ untuk setiap pintu, dan sekaligus bilang ‘ada pintunya’. Jadi buku yang jujur di setiap pintu pasti tidak bertentangan. Tapi bukumu, Bay, tidak bertentangan dan tetap tidak jujur.”",
+        "explanation": "Setiap teori yang konsisten-$\\omega$ juga konsisten.\nBukti dengan kontraposisi. Andaikan $\\mathbf{T}$ tak konsisten. Maka $\\mathbf{T} \\vdash \\varphi$ untuk setiap $\\varphi$. Ambil sebarang formula $\\psi(x)$ dengan satu variabel bebas. Maka $\\mathbf{T}$ menurunkan $\\lnot \\psi(\\overline{n})$ untuk setiap $n$, dan juga menurunkan $\\exists x\\, \\psi(x)$. Jadi $\\mathbf{T}$ tak konsisten-$\\omega$.\nKebalikannya tidak berlaku: ada teori yang konsisten tetapi tak konsisten-$\\omega$. Latihan di naskah memberi contohnya, $\\mathbf{Q} \\cup \\{\\lnot \\gamma_{\\mathbf{Q}}\\}$, yang kita bahas sebentar lagi. Jadi konsisten-$\\omega$ benar-benar syarat yang lebih kuat.",
+        "formula": "\\text{konsisten-}\\omega \\;\\Rightarrow\\; \\text{konsisten}, \\qquad \\text{konsisten} \\;\\not\\Rightarrow\\; \\text{konsisten-}\\omega",
+        "formulaCaption": "Konsisten-ω lebih kuat daripada konsisten."
+      },
+      {
+        "id": "sec-lemma2",
+        "badge": "Lema 2 · Pernyataan dan Bukti",
+        "title": "Jala yang Selalu Kosong",
+        "analogy": "Bayu bercerita tentang ayahnya di Tambak Lorok. Suatu subuh, seorang juragan bersikeras bahwa ada ikan kakap di salah satu perahu yang baru merapat. Ayah Bayu memeriksa perahu pertama: kosong. Perahu kedua: kosong. Perahu ketiga, keempat, semuanya kosong, dan setiap kali juragan itu mengangguk, “ya, bukan yang ini.” Tapi ia tak pernah mencabut ucapannya. “Bapak bilang, orang seperti itu tidak bisa dibilang bohong di satu perahu mana pun,” kata Bayu. “Tapi tidak ada yang mau berdagang dengannya.”",
+        "explanation": "Lema kedua: bila $\\mathbf{T}$ konsisten-$\\omega$, teraksiomakan, dan memperluas $\\mathbf{Q}$, maka $\\mathbf{T} \\nvdash \\lnot \\gamma_{\\mathbf{T}}$.\nBukti. Kita tunjukkan: bila $\\mathbf{T} \\vdash \\lnot \\gamma_{\\mathbf{T}}$, maka $\\mathbf{T}$ tak konsisten-$\\omega$. Andaikan $\\mathbf{T} \\vdash \\lnot \\gamma_{\\mathbf{T}}$.\n1. Bila $\\mathbf{T}$ tak konsisten, ia tak konsisten-$\\omega$, selesai.\n2. Bila $\\mathbf{T}$ konsisten, lema pertama memberi $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$. Jadi tak ada derivasi $\\gamma_{\\mathbf{T}}$ di $\\mathbf{T}$: untuk setiap $n$, $\\mathrm{Prf}_{\\mathbf{T}}(n, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ tidak berlaku.\n3. Keterwakilan (arah kedua) memberi $\\mathbf{Q} \\vdash \\lnot \\varphi_{\\mathrm{Prf}}(\\overline{n}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ untuk setiap $n$, dan $\\mathbf{T}$ juga menurunkannya.\n4. Dari kesetaraan titik tetap, $\\lnot \\gamma_{\\mathbf{T}}$ setara dengan $\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, jadi $\\mathbf{T}$ menurunkan kalimat itu.\n5. Dengan $\\psi(x) := \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, butir 3 dan 4 berarti $\\mathbf{T}$ tak konsisten-$\\omega$.",
+        "formula": "\\mathbf{T} \\text{ konsisten-}\\omega,\\ \\text{teraksiomakan},\\ \\mathbf{Q} \\subseteq \\mathbf{T} \\;\\Rightarrow\\; \\mathbf{T} \\nvdash \\lnot\\gamma_{\\mathbf{T}}",
+        "formulaCaption": "Separuh kedua teorema: butuh kejujuran per bilangan."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Ketaklengkapan Pertama",
+        "title": "Laci Tunggu yang Tak Pernah Kosong",
+        "analogy": "Sekar mengembalikan surat itu ke laci tunggu, laci kayu jati panjang di ujung ruang arsip, tempat surat-surat yang belum diputuskan menunggu giliran. “Kalau Buku Pasal kita jujur di setiap pintu,” katanya, “surat ini tak akan pernah dicap SAH dan tak akan pernah dicap DITOLAK. Selamanya di sini.” Pak Harjo menepuk laci itu. “Dan kita tahu persis surat mana yang tinggal. Bukan cuma tahu lacinya tidak kosong.”",
+        "explanation": "Teorema ketaklengkapan pertama (Gödel). Bila $\\mathbf{T}$ konsisten-$\\omega$, teraksiomakan, dan memperluas $\\mathbf{Q}$, maka $\\mathbf{T}$ tidak lengkap.\nBukti:\n1. $\\mathbf{T}$ konsisten-$\\omega$, jadi konsisten; oleh lema pertama, $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$;\n2. oleh lema kedua, $\\mathbf{T} \\nvdash \\lnot \\gamma_{\\mathbf{T}}$;\n3. jadi $\\mathbf{T}$ tidak menurunkan $\\gamma_{\\mathbf{T}}$ maupun $\\lnot \\gamma_{\\mathbf{T}}$, artinya $\\mathbf{T}$ tidak lengkap.\nIngat arti “lengkap” di sini: untuk setiap kalimat $\\varphi$, $\\mathbf{T} \\vdash \\varphi$ atau $\\mathbf{T} \\vdash \\lnot \\varphi$. Ini sifat sebuah teori, berbeda dari teorema kelengkapan Gödel tentang sistem derivasi.",
+        "formula": "\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}} \\quad\\text{dan}\\quad \\mathbf{T} \\nvdash \\lnot\\gamma_{\\mathbf{T}}",
+        "formulaCaption": "Kalimat Gödel tak terputuskan oleh T."
+      },
+      {
+        "id": "sec-ex-pa",
+        "badge": "Contoh · Aritmetika Peano (pengayaan)",
+        "title": "Buku yang Setiap Pasalnya Benar",
+        "analogy": "“Buku Pasal kita yang asli,” tanya Sekar, “yang belum ditambah pasal Bayu, jujur di setiap pintu tidak?” Pak Harjo menunjuk bingkai di lobi. “Kalau setiap pasalnya benar tentang bilangan yang sesungguhnya, ia tak mungkin berbohong di pintu mana pun. Yang benar hanya melahirkan yang benar.”",
+        "explanation": "Contoh terpenting adalah aritmetika Peano $\\mathbf{PA}$: teraksiomakan, memuat $\\mathbf{Q}$, dan konsisten-$\\omega$. Mengapa konsisten-$\\omega$? Karena semua aksiomanya benar di model standar $\\mathfrak{N}$:\n1. andaikan $\\mathbf{PA} \\vdash \\lnot \\psi(\\overline{n})$ untuk setiap $n$;\n2. semua yang diturunkan $\\mathbf{PA}$ benar di $\\mathfrak{N}$ (teorema kesehatan), jadi $\\mathfrak{N} \\vDash \\lnot \\psi(\\overline{n})$ untuk setiap $n$;\n3. setiap anggota domain $\\mathfrak{N}$ adalah nilai sebuah numeral, jadi $\\mathfrak{N} \\nvDash \\exists x\\, \\psi(x)$;\n4. maka $\\mathbf{PA} \\nvdash \\exists x\\, \\psi(x)$.\nJadi $\\gamma_{\\mathbf{PA}}$ tak diturunkan dan tak disangkal $\\mathbf{PA}$. Penalaran yang sama berlaku untuk setiap teori teraksiomakan yang memuat $\\mathbf{Q}$ dan benar di $\\mathfrak{N}$. Argumen lewat $\\mathfrak{N}$ ini pengayaan; naskah bagian ini tidak memakainya.",
+        "formula": "\\mathfrak{N} \\vDash \\mathbf{PA} \\;\\Rightarrow\\; \\mathbf{PA} \\text{ konsisten-}\\omega \\;\\Rightarrow\\; \\mathbf{PA} \\nvdash \\gamma_{\\mathbf{PA}},\\ \\mathbf{PA} \\nvdash \\lnot\\gamma_{\\mathbf{PA}}",
+        "formulaCaption": "Teori yang benar di model standar selalu konsisten-ω."
+      },
+      {
+        "id": "sec-ex-qneg",
+        "badge": "Latihan · Pasal Bayu",
+        "title": "Tak Bertentangan, Tetapi Tak Jujur",
+        "analogy": "Bayu akhirnya menyerah dan mencoret pasal tambahannya. “Jadi bukuku tadi tidak salah-salah amat, ya? Tidak ada pertentangannya.” Sekar tersenyum. “Tidak bertentangan. Cuma, di setiap pintu ia bilang ‘bukan di sini’, dan di halaman belakang ia bilang ‘ada di salah satu pintu’. Buku seperti itu konsisten, tapi tidak konsisten-ω.”",
+        "explanation": "Latihan di naskah: tunjukkan bahwa $\\mathbf{Q} \\cup \\{\\lnot \\gamma_{\\mathbf{Q}}\\}$ konsisten tetapi tak konsisten-$\\omega$. Ini juga contoh bahwa konsisten tidak berakibat konsisten-$\\omega$.\nPetunjuk:\n1. $\\mathbf{Q}$ konsisten (semua aksiomanya benar di $\\mathfrak{N}$), teraksiomakan, dan tentu memperluas dirinya; jadi lema pertama memberi $\\mathbf{Q} \\nvdash \\gamma_{\\mathbf{Q}}$.\n2. Bila $\\mathbf{Q} \\cup \\{\\lnot \\gamma_{\\mathbf{Q}}\\}$ tak konsisten, maka $\\mathbf{Q} \\vdash \\gamma_{\\mathbf{Q}}$ (pembuktian dengan kontradiksi), bertentangan dengan butir 1.\n3. Dari butir 1, $\\mathbf{Q} \\vdash \\lnot \\varphi_{\\mathrm{Prf}}(\\overline{n}, \\ulcorner \\gamma_{\\mathbf{Q}} \\urcorner)$ untuk setiap $n$, dengan $\\varphi_{\\mathrm{Prf}}$ mewakili $\\mathrm{Prf}_{\\mathbf{Q}}$.\n4. Dari $\\lnot \\gamma_{\\mathbf{Q}}$ dan kesetaraan titik tetap, teori baru menurunkan $\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{Q}} \\urcorner)$.\nPerhatikan: yang muncul di sini adalah keterbuktian di $\\mathbf{Q}$, bukan di teori baru. Teori baru tak konsisten-$\\omega$ karena salah tentang $\\mathbf{Q}$.",
+        "formula": "\\mathbf{Q} \\cup \\{\\lnot\\gamma_{\\mathbf{Q}}\\}: \\text{ konsisten, tetapi tak konsisten-}\\omega",
+        "formulaCaption": "Contoh baku teori yang konsisten tetapi tak konsisten-ω."
+      },
+      {
+        "id": "sec-true",
+        "badge": "Catatan · Benar tetapi Tak Terturunkan (pengayaan)",
+        "title": "Isi Surat yang Ternyata Benar",
+        "analogy": "Sebelum pulang, Bayu membaca surat itu sekali lagi. “Surat bernomor ini tak pernah disahkan oleh Buku Pasal.” Ia melirik laci tunggu. “Lha, ini kan benar. Memang tidak pernah disahkan.” Pak Harjo tersenyum lebar. “Nah. Buku Pasal tak bisa menurunkannya, tapi kita yang berdiri di luar buku bisa melihat bahwa isinya benar.”",
+        "explanation": "Bila $\\mathbf{T}$ konsisten, kalimat $\\gamma_{\\mathbf{T}}$ benar di model standar $\\mathfrak{N}$:\n1. lema pertama: $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$, jadi tak ada $m$ dengan $\\mathrm{Prf}_{\\mathbf{T}}(m, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$;\n2. karena $\\mathfrak{N} \\vDash \\mathbf{Q}$ dan $\\varphi_{\\mathrm{Prf}}$ mewakili $\\mathrm{Prf}_{\\mathbf{T}}$, $\\mathfrak{N} \\vDash \\lnot \\varphi_{\\mathrm{Prf}}(\\overline{m}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ untuk setiap $m$, jadi $\\mathfrak{N} \\vDash \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$;\n3. kesetaraan titik tetap diturunkan $\\mathbf{Q}$, jadi benar di $\\mathfrak{N}$; maka $\\mathfrak{N} \\vDash \\gamma_{\\mathbf{T}}$.\nInilah bentuk populer teorema ini: ada kalimat aritmetika yang benar tetapi tak terturunkan di $\\mathbf{T}$. Catatan ini pengayaan; naskah bagian ini berbicara tentang keterturunan saja, dan kebenaran dibahas di bagian tentang ketakterdefinisian kebenaran.",
+        "formula": "\\mathbf{T} \\text{ konsisten} \\;\\Rightarrow\\; \\mathfrak{N} \\vDash \\gamma_{\\mathbf{T}} \\text{ tetapi } \\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}",
+        "formulaCaption": "Benar di model standar, tak terturunkan di T."
+      },
+      {
+        "id": "sec-trap-patch",
+        "badge": "Jebakan · Menambal",
+        "title": "Surat Baru untuk Buku Baru",
+        "analogy": "“Kalau isinya benar, masukkan saja ke Buku Pasal sebagai pasal baru,” usul Bayu. Pak Harjo mengangguk dan menyuruh Si Tok menyalin surat Sekar ke halaman belakang. Robot itu menghitung ulang nomor induk Buku Pasal yang sudah bertambah satu pasal. Lalu Sekar mengambil kertas baru, memakai resep yang sama, dan menulis surat kedua: “Surat bernomor ini tak pernah disahkan oleh Buku Pasal yang baru.” Bayu memandangi surat itu lama. “Ya ampun. Tak habis-habis.”",
+        "explanation": "Menambahkan $\\gamma_{\\mathbf{T}}$ sebagai aksioma tidak menyelesaikan masalah. Teori $\\mathbf{T}' = \\mathbf{T} \\cup \\{\\gamma_{\\mathbf{T}}\\}$:\n1. jelas menurunkan $\\gamma_{\\mathbf{T}}$;\n2. tetap teraksiomakan (himpunan aksiomanya hanya bertambah satu kalimat) dan memperluas $\\mathbf{Q}$;\n3. bila $\\mathbf{T}'$ konsisten-$\\omega$, teorema yang sama berlaku untuknya: ada $\\gamma_{\\mathbf{T}'}$ yang tak diturunkan dan tak disangkal $\\mathbf{T}'$.\nKalimat $\\gamma_{\\mathbf{T}'}$ berbeda dari $\\gamma_{\\mathbf{T}}$, karena ia dibangun dari relasi bukti $\\mathbf{T}'$, bukan $\\mathbf{T}$. Ketaklengkapan bukan kekurangan satu teori tertentu; ia melekat pada setiap teori yang memenuhi syarat teorema.",
+        "formula": "\\mathbf{T}' = \\mathbf{T} \\cup \\{\\gamma_{\\mathbf{T}}\\} \\;\\Rightarrow\\; \\mathbf{T}' \\nvdash \\gamma_{\\mathbf{T}'},\\ \\mathbf{T}' \\nvdash \\lnot\\gamma_{\\mathbf{T}'}",
+        "formulaCaption": "Setiap tambalan melahirkan kalimat Gödel baru."
+      },
+      {
+        "id": "sec-trap-scope",
+        "badge": "Jebakan · Batas Teorema",
+        "title": "Apa yang Tidak Dikatakan Teorema Ini",
+        "analogy": "Di bus pulang ke Tambak Lorok, Bayu mengirim pesan kepada Sekar: “Jadi matematika itu cacat, ya? Ada yang tidak bisa dibuktikan selamanya?” Sekar membalas panjang. Ia menulis bahwa surat itu tak bisa disahkan oleh Buku Pasal yang itu, bukan oleh semua buku; bahwa buku yang lebih besar bisa mengesahkannya; dan bahwa yang mustahil adalah satu buku yang memuat semuanya sekaligus.",
+        "explanation": "Beberapa salah baca yang sering muncul:\n1. “Ada kalimat yang tak bisa dibuktikan sama sekali.” Tidak: $\\gamma_{\\mathbf{T}}$ tak terturunkan di $\\mathbf{T}$, tetapi terturunkan di $\\mathbf{T} \\cup \\{\\gamma_{\\mathbf{T}}\\}$. Ketaklengkapan selalu relatif terhadap satu teori.\n2. “Setiap sistem formal taklengkap.” Tidak: syaratnya teraksiomakan, memperluas $\\mathbf{Q}$, dan konsisten-$\\omega$. Teori yang tak memuat aritmetika yang cukup, misalnya teori urutan linear padat tanpa titik ujung, bisa lengkap.\n3. “Kalimat Gödel itu paradoks.” Tidak: $\\gamma_{\\mathbf{T}}$ adalah kalimat aritmetika biasa yang (bila $\\mathbf{T}$ konsisten) benar.\n4. “Teori yang tak lengkap pasti salah.” Tidak: $\\mathbf{PA}$ benar di $\\mathfrak{N}$ dan tetap taklengkap.",
+        "formula": "\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}} \\quad\\text{tetapi}\\quad \\mathbf{T} \\cup \\{\\gamma_{\\mathbf{T}}\\} \\vdash \\gamma_{\\mathbf{T}}",
+        "formulaCaption": "Ketaklengkapan selalu relatif terhadap satu teori."
+      },
+      {
+        "id": "sec-compare",
+        "badge": "Penjelasan · Dua Jalan",
+        "title": "Lorong Cermin dan Laci Tunggu",
+        "analogy": "Sekar menuliskan perbandingan di halaman terakhir buku catatannya. Di sebelah kiri: bukti bab sebelumnya, yang berangkat dari mesin yang tak bisa memutuskan segalanya. Di sebelah kanan: bukti Gödel, yang berangkat dari surat yang menolak capnya sendiri. Di bawahnya ia menggambar dua panah yang bertemu di satu laci.",
+        "explanation": "Dua bukti teorema ketaklengkapan pertama kini sudah kita lihat:\n1. Lewat ketakterputusan (bab Teori dan Komputabilitas): syaratnya hanya konsisten; kalimatnya tidak ditunjuk.\n2. Lewat rujukan diri (bagian ini, jalan Gödel): kalimatnya ditunjuk, yaitu $\\gamma_{\\mathbf{T}}$; syaratnya konsisten-$\\omega$.\nKeduanya bergantung pada hal yang sama: keterwakilan fungsi terhitung di $\\mathbf{Q}$ dan aritmetisasi sintaks. Bandingkan juga dengan teorema titik tetap Kleene di bab fungsi rekursif: di sana sebuah program memakai nomornya sendiri; di sini sebuah kalimat membicarakan nomornya sendiri. Gagasannya sama, bendanya berbeda.",
+        "formula": "\\text{konsisten} \\Rightarrow \\exists\\varphi \\text{ tak terputuskan} \\qquad \\text{konsisten-}\\omega \\Rightarrow \\gamma_{\\mathbf{T}} \\text{ tak terputuskan}",
+        "formulaCaption": "Satu kesimpulan, dua jalan, dua harga."
+      },
+      {
+        "id": "sec-rosser",
+        "badge": "Menuju · Teorema Rosser",
+        "title": "Cap yang Bertanya Siapa Lebih Dulu",
+        "analogy": "Pak Harjo menutup buku catatannya. “Gödel butuh kejujuran di setiap pintu. Lima tahun kemudian, seorang matematikawan muda bernama Rosser menemukan cara untuk cukup dengan tidak bertentangan saja.” “Caranya?” tanya Sekar. “Ganti suratnya. Bukan ‘aku tak pernah disahkan’, tapi ‘setiap pengesahanku didahului penolakan yang lebih pendek’.” Sekar mencatat cepat-cepat.",
+        "explanation": "Mengapa Gödel memerlukan konsisten-$\\omega$? Karena lema kedua harus menghadapi pengakuan keberadaan $\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ tanpa saksi nyata, dan konsistensi saja tak bisa menolaknya.\nBagian berikutnya, teorema Rosser, mengganti $\\mathrm{Prov}_{\\mathbf{T}}$ dengan predikat yang membandingkan derivasi dan sangkalan: “ada derivasi $y$, dan tak ada sangkalan $y$ yang bernomor lebih kecil”. Dengan kalimat Gödel yang dibangun dari predikat itu, konsistensi biasa sudah cukup untuk membuktikan bahwa $\\mathbf{T}$ tak menurunkan kalimat itu maupun ingkarannya. Teorema Rosser diterbitkan tahun 1936.",
+        "formula": "\\text{Gödel: konsisten-}\\omega \\quad\\longrightarrow\\quad \\text{Rosser: konsisten}",
+        "formulaCaption": "Bagian berikutnya melemahkan syarat teorema ini."
+      },
+      {
+        "id": "sec-closing",
+        "badge": "Penutup · Laci Tunggu",
+        "title": "Satu Surat yang Menunggu dengan Tenang",
+        "analogy": "Malam terakhir masa magangnya, Sekar berjalan sendirian di lorong Lawang Sewu. Lampu-lampu menyala, lengkung-lengkung berulang, dan pintu-pintu memantulkan pintu-pintu sampai lorong itu tampak tak berujung. Di ujung ruang arsip, di laci tunggu, surat pertamanya masih di sana: tak dicap SAH, tak dicap DITOLAK, dan, ia tahu sekarang, isinya benar. Si Tok berdiri di samping laci dengan tangan terangkat setengah, seperti menunggu perintah yang tak akan datang. Sekar menyentuh bahu kayunya. “Tidak apa-apa,” katanya. “Kamu sudah jujur di setiap pintu.”",
+        "explanation": "Ringkasan bagian ini:\n1. Untuk $\\mathbf{T} \\supseteq \\mathbf{Q}$ yang teraksiomakan, relasi bukti $\\mathrm{Prf}_{\\mathbf{T}}$ terputuskan, jadi terwakili oleh $\\varphi_{\\mathrm{Prf}}$; $\\mathrm{Prov}_{\\mathbf{T}}(y) :\\equiv \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)$.\n2. Lema titik tetap memberi $\\gamma_{\\mathbf{T}}$ dengan $\\mathbf{Q} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$.\n3. Konsisten: $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$.\n4. Konsisten-$\\omega$ (lebih kuat daripada konsisten): $\\mathbf{T} \\nvdash \\lnot \\gamma_{\\mathbf{T}}$.\n5. Maka $\\mathbf{T}$ taklengkap, dengan saksi yang ditunjuk: $\\gamma_{\\mathbf{T}}$.\nSekarang kamu bisa menyusun kalimat Gödel untuk teori apa pun yang memenuhi syarat, dan menjelaskan langkah demi langkah mengapa ia tertinggal di laci tunggu.",
+        "formula": "\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}} \\quad\\text{dan}\\quad \\mathbf{T} \\nvdash \\lnot\\gamma_{\\mathbf{T}}",
+        "formulaCaption": "Teorema ketaklengkapan pertama, dengan jalan Gödel."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Laci Tunggu di Ujung Lorong",
+    "subtitle": "Sebuah cerpen tentang mahasiswi kearsipan yang magang di Lawang Sewu, pensiunan juru tulis kereta yang masih menyimpan karcis karton bernomor, sepupu nelayan dari Tambak Lorok yang ingin menambal Buku Pasal, dan robot juru arsip yang hanya bisa membaca nomor.",
+    "setting": "Kota Semarang, Jawa Tengah, pada masa yang tak jauh dari sekarang. Lawang Sewu, gedung putih berlantai dua di bundaran Tugu Muda yang dibangun pada 1904–1907 sebagai kantor pusat perusahaan kereta api Hindia Belanda, kini menampung Balai Arsip Bernomor: lorong-lorong berlengkung dengan pintu kayu tinggi yang berulang sampai jauh, kaca patri besar di tangga utama, dan ruang arsip yang menyimpan surat-surat kota. Di sana robot juru arsip dari kayu jati, kuningan, dan anyaman rotan, Si Tok, memberi nomor induk pada setiap surat dan memeriksa setiap lembar pengesahan menurut Buku Pasal. Di utara kota, kampung nelayan Tambak Lorok menghadap Laut Jawa. Sekar Pramesti, mahasiswi kearsipan, magang di bawah Pak Harjono, pensiunan juru tulis kereta; sepupunya, Bayu, anak nelayan Tambak Lorok, sering mampir membawa bandeng presto.",
+    "backgroundImage": "/images/teorema-ketaklengkapan-pertama/cerpen-latar.webp",
+    "paragraphs": [
+      "Lampu lorong lantai dua menyala satu per satu, dari tangga utama ke arah barat, dan setiap kali satu lampu menyala, satu lengkung jendela lagi muncul dari gelap. Sekar Pramesti menghitungnya dalam hati, lalu berhenti di hitungan ketiga puluh. Lorong itu tak pernah habis kalau dihitung. Di kaca jendela yang menghadap halaman, lengkung-lengkung itu memantul ke kaca di seberang, lalu memantul balik, sampai lorong Lawang Sewu tampak seperti ngarai putih yang dindingnya cermin. Di sampingnya, Si Tok berjalan dengan langkah kayu yang teratur, tangan kanannya, sebuah cap kuningan berkepala dua, terangkat setengah seperti biasa.",
+      "Si Tok dibuat bengkel kota dari kayu jati bekas kusen gedung itu sendiri, sendi kuningan, dan anyaman rotan di dada. Ia tak bisa membaca huruf. Setiap surat yang masuk ke Balai Arsip Bernomor diubahnya menjadi satu bilangan induk menurut tabel sandi yang tergantung di dadanya, dan setiap lembar kerja pengesahan, barisan kalimat yang menurunkan sebuah keputusan dari pasal-pasal, juga diberi satu nomor. Lalu ia memeriksa: apakah lembar kerja nomor sekian benar-benar mengesahkan surat nomor sekian? Baris demi baris, pasal demi pasal. Bila ya, cap kuningan turun dengan muka SAH. Bila tidak, dengan muka BUKAN.",
+      "Pak Harjono, yang semua orang panggil Pak Harjo, sudah empat puluh tahun bekerja di kantor kereta sebelum pensiun dan menjadi penasihat balai. Di laci mejanya masih ada sekotak karcis karton tebal seukuran ibu jari, bernomor urut, yang dulu tanggalnya dicetak timbul oleh mesin pres di loket. “Setiap karcis harus bisa diperiksa kondektur tanpa bertanya ke kantor pusat,” katanya pada hari pertama Sekar magang. “Buku Pasal juga begitu. Siapa pun boleh memeriksa pengesahan, asal teliti. Tidak perlu cerdas.” Sekar mencatat kalimat itu di halaman pertama buku catatannya.",
+      "Buku Pasal sendiri tebal dan bersampul kulit sapi. Halaman pertamanya memuat delapan pasal hitung yang juga dibingkai di dinding lobi: nol bukan penerus bilangan mana pun, penerus yang sama berarti bilangan yang sama, dan seterusnya. Halaman-halaman sesudahnya memuat pasal-pasal lain yang ditambahkan dari tahun ke tahun. Aturannya satu: daftar pasal harus bisa dibaca Si Tok, sehingga untuk kalimat apa pun robot itu bisa memutuskan apakah kalimat itu sebuah pasal. Dengan begitu, memeriksa lembar kerja adalah pekerjaan mekanis, dan pekerjaan mekanis, kata Pak Harjo, bisa ditiru oleh Buku Pasal sendiri.",
+      "Minggu lalu Sekar belajar resep kutipan dari Pak Harjo. Ambil sebuah kalimat yang berlubang, kutip kalimat itu, lalu isi lubangnya dengan kutipan itu sendiri. Kalimat yang dihasilkan menyebut sebuah nomor, dan nomor itu ternyata nomor induk kalimat itu sendiri. Malam ini ia ingin memakainya untuk satu hal. Di seminar kampus ia mendengar bahwa tak ada Buku Pasal tentang bilangan yang lengkap, konsisten, dan bisa diperiksa mesin sekaligus, tetapi buktinya tidak menunjuk kalimat mana yang tertinggal. “Saya mau menulis surat yang tertinggal itu,” katanya kepada Pak Harjo. Pak Harjo tertawa. “Itu persis yang dilakukan Gödel.”",
+      "Surat itu selesai menjelang pukul sembilan. Isinya pendek: “Surat bernomor ini tak pernah disahkan oleh Buku Pasal.” Nomor yang tertulis di dalamnya panjang sekali, dan ketika Si Tok menghitung nomor induk surat itu, keluar angka yang sama persis. Robot itu memeriksa dua kali. Bayu, sepupu Sekar dari Tambak Lorok yang datang membawa bandeng presto, membaca surat itu sambil mengunyah. “Ini kayak orang bilang ‘aku bohong’,” katanya. “Pasti bikin pusing.” Sekar menggeleng. “Surat ini tidak bilang dirinya salah, Mas. Ia cuma bilang dirinya tak akan dicap SAH. Itu klaim tentang arsip. Bisa saja benar.”",
+      "Keesokan paginya Bayu iseng menyodorkan surat itu ke Si Tok. “Sahkan saja. Apa susahnya?” Pak Harjo mengangkat tangan. “Coba pikir dulu, Bay. Andaikan Buku Pasal bisa menurunkan surat ini. Berarti ada lembar kerja pengesahannya, dan lembar kerja itu punya nomor. Si Tok akan mengecapnya SAH, dan karena kerja Si Tok bisa ditiru Buku Pasal, Buku Pasal sendiri akan menurunkan kalimat: lembar nomor sekian mengesahkan surat ini. Dari situ Buku Pasal menurunkan: ada lembar yang mengesahkan surat ini. Padahal surat itu setara dengan: tak ada lembar yang mengesahkan aku.” Bayu terdiam lama. “Jadi Buku Pasalnya bilang ya dan tidak sekaligus.”",
+      "Sekar menulis lima langkah itu di papan jadwal kunjungan museum, lalu menarik garis di bawahnya. Kesimpulannya: kalau Buku Pasal tak pernah bilang ya dan tidak sekaligus, surat itu tak akan pernah dicap SAH. Pak Harjo menambahkan satu catatan dengan kapur kuning: lema pertama, cukup dengan konsisten. “Yang bikin buktinya jalan itu nomor lembar kerjanya,” katanya. “Saksi yang bisa ditunjuk. Satu lembar, satu nomor. Buku Pasal tidak perlu menebak, ia cuma perlu membaca.” Di luar jendela, bus kota berputar mengelilingi Tugu Muda, dan lampu-lampu jalan mulai menyala di bawah langit sore yang keemasan.",
+      "“Kalau tidak bisa disahkan, ya tolak saja,” kata Bayu sorenya. Ia mengambil pena dan, sebelum ada yang sempat mencegah, menulis pasal tambahan di halaman paling belakang Buku Pasal: surat Sekar sudah disahkan. Sekar mengerutkan dahi. “Itu sama saja dengan menolak isi surat, Mas.” Pak Harjo, alih-alih marah, menyuruh Si Tok mencari pertentangan di buku yang sudah ditambah itu. Robot itu bekerja sampai lampu lorong menyala lagi, membuka lembar demi lembar, menyusun derivasi demi derivasi. Ketika akhirnya ia berhenti, cap kuningannya tak turun ke mana pun. Tak ada pertentangan yang ditemukan.",
+      "Malam itu Pak Harjo mengajak mereka ke lorong. “Sekarang coba begini. Si Tok, buka pintu nol.” Di balik setiap pintu Balai Arsip disimpan satu lembar kerja, menurut nomornya. Si Tok membuka pintu nol, memeriksa lembarnya: bukan pengesahan surat Sekar. Buku Pasal menurunkan BUKAN. Pintu satu: BUKAN. Pintu dua: BUKAN. Lorong memanjang, lengkung demi lengkung, pantulan demi pantulan, dan di setiap pintu cap yang sama turun. Sementara itu, di halaman belakang, pasal tambahan Bayu masih berbunyi: ada pintu yang menyimpan pengesahannya. Sekar berbisik, “Bukunya tidak bertentangan. Tapi ia tidak jujur di pintu mana pun.”",
+      "Bayu bersandar di kusen pintu yang ke sekian. “Bapak pernah cerita,” katanya pelan. “Suatu subuh di Tambak Lorok, ada juragan yang ngotot bilang ada kakap di salah satu perahu yang baru merapat. Bapak periksa perahu pertama, kosong. Kedua, kosong. Ketiga, keempat, semuanya kosong, dan setiap kali juragan itu mengangguk, ya, bukan yang ini. Tapi ia tak pernah mencabut ucapannya. Bapak bilang orang seperti itu tak bisa dibilang bohong di satu perahu mana pun. Tapi tak ada yang mau berdagang dengannya.” Pak Harjo tersenyum. “Gödel punya nama untuk kejujuran yang dituntut bapakmu. Konsisten-omega.”",
+      "Mereka kembali ke ruang arsip. Pak Harjo menjelaskan dengan kapur di papan: buku yang konsisten-omega tak boleh berkata ‘ada pintunya’ bila ia sudah berkata ‘bukan di sini’ untuk setiap pintu. Buku yang bertentangan menurunkan apa saja, jadi pasti juga melanggar aturan itu; maka buku yang konsisten-omega pasti konsisten. Tapi buku Bayu menunjukkan bahwa kebalikannya tak berlaku. Lalu ia menulis lema kedua: kalau Buku Pasal konsisten-omega, ia tak bisa menolak surat Sekar. Sebab menolak surat itu berarti berkata ‘ada lembar pengesahannya’, padahal ia sendiri mengecap BUKAN di setiap pintu. Bayu mengambil pena dan mencoret pasal tambahannya.",
+      "Sekar mengembalikan surat itu ke laci tunggu, laci jati panjang di ujung ruang arsip tempat surat-surat yang belum diputuskan menunggu. “Kalau Buku Pasal jujur di setiap pintu, surat ini tak akan pernah dicap SAH, tak akan pernah dicap DITOLAK. Selamanya di sini.” Bayu membaca surat itu sekali lagi. “Surat bernomor ini tak pernah disahkan oleh Buku Pasal. Lha, ini kan benar.” “Benar,” kata Pak Harjo. “Buku Pasal tak bisa menurunkannya, tapi kita yang berdiri di luar buku bisa melihat isinya benar.” Bayu mengusulkan memasukkan surat itu sebagai pasal baru. Sekar menulis surat kedua untuk buku yang baru itu. Bayu mengerang.",
+      "Pada hari terakhir masa magang, Pak Harjo memberi Sekar satu karcis karton dari kotaknya, nomornya sudah pudar. “Gödel butuh kejujuran di setiap pintu,” katanya. “Lima tahun kemudian, seorang matematikawan muda bernama Rosser menemukan cara supaya cukup dengan tidak bertentangan saja. Suratnya diganti: bukan ‘aku tak pernah disahkan’, tapi ‘setiap pengesahanku didahului penolakan yang lebih pendek’.” Sekar memasukkan karcis itu ke saku bukunya. “Itu untuk magang berikutnya, Pak.” Pak Harjo tertawa. “Itu untuk bagian berikutnya.”",
+      "Malam itu Sekar berjalan sendirian di lorong Lawang Sewu. Lampu menyala satu per satu, lengkung berulang, pintu memantulkan pintu sampai lorong tampak tak berujung. Di ujung ruang arsip, di laci tunggu, surat pertamanya masih di sana: tak dicap SAH, tak dicap DITOLAK, dan, ia tahu sekarang, isinya benar. Si Tok berdiri di samping laci dengan tangan terangkat setengah, seperti menunggu perintah yang tak akan pernah datang. Sekar menyentuh bahu kayunya yang hangat oleh sisa lampu sore. “Tidak apa-apa,” katanya. “Kamu sudah jujur di setiap pintu.” Di luar, di atas Tugu Muda, langit Semarang berubah nila."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/teorema-ketaklengkapan-pertama/cerpen-intermezzo-1.webp",
+        "caption": "Ruang arsip Lawang Sewu pada malam hari: seorang mahasiswi berkerudung menulis surat di meja jati di bawah lampu kuningan, sepupunya yang berkaus nelayan duduk di bangku sambil memegang bungkus daun berisi bandeng, dan robot juru arsip dari kayu jati dan rotan memeriksa surat itu dengan mata kuningan bulat.",
+        "quote": "Surat ini tidak bilang dirinya salah. Ia cuma bilang dirinya tak akan dicap SAH."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/teorema-ketaklengkapan-pertama/cerpen-intermezzo-2.webp",
+        "caption": "Subuh di kampung nelayan Tambak Lorok, Semarang: perahu-perahu kayu bercat soga dan nila merapat berjajar di dermaga, seorang nelayan paruh baya memeriksa lambung perahu satu per satu dengan lampu senter, semua palkanya kosong, dan di ujung dermaga seorang juragan bersarung menunjuk ke arah perahu-perahu itu.",
+        "quote": "Orang seperti itu tak bisa dibilang bohong di satu perahu mana pun. Tapi tak ada yang mau berdagang dengannya."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Lawang Sewu, gedung yang pintunya tak habis-habis dihitung",
+        "texConcept": "Bilangan asli sebagai domain yang tak berhingga",
+        "explanation": "Setiap pintu adalah satu bilangan. Pertanyaan “adakah pintu yang menyimpan pengesahan?” adalah kuantor eksistensial tak berbatas atas semua bilangan."
+      },
+      {
+        "storyElement": "Buku Pasal dengan delapan pasal hitung di halaman pertama",
+        "texConcept": "Teori T yang memperluas Q",
+        "formula": "\\mathbf{Q} \\subseteq \\mathbf{T}",
+        "explanation": "Delapan pasal adalah aksioma $\\mathbf{Q}$. Pasal-pasal tambahan membuat teori yang lebih besar, tetapi kedelapannya tak pernah dicoret."
+      },
+      {
+        "storyElement": "Daftar pasal yang harus bisa dibaca Si Tok",
+        "texConcept": "T teraksiomakan",
+        "explanation": "Himpunan aksioma $\\mathbf{T}$ terhitung: mesin bisa memutuskan apakah sebuah kalimat adalah aksioma. Tanpa ini, memeriksa derivasi bukan kerja mekanis."
+      },
+      {
+        "storyElement": "Si Tok yang hanya membaca nomor",
+        "texConcept": "Aritmetisasi sintaks dan bilangan Gödel",
+        "formula": "\\varphi \\mapsto \\ulcorner \\varphi \\urcorner",
+        "explanation": "Setiap formula $\\varphi$ dan setiap derivasi diberi bilangan Gödel. Di dalam formula, bilangan $\\ulcorner \\varphi \\urcorner$ ditulis sebagai numeralnya."
+      },
+      {
+        "storyElement": "Karcis karton bernomor yang bisa diperiksa kondektur tanpa bertanya ke pusat",
+        "texConcept": "Relasi bukti terputuskan",
+        "explanation": "$\\mathrm{Prf}_{\\mathbf{T}}(x, y)$ bisa diperiksa langkah demi langkah dalam waktu hingga: urai $x$, periksa setiap baris, bandingkan baris terakhir dengan $y$."
+      },
+      {
+        "storyElement": "“Lembar kerja nomor x mengesahkan surat nomor y”",
+        "texConcept": "Relasi bukti Prf(x, y)",
+        "formula": "\\mathrm{Prf}_{\\mathbf{T}}(x, y)",
+        "explanation": "Berlaku tepat bila $x$ adalah bilangan Gödel sebuah derivasi di $\\mathbf{T}$ yang kesimpulannya formula berbilangan Gödel $y$. Gödel menyebutnya relasi ke-45, $x\\,B\\,y$."
+      },
+      {
+        "storyElement": "Cap kuningan berkepala dua, SAH dan BUKAN",
+        "texConcept": "Formula pewakil relasi bukti",
+        "formula": "\\varphi_{\\mathrm{Prf}}(\\overline{m}, \\overline{n}) \\text{ atau } \\lnot\\varphi_{\\mathrm{Prf}}(\\overline{m}, \\overline{n})",
+        "explanation": "Untuk setiap pasangan numeral, $\\mathbf{Q}$ menurunkan $\\varphi_{\\mathrm{Prf}}(\\overline{m}, \\overline{n})$ atau ingkarannya, sesuai dengan apakah $\\mathrm{Prf}_{\\mathbf{T}}(m, n)$ berlaku."
+      },
+      {
+        "storyElement": "“Di balik salah satu pintu ada lembar pengesahannya”",
+        "texConcept": "Formula keterbuktian Prov",
+        "formula": "\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)",
+        "explanation": "$\\mathrm{Prov}_{\\mathbf{T}}(y) :\\equiv \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)$, relasi ke-46 Gödel, $\\mathrm{Bew}$. Kuantor tak berbatas di depannya membuat keterbuktian tak bisa diputuskan dengan memeriksa sejumlah hingga lembar."
+      },
+      {
+        "storyElement": "Resep kutipan yang membuat surat menyebut nomor induknya sendiri",
+        "texConcept": "Lema titik tetap",
+        "explanation": "Untuk setiap $\\psi(x)$ ada kalimat $\\varphi$ dengan $\\mathbf{Q} \\vdash \\varphi \\leftrightarrow \\psi(\\ulcorner \\varphi \\urcorner)$. Di sini $\\psi(y)$ adalah $\\lnot \\mathrm{Prov}_{\\mathbf{T}}(y)$."
+      },
+      {
+        "storyElement": "Surat Sekar: “Surat bernomor ini tak pernah disahkan oleh Buku Pasal”",
+        "texConcept": "Kalimat Gödel γ",
+        "formula": "\\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)",
+        "explanation": "$\\mathbf{Q} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$: pada intinya “aku tidak terturunkan di $\\mathbf{T}$”."
+      },
+      {
+        "storyElement": "“Surat ini tidak bilang dirinya salah, cuma tak akan dicap SAH”",
+        "texConcept": "Paradoks pembohong dengan kebenaran diganti keterturunan",
+        "explanation": "Karena keterturunan bisa diungkapkan di dalam aritmetika lewat $\\mathrm{Prov}_{\\mathbf{T}}$, rujukan diri menghasilkan ketaklengkapan, bukan kontradiksi."
+      },
+      {
+        "storyElement": "Pengesahan yang lembar kerjanya menjadi bukti bahwa surat itu keliru",
+        "texConcept": "Lema pertama: konsisten, maka T ⊬ γ",
+        "explanation": "Derivasi bernomor $m$ membuat $\\mathbf{Q} \\vdash \\varphi_{\\mathrm{Prf}}(\\overline{m}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, lalu $\\mathbf{Q} \\vdash \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, lalu $\\mathbf{T} \\vdash \\lnot \\gamma_{\\mathbf{T}}$: tak konsisten."
+      },
+      {
+        "storyElement": "Pasal tambahan Bayu: “surat Sekar sudah disahkan”",
+        "texConcept": "Menambahkan ¬γ sebagai aksioma",
+        "formula": "\\mathbf{Q} \\cup \\{\\lnot\\gamma_{\\mathbf{Q}}\\}",
+        "explanation": "$\\mathbf{Q} \\cup \\{\\lnot \\gamma_{\\mathbf{Q}}\\}$ konsisten (Si Tok tak menemukan pertentangan) tetapi tak konsisten-$\\omega$."
+      },
+      {
+        "storyElement": "Cap BUKAN di pintu nol, pintu satu, pintu dua, dan seterusnya",
+        "texConcept": "Penyangkalan untuk setiap numeral, satu per satu",
+        "explanation": "Karena tak ada derivasi nyata, keterwakilan memberi penyangkalan untuk setiap numeral satu per satu, tetapi bukan untuk “semua $x$” sekaligus."
+      },
+      {
+        "storyElement": "Juragan yang memeriksa setiap perahu kosong tetapi tetap bilang ada kakap",
+        "texConcept": "Tak konsisten-ω",
+        "explanation": "Teori menyangkal $\\psi(\\overline{n})$ untuk setiap $n$ sambil menurunkan $\\exists x\\, \\psi(x)$. Tak ada pertentangan dalam satu derivasi hingga, tetapi teori itu salah tentang bilangan."
+      },
+      {
+        "storyElement": "Kejujuran di setiap pintu yang dituntut ayah Bayu",
+        "texConcept": "Konsisten-ω",
+        "formula": "\\text{konsisten-}\\omega \\Rightarrow \\text{konsisten}",
+        "explanation": "Bila $\\mathbf{T}$ menyangkal $\\psi(\\overline{n})$ untuk setiap $n$, ia tak boleh menurunkan $\\exists x\\, \\psi(x)$. Ini berakibat konsisten, tetapi tidak sebaliknya."
+      },
+      {
+        "storyElement": "Laci tunggu tempat surat Sekar tinggal selamanya",
+        "texConcept": "Teorema ketaklengkapan pertama",
+        "formula": "\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}},\\ \\mathbf{T} \\nvdash \\lnot\\gamma_{\\mathbf{T}}",
+        "explanation": "Bila $\\mathbf{T}$ konsisten-$\\omega$, teraksiomakan, dan memperluas $\\mathbf{Q}$, maka $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$ dan $\\mathbf{T} \\nvdash \\lnot \\gamma_{\\mathbf{T}}$."
+      },
+      {
+        "storyElement": "“Lha, ini kan benar”",
+        "texConcept": "γ benar di model standar (pengayaan)",
+        "explanation": "Bila $\\mathbf{T}$ konsisten, tak ada derivasi $\\gamma_{\\mathbf{T}}$, jadi $\\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ benar di $\\mathfrak{N}$, dan karena itu $\\gamma_{\\mathbf{T}}$ benar."
+      },
+      {
+        "storyElement": "Surat kedua untuk Buku Pasal yang baru",
+        "texConcept": "Menambal dengan γ melahirkan kalimat Gödel baru",
+        "explanation": "$\\mathbf{T}' = \\mathbf{T} \\cup \\{\\gamma_{\\mathbf{T}}\\}$ tetap memenuhi syarat teorema bila konsisten-$\\omega$, jadi punya kalimat Gödel sendiri."
+      },
+      {
+        "storyElement": "Surat Rosser: “setiap pengesahanku didahului penolakan yang lebih pendek”",
+        "texConcept": "Teorema Rosser (bagian berikutnya)",
+        "explanation": "Dengan predikat keterbuktian yang membandingkan derivasi dan sangkalan, syarat konsisten-$\\omega$ bisa diganti dengan konsisten."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Mbah Kukang dan Daun yang Tak Bisa Dicap",
+    "subtitle": "Di pohon asam di samping sebuah gedung tua berpintu banyak di Semarang, kukang tua penjaga cap, tokek yang pandai menulis di daun, dan burung gereja yang keras kepala belajar bahwa ada hal benar yang tak bisa dicap, dan bahwa jujur harus di setiap pintu.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Penjaga Cap di Pohon Asam",
+        "text": "Di dahan pohon asam besar di samping gedung tua yang pintunya banyak sekali, tinggal Mbah Kukang, kukang tua bermata bulat besar yang bergerak pelan sekali. Ia punya cap dari biji asam yang dicelup getah. Setiap hari hewan-hewan membawa daun bertulisan kepadanya. Kalau tulisan di daun itu benar, Mbah Kukang mengecapnya. Kalau salah, ia tidak mengecapnya. “Aku hanya mengecap yang benar,” katanya. Semua hewan percaya kepadanya.",
+        "image": "/images/teorema-ketaklengkapan-pertama/fabel-1.webp",
+        "parentTip": "Ceritakan bahwa kukang adalah hewan kecil asli Indonesia yang aktif di malam hari, bergerak sangat pelan, dan dilindungi. Tanyakan: kalau kamu menjadi Mbah Kukang, daun apa yang akan kamu cap?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Daun Tulisan Tokek",
+        "text": "Suatu sore, Tokek datang membawa sehelai daun ketapang. Tulisannya: “Mbah Kukang tidak akan pernah mengecap daun ini.” Tokek tersenyum lebar. “To-kek! Silakan dicap, Mbah, kalau tulisannya benar.” Mbah Kukang memiringkan kepalanya ke kiri, pelan sekali, lalu ke kanan. Ia membaca daun itu sekali, dua kali, tiga kali.",
+        "image": "/images/teorema-ketaklengkapan-pertama/fabel-2.webp",
+        "parentTip": "Bacakan tulisan di daun pelan-pelan. Ajak anak menebak: kalau Mbah Kukang mengecapnya, apakah tulisan itu masih benar?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Mbah Kukang Berpikir",
+        "text": "“Kalau aku mengecap daun ini,” pikir Mbah Kukang, “tulisannya jadi salah, karena aku sudah mengecapnya. Padahal aku hanya mengecap yang benar.” Jadi Mbah Kukang tidak mengecapnya. Lalu ia membaca daun itu lagi. “Aku memang tidak mengecapnya. Jadi tulisan ini benar!” Mbah Kukang tertawa pelan. “Daun ini benar, tapi aku tak bisa mengecapnya. Tak apa-apa. Aku tetap jujur.”",
+        "image": "/images/teorema-ketaklengkapan-pertama/fabel-3.webp",
+        "parentTip": "Bagian ini memang membuat kepala berputar, bahkan bagi orang dewasa. Cukup tekankan: ada hal yang benar walaupun tidak mendapat cap."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Burung Gereja yang Keras Kepala",
+        "text": "Burung Gereja hinggap di dahan. “Mbah, daun Tokek itu sudah dicap! Capnya disimpan di balik salah satu pintu.” Mereka pun memeriksa pintu-pintu gedung tua itu, dan Mbah Kukang berjalan pelan sekali dari pintu ke pintu. Pintu pertama: tak ada cap. Pintu kedua: tak ada cap. Pintu ketiga, keempat, kelima: tak ada cap. Setiap kali, Burung Gereja mengangguk, “ya, bukan di pintu ini.” Tapi ia tetap berkata, “capnya ada di salah satu pintu!”",
+        "image": "/images/teorema-ketaklengkapan-pertama/fabel-4.webp",
+        "parentTip": "Hitung pintu bersama anak sambil menunjuk gambar. Tanyakan: kalau setiap pintu kosong, apakah Burung Gereja boleh terus berkata capnya ada?"
+      },
+      {
+        "pageNumber": 5,
+        "title": "Jujur di Setiap Pintu",
+        "text": "Mbah Kukang mengangkat tangannya pelan-pelan. “Burung Gereja, kalau di setiap pintu kamu bilang bukan di sini, kamu tak boleh bilang ada di salah satu pintu.” Burung Gereja menunduk malu. “Maaf, Mbah.” Malam itu daun Tokek disimpan di lubang kecil di batang pohon asam. Tidak dicap, tidak dibuang. Dan setiap kali Tokek lewat, ia berbunyi pelan, “To-kek, benar, to-kek, benar.”",
+        "image": "/images/teorema-ketaklengkapan-pertama/fabel-5.webp",
+        "parentTip": "Ajak anak membicarakan arti jujur: tidak hanya tidak berbohong sekali, tetapi juga tidak berkata sesuatu yang tak pernah bisa ditunjukkan."
+      }
+    ],
+    "moral": "Ada hal yang benar walaupun tak pernah mendapat cap. Dan jujur berarti jujur di setiap pintu: jangan berkata sesuatu ada bila di setiap tempat kamu sendiri berkata ia tidak ada."
+  },
+  "poem": {
+    "title": "Pocung Laci Tunggu",
+    "subtitle": "Sepuluh bait tembang Pocung tentang surat yang menolak capnya sendiri, robot yang hanya membaca nomor, pintu-pintu yang semuanya kosong, dan juragan di dermaga Tambak Lorok.",
+    "image": "/images/teorema-ketaklengkapan-pertama/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Surat menunggu di laci jati itu,",
+          "Lawang Sewu, malam,",
+          "isinya pendek sekali:",
+          "aku tak akan disahkan buku pasal."
+        ]
+      },
+      {
+        "lines": [
+          "Si Tok cuma membaca nomor, tak huruf,",
+          "tangan kuningannya",
+          "SAH dan BUKAN ia beri",
+          "untuk tiap pasang nomor yang dibawa."
+        ]
+      },
+      {
+        "lines": [
+          "Adakah selembar yang mengesahkanku?",
+          "Si Tok pun bertanya,",
+          "tiap pintu ia cari:",
+          "ada, pulang; tiada, berjalan saja."
+        ]
+      },
+      {
+        "lines": [
+          "Bila aku disahkan, nomornya tentu",
+          "buku pun membaca,",
+          "lalu buku pun bersaksi:",
+          "aku sah dan salah, buku bertentangan."
+        ]
+      },
+      {
+        "lines": [
+          "Buku yang tak pernah bertentangan itu",
+          "tak akan mengecap",
+          "surat ini, sampai nanti;",
+          "cukup ia konsisten, itu syaratnya."
+        ]
+      },
+      {
+        "lines": [
+          "Bayu tulis: surat itu sudah lulus,",
+          "tak ada yang retak,",
+          "Si Tok cari sampai pagi,",
+          "tiap pintu berkata: bukan di sana."
+        ]
+      },
+      {
+        "lines": [
+          "Tak di pintu nol, tak pula pintu satu,",
+          "tak di pintu dua,",
+          "dan seterusnya, tak lagi,",
+          "namun buku berkata: pintunya ada."
+        ]
+      },
+      {
+        "lines": [
+          "Tambak Lorok, bapak periksa perahu,",
+          "kosong semuanya,",
+          "juragan tetap berjanji:",
+          "ada kakap di sebuah perahunya."
+        ]
+      },
+      {
+        "lines": [
+          "Buku yang jujur di tiap pintu itu",
+          "tak akan menolak",
+          "surat yang tak pernah pergi,",
+          "di laci tunggu, menanti selamanya."
+        ]
+      },
+      {
+        "lines": [
+          "Tebak: apa yang benar, tapi tak lulus?",
+          "Suratku jawabnya.",
+          "Tambah aku; lalu nanti",
+          "lahir surat baru, buku baru juga."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini berbentuk tembang Pocung, salah satu tembang macapat Jawa. Aturannya ketat: setiap bait empat larik (guru gatra), dengan jumlah suku kata 12, 6, 8, dan 12 (guru wilangan), dan bunyi vokal akhir larik u, a, i, a (guru lagu). Pocung sejak lama dipakai untuk cangkriman, teka-teki Jawa, dan banyak bait Pocung yang dikenal anak sekolah dibuka dengan sapaan kepada “Bapak Pocung” lalu menyodorkan tebakan. Karena itu bentuk ini dipilih untuk surat yang berteka-teki tentang dirinya sendiri: bait terakhir menutup dengan tebakan khas Pocung yang jawabannya adalah suratnya. Bait-baitnya mengikuti alur bagian ini, dari surat di laci tunggu dan robot yang hanya membaca nomor (relasi bukti), pertanyaan “adakah selembar yang mengesahkanku” (formula keterbuktian), lema pertama, pasal tambahan Bayu dan pintu-pintu yang semuanya kosong (ketakkonsistenan-ω), juragan di dermaga Tambak Lorok, sampai teorema dan tambalan yang selalu melahirkan surat baru. Bait ini ditulis dalam bahasa Indonesia, jadi hitungan suku katanya mengikuti lafal Indonesia baku."
+  },
+  "verse": {
+    "surahTitle": "Surat yang Menunggu",
+    "subtitle": "Sembilan ayat alegoris tentang cap yang teliti, surat yang berkata tentang dirinya, kejujuran di setiap pintu, dan laci yang tak pernah kosong.",
+    "invocation": "Dengan ketelitian juru tulis yang memeriksa setiap karcis, dan kesabaran laci jati yang menyimpan surat yang belum diputuskan.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah juru arsip yang tak bisa membaca huruf, namun tak pernah keliru membaca nomor; ia memeriksa baris demi baris, dan capnya turun hanya setelah baris terakhir.",
+        "gloss": "Relasi bukti $\\mathrm{Prf}_{\\mathbf{T}}(x, y)$ terputuskan bila $\\mathbf{T}$ teraksiomakan. Pemeriksaan derivasi adalah kerja mekanis yang tak memerlukan pemahaman isi."
+      },
+      {
+        "number": 2,
+        "text": "Dan setiap yang ia kerjakan bisa ditulis di dalam kitab, sehingga kitab itu sendiri tahu apa yang dicap dan apa yang tidak.",
+        "gloss": "Karena terhitung, $\\mathrm{Prf}_{\\mathbf{T}}$ terwakili di $\\mathbf{Q}$ oleh $\\varphi_{\\mathrm{Prf}}$: untuk setiap pasangan numeral, $\\mathbf{Q}$ menurunkan $\\varphi_{\\mathrm{Prf}}$ atau ingkarannya."
+      },
+      {
+        "number": 3,
+        "text": "Tetapi bertanya “adakah selembar di seluruh gedung” bukanlah memeriksa satu lembar; itu berjalan di lorong yang tak berujung.",
+        "gloss": "$\\mathrm{Prov}_{\\mathbf{T}}(y) :\\equiv \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)$ memuat kuantor tak berbatas. Gödel mencatat bahwa relasi ke-46 ini satu-satunya yang tak bisa dijamin rekursif."
+      },
+      {
+        "number": 4,
+        "text": "Lalu ditulislah sebuah surat yang menyebut nomornya sendiri dan berkata: aku tak akan dicap.",
+        "gloss": "Lema titik tetap memberi $\\gamma_{\\mathbf{T}}$ dengan $\\mathbf{Q} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$."
+      },
+      {
+        "number": 5,
+        "text": "Bila kitab mengecapnya, lembar capnya sendiri menjadi saksi yang membantah surat itu; maka kitab yang tak bertentangan tak akan mengecapnya.",
+        "gloss": "Lema pertama: bila $\\mathbf{T}$ konsisten, $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$. Derivasi bernomor $m$ akan membuat $\\mathbf{T}$ menurunkan $\\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, setara dengan $\\lnot \\gamma_{\\mathbf{T}}$."
+      },
+      {
+        "number": 6,
+        "text": "Dan celakalah yang berkata “bukan di pintu ini” di setiap pintu, lalu berkata “ada di salah satu pintu”; ia tak pernah dipergoki bertentangan, namun ia tak jujur di mana pun.",
+        "gloss": "Teori tak konsisten-$\\omega$ menyangkal $\\psi(\\overline{n})$ untuk setiap $n$ sambil menurunkan $\\exists x\\, \\psi(x)$. Contohnya $\\mathbf{Q} \\cup \\{\\lnot \\gamma_{\\mathbf{Q}}\\}$, yang tetap konsisten."
+      },
+      {
+        "number": 7,
+        "text": "Maka kitab yang jujur di setiap pintu tak akan menolak surat itu, sebagaimana ia tak mengecapnya.",
+        "gloss": "Lema kedua: bila $\\mathbf{T}$ konsisten-$\\omega$, $\\mathbf{T} \\nvdash \\lnot \\gamma_{\\mathbf{T}}$. Bersama lema pertama: $\\mathbf{T}$ taklengkap."
+      },
+      {
+        "number": 8,
+        "text": "Dan surat yang tak dicap itu berkata benar, sebab memang tak ada cap baginya; orang yang berdiri di luar kitab melihatnya.",
+        "gloss": "Pengayaan: bila $\\mathbf{T}$ konsisten, $\\gamma_{\\mathbf{T}}$ benar di $\\mathfrak{N}$ tetapi tak terturunkan di $\\mathbf{T}$."
+      },
+      {
+        "number": 9,
+        "text": "Masukkanlah surat itu ke dalam kitab, niscaya lahir surat baru bagi kitab yang baru; laci tunggu tak pernah kosong selama kitab itu jujur dan terbaca.",
+        "gloss": "$\\mathbf{T} \\cup \\{\\gamma_{\\mathbf{T}}\\}$ tetap teraksiomakan dan memperluas $\\mathbf{Q}$; bila konsisten-$\\omega$, ia punya kalimat Gödel sendiri yang tak terputuskan olehnya."
+      }
+    ],
+    "closingReflection": "Ayat-ayat ini tidak meratapi kitab yang tak sempurna. Ia memperlihatkan bahwa ketaklengkapan adalah akibat dari dua kebajikan: ketelitian (setiap cap bisa diperiksa) dan kejujuran (tak bertentangan, dan tak mengaku ada sesuatu yang di setiap tempat disangkal). Kitab yang mau teliti dan jujur sekaligus harus rela menyimpan satu surat di laci tunggu. Surat itu bukan aib kitab. Ia tanda bahwa kitab itu tak berbohong tentang dirinya sendiri, dan bahwa selalu ada yang bisa dilihat dari luar kitab, oleh orang yang berdiri di lorong dan membaca isinya."
+  },
+  "socratic": {
+    "title": "Bisakah Sebuah Kalimat Menolak Capnya Sendiri?",
+    "setting": "Sore hari di ruang arsip Lawang Sewu, Semarang, setelah pengunjung museum pulang. Cahaya keemasan masuk lewat jendela lengkung, Si Tok berdiri diam di samping laci tunggu, dan di papan jadwal kunjungan masih tertulis lima langkah Sekar. Sokrates duduk di bangku kayu di bawah kaca patri, dan Sekar, sebagai murid, memegang surat pertamanya.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, sebelum membicarakan suratmu, katakan dulu: teori $\\mathbf{T}$ seperti apa yang sedang kita bicarakan?",
+        "choices": [
+          {
+            "label": "$\\mathbf{T}$ teraksiomakan, memperluas $\\mathbf{Q}$, dan bahasanya memuat bahasa aritmetika.",
+            "nextId": "t2",
+            "insight": "Tepat. Ketiga syarat itu yang membuat relasi bukti terhitung dan terwakili."
+          },
+          {
+            "label": "Sembarang teori yang konsisten.",
+            "nextId": "t2",
+            "insight": "Belum cukup. Tanpa $\\mathbf{Q}$, teori tak bisa mewakili relasi terhitung; tanpa teraksiomakan, derivasinya tak bisa diperiksa mesin."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Apa itu $\\mathrm{Prf}_{\\mathbf{T}}(x, y)$, dan mengapa ia terhitung?",
+        "choices": [
+          {
+            "label": "Relasi: $x$ sandi derivasi di $\\mathbf{T}$ yang kesimpulannya bersandi $y$. Terhitung karena memeriksa derivasi itu mekanis.",
+            "nextId": "t3",
+            "insight": "Benar. Urai $x$, periksa setiap baris terhadap aksioma dan aturan, bandingkan baris terakhir dengan $y$. Semuanya hingga."
+          },
+          {
+            "label": "Formula yang berkata $y$ terbukti.",
+            "nextId": "t3",
+            "insight": "Itu $\\mathrm{Prov}_{\\mathbf{T}}$. $\\mathrm{Prf}_{\\mathbf{T}}$ adalah relasi pada bilangan dengan dua argumen: bukti tertentu dan formula tertentu."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Karena terhitung, ia terwakili oleh formula $\\varphi_{\\mathrm{Prf}}(x, y)$. Apa artinya, tepatnya?",
+        "choices": [
+          {
+            "label": "Bila $\\mathrm{Prf}_{\\mathbf{T}}(m, n)$ maka $\\mathbf{Q} \\vdash \\varphi_{\\mathrm{Prf}}(\\overline{m}, \\overline{n})$; bila tidak, $\\mathbf{Q} \\vdash \\lnot \\varphi_{\\mathrm{Prf}}(\\overline{m}, \\overline{n})$.",
+            "nextId": "t4",
+            "insight": "Tepat, dan perhatikan bahwa kedua arah itu tentang numeral tertentu, satu per satu."
+          },
+          {
+            "label": "$\\mathbf{Q} \\vdash \\forall x\\, \\forall y\\, (\\varphi_{\\mathrm{Prf}}(x, y) \\leftrightarrow \\mathrm{Prf}_{\\mathbf{T}}(x, y))$.",
+            "nextId": "t4",
+            "insight": "Itu bahkan tak bisa ditulis: $\\mathrm{Prf}_{\\mathbf{T}}$ bukan formula, melainkan relasi di luar bahasa. Keterwakilan berbicara tentang numeral, kasus demi kasus."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bagaimana kita menulis “formula bernomor $y$ terturunkan di $\\mathbf{T}$”?",
+        "choices": [
+          {
+            "label": "$\\mathrm{Prov}_{\\mathbf{T}}(y) :\\equiv \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)$.",
+            "nextId": "t5",
+            "insight": "Ya. Ini relasi ke-46 Gödel, $\\mathrm{Bew}$, satu-satunya dalam daftarnya yang tak bisa dijamin rekursif."
+          },
+          {
+            "label": "$\\forall x\\, \\varphi_{\\mathrm{Prf}}(x, y)$.",
+            "nextId": "t5",
+            "insight": "Itu berkata setiap bilangan adalah bukti $y$, mustahil. Terturunkan berarti ada setidaknya satu bukti: kuantor eksistensial."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Sekarang suratmu. Bagaimana kamu memperoleh kalimat yang berkata “aku tidak terturunkan”?",
+        "choices": [
+          {
+            "label": "Terapkan lema titik tetap pada $\\lnot \\mathrm{Prov}_{\\mathbf{T}}(y)$: ada $\\gamma_{\\mathbf{T}}$ dengan $\\mathbf{Q} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$.",
+            "nextId": "t6",
+            "insight": "Tepat. Satu kali pakai lema titik tetap, dan cukup di dalam $\\mathbf{Q}$."
+          },
+          {
+            "label": "Tulis kalimat yang memuat dirinya sendiri di dalam tanda kutip.",
+            "nextId": "t6",
+            "insight": "Mustahil secara harfiah: kalimat tak bisa memuat dirinya sebagai bagian sejati. Yang kita punya hanyalah kesetaraan yang diturunkan $\\mathbf{Q}$, berkat lema titik tetap."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Andaikan $\\mathbf{T} \\vdash \\gamma_{\\mathbf{T}}$. Apa yang terjadi?",
+        "choices": [
+          {
+            "label": "Ada derivasi bernomor $m$; maka $\\mathbf{Q} \\vdash \\varphi_{\\mathrm{Prf}}(\\overline{m}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, lalu $\\mathbf{Q} \\vdash \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, lalu $\\mathbf{T} \\vdash \\lnot \\gamma_{\\mathbf{T}}$.",
+            "nextId": "t7",
+            "insight": "Benar. Maka $\\mathbf{T}$ tak konsisten. Jadi bila $\\mathbf{T}$ konsisten, $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$."
+          },
+          {
+            "label": "$\\gamma_{\\mathbf{T}}$ menjadi salah, jadi kita dapat paradoks.",
+            "nextId": "t7",
+            "insight": "Bukan paradoks: yang kita dapat adalah derivasi $\\lnot \\gamma_{\\mathbf{T}}$ di dalam $\\mathbf{T}$, sehingga $\\mathbf{T}$ tak konsisten. Kesimpulannya teorema, bukan paradoks."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Langkah mana dalam bukti itu yang memakai keterwakilan?",
+        "choices": [
+          {
+            "label": "Dari $\\mathrm{Prf}_{\\mathbf{T}}(m, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ ke $\\mathbf{Q} \\vdash \\varphi_{\\mathrm{Prf}}(\\overline{m}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$: arah positif, untuk satu bilangan $m$.",
+            "nextId": "t8",
+            "insight": "Tepat. Saksi yang bisa ditunjuk. Lema pertama hanya memerlukan arah ini."
+          },
+          {
+            "label": "Dari $\\mathbf{Q} \\vdash \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ ke $\\mathbf{T} \\vdash \\lnot \\gamma_{\\mathbf{T}}$.",
+            "nextId": "t8",
+            "insight": "Langkah itu memakai kesetaraan titik tetap dan bahwa $\\mathbf{T}$ memuat $\\mathbf{Q}$. Keterwakilan dipakai satu langkah sebelumnya."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Sekarang andaikan $\\mathbf{T} \\vdash \\lnot \\gamma_{\\mathbf{T}}$, dan $\\mathbf{T}$ konsisten. Apakah kita langsung mendapat kontradiksi?",
+        "choices": [
+          {
+            "label": "Tidak langsung. $\\mathbf{T}$ menurunkan $\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ dan menyangkal setiap numeral, tetapi keduanya tak bertabrakan dalam derivasi hingga.",
+            "nextId": "t9",
+            "insight": "Benar. Itulah sebabnya konsistensi saja tak cukup di sini."
+          },
+          {
+            "label": "Ya, karena tak ada derivasi $\\gamma_{\\mathbf{T}}$, jadi $\\mathbf{T} \\vdash \\forall x\\, \\lnot \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$.",
+            "nextId": "t9",
+            "insight": "Di situlah jebakannya. Keterwakilan memberi penyangkalan untuk setiap numeral satu per satu, bukan kalimat berkuantor universal."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Jadi sifat apa yang dibutuhkan Gödel? Rumuskan.",
+        "choices": [
+          {
+            "label": "Konsisten-$\\omega$: bila $\\mathbf{T} \\vdash \\lnot \\psi(\\overline{n})$ untuk setiap $n$, maka $\\mathbf{T} \\nvdash \\exists x\\, \\psi(x)$.",
+            "nextId": "t10",
+            "insight": "Tepat. Teori tak boleh mengaku ada bilangan dengan sifat $\\psi$ sambil menyangkal $\\psi$ untuk setiap numeral."
+          },
+          {
+            "label": "Konsisten-$\\omega$: $\\mathbf{T}$ tak menurunkan $\\psi$ dan $\\lnot \\psi$ untuk $\\psi$ mana pun.",
+            "nextId": "t10",
+            "insight": "Itu konsistensi biasa. Konsisten-$\\omega$ menyangkut keluarga tak berhingga $\\lnot \\psi(\\overline{0}), \\lnot \\psi(\\overline{1}), \\dots$ berhadapan dengan $\\exists x\\, \\psi(x)$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Mana yang lebih kuat, konsisten atau konsisten-$\\omega$?",
+        "choices": [
+          {
+            "label": "Konsisten-$\\omega$. Teori tak konsisten menurunkan semua, jadi pasti tak konsisten-$\\omega$; sebaliknya $\\mathbf{Q} \\cup \\{\\lnot \\gamma_{\\mathbf{Q}}\\}$ konsisten tapi tak konsisten-$\\omega$.",
+            "nextId": "t11",
+            "insight": "Sempurna, kedua arah sekaligus."
+          },
+          {
+            "label": "Konsisten, karena ia berlaku untuk semua formula.",
+            "nextId": "t11",
+            "insight": "Justru sebaliknya: setiap teori konsisten-$\\omega$ itu konsisten, tetapi ada teori konsisten yang tak konsisten-$\\omega$, seperti buku Bayu."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dengan konsisten-$\\omega$, bagaimana kita menyimpulkan $\\mathbf{T} \\nvdash \\lnot \\gamma_{\\mathbf{T}}$?",
+        "choices": [
+          {
+            "label": "Bila $\\mathbf{T} \\vdash \\lnot \\gamma_{\\mathbf{T}}$, maka $\\mathbf{T} \\vdash \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ dan $\\mathbf{T} \\vdash \\lnot \\varphi_{\\mathrm{Prf}}(\\overline{n}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ untuk setiap $n$: tak konsisten-$\\omega$.",
+            "nextId": "t12",
+            "insight": "Benar, dengan $\\psi(x) := \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$. Penyangkalan per numeral datang dari lema pertama dan arah negatif keterwakilan."
+          },
+          {
+            "label": "Karena $\\gamma_{\\mathbf{T}}$ benar, ingkarannya salah, jadi tak terturunkan.",
+            "nextId": "t12",
+            "insight": "Itu memakai kebenaran di $\\mathfrak{N}$ dan anggapan bahwa $\\mathbf{T}$ hanya menurunkan yang benar. Lema kedua naskah lebih umum: ia hanya memakai konsisten-$\\omega$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Apakah menambahkan $\\gamma_{\\mathbf{T}}$ sebagai aksioma menyelamatkan kelengkapan?",
+        "choices": [
+          {
+            "label": "Tidak. $\\mathbf{T} \\cup \\{\\gamma_{\\mathbf{T}}\\}$ masih teraksiomakan dan memuat $\\mathbf{Q}$, jadi punya kalimat Gödel sendiri bila konsisten-$\\omega$.",
+            "nextId": "t13",
+            "insight": "Tepat. Setiap tambalan melahirkan surat baru."
+          },
+          {
+            "label": "Ya, karena sekarang $\\gamma_{\\mathbf{T}}$ terturunkan.",
+            "nextId": "t13",
+            "insight": "$\\gamma_{\\mathbf{T}}$ memang terturunkan, tetapi teori baru punya relasi bukti baru, dan lema titik tetap memberinya $\\gamma_{\\mathbf{T}'}$ yang baru."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Mari kita simpulkan. Bila $\\mathbf{T}$ teraksiomakan dan memperluas $\\mathbf{Q}$, relasi buktinya terwakili, dan formula keterbuktiannya $\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)$ bisa diumpankan ke lema titik tetap untuk mendapat $\\gamma_{\\mathbf{T}}$, surat yang berkata “aku tidak terturunkan”. Bila $\\mathbf{T}$ konsisten, ia tak menurunkan surat itu, karena bukti nyata akan menjadi saksi yang membantahnya. Bila $\\mathbf{T}$ konsisten-$\\omega$, ia juga tak menyangkalnya, karena menyangkalnya berarti mengaku ada bukti sambil menyangkal setiap calon bukti. Maka $\\mathbf{T}$ taklengkap, dan kita tahu persis kalimat mana yang tertinggal. Seperti surat di laci tunggumu, Sekar: tak dicap, tak ditolak, dan benar."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Sekar Pramesti · Arsip",
+    "authorHandle": "@sekar_lawangsewu",
+    "authorBio": "Mahasiswi kearsipan, magang di Balai Arsip Lawang Sewu, Semarang. Menulis satu surat yang sampai sekarang tak bisa dicap dan tak bisa ditolak. Bangga.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Minggu ini aku menulis surat yang isinya cuma satu kalimat: “surat bernomor ini tak pernah disahkan oleh Buku Pasal.” Ternyata itu persis kalimat Gödel. Utas tentang teorema ketaklengkapan pertama, versi Gödel sendiri, dari ruang arsip Lawang Sewu.",
+        "likes": "5,1 rb",
+        "reposts": "1,4 rb"
+      },
+      {
+        "index": 2,
+        "text": "1/ Bahan pertama: relasi bukti. Prf_T(x, y) berlaku kalau x adalah nomor derivasi di T yang kesimpulannya formula bernomor y. Kalau aksioma T bisa diperiksa mesin, relasi ini juga bisa diperiksa mesin. Robot arsip kami, Si Tok, melakukannya tiap hari tanpa paham isinya.",
+        "formula": "\\mathrm{Prf}_{\\mathbf{T}}(x, y) \\text{ terputuskan}",
+        "likes": "2,6 rb",
+        "reposts": "590"
+      },
+      {
+        "index": 3,
+        "text": "2/ Karena terhitung, Prf_T terwakili di Q oleh formula φ_Prf(x, y). Lalu “y terturunkan di T” ditulis Prov_T(y) = ∃x φ_Prf(x, y). Gödel menyebutnya Bew, relasi ke-46 di daftarnya, dan bilang cuma yang ini yang tak bisa dijamin rekursif. Kuantor ∃x-nya tak berbatas.",
+        "formula": "\\mathrm{Prov}_{\\mathbf{T}}(y) :\\equiv \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)",
+        "likes": "2,2 rb",
+        "reposts": "471",
+        "reply": {
+          "handle": "@bayu_tambaklorok",
+          "displayName": "Bayu",
+          "time": "2 jam lalu",
+          "text": "intinya si tok bisa cek satu lembar, tapi ga bisa janji nemu kalau lembarnya ga ada ya",
+          "nestedReply": {
+            "handle": "@sekar_lawangsewu",
+            "displayName": "Sekar Pramesti · Arsip",
+            "time": "2 jam lalu",
+            "text": "persis mas, kayak bapak nyari kapal hilang"
+          }
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Lema titik tetap memberi kalimat γ_T dengan Q ⊢ γ_T ↔ ¬Prov_T(⌜γ_T⌝). Bacanya: “aku tidak terturunkan di T”. Ini paradoks pembohong, tapi “salah” diganti “tak terturunkan”. Karena keterturunan bisa ditulis dalam aritmetika, hasilnya bukan paradoks, tapi teorema.",
+        "formula": "\\mathbf{Q} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)",
+        "likes": "3,0 rb",
+        "reposts": "812"
+      },
+      {
+        "index": 5,
+        "text": "4/ Lema 1: kalau T konsisten, T ⊬ γ_T. Andaikan T ⊢ γ_T dengan derivasi bernomor m. Keterwakilan: Q ⊢ φ_Prf(m̄, ⌜γ_T⌝), jadi Q ⊢ Prov_T(⌜γ_T⌝), jadi T ⊢ ¬γ_T. T bilang ya dan tidak sekaligus. Cap SAH-nya memakan diri sendiri.",
+        "formula": "\\mathbf{T} \\text{ konsisten} \\Rightarrow \\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}",
+        "likes": "2,4 rb",
+        "reposts": "530"
+      },
+      {
+        "index": 6,
+        "text": "5/ Lema 2 lebih licik. Kalau T ⊢ ¬γ_T, T mengaku “ada bukti γ_T” sambil menyangkal tiap calon bukti satu per satu: bukan 0, bukan 1, bukan 2… Tidak ada kontradiksi dalam langkah hingga! Gödel butuh syarat lebih kuat: konsisten-ω.",
+        "formula": "\\mathbf{T} \\vdash \\lnot\\psi(\\overline{n}) \\text{ untuk setiap } n \\Rightarrow \\mathbf{T} \\nvdash \\exists x\\, \\psi(x)",
+        "likes": "2,9 rb",
+        "reposts": "702",
+        "reply": {
+          "handle": "@bayu_tambaklorok",
+          "displayName": "Bayu",
+          "time": "1 jam lalu",
+          "text": "itu kayak juragan yg bilang ada kakap di salah satu perahu padahal semua palka kosong"
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Teorema: kalau T teraksiomakan, memperluas Q, dan konsisten-ω, T tak menurunkan γ_T dan tak menyangkalnya. T taklengkap, dan kita tahu kalimat mana yang tertinggal. Beda dengan bukti lewat ketakterputusan yang cuma bilang “pasti ada”.",
+        "formula": "\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}},\\quad \\mathbf{T} \\nvdash \\lnot\\gamma_{\\mathbf{T}}",
+        "likes": "3,6 rb",
+        "reposts": "980"
+      },
+      {
+        "index": 8,
+        "text": "7/ Bonus: kalau T konsisten, γ_T malah benar di bilangan asli, karena memang tak ada buktinya. Masukkan γ_T jadi aksioma? Buku baru dapat surat Gödel baru. Minggu depan: Rosser, yang bikin syarat ω hilang. Suratku masih di laci tunggu. Tak dicap, tak ditolak.",
+        "likes": "4,4 rb",
+        "reposts": "1,2 rb"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat pendek dari ruang arsip Lawang Sewu, masing-masing dengan gaungnya di dalam teori.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Memeriksa satu lembar itu mudah; menjanjikan tak ada lembar di seluruh gedung itu lain perkara.",
+        "resonance": "$\\mathrm{Prf}_{\\mathbf{T}}(x, y)$ terputuskan, tetapi $\\mathrm{Prov}_{\\mathbf{T}}(y) :\\equiv \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)$ memuat kuantor tak berbatas dan tidak terputuskan."
+      },
+      {
+        "number": "02",
+        "text": "Surat yang berkata ia tak akan dicap tidak berbohong; ia hanya menolak menjadi milik cap itu.",
+        "resonance": "$\\gamma_{\\mathbf{T}}$ setara dengan $\\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$: paradoks pembohong dengan “salah” diganti “tak terturunkan”."
+      },
+      {
+        "number": "03",
+        "text": "Cap yang turun pada surat itu menjadi saksi yang membantahnya.",
+        "resonance": "Lema pertama: derivasi bernomor $m$ membuat $\\mathbf{Q} \\vdash \\varphi_{\\mathrm{Prf}}(\\overline{m}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, lalu $\\mathbf{T} \\vdash \\lnot \\gamma_{\\mathbf{T}}$."
+      },
+      {
+        "number": "04",
+        "text": "Tidak bertentangan itu murah; jujur di setiap pintu itu mahal.",
+        "resonance": "Konsisten-$\\omega$ berakibat konsisten, tetapi tidak sebaliknya: $\\mathbf{Q} \\cup \\{\\lnot \\gamma_{\\mathbf{Q}}\\}$ konsisten dan tak konsisten-$\\omega$."
+      },
+      {
+        "number": "05",
+        "text": "Yang berkata “bukan di sini” di setiap pintu, lalu berkata “ada di salah satunya”, tak pernah tertangkap berdusta, dan tak pernah bisa dipercaya.",
+        "resonance": "Teori tak konsisten-$\\omega$: $\\mathbf{T} \\vdash \\lnot \\psi(\\overline{n})$ untuk setiap $n$ dan $\\mathbf{T} \\vdash \\exists x\\, \\psi(x)$."
+      },
+      {
+        "number": "06",
+        "text": "Setiap numeral satu per satu belum sama dengan semua bilangan sekaligus.",
+        "resonance": "Keterwakilan memberi $\\mathbf{Q} \\vdash \\lnot \\varphi_{\\mathrm{Prf}}(\\overline{n}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ untuk setiap $n$, bukan $\\mathbf{Q} \\vdash \\forall x\\, \\lnot \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$."
+      },
+      {
+        "number": "07",
+        "text": "Tahu ada yang tertinggal itu satu hal; bisa menunjuknya itu hal lain.",
+        "resonance": "Bukti lewat ketakterputusan hanya menjamin ada kalimat yang tak terputuskan; jalan Gödel menunjuknya: $\\gamma_{\\mathbf{T}}$."
+      },
+      {
+        "number": "08",
+        "text": "Laci tunggu tak pernah kosong selama kitabnya teliti dan jujur.",
+        "resonance": "Untuk setiap $\\mathbf{T} \\supseteq \\mathbf{Q}$ yang teraksiomakan dan konsisten-$\\omega$, termasuk $\\mathbf{T} \\cup \\{\\gamma_{\\mathbf{T}}\\}$ bila tetap konsisten-$\\omega$, ada kalimat Gödel yang tak terputuskan."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Pintu yang Kesekian",
+    "subtitle": "Catatan batin Bayu, anak nelayan Tambak Lorok, pada malam ia duduk bersandar di kusen pintu Lawang Sewu sementara robot juru arsip membuka pintu demi pintu",
+    "paragraphs": [
+      "Pintu yang keberapa ini, aku sudah lupa menghitung, lampunya kuning, lengkungnya putih, di kaca seberang lengkung yang sama muncul lagi dan lagi seperti ombak yang tak pernah sampai pantai, dan Si Tok membuka pintu itu dengan tangan kayunya yang pelan, memeriksa lembar di dalamnya, baris demi baris, lalu capnya turun, BUKAN, suaranya kecil seperti ketukan jari di meja, dan aku tahu pintu berikutnya akan sama, dan yang berikutnya lagi, dan pasal yang kutulis di halaman belakang buku itu masih berbunyi sama, ada pintu yang menyimpan pengesahannya, ada, ada, padahal setiap kali Si Tok bertanya aku sendiri mengangguk, ya, bukan yang ini, ya, bukan yang ini, dan aku ingat Bapak di dermaga subuh-subuh, senternya menyapu palka demi palka, kosong, kosong, dan juragan bersarung itu di ujung dermaga terus menunjuk, ada kakap, ada, di salah satunya.",
+      "Bapak tidak pernah marah pada juragan itu, ia cuma diam lalu tidak lagi menjual ikan kepadanya, dan dulu aku tak paham kenapa, juragan itu kan tidak pernah tertangkap bohong, setiap perahu yang diperiksa ia akui kosong, tapi sekarang di lorong ini aku mengerti, orang yang di setiap tempat berkata tidak ada lalu berkata pasti ada, ia tidak bisa dipergoki, tapi ia juga tidak bisa dipegang, dan buku yang kutambah pasal tadi sore jadi seperti juragan itu, tidak bertentangan, Si Tok mencari sampai lampu menyala dan tak menemukan apa-apa, tapi buku itu sudah tidak jujur pada bilangan, Pak Harjo menyebutnya konsisten tapi tidak konsisten-omega, lidahku keseleo mengucapkannya, omega, huruf terakhir, seperti pintu terakhir yang tak pernah ada.",
+      "Sekar di ruang arsip mengembalikan suratnya ke laci tunggu, aku bisa mendengar laci jati itu bergeser, dan surat itu masih bilang hal yang sama, surat bernomor ini tak pernah disahkan, dan lucunya itu benar, memang tak pernah disahkan, buku tidak bisa menurunkannya tapi aku yang duduk di luar buku bisa melihatnya, dan kalau aku masukkan surat itu jadi pasal baru Sekar akan menulis surat lain lagi, katanya tak habis-habis, tak habis-habis seperti lorong ini, seperti pantulan di kaca itu, dan anehnya aku tidak sedih, aku cuma mau pulang ke Tambak Lorok, membantu Bapak memeriksa palka besok subuh, dan kalau ada juragan yang bilang ada kakap di salah satu perahu, aku akan bertanya, perahu yang mana, tunjukkan nomornya."
+    ]
+  },
+  "song": {
+    "title": "Laci Tunggu",
+    "artist": "Sekar & Gambang Lorong",
+    "album": "Almanak Ketaklengkapan dan Keterbuktian · Lagu Ketiga",
+    "tempo": "88 BPM · Pop dengan irama gambang Semarang",
+    "keySignature": "D Minor",
+    "coverImage": "/images/teorema-ketaklengkapan-pertama/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Di Lawang Sewu lampu menyala satu-satu,",
+          "Si Tok membaca nomor, tak pernah huruf,",
+          "kutulis surat yang menyebut nomorku,",
+          "isinya: aku tak akan dicap, tak akan lulus."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Kalau dicap sah, lembarnya jadi saksi,",
+          "buku pasal membaca, lalu membantah,",
+          "ya dan tidak dalam satu lembar lagi,",
+          "maka buku yang jujur tak akan mengesah."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Laci tunggu, laci tunggu,",
+          "suratku menunggu di laci jatimu,",
+          "tak dicap, tak ditolak, selamanya di situ,",
+          "dan isinya benar, di luar bukumu."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-B-A-B",
+        "lines": [
+          "Bayu menulis pasal: suratmu sudah lulus,",
+          "pintu nol dibuka, bukan di sini,",
+          "pintu satu, pintu dua, kosong terus,",
+          "tapi buku berkata: pintunya ada, pasti."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Bapak di dermaga memeriksa perahu,",
+          "palka demi palka, kosong selalu,",
+          "jujurlah di setiap pintu yang kau buka,",
+          "jangan bilang ada bila semua tiada."
+        ]
+      },
+      {
+        "label": "Reff Penutup",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Laci tunggu, laci tunggu,",
+          "tambah aku jadi pasal, lahir surat baru,",
+          "tak dicap, tak ditolak, selamanya di situ,",
+          "selama bukumu teliti dan jujur selalu."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai lagu pop yang ditopang irama gambang Semarang, kesenian khas Semarang yang memadukan gambang kayu, kendang, bonang, kempul, gong, suling, dan alat gesek berdawai dua, dengan cengkok yang memadukan warna Jawa dan Tionghoa sebagaimana kota pelabuhan itu sendiri, dan berkerabat dengan gambang kromong Betawi. Gambang kayu memainkan pola berulang yang naik satu nada setiap ketukan, seperti lampu lorong Lawang Sewu yang menyala satu per satu. Di bait-bait, kendang menjawab setiap larik dengan ketukan pendek yang sama, seperti cap BUKAN yang turun di setiap pintu. Reff dinyanyikan bersama, dengan suling memanjang di atasnya. Bridge melambat: alat musik berhenti satu per satu, tinggal gambang yang mengulang dua nada, seperti senter nelayan yang menyapu palka demi palka. Reff Penutup kembali penuh dan berhenti pada akor yang tak diselesaikan, seperti surat yang tetap di laci tunggu."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Lorong Seribu Pintu",
+    "intro": "Duduklah dengan nyaman, letakkan tangan di pangkuan, dan biarkan bahumu turun. Kita akan berjalan di lorong Lawang Sewu pada malam hari, duduk di meja seorang robot juru arsip, menulis sebuah surat yang menyebut dirinya, membuka pintu demi pintu bersama sebuah cap kuningan, dan berdiri di depan sebuah laci jati. Bernapaslah perlahan, dan ikuti setiap langkah tanpa terburu-buru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Lorong yang Menyala Satu per Satu",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di ujung lorong panjang sebuah gedung tua di Semarang. Lampu-lampu menyala satu per satu dari dekatmu ke kejauhan, dan setiap lampu memperlihatkan satu lengkung jendela lagi, satu pintu kayu tinggi lagi. Di kaca jendela, lengkung-lengkung itu memantul dan memantul, sampai lorong di depanmu tampak tak berujung.",
+        "sensoryCue": "Rasakan lantai tegel yang sejuk di telapak kakimu dan bau kayu jati tua yang samar.",
+        "image": "/images/teorema-ketaklengkapan-pertama/guided-1.webp",
+        "conceptAnchor": "Domain bilangan asli: setiap pintu satu bilangan, dan pintunya tak pernah habis. Pertanyaan topik: adakah kalimat yang tak bisa diturunkan maupun disangkal $\\mathbf{T}$, dan bisakah kita menunjuknya?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Meja Robot Juru Arsip",
+        "durationSeconds": 35,
+        "prompt": "Di sebuah ruang di sisi lorong, seorang robot dari kayu jati dan kuningan duduk di meja. Di depannya ada selembar kertas panjang berisi baris-baris kalimat. Ia memeriksa baris pertama, lalu kedua, lalu ketiga, tanpa tergesa, dan ketika baris terakhir selesai, tangan capnya turun pelan ke kertas. Ia tak paham isinya. Ia hanya teliti.",
+        "sensoryCue": "Dengarkan bunyi cap kuningan yang menyentuh kertas: satu ketukan lembut, lalu sunyi.",
+        "conceptAnchor": "Relasi bukti $\\mathrm{Prf}_{\\mathbf{T}}(x, y)$ terputuskan, jadi terwakili oleh $\\varphi_{\\mathrm{Prf}}(x, y)$. Keterbuktian adalah $\\mathrm{Prov}_{\\mathbf{T}}(y) :\\equiv \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Surat yang Menyebut Dirinya",
+        "durationSeconds": 35,
+        "prompt": "Ambillah selembar kertas di meja itu. Tuliskan satu kalimat: surat bernomor ini tak pernah dicap. Lalu lihat robot itu menghitung nomor suratmu, dan nomornya sama persis dengan nomor yang tertulis di dalamnya. Pegang surat itu sebentar. Ia tidak berbohong. Ia hanya berkata sesuatu tentang dirinya.",
+        "sensoryCue": "Rasakan kertas yang sedikit kasar di ujung jarimu, dan tinta nila yang masih basah.",
+        "conceptAnchor": "Lema titik tetap memberi $\\gamma_{\\mathbf{T}}$ dengan $\\mathbf{Q} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$. Bila $\\mathbf{T}$ konsisten, $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Pintu demi Pintu",
+        "durationSeconds": 40,
+        "prompt": "Sekarang berjalanlah bersama robot itu menyusuri lorong. Ia membuka pintu pertama dan memeriksa lembar di dalamnya: bukan pengesahan suratmu. Pintu kedua: bukan. Pintu ketiga: bukan. Ikuti iramanya, buka, periksa, bukan, buka, periksa, bukan. Lalu bayangkan seseorang di belakangmu berkata, pengesahannya ada di salah satu pintu. Perhatikan rasa janggal di dadamu.",
+        "sensoryCue": "Rasakan napasmu mengikuti irama pintu: tarik saat pintu dibuka, hembuskan saat cap turun.",
+        "conceptAnchor": "Konsisten-$\\omega$: bila $\\mathbf{T} \\vdash \\lnot \\psi(\\overline{n})$ untuk setiap $n$, maka $\\mathbf{T} \\nvdash \\exists x\\, \\psi(x)$. Dengan syarat ini, $\\mathbf{T} \\nvdash \\lnot \\gamma_{\\mathbf{T}}$."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Laci Jati di Ujung Ruang",
+        "durationSeconds": 35,
+        "prompt": "Kembalilah ke ruang arsip. Di ujungnya ada laci jati panjang, laci tunggu. Masukkan suratmu ke sana. Ia tak dicap, tak ditolak, dan ia akan tetap di sana. Lihat isinya sekali lagi, dan sadari bahwa isinya benar. Tutup laci itu perlahan, tarik napas panjang, dan ketika kamu siap, bukalah matamu.",
+        "sensoryCue": "Dengarkan laci kayu yang bergeser menutup, pelan, lalu senyap.",
+        "conceptAnchor": "Teorema ketaklengkapan pertama: $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$ dan $\\mathbf{T} \\nvdash \\lnot \\gamma_{\\mathbf{T}}$; bila $\\mathbf{T}$ konsisten, $\\gamma_{\\mathbf{T}}$ benar di $\\mathfrak{N}$."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang sering muncul ketika pertama kali menelusuri bukti Gödel: apa saja bahannya, mengapa setiap langkah sah, di mana orang sering tergelincir, dan bagaimana bagian ini terhubung dengan bab-bab sebelumnya serta teorema Rosser.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa isi teorema bagian ini?",
+        "answer": "Bila $\\mathbf{T}$ teraksiomakan, memperluas $\\mathbf{Q}$, dan konsisten-$\\omega$, maka $\\mathbf{T}$ tidak lengkap. Lebih tepatnya, kalimat Gödel $\\gamma_{\\mathbf{T}}$ tidak diturunkan dan tidak disangkal oleh $\\mathbf{T}$.",
+        "formula": "\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}} \\quad\\text{dan}\\quad \\mathbf{T} \\nvdash \\lnot\\gamma_{\\mathbf{T}}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Bahan apa saja yang dipakai buktinya?",
+        "answer": "Empat bahan dari bab-bab sebelumnya: (1) aritmetisasi sintaks, sehingga formula dan derivasi punya bilangan Gödel; (2) relasi bukti $\\mathrm{Prf}_{\\mathbf{T}}$ terhitung bila $\\mathbf{T}$ teraksiomakan; (3) setiap relasi terhitung terwakili di $\\mathbf{Q}$; (4) lema titik tetap. Selebihnya logika biasa."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa bedanya $\\mathrm{Prf}_{\\mathbf{T}}$ dan $\\mathrm{Prov}_{\\mathbf{T}}$?",
+        "answer": "$\\mathrm{Prf}_{\\mathbf{T}}(x, y)$ adalah relasi pada bilangan: $x$ sandi derivasi dengan kesimpulan bersandi $y$. Ia terputuskan. $\\mathrm{Prov}_{\\mathbf{T}}(y)$ adalah formula $\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)$, “ada derivasi bagi $y$”. Kuantor tak berbatas di depannya membuat keterbuktian tidak terputuskan (untuk $\\mathbf{T}$ konsisten), walau tercacah terhitung."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Mengapa teorema ini butuh konsisten-$\\omega$, padahal bab sebelumnya cukup dengan konsisten?",
+        "answer": "Bab Teori dan Komputabilitas memakai ketakterputusan dan tidak menunjuk kalimatnya. Bagian ini menunjuk kalimatnya, $\\gamma_{\\mathbf{T}}$, dan untuk menolak $\\mathbf{T} \\vdash \\lnot \\gamma_{\\mathbf{T}}$ diperlukan konsisten-$\\omega$. Teorema Rosser di bagian berikutnya menunjuk kalimat lain dan cukup dengan konsisten."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner$ di dalam formula?",
+        "answer": "Di luar formula, $\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner$ adalah bilangan Gödel $\\gamma_{\\mathbf{T}}$, sebuah bilangan asli. Di dalam formula, yang dimaksud adalah numeralnya: term $0$ yang diikuti penerus sebanyak bilangan itu. Naskah Open Logic membedakan keduanya dengan tanda berbeda; di sini konteks yang membedakan."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa formula pewakil ditulis $\\varphi_{\\mathrm{Prf}}$ dan bukan $\\mathrm{Prf}_{\\mathbf{T}}$ saja?",
+        "answer": "Supaya relasi (benda di luar bahasa, tentang bilangan) tak tertukar dengan formula (untaian simbol di dalam bahasa). Kebiasaan bab Keterwakilan dalam Q: relasi $R$ diwakili formula $\\varphi_R$. Naskah memakai huruf tegak berbeda untuk keduanya."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu $\\mathrm{Bew}$ dan $x\\,B\\,y$?",
+        "answer": "Nama Gödel sendiri di makalah tahun 1931. $x\\,B\\,y$, relasi ke-45 dalam daftarnya, adalah relasi bukti: $x$ bukti bagi $y$. $\\mathrm{Bew}(y)$, relasi ke-46, didefinisikan sebagai “ada $x$ dengan $x\\,B\\,y$”; kata Jerman beweisbar berarti dapat dibuktikan.",
+        "formula": "\\mathrm{Bew}(y) \\equiv \\exists x\\,(x\\,B\\,y)"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana definisi konsisten-$\\omega$ ditulis dengan rapi?",
+        "answer": "Untuk setiap formula $\\psi(x)$ dengan satu variabel bebas: bila $\\mathbf{T} \\vdash \\lnot \\psi(\\overline{n})$ untuk setiap bilangan $n$, maka $\\mathbf{T} \\nvdash \\exists x\\, \\psi(x)$. Premisnya adalah keluarga tak berhingga derivasi, satu untuk setiap numeral, bukan satu derivasi $\\forall x\\, \\lnot \\psi(x)$.",
+        "formula": "\\big(\\forall n \\in \\mathbb{N}\\ (\\mathbf{T} \\vdash \\lnot\\psi(\\overline{n}))\\big) \\Rightarrow \\mathbf{T} \\nvdash \\exists x\\, \\psi(x)"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Bukankah $\\gamma_{\\mathbf{T}}$ memuat dirinya sendiri? Itu kan mustahil.",
+        "answer": "Ia tidak memuat dirinya secara harfiah. $\\gamma_{\\mathbf{T}}$ memuat sebuah term, dan $\\mathbf{Q}$ bisa menurunkan bahwa term itu bernilai bilangan Gödel $\\gamma_{\\mathbf{T}}$. Yang dijamin lema titik tetap hanyalah kesetaraan $\\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ yang diturunkan $\\mathbf{Q}$."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Kalau $\\mathbf{T}$ konsisten dan tak menurunkan $\\gamma_{\\mathbf{T}}$, bukankah $\\mathbf{T}$ langsung menurunkan $\\forall x\\, \\lnot \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$?",
+        "answer": "Tidak. Keterwakilan memberi $\\mathbf{T} \\vdash \\lnot \\varphi_{\\mathrm{Prf}}(\\overline{n}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ untuk setiap $n$ secara terpisah. Dari tak berhingga banyak derivasi itu tak otomatis lahir satu derivasi kalimat universal. Seandainya lahir, $\\mathbf{T}$ akan menurunkan $\\gamma_{\\mathbf{T}}$, bertentangan dengan lema pertama."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah teorema ini berkata ada kebenaran yang tak bisa dibuktikan sama sekali?",
+        "answer": "Tidak. $\\gamma_{\\mathbf{T}}$ tak terturunkan di $\\mathbf{T}$, tetapi jelas terturunkan di $\\mathbf{T} \\cup \\{\\gamma_{\\mathbf{T}}\\}$. Ketaklengkapan selalu relatif terhadap satu teori. Yang mustahil adalah satu teori teraksiomakan yang konsisten-$\\omega$, memuat $\\mathbf{Q}$, dan menurunkan atau menyangkal semuanya."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah “lengkap” di sini sama dengan teorema kelengkapan Gödel?",
+        "answer": "Tidak. Teorema kelengkapan (Bab Kelengkapan) berkata setiap konsekuensi semantik bisa diturunkan, untuk teori apa pun. “Lengkap” di sini sifat teori: untuk setiap kalimat $\\varphi$, $\\mathbf{T} \\vdash \\varphi$ atau $\\mathbf{T} \\vdash \\lnot \\varphi$. Keduanya karya Gödel, dan keduanya tidak bertentangan: $\\gamma_{\\mathbf{T}}$ benar di $\\mathfrak{N}$ tetapi salah di beberapa model tak standar $\\mathbf{T}$."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa padanan surat Sekar dalam bahasa teori?",
+        "answer": "Surat itu kalimat Gödel $\\gamma_{\\mathbf{T}}$. Nomor induknya adalah $\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner$, Buku Pasal adalah $\\mathbf{T}$, cap SAH adalah derivasi, dan “surat bernomor ini tak pernah disahkan” adalah $\\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$. Resep kutipan Sekar adalah lema titik tetap."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Mengapa juragan di Tambak Lorok cocok untuk tak konsisten-$\\omega$?",
+        "answer": "Ia mengakui setiap perahu kosong (“bukan yang ini”) tetapi tetap berkata ada kakap di salah satu perahu. Ia tak pernah tertangkap berkata ya dan tidak tentang perahu yang sama, jadi ia “konsisten”. Tetapi ia salah tentang perahu-perahu itu secara keseluruhan: tak konsisten-$\\omega$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Apakah $\\mathbf{PA}$ memenuhi syarat teorema?",
+        "answer": "Ya. $\\mathbf{PA}$ teraksiomakan dan memuat $\\mathbf{Q}$. Ia konsisten-$\\omega$ karena benar di $\\mathfrak{N}$: bila $\\mathbf{PA}$ menyangkal $\\psi(\\overline{n})$ untuk setiap $n$, maka $\\exists x\\, \\psi(x)$ salah di $\\mathfrak{N}$, dan $\\mathbf{PA}$ hanya menurunkan yang benar. Jadi $\\gamma_{\\mathbf{PA}}$ tak terputuskan oleh $\\mathbf{PA}$. (Argumen ini pengayaan.)"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Benarkah $\\gamma_{\\mathbf{T}}$ itu benar?",
+        "answer": "Bila $\\mathbf{T}$ konsisten, ya, di model standar $\\mathfrak{N}$. Lema pertama menjamin tak ada derivasi $\\gamma_{\\mathbf{T}}$, jadi $\\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ benar di $\\mathfrak{N}$, dan kesetaraan titik tetap (yang benar di $\\mathfrak{N}$ karena diturunkan $\\mathbf{Q}$) memindahkan kebenaran itu ke $\\gamma_{\\mathbf{T}}$. Ini pengayaan; naskah bagian ini tidak membicarakan kebenaran."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Bagaimana dengan $\\mathbf{Q} \\cup \\{\\lnot \\gamma_{\\mathbf{Q}}\\}$?",
+        "answer": "Itu latihan naskah: teori ini konsisten (bila tidak, $\\mathbf{Q} \\vdash \\gamma_{\\mathbf{Q}}$, bertentangan dengan lema pertama untuk $\\mathbf{Q}$) tetapi tak konsisten-$\\omega$ (ia menyangkal $\\varphi_{\\mathrm{Prf}}(\\overline{n}, \\ulcorner \\gamma_{\\mathbf{Q}} \\urcorner)$ untuk setiap $n$ sambil menurunkan $\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{Q}} \\urcorner)$). Jadi konsisten tidak berakibat konsisten-$\\omega$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa teori tak konsisten-$\\omega$ seperti itu masih punya model?",
+        "answer": "Karena konsisten, teori itu punya model (teorema kelengkapan). Modelnya pasti tak standar: di sana ada anggota domain yang bukan nilai numeral mana pun, dan anggota itulah yang menjadi “saksi” $\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{Q}} \\urcorner)$. Di bagian tentang model tak standar, anggota seperti itu sudah kita temui. (Pengayaan.)"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa hubungan bagian ini dengan teorema titik tetap Kleene?",
+        "answer": "Keduanya rujukan diri lewat diagonalisasi. Teorema titik tetap Kleene (bab fungsi rekursif) membuat program yang memakai indeksnya sendiri; lema titik tetap membuat kalimat yang membicarakan bilangan Gödelnya sendiri. Naskah menyebut keduanya pada dasarnya gagasan yang sama, untuk benda yang berbeda: fungsi di sana, pernyataan di sini."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang dibahas sesudah bagian ini?",
+        "answer": "Teorema Rosser menghapus syarat konsisten-$\\omega$ dengan predikat keterbuktian yang membandingkan derivasi dengan sangkalan yang lebih pendek. Sesudahnya, makalah asli Gödel dibandingkan dengan sajian ini, lalu syarat keterturunan untuk $\\mathbf{PA}$ membuka jalan ke teorema ketaklengkapan kedua, teorema Löb, dan ketakterdefinisian kebenaran."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli bagian ini dari bab Incompleteness and Provability di Open Logic: bukti asli Gödel untuk teorema ketaklengkapan pertama, dari relasi bukti dan formula keterbuktian, kalimat Gödel, dua lema, definisi konsisten-$\\omega$, sampai teoremanya. Sesudahnya ada ringkasan bahan dari bab-bab sebelumnya, catatan pemula, contoh, dan latihan tambahan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Bukti Asli Gödel",
+        "body": "Sekarang kita bisa menguraikan bukti asli Gödel untuk teorema ketaklengkapan pertama. Misalkan $\\mathbf{T}$ sebarang teori yang teraksiomakan secara terhitung, dalam bahasa yang memperluas bahasa aritmetika, sedemikian sehingga $\\mathbf{T}$ memuat aksioma-aksioma $\\mathbf{Q}$. Ini berarti, khususnya, $\\mathbf{T}$ mewakili fungsi dan relasi terhitung."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Relasi Bukti dan Daftar Gödel",
+        "body": "Kita sudah berargumen bahwa, dengan penyandian formula dan bukti yang wajar sebagai bilangan, relasi $\\mathrm{Prf}_{\\mathbf{T}}(x, y)$ terhitung, dengan $\\mathrm{Prf}_{\\mathbf{T}}(x, y)$ berlaku jika dan hanya jika $x$ adalah bilangan Gödel sebuah derivasi di $\\mathbf{T}$ bagi formula berbilangan Gödel $y$. Bahkan, untuk teori khusus yang dipikirkan Gödel, Gödel bisa menunjukkan bahwa relasi ini rekursif primitif, memakai daftar 45 fungsi dan relasi dalam makalahnya. Relasi ke-45, $x\\,B\\,y$, tak lain adalah $\\mathrm{Prf}_{\\mathbf{T}}(x, y)$ untuk pilihan $\\mathbf{T}$-nya itu. Ingat bahwa ketika Gödel memakai kata “rekursif” dalam makalahnya, sekarang kita akan memakai frasa “rekursif primitif”."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Formula Keterbuktian",
+        "body": "Karena $\\mathrm{Prf}_{\\mathbf{T}}(x, y)$ terhitung, ia terwakili di $\\mathbf{T}$. Kita akan memakai $\\varphi_{\\mathrm{Prf}}(x, y)$ untuk merujuk formula yang mewakilinya. Misalkan $\\mathrm{Prov}_{\\mathbf{T}}(y)$ adalah formula $\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)$. Formula ini menggambarkan relasi ke-46, $\\mathrm{Bew}(y)$, dalam daftar Gödel. Seperti dicatat Gödel, inilah satu-satunya relasi yang “tak bisa dinyatakan rekursif”. Yang mungkin ia maksud adalah ini: dari definisinya tidak jelas bahwa relasi ini terhitung; dan perkembangan sesudahnya, nyatanya, menunjukkan bahwa ia tidak terhitung.",
+        "formula": "\\mathrm{Prov}_{\\mathbf{T}}(y) :\\equiv \\exists x\\, \\varphi_{\\mathrm{Prf}}(x, y)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Kalimat Gödel",
+        "body": "Misalkan $\\mathbf{T}$ teori teraksiomakan yang memuat $\\mathbf{Q}$. Maka $\\mathrm{Prf}_{\\mathbf{T}}(x, y)$ terputuskan, jadi terwakili di $\\mathbf{Q}$ oleh sebuah formula $\\varphi_{\\mathrm{Prf}}(x, y)$. Misalkan $\\mathrm{Prov}_{\\mathbf{T}}(y)$ formula yang diuraikan di atas. Menurut lema titik tetap, ada formula $\\gamma_{\\mathbf{T}}$ sehingga $\\mathbf{Q}$ (dan karena itu $\\mathbf{T}$) menurunkan\n$\\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$. (G)\nPerhatikan bahwa $\\gamma_{\\mathbf{T}}$ pada intinya berkata “$\\gamma_{\\mathbf{T}}$ tidak terturunkan di $\\mathbf{T}$”.",
+        "formula": "\\mathbf{Q} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner) \\qquad (G)"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema",
+        "body": "Bila $\\mathbf{T}$ teori yang konsisten, teraksiomakan, dan memperluas $\\mathbf{Q}$, maka $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$.",
+        "formula": "\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Andaikan $\\mathbf{T}$ menurunkan $\\gamma_{\\mathbf{T}}$. Maka memang ada sebuah derivasi, sehingga untuk suatu bilangan $m$, relasi $\\mathrm{Prf}_{\\mathbf{T}}(m, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ berlaku. Tetapi kalau begitu $\\mathbf{Q}$ menurunkan kalimat $\\varphi_{\\mathrm{Prf}}(\\overline{m}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$. Jadi $\\mathbf{Q}$ menurunkan $\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, yang menurut definisi adalah $\\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$. Menurut (G), $\\mathbf{Q}$ menurunkan $\\lnot \\gamma_{\\mathbf{T}}$, dan karena $\\mathbf{T}$ memperluas $\\mathbf{Q}$, begitu pula $\\mathbf{T}$. Kita sudah menunjukkan bahwa bila $\\mathbf{T}$ menurunkan $\\gamma_{\\mathbf{T}}$, ia juga menurunkan $\\lnot \\gamma_{\\mathbf{T}}$, sehingga ia tak konsisten."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Konsisten-ω",
+        "body": "Teori $\\mathbf{T}$ konsisten-$\\omega$ bila berlaku hal berikut: jika $\\exists x\\, \\varphi(x)$ sebarang kalimat dan $\\mathbf{T}$ menurunkan $\\lnot \\varphi(\\overline{0})$, $\\lnot \\varphi(\\overline{1})$, $\\lnot \\varphi(\\overline{2})$, …, maka $\\mathbf{T}$ tidak membuktikan $\\exists x\\, \\varphi(x)$.",
+        "formula": "\\mathbf{T} \\vdash \\lnot\\varphi(\\overline{0}),\\ \\lnot\\varphi(\\overline{1}),\\ \\lnot\\varphi(\\overline{2}),\\ \\dots \\;\\Rightarrow\\; \\mathbf{T} \\nvdash \\exists x\\, \\varphi(x)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Konsisten-ω Berakibat Konsisten",
+        "body": "Perhatikan bahwa setiap teori yang konsisten-$\\omega$ juga konsisten. Ini langsung mengikuti fakta bahwa bila $\\mathbf{T}$ tak konsisten, maka $\\mathbf{T} \\vdash \\varphi$ untuk setiap $\\varphi$. Khususnya, bila $\\mathbf{T}$ tak konsisten, ia menurunkan $\\lnot \\varphi(\\overline{n})$ untuk setiap $n$ dan juga menurunkan $\\exists x\\, \\varphi(x)$. Jadi, bila $\\mathbf{T}$ tak konsisten, ia tak konsisten-$\\omega$. Dengan kontraposisi, bila $\\mathbf{T}$ konsisten-$\\omega$, ia pasti konsisten."
+      },
+      {
+        "kind": "prop",
+        "title": "Lema",
+        "body": "Bila $\\mathbf{T}$ teori yang konsisten-$\\omega$, teraksiomakan, dan memperluas $\\mathbf{Q}$, maka $\\mathbf{T} \\nvdash \\lnot \\gamma_{\\mathbf{T}}$.",
+        "formula": "\\mathbf{T} \\nvdash \\lnot\\gamma_{\\mathbf{T}}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Kita tunjukkan bahwa bila $\\mathbf{T}$ menurunkan $\\lnot \\gamma_{\\mathbf{T}}$, maka ia tak konsisten-$\\omega$. Andaikan $\\mathbf{T}$ menurunkan $\\lnot \\gamma_{\\mathbf{T}}$. Bila $\\mathbf{T}$ tak konsisten, ia tak konsisten-$\\omega$, dan selesai. Bila tidak, $\\mathbf{T}$ konsisten, jadi ia tak menurunkan $\\gamma_{\\mathbf{T}}$ menurut lema sebelumnya. Karena tak ada derivasi $\\gamma_{\\mathbf{T}}$ di $\\mathbf{T}$, $\\mathbf{Q}$ menurunkan\n$\\lnot \\varphi_{\\mathrm{Prf}}(\\overline{0}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, $\\lnot \\varphi_{\\mathrm{Prf}}(\\overline{1}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, $\\lnot \\varphi_{\\mathrm{Prf}}(\\overline{2}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, …\ndan begitu pula $\\mathbf{T}$. Di sisi lain, menurut (G), $\\lnot \\gamma_{\\mathbf{T}}$ setara dengan $\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$. Jadi $\\mathbf{T}$ tak konsisten-$\\omega$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan (naskah)",
+        "body": "Setiap teori yang konsisten-$\\omega$ itu konsisten. Tunjukkan bahwa kebalikannya tidak berlaku, yaitu bahwa ada teori yang konsisten tetapi tak konsisten-$\\omega$. Lakukan ini dengan menunjukkan bahwa $\\mathbf{Q} \\cup \\{\\lnot \\gamma_{\\mathbf{Q}}\\}$ konsisten tetapi tak konsisten-$\\omega$.",
+        "formula": "\\mathbf{Q} \\cup \\{\\lnot\\gamma_{\\mathbf{Q}}\\}"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema Ketaklengkapan Pertama",
+        "body": "Misalkan $\\mathbf{T}$ sebarang teori yang konsisten-$\\omega$, teraksiomakan, dan memperluas $\\mathbf{Q}$. Maka $\\mathbf{T}$ tidak lengkap.",
+        "formula": "\\mathbf{T} \\text{ konsisten-}\\omega,\\ \\text{teraksiomakan},\\ \\mathbf{Q} \\subseteq \\mathbf{T} \\;\\Rightarrow\\; \\mathbf{T} \\text{ tidak lengkap}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Bila $\\mathbf{T}$ konsisten-$\\omega$, ia konsisten, jadi $\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}$ menurut lema pertama. Menurut lema kedua, $\\mathbf{T} \\nvdash \\lnot \\gamma_{\\mathbf{T}}$. Ini berarti $\\mathbf{T}$ taklengkap, karena ia tidak menurunkan $\\gamma_{\\mathbf{T}}$ maupun $\\lnot \\gamma_{\\mathbf{T}}$."
+      },
+      {
+        "kind": "defn",
+        "title": "Bahan: Relasi Terwakili",
+        "body": "Dari bab Keterwakilan dalam Q: relasi $R \\subseteq \\mathbb{N}^k$ terwakili di $\\mathbf{Q}$ oleh formula $\\varphi_R(x_1, \\dots, x_k)$ bila untuk semua $n_1, \\dots, n_k$: jika $R(n_1, \\dots, n_k)$ maka $\\mathbf{Q} \\vdash \\varphi_R(\\overline{n_1}, \\dots, \\overline{n_k})$, dan jika tidak, $\\mathbf{Q} \\vdash \\lnot \\varphi_R(\\overline{n_1}, \\dots, \\overline{n_k})$. Setiap relasi terhitung terwakili di $\\mathbf{Q}$."
+      },
+      {
+        "kind": "prop",
+        "title": "Bahan: Lema Titik Tetap",
+        "body": "Dari bagian sebelumnya: misalkan $\\psi(x)$ sebarang formula dengan satu variabel bebas $x$. Maka ada kalimat $\\varphi$ sehingga $\\mathbf{Q} \\vdash \\varphi \\leftrightarrow \\psi(\\ulcorner \\varphi \\urcorner)$. Di bagian ini lema dipakai dengan $\\psi(y) := \\lnot \\mathrm{Prov}_{\\mathbf{T}}(y)$.",
+        "formula": "\\mathbf{Q} \\vdash \\varphi \\leftrightarrow \\psi(\\ulcorner \\varphi \\urcorner)"
+      },
+      {
+        "kind": "defn",
+        "title": "Bahan: Lengkap dan Teraksiomakan",
+        "body": "Dari bab Pengantar Ketaklengkapan: teori $\\mathbf{T}$ lengkap bila untuk setiap kalimat $\\varphi$, $\\mathbf{T} \\vdash \\varphi$ atau $\\mathbf{T} \\vdash \\lnot \\varphi$. $\\mathbf{T}$ teraksiomakan bila ada himpunan aksioma $\\Gamma$ yang terhitung dengan $\\mathbf{T} = \\{\\varphi \\mid \\Gamma \\vdash \\varphi\\}$. $\\mathbf{T}$ konsisten bila tak ada $\\varphi$ dengan $\\mathbf{T} \\vdash \\varphi$ dan $\\mathbf{T} \\vdash \\lnot \\varphi$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Dua Arah Keterwakilan",
+        "body": "Lema pertama memakai arah positif keterwakilan (derivasi nyata bernomor $m$ memberi $\\mathbf{Q} \\vdash \\varphi_{\\mathrm{Prf}}(\\overline{m}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$). Lema kedua memakai arah negatif (tak ada derivasi memberi $\\mathbf{Q} \\vdash \\lnot \\varphi_{\\mathrm{Prf}}(\\overline{n}, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ untuk setiap $n$). Arah negatif hanya memberi kalimat-kalimat untuk numeral satu per satu; konsisten-$\\omega$ menjembatani celah antara “setiap numeral” dan “ada $x$”."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Bilangan dan Numeralnya",
+        "body": "Naskah membedakan bilangan Gödel (sebuah bilangan) dari numeralnya (sebuah term) dengan dua notasi. Di sini keduanya ditulis $\\ulcorner \\varphi \\urcorner$, dan konteks yang menentukan: di dalam formula seperti $\\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ yang dimaksud numeralnya; di dalam relasi seperti $\\mathrm{Prf}_{\\mathbf{T}}(m, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$ yang dimaksud bilangannya."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Bukan Paradoks",
+        "body": "Paradoks pembohong (“kalimat ini salah”) menghasilkan kontradiksi karena kebenaran diperlakukan seolah-olah bisa diungkapkan di dalam bahasa. Gödel mengganti kebenaran dengan keterturunan, yang memang bisa diungkapkan di dalam aritmetika lewat $\\mathrm{Prov}_{\\mathbf{T}}$. Akibatnya argumen pembohong tidak menghasilkan kontradiksi, melainkan kesimpulan bahwa $\\gamma_{\\mathbf{T}}$ tak terputuskan oleh $\\mathbf{T}$. Ketakterdefinisian kebenaran, di akhir bab ini, menunjukkan apa yang terjadi bila kebenaran dicoba diungkapkan."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Aritmetika Peano (pengayaan)",
+        "body": "$\\mathbf{PA}$ teraksiomakan dan memuat $\\mathbf{Q}$. Karena semua aksiomanya benar di $\\mathfrak{N}$, semua teoremanya benar di $\\mathfrak{N}$. Bila $\\mathbf{PA} \\vdash \\lnot \\psi(\\overline{n})$ untuk setiap $n$, maka tak ada bilangan yang memenuhi $\\psi$ di $\\mathfrak{N}$, sehingga $\\exists x\\, \\psi(x)$ salah di $\\mathfrak{N}$ dan tak diturunkan $\\mathbf{PA}$. Jadi $\\mathbf{PA}$ konsisten-$\\omega$, dan teorema memberi: $\\mathbf{PA} \\nvdash \\gamma_{\\mathbf{PA}}$ dan $\\mathbf{PA} \\nvdash \\lnot \\gamma_{\\mathbf{PA}}$.",
+        "formula": "\\mathbf{PA} \\nvdash \\gamma_{\\mathbf{PA}},\\quad \\mathbf{PA} \\nvdash \\lnot\\gamma_{\\mathbf{PA}}"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Jawaban Latihan Naskah",
+        "body": "Konsisten: bila $\\mathbf{Q} \\cup \\{\\lnot \\gamma_{\\mathbf{Q}}\\}$ tak konsisten, maka $\\mathbf{Q} \\vdash \\gamma_{\\mathbf{Q}}$. Tetapi $\\mathbf{Q}$ konsisten (benar di $\\mathfrak{N}$), teraksiomakan, dan memperluas $\\mathbf{Q}$, jadi lema pertama memberi $\\mathbf{Q} \\nvdash \\gamma_{\\mathbf{Q}}$. Tak konsisten-$\\omega$: karena $\\mathbf{Q} \\nvdash \\gamma_{\\mathbf{Q}}$, untuk setiap $n$, $\\mathrm{Prf}_{\\mathbf{Q}}(n, \\ulcorner \\gamma_{\\mathbf{Q}} \\urcorner)$ tidak berlaku, jadi $\\mathbf{Q} \\vdash \\lnot \\varphi_{\\mathrm{Prf}}(\\overline{n}, \\ulcorner \\gamma_{\\mathbf{Q}} \\urcorner)$. Sementara itu, dari $\\lnot \\gamma_{\\mathbf{Q}}$ dan kesetaraan titik tetap, teori baru menurunkan $\\exists x\\, \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{Q}} \\urcorner)$. Ambil $\\psi(x) := \\varphi_{\\mathrm{Prf}}(x, \\ulcorner \\gamma_{\\mathbf{Q}} \\urcorner)$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Kalimat Gödel Benar (pengayaan)",
+        "body": "Bila $\\mathbf{T}$ konsisten, $\\gamma_{\\mathbf{T}}$ benar di $\\mathfrak{N}$. Karena $\\mathfrak{N} \\vDash \\mathbf{Q}$ dan $\\varphi_{\\mathrm{Prf}}$ mewakili $\\mathrm{Prf}_{\\mathbf{T}}$, formula $\\varphi_{\\mathrm{Prf}}(\\overline{m}, \\overline{n})$ benar di $\\mathfrak{N}$ tepat bila $\\mathrm{Prf}_{\\mathbf{T}}(m, n)$. Lema pertama menjamin tak ada $m$ dengan $\\mathrm{Prf}_{\\mathbf{T}}(m, \\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, jadi $\\mathfrak{N} \\vDash \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)$, dan (G) yang benar di $\\mathfrak{N}$ memberi $\\mathfrak{N} \\vDash \\gamma_{\\mathbf{T}}$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Dua Jalan ke Ketaklengkapan",
+        "body": "Bab Teori dan Komputabilitas membuktikan bahwa tak ada perluasan $\\mathbf{Q}$ yang lengkap, konsisten, dan teraksiomakan, dengan syarat konsisten saja, tetapi tanpa menunjuk kalimat yang tak terputuskan. Bagian ini menunjuk kalimatnya, $\\gamma_{\\mathbf{T}}$, dengan syarat konsisten-$\\omega$. Teorema Rosser, bagian berikutnya, mendapat keduanya: kalimat yang ditunjuk dan syarat konsisten saja."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Menambal",
+        "body": "Misalkan $\\mathbf{T}$ konsisten-$\\omega$, teraksiomakan, dan memperluas $\\mathbf{Q}$. Tunjukkan bahwa $\\mathbf{T}' = \\mathbf{T} \\cup \\{\\gamma_{\\mathbf{T}}\\}$ teraksiomakan dan memperluas $\\mathbf{Q}$, lalu simpulkan: bila $\\mathbf{T}'$ konsisten-$\\omega$, maka $\\mathbf{T}'$ juga taklengkap. Mengapa $\\gamma_{\\mathbf{T}'}$ berbeda dari $\\gamma_{\\mathbf{T}}$?"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Saksi untuk Relasi Terputuskan",
+        "body": "Misalkan $\\mathbf{T}$ konsisten-$\\omega$ dan memperluas $\\mathbf{Q}$, dan $\\varphi_R(x)$ mewakili relasi terputuskan $R \\subseteq \\mathbb{N}$. Tunjukkan: bila $\\mathbf{T} \\vdash \\exists x\\, \\varphi_R(x)$, maka ada bilangan $n$ dengan $R(n)$. (Petunjuk: andaikan tak ada; gunakan arah negatif keterwakilan.)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Teori yang Benar",
+        "body": "Tunjukkan bahwa setiap teori dalam bahasa aritmetika yang semua teoremanya benar di $\\mathfrak{N}$ adalah konsisten-$\\omega$. Simpulkan bahwa $\\mathbf{Q} \\cup \\{\\lnot \\gamma_{\\mathbf{Q}}\\}$ punya teorema yang salah di $\\mathfrak{N}$, dan sebutkan satu."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Sejarah Singkat (pengayaan)",
+        "body": "Gödel menerbitkan teorema ini pada 1931 dalam makalah “Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I”, dengan syarat konsisten-$\\omega$ yang ia perkenalkan sendiri. Pada 1936, J. Barkley Rosser menunjukkan bahwa konsistensi biasa sudah cukup, dengan kalimat yang dibangun dari predikat keterbuktian yang dimodifikasi. Catatan ini pengayaan; naskah Open Logic menyebut Rosser di pengantar bab."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{The First Incompleteness Theorem}\n\nWe can now describe G\\\"odel's original proof of the first\nincompleteness theorem. Let $\\Th{T}$ be any computably axiomatized theory\nin a language extending the language of arithmetic, such that $\\Th{T}$\nincludes the axioms of $\\Th{Q}$. This means that, in particular, $\\Th{T}$\nrepresents computable functions and relations.\n\n[...]\n\nLet $\\Th{T}$ be an !!{axiomatizable} theory containing~$\\Th{Q}$. Then\n$\\Prf[\\Th{T}](x, y)$ is decidable, hence representable in~$\\Th{Q}$ by\n!!a{formula}~$\\OPrf[\\Th{T}](x, y)$. Let $\\OProv[\\Th{T}](y)$ be the formula we\ndescribed above. By the fixed-point lemma, there is a formula\n$!G_\\Th{T}$ such that $\\Th{Q}$ (and hence $\\Th{T}$) !!{derive}s\n\\begin{equation}\n\\ollabel{eqn:qpf}\n!G_\\Th{T} \\liff \\lnot \\OProv[\\Th{T}](\\gn{!G_\\Th{T}}).\n\\end{equation}\n\n\\begin{lem}\\ollabel{lem:cons-G-unprov}\nIf $\\Th{T}$ is a consistent, !!{axiomatizable} theory\nextending~$\\Th{Q}$, then $\\Th{T} \\Proves/ !G_\\Th{T}$.\n\\end{lem}\n\n\\begin{defn}\n\\ollabel{thm:oconsis-q}\nA theory $\\Th{T}$ is \\emph{$\\omega$-consistent} if the following holds: if\n$\\lexists[x][!A(x)]$ is any sentence and $\\Th{T}$ !!{derive}s $\\lnot\n!A(\\num 0)$, $\\lnot !A(\\num 1)$, $\\lnot !A(\\num 2)$, \\dots then $\\Th{T}$\ndoes not prove $\\lexists[x][!A(x)]$.\n\\end{defn}\n\n\\begin{thm}\n\\ollabel{thm:first-incompleteness} Let $\\Th{T}$ be any\n$\\omega$-consistent, !!{axiomatizable} theory extending~$\\Th{Q}$. Then\n$\\Th{T}$ is not complete.\n\\end{thm}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Gödel Sentence",
+        "text": "Since the proof relation of an axiomatizable theory containing Q is decidable, it is represented by a formula; the provability formula says that some number codes a derivation, and the fixed-point lemma yields a sentence equivalent, in Q, to the negation of its own provability.",
+        "formula": "\\mathbf{Q} \\vdash \\gamma_{\\mathbf{T}} \\leftrightarrow \\lnot \\mathrm{Prov}_{\\mathbf{T}}(\\ulcorner \\gamma_{\\mathbf{T}} \\urcorner)"
+      },
+      {
+        "heading": "Consistency Blocks a Proof",
+        "text": "A derivation of the Gödel sentence would have a code, which Q can verify, so the theory would derive that the sentence is provable and hence derive its negation as well.",
+        "formula": "\\mathbf{T} \\text{ konsisten} \\Rightarrow \\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}}"
+      },
+      {
+        "heading": "Omega-Consistency Blocks a Refutation",
+        "text": "A refutation would make the theory claim that some number codes a proof while denying it of every numeral, which is exactly what omega-consistency forbids.",
+        "formula": "\\mathbf{T} \\text{ konsisten-}\\omega \\Rightarrow \\mathbf{T} \\nvdash \\lnot\\gamma_{\\mathbf{T}}"
+      },
+      {
+        "heading": "The Theorem",
+        "text": "Every omega-consistent, axiomatizable theory extending Q is incomplete: it neither derives nor refutes its Gödel sentence.",
+        "formula": "\\mathbf{T} \\nvdash \\gamma_{\\mathbf{T}},\\quad \\mathbf{T} \\nvdash \\lnot\\gamma_{\\mathbf{T}}"
+      }
+    ]
+  }
+}

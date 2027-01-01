@@ -1,0 +1,1610 @@
+{
+  "sectionId": "inc-art-frm",
+  "slug": "menyandikan-formula",
+  "partSlug": "ketidaklengkapan",
+  "chapterSlug": "aritmetisasi-sintaks",
+  "title": "Benang Terikat, Benang Bebas",
+  "originalTitle": "Coding Formulas",
+  "texPath": "content/incompleteness/arithmetization-syntax/coding-formulas.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/incompleteness/arithmetization-syntax/coding-formulas.tex",
+  "concepts": [
+    {
+      "id": "frm-recall-code",
+      "kind": "Penjelasan",
+      "label": "Kode Lambang dan Bilangan Gödel",
+      "formula": "\\ulcorner s_0 s_1 \\dots s_{n-1} \\urcorner = \\langle \\mathrm{c}_{s_0}, \\mathrm{c}_{s_1}, \\dots, \\mathrm{c}_{s_{n-1}} \\rangle",
+      "summary": "Dari bagian Menyandikan Simbol: setiap lambang $s$ punya kode $\\mathrm{c}_s$, misalnya $\\mathrm{c}_{\\bot} = \\langle 0, 0 \\rangle$, $\\mathrm{c}_{v_i} = \\langle 1, i \\rangle$, dan $\\mathrm{c}_{P^n_i} = \\langle 4, n, i \\rangle$. Untai lambang $s_0 \\dots s_{n-1}$ mendapat bilangan Gödel $\\langle \\mathrm{c}_{s_0}, \\dots, \\mathrm{c}_{s_{n-1}} \\rangle$. Naskah menulis bilangan Gödel dengan tanda pagar, $\\#s\\#$; di sini kita memakai tanda sudut $\\ulcorner s \\urcorner$ seperti bagian-bagian lain situs ini.",
+      "connectionNote": "Di koperasi tenun Betang Ensaid Panjang, Rani menulis setiap rancangan ikat sebagai deret lambang, lalu menomorinya dengan pangkat bilangan prima. Satu rancangan, satu nomor."
+    },
+    {
+      "id": "frm-recall-seq",
+      "kind": "Penjelasan",
+      "label": "Alat Barisan: (x)ᵢ, len, dan ⌢",
+      "formula": "(x)_i, \\qquad \\mathrm{len}(x), \\qquad x \\frown y, \\qquad \\mathrm{append}(x, a), \\qquad \\Lambda",
+      "summary": "Bilangan Gödel adalah sandi barisan, jadi semua alat barisan dari bab Fungsi Rekursif dapat dipakai: $(x)_i$ unsur ke-$i$ (mulai dari $0$), $\\mathrm{len}(x)$ panjangnya, $x \\frown y$ sambungan dua sandi barisan, $\\mathrm{append}(x, a)$ menambah satu unsur di ujung, dan $\\Lambda$ barisan kosong. Semuanya rekursif primitif. Karena itu $\\ulcorner \\lnot\\varphi \\urcorner = \\ulcorner \\lnot \\urcorner \\frown \\ulcorner \\varphi \\urcorner$: menulis lambang di depan formula sama dengan menyambung sandi.",
+      "connectionNote": "Di catatan Rani, menyambung dua rancangan ikat menjadi satu sama dengan menyambung dua nomor dengan tanda ⌢, bukan mengalikannya begitu saja."
+    },
+    {
+      "id": "frm-recall-term",
+      "kind": "Penjelasan",
+      "label": "Bekal dari Bagian Term",
+      "formula": "\\mathrm{Var}(x), \\quad \\mathrm{Const}(x), \\quad \\mathrm{Term}(x), \\quad \\mathrm{ClTerm}(x), \\quad \\mathrm{flatten}(z)",
+      "summary": "Bagian Menyandikan Term membuktikan bahwa relasi $\\mathrm{Term}(x)$, yang berlaku tepat bila $x$ bilangan Gödel sebuah term, rekursif primitif; begitu pula $\\mathrm{Var}$, $\\mathrm{Const}$, dan $\\mathrm{ClTerm}$ (term tertutup). Fungsi $\\mathrm{flatten}$ mengubah barisan $\\langle \\ulcorner t_1 \\urcorner, \\dots, \\ulcorner t_n \\urcorner \\rangle$ menjadi bilangan Gödel untai $t_1, \\dots, t_n$, lengkap dengan komanya. Bagian ini berdiri di atas keempatnya.",
+      "connectionNote": "Daftar benang yang sudah disahkan pemeriksa: setiap kelompok benang lungsin yang boleh dipakai di sebuah motif sudah punya nomor yang lolos pemeriksaan Term."
+    },
+    {
+      "id": "frm-recall-pr",
+      "kind": "Penjelasan",
+      "label": "Mengapa Rekursif Primitif Itu Kuat",
+      "formula": "(\\forall z < y)\\, R(\\vec x, z), \\qquad (\\exists z < y)\\, R(\\vec x, z)",
+      "summary": "Relasi rekursif primitif tertutup terhadap $\\land$, $\\lor$, $\\lnot$, substitusi fungsi rekursif primitif, dan kuantor terbatas: kuantor yang hanya menjangkau bilangan di bawah sebuah batas. Hampir seluruh pekerjaan bagian ini adalah menuliskan syarat sintaksis memakai alat-alat itu, dan memastikan setiap pencarian punya batas.",
+      "connectionNote": "Bang Yohan, petugas bea cukai, hanya mau memakai pemeriksaan yang pasti selesai: setiap pencarian harus punya batas yang bisa dihitung dulu."
+    },
+    {
+      "id": "frm-goal",
+      "kind": "Penjelasan",
+      "label": "Dari Term ke Formula",
+      "formula": "\\mathrm{Term}(x) \\;\\leadsto\\; \\mathrm{Atom}(x) \\;\\leadsto\\; \\mathrm{Frm}(x) \\;\\leadsto\\; \\mathrm{FreeOcc}(x, z, i) \\;\\leadsto\\; \\mathrm{Sent}(x)",
+      "summary": "Bagian ini membawa empat relasi baru dan menunjukkan bahwa semuanya rekursif primitif: $\\mathrm{Atom}(x)$ untuk formula atomik, $\\mathrm{Frm}(x)$ untuk formula, $\\mathrm{FreeOcc}(x, z, i)$ untuk kemunculan bebas sebuah variabel di posisi tertentu, dan $\\mathrm{Sent}(x)$ untuk kalimat. Setiap relasi dibangun dari yang sebelumnya.",
+      "connectionNote": "Empat pemeriksaan Bang Yohan, berurutan: apakah ini motif dasar yang sah, apakah ini rancangan yang sah, benang mana yang tak terikat, dan apakah rancangan ini terikat penuh."
+    },
+    {
+      "id": "frm-atom-prop",
+      "kind": "Proposisi",
+      "label": "Atom(x) Rekursif Primitif",
+      "formula": "\\mathrm{Atom}(x) \\iff x \\text{ bilangan Gödel sebuah formula atomik}",
+      "summary": "Relasi $\\mathrm{Atom}(x)$, yang berlaku tepat bila $x$ bilangan Gödel sebuah formula atomik, rekursif primitif. Buktinya menyebut empat kemungkinan bentuk formula atomik dan menuliskan setiap kemungkinan dengan kuantor terbatas.",
+      "connectionNote": "Motif dasar sebuah rancangan ikat: satu lambang motif dan kelompok-kelompok benang yang sudah disahkan, atau satu ikatan kembar yang menyamakan dua kelompok."
+    },
+    {
+      "id": "frm-atom-pred",
+      "kind": "Penjelasan",
+      "label": "Kasus Predikat",
+      "formula": "x = \\ulcorner P^n_j( \\urcorner \\frown \\mathrm{flatten}(z) \\frown \\ulcorner ) \\urcorner",
+      "summary": "Kasus pertama: ada $n, j < x$ dan $z < x$ sehingga untuk setiap $i < n$ berlaku $\\mathrm{Term}((z)_i)$, dan $x$ sama dengan sandi lambang predikat $P^n_j$ beserta kurung buka, disambung $\\mathrm{flatten}(z)$, disambung kurung tutup. Dengan kata lain, $x$ adalah sandi $P^n_j(t_1, \\dots, t_n)$ untuk term-term $t_1, \\dots, t_n$ yang bilangan Gödelnya dikumpulkan dalam $z$.",
+      "connectionNote": "Lambang motif buaya dengan dua tempat diisi dua kelompok benang yang sudah lolos daftar."
+    },
+    {
+      "id": "frm-atom-eq",
+      "kind": "Penjelasan",
+      "label": "Kasus Identitas",
+      "formula": "x = \\ulcorner {=}( \\urcorner \\frown z_1 \\frown \\ulcorner , \\urcorner \\frown z_2 \\frown \\ulcorner ) \\urcorner",
+      "summary": "Kasus kedua: ada $z_1, z_2 < x$ dengan $\\mathrm{Term}(z_1)$ dan $\\mathrm{Term}(z_2)$, dan $x$ adalah sandi untai $=(t_1, t_2)$, yaitu formula $t_1 = t_2$ dalam penulisan resminya. Di sini $z_1$ dan $z_2$ langsung bilangan Gödel term, tanpa perlu $\\mathrm{flatten}$.",
+      "connectionNote": "Ikatan kembar: dua kelompok benang diikat dengan satu simpul supaya kelak menerima warna yang sama."
+    },
+    {
+      "id": "frm-atom-const",
+      "kind": "Penjelasan",
+      "label": "Kasus ⊥ dan ⊤",
+      "formula": "x = \\ulcorner \\bot \\urcorner = 2^{\\mathrm{c}_\\bot + 1} = 2^7 = 128, \\qquad x = \\ulcorner \\top \\urcorner",
+      "summary": "Dua kasus terakhir: $x = \\ulcorner \\bot \\urcorner$ atau $x = \\ulcorner \\top \\urcorner$. Formula atomik yang paling sederhana hanya terdiri atas satu lambang. Karena $\\mathrm{c}_\\bot = \\langle 0, 0 \\rangle = 2^1 \\cdot 3^1 = 6$, bilangan Gödel formula $\\bot$ adalah $\\langle 6 \\rangle = 2^7 = 128$. Tabel kode di bagian Menyandikan Simbol tidak mencantumkan $\\top$; bila $\\top$ dipakai sebagai lambang primitif, ia perlu diberi kode sendiri.",
+      "connectionNote": "Kain polos tanpa ikatan sama sekali: satu lambang, satu nomor, langsung sah."
+    },
+    {
+      "id": "frm-frm-prop",
+      "kind": "Proposisi",
+      "label": "Frm(x) Rekursif Primitif",
+      "formula": "\\mathrm{Frm}(x) \\iff x \\text{ bilangan Gödel sebuah formula}",
+      "summary": "Relasi $\\mathrm{Frm}(x)$, yang berlaku tepat bila $x$ bilangan Gödel sebuah formula, rekursif primitif. Bukti naskah: untai $s$ adalah formula tepat bila ada barisan pembentukan $s_0, \\dots, s_{k-1} = s$ yang mencatat bagaimana $s$ dibentuk dari formula atomik menurut aturan pembentukan, dan sandi setiap $s_i$ tidak lebih besar daripada sandi $s$, sehingga pencariannya terbatas.",
+      "connectionNote": "Catatan pembentukan sebuah kain: daftar motif dari yang paling kecil sampai kain utuh, setiap baris dirakit dari baris-baris di atasnya."
+    },
+    {
+      "id": "frm-formseq",
+      "kind": "Definisi",
+      "label": "Barisan Pembentukan Formula",
+      "formula": "s_i = \\text{atomik} \\;\\mid\\; \\lnot s_j \\;\\mid\\; (s_j \\circ s_l) \\;\\mid\\; \\forall v_m\\, s_j \\;\\mid\\; \\exists v_m\\, s_j \\qquad (j, l < i)",
+      "summary": "Barisan $s_0, \\dots, s_{k-1}$ adalah barisan pembentukan bagi $s$ bila $s_{k-1} = s$ dan setiap $s_i$ berupa formula atomik, atau $\\lnot s_j$, atau $(s_j \\circ s_l)$ untuk penghubung dua tempat $\\circ \\in \\{\\land, \\lor, \\to\\}$, atau $\\forall v_m\\, s_j$, atau $\\exists v_m\\, s_j$, dengan $j, l < i$. Setiap baris hanya boleh memakai baris yang muncul lebih dulu.",
+      "connectionNote": "Aturan koperasi: sebuah motif gabungan hanya boleh dicatat bila bahan-bahannya sudah dicatat di baris sebelumnya."
+    },
+    {
+      "id": "frm-bound",
+      "kind": "Penjelasan",
+      "label": "Batas Pencarian",
+      "formula": "y \\le p_{k-1}^{k(x+1)}, \\qquad k = \\mathrm{len}(x)",
+      "summary": "Supaya $\\mathrm{Frm}$ rekursif primitif, pencarian barisan pembentukan harus terbatas. Setiap subformula $s$ adalah potongan untai $s$ itu, jadi sandinya paling besar $x$, dan banyaknya paling banyak $\\mathrm{len}(x)$ karena dua subformula berbeda tak bisa mulai di tempat yang sama. Naskah menulis bahwa sandi barisannya pun kurang dari $x$; yang tepat, dan yang dipakai di bukti $\\mathrm{Term}$, adalah batas $p_{k-1}^{k(x+1)}$ dengan $k = \\mathrm{len}(x)$.",
+      "connectionNote": "Mak Lemai: kain sepanjang ini tak mungkin punya ikatan lebih banyak daripada petaknya. Batas itu bisa dihitung sebelum memeriksa."
+    },
+    {
+      "id": "frm-detail",
+      "kind": "Latihan",
+      "label": "Bukti Rinci Frm",
+      "formula": "\\mathrm{FSeq}(y, x) \\land y \\le p_{\\mathrm{len}(x) - 1}^{\\mathrm{len}(x) \\cdot (x+1)}",
+      "summary": "Soal naskah: berikan bukti rinci bahwa $\\mathrm{Frm}$ rekursif primitif, mengikuti bukti pertama untuk $\\mathrm{Term}$. Rencananya: tulis relasi $\\mathrm{FSeq}(y, x)$, artinya $y$ menyandikan barisan pembentukan yang berakhir di $x$, dengan satu klausa untuk setiap aturan pembentukan dan kuantor terbatas di setiap klausa; lalu $\\mathrm{Frm}(x)$ berarti ada $y$ di bawah batas yang memenuhi $\\mathrm{FSeq}(y, x)$.",
+      "connectionNote": "Rani menuliskan aturan koperasi menjadi satu daftar periksa untuk Si Kebat, satu baris untuk setiap cara merakit motif."
+    },
+    {
+      "id": "frm-freeocc-prop",
+      "kind": "Proposisi",
+      "label": "FreeOcc(x, z, i) Rekursif Primitif",
+      "formula": "\\mathrm{FreeOcc}(x, z, i) \\iff \\text{lambang ke-}i \\text{ formula } x \\text{ adalah kemunculan bebas variabel } z",
+      "summary": "Relasi $\\mathrm{FreeOcc}(x, z, i)$ berlaku tepat bila lambang ke-$i$ formula berbilangan Gödel $x$ adalah kemunculan bebas variabel berbilangan Gödel $z$. Naskah menyatakan relasi ini rekursif primitif dan menyerahkan buktinya sebagai latihan, dengan petunjuk: setiap potongan untai sebuah formula yang juga formula adalah subformulanya.",
+      "connectionNote": "Benang bebas: benang di petak tertentu yang tidak dilindungi ikatan bernama sama, sehingga kelak terkena celupan."
+    },
+    {
+      "id": "frm-freeocc-idea",
+      "kind": "Penjelasan",
+      "label": "Terikat Berarti Ada Penaung",
+      "formula": "\\mathrm{sub}(x, k, l) = \\ulcorner \\forall \\urcorner \\frown z \\frown w \\;\\text{ atau }\\; \\ulcorner \\exists \\urcorner \\frown z \\frown w, \\quad \\mathrm{Frm}(w), \\quad k \\le i < k + l",
+      "summary": "Lambang ke-$i$ adalah kemunculan terikat variabel $v_m$ tepat bila posisi $i$ berada di dalam subformula berbentuk $\\forall v_m\\, \\psi$ atau $\\exists v_m\\, \\psi$. Karena setiap potongan untai yang merupakan formula adalah subformula, kita cukup mencari potongan untai $x$, mulai di $k \\le i$ dan sepanjang $l$, yang menutupi posisi $i$ dan berbentuk demikian. Tulis $\\mathrm{sub}(x, k, l)$ untuk sandi potongan itu; fungsi ini rekursif primitif, dan pencariannya terbatas oleh $\\mathrm{len}(x)$.",
+      "connectionNote": "Benang dinyatakan terikat bila ada tali rafia bertanda namanya yang melingkupi petak itu; tali bertanda nama lain tidak melindunginya."
+    },
+    {
+      "id": "frm-freeocc-sketch",
+      "kind": "Latihan",
+      "label": "Menulis FreeOcc Sendiri",
+      "formula": "\\mathrm{FreeOcc}(x, z, i) \\iff \\mathrm{Frm}(x) \\land \\mathrm{Var}(z) \\land i < \\mathrm{len}(x) \\land (x)_i = (z)_0 \\land \\lnot\\mathrm{Bound}(x, z, i)",
+      "summary": "Soal naskah: buktikan bahwa $\\mathrm{FreeOcc}$ rekursif primitif. Satu jalan: lambang ke-$i$ harus variabel $z$, yaitu $(x)_i = (z)_0$, dan tidak boleh ada potongan untai $x$ yang menutupi posisi $i$ dan berbentuk $\\ulcorner \\forall \\urcorner \\frown z \\frown w$ atau $\\ulcorner \\exists \\urcorner \\frown z \\frown w$ dengan $\\mathrm{Frm}(w)$. Fungsi potongan untai, $\\mathrm{Frm}$, dan kuantor terbatas membuat semuanya rekursif primitif. Rincian lengkapnya ada di bagian Pelajari Lebih Lanjut.",
+      "connectionNote": "Daftar periksa kedua Si Kebat: untuk setiap petak, cari tali yang melingkupinya, dan baca tanda pada tali itu."
+    },
+    {
+      "id": "frm-sent-prop",
+      "kind": "Proposisi",
+      "label": "Sent(x) Rekursif Primitif",
+      "formula": "(\\forall i < \\mathrm{len}(x))\\,(\\forall z < x)\\,\\big((\\exists j < z)\\,(z = \\ulcorner v_j \\urcorner) \\to \\lnot\\mathrm{FreeOcc}(x, z, i)\\big)",
+      "summary": "Relasi $\\mathrm{Sent}(x)$, yang berlaku tepat bila $x$ bilangan Gödel sebuah kalimat, rekursif primitif. Kalimat adalah formula tanpa kemunculan bebas variabel. Jadi $\\mathrm{Sent}(x)$ berlaku tepat bila untuk setiap posisi $i < \\mathrm{len}(x)$ dan setiap $z < x$ yang merupakan bilangan Gödel sebuah variabel, lambang ke-$i$ bukan kemunculan bebas $z$. Agar bilangan yang bukan formula tidak ikut lolos, syarat $\\mathrm{Frm}(x)$ juga harus disertakan.",
+      "connectionNote": "Kain terikat penuh: tak satu pun benangnya terbuka, jadi celupan apa pun tak akan mengubahnya. Itulah kain yang boleh dikirim."
+    },
+    {
+      "id": "frm-ex-bot",
+      "kind": "Contoh",
+      "label": "Menomori ⊥ dan ¬⊥",
+      "formula": "\\ulcorner \\bot \\urcorner = 2^7 = 128, \\qquad \\ulcorner \\lnot\\bot \\urcorner = \\langle 18, 6 \\rangle = 2^{19} \\cdot 3^{7} = 1\\,146\\,617\\,856",
+      "summary": "Karena $\\mathrm{c}_\\lnot = \\langle 0, 1 \\rangle = 2 \\cdot 3^2 = 18$ dan $\\mathrm{c}_\\bot = 6$, kita peroleh $\\ulcorner \\lnot\\bot \\urcorner = 2^{19} \\cdot 3^{7}$. Barisan pembentukannya $\\bot, \\lnot\\bot$, dan $\\ulcorner \\bot \\urcorner = 128$ memang lebih kecil. Tetapi sandi barisan itu sendiri, $\\langle 128, 2^{19} \\cdot 3^{7} \\rangle = 2^{129} \\cdot 3^{2^{19} \\cdot 3^7 + 1}$, jauh lebih besar daripada $x$. Inilah alasan batas pencarian perlu berbentuk $p_{k-1}^{k(x+1)}$.",
+      "connectionNote": "Kain polos yang dibalik warnanya: dua baris catatan pembentukan, tetapi nomor catatannya jauh lebih panjang daripada nomor kainnya."
+    },
+    {
+      "id": "frm-ex-eq",
+      "kind": "Contoh",
+      "label": "Memeriksa =(v₀, c₀)",
+      "formula": "\\ulcorner {=}(v_0, c_0) \\urcorner = 2^{13\\,123} \\cdot 3^{39\\,367} \\cdot 5^{13} \\cdot 7^{354\\,295} \\cdot 11^{25} \\cdot 13^{118\\,099}",
+      "summary": "Contoh dari bagian Menyandikan Simbol. Untuk memastikan $\\mathrm{Atom}(x)$, cukup temukan $z_1 = \\ulcorner v_0 \\urcorner = 2^{13}$ dan $z_2 = \\ulcorner c_0 \\urcorner = 2^{25}$, keduanya lebih kecil daripada $x$ dan lolos $\\mathrm{Term}$, lalu cocokkan $x$ dengan $\\ulcorner {=}( \\urcorner \\frown z_1 \\frown \\ulcorner , \\urcorner \\frown z_2 \\frown \\ulcorner ) \\urcorner$. Kasus kedua bukti $\\mathrm{Atom}$ terpenuhi.",
+      "connectionNote": "Ikatan kembar pertama Rani: satu kelompok benang bernama dan satu kelompok benang tetap, disamakan oleh satu simpul."
+    },
+    {
+      "id": "frm-ex-free",
+      "kind": "Contoh",
+      "label": "Posisi Bebas di ∃v₁ (v₀ = v₁)",
+      "formula": "\\exists\\; v_1\\; {=}\\; (\\; v_0\\; ,\\; v_1\\; ) \\qquad \\text{posisi } 0, 1, \\dots, 7",
+      "summary": "Untai resmi formula $\\exists v_1\\,(v_0 = v_1)$ adalah $\\exists\\, v_1 = ( v_0 , v_1 )$, delapan lambang di posisi $0$ sampai $7$. Maka $\\mathrm{FreeOcc}(x, \\ulcorner v_0 \\urcorner, 4)$ berlaku, sedangkan $\\mathrm{FreeOcc}(x, \\ulcorner v_1 \\urcorner, 1)$ dan $\\mathrm{FreeOcc}(x, \\ulcorner v_1 \\urcorner, 6)$ tidak, karena kedua kemunculan $v_1$ berada di dalam subformula $\\exists v_1\\, \\psi$, yaitu seluruh formula itu. Karena ada kemunculan bebas, $\\mathrm{Sent}(x)$ tidak berlaku.",
+      "connectionNote": "Tali bertanda v₁ melingkupi seluruh kain, tetapi benang v₀ di petak keempat tak punya tali bernama v₀: ia benang bebas."
+    },
+    {
+      "id": "frm-ex-mixed",
+      "kind": "Contoh",
+      "label": "Satu Variabel, Bebas dan Terikat Sekaligus",
+      "formula": "(v_0 = v_0 \\land \\forall v_0\\, (v_0 = v_0))",
+      "summary": "Dalam untai resmi $( {=}(v_0, v_0) \\land \\forall v_0 \\, {=}(v_0, v_0) )$ ada lima kemunculan $v_0$, di posisi $3, 5, 9, 12, 14$. Dua yang pertama bebas, tiga yang terakhir terikat oleh $\\forall v_0$. Karena itu $\\mathrm{FreeOcc}$ harus memuat posisi $i$: pertanyaan apakah variabel $v_0$ bebas dalam formula ini tidak cukup untuk menunjuk tempat yang kelak diganti oleh substitusi.",
+      "connectionNote": "Satu warna benang muncul di dua sisi kain: di sisi kiri terbuka, di sisi kanan terlindungi tali bertanda namanya."
+    },
+    {
+      "id": "frm-why",
+      "kind": "Penjelasan",
+      "label": "Untuk Apa Semua Ini",
+      "formula": "\\mathrm{Subst}(x, y, z) \\text{ memakai } \\mathrm{FreeOcc}, \\qquad \\mathrm{Prf}(x, y) \\text{ memakai } \\mathrm{Frm} \\text{ dan } \\mathrm{Sent}",
+      "summary": "Relasi-relasi ini bukan tujuan akhir. Bagian berikutnya, Substitusi, memakai $\\mathrm{FreeOcc}$ untuk mengganti kemunculan bebas sebuah variabel dengan term, hanya dengan mengolah bilangan. Bagian-bagian sesudahnya memakai $\\mathrm{Frm}$ dan $\\mathrm{Sent}$ untuk mengenali derivasi sebagai bilangan. Semua itu diperlukan untuk menuliskan kalimat yang membicarakan keterbuktiannya sendiri.",
+      "connectionNote": "Celupan nila yang akan datang hanya menyentuh benang bebas, dan Bang Yohan perlu tahu, dari nomornya saja, kain mana yang akan berubah."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Ketaklengkapan · Bab 34 · Topik 4",
+    "headline": "Memeriksa Formula Hanya dari Bilangannya",
+    "subheadline": "Di Betang Ensaid Panjang, rumah panjang Dayak Desa di kaki Bukit Kelam, Sintang, para penenun mengikat benang lungsin dengan tali rafia sebelum mencelupnya: benang yang terikat tak terkena warna, benang yang terbuka menyerapnya. Rani, cucu penenun senior Mak Lemai, menomori setiap rancangan ikat dengan pangkat bilangan prima, dan Bang Yohan, petugas bea cukai dari pos lintas batas Entikong, ingin mengesahkan kiriman kain hanya dari nomornya. Topik ini mengubah keinginan itu menjadi empat relasi rekursif primitif. Sekarang kamu bisa memastikan dari sebuah bilangan apakah ia sandi formula atomik, Atom(x), atau sandi formula, Frm(x), lewat barisan pembentukan yang pencariannya terbatas; menunjuk posisi i tempat sebuah variabel muncul bebas, FreeOcc(x, z, i); dan mengenali sandi kalimat, Sent(x), formula yang semua variabelnya terikat.",
+    "heroImage": "/images/menyandikan-formula/hero.webp",
+    "takeaways": [
+      {
+        "title": "Formula atomik terbaca dari bilangan",
+        "detail": "$\\mathrm{Atom}(x)$ rekursif primitif: $x$ adalah sandi $P^n_j(t_1, \\dots, t_n)$, atau $=(t_1, t_2)$, atau $\\bot$, atau $\\top$, dengan semua term diperiksa memakai $\\mathrm{Term}$ dan semua pencarian dibatasi."
+      },
+      {
+        "title": "Formula diperiksa lewat catatan pembentukannya",
+        "detail": "$\\mathrm{Frm}(x)$ rekursif primitif: $x$ sandi formula tepat bila ada barisan pembentukan yang berakhir di $x$, dan sandi barisan itu bisa dibatasi oleh $p_{k-1}^{k(x+1)}$ dengan $k = \\mathrm{len}(x)$."
+      },
+      {
+        "title": "Kemunculan bebas punya alamat",
+        "detail": "$\\mathrm{FreeOcc}(x, z, i)$ berlaku tepat bila lambang ke-$i$ formula $x$ adalah kemunculan bebas variabel $z$. Posisi $i$ penting, karena satu variabel bisa bebas di satu tempat dan terikat di tempat lain."
+      },
+      {
+        "title": "Terikat berarti ada penaung",
+        "detail": "Sebuah kemunculan $v_m$ terikat bila ia berada di dalam subformula $\\forall v_m\\, \\psi$ atau $\\exists v_m\\, \\psi$. Karena setiap potongan untai formula yang juga formula adalah subformula, penaung itu bisa dicari di antara potongan untai."
+      },
+      {
+        "title": "Kalimat: tak ada yang bebas",
+        "detail": "$\\mathrm{Sent}(x)$ berlaku bila $x$ sandi formula dan $(\\forall i < \\mathrm{len}(x))\\,(\\forall z < x)\\,\\big(\\mathrm{Var}(z) \\to \\lnot\\mathrm{FreeOcc}(x, z, i)\\big)$. Kuantor terbatas menjaga relasi ini tetap rekursif primitif."
+      },
+      {
+        "title": "Bekal untuk substitusi dan derivasi",
+        "detail": "Bagian Substitusi memakai $\\mathrm{FreeOcc}$ untuk mengganti kemunculan bebas lewat bilangan saja, dan bagian-bagian derivasi memakai $\\mathrm{Frm}$ dan $\\mathrm{Sent}$ untuk mengenali bukti sebagai bilangan."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Tali yang Menjaga Benang",
+      "body": "Teknik ikat sudah lama dikerjakan di banyak tempat di Nusantara, dari Sumba sampai pedalaman Kalimantan. Prinsipnya sama: sebelum dicelup, sebagian benang dibungkus rapat dengan tali. Bagian yang terikat tidak tersentuh warna; bagian yang terbuka menyerapnya. Kata ikat dari bahasa Melayu itu kini dipakai di seluruh dunia sebagai nama teknik ini.\nDi Betang Ensaid Panjang, Kecamatan Kelam Permai, Kabupaten Sintang, perempuan Dayak Desa masih mengikat benang lungsin dengan tangan, mencelupnya dengan pewarna alam, lalu menenunnya di alat tenun gedogan di serambi rumah panjang.\nPada tahun 1931, Kurt Gödel menghadapi soal yang mirip, hanya saja dengan formula. Ia menomori lambang dan formula, lalu mendefinisikan langkah demi langkah relasi-relasi pada bilangan: bilangan ini sandi formula, variabel ini terikat (gebunden) di tempat itu, bebas (frei) di tempat lain, sampai relasi bilangan ini sandi sebuah bukti. Bagian ini mengerjakan bagian tengah daftar itu: dari term ke formula, dan dari formula ke kalimat."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: formula ↔ untai lambang berposisi",
+      "initialTex": "\\exists v_1\\, (v_0 = v_1)",
+      "swappedTex": "\\underset{0}{\\exists}\\; \\underset{1}{v_1}\\; \\underset{2}{=}\\; \\underset{3}{(}\\; \\underset{4}{v_0}\\; \\underset{5}{,}\\; \\underset{6}{v_1}\\; \\underset{7}{)} \\qquad \\mathrm{FreeOcc}(x, \\ulcorner v_0 \\urcorner, 4)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Sintang",
+        "title": "Rumah Panjang di Kaki Bukit Kelam",
+        "analogy": "Dari kota Sintang, tempat Sungai Melawi bertemu Sungai Kapuas, jalan ke arah timur melewati Bukit Kelam, bukit batu raksasa yang berdiri sendirian di tengah dataran. Tak jauh dari sana berdiri Betang Ensaid Panjang, rumah panjang kayu di atas tiang tempat beberapa keluarga Dayak Desa tinggal berdampingan. Di serambinya Mak Lemai mengikat benang. Di bilik sebelah, Rani, cucunya yang kuliah informatika di Pontianak, menyusun katalog: setiap rancangan ikat ditulis sebagai deret lambang dan diberi nomor. Ketika koperasi mulai mengirim kain ke Kuching lewat pos lintas batas Entikong, Bang Yohan dari bea cukai datang dengan satu permintaan: ia ingin mengesahkan setiap kiriman hanya dari nomornya.",
+        "explanation": "Ini bagian keempat bab Aritmetisasi Sintaks. Dua bagian sebelumnya memberi setiap lambang sebuah kode dan setiap untai lambang sebuah bilangan Gödel, lalu membuktikan bahwa relasi $\\mathrm{Term}(x)$, $x$ bilangan Gödel sebuah term, rekursif primitif.\nBagian ini naik satu tingkat. Dengan $\\mathrm{Term}$ sebagai bahan, kita membuktikan bahwa empat relasi berikut juga rekursif primitif: $\\mathrm{Atom}(x)$, $\\mathrm{Frm}(x)$, $\\mathrm{FreeOcc}(x, z, i)$, dan $\\mathrm{Sent}(x)$.\nArtinya, pertanyaan apakah sebuah bilangan menyandikan formula, di mana variabelnya bebas, dan apakah ia kalimat, semuanya dapat dijawab oleh fungsi rekursif primitif yang hanya mengolah bilangan itu.",
+        "formula": "\\mathrm{Atom}, \\quad \\mathrm{Frm}, \\quad \\mathrm{FreeOcc}, \\quad \\mathrm{Sent} \\quad \\text{rekursif primitif}",
+        "formulaCaption": "Empat relasi yang dibuktikan di bagian ini, masing-masing dibangun dari yang sebelumnya.",
+        "image": "/images/menyandikan-formula/hero.webp",
+        "imageCaption": "Pagi di kaki Bukit Kelam: rumah panjang kayu di atas tiang, benang lungsin terbentang di pemidang di serambi, dan robot pengikat dari rotan dan kuningan yang menunggu nomor pola berikutnya."
+      },
+      {
+        "id": "sec-recall-code",
+        "badge": "Ingatan · Kode Lambang",
+        "title": "Setiap Lambang Punya Nomor",
+        "analogy": "Di dinding bilik Rani tertempel selembar daftar: setiap lambang yang boleh muncul di rancangan, dari tanda kurung sampai lambang motif, berdampingan dengan nomornya. Daftar itu disusun supaya nomor bisa dibaca balik: dari nomornya saja, Rani tahu apakah sebuah lambang adalah tanda baca, kelompok benang, atau motif, dan berapa tempat yang dimiliki motif itu.",
+        "explanation": "Dari bagian Menyandikan Simbol: kode lambang logis adalah $\\langle 0, 0 \\rangle$ untuk $\\bot$, $\\langle 0, 1 \\rangle$ untuk $\\lnot$, $\\langle 0, 2 \\rangle$ untuk $\\lor$, $\\langle 0, 3 \\rangle$ untuk $\\land$, $\\langle 0, 4 \\rangle$ untuk $\\to$, $\\langle 0, 5 \\rangle$ untuk $\\forall$, $\\langle 0, 6 \\rangle$ untuk $\\exists$, $\\langle 0, 7 \\rangle$ untuk $=$, lalu $\\langle 0, 8 \\rangle$, $\\langle 0, 9 \\rangle$, $\\langle 0, 10 \\rangle$ untuk kurung buka, kurung tutup, dan koma.\nVariabel $v_i$ berkode $\\langle 1, i \\rangle$, konstanta $c_i$ berkode $\\langle 2, i \\rangle$, simbol fungsi $f^n_i$ berkode $\\langle 3, n, i \\rangle$, dan simbol predikat $P^n_i$ berkode $\\langle 4, n, i \\rangle$.\nUntai $s_0 \\dots s_{n-1}$ diberi bilangan Gödel $\\langle \\mathrm{c}_{s_0}, \\dots, \\mathrm{c}_{s_{n-1}} \\rangle$. Naskah menulis bilangan Gödel dengan tanda pagar, $\\#s\\#$; di sini kita memakai $\\ulcorner s \\urcorner$.",
+        "formula": "\\mathrm{c}_{v_i} = \\langle 1, i \\rangle, \\quad \\mathrm{c}_{P^n_i} = \\langle 4, n, i \\rangle, \\quad \\ulcorner s_0 \\dots s_{n-1} \\urcorner = \\langle \\mathrm{c}_{s_0}, \\dots, \\mathrm{c}_{s_{n-1}} \\rangle",
+        "formulaCaption": "Kode untuk satu lambang; bilangan Gödel untuk satu untai lambang."
+      },
+      {
+        "id": "sec-recall-seq",
+        "badge": "Ingatan · Alat Barisan",
+        "title": "Memotong dan Menyambung Nomor",
+        "analogy": "Rani tidak pernah menguraikan nomor pola dengan tangan. Di laptopnya ada beberapa alat kecil: satu untuk membaca lambang di petak tertentu, satu untuk menghitung panjang rancangan, satu untuk menyambung dua rancangan menjadi satu. Alat-alat itu ia tulis ulang dari catatan kuliah fungsi rekursif, dan semuanya selesai dalam langkah yang bisa dihitung sebelumnya.",
+        "explanation": "Bilangan Gödel adalah sandi barisan berbasis pangkat prima, $\\langle k_0, \\dots, k_{n-1} \\rangle = 2^{k_0+1} \\cdot 3^{k_1+1} \\cdots p_{n-1}^{k_{n-1}+1}$. Dari bab Fungsi Rekursif kita punya alat-alat rekursif primitif: $(x)_i$ unsur ke-$i$, dihitung dari $0$; $\\mathrm{len}(x)$ panjang barisan; $x \\frown y$ sambungan; $\\mathrm{append}(x, a)$; dan barisan kosong $\\Lambda$.\nKarena itu operasi sintaksis yang sederhana menjadi operasi bilangan yang sederhana. Contohnya, $\\ulcorner \\lnot\\varphi \\urcorner = \\ulcorner \\lnot \\urcorner \\frown \\ulcorner \\varphi \\urcorner$ dan $\\ulcorner (\\varphi \\land \\psi) \\urcorner = \\ulcorner ( \\urcorner \\frown \\ulcorner \\varphi \\urcorner \\frown \\ulcorner \\land \\urcorner \\frown \\ulcorner \\psi \\urcorner \\frown \\ulcorner ) \\urcorner$.",
+        "formula": "\\ulcorner (\\varphi \\land \\psi) \\urcorner = \\ulcorner ( \\urcorner \\frown \\ulcorner \\varphi \\urcorner \\frown \\ulcorner \\land \\urcorner \\frown \\ulcorner \\psi \\urcorner \\frown \\ulcorner ) \\urcorner",
+        "formulaCaption": "Menulis berdampingan menjadi menyambung sandi."
+      },
+      {
+        "id": "sec-recall-term",
+        "badge": "Ingatan · Term",
+        "title": "Daftar Benang yang Sudah Disahkan",
+        "analogy": "Sebelum memeriksa motif, Bang Yohan sudah punya satu pemeriksaan yang lolos uji: diberi sebuah nomor, ia bisa memastikan apakah nomor itu menyandikan sebuah kelompok benang yang sah. Kelompok benang bisa bernama, bisa tetap, bisa dirakit dari kelompok lain. Pemeriksaan itu menapaki catatan pembentukan kelompok, baris demi baris.",
+        "explanation": "Bagian Menyandikan Term membuktikan bahwa $\\mathrm{Var}(x)$, $\\mathrm{Const}(x)$, $\\mathrm{Term}(x)$, dan $\\mathrm{ClTerm}(x)$ rekursif primitif. Misalnya $\\mathrm{Var}(x) \\iff (\\exists i < x)\\,(x = \\langle \\langle 1, i \\rangle \\rangle)$.\nBukti $\\mathrm{Term}$ memakai barisan pembentukan term dan batas $p_{k-1}^{k(x+1)}$ untuk sandinya. Bagian ini memakai pola yang sama untuk formula.\nAda juga fungsi rekursif primitif $\\mathrm{flatten}(z)$, yang mengubah $\\langle \\ulcorner t_1 \\urcorner, \\dots, \\ulcorner t_n \\urcorner \\rangle$ menjadi $\\ulcorner t_1, \\dots, t_n \\urcorner$: deret bilangan Gödel term menjadi satu untai dengan koma di antaranya.",
+        "formula": "\\mathrm{flatten}(\\langle \\ulcorner t_1 \\urcorner, \\dots, \\ulcorner t_n \\urcorner \\rangle) = \\ulcorner t_1, \\dots, t_n \\urcorner",
+        "formulaCaption": "Bekal dari bagian Term: mengenali term dan meratakan deret term."
+      },
+      {
+        "id": "sec-goal",
+        "badge": "Gagasan · Empat Pemeriksaan",
+        "title": "Yang Diminta Petugas Bea Cukai",
+        "analogy": "Bang Yohan menulis empat pertanyaan di papan tulis kecil di serambi. Apakah nomor ini sandi sebuah motif dasar? Apakah nomor ini sandi sebuah rancangan yang sah? Di petak mana benang bernama tertentu tidak terlindungi tali? Dan apakah rancangan ini terikat penuh, tanpa satu benang pun terbuka? Untuk setiap pertanyaan ia meminta prosedur yang pasti selesai dan tidak memerlukan penilaian manusia.",
+        "explanation": "Keempat pertanyaan itu adalah empat relasi pada bilangan asli:\n$\\mathrm{Atom}(x)$: $x$ bilangan Gödel sebuah formula atomik.\n$\\mathrm{Frm}(x)$: $x$ bilangan Gödel sebuah formula.\n$\\mathrm{FreeOcc}(x, z, i)$: lambang ke-$i$ formula berbilangan Gödel $x$ adalah kemunculan bebas variabel berbilangan Gödel $z$.\n$\\mathrm{Sent}(x)$: $x$ bilangan Gödel sebuah kalimat.\nUntuk menunjukkan bahwa sebuah relasi rekursif primitif, kita menuliskan syaratnya dengan relasi rekursif primitif yang sudah dikenal, penghubung $\\land, \\lor, \\lnot$, dan kuantor terbatas. Setiap pencarian harus punya batas yang merupakan fungsi rekursif primitif dari masukannya.",
+        "formula": "R(\\vec x) \\text{ rekursif primitif} \\iff \\chi_R \\text{ fungsi rekursif primitif}",
+        "formulaCaption": "Relasi rekursif primitif: fungsi karakteristiknya rekursif primitif."
+      },
+      {
+        "id": "sec-atom",
+        "badge": "Proposisi · Atom",
+        "title": "Motif Dasar yang Sah",
+        "analogy": "Motif dasar dalam katalog Rani paling sederhana bentuknya: satu lambang motif diikuti kelompok-kelompok benang di dalam kurung, sebanyak tempat yang dimiliki motif itu. Bisa juga satu ikatan kembar yang menyamakan dua kelompok benang. Atau, paling sederhana, kain polos satu lambang. Bang Yohan cukup mencocokkan nomor dengan salah satu bentuk ini.",
+        "explanation": "Proposisi. Relasi $\\mathrm{Atom}(x)$, yang berlaku tepat bila $x$ bilangan Gödel sebuah formula atomik, rekursif primitif.\nBukti. $x$ bilangan Gödel formula atomik tepat bila salah satu hal berikut berlaku:\n(1) ada $n, j < x$ dan $z < x$ sehingga untuk setiap $i < n$, $\\mathrm{Term}((z)_i)$, dan $x = \\ulcorner P^n_j( \\urcorner \\frown \\mathrm{flatten}(z) \\frown \\ulcorner ) \\urcorner$;\n(2) ada $z_1, z_2 < x$ sehingga $\\mathrm{Term}(z_1)$, $\\mathrm{Term}(z_2)$, dan $x = \\ulcorner {=}( \\urcorner \\frown z_1 \\frown \\ulcorner , \\urcorner \\frown z_2 \\frown \\ulcorner ) \\urcorner$;\n(3) $x = \\ulcorner \\bot \\urcorner$;\n(4) $x = \\ulcorner \\top \\urcorner$.\nSetiap kasus dituliskan dengan relasi rekursif primitif dan kuantor terbatas, dan disjungsi empat relasi rekursif primitif tetap rekursif primitif.",
+        "formula": "\\mathrm{Atom}(x) \\iff (1) \\lor (2) \\lor x = \\ulcorner \\bot \\urcorner \\lor x = \\ulcorner \\top \\urcorner",
+        "formulaCaption": "Empat bentuk formula atomik, dicocokkan satu per satu.",
+        "image": "/images/menyandikan-formula/section-pemidang.webp",
+        "imageCaption": "Di pemidang kayu, kelompok-kelompok benang lungsin terbentang berdampingan; di atasnya satu motif buaya digambar dengan kapur, menunggu diikat."
+      },
+      {
+        "id": "sec-atom-pred",
+        "badge": "Bukti · Kasus Predikat",
+        "title": "Satu Motif, Sekian Tempat",
+        "analogy": "Motif buaya di katalog Rani punya dua tempat. Untuk mengesahkannya, Bang Yohan meminta dua hal: nomor lambang motif yang benar, dan daftar kelompok benang yang mengisi tempat-tempatnya, setiap kelompok sudah lolos pemeriksaan sebelumnya. Lalu ia menyusun ulang: lambang motif, kurung buka, kelompok-kelompok dengan koma di antaranya, kurung tutup. Bila hasilnya sama persis dengan nomor yang diperiksa, motif itu sah.",
+        "explanation": "Kasus (1) mengatakan bahwa $x$ adalah sandi $P^n_j(t_1, \\dots, t_n)$. Bilangan $z$ mengumpulkan bilangan Gödel term-term itu: $z = \\langle \\ulcorner t_1 \\urcorner, \\dots, \\ulcorner t_n \\urcorner \\rangle$. Syarat $\\mathrm{Term}((z)_i)$ untuk setiap $i < n$ memastikan setiap unsurnya term.\nLalu $\\mathrm{flatten}(z)$ menghasilkan $\\ulcorner t_1, \\dots, t_n \\urcorner$, dan untai lengkapnya dibentuk dengan menyambung $\\ulcorner P^n_j( \\urcorner$ di depan dan $\\ulcorner ) \\urcorner$ di belakang. Perhatikan bahwa $\\ulcorner P^n_j( \\urcorner$ adalah untai dua lambang, $\\langle \\langle 4, n, j \\rangle, \\langle 0, 8 \\rangle \\rangle$, dan bilangan ini fungsi rekursif primitif dari $n$ dan $j$.\nSecara tersirat, $z$ juga harus punya tepat $n$ unsur, $\\mathrm{len}(z) = n$, supaya banyaknya term cocok dengan banyaknya tempat $P^n_j$.",
+        "formula": "(\\exists n < x)\\,(\\exists j < x)\\,(\\exists z < x)\\,\\big((\\forall i < n)\\,\\mathrm{Term}((z)_i) \\land x = \\ulcorner P^n_j( \\urcorner \\frown \\mathrm{flatten}(z) \\frown \\ulcorner ) \\urcorner\\big)",
+        "formulaCaption": "Kasus predikat seperti ditulis naskah, dengan kuantor terbatas."
+      },
+      {
+        "id": "sec-atom-eq",
+        "badge": "Bukti · Kasus Identitas",
+        "title": "Ikatan Kembar",
+        "analogy": "Kadang Mak Lemai mengikat dua kelompok benang dengan satu simpul yang sama, supaya kelak keduanya menerima warna yang sama dan motifnya simetris. Di katalog, ikatan kembar ditulis dengan tanda sama dengan, kurung, kelompok pertama, koma, kelompok kedua, kurung tutup. Bang Yohan tidak perlu meratakan apa pun: dua kelompok, dua nomor.",
+        "explanation": "Kasus (2) menangani formula identitas. Dalam penulisan resmi bahasa orde pertama, $t_1 = t_2$ ditulis $=(t_1, t_2)$, jadi sandinya adalah $\\ulcorner {=}( \\urcorner \\frown \\ulcorner t_1 \\urcorner \\frown \\ulcorner , \\urcorner \\frown \\ulcorner t_2 \\urcorner \\frown \\ulcorner ) \\urcorner$.\nKita cukup mencari $z_1, z_2 < x$ dengan $\\mathrm{Term}(z_1)$ dan $\\mathrm{Term}(z_2)$, lalu memeriksa persamaan itu. Batas $z_1, z_2 < x$ aman: $\\ulcorner t_1 \\urcorner$ dan $\\ulcorner t_2 \\urcorner$ adalah sandi potongan untai $x$, dan sandi sebuah potongan tidak melebihi sandi untai utuhnya, karena pangkat-pangkatnya berpindah ke bilangan prima yang lebih kecil dan sebagian faktornya hilang.",
+        "formula": "(\\exists z_1 < x)\\,(\\exists z_2 < x)\\,\\big(\\mathrm{Term}(z_1) \\land \\mathrm{Term}(z_2) \\land x = \\ulcorner {=}( \\urcorner \\frown z_1 \\frown \\ulcorner , \\urcorner \\frown z_2 \\frown \\ulcorner ) \\urcorner\\big)",
+        "formulaCaption": "Formula identitas: dua term, satu tanda sama dengan."
+      },
+      {
+        "id": "sec-atom-bot",
+        "badge": "Bukti · ⊥ dan ⊤",
+        "title": "Kain Polos",
+        "analogy": "Rancangan paling sederhana di katalog adalah kain polos: tak ada motif, tak ada ikatan. Ia hanya satu lambang. Rani memberinya nomor kecil sekali, dan Bang Yohan mengesahkannya tanpa mencari apa pun.",
+        "explanation": "Kasus (3) dan (4): $x = \\ulcorner \\bot \\urcorner$ atau $x = \\ulcorner \\top \\urcorner$. Karena $\\mathrm{c}_\\bot = \\langle 0, 0 \\rangle = 2^1 \\cdot 3^1 = 6$, bilangan Gödel formula $\\bot$ adalah $\\langle 6 \\rangle = 2^{6+1} = 128$. Relasi $x = 128$ jelas rekursif primitif.\nNaskah memasukkan kasus $\\top$ sebagai pilihan yang bergantung pada versi bahasanya. Tabel kode lambang di bagian Menyandikan Simbol tidak mencantumkan $\\top$; bila $\\top$ dijadikan lambang primitif, ia harus diberi kode yang belum dipakai, misalnya $\\langle 0, 11 \\rangle$, dan kasus (4) menjadi $x = \\langle \\langle 0, 11 \\rangle \\rangle$. Bila tidak, kasus (4) cukup dihapus.",
+        "formula": "\\ulcorner \\bot \\urcorner = \\langle \\mathrm{c}_\\bot \\rangle = \\langle 6 \\rangle = 2^7 = 128",
+        "formulaCaption": "Formula atomik yang paling sederhana dan bilangan Gödelnya."
+      },
+      {
+        "id": "sec-atom-z",
+        "badge": "Catatan · Batas untuk z",
+        "title": "Ketika Daftar Lebih Panjang dari Kainnya",
+        "analogy": "Suatu malam Si Kebat, robot pengikat Rani, berhenti di tengah pemeriksaan sebuah motif satu tempat. Rani menelusuri catatannya dan menemukan sebabnya: daftar kelompok benang yang ia cari ternyata bernomor jauh lebih besar daripada nomor motifnya sendiri, sehingga pencarian yang dibatasi nomor motif tidak pernah menemukannya. Batasnya harus diganti, bukan dibuang.",
+        "explanation": "Naskah membatasi $z < x$ di kasus (1). Batas ini tidak selalu benar. Ambil $x = \\ulcorner P^1_0(v_5) \\urcorner$. Di sini $\\mathrm{c}_{v_5} = \\langle 1, 5 \\rangle = 2^2 \\cdot 3^6 = 2916$, jadi $\\ulcorner v_5 \\urcorner = 2^{2917}$ dan $z = \\langle \\ulcorner v_5 \\urcorner \\rangle = 2^{2^{2917} + 1}$. Sementara itu $x = \\langle \\mathrm{c}_{P^1_0}, \\mathrm{c}_(, \\mathrm{c}_{v_5}, \\mathrm{c}_) \\rangle$ kurang dari $2^{450\\,000}$. Jadi $z > x$.\nPerbaikannya mengikuti bukti $\\mathrm{Term}$: setiap $(z)_i$ adalah sandi potongan untai $x$, jadi paling besar $x$, dan banyaknya paling banyak $\\mathrm{len}(x)$. Maka $z \\le p_{k-1}^{k(x+1)}$ dengan $k = \\mathrm{len}(x)$, dan batas ini fungsi rekursif primitif dari $x$. Gagasan buktinya tidak berubah; hanya batasnya yang perlu dibuat cukup besar.",
+        "formula": "(\\exists z \\le p_{k-1}^{k(x+1)}) \\;\\text{ sebagai ganti }\\; (\\exists z < x), \\qquad k = \\mathrm{len}(x)",
+        "formulaCaption": "Pengayaan: batas yang aman untuk sandi deret term."
+      },
+      {
+        "id": "sec-frm",
+        "badge": "Proposisi · Frm",
+        "title": "Rancangan yang Sah",
+        "analogy": "Rancangan ikat yang sungguhan jarang sekadar satu motif. Mak Lemai merakitnya bertahap: dua motif dipasangkan, satu motif dibalik warnanya, satu bagian dilingkupi tali bertanda nama tertentu. Rani mencatat setiap tahap sebagai satu baris dalam catatan pembentukan. Untuk mengesahkan rancangan, Bang Yohan cukup memeriksa bahwa ada catatan pembentukan yang baik, dan bahwa catatan itu berakhir tepat di rancangan yang diperiksa.",
+        "explanation": "Proposisi. Relasi $\\mathrm{Frm}(x)$, yang berlaku tepat bila $x$ bilangan Gödel sebuah formula, rekursif primitif.\nBukti naskah. Untai lambang $s$ adalah formula tepat bila ada barisan pembentukan formula $s_0, \\dots, s_{k-1} = s$ yang mencatat bagaimana $s$ dibentuk dari formula atomik menurut aturan pembentukan. Sandi setiap $s_i$ lebih kecil daripada sandi $x$ dari $s$, sehingga syarat itu dapat dituliskan dengan kuantor terbatas.\nNaskah menambahkan bahwa sandi barisan $\\langle s_0, \\dots, s_{k-1} \\rangle$ pun lebih kecil daripada $x$. Bagian ini, dan bagian Batas Pencarian di bawah, menjelaskan mengapa yang tepat adalah batas $p_{k-1}^{k(x+1)}$.",
+        "formula": "\\mathrm{Frm}(x) \\iff (\\exists y \\le p_{k-1}^{k(x+1)})\\, \\mathrm{FSeq}(y, x), \\qquad k = \\mathrm{len}(x)",
+        "formulaCaption": "Formula: ada catatan pembentukan di bawah batas yang bisa dihitung.",
+        "image": "/images/menyandikan-formula/section-periksa.webp",
+        "imageCaption": "Meja periksa di serambi betang: selembar catatan pembentukan panjang terbentang dengan potongan-potongan benang contoh dijahitkan di setiap barisnya, setiap baris merujuk baris di atasnya, dan kain ikat yang hampir jadi terlipat di sebelahnya."
+      },
+      {
+        "id": "sec-formseq",
+        "badge": "Definisi · Barisan Pembentukan",
+        "title": "Catatan Pembentukan",
+        "analogy": "Aturan koperasi sederhana: sebuah baris catatan boleh berisi motif dasar, atau rancangan yang dibalik warnanya dari baris sebelumnya, atau dua rancangan dari baris-baris sebelumnya yang dipasangkan dengan satu penghubung, atau satu rancangan dari baris sebelumnya yang dilingkupi tali bertanda nama. Tak ada baris yang boleh merujuk baris sesudahnya.",
+        "explanation": "Barisan $s_0, \\dots, s_{k-1}$ adalah barisan pembentukan bagi $s$ bila $s_{k-1} = s$ dan untuk setiap $i < k$ salah satu berlaku:\n$s_i$ formula atomik;\n$s_i = \\lnot s_j$ untuk suatu $j < i$;\n$s_i = (s_j \\circ s_l)$ untuk suatu $j, l < i$ dan $\\circ \\in \\{\\land, \\lor, \\to\\}$;\n$s_i = \\forall v_m\\, s_j$ atau $s_i = \\exists v_m\\, s_j$ untuk suatu $j < i$ dan suatu variabel $v_m$.\nSebuah untai adalah formula tepat bila ia punya barisan pembentukan. Ini padanan formula untuk barisan pembentukan term yang dipakai di bagian sebelumnya.",
+        "formula": "s_i \\in \\{\\text{atomik},\\; \\lnot s_j,\\; (s_j \\circ s_l),\\; \\forall v_m\\, s_j,\\; \\exists v_m\\, s_j\\}, \\quad j, l < i",
+        "formulaCaption": "Setiap baris dirakit dari baris-baris sebelumnya."
+      },
+      {
+        "id": "sec-frm-bound",
+        "badge": "Bukti · Batas Pencarian",
+        "title": "Tak Lebih Banyak dari Petaknya",
+        "analogy": "Bang Yohan bertanya: berapa lama Si Kebat harus mencari catatan pembentukan sebelum menyerah? Mak Lemai menjawab tanpa menoleh dari ikatannya: kain sepanjang ini tidak mungkin punya bagian lebih banyak daripada petaknya, dan tak ada bagian yang lebih besar daripada kain utuh. Dari dua hal itu batasnya bisa dihitung sebelum mencari.",
+        "explanation": "Kita boleh memilih barisan pembentukan yang hanya berisi subformula $s$, tanpa pengulangan. Setiap subformula adalah potongan untai $s$, jadi sandinya paling besar $x$. Dua subformula berbeda tak mungkin mulai di posisi yang sama, karena formula tak pernah merupakan awalan sejati formula lain; jadi banyaknya subformula paling banyak $k = \\mathrm{len}(x)$.\nBarisan dengan paling banyak $k$ unsur yang masing-masing paling besar $x$ bersandi paling besar $p_{k-1}^{x+1} \\cdots p_{k-1}^{x+1} = p_{k-1}^{k(x+1)}$.\nBatas ini fungsi rekursif primitif dari $x$. Naskah menulis bahwa sandi barisan itu kurang dari $x$; untuk sandi setiap $s_i$ itu benar, tetapi untuk sandi barisannya tidak, seperti ditunjukkan contoh $\\lnot\\bot$ di bawah.",
+        "formula": "\\langle \\ulcorner s_0 \\urcorner, \\dots, \\ulcorner s_{k'-1} \\urcorner \\rangle \\le p_{k-1}^{k(x+1)}, \\qquad k' \\le k = \\mathrm{len}(x), \\;\\; \\ulcorner s_i \\urcorner \\le x",
+        "formulaCaption": "Batas yang sama dengan bukti Term."
+      },
+      {
+        "id": "sec-frm-detail",
+        "badge": "Soal · Bukti Rinci",
+        "title": "Daftar Periksa untuk Si Kebat",
+        "analogy": "Si Kebat tidak memahami kata dirakit dari. Ia hanya memahami perbandingan nomor. Maka Rani menulis setiap aturan koperasi sebagai satu baris pemeriksaan: baris ini motif dasar; atau baris ini sama dengan tanda balik disambung baris sebelumnya; atau baris ini sama dengan kurung, baris sebelumnya, penghubung, baris sebelumnya, kurung tutup; atau baris ini sama dengan lambang kuantor, sebuah variabel, dan baris sebelumnya.",
+        "explanation": "Soal naskah meminta bukti rinci, mengikuti bukti pertama untuk $\\mathrm{Term}$. Rencana jawabannya: definisikan $\\mathrm{FSeq}(y, x)$ sebagai konjungsi dari $\\mathrm{len}(y) \\ge 1$, $(y)_{\\mathrm{len}(y) - 1} = x$, dan untuk setiap $i < \\mathrm{len}(y)$ salah satu klausa ini:\n$\\mathrm{Atom}((y)_i)$;\n$(\\exists j < i)\\,\\big((y)_i = \\ulcorner \\lnot \\urcorner \\frown (y)_j\\big)$;\n$(\\exists j < i)\\,(\\exists l < i)\\,\\big((y)_i = \\ulcorner ( \\urcorner \\frown (y)_j \\frown \\ulcorner \\circ \\urcorner \\frown (y)_l \\frown \\ulcorner ) \\urcorner\\big)$ untuk $\\circ$ di antara $\\land, \\lor, \\to$;\n$(\\exists j < i)\\,(\\exists m < y)\\,\\big((y)_i = \\ulcorner \\forall \\urcorner \\frown \\ulcorner v_m \\urcorner \\frown (y)_j \\lor (y)_i = \\ulcorner \\exists \\urcorner \\frown \\ulcorner v_m \\urcorner \\frown (y)_j\\big)$.\nSetiap bagiannya rekursif primitif, dan $\\mathrm{Frm}(x) \\iff (\\exists y \\le p_{k-1}^{k(x+1)})\\, \\mathrm{FSeq}(y, x)$. Rincian lengkap ada di Pelajari Lebih Lanjut.",
+        "formula": "\\mathrm{FSeq}(y, x) \\iff \\mathrm{len}(y) \\ge 1 \\land (y)_{\\mathrm{len}(y) - 1} = x \\land (\\forall i < \\mathrm{len}(y))\\, \\mathrm{Aturan}(y, i)",
+        "formulaCaption": "Kerangka jawaban soal: satu klausa untuk setiap aturan pembentukan."
+      },
+      {
+        "id": "sec-ex-bot",
+        "badge": "Contoh · Membalik Kain Polos",
+        "title": "Catatan yang Lebih Panjang dari Kainnya",
+        "analogy": "Rancangan pertama yang diuji Bang Yohan adalah kain polos yang dibalik: satu tanda balik dan satu lambang kain polos. Catatan pembentukannya cuma dua baris. Tetapi ketika Rani menuliskan nomor catatan itu, angkanya tak muat di layar, jauh lebih panjang daripada nomor kainnya sendiri.",
+        "explanation": "Kode $\\mathrm{c}_\\lnot = \\langle 0, 1 \\rangle = 2^1 \\cdot 3^2 = 18$ dan $\\mathrm{c}_\\bot = 6$. Maka $x = \\ulcorner \\lnot\\bot \\urcorner = \\langle 18, 6 \\rangle = 2^{19} \\cdot 3^{7} = 1\\,146\\,617\\,856$.\nBarisan pembentukannya: $s_0 = \\bot$, $s_1 = \\lnot\\bot$. Memang $\\ulcorner s_0 \\urcorner = 128 < x$, dan $\\ulcorner s_1 \\urcorner = \\ulcorner \\lnot \\urcorner \\frown \\ulcorner s_0 \\urcorner$ cocok dengan klausa negasi.\nTetapi sandi barisannya adalah $y = \\langle 128, x \\rangle = 2^{129} \\cdot 3^{x+1}$, yang jauh melampaui $x$. Untungnya $\\mathrm{len}(x) = 2$, jadi batas $p_1^{2(x+1)} = 3^{2x+2}$ cukup besar: $2^{129} \\cdot 3^{x+1} \\le 3^{2x+2}$.",
+        "formula": "y = \\langle 128, 2^{19} \\cdot 3^7 \\rangle = 2^{129} \\cdot 3^{2^{19} \\cdot 3^7 + 1} \\le 3^{2(x+1)}",
+        "formulaCaption": "Sandi catatan pembentukan melebihi x, tetapi tetap di bawah batas p_{k-1}^{k(x+1)}."
+      },
+      {
+        "id": "sec-freeocc",
+        "badge": "Proposisi · FreeOcc",
+        "title": "Benang yang Terbuka",
+        "analogy": "Sebelum kain dicelup, Mak Lemai memeriksa ikatannya petak demi petak. Benang di sebuah petak aman bila ada tali yang melingkupinya, dan tali itu bertanda nama kelompok benang tersebut. Tali bertanda nama lain tidak melindunginya. Benang yang tak dilindungi tali bernama dirinya disebut benang bebas: celupan akan mengenainya.",
+        "explanation": "Proposisi. Relasi $\\mathrm{FreeOcc}(x, z, i)$, yang berlaku tepat bila lambang ke-$i$ formula berbilangan Gödel $x$ adalah kemunculan bebas variabel berbilangan Gödel $z$, rekursif primitif.\nBukti: naskah menyerahkannya sebagai latihan.\nIngat dari Sintaks Orde Pertama: sebuah kemunculan variabel $v_m$ terikat bila ia berada di dalam cakupan kuantor $\\forall v_m$ atau $\\exists v_m$; selainnya bebas. Perhatikan argumennya: $x$ sandi formula, $z$ bilangan Gödel variabelnya (bukan kodenya), dan $i$ posisi lambang di dalam untai, dihitung dari $0$.",
+        "formula": "\\mathrm{FreeOcc}(x, z, i) \\iff (x)_i = (z)_0 \\text{ dan posisi } i \\text{ tidak dinaungi } \\forall z \\text{ maupun } \\exists z",
+        "formulaCaption": "Kemunculan bebas: lambang variabel di posisi i tanpa kuantor bernama sama yang menaunginya.",
+        "image": "/images/menyandikan-formula/section-ikatan.webp",
+        "imageCaption": "Benang lungsin di pemidang, sebagian dibungkus tali rafia rapat, sebagian terbuka; satu tali melingkupi sebagian bentangan, dan di luarnya benang yang sama warnanya dibiarkan telanjang."
+      },
+      {
+        "id": "sec-freeocc-hint",
+        "badge": "Petunjuk · Potongan yang Formula",
+        "title": "Tali Selalu Melingkupi Satu Bagian Utuh",
+        "analogy": "Mak Lemai tidak pernah mengikat setengah motif. Setiap tali melingkupi satu bagian utuh yang bisa dicelup sendiri. Karena itu, bila Bang Yohan menemukan potongan kain yang dibuka oleh tali bertanda nama tertentu dan potongan itu sendiri sebuah rancangan sah, ia tahu potongan itu memang satu bagian dari rancangan, bukan kebetulan.",
+        "explanation": "Naskah memberi petunjuk: setiap potongan untai sebuah formula yang juga formula adalah subformulanya. Dengan petunjuk ini, kemunculan terikat bisa dikenali tanpa membangun pohon formula.\nLambang ke-$i$ adalah kemunculan terikat $v_m$ tepat bila ada $k \\le i$ dan $l$ dengan $i < k + l \\le \\mathrm{len}(x)$ sehingga potongan untai $x$ mulai di $k$ sepanjang $l$, ditulis $\\mathrm{sub}(x, k, l)$, berbentuk $\\ulcorner \\forall \\urcorner \\frown \\ulcorner v_m \\urcorner \\frown w$ atau $\\ulcorner \\exists \\urcorner \\frown \\ulcorner v_m \\urcorner \\frown w$ dengan $\\mathrm{Frm}(w)$.\nPotongan seperti itu adalah formula, jadi menurut petunjuk ia subformula, dan posisi $i$ ada di dalam cakupannya. Semua pencariannya dibatasi oleh $\\mathrm{len}(x)$ dan $x$.",
+        "formula": "\\mathrm{Bound}(x, z, i) \\iff (\\exists k \\le i)\\,(\\exists l \\le \\mathrm{len}(x))\\,(\\exists w < x)\\,\\big(i < k + l \\land \\mathrm{Frm}(w) \\land \\mathrm{sub}(x, k, l) \\in \\{\\ulcorner \\forall \\urcorner \\frown z \\frown w,\\; \\ulcorner \\exists \\urcorner \\frown z \\frown w\\}\\big)",
+        "formulaCaption": "Pengayaan: kemunculan terikat sebagai pencarian terbatas atas potongan untai."
+      },
+      {
+        "id": "sec-ex-free",
+        "badge": "Contoh · ∃v₁ (v₀ = v₁)",
+        "title": "Delapan Petak",
+        "analogy": "Rani membentangkan satu rancangan pendek di pemidang dan menandai delapan petaknya dengan kapur. Tali bertanda v₁ melingkupi seluruh bentangan. Di petak keempat ada benang bernama v₀; tak ada tali bertanda v₀ di mana pun. Bang Yohan menunjuknya: itu benang bebas.",
+        "explanation": "Formula $\\exists v_1\\,(v_0 = v_1)$ dalam penulisan resmi adalah untai $\\exists\\; v_1 = ( v_0 , v_1 )$, delapan lambang: posisi $0$ lambang $\\exists$, $1$ variabel $v_1$, $2$ tanda $=$, $3$ kurung buka, $4$ variabel $v_0$, $5$ koma, $6$ variabel $v_1$, $7$ kurung tutup.\nMaka $\\mathrm{FreeOcc}(x, \\ulcorner v_0 \\urcorner, 4)$ berlaku. $\\mathrm{FreeOcc}(x, \\ulcorner v_1 \\urcorner, 1)$ dan $\\mathrm{FreeOcc}(x, \\ulcorner v_1 \\urcorner, 6)$ tidak berlaku, karena posisi $1$ dan $6$ dinaungi potongan $\\mathrm{sub}(x, 0, 8)$, yaitu seluruh formula yang berbentuk $\\exists v_1\\, \\psi$. Untuk posisi selain $1, 4, 6$, $\\mathrm{FreeOcc}$ tidak berlaku karena lambangnya bukan variabel.\nBilangan Gödelnya: $x = 2^{4375} \\cdot 3^{37} \\cdot 5^{13\\,123} \\cdot 7^{39\\,367} \\cdot 11^{13} \\cdot 13^{354\\,295} \\cdot 17^{37} \\cdot 19^{118\\,099}$.",
+        "formula": "\\mathrm{FreeOcc}(x, \\ulcorner v_0 \\urcorner, 4), \\qquad \\lnot\\mathrm{FreeOcc}(x, \\ulcorner v_1 \\urcorner, 1), \\qquad \\lnot\\mathrm{FreeOcc}(x, \\ulcorner v_1 \\urcorner, 6)",
+        "formulaCaption": "Satu kemunculan bebas, dua kemunculan terikat."
+      },
+      {
+        "id": "sec-ex-mixed",
+        "badge": "Contoh · Bebas dan Terikat Sekaligus",
+        "title": "Satu Warna di Dua Sisi",
+        "analogy": "Di sebuah rancangan simetris, benang bernama v₀ muncul di sisi kiri dan sisi kanan kain. Di sisi kanan, Mak Lemai melingkupinya dengan tali bertanda v₀. Di sisi kiri tidak. Ketika Bang Yohan bertanya apakah benang v₀ terikat, Mak Lemai balik bertanya: yang di petak mana?",
+        "explanation": "Ambil formula $(v_0 = v_0 \\land \\forall v_0\\,(v_0 = v_0))$. Untai resminya $( {=}(v_0, v_0) \\land \\forall v_0\\, {=}(v_0, v_0) )$ terdiri atas tujuh belas lambang, dan $v_0$ muncul di posisi $3, 5, 9, 12, 14$.\nKemunculan di posisi $3$ dan $5$ bebas. Kemunculan di posisi $9$, $12$, dan $14$ terikat: ketiganya dinaungi potongan $\\mathrm{sub}(x, 8, 8)$, yaitu $\\forall v_0\\, {=}(v_0, v_0)$.\nInilah alasan $\\mathrm{FreeOcc}$ memakai argumen posisi $i$. Variabel $v_0$ bebas di formula ini, tetapi tidak setiap kemunculannya bebas, dan substitusi di bagian berikutnya hanya boleh mengganti kemunculan yang bebas.",
+        "formula": "\\{\\, i : \\mathrm{FreeOcc}(x, \\ulcorner v_0 \\urcorner, i) \\,\\} = \\{3, 5\\}",
+        "formulaCaption": "Bebas atau terikat adalah sifat kemunculan, bukan sifat variabel."
+      },
+      {
+        "id": "sec-sent",
+        "badge": "Proposisi · Sent",
+        "title": "Kain yang Terikat Penuh",
+        "analogy": "Kain yang dikirim ke Kuching harus terikat penuh: tak ada benang yang terbuka, sehingga celupan apa pun yang kelak dilakukan pembeli tidak mengubah motifnya. Bang Yohan memeriksanya dengan cara yang membosankan tetapi pasti: untuk setiap petak dan setiap nama benang yang mungkin, ia memastikan benang itu tidak bebas di petak itu.",
+        "explanation": "Proposisi. Sifat $\\mathrm{Sent}(x)$, yang berlaku tepat bila $x$ bilangan Gödel sebuah kalimat, rekursif primitif.\nBukti. Kalimat adalah formula tanpa kemunculan bebas variabel. Jadi $\\mathrm{Sent}(x)$ berlaku tepat bila\n$(\\forall i < \\mathrm{len}(x))\\,(\\forall z < x)\\,\\big((\\exists j < z)\\,(z = \\ulcorner v_j \\urcorner) \\to \\lnot\\mathrm{FreeOcc}(x, z, i)\\big)$.\nBatas $z < x$ aman: bila $v_j$ muncul di posisi $i$, maka $p_i^{\\mathrm{c}_{v_j} + 1}$ membagi $x$, sedangkan $\\ulcorner v_j \\urcorner = 2^{\\mathrm{c}_{v_j} + 1}$; karena $x$ sandi formula yang memuat lambang lain, $\\ulcorner v_j \\urcorner < x$. Bagian $(\\exists j < z)\\,(z = \\ulcorner v_j \\urcorner)$ tidak lain adalah $\\mathrm{Var}(z)$.",
+        "formula": "\\mathrm{Sent}(x) \\iff \\mathrm{Frm}(x) \\land (\\forall i < \\mathrm{len}(x))\\,(\\forall z < x)\\,\\big(\\mathrm{Var}(z) \\to \\lnot\\mathrm{FreeOcc}(x, z, i)\\big)",
+        "formulaCaption": "Kalimat: formula yang tak punya satu pun kemunculan bebas."
+      },
+      {
+        "id": "sec-sent-frm",
+        "badge": "Jebakan · Bilangan yang Bukan Formula",
+        "title": "Angka Tujuh yang Lolos",
+        "analogy": "Pada percobaan pertama, Rani hanya menulis syarat tak ada benang bebas. Bang Yohan, iseng, memasukkan nomor tujuh. Si Kebat menyalakan lampu hijau: sah, terikat penuh. Tentu saja tak ada benang bebas di nomor tujuh, karena nomor tujuh bukan rancangan sama sekali. Rani menambahkan satu syarat di depan.",
+        "explanation": "Syarat di naskah untuk $\\mathrm{Sent}(x)$ hanya mengatakan bahwa tak ada kemunculan bebas. Bila $x$ bukan sandi formula, $\\mathrm{FreeOcc}(x, z, i)$ tidak pernah berlaku, karena relasi itu hanya bicara tentang formula. Akibatnya syarat tersebut terpenuhi secara hampa oleh bilangan apa pun yang bukan sandi formula, misalnya $7$.\nKalimat yang dimaksud naskah adalah formula tanpa kemunculan bebas, jadi syarat $\\mathrm{Frm}(x)$ perlu disertakan secara eksplisit. Konjungsi dua relasi rekursif primitif tetap rekursif primitif, jadi kesimpulannya tidak berubah.",
+        "formula": "\\lnot\\mathrm{Frm}(7), \\qquad \\text{tetapi } (\\forall i < \\mathrm{len}(7))\\,(\\forall z < 7)\\,\\big(\\mathrm{Var}(z) \\to \\lnot\\mathrm{FreeOcc}(7, z, i)\\big)",
+        "formulaCaption": "Tanpa Frm(x), bilangan yang bukan formula ikut lolos."
+      },
+      {
+        "id": "sec-trap-code",
+        "badge": "Jebakan · Kode dan Bilangan Gödel",
+        "title": "Nomor Benang dan Nomor Petak",
+        "analogy": "Rani pernah salah membandingkan dua hal yang mirip: nomor sebuah lambang benang di daftar dinding, dan nomor rancangan yang hanya berisi satu lambang benang itu. Keduanya menyebut benang yang sama, tetapi angkanya berbeda jauh. Yang pertama nomor satu lambang; yang kedua nomor sebuah untai sepanjang satu.",
+        "explanation": "Variabel $v_0$ punya kode $\\mathrm{c}_{v_0} = \\langle 1, 0 \\rangle = 2^2 \\cdot 3^1 = 12$, sedangkan bilangan Gödel term $v_0$ adalah $\\ulcorner v_0 \\urcorner = \\langle 12 \\rangle = 2^{13} = 8192$.\nDi $\\mathrm{FreeOcc}(x, z, i)$ dan $\\mathrm{Sent}(x)$, argumen $z$ adalah bilangan Gödel variabel, $\\ulcorner v_j \\urcorner$. Sedangkan lambang ke-$i$ formula, $(x)_i$, adalah kode lambang. Maka yang dibandingkan adalah $(x)_i = (z)_0$, bukan $(x)_i = z$.\nKesalahan semacam ini tidak tertangkap oleh pemeriksaan tipe apa pun, karena semuanya bilangan.",
+        "formula": "\\mathrm{c}_{v_0} = 12, \\qquad \\ulcorner v_0 \\urcorner = 2^{13} = 8192, \\qquad (z)_0 = \\mathrm{c}_{v_j} \\text{ bila } z = \\ulcorner v_j \\urcorner",
+        "formulaCaption": "Kode lambang di dalam untai; bilangan Gödel untuk untai."
+      },
+      {
+        "id": "sec-trap-bound",
+        "badge": "Jebakan · Pencarian Tanpa Batas",
+        "title": "Mengapa Batas Itu Penting",
+        "analogy": "Rani sempat bertanya mengapa ia tidak menyuruh Si Kebat mencari catatan pembentukan sampai ketemu saja. Bang Yohan menjawab: untuk rancangan yang tak sah, Si Kebat akan mencari selamanya, dan pos perbatasan tidak bisa menunggu selamanya. Pemeriksaan harus berkata tidak dalam waktu yang bisa ditentukan.",
+        "explanation": "Tanpa batas, $(\\exists y)\\, \\mathrm{FSeq}(y, x)$ hanya memperlihatkan bahwa himpunan sandi formula tercacah terhitung: kita bisa mengenali sandi formula ketika menemukannya, tetapi tak tahu kapan berhenti mencari bila $x$ bukan sandi formula.\nDengan batas rekursif primitif, pencarian selalu berhenti, dan relasinya rekursif primitif, apalagi terhitung. Inilah alasan setiap pernyataan di bagian ini disertai batas, dan alasan batas yang terlalu kecil, seperti $z < x$ di kasus predikat atau sandi barisan $< x$ di bukti $\\mathrm{Frm}$, perlu diperbaiki, bukan diabaikan.",
+        "formula": "(\\exists y)\\, \\mathrm{FSeq}(y, x) \\quad \\text{versus} \\quad (\\exists y \\le p_{k-1}^{k(x+1)})\\, \\mathrm{FSeq}(y, x)",
+        "formulaCaption": "Pencarian tak terbatas hanya memberi tercacah terhitung; pencarian terbatas memberi rekursif primitif."
+      },
+      {
+        "id": "sec-check",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Nomor di Meja Periksa",
+        "analogy": "Sebelum pulang ke Entikong, Bang Yohan meninggalkan tiga soal di papan tulis serambi untuk Rani: satu rancangan kain polos yang dipasangkan dengan dirinya sendiri, satu rancangan dengan tali bertanda nama yang salah, dan satu nomor yang ia curigai bukan rancangan sama sekali.",
+        "explanation": "Coba sendiri:\n(a) Tuliskan bilangan Gödel $(\\bot \\land \\bot)$ dan barisan pembentukannya. Jawaban: $\\langle 39\\,366, 6, 162, 6, 118\\,098 \\rangle = 2^{39\\,367} \\cdot 3^{7} \\cdot 5^{163} \\cdot 7^{7} \\cdot 11^{118\\,099}$, dengan barisan pembentukan $\\bot, (\\bot \\land \\bot)$.\n(b) Dalam $\\forall v_1\\,(v_0 = v_0)$, tentukan semua $i$ dengan $\\mathrm{FreeOcc}(x, \\ulcorner v_0 \\urcorner, i)$. Jawaban: untainya $\\forall\\, v_1 = ( v_0 , v_0 )$, jadi $i = 4$ dan $i = 6$; tali bertanda $v_1$ tidak melindungi $v_0$. Formula ini bukan kalimat.\n(c) Apakah $\\mathrm{Frm}(\\ulcorner v_0 \\urcorner)$? Jawaban: tidak. Variabel adalah term, bukan formula; tak ada kasus $\\mathrm{Atom}$ yang cocok.",
+        "formula": "\\{\\, i : \\mathrm{FreeOcc}(\\ulcorner \\forall v_1\\, (v_0 = v_0) \\urcorner, \\ulcorner v_0 \\urcorner, i) \\,\\} = \\{4, 6\\}",
+        "formulaCaption": "Kuantor bernama lain tidak mengikat."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Celupan yang Hanya Menyentuh Benang Bebas",
+        "analogy": "Sore itu kain-kain yang terikat penuh dilipat ke dalam kardus berlabel nomor, dan Bang Yohan menstempel daftar kiriman. Di belakang betang, Mak Lemai menyiapkan bak celup nila untuk rancangan-rancangan yang belum terikat penuh. Celupan itu hanya akan mengenai benang yang terbuka. Rani bertanya-tanya: bisakah Si Kebat menghitung nomor kain sesudah dicelup, tanpa pernah melihat kainnya?",
+        "explanation": "Bagian ini menunjukkan bahwa empat relasi sintaksis, $\\mathrm{Atom}$, $\\mathrm{Frm}$, $\\mathrm{FreeOcc}$, dan $\\mathrm{Sent}$, rekursif primitif.\nBagian berikutnya, Substitusi, menjawab pertanyaan Rani. Ada fungsi rekursif primitif $\\mathrm{Subst}(x, y, z)$ dengan $\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner$, dan definisinya menelusuri untai lambang demi lambang, menyisipkan $\\ulcorner t \\urcorner$ tepat di posisi $i$ yang memenuhi $\\mathrm{FreeOcc}(x, z, i)$.\nSesudahnya, bab ini menyandikan derivasi, dan di sana $\\mathrm{Frm}$ dan $\\mathrm{Sent}$ dipakai untuk memeriksa setiap baris sebuah bukti.",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner",
+        "formulaCaption": "Bagian berikutnya: substitusi, hanya dengan mengolah bilangan."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Benang yang Tak Bertali",
+    "subtitle": "Sebuah cerpen tentang penenun ikat di rumah panjang Dayak Desa di kaki Bukit Kelam, cucunya yang menomori setiap rancangan dengan pangkat bilangan prima, seorang petugas bea cukai dari Entikong yang ingin mengesahkan kain hanya dari nomornya, dan robot pengikat dari rotan yang belajar membedakan benang terikat dari benang bebas.",
+    "setting": "Betang Ensaid Panjang, Kecamatan Kelam Permai, Kabupaten Sintang, Kalimantan Barat, pada musim kemarau. Rumah panjang kayu di atas tiang dengan serambi memanjang tempat para perempuan menenun di alat tenun gedogan; pemidang kayu tempat benang lungsin dibentangkan dan diikat dengan tali rafia; bak celup nila dan merah akar mengkudu di belakang rumah; Bukit Kelam yang menjulang sendirian di kaki langit; kota Sintang di pertemuan Sungai Kapuas dan Sungai Melawi; jalan ke pos lintas batas Entikong tempat kain dikirim ke Kuching. Di bilik Rani: laptop, papan tulis kecil, dan Si Kebat, robot pengikat dari rotan dan kuningan.",
+    "backgroundImage": "/images/menyandikan-formula/cerpen-latar.webp",
+    "paragraphs": [
+      "Kabut pagi belum turun dari pundak Bukit Kelam ketika Mak Lemai sudah duduk di serambi, menghadap pemidang kayu yang panjangnya hampir dua depa. Benang lungsin putih terbentang rapat di atasnya. Dengan jari yang tak pernah tergesa, ia membungkus sebagian benang dengan tali rafia, melilitnya, mengikatnya, menggigit ujungnya. Di sepanjang serambi rumah panjang itu, suara alat tenun gedogan berketuk-ketuk dari pintu bilik yang satu ke pintu bilik yang lain. Seekor ayam lewat di bawah lantai. Di bilik sebelah, layar laptop Rani menyala biru.",
+      "Rani kuliah informatika di Pontianak, semalaman perjalanan bus dari rumah. Libur semester ini ia pulang dengan satu proyek: katalog untuk koperasi tenun yang mulai menjual kain ke Kuching. Ia menulis setiap rancangan ikat sebagai deret lambang. Ada lambang untuk motif buaya dan motif tangga, lambang untuk kelompok benang, tanda kurung, tanda balik warna. Setiap lambang punya nomor di daftar yang ia tempel di dinding, dan setiap deret lambang ia beri satu nomor besar: dua dipangkatkan nomor lambang pertama tambah satu, dikali tiga dipangkatkan nomor lambang kedua tambah satu, dan seterusnya menurut deret bilangan prima. Mak Lemai menyebutnya nomor yang tak bisa dibaca orang.",
+      "Bang Yohan datang menjelang siang, setelah bermalam di Sintang, dengan motor trail yang berlumur debu merah jalan lintas Kalimantan. Ia petugas bea cukai di pos lintas batas Entikong, anak Sanggau yang fasih bercerita dalam tiga bahasa. Ia membawa kabar yang membuat ketua koperasi menggaruk kepala: mulai bulan depan daftar kiriman kain cukup berupa nomor katalog, dan sistem di pos harus bisa memeriksa setiap nomor tanpa membuka kardus. Ia mengambil kapur dan menulis empat pertanyaan di papan tulis kecil di serambi. Apakah nomor ini motif dasar yang sah? Apakah nomor ini rancangan yang sah? Di petak mana benangnya terbuka? Apakah kain ini terikat penuh?",
+      "Pertanyaan tentang kelompok benang sudah Rani selesaikan minggu lalu. Si Kebat, robot pengikat yang ia rakit dari rotan, pegas, dan sambungan kuningan bekas mesin jahit, bisa menerima sebuah nomor dan memastikan apakah nomor itu menyandikan kelompok benang yang sah. Sekarang motif dasar. Bentuknya cuma tiga macam, kata Rani sambil menunjuk daftar di dinding: satu lambang motif dengan kelompok-kelompok benang di dalam kurung, sebanyak tempat yang dimiliki motif itu; satu ikatan kembar yang menyamakan dua kelompok; atau kain polos satu lambang. Bang Yohan mengangguk. Jadi kau cukup mencari bahan-bahannya, menyusun ulang, lalu mencocokkan. Ya, kata Rani, asal bahannya dicari di bawah suatu batas.",
+      "Batas itulah yang membuat Si Kebat macet sore itu. Rani menyuruhnya mencari daftar kelompok benang yang nomornya lebih kecil daripada nomor motif, persis seperti di catatan kuliahnya. Untuk motif buaya dengan dua kelompok benang biasa, Si Kebat menemukannya dalam sekejap. Tetapi untuk sebuah motif satu tempat yang diisi kelompok benang bernomor tinggi, Si Kebat berputar terus, lalu menyalakan lampu merah. Rani menghitung dengan tangan dan terdiam. Daftar satu kelompok itu bernomor dua dipangkatkan nomor kelompoknya. Angka itu jauh lebih besar daripada nomor motifnya sendiri. Batasnya salah. Bukan gagasannya.",
+      "Mak Lemai, yang sejak tadi mendengarkan sambil mengikat, berkata tanpa menoleh: daftar bahan tak pernah lebih panjang daripada kainnya, tetapi nomor daftar bisa saja lebih panjang daripada nomor kain. Hitung saja berapa petak kainnya, dan berapa besar petak yang paling besar. Rani menulis di papan: paling banyak sepanjang kain, setiap bahan paling besar senomor kain, jadi nomor daftar paling besar bilangan prima terakhir dipangkatkan panjang kali nomor kain tambah satu. Si Kebat mencoba lagi dengan batas baru. Lampu hijau. Bang Yohan bertepuk sekali, keras, seperti menepuk nyamuk.",
+      "Rancangan yang sungguhan, tentu, jarang hanya satu motif. Malam itu Mak Lemai mengajari Rani urutan merakit yang ia pelajari dari ibunya. Mula-mula motif dasar. Lalu dua motif dipasangkan dengan satu penghubung, atau satu motif dibalik warnanya, atau satu bagian dilingkupi tali bertanda nama kelompok benang tertentu. Setiap tahap hanya memakai bagian yang sudah jadi. Rani mencatatnya sebagai baris-baris: setiap baris adalah sebuah rancangan, dan setiap baris dirakit dari baris-baris di atasnya. Sebuah rancangan sah, tulisnya, bila ada catatan pembentukan yang berakhir tepat di rancangan itu. Si Kebat cukup memeriksa catatannya, baris demi baris, membandingkan nomor dengan nomor.",
+      "Keesokan paginya Bang Yohan menguji dengan rancangan paling sederhana yang bisa ia pikirkan: kain polos yang dibalik warnanya. Satu tanda balik, satu lambang kain polos. Catatan pembentukannya hanya dua baris. Tetapi ketika Rani menuliskan nomor catatan itu, angkanya tak muat di layar: tiga dipangkatkan nomor kainnya sendiri tambah satu, dikali dua pangkat seratus dua puluh sembilan. Kalau Si Kebat hanya mencari catatan yang nomornya lebih kecil daripada nomor kain, kata Bang Yohan, ia tak akan pernah menemukannya. Rani tersenyum, karena kemarin ia sudah belajar. Batas yang sama dengan batas daftar bahan. Panjang kain kali nomor kain tambah satu, di atas bilangan prima terakhir.",
+      "Siang itu Mak Lemai memperlihatkan sesuatu yang belum pernah Rani perhatikan sungguh-sungguh. Tali rafia yang ia pakai berbeda-beda warnanya, dan setiap warna tali adalah tanda nama sebuah kelompok benang. Sebuah tali melingkupi satu bagian bentangan. Benang di bawah tali itu tak akan terkena celupan, tetapi hanya bila benang itu dari kelompok yang namanya tertera di tali. Benang kelompok lain di bawah tali yang sama tetap akan menyerap warna, karena tali itu bukan untuknya. Rani menatap pemidang lama sekali. Lalu ia menulis di papan: tali bertanda v₀ sama dengan ∀v₀ atau ∃v₀, dan bagian yang dilingkupinya adalah cakupannya.",
+      "Bang Yohan, yang kini ikut duduk di tikar, bertanya hal yang menurutnya sederhana: benang v₀ di rancangan ini terikat atau tidak? Rancangannya simetris. Benang v₀ muncul di sisi kiri dan sisi kanan. Di sisi kanan ada tali bertanda v₀ yang melingkupinya; di sisi kiri tidak ada. Mak Lemai balik bertanya: yang di petak mana? Bang Yohan tertawa. Rani tidak. Ia baru sadar bahwa pertanyaannya harus memuat tempat. Bukan apakah v₀ bebas di kain ini, tetapi apakah benang di petak ke-i adalah v₀ yang bebas. Ia memberi nomor petak dengan kapur, mulai dari nol, dan menulis pertanyaan baru di papan dengan tiga isian: nomor kain, nomor benang, nomor petak.",
+      "Mencari tali yang melingkupi sebuah petak ternyata tidak sulit, berkat satu kebiasaan Mak Lemai. Ia tak pernah mengikat setengah bagian. Setiap tali melingkupi satu bagian utuh, yang bisa dibaca sebagai rancangan sendiri. Jadi Si Kebat cukup menelusuri setiap potongan kain yang mulai di petak sebelum petak yang ditanya dan berakhir sesudahnya. Bila potongan itu diawali tali bertanda nama benang yang ditanya, dan sisanya rancangan sah, benang di petak itu terikat. Bila tak ada potongan seperti itu, benangnya bebas. Banyaknya potongan terbatas oleh panjang kain, dan Bang Yohan, untuk pertama kalinya, tidak bertanya berapa lama Si Kebat akan mencari.",
+      "Pertanyaan terakhir, kain terikat penuh, terdengar paling mudah. Rani menulis: untuk setiap petak, dan untuk setiap nomor benang yang lebih kecil daripada nomor kain, benang itu tidak bebas di petak itu. Si Kebat menyala hijau untuk kain-kain yang memang terikat penuh. Bang Yohan, yang mulai menikmati permainan ini, mengetik angka tujuh. Lampu hijau. Sah, terikat penuh. Seisi serambi tertawa, termasuk dua anak kecil yang sejak tadi mengintip dari balik tiang. Tentu saja tak ada benang bebas di nomor tujuh, kata Rani sambil menutup muka, karena nomor tujuh bukan rancangan sama sekali. Ia menambahkan satu syarat di depan: nomor itu harus rancangan yang sah.",
+      "Malam itu Rani tak bisa tidur. Ia berjalan ke ujung serambi dan memandang Bukit Kelam yang hitam di bawah bulan. Dalam setengah mimpi, ia melihat celah di dinding bukit itu melebar menjadi ngarai, dan dinding-dindingnya bukan batu melainkan kain ikat yang ditenun rapat. Di setiap kain tergambar ngarai itu sendiri, dengan kain-kain kecil di dindingnya, dan di setiap kain kecil tergambar lagi. Benang-benang melayang di udara seperti burung, masing-masing membawa sebuah nomor. Sebagian benang terikat tali yang bersinar, sebagian bebas. Di dasar ngarai, sebuah katalog tebal terbuka di halaman yang memuat nomor katalog itu sendiri.",
+      "Pagi berikutnya Si Kebat memeriksa daftar kiriman bulan itu: empat puluh tiga nomor. Untuk setiap nomor ia menjalankan empat pemeriksaan berurutan, dan setiap pemeriksaan berhenti dalam langkah yang sudah bisa dihitung sebelum ia mulai. Tiga puluh delapan nomor lolos sebagai kain terikat penuh. Empat nomor adalah rancangan sah yang masih punya benang bebas, dan Si Kebat mencetak petak-petaknya. Satu nomor bukan rancangan sama sekali, salah ketik ketua koperasi. Bang Yohan menstempel daftar itu di meja serambi, lalu menyalin keempat pemeriksaan Rani ke buku catatannya dengan huruf kecil-kecil, untuk dibawa ke kantor di Entikong.",
+      "Di belakang betang, Mak Lemai menyiapkan bak celup nila untuk empat rancangan yang belum terikat penuh. Celupan itu hanya akan mengenai benang yang terbuka, persis di petak-petak yang dicetak Si Kebat. Rani berdiri di sampingnya, memandang air yang berwarna seperti langit sebelum hujan. Bisakah Si Kebat menghitung nomor kain sesudah dicelup, tanpa pernah melihat kainnya? Mak Lemai mencelupkan gulungan pertama dan berkata: kau sudah bisa membaca kain dari angkanya. Besok coba ubah kainnya hanya dengan angka. Dari jalan, suara motor Bang Yohan menjauh ke arah Sintang, ke pertemuan dua sungai, lalu hilang."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 5,
+        "image": "/images/menyandikan-formula/cerpen-intermezzo-1.webp",
+        "caption": "Sore di serambi rumah panjang: seorang perempuan tua berkain ikat mengikat benang di pemidang tanpa menoleh, seorang mahasiswi berkacamata menulis batas pencarian di papan tulis kecil, seorang petugas berseragam bea cukai duduk bersila di tikar, dan robot rotan-kuningan menyalakan lampu hijau di dadanya.",
+        "quote": "Daftar bahan tak pernah lebih panjang daripada kainnya, tetapi nomor daftar bisa saja lebih panjang daripada nomor kain."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/menyandikan-formula/cerpen-intermezzo-2.webp",
+        "caption": "Benang lungsin di pemidang ditandai kapur petak demi petak; tali rafia nila melingkupi sebagian bentangan, dan di luarnya satu benang berwarna sama dibiarkan terbuka, ditunjuk oleh jari keriput seorang penenun.",
+        "quote": "Yang di petak mana?"
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Daftar nomor lambang di dinding bilik Rani",
+        "texConcept": "Kode lambang",
+        "formula": "\\mathrm{c}_{v_i} = \\langle 1, i \\rangle, \\quad \\mathrm{c}_{P^n_i} = \\langle 4, n, i \\rangle",
+        "explanation": "Setiap lambang bahasa orde pertama punya kode yang bisa dibaca balik secara rekursif primitif: dari kodenya kita tahu jenis lambang dan aritasnya."
+      },
+      {
+        "storyElement": "Nomor besar rancangan, dua pangkat, tiga pangkat, dan seterusnya",
+        "texConcept": "Bilangan Gödel sebuah untai lambang",
+        "formula": "\\ulcorner s_0 \\dots s_{n-1} \\urcorner = 2^{\\mathrm{c}_{s_0}+1} \\cdots p_{n-1}^{\\mathrm{c}_{s_{n-1}}+1}",
+        "explanation": "Untai lambang disandikan sebagai sandi barisan kode-kode lambangnya, memakai pangkat bilangan prima."
+      },
+      {
+        "storyElement": "Pemeriksaan kelompok benang yang sudah selesai minggu lalu",
+        "texConcept": "Relasi Term(x)",
+        "formula": "\\mathrm{Term}(x)",
+        "explanation": "Bagian sebelumnya membuktikan bahwa relasi bilangan Gödel term rekursif primitif; bagian ini memakainya sebagai bahan."
+      },
+      {
+        "storyElement": "Empat pertanyaan Bang Yohan di papan tulis",
+        "texConcept": "Empat relasi rekursif primitif",
+        "formula": "\\mathrm{Atom}(x), \\; \\mathrm{Frm}(x), \\; \\mathrm{FreeOcc}(x, z, i), \\; \\mathrm{Sent}(x)",
+        "explanation": "Motif dasar, rancangan sah, benang terbuka di petak tertentu, dan kain terikat penuh adalah formula atomik, formula, kemunculan bebas, dan kalimat."
+      },
+      {
+        "storyElement": "Motif buaya dengan kelompok-kelompok benang di dalam kurung",
+        "texConcept": "Formula atomik dengan simbol predikat",
+        "formula": "\\ulcorner P^n_j( \\urcorner \\frown \\mathrm{flatten}(z) \\frown \\ulcorner ) \\urcorner",
+        "explanation": "Kasus pertama bukti Atom: lambang predikat, kurung, term-term yang sudah diperiksa, kurung tutup."
+      },
+      {
+        "storyElement": "Ikatan kembar yang menyamakan dua kelompok benang",
+        "texConcept": "Formula identitas =(t₁, t₂)",
+        "formula": "\\ulcorner {=}( \\urcorner \\frown z_1 \\frown \\ulcorner , \\urcorner \\frown z_2 \\frown \\ulcorner ) \\urcorner",
+        "explanation": "Kasus kedua bukti Atom: dua term, satu tanda sama dengan dalam penulisan resmi."
+      },
+      {
+        "storyElement": "Kain polos satu lambang",
+        "texConcept": "Formula atomik ⊥",
+        "formula": "\\ulcorner \\bot \\urcorner = 2^7 = 128",
+        "explanation": "Formula atomik paling sederhana terdiri atas satu lambang; kasus ketiga (dan keempat, untuk ⊤) bukti Atom."
+      },
+      {
+        "storyElement": "Si Kebat macet pada motif satu tempat bernomor tinggi",
+        "texConcept": "Batas z < x yang terlalu kecil",
+        "formula": "z = \\langle \\ulcorner v_5 \\urcorner \\rangle = 2^{2^{2917}+1} > \\ulcorner P^1_0(v_5) \\urcorner",
+        "explanation": "Sandi deret term bisa melampaui sandi formulanya; batas pencarian harus diganti dengan batas rekursif primitif yang cukup besar."
+      },
+      {
+        "storyElement": "Petuah Mak Lemai tentang panjang daftar dan nomor daftar",
+        "texConcept": "Batas sandi barisan",
+        "formula": "p_{k-1}^{k(x+1)}, \\quad k = \\mathrm{len}(x)",
+        "explanation": "Barisan dengan paling banyak k unsur, masing-masing paling besar x, bersandi paling besar p_{k-1}^{k(x+1)}."
+      },
+      {
+        "storyElement": "Urutan merakit rancangan dari ibu Mak Lemai",
+        "texConcept": "Aturan pembentukan formula",
+        "formula": "\\lnot\\varphi, \\quad (\\varphi \\circ \\psi), \\quad \\forall v_m\\, \\varphi, \\quad \\exists v_m\\, \\varphi",
+        "explanation": "Dari formula atomik, formula baru dibentuk dengan negasi, penghubung dua tempat, dan kuantor."
+      },
+      {
+        "storyElement": "Catatan pembentukan baris demi baris",
+        "texConcept": "Barisan pembentukan formula",
+        "formula": "s_0, \\dots, s_{k-1} = s",
+        "explanation": "Sebuah untai formula tepat bila ada barisan yang berakhir di untai itu dan setiap anggotanya dibentuk dari anggota sebelumnya."
+      },
+      {
+        "storyElement": "Kain polos yang dibalik warnanya",
+        "texConcept": "Contoh ¬⊥",
+        "formula": "\\ulcorner \\lnot\\bot \\urcorner = 2^{19} \\cdot 3^7, \\quad \\langle 128, \\ulcorner \\lnot\\bot \\urcorner \\rangle = 2^{129} \\cdot 3^{\\ulcorner \\lnot\\bot \\urcorner + 1}",
+        "explanation": "Sandi setiap anggota barisan pembentukan paling besar x, tetapi sandi barisannya sendiri bisa jauh lebih besar."
+      },
+      {
+        "storyElement": "Tali rafia berwarna sebagai tanda nama kelompok benang",
+        "texConcept": "Kuantor ∀vₘ dan ∃vₘ beserta cakupannya",
+        "formula": "\\forall v_m\\, \\psi, \\quad \\exists v_m\\, \\psi",
+        "explanation": "Kuantor mengikat kemunculan variabel yang sama namanya di dalam cakupannya, dan hanya variabel itu."
+      },
+      {
+        "storyElement": "Benang kelompok lain di bawah tali yang bukan untuknya",
+        "texConcept": "Kuantor tidak mengikat variabel lain",
+        "formula": "\\forall v_1\\, (v_0 = v_0)",
+        "explanation": "Kemunculan v₀ di dalam cakupan ∀v₁ tetap bebas."
+      },
+      {
+        "storyElement": "Pertanyaan Mak Lemai: yang di petak mana?",
+        "texConcept": "Posisi i dalam FreeOcc",
+        "formula": "\\mathrm{FreeOcc}(x, z, i)",
+        "explanation": "Bebas dan terikat adalah sifat kemunculan, jadi relasinya memuat posisi lambang di dalam untai."
+      },
+      {
+        "storyElement": "Tali yang selalu melingkupi satu bagian utuh",
+        "texConcept": "Potongan untai yang formula adalah subformula",
+        "formula": "\\mathrm{sub}(x, k, l) = \\ulcorner \\forall \\urcorner \\frown z \\frown w, \\quad \\mathrm{Frm}(w)",
+        "explanation": "Petunjuk naskah membuat kemunculan terikat dapat dikenali dengan mencari potongan untai, pencarian yang terbatas oleh panjang formula."
+      },
+      {
+        "storyElement": "Kain terikat penuh yang boleh dikirim",
+        "texConcept": "Kalimat dan relasi Sent(x)",
+        "formula": "(\\forall i < \\mathrm{len}(x))\\,(\\forall z < x)\\,\\big(\\mathrm{Var}(z) \\to \\lnot\\mathrm{FreeOcc}(x, z, i)\\big)",
+        "explanation": "Kalimat adalah formula tanpa kemunculan bebas; relasinya rekursif primitif karena semua kuantornya terbatas."
+      },
+      {
+        "storyElement": "Nomor tujuh yang mendapat lampu hijau",
+        "texConcept": "Syarat Frm(x) di dalam Sent(x)",
+        "formula": "\\lnot\\mathrm{Frm}(7)",
+        "explanation": "Tanpa syarat Frm(x), bilangan yang bukan sandi formula memenuhi syarat tanpa kemunculan bebas secara hampa."
+      },
+      {
+        "storyElement": "Ngarai berdinding kain yang memuat dirinya di Bukit Kelam",
+        "texConcept": "Arah bab: kalimat yang membicarakan dirinya",
+        "formula": "\\ulcorner \\varphi \\urcorner",
+        "explanation": "Mimpi Rani membayangkan tujuan akhir aritmetisasi: kalimat yang, lewat bilangan Gödel, berbicara tentang dirinya sendiri."
+      },
+      {
+        "storyElement": "Bak celup nila yang hanya mengenai benang terbuka",
+        "texConcept": "Substitusi pada kemunculan bebas",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner",
+        "explanation": "Bagian berikutnya memakai FreeOcc untuk mengganti kemunculan bebas sebuah variabel, hanya dengan mengolah bilangan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Bekantan Bujang dan Rakit Bertali Warna",
+    "subtitle": "Dongeng ceria tentang seekor bekantan yang ingin cepat-cepat ikut lomba rakit di Sungai Melawi, seekor enggang bijak yang memeriksa setiap rakit dari catatannya, dan sebatang kayu kuning yang hanyut karena talinya bukan tali miliknya.",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Lomba Rakit di Sungai Melawi",
+        "text": "Di tepi Sungai Melawi yang airnya cokelat dan tenang, hewan-hewan hutan bersiap mengadakan lomba rakit. Bekantan Bujang, si hidung panjang, melompat-lompat di dahan. “Aku mau ikut! Rakitku pasti paling besar!” Di dahan paling tinggi bertengger Ibu Enggang dengan paruhnya yang besar dan bertanduk. Dialah pemeriksa lomba. “Setiap rakit harus kuperiksa dulu,” katanya lembut.",
+        "image": "/images/menyandikan-formula/fabel-1.webp",
+        "parentTip": "Tanyakan kepada anak: mengapa sebuah perahu atau rakit perlu diperiksa sebelum dipakai? Memeriksa sebelum dipakai adalah gagasan utama dongeng ini."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Rakit Kecil Dulu",
+        "text": "Bujang membawa rakit raksasa dari tiga rakit yang diikat jadi satu. “Mana catatannya?” tanya Ibu Enggang. “Aturannya begini: rakit kecil dari batang kayu boleh langsung diperiksa. Rakit besar hanya boleh dibuat dari rakit-rakit yang sudah lolos periksa.” Bujang menggaruk kepala. Salah satu rakit kecilnya belum pernah diperiksa! Ia kembali dan memulai dari rakit yang paling kecil.",
+        "image": "/images/menyandikan-formula/fabel-2.webp",
+        "parentTip": "Susun balok mainan: yang kecil dulu, lalu gabungkan. Setiap gabungan hanya boleh memakai bagian yang sudah jadi. Begitu pula formula disusun dari formula yang lebih kecil."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Tali Bertanda Warna",
+        "text": "Setiap batang kayu di rakit Bujang dicat satu warna: merah, kuning, atau biru. “Batang merah hanya dipegang tali merah,” kata Ibu Enggang. “Batang kuning hanya dipegang tali kuning.” Bujang terburu-buru. Ia melilitkan tali merah di atas sebatang kayu kuning. “Sudah terikat!” serunya. Ibu Enggang memiringkan kepala, tapi diam saja.",
+        "image": "/images/menyandikan-formula/fabel-3.webp",
+        "parentTip": "Main cocok-warna: tali merah untuk kotak merah, tali kuning untuk kotak kuning. Tali yang salah warna tidak menghitung. Itulah beda terikat dan bebas."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Batang yang Hanyut",
+        "text": "Begitu rakit menyentuh air, plung! Batang kuning terlepas dan hanyut pelan-pelan. Tali merah tidak memeganginya, karena tali merah bukan talinya. “Coba hitung dari depan,” kata Ibu Enggang. “Batang ke berapa yang tidak dipegang tali warnanya sendiri?” Bujang menghitung dengan jarinya. “Satu, dua, tiga... yang ketiga!” Ia berenang mengambilnya dan mengikatnya dengan tali kuning.",
+        "image": "/images/menyandikan-formula/fabel-4.webp",
+        "parentTip": "Ajak anak menunjuk tempat yang salah, bukan hanya warnanya. Batang kuning bisa aman di satu tempat dan lepas di tempat lain. Yang penting: di tempat mana."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Rakit Siap Berlayar",
+        "text": "Kini semua batang dipegang tali warnanya sendiri. Ibu Enggang mengangguk. “Rakitmu terikat penuh. Silakan berlayar!” Lalu Kura-Kura Tua datang membawa setumpuk daun. “Periksa punyaku juga! Tak ada batang yang lepas!” Semua tertawa. “Tentu tak ada yang lepas,” kata Ibu Enggang, “karena itu bukan rakit!” Sore itu rakit Bujang meluncur di Sungai Melawi, dan Kura-Kura menumpang di atasnya.",
+        "image": "/images/menyandikan-formula/fabel-5.webp",
+        "parentTip": "Tanyakan: mengapa tumpukan daun tidak bisa disebut rakit yang terikat penuh? Sebelum bertanya apakah semua terikat, kita harus tahu dulu bahwa itu memang rakit."
+      }
+    ],
+    "moral": "Periksalah sesuatu dari bagian-bagiannya yang sudah jadi, dan ketika bertanya apakah sesuatu terikat atau lepas, tanyakan juga di mana tempatnya. Tali yang salah nama tidak memegang apa-apa."
+  },
+  "poem": {
+    "title": "Pantun Berkait dari Serambi Betang",
+    "subtitle": "Sembilan bait pantun berkait tentang benang yang diikat sebelum dicelup, nomor yang dibaca tanpa membuka kardus, catatan pembentukan, dan kain yang terikat penuh.",
+    "image": "/images/menyandikan-formula/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Benang putih di pemidang panjang,",
+          "diikat rafia warna nila;",
+          "nomor besar dibaca orang,",
+          "setiap lambang ada bilangannya."
+        ]
+      },
+      {
+        "lines": [
+          "Diikat rafia warna nila,",
+          "Bukit Kelam berselimut kabut;",
+          "setiap lambang ada bilangannya,",
+          "motif dasar diperiksa, bahannya disebut."
+        ]
+      },
+      {
+        "lines": [
+          "Bukit Kelam berselimut kabut,",
+          "perahu ketek menyusur Melawi;",
+          "motif dasar diperiksa, bahannya disebut,",
+          "batas pencarian jangan dilewati."
+        ]
+      },
+      {
+        "lines": [
+          "Perahu ketek menyusur Melawi,",
+          "singgah sebentar di tepian Kapuas;",
+          "batas pencarian jangan dilewati,",
+          "catatan pembentukan dibaca tuntas."
+        ]
+      },
+      {
+        "lines": [
+          "Singgah sebentar di tepian Kapuas,",
+          "membeli tikar anyaman pandan;",
+          "catatan pembentukan dibaca tuntas,",
+          "setiap baris dirakit dari yang di depan."
+        ]
+      },
+      {
+        "lines": [
+          "Membeli tikar anyaman pandan,",
+          "dibawa pulang ke rumah panjang;",
+          "setiap baris dirakit dari yang di depan,",
+          "tali bernama melingkupi benang."
+        ]
+      },
+      {
+        "lines": [
+          "Dibawa pulang ke rumah panjang,",
+          "digelar di serambi kala senja;",
+          "tali bernama melingkupi benang,",
+          "benang tak bertali bebas namanya."
+        ]
+      },
+      {
+        "lines": [
+          "Digelar di serambi kala senja,",
+          "nila dicelup di bak belakang;",
+          "benang tak bertali bebas namanya,",
+          "kain terikat penuh warnanya tak hilang."
+        ]
+      },
+      {
+        "lines": [
+          "Nila dicelup di bak belakang,",
+          "benang putih di pemidang panjang;",
+          "kain terikat penuh warnanya tak hilang,",
+          "nomor besar dibaca orang."
+        ]
+      }
+    ],
+    "literaryNote": "Puisi ini memakai bentuk pantun berkait, atau pantun berantai, ragam pantun Melayu yang juga hidup di kota-kota tepian Kapuas seperti Sintang. Setiap bait berima a-b-a-b, dua larik pertama sampiran dan dua larik terakhir isi, dan larik kedua serta keempat sebuah bait menjadi larik pertama dan ketiga bait berikutnya. Bait terakhir kembali ke larik pertama dan ketiga bait pembuka, sehingga rantainya tertutup. Bentuk ini dipilih karena cocok dengan isi topik: setiap bait dirakit dari bait sebelumnya, seperti barisan pembentukan yang setiap barisnya hanya boleh memakai baris di atasnya. Sampirannya dipungut dari Sintang dan sekitarnya: pemidang ikat, tali rafia, Bukit Kelam, perahu ketek di Melawi, tepian Kapuas, tikar pandan, rumah panjang, bak celup nila. Isinya menelusuri topik dari bilangan Gödel, pemeriksaan formula atomik dan batas pencarian, barisan pembentukan, sampai kemunculan bebas dan kalimat."
+  },
+  "verse": {
+    "surahTitle": "Tali yang Bernama",
+    "subtitle": "Sembilan ayat alegoris tentang nomor yang bisa diperiksa, catatan yang dirakit dari yang lebih dulu, tali yang hanya memegang namanya sendiri, dan kain yang tak berubah oleh celupan.",
+    "invocation": "Dengan kesabaran penenun yang mengikat benang satu demi satu sebelum warna datang, dan ketelitian pemeriksa yang tak pernah mengesahkan apa yang belum ia hitung.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah setiap tanda yang ditulis tangan. Masing-masing diberi nomor, dan dari nomornya tanda itu dapat dikenali kembali.",
+        "gloss": "Setiap lambang $s$ punya kode $\\mathrm{c}_s$ yang dapat dibaca balik, dan setiap untai punya bilangan Gödel $\\ulcorner s_0 \\dots s_{n-1} \\urcorner = \\langle \\mathrm{c}_{s_0}, \\dots, \\mathrm{c}_{s_{n-1}} \\rangle$."
+      },
+      {
+        "number": 2,
+        "text": "Yang paling sederhana disahkan dengan mencocokkan: satu tanda motif dan bahan-bahan yang sudah lolos, tersusun dalam kurung.",
+        "gloss": "$\\mathrm{Atom}(x)$: $x = \\ulcorner P^n_j( \\urcorner \\frown \\mathrm{flatten}(z) \\frown \\ulcorner ) \\urcorner$ dengan setiap $(z)_i$ memenuhi $\\mathrm{Term}$, atau formula identitas, atau $\\bot$, atau $\\top$."
+      },
+      {
+        "number": 3,
+        "text": "Janganlah mencari tanpa batas, sebab pencarian yang tak berbatas tak pernah berani berkata tidak.",
+        "gloss": "Setiap kuantor dalam bukti dibatasi oleh fungsi rekursif primitif dari $x$; tanpa batas, kita hanya mendapat relasi tercacah terhitung."
+      },
+      {
+        "number": 4,
+        "text": "Daftar bahan tak lebih panjang daripada kainnya, tetapi nomor daftar boleh melampaui nomor kain. Hitunglah batasnya dari panjang dan dari yang terbesar.",
+        "gloss": "Sandi barisan pembentukan tidak selalu kurang dari $x$, tetapi selalu paling besar $p_{k-1}^{k(x+1)}$ dengan $k = \\mathrm{len}(x)$."
+      },
+      {
+        "number": 5,
+        "text": "Setiap yang besar dirakit dari yang telah ada sebelumnya. Tak satu baris pun boleh bersandar pada baris yang datang sesudahnya.",
+        "gloss": "Barisan pembentukan: setiap $s_i$ atomik, atau $\\lnot s_j$, $(s_j \\circ s_l)$, $\\forall v_m\\, s_j$, $\\exists v_m\\, s_j$ dengan $j, l < i$; $\\mathrm{Frm}(x)$ rekursif primitif."
+      },
+      {
+        "number": 6,
+        "text": "Tali hanya memegang yang bernama sama dengannya. Yang lain, meski berada di bawahnya, tetap terbuka.",
+        "gloss": "Kuantor $\\forall v_m$ mengikat kemunculan $v_m$ di dalam cakupannya, tidak variabel lain: di $\\forall v_1\\,(v_0 = v_0)$, setiap kemunculan $v_0$ bebas."
+      },
+      {
+        "number": 7,
+        "text": "Bila ditanya apakah ia terikat, jawablah dengan bertanya: di tempat yang mana?",
+        "gloss": "$\\mathrm{FreeOcc}(x, z, i)$ memuat posisi $i$, sebab satu variabel bisa bebas di satu kemunculan dan terikat di kemunculan lain."
+      },
+      {
+        "number": 8,
+        "text": "Tali selalu melingkupi bagian yang utuh. Maka carilah potongan yang utuh, dan kau akan menemukan penaungnya.",
+        "gloss": "Setiap potongan untai formula yang juga formula adalah subformula; kemunculan terikat dikenali dengan mencari potongan $\\ulcorner \\forall \\urcorner \\frown z \\frown w$ atau $\\ulcorner \\exists \\urcorner \\frown z \\frown w$ yang menutupi posisi $i$."
+      },
+      {
+        "number": 9,
+        "text": "Berbahagialah kain yang terikat penuh, sebab celupan apa pun tak mengubahnya. Tetapi pastikan dulu bahwa ia memang kain.",
+        "gloss": "$\\mathrm{Sent}(x) \\iff \\mathrm{Frm}(x) \\land (\\forall i < \\mathrm{len}(x))\\,(\\forall z < x)\\,\\big(\\mathrm{Var}(z) \\to \\lnot\\mathrm{FreeOcc}(x, z, i)\\big)$; substitusi tidak mengubah kalimat."
+      }
+    ],
+    "closingReflection": "Ada godaan untuk mengira bahwa memeriksa sebuah formula memerlukan mata yang memahami makna. Bagian ini menunjukkan sebaliknya. Apakah sebuah bilangan menyandikan formula, di mana variabelnya terbuka, dan apakah ia kalimat yang tertutup rapat, semuanya dapat diputuskan dengan perbandingan bilangan yang pasti selesai, seperti penenun yang memeriksa ikatannya petak demi petak tanpa perlu menebak warna yang akan datang. Yang dituntut hanyalah dua kesetiaan: setia pada urutan, sehingga setiap bagian dirakit dari yang telah ada, dan setia pada batas, sehingga setiap pencarian tahu kapan berhenti. Dari dua kesetiaan itu, kelak, bilangan-bilangan akan sanggup membicarakan bukti, bahkan bukti tentang dirinya sendiri."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Formula Diperiksa dari Bilangannya?",
+    "setting": "Di serambi Betang Ensaid Panjang, Sintang, pada malam sesudah Si Kebat mengesahkan daftar kiriman pertama. Pemidang dengan benang setengah terikat bersandar di dinding, papan tulis kecil masih penuh tulisan kapur, dan Bukit Kelam hitam di kaki langit.",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, mari mulai dari bilangannya. Bila $\\varphi$ sebuah formula, apa sebenarnya $\\ulcorner \\varphi \\urcorner$?",
+        "choices": [
+          {
+            "label": "Sandi barisan kode-kode lambangnya: $\\langle \\mathrm{c}_{s_0}, \\dots, \\mathrm{c}_{s_{n-1}} \\rangle$, dengan $s_0 \\dots s_{n-1}$ untai lambang $\\varphi$.",
+            "nextId": "t2",
+            "insight": "Tepat. Formula diperlakukan sebagai untai lambang, dan untai itu disandikan dengan pangkat bilangan prima. Tanda kurung dan koma ikut disandikan."
+          },
+          {
+            "label": "Nilai kebenaran $\\varphi$ yang ditulis sebagai bilangan.",
+            "nextId": "t2",
+            "insight": "Bukan. Bilangan Gödel tidak tahu apa-apa tentang benar atau salah; ia hanya mencatat lambang-lambang dan urutannya, seperti nomor katalog yang mencatat rancangan, bukan warnanya kelak."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Bila setiap formula punya bilangan, maka pertanyaan apakah $x$ sandi sebuah formula menjadi pertanyaan tentang bilangan. Apa yang hendak kita tunjukkan tentang pertanyaan itu?",
+        "choices": [
+          {
+            "label": "Bahwa relasi $\\mathrm{Frm}(x)$ rekursif primitif: fungsi karakteristiknya dapat dibangun dari fungsi dasar dengan komposisi dan rekursi primitif.",
+            "nextId": "t3",
+            "insight": "Benar. Dalam praktik, kita menuliskan syaratnya dengan relasi rekursif primitif yang sudah dikenal, penghubung, dan kuantor terbatas."
+          },
+          {
+            "label": "Bahwa setiap bilangan adalah sandi sebuah formula.",
+            "nextId": "t3",
+            "insight": "Kebanyakan bilangan bukan sandi formula, misalnya $7$ atau $\\ulcorner v_0 \\urcorner$. Yang ingin kita tunjukkan adalah bahwa kita dapat memutuskan secara mekanis mana yang sandi formula."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Mulai dari yang paling sederhana. Bagaimana memastikan bahwa $x$ sandi formula atomik $P^n_j(t_1, \\dots, t_n)$?",
+        "choices": [
+          {
+            "label": "Cari $n, j$ dan $z = \\langle \\ulcorner t_1 \\urcorner, \\dots, \\ulcorner t_n \\urcorner \\rangle$ dengan setiap $(z)_i$ memenuhi $\\mathrm{Term}$, lalu periksa $x = \\ulcorner P^n_j( \\urcorner \\frown \\mathrm{flatten}(z) \\frown \\ulcorner ) \\urcorner$.",
+            "nextId": "t4",
+            "insight": "Tepat, itulah kasus pertama bukti naskah. Kasus lainnya: formula identitas $=(t_1, t_2)$, dan formula satu lambang $\\bot$ atau $\\top$."
+          },
+          {
+            "label": "Periksa bahwa lambang pertama $x$ adalah lambang predikat; sisanya pasti benar.",
+            "nextId": "t4",
+            "insight": "Tidak cukup. Untai $P^1_0(\\,)\\,($ juga diawali lambang predikat. Kita harus memastikan bahwa yang ada di dalam kurung adalah tepat $n$ term yang sah, dipisahkan koma."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Naskah mencari $z$ di bawah $x$. Apakah $z$ selalu lebih kecil daripada $x$? Pikirkan $x = \\ulcorner P^1_0(v_5) \\urcorner$.",
+        "choices": [
+          {
+            "label": "Tidak. $z = \\langle \\ulcorner v_5 \\urcorner \\rangle = 2^{2^{2917}+1}$, jauh lebih besar daripada $x$; batasnya harus diganti, misalnya dengan $p_{k-1}^{k(x+1)}$.",
+            "nextId": "t5",
+            "insight": "Benar. Setiap $(z)_i$ adalah sandi potongan untai $x$, jadi paling besar $x$, tetapi $z$ sendiri memangkatkan bilangan-bilangan itu. Gagasan buktinya tetap; batasnya yang perlu diperbesar."
+          },
+          {
+            "label": "Ya, karena $z$ hanya memuat bagian-bagian dari $x$.",
+            "nextId": "t5",
+            "insight": "Bagian-bagiannya memang paling besar $x$, tetapi sandi barisan menaruh bagian-bagian itu di pangkat. Untuk $P^1_0(v_5)$, $z = 2^{\\ulcorner v_5 \\urcorner + 1}$ melampaui $x$ jauh sekali."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Kini formula yang tidak atomik. Naskah tidak membongkar formula dari luar, tetapi meminta sesuatu yang lain. Apa itu?",
+        "choices": [
+          {
+            "label": "Barisan pembentukan $s_0, \\dots, s_{k-1} = s$: setiap $s_i$ atomik, atau dibentuk dari anggota-anggota sebelumnya dengan $\\lnot$, penghubung dua tempat, atau kuantor.",
+            "nextId": "t6",
+            "insight": "Tepat. Memeriksa barisan pembentukan cukup dengan membandingkan bilangan: $(y)_i = \\ulcorner \\lnot \\urcorner \\frown (y)_j$, dan seterusnya, dengan $j < i$."
+          },
+          {
+            "label": "Tabel kebenaran formula itu.",
+            "nextId": "t6",
+            "insight": "Tabel kebenaran adalah soal semantik, sedangkan $\\mathrm{Frm}$ soal sintaksis: apakah untai ini dibentuk menurut aturan. Barisan pembentukan mencatat cara pembentukan itu."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Barisan pembentukan untuk $\\lnot\\bot$ adalah $\\bot, \\lnot\\bot$. Dengan $x = \\ulcorner \\lnot\\bot \\urcorner = 2^{19} \\cdot 3^7$, bandingkan $x$ dengan sandi barisan itu.",
+        "choices": [
+          {
+            "label": "Sandi barisannya $2^{129} \\cdot 3^{x+1}$, jauh lebih besar daripada $x$; jadi batas pencariannya harus seperti $p_{k-1}^{k(x+1)} = 3^{2(x+1)}$.",
+            "nextId": "t7",
+            "insight": "Benar. Sandi setiap anggota paling besar $x$, dan banyaknya paling banyak $\\mathrm{len}(x)$; dari dua fakta itu kita mendapat batas yang sama dengan bukti $\\mathrm{Term}$."
+          },
+          {
+            "label": "Sandi barisannya lebih kecil daripada $x$, seperti kata naskah.",
+            "nextId": "t7",
+            "insight": "Hitung sekali lagi: $\\langle 128, x \\rangle = 2^{129} \\cdot 3^{x+1}$, yang pasti melampaui $x$. Yang benar hanyalah bahwa setiap anggota barisan bersandi paling besar $x$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Mengapa kita bersusah payah mencari batas? Bukankah cukup berkata: ada barisan pembentukan untuk $x$?",
+        "choices": [
+          {
+            "label": "Tanpa batas, kita hanya bisa mengenali formula ketika menemukannya, tetapi tak tahu kapan berhenti bila $x$ bukan formula. Dengan batas, pencariannya selalu selesai dan relasinya rekursif primitif.",
+            "nextId": "t8",
+            "insight": "Tepat. Pencarian tak terbatas memberi relasi tercacah terhitung; pencarian terbatas oleh fungsi rekursif primitif memberi relasi rekursif primitif."
+          },
+          {
+            "label": "Batas hanya soal kecepatan; hasilnya sama saja.",
+            "nextId": "t8",
+            "insight": "Lebih dari kecepatan: tanpa batas, kita tak punya jaminan bahwa pemeriksaan untuk bilangan yang bukan formula pernah berkata tidak. Itu perbedaan antara tercacah terhitung dan rekursif primitif."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Sekarang relasi ketiga. Mengapa $\\mathrm{FreeOcc}(x, z, i)$ memuat posisi $i$, bukan hanya formula $x$ dan variabel $z$?",
+        "choices": [
+          {
+            "label": "Karena satu variabel bisa bebas di satu kemunculan dan terikat di kemunculan lain, seperti $v_0$ di $(v_0 = v_0 \\land \\forall v_0\\,(v_0 = v_0))$.",
+            "nextId": "t9",
+            "insight": "Benar. Bebas dan terikat adalah sifat kemunculan. Substitusi di bagian berikutnya mengganti tepat kemunculan yang bebas, jadi ia perlu tahu posisinya."
+          },
+          {
+            "label": "Posisi $i$ hanya hiasan; cukup tahu apakah $z$ bebas di $x$.",
+            "nextId": "t9",
+            "insight": "Dalam $(v_0 = v_0 \\land \\forall v_0\\,(v_0 = v_0))$, $v_0$ bebas di posisi $3$ dan $5$, terikat di posisi $9$, $12$, $14$. Tanpa posisi, substitusi tak tahu kemunculan mana yang boleh diganti."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Di formula $\\forall v_1\\,(v_0 = v_0)$, apakah kemunculan $v_0$ terikat oleh $\\forall v_1$?",
+        "choices": [
+          {
+            "label": "Tidak. Kuantor $\\forall v_1$ hanya mengikat kemunculan $v_1$; kedua kemunculan $v_0$, di posisi $4$ dan $6$, bebas.",
+            "nextId": "t10",
+            "insight": "Tepat, seperti tali bertanda nama yang hanya memegang benang bernama sama. Formula ini bukan kalimat."
+          },
+          {
+            "label": "Ya, karena $v_0$ berada di dalam cakupan $\\forall v_1$.",
+            "nextId": "t10",
+            "insight": "Berada di dalam cakupan saja tidak cukup; kuantornya harus memakai variabel yang sama. Kemunculan $v_0$ di sini bebas."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Naskah memberi petunjuk: setiap potongan untai formula yang juga formula adalah subformulanya. Bagaimana petunjuk itu membantu?",
+        "choices": [
+          {
+            "label": "Kemunculan di posisi $i$ terikat tepat bila ada potongan untai yang menutupi $i$ dan berbentuk $\\ulcorner \\forall \\urcorner \\frown z \\frown w$ atau $\\ulcorner \\exists \\urcorner \\frown z \\frown w$ dengan $\\mathrm{Frm}(w)$; potongan seperti itu pasti subformula.",
+            "nextId": "t11",
+            "insight": "Benar. Kita tak perlu membangun pohon formula; cukup menelusuri potongan-potongan untai, yang banyaknya terbatas oleh $\\mathrm{len}(x)$."
+          },
+          {
+            "label": "Petunjuk itu menunjukkan bahwa setiap formula hanya punya satu subformula.",
+            "nextId": "t11",
+            "insight": "Formula biasanya punya banyak subformula. Petunjuknya berkata lain: potongan untai yang kebetulan berbentuk formula bukanlah kebetulan, melainkan sungguh subformula. Itu yang membuat pencarian potongan sah."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Naskah menulis $\\mathrm{Sent}(x)$ sebagai $(\\forall i < \\mathrm{len}(x))\\,(\\forall z < x)\\,\\big((\\exists j < z)\\,(z = \\ulcorner v_j \\urcorner) \\to \\lnot\\mathrm{FreeOcc}(x, z, i)\\big)$. Mengapa batas $z < x$ cukup?",
+        "choices": [
+          {
+            "label": "Bila $v_j$ muncul di posisi $i$, maka $p_i^{\\mathrm{c}_{v_j} + 1}$ membagi $x$, sedangkan $\\ulcorner v_j \\urcorner = 2^{\\mathrm{c}_{v_j} + 1}$; jadi setiap variabel yang muncul punya bilangan Gödel di bawah $x$.",
+            "nextId": "t12",
+            "insight": "Tepat. Variabel yang tidak muncul sama sekali tak mungkin muncul bebas, jadi tak perlu diperiksa."
+          },
+          {
+            "label": "Karena formula hanya boleh memakai variabel $v_0$ sampai $v_9$.",
+            "nextId": "t12",
+            "insight": "Tidak ada batas seperti itu; variabelnya tak terhingga banyaknya. Yang menyelamatkan kita adalah bahwa variabel yang muncul di $x$ pasti punya bilangan Gödel di bawah $x$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Masukkan $x = 7$ ke syarat itu. Apa yang terjadi?",
+        "choices": [
+          {
+            "label": "Syarat itu terpenuhi secara hampa, karena $\\mathrm{FreeOcc}(7, z, i)$ tak pernah berlaku. Padahal $7$ bukan sandi kalimat; jadi syarat $\\mathrm{Frm}(x)$ harus ditambahkan.",
+            "nextId": "t13",
+            "insight": "Benar. Kalimat adalah formula tanpa kemunculan bebas, dan bagian formula dari definisi itu perlu ditulis eksplisit. Konjungsinya tetap rekursif primitif."
+          },
+          {
+            "label": "Syarat itu gagal, karena $7$ punya kemunculan bebas.",
+            "nextId": "t13",
+            "insight": "$7$ tidak punya lambang variabel apa pun, jadi tak ada kemunculan bebas, dan syarat itu justru terpenuhi. Itulah masalahnya: tanpa $\\mathrm{Frm}(x)$, bilangan yang bukan formula ikut lolos."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Mari kita simpulkan. Dari $\\mathrm{Term}$ kita membangun $\\mathrm{Atom}$ dengan mencocokkan empat bentuk formula atomik. Dari $\\mathrm{Atom}$ kita membangun $\\mathrm{Frm}$ dengan mencari barisan pembentukan di bawah batas $p_{k-1}^{k(x+1)}$. Dari $\\mathrm{Frm}$ dan petunjuk tentang subformula kita membangun $\\mathrm{FreeOcc}$, yang menunjuk posisi setiap kemunculan bebas. Dan dari $\\mathrm{FreeOcc}$ kita membangun $\\mathrm{Sent}$: formula yang tak punya satu pun kemunculan bebas. Semuanya rekursif primitif, karena setiap pencarian tahu kapan harus berhenti. Seperti penenun yang memeriksa ikatannya petak demi petak, kita kini dapat membaca sintaks hanya dari bilangan."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Rani · Koperasi Tenun Kelam",
+    "authorHandle": "@rani_ikatkelam",
+    "authorBio": "Mahasiswi informatika di Pontianak, pulang ke Betang Ensaid Panjang tiap libur. Menomori rancangan ikat nenek dengan pangkat bilangan prima dan merakit robot pengikat dari rotan.",
+    "timestamp": "5 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Petugas bea cukai dari Entikong minta hal yang kedengarannya mustahil: mengesahkan kiriman kain ikat nenekku hanya dari nomor katalognya, tanpa buka kardus. Ternyata ini persis bab yang sedang kupelajari: menyandikan formula. Utas.",
+        "likes": "1,8 rb",
+        "reposts": "412"
+      },
+      {
+        "index": 2,
+        "text": "1/ Setiap lambang punya kode, setiap untai lambang punya bilangan Gödel: 2^(kode pertama + 1) · 3^(kode kedua + 1) · ... Pertanyaan apakah x sandi formula jadi pertanyaan tentang bilangan. Targetnya: relasi itu rekursif primitif.",
+        "formula": "\\ulcorner s_0 \\dots s_{n-1} \\urcorner = \\langle \\mathrm{c}_{s_0}, \\dots, \\mathrm{c}_{s_{n-1}} \\rangle",
+        "likes": "1,1 rb",
+        "reposts": "236",
+        "reply": {
+          "handle": "@yohan_entikong",
+          "displayName": "Yohan",
+          "time": "4 jam lalu",
+          "text": "Rekursif primitif = pasti selesai dalam langkah yang bisa dihitung dulu? Itu syarat kami di pos.",
+          "nestedReply": {
+            "handle": "@rani_ikatkelam",
+            "displayName": "Rani · Koperasi Tenun Kelam",
+            "time": "4 jam lalu",
+            "text": "Persis. Makanya semua pencarian harus dibatasi. Lihat cuitan 4."
+          }
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Formula atomik: lambang predikat + term-term yang sudah lolos Term di dalam kurung, atau =(t₁, t₂), atau ⊥, atau ⊤. Cari bahannya, susun ulang, cocokkan dengan x. Atom(x) rekursif primitif.",
+        "formula": "x = \\ulcorner P^n_j( \\urcorner \\frown \\mathrm{flatten}(z) \\frown \\ulcorner ) \\urcorner",
+        "likes": "904",
+        "reposts": "187"
+      },
+      {
+        "index": 4,
+        "text": "3/ Formula sembarang: cari barisan pembentukan yang berakhir di x, tiap baris atomik atau dirakit dari baris sebelumnya. Batasnya? Sandi tiap baris ≤ x, banyaknya ≤ len(x). Jadi sandi barisannya ≤ p_(k−1)^(k(x+1)). Bukan < x: coba ¬⊥, sandi barisannya meledak.",
+        "formula": "\\mathrm{Frm}(x) \\iff (\\exists y \\le p_{k-1}^{k(x+1)})\\, \\mathrm{FSeq}(y, x)",
+        "likes": "1,3 rb",
+        "reposts": "298",
+        "reply": {
+          "handle": "@mak_lemai_kelam",
+          "displayName": "Mak Lemai",
+          "time": "3 jam lalu",
+          "text": "Daftar bahan tak lebih panjang dari kainnya. Nenek sudah bilang dari kemarin."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Bagian favoritku. Nenek mengikat benang dengan tali rafia berwarna, tiap warna = nama satu kelompok benang. Tali hanya melindungi benang bernama sama. Itu kuantor! ∀v₀ hanya mengikat kemunculan v₀ di cakupannya. Di ∀v₁ (v₀ = v₀), v₀ tetap bebas.",
+        "formula": "\\forall v_1\\, (v_0 = v_0): \\quad \\mathrm{FreeOcc}(x, \\ulcorner v_0 \\urcorner, 4), \\;\\; \\mathrm{FreeOcc}(x, \\ulcorner v_0 \\urcorner, 6)",
+        "likes": "2,4 rb",
+        "reposts": "611"
+      },
+      {
+        "index": 6,
+        "text": "5/ FreeOcc(x, z, i) memuat posisi i, karena satu variabel bisa bebas di satu tempat dan terikat di tempat lain. Nenek menjawab pertanyaan bea cukai dengan pertanyaan: yang di petak mana? Petunjuk naskah: potongan untai formula yang juga formula = subformula. Cari potongan ∀z… atau ∃z… yang menutupi posisi i.",
+        "formula": "(v_0 = v_0 \\land \\forall v_0\\, (v_0 = v_0)): \\quad \\text{bebas di } 3, 5; \\;\\text{terikat di } 9, 12, 14",
+        "likes": "1,6 rb",
+        "reposts": "344"
+      },
+      {
+        "index": 7,
+        "text": "6/ Kalimat = formula tanpa kemunculan bebas. Sent(x): untuk semua posisi i < len(x) dan semua z < x yang sandi variabel, bukan FreeOcc(x, z, i). Pak bea cukai iseng mengetik 7. Lampu hijau. Karena 7 bukan formula, tak ada yang bebas. Tambahkan Frm(x)!",
+        "formula": "\\mathrm{Sent}(x) \\iff \\mathrm{Frm}(x) \\land (\\forall i < \\mathrm{len}(x))\\,(\\forall z < x)\\,\\big(\\mathrm{Var}(z) \\to \\lnot\\mathrm{FreeOcc}(x, z, i)\\big)",
+        "likes": "2,0 rb",
+        "reposts": "455",
+        "reply": {
+          "handle": "@yohan_entikong",
+          "displayName": "Yohan",
+          "time": "2 jam lalu",
+          "text": "Aku bangga jadi penguji resmi bug itu."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Kenapa semua ini penting? Bagian berikutnya: substitusi. Celupan nila nenek hanya mengenai benang bebas, dan Subst(x, y, z) hanya mengganti posisi yang memenuhi FreeOcc. Nanti dari sini kita sampai ke kalimat yang membicarakan keterbuktiannya sendiri. Sampai jumpa di serambi.",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner",
+        "likes": "1,2 rb",
+        "reposts": "260"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari serambi sebuah rumah panjang di kaki Bukit Kelam.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Bilangan tidak tahu makna, tetapi ia ingat urutan.",
+        "resonance": "$\\ulcorner \\varphi \\urcorner$ mencatat lambang dan urutannya, cukup untuk memeriksa seluruh sintaks $\\varphi$."
+      },
+      {
+        "number": "02",
+        "text": "Yang besar diperiksa lewat catatan bagaimana ia dirakit.",
+        "resonance": "$\\mathrm{Frm}(x)$ berlaku tepat bila ada barisan pembentukan yang berakhir di $x$."
+      },
+      {
+        "number": "03",
+        "text": "Pencarian yang tak tahu kapan berhenti tak pernah berani berkata tidak.",
+        "resonance": "Tanpa batas, kita hanya mendapat relasi tercacah terhitung; dengan batas rekursif primitif, relasinya rekursif primitif."
+      },
+      {
+        "number": "04",
+        "text": "Daftar bahan tak lebih panjang dari kainnya, tetapi nomornya boleh lebih panjang dari nomor kain.",
+        "resonance": "Sandi barisan pembentukan bisa melampaui $x$, tetapi selalu di bawah $p_{k-1}^{k(x+1)}$."
+      },
+      {
+        "number": "05",
+        "text": "Tali hanya memegang yang bernama sama dengannya.",
+        "resonance": "Di $\\forall v_1\\,(v_0 = v_0)$, setiap kemunculan $v_0$ bebas."
+      },
+      {
+        "number": "06",
+        "text": "Jangan bertanya apakah ia terikat; tanyakan di mana.",
+        "resonance": "$\\mathrm{FreeOcc}(x, z, i)$ memuat posisi $i$, karena bebas dan terikat adalah sifat kemunculan."
+      },
+      {
+        "number": "07",
+        "text": "Sebelum memuji yang tertutup rapat, pastikan ia memang wadah.",
+        "resonance": "$\\mathrm{Sent}(x)$ memerlukan $\\mathrm{Frm}(x)$; tanpa itu, $7$ ikut lolos sebagai kalimat."
+      },
+      {
+        "number": "08",
+        "text": "Celupan hanya mengubah yang terbuka.",
+        "resonance": "Substitusi mengganti kemunculan bebas saja, dan tidak mengubah kalimat sama sekali."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Nomor-Nomor di Jalan Pulang ke Entikong",
+    "subtitle": "Catatan batin Bang Yohan, petugas bea cukai di pos lintas batas, dalam perjalanan pulang dari sebuah rumah panjang di Sintang",
+    "paragraphs": [
+      "Debu merah lagi, lubang lagi, truk sawit lagi di depan, dan di kepala masih ada angka tujuh, tujuh yang lolos, lampu hijau, semua orang tertawa, anak-anak di balik tiang juga tertawa, padahal aku cuma iseng, tapi justru iseng itu yang menangkapnya, tak ada benang bebas di nomor tujuh karena nomor tujuh bukan kain, sama seperti tak ada barang selundupan di kardus kosong, kardus kosong lolos semua pemeriksaan isi, makanya pemeriksaan pertama selalu: ini kardus atau bukan, ini formula atau bukan, ini rancangan atau bukan, Frm dulu, baru yang lain, nanti kutulis di buku pedoman pos, Rani pasti tertawa kalau tahu aku mau mengutipnya.",
+      "Mak Lemai tidak sekali pun menoleh dari pemidangnya, jarinya terus melilit, menggigit tali, melilit lagi, dan setiap tali punya warna, setiap warna nama, dan tali merah di atas benang kuning tidak memegang apa-apa, kupikir aku paham hukum, aku paham pasal, pasal hanya berlaku untuk yang disebut di pasal itu, tali hanya berlaku untuk yang bernama sama, ∀v₀ hanya untuk v₀, di petak mana, katanya, yang di petak mana, dan aku tertawa karena kukira itu pertanyaan orang tua yang tak mendengar, ternyata itu pertanyaan yang paling tepat di seluruh serambi, bebas itu bukan sifat benangnya, bebas itu sifat benang di sebuah tempat.",
+      "Lewat Sanggau, matahari turun, Kapuas di kanan jalan berwarna teh, dan aku menghitung: empat puluh tiga nomor, tiga puluh delapan terikat penuh, empat masih punya benang bebas, satu salah ketik, semuanya selesai sebelum kopi di gelas Mak Lemai dingin, dan tak satu kardus pun dibuka, Rani bilang setiap pemeriksaan tahu kapan berhenti sebelum mulai, batasnya dihitung dulu, panjang kali nomor tambah satu, bilangan prima terakhir, aku tidak ingat rumusnya tapi aku ingat petuahnya, daftar bahan tak lebih panjang dari kainnya, besok di pos aku akan memandangi setiap nomor manifes dengan cara lain, sebagai kain yang tergulung, yang bisa dibuka hanya dengan berhitung, dan di kaca spion Bukit Kelam sudah tinggal bayangan."
+    ]
+  },
+  "song": {
+    "title": "Tali yang Bernama",
+    "artist": "Sape Serambi Kelam",
+    "album": "Almanak Aritmetisasi Sintaks · Lagu Keempat",
+    "tempo": "88 BPM · Petikan sape dan tawak",
+    "keySignature": "D Mayor (pentatonik)",
+    "coverImage": "/images/menyandikan-formula/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kabut turun di pundak Bukit Kelam,",
+          "Mak Lemai mengikat sejak subuh tenggelam;",
+          "Rani menomori setiap lambang,",
+          "dua pangkat, tiga pangkat, berderet panjang."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Datang petugas dari Entikong,",
+          "minta disahkan tanpa kardus dibongkar kosong;",
+          "motif dasar dicocok bahannya,",
+          "catatan pembentukan baris demi barisnya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tali yang bernama, hanya memegang namanya,",
+          "benang tak bertali, bebaslah dia;",
+          "jangan tanya terikat, tanyalah di mana,",
+          "di petak yang mana, di petak yang mana."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Batas pencarian dihitung dahulu,",
+          "panjang kali nomor, jangan ragu;",
+          "daftar tak lebih panjang dari kainnya,",
+          "pemeriksaan selesai, tahu ujungnya."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Diketik tujuh, lampu menyala hijau,",
+          "serambi tertawa, hilang segala risau;",
+          "bukan kain, tak ada yang lepas,",
+          "periksa dulu wadahnya, baru isinya bebas."
+        ]
+      },
+      {
+        "label": "Reff Penutup",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tali yang bernama, hanya memegang namanya,",
+          "kain terikat penuh, celupan tak mengubahnya;",
+          "nomor demi nomor, dibaca sampai tuntas,",
+          "dari Bukit Kelam sampai tepian Kapuas."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dimainkan dengan sape, alat musik petik berleher panjang dari Kalimantan yang kini juga dimainkan sanggar-sanggar muda di Kalimantan Barat, diiringi tawak, gong kecil yang dipukul berirama tetap. Pola sape yang berulang dengan sedikit variasi cocok dengan isi lagu: setiap frasa dirakit dari frasa sebelumnya, seperti barisan pembentukan. Reff dimainkan dengan petikan yang lebih rapat dan tawak yang lebih tegas, seperti lilitan tali yang dikencangkan. Bridge hampir berhenti, hanya satu dawai sape yang dipetik pelan, seperti lampu hijau yang menyala untuk nomor yang salah, lalu kembali penuh di Reff Penutup."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Serambi Rumah Panjang",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari kaki Bukit Kelam ke serambi sebuah rumah panjang di Sintang, menyentuh benang yang diikat, membaca nomor sebuah kain, dan menemukan satu benang yang terbuka. Bernapaslah pelan, dan ikuti setiap langkah tanpa terburu-buru.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Tangga Kayu Rumah Panjang",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di halaman Betang Ensaid Panjang pada pagi yang sejuk. Kabut masih melingkari puncak Bukit Kelam di kejauhan. Di depanmu, rumah panjang kayu berdiri di atas tiang-tiang tinggi, dan sebatang tangga kayu bertakik mengantarmu naik. Dari atas terdengar ketukan alat tenun yang tak berhenti.",
+        "sensoryCue": "Rasakan kayu tangga yang licin oleh embun di bawah telapak kakimu, dan dengar ketukan tenun yang teratur.",
+        "image": "/images/menyandikan-formula/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bisakah kita memastikan dari sebuah bilangan apakah ia sandi sebuah formula, $\\mathrm{Frm}(x)$?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Daftar Lambang di Dinding",
+        "durationSeconds": 30,
+        "prompt": "Masuklah ke bilik di sebelah serambi. Di dinding tertempel selembar daftar: setiap lambang yang boleh dipakai dalam rancangan, masing-masing berdampingan dengan nomornya. Di meja, sebuah nomor yang sangat panjang tertulis di papan kecil. Kau tahu, nomor itu adalah sebuah rancangan kain yang tergulung rapat.",
+        "sensoryCue": "Rasakan kertas daftar yang sedikit melengkung oleh lembap, dan bau kapur dari papan tulis.",
+        "conceptAnchor": "Setiap lambang punya kode $\\mathrm{c}_s$, dan setiap untai punya bilangan Gödel $\\langle \\mathrm{c}_{s_0}, \\dots, \\mathrm{c}_{s_{n-1}} \\rangle$."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Catatan Pembentukan",
+        "durationSeconds": 30,
+        "prompt": "Bentangkan selembar catatan panjang di atas tikar. Baris pertama adalah motif paling sederhana. Setiap baris berikutnya dirakit dari baris-baris di atasnya: dipasangkan, dibalik, atau dilingkupi tali. Telusuri barisnya dengan ujung jarimu, satu per satu, sampai ke baris terakhir, yang sama persis dengan nomor di papan.",
+        "sensoryCue": "Rasakan anyaman tikar pandan di bawah lututmu, dan lambatkan napasmu setiap kali jarimu turun satu baris.",
+        "image": "/images/menyandikan-formula/section-periksa.webp",
+        "conceptAnchor": "Barisan pembentukan $s_0, \\dots, s_{k-1} = s$; sandinya dicari di bawah batas $p_{k-1}^{k(x+1)}$."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Tali di Atas Benang",
+        "durationSeconds": 30,
+        "prompt": "Kembalilah ke serambi dan berlututlah di depan pemidang. Benang lungsin terbentang rapat. Sebagian dibungkus tali rafia nila, sebagian terbuka. Sentuh satu benang yang terbuka di luar tali. Lalu sentuh benang lain yang warnanya sama, di bawah tali bertanda namanya. Benang yang sama, nasib yang berbeda, karena tempatnya berbeda.",
+        "sensoryCue": "Rasakan kasarnya tali rafia dan halusnya benang yang terbuka di ujung jarimu.",
+        "image": "/images/menyandikan-formula/section-ikatan.webp",
+        "conceptAnchor": "$\\mathrm{FreeOcc}(x, z, i)$: kemunculan bebas bergantung pada posisi $i$, bukan hanya pada variabelnya."
+      },
+      {
+        "stepNumber": 5,
+        "title": "Bak Celup di Belakang Rumah",
+        "durationSeconds": 30,
+        "prompt": "Turunlah ke belakang rumah panjang. Di sana ada bak celup berisi air nila yang pekat seperti langit sebelum hujan. Bayangkan sehelai kain yang terikat penuh dicelupkan, lalu diangkat: motifnya tak berubah sedikit pun. Tarik napas dalam, hembuskan, dan biarkan gambaran pemidang, tali, dan bak celup itu tinggal bersamamu.",
+        "sensoryCue": "Rasakan dinginnya air nila di pergelangan tanganmu dan aroma daun yang direndam.",
+        "image": "/images/menyandikan-formula/cerpen-latar.webp",
+        "conceptAnchor": "$\\mathrm{Sent}(x)$: kalimat tak punya kemunculan bebas, jadi substitusi apa pun tidak mengubahnya."
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang menyandikan formula: apa yang dibuktikan dan mengapa, bagaimana relasi Atom, Frm, FreeOcc, dan Sent dibangun, mengapa setiap pencarian perlu batas, dan jebakan-jebakan kecil yang mudah terlewat ketika semua hal sudah menjadi bilangan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa yang dibuktikan di bagian ini?",
+        "answer": "Empat relasi pada bilangan asli rekursif primitif: $\\mathrm{Atom}(x)$, $x$ bilangan Gödel formula atomik; $\\mathrm{Frm}(x)$, $x$ bilangan Gödel formula; $\\mathrm{FreeOcc}(x, z, i)$, lambang ke-$i$ formula $x$ adalah kemunculan bebas variabel $z$; dan $\\mathrm{Sent}(x)$, $x$ bilangan Gödel kalimat. Dua pembuktian, untuk $\\mathrm{FreeOcc}$ dan bukti rinci $\\mathrm{Frm}$, diberikan naskah sebagai soal.",
+        "formula": "\\mathrm{Atom}, \\; \\mathrm{Frm}, \\; \\mathrm{FreeOcc}, \\; \\mathrm{Sent} \\;\\text{rekursif primitif}"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa kita peduli bahwa relasi-relasi ini rekursif primitif?",
+        "answer": "Karena rencana bab ini adalah membicarakan sintaks dan derivasi di dalam aritmetika. Relasi rekursif primitif nanti terbukti terwakili dalam aritmetika Robinson $\\mathbf{Q}$, sehingga teori aritmetika dapat membicarakan, misalnya, bahwa sebuah bilangan adalah sandi kalimat. Tanpa langkah ini, kalimat yang membicarakan keterbuktiannya sendiri tak dapat dituliskan."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa bedanya kode lambang dengan bilangan Gödel?",
+        "answer": "Kode $\\mathrm{c}_s$ diberikan kepada satu lambang. Bilangan Gödel diberikan kepada untai lambang, sebagai sandi barisan kode-kodenya. Variabel $v_0$ berkode $\\langle 1, 0 \\rangle = 12$, tetapi term $v_0$, untai sepanjang satu, berbilangan Gödel $\\langle 12 \\rangle = 2^{13} = 8192$.",
+        "formula": "\\mathrm{c}_{v_0} = 12, \\qquad \\ulcorner v_0 \\urcorner = 2^{13}"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu kalimat, dan mengapa perlu relasi tersendiri?",
+        "answer": "Kalimat adalah formula tanpa kemunculan bebas variabel. Teori, aksioma, dan teorema dalam bab-bab ketaklengkapan selalu berupa kalimat, jadi kita perlu mengenali sandi kalimat secara mekanis. $\\mathrm{Sent}(x)$ dibangun dari $\\mathrm{Frm}$ dan $\\mathrm{FreeOcc}$."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah menulis #φ#, sedangkan di sini ⌜φ⌝?",
+        "answer": "Naskah Open Logic edisi terbaru menulis bilangan Gödel dengan tanda pagar di kiri dan kanan. Situs ini memakai tanda sudut $\\ulcorner \\varphi \\urcorner$ seperti di bagian-bagian lain, misalnya model aritmetika. Artinya sama: bilangan Gödel untai lambang $\\varphi$."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti ⌜P^n_j(⌝ ⌢ flatten(z) ⌢ ⌜)⌝?",
+        "answer": "$\\ulcorner P^n_j( \\urcorner$ adalah bilangan Gödel untai dua lambang, lambang predikat dan kurung buka. $\\mathrm{flatten}(z)$ adalah bilangan Gödel untai $t_1, \\dots, t_n$ lengkap dengan komanya. $\\frown$ menyambung sandi barisan. Hasilnya bilangan Gödel $P^n_j(t_1, \\dots, t_n)$.",
+        "formula": "\\ulcorner P^n_j( \\urcorner \\frown \\mathrm{flatten}(z) \\frown \\ulcorner ) \\urcorner = \\ulcorner P^n_j(t_1, \\dots, t_n) \\urcorner"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa formula identitas ditulis =(t₁, t₂)?",
+        "answer": "Dalam penulisan resmi bahasa orde pertama di Open Logic, predikat identitas ditulis di depan seperti predikat lain: $=(t_1, t_2)$. Bentuk $t_1 = t_2$ hanya singkatan. Bilangan Gödel dihitung dari penulisan resmi, jadi untainya diawali lambang $=$ lalu kurung buka.",
+        "formula": "t_1 = t_2 \\;\\text{ditulis resmi}\\; {=}(t_1, t_2)"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti (∃j < z) (z = ⌜vⱼ⌝) di syarat Sent?",
+        "answer": "Itu cara mengatakan bahwa $z$ bilangan Gödel sebuah variabel, dengan kuantor terbatas: kalau $z = \\ulcorner v_j \\urcorner$, pasti $j < z$. Ini sama dengan relasi $\\mathrm{Var}(z)$ dari bagian Menyandikan Term.",
+        "formula": "(\\exists j < z)\\,(z = \\ulcorner v_j \\urcorner) \\iff \\mathrm{Var}(z)"
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah z selalu lebih kecil dari x di kasus predikat bukti Atom?",
+        "answer": "Tidak selalu. Untuk $x = \\ulcorner P^1_0(v_5) \\urcorner$, deret term $z = \\langle \\ulcorner v_5 \\urcorner \\rangle = 2^{2^{2917}+1}$ jauh melampaui $x$, yang kurang dari $2^{450\\,000}$. Batas yang aman adalah $p_{k-1}^{k(x+1)}$ dengan $k = \\mathrm{len}(x)$, karena setiap $(z)_i \\le x$ dan banyaknya paling banyak $k$. Gagasan buktinya tidak berubah."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Apakah sandi barisan pembentukan lebih kecil dari x?",
+        "answer": "Sandi setiap anggotanya paling besar $x$, tetapi sandi barisannya tidak. Untuk $\\lnot\\bot$, barisan $\\bot, \\lnot\\bot$ bersandi $2^{129} \\cdot 3^{x+1}$, jauh melampaui $x = 2^{19} \\cdot 3^7$. Batas yang tepat sama dengan di bukti $\\mathrm{Term}$: $p_{k-1}^{k(x+1)}$.",
+        "formula": "\\langle \\ulcorner \\bot \\urcorner, \\ulcorner \\lnot\\bot \\urcorner \\rangle = 2^{129} \\cdot 3^{x+1} > x"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Mengapa Sent(x) perlu syarat Frm(x)?",
+        "answer": "Syarat di naskah hanya menyatakan bahwa tak ada kemunculan bebas. Bila $x$ bukan sandi formula, misalnya $x = 7$, $\\mathrm{FreeOcc}(x, z, i)$ tak pernah berlaku, sehingga syarat itu terpenuhi secara hampa. Kalimat adalah formula tanpa kemunculan bebas, jadi $\\mathrm{Frm}(x)$ harus ikut ditulis."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Kalau sebuah variabel bebas di sebuah formula, apakah semua kemunculannya bebas?",
+        "answer": "Tidak. Di $(v_0 = v_0 \\land \\forall v_0\\,(v_0 = v_0))$, variabel $v_0$ bebas, tetapi hanya kemunculan di posisi $3$ dan $5$ yang bebas; kemunculan di posisi $9$, $12$, dan $14$ terikat. Karena itu $\\mathrm{FreeOcc}$ memuat posisi $i$.",
+        "formula": "\\{\\, i : \\mathrm{FreeOcc}(x, \\ulcorner v_0 \\urcorner, i) \\,\\} = \\{3, 5\\}"
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Bagaimana tenun ikat membantu memahami kemunculan bebas?",
+        "answer": "Penenun ikat membungkus sebagian benang dengan tali sebelum dicelup. Bayangkan setiap tali bertanda nama satu kelompok benang dan hanya melindungi benang bernama sama: itulah kuantor $\\forall v_m$ atau $\\exists v_m$ dengan cakupannya. Benang yang tak dilindungi tali bernama dirinya adalah kemunculan bebas, dan celupan, yaitu substitusi di bagian berikutnya, hanya mengenai benang itu."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Apa padanan petugas bea cukai dalam matematikanya?",
+        "answer": "Bang Yohan menuntut pemeriksaan yang pasti selesai, hanya dari nomor, tanpa membuka kardus. Itulah tuntutan rekursif primitif: fungsi karakteristik yang dihitung dari bilangan Gödel dengan setiap pencarian dibatasi sejak awal. Kardus kosong yang lolos pemeriksaan isi adalah bilangan $7$ yang lolos syarat tanpa kemunculan bebas."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Bagaimana bukti rinci Frm, seperti diminta soal naskah?",
+        "answer": "Definisikan $\\mathrm{FSeq}(y, x)$: $\\mathrm{len}(y) \\ge 1$, $(y)_{\\mathrm{len}(y)-1} = x$, dan untuk setiap $i < \\mathrm{len}(y)$, $(y)_i$ memenuhi $\\mathrm{Atom}$, atau sama dengan $\\ulcorner \\lnot \\urcorner \\frown (y)_j$, atau $\\ulcorner ( \\urcorner \\frown (y)_j \\frown \\ulcorner \\circ \\urcorner \\frown (y)_l \\frown \\ulcorner ) \\urcorner$, atau $\\ulcorner \\forall \\urcorner \\frown \\ulcorner v_m \\urcorner \\frown (y)_j$, atau $\\ulcorner \\exists \\urcorner \\frown \\ulcorner v_m \\urcorner \\frown (y)_j$, dengan $j, l < i$ dan $m < y$. Lalu $\\mathrm{Frm}(x) \\iff (\\exists y \\le p_{k-1}^{k(x+1)})\\, \\mathrm{FSeq}(y, x)$ dengan $k = \\mathrm{len}(x)$."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan FreeOcc rekursif primitif?",
+        "answer": "$\\mathrm{FreeOcc}(x, z, i)$ berlaku tepat bila $\\mathrm{Frm}(x)$, $\\mathrm{Var}(z)$, $i < \\mathrm{len}(x)$, $(x)_i = (z)_0$, dan tidak ada $k \\le i$, $l$ dengan $i < k + l \\le \\mathrm{len}(x)$ serta $w < x$ sehingga $\\mathrm{Frm}(w)$ dan $\\mathrm{sub}(x, k, l)$ sama dengan $\\ulcorner \\forall \\urcorner \\frown z \\frown w$ atau $\\ulcorner \\exists \\urcorner \\frown z \\frown w$. Petunjuk naskah menjamin bahwa potongan seperti itu sungguh subformula, sehingga syarat ini tepat menangkap keterikatan."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa dua subformula berbeda tak bisa mulai di posisi yang sama?",
+        "answer": "Kalau bisa, yang lebih pendek adalah awalan sejati yang lebih panjang. Padahal, dari lema keterbacaan tunggal di bab sintaks, tidak ada formula yang merupakan awalan sejati formula lain. Fakta inilah yang membatasi banyaknya subformula oleh $\\mathrm{len}(x)$."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Mengapa ⊤ disebut di bukti Atom, padahal tak ada di tabel kode?",
+        "answer": "Naskah Open Logic ditulis untuk beberapa versi bahasa; kasus $\\top$ hanya muncul bila $\\top$ dipakai sebagai lambang primitif. Tabel kode di bagian Menyandikan Simbol tidak memuat $\\top$, jadi dalam versi itu kasus keempat bisa dihapus, atau $\\top$ diberi kode baru yang belum terpakai, misalnya $\\langle 0, 11 \\rangle$."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Kalau batasnya dibuang, apa yang hilang?",
+        "answer": "Tanpa batas, $(\\exists y)\\, \\mathrm{FSeq}(y, x)$ hanya menunjukkan bahwa himpunan sandi formula tercacah terhitung. Kita bisa mengiyakan sandi formula ketika menemukan barisannya, tetapi tak pernah yakin kapan harus menolak. Dengan batas rekursif primitif, penolakan pun selalu datang tepat waktu."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Ke mana semua ini dipakai berikutnya?",
+        "answer": "Bagian Substitusi mendefinisikan fungsi rekursif primitif $\\mathrm{Subst}(x, y, z)$ yang menyisipkan $\\ulcorner t \\urcorner$ di setiap posisi $i$ dengan $\\mathrm{FreeOcc}(x, z, i)$. Bagian-bagian berikutnya menyandikan derivasi dalam kalkulus sekuen, deduksi alami, dan sistem aksiomatik, dengan $\\mathrm{Frm}$ dan $\\mathrm{Sent}$ sebagai pemeriksa baris. Dari sana, lewat lema titik tetap, lahir kalimat Gödel.",
+        "formula": "\\mathrm{Subst}(\\ulcorner \\varphi \\urcorner, \\ulcorner t \\urcorner, \\ulcorner u \\urcorner) = \\ulcorner \\varphi[t/u] \\urcorner"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang menyandikan formula, bagian keempat bab Arithmetization of Syntax di Open Logic: relasi formula atomik, relasi formula lewat barisan pembentukan, relasi kemunculan bebas, dan relasi kalimat, beserta dua soalnya. Naskah menulis bilangan Gödel dengan tanda pagar; di sini dipakai tanda sudut. Sesudah terjemahan ada catatan pemula, termasuk tiga tempat ketika syarat naskah perlu dilengkapi, contoh-contoh tambahan, dan latihan dengan jawaban.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Ingatan: Kode, Bilangan Gödel, dan Term",
+        "body": "Dari bagian-bagian sebelumnya: setiap lambang $s$ punya kode $\\mathrm{c}_s$, misalnya $\\mathrm{c}_\\bot = \\langle 0, 0 \\rangle$, $\\mathrm{c}_\\lnot = \\langle 0, 1 \\rangle$, $\\mathrm{c}_\\forall = \\langle 0, 5 \\rangle$, $\\mathrm{c}_{=} = \\langle 0, 7 \\rangle$, $\\mathrm{c}_{v_i} = \\langle 1, i \\rangle$, $\\mathrm{c}_{c_i} = \\langle 2, i \\rangle$, $\\mathrm{c}_{f^n_i} = \\langle 3, n, i \\rangle$, $\\mathrm{c}_{P^n_i} = \\langle 4, n, i \\rangle$. Bilangan Gödel untai $s_0 \\dots s_{n-1}$ adalah $\\langle \\mathrm{c}_{s_0}, \\dots, \\mathrm{c}_{s_{n-1}} \\rangle$. Relasi $\\mathrm{Var}$, $\\mathrm{Const}$, $\\mathrm{Term}$, $\\mathrm{ClTerm}$ dan fungsi $\\mathrm{flatten}$ rekursif primitif. Alat barisan $(x)_i$, $\\mathrm{len}(x)$, $\\frown$, $\\mathrm{append}$ dan kuantor terbatas berasal dari bab Fungsi Rekursif.",
+        "formula": "\\ulcorner s_0 \\dots s_{n-1} \\urcorner = \\langle \\mathrm{c}_{s_0}, \\dots, \\mathrm{c}_{s_{n-1}} \\rangle = 2^{\\mathrm{c}_{s_0}+1} \\cdots p_{n-1}^{\\mathrm{c}_{s_{n-1}}+1}"
+      },
+      {
+        "kind": "explain",
+        "title": "Menyandikan Formula",
+        "body": "Setelah kita mendefinisikan relasi $\\mathrm{Term}(x)$ secara rekursif primitif, kita dapat memakainya untuk mendefinisikan relasi yang bersesuaian untuk formula, $\\mathrm{Frm}(x)$, secara rekursif primitif pula."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi",
+        "body": "Relasi $\\mathrm{Atom}(x)$, yang berlaku jika dan hanya jika $x$ adalah bilangan Gödel sebuah formula atomik, rekursif primitif.",
+        "formula": "\\mathrm{Atom}(x)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Bilangan $x$ adalah bilangan Gödel sebuah formula atomik jika dan hanya jika salah satu hal berikut berlaku:\n(1) Ada $n$, $j < x$, dan $z < x$ sehingga untuk setiap $i < n$, $\\mathrm{Term}((z)_i)$ dan $x = \\ulcorner P^n_j( \\urcorner \\frown \\mathrm{flatten}(z) \\frown \\ulcorner ) \\urcorner$.\n(2) Ada $z_1, z_2 < x$ sehingga $\\mathrm{Term}(z_1)$, $\\mathrm{Term}(z_2)$, dan $x = \\ulcorner {=}( \\urcorner \\frown z_1 \\frown \\ulcorner , \\urcorner \\frown z_2 \\frown \\ulcorner ) \\urcorner$.\n(3) $x = \\ulcorner \\bot \\urcorner$.\n(4) $x = \\ulcorner \\top \\urcorner$.",
+        "formula": "x = \\ulcorner P^n_j( \\urcorner \\frown \\mathrm{flatten}(z) \\frown \\ulcorner ) \\urcorner \\quad\\text{atau}\\quad x = \\ulcorner {=}( \\urcorner \\frown z_1 \\frown \\ulcorner , \\urcorner \\frown z_2 \\frown \\ulcorner ) \\urcorner"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi",
+        "body": "Relasi $\\mathrm{Frm}(x)$, yang berlaku jika dan hanya jika $x$ adalah bilangan Gödel sebuah formula, rekursif primitif.",
+        "formula": "\\mathrm{Frm}(x)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Sebuah barisan lambang $s$ adalah formula jika dan hanya jika ada barisan pembentukan $s_0, \\dots, s_{k-1} = s$ berupa formula-formula yang mencatat bagaimana $s$ dibentuk dari formula atomik menurut aturan pembentukan. Sandi setiap $s_i$ (dan bahkan sandi barisan $\\langle s_0, \\dots, s_{k-1} \\rangle$) lebih kecil daripada sandi $x$ dari $s$.",
+        "formula": "s_0, \\dots, s_{k-1} = s"
+      },
+      {
+        "kind": "prob",
+        "title": "Soal",
+        "body": "Berikan bukti rinci proposisi tentang $\\mathrm{Frm}$ di atas, mengikuti alur bukti pertama proposisi tentang $\\mathrm{Term}$ di bagian Menyandikan Term."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi",
+        "body": "Relasi $\\mathrm{FreeOcc}(x, z, i)$, yang berlaku jika dan hanya jika lambang ke-$i$ formula berbilangan Gödel $x$ adalah kemunculan bebas variabel berbilangan Gödel $z$, rekursif primitif.",
+        "formula": "\\mathrm{FreeOcc}(x, z, i)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Latihan."
+      },
+      {
+        "kind": "prob",
+        "title": "Soal",
+        "body": "Buktikan proposisi tentang $\\mathrm{FreeOcc}$ di atas. Kamu boleh memakai fakta bahwa setiap potongan untai sebuah formula yang merupakan formula adalah subformula dari formula itu."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi",
+        "body": "Sifat $\\mathrm{Sent}(x)$, yang berlaku jika dan hanya jika $x$ adalah bilangan Gödel sebuah kalimat, rekursif primitif.",
+        "formula": "\\mathrm{Sent}(x)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Kalimat adalah formula tanpa kemunculan bebas variabel. Jadi $\\mathrm{Sent}(x)$ berlaku jika dan hanya jika\n$(\\forall i < \\mathrm{len}(x))\\,(\\forall z < x)\\,\\big((\\exists j < z)\\,(z = \\ulcorner v_j \\urcorner) \\to \\lnot\\mathrm{FreeOcc}(x, z, i)\\big)$.",
+        "formula": "(\\forall i < \\mathrm{len}(x))\\,(\\forall z < x)\\,\\big((\\exists j < z)\\,(z = \\ulcorner v_j \\urcorner) \\to \\lnot\\mathrm{FreeOcc}(x, z, i)\\big)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Kode dan Bilangan Gödel",
+        "tag": "novice",
+        "body": "Di dalam untai, lambang ke-$i$ formula $x$ adalah $(x)_i$, sebuah kode lambang. Argumen $z$ di $\\mathrm{FreeOcc}$ dan $\\mathrm{Sent}$ adalah bilangan Gödel variabel sebagai untai sepanjang satu, $\\ulcorner v_j \\urcorner = \\langle \\mathrm{c}_{v_j} \\rangle$. Maka lambang ke-$i$ adalah variabel itu tepat bila $(x)_i = (z)_0$. Contoh: $\\mathrm{c}_{v_0} = 12$, sedangkan $\\ulcorner v_0 \\urcorner = 2^{13} = 8192$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Penulisan Resmi",
+        "tag": "novice",
+        "body": "Bilangan Gödel dihitung dari penulisan resmi, bukan dari singkatan. Formula $t_1 = t_2$ ditulis $=(t_1, t_2)$; penghubung dua tempat selalu dikurung, $(\\varphi \\land \\psi)$; kuantor ditulis langsung di depan formula, $\\forall v_m\\, \\varphi$, tanpa kurung tambahan. Jadi $\\exists v_1\\,(v_0 = v_1)$ adalah untai delapan lambang $\\exists\\, v_1 = ( v_0 , v_1 )$. Bentuk berkurung yang kita pakai di teks hanya untuk dibaca manusia."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Batas untuk z di Kasus Predikat",
+        "tag": "novice",
+        "body": "Kasus (1) bukti $\\mathrm{Atom}$ mencari $z < x$. Batas ini terlalu kecil untuk sebagian formula. Untuk $x = \\ulcorner P^1_0(v_5) \\urcorner$: $\\mathrm{c}_{v_5} = 2^2 \\cdot 3^6 = 2916$, jadi $z = \\langle \\ulcorner v_5 \\urcorner \\rangle = 2^{2^{2917} + 1}$, sedangkan $x = 2^{1441} \\cdot 3^{39\\,367} \\cdot 5^{2917} \\cdot 7^{118\\,099} < 2^{450\\,000}$. Perbaikannya: setiap $(z)_i$ adalah sandi potongan untai $x$, jadi $(z)_i \\le x$, dan $\\mathrm{len}(z) \\le \\mathrm{len}(x)$; maka cari $z \\le p_{k-1}^{k(x+1)}$ dengan $k = \\mathrm{len}(x)$. Tambahkan juga syarat $\\mathrm{len}(z) = n$, yang di naskah tersirat. Batas $n, j < x$ dan $z_1, z_2 < x$ di kasus (2) sudah aman."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Batas untuk Barisan Pembentukan",
+        "tag": "novice",
+        "body": "Bukti $\\mathrm{Frm}$ menyatakan bahwa sandi barisan $\\langle s_0, \\dots, s_{k-1} \\rangle$ pun kurang dari $x$. Untuk sandi tiap $s_i$ itu benar bila barisannya hanya memuat subformula $s$, tetapi sandi barisannya biasanya jauh lebih besar: untuk $\\lnot\\bot$, $\\langle 128, x \\rangle = 2^{129} \\cdot 3^{x+1} > x$. Yang benar, seperti di bukti $\\mathrm{Term}$: pilih barisan tanpa pengulangan yang hanya berisi subformula $s$; banyaknya paling banyak $k = \\mathrm{len}(x)$ dan setiap sandinya paling besar $x$, sehingga sandi barisannya paling besar $p_{k-1}^{k(x+1)}$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Sandi Potongan Tak Melebihi x",
+        "tag": "novice",
+        "body": "Potongan untai yang mulai di posisi $k$ bersandi $\\prod_{i} p_i^{\\mathrm{c}_{s_{k+i}} + 1}$, sedangkan $x$ memuat faktor $\\prod_{i} p_{k+i}^{\\mathrm{c}_{s_{k+i}} + 1}$ dan mungkin faktor lain. Karena $p_i \\le p_{k+i}$, setiap faktor potongan tidak melebihi faktor padanannya di $x$. Jadi sandi sebuah potongan untai paling besar $x$, dan lebih kecil bila potongannya sejati."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Subformula Tak Mulai di Tempat yang Sama",
+        "tag": "novice",
+        "body": "Bila dua subformula berbeda mulai di posisi yang sama, yang lebih pendek adalah awalan sejati yang lebih panjang. Lema keterbacaan tunggal dari bab sintaks orde pertama menyatakan bahwa tak ada formula yang merupakan awalan sejati formula lain. Maka setiap posisi menjadi awal paling banyak satu subformula, dan banyaknya subformula berbeda paling banyak $\\mathrm{len}(x)$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Syarat Frm di Dalam Sent",
+        "tag": "novice",
+        "body": "Syarat naskah untuk $\\mathrm{Sent}(x)$ hanya mengatakan bahwa tak ada kemunculan bebas. Bila $x$ bukan sandi formula, $\\mathrm{FreeOcc}(x, z, i)$ tak pernah berlaku, dan syarat itu terpenuhi secara hampa; misalnya untuk $x = 7$. Karena kalimat adalah formula tanpa kemunculan bebas, definisi yang lengkap adalah $\\mathrm{Sent}(x) \\iff \\mathrm{Frm}(x) \\land (\\forall i < \\mathrm{len}(x))\\,(\\forall z < x)\\,\\big(\\mathrm{Var}(z) \\to \\lnot\\mathrm{FreeOcc}(x, z, i)\\big)$, tetap rekursif primitif."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: ⊤ dan Tabel Kode",
+        "tag": "novice",
+        "body": "Naskah Open Logic disusun untuk beberapa versi bahasa, dan kasus (4) $x = \\ulcorner \\top \\urcorner$ ikut muncul dalam versi yang memakai $\\top$ sebagai lambang primitif. Tabel kode di bagian Menyandikan Simbol hanya memuat $\\bot, \\lnot, \\lor, \\land, \\to, \\forall, \\exists, =$ dan tanda baca. Dalam versi itu kasus (4) dapat dihapus; bila $\\top$ ingin dipakai, beri ia kode baru, misalnya $\\langle 0, 11 \\rangle$. Hal serupa berlaku untuk $\\leftrightarrow$ di aturan pembentukan."
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: ⊥ dan ¬⊥",
+        "body": "$\\ulcorner \\bot \\urcorner = \\langle 6 \\rangle = 2^7 = 128$, jadi $\\mathrm{Atom}(128)$ lewat kasus (3). $\\ulcorner \\lnot\\bot \\urcorner = \\langle 18, 6 \\rangle = 2^{19} \\cdot 3^7 = 1\\,146\\,617\\,856$. Barisan pembentukannya $\\bot, \\lnot\\bot$, karena $\\ulcorner \\lnot\\bot \\urcorner = \\ulcorner \\lnot \\urcorner \\frown \\ulcorner \\bot \\urcorner$. Sandi barisannya $2^{129} \\cdot 3^{1\\,146\\,617\\,857}$, di bawah batas $3^{2(x+1)}$.",
+        "formula": "\\ulcorner \\lnot\\bot \\urcorner = \\ulcorner \\lnot \\urcorner \\frown \\ulcorner \\bot \\urcorner = \\langle 18 \\rangle \\frown \\langle 6 \\rangle = \\langle 18, 6 \\rangle"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Formula Identitas =(v₀, c₀)",
+        "body": "Dari bagian Menyandikan Simbol: $\\ulcorner {=}(v_0, c_0) \\urcorner = 2^{13\\,123} \\cdot 3^{39\\,367} \\cdot 5^{13} \\cdot 7^{354\\,295} \\cdot 11^{25} \\cdot 13^{118\\,099}$. Pilih $z_1 = \\ulcorner v_0 \\urcorner = 2^{13}$ dan $z_2 = \\ulcorner c_0 \\urcorner = 2^{25}$. Keduanya lebih kecil daripada $x$, $\\mathrm{Term}(z_1)$ karena $\\mathrm{Var}(z_1)$, $\\mathrm{Term}(z_2)$ karena $\\mathrm{Const}(z_2)$, dan sambungan $\\ulcorner {=}( \\urcorner \\frown z_1 \\frown \\ulcorner , \\urcorner \\frown z_2 \\frown \\ulcorner ) \\urcorner$ tepat sama dengan $x$. Kasus (2) terpenuhi, jadi $\\mathrm{Atom}(x)$.",
+        "formula": "x = \\langle 13\\,122, 39\\,366, 12, 354\\,294, 24, 118\\,098 \\rangle"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Kemunculan Bebas di ∃v₁ (v₀ = v₁)",
+        "body": "Untai resminya $\\exists\\, v_1 = ( v_0 , v_1 )$, posisi $0$ sampai $7$. Bilangan Gödelnya $x = 2^{4375} \\cdot 3^{37} \\cdot 5^{13\\,123} \\cdot 7^{39\\,367} \\cdot 11^{13} \\cdot 13^{354\\,295} \\cdot 17^{37} \\cdot 19^{118\\,099}$. Posisi $1$ dan $6$ memuat $v_1$; keduanya dinaungi $\\mathrm{sub}(x, 0, 8) = \\ulcorner \\exists \\urcorner \\frown \\ulcorner v_1 \\urcorner \\frown w$ dengan $w = \\ulcorner {=}(v_0, v_1) \\urcorner$ dan $\\mathrm{Frm}(w)$, jadi terikat. Posisi $4$ memuat $v_0$, dan tak ada potongan berawalan $\\exists v_0$ atau $\\forall v_0$, jadi $\\mathrm{FreeOcc}(x, \\ulcorner v_0 \\urcorner, 4)$. Karena itu $\\lnot\\mathrm{Sent}(x)$.",
+        "formula": "\\mathrm{FreeOcc}(x, \\ulcorner v_0 \\urcorner, 4) \\land \\lnot\\mathrm{Sent}(x)"
+      },
+      {
+        "kind": "ex",
+        "title": "Contoh: Bebas dan Terikat dalam Satu Formula",
+        "body": "Untai $( {=}(v_0, v_0) \\land \\forall v_0\\, {=}(v_0, v_0) )$ memuat $v_0$ di posisi $3, 5, 9, 12, 14$. Potongan $\\mathrm{sub}(x, 8, 8)$ adalah $\\forall v_0\\, {=}(v_0, v_0)$ dan menutupi posisi $8$ sampai $15$, jadi kemunculan di $9, 12, 14$ terikat. Tak ada potongan berawalan $\\forall v_0$ atau $\\exists v_0$ yang menutupi posisi $3$ atau $5$, jadi keduanya bebas.",
+        "formula": "\\{\\, i : \\mathrm{FreeOcc}(x, \\ulcorner v_0 \\urcorner, i) \\,\\} = \\{3, 5\\}"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Jawaban Soal Frm",
+        "body": "Definisikan $\\mathrm{FSeq}(y, x)$ sebagai konjungsi dari $\\mathrm{len}(y) \\ge 1$, $(y)_{\\mathrm{len}(y) - 1} = x$, dan $(\\forall i < \\mathrm{len}(y))$ dari disjungsi berikut:\n$\\mathrm{Atom}((y)_i)$;\n$(\\exists j < i)\\,\\big((y)_i = \\ulcorner \\lnot \\urcorner \\frown (y)_j\\big)$;\n$(\\exists j < i)\\,(\\exists l < i)\\,\\big((y)_i = \\ulcorner ( \\urcorner \\frown (y)_j \\frown \\ulcorner \\land \\urcorner \\frown (y)_l \\frown \\ulcorner ) \\urcorner\\big)$, dan dua klausa serupa untuk $\\lor$ dan $\\to$;\n$(\\exists j < i)\\,(\\exists m < y)\\,\\big((y)_i = \\ulcorner \\forall \\urcorner \\frown \\ulcorner v_m \\urcorner \\frown (y)_j \\lor (y)_i = \\ulcorner \\exists \\urcorner \\frown \\ulcorner v_m \\urcorner \\frown (y)_j\\big)$.\nSemua fungsi di dalamnya rekursif primitif dan semua kuantornya terbatas, jadi $\\mathrm{FSeq}$ rekursif primitif. Akhirnya $\\mathrm{Frm}(x) \\iff (\\exists y \\le p_{k-1}^{k(x+1)})\\, \\mathrm{FSeq}(y, x)$ dengan $k = \\mathrm{len}(x)$, dan batas itu benar menurut catatan di atas."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Jawaban Soal FreeOcc",
+        "body": "Definisikan dulu fungsi potongan untai: $h(x, k, 0) = \\Lambda$ dan $h(x, k, m+1) = \\mathrm{append}(h(x, k, m), (x)_{k+m})$, lalu $\\mathrm{sub}(x, k, l) = h(x, k, l)$; fungsi ini rekursif primitif. Definisikan\n$\\mathrm{Bound}(x, z, i) \\iff (\\exists k \\le i)\\,(\\exists l \\le \\mathrm{len}(x))\\,(\\exists w < x)\\,\\big(i < k + l \\le \\mathrm{len}(x) \\land \\mathrm{Frm}(w) \\land (\\mathrm{sub}(x, k, l) = \\ulcorner \\forall \\urcorner \\frown z \\frown w \\lor \\mathrm{sub}(x, k, l) = \\ulcorner \\exists \\urcorner \\frown z \\frown w)\\big)$.\nLalu $\\mathrm{FreeOcc}(x, z, i) \\iff \\mathrm{Frm}(x) \\land \\mathrm{Var}(z) \\land i < \\mathrm{len}(x) \\land (x)_i = (z)_0 \\land \\lnot\\mathrm{Bound}(x, z, i)$.\nKetepatannya: potongan $\\ulcorner \\forall \\urcorner \\frown z \\frown w$ dengan $\\mathrm{Frm}(w)$ adalah formula, jadi menurut petunjuk ia subformula $x$, dan posisi $i$ ada di cakupannya. Sebaliknya, setiap subformula $\\forall v_m\\, \\psi$ yang menaungi posisi $i$ muncul sebagai potongan seperti itu."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Bilangan Gödel (⊥ ∧ ⊥)",
+        "body": "Hitung bilangan Gödel $(\\bot \\land \\bot)$ dan tuliskan barisan pembentukannya.\nJawaban: kodenya $\\mathrm{c}_( = 39\\,366$, $\\mathrm{c}_\\bot = 6$, $\\mathrm{c}_\\land = 162$, $\\mathrm{c}_) = 118\\,098$. Jadi $\\ulcorner (\\bot \\land \\bot) \\urcorner = 2^{39\\,367} \\cdot 3^{7} \\cdot 5^{163} \\cdot 7^{7} \\cdot 11^{118\\,099}$. Barisan pembentukannya $\\bot, (\\bot \\land \\bot)$, dengan $j = l = 0$ di klausa konjungsi."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Kuantor yang Salah Nama",
+        "body": "Tentukan semua $i$ dengan $\\mathrm{FreeOcc}(x, \\ulcorner v_0 \\urcorner, i)$ untuk $x = \\ulcorner \\forall v_1\\,(v_0 = v_0) \\urcorner$. Apakah $\\mathrm{Sent}(x)$?\nJawaban: untainya $\\forall\\, v_1 = ( v_0 , v_0 )$, dan $v_0$ ada di posisi $4$ dan $6$. Potongan satu-satunya yang berawalan kuantor adalah seluruh untai, berawalan $\\forall v_1$, bukan $\\forall v_0$. Jadi $i \\in \\{4, 6\\}$, dan $\\mathrm{Sent}(x)$ tidak berlaku."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 5: Term Bukan Formula",
+        "body": "Apakah $\\mathrm{Frm}(\\ulcorner v_0 \\urcorner)$? Apakah $\\mathrm{Sent}(\\ulcorner \\bot \\urcorner)$?\nJawaban: $\\ulcorner v_0 \\urcorner = 2^{13}$ adalah sandi term, bukan formula; tak ada kasus $\\mathrm{Atom}$ yang cocok, jadi tak ada barisan pembentukan yang berakhir di sana, dan $\\lnot\\mathrm{Frm}(2^{13})$. Sebaliknya $\\mathrm{Sent}(128)$ berlaku: $\\bot$ formula tanpa variabel sama sekali."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Dari Mana Gagasan Ini (pengayaan)",
+        "tag": "novice",
+        "body": "Dalam makalah ketaklengkapannya tahun 1931, Kurt Gödel menyusun daftar panjang fungsi dan relasi pada bilangan, masing-masing didefinisikan dari yang sebelumnya dengan cara yang kini kita sebut rekursif primitif: bilangan ini sandi variabel, sandi formula, variabel ini terikat atau bebas di tempat tertentu, sampai bilangan ini sandi sebuah bukti. Ia menulis dalam bahasa Jerman, sehingga nama-namanya singkatan kata Jerman, seperti Form untuk formula. Bab Aritmetisasi Sintaks di Open Logic menempuh jalan yang sama dengan penyandian dan langkah yang sedikit berbeda."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Coding \\printtoken{P}{formula}}\n\nOnce we have defined the relation $\\fn{Term}(x)$ primitive\nrecursively, we can use it to define the corresponding relation for\n!!{formula}s, $\\fn{Frm}(x)$ primitive recursively.\n\n\\begin{prop}\nThe relation $\\fn{Atom}(x)$ which holds iff $x$ is the G\\\"odel number\nof an atomic !!{formula} is primitive recursive.\n\\end{prop}\n\n\\begin{proof}\nThe number $x$ is the G\\\"odel number of an atomic !!{formula} iff\none of the following holds:\n\\begin{enumerate}\n\\item There are $n$, $j < x$, and $z < x$ such that for each $i < n$,\n  $\\fn{Term}((z)_i)$ and $x = $\n\\[\n\\Gn{\\Obj P^n_j(} \\concat \\fn{flatten}(z) \\concat \\Gn{)}.\n\\]\n\\item There are $z_1, z_2 < x$ such that $\\fn{Term}(z_1)$,\n  $\\fn{Term}(z_2)$, and $x = $\n\\[\n\\Gn{{\\eq}(} \\concat z_1 \\concat \\Gn{,} \\concat z_2 \\concat{\\Gn{)}}.\n\\]\n  \\tagitem{prvFalse}{$x = \\Gn{\\lfalse}$.}{}\n  \\tagitem{prvTrue}{$x = \\Gn{\\ltrue}$.}{}\n\\end{enumerate}\n\\end{proof}\n\n\\begin{prop}\n\\ollabel{prop:frm-primrec}\nThe relation $\\fn{Frm}(x)$ which holds iff $x$ is the G\\\"odel number\nof !!a{formula} is primitive recursive.\n\\end{prop}\n\n\\begin{proof}\nA sequence of symbols~$s$ is !!a{formula} iff there is a formation\nsequence~$s_0$, \\dots, $s_{k-1} = s$ of !!{formula}s which records\nhow~$s$ was formed from atomic !!{formula}s according to the\nformation rules.  The code for each $s_i$ (and indeed of the code of\nthe sequence $\\tuple{s_0, \\dots, s_{k-1}}$) is less than the code~$x$\nof~$s$.\n\\end{proof}\n\n\\begin{prob}\nGive a detailed proof of \\olref[inc][art][frm]{prop:frm-primrec} along\nthe lines of the first proof of\n\\olref[inc][art][trm]{prop:term-primrec}.\n\\end{prob}\n\n\\begin{prop}\n\\ollabel{prop:freeocc-primrec}\nThe relation $\\fn{FreeOcc}(x, z, i)$, which holds iff the $i$-th\nsymbol of the formula with G\\\"odel number~$x$ is a free occurrence of\nthe variable with G\\\"odel number~$z$, is primitive recursive.\n\\end{prop}\n\n\\begin{proof}\nExercise.\n\\end{proof}\n\n\\begin{prob}\nProve \\olref[inc][art][frm]{prop:freeocc-primrec}.  You may make use\nof the fact that any substring of !!a{formula} which is !!a{formula}\nis a sub-!!{formula} of it.\n\\end{prob}\n\n\\begin{prop}\nThe property $\\fn{Sent}(x)$ which holds iff $x$~is the G\\\"odel\nnumber of !!a{sentence} is primitive recursive.\n\\end{prop}\n\n\\begin{proof}\nA !!{sentence} is !!a{formula} without free occurrences of\n!!{variable}s. So $\\fn{Sent}(x)$ holds iff\n\\begin{multline*}\n\\bforall{i<\\len{x}}{\\bforall{z<x}{}}\\\\\n(\\bexists{j<z}{z=\\Gn{\\Obj v_j}} \\lif \\lnot\\fn{FreeOcc}(x,z,i)).\n\\end{multline*}\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Atomic Formulas",
+        "text": "Using the primitive recursive relation Term, the section shows that being the code of an atomic formula is primitive recursive: the number must be the code of a predicate symbol applied to a flattened list of term codes, an identity between two term codes, or one of the constants for falsity or truth.",
+        "formula": "\\mathrm{Atom}(x)"
+      },
+      {
+        "heading": "Formulas via Formation Sequences",
+        "text": "A string is a formula exactly when some formation sequence records how it was built from atomic formulas by the formation rules; because the codes involved can be bounded in terms of the code of the formula, the relation Frm is primitive recursive. A detailed proof is left as a problem.",
+        "formula": "\\mathrm{Frm}(x)"
+      },
+      {
+        "heading": "Free Occurrences",
+        "text": "The relation saying that the symbol at a given place of a formula is a free occurrence of a given variable is also primitive recursive. The proof is an exercise, with the hint that any substring of a formula that is itself a formula is a subformula.",
+        "formula": "\\mathrm{FreeOcc}(x, z, i)"
+      },
+      {
+        "heading": "Sentences",
+        "text": "Since a sentence is a formula with no free occurrences of variables, being the code of a sentence is expressed with bounded quantifiers over places and over variable codes, and is therefore primitive recursive.",
+        "formula": "\\mathrm{Sent}(x)"
+      }
+    ]
+  }
+}

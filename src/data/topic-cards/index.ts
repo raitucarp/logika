@@ -3,6 +3,7 @@ import { FIRST_ORDER_TOPIC_CARDS } from "./first-order-topic-cards";
 import { MODEL_THEORY_TOPIC_CARDS } from "./model-theory-topic-cards";
 import { COMPUTABILITY_TOPIC_CARDS } from "./computability-topic-cards";
 import { TURING_MACHINE_TOPIC_CARDS } from "./turing-machine-topic-cards";
+import { INCOMPLETENESS_TOPIC_CARDS } from "./incompleteness-topic-cards";
 import type { TopicCards } from "./topic-card-types";
 import ekstensionalitas from "./ekstensionalitas.json";
 import himpunanBagian from "./himpunan-bagian.json";
@@ -93,6 +94,7 @@ const TOPIC_CARDS: Record<string, TopicCards> = {
   ...MODEL_THEORY_TOPIC_CARDS,
   ...COMPUTABILITY_TOPIC_CARDS,
   ...TURING_MACHINE_TOPIC_CARDS,
+  ...INCOMPLETENESS_TOPIC_CARDS,
 };
 
 export type { TopicCard, TopicCards } from "./topic-card-types";
