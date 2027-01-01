@@ -9,7 +9,7 @@ import pagesCopy from "@/data/copy/pages.json";
 import { formatPointCount, sectionPotential } from "@/lib/gamification/points";
 import { joinClassNames } from "@/lib/class-names";
 import { realmQuest as realmQuestStyles } from "./RealmQuestCard.styles";
-import { SiteImage } from "@/components/ui/SiteImage";
+import { TopicImage } from "@/components/preview/TopicImage";
 
 const copy = pagesCopy.peta.codex;
 
@@ -30,7 +30,7 @@ function QuestMedia({ section: { heroImage, questName }, fallbackImage }: Omit<R
   const pictureSource = heroImage || fallbackImage;
   return (
     <span className={realmQuestStyles.media()}>
-      <SiteImage
+      <TopicImage
         source={pictureSource}
         fallbackAlt={questName}
         loading={LAZY_LOADING}

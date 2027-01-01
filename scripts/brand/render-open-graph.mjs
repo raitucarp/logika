@@ -2,7 +2,7 @@
  * Renders Open Graph / social preview images (JPEG, 1200×630) from the site's
  * existing editorial illustrations into public/og/<key>.jpg:
  *   site  → its own illustration (og.siteSource), peta → world map,
- *   <part-slug> / <section-slug> → each live part's / section's heroImage.
+ *   <part-slug> / <section-slug> → each live part's / section's heroImage (a preview section's part hero).
  * Keys must match `ogImageFor()` in src/lib/seo/urls.ts.
  * Run with `node scripts/brand/render-open-graph.mjs` after adding a topic.
  */
@@ -22,14 +22,21 @@ const liveParts = parts.filter(isLive);
 
 const hasHeroImage = (livePart) => livePart.heroImage;
 const pairPartWithHeroImage = (livePart) => [livePart.slug, livePart.heroImage];
-const listPartSections = (part) => flatMap(part.chapters, "sections");
-const isLiveAndHeroImage = (section) => section.status === "live" && section.heroImage;
-const pairSectionWithHeroImage = (section) => [section.slug, section.heroImage];
+/**
+ * A preview section (`pendingImages`) has no picture of its own yet: its card shows its part's hero instead, so the
+ * script never reads a file that does not exist.
+ */
+const listSectionJobs = (part) => {
+  const pictureOf = (section) => (section.pendingImages ? part.heroImage : section.heroImage);
+  const isLiveAndPictured = (section) => section.status === "live" && pictureOf(section);
+  const pairSectionWithPicture = (section) => [section.slug, pictureOf(section)];
+  return flatMap(part.chapters, "sections").filter(isLiveAndPictured).map(pairSectionWithPicture);
+};
 const jobs = [
   [siteImage, siteSource],
   [mapImage, "/images/site/benua-nalar.webp"],
   ...liveParts.filter(hasHeroImage).map(pairPartWithHeroImage),
-  ...flatMap(liveParts, listPartSections).filter(isLiveAndHeroImage).map(pairSectionWithHeroImage),
+  ...flatMap(liveParts, listSectionJobs),
 ];
 
 const render = async ([key, source]) => {

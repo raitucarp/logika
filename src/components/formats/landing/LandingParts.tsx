@@ -23,7 +23,7 @@ import {
   Span,
   SubHeading,
 } from "@/components/ui/Blocks";
-import { SiteImage } from "@/components/ui/SiteImage";
+import { TopicImage } from "@/components/preview/TopicImage";
 
 type Landing = TopicContent["landing"];
 type Takeaway = Landing["takeaways"][number];
@@ -69,7 +69,7 @@ export const LandingHero = ({ landing: { eyebrow, headline, subheadline, heroIma
     </Box>
     <motion.div {...HERO_MOTION} className={CLASS_NAMES.heroMedia}>
       <Box className={CLASS_NAMES.heroFrame}>
-        <SiteImage source={heroImage} fallbackAlt={headline} className={CLASS_NAMES.heroImage} />
+        <TopicImage source={heroImage} fallbackAlt={headline} className={CLASS_NAMES.heroImage} />
       </Box>
     </motion.div>
   </Header>

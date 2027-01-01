@@ -8,7 +8,7 @@ import formatsUi from "@/data/copy/formats-ui.json";
 import { heading, surface } from "@/components/ui/recipes";
 import { fabel as fabelStyles } from "./FabelFormat.styles";
 import { Box } from "@/components/ui/Blocks";
-import { SiteImage } from "@/components/ui/SiteImage";
+import { TopicImage } from "@/components/preview/TopicImage";
 
 const ui = formatsUi.fabel;
 /** A page slides out to the left before the next slides in from the right. */
@@ -36,7 +36,7 @@ interface FabelPageProps {
 const PagePicture = ({ page: { image, title } }: Pick<FabelPageProps, "page">) => (
   <div className={CLASS_NAMES.pictureColumn}>
     <div className={fabelStyles.imageFrame()}>
-      <SiteImage source={image} fallbackAlt={title} className={fabelStyles.image()} />
+      <TopicImage source={image} fallbackAlt={title} className={fabelStyles.image()} />
     </div>
   </div>
 );

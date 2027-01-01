@@ -9,6 +9,8 @@ import { stageHueOf } from "@/data/stage-tints";
 import { RouteIcon } from "@/components/navigation/RouteIcon";
 import { ChapterColumn, SoonChapters } from "./FooterChapterColumns";
 import { footerTopicIndex as footerTopicIndexStyles } from "./FooterTopicIndex.styles";
+import { PreviewBadge } from "@/components/preview/PreviewMarks";
+import { isPartPreview } from "@/data/section-preview";
 import type {
   IndexHeadingProps,
   IsLiveInput,
@@ -60,6 +62,7 @@ function PartBand({ part, isFirstBand, sectionNumbers }: PartBandProps) {
   const chapterColumns = map(openChapters, renderChapterColumn);
   const bandClassName = footerTopicIndexStyles.part({ className: BAND_WASH });
   const washStyle = hueWashStyleOf(stageHueOf(slug));
+  const isPreview = isPartPreview(part);
   return (
     <section className={bandClassName} style={washStyle}>
       <PartBackdrop heroImage={heroImage} />
@@ -67,7 +70,7 @@ function PartBand({ part, isFirstBand, sectionNumbers }: PartBandProps) {
         <IndexHeading isFirstBand={isFirstBand} />
         <AppLink href={partUrl} className={footerTopicIndexStyles.partTitle()}>
           <RouteIcon href={partUrl} />
-          {title}
+          {title} <PreviewBadge isPreview={isPreview} />
         </AppLink>
         <div className={footerTopicIndexStyles.grid()}>
           {chapterColumns}

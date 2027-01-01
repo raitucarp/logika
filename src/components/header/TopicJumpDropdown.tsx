@@ -4,31 +4,28 @@ import { find, map } from "lodash-es";
 import React, { useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { PiCaretDownBold } from "react-icons/pi";
-import { match } from "ts-pattern";
 import { getAllSectionsForDropdown, getSectionUrl } from "@/data/catalog";
 import { BUTTON_TYPE } from "@/components/ui/attributes";
 import { AppLink } from "@/components/ui/primitives";
-import { pill } from "@/components/ui/recipes";
 import { useDismissOnOutside } from "@/components/ui/useDismissOnOutside";
-import { joinClassNames } from "@/lib/class-names";
 import navigationCopy from "@/data/copy/navigation.json";
 import { topicJump as topicJumpStyles } from "./TopicJumpDropdown.styles";
 import type { DropdownSection } from "@/data/catalog";
 import type {
   DropdownTriggerProps,
-  StatusBadgeProps,
   TopicJumpDropdownProps,
   TopicMenuProps,
   TopicRowProps,
 } from "./topic-jump-dropdown-types";
+import { StatusBadge } from "./topic-jump-status";
+import { isSectionPreview } from "@/data/section-preview";
 
-const { placeholder, heading, liveBadge, soonBadge } = navigationCopy.topicDropdown;
+const { placeholder, heading } = navigationCopy.topicDropdown;
 const MENU_HIDDEN = { opacity: 0, y: 8, scale: 0.98 };
 const MENU_SHOWN = { opacity: 1, y: 0, scale: 1 };
 const MENU_LEAVING = { opacity: 0, y: 6, scale: 0.98 };
 
 const CLASS_NAMES = {
-  liveBadge: joinClassNames(pill({ tone: "secondary", size: "xs" }), "shrink-0 bg-secondary/16"),
   topicTitle: "font-medium leading-snug",
   lockedRow: topicJumpStyles.row({ state: "locked" }),
   activeTopic: "min-w-0 max-w-[230px] truncate",
@@ -38,23 +35,18 @@ const MENU_ROLE = "menu";
 const MENU_ITEM_ROLE = "menuitem";
 const IS_LOCKED_ROW_DISABLED = true;
 
-const whenLive = () => <span className={CLASS_NAMES.liveBadge}>{liveBadge}</span>;
-const whenSoon = () => <span className={topicJumpStyles.soon()}>{soonBadge}</span>;
-
-const StatusBadge = ({ isLive }: StatusBadgeProps) =>
-  match(isLive).with(true, whenLive).with(false, whenSoon).exhaustive();
-
 /** One topic: a link when open, a greyed row when not yet. */
 function TopicRow({ item: { partTitle, chapterTitle, section }, currentSectionId, close }: TopicRowProps) {
   const isLive = section.status === "live";
   const isCurrent = section.id === currentSectionId;
+  const isPreview = isSectionPreview(section);
   const rowContent = (
     <>
       <div>
         <div className={CLASS_NAMES.topicTitle}>{section.title}</div>
         <div className={topicJumpStyles.meta()}>{`${partTitle} · ${chapterTitle}`}</div>
       </div>
-      <StatusBadge isLive={isLive} />
+      <StatusBadge isLive={isLive} isPreview={isPreview} />
     </>
   );
   if (!isLive) {

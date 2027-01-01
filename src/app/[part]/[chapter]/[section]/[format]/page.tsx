@@ -20,6 +20,7 @@ import { FormatBar } from "./format-bar";
 import type { FormatDefinition, SectionNode } from "@/data/catalog/types";
 import { ImageAltsProvider } from "@/components/ImageAlts";
 import { imageAltsOfFolders } from "@/lib/image-alts/image-alts";
+import { TopicPreviewMarks } from "@/components/preview/PreviewMarks";
 
 const MAIN_CLASS_NAME = "flex-1";
 /** Banners of the interactive formats live here, beside the topic's own pictures. */
@@ -66,6 +67,7 @@ export default async function FormatPage({ params }: FormatRouteProps) {
     <PageFrame currentSectionId={section.id} className={backdropClassName}>
       <JsonLinkedData data={jsonLinkedData} />
       <FormatBar part={part} section={section} format={format} />
+      <TopicPreviewMarks section={section} />
       <PageMain className={MAIN_CLASS_NAME}>
         <ImageAltsProvider alts={imageAlts}>
           <FormatRenderer slug={format.slug} topic={topic} chapterSlug={section.chapterSlug} />

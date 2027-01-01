@@ -6,6 +6,7 @@ import { partEmblem } from "@/components/skilltree/realm-look";
 import { BADGE_DEFINITIONS } from "@/lib/gamification/badges";
 import { CURRICULUM_NODES } from "@/lib/curriculum/graph";
 import type { CurriculumNode } from "@/lib/curriculum/graph-types";
+import { isTopicSlugPreview, topicSlugOfPicture } from "@/data/section-preview";
 
 /** Every picture the data names, so a renamed file cannot leave a page pointing at nothing. */
 const DATA_FOLDER = path.join("src", "data");
@@ -27,14 +28,17 @@ const readImagePaths = (filePath: string) => {
 
 /** An empty path counts as missing: `public/` itself always exists. */
 const isMissing = (publicPath: string) => publicPath === "" || !existsSync(path.join("public", publicPath));
+/** A preview topic's pictures are still being painted, so only they may be named before their file exists. */
+const isOfPreviewTopic = (publicPath: string) => isTopicSlugPreview(topicSlugOfPicture(publicPath) ?? "");
+const isMissingWithoutExcuse = (publicPath: string) => isMissing(publicPath) && !isOfPreviewTopic(publicPath);
 const readBadgeImage = ({ image }: (typeof BADGE_DEFINITIONS)[number]) => image;
 const readPartEmblem = ({ part }: CurriculumNode) => partEmblem(part);
 
 describe("image references", () => {
-  it("finds every picture the data names", () => {
+  it("finds every picture the data names, except those of a preview topic (pendingImages)", () => {
     const named = uniq(flatMap(listJsonFiles(DATA_FOLDER), readImagePaths));
     expect(named.length).toBeGreaterThan(0);
-    expect(named.filter(isMissing)).toEqual([]);
+    expect(named.filter(isMissingWithoutExcuse)).toEqual([]);
   });
 
   it("finds every badge picture", () => {

@@ -14,6 +14,7 @@ import { TopicCrumbs, TopicHero } from "./topic-page-parts";
 import type { SectionNode } from "@/data/catalog/types";
 import { ImageAltsProvider } from "@/components/ImageAlts";
 import { imageAltsOfFolders } from "@/lib/image-alts/image-alts";
+import { TopicPreviewMarks } from "@/components/preview/PreviewMarks";
 
 interface SectionRouteProps {
   readonly params: Promise<{ part: string; chapter: string; section: string }>;
@@ -56,6 +57,7 @@ export default async function SectionTableOfContentsPage({ params }: SectionRout
   return (
     <PageFrame currentSectionId={section.id}>
       <JsonLinkedData data={jsonLinkedData} />
+      <TopicPreviewMarks section={section} />
 
       <PageMain className={MAIN_CLASS_NAME}>
         <TopicCrumbs part={part} section={section} />

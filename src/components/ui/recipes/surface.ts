@@ -93,3 +93,6 @@ export const iconTile = cva("inline-flex shrink-0 items-center justify-center", 
   },
   defaultVariants: { tone: "primary", size: "md" },
 });
+
+/** The dimmed, softly blurred page behind a dialog or sheet. */
+export const dialogBackdrop = cva("fixed inset-0 z-50 bg-black/40 backdrop-blur-xs");

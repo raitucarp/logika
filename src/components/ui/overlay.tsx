@@ -9,14 +9,14 @@ import { cva } from "class-variance-authority";
 import { joinClassNames } from "@/lib/class-names";
 import { ICON_SIZES } from "./attributes";
 import navigationCopy from "@/data/copy/navigation.json";
-import { heading, text } from "@/components/ui/recipes";
+import { dialogBackdrop, heading, text } from "@/components/ui/recipes";
 
 /** The highlighted item gets an accent wash and a solid inset ring: a 5% grey wash alone was 1.1:1 against the menu. */
 const dropdownItem = cva(
   "relative flex cursor-pointer select-none items-center rounded-xl px-3 py-2 text-sm outline-none transition-colors focus:bg-primary/14 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary data-[disabled]:pointer-events-none data-[disabled]:opacity-45"
 );
 const sheet = {
-  overlay: cva("fixed inset-0 z-50 bg-black/40 backdrop-blur-xs"),
+  overlay: dialogBackdrop,
   panel: cva(
     "fixed inset-y-0 right-0 z-50 w-full max-w-sm overflow-y-auto border-l border-line bg-surface p-6 shadow-2xl focus:outline-none"
   ),

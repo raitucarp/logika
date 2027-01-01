@@ -11,7 +11,7 @@ import type { ImagerySteps } from "./useImageryTimer";
 import { guidedImagery as guidedImageryStyles } from "./GuidedImageryFormat.styles";
 import { constant } from "lodash-es";
 import { Box, Paragraph, PlainButton, SectionHeading, Span } from "@/components/ui/Blocks";
-import { SiteImage } from "@/components/ui/SiteImage";
+import { TopicImage } from "@/components/preview/TopicImage";
 
 const ui = formatsUi.guidedImagery;
 /** One step fades out before the next takes its place. */
@@ -59,7 +59,7 @@ export function StepScene({ step, stepCount, fallbackImage, secondsLeft, isRunni
   const timerLabel = timerLabelOf(isRunning, secondsLeft);
   return (
     <Box className={guidedImageryStyles.media()}>
-      <SiteImage source={sceneImage} fallbackAlt={title} className={CLASS_NAMES.image} />
+      <TopicImage source={sceneImage} fallbackAlt={title} className={CLASS_NAMES.image} />
       <Box className={guidedImageryStyles.overlay()}>
         <Box className={CLASS_NAMES.heading}>
           <Span className={guidedImageryStyles.stage()}>

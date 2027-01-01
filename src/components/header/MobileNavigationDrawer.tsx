@@ -12,6 +12,8 @@ import navigationCopy from "@/data/copy/navigation.json";
 import { mobileNavigation as otherMobileNavigation } from "./MobileNavigationDrawer.styles";
 import type { DropdownSection } from "@/data/catalog";
 import { heading } from "@/components/ui/recipes";
+import { PreviewBadge } from "@/components/preview/PreviewMarks";
+import { isSectionPreview } from "@/data/section-preview";
 
 interface RenderPrimaryLinkItemInput {
   href: string;
@@ -62,10 +64,11 @@ function DrawerPanel({ onClose }: DrawerPartProps) {
   const renderTopicLink = ({ section }: DropdownSection) => {
     const { id, title: sectionTitle } = section;
     const sectionUrl = getSectionUrl(section);
+    const isPreview = isSectionPreview(section);
     return (
       <AppLink key={id} href={sectionUrl} onClick={onClose} className={otherMobileNavigation.topicLink()}>
         <RouteIcon href={sectionUrl} size={TOPIC_ICON_SIZE} />
-        {sectionTitle}
+        {sectionTitle} <PreviewBadge isPreview={isPreview} />
       </AppLink>
     );
   };

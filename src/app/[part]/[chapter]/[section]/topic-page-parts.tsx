@@ -6,6 +6,7 @@ import type { ChapterNode, PartNode, SectionNode } from "@/data/catalog";
 import { sectionCrumbs } from "@/lib/seo/page-crumbs";
 import { sectionTableOfContents as otherSectionTableOfContents } from "./page.styles";
 import { imageAltOf } from "@/lib/image-alts/image-alts";
+import { TopicImage } from "@/components/preview/TopicImage";
 
 const CLASS_NAMES = {
   hero: surface({ ambient: true, radius: "hero", padding: "xl", className: otherSectionTableOfContents.hero() }),
@@ -36,7 +37,7 @@ function TopicPicture({ heroImage, title }: TopicPictureProps) {
   const heroAlt = imageAltOf(heroImage, title);
   return (
     <HeroColumn className={CLASS_NAMES.heroMedia}>
-      <img src={heroImage} alt={heroAlt} title={heroAlt} className={CLASS_NAMES.heroImage} />
+      <TopicImage source={heroImage} fallbackAlt={heroAlt} className={CLASS_NAMES.heroImage} />
     </HeroColumn>
   );
 }

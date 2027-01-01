@@ -12,7 +12,7 @@ import { poem as poemStyles } from "./PoemFormat.styles";
 import type { PoemStanza } from "@/data/schema/format-items";
 import { map } from "lodash-es";
 import { Article, Box } from "@/components/ui/Blocks";
-import { SiteImage } from "@/components/ui/SiteImage";
+import { TopicImage } from "@/components/preview/TopicImage";
 
 const { eyebrow: eyebrowText, noteHeading } = formatsUi.poem;
 const CLASS_NAMES = {
@@ -62,7 +62,7 @@ const PoemPicture = ({ image, title }: PoemPictureProps) => (
   <aside className={poemStyles.aside()}>
     <div className={CLASS_NAMES.pictureCard}>
       <div className={CLASS_NAMES.pictureFrame}>
-        <SiteImage source={image} fallbackAlt={title} className={CLASS_NAMES.picture} />
+        <TopicImage source={image} fallbackAlt={title} className={CLASS_NAMES.picture} />
         <div className={poemStyles.vignette()} />
       </div>
     </div>

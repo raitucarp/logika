@@ -9,7 +9,7 @@ import { callout, coverImage, flexBox, heading, pill, surface, text } from "@/co
 import { landingSection as landingSectionStyles } from "./LandingSectionCard.styles";
 import { padStart } from "lodash-es";
 import { Box, Paragraph, Section } from "@/components/ui/Blocks";
-import { SiteImage } from "@/components/ui/SiteImage";
+import { TopicImage } from "@/components/preview/TopicImage";
 
 const { analogyLabel } = formatsUi.landing;
 const CLASS_NAMES = {
@@ -78,7 +78,7 @@ function SectionFigure({ image, title, imageCaption, isReversed }: SectionFigure
   return (
     <div className={landingSectionStyles.figureColumn({ reversed: isReversed })}>
       <figure className={landingSectionStyles.figure()}>
-        <SiteImage source={image} fallbackAlt={title} className={CLASS_NAMES.image} />
+        <TopicImage source={image} fallbackAlt={title} className={CLASS_NAMES.image} />
         <ImageCaption caption={imageCaption} />
       </figure>
     </div>

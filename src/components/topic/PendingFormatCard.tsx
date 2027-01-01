@@ -8,7 +8,7 @@ import pagesCopy from "@/data/copy/pages.json";
 import { FORMAT_ICONS, getFormatCardImage } from "./format-card-meta";
 import { topicTableOfContentsGrid as gridStyles } from "../TopicTableOfContentsGrid.styles";
 import { padStart } from "lodash-es";
-import { SiteImage } from "@/components/ui/SiteImage";
+import { TopicImage } from "@/components/preview/TopicImage";
 
 const { pendingBadge, pendingNote } = pagesCopy.topic;
 const INDEX_DIGITS = 2;
@@ -39,7 +39,7 @@ function PendingCardMedia({ section, format }: PendingFormatCardProps) {
   const fallbackAlt = `${format.title} — ${section.title}`;
   return (
     <div className={gridStyles.media()}>
-      <SiteImage source={cardImage} fallbackAlt={fallbackAlt} className={CLASS_NAMES.image} />
+      <TopicImage source={cardImage} fallbackAlt={fallbackAlt} className={CLASS_NAMES.image} />
       <div className={gridStyles.scrim()} />
       <div className={gridStyles.indexBadge()}>
         <FormatIcon className={CLASS_NAMES.formatIcon} />

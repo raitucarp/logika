@@ -3,6 +3,7 @@ import { getSectionUrl, OPENLOGIC_PARTS, type PartNode } from "@/data/catalog";
 import pagesCopy from "@/data/copy/pages.json";
 import { foldText } from "@/lib/fold-text";
 import { sectionPotential } from "@/lib/gamification/points";
+import { isSectionPreview } from "@/data/section-preview";
 
 const copy = pagesCopy.home.topics;
 const { gateWord, ordinals, headingSoon, headingLive, wholePart, chapterWord, allChapters } = copy;
@@ -33,6 +34,8 @@ export interface TopicCardData {
   summary: string;
   tag: string;
   points: number;
+  /** Published with its pictures still being painted: the card says "Pratinjau". */
+  isPreview: boolean;
   /** Lower-cased, accent-free text the search matches against. */
   haystack: string;
 }
@@ -109,6 +112,7 @@ const topicCardOf =
     const term = formalTitle ?? plainTerm;
     const sectionNumber = findIndex(chapter.sections, { id }) + 1;
     const searchableText = join([title, term, originalTitle, summary, questName, chapter.title], " ");
+    const isPreview = isSectionPreview(section);
     return {
       id,
       scope: chapter.slug,
@@ -119,6 +123,7 @@ const topicCardOf =
       summary,
       tag: `${partPrefix} ${sectionNumber} · ${questName}`,
       points: sectionPotential(section),
+      isPreview,
       haystack: foldText(searchableText),
     };
   };

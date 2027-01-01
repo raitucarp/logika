@@ -5,6 +5,8 @@ type DropdownItem = ReturnType<typeof getAllSectionsForDropdown>[number];
 
 export interface StatusBadgeProps {
   readonly isLive: boolean;
+  /** Published with its pictures still being painted. */
+  readonly isPreview: boolean;
 }
 
 export interface TopicRowProps {

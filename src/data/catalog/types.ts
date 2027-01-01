@@ -53,6 +53,12 @@ export interface SectionNode {
   questName: string;
   /** Formats this topic does not offer yet: shown as "segera hadir", given no page, and left out of every count. */
   pendingFormats?: FormatSlug[];
+  /**
+   * Set while the topic's pictures are still being painted: its text is published in full as a "Pratinjau", and every
+   * picture slot shows its part's hero instead of asking for a file that does not exist yet. A test removes the flag's
+   * excuse once every picture the topic names is in place.
+   */
+  pendingImages?: true;
 }
 
 export interface ChapterNode {

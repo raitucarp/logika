@@ -4,6 +4,8 @@ import { getSectionUrl, type SectionNode } from "@/data/catalog";
 import { AppLink } from "@/components/ui/primitives";
 import navigationCopy from "@/data/copy/navigation.json";
 import { footerTopicIndex as footerTopicIndexStyles } from "./FooterTopicIndex.styles";
+import { PreviewBadge } from "@/components/preview/PreviewMarks";
+import { isSectionPreview } from "@/data/section-preview";
 import type { ChapterColumnProps, IsLiveInput, NumberedChapter, SoonChaptersProps } from "./footer-topic-index-types";
 
 const { soonCountSuffix, soonHeading, chapterPrefix, sectionCountSuffix } = navigationCopy.footer;
@@ -40,13 +42,19 @@ interface SectionItemProps {
   readonly sectionNumber: number;
 }
 
-/** One open topic, numbered as on the home page; its list's `.footer-topic-list` rule styles all three parts. */
+/**
+ * One open topic, numbered as on the home page; its list's `.footer-topic-list` rule styles all three parts. The
+ * "Pratinjau" mark sits inside the link, out of reach of the rule for the number's span.
+ */
 function SectionItem({ section, sectionNumber }: SectionItemProps) {
   const sectionUrl = getSectionUrl(section);
+  const isPreview = isSectionPreview(section);
   return (
     <li>
       <span>{sectionNumber}</span>
-      <AppLink href={sectionUrl}>{section.title}</AppLink>
+      <AppLink href={sectionUrl}>
+        {section.title} <PreviewBadge isPreview={isPreview} />
+      </AppLink>
     </li>
   );
 }

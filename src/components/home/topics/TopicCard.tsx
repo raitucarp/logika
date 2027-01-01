@@ -10,7 +10,8 @@ import { topicCard as topicCardStyles } from "./TopicExplorer.styles";
 import { formatPointCount } from "@/lib/gamification/points";
 import type { TopicCardData } from "./topicData";
 import type { TopicLayout } from "./useTopicLayout";
-import { SiteImage } from "@/components/ui/SiteImage";
+import { TopicImage } from "@/components/preview/TopicImage";
+import { PreviewBadge } from "@/components/preview/PreviewMarks";
 
 const { topicCardCta: topicCardAction, pointsPrefix, pointsUnit } = pagesCopy.home;
 const cardClassNameOf = (compact: boolean) =>
@@ -53,15 +54,16 @@ type CardPartProps = Required<TopicCardProps>;
 
 const TopicMedia = ({ card: { image, title, tag }, layout, isCompact: compact }: CardPartProps) => (
   <div className={topicCardStyles.media({ layout, compact })}>
-    <SiteImage source={image} fallbackAlt={title} loading={LAZY_LOADING} className={COVER_CLASS_NAME} />
+    <TopicImage source={image} fallbackAlt={title} loading={LAZY_LOADING} className={COVER_CLASS_NAME} />
     <div className={imageScrim()} />
     <span className={joinClassNames(TAG_PILL_CLASS_NAME, topicCardStyles.tag({ compact }))}>{tag}</span>
   </div>
 );
 
-const TopicWords = ({ card: { title, term, summary, tag }, layout, isCompact: compact }: CardPartProps) => (
+const TopicWords = ({ card: { title, term, summary, tag, isPreview }, layout, isCompact: compact }: CardPartProps) => (
   <div>
     <CompactTag tag={tag} compact={compact} />
+    <PreviewBadge isPreview={isPreview} />
     <h3 className={topicCardStyles.title({ layout, compact })}>{title}</h3>
     <TextbookTerm term={term} compact={compact} />
     <p className={topicCardStyles.summary({ layout, compact })}>{summary}</p>

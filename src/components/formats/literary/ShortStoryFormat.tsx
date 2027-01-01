@@ -12,10 +12,13 @@ import { StoryMappingSection } from "./StoryMappingSection";
 import { shortStory as shortStoryStyles } from "./ShortStoryFormat.styles";
 import { join, split, filter, map } from "lodash-es";
 import { Article, Box } from "@/components/ui/Blocks";
-import { SiteImage } from "@/components/ui/SiteImage";
+import { TopicImage } from "@/components/preview/TopicImage";
+import { previewStandInOf } from "@/data/section-preview";
 
 const ui = formatsUi.shortStory;
 const WORDS_PER_MINUTE = 185;
+/** A preview topic's backdrop is not painted yet: the page keeps its plain paper colour. */
+const PAPER_BACKDROP = {};
 const CLASS_NAMES = {
   root: "relative",
   story: container({ width: "3xl", pad: "top" }),
@@ -41,7 +44,7 @@ function Intermezzo({ intermezzo }: IntermezzoProps) {
   return (
     <figure className={CLASS_NAMES.intermezzo}>
       <div className={CLASS_NAMES.intermezzoFrame}>
-        <SiteImage source={image} fallbackAlt={caption} className={CLASS_NAMES.intermezzoImage} />
+        <TopicImage source={image} fallbackAlt={caption} className={CLASS_NAMES.intermezzoImage} />
       </div>
       <blockquote className={shortStoryStyles.quote()}>“{quote}”</blockquote>
       <figcaption className={shortStoryStyles.caption()}>{caption}</figcaption>
@@ -102,7 +105,8 @@ export function ShortStoryFormat({ topic }: ShortStoryFormatProps) {
   const { paragraphs, backgroundImage, mappings } = shortStory;
   const scrollPercent = useScrollPercent();
   const totalMinutes = readingMinutesOf(paragraphs);
-  const backdropStyle = { backgroundImage: `url('${backgroundImage}')` };
+  const isBackdropPainted = previewStandInOf(backgroundImage) === undefined;
+  const backdropStyle = isBackdropPainted ? { backgroundImage: `url('${backgroundImage}')` } : PAPER_BACKDROP;
 
   return (
     <Box className={CLASS_NAMES.root}>

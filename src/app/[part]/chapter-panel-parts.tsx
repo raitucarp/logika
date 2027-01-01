@@ -9,6 +9,8 @@ import type { SectionNode } from "@/data/catalog/types";
 import pagesCopy from "@/data/copy/pages.json";
 import { chapterPotential, formatPointCount } from "@/lib/gamification/points";
 import { partHub as partHubStyles } from "./page.styles";
+import { PreviewBadge } from "@/components/preview/PreviewMarks";
+import { isChapterPreview } from "@/data/section-preview";
 
 const { sectionPointsPrefix, sectionPointsUnit, chapterPrefix, liveLabel, soonLabel } = pagesCopy.part;
 const CLASS_NAMES = {
@@ -79,10 +81,11 @@ function ChapterTitle({ chapter }: ChapterTitleProps) {
 /** The chapter's number and title beside its status and points. */
 function ChapterHead({ chapter, chapterNumber }: Omit<ChapterPanelProps, "fallbackImage">) {
   const chapterLabel = `${chapterPrefix} ${chapterNumber}`;
+  const isPreview = isChapterPreview(chapter);
   return (
     <div className={partHubStyles.chapterHead()}>
       <div>
-        <span className={partHubStyles.chapterLabel()}>{chapterLabel}</span>
+        <span className={partHubStyles.chapterLabel()}>{chapterLabel}</span> <PreviewBadge isPreview={isPreview} />
         <ChapterTitle chapter={chapter} />
       </div>
       <ChapterStatus chapter={chapter} />
