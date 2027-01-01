@@ -24,8 +24,16 @@ import { GAGASAN_TEORI_BUKTI_TABLO_TOPIC } from "./gagasan-teori-bukti-tablo";
 import { KETERTURUNAN_DAN_KONSISTENSI_TABLO_TOPIC } from "./keterturunan-dan-konsistensi-tablo";
 import { KETERTURUNAN_DAN_PERAKIT_TABLO_TOPIC } from "./keterturunan-dan-perakit-tablo";
 import { KESEHATAN_TABLO_TOPIC } from "./kesehatan-tablo";
+import { ATURAN_DAN_DERIVASI_AKSIOMATIK_TOPIC } from "./aturan-dan-derivasi-aksiomatik";
+import { AKSIOMA_PERAKIT_AKSIOMATIK_TOPIC } from "./aksioma-perakit-aksiomatik";
+import { CONTOH_DERIVASI_AKSIOMATIK_TOPIC } from "./contoh-derivasi-aksiomatik";
+import { GAGASAN_TEORI_BUKTI_AKSIOMATIK_TOPIC } from "./gagasan-teori-bukti-aksiomatik";
+import { TEOREMA_DEDUKSI_AKSIOMATIK_TOPIC } from "./teorema-deduksi-aksiomatik";
+import { KETERTURUNAN_DAN_KONSISTENSI_AKSIOMATIK_TOPIC } from "./keterturunan-dan-konsistensi-aksiomatik";
+import { KETERTURUNAN_DAN_PERAKIT_AKSIOMATIK_TOPIC } from "./keterturunan-dan-perakit-aksiomatik";
+import { KESEHATAN_AKSIOMATIK_TOPIC } from "./kesehatan-aksiomatik";
 
-/** Sections of the proof-system chapters: sequent calculus, natural deduction and tableaux. */
+/** Sections of the proof-system chapters: sequent calculus, natural deduction, tableaux and axiomatic derivations. */
 export const PROOF_SYSTEM_TOPICS: Record<string, TopicContent> = {
   "aturan-dan-derivasi-sekuen": ATURAN_DAN_DERIVASI_SEKUEN_TOPIC,
   "aturan-perakit-sekuen": ATURAN_PERAKIT_SEKUEN_TOPIC,
@@ -52,4 +60,12 @@ export const PROOF_SYSTEM_TOPICS: Record<string, TopicContent> = {
   "keterturunan-dan-konsistensi-tablo": KETERTURUNAN_DAN_KONSISTENSI_TABLO_TOPIC,
   "keterturunan-dan-perakit-tablo": KETERTURUNAN_DAN_PERAKIT_TABLO_TOPIC,
   "kesehatan-tablo": KESEHATAN_TABLO_TOPIC,
+  "aturan-dan-derivasi-aksiomatik": ATURAN_DAN_DERIVASI_AKSIOMATIK_TOPIC,
+  "aksioma-perakit-aksiomatik": AKSIOMA_PERAKIT_AKSIOMATIK_TOPIC,
+  "contoh-derivasi-aksiomatik": CONTOH_DERIVASI_AKSIOMATIK_TOPIC,
+  "gagasan-teori-bukti-aksiomatik": GAGASAN_TEORI_BUKTI_AKSIOMATIK_TOPIC,
+  "teorema-deduksi-aksiomatik": TEOREMA_DEDUKSI_AKSIOMATIK_TOPIC,
+  "keterturunan-dan-konsistensi-aksiomatik": KETERTURUNAN_DAN_KONSISTENSI_AKSIOMATIK_TOPIC,
+  "keterturunan-dan-perakit-aksiomatik": KETERTURUNAN_DAN_PERAKIT_AKSIOMATIK_TOPIC,
+  "kesehatan-aksiomatik": KESEHATAN_AKSIOMATIK_TOPIC,
 };

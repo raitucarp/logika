@@ -35,6 +35,22 @@ import gagasanTeoriBuktiTablo from "./gagasan-teori-bukti-tablo.json";
 import keterturunanDanKonsistensiTablo from "./keterturunan-dan-konsistensi-tablo.json";
 import keterturunanDanPerakitTablo from "./keterturunan-dan-perakit-tablo.json";
 import kesehatanTablo from "./kesehatan-tablo.json";
+import aturanDanDerivasiAksiomatik from "./aturan-dan-derivasi-aksiomatik.json";
+import aksiomaPerakitAksiomatik from "./aksioma-perakit-aksiomatik.json";
+import contohDerivasiAksiomatik from "./contoh-derivasi-aksiomatik.json";
+import gagasanTeoriBuktiAksiomatik from "./gagasan-teori-bukti-aksiomatik.json";
+import teoremaDeduksiAksiomatik from "./teorema-deduksi-aksiomatik.json";
+import keterturunanDanKonsistensiAksiomatik from "./keterturunan-dan-konsistensi-aksiomatik.json";
+import keterturunanDanPerakitAksiomatik from "./keterturunan-dan-perakit-aksiomatik.json";
+import kesehatanAksiomatik from "./kesehatan-aksiomatik.json";
+import menujuKelengkapan from "./menuju-kelengkapan.json";
+import rangkaBuktiKelengkapan from "./rangka-bukti-kelengkapan.json";
+import himpunanKonsistenLengkap from "./himpunan-konsisten-lengkap.json";
+import lemaLindenbaum from "./lema-lindenbaum.json";
+import membangunModelProposisi from "./membangun-model-proposisi.json";
+import teoremaKelengkapanProposisi from "./teorema-kelengkapan-proposisi.json";
+import teoremaKekompakanProposisi from "./teorema-kekompakan-proposisi.json";
+import buktiLangsungKekompakanProposisi from "./bukti-langsung-kekompakan-proposisi.json";
 
 /** Contents-page wording for the Logika Proposisional sections. */
 export const PROPOSITION_TOPIC_CARDS: Record<string, TopicCards> = {
@@ -74,4 +90,20 @@ export const PROPOSITION_TOPIC_CARDS: Record<string, TopicCards> = {
   "keterturunan-dan-konsistensi-tablo": keterturunanDanKonsistensiTablo,
   "keterturunan-dan-perakit-tablo": keterturunanDanPerakitTablo,
   "kesehatan-tablo": kesehatanTablo,
+  "aturan-dan-derivasi-aksiomatik": aturanDanDerivasiAksiomatik,
+  "aksioma-perakit-aksiomatik": aksiomaPerakitAksiomatik,
+  "contoh-derivasi-aksiomatik": contohDerivasiAksiomatik,
+  "gagasan-teori-bukti-aksiomatik": gagasanTeoriBuktiAksiomatik,
+  "teorema-deduksi-aksiomatik": teoremaDeduksiAksiomatik,
+  "keterturunan-dan-konsistensi-aksiomatik": keterturunanDanKonsistensiAksiomatik,
+  "keterturunan-dan-perakit-aksiomatik": keterturunanDanPerakitAksiomatik,
+  "kesehatan-aksiomatik": kesehatanAksiomatik,
+  "menuju-kelengkapan": menujuKelengkapan,
+  "rangka-bukti-kelengkapan": rangkaBuktiKelengkapan,
+  "himpunan-konsisten-lengkap": himpunanKonsistenLengkap,
+  "lema-lindenbaum": lemaLindenbaum,
+  "membangun-model-proposisi": membangunModelProposisi,
+  "teorema-kelengkapan-proposisi": teoremaKelengkapanProposisi,
+  "teorema-kekompakan-proposisi": teoremaKekompakanProposisi,
+  "bukti-langsung-kekompakan-proposisi": buktiLangsungKekompakanProposisi,
 };

@@ -1,0 +1,1481 @@
+{
+  "sectionId": "prop-axd-prv",
+  "slug": "keterturunan-dan-konsistensi-aksiomatik",
+  "partSlug": "logika-proposisional",
+  "chapterSlug": "derivasi-aksiomatik",
+  "title": "Lampu Lawan di Menara Pasaran",
+  "originalTitle": "Derivability and Consistency",
+  "texPath": "content/first-order-logic/axiomatic-deduction/provability-consistency.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/axiomatic-deduction/provability-consistency.tex",
+  "concepts": [
+    {
+      "id": "kka-pengantar",
+      "kind": "Penjelasan",
+      "label": "Sifat-Sifat Relasi Keterturunan",
+      "summary": "Topik ini menetapkan beberapa sifat relasi keterturunan $\\vdash$ dalam sistem aksiomatik. Sifat-sifat itu menarik pada dirinya sendiri, dan masing-masing nanti berperan dalam bukti teorema kelengkapan.",
+      "connectionNote": "Wak Saman menyebutnya aturan menjaga buku lampu: cara mengetahui apakah sebuah kabar memang terturunkan, dan cara mengetahui apakah buku itu sudah retak."
+    },
+    {
+      "id": "kka-ingat-derivasi",
+      "kind": "Definisi",
+      "label": "Derivasi dan Keterturunan",
+      "formula": "\\Gamma \\vdash \\varphi \\iff \\text{ada derivasi } \\varphi_1, \\dots, \\varphi_n = \\varphi \\text{ dari } \\Gamma",
+      "summary": "Derivasi dari $\\Gamma$ adalah barisan berhingga formula; setiap baris adalah anggota $\\Gamma$, sebuah aksioma, atau hasil modus ponens dari dua baris sebelumnya. $\\Gamma \\vdash \\varphi$ berarti ada derivasi dari $\\Gamma$ yang berakhir di $\\varphi$.",
+      "connectionNote": "Setiap baris di buku lampu Menara Pasaran harus punya alasan: kabar dari bagan, pola baku yang terpahat di pelat kuningan, atau tuas modus ponens."
+    },
+    {
+      "id": "kka-ingat-konsisten",
+      "kind": "Definisi",
+      "label": "Konsisten dan Tak Konsisten",
+      "formula": "\\Gamma \\text{ konsisten} \\iff \\Gamma \\nvdash \\bot",
+      "summary": "Himpunan $\\Gamma$ konsisten bila $\\bot$ tidak terturunkan darinya, dan tak konsisten bila $\\Gamma \\vdash \\bot$. Himpunan yang tak konsisten menurunkan setiap formula.",
+      "connectionNote": "Kalau $\\bot$ sampai tertulis di buku lampu, pelat aksioma 12 membuat setiap lampu di menara ikut menyala. Orang Pasaran menyebutnya menara terang buta."
+    },
+    {
+      "id": "kka-aksioma-negasi",
+      "kind": "Definisi",
+      "label": "Tiga Aksioma yang Dipakai",
+      "formula": "(10)\\; \\lnot\\varphi \\to (\\varphi \\to \\psi) \\qquad (13)\\; (\\varphi \\to \\bot) \\to \\lnot\\varphi \\qquad (14)\\; \\lnot\\lnot\\varphi \\to \\varphi",
+      "summary": "Dari empat belas skema aksioma, bukti-bukti topik ini memakai tiga: aksioma 10 (dari $\\lnot\\varphi$, $\\varphi$ membawa ke apa saja), aksioma 13 ($\\varphi \\to \\bot$ memberi $\\lnot\\varphi$), dan aksioma 14 (eliminasi negasi ganda).",
+      "connectionNote": "Tiga pelat kuningan yang paling sering diraba Aini malam itu, sampai pinggirnya mengilap."
+    },
+    {
+      "id": "kka-alat",
+      "kind": "Penjelasan",
+      "label": "Alat dari Topik Sebelumnya",
+      "formula": "\\varphi \\in \\Gamma \\Rightarrow \\Gamma \\vdash \\varphi; \\quad \\Gamma \\subseteq \\Delta,\\; \\Gamma \\vdash \\varphi \\Rightarrow \\Delta \\vdash \\varphi; \\quad \\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\iff \\Gamma \\vdash \\varphi \\to \\psi",
+      "summary": "Refleksivitas, monotonisitas, dan transitivitas dari topik Gagasan Teori Bukti, modus ponens bertingkat ($\\Gamma \\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi \\to \\psi$ memberi $\\Gamma \\vdash \\psi$), dan Teorema Deduksi. Ditambah satu hal kecil: setiap aksioma terturunkan dari $\\Gamma$ mana pun.",
+      "connectionNote": "Kak Rizal menyebutnya kotak perkakas Penurun: tak ada yang baru, tetapi malam ini semuanya dipakai."
+    },
+    {
+      "id": "kka-prop-runtuh",
+      "kind": "Proposisi",
+      "label": "Proposisi 1: Kesimpulan yang Meruntuhkan",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\text{ dan }\\; \\Gamma \\cup \\{\\varphi\\} \\text{ tak konsisten} \\;\\Longrightarrow\\; \\Gamma \\text{ tak konsisten}",
+      "summary": "Bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten. Buktinya: setiap anggota $\\Gamma \\cup \\{\\varphi\\}$ terturunkan dari $\\Gamma$, jadi lewat transitivitas $\\Gamma \\vdash \\bot$.",
+      "connectionNote": "Menambahkan kabar yang sudah terturunkan lalu menara terang buta? Berarti yang retak adalah buku lamanya, bukan kabar barunya."
+    },
+    {
+      "id": "kka-prop-tukar",
+      "kind": "Proposisi",
+      "label": "Proposisi 2: Uji dengan Lawannya",
+      "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten}",
+      "summary": "$\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Arah pertama memakai monotonisitas, refleksivitas, aksioma 10, dan dua modus ponens. Arah kedua memakai Teorema Deduksi, aksioma 13, dan aksioma 14.",
+      "connectionNote": "Lampu lawan: untuk menguji kabar $\\varphi$, Aini menyalakan lampu $\\lnot\\varphi$ di menara. Bila menara terang buta, kabar itu terturunkan."
+    },
+    {
+      "id": "kka-latihan-cermin",
+      "kind": "Latihan",
+      "label": "Latihan: Versi Cermin",
+      "formula": "\\Gamma \\vdash \\lnot\\varphi \\iff \\Gamma \\cup \\{\\varphi\\} \\text{ tak konsisten}",
+      "summary": "Soal dari naskah: buktikan bahwa $\\Gamma \\vdash \\lnot\\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten. Arah ke kanan memakai aksioma 10; arah ke kiri cukup Teorema Deduksi dan aksioma 13, tanpa aksioma 14.",
+      "connectionNote": "Untuk membuktikan “jaring tidak diangkat”, nyalakan lampu “jaring diangkat”, lalu lihat apakah menara runtuh."
+    },
+    {
+      "id": "kka-prop-tersurat",
+      "kind": "Proposisi",
+      "label": "Proposisi 3: Lawan yang Sudah Tertulis",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\text{ dan }\\; \\lnot\\varphi \\in \\Gamma \\;\\Longrightarrow\\; \\Gamma \\text{ tak konsisten}",
+      "summary": "Bila $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$, maka $\\Gamma$ tak konsisten. Aksioma 10 memberi $\\Gamma \\vdash \\lnot\\varphi \\to (\\varphi \\to \\bot)$, dan dua modus ponens menghasilkan $\\Gamma \\vdash \\bot$.",
+      "connectionNote": "Kabar “jaring Pahawang tidak diangkat” ternyata tertulis di buku yang sama yang menurunkan “jaring Pahawang diangkat”."
+    },
+    {
+      "id": "kka-prop-kepung",
+      "kind": "Proposisi",
+      "label": "Proposisi 4: Dikepung dari Dua Arah",
+      "formula": "\\Gamma \\cup \\{\\varphi\\},\\; \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ keduanya tak konsisten} \\;\\Longrightarrow\\; \\Gamma \\text{ tak konsisten}",
+      "summary": "Bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ keduanya tak konsisten, maka $\\Gamma$ tak konsisten. Naskah menjadikannya latihan; jawabannya: Proposisi 2 memberi $\\Gamma \\vdash \\varphi$, lalu Proposisi 1 meruntuhkan $\\Gamma$.",
+      "connectionNote": "Malam badai: angin barat datang atau tidak, keduanya membuat menara terang buta. Jadi buku laporannya sendiri yang retak."
+    },
+    {
+      "id": "kka-ex-sembilan",
+      "kind": "Contoh",
+      "label": "Sembilan Baris Menuju ⊥",
+      "formula": "\\{p_0,\\; p_0 \\to p_1,\\; p_1 \\to p_2,\\; \\lnot p_2\\} \\vdash \\bot",
+      "summary": "Contoh pelengkap di luar naskah. Dari tiga kabar dan lampu lawan $\\lnot p_2$, derivasi sembilan baris berakhir di $\\bot$. Maka, menurut Proposisi 2, $\\{p_0, p_0 \\to p_1, p_1 \\to p_2\\} \\vdash p_2$.",
+      "connectionNote": "Laut teduh, teri naik ke lampu Bagan Pahawang, jaring diangkat sebelum subuh: kabar terakhir lolos uji lampu lawan."
+    },
+    {
+      "id": "kka-ex-kembali",
+      "kind": "Contoh",
+      "label": "Dari ⊥ Kembali ke Kabar",
+      "formula": "\\Gamma \\vdash \\lnot p_2 \\to \\bot, \\quad \\Gamma \\vdash \\lnot\\lnot p_2, \\quad \\Gamma \\vdash p_2",
+      "summary": "Contoh pelengkap di luar naskah. Teorema Deduksi memindahkan $\\lnot p_2$ ke depan panah, aksioma 13 mengubah $\\lnot p_2 \\to \\bot$ menjadi $\\lnot\\lnot p_2$, dan aksioma 14 membuang negasi ganda.",
+      "connectionNote": "Kak Rizal memutar tuas Penurun tiga kali, dan lampu $p_2$ menyala sendirian, tanpa lampu lawan."
+    },
+    {
+      "id": "kka-ex-retak",
+      "kind": "Contoh",
+      "label": "Buku yang Sudah Retak",
+      "formula": "\\{p_0,\\; p_0 \\to p_1,\\; p_1 \\to p_2,\\; \\lnot p_2\\} \\vdash p_2, \\qquad \\lnot p_2 \\in \\Gamma",
+      "summary": "Contoh pelengkap di luar naskah. Himpunan ini menurunkan $p_2$ padahal memuat $\\lnot p_2$, jadi menurut Proposisi 3 ia tak konsisten. Menambahkan $p_1$ yang sudah terturunkan juga tak menolong: menurut Proposisi 1, retaknya sudah ada sebelumnya.",
+      "connectionNote": "Lampu Bagan Pahawang berkedip rusak dan mengirim “jaring tidak diangkat”. Kabar itulah yang meretakkan buku."
+    },
+    {
+      "id": "kka-ex-badai",
+      "kind": "Contoh",
+      "label": "Angin Barat atau Bukan",
+      "formula": "\\Gamma = \\{p_3 \\to p_4,\\; \\lnot p_3 \\to p_4,\\; \\lnot p_4\\}",
+      "summary": "Contoh pelengkap di luar naskah. $\\Gamma \\cup \\{p_3\\}$ dan $\\Gamma \\cup \\{\\lnot p_3\\}$ sama-sama menurunkan $\\bot$ lewat $p_4$ dan aksioma 10. Menurut Proposisi 4, $\\Gamma$ sendiri tak konsisten, tanpa perlu tahu apakah angin barat datang.",
+      "connectionNote": "Aturan pelabuhan: ada angin barat atau tidak, bagan ditarik ke teluk dalam. Laporan “bagan tidak ditarik” tak bisa hidup bersama aturan itu."
+    },
+    {
+      "id": "kka-catatan-tersurat",
+      "kind": "Penjelasan",
+      "label": "Proposisi 3 dari Proposisi 2",
+      "formula": "\\lnot\\varphi \\in \\Gamma \\Rightarrow \\Gamma \\cup \\{\\lnot\\varphi\\} = \\Gamma",
+      "summary": "Catatan di luar naskah. Bila $\\lnot\\varphi$ sudah di $\\Gamma$, menambahkannya tidak mengubah apa pun. Jadi arah pertama Proposisi 2 langsung memberi Proposisi 3. Naskah memilih bukti langsung yang lebih pendek.",
+      "connectionNote": "Lampu lawan yang sudah menyala sejak awal tak perlu dinyalakan lagi."
+    },
+    {
+      "id": "kka-catatan-dne",
+      "kind": "Penjelasan",
+      "label": "Di Mana Aksioma 14 Bekerja",
+      "formula": "\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot \\;\\Rightarrow\\; \\Gamma \\vdash \\lnot\\lnot\\varphi \\;\\overset{(14)}{\\Rightarrow}\\; \\Gamma \\vdash \\varphi",
+      "summary": "Pengayaan di luar naskah. Tanpa aksioma 14, arah kedua Proposisi 2 hanya sampai di $\\Gamma \\vdash \\lnot\\lnot\\varphi$. Versi cerminnya, untuk $\\lnot\\varphi$, tidak memerlukan aksioma 14 sama sekali.",
+      "connectionNote": "Pelat ke-14 adalah pelat terakhir yang diputar Kak Rizal: yang membuang dua lapis “tidak”."
+    },
+    {
+      "id": "kka-catatan-semantik",
+      "kind": "Penjelasan",
+      "label": "Bayangan Semantiknya",
+      "formula": "\\Gamma \\vDash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak terpenuhkan}",
+      "summary": "Tautan ke Bab 7. Proposisi 2 punya kembaran semantik di topik Gagasan Semantik. Yang satu tentang derivasi, yang lain tentang valuasi. Teorema kesehatan dan kelengkapan nanti menjembatani keduanya.",
+      "connectionNote": "Buku lampu bekerja dengan baris dan alasan; laut bekerja dengan benar dan salah. Bab-bab berikutnya membuktikan keduanya selalu sepakat."
+    },
+    {
+      "id": "kka-kelengkapan",
+      "kind": "Penjelasan",
+      "label": "Bekal untuk Teorema Kelengkapan",
+      "summary": "Sekilas ke depan. Di bab Kelengkapan, Proposisi 3 dipakai untuk menunjukkan bahwa himpunan lengkap dan konsisten memuat semua yang diturunkannya, Proposisi 4 dipakai dalam Lema Lindenbaum, dan Proposisi 2 dipakai untuk menurunkan $\\Gamma \\vdash \\varphi$ dari $\\Gamma \\vDash \\varphi$.",
+      "connectionNote": "Kak Rizal bilang, Penurun baru separuh jadi. Separuh lainnya adalah bukti bahwa ia tak pernah melewatkan kabar yang benar."
+    },
+    {
+      "id": "kka-hingga",
+      "kind": "Penjelasan",
+      "label": "Derivasi Selalu Berhingga",
+      "formula": "\\Gamma \\vdash \\bot \\Rightarrow \\Gamma_0 \\vdash \\bot \\text{ untuk suatu } \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga}",
+      "summary": "Himpunan $\\Gamma$ boleh tak hingga, tetapi setiap derivasi hanya memakai berhingga banyak anggotanya. Karena itu menyambung dua derivasi, seperti dalam bukti Proposisi 1, selalu menghasilkan barisan berhingga lagi.",
+      "connectionNote": "Buku lampu boleh menampung kabar dari bagan sebanyak apa pun, tetapi setiap pembuktian hanya membuka beberapa halaman."
+    },
+    {
+      "id": "kka-pasaran",
+      "kind": "Penjelasan",
+      "label": "Menara Pasaran dan Buku Lampunya",
+      "summary": "Contoh berjalan topik ini. Di Pulau Pasaran, Teluk Lampung, beberapa tahun dari sekarang, bagan-bagan apung mengirim kabar lewat cahaya ke sebuah menara gerbang. Setiap kabar adalah formula, setiap baris buku lampu punya alasan, dan menara terang buta menandai himpunan yang tak konsisten.",
+      "connectionNote": "Aini, Wak Saman, dan Kak Rizal menguji kabar malam demi malam, dari laut teduh sampai malam badai."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Proposisional · Bab 12 · Topik 06",
+    "headline": "Uji Sebuah Kabar dengan Menyalakan Lawannya",
+    "subheadline": "Di Pulau Pasaran, pulau kecil penjemur teri di Teluk Lampung, bagan-bagan apung mengirim kabar lewat cahaya ke sebuah menara gerbang. Setiap kabar dicatat dalam buku lampu, dan setiap baris harus punya alasan: kabar dari bagan, salah satu dari empat belas aksioma, atau modus ponens. Di sini kamu belajar menukar dua pertanyaan. Apakah kabar φ terturunkan? Sama saja dengan bertanya: bila lawannya, ¬φ, ikut dicatat, apakah buku itu runtuh menjadi tak konsisten? Kamu juga belajar mengenali buku yang sudah retak sejak awal, bahkan sebelum kamu tahu di mana retaknya.",
+    "heroImage": "/images/keterturunan-dan-konsistensi-aksiomatik/hero.webp",
+    "takeaways": [
+      {
+        "title": "Kesimpulan yang meruntuhkan",
+        "detail": "Bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ sendiri sudah tak konsisten. Kabar yang sudah terturunkan tak bisa menjadi biang keladi."
+      },
+      {
+        "title": "Terturunkan = lawannya meruntuhkan",
+        "detail": "$\\Gamma \\vdash \\varphi$ tepat ketika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Arah pertama memakai aksioma 10; arah kedua memakai Teorema Deduksi, aksioma 13, dan aksioma 14."
+      },
+      {
+        "title": "Versi cermin untuk “tidak”",
+        "detail": "$\\Gamma \\vdash \\lnot\\varphi$ tepat ketika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten. Arah ke kiri tidak memerlukan aksioma 14."
+      },
+      {
+        "title": "Lawan yang sudah tertulis",
+        "detail": "Bila $\\Gamma \\vdash \\varphi$ padahal $\\lnot\\varphi \\in \\Gamma$, dua modus ponens dengan aksioma 10 menurunkan $\\bot$. Himpunan itu tak konsisten."
+      },
+      {
+        "title": "Dikepung dari dua arah",
+        "detail": "Bila menambahkan $\\varphi$ maupun $\\lnot\\varphi$ sama-sama meruntuhkan $\\Gamma$, maka $\\Gamma$ sudah runtuh. Kita tak perlu tahu mana yang benar."
+      },
+      {
+        "title": "Bekal teorema kelengkapan",
+        "detail": "Naskah menegaskan: sifat-sifat ini menarik pada dirinya sendiri, dan masing-masing berperan dalam bukti teorema kelengkapan di bab berikutnya."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Kalau Saksinya Bilang Sebaliknya",
+      "body": "Seorang guru matematika pernah memberi murid-muridnya cara memeriksa jawaban yang aneh. “Kalau kalian yakin jawabannya benar, coba andaikan jawabannya salah. Lalu lanjutkan berhitung dengan pengandaian itu. Kalau kalian sampai pada sesuatu yang mustahil, misalnya satu sama dengan nol, berarti pengandaian tadi tak bisa dipertahankan.”\nBanyak orang memakai cara ini tanpa menyebut namanya. Penjaga gudang yang curiga stoknya hilang mengandaikan tidak ada yang hilang, lalu menemukan catatan masuk dan keluar yang tak bisa dicocokkan. Wasit yang ragu sebuah gol sah mengandaikan pemainnya tidak offside, lalu melihat tayangan ulang yang membantahnya.\nTetapi cara itu menyimpan pertanyaan yang lebih halus. Bila mengandaikan kebalikannya membawa kita ke kemustahilan, apakah jawaban semula benar-benar bisa diturunkan? Dan bila kemustahilan itu muncul, siapa yang salah: pengandaian kita, atau catatan kita sejak awal? Topik ini menjawab pertanyaan-pertanyaan itu dengan tepat, di dalam sistem derivasi aksiomatik, baris demi baris."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca ulang tugasnya: menurunkan p₂ ↔ meruntuhkan lampu lawan ¬p₂",
+      "initialTex": "\\{p_0,\\; p_0 \\to p_1,\\; p_1 \\to p_2\\} \\vdash p_2 \\qquad (\\text{tugas: derivasi yang berakhir di } p_2)",
+      "swappedTex": "\\{p_0,\\; p_0 \\to p_1,\\; p_1 \\to p_2,\\; \\lnot p_2\\} \\vdash \\bot \\qquad (\\text{tugas: derivasi yang berakhir di } \\bot)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Pulau Pasaran",
+        "title": "Pulau Kecil di Teluk Betung",
+        "analogy": "Pulau Pasaran hanya selemparan batu dari daratan Bandar Lampung. Sebuah jembatan pendek menghubungkannya dengan Kota Karang, dan hampir seluruh pulau dipenuhi rumah dan para-para bambu tempat teri dijemur. Pagi-pagi, Mak Ros merebus teri dalam kuali besar berisi air garam, lalu Aini, anaknya yang duduk di kelas sepuluh, menebarkannya tipis-tipis di atas para-para. Malam hari teluk berubah. Bagan-bagan apung menyalakan lampunya untuk memanggil teri, dan beberapa tahun terakhir, setiap bagan juga mengirim kabar lewat kedip cahaya ke Menara Pasaran, menara gerbang dari bambu dan kayu kapal bekas di ujung jembatan. Di sana Wak Saman, bekas juragan bagan, menjaga buku lampu: catatan semua kabar dan semua yang bisa disimpulkan darinya.",
+        "explanation": "Bab ini, Derivasi Aksiomatik, membangun sistem bukti paling sederhana: derivasi adalah barisan formula, dan setiap baris harus berupa premis, aksioma, atau hasil modus ponens. Topik-topik sebelumnya sudah menyiapkan empat belas skema aksioma, beberapa contoh derivasi, gagasan teori bukti seperti keterturunan dan konsistensi, dan Teorema Deduksi.\nTopik ini, kata naskah, menetapkan sejumlah sifat relasi keterturunan. Sifat-sifat itu menarik pada dirinya sendiri, tetapi masing-masing juga akan berperan dalam bukti teorema kelengkapan.\nAda empat proposisi. Yang pertama: kesimpulan yang sudah terturunkan tidak bisa meruntuhkan himpunan yang tadinya utuh. Yang kedua, intinya: $\\Gamma \\vdash \\varphi$ tepat ketika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Yang ketiga: himpunan yang menurunkan $\\varphi$ sambil memuat $\\lnot\\varphi$ pasti tak konsisten. Yang keempat: himpunan yang runtuh baik ditambah $\\varphi$ maupun ditambah $\\lnot\\varphi$ sudah runtuh sejak awal. Di sepanjang jalan ada dua latihan dari naskah: versi cermin dari proposisi kedua, dan bukti proposisi keempat.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot",
+        "formulaCaption": "Inti topik ini: pertanyaan tentang keterturunan bisa ditukar dengan pertanyaan tentang konsistensi.",
+        "image": "/images/keterturunan-dan-konsistensi-aksiomatik/hero.webp",
+        "imageCaption": "Senja di Teluk Lampung: para-para teri di Pulau Pasaran, jembatan pendek ke daratan, dan Menara Pasaran yang lampu-lampunya mulai menyala satu per satu menjawab kedip bagan-bagan di laut."
+      },
+      {
+        "id": "sec-recall-deriv",
+        "badge": "Mengingat · Derivasi dan Keterturunan",
+        "title": "Setiap Baris Punya Alasan",
+        "analogy": "Buku lampu Menara Pasaran bukan buku biasa. Ia berupa rak panjang berisi lampu-lampu kecil, satu lampu untuk satu baris. Setiap kali sebuah baris ditambahkan, Wak Saman menunjuk alasannya. “Ini kabar dari Bagan Pahawang.” “Ini pola baku nomor tujuh dari pelat kuningan.” “Ini dari tuas: baris tiga dan baris lima.” Baris yang tidak bisa ditunjuk alasannya tidak boleh menyala. “Laut ini luas,” katanya kepada Aini, “tapi buku lampu tidak boleh menebak.”",
+        "explanation": "Ingat definisinya. Bila $\\Gamma$ himpunan formula, sebuah derivasi dari $\\Gamma$ adalah barisan berhingga $\\varphi_1, \\dots, \\varphi_n$ sehingga untuk setiap $i \\le n$ berlaku salah satu: $\\varphi_i \\in \\Gamma$; atau $\\varphi_i$ sebuah aksioma; atau $\\varphi_i$ diperoleh dengan modus ponens dari dua baris sebelumnya, yaitu ada $j, k < i$ dengan $\\varphi_j$ berbentuk $\\psi \\to \\varphi_i$ dan $\\varphi_k$ berupa $\\psi$.\nFormula $\\varphi$ terturunkan dari $\\Gamma$, ditulis $\\Gamma \\vdash \\varphi$, bila ada derivasi dari $\\Gamma$ yang berakhir di $\\varphi$. Bila $\\Gamma$ kosong, kita menulis $\\vdash \\varphi$ dan menyebut $\\varphi$ teorema.\nSatu akibat kecil yang akan sering dipakai: setiap aksioma terturunkan dari $\\Gamma$ mana pun. Sebab barisan yang hanya berisi aksioma itu sendiri sudah sebuah derivasi dari $\\Gamma$. Dalam buku lampu, pelat kuningan boleh dipakai kapan saja, apa pun kabar yang masuk malam itu.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\exists\\, \\varphi_1, \\dots, \\varphi_n = \\varphi:\\; \\text{setiap } \\varphi_i \\in \\Gamma, \\text{ aksioma, atau MP dari } \\varphi_j, \\varphi_k \\;(j, k < i)",
+        "formulaCaption": "Tiga alasan yang sah untuk setiap baris derivasi aksiomatik."
+      },
+      {
+        "id": "sec-recall-axioms",
+        "badge": "Mengingat · Aksioma yang Dipakai",
+        "title": "Tiga Pelat yang Paling Sering Diraba",
+        "analogy": "Di dinding menara tergantung empat belas pelat kuningan. Setiap pelat memuat satu pola baku, dipahat timbul oleh pandai logam dari Kota Karang sehingga bisa diraba dalam gelap. Aini memperhatikan bahwa tiga pelat jauh lebih mengilap pinggirnya daripada yang lain: pelat kesepuluh, ketiga belas, dan keempat belas. “Pelat-pelat itu untuk urusan ‘tidak’,” kata Wak Saman. “Setiap kali ada kabar yang saling membantah, tangan orang pasti ke sana.”",
+        "explanation": "Dari empat belas skema aksioma untuk penghubung proposisional, bukti-bukti di topik ini memakai tiga. Kita memberi nomor sesuai urutan dalam daftar aksioma naskah.\nAksioma 10: $\\lnot\\varphi \\to (\\varphi \\to \\psi)$. Bila $\\lnot\\varphi$ dan $\\varphi$ sama-sama sudah di tangan, dua modus ponens menghasilkan $\\psi$ apa saja. Di topik ini kita selalu mengambil $\\psi$ berupa $\\bot$, jadi bentuk yang dipakai adalah $\\lnot\\varphi \\to (\\varphi \\to \\bot)$.\nAksioma 13: $(\\varphi \\to \\bot) \\to \\lnot\\varphi$. Bila $\\varphi$ membawa ke $\\bot$, maka $\\lnot\\varphi$.\nAksioma 14: $\\lnot\\lnot\\varphi \\to \\varphi$, eliminasi negasi ganda.\nSatu lagi yang berguna sebagai latar: aksioma 12, $\\bot \\to \\varphi$. Aksioma inilah yang membuat himpunan tak konsisten menurunkan segala hal, seperti yang kita ingat di bagian berikutnya.\nIngat juga bahwa ini skema. Huruf $\\varphi$ dan $\\psi$ boleh diganti formula apa pun, asal penggantiannya seragam di seluruh skema.",
+        "formula": "\\begin{array}{rl} (10) & \\lnot\\varphi \\to (\\varphi \\to \\psi) \\\\ (12) & \\bot \\to \\varphi \\\\ (13) & (\\varphi \\to \\bot) \\to \\lnot\\varphi \\\\ (14) & \\lnot\\lnot\\varphi \\to \\varphi \\end{array}",
+        "formulaCaption": "Empat skema aksioma negasi dan falsum yang muncul di topik ini; tiga di antaranya dipakai langsung dalam bukti."
+      },
+      {
+        "id": "sec-recall-consistency",
+        "badge": "Mengingat · Konsistensi",
+        "title": "Menara Terang Buta",
+        "analogy": "Wak Saman pernah melihatnya sekali, tahun pertama menara dipasang. Sebuah bagan mengirim kabar keliru, Penurun menurunkan $\\bot$, dan dalam beberapa detik semua lampu di menara menyala. Semua kabar dan semua lawannya. “Lautnya jadi terang seperti siang,” kenangnya, “tapi tak ada yang bisa membaca apa-apa. Lampu ‘ada teri’ menyala, lampu ‘tak ada teri’ juga menyala. Para nelayan menyebutnya terang buta.” Sejak malam itu, aturan pertama di menara adalah menjaga agar $\\bot$ tak pernah sampai menyala.",
+        "explanation": "Himpunan $\\Gamma$ disebut konsisten jika dan hanya jika $\\Gamma \\nvdash \\bot$, dan tak konsisten bila sebaliknya, yaitu bila $\\Gamma \\vdash \\bot$.\nTopik Gagasan Teori Bukti juga memuat proposisi, yang buktinya dijadikan latihan di sana, yang menjelaskan mengapa ketidakkonsistenan begitu merusak: $\\Gamma$ tak konsisten jika dan hanya jika $\\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$. Arah dari kanan ke kiri mudah, karena $\\bot$ juga sebuah formula. Untuk arah dari kiri ke kanan, sambungkan derivasi $\\bot$ dari $\\Gamma$ dengan aksioma 12, $\\bot \\to \\varphi$, lalu modus ponens.\nJadi himpunan yang tak konsisten tidak sekadar memuat satu kekeliruan. Ia menurunkan segala hal, termasuk setiap formula beserta negasinya. Himpunan seperti itu tak lagi membedakan apa pun, persis seperti menara yang terang buta. Itulah mengapa sifat-sifat di topik ini berguna: mereka memberi cara memeriksa konsistensi lewat keterturunan, dan memeriksa keterturunan lewat konsistensi.\nDalam gambaran Semenanjung Proposisi, kota gerbang yang lampunya menyala dan padam menurut benar dan salah, himpunan yang konsisten adalah kota yang lampunya masih bisa dibaca.",
+        "formula": "\\Gamma \\text{ tak konsisten} \\iff \\Gamma \\vdash \\bot \\iff \\Gamma \\vdash \\varphi \\text{ untuk setiap } \\varphi",
+        "formulaCaption": "Begitu ⊥ terturunkan, aksioma 12 menurunkan semua formula."
+      },
+      {
+        "id": "sec-tools",
+        "badge": "Mengingat · Kotak Perkakas",
+        "title": "Lima Alat dari Topik-Topik Sebelumnya",
+        "analogy": "Kak Rizal, mahasiswa teknik yang merancang Penurun, menyebutnya kotak perkakas. Ia menggambar lima alat di papan tulis kecil di lantai dua menara. Alat pertama untuk kabar yang sudah tercatat. Alat kedua untuk kabar tambahan yang tidak merusak pekerjaan lama. Alat ketiga untuk menyambung dua buku lampu. Alat keempat untuk tuas modus ponens yang dipakai di tingkat “terturunkan”. Alat kelima, yang paling ia banggakan, untuk memindahkan sebuah kabar ke depan panah. “Malam ini kita tidak membuat alat baru,” katanya. “Kita memakai semuanya.”",
+        "explanation": "Bukti-bukti di topik ini tidak menulis derivasi panjang baris demi baris. Mereka bernalar bahwa derivasi semacam itu ada, dengan alat-alat berikut.\nRefleksivitas: bila $\\varphi \\in \\Gamma$, maka $\\Gamma \\vdash \\varphi$. Satu baris $\\varphi$ sudah sebuah derivasi.\nMonotonisitas: bila $\\Gamma \\subseteq \\Delta$ dan $\\Gamma \\vdash \\varphi$, maka $\\Delta \\vdash \\varphi$. Derivasi dari $\\Gamma$ juga derivasi dari $\\Delta$.\nTransitivitas: bila $\\Gamma \\vdash \\varphi$ dan $\\{\\varphi\\} \\cup \\Delta \\vdash \\psi$, maka $\\Gamma \\cup \\Delta \\vdash \\psi$. Naskah mencatat akibatnya: bila $\\varphi_1, \\dots, \\varphi_n \\vdash \\psi$ dan $\\Gamma \\vdash \\varphi_i$ untuk setiap $i$, maka $\\Gamma \\vdash \\psi$.\nModus ponens bertingkat, dari topik Teorema Deduksi: bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi \\to \\psi$, maka $\\Gamma \\vdash \\psi$.\nTeorema Deduksi: $\\Gamma \\cup \\{\\varphi\\} \\vdash \\psi$ jika dan hanya jika $\\Gamma \\vdash \\varphi \\to \\psi$.\nDitambah akibat kecil dari bagian sebelumnya: setiap aksioma terturunkan dari $\\Gamma$ mana pun.",
+        "formula": "\\begin{array}{ll} \\text{refleksivitas} & \\varphi \\in \\Gamma \\Rightarrow \\Gamma \\vdash \\varphi \\\\ \\text{monotonisitas} & \\Gamma \\subseteq \\Delta,\\; \\Gamma \\vdash \\varphi \\Rightarrow \\Delta \\vdash \\varphi \\\\ \\text{transitivitas} & \\Gamma \\vdash \\varphi,\\; \\{\\varphi\\} \\cup \\Delta \\vdash \\psi \\Rightarrow \\Gamma \\cup \\Delta \\vdash \\psi \\\\ \\text{MP bertingkat} & \\Gamma \\vdash \\varphi,\\; \\Gamma \\vdash \\varphi \\to \\psi \\Rightarrow \\Gamma \\vdash \\psi \\\\ \\text{Teorema Deduksi} & \\Gamma \\cup \\{\\varphi\\} \\vdash \\psi \\iff \\Gamma \\vdash \\varphi \\to \\psi \\end{array}",
+        "formulaCaption": "Lima alat yang dipakai berulang-ulang dalam bukti-bukti topik ini."
+      },
+      {
+        "id": "sec-prop1",
+        "badge": "Proposisi 1 · Kesimpulan yang Meruntuhkan",
+        "title": "Yang Retak Bukan Kabar Baru",
+        "analogy": "Malam pertama Aini bertugas, buku lampu sudah memuat kabar-kabar dari tiga bagan, dan Penurun sudah menurunkan bahwa teri naik ke lampu Bagan Pahawang. Aini ingin rapi. Ia menambahkan kesimpulan itu sebagai baris kabar tersendiri, supaya mudah dibaca. Penurun selalu menelusuri ke depan dari baris yang baru dicatat, dan kali ini penelusurannya tidak berhenti. Seketika menara terang buta. Aini panik dan hendak mencabut baris barunya. Wak Saman menahan tangannya. “Jangan salahkan kabar itu, Nak. Ia sudah terturunkan dari buku ini. Kalau menambahkannya membuat menara runtuh, berarti buku ini sudah runtuh sebelum kau datang.”",
+        "explanation": "Proposisi 1. Bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten.\nBukti dari naskah. Bila $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma \\cup \\{\\varphi\\} \\vdash \\bot$. Menurut refleksivitas, $\\Gamma \\vdash \\psi$ untuk setiap $\\psi \\in \\Gamma$. Karena menurut hipotesis juga $\\Gamma \\vdash \\varphi$, kita punya $\\Gamma \\vdash \\psi$ untuk setiap $\\psi \\in \\Gamma \\cup \\{\\varphi\\}$. Menurut transitivitas, $\\Gamma \\vdash \\bot$, artinya $\\Gamma$ tak konsisten.\nLangkah terakhir memakai akibat transitivitas yang dicatat naskah: bila setiap premis yang dipakai sebuah derivasi terturunkan dari $\\Gamma$, maka kesimpulan derivasi itu juga terturunkan dari $\\Gamma$. Derivasi $\\bot$ dari $\\Gamma \\cup \\{\\varphi\\}$ hanya memakai premis dari $\\Gamma \\cup \\{\\varphi\\}$, dan semua premis itu terturunkan dari $\\Gamma$.\nPesannya: menambahkan sesuatu yang sudah terturunkan tidak bisa menciptakan kerusakan baru. Bila kerusakan muncul, ia sudah ada di $\\Gamma$.",
+        "formula": "\\Gamma \\vdash \\varphi, \\quad \\Gamma \\cup \\{\\varphi\\} \\vdash \\bot \\quad \\Longrightarrow \\quad \\Gamma \\vdash \\bot",
+        "formulaCaption": "Kesimpulan yang sudah terturunkan tidak bisa menjadi biang ketidakkonsistenan."
+      },
+      {
+        "id": "sec-prop1-chain",
+        "badge": "Penjelasan · Menyambung Dua Derivasi",
+        "title": "Buku Lampu Disambung Ujung ke Pangkal",
+        "analogy": "Kak Rizal memperlihatkan isi bukti itu di rak lampu. Ia menyusun dua deret lampu bersebelahan. Deret pertama adalah derivasi teri naik dari kabar-kabar lama. Deret kedua adalah derivasi $\\bot$ yang tadi membuat menara runtuh, yang memakai baris “teri naik” sebagai kabar. “Sekarang geser deret kedua ke belakang deret pertama,” katanya. “Baris ‘teri naik’ di deret kedua tak perlu lagi disebut kabar. Alasannya sudah ada di depan: ia baris terakhir deret pertama.”",
+        "explanation": "Penjelasan tambahan, untuk melihat isi bukti Proposisi 1 dengan mata telanjang. Isinya mengikuti bukti transitivitas di topik Gagasan Teori Bukti.\nMisalkan $\\varphi_1, \\dots, \\varphi_k = \\varphi$ derivasi $\\varphi$ dari $\\Gamma$, dan $\\psi_1, \\dots, \\psi_l = \\bot$ derivasi $\\bot$ dari $\\Gamma \\cup \\{\\varphi\\}$. Tuliskan keduanya berurutan:\n$\\varphi_1, \\dots, \\varphi_k, \\psi_1, \\dots, \\psi_l$.\nIni derivasi dari $\\Gamma$. Baris-baris $\\varphi_i$ sudah sah sebagai derivasi dari $\\Gamma$. Baris $\\psi_j$ yang tadinya sah karena anggota $\\Gamma$, karena aksioma, atau karena modus ponens tetap sah dengan alasan yang sama, sebab baris-baris yang dirujuknya masih ada di atasnya. Satu-satunya alasan yang hilang adalah “$\\psi_j = \\varphi$, premis tambahan”. Baris seperti itu kini dibenarkan dengan cara yang sama seperti $\\varphi_k$ dibenarkan, sebab ia formula yang sama.\nDalam bahasa transitivitas: ambil $\\Delta = \\Gamma$. Dari $\\Gamma \\vdash \\varphi$ dan $\\{\\varphi\\} \\cup \\Gamma \\vdash \\bot$ kita peroleh $\\Gamma \\cup \\Gamma \\vdash \\bot$, dan $\\Gamma \\cup \\Gamma$ adalah $\\Gamma$ sendiri.",
+        "formula": "\\underbrace{\\varphi_1, \\dots, \\varphi_k = \\varphi}_{\\text{dari } \\Gamma}, \\; \\underbrace{\\psi_1, \\dots, \\psi_l = \\bot}_{\\text{dari } \\Gamma \\cup \\{\\varphi\\}} \\quad \\text{adalah derivasi } \\bot \\text{ dari } \\Gamma",
+        "formulaCaption": "Menyambung derivasi kesimpulan dengan derivasi yang memakainya sebagai premis."
+      },
+      {
+        "id": "sec-prop1-example",
+        "badge": "Contoh Pelengkap · Kabar yang Rapi, Buku yang Retak",
+        "title": "Mencatat Ulang “Teri Naik”",
+        "analogy": "Mereka membuka kembali kabar-kabar malam itu. Bagan Tegal mengabarkan laut teduh. Pelabuhan punya dua aturan tetap: kalau laut teduh, teri naik ke lampu Bagan Pahawang; kalau teri naik ke lampu Bagan Pahawang, jaringnya diangkat sebelum subuh. Lalu ada satu kabar dari Bagan Pahawang sendiri: jaring tidak diangkat. Wak Saman mengerutkan dahi. “Lampu Pahawang sudah dua malam berkedip aneh. Mungkin kabar itu salah baca.”",
+        "explanation": "Contoh di luar naskah. Tulis $p_0$ untuk “laut teduh malam ini”, $p_1$ untuk “teri naik ke lampu Bagan Pahawang”, dan $p_2$ untuk “jaring Bagan Pahawang diangkat sebelum subuh”. Kabar-kabar malam itu:\n$\\Gamma = \\{p_0,\\; p_0 \\to p_1,\\; p_1 \\to p_2,\\; \\lnot p_2\\}$.\nPertama, $\\Gamma \\vdash p_1$: baris 1 $p_0$ (premis), baris 2 $p_0 \\to p_1$ (premis), baris 3 $p_1$ (MP 1, 2).\nKedua, $\\Gamma \\cup \\{p_1\\}$ tak konsisten. Derivasinya: baris 1 $p_1$ (premis), baris 2 $p_1 \\to p_2$ (premis), baris 3 $p_2$ (MP 1, 2), baris 4 $\\lnot p_2$ (premis), baris 5 $\\lnot p_2 \\to (p_2 \\to \\bot)$ (aksioma 10), baris 6 $p_2 \\to \\bot$ (MP 4, 5), baris 7 $\\bot$ (MP 3, 6).\nMenurut Proposisi 1, $\\Gamma$ sendiri tak konsisten. Memang: sambungkan kedua derivasi, maka baris $p_1$ pada derivasi kedua tak lagi perlu disebut premis. Aini tidak merusak apa-apa dengan mencatat ulang $p_1$. Retaknya ada pada gabungan kabar $\\lnot p_2$ dengan dua aturan dan kabar laut teduh.",
+        "formula": "\\Gamma = \\{p_0, p_0 \\to p_1, p_1 \\to p_2, \\lnot p_2\\}: \\quad \\Gamma \\vdash p_1, \\quad \\Gamma \\cup \\{p_1\\} \\vdash \\bot \\quad \\Longrightarrow \\quad \\Gamma \\vdash \\bot",
+        "formulaCaption": "Mencatat ulang kesimpulan yang sudah terturunkan hanya membuka retak yang sudah ada."
+      },
+      {
+        "id": "sec-prop2",
+        "badge": "Proposisi 2 · Uji dengan Lawannya",
+        "title": "Nyalakan Lampu Lawan",
+        "analogy": "Malam berikutnya kabar Bagan Pahawang yang rusak sudah dibuang. Aini ingin tahu apakah “jaring Pahawang diangkat sebelum subuh” memang terturunkan dari kabar-kabar yang tersisa. Ia mulai menyusun derivasi, tetapi tak tahu harus mulai dari mana. Kak Rizal menunjuk sebuah lampu kecil berkap madu di ujung rak, satu-satunya lampu yang tepinya dilapisi prada emas. “Itu lampu lawan,” katanya. “Nyalakan kabar sebaliknya, ‘jaring tidak diangkat’, sebagai kabar percobaan. Lalu biarkan Penurun bekerja. Kalau menara terang buta, kabar yang kau uji terturunkan. Kalau tidak pernah, tidak.”",
+        "explanation": "Proposisi 2. $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten.\nInilah inti topik ini. Ia mengizinkan kita menukar dua pertanyaan. Pertanyaan “apakah $\\varphi$ terturunkan dari $\\Gamma$?” sama jawabannya dengan pertanyaan “apakah menambahkan $\\lnot\\varphi$ ke $\\Gamma$ menurunkan $\\bot$?”.\nPertukaran ini berguna ke dua arah. Kadang lebih mudah mencari kemustahilan daripada menyusun derivasi langsung, terutama bila $\\varphi$ sendiri rumit. Sebaliknya, bila kita tahu $\\Gamma \\vdash \\varphi$, kita langsung tahu bahwa menambahkan $\\lnot\\varphi$ akan merusak $\\Gamma$.\nProposisi ini adalah versi sistem aksiomatik dari pola bukti yang sangat tua, reductio ad absurdum: untuk membuktikan $\\varphi$, andaikan $\\lnot\\varphi$, lalu tunjukkan bahwa pengandaian itu membawa ke kemustahilan. Bedanya, di sini pola itu bukan lagi kebiasaan bernalar. Ia sebuah fakta yang bisa dibuktikan tentang sistem derivasi kita. Dua bagian berikut membuktikan kedua arahnya.",
+        "formula": "\\Gamma \\vdash \\varphi \\quad \\iff \\quad \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot",
+        "formulaCaption": "Untuk menguji apakah φ terturunkan, tambahkan lawannya dan lihat apakah ⊥ muncul.",
+        "image": "/images/keterturunan-dan-konsistensi-aksiomatik/section-sangkal.webp",
+        "imageCaption": "Rak buku lampu Menara Pasaran pada malam hari: deretan lampu kecil di rangka bambu dan kuningan, dan di ujungnya satu lampu lawan berkap madu bertepi prada emas yang baru saja dinyalakan."
+      },
+      {
+        "id": "sec-prop2-forward",
+        "badge": "Proposisi 2 · Arah Pertama",
+        "title": "Yang Terturunkan Tak Tahan Lawannya",
+        "analogy": "Aini mengerjakan arah yang mudah lebih dulu. Ia sudah tahu dari malam sebelumnya bahwa “jaring diangkat” terturunkan. Ia menyalakan lampu lawan, “jaring tidak diangkat”. Penurun tak perlu berpikir lama: derivasi lama masih berlaku, jadi “jaring diangkat” menyala; lampu lawan menyala karena ia kabar; pelat kesepuluh dipasang; tuas ditarik dua kali. Lampu $\\bot$ di puncak menara berkedip merah, dan Aini cepat-cepat memadamkan lampu lawan sebelum seluruh menara ikut menyala.",
+        "explanation": "Arah dari kiri ke kanan. Misalkan $\\Gamma \\vdash \\varphi$.\nMenurut monotonisitas, $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\varphi$, sebab $\\Gamma \\subseteq \\Gamma \\cup \\{\\lnot\\varphi\\}$.\nMenurut refleksivitas, $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\lnot\\varphi$, sebab $\\lnot\\varphi$ anggota himpunan itu.\nKita juga punya $\\vdash \\lnot\\varphi \\to (\\varphi \\to \\bot)$, karena formula ini adalah aksioma 10 dengan $\\psi$ diganti $\\bot$. Maka juga $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\lnot\\varphi \\to (\\varphi \\to \\bot)$.\nDengan modus ponens bertingkat dua kali, kita peroleh $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\varphi \\to \\bot$, lalu $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot$. Jadi $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten.\nPerhatikan bahwa arah ini tidak memakai Teorema Deduksi. Yang bekerja hanya monotonisitas, refleksivitas, satu aksioma, dan dua modus ponens.",
+        "formula": "\\begin{array}{ll} \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\varphi & \\text{monotonisitas} \\\\ \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\lnot\\varphi & \\text{refleksivitas} \\\\ \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\lnot\\varphi \\to (\\varphi \\to \\bot) & \\text{aksioma 10} \\\\ \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\varphi \\to \\bot & \\text{MP} \\\\ \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot & \\text{MP} \\end{array}",
+        "formulaCaption": "Arah pertama: yang sudah terturunkan meruntuhkan lawannya."
+      },
+      {
+        "id": "sec-prop2-backward",
+        "badge": "Proposisi 2 · Arah Kedua",
+        "title": "Dari Menara yang Runtuh Kembali ke Kabar",
+        "analogy": "Arah kedua lebih menarik bagi Aini. “Jadi kalau aku menyalakan lampu lawan, lalu menara runtuh, aku boleh mencatat kabar aslinya tanpa lampu lawan?” Kak Rizal mengangguk, tetapi ia ingin Aini melihat sendiri caranya. Ia memutar tuas Teorema Deduksi, dan lampu lawan pindah dari rak kabar ke depan panah: “kalau jaring tidak diangkat, maka $\\bot$”. Lalu pelat ketiga belas: “jaring tidak tidak diangkat”. Lalu pelat keempat belas, yang mengupas dua lapis “tidak”. Lampu “jaring diangkat” menyala sendirian, dan lampu lawan padam.",
+        "explanation": "Arah dari kanan ke kiri. Misalkan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, yaitu $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot$.\nMenurut Teorema Deduksi, $\\Gamma \\vdash \\lnot\\varphi \\to \\bot$. Premis tambahan $\\lnot\\varphi$ pindah menjadi syarat di depan panah.\nMenurut aksioma 13, dengan $\\varphi$ di skema diganti $\\lnot\\varphi$, kita punya $\\Gamma \\vdash (\\lnot\\varphi \\to \\bot) \\to \\lnot\\lnot\\varphi$. Modus ponens bertingkat memberi $\\Gamma \\vdash \\lnot\\lnot\\varphi$.\nMenurut aksioma 14, $\\Gamma \\vdash \\lnot\\lnot\\varphi \\to \\varphi$. Modus ponens bertingkat sekali lagi memberi $\\Gamma \\vdash \\varphi$.\nIni selesai membuktikan Proposisi 2. Perhatikan pembagian kerjanya. Teorema Deduksi memindahkan premis percobaan $\\lnot\\varphi$ ke depan panah. Aksioma 13 mengubah “$\\lnot\\varphi$ membawa ke kemustahilan” menjadi “bukan $\\lnot\\varphi$”. Aksioma 14 membuang negasi ganda. Tanpa salah satu dari ketiganya, jalan pulang dari $\\bot$ ke $\\varphi$ terputus.",
+        "formula": "\\begin{array}{ll} \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot & \\text{hipotesis} \\\\ \\Gamma \\vdash \\lnot\\varphi \\to \\bot & \\text{Teorema Deduksi} \\\\ \\Gamma \\vdash (\\lnot\\varphi \\to \\bot) \\to \\lnot\\lnot\\varphi & \\text{aksioma 13} \\\\ \\Gamma \\vdash \\lnot\\lnot\\varphi & \\text{MP} \\\\ \\Gamma \\vdash \\lnot\\lnot\\varphi \\to \\varphi & \\text{aksioma 14} \\\\ \\Gamma \\vdash \\varphi & \\text{MP} \\end{array}",
+        "formulaCaption": "Arah kedua: Teorema Deduksi, aksioma 13, lalu aksioma 14."
+      },
+      {
+        "id": "sec-prop2-example",
+        "badge": "Contoh Pelengkap · Sembilan Baris",
+        "title": "Sembilan Lampu Menuju Kedip Merah",
+        "analogy": "Aini ingin melihat lampu-lampunya satu per satu, bukan hanya mendengar bahwa derivasinya ada. Kak Rizal memperlambat Penurun sehingga setiap baris menyala dengan jeda satu tarikan napas. Laut teduh. Aturan pertama. Teri naik. Aturan kedua. Jaring diangkat. Lampu lawan. Pelat kesepuluh. Tuas. Tuas lagi. Sembilan lampu, dan yang terakhir berkedip merah. “Sembilan baris,” bisik Aini. “Padahal aku tadi bingung mulai dari mana.”",
+        "explanation": "Contoh di luar naskah, memakai kabar yang sudah dibersihkan: $\\Gamma = \\{p_0,\\; p_0 \\to p_1,\\; p_1 \\to p_2\\}$. Kita ingin menunjukkan $\\Gamma \\vdash p_2$ lewat Proposisi 2, jadi kita menurunkan $\\bot$ dari $\\Gamma \\cup \\{\\lnot p_2\\}$:\n1. $p_0$ (premis)\n2. $p_0 \\to p_1$ (premis)\n3. $p_1$ (MP 1, 2)\n4. $p_1 \\to p_2$ (premis)\n5. $p_2$ (MP 3, 4)\n6. $\\lnot p_2$ (premis percobaan)\n7. $\\lnot p_2 \\to (p_2 \\to \\bot)$ (aksioma 10)\n8. $p_2 \\to \\bot$ (MP 6, 7)\n9. $\\bot$ (MP 5, 8)\nJadi $\\Gamma \\cup \\{\\lnot p_2\\}$ tak konsisten, dan menurut Proposisi 2, $\\Gamma \\vdash p_2$.\nTentu dalam contoh sekecil ini, baris 1 sampai 5 sudah sendirian merupakan derivasi $p_2$ dari $\\Gamma$. Contoh ini sengaja dibuat sederhana supaya setiap langkah arah pertama Proposisi 2 terlihat: baris 1 sampai 5 adalah monotonisitas, baris 6 refleksivitas, baris 7 aksioma 10, baris 8 dan 9 dua modus ponens.",
+        "formula": "\\begin{array}{rll} 1. & p_0 & \\text{premis} \\\\ 2. & p_0 \\to p_1 & \\text{premis} \\\\ 3. & p_1 & \\text{MP } 1, 2 \\\\ 4. & p_1 \\to p_2 & \\text{premis} \\\\ 5. & p_2 & \\text{MP } 3, 4 \\\\ 6. & \\lnot p_2 & \\text{premis percobaan} \\\\ 7. & \\lnot p_2 \\to (p_2 \\to \\bot) & \\text{aksioma 10} \\\\ 8. & p_2 \\to \\bot & \\text{MP } 6, 7 \\\\ 9. & \\bot & \\text{MP } 5, 8 \\end{array}",
+        "formulaCaption": "Derivasi ⊥ dari tiga kabar ditambah lampu lawan ¬p₂."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Versi Cermin",
+        "title": "Membuktikan “Tidak” dengan Menyalakan “Ya”",
+        "analogy": "Wak Saman punya pertanyaan untuk Aini. “Kemarin kau menguji kabar ‘ya’ dengan menyalakan lampu ‘tidak’. Bagaimana kalau yang mau kau buktikan justru kabar ‘tidak’? Misalnya ‘Bagan Tegal tidak turun ke laut malam ini’.” Aini berpikir sebentar. “Nyalakan lampu ‘Bagan Tegal turun ke laut’, Wak. Kalau menara runtuh, kabar ‘tidak turun’ terturunkan.” Wak Saman tersenyum. “Coba buktikan di papan Kak Rizal. Mungkin kau akan heran, pelatnya lebih sedikit.”",
+        "explanation": "Soal dari naskah: buktikan bahwa $\\Gamma \\vdash \\lnot\\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten. Cobalah dulu sendiri sebelum membaca jawaban di bawah, yang bukan bagian dari naskah.\nDari kiri ke kanan. Misalkan $\\Gamma \\vdash \\lnot\\varphi$. Menurut monotonisitas, $\\Gamma \\cup \\{\\varphi\\} \\vdash \\lnot\\varphi$. Menurut refleksivitas, $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi$. Aksioma 10 memberi $\\Gamma \\cup \\{\\varphi\\} \\vdash \\lnot\\varphi \\to (\\varphi \\to \\bot)$. Dua modus ponens bertingkat menghasilkan $\\Gamma \\cup \\{\\varphi\\} \\vdash \\bot$.\nDari kanan ke kiri. Misalkan $\\Gamma \\cup \\{\\varphi\\} \\vdash \\bot$. Menurut Teorema Deduksi, $\\Gamma \\vdash \\varphi \\to \\bot$. Aksioma 13 memberi $\\Gamma \\vdash (\\varphi \\to \\bot) \\to \\lnot\\varphi$. Satu modus ponens bertingkat menghasilkan $\\Gamma \\vdash \\lnot\\varphi$. Selesai.\nInilah yang dimaksud Wak Saman. Arah ke kiri tidak memerlukan aksioma 14. Pada Proposisi 2, aksioma 13 hanya mengantar kita ke $\\lnot\\lnot\\varphi$, sehingga kita perlu aksioma 14 untuk sampai ke $\\varphi$. Di versi cermin, aksioma 13 langsung mengantar ke sasaran, $\\lnot\\varphi$.",
+        "formula": "\\Gamma \\vdash \\lnot\\varphi \\iff \\Gamma \\cup \\{\\varphi\\} \\vdash \\bot; \\qquad \\Gamma \\cup \\{\\varphi\\} \\vdash \\bot \\Rightarrow \\Gamma \\vdash \\varphi \\to \\bot \\overset{(13)}{\\Rightarrow} \\Gamma \\vdash \\lnot\\varphi",
+        "formulaCaption": "Versi cermin Proposisi 2: arah ke kiri cukup dengan Teorema Deduksi dan aksioma 13."
+      },
+      {
+        "id": "sec-why-14",
+        "badge": "Pengayaan · Pelat Keempat Belas",
+        "title": "Mengapa Jalan Pulang ke “Ya” Lebih Panjang",
+        "analogy": "Aini memandangi pelat keempat belas lama-lama. Polanya timbul seperti dua gelombang yang saling menelan. “Wak, kalau pelat ini dicabut, apa yang terjadi?” Wak Saman tertawa. “Ada menara di seberang selat, katanya, yang sengaja tak memasang pelat itu. Di sana, kalau lampu lawan ‘tidak ada teri’ meruntuhkan menara, yang boleh mereka catat hanya ‘tidak benar bahwa tidak ada teri’. Mereka tak mau mencatat ‘ada teri’ sebelum ada yang menunjukkan terinya.”",
+        "explanation": "Pengayaan di luar naskah.\nBila kita hanya memakai aksioma 1 sampai 13, bukti arah kedua Proposisi 2 berhenti di $\\Gamma \\vdash \\lnot\\lnot\\varphi$. Versi cerminnya untuk $\\lnot\\varphi$, sebaliknya, tetap utuh tanpa aksioma 14, seperti yang kita lihat di latihan.\nIni bukan kebetulan. Ada tradisi logika, logika intuisionistik, yang menolak $\\lnot\\lnot\\varphi \\to \\varphi$ sebagai prinsip umum. Bagi tradisi ini, menunjukkan bahwa $\\lnot\\varphi$ membawa ke kemustahilan belum sama dengan membangun bukti $\\varphi$. Di sana, membuktikan sebuah negasi dengan menurunkan kemustahilan dari pengandaian positifnya tetap sah, tetapi membuktikan pernyataan positif dengan menurunkan kemustahilan dari negasinya tidak sah secara umum.\nSistem di bab ini klasik, karena aksioma 14 termasuk di dalamnya, dan Proposisi 2 berlaku penuh. Logika intuisionistik dibahas di bagian tersendiri situs ini nanti. Untuk sekarang cukup diingat: dalam bukti Proposisi 2, aksioma 14 adalah satu-satunya langkah yang membedakan sistem klasik dari sistem tanpa eliminasi negasi ganda.",
+        "formula": "\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot \\;\\Rightarrow\\; \\Gamma \\vdash \\lnot\\lnot\\varphi \\;\\overset{(14)}{\\Longrightarrow}\\; \\Gamma \\vdash \\varphi \\qquad \\text{vs.} \\qquad \\Gamma \\cup \\{\\varphi\\} \\vdash \\bot \\;\\Rightarrow\\; \\Gamma \\vdash \\lnot\\varphi",
+        "formulaCaption": "Hanya jalan menuju pernyataan positif yang memerlukan eliminasi negasi ganda."
+      },
+      {
+        "id": "sec-prop3",
+        "badge": "Proposisi 3 · Lawan yang Sudah Tertulis",
+        "title": "Kabar Lawan di Dalam Buku Sendiri",
+        "analogy": "Aini kembali ke kabar malam pertama, yang membuat menara runtuh. Sekarang ia melihatnya dengan jelas. Buku itu menurunkan “jaring Pahawang diangkat”, dan di dalam buku yang sama tertulis kabar dari lampu Pahawang yang rusak: “jaring Pahawang tidak diangkat”. Lampu lawannya tak perlu dinyalakan. Ia sudah menyala sejak awal, sebagai kabar biasa. “Jadi menara runtuh bukan karena aku,” katanya lega. “Dua kabar itu memang tak bisa tinggal di satu buku.”",
+        "explanation": "Proposisi 3. Bila $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$, maka $\\Gamma$ tak konsisten.\nBukti dari naskah. Menurut aksioma 10, $\\Gamma \\vdash \\lnot\\varphi \\to (\\varphi \\to \\bot)$. Dua modus ponens bertingkat memberi $\\Gamma \\vdash \\bot$.\nNaskah menulisnya sependek itu. Rinciannya: karena $\\lnot\\varphi \\in \\Gamma$, refleksivitas memberi $\\Gamma \\vdash \\lnot\\varphi$. Modus ponens bertingkat dengan $\\Gamma \\vdash \\lnot\\varphi \\to (\\varphi \\to \\bot)$ memberi $\\Gamma \\vdash \\varphi \\to \\bot$. Modus ponens bertingkat sekali lagi dengan hipotesis $\\Gamma \\vdash \\varphi$ memberi $\\Gamma \\vdash \\bot$.\nProposisi ini memberi tanda bahaya yang paling mudah dikenali: sebuah himpunan yang menurunkan suatu formula sambil memuat negasi formula itu secara tersurat. Dalam contoh malam pertama, $\\Gamma = \\{p_0, p_0 \\to p_1, p_1 \\to p_2, \\lnot p_2\\}$ menurunkan $p_2$ lewat dua modus ponens, dan $\\lnot p_2 \\in \\Gamma$. Maka $\\Gamma$ tak konsisten.",
+        "formula": "\\Gamma \\vdash \\varphi, \\quad \\lnot\\varphi \\in \\Gamma \\quad \\Longrightarrow \\quad \\Gamma \\vdash \\lnot\\varphi \\to (\\varphi \\to \\bot),\\; \\Gamma \\vdash \\varphi \\to \\bot,\\; \\Gamma \\vdash \\bot",
+        "formulaCaption": "Bila lawan sebuah kesimpulan sudah tertulis di antara premis, ⊥ hanya berjarak dua modus ponens.",
+        "image": "/images/keterturunan-dan-konsistensi-aksiomatik/section-bentrok.webp",
+        "imageCaption": "Dua lampu kecil di rak yang sama menyala bersamaan, satu berkap madu dan satu berkap nila, dengan kabel rotan yang menyambung keduanya ke sebuah pelat kuningan, dan lampu merah di puncak menara mulai berkedip."
+      },
+      {
+        "id": "sec-prop3-from-2",
+        "badge": "Penjelasan · Dua Jalan ke Retak yang Sama",
+        "title": "Lampu Lawan yang Sudah Menyala",
+        "analogy": "Kak Rizal menambahkan satu catatan di papannya. “Proposisi 3 sebenarnya sudah tersembunyi di Proposisi 2. Kalau kabar lawan sudah ada di buku, menyalakan lampu lawan tidak mengubah apa-apa.” Aini mengangguk pelan. Rak lampu dengan satu lampu lawan tambahan, padahal lampu yang sama sudah menyala, tetap rak yang sama.",
+        "explanation": "Catatan di luar naskah. Proposisi 3 bisa juga diperoleh dari arah pertama Proposisi 2.\nMisalkan $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$. Menurut arah pertama Proposisi 2, $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Tetapi karena $\\lnot\\varphi$ sudah anggota $\\Gamma$, himpunan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ sama dengan $\\Gamma$. Jadi $\\Gamma$ tak konsisten.\nNaskah memilih bukti langsung yang lebih pendek, dan memang buktinya hampir sama dengan arah pertama Proposisi 2, tanpa langkah monotonisitas.\nHubungan dengan Proposisi 1 juga menarik. Proposisi 1 berkata: menambahkan kesimpulan yang terturunkan tidak menciptakan retak baru. Proposisi 3 berkata: bila negasi sebuah kesimpulan sudah ada di dalam, retaknya sudah ada. Keduanya menunjuk ke arah yang sama: ketidakkonsistenan selalu bisa ditelusuri ke himpunan premis itu sendiri, bukan ke kesimpulan yang kita tarik darinya.",
+        "formula": "\\lnot\\varphi \\in \\Gamma \\;\\Longrightarrow\\; \\Gamma \\cup \\{\\lnot\\varphi\\} = \\Gamma; \\qquad \\Gamma \\vdash \\varphi \\overset{\\text{Prop. 2}}{\\Longrightarrow} \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot",
+        "formulaCaption": "Bila lawannya sudah tertulis, menambahkannya tak mengubah himpunan."
+      },
+      {
+        "id": "sec-prop4",
+        "badge": "Proposisi 4 · Dikepung dari Dua Arah",
+        "title": "Badai yang Tak Perlu Ditebak",
+        "analogy": "Malam badai di akhir musim barat. Kabar dari laut kacau. Pelabuhan punya dua aturan: kalau angin barat datang, semua bagan ditarik ke teluk dalam; kalau angin barat tidak datang, semua bagan juga ditarik ke teluk dalam, karena ombak sisa badai kemarin. Lalu masuk kabar dari pengawas: bagan-bagan tidak ditarik. Aini menyalakan lampu percobaan “angin barat datang”, dan menara runtuh. Ia mencoba lampu sebaliknya, “angin barat tidak datang”, dan menara runtuh lagi. “Wak, jadi angin baratnya datang atau tidak?” Wak Saman menggeleng. “Tak perlu ditebak, Nak. Kalau dua-duanya meruntuhkan, yang retak bukunya.”",
+        "explanation": "Proposisi 4. Bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ keduanya tak konsisten, maka $\\Gamma$ tak konsisten.\nNaskah meninggalkan buktinya sebagai latihan. Inilah satu jawaban, yang bukan bagian dari naskah, memakai dua proposisi sebelumnya.\nKarena $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, arah kedua Proposisi 2 memberi $\\Gamma \\vdash \\varphi$. Sekarang kita punya $\\Gamma \\vdash \\varphi$, dan menurut hipotesis $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten. Proposisi 1 menyimpulkan bahwa $\\Gamma$ tak konsisten.\nJawaban lain memakai versi cermin dari latihan. Karena $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, $\\Gamma \\vdash \\lnot\\varphi$. Karena $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, $\\Gamma \\vdash \\varphi$. Aksioma 10 dan dua modus ponens bertingkat lalu memberi $\\Gamma \\vdash \\bot$, seperti dalam bukti Proposisi 3.\nPola ini adalah bukti per kasus untuk ketidakkonsistenan. Kita tidak perlu tahu apakah $\\varphi$ atau $\\lnot\\varphi$ yang benar. Bila kedua kemungkinan sama-sama menurunkan kemustahilan, kemustahilan itu sudah terkandung dalam $\\Gamma$.",
+        "formula": "\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot \\overset{\\text{Prop. 2}}{\\Longrightarrow} \\Gamma \\vdash \\varphi; \\qquad \\Gamma \\vdash \\varphi,\\; \\Gamma \\cup \\{\\varphi\\} \\vdash \\bot \\overset{\\text{Prop. 1}}{\\Longrightarrow} \\Gamma \\vdash \\bot",
+        "formulaCaption": "Bila kedua cabang runtuh, pangkalnya sudah runtuh.",
+        "image": "/images/keterturunan-dan-konsistensi-aksiomatik/section-simpang.webp",
+        "imageCaption": "Malam badai di Teluk Lampung: dari puncak Menara Pasaran dua berkas cahaya percobaan memancar ke dua arah laut yang berlawanan, dan kedua ujung berkas sama-sama pecah menjadi kilau merah."
+      },
+      {
+        "id": "sec-prop4-example",
+        "badge": "Contoh Pelengkap · Angin Barat atau Bukan",
+        "title": "Dua Cabang, Satu Retak",
+        "analogy": "Setelah badai reda, Aini menyalin kabar malam itu ke buku catatannya dan menulis dua derivasi pendek di bawahnya, satu untuk setiap lampu percobaan. Paginya, pengawas pelabuhan datang ke menara sambil menggaruk kepala. Kabar “bagan tidak ditarik” ternyata dikirim dari bagan yang memang sengaja tetap di luar, karena mesinnya rusak dan tak bisa ditarik. Kabar itu benar, tapi aturannya yang terlalu mutlak. “Jadi yang perlu diperbaiki aturannya,” kata Wak Saman, “bukan anginnya.”",
+        "explanation": "Contoh di luar naskah. Tulis $p_3$ untuk “angin barat datang” dan $p_4$ untuk “semua bagan ditarik ke teluk dalam”. Kabar malam badai:\n$\\Gamma = \\{p_3 \\to p_4,\\; \\lnot p_3 \\to p_4,\\; \\lnot p_4\\}$.\nCabang pertama, $\\Gamma \\cup \\{p_3\\}$: baris 1 $p_3$ (premis), baris 2 $p_3 \\to p_4$ (premis), baris 3 $p_4$ (MP 1, 2), baris 4 $\\lnot p_4$ (premis), baris 5 $\\lnot p_4 \\to (p_4 \\to \\bot)$ (aksioma 10), baris 6 $p_4 \\to \\bot$ (MP 4, 5), baris 7 $\\bot$ (MP 3, 6).\nCabang kedua, $\\Gamma \\cup \\{\\lnot p_3\\}$: sama persis, hanya baris 1 menjadi $\\lnot p_3$ dan baris 2 menjadi $\\lnot p_3 \\to p_4$.\nKeduanya tak konsisten, jadi menurut Proposisi 4, $\\Gamma$ tak konsisten. Kita tidak tahu dan tidak perlu tahu apakah angin barat datang.\nPerhatikan juga apa yang tidak dikatakan proposisi ini. Ia tidak menunjuk kabar mana yang keliru. Di cerita, ternyata aturan $\\lnot p_3 \\to p_4$ dan $p_3 \\to p_4$ yang terlalu mutlak, bukan kabar $\\lnot p_4$. Ketidakkonsistenan adalah sifat himpunan secara keseluruhan.",
+        "formula": "\\Gamma \\cup \\{p_3\\} \\vdash \\bot, \\quad \\Gamma \\cup \\{\\lnot p_3\\} \\vdash \\bot \\quad \\Longrightarrow \\quad \\{p_3 \\to p_4,\\; \\lnot p_3 \\to p_4,\\; \\lnot p_4\\} \\vdash \\bot",
+        "formulaCaption": "Ada angin barat atau tidak, kabar malam badai sudah saling membantah."
+      },
+      {
+        "id": "sec-semantic",
+        "badge": "Tautan · Bayangan Semantik",
+        "title": "Buku Lampu dan Laut yang Sebenarnya",
+        "analogy": "Pagi setelah badai, Aini membantu ibunya menebar teri di para-para. Matahari keras, dan teri yang tadi malam hanya kabar di buku lampu kini nyata di tangannya, asin dan perak. Ia teringat pelajaran sebelumnya tentang benar dan salah. “Buku lampu bekerja dengan alasan,” pikirnya. “Laut bekerja dengan apa yang sungguh terjadi. Apakah keduanya selalu sepakat?”",
+        "explanation": "Tautan ke Bab 7, Sintaks dan Semantik. Di topik Gagasan Semantik ada proposisi yang bentuknya kembar dengan Proposisi 2: $\\Gamma \\vDash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak terpenuhkan, yaitu tak ada valuasi yang membuat semua anggotanya benar.\nKembarannya terasa, tetapi isinya berbeda. Proposisi 2 di topik ini tentang derivasi: barisan baris dengan alasan. Proposisi semantik itu tentang valuasi: pembagian benar dan salah pada variabel proposisi. Begitu pula pasangan konsisten dan terpenuhkan. Yang pertama berarti $\\bot$ tak terturunkan; yang kedua berarti ada valuasi yang membuat semua anggota benar.\nPertanyaan Aini tepat sasaran. Apakah yang terturunkan selalu menjadi konsekuensi semantik, dan sebaliknya? Arah pertama adalah teorema kesehatan, topik terakhir bab ini. Arah kedua adalah teorema kelengkapan, bab berikutnya. Di sanalah sifat-sifat dari topik ini dipakai.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten} \\qquad \\Gamma \\vDash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak terpenuhkan}",
+        "formulaCaption": "Dua proposisi kembar: satu tentang derivasi, satu tentang valuasi."
+      },
+      {
+        "id": "sec-completeness",
+        "badge": "Ke Depan · Bekal Kelengkapan",
+        "title": "Untuk Apa Semua Ini Nanti",
+        "analogy": "Kak Rizal pernah bercerita bahwa Penurun baru separuh jadi. “Penurun sudah tidak pernah menyalakan kabar yang salah, kalau kabar masuknya benar. Itu bagian mudahnya,” katanya. “Bagian sulitnya membuktikan bahwa ia juga tak pernah melewatkan kabar yang benar. Untuk itu aku butuh semua yang kita pakai malam ini.”",
+        "explanation": "Sekilas ke depan. Naskah hanya menjanjikan bahwa sifat-sifat ini berperan dalam bukti teorema kelengkapan. Di bab Kelengkapan, perannya kira-kira begini.\nProposisi 3 dipakai untuk menunjukkan bahwa himpunan yang lengkap dan konsisten memuat semua yang diturunkannya. Bila $\\Gamma \\vdash \\varphi$ tetapi $\\varphi \\notin \\Gamma$, kelengkapan himpunan memaksa $\\lnot\\varphi \\in \\Gamma$, dan Proposisi 3 membuat $\\Gamma$ tak konsisten.\nProposisi 4 dipakai dalam Lema Lindenbaum, yang memperluas himpunan konsisten selangkah demi selangkah. Setiap langkah menambahkan $\\varphi$ atau $\\lnot\\varphi$. Proposisi 4 menjamin bahwa bila menambahkan $\\varphi$ merusak, menambahkan $\\lnot\\varphi$ tidak akan merusak juga.\nProposisi 2 dipakai di akhir: dari $\\Gamma \\vDash \\varphi$, himpunan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak terpenuhkan; teorema kelengkapan membuatnya tak konsisten; dan Proposisi 2 mengubahnya menjadi $\\Gamma \\vdash \\varphi$.\nIni gambaran kasar saja. Rinciannya menunggu di bab berikutnya.",
+        "formula": "\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak terpenuhkan} \\Rightarrow \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten} \\overset{\\text{Prop. 2}}{\\Longrightarrow} \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Sekilas peran Proposisi 2 di akhir bukti teorema kelengkapan."
+      },
+      {
+        "id": "sec-finite",
+        "badge": "Catatan · Selalu Berhingga",
+        "title": "Hanya Beberapa Halaman yang Dibuka",
+        "analogy": "Buku lampu menyimpan kabar dari puluhan bagan selama bertahun-tahun, dan Kak Rizal bermimpi kelak ia menampung kabar dari seluruh teluk, tanpa batas. Tetapi Aini memperhatikan sesuatu. Setiap kali menara runtuh, Penurun hanya memakai beberapa kabar saja. Sembilan lampu, tujuh lampu. “Seberapa pun tebal bukunya,” kata Kak Rizal, “satu pembuktian hanya membuka beberapa halaman.”",
+        "explanation": "Catatan di luar naskah, untuk menjawab satu kekhawatiran yang wajar.\nHimpunan $\\Gamma$ dalam proposisi-proposisi ini boleh tak hingga. Tetapi derivasi selalu barisan berhingga, jadi hanya memakai berhingga banyak anggota $\\Gamma$. Inilah isi sifat kekompakan dari topik Gagasan Teori Bukti: bila $\\Gamma \\vdash \\varphi$, ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dengan $\\Gamma_0 \\vdash \\varphi$.\nAkibatnya, semua bukti di topik ini menghasilkan derivasi yang berhingga. Menyambung dua derivasi berhingga, seperti dalam Proposisi 1, menghasilkan derivasi berhingga. Teorema Deduksi mengubah derivasi berhingga menjadi derivasi berhingga. Dan menambahkan beberapa baris aksioma serta modus ponens tetap berhingga.\nSatu lagi akibat yang berguna: bila $\\Gamma$ tak konsisten, kita selalu bisa menunjuk segelintir anggota $\\Gamma$ yang bersama-sama sudah menurunkan $\\bot$. Di contoh malam pertama, empat kabar sudah cukup.",
+        "formula": "\\Gamma \\vdash \\bot \\;\\Longrightarrow\\; \\Gamma_0 \\vdash \\bot \\text{ untuk suatu } \\Gamma_0 \\subseteq \\Gamma \\text{ berhingga}",
+        "formulaCaption": "Seberapa pun besar himpunannya, ketidakkonsistenan selalu disaksikan oleh bagian yang berhingga."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Lampu-Lampu Kembali Bisa Dibaca",
+        "analogy": "Menjelang subuh, bagan-bagan mengangkat jaringnya. Di menara, lampu-lampu kabar menyala dan padam dengan tenang, dan lampu $\\bot$ di puncak gelap seperti seharusnya. Aini menulis di halaman terakhir buku catatannya empat kalimat pendek: kabar yang terturunkan tak bisa disalahkan; untuk menguji kabar, nyalakan lawannya; lawan yang sudah tertulis meretakkan buku; kalau dua arah sama-sama runtuh, bukunya yang retak. Di bawahnya ia menambahkan satu pertanyaan untuk besok: bagaimana dengan kabar yang memakai “dan”, “atau”, dan “jika”?",
+        "explanation": "Ringkasnya, topik ini menetapkan empat sifat relasi keterturunan dalam sistem aksiomatik.\nProposisi 1: bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten. Proposisi 2: $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, dengan versi cerminnya sebagai latihan. Proposisi 3: bila $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$, maka $\\Gamma$ tak konsisten. Proposisi 4: bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ keduanya tak konsisten, maka $\\Gamma$ tak konsisten.\nSemua buktinya memakai alat yang sudah ada: refleksivitas, monotonisitas, transitivitas, modus ponens bertingkat, Teorema Deduksi, dan aksioma 10, 13, serta 14.\nPertanyaan Aini adalah arah topik berikutnya, Keterturunan dan Penghubung. Di sana kita menunjukkan bagaimana $\\land$, $\\lor$, dan $\\to$ berperilaku terhadap keterturunan, misalnya bahwa $\\varphi \\land \\psi \\vdash \\varphi$ dan bahwa $\\{\\varphi \\lor \\psi, \\lnot\\varphi, \\lnot\\psi\\}$ tak konsisten. Bersama topik ini, sifat-sifat itu menjadi bahan baku bukti teorema kelengkapan.",
+        "formula": "\\begin{array}{ll} \\text{Prop. 1} & \\Gamma \\vdash \\varphi,\\; \\Gamma \\cup \\{\\varphi\\} \\vdash \\bot \\Rightarrow \\Gamma \\vdash \\bot \\\\ \\text{Prop. 2} & \\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot \\\\ \\text{Prop. 3} & \\Gamma \\vdash \\varphi,\\; \\lnot\\varphi \\in \\Gamma \\Rightarrow \\Gamma \\vdash \\bot \\\\ \\text{Prop. 4} & \\Gamma \\cup \\{\\varphi\\} \\vdash \\bot,\\; \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot \\Rightarrow \\Gamma \\vdash \\bot \\end{array}",
+        "formulaCaption": "Empat sifat keterturunan dan konsistensi, bekal untuk bab Kelengkapan."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Malam Ketika Menara Terang Buta",
+    "subtitle": "Sebuah cerpen tentang pulau penjemur teri di Teluk Lampung, menara gerbang yang mencatat kabar bagan lewat cahaya, satu lampu lawan bertepi prada emas, dan seorang anak yang belajar menguji kabar dengan menyalakan kebalikannya",
+    "setting": "Pulau Pasaran di Teluk Betung, Bandar Lampung, beberapa tahun dari sekarang: rumah-rumah rapat di pulau kecil yang tersambung jembatan pendek ke Kota Karang, para-para bambu tempat teri rebus dijemur, kuali besar berisi air garam, bau ikan asin dan solar perahu, bagan-bagan apung yang menyalakan lampu di Teluk Lampung pada malam hari, dan Menara Pasaran di ujung jembatan, menara gerbang dari kisi bambu dan kayu kapal bekas yang rak-rak lampunya mencatat kabar dari setiap bagan, dengan empat belas pelat kuningan bertimbul di dindingnya dan sebuah mesin tuas bernama Penurun",
+    "backgroundImage": "/images/keterturunan-dan-konsistensi-aksiomatik/cerpen-latar.webp",
+    "paragraphs": [
+      "Pulau Pasaran bangun lebih pagi daripada Bandar Lampung. Sebelum azan subuh selesai, kuali-kuali besar di belakang rumah sudah mengepul, dan teri hasil bagan semalam direbus dalam air garam sampai matanya memutih. Mak Ros mengangkatnya dengan serok bambu, dan Aini, anaknya yang duduk di kelas sepuluh, menebarkannya tipis-tipis di atas para-para. Pulau itu kecil, cukup sekali jalan kaki untuk mengelilinginya, dan hampir setiap jengkal tanah yang tidak berdiri rumah dipakai untuk menjemur. Dari para-para di tepi air, Aini bisa melihat jembatan pendek ke Kota Karang dan, di ujungnya, Menara Pasaran: menara gerbang dari kisi bambu dan kayu kapal bekas yang tiga tahun lalu didirikan koperasi nelayan bersama mahasiswa dari ITERA. Siang hari menara itu tampak biasa saja. Malam hari ia menyala.",
+      "Malam itu giliran pertama Aini menjaga buku lampu. Wak Saman, bekas juragan bagan yang empat puluh tahun hidup di laut, menunggunya di lantai atas. Buku lampu bukan buku. Ia berupa rak-rak panjang berisi lampu-lampu kecil di rangka bambu, satu lampu untuk satu baris. Setiap bagan di teluk mengirim kabar lewat kedip lampunya, dan menara mencatatnya sebagai baris kabar. Di dinding tergantung empat belas pelat kuningan, masing-masing memuat satu pola baku yang dipahat timbul sehingga bisa diraba dalam gelap. Di tengah ruangan berdiri Penurun, mesin rancangan Kak Rizal yang bentuknya mirip alat tenun: deretan tuas dan benang rotan yang menghubungkan lampu-lampu. Tarik tuas dengan dua baris yang cocok, misalnya “kalau A maka B” dan “A”, dan lampu baru menyala: “B”.",
+      "“Aturannya cuma satu,” kata Wak Saman sambil menuang kopi robusta ke gelas kaleng. “Setiap lampu harus bisa ditunjuk alasannya. Kabar dari bagan, pola dari pelat, atau hasil tuas. Laut ini luas, Nak, tapi buku lampu tidak boleh menebak.” Kabar pertama masuk dari Bagan Tegal: laut teduh. Pelabuhan punya dua aturan tetap yang selalu tercatat: kalau laut teduh, teri naik ke lampu Bagan Pahawang; kalau teri naik ke lampu Bagan Pahawang, jaringnya diangkat sebelum subuh. Penurun menarik tuasnya sendiri, dan lampu “teri naik” menyala. Tak lama kemudian masuk kabar dari Bagan Pahawang, kedipnya tersendat-sendat: jaring tidak diangkat. Penurun menelusuri dari baris baru itu, tak menemukan apa-apa yang bisa disambung, dan diam.",
+      "Aini ingin rapi. Lampu “teri naik” adalah hasil tuas, dan ia ingin kesimpulan sepenting itu tercatat sebagai kabar tersendiri, supaya pengawas pelabuhan mudah membacanya besok pagi. Ia menekan tombol catat. Penurun menelusuri dari baris baru itu: teri naik, maka jaring diangkat. Jaring diangkat, padahal ada kabar jaring tidak diangkat. Pelat kesepuluh berdenting. Lampu merah di puncak menara berkedip, lalu, dalam beberapa detik, semua lampu di semua rak ikut menyala. Lampu “ada teri” menyala bersama lampu “tak ada teri”. Lampu “angin barat” menyala bersama lampu “tak ada angin barat”. Dari jembatan terdengar orang berteriak, dan di laut, beberapa bagan membalas dengan kedip bingung. Menara terang buta.",
+      "Aini menyambar tombol hapus untuk mencabut baris yang baru ia catat. Wak Saman menahan tangannya, tidak keras. “Jangan salahkan kabar itu, Nak. ‘Teri naik’ sudah terturunkan dari buku ini sebelum kau mencatatnya. Kalau menambahkan sesuatu yang sudah terturunkan membuat menara runtuh, berarti buku ini sudah runtuh sebelum kau datang. Kau cuma menyentuh retaknya.” Ia mematikan pelat kedua belas, pelat yang membuat segala lampu ikut menyala begitu ⊥ muncul, supaya teluk tidak bingung lebih lama. Lalu ia menelusuri baris demi baris dengan jarinya. Kabar Pahawang. Lampu Pahawang sudah dua malam berkedip aneh. “Buku ini menurunkan ‘jaring diangkat’,” katanya pelan, “dan di dalam buku yang sama tertulis ‘jaring tidak diangkat’. Dua kabar itu tak bisa tinggal di satu buku.”",
+      "Kak Rizal datang dengan motor lewat jembatan, masih memakai kaus kampus dan sandal jepit. Ia memeriksa Penurun, lalu kabar Pahawang, lalu mengangguk. Wak Saman memanggil Bagan Pahawang lewat radio. Benar saja: lampu sinyal mereka kemasukan air, dan kedip “jaring diangkat” terbaca sebagai sebaliknya. Kabar itu dicabut dari buku, pelat kedua belas dipasang lagi, dan lampu-lampu kembali padam satu per satu, menyisakan hanya baris-baris yang punya alasan. Aini menghela napas panjang. “Jadi aku tidak merusak apa-apa?” Kak Rizal tertawa. “Kau malah menemukan kerusakannya. Yang kau tambahkan sudah terturunkan. Barang yang sudah terturunkan tidak bisa menciptakan retak baru. Ia cuma bisa membuat retak lama kelihatan.”",
+      "Malam berikutnya Aini datang lebih awal. Kabar-kabar sudah bersih: laut teduh, dua aturan pelabuhan, dan tak ada lagi kabar rusak dari Pahawang. Ia ingin tahu apakah “jaring Pahawang diangkat sebelum subuh” benar-benar terturunkan, bukan hanya diyakini. Ia mencoba menyusun deret lampunya sendiri dan bingung harus mulai dari mana. Kak Rizal menunjuk ke ujung rak, ke sebuah lampu kecil berkap kaca madu yang tepinya dilapisi prada emas tipis, satu-satunya benda berprada di seluruh menara. “Itu lampu lawan. Nyalakan kebalikan dari kabar yang mau kau uji, sebagai kabar percobaan. Lalu biarkan Penurun bekerja. Kalau menara runtuh, kabar yang kau uji terturunkan. Kalau tidak pernah runtuh, tidak terturunkan.”",
+      "Aini memutar lampu lawan menjadi “jaring tidak diangkat” dan menyalakannya. Kak Rizal memperlambat Penurun sehingga setiap baris menyala dengan jeda satu tarikan napas. Laut teduh. Kalau laut teduh, teri naik. Teri naik. Kalau teri naik, jaring diangkat. Jaring diangkat. Lalu lampu lawan: jaring tidak diangkat. Pelat kesepuluh berdenting, pola yang berbunyi kalau tidak A, maka kalau A maka apa saja. Tuas pertama: kalau jaring diangkat, maka ⊥. Tuas kedua: ⊥. Sembilan lampu, dan yang terakhir berkedip merah. Aini cepat-cepat memadamkan lampu lawan sebelum pelat kedua belas sempat bekerja. “Arah ini mudah,” kata Kak Rizal. “Kalau kabarnya sudah terturunkan, lawannya pasti meruntuhkan buku. Monotonisitas, refleksivitas, pelat sepuluh, tuas dua kali.”",
+      "“Tapi aku ingin arah sebaliknya,” kata Aini. “Kalau aku menyalakan lampu lawan dan menara runtuh, bolehkah aku mencatat kabar aslinya tanpa lampu lawan?” Kak Rizal menarik tuas paling besar di Penurun, tuas yang ia sebut Teorema Deduksi. Lampu lawan meluncur dari rak kabar ke depan sebuah panah: kalau jaring tidak diangkat, maka ⊥. Lalu pelat ketiga belas: kalau sesuatu membawa ke ⊥, maka tidak sesuatu itu. Lampu baru menyala: tidak benar bahwa jaring tidak diangkat. Lalu pelat keempat belas, yang polanya timbul seperti dua gelombang saling menelan, mengupas dua lapis “tidak”. Lampu “jaring diangkat” menyala sendirian, tanpa lampu lawan di rak. “Tiga alat,” kata Kak Rizal. “Teorema Deduksi memindahkan kabar percobaanmu ke depan panah. Pelat tiga belas mengubah ‘membawa ke kemustahilan’ menjadi ‘tidak’. Pelat empat belas membuang ‘tidak’ yang dobel.”",
+      "Wak Saman, yang sejak tadi pura-pura tidur di kursi rotan, membuka satu mata. “Kalau yang mau kau buktikan justru kabar ‘tidak’? ‘Bagan Tegal tidak turun ke laut malam ini’, misalnya.” Aini berpikir. “Nyalakan lampu ‘Bagan Tegal turun’, Wak. Kalau runtuh, kabar ‘tidak turun’ terturunkan.” Ia mencobanya di papan Kak Rizal, dan heran: jalan pulangnya lebih pendek. Teorema Deduksi, lalu pelat ketiga belas, langsung sampai. Pelat keempat belas tak dipakai. Wak Saman terkekeh. “Ada menara di seberang selat, katanya, yang sengaja tidak memasang pelat empat belas. Di sana, kalau lampu ‘tidak ada teri’ meruntuhkan menara, mereka cuma mau mencatat ‘tidak benar bahwa tidak ada teri’. Mereka tak mau mencatat ‘ada teri’ sebelum ada yang menunjukkan terinya.”",
+      "Subuh itu, setelah bagan-bagan mengangkat jaringnya dan kedip “jaring diangkat” benar-benar masuk dari Pahawang, Aini pulang lewat jembatan dan langsung membantu ibunya di kuali. Sambil menebar teri di para-para, ia memikirkan lampu lawan. Selama ini ia mengira membuktikan berarti berjalan lurus dari kabar ke kesimpulan. Ternyata ada jalan memutar yang sama sahnya: berpura-pura kebalikannya benar, lalu menunggu buku itu patah. Mak Ros memperhatikan anaknya yang melamun dengan serok di tangan. “Terinya tidak akan kering sendiri kalau kau pandangi,” katanya. Aini tertawa dan meneruskan pekerjaannya, tetapi di kepalanya lampu prada itu masih menyala.",
+      "Badai datang dua minggu kemudian, di ujung musim barat. Malam itu kabar dari laut kacau. Pelabuhan memasang dua aturan darurat: kalau angin barat datang, semua bagan ditarik ke teluk dalam; kalau angin barat tidak datang, semua bagan tetap ditarik ke teluk dalam, karena ombak sisa badai kemarin masih tinggi. Penurun mencatat keduanya. Lalu masuk kabar dari perahu pengawas, yang melintas di luar teluk: bagan-bagan tidak ditarik. Aini menatap rak itu dan merasa ada yang janggal, tetapi Penurun diam saja. Tak ada baris baru yang bisa disambung dengan tuas. Kabar tentang angin barat sendiri belum masuk. Alat pengukur angin di Pulau Tegal mati sejak sore.",
+      "Aini menyalakan lampu lawan sebagai lampu percobaan: “angin barat datang”. Penurun bekerja: angin barat datang, maka bagan ditarik; bagan ditarik, padahal ada kabar tidak ditarik; pelat kesepuluh; tuas dua kali; ⊥. Ia memadamkannya dan mencoba sebaliknya: “angin barat tidak datang”. Penurun bekerja lagi dengan jalan yang hampir sama, dan ⊥ berkedip lagi. Aini menoleh ke Wak Saman dengan bingung. “Wak, jadi angin baratnya datang atau tidak?” Wak Saman menggeleng sambil memandangi laut yang hitam. “Tak perlu ditebak, Nak. Kalau dua-duanya meruntuhkan menara, yang retak bukunya, bukan anginnya. Kau tak perlu tahu cuaca untuk tahu buku itu tak bisa dipakai.”",
+      "Aini menuliskannya di papan supaya yakin. Percobaan kedua, dengan “angin barat tidak datang”, meruntuhkan menara. Menurut lampu lawan, itu berarti “angin barat datang” terturunkan dari buku malam itu. Percobaan pertama menunjukkan bahwa menambahkan “angin barat datang” meruntuhkan buku. Jadi buku itu menurunkan sebuah kabar yang, bila dicatat, meruntuhkannya. Dan Wak Saman sudah mengajarinya di malam pertama: kesimpulan yang sudah terturunkan tak bisa disalahkan. Bukunya sudah runtuh. Kak Rizal, yang menelepon dari kampus, menawarkan jalan lain lewat versi cermin: dari percobaan pertama, “angin barat tidak datang” terturunkan; dari percobaan kedua, “angin barat datang” terturunkan; pelat kesepuluh dan dua tarikan tuas menyelesaikan sisanya.",
+      "Pagi setelah badai, pengawas pelabuhan naik ke menara dengan wajah kusut. Kabar “bagan tidak ditarik” ternyata benar. Satu bagan di luar teluk sengaja dibiarkan di tempatnya karena mesin perahu penariknya rusak, dan awaknya sudah dievakuasi sejak sore. Yang keliru adalah aturan darurat yang terlalu mutlak: “semua bagan ditarik”, padahal tidak semua bisa. Aturan itu diganti dengan kalimat yang lebih jujur. Aini memandangi buku catatannya. Proposisi yang ia pakai semalam tidak menunjuk kabar mana yang salah. Ia hanya berkata bahwa buku itu, sebagai satu kesatuan, tak bisa dipakai. Mencari bagian yang retak adalah pekerjaan lain, pekerjaan manusia yang turun ke laut dan bertanya.",
+      "Menjelang subuh berikutnya, teluk sudah tenang dan menara kembali bisa dibaca. Lampu ⊥ di puncak gelap seperti seharusnya. Di halaman terakhir buku catatannya, Aini menulis empat kalimat: kabar yang sudah terturunkan tak bisa disalahkan; untuk menguji kabar, nyalakan lawannya; lawan yang sudah tertulis meretakkan buku; kalau dua arah sama-sama runtuh, bukunya yang retak. Kak Rizal membaca dari balik bahunya. “Itu separuh dari yang kubutuhkan untuk membuktikan Penurun tak pernah melewatkan kabar yang benar,” katanya. “Separuh lagi soal ‘dan’, ‘atau’, dan ‘jika’.” Di bawah, para-para sudah penuh teri yang mengilap seperti serbuk perak, dan Mak Ros memanggil namanya dari halaman."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/keterturunan-dan-konsistensi-aksiomatik/cerpen-intermezzo-1.webp",
+        "caption": "Wak Saman menahan tangan Aini di depan rak lampu yang semuanya menyala, sementara di balik jendela bagan-bagan di teluk membalas dengan kedip bingung.",
+        "quote": "Kau cuma menyentuh retaknya."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/keterturunan-dan-konsistensi-aksiomatik/cerpen-intermezzo-2.webp",
+        "caption": "Subuh di Pulau Pasaran: Aini menebar teri di para-para bambu dengan serok di tangan, dan di ujung jembatan lampu-lampu Menara Pasaran padam satu per satu.",
+        "quote": "Berpura-pura kebalikannya benar, lalu menunggu buku itu patah."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Buku lampu: setiap lampu harus bisa ditunjuk alasannya",
+        "texConcept": "Derivasi aksiomatik dari Γ",
+        "formula": "\\varphi_i \\in \\Gamma, \\text{ aksioma, atau MP}",
+        "explanation": "Setiap baris derivasi adalah premis, aksioma, atau hasil modus ponens dari baris sebelumnya."
+      },
+      {
+        "storyElement": "Empat belas pelat kuningan bertimbul",
+        "texConcept": "Empat belas skema aksioma",
+        "formula": "(10)\\; \\lnot\\varphi \\to (\\varphi \\to \\psi)",
+        "explanation": "Setiap pelat adalah satu skema; huruf-hurufnya boleh diganti formula apa pun secara seragam."
+      },
+      {
+        "storyElement": "Tuas Penurun yang menyalakan “B” dari “kalau A maka B” dan “A”",
+        "texConcept": "Modus ponens",
+        "formula": "\\psi,\\; \\psi \\to \\varphi \\;\\leadsto\\; \\varphi",
+        "explanation": "Satu-satunya aturan inferensi sistem aksiomatik."
+      },
+      {
+        "storyElement": "Menara terang buta: semua lampu dan semua lawannya menyala",
+        "texConcept": "Himpunan tak konsisten menurunkan setiap formula",
+        "formula": "\\Gamma \\vdash \\bot \\iff \\Gamma \\vdash \\varphi \\text{ untuk setiap } \\varphi",
+        "explanation": "Begitu ⊥ terturunkan, aksioma 12 (pelat kedua belas) menurunkan segalanya."
+      },
+      {
+        "storyElement": "Kabar Bagan Tegal, dua aturan pelabuhan, dan kabar rusak dari Pahawang",
+        "texConcept": "Himpunan premis contoh",
+        "formula": "\\Gamma = \\{p_0,\\; p_0 \\to p_1,\\; p_1 \\to p_2,\\; \\lnot p_2\\}",
+        "explanation": "Laut teduh, teri naik, jaring diangkat, dan kabar keliru bahwa jaring tidak diangkat."
+      },
+      {
+        "storyElement": "Aini mencatat ulang “teri naik”, dan menara runtuh",
+        "texConcept": "Proposisi 1",
+        "formula": "\\Gamma \\vdash \\varphi,\\; \\Gamma \\cup \\{\\varphi\\} \\vdash \\bot \\Rightarrow \\Gamma \\vdash \\bot",
+        "explanation": "Menambahkan kesimpulan yang sudah terturunkan hanya membuka retak yang sudah ada di Γ."
+      },
+      {
+        "storyElement": "Penurun hanya menelusuri ke depan dari baris yang baru dicatat",
+        "texConcept": "Ketidakkonsistenan bisa ada sebelum ditemukan",
+        "formula": "\\Gamma \\vdash \\bot \\text{ tanpa derivasinya tertulis}",
+        "explanation": "Γ ⊢ ⊥ berarti derivasinya ada, bukan berarti seseorang sudah menuliskannya."
+      },
+      {
+        "storyElement": "“Jaring diangkat” terturunkan, padahal “jaring tidak diangkat” tertulis",
+        "texConcept": "Proposisi 3",
+        "formula": "\\Gamma \\vdash \\varphi,\\; \\lnot\\varphi \\in \\Gamma \\Rightarrow \\Gamma \\vdash \\bot",
+        "explanation": "Aksioma 10 dan dua modus ponens menurunkan ⊥."
+      },
+      {
+        "storyElement": "Lampu lawan berkap madu bertepi prada emas",
+        "texConcept": "Premis percobaan ¬φ",
+        "formula": "\\Gamma \\cup \\{\\lnot\\varphi\\}",
+        "explanation": "Kebalikan dari kabar yang diuji, ditambahkan sementara ke himpunan premis."
+      },
+      {
+        "storyElement": "Sembilan lampu, yang terakhir berkedip merah",
+        "texConcept": "Proposisi 2, arah pertama",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot",
+        "explanation": "Monotonisitas, refleksivitas, aksioma 10, dan dua modus ponens."
+      },
+      {
+        "storyElement": "Tuas Teorema Deduksi, pelat ketiga belas, pelat keempat belas",
+        "texConcept": "Proposisi 2, arah kedua",
+        "formula": "\\Gamma \\vdash \\lnot\\varphi \\to \\bot,\\; \\Gamma \\vdash \\lnot\\lnot\\varphi,\\; \\Gamma \\vdash \\varphi",
+        "explanation": "Premis percobaan dipindah ke depan panah, kemustahilan diubah menjadi negasi ganda, lalu negasi ganda dibuang."
+      },
+      {
+        "storyElement": "Membuktikan “Bagan Tegal tidak turun” dengan menyalakan “Bagan Tegal turun”",
+        "texConcept": "Latihan: versi cermin",
+        "formula": "\\Gamma \\vdash \\lnot\\varphi \\iff \\Gamma \\cup \\{\\varphi\\} \\vdash \\bot",
+        "explanation": "Arah ke kiri cukup dengan Teorema Deduksi dan aksioma 13."
+      },
+      {
+        "storyElement": "Menara di seberang selat yang tak memasang pelat keempat belas",
+        "texConcept": "Pengayaan: sistem tanpa eliminasi negasi ganda",
+        "formula": "\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot \\Rightarrow \\Gamma \\vdash \\lnot\\lnot\\varphi",
+        "explanation": "Tanpa aksioma 14, jalan dari lampu lawan hanya sampai negasi ganda. Logika intuisionistik menolak aksioma ini sebagai prinsip umum."
+      },
+      {
+        "storyElement": "Dua aturan darurat dan kabar “bagan tidak ditarik” di malam badai",
+        "texConcept": "Himpunan premis contoh untuk Proposisi 4",
+        "formula": "\\Gamma = \\{p_3 \\to p_4,\\; \\lnot p_3 \\to p_4,\\; \\lnot p_4\\}",
+        "explanation": "Ada angin barat atau tidak, bagan ditarik; padahal ada kabar bagan tidak ditarik."
+      },
+      {
+        "storyElement": "Lampu “angin barat datang” dan “angin barat tidak datang” sama-sama meruntuhkan",
+        "texConcept": "Proposisi 4",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\bot,\\; \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot \\Rightarrow \\Gamma \\vdash \\bot",
+        "explanation": "Tak perlu tahu mana yang benar: bila kedua cabang runtuh, Γ sudah runtuh."
+      },
+      {
+        "storyElement": "Aturan darurat yang terlalu mutlak, bukan kabar pengawas, yang keliru",
+        "texConcept": "Ketidakkonsistenan adalah sifat himpunan",
+        "formula": "\\Gamma \\vdash \\bot",
+        "explanation": "Proposisi-proposisi ini tidak menunjuk anggota mana yang salah; mereka hanya berkata bahwa himpunan itu tak bisa dipakai."
+      },
+      {
+        "storyElement": "Penurun baru separuh jadi: belum terbukti tak pernah melewatkan kabar yang benar",
+        "texConcept": "Teorema kelengkapan",
+        "formula": "\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi",
+        "explanation": "Sifat-sifat di topik ini dipakai dalam bukti teorema kelengkapan di bab berikutnya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Cumi Kecil dan Kerang-Kerang Bercahaya",
+    "subtitle": "Dongeng ceria tentang teluk yang dihiasi lampu bagan, nenek lumba-lumba yang menyimpan kabar di deretan kerang bercahaya, kepiting pengantar kabar, ikan buntal yang suka membantah, dan seekor cumi kecil yang belajar menguji kabar dengan membayangkan kebalikannya",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Kerang-Kerang di Dasar Teluk",
+        "text": "Setiap malam, lampu-lampu bagan menyala di atas teluk. Cahayanya turun sampai ke dasar laut. Di sana Nek Lumba, lumba-lumba tua yang bijak, menyimpan kabar di sebaris kerang. Setiap kerang memegang satu kabar, dan kerangnya bercahaya lembut. “Satu kerang, satu kabar,” kata Nek Lumba. “Dan setiap kabar harus ada alasannya.” Cumi Kecil suka sekali menonton kerang-kerang itu berkelip.",
+        "image": "/images/keterturunan-dan-konsistensi-aksiomatik/fabel-1.webp",
+        "parentTip": "Deretan kerang ini seperti daftar kalimat yang kita yakini. Dalam logika, setiap kalimat yang dicatat harus punya alasan: karena dikabarkan, karena aturan, atau karena disimpulkan dari kalimat lain."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Kabar dari Si Capit",
+        "text": "Si Capit, kepiting kecil pengantar kabar, berlari menyamping membawa dua kabar. “Lampu bagan merah menyala!” Kerang pertama bercahaya. “Kalau lampu bagan merah menyala, teri-teri berkumpul!” Kerang kedua bercahaya. Nek Lumba mengangguk. “Kalau begitu, teri berkumpul,” katanya, dan kerang ketiga bercahaya. Tiba-tiba Buntal menggembung. “Teri tidak berkumpul!” serunya, lalu ia menaruh kerangnya sendiri di ujung barisan.",
+        "image": "/images/keterturunan-dan-konsistensi-aksiomatik/fabel-2.webp",
+        "parentTip": "Dari “lampu merah menyala” dan “kalau lampu merah menyala, teri berkumpul”, kita menyimpulkan “teri berkumpul”. Lalu Buntal menambahkan kabar yang membantahnya. Tanyakan kepada anak: bisakah keduanya benar sekaligus?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Semua Kerang Menyala",
+        "text": "Byar! Semua kerang di dasar teluk menyala sekaligus. Kerang “ada teri” menyala. Kerang “tidak ada teri” juga menyala. Kerang “ombak besar” dan “ombak kecil” menyala bersama. Teri-teri berputar kebingungan. “Mana yang benar? Mana yang benar?” Cumi Kecil menutup matanya dengan delapan lengan. Terlalu terang, sampai tak ada yang bisa dibaca.",
+        "image": "/images/keterturunan-dan-konsistensi-aksiomatik/fabel-3.webp",
+        "parentTip": "Kalau sebuah daftar memuat kabar dan kebalikannya, daftar itu bisa dipakai untuk membenarkan apa saja. Ahli logika menyebutnya tak konsisten. Semua kerang menyala berarti tak ada lagi yang bisa dibedakan."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Bayangkan Kebalikannya",
+        "text": "Nek Lumba mengangkat kerang Buntal, dan cahaya kembali tenang. “Nek, bagaimana aku tahu teri memang berkumpul?” tanya Cumi Kecil. Nek Lumba tersenyum. “Coba bayangkan kebalikannya. Taruh kerang pura-pura: teri tidak berkumpul.” Cumi Kecil menaruhnya pelan-pelan. Byar! Semua kerang menyala lagi. “Nah,” kata Nek Lumba sambil mengangkat kerang pura-pura itu. “Kalau kebalikannya membuat semuanya kacau, berarti teri memang berkumpul.”",
+        "image": "/images/keterturunan-dan-konsistensi-aksiomatik/fabel-4.webp",
+        "parentTip": "Inilah cara membuktikan dengan membayangkan kebalikannya. Kalau menambahkan kebalikan sebuah kabar membuat daftar menjadi kacau, maka kabar itu sendiri sudah mengikuti dari daftar. Anak bisa mencobanya dengan teka-teki sederhana."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Dua Jalan, Satu Masalah",
+        "text": "Buntal merajuk dan menaruh kerangnya lagi. “Ombak besar atau ombak kecil, kerangku tetap benar!” Cumi Kecil mencoba kerang pura-pura “ombak besar”. Byar, semua menyala. Ia mencoba “ombak kecil”. Byar, semua menyala lagi. “Dua-duanya kacau,” kata Cumi Kecil pelan. “Berarti yang kacau barisan kita sendiri, bukan ombaknya.” Buntal mengempis, malu, lalu mengambil kembali kerangnya. Malam itu kerang-kerang berkelip tenang lagi.",
+        "image": "/images/keterturunan-dan-konsistensi-aksiomatik/fabel-5.webp",
+        "parentTip": "Kalau dua kemungkinan yang berlawanan sama-sama membuat daftar kacau, berarti daftar itu sudah kacau sejak awal. Kita tak perlu tahu ombaknya besar atau kecil untuk tahu ada kabar yang harus diperiksa ulang."
+      }
+    ],
+    "moral": "Kabar yang saling membantah membuat semuanya menyala dan tak ada yang bisa dibaca. Untuk menguji sebuah kabar, bayangkan kebalikannya: kalau kebalikannya membuat kacau, kabar itu benar mengikuti. Dan kalau dua kemungkinan sama-sama membuat kacau, periksalah barisan kabarmu sendiri."
+  },
+  "poem": {
+    "title": "Pantun Lampu Bagan",
+    "subtitle": "Sepuluh bait pantun tentang buku lampu yang tak boleh menebak, kabar yang diuji dengan lawannya, dan menara yang runtuh bila dua kabar saling membantah, dari Pulau Pasaran di Teluk Lampung",
+    "image": "/images/keterturunan-dan-konsistensi-aksiomatik/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Teri direbus di kuali besar,",
+          "Dijemur pagi di para-para;",
+          "Setiap lampu punya dasar,",
+          "Kabar, pola, atau tuas perkara."
+        ]
+      },
+      {
+        "lines": [
+          "Bagan berlampu di Teluk Betung,",
+          "Teri berkumpul di bawah sinar;",
+          "Kabar dan lawan bila bergabung,",
+          "Semua lampu ikut berpendar."
+        ]
+      },
+      {
+        "lines": [
+          "Kopi robusta dari Liwa,",
+          "Diseduh panas pagi dan petang;",
+          "Kesimpulan jangan dicela,",
+          "Retak lama yang jadi terang."
+        ]
+      },
+      {
+        "lines": [
+          "Perahu pulang ke Kota Karang,",
+          "Lewat jembatan berpagar kayu;",
+          "Hendak menguji kabar yang datang,",
+          "Nyalakan lawannya di rak yang satu."
+        ]
+      },
+      {
+        "lines": [
+          "Keripik pisang dari Bandar Lampung,",
+          "Renyah dimakan di kala senja;",
+          "Kabar terturunkan, lawannya tersandung,",
+          "Lawan tersandung, kabar pun nyata."
+        ]
+      },
+      {
+        "lines": [
+          "Tapis bersulam benang emas,",
+          "Dipakai menari di hari raya;",
+          "Deduksi memindah, pelat mengupas,",
+          "Sangkalan ganda lenyap semua."
+        ]
+      },
+      {
+        "lines": [
+          "Gamolan bambu dipukul pelan,",
+          "Bunyinya sampai ke Pulau Tegal;",
+          "Hendak membuktikan sebuah sangkalan,",
+          "Nyalakan yang disangkal, lihat ia gagal."
+        ]
+      },
+      {
+        "lines": [
+          "Lumba-lumba di Teluk Kiluan,",
+          "Melompat riang di pagi cerah;",
+          "Lawan tertulis di buku tuan,",
+          "Dua tuas, menara pun pecah."
+        ]
+      },
+      {
+        "lines": [
+          "Angin barat bertiup kencang,",
+          "Bagan ditarik ke teluk dalam;",
+          "Ya dan tidak sama tumbang,",
+          "Bukunya retak sejak semalam."
+        ]
+      },
+      {
+        "lines": [
+          "Gunung Betung bersaput awan,",
+          "Teri dijemur di atas bilah;",
+          "Bekal disimpan untuk kelengkapan,",
+          "Dan, atau, jika esok dijelajah."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun adalah bentuk puisi Melayu yang juga hidup di pesisir Lampung, dalam pidato adat, dendang, dan percakapan. Setiap bait di sini bersajak a-b-a-b: dua baris sampiran dari kehidupan di sekitar Teluk Lampung, seperti teri rebus dan para-para di Pulau Pasaran, bagan berlampu, kopi robusta dari dataran tinggi Lampung Barat, jembatan ke Kota Karang, keripik pisang, kain tapis bersulam benang emas, gamolan bambu, lumba-lumba Teluk Kiluan, angin barat, dan Gunung Betung, lalu dua baris isi yang membawa satu gagasan. Berturut-turut: setiap baris derivasi punya alasan; himpunan tak konsisten menurunkan segalanya; Proposisi 1, kesimpulan yang terturunkan tak bisa disalahkan; Proposisi 2 sebagai cara menguji; kedua arah Proposisi 2; arah kedua lewat Teorema Deduksi dan aksioma 13 serta 14; versi cermin dalam latihan; Proposisi 3; Proposisi 4; dan bekal untuk teorema kelengkapan serta topik berikutnya tentang penghubung."
+  },
+  "verse": {
+    "surahTitle": "Lampu yang Dinyalakan untuk Diuji",
+    "subtitle": "Sembilan ayat alegoris tentang buku yang tak boleh menebak, kabar yang diuji dengan lawannya, dan retak yang selalu bisa ditelusuri ke pangkalnya",
+    "invocation": "Dengan kesabaran seorang penjaga menara yang menunjuk alasan setiap lampu, dan keberanian seorang anak yang mau menyalakan kebalikan dari apa yang ia yakini.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah buku yang setiap barisnya berasal dari kabar, dari pola yang terpahat, atau dari dua baris yang mendahuluinya. Buku itu tidak menebak, dan karena itu ia bisa dipercaya.",
+        "gloss": "Derivasi dari $\\Gamma$: setiap baris anggota $\\Gamma$, aksioma, atau hasil modus ponens. $\\Gamma \\vdash \\varphi$ bila ada derivasi yang berakhir di $\\varphi$."
+      },
+      {
+        "number": 2,
+        "text": "Dan bila dari buku itu muncul yang mustahil, maka segala lampu menyala, yang ada dan yang tiada, hingga terang itu sendiri menjadi kebutaan.",
+        "gloss": "Himpunan tak konsisten, $\\Gamma \\vdash \\bot$, menurunkan setiap formula lewat aksioma 12, $\\bot \\to \\varphi$."
+      },
+      {
+        "number": 3,
+        "text": "Janganlah kamu menyalahkan kesimpulan yang telah lahir dari buku itu. Bila menuliskannya kembali meruntuhkan buku, sesungguhnya buku itu telah runtuh sebelumnya.",
+        "gloss": "Proposisi 1: bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten."
+      },
+      {
+        "number": 4,
+        "text": "Bila kamu hendak mengetahui apakah sebuah kabar lahir dari bukumu, nyalakanlah lawannya di sampingnya, lalu saksikan apakah buku itu bertahan.",
+        "gloss": "Proposisi 2: $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten."
+      },
+      {
+        "number": 5,
+        "text": "Kabar yang telah lahir tidak akan sanggup hidup berdampingan dengan lawannya. Dua tarikan tuas cukup untuk menyingkap pertentangan itu.",
+        "gloss": "Arah pertama Proposisi 2: monotonisitas, refleksivitas, aksioma 10 $\\lnot\\varphi \\to (\\varphi \\to \\bot)$, dan dua modus ponens."
+      },
+      {
+        "number": 6,
+        "text": "Dan bila lawannya meruntuhkan buku, lepaskanlah lawan itu ke depan panah, ubahlah kemustahilan menjadi penyangkalan, lalu kupaslah dua lapis penyangkalan. Maka kabar itu berdiri sendiri.",
+        "gloss": "Arah kedua Proposisi 2: Teorema Deduksi memberi $\\Gamma \\vdash \\lnot\\varphi \\to \\bot$, aksioma 13 memberi $\\Gamma \\vdash \\lnot\\lnot\\varphi$, aksioma 14 memberi $\\Gamma \\vdash \\varphi$."
+      },
+      {
+        "number": 7,
+        "text": "Adapun untuk membuktikan sebuah penyangkalan, nyalakanlah yang disangkal. Jalan pulangnya lebih pendek, sebab tak ada lapis kedua yang perlu dikupas.",
+        "gloss": "Latihan dari naskah: $\\Gamma \\vdash \\lnot\\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten. Arah ke kiri tidak memerlukan aksioma 14."
+      },
+      {
+        "number": 8,
+        "text": "Celakalah buku yang melahirkan sebuah kabar sementara lawannya telah tertulis di halamannya sendiri. Ia tak memerlukan pengujian; retaknya telah tampak.",
+        "gloss": "Proposisi 3: bila $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$, maka $\\Gamma$ tak konsisten."
+      },
+      {
+        "number": 9,
+        "text": "Dan bila dua jalan yang berlawanan sama-sama berujung pada keruntuhan, janganlah kamu bertanya jalan mana yang benar. Kembalilah ke pangkalnya, sebab di sanalah retak itu berada.",
+        "gloss": "Proposisi 4: bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ keduanya tak konsisten, maka $\\Gamma$ tak konsisten. Buktinya lewat Proposisi 2 lalu Proposisi 1; naskah menjadikannya latihan."
+      }
+    ],
+    "closingReflection": "Ada keyakinan yang kita uji dengan menatapnya lurus-lurus, dan ada yang lebih jujur bila diuji dengan membayangkan kebalikannya. Bila kebalikannya tak bisa berdiri, keyakinan itu kokoh. Bila setiap kemungkinan sama-sama runtuh, barangkali yang perlu diperiksa bukan dunia, melainkan catatan kita sendiri tentang dunia."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bolehkah Kita Membuktikan dengan Menyalakan Lawannya?",
+    "setting": "Di lantai atas Menara Pasaran pada malam yang teduh, ketika rak-rak lampu menyala tenang, empat belas pelat kuningan berkilau di dinding, lampu lawan bertepi prada emas padam di ujung rak, dan di luar jendela bagan-bagan Teluk Lampung berkedip mengirim kabar",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, ingatkan aku dulu. Kapan sebuah himpunan $\\Gamma$ disebut tak konsisten dalam sistem aksiomatik kita?",
+        "choices": [
+          {
+            "label": "Bila ada derivasi dari $\\Gamma$ yang berakhir di $\\bot$, yaitu $\\Gamma \\vdash \\bot$.",
+            "nextId": "t2",
+            "insight": "Tepat. Konsisten berarti $\\Gamma \\nvdash \\bot$. Dan karena aksioma 12, $\\bot \\to \\varphi$, himpunan yang tak konsisten menurunkan setiap formula."
+          },
+          {
+            "label": "Bila salah satu anggota $\\Gamma$ salah.",
+            "nextId": "t2",
+            "insight": "Itu soal benar dan salah, wilayah semantik. Konsistensi adalah gagasan teori bukti: $\\Gamma$ tak konsisten bila $\\Gamma \\vdash \\bot$, tanpa menyebut valuasi apa pun."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Misalkan $\\Gamma \\vdash \\varphi$, dan seseorang menambahkan $\\varphi$ ke $\\Gamma$. Ternyata $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten. Siapa yang patut disalahkan?",
+        "choices": [
+          {
+            "label": "$\\Gamma$ sendiri. Karena $\\varphi$ sudah terturunkan dari $\\Gamma$, derivasi $\\bot$ dari $\\Gamma \\cup \\{\\varphi\\}$ bisa diubah menjadi derivasi $\\bot$ dari $\\Gamma$.",
+            "nextId": "t3",
+            "insight": "Benar, itulah Proposisi 1. Setiap anggota $\\Gamma \\cup \\{\\varphi\\}$ terturunkan dari $\\Gamma$, jadi transitivitas memberi $\\Gamma \\vdash \\bot$."
+          },
+          {
+            "label": "Formula $\\varphi$ yang baru ditambahkan.",
+            "nextId": "t3",
+            "insight": "Kelihatannya begitu, tetapi $\\varphi$ sudah terturunkan dari $\\Gamma$. Sambungkan derivasi $\\varphi$ dari $\\Gamma$ dengan derivasi $\\bot$ dari $\\Gamma \\cup \\{\\varphi\\}$: hasilnya derivasi $\\bot$ dari $\\Gamma$. Retaknya sudah ada."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Sekarang aku ingin tahu apakah $\\Gamma \\vdash \\varphi$, tetapi aku tak tahu bagaimana menyusun derivasinya. Pertanyaan lain apa yang jawabannya selalu sama dengan pertanyaanku?",
+        "choices": [
+          {
+            "label": "Apakah $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten.",
+            "nextId": "t4",
+            "insight": "Tepat. Proposisi 2: $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Kita boleh mencari $\\bot$ alih-alih mencari $\\varphi$."
+          },
+          {
+            "label": "Apakah $\\Gamma \\cup \\{\\varphi\\}$ konsisten.",
+            "nextId": "t4",
+            "insight": "Itu tidak cukup. Banyak formula yang konsisten dengan $\\Gamma$ tetapi tidak terturunkan darinya. Pertanyaan yang setara adalah apakah $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Mari buktikan arah pertama. Misalkan $\\Gamma \\vdash \\varphi$. Mengapa $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\varphi$, dan mengapa $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\lnot\\varphi$?",
+        "choices": [
+          {
+            "label": "Yang pertama karena monotonisitas, sebab $\\Gamma \\subseteq \\Gamma \\cup \\{\\lnot\\varphi\\}$. Yang kedua karena refleksivitas, sebab $\\lnot\\varphi$ anggota himpunan itu.",
+            "nextId": "t5",
+            "insight": "Benar. Derivasi dari $\\Gamma$ juga derivasi dari himpunan yang lebih besar, dan satu baris $\\lnot\\varphi$ sudah derivasi dari himpunan yang memuatnya."
+          },
+          {
+            "label": "Keduanya karena Teorema Deduksi.",
+            "nextId": "t5",
+            "insight": "Teorema Deduksi tidak diperlukan di arah ini. Yang pertama monotonisitas, yang kedua refleksivitas. Teorema Deduksi baru dipakai di arah sebaliknya."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Kita sudah memegang $\\varphi$ dan $\\lnot\\varphi$ dari himpunan yang sama. Aksioma mana yang mengantar kita ke $\\bot$, dan berapa modus ponens yang diperlukan?",
+        "choices": [
+          {
+            "label": "Aksioma 10, $\\lnot\\varphi \\to (\\varphi \\to \\bot)$, lalu dua modus ponens: pertama dengan $\\lnot\\varphi$, lalu dengan $\\varphi$.",
+            "nextId": "t6",
+            "insight": "Tepat. Aksioma 10 aslinya $\\lnot\\varphi \\to (\\varphi \\to \\psi)$; kita mengganti $\\psi$ dengan $\\bot$. Karena aksioma, ia terturunkan dari himpunan apa pun."
+          },
+          {
+            "label": "Aksioma 14, $\\lnot\\lnot\\varphi \\to \\varphi$, satu modus ponens.",
+            "nextId": "t6",
+            "insight": "Aksioma 14 membuang negasi ganda; ia tidak membawa ke $\\bot$. Yang kita perlukan adalah aksioma 10, $\\lnot\\varphi \\to (\\varphi \\to \\bot)$, dengan dua modus ponens."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sekarang arah kedua. Kita tahu $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot$. Alat apa yang memindahkan premis percobaan $\\lnot\\varphi$ ke depan panah, dan apa hasilnya?",
+        "choices": [
+          {
+            "label": "Teorema Deduksi, yang menghasilkan $\\Gamma \\vdash \\lnot\\varphi \\to \\bot$.",
+            "nextId": "t7",
+            "insight": "Benar. Premis tambahan pindah menjadi syarat di depan panah. Sekarang $\\Gamma$ sendiri menurunkan bahwa $\\lnot\\varphi$ membawa ke kemustahilan."
+          },
+          {
+            "label": "Monotonisitas, yang menghasilkan $\\Gamma \\vdash \\bot$.",
+            "nextId": "t7",
+            "insight": "Monotonisitas hanya menambah premis, tidak membuangnya. Untuk memindahkan $\\lnot\\varphi$ ke depan panah kita perlu Teorema Deduksi: $\\Gamma \\vdash \\lnot\\varphi \\to \\bot$."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Dari $\\Gamma \\vdash \\lnot\\varphi \\to \\bot$, bagaimana kita sampai ke $\\varphi$?",
+        "choices": [
+          {
+            "label": "Aksioma 13 memberi $(\\lnot\\varphi \\to \\bot) \\to \\lnot\\lnot\\varphi$, jadi $\\Gamma \\vdash \\lnot\\lnot\\varphi$. Lalu aksioma 14 memberi $\\lnot\\lnot\\varphi \\to \\varphi$, jadi $\\Gamma \\vdash \\varphi$.",
+            "nextId": "t8",
+            "insight": "Tepat, dan dengan itu Proposisi 2 terbukti. Dua modus ponens bertingkat, dua aksioma, satu Teorema Deduksi."
+          },
+          {
+            "label": "Aksioma 12 memberi $\\bot \\to \\varphi$, jadi selesai.",
+            "nextId": "t8",
+            "insight": "Aksioma 12 butuh $\\bot$ di tangan, padahal $\\Gamma$ sendiri belum tentu menurunkan $\\bot$; yang kita punya hanya $\\Gamma \\vdash \\lnot\\varphi \\to \\bot$. Jalannya lewat aksioma 13 ke $\\lnot\\lnot\\varphi$, lalu aksioma 14 ke $\\varphi$."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Naskah memberi latihan: buktikan bahwa $\\Gamma \\vdash \\lnot\\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten. Pada arah ke kiri, apakah kita masih memerlukan aksioma 14?",
+        "choices": [
+          {
+            "label": "Tidak. Teorema Deduksi memberi $\\Gamma \\vdash \\varphi \\to \\bot$, dan aksioma 13 langsung memberi $\\Gamma \\vdash \\lnot\\varphi$.",
+            "nextId": "t9",
+            "insight": "Benar. Sasaran kita sudah berbentuk negasi, jadi tak ada negasi ganda yang perlu dibuang. Arah ke kanan sama seperti Proposisi 2: monotonisitas, refleksivitas, aksioma 10, dua modus ponens."
+          },
+          {
+            "label": "Ya, aksioma 14 selalu diperlukan untuk bukti lewat kemustahilan.",
+            "nextId": "t9",
+            "insight": "Di versi cermin ini tidak. Dari $\\Gamma \\vdash \\varphi \\to \\bot$, aksioma 13 langsung memberi $\\Gamma \\vdash \\lnot\\varphi$. Aksioma 14 hanya diperlukan bila sasarannya pernyataan positif $\\varphi$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Misalkan $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi$ sudah tertulis sebagai anggota $\\Gamma$. Perlukah kita menambahkan apa pun untuk menunjukkan $\\Gamma$ tak konsisten?",
+        "choices": [
+          {
+            "label": "Tidak. Refleksivitas memberi $\\Gamma \\vdash \\lnot\\varphi$, aksioma 10 memberi $\\lnot\\varphi \\to (\\varphi \\to \\bot)$, dan dua modus ponens memberi $\\Gamma \\vdash \\bot$.",
+            "nextId": "t10",
+            "insight": "Tepat, itulah Proposisi 3. Bisa juga dilihat dari Proposisi 2: karena $\\lnot\\varphi \\in \\Gamma$, himpunan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ sama dengan $\\Gamma$."
+          },
+          {
+            "label": "Perlu, kita harus menambahkan $\\lnot\\varphi$ lagi sebagai premis percobaan.",
+            "nextId": "t10",
+            "insight": "Menambahkannya lagi tidak mengubah apa pun, sebab $\\Gamma \\cup \\{\\lnot\\varphi\\} = \\Gamma$ bila $\\lnot\\varphi \\in \\Gamma$. Lawannya sudah tertulis; $\\Gamma$ sudah tak konsisten."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Terakhir, misalkan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ juga tak konsisten. Haruskah kita tahu apakah $\\varphi$ benar untuk menyimpulkan sesuatu tentang $\\Gamma$?",
+        "choices": [
+          {
+            "label": "Tidak. Dari $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, Proposisi 2 memberi $\\Gamma \\vdash \\varphi$. Bersama $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, Proposisi 1 memberi $\\Gamma$ tak konsisten.",
+            "nextId": "t11",
+            "insight": "Tepat, itulah Proposisi 4, yang naskah jadikan latihan. Kedua cabang runtuh, jadi pangkalnya sudah runtuh."
+          },
+          {
+            "label": "Ya, kita harus tahu dulu cabang mana yang benar.",
+            "nextId": "t11",
+            "insight": "Tidak perlu. Bila $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot$, maka $\\Gamma \\vdash \\varphi$ menurut Proposisi 2, dan Proposisi 1 meruntuhkan $\\Gamma$. Kita tak pernah memeriksa kebenaran $\\varphi$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Bila sebuah himpunan tak konsisten, apakah proposisi-proposisi ini memberi tahu kita anggota mana yang keliru?",
+        "choices": [
+          {
+            "label": "Tidak. Ketidakkonsistenan adalah sifat himpunan sebagai satu kesatuan. Mencari anggota yang perlu dibuang adalah pekerjaan lain.",
+            "nextId": "t12",
+            "insight": "Benar. Misalnya $\\{p_3 \\to p_4, \\lnot p_3 \\to p_4, \\lnot p_4\\}$ tak konsisten, tetapi membuang anggota mana pun menyisakan himpunan yang terpenuhkan. Logika tidak memilihkan mana yang harus dibuang."
+          },
+          {
+            "label": "Ya, anggota yang terakhir ditambahkan selalu yang keliru.",
+            "nextId": "t12",
+            "insight": "Proposisi 1 justru menunjukkan sebaliknya: menambahkan kesimpulan yang terturunkan tidak pernah menjadi biang keladi. Urutan penambahan tidak menentukan siapa yang salah."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Kata naskah, sifat-sifat ini menarik pada dirinya sendiri, tetapi juga berperan dalam bukti teorema kelengkapan. Apa yang dikatakan teorema itu?",
+        "choices": [
+          {
+            "label": "Bila $\\Gamma \\vDash \\varphi$, maka $\\Gamma \\vdash \\varphi$: setiap konsekuensi semantik bisa diturunkan.",
+            "nextId": "t13",
+            "insight": "Benar. Di akhir buktinya, Proposisi 2 mengubah “$\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten” menjadi “$\\Gamma \\vdash \\varphi$”. Proposisi 3 dan 4 bekerja di tengah jalan."
+          },
+          {
+            "label": "Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$.",
+            "nextId": "t13",
+            "insight": "Itu arah sebaliknya, teorema kesehatan, topik terakhir bab ini. Kelengkapan berkata: bila $\\Gamma \\vDash \\varphi$, maka $\\Gamma \\vdash \\varphi$."
+          }
+        ]
+      },
+      {
+        "id": "t13",
+        "speaker": "Sokrates",
+        "text": "Kalau begitu, kita pulang membawa empat hal. Kesimpulan yang terturunkan tak bisa disalahkan. Keterturunan bisa diuji dengan lawannya. Lawan yang sudah tertulis meretakkan himpunan. Dan bila dua cabang yang berlawanan sama-sama runtuh, pangkalnya sudah runtuh. Lampu lawan boleh padam sekarang, sahabatku; ia sudah menunjukkan apa yang perlu kita lihat."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Aini · Buku Lampu",
+    "authorHandle": "@aini_pasaran",
+    "authorBio": "Kelas sepuluh. Pagi jemur teri di Pulau Pasaran, malam jaga buku lampu di Menara Pasaran. Suka kopi robusta, lampu berkap madu, dan bukti yang setiap barisnya ada alasannya.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Semalam menara di ujung jembatan kami TERANG BUTA gara-gara aku mencatat ulang satu kesimpulan. Ternyata bukan salahku, dan dari situ aku belajar cara membuktikan pakai lawannya. Utas soal KETERTURUNAN dan KONSISTENSI di sistem aksiomatik:",
+        "likes": "612",
+        "reposts": "148"
+      },
+      {
+        "index": 2,
+        "text": "1/ Dasarnya: derivasi = deret baris, tiap baris harus premis, aksioma, atau hasil modus ponens. $\\Gamma \\vdash \\varphi$ artinya ada derivasi dari $\\Gamma$ yang ujungnya $\\varphi$. $\\Gamma$ TAK KONSISTEN kalau $\\Gamma \\vdash \\bot$. Dan kalau sampai $\\bot$, aksioma 12 bikin SEMUA formula terturunkan. Itu kenapa menara jadi terang buta.",
+        "formula": "\\Gamma \\vdash \\bot \\;\\Rightarrow\\; \\Gamma \\vdash \\varphi \\text{ untuk setiap } \\varphi",
+        "likes": "301",
+        "reposts": "62",
+        "reply": {
+          "handle": "@wak_saman_bagan",
+          "displayName": "Wak Saman",
+          "time": "2 jam lalu",
+          "text": "Empat puluh tahun di laut, baru sekali lihat teluk seterang itu. Mudah-mudahan yang terakhir."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Proposisi 1: kalau $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ sendiri tak konsisten. Kesimpulan yang SUDAH terturunkan nggak bisa jadi biang kerok. Sambung derivasi $\\varphi$ sama derivasi $\\bot$-nya, beres. Aku cuma nyentuh retak yang udah ada.",
+        "formula": "\\Gamma \\vdash \\varphi,\\; \\Gamma \\cup \\{\\varphi\\} \\vdash \\bot \\Rightarrow \\Gamma \\vdash \\bot",
+        "likes": "274",
+        "reposts": "51"
+      },
+      {
+        "index": 4,
+        "text": "3/ Ini favoritku, Proposisi 2: $\\Gamma \\vdash \\varphi$ KALAU DAN HANYA KALAU $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Mau tahu kabar terturunkan? Nyalain lampu lawannya, lihat menaranya runtuh atau nggak. Arah pertama: monotonisitas + refleksivitas + aksioma 10 + MP dua kali.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot",
+        "likes": "455",
+        "reposts": "117",
+        "reply": {
+          "handle": "@rizal_penurun",
+          "displayName": "Rizal",
+          "time": "2 jam lalu",
+          "text": "Lampu lawannya sengaja kukasih prada emas biar nggak ada yang lupa matiin."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Arah baliknya keren. Dari $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot$: Teorema Deduksi kasih $\\Gamma \\vdash \\lnot\\varphi \\to \\bot$, aksioma 13 kasih $\\Gamma \\vdash \\lnot\\lnot\\varphi$, aksioma 14 kupas dobel “tidak” jadi $\\Gamma \\vdash \\varphi$. Lampu lawan padam, kabarnya nyala sendirian.",
+        "formula": "\\Gamma \\vdash \\lnot\\varphi \\to \\bot \\;\\Rightarrow\\; \\Gamma \\vdash \\lnot\\lnot\\varphi \\;\\Rightarrow\\; \\Gamma \\vdash \\varphi",
+        "likes": "322",
+        "reposts": "70"
+      },
+      {
+        "index": 6,
+        "text": "5/ Latihan dari naskah: $\\Gamma \\vdash \\lnot\\varphi$ kalau dan hanya kalau $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten. Plot twist: arah ke kiri NGGAK butuh aksioma 14. Cukup Teorema Deduksi + aksioma 13. Kata Wak Saman ada menara di seberang selat yang sengaja nggak pasang pelat 14",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\bot \\;\\Rightarrow\\; \\Gamma \\vdash \\varphi \\to \\bot \\;\\Rightarrow\\; \\Gamma \\vdash \\lnot\\varphi",
+        "likes": "289",
+        "reposts": "58"
+      },
+      {
+        "index": 7,
+        "text": "6/ Proposisi 3: kalau $\\Gamma \\vdash \\varphi$ padahal $\\lnot\\varphi$ udah TERTULIS di $\\Gamma$, ya tak konsisten. Itu kasus malam pertamaku: buku nurunin “jaring diangkat”, padahal ada kabar rusak “jaring tidak diangkat”. Aksioma 10 + MP dua kali.",
+        "formula": "\\Gamma \\vdash \\varphi,\\; \\lnot\\varphi \\in \\Gamma \\Rightarrow \\Gamma \\vdash \\bot",
+        "likes": "246",
+        "reposts": "44",
+        "reply": {
+          "handle": "@bagan_pahawang",
+          "displayName": "Bagan Pahawang",
+          "time": "1 jam lalu",
+          "text": "Maaf ya, lampu sinyal kami kemasukan air. Udah diganti yang baru."
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Proposisi 4 (latihan juga): kalau $\\Gamma \\cup \\{\\varphi\\}$ DAN $\\Gamma \\cup \\{\\lnot\\varphi\\}$ dua-duanya tak konsisten, $\\Gamma$ udah tak konsisten. Malam badai: “angin barat datang” runtuh, “nggak datang” juga runtuh. Nggak usah nebak cuaca, bukunya yang retak. Kata naskah, semua ini bekal buat teorema KELENGKAPAN. Lanjut di utas berikutnya!",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\bot,\\; \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot \\Rightarrow \\Gamma \\vdash \\bot",
+        "likes": "533",
+        "reposts": "126"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari Menara Pasaran.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Buku yang tak boleh menebak adalah buku yang bisa dipercaya.",
+        "resonance": "Setiap baris derivasi adalah premis, aksioma, atau hasil modus ponens. $\\Gamma \\vdash \\varphi$ bila ada derivasi dari $\\Gamma$ yang berakhir di $\\varphi$."
+      },
+      {
+        "number": "02",
+        "text": "Terang yang menyalakan segalanya sama butanya dengan gelap.",
+        "resonance": "Himpunan tak konsisten menurunkan setiap formula, jadi tak lagi membedakan apa pun: $\\Gamma \\vdash \\bot \\iff \\Gamma \\vdash \\varphi$ untuk setiap $\\varphi$."
+      },
+      {
+        "number": "03",
+        "text": "Kesimpulan yang sah tidak pernah menciptakan retak; ia hanya memperlihatkannya.",
+        "resonance": "Proposisi 1: bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten."
+      },
+      {
+        "number": "04",
+        "text": "Untuk mengenal sebuah keyakinan, undanglah kebalikannya duduk di sampingnya.",
+        "resonance": "Proposisi 2: $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten."
+      },
+      {
+        "number": "05",
+        "text": "Jalan pulang menuju “ya” selalu lebih panjang satu langkah daripada jalan menuju “tidak”.",
+        "resonance": "Dari $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot$ ke $\\Gamma \\vdash \\varphi$ perlu aksioma 14; dari $\\Gamma \\cup \\{\\varphi\\} \\vdash \\bot$ ke $\\Gamma \\vdash \\lnot\\varphi$ cukup aksioma 13."
+      },
+      {
+        "number": "06",
+        "text": "Lawan yang sudah tertulis tak perlu diundang.",
+        "resonance": "Proposisi 3: bila $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$, maka $\\Gamma$ tak konsisten. Menambahkan $\\lnot\\varphi$ ke $\\Gamma$ tak mengubah apa pun."
+      },
+      {
+        "number": "07",
+        "text": "Bila setiap jalan berujung runtuh, periksalah tempatmu berangkat.",
+        "resonance": "Proposisi 4: bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ keduanya tak konsisten, maka $\\Gamma$ tak konsisten."
+      },
+      {
+        "number": "08",
+        "text": "Logika memberitahumu bahwa bukumu retak, bukan halaman mana yang harus kau sobek.",
+        "resonance": "Ketidakkonsistenan adalah sifat himpunan. Dalam $\\{p_3 \\to p_4, \\lnot p_3 \\to p_4, \\lnot p_4\\}$, membuang anggota mana pun menyisakan himpunan yang terpenuhkan."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Empat Puluh Tahun di Laut dan Satu Malam Terang Buta",
+    "subtitle": "Catatan batin seorang bekas juragan bagan yang kini menjaga buku lampu Menara Pasaran, dari malam ketika menara terang buta sampai subuh setelah badai",
+    "paragraphs": [
+      "Kopi sudah dingin di gelas kaleng dan anak Ros itu menekan tombol catat dengan wajah orang yang ingin semuanya rapi, teri naik, katanya, biar pengawas mudah baca, dan aku sudah tahu sebelum lampu merahnya berkedip, aku sudah tahu sejak kabar Pahawang masuk tersendat-sendat seperti orang batuk, tapi Penurun cuma menelusuri ke depan dan kabar rusak itu diam saja seperti batu karang di bawah air surut, tak kelihatan sampai ada perahu yang menabraknya, lalu semuanya menyala, lampu ada teri dan lampu tak ada teri, lampu angin barat dan lampu tak ada angin barat, dan di laut bagan-bagan membalas berkedip bingung seperti anak ayam kehilangan induk, dan anak itu menyambar tombol hapus, jangan, Nak, jangan salahkan kabar yang sudah turun dengan sah, kau cuma menyentuh retaknya, retaknya sudah ada sejak kabar Pahawang tertulis.",
+      "Empat puluh tahun aku membaca laut tanpa menara, membaca warna air dan arah angin dan perilaku camar, dan aku sering yakin, dan keyakinan di laut itu mahal kalau salah, makanya aku suka cara Rizal, setiap lampu ada alasannya, tidak ada yang menebak, dan malam berikutnya anak itu menyalakan lampu lawan yang tepinya berprada, jaring tidak diangkat, dan sembilan lampu menyala pelan-pelan sampai yang terakhir merah, lalu Rizal memutar tuas besarnya dan lampu lawan pindah ke depan panah, pelat tiga belas, pelat empat belas, dan kabar aslinya menyala sendirian, dan aku pura-pura tidur supaya anak itu merasa menemukannya sendiri, lalu kutanya soal kabar tidak, dan matanya melebar waktu jalannya lebih pendek, dulu almarhum bapakku bilang, kalau mau tahu tali kuat, jangan cuma dipandangi, tarik ke arah sebaliknya.",
+      "Malam badai itu aku sudah tahu bukunya retak sebelum anak itu mencoba apa-apa, dua aturan darurat yang sama-sama bilang tarik semua bagan dan satu kabar bilang tidak ditarik, tapi aku diam saja, biar dia lihat sendiri, angin barat datang, runtuh, angin barat tidak datang, runtuh lagi, Wak, jadi anginnya datang atau tidak, tak perlu ditebak, Nak, yang retak bukunya, dan paginya ternyata kabarnya benar dan aturannya yang sombong, semua bagan, padahal satu bagan mesinnya rusak, laut selalu lebih rumit daripada aturan, dan sekarang lampu merah di puncak gelap lagi seperti seharusnya, di bawah sana Ros memanggil anaknya, teri sudah perak di para-para, dan aku menuang kopi yang baru, panas, dan memandangi lampu lawan yang padam di ujung rak, emasnya masih berkilau sedikit kena cahaya subuh."
+    ]
+  },
+  "song": {
+    "title": "Nyalakan Lawannya",
+    "artist": "Sanggar Gamolan Teluk Betung",
+    "album": "Almanak Derivasi Aksiomatik · Lagu Keenam",
+    "tempo": "84 BPM · Irama gamolan pesisir",
+    "keySignature": "D Minor",
+    "coverImage": "/images/keterturunan-dan-konsistensi-aksiomatik/lagu-cover.webp",
+    "gradientFrom": "#1F2A44",
+    "gradientTo": "#C9963B",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Lampu-lampu bagan di Teluk Lampung,",
+          "Setiap kabar dicatat di menara ujung,",
+          "Setiap baris harus ada alasannya,",
+          "Kabar, pola, atau tuas penyambungnya."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Nyalakan lawannya, nyalakan lawannya,",
+          "Kalau menara runtuh, kabar pun nyata,",
+          "Lepas ke depan panah, kupas dua tidak,",
+          "Kabar menyala sendiri, lawan pun beranjak."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jangan salahkan kabar yang turun sah,",
+          "Ia hanya menunjuk retak yang sudah,",
+          "Kalau lawan tertulis di buku sendiri,",
+          "Dua tuas ditarik, runtuhlah diri."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Mau buktikan tidak, nyalakan yang ya,",
+          "Jalan pulang lebih pendek adanya,",
+          "Tiga belas cukup, empat belas tak perlu,",
+          "Sangkalan berdiri tanpa ragu."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Angin barat datang, menara runtuh,",
+          "Angin barat tak datang, runtuh pun utuh,",
+          "Tak usah menebak cuaca di laut,",
+          "Bukunya yang retak, bukan kabut."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Lampu merah padam, teluk bisa dibaca,", "Teri perak di para-para, subuh pun tiba."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan diiringi gamolan, gambang bambu khas Lampung Barat yang bilah-bilahnya diikat rotan di atas rangka kayu. Bait 1 dimainkan pelan dengan satu bilah dipukul untuk setiap baris, seperti lampu-lampu buku lampu yang menyala satu per satu. Reff dinyanyikan bersama, dan pada kata “lawannya” sebuah bilah bernada rendah dipukul keras lalu dibungkam tangan, seperti lampu lawan yang dinyalakan sebentar lalu dipadamkan. Bait 2 melambat dan berakhir pada dua pukulan beruntun, dua tarikan tuas modus ponens. Bait 3 lebih pendek dari bait lain, karena jalan pulang menuju sangkalan memang lebih pendek. Bridge memainkan dua pola yang berlawanan di kiri dan kanan gamolan, keduanya berakhir pada nada sumbang yang sama, seperti dua cabang yang sama-sama runtuh. Outro kembali ke satu bilah saja, dipukul pelan sampai bunyinya hilang, seperti lampu merah di puncak menara yang padam menjelang subuh."
+  },
+  "guidedImagery": {
+    "title": "Menyalakan Satu Lampu Lawan",
+    "intro": "Duduklah dengan nyaman, punggung tegak tapi lemas, tangan di pangkuan. Kita akan berjalan dari para-para teri di Pulau Pasaran ke lantai atas sebuah menara gerbang, dan merasakan bagaimana sebuah kabar diuji dengan menyalakan kebalikannya.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Senja di Pulau Pasaran",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di antara para-para bambu di tepi Pulau Pasaran. Teri yang dijemur sejak pagi sudah kering dan berkilau perak, baunya asin dan hangat. Di depanmu Teluk Lampung mulai gelap, dan satu demi satu bagan apung menyalakan lampunya. Di ujung jembatan pendek ke daratan, sebuah menara dari kisi bambu dan kayu kapal mulai menjawab kedip-kedip itu.",
+        "sensoryCue": "Rasakan angin laut yang lembap di wajahmu dan bambu yang kasar di ujung jarimu.",
+        "image": "/images/keterturunan-dan-konsistensi-aksiomatik/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bagaimana mengetahui sebuah kabar terturunkan, dan bagaimana mengetahui catatan kita retak?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Rak yang Setiap Lampunya Beralasan",
+        "durationSeconds": 35,
+        "prompt": "Naiklah ke lantai atas menara. Rak-rak panjang berisi lampu kecil berjajar, dan setiap lampu yang menyala punya alasan yang bisa ditunjuk: sebuah kabar dari laut, sebuah pola dari pelat kuningan di dinding, atau sebuah tuas yang menyambung dua lampu sebelumnya. Rabalah salah satu pelat. Polanya timbul dan dingin di bawah telapak tanganmu.",
+        "sensoryCue": "Tak ada lampu yang menyala tanpa alasan. Tarik napas pelan, dan biarkan rasa teratur itu menenangkanmu.",
+        "conceptAnchor": "Derivasi: setiap baris adalah premis, aksioma, atau hasil modus ponens"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Lampu Lawan Bertepi Emas",
+        "durationSeconds": 40,
+        "prompt": "Di ujung rak ada satu lampu kecil berkap kaca madu, tepinya dilapisi emas tipis. Pilih satu kabar yang ingin kamu uji, lalu bayangkan kebalikannya tertulis di lampu itu. Nyalakan. Perhatikan lampu-lampu lain menyala satu per satu mengikuti alasan-alasannya, sampai lampu merah di puncak menara berkedip. Kebalikan itu tak bisa hidup bersama catatanmu.",
+        "sensoryCue": "Rasakan hangat cahaya madu di wajahmu, lalu degup kecil ketika lampu merah berkedip.",
+        "image": "/images/keterturunan-dan-konsistensi-aksiomatik/section-sangkal.webp",
+        "conceptAnchor": "Proposisi 2: Γ ⊢ φ jika dan hanya jika Γ ∪ {¬φ} tak konsisten"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Lampu Lawan Dipadamkan",
+        "durationSeconds": 35,
+        "prompt": "Sekarang padamkan lampu lawan. Bayangkan sebuah tuas besar memindahkannya ke depan sebuah panah, lalu dua pelat di dinding mengupas lapis demi lapis kata “tidak”. Kabar yang tadi kamu uji menyala sendirian, tenang, tanpa lampu lawan di sampingnya. Ia berdiri di atas alasan-alasannya sendiri.",
+        "sensoryCue": "Hembuskan napas panjang. Rasakan bahumu turun bersama lampu lawan yang padam.",
+        "conceptAnchor": "Arah kedua Proposisi 2: Teorema Deduksi, aksioma 13, aksioma 14"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Dua Berkas di Malam Badai",
+        "durationSeconds": 40,
+        "prompt": "Angin tiba-tiba berubah. Bayangkan dua berkas cahaya dari puncak menara memancar ke dua arah laut yang berlawanan, satu untuk sebuah kemungkinan dan satu untuk kebalikannya. Keduanya pecah menjadi kilau merah di ujungnya. Kamu tak perlu tahu arah mana yang benar. Kamu cukup tahu bahwa catatanmu perlu diperiksa dari pangkalnya. Lalu badai reda, lampu merah padam, dan subuh datang perlahan di atas teluk.",
+        "sensoryCue": "Rasakan lega yang datang bukan dari jawaban, melainkan dari tahu di mana harus mencari.",
+        "image": "/images/keterturunan-dan-konsistensi-aksiomatik/section-simpang.webp",
+        "conceptAnchor": "Proposisi 4: bila Γ ∪ {φ} dan Γ ∪ {¬φ} keduanya tak konsisten, Γ tak konsisten"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang keterturunan dan konsistensi dalam sistem aksiomatik: dari arti $\\Gamma \\vdash \\bot$, mengapa kesimpulan yang terturunkan tak bisa disalahkan, dan cara menguji $\\varphi$ lewat $\\lnot\\varphi$, sampai peran aksioma 13 dan 14, versi cermin dalam latihan, bukti Proposisi 4, apa yang tidak dikatakan proposisi-proposisi ini, dan perannya dalam teorema kelengkapan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa isi topik ini dalam satu kalimat?",
+        "answer": "Empat sifat relasi keterturunan $\\vdash$ dalam sistem aksiomatik yang menghubungkan keterturunan dengan konsistensi, yang menarik pada dirinya sendiri dan masing-masing dipakai dalam bukti teorema kelengkapan."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa arti Γ tak konsisten?",
+        "answer": "$\\Gamma$ tak konsisten bila $\\Gamma \\vdash \\bot$, yaitu ada derivasi dari $\\Gamma$ yang berakhir di $\\bot$. Sebaliknya, $\\Gamma$ konsisten bila $\\Gamma \\nvdash \\bot$. Karena aksioma 12, $\\bot \\to \\varphi$, himpunan yang tak konsisten menurunkan setiap formula.",
+        "formula": "\\Gamma \\text{ konsisten} \\iff \\Gamma \\nvdash \\bot"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa bunyi Proposisi 2, dan mengapa ia disebut inti topik ini?",
+        "answer": "$\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Ia mengizinkan kita menukar pertanyaan keterturunan dengan pertanyaan konsistensi, dan sebaliknya. Ini versi sistem aksiomatik dari pola bukti reductio ad absurdum.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa bunyi keempat proposisi topik ini?",
+        "answer": "Proposisi 1: bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten. Proposisi 2: $\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Proposisi 3: bila $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$, maka $\\Gamma$ tak konsisten. Proposisi 4: bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ keduanya tak konsisten, maka $\\Gamma$ tak konsisten."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Aksioma mana saja yang dipakai, dan apa nomornya?",
+        "answer": "Nomor mengikuti urutan daftar empat belas skema aksioma di naskah. Aksioma 10: $\\lnot\\varphi \\to (\\varphi \\to \\psi)$, dipakai dengan $\\psi$ berupa $\\bot$. Aksioma 13: $(\\varphi \\to \\bot) \\to \\lnot\\varphi$. Aksioma 14: $\\lnot\\lnot\\varphi \\to \\varphi$. Aksioma 12, $\\bot \\to \\varphi$, berperan di latar sebagai alasan himpunan tak konsisten menurunkan segalanya.",
+        "formula": "(10)\\; \\lnot\\varphi \\to (\\varphi \\to \\psi) \\quad (13)\\; (\\varphi \\to \\bot) \\to \\lnot\\varphi \\quad (14)\\; \\lnot\\lnot\\varphi \\to \\varphi"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca Γ ∪ {¬φ}?",
+        "answer": "Himpunan $\\Gamma$ yang ditambah satu anggota, yaitu formula $\\lnot\\varphi$. Dalam bukti lewat Proposisi 2, $\\lnot\\varphi$ berperan sebagai premis percobaan: kita mengandaikannya, lalu melihat apakah $\\bot$ terturunkan. Bila $\\lnot\\varphi$ sudah anggota $\\Gamma$, himpunan itu sama dengan $\\Gamma$."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa itu modus ponens bertingkat?",
+        "answer": "Proposisi dari topik Teorema Deduksi: bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi \\to \\psi$, maka $\\Gamma \\vdash \\psi$. Ia memungkinkan kita memakai modus ponens pada pernyataan “terturunkan dari $\\Gamma$” tanpa menulis derivasi lengkapnya.",
+        "formula": "\\Gamma \\vdash \\varphi,\\; \\Gamma \\vdash \\varphi \\to \\psi \\;\\Rightarrow\\; \\Gamma \\vdash \\psi"
+      },
+      {
+        "id": "faq-8",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa aksioma boleh dipakai di mana saja, misalnya Γ ⊢ ¬φ → (φ → ⊥)?",
+        "answer": "Karena satu baris yang berisi sebuah aksioma sudah merupakan derivasi dari himpunan mana pun. Jadi bila $\\chi$ aksioma, $\\vdash \\chi$, dan menurut monotonisitas $\\Gamma \\vdash \\chi$ untuk setiap $\\Gamma$."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Kalau menambahkan φ meruntuhkan Γ, bukankah φ yang salah?",
+        "answer": "Belum tentu, dan bila $\\Gamma \\vdash \\varphi$, pasti bukan $\\varphi$ sendiri yang menjadi biang keladi. Proposisi 1 berkata: bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ sudah tak konsisten. Menambahkan kesimpulan yang terturunkan hanya membuka retak yang sudah ada."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Bukankah cukup memeriksa bahwa Γ ∪ {φ} konsisten untuk tahu Γ ⊢ φ?",
+        "answer": "Tidak. Banyak formula konsisten dengan $\\Gamma$ tetapi tidak terturunkan darinya. Misalnya, $\\{p_0\\} \\cup \\{p_1\\}$ konsisten, tetapi $p_0 \\nvdash p_1$; kedua fakta ini bisa dipastikan lewat teorema kesehatan di akhir bab ini, dengan valuasi yang membuat $p_0$ dan $p_1$ benar untuk yang pertama, dan valuasi yang membuat $p_0$ benar dan $p_1$ salah untuk yang kedua. Yang setara dengan $\\Gamma \\vdash \\varphi$ adalah bahwa $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, bukan bahwa $\\Gamma \\cup \\{\\varphi\\}$ konsisten."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Kalau Γ tak konsisten, apakah proposisi-proposisi ini memberi tahu anggota mana yang salah?",
+        "answer": "Tidak. Ketidakkonsistenan adalah sifat himpunan sebagai satu kesatuan. Dalam $\\{p_3 \\to p_4, \\lnot p_3 \\to p_4, \\lnot p_4\\}$, membuang anggota mana pun menyisakan himpunan yang terpenuhkan. Memilih apa yang dibuang adalah keputusan di luar logika."
+      },
+      {
+        "id": "faq-12",
+        "category": "Jebakan Umum",
+        "question": "Apakah arah kedua Proposisi 2 bisa memakai aksioma 12, ⊥ → φ, langsung?",
+        "answer": "Tidak. Aksioma 12 hanya berguna bila $\\bot$ sudah terturunkan dari $\\Gamma$, sedangkan yang kita tahu hanya $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot$. Bila $\\Gamma$ konsisten, $\\Gamma \\nvdash \\bot$. Jalannya: Teorema Deduksi ke $\\Gamma \\vdash \\lnot\\varphi \\to \\bot$, aksioma 13 ke $\\Gamma \\vdash \\lnot\\lnot\\varphi$, aksioma 14 ke $\\Gamma \\vdash \\varphi$."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Apa itu lampu lawan di cerita Menara Pasaran?",
+        "answer": "Premis percobaan $\\lnot\\varphi$. Untuk menguji apakah kabar $\\varphi$ terturunkan dari buku lampu $\\Gamma$, Aini menyalakan lampu dengan kabar sebaliknya. Bila menara terang buta, artinya $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot$, maka menurut Proposisi 2, $\\Gamma \\vdash \\varphi$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Analogi",
+        "question": "Mengapa menara yang terang buta mewakili himpunan tak konsisten?",
+        "answer": "Karena himpunan tak konsisten menurunkan setiap formula, termasuk setiap formula dan negasinya. Menara yang semua lampunya menyala, lampu “ada teri” bersama lampu “tak ada teri”, tak lagi bisa membedakan apa pun. Terangnya justru membutakan."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan latihan, Γ ⊢ ¬φ jika dan hanya jika Γ ∪ {φ} tak konsisten?",
+        "answer": "Jawaban di luar naskah. Ke kanan: monotonisitas memberi $\\Gamma \\cup \\{\\varphi\\} \\vdash \\lnot\\varphi$, refleksivitas memberi $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi$, lalu aksioma 10 dan dua modus ponens memberi $\\bot$. Ke kiri: Teorema Deduksi memberi $\\Gamma \\vdash \\varphi \\to \\bot$, dan aksioma 13 memberi $\\Gamma \\vdash \\lnot\\varphi$.",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\bot \\;\\Rightarrow\\; \\Gamma \\vdash \\varphi \\to \\bot \\;\\overset{(13)}{\\Rightarrow}\\; \\Gamma \\vdash \\lnot\\varphi"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana membuktikan Proposisi 4, yang naskah jadikan latihan?",
+        "answer": "Jawaban di luar naskah. Karena $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, Proposisi 2 memberi $\\Gamma \\vdash \\varphi$. Karena juga $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, Proposisi 1 memberi $\\Gamma$ tak konsisten. Jalan lain: latihan memberi $\\Gamma \\vdash \\lnot\\varphi$, Proposisi 2 memberi $\\Gamma \\vdash \\varphi$, lalu aksioma 10 dan dua modus ponens memberi $\\Gamma \\vdash \\bot$."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa arah kedua Proposisi 2 perlu aksioma 14, sedangkan versi cerminnya tidak?",
+        "answer": "Karena aksioma 13 selalu menghasilkan sebuah negasi. Dari $\\lnot\\varphi \\to \\bot$ ia menghasilkan $\\lnot\\lnot\\varphi$, sehingga kita perlu aksioma 14 untuk sampai ke $\\varphi$. Dari $\\varphi \\to \\bot$ ia langsung menghasilkan $\\lnot\\varphi$, yang memang sasaran latihan. Pengayaan: logika intuisionistik menolak aksioma 14 sebagai prinsip umum, dan di sana hanya versi cermin yang berlaku penuh."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah Proposisi 3 bisa diperoleh dari Proposisi 2?",
+        "answer": "Ya, ini catatan di luar naskah. Bila $\\Gamma \\vdash \\varphi$, arah pertama Proposisi 2 memberi $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Bila $\\lnot\\varphi \\in \\Gamma$, himpunan itu sama dengan $\\Gamma$. Naskah memilih bukti langsung yang lebih pendek: aksioma 10 dan dua modus ponens."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apa hubungan Proposisi 2 dengan proposisi semantik Γ ⊨ φ jika dan hanya jika Γ ∪ {¬φ} tak terpenuhkan?",
+        "answer": "Keduanya kembar bentuk. Yang satu tentang derivasi, yang lain tentang valuasi, dari topik Gagasan Semantik di Bab 7. Teorema kesehatan dan kelengkapan nanti menunjukkan bahwa $\\vdash$ dan $\\vDash$ selalu sepakat, dan di bukti kelengkapan kedua proposisi kembar ini dipakai berdampingan.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak konsisten}; \\quad \\Gamma \\vDash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\text{ tak terpenuhkan}"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Di mana tepatnya sifat-sifat ini dipakai dalam bukti teorema kelengkapan?",
+        "answer": "Sekilas ke depan. Proposisi 3 menunjukkan bahwa himpunan lengkap dan konsisten memuat semua yang diturunkannya. Proposisi 4 menjaga konsistensi di setiap langkah Lema Lindenbaum. Proposisi 2 dipakai di akhir untuk mengubah $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten menjadi $\\Gamma \\vdash \\varphi$. Rinciannya ada di bab Kelengkapan."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang keterturunan dan konsistensi dalam sistem aksiomatik, versi proposisional dari bab Axiomatic Derivations dalam Open Logic: pengantar tentang peran sifat-sifat ini dalam teorema kelengkapan, empat proposisi beserta bukti yang diberikan naskah, dan dua latihan. Nomor aksioma mengikuti urutan empat belas skema di topik Aksioma dan Aturan untuk Penghubung Proposisional. Sesudahnya ada catatan tambahan yang ditandai: rincian langkah yang dipadatkan naskah, jawaban latihan, contoh-contoh pelengkap, pengayaan tentang aksioma 14, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Keterturunan dan Konsistensi",
+        "body": "Sekarang kita akan menetapkan sejumlah sifat relasi keterturunan. Sifat-sifat itu menarik pada dirinya sendiri, tetapi masing-masing juga akan berperan dalam bukti teorema kelengkapan."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi 1",
+        "body": "Bila $\\Gamma \\vdash \\varphi$ dan $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma$ tak konsisten.\nBukti. Bila $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten, maka $\\Gamma \\cup \\{\\varphi\\} \\vdash \\bot$. Menurut refleksivitas, $\\Gamma \\vdash \\psi$ untuk setiap $\\psi \\in \\Gamma$. Karena menurut hipotesis juga $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vdash \\psi$ untuk setiap $\\psi \\in \\Gamma \\cup \\{\\varphi\\}$. Menurut transitivitas, $\\Gamma \\vdash \\bot$, artinya $\\Gamma$ tak konsisten.",
+        "formula": "\\Gamma \\vdash \\varphi,\\; \\Gamma \\cup \\{\\varphi\\} \\vdash \\bot \\;\\Longrightarrow\\; \\Gamma \\vdash \\bot"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi 2",
+        "body": "$\\Gamma \\vdash \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten.\nBukti. Pertama, misalkan $\\Gamma \\vdash \\varphi$. Maka $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\varphi$ menurut monotonisitas. $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\lnot\\varphi$ menurut refleksivitas. Kita juga punya $\\vdash \\lnot\\varphi \\to (\\varphi \\to \\bot)$ menurut aksioma 10. Jadi, dengan dua kali menerapkan modus ponens bertingkat, kita peroleh $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot$.\nSekarang andaikan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten, yaitu $\\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot$. Menurut Teorema Deduksi, $\\Gamma \\vdash \\lnot\\varphi \\to \\bot$. $\\Gamma \\vdash (\\lnot\\varphi \\to \\bot) \\to \\lnot\\lnot\\varphi$ menurut aksioma 13, jadi $\\Gamma \\vdash \\lnot\\lnot\\varphi$ menurut modus ponens bertingkat. Karena $\\Gamma \\vdash \\lnot\\lnot\\varphi \\to \\varphi$ (aksioma 14), kita peroleh $\\Gamma \\vdash \\varphi$ dengan modus ponens bertingkat sekali lagi.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Buktikan bahwa $\\Gamma \\vdash \\lnot\\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\varphi\\}$ tak konsisten."
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi 3",
+        "body": "Bila $\\Gamma \\vdash \\varphi$ dan $\\lnot\\varphi \\in \\Gamma$, maka $\\Gamma$ tak konsisten.\nBukti. $\\Gamma \\vdash \\lnot\\varphi \\to (\\varphi \\to \\bot)$ menurut aksioma 10. $\\Gamma \\vdash \\bot$ dengan dua kali menerapkan modus ponens bertingkat.",
+        "formula": "\\Gamma \\vdash \\varphi,\\; \\lnot\\varphi \\in \\Gamma \\;\\Longrightarrow\\; \\Gamma \\vdash \\bot"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi 4",
+        "body": "Bila $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ keduanya tak konsisten, maka $\\Gamma$ tak konsisten.\nBukti. Latihan.",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\bot,\\; \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot \\;\\Longrightarrow\\; \\Gamma \\vdash \\bot"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan",
+        "body": "Buktikan Proposisi 4."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Nomor Aksioma dan Alat yang Dipakai",
+        "body": "Naskah merujuk aksioma dan proposisi lewat label, bukan nomor. Di halaman ini aksioma diberi nomor menurut urutan daftar skema: aksioma 10 adalah $\\lnot\\varphi \\to (\\varphi \\to \\psi)$, aksioma 12 adalah $\\bot \\to \\varphi$, aksioma 13 adalah $(\\varphi \\to \\bot) \\to \\lnot\\varphi$, dan aksioma 14 adalah $\\lnot\\lnot\\varphi \\to \\varphi$. Refleksivitas, monotonisitas, dan transitivitas berasal dari topik Gagasan Teori Bukti; modus ponens bertingkat ($\\Gamma \\vdash \\varphi$ dan $\\Gamma \\vdash \\varphi \\to \\psi$ memberi $\\Gamma \\vdash \\psi$) dan Teorema Deduksi berasal dari topik Teorema Deduksi."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian Langkah yang Dipadatkan",
+        "body": "Di luar naskah. Dalam Proposisi 2 dan 3, aksioma 10 dipakai dengan $\\psi$ diganti $\\bot$. Pernyataan $\\vdash \\lnot\\varphi \\to (\\varphi \\to \\bot)$ berarti formula itu teorema, jadi terturunkan dari $\\Gamma \\cup \\{\\lnot\\varphi\\}$ menurut monotonisitas. Dalam Proposisi 3, modus ponens bertingkat yang pertama memakai $\\Gamma \\vdash \\lnot\\varphi$, yang diperoleh dari refleksivitas karena $\\lnot\\varphi \\in \\Gamma$; yang kedua memakai hipotesis $\\Gamma \\vdash \\varphi$. Dalam Proposisi 1, langkah terakhir memakai akibat transitivitas: bila setiap premis sebuah derivasi terturunkan dari $\\Gamma$, kesimpulannya juga."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Jawaban Latihan Pertama",
+        "body": "Di luar naskah. Ke kanan: bila $\\Gamma \\vdash \\lnot\\varphi$, maka $\\Gamma \\cup \\{\\varphi\\} \\vdash \\lnot\\varphi$ (monotonisitas) dan $\\Gamma \\cup \\{\\varphi\\} \\vdash \\varphi$ (refleksivitas); aksioma 10 dan dua modus ponens bertingkat memberi $\\Gamma \\cup \\{\\varphi\\} \\vdash \\bot$. Ke kiri: bila $\\Gamma \\cup \\{\\varphi\\} \\vdash \\bot$, Teorema Deduksi memberi $\\Gamma \\vdash \\varphi \\to \\bot$; aksioma 13 dan modus ponens bertingkat memberi $\\Gamma \\vdash \\lnot\\varphi$. Arah ke kiri tidak memakai aksioma 14.",
+        "formula": "\\Gamma \\vdash \\lnot\\varphi \\iff \\Gamma \\cup \\{\\varphi\\} \\vdash \\bot"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Jawaban Latihan Kedua",
+        "body": "Di luar naskah. Misalkan $\\Gamma \\cup \\{\\varphi\\}$ dan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ keduanya tak konsisten. Dari yang kedua, Proposisi 2 memberi $\\Gamma \\vdash \\varphi$. Bersama yang pertama, Proposisi 1 memberi $\\Gamma$ tak konsisten. Jalan lain: dari yang pertama, latihan pertama memberi $\\Gamma \\vdash \\lnot\\varphi$; dari yang kedua, $\\Gamma \\vdash \\varphi$; aksioma 10 dan dua modus ponens bertingkat memberi $\\Gamma \\vdash \\bot$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Proposisi 3 lewat Proposisi 2",
+        "body": "Di luar naskah. Bila $\\Gamma \\vdash \\varphi$, arah pertama Proposisi 2 memberi $\\Gamma \\cup \\{\\lnot\\varphi\\}$ tak konsisten. Bila $\\lnot\\varphi \\in \\Gamma$, himpunan $\\Gamma \\cup \\{\\lnot\\varphi\\}$ sama dengan $\\Gamma$. Jadi $\\Gamma$ tak konsisten. Bukti naskah lebih pendek karena tidak memerlukan langkah monotonisitas."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Selalu Berhingga",
+        "body": "Di luar naskah. Himpunan $\\Gamma$ boleh tak hingga, tetapi setiap derivasi adalah barisan berhingga dan hanya memakai berhingga banyak anggota $\\Gamma$. Menyambung dua derivasi, seperti dalam bukti transitivitas yang mendasari Proposisi 1, menghasilkan barisan berhingga lagi. Karena itu, bila $\\Gamma$ tak konsisten, selalu ada himpunan bagian berhingga $\\Gamma_0 \\subseteq \\Gamma$ yang sudah tak konsisten."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Pelengkap: Sembilan Baris",
+        "body": "Di luar naskah. Untuk $\\Gamma = \\{p_0, p_0 \\to p_1, p_1 \\to p_2\\}$, derivasi $\\bot$ dari $\\Gamma \\cup \\{\\lnot p_2\\}$: 1. $p_0$ (premis); 2. $p_0 \\to p_1$ (premis); 3. $p_1$ (MP 1, 2); 4. $p_1 \\to p_2$ (premis); 5. $p_2$ (MP 3, 4); 6. $\\lnot p_2$ (premis); 7. $\\lnot p_2 \\to (p_2 \\to \\bot)$ (aksioma 10); 8. $p_2 \\to \\bot$ (MP 6, 7); 9. $\\bot$ (MP 5, 8). Menurut Proposisi 2, $\\Gamma \\vdash p_2$.",
+        "formula": "\\{p_0,\\; p_0 \\to p_1,\\; p_1 \\to p_2,\\; \\lnot p_2\\} \\vdash \\bot \\;\\Longrightarrow\\; \\{p_0,\\; p_0 \\to p_1,\\; p_1 \\to p_2\\} \\vdash p_2"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Pelengkap: Runtuh dari Dua Arah",
+        "body": "Di luar naskah. Untuk $\\Gamma = \\{p_3 \\to p_4, \\lnot p_3 \\to p_4, \\lnot p_4\\}$: dari $\\Gamma \\cup \\{p_3\\}$, modus ponens memberi $p_4$, lalu aksioma 10 $\\lnot p_4 \\to (p_4 \\to \\bot)$ dan dua modus ponens memberi $\\bot$. Dari $\\Gamma \\cup \\{\\lnot p_3\\}$, jalan yang sama lewat $\\lnot p_3 \\to p_4$. Menurut Proposisi 4, $\\Gamma$ tak konsisten, tanpa perlu menentukan $p_3$ atau $\\lnot p_3$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Aksioma 14 dan Logika Intuisionistik",
+        "body": "Di luar naskah. Tanpa aksioma 14, arah kedua Proposisi 2 hanya sampai di $\\Gamma \\vdash \\lnot\\lnot\\varphi$, sedangkan latihan pertama tetap utuh. Logika intuisionistik menolak $\\lnot\\lnot\\varphi \\to \\varphi$ sebagai prinsip umum: di sana menurunkan kemustahilan dari $\\varphi$ sah untuk membuktikan $\\lnot\\varphi$, tetapi menurunkan kemustahilan dari $\\lnot\\varphi$ belum cukup untuk membuktikan $\\varphi$. Sistem di bab ini klasik karena memuat aksioma 14."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Menuju Teorema Kelengkapan",
+        "body": "Naskah hanya menjanjikan bahwa sifat-sifat ini berperan dalam bukti teorema kelengkapan. Sekilas gambarannya, dibahas penuh di bab Kelengkapan: Proposisi 3 menunjukkan bahwa himpunan lengkap dan konsisten memuat setiap formula yang diturunkannya; Proposisi 4 menjamin bahwa dalam Lema Lindenbaum, bila menambahkan $\\varphi$ merusak konsistensi, menambahkan $\\lnot\\varphi$ tidak; dan Proposisi 2 dipakai untuk menyimpulkan $\\Gamma \\vdash \\varphi$ dari $\\Gamma \\vDash \\varphi$, lewat $\\Gamma \\cup \\{\\lnot\\varphi\\}$ yang tak terpenuhkan sehingga tak konsisten."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Menara Pasaran di Teluk Lampung",
+        "body": "Pulau Pasaran, Bandar Lampung, beberapa tahun dari sekarang. Bagan-bagan apung mengirim kabar lewat kedip cahaya ke Menara Pasaran, dan setiap kabar menjadi baris di buku lampu. Malam pertama, kabar rusak $\\lnot p_2$ dari Bagan Pahawang membuat $\\{p_0, p_0 \\to p_1, p_1 \\to p_2, \\lnot p_2\\}$ tak konsisten; mencatat ulang $p_1$ yang sudah terturunkan hanya memperlihatkan retaknya (Proposisi 1 dan 3). Malam kedua, lampu lawan $\\lnot p_2$ menguji $p_2$ (Proposisi 2). Malam badai, $\\{p_3 \\to p_4, \\lnot p_3 \\to p_4, \\lnot p_4\\}$ runtuh dari dua arah (Proposisi 4)."
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{\\usetoken{S}{derivability} and Consistency}\n\nWe will now establish a number of properties of the !!{derivability}\nrelation.  They are independently interesting, but each will play a\nrole in the proof of the completeness theorem.\n\n\\begin{prop}\\ollabel{prop:provability-contr}\n  If $\\Gamma \\Proves !A$ and $\\Gamma \\cup \\{!A\\}$ is inconsistent,\n  then $\\Gamma$ is inconsistent.\n\\end{prop}\n\n\\begin{proof}\n  If $\\Gamma \\cup \\{!A\\}$ is inconsistent, then $\\Gamma \\cup \\{!A\\}\n  \\Proves \\lfalse$. By \\olref[ptn]{prop:reflexivity}, $\\Gamma \\Proves\n  !B$ for every $!B \\in \\Gamma$. Since also $\\Gamma \\Proves !A$ by\n  hypothesis, $\\Gamma \\Proves !B$ for every $!B \\in \\Gamma \\cup\n  \\{!A\\}$. By \\olref[ptn]{prop:transitivity}, $\\Gamma \\Proves\n  \\lfalse$, i.e., $\\Gamma$ is inconsistent.\n\\end{proof}\n\n\\begin{prop}\n\\ollabel{prop:prov-incons}\n$\\Gamma \\Proves !A$ iff $\\Gamma \\cup \\{\\lnot !A\\}$ is inconsistent.\n\\end{prop}\n\n\\begin{proof}\nFirst suppose $\\Gamma \\Proves !A$. Then $\\Gamma \\cup \\{\\lnot !A\\}\n\\Proves !A$ by \\olref[ptn]{prop:monotonicity}. $\\Gamma \\cup \\{\\lnot\n!A\\} \\Proves \\lnot !A$ by \\olref[ptn]{prop:reflexivity}.  We also have\n$\\Proves \\lnot !A \\lif (!A \\lif \\lfalse)$ by \\olref[prp]{ax:lnot2}. So\nby two applications of \\olref[ded]{prop:mp}, we have $\\Gamma \\cup \\{\\lnot\n!A\\} \\Proves \\lfalse$.\n\nNow assume $\\Gamma \\cup \\{\\lnot !A\\}$ is inconsistent, i.e., $\\Gamma\n\\cup \\{\\lnot !A\\} \\Proves \\lfalse$. By the deduction theorem, $\\Gamma\n\\Proves \\lnot !A \\lif \\lfalse$. $\\Gamma \\Proves (\\lnot !A \\lif\n\\lfalse) \\lif \\lnot\\lnot !A$ by \\olref[prp]{ax:lfalse2}, so $\\Gamma\n\\Proves \\lnot\\lnot !A$ by \\olref[ded]{prop:mp}. Since $\\Gamma\n\\Proves \\lnot\\lnot !A \\lif !A$ (\\olref[prp]{ax:dne}), we have $\\Gamma\n\\Proves !A$ by \\olref[ded]{prop:mp} again.\n\\end{proof}\n\n\\begin{prob}\nProve that $\\Gamma \\Proves \\lnot !A$ iff $\\Gamma \\cup \\{!A\\}$ is\ninconsistent.\n\\end{prob}\n\n\\begin{prop}\\ollabel{prop:explicit-inc}\n  If $\\Gamma \\Proves !A$ and $\\lnot !A \\in \\Gamma$, then $\\Gamma$ is\n  inconsistent.\n\\end{prop}\n\n\\begin{proof}\n  $\\Gamma \\Proves \\lnot !A \\lif (!A \\lif \\lfalse)$ by \\olref[prp]{ax:lnot2}.\n  $\\Gamma \\Proves \\lfalse$ by two applications of \\olref[ded]{prop:mp}.\n\\end{proof}\n\n\\begin{prop}\\ollabel{prop:provability-exhaustive}\n  If $\\Gamma \\cup \\{!A\\}$ and $\\Gamma \\cup \\{\\lnot !A\\}$ are both\n  inconsistent, then $\\Gamma$ is inconsistent.\n\\end{prop}\n\n\\begin{proof}\nExercise.\n\\end{proof}\n\n\\begin{prob}\n  Prove \\olref[pl][axd][prv]{prop:provability-exhaustive}\n\\end{prob}",
+    "sourceExcerpts": [
+      {
+        "heading": "Properties of Derivability",
+        "text": "A number of properties of the derivability relation are established. They are independently interesting, and each will play a role in the proof of the completeness theorem."
+      },
+      {
+        "heading": "A Derived Conclusion Cannot Be the Culprit",
+        "text": "If a set derives a formula, and adding that formula makes the set inconsistent, then the set was inconsistent already: everything in the enlarged set is derivable from the original, so by transitivity the original derives falsum.",
+        "formula": "\\Gamma \\vdash \\varphi,\\; \\Gamma \\cup \\{\\varphi\\} \\vdash \\bot \\Rightarrow \\Gamma \\vdash \\bot"
+      },
+      {
+        "heading": "Derivability as Inconsistency of the Negation",
+        "text": "A formula is derivable from a set exactly when adding its negation makes the set inconsistent. One direction uses monotonicity, reflexivity, the axiom from a negation and its formula to anything, and modus ponens twice; the other uses the deduction theorem, the axiom from a falsum-conditional to a negation, and double negation elimination.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot"
+      },
+      {
+        "heading": "Explicit Inconsistency",
+        "text": "If a set derives a formula while containing its negation, the set is inconsistent, by the same axiom about negation and two applications of modus ponens.",
+        "formula": "\\Gamma \\vdash \\varphi,\\; \\lnot\\varphi \\in \\Gamma \\Rightarrow \\Gamma \\vdash \\bot"
+      },
+      {
+        "heading": "Inconsistent Either Way",
+        "text": "If adding a formula and adding its negation both make a set inconsistent, the set itself is inconsistent. The proof is left as an exercise.",
+        "formula": "\\Gamma \\cup \\{\\varphi\\} \\vdash \\bot,\\; \\Gamma \\cup \\{\\lnot\\varphi\\} \\vdash \\bot \\Rightarrow \\Gamma \\vdash \\bot"
+      }
+    ]
+  }
+}

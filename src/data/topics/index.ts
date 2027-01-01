@@ -1,5 +1,6 @@
 import type { TopicContent } from "@/data/topic-schema";
 import { PROOF_SYSTEM_TOPICS } from "./proof-system-topics";
+import { COMPLETENESS_TOPICS } from "./completeness-topics";
 import { EKSTENSIONALITAS_TOPIC } from "./ekstensionalitas";
 import { HIMPUNAN_BAGIAN_TOPIC } from "./himpunan-bagian";
 import { HIMPUNAN_PENTING_TOPIC } from "./himpunan-penting";
@@ -107,6 +108,7 @@ export const PILOT_TOPICS: Record<string, TopicContent> = {
   "sekilas-tablo": SEKILAS_TABLO_TOPIC,
   "sekilas-derivasi-aksiomatik": SEKILAS_DERIVASI_AKSIOMATIK_TOPIC,
   ...PROOF_SYSTEM_TOPICS,
+  ...COMPLETENESS_TOPICS,
 };
 
 export function getTopicContentBySlug(slug: string): TopicContent | undefined {

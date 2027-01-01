@@ -1,0 +1,1486 @@
+{
+  "sectionId": "prop-axd-sou",
+  "slug": "kesehatan-aksiomatik",
+  "partSlug": "logika-proposisional",
+  "chapterSlug": "derivasi-aksiomatik",
+  "title": "Bening dari Hulu sampai Hilir",
+  "originalTitle": "Soundness",
+  "texPath": "content/first-order-logic/axiomatic-deduction/soundness.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/first-order-logic/axiomatic-deduction/soundness.tex",
+  "concepts": [
+    {
+      "id": "sou-safety",
+      "kind": "Penjelasan",
+      "label": "Kesehatan sebagai Jaminan Keamanan",
+      "formula": "\\text{sistem derivasi sehat} \\iff \\text{ia tak pernah menurunkan hal yang sebenarnya tidak berlaku}",
+      "summary": "Sebuah sistem derivasi, misalnya derivasi aksiomatik, disebut sehat (sound) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Kesehatan adalah semacam sifat keamanan yang dijamin bagi sebuah sistem derivasi: apa pun yang keluar dari mesin derivasi itu boleh dipercaya.",
+      "connectionNote": "Jalur Bening di Klaten hanya layak dipakai bila tak pernah mengantarkan air keruh ke bak celup Bu Ratmi."
+    },
+    {
+      "id": "sou-three-wishes",
+      "kind": "Penjelasan",
+      "label": "Tiga Hal yang Ingin Dipastikan",
+      "formula": "\\vdash \\varphi \\Rightarrow \\varphi \\text{ tautologi}; \\qquad \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi; \\qquad \\Gamma \\text{ tak konsisten} \\Rightarrow \\Gamma \\text{ tak terpenuhkan}",
+      "summary": "Bergantung pada gagasan teori bukti yang dipersoalkan, kita ingin tahu misalnya bahwa (1) setiap $\\varphi$ yang terturunkan adalah tautologi; (2) bila $\\varphi$ terturunkan dari formula-formula $\\Gamma$, maka $\\varphi$ juga konsekuensi semantik dari $\\Gamma$; (3) bila himpunan $\\Gamma$ tak konsisten, maka $\\Gamma$ tak terpenuhkan.",
+      "connectionNote": "Bu Ratmi menanyakan tiga hal kepada Mas Yudha: air yang keluar tanpa kolam titipan selalu bening, air yang keluar selalu sebening kolam titipannya, dan pipa lumpur tak pernah terisi."
+    },
+    {
+      "id": "sou-deficient",
+      "kind": "Penjelasan",
+      "label": "Sistem yang Menurunkan Terlalu Banyak",
+      "summary": "Ketiga sifat itu penting bagi sebuah sistem derivasi. Bila salah satunya tidak berlaku, sistem derivasi itu cacat: ia menurunkan terlalu banyak. Karena itu, membuktikan kesehatan sebuah sistem derivasi adalah hal yang sangat penting.",
+      "connectionNote": "Satu sambungan yang meloloskan air keruh cukup untuk membuat seluruh jaringan tak bisa dipercaya."
+    },
+    {
+      "id": "sou-review-derivation",
+      "kind": "Penjelasan",
+      "label": "Bekal: Apa Itu Derivasi dari Γ",
+      "formula": "\\varphi_1, \\dots, \\varphi_n: \\quad \\varphi_i \\in \\Gamma \\;\\text{ atau }\\; \\varphi_i \\text{ aksioma} \\;\\text{ atau }\\; \\varphi_i \\text{ dari } \\varphi_j \\text{ dan } \\varphi_k = (\\varphi_j \\to \\varphi_i) \\text{ dengan } j, k < i",
+      "summary": "Dari bagian-bagian sebelumnya: derivasi dari $\\Gamma$ adalah barisan berhingga formula yang setiap barisnya anggota $\\Gamma$, isian sebuah skema aksioma, atau hasil modus ponens dari dua baris yang lebih awal. $\\Gamma \\vdash \\varphi$ berarti ada derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$, dan $\\Gamma$ konsisten bila $\\Gamma \\nvdash \\bot$.",
+      "connectionNote": "Setiap pipa Jalur Bening punya surat jalan: dari mata air baku, dari kolam titipan, atau dari pintu sambung dua pipa di hulunya."
+    },
+    {
+      "id": "sou-review-semantics",
+      "kind": "Penjelasan",
+      "label": "Bekal: Tautologi dan Konsekuensi Semantik",
+      "formula": "\\varphi \\text{ tautologi} \\iff \\mathfrak{v} \\vDash \\varphi \\text{ untuk setiap } \\mathfrak{v}; \\qquad \\Gamma \\vDash \\varphi \\iff \\text{setiap } \\mathfrak{v} \\text{ dengan } \\mathfrak{v} \\vDash \\Gamma \\text{ memenuhi } \\varphi",
+      "summary": "Dari bab Sintaks dan Semantik: valuasi $\\mathfrak{v}$ memberi setiap variabel proposisi nilai benar $\\mathbb{T}$ atau salah $\\mathbb{F}$, dan nilai itu menentukan nilai setiap formula. $\\varphi$ tautologi bila semua valuasi memenuhinya. $\\Gamma \\vDash \\varphi$ bila setiap valuasi yang memenuhi seluruh $\\Gamma$ juga memenuhi $\\varphi$. $\\Gamma$ terpenuhkan bila ada valuasi yang memenuhi seluruh $\\Gamma$.",
+      "connectionNote": "Satu valuasi adalah satu keadaan hari itu di panel Mas Yudha: hujan semalam atau tidak, pintu sawah atas dibuka atau tidak."
+    },
+    {
+      "id": "sou-axioms-taut",
+      "kind": "Proposisi",
+      "label": "Setiap Aksioma Benar di Setiap Valuasi",
+      "formula": "\\varphi \\text{ aksioma} \\;\\Longrightarrow\\; \\mathfrak{v} \\vDash \\varphi \\text{ untuk setiap valuasi } \\mathfrak{v}",
+      "summary": "Proposisi naskah: bila $\\varphi$ sebuah aksioma, maka $\\mathfrak{v} \\vDash \\varphi$ untuk setiap valuasi $\\mathfrak{v}$. Buktinya, kata naskah, adalah membuat tabel kebenaran untuk setiap aksioma dan memeriksa bahwa semuanya tautologi.",
+      "connectionNote": "Mas Yudha dan Nining menguji setiap jenis mata air baku pada semua kombinasi keadaan, dan lampunya selalu menyala emas."
+    },
+    {
+      "id": "sou-ax-k-table",
+      "kind": "Contoh",
+      "label": "Tabel Kebenaran φ → (ψ → φ)",
+      "formula": "\\begin{array}{cc|c|c} \\varphi & \\psi & \\psi \\to \\varphi & \\varphi \\to (\\psi \\to \\varphi) \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{F} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} \\end{array}",
+      "summary": "Contoh pengerjaan bukti proposisi itu untuk satu skema. Keempat kombinasi nilai $\\varphi$ dan $\\psi$ membuat $\\varphi \\to (\\psi \\to \\varphi)$ benar. Bila $\\varphi$ benar, bagian $\\psi \\to \\varphi$ benar sehingga seluruhnya benar. Bila $\\varphi$ salah, anteseden seluruh formula salah sehingga seluruhnya benar.",
+      "connectionNote": "Empat baris itu adalah empat malam uji yang dicatat Nining di buku kecilnya."
+    },
+    {
+      "id": "sou-schema-values",
+      "kind": "Penjelasan",
+      "label": "Mengapa Cukup Memeriksa Nilai φ, ψ, χ",
+      "formula": "\\mathfrak{v} \\text{ sembarang} \\;\\leadsto\\; (\\overline{\\mathfrak{v}}(\\varphi), \\overline{\\mathfrak{v}}(\\psi)) \\in \\{\\mathbb{T}, \\mathbb{F}\\}^2 \\;\\leadsto\\; \\text{salah satu baris tabel}",
+      "summary": "Pengayaan penjelasan. Huruf $\\varphi$, $\\psi$, $\\chi$ dalam skema boleh diisi formula apa saja, bukan hanya variabel. Tetapi nilai sebuah isian di bawah valuasi $\\mathfrak{v}$ hanya bergantung pada nilai bagian-bagian $\\varphi$, $\\psi$, $\\chi$ itu, dan nilai bagian-bagian itu selalu jatuh pada salah satu baris tabel. Karena semua baris bernilai benar, setiap isian benar di bawah setiap valuasi.",
+      "connectionNote": "Mata air baku boleh berasal dari umbul mana saja; yang diuji adalah polanya, dan pola itu lolos di semua keadaan."
+    },
+    {
+      "id": "sou-mp-preserves",
+      "kind": "Penjelasan",
+      "label": "Modus Ponens Menjaga Kebenaran",
+      "formula": "\\mathfrak{v} \\vDash \\psi \\;\\text{ dan }\\; \\mathfrak{v} \\vDash \\psi \\to \\varphi \\;\\Longrightarrow\\; \\mathfrak{v} \\vDash \\varphi",
+      "summary": "Satu-satunya aturan inferensi derivasi aksiomatik adalah modus ponens: dari $\\psi$ dan $\\psi \\to \\varphi$ yang sudah muncul, $\\varphi$ boleh ditulis. Bila sebuah valuasi membuat $\\psi$ benar dan $\\psi \\to \\varphi$ benar, valuasi itu pasti membuat $\\varphi$ benar, sebab $\\psi \\to \\varphi$ hanya salah ketika $\\psi$ benar dan $\\varphi$ salah.",
+      "connectionNote": "Pintu sambung hanya membuka pipa baru bila kedua pipa yang masuk menyala emas, dan pipa baru itu pun menyala emas."
+    },
+    {
+      "id": "sou-semantic-mp",
+      "kind": "Proposisi",
+      "label": "Modus Ponens Semantik",
+      "formula": "\\Gamma \\vDash \\psi \\;\\text{ dan }\\; \\Gamma \\vDash \\psi \\to \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+      "summary": "Fakta semantik dari bab Sintaks dan Semantik yang dipakai dalam bukti: bila $\\psi$ dan $\\psi \\to \\varphi$ sama-sama konsekuensi semantik dari $\\Gamma$, maka $\\varphi$ juga. Naskah merujuk Teorema Deduksi Semantik untuk langkah ini; alasan langsungnya adalah sifat modus ponens di atas, diterapkan pada setiap valuasi yang memenuhi $\\Gamma$.",
+      "connectionNote": "Pada setiap hari ketika semua kolam titipan bening, kedua pipa masuk menyala emas, jadi pipa keluarannya juga."
+    },
+    {
+      "id": "sou-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema Kesehatan",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+      "summary": "Teorema utama bagian ini: bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$. Apa pun yang bisa diturunkan dari $\\Gamma$ dalam derivasi aksiomatik pasti benar di setiap valuasi yang membuat seluruh $\\Gamma$ benar.",
+      "connectionNote": "Apa pun yang keluar dari ujung Jalur Bening pasti bening pada setiap hari ketika semua kolam titipannya bening."
+    },
+    {
+      "id": "sou-proof-base",
+      "kind": "Penjelasan",
+      "label": "Bukti: Tanpa Langkah Inferensi",
+      "formula": "\\varphi \\text{ aksioma} \\Rightarrow \\Gamma \\vDash \\varphi; \\qquad \\varphi \\in \\Gamma \\Rightarrow \\Gamma \\vDash \\varphi",
+      "summary": "Bukti teorema berjalan dengan induksi pada panjang derivasi $\\varphi$ dari $\\Gamma$. Bila tidak ada langkah yang dibenarkan aturan inferensi, setiap formula dalam derivasi adalah isian aksioma atau anggota $\\Gamma$. Semua aksioma tautologi, jadi bila $\\varphi$ aksioma maka $\\Gamma \\vDash \\varphi$. Bila $\\varphi \\in \\Gamma$, maka $\\Gamma \\vDash \\varphi$ dengan sendirinya.",
+      "connectionNote": "Pipa yang langsung keluar dari mata air baku atau dari kolam titipan bening tanpa perlu diperiksa lebih jauh."
+    },
+    {
+      "id": "sou-proof-mp",
+      "kind": "Penjelasan",
+      "label": "Bukti: Langkah Terakhir Modus Ponens",
+      "formula": "\\Gamma \\vDash \\psi, \\;\\; \\Gamma \\vDash \\psi \\to \\varphi \\;\\;(\\text{hipotesis induksi}) \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+      "summary": "Bila langkah terakhir derivasi $\\varphi$ dibenarkan modus ponens, ada formula $\\psi$ dan $\\psi \\to \\varphi$ di dalam derivasi. Bagian derivasi yang berakhir pada kedua formula itu memuat sedikitnya satu langkah inferensi lebih sedikit, jadi hipotesis induksi berlaku: $\\Gamma \\vDash \\psi$ dan $\\Gamma \\vDash \\psi \\to \\varphi$. Maka $\\Gamma \\vDash \\varphi$.",
+      "connectionNote": "Nining menelusuri dari hulu: setiap pintu sambung hanya diberi makan pipa-pipa yang lebih awal, yang sudah terbukti bening."
+    },
+    {
+      "id": "sou-line-by-line",
+      "kind": "Penjelasan",
+      "label": "Kebenaran Merambat Baris demi Baris",
+      "formula": "\\mathfrak{v} \\vDash \\Gamma \\;\\Longrightarrow\\; \\mathfrak{v} \\vDash \\varphi_1, \\; \\mathfrak{v} \\vDash \\varphi_2, \\; \\dots, \\; \\mathfrak{v} \\vDash \\varphi_n",
+      "summary": "Pengayaan: sudut pandang yang setara. Ambil valuasi $\\mathfrak{v}$ yang memenuhi $\\Gamma$, lalu periksa derivasi dari baris pertama ke bawah. Setiap baris benar: aksioma benar di semua valuasi, anggota $\\Gamma$ benar menurut pilihan $\\mathfrak{v}$, dan baris modus ponens benar karena kedua baris penopangnya, yang lebih awal, sudah benar. Maka baris terakhir benar.",
+      "connectionNote": "Seperti air yang mengalir dari petak ke petak: bila hulunya bening dan setiap sambungannya bersih, hilirnya bening."
+    },
+    {
+      "id": "sou-weak",
+      "kind": "Proposisi",
+      "label": "Akibat: Setiap Teorema Tautologi",
+      "formula": "\\vdash \\varphi \\;\\Longrightarrow\\; \\varphi \\text{ tautologi}",
+      "summary": "Akibat pertama: bila $\\vdash \\varphi$, maka $\\varphi$ tautologi. Ini kasus $\\Gamma = \\emptyset$ dari teorema, sebab setiap valuasi memenuhi himpunan kosong, dan $\\emptyset \\vDash \\varphi$ berarti $\\varphi$ tautologi.",
+      "connectionNote": "Jaringan yang tak memakai kolam titipan sama sekali mengantarkan air yang bening di setiap keadaan."
+    },
+    {
+      "id": "sou-consistency",
+      "kind": "Proposisi",
+      "label": "Akibat: Terpenuhkan Berarti Konsisten",
+      "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\nvdash \\bot",
+      "summary": "Akibat kedua: bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten. Bukti dengan kontraposisi: misalkan $\\Gamma$ tak konsisten, jadi ada derivasi $\\bot$ dari $\\Gamma$. Menurut Teorema Kesehatan, setiap valuasi yang memenuhi $\\Gamma$ harus memenuhi $\\bot$. Karena tak ada valuasi yang memenuhi $\\bot$, tak ada valuasi yang memenuhi $\\Gamma$: $\\Gamma$ tak terpenuhkan.",
+      "connectionNote": "Bila ada satu hari ketika semua kolam titipan bening, pipa lumpur, yang lampunya tak pernah menyala, tak mungkin terisi oleh jaringan itu."
+    },
+    {
+      "id": "sou-witness",
+      "kind": "Contoh",
+      "label": "Satu Valuasi Sebagai Saksi Konsistensi",
+      "formula": "\\mathfrak{v}(p_0) = \\mathbb{F}, \\; \\mathfrak{v}(p_1) = \\mathbb{T} \\;\\Longrightarrow\\; \\mathfrak{v} \\vDash \\{p_0 \\lor p_1, \\; \\lnot p_0\\} \\;\\Longrightarrow\\; \\{p_0 \\lor p_1, \\; \\lnot p_0\\} \\nvdash \\bot",
+      "summary": "Contoh di luar naskah. Untuk memastikan sebuah himpunan konsisten, kita tidak perlu memeriksa semua derivasi yang mungkin, yang tak terhingga banyaknya. Cukup tunjukkan satu valuasi yang membuat semua anggotanya benar. Himpunan $\\{p_0 \\lor p_1, \\lnot p_0\\}$ dipenuhi oleh valuasi dengan $p_0$ salah dan $p_1$ benar, jadi himpunan itu konsisten.",
+      "connectionNote": "Satu hari saja ketika semua kolam bening sudah cukup untuk menjamin pipa lumpur tak pernah tersentuh."
+    },
+    {
+      "id": "sou-nonderivable",
+      "kind": "Contoh",
+      "label": "Membuktikan Sesuatu Tak Terturunkan",
+      "formula": "\\mathfrak{v}(p_0) = \\mathbb{F}, \\; \\mathfrak{v}(p_1) = \\mathbb{T}: \\quad \\mathfrak{v} \\vDash \\{p_1, \\; p_0 \\to p_1\\}, \\;\\; \\mathfrak{v} \\nvDash p_0 \\;\\Longrightarrow\\; \\{p_1, \\; p_0 \\to p_1\\} \\nvdash p_0",
+      "summary": "Pengayaan di luar naskah. Teorema Kesehatan juga alat untuk menunjukkan bahwa sesuatu tidak bisa diturunkan. Bila ada valuasi yang memenuhi $\\Gamma$ tetapi tidak memenuhi $\\varphi$, maka $\\Gamma \\nvDash \\varphi$, dan menurut kontraposisi teorema, $\\Gamma \\nvdash \\varphi$. Satu valuasi menggantikan pencarian tanpa akhir.",
+      "connectionNote": "Bila ada satu hari ketika semua kolam titipan bening tetapi pipa tujuan keruh, Mas Yudha tahu tak ada susunan pipa yang bisa mengantarkannya."
+    },
+    {
+      "id": "sou-unsound-rule",
+      "kind": "Contoh",
+      "label": "Aturan yang Merusak Kesehatan",
+      "formula": "\\dfrac{\\varphi \\qquad \\psi \\to \\varphi}{\\psi} \\;(\\text{tak sehat}): \\quad \\mathfrak{v}(p_0) = \\mathbb{F}, \\; \\mathfrak{v}(p_1) = \\mathbb{T}",
+      "summary": "Pengayaan di luar naskah. Andaikan sistem ditambah aturan terbalik: dari $\\varphi$ dan $\\psi \\to \\varphi$, tulis $\\psi$. Aturan ini menurunkan $p_0$ dari $\\{p_1, p_0 \\to p_1\\}$, padahal valuasi dengan $p_0$ salah dan $p_1$ benar memenuhi kedua premis tanpa memenuhi $p_0$. Sistem itu menurunkan terlalu banyak. Begitu pula menambah aksioma yang bukan tautologi, misalnya $\\varphi \\to (\\varphi \\land \\psi)$.",
+      "connectionNote": "Pintu balik usulan pemborong ditolak, sebab Nining menemukan satu hari ketika pintu itu meloloskan air keruh."
+    },
+    {
+      "id": "sou-exercise",
+      "kind": "Latihan",
+      "label": "Latihan: Delapan Baris dan Satu Saksi",
+      "formula": "(\\varphi \\to \\chi) \\to ((\\psi \\to \\chi) \\to ((\\varphi \\lor \\psi) \\to \\chi)), \\qquad \\nvdash (p_0 \\to p_1) \\to p_0",
+      "summary": "Latihan di luar naskah. (1) Buat tabel kebenaran delapan baris untuk skema disjungsi di atas dan pastikan semua barisnya benar. (2) Tunjukkan dengan satu valuasi bahwa $(p_0 \\to p_1) \\to p_0$ bukan teorema. (3) Tunjukkan bahwa $\\{p_0 \\to p_1, p_1 \\to p_2, p_0\\}$ konsisten.",
+      "connectionNote": "Nining menyiapkan tiga soal ini untuk adik-adik kelasnya yang ikut magang di balai BUMDes."
+    },
+    {
+      "id": "sou-next",
+      "kind": "Penjelasan",
+      "label": "Arah Sebaliknya: Kelengkapan",
+      "formula": "\\Gamma \\vdash \\varphi \\;\\overset{\\text{kesehatan}}{\\Longrightarrow}\\; \\Gamma \\vDash \\varphi \\;\\overset{\\text{kelengkapan}}{\\Longrightarrow}\\; \\Gamma \\vdash \\varphi",
+      "summary": "Teorema Kesehatan hanya berjalan satu arah: yang terturunkan pasti konsekuensi semantik. Arah sebaliknya, bahwa setiap konsekuensi semantik juga terturunkan, adalah Teorema Kelengkapan, yang dibuktikan di bab Kelengkapan. Bersama-sama, keduanya menunjukkan bahwa gagasan teori bukti dan gagasan semantik ternyata berimpit.",
+      "connectionNote": "Bu Ratmi bertanya apakah ada air bening yang tak bisa diantarkan jaringan. Itu pertanyaan untuk bab berikutnya."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Logika Proposisional · Bab 12 · Topik 08",
+    "headline": "Bening dari Hulu sampai Hilir",
+    "subheadline": "Di Klaten, mata air Umbul Cokro dan Umbul Ponggok dialirkan lewat Jalur Bening, jaringan pipa yang setiap sambungannya diberi lampu: emas bila airnya bening, nila bila keruh. Penenun lurik yang mencelup benangnya dengan air itu ingin satu jaminan: jaringan ini tak akan pernah mengantarkan air keruh. Begitu pula derivasi aksiomatik. Di topik ini kamu membuktikan Teorema Kesehatan: setiap aksioma benar di semua valuasi, modus ponens menjaga kebenaran, sehingga apa pun yang terturunkan dari Γ pasti benar di setiap valuasi yang memenuhi Γ. Sesudahnya kamu bisa menunjukkan bahwa sebuah formula tak terturunkan, atau sebuah himpunan konsisten, cukup dengan satu valuasi.",
+    "heroImage": "/images/kesehatan-aksiomatik/hero.webp",
+    "takeaways": [
+      {
+        "title": "Sehat berarti tak menurunkan terlalu banyak",
+        "detail": "Sebuah sistem derivasi sehat bila ia tidak bisa menurunkan hal yang sebenarnya tidak berlaku. Kesehatan adalah jaminan keamanan: apa yang terturunkan boleh dipercaya."
+      },
+      {
+        "title": "Setiap aksioma adalah tautologi",
+        "detail": "Keempat belas skema aksioma diperiksa dengan tabel kebenaran, dan setiap barisnya benar. Jadi setiap isian aksioma benar di bawah setiap valuasi $\\mathfrak{v}$."
+      },
+      {
+        "title": "Modus ponens menjaga kebenaran",
+        "detail": "Bila $\\mathfrak{v} \\vDash \\psi$ dan $\\mathfrak{v} \\vDash \\psi \\to \\varphi$, maka $\\mathfrak{v} \\vDash \\varphi$. Aturan satu-satunya itu tak pernah mengubah yang benar menjadi salah."
+      },
+      {
+        "title": "Teorema Kesehatan: Γ ⊢ φ ⇒ Γ ⊨ φ",
+        "detail": "Dibuktikan dengan induksi pada panjang derivasi: aksioma dan premis menjadi langkah dasar, modus ponens menjadi langkah induksi."
+      },
+      {
+        "title": "Dua akibat yang langsung terpakai",
+        "detail": "Setiap teorema $\\vdash \\varphi$ adalah tautologi. Setiap himpunan $\\Gamma$ yang terpenuhkan adalah konsisten, karena $\\bot$ tak pernah benar."
+      },
+      {
+        "title": "Satu valuasi mengalahkan pencarian tanpa akhir",
+        "detail": "Untuk menunjukkan $\\Gamma \\nvdash \\varphi$, cukup temukan satu valuasi yang membuat $\\Gamma$ benar dan $\\varphi$ salah. Untuk menunjukkan $\\Gamma$ konsisten, cukup temukan satu valuasi yang membuat $\\Gamma$ benar."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Kalau Hulunya Bening",
+      "body": "Di desa-desa sekitar umbul di Klaten, orang tua punya pegangan sederhana tentang air: kalau hulunya bening dan jalannya bersih, hilirnya pasti bening. Tak perlu memeriksa setiap tetes di setiap petak. Cukup pastikan dua hal. Pertama, air masuk hanya dari sumber yang memang bening, dalam cuaca apa pun. Kedua, setiap sambungan, setiap pintu air, setiap pipa, tak pernah menambahkan kotoran.\nPegangan itu terdengar seperti nasihat, tetapi sebenarnya sebuah argumen. Kalau hulunya bening, petak pertama bening. Kalau petak pertama bening dan sambungannya bersih, petak kedua bening. Begitu seterusnya, sampai petak yang paling jauh. Air tidak punya kesempatan menjadi keruh, sebab setiap langkah hanya meneruskan apa yang sudah bening.\nDerivasi aksiomatik bisa diperiksa dengan cara yang sama. Ia dimulai dari aksioma, yang benar dalam setiap valuasi, dan dari premis. Ia hanya punya satu sambungan, modus ponens, yang tak pernah mengubah yang benar menjadi salah. Maka apa pun yang keluar di ujung derivasi pasti benar di setiap valuasi yang membuat premisnya benar. Itulah Teorema Kesehatan, dan topik ini membuktikannya."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: terturunkan ↔ konsekuensi semantik",
+      "initialTex": "\\{p_0, \\; p_0 \\to p_1\\} \\vdash p_1 \\qquad (\\text{ada derivasi: } p_0, \\;\\; p_0 \\to p_1, \\;\\; p_1)",
+      "swappedTex": "\\{p_0, \\; p_0 \\to p_1\\} \\vDash p_1 \\qquad (\\text{setiap } \\mathfrak{v} \\text{ yang memenuhi kedua premis membuat } p_1 \\text{ benar})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Malam Padusan",
+        "title": "Lampu-Lampu di Atas Mata Air",
+        "analogy": "Sehari sebelum Ramadan, Umbul Cokro di Tulung, Klaten, ramai oleh orang yang datang untuk padusan, mandi bersuci menyambut bulan puasa. Airnya jernih sampai batu-batu di dasarnya terlihat, dan sebagian airnya sejak lama dialirkan lewat pipa ke Kota Surakarta. Tahun ini ada yang baru. Badan usaha milik desa membangun Jalur Bening, jaringan pipa berbalut anyaman bambu yang membawa air dari Umbul Cokro dan Umbul Ponggok ke kampung-kampung dan ke rumah-rumah celup lurik di Pedan. Di setiap sambungan tergantung lampu dari gerabah Bayat yang berisi sensor kecil: emas bila airnya bening, nila bila keruh. Mas Yudha, insinyur muda yang merancangnya, ditemani Nining, sepupunya yang duduk di kelas sebelas SMK, dan Mbah Darsono, kakek mereka yang empat puluh tahun menjaga umbul.",
+        "explanation": "Topik ini menutup bab Derivasi Aksiomatik. Kita sudah menyusun derivasi dari aksioma dan modus ponens, mendefinisikan $\\Gamma \\vdash \\varphi$ dan konsistensi, membuktikan Teorema Deduksi, dan mengumpulkan sifat-sifat keterturunan.\nTetapi semua itu permainan simbol. Sebuah derivasi hanya memeriksa bentuk: apakah baris ini isian skema, anggota $\\Gamma$, atau hasil modus ponens. Ia tidak pernah bertanya apakah sebuah formula benar.\nPertanyaan topik ini adalah jembatan antara keduanya: bila $\\varphi$ terturunkan dari $\\Gamma$, apakah $\\varphi$ sungguh benar setiap kali $\\Gamma$ benar? Jawabannya ya, dan itulah Teorema Kesehatan.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\overset{?}{\\Longrightarrow}\\; \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Dari permainan bentuk ke kebenaran: apakah yang terturunkan pasti benar?",
+        "image": "/images/kesehatan-aksiomatik/hero.webp",
+        "imageCaption": "Senja di Umbul Cokro, Klaten: kolam mata air yang jernih, orang-orang padusan di tepinya, dan pipa-pipa berbalut anyaman bambu yang menjauh ke arah sawah dengan lampu gerabah menyala emas di setiap sambungan."
+      },
+      {
+        "id": "sec-why",
+        "badge": "Gagasan · Jaminan Keamanan",
+        "title": "Sistem yang Tak Menurunkan Terlalu Banyak",
+        "analogy": "Bu Ratmi, penenun lurik dari Pedan, datang ke balai desa dengan segulung benang yang baru dicelup nila. Di beberapa bagian warnanya belang. “Air celupnya keruh sekali minggu lalu,” katanya. “Sebelum saya pakai air dari jaringan baru ini, saya ingin satu jaminan. Jaringan ini tidak boleh, sekali pun, mengantarkan air keruh ke bak saya.” Mas Yudha mengangguk pelan. Ia tahu jaminan semacam itu tidak bisa diberikan dengan memeriksa setiap tetes setiap hari.",
+        "explanation": "Naskah membuka bagian ini dengan sebuah pengertian. Sebuah sistem derivasi, seperti derivasi aksiomatik, disebut sehat (sound) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku.\nKesehatan, kata naskah, adalah semacam sifat keamanan yang dijamin bagi sistem derivasi. Sistem derivasi itu seperti mesin yang menghasilkan formula. Kesehatan menjamin bahwa mesin itu tidak pernah menghasilkan barang cacat: formula yang keluar dari mesin itu boleh dipercaya kebenarannya.\nPerhatikan bahwa kesehatan tidak menjanjikan apa-apa tentang banyaknya yang bisa diturunkan. Sistem yang tak menurunkan apa pun juga sehat. Kesehatan hanya melarang satu hal: menurunkan terlalu banyak.",
+        "formula": "\\text{sehat: } \\text{yang terturunkan} \\subseteq \\text{yang berlaku}",
+        "formulaCaption": "Kesehatan adalah jaminan bahwa mesin derivasi tak pernah menghasilkan barang cacat."
+      },
+      {
+        "id": "sec-three",
+        "badge": "Naskah · Tiga Harapan",
+        "title": "Tiga Hal yang Ingin Dipastikan",
+        "analogy": "Malam itu Bu Ratmi merinci permintaannya, dan Nining mencatatnya. Pertama, air yang keluar dari jaringan tanpa memakai kolam titipan mana pun harus bening dalam keadaan apa pun. Kedua, bila jaringan memakai kolam titipan, airnya di ujung harus bening setiap kali kolam-kolam titipan itu bening. Ketiga, ada satu pipa pembuangan, pipa lumpur, yang lampunya tak pernah menyala; bila jaringan sampai mengisi pipa itu, kolam-kolam titipannya pasti tak pernah bening bersamaan.",
+        "explanation": "Naskah merinci kesehatan menurut gagasan teori bukti yang dipersoalkan. Kita ingin tahu, misalnya, bahwa:\n(1) setiap $\\varphi$ yang terturunkan adalah tautologi;\n(2) bila $\\varphi$ terturunkan dari formula-formula $\\Gamma$, maka $\\varphi$ juga konsekuensi semantik dari $\\Gamma$;\n(3) bila sebuah himpunan formula $\\Gamma$ tak konsisten, maka $\\Gamma$ tak terpenuhkan.\nKetiganya menghubungkan satu gagasan teori bukti dengan pasangan semantiknya: teorema dengan tautologi, keterturunan dengan konsekuensi semantik, ketakkonsistenan dengan ketakterpenuhan. Di akhir topik kita akan melihat bahwa ketiganya terbukti sekaligus.",
+        "formula": "(1)\\; \\vdash \\varphi \\Rightarrow \\vDash \\varphi \\qquad (2)\\; \\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi \\qquad (3)\\; \\Gamma \\vdash \\bot \\Rightarrow \\Gamma \\text{ tak terpenuhkan}",
+        "formulaCaption": "Tiga wajah kesehatan: untuk teorema, untuk keterturunan, dan untuk konsistensi."
+      },
+      {
+        "id": "sec-deficient",
+        "badge": "Penjelasan · Bila Kesehatan Gagal",
+        "title": "Satu Sambungan Bocor Cukup",
+        "analogy": "Mbah Darsono pernah melihat saluran desa yang rusak oleh satu sambungan. Puluhan tahun lalu, sebuah pipa pinjaman dari sumur dangkal disambungkan ke saluran utama. Di musim kemarau airnya baik, tetapi begitu hujan turun, lumpur sumur itu ikut terbawa. “Satu sambungan saja,” katanya, “dan orang berhenti percaya pada seluruh saluran, termasuk pada yang bening.”",
+        "explanation": "Menurut naskah, ketiga sifat tadi adalah sifat-sifat penting sebuah sistem derivasi. Bila salah satunya tidak berlaku, sistem derivasi itu cacat: ia akan menurunkan terlalu banyak.\nMengapa terlalu banyak itu berbahaya? Karena kita memakai derivasi justru untuk menggantikan pemeriksaan semantik. Bila sistemnya tak sehat, sebuah derivasi tidak lagi menjadi bukti bahwa kesimpulannya benar. Satu formula yang terturunkan tetapi salah sudah cukup untuk membuat setiap derivasi patut dicurigai.\nKarena itu, kata naskah, membuktikan kesehatan sebuah sistem derivasi adalah hal yang sangat penting.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\text{ tetapi }\\; \\Gamma \\nvDash \\varphi \\quad \\Longrightarrow \\quad \\text{sistem cacat}",
+        "formulaCaption": "Satu derivasi yang kesimpulannya bisa salah sudah meruntuhkan kepercayaan pada semua derivasi."
+      },
+      {
+        "id": "sec-review",
+        "badge": "Bekal · Dua Sisi",
+        "title": "Derivasi di Satu Sisi, Valuasi di Sisi Lain",
+        "analogy": "Di balai desa, Mas Yudha punya dua papan. Papan kiri adalah peta pipa: setiap pipa diberi surat jalan yang menyebutkan asalnya, dari mata air baku, dari kolam titipan, atau dari pintu sambung yang menggabungkan dua pipa sebelumnya. Papan kanan adalah panel keadaan: sakelar-sakelar untuk hujan semalam, pintu sawah atas, pupuk di petak hulu. Setiap kombinasi sakelar adalah satu hari. Lampu-lampu di peta pipa menyala menurut hari yang dipilih.",
+        "explanation": "Topik ini mempertemukan dua hal yang sudah kita kenal.\nSisi teori bukti, dari bab ini: derivasi dari $\\Gamma$ adalah barisan berhingga $\\varphi_1, \\dots, \\varphi_n$ yang setiap barisnya anggota $\\Gamma$, isian sebuah skema aksioma, atau hasil modus ponens dari dua baris yang lebih awal. $\\Gamma \\vdash \\varphi$ berarti ada derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$. $\\vdash \\varphi$ berarti $\\varphi$ teorema. $\\Gamma$ konsisten bila $\\Gamma \\nvdash \\bot$.\nSisi semantik, dari bab Sintaks dan Semantik: valuasi $\\mathfrak{v}$ memberi setiap variabel proposisi nilai $\\mathbb{T}$ atau $\\mathbb{F}$. $\\varphi$ tautologi bila setiap valuasi memenuhinya. $\\Gamma \\vDash \\varphi$ bila setiap valuasi yang memenuhi seluruh $\\Gamma$ juga memenuhi $\\varphi$. $\\Gamma$ terpenuhkan bila ada valuasi yang memenuhi seluruh $\\Gamma$. Dan tak ada valuasi yang memenuhi $\\bot$.",
+        "formula": "\\underbrace{\\Gamma \\vdash \\varphi}_{\\text{ada derivasi}} \\qquad \\text{versus} \\qquad \\underbrace{\\Gamma \\vDash \\varphi}_{\\text{semua valuasi}}",
+        "formulaCaption": "Peta pipa dan panel keadaan: satu memeriksa bentuk, yang lain memeriksa kebenaran."
+      },
+      {
+        "id": "sec-axioms",
+        "badge": "Proposisi · Aksioma Selalu Benar",
+        "title": "Mata Air yang Bening dalam Segala Keadaan",
+        "analogy": "Sebelum satu pun pipa dipasang, Mas Yudha menetapkan daftar mata air baku. Setiap jenis mata air diuji pada semua kombinasi keadaan: hujan dan kemarau, pintu sawah atas dibuka dan ditutup. Nining yang membalik sakelar di panel satu per satu, sementara Mas Yudha mengamati lampu di ujung uji. Malam itu mereka menguji empat belas jenis, dan setiap lampu menyala emas di setiap kombinasi. “Sumber yang hanya bening kalau kemarau,” kata Mas Yudha, “tidak boleh masuk daftar.”",
+        "explanation": "Langkah pertama bukti kesehatan adalah proposisi berikut.\nProposisi. Bila $\\varphi$ sebuah aksioma, maka $\\mathfrak{v} \\vDash \\varphi$ untuk setiap valuasi $\\mathfrak{v}$.\nBukti, kata naskah: buatlah tabel kebenaran untuk setiap aksioma untuk memastikan bahwa semuanya tautologi.\nAda empat belas skema: tiga untuk $\\land$, tiga untuk $\\lor$, dua untuk $\\to$, dua untuk $\\lnot$, satu untuk $\\top$, dua untuk $\\bot$, dan satu skema negasi ganda $\\lnot\\lnot\\varphi \\to \\varphi$. Setiap skema hanya memuat paling banyak tiga huruf, jadi tabelnya paling banyak delapan baris. Pekerjaannya membosankan, tetapi berhingga dan pasti selesai.",
+        "formula": "\\varphi \\in \\text{Aksioma} \\;\\Longrightarrow\\; \\mathfrak{v} \\vDash \\varphi \\;\\text{ untuk setiap } \\mathfrak{v}",
+        "formulaCaption": "Proposisi pertama: aksioma adalah mata air yang bening dalam segala keadaan.",
+        "image": "/images/kesehatan-aksiomatik/section-uji.webp",
+        "imageCaption": "Malam uji di balai desa: pancuran mata air dari batu pahat, empat lampu gerabah Bayat berjajar di atasnya, semuanya menyala emas, sementara tangan seorang remaja membalik sakelar kayu di panel."
+      },
+      {
+        "id": "sec-truth-table",
+        "badge": "Contoh · Empat Baris dan Delapan Baris",
+        "title": "Memeriksa Dua Skema Implikasi",
+        "analogy": "Di buku kecilnya, Nining menggambar tabel untuk pola pertama yang diuji: “jika A maka (jika B maka A)”. Empat baris, empat malam uji, empat lampu emas. Untuk pola kedua, yang memuat tiga huruf, ia butuh delapan baris. Mas Yudha menunjukkan jalan pintas: “Cari saja baris yang membuat lampunya padam. Kalau pencarian itu berujung pada hal yang mustahil, tak ada baris yang padam.”",
+        "explanation": "Mari kerjakan bukti proposisi untuk dua skema $\\to$.\nSkema $\\varphi \\to (\\psi \\to \\varphi)$. Bila $\\varphi$ benar, maka $\\psi \\to \\varphi$ benar (konsekuennya benar), sehingga seluruh formula benar. Bila $\\varphi$ salah, anteseden seluruh formula salah, sehingga seluruh formula benar. Keempat baris benar.\nSkema $(\\varphi \\to (\\psi \\to \\chi)) \\to ((\\varphi \\to \\psi) \\to (\\varphi \\to \\chi))$. Andaikan ada valuasi yang membuatnya salah. Maka anteseden $\\varphi \\to (\\psi \\to \\chi)$ benar dan konsekuen $(\\varphi \\to \\psi) \\to (\\varphi \\to \\chi)$ salah. Yang kedua berarti $\\varphi \\to \\psi$ benar dan $\\varphi \\to \\chi$ salah, jadi $\\varphi$ benar dan $\\chi$ salah. Dari $\\varphi \\to \\psi$ benar dan $\\varphi$ benar, $\\psi$ benar. Tetapi kemudian $\\psi \\to \\chi$ salah, sehingga $\\varphi \\to (\\psi \\to \\chi)$ salah, bertentangan dengan pengandaian. Jadi tak ada baris yang salah: skema itu tautologi.\nCara kedua ini, mencari baris yang salah lalu menemukan kemustahilan, sama sahnya dengan menulis kedelapan baris.",
+        "formula": "\\begin{array}{cc|c|c} \\varphi & \\psi & \\psi \\to \\varphi & \\varphi \\to (\\psi \\to \\varphi) \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{F} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} \\end{array}",
+        "formulaCaption": "Kolom terakhir benar di keempat baris: skema ini tautologi."
+      },
+      {
+        "id": "sec-schema-values",
+        "badge": "Penjelasan · Skema, Bukan Satu Formula",
+        "title": "Mengapa Tabel Kecil Cukup untuk Isian Besar",
+        "analogy": "Bu Ratmi menyela. “Mata air bakunya kan banyak. Umbul Cokro, Umbul Ponggok, umbul-umbul kecil di sawah. Apa semuanya diuji satu per satu?” Mas Yudha menggeleng. “Yang diuji polanya, Bu. Apa pun umbulnya, airnya hanya bisa bening atau keruh. Kalau pola itu lolos di semua kemungkinan bening-keruh, ia lolos untuk umbul mana pun yang dipasang di situ.”",
+        "explanation": "Ada satu hal halus yang patut diperjelas. Pengayaan penjelasan, di luar kalimat naskah.\nHuruf $\\varphi$, $\\psi$, $\\chi$ dalam skema bukan variabel proposisi. Mereka boleh diisi formula apa saja, misalnya $\\varphi := p_3 \\land \\lnot p_7$ dan $\\psi := p_0 \\to p_1$. Isian semacam itu memuat banyak variabel, jadi tabel kebenarannya bisa sangat panjang.\nTetapi kita tidak perlu tabel panjang itu. Ambil sembarang valuasi $\\mathfrak{v}$. Di bawah $\\mathfrak{v}$, isian $\\varphi$ punya satu nilai, dan isian $\\psi$ punya satu nilai. Pasangan nilai itu pasti salah satu dari empat baris tabel kecil. Karena nilai formula majemuk hanya bergantung pada nilai bagian-bagiannya, isian skema mendapat nilai yang tercantum di baris itu, yaitu $\\mathbb{T}$.\nJadi tabel kecil untuk skema sudah menjamin bahwa setiap isiannya benar di setiap valuasi.",
+        "formula": "\\mathfrak{v} \\;\\leadsto\\; \\big(\\overline{\\mathfrak{v}}(\\varphi), \\overline{\\mathfrak{v}}(\\psi)\\big) \\in \\{\\mathbb{T}, \\mathbb{F}\\}^2 \\;\\leadsto\\; \\overline{\\mathfrak{v}}\\big(\\varphi \\to (\\psi \\to \\varphi)\\big) = \\mathbb{T}",
+        "formulaCaption": "Setiap valuasi jatuh pada salah satu baris tabel skema, dan setiap baris bernilai benar."
+      },
+      {
+        "id": "sec-mp",
+        "badge": "Penjelasan · Sambungan yang Bersih",
+        "title": "Modus Ponens Tak Pernah Mengeruhkan",
+        "analogy": "Inti rancangan Mas Yudha adalah pintu sambung. Setiap pintu menerima dua pipa. Pipa pertama membawa air dari arah tertentu. Pipa kedua membawa air janji: airnya bening tepat ketika, bila pipa pertama bening, pipa keluaran juga bening. Pintu itu hanya membuka pipa keluaran bila kedua pipa masuk menyala emas. “Kalau dua-duanya emas,” kata Nining sambil mengetuk lampu gerabah, “keluarannya tak mungkin nila.”",
+        "explanation": "Derivasi aksiomatik hanya punya satu aturan inferensi: modus ponens. Bila $\\psi$ dan $\\psi \\to \\varphi$ sudah muncul lebih dulu dalam derivasi, maka $\\varphi$ adalah langkah inferensi yang benar.\nAturan ini menjaga kebenaran. Ambil valuasi $\\mathfrak{v}$ dengan $\\mathfrak{v} \\vDash \\psi$ dan $\\mathfrak{v} \\vDash \\psi \\to \\varphi$. Formula $\\psi \\to \\varphi$ hanya salah ketika $\\psi$ benar dan $\\varphi$ salah. Karena $\\psi$ benar dan $\\psi \\to \\varphi$ tidak salah, $\\varphi$ tidak mungkin salah. Jadi $\\mathfrak{v} \\vDash \\varphi$.\nDalam bahasa konsekuensi semantik: bila $\\Gamma \\vDash \\psi$ dan $\\Gamma \\vDash \\psi \\to \\varphi$, maka $\\Gamma \\vDash \\varphi$. Setiap valuasi yang memenuhi $\\Gamma$ memenuhi kedua formula penopang, jadi memenuhi $\\varphi$. Ini salah satu fakta semantik dari bab Sintaks dan Semantik.",
+        "formula": "\\dfrac{\\mathfrak{v} \\vDash \\psi \\qquad \\mathfrak{v} \\vDash \\psi \\to \\varphi}{\\mathfrak{v} \\vDash \\varphi}",
+        "formulaCaption": "Modus ponens meneruskan kebenaran: dua penopang yang benar menghasilkan kesimpulan yang benar.",
+        "image": "/images/kesehatan-aksiomatik/section-sambung.webp",
+        "imageCaption": "Pintu sambung dari kayu nangka berpasak dan anyaman bambu: dua pipa masuk dengan lampu gerabah menyala emas, satu pipa keluar yang lampunya baru saja ikut menyala, air jernih berkilau di dalamnya."
+      },
+      {
+        "id": "sec-theorem",
+        "badge": "Teorema · Kesehatan",
+        "title": "Teorema Kesehatan",
+        "analogy": "Dengan dua hasil itu, Nining menulis kalimat yang ingin ia sampaikan kepada Bu Ratmi: apa pun yang keluar dari ujung Jalur Bening pasti bening pada setiap hari ketika semua kolam titipan yang dipakainya bening. Mas Yudha membacanya dua kali. “Itu yang Bu Ratmi minta,” katanya. “Sekarang tinggal dibuktikan untuk jaringan sepanjang apa pun.”",
+        "explanation": "Sekarang kita bisa menyatakan teorema utama.\nTeorema (Kesehatan). Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$.\nBacalah pelan-pelan. Bagian kiri berbicara tentang keberadaan sebuah barisan formula yang tersusun menurut aturan. Bagian kanan berbicara tentang semua valuasi. Teorema ini menjamin bahwa sebuah derivasi, benda sintaksis yang bisa diperiksa mesin, selalu membawa kebenaran semantik.\nBuktinya memakai induksi, karena derivasi bisa sepanjang apa pun dan kita tidak bisa memeriksa setiap derivasi satu per satu. Induksi memungkinkan kita memeriksa sekali saja: langkah-langkah awal dan cara sebuah langkah baru bergantung pada langkah-langkah sebelumnya.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Teorema Kesehatan untuk derivasi aksiomatik."
+      },
+      {
+        "id": "sec-proof-base",
+        "badge": "Bukti · Langkah Dasar",
+        "title": "Derivasi Tanpa Satu Pun Sambungan",
+        "analogy": "Nining mulai dari jaringan yang paling sederhana: jaringan tanpa pintu sambung. Setiap pipanya langsung keluar dari mata air baku atau dari kolam titipan. “Yang dari mata air baku pasti bening, kita sudah menguji polanya di semua keadaan. Yang dari kolam titipan bening setiap kali kolam itu bening, sebab memang airnya dari situ.”",
+        "explanation": "Bukti dilakukan dengan induksi pada panjang derivasi $\\varphi$ dari $\\Gamma$.\nLangkah dasar: tidak ada langkah yang dibenarkan aturan inferensi. Maka semua formula dalam derivasi adalah isian aksioma atau anggota $\\Gamma$. Khususnya formula terakhir, $\\varphi$, adalah salah satunya.\nBila $\\varphi$ aksioma: menurut proposisi sebelumnya, semua aksioma tautologi. Jadi setiap valuasi memenuhi $\\varphi$, termasuk setiap valuasi yang memenuhi $\\Gamma$. Maka $\\Gamma \\vDash \\varphi$.\nBila $\\varphi \\in \\Gamma$: setiap valuasi yang memenuhi seluruh $\\Gamma$ memenuhi setiap anggotanya, termasuk $\\varphi$. Maka, dengan sendirinya, $\\Gamma \\vDash \\varphi$.",
+        "formula": "\\varphi \\text{ aksioma} \\;\\Rightarrow\\; \\vDash \\varphi \\;\\Rightarrow\\; \\Gamma \\vDash \\varphi; \\qquad \\varphi \\in \\Gamma \\;\\Rightarrow\\; \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Langkah dasar: aksioma dan premis sudah benar di tempat yang diminta."
+      },
+      {
+        "id": "sec-proof-step",
+        "badge": "Bukti · Langkah Induksi",
+        "title": "Sambungan Terakhir Diberi Makan dari Hulu",
+        "analogy": "Lalu Nining memandang pipa terakhir jaringan yang panjang. Pipa itu keluar dari pintu sambung. “Pintu itu menerima dua pipa,” katanya, “dan kedua pipa itu ada di hulu, lebih awal di jaringan. Jaringan yang berakhir di masing-masing pipa itu lebih pendek. Kalau untuk jaringan yang lebih pendek kita sudah yakin airnya bening setiap kali kolam titipan bening, pipa terakhir juga bening.”",
+        "explanation": "Langkah induksi: langkah terakhir derivasi $\\varphi$ dibenarkan modus ponens.\nMaka ada formula $\\psi$ dan $\\psi \\to \\varphi$ di dalam derivasi itu, sebelum $\\varphi$. Bagian derivasi yang berakhir pada $\\psi$, dan bagian yang berakhir pada $\\psi \\to \\varphi$, masing-masing adalah derivasi dari $\\Gamma$. Keduanya memuat sedikitnya satu langkah inferensi lebih sedikit daripada derivasi $\\varphi$, sebab langkah modus ponens terakhir tidak termasuk di dalamnya. Jadi hipotesis induksi berlaku untuk keduanya: $\\Gamma \\vDash \\psi$ dan $\\Gamma \\vDash \\psi \\to \\varphi$.\nMaka $\\Gamma \\vDash \\varphi$. Naskah membenarkan langkah ini dengan merujuk Teorema Deduksi Semantik dari bab Sintaks dan Semantik. Alasan langsungnya modus ponens semantik: setiap valuasi yang memenuhi $\\Gamma$ memenuhi $\\psi$ dan $\\psi \\to \\varphi$, jadi memenuhi $\\varphi$.\nDengan langkah dasar dan langkah induksi, teorema terbukti untuk derivasi sepanjang apa pun.",
+        "formula": "\\underbrace{\\Gamma \\vDash \\psi \\quad \\Gamma \\vDash \\psi \\to \\varphi}_{\\text{hipotesis induksi}} \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+        "formulaCaption": "Langkah induksi: dua penopang yang lebih pendek sudah sehat, jadi langkah modus ponens juga."
+      },
+      {
+        "id": "sec-line-by-line",
+        "badge": "Pengayaan · Merambat Baris demi Baris",
+        "title": "Menelusuri Derivasi φ → φ",
+        "analogy": "Untuk meyakinkan Bu Ratmi, Nining mengambil satu jaringan pendek yang ia hafal, lima pipa saja, dan menyalakan panel pada sebuah hari sembarang. Pipa satu dari mata air baku, emas. Pipa dua juga dari mata air baku, emas. Pipa tiga dari pintu sambung pipa satu dan dua, emas. Pipa empat dari mata air baku, emas. Pipa lima dari pintu sambung pipa empat dan tiga, emas. “Hari mana pun yang Ibu pilih,” kata Nining, “urutannya sama.”",
+        "explanation": "Pengayaan di luar naskah. Bukti induksi tadi bisa juga dibaca sebagai kebenaran yang merambat dari baris pertama ke baris terakhir. Ambil valuasi $\\mathfrak{v}$ yang memenuhi $\\Gamma$. Setiap baris benar di bawah $\\mathfrak{v}$: aksioma benar di semua valuasi, anggota $\\Gamma$ benar menurut pilihan $\\mathfrak{v}$, dan baris modus ponens benar karena kedua penopangnya, yang lebih awal, sudah benar.\nContohnya derivasi $\\vdash p_0 \\to p_0$ yang lazim dalam sistem ini:\n1. $p_0 \\to ((p_0 \\to p_0) \\to p_0)$, isian skema $\\varphi \\to (\\psi \\to \\varphi)$.\n2. $(p_0 \\to ((p_0 \\to p_0) \\to p_0)) \\to ((p_0 \\to (p_0 \\to p_0)) \\to (p_0 \\to p_0))$, isian skema distribusi.\n3. $(p_0 \\to (p_0 \\to p_0)) \\to (p_0 \\to p_0)$, modus ponens dari 1 dan 2.\n4. $p_0 \\to (p_0 \\to p_0)$, isian skema $\\varphi \\to (\\psi \\to \\varphi)$.\n5. $p_0 \\to p_0$, modus ponens dari 4 dan 3.\nBaris 1, 2, 4 tautologi karena isian aksioma. Baris 3 benar di setiap valuasi karena baris 1 dan 2 benar. Baris 5 benar karena baris 4 dan 3 benar. Hasilnya cocok: $p_0 \\to p_0$ memang tautologi.",
+        "formula": "\\mathfrak{v} \\vDash \\Gamma \\;\\Longrightarrow\\; \\mathfrak{v} \\vDash \\varphi_1 \\;\\Longrightarrow\\; \\mathfrak{v} \\vDash \\varphi_2 \\;\\Longrightarrow\\; \\cdots \\;\\Longrightarrow\\; \\mathfrak{v} \\vDash \\varphi_n",
+        "formulaCaption": "Kebenaran mengalir dari hulu ke hilir derivasi, satu baris sekali langkah."
+      },
+      {
+        "id": "sec-weak",
+        "badge": "Akibat · Teorema Pasti Tautologi",
+        "title": "Tanpa Kolam Titipan, Bening di Segala Keadaan",
+        "analogy": "Mas Yudha punya satu jalur khusus untuk sekolah dan langgar: jalur yang tidak memakai kolam titipan sama sekali, hanya mata air baku dan pintu sambung. “Jalur ini,” katanya kepada kepala sekolah, “bening pada hari apa pun. Tidak bergantung pada laporan kolam mana pun.”",
+        "explanation": "Akibat pertama Teorema Kesehatan, sesuai naskah:\nAkibat. Bila $\\vdash \\varphi$, maka $\\varphi$ tautologi.\nAlasannya: $\\vdash \\varphi$ berarti $\\emptyset \\vdash \\varphi$. Menurut teorema, $\\emptyset \\vDash \\varphi$. Setiap valuasi memenuhi himpunan kosong, sebab tak ada anggota yang perlu dipenuhi. Jadi setiap valuasi memenuhi $\\varphi$, yaitu $\\varphi$ tautologi.\nInilah harapan pertama dari tiga harapan naskah. Setiap teorema sistem aksiomatik, betapa pun panjang derivasinya, ternyata tautologi.",
+        "formula": "\\vdash \\varphi \\;\\Longrightarrow\\; \\emptyset \\vDash \\varphi \\;\\Longrightarrow\\; \\varphi \\text{ tautologi}",
+        "formulaCaption": "Kasus tanpa premis: setiap teorema benar di semua valuasi."
+      },
+      {
+        "id": "sec-consistency",
+        "badge": "Akibat · Terpenuhkan Berarti Konsisten",
+        "title": "Pipa Lumpur yang Tak Pernah Terisi",
+        "analogy": "Di ujung balai ada pipa pembuangan yang mereka sebut pipa lumpur. Lampunya dipasang terbalik dengan sengaja: ia tak pernah menyala, hari apa pun. Bu Ratmi bertanya, “Bisakah jaringan saya sampai mengisi pipa itu?” Nining berpikir sebentar. “Kalau ada satu hari saja ketika semua kolam titipan Ibu bening, tidak bisa. Pada hari itu semua yang keluar dari jaringan menyala emas, padahal pipa lumpur tak pernah emas.”",
+        "explanation": "Akibat kedua, sesuai naskah:\nAkibat. Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten.\nBukti. Kita buktikan kontraposisinya. Misalkan $\\Gamma$ tak konsisten. Maka $\\Gamma \\vdash \\bot$, artinya ada derivasi $\\bot$ dari $\\Gamma$. Menurut Teorema Kesehatan, setiap valuasi $\\mathfrak{v}$ yang memenuhi $\\Gamma$ harus memenuhi $\\bot$. Karena $\\mathfrak{v} \\nvDash \\bot$ untuk setiap valuasi $\\mathfrak{v}$, tak ada $\\mathfrak{v}$ yang bisa memenuhi $\\Gamma$. Jadi $\\Gamma$ tak terpenuhkan.\nAkibat ini sangat berguna: ia mengubah pertanyaan tentang semua derivasi yang mungkin menjadi pencarian satu valuasi.",
+        "formula": "\\Gamma \\vdash \\bot \\;\\Longrightarrow\\; \\Gamma \\vDash \\bot \\;\\Longrightarrow\\; \\text{tak ada } \\mathfrak{v} \\text{ dengan } \\mathfrak{v} \\vDash \\Gamma",
+        "formulaCaption": "Kontraposisi: himpunan yang menurunkan ⊥ tak mungkin dipenuhi valuasi mana pun.",
+        "image": "/images/kesehatan-aksiomatik/section-lumpur.webp",
+        "imageCaption": "Di ujung jaringan, sebuah pipa pembuangan berlumut dengan lampu gerabah yang padam berwarna nila, sementara di belakangnya deretan lampu jaringan menyala emas di atas sawah malam."
+      },
+      {
+        "id": "sec-wishes-done",
+        "badge": "Penjelasan · Ketiga Harapan Terpenuhi",
+        "title": "Satu Teorema, Tiga Jaminan",
+        "analogy": "Bu Ratmi membaca catatan Nining dari atas. Tiga permintaannya ada di sana, masing-masing dengan centang. Yang pertama dari jalur tanpa kolam titipan. Yang kedua adalah kalimat utama Nining. Yang ketiga dari pipa lumpur. “Jadi tiga permintaan itu sebenarnya satu?” tanyanya. Nining mengangguk. “Satu, dilihat dari tiga arah.”",
+        "explanation": "Kembali ke tiga harapan di awal topik. Pengayaan penjelasan tentang kaitannya.\nHarapan (2), $\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$, adalah Teorema Kesehatan itu sendiri.\nHarapan (1), setiap teorema tautologi, adalah akibat pertama, yaitu harapan (2) dengan $\\Gamma = \\emptyset$.\nHarapan (3), setiap himpunan tak konsisten tak terpenuhkan, adalah kontraposisi akibat kedua, yaitu harapan (2) dengan $\\varphi = \\bot$.\nJadi satu teorema memberi ketiga jaminan sekaligus. Derivasi aksiomatik tidak menurunkan terlalu banyak.",
+        "formula": "(2) \\;\\overset{\\Gamma = \\emptyset}{\\Longrightarrow}\\; (1), \\qquad (2) \\;\\overset{\\varphi = \\bot}{\\Longrightarrow}\\; (3)",
+        "formulaCaption": "Harapan pertama dan ketiga adalah kasus khusus harapan kedua."
+      },
+      {
+        "id": "sec-nonderivable",
+        "badge": "Pengayaan · Membuktikan Ketakterturunan",
+        "title": "Satu Hari yang Membantah",
+        "analogy": "Kepala desa ingin jaringan mengantarkan air untuk kolam ikan di dusun sebelah, dengan memakai dua kolam titipan yang sudah ada. Mas Yudha tidak menggambar ratusan rancangan. Ia mencari satu hari, satu kombinasi sakelar, ketika kedua kolam titipan bening tetapi kolam ikan itu keruh. Ia menemukannya. “Tak ada susunan pipa yang bisa,” katanya. “Kalau ada, pada hari itu kolam ikan pasti bening.”",
+        "explanation": "Pengayaan di luar naskah, tetapi langsung dari teorema. Bagaimana menunjukkan bahwa $\\Gamma \\nvdash \\varphi$? Kita tidak bisa memeriksa semua derivasi, sebab banyaknya tak terhingga. Teorema Kesehatan memberi jalan: kontraposisinya berbunyi bila $\\Gamma \\nvDash \\varphi$, maka $\\Gamma \\nvdash \\varphi$. Dan $\\Gamma \\nvDash \\varphi$ cukup ditunjukkan dengan satu valuasi yang memenuhi $\\Gamma$ tetapi tidak memenuhi $\\varphi$.\nContoh. $\\{p_1, \\; p_0 \\to p_1\\} \\nvdash p_0$. Valuasi dengan $p_0$ salah dan $p_1$ benar membuat $p_1$ benar dan $p_0 \\to p_1$ benar, tetapi $p_0$ salah.\nContoh. $\\nvdash (p_0 \\to p_1) \\to p_0$. Valuasi dengan $p_0$ salah membuat $p_0 \\to p_1$ benar dan $p_0$ salah, jadi seluruh formula salah. Formula itu bukan tautologi, jadi bukan teorema.\nContoh. $\\nvdash p_0$. Variabel saja tak pernah teorema, sebab valuasi yang membuatnya salah selalu ada.",
+        "formula": "\\exists \\mathfrak{v}\\; (\\mathfrak{v} \\vDash \\Gamma, \\; \\mathfrak{v} \\nvDash \\varphi) \\;\\Longrightarrow\\; \\Gamma \\nvDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\nvdash \\varphi",
+        "formulaCaption": "Satu valuasi saksi menggantikan pemeriksaan tak terhingga banyaknya derivasi."
+      },
+      {
+        "id": "sec-unsound",
+        "badge": "Pengayaan · Aturan yang Tak Sehat",
+        "title": "Pintu Balik Usulan Pemborong",
+        "analogy": "Seorang pemborong menawarkan pintu balik yang lebih murah: bila pipa keluaran bening dan pipa janji bening, pintu itu membuka pipa masukan. “Sama saja, cuma dibalik,” katanya. Nining membalik sakelar ke hari ketika hujan semalam tetapi pintu sawah atas tertutup. Pipa keluaran emas, pipa janji emas, dan pipa masukan nila. Pintu balik itu akan meloloskan air keruh. Usulnya ditolak.",
+        "explanation": "Pengayaan di luar naskah, untuk melihat bahwa kesehatan tidak terjadi dengan sendirinya.\nAndaikan sistem ditambah aturan terbalik: dari $\\varphi$ dan $\\psi \\to \\varphi$, tulis $\\psi$. Dengan aturan itu, $\\{p_1, \\; p_0 \\to p_1\\} \\vdash p_0$ dalam tiga baris. Tetapi kita baru saja melihat valuasi dengan $p_0$ salah dan $p_1$ benar yang memenuhi kedua premis tanpa memenuhi $p_0$. Jadi $\\{p_1, \\; p_0 \\to p_1\\} \\nvDash p_0$, dan sistem baru itu tak sehat.\nHal yang sama terjadi bila kita menambah aksioma yang bukan tautologi, misalnya $\\varphi \\to (\\varphi \\land \\psi)$. Valuasi dengan $p_0$ benar dan $p_1$ salah membuat isian $p_0 \\to (p_0 \\land p_1)$ salah, padahal ia akan menjadi teorema dalam satu baris.\nPelajarannya: bukti kesehatan bergantung pada dua pemeriksaan, setiap aksioma tautologi dan setiap aturan menjaga kebenaran. Satu kegagalan di salah satunya meruntuhkan teorema.",
+        "formula": "\\dfrac{\\varphi \\qquad \\psi \\to \\varphi}{\\psi} \\;(\\text{tak sehat}) \\qquad \\mathfrak{v}(p_0) = \\mathbb{F}, \\; \\mathfrak{v}(p_1) = \\mathbb{T}",
+        "formulaCaption": "Aturan terbalik menurunkan p₀ dari premis yang bisa benar sementara p₀ salah."
+      },
+      {
+        "id": "sec-exercise",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Soal dari Buku Nining",
+        "analogy": "Nining menulis tiga soal untuk adik-adik kelasnya yang ikut magang di balai BUMDes. Satu soal untuk menguji sebuah mata air baku dengan delapan malam uji. Satu soal untuk mencari hari yang membantah. Satu soal untuk membuktikan sebuah susunan kolam titipan tak pernah mengisi pipa lumpur.",
+        "explanation": "Latihan di luar naskah.\n(1) Buatlah tabel kebenaran delapan baris untuk skema $(\\varphi \\to \\chi) \\to ((\\psi \\to \\chi) \\to ((\\varphi \\lor \\psi) \\to \\chi))$ dan pastikan semua barisnya benar. Petunjuk: satu-satunya cara agar skema itu salah adalah $\\varphi \\to \\chi$ benar, $\\psi \\to \\chi$ benar, $\\varphi \\lor \\psi$ benar, dan $\\chi$ salah. Mengapa itu mustahil?\n(2) Tunjukkan bahwa $\\{p_0 \\lor p_1\\} \\nvdash p_0$.\n(3) Tunjukkan bahwa $\\{p_0 \\to p_1, \\; p_1 \\to p_2, \\; p_0\\}$ konsisten.\nJawaban singkat. (1) Bila $\\chi$ salah, $\\varphi \\to \\chi$ benar memaksa $\\varphi$ salah dan $\\psi \\to \\chi$ benar memaksa $\\psi$ salah, sehingga $\\varphi \\lor \\psi$ salah. (2) Valuasi dengan $p_0$ salah dan $p_1$ benar. (3) Valuasi yang membuat $p_0$, $p_1$, $p_2$ semuanya benar.",
+        "formula": "(\\varphi \\to \\chi) \\to ((\\psi \\to \\chi) \\to ((\\varphi \\lor \\psi) \\to \\chi))",
+        "formulaCaption": "Skema disjungsi: delapan baris, semuanya benar."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Arah Sebaliknya",
+        "title": "Adakah Air Bening yang Tak Terantarkan?",
+        "analogy": "Sebelum pulang, Bu Ratmi bertanya satu hal lagi. “Jaringan ini tidak pernah mengantarkan air keruh. Tapi apakah setiap air yang bening, yang memang bening setiap kali kolam saya bening, bisa diantarkan jaringan ini?” Mas Yudha tersenyum. “Itu pertanyaan yang lebih sulit, Bu. Jawabannya ya, tapi buktinya panjang.”",
+        "explanation": "Teorema Kesehatan hanya berjalan satu arah: yang terturunkan pasti konsekuensi semantik. Ia tidak mengatakan bahwa setiap konsekuensi semantik bisa diturunkan.\nArah sebaliknya, bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$, adalah Teorema Kelengkapan. Ia jauh lebih sulit dibuktikan dan menjadi pokok bab berikutnya, Kelengkapan. Di sana kita akan membangun, untuk setiap himpunan konsisten, sebuah valuasi yang memenuhinya.\nSeperti dikatakan naskah di bagian Gagasan Teori Bukti, merupakan penemuan penting bahwa gagasan teori bukti dan gagasan semantik ternyata berimpit. Kesehatan adalah separuh pertama penemuan itu. Bab-bab Kalkulus Sekuen, Deduksi Alami, dan Tablo masing-masing punya bukti kesehatannya sendiri; untuk derivasi aksiomatik buktinya relatif ringkas, karena aturan inferensinya hanya satu.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\overset{\\text{kesehatan}}{\\Longrightarrow}\\; \\Gamma \\vDash \\varphi \\;\\overset{\\text{kelengkapan}}{\\Longrightarrow}\\; \\Gamma \\vdash \\varphi",
+        "formulaCaption": "Kesehatan sudah di tangan. Kelengkapan menunggu di bab berikutnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Lampu Nila di Ujung Pipa",
+    "subtitle": "Sebuah cerpen tentang mata air yang bening dalam segala cuaca, jaringan pipa yang setiap sambungannya diberi lampu, seorang penenun lurik yang menuntut jaminan, dan seorang anak sekolah yang membuktikan bahwa air bening tak bisa menjadi keruh di jalan yang bersih, di Klaten pada malam padusan",
+    "setting": "Kecamatan Tulung dan Polanharjo, Klaten, Jawa Tengah, beberapa tahun dari sekarang, pada hari-hari menjelang Ramadan: kolam mata air Umbul Cokro yang jernih sampai dasar dengan pohon-pohon besar di tepinya, Umbul Ponggok yang airnya biru kehijauan dan penuh ikan, sawah rojolele yang membentang ke arah Delanggu, Gunung Merapi di barat laut, balai badan usaha milik desa dengan panel sakelar kayu, Jalur Bening berupa pipa-pipa berbalut anyaman bambu yang ditopang tiang kayu, lampu-lampu sensor dari gerabah putaran miring Bayat di setiap sambungan, rumah-rumah celup lurik di Pedan dengan bak nila, dan orang-orang yang datang untuk padusan pada sore terakhir bulan Syakban",
+    "backgroundImage": "/images/kesehatan-aksiomatik/cerpen-latar.webp",
+    "paragraphs": [
+      "Sore terakhir sebelum Ramadan, Umbul Cokro penuh orang yang datang untuk padusan. Anak-anak meloncat dari tepi kolam, ibu-ibu membasuh rambut, dan para bapak berendam diam sampai ke leher. Airnya begitu jernih sehingga batu-batu di dasar kolam tampak seperti diletakkan di bawah kaca. Di atas kepala mereka, di antara pohon-pohon besar, terbentang sesuatu yang baru: pipa-pipa berbalut anyaman bambu yang menjauh ke arah sawah, ditopang tiang-tiang kayu, dengan lampu gerabah tergantung di setiap sambungan. Itulah Jalur Bening, jaringan air bersih yang dibangun badan usaha milik desa tahun itu. Nining, kelas sebelas SMK, duduk di tepi kolam dengan kaki di air dan buku kecil di pangkuan. Sepupunya, Mas Yudha, yang merancang jaringan itu, sedang memanjat tangga di tiang terdekat untuk memeriksa sebuah lampu.",
+      "Lampu-lampu itu dibuat oleh perajin gerabah dari Bayat, dibentuk di atas meja putar miring yang hanya dikenal di sana, lalu diberi sensor kecil oleh Mas Yudha. Bila air di sambungan bening, lampu menyala emas. Bila keruh, lampu berpendar nila pudar. Dari kejauhan, ketika senja turun, jaringan itu tampak seperti kota kecil yang lampunya menyala dan padam menurut air. Tetapi tidak semua orang terpesona. Bu Ratmi, penenun lurik dari Pedan, datang ke balai desa malam itu dengan segulung benang yang baru dicelup nila. Di beberapa bagian warnanya belang, pucat di sini dan pekat di sana. “Air celup saya keruh minggu lalu,” katanya kepada Mas Yudha. “Sebelum bak saya disambung ke jaringan ini, saya minta satu jaminan. Jaringan ini tidak boleh mengantarkan air keruh, sekali pun.”",
+      "Mas Yudha tidak langsung menjawab. Ia bisa memeriksa satu sambungan pada satu hari. Tetapi jaringan itu punya ratusan sambungan, dan air berubah menurut hari: hujan semalam, pintu sawah atas dibuka atau tidak, petak hulu baru dipupuk atau belum. Ia menunjukkan panel di dinding balai, sebaris sakelar kayu, satu untuk setiap keadaan. “Setiap kombinasi sakelar ini satu hari,” katanya. “Kalau saya pilih satu kombinasi, lampu-lampu di peta pipa menyala menurut hari itu.” Bu Ratmi memandang sakelar-sakelar itu. “Lalu berapa kombinasi yang harus diperiksa?” Mas Yudha menggaruk kepala. Ada terlalu banyak keadaan, dan setiap rancangan pipa baru menambah pertanyaan baru. Memeriksa semuanya satu per satu tidak akan pernah selesai.",
+      "Mbah Darsono, kakek Nining dan Mas Yudha, yang empat puluh tahun menjaga Umbul Cokro, sedang duduk di bangku dekat pintu dengan segelas teh. Ia menunjuk peta pipa di dinding. “Setiap pipa di situ punya surat jalan, kan?” Mas Yudha mengangguk. Itu aturan pertamanya sejak awal. Sebuah pipa hanya boleh dipasang bila asalnya jelas, dan asal yang sah hanya tiga. Mata air baku, dari daftar jenis sumber yang sudah disetujui. Kolam titipan, yaitu kolam milik warga yang airnya dititipkan ke jaringan, yang beningnya tergantung laporan pemiliknya pada hari itu. Atau pintu sambung, yang menggabungkan dua pipa yang sudah terpasang lebih dulu. “Tidak ada pipa yang datang dari mana-mana,” kata Mbah Darsono. “Jadi jangan periksa pipanya. Periksa asal-asalnya.”",
+      "Malam itu Nining dan Mas Yudha memeriksa mata air baku. Daftar mereka memuat empat belas jenis pola sumber. Untuk setiap pola, Nining membalik sakelar ke semua kombinasi keadaan yang relevan, dan Mas Yudha mengamati lampu di ujung uji. Pola pertama hanya bergantung pada dua keadaan, jadi ada empat malam uji yang mereka simulasikan: empat lampu, semuanya emas. Pola yang lebih rumit bergantung pada tiga keadaan, delapan kombinasi, dan semuanya emas juga. Bu Ratmi duduk menonton sambil memintal benang. “Kalau ada satu pola yang padam di satu kombinasi saja?” tanyanya. “Pola itu dicoret,” jawab Mas Yudha. “Sumber yang hanya bening di musim kemarau tidak boleh masuk daftar. Yang masuk hanya yang bening dalam keadaan apa pun.” Menjelang tengah malam, keempat belas pola itu lolos semuanya.",
+      "“Sekarang pintu sambungnya,” kata Nining. Ia menggambar satu pintu di bukunya. Pintu itu menerima dua pipa. Pipa pertama membawa air dari satu arah. Pipa kedua membawa apa yang Mas Yudha sebut air janji: sensornya diatur sehingga ia bening tepat ketika, bila pipa pertama bening, pipa keluaran juga bening. Pintu itu hanya membuka pipa keluaran bila kedua pipa masuk menyala emas. Nining memandangi gambarnya lama. Kalau pipa pertama emas dan pipa janji emas, janji itu mengatakan bahwa pipa keluaran emas. Tak ada hari ketika kedua pipa masuk emas sementara keluarannya nila. “Pintu ini tidak pernah menambahkan kotoran,” katanya pelan. “Ia hanya meneruskan bening yang sudah ada.” Mbah Darsono, yang tampaknya tertidur, membuka sebelah matanya dan mengangguk.",
+      "Mbah Darsono lalu bercerita tentang padusan waktu ia kecil. Dulu orang berjalan kaki dari desa-desa jauh untuk mandi di umbul ini sebelum puasa, dan ia, sebagai anak penjaga sumber, ditugasi memastikan tidak ada yang mencuci kerbau di hulu. “Bapak saya bilang begini,” katanya. “Air bening datang dari sumber yang bening, lewat jalan yang bersih. Kalau dua itu dijaga, tak perlu kau periksa setiap tetes di setiap petak. Petak pertama bening karena sumbernya bening. Petak kedua bening karena petak pertama bening dan jalannya bersih. Begitu terus sampai sawah yang paling jauh.” Nining menulis kalimat itu besar-besar di bukunya. Ia tiba-tiba sadar bahwa nasihat kakeknya bukan sekadar nasihat. Itu sebuah bukti, dan bentuknya persis seperti bukti dengan induksi yang ia pelajari di sekolah.",
+      "Ia mulai menulis. Pilih satu hari, sembarang, asalkan pada hari itu semua kolam titipan yang dipakai jaringan bening. Sekarang telusuri pipa-pipa menurut urutan pemasangannya, dari hulu. Pipa yang asalnya mata air baku menyala emas, sebab polanya lolos di semua kombinasi, termasuk hari ini. Pipa yang asalnya kolam titipan menyala emas, sebab hari ini kolam itu bening. Pipa yang asalnya pintu sambung diberi makan dua pipa yang dipasang lebih dulu, dan pipa-pipa yang lebih dulu itu sudah menyala emas. Maka pintu sambung membukanya dengan air bening. Tidak ada pipa keempat jenis. Jadi setiap pipa menyala emas hari itu, termasuk pipa terakhir yang masuk ke bak Bu Ratmi. Nining menggarisbawahi kesimpulannya: pada setiap hari ketika semua kolam titipan bening, ujung jaringan bening.",
+      "Mas Yudha membaca catatan itu di bawah lampu gerabah. Ia menunjuk satu kalimat. “Kenapa harus dari hulu?” Nining menjelaskan bahwa pintu sambung hanya boleh menggabungkan pipa yang sudah terpasang lebih dulu, jadi setiap pipa bergantung hanya pada pipa yang lebih awal. Kalau ia memeriksa dari hulu, setiap kali ia sampai pada sebuah pintu sambung, kedua pipa yang masuk sudah pernah diperiksa. Mas Yudha tersenyum. “Dan jalur untuk sekolah yang tidak memakai kolam titipan sama sekali?” Nining berpikir sebentar. “Itu lebih mudah lagi. Tidak ada syarat kolam, jadi kesimpulannya berlaku pada setiap hari. Jalur itu bening dalam keadaan apa pun.” Mas Yudha menulis sesuatu di papan tulis kecil: jalur tanpa kolam titipan, bening setiap hari. Bu Ratmi berhenti memintal.",
+      "Malam berikutnya, Nining duduk di tepi Umbul Ponggok yang sepi. Pengunjung yang siang tadi berfoto di dalam air sudah pulang, dan hanya ikan-ikan yang bergerak pelan di bawah permukaan yang biru kehijauan. Lampu-lampu Jalur Bening memantul di air seperti deretan bintang kecil. Di ujung jaringan, dekat balai, ada satu lampu yang selalu padam: lampu pipa lumpur, pipa pembuangan yang sensornya dipasang terbalik dengan sengaja sehingga ia tak pernah menyala emas pada hari apa pun. Bu Ratmi tadi siang bertanya, bisakah jaringannya, dengan kolam-kolam titipannya, sampai mengisi pipa itu? Nining menyalakan senter ponselnya dan menulis. Bila ada satu hari ketika semua kolam titipan Bu Ratmi bening, maka pada hari itu setiap pipa yang terisi menyala emas. Pipa lumpur tak pernah emas. Jadi pipa lumpur tak pernah terisi.",
+      "Ia membalik kalimat itu untuk memastikan. Kalau jaringan sampai mengisi pipa lumpur, berarti tidak pernah ada satu hari pun ketika semua kolam titipannya bening bersamaan. Kolam-kolam itu saling bertentangan, seperti dua laporan yang tak mungkin benar pada hari yang sama. Esok paginya ia menunjukkan halaman itu kepada Bu Ratmi. Bu Ratmi membawa tiga kolam titipan ke jaringan: kolam di belakang rumahnya, kolam bersama di ujung gang, dan bak tadah hujan di atas rumah celup. Nining membalik sakelar ke satu hari biasa, pagi tanpa hujan dengan pintu sawah atas tertutup, dan ketiga kolam itu menyala emas bersamaan. “Satu hari ini saja cukup, Bu,” katanya. “Dengan tiga kolam Ibu, pipa lumpur tak akan pernah terisi.”",
+      "Siang itu datang seorang pemborong dengan usulan yang lebih murah. Ia ingin memasang pintu balik: pintu yang membuka pipa masukan bila pipa keluaran bening dan pipa janji bening. “Sama saja, cuma dibalik,” katanya meyakinkan. Nining tidak membantah. Ia mencari satu hari. Ia memilih kombinasi ketika air pipa masukan keruh, sementara pipa keluaran bening karena mendapat air dari umbul lain. Pada hari itu pipa janji menyala emas, sebab janjinya tidak dilanggar: pipa masukan keruh, jadi janji tak menuntut apa-apa. Pipa keluaran juga emas. Tetapi pipa masukan nila. Pintu balik akan meneruskan air keruh itu sebagai air bening. “Satu hari ini saja cukup untuk menolaknya,” kata Nining. Pemborong itu memandangi lampu-lampu lama sekali, lalu pamit dengan sopan.",
+      "Kepala desa juga datang dengan permintaan. Ada sumur di dusun sebelah yang airnya bening di musim kemarau dan ia ingin sumur itu dimasukkan ke daftar mata air baku. Mas Yudha menggeleng. Ia membalik sakelar ke hari hujan, dan lampu uji sumur itu padam. “Kalau sumur ini masuk daftar, jaminan kita runtuh,” katanya. “Seluruh bukti Nining bersandar pada satu hal: setiap mata air baku bening di setiap hari.” Sorenya, kepala desa bertanya apakah jaringan bisa mengisi kolam ikan dusun itu hanya dari dua kolam titipan yang sudah ada. Kali ini Mas Yudha tidak menggambar rancangan. Ia mencari satu hari ketika kedua kolam titipan bening tetapi kolam ikan itu keruh, dan menemukannya. “Tidak bisa, Pak. Kalau bisa, pada hari itu kolam ikan pasti bening.”",
+      "Ramadan tiba. Pada hari ketiga puasa, bak celup Bu Ratmi disambungkan ke Jalur Bening. Pagi-pagi benar ia merendam benang lusi ke dalam nila, mengangkatnya, mengangin-anginkannya, lalu merendamnya lagi, berulang-ulang sampai warnanya dalam. Sore harinya benang itu dijemur di halaman, dan warnanya rata dari ujung ke ujung. Ia membawanya ke alat tenun bukan mesin di rumahnya, dan bunyi kayu beradu mengisi gang sampai menjelang berbuka. Sebelum pulang dari balai, ia bertanya kepada Mas Yudha satu hal yang membuat Nining mengangkat kepala. “Jaringan ini tidak pernah mengantarkan air keruh. Tetapi apakah setiap air yang memang bening, setiap kali kolam saya bening, selalu bisa diantarkan?” Mas Yudha tertawa. “Itu pertanyaan yang lain, Bu. Jawabannya ya. Tapi buktinya jauh lebih panjang.”",
+      "Malam itu, sesudah tarawih, Nining duduk lagi di tepi Umbul Cokro. Lampu-lampu Jalur Bening menyala emas berderet menuju sawah, dan di ujung sana lampu pipa lumpur tetap nila, seperti seharusnya. Ia membuka buku kecilnya dan menulis satu baris di halaman baru, untuk dirinya sendiri: yang keluar dari jalan yang bersih tak pernah lebih keruh dari sumbernya. Mbah Darsono datang membawa dua gelas teh dan duduk di sebelahnya. Ia melihat tulisan itu, membacanya pelan, lalu mengangguk. “Bapakku tidak pernah menulisnya,” katanya. “Tapi ia tahu.” Air umbul bergerak tanpa suara di bawah lampu-lampu, dan di kejauhan Merapi tampak seperti bayangan tinta di langit yang gelap."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/kesehatan-aksiomatik/cerpen-intermezzo-1.webp",
+        "caption": "Malam uji di balai desa: Nining membalik sakelar kayu di panel, Mas Yudha mengamati deretan lampu gerabah, dan Bu Ratmi memintal benang nila di bangku dekat pintu.",
+        "quote": "Yang masuk daftar hanya sumber yang bening dalam keadaan apa pun."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/kesehatan-aksiomatik/cerpen-intermezzo-2.webp",
+        "caption": "Nining menulis di tepi Umbul Ponggok pada malam hari, diterangi senter ponsel, dengan lampu-lampu Jalur Bening memantul di air dan satu lampu nila di ujung jaringan.",
+        "quote": "Pipa lumpur tak pernah emas. Jadi pipa lumpur tak pernah terisi."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Jalur Bening, jaringan pipa yang setiap pipanya punya surat jalan",
+        "texConcept": "Derivasi aksiomatik dari Γ",
+        "formula": "\\varphi_1, \\dots, \\varphi_n",
+        "explanation": "Barisan berhingga formula yang setiap barisnya punya alasan yang sah."
+      },
+      {
+        "storyElement": "Tiga asal pipa yang sah: mata air baku, kolam titipan, pintu sambung",
+        "texConcept": "Tiga alasan baris dalam derivasi: aksioma, anggota Γ, modus ponens",
+        "formula": "\\varphi_i \\text{ aksioma} \\;\\text{ atau }\\; \\varphi_i \\in \\Gamma \\;\\text{ atau }\\; \\text{MP dari } \\varphi_j, \\varphi_k \\;(j, k < i)",
+        "explanation": "Tak ada baris yang datang dari mana-mana; setiap baris bersandar pada salah satu dari tiga alasan."
+      },
+      {
+        "storyElement": "Satu kombinasi sakelar di panel, yaitu satu hari",
+        "texConcept": "Satu valuasi",
+        "formula": "\\mathfrak{v} \\colon \\{p_0, p_1, \\dots\\} \\to \\{\\mathbb{T}, \\mathbb{F}\\}",
+        "explanation": "Setiap keadaan dasar diberi nilai benar atau salah, dan nilai itu menentukan nilai setiap formula."
+      },
+      {
+        "storyElement": "Lampu emas dan lampu nila",
+        "texConcept": "Benar atau salah di bawah sebuah valuasi",
+        "formula": "\\mathfrak{v} \\vDash \\varphi \\;\\text{ atau }\\; \\mathfrak{v} \\nvDash \\varphi",
+        "explanation": "Lampu sebuah pipa pada satu hari adalah nilai formula baris itu di bawah satu valuasi."
+      },
+      {
+        "storyElement": "Permintaan Bu Ratmi: jaringan tak boleh mengantarkan air keruh",
+        "texConcept": "Kesehatan sistem derivasi",
+        "explanation": "Sistem derivasi sehat bila ia tak bisa menurunkan hal yang sebenarnya tidak berlaku."
+      },
+      {
+        "storyElement": "Empat belas pola mata air baku diuji di semua kombinasi keadaan",
+        "texConcept": "Proposisi: setiap aksioma benar di setiap valuasi",
+        "formula": "\\varphi \\text{ aksioma} \\Rightarrow \\mathfrak{v} \\vDash \\varphi \\text{ untuk setiap } \\mathfrak{v}",
+        "explanation": "Bukti naskah: buat tabel kebenaran setiap skema aksioma dan pastikan semuanya tautologi."
+      },
+      {
+        "storyElement": "Empat malam uji untuk pola dua keadaan, delapan untuk pola tiga keadaan",
+        "texConcept": "Tabel kebenaran skema dengan dua atau tiga huruf",
+        "formula": "2^2 = 4, \\qquad 2^3 = 8",
+        "explanation": "Skema dengan n huruf cukup diperiksa pada 2ⁿ baris."
+      },
+      {
+        "storyElement": "Sumur yang hanya bening di musim kemarau ditolak dari daftar",
+        "texConcept": "Aksioma yang bukan tautologi merusak kesehatan",
+        "explanation": "Pengayaan: bila satu aksioma bisa salah di satu valuasi, ia sendiri sudah menjadi teorema yang bukan tautologi."
+      },
+      {
+        "storyElement": "Pintu sambung yang membuka pipa keluaran bila pipa masuk dan pipa janji sama-sama emas",
+        "texConcept": "Modus ponens menjaga kebenaran",
+        "formula": "\\mathfrak{v} \\vDash \\psi, \\; \\mathfrak{v} \\vDash \\psi \\to \\varphi \\;\\Rightarrow\\; \\mathfrak{v} \\vDash \\varphi",
+        "explanation": "Implikasi hanya salah bila antesedennya benar dan konsekuennya salah, jadi dua penopang yang benar memaksa kesimpulan benar."
+      },
+      {
+        "storyElement": "Nasihat Mbah Darsono: petak demi petak bening bila sumber bening dan jalan bersih",
+        "texConcept": "Induksi pada panjang derivasi",
+        "explanation": "Langkah dasar: aksioma dan premis. Langkah induksi: modus ponens dari dua baris yang lebih awal."
+      },
+      {
+        "storyElement": "Pipa-pipa ditelusuri dari hulu menurut urutan pemasangan",
+        "texConcept": "Hipotesis induksi berlaku pada bagian derivasi yang lebih pendek",
+        "formula": "\\Gamma \\vDash \\psi, \\;\\; \\Gamma \\vDash \\psi \\to \\varphi",
+        "explanation": "Kedua penopang modus ponens muncul lebih dulu, jadi derivasinya memuat lebih sedikit langkah inferensi."
+      },
+      {
+        "storyElement": "Kalimat Nining: pada setiap hari ketika semua kolam titipan bening, ujung jaringan bening",
+        "texConcept": "Teorema Kesehatan",
+        "formula": "\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi",
+        "explanation": "Yang terturunkan dari Γ benar di setiap valuasi yang memenuhi Γ."
+      },
+      {
+        "storyElement": "Jalur sekolah tanpa kolam titipan, bening dalam keadaan apa pun",
+        "texConcept": "Akibat: setiap teorema tautologi",
+        "formula": "\\vdash \\varphi \\Rightarrow \\varphi \\text{ tautologi}",
+        "explanation": "Kasus Γ kosong dari Teorema Kesehatan."
+      },
+      {
+        "storyElement": "Pipa lumpur yang lampunya tak pernah menyala",
+        "texConcept": "Konstanta ⊥, salah di setiap valuasi",
+        "formula": "\\mathfrak{v} \\nvDash \\bot \\text{ untuk setiap } \\mathfrak{v}",
+        "explanation": "Derivasi yang berakhir pada ⊥ menandai himpunan premis yang tak konsisten."
+      },
+      {
+        "storyElement": "Satu hari ketika ketiga kolam Bu Ratmi bening bersamaan",
+        "texConcept": "Akibat: himpunan terpenuhkan pasti konsisten",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\Rightarrow \\Gamma \\nvdash \\bot",
+        "explanation": "Satu valuasi yang memenuhi Γ menjamin tak ada derivasi ⊥ dari Γ."
+      },
+      {
+        "storyElement": "Pintu balik usulan pemborong ditolak dengan satu hari pembantah",
+        "texConcept": "Pengayaan: aturan terbalik tidak menjaga kebenaran",
+        "formula": "\\dfrac{\\varphi \\quad \\psi \\to \\varphi}{\\psi}, \\quad \\mathfrak{v}(\\psi) = \\mathbb{F}, \\; \\mathfrak{v}(\\varphi) = \\mathbb{T}",
+        "explanation": "Satu valuasi yang membuat kedua penopang benar dan kesimpulan salah cukup untuk menunjukkan aturan itu tak sehat."
+      },
+      {
+        "storyElement": "Kolam ikan dusun sebelah tak bisa diisi dari dua kolam titipan",
+        "texConcept": "Pengayaan: membuktikan ketakterturunan dengan satu valuasi",
+        "formula": "\\mathfrak{v} \\vDash \\Gamma, \\; \\mathfrak{v} \\nvDash \\varphi \\Rightarrow \\Gamma \\nvdash \\varphi",
+        "explanation": "Kontraposisi Teorema Kesehatan."
+      },
+      {
+        "storyElement": "Pertanyaan terakhir Bu Ratmi: apakah setiap air yang bening selalu bisa diantarkan",
+        "texConcept": "Teorema Kelengkapan, arah sebaliknya",
+        "formula": "\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi",
+        "explanation": "Dibuktikan di bab Kelengkapan; jauh lebih panjang daripada bukti kesehatan."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Wader dan Jalan Air yang Bening",
+    "subtitle": "Dongeng ceria tentang seekor ikan wader kecil di mata air Klaten, Mbah Bulus yang tahu jalan air yang bening, kodok yang suka jalan pintas, dan kolam lumpur yang tak pernah didatangi wader yang sabar",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Kalau kita berangkat dari air yang bening dan hanya berenang lewat jalan yang bersih, kita pasti tiba di air yang bening. Jalan pintas yang tidak bersih bisa membawa kita ke lumpur.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Mata Air yang Selalu Bening",
+        "text": "Di sebuah mata air di Klaten tinggal seekor ikan wader kecil. Airnya bening sekali, sampai batu-batu di dasarnya kelihatan. “Hari hujan bening, hari panas bening, siang bening, malam bening!” nyanyi Wader sambil berputar-putar. Mbah Bulus, kura-kura tua bercangkang lunak, tersenyum dari balik batu. “Mata air ini bening dalam cuaca apa pun, Nak.”",
+        "image": "/images/kesehatan-aksiomatik/fabel-1.webp",
+        "parentTip": "Mata air yang bening dalam segala cuaca mirip aksioma: benar dalam setiap keadaan. Tanyakan kepada anak, cuaca apa saja yang ia tahu, dan apakah mata air ini tetap bening di semuanya."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Tiga Jalan yang Boleh",
+        "text": "Wader ingin berenang ke kolam besar di ujung sawah. “Boleh,” kata Mbah Bulus, “asal kau ingat tiga jalan yang bersih. Berenanglah dari mata air ini. Atau dari kolam yang dijaga Kak Capung, kalau Kak Capung bilang airnya bening hari ini. Atau lewat pintu bambu, tempat dua aliran bening bertemu.” Wader mengangguk sampai siripnya bergoyang.",
+        "image": "/images/kesehatan-aksiomatik/fabel-2.webp",
+        "parentTip": "Tiga jalan itu seperti tiga alasan yang boleh dipakai dalam sebuah derivasi: aksioma, premis, dan modus ponens. Ajak anak menyebut ketiganya lagi dengan kata-katanya sendiri."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Jalan Pintas Si Kodok",
+        "text": "Di tengah jalan, Kodok melompat ke atas daun teratai. “Lewat parit itu saja, lebih cepat!” katanya. “Ujungnya bening, jadi pangkalnya pasti bening juga!” Wader mengintip ke parit itu. Airnya cokelat dan berbau. “Ujungnya memang bening,” kata Wader, “tapi pangkalnya keruh. Aku lewat pintu bambu saja.”",
+        "image": "/images/kesehatan-aksiomatik/fabel-3.webp",
+        "parentTip": "Kodok menebak ke arah yang terbalik. Dari ujung yang bening kita tidak boleh menyimpulkan pangkalnya bening. Para ahli logika menyebut aturan terbalik seperti ini tidak sehat, karena bisa membawa kesimpulan yang salah."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Selangkah demi Selangkah",
+        "text": "Wader berenang dari mata air ke aliran pertama. Bening! Dari aliran pertama ke aliran kedua. Bening! Di pintu bambu, dua aliran bening bertemu, dan airnya tetap bening. Terus dan terus, sampai Wader tiba di kolam besar di ujung sawah. “Bening juga!” serunya. Padi-padi di sekeliling kolam bergoyang seperti bertepuk tangan.",
+        "image": "/images/kesehatan-aksiomatik/fabel-4.webp",
+        "parentTip": "Setiap aliran bening karena aliran sebelumnya bening dan jalannya bersih. Begitulah kebenaran merambat dari baris ke baris dalam sebuah derivasi, sampai ke kesimpulan terakhir."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Kolam Lumpur yang Tak Didatangi",
+        "text": "Tak lama kemudian Kodok datang, belepotan lumpur dari ujung kepala sampai ujung kaki. “Parit itu membawaku ke kolam lumpur!” keluhnya. Wader tertawa. “Jalan yang bersih tak pernah sampai ke kolam lumpur.” Mbah Bulus mengajak Kodok pulang ke mata air untuk mandi. Malam itu mereka bertiga bernyanyi di air yang bening.",
+        "image": "/images/kesehatan-aksiomatik/fabel-5.webp",
+        "parentTip": "Kolam lumpur seperti kemustahilan yang tak pernah benar. Kalau semua jalan yang kita pakai bersih, kita tidak akan pernah sampai ke sana. Itulah inti teorema kesehatan."
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Jalan Air Klaten",
+    "subtitle": "Sepuluh bait pantun tentang mata air yang bening dalam segala cuaca, pintu sambung yang tak pernah mengeruhkan, pipa lumpur yang tak pernah terisi, dan kebenaran yang mengalir dari hulu ke hilir, dari umbul-umbul Klaten",
+    "image": "/images/kesehatan-aksiomatik/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Umbul Cokro airnya jernih,",
+          "Batu di dasar tampak berbaris;",
+          "Jalan derivasi haruslah bersih,",
+          "Tak ada salah di ujung garis."
+        ]
+      },
+      {
+        "lines": [
+          "Padusan sore menjelang puasa,",
+          "Anak-anak meloncat ke kolam;",
+          "Sumber diuji di segala masa,",
+          "Bening di siang, bening di malam."
+        ]
+      },
+      {
+        "lines": [
+          "Gerabah Bayat diputar miring,",
+          "Dibakar merah di tungku tanah;",
+          "Empat baris diperiksa hening,",
+          "Tak satu pun lampunya salah."
+        ]
+      },
+      {
+        "lines": [
+          "Benang lusi dicelup nila,",
+          "Dijemur rata di halaman;",
+          "Dua penopang benar semula,",
+          "Kesimpulan pun benar ditemukan."
+        ]
+      },
+      {
+        "lines": [
+          "Padi rojolele di Delanggu,",
+          "Harum nasinya sampai ke kota;",
+          "Baris demi baris tak perlu ragu,",
+          "Kebenaran mengalir tanpa dusta."
+        ]
+      },
+      {
+        "lines": [
+          "Alat tenun berbunyi kayu,",
+          "Lurik Pedan bergaris rapi;",
+          "Tanpa premis pun tak layu,",
+          "Teorema benar di semua hari."
+        ]
+      },
+      {
+        "lines": [
+          "Merapi jauh berselimut awan,",
+          "Sawah menghijau di kaki bukit;",
+          "Pipa lumpur tak berkawan,",
+          "Lampunya padam tak pernah terbit."
+        ]
+      },
+      {
+        "lines": [
+          "Ikan wader di Umbul Ponggok,",
+          "Berenang riang di air biru;",
+          "Satu hari yang tak tertolak,",
+          "Cukup menjadi saksi yang tentu."
+        ]
+      },
+      {
+        "lines": [
+          "Pemborong datang membawa usul,",
+          "Pintu dibalik supaya murah;",
+          "Satu hari pembantah muncul,",
+          "Aturan terbalik membawa salah."
+        ]
+      },
+      {
+        "lines": [
+          "Tarawih usai di langgar desa,",
+          "Teh diseduh di tepi telaga;",
+          "Bila premis benar semua,",
+          "Yang terturunkan benar juga."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun dikenal di seluruh Nusantara, dan di tanah Jawa ia punya sepupu dekat bernama parikan, yang juga memakai sampiran dan isi serta bunyi yang berulang. Setiap bait di sini bersajak a-b-a-b: dua baris sampiran dari kehidupan di sekitar umbul-umbul Klaten, seperti air Umbul Cokro yang jernih, padusan menjelang Ramadan, gerabah putaran miring Bayat, benang lurik yang dicelup nila, padi rojolele Delanggu, alat tenun lurik Pedan, Merapi di kejauhan, ikan di Umbul Ponggok, dan tarawih di langgar desa, lalu dua baris isi yang membawa satu gagasan. Berturut-turut: kesehatan sebagai jaminan bahwa yang terturunkan boleh dipercaya; aksioma yang benar di setiap valuasi; pemeriksaan dengan tabel kebenaran; modus ponens yang menjaga kebenaran; induksi pada panjang derivasi; teorema tanpa premis yang selalu tautologi; $\\bot$ yang tak pernah benar; satu valuasi sebagai saksi konsistensi; aturan terbalik yang tak sehat; dan Teorema Kesehatan $\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$ sebagai penutup."
+  },
+  "verse": {
+    "surahTitle": "Jalan yang Bersih",
+    "subtitle": "Sembilan ayat alegoris tentang sumber yang bening dalam segala keadaan, sambungan yang tak menambah kotoran, kebenaran yang mengalir dari awal ke akhir, dan kemustahilan yang tak pernah tercapai oleh jalan yang lurus",
+    "invocation": "Dengan ketelitian seorang penjaga mata air yang memeriksa sumbernya dalam setiap musim, dan kesabaran seorang anak yang menelusuri aliran dari hulu ke hilir.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah orang yang menurunkan kesimpulan dari aturan. Ia hanya memeriksa bentuk, dan tidak bertanya apakah yang ia tulis itu benar.",
+        "gloss": "Derivasi aksiomatik adalah urusan sintaksis: setiap baris diperiksa bentuknya, bukan kebenarannya."
+      },
+      {
+        "number": 2,
+        "text": "Maka mintalah kepadanya satu jaminan: bahwa jalan yang ia tempuh tak pernah membawa kepada yang tidak berlaku.",
+        "gloss": "Sebuah sistem derivasi disebut sehat bila ia tidak bisa menurunkan hal yang sebenarnya tidak berlaku."
+      },
+      {
+        "number": 3,
+        "text": "Ujilah sumber-sumbernya dalam setiap keadaan, di musim hujan dan di musim kering. Yang bening di satu musim saja, jangan dijadikan sumber.",
+        "gloss": "Setiap aksioma benar di setiap valuasi; buktinya tabel kebenaran untuk setiap skema."
+      },
+      {
+        "number": 4,
+        "text": "Dan periksalah sambungannya. Bila dua yang masuk bening, dan yang satu menjanjikan yang lain, maka yang keluar tak mungkin keruh.",
+        "gloss": "Modus ponens menjaga kebenaran: bila ψ dan ψ → φ benar di bawah sebuah valuasi, maka φ benar."
+      },
+      {
+        "number": 5,
+        "text": "Telusurilah dari awal. Setiap langkah bersandar pada langkah sebelumnya, dan yang sebelumnya telah engkau ketahui bening.",
+        "gloss": "Bukti dengan induksi pada panjang derivasi: hipotesis induksi berlaku bagi kedua penopang modus ponens."
+      },
+      {
+        "number": 6,
+        "text": "Maka apa yang keluar di akhir jalan itu benar, setiap kali yang dititipkan di awalnya benar.",
+        "gloss": "Teorema Kesehatan: bila Γ ⊢ φ, maka Γ ⊨ φ."
+      },
+      {
+        "number": 7,
+        "text": "Dan yang ditempuh tanpa titipan apa pun, ia benar dalam setiap keadaan, tanpa terkecuali.",
+        "gloss": "Akibat: bila ⊢ φ, maka φ tautologi."
+      },
+      {
+        "number": 8,
+        "text": "Ada satu tempat yang tak pernah terang. Barang siapa titipannya bisa terang bersama pada satu hari saja, jalannya tak akan pernah sampai ke sana.",
+        "gloss": "⊥ salah di setiap valuasi. Akibat: himpunan yang terpenuhkan selalu konsisten."
+      },
+      {
+        "number": 9,
+        "text": "Dan bila engkau ingin tahu bahwa sesuatu tak bisa dicapai, carilah satu hari ketika titipanmu terang dan tujuanmu gelap. Satu hari itu cukup sebagai saksi.",
+        "gloss": "Pengayaan: kontraposisi Teorema Kesehatan. Bila ada valuasi yang memenuhi Γ tetapi tidak memenuhi φ, maka Γ ⊬ φ."
+      }
+    ],
+    "closingReflection": "Kita jarang bisa memeriksa segala sesuatu sampai ke ujungnya. Tetapi kita bisa menjaga dua hal: dari mana kita berangkat, dan bagaimana kita melangkah. Bila sumbernya bening dan setiap langkahnya bersih, ujung perjalanan tak perlu dicurigai. Barangkali begitu pula kejujuran dalam berpikir: bukan memeriksa setiap kesimpulan, melainkan menjaga setiap langkah."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Derivasi Menurunkan yang Salah?",
+    "setting": "Di balai desa dekat Umbul Cokro, Klaten, pada malam padusan, ketika panel sakelar kayu menempel di dinding, peta pipa Jalur Bening tergantung di sebelahnya dengan lampu-lampu gerabah yang menyala emas, dan satu lampu nila di ujung jaringan, lampu pipa lumpur, tak pernah menyala",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, Bu Ratmi meminta jaminan bahwa Jalur Bening tak pernah mengantarkan air keruh. Bila yang kita bicarakan sebuah sistem derivasi, jaminan semacam itu disebut kesehatan. Apa kiranya arti sebuah sistem derivasi yang sehat?",
+        "choices": [
+          {
+            "label": "Sistem itu tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku.",
+            "nextId": "t2",
+            "insight": "Tepat. Begitulah naskah mendefinisikannya. Kesehatan adalah sifat keamanan: apa pun yang terturunkan boleh dipercaya."
+          },
+          {
+            "label": "Sistem itu bisa menurunkan semua hal yang benar.",
+            "nextId": "t2",
+            "insight": "Itu sifat yang lain, yaitu kelengkapan. Kesehatan hanya melarang menurunkan terlalu banyak; sistem yang tak menurunkan apa pun pun sehat."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Ketika engkau memeriksa sebuah derivasi aksiomatik baris demi baris, apa yang sebenarnya engkau periksa? Apakah engkau bertanya apakah setiap baris benar?",
+        "choices": [
+          {
+            "label": "Tidak. Aku hanya memeriksa bentuk: apakah baris itu isian skema aksioma, anggota Γ, atau hasil modus ponens dari dua baris sebelumnya.",
+            "nextId": "t3",
+            "insight": "Benar. Derivasi adalah urusan bentuk. Karena itulah kesehatan perlu dibuktikan: kita ingin tahu bahwa permainan bentuk itu selalu membawa kebenaran."
+          },
+          {
+            "label": "Ya, setiap baris kuperiksa dengan tabel kebenaran.",
+            "nextId": "t3",
+            "insight": "Itu pemeriksaan semantik, dan bukan bagian dari definisi derivasi. Derivasi hanya menuntut setiap baris punya alasan yang sah menurut bentuknya."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Naskah menyebut tiga hal yang ingin kita pastikan: setiap teorema tautologi; bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$; dan setiap himpunan yang tak konsisten tak terpenuhkan. Mana yang paling umum?",
+        "choices": [
+          {
+            "label": "Yang kedua. Yang pertama adalah kasus Γ kosong, dan yang ketiga adalah kasus φ = ⊥.",
+            "nextId": "t4",
+            "insight": "Tepat. Teorema Kesehatan membuktikan yang kedua, dan dua lainnya menjadi akibatnya."
+          },
+          {
+            "label": "Yang pertama, karena tautologi paling penting.",
+            "nextId": "t4",
+            "insight": "Tautologi memang penting, tetapi pernyataan pertama hanya membicarakan derivasi tanpa premis. Pernyataan kedua mencakupnya: ambil $\\Gamma = \\emptyset$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Mari mulai dari sumber. Bagaimana kita tahu bahwa setiap aksioma benar di bawah setiap valuasi, padahal valuasi itu tak terhingga banyaknya?",
+        "choices": [
+          {
+            "label": "Dengan tabel kebenaran setiap skema. Skema paling banyak memuat tiga huruf, jadi cukup delapan baris.",
+            "nextId": "t5",
+            "insight": "Benar. Itulah bukti naskah: buat tabel kebenaran setiap aksioma dan pastikan semuanya tautologi."
+          },
+          {
+            "label": "Kita tidak bisa tahu, karena valuasinya tak terhingga.",
+            "nextId": "t5",
+            "insight": "Valuasi memang tak terhingga, tetapi nilai sebuah skema hanya bergantung pada nilai huruf-hurufnya. Kombinasi nilai itu berhingga, paling banyak delapan."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Tetapi huruf $\\varphi$ dalam skema boleh diisi formula yang panjang, misalnya $p_3 \\land \\lnot p_7$. Apakah tabel empat baris untuk $\\varphi \\to (\\psi \\to \\varphi)$ masih cukup untuk isian semacam itu?",
+        "choices": [
+          {
+            "label": "Cukup. Di bawah valuasi mana pun, isian φ dan ψ masing-masing bernilai benar atau salah, jadi pasangan nilainya jatuh di salah satu dari empat baris.",
+            "nextId": "t6",
+            "insight": "Tepat. Nilai formula majemuk hanya bergantung pada nilai bagian-bagiannya. Tabel kecil skema berlaku untuk setiap isiannya."
+          },
+          {
+            "label": "Tidak cukup. Kita harus membuat tabel untuk semua variabel di dalam isian.",
+            "nextId": "t6",
+            "insight": "Tabel besar itu tidak salah, tetapi tidak perlu. Apa pun valuasinya, isian φ dan ψ hanya bisa benar atau salah, dan keempat kemungkinan itu sudah diperiksa."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Sekarang sambungannya. Bila sebuah valuasi membuat $\\psi$ benar dan membuat $\\psi \\to \\varphi$ benar, mungkinkah valuasi itu membuat $\\varphi$ salah?",
+        "choices": [
+          {
+            "label": "Tidak mungkin. ψ → φ hanya salah bila ψ benar dan φ salah; karena ψ benar dan ψ → φ benar, φ harus benar.",
+            "nextId": "t7",
+            "insight": "Benar. Modus ponens menjaga kebenaran. Pintu sambung Mas Yudha tidak pernah mengeruhkan air."
+          },
+          {
+            "label": "Mungkin saja, bila φ tidak muncul di ψ.",
+            "nextId": "t7",
+            "insight": "Muncul atau tidak, tabel kebenaran $\\to$ menentukan: bila $\\psi$ benar dan $\\varphi$ salah, $\\psi \\to \\varphi$ salah. Jadi bila $\\psi$ dan $\\psi \\to \\varphi$ sama-sama benar, $\\varphi$ pasti benar."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Sumbernya bening dan sambungannya bersih. Mengapa kita tidak memeriksa saja setiap derivasi satu per satu, dan memilih membuktikan dengan induksi?",
+        "choices": [
+          {
+            "label": "Karena derivasi tak terhingga banyaknya dan bisa sepanjang apa pun. Induksi memeriksa langkah dasar dan cara sebuah langkah bergantung pada langkah sebelumnya, sekali untuk selamanya.",
+            "nextId": "t8",
+            "insight": "Tepat. Naskah membuktikan teorema dengan induksi pada panjang derivasi."
+          },
+          {
+            "label": "Karena derivasi yang panjang tidak penting.",
+            "nextId": "t8",
+            "insight": "Derivasi yang panjang justru sering paling penting. Induksi dipakai karena kita butuh jaminan untuk semua derivasi, sepanjang apa pun, padahal kita tak bisa memeriksa semuanya."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Langkah dasar: derivasi tanpa satu pun langkah yang dibenarkan aturan inferensi. Formula terakhirnya, $\\varphi$, mungkin apa saja?",
+        "choices": [
+          {
+            "label": "Isian aksioma, yang benar di setiap valuasi, atau anggota Γ, yang benar di setiap valuasi yang memenuhi Γ. Dalam kedua kasus Γ ⊨ φ.",
+            "nextId": "t9",
+            "insight": "Benar. Naskah menyebut kasus kedua berlaku dengan sendirinya: valuasi yang memenuhi seluruh Γ memenuhi setiap anggotanya."
+          },
+          {
+            "label": "Formula apa saja, karena belum ada aturan yang dipakai.",
+            "nextId": "t9",
+            "insight": "Justru karena tak ada aturan yang dipakai, setiap baris harus berupa aksioma atau anggota Γ. Tak ada alasan ketiga."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Langkah induksi: baris terakhir didapat dengan modus ponens dari $\\psi$ dan $\\psi \\to \\varphi$. Mengapa kita boleh menganggap $\\Gamma \\vDash \\psi$ dan $\\Gamma \\vDash \\psi \\to \\varphi$ sudah terbukti?",
+        "choices": [
+          {
+            "label": "Karena bagian derivasi yang berakhir di masing-masing formula itu memuat sedikitnya satu langkah inferensi lebih sedikit, jadi hipotesis induksi berlaku.",
+            "nextId": "t10",
+            "insight": "Tepat. Lalu modus ponens semantik memberi $\\Gamma \\vDash \\varphi$: setiap valuasi yang memenuhi $\\Gamma$ memenuhi kedua penopang, jadi memenuhi $\\varphi$."
+          },
+          {
+            "label": "Karena ψ dan ψ → φ pasti aksioma.",
+            "nextId": "t10",
+            "insight": "Tidak harus. Keduanya bisa saja hasil modus ponens juga. Yang pasti, keduanya muncul lebih awal, sehingga derivasinya lebih pendek dan hipotesis induksi berlaku."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Teorema sudah di tangan: bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$. Apa yang terjadi bila $\\Gamma$ kosong?",
+        "choices": [
+          {
+            "label": "Bila ⊢ φ, maka setiap valuasi memenuhi φ, sebab setiap valuasi memenuhi himpunan kosong. Jadi setiap teorema tautologi.",
+            "nextId": "t11",
+            "insight": "Benar. Itulah akibat pertama naskah: jalur tanpa kolam titipan bening dalam keadaan apa pun."
+          },
+          {
+            "label": "Teorema itu tidak berlaku, karena tidak ada premis.",
+            "nextId": "t11",
+            "insight": "Teorema berlaku untuk setiap $\\Gamma$, termasuk yang kosong. $\\emptyset \\vDash \\varphi$ berarti setiap valuasi memenuhi $\\varphi$, yaitu $\\varphi$ tautologi."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Pipa lumpur tak pernah menyala, seperti $\\bot$ yang salah di setiap valuasi. Bila ada satu valuasi yang membuat seluruh $\\Gamma$ benar, dapatkah $\\Gamma$ menurunkan $\\bot$?",
+        "choices": [
+          {
+            "label": "Tidak. Kalau Γ ⊢ ⊥, valuasi itu harus memenuhi ⊥, padahal tak ada valuasi yang memenuhi ⊥. Jadi Γ yang terpenuhkan pasti konsisten.",
+            "nextId": "t12",
+            "insight": "Tepat. Itulah akibat kedua naskah, dibuktikan dengan kontraposisi. Satu valuasi menjadi saksi konsistensi."
+          },
+          {
+            "label": "Bisa, bila derivasinya cukup panjang.",
+            "nextId": "t12",
+            "insight": "Panjang derivasi tak berpengaruh. Teorema Kesehatan berlaku untuk derivasi sepanjang apa pun, dan ⊥ tak pernah benar. Jadi selama ada valuasi yang memenuhi Γ, Γ tak menurunkan ⊥."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang separuh jembatan antara bentuk dan kebenaran. Setiap aksioma adalah tautologi, diperiksa dengan tabel kebenaran. Modus ponens menjaga kebenaran. Dengan induksi pada panjang derivasi, keduanya memberi Teorema Kesehatan: bila $\\Gamma \\vdash \\varphi$ maka $\\Gamma \\vDash \\varphi$. Dari sana mengalir dua akibat: setiap teorema tautologi, dan setiap himpunan yang terpenuhkan konsisten. Dan engkau mendapat alat baru: untuk menunjukkan bahwa sesuatu tak terturunkan, cukup temukan satu valuasi yang membuat premisnya benar dan kesimpulannya salah. Separuh jembatan yang lain, bahwa setiap konsekuensi semantik bisa diturunkan, menunggu di bab Kelengkapan. Malam ini, bila engkau melihat lampu-lampu Jalur Bening menyala dari hulu ke hilir, ingatlah bahwa kebenaran pun mengalir begitu dalam sebuah derivasi."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Nining · Bening & Bukti",
+    "authorHandle": "@nining_umbul",
+    "authorBio": "Kelas sebelas SMK di Klaten. Magang di balai BUMDes, bantu sepupu ngurus lampu Jalur Bening. Suka padusan, teh nasgitel, dan bukti yang bisa ditelusuri dari hulu.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Semalam Bu Ratmi, penenun lurik dari Pedan, minta jaminan: jaringan air desa kami nggak boleh SEKALI PUN ngirim air keruh ke bak celupnya. Ternyata pertanyaannya persis TEOREMA KESEHATAN di derivasi aksiomatik. Utas:",
+        "likes": "612",
+        "reposts": "143"
+      },
+      {
+        "index": 2,
+        "text": "1/ Sistem derivasi itu kayak jaringan pipa. Tiap baris punya surat jalan: dari aksioma (mata air baku), dari premis Γ (kolam titipan), atau dari modus ponens (pintu sambung dua pipa sebelumnya). Sistemnya SEHAT kalau nggak pernah nurunin sesuatu yang sebenarnya nggak berlaku.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+        "likes": "355",
+        "reposts": "71",
+        "reply": {
+          "handle": "@ratmi_luriknila",
+          "displayName": "Bu Ratmi",
+          "time": "2 jam lalu",
+          "text": "Pokoknya benang saya jangan belang lagi, Nduk."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Langkah 1: semua aksioma harus TAUTOLOGI, benar di setiap valuasi. Caranya? Tabel kebenaran tiap skema. Skema paling banyak 3 huruf, jadi maksimal 8 baris. Semalam aku sama Mas Yudha nguji 14 pola mata air baku. Semua lampu emas.",
+        "formula": "\\begin{array}{cc|c} \\varphi & \\psi & \\varphi \\to (\\psi \\to \\varphi) \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{T} \\end{array}",
+        "likes": "298",
+        "reposts": "52"
+      },
+      {
+        "index": 4,
+        "text": "3/ Langkah 2: modus ponens nggak pernah ngeruhin. Kalau ψ benar dan ψ → φ benar, φ PASTI benar, soalnya ψ → φ cuma salah kalau ψ benar dan φ salah. Pintu sambung cuma nerusin bening yang udah ada.",
+        "likes": "331",
+        "reposts": "64",
+        "reply": {
+          "handle": "@yudha_jalurbening",
+          "displayName": "Mas Yudha",
+          "time": "2 jam lalu",
+          "text": "Makanya pintu sambung itu bagian yang paling lama kuuji. Kalau dia bocor, semua jaminan runtuh."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Gabungin pakai INDUKSI pada panjang derivasi. Dasar: baris dari aksioma atau dari Γ, aman. Langkah: baris dari modus ponens, kedua penopangnya muncul lebih awal, derivasinya lebih pendek, jadi udah aman. Persis nasihat Mbah: petak demi petak bening kalau sumber bening dan jalan bersih.",
+        "formula": "\\Gamma \\vDash \\psi, \\;\\; \\Gamma \\vDash \\psi \\to \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi",
+        "likes": "402",
+        "reposts": "88"
+      },
+      {
+        "index": 6,
+        "text": "5/ Bonus dua akibat. Tanpa premis: tiap teorema = tautologi (jalur sekolah bening tiap hari). Dan: kalau ada SATU valuasi yang bikin semua Γ benar, Γ nggak bisa nurunin ⊥. Pipa lumpur nggak bakal keisi.",
+        "formula": "\\vdash \\varphi \\Rightarrow \\varphi \\text{ tautologi}, \\qquad \\Gamma \\text{ terpenuhkan} \\Rightarrow \\Gamma \\nvdash \\bot",
+        "likes": "377",
+        "reposts": "79"
+      },
+      {
+        "index": 7,
+        "text": "6/ Tadi siang ada pemborong nawarin “pintu balik”: dari φ dan ψ → φ, keluarin ψ. Kedengarannya sama aja. Aku cari satu hari: ψ salah, φ benar. Dua penopang emas, hasilnya nila. Aturan itu NGGAK SEHAT. Ditolak.",
+        "likes": "489",
+        "reposts": "117",
+        "reply": {
+          "handle": "@mbah_darsono_umbul",
+          "displayName": "Mbah Darsono",
+          "time": "1 jam lalu",
+          "text": "Air tidak bisa mengalir naik, Nduk. Jalan pikir juga begitu.",
+          "nestedReply": {
+            "handle": "@nining_umbul",
+            "displayName": "Nining · Bening & Bukti",
+            "time": "55 menit lalu",
+            "text": "Iya Mbah, modus ponens cuma searah panah."
+          }
+        }
+      },
+      {
+        "index": 8,
+        "text": "7/ Yang paling kusuka: buat buktiin sesuatu NGGAK bisa diturunkan, nggak perlu nyoba semua derivasi. Cukup satu valuasi yang bikin premis benar dan kesimpulan salah. Tapi kebalikannya, apakah semua yang benar bisa diturunkan, itu KELENGKAPAN. Bab depan!",
+        "formula": "\\mathfrak{v}(p_0) = \\mathbb{F}, \\; \\mathfrak{v}(p_1) = \\mathbb{T} \\;\\Longrightarrow\\; \\{p_1, \\; p_0 \\to p_1\\} \\nvdash p_0",
+        "likes": "541",
+        "reposts": "128"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari umbul-umbul Klaten.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Sistem yang sehat boleh diam, tetapi tak boleh berdusta.",
+        "resonance": "Kesehatan hanya melarang menurunkan yang tidak berlaku; ia tidak menuntut semua yang benar bisa diturunkan."
+      },
+      {
+        "number": "02",
+        "text": "Sumber yang hanya bening di satu musim bukanlah sumber.",
+        "resonance": "Aksioma harus benar di setiap valuasi, bukan di sebagian. Bukti naskah: tabel kebenaran untuk setiap skema."
+      },
+      {
+        "number": "03",
+        "text": "Sambungan yang baik tidak menambahkan apa pun; ia hanya meneruskan.",
+        "resonance": "Modus ponens menjaga kebenaran: $\\mathfrak{v} \\vDash \\psi$ dan $\\mathfrak{v} \\vDash \\psi \\to \\varphi$ memaksa $\\mathfrak{v} \\vDash \\varphi$."
+      },
+      {
+        "number": "04",
+        "text": "Jangan periksa setiap tetes. Periksa sumbernya dan periksa jalannya.",
+        "resonance": "Induksi pada panjang derivasi: langkah dasar untuk aksioma dan premis, langkah induksi untuk modus ponens."
+      },
+      {
+        "number": "05",
+        "text": "Apa yang lahir dari bentuk yang benar mewarisi kebenaran asalnya.",
+        "resonance": "Teorema Kesehatan: bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$."
+      },
+      {
+        "number": "06",
+        "text": "Yang tak menitipkan apa pun pada keadaan, benar dalam keadaan apa pun.",
+        "resonance": "Akibat pertama: bila $\\vdash \\varphi$, maka $\\varphi$ tautologi."
+      },
+      {
+        "number": "07",
+        "text": "Satu hari yang damai membuktikan bahwa pertengkaran tak pernah wajib.",
+        "resonance": "Akibat kedua: bila ada valuasi yang memenuhi $\\Gamma$, maka $\\Gamma \\nvdash \\bot$; $\\Gamma$ konsisten."
+      },
+      {
+        "number": "08",
+        "text": "Untuk membuktikan sebuah jalan buntu, cukup satu saksi, bukan seribu percobaan.",
+        "resonance": "Pengayaan: satu valuasi yang memenuhi $\\Gamma$ tetapi tidak memenuhi $\\varphi$ menunjukkan $\\Gamma \\nvdash \\varphi$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Benang Nila dan Lampu yang Tak Pernah Menyala",
+    "subtitle": "Catatan batin seorang penenun lurik di Pedan, dari benang yang belang di minggu yang keruh sampai bak celup yang akhirnya diisi air dari mata air, pada hari-hari menjelang dan sesudah padusan",
+    "paragraphs": [
+      "Belang lagi, pucat di sini pekat di sana, seperti langit yang tak bisa memutuskan mau hujan atau tidak, dan aku tahu sebabnya, air celup minggu lalu keruh, entah dari sawah atas, entah dari sumur tetangga yang dipompa kencang, entah dari apa, dan nila itu pemaaf tapi tidak buta, ia mengikat kotoran sama eratnya dengan ia mengikat benang, dan sekarang segulung lusi harus kucelup ulang dan entah berapa hari lagi, padahal Lebaran tinggal sebulan lebih dan pesanan seragam sudah menunggu, maka aku berjalan ke balai desa membawa gulungan itu, bukan untuk marah, hanya untuk bertanya kepada anak muda yang memasang pipa-pipa berlampu itu, bisakah kau berjanji, sekali pun tidak, dan ia tidak langsung menjawab, dan aku menghargainya, orang yang langsung berjanji biasanya belum berpikir.",
+      "Lalu malam itu aku duduk di bangku dekat pintu memintal sambil melihat mereka berdua, anak muda itu dan sepupunya yang masih sekolah, membalik sakelar-sakelar kayu satu per satu, hujan, tidak hujan, pintu sawah buka, tutup, dan lampu-lampu gerabah itu menyala emas, emas, emas, emas, empat belas pola, dan aku hampir tertidur ketika anak perempuan itu bilang pintu sambung tidak pernah menambah kotoran, hanya meneruskan, dan entah mengapa aku teringat ibuku yang mengajariku mencelup, ia bilang benang tidak bisa lebih bersih daripada air yang menyentuhnya, dan air tidak bisa lebih bersih daripada jalan yang dilaluinya, dan aku dulu menganggap itu keluhan, ternyata itu cara berpikir, kalau awalnya bersih dan setiap sentuhan bersih, ujungnya bersih, tak perlu menunggu benang kering untuk tahu.",
+      "Pagi ini bak celupku diisi dari jaringan itu dan aku mencelup sambil menahan napas, rendam, angkat, angin-anginkan, rendam lagi, dan warnanya turun rata seperti malam yang turun pelan-pelan di atas Merapi, rata dari ujung ke ujung, dan aku tertawa sendiri di halaman seperti orang bodoh, lalu aku teringat lampu di ujung jaringan itu, satu-satunya yang tak pernah menyala, pipa lumpur kata mereka, dan anak perempuan itu bilang selama ada satu hari ketika ketiga kolamku bening bersamaan, jaringanku tak akan pernah sampai ke sana, dan aku bertanya-tanya apakah hidup juga begitu, bahwa selama ada satu hari yang damai di antara semua yang kita pegang, kita tidak terpaksa sampai ke lumpur, dan aku tidak tahu jawabannya, tetapi benangku rata, dan alat tenunku menunggu, dan Lebaran masih sebulan lagi."
+    ]
+  },
+  "song": {
+    "title": "Bening sampai Hilir",
+    "artist": "Orkes Keroncong Umbul Sari",
+    "album": "Almanak Derivasi Aksiomatik · Lagu Kedelapan",
+    "tempo": "72 BPM · Irama langgam keroncong",
+    "keySignature": "G Mayor",
+    "coverImage": "/images/kesehatan-aksiomatik/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di Umbul Cokro air memancar,",
+          "Bening di hujan, bening di terik yang membakar,",
+          "Diuji siang, diuji malam,",
+          "Tak sekali pun lampunya padam."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Bening, bening sampai ke hilir,",
+          "Dari sumber yang jernih mengalir,",
+          "Bila jalan bersih tiap sambungan,",
+          "Tak ada keruh di ujung perjalanan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua pipa bertemu di pintu,",
+          "Yang satu benar, yang satu janji tentu,",
+          "Bila keduanya menyala emas,",
+          "Yang keluar pun bening, terang, dan lepas."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Telusuri dari hulu pelan-pelan,",
+          "Setiap langkah bersandar pada yang di depan,",
+          "Bila semua titipan bening di hari itu,",
+          "Ujung jaringan bening, pasti begitu."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ada pipa lumpur di ujung sana,",
+          "Lampunya nila, tak pernah menyala,",
+          "Satu hari damai sudah cukup jadi saksi,",
+          "Jalan yang bersih tak sampai ke situ lagi."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Yang turun dari jalan yang lurus,", "Benar mengalir, bening dan terus."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai langgam keroncong, gaya yang akrab di Surakarta dan Klaten, dengan cak dan cuk yang bersahutan, cello yang dipetik seperti kendang, dan biola yang melengkung di atasnya. Bait 1 dinyanyikan pelan dengan petikan cak yang rata, seperti air umbul yang memancar tanpa henti. Reff dinyanyikan bersama, dan cello memainkan pola nada turun yang mengalir dari nada tinggi ke nada rendah, seperti air dari hulu ke hilir. Bait 2 menampilkan dua alat yang bergantian, flute dan biola, lalu bertemu dalam satu nada panjang pada baris tentang pintu sambung. Bait 3 dibawakan setengah berbisik dengan petikan satu per satu, seolah menelusuri pipa dari awal. Bridge pindah ke nada minor sesaat, dengan biola yang menahan satu nada rendah seperti lampu yang tak pernah menyala, lalu kembali ke mayor. Outro ditutup cak dan cuk sendirian, berhenti pada akor yang terdengar tenang dan selesai."
+  },
+  "guidedImagery": {
+    "title": "Menelusuri Jalur Bening",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari tepi mata air di Klaten, menyusuri pipa-pipa berlampu menuju sawah, dan merasakan bagaimana kebenaran mengalir dari sumbernya sampai ke ujung jalan tanpa pernah menjadi keruh.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Senja di Tepi Umbul",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu duduk di tepi Umbul Cokro menjelang senja. Kakimu terendam air yang dingin dan sangat jernih, sampai kau bisa melihat batu-batu di dasarnya. Pohon-pohon besar menaungi kolam, dan di kejauhan Merapi berdiri seperti bayangan tinta. Di atas kepalamu, pipa-pipa berbalut anyaman bambu menjauh ke arah sawah, dan lampu-lampu gerabah di sambungannya mulai menyala satu per satu.",
+        "sensoryCue": "Rasakan air yang dingin melingkari pergelangan kakimu, dan dengar gemericik yang tak pernah putus.",
+        "image": "/images/kesehatan-aksiomatik/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: apakah yang terturunkan pasti benar?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Sumber yang Diuji",
+        "durationSeconds": 35,
+        "prompt": "Di balai desa, sebuah pancuran kecil dari batu pahat mengalirkan air dari mata air. Di atasnya berjajar empat lampu gerabah. Bayangkan sebuah tangan membalik sakelar kayu: hujan, kemarau, pintu sawah dibuka, ditutup. Setiap kali, keempat lampu menyala emas. Tak ada kombinasi yang membuatnya padam.",
+        "sensoryCue": "Rasakan kepastian yang tenang: sumber ini bening dalam keadaan apa pun.",
+        "image": "/images/kesehatan-aksiomatik/section-uji.webp",
+        "conceptAnchor": "Setiap aksioma tautologi: benar di setiap valuasi"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Pintu Sambung",
+        "durationSeconds": 35,
+        "prompt": "Ikuti pipa sampai ke sebuah pintu sambung dari kayu nangka berpasak. Dua pipa masuk ke dalamnya, keduanya menyala emas. Pintu itu membuka perlahan, dan air jernih mengalir ke pipa ketiga. Lampu pipa ketiga menyala emas juga. Pintu itu tidak menambahkan apa pun; ia hanya meneruskan bening yang sudah ada.",
+        "sensoryCue": "Dengar bunyi kayu yang berderit pelan, dan air yang mengalir tanpa tersendat.",
+        "image": "/images/kesehatan-aksiomatik/section-sambung.webp",
+        "conceptAnchor": "Modus ponens menjaga kebenaran"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Dari Hulu ke Hilir",
+        "durationSeconds": 40,
+        "prompt": "Sekarang berjalanlah di sepanjang jaringan, dari hulu ke hilir, menurut urutan pipa-pipa itu dipasang. Setiap pipa yang kau lewati menyala emas, karena asalnya mata air yang teruji, kolam titipan yang bening hari ini, atau pintu sambung yang diberi makan pipa-pipa yang sudah kau lewati. Kau sampai di Umbul Ponggok yang tenang, dan lampu-lampu jaringan memantul di airnya seperti bintang.",
+        "sensoryCue": "Rasakan langkahmu yang ringan: setiap langkah bersandar pada langkah sebelumnya.",
+        "image": "/images/kesehatan-aksiomatik/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Teorema Kesehatan lewat induksi pada panjang derivasi: Γ ⊢ φ ⇒ Γ ⊨ φ"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Lampu yang Tetap Nila",
+        "durationSeconds": 40,
+        "prompt": "Di ujung jaringan ada satu pipa pembuangan yang berlumut, dengan lampu yang tak pernah menyala: nila pudar, malam demi malam. Bayangkan semua lampu lain di belakangnya menyala emas. Tak satu jalan bersih pun sampai ke pipa itu. Tarik napas dalam-dalam, lalu lepaskan, dan bawalah pulang rasa tenang itu: dari sumber yang bening, lewat jalan yang bersih, kau tak akan sampai ke lumpur.",
+        "sensoryCue": "Rasakan sejuknya malam dan cahaya emas yang hangat di belakangmu.",
+        "image": "/images/kesehatan-aksiomatik/section-lumpur.webp",
+        "conceptAnchor": "Himpunan yang terpenuhkan pasti konsisten: ⊥ tak pernah terturunkan"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang kesehatan derivasi aksiomatik: dari arti sistem yang sehat, bunyi teorema dan garis besar buktinya, beda $\\vdash$ dan $\\vDash$, sampai jebakan tentang skema dan $\\bot$, cara membuktikan ketakterturunan dan konsistensi dengan satu valuasi, aturan yang tak sehat, latihan, dan arah sebaliknya, yaitu kelengkapan.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa arti sebuah sistem derivasi yang sehat?",
+        "answer": "Sistem derivasi disebut sehat (sound) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Naskah menyebut kesehatan semacam sifat keamanan yang dijamin: apa pun yang terturunkan dalam sistem itu boleh dipercaya kebenarannya."
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa bunyi Teorema Kesehatan untuk derivasi aksiomatik?",
+        "answer": "Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$. Bila ada derivasi aksiomatik yang berakhir pada $\\varphi$ dengan premis dari $\\Gamma$, maka setiap valuasi yang membuat seluruh $\\Gamma$ benar juga membuat $\\varphi$ benar.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa kesehatan dianggap sangat penting?",
+        "answer": "Karena derivasi dipakai untuk menggantikan pemeriksaan kebenaran. Menurut naskah, bila salah satu sifat kesehatan tidak berlaku, sistem derivasinya cacat: ia menurunkan terlalu banyak. Satu formula yang terturunkan tetapi bisa salah sudah cukup untuk membuat setiap derivasi patut dicurigai. Karena itu membuktikan kesehatan adalah hal yang sangat penting."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Bagaimana garis besar bukti Teorema Kesehatan?",
+        "answer": "Dua bahan dan satu induksi. Bahan pertama: setiap aksioma tautologi, diperiksa dengan tabel kebenaran. Bahan kedua: modus ponens menjaga kebenaran. Lalu induksi pada panjang derivasi. Bila derivasi tak memakai aturan inferensi, $\\varphi$ aksioma atau anggota $\\Gamma$, jadi $\\Gamma \\vDash \\varphi$. Bila langkah terakhirnya modus ponens dari $\\psi$ dan $\\psi \\to \\varphi$, hipotesis induksi memberi $\\Gamma \\vDash \\psi$ dan $\\Gamma \\vDash \\psi \\to \\varphi$, jadi $\\Gamma \\vDash \\varphi$."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda ⊢ dan ⊨?",
+        "answer": "$\\Gamma \\vdash \\varphi$ adalah pernyataan sintaksis: ada derivasi dari $\\Gamma$ yang berakhir pada $\\varphi$. Ia dibicarakan tanpa menyebut benar atau salah. $\\Gamma \\vDash \\varphi$ adalah pernyataan semantik: setiap valuasi yang memenuhi $\\Gamma$ memenuhi $\\varphi$. Teorema Kesehatan menghubungkan keduanya dari kiri ke kanan.",
+        "formula": "\\underbrace{\\Gamma \\vdash \\varphi}_{\\text{ada derivasi}} \\qquad \\underbrace{\\Gamma \\vDash \\varphi}_{\\text{semua valuasi}}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca 𝔳 ⊨ Γ dan 𝔳 ⊭ ⊥?",
+        "answer": "$\\mathfrak{v} \\vDash \\Gamma$ dibaca valuasi $\\mathfrak{v}$ memenuhi $\\Gamma$, artinya $\\mathfrak{v}$ membuat setiap anggota $\\Gamma$ benar. $\\mathfrak{v} \\nvDash \\bot$ dibaca $\\mathfrak{v}$ tidak memenuhi $\\bot$; ini berlaku untuk setiap valuasi, karena $\\bot$ selalu salah. Fakta terakhir inilah yang dipakai untuk membuktikan bahwa himpunan yang terpenuhkan konsisten.",
+        "formula": "\\mathfrak{v} \\vDash \\Gamma \\iff \\mathfrak{v} \\vDash \\psi \\text{ untuk setiap } \\psi \\in \\Gamma; \\qquad \\mathfrak{v} \\nvDash \\bot"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa maksud “induksi pada panjang derivasi”?",
+        "answer": "Kita membuktikan pernyataan untuk semua derivasi dengan memeriksa dua hal: derivasi yang tidak memakai aturan inferensi (langkah dasar), dan derivasi yang langkah terakhirnya modus ponens, dengan menganggap pernyataannya sudah berlaku untuk derivasi yang memuat lebih sedikit langkah inferensi (langkah induksi). Naskah mencatat bahwa bagian derivasi yang berakhir pada $\\psi$ atau $\\psi \\to \\varphi$ memuat sedikitnya satu langkah inferensi lebih sedikit, sehingga hipotesis induksi berlaku. Ini induksi kuat seperti yang dipelajari di Teori Himpunan Naif."
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Apakah sistem yang sehat bisa menurunkan semua yang benar?",
+        "answer": "Tidak, itu sifat yang berbeda. Kesehatan hanya menjamin $\\Gamma \\vdash \\varphi \\Rightarrow \\Gamma \\vDash \\varphi$. Sistem yang tidak menurunkan apa pun juga sehat. Arah sebaliknya, $\\Gamma \\vDash \\varphi \\Rightarrow \\Gamma \\vdash \\varphi$, adalah kelengkapan. Untuk derivasi aksiomatik keduanya berlaku, tetapi kelengkapan dibuktikan terpisah di bab Kelengkapan."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Huruf dalam skema boleh diisi formula yang panjang. Apakah tabel kecil masih cukup?",
+        "answer": "Cukup. Di bawah valuasi apa pun, isian $\\varphi$, $\\psi$, $\\chi$ masing-masing hanya bernilai $\\mathbb{T}$ atau $\\mathbb{F}$, dan nilai isian skema hanya bergantung pada nilai-nilai itu. Kombinasi nilainya pasti salah satu baris tabel kecil, dan semua baris itu bernilai benar. Jadi kita tak perlu membuat tabel untuk semua variabel dalam isian."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Mengapa ⊥ → φ dianggap benar? Bukankah aneh?",
+        "answer": "Implikasi hanya salah bila antesedennya benar dan konsekuennya salah. Karena $\\bot$ salah di setiap valuasi, anteseden $\\bot \\to \\varphi$ tak pernah benar, sehingga implikasi itu tak pernah salah. Jadi $\\bot \\to \\varphi$ tautologi, dan sah menjadi skema aksioma. Rasanya aneh hanya bila kita membaca $\\to$ sebagai sebab-akibat, padahal di sini $\\to$ adalah kondisional material.",
+        "formula": "\\overline{\\mathfrak{v}}(\\bot) = \\mathbb{F} \\;\\Longrightarrow\\; \\overline{\\mathfrak{v}}(\\bot \\to \\varphi) = \\mathbb{T}"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah Teorema Kesehatan mengatakan bahwa φ benar?",
+        "answer": "Tidak secara mutlak. Ia mengatakan $\\varphi$ benar di setiap valuasi yang membuat $\\Gamma$ benar. Bila $\\Gamma$ sendiri tak terpenuhkan, misalnya $\\Gamma = \\{p_0, \\lnot p_0\\}$, maka $\\Gamma \\vDash \\varphi$ untuk setiap $\\varphi$, sebab tak ada valuasi yang perlu diperiksa. Kesehatan menjamin kesimpulan sebaik premisnya, tidak lebih."
+      },
+      {
+        "id": "faq-12",
+        "category": "Analogi",
+        "question": "Apa padanan aksioma, premis, dan modus ponens dalam cerita Jalur Bening?",
+        "answer": "Aksioma adalah mata air baku, yang polanya diuji di semua kombinasi keadaan dan selalu bening. Premis dari $\\Gamma$ adalah kolam titipan, yang bening setiap kali laporan pemiliknya bening pada hari itu. Modus ponens adalah pintu sambung, yang membuka pipa keluaran hanya bila pipa masuk dan pipa janji sama-sama bening. Satu hari, atau satu kombinasi sakelar, adalah satu valuasi."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Mengapa pipa lumpur cocok menggambarkan ⊥?",
+        "answer": "Lampunya dipasang supaya tak pernah menyala emas pada hari apa pun, seperti $\\bot$ yang salah di setiap valuasi. Bila pada suatu hari semua kolam titipan bening, setiap pipa yang terisi pada hari itu menyala emas, jadi pipa lumpur tak mungkin termasuk di dalamnya. Itulah akibat kedua: himpunan yang terpenuhkan tak menurunkan $\\bot$."
+      },
+      {
+        "id": "faq-14",
+        "category": "Lanjutan",
+        "question": "Mengapa naskah merujuk Teorema Deduksi Semantik pada langkah modus ponens?",
+        "answer": "Naskah menulis bahwa dari $\\Gamma \\vDash \\psi$ dan $\\Gamma \\vDash \\psi \\to \\varphi$ diperoleh $\\Gamma \\vDash \\varphi$ menurut Teorema Deduksi Semantik dari bab Sintaks dan Semantik. Teorema itu memberi $\\Gamma \\cup \\{\\psi\\} \\vDash \\varphi$ dari $\\Gamma \\vDash \\psi \\to \\varphi$, dan bersama $\\Gamma \\vDash \\psi$ hasilnya menyusul. Fakta yang paling langsung adalah modus ponens semantik, yang juga terdaftar di bab itu: setiap valuasi yang memenuhi $\\Gamma$ memenuhi $\\psi$ dan $\\psi \\to \\varphi$, jadi memenuhi $\\varphi$. Keduanya sampai pada kesimpulan yang sama.",
+        "formula": "\\Gamma \\vDash \\psi \\;\\text{ dan }\\; \\Gamma \\vDash \\psi \\to \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi"
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Bagaimana kesehatan dipakai untuk menunjukkan bahwa sesuatu tak terturunkan?",
+        "answer": "Pengayaan di luar naskah. Kontraposisi teorema: bila $\\Gamma \\nvDash \\varphi$, maka $\\Gamma \\nvdash \\varphi$. Jadi cukup temukan satu valuasi yang memenuhi $\\Gamma$ tetapi tidak memenuhi $\\varphi$. Contoh: valuasi dengan $p_0$ salah dan $p_1$ benar menunjukkan $\\{p_1, \\; p_0 \\to p_1\\} \\nvdash p_0$. Tanpa teorema ini kita harus memeriksa tak terhingga banyaknya derivasi.",
+        "formula": "\\mathfrak{v} \\vDash \\Gamma, \\; \\mathfrak{v} \\nvDash \\varphi \\;\\Longrightarrow\\; \\Gamma \\nvdash \\varphi"
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana menunjukkan bahwa sebuah himpunan konsisten?",
+        "answer": "Tunjukkan satu valuasi yang memenuhi semua anggotanya. Menurut akibat kedua, himpunan yang terpenuhkan konsisten. Misalnya $\\{p_0 \\lor p_1, \\; \\lnot p_0\\}$ dipenuhi oleh valuasi dengan $p_0$ salah dan $p_1$ benar, jadi himpunan itu tak menurunkan $\\bot$. Arah sebaliknya, bahwa setiap himpunan konsisten terpenuhkan, membutuhkan kelengkapan."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apa yang terjadi bila kita menambah aturan atau aksioma yang keliru?",
+        "answer": "Pengayaan di luar naskah. Sistem bisa kehilangan kesehatannya. Aturan terbalik “dari $\\varphi$ dan $\\psi \\to \\varphi$, tulis $\\psi$” menurunkan $p_0$ dari $\\{p_1, \\; p_0 \\to p_1\\}$, padahal ada valuasi yang membuat premisnya benar dan $p_0$ salah. Aksioma $\\varphi \\to (\\varphi \\land \\psi)$ bukan tautologi, jadi isiannya $p_0 \\to (p_0 \\land p_1)$ menjadi teorema yang bisa salah. Bukti kesehatan selalu bergantung pada pemeriksaan setiap aksioma dan setiap aturan."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah sistem derivasi lain juga sehat?",
+        "answer": "Ya. Kalkulus sekuen, deduksi alami, dan tablo masing-masing punya bagian kesehatan sendiri di babnya. Gagasannya serupa: periksa titik awal, lalu periksa bahwa setiap aturan menjaga kebenaran, dan gabungkan dengan induksi. Bentuk induksinya mengikuti bentuk derivasinya: pada pohon untuk deduksi alami dan kalkulus sekuen, pada barisan untuk derivasi aksiomatik."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Latihan: tunjukkan bahwa (φ → ψ) → ((φ → ¬ψ) → ¬φ) tautologi.",
+        "answer": "Andaikan ada valuasi yang membuatnya salah. Maka $\\varphi \\to \\psi$ benar, $\\varphi \\to \\lnot \\psi$ benar, dan $\\lnot \\varphi$ salah, jadi $\\varphi$ benar. Dari $\\varphi$ benar dan $\\varphi \\to \\psi$ benar, $\\psi$ benar. Dari $\\varphi$ benar dan $\\varphi \\to \\lnot \\psi$ benar, $\\lnot \\psi$ benar, jadi $\\psi$ salah. Kemustahilan. Jadi skema itu benar di setiap valuasi.",
+        "formula": "(\\varphi \\to \\psi) \\to ((\\varphi \\to \\lnot \\psi) \\to \\lnot \\varphi)"
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Apa yang menunggu sesudah topik ini?",
+        "answer": "Bab Kelengkapan. Di sana dibuktikan arah sebaliknya: bila $\\Gamma \\vDash \\varphi$ maka $\\Gamma \\vdash \\varphi$, atau setara dengannya, setiap himpunan yang konsisten terpenuhkan. Sifat-sifat keterturunan yang dikumpulkan di bab ini, misalnya kaitan $\\Gamma \\vdash \\varphi$ dengan ketakkonsistenan $\\Gamma \\cup \\{\\lnot \\varphi\\}$, akan dipakai di sana. Bersama kesehatan, kelengkapan menunjukkan bahwa gagasan teori bukti dan gagasan semantik berimpit.",
+        "formula": "\\Gamma \\vdash \\varphi \\iff \\Gamma \\vDash \\varphi"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang kesehatan derivasi aksiomatik, versi logika proposisional: arti sistem derivasi yang sehat dan tiga hal yang ingin dipastikan, proposisi bahwa setiap aksioma benar di setiap valuasi, Teorema Kesehatan dengan buktinya lewat induksi pada panjang derivasi, serta dua akibatnya. Bagian kasus kuantor dalam naskah, yang khusus untuk logika orde pertama, dilewati. Sesudahnya ada catatan tambahan yang ditandai: keempat belas skema aksioma dan tabel kebenarannya, rujukan naskah pada Teorema Deduksi Semantik, cara kerja induksi, contoh derivasi yang ditelusuri, cara membuktikan ketakterturunan dan konsistensi dengan satu valuasi, aturan yang merusak kesehatan, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Kesehatan",
+        "body": "Sebuah sistem derivasi, seperti derivasi aksiomatik, disebut sehat (sound) bila ia tidak bisa menurunkan hal-hal yang sebenarnya tidak berlaku. Jadi kesehatan adalah semacam sifat keamanan yang dijamin bagi sistem derivasi. Bergantung pada sifat teori bukti mana yang dipersoalkan, kita ingin tahu, misalnya, bahwa\n1. setiap $\\varphi$ yang terturunkan adalah valid;\n2. bila $\\varphi$ terturunkan dari sejumlah formula lain $\\Gamma$, maka $\\varphi$ juga konsekuensi dari formula-formula itu;\n3. bila sebuah himpunan formula $\\Gamma$ tak konsisten, maka $\\Gamma$ tak terpenuhkan.\nIni adalah sifat-sifat penting sebuah sistem derivasi. Bila salah satunya tidak berlaku, sistem derivasi itu cacat: ia akan menurunkan terlalu banyak. Karena itu, membuktikan kesehatan sebuah sistem derivasi adalah hal yang sangat penting. (Dalam logika proposisional, “valid” pada butir 1 berarti tautologi.)"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi: Aksioma Benar di Setiap Valuasi",
+        "body": "Bila $\\varphi$ sebuah aksioma, maka $\\mathfrak{v} \\vDash \\varphi$ untuk setiap valuasi $\\mathfrak{v}$.",
+        "formula": "\\varphi \\text{ aksioma} \\;\\Longrightarrow\\; \\mathfrak{v} \\vDash \\varphi \\text{ untuk setiap } \\mathfrak{v}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Buatlah tabel kebenaran untuk setiap aksioma untuk memastikan bahwa semuanya tautologi."
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema Kesehatan",
+        "body": "Bila $\\Gamma \\vdash \\varphi$, maka $\\Gamma \\vDash \\varphi$.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Longrightarrow\\; \\Gamma \\vDash \\varphi"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema Kesehatan",
+        "body": "Dengan induksi pada panjang derivasi $\\varphi$ dari $\\Gamma$. Bila tidak ada langkah yang dibenarkan oleh inferensi, maka semua formula dalam derivasi adalah isian aksioma atau anggota $\\Gamma$. Menurut proposisi sebelumnya, semua aksioma tautologi, dan karena itu bila $\\varphi$ sebuah aksioma maka $\\Gamma \\vDash \\varphi$. Bila $\\varphi \\in \\Gamma$, maka dengan sendirinya $\\Gamma \\vDash \\varphi$.\nBila langkah terakhir derivasi $\\varphi$ dibenarkan oleh modus ponens, maka ada formula $\\psi$ dan $\\psi \\to \\varphi$ dalam derivasi itu, dan hipotesis induksi berlaku bagi bagian derivasi yang berakhir pada formula-formula itu (karena bagian itu memuat sedikitnya satu langkah yang dibenarkan inferensi lebih sedikit). Jadi, menurut hipotesis induksi, $\\Gamma \\vDash \\psi$ dan $\\Gamma \\vDash \\psi \\to \\varphi$. Maka $\\Gamma \\vDash \\varphi$ menurut Teorema Deduksi Semantik."
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat: Kesehatan Lemah",
+        "body": "Bila $\\vdash \\varphi$, maka $\\varphi$ tautologi.",
+        "formula": "\\vdash \\varphi \\;\\Longrightarrow\\; \\varphi \\text{ tautologi}"
+      },
+      {
+        "kind": "prop",
+        "title": "Akibat: Terpenuhkan Berarti Konsisten",
+        "body": "Bila $\\Gamma$ terpenuhkan, maka $\\Gamma$ konsisten.",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\nvdash \\bot"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti",
+        "body": "Kita buktikan kontraposisinya. Misalkan $\\Gamma$ tidak konsisten. Maka $\\Gamma \\vdash \\bot$, yaitu ada derivasi $\\bot$ dari $\\Gamma$. Menurut Teorema Kesehatan, setiap valuasi $\\mathfrak{v}$ yang memenuhi $\\Gamma$ harus memenuhi $\\bot$. Karena $\\mathfrak{v} \\nvDash \\bot$ untuk setiap valuasi $\\mathfrak{v}$, tak ada $\\mathfrak{v}$ yang bisa memenuhi $\\Gamma$, artinya $\\Gamma$ tidak terpenuhkan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Keempat Belas Skema Aksioma",
+        "body": "Sebagai pengingat dari bagian aksioma bab ini, himpunan aksioma untuk penghubung proposisional memuat semua formula berbentuk:\n$(\\varphi \\land \\psi) \\to \\varphi$; $\\;(\\varphi \\land \\psi) \\to \\psi$; $\\;\\varphi \\to (\\psi \\to (\\varphi \\land \\psi))$;\n$\\varphi \\to (\\varphi \\lor \\psi)$; $\\;\\varphi \\to (\\psi \\lor \\varphi)$; $\\;(\\varphi \\to \\chi) \\to ((\\psi \\to \\chi) \\to ((\\varphi \\lor \\psi) \\to \\chi))$;\n$\\varphi \\to (\\psi \\to \\varphi)$; $\\;(\\varphi \\to (\\psi \\to \\chi)) \\to ((\\varphi \\to \\psi) \\to (\\varphi \\to \\chi))$;\n$(\\varphi \\to \\psi) \\to ((\\varphi \\to \\lnot \\psi) \\to \\lnot \\varphi)$; $\\;\\lnot \\varphi \\to (\\varphi \\to \\psi)$;\n$\\top$; $\\;\\bot \\to \\varphi$; $\\;(\\varphi \\to \\bot) \\to \\lnot \\varphi$; $\\;\\lnot\\lnot \\varphi \\to \\varphi$.\nBukti proposisi naskah berarti memeriksa keempat belas skema ini satu per satu. Catatan-catatan berikut mengerjakannya."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Skema Implikasi",
+        "body": "Pengayaan, pengerjaan bukti proposisi. Skema $\\varphi \\to (\\psi \\to \\varphi)$ benar di keempat baris: bila $\\varphi$ benar, konsekuennya benar; bila $\\varphi$ salah, antesedennya salah.\nSkema distribusi $(\\varphi \\to (\\psi \\to \\chi)) \\to ((\\varphi \\to \\psi) \\to (\\varphi \\to \\chi))$ punya delapan baris. Kolom-kolom antaranya, dalam urutan baris $\\mathbb{TTT}, \\mathbb{TTF}, \\mathbb{TFT}, \\mathbb{TFF}, \\mathbb{FTT}, \\mathbb{FTF}, \\mathbb{FFT}, \\mathbb{FFF}$ untuk $\\varphi, \\psi, \\chi$: anteseden $\\varphi \\to (\\psi \\to \\chi)$ bernilai $\\mathbb{T}, \\mathbb{F}, \\mathbb{T}, \\mathbb{T}, \\mathbb{T}, \\mathbb{T}, \\mathbb{T}, \\mathbb{T}$; konsekuen $(\\varphi \\to \\psi) \\to (\\varphi \\to \\chi)$ bernilai $\\mathbb{T}, \\mathbb{F}, \\mathbb{T}, \\mathbb{T}, \\mathbb{T}, \\mathbb{T}, \\mathbb{T}, \\mathbb{T}$. Satu-satunya baris dengan anteseden salah, $\\mathbb{TTF}$, juga satu-satunya baris dengan konsekuen salah, jadi seluruh skema benar di kedelapan baris.",
+        "formula": "\\begin{array}{ccc|c|c|c} \\varphi & \\psi & \\chi & \\varphi \\to (\\psi \\to \\chi) & (\\varphi \\to \\psi) \\to (\\varphi \\to \\chi) & \\text{skema} \\\\ \\hline \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{T} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{T} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\\\ \\mathbb{F} & \\mathbb{F} & \\mathbb{F} & \\mathbb{T} & \\mathbb{T} & \\mathbb{T} \\end{array}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Skema Konjungsi dan Disjungsi",
+        "body": "Pengayaan, pengerjaan bukti proposisi dengan mencari baris yang salah.\n$(\\varphi \\land \\psi) \\to \\varphi$ dan $(\\varphi \\land \\psi) \\to \\psi$: bila anteseden benar, kedua bagian benar, jadi konsekuen benar.\n$\\varphi \\to (\\psi \\to (\\varphi \\land \\psi))$: agar salah, $\\varphi$ benar, $\\psi$ benar, dan $\\varphi \\land \\psi$ salah. Mustahil.\n$\\varphi \\to (\\varphi \\lor \\psi)$ dan $\\varphi \\to (\\psi \\lor \\varphi)$: bila $\\varphi$ benar, disjungsinya benar.\n$(\\varphi \\to \\chi) \\to ((\\psi \\to \\chi) \\to ((\\varphi \\lor \\psi) \\to \\chi))$: agar salah, $\\varphi \\to \\chi$ benar, $\\psi \\to \\chi$ benar, $\\varphi \\lor \\psi$ benar, dan $\\chi$ salah. Dari $\\chi$ salah, $\\varphi$ dan $\\psi$ sama-sama salah, sehingga $\\varphi \\lor \\psi$ salah. Mustahil."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Skema Negasi, ⊤, dan ⊥",
+        "body": "Pengayaan, pengerjaan bukti proposisi.\n$(\\varphi \\to \\psi) \\to ((\\varphi \\to \\lnot \\psi) \\to \\lnot \\varphi)$: agar salah, $\\varphi$ benar, lalu $\\psi$ benar dan $\\lnot \\psi$ benar sekaligus. Mustahil.\n$\\lnot \\varphi \\to (\\varphi \\to \\psi)$: agar salah, $\\lnot \\varphi$ benar dan $\\varphi$ benar. Mustahil.\n$\\top$: benar di setiap valuasi menurut definisi.\n$\\bot \\to \\varphi$: antesedennya salah di setiap valuasi.\n$(\\varphi \\to \\bot) \\to \\lnot \\varphi$: agar salah, $\\lnot \\varphi$ salah, jadi $\\varphi$ benar, tetapi $\\varphi \\to \\bot$ benar memaksa $\\varphi$ salah. Mustahil.\n$\\lnot\\lnot \\varphi \\to \\varphi$: agar salah, $\\varphi$ salah, tetapi $\\lnot\\lnot \\varphi$ benar memaksa $\\varphi$ benar. Mustahil.\nDengan ini keempat belas skema terbukti tautologi, dan karena nilai sebuah isian hanya bergantung pada nilai isian $\\varphi$, $\\psi$, $\\chi$, setiap isiannya benar di setiap valuasi."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rujukan pada Teorema Deduksi Semantik",
+        "body": "Pengayaan penjelasan. Di akhir langkah modus ponens, naskah menyimpulkan $\\Gamma \\vDash \\varphi$ dari $\\Gamma \\vDash \\psi$ dan $\\Gamma \\vDash \\psi \\to \\varphi$ “menurut Teorema Deduksi Semantik”. Teorema itu, dari bagian Gagasan Semantik, berbunyi $\\Gamma \\vDash \\psi \\to \\varphi$ jika dan hanya jika $\\Gamma \\cup \\{\\psi\\} \\vDash \\varphi$. Dari situ, setiap valuasi yang memenuhi $\\Gamma$ juga memenuhi $\\psi$ (karena $\\Gamma \\vDash \\psi$), jadi memenuhi $\\Gamma \\cup \\{\\psi\\}$, jadi memenuhi $\\varphi$. Bagian yang sama mendaftar fakta yang lebih langsung, modus ponens semantik: bila $\\Gamma \\vDash \\psi$ dan $\\Gamma \\vDash \\psi \\to \\varphi$ maka $\\Gamma \\vDash \\varphi$. Keduanya memberi kesimpulan yang sama.",
+        "formula": "\\Gamma \\vDash \\psi \\to \\varphi \\iff \\Gamma \\cup \\{\\psi\\} \\vDash \\varphi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Cara Kerja Induksinya",
+        "body": "Pengayaan penjelasan. Naskah menyebut “induksi pada panjang derivasi”, dan alasan yang dipakainya adalah banyaknya langkah yang dibenarkan inferensi. Bacalah sebagai induksi kuat: andaikan pernyataan $\\Gamma \\vDash \\varphi$ sudah berlaku untuk setiap derivasi dari $\\Gamma$ yang memuat kurang dari $n$ langkah modus ponens, lalu buktikan untuk derivasi dengan $n$ langkah.\nMengapa bagian derivasi yang berakhir pada $\\psi$ memuat lebih sedikit langkah? Karena $\\psi$ muncul sebelum $\\varphi$, jadi bagian itu tidak memuat langkah modus ponens terakhir yang menghasilkan $\\varphi$. Bagian awal sebuah derivasi juga derivasi dari $\\Gamma$, sebab setiap barisnya punya alasan yang hanya merujuk baris yang lebih awal.\nBila $n = 0$, tak ada modus ponens sama sekali: itulah langkah dasar."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Menelusuri Derivasi ⊢ p₀ → p₀",
+        "body": "Contoh di luar naskah, memakai dua skema implikasi dan modus ponens.\n1. $p_0 \\to ((p_0 \\to p_0) \\to p_0)$, aksioma $\\varphi \\to (\\psi \\to \\varphi)$ dengan $\\varphi := p_0$, $\\psi := p_0 \\to p_0$.\n2. $(p_0 \\to ((p_0 \\to p_0) \\to p_0)) \\to ((p_0 \\to (p_0 \\to p_0)) \\to (p_0 \\to p_0))$, aksioma distribusi dengan $\\varphi := p_0$, $\\psi := p_0 \\to p_0$, $\\chi := p_0$.\n3. $(p_0 \\to (p_0 \\to p_0)) \\to (p_0 \\to p_0)$, modus ponens 1, 2.\n4. $p_0 \\to (p_0 \\to p_0)$, aksioma $\\varphi \\to (\\psi \\to \\varphi)$ dengan $\\varphi := p_0$, $\\psi := p_0$.\n5. $p_0 \\to p_0$, modus ponens 4, 3.\nTeorema Kesehatan menjamin setiap baris benar di setiap valuasi: baris 1, 2, 4 karena aksioma, baris 3 karena baris 1 dan 2 benar, baris 5 karena baris 4 dan 3 benar. Hasil akhirnya, $p_0 \\to p_0$, memang tautologi.",
+        "formula": "\\vdash p_0 \\to p_0 \\;\\Longrightarrow\\; p_0 \\to p_0 \\text{ tautologi}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh: Derivasi dengan Premis",
+        "body": "Contoh di luar naskah. Dari $\\Gamma = \\{p_0 \\land p_1\\}$:\n1. $p_0 \\land p_1$, premis.\n2. $(p_0 \\land p_1) \\to p_1$, aksioma $(\\varphi \\land \\psi) \\to \\psi$.\n3. $p_1$, modus ponens 1, 2.\nJadi $\\{p_0 \\land p_1\\} \\vdash p_1$. Menurut Teorema Kesehatan, $\\{p_0 \\land p_1\\} \\vDash p_1$, dan memang: setiap valuasi yang membuat $p_0 \\land p_1$ benar membuat $p_1$ benar. Tetapi $p_1$ bukan tautologi, dan kesehatan tidak mengklaimnya; jaminannya bersyarat pada premis.",
+        "formula": "\\{p_0 \\land p_1\\} \\vdash p_1 \\;\\Longrightarrow\\; \\{p_0 \\land p_1\\} \\vDash p_1"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Membuktikan Ketakterturunan dan Konsistensi",
+        "body": "Di luar naskah, langsung dari teorema dan akibatnya.\nKetakterturunan. Kontraposisi Teorema Kesehatan: bila ada valuasi $\\mathfrak{v}$ dengan $\\mathfrak{v} \\vDash \\Gamma$ dan $\\mathfrak{v} \\nvDash \\varphi$, maka $\\Gamma \\nvdash \\varphi$. Contoh: $\\nvdash p_0$; $\\nvdash (p_0 \\to p_1) \\to p_0$ (ambil $p_0$ salah); $\\{p_1, \\; p_0 \\to p_1\\} \\nvdash p_0$ (ambil $p_0$ salah, $p_1$ benar).\nKonsistensi. Akibat kedua: satu valuasi yang memenuhi $\\Gamma$ menjamin $\\Gamma \\nvdash \\bot$. Contoh: $\\{p_0 \\lor p_1, \\; \\lnot p_0\\}$ konsisten (ambil $p_0$ salah, $p_1$ benar).\nPerhatikan arah jaminannya. Kesehatan memberi cara menunjukkan bahwa sesuatu tidak terturunkan, atau bahwa sebuah himpunan konsisten. Untuk menunjukkan bahwa sesuatu terturunkan, kita tetap harus menyusun derivasinya, atau menunggu Teorema Kelengkapan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Aturan dan Aksioma yang Merusak",
+        "body": "Di luar naskah. Bukti kesehatan bersandar pada dua pemeriksaan, dan masing-masing bisa gagal bila sistemnya diubah. Aturan terbalik “dari $\\varphi$ dan $\\psi \\to \\varphi$, tulis $\\psi$” tidak menjaga kebenaran: valuasi dengan $\\psi$ salah dan $\\varphi$ benar membuat kedua penopang benar dan kesimpulan salah. Dengan aturan itu, $\\{p_1, \\; p_0 \\to p_1\\} \\vdash p_0$ padahal $\\{p_1, \\; p_0 \\to p_1\\} \\nvDash p_0$. Skema $\\varphi \\to (\\varphi \\land \\psi)$ bukan tautologi: isian $p_0 \\to (p_0 \\land p_1)$ salah ketika $p_0$ benar dan $p_1$ salah, padahal sebagai aksioma ia langsung menjadi teorema. Dalam kedua kasus, sistem menurunkan terlalu banyak.",
+        "formula": "\\dfrac{\\varphi \\qquad \\psi \\to \\varphi}{\\psi} \\;\\;(\\text{tak sehat}), \\qquad \\nvDash \\varphi \\to (\\varphi \\land \\psi)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Skema Disjungsi",
+        "body": "Latihan di luar naskah. Buatlah tabel kebenaran delapan baris untuk $(\\varphi \\to \\chi) \\to ((\\psi \\to \\chi) \\to ((\\varphi \\lor \\psi) \\to \\chi))$.\nJawaban: pada baris $\\mathbb{TTF}$ dan $\\mathbb{TFF}$ (untuk $\\varphi, \\psi, \\chi$) anteseden $\\varphi \\to \\chi$ salah, sehingga skema benar. Pada baris $\\mathbb{FTF}$, $\\psi \\to \\chi$ salah, sehingga $(\\psi \\to \\chi) \\to \\dots$ benar dan skema benar. Pada lima baris lainnya, $\\chi$ benar atau $\\varphi \\lor \\psi$ salah, sehingga $(\\varphi \\lor \\psi) \\to \\chi$ benar dan skema benar. Kedelapan baris benar.",
+        "formula": "(\\varphi \\to \\chi) \\to ((\\psi \\to \\chi) \\to ((\\varphi \\lor \\psi) \\to \\chi))"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Satu Valuasi Pembantah",
+        "body": "Latihan di luar naskah. Tunjukkan bahwa $\\{p_0 \\lor p_1\\} \\nvdash p_0$ dan $\\nvdash p_0 \\to \\lnot p_0$.\nJawaban: valuasi dengan $p_0$ salah dan $p_1$ benar memenuhi $p_0 \\lor p_1$ tetapi tidak memenuhi $p_0$. Valuasi dengan $p_0$ benar membuat $p_0 \\to \\lnot p_0$ salah, jadi formula itu bukan tautologi dan bukan teorema.",
+        "formula": "\\mathfrak{v}(p_0) = \\mathbb{F}, \\; \\mathfrak{v}(p_1) = \\mathbb{T} \\;\\Longrightarrow\\; \\{p_0 \\lor p_1\\} \\nvdash p_0"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Saksi Konsistensi",
+        "body": "Latihan di luar naskah. Tunjukkan bahwa $\\{p_0 \\to p_1, \\; p_1 \\to p_2, \\; p_0\\}$ konsisten. Lalu jelaskan mengapa cara yang sama tidak bisa dipakai untuk $\\{p_0, \\; \\lnot p_0\\}$.\nJawaban: valuasi yang membuat $p_0$, $p_1$, $p_2$ semuanya benar memenuhi ketiga anggota, jadi himpunan itu konsisten. Untuk $\\{p_0, \\; \\lnot p_0\\}$ tak ada valuasi yang memenuhinya, jadi akibat kedua tidak berkata apa-apa; himpunan itu memang tak konsisten, sebab $\\lnot p_0 \\to (p_0 \\to \\bot)$ adalah isian aksioma dan dua kali modus ponens menghasilkan $\\bot$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Jalur Bening di Klaten",
+        "body": "Dalam cerita topik ini, jaringan pipa Jalur Bening dari Umbul Cokro dan Umbul Ponggok adalah derivasi. Setiap pipa punya surat jalan: mata air baku (aksioma), kolam titipan warga (anggota $\\Gamma$), atau pintu sambung dua pipa yang lebih awal (modus ponens). Satu kombinasi sakelar di panel balai, misalnya hujan semalam dan pintu sawah atas tertutup, adalah satu valuasi, dan lampu emas atau nila di setiap pipa adalah nilai formula baris itu. Mas Yudha dan Nining menguji keempat belas pola mata air di semua kombinasi (setiap aksioma tautologi), memastikan pintu sambung tak pernah mengeruhkan (modus ponens menjaga kebenaran), lalu Nining menelusuri dari hulu dan menyimpulkan: pada setiap hari ketika semua kolam titipan bening, ujung jaringan bening (Teorema Kesehatan). Jalur sekolah tanpa kolam titipan bening setiap hari (setiap teorema tautologi), dan pipa lumpur yang lampunya tak pernah menyala tak pernah terisi selama ada satu hari ketika semua kolam titipan Bu Ratmi bening (himpunan terpenuhkan konsisten)."
+      }
+    ],
+    "rawLatexSnippet": "\\olfileid{pl}{axd}{sou}\n\n\\olsection{Soundness}\n\n\\begin{explain}\n!!^a{derivation} system, such as axiomatic deduction, is \\emph{sound}\nif it cannot !!{derive} things that do not actually hold.  Soundness is\nthus a kind of guaranteed safety property for !!{derivation} systems.\nDepending on which proof theoretic property is in question, we would\nlike to know for instance, that\n\\begin{enumerate}\n\\item every !!{derivable}~$!A$ is valid;\n\\item if $!A$ is !!{derivable} from some others~$\\Gamma$, it is also a\n  consequence of them;\n\\item if a set of !!{formula}s~$\\Gamma$ is inconsistent, it is\n  unsatisfiable.\n\\end{enumerate}\nThese are important properties of !!a{derivation} system.  If any of them do\nnot hold, the !!{derivation} system is deficient---it would !!{derive} too much.\nConsequently, establishing the soundness of !!a{derivation} system is of the\nutmost importance.\n\\end{explain}\n\n\\begin{prop}\n  If $!A$ is an axiom, then\n    $\\pSat{v}{!A}$ for each !!{valuation}~$\\pAssign{v}$.\n\\end{prop}\n\n\\begin{proof}\n  Do truth tables for each axiom to verify that they are tautologies.\n\\end{proof}\n\n\\begin{thm}[Soundness]\n\\ollabel{thm:soundness}\nIf $\\Gamma \\Proves !A$ then $\\Gamma \\Entails !A$.\n\\end{thm}\n\n\\begin{proof}\nBy induction on the length of the !!{derivation} of $!A$ from\n$\\Gamma$. If there are no steps justified by inferences, then all\n!!{formula}s in the !!{derivation} are either instances of axioms or are\nin~$\\Gamma$. By the previous proposition, all the axioms are\ntautologies, and hence if $!A$ is an axiom then\n$\\Gamma \\Entails !A$. If $!A \\in \\Gamma$, then trivially $\\Gamma\n\\Entails !A$.\n\nIf the last step of the !!{derivation} of~$!A$ is justified by modus\nponens, then there are !!{formula}s $!B$ and $!B \\lif !A$ in the\n!!{derivation}, and the induction hypothesis applies to the part of\nthe !!{derivation} ending in those !!{formula}s (since they contain at\nleast one fewer step justified by an inference).  So, by induction\nhypothesis, $\\Gamma \\Entails !B$ and $\\Gamma \\Entails !B \\lif\n!A$. Then $\\Gamma \\Entails !A$ by\n      \\olref[pl][syn][sem]{thm:sem-deduction}.\n\\end{proof}\n\n\\begin{cor}\n\\ollabel{cor:weak-soundness}\nIf $\\Proves !A$, then $!A$ is a tautology.\n\\end{cor}\n\n\\begin{cor}\n\\ollabel{cor:consistency-soundness}\nIf $\\Gamma$ is satisfiable, then it is consistent.\n\\end{cor}\n\n\\begin{proof}\nWe prove the contrapositive.  Suppose that $\\Gamma$ is not consistent.\nThen $\\Gamma \\Proves \\lfalse$, i.e., there is !!a{derivation} of\n$\\lfalse$ from~$\\Gamma$. By \\olref{thm:soundness}, any\n!!{valuation}~$\\pAssign{v}$\nthat satisfies $\\Gamma$ must satisfy~$\\lfalse$.  Since\n$\\pSat/{v}{\\lfalse}$ for every\n  !!{valuation}~$\\pAssign{v}$, no\n$\\pAssign{v}$ can satisfy $\\Gamma$, i.e.,\n$\\Gamma$ is not satisfiable.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Soundness",
+        "text": "A derivation system, such as axiomatic deduction, is sound if it cannot derive things that do not actually hold. Soundness is thus a kind of guaranteed safety property for derivation systems; if it fails, the system is deficient and would derive too much."
+      },
+      {
+        "heading": "Axioms Are Tautologies",
+        "text": "If A is an axiom, then every valuation satisfies A. Proof: do truth tables for each axiom to verify that they are tautologies.",
+        "formula": "\\varphi \\text{ axiom} \\;\\Rightarrow\\; \\mathfrak{v} \\vDash \\varphi \\text{ for every } \\mathfrak{v}"
+      },
+      {
+        "heading": "Soundness Theorem",
+        "text": "If Γ ⊢ A then Γ ⊨ A. Proof by induction on the length of the derivation: axioms and members of Γ are entailed by Γ; if the last step is modus ponens from B and B → A, the induction hypothesis gives Γ ⊨ B and Γ ⊨ B → A, hence Γ ⊨ A.",
+        "formula": "\\Gamma \\vdash \\varphi \\;\\Rightarrow\\; \\Gamma \\vDash \\varphi"
+      },
+      {
+        "heading": "Two Corollaries",
+        "text": "If ⊢ A, then A is a tautology. If Γ is satisfiable, then it is consistent: otherwise Γ ⊢ ⊥, so every valuation satisfying Γ would satisfy ⊥, which no valuation does.",
+        "formula": "\\vdash \\varphi \\Rightarrow \\vDash \\varphi, \\qquad \\Gamma \\text{ satisfiable} \\Rightarrow \\Gamma \\nvdash \\bot"
+      }
+    ]
+  }
+}
