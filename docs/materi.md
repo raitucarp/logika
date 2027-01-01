@@ -43,11 +43,20 @@
 | 23. Teorema Kelengkapan Orde Pertama | Menuju Kelengkapan · Rangka Bukti · Himpunan Konsisten Lengkap · Perluasan Henkin · Lema Lindenbaum · Membangun Model Term · Identitas dalam Model Kanonik · Teorema Kelengkapan · Teorema Kekompakan · Kekompakan Langsung · Löwenheim–Skolem                                                          |
 | 24. Melampaui Orde Pertama           | Tinjauan · Logika Banyak Jenis · Logika Orde Kedua · Logika Orde Tinggi · Logika Intuisionistik · Logika Modal · Logika Lainnya                                                                                                                                                                         |
 
-Total 200 bagian sudah terbuka. Bab 1 sampai 5 hadir dalam 17 bentuk, sedangkan Bab 6 sampai 24 baru dalam 13 bentuk bacaan; bentuk lainnya tampil sebagai "Segera hadir". Bentuk yang masih tertunda dicatat per bagian di `pendingFormats` pada `src/data/catalog/parts.json`.
+**Teori Model**
 
-Bagian yang teksnya sudah lengkap tetapi gambarnya belum selesai bisa terbit sebagai **Pratinjau**. Caranya, beri bagian itu `"pendingImages": true` di `src/data/catalog/parts.json`. Setiap tempat gambarnya lalu menampilkan ilustrasi Tahap dalam warna kelabu dengan tulisan "Ilustrasi menyusul". Kartu dan daftar topiknya memakai lencana "Pratinjau", halamannya diawali pemberitahuan singkat, dan pembaca disapa sekali per Tahap. Hapus tanda itu begitu semua gambar bagian tersebut tersedia; tes akan gagal bila tanda masih terpasang padahal gambarnya sudah lengkap. Saat ini Bab 12 dan 13 terbit sebagai Pratinjau, begitu pula seluruh Tahap 03, Logika Orde Pertama (Bab 14–24).
+| Bab                     | Bagian                                                                                                               |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 25. Dasar Teori Model   | Reduk dan Ekspansi · Substruktur · Luapan · Struktur Isomorfik · Teori Struktur · Isomorfisme Parsial · Urutan Padat |
+| 26. Model Aritmetika    | Mengapa Model Aritmetika · Model Standar · Model Tak Standar · Model Q · Model PA · Model Terhitung                  |
+| 27. Teorema Interpolasi | Mengapa Interpolasi · Pemisahan Kalimat · Interpolasi Craig · Teorema Keterdefinisian                                |
+| 28. Teorema Lindström   | Pengantar Lindström · Logika Abstrak · Kekompakan dan Löwenheim–Skolem · Bukti Lindström                             |
 
-Bab 14 sampai 24 menuntaskan tahap ketiga, Logika Orde Pertama. Tahap-tahap berikutnya sudah tampil di Peta Petualangan dan akan dibuka satu per satu.
+Total 221 bagian sudah terbuka. Bab 1 sampai 5 hadir dalam 17 bentuk, sedangkan Bab 6 sampai 28 baru dalam 13 bentuk bacaan; bentuk lainnya tampil sebagai "Segera hadir". Bentuk yang masih tertunda dicatat per bagian di `pendingFormats` pada `src/data/catalog/parts.json`.
+
+Bagian yang teksnya sudah lengkap tetapi gambarnya belum selesai bisa terbit sebagai **Pratinjau**. Caranya, beri bagian itu `"pendingImages": true` di `src/data/catalog/parts.json`. Setiap tempat gambarnya lalu menampilkan ilustrasi Tahap dalam warna kelabu dengan tulisan "Ilustrasi menyusul". Kartu dan daftar topiknya memakai lencana "Pratinjau", halamannya diawali pemberitahuan singkat, dan pembaca disapa sekali per Tahap. Hapus tanda itu begitu semua gambar bagian tersebut tersedia; tes akan gagal bila tanda masih terpasang padahal gambarnya sudah lengkap. Saat ini Bab 12 dan 13 terbit sebagai Pratinjau, begitu pula seluruh Tahap 03, Logika Orde Pertama (Bab 14–24), dan Tahap 04, Teori Model (Bab 25–28).
+
+Bab 25 sampai 28 menuntaskan tahap keempat, Teori Model. Tahap-tahap berikutnya sudah tampil di Peta Petualangan dan akan dibuka satu per satu.
 
 ## Satu bagian, tujuh belas cara memahami
 

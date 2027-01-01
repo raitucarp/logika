@@ -12,7 +12,7 @@ Struktur bab dan landasan matematisnya diadaptasi ke Bahasa Indonesia dari [The 
 
 ## Yang bisa kamu temukan
 
-- **200 bagian dalam 24 bab**, dari Teori Himpunan Naif (Bab 1–6), Logika Proposisional (Bab 7–13), sampai Logika Orde Pertama (Bab 14–24). Bab 12 dan 13 terbit sebagai **Pratinjau**: teksnya lengkap, ilustrasinya menyusul. Seluruh Tahap 03, Logika Orde Pertama (Bab 14–24), juga terbit sebagai Pratinjau. Tahap berikutnya sudah tampil di Peta Petualangan dan dibuka satu per satu.
+- **221 bagian dalam 28 bab**, dari Teori Himpunan Naif (Bab 1–6), Logika Proposisional (Bab 7–13), Logika Orde Pertama (Bab 14–24), sampai Teori Model (Bab 25–28). Bab 12 dan 13 terbit sebagai **Pratinjau**: teksnya lengkap, ilustrasinya menyusul. Seluruh Tahap 03, Logika Orde Pertama (Bab 14–24), dan Tahap 04, Teori Model (Bab 25–28), juga terbit sebagai Pratinjau. Tahap berikutnya sudah tampil di Peta Petualangan dan dibuka satu per satu.
 - **Satu bagian, banyak cara memahami**: sampai 17 bentuk per bagian, dari pengantar ringan, cerita, dan puisi sampai simulasi, animasi, dan permainan isometrik berlatar Nusantara.
 - **Kamus Simbol**: 1.115 simbol dan istilah dari Bab 1 sampai 48, masing-masing dengan gambar tinta dan halamannya sendiri, ditambah latihan harian **Ulang Ingat**.
 - **Gamifikasi**: poin, 100 lencana, gelar, rangkaian hari, kalender belajar, dan Pohon Kemahiran berisi 1.500 kemahiran nyata.

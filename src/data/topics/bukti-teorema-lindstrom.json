@@ -1,0 +1,1619 @@
+{
+  "sectionId": "mod-lin-prf",
+  "slug": "bukti-teorema-lindstrom",
+  "partSlug": "teori-model",
+  "chapterSlug": "teorema-lindstrom",
+  "title": "Lubang Congkak di Luar Semua Hitungan",
+  "originalTitle": "Lindström's Theorem",
+  "texPath": "content/model-theory/lindstrom/lindstrom-proof.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/model-theory/lindstrom/lindstrom-proof.tex",
+  "concepts": [
+    {
+      "id": "lin-goal",
+      "kind": "Penjelasan",
+      "label": "Sasaran: Orde Pertama Tak Bisa Dilampaui",
+      "formula": "\\text{kompak} + \\text{Löwenheim–Skolem} \\;\\Longrightarrow\\; \\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle",
+      "summary": "Topik ini menuntaskan bab Teorema Lindström. Kita membuktikan bahwa logika abstrak yang punya sifat kekompakan dan sifat Löwenheim–Skolem ke bawah tidak lebih ekspresif daripada logika orde pertama. Setiap kalimatnya punya padanan kalimat orde pertama yang dibenarkan oleh struktur yang persis sama. Buktinya terdiri atas satu lema dan satu argumen kontradiksi yang memakai kekompakan untuk memunculkan bilangan tak standar.",
+      "connectionNote": "Rizal membanggakan program penilainya, Neraca, sebagai lebih tajam dari aturan tertulis mana pun sekaligus kompak dan terbilang. Di selasar rumah Tok Ngah di Daik, Syifa menunjukkan bahwa ketiga klaim itu tak bisa benar bersamaan."
+    },
+    {
+      "id": "lin-recall-abstract",
+      "kind": "Penjelasan",
+      "label": "Pengingat: Logika Abstrak dan Kelas Model",
+      "formula": "\\mathrm{Mod}_L(E) = \\{\\mathfrak{M} \\mid \\mathfrak{M} \\vDash_L E\\}",
+      "summary": "Logika abstrak $\\langle L, \\vDash_L \\rangle$ memberi setiap bahasa $\\mathcal{L}$ himpunan kalimat $L(\\mathcal{L})$ dan relasi $\\vDash_L$ antara struktur dan kalimat itu. $\\langle F, \\vDash \\rangle$ adalah logika orde pertama biasa. Kelas $\\mathrm{Mod}_L(E)$ berisi semua struktur yang membenarkan $E$. Bab ini memakai huruf $E$ untuk kalimat logika abstrak dan $D$ untuk kalimat orde pertama.",
+      "connectionNote": "Neraca adalah logika abstrak: untuk setiap susunan papan ia hanya memberi cap seimbang atau tidak. Cara kerja di dalamnya tak perlu diketahui."
+    },
+    {
+      "id": "lin-recall-expressive",
+      "kind": "Definisi",
+      "label": "Pengingat: Setidaknya Seekspresif",
+      "formula": "\\langle L_1, \\vDash_{L_1} \\rangle \\le \\langle L_2, \\vDash_{L_2} \\rangle \\iff \\forall E \\in L_1(\\mathcal{L}) \\; \\exists E' \\in L_2(\\mathcal{L}) \\; \\mathrm{Mod}_{L_1}(E) = \\mathrm{Mod}_{L_2}(E')",
+      "summary": "Logika kedua setidaknya seekspresif logika pertama bila untuk setiap bahasa $\\mathcal{L}$ dan setiap kalimat $E \\in L_1(\\mathcal{L})$ ada kalimat $E' \\in L_2(\\mathcal{L})$ yang dibenarkan oleh kelas struktur yang persis sama. Dua logika setara bila masing-masing setidaknya seekspresif yang lain. Teorema Lindström menyimpulkan $\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle$.",
+      "connectionNote": "Menyatakan Neraca tak lebih tajam dari aturan tertulis berarti: setiap cap Neraca bisa ditiru oleh satu aturan tertulis yang menyetujui papan yang persis sama."
+    },
+    {
+      "id": "lin-recall-qr",
+      "kind": "Definisi",
+      "label": "Pengingat: Peringkat Kuantor dan Setara-n",
+      "formula": "\\mathfrak{M} \\equiv_n \\mathfrak{N} \\iff \\mathfrak{M}, \\mathfrak{N} \\text{ sepakat pada semua kalimat } D \\text{ dengan } \\operatorname{qr}(D) \\le n",
+      "summary": "Peringkat kuantor $\\operatorname{qr}(D)$ adalah banyaknya kuantor yang paling dalam bertumpuk di $D$. Dua struktur setara-$n$, ditulis $\\mathfrak{M} \\equiv_n \\mathfrak{N}$, bila keduanya sepakat pada semua kalimat orde pertama yang peringkat kuantornya paling tinggi $n$. Untuk bahasa relasional yang hingga, hanya ada hingga banyak kalimat semacam itu bila kalimat yang ekuivalen secara logis dianggap sama.",
+      "connectionNote": "Aturan tertulis Tok Ngah paling banyak menumpuk sekian lapis “untuk setiap buah” dan “ada buah”. Banyaknya lapis itulah peringkatnya."
+    },
+    {
+      "id": "lin-recall-in",
+      "kind": "Proposisi",
+      "label": "Pengingat: Tahan n Putaran Sama dengan Setara-n",
+      "formula": "\\mathfrak{M} \\approx_n \\mathfrak{N} \\iff I_n(\\langle\\rangle, \\langle\\rangle) \\iff \\mathfrak{M} \\equiv_n \\mathfrak{N}",
+      "summary": "Relasi balasan $I_n$ didefinisikan dengan rekursi: $I_0(\\mathbf{a}, \\mathbf{b})$ bila $\\mathbf{a}$ dan $\\mathbf{b}$ memenuhi formula atomik yang sama, dan $I_{n+1}(\\mathbf{a}, \\mathbf{b})$ bila setiap $a$ di satu sisi punya pasangan $b$ di sisi lain dengan $I_n(\\mathbf{a}a, \\mathbf{b}b)$, dan sebaliknya. Untuk bahasa relasional yang hingga, $I_n(\\langle\\rangle, \\langle\\rangle)$ berlaku tepat bila $\\mathfrak{M} \\equiv_n \\mathfrak{N}$. Pernyataan tentang kalimat bisa ditukar dengan pernyataan aljabar tentang pasangan barisan.",
+      "connectionNote": "Uji tunjuk-padan Tok Ngah: Penantang menunjuk satu buah di satu papan, Pembalas menunjuk buah padanannya di papan lain, sebanyak n putaran."
+    },
+    {
+      "id": "lin-recall-pisom",
+      "kind": "Proposisi",
+      "label": "Pengingat: Isomorfik Parsial Berarti Setara dalam L",
+      "formula": "\\langle L, \\vDash_L \\rangle \\text{ normal dan Löwenheim–Skolem}, \\;\\; \\mathfrak{M} \\simeq_p \\mathfrak{N} \\;\\Longrightarrow\\; \\mathfrak{M} \\equiv_L \\mathfrak{N}",
+      "summary": "Teorema dari topik sebelumnya: bila logika abstrak normal dan bersifat Löwenheim–Skolem ke bawah, dua struktur yang isomorfik parsial membenarkan kalimat yang sama dalam logika itu. Teorema inilah yang nanti memunculkan kontradiksi di akhir bukti Lindström.",
+      "connectionNote": "Dua papan yang bisa saling dipadankan tanpa batas putaran pasti diberi cap yang sama oleh Neraca, asalkan Neraca wajar dan terbilang."
+    },
+    {
+      "id": "lin-lemma",
+      "kind": "Proposisi",
+      "label": "Lema: Peka Sampai n Berarti Orde Pertama",
+      "formula": "(\\mathfrak{M} \\equiv_n \\mathfrak{N} \\text{ dan } \\mathfrak{M} \\vDash_L E \\Rightarrow \\mathfrak{N} \\vDash_L E) \\;\\Longrightarrow\\; \\exists D \\text{ orde pertama} \\; (\\mathrm{Mod}_L(E) = \\mathrm{Mod}(D))",
+      "summary": "Misalkan $E \\in L(\\mathcal{L})$ dengan $\\mathcal{L}$ hingga, dan ada $n \\in \\mathbb{N}$ sehingga untuk setiap dua struktur $\\mathfrak{M}$ dan $\\mathfrak{N}$: bila $\\mathfrak{M} \\equiv_n \\mathfrak{N}$ dan $\\mathfrak{M} \\vDash_L E$, maka juga $\\mathfrak{N} \\vDash_L E$. Maka $E$ ekuivalen dengan sebuah kalimat orde pertama $D$, yaitu $\\mathrm{Mod}_L(E) = \\mathrm{Mod}(D)$.",
+      "connectionNote": "Bila Neraca hanya peka sampai n putaran, Neraca tak lebih dari buku potret milik Tok Ngah: daftar hingga potret n putaran yang ia setujui."
+    },
+    {
+      "id": "lin-portrait",
+      "kind": "Penjelasan",
+      "label": "Potret Berperingkat n dari Satu Struktur",
+      "formula": "D_{\\mathfrak{M}} = \\bigwedge \\{D \\mid \\mathfrak{M} \\vDash D, \\; \\operatorname{qr}(D) \\le n\\}, \\qquad \\mathfrak{N} \\vDash D_{\\mathfrak{M}} \\iff \\mathfrak{N} \\equiv_n \\mathfrak{M}",
+      "summary": "Untuk setiap struktur $\\mathfrak{M}$, $D_{\\mathfrak{M}}$ adalah konjungsi semua kalimat orde pertama berperingkat paling tinggi $n$ yang benar di $\\mathfrak{M}$. Konjungsi ini hingga karena kalimat semacam itu hanya hingga banyak sampai ekuivalensi logis. Kita menyebutnya potret berperingkat $n$ dari $\\mathfrak{M}$; nama ini sebutan kita, bukan istilah naskah. Struktur $\\mathfrak{N}$ membenarkan $D_{\\mathfrak{M}}$ tepat bila $\\mathfrak{N} \\equiv_n \\mathfrak{M}$.",
+      "connectionNote": "Satu halaman di buku potret Tok Ngah memuat semua yang bisa diketahui tentang satu papan lewat pemeriksaan n lapis."
+    },
+    {
+      "id": "lin-negation-rank",
+      "kind": "Penjelasan",
+      "label": "Mengapa Potret Mengunci Kedua Arah",
+      "formula": "\\operatorname{qr}(\\lnot D) = \\operatorname{qr}(D)",
+      "summary": "Bila $\\mathfrak{N} \\vDash D_{\\mathfrak{M}}$, setiap kalimat berperingkat paling tinggi $n$ yang benar di $\\mathfrak{M}$ juga benar di $\\mathfrak{N}$. Bagaimana dengan kalimat yang salah di $\\mathfrak{M}$? Negasinya benar di $\\mathfrak{M}$ dan peringkatnya sama, jadi negasi itu ikut masuk potret dan benar di $\\mathfrak{N}$. Maka kalimat itu juga salah di $\\mathfrak{N}$, dan kedua struktur sepakat pada semua kalimat berperingkat paling tinggi $n$. Penjelasan ini melengkapi langkah yang naskah tulis dengan singkat.",
+      "connectionNote": "Potret Tok Ngah tak hanya mencatat apa yang ada di papan, tetapi juga apa yang tidak ada: “tidak ada buah sendirian” juga satu baris potret."
+    },
+    {
+      "id": "lin-disjunction",
+      "kind": "Penjelasan",
+      "label": "Gabungan Atau dari Potret-Potret yang Disetujui",
+      "formula": "D = \\bigvee \\{D_{\\mathfrak{M}} \\mid \\mathfrak{M} \\vDash_L E\\}",
+      "summary": "Kalimat $D$ adalah disjungsi potret dari semua model $E$. Kelihatannya disjungsi ini bisa tak hingga karena model $E$ bisa tak hingga banyak. Tetapi potret-potret itu hanya hingga banyak sampai ekuivalensi logis, sebab setiap potret adalah konjungsi dari himpunan bagian sebuah himpunan hingga. Jadi $D$ juga hingga, sebuah kalimat orde pertama yang sah.",
+      "connectionNote": "Ribuan papan yang disetujui Neraca hanya menghasilkan beberapa halaman potret yang berbeda. Aturan tertulisnya: “potret papan ini salah satu dari halaman-halaman itu”."
+    },
+    {
+      "id": "lin-lemma-proof",
+      "kind": "Penjelasan",
+      "label": "Bukti Lema: Dua Arah Kesamaan Kelas",
+      "formula": "\\mathfrak{N} \\vDash D \\Rightarrow \\mathfrak{N} \\equiv_n \\mathfrak{M} \\vDash_L E \\Rightarrow \\mathfrak{N} \\vDash_L E; \\qquad \\mathfrak{N} \\vDash_L E \\Rightarrow \\mathfrak{N} \\vDash D_{\\mathfrak{N}} \\Rightarrow \\mathfrak{N} \\vDash D",
+      "summary": "Bila $\\mathfrak{N} \\vDash D$, ada model $\\mathfrak{M}$ dari $E$ dengan $\\mathfrak{N} \\vDash D_{\\mathfrak{M}}$, jadi $\\mathfrak{N} \\equiv_n \\mathfrak{M}$, dan hipotesis lema memberi $\\mathfrak{N} \\vDash_L E$. Sebaliknya, bila $\\mathfrak{N} \\vDash_L E$, maka $D_{\\mathfrak{N}}$ adalah salah satu disjung dalam $D$, dan karena $\\mathfrak{N} \\vDash D_{\\mathfrak{N}}$, juga $\\mathfrak{N} \\vDash D$. Jadi $\\mathrm{Mod}_L(E) = \\mathrm{Mod}(D)$.",
+      "connectionNote": "Papan yang cocok dengan salah satu halaman disetujui Neraca; papan yang disetujui Neraca pasti punya halamannya sendiri di buku itu."
+    },
+    {
+      "id": "lin-example-sizes",
+      "kind": "Contoh",
+      "label": "Contoh: Bahasa Tanpa Simbol dan Ukuran Semesta",
+      "formula": "\\mathfrak{M} \\equiv_n \\mathfrak{N} \\iff \\lvert \\mathfrak{M} \\rvert, \\lvert \\mathfrak{N} \\rvert \\text{ sama besar, atau keduanya punya sedikitnya } n \\text{ unsur}",
+      "summary": "Contoh tambahan di luar naskah. Dalam bahasa tanpa simbol apa pun selain identitas, kalimat berperingkat paling tinggi $n$ hanya bisa membedakan ukuran semesta $1, 2, \\dots, n-1$ dan “sedikitnya $n$”. Kalimat $E$ yang berbunyi “paling banyak dua unsur, atau sedikitnya lima unsur” peka sampai peringkat 5. Potret-potret modelnya menghasilkan $D$ = “tepat satu unsur, atau tepat dua unsur, atau sedikitnya lima unsur”. Sebaliknya, “banyak unsurnya genap” tidak peka sampai peringkat berapa pun, sehingga lema tidak berlaku untuknya.",
+      "connectionNote": "Halaman potret paling sederhana di buku Tok Ngah hanya mencatat banyaknya buah, dan “lima buah atau lebih” sudah satu halaman."
+    },
+    {
+      "id": "lin-theorem",
+      "kind": "Proposisi",
+      "label": "Teorema Lindström",
+      "formula": "\\langle L, \\vDash_L \\rangle \\text{ kompak dan Löwenheim–Skolem} \\;\\Longrightarrow\\; \\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle",
+      "summary": "Misalkan $\\langle L, \\vDash_L \\rangle$ punya sifat kekompakan dan sifat Löwenheim–Skolem ke bawah. Maka $\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle$, sehingga $\\langle L, \\vDash_L \\rangle$ setara dengan logika orde pertama. Buktinya memakai sifat-sifat logika normal dan teorema isomorfisme parsial dari topik sebelumnya, jadi kenormalan diandaikan diam-diam.",
+      "connectionNote": "Neraca boleh kompak dan boleh terbilang, tetapi bila keduanya benar, setiap capnya bisa ditulis sebagai aturan biasa."
+    },
+    {
+      "id": "lin-reduce",
+      "kind": "Penjelasan",
+      "label": "Strategi: Cukup Mencari Satu Bilangan n",
+      "formula": "\\forall E \\in L(\\mathcal{L}) \\; \\exists n \\; \\forall \\mathfrak{M}, \\mathfrak{N} \\; (I_n(\\langle\\rangle, \\langle\\rangle) \\Rightarrow \\mathfrak{M}, \\mathfrak{N} \\text{ sepakat pada } E)",
+      "summary": "Berkat lema, kita cukup menunjukkan bahwa untuk setiap $E \\in L(\\mathcal{L})$ dengan $\\mathcal{L}$ hingga ada $n$ sehingga dua struktur yang setara-$n$ selalu sepakat pada $E$. Karena bahasanya hingga dan relasional, setara-$n$ boleh diganti pernyataan aljabar $I_n(\\langle\\rangle, \\langle\\rangle)$. Sisa bukti mencari $n$ itu lewat kontradiksi.",
+      "connectionNote": "Syifa tak perlu membongkar isi Neraca. Ia cukup membuktikan bahwa Neraca pasti berhenti menyimak pada putaran tertentu."
+    },
+    {
+      "id": "lin-assume",
+      "kind": "Penjelasan",
+      "label": "Andaian Sebaliknya: Barisan Pasangan yang Makin Mirip",
+      "formula": "\\forall n \\; \\exists \\mathfrak{M}_n, \\mathfrak{N}_n \\; (\\mathfrak{M}_n \\approx_n \\mathfrak{N}_n, \\;\\; \\mathfrak{M}_n \\vDash_L E, \\;\\; \\mathfrak{N}_n \\nvDash_L E)",
+      "summary": "Andaikan untuk suatu $E$ tidak ada $n$ seperti itu. Maka untuk setiap $n$ ada pasangan $\\mathfrak{M}_n$ dan $\\mathfrak{N}_n$ yang tahan $n$ putaran, tetapi $E$ membedakan keduanya, misalnya $\\mathfrak{M}_n \\vDash_L E$ sedangkan $\\mathfrak{N}_n \\nvDash_L E$. Kata “misalnya” wajar: bila arahnya terbalik, peran kedua struktur cukup ditukar.",
+      "connectionNote": "Rizal sanggup menyodorkan pasangan papan ke-1, ke-2, ke-3, dan seterusnya: makin mirip, tetapi Neraca selalu memberi cap berbeda."
+    },
+    {
+      "id": "lin-tidy",
+      "kind": "Penjelasan",
+      "label": "Merapikan Barisan Pasangan",
+      "formula": "c^{\\mathfrak{M}_n} = c^{\\mathfrak{M}_m} \\text{ untuk setiap konstanta } c, \\qquad \\mathfrak{M}_n, \\mathfrak{M}_m \\text{ memenuhi kalimat atomik yang sama}",
+      "summary": "Berkat sifat isomorfisme, setiap $\\mathfrak{M}_n$ boleh diganti salinan isomorfiknya tanpa mengubah nilai $E$. Jadi kita boleh mengandaikan semua $\\mathfrak{M}_n$ menafsirkan konstanta bahasa dengan objek yang sama. Karena kalimat atomik dalam bahasa hingga hanya hingga banyak, kita juga boleh mengandaikan semua $\\mathfrak{M}_n$ memenuhi kalimat atomik yang sama, dengan mengambil subbarisan bila perlu.",
+      "connectionNote": "Sebelum dijejerkan, semua papan kiri Rizal disamakan tanda pojoknya: buah bernama selalu diletakkan di lubang yang sama."
+    },
+    {
+      "id": "lin-union",
+      "kind": "Definisi",
+      "label": "Gabungan dan Perluasan dengan Barisan",
+      "formula": "\\lvert \\mathfrak{M}^* \\rvert = \\lvert \\mathfrak{M} \\rvert \\cup \\lvert \\mathfrak{M} \\rvert^{<\\omega}, \\qquad \\mathcal{L} \\cup \\{P, Q\\}",
+      "summary": "Misalkan $\\mathfrak{M}$ adalah gabungan semua $\\mathfrak{M}_n$, yaitu struktur minimal yang tunggal yang memuat setiap $\\mathfrak{M}_n$ sebagai substruktur. Seperti di bukti topik sebelumnya, $\\mathfrak{M}^*$ adalah perluasan $\\mathfrak{M}$ dengan semesta $\\lvert \\mathfrak{M} \\rvert \\cup \\lvert \\mathfrak{M} \\rvert^{<\\omega}$ dalam bahasa yang ditambah predikat penyambungan $P$ dan $Q$. Dengan cara yang sama dibangun $\\mathfrak{N}$ dan $\\mathfrak{N}^*$.",
+      "connectionNote": "Semua papan kiri dirangkai menjadi satu papan panjang, ditambah laci berisi setiap deret tunjukan yang mungkin."
+    },
+    {
+      "id": "lin-big",
+      "kind": "Definisi",
+      "label": "Struktur Besar yang Memuat Semua Pasangan",
+      "formula": "\\lvert \\mathfrak{M}_n \\rvert = \\{a \\in \\lvert \\mathfrak{M} \\rvert \\mid R(a, n)\\}, \\;\\; \\lvert \\mathfrak{N}_n \\rvert = \\{a \\in \\lvert \\mathfrak{N} \\rvert \\mid S(a, n)\\}, \\;\\; J(n, \\mathbf{a}, \\mathbf{b}) \\iff I_n(\\mathbf{a}, \\mathbf{b})",
+      "summary": "Struktur besar, kita namai $\\mathfrak{K}$, punya semesta yang memuat semesta $\\mathfrak{M}^*$, semesta $\\mathfrak{N}^*$, dan bilangan asli $\\mathbb{N}$ beserta urutan $\\le$. Bahasanya ditambah predikat untuk semesta $\\lvert \\mathfrak{M} \\rvert$, $\\lvert \\mathfrak{N} \\rvert$, $\\lvert \\mathfrak{M} \\rvert^{<\\omega}$, $\\lvert \\mathfrak{N} \\rvert^{<\\omega}$, relasi $R$ dan $S$ yang menandai unsur mana milik $\\mathfrak{M}_n$ dan $\\mathfrak{N}_n$, serta relasi tiga tempat $J$ dengan $J(n, \\mathbf{a}, \\mathbf{b})$ tepat bila $I_n(\\mathbf{a}, \\mathbf{b})$. Naskah memakai huruf $\\mathfrak{M}$ lagi untuk struktur ini; kita memakai $\\mathfrak{K}$ agar tak tertukar.",
+      "connectionNote": "Papan congkak panjang: lubang kiri ke-n berisi papan kiri pasangan ke-n, lubang kanan ke-n berisi papan kanannya, dan buku catatan J mencatat deret mana yang masih tahan berapa putaran."
+    },
+    {
+      "id": "lin-sentence",
+      "kind": "Penjelasan",
+      "label": "Satu Kalimat yang Menggambarkan Papan Panjang",
+      "formula": "\\sigma: \\;\\; \\le \\text{ diskret, ada awal tanpa akhir}; \\;\\; \\forall n \\, (\\mathfrak{M}_n \\vDash_L E \\land \\mathfrak{N}_n \\nvDash_L E); \\;\\; \\forall n \\, (J(n, \\cdot, \\cdot) \\leftrightarrow I_n)",
+      "summary": "Ada kalimat, yang kita namai $\\sigma$ (naskah memakai huruf $D$ lagi), dalam bahasa $\\mathcal{L}$ yang ditambah $R$, $S$, $J$, dan seterusnya. Kalimat ini mengatakan bahwa $\\le$ adalah urutan linear diskret dengan unsur pertama tetapi tanpa unsur terakhir, bahwa $\\mathfrak{M}_n \\vDash_L E$ dan $\\mathfrak{N}_n \\nvDash_L E$, dan bahwa untuk setiap $n$ dalam urutan itu $J(n, \\mathbf{a}, \\mathbf{b})$ berlaku tepat bila $I_n(\\mathbf{a}, \\mathbf{b})$. Bagian tentang $E$ memakai sifat relativisasi, sebab $E$ harus dibaca di dalam substruktur $\\mathfrak{M}_n$ yang ditandai $R(x, n)$.",
+      "connectionNote": "Syifa menulis satu kalimat panjang di sampul buku catatannya: lubang-lubang berbaris tanpa ujung, di setiap lubang Neraca memberi cap berbeda, dan catatan J mengikuti aturan putaran."
+    },
+    {
+      "id": "lin-nonstandard",
+      "kind": "Penjelasan",
+      "label": "Kekompakan Memunculkan Unsur Tak Standar n*",
+      "formula": "\\{\\sigma\\} \\cup \\{\\underline{k} < c \\mid k \\in \\mathbb{N}\\} \\text{ terpenuhkan} \\;\\Longrightarrow\\; n^* = c \\text{ melampaui semua bilangan standar}",
+      "summary": "Dengan sifat kekompakan, ada model $\\mathfrak{K}^*$ dari $\\sigma$ yang urutannya memuat unsur tak standar $n^*$, yaitu unsur yang terletak sesudah semua unsur $0, 1, 2, \\dots$. Naskah tidak merinci caranya. Cara yang lazim: tambahkan konstanta baru $c$ dan kalimat “$c$ sesudah unsur ke-$k$” untuk setiap $k$. Setiap bagian hingga dipenuhi $\\mathfrak{K}$ dengan menafsirkan $c$ sebagai bilangan yang cukup besar, jadi seluruhnya terpenuhkan.",
+      "connectionNote": "Dalam mimpinya, Syifa melihat papan congkak yang memanjang ke laut, dan jauh di luar lubang bernomor mana pun masih ada sepasang lubang."
+    },
+    {
+      "id": "lin-pair-nstar",
+      "kind": "Penjelasan",
+      "label": "Pasangan di Lubang Tak Standar",
+      "formula": "\\mathfrak{M}_{n^*} \\vDash_L E, \\qquad \\mathfrak{N}_{n^*} \\nvDash_L E",
+      "summary": "Karena $\\sigma$ berlaku di $\\mathfrak{K}^*$ dan $\\sigma$ berbicara tentang setiap unsur urutan, $\\mathfrak{K}^*$ memuat substruktur $\\mathfrak{M}_{n^*}$ dan $\\mathfrak{N}_{n^*}$ yang ditandai $R(\\cdot, n^*)$ dan $S(\\cdot, n^*)$, dengan $\\mathfrak{M}_{n^*} \\vDash_L E$ dan $\\mathfrak{N}_{n^*} \\nvDash_L E$. Pasangan di lubang tak standar itu tetap dibedakan oleh $E$.",
+      "connectionNote": "Di lubang di luar semua hitungan pun, Neraca tetap memberi cap seimbang di kiri dan tak seimbang di kanan, sebab kalimat Syifa menuntutnya di setiap lubang."
+    },
+    {
+      "id": "lin-partial-iso",
+      "kind": "Penjelasan",
+      "label": "Turun Satu Putaran Tanpa Pernah Habis",
+      "formula": "\\langle \\mathbf{a}, \\mathbf{b} \\rangle \\in \\mathcal{I} \\iff J(n^* - k, \\mathbf{a}, \\mathbf{b}), \\quad k = \\text{panjang } \\mathbf{a} = \\text{panjang } \\mathbf{b}",
+      "summary": "Definisikan $\\mathcal{I}$ sebagai himpunan pasangan barisan $\\langle \\mathbf{a}, \\mathbf{b} \\rangle$ sepanjang $k$ dari $\\lvert \\mathfrak{M}_{n^*} \\rvert$ dan $\\lvert \\mathfrak{N}_{n^*} \\rvert$ dengan $J(n^* - k, \\mathbf{a}, \\mathbf{b})$. Karena $n^*$ tak standar, untuk setiap $k$ standar berlaku $n^* - k > 0$. Maka setiap pasangan di $\\mathcal{I}$ masih punya satu putaran lagi: setiap unsur baru di satu sisi punya padanan di sisi lain, dan pasangan barisan yang diperpanjang masuk $\\mathcal{I}$ lagi. Inilah sifat bolak-balik, jadi $\\mathfrak{M}_{n^*} \\simeq_p \\mathfrak{N}_{n^*}$.",
+      "connectionNote": "Dari lubang n*, mundur satu, dua, atau seratus putaran tetap menyisakan putaran berikutnya. Uji tunjuk-padan di sana tak pernah habis."
+    },
+    {
+      "id": "lin-contradiction",
+      "kind": "Penjelasan",
+      "label": "Kontradiksi dan Kesimpulan",
+      "formula": "\\mathfrak{M}_{n^*} \\simeq_p \\mathfrak{N}_{n^*} \\;\\Rightarrow\\; \\mathfrak{M}_{n^*} \\equiv_L \\mathfrak{N}_{n^*}, \\quad \\text{padahal } \\mathfrak{M}_{n^*} \\vDash_L E, \\; \\mathfrak{N}_{n^*} \\nvDash_L E",
+      "summary": "Menurut teorema topik sebelumnya, $\\mathfrak{M}_{n^*}$ dan $\\mathfrak{N}_{n^*}$ setara dalam $L$, sehingga keduanya harus sepakat pada $E$. Ini bertentangan dengan $\\mathfrak{M}_{n^*} \\vDash_L E$ dan $\\mathfrak{N}_{n^*} \\nvDash_L E$. Jadi andaian kita salah: untuk setiap $E$ ada $n$ yang dicari, lema menjadikan $E$ ekuivalen dengan kalimat orde pertama, dan $\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle$.",
+      "connectionNote": "Neraca tak bisa memberi cap berbeda pada dua papan yang tak terbedakan sampai putaran berapa pun. Maka Neraca pasti berhenti menyimak pada putaran tertentu."
+    },
+    {
+      "id": "lin-equivalent",
+      "kind": "Penjelasan",
+      "label": "Mengapa Kesimpulannya Setara",
+      "formula": "\\langle F, \\vDash \\rangle \\le \\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle",
+      "summary": "Teorema menyimpulkan $\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle$. Arah sebaliknya, $\\langle F, \\vDash \\rangle \\le \\langle L, \\vDash_L \\rangle$, berlaku untuk setiap logika normal, seperti dicatat di topik Logika Abstrak. Jadi logika itu setara dengan orde pertama: kedua logika menggambarkan kelas struktur yang persis sama.",
+      "connectionNote": "Neraca bisa meniru semua aturan tertulis, dan setiap aturan tertulis bisa meniru Neraca. Keduanya menyetujui papan yang sama."
+    },
+    {
+      "id": "lin-stronger",
+      "kind": "Penjelasan",
+      "label": "Logika yang Lebih Kuat Kehilangan Satu Sifat",
+      "formula": "L(Q_0): \\text{ tidak kompak}; \\quad L_{\\omega_1 \\omega}: \\text{ tidak kompak}; \\quad \\text{orde kedua: tidak kompak dan tidak Löwenheim–Skolem}",
+      "summary": "Pengayaan di luar naskah. Teorema Lindström berarti setiap logika normal yang sungguh lebih kuat dari orde pertama kehilangan salah satu dari dua sifat itu. Logika dengan kuantor “ada tak hingga banyak $x$” bisa menyatakan bahwa semesta hingga, sehingga tidak kompak. Logika dengan konjungsi terbilang juga tidak kompak, walau tetap Löwenheim–Skolem. Logika orde kedua kehilangan keduanya.",
+      "connectionNote": "Bila Rizal ingin Neraca sungguh lebih tajam, ia harus merelakan salah satu sifat yang ia banggakan."
+    },
+    {
+      "id": "lin-exercise",
+      "kind": "Latihan",
+      "label": "Latihan: Memeriksa Langkah-Langkah Bukti",
+      "formula": "n^* - k > 0 \\text{ untuk setiap } k \\in \\mathbb{N}",
+      "summary": "Tiga latihan tambahan, di luar naskah. Pertama, tunjukkan bahwa $\\mathcal{I}$ tidak kosong dan setiap anggotanya adalah isomorfisme parsial. Kedua, jelaskan mengapa lema gagal untuk kalimat “banyak unsurnya genap”. Ketiga, tunjukkan mengapa bukti tidak bisa berhenti pada bilangan standar: untuk $n$ standar, pasangan $\\mathfrak{M}_n$ dan $\\mathfrak{N}_n$ hanya tahan $n$ putaran.",
+      "connectionNote": "Syifa menulis ketiga soal ini di halaman belakang buku catatannya dan menitipkannya kepada Rizal, untuk dikerjakan di kapal pulang ke Tanjungpinang."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Teorema Lindström · Bukti",
+    "headline": "Lubang Congkak di Luar Semua Hitungan",
+    "subheadline": "Di selasar rumah panggung di Daik, Pulau Lingga, Rizal memamerkan Neraca, program penilai papan congkak yang katanya lebih tajam dari aturan tertulis mana pun, sekaligus kompak dan selalu puas dengan dunia terbilang. Syifa, sepupunya, membuktikan bahwa ketiga klaim itu tak mungkin benar bersamaan. Topik ini menuntaskan Teorema Lindström: logika yang kompak dan bersifat Löwenheim–Skolem ke bawah tidak lebih ekspresif daripada orde pertama. Kamu akan bisa membuktikan lemanya, bahwa kalimat yang hanya peka sampai n lapis kuantor setara dengan kalimat orde pertama, lalu mengikuti argumen kontradiksi yang menjejerkan semua pasangan struktur di satu papan panjang dan memakai kekompakan untuk menemukan lubang n* di luar semua hitungan.",
+    "heroImage": "/images/bukti-teorema-lindstrom/hero.webp",
+    "takeaways": [
+      {
+        "title": "Teorema yang dituntaskan",
+        "detail": "Bila $\\langle L, \\vDash_L \\rangle$ kompak dan bersifat Löwenheim–Skolem ke bawah (dan normal), maka $\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle$, sehingga logika itu setara dengan orde pertama."
+      },
+      {
+        "title": "Lema: peka sampai n berarti orde pertama",
+        "detail": "Bila $E$ tak bisa membedakan dua struktur yang setara-$n$, maka $E$ ekuivalen dengan $D = \\bigvee \\{D_{\\mathfrak{M}} \\mid \\mathfrak{M} \\vDash_L E\\}$, disjungsi hingga dari potret berperingkat $n$."
+      },
+      {
+        "title": "Potret berperingkat n",
+        "detail": "$D_{\\mathfrak{M}}$ adalah konjungsi semua kalimat berperingkat paling tinggi $n$ yang benar di $\\mathfrak{M}$. Ia hingga, dan $\\mathfrak{N} \\vDash D_{\\mathfrak{M}}$ tepat bila $\\mathfrak{N} \\equiv_n \\mathfrak{M}$."
+      },
+      {
+        "title": "Semua pasangan di satu struktur",
+        "detail": "Pasangan $\\mathfrak{M}_n, \\mathfrak{N}_n$ dijejerkan di satu struktur besar bersama $\\langle \\mathbb{N}, \\le \\rangle$, dengan relasi $R$, $S$, dan $J$ yang mencatat siapa milik pasangan ke-$n$ dan siapa tahan berapa putaran."
+      },
+      {
+        "title": "Kekompakan memberi unsur tak standar",
+        "detail": "Sebuah model kalimat penggambar itu punya unsur $n^*$ di luar semua bilangan standar. Pasangan di $n^*$ tetap dibedakan $E$, tetapi tahan $n^* - k$ putaran untuk setiap $k$ standar."
+      },
+      {
+        "title": "Kontradiksi lewat isomorfisme parsial",
+        "detail": "Pasangan di $n^*$ isomorfik parsial, jadi menurut teorema topik sebelumnya setara dalam $L$, padahal $E$ membedakannya. Maka $n$ yang dicari pasti ada."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Juri yang Mengaku Tak Punya Batas",
+      "body": "Setiap juri lomba punya lembar penilaian. Di lomba memasak, lembar itu berisi rasa, aroma, rupa, dan kebersihan. Seorang juri yang jujur bisa menuliskan alasannya: nasi ini kurang matang, sambal itu terlalu manis. Tetapi bayangkan juri yang berkata, “Aku menilai dengan rasa. Rasaku lebih halus dari lembar penilaian mana pun. Dua masakan yang sama persis di semua butir lembar itu, tetap bisa kubedakan.”\nKedengarannya mengesankan. Lalu juri itu menambahkan dua janji lagi. Pertama, bila setiap potongan hingga dari daftar permintaanmu bisa ia setujui, seluruh daftar juga bisa. Kedua, apa pun yang bisa ia setujui, bisa ia setujui pada contoh yang bendanya bisa diberi nomor satu per satu.\nTeorema Lindström berkata: juri seperti itu tak ada. Bila dua janji terakhir benar, maka rasanya ternyata bisa dituliskan sebagai lembar penilaian biasa, dan lembar itu hanya perlu memeriksa sampai kedalaman tertentu. Topik ini membuktikannya, langkah demi langkah."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: pasangan bernomor n ↔ pasangan di lubang tak standar n*",
+      "initialTex": "\\mathfrak{M}_n \\approx_n \\mathfrak{N}_n, \\quad \\mathfrak{M}_n \\vDash_L E, \\quad \\mathfrak{N}_n \\nvDash_L E \\qquad (\\text{tahan } n \\text{ putaran, tetapi dibedakan})",
+      "swappedTex": "\\mathfrak{M}_{n^*} \\simeq_p \\mathfrak{N}_{n^*} \\;\\Rightarrow\\; \\mathfrak{M}_{n^*} \\equiv_L \\mathfrak{N}_{n^*} \\qquad (\\text{tetapi } E \\text{ membedakannya: kontradiksi})"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Senja di Daik",
+        "title": "Papan Congkak di Selasar Rumah Panggung",
+        "analogy": "Dari selasar rumah panggung Tok Ngah di Daik, Gunung Daik yang bercabang tiga kelihatan jelas setiap senja, puncak-puncaknya berdiri seperti tiga jari yang menunjuk awan. Di bawah, Sungai Daik mengalir pelan melewati bangsal sagu tempat Nek Som dan tetangga-tetangganya menjemur tepung. Syifa, siswi kelas sebelas di sebuah SMA di Daik, duduk bersila di depan papan congkak yang dipahat Tok Ngah dari kayu nangka: tujuh lubang kecil di setiap baris dan satu lubang induk di setiap ujung. Buah congkaknya kulit kerang kecil, licin karena dipegang tiga generasi. Sore itu Rizal, sepupunya yang kuliah informatika di Tanjungpinang, datang membawa laptop dan senyum orang yang baru membuat sesuatu yang hebat.",
+        "explanation": "Ini topik terakhir bab Teorema Lindström. Tiga topik sebelumnya sudah menyiapkan semua bahannya.\nTopik pengantar menyebut sasarannya: logika orde pertama adalah logika terkuat yang masih kompak dan masih memberi model terbilang bagi setiap himpunan kalimat yang terpenuhkan. Topik Logika Abstrak memberi cara memandang logika apa pun sebagai pasangan $\\langle L, \\vDash_L \\rangle$, lengkap dengan syarat kenormalan dan cara membandingkan daya ungkap. Topik Sifat Kekompakan dan Löwenheim–Skolem memperluas kedua sifat itu ke logika abstrak dan membuktikan satu teorema penting: dalam logika normal yang bersifat Löwenheim–Skolem, dua struktur yang isomorfik parsial membenarkan kalimat yang sama.\nSekarang semuanya dirangkai. Buktinya punya dua bagian: sebuah lema yang mengubah kepekaan terbatas menjadi kalimat orde pertama, dan sebuah argumen kontradiksi yang memakai kekompakan untuk memunculkan bilangan tak standar.",
+        "formula": "\\langle L, \\vDash_L \\rangle \\text{ kompak dan Löwenheim–Skolem} \\;\\Longrightarrow\\; \\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle",
+        "formulaCaption": "Pernyataan yang dibuktikan di topik ini.",
+        "image": "/images/bukti-teorema-lindstrom/hero.webp",
+        "imageCaption": "Senja di Daik: tiga puncak Gunung Daik di balik rumah panggung Melayu, papan congkak di selasar, dan di langit, barisan lubang congkak yang memanjang melampaui cakrawala."
+      },
+      {
+        "id": "sec-claim",
+        "badge": "Gagasan · Tiga Klaim Rizal",
+        "title": "Neraca yang Katanya Lebih Tajam",
+        "analogy": "Rizal membuka laptopnya. “Namanya Neraca,” katanya. “Untuk Balai Cerap di bukit, supaya anak-anak bisa mengunggah susunan papan congkak dan melihat dunia kecil di dalamnya.” Setiap susunan diberi cap: seimbang atau tak seimbang. “Neraca lebih tajam dari aturan tertulis mana pun, Tok. Dan ia punya dua sifat baik. Kalau setiap potongan hingga dari daftar syaratmu bisa dipenuhi, seluruh daftar bisa. Dan apa pun yang bisa dipenuhi, bisa dipenuhi papan yang buahnya bisa diberi nomor satu per satu.” Tok Ngah mengangkat alis. “Tiga janji sekaligus,” katanya. “Biasanya satu di antaranya bohong.”",
+        "explanation": "Dalam bahasa bab ini, Neraca adalah sebuah logika abstrak $\\langle L, \\vDash_L \\rangle$. Kita tidak tahu kalimat-kalimatnya dibangun dari apa. Yang kita tahu hanya: untuk setiap struktur dan setiap kalimat $E$, logika itu menetapkan apakah $\\mathfrak{M} \\vDash_L E$.\nKlaim pertama Rizal berarti Neraca lebih ekspresif daripada orde pertama: ada kalimat $E$ yang tidak punya padanan kalimat orde pertama. Klaim kedua adalah sifat kekompakan. Klaim ketiga adalah sifat Löwenheim–Skolem ke bawah: setiap himpunan kalimat yang terpenuhkan punya model terbilang.\nTeorema Lindström berkata ketiga klaim itu tak bisa benar bersamaan, asalkan logikanya normal. Seperti di topik-topik sebelumnya, kita bekerja dengan bahasa relasional: hanya predikat dan konstanta, tanpa simbol fungsi.",
+        "formula": "\\text{lebih ekspresif} \\;+\\; \\text{kompak} \\;+\\; \\text{Löwenheim–Skolem} \\;\\Longrightarrow\\; \\text{mustahil (untuk logika normal)}",
+        "formulaCaption": "Paling banyak dua dari tiga klaim Rizal bisa benar."
+      },
+      {
+        "id": "sec-recall-abstract",
+        "badge": "Pengingat · Logika Abstrak",
+        "title": "Logika yang Hanya Dilihat dari Capnya",
+        "analogy": "Tok Ngah tak meminta Rizal membuka kode Neraca. “Aku tak perlu tahu isi perutnya,” katanya. “Cukup tunjukkan papan mana yang ia cap seimbang.” Bagi Tok Ngah, dua penilai yang mencap papan yang persis sama adalah penilai yang sama tajamnya, tak peduli yang satu berupa program dan yang lain berupa pantun di kepala orang tua.",
+        "explanation": "Ingat definisi dari topik Logika Abstrak. Sebuah logika abstrak adalah pasangan $\\langle L, \\vDash_L \\rangle$: $L$ memberi setiap bahasa $\\mathcal{L}$ himpunan kalimat $L(\\mathcal{L})$, dan $\\vDash_L$ menghubungkan struktur untuk $\\mathcal{L}$ dengan kalimat-kalimat itu. Kalimatnya boleh memuat konjungsi tak berujung atau kuantor baru seperti “ada tak hingga banyak $x$”. Karena itu bab ini memakai huruf $E$, $E'$ untuk kalimat logika abstrak dan menyimpan $D$ untuk kalimat orde pertama.\nKelas model $\\mathrm{Mod}_L(E)$ berisi semua struktur yang membenarkan $E$. Logika $\\langle L_2, \\vDash_{L_2} \\rangle$ setidaknya seekspresif $\\langle L_1, \\vDash_{L_1} \\rangle$ bila setiap kalimat $E$ di $L_1$ punya kalimat $E'$ di $L_2$ dengan kelas model yang sama. Jadi “tak lebih tajam dari aturan tertulis” berarti: setiap $\\mathrm{Mod}_L(E)$ sama dengan $\\mathrm{Mod}(D)$ untuk suatu kalimat orde pertama $D$.\nSatu sifat kenormalan akan sering dipakai: sifat isomorfisme. Bila $\\mathfrak{M} \\vDash_L E$ dan $\\mathfrak{M} \\simeq \\mathfrak{N}$, maka $\\mathfrak{N} \\vDash_L E$. Logika yang wajar tidak peduli pada nama-nama unsur.",
+        "formula": "\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle \\iff \\forall E \\; \\exists D \\text{ orde pertama} \\; (\\mathrm{Mod}_L(E) = \\mathrm{Mod}(D))",
+        "formulaCaption": "Yang hendak dibuktikan, dirumuskan lewat kelas model."
+      },
+      {
+        "id": "sec-recall-rank",
+        "badge": "Pengingat · Peringkat Kuantor",
+        "title": "Berapa Lapis “Semua” dan “Ada”",
+        "analogy": "Tok Ngah pernah menulis aturan-aturan congkak dalam pantun. “Setiap buah di kampung kiri, ada temannya di kampung kanan” punya dua lapis: setiap, lalu ada. “Ada lubang yang semua buahnya punya kembaran” juga dua lapis. Semakin dalam lapisnya, semakin halus perbedaan yang bisa ditangkap aturan itu. Tetapi setiap pantun selesai pada suatu baris, jadi setiap aturan tertulis punya kedalaman terbatas.",
+        "explanation": "Peringkat kuantor sebuah formula $D$, ditulis $\\operatorname{qr}(D)$, adalah banyaknya kuantor yang bertumpuk paling dalam di $D$. Formula atomik berperingkat 0. Penghubung tidak menambah peringkat: $\\operatorname{qr}(\\lnot D) = \\operatorname{qr}(D)$ dan $\\operatorname{qr}(D \\land D') = \\max(\\operatorname{qr}(D), \\operatorname{qr}(D'))$. Kuantor menambah satu: $\\operatorname{qr}(\\forall x\\, D) = \\operatorname{qr}(D) + 1$.\nDua struktur setara-$n$, ditulis $\\mathfrak{M} \\equiv_n \\mathfrak{N}$, bila keduanya sepakat pada semua kalimat orde pertama berperingkat paling tinggi $n$.\nFakta kunci dari topik Isomorfisme Parsial: untuk bahasa relasional yang hingga, untuk setiap $n$ hanya ada hingga banyak kalimat berperingkat paling tinggi $n$, bila kalimat yang ekuivalen secara logis dianggap sama. Kalimatnya sendiri tak terhingga banyaknya, sebab $D$, $D \\land D$, $D \\land D \\land D$, dan seterusnya semuanya berbeda, tetapi semua itu ekuivalen.",
+        "formula": "\\operatorname{qr}(\\forall x \\, \\exists y \\, R(x, y)) = 2, \\qquad \\mathfrak{M} \\equiv_n \\mathfrak{N} \\iff \\forall D \\, (\\operatorname{qr}(D) \\le n \\Rightarrow (\\mathfrak{M} \\vDash D \\Leftrightarrow \\mathfrak{N} \\vDash D))",
+        "formulaCaption": "Peringkat menghitung kedalaman tumpukan kuantor, bukan banyaknya kuantor."
+      },
+      {
+        "id": "sec-recall-game",
+        "badge": "Pengingat · Tahan n Putaran",
+        "title": "Uji Tunjuk-Padan Tok Ngah",
+        "analogy": "Tok Ngah punya permainan untuk membandingkan dua papan. Ia menjadi Penantang: ia menunjuk satu buah di papan mana saja. Syifa menjadi Pembalas: ia harus menunjuk satu buah di papan yang lain, sehingga semua hubungan di antara buah-buah yang sudah ditunjuk sama persis di kedua papan, misalnya sama lubangnya, sama barisnya, bersebelahan atau tidak. Bila Syifa selalu bisa membalas selama n putaran, kedua papan itu tahan n putaran.",
+        "explanation": "Uji ini adalah relasi balasan $I_n$ dari topik Isomorfisme Parsial. Untuk barisan $\\mathbf{a}$ dari $\\lvert \\mathfrak{M} \\rvert$ dan $\\mathbf{b}$ dari $\\lvert \\mathfrak{N} \\rvert$ yang sama panjang:\n$I_0(\\mathbf{a}, \\mathbf{b})$ berlaku bila $\\mathbf{a}$ dan $\\mathbf{b}$ memenuhi formula atomik yang sama di $\\mathfrak{M}$ dan $\\mathfrak{N}$.\n$I_{n+1}(\\mathbf{a}, \\mathbf{b})$ berlaku bila untuk setiap $a \\in \\lvert \\mathfrak{M} \\rvert$ ada $b \\in \\lvert \\mathfrak{N} \\rvert$ dengan $I_n(\\mathbf{a}a, \\mathbf{b}b)$, dan sebaliknya untuk setiap $b$ ada $a$.\nKita menulis $\\mathfrak{M} \\approx_n \\mathfrak{N}$ bila $I_n(\\langle\\rangle, \\langle\\rangle)$, dengan $\\langle\\rangle$ barisan kosong. Teorema dari topik itu: untuk bahasa relasional yang hingga, $\\mathfrak{M} \\approx_n \\mathfrak{N}$ tepat bila $\\mathfrak{M} \\equiv_n \\mathfrak{N}$. Jadi pertanyaan tentang kalimat (setara-$n$) bisa ditukar dengan pertanyaan aljabar (tahan $n$ putaran). Bukti Lindström memakai pertukaran ini, karena pertanyaan aljabar bisa dibicarakan oleh logika abstrak apa pun, sedangkan kalimat orde pertama tidak.",
+        "formula": "I_{n+1}(\\mathbf{a}, \\mathbf{b}) \\iff \\forall a \\, \\exists b \\; I_n(\\mathbf{a}a, \\mathbf{b}b) \\text{ dan } \\forall b \\, \\exists a \\; I_n(\\mathbf{a}a, \\mathbf{b}b)",
+        "formulaCaption": "Setiap putaran, setiap tunjukan di satu sisi harus punya balasan di sisi lain."
+      },
+      {
+        "id": "sec-recall-pisom",
+        "badge": "Pengingat · Teorema Topik Sebelumnya",
+        "title": "Bila Padanan Tak Pernah Habis",
+        "analogy": "Kadang dua papan bisa dipadankan tanpa batas: berapa putaran pun Tok Ngah menunjuk, Syifa selalu punya balasan, dan semua balasannya bisa terus diperpanjang. Papan seperti itu, kata Tok Ngah, tak mungkin dibedakan penilai yang jujur, sebab setiap perbedaan harus kelihatan pada suatu putaran.",
+        "explanation": "Dua struktur isomorfik parsial, ditulis $\\mathfrak{M} \\simeq_p \\mathfrak{N}$, bila ada himpunan tak kosong $\\mathcal{I}$ berisi isomorfisme parsial dengan sifat bolak-balik: setiap anggota $\\mathcal{I}$ bisa diperluas agar memuat unsur mana pun dari $\\mathfrak{M}$ di daerah asalnya (maju) dan unsur mana pun dari $\\mathfrak{N}$ di daerah hasilnya (balik).\nUntuk orde pertama, isomorfik parsial mengakibatkan setara elementer, dan buktinya memakai induksi pada formula. Untuk logika abstrak, induksi semacam itu tak tersedia, karena kita tak tahu kalimat $E$ dibangun dari apa. Topik sebelumnya tetap membuktikannya, dengan jalan lain: bila $\\langle L, \\vDash_L \\rangle$ normal dan bersifat Löwenheim–Skolem, maka $\\mathfrak{M} \\simeq_p \\mathfrak{N}$ mengakibatkan $\\mathfrak{M} \\equiv_L \\mathfrak{N}$. Pembeda apa pun bisa ditekan ke dalam model terbilang, dan dua struktur terbilang yang isomorfik parsial ternyata isomorfik.\nTeorema itulah yang nanti menutup bukti Lindström.",
+        "formula": "\\mathfrak{M} \\simeq_p \\mathfrak{N} \\;\\Longrightarrow\\; \\mathfrak{M} \\equiv_L \\mathfrak{N} \\qquad (\\langle L, \\vDash_L \\rangle \\text{ normal dan Löwenheim–Skolem})",
+        "formulaCaption": "Senjata terakhir yang sudah disiapkan topik sebelumnya."
+      },
+      {
+        "id": "sec-lemma",
+        "badge": "Lema · Peka Sampai n",
+        "title": "Penilai yang Berhenti Menyimak di Putaran n",
+        "analogy": "“Andaikan,” kata Syifa, “Neraca punya batas. Andaikan setiap dua papan yang tahan tujuh putaran selalu ia cap sama. Maka Neraca hanya peduli pada apa yang kelihatan dalam tujuh putaran.” Tok Ngah tersenyum dan mengambil buku catatan bersampul batik dari lemari. Di dalamnya, setiap halaman berisi potret sebuah papan: semua yang bisa diketahui tentang papan itu lewat pemeriksaan sampai kedalaman tertentu.",
+        "explanation": "Lema pertama di naskah berbunyi sebagai berikut.\nMisalkan $E \\in L(\\mathcal{L})$, dengan $\\mathcal{L}$ hingga, dan ada $n \\in \\mathbb{N}$ sehingga untuk setiap dua struktur $\\mathfrak{M}$ dan $\\mathfrak{N}$: bila $\\mathfrak{M} \\equiv_n \\mathfrak{N}$ dan $\\mathfrak{M} \\vDash_L E$, maka juga $\\mathfrak{N} \\vDash_L E$. Maka $E$ ekuivalen dengan sebuah kalimat orde pertama, yaitu ada kalimat orde pertama $D$ dengan $\\mathrm{Mod}_L(E) = \\mathrm{Mod}(D)$.\nHipotesisnya bisa dibaca begini: $E$ tak bisa membedakan dua struktur yang setara-$n$. Karena $\\equiv_n$ simetris, hipotesis itu sama dengan berkata bahwa dua struktur yang setara-$n$ selalu sepakat pada $E$, entah keduanya membenarkannya atau keduanya tidak. Kesimpulannya: kalimat yang hanya peka sampai kedalaman $n$ tidak lebih dari sebuah kalimat orde pertama.",
+        "formula": "\\bigl(\\forall \\mathfrak{M}, \\mathfrak{N} \\; (\\mathfrak{M} \\equiv_n \\mathfrak{N}, \\; \\mathfrak{M} \\vDash_L E \\Rightarrow \\mathfrak{N} \\vDash_L E)\\bigr) \\;\\Longrightarrow\\; \\exists D \\; (\\mathrm{Mod}_L(E) = \\mathrm{Mod}(D))",
+        "formulaCaption": "Kepekaan terbatas mengubah kalimat abstrak menjadi kalimat orde pertama.",
+        "image": "/images/bukti-teorema-lindstrom/section-potret.webp",
+        "imageCaption": "Buku catatan bersampul batik Tok Ngah terbuka di atas tikar pandan: setiap halaman memuat potret satu papan congkak, digambar dengan tinta nila."
+      },
+      {
+        "id": "sec-portrait",
+        "badge": "Penjelasan · Potret Berperingkat n",
+        "title": "Satu Halaman untuk Setiap Papan",
+        "analogy": "Di halaman pertama buku Tok Ngah tertulis potret papan yang sedang dimainkan Syifa. Bukan gambar letak setiap buah, melainkan daftar pernyataan: ada lubang yang berisi tepat tiga buah; setiap buah di baris kiri punya buah sebaris di lubang lain; tidak ada lubang yang kosong di baris kanan. Semua pernyataan itu hanya sampai kedalaman tertentu. Dan karena pernyataan sedangkal itu tidak banyak, halaman itu selesai.",
+        "explanation": "Untuk setiap struktur $\\mathfrak{M}$, naskah mendefinisikan $D_{\\mathfrak{M}}$ sebagai konjungsi semua kalimat orde pertama $D$ yang benar di $\\mathfrak{M}$ dengan $\\operatorname{qr}(D) \\le n$. Konjungsi ini hingga, sebab sampai ekuivalensi logis hanya ada hingga banyak kalimat semacam itu. Dari setiap kelompok kalimat yang saling ekuivalen kita cukup mengambil satu wakil.\nKita menyebut $D_{\\mathfrak{M}}$ potret berperingkat $n$ dari $\\mathfrak{M}$. Sebutan ini milik kita, bukan istilah naskah, tetapi menggambarkan perannya. Perhatikan bahwa $\\operatorname{qr}(D_{\\mathfrak{M}}) \\le n$ juga, sebab konjungsi tidak menambah peringkat.\nSifat terpenting potret: $\\mathfrak{N} \\vDash D_{\\mathfrak{M}}$ jika dan hanya jika $\\mathfrak{N} \\equiv_n \\mathfrak{M}$. Arah dari kanan ke kiri jelas: bila $\\mathfrak{N}$ setara-$n$ dengan $\\mathfrak{M}$, setiap kalimat berperingkat paling tinggi $n$ yang benar di $\\mathfrak{M}$ benar di $\\mathfrak{N}$, termasuk $D_{\\mathfrak{M}}$. Arah sebaliknya dibahas di bagian berikut.",
+        "formula": "D_{\\mathfrak{M}} = \\bigwedge \\{D \\mid \\mathfrak{M} \\vDash D, \\; \\operatorname{qr}(D) \\le n\\} \\qquad (\\text{hingga, sampai ekuivalensi})",
+        "formulaCaption": "Potret berperingkat n: semua yang bisa dikatakan tentang 𝔐 dengan paling banyak n lapis kuantor."
+      },
+      {
+        "id": "sec-negation",
+        "badge": "Penjelasan · Yang Tidak Ada Juga Dicatat",
+        "title": "Potret yang Mengunci dari Dua Arah",
+        "analogy": "Syifa bertanya, “Kalau papan lain cocok dengan semua baris di halaman ini, apa ia pasti sama dengan papanku sampai kedalaman itu? Bagaimana kalau ia punya sesuatu yang tidak ditulis di halaman?” Tok Ngah menunjuk satu baris: tidak ada lubang yang kosong di baris kanan. “Halaman ini juga mencatat apa yang tidak ada. Setiap hal yang salah di papanmu, kebalikannya benar, dan kebalikannya itu tertulis.”",
+        "explanation": "Misalkan $\\mathfrak{N} \\vDash D_{\\mathfrak{M}}$. Kita ingin $\\mathfrak{N} \\equiv_n \\mathfrak{M}$, yaitu kedua struktur sepakat pada setiap kalimat $D$ dengan $\\operatorname{qr}(D) \\le n$.\nBila $\\mathfrak{M} \\vDash D$, maka $D$ (atau wakilnya yang ekuivalen) adalah salah satu konjung dalam $D_{\\mathfrak{M}}$, jadi $\\mathfrak{N} \\vDash D$.\nBila $\\mathfrak{M} \\nvDash D$, maka $\\mathfrak{M} \\vDash \\lnot D$. Negasi tidak menambah peringkat, jadi $\\operatorname{qr}(\\lnot D) \\le n$ dan $\\lnot D$ juga konjung dalam $D_{\\mathfrak{M}}$. Maka $\\mathfrak{N} \\vDash \\lnot D$, yaitu $\\mathfrak{N} \\nvDash D$.\nDalam kedua kasus $\\mathfrak{M}$ dan $\\mathfrak{N}$ sepakat pada $D$. Naskah menuliskan sifat ini dalam satu anak kalimat; uraian di atas adalah penjelasan langkah yang dilompati.",
+        "formula": "\\mathfrak{N} \\vDash D_{\\mathfrak{M}}, \\;\\; \\mathfrak{M} \\nvDash D \\;\\Rightarrow\\; \\mathfrak{M} \\vDash \\lnot D \\;\\Rightarrow\\; \\mathfrak{N} \\nvDash D \\qquad (\\operatorname{qr}(\\lnot D) = \\operatorname{qr}(D) \\le n)",
+        "formulaCaption": "Karena negasi tak menambah peringkat, potret mencatat yang salah sama teliti dengan yang benar."
+      },
+      {
+        "id": "sec-disjunction",
+        "badge": "Penjelasan · Buku yang Selesai",
+        "title": "Ribuan Papan, Hanya Beberapa Halaman",
+        "analogy": "“Tapi Neraca menyetujui ribuan papan,” kata Rizal. “Bahkan tak terhingga, kalau papannya boleh sebesar apa saja.” Tok Ngah membalik halaman-halaman bukunya. “Banyak papan, sedikit potret. Dua papan yang tak terbedakan dalam tujuh putaran memakai halaman yang sama. Bukuku tak pernah habis kertas.”",
+        "explanation": "Sekarang naskah menyusun $D = \\bigvee \\{D_{\\mathfrak{M}} \\mid \\mathfrak{M} \\vDash_L E\\}$, disjungsi potret-potret dari semua model $E$.\nModel $E$ bisa tak hingga banyaknya, bahkan membentuk kelas sejati. Tetapi setiap potret adalah konjungsi dari sebagian kalimat dalam satu himpunan hingga $\\Phi_n$ yang berisi wakil-wakil semua kalimat berperingkat paling tinggi $n$. Himpunan hingga hanya punya hingga banyak himpunan bagian. Jadi, sampai ekuivalensi logis, hanya ada hingga banyak potret berbeda, dan disjungsi $D$ cukup memuat satu wakil dari masing-masing. Dengan begitu $D$ adalah kalimat orde pertama yang sah, sepanjang apa pun ia.\nLangkah hitungan ini adalah penjelasan tambahan untuk frasa naskah “disjungsi ini juga hingga (sampai ekuivalensi logis)”.",
+        "formula": "D = \\bigvee \\{D_{\\mathfrak{M}} \\mid \\mathfrak{M} \\vDash_L E\\}, \\qquad \\#\\{D_{\\mathfrak{M}}\\} \\le 2^{\\lvert \\Phi_n \\rvert}",
+        "formulaCaption": "Banyaknya potret berbeda dibatasi banyaknya himpunan bagian dari himpunan wakil Φₙ."
+      },
+      {
+        "id": "sec-lemma-proof",
+        "badge": "Bukti · Lema Lindström",
+        "title": "Dua Arah Kesamaan Kelas Model",
+        "analogy": "Syifa menuliskan dua janji di pinggir halaman. Setiap papan yang cocok dengan salah satu potret di buku ini akan dicap seimbang oleh Neraca. Setiap papan yang dicap seimbang oleh Neraca punya potretnya sendiri di buku ini. “Kalau dua janji itu benar,” katanya, “buku Tok Ngah dan Neraca menyetujui papan yang persis sama.”",
+        "explanation": "Tinggal memeriksa $\\mathrm{Mod}_L(E) = \\mathrm{Mod}(D)$.\nMisalkan $\\mathfrak{N} \\vDash D$. Maka $\\mathfrak{N}$ membenarkan salah satu disjungnya: ada $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash_L E$ dan $\\mathfrak{N} \\vDash D_{\\mathfrak{M}}$. Menurut sifat potret, $\\mathfrak{N} \\equiv_n \\mathfrak{M}$. Menurut hipotesis lema, karena $\\mathfrak{M} \\vDash_L E$, juga $\\mathfrak{N} \\vDash_L E$.\nSebaliknya, misalkan $\\mathfrak{N} \\vDash_L E$. Maka $D_{\\mathfrak{N}}$ sendiri adalah salah satu disjung dalam $D$. Karena $\\mathfrak{N} \\vDash D_{\\mathfrak{N}}$, juga $\\mathfrak{N} \\vDash D$.\nJadi kedua kelas sama, dan lema terbukti. Naskah menulis $\\mathfrak{N} \\vDash_L D$ untuk kalimat orde pertama $D$; tidak masalah, karena setiap logika normal memuat semua kalimat orde pertama dengan arti yang sama.",
+        "formula": "\\mathfrak{N} \\vDash D \\iff \\exists \\mathfrak{M} \\vDash_L E \\; (\\mathfrak{N} \\equiv_n \\mathfrak{M}) \\iff \\mathfrak{N} \\vDash_L E",
+        "formulaCaption": "Arah kiri ke kanan memakai hipotesis lema; arah kanan ke kiri memakai potret 𝔑 sendiri."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh · Hanya Menghitung Buah",
+        "title": "Lima Buah atau Lebih Sudah Satu Halaman",
+        "analogy": "Untuk adik-adik di Balai Cerap, Tok Ngah membuat permainan yang paling sederhana: papan tanpa lubang dan tanpa baris, hanya segenggam buah kerang. Satu-satunya yang bisa diperiksa adalah apakah dua buah yang ditunjuk sama atau berbeda. “Dalam lima putaran,” katanya, “aku hanya bisa tahu apakah buahnya satu, dua, tiga, empat, atau sedikitnya lima. Enam buah dan seratus buah tampak sama.”",
+        "explanation": "Contoh tambahan di luar naskah. Ambil bahasa tanpa simbol apa pun kecuali identitas. Struktur hanyalah himpunan tak kosong. Kalimat “sedikitnya $k$ unsur” ditulis dengan $k$ kuantor ada yang bertumpuk, jadi berperingkat $k$. Dengan peringkat paling tinggi $n$, kita bisa mengatakan “tepat $k$ unsur” untuk $k < n$ dan “sedikitnya $n$ unsur”, tetapi tidak bisa membedakan $n$ unsur dari $n + 1$ unsur. Jadi $\\mathfrak{M} \\equiv_n \\mathfrak{N}$ tepat bila keduanya sama besar atau keduanya punya sedikitnya $n$ unsur.\nMisalkan sebuah kalimat $E$ dari logika apa pun berbunyi “paling banyak dua unsur, atau sedikitnya lima unsur”. Kalimat ini peka sampai peringkat 5. Potret berperingkat 5 dari model-modelnya hanya tiga macam: “tepat satu unsur”, “tepat dua unsur”, dan “sedikitnya lima unsur”. Disjungsinya adalah kalimat orde pertama yang persis setara dengan $E$.\nSebaliknya, kalimat “banyak unsurnya hingga dan genap” tidak peka sampai peringkat berapa pun: untuk setiap $n$, himpunan berunsur $2n$ dan $2n + 1$ setara-$n$ tetapi berbeda paritas. Lema tak berlaku, dan memang kalimat itu tak punya padanan orde pertama.",
+        "formula": "E: \\; \\lvert \\mathfrak{M} \\rvert \\le 2 \\text{ atau } \\lvert \\mathfrak{M} \\rvert \\ge 5 \\qquad \\leadsto \\qquad D = \\exists_{=1} \\lor \\exists_{=2} \\lor \\exists_{\\ge 5}",
+        "formulaCaption": "Contoh tambahan: kalimat yang peka sampai peringkat 5 dan padanan orde pertamanya."
+      },
+      {
+        "id": "sec-strategy",
+        "badge": "Strategi · Bukti Teorema",
+        "title": "Cukup Membuktikan Bahwa Neraca Punya Batas",
+        "analogy": "“Jadi aku tak perlu membongkar Neraca,” kata Syifa. “Cukup kubuktikan satu hal: untuk setiap cap yang ia berikan, ada putaran tertentu yang sesudahnya ia tak peduli lagi. Sisanya dikerjakan buku Tok Ngah.” Rizal menggeleng. “Neraca tak punya batas. Untuk setiap putaran, aku bisa menunjukkan dua papan yang tahan sekian putaran tetapi ia cap berbeda.”",
+        "explanation": "Sekarang Teorema Lindström. Misalkan $\\langle L, \\vDash_L \\rangle$ punya sifat kekompakan dan sifat Löwenheim–Skolem ke bawah. Kita ingin $\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle$.\nBerkat lema, cukup ditunjukkan: untuk setiap $E \\in L(\\mathcal{L})$ dengan $\\mathcal{L}$ hingga, ada $n \\in \\mathbb{N}$ sehingga setiap dua struktur yang setara-$n$ sepakat pada $E$. Maka $E$ ekuivalen dengan kalimat orde pertama, dan karena ini berlaku untuk setiap $E$, kesimpulan teorema mengikuti. Pembatasan pada bahasa hingga tidak merugikan: menurut sifat ekspansi, setiap kalimat logika normal hanya bergantung pada bagian hingga dari bahasanya.\nKarena bahasanya hingga dan relasional, $\\mathfrak{M} \\equiv_n \\mathfrak{N}$ boleh diganti pernyataan aljabar yang setara, $I_n(\\langle\\rangle, \\langle\\rangle)$, yaitu $\\mathfrak{M} \\approx_n \\mathfrak{N}$. Pertukaran ini penting: sebentar lagi kita akan menulis kalimat yang berbicara tentang $I_n$, dan $I_n$ didefinisikan tanpa menyebut kalimat orde pertama sama sekali.",
+        "formula": "\\text{cukup: } \\forall E \\; \\exists n \\; \\forall \\mathfrak{M}, \\mathfrak{N} \\; (\\mathfrak{M} \\approx_n \\mathfrak{N} \\Rightarrow (\\mathfrak{M} \\vDash_L E \\Leftrightarrow \\mathfrak{N} \\vDash_L E))",
+        "formulaCaption": "Satu bilangan n untuk setiap kalimat E sudah cukup, berkat lema."
+      },
+      {
+        "id": "sec-assume",
+        "badge": "Bukti · Andaian Sebaliknya",
+        "title": "Pasangan Pertama, Kedua, Ketiga, dan Seterusnya",
+        "analogy": "Rizal mengetik cepat. Programnya menyusun pasangan papan: pasangan pertama tahan satu putaran, pasangan kedua tahan dua putaran, pasangan ketiga tiga putaran. Makin jauh nomornya, makin mirip kedua papannya, tetapi Neraca selalu mencap papan kiri seimbang dan papan kanan tak seimbang. “Lihat,” katanya bangga, “ini tak pernah berhenti.” Syifa mengangguk pelan. “Justru itu yang kubutuhkan.”",
+        "explanation": "Ambil $E$ dan andaikan, untuk menuju kontradiksi, bahwa tidak ada $n$ seperti itu. Artinya, untuk setiap $n$ ada struktur $\\mathfrak{M}_n$ dan $\\mathfrak{N}_n$ dengan $I_n(\\langle\\rangle, \\langle\\rangle)$, tetapi $E$ membedakan keduanya. Misalnya $\\mathfrak{M}_n \\vDash_L E$ sedangkan $\\mathfrak{N}_n \\nvDash_L E$.\nKata “misalnya” di naskah wajar: bila untuk suatu $n$ arahnya terbalik, kita cukup menukar nama kedua struktur, sebab $I_n(\\langle\\rangle, \\langle\\rangle)$ bersifat simetris.\nBarisan pasangan ini adalah barisan biasa yang diberi nomor $0, 1, 2, \\dots$. Untuk setiap nomor standar, pasangan itu hanya dijamin tahan sebanyak nomornya. Tak satu pun pasangan dalam barisan ini sudah memberi kontradiksi. Kontradiksi baru muncul bila kita bisa melihat pasangan yang nomornya melampaui semua bilangan standar.",
+        "formula": "\\forall n \\in \\mathbb{N} \\quad (\\mathfrak{M}_n \\approx_n \\mathfrak{N}_n, \\qquad \\mathfrak{M}_n \\vDash_L E, \\qquad \\mathfrak{N}_n \\nvDash_L E)",
+        "formulaCaption": "Andaian yang akan dibawa ke kontradiksi."
+      },
+      {
+        "id": "sec-tidy",
+        "badge": "Bukti · Merapikan",
+        "title": "Menyamakan Tanda Pojok Semua Papan",
+        "analogy": "Sebelum menjejerkan papan-papan Rizal, Syifa merapikannya. Setiap papan punya dua buah bernama, si Putih dan si Belang. Di semua papan kiri ia memastikan si Putih dan si Belang diletakkan di tempat yang sama, cukup dengan menukar letak buah tanpa mengubah susunannya. Lalu ia membuang pasangan yang si Putih dan si Belang-nya berhubungan dengan cara lain, sehingga yang tersisa tetap tak berujung.",
+        "explanation": "Dua langkah merapikan di naskah.\nPertama, berkat sifat isomorfisme, setiap $\\mathfrak{M}_n$ boleh diganti salinan isomorfiknya tanpa mengubah apakah $\\mathfrak{M}_n \\vDash_L E$. Jadi kita boleh mengandaikan semua $\\mathfrak{M}_n$ menafsirkan setiap konstanta bahasa dengan objek yang sama: $c^{\\mathfrak{M}_n} = c^{\\mathfrak{M}_m}$ untuk semua $n$ dan $m$.\nKedua, karena bahasanya hingga dan relasional, kalimat atomik (predikat yang diterapkan pada konstanta, atau identitas antarkonstanta) hanya hingga banyak. Jadi hanya ada hingga banyak cara memilih kalimat atomik mana yang benar. Barisan tak berujung yang dibagi ke dalam hingga banyak kelompok punya satu kelompok yang tak berujung. Ambil subbarisan itu. Kita masih punya pasangan yang tahan $n$ putaran untuk $n$ sebesar apa pun, karena tahan $m$ putaran dengan $m \\ge n$ mengakibatkan tahan $n$ putaran.\nKedua langkah ini menjamin bahwa semua $\\mathfrak{M}_n$ sepakat tentang konstanta, sehingga bisa digabung menjadi satu struktur.",
+        "formula": "c^{\\mathfrak{M}_n} = c^{\\mathfrak{M}_m}, \\qquad \\mathfrak{M}_n \\vDash P(c_1, \\dots, c_k) \\iff \\mathfrak{M}_m \\vDash P(c_1, \\dots, c_k)",
+        "formulaCaption": "Konstanta dan kalimat atomik diseragamkan di seluruh barisan."
+      },
+      {
+        "id": "sec-union",
+        "badge": "Bukti · Gabungan dan Laci Barisan",
+        "title": "Satu Papan Kiri yang Memuat Semuanya",
+        "analogy": "Syifa membayangkan semua papan kiri dirangkai menjadi satu papan kiri raksasa: setiap papan kecil adalah bagiannya, dan si Putih serta si Belang hanya ada satu di seluruh rangkaian. Di samping papan raksasa itu ia menaruh laci berisi kartu-kartu, satu kartu untuk setiap deret tunjukan yang mungkin: tunjuk buah ini, lalu itu, lalu itu. Laci yang sama ia siapkan untuk papan kanan.",
+        "explanation": "Misalkan $\\mathfrak{M}$ adalah gabungan semua $\\mathfrak{M}_n$, yaitu struktur minimal yang tunggal yang memuat setiap $\\mathfrak{M}_n$ sebagai substruktur. Konstanta yang sudah diseragamkan menjamin bahwa gabungan ini masuk akal.\nLalu, seperti di bukti teorema isomorfisme parsial pada topik sebelumnya, $\\mathfrak{M}^*$ adalah perluasan $\\mathfrak{M}$ dengan semesta $\\lvert \\mathfrak{M} \\rvert \\cup \\lvert \\mathfrak{M} \\rvert^{<\\omega}$, yaitu unsur-unsur $\\mathfrak{M}$ ditambah semua barisan hingga dari unsur-unsur itu. Bahasanya ditambah dua predikat tiga tempat untuk penyambungan: $P(\\mathbf{a}, \\mathbf{b}, \\mathbf{c})$ bila $\\mathbf{c}$ adalah sambungan $\\mathbf{a}$ dan $\\mathbf{b}$, dan $Q(\\mathbf{a}, b, \\mathbf{c})$ bila $\\mathbf{c}$ adalah $\\mathbf{a}$ yang ditambah satu unsur $b$ di ujungnya.\nMengapa barisan dimasukkan ke dalam semesta? Karena relasi balasan $I_n$ berbicara tentang barisan, dan kita ingin kalimat logika kita bisa menyebut barisan sebagai unsur. Dengan cara yang sama dibangun $\\mathfrak{N}$ dan $\\mathfrak{N}^*$ dari barisan $\\mathfrak{N}_n$.",
+        "formula": "\\lvert \\mathfrak{M}^* \\rvert = \\lvert \\mathfrak{M} \\rvert \\cup \\lvert \\mathfrak{M} \\rvert^{<\\omega}, \\qquad Q(\\mathbf{a}, b, \\mathbf{c}) \\iff \\mathbf{c} = \\mathbf{a}b",
+        "formulaCaption": "Barisan hingga ikut menjadi unsur, supaya deret tunjukan bisa dibicarakan."
+      },
+      {
+        "id": "sec-big",
+        "badge": "Bukti · Papan Panjang",
+        "title": "Semua Pasangan dalam Satu Struktur",
+        "analogy": "Lalu Syifa menjejerkan semuanya di sepanjang selasar. Papan kiri pasangan pertama di lubang kiri nomor satu, papan kanannya di lubang kanan nomor satu; pasangan kedua di nomor dua; dan seterusnya, seperti satu papan congkak yang sangat panjang. Di ujung selasar ia meletakkan buku catatan besar: untuk setiap nomor dan setiap dua kartu dari kedua laci, buku itu mencatat apakah kedua deret masih tahan sebanyak nomor itu.",
+        "explanation": "Sekarang dibangun satu struktur besar. Naskah menamainya $\\mathfrak{M}$ lagi; agar tak tertukar, kita menamainya $\\mathfrak{K}$. Semesta $\\mathfrak{K}$ memuat semesta $\\mathfrak{M}^*$, semesta $\\mathfrak{N}^*$, dan bilangan asli $\\mathbb{N}$ dengan urutan biasa $\\le$.\nBahasanya diperluas dengan predikat-predikat berikut. Ada predikat satu tempat untuk masing-masing semesta $\\lvert \\mathfrak{M} \\rvert$, $\\lvert \\mathfrak{N} \\rvert$, $\\lvert \\mathfrak{M} \\rvert^{<\\omega}$, dan $\\lvert \\mathfrak{N} \\rvert^{<\\omega}$. Ada relasi $R$ dan $S$ yang mengodekan semesta setiap pasangan: $\\lvert \\mathfrak{M}_n \\rvert = \\{a \\in \\lvert \\mathfrak{M} \\rvert \\mid R(a, n)\\}$ dan $\\lvert \\mathfrak{N}_n \\rvert = \\{a \\in \\lvert \\mathfrak{N} \\rvert \\mid S(a, n)\\}$, dan serupa untuk barisan: $\\lvert \\mathfrak{M} \\rvert^{<\\omega}_n$ berisi barisan yang ditandai $R(\\cdot, n)$, $\\lvert \\mathfrak{N} \\rvert^{<\\omega}_n$ berisi barisan yang ditandai $S(\\cdot, n)$.\nTerakhir, ada relasi tiga tempat $J$: $J(n, \\mathbf{a}, \\mathbf{b})$ berlaku tepat bila $I_n(\\mathbf{a}, \\mathbf{b})$, yaitu barisan $\\mathbf{a}$ dari $\\mathfrak{M}_n$ dan $\\mathbf{b}$ dari $\\mathfrak{N}_n$ masih tahan $n$ putaran lagi. Relasi $J$ adalah buku catatan Syifa.",
+        "formula": "\\lvert \\mathfrak{K} \\rvert \\supseteq \\lvert \\mathfrak{M}^* \\rvert \\cup \\lvert \\mathfrak{N}^* \\rvert \\cup \\mathbb{N}, \\qquad R(a, n), \\;\\; S(a, n), \\;\\; J(n, \\mathbf{a}, \\mathbf{b}) \\iff I_n(\\mathbf{a}, \\mathbf{b})",
+        "formulaCaption": "Struktur besar 𝔎: dua gabungan, bilangan asli, dan relasi pencatat R, S, J.",
+        "image": "/images/bukti-teorema-lindstrom/section-papan.webp",
+        "imageCaption": "Selasar rumah panggung yang dipenuhi papan congkak berpasangan, berjejer menuju laut, dengan buku catatan besar terbuka di ujungnya."
+      },
+      {
+        "id": "sec-sentence",
+        "badge": "Bukti · Kalimat Penggambar",
+        "title": "Satu Kalimat Panjang di Sampul Buku",
+        "analogy": "Di sampul buku catatannya, Syifa menulis satu kalimat panjang yang menggambarkan papan di selasar. Lubang-lubangnya berbaris rapi, ada lubang pertama, setiap lubang punya lubang sesudahnya, tak ada lubang terakhir. Di setiap lubang, papan kiri dicap seimbang oleh Neraca dan papan kanan dicap tak seimbang. Dan buku catatan mengikuti aturan putaran: di nomor nol ia mencatat kecocokan hubungan, di nomor berikutnya ia mencatat bahwa setiap tunjukan masih punya balasan.",
+        "explanation": "Naskah menyatakan: ada kalimat dalam bahasa $\\mathcal{L}$ yang ditambah $R$, $S$, $J$, dan seterusnya, yang kita namai $\\sigma$ (naskah memakai huruf $D$ lagi), yang mengatakan:\n(1) $\\le$ adalah urutan linear diskret dengan unsur pertama tetapi tanpa unsur terakhir;\n(2) $\\mathfrak{M}_n \\vDash_L E$ dan $\\mathfrak{N}_n \\nvDash_L E$, untuk setiap $n$ dalam urutan;\n(3) untuk setiap $n$ dalam urutan, $J(n, \\mathbf{a}, \\mathbf{b})$ berlaku tepat bila $I_n(\\mathbf{a}, \\mathbf{b})$.\nNaskah tidak merinci cara menuliskannya. Penjelasan yang wajar: bagian (2) memakai sifat relativisasi, sebab $E$ harus dibaca di dalam substruktur yang semestanya $\\{a \\mid R(a, n)\\}$, dengan $n$ sebagai parameter. Bagian (3) ditulis lewat definisi rekursif $I_n$: pada unsur pertama, $J$ mencatat kesamaan formula atomik; pada setiap unsur berikutnya $n + 1$, $J(n+1, \\mathbf{a}, \\mathbf{b})$ berlaku tepat bila untuk setiap $a$ ada $b$ dengan $J(n, \\mathbf{a}a, \\mathbf{b}b)$ dan sebaliknya, dengan sambungan $\\mathbf{a}a$ dibicarakan lewat predikat $Q$. Semua bagian itu ditulis dengan kuantor dan penghubung biasa, yang tersedia di logika normal. Karena $\\sigma$ hanya memakai sifat-sifat yang berlaku di $\\mathfrak{K}$, kalimat itu benar di $\\mathfrak{K}$.",
+        "formula": "\\mathfrak{K} \\vDash_L \\sigma, \\qquad \\sigma = \\text{(urutan diskret tanpa akhir)} \\land \\forall n\\,(\\mathfrak{M}_n \\vDash_L E \\land \\mathfrak{N}_n \\nvDash_L E) \\land \\forall n\\,(J_n \\leftrightarrow I_n)",
+        "formulaCaption": "Kalimat σ menggambarkan papan panjang; 𝔎 adalah salah satu modelnya."
+      },
+      {
+        "id": "sec-compact",
+        "badge": "Bukti · Kekompakan",
+        "title": "Lubang di Luar Semua Hitungan",
+        "analogy": "Malam itu Syifa bermimpi. Selasar rumah Tok Ngah memanjang menjadi papan congkak yang menjulur ke laut, lubang-lubangnya berpasangan seperti dua baris lampu pelabuhan. Ia berjalan menyusurinya: satu, dua, seratus, sejuta. Ketika ia menoleh ke belakang, semua lubang bernomor sudah jauh di sana. Tetapi di depannya masih ada sepasang lubang, berkilau emas, yang tak punya nomor biasa. Lubang itu terletak sesudah semuanya.",
+        "explanation": "Dengan sifat kekompakan, naskah menyimpulkan bahwa ada model $\\mathfrak{K}^*$ dari $\\sigma$ yang urutannya memuat unsur tak standar $n^*$. Unsur tak standar (bahasa Inggris: non-standard) adalah unsur urutan yang terletak sesudah semua unsur yang mewakili $0, 1, 2, \\dots$.\nNaskah tidak merinci caranya; inilah cara yang lazim. Tambahkan konstanta baru $c$, dan untuk setiap $k \\in \\mathbb{N}$ tambahkan kalimat orde pertama $\\tau_k$ yang berkata “$c$ terletak sesudah unsur ke-$k$ dari urutan”. Unsur ke-$k$ bisa dideskripsikan: unsur pertama, lalu penerusnya, lalu penerusnya lagi, sebanyak $k$ langkah, karena urutannya diskret. Setiap bagian hingga dari $\\{\\sigma\\} \\cup \\{\\tau_k \\mid k \\in \\mathbb{N}\\}$ hanya menyebut hingga banyak $\\tau_k$, jadi terpenuhi oleh $\\mathfrak{K}$ sendiri bila $c$ ditafsirkan sebagai bilangan asli yang cukup besar. Menurut sifat kekompakan, seluruh himpunan itu terpenuhkan. Di modelnya, $c$ menunjuk unsur yang sesudah semua unsur standar. Itulah $n^*$.\nInilah kekompakan yang sama dengan yang memunculkan model aritmetika tak standar di topik Model Tak Standar.",
+        "formula": "\\{\\sigma\\} \\cup \\{\\tau_k \\mid k \\in \\mathbb{N}\\} \\text{ terpenuhkan}, \\qquad \\tau_k: \\; c > \\underline{k} \\quad \\Longrightarrow \\quad n^* := c^{\\mathfrak{K}^*}",
+        "formulaCaption": "Setiap potongan hingga dipenuhi 𝔎; kekompakan memberi model dengan unsur n* sesudah semua bilangan standar.",
+        "image": "/images/bukti-teorema-lindstrom/section-lubang.webp",
+        "imageCaption": "Papan congkak yang menjulur ke laut malam di bawah langit berserat daluang; jauh di luar lubang terakhir yang bisa dihitung, sepasang lubang berkilau emas."
+      },
+      {
+        "id": "sec-nstar",
+        "badge": "Bukti · Pasangan di n*",
+        "title": "Neraca Tetap Membedakan di Lubang Itu",
+        "analogy": "Di lubang yang berkilau emas itu ada sepasang papan juga. Syifa tak tahu wujudnya, tetapi ia tahu satu hal: kalimat di sampul bukunya berkata bahwa di setiap lubang Neraca mencap kiri seimbang dan kanan tak seimbang. Kalimat itu tak mengecualikan lubang yang tak bernomor biasa.",
+        "explanation": "Karena $\\mathfrak{K}^* \\vDash_L \\sigma$, dan bagian (2) dari $\\sigma$ berlaku untuk setiap unsur urutan, termasuk $n^*$, struktur $\\mathfrak{K}^*$ memuat substruktur $\\mathfrak{M}_{n^*}$ dan $\\mathfrak{N}_{n^*}$ yang semestanya ditandai $R(\\cdot, n^*)$ dan $S(\\cdot, n^*)$, dengan\n$\\mathfrak{M}_{n^*} \\vDash_L E$ dan $\\mathfrak{N}_{n^*} \\nvDash_L E$.\nKita tak membangun $\\mathfrak{M}_{n^*}$ dan $\\mathfrak{N}_{n^*}$ dengan tangan. Keduanya ada karena $\\mathfrak{K}^*$ ada, dan $\\mathfrak{K}^*$ ada karena kekompakan. Yang kita ketahui tentang keduanya hanyalah apa yang dikatakan $\\sigma$. Untungnya itu cukup.",
+        "formula": "\\mathfrak{K}^* \\vDash_L \\sigma \\;\\Longrightarrow\\; \\mathfrak{M}_{n^*} \\vDash_L E, \\quad \\mathfrak{N}_{n^*} \\nvDash_L E",
+        "formulaCaption": "Kalimat σ berbicara tentang setiap unsur urutan, juga yang tak standar."
+      },
+      {
+        "id": "sec-partial",
+        "badge": "Bukti · Turun Tanpa Habis",
+        "title": "Mundur Satu Putaran dari Lubang Tak Bernomor",
+        "analogy": "“Di lubang biasa nomor tujuh,” kata Syifa, “kedua papan hanya tahan tujuh putaran. Sesudah satu tunjukan, sisa enam; sesudah tujuh tunjukan, habis.” Ia menunjuk lubang emas di gambarnya. “Di sini, sesudah satu tunjukan, sisanya masih tak bernomor biasa. Sesudah seratus tunjukan pun sama. Putarannya tak pernah habis, karena tak ada bilangan biasa yang bisa menghabiskannya.”",
+        "explanation": "Definisikan himpunan $\\mathcal{I}$ berisi pasangan barisan $\\langle \\mathbf{a}, \\mathbf{b} \\rangle$, dengan $\\mathbf{a}$ dari $\\lvert \\mathfrak{M}_{n^*} \\rvert$ dan $\\mathbf{b}$ dari $\\lvert \\mathfrak{N}_{n^*} \\rvert$, keduanya sepanjang $k$, sehingga $J(n^* - k, \\mathbf{a}, \\mathbf{b})$.\nKarena $n^*$ tak standar, untuk setiap $k$ standar berlaku $n^* - k > 0$, dan $n^* - k$ sendiri juga tak standar. Ambil $\\langle \\mathbf{a}, \\mathbf{b} \\rangle \\in \\mathcal{I}$. Karena $n^* - k > 0$, bilangan itu adalah penerus dari $n^* - k - 1$. Menurut bagian (3) dari $\\sigma$, untuk setiap unsur $a$ dari $\\mathfrak{M}_{n^*}$ ada unsur $b$ dari $\\mathfrak{N}_{n^*}$ dengan $J(n^* - (k+1), \\mathbf{a}a, \\mathbf{b}b)$, yaitu $\\langle \\mathbf{a}a, \\mathbf{b}b \\rangle \\in \\mathcal{I}$, dan sebaliknya. Itulah sifat maju dan balik.\nSelain itu, $J$ pada tingkat berapa pun mengakibatkan kesamaan formula atomik, jadi setiap pasangan di $\\mathcal{I}$ menentukan isomorfisme parsial $a_i \\mapsto b_i$. Dan $\\mathcal{I}$ tak kosong, sebab $J(n^*, \\langle\\rangle, \\langle\\rangle)$ berlaku. Naskah meringkas semua ini: $\\mathcal{I}$ menyaksikan bahwa $\\mathfrak{M}_{n^*} \\simeq_p \\mathfrak{N}_{n^*}$.",
+        "formula": "\\langle \\mathbf{a}, \\mathbf{b} \\rangle \\in \\mathcal{I} \\iff J(n^* - k, \\mathbf{a}, \\mathbf{b}), \\qquad n^* - k > 0 \\;\\; \\forall k \\in \\mathbb{N} \\;\\Longrightarrow\\; \\mathfrak{M}_{n^*} \\simeq_p \\mathfrak{N}_{n^*}",
+        "formulaCaption": "Sisa putaran di lubang tak standar tak pernah habis, jadi pasangannya isomorfik parsial."
+      },
+      {
+        "id": "sec-contra",
+        "badge": "Bukti · Kontradiksi",
+        "title": "Neraca Terjepit",
+        "analogy": "Tok Ngah menutup buku catatannya. “Penilai yang wajar dan terbilang tak bisa membedakan dua papan yang padanannya tak pernah habis,” katanya, mengulang kesimpulan yang mereka buktikan minggu lalu. “Tapi Neraca-mu membedakan dua papan di lubang emas itu. Satu janjimu pasti tak benar, Nak.” Rizal diam lama, lalu tertawa kecil. “Atau Neraca tak setajam yang kukira.”",
+        "explanation": "Menurut teorema topik sebelumnya, dalam logika normal yang bersifat Löwenheim–Skolem, struktur yang isomorfik parsial setara dalam $L$. Jadi $\\mathfrak{M}_{n^*} \\equiv_L \\mathfrak{N}_{n^*}$: keduanya membenarkan kalimat yang sama dari $L$, termasuk $E$. Padahal $\\mathfrak{M}_{n^*} \\vDash_L E$ dan $\\mathfrak{N}_{n^*} \\nvDash_L E$. Kontradiksi.\nJadi andaian kita salah. Untuk setiap $E \\in L(\\mathcal{L})$ dengan $\\mathcal{L}$ hingga, ada $n$ sehingga struktur-struktur yang setara-$n$ sepakat pada $E$. Menurut lema, $E$ ekuivalen dengan sebuah kalimat orde pertama. Maka $\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle$.\nPerhatikan peran setiap bahan. Kekompakan memunculkan $n^*$. Sifat Löwenheim–Skolem dipakai di dalam teorema isomorfisme parsial. Sifat-sifat kenormalan (isomorfisme, ekspansi, relativisasi, Boole, kuantor) dipakai untuk merapikan barisan, menulis $\\sigma$, dan juga di dalam teorema itu.",
+        "formula": "\\mathfrak{M}_{n^*} \\simeq_p \\mathfrak{N}_{n^*} \\Rightarrow \\mathfrak{M}_{n^*} \\equiv_L \\mathfrak{N}_{n^*}, \\quad \\text{padahal } \\mathfrak{M}_{n^*} \\vDash_L E, \\;\\; \\mathfrak{N}_{n^*} \\nvDash_L E \\quad \\bot",
+        "formulaCaption": "Teorema isomorfisme parsial untuk logika abstrak menutup bukti."
+      },
+      {
+        "id": "sec-equivalent",
+        "badge": "Penjelasan · Setara, Bukan Sekadar Tak Lebih",
+        "title": "Dua Arah yang Bertemu",
+        "analogy": "“Jadi Neraca sama saja dengan buku Tok Ngah?” tanya Rizal. Syifa mengangguk. “Neraca tak bisa lebih tajam dari buku itu, itu yang baru kita buktikan. Dan buku itu tak bisa lebih tajam dari Neraca, karena Neraca yang wajar bisa meniru setiap baris tertulis.”",
+        "explanation": "Teorema menyimpulkan $\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle$, lalu naskah menambahkan dalam kurung: jadi $\\langle L, \\vDash_L \\rangle$ setara dengan logika orde pertama.\nArah sebaliknya, $\\langle F, \\vDash \\rangle \\le \\langle L, \\vDash_L \\rangle$, berasal dari catatan di topik Logika Abstrak: setiap logika normal setidaknya seekspresif orde pertama, dan ini dibuktikan dengan induksi pada formula orde pertama, memakai sifat Boole untuk penghubung dan sifat kuantor untuk kuantor. Dua arah ini bersama-sama memberi kesetaraan.\nSatu catatan kecil. Pernyataan teorema di naskah hanya menyebut kekompakan dan Löwenheim–Skolem, tetapi pengantar bab menyebut “syarat-syarat lain tertentu”, dan bukti memakai kenormalan di banyak tempat. Jadi teorema harus dibaca untuk logika normal.",
+        "formula": "\\langle F, \\vDash \\rangle \\le \\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle \\;\\Longrightarrow\\; \\langle L, \\vDash_L \\rangle \\text{ setara dengan orde pertama}",
+        "formulaCaption": "Satu arah dari kenormalan, arah lain dari Teorema Lindström."
+      },
+      {
+        "id": "sec-stronger",
+        "badge": "Pengayaan · Harga Sebuah Ketajaman",
+        "title": "Logika yang Lebih Tajam Merelakan Satu Sifat",
+        "analogy": "Rizal mulai berhitung ulang. Bila ia ingin Neraca bisa mencap “buahnya hingga”, Neraca kehilangan kekompakan. Bila ia ingin Neraca menerima daftar syarat yang tak berujung dalam satu cap, Neraca tetap bisa terbilang tetapi tak lagi kompak. “Aku harus memilih,” katanya. Tok Ngah menepuk bahunya. “Itu pilihan yang jujur.”",
+        "explanation": "Pengayaan di luar naskah. Teorema Lindström bisa dibaca terbalik: setiap logika normal yang sungguh lebih ekspresif daripada orde pertama pasti kehilangan kekompakan atau sifat Löwenheim–Skolem ke bawah. Beberapa contoh yang sudah disinggung di topik pengantar:\nLogika dengan kuantor tambahan $Q_0 x$, “ada tak hingga banyak $x$”, bisa menulis “semestanya hingga” sebagai $\\lnot Q_0 x\\, (x = x)$. Kalimat itu bersama kalimat-kalimat “sedikitnya $k$ unsur” untuk setiap $k$ melanggar kekompakan. Logika ini tetap bersifat Löwenheim–Skolem ke bawah.\nLogika $L_{\\omega_1 \\omega}$, dengan konjungsi dan disjungsi terbilang, juga bisa menulis “semestanya hingga” sebagai disjungsi tak berujung, sehingga tidak kompak, tetapi tetap bersifat Löwenheim–Skolem ke bawah.\nLogika orde kedua kehilangan keduanya: ia bisa mencirikan bilangan asli sampai isomorfisme (melanggar kekompakan) dan menyatakan bahwa semesta tak terbilang (melanggar Löwenheim–Skolem).",
+        "formula": "\\lnot Q_0 x\\,(x = x) \\;\\cup\\; \\{\\exists_{\\ge k} \\mid k \\in \\mathbb{N}\\}: \\;\\; \\text{setiap bagian hingga terpenuhkan, keseluruhan tidak}",
+        "formulaCaption": "Pengayaan: kuantor “ada tak hingga banyak” mematahkan kekompakan."
+      },
+      {
+        "id": "sec-history",
+        "badge": "Pengayaan · Sejarah Singkat",
+        "title": "Sebuah Ciri yang Mengubah Cara Memandang",
+        "analogy": "Sebelum pulang, Rizal mencari nama Lindström di ponselnya. Ia membaca bahwa teorema ini lahir dari makalah pendek, lalu melahirkan satu bidang baru yang membandingkan banyak logika sekaligus. “Seperti Balai Cerap,” katanya. “Satu menara untuk mengintip semua dunia kecil, dan satu teorema untuk mengintip semua logika.”",
+        "explanation": "Pengayaan sejarah di luar naskah. Teorema ini dibuktikan Per Lindström, logikawan Swedia, dalam makalah tahun 1969, seperti dicatat di topik pengantar. Sebelum itu, orang tahu bahwa orde pertama kompak dan bersifat Löwenheim–Skolem, dan tahu bahwa banyak logika yang lebih kuat kehilangan salah satu sifat itu. Lindström menunjukkan bahwa ini bukan kebetulan: kedua sifat itu justru mencirikan orde pertama.\nBukti di naskah Open Logic memakai jalan lewat isomorfisme parsial dan relasi $I_n$, yaitu permainan Ehrenfeucht–Fraïssé dalam bentuk aljabar. Jalan semacam ini juga ditempuh beberapa buku ajar teori model abstrak, karena memisahkan dengan rapi peran kekompakan (memunculkan unsur tak standar) dan peran Löwenheim–Skolem (menutup celah lewat model terbilang).",
+        "formula": "\\text{orde pertama} = \\text{logika normal maksimal yang kompak dan Löwenheim–Skolem}",
+        "formulaCaption": "Pengayaan: ciri orde pertama yang dibuktikan Lindström."
+      },
+      {
+        "id": "sec-recap",
+        "badge": "Rekap · Jalan Bukti",
+        "title": "Enam Langkah dari Selasar ke Lubang Emas",
+        "analogy": "Syifa menuliskan jalan buktinya di papan tulis kecil di Balai Cerap, untuk adik-adik kelasnya yang datang hari Sabtu. Enam baris, dari buku potret sampai lubang emas. Di bawahnya ia menggambar papan congkak yang ujungnya tak selesai digambar.",
+        "explanation": "Jalan bukti secara ringkas:\n1. Lema: kalimat yang peka sampai peringkat $n$ ekuivalen dengan disjungsi hingga potret-potret berperingkat $n$, yaitu kalimat orde pertama.\n2. Jadi cukup mencari, untuk setiap $E$, bilangan $n$ sehingga struktur yang setara-$n$, atau tahan $n$ putaran, sepakat pada $E$.\n3. Andaikan tak ada: barisan pasangan $\\mathfrak{M}_n \\approx_n \\mathfrak{N}_n$ yang dibedakan $E$.\n4. Rapikan barisan, gabungkan, tambahkan barisan hingga, lalu jejerkan semuanya dalam struktur $\\mathfrak{K}$ bersama $\\langle \\mathbb{N}, \\le \\rangle$ dan relasi pencatat $R$, $S$, $J$; tuliskan kalimat penggambar $\\sigma$.\n5. Kekompakan: model $\\mathfrak{K}^*$ dengan unsur tak standar $n^*$; pasangan di $n^*$ dibedakan $E$.\n6. Relasi $J(n^* - k, \\cdot, \\cdot)$ menyaksikan $\\mathfrak{M}_{n^*} \\simeq_p \\mathfrak{N}_{n^*}$, jadi keduanya setara dalam $L$: kontradiksi.",
+        "formula": "\\text{lema} \\to \\text{cari } n \\to \\text{andaian} \\to \\mathfrak{K}, \\sigma \\to n^* \\to \\simeq_p \\to \\bot",
+        "formulaCaption": "Seluruh bukti dalam satu baris."
+      },
+      {
+        "id": "sec-practice",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Tiga Soal di Halaman Belakang",
+        "analogy": "Rizal pulang ke Tanjungpinang dengan kapal pagi. Di tasnya ada halaman yang dirobek Syifa dari buku catatannya, berisi tiga soal. “Kerjakan di kapal,” pesan Syifa. “Kalau Neraca-mu memang pintar, ia boleh membantu.”",
+        "explanation": "Latihan tambahan, di luar naskah.\n1. Tunjukkan bahwa $\\mathcal{I}$ tidak kosong, dan bahwa untuk setiap $\\langle \\mathbf{a}, \\mathbf{b} \\rangle \\in \\mathcal{I}$ pemetaan $a_i \\mapsto b_i$ adalah isomorfisme parsial. Petunjuk: $J(m, \\mathbf{a}, \\mathbf{b})$ untuk $m$ berapa pun mengakibatkan $J(0, \\mathbf{a}, \\mathbf{b})$? Periksa lewat definisi $I_m$, dan jelaskan mengapa $\\sigma$ menjamin hal yang sama di $\\mathfrak{K}^*$.\n2. Untuk kalimat “banyak unsurnya hingga dan genap” dalam bahasa tanpa simbol, tunjukkan bahwa untuk setiap $n$ ada dua struktur yang setara-$n$ tetapi berbeda paritas. Simpulkan bahwa hipotesis lema gagal.\n3. Mengapa bukti tidak bisa diselesaikan dengan pasangan bernomor standar? Untuk $n$ standar, pasangan $\\mathfrak{M}_n, \\mathfrak{N}_n$ hanya dijamin tahan $n$ putaran. Jelaskan di mana himpunan $\\mathcal{I}$ yang didefinisikan dengan $J(n - k, \\cdot, \\cdot)$ gagal memenuhi sifat maju.",
+        "formula": "J(m + 1, \\mathbf{a}, \\mathbf{b}) \\Rightarrow J(m, \\mathbf{a}, \\mathbf{b}) \\;?\\qquad \\lvert A \\rvert = 2n \\text{ vs } \\lvert B \\rvert = 2n + 1",
+        "formulaCaption": "Tiga latihan untuk memeriksa langkah-langkah bukti."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Akhir Bab",
+        "title": "Menara yang Mengintip Semua Logika",
+        "analogy": "Senja berikutnya, Syifa kembali duduk di selasar. Gunung Daik masih bercabang tiga, Sungai Daik masih mengalir ke laut, dan papan congkak Tok Ngah masih punya empat belas lubang kecil dan dua lubang induk. Tetapi setiap kali ia memandang ujung papan itu, ia teringat lubang emas di mimpinya, yang tak pernah ada di kayu nangka, tetapi selalu ada dalam setiap kalimat yang kompak.",
+        "explanation": "Dengan topik ini, bab Teorema Lindström selesai, dan begitu pula perjalanan kita melalui Teori Model. Kita mulai dari struktur, substruktur, dan isomorfisme; melewati teori sebuah struktur, model aritmetika, dan isomorfisme parsial; lalu menutupnya dengan pertanyaan terbesar: mengapa logika orde pertama?\nJawabannya kini punya bentuk yang tepat. Orde pertama bukan satu pilihan sembarang di antara banyak logika. Ia adalah logika normal paling ekspresif yang masih kompak dan masih bersifat Löwenheim–Skolem ke bawah. Logika yang lebih kuat ada, dan berguna, tetapi selalu membayar dengan salah satu dari dua sifat itu.\nBagian berikutnya meninggalkan teori model dan masuk ke komputabilitas: pertanyaan tentang apa yang bisa dihitung oleh prosedur mekanis.",
+        "formula": "\\langle F, \\vDash \\rangle: \\text{ kompak} \\;\\land\\; \\text{Löwenheim–Skolem} \\;\\land\\; \\text{tak terlampaui}",
+        "formulaCaption": "Kesimpulan bab: orde pertama tak bisa dilampaui tanpa mengorbankan salah satu sifatnya."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Lubang Emas di Ujung Selasar",
+    "subtitle": "Sebuah cerpen tentang papan congkak di selasar rumah panggung, program penilai yang mengaku tak punya batas, buku potret seorang kakek, dan seorang siswi yang menemukan lubang di luar semua hitungan, di kaki Gunung Daik yang bercabang tiga",
+    "setting": "Daik, ibu kota Kabupaten Lingga di Pulau Lingga, Kepulauan Riau, pada masa kini: rumah panggung Melayu beratap limas dengan selasar kayu yang menghadap Sungai Daik, tiga puncak Gunung Daik di balik pepohonan, bangsal sagu tempat tepung dijemur di atas tikar, Museum Linggam Cahaya dan sisa-sisa istana lama Kesultanan Riau-Lingga, kapal cepat ke Tanjungpinang, papan congkak kayu nangka dengan buah kulit kerang, lempeng sagu dan teh susu di pagi hari, dan di bukit di atas kampung, Balai Cerap: balai sains warga beratap limas yang baru dibangun, tempat anak-anak mengintip dunia-dunia kecil di layar",
+    "backgroundImage": "/images/bukti-teorema-lindstrom/cerpen-latar.webp",
+    "paragraphs": [
+      "Setiap senja, dari selasar rumah panggung Tok Ngah, Gunung Daik kelihatan seperti tiga jari yang menunjuk awan. Orang Lingga hafal pantunnya sejak kecil, Pulau Pandan jauh ke tengah, Gunung Daik bercabang tiga, dan Syifa, yang duduk di kelas sebelas, hafal pula bunyi sungai di bawah rumah ketika air pasang naik. Sore itu ia bersila di depan papan congkak kayu nangka yang dipahat Tok Ngah empat puluh tahun lalu: tujuh lubang kecil di setiap baris, satu lubang induk di setiap ujung. Buahnya kulit kerang kecil yang sudah licin dipegang tiga generasi. Dari arah bangsal sagu tercium bau tepung basah, dan suara Nek Som memanggil anak-anak tetangga yang terlalu lama bermain di tepi sungai.",
+      "Rizal datang dengan kapal cepat siang tadi, membawa ransel, laptop, dan senyum orang yang baru membuat sesuatu yang hebat. Sepupu Syifa itu kuliah informatika di Tanjungpinang dan sedang magang di Balai Cerap, balai sains warga yang baru berdiri di bukit di atas kampung. “Namanya Neraca,” katanya sambil membuka laptop di samping papan congkak. Anak-anak bisa memotret susunan papan mereka, dan Neraca memberi cap: seimbang atau tak seimbang. “Dan Neraca lebih tajam dari aturan tertulis mana pun, Tok. Ada papan yang dicap berbeda oleh Neraca, padahal semua aturan yang bisa ditulis orang menganggapnya sama.”",
+      "Tok Ngah, pensiunan guru matematika yang dulu juara congkak sekecamatan, menuang teh susu ke cangkir. “Aturan tertulis itu apa, menurutmu?” Rizal mengangkat bahu. “Kalimat-kalimat. Setiap buah begini, ada lubang begitu.” “Dan Neraca bukan kalimat?” “Neraca punya dua sifat baik lagi,” jawab Rizal, tak menjawab. “Pertama, kalau setiap potongan hingga dari daftar syaratmu bisa dipenuhi satu papan, seluruh daftar bisa dipenuhi satu papan. Kedua, apa pun yang bisa dipenuhi, bisa dipenuhi papan yang buahnya bisa diberi nomor satu per satu.” Tok Ngah meletakkan cangkirnya. “Tiga janji sekaligus,” katanya pelan. “Biasanya satu di antaranya bohong.”",
+      "Ia mengajak mereka bermain uji tunjuk-padan, permainan lamanya untuk membandingkan dua papan. Tok Ngah menjadi Penantang dan menunjuk satu buah di papan mana saja. Syifa menjadi Pembalas dan harus menunjuk buah di papan lain, sehingga semua hubungan di antara buah-buah yang sudah ditunjuk tetap sama: satu lubang atau tidak, satu baris atau tidak. “Kalau kau selalu bisa membalas tujuh kali, dua papan ini tahan tujuh putaran,” kata Tok Ngah. “Dan aturan tertulis yang paling dalam menumpuk tujuh lapis setiap dan ada tak akan bisa membedakan keduanya.” Syifa mengangguk. Ia pernah membaca itu di bab isomorfisme parsial, minggu lalu, di bawah lampu selasar ini juga.",
+      "Lalu Tok Ngah mengambil buku catatan bersampul batik dari lemari kayu. Setiap halamannya berisi potret satu papan, bukan gambar letak buah, melainkan daftar pernyataan sampai kedalaman tertentu: ada lubang yang berisi tepat tiga buah; tidak ada lubang kosong di baris kanan; setiap buah di kiri punya kawan sebaris. “Pernyataan sedangkal ini tak banyak,” katanya, “jadi bukuku selesai.” Syifa membalik halaman-halamannya, dan tiba-tiba ia mengerti. “Kalau Neraca cuma peduli sampai tujuh putaran,” katanya kepada Rizal, “maka Neraca tak lebih dari buku ini. Ia cuma menyetujui papan yang potretnya ada di daftar hingga halaman. Dan daftar itu bisa ditulis sebagai satu kalimat panjang: potretmu halaman ini, atau halaman itu, atau halaman itu.”",
+      "“Neraca tak berhenti di tujuh putaran,” bantah Rizal. “Tak berhenti di putaran berapa pun.” Ia mengetik, dan layar laptopnya menampilkan pasangan demi pasangan. Pasangan pertama tahan satu putaran, pasangan kedua dua putaran, pasangan keseratus seratus putaran. Makin jauh nomornya, makin mirip kedua papan, sampai Syifa tak bisa melihat bedanya dengan mata. Tetapi di setiap pasangan, Neraca mencap papan kiri seimbang dan papan kanan tak seimbang. “Lihat,” kata Rizal, “programku bisa membuatnya terus.” Syifa memandang layar itu lama. “Justru itu yang kubutuhkan,” katanya, dan ia berdiri mencari semua papan congkak yang ada di rumah.",
+      "Ada lima papan di rumah itu, dan dua lagi pinjaman dari tetangga. Syifa menjejerkannya di sepanjang selasar, dua baris berhadapan seperti satu papan congkak yang sangat panjang: papan kiri pasangan pertama di sisi darat, papan kanannya di sisi sungai; pasangan kedua di sebelahnya; dan seterusnya. “Bayangkan selasar ini tak berujung,” katanya, “dan semua pasangan Rizal ada di sini, masing-masing di lubang bernomornya sendiri.” Di ujung selasar ia meletakkan buku catatannya sendiri. “Di sini kucatat, untuk setiap nomor n dan setiap dua deret tunjukan, apakah keduanya masih tahan n putaran lagi.” Nek Som lewat membawa nampan lempeng sagu dan menggeleng melihat selasarnya penuh papan.",
+      "Di sampul buku catatannya, Syifa menulis satu kalimat panjang yang menggambarkan selasar itu. Lubang-lubangnya berbaris: ada yang pertama, setiap lubang punya lubang sesudahnya, tak ada yang terakhir. Di setiap lubang, Neraca mencap papan kiri seimbang dan papan kanan tak seimbang. Dan catatan di ujung selasar mengikuti aturan putaran, dari nomor nol, tempat ia mencatat kecocokan hubungan, sampai setiap nomor berikutnya, tempat ia mencatat bahwa setiap tunjukan masih punya balasan. “Selasar Tok Ngah memenuhi kalimat ini,” katanya. Rizal mengernyit. “Lalu?” “Lalu kita pakai janji pertamamu. Neraca kompak, katamu.”",
+      "Ia menambahkan baris-baris baru di bawah kalimat itu: ada lubang sesudah lubang pertama, ada lubang sesudah lubang kedua, ada lubang sesudah lubang keseribu, satu baris untuk setiap bilangan, dan semuanya tentang lubang yang sama, yang ia beri tanda bintang. “Setiap potongan hingga dari daftar ini dipenuhi selasar kita,” katanya, “cukup taruh bintangnya di lubang yang jauh.” Rizal mengangguk ragu. “Jadi, kalau Neraca kompak, seluruh daftar dipenuhi oleh suatu selasar. Dan di selasar itu, lubang bintang terletak sesudah semua lubang bernomor biasa.” Tok Ngah tertawa kecil. “Lubang di luar semua hitungan,” katanya. “Seperti kapal yang berangkat dari Pulau Pandan dan tak pernah tiba, tapi tetap ada di laut.”",
+      "Malam itu Syifa bermimpi. Selasar rumah Tok Ngah memanjang menjadi papan congkak yang menjulur ke laut, lubang-lubangnya berpasangan seperti dua baris lampu pelabuhan, dan di setiap lubang ada dunia kecil yang berkilau di bawah air. Ia berjalan menyusurinya: satu, dua, seratus, sejuta. Ketika menoleh, semua lubang bernomor sudah jauh di belakang, di bawah bayang-bayang tiga puncak Gunung Daik. Tetapi di depannya masih ada sepasang lubang, berkilau emas, tanpa nomor biasa. Di lubang kiri, sebuah cap seimbang. Di lubang kanan, sebuah cap tak seimbang. Ia berjongkok dan mulai bermain tunjuk-padan dengan dirinya sendiri, dan permainan itu tak pernah habis.",
+      "Pagi harinya ia menjelaskan mimpinya sambil makan lempeng sagu. “Kalimat di sampul bukuku berlaku di setiap lubang, juga di lubang bintang. Jadi di sana pun Neraca mencap berbeda.” Ia menggambar lubang emas di buku catatannya. “Sekarang lihat catatan putarannya. Di lubang biasa nomor tujuh, kedua papan tahan tujuh putaran: sesudah satu tunjukan, sisa enam; sesudah tujuh, habis. Di lubang bintang, sesudah satu tunjukan, sisanya bintang dikurangi satu, masih bukan bilangan biasa. Sesudah seratus tunjukan pun begitu. Putarannya tak pernah habis.” Rizal berhenti mengunyah. “Jadi dua papan di lubang bintang bisa dipadankan tanpa batas.”",
+      "“Dan minggu lalu kita sudah membuktikan sesuatu tentang penilai seperti itu,” kata Tok Ngah, menuang teh susu lagi. “Kalau penilainya wajar, tak peduli nama buah dan memperlakukan papan kembar sama, dan kalau ia puas dengan papan yang buahnya bisa dinomori, maka dua papan yang padanannya tak pernah habis pasti dicap sama.” Rizal menatap gambar lubang emas itu. “Tapi Neraca mencap keduanya berbeda.” “Ya,” kata Syifa. “Jadi salah satu janjimu tak benar. Atau Neraca sebenarnya berhenti menyimak pada putaran tertentu, dan kalau begitu, Neraca cuma buku potret Tok Ngah yang ditulis ulang.”",
+      "Rizal lama terdiam. Ia membuka kode Neraca dan menelusurinya sampai siang, sampai Nek Som memanggil mereka makan mi sagu. Akhirnya ia menemukannya: jauh di dalam program, Neraca hanya memeriksa susunan sampai kedalaman sembilan. Pasangan bernomor di atas sembilan ternyata hanya salinan pasangan lama yang diberi nomor baru oleh program pembuat contohnya; sebenarnya tak satu pun tahan lebih dari sembilan putaran. “Aku kira ia melihat lebih dalam,” katanya malu. Tok Ngah menepuk bahunya. “Penilai yang jujur memang selalu punya batas. Yang tak jujur hanya penilai yang mengaku tak punya.”",
+      "Sore itu mereka naik ke Balai Cerap di bukit. Atap limasnya berkilau ditimpa matahari rendah, dan di dalam, layar-layar besar menampilkan dunia kecil kiriman anak-anak sekolah: papan congkak, susunan kerang, peta pulau-pulau rekaan. Rizal mengganti tulisan di layar sambutan Neraca. Bukan lagi lebih tajam dari aturan mana pun, melainkan: penilai sampai sembilan lapis, kompak, dan terbilang. “Kalau suatu hari aku mau Neraca lebih tajam,” katanya, “aku harus merelakan salah satu sifatnya. Mungkin aku buat Neraca kedua yang bisa mencap buahnya hingga, dan biarkan ia tak kompak.” Syifa tersenyum. “Itu Neraca yang jujur.”",
+      "Senja kembali turun di Daik. Syifa duduk lagi di selasar, papan congkak di depannya, dan Gunung Daik bercabang tiga seperti biasa. Ia menulis pantun di halaman terakhir buku catatannya, menirukan pantun lama yang dihafal semua orang Lingga: Pulau Pandan jauh ke tengah, Gunung Daik bercabang tiga; penilai jujur ada batasnya, lubang emas jadi saksinya. Tok Ngah membacanya dan tertawa. “Sajaknya pincang,” katanya. “Tapi isinya benar.” Di bawah rumah, Sungai Daik mengalir ke laut, ke arah tempat papan congkak di mimpi Syifa terus memanjang, melampaui setiap lubang yang bisa dihitung."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 4,
+        "image": "/images/bukti-teorema-lindstrom/cerpen-intermezzo-1.webp",
+        "caption": "Tok Ngah membuka buku potret bersampul batik di atas tikar pandan, sementara Syifa dan Rizal membungkuk di sampingnya dan papan congkak kayu nangka tergeletak di antara mereka.",
+        "quote": "Pernyataan sedangkal ini tak banyak, jadi bukuku selesai."
+      },
+      {
+        "afterParagraphIndex": 9,
+        "image": "/images/bukti-teorema-lindstrom/cerpen-intermezzo-2.webp",
+        "caption": "Dalam mimpi Syifa, selasar rumah Tok Ngah menjulur ke laut sebagai papan congkak tanpa ujung, dan jauh di depan, sepasang lubang berkilau emas.",
+        "quote": "Di lubang bintang, sesudah seratus tunjukan pun, putarannya tak pernah habis."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Neraca, program penilai yang mencap susunan papan seimbang atau tak seimbang",
+        "texConcept": "Logika abstrak dan satu kalimatnya",
+        "formula": "\\langle L, \\vDash_L \\rangle, \\quad E \\in L(\\mathcal{L})",
+        "explanation": "Yang diketahui tentang logika abstrak hanyalah struktur mana yang membenarkan kalimat mana."
+      },
+      {
+        "storyElement": "Klaim Rizal bahwa Neraca lebih tajam dari aturan tertulis mana pun",
+        "texConcept": "Lebih ekspresif daripada orde pertama",
+        "formula": "\\exists E \\; \\forall D \\; (\\mathrm{Mod}_L(E) \\ne \\mathrm{Mod}(D))",
+        "explanation": "Ada kalimat abstrak yang kelas modelnya tak sama dengan kelas model kalimat orde pertama mana pun."
+      },
+      {
+        "storyElement": "Janji pertama: setiap potongan hingga terpenuhi, seluruh daftar terpenuhi",
+        "texConcept": "Sifat kekompakan",
+        "formula": "\\Gamma_0 \\subseteq \\Gamma \\text{ hingga terpenuhkan} \\Rightarrow \\Gamma \\text{ terpenuhkan}",
+        "explanation": "Dipakai untuk memunculkan lubang di luar semua hitungan."
+      },
+      {
+        "storyElement": "Janji kedua: cukup papan yang buahnya bisa diberi nomor",
+        "texConcept": "Sifat Löwenheim–Skolem ke bawah",
+        "formula": "\\Gamma \\text{ terpenuhkan} \\Rightarrow \\Gamma \\text{ punya model terbilang}",
+        "explanation": "Dipakai di dalam teorema isomorfisme parsial untuk logika abstrak."
+      },
+      {
+        "storyElement": "Uji tunjuk-padan: Tok Ngah menunjuk, Syifa membalas, n putaran",
+        "texConcept": "Relasi balasan dan tahan n putaran",
+        "formula": "\\mathfrak{M} \\approx_n \\mathfrak{N} \\iff I_n(\\langle\\rangle, \\langle\\rangle)",
+        "explanation": "Untuk bahasa relasional yang hingga, sama dengan setara-n."
+      },
+      {
+        "storyElement": "Aturan tertulis yang menumpuk paling banyak tujuh lapis setiap dan ada",
+        "texConcept": "Kalimat berperingkat kuantor paling tinggi n",
+        "formula": "\\operatorname{qr}(D) \\le n",
+        "explanation": "Tak bisa membedakan dua struktur yang setara-n."
+      },
+      {
+        "storyElement": "Satu halaman di buku potret Tok Ngah",
+        "texConcept": "Potret berperingkat n",
+        "formula": "D_{\\mathfrak{M}} = \\bigwedge \\{D \\mid \\mathfrak{M} \\vDash D, \\; \\operatorname{qr}(D) \\le n\\}",
+        "explanation": "Konjungsi hingga; dipenuhi tepat oleh struktur yang setara-n dengan 𝔐."
+      },
+      {
+        "storyElement": "Baris “tidak ada lubang kosong di baris kanan” di halaman potret",
+        "texConcept": "Negasi tak menambah peringkat",
+        "formula": "\\operatorname{qr}(\\lnot D) = \\operatorname{qr}(D)",
+        "explanation": "Potret juga mencatat kalimat yang salah, lewat negasinya, sehingga mengunci kedua arah."
+      },
+      {
+        "storyElement": "Buku Tok Ngah yang selesai walau papan tak terhingga banyaknya",
+        "texConcept": "Disjungsi potret yang hingga sampai ekuivalensi",
+        "formula": "D = \\bigvee \\{D_{\\mathfrak{M}} \\mid \\mathfrak{M} \\vDash_L E\\}",
+        "explanation": "Banyak model, sedikit potret: D adalah kalimat orde pertama yang sah."
+      },
+      {
+        "storyElement": "Kalau Neraca berhenti di putaran tujuh, Neraca hanyalah buku potret",
+        "texConcept": "Lema Lindström",
+        "formula": "\\mathrm{Mod}_L(E) = \\mathrm{Mod}(D)",
+        "explanation": "Kalimat yang peka sampai peringkat n ekuivalen dengan kalimat orde pertama."
+      },
+      {
+        "storyElement": "Pasangan papan ke-1, ke-2, ke-100 dari program Rizal, selalu dicap berbeda",
+        "texConcept": "Andaian sebaliknya",
+        "formula": "\\mathfrak{M}_n \\approx_n \\mathfrak{N}_n, \\;\\; \\mathfrak{M}_n \\vDash_L E, \\;\\; \\mathfrak{N}_n \\nvDash_L E",
+        "explanation": "Untuk setiap n ada pasangan yang tahan n putaran tetapi dibedakan E."
+      },
+      {
+        "storyElement": "Papan-papan yang dijejerkan berhadapan di sepanjang selasar, sisi darat dan sisi sungai",
+        "texConcept": "Struktur besar dengan relasi R dan S",
+        "formula": "\\lvert \\mathfrak{M}_n \\rvert = \\{a \\mid R(a, n)\\}, \\;\\; \\lvert \\mathfrak{N}_n \\rvert = \\{a \\mid S(a, n)\\}",
+        "explanation": "Semua pasangan dimuat dalam satu struktur 𝔎 bersama urutan bilangan asli."
+      },
+      {
+        "storyElement": "Buku catatan Syifa di ujung selasar",
+        "texConcept": "Relasi tiga tempat J",
+        "formula": "J(n, \\mathbf{a}, \\mathbf{b}) \\iff I_n(\\mathbf{a}, \\mathbf{b})",
+        "explanation": "Mencatat deret tunjukan mana yang masih tahan n putaran."
+      },
+      {
+        "storyElement": "Kalimat panjang di sampul buku catatan",
+        "texConcept": "Kalimat penggambar σ (di naskah, D)",
+        "formula": "\\mathfrak{K} \\vDash_L \\sigma",
+        "explanation": "Urutan diskret tanpa akhir, E membedakan setiap pasangan, dan J mengikuti aturan putaran."
+      },
+      {
+        "storyElement": "Baris-baris “ada lubang sesudah lubang ke-k” untuk lubang bertanda bintang",
+        "texConcept": "Kekompakan dan unsur tak standar",
+        "formula": "\\{\\sigma\\} \\cup \\{c > \\underline{k} \\mid k \\in \\mathbb{N}\\}",
+        "explanation": "Setiap potongan hingga dipenuhi 𝔎, jadi seluruhnya terpenuhkan dengan c = n* tak standar."
+      },
+      {
+        "storyElement": "Lubang emas di ujung papan congkak dalam mimpi Syifa",
+        "texConcept": "Pasangan di unsur tak standar",
+        "formula": "\\mathfrak{M}_{n^*} \\vDash_L E, \\quad \\mathfrak{N}_{n^*} \\nvDash_L E",
+        "explanation": "Kalimat σ berlaku di setiap unsur urutan, juga yang tak standar."
+      },
+      {
+        "storyElement": "Sisa putaran di lubang bintang yang tak pernah habis",
+        "texConcept": "Isomorfik parsial lewat J(n* − k, ·, ·)",
+        "formula": "n^* - k > 0 \\;\\; \\forall k \\;\\Rightarrow\\; \\mathfrak{M}_{n^*} \\simeq_p \\mathfrak{N}_{n^*}",
+        "explanation": "Himpunan 𝓘 memenuhi sifat maju dan balik."
+      },
+      {
+        "storyElement": "Kesimpulan minggu lalu: papan yang padanannya tak pernah habis pasti dicap sama",
+        "texConcept": "Teorema isomorfisme parsial untuk logika abstrak",
+        "formula": "\\mathfrak{M} \\simeq_p \\mathfrak{N} \\Rightarrow \\mathfrak{M} \\equiv_L \\mathfrak{N}",
+        "explanation": "Berlaku untuk logika normal yang bersifat Löwenheim–Skolem; menghasilkan kontradiksi."
+      },
+      {
+        "storyElement": "Neraca ternyata hanya memeriksa sampai kedalaman sembilan",
+        "texConcept": "Teorema Lindström",
+        "formula": "\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle",
+        "explanation": "Logika normal yang kompak dan Löwenheim–Skolem tak lebih ekspresif daripada orde pertama."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Si Serindit dan Ketam Tua yang Bermata Ajaib",
+    "subtitle": "Dongeng bergambar tentang dua barisan lubang ketam di pantai Lingga, seekor ketam tua yang mengaku bisa membedakan apa saja, dan seekor burung serindit kecil yang sabar memeriksa",
+    "ageLabel": "Usia 4–7 tahun",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Dua Barisan Lubang di Pantai",
+        "text": "Di pantai Pulau Lingga, ketika air surut, ada dua barisan lubang ketam yang panjang sekali. Satu barisan di dekat pohon kelapa, satu barisan di dekat air. Lubang-lubangnya berpasangan: lubang satu di sini, lubang satu di sana; lubang dua di sini, lubang dua di sana. Barisan itu terus memanjang sampai ujungnya tak kelihatan.",
+        "image": "/images/bukti-teorema-lindstrom/fabel-1.webp",
+        "parentTip": "Dua barisan yang berpasangan seperti ini mirip papan congkak. Ajak anak menghitung pasangan lubang: satu, dua, tiga. Dalam matematika, setiap pasangan diberi nomor."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Ketam Tua dan Mata Ajaibnya",
+        "text": "Di ujung pantai tinggal Ketam Tua. Capitnya besar dan matanya menonjol ke atas. “Mataku ajaib!” serunya. “Lubang di dekat kelapa selalu lubang bagus. Lubang di dekat air selalu lubang jelek. Aku bisa membedakannya, semirip apa pun keduanya!” Binatang-binatang pantai mengangguk kagum.",
+        "image": "/images/bukti-teorema-lindstrom/fabel-2.webp",
+        "parentTip": "Ketam Tua seperti penilai yang yakin sekali pada dirinya. Tanyakan kepada anak: apakah penilai yang baik harus bisa menjelaskan alasannya?"
+      },
+      {
+        "pageNumber": 3,
+        "title": "Serindit Memeriksa",
+        "text": "Seekor burung serindit kecil berwarna hijau hinggap di pasir. “Boleh aku memeriksa?” tanyanya. Ia melihat pasangan lubang pertama: sekali lihat, keduanya sama. Pasangan kedua: dua kali lihat, masih sama. Pasangan ketiga: tiga kali lihat, masih sama. Makin jauh, makin lama Serindit memeriksa, dan makin mirip kedua lubangnya.",
+        "image": "/images/bukti-teorema-lindstrom/fabel-3.webp",
+        "parentTip": "Serindit memeriksa makin teliti di setiap pasangan. Dalam bukti matematika, pasangan ke-n bisa diperiksa n kali tanpa ketahuan bedanya."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Pasangan di Ujung Pantai",
+        "text": "Serindit terbang jauh, jauh sekali, melewati semua lubang yang bisa ia hitung. Di ujung pantai yang paling jauh, ada sepasang lubang yang berkilau seperti emas. Serindit memeriksanya sekali, dua kali, seratus kali. Setiap kali ia memeriksa, kedua lubang itu tetap sama. Pemeriksaannya tak pernah menemukan beda.",
+        "image": "/images/bukti-teorema-lindstrom/fabel-4.webp",
+        "parentTip": "Pasangan berkilau ini seperti lubang di luar semua hitungan. Berapa kali pun diperiksa, keduanya tetap sama. Penilai yang jujur harus menyebut keduanya sama."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Ketam Tua Mengaku",
+        "text": "Serindit kembali kepada Ketam Tua. “Pasangan di ujung pantai tak bisa dibedakan, berapa kali pun diperiksa. Kalau matamu adil, kau harus bilang keduanya sama.” Ketam Tua diam lama. Lalu ia tertawa malu. “Sebenarnya mataku cuma melihat sampai sembilan kali,” akunya. “Lebih dari itu, aku cuma menebak.” Semua binatang tertawa, dan Ketam Tua ikut tertawa.",
+        "image": "/images/bukti-teorema-lindstrom/fabel-5.webp",
+        "parentTip": "Inilah inti Teorema Lindström dalam bahasa anak-anak: penilai yang adil pasti punya batas pemeriksaan, dan sampai batas itu, ia bisa ditulis sebagai daftar aturan biasa."
+      }
+    ],
+    "moral": "Penilai yang adil tidak bisa membedakan dua hal yang tetap sama berapa kali pun diperiksa. Yang mengaku bisa melihat tanpa batas, biasanya sedang menebak."
+  },
+  "poem": {
+    "title": "Pantun Lubang di Luar Hitungan",
+    "subtitle": "Sepuluh bait pantun Melayu tentang penilai yang mengaku tanpa batas, buku potret yang selesai, papan congkak yang memanjang, dan lubang emas yang menjadi saksi, dari kaki Gunung Daik",
+    "image": "/images/bukti-teorema-lindstrom/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Pulau Pandan jauh ke tengah,",
+          "Gunung Daik bercabang tiga;",
+          "Neraca dicipta penuh megah,",
+          "Tiga janji dibawanya juga."
+        ]
+      },
+      {
+        "lines": [
+          "Sagu dijemur di atas tikar,",
+          "Tepung putih bagai kapas;",
+          "Neraca mengaku paling pintar,",
+          "Kompak dan terbilang tanpa batas."
+        ]
+      },
+      {
+        "lines": [
+          "Kerang kecil buah congkak,",
+          "Licin dipegang tiga keturunan;",
+          "Tunjuk sebuah, balas setapak,",
+          "Tujuh putaran jadi ukuran."
+        ]
+      },
+      {
+        "lines": [
+          "Lempeng sagu di atas pinggan,",
+          "Teh susu panas di cawan kaca;",
+          "Setiap halaman potret papan,",
+          "Yang tak ada pun ikut dibaca."
+        ]
+      },
+      {
+        "lines": [
+          "Sungai Daik mengalir sabar,",
+          "Menuju laut di kala senja;",
+          "Banyak papan sedikit gambar,",
+          "Buku tua selesai jua."
+        ]
+      },
+      {
+        "lines": [
+          "Kapal cepat ke Tanjungpinang,",
+          "Berangkat pagi ombak bergulung;",
+          "Pasangan dijejer di selasar panjang,",
+          "Darat dan sungai saling berhubung."
+        ]
+      },
+      {
+        "lines": [
+          "Atap limas di Balai Cerap,",
+          "Menghadap bukit bertiga puncak;",
+          "Setiap potong dapat dicerap,",
+          "Seluruh daftar pun tak tertolak."
+        ]
+      },
+      {
+        "lines": [
+          "Istana lama tinggal tiangnya,",
+          "Tersimpan cerita di Linggam Cahaya;",
+          "Lubang emas di luar hitungnya,",
+          "Bintang dikurangi tetap berjaya."
+        ]
+      },
+      {
+        "lines": [
+          "Burung serindit di dahan kelapa,",
+          "Hijau bulunya merah dadanya;",
+          "Padanan tak habis selama-lama,",
+          "Penilai wajar mesti sama capnya."
+        ]
+      },
+      {
+        "lines": [
+          "Pulau Pandan jauh ke tengah,",
+          "Gunung Daik bercabang tiga;",
+          "Penilai jujur tidaklah pongah,",
+          "Orde pertama tetap berjaga."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun adalah bentuk puisi yang paling dekat dengan kehidupan Melayu Kepulauan Riau, dipakai dalam upacara adat, nyanyian, dan pergaulan sehari-hari. Bait pertama dan terakhir meminjam sampiran pantun lama yang dihafal hampir setiap orang Melayu, “Pulau Pandan jauh ke tengah, Gunung Daik bercabang tiga”, yang menyebut gunung di Pulau Lingga itu; isinya diganti untuk topik ini. Setiap bait bersajak a-b-a-b, walau beberapa sajaknya longgar seperti pantun lisan: dua baris sampiran dari Daik, seperti sagu, congkak, Sungai Daik, kapal cepat ke Tanjungpinang, Balai Cerap, Museum Linggam Cahaya, dan burung serindit, lalu dua baris isi. Berturut-turut: tiga klaim Neraca; kekompakan dan sifat terbilang; uji tunjuk-padan $n$ putaran; potret berperingkat $n$ yang juga mencatat negasi; disjungsi potret yang hingga; papan panjang berisi semua pasangan; kekompakan yang memunculkan unsur tak standar; lubang $n^*$ yang tetap tak standar sesudah dikurangi; isomorfisme parsial yang memaksa cap sama; dan kesimpulan Teorema Lindström."
+  },
+  "verse": {
+    "surahTitle": "Lubang yang Tak Bernomor",
+    "subtitle": "Sembilan ayat alegoris tentang penilai yang mengaku tanpa batas, potret yang selesai, barisan yang tak berujung, dan saksi yang berdiri di luar semua hitungan",
+    "invocation": "Dengan kesabaran seorang kakek yang menyimpan buku potret, dan kejernihan seorang cucu yang menjejerkan papan di sepanjang selasar sampai ke laut.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah penilai yang berkata: aku lebih tajam dari segala yang tertulis, dan kedua janjiku pun lurus.",
+        "gloss": "Klaim yang akan dibantah: logika yang lebih ekspresif daripada orde pertama sekaligus kompak dan Löwenheim–Skolem."
+      },
+      {
+        "number": 2,
+        "text": "Barang siapa berhenti menyimak pada putaran yang ketujuh, maka timbangannya hanyalah kitab yang halamannya terhitung.",
+        "gloss": "Lema: kalimat yang peka sampai peringkat n ekuivalen dengan disjungsi hingga dari potret berperingkat n."
+      },
+      {
+        "number": 3,
+        "text": "Dan setiap halaman mencatat yang ada dan yang tiada, sebab yang tiada pun memiliki namanya sendiri.",
+        "gloss": "Potret memuat negasi kalimat yang salah, karena negasi tidak menambah peringkat kuantor."
+      },
+      {
+        "number": 4,
+        "text": "Lalu dibawakan kepadanya pasangan demi pasangan, makin serupa dari nomor ke nomor, dan ia tetap memisahkan keduanya.",
+        "gloss": "Andaian sebaliknya: untuk setiap n ada pasangan yang tahan n putaran tetapi dibedakan E."
+      },
+      {
+        "number": 5,
+        "text": "Maka dijejerkanlah semuanya dalam satu barisan, dan dituliskan satu kalimat yang menggambarkan seluruh barisan itu.",
+        "gloss": "Struktur besar 𝔎 dengan bilangan asli, relasi R, S, J, dan kalimat penggambar σ."
+      },
+      {
+        "number": 6,
+        "text": "Tidakkah kamu perhatikan: setiap potongan barisan itu terpenuhi, maka keseluruhannya pun terpenuhi, dan di dalamnya ada tempat di luar semua hitungan.",
+        "gloss": "Kekompakan memberi model σ dengan unsur tak standar n*."
+      },
+      {
+        "number": 7,
+        "text": "Di tempat itu pun ia memisahkan, sebab kalimat itu berlaku di setiap tempat, yang bernomor maupun yang tidak.",
+        "gloss": "𝔐ₙ* membenarkan E dan 𝔑ₙ* tidak."
+      },
+      {
+        "number": 8,
+        "text": "Tetapi dari tempat itu, mundur selangkah atau seribu langkah, masih tersisa langkah berikutnya; padanannya tak pernah habis.",
+        "gloss": "Karena n* − k > 0 untuk setiap k standar, J(n* − k, ·, ·) menyaksikan isomorfisme parsial."
+      },
+      {
+        "number": 9,
+        "text": "Dan penilai yang adil tidak memisahkan dua hal yang padanannya tak pernah habis. Itulah saksinya, dan itulah batasnya.",
+        "gloss": "Teorema isomorfisme parsial untuk logika abstrak memberi kontradiksi; maka logika itu tak lebih ekspresif daripada orde pertama."
+      }
+    ],
+    "closingReflection": "Ada godaan untuk percaya bahwa penilaian yang paling halus tak bisa diuraikan, bahwa rasa selalu melampaui kata. Teorema ini mengajarkan kerendahan hati yang lain: penilai yang menepati janji-janji baiknya selalu punya batas, dan sampai batas itu, penilaiannya bisa dituliskan. Barangkali begitu pula kejujuran: bukan mengaku melihat segalanya, tetapi tahu sampai di mana kita melihat."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Penilai Melihat Tanpa Batas?",
+    "setting": "Di selasar rumah panggung di Daik pada malam sesudah hujan, ketika lampu selasar dikerubungi laron, papan congkak kayu nangka tergeletak di atas tikar pandan, buku potret bersampul batik terbuka di halaman tengah, dan tiga puncak Gunung Daik hanya tampak sebagai siluet di langit yang mulai bersih",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, seseorang membawa logika baru, Neraca namanya, dan berkata bahwa logika itu lebih ekspresif daripada orde pertama, sekaligus kompak dan bersifat Löwenheim–Skolem ke bawah. Menurutmu, apa yang hendak dibantah oleh Teorema Lindström?",
+        "choices": [
+          {
+            "label": "Bahwa ketiga klaim itu bisa benar bersamaan, asalkan logikanya normal.",
+            "nextId": "t2",
+            "insight": "Tepat. Teorema Lindström berkata: logika normal yang kompak dan Löwenheim–Skolem tidak lebih ekspresif daripada orde pertama. Paling banyak dua dari tiga klaim itu bisa benar."
+          },
+          {
+            "label": "Bahwa logika itu kompak.",
+            "nextId": "t2",
+            "insight": "Kekompakan sendiri tidak dibantah; orde pertama pun kompak. Yang dibantah adalah gabungan ketiganya: lebih ekspresif, kompak, dan Löwenheim–Skolem sekaligus."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Untuk membantahnya, kita mulai dari lema. Andaikan sebuah kalimat $E$ tak bisa membedakan dua struktur yang setara-$n$. Apa yang ingin kita simpulkan tentang $E$?",
+        "choices": [
+          {
+            "label": "Bahwa $E$ ekuivalen dengan suatu kalimat orde pertama $D$, yaitu $\\mathrm{Mod}_L(E) = \\mathrm{Mod}(D)$.",
+            "nextId": "t3",
+            "insight": "Benar. Itulah lema di naskah: kepekaan yang terbatas sampai peringkat $n$ menjadikan kalimat abstrak setara dengan kalimat orde pertama."
+          },
+          {
+            "label": "Bahwa $E$ benar di semua struktur.",
+            "nextId": "t3",
+            "insight": "Tidak harus. $E$ boleh membedakan banyak struktur, asalkan tidak membedakan dua struktur yang setara-$n$. Kesimpulannya: $E$ ekuivalen dengan kalimat orde pertama."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Untuk membangun kalimat orde pertama itu, kita membuat potret $D_{\\mathfrak{M}}$ untuk setiap struktur: konjungsi semua kalimat berperingkat paling tinggi $n$ yang benar di $\\mathfrak{M}$. Mengapa konjungsi itu hingga, padahal kalimat berperingkat paling tinggi $n$ tak terhingga banyaknya?",
+        "choices": [
+          {
+            "label": "Karena dalam bahasa relasional yang hingga, kalimat-kalimat itu hanya hingga banyak sampai ekuivalensi logis, jadi cukup diambil satu wakil dari setiap kelompok.",
+            "nextId": "t4",
+            "insight": "Tepat. $D$, $D \\land D$, $D \\land D \\land D$ semuanya berbeda sebagai untaian simbol, tetapi ekuivalen. Sampai ekuivalensi, hanya ada hingga banyak."
+          },
+          {
+            "label": "Karena setiap struktur hanya membenarkan hingga banyak kalimat.",
+            "nextId": "t4",
+            "insight": "Struktur membenarkan tak terhingga banyak kalimat. Yang hingga adalah banyaknya kalimat berperingkat paling tinggi $n$ sampai ekuivalensi logis, dalam bahasa relasional yang hingga."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bila $\\mathfrak{N}$ membenarkan potret $D_{\\mathfrak{M}}$, apakah $\\mathfrak{N}$ pasti setara-$n$ dengan $\\mathfrak{M}$? Bagaimana dengan kalimat yang salah di $\\mathfrak{M}$?",
+        "choices": [
+          {
+            "label": "Pasti. Kalimat yang salah di $\\mathfrak{M}$ punya negasi yang benar di $\\mathfrak{M}$ dengan peringkat yang sama, jadi negasi itu masuk potret dan benar di $\\mathfrak{N}$.",
+            "nextId": "t5",
+            "insight": "Benar. Negasi tidak menambah peringkat, sehingga potret mengunci kedua arah: $\\mathfrak{N} \\vDash D_{\\mathfrak{M}}$ tepat bila $\\mathfrak{N} \\equiv_n \\mathfrak{M}$."
+          },
+          {
+            "label": "Belum tentu, karena potret hanya mencatat kalimat yang benar.",
+            "nextId": "t5",
+            "insight": "Potret memang hanya memuat kalimat yang benar di $\\mathfrak{M}$, tetapi untuk setiap kalimat yang salah, negasinya benar dan berperingkat sama. Jadi yang salah pun tercatat lewat negasinya."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Lalu $D$ adalah disjungsi potret dari semua model $E$. Model $E$ mungkin tak terhingga banyaknya. Mengapa $D$ tetap kalimat yang sah?",
+        "choices": [
+          {
+            "label": "Karena potret-potret itu hanya hingga banyak sampai ekuivalensi: setiap potret adalah konjungsi dari sebagian himpunan wakil yang hingga.",
+            "nextId": "t6",
+            "insight": "Tepat. Himpunan hingga hanya punya hingga banyak himpunan bagian. Banyak model, sedikit potret."
+          },
+          {
+            "label": "Karena disjungsi tak hingga boleh dalam orde pertama.",
+            "nextId": "t6",
+            "insight": "Orde pertama tidak mengenal disjungsi tak hingga. $D$ sah karena, sampai ekuivalensi, potret-potret yang berbeda hanya hingga banyak."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Lema sudah di tangan. Untuk membuktikan teoremanya, cukup menunjukkan apa?",
+        "choices": [
+          {
+            "label": "Bahwa untuk setiap $E$ ada $n$ sehingga dua struktur yang setara-$n$, atau tahan $n$ putaran, selalu sepakat pada $E$.",
+            "nextId": "t7",
+            "insight": "Benar. Bila $n$ itu ada, lema mengubah $E$ menjadi kalimat orde pertama. Karena bahasanya hingga dan relasional, setara-$n$ boleh diganti $I_n(\\langle\\rangle, \\langle\\rangle)$."
+          },
+          {
+            "label": "Bahwa setiap $E$ hanya punya model terbilang.",
+            "nextId": "t7",
+            "insight": "Itu bukan sasaran kita. Cukup menunjukkan bahwa untuk setiap $E$ ada $n$ sehingga struktur yang tahan $n$ putaran sepakat pada $E$; lema mengurus sisanya."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Andaikan sebaliknya: untuk setiap $n$ ada pasangan $\\mathfrak{M}_n$, $\\mathfrak{N}_n$ yang tahan $n$ putaran tetapi dibedakan $E$. Apakah salah satu pasangan bernomor biasa ini sudah memberi kontradiksi?",
+        "choices": [
+          {
+            "label": "Belum. Setiap pasangan bernomor $n$ hanya dijamin tahan $n$ putaran, dan itu tidak cukup untuk isomorfisme parsial.",
+            "nextId": "t8",
+            "insight": "Tepat. Kontradiksi membutuhkan pasangan yang padanannya tak pernah habis, dan tak ada pasangan bernomor biasa yang dijamin begitu."
+          },
+          {
+            "label": "Sudah, pasangan yang nomornya besar praktis sama.",
+            "nextId": "t8",
+            "insight": "Praktis sama belum cukup. Pasangan nomor $n$ hanya tahan $n$ putaran, dan pada putaran ke-$(n+1)$ Penantang mungkin menang. Kita membutuhkan pasangan yang tahan tanpa batas."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Maka semua pasangan dijejerkan dalam satu struktur besar bersama bilangan asli, dengan relasi $R$, $S$, dan $J$. Untuk apa relasi $J$, dengan $J(n, \\mathbf{a}, \\mathbf{b})$ tepat bila $I_n(\\mathbf{a}, \\mathbf{b})$?",
+        "choices": [
+          {
+            "label": "Agar kalimat logika kita bisa berbicara tentang “tahan $n$ putaran” sebagai relasi biasa di dalam struktur, termasuk untuk $n$ yang nanti tak standar.",
+            "nextId": "t9",
+            "insight": "Benar. $J$ memindahkan relasi balasan ke dalam struktur, sehingga kalimat penggambar bisa menuntut bahwa $J$ mengikuti aturan rekursif $I_n$ di setiap unsur urutan."
+          },
+          {
+            "label": "Untuk menghitung banyaknya unsur setiap struktur.",
+            "nextId": "t9",
+            "insight": "Bukan. $J$ mencatat deret tunjukan mana yang masih tahan $n$ putaran. Dengan begitu “tahan $n$ putaran” menjadi relasi yang bisa disebut dalam kalimat."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Kalimat penggambar berlaku di struktur besar. Dengan kekompakan, kita memperoleh model yang urutannya memuat $n^*$, unsur sesudah semua bilangan standar. Bagaimana kekompakan memberikannya?",
+        "choices": [
+          {
+            "label": "Tambahkan konstanta $c$ dan kalimat “$c$ sesudah unsur ke-$k$” untuk setiap $k$; setiap bagian hingga dipenuhi struktur besar dengan $c$ cukup besar, jadi seluruhnya terpenuhkan.",
+            "nextId": "t10",
+            "insight": "Tepat. Naskah tidak merincinya, tetapi inilah cara yang lazim, sama seperti saat kekompakan memunculkan model aritmetika tak standar."
+          },
+          {
+            "label": "Dengan mengambil bilangan asli terbesar.",
+            "nextId": "t10",
+            "insight": "Bilangan asli terbesar tidak ada. Kekompakan memberi model baru yang memuat unsur di luar semua bilangan standar, lewat konstanta baru dan kalimat “$c$ sesudah unsur ke-$k$”."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Di model itu ada pasangan $\\mathfrak{M}_{n^*}$ dan $\\mathfrak{N}_{n^*}$, dan $E$ masih membedakannya. Mengapa himpunan pasangan barisan dengan $J(n^* - k, \\mathbf{a}, \\mathbf{b})$ memenuhi sifat bolak-balik?",
+        "choices": [
+          {
+            "label": "Karena $n^* - k > 0$ untuk setiap $k$ standar, jadi setiap pasangan barisan selalu masih punya satu putaran lagi untuk diperpanjang.",
+            "nextId": "t11",
+            "insight": "Benar. Di lubang tak standar, sisa putaran tak pernah habis. Setiap tunjukan baru punya balasan, dan pasangan yang diperpanjang tetap tercatat."
+          },
+          {
+            "label": "Karena $n^*$ sama dengan nol.",
+            "nextId": "t11",
+            "insight": "Kebalikannya: $n^*$ tak standar, jauh sesudah nol. Justru karena itu $n^* - k > 0$ untuk setiap $k$ standar, dan selalu tersisa satu putaran lagi."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Jadi $\\mathfrak{M}_{n^*} \\simeq_p \\mathfrak{N}_{n^*}$. Apa yang dikatakan teorema dari topik sebelumnya tentang pasangan seperti itu?",
+        "choices": [
+          {
+            "label": "Dalam logika normal yang Löwenheim–Skolem, keduanya setara dalam $L$, jadi harus sepakat pada $E$. Itu bertentangan dengan $E$ yang membedakannya.",
+            "nextId": "t12",
+            "insight": "Tepat. Inilah kontradiksinya. Andaian kita gugur: untuk setiap $E$ ada $n$, dan lema menjadikan $E$ kalimat orde pertama."
+          },
+          {
+            "label": "Keduanya pasti isomorfik.",
+            "nextId": "t12",
+            "insight": "Belum tentu isomorfik; keduanya bisa tak terbilang. Yang dijamin teorema topik sebelumnya adalah setara dalam $L$, dan itu sudah cukup untuk kontradiksi."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang seluruh bukti. Lema berkata: penilai yang berhenti menyimak pada putaran $n$ hanyalah buku potret yang ditulis ulang, sebuah kalimat orde pertama. Teorema berkata: penilai yang kompak dan bersifat Löwenheim–Skolem pasti berhenti menyimak pada putaran tertentu, sebab bila tidak, kekompakan memunculkan pasangan di lubang tak bernomor yang padanannya tak pernah habis, dan penilai yang wajar tak boleh membedakannya. Maka orde pertama tak bisa dilampaui tanpa mengorbankan salah satu sifatnya. Malam ini, bila engkau melihat papan congkak, ingatlah bahwa di luar lubang terakhir yang bisa dihitung, masih ada lubang yang menjadi saksi."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Syifa · Congkak & Logika",
+    "authorHandle": "@syifa_kakidaik",
+    "authorBio": "Kelas sebelas di Daik, Lingga. Main congkak sama Tok Ngah tiap senja, bantu-bantu di Balai Cerap tiap Sabtu. Suka lempeng sagu dan bukti kontradiksi.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Sepupuku bikin program penilai papan congkak, katanya LEBIH TAJAM dari aturan tertulis mana pun, plus kompak, plus selalu cukup dengan papan yang buahnya bisa dinomori. Ternyata klaim kayak gini persis yang dibantah TEOREMA LINDSTRÖM. Utas, ya:",
+        "likes": "612",
+        "reposts": "143"
+      },
+      {
+        "index": 2,
+        "text": "1/ Pertama: LEMA. Kalau penilaimu nggak bisa bedain dua papan yang tahan n putaran uji tunjuk-padan, maka penilaimu cuma daftar potret. Potret = semua kalimat berperingkat ≤ n yang benar di papan itu. Dan potret kayak gitu jumlahnya HINGGA.",
+        "formula": "D_{\\mathfrak{M}} = \\bigwedge \\{D \\mid \\mathfrak{M} \\vDash D, \\; \\operatorname{qr}(D) \\le n\\}",
+        "likes": "341",
+        "reposts": "72",
+        "reply": {
+          "handle": "@tokngah_lingga",
+          "displayName": "Tok Ngah",
+          "time": "2 jam lalu",
+          "text": "Bukuku cuma empat puluh halaman. Empat puluh tahun main congkak, tak pernah habis kertas."
+        }
+      },
+      {
+        "index": 3,
+        "text": "2/ Jadi kalimat abstrak E yang cuma peka sampai n = disjungsi potret dari semua modelnya. Hingga banyak potret → satu kalimat orde pertama biasa. Selesai bagian lema.",
+        "formula": "\\mathrm{Mod}_L(E) = \\mathrm{Mod}\\bigl(\\textstyle\\bigvee \\{D_{\\mathfrak{M}} \\mid \\mathfrak{M} \\vDash_L E\\}\\bigr)",
+        "likes": "288",
+        "reposts": "51"
+      },
+      {
+        "index": 4,
+        "text": "3/ Sekarang teoremanya. Andaikan penilai TAK punya batas: untuk tiap n ada pasangan papan yang tahan n putaran tapi dicap beda. Sepupuku beneran bikin generatornya, pasangan ke-1, ke-2, ke-100… (nanti ada plot twist).",
+        "formula": "\\mathfrak{M}_n \\approx_n \\mathfrak{N}_n, \\quad \\mathfrak{M}_n \\vDash_L E, \\quad \\mathfrak{N}_n \\nvDash_L E",
+        "likes": "305",
+        "reposts": "60"
+      },
+      {
+        "index": 5,
+        "text": "4/ Trik utamanya: jejerin SEMUA pasangan di satu struktur besar, kayak papan congkak super panjang. Lubang ke-n isinya pasangan ke-n. Plus buku catatan J: deret tunjukan mana yang masih tahan berapa putaran. Terus tulis SATU kalimat yang ngegambarin semuanya.",
+        "formula": "J(n, \\mathbf{a}, \\mathbf{b}) \\iff I_n(\\mathbf{a}, \\mathbf{b})",
+        "likes": "402",
+        "reposts": "95"
+      },
+      {
+        "index": 6,
+        "text": "5/ Kekompakan masuk. Tambah syarat “ada lubang sesudah lubang ke-k” buat tiap k. Tiap potongan hingga kepenuhan → semuanya kepenuhan → ada LUBANG DI LUAR SEMUA HITUNGAN, n*. Aku sampai mimpiin lubang ini, warnanya emas.",
+        "formula": "n^* > k \\quad \\text{untuk setiap } k \\in \\mathbb{N}",
+        "likes": "517",
+        "reposts": "128",
+        "reply": {
+          "handle": "@rizal_neraca",
+          "displayName": "Rizal",
+          "time": "1 jam lalu",
+          "text": "Aku masih trauma sama lubang emas itu.",
+          "nestedReply": {
+            "handle": "@syifa_kakidaik",
+            "displayName": "Syifa · Congkak & Logika",
+            "time": "1 jam lalu",
+            "text": "Lubang emas nggak salah apa-apa, Bang. Janjinya yang salah."
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Di lubang n*, kalimatnya bilang penilai masih nge-cap beda. TAPI sisa putarannya n* − k, dan itu > 0 buat tiap k biasa. Artinya padanannya NGGAK PERNAH HABIS → isomorfik parsial. Dan topik sebelumnya udah buktiin: penilai normal + Löwenheim–Skolem nggak bisa bedain pasangan isomorfik parsial. Kontradiksi!",
+        "formula": "\\mathfrak{M}_{n^*} \\simeq_p \\mathfrak{N}_{n^*} \\Rightarrow \\mathfrak{M}_{n^*} \\equiv_L \\mathfrak{N}_{n^*}",
+        "likes": "476",
+        "reposts": "110"
+      },
+      {
+        "index": 8,
+        "text": "7/ Kesimpulan: logika normal yang kompak + Löwenheim–Skolem ≤ orde pertama. Plot twist: Neraca ternyata cuma ngecek sampai 9 lapis, generatornya diam-diam nyalin contoh lama. Sekarang tulisan di Balai Cerap udah diganti jujur. Pulau Pandan jauh ke tengah, Gunung Daik bercabang tiga.",
+        "formula": "\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle",
+        "likes": "731",
+        "reposts": "204"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari selasar di kaki Gunung Daik.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Penilai yang berhenti menyimak pada putaran ketujuh hanyalah buku yang halamannya terhitung.",
+        "resonance": "Lema: bila $E$ tak membedakan struktur yang setara-$n$, maka $E$ ekuivalen dengan disjungsi hingga potret berperingkat $n$."
+      },
+      {
+        "number": "02",
+        "text": "Potret yang jujur juga mencatat apa yang tidak ada.",
+        "resonance": "Negasi tidak menambah peringkat, jadi $\\mathfrak{N} \\vDash D_{\\mathfrak{M}}$ tepat bila $\\mathfrak{N} \\equiv_n \\mathfrak{M}$."
+      },
+      {
+        "number": "03",
+        "text": "Banyak papan, sedikit potret.",
+        "resonance": "Model $E$ boleh tak terhingga banyaknya, tetapi potret berperingkat $n$ hanya hingga banyak sampai ekuivalensi."
+      },
+      {
+        "number": "04",
+        "text": "Tak ada pasangan bernomor yang cukup mirip; yang cukup mirip hanya pasangan di luar nomor.",
+        "resonance": "Pasangan $\\mathfrak{M}_n, \\mathfrak{N}_n$ hanya tahan $n$ putaran; baru pasangan di $n^*$ yang isomorfik parsial."
+      },
+      {
+        "number": "05",
+        "text": "Jejerkan semua kegagalan dalam satu barisan, dan kekompakan akan menunjukkan ujungnya yang tak bernomor.",
+        "resonance": "Struktur besar $\\mathfrak{K}$ dan kalimat $\\sigma$; kekompakan memberi model dengan unsur tak standar $n^*$."
+      },
+      {
+        "number": "06",
+        "text": "Dari tempat yang tak bernomor, mundur seribu langkah pun belum tiba di tempat bernomor.",
+        "resonance": "$n^* - k > 0$ dan tetap tak standar untuk setiap $k$ standar; inilah yang membuat $J(n^* - k, \\cdot, \\cdot)$ memenuhi sifat bolak-balik."
+      },
+      {
+        "number": "07",
+        "text": "Penilai yang adil tak memisahkan dua hal yang padanannya tak pernah habis.",
+        "resonance": "Untuk logika normal yang Löwenheim–Skolem, $\\mathfrak{M} \\simeq_p \\mathfrak{N}$ mengakibatkan $\\mathfrak{M} \\equiv_L \\mathfrak{N}$."
+      },
+      {
+        "number": "08",
+        "text": "Ketajaman di atas orde pertama selalu dibayar dengan salah satu janji.",
+        "resonance": "Teorema Lindström: logika normal yang kompak dan Löwenheim–Skolem tidak lebih ekspresif daripada orde pertama."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Sembilan Lapis dan Satu Lubang Emas",
+    "subtitle": "Catatan batin seorang mahasiswa informatika di kapal cepat dari Lingga ke Tanjungpinang, sehari sesudah programnya dibongkar oleh sepupunya sendiri",
+    "paragraphs": [
+      "Kapal berguncang setiap kali melewati ombak di selat, dan di jendela Pulau Lingga makin kecil, tiga puncak Gunung Daik masih kelihatan seperti tiga jari yang menunjuk awan, seperti yang selalu dikatakan Syifa, dan aku memegang halaman yang ia robek dari buku catatannya, tiga soal dengan tulisan tangan rapi, kerjakan di kapal, katanya, kalau Neraca-mu memang pintar ia boleh membantu, dan aku tertawa sendiri karena Neraca tidak pintar, Neraca cuma memeriksa sampai sembilan lapis, sembilan, aku sendiri yang menulis batas itu dua bulan lalu supaya programnya tidak lambat, lalu aku lupa, lalu aku membuat program kedua yang membuat contoh-contoh, dan program kedua itu, karena aku malas, menyalin pasangan lama dan memberinya nomor baru, jadi semua pasangan sesudah nomor sembilan sebenarnya pasangan lama berbaju baru, dan aku memamerkannya kepada Tok Ngah seolah-olah itu bukti bahwa Neraca tak punya batas, betapa malunya, dan Tok Ngah hanya menuang teh susu dan berkata tiga janji sekaligus, biasanya satu di antaranya bohong.",
+      "Yang membuatku tak bisa tidur semalam bukan malunya, tapi lubang emas itu, Syifa menjejerkan semua papan di selasar, darat dan sungai, lalu menulis satu kalimat di sampul bukunya, lalu menambahkan baris demi baris, ada lubang sesudah lubang pertama, sesudah lubang kedua, sesudah lubang keseribu, dan setiap potongan hingga dipenuhi selasar kami, cukup taruh bintangnya jauh, dan karena aku sendiri yang bilang Neraca kompak, seluruh daftar harus dipenuhi suatu selasar, dan di selasar itu ada lubang yang tidak bernomor biasa, dan di lubang itu Neraca masih memberi cap berbeda karena kalimatnya menuntut begitu di setiap lubang, tapi dari lubang itu kau bisa mundur satu, dua, seratus putaran dan masih belum habis, jadi kedua papan di sana bisa dipadankan selamanya, dan penilai yang wajar dan puas dengan papan bernomor tak boleh membedakan papan yang bisa dipadankan selamanya, jadi salah satu janjiku pasti bohong, atau Neraca memang berhenti di suatu putaran, dan ternyata memang berhenti, di sembilan, ironis sekali, Syifa membuktikan bahwa Neraca pasti punya batas sebelum aku sendiri ingat di mana batasnya.",
+      "Sekarang aku berpikir tentang Neraca kedua, Neraca yang bisa mencap papan yang buahnya hingga, yang tak bisa ditulis oleh aturan orde pertama mana pun, dan aku tahu harganya, Neraca kedua tak akan kompak, karena kalau ia kompak dan terbilang dan wajar, Syifa akan menjejerkan papan-papan lagi dan menemukan lubang emas lagi, jadi aku harus memilih, dan anehnya pilihan itu terasa lega, seperti Tok Ngah yang bilang penilai yang jujur selalu punya batas, yang tak jujur hanya yang mengaku tak punya, dan di luar jendela Gunung Daik sudah hilang, tinggal laut dan pulau-pulau kecil yang lewat satu per satu, satu, dua, tiga, dan aku iseng membayangkan pulau yang lewat sesudah semuanya, pulau di luar semua hitungan, yang tak pernah tiba tapi tetap ada di laut, seperti kata Tok Ngah tentang kapal dari Pulau Pandan, dan aku membuka halaman Syifa dan mulai mengerjakan soal pertama, tunjukkan bahwa 𝓘 tidak kosong, dan untuk pertama kalinya sejak kemarin aku tersenyum tanpa malu."
+    ]
+  },
+  "song": {
+    "title": "Lubang Emas di Ujung Selasar",
+    "artist": "Sanggar Zapin Bukit Daik",
+    "album": "Almanak Teorema Lindström · Lagu Penutup",
+    "tempo": "92 BPM · Irama zapin Melayu",
+    "keySignature": "D Minor",
+    "coverImage": "/images/bukti-teorema-lindstrom/lagu-cover.webp",
+    "gradientFrom": "#1F3A4A",
+    "gradientTo": "#C9962F",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Di selasar kayu nangka, buah kerang bergulir,",
+          "Neraca datang bangga, katanya tak berakhir,",
+          "Lebih tajam dari kalam, kompak dan terbilang,",
+          "Tok Ngah hanya tersenyum, satu janji pasti hilang."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Jejerkan, jejerkan sampai ke laut,",
+          "Pasangan demi pasangan tak terhitung surut,",
+          "Di luar semua nomor ada lubang emas,",
+          "Padanannya tak habis, penilai pun lepas."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Buku potret bersampul batik di lemari tua,",
+          "Setiap halaman satu papan, yang ada dan yang tiada,",
+          "Banyak papan sedikit potret, bukunya pun tamat,",
+          "Penilai yang berhenti menyimak hanyalah kalimat."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Mundur satu dari bintang, belum juga sampai,",
+          "Mundur seribu dari bintang, putaran tak usai,",
+          "Dua papan di sana dipadankan selamanya,",
+          "Penilai yang wajar mesti sama capnya."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kalau ingin lebih tajam, lepaskan satu janji,",
+          "Kompak atau terbilang, pilihlah dengan hati,",
+          "Orde pertama berdiri di tepian selat,",
+          "Tak bisa dilampaui tanpa membayar berat."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": [
+          "Pulau Pandan jauh ke tengah, Gunung Daik bercabang tiga,",
+          "Di luar lubang terakhir, lubang emas tetap menjaga."
+        ]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama zapin Melayu, diiringi gambus yang memetik melodi dan marwas, gendang kecil bermuka satu, yang menjaga ketukan, seperti zapin yang hidup di Kepulauan Riau. Bait 1 dinyanyikan ringan dan sedikit menyindir, seperti Rizal yang datang dengan bangga. Reff dinyanyikan bersama, dan marwas memainkan pola yang berpindah satu ketuk setiap putaran, seperti pasangan papan yang dijejerkan makin jauh; pada baris ketiga gambus naik satu oktaf untuk lubang emas. Bait 2 melambat seperti orang membalik halaman buku tua. Bait 3 dinyanyikan dengan tempo yang tak berubah dari baris ke baris, menggambarkan putaran yang tak pernah habis. Bridge memberi jeda bagi gambus sendirian, lalu Outro mengutip sampiran pantun lama tentang Pulau Pandan dan Gunung Daik, dan berhenti pada nada yang menggantung, seolah lagunya sendiri masih memanjang ke laut."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Selasar Sampai ke Laut",
+    "intro": "Duduklah dengan nyaman, punggung tegak tetapi santai, tangan di pangkuan. Kita akan berjalan dari selasar rumah panggung di Daik, melewati buku potret dan papan-papan yang berjejer, sampai ke lubang yang terletak di luar semua hitungan.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Senja di Kaki Gunung Daik",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu duduk bersila di selasar kayu sebuah rumah panggung. Di depanmu, tiga puncak Gunung Daik berdiri di balik pepohonan, dan matahari rendah membuat sungai di bawah rumah berkilau emas. Hiruplah bau tepung sagu yang dijemur dan teh susu yang baru dituang.",
+        "sensoryCue": "Rasakan papan kayu yang hangat di bawahmu dan angin sungai di wajahmu.",
+        "image": "/images/bukti-teorema-lindstrom/guided-1.webp",
+        "conceptAnchor": "Pertanyaan topik: bisakah sebuah logika lebih ekspresif daripada orde pertama sekaligus kompak dan Löwenheim–Skolem?"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Buku Potret Bersampul Batik",
+        "durationSeconds": 35,
+        "prompt": "Sebuah buku tua terbuka di pangkuanmu. Setiap halaman berisi potret satu papan congkak: bukan gambar, melainkan daftar hal yang bisa diketahui sampai kedalaman tertentu, termasuk hal-hal yang tidak ada. Balik halaman demi halaman. Perhatikan bahwa halamannya terbatas, walau papan di dunia tak terhitung banyaknya.",
+        "sensoryCue": "Banyak papan, sedikit potret: bukunya selesai di tanganmu.",
+        "image": "/images/bukti-teorema-lindstrom/section-potret.webp",
+        "conceptAnchor": "Lema: kalimat yang peka sampai peringkat n setara dengan disjungsi hingga potret berperingkat n"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Papan-Papan Berjejer",
+        "durationSeconds": 35,
+        "prompt": "Berdirilah dan lihat selasar dipenuhi papan congkak, dua baris berhadapan: sisi darat dan sisi sungai. Pasangan pertama di dekatmu, pasangan kedua di sebelahnya, dan seterusnya. Makin jauh, makin mirip kedua papannya. Di ujung selasar ada buku catatan besar yang mencatat berapa putaran setiap pasangan bertahan.",
+        "sensoryCue": "Semua pasangan, sekaligus, dalam satu barisan yang tak berujung.",
+        "image": "/images/bukti-teorema-lindstrom/section-papan.webp",
+        "conceptAnchor": "Struktur besar 𝔎 dengan bilangan asli, relasi R, S, dan J"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Lubang di Luar Semua Hitungan",
+        "durationSeconds": 40,
+        "prompt": "Selasar memanjang menjadi papan congkak yang menjulur ke laut malam. Berjalanlah menyusurinya: satu, dua, seratus, sejuta. Semua lubang bernomor kini di belakangmu. Di depanmu masih ada sepasang lubang yang berkilau emas, tanpa nomor biasa. Berjongkoklah di sana.",
+        "sensoryCue": "Rasakan bahwa tempat ini sesudah semuanya, tetapi tetap ada.",
+        "image": "/images/bukti-teorema-lindstrom/section-lubang.webp",
+        "conceptAnchor": "Kekompakan memberi unsur tak standar n* sesudah semua bilangan standar"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Padanan yang Tak Pernah Habis",
+        "durationSeconds": 40,
+        "prompt": "Tunjuk satu buah di lubang kiri, dan temukan padanannya di lubang kanan. Tunjuk lagi, dan lagi. Mundur satu putaran, seratus putaran, dan masih tersisa putaran berikutnya. Kedua papan tak pernah bisa dibedakan. Lalu tariklah napas panjang, dan sadari bahwa penilai yang adil harus menyebut keduanya sama. Bukalah matamu perlahan.",
+        "sensoryCue": "Di tempat yang tak bernomor, permainan tak pernah selesai.",
+        "image": "/images/bukti-teorema-lindstrom/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Isomorfisme parsial di n* dan kontradiksi yang menuntaskan Teorema Lindström"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang bukti Teorema Lindström: dari isi teorema dan lemanya, potret berperingkat $n$, dan mengapa disjungsinya hingga, sampai struktur besar dengan relasi $R$, $S$, $J$, unsur tak standar $n^*$, isomorfisme parsial di lubang tak bernomor, peran setiap sifat, jebakan umum, dan logika-logika yang lebih kuat.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa bunyi Teorema Lindström?",
+        "answer": "Bila sebuah logika abstrak $\\langle L, \\vDash_L \\rangle$ punya sifat kekompakan dan sifat Löwenheim–Skolem ke bawah, maka $\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle$: setiap kalimatnya punya padanan kalimat orde pertama dengan kelas model yang sama. Karena logika normal juga setidaknya seekspresif orde pertama, logika itu setara dengan orde pertama. Buktinya memakai kenormalan, jadi teorema dibaca untuk logika normal.",
+        "formula": "\\langle L, \\vDash_L \\rangle \\text{ kompak dan Löwenheim–Skolem} \\Rightarrow \\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa isi lema yang mendahului teorema?",
+        "answer": "Bila $E \\in L(\\mathcal{L})$ dengan $\\mathcal{L}$ hingga, dan ada $n$ sehingga dua struktur yang setara-$n$ tak pernah dibedakan $E$, maka $E$ ekuivalen dengan suatu kalimat orde pertama $D$, yaitu $\\mathrm{Mod}_L(E) = \\mathrm{Mod}(D)$.",
+        "formula": "\\mathfrak{M} \\equiv_n \\mathfrak{N}, \\; \\mathfrak{M} \\vDash_L E \\Rightarrow \\mathfrak{N} \\vDash_L E \\quad \\Longrightarrow \\quad \\mathrm{Mod}_L(E) = \\mathrm{Mod}(D)"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apa itu potret berperingkat $n$?",
+        "answer": "Sebutan kita untuk $D_{\\mathfrak{M}}$: konjungsi semua kalimat orde pertama berperingkat kuantor paling tinggi $n$ yang benar di $\\mathfrak{M}$. Naskah tidak memberinya nama. Konjungsi ini hingga, dan struktur $\\mathfrak{N}$ membenarkannya tepat bila $\\mathfrak{N} \\equiv_n \\mathfrak{M}$.",
+        "formula": "D_{\\mathfrak{M}} = \\bigwedge \\{D \\mid \\mathfrak{M} \\vDash D, \\; \\operatorname{qr}(D) \\le n\\}"
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa garis besar bukti teorema?",
+        "answer": "Berkat lema, cukup ditunjukkan bahwa setiap $E$ hanya peka sampai suatu peringkat $n$. Andaikan tidak: ada pasangan $\\mathfrak{M}_n \\approx_n \\mathfrak{N}_n$ yang dibedakan $E$ untuk setiap $n$. Semua pasangan dimuat dalam satu struktur bersama bilangan asli, dan sebuah kalimat $\\sigma$ menggambarkannya. Kekompakan memberi model dengan unsur tak standar $n^*$. Pasangan di $n^*$ ternyata isomorfik parsial, jadi setara dalam $L$, padahal $E$ membedakannya. Kontradiksi."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa beda $\\equiv_n$, $\\approx_n$, $\\simeq_p$, dan $\\equiv_L$?",
+        "answer": "$\\mathfrak{M} \\equiv_n \\mathfrak{N}$: sepakat pada semua kalimat orde pertama berperingkat paling tinggi $n$. $\\mathfrak{M} \\approx_n \\mathfrak{N}$: $I_n(\\langle\\rangle, \\langle\\rangle)$, tahan $n$ putaran; untuk bahasa relasional hingga, sama dengan $\\equiv_n$. $\\mathfrak{M} \\simeq_p \\mathfrak{N}$: isomorfik parsial, ada himpunan isomorfisme parsial dengan sifat bolak-balik. $\\mathfrak{M} \\equiv_L \\mathfrak{N}$: sepakat pada semua kalimat logika abstrak $L$."
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa naskah memakai huruf $E$ dan $D$?",
+        "answer": "Bab ini memakai satu jenis huruf untuk kalimat logika abstrak dan jenis lain untuk formula orde pertama, supaya jelas bahwa kalimat abstrak tidak harus dibangun seperti formula biasa. Di topik-topik bab ini, $E$ dipakai untuk kalimat abstrak dan $D$ untuk kalimat orde pertama. Naskah juga memakai $D$ untuk kalimat penggambar di bukti teorema; kita menamainya $\\sigma$ agar tak tertukar."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $J(n^* - k, \\mathbf{a}, \\mathbf{b})$?",
+        "answer": "$J$ adalah relasi yang dimasukkan ke struktur besar dengan $J(n, \\mathbf{a}, \\mathbf{b})$ tepat bila $I_n(\\mathbf{a}, \\mathbf{b})$. Di model tak standar, $n^* - k$ adalah unsur urutan yang terletak $k$ langkah sebelum $n^*$; ia ada karena urutannya diskret dan $n^*$ tak standar. Jadi $J(n^* - k, \\mathbf{a}, \\mathbf{b})$ berarti barisan sepanjang $k$ itu masih tahan $n^* - k$ putaran lagi.",
+        "formula": "\\langle \\mathbf{a}, \\mathbf{b} \\rangle \\in \\mathcal{I} \\iff J(n^* - k, \\mathbf{a}, \\mathbf{b})"
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Bukankah $D$, disjungsi atas semua model $E$, bisa tak hingga panjangnya?",
+        "answer": "Sebagai disjungsi atas model, ya, model $E$ bisa tak terhingga banyaknya. Tetapi disjung-disjungnya, potret-potret berperingkat $n$, hanya hingga banyak sampai ekuivalensi logis, sebab setiap potret adalah konjungsi dari sebagian himpunan wakil yang hingga. Jadi cukup satu wakil dari setiap potret, dan $D$ adalah kalimat orde pertama yang hingga."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah potret hanya mencatat kalimat yang benar? Bukankah struktur lain bisa punya hal tambahan?",
+        "answer": "Potret memang hanya memuat kalimat yang benar di $\\mathfrak{M}$. Tetapi bila $D$ salah di $\\mathfrak{M}$, maka $\\lnot D$ benar di $\\mathfrak{M}$ dan peringkatnya sama, jadi $\\lnot D$ ada di potret. Struktur yang membenarkan potret harus membenarkan $\\lnot D$ juga. Jadi tak ada hal tambahan berperingkat paling tinggi $n$ yang lolos.",
+        "formula": "\\operatorname{qr}(\\lnot D) = \\operatorname{qr}(D)"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Mengapa kontradiksi tidak bisa didapat dari pasangan bernomor biasa, misalnya nomor sejuta?",
+        "answer": "Pasangan bernomor sejuta hanya dijamin tahan sejuta putaran. Pada putaran berikutnya Penantang bisa saja menang, jadi pasangan itu belum tentu isomorfik parsial, dan teorema isomorfisme parsial tidak bisa dipakai. Kita membutuhkan pasangan yang tahan tanpa batas, dan pasangan seperti itu baru muncul di unsur tak standar."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Apakah pernyataan teorema cukup menyebut kekompakan dan Löwenheim–Skolem saja?",
+        "answer": "Naskah hanya menyebut kedua sifat itu di pernyataan teorema, tetapi buktinya memakai sifat isomorfisme, relativisasi, dan sifat kenormalan lain, serta teorema isomorfisme parsial yang mensyaratkan logika normal. Pengantar bab juga menyebut “syarat-syarat lain tertentu”. Jadi teorema harus dibaca untuk logika normal."
+      },
+      {
+        "id": "faq-12",
+        "category": "Analogi",
+        "question": "Bagaimana kisah Neraca memetakan bukti ini?",
+        "answer": "Neraca adalah logika abstrak, capnya adalah kalimat $E$. Buku potret Tok Ngah adalah disjungsi potret, kalimat orde pertama dari lema. Papan-papan yang dijejerkan di selasar adalah struktur besar $\\mathfrak{K}$, buku catatan di ujung selasar adalah relasi $J$, kalimat di sampul buku adalah $\\sigma$, dan lubang emas dalam mimpi Syifa adalah unsur tak standar $n^*$."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Mengapa lubang emas itu tak pernah habis putarannya?",
+        "answer": "Di lubang bernomor tujuh, setiap tunjukan mengurangi sisa putaran, dan sesudah tujuh tunjukan habis. Di lubang $n^*$, sesudah $k$ tunjukan sisanya $n^* - k$, dan untuk setiap $k$ biasa bilangan itu masih tak standar, jadi masih lebih besar dari nol. Tak ada bilangan biasa yang bisa menghabiskannya.",
+        "formula": "n^* - k > 0 \\quad \\forall k \\in \\mathbb{N}"
+      },
+      {
+        "id": "faq-14",
+        "category": "Lanjutan",
+        "question": "Bagaimana tepatnya kekompakan memberi unsur tak standar?",
+        "answer": "Naskah tidak merincinya. Cara yang lazim: tambahkan konstanta baru $c$ dan, untuk setiap $k$, kalimat orde pertama $\\tau_k$ yang berkata $c$ terletak sesudah unsur ke-$k$ urutan. Setiap himpunan bagian hingga dari $\\{\\sigma\\} \\cup \\{\\tau_k\\}$ dipenuhi struktur besar dengan $c$ ditafsirkan sebagai bilangan asli yang cukup besar. Kekompakan memberi model untuk seluruhnya, dan di sana $c$ sesudah semua unsur standar.",
+        "formula": "\\{\\sigma\\} \\cup \\{\\tau_k \\mid k \\in \\mathbb{N}\\} \\text{ terpenuhkan}"
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Di mana sifat Löwenheim–Skolem dipakai?",
+        "answer": "Tidak secara langsung di bukti Lindström, melainkan di dalam teorema topik sebelumnya: dalam logika normal yang Löwenheim–Skolem, struktur yang isomorfik parsial setara dalam $L$. Di sana, pembeda ditekan ke model terbilang, dan struktur terbilang yang isomorfik parsial ternyata isomorfik, sehingga sifat isomorfisme memberi kontradiksi."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa struktur besar perlu memuat barisan hingga dan predikat penyambungan?",
+        "answer": "Relasi balasan $I_n$ berbicara tentang pasangan barisan, dan definisi rekursifnya membutuhkan barisan yang diperpanjang satu unsur, $\\mathbf{a}a$. Agar kalimat $\\sigma$ bisa menuntut bahwa $J$ mengikuti aturan $I_n$ di setiap unsur urutan, barisan harus menjadi unsur struktur, dan perpanjangan barisan harus bisa disebut lewat predikat seperti $Q$."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa kalimat $\\sigma$ membutuhkan sifat relativisasi?",
+        "answer": "Bagian $\\sigma$ yang berkata $\\mathfrak{M}_n \\vDash_L E$ harus membaca $E$ di dalam substruktur yang semestanya $\\{a \\mid R(a, n)\\}$, dengan $n$ sebagai parameter. Sifat relativisasi menjamin adanya kalimat di $L$ yang melakukan persis itu untuk relasi $R$ dan parameter $n$. Ini penjelasan kita; naskah hanya menyebut bahwa kalimat itu ada."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Logika apa saja yang lebih kuat dari orde pertama, dan sifat apa yang mereka hilangkan?",
+        "answer": "Pengayaan di luar naskah. Logika dengan kuantor “ada tak hingga banyak $x$” tidak kompak, tetapi tetap Löwenheim–Skolem ke bawah. Logika dengan konjungsi dan disjungsi terbilang, $L_{\\omega_1 \\omega}$, juga tidak kompak tetapi tetap Löwenheim–Skolem ke bawah. Logika orde kedua kehilangan kedua sifat itu."
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Apakah bukti ini memakai induksi pada kalimat $E$?",
+        "answer": "Tidak, dan itu disengaja. Kalimat logika abstrak tidak harus dibangun dari bagian-bagian yang lebih kecil, jadi induksi pada kalimat tidak tersedia. Bukti ini hanya memakai sifat-sifat logika (kenormalan, kekompakan, Löwenheim–Skolem) dan pernyataan aljabar tentang struktur, seperti $I_n$ dan isomorfisme parsial. Induksi hanya dipakai pada kalimat orde pertama, di fakta pendukung tentang peringkat kuantor."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Coba sendiri: mengapa lema tidak berlaku untuk kalimat “banyak unsurnya hingga dan genap”?",
+        "answer": "Dalam bahasa tanpa simbol, untuk setiap $n$, himpunan berunsur $2n$ dan $2n + 1$ sama-sama punya sedikitnya $n$ unsur, jadi setara-$n$. Tetapi yang satu genap dan yang lain ganjil. Jadi tak ada $n$ yang membuat kalimat itu tak peka terhadap kesetaraan-$n$, dan hipotesis lema gagal. Memang, kalimat itu tak punya padanan orde pertama, dan menurut Teorema Lindström logika yang bisa menyatakannya pasti kehilangan kekompakan atau sifat Löwenheim–Skolem.",
+        "formula": "\\lvert A \\rvert = 2n, \\;\\; \\lvert B \\rvert = 2n + 1, \\quad A \\equiv_n B"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli bagian Lindström's Theorem dari bab Lindström's Theorem di Open Logic Project: lema yang mengubah kalimat abstrak berkepekaan terbatas menjadi kalimat orde pertama, beserta buktinya, lalu Teorema Lindström dan buktinya lewat struktur besar, kekompakan, unsur tak standar, dan isomorfisme parsial. Dua penamaan diubah agar tak tertukar: struktur besar yang di naskah dinamai $\\mathfrak{M}$ lagi kita namai $\\mathfrak{K}$, dan kalimat penggambarnya yang di naskah dinamai $D$ lagi kita namai $\\sigma$. Kalimat logika abstrak ditulis $E$, kalimat orde pertama $D$. Sesudahnya ada catatan tambahan yang ditandai: mengapa potret mengunci dua arah, mengapa disjungsinya hingga, contoh ukuran semesta, cara kekompakan memberi unsur tak standar, sifat bolak-balik di $n^*$, peran setiap sifat, logika yang lebih kuat, dan latihan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Teorema Lindström",
+        "body": "Bagian ini membuktikan ciri logika orde pertama yang dijanjikan di pengantar bab, dengan bahan dari dua bagian sebelumnya: logika abstrak, sifat kekompakan, sifat Löwenheim–Skolem, dan teorema bahwa struktur yang isomorfik parsial setara dalam logika normal yang bersifat Löwenheim–Skolem."
+      },
+      {
+        "kind": "prop",
+        "title": "Lema",
+        "body": "Misalkan $E \\in L(\\mathcal{L})$, dengan $\\mathcal{L}$ hingga, dan andaikan juga ada $n \\in \\mathbb{N}$ sehingga untuk setiap dua struktur $\\mathfrak{M}$ dan $\\mathfrak{N}$, bila $\\mathfrak{M} \\equiv_n \\mathfrak{N}$ dan $\\mathfrak{M} \\vDash_L E$ maka juga $\\mathfrak{N} \\vDash_L E$. Maka $E$ ekuivalen dengan suatu kalimat orde pertama, yaitu ada kalimat orde pertama $D$ sehingga $\\mathrm{Mod}_L(E) = \\mathrm{Mod}_L(D)$.",
+        "formula": "\\mathrm{Mod}_L(E) = \\mathrm{Mod}_L(D)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Lema",
+        "body": "Misalkan $n$ sedemikian sehingga setiap dua struktur $\\mathfrak{M}$ dan $\\mathfrak{N}$ yang setara-$n$ sepakat pada nilai yang diberikan kepada $E$. Ingat proposisi dari bagian isomorfisme parsial: dalam bahasa hingga hanya ada hingga banyak kalimat orde pertama yang peringkat kuantornya tidak lebih dari $n$, sampai ekuivalensi logis. Sekarang, untuk setiap struktur tetap $\\mathfrak{M}$, misalkan $D_{\\mathfrak{M}}$ adalah konjungsi semua kalimat orde pertama yang benar di $\\mathfrak{M}$ dengan $\\operatorname{qr} \\le n$ (konjungsi ini hingga), sehingga $\\mathfrak{N} \\vDash D_{\\mathfrak{M}}$ jika dan hanya jika $\\mathfrak{N} \\equiv_n \\mathfrak{M}$. Lalu tetapkan $D = \\bigvee \\{D_{\\mathfrak{M}} \\mid \\mathfrak{M} \\vDash_L E\\}$; disjungsi ini juga hingga (sampai ekuivalensi logis).\nKesimpulan $\\mathrm{Mod}_L(E) = \\mathrm{Mod}_L(D)$ mengikuti. Memang, bila $\\mathfrak{N} \\vDash_L D$ maka untuk suatu $\\mathfrak{M} \\vDash_L E$ berlaku $\\mathfrak{N} \\vDash D_{\\mathfrak{M}}$, dari mana juga $\\mathfrak{N} \\vDash_L E$ (menurut hipotesis lema). Sebaliknya, bila $\\mathfrak{N} \\vDash_L E$ maka $D_{\\mathfrak{N}}$ adalah salah satu disjung dalam $D$, dan karena $\\mathfrak{N} \\vDash D_{\\mathfrak{N}}$, juga $\\mathfrak{N} \\vDash_L D$.",
+        "formula": "D = \\bigvee \\{D_{\\mathfrak{M}} \\mid \\mathfrak{M} \\vDash_L E\\}"
+      },
+      {
+        "kind": "prop",
+        "title": "Teorema Lindström",
+        "body": "Misalkan $\\langle L, \\vDash_L \\rangle$ punya sifat kekompakan dan sifat Löwenheim–Skolem. Maka $\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle$ (jadi $\\langle L, \\vDash_L \\rangle$ setara dengan logika orde pertama).",
+        "formula": "\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema: Cukup Mencari n",
+        "body": "Menurut lema, cukup ditunjukkan bahwa untuk setiap $E \\in L(\\mathcal{L})$, dengan $\\mathcal{L}$ hingga, ada $n \\in \\mathbb{N}$ sehingga untuk setiap dua struktur $\\mathfrak{M}$ dan $\\mathfrak{N}$: bila $\\mathfrak{M} \\equiv_n \\mathfrak{N}$ maka $\\mathfrak{M}$ dan $\\mathfrak{N}$ sepakat pada $E$. Sebab dengan begitu $E$ ekuivalen dengan kalimat orde pertama, dari mana $\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle$ mengikuti. Karena kita bekerja dalam bahasa hingga yang relasional murni, menurut teorema dari bagian isomorfisme parsial kita bisa mengganti pernyataan $\\mathfrak{M} \\equiv_n \\mathfrak{N}$ dengan pernyataan aljabar yang bersesuaian, yaitu $I_n(\\emptyset, \\emptyset)$.",
+        "formula": "\\mathfrak{M} \\equiv_n \\mathfrak{N} \\iff I_n(\\emptyset, \\emptyset)"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema: Andaian dan Struktur Gabungan",
+        "body": "Diberikan $E$, andaikan, untuk menuju kontradiksi, bahwa untuk setiap $n$ ada struktur $\\mathfrak{M}_n$ dan $\\mathfrak{N}_n$ sehingga $I_n(\\emptyset, \\emptyset)$, tetapi (misalnya) $\\mathfrak{M}_n \\vDash_L E$ sedangkan $\\mathfrak{N}_n \\nvDash_L E$. Menurut sifat isomorfisme, kita bisa mengandaikan bahwa semua $\\mathfrak{M}_n$ menafsirkan konstanta bahasa dengan objek yang sama; selanjutnya, karena dalam bahasa itu hanya ada hingga banyak kalimat atomik, kita juga bisa mengandaikan bahwa mereka memenuhi kalimat atomik yang sama (bila tidak, kita ambil subbarisan dari $\\mathfrak{M}_n$). Misalkan $\\mathfrak{M}$ adalah gabungan semua $\\mathfrak{M}_n$, yaitu struktur minimal yang tunggal yang memuat setiap $\\mathfrak{M}_n$ sebagai substruktur. Seperti di bukti teorema isomorfisme parsial untuk logika abstrak, misalkan $\\mathfrak{M}^*$ adalah perluasan $\\mathfrak{M}$ dengan semesta $\\lvert \\mathfrak{M} \\rvert \\cup \\lvert \\mathfrak{M} \\rvert^{<\\omega}$, dalam bahasa yang diperluas dengan predikat penyambungan $P$ dan $Q$.",
+        "formula": "\\lvert \\mathfrak{M}^* \\rvert = \\lvert \\mathfrak{M} \\rvert \\cup \\lvert \\mathfrak{M} \\rvert^{<\\omega}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema: Struktur Besar",
+        "body": "Dengan cara serupa, definisikan $\\mathfrak{N}_n$, $\\mathfrak{N}$, dan $\\mathfrak{N}^*$. Sekarang misalkan $\\mathfrak{K}$ (di naskah: $\\mathfrak{M}$) adalah struktur yang semestanya memuat semesta $\\mathfrak{M}^*$ dan $\\mathfrak{N}^*$ serta bilangan asli $\\mathbb{N}$ beserta urutan alaminya $\\le$, dalam bahasa dengan predikat tambahan yang mewakili semesta $\\lvert \\mathfrak{M} \\rvert$, $\\lvert \\mathfrak{N} \\rvert$, $\\lvert \\mathfrak{M} \\rvert^{<\\omega}$, dan $\\lvert \\mathfrak{N} \\rvert^{<\\omega}$, serta predikat yang mengodekan semesta $\\mathfrak{M}_n$ dan $\\mathfrak{N}_n$ dalam arti:\n$\\lvert \\mathfrak{M}_n \\rvert = \\{a \\in \\lvert \\mathfrak{M} \\rvert \\mid R(a, n)\\}$; $\\lvert \\mathfrak{N}_n \\rvert = \\{a \\in \\lvert \\mathfrak{N} \\rvert \\mid S(a, n)\\}$;\n$\\lvert \\mathfrak{M} \\rvert^{<\\omega}_n = \\{a \\in \\lvert \\mathfrak{M} \\rvert^{<\\omega} \\mid R(a, n)\\}$; $\\lvert \\mathfrak{N} \\rvert^{<\\omega}_n = \\{a \\in \\lvert \\mathfrak{N} \\rvert^{<\\omega} \\mid S(a, n)\\}$.\nStruktur $\\mathfrak{K}$ juga punya relasi tiga tempat $J$ sehingga $J(n, \\mathbf{a}, \\mathbf{b})$ berlaku jika dan hanya jika $I_n(\\mathbf{a}, \\mathbf{b})$.",
+        "formula": "J(n, \\mathbf{a}, \\mathbf{b}) \\iff I_n(\\mathbf{a}, \\mathbf{b})"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema: Kalimat Penggambar",
+        "body": "Sekarang ada kalimat $\\sigma$ (di naskah: $D$) dalam bahasa $\\mathcal{L}$ yang diperluas dengan $R$, $S$, $J$, dan seterusnya, yang mengatakan bahwa $\\le$ adalah urutan linear diskret dengan unsur pertama tetapi tanpa unsur terakhir, dan bahwa $\\mathfrak{M}_n \\vDash E$, $\\mathfrak{N}_n \\nvDash E$, dan untuk setiap $n$ dalam urutan itu, $J(n, \\mathbf{a}, \\mathbf{b})$ berlaku jika dan hanya jika $I_n(\\mathbf{a}, \\mathbf{b})$.",
+        "formula": "\\mathfrak{K} \\vDash_L \\sigma"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Teorema: Unsur Tak Standar dan Kontradiksi",
+        "body": "Dengan sifat kekompakan, kita bisa menemukan model $\\mathfrak{K}^*$ dari $\\sigma$ yang urutannya memuat unsur tak standar $n^*$. Khususnya, $\\mathfrak{K}^*$ akan memuat substruktur $\\mathfrak{M}_{n^*}$ dan $\\mathfrak{N}_{n^*}$ sehingga $\\mathfrak{M}_{n^*} \\vDash_L E$ dan $\\mathfrak{N}_{n^*} \\nvDash_L E$. Tetapi sekarang kita bisa mendefinisikan himpunan $\\mathcal{I}$ berisi pasangan tupel-$k$ dari $\\lvert \\mathfrak{M}_{n^*} \\rvert$ dan $\\lvert \\mathfrak{N}_{n^*} \\rvert$ dengan menetapkan $\\langle \\mathbf{a}, \\mathbf{b} \\rangle \\in \\mathcal{I}$ jika dan hanya jika $J(n^* - k, \\mathbf{a}, \\mathbf{b})$, dengan $k$ panjang $\\mathbf{a}$ dan $\\mathbf{b}$. Karena $n^*$ tak standar, untuk setiap $k$ standar berlaku $n^* - k > 0$, dan himpunan $\\mathcal{I}$ menyaksikan fakta bahwa $\\mathfrak{M}_{n^*} \\simeq_p \\mathfrak{N}_{n^*}$. Tetapi menurut teorema isomorfisme parsial untuk logika abstrak, $\\mathfrak{M}_{n^*}$ setara dalam $L$ dengan $\\mathfrak{N}_{n^*}$, sebuah kontradiksi.",
+        "formula": "\\mathfrak{M}_{n^*} \\simeq_p \\mathfrak{N}_{n^*} \\Rightarrow \\mathfrak{M}_{n^*} \\equiv_L \\mathfrak{N}_{n^*}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Potret Mengunci Dua Arah",
+        "tag": "novice",
+        "body": "Naskah menyatakan $\\mathfrak{N} \\vDash D_{\\mathfrak{M}}$ jika dan hanya jika $\\mathfrak{N} \\equiv_n \\mathfrak{M}$ tanpa uraian. Arah dari kanan ke kiri: $D_{\\mathfrak{M}}$ benar di $\\mathfrak{M}$ dan berperingkat paling tinggi $n$. Arah dari kiri ke kanan: bila $\\mathfrak{M} \\vDash D$ dengan $\\operatorname{qr}(D) \\le n$, maka $D$ salah satu konjungnya; bila $\\mathfrak{M} \\nvDash D$, maka $\\lnot D$ benar di $\\mathfrak{M}$, berperingkat sama, dan menjadi salah satu konjungnya. Dalam kedua kasus $\\mathfrak{N}$ setuju dengan $\\mathfrak{M}$.",
+        "formula": "\\operatorname{qr}(\\lnot D) = \\operatorname{qr}(D)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Disjungsinya Hingga",
+        "tag": "novice",
+        "body": "Misalkan $\\Phi_n$ himpunan hingga berisi satu wakil dari setiap kelompok kalimat berperingkat paling tinggi $n$ yang saling ekuivalen. Setiap potret $D_{\\mathfrak{M}}$ ekuivalen dengan konjungsi dari suatu himpunan bagian $\\Phi_n$, yaitu wakil-wakil yang benar di $\\mathfrak{M}$. Karena $\\Phi_n$ hanya punya $2^{\\lvert \\Phi_n \\rvert}$ himpunan bagian, hanya ada hingga banyak potret berbeda sampai ekuivalensi, dan $D$ cukup memuat satu wakil dari masing-masing.",
+        "formula": "\\#\\{D_{\\mathfrak{M}}\\} \\le 2^{\\lvert \\Phi_n \\rvert}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Naskah Menulis ⊨_L untuk Kalimat Orde Pertama",
+        "tag": "novice",
+        "body": "Di bukti lema, naskah menulis $\\mathrm{Mod}_L(D)$ dan $\\mathfrak{N} \\vDash_L D$ untuk kalimat orde pertama $D$. Ini sah karena, seperti dicatat di bagian logika abstrak, setiap logika normal setidaknya seekspresif orde pertama, sehingga tanpa mengurangi keumuman setiap kalimat orde pertama dianggap kalimat logika normal dengan arti yang sama. Jadi $\\mathrm{Mod}_L(D) = \\mathrm{Mod}(D)$."
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh: Bahasa Tanpa Simbol",
+        "tag": "novice",
+        "body": "Contoh tambahan di luar naskah. Dalam bahasa yang hanya memuat identitas, $\\mathfrak{M} \\equiv_n \\mathfrak{N}$ tepat bila kedua semesta sama besar atau keduanya punya sedikitnya $n$ unsur. Kalimat $E$ yang berbunyi “paling banyak dua unsur atau sedikitnya lima unsur” peka sampai peringkat 5, dan lema memberinya padanan $D$ = “tepat satu unsur, atau tepat dua unsur, atau sedikitnya lima unsur”. Kalimat “banyak unsurnya hingga dan genap” tidak peka sampai peringkat berapa pun, karena himpunan berunsur $2n$ dan $2n+1$ setara-$n$.",
+        "formula": "\\exists_{=1} \\lor \\exists_{=2} \\lor \\exists_{\\ge 5}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Mengapa Boleh Bahasa Hingga",
+        "tag": "novice",
+        "body": "Teorema berbicara tentang semua bahasa, tetapi bukti hanya memakai bahasa hingga. Ini cukup karena sifat ekspansi: setiap kalimat $E$ dari logika normal hanya bergantung pada redus struktur ke suatu bahasa hingga $\\mathcal{L}'$. Bila $E$ setara dengan kalimat orde pertama dalam $\\mathcal{L}'$, kalimat yang sama juga berfungsi dalam bahasa yang lebih besar. Penjelasan ini tambahan; naskah langsung bekerja dengan $\\mathcal{L}$ hingga."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Menulis Kalimat Penggambar",
+        "tag": "novice",
+        "body": "Naskah hanya menyatakan bahwa $\\sigma$ ada. Penjelasan yang wajar: “$\\le$ urutan linear diskret dengan unsur pertama tanpa unsur terakhir” adalah kalimat orde pertama biasa. “$\\mathfrak{M}_n \\vDash_L E$ untuk setiap $n$” memakai sifat relativisasi, yang memberi kalimat $L$ yang membaca $E$ di substruktur $\\{a \\mid R(a, n)\\}$, lalu sifat kuantor untuk “untuk setiap $n$”. Bagian tentang $J$ ditulis lewat definisi rekursif $I_n$: pada unsur pertama, $J$ mencatat kesamaan formula atomik; pada penerus $m + 1$, $J(m+1, \\mathbf{a}, \\mathbf{b})$ tepat bila setiap perpanjangan satu unsur di satu sisi punya perpanjangan di sisi lain yang tercatat $J(m, \\cdot, \\cdot)$, memakai predikat $Q$."
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Bagaimana Kekompakan Memberi n*",
+        "tag": "novice",
+        "body": "Tambahkan konstanta baru $c$ dan, untuk setiap $k \\in \\mathbb{N}$, kalimat orde pertama $\\tau_k$: “ada $x_0 < x_1 < \\dots < x_k \\le c$ dengan $x_0$ unsur pertama dan setiap $x_{i+1}$ penerus langsung $x_i$, dan $x_k \\ne c$”. Setiap himpunan bagian hingga dari $\\{\\sigma\\} \\cup \\{\\tau_k \\mid k \\in \\mathbb{N}\\}$ dipenuhi $\\mathfrak{K}$ dengan $c$ ditafsirkan cukup besar. Menurut sifat kekompakan ada model $\\mathfrak{K}^*$ untuk seluruhnya; unsur $n^* = c^{\\mathfrak{K}^*}$ terletak sesudah semua unsur standar. Penjelasan ini tambahan.",
+        "formula": "\\{\\sigma\\} \\cup \\{\\tau_k \\mid k \\in \\mathbb{N}\\}"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Sifat Bolak-Balik di n*",
+        "tag": "novice",
+        "body": "Untuk $k$ standar, $n^* - k$ adalah unsur yang $k$ langkah sebelum $n^*$; ia ada dan tak standar, jadi tak sama dengan unsur pertama dan punya pendahulu $n^* - (k+1)$. Bila $J(n^* - k, \\mathbf{a}, \\mathbf{b})$, maka menurut aturan rekursif yang dituntut $\\sigma$, setiap $a \\in \\lvert \\mathfrak{M}_{n^*} \\rvert$ punya $b \\in \\lvert \\mathfrak{N}_{n^*} \\rvert$ dengan $J(n^* - (k+1), \\mathbf{a}a, \\mathbf{b}b)$, dan sebaliknya: inilah sifat maju dan balik untuk $\\mathcal{I}$. Himpunan $\\mathcal{I}$ tak kosong karena $J(n^*, \\langle\\rangle, \\langle\\rangle)$, dan setiap anggotanya menentukan isomorfisme parsial karena $J$ pada tingkat mana pun mewariskan kesamaan formula atomik.",
+        "formula": "J(n^* - k, \\mathbf{a}, \\mathbf{b}) \\Rightarrow \\forall a \\, \\exists b \\; J(n^* - k - 1, \\mathbf{a}a, \\mathbf{b}b)"
+      },
+      {
+        "kind": "explain",
+        "title": "Catatan: Peran Setiap Sifat",
+        "tag": "novice",
+        "body": "Kekompakan memunculkan unsur tak standar $n^*$. Sifat Löwenheim–Skolem dipakai di dalam teorema isomorfisme parsial untuk logika abstrak. Sifat isomorfisme dipakai untuk menyeragamkan konstanta dan juga di dalam teorema itu. Sifat relativisasi, Boole, dan kuantor dipakai untuk menulis $\\sigma$. Sifat ekspansi membenarkan pembatasan pada bahasa hingga. Jadi pernyataan teorema harus dibaca untuk logika normal, sesuai pengantar bab yang menyebut “syarat-syarat lain tertentu”."
+      },
+      {
+        "kind": "explain",
+        "title": "Pengayaan: Logika yang Lebih Kuat",
+        "tag": "novice",
+        "body": "Di luar naskah. Teorema Lindström berarti setiap logika normal yang lebih ekspresif daripada orde pertama kehilangan kekompakan atau sifat Löwenheim–Skolem ke bawah. Logika dengan kuantor “ada tak hingga banyak $x$” dan logika $L_{\\omega_1 \\omega}$ dengan konjungsi terbilang sama-sama tidak kompak tetapi tetap Löwenheim–Skolem ke bawah. Logika orde kedua kehilangan keduanya."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Himpunan 𝓘",
+        "body": "Tunjukkan bahwa $\\mathcal{I}$ tidak kosong dan bahwa untuk setiap $\\langle \\mathbf{a}, \\mathbf{b} \\rangle \\in \\mathcal{I}$ pemetaan $a_i \\mapsto b_i$ adalah isomorfisme parsial dari $\\mathfrak{M}_{n^*}$ ke $\\mathfrak{N}_{n^*}$. (Latihan tambahan.)",
+        "formula": "J(n^*, \\langle\\rangle, \\langle\\rangle)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Genap Tidak Peka Peringkat",
+        "body": "Dalam bahasa tanpa simbol, tunjukkan bahwa untuk setiap $n$ ada dua struktur yang setara-$n$ tetapi yang satu berunsur genap dan yang lain ganjil. Simpulkan bahwa hipotesis lema gagal untuk kalimat “banyak unsurnya hingga dan genap”. (Latihan tambahan.)",
+        "formula": "\\lvert A \\rvert = 2n, \\;\\; \\lvert B \\rvert = 2n + 1"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Mengapa Harus Tak Standar",
+        "body": "Andaikan kita mendefinisikan $\\mathcal{I}$ dengan $J(n - k, \\cdot, \\cdot)$ untuk bilangan standar $n$ di struktur $\\mathfrak{K}$ yang asli. Tunjukkan di mana sifat maju gagal, dan jelaskan mengapa unsur tak standar dibutuhkan. (Latihan tambahan.)",
+        "formula": "n - k = 0 \\text{ untuk } k = n"
+      },
+      {
+        "kind": "explain",
+        "title": "Contoh Berjalan: Selasar Tok Ngah di Daik",
+        "tag": "novice",
+        "body": "Neraca, program penilai Rizal, adalah logika abstrak, dan capnya adalah kalimat $E$. Buku potret Tok Ngah adalah disjungsi potret berperingkat $n$, kalimat orde pertama dari lema. Pasangan papan dari program Rizal adalah $\\mathfrak{M}_n$ dan $\\mathfrak{N}_n$. Selasar yang dipenuhi papan berhadapan adalah struktur besar $\\mathfrak{K}$, buku catatan di ujungnya adalah relasi $J$, dan kalimat di sampul buku adalah $\\sigma$. Lubang emas dalam mimpi Syifa adalah unsur tak standar $n^*$, tempat padanan tak pernah habis. Penemuan bahwa Neraca hanya memeriksa sampai sembilan lapis adalah kesimpulan teorema: penilai yang kompak dan terbilang pasti punya batas.",
+        "formula": "\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Lindstr\\\"om's Theorem}\n\n\\begin{lem}\n\\ollabel{lem:lindstrom}\nSuppose $!E \\in L(\\Lang{L})$, with $\\Lang{L}$ finite, and assume\nalso that there is an $n \\in \\Nat$ such that for any two\n!!{structure}s $\\Struct{M}$ and~$\\Struct{N}$, if $\\Struct{M} \\equiv_n\n\\Struct{N}$ and $\\Struct{M} \\models_L !E$ then also $\\Struct{N}\n\\models_L !E$. Then $!E$ is equivalent to a first-order\n!!{sentence}, i.e., there is a first-order $!D$ such that\n$\\Mod(L){!E} = \\Mod(L){!D}$.\n\\end{lem}\n\n\\begin{proof} \nLet $n$ be such that any two $n$-equivalent !!{structure}s\n$\\Struct{M}$ and $\\Struct{N}$ agree on the value assigned to~$!E$.\nRecall \\olref[bas][pis]{prop:qr-finite}: there are only finitely many\nfirst-order !!{sentence}s in a finite !!{language} that have\nquantifier rank no greater than~$n$, up to logical equivalence. Now,\nfor each fixed !!{structure}~$\\Struct{M}$ let $!D_{\\Struct{M}}$ be the\nconjunction of all first-order !!{sentence}s~$!E$ true in~$\\Struct{M}$\nwith $\\QuantRank{!E} \\le n$ (this conjunction is finite), so that\n$\\Struct{N} \\models !D_{\\Struct{M}}$ if and only if $\\Struct{N}\n\\equiv_n \\Struct{M}$. Then put $!D = \\textstyle\\bigvee\n\\Setabs{!D_{\\Struct{M}}}{\\Struct{M} \\models_L !E}$; this disjunction\nis also finite (up to logical equivalence).\n\nThe conclusion $\\Mod(L){!E} = \\Mod(L){!D}$ follows. In fact, if\n$\\Struct{N} \\models_L !D$ then for some $\\Struct{M} \\models_L\n!E$ we have $\\Struct{N} \\models !D_{\\Struct{M}}$, whence also\n$\\Struct{N} \\models_L !E$ (by the hypothesis of the\nlemma). Conversely, if $\\Struct{N} \\models_L !E$ then\n$!D_\\Struct{N}$ is a disjunct in $!D$, and since $\\Struct{N}\n\\models !D_\\Struct{N}$, also $\\Struct{N} \\models_L !D$.\n\\end{proof}\n\n\\begin{thm}[Lindstr\\\"om's Theorem]\n  \\ollabel{thm:lindstrom} Suppose $\\tuple{L, \\models_L}$ has the\n  Compactness and the L\\\"owenheim--Skolem Properties. Then\n  $\\tuple{L, \\models_L} \\le \\tuple{F, \\models}$ (so\n  $\\tuple{L, \\models_L}$ is equivalent to first-order logic).\n\\end{thm}\n\n\\begin{proof}\nBy \\olref{lem:lindstrom}, it suffices to show that for any $!E\n\\in L(\\Lang{L})$, with $\\Lang{L}$ finite, there is $n \\in \\Nat$\nsuch that for any two !!{structure}s $\\Struct{M}$ and~$\\Struct{N}$: if\n$\\Struct{M} \\equiv_n \\Struct{N}$ then $\\Struct{M}$ and $\\Struct{N}$\nagree on~$!E$. For then $!E$ is equivalent to a first-order\n!!{sentence}, from which $\\tuple{L, \\models_L} \\le \\tuple{F, \\models}$\nfollows. Since we are working in a finite, purely relational\n!!{language}, by \\olref[bas][pis]{thm:b-n-f} we can replace the statement\nthat $\\Struct{M} \\equiv_n \\Struct{N}$ by the corresponding algebraic\nstatement that $I_n(\\emptyset,\\emptyset)$.\n\nGiven $!E$, suppose towards a contradiction that for each $n$ there\nare !!{structure}s $\\Struct{M}_n$ and $\\Struct{N}_n$ such that\n$I_n(\\emptyset, \\emptyset)$, but (say) $\\Struct{M}_n \\models_L !E$\nwhereas $\\Struct{N}_n \\not\\models_L !E$. By the Isomorphism Property\nwe can assume that all the $\\Struct{M}_n$'s interpret the constants of\nthe language by the same objects; furthermore, since there are only\nfinitely many atomic !!{sentence}s in the language, we may also assume\nthat they satisfy the same atomic !!{sentence}s (we can take a\nsubsequence of the $\\Struct{M}_n$'s otherwise). Let $\\Struct{M}$ be the\nunion of all the $\\Struct{M}_n$'s, i.e., the unique minimal\n!!{structure} having each $\\Struct{M}_n$ as a substructure.  As in the\nproof of \\olref[lsp]{thm:abstract-p-isom}, let $\\Struct{M}^*$ be the\nextension of $\\Struct{M}$ with !!{domain} $\\Domain{M} \\cup\n\\Domain{M}^{<\\omega}$, in the expanded !!{language} comprising the\nconcatenation predicates $P$ and~$Q$.\n\nSimilarly, define $\\Struct{N}_n$, $\\Struct{N}$ and $\\Struct{N}^*$. Now\nlet $\\Struct{M}$ be the !!{structure} whose !!{domain} comprises the\n!!{domain}s of $\\Struct{M}^*$ and $\\Struct{N}^*$ as well as the natural\nnumbers~$\\Nat$ along with their natural ordering~$\\le$, in the\n!!{language} with extra predicates representing the !!{domain}s\n$\\Domain{M}$, $\\Domain{N}$, $\\Domain{M}^{<\\omega}$ and\n$\\Domain{N}^{<\\omega}$ as well as predicates coding the domains of\n$\\Struct{M}_n$ and $\\Struct{N}_n$ in the sense that:\n\\begin{align*}\n  \\Domain{M_n} & = \\Setabs{a \\in \\Domain{M}}{R(a, n)}; & \n  \\Domain{N_n} & = \\Setabs{a \\in \\Domain{N}}{S(a,n)}; \\\\\n  \\Domain{M}^{<\\omega}_n & = \\Setabs{a \\in \\Domain{M}^{<\\omega}}{R(a,n)}; &\n  \\Domain{N}^{<\\omega}_n & = \\Setabs{a \\in \\Domain{N}^{<\\omega}}{S(a,n)}. \n\\end{align*}\nThe !!{structure}~$\\Struct{M}$ also has a ternary relation $J$ such\nthat $J(n, \\mathbf{a}, \\mathbf{b})$ holds if and only if\n$I_n(\\mathbf{a}, \\mathbf{b})$.\n\nNow there is !!a{sentence}~$!D$ in the !!{language}~$\\Lang{L}$ augmented\nby $R$, $S$, $J$, etc., saying that $\\le$ is a discrete linear ordering\nwith first but no last element and such that $\\Struct{M}_n \\models\n!E$, $\\Struct{N}_n \\not\\models !E$, and for each $n$ in the\nordering, $J(n, \\mathbf{a}, \\mathbf{b})$ holds if and only if\n$I_n(\\mathbf{a}, \\mathbf{b})$.\n\nUsing the Compactness Property, we can find a model $\\Struct{M}^*$ of\n$!D$ in which the ordering contains a non-standard element~$n^*$. In\nparticular then $\\Struct{M^*}$ will contain sub!!{structure}s\n$\\Struct{M_{n^*}}$ and $\\Struct{N_{n^*}}$ such that $\\Struct{M_{n^*}}\n\\models_L !E$ and $\\Struct{N_{n^*}} \\not\\models_L !E$. But now we can\ndefine a set $\\mathcal{I}$ of pairs of $k$-tuples from\n$\\Domain{M_{n^*}}$ and $\\Domain{N_{n^*}}$ by putting\n$\\tuple{\\mathbf{a}, \\mathbf{b}} \\in \\mathcal{I}$ if and only if\n$J(n^*-k, \\mathbf{a}, \\mathbf{b})$, where $k$ is the length of\n$\\mathbf{a}$ and $\\mathbf{b}$. Since $n^*$ is non-standard, for each\nstandard $k$ we have that $n^* - k >0$, and the set $\\mathcal{I}$\nwitnesses the fact that $\\Struct{M_{n^*}} \\simeq_p\n\\Struct{N_{n^*}}$. But by \\olref[lsp]{thm:abstract-p-isom},\n$\\Struct{M_{n^*}}$ is $L$-equivalent to $\\Struct{N_{n^*}}$, a\ncontradiction.\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "The Lemma",
+        "text": "If $E \\in L(\\mathcal{L})$ with $\\mathcal{L}$ finite, and for some $n$ any two $n$-equivalent structures agree on $E$, then $E$ is equivalent to a first-order sentence $D$: $\\mathrm{Mod}_L(E) = \\mathrm{Mod}_L(D)$, with $D$ the finite disjunction of the conjunctions $D_{\\mathfrak{M}}$ of all sentences of quantifier rank at most $n$ true in models $\\mathfrak{M}$ of $E$.",
+        "formula": "D = \\bigvee \\{D_{\\mathfrak{M}} \\mid \\mathfrak{M} \\vDash_L E\\}"
+      },
+      {
+        "heading": "Lindström's Theorem",
+        "text": "Suppose $\\langle L, \\vDash_L \\rangle$ has the Compactness and the Löwenheim–Skolem Properties. Then $\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle$, so it is equivalent to first-order logic.",
+        "formula": "\\langle L, \\vDash_L \\rangle \\le \\langle F, \\vDash \\rangle"
+      },
+      {
+        "heading": "One Structure for All Pairs",
+        "text": "Assuming for each $n$ structures $\\mathfrak{M}_n, \\mathfrak{N}_n$ with $I_n(\\emptyset, \\emptyset)$ that disagree on $E$, the proof builds one structure containing all of them, the natural numbers with their ordering, predicates $R$, $S$ coding the domains of $\\mathfrak{M}_n$, $\\mathfrak{N}_n$, and a ternary $J$ with $J(n, \\mathbf{a}, \\mathbf{b})$ iff $I_n(\\mathbf{a}, \\mathbf{b})$, described by a single sentence.",
+        "formula": "J(n, \\mathbf{a}, \\mathbf{b}) \\iff I_n(\\mathbf{a}, \\mathbf{b})"
+      },
+      {
+        "heading": "The Non-Standard Element",
+        "text": "By compactness the sentence has a model whose ordering contains a non-standard $n^*$. Setting $\\langle \\mathbf{a}, \\mathbf{b} \\rangle \\in \\mathcal{I}$ iff $J(n^* - k, \\mathbf{a}, \\mathbf{b})$ witnesses $\\mathfrak{M}_{n^*} \\simeq_p \\mathfrak{N}_{n^*}$, so the two are $L$-equivalent, a contradiction.",
+        "formula": "n^* - k > 0 \\;\\; \\forall k \\in \\mathbb{N}"
+      }
+    ]
+  }
+}

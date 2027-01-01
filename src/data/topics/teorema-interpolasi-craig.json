@@ -1,0 +1,1469 @@
+{
+  "sectionId": "mod-int-prf",
+  "slug": "teorema-interpolasi-craig",
+  "partSlug": "teori-model",
+  "chapterSlug": "teorema-interpolasi",
+  "title": "Dua Bidang Songket, Satu Tepi",
+  "originalTitle": "Craig's Interpolation Theorem",
+  "texPath": "content/model-theory/interpolation/interpolation-proof.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/model-theory/interpolation/interpolation-proof.tex",
+  "concepts": [
+    {
+      "id": "int-thm",
+      "kind": "Proposisi",
+      "label": "Teorema Interpolasi Craig",
+      "formula": "\\vDash \\varphi \\to \\psi \\;\\Longrightarrow\\; \\text{ada } \\chi: \\;\\; \\vDash \\varphi \\to \\chi, \\;\\; \\vDash \\chi \\to \\psi, \\;\\; \\mathcal{L}(\\chi) \\subseteq \\mathcal{L}(\\varphi) \\cap \\mathcal{L}(\\psi)",
+      "summary": "Bila $\\varphi \\to \\psi$ valid, ada kalimat $\\chi$ sehingga $\\varphi \\to \\chi$ dan $\\chi \\to \\psi$ sama-sama valid, dan setiap konstanta, simbol fungsi, dan predikat di $\\chi$, selain $=$, muncul di $\\varphi$ dan juga di $\\psi$. Kalimat $\\chi$ itu disebut interpolan dari $\\varphi$ dan $\\psi$.",
+      "connectionNote": "Aturan Mak Long memakai kata-kata bengkel, daftar Kak Lia memakai kata-kata pembeli; janji penengah hanya boleh memakai kata yang dikenal keduanya, seperti nama motif di tepi kain."
+    },
+    {
+      "id": "int-interpolant",
+      "kind": "Definisi",
+      "label": "Interpolan",
+      "formula": "\\varphi \\vDash \\chi \\quad \\text{dan} \\quad \\chi \\vDash \\psi",
+      "summary": "Interpolan dari $\\varphi$ dan $\\psi$ adalah kalimat $\\chi$ yang terletak di antara keduanya: $\\varphi \\vDash \\chi$ dan $\\chi \\vDash \\psi$, dan semua simbol non-logisnya dimiliki bersama oleh $\\varphi$ dan $\\psi$. Tanda $=$ adalah simbol logis, jadi boleh muncul di $\\chi$ walau tak ada di $\\varphi$ maupun $\\psi$.",
+      "connectionNote": "Janji bertepi pucuk rebung terletak di antara aturan Mak Long dan daftar Kak Lia, dan kedua pihak mengerti kata-katanya."
+    },
+    {
+      "id": "int-example",
+      "kind": "Contoh",
+      "label": "Pengayaan: Penengah untuk Kain Kak Lia",
+      "formula": "\\forall x\\, (K(x) \\to R(x)) \\land K(l) \\;\\vDash\\; R(l) \\;\\vDash\\; R(l) \\lor S(l)",
+      "summary": "Contoh di luar naskah. Misalkan $\\varphi$ adalah $\\forall x\\, (K(x) \\to R(x)) \\land K(l)$ dan $\\psi$ adalah $R(l) \\lor S(l)$. Maka $\\vDash \\varphi \\to \\psi$. Simbol bersama hanyalah $R$ dan $l$. Kalimat $R(l)$ adalah interpolan: ia akibat dari $\\varphi$, ia mengakibatkan $\\psi$, dan hanya memakai $R$ dan $l$.",
+      "connectionNote": "K berarti kain pengantin, kata Mak Long; S berarti berbenang perak, kata Kak Lia; R berarti bertepi pucuk rebung, kata yang dipakai keduanya; l adalah kain pesanan Kak Lia."
+    },
+    {
+      "id": "int-trivial",
+      "kind": "Penjelasan",
+      "label": "Dua Kasus Sepele",
+      "formula": "\\varphi \\text{ tak terpenuhkan} \\Rightarrow \\chi = \\exists x\\,(x \\neq x); \\qquad \\psi \\text{ valid} \\Rightarrow \\chi = \\exists x\\,(x = x)",
+      "summary": "Bila $\\varphi$ tak terpenuhkan, $\\exists x\\,(x \\neq x)$ adalah interpolan: $\\varphi \\to \\exists x\\,(x \\neq x)$ valid karena antesedennya tak pernah benar, dan $\\exists x\\,(x \\neq x) \\to \\psi$ valid karena antesedennya selalu salah. Bila $\\lnot \\psi$ tak terpenuhkan, jadi $\\psi$ valid, $\\exists x\\,(x = x)$ adalah interpolan. Keduanya hanya memakai $=$, yang tidak dihitung.",
+      "connectionNote": "Aturan Ucok yang meminta kain berbenang emas sekaligus tidak berbenang emas, dan butir daftar yang hanya meminta kain itu sama dengan dirinya sendiri."
+    },
+    {
+      "id": "int-contrapositive",
+      "kind": "Penjelasan",
+      "label": "Kontraposisi: Tanpa Interpolan, Tak Terpisahkan",
+      "formula": "\\text{tak ada interpolan} \\iff \\{\\varphi\\} \\text{ dan } \\{\\lnot \\psi\\} \\text{ tak terpisahkan di } \\mathcal{L}_0",
+      "summary": "Bukti naskah membuktikan kontraposisinya: bila tak ada interpolan, maka $\\not\\vDash \\varphi \\to \\psi$. Menurut topik sebelumnya, $\\chi$ interpolan dari $\\varphi$ dan $\\psi$ tepat ketika $\\chi$ memisahkan $\\{\\varphi\\}$ dan $\\{\\lnot\\psi\\}$. Jadi andaian tak ada interpolan berarti $\\{\\varphi\\}$ dan $\\{\\lnot\\psi\\}$ tak terpisahkan di $\\mathcal{L}_0 = \\mathcal{L}_1 \\cap \\mathcal{L}_2$.",
+      "connectionNote": "Bila tak ada janji penengah, Nurul harus menunjukkan bahwa ada kain yang mematuhi aturan Mak Long tetapi menolak daftar Kak Lia."
+    },
+    {
+      "id": "int-languages",
+      "kind": "Definisi",
+      "label": "Empat Bahasa dan Konstanta Baru",
+      "formula": "\\mathcal{L}_0 = \\mathcal{L}_1 \\cap \\mathcal{L}_2, \\qquad \\mathcal{L}_i' = \\mathcal{L}_i \\cup \\{c_0, c_1, c_2, \\dots\\}",
+      "summary": "$\\mathcal{L}_1$ adalah bahasa $\\varphi$, $\\mathcal{L}_2$ bahasa $\\psi$, dan $\\mathcal{L}_0$ irisannya. Untuk setiap $i \\in \\{0, 1, 2\\}$, $\\mathcal{L}_i'$ diperoleh dengan menambahkan konstanta baru $c_0, c_1, c_2, \\dots$ yang sama ke ketiga bahasa. Karena itu konstanta baru termasuk kosakata bersama: $\\mathcal{L}_0' = \\mathcal{L}_1' \\cap \\mathcal{L}_2'$.",
+      "connectionNote": "Label nomor helai yang dipasang Mak Long pada lungsin dipakai oleh kedua alat tenun, jadi nomor itu milik bersama."
+    },
+    {
+      "id": "int-construction",
+      "kind": "Definisi",
+      "label": "Dua Barisan yang Tumbuh Bergantian",
+      "formula": "\\Gamma_0 = \\{\\varphi\\}, \\;\\; \\Delta_0 = \\{\\lnot\\psi\\}, \\qquad \\Gamma^* = \\bigcup_{n} \\Gamma_n, \\;\\; \\Delta^* = \\bigcup_n \\Delta_n",
+      "summary": "Kalimat-kalimat $\\mathcal{L}_1'$ dicacah sebagai $\\varphi_0, \\varphi_1, \\dots$ dan kalimat-kalimat $\\mathcal{L}_2'$ sebagai $\\psi_0, \\psi_1, \\dots$. Di langkah $n$: (1) bila $\\Gamma_n \\cup \\{\\varphi_n\\}$ dan $\\Delta_n$ tak terpisahkan di $\\mathcal{L}_0'$, masukkan $\\varphi_n$ ke $\\Gamma_{n+1}$, dan bila $\\varphi_n$ berbentuk $\\exists x\\, \\sigma(x)$, masukkan juga $\\sigma(c)$ dengan $c$ konstanta baru yang belum terpakai; (2) bila $\\Gamma_{n+1}$ dan $\\Delta_n \\cup \\{\\psi_n\\}$ tak terpisahkan di $\\mathcal{L}_0'$, masukkan $\\psi_n$ ke $\\Delta_{n+1}$, dengan saksi baru yang sama caranya.",
+      "connectionNote": "Dua alat tenun membaca dua daftar kalimat bergantian; satu baris hanya ditenun bila tidak membuka celah bagi sebuah sekat di tepi bersama."
+    },
+    {
+      "id": "int-induction",
+      "kind": "Proposisi",
+      "label": "Dua Klaim, Satu Induksi",
+      "formula": "(a)\\; \\Gamma_n, \\Delta_n \\text{ tak terpisahkan}; \\qquad (b)\\; \\Gamma_{n+1}, \\Delta_n \\text{ tak terpisahkan} \\quad (\\text{di } \\mathcal{L}_0')",
+      "summary": "Dengan induksi serentak pada $n$, kedua klaim benar untuk setiap $n$. Basis (a) berasal dari lema konstanta baru: $\\{\\varphi\\}$ dan $\\{\\lnot\\psi\\}$ tak terpisahkan di $\\mathcal{L}_0$, jadi juga di $\\mathcal{L}_0'$. Basis (b) dan langkah induksi memakai cara pembentukan barisan, ditambah lema saksi baru bila kalimat yang ditambahkan berbentuk eksistensial.",
+      "connectionNote": "Setiap baris yang ditenun di bidang kiri dan setiap baris di bidang kanan diperiksa satu per satu, sehingga sepanjang proses tak pernah ada sekat di tepi bersama."
+    },
+    {
+      "id": "int-union",
+      "kind": "Penjelasan",
+      "label": "Gabungan Tetap Tak Terpisahkan dan Konsisten",
+      "formula": "\\Gamma^* \\text{ dan } \\Delta^* \\text{ tak terpisahkan}",
+      "summary": "Bila $\\chi$ memisahkan $\\Gamma^*$ dan $\\Delta^*$, menurut kekompakan bagian berhingga keduanya sudah cukup, dan bagian berhingga itu termuat di suatu $\\Gamma_n$ dan $\\Delta_n$, sehingga $\\chi$ memisahkan $\\Gamma_n$ dan $\\Delta_n$, bertentangan dengan klaim (a). Akibatnya keduanya konsisten: bila $\\Gamma^*$ tak konsisten, $\\exists x\\,(x \\neq x)$ memisahkan; bila $\\Delta^*$ tak konsisten, $\\forall x\\,(x = x)$ memisahkan.",
+      "connectionNote": "Kain yang sudah selesai ditenun tetap tak punya sekat, sebab sekat mana pun pasti sudah tampak pada suatu baris yang selesai lebih dulu."
+    },
+    {
+      "id": "int-maximal",
+      "kind": "Proposisi",
+      "label": "Masing-Masing Konsisten Maksimal",
+      "formula": "\\Gamma^* \\vDash \\varphi_n \\to \\chi, \\;\\; \\Gamma^* \\vDash \\lnot\\varphi_n \\to \\chi' \\;\\Longrightarrow\\; \\Gamma^* \\vDash \\chi \\lor \\chi', \\;\\; \\Delta^* \\vDash \\lnot(\\chi \\lor \\chi')",
+      "summary": "$\\Gamma^*$ konsisten maksimal di $\\mathcal{L}_1'$: bila $\\varphi_n \\notin \\Gamma^*$ dan $\\lnot\\varphi_n \\notin \\Gamma^*$, ada $\\chi, \\chi'$ di $\\mathcal{L}_0'$ dengan $\\Gamma^* \\vDash \\varphi_n \\to \\chi$, $\\Gamma^* \\vDash \\lnot\\varphi_n \\to \\chi'$, $\\Delta^* \\vDash \\lnot\\chi$, dan $\\Delta^* \\vDash \\lnot\\chi'$. Maka $\\chi \\lor \\chi'$ memisahkan $\\Gamma^*$ dan $\\Delta^*$, mustahil. Argumen serupa berlaku untuk $\\Delta^*$ di $\\mathcal{L}_2'$.",
+      "connectionNote": "Tak ada lajur yang dibiarkan kosong: untuk setiap kalimat, kain kiri memuatnya atau memuat ingkarannya."
+    },
+    {
+      "id": "int-shared",
+      "kind": "Proposisi",
+      "label": "Irisan Konsisten Maksimal di Kosakata Bersama",
+      "formula": "\\sigma \\in \\mathcal{L}_0' \\;\\Longrightarrow\\; \\sigma \\in \\Gamma^* \\cap \\Delta^* \\;\\text{ atau }\\; \\lnot\\sigma \\in \\Gamma^* \\cap \\Delta^*",
+      "summary": "$\\Gamma^* \\cap \\Delta^*$ konsisten maksimal di $\\mathcal{L}_0'$. Untuk $\\sigma \\in \\mathcal{L}_0'$, kedua himpunan masing-masing memuat $\\sigma$ atau $\\lnot\\sigma$. Bila $\\sigma \\in \\Gamma^*$ dan $\\lnot\\sigma \\in \\Delta^*$, $\\sigma$ memisahkan keduanya; bila $\\lnot\\sigma \\in \\Gamma^*$ dan $\\sigma \\in \\Delta^*$, $\\lnot\\sigma$ memisahkan. Jadi keduanya sepakat pada setiap kalimat kosakata bersama.",
+      "connectionNote": "Tepi kain kiri dan tepi kain kanan sama persis, helai demi helai."
+    },
+    {
+      "id": "int-models",
+      "kind": "Penjelasan",
+      "label": "Dua Model yang Domainnya Nama-Nama",
+      "formula": "\\lvert \\mathfrak{M}_1' \\rvert = \\{c^{\\mathfrak{M}_1'}\\}, \\qquad \\lvert \\mathfrak{M}_2' \\rvert = \\{c^{\\mathfrak{M}_2'}\\}",
+      "summary": "Seperti di bukti teorema kelengkapan, $\\Gamma^*$ punya model $\\mathfrak{M}_1'$ yang domainnya tepat tafsiran konstanta-konstantanya, dan $\\Delta^*$ punya model $\\mathfrak{M}_2'$ dengan sifat yang sama. Saksi-saksi baru yang ditambahkan selama pembentukan menjamin bahwa setiap kalimat eksistensial di $\\Gamma^*$ atau $\\Delta^*$ punya saksi bernama.",
+      "connectionNote": "Setiap helai di kedua kain membawa label nomor; tak ada helai tanpa nama."
+    },
+    {
+      "id": "int-iso",
+      "kind": "Proposisi",
+      "label": "Isomorfisme di Kosakata Bersama",
+      "formula": "h(c^{\\mathfrak{M}_1'}) = c^{\\mathfrak{M}_2'}, \\qquad h \\colon \\mathfrak{M}_1 \\simeq \\mathfrak{M}_2 \\text{ di } \\mathcal{L}_0'",
+      "summary": "$\\mathfrak{M}_1$ dan $\\mathfrak{M}_2$ adalah reduk $\\mathfrak{M}_1'$ dan $\\mathfrak{M}_2'$ ke $\\mathcal{L}_0'$. Peta $h(c^{\\mathfrak{M}_1'}) = c^{\\mathfrak{M}_2'}$ adalah isomorfisme, karena setiap kalimat $\\mathcal{L}_0'$ termuat di kedua $\\Gamma^*$ dan $\\Delta^*$ atau di keduanya tidak. Misalnya $c^{\\mathfrak{M}_1'} \\in P^{\\mathfrak{M}_1'}$ jika dan hanya jika $P(c) \\in \\Gamma^*$ jika dan hanya jika $P(c) \\in \\Delta^*$ jika dan hanya jika $c^{\\mathfrak{M}_2'} \\in P^{\\mathfrak{M}_2'}$.",
+      "connectionNote": "Bila dua tepi ditumpuk menurut nomor helai, motifnya berimpit tanpa selisih satu helai pun."
+    },
+    {
+      "id": "int-stitch",
+      "kind": "Definisi",
+      "label": "Model Gabungan untuk Dua Bahasa",
+      "formula": "\\lvert \\mathfrak{M} \\rvert = \\lvert \\mathfrak{M}_2 \\rvert, \\quad P^{\\mathfrak{M}} = \\begin{cases} P^{\\mathfrak{M}_2'} & P \\in \\mathcal{L}_2 \\\\ h[P^{\\mathfrak{M}_1'}] & P \\in \\mathcal{L}_1 \\setminus \\mathcal{L}_2 \\end{cases}",
+      "summary": "Model $\\mathfrak{M}$ untuk $\\mathcal{L}_1 \\cup \\mathcal{L}_2$ memakai domain $\\mathfrak{M}_2$. Predikat dari $\\mathcal{L}_2$ ditafsirkan seperti di $\\mathfrak{M}_2'$; predikat yang hanya ada di $\\mathcal{L}_1$ dipindahkan lewat $h$: $\\langle c_1^{\\mathfrak{M}_2'}, \\dots, c_n^{\\mathfrak{M}_2'} \\rangle \\in P^{\\mathfrak{M}}$ tepat ketika $\\langle c_1^{\\mathfrak{M}_1'}, \\dots, c_n^{\\mathfrak{M}_1'} \\rangle \\in P^{\\mathfrak{M}_1'}$. Untuk predikat bersama kedua cara memberi hasil yang sama. Fungsi dan konstanta diperlakukan serupa.",
+      "connectionNote": "Bidang kanan menjadi alas, dan motif tengah bidang kiri dipindahkan ke helai-helai bernomor sama di bidang kanan."
+    },
+    {
+      "id": "int-finish",
+      "kind": "Penjelasan",
+      "label": "Model Tandingan",
+      "formula": "\\mathfrak{M} \\vDash \\Gamma^* \\cup \\Delta^* \\;\\Longrightarrow\\; \\mathfrak{M} \\vDash \\varphi, \\;\\; \\mathfrak{M} \\vDash \\lnot\\psi \\;\\Longrightarrow\\; \\not\\vDash \\varphi \\to \\psi",
+      "summary": "Dengan induksi pada formula, $\\mathfrak{M}$ sepakat dengan $\\mathfrak{M}_1'$ pada semua formula $\\mathcal{L}_1'$ dan dengan $\\mathfrak{M}_2'$ pada semua formula $\\mathcal{L}_2'$. Jadi $\\mathfrak{M} \\vDash \\Gamma^* \\cup \\Delta^*$, khususnya $\\mathfrak{M} \\vDash \\varphi$ dan $\\mathfrak{M} \\vDash \\lnot\\psi$, sehingga $\\varphi \\to \\psi$ tidak valid. Itulah kontraposisi Teorema Interpolasi Craig.",
+      "connectionNote": "Kain gabungan mematuhi semua aturan Mak Long dan menolak daftar Kak Lia; itu bukti bahwa aturan saja tak menjamin daftar."
+    },
+    {
+      "id": "int-equality",
+      "kind": "Penjelasan",
+      "label": "Mengapa Tanda Sama Dengan Dikecualikan",
+      "formula": "= \\;\\notin\\; \\text{simbol non-logis}",
+      "summary": "Teorema hanya menghitung konstanta, simbol fungsi, dan predikat. Tanda $=$ adalah simbol logis yang ditafsirkan sama di setiap struktur, jadi ia milik semua bahasa. Dua kasus sepele dan langkah konsistensi di bukti memakai kalimat yang hanya berisi $=$, seperti $\\exists x\\,(x \\neq x)$ dan $\\forall x\\,(x = x)$.",
+      "connectionNote": "Kata sama dengan dirinya sendiri dimengerti penenun mana pun dan pembeli mana pun."
+    },
+    {
+      "id": "int-propositional",
+      "kind": "Contoh",
+      "label": "Pengayaan: Interpolasi Proposisional",
+      "formula": "p \\land q \\;\\vDash\\; q \\;\\vDash\\; q \\lor r",
+      "summary": "Di luar naskah. Di logika proposisional ada versi yang lebih sederhana: bila $\\varphi \\vDash \\psi$, ada $\\chi$ yang hanya memakai variabel proposisi milik bersama, atau $\\bot$ dan $\\top$ bila tak ada yang dimiliki bersama. Misalnya $p \\land q \\vDash q \\lor r$ punya interpolan $q$. Salah satu cara membuatnya: ganti setiap variabel yang hanya muncul di $\\varphi$ dengan $\\top$ dan dengan $\\bot$, lalu gabungkan hasilnya dengan $\\lor$.",
+      "connectionNote": "Versi tanpa kuantor dari janji penengah: hanya nama-nama motif yang dipakai keduanya yang boleh disebut."
+    },
+    {
+      "id": "int-typos",
+      "kind": "Penjelasan",
+      "label": "Catatan Naskah: Beberapa Celah Kecil",
+      "summary": "Beberapa butir naskah perlu dibaca dengan hati-hati. Pencacahan kalimat sebaiknya dibaca sebagai pencacahan kalimat $\\mathcal{L}_1'$ dan $\\mathcal{L}_2'$, karena kemaksimalan diklaim di bahasa itu. Kalimat ada $n \\ge 0$ yang memisahkan maksudnya ada $n$ sehingga sang pemisah memisahkan $\\Gamma_n$ dan $\\Delta_n$. Untuk predikat di $\\mathcal{L}_1 \\setminus \\mathcal{L}_2$, naskah menulis $h(P^{\\mathfrak{M}_2'})$, padahal yang dimaksud $h[P^{\\mathfrak{M}_1'}]$, seperti dijelaskan kalimat sesudahnya.",
+      "connectionNote": "Seperti benang yang sedikit kendur di kain yang bagus: rapikan, jangan dibuang."
+    },
+    {
+      "id": "int-latihan",
+      "kind": "Latihan",
+      "label": "Latihan: Cari Penengahnya",
+      "formula": "P(c) \\land Q(c) \\;\\vDash\\; \\exists x\\, Q(x)",
+      "summary": "Carilah interpolan untuk pasangan berikut: $P(c) \\land Q(c)$ dan $\\exists x\\, Q(x)$; $p \\land q$ dan $q \\lor r$; $P(a) \\land \\lnot P(a)$ dan $Q(b)$. Jawabannya berturut-turut $\\exists x\\, Q(x)$, $q$, dan $\\exists x\\,(x \\neq x)$. Perhatikan bahwa pada pasangan pertama konstanta $c$ tidak dimiliki bersama, jadi ia harus diganti dengan kuantor.",
+      "connectionNote": "Latihan yang dikerjakan Nurul di bangku kayu bengkel tenun, di sela bunyi sisir alat tenun."
+    },
+    {
+      "id": "int-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Keterdefinisian Beth",
+      "summary": "Naskah menyebut dua kegunaan utama teorema ini: Teorema Keterdefinisian Beth, yang mengatakan bahwa predikat yang terkunci secara tersirat oleh sebuah teori juga bisa didefinisikan secara tersurat, dan Teorema Konsistensi Gabungan Robinson. Topik berikutnya membahas yang pertama.",
+      "connectionNote": "Bila semua aturan bengkel sudah mengunci motif mana yang boleh dipakai pengantin, motif itu bisa ditulis langsung dengan kata-kata lain di aturan itu."
+    }
+  ],
+  "landing": {
+    "eyebrow": "Teori Model · Bab 27 · Topik 03",
+    "headline": "Janji yang Hanya Memakai Kata Bersama",
+    "subheadline": "Di Padang Genting, kampung songket di Talawi, Batu Bara, Mak Long Ros dan Kak Sari menenun dua bidang kain untuk satu dinding pelaminan, lalu menjahitnya di tepi yang bermotif sama. Nurul, keponakan Mak Long yang kuliah matematika di Medan, sedang menyiapkan presentasi tentang Teorema Interpolasi Craig: bila φ → ψ valid, ada kalimat penengah χ yang hanya memakai kosakata milik bersama φ dan ψ. Buktinya berjalan seperti pekerjaan di bengkel itu. Bila tak ada penengah, dua himpunan kalimat ditenun bergantian tanpa pernah bisa disekat, sampai tepinya sepakat helai demi helai, lalu kedua modelnya dijahit menjadi satu dunia tempat φ benar dan ψ salah. Sesudah topik ini kamu bisa mencari interpolan untuk pasangan kalimat sederhana, menyodorkan penengah sepele untuk premis yang mustahil atau kesimpulan yang pasti, dan menelusuri langkah demi langkah bagaimana model tandingan dijahit dari dua kain yang tak terpisahkan.",
+    "heroImage": "/images/teorema-interpolasi-craig/hero.webp",
+    "takeaways": [
+      {
+        "title": "Penengah dengan kosakata bersama",
+        "detail": "Bila $\\vDash \\varphi \\to \\psi$, ada $\\chi$ dengan $\\vDash \\varphi \\to \\chi$ dan $\\vDash \\chi \\to \\psi$, dan setiap konstanta, simbol fungsi, dan predikat di $\\chi$ selain $=$ muncul di $\\varphi$ dan di $\\psi$. Kalimat $\\chi$ disebut interpolan."
+      },
+      {
+        "title": "Kasus sepele diselesaikan dengan identitas",
+        "detail": "Bila $\\varphi$ tak terpenuhkan, $\\exists x\\,(x \\neq x)$ adalah interpolan; bila $\\psi$ valid, $\\exists x\\,(x = x)$ adalah interpolan. Keduanya hanya memakai $=$, yang tidak dihitung sebagai kosakata."
+      },
+      {
+        "title": "Bukti lewat kontraposisi",
+        "detail": "Andaikan tak ada interpolan, artinya $\\{\\varphi\\}$ dan $\\{\\lnot\\psi\\}$ tak terpisahkan di $\\mathcal{L}_0 = \\mathcal{L}_1 \\cap \\mathcal{L}_2$. Tujuannya membangun model tempat $\\varphi$ benar dan $\\psi$ salah."
+      },
+      {
+        "title": "Dua barisan yang tak pernah tersekat",
+        "detail": "Mulai dari $(\\{\\varphi\\}, \\{\\lnot\\psi\\})$, tambahkan kalimat $\\mathcal{L}_1'$ ke kiri dan kalimat $\\mathcal{L}_2'$ ke kanan bergantian, beserta saksi bernama baru, selama keduanya tetap tak terpisahkan di $\\mathcal{L}_0'$. Hasilnya $\\Gamma^*$ dan $\\Delta^*$, masing-masing konsisten maksimal."
+      },
+      {
+        "title": "Tepi yang sepakat menjadi isomorfisme",
+        "detail": "$\\Gamma^* \\cap \\Delta^*$ konsisten maksimal di $\\mathcal{L}_0'$, sehingga reduk kedua model ke $\\mathcal{L}_0'$ isomorfik lewat $h(c^{\\mathfrak{M}_1'}) = c^{\\mathfrak{M}_2'}$."
+      },
+      {
+        "title": "Dijahit menjadi model tandingan",
+        "detail": "Model $\\mathfrak{M}$ memakai domain $\\mathfrak{M}_2$, tafsiran $\\mathcal{L}_2$ dari $\\mathfrak{M}_2'$, dan tafsiran $\\mathcal{L}_1$ yang dipindahkan lewat $h$. Ia memenuhi $\\Gamma^* \\cup \\Delta^*$, jadi $\\mathfrak{M} \\vDash \\varphi$ dan $\\mathfrak{M} \\vDash \\lnot\\psi$."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Penerjemah yang Hanya Boleh Memakai Kata yang Sama",
+      "body": "Bayangkan dua orang yang ingin berjanji satu sama lain. Yang satu hanya bicara bahasa bengkel: ia tahu nama alat, nama teknik, dan aturan dapur kerjanya. Yang lain hanya bicara bahasa pembeli: ia tahu warna yang ia suka, acara yang ia rencanakan, dan berapa uang yang ia punya. Beberapa kata mereka pakai bersama, misalnya nama-nama motif.\nSekarang andaikan semua aturan bengkel, bila dipatuhi, pasti memenuhi daftar keinginan pembeli. Teorema Interpolasi Craig mengatakan bahwa selalu ada janji penengah yang hanya memakai kata-kata bersama itu: janji yang mengikuti dari aturan bengkel, dan yang sudah cukup untuk memenuhi daftar pembeli. Penengah itu tidak perlu menyebut satu pun istilah bengkel yang asing bagi pembeli, dan tidak perlu menyebut satu pun keinginan pembeli yang asing bagi bengkel.\nYang mengejutkan adalah cara membuktikannya. Kita tidak mencari penengah itu dengan tangan. Kita menunjukkan bahwa bila penengah itu tak ada, kita bisa menenun sebuah dunia, dari dua bidang kain yang tepinya sepakat, tempat aturan bengkel dipatuhi tetapi daftar pembeli gagal."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: aturan dan daftar ↔ dengan penengah di antaranya",
+      "initialTex": "\\underbrace{\\forall x\\, (K(x) \\to R(x)) \\land K(l)}_{\\varphi \\text{ di } \\{K, R, l\\}} \\;\\vDash\\; \\underbrace{R(l) \\lor S(l)}_{\\psi \\text{ di } \\{R, S, l\\}}",
+      "swappedTex": "\\varphi \\;\\vDash\\; \\underbrace{R(l)}_{\\chi \\text{ di } \\{R, l\\}} \\;\\vDash\\; \\psi \\qquad \\{R, l\\} = \\{K, R, l\\} \\cap \\{R, S, l\\}"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Kampung Songket di Pesisir Timur",
+        "title": "Dua Bidang untuk Satu Pelaminan",
+        "analogy": "Padang Genting adalah desa di Kecamatan Talawi, Kabupaten Batu Bara, di pesisir timur Sumatera Utara. Di kolong dan serambi rumah-rumahnya, perempuan Melayu menenun songket: benang sutra atau katun diangkat helai demi helai dengan bilah lidi, lalu benang emas disisipkan sehingga motif seperti pucuk rebung timbul berkilau di permukaan kain. Dari jalan desa, di hari cerah, menara-menara Pelabuhan Kuala Tanjung tampak samar di cakrawala. Musim ini Mak Long Ros menerima pesanan yang tak biasa: kain dinding pelaminan untuk Kak Lia, lebih lebar dari alat tenun mana pun di rumahnya. Maka kain itu akan ditenun dalam dua bidang, satu di alat Mak Long dan satu di alat Kak Sari, penenun muda tetangganya, lalu dijahit di tepi yang bermotif sama. Nurul, keponakan Mak Long yang kuliah matematika di Medan dan pulang libur semester, memandangi dua alat tenun itu dan teringat tugas presentasinya: Teorema Interpolasi Craig.",
+        "explanation": "Topik ini adalah bagian ketiga bab Teorema Interpolasi, dan isinya adalah teorema utama bab itu beserta buktinya.\nTopik pertama memperkenalkan pernyataannya: bila $\\vDash \\varphi \\to \\psi$, ada kalimat $\\chi$ yang hanya memakai kosakata bersama $\\varphi$ dan $\\psi$, dengan $\\vDash \\varphi \\to \\chi$ dan $\\vDash \\chi \\to \\psi$. Topik kedua menyiapkan alatnya: gagasan kalimat yang memisahkan dua himpunan, dan dua lema tentang konstanta baru.\nSekarang semua bahan itu dirakit menjadi bukti. Buktinya panjang, tetapi setiap langkahnya memakai sesuatu yang sudah kamu kenal dari Tahap Logika Orde Pertama: kekompakan, himpunan yang lengkap dan konsisten, saksi bernama ala Henkin, model yang domainnya dibangun dari konstanta seperti di bukti kelengkapan, ditambah reduk dan isomorfisme dari bab Dasar Teori Model.\nPeta besarnya: kita membuktikan kontraposisi. Bila tak ada interpolan, kita membangun model $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\varphi$ dan $\\mathfrak{M} \\vDash \\lnot\\psi$. Model itu dijahit dari dua model, satu untuk bahasa $\\varphi$ dan satu untuk bahasa $\\psi$, yang sepakat sepenuhnya pada kosakata bersama.",
+        "formula": "\\vDash \\varphi \\to \\psi \\;\\Longrightarrow\\; \\exists \\chi \\in \\mathcal{L}(\\varphi) \\cap \\mathcal{L}(\\psi) \\;\\; (\\vDash \\varphi \\to \\chi \\;\\text{ dan }\\; \\vDash \\chi \\to \\psi)",
+        "formulaCaption": "Garis besar teorema: setiap konsekuensi semantik punya penengah dalam kosakata bersama.",
+        "image": "/images/teorema-interpolasi-craig/hero.webp",
+        "imageCaption": "Serambi rumah panggung di Padang Genting pada sore hari: dua alat tenun kayu berdampingan, masing-masing dengan bidang songket setengah jadi yang tepinya bermotif pucuk rebung sama persis, dan di kejauhan menara-menara pelabuhan berubah menjadi siluet tinta."
+      },
+      {
+        "id": "sec-statement",
+        "badge": "Teorema · Interpolasi Craig",
+        "title": "Janji dengan Kata-Kata Bersama",
+        "analogy": "Aturan bengkel Mak Long ditulis di buku tulis bersampul batik yang sudah lusuh: setiap kain pengantin bertepi pucuk rebung, setiap kain pengantin memakai benang emas di badan, dan seterusnya. Daftar Kak Lia datang lewat pesan singkat: tepinya pucuk rebung atau benangnya perak, warnanya serasi dengan pelaminan, dan selesai sebelum akhir bulan. Kata pengantin dan kata benang emas di badan hanya dipakai Mak Long. Kata perak dan warna pelaminan hanya dipakai Kak Lia. Kata pucuk rebung dipakai keduanya. Nurul bertanya-tanya: kalau aturan Mak Long sudah menjamin daftar Kak Lia, adakah satu janji yang hanya memakai kata-kata bersama, yang bisa diucapkan Mak Long dan langsung dimengerti Kak Lia, dan yang sudah cukup untuk menjamin daftarnya?",
+        "explanation": "Teorema (Interpolasi Craig). Bila $\\vDash \\varphi \\to \\psi$, maka ada kalimat $\\chi$ sehingga $\\vDash \\varphi \\to \\chi$ dan $\\vDash \\chi \\to \\psi$, dan setiap konstanta, simbol fungsi, dan predikat selain $=$ di $\\chi$ muncul di $\\varphi$ dan juga di $\\psi$. Kalimat $\\chi$ disebut interpolan dari $\\varphi$ dan $\\psi$.\nKata interpolan berasal dari interpolasi: menyisipkan sesuatu di antara dua hal. Di sini yang disisipkan adalah sebuah kalimat di antara premis dan kesimpulan. Karena $\\vDash \\varphi \\to \\chi$ setara dengan $\\varphi \\vDash \\chi$, teorema bisa dibaca sebagai rantai $\\varphi \\vDash \\chi \\vDash \\psi$.\nSyarat kosakata adalah inti teorema. Tanpa syarat itu, teorema sepele: $\\varphi$ sendiri, atau $\\psi$ sendiri, sudah menjadi penengah. Dengan syarat itu, $\\chi$ dipaksa berbicara hanya tentang hal-hal yang disebut oleh kedua kalimat. Semua yang khas $\\varphi$ dan semua yang khas $\\psi$ harus disingkirkan dari penengah.\nPerhatikan juga bahwa naskah menghitung konstanta, simbol fungsi, dan predikat, tetapi tidak menghitung $=$. Tanda sama dengan adalah simbol logis: maknanya sama di setiap struktur. Jadi $\\chi$ boleh memakai $=$ walau $=$ tak muncul di $\\varphi$ maupun $\\psi$, dan itu akan penting untuk kasus sepele.",
+        "formula": "\\vDash \\varphi \\to \\chi, \\qquad \\vDash \\chi \\to \\psi, \\qquad \\mathcal{L}(\\chi) \\subseteq \\mathcal{L}(\\varphi) \\cap \\mathcal{L}(\\psi)",
+        "formulaCaption": "Tiga syarat interpolan; $\\mathcal{L}(\\cdot)$ menyatakan himpunan simbol non-logis sebuah kalimat, tanpa $=$.",
+        "image": "/images/teorema-interpolasi-craig/section-tepi.webp",
+        "imageCaption": "Dua bidang songket digelar berdampingan di lantai papan: badan kain kiri dan kanan bermotif berbeda, tetapi pita tepi pucuk rebung di antara keduanya sama persis, dan hanya benang emas di pita itu yang berkilau."
+      },
+      {
+        "id": "sec-example",
+        "badge": "Contoh · Pengayaan",
+        "title": "Pucuk Rebung untuk Kak Lia",
+        "analogy": "Nurul menyalin dua kalimat ke buku catatannya. Dari buku Mak Long: setiap kain pengantin bertepi pucuk rebung, dan kain Kak Lia adalah kain pengantin. Dari pesan Kak Lia: kain saya bertepi pucuk rebung atau berbenang perak. Ia melingkari kata-kata yang muncul di kedua kalimat: bertepi pucuk rebung, dan kain Kak Lia. Lalu ia menulis janji penengah: kain Kak Lia bertepi pucuk rebung. Janji itu mengikuti dari aturan Mak Long, karena kain Kak Lia kain pengantin. Janji itu cukup untuk daftar Kak Lia, karena bagian pertama dari atau-nya sudah terpenuhi. Dan janji itu tidak menyebut pengantin, kata bengkel yang tak dipakai Kak Lia, ataupun perak, kata pembeli yang tak dipakai Mak Long.",
+        "explanation": "Contoh ini di luar naskah, tetapi sejalan dengan topik pertama bab ini. Ambil bahasa dengan predikat satu tempat $K$ (kain pengantin), $R$ (bertepi pucuk rebung), $S$ (berbenang perak), dan konstanta $l$ (kain pesanan Kak Lia). Misalkan\n$\\varphi = \\forall x\\, (K(x) \\to R(x)) \\land K(l)$ dan $\\psi = R(l) \\lor S(l)$.\nMaka $\\vDash \\varphi \\to \\psi$: di struktur mana pun yang membuat $\\varphi$ benar, $l$ termasuk $K$, jadi termasuk $R$, jadi $R(l) \\lor S(l)$ benar.\nKosakata $\\varphi$ adalah $\\{K, R, l\\}$, kosakata $\\psi$ adalah $\\{R, S, l\\}$, dan kosakata bersamanya $\\{R, l\\}$. Kalimat $\\chi = R(l)$ memenuhi ketiga syarat:\n1. $\\varphi \\vDash R(l)$, dengan alasan di atas;\n2. $R(l) \\vDash R(l) \\lor S(l)$, karena disjungsi benar bila salah satu bagiannya benar;\n3. $R(l)$ hanya memakai $R$ dan $l$.\nContoh ini juga memperlihatkan bahwa interpolan tidak tunggal. $R(l) \\lor \\exists x\\,(x \\neq x)$ juga interpolan, walau bentuknya berlebihan. Teorema hanya menjamin ada setidaknya satu.",
+        "formula": "\\underbrace{\\forall x\\, (K(x) \\to R(x)) \\land K(l)}_{\\varphi} \\;\\vDash\\; \\underbrace{R(l)}_{\\chi} \\;\\vDash\\; \\underbrace{R(l) \\lor S(l)}_{\\psi}",
+        "formulaCaption": "Janji penengah untuk kain Kak Lia: kain itu bertepi pucuk rebung."
+      },
+      {
+        "id": "sec-equality",
+        "badge": "Penjelasan · Tanda Sama Dengan",
+        "title": "Kata yang Dimiliki Semua Orang",
+        "analogy": "Iyan, sepupu Nurul yang kelas empat, ikut duduk di bangku kayu dan membaca daftar kata yang dilingkari. Ia protes: “Kak, kata sama dengan tidak ada di buku Mak Long, tidak ada juga di pesan Kak Lia. Kenapa Kakak bilang boleh dipakai?” Nurul tertawa. “Karena semua orang sudah mengerti kata itu tanpa diajari. Kain ini sama dengan kain ini, di bengkel mana pun, untuk pembeli mana pun. Kata seperti itu bukan milik Mak Long atau Kak Lia. Itu milik bahasa itu sendiri.”",
+        "explanation": "Teorema menuntut agar setiap konstanta, simbol fungsi, dan predikat di $\\chi$ muncul di $\\varphi$ dan di $\\psi$, dengan pengecualian $=$. Alasannya: dalam logika orde pertama dengan identitas, $=$ adalah simbol logis, sejajar dengan penghubung dan kuantor. Tafsirannya tidak dipilih oleh struktur, melainkan selalu identitas pada domain.\nKarena itu, bahasa $\\mathcal{L}_0 = \\mathcal{L}_1 \\cap \\mathcal{L}_2$ selalu bisa memakai $=$, walau $\\mathcal{L}_1$ dan $\\mathcal{L}_2$ tidak berbagi satu simbol non-logis pun. Kalimat seperti $\\exists x\\,(x = x)$, $\\exists x\\,(x \\neq x)$, dan $\\forall x\\,(x = x)$ adalah kalimat $\\mathcal{L}_0$ untuk setiap pasangan bahasa.\nBukti naskah memakai kalimat-kalimat ini dua kali: di awal, untuk kasus sepele, dan di tengah, untuk menunjukkan bahwa $\\Gamma^*$ dan $\\Delta^*$ konsisten. Kalimat $\\exists x\\,(x = x)$ valid, karena domain struktur tak pernah kosong; kalimat $\\exists x\\,(x \\neq x)$ tak terpenuhkan.\nSebagai catatan, ini berbeda dengan versi proposisional, yang dibahas sebagai pengayaan di bawah. Di sana tak ada $=$, dan peran yang sama dimainkan oleh konstanta $\\bot$ dan $\\top$.",
+        "formula": "\\exists x\\,(x = x) \\;\\text{ valid}, \\qquad \\exists x\\,(x \\neq x) \\;\\text{ tak terpenuhkan}, \\qquad \\text{keduanya di } \\mathcal{L}_0",
+        "formulaCaption": "Kalimat yang hanya memakai identitas tersedia di kosakata bersama mana pun."
+      },
+      {
+        "id": "sec-trivial",
+        "badge": "Bukti · Kasus Sepele",
+        "title": "Aturan yang Mustahil dan Daftar yang Pasti",
+        "analogy": "Iyan mencoba menjebak. Ia menulis aturan bengkelnya sendiri: kain ini berbenang emas dan tidak berbenang emas. “Aturan Iyan tidak bisa dipatuhi kain mana pun,” kata Nurul, “jadi aturan itu menjamin daftar apa saja. Penengahnya juga harus mustahil: ada kain yang tidak sama dengan dirinya sendiri.” Lalu Iyan menulis daftar pembeli yang paling malas: kain ini sama dengan dirinya sendiri, atau kain ini berbenang perak atau tidak. “Daftar itu selalu terpenuhi,” kata Nurul, “jadi penengahnya juga yang selalu benar: ada kain yang sama dengan dirinya sendiri.” Iyan cemberut. Kedua penengah itu hanya memakai kata sama dengan.",
+        "explanation": "Bukti naskah dimulai dengan dua kasus mudah.\nBila $\\varphi$ tak terpenuhkan, $\\exists x\\,(x \\neq x)$ adalah interpolan. Memang, $\\varphi \\to \\exists x\\,(x \\neq x)$ valid karena tak ada struktur yang membuat antesedennya benar; dan $\\exists x\\,(x \\neq x) \\to \\psi$ valid karena $\\exists x\\,(x \\neq x)$ salah di setiap struktur. Kalimat itu hanya memakai $=$.\nBila $\\lnot\\psi$ tak terpenuhkan, sehingga $\\psi$ valid, $\\exists x\\,(x = x)$ adalah interpolan. Memang, $\\varphi \\to \\exists x\\,(x = x)$ valid karena konsekuennya selalu benar; dan $\\exists x\\,(x = x) \\to \\psi$ valid karena $\\psi$ selalu benar.\nJadi kita boleh mengandaikan bahwa $\\varphi$ dan $\\lnot\\psi$ sama-sama terpenuhkan.\nKasus-kasus ini penting karena di sanalah syarat kosakata paling terasa. Bila $\\varphi$ dan $\\psi$ tidak berbagi satu simbol non-logis pun, satu-satunya kalimat yang tersedia untuk penengah hanyalah kalimat murni identitas. Teorema lalu mengatakan sesuatu yang menarik: bila $\\vDash \\varphi \\to \\psi$ dan keduanya tak berbagi kosakata, maka ada penengah yang murni identitas. Sebagai pengayaan: kalimat murni identitas tidak hanya dua kalimat di atas; ia bisa juga berbicara tentang ukuran domain, misalnya $\\exists x\\, \\exists y\\,(x \\neq y)$, ada setidaknya dua benda. Contoh: $\\varphi = P(a) \\land \\lnot P(b)$ dan $\\psi = \\exists x\\, \\exists y\\,(x \\neq y) \\lor \\forall x\\, Q(x)$. Keduanya tak berbagi simbol non-logis, $\\varphi$ terpenuhkan, dan $\\psi$ tidak valid (ia salah di struktur satu benda yang tak memenuhi $Q$). Tetapi $\\varphi$ memaksa $a$ dan $b$ berbeda, jadi $\\varphi \\vDash \\exists x\\, \\exists y\\,(x \\neq y) \\vDash \\psi$. Penengahnya murni identitas, tetapi bukan salah satu dari dua kalimat sepele di atas.",
+        "formula": "\\varphi \\text{ tak terpenuhkan} \\Rightarrow \\chi = \\exists x\\,(x \\neq x), \\qquad \\vDash \\psi \\Rightarrow \\chi = \\exists x\\,(x = x)",
+        "formulaCaption": "Dua penengah sepele, keduanya tanpa simbol non-logis."
+      },
+      {
+        "id": "sec-separate",
+        "badge": "Bukti · Kontraposisi",
+        "title": "Bila Tak Ada Penengah",
+        "analogy": "Malam itu, lampu neon di serambi berdengung dan dua bidang kain ditutup kain sarung supaya tidak berdebu. Nurul membuka catatan topik sebelumnya. Mencari janji penengah ternyata sama dengan mencari sekat: kalimat yang diakibatkan aturan Mak Long, dan yang ingkarannya diakibatkan oleh penolakan daftar Kak Lia. Ia membalik soalnya. Andaikan tak ada sekat sama sekali dalam kata-kata bersama. Kalau begitu, ia harus bisa menunjukkan sebuah kain yang mematuhi semua aturan Mak Long tetapi menolak daftar Kak Lia. Kain seperti itu akan menjadi bukti bahwa aturan tidak menjamin daftar.",
+        "explanation": "Bukti utama membuktikan kontraposisi teorema: bila tidak ada interpolan untuk $\\varphi$ dan $\\psi$, maka $\\not\\vDash \\varphi \\to \\psi$, yaitu ada struktur $\\mathfrak{M}$ dengan $\\mathfrak{M} \\vDash \\varphi$ dan $\\mathfrak{M} \\vDash \\lnot\\psi$.\nTopik sebelumnya memberi bahasa yang tepat untuk andaian ini. Kalimat $\\chi$ memisahkan himpunan $\\Gamma$ dan $\\Delta$ bila $\\Gamma \\vDash \\chi$ dan $\\Delta \\vDash \\lnot\\chi$; bila tak ada kalimat seperti itu, $\\Gamma$ dan $\\Delta$ tak terpisahkan. Dengan kontraposisi, $\\chi \\vDash \\psi$ setara dengan $\\lnot\\psi \\vDash \\lnot\\chi$. Jadi $\\chi$ interpolan dari $\\varphi$ dan $\\psi$ tepat ketika $\\chi$ memisahkan $\\{\\varphi\\}$ dan $\\{\\lnot\\psi\\}$ dan $\\chi$ kalimat $\\mathcal{L}_0$.\nAndaian tak ada interpolan dengan demikian berbunyi: $\\{\\varphi\\}$ dan $\\{\\lnot\\psi\\}$ tak terpisahkan di $\\mathcal{L}_0$.\nRencana bukti selanjutnya: perbesar pasangan $(\\{\\varphi\\}, \\{\\lnot\\psi\\})$ menjadi pasangan tak terpisahkan yang maksimal $(\\Gamma^*, \\Delta^*)$, bangun model untuk masing-masing, lalu gabungkan kedua model itu menjadi satu model untuk $\\Gamma^* \\cup \\Delta^*$. Model gabungan itulah $\\mathfrak{M}$ yang dicari.",
+        "formula": "\\chi \\text{ interpolan } \\varphi, \\psi \\iff \\chi \\in \\mathcal{L}_0, \\;\\; \\{\\varphi\\} \\vDash \\chi, \\;\\; \\{\\lnot\\psi\\} \\vDash \\lnot\\chi",
+        "formulaCaption": "Interpolan adalah pemisah antara premis dan ingkaran kesimpulan."
+      },
+      {
+        "id": "sec-languages",
+        "badge": "Bukti · Empat Bahasa",
+        "title": "Nomor Helai yang Dimiliki Bersama",
+        "analogy": "Pagi berikutnya Mak Long memasang label kecil dari kertas karton pada setiap helai lungsin di ujung kedua alat tenun: nol, satu, dua, dan seterusnya. “Supaya waktu dijahit nanti, helai nomor tujuh di bidang kiri ketemu helai nomor tujuh di bidang kanan,” katanya. Nurul mengangguk. Nomor-nomor itu bukan kata Mak Long, bukan juga kata Kak Lia. Nomor itu baru, dan dipakai oleh kedua alat tenun sekaligus. Persis seperti konstanta baru di buktinya: ditambahkan ke ketiga bahasa, sehingga menjadi bagian dari kosakata bersama.",
+        "explanation": "Misalkan $\\mathcal{L}_1$ adalah bahasa $\\varphi$ dan $\\mathcal{L}_2$ bahasa $\\psi$, yaitu himpunan simbol non-logis yang muncul di masing-masing. Tetapkan $\\mathcal{L}_0 = \\mathcal{L}_1 \\cap \\mathcal{L}_2$.\nUntuk setiap $i \\in \\{0, 1, 2\\}$, $\\mathcal{L}_i'$ diperoleh dari $\\mathcal{L}_i$ dengan menambahkan konstanta baru yang tak hingga banyaknya: $c_0, c_1, c_2, \\dots$. Konstanta yang sama ditambahkan ke ketiga bahasa. Akibatnya $\\mathcal{L}_0' = \\mathcal{L}_1' \\cap \\mathcal{L}_2'$: konstanta baru adalah kosakata bersama.\nMengapa konstanta baru diperlukan? Nanti kita akan membangun model yang domainnya terdiri dari tafsiran konstanta, seperti di bukti teorema kelengkapan. Untuk itu, setiap kalimat eksistensial perlu saksi bernama. Karena kedua model nanti harus dijahit, nama-nama saksi itu harus dikenal oleh kedua sisi, dan itulah sebabnya konstanta baru ditaruh di bahasa bersama.\nLema pertama dari topik sebelumnya menjamin bahwa penambahan ini aman: bila $\\Gamma$ dan $\\Delta$ tak terpisahkan di $\\mathcal{L}_0$, mereka juga tak terpisahkan di $\\mathcal{L}_0'$. Pemisah yang memakai konstanta baru $c$ selalu bisa diganti dengan pemisah $\\forall x\\, \\chi(x)$ yang tidak memakainya.",
+        "formula": "\\mathcal{L}_0 = \\mathcal{L}_1 \\cap \\mathcal{L}_2, \\qquad \\mathcal{L}_i' = \\mathcal{L}_i \\cup \\{c_0, c_1, \\dots\\}, \\qquad \\mathcal{L}_0' = \\mathcal{L}_1' \\cap \\mathcal{L}_2'",
+        "formulaCaption": "Konstanta baru ditambahkan ke semua bahasa, jadi menjadi milik bersama."
+      },
+      {
+        "id": "sec-construction",
+        "badge": "Bukti · Dua Barisan",
+        "title": "Dua Alat Tenun Membaca Dua Daftar",
+        "analogy": "Di balai desa, anak-anak SMK memamerkan purwarupa alat tenun yang membaca pola dari gulungan bilah bambu berlubang: satu bilah, satu baris. Nurul membayangkan dua alat seperti itu, satu di kiri dan satu di kanan. Gulungan kiri memuat semua kalimat dalam bahasa Mak Long ditambah nomor helai; gulungan kanan memuat semua kalimat dalam bahasa Kak Lia ditambah nomor helai. Kedua alat bekerja bergantian. Alat kiri membaca satu bilah dan menenunnya hanya bila baris itu tidak membuka jalan bagi sebuah sekat di tepi bersama. Lalu alat kanan membaca satu bilah dengan aturan yang sama. Bila sebuah bilah berbunyi ada helai yang begini, alat itu sekaligus menenun helai baru bernomor yang memang begini.",
+        "explanation": "Cacahlah kalimat-kalimat $\\mathcal{L}_1'$ sebagai $\\varphi_0, \\varphi_1, \\varphi_2, \\dots$ dan kalimat-kalimat $\\mathcal{L}_2'$ sebagai $\\psi_0, \\psi_1, \\psi_2, \\dots$. Bentuk dua barisan himpunan yang makin besar, $(\\Gamma_n, \\Delta_n)$ untuk $n \\ge 0$, dengan $\\Gamma_0 = \\{\\varphi\\}$ dan $\\Delta_0 = \\{\\lnot\\psi\\}$. Bila $(\\Gamma_n, \\Delta_n)$ sudah ada, tetapkan $\\Gamma_{n+1}$ dan $\\Delta_{n+1}$ sebagai berikut.\n1. Bila $\\Gamma_n \\cup \\{\\varphi_n\\}$ dan $\\Delta_n$ tak terpisahkan di $\\mathcal{L}_0'$, masukkan $\\varphi_n$ ke $\\Gamma_{n+1}$. Selain itu, bila $\\varphi_n$ berbentuk eksistensial $\\exists x\\, \\sigma(x)$, pilih konstanta baru $c$ yang tidak muncul di $\\Gamma_n$, $\\Delta_n$, $\\varphi_n$, atau $\\psi_n$, dan masukkan $\\sigma(c)$ ke $\\Gamma_{n+1}$. Bila tidak tak terpisahkan, $\\Gamma_{n+1} = \\Gamma_n$.\n2. Bila $\\Gamma_{n+1}$ dan $\\Delta_n \\cup \\{\\psi_n\\}$ tak terpisahkan di $\\mathcal{L}_0'$, masukkan $\\psi_n$ ke $\\Delta_{n+1}$. Selain itu, bila $\\psi_n$ berbentuk $\\exists x\\, \\sigma(x)$, pilih konstanta baru $c$ yang tidak muncul di $\\Gamma_{n+1}$, $\\Delta_n$, $\\varphi_n$, atau $\\psi_n$, dan masukkan $\\sigma(c)$ ke $\\Delta_{n+1}$. Bila tidak, $\\Delta_{n+1} = \\Delta_n$.\nTerakhir, $\\Gamma^* = \\bigcup_{n \\ge 0} \\Gamma_n$ dan $\\Delta^* = \\bigcup_{n \\ge 0} \\Delta_n$.\nKonstanta baru selalu tersedia: setiap himpunan $\\Gamma_n$ dan $\\Delta_n$ berhingga, jadi hanya memakai berhingga banyak dari $c_0, c_1, \\dots$. Perhatikan juga bahwa langkah kedua sudah memakai $\\Gamma_{n+1}$, bukan $\\Gamma_n$: kanan selalu menanggapi kiri yang sudah diperbarui.\nCatatan pembacaan: naskah menulis kalimat $\\mathcal{L}_1$ dan $\\mathcal{L}_2$, tetapi karena kemaksimalan nanti diklaim di $\\mathcal{L}_1'$ dan $\\mathcal{L}_2'$, pencacahan sebaiknya dibaca mencakup konstanta baru.",
+        "formula": "\\Gamma_0 = \\{\\varphi\\}, \\;\\; \\Delta_0 = \\{\\lnot\\psi\\}, \\qquad \\Gamma_n \\subseteq \\Gamma_{n+1}, \\;\\; \\Delta_n \\subseteq \\Delta_{n+1}, \\qquad \\Gamma^* = \\bigcup_n \\Gamma_n, \\;\\; \\Delta^* = \\bigcup_n \\Delta_n",
+        "formulaCaption": "Kiri dan kanan tumbuh bergantian, selalu dijaga tetap tak terpisahkan.",
+        "image": "/images/teorema-interpolasi-craig/section-alat.webp",
+        "imageCaption": "Dua alat tenun kayu di kiri dan kanan, masing-masing membaca gulungan panjang bilah bambu berlubang, sementara di antara keduanya dua bidang songket tumbuh baris demi baris dengan tepi yang sama."
+      },
+      {
+        "id": "sec-witness",
+        "badge": "Bukti · Saksi Baru",
+        "title": "Setiap Kata Ada Diberi Nomor",
+        "analogy": "Salah satu bilah di gulungan kiri berbunyi: ada helai yang berbenang emas dan bertepi pucuk rebung. Alat kiri menenun baris itu, lalu langsung memasang label nomor baru, katakanlah nomor empat puluh dua, pada satu helai, dan menenun helai itu berbenang emas dan bertepi pucuk rebung. Nomor empat puluh dua belum pernah dipakai di kedua bidang, jadi tak ada janji lama yang dilanggarnya. “Kalau cuma bilang ada, nanti waktu menjahit kita bingung yang mana,” kata Mak Long. “Beri nomor sekarang.”",
+        "explanation": "Setiap kali kalimat eksistensial $\\exists x\\, \\sigma(x)$ ditambahkan, satu kalimat saksi $\\sigma(c)$ ikut ditambahkan, dengan $c$ konstanta baru yang segar. Ini cara Henkin yang sudah kamu kenal dari bukti kelengkapan, dengan satu perbedaan: yang dijaga bukan konsistensi satu himpunan, melainkan ketakterpisahan sepasang himpunan.\nLema kedua dari topik sebelumnya menjamin bahwa penambahan saksi tidak merusak ketakterpisahan: bila $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$ tak terpisahkan, dan $c$ konstanta baru yang tidak muncul di $\\Gamma$, $\\Delta$, atau $\\sigma$, maka $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma(c)\\}$ dan $\\Delta$ juga tak terpisahkan.\nLema itu dinyatakan untuk sisi kiri. Untuk sisi kanan kita memakai simetri: $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$ tepat ketika $\\lnot\\chi$ memisahkan $\\Delta$ dan $\\Gamma$, sebab $\\Gamma \\vDash \\chi$ setara dengan $\\Gamma \\vDash \\lnot\\lnot\\chi$. Jadi lema yang sama berlaku bila saksi ditambahkan ke $\\Delta$. Naskah memakai simetri ini tanpa menyebutnya.\nMengapa saksi itu penting? Di akhir bukti, kedua model dibangun dari konstanta. Model seperti itu hanya memenuhi $\\exists x\\, \\sigma(x)$ bila ada konstanta $c$ dengan $\\sigma(c)$ di himpunannya. Saksi yang ditanam selama pembentukan menjamin hal itu.",
+        "formula": "\\Gamma \\cup \\{\\exists x\\, \\sigma\\}, \\;\\Delta \\text{ tak terpisahkan} \\;\\Longrightarrow\\; \\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma(c)\\}, \\;\\Delta \\text{ tak terpisahkan}",
+        "formulaCaption": "Lema saksi baru, dengan $c$ tidak muncul di $\\Gamma$, $\\Delta$, atau $\\sigma$."
+      },
+      {
+        "id": "sec-induction",
+        "badge": "Bukti · Induksi Serentak",
+        "title": "Dua Klaim yang Saling Menopang",
+        "analogy": "Kak Sari bertanya, setengah bercanda, bagaimana Nurul bisa yakin sekat tak pernah muncul di tengah jalan. Nurul menjelaskan dengan dua kalimat. Pertama: setiap kali kedua alat selesai satu putaran, kiri dan kanan tak tersekat. Kedua: setiap kali alat kiri selesai bekerja, sebelum alat kanan menanggapi, kiri yang baru dan kanan yang lama juga tak tersekat. Kalimat kedua untuk putaran ini membuktikan kalimat pertama untuk putaran berikutnya, dan kalimat pertama membuktikan kalimat kedua di putaran yang sama. Seperti dua penenun yang saling menunggu giliran: kalau yang satu rapi, yang lain bisa mulai dengan rapi.",
+        "explanation": "Dengan induksi serentak pada $n$ dibuktikan dua klaim:\n(a) $\\Gamma_n$ dan $\\Delta_n$ tak terpisahkan di $\\mathcal{L}_0'$;\n(b) $\\Gamma_{n+1}$ dan $\\Delta_n$ tak terpisahkan di $\\mathcal{L}_0'$.\nBasis (a): $\\{\\varphi\\}$ dan $\\{\\lnot\\psi\\}$ tak terpisahkan di $\\mathcal{L}_0$ menurut andaian, jadi juga di $\\mathcal{L}_0'$ menurut lema konstanta baru.\nBasis (b), tiga kasus. Bila $\\Gamma_0 \\cup \\{\\varphi_0\\}$ dan $\\Delta_0$ dapat dipisahkan, maka $\\Gamma_1 = \\Gamma_0$ dan (b) sama dengan (a). Bila $\\Gamma_1 = \\Gamma_0 \\cup \\{\\varphi_0\\}$, keduanya tak terpisahkan karena begitulah syarat penambahannya. Bila $\\varphi_0$ eksistensial, $\\Gamma_1 = \\Gamma_0 \\cup \\{\\exists x\\, \\sigma, \\sigma(c)\\}$; menurut pembentukan $\\Gamma_0 \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta_0$ tak terpisahkan, jadi menurut lema saksi baru $\\Gamma_1$ dan $\\Delta_0$ juga.\nLangkah (a) untuk $n+1$: bila $\\Delta_{n+1} = \\Delta_n \\cup \\{\\psi_n\\}$, $\\Gamma_{n+1}$ dan $\\Delta_{n+1}$ tak terpisahkan karena pembentukan, juga ketika $\\psi_n$ eksistensial, menurut lema saksi baru; bila $\\Delta_{n+1} = \\Delta_n$, pakai hipotesis induksi (b) untuk $n$.\nLangkah (b) untuk $n+1$: bila $\\Gamma_{n+2} = \\Gamma_{n+1} \\cup \\{\\varphi_{n+1}\\}$, ditambah saksinya bila perlu, keduanya tak terpisahkan karena pembentukan dan lema saksi baru; bila $\\Gamma_{n+2} = \\Gamma_{n+1}$, pakai (a) untuk $n+1$ yang baru dibuktikan.",
+        "formula": "(a)_n \\Rightarrow (b)_n \\Rightarrow (a)_{n+1} \\Rightarrow (b)_{n+1} \\Rightarrow \\cdots",
+        "formulaCaption": "Kedua klaim bergantian saling menopang, mengikuti giliran kedua alat tenun."
+      },
+      {
+        "id": "sec-limit",
+        "badge": "Bukti · Gabungan",
+        "title": "Kain yang Selesai Tetap Tak Tersekat",
+        "analogy": "Bang Ijal pulang dari Kuala Tanjung, masih memakai rompi oranye pemeriksa muatan. Ia mendengar cerita Nurul dan menggaruk kepala. “Kalau tiap baris tak tersekat, kain yang sudah jadi juga tak tersekat? Di pelabuhan, setiap peti lolos pemeriksaan bukan berarti seluruh kapal lolos.” Nurul menjawab: sekat apa pun yang ditemukan di kain jadi hanya memakai berhingga banyak baris, karena kekompakan. Baris-baris itu sudah selesai ditenun pada suatu putaran. Jadi sekat itu sudah ada di putaran itu, padahal di setiap putaran tak ada sekat. “Peti yang membuat kapal gagal,” kata Bang Ijal pelan, “pasti sudah naik di salah satu putaran muat.”",
+        "explanation": "Dari klaim (a), $\\Gamma^*$ dan $\\Delta^*$ tak terpisahkan. Andaikan $\\chi$ memisahkan keduanya: $\\Gamma^* \\vDash \\chi$ dan $\\Delta^* \\vDash \\lnot\\chi$. Menurut kekompakan, ada himpunan berhingga $\\Gamma' \\subseteq \\Gamma^*$ dan $\\Delta' \\subseteq \\Delta^*$ dengan $\\Gamma' \\vDash \\chi$ dan $\\Delta' \\vDash \\lnot\\chi$. Karena barisannya makin besar dan $\\Gamma'$, $\\Delta'$ berhingga, ada $n$ dengan $\\Gamma' \\subseteq \\Gamma_n$ dan $\\Delta' \\subseteq \\Delta_n$. Maka $\\chi$ memisahkan $\\Gamma_n$ dan $\\Delta_n$, bertentangan dengan (a).\nNaskah menulis ada $n \\ge 0$ yang memisahkan $\\Gamma_n$ dan $\\Delta_n$; maksudnya, ada $n$ sehingga $\\chi$ memisahkan $\\Gamma_n$ dan $\\Delta_n$.\nKhususnya $\\Gamma^*$ dan $\\Delta^*$ masing-masing konsisten. Bila $\\Gamma^*$ tak konsisten, ia mengakibatkan apa saja, termasuk $\\exists x\\,(x \\neq x)$, sedangkan $\\Delta^* \\vDash \\lnot\\exists x\\,(x \\neq x)$ karena kalimat itu valid; jadi $\\exists x\\,(x \\neq x)$ memisahkan keduanya. Bila $\\Delta^*$ tak konsisten, $\\Gamma^* \\vDash \\forall x\\,(x = x)$ karena valid, dan $\\Delta^* \\vDash \\lnot\\forall x\\,(x = x)$; jadi $\\forall x\\,(x = x)$ memisahkan. Kedua pemisah itu kalimat $\\mathcal{L}_0'$, karena hanya memakai $=$.\nDi sini konsisten bisa dibaca semantik, yaitu terpenuhkan; menurut teorema kelengkapan, itu sama dengan konsisten dalam arti sistem bukti.",
+        "formula": "\\chi \\text{ memisahkan } \\Gamma^*, \\Delta^* \\;\\Longrightarrow\\; \\exists n \\; (\\chi \\text{ memisahkan } \\Gamma_n, \\Delta_n)",
+        "formulaCaption": "Kekompakan memindahkan setiap sekat ke suatu tahap berhingga."
+      },
+      {
+        "id": "sec-maximal",
+        "badge": "Bukti · Maksimal",
+        "title": "Tak Ada Lajur yang Dibiarkan Kosong",
+        "analogy": "Kak Sari memperhatikan satu bilah yang ditolak alat kiri dan satu bilah lain, ingkarannya, yang ditolak juga. “Kalau dua-duanya ditolak, lajur itu kosong,” katanya. “Kain berlubang.” Nurul menggeleng. Kalau bilah pertama ditolak, ada sekat yang muncul begitu bilah itu ditenun. Kalau ingkarannya juga ditolak, ada sekat lain yang muncul begitu ingkarannya ditenun. Gabungkan kedua sekat dengan kata atau, dan sekat gabungan itu memisahkan kain yang sudah jadi, apa pun isi lajur itu. Padahal kain jadi tak punya sekat. Jadi salah satu bilah pasti ditenun. Tak ada lajur yang kosong.",
+        "explanation": "$\\Gamma^*$ konsisten maksimal di $\\mathcal{L}_1'$, artinya konsisten dan untuk setiap kalimat $\\mathcal{L}_1'$, kalimat itu atau ingkarannya termuat di $\\Gamma^*$. Di bab kelengkapan, himpunan seperti ini disebut lengkap dan konsisten.\nAndaikan $\\varphi_n \\notin \\Gamma^*$ dan $\\lnot\\varphi_n \\notin \\Gamma^*$. Karena $\\varphi_n \\notin \\Gamma^*$, $\\varphi_n$ tidak dimasukkan di langkah $n$, jadi $\\Gamma_n \\cup \\{\\varphi_n\\}$ dan $\\Delta_n$ dapat dipisahkan oleh suatu $\\chi \\in \\mathcal{L}_0'$: $\\Gamma_n \\cup \\{\\varphi_n\\} \\vDash \\chi$ dan $\\Delta_n \\vDash \\lnot\\chi$. Maka $\\Gamma^* \\vDash \\varphi_n \\to \\chi$ dan $\\Delta^* \\vDash \\lnot\\chi$.\nDengan cara yang sama, $\\lnot\\varphi_n$ juga muncul di pencacahan, sebagai $\\varphi_m$ untuk suatu $m$, dan karena ia tidak dimasukkan, ada $\\chi' \\in \\mathcal{L}_0'$ dengan $\\Gamma^* \\vDash \\lnot\\varphi_n \\to \\chi'$ dan $\\Delta^* \\vDash \\lnot\\chi'$. Naskah tidak menulis indeks $m$ ini, tetapi argumennya sama.\nMenurut logika proposisional, $\\Gamma^* \\vDash \\chi \\lor \\chi'$, karena $\\varphi_n$ atau $\\lnot\\varphi_n$ benar di setiap model $\\Gamma^*$. Dan $\\Delta^* \\vDash \\lnot(\\chi \\lor \\chi')$. Jadi $\\chi \\lor \\chi'$ memisahkan $\\Gamma^*$ dan $\\Delta^*$, mustahil.\nUntuk $\\Delta^*$ argumennya cerminan: bila $\\psi_n$ dan $\\lnot\\psi_n$ keduanya ditolak, ada $\\chi, \\chi'$ dengan $\\Gamma^* \\vDash \\chi$, $\\Delta^* \\vDash \\psi_n \\to \\lnot\\chi$, $\\Gamma^* \\vDash \\chi'$, $\\Delta^* \\vDash \\lnot\\psi_n \\to \\lnot\\chi'$, sehingga $\\chi \\land \\chi'$ memisahkan $\\Gamma^*$ dan $\\Delta^*$.",
+        "formula": "\\Gamma^* \\vDash \\varphi_n \\to \\chi, \\;\\; \\Gamma^* \\vDash \\lnot\\varphi_n \\to \\chi' \\;\\Longrightarrow\\; \\Gamma^* \\vDash \\chi \\lor \\chi' \\quad\\text{sedangkan}\\quad \\Delta^* \\vDash \\lnot(\\chi \\lor \\chi')",
+        "formulaCaption": "Dua sekat kecil digabung dengan atau menjadi sekat bagi kain yang sudah jadi."
+      },
+      {
+        "id": "sec-shared",
+        "badge": "Bukti · Bagian Bersama",
+        "title": "Tepi yang Sama Persis",
+        "analogy": "Mak Long mengangkat ujung kedua bidang dan menempelkan tepinya. Di setiap helai bernomor, kalau tepi kiri berbenang emas, tepi kanan berbenang emas; kalau tepi kiri polos, tepi kanan polos. “Tepi yang tidak sama tidak bisa dijahit,” katanya, “nanti motifnya patah.” Nurul tersenyum, karena itulah langkah berikutnya: kalau ada satu kalimat tepi yang dimuat kiri tetapi diingkari kanan, kalimat itu sendiri sudah menjadi sekat. Padahal tak ada sekat. Jadi kedua tepi sepakat pada setiap kalimat bersama.",
+        "explanation": "$\\Gamma^* \\cap \\Delta^*$ konsisten maksimal di $\\mathcal{L}_0'$.\nKonsisten jelas, karena ia bagian dari himpunan yang konsisten.\nUntuk kemaksimalan, ambil kalimat $\\sigma$ di $\\mathcal{L}_0'$. Karena $\\mathcal{L}_0' \\subseteq \\mathcal{L}_1'$ dan $\\Gamma^*$ maksimal di $\\mathcal{L}_1'$, berlaku $\\sigma \\in \\Gamma^*$ atau $\\lnot\\sigma \\in \\Gamma^*$. Begitu pula $\\sigma \\in \\Delta^*$ atau $\\lnot\\sigma \\in \\Delta^*$.\nBila $\\sigma \\in \\Gamma^*$ dan $\\lnot\\sigma \\in \\Delta^*$, maka $\\sigma$ memisahkan $\\Gamma^*$ dan $\\Delta^*$. Bila $\\lnot\\sigma \\in \\Gamma^*$ dan $\\sigma \\in \\Delta^*$, maka $\\lnot\\sigma$ memisahkan keduanya, karena $\\Delta^* \\vDash \\lnot\\lnot\\sigma$. Keduanya mustahil. Jadi tersisa dua kemungkinan: $\\sigma \\in \\Gamma^* \\cap \\Delta^*$ atau $\\lnot\\sigma \\in \\Gamma^* \\cap \\Delta^*$.\nInilah inti bukti. Setiap kalimat dalam kosakata bersama, termasuk kalimat tentang nomor-nomor helai seperti $P(c_3)$, $c_3 = c_7$, atau $f(c_2) = c_5$, termuat di kedua himpunan atau di keduanya tidak. Kedua sisi menceritakan kisah yang persis sama tentang kosakata bersama.",
+        "formula": "\\sigma \\in \\mathcal{L}_0' \\;\\Longrightarrow\\; (\\sigma \\in \\Gamma^* \\iff \\sigma \\in \\Delta^*)",
+        "formulaCaption": "Pada kosakata bersama, kedua himpunan maksimal sepakat sepenuhnya."
+      },
+      {
+        "id": "sec-models",
+        "badge": "Bukti · Dua Model",
+        "title": "Setiap Helai Punya Nomor",
+        "analogy": "Kedua bidang kini tampak seperti dua dunia kecil. Bidang kiri memuat motif-motif yang hanya dikenal bengkel: rantai motif pengantin, benang emas di badan, lajur yang hanya disebut di buku Mak Long. Bidang kanan memuat motif-motif yang hanya diminta pembeli: benang perak di beberapa helai, warna yang dipilih untuk pelaminan. Tetapi di kedua bidang, setiap helai lungsin punya label nomor. Tak ada helai tanpa nama. Nurul menulis: domain kedua model hanyalah nomor-nomor itu.",
+        "explanation": "Karena $\\Gamma^*$ konsisten maksimal, ia punya model $\\mathfrak{M}_1'$ yang domainnya terdiri tepat dari tafsiran konstanta-konstantanya, seperti di bukti teorema kelengkapan. Begitu pula $\\Delta^*$ punya model $\\mathfrak{M}_2'$ yang domainnya diberikan oleh tafsiran konstanta.\nAda dua hal yang dipakai diam-diam di sini. Pertama, $\\Gamma^*$ punya sifat saksi: bila $\\exists x\\, \\sigma \\in \\Gamma^*$, maka $\\sigma(c) \\in \\Gamma^*$ untuk suatu konstanta $c$. Memang, $\\exists x\\, \\sigma$ adalah $\\varphi_n$ untuk suatu $n$; bila di langkah $n$ ia tidak dimasukkan, ada pemisah untuk $\\Gamma_n \\cup \\{\\varphi_n\\}$ dan $\\Delta_n$, dan pemisah yang sama memisahkan $\\Gamma^*$ dan $\\Delta^*$, mustahil. Jadi ia dimasukkan di langkah $n$, bersama saksinya.\nKedua, setiap anggota domain bisa dinamai oleh salah satu konstanta baru $c_i$. Untuk konstanta lama $d$ mana pun, kalimat $\\exists x\\,(x = d)$ ada di $\\Gamma^*$, dan saksinya berbentuk $c_i = d$ dengan $c_i$ konstanta baru. Hal serupa berlaku untuk term tertutup lain. Inilah sebabnya pemetaan antarkedua model nanti cukup ditentukan oleh konstanta baru, yang dimiliki bersama.\nNaskah merujuk ke bukti kelengkapan untuk detail konstruksi ini: domainnya kelas ekuivalen konstanta di bawah relasi $c \\approx d$ tepat ketika $c = d$ termuat di himpunannya.",
+        "formula": "\\lvert \\mathfrak{M}_1' \\rvert = \\{c^{\\mathfrak{M}_1'} : c \\in \\mathcal{L}_1'\\}, \\qquad \\lvert \\mathfrak{M}_2' \\rvert = \\{c^{\\mathfrak{M}_2'} : c \\in \\mathcal{L}_2'\\}",
+        "formulaCaption": "Seperti di bukti kelengkapan, domain kedua model dibangun dari nama."
+      },
+      {
+        "id": "sec-iso",
+        "badge": "Bukti · Isomorfisme",
+        "title": "Tepi yang Bisa Ditumpuk Tanpa Selisih",
+        "analogy": "Untuk memastikan, Mak Long melepas kedua bidang dari alat tenun dan menumpuknya di lantai papan, menurut nomor helai: nomor nol di atas nomor nol, nomor satu di atas nomor satu. Hanya tepinya yang ia periksa, karena badan kain memang berbeda. Di sepanjang tepi, motif kiri dan kanan berimpit sempurna. Bila dua helai kiri bertemu dalam satu motif pucuk rebung, dua helai kanan yang bernomor sama juga bertemu dalam satu motif pucuk rebung. Nurul menyebutnya dengan istilah dari bab Dasar Teori Model: isomorfisme.",
+        "explanation": "Misalkan $\\mathfrak{M}_1$ diperoleh dari $\\mathfrak{M}_1'$ dengan membuang tafsiran konstanta, simbol fungsi, dan predikat di $\\mathcal{L}_1' \\setminus \\mathcal{L}_0'$, dan $\\mathfrak{M}_2$ dari $\\mathfrak{M}_2'$ dengan cara yang sama. Keduanya adalah reduk ke $\\mathcal{L}_0'$.\nTetapkan $h \\colon \\lvert \\mathfrak{M}_1 \\rvert \\to \\lvert \\mathfrak{M}_2 \\rvert$ dengan $h(c^{\\mathfrak{M}_1'}) = c^{\\mathfrak{M}_2'}$, untuk konstanta baru $c$. Peta ini isomorfisme di $\\mathcal{L}_0'$, karena $\\Gamma^* \\cap \\Delta^*$ konsisten maksimal di $\\mathcal{L}_0'$: setiap kalimat $\\mathcal{L}_0'$ termuat di kedua himpunan atau di keduanya tidak.\nMisalnya untuk predikat satu tempat $P$ di $\\mathcal{L}_0$: $c^{\\mathfrak{M}_1'} \\in P^{\\mathfrak{M}_1'}$ jika dan hanya jika $P(c) \\in \\Gamma^*$ jika dan hanya jika $P(c) \\in \\Delta^*$ jika dan hanya jika $c^{\\mathfrak{M}_2'} \\in P^{\\mathfrak{M}_2'}$.\nSyarat-syarat isomorfisme lainnya dibuktikan dengan cara serupa. $h$ terdefinisi baik dan satu-satu karena $c^{\\mathfrak{M}_1'} = d^{\\mathfrak{M}_1'}$ tepat ketika $c = d \\in \\Gamma^*$, tepat ketika $c = d \\in \\Delta^*$, tepat ketika $c^{\\mathfrak{M}_2'} = d^{\\mathfrak{M}_2'}$. $h$ pada karena setiap anggota domain $\\mathfrak{M}_2'$ dinamai konstanta baru. Konstanta dan fungsi bersama dijaga lewat kalimat seperti $d = c$ dan $f(c) = d$.",
+        "formula": "h(c^{\\mathfrak{M}_1'}) = c^{\\mathfrak{M}_2'}, \\qquad c^{\\mathfrak{M}_1'} \\in P^{\\mathfrak{M}_1'} \\iff P(c) \\in \\Gamma^* \\iff P(c) \\in \\Delta^* \\iff c^{\\mathfrak{M}_2'} \\in P^{\\mathfrak{M}_2'}",
+        "formulaCaption": "Reduk kedua model ke kosakata bersama isomorfik: $\\mathfrak{M}_1 \\simeq \\mathfrak{M}_2$."
+      },
+      {
+        "id": "sec-stitch",
+        "badge": "Bukti · Model Gabungan",
+        "title": "Menjahit Dua Bidang",
+        "analogy": "Kain dinding pelaminan itu akhirnya dijahit. Mak Long memutuskan bidang Kak Sari menjadi alas: seluruh helainya dipakai. Lalu ia memindahkan motif tengah bidangnya sendiri, helai demi helai, ke helai-helai bernomor sama di kain alas, memakai benang emas yang sama dan pola lidi yang sama. Motif tepi tidak perlu dipindah, karena sudah sama. Motif khas Kak Sari tetap di tempatnya. Kain jadinya memuat kedua dunia sekaligus: semua yang diminta buku Mak Long, dan semua yang ada di bidang Kak Sari.",
+        "explanation": "Sekarang definisikan model $\\mathfrak{M}$ untuk bahasa $\\mathcal{L}_1 \\cup \\mathcal{L}_2$ (dan konstanta baru):\n1. Domain $\\lvert \\mathfrak{M} \\rvert$ adalah $\\lvert \\mathfrak{M}_2 \\rvert$, yaitu himpunan semua $c^{\\mathfrak{M}_2'}$.\n2. Bila predikat $P$ ada di $\\mathcal{L}_2 \\setminus \\mathcal{L}_1$, maka $P^{\\mathfrak{M}} = P^{\\mathfrak{M}_2'}$.\n3. Bila predikat $P$ ada di $\\mathcal{L}_1 \\setminus \\mathcal{L}_2$, maka $P^{\\mathfrak{M}}$ adalah bayangan $P^{\\mathfrak{M}_1'}$ di bawah $h$: $\\langle c_1^{\\mathfrak{M}_2'}, \\dots, c_n^{\\mathfrak{M}_2'} \\rangle \\in P^{\\mathfrak{M}}$ jika dan hanya jika $\\langle c_1^{\\mathfrak{M}_1'}, \\dots, c_n^{\\mathfrak{M}_1'} \\rangle \\in P^{\\mathfrak{M}_1'}$.\n4. Bila predikat $P$ ada di $\\mathcal{L}_0$, maka $P^{\\mathfrak{M}} = P^{\\mathfrak{M}_2'} = h[P^{\\mathfrak{M}_1'}]$; kedua cara memberi hasil yang sama karena $h$ isomorfisme di $\\mathcal{L}_0'$.\n5. Simbol fungsi di $\\mathcal{L}_1 \\cup \\mathcal{L}_2$, termasuk konstanta, diperlakukan serupa: yang dari $\\mathcal{L}_2$ mengikuti $\\mathfrak{M}_2'$, yang hanya dari $\\mathcal{L}_1$ dipindahkan lewat $h$, misalnya $f^{\\mathfrak{M}}(h(a)) = h(f^{\\mathfrak{M}_1'}(a))$.\nCatatan pembacaan: di butir 3 naskah menulis $h(P^{\\mathfrak{M}_2'})$, tetapi penjelasan sesudahnya menunjukkan bahwa yang dimaksud adalah bayangan $P^{\\mathfrak{M}_1'}$.\nDengan konstruksi ini, reduk $\\mathfrak{M}$ ke $\\mathcal{L}_2'$ adalah $\\mathfrak{M}_2'$, dan $h$ adalah isomorfisme dari $\\mathfrak{M}_1'$ ke reduk $\\mathfrak{M}$ ke $\\mathcal{L}_1'$.",
+        "formula": "\\lvert \\mathfrak{M} \\rvert = \\lvert \\mathfrak{M}_2 \\rvert, \\qquad P^{\\mathfrak{M}} = \\begin{cases} P^{\\mathfrak{M}_2'} & P \\in \\mathcal{L}_2 \\\\ h[P^{\\mathfrak{M}_1'}] & P \\in \\mathcal{L}_1 \\setminus \\mathcal{L}_2 \\end{cases}",
+        "formulaCaption": "Domain dan kosakata kanan diambil apa adanya; kosakata khas kiri dipindahkan lewat isomorfisme.",
+        "image": "/images/teorema-interpolasi-craig/section-jahit.webp",
+        "imageCaption": "Tangan seorang penenun menjahit dua bidang songket di sepanjang tepi pucuk rebung yang berimpit; jarum membawa benang emas tipis, dan di atas kain yang sudah tersambung dua dunia kecil, perahu di kiri dan rumah panggung di kanan, tampak menyatu dalam satu bentang."
+      },
+      {
+        "id": "sec-finish",
+        "badge": "Bukti · Penutup",
+        "title": "Kain yang Mematuhi Aturan dan Menolak Daftar",
+        "analogy": "Nurul tidak benar-benar membuat kain yang menolak daftar Kak Lia; kain pesanan itu tentu saja dibuat sesuai daftar. Tetapi di buku catatannya ia menulis apa yang ditunjukkan oleh cara menjahit itu. Kalau tak ada janji penengah dalam kata-kata bersama, cara yang sama akan menghasilkan kain yang mematuhi semua aturan Mak Long dan sekaligus menolak daftar Kak Lia. Jadi aturan Mak Long tidak menjamin daftar Kak Lia. Dibaca dari arah sebaliknya: kalau aturan Mak Long menjamin daftar Kak Lia, pasti ada janji penengah. Itulah teoremanya.",
+        "explanation": "Terakhir, dengan induksi pada formula ditunjukkan bahwa $\\mathfrak{M}$ sepakat dengan $\\mathfrak{M}_1'$ pada semua formula $\\mathcal{L}_1'$, dan dengan $\\mathfrak{M}_2'$ pada semua formula $\\mathcal{L}_2'$.\nUntuk $\\mathcal{L}_2'$ ini segera, karena reduk $\\mathfrak{M}$ ke $\\mathcal{L}_2'$ adalah $\\mathfrak{M}_2'$ itu sendiri, dan nilai kebenaran sebuah kalimat hanya bergantung pada tafsiran simbol yang muncul di dalamnya. Untuk $\\mathcal{L}_1'$, reduk $\\mathfrak{M}$ ke $\\mathcal{L}_1'$ isomorfik dengan $\\mathfrak{M}_1'$ lewat $h$, dan struktur yang isomorfik membuat kalimat yang sama benar. Induksi pada formula yang disebut naskah adalah cara membuktikan kedua fakta ini secara langsung.\nKhususnya $\\mathfrak{M} \\vDash \\Gamma^* \\cup \\Delta^*$. Karena $\\varphi \\in \\Gamma_0 \\subseteq \\Gamma^*$ dan $\\lnot\\psi \\in \\Delta_0 \\subseteq \\Delta^*$, kita peroleh $\\mathfrak{M} \\vDash \\varphi$ dan $\\mathfrak{M} \\vDash \\lnot\\psi$. Jadi $\\not\\vDash \\varphi \\to \\psi$.\nKita telah membuktikan: bila tak ada interpolan, maka $\\varphi \\to \\psi$ tidak valid. Dengan kontraposisi, bila $\\vDash \\varphi \\to \\psi$, ada interpolan. Ini menyelesaikan bukti Teorema Interpolasi Craig.\nPerhatikan bahwa bukti ini tidak memberi resep untuk menemukan interpolan. Ia hanya menunjukkan bahwa ketiadaannya akan bertentangan dengan validitas $\\varphi \\to \\psi$.",
+        "formula": "\\mathfrak{M} \\vDash \\Gamma^* \\cup \\Delta^* \\;\\Longrightarrow\\; \\mathfrak{M} \\vDash \\varphi \\land \\lnot\\psi \\;\\Longrightarrow\\; \\not\\vDash \\varphi \\to \\psi",
+        "formulaCaption": "Model gabungan adalah model tandingan; dengan kontraposisi, interpolan pasti ada."
+      },
+      {
+        "id": "sec-propositional",
+        "badge": "Tautan · Pengayaan",
+        "title": "Interpolasi di Logika Proposisional",
+        "analogy": "Iyan, yang belum belajar kuantor, meminta versi yang lebih pendek. Nurul menulis: aturan bengkel, kain ini berbenang emas dan bertepi pucuk rebung; daftar pembeli, kain ini bertepi pucuk rebung atau berwarna merah soga. Kata bersama hanya bertepi pucuk rebung. Lalu ia mengajari Iyan cara mencari penengah tanpa berpikir panjang: hapus kata yang hanya dipakai bengkel dengan mencoba dua kemungkinannya, benar dan salah, lalu ambil atau dari keduanya. Berbenang emas diganti benar: bertepi pucuk rebung. Diganti salah: mustahil. Atau dari keduanya: bertepi pucuk rebung.",
+        "explanation": "Bagian ini di luar naskah, sebagai jembatan ke Tahap Logika Proposisional.\nDi logika proposisional berlaku versi yang lebih sederhana: bila $\\varphi \\vDash \\psi$, ada formula $\\chi$ yang hanya memakai variabel proposisi yang muncul di $\\varphi$ dan di $\\psi$ (atau hanya $\\bot$ dan $\\top$ bila tak ada yang dimiliki bersama), dengan $\\varphi \\vDash \\chi$ dan $\\chi \\vDash \\psi$.\nBuktinya bisa dibuat langsung. Misalkan $p$ muncul di $\\varphi$ tetapi tidak di $\\psi$. Tetapkan $\\varphi' = \\varphi[\\top/p] \\lor \\varphi[\\bot/p]$. Maka $\\varphi \\vDash \\varphi'$, karena valuasi yang memenuhi $\\varphi$ memberi $p$ nilai benar atau salah. Dan $\\varphi' \\vDash \\psi$: valuasi yang memenuhi $\\varphi[\\top/p]$, bila nilai $p$-nya diubah menjadi benar, memenuhi $\\varphi$, jadi memenuhi $\\psi$, dan perubahan nilai $p$ tak memengaruhi $\\psi$. Ulangi untuk setiap variabel khas $\\varphi$.\nContoh: $\\varphi = p \\land q$, $\\psi = q \\lor r$. Hapus $p$: $(\\top \\land q) \\lor (\\bot \\land q)$, yang setara dengan $q$. Jadi $q$ interpolan.\nBukti orde pertama tidak bisa memakai cara ini, karena di sana sebuah predikat tidak hanya punya dua kemungkinan tafsiran. Itulah sebabnya diperlukan konstruksi model yang panjang.",
+        "formula": "\\varphi[\\top/p] \\lor \\varphi[\\bot/p], \\qquad p \\land q \\;\\vDash\\; q \\;\\vDash\\; q \\lor r",
+        "formulaCaption": "Versi proposisional: hapus variabel khas premis dengan mencoba kedua nilainya."
+      },
+      {
+        "id": "sec-catatan",
+        "badge": "Catatan Naskah · Celah Kecil",
+        "title": "Benang yang Perlu Dirapikan",
+        "analogy": "Sebelum presentasi, Nurul membaca naskah aslinya sekali lagi, perlahan, seperti Mak Long memeriksa kain di bawah lampu sebelum diserahkan. Ia menemukan beberapa helai yang sedikit kendur: satu huruf yang tertukar, satu indeks yang tak ditulis, satu langkah yang dianggap jelas. Mak Long berkata, kain yang bagus tidak dibuang karena satu helai kendur. Helai itu dirapikan, dan kain itu tetap kain yang bagus.",
+        "explanation": "Beberapa hal di naskah perlu dibaca dengan cermat. Tak satu pun mengubah kebenaran bukti.\n1. Pencacahan. Naskah mencacah kalimat $\\mathcal{L}_1$ dan $\\mathcal{L}_2$, tetapi kemaksimalan diklaim di $\\mathcal{L}_1'$ dan $\\mathcal{L}_2'$. Pencacahan sebaiknya mencakup kalimat yang memuat konstanta baru.\n2. Simetri lema saksi. Langkah kedua menambahkan saksi ke $\\Delta$, padahal lema saksi baru dinyatakan untuk sisi $\\Gamma$. Yang dipakai adalah simetri: $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$ tepat ketika $\\lnot\\chi$ memisahkan $\\Delta$ dan $\\Gamma$.\n3. Kalimat gabungan. Naskah menulis ada $n \\ge 0$ yang memisahkan $\\Gamma_n$ dan $\\Delta_n$; maksudnya pemisah yang sama memisahkan $\\Gamma_n$ dan $\\Delta_n$.\n4. Indeks ingkaran. Di argumen kemaksimalan, $\\lnot\\varphi_n$ muncul di pencacahan dengan indeks lain, katakanlah $m$, dan sekatnya berasal dari langkah $m$.\n5. Sifat saksi dan domain bernama. Bahwa setiap anggota domain dinamai konstanta baru, sehingga $h$ pada, memerlukan argumen kecil yang tidak ditulis naskah; argumennya diberikan di bagian dua model di atas.\n6. Tafsiran predikat khas kiri. Naskah menulis $h(P^{\\mathfrak{M}_2'})$, maksudnya bayangan $P^{\\mathfrak{M}_1'}$ di bawah $h$.\n7. Istilah. Naskah memakai maksimal konsisten; di bab kelengkapan repo ini istilahnya lengkap dan konsisten. Keduanya sama.",
+        "formula": "P^{\\mathfrak{M}} = h[P^{\\mathfrak{M}_1'}] \\quad (\\text{bukan } h(P^{\\mathfrak{M}_2'}))",
+        "formulaCaption": "Salah satu salah ketik kecil di naskah, dibaca menurut penjelasan sesudahnya."
+      },
+      {
+        "id": "sec-latihan",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Cari Penengahnya",
+        "analogy": "Sebelum tidur, Nurul menulis empat soal untuk dirinya sendiri di halaman terakhir buku catatannya, di bawah gambar kecil motif pucuk rebung yang ia coret dengan pensil.",
+        "explanation": "Latihan di luar naskah.\n1. Carilah interpolan untuk $\\varphi = P(c) \\land Q(c)$ dan $\\psi = \\exists x\\, Q(x)$.\nJawaban: konstanta $c$ tidak muncul di $\\psi$, jadi tak boleh dipakai. $\\chi = \\exists x\\, Q(x)$ sendiri sudah memenuhi: $\\varphi \\vDash \\exists x\\, Q(x)$ dan $\\exists x\\, Q(x) \\vDash \\psi$. Secara umum, bila semua simbol $\\psi$ muncul di $\\varphi$, $\\psi$ sendiri interpolan.\n2. Carilah interpolan untuk $\\varphi = \\forall x\\, (A(x) \\to B(x)) \\land \\exists x\\, A(x)$ dan $\\psi = \\exists x\\, (B(x) \\lor C(x))$.\nJawaban: kosakata bersama hanya $B$. Kalimat $\\chi = \\exists x\\, B(x)$ memenuhi: dari $\\varphi$, saksi untuk $A$ juga memenuhi $B$; dan saksi untuk $B$ memenuhi $B(x) \\lor C(x)$.\n3. Carilah interpolan untuk $\\varphi = P(a) \\land \\lnot P(a)$ dan $\\psi = Q(b)$.\nJawaban: $\\varphi$ tak terpenuhkan dan tak ada kosakata bersama, jadi $\\exists x\\,(x \\neq x)$.\n4. Dalam bukti, mengapa langkah kedua memakai $\\Gamma_{n+1}$ dan bukan $\\Gamma_n$?\nJawaban: supaya klaim (b) dan (a) bisa bergantian. Bila kanan menanggapi $\\Gamma_n$ yang lama, tak ada jaminan bahwa $\\Gamma_{n+1}$ dan $\\Delta_{n+1}$ tak terpisahkan, karena masing-masing hanya diperiksa terhadap versi lama pasangannya.",
+        "formula": "P(c) \\land Q(c) \\;\\vDash\\; \\exists x\\, Q(x) \\;\\vDash\\; \\exists x\\, Q(x)",
+        "formulaCaption": "Bila kosakata kesimpulan termuat di kosakata premis, kesimpulan itu sendiri penengahnya."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Kunci yang Tersirat",
+        "analogy": "Kain dinding pelaminan itu diantar ke rumah Kak Lia dua hari sebelum akad. Di perjalanan pulang, Nurul bertanya kepada Mak Long: bagaimana kalau aturan bengkel sudah mengunci motif mana yang boleh dipakai pengantin, tanpa pernah menuliskannya dengan jelas? Mak Long tertawa: “Kalau sudah terkunci, pasti bisa ditulis. Penenun tua tahu itu tanpa belajar matematika.” Nurul mencatatnya. Itulah bahan topik berikutnya.",
+        "explanation": "Naskah menyebut dua kegunaan utama Teorema Interpolasi Craig.\nPertama, Teorema Keterdefinisian Beth: bila sebuah teori $\\Sigma(P)$ menentukan tafsiran predikat $P$ sepenuhnya dari tafsiran simbol lain, yaitu mendefinisikan $P$ secara implisit, maka teori itu juga mendefinisikan $P$ secara eksplisit dengan sebuah formula yang tidak memuat $P$. Buktinya memakai interpolasi: formula definisi itu adalah interpolan yang tepat. Topik berikutnya membahasnya.\nKedua, Teorema Konsistensi Gabungan Robinson: syarat-syarat kapan dua teori yang konsisten, bila digabung, tetap konsisten. Gagasannya sangat dekat dengan bukti di topik ini, yang pada dasarnya menggabungkan dua himpunan konsisten yang sepakat pada kosakata bersama.\nSebagai catatan sejarah di luar naskah: William Craig menerbitkan teorema ini pada tahun 1957, Evert Beth teorema keterdefinisiannya pada tahun 1953, dan Abraham Robinson teorema konsistensi gabungannya pada tahun 1956. Craig juga menunjukkan bahwa teorema Beth bisa diturunkan dari interpolasi.",
+        "formula": "\\Sigma(P) \\cup \\Sigma(P') \\vDash \\forall \\vec{x}\\, (P(\\vec{x}) \\leftrightarrow P'(\\vec{x})) \\;\\Longrightarrow\\; \\Sigma(P) \\vDash \\forall \\vec{x}\\, (P(\\vec{x}) \\leftrightarrow \\chi(\\vec{x}))",
+        "formulaCaption": "Pratinjau Teorema Keterdefinisian Beth: yang terkunci secara tersirat bisa ditulis secara tersurat."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Kain Dinding untuk Pelaminan Kak Lia",
+    "subtitle": "Sebuah cerpen tentang dua alat tenun yang bekerja bergantian, buku aturan bengkel dan daftar keinginan pembeli yang hanya berbagi beberapa kata, label nomor pada setiap helai lungsin, dan seorang mahasiswi yang menemukan mengapa setiap konsekuensi punya janji penengah, di Padang Genting, Batu Bara",
+    "setting": "Desa Padang Genting, Kecamatan Talawi, Kabupaten Batu Bara, Sumatera Utara, pada masa kini, beberapa minggu sebelum sebuah pesta perkawinan: rumah-rumah panggung Melayu dengan alat tenun kayu di kolong dan serambi, gulungan benang sutra dan benang emas, bilah-bilah lidi untuk mengangkat helai lungsin, buku aturan bengkel bersampul batik yang lusuh, balai desa tempat anak-anak SMK memamerkan purwarupa alat tenun yang membaca pola dari gulungan bilah bambu berlubang, jalan desa yang di hari cerah memperlihatkan menara-menara Pelabuhan Kuala Tanjung di cakrawala, dan malam yang terang oleh lampu neon serambi dan bunyi jangkrik.",
+    "backgroundImage": "/images/teorema-interpolasi-craig/cerpen-latar.webp",
+    "paragraphs": [
+      "Di Padang Genting, pagi tidak dimulai dengan kokok ayam, tetapi dengan bunyi sisir alat tenun yang dihentakkan ke kain: tak, tak, tak, dari kolong rumah sebelah, dari serambi rumah seberang, dari rumah Mak Long Ros sendiri. Nurul, sembilan belas tahun, mahasiswi matematika di Medan, pulang ke rumah Mak Long untuk libur semester dengan satu tugas yang mengganjal: dua minggu lagi ia harus mempresentasikan bukti Teorema Interpolasi Craig di depan kelas Teori Model. Ia sudah membaca naskahnya tiga kali. Ia mengerti setiap kalimatnya. Tetapi ia belum mengerti mengapa bukti itu disusun seperti itu, dan dosennya pernah berkata: kalau kamu belum bisa menceritakannya kepada orang yang tak belajar logika, kamu belum mengerti.",
+      "Musim itu Mak Long menerima pesanan yang tak biasa. Kak Lia, sepupu jauh yang mengajar di sebuah SD di Lima Puluh, akan menikah akhir bulan dan menginginkan kain dinding pelaminan bermotif songket, lebar sekali, lebih lebar dari alat tenun mana pun di rumah itu. Mak Long memutuskan menenunnya dalam dua bidang: satu di alatnya sendiri, satu di alat Kak Sari, penenun muda tetangga yang baru tiga tahun belajar padanya. Kedua bidang akan dijahit di tepi yang bermotif pucuk rebung. Di atas meja kayu ada dua benda: buku aturan bengkel Mak Long, bersampul batik dan lusuh, dan ponsel yang menampilkan daftar keinginan Kak Lia.",
+      "Nurul menyalin dua kalimat dari keduanya. Dari buku Mak Long: setiap kain pengantin bertepi pucuk rebung, dan kain untuk Kak Lia adalah kain pengantin. Dari daftar Kak Lia: kain saya bertepi pucuk rebung atau berbenang perak. Ia melingkari kata-kata yang muncul di dua kalimat sekaligus. Hanya dua: bertepi pucuk rebung, dan kain Kak Lia. Kata pengantin milik bengkel, kata perak milik pembeli. Lalu ia menulis satu kalimat di antara keduanya: kain Kak Lia bertepi pucuk rebung. Kalimat itu mengikuti dari aturan Mak Long, dan kalimat itu sudah cukup untuk daftar Kak Lia. Ia menulis di pinggir halaman, dengan huruf kecil: φ ⊨ χ ⊨ ψ, dan χ hanya memakai kata bersama.",
+      "Iyan, sepupunya yang kelas empat, datang membawa piring berisi pisang goreng dan langsung ingin menjebak. Ia menulis aturan bengkel karangannya sendiri: kain ini berbenang emas dan tidak berbenang emas. “Penengahnya apa, Kak?” Nurul berpikir sebentar. “Aturan itu tidak bisa dipatuhi kain mana pun. Jadi penengahnya juga sesuatu yang mustahil: ada kain yang tidak sama dengan dirinya sendiri.” Iyan menulis lagi, kali ini daftar pembeli yang paling malas: kain ini sama dengan dirinya sendiri. “Itu selalu terpenuhi,” kata Nurul, “jadi penengahnya ada kain yang sama dengan dirinya sendiri.” Iyan protes bahwa kata sama dengan tak ada di buku mana pun. “Karena kata itu milik semua orang,” jawab Nurul.",
+      "Malamnya, ketika lampu neon serambi berdengung dan kedua bidang ditutup kain sarung supaya tidak berdebu, Nurul membuka catatan topik sebelumnya. Mencari janji penengah ternyata sama dengan mencari sekat: kalimat yang diakibatkan aturan Mak Long, dan yang ingkarannya diakibatkan oleh penolakan daftar Kak Lia. Buktinya tidak mencari sekat itu. Buktinya membalik soal. Andaikan tak ada sekat apa pun dalam kata-kata bersama. Maka, entah bagaimana, harus ada sebuah kain yang mematuhi semua aturan Mak Long tetapi menolak daftar Kak Lia. Kain itu, kalau bisa dibuat, adalah bukti bahwa aturan tidak menjamin daftar. Nurul menatap dua bidang kain di bawah sarung dan merasa, untuk pertama kali, bahwa ia tahu dari mana kain itu akan datang.",
+      "Pagi berikutnya Mak Long memasang label kecil dari kertas karton di ujung setiap helai lungsin kedua alat: nol, satu, dua, dan seterusnya, ditulis dengan spidol. “Supaya waktu dijahit nanti, helai nomor tujuh di kiri ketemu helai nomor tujuh di kanan,” katanya. Nurul memotret label-label itu. Nomor-nomor itu bukan kata bengkel dan bukan kata pembeli. Nomor itu baru, dan dipakai kedua alat sekaligus. Di buktinya, konstanta baru c₀, c₁, c₂, … ditambahkan ke bahasa φ, ke bahasa ψ, dan ke irisannya. Konstanta itu milik bersama, sejak awal. Ia baru mengerti mengapa: tanpa nama bersama, dua dunia tak akan pernah bisa disambungkan.",
+      "Siang itu ada pameran kecil di balai desa. Anak-anak SMK memamerkan purwarupa alat tenun yang membaca pola dari gulungan panjang bilah bambu berlubang: satu bilah, satu baris. Nurul berdiri lama di depannya. Ia membayangkan dua alat seperti itu. Gulungan kiri memuat semua kalimat dalam bahasa Mak Long beserta nomor helai, gulungan kanan semua kalimat dalam bahasa Kak Lia beserta nomor helai. Kedua alat bekerja bergantian, kiri lalu kanan, kiri lalu kanan. Setiap alat hanya menenun bilah yang dibacanya bila baris itu tidak membuka jalan bagi sebuah sekat di tepi bersama. Kalau baris itu akan membuat sekat, bilah itu dilewati, dan alat menunggu giliran berikutnya.",
+      "Di rumah, Mak Long menambahkan satu aturan yang membuat Nurul tertawa karena begitu cocok. Kalau sebuah bilah berbunyi ada helai yang berbenang emas, jangan biarkan kalimat ada itu menggantung. Beri nomor sekarang, pada helai yang belum pernah diberi janji apa pun, dan tenun helai itu berbenang emas. “Kalau cuma bilang ada, nanti waktu menjahit kita bingung yang mana,” kata Mak Long. Nurul mencatatnya sebagai saksi baru: setiap ∃x σ(x) yang ditenun diikuti σ(c) dengan c nomor yang masih segar. Lema di topik sebelumnya menjamin saksi itu tidak membuka sekat.",
+      "Sore harinya Bang Ijal pulang dari Kuala Tanjung, masih memakai rompi oranye pemeriksa muatan. Kak Sari bertanya bagaimana Nurul yakin sekat tak muncul di tengah jalan; Nurul menjawab dengan dua klaim yang bergantian, seperti dua penenun yang saling menunggu giliran. Bang Ijal menggaruk kepala. “Tiap baris tak tersekat, kain jadi pun tak tersekat? Di pelabuhan, setiap peti lolos bukan berarti kapal lolos.” Nurul menjelaskan: sekat apa pun pada kain jadi hanya bersandar pada berhingga banyak baris, menurut kekompakan, dan baris-baris itu sudah selesai pada suatu putaran. Jadi sekat itu sudah ada di putaran itu. Bang Ijal mengangguk pelan. “Peti yang membuat kapal gagal pasti naik di salah satu putaran muat.”",
+      "Kak Sari menemukan kejanggalan berikutnya. Ia menunjuk dua bilah di gulungan kiri yang saling mengingkari dan bertanya: bagaimana kalau keduanya dilewati? Lajur itu kosong, kain berlubang. Nurul menulis di papan tulis kecil milik Iyan. Kalau bilah pertama dilewati, ada sekat χ yang muncul begitu bilah itu ditenun. Kalau bilah ingkarannya dilewati, ada sekat χ′ yang muncul begitu ingkarannya ditenun. Kain kiri, apa pun isinya, memuat salah satu dari keduanya, jadi kain kiri menjamin χ ∨ χ′, sedangkan kain kanan menolak keduanya. Maka χ ∨ χ′ adalah sekat bagi kain jadi, dan itu mustahil. Kak Sari bersiul pelan. Tak ada lajur yang kosong.",
+      "Seminggu kemudian kedua bidang selesai. Mak Long melepasnya dari alat dan menumpuknya di lantai papan menurut nomor helai: nol di atas nol, satu di atas satu. Badan kedua kain berbeda, tentu saja: bidang kiri memuat motif pengantin dan benang emas di badan, bidang kanan memuat beberapa helai perak pilihan Kak Sari. Tetapi di sepanjang tepi, motif kiri dan kanan berimpit tanpa selisih satu helai pun. Nurul tahu mengapa. Kalau ada satu kalimat tepi yang dimuat kiri tetapi diingkari kanan, kalimat itu sendiri sudah menjadi sekat. Kedua himpunan sepakat pada setiap kalimat bersama, dan karena itu, reduk kedua model ke kosakata bersama isomorfik.",
+      "Mak Long lalu menjahit. Ia memilih bidang Kak Sari sebagai alas, seluruh helainya dipakai. Motif tengah bidangnya sendiri ia pindahkan, helai demi helai, ke helai bernomor sama di kain alas, dengan benang emas dan pola lidi yang sama. Motif tepi tidak perlu dipindah, karena sudah sama. Helai-helai perak Kak Sari tetap di tempatnya. Nurul memperhatikan dari bangku kayu dan menulis definisi model gabungan: domain dari model kanan, tafsiran kosakata kanan dari model kanan, tafsiran kosakata khas kiri dipindahkan lewat isomorfisme h. Kain jadinya memuat kedua dunia sekaligus, dan setiap kalimat yang benar di salah satu bidang tetap benar di kain gabungan.",
+      "Malam itu ia menyusun penutup presentasinya. Kain Kak Lia tentu dibuat sesuai daftar; tak ada yang mau menenun pelaminan yang ditolak pengantinnya. Tetapi cara menjahit itulah buktinya. Kalau tak ada janji penengah dalam kata-kata bersama, dua bidang bisa ditenun bergantian tanpa sekat, dari aturan Mak Long di kiri dan penolakan daftar Kak Lia di kanan, lalu dijahit menjadi satu dunia yang mematuhi aturan dan menolak daftar. Artinya aturan tidak menjamin daftar. Dibaca dari arah sebaliknya: kalau aturan menjamin daftar, janji penengah pasti ada. Nurul menulis kalimat terakhir di slide: ⊨ φ → ψ, maka ada χ di kosakata bersama.",
+      "Presentasi di Medan berjalan lancar. Seorang teman bertanya apakah bukti itu memberi cara untuk menemukan penengahnya. Nurul menjawab jujur: tidak. Bukti itu hanya menunjukkan bahwa ketiadaan penengah bertentangan dengan validitas. Lalu ia menunjukkan versi proposisional sebagai hiburan: untuk p ∧ q dan q ∨ r, hapus p dengan mencoba kedua nilainya, (⊤ ∧ q) ∨ (⊥ ∧ q), dan yang tersisa adalah q. Dosennya tersenyum dan bertanya dari mana ia mendapat gambar dua bidang kain di slide pertamanya. “Dari serambi Mak Long,” jawab Nurul.",
+      "Akad Kak Lia berlangsung di sebuah Sabtu pagi. Kain dinding pelaminan terbentang di belakang kursi pengantin, dan hampir tak ada tamu yang melihat garis jahitannya, karena tepi pucuk rebung kiri dan kanan menyambung tanpa patah. Dalam perjalanan pulang, Nurul bertanya kepada Mak Long: bagaimana kalau aturan bengkel sudah mengunci motif mana yang boleh dipakai pengantin, tanpa pernah menuliskannya terang-terangan? Mak Long tertawa. “Kalau sudah terkunci, pasti bisa ditulis.” Malam itu, dari serambi, Nurul memandang ke arah pantai, tempat lampu-lampu pelabuhan berkelip, dan membayangkan dua alat tenun raksasa yang menenun dua dunia kecil di langit, bergantian, sampai tepinya bertemu dan dijahit dengan benang emas."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 3,
+        "image": "/images/teorema-interpolasi-craig/cerpen-intermezzo-1.webp",
+        "caption": "Nurul di bangku kayu serambi rumah panggung dengan buku catatan terbuka, Iyan menunjuk halaman sambil memegang pisang goreng, dan di belakang mereka Mak Long menghentakkan sisir alat tenun ke bidang songket yang setengah jadi.",
+        "quote": "Kata sama dengan itu milik semua orang."
+      },
+      {
+        "afterParagraphIndex": 10,
+        "image": "/images/teorema-interpolasi-craig/cerpen-intermezzo-2.webp",
+        "caption": "Dua bidang songket ditumpuk di lantai papan menurut label nomor helai; badan kainnya berbeda, tetapi motif pucuk rebung di tepinya berimpit tanpa selisih, sementara Mak Long dan Kak Sari memeriksanya di bawah cahaya jendela.",
+        "quote": "Tepi yang tidak sama tidak bisa dijahit."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Buku aturan bengkel Mak Long",
+        "texConcept": "Premis $\\varphi$ dalam bahasa $\\mathcal{L}_1$",
+        "formula": "\\varphi = \\forall x\\, (K(x) \\to R(x)) \\land K(l)",
+        "explanation": "Memakai kata khas bengkel, seperti kain pengantin."
+      },
+      {
+        "storyElement": "Daftar keinginan Kak Lia",
+        "texConcept": "Kesimpulan $\\psi$ dalam bahasa $\\mathcal{L}_2$",
+        "formula": "\\psi = R(l) \\lor S(l)",
+        "explanation": "Memakai kata khas pembeli, seperti berbenang perak."
+      },
+      {
+        "storyElement": "Kata-kata yang dilingkari Nurul di kedua kalimat",
+        "texConcept": "Kosakata bersama",
+        "formula": "\\mathcal{L}_0 = \\mathcal{L}_1 \\cap \\mathcal{L}_2 = \\{R, l\\}",
+        "explanation": "Simbol non-logis yang muncul di premis dan kesimpulan."
+      },
+      {
+        "storyElement": "Janji: kain Kak Lia bertepi pucuk rebung",
+        "texConcept": "Interpolan",
+        "formula": "\\varphi \\vDash R(l) \\vDash \\psi",
+        "explanation": "Mengikuti dari aturan, cukup untuk daftar, dan hanya memakai kata bersama."
+      },
+      {
+        "storyElement": "Aturan mustahil karangan Iyan",
+        "texConcept": "Kasus sepele: premis tak terpenuhkan",
+        "formula": "\\chi = \\exists x\\,(x \\neq x)",
+        "explanation": "Penengahnya juga mustahil, dan hanya memakai identitas."
+      },
+      {
+        "storyElement": "Daftar pembeli yang paling malas",
+        "texConcept": "Kasus sepele: kesimpulan valid",
+        "formula": "\\chi = \\exists x\\,(x = x)",
+        "explanation": "Penengahnya selalu benar."
+      },
+      {
+        "storyElement": "Kata sama dengan yang dimiliki semua orang",
+        "texConcept": "Identitas sebagai simbol logis",
+        "formula": "= \\;\\notin\\; \\mathcal{L}(\\chi)",
+        "explanation": "Tidak dihitung dalam syarat kosakata."
+      },
+      {
+        "storyElement": "Membalik soal: mencari kain yang mematuhi aturan dan menolak daftar",
+        "texConcept": "Kontraposisi dan ketakterpisahan",
+        "formula": "\\{\\varphi\\}, \\{\\lnot\\psi\\} \\text{ tak terpisahkan di } \\mathcal{L}_0",
+        "explanation": "Tak ada interpolan berarti tak ada pemisah antara premis dan ingkaran kesimpulan."
+      },
+      {
+        "storyElement": "Label nomor pada setiap helai lungsin",
+        "texConcept": "Konstanta baru di semua bahasa",
+        "formula": "\\mathcal{L}_i' = \\mathcal{L}_i \\cup \\{c_0, c_1, \\dots\\}",
+        "explanation": "Nama baru yang dimiliki kedua sisi, supaya dua model kelak bisa disambung."
+      },
+      {
+        "storyElement": "Dua alat tenun yang membaca dua gulungan bilah bergantian",
+        "texConcept": "Barisan pasangan tak terpisahkan",
+        "formula": "(\\Gamma_n, \\Delta_n) \\to (\\Gamma_{n+1}, \\Delta_{n+1})",
+        "explanation": "Kalimat ditambahkan hanya bila tidak membuat pasangan dapat dipisahkan."
+      },
+      {
+        "storyElement": "Beri nomor sekarang untuk setiap kalimat ada",
+        "texConcept": "Saksi baru",
+        "formula": "\\exists x\\, \\sigma(x) \\;\\leadsto\\; \\sigma(c)",
+        "explanation": "Lema saksi baru menjamin ketakterpisahan tetap terjaga."
+      },
+      {
+        "storyElement": "Dua klaim yang bergantian seperti dua penenun",
+        "texConcept": "Induksi serentak (a) dan (b)",
+        "formula": "(a)_n \\Rightarrow (b)_n \\Rightarrow (a)_{n+1}",
+        "explanation": "Setiap giliran menjaga pasangan tetap tak terpisahkan."
+      },
+      {
+        "storyElement": "Peti yang membuat kapal gagal pasti naik di salah satu putaran",
+        "texConcept": "Kekompakan untuk gabungan",
+        "formula": "\\Gamma^* = \\bigcup_n \\Gamma_n",
+        "explanation": "Pemisah bagi gabungan sudah memisahkan suatu tahap berhingga."
+      },
+      {
+        "storyElement": "Tak ada lajur yang kosong",
+        "texConcept": "Kemaksimalan",
+        "formula": "\\Gamma^* \\vDash \\chi \\lor \\chi', \\;\\; \\Delta^* \\vDash \\lnot(\\chi \\lor \\chi')",
+        "explanation": "Bila sebuah kalimat dan ingkarannya sama-sama ditolak, gabungan dua sekat memisahkan himpunan jadi."
+      },
+      {
+        "storyElement": "Tepi kiri dan kanan berimpit tanpa selisih",
+        "texConcept": "$\\Gamma^* \\cap \\Delta^*$ maksimal di $\\mathcal{L}_0'$ dan isomorfisme reduk",
+        "formula": "h(c^{\\mathfrak{M}_1'}) = c^{\\mathfrak{M}_2'}",
+        "explanation": "Kedua sisi sepakat pada setiap kalimat kosakata bersama."
+      },
+      {
+        "storyElement": "Bidang Kak Sari sebagai alas, motif tengah Mak Long dipindahkan",
+        "texConcept": "Model gabungan",
+        "formula": "\\lvert \\mathfrak{M} \\rvert = \\lvert \\mathfrak{M}_2 \\rvert, \\;\\; P^{\\mathfrak{M}} = h[P^{\\mathfrak{M}_1'}] \\text{ untuk } P \\in \\mathcal{L}_1 \\setminus \\mathcal{L}_2",
+        "explanation": "Kosakata kanan apa adanya, kosakata khas kiri dipindahkan lewat isomorfisme."
+      },
+      {
+        "storyElement": "Kain yang mematuhi aturan dan menolak daftar",
+        "texConcept": "Model tandingan",
+        "formula": "\\mathfrak{M} \\vDash \\varphi \\land \\lnot\\psi",
+        "explanation": "Membuktikan kontraposisi teorema."
+      },
+      {
+        "storyElement": "Hapus p dengan mencoba kedua nilainya",
+        "texConcept": "Pengayaan: interpolasi proposisional",
+        "formula": "(\\top \\land q) \\lor (\\bot \\land q) \\equiv q",
+        "explanation": "Versi proposisional punya resep langsung; versi orde pertama tidak."
+      },
+      {
+        "storyElement": "Motif yang terkunci tanpa ditulis",
+        "texConcept": "Menuju Teorema Keterdefinisian Beth",
+        "explanation": "Topik berikutnya: definisi tersirat selalu bisa dijadikan tersurat."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Manyar Kecil dan Sarang Dua Belahan",
+    "subtitle": "Dongeng ceria tentang dua burung manyar yang menganyam sarang dari kiri dan dari kanan, seekor tupai yang memakai kata-kata berbeda, dan tepi anyaman yang harus sama supaya bisa disambung",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Kalau kita berbeda kata dengan teman, carilah kata yang kita pahami bersama, dan sambunglah pekerjaan kita di tepi yang sama.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Sarang Besar di Pohon Kelapa",
+        "text": "Di pohon kelapa dekat pantai, Manyar Kecil dan Bibi Manyar ingin membuat sarang besar untuk seluruh keluarga. Sarangnya terlalu besar untuk dianyam satu burung. “Aku dari kiri, Bibi dari kanan,” kata Manyar Kecil. Paruh mereka sibuk mematuk dan menarik helai-helai daun, kiri dan kanan.",
+        "image": "/images/teorema-interpolasi-craig/fabel-1.webp",
+        "parentTip": "Dua belahan sarang itu seperti dua kumpulan kalimat yang dibangun terpisah. Tanyakan kepada anak: pekerjaan apa yang lebih mudah dikerjakan berdua?"
+      },
+      {
+        "pageNumber": 2,
+        "title": "Kata-Kata Tupai",
+        "text": "Cik Tupai ingin menumpang tinggal di sarang itu. “Aku mau rumah yang pintunya bulat, atau atapnya teduh,” katanya. Manyar Kecil tidak tahu apa itu atap teduh. Cik Tupai tidak tahu apa itu anyaman rapat. Tetapi keduanya tahu pintu bulat. “Aku janji, pintunya bulat!” kata Manyar Kecil. Cik Tupai melompat gembira.",
+        "image": "/images/teorema-interpolasi-craig/fabel-2.webp",
+        "parentTip": "Janji yang memakai kata yang dimengerti keduanya disebut penengah. Ajak anak mencari kata yang sama-sama dimengerti dua orang yang berbeda bahasa."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Tepi yang Sama",
+        "text": "Bibi Manyar mengajari satu aturan: tepi belahan kiri dan tepi belahan kanan harus sama. Tiga helai rumput, lalu satu helai daun, lalu tiga helai rumput lagi. Mereka menghitung bersama-sama: satu, dua, tiga, daun! Satu, dua, tiga, daun! Setiap helai di tepi punya nomor, di kiri dan di kanan.",
+        "image": "/images/teorema-interpolasi-craig/fabel-3.webp",
+        "parentTip": "Nomor yang sama di kiri dan kanan seperti nama-nama baru yang dimiliki bersama dalam bukti. Hitunglah pola berulang bersama anak."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Menyambung Dua Belahan",
+        "text": "Ketika kedua belahan selesai, Manyar Kecil dan Bibi Manyar menempelkan tepinya. Helai nomor satu bertemu nomor satu. Helai nomor dua bertemu nomor dua. Tak ada yang meleset! Mereka mengikat tepi-tepi itu helai demi helai, dan dua belahan menjadi satu sarang.",
+        "image": "/images/teorema-interpolasi-craig/fabel-4.webp",
+        "parentTip": "Karena tepinya sama persis, dua bagian bisa disambung tanpa patah. Itulah gagasan menjahit dua model yang sepakat pada kosakata bersama."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Hujan dan Sarang yang Utuh",
+        "text": "Sore itu hujan turun. Seluruh keluarga manyar masuk ke sarang, dan Cik Tupai masuk lewat pintu yang bulat, persis seperti dijanjikan. Di dalam, anyaman kiri dan anyaman kanan terasa satu. “Sarang kita utuh,” bisik Manyar Kecil, lalu tertidur.",
+        "image": "/images/teorema-interpolasi-craig/fabel-5.webp",
+        "parentTip": "Bagian yang dikerjakan terpisah bisa menjadi satu dunia yang utuh bila tepinya sepakat. Tanyakan: apa yang terjadi kalau tepinya tidak sama?"
+      }
+    ]
+  },
+  "poem": {
+    "title": "Pantun Dua Bidang Songket",
+    "subtitle": "Sepuluh bait pantun Melayu dari Padang Genting tentang kata bersama, penengah yang mustahil, nomor helai, dua alat tenun yang bergiliran, dan dua bidang kain yang dijahit di tepi yang sama",
+    "image": "/images/teorema-interpolasi-craig/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Pergi ke Talawi membeli lidi,",
+          "Lidi diikat di dalam raga;",
+          "Bila aturan menjamin janji,",
+          "Ada penengah di antaranya."
+        ]
+      },
+      {
+        "lines": [
+          "Benang emas di atas pangkuan,",
+          "Ditenun Mak Long di bawah rumah;",
+          "Penengah memakai kata kawan,",
+          "Kata sendiri jangan dijamah."
+        ]
+      },
+      {
+        "lines": [
+          "Pucuk rebung di tepi kain,",
+          "Ditenun rapi berhelai-helai;",
+          "Bengkel dan pembeli bahasanya lain,",
+          "Di kata bersama mereka berdamai."
+        ]
+      },
+      {
+        "lines": [
+          "Ikan duri dijemur di para,",
+          "Para tinggi di tepi kuala;",
+          "Aturan mustahil menjamin segala,",
+          "Penengahnya mustahil pula."
+        ]
+      },
+      {
+        "lines": [
+          "Kapal tongkang di Kuala Tanjung,",
+          "Membawa muatan ke seberang;",
+          "Bila penengah tak dapat dijunjung,",
+          "Dunia tandingan pasti terbentang."
+        ]
+      },
+      {
+        "lines": [
+          "Anak dara menghitung benang,",
+          "Satu dan dua tak boleh tertukar;",
+          "Nomor baru milik dua bidang,",
+          "Tempat saksi berdiri tegar."
+        ]
+      },
+      {
+        "lines": [
+          "Kiri menenun, kanan menanti,",
+          "Bergilir-gilir sampai senja;",
+          "Sekat dijaga tak muncul lagi,",
+          "Sampai kain selesai dikerja."
+        ]
+      },
+      {
+        "lines": [
+          "Pulau Pandang di tengah laut,",
+          "Ombak memukul pantai berbatu;",
+          "Tak ada lajur dibiarkan luput,",
+          "Kalimat atau ingkarnya, salah satu."
+        ]
+      },
+      {
+        "lines": [
+          "Sisir berderak di pagi buta,",
+          "Benang ditarik tiada selisih;",
+          "Tepi kiri tepi kanan sekata,",
+          "Ditumpuk berimpit, sama bersih."
+        ]
+      },
+      {
+        "lines": [
+          "Jarum dan benang di tangan Mak Long,",
+          "Dua bidang dijahit setepi;",
+          "Kalau penengah tiada menolong,",
+          "Dunia gabungan menolak janji."
+        ]
+      }
+    ],
+    "literaryNote": "Pantun adalah puisi lisan Melayu empat baris bersajak a-b-a-b: dua baris pertama, sampiran, melukiskan alam atau kehidupan sehari-hari, dan dua baris terakhir, isi, membawa maksudnya. Di pesisir timur Sumatera, termasuk Batu Bara, pantun hidup dalam percakapan, nyanyian, dan adat perkawinan Melayu, tempat dua pihak keluarga sering berbalas pantun. Bait-bait di sini meminjam semangat berbalas itu: dua pihak yang berbeda kata harus menemukan kata yang dipahami bersama. Sampirannya diambil dari Padang Genting dan sekitarnya: lidi untuk mengangkat helai lungsin, benang emas songket, motif pucuk rebung, ikan yang dijemur di para di tepi kuala, kapal tongkang di Kuala Tanjung, Pulau Pandang di lepas pantai, dan bunyi sisir alat tenun di pagi buta. Isinya mengikuti urutan bukti: syarat kosakata, kasus sepele, kontraposisi, konstanta baru, dua barisan yang bergiliran, kemaksimalan, tepi yang sepakat, dan model gabungan. Bait keempat sengaja bersajak a-a-a-a, ragam yang juga dikenal dalam pantun lisan."
+  },
+  "verse": {
+    "surahTitle": "Kata yang Dimiliki Bersama",
+    "subtitle": "Sembilan ayat alegoris tentang dua pihak yang berbeda bahasa, janji yang hanya memakai kata yang dipahami keduanya, nama yang diberikan sebelum dibutuhkan, dan dua bidang yang menjadi satu karena tepinya sepakat",
+    "invocation": "Dengan kesabaran penenun yang menghitung helai demi helai, dan kerendahan hati orang yang tahu bahwa kata-katanya sendiri tak selalu dimengerti orang lain.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah dua pihak yang berbeda bahasa. Bila aturan yang satu telah menjamin harapan yang lain, maka di antara keduanya tersedia sebuah janji.",
+        "gloss": "Teorema Interpolasi Craig: bila $\\vDash \\varphi \\to \\psi$, ada $\\chi$ dengan $\\vDash \\varphi \\to \\chi$ dan $\\vDash \\chi \\to \\psi$."
+      },
+      {
+        "number": 2,
+        "text": "Janji itu tidak memakai kata yang hanya dikenal satu pihak. Ia berbicara dengan kata yang dipahami keduanya, dan dengan itu ia cukup.",
+        "gloss": "Setiap konstanta, simbol fungsi, dan predikat di $\\chi$ muncul di $\\varphi$ dan di $\\psi$."
+      },
+      {
+        "number": 3,
+        "text": "Ada kata yang dimiliki semua orang sebelum mereka belajar apa pun. Dengan kata itu, yang mustahil dan yang pasti bisa diucapkan oleh siapa saja.",
+        "gloss": "Identitas tidak dihitung; $\\exists x\\,(x \\neq x)$ menjadi penengah bila $\\varphi$ tak terpenuhkan, $\\exists x\\,(x = x)$ bila $\\psi$ valid."
+      },
+      {
+        "number": 4,
+        "text": "Bila engkau tidak menemukan janji itu, jangan berputus asa mencarinya. Tanyakanlah: dunia macam apa yang akan ada bila janji itu memang tak ada?",
+        "gloss": "Bukti lewat kontraposisi: tanpa interpolan, $\\{\\varphi\\}$ dan $\\{\\lnot\\psi\\}$ tak terpisahkan, dan dari situ dibangun model tandingan."
+      },
+      {
+        "number": 5,
+        "text": "Berilah nama kepada setiap yang dikatakan ada, sebelum ia dibutuhkan. Dan biarlah nama-nama itu dikenal oleh kedua pihak.",
+        "gloss": "Konstanta baru $c_0, c_1, \\dots$ ditambahkan ke $\\mathcal{L}_0$, $\\mathcal{L}_1$, $\\mathcal{L}_2$, dan setiap kalimat eksistensial diberi saksi $\\sigma(c)$."
+      },
+      {
+        "number": 6,
+        "text": "Yang kiri bekerja, lalu yang kanan menanggapi, dan tak satu pun menambah sesuatu yang membuka sekat di antara mereka.",
+        "gloss": "Barisan $(\\Gamma_n, \\Delta_n)$ dibangun bergantian, dengan klaim induksi bahwa setiap tahap tetap tak terpisahkan di $\\mathcal{L}_0'$."
+      },
+      {
+        "number": 7,
+        "text": "Sekat yang tampak pada kain yang selesai pasti telah tampak pada suatu hari penenunan. Dan karena tak pernah tampak, kain itu tak bersekat.",
+        "gloss": "Kekompakan: bila $\\chi$ memisahkan $\\Gamma^*$ dan $\\Delta^*$, ia memisahkan suatu $\\Gamma_n$ dan $\\Delta_n$."
+      },
+      {
+        "number": 8,
+        "text": "Bila kedua pihak telah berkata tentang segala hal, maka tentang hal yang mereka miliki bersama, kata mereka sama persis.",
+        "gloss": "$\\Gamma^*$ dan $\\Delta^*$ maksimal, dan $\\Gamma^* \\cap \\Delta^*$ maksimal di $\\mathcal{L}_0'$, sehingga reduk kedua model isomorfik."
+      },
+      {
+        "number": 9,
+        "text": "Maka jahitlah keduanya di tepi yang sama, dan lihatlah satu dunia yang memuat aturan yang satu dan menolak harapan yang lain. Itulah tanda bahwa janji itu sesungguhnya ada.",
+        "gloss": "Model gabungan $\\mathfrak{M} \\vDash \\varphi \\land \\lnot\\psi$ membuktikan kontraposisi; jadi bila $\\vDash \\varphi \\to \\psi$, interpolan ada."
+      }
+    ],
+    "closingReflection": "Kita sering berbicara dengan orang yang kata-katanya berbeda dari kata-kata kita: orang tua dan anak, penjual dan pembeli, ahli dan orang awam. Teorema ini mengingatkan bahwa bila sebuah kebenaran memang mengalir dari pikiran yang satu ke harapan yang lain, alirannya selalu bisa dititipkan pada kata-kata yang dipahami keduanya. Tak perlu memaksa orang lain belajar seluruh bahasa kita. Cukup temukan tepi yang sama, dan berjanjilah di sana."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Mengapa Selalu Ada Janji Penengah?",
+    "setting": "Di serambi rumah panggung Mak Long di Padang Genting pada sore hari, di antara dua alat tenun kayu yang memuat dua bidang songket setengah jadi, dengan buku aturan bengkel yang lusuh dan sebuah ponsel berisi daftar keinginan pembeli di atas meja kayu",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, apa yang dijanjikan Teorema Interpolasi Craig bila $\\vDash \\varphi \\to \\psi$?",
+        "choices": [
+          {
+            "label": "Ada kalimat $\\chi$ dengan $\\vDash \\varphi \\to \\chi$ dan $\\vDash \\chi \\to \\psi$, yang konstanta, simbol fungsi, dan predikatnya, selain $=$, muncul di $\\varphi$ dan di $\\psi$.",
+            "nextId": "t2",
+            "insight": "Tepat. Tanpa syarat kosakata, $\\varphi$ atau $\\psi$ sendiri sudah menjadi penengah. Syarat itulah yang membuat teorema bermakna."
+          },
+          {
+            "label": "Ada kalimat $\\chi$ yang setara dengan $\\varphi$ dan memakai lebih sedikit simbol.",
+            "nextId": "t2",
+            "insight": "Teorema tidak meminta $\\chi$ setara dengan $\\varphi$. Ia hanya meminta $\\varphi \\vDash \\chi$ dan $\\chi \\vDash \\psi$, dengan kosakata yang termuat di keduanya."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Ambil $\\varphi = \\forall x\\, (K(x) \\to R(x)) \\land K(l)$ dan $\\psi = R(l) \\lor S(l)$. Apa interpolannya?",
+        "choices": [
+          {
+            "label": "$R(l)$: ia mengikuti dari $\\varphi$, ia mengakibatkan $\\psi$, dan hanya memakai $R$ dan $l$.",
+            "nextId": "t3",
+            "insight": "Benar. Kosakata bersamanya $\\{R, l\\}$; $K$ milik $\\varphi$ saja, $S$ milik $\\psi$ saja."
+          },
+          {
+            "label": "$K(l)$, karena $K(l)$ ada di $\\varphi$.",
+            "nextId": "t3",
+            "insight": "$K(l)$ memang mengikuti dari $\\varphi$, tetapi $K$ tidak muncul di $\\psi$, jadi ia melanggar syarat kosakata. Lagi pula $K(l)$ sendiri tidak mengakibatkan $\\psi$."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Bila $\\varphi$ tak terpenuhkan, kalimat apa yang menjadi interpolan, apa pun $\\psi$-nya?",
+        "choices": [
+          {
+            "label": "$\\exists x\\,(x \\neq x)$, karena ia mustahil dan hanya memakai identitas, yang tidak dihitung.",
+            "nextId": "t4",
+            "insight": "Tepat. $\\varphi \\to \\exists x\\,(x \\neq x)$ valid karena $\\varphi$ tak pernah benar, dan $\\exists x\\,(x \\neq x) \\to \\psi$ valid karena antesedennya selalu salah."
+          },
+          {
+            "label": "Tidak ada, karena $\\varphi$ dan $\\psi$ mungkin tak berbagi simbol apa pun.",
+            "nextId": "t4",
+            "insight": "Justru karena itu $=$ dikecualikan. Kalimat murni identitas tersedia untuk setiap pasangan bahasa, dan $\\exists x\\,(x \\neq x)$ adalah salah satunya."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Bukti naskah tidak mencari interpolan secara langsung. Lalu apa yang dibuktikannya?",
+        "choices": [
+          {
+            "label": "Kontraposisinya: bila tak ada interpolan, ada model tempat $\\varphi$ benar dan $\\psi$ salah.",
+            "nextId": "t5",
+            "insight": "Benar. Tak ada interpolan berarti $\\{\\varphi\\}$ dan $\\{\\lnot\\psi\\}$ tak terpisahkan di $\\mathcal{L}_0$, dan dari pasangan itu dibangun model tandingan."
+          },
+          {
+            "label": "Ia membuktikan bahwa interpolan selalu tunggal.",
+            "nextId": "t5",
+            "insight": "Interpolan tidak tunggal: bila $\\chi$ interpolan, $\\chi \\lor \\exists x\\,(x \\neq x)$ juga. Bukti hanya menunjukkan keberadaannya."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Mengapa konstanta baru $c_0, c_1, \\dots$ ditambahkan ke ketiga bahasa, termasuk $\\mathcal{L}_0$?",
+        "choices": [
+          {
+            "label": "Supaya setiap kalimat eksistensial bisa diberi saksi bernama, dan nama itu dikenal kedua sisi sehingga kedua model kelak bisa disambung.",
+            "nextId": "t6",
+            "insight": "Tepat. Domain kedua model terdiri dari tafsiran konstanta, dan pemetaan $h$ di antara keduanya didefinisikan lewat konstanta bersama."
+          },
+          {
+            "label": "Supaya bahasa menjadi tak hingga dan teorema kekompakan bisa dipakai.",
+            "nextId": "t6",
+            "insight": "Kekompakan berlaku untuk bahasa mana pun. Konstanta baru diperlukan untuk saksi, seperti di bukti kelengkapan, dan ditaruh di $\\mathcal{L}_0'$ supaya dimiliki bersama."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Di langkah pertama, kapan $\\varphi_n$ dimasukkan ke $\\Gamma_{n+1}$?",
+        "choices": [
+          {
+            "label": "Bila $\\Gamma_n \\cup \\{\\varphi_n\\}$ dan $\\Delta_n$ tak terpisahkan di $\\mathcal{L}_0'$; dan bila $\\varphi_n$ berbentuk $\\exists x\\, \\sigma$, saksinya $\\sigma(c)$ ikut dimasukkan.",
+            "nextId": "t7",
+            "insight": "Benar. Kalimat ditambahkan hanya bila tidak membuka sekat. Lema saksi baru menjamin bahwa saksi tidak merusak ketakterpisahan."
+          },
+          {
+            "label": "Bila $\\Gamma_n \\cup \\{\\varphi_n\\}$ konsisten.",
+            "nextId": "t7",
+            "insight": "Itu syarat di bukti Lindenbaum biasa. Di sini yang dijaga lebih kuat: pasangan kiri dan kanan tak boleh bisa dipisahkan oleh kalimat kosakata bersama."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Bagaimana kita tahu bahwa $\\Gamma^*$ dan $\\Delta^*$, gabungan seluruh barisan, tak terpisahkan?",
+        "choices": [
+          {
+            "label": "Dengan kekompakan: pemisah bagi gabungan hanya memakai bagian berhingga, yang sudah termuat di suatu $\\Gamma_n$ dan $\\Delta_n$, padahal setiap tahap tak terpisahkan.",
+            "nextId": "t8",
+            "insight": "Tepat. Inilah fungsi klaim induksi (a). Akibatnya keduanya juga konsisten, karena himpunan yang tak konsisten bisa dipisahkan dengan kalimat murni identitas."
+          },
+          {
+            "label": "Karena gabungan himpunan tak terpisahkan selalu tak terpisahkan, tanpa alasan tambahan.",
+            "nextId": "t8",
+            "insight": "Perlu alasan, dan alasannya kekompakan: tanpa itu, pemisah bisa saja memerlukan tak hingga banyak kalimat dari kedua sisi."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Andaikan $\\varphi_n \\notin \\Gamma^*$ dan $\\lnot\\varphi_n \\notin \\Gamma^*$. Mengapa itu mustahil?",
+        "choices": [
+          {
+            "label": "Ada $\\chi, \\chi'$ di $\\mathcal{L}_0'$ dengan $\\Gamma^* \\vDash \\varphi_n \\to \\chi$, $\\Gamma^* \\vDash \\lnot\\varphi_n \\to \\chi'$, dan $\\Delta^*$ mengakibatkan $\\lnot\\chi$ dan $\\lnot\\chi'$; maka $\\chi \\lor \\chi'$ memisahkan $\\Gamma^*$ dan $\\Delta^*$.",
+            "nextId": "t9",
+            "insight": "Benar. Dua sekat kecil, satu untuk tiap kemungkinan, digabung dengan $\\lor$ menjadi sekat untuk himpunan jadi. Jadi $\\Gamma^*$ maksimal di $\\mathcal{L}_1'$."
+          },
+          {
+            "label": "Karena $\\Gamma^*$ konsisten, jadi pasti memuat salah satunya.",
+            "nextId": "t9",
+            "insight": "Konsisten saja tidak menjamin lengkap; $\\{\\varphi\\}$ sendiri konsisten tetapi tidak memuat setiap kalimat atau ingkarannya. Yang dipakai adalah ketakterpisahan."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Mengapa $\\Gamma^*$ dan $\\Delta^*$ sepakat pada setiap kalimat $\\sigma$ di $\\mathcal{L}_0'$?",
+        "choices": [
+          {
+            "label": "Masing-masing memuat $\\sigma$ atau $\\lnot\\sigma$; bila yang satu memuat $\\sigma$ dan yang lain $\\lnot\\sigma$, maka $\\sigma$ atau $\\lnot\\sigma$ memisahkan keduanya.",
+            "nextId": "t10",
+            "insight": "Tepat. Jadi $\\Gamma^* \\cap \\Delta^*$ maksimal di $\\mathcal{L}_0'$. Itulah tepi kain yang sama persis."
+          },
+          {
+            "label": "Karena $\\mathcal{L}_0'$ lebih kecil dari $\\mathcal{L}_1'$ dan $\\mathcal{L}_2'$.",
+            "nextId": "t10",
+            "insight": "Ukuran bahasa saja tidak cukup. Kesepakatan datang dari kemaksimalan kedua himpunan ditambah ketakterpisahan."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Apa peran peta $h(c^{\\mathfrak{M}_1'}) = c^{\\mathfrak{M}_2'}$?",
+        "choices": [
+          {
+            "label": "Ia isomorfisme antara reduk kedua model ke $\\mathcal{L}_0'$, sehingga tafsiran kosakata khas kiri bisa dipindahkan ke domain kanan.",
+            "nextId": "t11",
+            "insight": "Benar. Karena tepinya sepakat, $h$ menghormati setiap simbol bersama, dan karena itu kedua model bisa dijahit tanpa patah."
+          },
+          {
+            "label": "Ia isomorfisme penuh antara $\\mathfrak{M}_1'$ dan $\\mathfrak{M}_2'$.",
+            "nextId": "t11",
+            "insight": "Tidak bisa, karena keduanya bahkan bukan struktur untuk bahasa yang sama. $h$ hanya isomorfisme pada kosakata bersama $\\mathcal{L}_0'$."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Model gabungan $\\mathfrak{M}$ memakai domain $\\mathfrak{M}_2$. Bagaimana ia menafsirkan predikat $P$ yang hanya ada di $\\mathcal{L}_1$?",
+        "choices": [
+          {
+            "label": "Sebagai bayangan $P^{\\mathfrak{M}_1'}$ di bawah $h$: tupel nama-nama di kanan masuk $P^{\\mathfrak{M}}$ tepat ketika tupel nama yang sama di kiri masuk $P^{\\mathfrak{M}_1'}$.",
+            "nextId": "t12",
+            "insight": "Tepat. Naskah menulis $h(P^{\\mathfrak{M}_2'})$, tetapi penjelasannya menunjukkan bahwa yang dimaksud bayangan $P^{\\mathfrak{M}_1'}$."
+          },
+          {
+            "label": "Dibiarkan kosong, karena $P$ tidak ada di $\\mathcal{L}_2$.",
+            "nextId": "t12",
+            "insight": "Bila dikosongkan, $\\mathfrak{M}$ mungkin tak lagi memenuhi $\\Gamma^*$, dan $\\varphi$ bisa salah. Tafsiran harus dipindahkan dari $\\mathfrak{M}_1'$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini tahu mengapa setiap konsekuensi punya janji penengah. Bila $\\vDash \\varphi \\to \\psi$ tetapi tak ada interpolan, maka $\\{\\varphi\\}$ dan $\\{\\lnot\\psi\\}$ tak terpisahkan; keduanya ditenun bergantian, dengan nama-nama baru yang dimiliki bersama, menjadi dua himpunan maksimal yang sepakat pada kosakata bersama; model-model mereka isomorfik di tepi itu, dan dijahit menjadi satu model tempat $\\varphi$ benar dan $\\psi$ salah, sesuatu yang mustahil. Esok, ketika engkau bertanya apakah sebuah predikat yang terkunci oleh sebuah teori bisa ditulis dengan kata-kata lain, ingatlah dua bidang kain ini. Jawabannya akan datang dari janji penengah juga."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Nurul · Songket dan Logika",
+    "authorHandle": "@nurul_padanggenting",
+    "authorBio": "Mahasiswi matematika di Medan, pulang kampung ke Padang Genting, Batu Bara. Keponakan penenun songket. Lagi menyiapkan presentasi Teori Model.",
+    "timestamp": "6 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Tantangan dosen: jelaskan bukti Teorema Interpolasi Craig ke orang yang nggak belajar logika. Aku pulang ke rumah Mak Long, penenun songket, dan ternyata buktinya ada di serambi rumahnya. Dua alat tenun, dua bidang kain, satu tepi. Utas:",
+        "likes": "618",
+        "reposts": "143"
+      },
+      {
+        "index": 2,
+        "text": "1/ Teoremanya: kalau ⊨ φ → ψ, selalu ada kalimat penengah χ dengan φ ⊨ χ ⊨ ψ, dan χ CUMA boleh pakai konstanta, fungsi, predikat yang muncul di φ DAN di ψ. Tanda = boleh dipakai bebas.",
+        "formula": "\\vDash \\varphi \\to \\psi \\;\\Rightarrow\\; \\exists \\chi \\in \\mathcal{L}_1 \\cap \\mathcal{L}_2 \\; (\\varphi \\vDash \\chi \\vDash \\psi)",
+        "likes": "502",
+        "reposts": "98"
+      },
+      {
+        "index": 3,
+        "text": "2/ Contoh: aturan Mak Long “semua kain pengantin bertepi pucuk rebung, kain Kak Lia kain pengantin”. Daftar Kak Lia “tepi pucuk rebung ATAU benang perak”. Kata bersamanya cuma pucuk rebung + kain Kak Lia. Janji penengah: kain Kak Lia bertepi pucuk rebung.",
+        "formula": "\\varphi \\vDash R(l) \\vDash R(l) \\lor S(l)",
+        "likes": "741",
+        "reposts": "187",
+        "reply": {
+          "handle": "@iyan_kelasempat",
+          "displayName": "Iyan",
+          "time": "5 jam lalu",
+          "text": "Kalau aturannya mustahil gimana kak?? Aku udah coba jebak kakak tadi siang",
+          "nestedReply": {
+            "handle": "@nurul_padanggenting",
+            "displayName": "Nurul · Songket dan Logika",
+            "time": "5 jam lalu",
+            "text": "Penengahnya “ada sesuatu yang tidak sama dengan dirinya”. Mustahil juga, dan cuma pakai tanda =. Jebakanmu gagal, Yan."
+          }
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Buktinya NGGAK nyari penengahnya. Dibalik: misalkan penengahnya nggak ada. Berarti {φ} dan {¬ψ} nggak bisa disekat pakai kalimat kosakata bersama. Dari situ kita mau tenun dunia tempat φ benar dan ψ salah.",
+        "formula": "\\{\\varphi\\}, \\{\\lnot\\psi\\} \\text{ tak terpisahkan di } \\mathcal{L}_0",
+        "likes": "455",
+        "reposts": "91"
+      },
+      {
+        "index": 5,
+        "text": "4/ Mak Long pasang label nomor di tiap helai lungsin dua alat tenun: 0, 1, 2, … Itu konstanta baru c₀, c₁, … yang ditambahkan ke SEMUA bahasa, jadi milik bersama. Lalu dua alat tenun baca dua daftar kalimat gantian, dan cuma nenun baris yang nggak bikin sekat. Tiap “ada …” langsung dikasih nomor baru.",
+        "formula": "\\Gamma_0 = \\{\\varphi\\}, \\; \\Delta_0 = \\{\\lnot\\psi\\}, \\quad \\exists x\\, \\sigma(x) \\leadsto \\sigma(c)",
+        "likes": "889",
+        "reposts": "214"
+      },
+      {
+        "index": 6,
+        "text": "5/ Hasil akhirnya Γ* dan Δ*: (i) tetap nggak tersekat, karena kekompakan; (ii) masing-masing maksimal, nggak ada lajur kosong, karena kalau kalimat dan ingkarannya sama-sama ditolak, χ ∨ χ′ jadi sekat; (iii) tepinya SAMA PERSIS: setiap kalimat kosakata bersama ada di dua-duanya atau di nggak satu pun.",
+        "formula": "\\sigma \\in \\mathcal{L}_0' \\Rightarrow (\\sigma \\in \\Gamma^* \\iff \\sigma \\in \\Delta^*)",
+        "likes": "1,1 rb",
+        "reposts": "302",
+        "reply": {
+          "handle": "@ijal_kualatanjung",
+          "displayName": "Bang Ijal",
+          "time": "4 jam lalu",
+          "text": "Poin (i) itu kayak manifes kapal. Peti bermasalah pasti naiknya di salah satu putaran muat, bukan muncul tiba-tiba di laut."
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Bagian favoritku. Dua model, domainnya cuma nomor-nomor helai. Ditumpuk menurut nomor, tepinya berimpit: itu isomorfisme h di kosakata bersama. Lalu dijahit: bidang kanan jadi alas, motif khas kiri dipindah lewat h. Hasilnya satu model yang bikin φ benar DAN ψ salah. Kontradiksi. Jadi penengahnya pasti ada.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi \\land \\lnot\\psi",
+        "likes": "2,3 rb",
+        "reposts": "640"
+      },
+      {
+        "index": 8,
+        "text": "7/ Catatan jujur: bukti ini nggak ngasih resep nyari χ. Di logika proposisional ada resepnya: hapus variabel yang cuma ada di φ dengan nyoba ⊤ dan ⊥, terus gabung pakai ∨. Minggu depan: Teorema Keterdefinisian Beth, kegunaan paling terkenal teorema ini. Kain Kak Lia udah dipasang, btw. Jahitannya nggak kelihatan.",
+        "formula": "\\varphi[\\top/p] \\lor \\varphi[\\bot/p]",
+        "likes": "1,4 rb",
+        "reposts": "377"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari serambi penenun di Padang Genting.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Bila aturan menjamin harapan, selalu ada janji di antaranya.",
+        "resonance": "Teorema Interpolasi Craig: $\\vDash \\varphi \\to \\psi$ menjamin adanya $\\chi$ dengan $\\varphi \\vDash \\chi \\vDash \\psi$."
+      },
+      {
+        "number": "02",
+        "text": "Janji yang baik hanya memakai kata yang dipahami kedua pihak.",
+        "resonance": "Simbol non-logis $\\chi$ termuat di $\\mathcal{L}(\\varphi) \\cap \\mathcal{L}(\\psi)$."
+      },
+      {
+        "number": "03",
+        "text": "Kata sama dengan tidak perlu dipinjam; ia sudah milik semua orang.",
+        "resonance": "$=$ adalah simbol logis; $\\exists x\\,(x \\neq x)$ dan $\\exists x\\,(x = x)$ menangani kasus sepele."
+      },
+      {
+        "number": "04",
+        "text": "Untuk membuktikan sebuah janji ada, bayangkan dunia tanpa janji itu, lalu tunjukkan dunia itu mustahil.",
+        "resonance": "Bukti lewat kontraposisi: tanpa interpolan, $\\{\\varphi\\}$ dan $\\{\\lnot\\psi\\}$ tak terpisahkan dan punya model bersama."
+      },
+      {
+        "number": "05",
+        "text": "Berilah nama kepada setiap yang ada, dan biarkan namanya dikenal kedua pihak.",
+        "resonance": "Konstanta baru ada di $\\mathcal{L}_0'$; setiap $\\exists x\\, \\sigma$ mendapat saksi $\\sigma(c)$."
+      },
+      {
+        "number": "06",
+        "text": "Sekat yang tak pernah muncul di tengah jalan tak akan muncul di akhir jalan.",
+        "resonance": "Kekompakan: pemisah $\\Gamma^*$ dan $\\Delta^*$ akan memisahkan suatu $\\Gamma_n$ dan $\\Delta_n$."
+      },
+      {
+        "number": "07",
+        "text": "Dua kain bisa dijahit tanpa patah bila tepinya sepakat helai demi helai.",
+        "resonance": "$\\Gamma^* \\cap \\Delta^*$ maksimal di $\\mathcal{L}_0'$, sehingga $h$ isomorfisme antarreduk kedua model."
+      },
+      {
+        "number": "08",
+        "text": "Bukti bahwa sesuatu pasti ada tidak selalu memberi tahu di mana mencarinya.",
+        "resonance": "Bukti Craig tidak konstruktif; versi proposisional punya resep $\\varphi[\\top/p] \\lor \\varphi[\\bot/p]$."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Tepi yang Tak Boleh Patah",
+    "subtitle": "Catatan batin seorang penenun songket di Padang Genting, dari pagi ia memasang label nomor pada lungsin sampai malam kain dinding pelaminan selesai dijahit",
+    "paragraphs": [
+      "Sisir dihentak tiga kali, tak, tak, tak, benang emas disisip di bawah lidi yang terangkat, Sari di alat sebelah masih terlalu keras menarik, nanti kainnya mengerut, harus kukatakan pelan-pelan, anak itu cepat tersinggung tapi cepat belajar, dan Nurul di bangku kayu menulis-nulis sejak pagi, katanya teorema, katanya ada janji di antara buku aturanku dan pesan Lia, aku tak mengerti teoremanya tapi aku mengerti janjinya, sejak dulu begitu cara orang jualan kain, pembeli tak perlu tahu nama-nama lidi dan cara menghitung lungsin, cukup kita bilang tepinya pucuk rebung, dan pembeli mengangguk, karena kata pucuk rebung dipahami semua orang Melayu dari Batu Bara sampai seberang, dan Iyan tadi menulis aturan yang mustahil, berbenang emas dan tidak berbenang emas, anak itu, nakal tapi pintar, dan kakaknya bilang penengahnya ada kain yang tidak sama dengan dirinya sendiri, aku tertawa sampai benang lepas dari jari.",
+      "Pagi ini kupasang label nomor di ujung setiap helai lungsin, dua alat sekaligus, nol, satu, dua, sampai jariku pegal dan spidolnya hampir habis, almarhumah ibuku dulu tak pernah memberi nomor, ia hafal setiap helai dengan matanya, tapi kain yang dijahit dari dua bidang tak bisa mengandalkan mata saja, helai tujuh di kiri harus bertemu helai tujuh di kanan, kalau meleset satu, pucuk rebung di tepi akan patah seperti gigi yang tanggal, dan Nurul bilang nomor-nomor itu konstanta baru, milik dua bahasa sekaligus, aku tak tahu bahasa apa, tapi aku tahu nomor itu bukan milikku dan bukan milik Sari, nomor itu milik kain yang belum ada, kain yang nanti dijahit, dan setiap kali satu bilah berbunyi ada helai yang begini, aku langsung memberinya nomor, karena kata ada yang tak bernama akan menyusahkan di hari menjahit.",
+      "Malam ini kain itu selesai, kutumpuk dua bidang di lantai papan menurut nomornya, nol di atas nol, dan tepinya berimpit, sama bersih, tak ada yang meleset, Sari menahan napas, aku pun, lalu kuambil bidang Sari sebagai alas karena tenunannya lebih rata, kupindahkan motif tengah bidangku helai demi helai ke helai yang bernomor sama, benang emas yang sama, lidi yang sama, dan helai-helai perak pilihan Sari kubiarkan di tempatnya, dan kain itu jadi satu, memuat bengkelku dan bengkel Sari sekaligus, dan Nurul bilang kalau janji penengah itu tak ada, cara menjahit yang sama akan menghasilkan kain yang mematuhi semua aturanku tapi menolak daftar Lia, dan karena itu mustahil, janjinya pasti ada, aku tak paham semuanya, tapi aku paham satu hal yang sudah kupahami sejak kecil, bahwa dua hal yang berbeda bisa menjadi satu asalkan tepinya sepakat, dan aku memandangi jahitan itu lama sekali di bawah lampu neon, sampai aku sendiri hampir tak bisa menemukannya."
+    ]
+  },
+  "song": {
+    "title": "Tepi Pucuk Rebung",
+    "artist": "Orkes Melayu Pesisir Batu Bara",
+    "album": "Almanak Teori Model · Lagu Interpolasi",
+    "tempo": "104 BPM · Irama joget Melayu dengan biola, akordeon, dan gendang",
+    "keySignature": "D Minor",
+    "coverImage": "/images/teorema-interpolasi-craig/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Buku aturan di tangan Mak Long,",
+          "Daftar pembeli di layar telepon,",
+          "Kata pengantin, kata perak berbeda,",
+          "Pucuk rebung dipahami semua."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ada janji di antara kita,",
+          "Hanya memakai kata bersama,",
+          "Bila aturan menjamin harapan,",
+          "Penengah pasti di tengah jalan."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Nomor dipasang di setiap helai,",
+          "Kiri dan kanan bergiliran tak lalai,",
+          "Setiap kata ada diberi nama,",
+          "Sekat dijaga tak pernah tiba."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Tak ada lajur dibiarkan sepi,",
+          "Kalimat atau ingkarnya pasti terisi,",
+          "Tepi kiri dan tepi kanan,",
+          "Berimpit rapat, sejalan."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kalau janji itu tiada,",
+          "Dua bidang dijahit jadi dunia,",
+          "Aturan dipatuhi, daftar ditolak,",
+          "Mustahil, maka janji tak terelak."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Jahitan emas di tepi pelaminan,", "Dua dunia menjadi satu bentangan."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan dalam irama joget Melayu pesisir timur Sumatera, dengan biola yang menyanyikan melodi, akordeon yang mengisi harmoni, dan gendang yang memainkan pola joget yang riang. Bait 1 dibuka oleh biola saja, dua frase yang berbeda warna untuk dua bahasa: frase rendah untuk buku aturan Mak Long, frase tinggi untuk daftar pembeli, lalu keduanya bertemu pada satu nada yang sama di baris pucuk rebung. Reff masuk dengan akordeon dan gendang penuh. Bait 2 memakai pola panggil dan jawab antara biola dan akordeon, seperti dua alat tenun yang bergiliran; setiap kali kata nama dinyanyikan, gendang memukul satu ketukan tegas, seperti label nomor yang dipasang. Bait 3 menurun ke nada tunggal yang dimainkan biola dan akordeon serempak, tanpa selisih, untuk tepi yang berimpit. Bridge berhenti sejenak di kata tiada, lalu kembali ke tempo penuh: dunia tandingan yang mustahil. Outro ditutup dengan akordeon yang menahan satu akor panjang, sementara biola memainkan ulang frase pembuka kedua bahasa secara bersamaan, kini sebagai satu melodi."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Tepi Dua Bidang Kain",
+    "intro": "Duduklah dengan nyaman, punggung tegak tetapi santai, kedua tangan di pangkuan. Kita akan berkunjung ke sebuah serambi rumah panggung di pesisir timur Sumatera, tempat dua alat tenun bekerja bergantian, dan merasakan bagaimana dua dunia yang berbeda bisa menjadi satu di tepi yang sama.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Serambi yang Berbunyi",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu menaiki tangga kayu sebuah rumah panggung di Padang Genting. Di serambi, dua alat tenun kayu berdiri berdampingan. Dengarkan bunyi sisir yang dihentakkan ke kain, pelan dan berirama, dari kiri, lalu dari kanan. Hirup udara pagi yang membawa sedikit bau laut dari arah pantai.",
+        "sensoryCue": "Rasakan irama bergantian: kiri, kanan, kiri, kanan.",
+        "image": "/images/teorema-interpolasi-craig/guided-1.webp",
+        "conceptAnchor": "Dua himpunan $\\Gamma_n$ dan $\\Delta_n$ yang dibangun bergantian"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Dua Bahasa, Satu Kata",
+        "durationSeconds": 35,
+        "prompt": "Di meja kayu tergeletak sebuah buku aturan bengkel yang lusuh dan sebuah ponsel berisi pesan pembeli. Bayangkan kata-kata dari buku itu melayang ke kiri, kata-kata dari pesan itu melayang ke kanan. Hanya beberapa kata yang melayang ke tengah dan berhenti di sana, bercahaya lembut: pucuk rebung. Biarkan kata-kata di tengah itu menjadi satu janji yang tenang.",
+        "sensoryCue": "Rasakan kelegaan menemukan kata yang dipahami kedua pihak.",
+        "image": "/images/teorema-interpolasi-craig/section-tepi.webp",
+        "conceptAnchor": "Interpolan $\\chi$ dalam kosakata bersama $\\mathcal{L}_1 \\cap \\mathcal{L}_2$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Nomor pada Setiap Helai",
+        "durationSeconds": 40,
+        "prompt": "Lihatlah ujung lungsin di kedua alat tenun. Pada setiap helai tergantung label kecil bernomor: nol, satu, dua, tiga. Sentuhlah helai nomor tujuh di kiri, lalu helai nomor tujuh di kanan. Keduanya berbeda helai, tetapi bernama sama. Bayangkan setiap kali seseorang berkata ada helai yang berkilau, sebuah label baru segera dipasang pada satu helai, dan helai itu mulai berkilau.",
+        "sensoryCue": "Setiap yang ada diberi nama, dan namanya milik bersama.",
+        "image": "/images/teorema-interpolasi-craig/section-alat.webp",
+        "conceptAnchor": "Konstanta baru $c_0, c_1, \\dots$ di $\\mathcal{L}_0'$ dan saksi $\\sigma(c)$"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Tepi yang Berimpit",
+        "durationSeconds": 40,
+        "prompt": "Kedua bidang kini selesai. Bayangkan dirimu mengangkatnya dari alat tenun dan menumpuknya di lantai papan, nomor di atas nomor. Badan kedua kain berbeda, dan itu tak mengapa. Telusurilah tepinya dengan ujung jarimu, perlahan, dari ujung ke ujung. Di setiap helai, motif kiri dan motif kanan berimpit tanpa selisih. Rasakan betapa tenangnya dua hal yang sepakat sepenuhnya di tempat mereka bertemu.",
+        "sensoryCue": "Tak ada yang meleset, tak ada yang patah.",
+        "image": "/images/teorema-interpolasi-craig/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "$\\Gamma^* \\cap \\Delta^*$ maksimal di $\\mathcal{L}_0'$; $h$ isomorfisme antarreduk"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Jahitan Benang Emas",
+        "durationSeconds": 40,
+        "prompt": "Sekarang bayangkan sebuah jarum membawa benang emas tipis, menjahit kedua tepi itu helai demi helai. Ketika jahitan selesai, bentangkan kain itu di depanmu. Di atasnya dua dunia kecil menjadi satu bentang, dan garis jahitannya hampir tak terlihat. Tarik napas panjang, dan biarkan rasa bahwa hal-hal yang berbeda bisa disatukan di tepi yang sama menetap di dadamu.",
+        "sensoryCue": "Dua dunia, satu kain, jahitan yang tak tampak.",
+        "image": "/images/teorema-interpolasi-craig/section-jahit.webp",
+        "conceptAnchor": "Model gabungan $\\mathfrak{M} \\vDash \\Gamma^* \\cup \\Delta^*$"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang Teorema Interpolasi Craig: dari pernyataan dan syarat kosakatanya, contoh dan kasus sepele, sampai setiap langkah bukti, yaitu kontraposisi, konstanta baru, dua barisan yang bergantian, kekompakan, kemaksimalan, irisan yang sepakat, isomorfisme, dan model gabungan, ditambah versi proposisional dan kegunaannya sesudah ini.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa bunyi Teorema Interpolasi Craig?",
+        "answer": "Bila $\\vDash \\varphi \\to \\psi$, ada kalimat $\\chi$ sehingga $\\vDash \\varphi \\to \\chi$ dan $\\vDash \\chi \\to \\psi$, dan setiap konstanta, simbol fungsi, dan predikat di $\\chi$ selain $=$ muncul di $\\varphi$ dan di $\\psi$. Kalimat $\\chi$ disebut interpolan dari $\\varphi$ dan $\\psi$.",
+        "formula": "\\vDash \\varphi \\to \\psi \\;\\Longrightarrow\\; \\exists \\chi \\;\\; (\\varphi \\vDash \\chi \\vDash \\psi, \\;\\; \\mathcal{L}(\\chi) \\subseteq \\mathcal{L}(\\varphi) \\cap \\mathcal{L}(\\psi))"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Mengapa syarat kosakata begitu penting?",
+        "answer": "Tanpa syarat itu teorema sepele: $\\varphi$ sendiri memenuhi $\\varphi \\vDash \\varphi \\vDash \\psi$. Syarat kosakata memaksa $\\chi$ hanya berbicara tentang hal yang disebut kedua kalimat. Teorema lalu mengatakan bahwa setiap konsekuensi semantik selalu bisa dialirkan lewat kosakata bersama."
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Apakah interpolan tunggal?",
+        "answer": "Tidak. Bila $\\chi$ interpolan, maka $\\chi \\lor \\exists x\\,(x \\neq x)$ dan $\\chi \\land \\exists x\\,(x = x)$ juga interpolan, karena keduanya setara dengan $\\chi$. Bahkan interpolan yang tidak setara bisa ada: untuk $\\varphi = R(l) \\land T(l)$ dan $\\psi = R(l) \\lor (T(l) \\land S(l))$, kosakata bersamanya $\\{R, T, l\\}$, dan baik $R(l)$ maupun $R(l) \\land T(l)$ adalah interpolan, padahal keduanya tidak setara. Teorema hanya menjamin keberadaan."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apakah buktinya memberi cara untuk menemukan interpolan?",
+        "answer": "Tidak. Bukti naskah bersifat tidak langsung: ia menunjukkan bahwa bila tak ada interpolan, maka $\\varphi \\to \\psi$ tidak valid. Bukti lain yang lebih konstruktif ada, misalnya lewat kalkulus sekuen bebas potong, tetapi itu di luar naskah bagian ini."
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $\\mathcal{L}_0'$, $\\mathcal{L}_1'$, dan $\\mathcal{L}_2'$?",
+        "answer": "$\\mathcal{L}_1$ adalah bahasa $\\varphi$, $\\mathcal{L}_2$ bahasa $\\psi$, dan $\\mathcal{L}_0 = \\mathcal{L}_1 \\cap \\mathcal{L}_2$. Tanda aksen berarti bahasa itu ditambah konstanta baru $c_0, c_1, c_2, \\dots$, yang sama untuk ketiganya. Akibatnya $\\mathcal{L}_0' = \\mathcal{L}_1' \\cap \\mathcal{L}_2'$.",
+        "formula": "\\mathcal{L}_i' = \\mathcal{L}_i \\cup \\{c_0, c_1, c_2, \\dots\\}"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa hubungan $\\vDash \\varphi \\to \\chi$ dengan $\\varphi \\vDash \\chi$?",
+        "answer": "Untuk kalimat, keduanya setara: $\\varphi \\to \\chi$ benar di setiap struktur tepat ketika setiap struktur yang membuat $\\varphi$ benar juga membuat $\\chi$ benar. Naskah memakai bentuk pertama di pernyataan teorema dan bentuk kedua di bagian pemisahan."
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti $h[P^{\\mathfrak{M}_1'}]$?",
+        "answer": "Bayangan himpunan tupel $P^{\\mathfrak{M}_1'}$ di bawah $h$, yaitu semua tupel $\\langle h(a_1), \\dots, h(a_n) \\rangle$ dengan $\\langle a_1, \\dots, a_n \\rangle \\in P^{\\mathfrak{M}_1'}$. Dalam bukti, inilah tafsiran predikat yang hanya ada di $\\mathcal{L}_1$ di model gabungan.",
+        "formula": "h[P^{\\mathfrak{M}_1'}] = \\{\\langle h(a_1), \\dots, h(a_n) \\rangle : \\langle a_1, \\dots, a_n \\rangle \\in P^{\\mathfrak{M}_1'}\\}"
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Bolehkah interpolan memakai $=$ walau $=$ tak muncul di $\\varphi$ maupun $\\psi$?",
+        "answer": "Boleh. $=$ adalah simbol logis, bukan kosakata yang dipilih. Teorema secara tegas mengecualikannya, dan kasus sepele memerlukannya: bila $\\varphi$ tak terpenuhkan dan tak ada simbol bersama, $\\exists x\\,(x \\neq x)$ adalah satu-satunya jenis penengah yang tersedia."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Bukankah konstanta baru $c_i$ tidak boleh muncul di interpolan?",
+        "answer": "Benar, interpolan akhirnya harus di $\\mathcal{L}_0$, tanpa konstanta baru. Tetapi bukti bekerja dengan ketakterpisahan di $\\mathcal{L}_0'$. Lema konstanta baru menjamin bahwa ini tidak mengubah apa pun: bila ada pemisah di $\\mathcal{L}_0'$, ada pula pemisah di $\\mathcal{L}_0$, dengan mengganti konstanta baru menjadi variabel berkuantor universal."
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Mengapa tidak cukup memperluas $\\{\\varphi\\}$ dan $\\{\\lnot\\psi\\}$ masing-masing dengan lema Lindenbaum?",
+        "answer": "Karena dua perluasan yang dibuat sendiri-sendiri belum tentu sepakat pada kosakata bersama: yang kiri bisa memuat $\\sigma$, yang kanan $\\lnot\\sigma$. Tepinya tidak akan sama, dan modelnya tak bisa dijahit. Itulah sebabnya kedua sisi dibangun bergantian dengan syarat ketakterpisahan, yang lebih kuat dari konsistensi masing-masing."
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Mengapa langkah kedua memakai $\\Gamma_{n+1}$ dan bukan $\\Gamma_n$?",
+        "answer": "Supaya kedua klaim induksi bisa bergantian. Klaim (b) menyatakan $\\Gamma_{n+1}$ dan $\\Delta_n$ tak terpisahkan; langkah kanan lalu memeriksa $\\psi_n$ terhadap $\\Gamma_{n+1}$ yang sudah diperbarui, sehingga hasilnya langsung memberi klaim (a) untuk $n+1$. Bila kanan memeriksa terhadap $\\Gamma_n$ yang lama, kedua tambahan bisa saja masing-masing aman tetapi bersama-sama membuka sekat."
+      },
+      {
+        "id": "faq-12",
+        "category": "Analogi",
+        "question": "Apa hubungan dua bidang songket di Padang Genting dengan bukti ini, dan di mana analogi itu berhenti?",
+        "answer": "Bidang kiri adalah $\\Gamma^*$ dan modelnya, bidang kanan $\\Delta^*$ dan modelnya, motif tepi adalah kosakata bersama, label nomor helai adalah konstanta baru, dan jahitan adalah model gabungan. Analogi berhenti di beberapa tempat. Kain nyata berhingga, sedangkan pencacahan kalimat tak berhingga. Menjahit dua kain tidak mengubah keduanya, sedangkan di bukti tafsiran kosakata khas kiri dipindahkan ke domain kanan lewat $h$. Dan di cerita kain pesanan tentu memenuhi daftar pembeli; kain yang menolak daftar hanya ada di andaian kontraposisi."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Adakah contoh sehari-hari lain untuk interpolan?",
+        "answer": "Seorang dokter dan seorang pasien. Dokter tahu istilah medis, pasien tahu keluhan sehari-harinya. Bila hasil pemeriksaan menjamin bahwa pasien boleh pulang hari ini, biasanya ada satu kalimat penengah dalam kata yang dipahami keduanya, misalnya demamnya sudah turun, yang mengikuti dari hasil pemeriksaan dan sudah cukup bagi pasien. Teorema Craig menjamin penengah seperti itu selalu ada untuk konsekuensi logis yang sungguhan, bukan sekadar kebiasaan."
+      },
+      {
+        "id": "faq-14",
+        "category": "Lanjutan",
+        "question": "Mengapa $\\Gamma^*$ dan $\\Delta^*$ konsisten?",
+        "answer": "Karena keduanya tak terpisahkan. Bila $\\Gamma^*$ tak konsisten, ia mengakibatkan $\\exists x\\,(x \\neq x)$, sedangkan $\\Delta^*$ mengakibatkan $\\lnot\\exists x\\,(x \\neq x)$ yang valid, jadi kalimat murni identitas itu memisahkan keduanya. Bila $\\Delta^*$ tak konsisten, $\\forall x\\,(x = x)$ memisahkan. Kedua kalimat ada di $\\mathcal{L}_0'$."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Bagaimana tepatnya kekompakan dipakai untuk gabungan $\\Gamma^*$ dan $\\Delta^*$?",
+        "answer": "Bila $\\chi$ memisahkan $\\Gamma^*$ dan $\\Delta^*$, maka $\\Gamma^* \\cup \\{\\lnot\\chi\\}$ dan $\\Delta^* \\cup \\{\\chi\\}$ tak terpenuhkan. Menurut kekompakan, bagian berhingga keduanya sudah tak terpenuhkan, jadi ada $\\Gamma' \\subseteq \\Gamma^*$ dan $\\Delta' \\subseteq \\Delta^*$ berhingga dengan $\\Gamma' \\vDash \\chi$ dan $\\Delta' \\vDash \\lnot\\chi$. Karena barisannya makin besar, keduanya termuat di suatu $\\Gamma_n$ dan $\\Delta_n$, bertentangan dengan klaim (a)."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Mengapa domain kedua model bisa dinamai oleh konstanta baru saja?",
+        "answer": "Karena sifat saksi. Untuk setiap konstanta $d$ di $\\mathcal{L}_1'$, kalimat valid $\\exists x\\,(x = d)$ ada di $\\Gamma^*$, dan ketika ia diproses di pencacahan, saksinya $c = d$ ditambahkan dengan $c$ konstanta baru. Jadi setiap anggota domain $\\mathfrak{M}_1'$ adalah tafsiran sebuah konstanta baru, dan begitu pula untuk $\\mathfrak{M}_2'$. Inilah yang membuat $h$ pada dan terdefinisi baik. Naskah tidak menuliskan argumen ini secara eksplisit."
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Mengapa model gabungan memenuhi $\\Gamma^*$, padahal domainnya diambil dari $\\mathfrak{M}_2'$?",
+        "answer": "Karena reduk $\\mathfrak{M}$ ke $\\mathcal{L}_1'$ isomorfik dengan $\\mathfrak{M}_1'$ lewat $h$: kosakata bersama sudah dihormati $h$, dan kosakata khas kiri sengaja dipindahkan lewat $h$. Struktur yang isomorfik membenarkan kalimat yang sama, jadi $\\mathfrak{M} \\vDash \\Gamma^*$. Naskah menyebut langkah ini sebagai induksi pada formula."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah teorema ini berlaku di logika proposisional?",
+        "answer": "Ya, dalam bentuk yang lebih sederhana: bila $\\varphi \\vDash \\psi$, ada $\\chi$ yang hanya memakai variabel proposisi milik bersama, atau hanya $\\bot$ dan $\\top$. Buktinya bisa langsung: hapus setiap variabel $p$ yang hanya ada di $\\varphi$ dengan mengganti $\\varphi$ menjadi $\\varphi[\\top/p] \\lor \\varphi[\\bot/p]$. Ini pengayaan di luar naskah.",
+        "formula": "p \\land q \\;\\vDash\\; (\\top \\land q) \\lor (\\bot \\land q) \\equiv q \\;\\vDash\\; q \\lor r"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Untuk apa teorema ini dipakai?",
+        "answer": "Naskah menyebut dua kegunaan utama. Teorema Keterdefinisian Beth: bila sebuah teori menentukan tafsiran predikat $P$ secara implisit, ia juga mendefinisikannya secara eksplisit. Teorema Konsistensi Gabungan Robinson: syarat kapan gabungan dua teori konsisten tetap konsisten. Topik berikutnya membahas yang pertama."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Siapa Craig, dan kapan teorema ini ditemukan?",
+        "answer": "Catatan sejarah di luar naskah: William Craig, ahli logika Amerika, menerbitkan teorema ini pada tahun 1957, dan pada tahun yang sama menunjukkan bahwa teorema keterdefinisian Evert Beth dari tahun 1953 bisa diturunkan darinya. Buktinya waktu itu bersifat teori bukti; bukti model di naskah ini adalah salah satu dari beberapa bukti semantik yang kemudian dikenal."
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang Teorema Interpolasi Craig dan buktinya, dari bab The Interpolation Theorem di bagian Teori Model Open Logic. Buktinya panjang, jadi terjemahan dibagi per langkah: kasus sepele, kontraposisi, bahasa dengan konstanta baru, dua barisan yang bergantian, induksi serentak, gabungan, kemaksimalan, irisan, dua model, isomorfisme, model gabungan, dan penutup. Sesudahnya ada catatan untuk pembaca pemula, catatan tentang beberapa celah kecil di naskah, dan suplemen yang ditandai: contoh, versi proposisional, latihan, dan contoh berjalan dari Padang Genting.",
+    "blocks": [
+      {
+        "kind": "prop",
+        "title": "Teorema: Interpolasi Craig",
+        "body": "Bila $\\vDash \\varphi \\to \\psi$, maka ada kalimat $\\chi$ sehingga $\\vDash \\varphi \\to \\chi$ dan $\\vDash \\chi \\to \\psi$, dan setiap konstanta, simbol fungsi, dan predikat (selain $=$) di $\\chi$ muncul di $\\varphi$ dan juga di $\\psi$. Kalimat $\\chi$ disebut interpolan dari $\\varphi$ dan $\\psi$.",
+        "formula": "\\vDash \\varphi \\to \\psi \\;\\Longrightarrow\\; \\exists \\chi \\;\\; (\\vDash \\varphi \\to \\chi, \\;\\; \\vDash \\chi \\to \\psi, \\;\\; \\mathcal{L}(\\chi) \\subseteq \\mathcal{L}(\\varphi) \\cap \\mathcal{L}(\\psi))"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Bahasa dan Kasus Sepele",
+        "body": "Misalkan $\\mathcal{L}_1$ adalah bahasa $\\varphi$ dan $\\mathcal{L}_2$ adalah bahasa $\\psi$. Misalkan $\\mathcal{L}_0 = \\mathcal{L}_1 \\cap \\mathcal{L}_2$. Untuk setiap $i \\in \\{0, 1, 2\\}$, misalkan $\\mathcal{L}_i'$ diperoleh dari $\\mathcal{L}_i$ dengan menambahkan konstanta baru yang tak hingga banyaknya $c_0, c_1, c_2, \\dots$.\nBila $\\varphi$ tak terpenuhkan, $\\exists x\\,(x \\neq x)$ adalah interpolan. Bila $\\lnot\\psi$ tak terpenuhkan (sehingga $\\psi$ valid), $\\exists x\\,(x = x)$ adalah interpolan. Jadi kita boleh mengandaikan juga bahwa $\\varphi$ dan $\\lnot\\psi$ sama-sama terpenuhkan.",
+        "formula": "\\mathcal{L}_0 = \\mathcal{L}_1 \\cap \\mathcal{L}_2, \\qquad \\mathcal{L}_i' = \\mathcal{L}_i \\cup \\{c_0, c_1, c_2, \\dots\\}"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Kontraposisi",
+        "body": "Untuk membuktikan kontraposisi Teorema Interpolasi, andaikan tidak ada interpolan untuk $\\varphi$ dan $\\psi$. Dengan kata lain, andaikan $\\{\\varphi\\}$ dan $\\{\\lnot\\psi\\}$ tak terpisahkan di $\\mathcal{L}_0$.\nTujuan kita adalah memperluas pasangan $(\\{\\varphi\\}, \\{\\lnot\\psi\\})$ menjadi pasangan tak terpisahkan yang maksimal $(\\Gamma^*, \\Delta^*)$."
+      },
+      {
+        "kind": "defn",
+        "title": "Bukti: Dua Barisan",
+        "body": "Misalkan $\\varphi_0, \\varphi_1, \\varphi_2, \\dots$ mencacah kalimat-kalimat $\\mathcal{L}_1$, dan $\\psi_0, \\psi_1, \\psi_2, \\dots$ mencacah kalimat-kalimat $\\mathcal{L}_2$. Kita definisikan dua barisan himpunan kalimat yang makin besar $(\\Gamma_n, \\Delta_n)$, untuk $n \\ge 0$, sebagai berikut. Tetapkan $\\Gamma_0 = \\{\\varphi\\}$ dan $\\Delta_0 = \\{\\lnot\\psi\\}$. Dengan mengandaikan $(\\Gamma_n, \\Delta_n)$ sudah didefinisikan, definisikan $\\Gamma_{n+1}$ dan $\\Delta_{n+1}$ dengan:\n1. Bila $\\Gamma_n \\cup \\{\\varphi_n\\}$ dan $\\Delta_n$ tak terpisahkan di $\\mathcal{L}_0'$, masukkan $\\varphi_n$ ke $\\Gamma_{n+1}$. Lebih lanjut, bila $\\varphi_n$ formula eksistensial $\\exists x\\, \\sigma(x)$, pilih konstanta baru $c$ yang tidak muncul di $\\Gamma_n$, $\\Delta_n$, $\\varphi_n$, atau $\\psi_n$, dan masukkan $\\sigma(c)$ ke $\\Gamma_{n+1}$.\n2. Bila $\\Gamma_{n+1}$ dan $\\Delta_n \\cup \\{\\psi_n\\}$ tak terpisahkan di $\\mathcal{L}_0'$, masukkan $\\psi_n$ ke $\\Delta_{n+1}$. Lebih lanjut, bila $\\psi_n$ formula eksistensial $\\exists x\\, \\sigma(x)$, pilih konstanta baru $c$ yang tidak muncul di $\\Gamma_{n+1}$, $\\Delta_n$, $\\varphi_n$, atau $\\psi_n$, dan masukkan $\\sigma(c)$ ke $\\Delta_{n+1}$.\nTerakhir, definisikan $\\Gamma^* = \\bigcup_{n \\ge 0} \\Gamma_n$ dan $\\Delta^* = \\bigcup_{n \\ge 0} \\Delta_n$.",
+        "formula": "\\Gamma^* = \\bigcup_{n \\ge 0} \\Gamma_n, \\qquad \\Delta^* = \\bigcup_{n \\ge 0} \\Delta_n"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Induksi Serentak",
+        "body": "Dengan induksi serentak pada $n$ kini kita bisa membuktikan:\n(a) $\\Gamma_n$ dan $\\Delta_n$ tak terpisahkan di $\\mathcal{L}_0'$;\n(b) $\\Gamma_{n+1}$ dan $\\Delta_n$ tak terpisahkan di $\\mathcal{L}_0'$.\nBasis untuk (a) diberikan oleh lema konstanta baru di bagian pemisahan. Untuk bagian (b), kita perlu membedakan tiga kasus:\n1. Bila $\\Gamma_0 \\cup \\{\\varphi_0\\}$ dan $\\Delta_0$ dapat dipisahkan, maka $\\Gamma_1 = \\Gamma_0$ dan (b) tak lain adalah (a);\n2. Bila $\\Gamma_1 = \\Gamma_0 \\cup \\{\\varphi_0\\}$, maka $\\Gamma_1$ dan $\\Delta_0$ tak terpisahkan menurut konstruksi.\n3. Tersisa kasus ketika $\\varphi_0$ eksistensial, sehingga $\\Gamma_1 = \\Gamma_0 \\cup \\{\\exists x\\, \\sigma, \\sigma(c)\\}$. Menurut konstruksi, $\\Gamma_0 \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta_0$ tak terpisahkan, sehingga menurut lema saksi baru, $\\Gamma_0 \\cup \\{\\exists x\\, \\sigma, \\sigma(c)\\}$ dan $\\Delta_0$ juga tak terpisahkan.\nIni melengkapi basis induksi untuk (a) dan (b). Sekarang langkah induksi. Untuk (a), bila $\\Delta_{n+1} = \\Delta_n \\cup \\{\\psi_n\\}$ maka $\\Gamma_{n+1}$ dan $\\Delta_{n+1}$ tak terpisahkan menurut konstruksi (bahkan ketika $\\psi_n$ eksistensial, menurut lema saksi baru); bila $\\Delta_{n+1} = \\Delta_n$ (karena $\\Gamma_{n+1}$ dan $\\Delta_n \\cup \\{\\psi_n\\}$ dapat dipisahkan), kita memakai hipotesis induksi untuk (b). Untuk langkah induksi (b), bila $\\Gamma_{n+2} = \\Gamma_{n+1} \\cup \\{\\varphi_{n+1}\\}$ maka $\\Gamma_{n+2}$ dan $\\Delta_{n+1}$ tak terpisahkan menurut konstruksi (bahkan ketika $\\varphi_{n+1}$ eksistensial, menurut lema saksi baru); dan bila $\\Gamma_{n+2} = \\Gamma_{n+1}$ kita memakai kasus induktif (a) yang baru dibuktikan. Ini menutup induksi untuk (a) dan (b)."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Gabungan Tak Terpisahkan dan Konsisten",
+        "body": "Dari sini $\\Gamma^*$ dan $\\Delta^*$ tak terpisahkan; bila tidak, menurut kekompakan, ada $n \\ge 0$ sehingga $\\Gamma_n$ dan $\\Delta_n$ dapat dipisahkan, bertentangan dengan (a). Khususnya, $\\Gamma^*$ dan $\\Delta^*$ konsisten: sebab bila yang pertama atau yang kedua tak konsisten, keduanya dipisahkan berturut-turut oleh $\\exists x\\,(x \\neq x)$ atau $\\forall x\\,(x = x)$."
+      },
+      {
+        "kind": "prop",
+        "title": "Bukti: Kemaksimalan Masing-Masing",
+        "body": "Kini kita tunjukkan bahwa $\\Gamma^*$ konsisten maksimal di $\\mathcal{L}_1'$, dan begitu pula $\\Delta^*$ di $\\mathcal{L}_2'$. Untuk yang pertama, andaikan $\\varphi_n \\notin \\Gamma^*$ dan $\\lnot\\varphi_n \\notin \\Gamma^*$, untuk suatu $n \\ge 0$. Bila $\\varphi_n \\notin \\Gamma^*$ maka $\\Gamma_n \\cup \\{\\varphi_n\\}$ dapat dipisahkan dari $\\Delta_n$, sehingga ada $\\chi \\in \\mathcal{L}_0'$ dengan $\\Gamma^* \\vDash \\varphi_n \\to \\chi$ dan $\\Delta^* \\vDash \\lnot\\chi$. Demikian pula, bila $\\lnot\\varphi_n \\notin \\Gamma^*$, ada $\\chi' \\in \\mathcal{L}_0'$ dengan $\\Gamma^* \\vDash \\lnot\\varphi_n \\to \\chi'$ dan $\\Delta^* \\vDash \\lnot\\chi'$. Menurut logika proposisional, $\\Gamma^* \\vDash \\chi \\lor \\chi'$ dan $\\Delta^* \\vDash \\lnot(\\chi \\lor \\chi')$, sehingga $\\chi \\lor \\chi'$ memisahkan $\\Gamma^*$ dan $\\Delta^*$. Argumen serupa menetapkan bahwa $\\Delta^*$ maksimal.",
+        "formula": "\\Gamma^* \\vDash \\chi \\lor \\chi', \\qquad \\Delta^* \\vDash \\lnot(\\chi \\lor \\chi')"
+      },
+      {
+        "kind": "prop",
+        "title": "Bukti: Irisan Maksimal di Kosakata Bersama",
+        "body": "Terakhir, kita tunjukkan bahwa $\\Gamma^* \\cap \\Delta^*$ konsisten maksimal di $\\mathcal{L}_0'$. Jelas ia konsisten, karena ia irisan himpunan-himpunan yang konsisten. Untuk kemaksimalan, misalkan $\\sigma \\in \\mathcal{L}_0'$. Karena $\\Gamma^*$ maksimal di $\\mathcal{L}_1' \\supseteq \\mathcal{L}_0'$, dan begitu pula $\\Delta^*$ maksimal di $\\mathcal{L}_2' \\supseteq \\mathcal{L}_0'$, berlaku $\\sigma \\in \\Gamma^*$ atau $\\lnot\\sigma \\in \\Gamma^*$, dan $\\sigma \\in \\Delta^*$ atau $\\lnot\\sigma \\in \\Delta^*$. Bila $\\sigma \\in \\Gamma^*$ dan $\\lnot\\sigma \\in \\Delta^*$ maka $\\sigma$ akan memisahkan $\\Gamma^*$ dan $\\Delta^*$; dan bila $\\lnot\\sigma \\in \\Gamma^*$ dan $\\sigma \\in \\Delta^*$ maka $\\Gamma^*$ dan $\\Delta^*$ akan dipisahkan oleh $\\lnot\\sigma$. Jadi $\\sigma \\in \\Gamma^* \\cap \\Delta^*$ atau $\\lnot\\sigma \\in \\Gamma^* \\cap \\Delta^*$, dan $\\Gamma^* \\cap \\Delta^*$ maksimal."
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Dua Model dan Isomorfisme",
+        "body": "Karena $\\Gamma^*$ konsisten maksimal, ia punya model $\\mathfrak{M}_1'$ yang domainnya $\\lvert \\mathfrak{M}_1' \\rvert$ terdiri dari semua dan hanya anggota $c^{\\mathfrak{M}_1'}$ yang menafsirkan konstanta-konstanta, persis seperti di bukti teorema kelengkapan. Demikian pula, $\\Delta^*$ punya model $\\mathfrak{M}_2'$ yang domainnya $\\lvert \\mathfrak{M}_2' \\rvert$ diberikan oleh tafsiran $c^{\\mathfrak{M}_2'}$ konstanta-konstanta.\nMisalkan $\\mathfrak{M}_1$ diperoleh dari $\\mathfrak{M}_1'$ dengan membuang tafsiran konstanta, simbol fungsi, dan predikat di $\\mathcal{L}_1' \\setminus \\mathcal{L}_0'$, dan $\\mathfrak{M}_2$ dengan cara serupa. Maka peta $h \\colon \\mathfrak{M}_1 \\to \\mathfrak{M}_2$ yang didefinisikan oleh $h(c^{\\mathfrak{M}_1'}) = c^{\\mathfrak{M}_2'}$ adalah isomorfisme di $\\mathcal{L}_0'$, karena $\\Gamma^* \\cap \\Delta^*$ konsisten maksimal di $\\mathcal{L}_0'$, seperti telah ditunjukkan. Ini berlaku karena setiap kalimat $\\mathcal{L}_0'$ termuat di $\\Gamma^*$ dan $\\Delta^*$ sekaligus, atau tidak di keduanya: jadi $c^{\\mathfrak{M}_1'} \\in P^{\\mathfrak{M}_1'}$ jika dan hanya jika $P(c) \\in \\Gamma^*$ jika dan hanya jika $P(c) \\in \\Delta^*$ jika dan hanya jika $c^{\\mathfrak{M}_2'} \\in P^{\\mathfrak{M}_2'}$. Syarat-syarat lain yang dipenuhi isomorfisme dapat ditetapkan dengan cara serupa.",
+        "formula": "h(c^{\\mathfrak{M}_1'}) = c^{\\mathfrak{M}_2'}"
+      },
+      {
+        "kind": "defn",
+        "title": "Bukti: Model Gabungan",
+        "body": "Sekarang definisikan model $\\mathfrak{M}$ untuk bahasa $\\mathcal{L}_1 \\cup \\mathcal{L}_2$ sebagai berikut:\n1. Domain $\\lvert \\mathfrak{M} \\rvert$ tak lain adalah $\\lvert \\mathfrak{M}_2 \\rvert$, yaitu himpunan semua anggota $c^{\\mathfrak{M}_2'}$;\n2. Bila predikat $P$ ada di $\\mathcal{L}_2 \\setminus \\mathcal{L}_1$ maka $P^{\\mathfrak{M}} = P^{\\mathfrak{M}_2'}$;\n3. Bila predikat $P$ ada di $\\mathcal{L}_1 \\setminus \\mathcal{L}_2$ maka $P^{\\mathfrak{M}} = h(P^{\\mathfrak{M}_2'})$, yaitu $\\langle c_1^{\\mathfrak{M}_2'}, \\dots, c_n^{\\mathfrak{M}_2'} \\rangle \\in P^{\\mathfrak{M}}$ jika dan hanya jika $\\langle c_1^{\\mathfrak{M}_1'}, \\dots, c_n^{\\mathfrak{M}_1'} \\rangle \\in P^{\\mathfrak{M}_1'}$.\n4. Bila predikat $P$ ada di $\\mathcal{L}_0$ maka $P^{\\mathfrak{M}} = P^{\\mathfrak{M}_2'} = h(P^{\\mathfrak{M}_1'})$.\n5. Simbol fungsi $\\mathcal{L}_1 \\cup \\mathcal{L}_2$, termasuk konstanta, ditangani dengan cara serupa.\n(Di butir 3, tulisan $h(P^{\\mathfrak{M}_2'})$ dibaca sesuai penjelasan sesudahnya, yaitu bayangan $P^{\\mathfrak{M}_1'}$ di bawah $h$.)"
+      },
+      {
+        "kind": "paragraph",
+        "title": "Bukti: Penutup",
+        "body": "Terakhir, ditunjukkan dengan induksi pada formula bahwa $\\mathfrak{M}$ sepakat dengan $\\mathfrak{M}_1'$ pada semua formula $\\mathcal{L}_1'$, dan dengan $\\mathfrak{M}_2'$ pada semua formula $\\mathcal{L}_2'$. Khususnya, $\\mathfrak{M} \\vDash \\Gamma^* \\cup \\Delta^*$, sehingga $\\mathfrak{M} \\vDash \\varphi$ dan $\\mathfrak{M} \\vDash \\lnot\\psi$, dan $\\not\\vDash \\varphi \\to \\psi$. Ini menutup bukti Teorema Interpolasi Craig.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi, \\quad \\mathfrak{M} \\vDash \\lnot\\psi, \\quad \\not\\vDash \\varphi \\to \\psi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Membaca Lambang",
+        "body": "$\\mathcal{L}_1$, $\\mathcal{L}_2$, $\\mathcal{L}_0$ adalah bahasa, yaitu himpunan simbol non-logis. Aksen pada $\\mathcal{L}_i'$ berarti ditambah konstanta baru. $\\Gamma_n$, $\\Delta_n$ adalah himpunan kalimat pada tahap $n$; $\\Gamma^*$, $\\Delta^*$ gabungan seluruh tahap. Kalimat $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$ bila $\\Gamma \\vDash \\chi$ dan $\\Delta \\vDash \\lnot\\chi$. $\\mathfrak{M}_1'$ dan $\\mathfrak{M}_2'$ adalah model $\\Gamma^*$ dan $\\Delta^*$; tanpa aksen, $\\mathfrak{M}_1$ dan $\\mathfrak{M}_2$ adalah reduknya ke $\\mathcal{L}_0'$. $h$ adalah isomorfisme di antara keduanya, dan $\\mathfrak{M}$ model gabungan."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Kontraposisi",
+        "body": "Mencari interpolan secara langsung sulit, karena kita tidak tahu bentuknya. Bukti naskah memilih jalan lain: bila interpolan tidak ada, kita punya bahan yang cukup kaya, yaitu sepasang himpunan yang tak terpisahkan, untuk membangun sebuah model. Model itu membenarkan $\\varphi$ dan menyalahkan $\\psi$, sehingga $\\varphi \\to \\psi$ tidak valid. Jadi bila $\\varphi \\to \\psi$ valid, interpolan harus ada."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Beberapa Celah Kecil di Naskah",
+        "body": "(1) Pencacahan sebaiknya mencakup kalimat $\\mathcal{L}_1'$ dan $\\mathcal{L}_2'$, karena kemaksimalan diklaim di bahasa itu. (2) Lema saksi baru dinyatakan untuk sisi kiri; untuk sisi kanan dipakai simetri: $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$ tepat ketika $\\lnot\\chi$ memisahkan $\\Delta$ dan $\\Gamma$. (3) Ada $n$ yang memisahkan berarti ada $n$ sehingga pemisah yang sama memisahkan $\\Gamma_n$ dan $\\Delta_n$. (4) Di argumen kemaksimalan, $\\lnot\\varphi_n$ muncul dengan indeks lain di pencacahan. (5) Bahwa setiap anggota domain dinamai konstanta baru, sehingga $h$ pada, memerlukan sifat saksi yang tidak dibahas naskah. (6) Di butir 3 model gabungan, $h(P^{\\mathfrak{M}_2'})$ maksudnya bayangan $P^{\\mathfrak{M}_1'}$."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Sifat Saksi dan Nama Bersama",
+        "body": "Bila $\\exists x\\, \\sigma \\in \\Gamma^*$, kalimat itu adalah $\\varphi_n$ untuk suatu $n$. Seandainya ia tidak dimasukkan di langkah $n$, ada pemisah untuk $\\Gamma_n \\cup \\{\\varphi_n\\}$ dan $\\Delta_n$, dan pemisah yang sama memisahkan $\\Gamma^*$ dan $\\Delta^*$, mustahil. Jadi ia dimasukkan bersama saksinya $\\sigma(c)$. Khususnya, untuk konstanta $d$ mana pun, kalimat valid $\\exists x\\,(x = d)$ ada di $\\Gamma^*$ dan saksinya $c = d$ dengan $c$ konstanta baru. Jadi setiap anggota domain dinamai konstanta baru, yang dimiliki bersama, dan $h$ terdefinisi pada seluruh domain.",
+        "formula": "\\exists x\\, \\sigma \\in \\Gamma^* \\;\\Longrightarrow\\; \\sigma(c) \\in \\Gamma^* \\text{ untuk suatu konstanta baru } c"
+      },
+      {
+        "kind": "ex",
+        "title": "Suplemen: Penengah untuk Kain Kak Lia",
+        "body": "Contoh di luar naskah. $\\varphi = \\forall x\\, (K(x) \\to R(x)) \\land K(l)$, $\\psi = R(l) \\lor S(l)$. Kosakata bersama $\\{R, l\\}$. Interpolan $\\chi = R(l)$: $\\varphi \\vDash R(l)$ karena $l$ termasuk $K$ sehingga termasuk $R$; $R(l) \\vDash \\psi$ karena disjungsi benar bila satu bagiannya benar.",
+        "formula": "\\forall x\\, (K(x) \\to R(x)) \\land K(l) \\;\\vDash\\; R(l) \\;\\vDash\\; R(l) \\lor S(l)"
+      },
+      {
+        "kind": "prop",
+        "title": "Proposisi Tambahan: Interpolasi Proposisional",
+        "body": "Di luar naskah. Bila $\\varphi \\vDash \\psi$ di logika proposisional, ada $\\chi$ yang hanya memuat variabel proposisi yang muncul di $\\varphi$ dan $\\psi$ (serta mungkin $\\bot$, $\\top$) dengan $\\varphi \\vDash \\chi \\vDash \\psi$.\nBukti. Induksi pada banyaknya variabel yang muncul di $\\varphi$ tetapi tidak di $\\psi$. Bila tak ada, $\\chi = \\varphi$. Bila $p$ salah satunya, tetapkan $\\varphi' = \\varphi[\\top/p] \\lor \\varphi[\\bot/p]$. Setiap valuasi yang memenuhi $\\varphi$ memenuhi salah satu disjungnya, jadi $\\varphi \\vDash \\varphi'$. Sebaliknya, bila $\\mathfrak{v} \\vDash \\varphi[\\top/p]$, valuasi $\\mathfrak{v}'$ yang sama dengan $\\mathfrak{v}$ kecuali $\\mathfrak{v}'(p)$ benar memenuhi $\\varphi$, jadi memenuhi $\\psi$, dan karena $p$ tak muncul di $\\psi$, $\\mathfrak{v} \\vDash \\psi$; begitu pula untuk $\\bot$. Jadi $\\varphi' \\vDash \\psi$, dan $\\varphi'$ punya satu variabel khas lebih sedikit. Terapkan hipotesis induksi.",
+        "formula": "\\varphi \\vDash \\varphi[\\top/p] \\lor \\varphi[\\bot/p] \\vDash \\psi"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Cari Penengahnya",
+        "body": "Latihan di luar naskah. Carilah interpolan untuk: (a) $P(c) \\land Q(c)$ dan $\\exists x\\, Q(x)$; (b) $\\forall x\\, (A(x) \\to B(x)) \\land \\exists x\\, A(x)$ dan $\\exists x\\, (B(x) \\lor C(x))$; (c) $P(a) \\land \\lnot P(a)$ dan $Q(b)$; (d) $p \\land q$ dan $q \\lor r$.\nJawaban: (a) $\\exists x\\, Q(x)$; (b) $\\exists x\\, B(x)$; (c) $\\exists x\\,(x \\neq x)$; (d) $q$."
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Lindenbaum Sendiri-Sendiri",
+        "body": "Latihan di luar naskah. Misalkan $\\varphi = P(d) \\lor Q(d)$ dan $\\psi = P(d) \\land S(d)$, sehingga $\\mathcal{L}_1 = \\{P, Q, d\\}$, $\\mathcal{L}_2 = \\{P, S, d\\}$, dan $\\mathcal{L}_0 = \\{P, d\\}$. Perluas $\\{\\varphi\\}$ dan $\\{\\lnot\\psi\\}$ masing-masing menjadi himpunan lengkap dan konsisten dengan cara yang membuat kedua perluasan tidak sepakat pada kosakata bersama. Mengapa bukti naskah tidak membiarkan hal ini terjadi?\nJawaban: misalnya perluasan kiri memuat $P(d)$, dan perluasan kanan memuat $\\lnot P(d)$, yang konsisten dengan $\\lnot\\psi$. Keduanya konsisten, tetapi $P(d)$ memisahkan keduanya, sehingga reduk model-modelnya ke $\\mathcal{L}_0'$ tak mungkin isomorfik lewat $h$. Bukti naskah hanya menambahkan kalimat selama pasangan tetap tak terpisahkan, sehingga ketidaksepakatan seperti itu tak pernah muncul."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Dua Bidang di Padang Genting",
+        "body": "Bahasa bengkel $\\mathcal{L}_1 = \\{K, R, l\\}$ dan bahasa pembeli $\\mathcal{L}_2 = \\{R, S, l\\}$, dengan $K$ kain pengantin, $R$ bertepi pucuk rebung, $S$ berbenang perak, dan $l$ kain Kak Lia. Kosakata bersama $\\mathcal{L}_0 = \\{R, l\\}$. Label nomor helai adalah konstanta baru $c_0, c_1, \\dots$ di ketiga bahasa. Karena $\\vDash \\varphi \\to \\psi$ untuk $\\varphi$ dan $\\psi$ di suplemen, teorema menjamin interpolan, dan $R(l)$ adalah salah satunya. Seandainya $\\varphi \\to \\psi$ tidak valid, konstruksi bukti akan menenun $\\Gamma^*$ dari aturan bengkel dan $\\Delta^*$ dari penolakan daftar, lalu menjahit modelnya menjadi kain yang mematuhi aturan dan menolak daftar.",
+        "formula": "\\mathcal{L}_0 = \\{K, R, l\\} \\cap \\{R, S, l\\} = \\{R, l\\}"
+      }
+    ],
+    "rawLatexSnippet": "\\olfileid{mod}{int}{prf}\n\n\\olsection{Craig's Interpolation Theorem}\n\n\\begin{thm}[Craig's Interpolation Theorem]\n\\ollabel{thm:interpol} \nIf $\\Entails !A \\lif !B$, then there is !!a{sentence} $!C$ such that\n$\\Entails !A \\lif !C$ and $\\Entails !C \\lif !B$, and every\n!!{constant}, !!{function}, and !!{predicate} (other than $\\eq$) in\n$!C$ occurs both in $!A$ and~$!B$. The !!{sentence} $!C$ is called an\n\\emph{interpolant} of $!A$ and~$!B$.\n\\end{thm}\n\n\\begin{proof}\nSuppose $\\Lang{L}_1$ is the language of $!A$ and $\\Lang{L}_2$ is the\nlanguage of $!B$. Let $\\Lang{L}_0 = \\Lang{L}_1 \\cap \\Lang{L}_2$. For\neach $i \\in \\{0, 1, 2 \\}$, let $\\Lang{L}'_i$ be obtained from\n$\\Lang{L}_i$ by adding the infinitely many new !!{constant}s $\\Obj c_0,\n\\Obj c_1, \\Obj c_2, \\dots$. \n\nIf $!A$ is unsatisfiable, $\\lexists[x][\\eq/[x][x]]$ is an\ninterpolant. If $\\lnot !B$ is unsatisfiable (and hence $!B$ is valid),\n$\\lexists[x][\\eq[x][x]]$ is an interpolant. So we may assume also that\nboth $!A$ and $\\lnot !B$ are satisfiable.\n\n% ... (bukti berlanjut: barisan pasangan tak terpisahkan, kemaksimalan, isomorfisme, dan model gabungan)",
+    "sourceExcerpts": [
+      {
+        "heading": "The Theorem",
+        "text": "If a conditional between two sentences is valid, there is a sentence in between, implied by the first and implying the second, whose non-logical vocabulary (identity aside) occurs in both.",
+        "formula": "\\vDash \\varphi \\to \\chi, \\quad \\vDash \\chi \\to \\psi"
+      },
+      {
+        "heading": "The Strategy",
+        "text": "After disposing of the cases where the antecedent is unsatisfiable or the consequent valid, the proof assumes there is no interpolant, so the two sentences are inseparable in the common language, and extends them step by step to a maximally inseparable pair, adding witnesses with fresh constants."
+      },
+      {
+        "heading": "Agreement on the Common Language",
+        "text": "Each side of the final pair is maximally consistent in its own language, and their intersection is maximally consistent in the common language, so the reducts of their canonical models are isomorphic.",
+        "formula": "h(c^{\\mathfrak{M}_1'}) = c^{\\mathfrak{M}_2'}"
+      },
+      {
+        "heading": "The Combined Model",
+        "text": "A model for the union of the languages is built on the domain of the second model, carrying over the symbols of the first language along the isomorphism; it makes the antecedent true and the consequent false, contradicting validity.",
+        "formula": "\\mathfrak{M} \\vDash \\varphi \\land \\lnot\\psi"
+      }
+    ]
+  }
+}

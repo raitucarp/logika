@@ -1,0 +1,1532 @@
+{
+  "sectionId": "mod-int-sep",
+  "slug": "pemisahan-kalimat",
+  "partSlug": "teori-model",
+  "chapterSlug": "teorema-interpolasi",
+  "title": "Satu Kalimat di Antara Dua Tepi Selat",
+  "originalTitle": "Separation of Sentences",
+  "texPath": "content/model-theory/interpolation/separation.tex",
+  "githubUrl": "https://github.com/OpenLogicProject/OpenLogic/blob/master/content/model-theory/interpolation/separation.tex",
+  "concepts": [
+    {
+      "id": "sep-groundwork",
+      "kind": "Penjelasan",
+      "label": "Pekerjaan Dasar Sebelum Bukti",
+      "formula": "\\vDash \\varphi \\to \\psi \\;\\Longrightarrow\\; \\text{ada } \\chi \\text{ dengan } \\vDash \\varphi \\to \\chi, \\;\\; \\vDash \\chi \\to \\psi",
+      "summary": "Teorema Interpolasi Craig berkata: bila $\\vDash \\varphi \\to \\psi$, ada kalimat $\\chi$ yang diakibatkan $\\varphi$ dan mengakibatkan $\\psi$, dan setiap konstanta, simbol fungsi, dan simbol predikat di $\\chi$ (selain $=$) muncul di $\\varphi$ dan juga di $\\psi$. Sebelum teorema itu dibuktikan di topik berikutnya, naskah meletakkan pekerjaan dasar: gagasan memisahkan dan dua lema tentangnya.",
+      "connectionNote": "Luh Ayu dan Zul ingin menulis buku saku bersama untuk penjaga burung di dua tepi Selat Lombok. Sebelum menulis isinya, mereka harus sepakat dulu tentang aturan main kata-katanya."
+    },
+    {
+      "id": "sep-contraposition",
+      "kind": "Penjelasan",
+      "label": "Membalik Langkah Kedua",
+      "formula": "\\chi \\vDash \\psi \\iff \\lnot \\psi \\vDash \\lnot \\chi",
+      "summary": "Interpolan untuk $\\varphi$ dan $\\psi$ adalah kalimat $\\chi$ dengan $\\varphi \\vDash \\chi$ dan $\\chi \\vDash \\psi$. Dengan kontraposisi, $\\chi \\vDash \\psi$ benar jika dan hanya jika $\\lnot \\psi \\vDash \\lnot \\chi$: setiap struktur yang membuat $\\chi$ benar membuat $\\psi$ benar, tepat bila setiap struktur yang membuat $\\psi$ salah membuat $\\chi$ salah.",
+      "connectionNote": "Zul membalik pertanyaannya: bukan lagi apa yang pasti terjadi bila kalimat itu benar, tetapi apa yang pasti terjadi bila Buku Timur yang berlaku."
+    },
+    {
+      "id": "sep-interp-as-sep",
+      "kind": "Penjelasan",
+      "label": "Mencari Interpolan Berarti Mencari Pemisah",
+      "formula": "\\varphi \\vDash \\chi \\;\\text{ dan }\\; \\lnot \\psi \\vDash \\lnot \\chi",
+      "summary": "Kalimat $\\chi$ yang memenuhi $\\varphi \\vDash \\chi$ dan $\\lnot \\psi \\vDash \\lnot \\chi$ dikatakan memisahkan $\\varphi$ dan $\\lnot \\psi$. Jadi mencari interpolan untuk $\\varphi$ dan $\\psi$ sama dengan mencari kalimat yang memisahkan $\\varphi$ dan $\\lnot \\psi$. Syarat kosakata tetap dibawa: pemisahnya hanya boleh memakai simbol yang muncul di kedua kalimat.",
+      "connectionNote": "Kalimat penanda di buku saku harus benar di setiap keadaan yang cocok dengan Buku Barat, dan salah di setiap keadaan yang cocok dengan Buku Timur."
+    },
+    {
+      "id": "sep-generalize",
+      "kind": "Penjelasan",
+      "label": "Dari Dua Kalimat ke Dua Himpunan",
+      "summary": "Seperti sering terjadi, naskah memilih bekerja dengan perumuman: bukan kalimat yang memisahkan dua kalimat, melainkan kalimat yang memisahkan dua himpunan kalimat. Bukti Teorema Interpolasi nanti akan menggemukkan $\\{\\varphi\\}$ dan $\\{\\lnot \\psi\\}$ langkah demi langkah menjadi himpunan yang sangat besar, jadi gagasan ini harus berlaku untuk himpunan sejak awal.",
+      "connectionNote": "Buku Barat dan Buku Timur bukan satu kalimat masing-masing, melainkan berhalaman-halaman catatan, dan halamannya terus bertambah setiap musim."
+    },
+    {
+      "id": "sep-defn",
+      "kind": "Definisi",
+      "label": "Memisahkan dan Tak Terpisahkan",
+      "formula": "\\chi \\text{ memisahkan } \\Gamma \\text{ dan } \\Delta \\iff \\Gamma \\vDash \\chi \\;\\text{ dan }\\; \\Delta \\vDash \\lnot \\chi",
+      "summary": "Sebuah kalimat $\\chi$ memisahkan himpunan kalimat $\\Gamma$ dan $\\Delta$ jika dan hanya jika $\\Gamma \\vDash \\chi$ dan $\\Delta \\vDash \\lnot \\chi$. Jika tidak ada kalimat semacam itu, $\\Gamma$ dan $\\Delta$ disebut tak terpisahkan. Dalam pemakaiannya, kalimat pemisah dicari di suatu bahasa tertentu, dan kita berkata $\\Gamma$ dan $\\Delta$ tak terpisahkan di bahasa itu.",
+      "connectionNote": "Kalimat pemisah adalah satu kalimat dari kata-kata bersama yang dipastikan benar oleh Buku Barat dan dipastikan salah oleh Buku Timur."
+    },
+    {
+      "id": "sep-picture",
+      "kind": "Penjelasan",
+      "label": "Gambar Kelas Model",
+      "formula": "\\operatorname{Mod}(\\Gamma) \\subseteq \\operatorname{Mod}(\\chi), \\qquad \\operatorname{Mod}(\\Delta) \\subseteq \\operatorname{Mod}(\\lnot \\chi)",
+      "summary": "Naskah menggambar sebuah persegi panjang, yaitu semua struktur, yang dibelah garis lengkung menjadi daerah tempat $\\chi$ benar dan daerah tempat $\\lnot \\chi$ benar. Lingkaran model $\\Gamma$ terletak seluruhnya di daerah $\\chi$, dan lingkaran model $\\Delta$ seluruhnya di daerah $\\lnot \\chi$. Lambang $\\operatorname{Mod}(\\Gamma)$ untuk kelas semua model $\\Gamma$ adalah singkatan topik ini, bukan lambang naskah.",
+      "connectionNote": "Di terpal jemur rumput laut, Luh Ayu menggambarnya dengan tali ris: petak besar, satu tali melengkung, dan dua lingkaran tali di kedua sisinya."
+    },
+    {
+      "id": "sep-ex-basic",
+      "kind": "Contoh",
+      "label": "Pemisah dari Satu Kata Bersama",
+      "formula": "\\Gamma_1 \\vDash \\exists x\\, M(x), \\qquad \\Delta_1 \\vDash \\lnot \\exists x\\, M(x)",
+      "summary": "Contoh di luar naskah. $\\Gamma_1 = \\{\\exists x\\, T(x),\\; \\forall x\\,(T(x) \\to M(x))\\}$ dan $\\Delta_1 = \\{\\forall x\\,(K(x) \\lor G(x)),\\; \\forall x\\,(K(x) \\to \\lnot M(x)),\\; \\forall x\\,(G(x) \\to \\lnot M(x))\\}$. Hanya $M$ yang muncul di keduanya. Kalimat $\\exists x\\, M(x)$ memisahkan keduanya, dan ia hanya memakai simbol bersama itu.",
+      "connectionNote": "Ada takur, dan setiap takur memahat lubang sarangnya sendiri; setiap burung di Buku Timur kakatua atau gosong, dan tak satu pun memahat. Kalimat bersamanya: ada burung yang memahat lubang sarangnya sendiri."
+    },
+    {
+      "id": "sep-ex-insep",
+      "kind": "Contoh",
+      "label": "Bila Ada Dunia Bersama, Tak Ada Pemisah",
+      "formula": "\\mathfrak{M} \\vDash \\Gamma \\cup \\Delta \\;\\Longrightarrow\\; \\text{tak ada } \\chi \\text{ dengan } \\Gamma \\vDash \\chi, \\; \\Delta \\vDash \\lnot \\chi",
+      "summary": "Contoh di luar naskah. Bila $\\Gamma \\cup \\Delta$ terpenuhkan, misalnya oleh $\\mathfrak{M}$, maka $\\Gamma$ dan $\\Delta$ tak terpisahkan di bahasa apa pun: kalimat pemisah harus benar dan sekaligus salah di $\\mathfrak{M}$. Misalnya $\\{\\exists x\\,(T(x) \\land M(x))\\}$ dan $\\{\\exists x\\,(K(x) \\land \\lnot M(x))\\}$ terpenuhi bersama oleh dunia kecil yang berisi satu takur pemahat dan satu kakatua yang tidak memahat.",
+      "connectionNote": "Dadong Ketut berkata: kalau ada satu kain yang cocok dengan kedua pesanan, tak ada garis yang bisa memisahkan kedua pesanan itu."
+    },
+    {
+      "id": "sep-free-vocab",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Kosakata Bebas Membuat Soalnya Murah",
+      "formula": "\\Gamma \\cup \\Delta \\text{ tak terpenuhkan} \\;\\Longrightarrow\\; \\gamma = \\textstyle\\bigwedge \\Gamma_0 \\text{ memisahkan } \\Gamma \\text{ dan } \\Delta",
+      "summary": "Pengayaan di luar naskah. Bila pemisah boleh memakai kosakata apa saja, soalnya hampir sepele: $\\Gamma$ dan $\\Delta$ terpisahkan tepat bila $\\Gamma \\cup \\Delta$ tak terpenuhkan. Dengan kekompakan ada himpunan berhingga $\\Gamma_0 \\subseteq \\Gamma$ dan $\\Delta_0 \\subseteq \\Delta$ yang gabungannya tak terpenuhkan, dan konjungsi $\\gamma$ dari $\\Gamma_0$ memisahkan. Tetapi $\\gamma$ memakai kosakata $\\Gamma$. Seluruh kesulitan, dan seluruh isi Teorema Interpolasi, terletak pada tuntutan kosakata bersama.",
+      "connectionNote": "Menyalin satu kalimat dari Buku Barat memang memisahkan, tetapi penjaga di tepi timur tak mengenal kata-katanya. Buku saku harus memakai kata yang dikenal kedua tepi."
+    },
+    {
+      "id": "sep-languages",
+      "kind": "Penjelasan",
+      "label": "Bahasa Bersama dan Nama-Nama Baru",
+      "formula": "\\mathcal{L}_0 = \\text{simbol di } \\Gamma \\text{ dan juga di } \\Delta, \\qquad \\mathcal{L}_0' = \\mathcal{L}_0 \\cup \\{c_0, c_1, c_2, \\dots\\}",
+      "summary": "$\\mathcal{L}_0$ adalah bahasa yang memuat setiap konstanta, simbol fungsi, dan simbol predikat (selain $=$) yang muncul di $\\Gamma$ dan juga di $\\Delta$. $\\mathcal{L}_0'$ diperoleh dari $\\mathcal{L}_0$ dengan menambahkan tak hingga banyak konstanta baru $c_n$, $n \\ge 0$, yang tidak muncul di $\\Gamma$ maupun $\\Delta$. Tanda $=$ tidak dihitung, jadi selalu boleh dipakai.",
+      "connectionNote": "Kata bersama adalah kata yang dipakai kedua buku. Nama-nama baru adalah nama pada cincin kaki yang belum dipasang, yang belum pernah ditulis di buku mana pun."
+    },
+    {
+      "id": "sep-lem1",
+      "kind": "Proposisi",
+      "label": "Lema 1: Nama Baru Tak Menciptakan Pemisah",
+      "formula": "\\Gamma, \\Delta \\text{ tak terpisahkan di } \\mathcal{L}_0 \\;\\Longrightarrow\\; \\Gamma, \\Delta \\text{ tak terpisahkan di } \\mathcal{L}_0'",
+      "summary": "Jika $\\Gamma$ dan $\\Delta$ tak terpisahkan di $\\mathcal{L}_0$, maka keduanya juga tak terpisahkan di $\\mathcal{L}_0'$. Menambah persediaan nama baru tak pernah membuat dua himpunan yang tadinya tak terpisahkan menjadi terpisahkan.",
+      "connectionNote": "Kalimat tentang Cempaka, burung bercincin baru yang tak tercatat di buku mana pun, tak memberi daya pemisah yang tak sudah dimiliki kalimat tentang setiap burung."
+    },
+    {
+      "id": "sep-lem1-compact",
+      "kind": "Penjelasan",
+      "label": "Bukti Lema 1: Cukup Sedikit Halaman",
+      "formula": "\\Gamma_0 \\vDash \\chi[c/x], \\;\\; \\Delta_0 \\vDash \\lnot \\chi[c/x], \\qquad \\gamma = \\textstyle\\bigwedge \\Gamma_0, \\;\\; \\delta = \\textstyle\\bigwedge \\Delta_0",
+      "summary": "Andaikan $\\Gamma$ dan $\\Delta$ terpisahkan di $\\mathcal{L}_0'$ oleh $\\chi[c/x]$, dengan $\\chi$ di $\\mathcal{L}_0$ dan $c$ konstanta baru. Dengan kekompakan ada himpunan berhingga $\\Gamma_0 \\subseteq \\Gamma$ dan $\\Delta_0 \\subseteq \\Delta$ dengan $\\Gamma_0 \\vDash \\chi[c/x]$ dan $\\Delta_0 \\vDash \\lnot \\chi[c/x]$. Konjungsi semua kalimat $\\Gamma_0$ disebut $\\gamma$, konjungsi semua kalimat $\\Delta_0$ disebut $\\delta$.",
+      "connectionNote": "Luh Ayu menandai beberapa halaman saja dari kedua buku: halaman-halaman itu sudah cukup untuk memastikan apa yang dikatakan tentang Cempaka."
+    },
+    {
+      "id": "sep-lem1-general",
+      "kind": "Penjelasan",
+      "label": "Bukti Lema 1: Dari Satu Nama ke Setiap Benda",
+      "formula": "\\gamma \\vDash \\forall x\\, \\chi, \\qquad \\delta \\vDash \\lnot \\forall x\\, \\chi \\qquad \\Longrightarrow \\qquad \\Gamma \\vDash \\forall x\\, \\chi, \\;\\; \\Delta \\vDash \\lnot \\forall x\\, \\chi",
+      "summary": "Karena $c$ tak muncul di $\\gamma$, generalisasi memberi $\\gamma \\vDash \\forall x\\, \\chi$. Dari $\\delta \\vDash \\lnot \\chi[c/x]$ kontraposisi memberi $\\chi[c/x] \\vDash \\lnot \\delta$, jadi juga $\\forall x\\, \\chi \\vDash \\lnot \\delta$, dan kontraposisi lagi memberi $\\delta \\vDash \\lnot \\forall x\\, \\chi$. Dengan monotonisitas, $\\Gamma \\vDash \\forall x\\, \\chi$ dan $\\Delta \\vDash \\lnot \\forall x\\, \\chi$. Kalimat $\\forall x\\, \\chi$ ada di $\\mathcal{L}_0$, jadi $\\Gamma$ dan $\\Delta$ terpisahkan di $\\mathcal{L}_0$, bertentangan dengan andaian.",
+      "connectionNote": "Karena kedua buku tak pernah menyebut Cempaka, apa pun yang mereka pastikan tentang Cempaka, mereka pastikan tentang setiap burung."
+    },
+    {
+      "id": "sep-lem1-ex",
+      "kind": "Contoh",
+      "label": "Contoh Lema 1: Cempaka dan Setiap Burung",
+      "formula": "P(c_0) \\text{ memisahkan di } \\mathcal{L}_0' \\quad \\leadsto \\quad \\forall x\\, P(x) \\text{ memisahkan di } \\mathcal{L}_0",
+      "summary": "Contoh di luar naskah. $\\Gamma_3 = \\{\\forall x\\, T(x),\\; \\forall x\\,(T(x) \\to P(x))\\}$ dan $\\Delta_3 = \\{\\forall x\\, K(x),\\; \\forall x\\,(K(x) \\to \\lnot P(x))\\}$, dengan $P$ satu-satunya simbol bersama. $P(c_0)$ memisahkan keduanya di $\\mathcal{L}_0'$. Resep bukti Lema 1 menghasilkan $\\forall x\\, P(x)$, yang memisahkan keduanya di $\\mathcal{L}_0$; di sini dipakai bahwa domain tak pernah kosong, sehingga $\\forall x\\, \\lnot P(x) \\vDash \\lnot \\forall x\\, P(x)$.",
+      "connectionNote": "Zul mengusulkan Cempaka berkicau sebelum fajar. Luh Ayu mencoret nama Cempaka dan menulis: setiap burung berkicau sebelum fajar."
+    },
+    {
+      "id": "sep-lem2",
+      "kind": "Proposisi",
+      "label": "Lema 2: Menamai Saksi Tak Merusak Ketakterpisahan",
+      "formula": "\\Gamma \\cup \\{\\exists x\\, \\sigma\\}, \\Delta \\text{ tak terpisahkan} \\;\\Longrightarrow\\; \\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\}, \\Delta \\text{ tak terpisahkan}",
+      "summary": "Misalkan $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$ tak terpisahkan, dan $c$ konstanta baru yang tidak muncul di $\\Gamma$, $\\Delta$, atau $\\sigma$. Maka $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\}$ dan $\\Delta$ juga tak terpisahkan. Memberi nama baru kepada sesuatu yang dijamin ada tidak menciptakan pemisah.",
+      "connectionNote": "Buku Barat mencatat ada jalak yang bersarang di Tebing Atuh. Memasang cincin Kembang pada jalak itu dan menulis Kembang bersarang di Tebing Atuh tidak membuat kedua buku bisa dipisahkan."
+    },
+    {
+      "id": "sep-lem2-case1",
+      "kind": "Penjelasan",
+      "label": "Bukti Lema 2, Kasus 1: Nama Baru Tak Disebut",
+      "formula": "\\Gamma \\cup \\{\\exists x\\, \\sigma, \\lnot \\chi\\} \\text{ terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x], \\lnot \\chi\\} \\text{ terpenuhkan}",
+      "summary": "Andaikan $\\chi$ memisahkan himpunan yang diperbesar dan $\\Delta$, padahal $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$ tak terpisahkan. Bila $c$ tak muncul di $\\chi$: $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\lnot \\chi\\}$ terpenuhkan, sebab kalau tidak, $\\chi$ sudah memisahkan $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$. Himpunan itu tetap terpenuhkan bila $\\sigma[c/x]$ ditambahkan: tafsirkan $c$ sebagai saksi $\\exists x\\, \\sigma$. Jadi $\\chi$ ternyata tidak memisahkan.",
+      "connectionNote": "Kalau kalimat usulan tak menyebut Kembang, memasang cincin Kembang pada jalak yang memang ada tak mengubah benar-salahnya kalimat itu."
+    },
+    {
+      "id": "sep-lem2-case2",
+      "kind": "Penjelasan",
+      "label": "Bukti Lema 2, Kasus 2: Nama Baru Disebut",
+      "formula": "\\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\forall x\\,(\\sigma \\to \\chi), \\;\\; \\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\exists x\\, \\chi; \\qquad \\Delta \\vDash \\lnot \\exists x\\, \\chi",
+      "summary": "Bila $c$ muncul di pemisahnya, tulis pemisah itu $\\chi[c/x]$. Dari $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\} \\vDash \\chi[c/x]$, Teorema Deduksi dan generalisasi memberi $\\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\forall x\\,(\\sigma \\to \\chi)$, dan akhirnya $\\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\exists x\\, \\chi$. Di sisi lain $\\Delta \\vDash \\lnot \\chi[c/x]$, jadi dengan generalisasi $\\Delta \\vDash \\lnot \\exists x\\, \\chi$. Maka $\\exists x\\, \\chi$ memisahkan $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$, sebuah kontradiksi.",
+      "connectionNote": "Kalau kalimat usulan menyebut Kembang, ganti Kembang dengan ada jalak di Tebing Atuh yang begitu, dan kalimat baru itu sudah memisahkan buku yang lama."
+    },
+    {
+      "id": "sep-henkin",
+      "kind": "Penjelasan",
+      "label": "Tautan: Saksi Henkin yang Kembali",
+      "formula": "\\exists x\\, \\sigma \\;\\leadsto\\; \\sigma[c/x], \\quad c \\text{ baru}",
+      "summary": "Langkah menambah $\\sigma[c/x]$ di samping $\\exists x\\, \\sigma$ adalah langkah yang sama dengan pemberian saksi pada perluasan Henkin di bukti kelengkapan, topik Nomor untuk Siapa pun Dia. Di sana yang dijaga adalah konsistensi; di sini yang dijaga adalah ketakterpisahan. Lema 2 menjamin langkah itu aman.",
+      "connectionNote": "Cincin Kembang adalah nomor untuk siapa pun dia: jalak itu dijamin ada, dan kini ia punya nama."
+    },
+    {
+      "id": "sep-role",
+      "kind": "Penjelasan",
+      "label": "Peran Kedua Lema dalam Bukti Craig",
+      "formula": "(\\{\\varphi\\}, \\{\\lnot \\psi\\}) \\;\\leadsto\\; (\\Gamma_n, \\Delta_n) \\;\\leadsto\\; (\\Gamma^*, \\Delta^*)",
+      "summary": "Bukti Teorema Interpolasi di topik berikutnya berjalan lewat kontraposisi: bila tak ada interpolan, maka $\\{\\varphi\\}$ dan $\\{\\lnot \\psi\\}$ tak terpisahkan di $\\mathcal{L}_0$. Lema 1 memindahkan ketakterpisahan itu ke $\\mathcal{L}_0'$, tempat tersedia nama-nama baru. Lalu kedua himpunan diperbesar langkah demi langkah, dan setiap kali kalimat berbentuk $\\exists x\\, \\sigma$ masuk, saksinya ikut masuk; Lema 2 menjamin ketakterpisahan tetap terjaga.",
+      "connectionNote": "Buku saku yang sedang ditulis Luh Ayu dan Zul akan tumbuh halaman demi halaman, dan setiap kali tertulis ada seekor burung yang begini, burung itu langsung diberi cincin bernama."
+    },
+    {
+      "id": "sep-trivial",
+      "kind": "Penjelasan",
+      "label": "Pengayaan: Pemisah yang Tak Memakai Kosakata",
+      "formula": "\\Gamma \\text{ tak terpenuhkan} \\;\\Longrightarrow\\; \\exists x\\,(x \\neq x) \\text{ memisahkan } \\Gamma \\text{ dan } \\Delta",
+      "summary": "Pengayaan di luar naskah. Bila $\\Gamma$ tak terpenuhkan, $\\Gamma$ mengakibatkan kalimat apa pun, termasuk $\\exists x\\,(x \\neq x)$, sedangkan $\\lnot \\exists x\\,(x \\neq x)$ valid sehingga diakibatkan $\\Delta$. Kalimat ini hanya memakai $=$, yang tak dihitung sebagai kosakata, jadi ia pemisah di bahasa mana pun. Kalimat yang sama muncul sebagai interpolan untuk kasus sepele di topik berikutnya.",
+      "connectionNote": "Buku catatan yang bertentangan dengan dirinya sendiri bisa dipisahkan dari buku mana pun, bahkan dengan kalimat yang tak memakai satu kata burung pun."
+    },
+    {
+      "id": "sep-latihan",
+      "kind": "Latihan",
+      "label": "Latihan: Menguji Pemahaman Pemisahan",
+      "formula": "\\chi \\text{ memisahkan } \\Gamma, \\Delta \\;\\Longrightarrow\\; \\lnot \\chi \\text{ memisahkan } \\Delta, \\Gamma",
+      "summary": "Latihan di luar naskah. Tunjukkan bahwa bila $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$, maka $\\lnot \\chi$ memisahkan $\\Delta$ dan $\\Gamma$. Tunjukkan bahwa ketakterpisahan di $\\mathcal{L}_0'$ mengakibatkan ketakterpisahan di $\\mathcal{L}_0$, arah kebalikan Lema 1 yang mudah. Dan tunjukkan bahwa $\\chi$ interpolan untuk $\\varphi$ dan $\\psi$ tepat bila $\\chi$ memisahkan $\\{\\varphi\\}$ dan $\\{\\lnot \\psi\\}$ dan hanya memakai simbol bersama keduanya.",
+      "connectionNote": "Kalimat yang memisahkan Buku Barat dari Buku Timur, bila dinegasikan, memisahkan Buku Timur dari Buku Barat."
+    },
+    {
+      "id": "sep-next",
+      "kind": "Penjelasan",
+      "label": "Langkah Berikutnya: Teorema Interpolasi Craig",
+      "formula": "\\text{tak ada interpolan} \\;\\Longrightarrow\\; \\text{ada model } \\mathfrak{M} \\vDash \\varphi \\land \\lnot \\psi",
+      "summary": "Dengan dua lema ini, topik berikutnya membuktikan Teorema Interpolasi Craig: bila $\\varphi$ dan $\\lnot \\psi$ tak terpisahkan di kosakata bersama, keduanya diperbesar menjadi pasangan tak terpisahkan yang maksimal, lalu dari pasangan itu dibangun satu struktur tempat $\\varphi$ benar dan $\\psi$ salah. Jadi $\\varphi \\to \\psi$ tidak valid.",
+      "connectionNote": "Malam itu Luh Ayu bertanya pada dirinya sendiri: kalau tak ada kalimat bersama yang memisahkan kedua buku, mungkinkah selalu ada satu dunia tempat keduanya benar bersama?"
+    }
+  ],
+  "landing": {
+    "eyebrow": "Teori Model · Bab 27 · Topik 02",
+    "headline": "Satu Kalimat, Hanya dari Kata Bersama",
+    "subheadline": "Di tebing timur Nusa Penida, menghadap Selat Lombok dan garis yang dulu ditarik Wallace, dua pengamat burung memegang dua buku catatan: satu dari tepi barat, satu dari tepi timur. Mereka mencari satu kalimat yang dipastikan benar oleh buku pertama dan dipastikan salah oleh buku kedua, dan kalimat itu hanya boleh memakai kata yang dikenal kedua buku. Di topik ini kamu belajar menguji apakah sebuah kalimat memisahkan dua himpunan kalimat, melihat mengapa mencari interpolan sama dengan mencari pemisah, dan membuktikan dua lema yang menjadi pijakan bukti Teorema Interpolasi Craig: nama-nama baru tak pernah menciptakan pemisah, dan menamai saksi dari kalimat “ada” tak pernah merusak ketakterpisahan.",
+    "heroImage": "/images/pemisahan-kalimat/hero.webp",
+    "takeaways": [
+      {
+        "title": "Interpolan adalah pemisah",
+        "detail": "$\\chi$ interpolan untuk $\\varphi$ dan $\\psi$ bila $\\varphi \\vDash \\chi$ dan $\\chi \\vDash \\psi$. Dengan kontraposisi, $\\chi \\vDash \\psi$ setara dengan $\\lnot \\psi \\vDash \\lnot \\chi$, jadi $\\chi$ memisahkan $\\varphi$ dan $\\lnot \\psi$."
+      },
+      {
+        "title": "Definisi memisahkan",
+        "detail": "$\\chi$ memisahkan himpunan $\\Gamma$ dan $\\Delta$ bila $\\Gamma \\vDash \\chi$ dan $\\Delta \\vDash \\lnot \\chi$. Bila tak ada kalimat semacam itu, $\\Gamma$ dan $\\Delta$ tak terpisahkan."
+      },
+      {
+        "title": "Kosakata bersama adalah intinya",
+        "detail": "Pemisah dicari di bahasa $\\mathcal{L}_0$ yang hanya memuat simbol yang muncul di $\\Gamma$ dan juga di $\\Delta$. Tanpa batasan ini, setiap pasangan yang gabungannya tak terpenuhkan langsung terpisahkan."
+      },
+      {
+        "title": "Nama baru tak menolong",
+        "detail": "Lema 1: bila $\\Gamma$ dan $\\Delta$ tak terpisahkan di $\\mathcal{L}_0$, keduanya tetap tak terpisahkan di $\\mathcal{L}_0'$, yaitu $\\mathcal{L}_0$ ditambah konstanta baru $c_0, c_1, \\dots$. Pemisah $\\chi[c/x]$ selalu bisa diganti $\\forall x\\, \\chi$."
+      },
+      {
+        "title": "Menamai saksi itu aman",
+        "detail": "Lema 2: bila $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$ tak terpisahkan dan $c$ baru, maka $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\}$ dan $\\Delta$ juga tak terpisahkan."
+      },
+      {
+        "title": "Pijakan bukti Craig",
+        "detail": "Kedua lema dipakai di topik berikutnya untuk memperbesar $\\{\\varphi\\}$ dan $\\{\\lnot \\psi\\}$ menjadi pasangan tak terpisahkan yang maksimal, lengkap dengan saksi-saksinya."
+      }
+    ],
+    "openingAnecdote": {
+      "title": "Satu Pertanyaan untuk Dua Rombongan",
+      "body": "Bayangkan dua rombongan karyawisata dari dua sekolah yang berbeda bertemu di satu pelabuhan. Mereka berbaur di dermaga, dan seorang petugas harus memisahkan mereka lagi sebelum kapal berangkat. Masalahnya, petugas itu tak boleh bertanya nama sekolah, karena seragam keduanya mirip dan anak-anak suka bercanda. Ia hanya boleh mengajukan satu pertanyaan ya atau tidak, dan pertanyaan itu hanya boleh memakai kata-kata yang dimengerti kedua rombongan.\nSeandainya ia boleh memakai kata apa saja, soalnya mudah: tanyakan saja sesuatu yang hanya diketahui rombongan pertama. Tetapi bila setiap kata harus dikenal kedua rombongan, ia harus berpikir lebih keras. Ia mencari satu pertanyaan yang dijawab “ya” oleh setiap anak rombongan pertama dan dijawab “tidak” oleh setiap anak rombongan kedua, tanpa memakai satu kata pun yang asing bagi salah satunya.\nKadang pertanyaan semacam itu ada. Kadang tidak, misalnya bila ada seorang anak yang cocok dengan ciri kedua rombongan sekaligus. Logika memberi nama untuk pertanyaan semacam itu: kalimat pemisah. Dan bila pertanyaan itu tak ada, kedua rombongan disebut tak terpisahkan."
+    },
+    "quickDemo": {
+      "swapLabel": "Baca sebagai: interpolan untuk φ dan ψ ↔ pemisah untuk φ dan ¬ψ",
+      "initialTex": "\\varphi \\vDash \\chi \\quad \\text{dan} \\quad \\chi \\vDash \\psi \\qquad (\\chi \\text{ interpolan untuk } \\varphi \\text{ dan } \\psi)",
+      "swappedTex": "\\varphi \\vDash \\chi \\quad \\text{dan} \\quad \\lnot \\psi \\vDash \\lnot \\chi \\qquad (\\chi \\text{ memisahkan } \\varphi \\text{ dan } \\lnot \\psi)"
+    },
+    "sections": [
+      {
+        "id": "sec-intro",
+        "badge": "Pengantar · Tebing Timur Nusa Penida",
+        "title": "Dua Buku Catatan di Tepi Selat",
+        "analogy": "Dari tebing timur Nusa Penida, pada pagi yang cerah, puncak Rinjani di Lombok terlihat mengapung di atas Selat Lombok. Selat itu dalam dan arusnya deras. Pada tahun 1856 Alfred Russel Wallace menyeberanginya dari Bali ke Lombok dan mencatat sesuatu yang aneh: di Bali ia melihat burung takur dan pelatuk, sedangkan di Lombok, di seberang selat yang sempit itu, ia bertemu kakatua, burung pengisap madu, dan burung gosong yang tak dilihatnya di Bali. Garis yang kemudian dinamai menurut Wallace melintas di selat ini. Luh Ayu, petugas pencatat di suaka burung Nusa Penida, tumbuh di keluarga petani rumput laut di Suana. Ia memegang Buku Barat, catatan lapangan tepi barat. Zul, pengamat burung dari Lombok Timur, datang dengan kapal cepat membawa Buku Timur. Mereka sedang menyusun buku saku bersama untuk para penjaga burung di kedua tepi.",
+        "explanation": "Bab ini, Teorema Interpolasi, membahas satu hasil terkenal dari Teori Model. Topik sebelumnya sudah memperkenalkannya: bila $\\vDash \\varphi \\to \\psi$, ada kalimat $\\chi$ dengan $\\vDash \\varphi \\to \\chi$ dan $\\vDash \\chi \\to \\psi$, dan setiap konstanta, simbol fungsi, dan simbol predikat (selain $=$) di $\\chi$ muncul di $\\varphi$ dan juga di $\\psi$. Kalimat $\\chi$ itu disebut interpolan.\nSebelum teorema itu dibuktikan, naskah meletakkan sedikit pekerjaan dasar. Topik ini adalah pekerjaan dasar itu. Ia memperkenalkan satu gagasan, yaitu kalimat yang memisahkan dua himpunan kalimat, lalu membuktikan dua lema tentang gagasan itu.\nSesudah topik ini kamu bisa: memeriksa apakah sebuah kalimat memisahkan dua himpunan kalimat; menerjemahkan soal mencari interpolan menjadi soal mencari pemisah; menjelaskan mengapa kosakata bersama adalah inti persoalannya; mengubah pemisah yang memakai nama baru menjadi pemisah tanpa nama baru; dan menjelaskan mengapa menamai saksi dari kalimat berbentuk $\\exists x\\, \\sigma$ tidak merusak ketakterpisahan.",
+        "formula": "\\vDash \\varphi \\to \\psi \\;\\Longrightarrow\\; \\text{ada } \\chi: \\;\\; \\vDash \\varphi \\to \\chi, \\;\\; \\vDash \\chi \\to \\psi, \\;\\; \\text{simbol } \\chi \\subseteq \\text{simbol } \\varphi \\cap \\text{simbol } \\psi",
+        "formulaCaption": "Teorema Interpolasi Craig, yang buktinya disiapkan oleh topik ini.",
+        "image": "/images/pemisahan-kalimat/hero.webp",
+        "imageCaption": "Pagi di tebing timur Nusa Penida: menara pandang bambu di bibir tebing, petak-petak rumput laut di bawah, dan puncak Rinjani mengapung di seberang Selat Lombok."
+      },
+      {
+        "id": "sec-contra",
+        "badge": "Penjelasan · Kontraposisi",
+        "title": "Membaca Langkah Kedua dari Arah Sebaliknya",
+        "analogy": "Zul membuka Buku Timur di meja kayu menara pandang. “Kita ingin kalimat yang benar di setiap keadaan yang cocok dengan Buku Barat,” katanya. “Itu bagian mudahnya. Bagian keduanya: kalimat itu harus menjamin isi Buku Timur gagal.” Luh Ayu menggeleng pelan. “Balik saja, Zul. Daripada bertanya apa yang terjadi kalau kalimat kita benar, tanyakan apa yang terjadi kalau isi Buku Timur yang berlaku. Kalau Buku Timur berlaku, kalimat kita harus salah. Itu kalimat yang sama, dibaca dari ujung yang lain.”",
+        "explanation": "Interpolan untuk $\\varphi$ dan $\\psi$ adalah kalimat $\\chi$ sedemikian sehingga $\\varphi \\vDash \\chi$ dan $\\chi \\vDash \\psi$.\nPerhatikan syarat kedua, $\\chi \\vDash \\psi$. Artinya, setiap struktur yang membuat $\\chi$ benar juga membuat $\\psi$ benar. Dengan kontraposisi, ini sama dengan: setiap struktur yang membuat $\\psi$ salah juga membuat $\\chi$ salah. Struktur yang membuat $\\psi$ salah adalah struktur yang membuat $\\lnot \\psi$ benar, dan struktur yang membuat $\\chi$ salah adalah struktur yang membuat $\\lnot \\chi$ benar. Jadi\n$\\chi \\vDash \\psi$ jika dan hanya jika $\\lnot \\psi \\vDash \\lnot \\chi$.\nIni bukan langkah baru. Ini kontraposisi yang sudah kamu kenal sejak logika proposisional, $\\varphi \\to \\psi$ setara dengan $\\lnot \\psi \\to \\lnot \\varphi$, kini dibaca untuk konsekuensi semantik.",
+        "formula": "\\chi \\vDash \\psi \\iff \\lnot \\psi \\vDash \\lnot \\chi",
+        "formulaCaption": "Setiap struktur yang membuat χ benar membuat ψ benar, tepat bila setiap struktur yang membuat ψ salah membuat χ salah."
+      },
+      {
+        "id": "sec-interp-sep",
+        "badge": "Gagasan · Interpolan sebagai Pemisah",
+        "title": "Mencari Interpolan Berarti Mencari Pemisah",
+        "analogy": "Luh Ayu menulis dua baris di buku sakunya. Baris pertama: Buku Barat memastikan kalimat kita benar. Baris kedua: Buku Timur memastikan kalimat kita salah. “Lihat,” katanya, “sekarang kedua buku diperlakukan sama. Yang satu mendorong kalimat kita ke arah benar, yang lain ke arah salah. Kalimat kita berdiri di tengah, seperti garis di selat.” Zul tertawa. “Seperti Wallace. Satu garis, dua tepi.”",
+        "explanation": "Sekarang gabungkan kedua syarat interpolan. Kalimat $\\chi$ adalah interpolan untuk $\\varphi$ dan $\\psi$ bila $\\varphi \\vDash \\chi$ dan, setara dengan syarat kedua, $\\lnot \\psi \\vDash \\lnot \\chi$.\nKalimat $\\chi$ dengan sifat ini dikatakan memisahkan $\\varphi$ dan $\\lnot \\psi$. Kalimat $\\varphi$ menjamin $\\chi$ benar; kalimat $\\lnot \\psi$ menjamin $\\chi$ salah.\nJadi, kata naskah, mencari interpolan untuk $\\varphi$ dan $\\psi$ sama dengan mencari kalimat yang memisahkan $\\varphi$ dan $\\lnot \\psi$. Syarat kosakata ikut terbawa. Simbol-simbol $\\lnot \\psi$ sama persis dengan simbol-simbol $\\psi$, sebab negasi tidak menambah konstanta, simbol fungsi, atau simbol predikat. Jadi pemisah yang kita cari harus memakai simbol yang muncul di $\\varphi$ dan juga di $\\lnot \\psi$.\nMengapa repot-repot membalik? Karena bentuk pemisah memperlakukan kedua sisi secara setangkup: $\\varphi$ di satu sisi, $\\lnot \\psi$ di sisi lain. Bentuk setangkup ini memudahkan perumuman di bagian berikutnya.",
+        "formula": "\\chi \\text{ interpolan untuk } \\varphi, \\psi \\iff \\varphi \\vDash \\chi \\;\\text{ dan }\\; \\lnot \\psi \\vDash \\lnot \\chi \\iff \\chi \\text{ memisahkan } \\varphi \\text{ dan } \\lnot \\psi",
+        "formulaCaption": "Dua syarat interpolan, setelah kontraposisi, menjadi dua syarat pemisah."
+      },
+      {
+        "id": "sec-generalize",
+        "badge": "Gagasan · Dari Kalimat ke Himpunan",
+        "title": "Dua Buku, Bukan Dua Kalimat",
+        "analogy": "Buku Barat tebalnya hampir dua jari. Ada catatan Wallace yang disalin dari buku tua, ada catatan para penjaga suaka, ada catatan Luh Ayu sendiri tentang jalak yang dilepas setiap musim. Buku Timur tak kalah tebal. “Kita tidak sedang memisahkan dua kalimat,” kata Zul sambil membolak-balik halaman. “Kita memisahkan dua buku. Dan bukunya bertambah tebal tiap tahun.” Luh Ayu mengangguk. “Kalau begitu, aturan kita harus berlaku untuk buku setebal apa pun. Bahkan untuk buku yang halamannya tak pernah habis.”",
+        "explanation": "Seperti sering terjadi dalam matematika, naskah memilih bekerja dengan perumuman. Bukan kalimat yang memisahkan dua kalimat, melainkan kalimat yang memisahkan dua himpunan kalimat.\nMengapa perlu? Karena bukti Teorema Interpolasi di topik berikutnya tidak berhenti pada $\\{\\varphi\\}$ dan $\\{\\lnot \\psi\\}$. Ia menambahkan kalimat demi kalimat ke kedua sisi, menjaga agar keduanya tetap tak terpisahkan, sampai keduanya menjadi himpunan tak hingga yang sangat besar. Gagasan memisahkan harus sudah berlaku untuk himpunan sejak awal, termasuk himpunan tak hingga.\nKalimat tunggal tetap tercakup: memisahkan $\\varphi$ dan $\\lnot \\psi$ sama dengan memisahkan himpunan satu anggota $\\{\\varphi\\}$ dan $\\{\\lnot \\psi\\}$, sebab $\\{\\varphi\\} \\vDash \\chi$ berarti sama dengan $\\varphi \\vDash \\chi$.",
+        "formula": "\\varphi, \\lnot \\psi \\quad \\leadsto \\quad \\{\\varphi\\}, \\{\\lnot \\psi\\} \\quad \\leadsto \\quad \\Gamma, \\Delta",
+        "formulaCaption": "Dari dua kalimat ke dua himpunan kalimat, yang boleh tak hingga."
+      },
+      {
+        "id": "sec-defn",
+        "badge": "Definisi · Memisahkan dan Tak Terpisahkan",
+        "title": "Benar di Satu Tepi, Salah di Tepi Lain",
+        "analogy": "Di halaman pertama buku saku, Luh Ayu menulis aturan main dengan huruf besar. Sebuah kalimat disebut pemisah bila setiap keadaan yang cocok dengan Buku Barat membuat kalimat itu benar, dan setiap keadaan yang cocok dengan Buku Timur membuat kalimat itu salah. Di bawahnya ia menambahkan: bila kalimat semacam itu tidak ada sama sekali, kedua buku disebut tak terpisahkan. Zul membaca dan bertanya, “Keadaan yang cocok itu maksudnya pulau yang sungguhan?” “Bukan cuma itu,” jawab Luh Ayu. “Setiap dunia kecil yang tidak bertentangan dengan satu halaman pun dari bukunya.”",
+        "explanation": "Definisi. Sebuah kalimat $\\chi$ memisahkan himpunan kalimat $\\Gamma$ dan $\\Delta$ jika dan hanya jika $\\Gamma \\vDash \\chi$ dan $\\Delta \\vDash \\lnot \\chi$. Jika tidak ada kalimat semacam itu, maka $\\Gamma$ dan $\\Delta$ disebut tak terpisahkan.\nBaca pelan-pelan. $\\Gamma \\vDash \\chi$ berarti setiap struktur yang membuat semua kalimat $\\Gamma$ benar juga membuat $\\chi$ benar. $\\Delta \\vDash \\lnot \\chi$ berarti setiap struktur yang membuat semua kalimat $\\Delta$ benar membuat $\\chi$ salah.\nDua catatan penting. Pertama, urutan berpengaruh: $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$ menaruh $\\Gamma$ di sisi benar dan $\\Delta$ di sisi salah. Bila $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$, maka $\\lnot \\chi$ memisahkan $\\Delta$ dan $\\Gamma$, sebab $\\lnot \\lnot \\chi$ setara dengan $\\chi$. Kedua, kata tak terpisahkan selalu dibaca relatif terhadap suatu bahasa: tak ada pemisah di bahasa itu. Naskah menulisnya terang-terangan di kedua lema, misalnya tak terpisahkan di $\\mathcal{L}_0$.",
+        "formula": "\\chi \\text{ memisahkan } \\Gamma \\text{ dan } \\Delta \\iff \\Gamma \\vDash \\chi \\;\\text{ dan }\\; \\Delta \\vDash \\lnot \\chi",
+        "formulaCaption": "Γ menjamin χ benar, Δ menjamin χ salah. Tanpa kalimat semacam itu, Γ dan Δ tak terpisahkan.",
+        "image": "/images/pemisahan-kalimat/section-garis.webp",
+        "imageCaption": "Petak rumput laut Suana saat surut: patok-patok bambu dan tali ris membentuk persegi panjang di air dangkal, dan satu tali melengkung membelah petak itu menjadi dua sisi."
+      },
+      {
+        "id": "sec-picture",
+        "badge": "Gambar · Kelas Model",
+        "title": "Persegi, Garis Lengkung, dan Dua Lingkaran",
+        "analogy": "Siang itu air surut jauh, dan petak-petak rumput laut di depan Suana tampak seperti papan catur hijau di atas pasir basah. Luh Ayu membentangkan terpal jemur rumput laut dan menggambar di atasnya dengan tali ris. Pertama sebuah persegi panjang besar. Lalu satu tali yang melengkung dari sisi bawah ke sisi atas, membelah persegi itu. Komang, adiknya yang berumur dua belas tahun, disuruh membuat dua lingkaran dari potongan tali: satu di kiri garis, satu di kanan. “Persegi ini semua dunia yang mungkin,” kata Luh Ayu. “Lingkaran kiri dunia-dunia Buku Barat. Lingkaran kanan dunia-dunia Buku Timur. Tali lengkung itu kalimat kita.”",
+        "explanation": "Naskah melukiskan definisi ini dengan sebuah gambar. Sebuah persegi panjang mewakili semua struktur untuk bahasa yang sedang dibicarakan. Sebuah garis lengkung membelahnya menjadi dua daerah: di satu sisi tertulis $\\chi$, yaitu daerah struktur yang membuat $\\chi$ benar; di sisi lain tertulis $\\lnot \\chi$, daerah struktur yang membuat $\\chi$ salah. Di daerah $\\chi$ ada sebuah lingkaran bertanda $\\Gamma$, dan di daerah $\\lnot \\chi$ ada sebuah lingkaran bertanda $\\Delta$. Keterangannya: $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$.\nKata naskah, gambar ini memperlihatkan hubungan inklusi antara kelas-kelas model $\\Gamma$, $\\Delta$, dan $\\chi$. Untuk meringkas, topik ini menulis $\\operatorname{Mod}(\\Gamma)$ untuk kelas semua model $\\Gamma$; lambang ini singkatan kita, bukan lambang naskah. Maka $\\Gamma \\vDash \\chi$ berarti $\\operatorname{Mod}(\\Gamma) \\subseteq \\operatorname{Mod}(\\chi)$: lingkaran $\\Gamma$ seluruhnya di daerah $\\chi$. Dan $\\Delta \\vDash \\lnot \\chi$ berarti $\\operatorname{Mod}(\\Delta) \\subseteq \\operatorname{Mod}(\\lnot \\chi)$: lingkaran $\\Delta$ seluruhnya di daerah $\\lnot \\chi$.\nSatu akibat langsung terbaca dari gambar: kedua lingkaran tak beririsan. Bila $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$, tak ada struktur yang menjadi model $\\Gamma$ dan sekaligus model $\\Delta$. Pemisah ada hanya bila $\\Gamma \\cup \\Delta$ tak terpenuhkan.",
+        "formula": "\\operatorname{Mod}(\\Gamma) \\subseteq \\operatorname{Mod}(\\chi), \\qquad \\operatorname{Mod}(\\Delta) \\subseteq \\operatorname{Mod}(\\lnot \\chi), \\qquad \\operatorname{Mod}(\\chi) \\cap \\operatorname{Mod}(\\lnot \\chi) = \\emptyset",
+        "formulaCaption": "Lingkaran Γ di daerah χ, lingkaran Δ di daerah ¬χ, dan kedua daerah tak bertumpang tindih."
+      },
+      {
+        "id": "sec-ex-basic",
+        "badge": "Contoh · Kata Bersama yang Cukup",
+        "title": "Burung yang Memahat Lubang Sarangnya Sendiri",
+        "analogy": "Untuk latihan, Luh Ayu dan Zul menyederhanakan kedua buku menjadi beberapa kalimat saja. Buku Barat versi ringkas: ada takur, dan setiap takur memahat lubang sarangnya sendiri di batang kayu. Buku Timur versi ringkas: setiap burung adalah kakatua atau gosong, tak ada kakatua yang memahat lubang sarangnya sendiri, dan tak ada gosong yang memahatnya. “Kata takur tak pernah muncul di Buku Timur,” kata Zul. “Kata kakatua dan gosong tak pernah muncul di Buku Barat. Yang dipakai dua-duanya cuma satu: memahat lubang sarang sendiri.” Luh Ayu tersenyum. “Satu kata sudah cukup.”",
+        "explanation": "Contoh di luar naskah. Pakai simbol predikat $T(x)$ untuk x takur, $K(x)$ untuk x kakatua, $G(x)$ untuk x gosong, dan $M(x)$ untuk x memahat lubang sarangnya sendiri. Ambil\n$\\Gamma_1 = \\{\\exists x\\, T(x),\\; \\forall x\\,(T(x) \\to M(x))\\}$,\n$\\Delta_1 = \\{\\forall x\\,(K(x) \\lor G(x)),\\; \\forall x\\,(K(x) \\to \\lnot M(x)),\\; \\forall x\\,(G(x) \\to \\lnot M(x))\\}$.\nSimbol yang muncul di $\\Gamma_1$ dan juga di $\\Delta_1$ hanya $M$. Kalimat $\\chi = \\exists x\\, M(x)$ memisahkan keduanya. Di setiap model $\\Gamma_1$ ada takur, dan takur itu memahat, jadi $\\exists x\\, M(x)$ benar. Di setiap model $\\Delta_1$ setiap benda kakatua atau gosong, dan keduanya tidak memahat, jadi tak ada benda yang memahat dan $\\exists x\\, M(x)$ salah.\nPerhatikan dua calon lain yang gagal. Kalimat $\\exists x\\, T(x)$ memang diakibatkan $\\Gamma_1$, tetapi ia memakai $T$, yang bukan simbol bersama; lagi pula $\\Delta_1$ tidak mengakibatkan $\\lnot \\exists x\\, T(x)$, sebab $\\Delta_1$ tak berkata apa-apa tentang $T$. Kalimat $\\forall x\\, M(x)$ memakai simbol bersama dan diakibatkan $\\Delta_1$ dalam bentuk negasinya, tetapi $\\Gamma_1$ tidak mengakibatkannya: dunia kecil dengan satu takur pemahat dan satu batu yang tidak memahat adalah model $\\Gamma_1$ tempat $\\forall x\\, M(x)$ salah.",
+        "formula": "\\Gamma_1 \\vDash \\exists x\\, M(x), \\qquad \\Delta_1 \\vDash \\lnot \\exists x\\, M(x), \\qquad \\text{simbol bersama: } M",
+        "formulaCaption": "Satu simbol bersama sudah cukup untuk menulis pemisah."
+      },
+      {
+        "id": "sec-ex-insep",
+        "badge": "Contoh · Tak Terpisahkan",
+        "title": "Satu Kain yang Cocok dengan Dua Pesanan",
+        "analogy": "Sore itu mereka mampir ke Tanglad, desa di dataran tinggi tempat Dadong Ketut, nenek Luh Ayu, menenun kain cepuk. Luh Ayu menceritakan permainan mereka. Dadong Ketut mendengarkan sambil merapikan benang di alat tenunnya, lalu berkata, “Dulu ada dua orang memesan kain kepadaku. Yang satu minta kain dengan bidang merah, yang lain minta kain dengan bidang yang ada bunganya. Aku menenun satu kain merah yang ada bunganya, dan dua-duanya senang.” Ia menatap cucunya. “Kalau ada satu kain yang cocok dengan kedua pesanan, tak ada aturan yang bisa memisahkan kedua pesanan itu.”",
+        "explanation": "Contoh di luar naskah, dan sebuah pengamatan umum. Ambil\n$\\Gamma_2 = \\{\\exists x\\,(T(x) \\land M(x))\\}$ dan $\\Delta_2 = \\{\\exists x\\,(K(x) \\land \\lnot M(x))\\}$.\nBuku pertama berkata ada takur yang memahat; buku kedua berkata ada kakatua yang tidak memahat. Simbol bersama hanya $M$. Adakah pemisahnya? Tidak ada, di bahasa apa pun.\nAlasannya berlaku umum. Bila $\\Gamma \\cup \\Delta$ terpenuhkan, misalnya oleh struktur $\\mathfrak{M}$, maka $\\mathfrak{M}$ adalah model $\\Gamma$ dan sekaligus model $\\Delta$. Andaikan $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$. Dari $\\Gamma \\vDash \\chi$ didapat $\\mathfrak{M} \\vDash \\chi$, dan dari $\\Delta \\vDash \\lnot \\chi$ didapat $\\mathfrak{M} \\vDash \\lnot \\chi$. Mustahil. Jadi $\\Gamma$ dan $\\Delta$ tak terpisahkan.\nUntuk $\\Gamma_2$ dan $\\Delta_2$, model bersamanya mudah dibuat: domain dua benda $\\{a, b\\}$, $a$ takur yang memahat, $b$ kakatua yang tidak memahat. Inilah kain merah berbunga milik Dadong Ketut.",
+        "formula": "\\mathfrak{M} \\vDash \\Gamma \\cup \\Delta \\;\\Longrightarrow\\; \\Gamma, \\Delta \\text{ tak terpisahkan di bahasa apa pun}",
+        "formulaCaption": "Satu dunia bersama sudah cukup untuk menggagalkan setiap calon pemisah."
+      },
+      {
+        "id": "sec-free",
+        "badge": "Pengayaan · Mengapa Kosakata Bersama Itu Inti",
+        "title": "Menyalin dari Satu Buku Itu Terlalu Murah",
+        "analogy": "Komang, yang sejak tadi menyimak, mengajukan usul yang cerdik. “Kak, kalau Buku Barat dan Buku Timur memang bertentangan, ambil saja satu kalimat dari Buku Barat. Pasti benar di dunia-dunia Buku Barat. Dan pasti salah di dunia-dunia Buku Timur, kan, karena dua buku itu bertentangan?” Luh Ayu mengacak rambut adiknya. “Pintar. Itu memang memisahkan. Tapi penjaga di Lombok tak kenal kata takur. Buku saku kita harus bisa dibaca kedua tepi. Justru itu yang membuat soalnya sulit.”",
+        "explanation": "Pengayaan di luar naskah, untuk melihat mengapa syarat kosakata adalah jantung persoalan.\nMisalkan pemisah boleh memakai kosakata apa saja dari $\\Gamma$ dan $\\Delta$. Dari bagian sebelumnya, bila $\\Gamma \\cup \\Delta$ terpenuhkan, tak ada pemisah. Sebaliknya, misalkan $\\Gamma \\cup \\Delta$ tak terpenuhkan. Dengan kekompakan, ada himpunan berhingga $\\Gamma_0 \\subseteq \\Gamma$ dan $\\Delta_0 \\subseteq \\Delta$ sehingga $\\Gamma_0 \\cup \\Delta_0$ tak terpenuhkan. Ambil $\\gamma$ konjungsi semua kalimat $\\Gamma_0$ (bila $\\Gamma_0$ kosong, ambil kalimat valid apa saja, misalnya $\\forall x\\,(x = x)$). Maka $\\Gamma \\vDash \\gamma$. Setiap model $\\Delta$ adalah model $\\Delta_0$, dan tak ada model $\\Delta_0$ yang juga model $\\gamma$, jadi $\\Delta \\vDash \\lnot \\gamma$. Kalimat $\\gamma$ memisahkan.\nJadi tanpa batasan kosakata: terpisahkan tepat bila $\\Gamma \\cup \\Delta$ tak terpenuhkan. Murah. Tetapi $\\gamma$ memakai kosakata $\\Gamma$, yang mungkin asing bagi $\\Delta$. Teorema Interpolasi Craig, yang dibuktikan di topik berikutnya, menjamin bahwa pemisah selalu bisa dipilih dari kosakata bersama. Dari teorema itu dan kekompakan nanti terbukti bahwa kedua pengertian berimpit: $\\Gamma$ dan $\\Delta$ tak terpisahkan di kosakata bersama tepat bila $\\Gamma \\cup \\Delta$ terpenuhkan. Hasil itu belum boleh dipakai di sini, karena di sinilah ia sedang disiapkan.",
+        "formula": "\\Gamma \\cup \\Delta \\text{ tak terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\vDash \\gamma, \\;\\; \\Delta \\vDash \\lnot \\gamma, \\qquad \\gamma = \\textstyle\\bigwedge \\Gamma_0",
+        "formulaCaption": "Dengan kosakata bebas, pemisah selalu ada begitu kedua himpunan bertentangan. Kosakata bersama yang membuatnya sulit."
+      },
+      {
+        "id": "sec-lang",
+        "badge": "Persiapan · Bahasa Bersama dan Nama Baru",
+        "title": "Kata yang Dikenal Kedua Tepi, dan Cincin yang Belum Dipasang",
+        "analogy": "Kembali di suaka, Luh Ayu membuka lemari tempat cincin kaki disimpan. Setiap jalak Bali yang dilepas di Nusa Penida dipasangi cincin kaki, dan setiap cincin punya nama. Cincin-cincin baru di laci paling bawah belum dipasang dan belum pernah ditulis di buku mana pun. “Ini persediaan kita,” katanya. “Kata bersama dari kedua buku, ditambah nama-nama cincin yang belum terpakai. Persediaannya tak pernah habis. Setiap musim pabrik mengirim lagi.”",
+        "explanation": "Kedua lema dalam naskah memakai dua bahasa.\nBahasa $\\mathcal{L}_0$ memuat setiap konstanta, simbol fungsi, dan simbol predikat, selain tanda sama dengan, yang muncul di $\\Gamma$ dan juga di $\\Delta$. Inilah kosakata bersama. Pada contoh burung pemahat, $\\mathcal{L}_0$ hanya berisi $M$.\nBahasa $\\mathcal{L}_0'$ diperoleh dari $\\mathcal{L}_0$ dengan menambahkan tak hingga banyak konstanta baru $c_0, c_1, c_2, \\dots$. Kata baru di sini berarti tidak muncul di $\\Gamma$ maupun $\\Delta$.\nTanda sama dengan tidak dihitung sebagai kosakata. Ia simbol logis, seperti $\\lnot$ dan $\\forall$, jadi boleh dipakai di bahasa mana pun. Itulah sebabnya kalimat seperti $\\exists x\\,(x = x)$ termasuk bahasa yang kosakatanya kosong.\nMengapa perlu konstanta baru? Karena bukti Teorema Interpolasi nanti membangun model dari nama-nama, seperti bukti kelengkapan di topik Nomor untuk Siapa pun Dia: setiap kali sebuah kalimat berkata ada sesuatu yang begini, sesuatu itu diberi nama. Nama-nama itu harus tersedia sejak awal, dan harus tidak merusak apa pun. Lema 1 dan Lema 2 menjamin keduanya.",
+        "formula": "\\mathcal{L}_0 = \\{\\text{konstanta, fungsi, predikat di } \\Gamma \\text{ dan di } \\Delta\\} \\setminus \\{=\\}, \\qquad \\mathcal{L}_0' = \\mathcal{L}_0 \\cup \\{c_n : n \\ge 0\\}",
+        "formulaCaption": "Kosakata bersama, ditambah persediaan nama baru yang tak pernah habis."
+      },
+      {
+        "id": "sec-lem1",
+        "badge": "Lema 1 · Nama Baru Tak Menolong",
+        "title": "Cincin Cempaka yang Belum Tercatat",
+        "analogy": "Zul memungut satu cincin baru dari laci. Namanya Cempaka. “Begini,” katanya. “Kita pakai dua buku ringkas yang lain. Buku Barat: semua burung di sini takur, dan setiap takur berkicau sebelum fajar. Buku Timur: semua burung di sini kakatua, dan tak ada kakatua yang berkicau sebelum fajar. Kalimat pemisahku: Cempaka berkicau sebelum fajar. Buku Barat memastikannya, karena siapa pun Cempaka, ia takur. Buku Timur menolaknya, karena siapa pun Cempaka, ia kakatua.” Luh Ayu mengangguk, lalu bertanya balik, “Tapi apakah nama Cempaka memberi kita sesuatu yang tidak bisa kita dapat tanpa nama itu?”",
+        "explanation": "Lema 1. Misalkan $\\mathcal{L}_0$ adalah bahasa yang memuat setiap konstanta, simbol fungsi, dan simbol predikat (selain $=$) yang muncul di $\\Gamma$ dan juga di $\\Delta$, dan $\\mathcal{L}_0'$ diperoleh dengan menambahkan tak hingga banyak konstanta baru $c_n$ untuk $n \\ge 0$. Maka, jika $\\Gamma$ dan $\\Delta$ tak terpisahkan di $\\mathcal{L}_0$, keduanya juga tak terpisahkan di $\\mathcal{L}_0'$.\nArah sebaliknya mudah dan tidak dinyatakan naskah: setiap kalimat $\\mathcal{L}_0$ juga kalimat $\\mathcal{L}_0'$, jadi pemisah di $\\mathcal{L}_0$ juga pemisah di $\\mathcal{L}_0'$. Lema 1 menambahkan arah yang tidak jelas: memperluas persediaan kata dengan nama-nama baru tak pernah menciptakan pemisah yang tadinya tak ada. Kedua arah bersama berarti ketakterpisahan di $\\mathcal{L}_0$ dan di $\\mathcal{L}_0'$ adalah hal yang sama.\nGagasan buktinya ada dalam pertanyaan Luh Ayu. Pemisah yang menyebut nama baru $c$ berkata sesuatu tentang $c$. Tetapi $\\Gamma$ dan $\\Delta$ tak pernah menyebut $c$, jadi mereka tak tahu apa pun yang khusus tentang $c$. Kalau mereka memastikan sesuatu tentang $c$, mereka memastikannya tentang setiap benda. Dua bagian berikut mengurai bukti naskah langkah demi langkah.",
+        "formula": "\\Gamma, \\Delta \\text{ tak terpisahkan di } \\mathcal{L}_0 \\;\\Longrightarrow\\; \\Gamma, \\Delta \\text{ tak terpisahkan di } \\mathcal{L}_0'",
+        "formulaCaption": "Menambah nama-nama baru tak pernah membuat dua himpunan menjadi terpisahkan.",
+        "image": "/images/pemisahan-kalimat/section-cincin.webp",
+        "imageCaption": "Meja kerja suaka burung: laci kayu berisi deretan cincin kaki logam yang belum dipasang, satu cincin di telapak tangan, dan seekor jalak Bali putih bertopeng biru di kandang adaptasi di belakangnya."
+      },
+      {
+        "id": "sec-lem1-compact",
+        "badge": "Bukti Lema 1 · Langkah Pertama",
+        "title": "Cukup Beberapa Halaman dari Setiap Buku",
+        "analogy": "Luh Ayu tidak membaca kedua buku dari depan sampai belakang. Ia mencari halaman-halaman yang benar-benar dipakai. Untuk memastikan Cempaka berkicau sebelum fajar, Buku Barat hanya butuh dua halaman: halaman yang berkata semua burung takur, dan halaman yang berkata setiap takur berkicau sebelum fajar. Untuk menolaknya, Buku Timur juga hanya butuh dua halaman. Ia menyalin keempat halaman itu ke dua lembar kertas, lalu merangkai setiap lembar menjadi satu kalimat panjang yang disambung dengan kata dan.",
+        "explanation": "Bukti naskah berjalan tak langsung. Andaikan, untuk mencapai kontradiksi, bahwa $\\Gamma$ dan $\\Delta$ terpisahkan di $\\mathcal{L}_0'$.\nMaka ada pemisah di $\\mathcal{L}_0'$. Pemisah itu mungkin menyebut beberapa konstanta baru. Naskah menuliskan kasus satu konstanta baru $c$: pemisahnya berbentuk $\\chi[c/x]$, yaitu hasil mengganti variabel bebas $x$ dalam suatu formula $\\chi$ dari $\\mathcal{L}_0$ dengan $c$. Jadi\n$\\Gamma \\vDash \\chi[c/x]$ dan $\\Delta \\vDash \\lnot \\chi[c/x]$.\nKasus dengan lebih dari satu konstanta baru serupa, kata naskah; bagian latihan memperlihatkan caranya.\nLangkah berikutnya memakai kekompakan. Karena $\\Gamma \\vDash \\chi[c/x]$, ada himpunan berhingga $\\Gamma_0 \\subseteq \\Gamma$ dengan $\\Gamma_0 \\vDash \\chi[c/x]$. Dengan cara yang sama, ada himpunan berhingga $\\Delta_0 \\subseteq \\Delta$ dengan $\\Delta_0 \\vDash \\lnot \\chi[c/x]$. Ingat bentuk kekompakan untuk konsekuensi semantik dari topik Langit Selalu Lebih Luas dari Katalognya: bila $\\Gamma \\vDash \\theta$, maka $\\Gamma \\cup \\{\\lnot \\theta\\}$ tak terpenuhkan, jadi ada bagian berhingganya yang tak terpenuhkan, dan bagian berhingga dari $\\Gamma$ di dalamnya sudah mengakibatkan $\\theta$.\nKarena $\\Gamma_0$ dan $\\Delta_0$ berhingga, kita bisa merangkainya. Misalkan $\\gamma$ konjungsi semua kalimat di $\\Gamma_0$ dan $\\delta$ konjungsi semua kalimat di $\\Delta_0$. Maka\n$\\gamma \\vDash \\chi[c/x]$ dan $\\delta \\vDash \\lnot \\chi[c/x]$.\nKonstanta baru $c$ tidak muncul di $\\gamma$ maupun $\\delta$, sebab $c$ tak muncul di $\\Gamma$ maupun $\\Delta$.",
+        "formula": "\\Gamma_0 \\subseteq \\Gamma, \\; \\Delta_0 \\subseteq \\Delta \\text{ berhingga}: \\qquad \\gamma = \\textstyle\\bigwedge \\Gamma_0 \\vDash \\chi[c/x], \\qquad \\delta = \\textstyle\\bigwedge \\Delta_0 \\vDash \\lnot \\chi[c/x]",
+        "formulaCaption": "Kekompakan memeras kedua himpunan menjadi dua kalimat γ dan δ."
+      },
+      {
+        "id": "sec-lem1-general",
+        "badge": "Bukti Lema 1 · Langkah Kedua",
+        "title": "Dari Cempaka ke Setiap Burung",
+        "analogy": "Luh Ayu meletakkan cincin Cempaka di meja dan menutupnya dengan telapak tangan. “Lembar Buku Barat tak pernah menyebut Cempaka,” katanya. “Jadi kalau lembar itu memastikan Cempaka berkicau sebelum fajar, lembar itu tak sedang membicarakan Cempaka secara khusus. Siapa pun yang memakai cincin ini, kesimpulannya sama. Artinya: setiap burung berkicau sebelum fajar.” Ia mencoret nama Cempaka di buku saku dan menulis kalimat baru. Zul memeriksa sisi timur. “Dan Buku Timur menolak kalimat barumu juga. Kalau setiap burung berkicau sebelum fajar, Cempaka pun begitu, padahal Buku Timur melarangnya.”",
+        "explanation": "Sekarang kalimat pemisah dibuang namanya.\nSisi $\\gamma$. Dari $\\gamma \\vDash \\chi[c/x]$, dengan generalisasi kita dapat $\\gamma \\vDash \\forall x\\, \\chi$. Generalisasi sah karena $c$ tidak muncul di $\\gamma$: ambil model $\\mathfrak{M}$ dari $\\gamma$ dan benda $a$ apa saja di domainnya; ubah tafsiran $c$ menjadi $a$; karena $c$ tak muncul di $\\gamma$, struktur yang diubah tetap model $\\gamma$, jadi membuat $\\chi[c/x]$ benar, artinya $\\chi$ berlaku untuk $a$. Karena $a$ sembarang, $\\mathfrak{M} \\vDash \\forall x\\, \\chi$.\nSisi $\\delta$. Dari $\\delta \\vDash \\lnot \\chi[c/x]$, dengan kontraposisi, $\\chi[c/x] \\vDash \\lnot \\delta$. Karena $\\forall x\\, \\chi \\vDash \\chi[c/x]$, maka juga $\\forall x\\, \\chi \\vDash \\lnot \\delta$. Kontraposisi sekali lagi memberi $\\delta \\vDash \\lnot \\forall x\\, \\chi$.\nTerakhir, monotonisitas: karena $\\Gamma_0 \\subseteq \\Gamma$, setiap model $\\Gamma$ adalah model $\\gamma$, jadi $\\Gamma \\vDash \\forall x\\, \\chi$. Dengan cara yang sama $\\Delta \\vDash \\lnot \\forall x\\, \\chi$.\nKalimat $\\forall x\\, \\chi$ tidak memuat $c$; simbolnya semua dari $\\mathcal{L}_0$. Jadi $\\forall x\\, \\chi$ memisahkan $\\Gamma$ dan $\\Delta$ di $\\mathcal{L}_0$, bertentangan dengan andaian bahwa keduanya tak terpisahkan di $\\mathcal{L}_0$. Andaian kita salah, dan Lema 1 terbukti.",
+        "formula": "\\gamma \\vDash \\forall x\\, \\chi; \\qquad \\delta \\vDash \\lnot \\chi[c/x] \\Rightarrow \\chi[c/x] \\vDash \\lnot \\delta \\Rightarrow \\forall x\\, \\chi \\vDash \\lnot \\delta \\Rightarrow \\delta \\vDash \\lnot \\forall x\\, \\chi",
+        "formulaCaption": "Generalisasi di satu sisi, dua kali kontraposisi di sisi lain, lalu monotonisitas: ∀x χ memisahkan Γ dan Δ di 𝓛₀."
+      },
+      {
+        "id": "sec-lem1-ex",
+        "badge": "Contoh · Resep Lema 1 Dijalankan",
+        "title": "Setiap Burung Berkicau Sebelum Fajar",
+        "analogy": "Komang ingin tahu apakah resep itu selalu berhasil. Ia mengambil kapur dan menulis di papan tulis kecil di dinding suaka: Cempaka berkicau sebelum fajar, coret Cempaka, ganti dengan setiap burung. “Tapi Kak,” katanya, “kalau di dunia Buku Timur tak ada burung sama sekali, kalimat setiap burung berkicau sebelum fajar malah benar, kan?” Luh Ayu tertawa. “Pertanyaan bagus. Tapi di logika kita, setiap dunia punya paling sedikit satu benda. Domainnya tak pernah kosong.”",
+        "explanation": "Contoh di luar naskah. Pakai $T(x)$ untuk x takur, $K(x)$ untuk x kakatua, dan $P(x)$ untuk x berkicau sebelum fajar.\n$\\Gamma_3 = \\{\\forall x\\, T(x),\\; \\forall x\\,(T(x) \\to P(x))\\}$, $\\Delta_3 = \\{\\forall x\\, K(x),\\; \\forall x\\,(K(x) \\to \\lnot P(x))\\}$.\nSimbol bersama hanya $P$, jadi $\\mathcal{L}_0 = \\{P\\}$ dan $\\mathcal{L}_0' = \\{P, c_0, c_1, \\dots\\}$.\nDi $\\mathcal{L}_0'$, kalimat $P(c_0)$ memisahkan keduanya. Di setiap model $\\Gamma_3$, benda yang ditunjuk $c_0$ adalah takur, jadi berkicau sebelum fajar. Di setiap model $\\Delta_3$, benda itu kakatua, jadi tidak.\nResep Lema 1: $P(c_0)$ adalah $\\chi[c_0/x]$ dengan $\\chi = P(x)$, dan resepnya menghasilkan $\\forall x\\, P(x)$. Periksa: $\\Gamma_3 \\vDash \\forall x\\, P(x)$, jelas. Dan $\\Delta_3 \\vDash \\forall x\\, \\lnot P(x)$. Karena domain setiap struktur tak kosong, ada paling sedikit satu benda, dan benda itu tidak berkicau sebelum fajar, jadi $\\forall x\\, P(x)$ salah. Maka $\\Delta_3 \\vDash \\lnot \\forall x\\, P(x)$.\nPertanyaan Komang menyentuh langkah $\\forall x\\, \\chi \\vDash \\chi[c/x]$ di bukti: langkah itu sah karena $c$ menunjuk suatu benda di domain, dan domain tak pernah kosong. Perhatikan juga bahwa $\\exists x\\, P(x)$ memisahkan pasangan ini; resep Lema 1 hanya menjamin satu pemisah, bukan pemisah terbaik.",
+        "formula": "P(c_0) \\text{ memisahkan } \\Gamma_3, \\Delta_3 \\text{ di } \\mathcal{L}_0' \\quad \\leadsto \\quad \\Gamma_3 \\vDash \\forall x\\, P(x), \\;\\; \\Delta_3 \\vDash \\lnot \\forall x\\, P(x)",
+        "formulaCaption": "Nama Cempaka dicoret, dan pemisahnya tetap bekerja tanpa nama baru."
+      },
+      {
+        "id": "sec-lem2",
+        "badge": "Lema 2 · Saksi Bernama Baru",
+        "title": "Cincin Kembang untuk Jalak di Tebing Atuh",
+        "analogy": "Halaman terakhir Buku Barat memuat catatan pendek dari penjaga tebing: ada seekor jalak yang bersarang di lubang pohon dekat Tebing Atuh. Siapa jalak itu, belum ada yang tahu; ia belum bercincin. Esoknya Luh Ayu dan penjaga tebing menunggu di bawah pohon itu, menangkap jalak itu dengan hati-hati, dan memasang cincin baru bernama Kembang sebelum melepaskannya lagi. Malamnya ia menulis di Buku Barat: Kembang bersarang di dekat Tebing Atuh. Zul mengerutkan dahi. “Bukumu bertambah satu kalimat yang menyebut nama baru. Jangan-jangan kalimat baru itu membuka jalan untuk memisahkan kedua buku, padahal tadinya tak bisa?”",
+        "explanation": "Lema 2. Misalkan $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$ tak terpisahkan, dan $c$ konstanta baru yang tidak muncul di $\\Gamma$, $\\Delta$, atau $\\sigma$. Maka $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\}$ dan $\\Delta$ juga tak terpisahkan.\nDengan kata lain: bila sebuah himpunan berkata ada sesuatu yang memenuhi $\\sigma$, kita boleh memberi sesuatu itu nama baru $c$ dan menambahkan kalimat $\\sigma[c/x]$, yang berkata $c$ memenuhi $\\sigma$, tanpa takut menciptakan pemisah.\nKekhawatiran Zul beralasan. Kalimat baru $\\sigma[c/x]$ memberi informasi tentang $c$, dan informasi tentang nama yang spesifik kelihatannya lebih tajam daripada informasi bahwa ada sesuatu. Mungkinkah ketajaman itu dipakai untuk memisahkan? Lema 2 menjawab tidak. Kalimat $\\sigma[c/x]$ tidak memuat informasi baru tentang dunia; ia hanya memberi nama kepada sesuatu yang sudah dijamin ada oleh $\\exists x\\, \\sigma$.\nNaskah tidak menyebut bahasanya secara eksplisit. Dalam pemakaiannya di bukti Craig, ketakterpisahan dibaca di $\\mathcal{L}_0'$, dan $c$ adalah salah satu konstanta baru $c_n$ yang belum dipakai. Bukti berikut berjalan sama di bahasa mana pun yang memuat $c$.",
+        "formula": "\\Gamma \\cup \\{\\exists x\\, \\sigma\\}, \\; \\Delta \\text{ tak terpisahkan}, \\;\\; c \\text{ baru} \\;\\Longrightarrow\\; \\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\}, \\; \\Delta \\text{ tak terpisahkan}",
+        "formulaCaption": "Memberi nama kepada saksi kalimat “ada” tidak menciptakan pemisah.",
+        "image": "/images/pemisahan-kalimat/section-saksi.webp",
+        "imageCaption": "Tebing kapur di dekat Atuh menjelang senja: seekor jalak putih bercincin baru bertengger di mulut lubang sarang pada batang pohon tua di bibir tebing, tangga bambu bersandar di batang itu, dan Selat Lombok berkilau di bawahnya."
+      },
+      {
+        "id": "sec-lem2-case1",
+        "badge": "Bukti Lema 2 · Kasus Pertama",
+        "title": "Bila Kalimat Usulan Tak Menyebut Kembang",
+        "analogy": "“Kita periksa dua kemungkinan,” kata Luh Ayu. “Andaikan ada kalimat yang memisahkan Buku Barat yang baru dari Buku Timur. Kemungkinan pertama: kalimat itu tak menyebut Kembang sama sekali.” Ia menggambar di terpal. “Buku Barat yang lama tak bisa dipisahkan, jadi ada dunia yang cocok dengan Buku Barat lama tempat kalimat usulan salah. Di dunia itu ada jalak di Tebing Atuh, karena Buku Barat lama berkata begitu. Pasang saja cincin Kembang pada jalak itu. Kalimat usulan tak peduli pada Kembang, jadi tetap salah. Dunia itu sekarang cocok dengan Buku Barat yang baru, dan kalimat usulan salah di sana. Jadi kalimat itu bukan pemisah.”",
+        "explanation": "Bukti naskah juga tak langsung. Andaikan $\\chi$ memisahkan $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\}$ dan $\\Delta$, sementara $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$ tak terpisahkan. Naskah membedakan dua kasus.\nKasus 1: $c$ tidak muncul di $\\chi$. Karena $\\chi$ pemisah, $\\Delta \\vDash \\lnot \\chi$. Maka $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\lnot \\chi\\}$ terpenuhkan. Sebab, kalau tidak, $\\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\chi$, dan bersama $\\Delta \\vDash \\lnot \\chi$ ini berarti $\\chi$ memisahkan $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$, bertentangan dengan andaian.\nKata naskah, himpunan itu tetap terpenuhkan bila $\\sigma[c/x]$ ditambahkan. Rinciannya: ambil model $\\mathfrak{M}$ dari $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\lnot \\chi\\}$. Karena $\\mathfrak{M} \\vDash \\exists x\\, \\sigma$, ada benda $a$ di domain yang memenuhi $\\sigma$. Bentuk $\\mathfrak{M}'$ yang sama persis dengan $\\mathfrak{M}$ kecuali $c$ ditafsirkan sebagai $a$. Karena $c$ tak muncul di $\\Gamma$, $\\sigma$, maupun $\\chi$, semua kalimat $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\lnot \\chi\\}$ tetap benar di $\\mathfrak{M}'$, dan kini $\\mathfrak{M}' \\vDash \\sigma[c/x]$.\nJadi $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\}$ punya model tempat $\\chi$ salah, sehingga tidak mengakibatkan $\\chi$. Maka $\\chi$ tidak memisahkan himpunan itu dan $\\Delta$, bertentangan dengan andaian kasus ini.",
+        "formula": "\\mathfrak{M} \\vDash \\Gamma \\cup \\{\\exists x\\, \\sigma, \\lnot \\chi\\}, \\;\\; \\mathfrak{M} \\vDash \\sigma[a] \\;\\leadsto\\; \\mathfrak{M}' = \\mathfrak{M} \\text{ dengan } c^{\\mathfrak{M}'} = a \\vDash \\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x], \\lnot \\chi\\}",
+        "formulaCaption": "Nama baru dipasang pada saksi yang sudah ada; kalimat yang tak menyebut nama itu tak berubah nilainya."
+      },
+      {
+        "id": "sec-lem2-case2",
+        "badge": "Bukti Lema 2 · Kasus Kedua",
+        "title": "Bila Kalimat Usulan Menyebut Kembang",
+        "analogy": "“Kemungkinan kedua,” lanjut Luh Ayu, “kalimat usulan menyebut Kembang. Misalnya: Kembang begini dan begitu. Kalau Buku Barat yang baru memastikannya, itu berarti menurut Buku Barat lama, setiap jalak di Tebing Atuh begini dan begitu, sebab Kembang hanyalah salah satu dari mereka yang kebetulan kita beri cincin. Dan karena memang ada jalak di Tebing Atuh, ada burung yang begini dan begitu.” Zul menyambung, “Sementara Buku Timur menolak Kembang begini dan begitu tanpa tahu siapa Kembang. Jadi Buku Timur menolak bahwa ada burung yang begini dan begitu.” Luh Ayu mengangguk. “Dan kalimat ada burung yang begini dan begitu sudah memisahkan buku yang lama. Padahal itu mustahil.”",
+        "explanation": "Kasus 2: $c$ muncul di $\\chi$, sehingga pemisahnya bisa ditulis $\\chi[c/x]$ untuk suatu formula $\\chi$ yang tidak memuat $c$, dengan $x$ variabel yang menggantikan $c$. Maka\n$\\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\} \\vDash \\chi[c/x]$.\nDengan Teorema Deduksi, $\\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\sigma[c/x] \\to \\chi[c/x]$, yaitu $(\\sigma \\to \\chi)[c/x]$. Karena $c$ tidak muncul di $\\Gamma$ maupun di $\\exists x\\, \\sigma$, generalisasi memberi $\\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\forall x\\,(\\sigma \\to \\chi)$. Akhirnya, karena $\\exists x\\, \\sigma$ sendiri anggota himpunan itu, $\\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\exists x\\, \\chi$: benda yang memenuhi $\\sigma$ juga memenuhi $\\chi$.\nDi sisi lain, $\\Delta \\vDash \\lnot \\chi[c/x]$. Karena $c$ tidak muncul di $\\Delta$, generalisasi memberi $\\Delta \\vDash \\forall x\\, \\lnot \\chi$, dan $\\forall x\\, \\lnot \\chi$ setara dengan $\\lnot \\exists x\\, \\chi$. Jadi $\\Delta \\vDash \\lnot \\exists x\\, \\chi$.\nMaka $\\exists x\\, \\chi$ memisahkan $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$. Kalimat ini tidak memuat $c$, dan simbol-simbolnya berasal dari pemisah semula, jadi ia ada di bahasa yang sama. Ini bertentangan dengan andaian. Kedua kasus berujung kontradiksi, jadi Lema 2 terbukti.",
+        "formula": "\\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\forall x\\,(\\sigma \\to \\chi) \\;\\Rightarrow\\; \\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\exists x\\, \\chi; \\qquad \\Delta \\vDash \\lnot \\chi[c/x] \\;\\Rightarrow\\; \\Delta \\vDash \\lnot \\exists x\\, \\chi",
+        "formulaCaption": "Pemisah yang menyebut c diubah menjadi pemisah ∃x χ untuk himpunan yang lama."
+      },
+      {
+        "id": "sec-lem2-ex",
+        "badge": "Contoh · Lema 2 Dijalankan",
+        "title": "Kembang Berkicau Sebelum Fajar, Lalu Apa?",
+        "analogy": "Zul belum puas dan mencoba menjebak. “Buku Barat: setiap takur berkicau sebelum fajar, dan ada takur yang bersarang di Tebing Atuh. Buku Timur: ada kakatua yang tidak berkicau sebelum fajar. Kamu beri cincin Kembang pada takur di Tebing Atuh. Sekarang Buku Barat memastikan Kembang berkicau sebelum fajar. Bukankah itu pemisah?” Luh Ayu menggeleng. “Buku Timur tak tahu siapa Kembang. Bisa saja Kembang di dunia Buku Timur adalah burung yang berkicau sebelum fajar. Buku Timur tak bisa menolaknya.”",
+        "explanation": "Contoh di luar naskah. Pakai $T$, $K$, $P$ seperti tadi, dan $A(x)$ untuk x bersarang di dekat Tebing Atuh.\n$\\Gamma_4 = \\{\\forall x\\,(T(x) \\to P(x))\\}$, $\\exists x\\, \\sigma = \\exists x\\,(T(x) \\land A(x))$, $\\Delta_4 = \\{\\exists x\\,(K(x) \\land \\lnot P(x))\\}$.\nApakah $\\Gamma_4 \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta_4$ tak terpisahkan? Ya: gabungan keduanya terpenuhkan oleh dunia kecil dengan satu takur di Tebing Atuh yang berkicau sebelum fajar dan satu kakatua yang tidak. Seperti di contoh kain Dadong Ketut, dunia bersama menggagalkan setiap calon pemisah.\nSekarang tambahkan $\\sigma[c/x] = T(c) \\land A(c)$. Calon pemisah Zul adalah $P(c)$. Memang $\\Gamma_4 \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\} \\vDash P(c)$. Tetapi $\\Delta_4 \\not\\vDash \\lnot P(c)$: di dunia kecil tadi, tafsirkan $c$ sebagai takur yang berkicau, dan $\\Delta_4$ tetap benar sementara $P(c)$ benar. Jadi $P(c)$ bukan pemisah.\nInilah Kasus 2 yang dibaca mundur. Seandainya $P(c)$ memisahkan, resep Lema 2 akan menghasilkan $\\exists x\\, P(x)$ sebagai pemisah untuk himpunan yang lama, dan itu menuntut $\\Delta_4 \\vDash \\lnot \\exists x\\, P(x)$, yang jelas salah. Dunia bersama yang sama, dengan $c$ menunjuk takur itu, menunjukkan bahwa himpunan yang diperbesar dan $\\Delta_4$ tetap tak terpisahkan.",
+        "formula": "\\Gamma_4 \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\} \\vDash P(c), \\qquad \\Delta_4 \\not\\vDash \\lnot P(c)",
+        "formulaCaption": "Memastikan sesuatu tentang Kembang di satu sisi belum cukup; sisi lain harus menolaknya, padahal ia tak tahu siapa Kembang."
+      },
+      {
+        "id": "sec-henkin",
+        "badge": "Tautan · Saksi Henkin",
+        "title": "Nomor untuk Siapa pun Dia, Sekali Lagi",
+        "analogy": "Di dinding kantor suaka tergantung peta tempat setiap jalak bercincin terakhir terlihat. Setiap kali penjaga melaporkan ada jalak baru di suatu tempat, jalak itu segera diberi cincin dan nama. Luh Ayu teringat kuliahnya dulu. “Ini persis yang dilakukan Henkin di bukti kelengkapan,” katanya kepada Zul. “Setiap kalimat ada sesuatu yang begini diberi saksi bernama. Bedanya, dulu yang dijaga supaya bukunya tetap tidak bertentangan. Sekarang yang dijaga supaya kedua buku tetap tak bisa dipisahkan.”",
+        "explanation": "Pembaca yang sudah menamatkan bukti kelengkapan di Tahap Logika Orde Pertama akan mengenali pola Lema 2. Di topik Nomor untuk Siapa pun Dia, setiap kalimat berbentuk $\\exists x\\, \\sigma$ dipasangkan dengan saksi: kalimat $\\exists x\\, \\sigma \\to \\sigma[c/x]$ untuk konstanta baru $c$. Di sana yang dibuktikan adalah bahwa menambah saksi tidak merusak konsistensi.\nLema 2 adalah versi yang sama untuk ketakterpisahan. Ini bukan kebetulan. Bukti Teorema Interpolasi di topik berikutnya meniru bukti kelengkapan: dari sebuah pasangan himpunan yang tak terpisahkan dibangun pasangan yang maksimal dan kaya saksi, lalu dari nama-nama saksi itu dibangun sebuah model. Supaya model itu bisa dibangun dari nama, setiap kalimat ada sesuatu harus punya saksi bernama, persis seperti di bukti kelengkapan.\nLema 1 juga punya rekan di sana. Bukti kelengkapan menambahkan konstanta baru ke bahasa dan perlu tahu bahwa penambahan itu tidak merusak konsistensi. Lema 1 menjamin bahwa penambahan konstanta baru tidak merusak ketakterpisahan.",
+        "formula": "\\text{kelengkapan: } \\exists x\\, \\sigma \\to \\sigma[c/x] \\text{ menjaga konsistensi} \\qquad \\text{interpolasi: } \\sigma[c/x] \\text{ menjaga ketakterpisahan}",
+        "formulaCaption": "Langkah memberi saksi yang sama, kini menjaga sifat yang lain."
+      },
+      {
+        "id": "sec-role",
+        "badge": "Arah · Untuk Apa Dua Lema Ini",
+        "title": "Buku Saku yang Tumbuh Halaman demi Halaman",
+        "analogy": "Menjelang malam, Zul merangkum rencana mereka untuk buku saku. “Mulai dari dua buku yang tak bisa dipisahkan dengan kata bersama. Lalu kita tambahkan kalimat satu per satu ke Buku Barat atau Buku Timur, asal keduanya tetap tak bisa dipisahkan. Setiap kali tertulis ada seekor burung yang begini, burung itu langsung diberi cincin bernama.” Luh Ayu menambahkan, “Dan sebelum mulai, kita pastikan dulu bahwa membuka laci cincin baru tak membuat kedua buku jadi bisa dipisahkan. Itu Lema 1. Memasang cincin pada saksi itu Lema 2.”",
+        "explanation": "Inilah peran kedua lema dalam bukti Teorema Interpolasi Craig, yang diuraikan lengkap di topik berikutnya.\nBukti itu berjalan lewat kontraposisi. Misalkan tak ada interpolan untuk $\\varphi$ dan $\\psi$. Dengan kata lain, $\\{\\varphi\\}$ dan $\\{\\lnot \\psi\\}$ tak terpisahkan di $\\mathcal{L}_0$, bahasa simbol bersama $\\varphi$ dan $\\psi$.\nLangkah awal memakai Lema 1: $\\{\\varphi\\}$ dan $\\{\\lnot \\psi\\}$ juga tak terpisahkan di $\\mathcal{L}_0'$. Kini tersedia nama-nama baru tanpa risiko.\nLalu kedua himpunan diperbesar langkah demi langkah. Kalimat-kalimat bahasa $\\varphi$ (ditambah nama baru) diperiksa satu per satu, dan sebuah kalimat dimasukkan ke sisi $\\varphi$ bila kedua sisi tetap tak terpisahkan sesudahnya; begitu pula kalimat-kalimat bahasa $\\psi$ untuk sisi $\\lnot \\psi$. Setiap kali kalimat yang dimasukkan berbentuk $\\exists x\\, \\sigma$, saksinya $\\sigma[c/x]$ dengan $c$ baru ikut dimasukkan. Lema 2 menjamin langkah itu tidak merusak ketakterpisahan.\nHasil akhirnya pasangan $(\\Gamma^*, \\Delta^*)$ yang tak terpisahkan, maksimal, dan kaya saksi. Dari pasangan itu dibangun sebuah struktur tempat $\\varphi$ benar dan $\\psi$ salah, sehingga $\\varphi \\to \\psi$ tidak valid. Itulah kontraposisi Teorema Interpolasi.",
+        "formula": "(\\{\\varphi\\}, \\{\\lnot \\psi\\}) \\text{ tak terpisahkan di } \\mathcal{L}_0 \\;\\overset{\\text{Lema 1}}{\\Longrightarrow}\\; \\text{di } \\mathcal{L}_0' \\;\\overset{\\text{Lema 2}}{\\leadsto}\\; (\\Gamma^*, \\Delta^*) \\;\\leadsto\\; \\mathfrak{M} \\vDash \\varphi \\land \\lnot \\psi",
+        "formulaCaption": "Lema 1 membuka persediaan nama, Lema 2 mengizinkan setiap saksi diberi nama, dan bukti Craig membangun dunia tandingan."
+      },
+      {
+        "id": "sec-latihan",
+        "badge": "Latihan · Coba Sendiri",
+        "title": "Empat Soal dari Menara Pandang",
+        "analogy": "Sebelum Zul pulang ke Lombok, Luh Ayu menyelipkan selembar kertas di Buku Timur. Isinya empat soal untuk para penjaga di tepi timur. “Kalau mereka bisa menjawab semuanya,” katanya, “mereka paham buku saku kita, walaupun belum pernah ke sini.” Zul membaca soal pertama dan tertawa. “Membalik pemisah? Itu sih seperti menyeberang balik dari Lombok ke Bali.”",
+        "explanation": "Latihan di luar naskah. Jawaban ada di bawah setiap soal, tetapi cobalah dulu sendiri.\nSoal 1. Tunjukkan bahwa bila $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$, maka $\\lnot \\chi$ memisahkan $\\Delta$ dan $\\Gamma$. Jawaban: $\\Delta \\vDash \\lnot \\chi$ sudah diketahui, dan $\\Gamma \\vDash \\chi$ berarti setiap model $\\Gamma$ membuat $\\lnot \\lnot \\chi$ benar, jadi $\\Gamma \\vDash \\lnot \\lnot \\chi$.\nSoal 2. Tunjukkan bahwa bila $\\Gamma$ tak terpenuhkan, maka $\\exists x\\,(x \\neq x)$ memisahkan $\\Gamma$ dan $\\Delta$ apa pun. Jawaban: $\\Gamma$ tak punya model, jadi $\\Gamma \\vDash \\exists x\\,(x \\neq x)$ dengan sendirinya. Kalimat $\\lnot \\exists x\\,(x \\neq x)$ benar di setiap struktur, jadi $\\Delta \\vDash \\lnot \\exists x\\,(x \\neq x)$. Pemisah ini tak memakai kosakata apa pun selain $=$.\nSoal 3. Lema 1 untuk dua konstanta baru. Misalkan $\\Gamma \\vDash \\chi[c/x][d/y]$ dan $\\Delta \\vDash \\lnot \\chi[c/x][d/y]$ dengan $c, d$ baru dan $\\chi$ di $\\mathcal{L}_0$. Pemisah apa di $\\mathcal{L}_0$ yang dihasilkan resep naskah? Jawaban: $\\forall x\\, \\forall y\\, \\chi$; generalisasi dipakai dua kali, sekali untuk setiap konstanta, dan kontraposisi berjalan seperti sebelumnya.\nSoal 4. Tunjukkan bahwa $\\chi$ interpolan untuk $\\varphi$ dan $\\psi$ jika dan hanya jika $\\chi$ memisahkan $\\{\\varphi\\}$ dan $\\{\\lnot \\psi\\}$ dan setiap konstanta, simbol fungsi, dan simbol predikat di $\\chi$ muncul di $\\varphi$ dan juga di $\\psi$. Jawaban: $\\vDash \\varphi \\to \\chi$ setara dengan $\\varphi \\vDash \\chi$ (Teorema Deduksi dengan himpunan premis kosong), dan $\\vDash \\chi \\to \\psi$ setara dengan $\\chi \\vDash \\psi$, yang setara dengan $\\lnot \\psi \\vDash \\lnot \\chi$. Simbol $\\lnot \\psi$ sama dengan simbol $\\psi$.",
+        "formula": "\\Gamma \\vDash \\chi, \\; \\Delta \\vDash \\lnot \\chi \\;\\Longrightarrow\\; \\Delta \\vDash \\lnot \\chi, \\; \\Gamma \\vDash \\lnot \\lnot \\chi; \\qquad \\chi[c/x][d/y] \\;\\leadsto\\; \\forall x\\, \\forall y\\, \\chi",
+        "formulaCaption": "Membalik pemisah, pemisah tanpa kosakata, Lema 1 untuk dua nama, dan interpolan sebagai pemisah."
+      },
+      {
+        "id": "sec-next",
+        "badge": "Penutup · Langkah Berikutnya",
+        "title": "Garis Cahaya di Atas Selat",
+        "analogy": "Malam itu Luh Ayu duduk sendirian di puncak menara pandang. Lampu-lampu Lombok berkelip di seberang selat, dan di atasnya bintang-bintang seperti tumpahan garam. Buku saku di pangkuannya sudah berisi aturan main dan dua lema. Ia teringat kain Dadong Ketut: bila ada satu kain yang cocok dengan kedua pesanan, tak ada aturan yang bisa memisahkannya. Lalu ia bertanya kepada dirinya sendiri dengan arah sebaliknya. Bila tak ada satu pun kalimat dari kata bersama yang bisa memisahkan kedua buku, mungkinkah selalu ada satu dunia tempat keduanya benar bersama? Di bawah, arus selat terus mengalir, seolah ada garis tipis yang hanya kelihatan dari atas.",
+        "explanation": "Ringkasnya. Interpolan untuk $\\varphi$ dan $\\psi$ adalah kalimat $\\chi$ dengan $\\varphi \\vDash \\chi$ dan $\\chi \\vDash \\psi$; dengan kontraposisi, $\\chi$ memisahkan $\\varphi$ dan $\\lnot \\psi$. Diperumum ke himpunan: $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$ bila $\\Gamma \\vDash \\chi$ dan $\\Delta \\vDash \\lnot \\chi$, dan tanpa kalimat semacam itu keduanya tak terpisahkan. Lema 1: nama-nama baru tak menciptakan pemisah, karena pemisah $\\chi[c/x]$ bisa diganti $\\forall x\\, \\chi$. Lema 2: menambahkan saksi bernama $\\sigma[c/x]$ di samping $\\exists x\\, \\sigma$ tak merusak ketakterpisahan.\nPertanyaan Luh Ayu di menara adalah arah topik berikutnya, Teorema Interpolasi Craig. Di sana kedua lema dipakai untuk membangun, dari $\\varphi$ dan $\\lnot \\psi$ yang tak terpisahkan, sebuah struktur tempat keduanya benar. Hasilnya: bila $\\vDash \\varphi \\to \\psi$, interpolan pasti ada. Sesudahnya, topik tentang keterdefinisian memakai teorema itu untuk menunjukkan bahwa arti yang terkunci secara tersirat selalu bisa dituliskan secara tersurat.",
+        "formula": "\\text{tak ada } \\chi \\text{ di } \\mathcal{L}_0 \\text{ yang memisahkan } \\varphi, \\lnot \\psi \\;\\Longrightarrow\\; \\text{ada } \\mathfrak{M} \\vDash \\varphi \\land \\lnot \\psi",
+        "formulaCaption": "Bentuk kontraposisi Teorema Interpolasi Craig, yang dibuktikan di topik berikutnya dengan bantuan kedua lema."
+      }
+    ]
+  },
+  "shortStory": {
+    "title": "Buku Saku untuk Dua Tepi",
+    "subtitle": "Sebuah cerpen tentang dua buku catatan burung dari dua tepi Selat Lombok, satu kalimat yang hanya boleh memakai kata bersama, cincin kaki yang belum bernama, dan seorang nenek penenun cepuk yang tahu kapan sebuah garis mustahil ditarik, di Nusa Penida",
+    "setting": "Pesisir timur dan dataran tinggi Nusa Penida, Klungkung, Bali, pada musim kemarau: petak-petak rumput laut di depan Suana yang tampak saat air surut, terpal jemur hijau di halaman rumah, suaka burung tempat jalak Bali dilepas dan dilindungi awig-awig desa adat, sebuah menara pandang bambu baru di bibir tebing timur yang lensanya mengawasi dua tepi selat, Tebing Atuh dengan pohon-pohon tua di bibirnya, desa Tanglad tempat kain cepuk ditenun, dan di seberang Selat Lombok, puncak Rinjani yang mengapung di atas awan",
+    "backgroundImage": "/images/pemisahan-kalimat/cerpen-latar.webp",
+    "paragraphs": [
+      "Kalau air surut jauh, laut di depan Suana berubah menjadi papan catur hijau. Petak-petak rumput laut milik warga terbentang di atas pasir basah, dibatasi patok bambu dan tali ris yang diberi pelampung botol plastik. Keluarga Luh Ayu sudah tiga keturunan menanam rumput laut di sana. Tetapi Luh Ayu, lulusan matematika yang pulang kampung, memilih bekerja di suaka burung. Tugasnya mencatat: jalak Bali mana yang dilepas, di mana ia terakhir terlihat, cincin kaki mana yang dipasang. Desa-desa adat di pulau itu sudah lama menyepakati awig-awig, aturan adat yang melarang siapa pun menangkap atau mengganggu burung. Setiap pagi yang cerah, dari tebing timur, Luh Ayu bisa melihat puncak Rinjani di Lombok mengapung di atas awan, di seberang selat yang dalam dan berarus deras.",
+      "Pagi itu Zul datang dengan kapal cepat yang singgah di Lembongan. Ia pengamat burung dari Lombok Timur, orang Sasak yang tertawa lebih keras daripada siapa pun di dermaga. Di tangannya ada tas plastik tahan air berisi Buku Timur, kumpulan catatan lapangan dari tepi timur selat. Luh Ayu memegang Buku Barat. Suaka di Nusa Penida dan kelompok pengamat di Lombok sedang menyusun buku saku bersama untuk para penjaga burung di kedua tepi. Satu aturan sudah mereka sepakati sejak awal: setiap kalimat di buku saku hanya boleh memakai kata yang dipakai kedua buku catatan. Penjaga di tepi barat tak mengenal nama-nama burung tepi timur, dan sebaliknya. Kata yang hanya dikenal satu tepi tak berguna bagi tepi yang lain.",
+      "Mereka bekerja di menara pandang yang baru selesai dibangun di bibir tebing timur. Menara itu dirakit tukang-tukang kampung dari bambu petung dan papan bekas jukung, diikat dengan tali ijuk, dan di puncaknya terpasang deretan lensa pengamat bertenaga surya yang mengawasi burung di kedua tepi selat. Di meja kayu, Luh Ayu membuka salinan buku tua karya Wallace. Pada tahun 1856 Wallace menyeberang dari Bali ke Lombok dan heran: di Bali ia melihat takur dan pelatuk, di Lombok ia bertemu kakatua, burung pengisap madu, dan burung gosong. Garis yang kelak dinamai menurut Wallace melintas di selat di depan mereka. “Wallace memisahkan dua tepi dengan pengamatan,” kata Zul. “Kita mau memisahkan dua buku dengan satu kalimat.”",
+      "Yang mereka cari terdengar sederhana. Satu kalimat penanda, dari kata-kata bersama, yang dipastikan benar oleh Buku Barat dan dipastikan salah oleh Buku Timur. Luh Ayu teringat kuliah logikanya dulu tentang Teorema Interpolasi: bila satu kalimat mengakibatkan kalimat lain, selalu ada kalimat penengah yang hanya memakai kosakata bersama keduanya. Penengah itu diakibatkan kalimat pertama dan mengakibatkan kalimat kedua. Zul mengerutkan dahi pada bagian kedua. Luh Ayu membaliknya untuknya. “Kalimat penengah mengakibatkan kalimat kedua, artinya: setiap dunia tempat kalimat kedua salah adalah dunia tempat penengahnya salah juga. Kontraposisi.” Zul menatap selat. “Jadi satu kalimat dipaksa benar oleh yang pertama, dan dipaksa salah oleh kebalikan yang kedua.” “Persis. Penengah itu pemisah.”",
+      "“Tapi kita tidak punya dua kalimat,” kata Zul, menepuk Buku Timur yang tebalnya hampir dua jari. “Kita punya dua buku. Dan setiap musim halamannya bertambah.” Luh Ayu mengangguk dan menulis aturan main di halaman pertama buku saku. Sebuah kalimat disebut pemisah bila setiap dunia yang cocok dengan Buku Barat membuat kalimat itu benar, dan setiap dunia yang cocok dengan Buku Timur membuat kalimat itu salah. Bila kalimat semacam itu tidak ada, kedua buku disebut tak terpisahkan. “Dunia yang cocok itu maksudnya pulau sungguhan?” tanya Zul. “Bukan cuma itu,” jawab Luh Ayu. “Setiap dunia kecil yang tak bertentangan dengan satu halaman pun dari bukunya. Pulau sungguhan hanya salah satunya.”",
+      "Siang itu air surut sampai ke ujung petak terjauh. Di halaman rumah, Luh Ayu membentangkan terpal jemur rumput laut dan menggambar di atasnya dengan tali ris. Sebuah persegi panjang besar untuk semua dunia yang mungkin. Satu tali melengkung dari sisi bawah ke sisi atas, membelah persegi itu: di kiri tali, dunia-dunia tempat kalimat pemisah benar; di kanan, dunia-dunia tempat ia salah. Komang, adiknya yang berumur dua belas tahun, disuruh membuat dua lingkaran dari potongan tali. Lingkaran kiri untuk dunia-dunia Buku Barat, lingkaran kanan untuk dunia-dunia Buku Timur. “Kalimat kita pemisah,” kata Luh Ayu, “kalau lingkaran kiri seluruhnya di kiri tali, dan lingkaran kanan seluruhnya di kanan tali.” Komang memandangi gambar itu lama. “Berarti dua lingkaran itu tak boleh bersentuhan, Kak.”",
+      "Untuk berlatih, mereka meringkas kedua buku menjadi beberapa kalimat saja. Buku Barat ringkas: ada takur, dan setiap takur memahat lubang sarangnya sendiri di batang kayu. Buku Timur ringkas: setiap burung adalah kakatua atau gosong, dan tak ada kakatua maupun gosong yang memahat lubang sarangnya sendiri. Zul menandai kata-kata dengan pensil. Takur hanya ada di Buku Barat. Kakatua dan gosong hanya di Buku Timur. Kata yang dipakai keduanya cuma satu: memahat lubang sarang sendiri. “Ada burung yang memahat lubang sarangnya sendiri,” Luh Ayu mengusulkan. Buku Barat memastikannya, sebab ada takur dan takur memahat. Buku Timur menolaknya, sebab setiap burungnya kakatua atau gosong, dan tak satu pun memahat. Zul mencoba kalimat lain, setiap burung memahat lubang sarangnya sendiri, dan gagal: Buku Barat tak menjamin semua burung di dunianya takur.",
+      "Komang, yang sejak tadi menggulung tali, mengajukan usul. “Kak, kalau dua buku itu bertentangan, ambil saja satu kalimat dari Buku Barat. Pasti benar di dunia Buku Barat. Dan pasti salah di dunia Buku Timur, karena dua buku itu tak bisa benar bersama.” Luh Ayu tertawa dan mengacak rambut adiknya. Usul itu benar. Kalau dua buku bertentangan, beberapa halaman Buku Barat saja sudah bertentangan dengan beberapa halaman Buku Timur, dan rangkaian halaman Buku Barat itu menjadi pemisah. “Tapi penjaga di Lombok tak kenal kata takur,” katanya. “Pemisah dari kata apa saja itu murah. Pemisah dari kata bersama, itu yang mahal. Seluruh kesulitannya ada di situ.”",
+      "Sore harinya mereka naik ke Tanglad, desa di dataran tinggi tempat Dadong Ketut, nenek Luh Ayu, menenun kain cepuk dengan alat tenun yang ditopang di pinggang. Udara di sana lebih sejuk, dan dari halaman rumah Dadong terlihat laut di dua arah. Luh Ayu menceritakan permainan mereka. Dadong Ketut mendengarkan sambil menyusupkan benang pakan, lalu berkata, “Dulu ada dua orang memesan kain kepadaku. Yang satu minta kain dengan bidang merah. Yang lain minta kain dengan bidang bunga. Aku menenun satu kain merah yang ada bunganya, dan dua-duanya senang.” Ia menatap cucunya. “Kalau ada satu kain yang cocok dengan dua pesanan, tak ada aturan yang bisa memisahkan dua pesanan itu.” Lalu ia menunjuk garis tipis di antara dua bidang motif pada kainnya. “Garis ini tidak ditenun dengan benang khusus. Ia muncul dari benang lungsin yang melintasi kedua bidang.”",
+      "Kembali di suaka, Luh Ayu membuka laci tempat cincin kaki disimpan. Cincin-cincin baru di laci paling bawah belum dipasang dan belum pernah ditulis di buku mana pun, dan setiap musim kiriman baru datang. Zul memungut satu cincin bernama Cempaka. Ia meringkas dua buku yang lain: di Buku Barat, semua burung di sini takur dan setiap takur berkicau sebelum fajar; di Buku Timur, semua burung di sini kakatua dan tak ada kakatua yang berkicau sebelum fajar. “Kalimat pemisahku: Cempaka berkicau sebelum fajar,” katanya bangga. “Buku Barat memastikannya, karena siapa pun Cempaka, ia takur. Buku Timur menolaknya, karena siapa pun Cempaka, ia kakatua.” Luh Ayu mengangguk, lalu bertanya pelan, “Tapi apakah nama Cempaka memberi kita sesuatu yang tak bisa kita dapat tanpa nama itu?”",
+      "Ia tidak membaca kedua buku dari awal. Ia mencari halaman yang benar-benar dipakai: dua halaman dari Buku Barat, dua halaman dari Buku Timur, dan merangkai masing-masing menjadi satu kalimat panjang. Lalu ia menutup cincin Cempaka dengan telapak tangannya. “Halaman Buku Barat tak pernah menyebut Cempaka. Kalau halaman itu memastikan Cempaka berkicau sebelum fajar, siapa pun yang memakai cincin ini hasilnya sama. Artinya: setiap burung berkicau sebelum fajar.” Ia mencoret nama Cempaka dan menulis kalimat baru. Zul memeriksa sisi timur. “Buku Timur juga menolak kalimat barumu. Kalau setiap burung berkicau sebelum fajar, Cempaka pun begitu, padahal Buku Timur melarangnya.” Komang menyela, “Kalau di dunia Buku Timur tak ada burung sama sekali?” “Setiap dunia punya paling sedikit satu penghuni,” jawab kakaknya. “Itu aturan logika kita.”",
+      "Esok paginya mereka berjalan ke Tebing Atuh. Halaman terakhir Buku Barat memuat catatan penjaga tebing: ada seekor jalak yang bersarang di lubang pohon tua di dekat tebing itu, dan belum bercincin. Mereka menunggu di bawah pohon bersama penjaga tebing, menangkap jalak itu dengan hati-hati, dan memasang cincin baru bernama Kembang sebelum melepaskannya lagi. Malamnya Luh Ayu menulis di Buku Barat: Kembang bersarang di lubang pohon dekat Tebing Atuh. Zul mengerutkan dahi. “Bukumu sekarang menyebut nama yang spesifik. Jangan-jangan kalimat baru itu membuka jalan untuk memisahkan kedua buku, padahal kemarin tak bisa?”",
+      "Luh Ayu memeriksa dua kemungkinan. Kalau kalimat usulan tak menyebut Kembang, ambil dunia yang cocok dengan Buku Barat lama tempat kalimat itu salah; dunia itu pasti ada, sebab kemarin kedua buku tak bisa dipisahkan. Di dunia itu ada jalak di dekat Tebing Atuh. Pasang saja cincin Kembang padanya. Kalimat usulan tak peduli pada Kembang, jadi tetap salah, dan dunia itu kini cocok dengan Buku Barat yang baru. Kalau kalimat usulan menyebut Kembang, Buku Barat lama sebenarnya sudah memastikan bahwa ada jalak di dekat Tebing Atuh yang begitu, dan Buku Timur, yang tak tahu siapa Kembang, sudah menolak bahwa ada burung yang begitu. Kalimat tanpa nama itu sudah memisahkan buku yang lama. “Padahal kemarin mustahil,” kata Zul. “Jadi memasang cincin pada saksi itu aman.”",
+      "Di dinding kantor suaka tergantung peta tempat setiap jalak bercincin terakhir terlihat. Luh Ayu memandanginya dan teringat bukti kelengkapan yang dulu membuatnya begadang. “Henkin juga begini,” katanya. “Setiap kalimat ada sesuatu yang begini diberi saksi bernama.” Zul merangkum rencana buku saku. Mulai dari dua buku yang tak terpisahkan dengan kata bersama. Buka laci cincin baru; lema pertama di buku saku menjamin itu tak menciptakan pemisah. Tambahkan kalimat satu per satu ke Buku Barat atau Buku Timur, asal keduanya tetap tak terpisahkan. Setiap kali tertulis ada seekor burung yang begini, burung itu langsung diberi cincin bernama; lema kedua menjamin itu aman. “Lalu apa hasilnya kalau buku itu selesai?” tanya Zul. Luh Ayu tersenyum. “Itu bab berikutnya.”",
+      "Zul pulang dengan kapal sore. Sebelum ia naik, Luh Ayu menyelipkan selembar kertas berisi empat soal latihan di Buku Timur, untuk para penjaga di tepi timur. Malam itu Luh Ayu duduk sendirian di puncak menara pandang. Lampu-lampu Lombok berkelip di seberang selat, dan bintang-bintang bertabur seperti garam yang tumpah dari jemuran. Ia teringat kain merah berbunga Dadong Ketut: bila ada satu dunia yang cocok dengan kedua buku, tak ada kalimat yang bisa memisahkannya. Lalu ia bertanya dari arah sebaliknya. Bila tak ada satu pun kalimat dari kata bersama yang bisa memisahkan kedua buku, mungkinkah selalu ada satu dunia tempat keduanya benar bersama? Di bawah menara, arus selat terus mengalir ke selatan, seolah ada garis tipis di air yang hanya kelihatan dari atas."
+    ],
+    "intermezzos": [
+      {
+        "afterParagraphIndex": 2,
+        "image": "/images/pemisahan-kalimat/cerpen-intermezzo-1.webp",
+        "caption": "Di meja kayu menara pandang, dua buku catatan terbuka berdampingan di samping salinan buku tua Wallace dan sebuah teropong, sementara Rinjani mengapung di jendela.",
+        "quote": "Wallace memisahkan dua tepi dengan pengamatan. Kita mau memisahkan dua buku dengan satu kalimat."
+      },
+      {
+        "afterParagraphIndex": 8,
+        "image": "/images/pemisahan-kalimat/cerpen-intermezzo-2.webp",
+        "caption": "Dadong Ketut menenun kain cepuk di serambi rumahnya di Tanglad, dengan Luh Ayu duduk di sampingnya memperhatikan garis tipis di antara dua bidang motif.",
+        "quote": "Kalau ada satu kain yang cocok dengan dua pesanan, tak ada aturan yang bisa memisahkan dua pesanan itu."
+      }
+    ],
+    "mappings": [
+      {
+        "storyElement": "Buku Barat dan Buku Timur, catatan lapangan dua tepi selat",
+        "texConcept": "Dua himpunan kalimat",
+        "formula": "\\Gamma, \\; \\Delta",
+        "explanation": "Yang dipisahkan bukan dua kalimat, melainkan dua himpunan kalimat yang boleh terus bertambah, bahkan tak hingga."
+      },
+      {
+        "storyElement": "Aturan buku saku: hanya kata yang dipakai kedua buku",
+        "texConcept": "Bahasa simbol bersama",
+        "formula": "\\mathcal{L}_0",
+        "explanation": "Konstanta, simbol fungsi, dan simbol predikat yang muncul di Γ dan juga di Δ; tanda sama dengan tak dihitung."
+      },
+      {
+        "storyElement": "Kalimat penengah dari kuliah Luh Ayu",
+        "texConcept": "Interpolan",
+        "formula": "\\varphi \\vDash \\chi, \\quad \\chi \\vDash \\psi",
+        "explanation": "Kalimat yang diakibatkan premis, mengakibatkan simpulan, dan hanya memakai simbol bersama keduanya."
+      },
+      {
+        "storyElement": "Luh Ayu membalik syarat kedua untuk Zul",
+        "texConcept": "Kontraposisi",
+        "formula": "\\chi \\vDash \\psi \\iff \\lnot \\psi \\vDash \\lnot \\chi",
+        "explanation": "Setiap dunia tempat simpulan salah adalah dunia tempat penengahnya salah."
+      },
+      {
+        "storyElement": "Penengah itu pemisah",
+        "texConcept": "Interpolan untuk φ dan ψ memisahkan φ dan ¬ψ",
+        "formula": "\\varphi \\vDash \\chi, \\quad \\lnot \\psi \\vDash \\lnot \\chi",
+        "explanation": "Mencari interpolan sama dengan mencari pemisah."
+      },
+      {
+        "storyElement": "Aturan main di halaman pertama buku saku",
+        "texConcept": "Definisi memisahkan dan tak terpisahkan",
+        "formula": "\\Gamma \\vDash \\chi, \\quad \\Delta \\vDash \\lnot \\chi",
+        "explanation": "Tanpa kalimat semacam itu, kedua himpunan tak terpisahkan."
+      },
+      {
+        "storyElement": "Gambar tali ris di terpal jemur: persegi, tali lengkung, dua lingkaran",
+        "texConcept": "Gambar kelas model dalam naskah",
+        "formula": "\\operatorname{Mod}(\\Gamma) \\subseteq \\operatorname{Mod}(\\chi), \\quad \\operatorname{Mod}(\\Delta) \\subseteq \\operatorname{Mod}(\\lnot \\chi)",
+        "explanation": "Lingkaran model Γ di daerah χ, lingkaran model Δ di daerah ¬χ."
+      },
+      {
+        "storyElement": "Ada burung yang memahat lubang sarangnya sendiri",
+        "texConcept": "Contoh pemisah dari satu simbol bersama",
+        "formula": "\\exists x\\, M(x)",
+        "explanation": "Contoh di luar naskah: hanya M yang muncul di kedua himpunan, dan itu sudah cukup."
+      },
+      {
+        "storyElement": "Usul Komang: salin saja satu kalimat Buku Barat",
+        "texConcept": "Pengayaan: pemisah dengan kosakata bebas",
+        "formula": "\\gamma = \\textstyle\\bigwedge \\Gamma_0",
+        "explanation": "Dengan kosakata bebas, Γ dan Δ terpisahkan tepat bila Γ ∪ Δ tak terpenuhkan; kesulitannya ada pada kosakata bersama."
+      },
+      {
+        "storyElement": "Kain merah berbunga yang cocok dengan dua pesanan",
+        "texConcept": "Model bersama menggagalkan setiap pemisah",
+        "formula": "\\mathfrak{M} \\vDash \\Gamma \\cup \\Delta",
+        "explanation": "Bila Γ ∪ Δ terpenuhkan, Γ dan Δ tak terpisahkan di bahasa apa pun."
+      },
+      {
+        "storyElement": "Cincin kaki di laci bawah yang belum dipasang",
+        "texConcept": "Konstanta baru",
+        "formula": "\\mathcal{L}_0' = \\mathcal{L}_0 \\cup \\{c_0, c_1, \\dots\\}",
+        "explanation": "Tak hingga banyak nama yang tidak muncul di Γ maupun Δ."
+      },
+      {
+        "storyElement": "Cempaka berkicau sebelum fajar",
+        "texConcept": "Pemisah yang memakai konstanta baru",
+        "formula": "\\chi[c/x]",
+        "explanation": "Pemisah di 𝓛₀′ yang menyebut nama baru, seperti di andaian bukti Lema 1."
+      },
+      {
+        "storyElement": "Hanya dua halaman dari setiap buku yang dipakai",
+        "texConcept": "Kekompakan dan konjungsi",
+        "formula": "\\gamma = \\textstyle\\bigwedge \\Gamma_0, \\quad \\delta = \\textstyle\\bigwedge \\Delta_0",
+        "explanation": "Bagian berhingga sudah cukup, dan bisa dirangkai menjadi satu kalimat."
+      },
+      {
+        "storyElement": "Nama Cempaka dicoret: setiap burung berkicau sebelum fajar",
+        "texConcept": "Lema 1: generalisasi dan kontraposisi",
+        "formula": "\\forall x\\, \\chi",
+        "explanation": "Karena c tak muncul di Γ dan Δ, yang dipastikan tentang c dipastikan tentang setiap benda."
+      },
+      {
+        "storyElement": "Pertanyaan Komang tentang dunia tanpa burung",
+        "texConcept": "Domain tak pernah kosong",
+        "formula": "\\forall x\\, \\lnot P(x) \\vDash \\lnot \\forall x\\, P(x)",
+        "explanation": "Langkah ∀x χ ⊨ χ[c/x] sah karena setiap struktur punya paling sedikit satu benda."
+      },
+      {
+        "storyElement": "Jalak di lubang pohon dekat Tebing Atuh diberi cincin Kembang",
+        "texConcept": "Lema 2: saksi bernama baru",
+        "formula": "\\exists x\\, \\sigma \\;\\leadsto\\; \\sigma[c/x]",
+        "explanation": "Menambah σ[c/x] di samping ∃x σ tak merusak ketakterpisahan."
+      },
+      {
+        "storyElement": "Dua kemungkinan yang diperiksa Luh Ayu",
+        "texConcept": "Dua kasus bukti Lema 2",
+        "formula": "c \\notin \\chi: \\text{ tafsirkan } c \\text{ sebagai saksi}; \\qquad c \\in \\chi: \\; \\exists x\\, \\chi \\text{ memisahkan}",
+        "explanation": "Kasus pertama memakai model yang sudah ada; kasus kedua mengubah pemisah menjadi ∃x χ."
+      },
+      {
+        "storyElement": "Rencana buku saku yang tumbuh, setiap burung yang ada langsung bercincin",
+        "texConcept": "Peran kedua lema dalam bukti Craig",
+        "formula": "(\\Gamma^*, \\Delta^*)",
+        "explanation": "Pasangan tak terpisahkan yang maksimal dan kaya saksi, dibangun di topik berikutnya."
+      }
+    ]
+  },
+  "fabel": {
+    "title": "Jalak Putih, Kakatua, dan Si Mungil",
+    "subtitle": "Dongeng ceria tentang dua tepi selat yang punya aturan berbeda, seekor anak burung tanpa nama di atas rakit rumput laut, dan elang laut tua yang tahu cara membuat satu kalimat yang adil untuk kedua tepi",
+    "ageLabel": "Usia 4–7 tahun",
+    "moral": "Kalimat yang adil untuk dua tepi memakai kata-kata yang dikenal keduanya. Dan bila sesuatu pasti benar tentang si kecil yang namanya tak pernah disebut siapa pun, sesuatu itu pasti benar tentang semua.",
+    "pages": [
+      {
+        "pageNumber": 1,
+        "title": "Dua Tepi Selat",
+        "text": "Di tebing pulau sebelah barat tinggal Jalak Putih dan teman-temannya. Di pantai pulau sebelah timur tinggal Kakatua Jambul Kuning dan teman-temannya. Di antara mereka mengalir selat yang biru dan deras. Burung barat punya kata-kata sendiri, burung timur juga. Hanya sedikit kata yang dikenal kedua tepi: pagi, sarang, laut, dan berkicau.",
+        "image": "/images/pemisahan-kalimat/fabel-1.webp",
+        "parentTip": "Setiap tepi punya kosakatanya sendiri, dan hanya sebagian kata yang dimiliki bersama. Dalam matematika, kata-kata bersama inilah satu-satunya bahan yang boleh dipakai untuk menulis kalimat pemisah."
+      },
+      {
+        "pageNumber": 2,
+        "title": "Aturan Dua Tepi",
+        "text": "Tepi barat punya aturan: “Semua burung di sini berkicau sebelum matahari terbit!” Tepi timur punya aturan lain: “Di sini, tak ada burung yang berkicau sebelum matahari terbit. Kami menunggu matahari dulu.” Elang Laut tua terbang berputar di atas selat. “Coba carikan aku satu kalimat,” serunya, “yang selalu benar di tepi barat dan selalu salah di tepi timur. Tapi pakai hanya kata yang kalian berdua kenal!”",
+        "image": "/images/pemisahan-kalimat/fabel-2.webp",
+        "parentTip": "Inilah soal pemisahan: satu kalimat yang dipastikan benar oleh aturan pertama dan dipastikan salah oleh aturan kedua, memakai kosakata bersama saja. Ajak anak menebak kalimat apa yang bisa dipakai."
+      },
+      {
+        "pageNumber": 3,
+        "title": "Si Mungil di Atas Rakit",
+        "text": "Pagi itu sebuah rakit rumput laut hanyut di tengah selat. Di atasnya duduk seekor anak burung yang lucu dan berbulu halus. Ia belum punya nama. Elang Laut memberinya nama: Si Mungil. Kakatua langsung berseru, “Aku punya kalimatnya! Si Mungil berkicau sebelum matahari terbit!” Kalau Si Mungil burung barat, kalimat itu benar. Kalau ia burung timur, kalimat itu salah.",
+        "image": "/images/pemisahan-kalimat/fabel-3.webp",
+        "parentTip": "Kakatua memakai nama baru, Si Mungil, yang tak pernah disebut dalam aturan mana pun. Dalam matematika, ini seperti pemisah yang memakai konstanta baru."
+      },
+      {
+        "pageNumber": 4,
+        "title": "Kalimat untuk Semua",
+        "text": "Elang Laut tertawa kecil. “Kalimatmu bagus, Kakatua. Tapi lihat: aturan barat tak pernah menyebut Si Mungil. Kalau aturan barat yakin Si Mungil berkicau pagi-pagi, itu karena aturan barat yakin semua burung berkicau pagi-pagi!” Jalak Putih mengangguk. “Jadi kalimatnya cukup: setiap burung berkicau sebelum matahari terbit.” Di barat, kalimat itu benar. Di timur, kalimat itu salah. Tak perlu nama baru!",
+        "image": "/images/pemisahan-kalimat/fabel-4.webp",
+        "parentTip": "Apa yang pasti benar tentang seekor burung yang tak pernah disebut namanya, pasti benar tentang setiap burung. Itulah inti Lema 1: nama baru tidak menambah kekuatan untuk memisahkan."
+      },
+      {
+        "pageNumber": 5,
+        "title": "Rumah Si Mungil",
+        "text": "Esok paginya, sebelum matahari terbit, Si Mungil membuka paruhnya dan berkicau, “Cuit, cuit!” Semua burung tertawa. “Ia berkicau sebelum matahari terbit,” kata Elang Laut, “jadi rakitnya mengikuti aturan barat.” Rakit itu pun hanyut pelan ke tebing barat, dan Jalak Putih menyambutnya. Kakatua sering terbang menyeberang untuk menjenguk. Dua tepi, satu kalimat, dan banyak sahabat.",
+        "image": "/images/pemisahan-kalimat/fabel-5.webp",
+        "parentTip": "Kalimat pemisah membantu mengenali aturan mana yang berlaku. Tanyakan kepada anak: kalau Si Mungil tidak berkicau pagi-pagi, ke tepi mana rakitnya akan hanyut?"
+      }
+    ]
+  },
+  "poem": {
+    "title": "Lelakaq Dua Tepi Selat",
+    "subtitle": "Sepuluh bait berbalas tentang dua buku catatan, satu kalimat dari kata bersama, cincin yang belum bernama, dan saksi yang diberi nama, dari tebing timur Nusa Penida dan pesisir Lombok",
+    "image": "/images/pemisahan-kalimat/puisi-art.webp",
+    "stanzas": [
+      {
+        "lines": [
+          "Rumput laut dijemur di Suana,",
+          "Tali ris terentang di tepi pantai;",
+          "Penengah dicari di antara keduanya,",
+          "Dari premis sampai simpulan tercapai."
+        ]
+      },
+      {
+        "lines": [
+          "Kapal cepat menyeberang selat,",
+          "Ombak memecah di lambung kayu;",
+          "Balikkan langkah, jangan tersesat:",
+          "Bila simpulan gagal, penengah pun layu."
+        ]
+      },
+      {
+        "lines": [
+          "Kain cepuk merah warnanya,",
+          "Ditenun nenek di Tanglad tinggi;",
+          "Benar di barat, salah di timurnya,",
+          "Itulah kalimat pemisah sejati."
+        ]
+      },
+      {
+        "lines": [
+          "Bau Nyale di pantai selatan,",
+          "Orang berduyun menjaring di laut;",
+          "Satu dunia memuat dua pesanan,",
+          "Tak ada garis yang bisa dirajut."
+        ]
+      },
+      {
+        "lines": [
+          "Gendang beleq ditabuh beramai,",
+          "Riuhnya sampai ke tepi muara;",
+          "Menyalin satu buku gampang dicapai,",
+          "Yang sulit memakai kata bersama."
+        ]
+      },
+      {
+        "lines": [
+          "Rinjani tinggi di seberang sana,",
+          "Puncaknya mengapung di atas awan;",
+          "Persegi dibelah garis lengkungnya,",
+          "Dua lingkaran di dua tepian."
+        ]
+      },
+      {
+        "lines": [
+          "Cincin baru di laci kayu,",
+          "Belum terpasang di kaki jalak;",
+          "Tanpa nama tak ada sekatmu,",
+          "Dengan nama baru pun tetap tak tampak."
+        ]
+      },
+      {
+        "lines": [
+          "Jukung bercadik di Selat Badung,",
+          "Layar terkembang menjemput angin;",
+          "Cempaka tak disebut, tak dikandung,",
+          "Yang pasti tentangnya, pasti tentang yang lain."
+        ]
+      },
+      {
+        "lines": [
+          "Jalak putih di Tebing Atuh,",
+          "Bersarang di lubang pohon tua;",
+          "Saksi diberi nama yang utuh,",
+          "Ketakterpisahan tetap terjaga."
+        ]
+      },
+      {
+        "lines": [
+          "Lampu Lombok berkelip malam,",
+          "Bintang bertabur di atas selat;",
+          "Bila tak terpisah, satu dunia diam-diam",
+          "Menampung keduanya, kelak terlihat."
+        ]
+      }
+    ],
+    "literaryNote": "Lelakaq adalah tradisi puisi lisan Sasak di Lombok yang bentuknya serupa pantun: dua baris sampiran, dua baris isi, dan sering dilantunkan berbalas. Di sini lelakaq ditulis dalam bahasa Indonesia dan dibayangkan sebagai balasan antara Zul dari tepi timur dan Luh Ayu dari tepi barat, sehingga sampirannya berganti-ganti dari dua tepi selat: rumput laut Suana, kapal cepat, kain cepuk Tanglad, Bau Nyale di pantai selatan Lombok, gendang beleq, Rinjani, laci cincin suaka, jukung di Selat Badung, Tebing Atuh, dan lampu Lombok di malam hari. Setiap bait bersajak a-b-a-b, dan baris isinya berturut-turut membawa satu gagasan: interpolan sebagai penengah; kontraposisi syarat kedua; definisi pemisah, $\\Gamma \\vDash \\chi$ dan $\\Delta \\vDash \\lnot \\chi$; dunia bersama yang menggagalkan setiap pemisah; kosakata bersama sebagai inti kesulitan; gambar kelas model; Lema 1, bahwa nama baru tak menciptakan pemisah; generalisasi dari $\\chi[c/x]$ ke $\\forall x\\, \\chi$; Lema 2, bahwa menamai saksi menjaga ketakterpisahan; dan pertanyaan yang dijawab Teorema Interpolasi di topik berikutnya."
+  },
+  "verse": {
+    "surahTitle": "Garis di Antara Dua Tepi",
+    "subtitle": "Sembilan ayat alegoris tentang dua kitab catatan, satu kalimat yang memakai bahasa bersama, nama-nama yang belum dipakai, dan saksi yang diberi nama tanpa mengubah apa pun",
+    "invocation": "Dengan kesabaran penjaga yang mencatat setiap burung tanpa menangkapnya, dan kejujuran seorang penenun yang tahu bahwa garis terbaik dibuat dari benang yang melintasi kedua sisi.",
+    "verses": [
+      {
+        "number": 1,
+        "text": "Perhatikanlah dua tepi yang dipisahkan selat yang dalam. Masing-masing memiliki kitab catatannya sendiri, dan masing-masing berbicara dengan kata-katanya sendiri.",
+        "gloss": "Dua himpunan kalimat $\\Gamma$ dan $\\Delta$, masing-masing dalam bahasanya; hanya sebagian simbol muncul di keduanya."
+      },
+      {
+        "number": 2,
+        "text": "Barang siapa mencari kalimat penengah di antara yang mendahului dan yang menyusul, carilah kalimat yang dipaksa benar oleh yang pertama dan dipaksa salah oleh kebalikan yang kedua.",
+        "gloss": "Interpolan $\\chi$ untuk $\\varphi$ dan $\\psi$: $\\varphi \\vDash \\chi$ dan, dengan kontraposisi, $\\lnot \\psi \\vDash \\lnot \\chi$. Jadi $\\chi$ memisahkan $\\varphi$ dan $\\lnot \\psi$."
+      },
+      {
+        "number": 3,
+        "text": "Inilah pemisah: kalimat yang dibenarkan oleh setiap dunia kitab yang satu, dan disalahkan oleh setiap dunia kitab yang lain. Bila tak ada kalimat semacam itu, keduanya tak terpisahkan.",
+        "gloss": "Definisi: $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$ bila $\\Gamma \\vDash \\chi$ dan $\\Delta \\vDash \\lnot \\chi$."
+      },
+      {
+        "number": 4,
+        "text": "Dan bila ada satu dunia yang menampung kedua kitab, maka tak ada garis yang dapat ditarik di antara keduanya, sebab garis itu harus sekaligus berada di kedua sisi dunia itu.",
+        "gloss": "Pengayaan di luar naskah: bila $\\Gamma \\cup \\Delta$ terpenuhkan, $\\Gamma$ dan $\\Delta$ tak terpisahkan di bahasa apa pun."
+      },
+      {
+        "number": 5,
+        "text": "Mudah memisahkan dengan bahasa salah satu tepi saja. Tetapi kalimat yang adil hanya memakai kata yang dikenal kedua tepi, dan di situlah kesukarannya.",
+        "gloss": "Pemisah dicari di $\\mathcal{L}_0$, bahasa simbol bersama $\\Gamma$ dan $\\Delta$. Tanpa batasan ini, setiap pasangan yang bertentangan langsung terpisahkan."
+      },
+      {
+        "number": 6,
+        "text": "Simpanlah nama-nama yang belum dipakai siapa pun, dan janganlah takut kepadanya. Apa yang tak dapat dipisahkan tanpa nama-nama itu, tak dapat pula dipisahkan dengannya.",
+        "gloss": "Lema 1: bila $\\Gamma$ dan $\\Delta$ tak terpisahkan di $\\mathcal{L}_0$, keduanya tak terpisahkan di $\\mathcal{L}_0'$, yaitu $\\mathcal{L}_0$ ditambah konstanta baru."
+      },
+      {
+        "number": 7,
+        "text": "Sebab kitab yang tak pernah menyebut sebuah nama tidak mengetahui apa pun yang khusus tentangnya. Apa yang dipastikannya tentang nama itu, dipastikannya tentang segala sesuatu.",
+        "gloss": "Bukti Lema 1: dari $\\gamma \\vDash \\chi[c/x]$ dengan $c$ tak muncul di $\\gamma$, generalisasi memberi $\\gamma \\vDash \\forall x\\, \\chi$; kontraposisi memberi $\\delta \\vDash \\lnot \\forall x\\, \\chi$."
+      },
+      {
+        "number": 8,
+        "text": "Dan bila sebuah kitab berkata ada seekor yang begini, berilah ia nama, dan tuliskanlah namanya. Nama itu tidak menambah dunia, hanya menunjuk apa yang sudah ada.",
+        "gloss": "Lema 2: bila $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$ tak terpisahkan dan $c$ baru, maka $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\}$ dan $\\Delta$ tak terpisahkan."
+      },
+      {
+        "number": 9,
+        "text": "Maka biarlah kedua kitab bertambah halaman demi halaman, dan setiap yang ada diberi nama, selama tak ada garis yang dapat ditarik di antaranya. Di ujung jalan itu sebuah dunia menunggu, tempat keduanya benar bersama.",
+        "gloss": "Peran kedua lema dalam bukti Teorema Interpolasi Craig di topik berikutnya: pasangan tak terpisahkan diperbesar menjadi $(\\Gamma^*, \\Delta^*)$, lalu dibangun model tempat $\\varphi$ benar dan $\\psi$ salah."
+      }
+    ],
+    "closingReflection": "Ada garis yang tak boleh ditarik dengan bahasa salah satu pihak saja. Garis yang adil dibuat dari kata-kata yang dikenal kedua tepi, seperti garis di kain cepuk yang muncul dari benang yang melintasi kedua bidangnya. Dan ketika kita memberi nama kepada yang belum bernama, kita tidak sedang mengubah dunia, hanya belajar menunjuknya. Barangkali begitu pula cara terbaik untuk berbicara di antara dua tepi mana pun: dengan kata bersama, dan dengan nama yang diberikan secara jujur."
+  },
+  "socratic": {
+    "title": "Bincang Sokrates: Bisakah Satu Kalimat Berlaku Adil untuk Dua Tepi?",
+    "setting": "Di puncak menara pandang bambu di tebing timur Nusa Penida, menjelang senja, ketika dua buku catatan terbuka di meja kayu, laci cincin kaki di sudut berisi nama-nama yang belum terpakai, dan lampu-lampu Lombok mulai menyala di seberang selat",
+    "turns": [
+      {
+        "id": "t1",
+        "speaker": "Sokrates",
+        "text": "Sahabatku, kalimat $\\chi$ adalah interpolan untuk $\\varphi$ dan $\\psi$ bila $\\varphi \\vDash \\chi$ dan $\\chi \\vDash \\psi$. Bagaimana syarat kedua bisa ditulis ulang supaya $\\psi$ berpindah ke kiri?",
+        "choices": [
+          {
+            "label": "Dengan kontraposisi: $\\chi \\vDash \\psi$ setara dengan $\\lnot \\psi \\vDash \\lnot \\chi$.",
+            "nextId": "t2",
+            "insight": "Tepat. Setiap struktur yang membuat $\\chi$ benar membuat $\\psi$ benar, tepat bila setiap struktur yang membuat $\\psi$ salah membuat $\\chi$ salah."
+          },
+          {
+            "label": "Menjadi $\\psi \\vDash \\chi$.",
+            "nextId": "t2",
+            "insight": "Itu kebalikan, bukan kontraposisi, dan keduanya tidak setara. Yang setara adalah $\\lnot \\psi \\vDash \\lnot \\chi$: negasikan kedua sisi dan tukar letaknya."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "speaker": "Sokrates",
+        "text": "Jadi interpolan memenuhi $\\varphi \\vDash \\chi$ dan $\\lnot \\psi \\vDash \\lnot \\chi$. Apa yang dilakukan kalimat $\\varphi$ dan $\\lnot \\psi$ terhadap $\\chi$?",
+        "choices": [
+          {
+            "label": "$\\varphi$ memaksa $\\chi$ benar, $\\lnot \\psi$ memaksa $\\chi$ salah. Naskah menyebutnya: $\\chi$ memisahkan $\\varphi$ dan $\\lnot \\psi$.",
+            "nextId": "t3",
+            "insight": "Benar. Mencari interpolan untuk $\\varphi$ dan $\\psi$ sama dengan mencari kalimat yang memisahkan $\\varphi$ dan $\\lnot \\psi$, dengan simbol bersama keduanya."
+          },
+          {
+            "label": "Keduanya memaksa $\\chi$ benar.",
+            "nextId": "t3",
+            "insight": "Periksa lagi: $\\lnot \\psi \\vDash \\lnot \\chi$ berarti setiap model $\\lnot \\psi$ membuat $\\chi$ salah. Jadi $\\varphi$ dan $\\lnot \\psi$ menarik $\\chi$ ke arah yang berlawanan."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "speaker": "Sokrates",
+        "text": "Naskah memperumum gagasan ini ke dua himpunan kalimat $\\Gamma$ dan $\\Delta$. Kapankah $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$?",
+        "choices": [
+          {
+            "label": "Bila $\\Gamma \\vDash \\chi$ dan $\\Delta \\vDash \\lnot \\chi$. Bila tak ada kalimat semacam itu, $\\Gamma$ dan $\\Delta$ tak terpisahkan.",
+            "nextId": "t4",
+            "insight": "Tepat. Itulah definisi dalam naskah. Perumuman ini perlu karena bukti Craig nanti memperbesar kedua sisi menjadi himpunan tak hingga."
+          },
+          {
+            "label": "Bila $\\chi$ benar di beberapa model $\\Gamma$ dan salah di beberapa model $\\Delta$.",
+            "nextId": "t4",
+            "insight": "Terlalu lemah. Pemisah harus benar di setiap model $\\Gamma$ dan salah di setiap model $\\Delta$, yaitu $\\Gamma \\vDash \\chi$ dan $\\Delta \\vDash \\lnot \\chi$."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "speaker": "Sokrates",
+        "text": "Naskah menggambar persegi panjang semua struktur, dibelah garis menjadi daerah $\\chi$ dan daerah $\\lnot \\chi$, dengan lingkaran $\\Gamma$ di satu sisi dan lingkaran $\\Delta$ di sisi lain. Apa yang dapat kita simpulkan tentang struktur yang menjadi model $\\Gamma$ sekaligus model $\\Delta$?",
+        "choices": [
+          {
+            "label": "Bila $\\chi$ memisahkan, struktur semacam itu tak ada, karena ia harus berada di daerah $\\chi$ dan daerah $\\lnot \\chi$ sekaligus.",
+            "nextId": "t5",
+            "insight": "Benar. Jadi bila $\\Gamma \\cup \\Delta$ terpenuhkan, $\\Gamma$ dan $\\Delta$ tak terpisahkan di bahasa apa pun. Ini pengamatan di luar naskah yang terbaca langsung dari gambarnya."
+          },
+          {
+            "label": "Struktur semacam itu berada di garis lengkung.",
+            "nextId": "t5",
+            "insight": "Setiap struktur membuat $\\chi$ benar atau salah, tak ada yang di tengah. Garis hanya batas; struktur model $\\Gamma$ dan $\\Delta$ sekaligus mustahil ada bila $\\chi$ memisahkan."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "speaker": "Sokrates",
+        "text": "Andaikan $\\Gamma \\cup \\Delta$ tak terpenuhkan dan kita boleh memakai simbol apa saja. Apakah pemisah selalu ada?",
+        "choices": [
+          {
+            "label": "Ya. Dengan kekompakan ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga yang bertentangan dengan suatu $\\Delta_0 \\subseteq \\Delta$ berhingga, dan konjungsi $\\gamma$ dari $\\Gamma_0$ memisahkan. Tetapi $\\gamma$ mungkin memakai simbol yang tak ada di $\\Delta$.",
+            "nextId": "t6",
+            "insight": "Tepat, dan ini pengayaan di luar naskah. Dengan kosakata bebas, terpisahkan berarti sama dengan bertentangan. Seluruh kesulitan ada pada tuntutan kosakata bersama."
+          },
+          {
+            "label": "Tidak selalu, karena $\\Gamma$ bisa tak hingga.",
+            "nextId": "t6",
+            "insight": "Kekompakan mengatasi ketakhinggaan: bagian berhingga $\\Gamma_0$ sudah cukup, dan konjungsinya memisahkan. Yang tak dijamin adalah bahwa konjungsi itu hanya memakai simbol bersama."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "speaker": "Sokrates",
+        "text": "Naskah memakai $\\mathcal{L}_0$, bahasa yang memuat setiap konstanta, simbol fungsi, dan simbol predikat yang muncul di $\\Gamma$ dan juga di $\\Delta$, serta $\\mathcal{L}_0'$, yaitu $\\mathcal{L}_0$ ditambah konstanta baru $c_0, c_1, \\dots$. Mengapa tanda $=$ tidak dihitung?",
+        "choices": [
+          {
+            "label": "Karena $=$ simbol logis, seperti $\\lnot$ dan $\\forall$, yang tersedia di setiap bahasa.",
+            "nextId": "t7",
+            "insight": "Benar. Kalimat seperti $\\exists x\\,(x \\neq x)$ atau $\\exists x\\,(x = x)$ boleh dipakai sebagai pemisah di bahasa mana pun, termasuk bahasa tanpa kosakata."
+          },
+          {
+            "label": "Karena $=$ tak pernah muncul di $\\Gamma$ atau $\\Delta$.",
+            "nextId": "t7",
+            "insight": "Tanda $=$ boleh saja muncul. Ia tak dihitung karena ia bagian dari logikanya sendiri, bukan kosakata yang dipilih pemakai bahasa."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "speaker": "Sokrates",
+        "text": "Lema 1 berkata: bila $\\Gamma$ dan $\\Delta$ tak terpisahkan di $\\mathcal{L}_0$, keduanya tak terpisahkan di $\\mathcal{L}_0'$. Andaikan sebaliknya, dan $\\chi[c/x]$ memisahkan di $\\mathcal{L}_0'$ dengan $c$ baru. Mengapa kita boleh menyempitkan $\\Gamma$ dan $\\Delta$ menjadi himpunan berhingga?",
+        "choices": [
+          {
+            "label": "Karena kekompakan: dari $\\Gamma \\vDash \\chi[c/x]$ ada $\\Gamma_0 \\subseteq \\Gamma$ berhingga dengan $\\Gamma_0 \\vDash \\chi[c/x]$, dan begitu pula untuk $\\Delta$.",
+            "nextId": "t8",
+            "insight": "Tepat. Dari $\\Gamma_0$ dan $\\Delta_0$ dibentuk konjungsi $\\gamma$ dan $\\delta$, dan $c$ tak muncul di keduanya."
+          },
+          {
+            "label": "Karena $\\Gamma$ dan $\\Delta$ memang selalu berhingga.",
+            "nextId": "t8",
+            "insight": "Tidak; keduanya boleh tak hingga, dan di bukti Craig memang akan tak hingga. Kekompakanlah yang memberi bagian berhingga yang sudah cukup."
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "speaker": "Sokrates",
+        "text": "Kita punya $\\gamma \\vDash \\chi[c/x]$, dan $c$ tak muncul di $\\gamma$. Apa yang boleh kita simpulkan?",
+        "choices": [
+          {
+            "label": "$\\gamma \\vDash \\forall x\\, \\chi$, dengan generalisasi: karena $\\gamma$ tak tahu apa pun tentang $c$, yang dipastikannya tentang $c$ berlaku untuk setiap benda.",
+            "nextId": "t9",
+            "insight": "Benar. Di sisi lain, $\\delta \\vDash \\lnot \\chi[c/x]$ memberi $\\chi[c/x] \\vDash \\lnot \\delta$, lalu $\\forall x\\, \\chi \\vDash \\lnot \\delta$, lalu $\\delta \\vDash \\lnot \\forall x\\, \\chi$."
+          },
+          {
+            "label": "$\\gamma \\vDash \\exists x\\, \\chi$ saja.",
+            "nextId": "t9",
+            "insight": "Itu memang benar juga, tetapi terlalu lemah untuk bukti ini. Karena $c$ tak muncul di $\\gamma$, kita mendapat yang lebih kuat: $\\gamma \\vDash \\forall x\\, \\chi$. Bentuk $\\forall$ inilah yang ditolak $\\delta$."
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "speaker": "Sokrates",
+        "text": "Dengan monotonisitas, $\\Gamma \\vDash \\forall x\\, \\chi$ dan $\\Delta \\vDash \\lnot \\forall x\\, \\chi$. Mengapa ini kontradiksi?",
+        "choices": [
+          {
+            "label": "Karena $\\forall x\\, \\chi$ tidak memuat $c$ dan seluruhnya di $\\mathcal{L}_0$, jadi ia memisahkan $\\Gamma$ dan $\\Delta$ di $\\mathcal{L}_0$, padahal keduanya tak terpisahkan di sana.",
+            "nextId": "t10",
+            "insight": "Tepat. Lema 1 terbukti: nama-nama baru tak menciptakan pemisah yang tak sudah ada."
+          },
+          {
+            "label": "Karena $\\Gamma$ dan $\\Delta$ menjadi tak terpenuhkan.",
+            "nextId": "t10",
+            "insight": "Tak ada yang berkata begitu. Kontradiksinya terletak pada bahasa: $\\forall x\\, \\chi$ adalah pemisah di $\\mathcal{L}_0$, bertentangan dengan andaian ketakterpisahan di $\\mathcal{L}_0$."
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "speaker": "Sokrates",
+        "text": "Lema 2 berkata: bila $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$ tak terpisahkan dan $c$ baru, maka menambah $\\sigma[c/x]$ tidak membuat keduanya terpisahkan. Andaikan $\\chi$ memisahkan sesudah penambahan, dan $c$ tak muncul di $\\chi$. Apa yang salah?",
+        "choices": [
+          {
+            "label": "$\\Gamma \\cup \\{\\exists x\\, \\sigma, \\lnot \\chi\\}$ punya model, sebab kalau tidak $\\chi$ sudah memisahkan sebelum penambahan. Tafsirkan $c$ sebagai saksi $\\exists x\\, \\sigma$ di model itu, dan $\\chi$ tetap salah di sana.",
+            "nextId": "t11",
+            "insight": "Benar. Karena $c$ tak muncul di $\\Gamma$, $\\sigma$, maupun $\\chi$, mengubah tafsiran $c$ tak mengubah nilai mereka. Jadi $\\chi$ bukan pemisah."
+          },
+          {
+            "label": "Tak ada yang salah; $\\chi$ memang pemisah.",
+            "nextId": "t11",
+            "insight": "Kalau $\\chi$ tak menyebut $c$, satu-satunya tambahan, yaitu $\\sigma[c/x]$, bisa dipenuhi dengan menunjuk saksi yang sudah dijamin ada. Model tempat $\\chi$ salah tetap ada, jadi $\\chi$ bukan pemisah."
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "speaker": "Sokrates",
+        "text": "Dan bila $c$ muncul di pemisahnya, sehingga pemisah itu $\\chi[c/x]$, kalimat tanpa $c$ apa yang ternyata sudah memisahkan himpunan yang lama?",
+        "choices": [
+          {
+            "label": "$\\exists x\\, \\chi$. Dari $\\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\forall x\\,(\\sigma \\to \\chi)$ didapat $\\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\exists x\\, \\chi$, dan dari $\\Delta \\vDash \\lnot \\chi[c/x]$ didapat $\\Delta \\vDash \\lnot \\exists x\\, \\chi$.",
+            "nextId": "t12",
+            "insight": "Tepat. Teorema Deduksi, generalisasi, dan saksi $\\exists x\\, \\sigma$ bekerja sama. Kedua kasus berujung kontradiksi, dan Lema 2 terbukti."
+          },
+          {
+            "label": "$\\forall x\\, \\chi$, seperti di Lema 1.",
+            "nextId": "t12",
+            "insight": "Sisi $\\Gamma$ tidak menjamin $\\forall x\\, \\chi$, karena $\\sigma[c/x]$ memberi informasi khusus tentang $c$. Yang dijamin hanyalah bahwa saksi $\\sigma$ memenuhi $\\chi$, jadi $\\exists x\\, \\chi$."
+          }
+        ]
+      },
+      {
+        "id": "t12",
+        "speaker": "Sokrates",
+        "text": "Engkau kini memegang pekerjaan dasar bukti Teorema Interpolasi. Interpolan untuk $\\varphi$ dan $\\psi$ adalah pemisah untuk $\\varphi$ dan $\\lnot \\psi$, dan gagasan memisahkan berlaku untuk himpunan: $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$ bila $\\Gamma \\vDash \\chi$ dan $\\Delta \\vDash \\lnot \\chi$. Kesulitannya bukan pada memisahkan, melainkan pada memisahkan dengan kosakata bersama. Lema 1 menjamin bahwa membuka persediaan nama baru tak menciptakan pemisah, sebab $\\chi[c/x]$ bisa diganti $\\forall x\\, \\chi$. Lema 2 menjamin bahwa memberi nama kepada saksi kalimat $\\exists x\\, \\sigma$ tak merusak ketakterpisahan, sebab pemisah $\\chi[c/x]$ akan berubah menjadi $\\exists x\\, \\chi$. Di topik berikutnya, kedua lema ini dipakai untuk memperbesar $\\{\\varphi\\}$ dan $\\{\\lnot \\psi\\}$ sampai dari keduanya bisa dibangun satu dunia. Malam ini, bila engkau melihat lampu di seberang selat, ingatlah bahwa kalimat yang adil untuk dua tepi ditulis dengan kata-kata yang dikenal keduanya."
+      }
+    ]
+  },
+  "thread": {
+    "authorName": "Luh Ayu · Catatan Dua Tepi",
+    "authorHandle": "@luhayu_tebingtimur",
+    "authorBio": "Pencatat di suaka burung Nusa Penida. Anak petani rumput laut Suana, lulusan matematika. Suka jalak bercincin, kain cepuk nenek, dan kalimat yang adil untuk dua tepi.",
+    "timestamp": "3 jam lalu",
+    "posts": [
+      {
+        "index": 1,
+        "text": "Minggu ini aku dan Zul (pengamat burung dari Lombok) nyusun buku saku buat penjaga burung di dua tepi Selat Lombok. Aturannya: tiap kalimat cuma boleh pakai kata yang dikenal DUA buku catatan. Ternyata ini persis soal PEMISAHAN KALIMAT di Teori Model. Utas:",
+        "likes": "612",
+        "reposts": "138"
+      },
+      {
+        "index": 2,
+        "text": "1/ Ingat interpolan: χ diakibatkan φ dan mengakibatkan ψ, simbolnya cuma yang ada di φ dan ψ. Trik pertama: balik syarat kedua. χ ⊨ ψ itu sama dengan ¬ψ ⊨ ¬χ. Jadi φ maksa χ BENAR, ¬ψ maksa χ SALAH. χ “memisahkan” φ dan ¬ψ.",
+        "formula": "\\chi \\vDash \\psi \\iff \\lnot \\psi \\vDash \\lnot \\chi",
+        "likes": "377",
+        "reposts": "71"
+      },
+      {
+        "index": 3,
+        "text": "2/ Definisinya buat himpunan: χ memisahkan Γ dan Δ kalau Γ ⊨ χ dan Δ ⊨ ¬χ. Kalau nggak ada χ kayak gitu, Γ dan Δ TAK TERPISAHKAN. Gambar di naskah: persegi semua struktur, dibelah garis lengkung, lingkaran Γ di sisi χ, lingkaran Δ di sisi ¬χ. Aku gambar pakai tali ris di terpal jemur rumput laut.",
+        "formula": "\\Gamma \\vDash \\chi, \\qquad \\Delta \\vDash \\lnot \\chi",
+        "likes": "540",
+        "reposts": "119",
+        "reply": {
+          "handle": "@komang_suana",
+          "displayName": "Komang",
+          "time": "2 jam lalu",
+          "text": "Lingkarannya aku yang bikin. Tolong dicatat."
+        }
+      },
+      {
+        "index": 4,
+        "text": "3/ Hal yang bikin aku melongo: kalau kosakata BEBAS, soalnya murah. Γ ∪ Δ bertentangan? Kekompakan kasih bagian berhingga, salin konjungsinya dari Γ, beres. Yang susah itu syarat KATA BERSAMA. Seluruh isi Teorema Interpolasi ada di situ.",
+        "likes": "466",
+        "reposts": "97",
+        "reply": {
+          "handle": "@zul_tepitimur",
+          "displayName": "Zul",
+          "time": "2 jam lalu",
+          "text": "Penjaga di Lombok nggak kenal kata takur. Jadi iya, murah tapi nggak kepakai."
+        }
+      },
+      {
+        "index": 5,
+        "text": "4/ Lema 1: tambah nama-nama baru c₀, c₁, … ke bahasa bersama. Bisa nggak itu bikin dua buku yang tadinya tak terpisahkan jadi terpisahkan? NGGAK. Kalau χ[c/x] memisahkan dan c nggak pernah disebut buku mana pun, yang dipastikan tentang c dipastikan tentang SEMUA. Jadi ∀x χ juga memisahkan, tanpa nama baru.",
+        "formula": "\\gamma \\vDash \\chi[c/x] \\Rightarrow \\gamma \\vDash \\forall x\\, \\chi, \\qquad \\delta \\vDash \\lnot \\forall x\\, \\chi",
+        "likes": "703",
+        "reposts": "184"
+      },
+      {
+        "index": 6,
+        "text": "5/ Contohnya cincin Cempaka di laci suaka (belum dipasang, belum ditulis di mana-mana). Zul usul “Cempaka berkicau sebelum fajar” sebagai pemisah. Aku coret Cempaka, ganti “setiap burung”. Tetap memisahkan. Catatan: ini butuh domain nggak kosong, dan di logika kita domain memang nggak pernah kosong.",
+        "formula": "P(c_0) \\;\\leadsto\\; \\forall x\\, P(x)",
+        "likes": "429",
+        "reposts": "83",
+        "reply": {
+          "handle": "@dadong_tanglad",
+          "displayName": "Dadong Ketut",
+          "time": "1 jam lalu",
+          "text": "Burung tanpa nama juga burung, Luh. Nenek senang kau ingat itu.",
+          "nestedReply": {
+            "handle": "@luhayu_tebingtimur",
+            "displayName": "Luh Ayu · Catatan Dua Tepi",
+            "time": "55 menit lalu",
+            "text": "Iya, Dadong. Justru karena tak bernama, ia mewakili semua."
+          }
+        }
+      },
+      {
+        "index": 7,
+        "text": "6/ Lema 2: buku bilang “ADA jalak bersarang dekat Tebing Atuh”. Aku pasang cincin Kembang ke jalak itu dan tulis “Kembang bersarang dekat Tebing Atuh”. Aman? AMAN. Kalau pemisahnya nggak nyebut Kembang, tafsirkan Kembang sebagai jalak yang udah ada. Kalau nyebut Kembang, ganti jadi “ada yang begitu”, dan itu udah memisahkan buku yang lama. Mustahil.",
+        "formula": "\\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\exists x\\, \\chi, \\qquad \\Delta \\vDash \\lnot \\exists x\\, \\chi",
+        "likes": "588",
+        "reposts": "142"
+      },
+      {
+        "index": 8,
+        "text": "7/ Kenapa repot? Karena bukti Teorema Interpolasi Craig (topik berikutnya) bakal ngegemukin {φ} dan {¬ψ} kalimat demi kalimat sambil jaga mereka tak terpisahkan, dan tiap kalimat “ada …” langsung dikasih saksi bernama. Mirip saksi Henkin di bukti kelengkapan. Dua lema ini jaminannya. Lanjut di utas berikutnya!",
+        "formula": "(\\{\\varphi\\}, \\{\\lnot \\psi\\}) \\;\\leadsto\\; (\\Gamma^*, \\Delta^*)",
+        "likes": "655",
+        "reposts": "171"
+      }
+    ]
+  },
+  "aphorisms": {
+    "intro": "Delapan kalimat ringkas untuk dibawa pulang dari tebing timur Nusa Penida.",
+    "items": [
+      {
+        "number": "01",
+        "text": "Kalimat yang adil untuk dua tepi ditulis dengan kata yang dikenal keduanya.",
+        "resonance": "Pemisah dicari di $\\mathcal{L}_0$: hanya konstanta, simbol fungsi, dan simbol predikat yang muncul di $\\Gamma$ dan juga di $\\Delta$."
+      },
+      {
+        "number": "02",
+        "text": "Penengah yang baik dipaksa benar oleh yang satu dan dipaksa salah oleh kebalikan yang lain.",
+        "resonance": "Interpolan $\\chi$ untuk $\\varphi$ dan $\\psi$ memenuhi $\\varphi \\vDash \\chi$ dan $\\lnot \\psi \\vDash \\lnot \\chi$, jadi memisahkan $\\varphi$ dan $\\lnot \\psi$."
+      },
+      {
+        "number": "03",
+        "text": "Bila ada satu dunia yang menampung keduanya, tak ada garis yang bisa ditarik.",
+        "resonance": "Bila $\\Gamma \\cup \\Delta$ terpenuhkan, $\\Gamma$ dan $\\Delta$ tak terpisahkan di bahasa apa pun. Pengayaan di luar naskah."
+      },
+      {
+        "number": "04",
+        "text": "Memisahkan itu murah; memisahkan dengan bahasa bersama itu mahal.",
+        "resonance": "Dengan kosakata bebas, $\\Gamma$ dan $\\Delta$ terpisahkan tepat bila $\\Gamma \\cup \\Delta$ tak terpenuhkan. Tuntutan kosakata bersama adalah isi Teorema Interpolasi."
+      },
+      {
+        "number": "05",
+        "text": "Yang tak pernah disebut tak bisa diistimewakan.",
+        "resonance": "Bila $\\gamma \\vDash \\chi[c/x]$ dan $c$ tak muncul di $\\gamma$, maka $\\gamma \\vDash \\forall x\\, \\chi$: generalisasi dalam bukti Lema 1."
+      },
+      {
+        "number": "06",
+        "text": "Nama baru tak memberi kekuatan yang tak sudah dimiliki kata semua.",
+        "resonance": "Lema 1: tak terpisahkan di $\\mathcal{L}_0$ berarti tak terpisahkan di $\\mathcal{L}_0'$; pemisah $\\chi[c/x]$ selalu bisa diganti $\\forall x\\, \\chi$."
+      },
+      {
+        "number": "07",
+        "text": "Memberi nama kepada yang sudah ada tidak mengubah dunia.",
+        "resonance": "Lema 2: menambahkan $\\sigma[c/x]$ di samping $\\exists x\\, \\sigma$, dengan $c$ baru, tidak merusak ketakterpisahan."
+      },
+      {
+        "number": "08",
+        "text": "Garis terbaik muncul dari benang yang melintasi kedua sisi.",
+        "resonance": "Kalimat pemisah yang dicari Teorema Interpolasi hanya memakai simbol yang muncul di kedua sisi, seperti benang lungsin di kain cepuk Dadong Ketut."
+      }
+    ]
+  },
+  "streamOfConsciousness": {
+    "title": "Satu Kata yang Dikenal Dua Tepi",
+    "subtitle": "Catatan batin seorang pengamat burung dari Lombok Timur, dari kapal cepat yang basah oleh percikan selat sampai kapal sore yang membawanya pulang dengan selembar soal di dalam bukunya",
+    "paragraphs": [
+      "Percikan air masuk lewat jendela kapal cepat dan aku memeluk tas plastik berisi Buku Timur seperti orang memeluk anak, catatan tiga musim, kakatua di hutan pesisir selatan, gosong yang menimbun gundukan tanah, cikukua yang ribut di pohon dadap, semua dengan nama-nama yang Inaq ajarkan waktu aku kecil, dan aku tahu di seberang nama-nama itu tak berarti apa-apa, sama seperti nama-nama mereka tak berarti apa-apa buatku, takur, pelatuk, apa lagi, lalu Rinjani muncul di belakang dan Nusa Penida di depan dan aku teringat kata Luh Ayu di telepon, kita cuma boleh pakai kata yang dipakai dua buku, dan aku tertawa sendiri, karena dua buku itu seperti dua kampung yang hanya sepakat soal pagi, laut, dan sarang.",
+      "Di menara bambu itu ia membalik kalimatku seperti orang membalik ikan di panggangan, kalau kalimat kita benar lalu apa, bukan, kalau Buku Timur berlaku lalu kalimat kita harus salah, sama saja tapi dari ujung lain, kontraposisi katanya, lalu di terpal jemur ada persegi dan tali lengkung dan dua lingkaran buatan Komang yang miring, dan neneknya di Tanglad bilang soal kain merah berbunga yang menyenangkan dua pemesan, dan aku diam lama, karena itu benar, kalau ada satu kain yang cocok dua-duanya tak ada aturan yang bisa memisahkan, lalu cincin Cempaka di tanganku, kupikir aku pintar, Cempaka berkicau sebelum fajar, pemisah, selesai, tapi ia menutup cincin itu dengan telapak tangannya dan bertanya apa yang diberikan nama itu yang tak bisa kita dapat tanpanya, dan jawabannya tidak ada, buku yang tak pernah menyebut Cempaka tak tahu apa pun tentang Cempaka, jadi yang dipastikannya tentang Cempaka dipastikannya tentang semua burung, setiap burung berkicau sebelum fajar, coret namanya, kalimatnya tetap jalan.",
+      "Di Tebing Atuh jalak itu meronta sebentar di tangan penjaga lalu diam, putih seperti kapur tebing, matanya bertopeng biru, cincin Kembang terpasang dan ia terbang lagi ke lubang pohonnya, dan malamnya aku curiga, nama yang spesifik terasa lebih tajam daripada kata ada, jangan-jangan ketajaman itu bisa dipakai memisahkan, tapi Luh Ayu memeriksa dua kemungkinan seperti orang memeriksa dua sisi jaring, kalau kalimatnya tak menyebut Kembang ya pasang saja cincin pada jalak yang memang ada, kalau menyebut Kembang ganti saja dengan ada jalak yang begitu, dan dua-duanya berujung mustahil, dan sekarang kapal sore membawaku pulang, Buku Timur lebih berat sedikit karena selembar kertas empat soal yang ia selipkan, dan aku memandangi tebing yang makin kecil dan berpikir, kalau tak ada kalimat dari kata bersama yang bisa memisahkan dua buku, mungkin memang ada satu dunia tempat dua-duanya benar, seperti kain merah berbunga itu, dan mungkin selat ini pun sebenarnya bukan garis, hanya air yang menunggu kalimat yang tepat."
+    ]
+  },
+  "song": {
+    "title": "Kata Bersama",
+    "artist": "Sanggar Rindik Pesisir Suana",
+    "album": "Almanak Teorema Interpolasi · Lagu Kedua",
+    "tempo": "84 BPM · Irama gegendingan bambu dengan sisipan cilokaq",
+    "keySignature": "D Mayor",
+    "coverImage": "/images/pemisahan-kalimat/lagu-cover.webp",
+    "gradientFrom": "#1F5C6E",
+    "gradientTo": "#B58124",
+    "sections": [
+      {
+        "label": "Bait 1",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Dua buku di dua tepi selat,",
+          "Masing-masing punya kata yang lekat,",
+          "Satu kalimat kucari di tengah,",
+          "Benar di barat, di timur kalah."
+        ]
+      },
+      {
+        "label": "Reff",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kata bersama, kata bersama,",
+          "Hanya itu yang boleh kubawa,",
+          "Benar di sini, salah di sana,",
+          "Garis yang adil untuk semua."
+        ]
+      },
+      {
+        "label": "Bait 2",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Kalau ada satu kain berdua,",
+          "Merah berbunga, senang semua,",
+          "Tak ada garis bisa ditarik,",
+          "Satu dunia menampung yang baik."
+        ]
+      },
+      {
+        "label": "Bait 3",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Cincin baru di laci kayu,",
+          "Nama Cempaka belum kau tahu,",
+          "Yang pasti tentang dia seorang,",
+          "Pasti tentang setiap yang terbang."
+        ]
+      },
+      {
+        "label": "Bridge",
+        "rhymePattern": "A-A-B-B",
+        "lines": [
+          "Ada jalak di Tebing Atuh,",
+          "Kuberi nama, cincinnya utuh,",
+          "Nama tak mengubah dunia,",
+          "Hanya menunjuk yang sudah ada."
+        ]
+      },
+      {
+        "label": "Outro",
+        "rhymePattern": "A-A",
+        "lines": ["Bila tak terpisah dengan kata bersama,", "Mungkin satu dunia menampung keduanya."]
+      }
+    ],
+    "musicalNote": "Lagu ini dibayangkan sebagai gegendingan, lagu rakyat Bali yang ringan, dimainkan sanggar remaja Suana dengan rindik, gamelan bilah bambu yang dipukul dua pemain. Bait 1 dibuka rindik pemain pertama sendirian, seperti satu tepi yang berbicara dengan kata-katanya sendiri. Pada Reff, rindik pemain kedua masuk dan keduanya memainkan pola yang saling mengisi: hanya pada nada-nada tertentu keduanya berbunyi bersamaan, dan pada nada bersama itulah penyanyi melantunkan kata bersama. Bait 3 melambat dan hampir berbisik ketika nama Cempaka disebut, lalu kalimat terakhirnya dinyanyikan bersama oleh seluruh sanggar. Bridge menyisipkan petikan gambus dan mandolin dalam gaya cilokaq Sasak yang dibawa Zul dari Lombok, sehingga dua tepi selat bertemu dalam satu lagu. Outro kembali ke dua rindik yang memainkan nada yang sama berulang-ulang, pelan, sampai keduanya terdengar seperti satu alat."
+  },
+  "guidedImagery": {
+    "title": "Menyusuri Dua Tepi Selat",
+    "intro": "Duduklah dengan nyaman, bahu turun, tangan di pangkuan. Kita akan berjalan dari petak rumput laut di pesisir Suana ke puncak menara pandang di tebing timur Nusa Penida, dan merasakan bagaimana satu kalimat dari kata bersama bisa berdiri di antara dua tepi.",
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Fajar di Tebing Timur",
+        "durationSeconds": 30,
+        "prompt": "Bayangkan dirimu berdiri di bibir tebing kapur. Angin laut terasa asin di bibirmu. Di bawah, Selat Lombok biru tua dan berarus. Di seberang, puncak Rinjani mengapung di atas awan, keemasan oleh cahaya pertama. Di belakangmu, sebuah menara bambu berdiri tegak, dan dari dalamnya terdengar kicau burung pertama pagi ini.",
+        "sensoryCue": "Rasakan dua tepi: tanah di bawah kakimu, dan tanah jauh di seberang air.",
+        "image": "/images/pemisahan-kalimat/guided-1.webp",
+        "conceptAnchor": "Dua himpunan kalimat $\\Gamma$ dan $\\Delta$, masing-masing dengan kosakatanya"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Tali Lengkung di Petak Rumput Laut",
+        "durationSeconds": 35,
+        "prompt": "Turunlah ke pantai saat air surut. Petak-petak rumput laut terhampar seperti papan catur hijau. Bayangkan satu tali panjang yang melengkung membelah sebuah petak besar. Di satu sisi tali ada lingkaran kecil dari tali, di sisi lain lingkaran yang lain. Perhatikan bahwa kedua lingkaran tak pernah menyentuh tali, dan tak pernah saling menyentuh.",
+        "sensoryCue": "Satu garis yang memisahkan berarti setiap titik di satu lingkaran ada di sisinya sendiri.",
+        "image": "/images/pemisahan-kalimat/section-garis.webp",
+        "conceptAnchor": "$\\chi$ memisahkan $\\Gamma$ dan $\\Delta$: $\\Gamma \\vDash \\chi$ dan $\\Delta \\vDash \\lnot \\chi$"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Cincin yang Belum Bernama",
+        "durationSeconds": 40,
+        "prompt": "Masuklah ke ruang suaka yang sejuk. Bukalah laci kayu paling bawah. Di dalamnya berderet cincin kaki yang belum pernah dipasang, belum pernah ditulis di buku mana pun. Ambil satu dan rasakan dinginnya di telapak tanganmu. Cincin ini bisa menjadi milik burung mana saja. Karena itu, apa pun yang pasti tentang pemakainya, pasti tentang setiap burung.",
+        "sensoryCue": "Yang belum bernama mewakili semua.",
+        "image": "/images/pemisahan-kalimat/section-cincin.webp",
+        "conceptAnchor": "Lema 1: dari $\\chi[c/x]$ dengan $c$ baru ke $\\forall x\\, \\chi$; nama baru tak menciptakan pemisah"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Jalak di Pohon Tua",
+        "durationSeconds": 40,
+        "prompt": "Berjalanlah ke Tebing Atuh. Di bibir tebing berdiri sebuah pohon tua, dan dari lubang di batangnya seekor jalak putih bertopeng biru menjulurkan kepala. Kau tahu ia ada sebelum kau tahu siapa dia. Sekarang beri ia nama, dan pasang cincin itu di kakinya. Lihat: tak ada yang berubah di tebing, di pohon, di selat. Hanya kini kau bisa menunjuknya.",
+        "sensoryCue": "Memberi nama kepada yang sudah ada tidak mengubah dunia.",
+        "image": "/images/pemisahan-kalimat/section-saksi.webp",
+        "conceptAnchor": "Lema 2: menambah $\\sigma[c/x]$ di samping $\\exists x\\, \\sigma$ tidak merusak ketakterpisahan"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Garis Cahaya di Atas Selat",
+        "durationSeconds": 40,
+        "prompt": "Naiklah ke puncak menara pandang saat malam. Lampu-lampu Lombok berkelip di seberang, bintang bertabur di atasmu. Bayangkan sebuah garis tipis berpendar di permukaan selat, ditenun dari benang-benang yang menyeberang dari kedua tepi. Tarik napas panjang. Tanyakan pelan kepada dirimu: bila tak ada garis dari kata bersama yang bisa memisahkan kedua tepi, adakah satu dunia tempat keduanya benar bersama?",
+        "sensoryCue": "Garis terbaik dibuat dari benang yang melintasi kedua sisi.",
+        "image": "/images/pemisahan-kalimat/cerpen-intermezzo-2.webp",
+        "conceptAnchor": "Menuju Teorema Interpolasi Craig: pasangan tak terpisahkan $(\\Gamma^*, \\Delta^*)$ dan model tempat $\\varphi$ benar dan $\\psi$ salah"
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Dua puluh pertanyaan yang paling sering muncul tentang pemisahan kalimat: dari kaitan interpolan dan pemisah, arti $\\Gamma \\vDash \\chi$ dan $\\Delta \\vDash \\lnot \\chi$, dan gambar kelas model, sampai mengapa kosakata bersama adalah intinya, bukti Lema 1 dan Lema 2, peran domain yang tak kosong, kaitan dengan saksi Henkin, dan apa yang menunggu di topik berikutnya.",
+    "items": [
+      {
+        "id": "faq-1",
+        "category": "Dasar",
+        "question": "Apa arti kalimat χ memisahkan Γ dan Δ?",
+        "answer": "Artinya $\\Gamma \\vDash \\chi$ dan $\\Delta \\vDash \\lnot \\chi$: setiap struktur yang membuat semua kalimat $\\Gamma$ benar juga membuat $\\chi$ benar, dan setiap struktur yang membuat semua kalimat $\\Delta$ benar membuat $\\chi$ salah. Bila tak ada kalimat semacam itu, $\\Gamma$ dan $\\Delta$ disebut tak terpisahkan.",
+        "formula": "\\chi \\text{ memisahkan } \\Gamma \\text{ dan } \\Delta \\iff \\Gamma \\vDash \\chi \\;\\text{ dan }\\; \\Delta \\vDash \\lnot \\chi"
+      },
+      {
+        "id": "faq-2",
+        "category": "Dasar",
+        "question": "Apa hubungan pemisah dengan interpolan?",
+        "answer": "Interpolan untuk $\\varphi$ dan $\\psi$ adalah kalimat $\\chi$ dengan $\\varphi \\vDash \\chi$ dan $\\chi \\vDash \\psi$, yang simbolnya muncul di kedua kalimat. Dengan kontraposisi, $\\chi \\vDash \\psi$ setara dengan $\\lnot \\psi \\vDash \\lnot \\chi$. Jadi interpolan adalah kalimat yang memisahkan $\\varphi$ dan $\\lnot \\psi$, dan mencari interpolan sama dengan mencari pemisah.",
+        "formula": "\\varphi \\vDash \\chi, \\;\\; \\chi \\vDash \\psi \\iff \\varphi \\vDash \\chi, \\;\\; \\lnot \\psi \\vDash \\lnot \\chi"
+      },
+      {
+        "id": "faq-3",
+        "category": "Dasar",
+        "question": "Mengapa naskah memperumum ke himpunan kalimat?",
+        "answer": "Karena bukti Teorema Interpolasi di topik berikutnya memperbesar $\\{\\varphi\\}$ dan $\\{\\lnot \\psi\\}$ kalimat demi kalimat sampai menjadi himpunan tak hingga, sambil menjaga keduanya tak terpisahkan. Gagasan memisahkan harus sudah berlaku untuk himpunan, termasuk himpunan tak hingga, sejak awal."
+      },
+      {
+        "id": "faq-4",
+        "category": "Dasar",
+        "question": "Apa itu 𝓛₀ dan 𝓛₀′?",
+        "answer": "$\\mathcal{L}_0$ adalah bahasa yang memuat setiap konstanta, simbol fungsi, dan simbol predikat (selain $=$) yang muncul di $\\Gamma$ dan juga di $\\Delta$: kosakata bersama. $\\mathcal{L}_0'$ diperoleh dengan menambahkan tak hingga banyak konstanta baru $c_0, c_1, c_2, \\dots$ yang tidak muncul di $\\Gamma$ maupun $\\Delta$.",
+        "formula": "\\mathcal{L}_0' = \\mathcal{L}_0 \\cup \\{c_n : n \\ge 0\\}"
+      },
+      {
+        "id": "faq-5",
+        "category": "Notasi & Rumus",
+        "question": "Bagaimana membaca χ[c/x]?",
+        "answer": "Dibaca: hasil mengganti setiap kemunculan bebas variabel $x$ dalam $\\chi$ dengan konstanta $c$, seperti di topik tentang substitusi. Dalam bukti Lema 1 dan Lema 2, pemisah yang memuat konstanta baru $c$ ditulis sebagai $\\chi[c/x]$, dengan $\\chi$ formula yang tidak memuat $c$. Lalu $\\forall x\\, \\chi$ atau $\\exists x\\, \\chi$ adalah versi tanpa $c$.",
+        "formula": "\\chi = P(x) \\;\\Rightarrow\\; \\chi[c/x] = P(c)"
+      },
+      {
+        "id": "faq-6",
+        "category": "Notasi & Rumus",
+        "question": "Apa arti gambar persegi dan dua lingkaran di naskah?",
+        "answer": "Persegi panjang mewakili semua struktur. Garis lengkung membaginya menjadi daerah tempat $\\chi$ benar dan daerah tempat $\\lnot \\chi$ benar. Lingkaran $\\Gamma$, yaitu model-model $\\Gamma$, terletak seluruhnya di daerah $\\chi$; lingkaran $\\Delta$ seluruhnya di daerah $\\lnot \\chi$. Topik ini menyingkatnya dengan $\\operatorname{Mod}$, yang bukan lambang naskah.",
+        "formula": "\\operatorname{Mod}(\\Gamma) \\subseteq \\operatorname{Mod}(\\chi), \\qquad \\operatorname{Mod}(\\Delta) \\subseteq \\operatorname{Mod}(\\lnot \\chi)"
+      },
+      {
+        "id": "faq-7",
+        "category": "Notasi & Rumus",
+        "question": "Mengapa tanda = tidak dihitung sebagai kosakata bersama?",
+        "answer": "Karena $=$ adalah simbol logis, sama seperti $\\lnot$, $\\land$, dan $\\forall$. Ia tersedia di setiap bahasa dan selalu ditafsirkan sebagai kesamaan sungguhan. Akibatnya kalimat seperti $\\exists x\\,(x = x)$ dan $\\exists x\\,(x \\neq x)$ termasuk setiap bahasa, juga bahasa yang kosakata bersamanya kosong."
+      },
+      {
+        "id": "faq-8",
+        "category": "Jebakan Umum",
+        "question": "Kalau Γ ∪ Δ tak terpenuhkan, bukankah pemisah selalu ada?",
+        "answer": "Ya, bila pemisah boleh memakai kosakata apa saja. Dengan kekompakan, ada bagian berhingga $\\Gamma_0$ yang bertentangan dengan suatu bagian berhingga $\\Delta_0$, dan konjungsi $\\gamma$ dari $\\Gamma_0$ memisahkan. Tetapi $\\gamma$ memakai kosakata $\\Gamma$, yang mungkin tak muncul di $\\Delta$. Pertanyaan yang sulit adalah apakah pemisah selalu bisa dipilih dari $\\mathcal{L}_0$. Jawabannya ya, tetapi itu isi Teorema Interpolasi Craig, yang dibuktikan di topik berikutnya. Pengayaan di luar naskah."
+      },
+      {
+        "id": "faq-9",
+        "category": "Jebakan Umum",
+        "question": "Apakah urutan Γ dan Δ penting?",
+        "answer": "Penting. Pemisah untuk $\\Gamma$ dan $\\Delta$ menaruh $\\Gamma$ di sisi benar dan $\\Delta$ di sisi salah. Tetapi pemisah selalu bisa dibalik: bila $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$, maka $\\lnot \\chi$ memisahkan $\\Delta$ dan $\\Gamma$, sebab $\\Gamma \\vDash \\lnot \\lnot \\chi$. Jadi terpisahkan dan tak terpisahkan tidak bergantung pada urutan.",
+        "formula": "\\chi \\text{ memisahkan } \\Gamma, \\Delta \\iff \\lnot \\chi \\text{ memisahkan } \\Delta, \\Gamma"
+      },
+      {
+        "id": "faq-10",
+        "category": "Jebakan Umum",
+        "question": "Di Lema 1, mengapa ∀x χ ⊨ χ[c/x] boleh dipakai? Bagaimana kalau dunianya kosong?",
+        "answer": "Langkah itu sah karena $c$ menunjuk suatu benda di domain, dan bila $\\chi$ berlaku untuk setiap benda, ia berlaku untuk benda itu. Dalam logika orde pertama yang dipakai naskah, domain setiap struktur tak pernah kosong, dan setiap konstanta menunjuk suatu anggota domain. Karena itu juga, misalnya, $\\forall x\\, \\lnot P(x)$ mengakibatkan $\\lnot \\forall x\\, P(x)$.",
+        "formula": "\\forall x\\, \\chi \\vDash \\chi[c/x], \\qquad \\lvert \\mathfrak{M} \\rvert \\neq \\emptyset"
+      },
+      {
+        "id": "faq-11",
+        "category": "Jebakan Umum",
+        "question": "Di Lema 2, mengapa kasus kedua menghasilkan ∃x χ dan bukan ∀x χ seperti di Lema 1?",
+        "answer": "Karena di Lema 2 himpunan sisi kiri berkata sesuatu yang khusus tentang $c$, yaitu $\\sigma[c/x]$. Yang dijamin hanyalah bahwa benda yang memenuhi $\\sigma$ juga memenuhi $\\chi$, yaitu $\\forall x\\,(\\sigma \\to \\chi)$, dan bersama $\\exists x\\, \\sigma$ ini memberi $\\exists x\\, \\chi$. Di sisi $\\Delta$, yang tak tahu apa pun tentang $c$, generalisasi memberi $\\forall x\\, \\lnot \\chi$, yaitu $\\lnot \\exists x\\, \\chi$. Kedua sisi bertemu pada $\\exists x\\, \\chi$.",
+        "formula": "\\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\exists x\\, \\chi, \\qquad \\Delta \\vDash \\lnot \\exists x\\, \\chi"
+      },
+      {
+        "id": "faq-12",
+        "category": "Analogi",
+        "question": "Apa hubungan buku catatan, cincin kaki, dan garis Wallace dengan topik ini, dan di mana analogi itu berhenti?",
+        "answer": "Buku Barat dan Buku Timur adalah $\\Gamma$ dan $\\Delta$, kata yang dipakai kedua buku adalah $\\mathcal{L}_0$, cincin yang belum dipasang adalah konstanta baru, dan cincin Kembang untuk jalak di Tebing Atuh adalah saksi $\\sigma[c/x]$. Analogi berhenti di beberapa tempat. Garis Wallace adalah ringkasan kecenderungan sebaran satwa yang ditarik dari pengamatan, dan banyak burung terbang melintasinya; pemisah dalam logika berlaku tanpa kecuali di setiap model. Buku-buku ringkas dalam cerita disederhanakan untuk latihan, bukan uraian biologi yang lengkap. Dan dunia yang cocok dengan sebuah buku bukan hanya pulau sungguhan, melainkan setiap struktur yang membuat semua kalimatnya benar."
+      },
+      {
+        "id": "faq-13",
+        "category": "Analogi",
+        "question": "Adakah contoh sehari-hari untuk pentingnya kosakata bersama?",
+        "answer": "Ada: petugas yang harus memisahkan dua rombongan karyawisata dengan satu pertanyaan ya atau tidak, dan pertanyaannya hanya boleh memakai kata yang dimengerti kedua rombongan. Bila ia boleh memakai istilah yang hanya dikenal satu rombongan, soalnya mudah. Dengan kata bersama saja, ia harus berpikir lebih keras. Dan bila ada anak yang cocok dengan ciri kedua rombongan sekaligus, pertanyaan semacam itu mustahil ada."
+      },
+      {
+        "id": "faq-14",
+        "category": "Lanjutan",
+        "question": "Apakah arah sebaliknya dari Lema 1 juga benar?",
+        "answer": "Ya, dan arah itu mudah sehingga naskah tidak menyatakannya. Setiap kalimat $\\mathcal{L}_0$ juga kalimat $\\mathcal{L}_0'$, jadi pemisah di $\\mathcal{L}_0$ juga pemisah di $\\mathcal{L}_0'$. Akibatnya, tak terpisahkan di $\\mathcal{L}_0'$ mengakibatkan tak terpisahkan di $\\mathcal{L}_0$. Bersama Lema 1, kedua pengertian ketakterpisahan itu sama."
+      },
+      {
+        "id": "faq-15",
+        "category": "Lanjutan",
+        "question": "Mengapa bukti Lema 1 memakai kekompakan? Tidak bisakah generalisasi langsung diterapkan pada Γ?",
+        "answer": "Pengayaan di luar naskah. Sebenarnya bisa: bentuk semantik generalisasi berlaku juga untuk himpunan tak hingga. Bila $\\Gamma \\vDash \\chi[c/x]$ dan $c$ tak muncul di $\\Gamma$, ambil model $\\Gamma$ dan benda $a$ sembarang, tafsirkan ulang $c$ sebagai $a$; struktur itu tetap model $\\Gamma$, jadi $\\chi$ berlaku untuk $a$. Maka $\\Gamma \\vDash \\forall x\\, \\chi$. Naskah memilih jalan lewat himpunan berhingga dan konjungsi $\\gamma$, $\\delta$, sehingga setiap langkah kontraposisi bisa ditulis sebagai konsekuensi antara dua kalimat. Kedua jalan sah."
+      },
+      {
+        "id": "faq-16",
+        "category": "Lanjutan",
+        "question": "Bagaimana bila pemisah di 𝓛₀′ memakai lebih dari satu konstanta baru?",
+        "answer": "Kata naskah, kasus itu serupa. Bila pemisahnya $\\chi[c_1/x_1] \\cdots [c_k/x_k]$ dengan $c_1, \\dots, c_k$ baru, generalisasi diterapkan untuk setiap konstanta, dan hasilnya $\\forall x_1 \\cdots \\forall x_k\\, \\chi$. Kontraposisi di sisi $\\Delta$ berjalan sama, memakai $\\forall x_1 \\cdots \\forall x_k\\, \\chi \\vDash \\chi[c_1/x_1] \\cdots [c_k/x_k]$.",
+        "formula": "\\chi[c_1/x_1] \\cdots [c_k/x_k] \\;\\leadsto\\; \\forall x_1 \\cdots \\forall x_k\\, \\chi"
+      },
+      {
+        "id": "faq-17",
+        "category": "Lanjutan",
+        "question": "Apa kaitan Lema 2 dengan saksi Henkin di bukti kelengkapan?",
+        "answer": "Polanya sama. Di topik Nomor untuk Siapa pun Dia, setiap kalimat $\\exists x\\, \\sigma$ dipasangkan dengan saksi bernama baru, dan dibuktikan bahwa penambahan itu tidak merusak konsistensi. Lema 2 membuktikan hal serupa untuk ketakterpisahan. Ini bukan kebetulan: bukti Teorema Interpolasi meniru bukti kelengkapan, membangun model dari nama-nama saksi."
+      },
+      {
+        "id": "faq-18",
+        "category": "Lanjutan",
+        "question": "Apakah himpunan yang tak terpenuhkan bisa dipisahkan dari himpunan apa pun?",
+        "answer": "Ya, dan bahkan tanpa kosakata. Pengayaan di luar naskah: bila $\\Gamma$ tak terpenuhkan, $\\Gamma$ mengakibatkan kalimat apa pun, termasuk $\\exists x\\,(x \\neq x)$. Kalimat $\\lnot \\exists x\\,(x \\neq x)$ valid, jadi diakibatkan $\\Delta$ apa pun. Maka $\\exists x\\,(x \\neq x)$ memisahkan $\\Gamma$ dan $\\Delta$. Kalimat yang sama, bersama $\\exists x\\,(x = x)$, muncul sebagai interpolan untuk kasus sepele di bukti Craig.",
+        "formula": "\\Gamma \\vDash \\exists x\\,(x \\neq x), \\qquad \\Delta \\vDash \\lnot \\exists x\\,(x \\neq x)"
+      },
+      {
+        "id": "faq-19",
+        "category": "Lanjutan",
+        "question": "Bila Γ dan Δ tak terpisahkan di kosakata bersama, apakah Γ ∪ Δ pasti terpenuhkan?",
+        "answer": "Ya, tetapi ini bukan isi topik ini; ini akibat Teorema Interpolasi Craig bersama kekompakan, yang dibuktikan di topik berikutnya. Bila $\\Gamma \\cup \\Delta$ tak terpenuhkan, kekompakan memberi kalimat $\\gamma$ dari $\\Gamma$ dan $\\delta$ dari $\\Delta$ dengan $\\vDash \\gamma \\to \\lnot \\delta$, dan interpolan untuk keduanya, yang hanya memakai simbol bersama, memisahkan $\\Gamma$ dan $\\Delta$. Pengayaan di luar naskah; jangan dipakai sebelum Teorema Interpolasi terbukti."
+      },
+      {
+        "id": "faq-20",
+        "category": "Lanjutan",
+        "question": "Untuk apa kedua lema ini dipakai sesudahnya?",
+        "answer": "Untuk membuktikan Teorema Interpolasi Craig lewat kontraposisi. Bila tak ada interpolan, $\\{\\varphi\\}$ dan $\\{\\lnot \\psi\\}$ tak terpisahkan di $\\mathcal{L}_0$. Lema 1 memindahkannya ke $\\mathcal{L}_0'$. Lalu kedua himpunan diperbesar kalimat demi kalimat menjadi pasangan tak terpisahkan yang maksimal $(\\Gamma^*, \\Delta^*)$, dan setiap kalimat $\\exists x\\, \\sigma$ yang masuk disertai saksinya, yang dijamin aman oleh Lema 2. Dari pasangan itu dibangun struktur tempat $\\varphi$ benar dan $\\psi$ salah.",
+        "formula": "(\\{\\varphi\\}, \\{\\lnot \\psi\\}) \\;\\leadsto\\; (\\Gamma^*, \\Delta^*) \\;\\leadsto\\; \\mathfrak{M} \\vDash \\varphi \\land \\lnot \\psi"
+      }
+    ]
+  },
+  "learnMore": {
+    "introNote": "Terjemahan setia naskah asli tentang pemisahan kalimat: mengapa mencari interpolan sama dengan mencari pemisah, definisi kalimat yang memisahkan dua himpunan kalimat, gambar kelas-kelas model, dan dua lema yang menjadi pijakan bukti Teorema Interpolasi Craig, lengkap dengan buktinya. Bab aslinya berasal dari bagian Teori Model dalam Open Logic Project. Sesudahnya ada catatan tambahan yang ditandai: kontraposisi untuk konsekuensi semantik, generalisasi dan domain yang tak kosong, rincian kasus pertama Lema 2, contoh dan bukan contoh, mengapa kosakata bersama adalah intinya, kaitan dengan saksi Henkin, latihan, dan contoh berjalan.",
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "title": "Pemisahan Kalimat",
+        "body": "Sedikit pekerjaan dasar diperlukan sebelum kita dapat melanjutkan ke bukti teorema interpolasi. Interpolan untuk $\\varphi$ dan $\\psi$ adalah sebuah kalimat $\\chi$ sedemikian sehingga $\\varphi \\vDash \\chi$ dan $\\chi \\vDash \\psi$. Dengan kontraposisi, yang terakhir benar jika dan hanya jika $\\lnot \\psi \\vDash \\lnot \\chi$. Sebuah kalimat $\\chi$ dengan sifat ini dikatakan memisahkan $\\varphi$ dan $\\lnot \\psi$. Jadi mencari interpolan untuk $\\varphi$ dan $\\psi$ sama dengan mencari sebuah kalimat yang memisahkan $\\varphi$ dan $\\lnot \\psi$. Seperti sering terjadi, akan berguna untuk meninjau sebuah perumuman: kalimat yang memisahkan dua himpunan kalimat."
+      },
+      {
+        "kind": "defn",
+        "title": "Definisi: Memisahkan dan Tak Terpisahkan",
+        "body": "Sebuah kalimat $\\chi$ memisahkan himpunan kalimat $\\Gamma$ dan $\\Delta$ jika dan hanya jika $\\Gamma \\vDash \\chi$ dan $\\Delta \\vDash \\lnot \\chi$. Jika tidak ada kalimat semacam itu, maka $\\Gamma$ dan $\\Delta$ tak terpisahkan.",
+        "formula": "\\chi \\text{ memisahkan } \\Gamma \\text{ dan } \\Delta \\iff \\Gamma \\vDash \\chi \\;\\text{ dan }\\; \\Delta \\vDash \\lnot \\chi"
+      },
+      {
+        "kind": "explain",
+        "title": "Gambar: χ Memisahkan Γ dan Δ",
+        "body": "Hubungan inklusi antara kelas-kelas model $\\Gamma$, $\\Delta$, dan $\\chi$ digambarkan dalam naskah sebagai berikut. Sebuah persegi panjang bersudut bulat; di dalamnya dua lingkaran berdampingan bertanda $\\Gamma$ (kiri) dan $\\Delta$ (kanan). Sebuah garis lengkung berjalan dari sisi bawah ke sisi atas persegi, di antara kedua lingkaran, membelah persegi menjadi dua daerah: daerah kiri atas bertanda $\\chi$ dan daerah kanan bawah bertanda $\\lnot \\chi$. Keterangan gambar: $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$.",
+        "formula": "\\operatorname{Mod}(\\Gamma) \\subseteq \\operatorname{Mod}(\\chi), \\qquad \\operatorname{Mod}(\\Delta) \\subseteq \\operatorname{Mod}(\\lnot \\chi)"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema 1",
+        "body": "Misalkan $\\mathcal{L}_0$ adalah bahasa yang memuat setiap konstanta, simbol fungsi, dan simbol predikat (selain $=$) yang muncul di $\\Gamma$ dan juga di $\\Delta$, dan misalkan $\\mathcal{L}_0'$ diperoleh dengan menambahkan tak hingga banyak konstanta baru $c_n$ untuk $n \\ge 0$. Maka, jika $\\Gamma$ dan $\\Delta$ tak terpisahkan di $\\mathcal{L}_0$, keduanya juga tak terpisahkan di $\\mathcal{L}_0'$.",
+        "formula": "\\Gamma, \\Delta \\text{ tak terpisahkan di } \\mathcal{L}_0 \\;\\Longrightarrow\\; \\Gamma, \\Delta \\text{ tak terpisahkan di } \\mathcal{L}_0'"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Lema 1",
+        "body": "Kita bekerja secara tak langsung: andaikan, untuk mencapai kontradiksi, bahwa $\\Gamma$ dan $\\Delta$ terpisahkan di $\\mathcal{L}_0'$. Maka $\\Gamma \\vDash \\chi[c/x]$ dan $\\Delta \\vDash \\lnot \\chi[c/x]$ untuk suatu $\\chi \\in \\mathcal{L}_0$ (dengan $c$ sebuah konstanta baru; kasus ketika $\\chi$ memuat lebih dari satu konstanta baru semacam itu serupa). Dengan kekompakan, ada himpunan bagian berhingga $\\Gamma_0$ dari $\\Gamma$ dan $\\Delta_0$ dari $\\Delta$ sedemikian sehingga $\\Gamma_0 \\vDash \\chi[c/x]$ dan $\\Delta_0 \\vDash \\lnot \\chi[c/x]$. Misalkan $\\gamma$ konjungsi semua formula di $\\Gamma_0$ dan $\\delta$ konjungsi semua formula di $\\Delta_0$. Maka\n$\\gamma \\vDash \\chi[c/x]$, $\\quad \\delta \\vDash \\lnot \\chi[c/x]$.\nDari yang pertama, dengan Generalisasi, kita peroleh $\\gamma \\vDash \\forall x\\, \\chi$, dan dari yang kedua, dengan kontraposisi, $\\chi[c/x] \\vDash \\lnot \\delta$, sehingga juga $\\forall x\\, \\chi \\vDash \\lnot \\delta$. Kontraposisi sekali lagi memberi $\\delta \\vDash \\lnot \\forall x\\, \\chi$. Dengan monotonisitas,\n$\\Gamma \\vDash \\forall x\\, \\chi$, $\\quad \\Delta \\vDash \\lnot \\forall x\\, \\chi$,\nsehingga $\\forall x\\, \\chi$ memisahkan $\\Gamma$ dan $\\Delta$ di $\\mathcal{L}_0$.",
+        "formula": "\\gamma \\vDash \\forall x\\, \\chi, \\quad \\delta \\vDash \\lnot \\forall x\\, \\chi \\;\\Longrightarrow\\; \\Gamma \\vDash \\forall x\\, \\chi, \\quad \\Delta \\vDash \\lnot \\forall x\\, \\chi"
+      },
+      {
+        "kind": "prop",
+        "title": "Lema 2",
+        "body": "Misalkan $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$ tak terpisahkan, dan $c$ adalah konstanta baru yang tidak muncul di $\\Gamma$, $\\Delta$, atau $\\sigma$. Maka $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\}$ dan $\\Delta$ juga tak terpisahkan.",
+        "formula": "\\Gamma \\cup \\{\\exists x\\, \\sigma\\}, \\Delta \\text{ tak terpisahkan} \\;\\Longrightarrow\\; \\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\}, \\Delta \\text{ tak terpisahkan}"
+      },
+      {
+        "kind": "explain",
+        "title": "Bukti Lema 2",
+        "body": "Andaikan, untuk mencapai kontradiksi, bahwa $\\chi$ memisahkan $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\}$ dan $\\Delta$, sementara pada saat yang sama $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$ tak terpisahkan. Kita bedakan dua kasus.\n1. $c$ tidak muncul di $\\chi$: dalam kasus ini $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\lnot \\chi\\}$ terpenuhkan (kalau tidak, $\\chi$ memisahkan $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$). Himpunan itu tetap terpenuhkan bila $\\sigma[c/x]$ ditambahkan, jadi $\\chi$ ternyata tidak memisahkan $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\}$ dan $\\Delta$.\n2. $c$ muncul di $\\chi$, sehingga $\\chi$ berbentuk $\\chi[c/x]$. Maka\n$\\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\} \\vDash \\chi[c/x]$,\nsehingga $\\Gamma, \\exists x\\, \\sigma \\vDash \\forall x\\,(\\sigma \\to \\chi)$ dengan Teorema Deduksi dan Generalisasi, dan akhirnya $\\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\exists x\\, \\chi$. Di sisi lain, $\\Delta \\vDash \\lnot \\chi[c/x]$, dan karenanya dengan Generalisasi $\\Delta \\vDash \\lnot \\exists x\\, \\chi$. Jadi $\\Gamma \\cup \\{\\exists x\\, \\sigma\\}$ dan $\\Delta$ terpisahkan, sebuah kontradiksi.",
+        "formula": "\\Gamma \\cup \\{\\exists x\\, \\sigma\\} \\vDash \\exists x\\, \\chi, \\qquad \\Delta \\vDash \\lnot \\exists x\\, \\chi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Kontraposisi untuk Konsekuensi Semantik",
+        "body": "Untuk kalimat $\\alpha$ dan $\\beta$, $\\alpha \\vDash \\beta$ berarti setiap struktur yang membuat $\\alpha$ benar membuat $\\beta$ benar. Itu sama dengan: tak ada struktur yang membuat $\\alpha$ benar dan $\\beta$ salah. Itu sama dengan: setiap struktur yang membuat $\\lnot \\beta$ benar membuat $\\lnot \\alpha$ benar, yaitu $\\lnot \\beta \\vDash \\lnot \\alpha$. Naskah memakai langkah ini tiga kali: sekali untuk mengubah interpolan menjadi pemisah, dan dua kali di bukti Lema 1.",
+        "formula": "\\alpha \\vDash \\beta \\iff \\lnot \\beta \\vDash \\lnot \\alpha"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Gambar dalam Bahasa Kelas Model",
+        "body": "Tulis $\\operatorname{Mod}(\\Gamma)$ untuk kelas semua struktur yang membuat setiap kalimat $\\Gamma$ benar; ini singkatan topik ini, bukan lambang naskah. Maka $\\Gamma \\vDash \\chi$ berarti $\\operatorname{Mod}(\\Gamma) \\subseteq \\operatorname{Mod}(\\chi)$, dan $\\Delta \\vDash \\lnot \\chi$ berarti $\\operatorname{Mod}(\\Delta) \\subseteq \\operatorname{Mod}(\\lnot \\chi)$. Karena $\\operatorname{Mod}(\\chi)$ dan $\\operatorname{Mod}(\\lnot \\chi)$ tak beririsan, pemisah ada hanya bila $\\operatorname{Mod}(\\Gamma) \\cap \\operatorname{Mod}(\\Delta) = \\emptyset$, yaitu bila $\\Gamma \\cup \\Delta$ tak terpenuhkan.",
+        "formula": "\\chi \\text{ memisahkan } \\Gamma, \\Delta \\;\\Longrightarrow\\; \\operatorname{Mod}(\\Gamma) \\cap \\operatorname{Mod}(\\Delta) = \\emptyset"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Mengapa Generalisasi Menuntut c Tak Muncul",
+        "body": "Bentuk semantik generalisasi: bila $\\gamma \\vDash \\chi[c/x]$ dan $c$ tidak muncul di $\\gamma$ maupun di $\\chi$, maka $\\gamma \\vDash \\forall x\\, \\chi$. Alasannya: ambil model $\\mathfrak{M}$ dari $\\gamma$ dan benda $a$ sembarang di domainnya. Ubah tafsiran $c$ menjadi $a$. Karena $c$ tak muncul di $\\gamma$, struktur yang diubah tetap model $\\gamma$, jadi membuat $\\chi[c/x]$ benar, yang berarti $\\chi$ berlaku untuk $a$. Karena $a$ sembarang, $\\mathfrak{M} \\vDash \\forall x\\, \\chi$. Bila $c$ muncul di $\\gamma$, langkah ini gagal: $\\gamma$ mungkin berkata sesuatu yang khusus tentang $c$. Itulah sebabnya kedua lema menuntut konstanta baru."
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Domain yang Tak Kosong",
+        "body": "Langkah $\\forall x\\, \\chi \\vDash \\chi[c/x]$ di bukti Lema 1 sah karena $c$ menunjuk suatu anggota domain, dan domain setiap struktur tak kosong. Akibat yang sering muncul di contoh: $\\forall x\\, \\lnot P(x) \\vDash \\lnot \\forall x\\, P(x)$, sebab ada paling sedikit satu benda, dan benda itu tidak memenuhi $P$.",
+        "formula": "\\forall x\\, \\chi \\vDash \\chi[c/x], \\qquad \\forall x\\, \\lnot P(x) \\vDash \\lnot \\forall x\\, P(x)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Catatan: Rincian Kasus Pertama Lema 2",
+        "body": "Naskah menulis singkat bahwa $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\lnot \\chi\\}$ tetap terpenuhkan bila $\\sigma[c/x]$ ditambahkan. Rinciannya: ambil model $\\mathfrak{M}$ dari $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\lnot \\chi\\}$. Karena $\\mathfrak{M} \\vDash \\exists x\\, \\sigma$, ada $a$ di domain yang memenuhi $\\sigma$. Bentuk $\\mathfrak{M}'$ yang sama dengan $\\mathfrak{M}$ kecuali $c^{\\mathfrak{M}'} = a$. Karena $c$ tidak muncul di $\\Gamma$, $\\sigma$, maupun $\\chi$, nilai kalimat-kalimat itu tak berubah, dan kini $\\mathfrak{M}' \\vDash \\sigma[c/x]$. Jadi $\\mathfrak{M}'$ adalah model $\\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\}$ tempat $\\chi$ salah, sehingga himpunan itu tidak mengakibatkan $\\chi$.",
+        "formula": "c^{\\mathfrak{M}'} = a, \\;\\; \\mathfrak{M} \\vDash \\sigma[a] \\;\\Longrightarrow\\; \\mathfrak{M}' \\vDash \\Gamma \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x], \\lnot \\chi\\}"
+      },
+      {
+        "kind": "ex",
+        "title": "Suplemen: Burung yang Memahat Lubang Sarangnya Sendiri",
+        "body": "Contoh di luar naskah. $\\Gamma_1 = \\{\\exists x\\, T(x),\\; \\forall x\\,(T(x) \\to M(x))\\}$ dan $\\Delta_1 = \\{\\forall x\\,(K(x) \\lor G(x)),\\; \\forall x\\,(K(x) \\to \\lnot M(x)),\\; \\forall x\\,(G(x) \\to \\lnot M(x))\\}$. Simbol bersama hanya $M$. Kalimat $\\exists x\\, M(x)$ memisahkan keduanya: $\\Gamma_1$ menjamin ada takur yang memahat, $\\Delta_1$ menjamin setiap benda kakatua atau gosong yang tidak memahat. Kalimat $\\forall x\\, M(x)$ gagal karena $\\Gamma_1$ tidak mengakibatkannya.",
+        "formula": "\\Gamma_1 \\vDash \\exists x\\, M(x), \\qquad \\Delta_1 \\vDash \\lnot \\exists x\\, M(x)"
+      },
+      {
+        "kind": "ex",
+        "title": "Suplemen: Dunia Bersama, Tak Ada Pemisah",
+        "body": "Contoh di luar naskah. $\\Gamma_2 = \\{\\exists x\\,(T(x) \\land M(x))\\}$ dan $\\Delta_2 = \\{\\exists x\\,(K(x) \\land \\lnot M(x))\\}$. Struktur dengan domain $\\{a, b\\}$, $a$ takur yang memahat dan $b$ kakatua yang tidak memahat, adalah model keduanya. Kalimat yang memisahkan harus benar dan salah di struktur itu sekaligus, jadi $\\Gamma_2$ dan $\\Delta_2$ tak terpisahkan di bahasa apa pun. Secara umum: bila $\\Gamma \\cup \\Delta$ terpenuhkan, $\\Gamma$ dan $\\Delta$ tak terpisahkan.",
+        "formula": "\\mathfrak{M} \\vDash \\Gamma \\cup \\Delta \\;\\Longrightarrow\\; \\Gamma, \\Delta \\text{ tak terpisahkan}"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Pengayaan: Mengapa Kosakata Bersama Itu Inti",
+        "body": "Bila pemisah boleh memakai simbol apa saja, $\\Gamma$ dan $\\Delta$ terpisahkan tepat bila $\\Gamma \\cup \\Delta$ tak terpenuhkan. Satu arah dari suplemen sebelumnya. Arah lainnya: bila $\\Gamma \\cup \\Delta$ tak terpenuhkan, kekompakan memberi $\\Gamma_0 \\subseteq \\Gamma$ dan $\\Delta_0 \\subseteq \\Delta$ berhingga dengan $\\Gamma_0 \\cup \\Delta_0$ tak terpenuhkan; konjungsi $\\gamma$ dari $\\Gamma_0$ (atau kalimat valid bila $\\Gamma_0$ kosong) memenuhi $\\Gamma \\vDash \\gamma$ dan $\\Delta \\vDash \\lnot \\gamma$. Tetapi $\\gamma$ memakai kosakata $\\Gamma$. Teorema Interpolasi Craig, dibuktikan di topik berikutnya, menjamin pemisah bisa dipilih dari kosakata bersama; dari teorema itu dan kekompakan nanti terbukti bahwa tak terpisahkan di $\\mathcal{L}_0$ setara dengan $\\Gamma \\cup \\Delta$ terpenuhkan.",
+        "formula": "\\Gamma \\cup \\Delta \\text{ tak terpenuhkan} \\;\\Longrightarrow\\; \\Gamma \\vDash \\gamma, \\;\\; \\Delta \\vDash \\lnot \\gamma"
+      },
+      {
+        "kind": "ex",
+        "title": "Suplemen: Resep Lema 1 Dijalankan",
+        "body": "Contoh di luar naskah. $\\Gamma_3 = \\{\\forall x\\, T(x),\\; \\forall x\\,(T(x) \\to P(x))\\}$ dan $\\Delta_3 = \\{\\forall x\\, K(x),\\; \\forall x\\,(K(x) \\to \\lnot P(x))\\}$, dengan $\\mathcal{L}_0 = \\{P\\}$. Di $\\mathcal{L}_0'$, $P(c_0)$ memisahkan keduanya. Resep Lema 1 dengan $\\chi = P(x)$ menghasilkan $\\forall x\\, P(x)$: $\\Gamma_3 \\vDash \\forall x\\, P(x)$, dan $\\Delta_3 \\vDash \\forall x\\, \\lnot P(x)$, yang karena domain tak kosong mengakibatkan $\\lnot \\forall x\\, P(x)$.",
+        "formula": "P(c_0) \\;\\leadsto\\; \\forall x\\, P(x)"
+      },
+      {
+        "kind": "ex",
+        "title": "Suplemen: Saksi Bernama yang Tak Memisahkan",
+        "body": "Contoh di luar naskah. $\\Gamma_4 = \\{\\forall x\\,(T(x) \\to P(x))\\}$, $\\sigma = T(x) \\land A(x)$, $\\Delta_4 = \\{\\exists x\\,(K(x) \\land \\lnot P(x))\\}$. Gabungan $\\Gamma_4 \\cup \\{\\exists x\\, \\sigma\\} \\cup \\Delta_4$ terpenuhkan, jadi kedua sisi tak terpisahkan. Sesudah $\\sigma[c/x] = T(c) \\land A(c)$ ditambahkan, sisi kiri mengakibatkan $P(c)$, tetapi $\\Delta_4$ tidak mengakibatkan $\\lnot P(c)$: di model bersama, tafsirkan $c$ sebagai takur itu. Kedua sisi tetap tak terpisahkan, sesuai Lema 2.",
+        "formula": "\\Gamma_4 \\cup \\{\\exists x\\, \\sigma, \\sigma[c/x]\\} \\vDash P(c), \\qquad \\Delta_4 \\not\\vDash \\lnot P(c)"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Tautan: Saksi Henkin dan Bukti Craig",
+        "body": "Lema 2 adalah versi ketakterpisahan dari langkah saksi Henkin di bukti kelengkapan (topik Nomor untuk Siapa pun Dia), dan Lema 1 adalah versi ketakterpisahan dari langkah menambah konstanta baru ke bahasa. Di topik berikutnya, bukti Teorema Interpolasi Craig memakai keduanya: dari $\\{\\varphi\\}$ dan $\\{\\lnot \\psi\\}$ yang tak terpisahkan di $\\mathcal{L}_0$, Lema 1 memberi ketakterpisahan di $\\mathcal{L}_0'$; kedua himpunan diperbesar menjadi pasangan maksimal $(\\Gamma^*, \\Delta^*)$, dan setiap kalimat eksistensial yang masuk disertai saksi bernama baru, aman berkat Lema 2.",
+        "formula": "(\\{\\varphi\\}, \\{\\lnot \\psi\\}) \\;\\overset{\\text{Lema 1}}{\\leadsto}\\; \\mathcal{L}_0' \\;\\overset{\\text{Lema 2}}{\\leadsto}\\; (\\Gamma^*, \\Delta^*)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 1: Membalik Pemisah",
+        "body": "Latihan di luar naskah. Tunjukkan bahwa bila $\\chi$ memisahkan $\\Gamma$ dan $\\Delta$, maka $\\lnot \\chi$ memisahkan $\\Delta$ dan $\\Gamma$.\nJawaban: $\\Delta \\vDash \\lnot \\chi$ sudah diketahui. Setiap model $\\Gamma$ membuat $\\chi$ benar, jadi membuat $\\lnot \\lnot \\chi$ benar; maka $\\Gamma \\vDash \\lnot \\lnot \\chi$.",
+        "formula": "\\Delta \\vDash \\lnot \\chi, \\qquad \\Gamma \\vDash \\lnot \\lnot \\chi"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 2: Pemisah Tanpa Kosakata",
+        "body": "Latihan di luar naskah. Tunjukkan bahwa bila $\\Gamma$ tak terpenuhkan, maka $\\exists x\\,(x \\neq x)$ memisahkan $\\Gamma$ dan $\\Delta$ apa pun.\nJawaban: $\\Gamma$ tak punya model, jadi $\\Gamma \\vDash \\exists x\\,(x \\neq x)$ dengan sendirinya. Setiap struktur membuat $\\lnot \\exists x\\,(x \\neq x)$ benar, jadi $\\Delta \\vDash \\lnot \\exists x\\,(x \\neq x)$. Kalimat ini hanya memakai $=$, yang tak dihitung sebagai kosakata.",
+        "formula": "\\Gamma \\vDash \\exists x\\,(x \\neq x), \\qquad \\Delta \\vDash \\lnot \\exists x\\,(x \\neq x)"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 3: Lema 1 untuk Dua Nama Baru",
+        "body": "Latihan di luar naskah. Misalkan $\\Gamma \\vDash \\chi[c/x][d/y]$ dan $\\Delta \\vDash \\lnot \\chi[c/x][d/y]$, dengan $c$ dan $d$ konstanta baru yang berbeda dan $\\chi$ di $\\mathcal{L}_0$. Pemisah apa di $\\mathcal{L}_0$ yang dihasilkan resep naskah?\nJawaban: $\\forall x\\, \\forall y\\, \\chi$. Generalisasi diterapkan dua kali, sekali untuk setiap konstanta, dan di sisi $\\Delta$ kontraposisi memakai $\\forall x\\, \\forall y\\, \\chi \\vDash \\chi[c/x][d/y]$.",
+        "formula": "\\chi[c/x][d/y] \\;\\leadsto\\; \\forall x\\, \\forall y\\, \\chi"
+      },
+      {
+        "kind": "prob",
+        "title": "Latihan 4: Interpolan sebagai Pemisah",
+        "body": "Latihan di luar naskah. Tunjukkan bahwa $\\chi$ interpolan untuk $\\varphi$ dan $\\psi$ jika dan hanya jika $\\chi$ memisahkan $\\{\\varphi\\}$ dan $\\{\\lnot \\psi\\}$ dan setiap konstanta, simbol fungsi, dan simbol predikat di $\\chi$ muncul di $\\varphi$ dan juga di $\\psi$.\nJawaban: $\\vDash \\varphi \\to \\chi$ setara dengan $\\varphi \\vDash \\chi$, dan $\\vDash \\chi \\to \\psi$ setara dengan $\\chi \\vDash \\psi$, yang dengan kontraposisi setara dengan $\\lnot \\psi \\vDash \\lnot \\chi$. Syarat simbol tidak berubah, karena $\\lnot \\psi$ memakai simbol yang sama dengan $\\psi$.",
+        "formula": "\\vDash \\varphi \\to \\chi \\iff \\varphi \\vDash \\chi; \\qquad \\vDash \\chi \\to \\psi \\iff \\lnot \\psi \\vDash \\lnot \\chi"
+      },
+      {
+        "kind": "explain",
+        "tag": "novice",
+        "title": "Contoh Berjalan: Dua Buku Catatan di Tepi Selat Lombok",
+        "body": "Di Nusa Penida, Luh Ayu memegang Buku Barat ($\\Gamma$) dan Zul membawa Buku Timur ($\\Delta$). Buku saku mereka hanya boleh memakai kata yang dipakai kedua buku ($\\mathcal{L}_0$). Kalimat ada burung yang memahat lubang sarangnya sendiri memisahkan versi ringkas kedua buku. Kain merah berbunga Dadong Ketut menunjukkan bahwa dunia bersama menggagalkan setiap pemisah. Cincin Cempaka yang belum dipasang adalah konstanta baru, dan mencoret namanya menjadi setiap burung adalah Lema 1. Cincin Kembang untuk jalak di Tebing Atuh adalah saksi $\\sigma[c/x]$, dan pemeriksaan dua kemungkinan oleh Luh Ayu adalah bukti Lema 2.",
+        "formula": "\\Gamma \\vDash \\chi, \\;\\; \\Delta \\vDash \\lnot \\chi, \\;\\; \\chi \\in \\mathcal{L}_0"
+      }
+    ],
+    "rawLatexSnippet": "\\olsection{Separation of \\printtoken{P}{sentence}}\n\nA bit of groundwork is needed before we can proceed with the proof of\nthe interpolation theorem. An interpolant for $!A$ and $!B$ is\n!!a{sentence}~$!C$ such that $!A \\Entails !C$ and $!C \\Entails !B$.\nBy contraposition, the latter is true iff $\\lnot !B \\Entails \\lnot\n!C$. !!^a{sentence}~$!C$ with this property is said to \\emph{separate}\n$!A$ and $\\lnot !B$.  So finding an interpolant for $!A$ and $!B$\namounts to finding !!a{sentence} that separates $!A$ and $\\lnot !B$.\nAs so often, it will be useful to consider a generalization: a\nsentence that separates two \\emph{sets} of !!{sentence}s.\n\n\\begin{defn}\nA sentence $!C$ \\emph{separates} sets of sentences $\\Gamma$ and\n$\\Delta$ if and only if $\\Gamma \\Entails !C$ and $\\Delta \\Entails\n\\lnot !C$. If no such !!{sentence} exists, then $\\Gamma$ and $\\Delta$\nare \\emph{inseparable}.\n\\end{defn}\n\nThe inclusion relations between the classes of\nmodels of $\\Gamma$, $\\Delta$ and $!C$ are represented below:\n\\begin{figure}[h]\n  \\centering\n  \\begin{tikzpicture}[node distance=2cm, auto, thick]\n    \\draw [rounded corners] (0,0) -- (6,0) -- (6,3) -- (0,3) --  cycle;\n    \\draw (1.5,1.5) circle (0.9cm);\n    \\draw (4.5,1.5) circle (0.9cm);\n    \\path node at (1.5,1.5) {\\Large $\\Gamma$}; \n    \\path node at (4.5,1.5) {\\Large $\\Delta$}; \n    \\path node at (0.4,2.6) {\\Large $\\formula{C}$};\n    \\path node at (3.4,0.4) {\\Large $\\lnot \\formula{C}$};\n    \\draw (2.5,0) .. controls (2.5,1.5) and (3.5,1.5) .. (3.5,3);\n  \\end{tikzpicture}\n  \\caption{$!C$ separates $\\Gamma$ and $\\Delta$}\n  \\ollabel{fig:sep}\n\\end{figure}\n\n\n\\begin{lem}\\ollabel{lem:sep1}\nSuppose $\\Lang{L}_0$ is the language containing every !!{constant},\n!!{function} and !!{predicate} (other than $\\doteq$) that occurs in\n\\emph{both} $\\Gamma$ and $\\Delta$, and let $\\Lang{L}'_0$ be obtained\nby the addition of infinitely many new !!{constant}s $\\Obj c_n$ for $n\n\\ge 0$. Then if $\\Gamma$ and $\\Delta$ are inseparable in $\\Lang{L}_0$,\nthey are also inseparable in $\\Lang{L}'_0$.\n\\end{lem}\n\n\\begin{proof}\nWe proceed indirectly: suppose by way of contradiction that $\\Gamma$\nand $\\Delta$ are separated in $\\Lang{L}'_0$. Then $\\Gamma \\Entails\n\\Subst{!C}{c}{x}$ and $\\Delta \\Entails \\lnot \\Subst{!C}{c}{x}$ for some $!C \\in\n\\Lang{L}_0$ (where $c$ is a new !!{constant}---the case where $!C$\ncontains more than one such new !!{constant} is similar). By\ncompactness, there are \\emph{finite} subsets $\\Gamma_0$ of $\\Gamma$\nand $\\Delta_0$ of $\\Delta$ such that $\\Gamma_0 \\Entails \\Subst{!C}{c}{x}$\nand $\\Delta_0 \\Entails \\lnot \\Subst{!C}{c}{x}$. Let $!G$ be the\nconjunction of all !!{formula}s in $\\Gamma_0$ and $!H$ the\nconjunction of all !!{formula}s in $\\Delta_0$. Then\n\\begin{align*}\n  !G & \\Entails \\Subst{!C}{c}{x}, & !H  \\Entails \\lnot \\Subst{!C}{c}{x}.\n\\end{align*}\nFrom the former, by Generalization, we have $!G \\Entails\n\\lforall[x][!C]$, and from the latter by contraposition,\n$\\Subst{!C}{c}{x} \\Entails \\lnot !H$, whence also $\\lforall[x][!C]\n\\Entails \\lnot \\delta$. Contraposition again gives $!H \\Entails\n\\lnot \\lforall[x][!C]$. By monotonicity,\n\\begin{align*}\n  \\Gamma &\\Entails \\lforall[x][!C], & \n  \\Delta & \\Entails \\lnot \\lforall[x][!C],\n\\end{align*}\nso that $\\lforall[x][!C]$ separates $\\Gamma$ and $\\Delta$ in\n$\\Lang{L}_0$. \n\\end{proof}\n\n\\begin{lem}\\ollabel{lem:sep2}\nSuppose that $\\Gamma \\cup \\{ \\lexists[x][!S] \\}$ and $\\Delta$ are\ninseparable, and $c$ is a new !!{constant} not in $\\Gamma$, $\\Delta$,\nor $!S$. Then $\\Gamma \\cup \\{ \\lexists[x][!S], \\Subst{!S}{c}{x} \\}$\nand $\\Delta$ are also inseparable.\n\\end{lem}\n\n\\begin{proof}\nSuppose for contradiction that $!C$ separates $\\Gamma \\cup \\{\n\\lexists[x][!S], \\Subst{!S}{c}{x}\\}$ and $\\Delta$, while at the same\ntime $\\Gamma \\cup \\{\\lexists[x][!S] \\}$ and $\\Delta$ are\ninseparable. We distinguish two cases:\n\\begin{enumerate}\n\\item $c$ does not occur in $!C$: in this case $\\Gamma \\cup\n  \\{\\lexists[x][!S], \\lnot!C \\}$ is satisfiable (otherwise $!C$\n  separates $\\Gamma \\cup \\{\\lexists[x][!S] \\}$ and $\\Delta$). It\n  remains so if $\\Subst{!S}{c}{x}$ is added, so $!C$ does not separate\n  $\\Gamma \\cup \\{ \\lexists[x][!S], \\Subst{!S}{c}{x} \\}$ and $\\Delta$\n  after all.\n\\item $c$ does occur in $!C$ so that $!C$ has the form\n  $\\Subst{!C}{c}{x}$. Then we have that\n  \\[\n  \\Gamma \\cup \\{ \\lexists[x][!S], \\Subst{!S}{c}{x}\\} \\Entails \\Subst{!C}{c}{x},\n  \\]\n  whence $\\Gamma, \\lexists[x][!S] \\Entails \\lforall[x][(!S \\lif !C)]$\n  by the Deduction Theorem and Generalization, and finally $\\Gamma\n  \\cup \\{ \\lexists[x][!S] \\} \\Entails \\lexists[x][!C]$. On the other\n  hand, $\\Delta \\Entails \\lnot \\Subst{!C}{c}{x}$ and hence by\n  Generalization $\\Delta \\Entails \\lnot \\lexists[x][!C]$. So $\\Gamma\n  \\cup \\{\\lexists[x][!S] \\}$ and $\\Delta$ are separable, a\n  contradiction.\n\\end{enumerate}\n\\end{proof}",
+    "sourceExcerpts": [
+      {
+        "heading": "Interpolants as Separators",
+        "text": "An interpolant for two sentences is a sentence entailed by the first that entails the second. By contraposition, the second condition holds iff the negation of the second sentence entails the negation of the interpolant, so finding an interpolant amounts to finding a sentence that separates the first sentence from the negation of the second.",
+        "formula": "\\varphi \\vDash \\chi, \\;\\; \\lnot \\psi \\vDash \\lnot \\chi"
+      },
+      {
+        "heading": "Separation of Sets",
+        "text": "A sentence separates two sets of sentences if the first set entails it and the second set entails its negation; if no such sentence exists, the sets are inseparable. A picture shows the models of the first set inside the region of the separating sentence and the models of the second inside the region of its negation.",
+        "formula": "\\Gamma \\vDash \\chi, \\;\\; \\Delta \\vDash \\lnot \\chi"
+      },
+      {
+        "heading": "New Constants Do Not Help",
+        "text": "If two sets are inseparable in the language of their common symbols, they remain inseparable after infinitely many new constants are added. A separator mentioning a new constant can be turned, via compactness, generalization, contraposition and monotony, into its universal closure, which separates in the original language.",
+        "formula": "\\chi[c/x] \\;\\leadsto\\; \\forall x\\, \\chi"
+      },
+      {
+        "heading": "Naming Witnesses Is Safe",
+        "text": "If a set together with an existential sentence is inseparable from another set, adding an instance of that existential with a new constant keeps them inseparable. Either the separator avoids the new constant and a model can interpret it as a witness, or it mentions the constant and its existential version would already separate the original sets.",
+        "formula": "\\exists x\\, \\sigma \\;\\leadsto\\; \\sigma[c/x]"
+      }
+    ]
+  }
+}
